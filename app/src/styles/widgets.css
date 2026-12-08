@@ -42,8 +42,11 @@
 
 .score-ring { position: relative; flex: none; }
 .score-ring svg { position: absolute; inset: 0; overflow: visible; }
-.score-halo { animation: breathe 5.6s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
-.score-dots { animation: spin 160s linear infinite; }
+/* Halo and dotted ring move only while something is read; at rest they
+   stand still, so the window has nothing to repaint. */
+.score-halo { transform-origin: center; transform-box: fill-box; }
+.score-ring.busy .score-halo { animation: breathe 5.6s ease-in-out infinite; }
+.score-ring.busy .score-dots { animation: spin 160s linear infinite; }
 .score-spin { animation: spin 1s linear infinite; }
 @keyframes breathe { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
 .score-text {

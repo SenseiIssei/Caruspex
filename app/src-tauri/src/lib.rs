@@ -145,10 +145,29 @@ fn print_and_exit(text: &str, code: i32) -> ! {
     std::process::exit(code);
 }
 
+/// Tauri starts its tokio runtime with one worker thread per core (16 on a
+/// common desktop) for the few async commands of the app; they wait on
+/// `spawn_blocking` or on the window, so two workers are plenty and the
+/// others would only sit there. Blocking work still gets its own threads,
+/// which end when idle.
+fn use_small_runtime() {
+    static RUNTIME: std::sync::OnceLock<tokio::runtime::Runtime> = std::sync::OnceLock::new();
+    let runtime = RUNTIME.get_or_init(|| {
+        tokio::runtime::Builder::new_multi_thread()
+            .worker_threads(2)
+            .thread_name("caruspex-async")
+            .enable_all()
+            .build()
+            .expect("the async runtime starts")
+    });
+    tauri::async_runtime::set(runtime.handle().clone());
+}
+
 /// Starts the app: the desktop main() and the Android activity both land here.
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let _ = worker::app_seconds();
+    use_small_runtime();
     let cli = match cli::parse(std::env::args().skip(1)) {
         Ok(cli) => cli,
         Err(error) => print_and_exit(&error, 2),

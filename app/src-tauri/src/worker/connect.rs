@@ -16,7 +16,7 @@ use serde_json::json;
 
 #[cfg(not(target_os = "android"))]
 use super::ble;
-use super::link::{abandonable, open_serial_port};
+use super::link::{abandonable, exclusive, open_serial_port};
 use super::{Job, Worker};
 // Android: USB adapters and classic Bluetooth through the Java side.
 #[cfg(target_os = "android")]
@@ -177,7 +177,8 @@ impl Worker {
             self.prefer_protocol.clear();
             return;
         }
-        if self.stop_connecting() {
+        // Cancelled: the attempt that ran has said so already.
+        if self.interrupted() {
             self.prefer_protocol.clear();
             return;
         }
@@ -236,6 +237,8 @@ impl Worker {
         let mut error = String::new();
         let mut any_opened = false;
         for candidate_device in &devices {
+            // Only a port that opened can hold an SLCAN stick.
+            let mut opened_here = false;
             if searching {
                 self.log(args(
                     &w("Probiere %1 ...", "Trying %1 ..."),
@@ -262,6 +265,7 @@ impl Worker {
                     None => return,
                 };
                 any_opened = true;
+                opened_here = true;
                 if !self.facts.bauds_tried.contains(&b) {
                     self.facts.bauds_tried.push(b);
                 }
@@ -302,10 +306,13 @@ impl Worker {
                     }
                 }
             }
-            if searching {
+            if searching && opened_here {
                 // No ELM327 here; perhaps a CAN stick with the SLCAN protocol.
-                let mut serial = SerialTransport::new();
-                if serial.open(candidate_device, 115200).is_ok()
+                let opened = open_serial_port(&self.interrupt, candidate_device, 115200);
+                if self.stop_connecting() {
+                    return;
+                }
+                if let Some(Ok(mut serial)) = opened
                     && probe_slcan(&mut serial).is_some()
                 {
                     self.log(args(
@@ -357,7 +364,10 @@ impl Worker {
         self.set_elm_log();
         self.begin_connect(LinkKind::Wifi);
         let (address, number) = (host.to_string(), port.clamp(0, 65535) as u16);
-        let opened = abandonable(&self.interrupt, move || {
+        // One attempt per address at a time: many Wi-Fi adapters take a
+        // single client, and an abandoned attempt may still hold it.
+        let key = format!("tcp:{address}:{number}");
+        let opened = exclusive(&self.interrupt, &key, move || {
             let mut transport = TcpTransport::new();
             transport.open(&address, number).map(|()| transport)
         });
@@ -452,7 +462,10 @@ impl Worker {
                     &[&shown],
                 ));
                 let target = d.clone();
-                let opened = abandonable(&self.interrupt, move || ble::open(&target));
+                // An abandoned attempt that connects in the end disconnects
+                // the device when it is dropped: the next one waits for it.
+                let key = format!("ble:{}", d.id);
+                let opened = exclusive(&self.interrupt, &key, move || ble::open(&target));
                 if self.stop_connecting() {
                     return;
                 }
@@ -480,7 +493,8 @@ impl Worker {
                     &[&shown],
                 ));
                 let target = d.clone();
-                let opened = abandonable(&self.interrupt, move || ble::open_classic(&target));
+                let key = format!("bt:{}", d.id);
+                let opened = exclusive(&self.interrupt, &key, move || ble::open_classic(&target));
                 if self.stop_connecting() {
                     return;
                 }
@@ -539,7 +553,8 @@ impl Worker {
             ));
         }
         let address = host.to_string();
-        let opened = abandonable(&self.interrupt, move || open_network_car(&address));
+        let key = format!("net:{address}");
+        let opened = exclusive(&self.interrupt, &key, move || open_network_car(&address));
         if self.stop_connecting() {
             return;
         }

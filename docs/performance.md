@@ -464,15 +464,46 @@ What was behind it:
 Run again with `py -I tools/ui_measure.py live <base> live-run 60` (and `... 60 open`), `firstframe <base> 4`
 and `switch <base> 4`.
 
+### At rest (8 December 2026)
+
+The rule: a window nobody touches draws nothing. Measured with the release build on Windows 11, the app and
+all its WebView2 processes together, 30 s after 25 s to settle, window 1280x860 on a second screen
+(`Get-Process` over the process tree: private bytes and processor time).
+
+| State | CPU before (one core) | CPU after | Private bytes, all processes | `caruspex.exe` alone |
+|---|---|---|---|---|
+| Not connected, start page | 16.9 % | 0.05 % | 220 to 280 MB | 8.8 MB, 32 threads before; 7.5 MB, 12 threads after |
+| Demo car connected, start page | 17.3 % | 0.21 % | 250 to 330 MB | 7.5 MB |
+| Demo car connected, X-ray view, after the pulse | (drew every frame) | 0.94 % | about 320 MB | 10.1 MB |
+| Demo car, live values running | 13.5 % | 16.9 % | about 350 MB | 8.6 MB, 2 % CPU |
+
+Almost all of the memory is WebView2 (the browser, GPU and renderer processes); between two starts it moves by
+50 MB without any change to Caruspex. The live values cost what drawing 192 values a second costs, and that
+is work being done.
+
+- **Endless CSS animations.** The start page ran three of them without a car: a light band over the vehicle
+  picture, a breathing halo and a turning dotted ring around the score. Each repainted the window sixty times a
+  second. The band now runs only while something is read, halo and ring move only while the score is busy,
+  the pulse of a found zone runs six times (about 14 s), the glow of the Connect button four times.
+  `document.getAnimations()` on every page of the preview lists no endless animation at rest any more.
+- **The X-ray view sleeps.** Its frame loop ran as long as the page was shown, and with faults it drew every
+  frame. Faults now pulse for 14 s after they were found and then glow steadily; the loop stops when nothing
+  moves (no camera flight, no damping, no packets, no explode, no pulse) and `invalidate()` wakes it on any
+  change, a pointer move included. In the preview: 128, 98, 98, 18, then 0 frames per 4 s; turning the view
+  wakes it, 0 frames again two seconds after letting go.
+- **Fewer threads.** Tauri starts its tokio runtime with one worker per core (16 here) for a few async
+  commands that wait on `spawn_blocking`; the app now hands it a runtime with two (`use_small_runtime` in
+  `lib.rs`).
+
 ### Still open
 
 - `PageSlot` renders the whole page again on every switch, because `<Component />` is a new element each
   time. A memoised element would leave pages that do not call `usePageActive()` alone, but a page that reads
   changing state outside a hook during render would then show old values until its next render; that needs a
   pass over every page first.
-- The X-ray view draws every frame while a fault pulses (the demo car has faults), and the chips over the 3D
-  view blur what is behind them (`backdrop-filter`), which the GPU redoes for every frame. Both are part of
-  the look; a slower pulse or chips without blur would change it.
+- The chips over the 3D view blur what is behind them (`backdrop-filter`), which the GPU redoes for every
+  frame the view draws. Since December 2026 it draws only while something moves, so this costs nothing at
+  rest.
 - With the log panel open during a live session the app still spends about 40 ms a second on layout, mostly
   for following the end of the text.
 - The core catalogs of the demo build repeat every English text as the key; a shared list of the English

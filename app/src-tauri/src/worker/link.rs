@@ -33,6 +33,9 @@ pub(super) fn abandonable<T: Send + 'static>(
     stop: &AtomicBool,
     work: impl FnOnce() -> T + Send + 'static,
 ) -> Option<T> {
+    if stop.load(Ordering::SeqCst) {
+        return None;
+    }
     let (tx, rx) = channel();
     let thread = std::thread::Builder::new()
         .name("caruspex-open".into())
@@ -56,26 +59,53 @@ pub(super) fn abandonable<T: Send + 'static>(
     }
 }
 
+/// [`abandonable`] for opening one device (`key`: "serial:COM5",
+/// "ble:<id>", ...). Attempts on the same device take turns: an abandoned
+/// open may still hold the port or the Bluetooth connection, and the next
+/// try waits (cancellably) until it is done, instead of finding the port
+/// busy or having its connection dropped by the old one. An attempt that
+/// was abandoned while it waited for its turn does not open anything.
+pub(super) fn exclusive<T: Send + 'static>(
+    stop: &AtomicBool,
+    key: &str,
+    work: impl FnOnce() -> T + Send + 'static,
+) -> Option<T> {
+    // One entry per device name ever opened: a handful.
+    static TURNS: OnceLock<Mutex<HashMap<String, Arc<Mutex<()>>>>> = OnceLock::new();
+    let turn = TURNS
+        .get_or_init(Default::default)
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .entry(key.to_string())
+        .or_default()
+        .clone();
+    let given_up = Arc::new(AtomicBool::new(false));
+    let flag = given_up.clone();
+    let result = abandonable(stop, move || {
+        let _turn = turn.lock().unwrap_or_else(|e| e.into_inner());
+        if flag.load(Ordering::SeqCst) {
+            return None;
+        }
+        Some(work())
+    });
+    match result {
+        Some(done) => done,
+        None => {
+            given_up.store(true, Ordering::SeqCst);
+            None
+        }
+    }
+}
+
 /// Opens a serial port, unless Disconnect comes first. Opening the COM port
-/// of a Bluetooth adapter out of range takes Windows many seconds. The next
-/// try of the same port waits (cancellably) until an abandoned one is done:
-/// otherwise the port would look as if another program held it.
+/// of a Bluetooth adapter out of range takes Windows many seconds.
 pub(super) fn open_serial_port(
     stop: &AtomicBool,
     device: &str,
     baud: u32,
 ) -> Option<Result<SerialTransport, String>> {
-    static OPENING: OnceLock<Mutex<HashMap<String, Arc<Mutex<()>>>>> = OnceLock::new();
-    let turn = OPENING
-        .get_or_init(Default::default)
-        .lock()
-        .unwrap_or_else(|e| e.into_inner())
-        .entry(device.to_string())
-        .or_default()
-        .clone();
     let device = device.to_string();
-    abandonable(stop, move || {
-        let _turn = turn.lock().unwrap_or_else(|e| e.into_inner());
+    exclusive(stop, &format!("serial:{device}"), move || {
         let mut port = SerialTransport::new();
         port.open(&device, baud).map(|()| port)
     })
@@ -201,6 +231,50 @@ mod tests {
             std::thread::sleep(Duration::from_millis(10));
         }
         assert!(dropped.load(Ordering::SeqCst));
+    }
+
+    #[test]
+    fn an_attempt_given_up_in_the_queue_opens_nothing() {
+        // The first open hangs; a second one waits for its turn and is
+        // cancelled there. When the first is done, the second must not
+        // run its work any more.
+        let stop_first = Arc::new(AtomicBool::new(false));
+        let stop_second = Arc::new(AtomicBool::new(false));
+        let runs = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let raise = stop_first.clone();
+        std::thread::spawn(move || {
+            std::thread::sleep(Duration::from_millis(100));
+            raise.store(true, Ordering::SeqCst);
+        });
+        let counted = runs.clone();
+        assert!(
+            exclusive(&stop_first, "test:queue", move || {
+                std::thread::sleep(Duration::from_millis(400));
+                counted.fetch_add(1, Ordering::SeqCst);
+            })
+            .is_none()
+        );
+        let raise = stop_second.clone();
+        std::thread::spawn(move || {
+            std::thread::sleep(Duration::from_millis(100));
+            raise.store(true, Ordering::SeqCst);
+        });
+        let counted = runs.clone();
+        assert!(
+            exclusive(&stop_second, "test:queue", move || {
+                counted.fetch_add(1, Ordering::SeqCst);
+            })
+            .is_none()
+        );
+        std::thread::sleep(Duration::from_millis(700));
+        assert_eq!(runs.load(Ordering::SeqCst), 1, "only the first open ran");
+        // Raised before anything starts: nothing runs at all.
+        let counted = runs.clone();
+        assert!(
+            abandonable(&stop_second, move || counted.fetch_add(1, Ordering::SeqCst)).is_none()
+        );
+        std::thread::sleep(Duration::from_millis(50));
+        assert_eq!(runs.load(Ordering::SeqCst), 1);
     }
 
     #[test]

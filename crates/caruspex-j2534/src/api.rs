@@ -28,10 +28,18 @@ pub mod constants {
     pub const FAST_INIT: u32 = 0x05;
     pub const CLEAR_TX_BUFFER: u32 = 0x07;
     pub const CLEAR_RX_BUFFER: u32 = 0x08;
-    // Configuration parameters (units of 0.5 ms for the P times).
+    // Configuration parameters (units of 0.5 ms for the P times). Checked
+    // against two independent headers of J2534-1 04.04 (December 2026):
+    // 0x20 is DATA_BITS, FIVE_BAUD_MOD is 0x21.
+    pub const DATA_RATE: u32 = 0x01;
     pub const LOOPBACK: u32 = 0x03;
     pub const P3_MIN: u32 = 0x0A;
-    pub const FIVE_BAUD_MOD: u32 = 0x20;
+    pub const PARITY: u32 = 0x16;
+    pub const DATA_BITS: u32 = 0x20;
+    pub const FIVE_BAUD_MOD: u32 = 0x21;
+    pub const NO_PARITY: u32 = 0;
+    pub const EVEN_PARITY: u32 = 2;
+    pub const DATA_BITS_8: u32 = 0;
     /// The device sends the inverted key byte 2 itself and does not wait for
     /// an inverted address.
     pub const FIVE_BAUD_INVERTED_KEY_BYTE: u32 = 1;

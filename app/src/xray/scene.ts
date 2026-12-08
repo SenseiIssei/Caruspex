@@ -365,6 +365,9 @@ export function outlineSegments(layout: CarLayout): number[] {
   return segments;
 }
 
+// How long found faults pulse before they glow steadily.
+const PULSE_MS = 14_000;
+
 export class XrayScene {
   private renderer: THREE.WebGLRenderer;
   private scene = new THREE.Scene();
@@ -428,6 +431,12 @@ export class XrayScene {
   private explodeMeshes: { mesh: THREE.Object3D; home: THREE.Vector3; offset: THREE.Vector3 }[] = [];
   private explodeTarget = 0;
   private explodeT = 0;
+  /// Until when found faults pulse; afterwards they glow steadily and the
+  /// frames stop, so a car with faults on screen costs nothing at rest.
+  private pulseUntil = 0;
+  private pulsedLast = false;
+  /// The pointer moved since the last frame: the hover is picked again.
+  private pointerMoved = false;
   // The section plane: one plane shared by every material of the car (an
   // empty list when off), its frame in the view and the drag on it.
   private clip: THREE.Plane[] = [];
@@ -468,7 +477,7 @@ export class XrayScene {
     this.controls.dampingFactor = 0.08;
     this.controls.screenSpacePanning = true;
     this.controls.maxPolarAngle = Math.PI * 0.495;
-    this.controls.addEventListener("change", () => (this.dirty = true));
+    this.controls.addEventListener("change", () => this.invalidate());
 
     const pmrem = new THREE.PMREMGenerator(this.renderer);
     this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
@@ -506,6 +515,16 @@ export class XrayScene {
     this.resize.observe(container);
     this.fit();
     this.raf = requestAnimationFrame(this.loop);
+  }
+
+  /// Something changed on screen: one more frame, and the frames start
+  /// again if they had stopped.
+  private invalidate(): void {
+    this.dirty = true;
+    if (this.active && !this.hidden && !this.raf && !this.disposed) {
+      this.last = 0;
+      this.raf = requestAnimationFrame(this.loop);
+    }
   }
 
   // --- Building ---------------------------------------------------------------------
@@ -571,7 +590,7 @@ export class XrayScene {
       this.controls.target.copy(this.home.target);
       this.controls.update();
     }
-    this.dirty = true;
+    this.invalidate();
   }
 
   private buildHull(layout: CarLayout): void {
@@ -1095,7 +1114,7 @@ export class XrayScene {
     }
     this.applyHighlight();
     this.applyClipping();
-    this.dirty = true;
+    this.invalidate();
   }
 
   // A packet from the socket (through the gateway) to a control unit. With
@@ -1104,11 +1123,12 @@ export class XrayScene {
     const route = this.routes.get(ecuKey);
     if (!route || !this.visible.network) {
       this.flashes.set(ecuKey, performance.now());
+      this.invalidate();
       return;
     }
     if (this.reducedMotion) {
       this.flashes.set(ecuKey, performance.now());
-      this.dirty = true;
+      this.invalidate();
       return;
     }
     // At most two packets on their way to one unit.
@@ -1125,6 +1145,7 @@ export class XrayScene {
     mesh.renderOrder = 20;
     this.packetGroup.add(mesh);
     this.packets.push({ curve, length: curve.getLength(), t: 0, mesh, glow, target: ecuKey });
+    this.invalidate();
   }
 
   // --- State ---------------------------------------------------------------------------
@@ -1136,7 +1157,7 @@ export class XrayScene {
 
   private applyLayers(): void {
     for (const layer of LAYERS) this.layerGroups.get(layer)!.visible = this.visible[layer];
-    this.dirty = true;
+    this.invalidate();
   }
 
   setHighlight(h: Highlight): void {
@@ -1163,6 +1184,8 @@ export class XrayScene {
       }
     }
     for (const g of this.wheelGroup.children) g.userData.affected = hit.has(CarZone.Wheels);
+    // Faults found anew pulse for a while.
+    this.pulseUntil = performance.now() + PULSE_MS;
     for (const m of this.glass) m.uniforms.uFade!.value = anyFocus ? 0.55 : 1;
     for (const [key, mesh] of this.ecuMeshes) {
       const mat = mesh.material as THREE.MeshStandardMaterial;
@@ -1171,7 +1194,7 @@ export class XrayScene {
       mat.opacity = node.asking ? 0.45 : dim ? 0.35 : 1;
       mesh.scale.setScalar(h.selectedEcu === key || h.focusEcu === key ? 1.35 : 1);
     }
-    this.dirty = true;
+    this.invalidate();
   }
 
   setLabels(labels: XrayLabel[]): void {
@@ -1215,7 +1238,7 @@ export class XrayScene {
         }
       }
     }
-    this.dirty = true;
+    this.invalidate();
   }
 
   setPalette(palette: XrayPalette): void {
@@ -1245,7 +1268,7 @@ export class XrayScene {
   // Starts the frames again once the page is shown and the window visible.
   private resume(): void {
     if (this.active && !this.hidden && !this.raf && !this.disposed) {
-      this.dirty = true;
+      this.invalidate();
       this.last = 0;
       this.raf = requestAnimationFrame(this.loop);
     }
@@ -1289,13 +1312,13 @@ export class XrayScene {
       this.explodeT = this.explodeTarget;
       this.applyExplode();
     }
-    this.dirty = true;
+    this.invalidate();
   }
 
   private applyExplode(): void {
     const k = ease(this.explodeT);
     for (const e of this.explodeMeshes) e.mesh.position.copy(e.home).addScaledVector(e.offset, k);
-    this.dirty = true;
+    this.invalidate();
   }
 
   // The section plane through the car, null for none.
@@ -1327,7 +1350,7 @@ export class XrayScene {
     if (!s || !hull) {
       this.clip.length = 0;
       this.sectionGroup.visible = false;
-      this.dirty = true;
+      this.invalidate();
       return;
     }
     const [lo, hi] = this.extent(s.axis);
@@ -1366,7 +1389,7 @@ export class XrayScene {
     this.sectionGroup.add(g);
     this.sectionHandle = quad;
     this.sectionGroup.visible = true;
-    this.dirty = true;
+    this.invalidate();
   }
 
   // Every material of the car and the network shares the plane list, so
@@ -1380,7 +1403,7 @@ export class XrayScene {
         for (const m of Array.isArray(mat) ? mat : [mat]) m.clippingPlanes = this.clip;
       });
     }
-    this.dirty = true;
+    this.invalidate();
   }
 
   private onSectionDown = (e: PointerEvent) => {
@@ -1439,7 +1462,7 @@ export class XrayScene {
     this.statsOn = on;
     this.statsFrames = [];
     this.statsRender = [];
-    this.dirty = true;
+    this.invalidate();
   }
 
   // --- Camera ----------------------------------------------------------------------------
@@ -1473,7 +1496,7 @@ export class XrayScene {
     this.camera.position.copy(dir.multiplyScalar(distance).add(target));
     this.controls.target.copy(target);
     this.controls.update();
-    this.dirty = true;
+    this.invalidate();
   }
 
   // The distance along dir from target at which the vehicle's box fills the
@@ -1507,7 +1530,7 @@ export class XrayScene {
       this.camera.position.copy(position);
       this.controls.target.copy(target);
       this.controls.update();
-      this.dirty = true;
+      this.invalidate();
       return;
     }
     this.tween = {
@@ -1561,13 +1584,15 @@ export class XrayScene {
     if (handled) {
       e.preventDefault();
       this.controls.update();
-      this.dirty = true;
+      this.invalidate();
     }
   };
 
   private onPointerMove = (e: PointerEvent) => {
     const rect = this.renderer.domElement.getBoundingClientRect();
     this.pointer = { x: ((e.clientX - rect.left) / rect.width) * 2 - 1, y: -((e.clientY - rect.top) / rect.height) * 2 + 1 };
+    this.pointerMoved = true;
+    this.invalidate();
   };
 
   private onPointerLeave = () => {
@@ -1622,7 +1647,7 @@ export class XrayScene {
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
-    this.dirty = true;
+    this.invalidate();
   }
 
   private loop = (now: number) => {
@@ -1641,9 +1666,10 @@ export class XrayScene {
       this.camera.position.lerpVectors(this.tween.fromPos, this.tween.toPos, k);
       this.controls.target.lerpVectors(this.tween.fromTarget, this.tween.toTarget, k);
       if (t >= 1) this.tween = null;
-      this.dirty = true;
+      this.invalidate();
     }
-    if (this.controls.update()) this.dirty = true;
+    const moving = this.controls.update();
+    if (moving) this.dirty = true;
 
     // The drivetrain moving apart or back together.
     if (this.explodeT !== this.explodeTarget) {
@@ -1665,11 +1691,17 @@ export class XrayScene {
         }
         p.mesh.position.copy(p.curve.getPointAt(p.t));
       }
-      this.dirty = true;
+      this.invalidate();
     }
 
-    // Pulsing faults and flashing units.
-    const pulse = this.reducedMotion ? 0.75 : 0.55 + 0.45 * Math.sin(now / 260);
+    // Pulsing faults and flashing units. Faults pulse for PULSE_MS after
+    // they were found, then glow steadily; a unit being asked pulses as
+    // long as it is asked.
+    const pulsing = !this.reducedMotion && performance.now() < this.pulseUntil;
+    const wave = this.reducedMotion ? 0.75 : 0.55 + 0.45 * Math.sin(now / 260);
+    const pulse = pulsing ? wave : 0.75;
+    if (this.pulsedLast !== pulsing) this.dirty = true;
+    this.pulsedLast = pulsing;
     const bad = this.tint(this.palette.bad);
     let animating = false;
     for (const [, mesh] of this.partMeshes) {
@@ -1677,11 +1709,11 @@ export class XrayScene {
       const mat = mesh.material as THREE.MeshStandardMaterial;
       mat.emissive.copy(bad);
       mat.emissiveIntensity = 0.35 + pulse * 0.9;
-      animating = true;
+      animating ||= pulsing;
     }
     for (const g of this.wheelGroup.children) {
       if (!g.userData.affected) continue;
-      animating = true;
+      animating ||= pulsing;
       g.traverse((o) => {
         const mat = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
         if (mat && "emissive" in mat && o.userData.glow) {
@@ -1695,6 +1727,11 @@ export class XrayScene {
       const mat = mesh.material as THREE.MeshStandardMaterial;
       const flash = this.flashes.get(key);
       const since = flash ? Math.max(0, performance.now() - flash) / 1000 : 9;
+      if (flash !== undefined && since >= 0.6) {
+        // The flash is over: one more frame back to the usual colour.
+        this.flashes.delete(key);
+        this.dirty = true;
+      }
       if (since < 0.6) {
         mat.emissive.copy(this.tint(this.palette.bus[node.bus])).lerp(this.tint("#ffffff"), 0.6 * (1 - since / 0.6));
         mat.emissiveIntensity = 1.6 - since;
@@ -1702,10 +1739,10 @@ export class XrayScene {
       } else if (node.faulty) {
         mat.emissive.copy(bad);
         mat.emissiveIntensity = 0.5 + pulse * 0.9;
-        animating = true;
+        animating ||= pulsing;
       } else if (node.asking) {
         mat.emissive.copy(this.tint(this.palette.accent));
-        mat.emissiveIntensity = 0.4 + pulse * 0.6;
+        mat.emissiveIntensity = 0.4 + wave * 0.6;
         animating = true;
       } else {
         mat.emissive.copy(mesh.userData.base as THREE.Color);
@@ -1714,10 +1751,18 @@ export class XrayScene {
     }
     if (animating && !this.reducedMotion) this.dirty = true;
 
-    // Hover, at most once per frame.
-    if (this.pointer && !this.downAt) this.setHovered(this.pick());
+    // Hover, at most once per frame and only when the pointer moved.
+    if (this.pointerMoved && this.pointer && !this.downAt) this.setHovered(this.pick());
+    this.pointerMoved = false;
 
     if (this.statsOn) this.dirty = true;
+    // Nothing moves any more: the frames stop until invalidate() wakes them.
+    const still =
+      !this.tween && !moving && this.explodeT === this.explodeTarget && this.packets.length === 0 && !animating && !this.statsOn;
+    if (still) {
+      cancelAnimationFrame(this.raf);
+      this.raf = 0;
+    }
     if (!this.dirty) return;
     this.dirty = false;
     const before = performance.now();
@@ -1905,7 +1950,7 @@ export class XrayScene {
     }
     if (!shell.outer.parent) body.add(shell.outer);
     this.wheelGroup.visible = !ownWheels;
-    this.dirty = true;
+    this.invalidate();
     const front = this.glass.find((m) => m.side === THREE.FrontSide);
     // Already dressed (turned around): the materials stay.
     if (!front) return;

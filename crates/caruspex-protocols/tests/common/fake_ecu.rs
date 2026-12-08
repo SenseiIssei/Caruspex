@@ -30,7 +30,9 @@ pub struct FakeEcu {
     pub group_header: Vec<u8>,
     pub group_body: Vec<u8>,
     /// The group whose header went out last.
-    header_sent_for: i32,
+    /// Groups whose header went out in this session: like some units, the
+    /// header comes only on the first read of a group.
+    headers_sent: Vec<u8>,
 
     identification: Vec<String>,
     /// Waiting to be read.
@@ -76,7 +78,7 @@ impl FakeEcu {
             end_output_count: 0,
             group_header: Vec::new(),
             group_body: Vec::new(),
-            header_sent_for: -1,
+            headers_sent: Vec::new(),
             identification: identification.iter().map(|s| s.to_string()).collect(),
             to_tester: VecDeque::new(),
             pending_block: VecDeque::new(),
@@ -159,8 +161,8 @@ impl FakeEcu {
             block::READ_GROUP => {
                 self.last_group_requested = first;
                 if !self.group_header.is_empty() {
-                    if self.header_sent_for != first {
-                        self.header_sent_for = first;
+                    if !self.headers_sent.contains(&(first as u8)) {
+                        self.headers_sent.push(first as u8);
                         let header = self.group_header.clone();
                         self.begin_block(block::GROUP_HEADER, &header);
                     } else {
@@ -214,7 +216,7 @@ impl ByteStream for FakeEcu {
     fn slow_init(&mut self, address: u8) -> bool {
         self.address = address;
         self.awake = true;
-        self.header_sent_for = -1;
+        self.headers_sent.clear();
         self.counter = 0;
         self.identification_index = 0;
         self.to_tester.clear();

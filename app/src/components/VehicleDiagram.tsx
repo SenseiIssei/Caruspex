@@ -353,10 +353,14 @@ export function VehicleDiagram({
           </g>
         ) : null}
 
-        {/* A light band that runs over the car; bright while reading. */}
-        <g clipPath={ref("body")}>
-          <rect key={scanning ? "scan" : "idle"} className="vd-sweep" style={sweepStyle} x="-60" y="0" width="120" height={FIELD_H} fill={ref("sweep")} />
-        </g>
+        {/* A light band that runs over the car while something is read.
+            Idle there is none: an endless animation repaints the window
+            sixty times a second for nothing. */}
+        {scanning ? (
+          <g clipPath={ref("body")}>
+            <rect className="vd-sweep" style={sweepStyle} x="-60" y="0" width="120" height={FIELD_H} fill={ref("sweep")} />
+          </g>
+        ) : null}
 
         {/* Hit areas: the part itself or 5 units around it, small parts on top. */}
         {anatomy ? (

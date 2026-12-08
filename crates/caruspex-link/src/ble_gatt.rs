@@ -108,8 +108,9 @@ pub trait GattLink: Send {
     fn notifications(&mut self, timeout_ms: u64) -> Vec<u8>;
     /// Drops notifications that were received and not read yet.
     fn clear(&mut self);
-    /// The device has gone away.
-    fn closed(&self) -> bool;
+    /// The device has gone away. May look at the device without sending
+    /// anything; what comes in then is kept for the next read.
+    fn closed(&mut self) -> bool;
 }
 
 /// An ELM327 behind a Bluetooth LE serial channel, on a [`GattLink`].
@@ -194,7 +195,7 @@ mod tests {
         fn clear(&mut self) {
             self.incoming.clear();
         }
-        fn closed(&self) -> bool {
+        fn closed(&mut self) -> bool {
             self.gone
         }
     }
