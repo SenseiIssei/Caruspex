@@ -57,6 +57,12 @@ fn j2534_kline_carries_kwp2000_after_the_five_baud_init() {
         .fast_init(&[0x81, 0x01, 0xF1, 0x81, 0xF4])
         .expect("the unit answers");
     assert_eq!(answer, vec![0x83, 0xF1, 0x01, 0xC1, 0xEF, 0x8F, 0xB4]);
+    // The rate switches for units at 10400 baud after the wake-up address;
+    // the device takes the rates of the VAG K-line and refuses others.
+    // (In this test: the fake driver has one device for the whole process.)
+    assert!(stream.set_line(9600, caruspex_link::LineParity::None));
+    assert!(stream.set_line(10400, caruspex_link::LineParity::None));
+    assert!(!stream.set_line(57600, caruspex_link::LineParity::None));
     assert_eq!(stream.fast_init(&[0x81, 0x22, 0xF1, 0x81, 0x15]), None);
     drop(stream);
 

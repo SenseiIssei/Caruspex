@@ -16,14 +16,15 @@ use std::time::{Duration, Instant};
 
 use caruspex_i18n::l;
 use caruspex_j2534::constants::{
-    CAN_29BIT_ID, CAN_ID_BOTH, ERR_BRIDGE, ERR_BRIDGE_TIMEOUT, ERR_DEVICE_NOT_CONNECTED,
-    FIVE_BAUD_INVERTED_KEY_BYTE, FIVE_BAUD_MOD, ISO9141_K_LINE_ONLY, ISO9141_NO_CHECKSUM, LOOPBACK,
-    P3_MIN, PASS_FILTER, PROTOCOL_CAN, PROTOCOL_FD_CAN, PROTOCOL_ISO9141, PROTOCOL_ISO14230,
-    START_OF_MESSAGE, TX_MSG_TYPE,
+    CAN_29BIT_ID, CAN_ID_BOTH, DATA_BITS, DATA_BITS_8, DATA_RATE, ERR_BRIDGE, ERR_BRIDGE_TIMEOUT,
+    ERR_DEVICE_NOT_CONNECTED, EVEN_PARITY, FIVE_BAUD_INVERTED_KEY_BYTE, FIVE_BAUD_MOD,
+    ISO9141_K_LINE_ONLY, ISO9141_NO_CHECKSUM, LOOPBACK, NO_PARITY, P3_MIN, PARITY, PASS_FILTER,
+    PROTOCOL_CAN, PROTOCOL_FD_CAN, PROTOCOL_ISO9141, PROTOCOL_ISO14230, START_OF_MESSAGE,
+    TX_MSG_TYPE,
 };
 use caruspex_j2534::{Bridge, Dll, Ioctl, IoctlOut, LoadError, Message, PassThru};
-use caruspex_link::ByteStream;
 use caruspex_link::timing::now_ms;
+use caruspex_link::{ByteStream, LineParity};
 use winreg::RegKey;
 use winreg::enums::{
     HKEY_LOCAL_MACHINE, KEY_READ, KEY_WOW64_32KEY, KEY_WOW64_64KEY, REG_EXPAND_SZ, REG_SZ,
@@ -401,6 +402,8 @@ pub(crate) fn open_kline(library: &str, kind: KLineKind, baud: u32) -> Result<J2
     // Best effort: not every driver knows every parameter, the defaults
     // work for most units.
     driver.set_config(LOOPBACK, 0);
+    // Eight data bits, whatever the driver assumed before.
+    driver.set_config(DATA_BITS, DATA_BITS_8);
     // KWP1281 answers every byte with its complement at once.
     driver.set_config(P3_MIN, 0);
     driver.set_config(FIVE_BAUD_MOD, FIVE_BAUD_INVERTED_KEY_BYTE);
@@ -490,6 +493,18 @@ impl ByteStream for J2534KLine {
 
     fn echoes_own_bytes(&self) -> bool {
         false
+    }
+
+    /// The baud rate and parity of the channel (DATA_RATE and PARITY), for
+    /// units that talk at 10400 baud after the wake-up address.
+    fn set_line(&mut self, baud: u32, parity: LineParity) -> bool {
+        let parity = match parity {
+            LineParity::None => NO_PARITY,
+            LineParity::Even => EVEN_PARITY,
+        };
+        self.driver
+            .ioctl(&Ioctl::SetConfig(vec![(DATA_RATE, baud), (PARITY, parity)]))
+            .is_some()
     }
 
     fn fast_init(&mut self, start: &[u8]) -> Option<Vec<u8>> {

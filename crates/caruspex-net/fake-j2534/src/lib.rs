@@ -75,6 +75,9 @@ struct State {
     k_awake: bool,
     k_faults: Vec<u8>,
     five_baud_mod: u32,
+    /// DATA_BITS was set to 7: a real device takes it and garbles every
+    /// byte, so this one stops waking units.
+    seven_bits: bool,
 }
 
 static STATE: Mutex<State> = Mutex::new(State {
@@ -91,6 +94,7 @@ static STATE: Mutex<State> = Mutex::new(State {
     k_awake: false,
     k_faults: Vec::new(),
     five_baud_mod: 0,
+    seven_bits: false,
 });
 
 fn state() -> std::sync::MutexGuard<'static, State> {
@@ -290,6 +294,7 @@ pub unsafe extern "system" fn PassThruConnect(
         // 0x4066 (P0102) present, 0x0231 (561) intermittent.
         s.k_faults = vec![0x40, 0x66, 0xE0, 0x02, 0x31, 0x60];
         s.five_baud_mod = 0;
+        s.seven_bits = false;
         unsafe { *channel = KLINE_CHANNEL };
         return 0;
     }
@@ -417,13 +422,18 @@ pub unsafe extern "system" fn PassThruIoctl(
     }
     let mut s = state();
     match ioctl {
-        // SET_CONFIG: FIVE_BAUD_MOD is remembered, the rest accepted.
+        // SET_CONFIG: FIVE_BAUD_MOD (0x21) is remembered, seven data bits
+        // (DATA_BITS 0x20 = 1) are taken like a real device takes them, a
+        // data rate the K-line does not know is refused.
         0x02 => {
             let list = unsafe { &*input.cast::<SConfigList>() };
             for i in 0..list.num_of_params as usize {
                 let c = unsafe { &*list.config_ptr.add(i) };
-                if c.parameter == 0x20 {
-                    s.five_baud_mod = c.value;
+                match (c.parameter, c.value) {
+                    (0x21, mode) => s.five_baud_mod = mode,
+                    (0x20, bits) => s.seven_bits = bits == 1,
+                    (0x01, rate) if rate != 9600 && rate != 10400 => return ERR_FAILED,
+                    _ => {}
                 }
             }
             0
@@ -436,8 +446,8 @@ pub unsafe extern "system" fn PassThruIoctl(
                 return ERR_FAILED;
             }
             let address = unsafe { *input.byte_ptr };
-            if address != 0x01 {
-                return ERR_TIMEOUT; // nobody there
+            if address != 0x01 || s.seven_bits {
+                return ERR_TIMEOUT; // nobody there, or nobody understood
             }
             unsafe {
                 *output.byte_ptr = 0xEF;
