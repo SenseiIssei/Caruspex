@@ -153,7 +153,7 @@ Bentley,Bentayga,I,5141,1998,1742,2995,,,Q19606707,Bentley Bentayga
 Bentley,Flying Spur,III,5299,1924,,3066,,,Q6429876,Bentley Flying Spur
 Bugatti,Chiron,I,4544,2038,1212,2711,,1995,Q19947779,Bugatti Chiron
 Bugatti,EB110,I,4400,1940,1114,2550,,1620,Q731408,Bugatti EB110
-Bugatti,Veyron,I,4462,1998,1204,2710,,1888,Q172610,Bugatti Veyron
+Bugatti,Veyron,I,4469,1998,1204,2710,,1888,Q172610,Bugatti Veyron
 Buick,Century,VI,5169,,,,,,Q651942,Buick Century
 Buick,Enclave,I,5113,2007,1842,,,,Q55407772,Buick Enclave GMT967
 Buick,Enclave,II,5189,2002,1775,3071,,1977,Q55356792,Buick Enclave C1YB
@@ -299,7 +299,7 @@ Ferrari,F12,I,4618,1942,1273,2720,,1525,Q976334,Ferrari F12 berlinetta
 Ferrari,F355,I,4250,1900,1170,2450,,1350,Q1146729,Ferrari F355
 Ferrari,F40,I,4358,1970,1124,2450,,1254,Q463627,Ferrari F40
 Ferrari,F430,I,4512,1923,1214,2600,,1450,Q239793,Ferrari F430
-Ferrari,F8,I,4611,,,,,,Q121072170,Ferrari F8
+Ferrari,F8,I,4611,1979,1206,,,1405,Q61915859,Ferrari F8
 Ferrari,FF,I,4907,1953,1379,2949,,1880,Q943299,Ferrari FF
 Ferrari,Portofino,I,4586,1938,1318,2670,,1664,Q37806207,Ferrari Portofino
 Ferrari,Purosangue,I,4937,2028,1589,,,,Q108542232,Ferrari Purosangue
@@ -744,8 +744,8 @@ Pontiac,GTO,V,4821,1842,1397,2789,,1690,Q20826074,Pontiac GTO
 Pontiac,Solstice,I,4090,1810,1270,2416,,1300,Q276837,Pontiac Solstice
 Pontiac,Sunfire,I,,,,2644,,1182,Q1306007,Pontiac Sunfire
 Pontiac,Trans Sport,II,4940,,,,,,Q991256,Pontiac Trans Sport
-Porsche,718 Boxster,982,,1801,,2475,,,Q55394585,Porsche 982
-Porsche,718 Cayman,982c,,1801,,2475,,,Q55394585,Porsche 982
+Porsche,718 Boxster,982,,1801,,2475,,,Q25383565,Porsche 718 Cayman
+Porsche,718 Cayman,982c,,1801,,2475,,,Q25383565,Porsche 718 Cayman
 Porsche,911,964,4250,1652,1320,2272,,,Q1428966,Porsche 964
 Porsche,911,991,4495,,,2350,,,Q1338466,Porsche 997
 Porsche,911,993,4245,1735,1300,2272,,,Q1075802,Porsche 993
