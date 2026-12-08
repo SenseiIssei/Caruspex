@@ -26,8 +26,18 @@ size="1440x920"
 shot() {   # name page delay
     local file="$out/screenshot-$1.png"
     command -v cygpath >/dev/null && file="$(cygpath -w "$file")"
-    CARUSPEX_GARAGE="$garage" "$app" --theme dark --mode pro --language "$lang" --demo --page "$2" \
-        --window-pos "$pos" --size "$size" --shot "$file" --shot-delay "$3"
+    # WebView2 now and then does not hand over a picture within the 20 s the
+    # app waits (seen about once in 20 shots on a busy machine, not
+    # reproducible on its own): such a shot is taken again, at most twice.
+    local try
+    for try in 1 2 3; do
+        if CARUSPEX_GARAGE="$garage" "$app" --theme dark --mode pro --language "$lang" --demo --page "$2" \
+            --window-pos "$pos" --size "$size" --shot "$file" --shot-delay "$3"; then
+            return 0
+        fi
+        echo "screenshot $1: attempt $try failed" >&2
+    done
+    return 1
 }
 
 # One after the other: every window sits at the same spot.
