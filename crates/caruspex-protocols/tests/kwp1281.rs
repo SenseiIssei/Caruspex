@@ -292,3 +292,51 @@ fn ordinary_measuring_blocks_still_work_next_to_header_body() {
     let values = protocol.read_group(2).expect("values");
     assert_eq!(values.len(), 4);
 }
+
+#[test]
+fn headers_of_several_groups_are_kept() {
+    // A unit that sends the header only on the first read of each group:
+    // group 1, group 2, then group 1 again with only its body.
+    let _lang = german();
+    let mut ecu = FakeEcu::default();
+    ecu.group_header = vec![0x01, 0x40, 0x00];
+    ecu.group_body = vec![100];
+    let mut protocol = connected(ecu);
+    assert!(approx(protocol.read_group(1).expect("1")[0].value, 1280.0));
+    protocol.stream_mut().group_header = vec![0x01, 0x20, 0x00];
+    protocol.stream_mut().group_body = vec![100];
+    assert!(approx(protocol.read_group(2).expect("2")[0].value, 640.0));
+    // Group 1 again, body only: its own header still counts.
+    protocol.stream_mut().group_body = vec![50];
+    assert!(approx(
+        protocol.read_group(1).expect("1 again")[0].value,
+        640.0
+    ));
+}
+
+#[test]
+fn an_empty_text_of_the_list_is_no_value() {
+    // The list ends with 0x03: the piece after it is empty.
+    let header = [
+        0x8D, 0x00, 8, b'A', b'U', b'S', 0x03, b'E', b'I', b'N', 0x03,
+    ];
+    let values = caruspex_protocols::decode_header_body(&header, &[2]);
+    assert!(!values[0].valid, "{:?}", values[0]);
+}
+
+#[test]
+fn tables_at_their_ends_stay_inside() {
+    // Engine speed through a table: the last step (MWb 255) reads between
+    // the last two points, never past them.
+    let mut header = vec![0x8B, 10, 17];
+    header.extend((0..17u8).map(|i| i * 10));
+    let top = caruspex_protocols::decode_header_body(&header, &[255]);
+    assert!(top[0].valid);
+    assert!(approx(top[0].value, (150.0 + 10.0 * 15.0 / 16.0) * 10.0));
+    let bottom = caruspex_protocols::decode_header_body(&header, &[0]);
+    assert!(approx(bottom[0].value, 0.0));
+    // A cut off header and table give fields marked as missing, no panic.
+    for cut in 0..header.len() {
+        let _ = caruspex_protocols::decode_header_body(&header[..cut], &[1, 2, 3]);
+    }
+}

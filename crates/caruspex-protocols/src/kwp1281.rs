@@ -166,11 +166,17 @@ pub struct Kwp1281<S: ByteStream> {
     ecu: Ecu,
     counter: u8,
     connected: bool,
-    /// The last header of a header+body measuring block (title 0x02) and
-    /// the group it belongs to. The bodies (title 0xF4) that follow carry
-    /// only one value byte per field and need it.
-    group_header: Option<(u8, Vec<u8>)>,
+    /// The headers of header+body measuring blocks (title 0x02) per group,
+    /// newest last. The bodies (title 0xF4) carry only one value byte per
+    /// field and need the header of their group; a unit may send it only on
+    /// the first read of a group in a session, so the headers of the last
+    /// few groups are kept.
+    group_headers: Vec<(u8, Vec<u8>)>,
 }
+
+/// Headers of measuring blocks kept per session; the KKL pages show up to a
+/// handful of groups at a time.
+const GROUP_HEADERS_KEPT: usize = 8;
 
 impl<S: ByteStream> Kwp1281<S> {
     pub fn new(stream: S, log: Option<KLineLog>) -> Self {
@@ -181,7 +187,7 @@ impl<S: ByteStream> Kwp1281<S> {
             ecu: Ecu::Engine,
             counter: 0,
             connected: false,
-            group_header: None,
+            group_headers: Vec::new(),
         }
     }
 
@@ -384,7 +390,7 @@ impl<S: ByteStream> Kwp1281<S> {
     pub fn connect(&mut self, ecu: Ecu) -> Result<(), String> {
         self.ecu = ecu;
         self.identification.clear();
-        self.group_header = None;
+        self.group_headers.clear();
         self.counter = 0;
         self.connected = false;
 
@@ -445,7 +451,7 @@ impl<S: ByteStream> Kwp1281<S> {
     /// when only the key bytes reveal which protocol the control unit speaks.
     pub fn attach(&mut self) -> Result<(), String> {
         self.identification.clear();
-        self.group_header = None;
+        self.group_headers.clear();
         self.counter = 0;
         self.connected = true;
         if let Err(error) = self.drain_identification() {
@@ -571,14 +577,18 @@ impl<S: ByteStream> Kwp1281<S> {
 
         // Header+body units send the layout of the block first (0x02) and
         // the values only on the next request (0xF4). The header stays the
-        // same while the same group is read, so it is kept.
-        if title == block::GROUP_HEADER {
+        // same for a group, so it is kept. A unit that sends the header
+        // once more gets one more request, not an endless loop.
+        for _ in 0..2 {
+            if title != block::GROUP_HEADER {
+                break;
+            }
             self.log(&format!(
                 "   {}{}",
                 l("Kopf des Messwertblocks ", "Header of measuring block "),
                 group
             ));
-            self.group_header = Some((group, payload));
+            self.keep_group_header(group, payload);
             self.send_block(block::READ_GROUP, &[group])?;
             (title, payload) = self.receive_block()?;
         }
@@ -592,17 +602,17 @@ impl<S: ByteStream> Kwp1281<S> {
             ));
         }
         if title == block::GROUP_BODY {
-            let Some((_, header)) = self.group_header.as_ref().filter(|(g, _)| *g == group) else {
+            let Some((_, header)) = self.group_headers.iter().find(|(g, _)| *g == group) else {
                 // Without the header of this group the value bytes mean
-                // nothing.
-                self.group_header = None;
+                // nothing, and the unit sends it only after a new
+                // connection.
                 return Err(format!(
                     "{}{}{}",
                     l("Messwertblock ", "Measuring block "),
                     group,
                     l(
-                        " kam ohne Kopf, bitte noch einmal lesen",
-                        " arrived without its header, please read it again"
+                        " kam ohne Kopf. Bitte das Steuergerät neu verbinden.",
+                        " arrived without its header. Please connect to the control unit again."
                     )
                 ));
             };
@@ -751,6 +761,18 @@ impl<S: ByteStream> Kwp1281<S> {
     }
 }
 
+impl<S: ByteStream> Kwp1281<S> {
+    /// Keeps the header of `group`, replacing an older one of the same
+    /// group; the oldest of other groups goes when there are too many.
+    fn keep_group_header(&mut self, group: u8, header: Vec<u8>) {
+        self.group_headers.retain(|(g, _)| *g != group);
+        if self.group_headers.len() >= GROUP_HEADERS_KEPT {
+            self.group_headers.remove(0);
+        }
+        self.group_headers.push((group, header));
+    }
+}
+
 // --- Measuring value formulas -------------------------------------------------
 
 /// The values of a header+body measuring block. The header holds per field
@@ -822,7 +844,7 @@ fn decode_table_measurement(formula: u8, nwb: u8, mwb: u8, table: &[u8]) -> Meas
         0x8D => {
             // Texts separated by 0x03; MWb picks one.
             match table.split(|&b| b == 0x03).nth(usize::from(mwb)) {
-                Some(text) if !table.is_empty() => MeasuringValue {
+                Some(text) if !text.is_empty() => MeasuringValue {
                     label: text.iter().map(|&b| (b & 0x7F) as char).collect(),
                     value: f64::from(mwb),
                     unit: String::new(),
