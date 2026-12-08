@@ -1,8 +1,8 @@
 {
   "model3dbc_commit": "c56c113c353d09b1a5dd57677461f02fe8b7c6ca",
   "obdb_changed_since_import": 0,
-  "obdb_repositories": 811,
-  "opendbc_commit": "c81a2155976b27d73f2fc72026f8bd4b083ce280",
-  "wikibooks_wmi_codes": 2196,
+  "obdb_repositories": 854,
+  "opendbc_commit": "c4567c885ba61429c5b4d517ce47aa69c38f57f7",
+  "wikibooks_wmi_codes": 2212,
   "wikidata_dimension_rows": 1043
 }

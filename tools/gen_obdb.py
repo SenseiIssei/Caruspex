@@ -60,6 +60,9 @@ exactly is skipped and counted, never approximated:
                   while such a value is read (SESSION_MAKES below)
     k-line        the command is for ISO 9141 or 14230
     functional    asked at 7DF or DB33 but answered by one control unit (rax)
+    inexact       the raw value times mul can pass 2**53, where the equation
+                  (doubles) and OBDb (whole numbers) round apart, and the
+                  check below found an answer on which they differ
 
 Model years: each command may hold a year filter, and a repository may hold
 signal sets for single years ("2017-2017.json"). The years a repository
@@ -321,9 +324,10 @@ EV_PACK_METRICS = {"stateOfCharge", "stateOfHealth", "tractionBatteryVoltage",
                    "tractionBatteryCurrent", "tractionBatteryCapacity", "isCharging", "pluggedIn"}
 # OBDb signals without a suggestedMetric whose name and unit say plainly
 # which one it is ("High voltage battery state of charge", %; "Battery total
-# voltage", V). The current of the BYD set counts as discharging when
-# positive, as the EV page wants it: OVMS reads the same field of the Atto 3
-# into its battery current, which is positive on discharge
+# voltage", V). The current of the BYD set and of the Atto 3's own set (the
+# same field) counts as discharging when positive, as the EV page wants it:
+# OVMS reads the same field of the Atto 3 into its battery current, which is
+# positive on discharge
 # (vehicle/OVMS.V3/components/vehicle_byd_atto3/src/vehicle_byd_atto3.cpp,
 # MIT, commit 7470869a2db5). OBDb's own Sealion 6 set says nothing about the
 # sign, so its current stays without a short name.
@@ -331,6 +335,7 @@ METRIC_BY_ID = {
     "BYD_HVBAT_ST_CHG": "stateOfCharge", "SEALION_HVBAT_ST_CHG": "stateOfCharge",
     "BYD_BAT_TOT_V": "tractionBatteryVoltage", "SEALION_BAT_TOT_V": "tractionBatteryVoltage",
     "BYD_BAT_TOT_CURRENT": "tractionBatteryCurrent",
+    "ATTO3_BAT_TOT_V": "tractionBatteryVoltage", "ATTO3_BAT_TOT_CURRENT": "tractionBatteryCurrent",
 }
 
 EPSILON = sys.float_info.epsilon
@@ -630,6 +635,13 @@ class Equation:
         if op == "BIT":
             return float((int(a) >> int(b)) & 1)
         raise ValueError(op)
+
+
+def beyond_double(fmt: dict) -> bool:
+    """Whether raw * mul can leave the whole numbers a double holds exactly."""
+    length, mul = int(fmt["len"]), fmt.get("mul", 1)
+    raw = (1 << (length - 1)) if fmt.get("sign", False) else (1 << length) - 1
+    return abs(raw * mul) > 2 ** 53
 
 
 def check_signal(fmt: dict, equation: str, seed: int) -> None:
@@ -1217,8 +1229,16 @@ def convert(stats: collections.Counter, unmatched: list, check: bool = True,
                         stats["skip: fallback unconfirmed"] += 1
                         continue
                     if check:
-                        check_signal(signal["fmt"], value["equation"],
-                                     zlib.crc32(f"{name} {signal['id']}".encode()))
+                        try:
+                            check_signal(signal["fmt"], value["equation"],
+                                         zlib.crc32(f"{name} {signal['id']}".encode()))
+                        except SystemExit:
+                            # Only a rounding apart past 2**53 is a reason
+                            # to skip; any other difference stops the run.
+                            if not beyond_double(signal["fmt"]):
+                                raise
+                            stats["skip: inexact"] += 1
+                            continue
                     values.append(value)
                 if values:
                     converted[(path, index)] = (address, values, session)

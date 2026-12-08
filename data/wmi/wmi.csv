@@ -3,7 +3,7 @@
 # makers that sell in the USA, Wikidata only a few. These rows follow the WMI
 # list on Wikibooks,
 # https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_(VIN_codes)/World_Manufacturer_Identifier_(WMI),
-# revision 4682957 of 2026-11-19, by the Wikibooks contributors (see the
+# revision 4684813 of 2026-12-04, by the Wikibooks contributors (see the
 # page history). Only the code and the maker are taken, as facts; the year
 # and model code rules and the brand names are Caruspex's own.
 # Like Wikibooks this file is under CC BY-SA 4.0 (see LICENSE next to it),
@@ -15,6 +15,7 @@
 wmi,manufacturer,brands,year_rule,code_rule,country
 8AW,Volkswagen Argentina,Volkswagen,STD,VAG,NO_COUNTRY
 AAV,Volkswagen South Africa,Volkswagen,STD,VAG,NO_COUNTRY
+3MN,Volkswagen Truck & Bus México,Volkswagen,STD,NO_CODE,NO_COUNTRY
 LSV,SAIC Volkswagen,Volkswagen|Škoda,STD,VAG,NO_COUNTRY
 LFV,FAW-Volkswagen,Volkswagen|Audi,STD,VAG,NO_COUNTRY
 XW8,Volkswagen Group Rus,Volkswagen|Škoda,STD,VAG,NO_COUNTRY
@@ -65,6 +66,7 @@ XTA,AvtoVAZ,Lada,UNK,NO_CODE,NO_COUNTRY
 XTT,UAZ,UAZ,UNK,NO_CODE,NO_COUNTRY
 X9L,GM-AvtoVAZ,Chevrolet,UNK,NO_CODE,NO_COUNTRY
 X7L,Renault Russia,Renault,UNK,NO_CODE,NO_COUNTRY
+Z9C,TagAZ,TagAZ,UNK,NO_CODE,NO_COUNTRY
 NLH,Hyundai Assan,Hyundai,STD,NO_CODE,NO_COUNTRY
 JMZ,Mazda Motor Corporation (Europa),Mazda,UNK,NO_CODE,NO_COUNTRY
 JMB,Mitsubishi Motors (Europa),Mitsubishi,UNK,NO_CODE,NO_COUNTRY
@@ -120,6 +122,18 @@ MR0,Toyota Motor Thailand,Toyota,UNK,NO_CODE,NO_COUNTRY
 MMB,Mitsubishi Motors Thailand,Mitsubishi,UNK,NO_CODE,NO_COUNTRY
 MPA,Isuzu Motors Thailand,Isuzu,UNK,NO_CODE,NO_COUNTRY
 PL1,Proton,Proton,UNK,NO_CODE,NO_COUNTRY
+3HJ,Hino Motors Manufacturing Mexico,Hino,STD,NO_CODE,NO_COUNTRY
+PLH,Hino Malaysia,Hino,UNK,NO_CODE,NO_COUNTRY
+PM7,Mitsubishi Motors Malaysia,Mitsubishi,UNK,NO_CODE,NO_COUNTRY
+PMX,Weststar Maxus,Maxus,UNK,NO_CODE,NO_COUNTRY
+PN7,EP Manufacturing (GWM),Great Wall|ORA,UNK,NO_CODE,NO_COUNTRY
+PND,Nissan Diesel / UD Trucks Malaysia,UD Trucks,UNK,NO_CODE,NO_COUNTRY
+PNE,Foton Malaysia,Foton,UNK,NO_CODE,NO_COUNTRY
+PNG,Zontes Malaysia,Zontes,UNK,NO_CODE,NO_COUNTRY
+PPB,Boon Koon,Boon Koon,UNK,NO_CODE,NO_COUNTRY
+PPG,GoAuto Group,GoAuto,UNK,NO_CODE,NO_COUNTRY
+PPX,Berjaya China Motor,Berjaya China Motor,UNK,NO_CODE,NO_COUNTRY
+PR1,Renault Malaysia,Renault,UNK,NO_CODE,NO_COUNTRY
 6H8,General Motors-Holden,Holden,UNK,NO_CODE,NO_COUNTRY
 9BG,General Motors do Brasil,Chevrolet,STD,NO_CODE,NO_COUNTRY
 8AG,General Motors de Argentina,Chevrolet,STD,NO_CODE,NO_COUNTRY
