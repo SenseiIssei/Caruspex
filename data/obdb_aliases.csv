@@ -13,6 +13,8 @@ Audi-S4,Audi,A4
 Audi-S5,Audi,A5
 Audi-RS-5,Audi,A5
 Audi-S6,Audi,A6
+Audi-RS-6,Audi,A6
+Audi-S8,Audi,A8
 Audi-SQ2,Audi,Q2
 Audi-SQ5,Audi,Q5
 Audi-SQ7,Audi,Q7
@@ -30,6 +32,8 @@ Lexus-LS-600h-L,Lexus,LS
 Mazda-Mazdaspeed-3,Mazda,3
 Mazda-Mazdaspeed-MX-5,Mazda,MX-5
 Mercedes-Benz-A-180,Mercedes-Benz,A-Klasse
+Mercedes-Benz-A-200,Mercedes-Benz,A-Klasse
+Mercedes-Benz-AMG-A-45,Mercedes-Benz,A-Klasse
 Nissan-Titan-XD,Nissan,Titan
 Porsche-718,Porsche,718 Boxster
 Porsche-718,Porsche,718 Cayman
@@ -40,5 +44,7 @@ Chevrolet-Trailblazer,Chevrolet,TrailBlazer
 Chevrolet-Trailblazer,Chevrolet,Trailblazer
 Hyundai-Avante,Hyundai,Elantra
 Ram-ProMaster-Window-Van,Ram,ProMaster
+Ram-ProMaster-Cargo-Van,Ram,ProMaster
 Skoda-Citigo-e-iV,Škoda,Citigo
 BYD-Sealion-6,BYD,Seal U
+Renault-R-5-E-Tech,Renault,5 E-Tech
