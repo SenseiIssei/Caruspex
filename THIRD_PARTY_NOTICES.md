@@ -574,10 +574,10 @@ licensed under CC BY-SA 4.0, not under the MIT licence of the code.
 | @tauri-apps/api | 2.12.5 | Apache-2.0 OR MIT | https://www.npmjs.com/package/@tauri-apps/api |
 | react | 19.3.1 | MIT | https://www.npmjs.com/package/react |
 | react-dom | 19.3.1 | MIT | https://www.npmjs.com/package/react-dom |
-| rolldown | 1.2.19 | MIT | https://www.npmjs.com/package/rolldown |
+| rolldown | 1.3.4 | MIT | https://www.npmjs.com/package/rolldown |
 | scheduler | 0.28.0 | MIT | https://www.npmjs.com/package/scheduler |
 | three | 0.187.0 | MIT | https://www.npmjs.com/package/three |
-| vite | 8.3.8 | MIT | https://www.npmjs.com/package/vite |
+| vite | 8.4.0 | MIT | https://www.npmjs.com/package/vite |
 
 ## Android libraries
 
@@ -8669,7 +8669,7 @@ SOFTWARE.
 
 ### Text 199
 
-Used by: rolldown 1.2.19.
+Used by: rolldown 1.3.4.
 
 ```text
 MIT License
@@ -8729,7 +8729,7 @@ THE SOFTWARE.
 
 ### Text 201
 
-Used by: vite 8.3.8.
+Used by: vite 8.4.0.
 
 ```text
 # Vite core license
@@ -9055,6 +9055,33 @@ Repository: https://github.com/cacjs/cac
 > The MIT License (MIT)
 >
 > Copyright (c) EGOIST <0x142857@gmail.com> (https://github.com/egoist)
+>
+> Permission is hereby granted, free of charge, to any person obtaining a copy
+> of this software and associated documentation files (the "Software"), to deal
+> in the Software without restriction, including without limitation the rights
+> to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+> copies of the Software, and to permit persons to whom the Software is
+> furnished to do so, subject to the following conditions:
+>
+> The above copyright notice and this permission notice shall be included in
+> all copies or substantial portions of the Software.
+>
+> THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+> IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+> FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+> AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+> LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+> OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+> THE SOFTWARE.
+>
+> ---
+>
+> src/mri.ts is forked from mri (https://github.com/lukeed/mri),
+> distributed under the following license:
+>
+> The MIT License (MIT)
+>
+> Copyright (c) Luke Edwards <luke.edwards05@gmail.com> (lukeed.com)
 >
 > Permission is hereby granted, free of charge, to any person obtaining a copy
 > of this software and associated documentation files (the "Software"), to deal
