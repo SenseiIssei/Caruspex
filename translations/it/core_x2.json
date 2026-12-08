@@ -83,5 +83,16 @@
  "c3541": "Questo computer non ha un Bluetooth LE utilizzabile da Caruspex.",
  "c3536": "Il Bluetooth classico diretto non è supportato su questo sistema. Collega un adattatore associato tramite la sua porta seriale (cavo).",
  "c3538": "L'adattatore non risponde, quindi non può essere testato.",
- "c3540": "Il dispositivo non sembra un adattatore OBD. Caruspex non invia nulla a dispositivi sconosciuti."
+ "c3540": "Il dispositivo non sembra un adattatore OBD. Caruspex non invia nulla a dispositivi sconosciuti.",
+ "c3546": "   nessuna risposta all'indirizzo di intestazione ",
+ "c3547": "   risvegliata a ",
+ "c3548": " è arrivato senza intestazione, leggerlo di nuovo",
+ "c3549": ", indirizzo di intestazione ",
+ "c3550": "La centralina non risponde all'avvio della sessione (indirizzi di intestazione ",
+ "c3551": "Intestazione del blocco di valori di misura ",
+ "c3552": "Inclinazione",
+ "c3553": "Tabella mancante",
+ "c3554": "Testo mancante",
+ "c3555": "mancante",
+ "c3556": "nuovo tentativo a "
 }

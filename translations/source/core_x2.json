@@ -423,5 +423,60 @@
   "id": "c3541",
   "de": "Dieser Rechner hat kein Bluetooth LE, das Caruspex nutzen kann.",
   "en": "This computer has no Bluetooth LE that Caruspex can use."
+ },
+ {
+  "id": "c3546",
+  "de": "   keine Antwort an Kopfadresse ",
+  "en": "   no answer at header address "
+ },
+ {
+  "id": "c3547",
+  "de": "   geweckt an ",
+  "en": "   woken at "
+ },
+ {
+  "id": "c3548",
+  "de": " kam ohne Kopf, bitte noch einmal lesen",
+  "en": " arrived without its header, please read it again"
+ },
+ {
+  "id": "c3549",
+  "de": ", Kopfadresse ",
+  "en": ", header address "
+ },
+ {
+  "id": "c3550",
+  "de": "Steuergerät antwortet nicht auf den Sitzungsstart (Kopfadressen ",
+  "en": "Control unit does not answer the session start (header addresses "
+ },
+ {
+  "id": "c3551",
+  "de": "Kopf des Messwertblocks ",
+  "en": "Header of measuring block "
+ },
+ {
+  "id": "c3552",
+  "de": "Neigung",
+  "en": "Inclination"
+ },
+ {
+  "id": "c3553",
+  "de": "Tabelle fehlt",
+  "en": "Table missing"
+ },
+ {
+  "id": "c3554",
+  "de": "Text fehlt",
+  "en": "Text missing"
+ },
+ {
+  "id": "c3555",
+  "de": "fehlt",
+  "en": "missing"
+ },
+ {
+  "id": "c3556",
+  "de": "neuer Versuch mit ",
+  "en": "trying again at "
  }
 ]

@@ -69,11 +69,18 @@ impl Worker {
         if let Some(driver) = device.strip_prefix(J2534_DEVICE_PREFIX) {
             let (stream, name) = open_j2534_kline(driver, KLineKind::Iso9141, 9600)?;
             self.log(args(l("K-Line über %1", "K-line via %1"), &[&name]));
-            return Ok(Box::new(VagKLine::new(stream, log)));
+            let mut vag = VagKLine::new(stream, log);
+            vag.set_baud_fallback(true);
+            return Ok(Box::new(vag));
         }
         let mut stream = KLineStream::new();
         stream.open(device, 9600)?;
-        Ok(Box::new(VagKLine::new(stream, log)))
+        // Some units answer at 10400 baud after the wake-up address (Audi A6
+        // C5 1.8T, issue 69); the session tries it when the sync byte comes
+        // garbled and keeps the rate per address.
+        let mut vag = VagKLine::new(stream, log);
+        vag.set_baud_fallback(true);
+        Ok(Box::new(vag))
     }
 
     pub(super) fn open_kkl(&mut self, device: &str, ecu_address: i32) {

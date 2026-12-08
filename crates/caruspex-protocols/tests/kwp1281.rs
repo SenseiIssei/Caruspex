@@ -238,3 +238,57 @@ fn the_k_line_protocols_take_a_boxed_stream() {
     modern.start(Ecu::Engine, key1, key2).expect("started");
     assert_eq!(modern.read_faults().expect("faults").len(), 2);
 }
+
+#[test]
+fn header_and_body_measuring_blocks_are_read() {
+    // Issue 72: some units answer the first group read with a header
+    // (0x02) and the next ones with a body (0xF4) of one byte per field.
+    let _lang = german();
+    let mut ecu = FakeEcu::default();
+    // Field 1: engine speed, formula 0x01 with NWb 0x40 and no table.
+    // Field 2: temperature through a 17-point table (0x8C), NWb 40 as the
+    // offset; the table runs 0, 10, 20 ... 160.
+    let mut header = vec![0x01, 0x40, 0x00, 0x8C, 40, 17];
+    header.extend((0..17u8).map(|i| i * 10));
+    ecu.group_header = header;
+    ecu.group_body = vec![100, 0x28];
+    let mut protocol = connected(ecu);
+
+    let values = protocol.read_group(1).expect("values");
+    assert_eq!(values.len(), 2);
+    assert!(approx(values[0].value, 0.2 * 64.0 * 100.0));
+    assert_eq!(values[0].unit, "1/min");
+    // MWb 0x28 = 40: between the points 20 and 30, half way, so 25; minus
+    // the offset 40.
+    assert!(approx(values[1].value, -15.0));
+    assert!(values[1].valid);
+
+    // From now on only bodies come; the header is kept.
+    protocol.stream_mut().group_body = vec![50, 0x28];
+    let again = protocol.read_group(1).expect("values again");
+    assert!(approx(again[0].value, 640.0));
+    assert!(approx(again[1].value, -15.0));
+}
+
+#[test]
+fn texts_of_a_header_body_block_come_from_its_list() {
+    let _lang = german();
+    // Formula 0x8D: texts separated by 0x03, the body byte picks one.
+    let header = [
+        0x8D, 0x00, 8, b'A', b'U', b'S', 0x03, b'E', b'I', b'N', 0x03,
+    ];
+    let values = caruspex_protocols::decode_header_body(&header, &[1]);
+    assert_eq!(values.len(), 1);
+    assert_eq!(values[0].label, "EIN");
+    // A missing body byte leaves the field invalid instead of guessing.
+    let values = caruspex_protocols::decode_header_body(&header, &[]);
+    assert!(!values[0].valid);
+}
+
+#[test]
+fn ordinary_measuring_blocks_still_work_next_to_header_body() {
+    let _lang = german();
+    let mut protocol = connected(FakeEcu::default());
+    let values = protocol.read_group(2).expect("values");
+    assert_eq!(values.len(), 4);
+}

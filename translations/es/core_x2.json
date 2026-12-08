@@ -83,5 +83,16 @@
  "c3541": "Este ordenador no tiene un Bluetooth LE que Caruspex pueda usar.",
  "c3536": "El Bluetooth clásico directo no es compatible con este sistema. Conecta un adaptador emparejado a través de su puerto serie (cable).",
  "c3538": "El adaptador no responde, así que no se puede probar.",
- "c3540": "El dispositivo no parece un adaptador OBD. Caruspex no envía nada a dispositivos desconocidos."
+ "c3540": "El dispositivo no parece un adaptador OBD. Caruspex no envía nada a dispositivos desconocidos.",
+ "c3546": "   sin respuesta en la dirección de cabecera ",
+ "c3547": "   despertada en ",
+ "c3548": " llegó sin su cabecera, léalo de nuevo",
+ "c3549": ", dirección de cabecera ",
+ "c3550": "La unidad de control no responde al inicio de sesión (direcciones de cabecera ",
+ "c3551": "Cabecera del bloque de valores de medición ",
+ "c3552": "Inclinación",
+ "c3553": "Falta la tabla",
+ "c3554": "Falta el texto",
+ "c3555": "falta",
+ "c3556": "nuevo intento a "
 }

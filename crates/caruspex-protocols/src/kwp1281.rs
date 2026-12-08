@@ -107,6 +107,13 @@ pub mod block {
     pub const ASCII_DATA: u8 = 0xF6;
     pub const FAULT_LIST: u8 = 0xFC;
     pub const GROUP_READING: u8 = 0xE7;
+    /// Header of a header+body measuring block: per field the formula, the
+    /// first value byte, a table length and the table. Some later units
+    /// (ME7 and relatives) answer a group read with this first.
+    pub const GROUP_HEADER: u8 = 0x02;
+    /// Body of a header+body measuring block: one value byte per field.
+    /// Same title as the raw answer to basic settings.
+    pub const GROUP_BODY: u8 = 0xF4;
     pub const ADAPTATION_VALUE: u8 = 0xE6;
     pub const NOT_SUPPORTED: u8 = 0x0A;
 }
@@ -159,6 +166,10 @@ pub struct Kwp1281<S: ByteStream> {
     ecu: Ecu,
     counter: u8,
     connected: bool,
+    /// The last header of a header+body measuring block (title 0x02) and
+    /// the group it belongs to. The bodies (title 0xF4) that follow carry
+    /// only one value byte per field and need it.
+    group_header: Option<(u8, Vec<u8>)>,
 }
 
 impl<S: ByteStream> Kwp1281<S> {
@@ -170,6 +181,7 @@ impl<S: ByteStream> Kwp1281<S> {
             ecu: Ecu::Engine,
             counter: 0,
             connected: false,
+            group_header: None,
         }
     }
 
@@ -372,6 +384,7 @@ impl<S: ByteStream> Kwp1281<S> {
     pub fn connect(&mut self, ecu: Ecu) -> Result<(), String> {
         self.ecu = ecu;
         self.identification.clear();
+        self.group_header = None;
         self.counter = 0;
         self.connected = false;
 
@@ -432,6 +445,7 @@ impl<S: ByteStream> Kwp1281<S> {
     /// when only the key bytes reveal which protocol the control unit speaks.
     pub fn attach(&mut self) -> Result<(), String> {
         self.identification.clear();
+        self.group_header = None;
         self.counter = 0;
         self.connected = true;
         if let Err(error) = self.drain_identification() {
@@ -553,15 +567,46 @@ impl<S: ByteStream> Kwp1281<S> {
         }
         self.send_block(block::READ_GROUP, &[group])?;
 
-        let (title, payload) = self.receive_block()?;
+        let (mut title, mut payload) = self.receive_block()?;
 
-        if title == block::NOT_SUPPORTED {
+        // Header+body units send the layout of the block first (0x02) and
+        // the values only on the next request (0xF4). The header stays the
+        // same while the same group is read, so it is kept.
+        if title == block::GROUP_HEADER {
+            self.log(&format!(
+                "   {}{}",
+                l("Kopf des Messwertblocks ", "Header of measuring block "),
+                group
+            ));
+            self.group_header = Some((group, payload));
+            self.send_block(block::READ_GROUP, &[group])?;
+            (title, payload) = self.receive_block()?;
+        }
+
+        if title == block::NOT_SUPPORTED || title == block::ACK {
             return Err(format!(
                 "{}{}{}",
                 l("Messwertblock ", "Measuring block "),
                 group,
                 l(" gibt es hier nicht", " does not exist here")
             ));
+        }
+        if title == block::GROUP_BODY {
+            let Some((_, header)) = self.group_header.as_ref().filter(|(g, _)| *g == group) else {
+                // Without the header of this group the value bytes mean
+                // nothing.
+                self.group_header = None;
+                return Err(format!(
+                    "{}{}{}",
+                    l("Messwertblock ", "Measuring block "),
+                    group,
+                    l(
+                        " kam ohne Kopf, bitte noch einmal lesen",
+                        " arrived without its header, please read it again"
+                    )
+                ));
+            };
+            return Ok(decode_header_body(header, &payload));
         }
         if title != block::GROUP_READING {
             return Err(format!(
@@ -707,6 +752,92 @@ impl<S: ByteStream> Kwp1281<S> {
 }
 
 // --- Measuring value formulas -------------------------------------------------
+
+/// The values of a header+body measuring block. The header holds per field
+/// the formula, the first value byte (NWb), a table length and the table;
+/// the body one second value byte (MWb) per field. Formulas 0x8B (engine
+/// speed), 0x8C (temperature) and 0x93 (inclination) map MWb through a
+/// 17-point table from the header, 0x8D picks a text from a list in it; all
+/// others are the usual formulas with NWb and MWb as the two bytes.
+pub fn decode_header_body(header: &[u8], body: &[u8]) -> Vec<MeasuringValue> {
+    let mut out = Vec::new();
+    let mut at = 0;
+    while at + 2 < header.len() {
+        let formula = header[at];
+        let nwb = header[at + 1];
+        let table_length = usize::from(header[at + 2]);
+        let table_end = (at + 3 + table_length).min(header.len());
+        let table = &header[at + 3..table_end];
+        at += 3 + table_length;
+
+        let Some(&mwb) = body.get(out.len()) else {
+            out.push(MeasuringValue {
+                label: l("fehlt", "missing").to_string(),
+                valid: false,
+                ..MeasuringValue::default()
+            });
+            continue;
+        };
+        out.push(decode_table_measurement(formula, nwb, mwb, table));
+    }
+    out
+}
+
+/// One field of a header+body block, see [`decode_header_body`].
+fn decode_table_measurement(formula: u8, nwb: u8, mwb: u8, table: &[u8]) -> MeasuringValue {
+    match formula {
+        0x8B | 0x8C | 0x93 => {
+            if table.len() != 17 {
+                return MeasuringValue {
+                    label: l("Tabelle fehlt", "Table missing").to_string(),
+                    valid: false,
+                    ..MeasuringValue::default()
+                };
+            }
+            // 16 steps of 16 between the table points, linear in between.
+            let step = usize::from(mwb / 16).min(15);
+            let low = f64::from(table[step]);
+            let high = f64::from(table[step + 1]);
+            let mapped = low + (high - low) * f64::from(mwb % 16) / 16.0;
+            let (value, unit, label) = match formula {
+                0x8B => (
+                    mapped * f64::from(nwb),
+                    "1/min",
+                    l("Drehzahl", "Engine speed"),
+                ),
+                0x8C => (
+                    mapped - f64::from(nwb),
+                    l("Grad C", "deg C"),
+                    l("Temperatur", "Temperature"),
+                ),
+                _ => (mapped - f64::from(nwb), "%", l("Neigung", "Inclination")),
+            };
+            MeasuringValue {
+                label: label.to_string(),
+                value,
+                unit: unit.to_string(),
+                valid: true,
+            }
+        }
+        0x8D => {
+            // Texts separated by 0x03; MWb picks one.
+            match table.split(|&b| b == 0x03).nth(usize::from(mwb)) {
+                Some(text) if !table.is_empty() => MeasuringValue {
+                    label: text.iter().map(|&b| (b & 0x7F) as char).collect(),
+                    value: f64::from(mwb),
+                    unit: String::new(),
+                    valid: true,
+                },
+                _ => MeasuringValue {
+                    label: l("Text fehlt", "Text missing").to_string(),
+                    valid: false,
+                    ..MeasuringValue::default()
+                },
+            }
+        }
+        _ => decode_measurement(formula, nwb, mwb),
+    }
+}
 
 /// Translate the raw bytes of a measuring block into a number and unit.
 ///

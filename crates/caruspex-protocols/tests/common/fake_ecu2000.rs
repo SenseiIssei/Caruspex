@@ -20,6 +20,14 @@ pub struct FakeEcu2000 {
     pub stopped: bool,
     /// If set, the control unit rejects this session type.
     pub refuse_session: i32,
+    /// If set, the unit only hears requests to this header address and
+    /// answers from it, like the MK60 ABS woken at 0x03 that listens at
+    /// 0x28. Otherwise it takes any address and answers from the woken one.
+    pub header_address: Option<u8>,
+    /// Requests that went to another header address.
+    pub ignored_requests: i32,
+    /// Key bytes after the wake-up.
+    pub key_bytes: (u8, u8),
 
     to_tester: VecDeque<u8>,
     incoming: Vec<u8>,
@@ -43,6 +51,9 @@ impl Default for FakeEcu2000 {
             session_count: 0,
             stopped: false,
             refuse_session: -1,
+            header_address: None,
+            ignored_requests: 0,
+            key_bytes: (0xEF, 0x8F),
             to_tester: VecDeque::new(),
             incoming: Vec::new(),
             expected_length: -1,
@@ -63,7 +74,8 @@ impl FakeEcu2000 {
     }
 
     fn reply(&mut self, payload: &[u8]) {
-        let mut frame = vec![0x80 | payload.len() as u8, 0xF1, self.address];
+        let source = self.header_address.unwrap_or(self.address);
+        let mut frame = vec![0x80 | payload.len() as u8, 0xF1, source];
         // Target is the tester, source the control unit.
         frame.extend_from_slice(payload);
         let checksum = frame.iter().fold(0u8, |s, &b| s.wrapping_add(b));
@@ -131,8 +143,10 @@ impl ByteStream for FakeEcu2000 {
 
         // Sync byte and key bytes of a KWP2000 control unit.
         self.queue(0x55);
-        self.queue(0xEF); // 0x6F with parity bit, masked to 0x6F further down
-        self.queue(0x8F);
+        // 0xEF is 0x6F with the parity bit, masked further down.
+        let (key1, key2) = self.key_bytes;
+        self.queue(key1);
+        self.queue(key2);
         self.handshake_pending = true;
         true
     }
@@ -170,8 +184,13 @@ impl ByteStream for FakeEcu2000 {
         }
 
         let payload: Vec<u8> = self.incoming[3..self.incoming.len() - 1].to_vec();
+        let target = self.incoming[1];
         self.incoming.clear();
         self.expected_length = -1;
+        if self.header_address.is_some_and(|a| a != target) {
+            self.ignored_requests += 1;
+            return true; // not for us: silence
+        }
         self.handle_request(&payload);
         true
     }

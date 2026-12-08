@@ -83,5 +83,16 @@
  "c3541": "Deze computer heeft geen Bluetooth LE dat Caruspex kan gebruiken.",
  "c3536": "Klassieke Bluetooth direct wordt op dit systeem niet ondersteund. Verbind een gekoppelde adapter via zijn seriële poort (kabel).",
  "c3538": "De adapter antwoordt niet, dus hij kan niet getest worden.",
- "c3540": "Het apparaat lijkt geen OBD-adapter. Caruspex stuurt niets naar onbekende apparaten."
+ "c3540": "Het apparaat lijkt geen OBD-adapter. Caruspex stuurt niets naar onbekende apparaten.",
+ "c3546": "   geen antwoord op headeradres ",
+ "c3547": "   gewekt op ",
+ "c3548": " kwam zonder header, lees het opnieuw",
+ "c3549": ", headeradres ",
+ "c3550": "Regeleenheid antwoordt niet op de sessiestart (headeradressen ",
+ "c3551": "Header van meetwaardeblok ",
+ "c3552": "Helling",
+ "c3553": "Tabel ontbreekt",
+ "c3554": "Tekst ontbreekt",
+ "c3555": "ontbreekt",
+ "c3556": "nieuwe poging met "
 }

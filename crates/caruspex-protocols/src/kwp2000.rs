@@ -83,6 +83,28 @@ pub fn protocol_from_key_bytes(key1: u8, key2: u8) -> KLineProtocol {
     KLineProtocol::Unknown
 }
 
+/// The KWP2000 key word of the two key bytes, as VAG and kw1281test count
+/// it: 6B 8F is 2027, EF 8F is 2031.
+pub fn key_word(key1: u8, key2: u8) -> u16 {
+    (u16::from(key2 & 0x7F) << 7) | u16::from(key1 & 0x7F)
+}
+
+/// Header addresses to try for a KWP2000 unit woken at `wake_address`, in
+/// order. Most units listen on their wake-up address. Two are known not to
+/// (kw1281test, Kwp2000Addressing, read as protocol knowledge; confirmed on
+/// an Audi TT 8N in issue 72): the MK60 ABS/ESP woken at 0x03 only answers
+/// at 0x28, and EDC16 woken at 0x01 with key word 2031 only at 0x10. Their
+/// SAE J2178 address comes second, so a unit that does answer at its
+/// wake-up address loses no time.
+pub fn header_addresses(wake_address: u8, key1: u8, key2: u8) -> Vec<u8> {
+    let fallback = match (wake_address, key_word(key1, key2)) {
+        (0x03, _) => Some(0x28),
+        (0x01, 2031) => Some(0x10),
+        _ => None,
+    };
+    std::iter::once(wake_address).chain(fallback).collect()
+}
+
 pub fn protocol_label(protocol: KLineProtocol) -> &'static str {
     match protocol {
         KLineProtocol::Kwp1281 => l("KWP1281 (Blockprotokoll)", "KWP1281 (block protocol)"),
@@ -105,8 +127,36 @@ pub fn wake_up_kline<S: ByteStream + ?Sized>(
     ecu: Ecu,
     log: Option<&KLineLog>,
 ) -> Result<(u8, u8, KLineProtocol), String> {
+    wake_up_kline_detailed(stream, ecu, log).map_err(WakeFailure::into_text)
+}
+
+/// Why a wake-up failed. A byte other than the sync byte 0x55 usually means
+/// the unit talks at another baud rate after the address (9600 or 10400),
+/// so that case is told apart from the rest.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum WakeFailure {
+    /// A byte came back, but not 0x55.
+    WrongSync(String),
+    Other(String),
+}
+
+impl WakeFailure {
+    pub fn into_text(self) -> String {
+        match self {
+            Self::WrongSync(text) | Self::Other(text) => text,
+        }
+    }
+}
+
+/// [`wake_up_kline`], telling a wrong sync byte apart from other failures.
+pub fn wake_up_kline_detailed<S: ByteStream + ?Sized>(
+    stream: &mut S,
+    ecu: Ecu,
+    log: Option<&KLineLog>,
+) -> Result<(u8, u8, KLineProtocol), WakeFailure> {
+    let other = |text: &str| WakeFailure::Other(text.to_string());
     if !stream.slow_init(ecu.address()) {
-        return Err(format!(
+        return Err(WakeFailure::Other(format!(
             "{}{}{}",
             l("Steuergerät ", "Control unit "),
             ecu_name(ecu),
@@ -114,22 +164,26 @@ pub fn wake_up_kline<S: ByteStream + ?Sized>(
                 " meldet sich nicht.\n  - Zündung an?\n  - Hat das Fahrzeug dieses Steuergerät überhaupt?\n  - Bei neueren Fahrzeugen läuft die Diagnose über CAN, nicht K-Line.",
                 " does not respond.\n  - Ignition on?\n  - Does the vehicle have this control unit at all?\n  - Newer vehicles are diagnosed over CAN, not K-Line."
             )
-        ));
+        )));
     }
 
     let sync = stream.read_byte(2000);
     if sync != Some(0x55) {
-        return Err(format!(
+        let text = format!(
             "{}{})",
             l(
                 "Kein Synchronbyte 0x55 vom Steuergerät (bekommen ",
                 "No sync byte 0x55 from the control unit (got "
             ),
             hex2(sync.unwrap_or(0))
-        ));
+        );
+        return Err(match sync {
+            Some(_) => WakeFailure::WrongSync(text),
+            None => WakeFailure::Other(text),
+        });
     }
     let Some((key1, key2)) = read_key_bytes(stream) else {
-        return Err(l("Schlüsselbytes fehlen", "Key bytes missing").to_string());
+        return Err(other(l("Schlüsselbytes fehlen", "Key bytes missing")));
     };
 
     let protocol = protocol_from_key_bytes(key1, key2);
@@ -146,18 +200,16 @@ pub fn wake_up_kline<S: ByteStream + ?Sized>(
     sleep_ms(30);
     let answer = !key2;
     if !stream.write_byte(answer) {
-        return Err(l(
+        return Err(other(l(
             "Antwort auf die Schlüsselbytes lässt sich nicht senden",
             "Cannot send the reply to the key bytes",
-        )
-        .to_string());
+        )));
     }
     if stream.echoes_own_bytes() && stream.read_byte(600) != Some(answer) {
-        return Err(l(
+        return Err(other(l(
             "Kein sauberes Echo auf die Antwort",
             "No clean echo of the reply",
-        )
-        .to_string());
+        )));
     }
 
     // KWP2000 control units then also send the inverted address. If it is
@@ -167,7 +219,7 @@ pub fn wake_up_kline<S: ByteStream + ?Sized>(
     }
 
     if protocol == KLineProtocol::Unknown {
-        return Err(format!(
+        return Err(WakeFailure::Other(format!(
             "{}{} {}{}",
             l("Unbekannte Schlüsselbytes ", "Unknown key bytes "),
             hex2(key1),
@@ -176,7 +228,7 @@ pub fn wake_up_kline<S: ByteStream + ?Sized>(
                 ". Das Steuergerät spricht weder KWP1281 noch KWP2000 so, wie erwartet.",
                 ". The control unit speaks neither KWP1281 nor KWP2000 as expected."
             )
-        ));
+        )));
     }
     Ok((key1, key2, protocol))
 }
@@ -412,7 +464,11 @@ pub struct Kwp2000<S: ByteStream> {
     stream: S,
     log: Option<KLineLog>,
     identification: Vec<String>,
+    /// Header address of the requests; usually the wake-up address, see
+    /// [`header_addresses`].
     target: u8,
+    /// The 5-baud address the unit was woken at; fault numbers depend on it.
+    ecu_address: u8,
     source: u8,
     started: bool,
 }
@@ -424,6 +480,7 @@ impl<S: ByteStream> Kwp2000<S> {
             log,
             identification: Vec::new(),
             target: 0x01,
+            ecu_address: 0x01,
             source: 0xF1,
             started: false,
         }
@@ -520,11 +577,19 @@ impl<S: ByteStream> Kwp2000<S> {
     /// service byte first.
     pub fn request(&mut self, payload: &[u8]) -> Result<Vec<u8>, String> {
         self.send_message(payload)?;
+        self.await_reply(payload[0], None)
+    }
 
+    /// The positive response to service `sid`; `first` is a reply that
+    /// was read already.
+    fn await_reply(&mut self, sid: u8, mut first: Option<Vec<u8>>) -> Result<Vec<u8>, String> {
         // The control unit may ask for a delay with 0x7F ... 0x78. The actual
         // response then follows shortly afterwards.
         for _ in 0..6 {
-            let reply = self.receive_message()?;
+            let reply = match first.take() {
+                Some(reply) => reply,
+                None => self.receive_message()?,
+            };
             if reply.len() >= 3 && reply[0] == service::NEGATIVE {
                 if reply[2] == 0x78 {
                     sleep_ms(120);
@@ -532,7 +597,7 @@ impl<S: ByteStream> Kwp2000<S> {
                 }
                 return Err(negative_response_text(reply[2]));
             }
-            if !reply.is_empty() && u32::from(reply[0]) == u32::from(payload[0]) + 0x40 {
+            if !reply.is_empty() && u32::from(reply[0]) == u32::from(sid) + 0x40 {
                 return Ok(reply);
             }
             // Something unexpected: listen once more.
@@ -551,6 +616,7 @@ impl<S: ByteStream> Kwp2000<S> {
     pub fn start(&mut self, ecu: Ecu, key1: u8, key2: u8) -> Result<(), String> {
         self.identification.clear();
         self.target = ecu.address();
+        self.ecu_address = ecu.address();
         self.started = false;
 
         if protocol_from_key_bytes(key1, key2) != KLineProtocol::Kwp2000 {
@@ -565,10 +631,53 @@ impl<S: ByteStream> Kwp2000<S> {
             ));
         }
 
-        self.request(&[service::START_DIAGNOSTIC_SESSION, session::DIAGNOSTICS])?;
-        self.started = true;
-        self.read_ecu_identification();
-        Ok(())
+        // Some units ignore requests to their wake-up address and listen
+        // on another header address. A unit that stays silent gets the
+        // next one; an answer of any kind settles it.
+        let candidates = header_addresses(ecu.address(), key1, key2);
+        for &target in &candidates {
+            self.target = target;
+            let start = [service::START_DIAGNOSTIC_SESSION, session::DIAGNOSTICS];
+            self.send_message(&start)?;
+            let Some(format) = self.stream.read_byte(BYTE_TIMEOUT_MS) else {
+                self.log(&format!(
+                    "{}{}",
+                    l(
+                        "   keine Antwort an Kopfadresse ",
+                        "   no answer at header address "
+                    ),
+                    hex2(target)
+                ));
+                continue;
+            };
+            let (_, _, first) = read_kwp_rest(&mut self.stream, format, BYTE_TIMEOUT_MS)?;
+            if self.log.is_some() {
+                let text: String = first.iter().map(|&b| hex2(b) + " ").collect();
+                self.log(&format!("   <- {text}"));
+            }
+            self.await_reply(service::START_DIAGNOSTIC_SESSION, Some(first))?;
+            if target != ecu.address() {
+                self.log(&format!(
+                    "{}{}{}{}",
+                    l("   geweckt an ", "   woken at "),
+                    hex2(ecu.address()),
+                    l(", Kopfadresse ", ", header address "),
+                    hex2(target)
+                ));
+            }
+            self.started = true;
+            self.read_ecu_identification();
+            return Ok(());
+        }
+        let tried: Vec<String> = candidates.iter().map(|&a| hex2(a)).collect();
+        Err(format!(
+            "{}{})",
+            l(
+                "Steuergerät antwortet nicht auf den Sitzungsstart (Kopfadressen ",
+                "Control unit does not answer the session start (header addresses "
+            ),
+            tried.join(", ")
+        ))
     }
 
     pub fn stop(&mut self) {
@@ -609,7 +718,7 @@ impl<S: ByteStream> Kwp2000<S> {
 
         // 0xFF 0x00 means: all faults, regardless of status.
         let reply = self.request(&[service::READ_DTC_BY_STATUS, 0x02, 0xFF, 0x00])?;
-        Ok(faults_from_reply(&reply, self.target))
+        Ok(faults_from_reply(&reply, self.ecu_address))
     }
 
     pub fn clear_faults(&mut self) -> Result<(), String> {

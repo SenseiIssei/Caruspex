@@ -83,5 +83,16 @@
  "c3541": "Komputer ini tidak punya Bluetooth LE yang bisa dipakai Caruspex.",
  "c3536": "Bluetooth klasik langsung tidak didukung di sistem ini. Hubungkan adaptor yang sudah dipasangkan melalui port serialnya (kabel).",
  "c3538": "Adaptor tidak menjawab, jadi tidak dapat diuji.",
- "c3540": "Perangkat ini tidak terlihat seperti adaptor OBD. Caruspex tidak mengirim apa pun ke perangkat yang tidak dikenal."
+ "c3540": "Perangkat ini tidak terlihat seperti adaptor OBD. Caruspex tidak mengirim apa pun ke perangkat yang tidak dikenal.",
+ "c3546": "   tidak ada jawaban di alamat header ",
+ "c3547": "   dibangunkan di ",
+ "c3548": " datang tanpa header-nya, silakan baca lagi",
+ "c3549": ", alamat header ",
+ "c3550": "Unit kontrol tidak menjawab awal sesi (alamat header ",
+ "c3551": "Header blok nilai ukur ",
+ "c3552": "Kemiringan",
+ "c3553": "Tabel tidak ada",
+ "c3554": "Teks tidak ada",
+ "c3555": "tidak ada",
+ "c3556": "mencoba lagi pada "
 }

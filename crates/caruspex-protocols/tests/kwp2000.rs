@@ -160,3 +160,58 @@ fn rejected_services_come_back_in_plain_text() {
     assert!(negative_response_text(0x33).contains("Freischaltcode"));
     assert!(!negative_response_text(0xAB).is_empty());
 }
+
+#[test]
+fn header_addresses_follow_the_known_exceptions() {
+    use caruspex_protocols::{header_addresses, key_word};
+    assert_eq!(key_word(0x6B, 0x8F), 2027);
+    assert_eq!(key_word(0xEF, 0x8F), 2031);
+    // MK60 ABS: woken at 0x03, listens at 0x28.
+    assert_eq!(header_addresses(0x03, 0x6B, 0x8F), vec![0x03, 0x28]);
+    // EDC16: woken at 0x01 with key word 2031, listens at 0x10.
+    assert_eq!(header_addresses(0x01, 0xEF, 0x8F), vec![0x01, 0x10]);
+    // EDC15 and everything else: the wake-up address only.
+    assert_eq!(header_addresses(0x01, 0x6B, 0x8F), vec![0x01]);
+    assert_eq!(header_addresses(0x17, 0x6B, 0x8F), vec![0x17]);
+}
+
+#[test]
+fn the_abs_that_listens_at_0x28_is_reached() {
+    // Issue 72: the MK60 of the Audi TT 8N is woken at 0x03 but ignores
+    // everything sent to 0x03.
+    let _lang = german();
+    let mut ecu = FakeEcu2000::default();
+    ecu.key_bytes = (0x6B, 0x8F);
+    ecu.header_address = Some(0x28);
+    let mut line = VagKLine::new(ecu, None);
+    line.connect(Ecu::Abs).expect("connects");
+    assert_eq!(line.protocol(), KLineProtocol::Kwp2000);
+    assert_eq!(line.stream().woken_address(), 0x03);
+    assert_eq!(line.stream().ignored_requests, 1);
+    assert_eq!(line.read_faults().expect("faults").len(), 2);
+    assert_eq!(line.stream().ignored_requests, 1);
+}
+
+#[test]
+fn a_unit_that_answers_at_its_wake_up_address_is_not_asked_twice() {
+    let _lang = german();
+    let mut ecu = FakeEcu2000::default();
+    ecu.key_bytes = (0x6B, 0x8F);
+    let line = {
+        let mut line = VagKLine::new(ecu, None);
+        line.connect(Ecu::Abs).expect("connects");
+        line
+    };
+    assert_eq!(line.stream().session_count, 1);
+}
+
+#[test]
+fn a_unit_silent_at_every_header_address_is_reported() {
+    let _lang = german();
+    let mut ecu = FakeEcu2000::default();
+    ecu.header_address = Some(0x55);
+    let mut line = VagKLine::new(ecu, None);
+    let error = line.connect(Ecu::Engine).expect_err("no session");
+    assert!(error.contains("01, 10"), "{error}");
+    assert!(!line.connected());
+}

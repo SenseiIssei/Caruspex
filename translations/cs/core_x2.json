@@ -83,5 +83,16 @@
  "c3541": "Tento počítač nemá Bluetooth LE, které by Caruspex mohl použít.",
  "c3536": "Přímé klasické Bluetooth není v tomto systému podporováno. Připojte spárovaný adaptér přes jeho sériový port (kabel).",
  "c3538": "Adaptér neodpovídá, takže ho nelze otestovat.",
- "c3540": "Zařízení nevypadá jako adaptér OBD. Caruspex neposílá nic neznámým zařízením."
+ "c3540": "Zařízení nevypadá jako adaptér OBD. Caruspex neposílá nic neznámým zařízením.",
+ "c3546": "   žádná odpověď na adrese hlavičky ",
+ "c3547": "   probuzena na ",
+ "c3548": " přišel bez hlavičky, přečtěte jej znovu",
+ "c3549": ", adresa hlavičky ",
+ "c3550": "Řídicí jednotka neodpovídá na zahájení relace (adresy hlavičky ",
+ "c3551": "Hlavička bloku naměřených hodnot ",
+ "c3552": "Sklon",
+ "c3553": "Chybí tabulka",
+ "c3554": "Chybí text",
+ "c3555": "chybí",
+ "c3556": "nový pokus s "
 }
