@@ -35,6 +35,8 @@ pub struct TcpTransport {
     name: String,
     /// The adapter closed the connection or it broke.
     gone: bool,
+    /// Bytes that came in while `lost` looked whether the link is alive.
+    early: Vec<u8>,
 }
 
 impl TcpTransport {
@@ -49,6 +51,7 @@ impl TcpTransport {
     fn open_within(&mut self, host: &str, port: u16, limit: Duration) -> Result<(), String> {
         self.socket = None;
         self.gone = false;
+        self.early.clear();
         let service = port.to_string();
         let addresses: Vec<_> = match (host, port).to_socket_addrs() {
             Ok(list) => list.collect(),
@@ -106,6 +109,9 @@ impl Transport for TcpTransport {
     }
 
     fn read(&mut self, timeout_ms: u64) -> Vec<u8> {
+        if !self.early.is_empty() {
+            return std::mem::take(&mut self.early);
+        }
         let started = Instant::now();
         let gone = self.gone;
         let Some(s) = self.socket.as_mut().filter(|_| !gone) else {
@@ -131,6 +137,7 @@ impl Transport for TcpTransport {
     }
 
     fn flush_input(&mut self) {
+        self.early.clear();
         let Some(s) = self.socket.as_mut() else {
             return;
         };
@@ -145,18 +152,30 @@ impl Transport for TcpTransport {
     }
 
     fn lost(&mut self) -> bool {
-        let Some(s) = self.socket.as_ref().filter(|_| !self.gone) else {
+        let gone = self.gone;
+        let Some(s) = self.socket.as_mut().filter(|_| !gone) else {
             return true;
         };
-        // Looks at the next byte without taking it: 0 bytes means closed.
+        // Takes what is waiting (a late answer must not hide a close or a
+        // failed keepalive behind it) and keeps it for the next read. Only
+        // a little: an idle adapter sends next to nothing.
         if s.set_nonblocking(true).is_err() {
             return false;
         }
-        let seen = s.peek(&mut [0u8; 1]);
+        let mut buffer = [0u8; 512];
+        let seen = s.read(&mut buffer);
         let _ = s.set_nonblocking(false);
         self.gone = match seen {
-            Ok(n) => n == 0,
-            Err(e) => !temporary(&e),
+            Ok(0) => true,
+            Ok(n) => {
+                if self.early.len() < 64 * 1024 {
+                    self.early.extend_from_slice(&buffer[..n]);
+                }
+                false
+            }
+            // A read that does not wait cannot time out: TimedOut here is
+            // the system's verdict on the keepalive.
+            Err(e) => !matches!(e.kind(), ErrorKind::WouldBlock | ErrorKind::Interrupted),
         };
         self.gone
     }
@@ -241,6 +260,10 @@ mod tests {
         assert!(!t.lost());
         // Looking took nothing away.
         assert_eq!(t.read(500), b"OK\r\r>");
+        // A late answer waiting in the socket does not hide the close
+        // behind it.
+        peer.write_all(b"STOPPED\r\r>").unwrap();
+        std::thread::sleep(Duration::from_millis(50));
         drop(peer);
         let until = Instant::now() + Duration::from_secs(2);
         while !t.lost() && Instant::now() < until {
@@ -248,6 +271,8 @@ mod tests {
         }
         assert!(t.lost());
         assert!(!t.write(b"ATI\r"));
+        // What came before the close is still there for the next read.
+        assert_eq!(t.read(10), b"STOPPED\r\r>");
     }
 
     #[test]

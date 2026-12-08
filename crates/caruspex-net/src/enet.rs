@@ -1127,6 +1127,11 @@ impl NetStream for TcpStream {
             }
             let r = self.0.read(buffer);
             let _ = self.0.set_nonblocking(false);
+            // A read that does not wait cannot time out: TimedOut is the
+            // system's verdict that the connection is dead.
+            if r.as_ref().is_err_and(|e| e.kind() == ErrorKind::TimedOut) {
+                return None;
+            }
             r
         } else {
             if self

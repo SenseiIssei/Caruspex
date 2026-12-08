@@ -44,7 +44,7 @@ impl GattLink for NotifyingAdapter {
         self.adapter.flush_input();
     }
 
-    fn closed(&self) -> bool {
+    fn closed(&mut self) -> bool {
         false
     }
 }

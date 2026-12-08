@@ -99,6 +99,9 @@ struct Link {
     id: i64,
     /// The Java side said that the device has gone.
     closed: bool,
+    /// Calls to the Java side in a row that failed: one failed call is no
+    /// lost device, a broken bridge is.
+    failures: u8,
     /// Bytes that came in while `lost` looked whether the link is alive.
     early: Vec<u8>,
 }
@@ -108,6 +111,7 @@ impl Link {
         Self {
             id,
             closed: false,
+            failures: 0,
             early: Vec::new(),
         }
     }
@@ -124,13 +128,18 @@ impl Link {
         if !self.early.is_empty() {
             return std::mem::take(&mut self.early);
         }
-        let received = call::<Received>("read", json!({ "id": self.id, "timeout": timeout_ms }))
-            .unwrap_or(Received {
-                data: String::new(),
-                closed: true,
-            });
-        self.closed = received.closed;
-        received.bytes()
+        match call::<Received>("read", json!({ "id": self.id, "timeout": timeout_ms })) {
+            Ok(received) => {
+                self.failures = 0;
+                self.closed = received.closed;
+                received.bytes()
+            }
+            Err(_) => {
+                self.failures = self.failures.saturating_add(1);
+                self.closed |= self.failures >= 3;
+                Vec::new()
+            }
+        }
     }
 
     /// The device has gone (cable pulled, Bluetooth connection closed); what
@@ -536,8 +545,8 @@ pub mod ble {
         fn clear(&mut self) {
             self.link.flush();
         }
-        fn closed(&self) -> bool {
-            self.link.closed
+        fn closed(&mut self) -> bool {
+            self.link.lost()
         }
     }
 

@@ -281,6 +281,8 @@ impl FrameLink for Elm327 {
         }
         let deadline = now_ms() + listen_ms;
         let mut pending: Vec<u8> = Vec::new();
+        // Anything at all came back, frames included.
+        let mut heard = false;
         let mut prompt = false;
         let mut done = false;
         while !done && !prompt && now_ms() < deadline && !super::raised(interrupt) {
@@ -292,6 +294,7 @@ impl FrameLink for Elm327 {
                 }
                 continue;
             }
+            heard = true;
             pending.extend_from_slice(&chunk);
             prompt = pending.contains(&b'>');
             // Only whole lines; the rest waits for the next chunk.
@@ -317,7 +320,7 @@ impl FrameLink for Elm327 {
             // A bus may be silent, but the adapter ends its listening with a
             // prompt.
             if !super::raised(interrupt) {
-                self.silent = pending.is_empty() && tail.is_empty();
+                self.silent = !heard && tail.is_empty();
             }
         } else {
             self.silent = false;
