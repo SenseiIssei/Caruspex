@@ -1,6 +1,7 @@
 // The big health ring of Widgets.cpp: a gradient arc that fills up to the
-// score, the number counting up in the middle, a slowly turning dotted halo
-// around it. While something is read the arc turns into a spinner.
+// score, the number counting up in the middle, a dotted halo around it.
+// While something is read the arc turns into a spinner and the halo turns
+// slowly; at rest nothing moves.
 import { useEffect, useId, useRef, useState } from "react";
 import { healthColor, lighter, toCss, useThemeVersion } from "../lib/theme";
 
@@ -65,7 +66,7 @@ export function ScoreRing({
 
   return (
     <div
-      className="score-ring"
+      className={busy ? "score-ring busy" : "score-ring"}
       style={{ width: size, height: size }}
       role="img"
       aria-label={[known ? `${Math.round(score)} / 100` : "--", caption, subcaption].filter(Boolean).join(", ")}
