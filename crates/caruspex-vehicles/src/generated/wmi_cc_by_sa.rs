@@ -122,7 +122,7 @@
     w("PNG", "Zontes Malaysia", "Zontes", UNK, NO_CODE, NO_COUNTRY),
     w("PPB", "Boon Koon", "Boon Koon", UNK, NO_CODE, NO_COUNTRY),
     w("PPG", "GoAuto Group", "GoAuto", UNK, NO_CODE, NO_COUNTRY),
-    w("PPX", "Berjaya China Motor (Changan)", "Changan", UNK, NO_CODE, NO_COUNTRY),
+    w("PPX", "Berjaya China Motor", "Berjaya China Motor", UNK, NO_CODE, NO_COUNTRY),
     w("PR1", "Renault Malaysia", "Renault", UNK, NO_CODE, NO_COUNTRY),
     w("6H8", "General Motors-Holden", "Holden", UNK, NO_CODE, NO_COUNTRY),
     w("9BG", "General Motors do Brasil", "Chevrolet", STD, NO_CODE, NO_COUNTRY),
