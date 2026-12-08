@@ -83,5 +83,16 @@
  "c3541": "Bu bilgisayarda Caruspex'in kullanabileceği Bluetooth LE yok.",
  "c3536": "Bu sistemde doğrudan klasik Bluetooth desteklenmiyor. Eşleştirilmiş bir adaptörü seri bağlantı noktası (kablo) üzerinden bağlayın.",
  "c3538": "Adaptör yanıt vermiyor, bu yüzden test edilemiyor.",
- "c3540": "Cihaz bir OBD adaptörüne benzemiyor. Caruspex bilinmeyen cihazlara hiçbir şey göndermez."
+ "c3540": "Cihaz bir OBD adaptörüne benzemiyor. Caruspex bilinmeyen cihazlara hiçbir şey göndermez.",
+ "c3546": "   başlık adresinde yanıt yok ",
+ "c3547": "   uyandırıldığı adres ",
+ "c3548": " başlığı olmadan geldi, lütfen yeniden okuyun",
+ "c3549": ", başlık adresi ",
+ "c3550": "Kontrol ünitesi oturum başlatmaya yanıt vermiyor (başlık adresleri ",
+ "c3551": "Ölçüm bloğunun başlığı ",
+ "c3552": "Eğim",
+ "c3553": "Tablo eksik",
+ "c3554": "Metin eksik",
+ "c3555": "eksik",
+ "c3556": "yeni deneme: "
 }

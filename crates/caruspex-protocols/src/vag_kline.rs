@@ -6,11 +6,25 @@
 //! KWP1281, the 1.6 FSI with its Bosch MED mostly already KWP2000. Whoever
 //! operates the software should not have to know this.
 
-use caruspex_i18n::l;
-use caruspex_link::ByteStream;
+use std::collections::HashMap;
 
-use crate::kwp1281::{Ecu, KLineLog, Kwp1281, Kwp1281Fault, MeasuringValue};
-use crate::kwp2000::{KLineProtocol, Kwp2000, protocol_label, session, wake_up_kline};
+use caruspex_i18n::l;
+use caruspex_link::timing::sleep_ms;
+use caruspex_link::{ByteStream, LineParity};
+
+use crate::kwp1281::{Ecu, KLineLog, Kwp1281, Kwp1281Fault, MeasuringValue, ecu_name};
+use crate::kwp2000::{
+    KLineProtocol, Kwp2000, WakeFailure, protocol_label, session, wake_up_kline_detailed,
+};
+
+/// Baud rates after the wake-up address, in the order they are tried. Most
+/// VAG units of the K-line era talk at 9600 baud, some engine units (the
+/// ME7 of the Audi A6 C5 1.8T and TT 8N, issues 69 and 72) at 10400.
+pub const KLINE_BAUDS: [u32; 2] = [9600, 10400];
+
+/// VAG units listen for a new address about two and a half seconds after a
+/// failed one (the same pause as the guided first test).
+const REST_AFTER_FAIL_MS: u64 = 2600;
 
 /// A VAG control unit session, whichever way it travels: the K-line
 /// ([`VagKLine`], KWP1281 or KWP2000) or TP 2.0 on CAN
@@ -56,6 +70,11 @@ pub struct VagKLine<S: ByteStream> {
     log: Option<KLineLog>,
     protocol: KLineProtocol,
     basic_setting_session: u8,
+    /// Try the other baud rate when a unit answers with a garbled sync
+    /// byte; see [`VagKLine::set_baud_fallback`].
+    baud_fallback: bool,
+    /// The baud rate each address last answered at, tried first next time.
+    bauds: HashMap<u8, u32>,
 }
 
 impl<S: ByteStream> VagKLine<S> {
@@ -65,6 +84,39 @@ impl<S: ByteStream> VagKLine<S> {
             log,
             protocol: KLineProtocol::Unknown,
             basic_setting_session: session::ADAPTATION,
+            baud_fallback: false,
+            bauds: HashMap::new(),
+        }
+    }
+
+    /// With the fallback on, a wake-up that brings a garbled sync byte is
+    /// repeated at the other baud rate of [`KLINE_BAUDS`], and the rate that
+    /// worked is kept per address. Off by default: the guided first test
+    /// steers the baud rate itself and wants one wake-up per call. Needs a
+    /// stream that can switch its line ([`ByteStream::set_line`]).
+    pub fn set_baud_fallback(&mut self, on: bool) {
+        self.baud_fallback = on;
+    }
+
+    /// The baud rate `ecu` answered at, if it answered since the fallback
+    /// was switched on.
+    pub fn baud_of(&self, ecu: Ecu) -> Option<u32> {
+        self.bauds.get(&ecu.address()).copied()
+    }
+
+    /// The baud rates to try for `ecu`: the one it answered at before
+    /// first, then the rest in the usual order.
+    fn bauds_for(&self, ecu: Ecu) -> Vec<u32> {
+        let known = self.bauds.get(&ecu.address()).copied();
+        known
+            .into_iter()
+            .chain(KLINE_BAUDS.into_iter().filter(|&b| Some(b) != known))
+            .collect()
+    }
+
+    fn log(&self, line: &str) {
+        if let Some(log) = &self.log {
+            log(line);
         }
     }
 
@@ -106,7 +158,37 @@ impl<S: ByteStream> VagKLine<S> {
         self.disconnect();
 
         let mut stream = self.take_stream();
-        let (key1, key2, protocol) = match wake_up_kline(&mut stream, ecu, self.log.as_ref()) {
+        let bauds = if self.baud_fallback {
+            self.bauds_for(ecu)
+        } else {
+            Vec::new()
+        };
+        let mut tries = bauds.iter().peekable();
+        let found = loop {
+            let baud = tries.next().copied();
+            // A line that cannot switch gets one wake-up as it is.
+            let switched = baud.is_some_and(|b| stream.set_line(b, LineParity::None));
+            match wake_up_kline_detailed(&mut stream, ecu, self.log.as_ref()) {
+                Ok(found) => {
+                    if let (true, Some(b)) = (switched, baud) {
+                        self.bauds.insert(ecu.address(), b);
+                    }
+                    break Ok(found);
+                }
+                Err(WakeFailure::WrongSync(text)) if switched && tries.peek().is_some() => {
+                    let next = tries.peek().map(|b| b.to_string()).unwrap_or_default();
+                    self.log(&format!(
+                        "{}: {text}; {}{next}{}",
+                        ecu_name(ecu),
+                        l("neuer Versuch mit ", "trying again at "),
+                        l(" Baud", " baud")
+                    ));
+                    sleep_ms(REST_AFTER_FAIL_MS);
+                }
+                Err(failure) => break Err(failure.into_text()),
+            }
+        };
+        let (key1, key2, protocol) = match found {
             Ok(found) => found,
             Err(error) => {
                 self.link = Some(Link::Idle(stream));

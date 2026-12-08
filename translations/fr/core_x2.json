@@ -83,5 +83,16 @@
  "c3541": "Cet ordinateur n'a pas de Bluetooth LE utilisable par Caruspex.",
  "c3536": "Le Bluetooth classique direct n'est pas pris en charge sur ce système. Connectez plutôt un adaptateur appairé via son port série (câble).",
  "c3538": "L'adaptateur ne répond pas, il ne peut donc pas être testé.",
- "c3540": "L'appareil ne ressemble pas à un adaptateur OBD. Caruspex n'envoie rien aux appareils inconnus."
+ "c3540": "L'appareil ne ressemble pas à un adaptateur OBD. Caruspex n'envoie rien aux appareils inconnus.",
+ "c3546": "   pas de réponse à l'adresse d'en-tête ",
+ "c3547": "   réveillé à ",
+ "c3548": " est arrivé sans son en-tête, veuillez le relire",
+ "c3549": ", adresse d'en-tête ",
+ "c3550": "Le calculateur ne répond pas à l'ouverture de session (adresses d'en-tête ",
+ "c3551": "En-tête du bloc de mesures ",
+ "c3552": "Inclinaison",
+ "c3553": "Table manquante",
+ "c3554": "Texte manquant",
+ "c3555": "manquant",
+ "c3556": "nouvel essai à "
 }

@@ -25,6 +25,12 @@ pub struct FakeEcu {
     pub last_group_requested: i32,
     pub last_basic_setting_group: i32,
     pub end_output_count: i32,
+    /// Header+body measuring blocks (title 0x02, then 0xF4) instead of
+    /// 0xE7, as the ME7 does: set the header to switch it on.
+    pub group_header: Vec<u8>,
+    pub group_body: Vec<u8>,
+    /// The group whose header went out last.
+    header_sent_for: i32,
 
     identification: Vec<String>,
     /// Waiting to be read.
@@ -68,6 +74,9 @@ impl FakeEcu {
             last_group_requested: -1,
             last_basic_setting_group: -1,
             end_output_count: 0,
+            group_header: Vec::new(),
+            group_body: Vec::new(),
+            header_sent_for: -1,
             identification: identification.iter().map(|s| s.to_string()).collect(),
             to_tester: VecDeque::new(),
             pending_block: VecDeque::new(),
@@ -149,6 +158,17 @@ impl FakeEcu {
             }
             block::READ_GROUP => {
                 self.last_group_requested = first;
+                if !self.group_header.is_empty() {
+                    if self.header_sent_for != first {
+                        self.header_sent_for = first;
+                        let header = self.group_header.clone();
+                        self.begin_block(block::GROUP_HEADER, &header);
+                    } else {
+                        let body = self.group_body.clone();
+                        self.begin_block(block::GROUP_BODY, &body);
+                    }
+                    return;
+                }
                 let group = self.group_payload.clone();
                 self.begin_block(block::GROUP_READING, &group);
             }
@@ -194,6 +214,7 @@ impl ByteStream for FakeEcu {
     fn slow_init(&mut self, address: u8) -> bool {
         self.address = address;
         self.awake = true;
+        self.header_sent_for = -1;
         self.counter = 0;
         self.identification_index = 0;
         self.to_tester.clear();

@@ -83,5 +83,16 @@
  "c3541": "Ten komputer nie ma Bluetooth LE, z którego Caruspex mógłby korzystać.",
  "c3536": "Bezpośrednie klasyczne Bluetooth nie jest obsługiwane w tym systemie. Połącz sparowany adapter przez jego port szeregowy (kabel).",
  "c3538": "Adapter nie odpowiada, więc nie można go przetestować.",
- "c3540": "Urządzenie nie wygląda na adapter OBD. Caruspex nie wysyła niczego do nieznanych urządzeń."
+ "c3540": "Urządzenie nie wygląda na adapter OBD. Caruspex nie wysyła niczego do nieznanych urządzeń.",
+ "c3546": "   brak odpowiedzi pod adresem nagłówka ",
+ "c3547": "   wybudzony pod ",
+ "c3548": " przyszedł bez nagłówka, odczytaj go ponownie",
+ "c3549": ", adres nagłówka ",
+ "c3550": "Sterownik nie odpowiada na rozpoczęcie sesji (adresy nagłówka ",
+ "c3551": "Nagłówek bloku wartości mierzonych ",
+ "c3552": "Nachylenie",
+ "c3553": "Brak tabeli",
+ "c3554": "Brak tekstu",
+ "c3555": "brak",
+ "c3556": "nowa próba z "
 }
