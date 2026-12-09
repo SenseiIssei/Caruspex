@@ -2,6 +2,8 @@
 //!
 //!   caruspex_cli ports
 //!   caruspex_cli kklcheck --port COM3
+//!   caruspex_cli kkl --port /dev/ttyUSB0 --scan
+//!   caruspex_cli kkl --port /dev/ttyUSB0 --address 03 --groups 1,4
 //!   caruspex_cli read --tcp 127.0.0.1:35000
 //!   caruspex_cli read --port COM5 --baud 38400
 //!   caruspex_cli health --demo --json
@@ -229,6 +231,7 @@ fn run(argv: &[String]) -> i32 {
         }
         "enet" => return command_enet(),
         "kklcheck" => return commands::kkl_check(&opt.port),
+        "kkl" => return commands::kkl(&opt.port, opt.scan, opt.address, &opt.groups),
         "j1939" => return j1939::command(&opt),
         _ => {}
     }
