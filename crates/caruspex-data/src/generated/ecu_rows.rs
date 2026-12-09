@@ -14,7 +14,7 @@ pub static ECU_ROWS: &[EcuRow] = &[
     EcuRow { family: "VAG", request: 0x710, response: 0x77A, extended29: false, extended_address: -1, kind: K::Gateway, name: Text::new("Gateway", "Gateway") },  // address 19; evDash; OBDb; seen on Audi A8 D4 2011 (#80)
     EcuRow { family: "VAG", request: 0x70E, response: 0x778, extended29: false, extended_address: -1, kind: K::Body, name: Text::new("Zentralelektronik", "Central electronics") },  // address 09; OBDb
     EcuRow { family: "VAG", request: 0x746, response: 0x7B0, extended29: false, extended_address: -1, kind: K::Climate, name: Text::new("Klimaanlage", "Climate control") },  // address 08; evDash; OBDb
-    EcuRow { family: "VAG", request: 0x75F, response: 0x7C9, extended29: false, extended_address: -1, kind: K::Infotainment, name: Text::new("MMI 3G+", "MMI 3G+") },  // address 5F; seen on Audi A8 D4 2011 (#80)
+    EcuRow { family: "VAG", request: 0x75F, response: 0x7C9, extended29: false, extended_address: -1, kind: K::Infotainment, name: Text::new("Infotainment (MMI)", "Infotainment (MMI)") },  // address 5F; seen on Audi A8 D4 2011 with MMI 3G+ (#80)
     EcuRow { family: "VAG", request: 0x755, response: 0x7BF, extended29: false, extended_address: -1, kind: K::Other, name: Text::new("Niveauregulierung", "Level control") },  // address 34; seen on Audi A8 D4 2011 (#80)
     EcuRow { family: "BMW", request: 0x6F1, response: 0x612, extended29: false, extended_address: 0x12, kind: K::Engine, name: Text::new("Motorsteuerung (DME)", "Engine control (DME)") },  // address 12; OBDb; evDash
     EcuRow { family: "BMW", request: 0x6F1, response: 0x618, extended29: false, extended_address: 0x18, kind: K::Gearbox, name: Text::new("Automatikgetriebe (EGS)", "Automatic gearbox (EGS)") },  // address 18; OBDb
