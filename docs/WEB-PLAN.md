@@ -61,7 +61,7 @@ Eigenes kleines Crate ohne weitere Abhängigkeiten als `caruspex-data` und `caru
 - `sitemap.xml` (Index) und `sitemap-<sprache>.xml` mit den Doku-Seiten und allen Fehlercode-Seiten der Sprache.
 - `dtc-data/<sprache>.json` zum Herunterladen, `dtc-data/<sprache>/<block>.json` und `strings.json` als kleine Stücke für die Web-App.
 
-Die Rahmentexte (50 je Sprache) stehen in `docs/site/dtc/strings.json`, dazu kommen die Wörter, die der Kernkatalog schon übersetzt ("Häufige Ursachen", "Dringlichkeit", "gespeichert" ...), und Menüwörter aus `content/<sprache>/_site.json`. Wie die übrigen Übersetzungen nicht von Muttersprachlern gegengelesen.
+Die Rahmentexte (56 je Sprache) stehen in `docs/site/dtc/strings.json`, dazu kommen die Wörter, die der Kernkatalog schon übersetzt ("Häufige Ursachen", "Dringlichkeit", "gespeichert" ...), und Menüwörter aus `content/<sprache>/_site.json`. Wie die übrigen Übersetzungen nicht von Muttersprachlern gegengelesen.
 
 ### Wie viele Seiten
 
