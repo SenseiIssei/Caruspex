@@ -64,7 +64,7 @@ KEYS = [
     "connected", "read", "reading", "clear_confirm", "cleared", "clear_failed", "no_adapter",
     "no_car", "mil_on", "mil_off", "faults_found", "ecu_other", "log", "privacy", "prototype",
     "more_app", "details", "unknown_code", "kind",
-    "causes", "keep_driving", "urgency", "area", "clear", "disconnect",
+    "causes", "keep_driving", "urgency", "area", "clear", "disconnect", "demo", "demo_connected",
 ]
 
 

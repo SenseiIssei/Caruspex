@@ -276,3 +276,52 @@ fn json_numbers_and_escapes() {
     j.str("a\"b\\c\n");
     assert_eq!(j.0, "0,4294967295,\"a\\\"b\\\\c \"");
 }
+
+/// The page's demo car answers like the app's demo car, byte for byte.
+#[test]
+fn the_page_demo_car_answers_like_the_app_demo_car() {
+    let clock = DemoClock::new(300.0);
+    let mut port = DemoTransport::new(DemoOptions::with_clock(&clock));
+    let mut car = demo::DemoCar::new();
+    let commands = [
+        "ATZ", "ATE0", "ATL0", "ATS1", "ATH1", "ATSP0", "0100", "ATDPN", "ATRV", "03", "07", "0A",
+        "0101", "04", "03", "07", "0A", "0101", "0100", "ATRV",
+    ];
+    for cmd in commands {
+        let app = exchange(&mut port, cmd);
+        let page = car.answer(&(cmd.to_string() + "\r"));
+        // The app's adapter prints its banner once when the port opens.
+        let app = app.strip_prefix("ELM327 v1.5\r\r>").unwrap_or(&app);
+        assert_eq!(page, app, "{cmd}");
+    }
+}
+
+/// The whole round on the page's demo car: connect, read, clear, read again.
+#[test]
+fn the_page_demo_car_gives_the_same_results() {
+    let clock = DemoClock::new(300.0);
+    let mut port = DemoTransport::new(DemoOptions::with_clock(&clock));
+    let mut app = Session::new();
+    let mut page = Session::new();
+    let mut car = demo::DemoCar::new();
+    for op in [Op::Connect, Op::ReadFaults, Op::Clear, Op::ReadFaults] {
+        run(&mut app, &mut port, op);
+        page.begin(op);
+        while let Some((cmd, _)) = page.next_command() {
+            let reply = car.answer(cmd);
+            page.feed(&reply);
+        }
+        assert_eq!(page.result_json(), app.result_json(), "{op:?}");
+    }
+    assert_eq!(page.failure(), None);
+    assert_eq!(codes(&page, Kind::Permanent), ["P0171", "P0420"]);
+    assert!(codes(&page, Kind::Stored).is_empty());
+}
+
+#[test]
+fn the_page_demo_car_does_not_know_other_commands() {
+    let mut car = demo::DemoCar::new();
+    assert_eq!(car.answer("ATE0"), "ATE0\rOK\r\r>");
+    assert_eq!(car.answer("ATMA"), "?\r\r>");
+    assert_eq!(car.answer("2E F1 90 00"), "?\r\r>");
+}

@@ -115,7 +115,7 @@ Gemessen am 09.12.2026 unter Windows 11 in einem Chromium-Browser, Seite vom lok
 
 | Was | Größe |
 |---|---|
-| `caruspex_web.wasm` (opt-level z, fat LTO, panic abort, Stack 64 KB, ohne wasm-opt) | 45,2 KB, gzip 19,5 KB |
+| `caruspex_web.wasm` (opt-level z, fat LTO, panic abort, Stack 64 KB, ohne wasm-opt) | 45,2 KB, gzip 19,5 KB; mit dem Demo-Auto 47,5 KB, gzip 20,3 KB |
 | `app.js` (17 KB), `web.css` (2 KB), `index.html` (2 KB), dazu `style.css` und Logo der Doku | zusammen 67 KB ungepackt |
 | Texte einer Sprache (`i18n/en.json`) | 3,4 KB |
 | beim Lesen von P0171, P0420 und P0300 geladen | `strings.json` 32 KB und drei Blöcke `P01`, `P03`, `P04` je rund 24 KB |
@@ -134,7 +134,7 @@ Nichts verlässt den Browser. Die Seite lädt nur ihre eigenen Dateien von GitHu
 
 ### Getestet
 
-- `cargo test -p caruspex-web`: 10 Tests. Gegen das Demo-Auto aus `caruspex-demo` (CAN 11 Bit): verbinden, P0171 und P0420 gespeichert, P0300 sporadisch, Kontrollleuchte an mit 2 Fehlern, löschen, danach bleiben nur die dauerhaften Codes (wie es Mode 0A soll); Vergleich mit dem App-Kern am selben Auto; nur die festen Befehle; Zündung aus gegen keinen Adapter; K-Line mit zwei Rahmen, CAN 29 Bit mit Mehrfachrahmen, CAN ohne Leerzeichen mit zwei Steuergeräten, Busfehler ist nicht "keine Fehler"; Umrechnung gleich wie in `caruspex-data`.
+- `cargo test -p caruspex-web`: 13 Tests (drei davon für das Demo-Auto der Seite, siehe Abschnitt 3). Gegen das Demo-Auto aus `caruspex-demo` (CAN 11 Bit): verbinden, P0171 und P0420 gespeichert, P0300 sporadisch, Kontrollleuchte an mit 2 Fehlern, löschen, danach bleiben nur die dauerhaften Codes (wie es Mode 0A soll); Vergleich mit dem App-Kern am selben Auto; nur die festen Befehle; Zündung aus gegen keinen Adapter; K-Line mit zwei Rahmen, CAN 29 Bit mit Mehrfachrahmen, CAN ohne Leerzeichen mit zwei Steuergeräten, Busfehler ist nicht "keine Fehler"; Umrechnung gleich wie in `caruspex-data`.
 - `cargo test -p caruspex-dtc`: nur allgemeine Codes im Export, JSON richtig maskiert.
 - Ende zu Ende im Browser (Chromium) auf Deutsch, Englisch und Arabisch: `emu_server` liefert die gebaute Seite und das Demo-Auto, die Seite läuft mit `?emu=1` über denselben Kern und dieselbe Anzeige wie mit USB. Verbinden zeigt "ELM327 v1.5, ISO 15765-4 CAN (11 bit, 500 kbaud), Batteriespannung 14.1V", gelesen werden P0171, P0420 (gespeichert) und P0300 (sporadisch) mit Text, Dringlichkeit, Rat und Link zur Code-Seite, Kontrollleuchte an; Löschen fragt nach, danach Kontrollleuchte aus, nur P0171 und P0420 als dauerhaft. Netzverkehr: nur Dateien der eigenen Seite. Arabisch läuft von rechts nach links.
 - Nicht getestet: echter Adapter über Web Serial oder Web Bluetooth, echtes Auto. Der Weg über `EmuLink` ersetzt nur den Port, nicht die Stromverarbeitung von Web Serial.
@@ -149,7 +149,11 @@ Caruspex Web ist etwas anderes, berührt sich aber:
 - Gemeinsam ist der Weg nach WASM. `caruspex-web` zeigt, dass ein Kern ohne Abhängigkeiten bei rund 50 KB bleibt, und die Datenbank kommt in Stücken als JSON statt im WASM; damit ist das Größenproblem aus `docs/performance.md` (2,79 MB Sprachkataloge im WASM) für die Fehlercodes gelöst.
 - Keine gemeinsamen Dateien: dieser Zweig ändert nur neue Dateien, dazu `Cargo.toml` (zwei Mitglieder, ein Profil) und `.github/workflows/pages.yml`.
 
-**Frage an Jakob:** 26.4 später auf `caruspex-web` aufsetzen (dort Demo-Modus ergänzen) oder getrennt lassen?
+**Entschieden am 9.12.2026:** 26.4 setzt auf `caruspex-web` auf. Erster Schritt: das Demo-Auto im Kern (`crates/caruspex-web/src/demo.rs`). Der Knopf "Demo-Auto ausprobieren" verbindet ohne Adapter und ohne Server, die Seite fragt das Demo-Auto über `cx_demo` und läuft durch denselben Kern und dieselbe Anzeige wie mit einem echten Adapter. Weil kein Web Serial und kein Web Bluetooth nötig ist, geht die Demo auch in Firefox und Safari. `caruspex-demo` selbst lässt sich nicht für den Browser bauen (Threads, `Instant`), deshalb stehen die Antworten im Kern, und ein Test vergleicht sie Byte für Byte mit `caruspex-demo`; ein zweiter Test fährt Verbinden, Lesen, Löschen, Lesen über beide und vergleicht die Ergebnisse.
+
+Gemessen im Browser (Chromium, lokal gebaut): Verbinden und Lesen am Demo-Auto 1,6 s (40 ms Pause je Befehl, damit das Protokoll mitlesbar bleibt), WASM-Speicher weiter 192 KB, JS-Heap 1,2 MB benutzt, kein Netzverkehr außer den eigenen Dateien.
+
+Weiter für 26.4: Gesundheitscheck, Gebrauchtwagenprüfung und Ratgeber in denselben Weg bringen, wofür die Zeilenumwandlungen aus `app/src-tauri` und `caruspex-link` in ein Crate ohne Ein- und Ausgabe gehören.
 
 ## 4. Stand und was noch offen ist
 
@@ -158,4 +162,4 @@ Erledigt am 9.12.2026: Push und PR (#84), Pages mit `PAGES_ENABLED`, Seiten nur 
 Offen:
 
 1. Test mit echtem Adapter (USB und BLE) und einem Auto, bevor das Wort "Prototyp" von der Seite geht.
-2. Ob PLAN.md 26.4 (Browser-Demo) auf `caruspex-web` aufsetzt.
+2. PLAN.md 26.4 weiter auf `caruspex-web`: nach dem Demo-Auto die Regeln der App (siehe Abschnitt 3).
