@@ -6,6 +6,7 @@ Usage: caruspex_cli <command> [options]
 Commands:
   ports       list the serial ports
   kklcheck    self-test of a KKL cable (needs --port, not plugged into the car)
+  kkl         read-only KKL: scan the known control units, or one address
   read        warning lamp, readiness and fault codes
   clear       clear the fault memory
   live        one snapshot of the usual live values
@@ -62,4 +63,7 @@ Options:
   --rate N            bit rate for j1939 in kbit/s: 250 (black 9-pin socket) or 500
                       (green); both in turn if left out
   --clear             j1939: clear the active and previous faults after reading them
+  --scan              kkl: scan the known control units (default without --address)
+  --address ADDR      kkl: open one control unit, hex address (01, 03, 15)
+  --groups N,N,...    kkl: measuring groups to read from --address (decimal)
   -v                  log every command sent to the adapter

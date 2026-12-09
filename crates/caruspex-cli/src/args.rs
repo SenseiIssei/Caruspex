@@ -75,6 +75,12 @@ pub struct Options {
     pub rate: i32,
     /// j1939: clear the faults after reading them.
     pub clear: bool,
+    /// kkl: scan all known control units.
+    pub scan: bool,
+    /// kkl: one control unit, hex address, -1 for none.
+    pub address: i32,
+    /// kkl: measuring groups to read from `address` (decimal).
+    pub groups: Vec<u8>,
     /// report: language code of the report.
     pub lang: String,
     /// report: the PDF file, the one argument without a dash.
@@ -105,6 +111,9 @@ impl Options {
             csv_path: String::new(),
             rate: 0,
             clear: false,
+            scan: false,
+            address: -1,
+            groups: Vec::new(),
             lang: String::new(),
             output: String::new(),
         };
@@ -114,6 +123,21 @@ impl Options {
             let has_value = i + 1 < argv.len();
             let number = |text: &str| -> Result<i32, String> {
                 stoi(text).ok_or_else(|| format!("Not a number after {arg}\n"))
+            };
+            let hex_address = |text: &str| -> Result<i32, String> {
+                strto(text, 16)
+                    .and_then(|(value, _)| i32::try_from(value).ok())
+                    .filter(|value| (0..=255).contains(value))
+                    .ok_or_else(|| format!("Not a hex address after {arg}\n"))
+            };
+            let group_list = |text: &str| -> Result<Vec<u8>, String> {
+                text.split(',')
+                    .map(|part| {
+                        stoi(part.trim())
+                            .and_then(|value| u8::try_from(value).ok())
+                            .ok_or_else(|| format!("Not a number after {arg}\n"))
+                    })
+                    .collect()
             };
             match arg {
                 "--tcp" if has_value => {
@@ -172,6 +196,15 @@ impl Options {
                     o.lang = argv[i].clone();
                 }
                 "--clear" => o.clear = true,
+                "--scan" => o.scan = true,
+                "--address" if has_value => {
+                    i += 1;
+                    o.address = hex_address(&argv[i])?;
+                }
+                "--groups" if has_value => {
+                    i += 1;
+                    o.groups = group_list(&argv[i])?;
+                }
                 "--demo" => o.demo = true,
                 "--json" => o.json = true,
                 "-v" => o.verbose = true,
@@ -230,6 +263,32 @@ mod tests {
         assert_eq!(o.seconds, 0);
         assert_eq!(o.port, "COM3");
         assert_eq!(o.baud, 38400);
+    }
+
+    #[test]
+    fn kkl_options_are_parsed() {
+        let o = Options::parse(&args(&[
+            "cli",
+            "kkl",
+            "--port",
+            "/dev/ttyUSB0",
+            "--address",
+            "0x03",
+            "--groups",
+            "1,4",
+        ]))
+        .unwrap();
+        assert_eq!(o.port, "/dev/ttyUSB0");
+        assert_eq!(o.address, 3);
+        assert_eq!(o.groups, [1, 4]);
+        assert!(!o.scan);
+        let o = Options::parse(&args(&["cli", "kkl", "--scan"])).unwrap();
+        assert!(o.scan);
+        assert_eq!(o.address, -1);
+        let e = Options::parse(&args(&["cli", "kkl", "--address", "0x100"])).unwrap_err();
+        assert_eq!(e, "Not a hex address after --address\n");
+        let e = Options::parse(&args(&["cli", "kkl", "--groups", "1,x"])).unwrap_err();
+        assert_eq!(e, "Not a number after --groups\n");
     }
 
     #[test]

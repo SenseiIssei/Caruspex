@@ -23,7 +23,7 @@ pub use adapter::{ecus, info, probe};
 pub use custom::{custom, list_obdb_packs, load_custom_pids, obdb_query};
 pub use health::health;
 pub(crate) use health::{HealthRun, run_health};
-pub use kkl::kkl_check;
+pub use kkl::{kkl, kkl_check};
 pub use read::{freeze, read, vin};
 pub use uds::{parse_uds_ids, uds};
 

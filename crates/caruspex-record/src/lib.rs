@@ -8,6 +8,7 @@ pub mod custom_pids;
 mod generated;
 pub mod json_writer;
 pub mod live_log;
+pub mod mask;
 pub mod obdb;
 pub mod pid_packs;
 pub mod recording;
@@ -20,6 +21,7 @@ pub use custom_pids::{
 };
 pub use json_writer::{JsonWriter, ToJson};
 pub use live_log::{LiveFrame, live_frames};
+pub use mask::mask_private;
 pub use obdb::{
     OBDB_KEY_BASE, ObdbPack, ObdbStats, obdb_pack, obdb_pack_pids, obdb_packs, obdb_packs_for,
     obdb_pid, obdb_search, obdb_stats,
