@@ -35,7 +35,9 @@
 
   // --- Texts -------------------------------------------------------------------------
 
-  async function loadLanguage(code) {
+  async function loadLanguage(choice) {
+    // Only two lowercase letters go into a path or link, whatever the select holds.
+    const code = /^[a-z]{2}$/.test(choice) ? choice : "en";
     const res = await fetch("i18n/" + code + ".json");
     if (!res.ok) throw new Error("no texts for " + code);
     T = await res.json();
@@ -60,7 +62,7 @@
     $("kofi").textContent = t("kofi");
     $("kofi-link").textContent = t("kofi_link");
     $("docs").textContent = t("docs");
-    $("docs").href = "../" + code + "/index.html";
+    $("docs").href = "../" + encodeURIComponent(code) + "/index.html";
     if (lastFaults.length) showFaults(lastFaults);
   }
 
@@ -336,7 +338,7 @@
       }
       if (m.page) {
         const a = document.createElement("a");
-        a.href = "../" + lang + "/dtc/" + f.code + ".html";
+        a.href = "../" + encodeURIComponent(lang) + "/dtc/" + encodeURIComponent(f.code) + ".html";
         a.textContent = t("details", { code: f.code });
         li.append(a);
       }
