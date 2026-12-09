@@ -1,6 +1,7 @@
-# Volkswagen group (VW, Audi, Seat, Cupra, Škoda) on the MQB and MLB evo
-# platforms, roughly from 2012 on. These cars speak UDS on 11-bit CAN; the
-# response id is the request id plus 0x6A, except for the two OBD addresses.
+# Volkswagen group (VW, Audi, Seat, Cupra, Škoda) on the MQB and MLB
+# platforms. These cars speak UDS on 11-bit CAN; the response id is the
+# request id plus 0x6A, except for the two OBD addresses. The bulk is from
+# about 2012 on; a 2011 Audi A8 D4 (MLB) already uses the same +0x6A scheme.
 # Older PQ35/PQ46 cars (about 2004 to 2012) use TP 2.0 for everything except
 # the engine and gearbox, so on those only the first two entries answer.
 # The note holds the VAG address (the two digit unit number) of the unit.
@@ -17,16 +18,20 @@
 #   OBDb    the Volkswagen, Audi, Škoda, Seat and Cupra signal sets of
 #           github.com/OBDb (main branch), CC BY-SA 4.0: hdr and rax of the
 #           commands. Only the address is taken, as a fact.
+#   Own scan Audi A8 D4 (4H) 2011, 2026-10-15 (#80): +0x6A on 0x7xx and
+#           +0x08 on 0x7E0-0x7E7; 5F answers at 75F/7C9, 34 at 755/7BF.
 # Removed in 2026-11: steering column electronics (70C, unit 16) and parking
 # aid (70A, unit 10), which only commercial tools' scan logs backed. The
 # generic sweep still finds them, without a name.
 family,kind,request,response,bits,name_de,name_en,note
-VAG,engine,7E0,7E8,11,Motorsteuerung,Engine control,address 01; opendbc; OBDb
-VAG,gearbox,7E1,7E9,11,Getriebesteuerung,Gearbox control,address 02; opendbc; OBDb
-VAG,brakes,713,77D,11,Bremsen und ABS,Brakes and ABS,address 03; OVMS; OBDb
-VAG,airbag,715,77F,11,Airbag,Airbag,address 15; opendbc; OBDb
+VAG,engine,7E0,7E8,11,Motorsteuerung,Engine control,address 01; opendbc; OBDb; seen on Audi A8 D4 2011 (#80)
+VAG,gearbox,7E1,7E9,11,Getriebesteuerung,Gearbox control,address 02; opendbc; OBDb; seen on Audi A8 D4 2011 (#80)
+VAG,brakes,713,77D,11,Bremsen und ABS,Brakes and ABS,address 03; OVMS; OBDb; seen on Audi A8 D4 2011 (#80)
+VAG,airbag,715,77F,11,Airbag,Airbag,address 15; opendbc; OBDb; seen on Audi A8 D4 2011 (#80)
 VAG,steering,712,77C,11,Lenkhilfe,Power steering,address 44; opendbc; OBDb
-VAG,instruments,714,77E,11,Kombiinstrument,Instrument cluster,address 17; OVMS; evDash; OBDb
-VAG,gateway,710,77A,11,Gateway,Gateway,address 19; evDash; OBDb
+VAG,instruments,714,77E,11,Kombiinstrument,Instrument cluster,address 17; OVMS; evDash; OBDb; seen on Audi A8 D4 2011 (#80)
+VAG,gateway,710,77A,11,Gateway,Gateway,address 19; evDash; OBDb; seen on Audi A8 D4 2011 (#80)
 VAG,body,70E,778,11,Zentralelektronik,Central electronics,address 09; OBDb
 VAG,climate,746,7B0,11,Klimaanlage,Climate control,address 08; evDash; OBDb
+VAG,infotainment,75F,7C9,11,MMI 3G+,MMI 3G+,address 5F; seen on Audi A8 D4 2011 (#80)
+VAG,other,755,7BF,11,Niveauregulierung,Level control,address 34; seen on Audi A8 D4 2011 (#80)
