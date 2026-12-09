@@ -286,6 +286,7 @@ Caruspex to hobbystyczny projekt, nad którym pracuję w wolnym czasie. Niektór
 - **Wskaż mi wolne źródła.** Kody usterek producentów (na przykład BMW, Opel, Renault, PSA i Volvo), dokładne położenie gniazda OBD i sygnały dla kolejnych samochodów trafiają do projektu tylko ze źródeł, z których wolno swobodnie korzystać (CC0, CC BY, CC BY-SA, MIT lub domena publiczna). Jeśli znasz takie źródło, otwórz issue z linkiem. Pomaga też informacja, gdzie znajduje się gniazdo w twoim samochodzie.
 - **Popraw tłumaczenie.** Caruspex mówi w 18 językach, a większości z nich nie sprawdził jeszcze żaden rodzimy użytkownik języka. Jeśli coś brzmi dziwnie w twoim języku, [translations/TRANSLATING.md](translations/TRANSLATING.md) pokazuje, jak to poprawić.
 - **Kod.** Pull requesty są mile widziane, zobacz [CONTRIBUTING.md](CONTRIBUTING.md).
+- **Postaw mi kawę.** Caruspex jest darmowy i taki pozostanie. Jeśli oszczędził ci wizyty w warsztacie, możesz go wesprzeć na [Ko-fi](https://ko-fi.com/senseiissei).
 <!-- /help -->
 
 ## Pobieranie

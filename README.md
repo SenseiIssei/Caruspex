@@ -288,6 +288,7 @@ Caruspex is a hobby project I work on in my free time. Some things I cannot do o
 - **Point me to free sources.** Manufacturer fault codes (for example BMW, Opel, Renault, PSA and Volvo), the exact spot of the OBD socket and signals for more cars only go in from sources that may be used freely (CC0, CC BY, CC BY-SA, MIT or public domain). If you know one, open an issue with the link. Telling me where the socket sits in your own car helps too.
 - **Improve a translation.** Caruspex speaks 18 languages, and no native speaker has checked most of them yet. If something reads oddly in your language, [translations/TRANSLATING.md](translations/TRANSLATING.md) shows how to fix it.
 - **Code.** Pull requests are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
+- **Buy me a coffee.** Caruspex is free and stays free. If it saved you a trip to the workshop, you can support it on [Ko-fi](https://ko-fi.com/senseiissei).
 <!-- /help -->
 
 ## Download

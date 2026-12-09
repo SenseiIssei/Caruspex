@@ -286,6 +286,7 @@ Caruspex è un progetto amatoriale a cui lavoro nel tempo libero. Alcune cose no
 - **Segnalami fonti libere.** I codici errore dei costruttori (per esempio BMW, Opel, Renault, PSA e Volvo), la posizione esatta della presa OBD e i segnali per altre auto entrano solo da fonti che si possono usare liberamente (CC0, CC BY, CC BY-SA, MIT o pubblico dominio). Se ne conosci una, apri una issue con il link. Aiuta anche dirmi dove si trova la presa sulla tua auto.
 - **Migliora una traduzione.** Caruspex parla 18 lingue, e la maggior parte non è ancora stata controllata da nessun madrelingua. Se qualcosa suona strano nella tua lingua, [translations/TRANSLATING.md](translations/TRANSLATING.md) spiega come correggerlo.
 - **Codice.** Le pull request sono benvenute, vedi [CONTRIBUTING.md](CONTRIBUTING.md).
+- **Offrimi un caffè.** Caruspex è gratuito e lo resterà. Se ti ha risparmiato una visita in officina, puoi sostenerlo su [Ko-fi](https://ko-fi.com/senseiissei).
 <!-- /help -->
 
 ## Download

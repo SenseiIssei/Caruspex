@@ -286,6 +286,7 @@ Caruspex는 제가 여가 시간에 만드는 취미 프로젝트입니다. 혼�
 - **자유로운 출처 알려 주기.** 제조사 고유 고장 코드(예: BMW, Opel, Renault, PSA, Volvo), OBD 단자의 정확한 위치, 더 많은 차의 신호는 자유롭게 쓸 수 있는 출처(CC0, CC BY, CC BY-SA, MIT 또는 퍼블릭 도메인)에서만 들어갑니다. 그런 출처를 알고 계시면 링크와 함께 issue를 열어 주세요. 내 차의 단자가 어디에 있는지 알려 주시는 것도 도움이 됩니다.
 - **번역 다듬기.** Caruspex는 18개 언어를 지원하지만, 대부분은 아직 원어민이 검토하지 않았습니다. 내 언어에서 어색한 부분이 있으면 [translations/TRANSLATING.md](translations/TRANSLATING.md)에서 고치는 방법을 볼 수 있습니다.
 - **코드.** 풀 리퀘스트를 환영합니다. [CONTRIBUTING.md](CONTRIBUTING.md)를 참고하세요.
+- **커피 한 잔 사 주기.** Caruspex는 무료이며 앞으로도 무료입니다. 정비소에 갈 일을 덜어 주었다면 [Ko-fi](https://ko-fi.com/senseiissei)에서 후원할 수 있습니다.
 <!-- /help -->
 
 ## 다운로드

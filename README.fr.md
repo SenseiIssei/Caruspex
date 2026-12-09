@@ -286,6 +286,7 @@ Caruspex est un projet personnel sur lequel je travaille pendant mon temps libre
 - **Indiquez-moi des sources libres.** Les codes défaut constructeur (par exemple BMW, Opel, Renault, PSA et Volvo), l'emplacement exact de la prise OBD et les signaux d'autres voitures ne sont intégrés qu'à partir de sources utilisables librement (CC0, CC BY, CC BY-SA, MIT ou domaine public). Si vous en connaissez une, ouvrez une issue avec le lien. Me dire où se trouve la prise sur votre propre voiture aide aussi.
 - **Améliorez une traduction.** Caruspex parle 18 langues, et la plupart n'ont encore été relues par aucun locuteur natif. Si quelque chose sonne bizarrement dans votre langue, [translations/TRANSLATING.md](translations/TRANSLATING.md) explique comment le corriger.
 - **Code.** Les pull requests sont les bienvenues, voir [CONTRIBUTING.md](CONTRIBUTING.md).
+- **Offrez-moi un café.** Caruspex est gratuit et le restera. S'il vous a évité un passage au garage, vous pouvez le soutenir sur [Ko-fi](https://ko-fi.com/senseiissei).
 <!-- /help -->
 
 ## Téléchargement

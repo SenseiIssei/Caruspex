@@ -286,6 +286,7 @@ Caruspex, boş zamanlarımda üzerinde çalıştığım bir hobi projesi. Bazı 
 - **Bana serbest kaynaklar gösterin.** Üreticiye özgü arıza kodları (örneğin BMW, Opel, Renault, PSA ve Volvo), OBD soketinin tam yeri ve daha fazla araç için sinyaller yalnızca serbestçe kullanılabilen kaynaklardan eklenir (CC0, CC BY, CC BY-SA, MIT veya kamu malı). Böyle bir kaynak biliyorsanız bağlantısıyla birlikte bir issue açın. Kendi aracınızda soketin nerede olduğunu bana söylemeniz de yardımcı olur.
 - **Bir çeviriyi iyileştirin.** Caruspex 18 dil konuşuyor ve çoğu henüz hiçbir anadil konuşucusu tarafından kontrol edilmedi. Kendi dilinizde bir şey tuhaf okunuyorsa [translations/TRANSLATING.md](translations/TRANSLATING.md) nasıl düzelteceğinizi gösterir.
 - **Kod.** Pull request'ler memnuniyetle karşılanır, bkz. [CONTRIBUTING.md](CONTRIBUTING.md).
+- **Bana bir kahve ısmarlayın.** Caruspex ücretsizdir ve öyle kalacak. Sizi bir servis ziyaretinden kurtardıysa [Ko-fi](https://ko-fi.com/senseiissei) üzerinden destek olabilirsiniz.
 <!-- /help -->
 
 ## İndirme
