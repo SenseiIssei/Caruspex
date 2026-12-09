@@ -50,6 +50,7 @@ from readme_languages import LANGUAGES  # noqa: E402  (same list as the READMEs)
 
 REPO = "https://github.com/SenseiIssei/Caruspex"
 BASE_URL = "https://senseiissei.github.io/Caruspex/"
+SEARCH_CONSOLE = "googled2ceead6818a4b78.html"
 RTL = {"ar"}
 
 # The menu: (group key in _site.json, [pages]). The order is the reading order.
@@ -529,6 +530,10 @@ def build(out: str) -> Problems:
     os.makedirs(os.path.join(out, ".well-known"))
     with open(os.path.join(out, ".well-known", "security.txt"), "w", encoding="utf-8", newline="\n") as f:
         f.write(security_txt(datetime.datetime.now(datetime.timezone.utc)))
+    # Proves to Google Search Console that this site belongs to the project, so
+    # the sitemap can be submitted there. It must stay, or the proof lapses.
+    with open(os.path.join(out, SEARCH_CONSOLE), "w", encoding="utf-8", newline="\n") as f:
+        f.write(f"google-site-verification: {SEARCH_CONSOLE}")
     return problems
 
 
