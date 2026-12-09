@@ -286,6 +286,7 @@ Caruspex 是我利用业余时间开发的个人爱好项目。有些事情我�
 - **告诉我开放的资料来源。** 厂家专用故障码（例如 BMW、Opel、Renault、PSA 和 Volvo）、OBD 接口的确切位置以及更多车型的信号，只会从可以自由使用的来源（CC0、CC BY、CC BY-SA、MIT 或公有领域）收录。如果你知道这样的来源，请开一个附带链接的 issue。告诉我你自己车上的接口在哪里也很有帮助。
 - **改进翻译。** Caruspex 支持 18 种语言，其中大多数还没有母语者检查过。如果你的语言里有读起来别扭的地方，[translations/TRANSLATING.md](translations/TRANSLATING.md) 说明了如何修正。
 - **代码。** 欢迎提交 pull request，见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+- **请我喝杯咖啡。** Caruspex 免费，并将一直免费。如果它帮你省了一趟修理厂，可以在 [Ko-fi](https://ko-fi.com/senseiissei) 上支持它。
 <!-- /help -->
 
 ## 下载

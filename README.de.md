@@ -219,6 +219,7 @@ Caruspex ist ein Hobbyprojekt, an dem ich in meiner Freizeit arbeite. Manches ka
 - **Freie Quellen nennen.** Herstellerspezifische Fehlercodes (etwa von BMW, Opel, Renault, PSA und Volvo), die genaue Lage der OBD-Buchse und Werte für weitere Autos kommen nur aus Quellen hinein, die frei genutzt werden dürfen (CC0, CC BY, CC BY-SA, MIT oder gemeinfrei). Wer eine kennt, eröffnet bitte ein Issue mit dem Link. Auch der Hinweis, wo die Buchse im eigenen Auto sitzt, hilft.
 - **Eine Übersetzung verbessern.** Caruspex spricht 18 Sprachen, und die meisten hat noch niemand mit dieser Muttersprache gegengelesen. Klingt etwas in einer Sprache seltsam, zeigt [translations/TRANSLATING.md](translations/TRANSLATING.md), wie es sich verbessern lässt.
 - **Code.** Pull Requests sind willkommen, siehe [CONTRIBUTING.md](CONTRIBUTING.md).
+- **Einen Kaffee ausgeben.** Caruspex ist kostenlos und bleibt es. Wer sich damit einen Gang in die Werkstatt gespart hat, kann es auf [Ko-fi](https://ko-fi.com/senseiissei) unterstützen.
 <!-- /help -->
 
 ## Herunterladen

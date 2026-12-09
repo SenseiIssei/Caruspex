@@ -286,6 +286,7 @@ Caruspex adalah proyek hobi yang saya kerjakan di waktu luang. Ada hal-hal yang 
 - **Tunjukkan sumber bebas kepada saya.** Kode kesalahan pabrikan (misalnya BMW, Opel, Renault, PSA, dan Volvo), letak persis soket OBD, dan sinyal untuk lebih banyak mobil hanya dimasukkan dari sumber yang boleh dipakai secara bebas (CC0, CC BY, CC BY-SA, MIT, atau domain publik). Jika Anda tahu salah satunya, buka issue dengan tautannya. Memberi tahu saya letak soket di mobil Anda sendiri juga membantu.
 - **Perbaiki terjemahan.** Caruspex berbicara dalam 18 bahasa, dan sebagian besar belum pernah diperiksa oleh penutur asli. Jika ada yang terasa janggal dalam bahasa Anda, [translations/TRANSLATING.md](translations/TRANSLATING.md) menjelaskan cara memperbaikinya.
 - **Kode.** Pull request sangat diterima, lihat [CONTRIBUTING.md](CONTRIBUTING.md).
+- **Traktir saya kopi.** Caruspex gratis dan akan tetap gratis. Jika aplikasi ini menghemat satu kunjungan ke bengkel, Anda bisa mendukungnya di [Ko-fi](https://ko-fi.com/senseiissei).
 <!-- /help -->
 
 ## Unduh
