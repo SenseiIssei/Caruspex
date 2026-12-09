@@ -1,0 +1,431 @@
+"""Builds the open fault code database pages and Caruspex Web into the site.
+
+    cargo run --release -p caruspex-dtc -- --export target/dtc-json
+    cargo rustc -p caruspex-web --lib --crate-type cdylib --target wasm32-unknown-unknown --profile wasm -- -C link-arg=-zstack-size=65536
+    py -I docs/site/build.py
+    py -I docs/site/dtc_build.py                    adds to target/docs-site
+    py -I docs/site/dtc_build.py --out DIR          another site folder
+    py -I docs/site/dtc_build.py --codes all        a page for every code (default: only
+                                                    codes with two sources, see WEB-PLAN.md)
+    py -I docs/site/dtc_build.py --langs en,de      only these languages
+    py -I docs/site/dtc_build.py --check            fail on any problem (CI)
+
+Only the Python standard library, like build.py. Run it after build.py: it
+writes into the same folder and leaves the documentation pages alone.
+
+What it writes, per language <l>:
+    <l>/dtc/index.html          all blocks (P00, P01, ...) with their codes
+    <l>/dtc/<block>.html        the codes of one block, for crawlers and people
+    <l>/dtc/<code>.html         one page per code: meaning, urgency, may I keep
+                                driving, causes, checks, cost, read it yourself
+    dtc-data/<l>.json           the whole database of the language (download)
+    dtc-data/<l>/<block>.json   small pieces for Caruspex Web
+    sitemap-<l>.xml             documentation and code pages of the language
+and once:
+    sitemap.xml                 index of the language sitemaps
+    dtc.css                     the few rules the code pages add to style.css
+    web/                        Caruspex Web (docs/site/web plus the wasm core)
+
+The frame texts come from docs/site/content/<l>/_site.json (shared with the
+documentation) and docs/site/dtc/strings.json (only for these pages and the
+web app). The code texts come from the export of `dtc --export`: generic SAE
+J2012 / ISO 15031-6 codes with the project's own texts, nothing else.
+"""
+
+from __future__ import annotations
+
+import html
+import json
+import os
+import shutil
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+
+from build import BASE_URL, LONG_DASHES, PAGES, REPO, RTL  # noqa: E402
+from readme_languages import LANGUAGES  # noqa: E402
+
+STRINGS = os.path.join(HERE, "dtc", "strings.json")
+CSS = os.path.join(HERE, "dtc", "dtc.css")
+WEB = os.path.join(HERE, "web")
+WASM = os.path.join(ROOT, "target", "wasm32-unknown-unknown", "wasm", "caruspex_web.wasm")
+KOFI = "https://ko-fi.com/senseiissei"
+
+# Keys every language needs in strings.json.
+KEYS = [
+    "section", "index_title", "index_intro", "search_label", "search_placeholder", "search_button",
+    "not_found", "group_P", "group_C", "group_B", "group_U", "block", "count", "check_yourself",
+    "cost", "generic_note", "read_title", "read_app", "read_web", "download_db", "all_codes",
+    "kofi", "kofi_link", "docs", "meaning",
+    "web_title", "web_intro", "web_unsupported", "connect_usb", "connect_ble", "connecting",
+    "connected", "read", "reading", "clear_confirm", "cleared", "clear_failed", "no_adapter",
+    "no_car", "mil_on", "mil_off", "faults_found", "ecu_other", "log", "privacy", "prototype",
+    "more_app", "details", "unknown_code", "kind",
+    "causes", "keep_driving", "urgency", "area", "clear", "disconnect",
+]
+
+
+class Problems:
+    def __init__(self) -> None:
+        self.items: list[str] = []
+
+    def add(self, where: str, message: str) -> None:
+        self.items.append(f"{where}: {message}")
+
+
+def esc(text: str) -> str:
+    return html.escape(text, quote=True)
+
+
+def fill(template: str, **values: object) -> str:
+    for key, value in values.items():
+        template = template.replace("{" + key + "}", str(value))
+    return template
+
+
+def block_of(code: str) -> str:
+    return code[:3]
+
+
+def description(code: str, text: str, urgency: str, level: str, advice: str) -> str:
+    """Meta description: code, meaning, urgency, then as much advice as fits in about 155 characters."""
+    head = f"{code}: {text}. {urgency}: {level}."
+    rest = 155 - len(head) - 1
+    if rest > 20 and advice:
+        cut = advice if len(advice) <= rest else advice[: rest - 1].rsplit(" ", 1)[0] + "…"
+        head = f"{head} {cut}"
+    return head
+
+
+class Lang:
+    """Everything one language needs: frame words, labels and the codes."""
+
+    def __init__(self, code: str, name: str, data: dict, strings: dict, site: dict) -> None:
+        self.code = code
+        self.name = name
+        self.s = strings
+        self.site = site
+        self.labels = data["labels"]
+        self.severity = data["severity"]
+        self.cost_hint = data["cost"]
+        self.one_source = data["oneSource"]
+        table = data["strings"]
+        self.table = table
+        self.raw = {row[0]: row for row in data["codes"]}
+        self.rows: list[dict] = []
+        for c, text, sev, area, advice, causes, checks, cost, flags in data["codes"]:
+            self.rows.append({
+                "code": c, "text": text, "sev": sev, "area": table[area], "advice": table[advice],
+                "causes": [table[i] for i in causes], "checks": [table[i] for i in checks],
+                "cost": cost, "single": bool(flags & 1),
+            })
+
+    @property
+    def dir(self) -> str:
+        return "rtl" if self.code in RTL else "ltr"
+
+
+def head(lang: Lang, title: str, desc: str, path: str, depth: str, langs: list[str], extra: str = "") -> str:
+    alternates = "".join(
+        f'<link rel="alternate" hreflang="{c}" href="{BASE_URL}{c}/{path}">' for c in langs
+    )
+    if "en" in langs:
+        alternates += f'<link rel="alternate" hreflang="x-default" href="{BASE_URL}en/{path}">'
+    return (
+        f'<!doctype html><html lang="{lang.code}" dir="{lang.dir}"><head><meta charset="utf-8">'
+        f'<meta name="viewport" content="width=device-width, initial-scale=1">'
+        f"<title>{esc(title)}</title>"
+        f'<meta name="description" content="{esc(desc)}">'
+        f'<link rel="canonical" href="{BASE_URL}{lang.code}/{path}">{alternates}'
+        f'<link rel="icon" href="{depth}img/logo.png">'
+        f'<link rel="stylesheet" href="{depth}style.css"><link rel="stylesheet" href="{depth}dtc.css">'
+        f"{extra}</head><body>"
+    )
+
+
+def top(lang: Lang, depth: str) -> str:
+    s, site = lang.s, lang.site
+    return (
+        f'<header class="top"><a class="brand" href="index.html">'
+        f'<img src="{depth}img/logo.png" alt="" width="32" height="32"><span>{esc(s["section"])}</span></a>'
+        f'<div class="top-links"><a href="../{esc("index.html")}">{esc(s["docs"])}</a>'
+        f'<a class="button" href="{REPO}/releases/latest">{esc(site["download"])}</a></div></header>'
+    )
+
+
+def bottom(lang: Lang, depth: str) -> str:
+    s = lang.s
+    return (
+        f'<aside class="kofi"><p>{esc(s["kofi"])} <a href="{KOFI}" rel="noopener">{esc(s["kofi_link"])}</a></p></aside>'
+        f'</main><footer>{esc(lang.site["footer"])} '
+        f'<a href="{depth}dtc-data/{lang.code}.json">{esc(s["download_db"])}</a></footer></body></html>'
+    )
+
+
+def code_page(lang: Lang, row: dict, prev: dict | None, nxt: dict | None, langs: list[str]) -> str:
+    s, labels = lang.s, lang.labels
+    code, text = row["code"], row["text"]
+    level = lang.severity[row["sev"]]
+    title = f"{code}: {text}"
+    desc = description(code, text, s["urgency"], level, row["advice"])
+    ld = json.dumps({
+        "@context": "https://schema.org", "@type": "DefinedTerm", "name": code, "description": text,
+        "inDefinedTermSet": f"{BASE_URL}{lang.code}/dtc/index.html", "inLanguage": lang.code,
+    }, ensure_ascii=False).replace("</", "<\\/")
+    out = [head(lang, title, desc, f"dtc/{code}.html", "../../", langs,
+                f'<script type="application/ld+json">{ld}</script>')]
+    out.append(top(lang, "../../"))
+    out.append('<main id="content" class="dtc">')
+    out.append(
+        f'<nav class="crumbs"><a href="index.html">{esc(s["all_codes"])}</a> / '
+        f'<a href="{block_of(code)}.html">{esc(fill(s["block"], first=block_of(code) + "00", last=block_of(code) + "FF"))}</a></nav>'
+    )
+    out.append(f'<h1><span class="code">{code}</span> {esc(text)}</h1>')
+    out.append(
+        f'<p class="facts"><span class="sev sev{row["sev"]}">{esc(s["urgency"])}: {esc(level)}</span>'
+        f'<span>{esc(s["area"])}: {esc(row["area"])}</span></p>'
+    )
+    if row["single"]:
+        out.append(f'<p class="note">{esc(lang.one_source)}</p>')
+    out.append(f'<h2>{esc(s["keep_driving"])}</h2><p>{esc(row["advice"])}</p>')
+    if row["causes"]:
+        out.append(f'<h2>{esc(s["causes"])}</h2><ol>')
+        out.extend(f"<li>{esc(c)}</li>" for c in row["causes"])
+        out.append("</ol>")
+    if row["checks"]:
+        out.append(f'<h2>{esc(s["check_yourself"])}</h2><ul>')
+        out.extend(f"<li>{esc(c)}</li>" for c in row["checks"])
+        out.append("</ul>")
+    hint = lang.cost_hint[row["cost"]]
+    if hint:
+        out.append(f'<h2>{esc(s["cost"])}</h2><p>{esc(hint)}</p>')
+    out.append(f'<p class="muted">{esc(s["generic_note"])}</p>')
+    out.append(
+        f'<section class="read"><h2>{esc(s["read_title"])}</h2><ul>'
+        f'<li><a href="../../web/index.html?lang={lang.code}">{esc(s["read_web"])}</a></li>'
+        f'<li><a href="{REPO}/releases/latest">{esc(s["read_app"])}</a></li></ul></section>'
+    )
+    pager = []
+    if prev:
+        pager.append(f'<a class="prev" href="{prev["code"]}.html"><span>{esc(lang.site["previous"])}</span>{prev["code"]}</a>')
+    if nxt:
+        pager.append(f'<a class="next" href="{nxt["code"]}.html"><span>{esc(lang.site["next"])}</span>{nxt["code"]}</a>')
+    out.append(f'<nav class="pager">{"".join(pager)}</nav>')
+    out.append(bottom(lang, "../../"))
+    return "".join(out)
+
+
+def search_form(lang: Lang) -> str:
+    s = lang.s
+    # The page of a code is <code>.html next to this one; a code that is not
+    # in the database ends on the 404 page, so the form needs no list.
+    return (
+        f'<form class="search" onsubmit="var c=this.c.value.replace(/\\s+/g,\'\').toUpperCase();'
+        f'if(/^[PCBU][0-3][0-9A-F]{{3}}$/.test(c)){{location.href=c+\'.html\'}}else{{this.querySelector(\'.miss\').hidden=false}}return false">'
+        f'<label for="c">{esc(s["search_label"])}</label>'
+        f'<input id="c" name="c" placeholder="{esc(s["search_placeholder"])}" autocomplete="off" maxlength="8" dir="ltr">'
+        f'<button>{esc(s["search_button"])}</button><p class="miss" hidden>{esc(s["unknown_code"])}</p></form>'
+    )
+
+
+def index_page(lang: Lang, blocks: dict[str, list[dict]], langs: list[str]) -> str:
+    s = lang.s
+    total = sum(len(v) for v in blocks.values())
+    title = f'{s["index_title"]} | Caruspex'
+    intro = fill(s["index_intro"], n=f"{total:,}".replace(",", " "))
+    out = [head(lang, title, intro, "dtc/index.html", "../../", langs), top(lang, "../../")]
+    out.append(f'<main id="content" class="dtc"><h1>{esc(s["index_title"])}</h1><p>{esc(intro)}</p>')
+    out.append(search_form(lang))
+    for letter in "PCBU":
+        names = [b for b in blocks if b[0] == letter]
+        if not names:
+            continue
+        out.append(f'<h2>{esc(s["group_" + letter])}</h2><ul class="blocks">')
+        for b in names:
+            label = fill(s["block"], first=b + "00", last=b + "FF")
+            out.append(
+                f'<li><a href="{b}.html">{esc(label)}</a> <span class="muted">{esc(fill(s["count"], n=len(blocks[b])))}</span></li>'
+            )
+        out.append("</ul>")
+    out.append(
+        f'<section class="read"><h2>{esc(s["read_title"])}</h2><ul>'
+        f'<li><a href="../../web/index.html?lang={lang.code}">{esc(s["read_web"])}</a></li>'
+        f'<li><a href="{REPO}/releases/latest">{esc(s["read_app"])}</a></li>'
+        f'<li><a href="../../dtc-data/{lang.code}.json">{esc(s["download_db"])}</a></li></ul></section>'
+    )
+    out.append(bottom(lang, "../../"))
+    return "".join(out)
+
+
+def block_page(lang: Lang, block: str, rows: list[dict], langs: list[str]) -> str:
+    s = lang.s
+    label = fill(s["block"], first=block + "00", last=block + "FF")
+    title = f'{label} | {s["index_title"]}'
+    desc = f'{s["index_title"]}: {label}. ' + ", ".join(r["code"] for r in rows[:12])
+    out = [head(lang, title, desc, f"dtc/{block}.html", "../../", langs), top(lang, "../../")]
+    out.append(
+        f'<main id="content" class="dtc"><nav class="crumbs"><a href="index.html">{esc(s["all_codes"])}</a></nav>'
+        f"<h1>{esc(label)}</h1><ul class=\"codes\">"
+    )
+    for r in rows:
+        out.append(f'<li><a href="{r["code"]}.html"><span class="code">{r["code"]}</span> {esc(r["text"])}</a></li>')
+    out.append("</ul>")
+    out.append(bottom(lang, "../../"))
+    return "".join(out)
+
+
+def shard(lang: Lang, rows: list[dict], paged: set[str]) -> str:
+    """One block for the web app: code -> [text, severity, area, advice,
+    causes, checks, cost, flags], the texts of area, advice, causes and
+    checks as numbers into strings.json of the language. Flags: 1 meaning
+    from one source, 2 the code has a page of its own."""
+    data = {}
+    for r in rows:
+        raw = list(lang.raw[r["code"]][1:])
+        raw[-1] = (raw[-1] & 1) | (2 if r["code"] in paged else 0)
+        data[r["code"]] = raw
+    return json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+
+
+def write(path: str, text: str) -> int:
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    data = text.encode("utf-8")
+    with open(path, "wb") as f:
+        f.write(data)
+    return len(data)
+
+
+def sitemap(urls: list[str]) -> str:
+    body = "".join(f"<url><loc>{esc(u)}</loc></url>" for u in urls)
+    return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{body}</urlset>\n'
+
+
+def web_app(out: str, problems: Problems, strings: dict, langs: list[str], labels: dict) -> int:
+    """Copies Caruspex Web and its wasm core, with the texts it needs per language."""
+    target = os.path.join(out, "web")
+    if os.path.isdir(target):
+        shutil.rmtree(target)
+    shutil.copytree(WEB, target)
+    if os.path.isfile(WASM):
+        shutil.copyfile(WASM, os.path.join(target, "caruspex_web.wasm"))
+    else:
+        problems.add("web", f"{os.path.relpath(WASM, ROOT)} is missing, build the wasm core first")
+    names = dict(LANGUAGES)
+    for code in langs:
+        entry = {k: v for k, v in strings[code].items()}
+        entry.update({"L:" + k: v for k, v in labels.get(code, {}).items()})
+        entry["_name"] = names[code]
+        write(os.path.join(target, "i18n", f"{code}.json"), json.dumps(entry, ensure_ascii=False, separators=(",", ":")))
+    write(os.path.join(target, "i18n", "languages.json"),
+          json.dumps([[c, names[c]] for c in langs], ensure_ascii=False, separators=(",", ":")))
+    return sum(len(f) for _, _, f in os.walk(target))
+
+
+def build(out: str, json_dir: str, only_confirmed: bool, wanted: list[str] | None) -> tuple[Problems, dict]:
+    problems = Problems()
+    strings = json.load(open(STRINGS, encoding="utf-8"))
+    names = dict(LANGUAGES)
+    langs = [c for c, _ in LANGUAGES if wanted is None or c in wanted]
+    stats = {"pages": 0, "bytes": 0, "codes": 0, "shard_bytes": 0, "db_bytes": 0}
+    labels_by_lang = {}
+    for code in langs:
+        missing = [k for k in KEYS if not strings.get(code, {}).get(k)]
+        if missing:
+            problems.add(f"dtc/strings.json [{code}]", "missing " + ", ".join(missing))
+        for key, value in strings.get(code, {}).items():
+            if any(d in value for d in LONG_DASHES):
+                problems.add(f"dtc/strings.json [{code}] {key}", "long dash, use a comma, a colon or a hyphen")
+            if key not in KEYS:
+                problems.add(f"dtc/strings.json [{code}] {key}", "unknown key")
+    if problems.items:
+        return problems, stats
+
+    if os.path.isdir(os.path.join(out, "dtc-data")):
+        shutil.rmtree(os.path.join(out, "dtc-data"))
+    for code in langs:
+        path = os.path.join(json_dir, f"{code}.json")
+        if not os.path.isfile(path):
+            problems.add(path, "missing, run `dtc --export` first")
+            continue
+        data = json.load(open(path, encoding="utf-8"))
+        site = json.load(open(os.path.join(HERE, "content", code, "_site.json"), encoding="utf-8"))
+        lang = Lang(code, names[code], data, strings[code], site)
+        labels_by_lang[code] = lang.labels
+        rows = [r for r in lang.rows if not (only_confirmed and r["single"])]
+        paged = {r["code"] for r in rows}
+        stats["codes"] = len(rows)
+        blocks: dict[str, list[dict]] = {}
+        for r in rows:
+            blocks.setdefault(block_of(r["code"]), []).append(r)
+        # The web app gets every code, also those without a page.
+        every: dict[str, list[dict]] = {}
+        for r in lang.rows:
+            every.setdefault(block_of(r["code"]), []).append(r)
+        for b, brows in every.items():
+            stats["shard_bytes"] += write(os.path.join(out, "dtc-data", code, f"{b}.json"), shard(lang, brows, paged))
+        stats["shard_bytes"] += write(
+            os.path.join(out, "dtc-data", code, "strings.json"),
+            json.dumps({"strings": lang.table, "severity": lang.severity, "cost": lang.cost_hint,
+                        "oneSource": lang.one_source}, ensure_ascii=False, separators=(",", ":")),
+        )
+        base = os.path.join(out, code, "dtc")
+        if os.path.isdir(base):
+            shutil.rmtree(base)
+        for i, r in enumerate(rows):
+            prev = rows[i - 1] if i > 0 else None
+            nxt = rows[i + 1] if i + 1 < len(rows) else None
+            stats["bytes"] += write(os.path.join(base, f'{r["code"]}.html'), code_page(lang, r, prev, nxt, langs))
+        for b, brows in blocks.items():
+            stats["bytes"] += write(os.path.join(base, f"{b}.html"), block_page(lang, b, brows, langs))
+        stats["bytes"] += write(os.path.join(base, "index.html"), index_page(lang, blocks, langs))
+        stats["pages"] += len(rows) + len(blocks) + 1
+        stats["db_bytes"] += os.path.getsize(path)
+        shutil.copyfile(path, os.path.join(out, "dtc-data", f"{code}.json"))
+        urls = [f"{BASE_URL}{code}/{p}.html" for p in PAGES]
+        urls.append(f"{BASE_URL}{code}/dtc/index.html")
+        urls += [f"{BASE_URL}{code}/dtc/{b}.html" for b in blocks]
+        urls += [f'{BASE_URL}{code}/dtc/{r["code"]}.html' for r in rows]
+        if len(urls) > 50000:
+            problems.add(f"sitemap-{code}.xml", f"{len(urls)} URLs, a sitemap holds at most 50000")
+        write(os.path.join(out, f"sitemap-{code}.xml"), sitemap(urls))
+
+    index = "".join(f"<sitemap><loc>{BASE_URL}sitemap-{c}.xml</loc></sitemap>" for c in langs)
+    write(os.path.join(out, "sitemap.xml"),
+          f'<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{index}</sitemapindex>\n')
+    shutil.copyfile(CSS, os.path.join(out, "dtc.css"))
+    stats["web_files"] = web_app(out, problems, strings, langs, labels_by_lang)
+    return problems, stats
+
+
+def main() -> int:
+    args = sys.argv[1:]
+
+    def value(flag: str, default: str) -> str:
+        return args[args.index(flag) + 1] if flag in args else default
+
+    out = os.path.abspath(value("--out", os.path.join(ROOT, "target", "docs-site")))
+    json_dir = os.path.abspath(value("--json", os.path.join(ROOT, "target", "dtc-json")))
+    only_confirmed = value("--codes", "confirmed") == "confirmed"
+    wanted = value("--langs", "").split(",") if "--langs" in args else None
+    if not os.path.isdir(out):
+        print(f"{out} does not exist, run docs/site/build.py first", file=sys.stderr)
+        return 1
+    problems, stats = build(out, json_dir, only_confirmed, wanted)
+    for item in problems.items:
+        print(item, file=sys.stderr)
+    if problems.items and "--check" in args:
+        return 1
+    mb = 1024 * 1024
+    print(
+        f"fault code pages: {stats['pages']} pages ({stats['codes']} codes per language), "
+        f"{stats['bytes'] / mb:.1f} MB; web app pieces {stats['shard_bytes'] / mb:.1f} MB; "
+        f"database downloads {stats['db_bytes'] / mb:.1f} MB; written to {out}"
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

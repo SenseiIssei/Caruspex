@@ -1,0 +1,21 @@
+/* Fault code pages: one column on top of style.css. */
+main.dtc { max-width: 820px; margin: 0 auto; padding: 16px 24px 48px; }
+.dtc h1 { font-size: 1.7rem; }
+.dtc .code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-weight: 700; color: var(--accent); direction: ltr; unicode-bidi: isolate; }
+.crumbs { font-size: 14px; color: var(--muted); }
+.facts { display: flex; flex-wrap: wrap; gap: 8px 16px; color: var(--muted); }
+.sev { padding: 1px 10px; border-radius: 999px; background: var(--code); color: var(--text); }
+.sev3 { background: #5a3a12; color: #ffd9a6; }
+.sev4 { background: #5c1a1a; color: #ffc4c4; }
+.muted { color: var(--muted); font-size: .95em; }
+.read { margin-top: 2em; }
+.kofi { margin-top: 2.5em; padding-top: 1em; border-top: 1px solid var(--line); color: var(--muted); font-size: .95em; }
+.blocks, .codes { list-style: none; padding: 0; }
+.blocks { columns: 3 12em; }
+.codes li a { display: block; padding: 3px 0; text-decoration: none; color: var(--text); }
+.codes li a:hover { color: var(--accent); }
+.search { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 16px 0 24px; }
+.search input { font: inherit; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--text); width: 12em; }
+.search button { font: inherit; padding: 6px 14px; border-radius: 8px; border: 0; background: var(--accent); color: var(--accent-text); font-weight: 600; cursor: pointer; }
+.search .miss { flex-basis: 100%; margin: 0; color: var(--muted); }
+footer a { color: var(--muted); }
