@@ -159,5 +159,97 @@
    "hi": "ठीक है",
    "id": "OK"
   }
+ },
+ {
+  "context": "caruspex::SettingsPage",
+  "de": "Caruspex unterstützen",
+  "en": "Support Caruspex",
+  "tr": {
+   "es": "Apoyar Caruspex",
+   "fr": "Soutenir Caruspex",
+   "pt": "Apoiar o Caruspex",
+   "it": "Sostieni Caruspex",
+   "nl": "Caruspex steunen",
+   "pl": "Wesprzyj Caruspex",
+   "cs": "Podpořit Caruspex",
+   "ru": "Поддержать Caruspex",
+   "uk": "Підтримати Caruspex",
+   "tr": "Caruspex'i destekleyin",
+   "ar": "ادعم Caruspex",
+   "zh": "支持 Caruspex",
+   "ja": "Caruspex を支援",
+   "ko": "Caruspex 후원하기",
+   "hi": "Caruspex का साथ दें",
+   "id": "Dukung Caruspex"
+  }
+ },
+ {
+  "context": "caruspex::SettingsPage",
+  "de": "Caruspex ist kostenlos und bleibt es. Ich entwickle es in meiner Freizeit. Wenn es dir einen Gang in die Werkstatt erspart hat, kannst du mir auf Ko-fi einen Kaffee spendieren.",
+  "en": "Caruspex is free and stays free. I build it in my free time. If it saved you a trip to the workshop, you can buy me a coffee on Ko-fi.",
+  "tr": {
+   "es": "Caruspex es gratis y lo seguirá siendo. Lo desarrollo en mi tiempo libre. Si te ahorró una visita al taller, puedes invitarme a un café en Ko-fi.",
+   "fr": "Caruspex est gratuit et le restera. Je le développe sur mon temps libre. S'il vous a évité un passage au garage, vous pouvez m'offrir un café sur Ko-fi.",
+   "pt": "O Caruspex é gratuito e vai continuar assim. Eu o desenvolvo no meu tempo livre. Se ele lhe poupou uma ida à oficina, pode me pagar um café no Ko-fi.",
+   "it": "Caruspex è gratuito e lo resterà. Lo sviluppo nel mio tempo libero. Se ti ha risparmiato una visita in officina, puoi offrirmi un caffè su Ko-fi.",
+   "nl": "Caruspex is gratis en blijft gratis. Ik bouw het in mijn vrije tijd. Heeft het je een bezoek aan de garage bespaard, dan kun je me trakteren op een koffie via Ko-fi.",
+   "pl": "Caruspex jest darmowy i taki pozostanie. Tworzę go w wolnym czasie. Jeśli oszczędził ci wizyty w warsztacie, możesz postawić mi kawę na Ko-fi.",
+   "cs": "Caruspex je zdarma a zdarma zůstane. Vyvíjím ho ve volném čase. Pokud vám ušetřil cestu do servisu, můžete mi koupit kávu na Ko-fi.",
+   "ru": "Caruspex бесплатен и останется бесплатным. Я разрабатываю его в свободное время. Если он избавил вас от поездки в сервис, можете угостить меня кофе на Ko-fi.",
+   "uk": "Caruspex безкоштовний і таким залишиться. Я розробляю його у вільний час. Якщо він позбавив вас поїздки на СТО, можете пригостити мене кавою на Ko-fi.",
+   "tr": "Caruspex ücretsizdir ve öyle kalacak. Onu boş zamanlarımda geliştiriyorum. Sizi bir servis ziyaretinden kurtardıysa Ko-fi üzerinden bana bir kahve ısmarlayabilirsiniz.",
+   "ar": "Caruspex مجاني وسيبقى مجانيًا. أطوّره في وقت فراغي. إذا وفّر عليك زيارة إلى الورشة، يمكنك أن تدعوني إلى فنجان قهوة على Ko-fi.",
+   "zh": "Caruspex 免费，并将一直免费。我利用业余时间开发它。如果它帮你省了一趟修理厂，可以在 Ko-fi 上请我喝杯咖啡。",
+   "ja": "Caruspex は無料で、これからも無料です。空いた時間に開発しています。整備工場に行かずに済んだなら、Ko-fi でコーヒーを一杯おごっていただけるとうれしいです。",
+   "ko": "Caruspex는 무료이며 앞으로도 무료입니다. 여가 시간에 개발하고 있습니다. 정비소에 갈 일을 덜어 주었다면 Ko-fi에서 커피 한 잔 사 주실 수 있습니다.",
+   "hi": "Caruspex मुफ़्त है और मुफ़्त ही रहेगा। यह खाली समय में बनाया जाता है। अगर इससे आपका वर्कशॉप का एक चक्कर बचा, तो आप Ko-fi पर एक कॉफ़ी पिला सकते हैं।",
+   "id": "Caruspex gratis dan akan tetap gratis. Saya mengembangkannya di waktu luang. Jika aplikasi ini menghemat satu kunjungan ke bengkel, Anda bisa mentraktir saya kopi di Ko-fi."
+  }
+ },
+ {
+  "context": "caruspex::SettingsPage",
+  "de": "Auf Ko-fi unterstützen",
+  "en": "Support on Ko-fi",
+  "tr": {
+   "es": "Apoyar en Ko-fi",
+   "fr": "Soutenir sur Ko-fi",
+   "pt": "Apoiar no Ko-fi",
+   "it": "Sostieni su Ko-fi",
+   "nl": "Steunen via Ko-fi",
+   "pl": "Wesprzyj na Ko-fi",
+   "cs": "Podpořit na Ko-fi",
+   "ru": "Поддержать на Ko-fi",
+   "uk": "Підтримати на Ko-fi",
+   "tr": "Ko-fi'de destekleyin",
+   "ar": "ادعم على Ko-fi",
+   "zh": "在 Ko-fi 上支持",
+   "ja": "Ko-fi で支援",
+   "ko": "Ko-fi에서 후원",
+   "hi": "Ko-fi पर साथ दें",
+   "id": "Dukung di Ko-fi"
+  }
+ },
+ {
+  "context": "caruspex::SettingsPage",
+  "de": "Öffnet ko-fi.com/senseiissei im Browser.",
+  "en": "Opens ko-fi.com/senseiissei in the browser.",
+  "tr": {
+   "es": "Abre ko-fi.com/senseiissei en el navegador.",
+   "fr": "Ouvre ko-fi.com/senseiissei dans le navigateur.",
+   "pt": "Abre ko-fi.com/senseiissei no navegador.",
+   "it": "Apre ko-fi.com/senseiissei nel browser.",
+   "nl": "Opent ko-fi.com/senseiissei in de browser.",
+   "pl": "Otwiera ko-fi.com/senseiissei w przeglądarce.",
+   "cs": "Otevře ko-fi.com/senseiissei v prohlížeči.",
+   "ru": "Открывает ko-fi.com/senseiissei в браузере.",
+   "uk": "Відкриває ko-fi.com/senseiissei у браузері.",
+   "tr": "ko-fi.com/senseiissei adresini tarayıcıda açar.",
+   "ar": "يفتح ko-fi.com/senseiissei في المتصفح.",
+   "zh": "在浏览器中打开 ko-fi.com/senseiissei。",
+   "ja": "ブラウザーで ko-fi.com/senseiissei を開きます。",
+   "ko": "브라우저에서 ko-fi.com/senseiissei를 엽니다.",
+   "hi": "ब्राउज़र में ko-fi.com/senseiissei खोलता है।",
+   "id": "Membuka ko-fi.com/senseiissei di peramban."
+  }
  }
 ]
