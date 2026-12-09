@@ -12,8 +12,10 @@ use common::approx;
 /// Payload of a 0xE7 block: four fields of formula, value A, value B.
 fn fields(payload: &[u8]) -> Vec<caruspex_protocols::kwp1281::MeasuringValue> {
     payload
-        .chunks_exact(3)
-        .map(|f| decode_measurement(f[0], f[1], f[2]))
+        .as_chunks::<3>()
+        .0
+        .iter()
+        .map(|&[formula, a, b]| decode_measurement(formula, a, b))
         .collect()
 }
 
