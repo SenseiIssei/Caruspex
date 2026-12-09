@@ -44,3 +44,7 @@ File tetap di komputermu sampai kamu sendiri menyimpannya dan melampirkannya ke 
 ## Program pengujian
 
 [Formulir laporan uji](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) menanyakan mobil, tahun, mesin, dan adaptor. Formulir ini hanya meminta VIN yang dipersingkat; jangan pernah mengunggah VIN lengkap, pelat nomor, atau namamu.
+
+## Caruspex Web
+
+Caruspex Web berjalan sepenuhnya di peramban. Halaman hanya memuat berkasnya sendiri dari GitHub Pages; seperti di situs web mana pun, GitHub melihat alamat IP. Adaptor hanya berbicara dengan tab yang terbuka, kode kerusakan tidak dikirim ke mana pun, dan tidak ada yang disimpan setelah kunjungan: tanpa akun, tanpa cookie, tanpa penghitungan. Kebijakan keamanan halaman memblokir koneksi ke alamat lain mana pun. Kode kerusakan hanya dihapus setelah Anda mengonfirmasi.

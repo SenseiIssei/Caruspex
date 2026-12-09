@@ -44,3 +44,7 @@ Il file resta sul tuo computer finché non lo salvi e lo alleghi tu stesso a una
 ## Il programma di prova
 
 Il [modulo del rapporto di prova](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) chiede auto, anno, motore e adattatore. Chiede solo un VIN abbreviato; non pubblicare mai il VIN completo, la tua targa o il tuo nome.
+
+## Caruspex Web
+
+Caruspex Web funziona interamente nel browser. La pagina carica solo i propri file da GitHub Pages; come per qualsiasi sito, GitHub vede l'indirizzo IP. L'adattatore parla solo con la scheda aperta, i codici di errore non vengono inviati da nessuna parte e dopo la visita non resta salvato nulla: nessun account, nessun cookie, nessun conteggio. La politica di sicurezza della pagina blocca le connessioni verso qualsiasi altro indirizzo. I codici di errore vengono cancellati solo dopo una conferma.

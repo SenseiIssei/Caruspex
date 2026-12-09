@@ -6,6 +6,8 @@
 
 <!-- docs -->
 **दस्तावेज़:** [इंस्टॉल, पहले कदम, हर एडैप्टर और इंटरफ़ेस, निजता, अक्सर पूछे जाने वाले सवाल](https://senseiissei.github.io/Caruspex/hi/index.html), सभी 18 भाषाओं में।
+
+**बिना इंस्टॉल किए:** [Caruspex Web](https://senseiissei.github.io/Caruspex/web/index.html?lang=hi) Chrome या Edge में फ़ॉल्ट कोड पढ़ता और मिटाता है (प्रोटोटाइप), और [फ़ॉल्ट कोड डेटाबेस](https://senseiissei.github.io/Caruspex/hi/dtc/index.html) 3,400 से ज़्यादा सामान्य कोड समझाता है, हर कोड अपने अलग पेज पर।
 <!-- /docs -->
 
 <!-- contrib -->

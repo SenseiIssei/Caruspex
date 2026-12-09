@@ -22,6 +22,11 @@ Caruspex is een gratis diagnoseprogramma voor auto's en motoren. Het draait op W
 
 > Caruspex leest vooral. Het schrijft alleen nadat het je dat gevraagd heeft: het wissen van foutcodes en, via de VAG-KKL-kabel, de actuatortest en de basisinstelling van de gasklep. Het codeert nooit regeleenheden, verandert nooit de kilometerstand en komt nooit aan de startonderbreker.
 
+## Zonder installatie
+
+- [Caruspex Web](https://senseiissei.github.io/Caruspex/web/index.html?lang=nl) leest en wist foutcodes direct in de browser, via een ELM327-adapter over USB of Bluetooth LE. Het werkt in Chrome en Edge. Het is een prototype en is tot nu toe alleen getest met de emulator van Caruspex.
+- De [foutcodedatabase](https://senseiissei.github.io/Caruspex/nl/dtc/index.html) legt meer dan 3.400 algemene codes uit, elk op een eigen pagina: betekenis, urgentie, veelvoorkomende oorzaken en wat je zelf kunt nakijken.
+
 ## Eerlijke stand
 
 Caruspex is gebouwd volgens de specificaties en getest tegen gesimuleerde regeleenheden, nagebootste gateways en nagebootste drivers. Op echte hardware is tot nu toe alleen een OBDLink met de STN2232-chip gecontroleerd, zonder auto. Probeer je Caruspex op je auto, stuur dan alsjeblieft een [testrapport](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml): elk rapport maakt de lijst met geteste auto's langer.

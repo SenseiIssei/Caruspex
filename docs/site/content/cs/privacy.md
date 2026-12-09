@@ -44,3 +44,7 @@ Soubor zůstane ve vašem počítači, dokud ho sami neuložíte a nepřiložít
 ## Testovací program
 
 [Formulář zprávy o testu](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) se ptá na auto, rok výroby, motor a adaptér. Chce jen zkrácený VIN; nikdy nezveřejňujte celý VIN, registrační značku ani své jméno.
+
+## Caruspex Web
+
+Caruspex Web běží celý v prohlížeči. Stránka načítá jen vlastní soubory z GitHub Pages; jako u každého webu vidí GitHub IP adresu. Adaptér komunikuje jen s otevřenou kartou, chybové kódy se nikam neposílají a po návštěvě se nic neukládá: žádný účet, žádné cookies, žádné počítání. Bezpečnostní pravidla stránky blokují spojení s jakoukoli jinou adresou. Chybové kódy se mažou jen po potvrzení.

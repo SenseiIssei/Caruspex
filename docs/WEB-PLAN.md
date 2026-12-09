@@ -14,7 +14,7 @@ Ehrlich bleibt es: Caruspex ist noch an keinem echten Auto geprüft. Die Web-App
 | Caruspex Web | `crates/caruspex-web` (Kern), `docs/site/web` (Seite) | Prototyp: verbinden, Fehler lesen, löschen; USB, Bluetooth LE |
 | Testserver | `cargo run -p caruspex-web --example emu_server` | liefert die Seite und das Demo-Auto unter `/emu` |
 
-Nicht veröffentlicht, nicht gepusht. Pages, Push und PR warten auf Jakobs Ja.
+Seit dem 9.12.2026 live unter https://senseiissei.github.io/Caruspex/ (PR #84), die Sitemap ist in der Google Search Console eingereicht (PR #87).
 
 ## 1. Die offene Fehlercode-Datenbank
 
@@ -151,11 +151,11 @@ Caruspex Web ist etwas anderes, berührt sich aber:
 
 **Frage an Jakob:** 26.4 später auf `caruspex-web` aufsetzen (dort Demo-Modus ergänzen) oder getrennt lassen?
 
-## 4. Was auf Jakobs Ja wartet
+## 4. Stand und was noch offen ist
 
-1. Push des Zweigs `web-dtc` und PR.
-2. GitHub Pages einschalten (Quelle "GitHub Actions") und die Variable `PAGES_ENABLED` auf `true` setzen. Der Ablauf in `pages.yml` baut danach Doku, Fehlercode-Seiten und Caruspex Web.
-3. Umfang der Seiten: bestätigte Codes (Vorgabe) oder alle.
-4. Nach dem Einschalten: Sitemap in der Google Search Console einreichen (`https://senseiissei.github.io/Caruspex/sitemap.xml`). Eine `robots.txt` mit Sitemap-Zeile müsste unter `senseiissei.github.io/robots.txt` liegen, also im Repo `senseiissei.github.io`, das es noch nicht gibt; die Search Console reicht.
-5. Ein Absatz zu Caruspex Web in der Datenschutzseite und ein Link von der Doku-Startseite und aus den READMEs.
-6. Test mit echtem Adapter (USB und BLE) und einem Auto, bevor das Wort "Prototyp" von der Seite geht.
+Erledigt am 9.12.2026: Push und PR (#84), Pages mit `PAGES_ENABLED`, Seiten nur für die bestätigten Codes, Sitemap in der Search Console (Bestätigungsdatei über `docs/site/build.py`, PR #87), Absatz zu Caruspex Web in der Datenschutzseite und Links von der Doku-Startseite und aus den READMEs, alles in 18 Sprachen.
+
+Offen:
+
+1. Test mit echtem Adapter (USB und BLE) und einem Auto, bevor das Wort "Prototyp" von der Seite geht.
+2. Ob PLAN.md 26.4 (Browser-Demo) auf `caruspex-web` aufsetzt.

@@ -6,6 +6,8 @@
 
 <!-- docs -->
 **文档：** [安装、入门、每种适配器和接口、隐私、常见问题](https://senseiissei.github.io/Caruspex/zh/index.html)，提供全部 18 种语言。
+
+**无需安装：** [Caruspex Web](https://senseiissei.github.io/Caruspex/web/index.html?lang=zh) 在 Chrome 或 Edge 中读取和清除故障码（原型），[故障码数据库](https://senseiissei.github.io/Caruspex/zh/dtc/index.html) 解释了 3400 多个通用故障码，每个都有单独的页面。
 <!-- /docs -->
 
 <!-- contrib -->

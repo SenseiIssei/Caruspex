@@ -6,6 +6,8 @@
 
 <!-- docs -->
 **Documentatie:** [installeren, eerste stappen, elke adapter en interface, privacy, veelgestelde vragen](https://senseiissei.github.io/Caruspex/nl/index.html), in alle 18 talen.
+
+**Zonder installatie:** [Caruspex Web](https://senseiissei.github.io/Caruspex/web/index.html?lang=nl) leest en wist foutcodes in Chrome of Edge (prototype), en de [foutcodedatabase](https://senseiissei.github.io/Caruspex/nl/dtc/index.html) legt meer dan 3.400 algemene codes uit, elk op een eigen pagina.
 <!-- /docs -->
 
 <!-- contrib -->

@@ -22,6 +22,11 @@ Caruspex è un programma di diagnosi gratuito per auto e moto. Gira su Windows, 
 
 > Caruspex per lo più legge. Scrive solo dopo averti chiesto conferma: la cancellazione dei codici errore e, con il cavo KKL VAG, il test attuatori e la regolazione di base della farfalla. Non codifica mai le centraline, non cambia mai i chilometri e non tocca mai l'immobilizer.
 
+## Senza installare
+
+- [Caruspex Web](https://senseiissei.github.io/Caruspex/web/index.html?lang=it) legge e cancella i codici di errore direttamente nel browser, tramite un adattatore ELM327 via USB o Bluetooth LE. Funziona in Chrome ed Edge. È un prototipo e finora è stato provato solo con l'emulatore di Caruspex.
+- Il [database dei codici di errore](https://senseiissei.github.io/Caruspex/it/dtc/index.html) spiega più di 3.400 codici generici, ciascuno su una propria pagina: significato, urgenza, cause frequenti e cosa si può controllare da soli.
+
 ## Lo stato reale
 
 Caruspex è costruito secondo le specifiche e testato contro centraline simulate, gateway finti e driver finti. Su hardware reale finora è stato verificato solo un OBDLink con il chip STN2232, senza auto. Se provi Caruspex sulla tua auto, inviaci un [rapporto di prova](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml): ogni rapporto allunga l'elenco delle auto provate.

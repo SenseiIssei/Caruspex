@@ -6,6 +6,8 @@
 
 <!-- docs -->
 **Документація:** [встановлення, перші кроки, кожен адаптер та інтерфейс, приватність, часті запитання](https://senseiissei.github.io/Caruspex/uk/index.html), усіма 18 мовами.
+
+**Без встановлення:** [Caruspex Web](https://senseiissei.github.io/Caruspex/web/index.html?lang=uk) читає і стирає коди помилок у Chrome або Edge (прототип), а [база кодів помилок](https://senseiissei.github.io/Caruspex/uk/dtc/index.html) пояснює понад 3400 загальних кодів, кожен на окремій сторінці.
 <!-- /docs -->
 
 <!-- contrib -->

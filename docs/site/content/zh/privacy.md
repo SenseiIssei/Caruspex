@@ -44,3 +44,7 @@ Caruspex 在你的电脑上运行。它没有账号，没有云，也不做任�
 ## 测试计划
 
 [测试报告表单](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml)会询问车辆、年份、发动机和适配器。它只要缩短后的 VIN；请不要发布完整的 VIN、你的车牌号或你的名字。
+
+## Caruspex Web
+
+Caruspex Web 完全在浏览器中运行。页面只从 GitHub Pages 加载自己的文件；和任何网站一样，GitHub 会看到 IP 地址。适配器只与打开的标签页通信，故障码不会发送到任何地方，访问结束后不保留任何内容：没有账户，没有 Cookie，没有统计。页面的安全策略会阻止连接到任何其他地址。只有在确认后才会清除故障码。

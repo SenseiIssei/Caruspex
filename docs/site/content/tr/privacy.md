@@ -44,3 +44,7 @@ Dosya, siz kaydedip kendiniz bir GitHub kaydına (issue) ekleyene kadar bilgisay
 ## Test programı
 
 [Test raporu formu](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) aracı, yılı, motoru ve adaptörü sorar. Yalnızca kısaltılmış bir VIN ister; tam VIN'i, plakanızı veya adınızı asla paylaşmayın.
+
+## Caruspex Web
+
+Caruspex Web tamamen tarayıcıda çalışır. Sayfa yalnızca kendi dosyalarını GitHub Pages'ten yükler; her web sitesinde olduğu gibi GitHub IP adresini görür. Adaptör yalnızca açık sekmeyle konuşur, arıza kodları hiçbir yere gönderilmez ve ziyaretten sonra hiçbir şey saklanmaz: hesap yok, çerez yok, sayım yok. Sayfanın güvenlik politikası başka herhangi bir adrese bağlantıyı engeller. Arıza kodları yalnızca onaydan sonra silinir.

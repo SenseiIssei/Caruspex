@@ -22,6 +22,11 @@ Caruspex to darmowy program diagnostyczny do samochodów i motocykli. Działa na
 
 > Caruspex głównie odczytuje. Zapisuje tylko po zapytaniu cię o zgodę: kasowanie kodów błędów oraz, przez kabel VAG KKL, test elementów wykonawczych i podstawowe ustawienie przepustnicy. Nigdy nie koduje sterowników, nigdy nie zmienia przebiegu i nigdy nie rusza immobilizera.
 
+## Bez instalacji
+
+- [Caruspex Web](https://senseiissei.github.io/Caruspex/web/index.html?lang=pl) odczytuje i kasuje kody błędów bezpośrednio w przeglądarce, przez adapter ELM327 na USB lub Bluetooth LE. Działa w Chrome i Edge. To prototyp, dotąd testowany tylko z emulatorem Caruspex.
+- [Baza kodów błędów](https://senseiissei.github.io/Caruspex/pl/dtc/index.html) objaśnia ponad 3400 ogólnych kodów, każdy na osobnej stronie: znaczenie, pilność, częste przyczyny i to, co można sprawdzić samemu.
+
 ## Uczciwy stan
 
 Caruspex jest zbudowany według specyfikacji i testowany na symulowanych sterownikach, udawanych bramkach i udawanych sterownikach urządzeń. Na prawdziwym sprzęcie sprawdzono do tej pory tylko OBDLinka z układem STN2232, bez samochodu. Jeśli wypróbujesz Caruspex na swoim aucie, wyślij proszę [raport z testu](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml): każdy raport wydłuża listę przetestowanych aut.

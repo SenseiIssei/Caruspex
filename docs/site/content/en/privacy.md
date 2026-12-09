@@ -44,3 +44,7 @@ The file stays on your computer until you save it and attach it to a GitHub issu
 ## The test programme
 
 The [test report form](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) asks for the car, year, engine and adapter. It asks for a shortened VIN only; never post the full VIN, your number plate or your name.
+
+## Caruspex Web
+
+Caruspex Web runs entirely in the browser. The page loads only its own files from GitHub Pages; like any website, GitHub sees the IP address. The adapter talks only to the open tab, the fault codes are sent nowhere, and nothing is kept after the visit: no account, no cookies, no counting. The page's security policy blocks connections to any other address. Fault codes are cleared only after you confirm.

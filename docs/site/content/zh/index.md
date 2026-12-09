@@ -22,6 +22,11 @@ Caruspex 是一款免费的汽车和摩托车诊断软件。它可以在 Windows
 
 > Caruspex 以读取为主。只有先征得你的同意，它才会写入：清除故障码，以及通过 VAG KKL 线缆进行的执行器测试和节气门基本设定。它从不给控制单元编码，从不修改里程，也从不碰防盗器。
 
+## 无需安装
+
+- [Caruspex Web](https://senseiissei.github.io/Caruspex/web/index.html?lang=zh) 直接在浏览器中读取和清除故障码，通过 USB 或 Bluetooth LE 连接 ELM327 适配器。支持 Chrome 和 Edge。它是原型，目前只在 Caruspex 模拟器上测试过。
+- [故障码数据库](https://senseiissei.github.io/Caruspex/zh/dtc/index.html) 解释了 3400 多个通用故障码，每个都有单独的页面：含义、紧急程度、常见原因以及可以自己检查的地方。
+
 ## 真实现状
 
 Caruspex 是按照规范开发的，并用模拟的控制单元、虚拟网关和虚拟驱动进行测试。在真实硬件上，到目前为止只检查过一个带 STN2232 芯片的 OBDLink，而且没有接车。如果你在自己的车上试用了 Caruspex，请发一份[测试报告](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml)：每一份报告都会让已测试车辆的列表变得更长。

@@ -22,6 +22,11 @@ Caruspex ist ein freies Diagnoseprogramm für Autos und Motorräder. Es läuft u
 
 > Caruspex liest überwiegend. Geschrieben wird nur nach Rückfrage: Fehlercodes löschen und, über das VAG-KKL-Kabel, der Stellglieddiagnose-Test und die Grundeinstellung der Drosselklappe. Es codiert keine Steuergeräte, verändert nie den Kilometerstand und fasst die Wegfahrsperre nicht an.
 
+## Ohne Installation
+
+- [Caruspex Web](https://senseiissei.github.io/Caruspex/web/index.html?lang=de) liest und löscht Fehlercodes direkt im Browser, über einen ELM327-Adapter per USB oder Bluetooth LE. Es läuft in Chrome und Edge. Es ist ein Prototyp und wurde bisher nur gegen den Emulator von Caruspex getestet.
+- Die [Fehlercode-Datenbank](https://senseiissei.github.io/Caruspex/de/dtc/index.html) erklärt über 3.400 allgemeine Codes, jeden auf einer eigenen Seite: Bedeutung, Dringlichkeit, häufige Ursachen und was man selbst nachsehen kann.
+
 ## Ehrlicher Stand
 
 Caruspex ist nach den Normen gebaut und gegen nachgebildete Steuergeräte, falsche Gateways und falsche Treiber getestet. An echter Hardware wurde bisher nur ein OBDLink mit dem Chip STN2232 geprüft, ohne Auto. Wer Caruspex am eigenen Auto ausprobiert, hilft mit einem [Testbericht](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml): Jeder Bericht macht die Liste der geprüften Autos länger.

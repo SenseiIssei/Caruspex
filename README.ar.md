@@ -6,6 +6,8 @@
 
 <!-- docs -->
 **التوثيق:** [التثبيت، الخطوات الأولى، كل محوّل وكل واجهة، الخصوصية، الأسئلة الشائعة](https://senseiissei.github.io/Caruspex/ar/index.html)، بجميع اللغات الـ18.
+
+**بدون تثبيت:** يقرأ [Caruspex Web](https://senseiissei.github.io/Caruspex/web/index.html?lang=ar) أكواد الأعطال ويمسحها في Chrome أو Edge (نموذج أولي)، وتشرح [قاعدة بيانات أكواد الأعطال](https://senseiissei.github.io/Caruspex/ar/dtc/index.html) أكثر من 3400 كود عام، كل كود في صفحة خاصة به.
 <!-- /docs -->
 
 <!-- contrib -->

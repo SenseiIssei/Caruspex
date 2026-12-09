@@ -22,6 +22,11 @@ Caruspex, otomobiller ve motosikletler için ücretsiz bir arıza teşhis progra
 
 > Caruspex çoğunlukla okur. Yalnızca size sorduktan sonra yazar: arıza kodlarını silme ve VAG KKL kablosuyla aktüatör testi ile kelebek gövdesi temel ayarı. Kontrol ünitelerini asla kodlamaz, kilometreyi asla değiştirmez ve immobilizere asla dokunmaz.
 
+## Kurulum olmadan
+
+- [Caruspex Web](https://senseiissei.github.io/Caruspex/web/index.html?lang=tr), USB veya Bluetooth LE üzerinden bağlanan bir ELM327 adaptörüyle arıza kodlarını doğrudan tarayıcıda okur ve siler. Chrome ve Edge'de çalışır. Bir prototiptir ve şimdiye kadar yalnızca Caruspex emülatörüyle denendi.
+- [Arıza kodu veritabanı](https://senseiissei.github.io/Caruspex/tr/dtc/index.html), 3.400'den fazla genel kodu her biri kendi sayfasında açıklar: anlamı, aciliyeti, sık görülen nedenleri ve kendi başınıza neleri kontrol edebileceğiniz.
+
 ## Dürüst durum
 
 Caruspex, şartnamelere göre geliştirilmiş ve simüle edilmiş kontrol ünitelerine, sahte ağ geçitlerine ve sahte sürücülere karşı test edilmiştir. Gerçek donanımda şimdiye kadar yalnızca STN2232 çipli bir OBDLink kontrol edildi, araç olmadan. Caruspex'i aracınızda denerseniz lütfen bir [test raporu](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) gönderin: her rapor test edilmiş araçlar listesini uzatır.

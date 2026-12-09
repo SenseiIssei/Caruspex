@@ -22,6 +22,11 @@ Caruspex es un programa de diagnosis gratuito para coches y motos. Funciona en W
 
 > Caruspex casi siempre solo lee. Solo escribe después de preguntarte: el borrado de códigos de avería y, con el cable KKL de VAG, el test de actuadores y el ajuste básico de la mariposa. Nunca codifica unidades de control, nunca cambia el kilometraje y nunca toca el inmovilizador.
 
+## Sin instalar
+
+- [Caruspex Web](https://senseiissei.github.io/Caruspex/web/index.html?lang=es) lee y borra códigos de avería directamente en el navegador, con un adaptador ELM327 por USB o Bluetooth LE. Funciona en Chrome y Edge. Es un prototipo y hasta ahora solo se ha probado con el emulador de Caruspex.
+- La [base de datos de códigos de avería](https://senseiissei.github.io/Caruspex/es/dtc/index.html) explica más de 3.400 códigos genéricos, cada uno en su propia página: significado, urgencia, causas habituales y lo que puedes revisar tú mismo.
+
 ## Estado real
 
 Caruspex está hecho según las especificaciones y probado contra unidades de control simuladas, gateways falsos y controladores falsos. En hardware real solo se ha comprobado hasta ahora un OBDLink con el chip STN2232, sin coche. Si pruebas Caruspex en tu coche, envía un [informe de prueba](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml): cada informe alarga la lista de coches probados.

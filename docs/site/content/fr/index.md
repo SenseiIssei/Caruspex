@@ -22,6 +22,11 @@ Caruspex est un logiciel de diagnostic gratuit pour voitures et motos. Il tourne
 
 > Caruspex lit surtout. Il n'écrit qu'après vous avoir demandé : l'effacement des codes défaut et, avec le câble KKL VAG, le test des actionneurs et le réglage de base du papillon. Il ne code jamais les calculateurs, ne modifie jamais le kilométrage et ne touche jamais à l'antidémarrage.
 
+## Sans installation
+
+- [Caruspex Web](https://senseiissei.github.io/Caruspex/web/index.html?lang=fr) lit et efface les codes défaut directement dans le navigateur, via un adaptateur ELM327 en USB ou en Bluetooth LE. Il fonctionne dans Chrome et Edge. C'est un prototype, testé jusqu'ici uniquement avec l'émulateur de Caruspex.
+- La [base de codes défaut](https://senseiissei.github.io/Caruspex/fr/dtc/index.html) explique plus de 3 400 codes génériques, chacun sur sa propre page : signification, urgence, causes fréquentes et ce que l'on peut vérifier soi-même.
+
 ## État honnête
 
 Caruspex est développé d'après les spécifications et testé avec des calculateurs simulés, de fausses passerelles et de faux pilotes. Sur du vrai matériel, seul un OBDLink avec la puce STN2232 a été vérifié jusqu'ici, sans voiture. Si vous essayez Caruspex sur votre voiture, envoyez un [rapport de test](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) : chaque rapport allonge la liste des voitures testées.

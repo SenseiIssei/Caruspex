@@ -6,6 +6,8 @@
 
 <!-- docs -->
 **Dokumentacja:** [instalacja, pierwsze kroki, każdy adapter i interfejs, prywatność, najczęstsze pytania](https://senseiissei.github.io/Caruspex/pl/index.html), we wszystkich 18 językach.
+
+**Bez instalacji:** [Caruspex Web](https://senseiissei.github.io/Caruspex/web/index.html?lang=pl) odczytuje i kasuje kody błędów w Chrome lub Edge (prototyp), a [baza kodów błędów](https://senseiissei.github.io/Caruspex/pl/dtc/index.html) objaśnia ponad 3400 ogólnych kodów, każdy na osobnej stronie.
 <!-- /docs -->
 
 <!-- contrib -->

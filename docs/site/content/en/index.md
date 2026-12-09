@@ -22,6 +22,11 @@ Caruspex is a free diagnostics program for cars and motorcycles. It runs on Wind
 
 > Caruspex mostly reads. It writes only after asking you: clearing fault codes and, over the VAG KKL cable, the output test and the throttle basic setting. It never codes control units, never changes the mileage and never touches the immobiliser.
 
+## Without installing
+
+- [Caruspex Web](https://senseiissei.github.io/Caruspex/web/index.html?lang=en) reads and clears fault codes right in the browser, through an ELM327 adapter over USB or Bluetooth LE. It runs in Chrome and Edge. It is a prototype and has so far only been tested against the Caruspex emulator.
+- The [fault code database](https://senseiissei.github.io/Caruspex/en/dtc/index.html) explains more than 3,400 generic codes, each on its own page: meaning, urgency, common causes and what you can check yourself.
+
 ## Honest state
 
 Caruspex is built after the specifications and tested against simulated control units, fake gateways and fake drivers. On real hardware only an OBDLink with the STN2232 chip has been checked so far, without a car. If you try Caruspex on your car, please send a [test report](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml): every report makes the list of tested cars longer.
