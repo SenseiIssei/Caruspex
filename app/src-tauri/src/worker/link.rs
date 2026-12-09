@@ -237,10 +237,13 @@ mod tests {
     fn an_attempt_given_up_in_the_queue_opens_nothing() {
         // The first open hangs; a second one waits for its turn and is
         // cancelled there. When the first is done, the second must not
-        // run its work any more.
+        // run its work any more. The first hangs until the test lets it go,
+        // not for a fixed time: on a busy CI machine a timed hang could end
+        // before the second attempt is cancelled, and then it may run.
         let stop_first = Arc::new(AtomicBool::new(false));
         let stop_second = Arc::new(AtomicBool::new(false));
         let runs = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let (release, hang) = channel::<()>();
         let raise = stop_first.clone();
         std::thread::spawn(move || {
             std::thread::sleep(Duration::from_millis(100));
@@ -249,7 +252,7 @@ mod tests {
         let counted = runs.clone();
         assert!(
             exclusive(&stop_first, "test:queue", move || {
-                std::thread::sleep(Duration::from_millis(400));
+                let _ = hang.recv();
                 counted.fetch_add(1, Ordering::SeqCst);
             })
             .is_none()
@@ -266,7 +269,13 @@ mod tests {
             })
             .is_none()
         );
-        std::thread::sleep(Duration::from_millis(700));
+        release.send(()).unwrap();
+        let until = Instant::now() + Duration::from_secs(5);
+        while runs.load(Ordering::SeqCst) == 0 && Instant::now() < until {
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        // Time for the second attempt to take its turn, if it wrongly would.
+        std::thread::sleep(Duration::from_millis(300));
         assert_eq!(runs.load(Ordering::SeqCst), 1, "only the first open ran");
         // Raised before anything starts: nothing runs at all.
         let counted = runs.clone();
