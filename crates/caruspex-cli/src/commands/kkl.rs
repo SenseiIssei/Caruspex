@@ -1,15 +1,17 @@
 //! KKL: the cable self-test without a car, and read-only diagnosis on the car.
 
+use std::sync::Arc;
 use std::time::Instant;
 
-use caruspex_i18n::l;
 use caruspex_link::KLineStream;
 use caruspex_link::Serial;
 use caruspex_link::timing::{now_ms, sleep_until_ms};
 use caruspex_protocols::kwp1281::{ecu_name, known_ecus};
-use caruspex_protocols::{Ecu, MeasuringValue, VagDiagnosis, VagKLine};
+use caruspex_protocols::{Ecu, KLineLog, MeasuringValue, VagDiagnosis, VagKLine};
+use caruspex_record::mask_private;
 
 use super::fixed;
+use crate::args::Options;
 use crate::out::say;
 
 /// Checks a KKL cable without it being plugged into the car. It tests what the
@@ -113,177 +115,149 @@ impl<S: caruspex_link::ByteStream> KklLink for VagKLine<S> {
     }
 }
 
+/// "01 Engine"; the known names already start with the unit number.
+fn unit_title(ecu: Ecu) -> String {
+    if known_ecus().contains(&ecu) {
+        ecu_name(ecu).to_string()
+    } else {
+        format!("{:02X} {}", ecu.address(), ecu_name(ecu))
+    }
+}
+
+/// The identification in one line. Instrument clusters and some engine units
+/// put the VIN into it, and these logs get posted, so it is shortened.
 fn join_identification(identification: &[String]) -> String {
-    identification
+    let lines: Vec<&str> = identification
         .iter()
         .map(|line| line.trim())
         .filter(|line| !line.is_empty())
-        .collect::<Vec<_>>()
-        .join(" | ")
+        .collect();
+    mask_private(&lines.join(" | "))
 }
 
-fn print_faults(faults: &[caruspex_protocols::kwp1281::Kwp1281Fault]) {
+fn print_connection(link: &dyn KklLink, ecu: Ecu) {
+    let baud = link
+        .baud_of(ecu)
+        .map_or_else(|| "-".to_string(), |baud| baud.to_string());
+    say(&format!("  OK: {}, {} baud\n", link.protocol_name(), baud));
+    let identification = join_identification(&link.identification());
+    if !identification.is_empty() {
+        say(&format!("  Identification: {identification}\n"));
+    }
+}
+
+/// Reads and prints the fault memory.
+fn print_faults(link: &mut dyn KklLink) {
+    let faults = match link.read_faults() {
+        Ok(faults) => faults,
+        Err(error) => {
+            say(&format!("  Faults: {error}\n"));
+            return;
+        }
+    };
     if faults.is_empty() {
-        say(&format!("{}\n", l("Fehler: keine", "faults: none")));
+        say("  Faults: none\n");
         return;
     }
-    say(&format!("{} {}\n", l("Fehler:", "faults:"), faults.len()));
+    say(&format!("  Faults: {}\n", faults.len()));
     for fault in faults {
         say(&format!(
-            "  {:05} {} {}\n",
+            "    {:05} {} {}\n",
             fault.code,
             if fault.sporadic {
-                l("sporadisch", "intermittent")
+                "intermittent"
             } else {
-                l("gespeichert", "stored")
+                "stored"
             },
             fault.text
         ));
     }
 }
 
-fn print_values(group: u8, values: &[MeasuringValue]) {
-    say(&format!("{} {:03}:\n", l("Messwertblock", "group"), group));
+fn group_text(group: u8, values: &[MeasuringValue]) -> String {
+    let mut out = format!("  Group {group:03}:\n");
     for (index, value) in values.iter().enumerate() {
-        say(&format!(
-            "  {} {}: {} {} {}\n",
-            l("Feld", "field"),
-            index + 1,
-            value.label,
-            value.value,
-            value.unit
-        ));
-        if !value.valid {
-            say(&format!("    ({})\n", l("ungueltig", "invalid")));
-        }
+        let number = index + 1;
+        // The value of an invalid field means nothing, so it is not shown.
+        let line = if value.valid {
+            format!("{} {} {}", value.label, value.value, value.unit)
+        } else {
+            format!("{} (invalid)", value.label)
+        };
+        out.push_str(&format!("    Field {number}: {}\n", line.trim()));
     }
+    out
 }
 
-/// Scans every known control unit. Returns (answered, with faults).
-fn scan_units(link: &mut dyn KklLink) -> (usize, usize) {
+/// Scans every known control unit and returns how many answered.
+fn scan_units(link: &mut dyn KklLink) -> usize {
     let list = known_ecus();
-    say(&format!(
-        "{} {} {}\n",
-        l("Suche nach Steuergeräten:", "Scanning control units:"),
-        list.len(),
-        l("bekannt", "known")
-    ));
+    say(&format!("Scanning {} known control units\n", list.len()));
     let mut answered = 0;
-    let mut with_faults = 0;
     for &ecu in list {
-        say(&format!("{:02} {} ... ", ecu.address(), ecu_name(ecu)));
+        say(&format!("{}\n", unit_title(ecu)));
         match link.connect(ecu) {
             Ok(()) => {
                 answered += 1;
-                let baud = link
-                    .baud_of(ecu)
-                    .map(|baud| baud.to_string())
-                    .unwrap_or_else(|| "-".to_string());
-                let identification = join_identification(&link.identification());
-                say(&format!(
-                    "OK  {}  {} {}  id: {}\n",
-                    link.protocol_name(),
-                    l("Baud", "baud"),
-                    baud,
-                    identification
-                ));
-                match link.read_faults() {
-                    Ok(faults) => {
-                        if !faults.is_empty() {
-                            with_faults += 1;
-                        }
-                        print_faults(&faults);
-                    }
-                    Err(error) => say(&format!("  {}\n", error)),
-                }
+                print_connection(link, ecu);
+                print_faults(link);
             }
-            Err(error) => say(&format!("{}\n", error)),
+            Err(error) => say(&format!("  {error}\n")),
         }
         link.disconnect();
     }
     say(&format!(
-        "{}: {} / {} {}\n",
-        l("Gefunden", "found"),
-        answered,
-        list.len(),
-        l("Steuergeräte", "control units")
+        "Found {answered} of {} control units\n",
+        list.len()
     ));
-    (answered, with_faults)
+    answered
 }
 
 /// Opens one address, reads its fault memory and the requested groups.
 fn read_unit(link: &mut dyn KklLink, ecu: Ecu, groups: &[u8]) -> bool {
-    say(&format!("{:02} {}\n", ecu.address(), ecu_name(ecu)));
+    say(&format!("{}\n", unit_title(ecu)));
     if let Err(error) = link.connect(ecu) {
-        say(&format!("{}\n", error));
+        say(&format!("  {error}\n"));
         return false;
     }
-    let baud = link
-        .baud_of(ecu)
-        .map(|baud| baud.to_string())
-        .unwrap_or_else(|| "-".to_string());
-    say(&format!(
-        "{}  {} {}\n",
-        link.protocol_name(),
-        l("Baud", "baud"),
-        baud
-    ));
-    let identification = join_identification(&link.identification());
-    if !identification.is_empty() {
-        say(&format!(
-            "{}: {}\n",
-            l("Kennung", "identification"),
-            identification
-        ));
-    }
-    match link.read_faults() {
-        Ok(faults) => print_faults(&faults),
-        Err(error) => say(&format!("{}\n", error)),
-    }
+    print_connection(link, ecu);
+    print_faults(link);
     for &group in groups {
         match link.read_group(group) {
-            Ok(values) => print_values(group, &values),
-            Err(error) => say(&format!(
-                "{} {:03}: {}\n",
-                l("Messwertblock", "group"),
-                group,
-                error
-            )),
+            Ok(values) => say(&group_text(group, &values)),
+            Err(error) => say(&format!("  Group {group:03}: {error}\n")),
         }
     }
     link.disconnect();
     true
 }
 
-/// `caruspex_cli kkl --port /dev/ttyUSB0 [--scan] [--address 01] [--groups 1,5,115]`
-pub fn kkl(port: &str, scan: bool, address: i32, groups: &[u8]) -> i32 {
+/// `caruspex_cli kkl --port /dev/ttyUSB0 [--scan] [--address 01 [--groups 1,5,115]]`
+pub fn kkl(opt: &Options) -> i32 {
+    if opt.address < 0 && !opt.groups.is_empty() {
+        say("--groups needs --address, for example: --address 01 --groups 1,5\n");
+        return 1;
+    }
     let mut stream = KLineStream::new();
-    if let Err(error) = stream.open(port, 9600) {
-        say(&format!(
-            "{}{}: {}\n",
-            l(
-                "Kann den Anschluss nicht öffnen: ",
-                "Cannot open the port: "
-            ),
-            port,
-            error
-        ));
+    if let Err(error) = stream.open(&opt.port, 9600) {
+        say(&format!("Cannot open {}: {error}\n", opt.port));
         return 2;
     }
-    say(&format!("{} {}\n", l("KKL auf", "KKL on"), port));
-    let mut link = VagKLine::new(stream, None);
+    say(&format!("KKL on {}\n", opt.port));
+    let log = opt
+        .verbose
+        .then(|| Arc::new(|line: &str| say(&format!("  {}\n", mask_private(line)))) as KLineLog);
+    let mut link = VagKLine::new(stream, log);
     link.set_baud_fallback(true);
 
-    if scan || address < 0 {
-        scan_units(&mut link);
+    let mut answered = true;
+    if opt.scan || opt.address < 0 {
+        answered = scan_units(&mut link) > 0;
     }
-    if address >= 0 {
-        let ecu = Ecu::from_address(address as u8);
-        if !read_unit(&mut link, ecu, groups) {
-            return 3;
-        }
+    if opt.address >= 0 {
+        answered = read_unit(&mut link, Ecu::from_address(opt.address as u8), &opt.groups);
     }
-    0
+    if answered { 0 } else { 3 }
 }
 
 #[cfg(test)]
@@ -367,9 +341,7 @@ mod tests {
                 sporadic: false,
             }],
         };
-        let (answered, with_faults) = scan_units(&mut link);
-        assert_eq!(answered, 3);
-        assert_eq!(with_faults, 3);
+        assert_eq!(scan_units(&mut link), 3);
         assert!(link.current.is_none());
     }
 
@@ -382,5 +354,39 @@ mod tests {
         assert!(read_unit(&mut link, Ecu::from_address(0x03), &[1, 4]));
         assert!(link.current.is_none());
         assert!(!read_unit(&mut link, Ecu::from_address(0x99), &[]));
+    }
+
+    #[test]
+    fn unit_numbers_are_hex_and_not_doubled() {
+        caruspex_i18n::set_language(caruspex_i18n::Language::English);
+        assert_eq!(unit_title(Ecu::from_address(0x15)), "15 Airbags");
+        assert_eq!(unit_title(Ecu::from_address(0x99)), "99 unknown");
+    }
+
+    #[test]
+    fn the_vin_in_the_identification_is_shortened() {
+        let lines = [
+            "8Z0920900F  KOMBI ".to_string(),
+            String::new(),
+            "WAUZZZ8Z01N000417".to_string(),
+        ];
+        assert_eq!(
+            join_identification(&lines),
+            "8Z0920900F  KOMBI | WAUZZZ8Z01N******"
+        );
+    }
+
+    #[test]
+    fn invalid_fields_show_no_value() {
+        let field = |valid| MeasuringValue {
+            label: "Voltage".to_string(),
+            value: 12.5,
+            unit: "V".to_string(),
+            valid,
+        };
+        assert_eq!(
+            group_text(5, &[field(true), field(false)]),
+            "  Group 005:\n    Field 1: Voltage 12.5 V\n    Field 2: Voltage (invalid)\n"
+        );
     }
 }

@@ -231,7 +231,7 @@ fn run(argv: &[String]) -> i32 {
         }
         "enet" => return command_enet(),
         "kklcheck" => return commands::kkl_check(&opt.port),
-        "kkl" => return commands::kkl(&opt.port, opt.scan, opt.address, &opt.groups),
+        "kkl" => return commands::kkl(&opt),
         "j1939" => return j1939::command(&opt),
         _ => {}
     }
