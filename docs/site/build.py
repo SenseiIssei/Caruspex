@@ -96,7 +96,11 @@ SITE_KEYS = [
     "next",
     "improve",
     "footer",
+    "kofi",
 ]
+
+# The one place the site mentions Ko-fi: a quiet link in the footer.
+KOFI_URL = "https://ko-fi.com/senseiissei"
 
 LONG_DASHES = (chr(0x2014), chr(0x2013))
 
@@ -373,6 +377,8 @@ def page_html(template: str, lang: str, slug: str, site: dict[str, str], titles:
         "source": html.escape(site["source"]),
         "repo": REPO,
         "footer": html.escape(site["footer"]),
+        "kofi": html.escape(site["kofi"]),
+        "kofi_url": KOFI_URL,
     }
     out = template
     for key, value in values.items():
