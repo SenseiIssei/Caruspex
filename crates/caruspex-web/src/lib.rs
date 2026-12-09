@@ -22,12 +22,14 @@
 //! both against the demo car of `caruspex-demo` and compares the codes.
 //!
 //! No dependencies and no formatting machinery, so the wasm file stays a
-//! few dozen kilobytes. The C ABI for the page is in [`abi`].
+//! few dozen kilobytes. The C ABI for the page is in [`abi`]; [`demo`] is
+//! the demo car behind the page's "Try the demo car" button.
 
 #![cfg_attr(not(target_arch = "wasm32"), forbid(unsafe_code))]
 
 #[cfg(target_arch = "wasm32")]
 pub mod abi;
+pub mod demo;
 
 use std::collections::VecDeque;
 

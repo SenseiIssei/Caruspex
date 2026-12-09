@@ -7,12 +7,14 @@
 
 use std::cell::RefCell;
 
+use crate::demo::DemoCar;
 use crate::{Op, Session};
 
 thread_local! {
     static SESSION: RefCell<Session> = RefCell::new(Session::new());
     static OUT: RefCell<Vec<u8>> = const { RefCell::new(Vec::new()) };
     static IN: RefCell<Vec<u8>> = const { RefCell::new(Vec::new()) };
+    static DEMO: RefCell<DemoCar> = RefCell::new(DemoCar::new());
 }
 
 fn put(text: &str) -> u32 {
@@ -90,4 +92,23 @@ pub extern "C" fn cx_feed(len: u32) {
 pub extern "C" fn cx_result() -> u32 {
     let json = SESSION.with(|s| s.borrow().result_json());
     put(&json)
+}
+
+/// A fresh demo car: faults stored again, adapter just switched on.
+#[unsafe(no_mangle)]
+pub extern "C" fn cx_demo_reset() {
+    DEMO.with(|d| *d.borrow_mut() = DemoCar::new());
+}
+
+/// The command sits in the buffer from `cx_alloc`, `len` bytes of it. The
+/// demo car's answer goes to the output buffer; returns its length.
+#[unsafe(no_mangle)]
+pub extern "C" fn cx_demo(len: u32) -> u32 {
+    let reply = IN.with(|b| {
+        let b = b.borrow();
+        let len = (len as usize).min(b.len());
+        let line = String::from_utf8_lossy(&b[..len]);
+        DEMO.with(|d| d.borrow_mut().answer(&line))
+    });
+    put(&reply)
 }

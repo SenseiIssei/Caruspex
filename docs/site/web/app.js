@@ -6,6 +6,7 @@
 // owns the port and the page:
 //   - Web Serial for USB adapters (Chrome and Edge on the desktop),
 //   - Web Bluetooth for Bluetooth LE adapters (also Chrome on Android),
+//   - the demo car in the wasm core (button "Try the demo car"),
 //   - and, for tests, the demo car of the local emu_server (?emu=1).
 // Texts and fault code meanings come as small JSON files from the same
 // site, one block of codes at a time. Nothing is sent anywhere else.
@@ -52,6 +53,7 @@
     $("unsupported").textContent = t("web_unsupported");
     $("usb").textContent = t("connect_usb");
     $("ble").textContent = t("connect_ble");
+    $("demo").textContent = t("demo");
     $("read").textContent = t("read");
     $("clear").textContent = t("clear");
     $("disconnect").textContent = t("disconnect");
@@ -269,6 +271,22 @@
     async close() {}
   }
 
+  // The demo car inside the wasm core (crates/caruspex-web/src/demo.rs): no
+  // adapter, no server, nothing leaves the page. Works in every browser.
+  class DemoLink {
+    async open() { wasm.cx_demo_reset(); }
+    async send(cmd) {
+      const bytes = encoder.encode(cmd + "\r");
+      const ptr = wasm.cx_alloc(bytes.length);
+      new Uint8Array(wasm.memory.buffer, ptr, bytes.length).set(bytes);
+      const reply = out(wasm.cx_demo(bytes.length));
+      // A real adapter takes a moment per command; the demo too, so the log can be followed.
+      await new Promise((r) => setTimeout(r, 40));
+      return reply;
+    }
+    async close() {}
+  }
+
   // --- Page ---------------------------------------------------------------------------
 
   function log(line) {
@@ -282,7 +300,7 @@
 
   function setBusy(on) {
     busy = on;
-    for (const id of ["usb", "ble", "read", "clear", "disconnect"]) $(id).disabled = on;
+    for (const id of ["usb", "ble", "demo", "read", "clear", "disconnect"]) $(id).disabled = on;
   }
 
   function errorText(error) {
@@ -382,7 +400,8 @@
       $("car-actions").hidden = false;
       const volt = result.voltage ? ", " + t("L:Battery voltage") + " " + result.voltage : "";
       const info = $("link-info");
-      info.textContent = t("connected", { adapter: result.version, protocol: result.protocolName || "OBD-II" }) + volt;
+      const demo = link instanceof DemoLink ? t("demo_connected") + " " : "";
+      info.textContent = demo + t("connected", { adapter: result.version, protocol: result.protocolName || "OBD-II" }) + volt;
       info.hidden = false;
       await read(true);
     } catch (e) {
@@ -460,6 +479,9 @@
         });
         return [async () => { const l = new BleLink(device); await l.open(); return l; }];
       }),
+    );
+    $("demo").addEventListener("click", () =>
+      connect(async () => [async () => { const l = new DemoLink(); await l.open(); return l; }]),
     );
     $("read").addEventListener("click", () => read(false));
     $("clear").addEventListener("click", clear);

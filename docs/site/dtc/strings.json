@@ -55,7 +55,9 @@
   "urgency": "Urgency",
   "area": "Area",
   "clear": "Clear faults",
-  "disconnect": "Disconnect"
+  "disconnect": "Disconnect",
+  "demo": "Try the demo car",
+  "demo_connected": "Demo car: everything runs in the browser, without an adapter and without a real car."
  },
  "de": {
   "section": "Caruspex Fehlercodes",
@@ -113,7 +115,9 @@
   "urgency": "Dringlichkeit",
   "area": "Bereich",
   "clear": "Fehler löschen",
-  "disconnect": "Trennen"
+  "disconnect": "Trennen",
+  "demo": "Demo-Auto ausprobieren",
+  "demo_connected": "Demo-Auto: Alles läuft im Browser, ohne Adapter und ohne echtes Auto."
  },
  "es": {
   "section": "Códigos de avería Caruspex",
@@ -171,7 +175,9 @@
   "urgency": "Urgencia",
   "area": "Área",
   "clear": "Borrar averías",
-  "disconnect": "Desconectar"
+  "disconnect": "Desconectar",
+  "demo": "Probar el coche de demostración",
+  "demo_connected": "Coche de demostración: todo funciona en el navegador, sin adaptador y sin un coche real."
  },
  "fr": {
   "section": "Codes défaut Caruspex",
@@ -229,7 +235,9 @@
   "urgency": "Urgence",
   "area": "Domaine",
   "clear": "Effacer les défauts",
-  "disconnect": "Déconnecter"
+  "disconnect": "Déconnecter",
+  "demo": "Essayer la voiture de démonstration",
+  "demo_connected": "Voiture de démonstration : tout se passe dans le navigateur, sans adaptateur et sans vraie voiture."
  },
  "pt": {
   "section": "Códigos de avaria Caruspex",
@@ -287,7 +295,9 @@
   "urgency": "Urgência",
   "area": "Área",
   "clear": "Apagar avarias",
-  "disconnect": "Desconectar"
+  "disconnect": "Desconectar",
+  "demo": "Experimentar o carro de demonstração",
+  "demo_connected": "Carro de demonstração: tudo funciona no navegador, sem adaptador e sem um carro real."
  },
  "it": {
   "section": "Codici di errore Caruspex",
@@ -345,7 +355,9 @@
   "urgency": "Urgenza",
   "area": "Area",
   "clear": "Cancella errori",
-  "disconnect": "Disconnetti"
+  "disconnect": "Disconnetti",
+  "demo": "Prova l'auto dimostrativa",
+  "demo_connected": "Auto dimostrativa: tutto funziona nel browser, senza adattatore e senza un'auto vera."
  },
  "nl": {
   "section": "Caruspex foutcodes",
@@ -403,7 +415,9 @@
   "urgency": "Urgentie",
   "area": "Gebied",
   "clear": "Fouten wissen",
-  "disconnect": "Verbinding verbreken"
+  "disconnect": "Verbinding verbreken",
+  "demo": "Probeer de demo-auto",
+  "demo_connected": "Demo-auto: alles draait in de browser, zonder adapter en zonder echte auto."
  },
  "pl": {
   "section": "Kody usterek Caruspex",
@@ -461,7 +475,9 @@
   "urgency": "Pilność",
   "area": "Obszar",
   "clear": "Skasuj usterki",
-  "disconnect": "Rozłącz"
+  "disconnect": "Rozłącz",
+  "demo": "Wypróbuj samochód demonstracyjny",
+  "demo_connected": "Samochód demonstracyjny: wszystko działa w przeglądarce, bez adaptera i bez prawdziwego auta."
  },
  "cs": {
   "section": "Chybové kódy Caruspex",
@@ -519,7 +535,9 @@
   "urgency": "Naléhavost",
   "area": "Oblast",
   "clear": "Vymazat chyby",
-  "disconnect": "Odpojit"
+  "disconnect": "Odpojit",
+  "demo": "Vyzkoušet ukázkové auto",
+  "demo_connected": "Ukázkové auto: vše běží v prohlížeči, bez adaptéru a bez skutečného auta."
  },
  "ru": {
   "section": "Коды ошибок Caruspex",
@@ -577,7 +595,9 @@
   "urgency": "Срочность",
   "area": "Область",
   "clear": "Стереть ошибки",
-  "disconnect": "Отключить"
+  "disconnect": "Отключить",
+  "demo": "Попробовать демо-автомобиль",
+  "demo_connected": "Демо-автомобиль: всё работает в браузере, без адаптера и без настоящей машины."
  },
  "uk": {
   "section": "Коди помилок Caruspex",
@@ -635,7 +655,9 @@
   "urgency": "Терміновість",
   "area": "Область",
   "clear": "Стерти помилки",
-  "disconnect": "Від'єднати"
+  "disconnect": "Від'єднати",
+  "demo": "Спробувати демо-автомобіль",
+  "demo_connected": "Демо-автомобіль: усе працює в браузері, без адаптера і без справжнього авто."
  },
  "tr": {
   "section": "Caruspex arıza kodları",
@@ -693,7 +715,9 @@
   "urgency": "Aciliyet",
   "area": "Alan",
   "clear": "Arızaları sil",
-  "disconnect": "Bağlantıyı kes"
+  "disconnect": "Bağlantıyı kes",
+  "demo": "Demo aracı dene",
+  "demo_connected": "Demo araç: her şey tarayıcıda çalışır, adaptör ve gerçek bir araç olmadan."
  },
  "ar": {
   "section": "أكواد أعطال Caruspex",
@@ -751,7 +775,9 @@
   "urgency": "درجة الإلحاح",
   "area": "المجال",
   "clear": "مسح الأعطال",
-  "disconnect": "قطع الاتصال"
+  "disconnect": "قطع الاتصال",
+  "demo": "جرّب السيارة التجريبية",
+  "demo_connected": "سيارة تجريبية: كل شيء يعمل داخل المتصفح، دون محوّل ودون سيارة حقيقية."
  },
  "zh": {
   "section": "Caruspex 故障码",
@@ -809,7 +835,9 @@
   "urgency": "紧急程度",
   "area": "区域",
   "clear": "清除故障",
-  "disconnect": "断开连接"
+  "disconnect": "断开连接",
+  "demo": "试用演示车",
+  "demo_connected": "演示车：一切都在浏览器中运行，无需适配器，也没有真车。"
  },
  "ja": {
   "section": "Caruspex 故障コード",
@@ -867,7 +895,9 @@
   "urgency": "緊急度",
   "area": "分野",
   "clear": "故障を消去",
-  "disconnect": "切断"
+  "disconnect": "切断",
+  "demo": "デモ車を試す",
+  "demo_connected": "デモ車：すべてブラウザー内で動作し、アダプターも実車も使いません。"
  },
  "ko": {
   "section": "Caruspex 고장 코드",
@@ -925,7 +955,9 @@
   "urgency": "긴급도",
   "area": "영역",
   "clear": "고장 지우기",
-  "disconnect": "연결 끊기"
+  "disconnect": "연결 끊기",
+  "demo": "데모 차량 사용해 보기",
+  "demo_connected": "데모 차량: 모든 것이 브라우저에서 실행되며 어댑터도 실제 차량도 필요 없습니다."
  },
  "hi": {
   "section": "Caruspex फ़ॉल्ट कोड",
@@ -983,7 +1015,9 @@
   "urgency": "तात्कालिकता",
   "area": "क्षेत्र",
   "clear": "फ़ॉल्ट मिटाएँ",
-  "disconnect": "डिस्कनेक्ट करें"
+  "disconnect": "डिस्कनेक्ट करें",
+  "demo": "डेमो कार आज़माएँ",
+  "demo_connected": "डेमो कार: सब कुछ ब्राउज़र में चलता है, बिना एडॉप्टर और बिना असली कार के।"
  },
  "id": {
   "section": "Kode kerusakan Caruspex",
@@ -1041,6 +1075,8 @@
   "urgency": "Tingkat urgensi",
   "area": "Area",
   "clear": "Hapus kerusakan",
-  "disconnect": "Putuskan"
+  "disconnect": "Putuskan",
+  "demo": "Coba mobil demo",
+  "demo_connected": "Mobil demo: semuanya berjalan di peramban, tanpa adaptor dan tanpa mobil sungguhan."
  }
 }
