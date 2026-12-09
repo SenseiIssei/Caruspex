@@ -585,6 +585,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "caruspex-dtc"
+version = "0.25.0"
+dependencies = [
+ "caruspex-data",
+ "caruspex-i18n",
+]
+
+[[package]]
 name = "caruspex-i18n"
 version = "0.25.0"
 dependencies = [
@@ -676,6 +684,16 @@ name = "caruspex-vehicles"
 version = "0.25.0"
 dependencies = [
  "caruspex-i18n",
+]
+
+[[package]]
+name = "caruspex-web"
+version = "0.25.0"
+dependencies = [
+ "caruspex-data",
+ "caruspex-demo",
+ "caruspex-link",
+ "caruspex-protocols",
 ]
 
 [[package]]

@@ -1,0 +1,24 @@
+/* Caruspex Web: one column on top of the site's style.css. */
+main.web { max-width: 760px; margin: 0 auto; padding: 16px 24px 48px; }
+.top select { font: inherit; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0 8px; }
+.actions[hidden], [hidden] { display: none !important; }
+button { font: inherit; font-weight: 600; padding: 9px 16px; border-radius: 8px; border: 0; cursor: pointer; background: var(--accent); color: var(--accent-text); }
+button.secondary { background: var(--code); color: var(--text); border: 1px solid var(--line); }
+button.danger { background: #8a2b2b; color: #fff; }
+button:disabled { opacity: .5; cursor: progress; }
+.warn { background: var(--note); border-inline-start: 4px solid #d9a04f; padding: 8px 14px; border-radius: 6px; }
+.lamp { font-weight: 600; color: var(--muted); }
+.lamp.on { color: #f0a53c; }
+.faults { list-style: none; padding: 0; }
+.faults li { border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; margin: 10px 0; background: var(--panel); }
+.faults .head { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+.faults .code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-weight: 700; color: var(--accent); direction: ltr; unicode-bidi: isolate; }
+.faults .what { font-weight: 600; }
+.faults p { margin: 6px 0; }
+.sev { display: inline-block; margin-top: 6px; padding: 1px 10px; border-radius: 999px; background: var(--code); font-size: .9em; }
+.sev3 { background: #5a3a12; color: #ffd9a6; }
+.sev4 { background: #5c1a1a; color: #ffc4c4; }
+.muted { color: var(--muted); font-size: .95em; }
+#log { max-height: 280px; overflow: auto; font-size: 13px; }
+.kofi { margin-top: 2.5em; padding-top: 1em; border-top: 1px solid var(--line); color: var(--muted); font-size: .95em; }

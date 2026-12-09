@@ -9,6 +9,9 @@ on:
     branches: [main]
     paths:
       - "docs/**"
+      - "crates/caruspex-data/**"
+      - "crates/caruspex-dtc/**"
+      - "crates/caruspex-web/**"
       - "tools/readme_languages.py"
       - ".github/workflows/pages.yml"
   # Once a month, so the Expires date of /.well-known/security.txt
@@ -29,7 +32,7 @@ jobs:
   build:
     name: Build the site
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -39,8 +42,23 @@ jobs:
         with:
           python-version: "3.12"
 
+      # For the fault code database (dtc --export) and the wasm core of
+      # Caruspex Web (docs/WEB-PLAN.md).
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # v1
+        with:
+          toolchain: stable
+          targets: wasm32-unknown-unknown
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+
       - name: Build
-        run: python docs/site/build.py --check --out _site
+        run: |
+          python docs/site/build.py --check --out _site
+          cargo run --locked --release -p caruspex-dtc -- --export target/dtc-json
+          cargo rustc --locked -p caruspex-web --lib --crate-type cdylib --target wasm32-unknown-unknown --profile wasm -- -C link-arg=-zstack-size=65536
+          python docs/site/dtc_build.py --check --out _site
 
       - name: Upload for Pages
         if: vars.PAGES_ENABLED == 'true'

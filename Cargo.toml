@@ -15,6 +15,8 @@ members = [
     "crates/caruspex-pdf",
     "crates/caruspex-tune",
     "crates/caruspex-cli",
+    "crates/caruspex-dtc",
+    "crates/caruspex-web",
     "app/src-tauri",
 ]
 
@@ -60,3 +62,11 @@ proptest = { version = "1.12", default-features = false, features = ["std"] }
 lto = "thin"
 codegen-units = 1
 strip = true
+
+# Caruspex Web (crates/caruspex-web) for the browser: as small as it gets.
+#   cargo rustc -p caruspex-web --lib --crate-type cdylib --target wasm32-unknown-unknown --profile wasm -- -C link-arg=-zstack-size=65536
+[profile.wasm]
+inherits = "release"
+opt-level = "z"
+lto = "fat"
+panic = "abort"

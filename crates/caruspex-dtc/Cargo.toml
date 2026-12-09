@@ -1,0 +1,17 @@
+[package]
+name = "caruspex-dtc"
+description = "dtc: look up a trouble code offline, and export the open fault code database as JSON"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+caruspex-i18n.workspace = true
+caruspex-data.workspace = true
+
+[[bin]]
+name = "dtc"
+path = "src/main.rs"

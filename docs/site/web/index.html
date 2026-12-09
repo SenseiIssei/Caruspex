@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caruspex Web</title>
+<meta name="description" content="Read and clear OBD-II trouble codes in the browser with an ELM327 adapter. Nothing to install, nothing leaves the browser.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="../img/logo.png">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="web.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../index.html"><img src="../img/logo.png" alt="" width="32" height="32"><span>Caruspex Web</span></a>
+  <div class="top-links">
+    <a id="docs" href="../en/index.html">Documentation</a>
+    <select id="lang" aria-label="Language"></select>
+  </div>
+</header>
+<main id="content" class="web">
+  <h1 id="title">Caruspex Web</h1>
+  <p id="intro"></p>
+  <p id="unsupported" class="warn" hidden></p>
+  <div class="actions" id="connect-actions">
+    <button id="usb" type="button"></button>
+    <button id="ble" type="button" class="secondary"></button>
+  </div>
+  <div class="actions" id="car-actions" hidden>
+    <button id="read" type="button"></button>
+    <button id="clear" type="button" class="danger"></button>
+    <button id="disconnect" type="button" class="secondary"></button>
+  </div>
+  <p id="link-info" class="muted" hidden></p>
+  <p id="status" role="status" aria-live="polite"></p>
+  <p id="lamp" hidden></p>
+  <ul id="faults" class="faults"></ul>
+  <details id="log-box"><summary id="log-title">Log</summary><pre id="log"></pre></details>
+  <p id="prototype" class="muted"></p>
+  <p id="privacy" class="muted"></p>
+  <p id="more" class="muted"></p>
+  <aside class="kofi"><p><span id="kofi"></span> <a id="kofi-link" href="https://ko-fi.com/senseiissei" rel="noopener"></a></p></aside>
+</main>
+</body>
+</html>

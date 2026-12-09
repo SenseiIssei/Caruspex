@@ -1,0 +1,23 @@
+[package]
+name = "caruspex-web"
+description = "Caruspex Web: the ELM327 session for the browser (connect, read and clear fault codes), sans-IO, compiled to wasm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+# No dependencies on purpose: the wasm file holds only the session and the
+# reply parser. Texts and the fault code database come as JSON from the site,
+# one block at a time, so the browser never loads what it does not show.
+[dependencies]
+
+[dev-dependencies]
+caruspex-demo.workspace = true
+caruspex-link.workspace = true
+caruspex-protocols.workspace = true
+caruspex-data.workspace = true
+
+[[example]]
+name = "emu_server"
