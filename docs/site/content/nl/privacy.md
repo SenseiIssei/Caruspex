@@ -44,3 +44,7 @@ Het bestand blijft op je computer tot je het opslaat en zelf aan een GitHub-issu
 ## Het testprogramma
 
 Het [formulier voor testrapporten](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) vraagt naar de auto, het bouwjaar, de motor en de adapter. Het vraagt alleen om een ingekort VIN; plaats nooit het volledige VIN, je kenteken of je naam.
+
+## Caruspex Web
+
+Caruspex Web draait volledig in de browser. De pagina laadt alleen haar eigen bestanden van GitHub Pages; zoals bij elke website ziet GitHub daarbij het IP-adres. De adapter praat alleen met het open tabblad, de foutcodes worden nergens heen gestuurd en na het bezoek wordt niets bewaard: geen account, geen cookies, geen tellingen. Het beveiligingsbeleid van de pagina blokkeert verbindingen met elk ander adres. Foutcodes worden pas gewist nadat je dat bevestigt.

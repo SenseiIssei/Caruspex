@@ -6,6 +6,8 @@
 
 <!-- docs -->
 **ドキュメント：** [インストール、はじめに、各アダプターとインターフェース、プライバシー、よくある質問](https://senseiissei.github.io/Caruspex/ja/index.html)、18 言語すべてで。
+
+**インストール不要：** [Caruspex Web](https://senseiissei.github.io/Caruspex/web/index.html?lang=ja) は Chrome または Edge で故障コードを読み取り、消去します（試作版）。[故障コードデータベース](https://senseiissei.github.io/Caruspex/ja/dtc/index.html) は 3400 以上の汎用コードをそれぞれ専用のページで説明します。
 <!-- /docs -->
 
 <!-- contrib -->

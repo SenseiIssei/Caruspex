@@ -22,6 +22,11 @@ O Caruspex é um programa de diagnóstico gratuito para carros e motos. Ele roda
 
 > O Caruspex quase só lê. Ele só escreve depois de perguntar a você: o apagamento de códigos de falha e, com o cabo KKL da VAG, o teste de atuadores e o ajuste básico da borboleta. Ele nunca codifica centrais, nunca muda a quilometragem e nunca mexe no imobilizador.
 
+## Sem instalar
+
+- O [Caruspex Web](https://senseiissei.github.io/Caruspex/web/index.html?lang=pt) lê e apaga códigos de falha diretamente no navegador, através de um adaptador ELM327 por USB ou Bluetooth LE. Funciona no Chrome e no Edge. É um protótipo e até agora só foi testado com o emulador do Caruspex.
+- A [base de dados de códigos de falha](https://senseiissei.github.io/Caruspex/pt/dtc/index.html) explica mais de 3.400 códigos genéricos, cada um na sua própria página: significado, urgência, causas comuns e o que você mesmo pode verificar.
+
 ## Situação real
 
 O Caruspex é feito a partir das especificações e testado com centrais simuladas, gateways falsos e drivers falsos. Em hardware real, até agora só um OBDLink com o chip STN2232 foi conferido, sem carro. Se você testar o Caruspex no seu carro, envie um [relatório de teste](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml): cada relatório aumenta a lista de carros testados.

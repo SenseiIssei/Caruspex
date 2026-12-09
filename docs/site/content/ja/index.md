@@ -22,6 +22,11 @@ Caruspex は、車とバイクのための無料の診断ソフトです。Windo
 
 > Caruspex は主に読み取りを行います。書き込むのは、事前に確認を取る次の操作だけです。故障コードの消去と、VAG の KKL ケーブル使用時のアクチュエータテストおよびスロットルの基本設定です。コントロールユニットのコーディングも、走行距離の変更も、イモビライザーへの手出しも一切しません。
 
+## インストール不要
+
+- [Caruspex Web](https://senseiissei.github.io/Caruspex/web/index.html?lang=ja) は、USB または Bluetooth LE の ELM327 アダプターを使って、ブラウザーで直接故障コードを読み取り、消去します。Chrome と Edge で動作します。試作版で、これまでは Caruspex のエミュレーターでしかテストしていません。
+- [故障コードデータベース](https://senseiissei.github.io/Caruspex/ja/dtc/index.html) は 3400 以上の汎用コードを、それぞれ専用のページで説明します。意味、緊急度、よくある原因、自分で確認できること。
+
 ## 正直な現状
 
 Caruspex は仕様書に従って作られ、シミュレーションしたコントロールユニット、偽のゲートウェイ、偽のドライバーでテストしています。実際のハードウェアで確認できたのは、今のところ STN2232 チップの OBDLink 1 台だけで、それも車にはつないでいません。自分の車で Caruspex を試したら、ぜひ[テストレポート](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml)を送ってください：レポートが届くたびに、テスト済みの車の一覧が長くなります。

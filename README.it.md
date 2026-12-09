@@ -6,6 +6,8 @@
 
 <!-- docs -->
 **Documentazione:** [installazione, primi passi, ogni adattatore e interfaccia, privacy, domande frequenti](https://senseiissei.github.io/Caruspex/it/index.html), in tutte le 18 lingue.
+
+**Senza installare:** [Caruspex Web](https://senseiissei.github.io/Caruspex/web/index.html?lang=it) legge e cancella i codici di errore in Chrome o Edge (prototipo), e il [database dei codici di errore](https://senseiissei.github.io/Caruspex/it/dtc/index.html) spiega più di 3.400 codici generici, ciascuno su una propria pagina.
 <!-- /docs -->
 
 <!-- contrib -->

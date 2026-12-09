@@ -44,3 +44,7 @@ El archivo se queda en tu ordenador hasta que lo guardes y lo adjuntes tú mismo
 ## El programa de pruebas
 
 El [formulario del informe de prueba](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) pide el coche, el año, el motor y el adaptador. Solo pide un VIN abreviado; nunca publiques el VIN completo, tu matrícula ni tu nombre.
+
+## Caruspex Web
+
+Caruspex Web funciona por completo en el navegador. La página solo carga sus propios archivos desde GitHub Pages; como en cualquier sitio web, GitHub ve la dirección IP. El adaptador solo habla con la pestaña abierta, los códigos de avería no se envían a ningún sitio y no se guarda nada después de la visita: sin cuenta, sin cookies, sin recuento. La política de seguridad de la página bloquea las conexiones a cualquier otra dirección. Los códigos de avería solo se borran después de confirmarlo.

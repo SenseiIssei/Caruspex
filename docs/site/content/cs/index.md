@@ -22,6 +22,11 @@ Caruspex je bezplatný diagnostický program pro auta a motorky. Běží na Wind
 
 > Caruspex většinou jen čte. Zapisuje, až když se vás zeptá: mazání chybových kódů a přes kabel VAG KKL test akčních členů a základní nastavení škrticí klapky. Nikdy nekóduje řídicí jednotky, nikdy nemění stav tachometru a nikdy nesahá na imobilizér.
 
+## Bez instalace
+
+- [Caruspex Web](https://senseiissei.github.io/Caruspex/web/index.html?lang=cs) čte a maže chybové kódy přímo v prohlížeči, přes adaptér ELM327 po USB nebo Bluetooth LE. Funguje v Chrome a Edge. Je to prototyp a zatím byl vyzkoušen jen s emulátorem Caruspexu.
+- [Databáze chybových kódů](https://senseiissei.github.io/Caruspex/cs/dtc/index.html) vysvětluje přes 3 400 obecných kódů, každý na vlastní stránce: význam, naléhavost, časté příčiny a co si můžete zkontrolovat sami.
+
 ## Upřímný stav
 
 Caruspex je postavený podle specifikací a testovaný proti simulovaným řídicím jednotkám, falešným gatewayům a falešným ovladačům. Na skutečném hardwaru byl zatím vyzkoušen jen OBDLink s čipem STN2232, a to bez auta. Pokud Caruspex vyzkoušíte na svém autě, pošlete prosím [zprávu o testu](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml): každá zpráva prodlouží seznam otestovaných aut.

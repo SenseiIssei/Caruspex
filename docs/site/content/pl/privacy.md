@@ -44,3 +44,7 @@ Plik zostaje na twoim komputerze, dopóki sam go nie zapiszesz i nie dołączysz
 ## Program testów
 
 [Formularz raportu z testu](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) pyta o auto, rok, silnik i adapter. Prosi tylko o skrócony VIN; nigdy nie publikuj pełnego numeru VIN, numeru rejestracyjnego ani swojego nazwiska.
+
+## Caruspex Web
+
+Caruspex Web działa w całości w przeglądarce. Strona wczytuje tylko własne pliki z GitHub Pages; jak przy każdej stronie internetowej, GitHub widzi adres IP. Adapter rozmawia tylko z otwartą kartą, kody błędów nie są nigdzie wysyłane, a po wizycie nic nie zostaje zapisane: bez konta, bez plików cookie, bez liczenia. Polityka bezpieczeństwa strony blokuje połączenia z każdym innym adresem. Kody błędów są kasowane dopiero po potwierdzeniu.

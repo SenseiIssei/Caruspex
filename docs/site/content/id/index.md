@@ -22,6 +22,11 @@ Caruspex adalah program diagnosis gratis untuk mobil dan sepeda motor. Ia berjal
 
 > Caruspex sebagian besar hanya membaca. Ia menulis hanya setelah bertanya kepada Anda: penghapusan kode kesalahan dan, lewat kabel VAG KKL, uji aktuator serta setelan dasar throttle. Ia tidak pernah melakukan coding unit kontrol, tidak pernah mengubah jarak tempuh, dan tidak pernah menyentuh immobilizer.
 
+## Tanpa memasang
+
+- [Caruspex Web](https://senseiissei.github.io/Caruspex/web/index.html?lang=id) membaca dan menghapus kode kerusakan langsung di peramban, melalui adaptor ELM327 lewat USB atau Bluetooth LE. Berjalan di Chrome dan Edge. Ini masih prototipe dan sejauh ini baru diuji dengan emulator Caruspex.
+- [Basis data kode kerusakan](https://senseiissei.github.io/Caruspex/id/dtc/index.html) menjelaskan lebih dari 3.400 kode umum, masing-masing di halamannya sendiri: arti, tingkat urgensi, penyebab umum, dan apa yang bisa Anda periksa sendiri.
+
 ## Kondisi sejujurnya
 
 Caruspex dibuat mengikuti spesifikasi dan diuji dengan unit kontrol simulasi, gateway palsu, dan driver palsu. Di perangkat keras sungguhan sejauh ini baru satu OBDLink dengan chip STN2232 yang dicek, tanpa mobil. Kalau kamu mencoba Caruspex di mobilmu, tolong kirim [laporan uji](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml): setiap laporan membuat daftar mobil yang sudah diuji jadi lebih panjang.
