@@ -14,7 +14,7 @@ Každé auto s OBD-II nebo EOBD funguje pro motor: v Evropě benzínová auta od
 
 ## Bylo to testované na mém autě?
 
-Upřímně: zatím ne. Caruspex se testuje proti simulovaným řídicím jednotkám; na skutečném hardwaru byl zatím vyzkoušen jen OBDLink s čipem STN2232, a to bez auta. Pomozte prosím [zprávou o testu](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml).
+Upřímně: zatím ne. Caruspex se testuje proti simulovaným řídicím jednotkám. Na skutečném hardwaru zatím vyzkoušeno: OBDLink s čipem STN2232, bez auta, a kabel KKL na Audi A6 C5 (2001), kde odpověděly motor, ABS a airbag. Pomozte prosím [zprávou o testu](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml).
 
 ## Může Caruspex moje auto poškodit?
 

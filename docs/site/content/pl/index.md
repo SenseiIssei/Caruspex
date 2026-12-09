@@ -29,4 +29,4 @@ Caruspex to darmowy program diagnostyczny do samochodów i motocykli. Działa na
 
 ## Uczciwy stan
 
-Caruspex jest zbudowany według specyfikacji i testowany na symulowanych sterownikach, udawanych bramkach i udawanych sterownikach urządzeń. Na prawdziwym sprzęcie sprawdzono do tej pory tylko OBDLinka z układem STN2232, bez samochodu. Jeśli wypróbujesz Caruspex na swoim aucie, wyślij proszę [raport z testu](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml): każdy raport wydłuża listę przetestowanych aut.
+Caruspex jest zbudowany według specyfikacji i testowany na symulowanych sterownikach, udawanych bramkach i udawanych sterownikach urządzeń. Na prawdziwym sprzęcie sprawdzono do tej pory: OBDLink z układem STN2232, bez samochodu, oraz kabel KKL w Audi A6 C5 (2001), w którym odpowiedziały silnik, ABS i poduszki powietrzne. Jeśli wypróbujesz Caruspex na swoim aucie, wyślij proszę [raport z testu](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml): każdy raport wydłuża listę przetestowanych aut.

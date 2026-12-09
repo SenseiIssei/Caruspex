@@ -14,7 +14,7 @@ OBD-II か EOBD のある車なら、エンジンについては使えます：�
 
 ## 自分の車でテストされていますか？
 
-正直に言うと、まだです。Caruspex はシミュレーションしたコントロールユニットでテストしています。実際のハードウェアで確認できたのは、今のところ STN2232 チップの OBDLink 1 台だけで、それも車にはつないでいません。[テストレポート](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml)でぜひ協力してください。
+正直に言うと、まだです。Caruspex はシミュレーションしたコントロールユニットでテストしています。実際のハードウェアでこれまでに確認したもの：STN2232 チップの OBDLink（車なし）と、Audi A6 C5（2001 年）での KKL ケーブル。エンジン、ABS、エアバッグが応答しました。[テストレポート](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml)でぜひ協力してください。
 
 ## Caruspex で車が壊れることはありますか？
 

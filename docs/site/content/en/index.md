@@ -29,4 +29,4 @@ Caruspex is a free diagnostics program for cars and motorcycles. It runs on Wind
 
 ## Honest state
 
-Caruspex is built after the specifications and tested against simulated control units, fake gateways and fake drivers. On real hardware only an OBDLink with the STN2232 chip has been checked so far, without a car. If you try Caruspex on your car, please send a [test report](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml): every report makes the list of tested cars longer.
+Caruspex is built after the specifications and tested against simulated control units, fake gateways and fake drivers. Checked on real hardware so far: an OBDLink with the STN2232 chip, without a car, and a KKL cable on an Audi A6 C5 (2001), where engine, ABS and airbag answered. If you try Caruspex on your car, please send a [test report](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml): every report makes the list of tested cars longer.

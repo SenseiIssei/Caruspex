@@ -14,7 +14,7 @@
 
 ## هل اختُبر على سيارتي؟
 
-بصراحة: ليس بعد. يُختبر Caruspex على وحدات تحكم محاكاة؛ وعلى أجهزة حقيقية لم يُفحص حتى الآن إلا OBDLink بشريحة STN2232، ومن دون سيارة. ساعدنا من فضلك بـ [تقرير اختبار](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml).
+بصراحة: ليس بعد. يُختبر Caruspex على وحدات تحكم محاكاة. ما فُحص حتى الآن على أجهزة حقيقية: OBDLink بشريحة STN2232 من دون سيارة، وكابل KKL على Audi A6 C5 (2001) استجاب فيها المحرك وABS والوسائد الهوائية. ساعدنا من فضلك بـ [تقرير اختبار](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml).
 
 ## هل يمكن أن يُتلف Caruspex سيارتي؟
 

@@ -14,7 +14,7 @@ OBD-II veya EOBD'li her araç motor için çalışır: Avrupa'da 2001'den itibar
 
 ## Benim aracımda test edildi mi?
 
-Dürüst olmak gerekirse: henüz değil. Caruspex simüle edilmiş kontrol ünitelerine karşı test edilir; gerçek donanımda şimdiye kadar yalnızca STN2232 çipli bir OBDLink kontrol edildi, araç olmadan. Lütfen bir [test raporu](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) ile yardım edin.
+Dürüst olmak gerekirse: henüz değil. Caruspex simüle edilmiş kontrol ünitelerine karşı test edilir. Gerçek donanımda şimdiye kadar kontrol edilenler: araç olmadan STN2232 çipli bir OBDLink ve bir Audi A6 C5'te (2001) bir KKL kablosu; motor, ABS ve hava yastığı yanıt verdi. Lütfen bir [test raporu](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) ile yardım edin.
 
 ## Caruspex aracımı bozabilir mi?
 

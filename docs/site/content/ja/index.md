@@ -29,4 +29,4 @@ Caruspex は、車とバイクのための無料の診断ソフトです。Windo
 
 ## 正直な現状
 
-Caruspex は仕様書に従って作られ、シミュレーションしたコントロールユニット、偽のゲートウェイ、偽のドライバーでテストしています。実際のハードウェアで確認できたのは、今のところ STN2232 チップの OBDLink 1 台だけで、それも車にはつないでいません。自分の車で Caruspex を試したら、ぜひ[テストレポート](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml)を送ってください：レポートが届くたびに、テスト済みの車の一覧が長くなります。
+Caruspex は仕様書に従って作られ、シミュレーションしたコントロールユニット、偽のゲートウェイ、偽のドライバーでテストしています。実際のハードウェアでこれまでに確認したもの：STN2232 チップの OBDLink（車なし）と、Audi A6 C5（2001 年）での KKL ケーブル。エンジン、ABS、エアバッグが応答しました。自分の車で Caruspex を試したら、ぜひ[テストレポート](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml)を送ってください：レポートが届くたびに、テスト済みの車の一覧が長くなります。

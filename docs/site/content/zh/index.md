@@ -29,4 +29,4 @@ Caruspex 是一款免费的汽车和摩托车诊断软件。它可以在 Windows
 
 ## 真实现状
 
-Caruspex 是按照规范开发的，并用模拟的控制单元、虚拟网关和虚拟驱动进行测试。在真实硬件上，到目前为止只检查过一个带 STN2232 芯片的 OBDLink，而且没有接车。如果你在自己的车上试用了 Caruspex，请发一份[测试报告](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml)：每一份报告都会让已测试车辆的列表变得更长。
+Caruspex 是按照规范开发的，并用模拟的控制单元、虚拟网关和虚拟驱动进行测试。到目前为止在真实硬件上检查过的有：一个带 STN2232 芯片的 OBDLink，没有接车；以及一根接在 Audi A6 C5（2001 年）上的 KKL 线，发动机、ABS 和安全气囊都有应答。如果你在自己的车上试用了 Caruspex，请发一份[测试报告](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml)：每一份报告都会让已测试车辆的列表变得更长。

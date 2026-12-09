@@ -14,7 +14,7 @@ OBD-II나 EOBD가 있는 차라면 엔진은 다 돼요: 유럽에서는 2001년
 
 ## 제 차에서 테스트해 봤나요?
 
-솔직히 말하면 아직이에요. Caruspex는 시뮬레이션한 제어 장치로 테스트하고 있어요. 실제 하드웨어로는 지금까지 STN2232 칩이 들어간 OBDLink 하나만 확인했고, 그것도 차 없이 확인했어요. [테스트 보고서](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml)로 도와주세요.
+솔직히 말하면 아직이에요. Caruspex는 시뮬레이션한 제어 장치로 테스트하고 있어요. 지금까지 실제 하드웨어로 확인한 것: 차 없이 시험한 STN2232 칩의 OBDLink와, Audi A6 C5(2001)에 연결한 KKL 케이블이에요. 이 차에서는 엔진, ABS, 에어백이 응답했어요. [테스트 보고서](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml)로 도와주세요.
 
 ## Caruspex 때문에 차가 고장 날 수 있나요?
 

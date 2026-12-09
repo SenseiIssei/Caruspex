@@ -29,4 +29,4 @@ Caruspex je bezplatný diagnostický program pro auta a motorky. Běží na Wind
 
 ## Upřímný stav
 
-Caruspex je postavený podle specifikací a testovaný proti simulovaným řídicím jednotkám, falešným gatewayům a falešným ovladačům. Na skutečném hardwaru byl zatím vyzkoušen jen OBDLink s čipem STN2232, a to bez auta. Pokud Caruspex vyzkoušíte na svém autě, pošlete prosím [zprávu o testu](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml): každá zpráva prodlouží seznam otestovaných aut.
+Caruspex je postavený podle specifikací a testovaný proti simulovaným řídicím jednotkám, falešným gatewayům a falešným ovladačům. Na skutečném hardwaru zatím vyzkoušeno: OBDLink s čipem STN2232, bez auta, a kabel KKL na Audi A6 C5 (2001), kde odpověděly motor, ABS a airbag. Pokud Caruspex vyzkoušíte na svém autě, pošlete prosím [zprávu o testu](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml): každá zpráva prodlouží seznam otestovaných aut.

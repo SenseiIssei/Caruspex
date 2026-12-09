@@ -29,4 +29,4 @@ Caruspex adalah program diagnosis gratis untuk mobil dan sepeda motor. Ia berjal
 
 ## Kondisi sejujurnya
 
-Caruspex dibuat mengikuti spesifikasi dan diuji dengan unit kontrol simulasi, gateway palsu, dan driver palsu. Di perangkat keras sungguhan sejauh ini baru satu OBDLink dengan chip STN2232 yang dicek, tanpa mobil. Kalau kamu mencoba Caruspex di mobilmu, tolong kirim [laporan uji](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml): setiap laporan membuat daftar mobil yang sudah diuji jadi lebih panjang.
+Caruspex dibuat mengikuti spesifikasi dan diuji dengan unit kontrol simulasi, gateway palsu, dan driver palsu. Yang sudah dicek di perangkat keras sungguhan sejauh ini: satu OBDLink dengan chip STN2232, tanpa mobil, dan satu kabel KKL di Audi A6 C5 (2001), dengan mesin, ABS, dan airbag yang menjawab. Kalau kamu mencoba Caruspex di mobilmu, tolong kirim [laporan uji](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml): setiap laporan membuat daftar mobil yang sudah diuji jadi lebih panjang.

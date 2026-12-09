@@ -14,7 +14,7 @@ Qualsiasi auto con OBD-II o EOBD funziona per il motore: in Europa le benzina da
 
 ## È stato provato sulla mia auto?
 
-Sinceramente: non ancora. Caruspex è testato contro centraline simulate; su hardware reale finora è stato verificato solo un OBDLink con il chip STN2232, senza auto. Aiutaci con un [rapporto di prova](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml).
+Sinceramente: non ancora. Caruspex è testato contro centraline simulate. Verificato finora su hardware reale: un OBDLink con il chip STN2232, senza auto, e un cavo KKL su un'Audi A6 C5 (2001), dove motore, ABS e airbag hanno risposto. Aiutaci con un [rapporto di prova](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml).
 
 ## Caruspex può rovinare la mia auto?
 

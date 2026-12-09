@@ -29,4 +29,4 @@ Caruspex는 자동차와 오토바이를 위한 무료 진단 프로그램이에
 
 ## 솔직한 현황
 
-Caruspex는 사양서를 따라 만들었고, 시뮬레이션한 제어 장치, 가짜 게이트웨이, 가짜 드라이버로 테스트하고 있어요. 실제 하드웨어로는 지금까지 STN2232 칩이 들어간 OBDLink 하나만 확인했고, 그것도 차 없이 확인했어요. 내 차에서 Caruspex를 써 봤다면 [테스트 보고서](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml)를 보내 주세요: 보고서 하나하나가 테스트된 차 목록을 늘려 줘요.
+Caruspex는 사양서를 따라 만들었고, 시뮬레이션한 제어 장치, 가짜 게이트웨이, 가짜 드라이버로 테스트하고 있어요. 지금까지 실제 하드웨어로 확인한 것: 차 없이 시험한 STN2232 칩의 OBDLink와, Audi A6 C5(2001)에 연결한 KKL 케이블이에요. 이 차에서는 엔진, ABS, 에어백이 응답했어요. 내 차에서 Caruspex를 써 봤다면 [테스트 보고서](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml)를 보내 주세요: 보고서 하나하나가 테스트된 차 목록을 늘려 줘요.

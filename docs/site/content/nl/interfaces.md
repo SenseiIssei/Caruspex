@@ -30,4 +30,4 @@ De ruwe CAN-interfaces (J2534, SLCAN, SocketCAN, PCAN, Kvaser) geven Caruspex de
 
 De **Adaptertest** vraagt de adapter naar de commando's van elke ELM327-versie, meet de reactietijden en zegt eerlijk wat daaruit volgt: veel goedkope adapters melden versie 1.5 of 2.1, maar kennen alleen de commando's van 1.0. Caruspex schrijft nooit iets naar de adapter.
 
-> Tot nu toe getest: een OBDLink met de STN2232-chip is door de adaptertest gekomen, zonder auto. Alle andere adapters en interfaces zijn gebouwd volgens hun documentatie, maar nog niet getest op een echte auto.
+> Tot nu toe gecontroleerd op echte hardware: een OBDLink met de STN2232-chip, zonder auto, en een KKL-kabel op een Audi A6 C5 (2001), waarbij motor, ABS en airbag antwoordden. Alle andere adapters en interfaces zijn gebouwd volgens hun documentatie, maar nog niet getest op een echte auto.

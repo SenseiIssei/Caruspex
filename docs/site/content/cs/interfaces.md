@@ -30,4 +30,4 @@ Přímá rozhraní CAN (J2534, SLCAN, SocketCAN, PCAN, Kvaser) dávají Caruspex
 
 **Test adaptéru** se adaptéru zeptá na příkazy každé verze ELM327, změří doby odezvy a poctivě řekne, co z toho plyne: mnoho levných adaptérů hlásí verzi 1.5 nebo 2.1, ale zná jen příkazy verze 1.0. Caruspex do adaptéru nikdy nic nezapisuje.
 
-> Zatím otestováno: OBDLink s čipem STN2232 prošel testem adaptéru, bez auta. Všechny ostatní adaptéry a rozhraní jsou postavené podle své dokumentace, ale na skutečném autě zatím otestované nejsou.
+> Na skutečném hardwaru zatím vyzkoušeno: OBDLink s čipem STN2232, bez auta, a kabel KKL na Audi A6 C5 (2001), kde odpověděly motor, ABS a airbag. Všechny ostatní adaptéry a rozhraní jsou postavené podle své dokumentace, ale na skutečném autě zatím otestované nejsou.

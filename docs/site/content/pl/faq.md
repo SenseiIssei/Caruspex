@@ -14,7 +14,7 @@ Każde auto z OBD-II lub EOBD działa w zakresie silnika: w Europie benzynowe od
 
 ## Czy przetestowano go na moim aucie?
 
-Szczerze: jeszcze nie. Caruspex jest testowany na symulowanych sterownikach; na prawdziwym sprzęcie sprawdzono do tej pory tylko OBDLinka z układem STN2232, bez samochodu. Pomóż proszę [raportem z testu](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml).
+Szczerze: jeszcze nie. Caruspex jest testowany na symulowanych sterownikach. Na prawdziwym sprzęcie sprawdzono do tej pory: OBDLink z układem STN2232, bez samochodu, oraz kabel KKL w Audi A6 C5 (2001), w którym odpowiedziały silnik, ABS i poduszki powietrzne. Pomóż proszę [raportem z testu](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml).
 
 ## Czy Caruspex może zepsuć mi auto?
 
