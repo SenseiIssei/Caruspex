@@ -29,4 +29,4 @@ Caruspex è un programma di diagnosi gratuito per auto e moto. Gira su Windows, 
 
 ## Lo stato reale
 
-Caruspex è costruito secondo le specifiche e testato contro centraline simulate, gateway finti e driver finti. Su hardware reale finora è stato verificato solo un OBDLink con il chip STN2232, senza auto. Se provi Caruspex sulla tua auto, inviaci un [rapporto di prova](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml): ogni rapporto allunga l'elenco delle auto provate.
+Caruspex è costruito secondo le specifiche e testato contro centraline simulate, gateway finti e driver finti. Verificato finora su hardware reale: un OBDLink con il chip STN2232, senza auto, e un cavo KKL su un'Audi A6 C5 (2001), dove motore, ABS e airbag hanno risposto. Se provi Caruspex sulla tua auto, inviaci un [rapporto di prova](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml): ogni rapporto allunga l'elenco delle auto provate.

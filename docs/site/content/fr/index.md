@@ -29,4 +29,4 @@ Caruspex est un logiciel de diagnostic gratuit pour voitures et motos. Il tourne
 
 ## État honnête
 
-Caruspex est développé d'après les spécifications et testé avec des calculateurs simulés, de fausses passerelles et de faux pilotes. Sur du vrai matériel, seul un OBDLink avec la puce STN2232 a été vérifié jusqu'ici, sans voiture. Si vous essayez Caruspex sur votre voiture, envoyez un [rapport de test](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) : chaque rapport allonge la liste des voitures testées.
+Caruspex est développé d'après les spécifications et testé avec des calculateurs simulés, de fausses passerelles et de faux pilotes. Vérifié jusqu'ici sur du vrai matériel : un OBDLink avec la puce STN2232, sans voiture, et un câble KKL sur une Audi A6 C5 (2001), où le moteur, l'ABS et l'airbag ont répondu. Si vous essayez Caruspex sur votre voiture, envoyez un [rapport de test](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) : chaque rapport allonge la liste des voitures testées.

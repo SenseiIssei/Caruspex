@@ -14,7 +14,7 @@ Any car with OBD-II or EOBD works for the engine: in Europe petrol cars from 200
 
 ## Has it been tested on my car?
 
-Honestly: not yet. Caruspex is tested against simulated control units; on real hardware only an OBDLink with the STN2232 chip has been checked so far, without a car. Please help with a [test report](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml).
+Honestly: not yet. Caruspex is tested against simulated control units. Checked on real hardware so far: an OBDLink with the STN2232 chip, without a car, and a KKL cable on an Audi A6 C5 (2001), where engine, ABS and airbag answered. Please help with a [test report](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml).
 
 ## Can Caruspex break my car?
 

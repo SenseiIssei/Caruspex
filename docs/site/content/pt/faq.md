@@ -14,7 +14,7 @@ Qualquer carro com OBD-II ou EOBD funciona para o motor: na Europa, carros a gas
 
 ## Já foi testado no meu carro?
 
-Sinceramente: ainda não. O Caruspex é testado com centrais simuladas; em hardware real, até agora só um OBDLink com o chip STN2232 foi conferido, sem carro. Ajude com um [relatório de teste](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml).
+Sinceramente: ainda não. O Caruspex é testado com centrais simuladas. Conferido até agora em hardware real: um OBDLink com o chip STN2232, sem carro, e um cabo KKL num Audi A6 C5 (2001), em que motor, ABS e airbag responderam. Ajude com um [relatório de teste](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml).
 
 ## O Caruspex pode estragar meu carro?
 

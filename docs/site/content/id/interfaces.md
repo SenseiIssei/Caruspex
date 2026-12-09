@@ -30,4 +30,4 @@ Antarmuka CAN mentah (J2534, SLCAN, SocketCAN, PCAN, Kvaser) memberi Caruspex fr
 
 **Tes adaptor** menanyakan perintah dari setiap versi ELM327 ke adaptor, mengukur waktu responsnya, dan menyampaikan dengan jujur apa artinya: banyak adaptor murah mengaku versi 1.5 atau 2.1 tapi hanya mengenal perintah versi 1.0. Caruspex tidak pernah menulis apa pun ke adaptor.
 
-> Yang sudah diuji sejauh ini: satu OBDLink dengan chip STN2232 lulus tes adaptor, tanpa mobil. Semua adaptor dan antarmuka lain dibuat mengikuti dokumentasinya tapi belum diuji di mobil sungguhan.
+> Yang sudah dicek di perangkat keras sungguhan sejauh ini: satu OBDLink dengan chip STN2232, tanpa mobil, dan satu kabel KKL di Audi A6 C5 (2001), dengan mesin, ABS, dan airbag yang menjawab. Semua adaptor dan antarmuka lain dibuat mengikuti dokumentasinya tapi belum diuji di mobil sungguhan.

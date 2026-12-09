@@ -14,7 +14,7 @@
 
 ## 在我的车上测试过吗？
 
-说实话：还没有。Caruspex 是用模拟的控制单元测试的；在真实硬件上，到目前为止只检查过一个带 STN2232 芯片的 OBDLink，而且没有接车。请用[测试报告](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml)帮帮我们。
+说实话：还没有。Caruspex 是用模拟的控制单元测试的。到目前为止在真实硬件上检查过的有：一个带 STN2232 芯片的 OBDLink，没有接车；以及一根接在 Audi A6 C5（2001 年）上的 KKL 线，发动机、ABS 和安全气囊都有应答。请用[测试报告](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml)帮帮我们。
 
 ## Caruspex 会弄坏我的车吗？
 

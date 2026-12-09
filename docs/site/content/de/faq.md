@@ -14,7 +14,7 @@ Jedes Auto mit OBD-II oder EOBD geht für den Motor: in Europa Benziner ab 2001 
 
 ## Wurde es an meinem Auto getestet?
 
-Ehrlich: noch nicht. Caruspex wird gegen nachgebildete Steuergeräte getestet; an echter Hardware wurde bisher nur ein OBDLink mit dem Chip STN2232 geprüft, ohne Auto. Bitte mit einem [Testbericht](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) helfen.
+Ehrlich: noch nicht. Caruspex wird gegen nachgebildete Steuergeräte getestet. An echter Hardware bisher geprüft: ein OBDLink mit dem Chip STN2232, ohne Auto, und ein KKL-Kabel an einem Audi A6 C5 (2001), an dem Motor, ABS und Airbag geantwortet haben. Bitte mit einem [Testbericht](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) helfen.
 
 ## Kann Caruspex mein Auto kaputt machen?
 

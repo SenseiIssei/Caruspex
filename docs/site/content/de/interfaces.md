@@ -30,4 +30,4 @@ Die rohen CAN-Schnittstellen (J2534, SLCAN, SocketCAN, PCAN, Kvaser) geben Carus
 
 Der **Adaptertest** fragt den Adapter nach den Befehlen jeder ELM327-Version, misst die Antwortzeiten und sagt ehrlich, was daraus folgt: Viele billige Adapter melden Version 1.5 oder 2.1, kennen aber nur die Befehle von 1.0. Caruspex schreibt nie etwas in den Adapter.
 
-> Bisher geprüft: Ein OBDLink mit dem Chip STN2232 hat den Adaptertest bestanden, ohne Auto. Alle anderen Adapter und Schnittstellen sind nach ihrer Dokumentation gebaut, aber noch nicht am echten Auto getestet.
+> An echter Hardware bisher geprüft: ein OBDLink mit dem Chip STN2232, ohne Auto, und ein KKL-Kabel an einem Audi A6 C5 (2001), an dem Motor, ABS und Airbag geantwortet haben. Alle anderen Adapter und Schnittstellen sind nach ihrer Dokumentation gebaut, aber noch nicht am echten Auto getestet.

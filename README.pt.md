@@ -268,6 +268,7 @@ O que realmente foi experimentado com o Caruspex até agora, listado com honesti
 
 | Interface | Carro | Resultado |
 |---|---|---|
+| Cabo KKL (VAG 409.1) com FTDI FT232R | Audi A6 C5 Avant, 2001, 1.8T (AWT) | motor, ABS e airbag responderam, identificação e memória de falhas lidas ([#69](https://github.com/SenseiIssei/Caruspex/issues/69)); a busca por todas as centrais não encontrou nada na 0.24.0, corrigido na 0.25.0, mas ainda não confirmado no carro |
 | OBDLink com o chip STN2232 | nenhum, teste do adaptador sem carro | chip, firmware e comandos reconhecidos |
 | todos os outros adaptadores e interfaces | | ainda não testados num carro real |
 

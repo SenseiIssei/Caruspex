@@ -30,4 +30,4 @@ As interfaces CAN diretas (J2534, SLCAN, SocketCAN, PCAN, Kvaser) entregam ao Ca
 
 O **Teste do adaptador** pergunta ao adaptador pelos comandos de cada versão do ELM327, mede os tempos de resposta e diz com sinceridade o que isso significa: muitos adaptadores baratos informam versão 1.5 ou 2.1, mas só conhecem os comandos da 1.0. O Caruspex nunca escreve nada no adaptador.
 
-> Testado até agora: um OBDLink com o chip STN2232 passou no teste do adaptador, sem carro. Todos os outros adaptadores e interfaces foram feitos a partir da documentação deles, mas ainda não foram testados num carro de verdade.
+> Conferido até agora em hardware real: um OBDLink com o chip STN2232, sem carro, e um cabo KKL num Audi A6 C5 (2001), em que motor, ABS e airbag responderam. Todos os outros adaptadores e interfaces foram feitos a partir da documentação deles, mas ainda não foram testados num carro de verdade.

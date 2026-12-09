@@ -268,6 +268,7 @@ Caruspex ile şimdiye kadar gerçekten denenenler, dürüstçe listelendi. Geri 
 
 | Arayüz | Araç | Sonuç |
 |---|---|---|
+| FTDI FT232R'li KKL kablosu (VAG 409.1) | Audi A6 C5 Avant, 2001, 1.8T (AWT) | motor, ABS ve hava yastığı yanıt verdi, kimlik bilgisi ve arıza hafızası okundu ([#69](https://github.com/SenseiIssei/Caruspex/issues/69)); tüm kontrol ünitelerini arama 0.24.0'da hiçbir şey bulamadı, 0.25.0'da düzeltildi ama araçta henüz doğrulanmadı |
 | STN2232 çipli OBDLink | yok, araçsız adaptör testi | çip, yazılım ve komutlar tanındı |
 | diğer tüm adaptörler ve arayüzler | | henüz gerçek bir araçta test edilmedi |
 

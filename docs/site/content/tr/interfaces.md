@@ -30,4 +30,4 @@ Ham CAN arayüzleri (J2534, SLCAN, SocketCAN, PCAN, Kvaser) Caruspex'e çıplak 
 
 **Adaptör testi**, adaptöre her ELM327 sürümünün komutlarını sorar, yanıt sürelerini ölçer ve bundan ne çıktığını dürüstçe söyler: birçok ucuz adaptör 1.5 veya 2.1 sürümünü bildirir ama yalnızca 1.0'ın komutlarını bilir. Caruspex adaptöre asla bir şey yazmaz.
 
-> Şimdiye kadar test edilen: STN2232 çipli bir OBDLink adaptör testini geçti, araç olmadan. Diğer tüm adaptörler ve arayüzler belgelerine göre geliştirildi ama henüz gerçek bir araçta test edilmedi.
+> Gerçek donanımda şimdiye kadar kontrol edilenler: araç olmadan STN2232 çipli bir OBDLink ve bir Audi A6 C5'te (2001) bir KKL kablosu; motor, ABS ve hava yastığı yanıt verdi. Diğer tüm adaptörler ve arayüzler belgelerine göre geliştirildi ama henüz gerçek bir araçta test edilmedi.

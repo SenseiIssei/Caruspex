@@ -30,4 +30,4 @@ Surowe interfejsy CAN (J2534, SLCAN, SocketCAN, PCAN, Kvaser) dają Caruspex go�
 
 **Test adaptera** pyta adapter o polecenia każdej wersji ELM327, mierzy czasy odpowiedzi i uczciwie mówi, co z tego wynika: wiele tanich adapterów podaje wersję 1.5 lub 2.1, a zna tylko polecenia wersji 1.0. Caruspex nigdy nic nie zapisuje w adapterze.
 
-> Przetestowano do tej pory: OBDLink z układem STN2232 przeszedł test adaptera, bez samochodu. Wszystkie pozostałe adaptery i interfejsy są zbudowane według ich dokumentacji, ale nie zostały jeszcze przetestowane na prawdziwym aucie.
+> Na prawdziwym sprzęcie sprawdzono do tej pory: OBDLink z układem STN2232, bez samochodu, oraz kabel KKL w Audi A6 C5 (2001), w którym odpowiedziały silnik, ABS i poduszki powietrzne. Wszystkie pozostałe adaptery i interfejsy są zbudowane według ich dokumentacji, ale nie zostały jeszcze przetestowane na prawdziwym aucie.
