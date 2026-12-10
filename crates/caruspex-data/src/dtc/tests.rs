@@ -177,8 +177,8 @@ fn brand_tables_never_hide_the_generic_meaning() {
 fn mazda_only_takes_over_the_ford_codes_it_really_shares() {
     let _lang = german();
     assert!(lookup_dtc("P1000", "Mazda").known);
-    assert!(lookup_dtc("P1131", "Ford").known);
-    assert!(!lookup_dtc("P1131", "Mazda").known);
+    assert!(lookup_dtc("P1400", "Ford").known);
+    assert!(!lookup_dtc("P1400", "Mazda").known);
 }
 
 #[test]
@@ -616,6 +616,25 @@ fn porsche_and_jaguar_land_rover_have_their_own_codes() {
     assert!(!lookup_dtc("P1767", "Audi").known);
     assert!(!lookup_dtc("C1198", "Porsche").known);
     assert!(lookup_dtc("C1198", "Audi").known);
+}
+
+#[test]
+fn suzuki_saab_and_isuzu_have_their_own_codes() {
+    let _lang = english();
+    assert_eq!(brand_family("Suzuki"), "SUZUKI");
+    assert_eq!(brand_family("SAAB"), "SAAB");
+    assert_eq!(brand_family("Isuzu"), "ISUZU");
+    let airbag = lookup_dtc("B1378", "Suzuki");
+    assert_eq!(
+        airbag.text,
+        "Driver side airbag circuit resistance - too high"
+    );
+    assert!(airbag.single_source);
+    assert!(!lookup_dtc("P1340", "Isuzu").single_source);
+    // Nothing is taken over from GM.
+    assert!(lookup_dtc("P1000", "Chevrolet").known);
+    assert!(!lookup_dtc("P1000", "Isuzu").known);
+    assert!(!lookup_dtc("P1000", "Saab").known);
 }
 
 #[test]

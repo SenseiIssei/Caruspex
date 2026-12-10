@@ -2,7 +2,9 @@
 # format and the source statement. One row per family and code.
 # family;code;part;args;fault;form;severity;system;detail;tier;source
 VAG;B1000;Driver airbag circuit resistance;;;-;high;airbag;airbag;confirmed;11011377,11013855
-VAG;B100B;Driver seat side airbag circuit;;;-;high;airbag;airbag;single;10247497
+VAG;B1004;Passenger head airbag circuit;;;-;high;airbag;airbag;single;10247136
+VAG;B100A;Passenger seat side airbag circuit;;;-;high;airbag;airbag;single;10247497,11002141
+VAG;B100B;Driver seat side airbag circuit;;;-;high;airbag;airbag;confirmed;10236358,10247497
 VAG;B1016;Passenger airbag off indicator lamp;;;-;high;airbag;airbag;confirmed;10155417,11030709
 VAG;B1017;Side crash sensor driver side;;;-;high;airbag;airbag;single;10236624,10243952
 VAG;B1018;Rear side crash sensor driver side;;;-;high;airbag;airbag;single;10236624,10243952
@@ -14,118 +16,286 @@ VAG;B101D;Passenger seat belt buckle switch;;;-;high;airbag;airbag;single;102401
 VAG;B1022;Passenger seat occupant detection;;missing calibration;-;high;airbag;airbag;confirmed;10185273,11001515,11002880,11005833
 VAG;B1036;Side crash sensor passenger side;;;-;high;airbag;airbag;single;10236624,10243952
 VAG;B103E;Fuel level sensor %1;1;;-;low;fuel;;confirmed;10190092,11005860,11017669,11018967
+VAG;B1048;Telephone microphone;;;-;low;body;;single;10176037,10201548
 VAG;B1053;Telephone antenna %1;1;;-;low;body;;single;10159328,10160374
 VAG;B1054;GPS antenna;;;-;low;body;;single;10253286,11005934
 VAG;B1058;Fuel level sensor %1;2;;-;low;fuel;;confirmed;10190092,11005860,11017669,11018967
-VAG;B107A;Parking sensor supply voltage;;;-;low;body;;single;10238183
-VAG;B107B;Rear parking sensors;;;-;low;body;;confirmed;10172763,10178567
+VAG;B105F;GPS antenna;;;-;low;body;;single;10133476
+VAG;B107A;Parking sensor supply voltage;;;-;low;body;;confirmed;10185279,10249157
+VAG;B107B;Rear parking sensors;;;-;low;body;;single;10172763,10178567
+VAG;B1089;HVAC rear outlet temperature sensor;;;-;low;climate;;single;10250338
 VAG;B108C;HVAC air mix door left;;;-;low;climate;;single;10247516
 VAG;B108D;HVAC air mix door right;;;-;low;climate;;confirmed;10169963,10247516,10174527,10182069
 VAG;B1090;HVAC defrost door;;;-;low;climate;;single;10247516
 VAG;B1092;HVAC recirculation door;;;-;low;climate;;confirmed;10161278,10247516
+VAG;B109E;A/C compressor running-in not done;;;-;low;body;;single;10125829,10237703
+VAG;B10A9;A/C compressor control;;;-;low;body;;single;10120314
 VAG;B10AB;A/C refrigerant pressure;;too low;-;low;climate;;single;10215228
 VAG;B10AE;A/C refrigerant pressure sensor %1;A;;-;low;climate;;single;10217329,10240550
+VAG;B10B7;HVAC air flow door;;;-;low;climate;;single;10247516
 VAG;B10C9;HVAC side vent door left;;;-;low;climate;;single;10247516
 VAG;B10CA;HVAC side vent door right;;;-;low;climate;;single;10247516
+VAG;B10D0;Coolant circulation pump;;;-;low;climate;;single;10128197,10128286
 VAG;B10D9;HVAC footwell door left;;;-;low;climate;;single;10247516
 VAG;B10F0;A/C compressor switched off by the engine control unit;;;-;low;climate;;single;10144626,10150655
-VAG;B10F4;Satellite radio antenna;;;-;low;body;;single;10119954
+VAG;B10F4;Satellite radio antenna;;;-;low;body;;confirmed;10119954,10133476
 VAG;B10F8;Front left centre parking sensor;;;-;low;body;;single;10249230
 VAG;B10F9;Front right centre parking sensor;;;-;low;body;;single;10225453
 VAG;B10FA;Right front parking sensor;;;-;low;body;;single;10249230
-VAG;B10FC;Front parking sensors;;;-;low;body;;confirmed;10172763,10178567
+VAG;B10FC;Front parking sensors;;;-;low;body;;single;10172763,10178567
+VAG;B113E;Tailgate closing aid motor;;;-;low;body;;single;10201747,10250560
+VAG;B1148;Ignition switch on/start position;;;-;low;body;;single;10235530,10241485
+VAG;B1154;Cruise control switch on the steering wheel;;;-;low;body;;single;10252932
+VAG;B1162;Parking lock switch at the selector lever;;;-;medium;chassis;;single;10128288,10171808
+VAG;B1168;Steering angle sensor module;;;-;medium;steering;;confirmed;10199929,10227808
 VAG;B1169;HVAC rear air mix door left;;;-;low;climate;;single;10247516
 VAG;B116A;HVAC rear air mix door right;;;-;low;climate;;single;10247516
+VAG;B11AE;A/C compressor control valve;;;-;low;climate;;single;10214782,10220390
+VAG;B11AF;HVAC fresh air door;;;-;low;climate;;single;10161278,10163840
 VAG;B11B3;High voltage battery disconnect igniter;;;-;high;airbag;airbag;confirmed;11017846,11017870,11031840,11017837
+VAG;B11D5;Coolant circulation pump supply voltage;;;-;low;climate;;single;10128197,10128286
+VAG;B11E1;Night vision system video line %1;1;;-;medium;body;;single;10186558,10209274
+VAG;B11E2;Night vision system video line %1;2;;-;medium;body;;single;10186558,10209274
 VAG;B11E9;Left rear turn signal;;;-;low;body;;single;10211146
+VAG;B1203;Microphone %1 driver side;1;;-;low;body;;single;11009394
+VAG;B1204;Microphone %1 driver side;2;;-;low;body;;single;11009394
+VAG;B1205;Microphone %1 driver side;3;;-;low;body;;single;11009394
+VAG;B1206;Microphone %1 passenger side;1;;-;low;body;;single;11009394
+VAG;B1207;Microphone %1 passenger side;2;;-;low;body;;single;11009394
+VAG;B1208;Microphone %1 passenger side;3;;-;low;body;;single;11009394
+VAG;B120A;Power tailgate motor %1 Hall sensor;2;;-;low;body;;single;10247134,10249217
+VAG;B120E;Driver airbag release valve circuit;;;-;high;airbag;airbag;single;10245681,11011266
+VAG;B1211;Power tailgate motor %1 Hall sensor;1;;-;low;body;;single;10247134,10249217
 VAG;B1217;Left headlamp low beam;;;-;low;body;;single;10118314
 VAG;B1225;Occupant classification system sensor mat;;;-;high;airbag;airbag;confirmed;10185273,11002180
+VAG;B122B;Central locking motors;;;-;low;body;;single;10238174,10250561
 VAG;B122D;Central locking unit;;;-;low;body;;confirmed;10168644,10176752,10201954
+VAG;B1261;Windscreen washer pump;;;-;low;body;;single;10216043
 VAG;B126A;Headlamp switch;;;-;low;body;;confirmed;10215584,11005980,11007281
+VAG;B126C;Navigation map database;;;-;low;body;;confirmed;10120831,10171820
+VAG;B127C;Surround view camera front;;;-;medium;body;;single;10181431,10210531
+VAG;B127D;Surround view camera rear;;;-;medium;body;;single;10161281
+VAG;B127E;Surround view camera left;;;-;medium;body;;single;10161281
+VAG;B127F;Surround view camera right;;;-;medium;body;;single;10161281
+VAG;B1298;Display unit %1 touch feedback;2;;-;low;body;;single;10165369,10172758
+VAG;B129B;Microphone %1;1;;-;low;body;;single;10185283,10185284
+VAG;B12C2;Left tail lamp;;;-;low;body;;single;10211146
+VAG;B12C3;Right brake lamp;;;-;low;body;;single;10211146
+VAG;B12C6;High-mounted brake lamp;;;-;low;body;;confirmed;10242975,10251661
+VAG;B12CB;Left reversing lamp;;;-;low;body;;single;10201520,10203720
+VAG;B12CC;Right reversing lamp;;;-;low;body;;single;10201520,10203720
+VAG;B12E0;Tailgate closing aid motor;;;-;low;body;;single;10201747,10250560
+VAG;B12EC;Left daytime running and position lamp LED module;;;-;low;body;;single;10128195
+VAG;B12ED;Right daytime running and position lamp LED module;;;-;low;body;;single;10128195
 VAG;B12F1;Passenger airbag on indicator lamp;;;-;high;airbag;airbag;confirmed;10155417,11030709
+VAG;B1303;Power tailgate control unit;;;-;low;body;;single;10244483
 VAG;B1304;Left front belt tensioner control module;;;-;high;airbag;airbag;confirmed;10165302,10228822,10236625,10242954
 VAG;B1305;Right front belt tensioner control module;;;-;high;airbag;airbag;confirmed;10165302,10228822,10236625,10242954
+VAG;B1318;HVAC rear temperature control;;;-;low;climate;;single;10209450
 VAG;B131D;Alarm siren;;supply voltage circuit low;-;low;body;;single;10209975,10226807,10252291,11000693
+VAG;B132E;Inside door handle switch;;;-;low;body;;single;10156498
+VAG;B132F;Outside door handle switch;;;-;low;body;;single;10156498
+VAG;B1334;Right brake and turn signal lamp;;;-;low;body;;single;10211146
+VAG;B1351;Lumbar support height adjustment motor;;;-;low;body;;single;11007391
+VAG;B1390;Windscreen wiper motor driver side;;;-;low;body;;single;10173867
+VAG;B13B9;Infotainment control unit video line;;;-;low;body;;single;10163431,10173866
+VAG;B13BC;Multi-collision brake;;;-;medium;brakes;;single;10166733,10201505
+VAG;B1401;Display unit %1 mechanism;1;;-;low;body;;single;10226740,10235751
+VAG;B143C;Engine start/stop button;;;-;low;body;;confirmed;10133319,10181437,10183726
 VAG;B1455;Steering wheel heater temperature sensor;;;-;low;body;;single;10165319,10171210,10230827
+VAG;B146C;Tailgate closed sensor;;;-;low;body;;single;10145661,10155736
 VAG;B1476;Left front door handle touch sensor;;;-;low;body;;single;10246286,11029630
 VAG;B1477;Right front door handle touch sensor;;;-;low;body;;single;10246286,11029630
-VAG;B1479;Remote key %1 battery weak;1;;-;low;body;;single;10120701,10119948
+VAG;B1479;Remote key %1;1;;-;low;body;;confirmed;10120701,11005822
+VAG;B147A;Remote key %1;2;;-;low;body;;confirmed;11005822,11015742
 VAG;B1487;Power window control;;;-;low;body;;confirmed;10190098,10217331,10238917,11015324
+VAG;B1488;A/C clutch;;;-;low;climate;;single;10165367
+VAG;B14A8;Steering column adjustment control module;;;-;low;body;;single;10188262,10195060
 VAG;B14BF;Steering column height adjustment motor;;;-;low;body;;single;10188262,10195060
 VAG;B14FF;Child lock motor;;;-;low;body;;confirmed;10164486,10176752,10193929,10168644
+VAG;B1513;Passenger airbag indicator lamp lighting;;;-;high;airbag;airbag;confirmed;10155417,11030709
 VAG;B1533;Telephone antenna %1;2;;-;low;body;;single;10159328,10160374
+VAG;B1538;Steering wheel heater;;;-;low;body;;confirmed;10153137,10159809
+VAG;B1546;Seat belt feeder;;;-;low;body;;single;10145652
+VAG;B1581;High voltage heater control module;;;-;medium;climate;;confirmed;10238197,11005944
+VAG;B159B;Control unit commissioning not completed;;;-;medium;airbag;airbag;confirmed;10236625,10242954
 VAG;B15EC;Parking sensor supply voltage;;;-;low;body;;single;10249230
+VAG;B168A;High voltage heater;;;-;medium;climate;;single;11005944
 VAG;B16A1;Refrigerant shut-off valve;;;-;low;climate;;single;10241851,11018072
+VAG;B16A2;A/C refrigerant pressure for cooling;;;-;low;climate;;confirmed;10185276,10249232
+VAG;B16A3;A/C refrigerant pressure for heating;;;-;low;climate;;single;10249232
 VAG;B16D4;Left tail lamp %1;1;;-;low;body;;confirmed;10187587,10199220
 VAG;B16D5;Left tail lamp %1;2;;-;low;body;;confirmed;10187587,10199220,10211146
 VAG;B16D6;Right tail lamp %1;1;;-;low;body;;confirmed;10187587,10199220
 VAG;B16D7;Right tail lamp %1;2;;-;low;body;;confirmed;10187587,10199220,10211146
+VAG;B16F8;Rear spoiler motor %1;1;;-;low;body;;confirmed;10204731,10209108
+VAG;B170A;Control unit configuration;;;-;low;body;;single;10164514,10188599
 VAG;B173D;HVAC footwell door right;;;-;low;climate;;single;10247516
+VAG;B1744;Multifunction display;;;-;low;body;;single;10241438,11002158
+VAG;B174A;HVAC left centre indirect vent motor;;;-;low;climate;;single;10247516
+VAG;B174E;HVAC rear left air flow motor;;;-;low;climate;;single;10247516
+VAG;B174F;HVAC rear right air flow motor;;;-;low;climate;;single;10247516
+VAG;B1765;Active noise cancelling;;;-;low;body;;single;11020979
+VAG;B1779;Child lock indicator lamp;;;-;low;body;;single;11007242,11009942
 VAG;B17B8;Steering wheel hand detection;;;-;medium;chassis;;single;10200042,10202112,10210943,10215417
-VAG;B18AC;Rear spoiler motor %1;1;;-;low;body;;single;10201856,10237575
+VAG;B1827;Turn signal lamp feedback;;implausible signal;-;low;body;;single;10171347,10172757
+VAG;B184C;Vehicle diagnosis protection unlocked;;;-;info;body;;single;10218982
+VAG;B187A;Automatic park function cancelled;;;-;low;body;;single;10248185,10248657
+VAG;B18AC;Rear spoiler motor %1;1;;-;low;body;;confirmed;10201856,10204731,10209108
+VAG;B18B0;Vehicle key management data inconsistent;;;-;low;body;;single;10218982
 VAG;B18BD;Emergency call antenna %1;1;;-;low;body;;single;10155732
 VAG;B18BE;Emergency call antenna %1;2;;-;low;body;;single;10155732
+VAG;B1915;Online services restricted;;;-;low;body;;single;10241459
 VAG;B1916;Emergency call backup battery;;;-;low;body;;confirmed;10171984,10178195,10202140,10218981
+VAG;B192E;Charge port door %1 light;1;;-;low;body;;single;11005978
+VAG;B194B;Charge port door %1 light;2;;-;low;body;;single;11005978
 VAG;B197A;B-pillar crash sensor driver side;;;-;high;airbag;airbag;single;10236624,10243952
 VAG;B197B;B-pillar crash sensor passenger side;;;-;high;airbag;airbag;single;10236624,10243952
+VAG;B1A06;Digital audio bus (A2B);;;-;low;body;;single;10186565
+VAG;B1A7B;High voltage system isolation fault;;;-;high;hybrid;hv_isolation;single;11028183,11029293
+VAG;B1A88;Charge port door %1 actuator;2;;-;medium;hybrid;;single;10242972
+VAG;B1A89;Charge port %1 LED module;2;;-;medium;hybrid;;single;10242972
+VAG;B1A8A;Charge port door %1 actuator;1;;-;medium;hybrid;;confirmed;10242972,11005978
+VAG;B1A8F;Charge port %1 LED module;1;;-;medium;hybrid;;single;10242972
+VAG;B1A99;Bluetooth antenna;;;-;low;body;;single;10231573,10253280
+VAG;B1B68;Head up display;;;-;low;body;;single;10250563,11005922
 VAG;B2000;Control unit electronics;;;-;medium;body;;confirmed;10239526,10056882,10122149,10118359
 VAG;B2001;Control unit software missing or faulty;;;-;medium;body;;single;10144651
 VAG;B2005;Control unit data set missing or invalid;;;-;medium;body;;confirmed;10124762,10144651
+VAG;B200D;Control unit internal communication;;;-;medium;body;;single;10243662
 VAG;B200F;Control unit electronics;;;-;medium;body;;confirmed;10161281,10202975,10238183,11002152
-VAG;B2012;Control unit data set missing or invalid;;;-;medium;body;;single;10144651
+VAG;B2012;Control unit data set missing or invalid;;;-;medium;body;;single;10252009
+VAG;B2017;Control unit locked;;;-;medium;body;;single;10245531,10247138
+VAG;B201C;System voltage;;implausible signal;-;medium;body;;single;10235530,10241485
+VAG;B2034;Control unit temperature;;over temperature;-;medium;body;;single;11028497
+VAG;B239C;Microphone %1;2;;-;low;body;;single;10185283,10185284
 VAG;C100C;Electric parking brake switch;;;-;medium;brakes;;confirmed;10168781,10191826,11012193,10169688
+VAG;C100D;Left park brake motor;;;-;medium;brakes;;single;10161707
+VAG;C100E;Right park brake motor;;;-;medium;brakes;;single;10161707
+VAG;C1020;Yaw rate sensor;;;-;medium;brakes;;single;10163426
+VAG;C1022;Lateral acceleration sensor;;;-;medium;brakes;;single;10163426
+VAG;C1031;Ride height control pressure sensor;;;-;medium;chassis;;confirmed;10143584,10200047
+VAG;C1033;Ride height sensor supply voltage right;;;-;medium;chassis;;single;10210178
 VAG;C1034;Left front ride height sensor;;;-;medium;chassis;;single;10170258
 VAG;C1035;Right front ride height sensor;;;-;medium;chassis;;single;10170258
+VAG;C1037;Ride height sensor rear right;;;-;medium;chassis;;single;10201162,10210178
 VAG;C103B;Air suspension solenoid valve;;;-;medium;chassis;;single;10200046,10200068,10201970,10203801
 VAG;C1040;Active damping control front left;;;-;medium;chassis;;single;10176750
 VAG;C1041;Active damping control front right;;;-;medium;chassis;;single;10176750
 VAG;C1042;Active damping control rear left;;;-;medium;chassis;;single;10176750
 VAG;C1043;Active damping control rear right;;;-;medium;chassis;;single;10176750
-VAG;C1047;Air suspension solenoid valve;;;-;medium;chassis;;single;10200046,10200068,10201970,10203801
+VAG;C1047;Air suspension solenoid valve;;;-;medium;chassis;;confirmed;10159167,10200046,10200068
+VAG;C1048;Ride height sensor;;;-;medium;chassis;;single;10159167,10161854
 VAG;C1050;Left front tire pressure sensor;;;-;low;chassis;;single;10252458
 VAG;C1051;Right front tire pressure sensor;;;-;low;chassis;;single;10252458
 VAG;C1052;Left rear tire pressure sensor;;;-;low;chassis;;single;10252458
 VAG;C1053;Right rear tire pressure sensor;;;-;low;chassis;;single;10252458
 VAG;C10AC;Steering end stops;;not learned;-;medium;steering;;single;10121340
 VAG;C10BC;Left park brake actuator;;implausible signal;-;medium;brakes;;confirmed;10188277,10203037,10204110
-VAG;C10BD;Right park brake actuator;;;-;medium;brakes;;single;10204110
+VAG;C10BD;Right park brake actuator;;;-;medium;brakes;;confirmed;10204110,10209248
+VAG;C10CA;Control unit in limp home mode;;;-;medium;body;;single;10242977
 VAG;C10E1;Park brake actuator positions do not match;;;-;medium;brakes;;single;10204110
+VAG;C10EF;Headlamp signature light;;;-;low;body;;single;10206218
 VAG;C1103;Adaptive cruise control sensor;;misaligned;-;low;chassis;;confirmed;10220397,10227178,10228840,10230994
+VAG;C1107;Camera image signal line;;;-;medium;body;;single;10252009
 VAG;C110B;Adaptive cruise control sensor;;view blocked;-;low;chassis;;single;10122564
-VAG;C1112;All-wheel drive clutch pump;;;-;low;chassis;;single;10118340
+VAG;C110E;Steering motor position sensor;;;-;medium;steering;;single;10133249
+VAG;C1112;All-wheel drive clutch pump;;;-;low;chassis;;confirmed;10118340,10133226
 VAG;C1113;All-wheel drive clutch;;;-;low;chassis;;single;11005885
 VAG;C1114;Lane change assist module %1;1;view blocked;-;low;chassis;;confirmed;10226448,10118359,10191824,10191825
 VAG;C1115;Lane change assist module %1;2;;-;low;chassis;;confirmed;10124014,10226448,10118359,10119961
-VAG;C115E;Inertial sensors;;;-;medium;steering;;single;11005898,11007237
-VAG;C118D;Air suspension compressor;;;-;medium;chassis;;confirmed;10253745,11015758,11016527,11027353
+VAG;C1116;Lane change assist indicator in the driver door mirror;;;-;low;body;;single;10127854
+VAG;C1117;Lane change assist indicator in the passenger door mirror;;;-;low;body;;single;10127854
+VAG;C1131;Engine mount %1;1;;-;medium;chassis;;confirmed;10195035,10213164,10253250
+VAG;C1132;Engine mount %1;2;;-;medium;chassis;;confirmed;10195035,10253250
+VAG;C1133;Engine mount control module;;;-;medium;chassis;;single;11034758
+VAG;C1146;Tyre pressure monitoring system;;;-;medium;chassis;;single;10227808
+VAG;C1147;Left front air spring;;;-;medium;chassis;;single;10173851
+VAG;C1148;Right front air spring;;;-;medium;chassis;;single;10173851
+VAG;C115A;All-wheel drive clutch pump;;;-;medium;chassis;;single;10133226
+VAG;C115C;Active steering control unit;;;-;medium;steering;;single;10133249
+VAG;C115E;Inertial sensors;;;-;medium;steering;;confirmed;10253919,11011260
+VAG;C118D;Air suspension compressor;;;-;medium;chassis;;single;10253745,11015758
 VAG;C1198;Low beam;;;-;low;body;;confirmed;10171821,10198671,10202111,10202113
-VAG;C1199;High beam;;;-;low;body;;single;10171821,10172757
+VAG;C1199;High beam;;;-;low;body;;single;10155416
 VAG;C119C;Headlamp fan %1;1;;-;low;body;;single;10174771,10182333,10201964
 VAG;C119D;Headlamp fan %1;2;;-;low;body;;single;10174771,10182333,10201964
-VAG;C11A4;Turn signal lamp;;;-;low;body;;single;10171821,10172757
-VAG;C11AF;Air suspension leaking;;;-;medium;chassis;;single;10173851
+VAG;C11A4;Turn signal lamp;;;-;low;body;;single;10164487
+VAG;C11AF;Air suspension leaking;;;-;medium;chassis;;confirmed;10173851,10197896
+VAG;C11B5;Loading height button %1;A;;-;medium;chassis;;confirmed;10176688,10178180
+VAG;C11B6;Loading height button %1;B;;-;medium;chassis;;confirmed;10176688,10178180
+VAG;C11C6;Air suspension quick fill valve;;;-;medium;chassis;;single;10203221
+VAG;C11DF;Rear wheel steering rack position;;;-;medium;steering;;single;10227811,10238356
+VAG;C11E2;Front axle ride height;;;-;medium;chassis;;single;10173851
+VAG;C11EA;Roof rack sensor;;;-;low;body;;single;10233528
 VAG;C1239;Tyre pressure sensor positions not determined;;;-;low;chassis;;single;10186629,10188140,10190017,10243661
 VAG;C123A;Daytime running and side lamp;;;-;low;body;;single;10171821,10172757
+VAG;C123B;Daytime running and side lamp;;;-;low;body;;confirmed;10213118,10233265
 VAG;C123E;Brake booster;;;-;medium;brakes;;single;10154831,10161868
 VAG;C1246;Electric parking brake switch;;;-;medium;brakes;;confirmed;10191826,11012193,10201986,10226994
 VAG;C1260;Air suspension compressor;;;-;medium;chassis;;confirmed;10165628,10208435,10210026
+VAG;C1283;Laser high beam;;;-;low;body;;confirmed;10185231,10204964
+VAG;C1296;Active roll stabilisation control module;;fault;-;medium;chassis;;single;10159178,10178141
 VAG;C1298;Active stabiliser bar;;;-;medium;chassis;;single;10204111,10227010,10245059
-VAG;C12B3;Front camera;;;-;low;chassis;;single;11002152
+VAG;C12AA;Side radar sensor;;view blocked;-;medium;body;;single;10254043,11002938
+VAG;C12AE;Surround view camera front video line;;;-;medium;body;;single;10181431,10210531
+VAG;C12AF;Surround view camera rear video line;;;-;medium;body;;single;10181431,10210531
+VAG;C12B0;Surround view camera left video line;;;-;medium;body;;single;10181431,10210531
+VAG;C12B1;Surround view camera right video line;;;-;medium;body;;single;10181431,10210531
+VAG;C12B3;Front camera;;;-;low;chassis;;single;10155418
+VAG;C12BF;Radar sensor calibration;;;-;medium;body;;confirmed;10158691,10172766,10197970
 VAG;C12D5;Driver assistance control module;;;-;low;chassis;;confirmed;10238183,10246435,11002152,11016723
+VAG;C12D7;Emergency assist;;;-;low;body;;single;10189531
 VAG;C12E2;Right park brake actuator;;implausible signal;-;medium;brakes;;confirmed;10188277,10203037,10204110
+VAG;C12EB;Adaptive cruise control laser scanner;;;-;medium;body;;confirmed;10155721,10156504,10161669
 VAG;C12F0;Power steering assistance;;fault;-;medium;steering;;single;10173230,10182125
+VAG;C1349;Air spring additional volume %1 valve %2;2|1;;-;medium;chassis;;single;10191827,10202086
+VAG;C134B;Air spring additional volume %1 valve %2;2|2;;-;medium;chassis;;single;10191827,10202086
 VAG;C135D;Power steering assistance;;too low;-;medium;steering;;single;10173230,10182125
+VAG;C1399;Brake pad bedding mode active;;;-;medium;brakes;;single;10198161,10199490
 VAG;P101E;Engine speed limited because of high temperature;;;-;medium;cooling;;single;11002175,11009401
+VAG;P1025;Fuel pressure regulator %1;1;mechanical fault;-;medium;fuel;fuel_pressure;single;10212129,10222093
+VAG;P1032;NOx sensor;;too high;-;medium;exhaust;nox_sensor;single;10128400
 VAG;P103A;Too much fuel in the engine oil;;;-;medium;lubrication;oil_pressure;confirmed;10190094,10233327,10215549,10232261
-VAG;P1093;Fuel trim 2 bank %1;1;fault;-;medium;fuel;fuel_trim;single;10025965
-VAG;P10EF;Cooling fan %1;1;;-;medium;cooling;;single;10144626,10150655
+VAG;P1093;Fuel trim 2 bank %1;1;fault;-;medium;fuel;fuel_trim;confirmed;10025965,10241328
+VAG;P10EF;Cooling fan %1;1;;-;medium;cooling;;confirmed;10178435,10251663
+VAG;P10F3;Starter/generator enable signal;;implausible signal;-;medium;hybrid;;single;10201494
+VAG;P10F5;High voltage battery total voltage;;short to ground;-;high;hybrid;hv_isolation;single;11011299
+VAG;P1197;O2 sensor heater;;circuit;-;medium;exhaust;o2_up;single;10124950
+VAG;P11D8;Camshaft adjuster outlet B cylinder %1;3;range/performance;-;medium;timing;vvt;single;10232262
+VAG;P11DE;Camshaft adjuster outlet B cylinder %1;6;range/performance;-;medium;timing;vvt;confirmed;10222096,10232262
 VAG;P1297;Charge air path between turbocharger and throttle - pressure loss;;;-;medium;turbo;underboost;single;10032265
-VAG;P14AB;Exhaust flap control unit;;mechanical fault;-;medium;exhaust;;single;10179449,10201971
+VAG;P130A;Cylinder switched off because of misfire;;;-;high;ignition;misfire;single;10238577,10124417
+VAG;P1322;Knock/combustion vibration sensor %1;3;too high;-;medium;engine;;single;10144583
+VAG;P1324;Knock/combustion vibration sensor %1;4;too high;-;medium;engine;;single;10144583
+VAG;P1388;Engine control unit throttle monitoring;;internal fault;-;high;engine;ecu_internal;single;10021438
+VAG;P139B;Engine coolant level;;too low;-;medium;cooling;;single;10249232
+VAG;P1423;Secondary air injection system;;too low;-;medium;exhaust;secondary_air;single;10017746
+VAG;P148D;EVAP leak detection pump;;implausible signal;-;low;evap;;confirmed;10211687,10236992,10251622
+VAG;P14AB;Exhaust flap control unit;;mechanical fault;-;medium;exhaust;;confirmed;10164027,10179449
+VAG;P150A;Engine off timer;;performance;-;medium;engine;;single;10156134,10157740
+VAG;P1572;Left engine mount solenoid valve;;short to ground;-;medium;chassis;;confirmed;10218947,10238195
+VAG;P1573;Left engine mount solenoid valve;;open;-;medium;chassis;;single;10218947
+VAG;P1576;Right engine mount solenoid valve;;short to ground;-;medium;chassis;;confirmed;10218947,10238195
+VAG;P1577;Right engine mount solenoid valve;;open;-;medium;chassis;;single;10218947
+VAG;P15A5;Engine oil level;;implausible signal;-;medium;engine;;confirmed;10168575,10176413
 VAG;P15AA;Engine oil pressure;;too low;-;medium;lubrication;oil_pressure;single;10176128,10182394,10182020,10186649
+VAG;P1609;Crash shut-off triggered;;;-;high;security;immobilizer;single;11032212
+VAG;P160A;Steering lock control module;;internal fault;-;high;security;immobilizer;single;11009360
+VAG;P1612;Engine control module;;Software incompatibility;:;medium;engine;;single;10150806
+VAG;P164B;Engine oil pressure switch;;fault;-;medium;engine;;single;10122279,10122528
+VAG;P164D;Switch for reduced engine oil pressure;;fault;-;medium;engine;;confirmed;10123891,10118390
+VAG;P167E;Automatic restart takes too long;;;-;medium;engine;;single;10168576
 VAG;P169A;Control unit still in factory or transport mode;;;-;low;network;;confirmed;10122174,10208481,10214842
+VAG;P16D4;Torque limited because of pre-ignition;;;-;medium;engine;;single;11002114
+VAG;P1701;Transmission control module locked;;;-;high;transmission;trans_general;confirmed;10250416,11011311
+VAG;P1703;Control unit restarted itself (reset);;;-;high;transmission;trans_general;confirmed;10226501,10170257
 VAG;P171F;Input/turbine shaft speed sensor %1;2;implausible signal;-;high;transmission;trans_sensor;single;10118306
-VAG;P1724;Immobiliser signal;;short to ground;-;high;security;immobilizer;confirmed;10122456,10123581
+VAG;P1724;Immobiliser signal;;short to ground;-;high;security;immobilizer;confirmed;10122802,10123981,10123916,10123581
+VAG;P1735;Clutch position sensor %1;A;circuit;-;high;transmission;trans_sensor;single;10171334
+VAG;P1736;Clutch position sensor %1;B;circuit;-;high;transmission;trans_sensor;single;10171334
 VAG;P1740;Clutch temperature monitoring;;;-;high;transmission;trans_sensor;single;10118341
+VAG;P1749;Transmission control module coding;;fault;-;high;transmission;trans_general;single;10122536
 VAG;P174A;Valve %1 in sub-gearbox %2;3|1;circuit;-;high;transmission;trans_solenoid;single;10118341
 VAG;P174B;Valve %1 in sub-gearbox %2;4|1;circuit;-;high;transmission;trans_solenoid;single;10122686
 VAG;P174C;Valve %1 in sub-gearbox %2;2|1;circuit;-;high;transmission;trans_solenoid;single;10118341
@@ -136,126 +306,288 @@ VAG;P175D;Clutch %1 opens unintentionally;1;;-;high;transmission;trans_general;c
 VAG;P175E;Clutch %1 closes unintentionally;1;;-;high;transmission;trans_general;confirmed;10243948,10251625
 VAG;P176E;Clutch %1 opens unintentionally;2;;-;high;transmission;trans_general;confirmed;10243948,10251625
 VAG;P176F;Clutch %1 closes unintentionally;2;;-;high;transmission;trans_general;confirmed;10243948,10251625
+VAG;P178E;Function restricted because of high temperature;;;-;medium;hybrid;;single;11005978
 VAG;P179C;Transmission main pressure valve;;circuit;-;high;transmission;trans_solenoid;single;10118341
 VAG;P179D;Clutch cooling oil valve;;circuit;-;high;transmission;trans_solenoid;single;10118341
 VAG;P179E;Transmission range sensor %1;A;circuit;-;high;transmission;trans_sensor;single;10118306
 VAG;P179F;Transmission range sensor %1;A;;-;high;transmission;trans_sensor;single;10118306
 VAG;P17D8;Torque limited because of high clutch temperature;;;-;high;transmission;trans_sensor;single;10118341
 VAG;P17E1;Gear actuator %1 mechanical fault;2;;-;high;transmission;trans_general;single;10123579,10210651
+VAG;P17E6;Selector lever position sensor;;implausible signal;-;high;transmission;trans_sensor;confirmed;10199214,11005874
+VAG;P17ED;Selector lever unlock button;;stuck;-;medium;transmission;;single;10155711
 VAG;P17F4;Parking lock solenoid;;short to ground;-;high;transmission;trans_general;single;10164215,10167126
 VAG;P17F5;Parking lock solenoid;;open;-;high;transmission;trans_general;single;10164215,10167126
 VAG;P17F6;Parking lock solenoid;;circuit;-;high;transmission;trans_general;single;10164215,10167126
+VAG;P17F9;Parking lock (park pawl) system;;mechanical fault;-;high;transmission;trans_general;single;10202584,10242932
+VAG;P181C;Gear recognition sensor;;implausible signal;-;high;transmission;trans_sensor;single;10177403
+VAG;P181E;Gear recognition sensor;;range/performance;-;high;transmission;trans_sensor;single;10177403
+VAG;P1899;Clutch %1 function restricted;2;;-;high;transmission;trans_general;single;10243948
+VAG;P18CB;Parking lock button;;implausible signal;-;medium;transmission;;confirmed;10199214,11005874
 VAG;P18F1;Wheel speeds do not match;;;-;high;transmission;trans_general;single;10227033,10230846
+VAG;P191B;Cooling fan control module %1;1;implausible signal;-;medium;cooling;;single;10178435
 VAG;P191F;Brake booster pressure sensor;;circuit;-;medium;brakes;;single;10201936
+VAG;P1923;Fault stored in engine control unit %1;2;;-;medium;engine;;single;10124487,10121293
+VAG;P1924;Engine control unit pin coding;;implausible signal;-;medium;engine;;single;11033374
 VAG;P1950;Cooling fan %1;1;stuck;-;medium;cooling;;single;10144626,10150655
-VAG;P1A7B;Cooling fan control module %1;1;;-;medium;cooling;;confirmed;11031054,11032178
+VAG;P19F8;%1 volt electrical system;48;fault;-;medium;charging;battery_low;single;11011248
+VAG;P1A08;Battery charger %1 fuse;1;open;-;medium;hybrid;;single;10253291
+VAG;P1A0F;Battery charger %1 fuse;2;open;-;medium;hybrid;;single;10253291
+VAG;P1A15;Battery charger %1 function restricted;2;;-;medium;hybrid;;single;11005978
+VAG;P1A16;Battery charger %1 fuse;3;open;-;medium;hybrid;;single;10253291
+VAG;P1A5B;Clutch cooling oil valve;;missing calibration;-;medium;transmission;;single;10236588,10245620
+VAG;P1A7B;Cooling fan control module %1;1;;-;medium;cooling;;single;11031054,11032178
+VAG;P1B1C;Engine coolant pump;;mechanical fault;-;medium;cooling;;single;10120743,10118301
+VAG;P1BB4;Cylinder head temperature;;too low;-;medium;cooling;;confirmed;10230953,11008405
+VAG;P1BEF;High voltage battery heater control module;;fault;-;high;hybrid;hybrid_battery;single;10238197
 VAG;P1C98;Transmission electric actuator;;stuck;-;high;transmission;trans_general;single;11002175,11009401
+VAG;P1CA7;High voltage battery disconnect igniter;;fault;-;high;hybrid;hybrid_battery;single;11011299
+VAG;P1CA8;High voltage battery disconnect igniter;;circuit;-;high;hybrid;hybrid_battery;single;11011299
+VAG;P1CAC;High voltage battery disconnect igniter fired;;;-;high;hybrid;hybrid_battery;single;11011299
+VAG;P1CF2;Torque vectoring clutch wear limit reached;;;-;medium;chassis;;single;11005885
+VAG;P1CF4;Charge port connector lock;;stuck;-;medium;hybrid;;single;11005954
+VAG;P1CF7;Torque vectoring clutch wear value;;implausible signal;-;medium;chassis;;single;11002895,11005885
 VAG;P1D2D;Dog clutch;;;-;high;transmission;trans_general;single;11002175,11009401
 VAG;P1D2E;Dog clutch;;performance;-;high;transmission;trans_general;single;11002175,11009401
 VAG;P1D45;Clutch %1 disengagement time performance/too slow;2;;-;high;transmission;trans_general;single;11002175,11009401
+VAG;P1D6C;%1 volt battery;12;fault;-;medium;charging;battery_low;confirmed;10203590,11009932
+VAG;P1D6E;Battery charger module %1;1;fault;-;medium;hybrid;;single;11005829
+VAG;P301B;Exhaust flap position sensor;;implausible signal;-;medium;exhaust;;single;10172965,10186948
+VAG;P3043;Fuel pump %1;A;mechanical fault;-;high;fuel;fuel_pump;confirmed;10122333,10188208
+VAG;P3044;Fuel pump %1;A;shorted;-;high;fuel;fuel_pump;single;10231848
+VAG;P3073;Fuel pump %1;A;circuit;-;high;fuel;fuel_pump;single;10145787
+VAG;P3081;Engine coolant temperature;;too low;-;medium;cooling;;single;10172596,10173842
+VAG;P30A0;DC link capacitor not discharged;;;-;high;hybrid;hybrid_system;single;11005973
 VAG;P310B;Low pressure fuel supply control - pressure out of tolerance;;;-;medium;fuel;fuel_pressure;confirmed;10033329,10034344
+VAG;P310E;EGR cooler bypass valve;;implausible signal;-;medium;exhaust;;single;10125577
+VAG;P31C5;Battery charger coolant inlet temperature;;too high;-;medium;hybrid;;single;10232090
+VAG;P31CB;Immediate charging button;;stuck closed;-;low;body;;single;10210138
+VAG;P31CD;Charge port door %1 lock;A;fault;-;medium;hybrid;;single;11035582
+VAG;P31D1;Charge port %1 temperature sensor;A;circuit;-;medium;hybrid;;single;11005978
+VAG;P31D2;Charge port temperature;;too high;-;medium;hybrid;;single;10252103
+VAG;P31EA;Battery charger module %1;2;fault;-;medium;hybrid;;single;10213870,10121165
+VAG;P33E3;Charge port communication;;fault;-;medium;hybrid;;confirmed;11002956,11005978,11011289
+VAG;P33E5;DC quick charger communication;;fault;-;medium;hybrid;;single;11005978
 VAG;P33E8;Charge port connector lock;;mechanical fault;-;medium;hybrid;;single;10210076,10239491,10248660
+VAG;P33EC;Charging plug in charge port %1;A;circuit;-;medium;hybrid;;single;10210138
 VAG;U1011;System voltage;;too low;-;low;network;;confirmed;10124513,10122339,10124506,10122288
-VAG;U1013;Control unit configuration;;fault;-;low;network;;single;11011379
+VAG;U1012;System voltage;;too high;-;medium;network;;single;10239526
+VAG;U1013;Control unit configuration;;fault;-;low;network;;confirmed;10177408,11011379
+VAG;U1014;Control unit configuration;;fault;-;medium;network;;single;10168730,10174553
 VAG;U101D;Power steering control module;;Lost communication;:;low;network;;single;10122552
+VAG;U1031;FlexRay data bus synchronisation;;fault;-;high;network;can_bus;confirmed;10185657,10215227
 VAG;U1045;Lane change assist module %1;1;Lost communication;:;low;network;;single;11005982
-VAG;U1054;Entertainment control module - front;;Lost communication;:;low;network;;single;10168781,10169688
-VAG;U10B8;Local data bus;;;-;low;network;;single;10168781,10169688
+VAG;U104C;Rear camera control module;;Lost communication;:;low;network;lost_comm;single;10127798,10176018
+VAG;U1054;Entertainment control module - front;;Lost communication;:;low;network;;single;10253268
+VAG;U1076;Local data bus %1;2;circuit;-;medium;network;can_bus;single;10247135
+VAG;U10A3;Windscreen wiper module;;Lost communication;:;low;network;lost_comm;single;10251663
+VAG;U10B8;Local data bus;;;-;low;network;;single;11007239
 VAG;U10BA;Local data bus;;no signal;-;low;network;;confirmed;10144605,11005982
+VAG;U10C0;Instrument cluster display;;Lost communication;:;low;network;lost_comm;single;10197903
 VAG;U10CA;Optical data bus (MOST);;intermittent;-;low;network;;single;10168781,10169688
 VAG;U10CC;Optical data bus (MOST);;intermittent;-;low;network;;single;10123613
-VAG;U10CF;Optical data bus (MOST);;intermittent;-;low;network;;confirmed;10163431,10173866
+VAG;U10CF;Optical data bus (MOST);;intermittent;-;low;network;;single;10163431,10173866
+VAG;U10DA;Control unit configuration;;fault;-;medium;network;;single;10242955,10249160
 VAG;U10E2;Front display interface module;;Lost communication;:;low;network;lost_comm;single;10168781,10169688
+VAG;U10F3;Alarm siren;;Lost communication;:;low;network;lost_comm;confirmed;10247135,10251663
+VAG;U10FA;Local data bus in single wire mode;;;-;medium;network;can_bus;single;11007239
+VAG;U10FC;Sensor data bus;;fault;-;medium;network;can_bus;single;10249230
 VAG;U1101;Component protection active;;;-;medium;security;;confirmed;10180967,11005898,11018995,11022642
+VAG;U1103;Control unit still in factory or transport mode;;;-;info;body;;single;10202626,10208906
 VAG;U1105;Control unit still in factory or transport mode;;;-;low;network;;confirmed;10118296,10118326,10119310,10118297
 VAG;U110B;Headlamp switch;;Lost communication;:;low;network;;confirmed;10215584,11005980,11007281
+VAG;U110E;Control unit configuration;;implausible signal;-;medium;network;;single;11005956
+VAG;U1110;Function restricted by a communication fault;;;-;medium;network;;confirmed;10123668,10180151,10186557
 VAG;U1111;Data bus message missing;;;-;low;network;;confirmed;10170257,10144605
-VAG;U1118;Control unit data set missing or invalid;;;-;low;network;;single;11005898,11007237
+VAG;U1115;Component protection key not set up;;;-;medium;security;;single;10159811
+VAG;U1118;Control unit data set missing or invalid;;;-;low;network;;single;11011260
 VAG;U1121;Data bus message missing;;;-;low;network;;confirmed;10186684,10208625,11005980,11007281
-VAG;U1122;Data bus message implausible;;;-;low;network;;single;10202207,10212112
+VAG;U1122;Data bus message implausible;;;-;low;network;;confirmed;10202207,10249151,11035766
 VAG;U1123;Data bus reports an error value;;;-;low;network;;confirmed;10118314,10202112,10202207,10215593
+VAG;U1139;Battery charger control module %1;A;Lost communication;:;medium;hybrid;;single;10210137
+VAG;U1152;Power tailgate control unit;;Lost communication;:;low;network;lost_comm;single;11029794
 VAG;U11B0;FlexRay data bus;;;-;low;network;;single;10167126
-VAG;U1405;Ignition switch on/start position;;implausible signal;-;low;network;;single;10227033,10230846
+VAG;U11B9;Volume control;;Lost communication;:;low;network;lost_comm;confirmed;10165559,10250808
+VAG;U121C;Drive motor %1 control module;A;Lost communication;:;high;hybrid;hybrid_system;single;10191577
+VAG;U1228;Driver door control module;;Invalid data received;:;medium;network;invalid_data;single;10165551,10165816
+VAG;U122C;Ethernet data bus;;Lost communication;:;medium;network;can_bus;single;10191043,10222110
+VAG;U1273;HVAC fresh air door;;Lost communication;:;low;climate;;single;10222262
+VAG;U1277;HVAC rear recirculation door;;Lost communication;:;low;climate;;single;10222262
+VAG;U12B8;ABS control module;;Invalid data received;:;medium;network;invalid_data;single;10171809,10199928
+VAG;U131C;Head up display;;Lost communication;:;low;network;lost_comm;confirmed;10202217,10228770
+VAG;U1329;Light and sunlight sensor;;Invalid data received;:;medium;network;invalid_data;single;10117779
+VAG;U13D5;Steering assistance for directional stability restricted;;;-;medium;steering;;confirmed;10232754,10240146
+VAG;U13EB;Emergency call module in flight mode;;;-;low;body;;confirmed;10208481,10231077
+VAG;U1405;Ignition switch on/start position;;implausible signal;-;low;network;;confirmed;10191577,10227033,10235530
+VAG;U1421;Telematic control module;;Lost communication;:;low;network;lost_comm;confirmed;10191043,10208481,11009387
+VAG;U1506;Local data bus %1;5;Lost communication;:;medium;network;can_bus;single;10218947
+VAG;U150C;Local data bus %1;11;Lost communication;:;medium;network;can_bus;single;10218947
+VAG;U153E;Emergency call module finds no mobile network;;;-;low;body;;confirmed;10211914,11009387
+VAG;U156C;Ethernet data bus at the gateway;;Lost communication;:;medium;network;can_bus;single;10186565
+VAG;U15AD;DC charging station incompatible;;;-;medium;hybrid;;single;11005978
+VAG;U15B5;DC charging station not active;;;-;medium;hybrid;;single;11005978
+VAG;U15BF;Smart charging communication;;fault;-;medium;hybrid;;single;11005978
 VAG;U160F;Component protection active;;;-;medium;security;;single;11005982
+VAG;U163D;Infotainment Android module;;Lost communication;:;low;network;lost_comm;single;11027862,11039618
+VAG;U163F;High voltage battery;;Lost communication;:;high;hybrid;hybrid_battery;single;10233762
+VAG;U1642;Telematic control module;;Lost communication;:;low;network;lost_comm;single;10191043,10222110
+VAG;U1643;Rear camera control module;;Lost communication;:;low;network;lost_comm;single;10236649
+VAG;U1661;Infotainment application server %1;1;internal fault;-;low;network;lost_comm;single;10251656,11009970
+VAG;U1662;Infotainment application server %1;2;internal fault;-;low;network;lost_comm;single;10251656,11009970
+VAG;U173E;Function restricted by an implausible message;;;-;medium;network;;confirmed;10244512,11021371
+VAG;U1785;Emergency call module software;;fault;-;low;body;;single;10250805,11005931
+VAG;U183A;Head up display;;fault;-;medium;network;;single;11012473
+VAG;U19FF;Mains connection does not meet the standard;;;-;medium;hybrid;;single;11005829
 VAG;U1A29;Climate control function restricted;;;-;low;climate;;confirmed;11003189,11009576,11009622,11020943
 VAG;U1A2A;Climate control function restricted;;;-;low;climate;;confirmed;11003189,11009576,11009622,11020943
+MERCEDES;B1044;Steering wheel heater and hand detection control unit;;;-;low;body;;single;11036191
+MERCEDES;B105C;HVAC recirculation door;;;-;low;climate;;single;10177546,10228818
+MERCEDES;B106F;HVAC rear blower %1 controller;L;;-;low;climate;;single;11039079
+MERCEDES;B1070;HVAC rear blower %1 controller;R;;-;low;climate;;single;11039079
+MERCEDES;B112F;HVAC front blower controller;;;-;low;climate;;single;10135839
+MERCEDES;B1136;HVAC door motor reference run;;fault;-;low;climate;;single;10177546,10228818
+MERCEDES;B11C1;Auxiliary battery;;;-;medium;charging;battery_low;confirmed;10135969,10135631
+MERCEDES;B129B;Camera cover control unit;;;-;low;body;;single;10135636
+MERCEDES;B129C;Telematic control module;;fault;-;low;body;;confirmed;10213054,10244837,11005337
+MERCEDES;B1341;Radio;;;-;low;body;;single;10164801
+MERCEDES;B150B;Engine start conditions of the body builder module not met;;;-;medium;body;;single;10135614
 MERCEDES;B15BF;Control unit still in factory or transport mode;;;-;low;body;;single;11030291
+MERCEDES;B15CE;Telematics unit not registered with the server;;;-;low;body;;confirmed;11031582,11040038
+MERCEDES;B1616;%1 volt power supply;12;;-;medium;charging;battery_low;single;11021802
+MERCEDES;B16A6;Battery terminal clamp;;;-;medium;charging;battery_low;single;10172703
+MERCEDES;B16AC;Telematics unit SIM card configuration;;;-;low;body;;confirmed;10164819,11030159
+MERCEDES;B1783;LED headlamp control module;;;-;low;body;;confirmed;10205224,11032701
+MERCEDES;B17ED;Low beam power too low;;;-;low;body;;single;11040066,11040238
 MERCEDES;B1800;Soft top actuator motor;;;-;low;body;;single;10240167,10240162,10251109
 MERCEDES;B1832;%1 volt electrical system;48;;-;medium;charging;battery_low;single;10222468
 MERCEDES;B1833;%1 volt battery;48;;-;medium;charging;battery_low;confirmed;10222468,11023103,11023194
 MERCEDES;B1849;Sunroof motor;;;-;low;body;;single;11031867,11032874
+MERCEDES;B188C;Power tailgate motor;;;-;low;body;;single;11029960,11035018
 MERCEDES;B1962;Soft top actuator motor;;;-;low;body;;single;10240162
 MERCEDES;B1963;Soft top actuator motor;;;-;low;body;;single;10240162
 MERCEDES;B19B3;Antenna %1;1;;-;low;body;;single;11006699
 MERCEDES;B19B4;Antenna %1;2;;-;low;body;;single;11006699
 MERCEDES;B19B5;Antenna %1;3;;-;low;body;;single;11006699
 MERCEDES;B19B6;Antenna %1;4;;-;low;body;;single;11006699
+MERCEDES;B19C8;Control unit software tampering detected;;;-;low;body;;single;10174332,11011767
+MERCEDES;B1B38;Passenger seat side impulse airbag circuit;;;-;high;airbag;airbag;single;11034536
+MERCEDES;B1D03;Digital headlamp light control;;;-;low;body;;single;11040066,11040238
+MERCEDES;B1D91;Driver assistance control module;;;-;medium;body;;single;11029088
 MERCEDES;B1E75;Roof roller blind;;;-;low;body;;single;11031867,11032874
 MERCEDES;B1E76;Steering wheel hand detection;;;-;medium;steering;;single;11012806
+MERCEDES;B1E77;Hand detection control unit ground connection;;;-;low;body;;single;11012806,11018204
 MERCEDES;B1E91;Roof roller blind;;;-;low;body;;single;11032874
 MERCEDES;B1F1F;Steering wheel hand detection;;;-;medium;steering;;single;11012806
+MERCEDES;B1F7E;Head restraint tilt adjustment;;;-;low;body;;single;11032885
+MERCEDES;B1F99;Entertainment control module - front;;;-;low;body;;single;10155130
+MERCEDES;B1FBB;Head restraint tilt switch;;;-;low;body;;single;11032885
 MERCEDES;B1FCB;%1 volt battery;12;;-;medium;charging;battery_low;single;11000615
+MERCEDES;B2105;%1 volt battery;12;;-;medium;charging;battery_low;single;10158238
 MERCEDES;B214B;Quiescent current switch;;;-;medium;charging;;single;10151955,10153994
 MERCEDES;B214F;Quiescent current switch;;;-;medium;charging;;single;10151955,10153994
+MERCEDES;B221A;Seat heater control module;;;-;low;body;;single;10207206
 MERCEDES;B2232;Parking sensor control unit;;;-;low;body;;confirmed;10176662,11012789
+MERCEDES;B227D;Control unit watchdog;;;-;low;body;;single;10174332
 MERCEDES;B2286;Control unit calibration;;;-;low;body;;single;10240162
+MERCEDES;B238A;Control unit fan %1;2;;-;low;body;;single;10219254
 MERCEDES;B23AA;Left park brake actuator;;;-;medium;brakes;;single;11019637
 MERCEDES;B23AB;Right park brake actuator;;;-;medium;brakes;;single;11019637
+MERCEDES;B23D1;Brake calliper;;;-;medium;brakes;;single;11019637
+MERCEDES;B2722;Control unit not locked;;;-;high;airbag;airbag;single;10162184
 MERCEDES;C100B;Electric parking brake;;;-;medium;brakes;;single;11019637
+MERCEDES;C1015;Active roll stabilisation control module;;;-;medium;chassis;;single;11028692
+MERCEDES;C1016;Time synchronisation on the data bus;;;-;medium;brakes;;single;11030291
+MERCEDES;C1100;Front radar sensor;;;-;medium;brakes;;confirmed;11034188,11037729
+MERCEDES;C1101;Side radar sensor;;;-;medium;brakes;;single;10191267
+MERCEDES;C1125;Rear wheel steering control unit;;;-;medium;steering;;single;10207196
 MERCEDES;C1140;Steering wheel angle sensor;;;-;medium;steering;;single;605159
+MERCEDES;C1288;Roll stabilisation pressure control;;;-;medium;chassis;;single;11028677
 MERCEDES;C1401;ABS pump motor;;;-;high;brakes;abs_unit;single;10028624
+MERCEDES;C1606;Electric power steering motor;;;-;medium;steering;;single;10158258
 MERCEDES;C2205;Steering wheel angle sensor;;;-;medium;steering;;confirmed;11022055,11029091
 MERCEDES;P1000;Roll stabilisation oil pressure front axle;;too low;-;medium;chassis;;single;10167502
 MERCEDES;P1002;Roll stabilisation oil pressure rear axle;;too low;-;medium;chassis;;single;10167502
 MERCEDES;P12E9;Battery charger coupler lock;;stuck closed;-;medium;hybrid;;single;10144079
-MERCEDES;P13C2;Active exhaust valve %1;1;;-;medium;exhaust;;single;11028531
 MERCEDES;P13DF;Reductant system bank %1;1;;-;medium;exhaust;;single;11030626
+MERCEDES;P13E6;Fuel tank suction jet pump;;fault;-;medium;fuel;;single;11013179
 MERCEDES;P13E8;Battery charger coupler lock;;stuck open;-;medium;hybrid;;single;10144079
 MERCEDES;P13E9;Battery charger coupler lock;;stuck closed;-;medium;hybrid;;single;10144079
 MERCEDES;P1404;Active exhaust valve %1;2;;-;medium;exhaust;;single;11028531
 MERCEDES;P1462;Low fuel pressure and temperature sensor;;;-;medium;fuel;fuel_pressure;confirmed;10166708,10253706,11033163,10177566
 MERCEDES;P1463;Low fuel pressure and temperature sensor;;;-;medium;fuel;fuel_pressure;single;10253706
+MERCEDES;P1473;Transfer case clutch adaptation;;;-;high;transmission;trans_general;single;11000596,11005288
+MERCEDES;P1525;EVAP system large leak detected;;;-;low;evap;;single;10135700
 MERCEDES;P152B;Intake air system leak bank %1;1;;-;medium;intake;;single;11039096
 MERCEDES;P152C;Intake air system leak bank %1;2;;-;medium;intake;;confirmed;11038908,11039096
+MERCEDES;P1530;Left intake air flap;;;-;medium;intake;;confirmed;10213044,11022058
+MERCEDES;P1531;Right intake air flap;;;-;medium;intake;;single;10213044
+MERCEDES;P1547;High voltage interlock circuit;;fault;-;high;hybrid;hv_isolation;single;11025541,11026830
+MERCEDES;P1549;High voltage charging system overcurrent;;;-;critical;hybrid;hybrid_battery;single;11025534,11026052
+MERCEDES;P154A;High voltage system: crash detected at standstill;;;-;critical;hybrid;hybrid_battery;single;11025534,11026052
+MERCEDES;P154B;High voltage contactor stuck;;;-;critical;hybrid;hybrid_battery;confirmed;11018611,11025534,11026052
+MERCEDES;P15FF;Diesel particulate filter differential pressure sensor;;short to ground;-;medium;exhaust;dpf_sensor;single;10144091
 MERCEDES;P1606;Control unit electronics;;;-;medium;charging;;single;10167044
 MERCEDES;P1614;Control unit restarted itself (reset);;;-;medium;engine;;single;11022055
 MERCEDES;P1644;Control unit configuration;;fault;-;medium;engine;;confirmed;11006689,11012806
+MERCEDES;P164B;Variable valve lift system in limp home mode;;;-;medium;timing;vvt;single;11027678
+MERCEDES;P1704;Exhaust pressure line;;implausible signal;-;medium;exhaust;dpf_sensor;single;10144071
+MERCEDES;P1A21;Hybrid/EV battery system contactors;;;-;critical;hybrid;hybrid_battery;single;10151990
+MERCEDES;P1B9D;Pressure sensor at the filler pipe;;;-;high;hybrid;;single;10249543
+MERCEDES;P1C95;Front stabiliser bar direction valve;;;-;medium;chassis;;single;10167548
 MERCEDES;P1C9B;Active roll control module;;;-;medium;chassis;;single;10167548
 MERCEDES;P1C9C;Roll stabilisation oil pressure front axle;;too low;-;medium;chassis;;single;10167502
 MERCEDES;P1C9E;Roll stabilisation oil pressure rear axle;;too low;-;medium;chassis;;single;10167502
 MERCEDES;P1CA0;Control unit not initialised;;;-;medium;engine;;confirmed;11012806,11021800
 MERCEDES;P1CDF;Stop-start system;;;-;medium;engine;;single;10217149
 MERCEDES;P1CE2;Stop-start system;;;-;medium;engine;;single;10217149
+MERCEDES;P1CE5;Injector quantity adaptation - mixture too lean;;;-;medium;injection;injector_balance;single;10241534
+MERCEDES;P1CEF;Injector quantity adaptation at the upper limit;;;-;medium;injection;injector_balance;single;10241534
 MERCEDES;P1D05;Stop-start system;;;-;medium;engine;;single;10217149
+MERCEDES;P1D0B;DC/DC converter internal power supply;;fault;-;high;hybrid;;single;11021800
 MERCEDES;P3004;Reductant quality;;too low;-;medium;exhaust;;confirmed;11014728,11030629,11016429,11029273
 MERCEDES;P3009;Turbocharger/supercharger boost control %1 position;A;;-;medium;turbo;underboost;confirmed;11017561,11034409,11039067,11034408
 MERCEDES;P300A;Boost pressure;;too low;-;medium;turbo;underboost;confirmed;11017561,11034409,11039067,11034415
+MERCEDES;P300C;Mass or volume air flow sensor %1;A;;-;medium;intake;maf;single;10232325,11009855
 MERCEDES;P300D;Turbocharger/supercharger boost control %1 position;A;;-;medium;turbo;underboost;confirmed;11017561,11034409,11039067,11034408
 MERCEDES;U103E;FlexRay data bus;;;-;low;network;;single;11006595
 MERCEDES;U103F;Ethernet data bus;;;-;low;network;;single;11040066,11040236,11040238
+MERCEDES;U110D;Alarm siren;;Lost communication;:;low;network;lost_comm;single;10249537
+MERCEDES;U113E;Battery sensor;;Lost communication;:;low;network;lost_comm;single;10217161
 MERCEDES;U1160;Control unit keeps the data bus awake;;;-;low;network;;confirmed;10158251,10217159,11000615,11006595
 MERCEDES;U118A;Headlamp leveling control module;;Lost communication;:;low;network;;single;11032701
+MERCEDES;U11A6;Front radar sensor;;Lost communication;:;low;network;lost_comm;single;10155133
+MERCEDES;U1427;Entertainment control module - front;;Invalid data received;:;medium;network;invalid_data;confirmed;11032968,11039089
+MERCEDES;U1454;Ethanol sensor;;Invalid data received;:;medium;network;invalid_data;single;10135573,10135598
 MERCEDES;U160E;Control unit electronics;;;-;low;network;;single;11034188
 MERCEDES;U186B;Steering wheel hand detection;;Lost communication;:;medium;steering;;single;11012806
 FORD;B115A;Passenger seat heater;;;-;medium;body;;single;11040879
+FORD;B1300;Power door lock;;circuit;-;low;body;;single;630057
 FORD;B1310;Power door unlock;;circuit;-;low;body;;single;10008175
 FORD;B1446;Front wiper park switch;;circuit;-;medium;body;;single;610667
 FORD;B1485;Brake pedal switch;;circuit;-;medium;body;;single;620285
 FORD;B1676;Battery voltage;;range/performance;-;medium;charging;battery_low;confirmed;605332,622797
+FORD;B1834;Door unlock disarm output;;circuit;-;low;body;;confirmed;6091896,608800
+FORD;B1845;Ignition tamper switch;;fault;-;low;security;;single;6090251
 FORD;B1877;Driver seat belt pretensioner circuit resistance;;too high;-;high;airbag;airbag;confirmed;10002477,10004894
 FORD;B1881;Passenger seat belt pretensioner circuit resistance;;too high;-;high;airbag;airbag;confirmed;10002477,10004894
 FORD;B1932;Driver airbag circuit;;open;-;high;airbag;airbag;single;10003850
 FORD;B1994;Driver airbag circuit resistance;;too high;-;high;airbag;airbag;confirmed;621087,624925,630194,630529
 FORD;B1998;Passenger airbag circuit resistance;;too high;-;high;airbag;airbag;confirmed;619159,619162,619163,619312
 FORD;B2232;Driver airbag stage %1 circuit;2;open;-;high;airbag;airbag;single;10003850
-FORD;B2295;Passenger seat side airbag circuit;;fault;-;high;airbag;airbag;single;630134
+FORD;B2290;Occupant classification system;;fault;-;high;airbag;airbag;single;636155
+FORD;B2295;Seat side airbag circuit;;fault;-;high;airbag;airbag;confirmed;630134,635990
 FORD;B2296;Front impact severity sensor circuit;;fault;-;high;airbag;airbag;single;630134
+FORD;B2443;Powertrain performance code switch;;circuit;-;low;body;;single;610667
 FORD;B2477;Control unit configuration;;fault;-;medium;body;;single;10004921
+FORD;B2496;Panic alarm function;;fault;-;low;body;;single;630093
+FORD;B2519;High-mounted brake lamp;;circuit;-;low;body;;single;10002765
 FORD;B2607;Control unit configuration mismatch;;;-;medium;body;;confirmed;617973,620507
 FORD;B2721;Tailgate ajar output;;short to ground;-;low;body;;confirmed;10008187,10012960
 FORD;B2729;Seat cushion heater;;over temperature;-;low;body;;single;10003728
+FORD;B2731;Seat heater temperature difference too large;;;-;low;climate;;single;10003728
+FORD;B2785;Drive motor %1 inverter;A;fault;-;high;hybrid;ecu_internal;single;627683
 FORD;C1102;Lateral acceleration sensor;;circuit;-;medium;body;;single;605226
 FORD;C1222;Wheel speeds do not match;;;-;medium;brakes;wheel_speed;single;10007332
+FORD;C1268;Hydraulic brake booster motor relay %1;1;circuit;-;medium;brakes;;single;10054372
 FORD;C1277;Steering wheel angle sensor signals %1 and %2;1|2;circuit;-;medium;steering;;confirmed;10003857,10004050
 FORD;C1278;Steering wheel angle sensor signals %1 and %2;1|2;fault;-;medium;steering;;confirmed;10003857,10004050
 FORD;C1286;Brake booster mechanical fault;;;-;critical;brakes;;single;608770,6091866
@@ -264,6 +596,10 @@ FORD;C1288;Brake pressure sensor main input;;circuit;-;high;brakes;;confirmed;10
 FORD;C1289;Brake pressure sensor redundant input;;circuit;-;high;brakes;;confirmed;608467,10002473
 FORD;C1946;Driver seat track position sensor;;circuit;-;low;airbag;airbag;single;622831
 FORD;C1991;Control unit calibration;;fault;-;medium;brakes;;confirmed;636271,10008251
+FORD;C2778;Yaw and acceleration sensor cluster supply or data bus;;fault;-;medium;brakes;;single;636273
+FORD;P1106;Generator;;fault;-;medium;charging;alternator;single;630273
+FORD;P1211;Injection control pressure not as requested;;;-;high;injection;;single;607727
+FORD;P1237;Fuel pump control module;;;-;high;fuel;fuel_pump;single;619482
 FORD;P1246;Generator load input;;fault;-;medium;charging;alternator;confirmed;616567,10003742
 FORD;P1298;Injector driver module;;;-;medium;body;;confirmed;606490,10004845
 FORD;P1334;EGR throttle position sensor minimum stop;;performance;-;medium;egr;egr;single;10017912
@@ -271,10 +607,14 @@ FORD;P1407;EGR %1 flow;A;too low;-;medium;body;;single;630408
 FORD;P1518;Intake manifold runner bank %1;1;;-;medium;body;;confirmed;613689,636298,635968,613729
 FORD;P1519;Intake manifold runner bank %1;1;;-;medium;body;;single;613689,613729
 FORD;P1572;Brake pedal switch;;circuit;-;medium;brakes;brake_switch;single;617935
+FORD;P1636;Inductive signature chip communication;;fault;-;high;engine;ecu_internal;single;10053425
 FORD;P163F;Transmission ID block corrupted or not programmed;;;-;medium;transmission;;single;10119681
 FORD;P1729;Four wheel drive (4WD) low switch;;;-;medium;body;;single;620413
 FORD;P1900;Output shaft speed sensor;;intermittent;-;medium;body;;single;613034
 FORD;P1901;Input/turbine shaft speed sensor %1;A;intermittent;-;medium;body;;single;613034
+FORD;P1935;Brake switch and sensor signal;;;-;medium;brakes;brake_switch;single;10092369
+FORD;U1130;Fuel system message missing or implausible;;;-;low;network;invalid_data;single;10004091
+FORD;U1135;Ignition switch message missing or implausible;;;-;low;network;invalid_data;single;10004053
 FORD;U1262;SCP data bus;;fault;-;medium;network;can_bus;confirmed;10004053,10007391,10011174
 FORD;U2018;Side crash sensor communication;;fault;-;high;airbag;airbag;confirmed;616871,617964
 FORD;U2100;Control unit not initialised;;;-;medium;body;;confirmed;11025490,11034019
@@ -282,19 +622,28 @@ FORD;U2101;Control unit configuration mismatch;;;-;medium;body;;single;11025490
 MAZDA;B1030;Left front seat heater;;;-;low;body;;confirmed;10169514,10186811,10226889,10232285
 MAZDA;B1032;Right front seat heater;;;-;low;body;;confirmed;10226889,10232285,11013658,11033115
 MAZDA;B1082;HVAC air mix door right;;;-;low;body;;single;10251298,11012339
+MAZDA;B10A3;Left headlamp swivel module;;;-;low;body;;confirmed;11006897,11017483,11021396,11029238
 MAZDA;B10AD;Rain, light and humidity sensor;;;-;low;body;;confirmed;10164054,10166844,10169535
+MAZDA;B10D1;Door handle request switch %1;LF;;-;low;body;;single;10099443
+MAZDA;B10D3;Door handle request switch %1;RF;;-;low;body;;single;10099443
 MAZDA;B10E7;Stop-start system ignition relay;;;-;low;body;;confirmed;10098144,10105514,10076676,10145253
 MAZDA;B1126;Driver seat side airbag circuit;;;-;high;airbag;airbag;confirmed;10209787,10240372,11019093,10210917
 MAZDA;B1127;Passenger seat side airbag circuit;;;-;high;airbag;airbag;confirmed;10209787,10240372,11019093,10210917
+MAZDA;B112A;Ignition relay %1;2;;-;medium;engine;;confirmed;10176054,11016228
+MAZDA;B115E;Front camera;;;-;medium;chassis;;single;10203735
 MAZDA;B119F;Telephone antenna %1;1;;-;low;body;;confirmed;10171791,10177007,11003361,10174625
 MAZDA;B11C4;Tailgate lock switch;;;-;low;body;;confirmed;10194655,10206952,10218727
 MAZDA;B1252;Entertainment control module - front;;;-;low;network;lost_comm;confirmed;10171791,10177007,11026913,11029531
+MAZDA;B13D3;Remote key communication;;;-;low;security;;confirmed;10168139,10174691,11015003
 MAZDA;B144F;Power tailgate motor;;;-;low;body;;single;11036698
 MAZDA;B1451;Tailgate latch;;;-;low;body;;confirmed;10246140,11019096
 MAZDA;B1456;Tailgate latch;;;-;low;body;;confirmed;10246140,11019096
 MAZDA;B145D;Tailgate closing aid motor;;;-;low;body;;single;10222562
+MAZDA;B1495;LIN communication;;;-;low;network;can_bus;single;10213144
 MAZDA;B14F0;Front camera;;;-;low;body;;confirmed;10163327,10163828,10166849,10173249
 MAZDA;B1602;Key ID cannot be read;;;-;medium;security;immobilizer;single;10009107
+MAZDA;B1877;Front seat belt pretensioner circuit;;;-;high;airbag;airbag;confirmed;10004004,10002351,10006263,10016874
+MAZDA;B1881;Front seat belt pretensioner circuit;;;-;high;airbag;airbag;confirmed;10004004,10006263,10016874
 MAZDA;B1A03;Pedestrian alert control module;;;-;low;body;;single;11000675,11003225
 MAZDA;B1B36;Right front parking sensor;;;-;low;body;;single;10206958,10226895
 MAZDA;B1B38;Front right centre parking sensor;;;-;low;body;;single;10206958,10226895
@@ -303,19 +652,35 @@ MAZDA;B1B42;Front left centre parking sensor;;;-;low;body;;single;10206958,10226
 MAZDA;B2002;Control unit electronics;;;-;low;body;;confirmed;10182107,10189827
 MAZDA;B2278;Electric power steering torque sensor;;;-;medium;steering;;single;10098047,10098045
 MAZDA;C1001;Front camera;;;-;low;body;;confirmed;10105515,10076692,10091625,10118126
+MAZDA;C112A;Electric parking brake motor position;;;-;medium;chassis;;single;10099419
 MAZDA;C1A67;Front radar sensor;;;-;low;body;;confirmed;10110986,10098353,10098328,10099728
 MAZDA;C2005;Right park brake actuator;;;-;medium;steering;;single;10099419
 MAZDA;C2006;Left park brake actuator;;;-;medium;steering;;single;10099419
+MAZDA;P111A;Engine coolant temperature;;too high;-;high;cooling;overheat;confirmed;10101461,10174569
+MAZDA;P1131;O2 sensor does not switch, reports lean;;;-;medium;fuel;o2_up;single;634321
 MAZDA;P1260;Immobiliser system;;fault;-;high;security;immobilizer;confirmed;10009107,11015003
+MAZDA;P1285;Cylinder head temperature;;too high;-;high;cooling;overheat;single;10174564
+MAZDA;P1299;Cylinder head overheating protection active;;;-;high;cooling;overheat;single;10174564
 MAZDA;P130C;Engine pre-ignition above threshold;;;-;low;body;;single;10120379,10129350
+MAZDA;P143B;Backup battery voltage;;low;-;medium;charging;battery_low;single;11032023
+MAZDA;P1450;Fuel tank vacuum cannot be relieved;;;-;low;evap;evap_valve;single;10098141,10098142
+MAZDA;P1640;Fault stored in the AdBlue dosing control unit;;;-;medium;exhaust;adblue_dosing;single;10213183
 MAZDA;P1738;Automatic transmission internal fault;;;-;high;transmission;trans_general;confirmed;10097745,10098017
 MAZDA;P1794;Energy storage capacitor (i-ELOOP);;;-;low;body;;confirmed;10110992,10098008,10098002,10098029
+MAZDA;P1887;All-wheel drive control system wiring;;;-;medium;chassis;;single;10186908
+MAZDA;P1BC5;Integrated starter generator stator coil circuit %1;XYZ;;-;high;hybrid;;single;11019081
 MAZDA;U1A4B;Front radar sensor;;;-;low;body;;confirmed;10105653,10120383
+MAZDA;U2050;Remote control function not activated;;;-;low;network;;confirmed;10169510,10170823,10174575,10194778
+MAZDA;U2120;Front camera;;Lost communication;:;medium;network;lost_comm;confirmed;10164075,10174682
 MAZDA;U212D;Right headlamp unit;;Lost communication;:;low;network;lost_comm;confirmed;10171791,10177007,10174625,10177008
 MAZDA;U2145;Remote radio tuner;;Lost communication;:;low;network;lost_comm;confirmed;10218776,10226918,10254095,11014977
 MAZDA;U214F;Driver assistance control module;;Lost communication;:;low;network;lost_comm;single;11035598
+MAZDA;U2500;Front camera;;;-;medium;network;lost_comm;confirmed;10164075,10174682
+MAZDA;U2516;CAN communication;;fault;-;low;network;can_bus;single;10009107
 MAZDA;U2646;Power tailgate control unit;;;-;low;body;;confirmed;10246140,11019096
-TOYOTA;B1000;Centre airbag sensor assembly;;fault;-;high;airbag;airbag;confirmed;10132448,10150018,10159731
+MAZDA;U2701;Cockpit domain controller;;Lost communication;:;medium;network;lost_comm;single;11030624,11032016
+TOYOTA;B1000;Centre airbag sensor assembly;;fault;-;high;airbag;airbag;single;10132448,10150018
+TOYOTA;B1153;Seat position sensor;;;-;low;body;;single;10019646
 TOYOTA;B1423;A/C refrigerant pressure sensor %1;A;circuit;-;low;climate;;single;10185762
 TOYOTA;B1441;HVAC air mix door passenger side;;circuit;-;low;climate;;confirmed;10174925,10176693,10187252,10211788
 TOYOTA;B1442;HVAC recirculation door;;circuit;-;low;climate;;confirmed;10174925,10176693,10187252,10211788
@@ -332,20 +697,34 @@ TOYOTA;B1455;HVAC footwell and defrost door driver side;;circuit;-;low;climate;;
 TOYOTA;B1456;HVAC footwell and defrost door passenger side;;circuit;-;low;climate;;single;10211803
 TOYOTA;B1457;HVAC air distribution door driver side;;circuit;-;low;climate;;confirmed;10174925,10176693,10187252,10211803
 TOYOTA;B1458;HVAC air distribution door passenger side;;circuit;-;low;climate;;confirmed;10174925,10176693,10187252,10211803
+TOYOTA;B1476;A/C compressor inverter load;;fault;-;low;climate;;single;10132292
+TOYOTA;B1479;A/C compressor flow sensor;;circuit;-;low;climate;;confirmed;10132240,10132155,10132779
 TOYOTA;B1486;HVAC air distribution door driver side;;circuit;-;low;climate;;confirmed;10174925,10176693,10187252,10211803
 TOYOTA;B1487;HVAC air distribution door passenger side;;circuit;-;low;climate;;single;10211803
 TOYOTA;B1488;HVAC rear air mix door passenger side;;circuit;-;low;climate;;confirmed;10174925,10176693,10187252,10187278
 TOYOTA;B148A;HVAC rear footwell door driver side;;circuit;-;low;climate;;single;10211803
 TOYOTA;B148B;HVAC rear footwell door passenger side;;circuit;-;low;climate;;single;10211803
+TOYOTA;B14C0;Right front seat heater;;circuit;-;low;climate;;single;10181745
 TOYOTA;B14C1;Front seat heater;;circuit;-;low;body;;confirmed;10181745,10181773,10190451
+TOYOTA;B15A8;Telematic control module;;;-;low;body;;confirmed;10166368,10170192
 TOYOTA;B15CC;Emergency call backup battery;;;-;low;body;;single;10211805
+TOYOTA;B1826;Side airbag circuit;;open;-;high;airbag;airbag;single;10024310
 TOYOTA;B1861;Driver knee airbag squib circuit;;open;-;high;airbag;airbag;single;10155240
+TOYOTA;B1906;Front seat belt pretensioner circuit;;open;-;high;airbag;airbag;single;10032517
+TOYOTA;B2227;Power tailgate pulse sensors;;circuit;-;low;body;;single;10111182,10111565
 TOYOTA;B2250;Tailgate closing aid motor;;;-;low;body;;single;10115263
+TOYOTA;B2251;Tailgate closing aid switch;;fault;-;low;body;;single;10115263
+TOYOTA;B2414;Steering angle sensor module;;fault;-;medium;steering;;single;10003974
+TOYOTA;B279A;Theft deterrent system communication line;;stuck;-;low;body;;single;10116443
 TOYOTA;C1234;Yaw rate sensor;;;-;medium;brakes;;single;10005249
 TOYOTA;C1247;Brake pedal stroke sensor;;fault;-;high;brakes;;single;10132767,10132768
+TOYOTA;C1253;Brake booster pump motor runs too long;;;-;high;brakes;;single;10109482
+TOYOTA;C1391;Brake pressure accumulator leak;;;-;high;brakes;;single;10109482
 TOYOTA;C13A8;Electric parking brake;;;-;medium;chassis;;single;10153206
 TOYOTA;C13B0;Electric parking brake control unit;;fault;-;medium;brakes;;confirmed;10170739,10172860
 TOYOTA;C13F8;Rear axle disconnect;;performance;-;medium;chassis;;single;10163726,10170194,10181780
+TOYOTA;C1431;Brake pedal load switch;;stuck off;-;high;brakes;;single;10132067
+TOYOTA;C1735;Air suspension exhaust solenoid valve;;circuit;-;medium;chassis;;single;10016623,10016689
 TOYOTA;C1752;Ride height control compressor motor;;circuit;-;medium;chassis;;single;10164874
 TOYOTA;C1AB2;Blind spot indicator in the mirror;;short to ground;-;medium;chassis;;confirmed;10093114,10096922,10130008,10134268
 TOYOTA;C1AB3;Blind spot indicator in the mirror;;short to ground;-;medium;chassis;;confirmed;10093114,10096922,10130008,10134268
@@ -355,8 +734,12 @@ TOYOTA;C1AB6;Blind spot monitor master sensor;;;-;medium;chassis;;single;1016224
 TOYOTA;C1AB7;Blind spot monitor slave sensor;;;-;medium;chassis;;single;10162247
 TOYOTA;C1AC1;Blind spot monitor master sensor;;misaligned;-;medium;chassis;;confirmed;10162247,10171592
 TOYOTA;C1AC2;Blind spot monitor slave sensor;;misaligned;-;medium;chassis;;confirmed;10162247,10171592,11005150
+TOYOTA;P1055;Valve lift controller angle difference (control unit);;;-;medium;timing;vvt;single;10164873
 TOYOTA;P107A;Fuel rail pressure sensor %1;A;stuck;-;medium;fuel;;confirmed;10224120,10230364,10235244
 TOYOTA;P107B;Fuel rail pressure sensor %1;B;circuit range/performance;-;medium;fuel;fuel_pressure;single;10176696
+TOYOTA;P10A0;Valve lift controller angle difference (sensor);;;-;medium;timing;vvt;single;10164873
+TOYOTA;P117B;Direct injection fuel delivery;;performance;-;medium;fuel;;single;10240048,11005156
+TOYOTA;P119F;Bank %1 air-fuel ratio imbalance (direct injection);1;;-;medium;fuel;;single;10153203
 TOYOTA;P11EA;Bank %1 air-fuel ratio imbalance;1;;-;medium;fuel;;confirmed;10190467,11003598,11010094,11003582
 TOYOTA;P1235;High pressure fuel pump;;circuit;-;high;fuel;fuel_pressure;single;10133953
 TOYOTA;P125D;Fuel pump flow control valve;;stuck;-;medium;fuel;;confirmed;10096950,10179740,10140639,10142481
@@ -369,26 +752,31 @@ TOYOTA;P1450;Fuel tank pressure sensor;;stuck;-;medium;fuel;;confirmed;10240057,
 TOYOTA;P15AD;Active grille air shutter module %1;A;Lost communication;:;low;network;lost_comm;single;11005154,11010334,11012759
 TOYOTA;P1605;Rough idle;;;-;medium;engine;idle;confirmed;10132332,10143946
 TOYOTA;P162B;Battery monitor module;;Lost communication;:;low;network;lost_comm;confirmed;11005154,11010098,11010334,11012759
+TOYOTA;P1784;Transfer case limit switch and position switch do not agree;;;-;medium;transmission;;single;11027561
+TOYOTA;P17AC;Transfer case shift position;;;-;medium;transmission;;single;11027561
+TOYOTA;P1AC0;Hybrid/EV battery pack voltage variation;;;-;high;hybrid;hybrid_battery;single;10198152
 TOYOTA;P1BD3;Battery charger;;;-;high;hybrid;;single;10220227,10235243
 TOYOTA;P1C1B;Battery charger;;;-;high;hybrid;;confirmed;10220227,10234327,10235243
 TOYOTA;P1C5D;Drive motor %1 inverter;A;overcurrent;-;high;hybrid;;single;10173801,10173802
 TOYOTA;P1C5F;Generator motor inverter;;overcurrent;-;high;hybrid;;single;10173801,10173802
 TOYOTA;P1C80;High voltage system isolation fault;;;-;high;hybrid;;confirmed;10183289,10214334
 TOYOTA;P1C84;High voltage system;;shorted;-;high;hybrid;;single;10247795,10247796,10247819,10247820
+TOYOTA;P1CB7;Motor generator system voltage;;;-;high;hybrid;hybrid_system;single;10129964
 TOYOTA;P1CCC;DC/DC converter control module %1;A;internal fault;-;high;hybrid;;single;10188912
 TOYOTA;P1CE9;Battery charger %1 cooling system;A;no signal;-;high;hybrid;;single;10206537
 TOYOTA;P1DEF;Fuel cell stack;;performance;-;high;hybrid;;confirmed;10133646,10220144,10150003,10166030
 TOYOTA;P1F6C;Fuel cell air valve;;stuck;-;high;hybrid;;single;10241392,11015506,11016792
 TOYOTA;P1F6E;Fuel cell air valve;;stuck;-;high;hybrid;;single;10241392,11015506,11016792
+TOYOTA;P3004;High voltage circuit short during pre-charge;;;-;high;hybrid;hybrid_battery;single;10247795,10247796
 TOYOTA;P33CF;High voltage system isolation fault;;;-;high;hybrid;;single;10217807
 TOYOTA;U1174;Interior occupant detection sensor;;Lost communication;:;low;network;lost_comm;single;11018333,11019336,11021728
 HONDA;B1192;Battery sensor;;Lost communication;:;low;network;lost_comm;confirmed;10107035,10107322
 HONDA;B121E;Climate touch control panel;;Lost communication;:;low;network;lost_comm;single;10087966,10088181,10193300,10211619
 HONDA;B123F;Light and sunlight sensor;;fault;-;low;body;;single;10168043
-HONDA;B12C5;Engine start/stop button;;fault;-;medium;body;;confirmed;10184317,10184329,10184330,10184335
+HONDA;B12C5;Engine start/stop button;;fault;-;medium;body;;confirmed;10184317,10187548
 HONDA;B1403;Telematics unit GPS receiver;;fault;-;low;body;;single;10108380
 HONDA;B26AE;Horn circuit overloaded;;;-;low;body;;confirmed;10161249,10163182
-HONDA;B2A60;Multipurpose camera temperature;;too high;-;low;body;;confirmed;10115759,10118208
+HONDA;B2A60;Multipurpose camera temperature;;too high;-;low;body;;single;10115759,10118208
 HONDA;C1100;Electric parking brake;;;-;medium;brakes;;confirmed;11030078,11030186,11030677,11031274
 HONDA;C1110;Left park brake actuator;;;-;medium;brakes;;confirmed;11030078,11030186,11030677,11031274
 HONDA;C1120;Electric parking brake switch;;circuit;-;medium;brakes;;confirmed;10169497,10170234,10170236,10171023
@@ -422,49 +810,87 @@ HONDA;U128D;Wireless charging pad;;Lost communication;:;low;network;lost_comm;si
 HONDA;U1291;Relay control module;;Lost communication;:;low;network;lost_comm;single;10108761
 HONDA;U129D;Rear wheel steering control unit;;Lost communication;:;medium;network;lost_comm;confirmed;10134525,10136429,10142630
 HONDA;U12B7;Radar sensor local CAN bus;;fault;-;medium;network;can_bus;single;10115759
+NISSAN;B1022;Occupant classification system;;;-;high;airbag;airbag;single;10192455
+NISSAN;B1134;Driver seat side airbag circuit;;open;-;high;airbag;airbag;single;10020081
 NISSAN;B1136;Left front side airbag module;;short to ground;-;high;airbag;airbag;single;10017047
+NISSAN;B12A3;Fuel pump relay;;;-;high;fuel;fuel_pump;single;10186854
 NISSAN;B130B;Rear right speaker;;;-;low;body;;single;10213691
 NISSAN;B130C;Telematics unit not paired;;;-;low;body;;single;10130487,10130503,10134856
 NISSAN;B130D;Front right speaker;;;-;low;body;;single;10213691
 NISSAN;B130F;Front left speaker;;;-;low;body;;single;10213691
 NISSAN;B1311;Rear left speaker;;;-;low;body;;single;10213691
+NISSAN;B203C;Interior key antenna;;;-;low;security;;single;10185471
+NISSAN;B203D;Interior key antenna;;;-;low;security;;single;10185471
+NISSAN;B2070;Key registration not completed;;;-;low;security;;single;10176232,10188328
+NISSAN;B20C8;A/C compressor control valve;;;-;low;climate;ac;confirmed;10191951,10201219,10208942
+NISSAN;B210C;Starter control relay;;;-;medium;engine;;single;10055835,10192417
 NISSAN;B2190;Immobiliser antenna amplifier;;;-;high;security;immobilizer;single;10192508,10192511
-NISSAN;B2416;Power tailgate pinch sensor right;;;-;low;body;;single;10237561,10237592,10237593
-NISSAN;B2417;Power tailgate pinch sensor left;;;-;low;body;;single;10237561,10237592,10237593
-NISSAN;B2422;Power tailgate position sensor;;;-;low;body;;single;10222712
+NISSAN;B2416;Power tailgate pinch sensor right;;;-;low;body;;confirmed;10192783,10237561,10237592,10237593
+NISSAN;B2417;Power tailgate pinch sensor left;;;-;low;body;;confirmed;10192783,10237561,10237592,10237593
+NISSAN;B2422;Power tailgate position sensor;;;-;low;body;;confirmed;10192554,10222712
 NISSAN;B2426;Power tailgate left strut sensor;;;-;low;body;;confirmed;10192783,10222712
 NISSAN;B2427;Power tailgate right strut sensor;;;-;low;body;;confirmed;10192783,10222712
 NISSAN;B2428;Power tailgate control unit;;;-;low;body;;single;10211984
-NISSAN;B242A;Tailgate closing aid motor;;;-;low;body;;single;10222712
+NISSAN;B242A;Tailgate closing aid motor;;;-;low;body;;confirmed;10192783,10222712
 NISSAN;B2436;Power tailgate left strut motor;;;-;low;body;;confirmed;10222712,10237592
 NISSAN;B2437;Power tailgate right strut motor;;;-;low;body;;confirmed;10222712,10237561
 NISSAN;B24B7;HVAC recirculation door;;;-;low;climate;;single;10192487
 NISSAN;B24B9;HVAC air distribution door;;;-;low;climate;;single;10192487
 NISSAN;B24BB;HVAC air mix door;;;-;low;climate;;single;10192487
 NISSAN;B2604;Park/neutral position or clutch switch;;;-;medium;body;;single;10192643,10192644
+NISSAN;B2631;Sun load sensor;;;-;low;climate;;confirmed;10192269,10192432,10192719
+NISSAN;B26FE;Key system fault in the power distribution module;;;-;low;security;;single;10170014,10190214
 NISSAN;B2724;Parking sensor control unit;;fault;-;low;body;;confirmed;10183965,10218755
 NISSAN;B2740;Telematic control module;;;-;low;network;lost_comm;single;10197022,11013265
 NISSAN;B2744;Body control module;;;-;low;network;lost_comm;single;10197022,11013265
 NISSAN;B274D;Instrument panel control module;;;-;low;network;lost_comm;single;10197022,11013265
+NISSAN;B2773;Electric auxiliary heater circuit %1;1;;-;low;climate;;single;10192534
+NISSAN;B2774;Electric auxiliary heater circuit %1;2;;-;low;climate;;single;10192534
+NISSAN;B2840;Power delivery module;;internal fault;-;high;charging;;single;10192719
+NISSAN;B2902;Power delivery module;;;-;high;charging;;confirmed;10192432,10173556
+NISSAN;B29C1;Charging station signal;;;-;high;charging;;single;10192719
 NISSAN;B2E01;Emergency call backup battery;;;-;low;body;;single;10213153,10213685,10231084,10231426
+NISSAN;B2E1B;Automatic emergency call locked;;;-;low;network;;confirmed;10213155,10235697,11006969,10235777
 NISSAN;B2EF0;Emergency call backup battery;;;-;low;body;;single;10130487,10130503,10134856
+NISSAN;B2F70;Stop lamp switch;;;-;medium;brakes;brake_switch;single;11018807
 NISSAN;B2FE0;Emergency call backup battery;;;-;low;body;;single;10130487,10130503
+NISSAN;C1113;Yaw rate and acceleration sensor;;;-;medium;brakes;;single;10235783
 NISSAN;C1116;Stop lamp switch;;;-;medium;brakes;brake_switch;confirmed;10130482,10130483,10130498,10211983
+NISSAN;C111E;Yaw rate and acceleration sensor;;;-;medium;brakes;;single;10235783
+NISSAN;C111F;Yaw rate and acceleration sensor;;;-;medium;brakes;;single;10235783
+NISSAN;C1128;Yaw rate and acceleration sensor;;;-;medium;brakes;;single;10235783
 NISSAN;C1130;Engine signal at the ABS unit;;;-;medium;brakes;;single;10119264,10119282
 NISSAN;C1142;Brake pressure sensor;;circuit;-;medium;brakes;;confirmed;10180997,10211983,10212011,10222724
 NISSAN;C1143;Steering wheel angle sensor;;;-;medium;steering;;single;10031124
+NISSAN;C1145;Yaw rate sensor;;;-;medium;brakes;;single;10001249
+NISSAN;C1146;Yaw rate and acceleration sensor;;;-;medium;brakes;;single;10235783
+NISSAN;C1161;Lateral acceleration sensor calibration;;;-;medium;brakes;;single;10145548
+NISSAN;C1162;Brake pressure sensor calibration;;;-;medium;brakes;;single;10145548
+NISSAN;C1163;Steering wheel angle sensor;;;-;medium;brakes;;single;10031124
 NISSAN;C1170;ABS unit variant coding;;;-;medium;brakes;;single;10192608
 NISSAN;C1204;All-wheel drive solenoid;;;-;medium;transmission;;single;10192546
-NISSAN;C1708;Left front tire pressure sensor;;no signal;-;low;chassis;;single;10164641,10164660
-NISSAN;C1709;Right front tire pressure sensor;;no signal;-;low;chassis;;single;10164641,10164660
-NISSAN;C1710;Right rear tire pressure sensor;;no signal;-;low;chassis;;single;10164641,10164660
-NISSAN;C1711;Left rear tire pressure sensor;;no signal;-;low;chassis;;single;10164641,10164660
+NISSAN;C13E9;Steer-by-wire steering angle at start-up;;;-;high;steering;;single;10141448
+NISSAN;C13EB;Steer-by-wire steering angle at start-up;;;-;high;steering;;single;10141448
+NISSAN;C1708;Left front tire pressure sensor;;no signal;-;low;chassis;;confirmed;10192638,10164641,10192639,10164660
+NISSAN;C1709;Right front tire pressure sensor;;no signal;-;low;chassis;;confirmed;10192638,10164641,10192639,10164660
+NISSAN;C1710;Right rear tire pressure sensor;;no signal;-;low;chassis;;confirmed;10192638,10164641,10192639,10164660
+NISSAN;C1711;Left rear tire pressure sensor;;no signal;-;low;chassis;;confirmed;10192415,10192498,10164641,10164660
+NISSAN;C1769;Control unit configuration;;;-;low;chassis;;single;10192549
 NISSAN;C1A03;Vehicle speed sensor;;;-;low;chassis;;single;10130481,10130496,10136209
 NISSAN;C1A04;ABS control module;;;-;low;chassis;;confirmed;10130481,10180997,10130496,10136209
-NISSAN;C1A17;Intelligent cruise control radar sensor;;fault;-;medium;chassis;;single;10204198
+NISSAN;C1A12;Adaptive cruise control sensor;;misaligned;-;medium;chassis;cruise;single;10192015
+NISSAN;C1A16;Adaptive cruise control sensor;;view blocked;-;medium;chassis;cruise;single;10192015
+NISSAN;C1A17;Intelligent cruise control radar sensor;;fault;-;medium;chassis;;confirmed;10144520,10204198,10234066
 NISSAN;C1B01;Front camera;;misaligned;-;low;chassis;;single;10130481,10130496,10136209
 NISSAN;C1B53;Right blind spot sensor;;;-;low;chassis;;single;10249921
 NISSAN;C1B54;Left blind spot sensor;;;-;low;chassis;;single;10249921
+NISSAN;C1B56;Parking sensor system;;;-;medium;chassis;cruise;single;10183965,10186822
+NISSAN;C1B84;Intelligent cruise control radar sensor;;fault;-;medium;chassis;cruise;single;10144520
+NISSAN;C1B90;Fault reported by the steer-by-wire system;;;-;medium;network;;single;10152992
+NISSAN;C1B92;Fault reported by the brake control system;;;-;medium;network;;single;10152886,10152992
+NISSAN;C1B93;Fault reported by the engine or hybrid control;;;-;medium;network;;single;10152886,10152992
+NISSAN;C1B94;Fault reported by the transmission control;;;-;medium;network;;single;10152886,10152992
+NISSAN;C1BA0;Fault reported by the brake control system;;;-;medium;network;;single;10152886,10152992
 NISSAN;C1E10;Side radar sensor;;;-;low;chassis;;single;10249932,11013270
 NISSAN;C1E50;Side radar sensor;;;-;low;chassis;;single;10249932,11013270
 NISSAN;C1E90;Side radar sensor;;;-;low;chassis;;single;10249932,11013270
@@ -473,97 +899,214 @@ NISSAN;C1ED0;Side radar sensor;;;-;low;chassis;;single;10249932,11013270
 NISSAN;C1F05;Front camera;;;-;low;chassis;;confirmed;10222860,10246446,10222871,11013267
 NISSAN;C1F6B;Front camera;;;-;low;chassis;;confirmed;10179617,10222860,10188334,10222871
 NISSAN;C1F90;Driver assistance control module;;;-;low;chassis;;single;10246446,11013267
+NISSAN;C1F95;Backup power supply circuit;;;-;medium;chassis;cruise;single;10246446,11013267
 NISSAN;C21F6;Front camera;;;-;low;chassis;;single;10246446,11013267
 NISSAN;C2500;Front camera;;;-;low;chassis;;single;10246446,11013267
 NISSAN;C2501;Front camera;;;-;low;chassis;;single;10222860,10222871
 NISSAN;C2503;Front camera;;;-;low;chassis;;single;10179617,10188334
 NISSAN;C2506;Front camera;;;-;low;chassis;;single;10246446,11013267
+NISSAN;C2540;Control unit in backup mode;;;-;low;network;;single;10246446,11013267
+NISSAN;C2580;Adaptive cruise control module;;;-;medium;chassis;cruise;single;10234066,11004969
 NISSAN;C2581;Intelligent cruise control radar sensor;;;-;low;chassis;;confirmed;10226129,10231529,10226133
+NISSAN;C2582;Adaptive cruise control sensor;;view blocked;-;medium;chassis;cruise;single;10182356,10188321
 NISSAN;C258E;Steering wheel angle sensor;;;-;low;chassis;;single;10246446,11013267
+NISSAN;P1102;Mass or volume air flow sensor %1;A;;-;medium;fuel;maf;single;10006164
+NISSAN;P117A;Air-fuel ratio imbalance between cylinders;;;-;medium;fuel;o2_up;single;10192285
+NISSAN;P117B;Air-fuel ratio imbalance between cylinders;;;-;medium;fuel;o2_up;single;10192285
 NISSAN;P11A7;Variable compression ratio actuator stop position;;;-;medium;engine;;single;10206346,10206383
+NISSAN;P11AB;Variable compression ratio control module;;circuit;-;medium;engine;;single;10141447
 NISSAN;P1228;Accelerator pedal position sensor;;;-;high;throttle;pedal;single;627461
+NISSAN;P1278;O2 sensor circuit slow response bank %1 sensor %2;1|1;;-;medium;fuel;o2_up;single;10007681
+NISSAN;P1279;O2 sensor circuit slow response bank %1 sensor %2;1|1;;-;medium;fuel;o2_up;single;10007681
+NISSAN;P1288;Upstream air-fuel ratio sensor;;;-;medium;fuel;o2_up;single;10007555
+NISSAN;P1289;Upstream air-fuel ratio sensor;;;-;medium;fuel;o2_up;single;10007555
 NISSAN;P1349;AdBlue tank level;;intermittent or erratic;-;low;diesel;adblue_level;single;10172247
 NISSAN;P1441;EVAP system very small leak detected - fuel tank side;;;-;low;chassis;;confirmed;613970,618014,616765
 NISSAN;P1451;Diesel particulate filter system;;performance;-;medium;diesel;dpf_soot;single;10109131
 NISSAN;P159F;Active grille air shutter %1;A;;-;low;cooling;;single;10199173
 NISSAN;P1605;Transmission diagnosis communication line;;fault;-;medium;transmission;;single;618035
+NISSAN;P161D;Immobiliser system;;;-;low;security;;confirmed;10153033,10183978,10226064
 NISSAN;P1650;Starter relay %1;2;;-;medium;engine;;single;10055835
 NISSAN;P1651;Starter motor relay;;;-;medium;engine;;single;10055835
+NISSAN;P1722;Vehicle speed signal;;;-;medium;transmission;speed_sensor;single;10007553
+NISSAN;P1726;Electronic throttle fault reported to the transmission;;;-;high;throttle;throttle;single;10192756
+NISSAN;P1734;Gear %1 incorrect ratio;7;;-;high;transmission;trans_ratio;single;10075220,10192810
+NISSAN;P1776;Torque converter clutch pressure control solenoid;;;-;medium;transmission;trans_solenoid;single;615855
 NISSAN;P17F0;CVT judder (check the transmission);;;-;medium;transmission;trans_general;confirmed;10091460,10091528,10144522,10192792
 NISSAN;P17F1;CVT judder (check the control unit);;;-;medium;transmission;trans_general;confirmed;10091460,10091528,10192792,10192793
+NISSAN;P17F2;CVT judder (check the torque converter);;;-;medium;transmission;;confirmed;10179616,10211994,10212012
+NISSAN;P17F4;CVT judder (clutch of the auxiliary gearbox);;;-;medium;transmission;;confirmed;10211994,10237836
 NISSAN;P187E;Transmission system;;fault;-;medium;transmission;trans_general;single;10170012
+NISSAN;P189A;Park pawl motor;;circuit low;-;medium;transmission;;single;10163705
 NISSAN;P18A5;Automatic park function cancelled;;;-;low;transmission;;confirmed;10191949,10192682
 NISSAN;P1B01;Hybrid/EV battery cell voltage;;circuit;-;low;chassis;;single;10246439
+NISSAN;P1B30;Hybrid/EV battery module temperature sensor;;;-;high;hybrid;hybrid_battery;single;10246439
+NISSAN;P1B31;Hybrid/EV battery module temperature sensor;;;-;high;hybrid;hybrid_battery;single;10246439
+NISSAN;P1B32;Hybrid/EV battery module temperature sensor;;;-;high;hybrid;hybrid_battery;single;10246439
+NISSAN;P1B33;Hybrid/EV battery module temperature sensor;;;-;high;hybrid;hybrid_battery;single;10246439
+NISSAN;P1B34;Hybrid/EV battery module temperature sensor;;;-;high;hybrid;hybrid_battery;single;10246439
+NISSAN;P1B35;Hybrid/EV battery module temperature sensor;;;-;high;hybrid;hybrid_battery;single;10246439
+NISSAN;P1B36;Hybrid/EV battery module temperature sensor;;;-;high;hybrid;hybrid_battery;single;10246439
+NISSAN;P1B39;Hybrid/EV battery module temperature sensor;;;-;high;hybrid;hybrid_battery;single;10246439
+NISSAN;P1B3A;Hybrid/EV battery module temperature sensor;;;-;high;hybrid;hybrid_battery;single;10246439
+NISSAN;P1B3B;Hybrid/EV battery module temperature sensor;;;-;high;hybrid;hybrid_battery;single;10246439
+NISSAN;P1B60;Hybrid/EV battery cell voltage;;;-;high;hybrid;hybrid_battery;single;10246439
+NISSAN;P1B61;Hybrid/EV battery cell voltage;;;-;high;hybrid;hybrid_battery;single;10246439
+NISSAN;P1B62;Hybrid/EV battery cell voltage;;;-;high;hybrid;hybrid_battery;single;10246439
+NISSAN;P1B63;Hybrid/EV battery cell voltage;;;-;high;hybrid;hybrid_battery;single;10246439
+NISSAN;P1B64;Hybrid/EV battery cell voltage;;;-;high;hybrid;hybrid_battery;single;10246439
+NISSAN;P1B65;Hybrid/EV battery cell voltage;;;-;high;hybrid;hybrid_battery;single;10246439
+NISSAN;P1B66;Hybrid/EV battery cell voltage;;;-;high;hybrid;hybrid_battery;single;10246439
+NISSAN;P1B67;Hybrid/EV battery cell voltage;;;-;high;hybrid;hybrid_battery;single;10246439
 NISSAN;P1B68;Hybrid/EV battery cell voltage;;circuit;-;low;chassis;;single;10246439
+NISSAN;P1B69;Hybrid/EV battery cell voltage;;;-;high;hybrid;hybrid_battery;single;10246439
+NISSAN;P1B6A;Hybrid/EV battery cell voltage;;;-;high;hybrid;hybrid_battery;single;10246439
+NISSAN;P1B6B;Hybrid/EV battery cell voltage;;;-;high;hybrid;hybrid_battery;single;10246439
 NISSAN;P1C55;NOx sensor bank %1 sensor %2;1|1;intermittent;-;medium;diesel;nox_sensor;single;10192832
 NISSAN;P1C56;NOx sensor bank %1 sensor %2;1|2;intermittent;-;medium;diesel;nox_sensor;single;10192832
+NISSAN;P3131;System shutdown;;fault;-;medium;hybrid;hybrid_system;single;10143271,10143482
 NISSAN;P3141;On-board charging module;;fault;-;medium;hybrid;;single;10192466
+NISSAN;P316C;Power delivery module;;fault;-;high;charging;;single;10054092
+NISSAN;P3170;Power delivery module;;fault;-;high;charging;;single;10054092
+NISSAN;P3171;Power delivery module;;fault;-;high;charging;;single;10054092
+NISSAN;P3182;Hybrid/EV battery system;;fault;-;high;hybrid;hybrid_battery;single;10144485
+NISSAN;P31C2;Telematic control module;;;-;low;network;;single;10143271,10143482
+NISSAN;P31E7;Vehicle restart inhibited;;;-;medium;hybrid;hybrid_system;single;10234086,11004974
 NISSAN;U1009;DC quick charger communication;;fault;-;medium;network;;single;10163708
 NISSAN;U111A;Camera module - rear;;circuit;-;low;body;;single;10192633
-NISSAN;U111B;Side camera image signal;;circuit;-;low;body;;single;10091449,10192633
+NISSAN;U111B;Side camera image signal;;circuit;-;low;body;;confirmed;10192633,10091449,10091513
 NISSAN;U111C;Front camera;;circuit;-;low;body;;single;10192633
-NISSAN;U111D;Side camera image signal;;circuit;-;low;body;;single;10091449,10192633
+NISSAN;U111D;Side camera image signal;;circuit;-;low;body;;confirmed;10192633,10091449,10091513
 NISSAN;U19BC;Left blind spot sensor;;Lost communication;:;low;network;lost_comm;single;10246446,11013267
 NISSAN;U19BD;Right blind spot sensor;;Lost communication;:;low;network;lost_comm;single;10246446,11013267
 NISSAN;U19C2;Ethernet data bus;;;-;low;network;lost_comm;single;10246446,11013267
 NISSAN;U19C6;Front camera;;Lost communication;:;low;network;lost_comm;single;10246446,11013267
 NISSAN;U19C7;Localization and mapping module;;Lost communication;:;low;network;lost_comm;single;10246446,11013267
+NISSAN;U2159;Power steering control unit;;Lost communication;:;medium;network;;single;10246446,11013267
 NISSAN;U2752;Ethernet data bus;;;-;low;network;lost_comm;confirmed;11024396,11033024,11024398,11033027
 NISSAN;U275F;Ethernet data bus;;;-;low;network;lost_comm;confirmed;11024396,11033024,11024398,11033027
+HYUNDAI;B1090;Telematic control module;;Lost communication;:;low;network;lost_comm;confirmed;10200074,10222083
 HYUNDAI;B1111;Battery voltage;;high;-;medium;charging;voltage_high;single;613467
-HYUNDAI;B1346;Driver airbag circuit resistance;;too high;-;high;airbag;airbag;confirmed;10184998,10189271
+HYUNDAI;B1346;Driver airbag circuit resistance;;too high;-;high;airbag;airbag;single;10184998,10189271
 HYUNDAI;B1378;Driver seat side airbag circuit;;high;-;high;airbag;airbag;single;10217680
-HYUNDAI;B1380;Driver seat side airbag circuit;;short to ground;-;high;airbag;airbag;confirmed;10251611,11023108
+HYUNDAI;B1380;Driver seat side airbag circuit;;short to ground;-;high;airbag;airbag;single;10251611,11023108
 HYUNDAI;B1382;Passenger seat side airbag circuit;;high;-;high;airbag;airbag;single;10217680
-HYUNDAI;B1384;Passenger seat side airbag circuit;;short to ground;-;high;airbag;airbag;confirmed;10251611,11023108
-HYUNDAI;B1481;Driver airbag stage %1 circuit;2;high;-;high;airbag;airbag;confirmed;10184998,10189271
-HYUNDAI;B1762;Control unit configuration;;fault;-;high;airbag;airbag;confirmed;10162040,10238218
+HYUNDAI;B1384;Passenger seat side airbag circuit;;short to ground;-;high;airbag;airbag;single;10251611,11023108
+HYUNDAI;B1481;Driver airbag stage %1 circuit;2;high;-;high;airbag;airbag;single;10184998,10189271
+HYUNDAI;B1621;Control unit electronics;;;-;low;body;;single;10209456
+HYUNDAI;B1684;Control unit configuration;;fault;-;high;airbag;airbag;single;10162040,10238218
+HYUNDAI;B1695;A/C compressor control module;;Lost communication;:;low;climate;;confirmed;10089384,10089050
+HYUNDAI;B1762;Control unit configuration;;fault;-;high;airbag;airbag;single;10162040,10238218
 HYUNDAI;B1763;Occupant classification system;;internal fault;-;high;airbag;airbag;single;11032525,11032526
 HYUNDAI;B1764;Occupant classification system sensor mat;;;-;high;airbag;airbag;single;11032525,11032526
+HYUNDAI;B18CC;Fingerprint module not taught in;;;-;low;security;;single;11018571,11018875
+HYUNDAI;B2325;Left headlamp swivel module;;;-;low;body;;single;10214153
+HYUNDAI;B2326;Right headlamp swivel module;;;-;low;body;;single;10214153
+HYUNDAI;B2471;Steering wheel vibration motor;;fault;-;low;body;;single;10152827,10152888
+HYUNDAI;B2816;Infotainment local CAN bus;;fault;-;low;body;;single;11027676
+HYUNDAI;B2826;GPS antenna;;shorted;-;low;body;;single;11030345
+HYUNDAI;B2827;GPS antenna;;open;-;low;body;;single;11030345
+HYUNDAI;B2837;Entertainment control module - front;;fault;-;low;body;;single;11030345
+HYUNDAI;B28C0;AM/FM antenna %1;1;shorted;-;low;body;;single;11030345
+HYUNDAI;B28C1;AM/FM antenna %1;2;shorted;-;low;body;;single;11030345
+HYUNDAI;B28C6;Mobile network antenna (roof);;shorted;-;low;body;;single;11030345
+HYUNDAI;B28C7;Mobile network antenna (roof);;open;-;low;body;;single;11030345
+HYUNDAI;B28C9;Mobile network antenna (cockpit);;shorted;-;low;body;;single;11030345
+HYUNDAI;B28CA;Mobile network antenna (cockpit);;open;-;low;body;;single;11030345
 HYUNDAI;C1112;Sensor supply voltage;;;-;medium;steering;;confirmed;10186037,10186821,10191792
+HYUNDAI;C1126;Tyre pressure receiver supply voltage;;too low;-;medium;chassis;;single;11002353,11004929
 HYUNDAI;C1203;Right front wheel speed sensor;;circuit;-;low;chassis;;single;10089848
+HYUNDAI;C120B;Right blind spot indicator;;;-;medium;chassis;;confirmed;10161751,10201470,10217298
+HYUNDAI;C120D;Left blind spot indicator;;;-;medium;chassis;;confirmed;10161751,10201470,10217298
 HYUNDAI;C1212;Vehicle speed sensor;;;-;medium;brakes;;confirmed;10082364,10089951
 HYUNDAI;C1259;Steering wheel angle sensor;;;-;medium;steering;;confirmed;10186037,10186821,10191792
-HYUNDAI;C1501;Electric parking brake switch;;fault;-;medium;brakes;;confirmed;10237179,10238340
+HYUNDAI;C1268;Electronic brake booster circuit leak;;;-;high;brakes;;single;10235338
+HYUNDAI;C1283;Inertial sensors;;;-;medium;brakes;;single;11017242
+HYUNDAI;C1360;Stability control irreversible fault;;;-;high;brakes;;confirmed;10206359,10208865
+HYUNDAI;C1382;Selector lever Hall sensor;;;-;medium;transmission;trans_sensor;single;11018894
+HYUNDAI;C1501;Electric parking brake switch;;fault;-;medium;brakes;;single;10237179,10238340
 HYUNDAI;C1604;Control unit electronics;;;-;medium;steering;;confirmed;10190180,10200550,11006101
-HYUNDAI;C1606;Control unit software missing or faulty;;;-;medium;steering;;confirmed;10190180,10200550
+HYUNDAI;C1606;Control unit software missing or faulty;;;-;medium;steering;;single;10190180,10200550
 HYUNDAI;C160A;Radar sensor local CAN bus;;;-;low;chassis;;confirmed;10201470,10217298
-HYUNDAI;C1611;Power steering CAN communication with the engine control unit;;fault;-;medium;steering;;confirmed;10109786,10109795
+HYUNDAI;C1611;Power steering CAN communication with the engine control unit;;fault;-;medium;steering;;single;10109786,10109795
 HYUNDAI;C1613;Engine control module;;;-;low;chassis;;confirmed;10206359,10208865
+HYUNDAI;C1620;Front radar sensor calibration;;;-;medium;chassis;;single;10252366
+HYUNDAI;C1626;Implausible control by the stability control;;;-;medium;brakes;;single;10227830
+HYUNDAI;C1642;Brake system control module;;;-;medium;network;lost_comm;single;11017242
 HYUNDAI;C164C;Right blind spot sensor;;Lost communication;:;low;chassis;;confirmed;10201470,10217298
 HYUNDAI;C164D;Left blind spot sensor;;;-;low;chassis;;confirmed;10201470,10217298
+HYUNDAI;C166A;Lane keeping assist camera;;;-;medium;network;lost_comm;single;10176070
 HYUNDAI;C1693;Brake system control module;;;-;low;chassis;;confirmed;10206359,10208865
+HYUNDAI;C1741;Stability control not available;;;-;high;brakes;;confirmed;10206359,10208865
+HYUNDAI;C1743;Control unit software missing or faulty;;;-;medium;brakes;;single;10161684
+HYUNDAI;C1805;Lane keeping assist camera;;;-;medium;network;lost_comm;confirmed;10200074,10222083
 HYUNDAI;C1812;Gateway %1;A;;-;low;chassis;;confirmed;10200074,10222083,10225460
+HYUNDAI;C1818;Blind spot monitor master sensor;;;-;medium;network;lost_comm;confirmed;10200074,10222083
 HYUNDAI;C1835;Brake system control module;;;-;low;chassis;;confirmed;10206359,10208865
 HYUNDAI;C2402;Electric power steering motor;;;-;medium;steering;;single;10227321
 HYUNDAI;C2416;Left park brake actuator;;circuit;-;medium;brakes;;confirmed;10191793,10235346
 HYUNDAI;C2417;Right park brake actuator;;circuit;-;medium;brakes;;confirmed;10191793,10235346
 HYUNDAI;C2702;Blind spot monitor master sensor;;missing calibration;-;low;chassis;;confirmed;10090966,10167252,10167758
 HYUNDAI;C2703;Blind spot monitor slave sensor;;;-;low;chassis;;confirmed;10090966,10167252,10170515,10167758
+HYUNDAI;C2709;Rear corner radar calibration;;;-;medium;chassis;;single;10216886
+HYUNDAI;C2721;Lane departure camera calibration;;;-;medium;chassis;;single;11029906,11030323
+HYUNDAI;C2722;Front camera calibration;;;-;medium;chassis;;single;11029906,11030323
+HYUNDAI;C2A27;Driver assistance sensor temperature;;;-;medium;chassis;;single;11011841
+HYUNDAI;P106D;Shift-by-wire actuator;;;-;medium;transmission;;confirmed;10174806,10199102
 HYUNDAI;P1120;Injection pump fuel metering control %1 (cam/rotor/injector);A;;-;medium;hybrid;;single;11038432,11038433,11038465
+HYUNDAI;P1151;Accelerator pedal position sensor;;;-;medium;throttle;pedal;single;622385
 HYUNDAI;P1159;Variable intake manifold target position;;;-;medium;intake;imrc;single;10017993
+HYUNDAI;P1178;Electronic throttle motor supply;;open;-;high;throttle;throttle;single;10011790
+HYUNDAI;P1233;Low pressure fuel system deviation too large;;;-;medium;fuel;fuel_pressure;confirmed;10225572,10238401
 HYUNDAI;P1237;Active air flap feedback;;high;-;low;cooling;;single;10090806
+HYUNDAI;P1327;Engine bearing or piston noise detected;;;-;critical;engine;;confirmed;10209424,11039966
+HYUNDAI;P1330;Ignition timing adjustment;;;-;medium;ignition;;single;10034246
+HYUNDAI;P1441;EVAP system hose downstream of the purge valve;;open;-;low;evap;evap_valve;confirmed;10215600,10232200,10233643
+HYUNDAI;P1603;CVT park range pressure not learned;;;-;medium;transmission;;confirmed;10177135,10210209,10233540
+HYUNDAI;P1744;Hybrid engine clutch system;;performance;-;medium;transmission;;single;10123331,10144235
 HYUNDAI;P1784;Electric/auxiliary transmission fluid pump %1;A;open;-;high;transmission;trans_general;single;10109656
+HYUNDAI;P17A0;Navigation control module requested warning lamp;;;-;low;network;ecu_internal;confirmed;10182327,10186039,11030345
 HYUNDAI;P193B;Electric/auxiliary transmission fluid pump %1;A;performance;-;high;transmission;trans_general;single;10237182
+HYUNDAI;P1958;All-wheel drive torque;;fault;-;medium;transmission;;single;11018536
+HYUNDAI;P1960;All-wheel drive clutch bleeding pressure;;fault;-;medium;transmission;;single;11018536
 HYUNDAI;P1990;Electric/auxiliary transmission fluid pump %1;A;open;-;high;transmission;trans_general;single;10170894
 HYUNDAI;P1A77;Hybrid starter generator belt slipping;;;-;medium;hybrid;hybrid_system;confirmed;10215600,10232200
 HYUNDAI;P1A89;DC/DC converter current sensor %1;A;;-;medium;hybrid;;single;10089849
 HYUNDAI;P1A90;DC/DC converter input voltage;;sense circuit;-;medium;hybrid;;confirmed;10240085,10241817,10243366,10240086
+HYUNDAI;P1A96;DC/DC converter internal power supply;;;-;high;hybrid;hybrid_system;single;10253541,11004383
 HYUNDAI;P1AA7;Hybrid/EV battery pack voltage variation;;;-;medium;hybrid;;single;11016997
+HYUNDAI;P1AA8;High voltage system isolation fault;;;-;high;hybrid;hybrid_battery;single;11036619
+HYUNDAI;P1AA9;Hybrid/EV battery cell voltage variation;;;-;high;hybrid;hybrid_battery;single;11006836
 HYUNDAI;P1ABD;Charge port temperature;;too high;-;medium;hybrid;;single;10238386
 HYUNDAI;P1B25;High voltage circuit;;fault;-;high;hybrid;hybrid_system;confirmed;10136619,10141382,10154660
+HYUNDAI;P1B70;Hybrid battery system voltage;;too low;-;high;hybrid;hybrid_battery;single;10165453
 HYUNDAI;P1B77;High voltage pre-charge;;fault;-;high;hybrid;hybrid_system;confirmed;10136619,10141382,10154660,10174515
+HYUNDAI;P1B96;High voltage battery sensor;;circuit;-;high;hybrid;hybrid_battery;confirmed;10109653,10109696
+HYUNDAI;P1BA7;High voltage battery overcharge detected;;;-;high;hybrid;hybrid_battery;confirmed;10109820,10127010
+HYUNDAI;P1BA8;High voltage battery heater relay;;fault;-;high;hybrid;hybrid_battery;single;10230488
 HYUNDAI;P1BAD;Charge port temperature;;too high;-;medium;hybrid;;single;10233558
+HYUNDAI;P1BB2;%1 volt lithium battery cell voltage;12;too high;-;medium;charging;battery_low;confirmed;10245264,11014552
+HYUNDAI;P1C2D;High pressure electric oil pump motor position sensor;;;-;medium;transmission;;confirmed;10237182,11006664
+HYUNDAI;P1C2E;High pressure electric oil pump motor out of control;;;-;medium;transmission;;single;11006664
+HYUNDAI;P1C76;Generator position sensor;;not learned;-;high;hybrid;hybrid_system;single;10109725
 HYUNDAI;P1CD0;Blower motor inverter;;performance;-;low;climate;;single;10196551
+HYUNDAI;P1CF1;High voltage interlock circuit;;open;-;high;hybrid;hybrid_system;single;10123328,10252300
+HYUNDAI;P1CF2;High voltage DC voltage out of range;;;-;high;hybrid;hybrid_system;single;10123328,10252300
+HYUNDAI;P1CF3;Charge port proximity line;;open;-;medium;hybrid;;single;10123328,10252300
+HYUNDAI;P1CF4;On-board charging module;;over temperature;-;medium;hybrid;;single;10123328,10252300
+HYUNDAI;P1CF6;AC charging voltage not detected;;;-;medium;hybrid;;single;10123328,10252300
+HYUNDAI;P1D3D;Fuel cell stack coolant pump;;;-;medium;hybrid;;single;10202182
 HYUNDAI;P1DFD;EVAP purge pump speed;;performance;-;medium;hybrid;;single;11038432,11038433,11038465
+HYUNDAI;U1007;CAN communication;;;-;medium;network;can_bus;single;11023663,11025953
 HYUNDAI;U1103;Gear shift control module;;;-;medium;steering;;confirmed;10174806,10199102,10201467
 HYUNDAI;U1116;Motor electronics coolant pump %1;A;Lost communication;:;medium;hybrid;;single;10169373
 HYUNDAI;U1118;Hybrid/EV battery coolant pump;;Lost communication;:;medium;hybrid;;single;10169373
+HYUNDAI;U1341;Integrated electronic brake unit;;Lost communication;:;medium;network;lost_comm;confirmed;10247558,10252364
 HYUNDAI;U151A;Electronic brake booster control module %1;A;Lost communication;:;medium;brakes;;single;11038419
 HYUNDAI;U151B;Electronic brake booster control module %1;A;Lost communication;:;medium;brakes;;single;11038419
 FIAT;B1000;Control unit electronics;;;-;medium;body;ecu_internal;single;10121872
 FIAT;B1004;Tailgate release button;;;-;low;body;;single;11010469,11010782
-FIAT;B1006;Camera module;;;-;low;body;;confirmed;10175724,10180265,10221875
+FIAT;B1006;Camera module;;;-;low;body;;confirmed;10175724,10176478
 FIAT;B1007;Front camera;;;-;medium;body;;single;10176478
 FIAT;B1009;Brake pedal switch;;;-;medium;body;;single;10144831,10144850
 FIAT;B1014;Door latch switch signal;;;-;low;body;;single;11010469,11010782
@@ -572,7 +1115,7 @@ FIAT;B105D;Central locking signal "unlock or deadlock driver door";;;-;low;body;
 FIAT;B1073;Alarm interior motion sensor;;;-;low;body;;single;10243273,10243274
 FIAT;B10AA;Control unit configuration check failed;;;-;medium;body;;confirmed;10139661,10224722
 FIAT;B10C8;Brushless blower motor;;;-;low;climate;;confirmed;10187718,10187719,10198433,10198436
-FIAT;B1603;Rotary control knob;;;-;low;body;;confirmed;10187694,10187696,10187711,10187712
+FIAT;B1603;Rotary control knob;;;-;low;body;;confirmed;10187694,10188795
 FIAT;B1E21;Emergency call backup battery;;;-;medium;body;;single;11026549,11026660,11026677
 FIAT;B223B;Vehicle configuration mismatch;;;-;medium;body;;single;10148663
 FIAT;B25C9;Driver door ajar switch %1;2;stuck closed;-;low;body;;confirmed;10247481,11037588
@@ -584,7 +1127,7 @@ FIAT;C1266;Adaptive cruise control sensor;;view blocked;-;low;chassis;;single;10
 FIAT;C1409;Front radar view blocked;;;-;low;chassis;;single;11023066,11023067,11023068
 FIAT;C1417;Adaptive cruise control sensor;;;-;low;chassis;;single;11000807
 FIAT;C1418;Adaptive cruise control sensor;;;-;low;chassis;;single;11000807
-FIAT;C141C;Camera private CAN bus;;;-;medium;network;can_bus;confirmed;10175724,10180265,10221875
+FIAT;C141C;Camera private CAN bus;;;-;medium;network;can_bus;confirmed;10175724,10176478
 FIAT;C2020;Control unit electronics;;;-;medium;chassis;ecu_internal;confirmed;10188829,10216321,10220625
 FIAT;P1046;Cylinder %1 oil supply solenoid valve (variable valve lift);1;overcurrent;-;medium;timing;vvt;confirmed;10121800,10121933,10148991,10148992
 FIAT;P1048;Cylinder %1 oil supply solenoid valve (variable valve lift);2;overcurrent;-;medium;timing;vvt;confirmed;10121800,10121933,10148991,10148992
@@ -604,25 +1147,25 @@ FIAT;P164E;A/C clutch relay control;;range/performance;-;low;climate;ac;confirme
 FIAT;P1A21;High voltage battery contactors switched in the wrong order;;;-;high;hybrid;hybrid_battery;single;10076284
 FIAT;P1CC9;Gear cannot be engaged;;;-;high;transmission;trans_general;confirmed;10121931,10148681,10160027,10160071
 FIAT;P1CEA;EVAP purge line on the boost side;;performance;-;low;evap;evap_valve;confirmed;10138905,10170388,10170393,10170399
-FIAT;P1CEC;Variable valve timing at cold start - closing position %1 too late;1;;-;medium;timing;vvt;confirmed;10121715,10137049,10140187,10220259
-FIAT;P1CED;Variable valve timing at cold start - closing position too early;;;-;medium;timing;vvt;confirmed;10121715,10137049,10140187,10220259
+FIAT;P1CEC;Variable valve timing at cold start - closing position %1 too late;1;;-;medium;timing;vvt;single;10121715,10137049
+FIAT;P1CED;Variable valve timing at cold start - closing position too early;;;-;medium;timing;vvt;single;10121715,10137049
 FIAT;P1D7F;Electronic throttle self-learning failed;;;-;medium;throttle;throttle;confirmed;10121798,10121800,10121802,10198417
 FIAT;P1D98;Incorrect gear ratio - clutch %1 or %2 faulty;B|D;;-;high;transmission;trans_ratio;confirmed;10121931,10148681,10160027,10160071
 FIAT;P1DAD;Input and output shaft turning directions do not match;;;-;medium;transmission;trans_sensor;confirmed;10121931,10148681,10160027,10160071
 FIAT;P1DB7;Torque converter clutch;;performance;-;low;chassis;;single;11024056
 FIAT;P1DBA;Hybrid/EV battery cooling system %1;A;;-;low;chassis;;confirmed;10243182,10248866,11010632,11026679
 FIAT;P1DD2;Torque request from the transmission control unit refused;;;-;medium;transmission;;single;10174253
-FIAT;P1E25;Hybrid/EV battery fault level %1;2;;-;high;hybrid;hybrid_battery;confirmed;10148580,10148902,10150528
-FIAT;P304A;Fuel rail pressure sensor %1;1;high;-;medium;fuel;fuel_pressure;confirmed;10236913,10236917,10236918,10236927
-FIAT;P304E;Fuel rail pressure sensor %1;2;high;-;medium;fuel;fuel_pressure;confirmed;10236913,10236917,10236918,10236927
-FIAT;U1008;LIN bus %1;1;;-;low;network;can_bus;confirmed;10170388,10170393,10170394,10170397
+FIAT;P1E25;Hybrid/EV battery fault level %1;2;;-;high;hybrid;hybrid_battery;single;10148580,10148902
+FIAT;P304A;Fuel rail pressure sensor %1;1;high;-;medium;fuel;fuel_pressure;confirmed;10236913,10241141,11014704,11015526
+FIAT;P304E;Fuel rail pressure sensor %1;2;high;-;medium;fuel;fuel_pressure;confirmed;10236913,10241141,11014704,11015526
+FIAT;U1008;LIN bus %1;1;;-;low;network;can_bus;confirmed;10216318,10170388,10174243,10175728
 FIAT;U1014;Internal CAN communication of the control unit;;;-;medium;network;can_bus;single;10148902
 FIAT;U11BC;Brake switch message missing;;;-;low;network;lost_comm;single;10144831,10144850
 FIAT;U1200;Power inverter module;;Lost communication;:;high;network;lost_comm;single;10076281
 FIAT;U1202;Hybrid/EV powertrain control module;;Lost communication;:;low;network;lost_comm;single;10241000,10243183,11024578
 FIAT;U1412;Vehicle speed signal;;Invalid data received;:;medium;network;invalid_data;single;10121805,10121813
 FIAT;U1413;Alarm interior motion sensor;;;-;low;network;lost_comm;confirmed;10247481,11037588,10247485
-FIAT;U1424;Engine torque signal;;Invalid data received;:;medium;network;invalid_data;confirmed;10121715,10121931,10137049,10140187
+FIAT;U1424;Engine torque signal;;Invalid data received;:;medium;network;invalid_data;confirmed;10148943,10148681,10121931
 FIAT;U1487;Regenerative braking control unit;;Invalid data received;:;medium;network;invalid_data;single;10076281
 FIAT;U148A;Adaptive cruise control module;;Invalid data received;:;low;network;lost_comm;single;10183073,10223962
 FIAT;U1504;Steering angle sensor message length;;Invalid data received;:;medium;network;invalid_data;single;10121806
@@ -635,17 +1178,36 @@ FIAT;U1767;Driveline control module;;Lost communication;:;low;network;lost_comm;
 FIAT;U1A07;Chassis control module %1;A;Lost communication;:;low;network;lost_comm;single;10224758
 FIAT;U1A18;Driving mode control module;;Lost communication;:;low;network;lost_comm;confirmed;10187694,10188795,10187696,10187709
 FIAT;U1A20;Driving mode control module;;Lost communication;:;low;network;lost_comm;confirmed;10187708,10188799,10220595
+CHRYSLER;B1000;Control unit electronics;;;-;low;body;;single;10121866,10121872
 CHRYSLER;B1004;Tailgate release button;;;-;low;body;;single;11010470,11010787,11010788
+CHRYSLER;B1006;Lane keeping haptic feedback module;;;-;low;body;;confirmed;10234475,11007664,11007843
+CHRYSLER;B1007;Left front turn signal;;;-;low;body;;confirmed;10224740,10176567
+CHRYSLER;B1008;Right front turn signal;;;-;low;body;;confirmed;10224740,10176567
 CHRYSLER;B100A;Right rear stop/tail lamp channel %1;1;;-;low;body;;confirmed;10168452,10176567
+CHRYSLER;B100B;Left rear stop/tail lamp channel %1;2;;-;low;body;;confirmed;10168452,10176567
 CHRYSLER;B100C;Right rear stop/tail lamp channel %1;2;;-;low;body;;confirmed;10168452,10176567
 CHRYSLER;B1014;Door latch switch signal;;;-;low;body;;single;11010470,11010787,11010788
+CHRYSLER;B1029;Ambient air temperature sensor %1;A;;-;low;body;;single;10190636,10220889
+CHRYSLER;B1040;Operating mode status message implausible;;;-;low;body;;single;10223799,10230335
 CHRYSLER;B104D;HVAC air mix door;;control circuit low;-;low;climate;;confirmed;10118803,10138955,10159914
+CHRYSLER;B104E;HVAC air mix door;;high;-;low;climate;;single;10224900
+CHRYSLER;B1051;Turn signal switch;;;-;low;body;;single;11025027
+CHRYSLER;B1053;Keyless ignition communication;;;-;low;security;;confirmed;10160072,10224767,10194064,10194065
+CHRYSLER;B1062;Power seat;;;-;low;body;;single;10080208,10140109
 CHRYSLER;B1092;Left front seat heater;;control circuit low;-;low;body;;single;10137035
+CHRYSLER;B1096;Right front seat heater;;control circuit low;-;low;body;;single;10137035
 CHRYSLER;B10C4;Heated steering wheel module;;;-;low;body;;single;10193989,10221136
 CHRYSLER;B10E9;Front blower motor;;control circuit low;-;low;climate;;confirmed;10074933,10119630,10121801,10140167
 CHRYSLER;B10EA;Front blower motor;;control circuit high;-;low;climate;;confirmed;10074933,10119630,10121801,10140167
 CHRYSLER;B1107;Left rear turn signal;;;-;low;body;;single;10176567
 CHRYSLER;B1108;Right rear turn signal;;;-;low;body;;single;10176567
+CHRYSLER;B1112;Run relay control;;;-;low;body;;single;11014537
+CHRYSLER;B1142;Sport mode button indicator lamp;;;-;low;body;;single;10244386,10248547
+CHRYSLER;B1148;Left rear seat heater switch;;;-;low;body;;single;11035165
+CHRYSLER;B11CB;HVAC air mix door driver side;;;-;low;climate;;confirmed;10194024,10242786
+CHRYSLER;B11CC;HVAC air mix door travel too small;;;-;low;climate;;single;10242786
+CHRYSLER;B11FE;Variable A/C compressor;;;-;low;climate;;single;10222901,10225198
+CHRYSLER;B1271;Battery charge indicator;;internal fault;-;low;body;;single;10236930
 CHRYSLER;B128E;Park assist sensor %1;1;;-;low;body;;confirmed;10139706,10162552,10181617
 CHRYSLER;B128F;Park assist sensor %1;2;;-;low;body;;confirmed;10139706,10162552,10181617
 CHRYSLER;B1290;Park assist sensor %1;3;;-;low;body;;confirmed;10139706,10162552,10181617
@@ -659,12 +1221,14 @@ CHRYSLER;B1298;Park assist sensor %1;11;;-;low;body;;confirmed;10139706,10162552
 CHRYSLER;B1299;Park assist sensor %1;12;;-;low;body;;confirmed;10162552,10181617
 CHRYSLER;B129D;Right blind spot sensor;;;-;low;body;;single;10136953
 CHRYSLER;B129E;Left blind spot sensor;;;-;low;body;;single;10136953
-CHRYSLER;B12B4;Charge status indicator module internal fault;;;-;low;hybrid;;confirmed;11001128,11001220,11001221,11001224
+CHRYSLER;B12B0;Charge status indicator temperature;;;-;low;body;;confirmed;10175729,10180210,10218556
+CHRYSLER;B12B4;Charge status indicator module internal fault;;;-;low;hybrid;;confirmed;10244387,11001128,11012829,11026766
 CHRYSLER;B12B5;Head up display;;;-;low;body;;single;11030213,11030238
 CHRYSLER;B1400;Front left speaker;;;-;low;body;;confirmed;10150535,10159935,10225218,10227679
 CHRYSLER;B1404;Front right speaker;;;-;low;body;;confirmed;10150535,10159935,10225218,10227679
 CHRYSLER;B1408;Rear left speaker;;;-;low;body;;confirmed;10159935,10225218,10227679
 CHRYSLER;B140C;Rear right speaker;;;-;low;body;;confirmed;10159935,10225218,10227679
+CHRYSLER;B1431;Bluetooth antenna;;performance;-;low;body;;single;10184429,10187059
 CHRYSLER;B143A;Microphone %1;1;;-;low;body;;single;11025495
 CHRYSLER;B143B;Noise cancelling microphone %1;1;;-;low;body;;confirmed;10222997,11023586,11023587,11023588
 CHRYSLER;B143C;Noise cancelling microphone %1;2;;-;low;body;;confirmed;10222997,11023586,11023587,11023588
@@ -679,16 +1243,22 @@ CHRYSLER;B1474;Audio amplifier speaker output channel %1;5;;-;low;body;;confirme
 CHRYSLER;B1479;Audio amplifier speaker output channel %1;6;;-;low;body;;confirmed;10136853,10151741
 CHRYSLER;B147E;Audio amplifier speaker output channel %1;7;;-;low;body;;confirmed;10136853,10141225,10188675,10215980
 CHRYSLER;B1483;Audio amplifier speaker output channel %1;8;;-;low;body;;confirmed;10136853,10141225,10188675,10215980
+CHRYSLER;B1496;Camera video connection (LVDS);;;-;low;body;;single;10222944
+CHRYSLER;B1498;USB hub;;;-;low;body;;single;10184429,10187059
 CHRYSLER;B14B9;Audio amplifier speaker output channel %1;9;;-;low;body;;confirmed;10136853,10141225,10188675,10215980
 CHRYSLER;B14BE;Audio amplifier speaker output channel %1;10;;-;low;body;;confirmed;10136853,10141225,10188675,10215980
 CHRYSLER;B14C3;Audio amplifier speaker output channel %1;11;;-;low;body;;confirmed;10136853,10141225,10188675,10215980
 CHRYSLER;B14C8;Audio amplifier speaker output channel %1;12;;-;low;body;;confirmed;10136853,10141225,10188675,10215980
+CHRYSLER;B14DA;Radio button stuck;;;-;low;body;;single;10221608
+CHRYSLER;B14DB;USB port of the telematics unit;;;-;low;body;;confirmed;10241061,10242802
 CHRYSLER;B154F;Crankshaft pulse signal missing;;;-;low;body;;confirmed;10175714,10228049
+CHRYSLER;B1552;Emergency call button;;;-;low;body;;confirmed;10198353,11015048,11024031
 CHRYSLER;B1560;Telephone antenna %1;1;;-;low;body;;confirmed;10224734,11027726,11028870,11030115
 CHRYSLER;B1561;Telephone antenna %1;2;;-;low;body;;confirmed;10187050,11027726,11028870,11030115
 CHRYSLER;B1562;GPS antenna;;;-;low;body;;confirmed;10139616,11027726,11028870,11030115
 CHRYSLER;B156B;Satellite radio antenna;;;-;low;body;;single;10139616,10217941,10218782,10229870
-CHRYSLER;B1570;USB port communication;;;-;low;body;;confirmed;10212425,10226022
+CHRYSLER;B156D;Video connection (LVDS);;;-;low;body;;confirmed;10184411,10187040
+CHRYSLER;B1570;USB port communication;;;-;low;body;;confirmed;10212425,10236857
 CHRYSLER;B15A1;Media port %1 connection;1;;-;low;body;;confirmed;10212387,10212391,11005692
 CHRYSLER;B15A2;Media port %1 connection;2;;-;low;body;;confirmed;10212387,11005692
 CHRYSLER;B15A3;Media port %1 connection;3;;-;low;body;;confirmed;10212387,10212391,11005692
@@ -697,30 +1267,61 @@ CHRYSLER;B15AA;Display connection %1 (LVDS);1;;-;low;body;;confirmed;10168442,10
 CHRYSLER;B15AB;Display connection %1 (LVDS);2;;-;low;body;;confirmed;10168442,10180262,10187144,10168444
 CHRYSLER;B15AD;Media port %1 video connection (LVDS);1;;-;low;body;;confirmed;10168442,10180262,10187144,10168444
 CHRYSLER;B15AE;Media port %1 video connection (LVDS);2;;-;low;body;;confirmed;10168442,10180262,10187144,10168444
+CHRYSLER;B160F;Ambient light sensor;;;-;low;body;;single;10184428,10184728
 CHRYSLER;B1632;Left high beam control;;;-;low;body;;single;10194040,10221187
 CHRYSLER;B1636;Right high beam control;;;-;low;body;;single;10194040,10221187
+CHRYSLER;B163E;Right front turn signal;;;-;low;body;;single;10188777,10220573
+CHRYSLER;B165B;Parking lamp control;;;-;low;body;;single;11026547
+CHRYSLER;B166E;Trailer tail lamp right;;;-;low;body;;single;11016708
 CHRYSLER;B16CF;Left daytime running lamp;;;-;low;body;;single;10139665,10141213,10217698
 CHRYSLER;B16D3;Right daytime running lamp;;;-;low;body;;single;10139665,10141213,10217698
+CHRYSLER;B16DE;Right rear stop/tail lamp channel %1;1;circuit;-;low;body;;single;10239928
+CHRYSLER;B16EF;Left parking lamp;;;-;low;body;;single;11038758
+CHRYSLER;B16FB;Front fog lamp;;;-;low;body;;single;10174172
+CHRYSLER;B170B;Right reversing lamp;;circuit;-;low;body;;single;10239928
+CHRYSLER;B1749;Left turn signal feedback;;;-;low;body;;single;10241062
+CHRYSLER;B1750;Right turn signal feedback;;;-;low;body;;single;10241062
+CHRYSLER;B1751;Courtesy lamp control;;;-;low;body;;single;11008148
 CHRYSLER;B1783;Stop lamp control;;;-;medium;body;;confirmed;10187145,10187693
+CHRYSLER;B178F;Turn signal switch;;;-;low;body;;single;11025027
+CHRYSLER;B17AD;Trailer turn signal left;;;-;low;body;;single;11016708
+CHRYSLER;B1805;Passenger door lock/unlock switch;;;-;low;body;;single;11022562
+CHRYSLER;B1810;Driver door switch;;;-;low;body;;confirmed;11038312,11038502,11038503
+CHRYSLER;B1811;Driver door ajar switch %1;1;circuit low;-;low;body;;single;11038498,11038535
+CHRYSLER;B182C;Door lock control for all doors;;;-;low;body;;single;10181543
+CHRYSLER;B1830;Door unlock control for all doors;;;-;low;body;;single;10181543
+CHRYSLER;B1882;Power tailgate position sensor;;circuit;-;low;body;;single;10128945,10138984
+CHRYSLER;B1898;Digital key module sensors;;not learned;-;low;security;;single;11017976
 CHRYSLER;B18AA;Tailgate release control %1;1;;-;low;body;;confirmed;11029669,11036351,11038763,11031661
 CHRYSLER;B18BA;Power window control;;;-;low;body;;confirmed;10168434,10187603,10190685,10190686
 CHRYSLER;B1945;Power tailgate pinch sensor left;;;-;low;body;;single;11031222
+CHRYSLER;B1963;Power tailgate;;performance;-;low;body;;single;11030264
 CHRYSLER;B197B;Door latch ratchet switch;;;-;low;body;;confirmed;11017363,11031222,11040162,11040167
 CHRYSLER;B197C;Door latch pawl switch;;;-;low;body;;confirmed;11017363,11031222,11040162,11040167
-CHRYSLER;B1A08;Remote key %1;1;performance;-;low;body;;confirmed;11027848,11027849,11028217,11032309
-CHRYSLER;B1A09;Remote key %1;2;performance;-;low;body;;confirmed;11027848,11027849,11028217,11032309
+CHRYSLER;B197D;Gear position switch %1;1;;-;low;body;;single;11031222
+CHRYSLER;B197E;Gear position switch %1;2;;-;low;body;;single;11031222
+CHRYSLER;B1A08;Remote key %1;1;performance;-;low;body;;single;11027848,11027849,11028217,11032309
+CHRYSLER;B1A09;Remote key %1;2;performance;-;low;body;;single;11027848,11027849,11028217,11032309
 CHRYSLER;B1A0A;Remote key %1;3;performance;-;low;body;;single;11012034,11020777
 CHRYSLER;B1A10;Remote key %1 battery weak;1;;-;info;body;;confirmed;11005310,11005699,11008743,11011719
 CHRYSLER;B1A11;Remote key %1 battery weak;2;;-;info;body;;confirmed;11005310,11005699,11008743,11011719
+CHRYSLER;B1A12;Remote key %1 battery weak;3;;-;low;security;;single;11030042
+CHRYSLER;B1A13;Remote key %1 battery weak;4;;-;low;security;;single;11030042
+CHRYSLER;B1A14;Remote key %1 battery weak;5;;-;low;security;;single;11030042
+CHRYSLER;B1A15;Remote key %1 battery weak;6;;-;low;security;;single;11030042
+CHRYSLER;B1A16;Remote key %1 battery weak;7;;-;low;security;;single;11030042
+CHRYSLER;B1A17;Remote key %1 battery weak;8;;-;low;security;;single;11030042
 CHRYSLER;B1A25;Key not recognised (invalid key);;;-;medium;security;immobilizer;confirmed;10139703,10138952
 CHRYSLER;B1A29;Immobiliser base station does not match;;;-;high;security;immobilizer;confirmed;10139703,10138952
-CHRYSLER;B1A71;Keyless entry antenna %1;1;;-;low;body;;confirmed;10231795,10231796,10231797,10239939
-CHRYSLER;B1A72;Keyless entry antenna %1;2;;-;low;body;;confirmed;10231795,10231796,10231797,10239939
-CHRYSLER;B1A73;Keyless entry antenna %1;3;;-;low;body;;confirmed;10231795,10231796,10231797,10239939
-CHRYSLER;B1A74;Keyless entry antenna %1;4;;-;low;body;;confirmed;10231795,10231796,10231797,10239939
-CHRYSLER;B1A75;Keyless entry antenna %1;5;;-;low;body;;confirmed;10231795,10231796,10231797,10239939
+CHRYSLER;B1A71;Keyless entry antenna %1;1;;-;low;body;;single;10231795,10231796,10231797,10239939
+CHRYSLER;B1A72;Keyless entry antenna %1;2;;-;low;body;;single;10231795,10231796,10231797,10239939
+CHRYSLER;B1A73;Keyless entry antenna %1;3;;-;low;body;;single;10231795,10231796,10231797,10239939
+CHRYSLER;B1A74;Keyless entry antenna %1;4;;-;low;body;;single;10231795,10231796,10231797,10239939
+CHRYSLER;B1A75;Keyless entry antenna %1;5;;-;low;body;;single;10231795,10231796,10231797,10239939
+CHRYSLER;B1A76;Remote start antenna;;;-;low;security;;single;10248849,10248851,10248889
 CHRYSLER;B1A7D;Engine start/stop button;;;-;low;body;;confirmed;10227701,10234507,10243226,11012032
 CHRYSLER;B1A8A;Stored VIN missing or does not match;;;-;low;body;;confirmed;10148599,11026763,11026777,11029995
+CHRYSLER;B1A92;Steering lock motor;;;-;high;security;;single;10139809
 CHRYSLER;B1B00;Driver airbag stage %1 circuit;1;low;-;high;airbag;airbag;confirmed;10160032,10140047,10217579
 CHRYSLER;B1B01;Driver airbag stage %1 circuit;1;high;-;high;airbag;airbag;confirmed;10160032,10140047,10217579
 CHRYSLER;B1B02;Driver airbag stage %1 circuit;1;open;-;high;airbag;airbag;confirmed;10160032,10140047,10217579
@@ -729,26 +1330,64 @@ CHRYSLER;B1B04;Driver airbag stage %1 circuit;2;low;-;high;airbag;airbag;confirm
 CHRYSLER;B1B05;Driver airbag stage %1 circuit;2;high;-;high;airbag;airbag;confirmed;10160032,10140047,10217579
 CHRYSLER;B1B06;Driver airbag stage %1 circuit;2;open;-;high;airbag;airbag;confirmed;10160032,10140047,10217579
 CHRYSLER;B1B07;Driver airbag stage %1 circuit;2;shorted;-;high;airbag;airbag;confirmed;10160032,10140047,10217579
+CHRYSLER;B1D60;Front seat identification;;circuit;-;high;airbag;airbag;single;11019423
 CHRYSLER;B1D9B;Seat fore/aft front end stop;;not learned;-;low;body;;confirmed;10222998,10225290,10225291,10225292
+CHRYSLER;B1DB2;Power running board motor left;;;-;low;body;;single;11033960
+CHRYSLER;B1DB3;Power running board motor right;;;-;low;body;;single;11033960
+CHRYSLER;B1DB4;Power running board position sensor left;;;-;low;body;;single;11033960
+CHRYSLER;B1DB5;Power running board position sensor right;;;-;low;body;;single;11033960
+CHRYSLER;B1E21;Emergency call backup battery;;;-;low;body;;confirmed;10236857,11025037,11026549,11031247
+CHRYSLER;B1E42;Third row seat left recline position sensor;;;-;low;body;;single;10224925
+CHRYSLER;B1E46;Third row seat right recline control;;;-;low;body;;single;10224925
+CHRYSLER;B1E4C;Third row seat left folding position sensor;;;-;low;body;;single;10224925
+CHRYSLER;B1E51;Third row seat right folding position sensor;;;-;low;body;;single;10224925
+CHRYSLER;B1E5F;Third row seat left latch switch;;;-;low;body;;single;10224925
+CHRYSLER;B1E60;Third row seat right latch switch;;;-;low;body;;single;10224925
 CHRYSLER;B1E99;Left front seat heater;;;-;low;body;;confirmed;10227982,10231730
 CHRYSLER;B1E9A;Right front seat heater;;open;-;low;body;;single;11017010
+CHRYSLER;B1E9C;Right rear seat heater;;;-;low;body;;single;10242739
+CHRYSLER;B1EB2;Right front seat heater sensor;;;-;low;body;;single;10181570
+CHRYSLER;B1F04;Mirror folding control;;;-;low;body;;single;10168463
+CHRYSLER;B1F28;Third row seat left recline motor %1;1;;-;low;body;;confirmed;10198373,10244440,10244445
+CHRYSLER;B1F29;Third row seat left recline motor %1;2;;-;low;body;;single;10198373
+CHRYSLER;B1F2A;Third row seat right recline motor %1;1;;-;low;body;;single;10198373
+CHRYSLER;B1F2B;Third row seat right recline motor %1;2;;-;low;body;;single;10198373
 CHRYSLER;B210A;System voltage;;too low;-;low;body;;single;11002748
 CHRYSLER;B210B;System voltage;;too high;-;low;body;;single;10187036,10215857,10187054,10215875
+CHRYSLER;B2128;Sensor supply voltage;;;-;low;body;;single;10148604
 CHRYSLER;B217A;Camera module - rear;;;-;low;body;;confirmed;10193961,10212455,10221108,10221310
 CHRYSLER;B2199;Battery voltage;;;-;medium;charging;battery_low;confirmed;10139916,10144827,10212493,10221086
 CHRYSLER;B21DD;System voltage;;;-;medium;charging;battery_low;confirmed;10212493,10221355,10231795,10231796
 CHRYSLER;B2204;Control unit configuration mismatch;;;-;low;body;;confirmed;10128920,10137007,10174212,10212380
 CHRYSLER;B2206;Stored VIN missing or does not match;;;-;low;body;;confirmed;11023606,11026666,11026667,11026668
+CHRYSLER;B2207;Airbag control unit internal fault;;;-;high;airbag;airbag;single;11035995,11036770
+CHRYSLER;B221D;Rain sensor module;;internal fault;-;low;body;;single;10251794
 CHRYSLER;B221F;Audio amplifier internal fault;;;-;low;body;;confirmed;10136853,10212373
 CHRYSLER;B2225;Steering column control module;;internal fault;-;low;body;;confirmed;11023606,11031443,11031444,11031445
+CHRYSLER;B222A;Vehicle configuration mismatch;;;-;low;network;;single;11012182
+CHRYSLER;B222D;Control unit configuration;;not learned;-;low;network;;single;11028897,11029781
 CHRYSLER;B223B;Vehicle configuration mismatch;;;-;medium;body;;confirmed;10149701,11005013
+CHRYSLER;B223D;Fault stored in the occupant classification module;;;-;high;airbag;airbag;confirmed;10129039,10224697
 CHRYSLER;B2286;Control unit calibration;;not learned;-;low;body;;confirmed;10168383,10190635,10198454,10204339
 CHRYSLER;B2299;Camera module - rear;;internal fault;-;low;body;;single;10193962,10221109
+CHRYSLER;B229C;Driver monitoring camera;;;-;low;body;;single;10193960,10221107
 CHRYSLER;B22A9;Control unit electronics;;;-;medium;body;ecu_internal;confirmed;10187117,10187118,10187122,10194049
+CHRYSLER;B22AE;Trailer reverse steering knob;;;-;low;body;;single;11033300,11033305
 CHRYSLER;B235A;Control unit still in factory or transport mode;;;-;low;body;;confirmed;10177497,11040370,11040371,10223552
+CHRYSLER;B235C;Trailer connection;;;-;low;body;;single;11032341
+CHRYSLER;B23AA;Rain sensor module;;Invalid data received;:;low;body;;single;10251794
+CHRYSLER;B23AF;On-board charging module;;;-;high;charging;;confirmed;11021822,11034901,11021835,11034902
+CHRYSLER;B23C3;Stop/start switch signals %1 and %2 do not agree;1|2;;-;low;body;;confirmed;10084058,10140054,10176589
+CHRYSLER;B23D7;Gated park signal control;;;-;low;body;;confirmed;10251791,11005310,11008743,11016857
+CHRYSLER;B2500;Power sliding door latch;;;-;low;body;;confirmed;10188719,11022562
+CHRYSLER;B2565;Door ajar switch;;;-;low;body;;single;11022562
 CHRYSLER;B2566;Door latch pawl switch;;;-;low;body;;single;11022562
 CHRYSLER;B2577;Power window control;;not learned;-;low;body;;confirmed;11022553,11023316,11032313,11032320
+CHRYSLER;B25A4;Front door handle sensor;;;-;low;body;;single;10188725
+CHRYSLER;B25A9;Front door handle sensor;;;-;low;body;;single;10188761,10220557
+CHRYSLER;B25AF;Door lock/unlock switch;;;-;low;body;;single;10181543
 CHRYSLER;B25B4;Door latch pawl switch;;;-;low;body;;single;10248870
+CHRYSLER;B25BC;Left front door ajar switch;;stuck closed;-;low;body;;single;10181593
 CHRYSLER;B25C7;Driver door ajar switch %1;2;circuit low;-;low;body;;confirmed;10169222,10176577,10181610,10183065
 CHRYSLER;B25C8;Driver door ajar switch %1;2;circuit high;-;low;body;;confirmed;10169222,10176577,10181610,10183065
 CHRYSLER;B25C9;Driver door ajar switch %1;2;stuck closed;-;low;body;;confirmed;10169222,10176577,10181596,10181598
@@ -764,9 +1403,17 @@ CHRYSLER;B2765;Right %1-pillar crash sensor;C;;-;high;airbag;airbag;confirmed;10
 CHRYSLER;B2766;Right %1-pillar crash sensor;D;;-;high;airbag;airbag;single;11040003
 CHRYSLER;B2767;Left side impact pressure sensor;;;-;high;airbag;airbag;single;11040003
 CHRYSLER;B2768;Right side impact pressure sensor;;;-;high;airbag;airbag;confirmed;10239853,11040003,10240000
+CHRYSLER;B2779;Pedestrian alert control module;;;-;low;body;;single;11018600
+CHRYSLER;B280B;Camera module - rear;;;-;low;body;;single;10181573
+CHRYSLER;B2811;Ambient lighting;;;-;low;body;;single;11033956
 CHRYSLER;B2834;Right headlamp unit;;performance;-;low;body;;confirmed;10212428,10218550
 CHRYSLER;B2835;Left headlamp unit;;performance;-;low;body;;confirmed;10212428,10218550
+CHRYSLER;B285F;Blind spot indicator in the mirror;;;-;low;body;;confirmed;10180219,11014534,11033885
+CHRYSLER;B2EF9;Corner radar alignment;;;-;low;body;;single;11031322,11038748
 CHRYSLER;C1009;Brake fluid level;;too low;-;medium;brakes;;single;10198374,10223280,10223440,10230052
+CHRYSLER;C1013;Lane keeping haptic feedback module;;;-;medium;chassis;;single;10174230,10175150
+CHRYSLER;C10C7;Trailer brake output;;;-;medium;brakes;;single;10136876,10188698
+CHRYSLER;C10CC;Stability control sensors;;;-;medium;brakes;;single;11014973
 CHRYSLER;C10CD;Electric parking brake switch;;;-;medium;brakes;;confirmed;11027743,11020602,11030153
 CHRYSLER;C10D0;Electronic parking brake switched off;;;-;medium;brakes;;confirmed;10169222,10176577,10181610,10183065
 CHRYSLER;C10EA;Left park brake actuator;;;-;medium;brakes;;confirmed;11020602,11027725,11028876,11036744
@@ -775,10 +1422,11 @@ CHRYSLER;C10EC;Park brake actuator positions do not match;;;-;medium;brakes;;con
 CHRYSLER;C10ED;Electric parking brake switch indicator lamp;;;-;medium;brakes;;confirmed;11027743,11020602,11030153
 CHRYSLER;C10F8;Left front wheel hub disconnect position sensor;;circuit range/performance;-;medium;transmission;;confirmed;11012234,11013024,11014367,11015896
 CHRYSLER;C10F9;Right front wheel hub disconnect position sensor;;circuit range/performance;-;medium;transmission;;confirmed;11012234,11013024,11014367,11015896
-CHRYSLER;C10FA;Left front wheel hub disconnect;;performance;-;medium;transmission;;confirmed;11020610,11020613,11020615,11020617
-CHRYSLER;C10FB;Right front wheel hub disconnect;;performance;-;medium;transmission;;confirmed;11020610,11020613,11020615,11020617
+CHRYSLER;C10FA;Left front wheel hub disconnect;;performance;-;medium;transmission;;confirmed;11020610,11026766,11020613,11020615
+CHRYSLER;C10FB;Right front wheel hub disconnect;;performance;-;medium;transmission;;confirmed;11020610,11026766,11020613,11020615
 CHRYSLER;C1205;Brake pedal switch;;;-;medium;brakes;;single;10231743
 CHRYSLER;C120E;Brake booster vacuum sensor;;;-;medium;brakes;;confirmed;11033862,11036746,11038307,11033863
+CHRYSLER;C1214;Configuration message missing;;;-;medium;network;lost_comm;confirmed;10148664,10168452,10176567
 CHRYSLER;C1215;Brake pedal switch;;;-;medium;brakes;;single;11022165,11024302,11024590
 CHRYSLER;C1219;Steering wheel angle sensor;;intermittent or erratic;-;medium;steering;;single;10140047,10217579
 CHRYSLER;C121A;Steering wheel angle sensor;;not learned;-;medium;steering;;confirmed;11001591,11033943,11035978
@@ -793,21 +1441,32 @@ CHRYSLER;C1406;Transfer case brake control;;open;-;medium;transmission;;confirme
 CHRYSLER;C1409;Front radar view blocked;;;-;low;chassis;;confirmed;11010227,11022168,11023066,11022169
 CHRYSLER;C140A;Transfer case motor control;;open;-;medium;transmission;;confirmed;10248920,11001210
 CHRYSLER;C140E;Transfer case motor blocked;;;-;medium;transmission;;confirmed;10183078,10223967,11004888
+CHRYSLER;C140F;Transfer case range position sensor;;intermittent or erratic;-;medium;chassis;;single;10141220
+CHRYSLER;C1415;Transfer case motor current;;;-;medium;chassis;;single;10223813,10230349
 CHRYSLER;C1418;Adaptive cruise control sensor;;;-;low;chassis;;confirmed;10218495,11000807,11015653,10219955
+CHRYSLER;C141C;Rear differential control;;;-;medium;chassis;;confirmed;10190664,11018615
 CHRYSLER;C1423;Transfer case control unit internal fault;;;-;medium;transmission;;confirmed;10222987,10248920,11001210
+CHRYSLER;C1436;Electric parking brake;;;-;medium;brakes;;confirmed;11005723,11015872
 CHRYSLER;C1444;Transfer case motor overused;;over temperature;-;medium;transmission;;confirmed;10248920,11001210,11006985
+CHRYSLER;C1451;Axle lock system;;;-;medium;chassis;;single;10251863
 CHRYSLER;C1463;Front axle disconnect control;;;-;medium;transmission;;confirmed;10214601,10218588,10221494,10221679
 CHRYSLER;C1465;Front axle disconnect control;;;-;medium;transmission;;single;10204347
 CHRYSLER;C1472;Transfer case clutch;;;-;medium;transmission;;confirmed;10218511,10214601,11009081,10219972
 CHRYSLER;C1477;Transfer case clutch;;over temperature;-;medium;transmission;;confirmed;10248920,11001210,11006985
 CHRYSLER;C147B;Front axle disconnect position sensor;;;-;medium;transmission;;confirmed;10174134,11038484,11039909,10175054
 CHRYSLER;C1489;Rear differential motor brake;;;-;medium;transmission;;single;10136946,10136964
+CHRYSLER;C148F;Rear differential motor current;;;-;medium;chassis;;single;10136946,10136964
+CHRYSLER;C1490;Rear differential actuator initialisation failed;;;-;medium;chassis;;single;10136946,10136964
 CHRYSLER;C1494;All-wheel drive power transfer unit shift fork position;;;-;medium;transmission;;confirmed;10118804,10160081
 CHRYSLER;C1496;All-wheel drive power transfer unit motor position;;;-;medium;transmission;;confirmed;10144829,10150516,10160081
 CHRYSLER;C1499;Rear drive module motor position;;;-;medium;transmission;;confirmed;10144829,10150516,10160081
+CHRYSLER;C149B;Rear drive module;;;-;medium;chassis;;single;11036153
+CHRYSLER;C149D;Transfer case clutch calibration;;;-;medium;chassis;;single;10225983,10229770
 CHRYSLER;C149E;Transfer case motor position sensor;;;-;medium;transmission;;confirmed;10222987,10248920,11001210
+CHRYSLER;C14A1;Transfer case actuator slipping;;;-;medium;chassis;;confirmed;10227751,11028224,11028871,11028225
 CHRYSLER;C14A4;Driver assistance sensor needs adjustment;;;-;low;chassis;;confirmed;10221469,11016104,11017122,11020105
-CHRYSLER;C14A5;Front camera;;;-;low;chassis;;single;10251800
+CHRYSLER;C14A5;Front camera;;;-;low;chassis;;confirmed;10251800,11010227
+CHRYSLER;C14A7;Power transfer unit motor;;;-;medium;chassis;;single;10247452,11026812
 CHRYSLER;C14AA;Transfer case motor position sensor supply;;;-;medium;transmission;;single;10239921,10239927
 CHRYSLER;C1501;Tyre pressure sensor %1;1;;-;low;chassis;;confirmed;10144891,11038633,10221531,10223618
 CHRYSLER;C1502;Tyre pressure sensor %1;2;;-;low;chassis;;confirmed;10144891,11038633,10221531,10223618
@@ -815,39 +1474,71 @@ CHRYSLER;C1503;Tyre pressure sensor %1;3;;-;low;chassis;;confirmed;10144891,1103
 CHRYSLER;C1504;Tyre pressure sensor %1;4;;-;low;chassis;;confirmed;10144891,11038633,10221531,10223618
 CHRYSLER;C1505;Tyre pressure sensor %1;5;;-;low;chassis;;single;11038633,11038634,11038749
 CHRYSLER;C1506;Tyre pressure sensor %1;6;;-;low;chassis;;single;11038633,11038634,11038749
+CHRYSLER;C1509;Air suspension air mass too low;;;-;medium;chassis;;single;10243264
 CHRYSLER;C151D;Tyre pressure sensor positions not determined;;;-;low;chassis;;confirmed;10144834,10144835,10231795,10231796
 CHRYSLER;C151E;Left front ride height sensor;;stuck;-;medium;chassis;;confirmed;10239964,11002799,11002801
 CHRYSLER;C1522;Right front ride height sensor;;stuck;-;medium;chassis;;confirmed;10239964,11002799,11002801
 CHRYSLER;C1526;Left rear ride height sensor;;stuck;-;medium;chassis;;confirmed;10239964,11002799,11002801
 CHRYSLER;C152A;Right rear ride height sensor;;stuck;-;medium;chassis;;confirmed;10239964,11002799,11002801
+CHRYSLER;C1556;Ride height sensors implausible;;;-;medium;chassis;;single;10204407
+CHRYSLER;C155E;Air suspension vent control;;;-;medium;chassis;;single;10076287,10076508
+CHRYSLER;C1562;Air suspension compressor;;;-;medium;chassis;;single;10076287,10076508
+CHRYSLER;C1567;Left front ride height;;;-;medium;chassis;;single;10204407
+CHRYSLER;C1569;Right front ride height;;;-;medium;chassis;;single;10204407
 CHRYSLER;C156C;Air suspension leaking;;;-;low;chassis;;confirmed;10166575,10180255,10204401,10221865
+CHRYSLER;C1581;Tyre pressure sensor positions not determined;;;-;medium;chassis;;single;10144834,10144835
 CHRYSLER;C1592;Electric power steering motor;;;-;high;steering;;confirmed;10174214,10216306,10226027,10226032
 CHRYSLER;C1593;Electric power steering torque sensor;;;-;high;steering;;confirmed;10216306,10226027,10226032,10227764
+CHRYSLER;C159F;Air suspension reversing valve %1;1;;-;medium;chassis;;single;10076287,10076508
+CHRYSLER;C15A0;Air suspension reversing valve %1;2;;-;medium;chassis;;single;10076287,10076508
 CHRYSLER;C15A1;Air suspension cannot reach the requested ride height;;;-;medium;chassis;;confirmed;10076287,10204407,10212302,10243264
+CHRYSLER;C15A2;Vehicle not level;;;-;medium;chassis;;single;10204407
+CHRYSLER;C15A7;Air suspension raise button;;;-;medium;chassis;;single;11006629
+CHRYSLER;C15A8;Air suspension lower button;;;-;medium;chassis;;single;11006629
 CHRYSLER;C15AA;Air suspension leaking;;;-;low;chassis;;single;10076287,10076508,10138976,10219792
+CHRYSLER;C15AD;Air suspension system;;;-;medium;chassis;;confirmed;10218503,10204407,10234414
+CHRYSLER;C15C1;Power steering mechanical fault;;;-;high;steering;;single;10139995,10217527
 CHRYSLER;C15CB;Stored target tyre pressure for axle %1 implausible;1;;-;low;chassis;;single;11018639,11019609,11020605,11023084
 CHRYSLER;C15CC;Stored target tyre pressure for axle %1 implausible;2;;-;low;chassis;;single;11018639,11019609,11020605,11023084
 CHRYSLER;C15CE;Tyre pressure sensor %1;7;;-;low;chassis;;single;10228043
+CHRYSLER;C15D1;Left front wheel acceleration sensor;;;-;medium;chassis;;single;10243133
+CHRYSLER;C15D2;Right front wheel acceleration sensor;;;-;medium;chassis;;single;10243133
+CHRYSLER;C15D8;Tyre sizes do not match;;;-;medium;chassis;;single;10218585,10218586
+CHRYSLER;C15D9;Air suspension air mass too low;;;-;medium;chassis;;confirmed;10188758,11037270
+CHRYSLER;C15DA;Payload limit exceeded;;;-;medium;chassis;;single;10221620,10230206
+CHRYSLER;C15DB;Power steering switched off;;;-;high;steering;;single;10216306,10217487
+CHRYSLER;C15DE;Air suspension exhaust solenoid valve;;;-;medium;chassis;;single;10168390,10173268
 CHRYSLER;C15E1;Left rear air spring inlet blocked;;;-;medium;chassis;;confirmed;10180255,10204401,10221865
 CHRYSLER;C170C;Control unit still in factory or transport mode;;;-;low;body;;confirmed;11005723,11015872
 CHRYSLER;C2020;Control unit electronics;;;-;medium;chassis;ecu_internal;confirmed;10188829,10216321,10220625
 CHRYSLER;C2100;Battery voltage;;low;-;medium;charging;battery_low;single;10212493,10221355
+CHRYSLER;C211B;Ignition run/start input;;;-;low;network;ecu_internal;confirmed;10166575,10180255,10204401
 CHRYSLER;C2129;Battery voltage;;;-;low;chassis;;confirmed;10187036,10212493,11024293,10215857
 CHRYSLER;C2200;ABS control unit internal fault;;;-;high;brakes;abs_unit;confirmed;10175660,10187115,10187121,10187123
+CHRYSLER;C2201;Driveline control module;;;-;medium;chassis;;confirmed;10204324,11006202
 CHRYSLER;C2202;Stored VIN missing or does not match;;;-;low;body;;confirmed;10248847,11014486,11014487,11014503
-CHRYSLER;C2203;Stored VIN missing or does not match;;;-;medium;chassis;;confirmed;11006628,11010228
+CHRYSLER;C2203;Stored VIN missing or does not match;;;-;medium;chassis;;confirmed;11006628,11026793,11027724,11031668
 CHRYSLER;C2205;Steering wheel angle sensor;;internal fault;-;medium;steering;;single;10140047,10217579
 CHRYSLER;C2206;Vehicle configuration mismatch;;;-;low;chassis;;confirmed;10236934,11024053,11026544,11027625
+CHRYSLER;C220C;Control unit software missing or faulty;;;-;low;network;ecu_internal;single;10168390,10173268
+CHRYSLER;C2210;Power steering control unit overheated;;;-;high;steering;;confirmed;10128936,10216306,11031692,11033903
+CHRYSLER;C2214;Trailer brake control module;;not learned;-;medium;brakes;;single;11011755
 CHRYSLER;C2217;Power steering control unit internal fault;;;-;high;steering;;confirmed;10216306,10226027,10226032,10227764
 CHRYSLER;C221C;Control unit software missing or faulty;;;-;low;chassis;;confirmed;11005206,11032992,11023080
 CHRYSLER;C221F;Control unit not initialised;;;-;medium;chassis;;confirmed;10243249,10243250,11010249
 CHRYSLER;C2222;Control unit was not shut down properly;;;-;low;chassis;;confirmed;10162529,11036744
+CHRYSLER;C2223;Control unit configuration mismatch;;;-;low;network;;single;11023622
+CHRYSLER;C2260;Control unit electronics;;;-;low;network;ecu_internal;single;11036745
+CHRYSLER;C2270;Power transfer unit disconnect actuator;;;-;medium;chassis;;single;11011922
+CHRYSLER;C2280;Power transfer unit disconnect actuator;;;-;medium;chassis;;single;11011922
+CHRYSLER;C2290;Power transfer unit disconnect actuator;;;-;medium;chassis;;single;11011922
+CHRYSLER;C2316;Terrain mode switch;;;-;medium;chassis;;single;11026639
 CHRYSLER;C2318;Front camera;;;-;low;chassis;;confirmed;10236798,11019611,11024304,11027625
 CHRYSLER;P1004;Intake manifold short runner valve control;;performance;-;medium;intake;imrc;confirmed;10021091,10121873,10128959,10139764
-CHRYSLER;P1046;Cylinder %1 oil supply solenoid valve (variable valve lift);1;overcurrent;-;medium;timing;vvt;confirmed;10148653,10148673,10148952,10148995
-CHRYSLER;P1048;Cylinder %1 oil supply solenoid valve (variable valve lift);2;overcurrent;-;medium;timing;vvt;confirmed;10148653,10148673,10148952,10148995
-CHRYSLER;P104A;Cylinder %1 oil supply solenoid valve (variable valve lift);3;overcurrent;-;medium;timing;vvt;confirmed;10148653,10148673,10148952,10148995
-CHRYSLER;P104C;Cylinder %1 oil supply solenoid valve (variable valve lift);4;overcurrent;-;medium;timing;vvt;confirmed;10148653,10148673,10148952,10148995
+CHRYSLER;P1046;Cylinder %1 oil supply solenoid valve (variable valve lift);1;overcurrent;-;medium;timing;vvt;single;10148653,10148673
+CHRYSLER;P1048;Cylinder %1 oil supply solenoid valve (variable valve lift);2;overcurrent;-;medium;timing;vvt;single;10148653,10148673
+CHRYSLER;P104A;Cylinder %1 oil supply solenoid valve (variable valve lift);3;overcurrent;-;medium;timing;vvt;single;10148653,10148673
+CHRYSLER;P104C;Cylinder %1 oil supply solenoid valve (variable valve lift);4;overcurrent;-;medium;timing;vvt;single;10148653,10148673
 CHRYSLER;P1050;Intake valve control solenoid %1;1;circuit/open;-;medium;timing;vvt;single;10221658,10221660
 CHRYSLER;P1053;Intake valve control solenoid %1;2;circuit/open;-;medium;timing;vvt;single;10221658,10221660
 CHRYSLER;P1056;Intake valve control solenoid %1;3;circuit/open;-;medium;timing;vvt;single;10221658,10221660
@@ -865,40 +1556,59 @@ CHRYSLER;P1069;Cylinder %1 oil supply solenoid valve (variable valve lift);3;swi
 CHRYSLER;P106A;Cylinder %1 oil supply solenoid valve (variable valve lift);3;switch-off time out of range;-;medium;timing;vvt;confirmed;10084053,10121782,10121865,10121887
 CHRYSLER;P106B;Cylinder %1 oil supply solenoid valve (variable valve lift);4;switch-on time out of range;-;medium;timing;vvt;confirmed;10221670,10239926
 CHRYSLER;P106C;Cylinder %1 oil supply solenoid valve (variable valve lift);4;switch-off time out of range;-;medium;timing;vvt;confirmed;10084053,10121782,10121865,10121887
+CHRYSLER;P10D3;Drive motor %1 inverter;A;;-;high;hybrid;hybrid_system;single;11033877
 CHRYSLER;P1115;Temperature sensors do not agree with each other;;;-;low;cooling;ect_sensor;confirmed;10121721,10121725,10140194,10220266
+CHRYSLER;P1123;PTO;;performance;-;medium;engine;;confirmed;10128984,10170381,10128992
 CHRYSLER;P1128;Closed loop fuel control not reached bank %1 (upstream sensor);1;;-;medium;fuel;o2_up;confirmed;10148653,10148673,10148994,10148995
-CHRYSLER;P1129;Closed loop fuel control not reached bank %1 (upstream sensor);2;;-;medium;fuel;o2_up;confirmed;11001126,11001130,11001133,11001282
+CHRYSLER;P1129;Closed loop fuel control not reached bank %1 (upstream sensor);2;;-;medium;fuel;o2_up;confirmed;11001126,11002074,11014739,11020757
+CHRYSLER;P112C;O2 sensor pumping current bank %1 sensor %2;2|1;low;-;medium;fuel;o2_up;single;10080063,10140127
 CHRYSLER;P112D;O2 sensor pumping current bank %1 sensor %2;2|1;overcurrent;-;medium;exhaust;o2_up;confirmed;10080063,10140223,10140224
-CHRYSLER;P113D;O2 sensor circuit slow response bank %1 sensor %2;1|1;;-;medium;exhaust;o2_up;confirmed;10148673,10148995,10160050
+CHRYSLER;P113C;O2 sensor supply circuit;;performance;-;medium;fuel;o2_up;confirmed;10128943,10128980,10139681
+CHRYSLER;P113D;O2 sensor circuit slow response bank %1 sensor %2;1|1;;-;medium;exhaust;o2_up;confirmed;10139867,10148598,10223817
+CHRYSLER;P113E;O2 sensor circuit slow response bank %1 sensor %2;2|1;;-;medium;fuel;o2_up;single;10223817
 CHRYSLER;P1185;Pressure sensors do not agree with each other;;;-;medium;intake;map;confirmed;10084053,10121691,10121704,10121782
+CHRYSLER;P1186;Cylinder %1 oil supply solenoid valve (variable valve lift);1;switch-off time out of range;-;medium;engine;;single;10140059,10217591
 CHRYSLER;P1189;Air inlet pressure sensor;;circuit low;-;medium;engine;;single;11024599
 CHRYSLER;P1190;Air inlet pressure sensor;;circuit high;-;medium;engine;;single;11024599
 CHRYSLER;P1191;Air inlet temperature sensor;;range/performance;-;medium;engine;;confirmed;11029680,11030011,11035055,11040381
 CHRYSLER;P1206;Fuel pump circuit from the fuel pump control module;;open;-;high;fuel;fuel_pump;confirmed;10169244,10178688,10180285,10181644
+CHRYSLER;P120F;Dual clutch transmission module;;fault;-;high;hybrid;hybrid_system;single;11037574
 CHRYSLER;P1212;Engine speed limited because of high temperature;;;-;medium;engine;;confirmed;10243284,11036159
 CHRYSLER;P1217;Active exhaust valve %1;1;performance;-;low;exhaust;;confirmed;10076306,10076308,10084055,10148978
 CHRYSLER;P121B;Active exhaust valve %1;2;performance;-;low;exhaust;;confirmed;10076306,10076308,10084055,10150624
 CHRYSLER;P1239;Engine oil temperature;;too low;-;low;lubrication;;confirmed;10084060,10121677,10121870,10121935
+CHRYSLER;P1279;Starter control %1 circuit;2;open;-;medium;engine;;single;10188619,10220495
 CHRYSLER;P1288;NOx sensor bank %1 sensor %2 zero offset;1|2;too high;-;medium;diesel;nox_sensor;confirmed;10118801,10139789,10139912,10144840
 CHRYSLER;P1289;NOx sensor bank %1 sensor %2 zero offset;1|2;too low;-;medium;diesel;nox_sensor;confirmed;10118801,10139912,10144840,10148929
 CHRYSLER;P1296;EGR slow response - increasing flow;;;-;medium;egr;egr;confirmed;10118801,10139789,10139912,10141269
 CHRYSLER;P1297;EGR slow response - decreasing flow;;;-;medium;egr;egr;confirmed;10118801,10139789,10139912,10144840
-CHRYSLER;P1336;Misfire in several cylinders;;;-;medium;engine;;single;11030127,11039996
-CHRYSLER;P1337;Cylinder %1 misfire detected;1;;-;medium;engine;;single;11030127,11039996
-CHRYSLER;P1338;Cylinder %1 misfire detected;2;;-;medium;engine;;single;11030127,11039996
-CHRYSLER;P1339;Cylinder %1 misfire detected;3;;-;medium;engine;;single;11030127,11039996
+CHRYSLER;P1300;Crankshaft position sensor learning;;not learned;-;medium;engine;;single;10184432,10184732
+CHRYSLER;P1336;Misfire in several cylinders;;;-;medium;engine;;confirmed;11023069,11030127
+CHRYSLER;P1337;Cylinder %1 misfire detected;1;;-;medium;engine;;confirmed;11023069,11030127
+CHRYSLER;P1338;Cylinder %1 misfire detected;2;;-;medium;engine;;confirmed;11023069,11030127
+CHRYSLER;P1339;Cylinder %1 misfire detected;3;;-;medium;engine;;confirmed;11023069,11030127
 CHRYSLER;P1340;Cylinder %1 misfire detected;4;;-;medium;engine;;confirmed;11023069,11030127,11039996
 CHRYSLER;P1400;Changed engine software detected (aftermarket calibration);;;-;medium;engine;;confirmed;10190619,10231739
 CHRYSLER;P1404;EGR valve closed position;;performance;-;medium;egr;egr;confirmed;10138930,10169244,10178688,10180285
+CHRYSLER;P1411;Cylinder %1 reactivation control;1;performance;-;medium;engine;;single;11013168
+CHRYSLER;P1414;Cylinder %1 reactivation control;4;performance;-;medium;engine;;single;11013168
+CHRYSLER;P1416;Cylinder %1 reactivation control;6;performance;-;medium;engine;;single;11013168
+CHRYSLER;P1417;Cylinder %1 reactivation control;7;performance;-;medium;engine;;single;11013168
 CHRYSLER;P141B;Starter control %1 circuit;1;performance;-;medium;engine;;confirmed;10162559,10162573,10169225,10220077
 CHRYSLER;P141C;Starter control %1 circuit;2;performance;-;medium;engine;;confirmed;10162559,10162573,10169225,10220077
+CHRYSLER;P1444;Power inverter module control mode incorrect;;;-;high;hybrid;hybrid_system;single;11032652,11032653
+CHRYSLER;P1446;Fuel tank pressure control system (hybrid);;performance;-;high;hybrid;hybrid_system;single;10034228
 CHRYSLER;P1451;Diesel particulate filter system;;performance;-;medium;diesel;dpf_soot;confirmed;10139778,10139839,10139911,10140028
+CHRYSLER;P1471;Catalyst protection bank %1;1;;-;medium;exhaust;catalyst;confirmed;10221670,10231781,10239926
 CHRYSLER;P1477;Intake air diverter valve position sensor circuit;;short to ground;-;low;intake;;confirmed;10076305,10138979,10141277,10148901
+CHRYSLER;P1499;Hydraulic fan solenoid valve;;circuit;-;medium;engine;;single;10000837
 CHRYSLER;P1507;Crankcase ventilation filter clogged;;;-;low;engine;;confirmed;10168471,10174200,10180257,10181614
 CHRYSLER;P1523;Oil pressure of the variable valve actuation;;too low;-;medium;lubrication;oil_pressure;confirmed;10198417,10223323,10224947
 CHRYSLER;P1524;Engine oil pressure out of range - camshaft adjustment switched off;;;-;medium;lubrication;oil_pressure;confirmed;10121808,10198417,10198418,10223323
 CHRYSLER;P152E;Engine hood switch %1;2;circuit high;-;low;body;;confirmed;10227743,10227744,10227750,10229785
 CHRYSLER;P152F;Engine hood switches %1 and %2 do not agree;2|1;;-;low;body;;confirmed;10227750,10229785,10241086,11001223
+CHRYSLER;P1572;Brake pedal switch;;stuck;-;medium;engine;;single;10234438,10247965
+CHRYSLER;P1593;Cruise control switch on the steering wheel;;stuck;-;medium;engine;;single;10222951
 CHRYSLER;P1607;Engine control unit internal shutdown timer implausible;;;-;low;engine;ecu_internal;confirmed;10025362,10074916,10084053,10118803
 CHRYSLER;P1610;Supercharger bypass valve position sensor %1;1;circuit low;-;medium;turbo;;confirmed;10139966,10148978,10219908
 CHRYSLER;P1611;Supercharger bypass valve position sensor %1;1;circuit high;-;medium;turbo;;confirmed;10076308,10148978,10219908
@@ -920,6 +1630,8 @@ CHRYSLER;P16A2;Throttle limp-home position;;not learned;-;medium;engine;;confirm
 CHRYSLER;P16F0;Internal SPI communication of the control unit;;fault;-;low;engine;ecu_internal;confirmed;10248915,10251834,10251836,10251837
 CHRYSLER;P16F1;Internal SPI communication of the control unit;;;-;medium;engine;;confirmed;11026786,11029747,11033323
 CHRYSLER;P1720;Output shaft speed and wheel speed do not agree;;;-;medium;transmission;trans_sensor;confirmed;10138937,10148984,10159947,10198435
+CHRYSLER;P1740;Torque converter clutch or overdrive solenoid;;performance;-;high;transmission;trans_general;confirmed;614659,614660
+CHRYSLER;P1763;Governor pressure sensor;;voltage high;-;high;transmission;trans_general;single;604971
 CHRYSLER;P1775;Solenoid switch valve stuck in torque converter clutch position;;;-;medium;transmission;trans_solenoid;confirmed;10136532,10139840,10149698,10159916
 CHRYSLER;P1776;Solenoid switch valve stuck in low/reverse clutch position;;;-;medium;transmission;trans_solenoid;confirmed;10136532,10139840,10149698,10159916
 CHRYSLER;P1778;Input/turbine shaft speed sensor %1;A;high;-;medium;transmission;trans_sensor;single;10173360,10173368
@@ -932,21 +1644,32 @@ CHRYSLER;P1A21;High voltage battery contactors switched in the wrong order;;;-;h
 CHRYSLER;P1A26;Hybrid battery state of charge;;performance;-;medium;hybrid;hybrid_battery;single;10190705,10220958
 CHRYSLER;P1A29;Hybrid battery cell supervision circuit %1;A;fault;-;high;hybrid;hybrid_battery;confirmed;10175729,10175737,10218555,10218556
 CHRYSLER;P1A2A;Hybrid battery cell supervision circuit %1;B;fault;-;high;hybrid;hybrid_battery;confirmed;10175729,10175737,10218555,10218556
+CHRYSLER;P1A93;Reversible alternator motor mode;;;-;high;hybrid;hybrid_system;single;11033864
 CHRYSLER;P1A9B;Hybrid/EV battery temperature sensor %1;1;high;-;medium;hybrid;hybrid_battery;confirmed;10138922,10212405,10214608,10224726
-CHRYSLER;P1AA7;Hybrid/EV battery temperature sensor %1;4;high;-;medium;hybrid;hybrid_battery;confirmed;10138922,10224726
+CHRYSLER;P1AA7;Hybrid/EV battery temperature sensor %1;4;high;-;medium;hybrid;hybrid_battery;single;10138922,10224726
+CHRYSLER;P1AC6;Motor control unit %1 crankshaft position signal;A;performance;-;high;hybrid;hybrid_system;confirmed;10198455,10221489
+CHRYSLER;P1AEC;Motor control unit %1 high voltage sensor;A;performance;-;high;hybrid;hybrid_system;confirmed;10166590,10176573
+CHRYSLER;P1AEF;Motor control unit %1 high voltage;B;high;-;high;hybrid;hybrid_system;single;10216308,10217489
 CHRYSLER;P1AF8;Drive motor %1 control module shutdown;A;performance;-;high;hybrid;hybrid_system;confirmed;10212400,10214640,11011916,10220797
 CHRYSLER;P1AFE;Drive motor %1 control module shutdown;B;performance;-;high;hybrid;hybrid_system;confirmed;10212400,10214640,11011916,10220797
 CHRYSLER;P1B03;Drive motor resolver signal implausible;;;-;high;hybrid;hybrid_system;confirmed;10187133,11010255,11010478
 CHRYSLER;P1B0F;Drive motor %1 position sensor offset;A;;-;high;hybrid;hybrid_system;confirmed;11002313,11018867
 CHRYSLER;P1B13;Electronic parking lock left the park position unintentionally;;;-;high;transmission;trans_general;confirmed;10080071,10121790,10121879,10138918
 CHRYSLER;P1B14;Electronic parking lock engaged unintentionally;;;-;high;transmission;trans_general;confirmed;10187717,10190734,11021049,11026798
+CHRYSLER;P1B71;Hybrid/EV electronics coolant temperature sensor %1;A;high;-;high;hybrid;hybrid_system;single;10180210
 CHRYSLER;P1C00;Hybrid/EV battery voltage sense %1;1;low;-;medium;hybrid;hybrid_battery;confirmed;10212405,10214608,10225248,10234488
 CHRYSLER;P1C01;Hybrid/EV battery voltage sense %1;1;high;-;medium;hybrid;hybrid_battery;confirmed;10212405,10214608,10225248,10234488
+CHRYSLER;P1C4E;Fault stored in the ABS unit;;;-;medium;engine;;single;10139853,10218220
 CHRYSLER;P1C54;SCR catalyst missing;;;-;high;diesel;scr;confirmed;10180252,10183088,10188801,10188807
 CHRYSLER;P1C55;NOx sensor bank %1 sensor %2;1|1;intermittent;-;medium;diesel;nox_sensor;confirmed;10139778,10139839,10140171,10141277
+CHRYSLER;P1C56;NOx sensor bank %1 sensor %2;1|2;intermittent;-;medium;exhaust;catalyst;single;10128966,10139005
 CHRYSLER;P1C5E;Hybrid/EV battery state of health check failed;;;-;high;hybrid;hybrid_battery;confirmed;11011925,11023167,11028228
 CHRYSLER;P1C64;Engine speed too low during automatic start (hybrid);;;-;medium;hybrid;hybrid_system;confirmed;10138921,10187133,10214603,10214605
+CHRYSLER;P1C68;Engine speed above target during automatic stop (hybrid);;;-;high;hybrid;hybrid_system;confirmed;10174240,10187126,11030117
+CHRYSLER;P1C70;SCR system fault - engine disabled;;;-;medium;exhaust;catalyst;single;10139607
+CHRYSLER;P1C73;Park position not recognised;;;-;high;transmission;trans_general;single;11017124
 CHRYSLER;P1C86;Gear position display;;;-;high;transmission;trans_general;confirmed;10224878,11038492,11038529,11038750
+CHRYSLER;P1C8C;System voltage;;;-;medium;engine;;single;10224884
 CHRYSLER;P1CC9;Gear cannot be engaged;;;-;high;transmission;trans_general;confirmed;10076538,10080072,10137062,10138918
 CHRYSLER;P1CDA;Hybrid/EV wake-up control %1 output;1;open;-;high;hybrid;hybrid_system;confirmed;11018194,11018090,11018047,11029995
 CHRYSLER;P1CDB;Hybrid/EV wake-up control %1 output;1;short to battery;-;high;hybrid;hybrid_system;confirmed;11026763,11026777,11029995,11029997
@@ -954,8 +1677,10 @@ CHRYSLER;P1CDE;Hybrid/EV wake-up control %1 output;2;short to ground;-;high;hybr
 CHRYSLER;P1CEA;EVAP purge line on the boost side;;performance;-;low;evap;evap_valve;confirmed;10148994,10174255,10176583,10194055
 CHRYSLER;P1CEC;Variable valve timing at cold start - closing position %1 too late;1;;-;medium;timing;vvt;confirmed;10129031,10137056,10137058,10141283
 CHRYSLER;P1CED;Variable valve timing at cold start - closing position too early;;;-;medium;timing;vvt;confirmed;10121865,10129031,10137056,10137058
+CHRYSLER;P1CF3;Hybrid/EV battery temperature sensor;;low;-;high;hybrid;hybrid_system;single;10139853,10218220
 CHRYSLER;P1D30;Engine oil viscosity;;too low;-;medium;lubrication;;confirmed;10139789,10180279,10181619,10181621
 CHRYSLER;P1D3E;Control unit internal shut-off test;;fault;-;low;engine;ecu_internal;confirmed;10175729,10218556
+CHRYSLER;P1D40;Engine control unit internal fault %1;3;;-;medium;engine;;single;11006210
 CHRYSLER;P1D5B;Sensor supply %1;C;circuit range/performance;-;medium;engine;ref_voltage;single;10181632,10181635
 CHRYSLER;P1D72;High voltage cable;;open;-;high;hybrid;hybrid_system;confirmed;10218554,10240021
 CHRYSLER;P1D73;Active grille shutter;;performance;-;low;cooling;;confirmed;10080062,10139816,10139922,10139941
@@ -965,13 +1690,14 @@ CHRYSLER;P1D7F;Electronic throttle self-learning failed;;;-;medium;throttle;thro
 CHRYSLER;P1D83;Engine oil temperature signal;;Invalid data received;:;low;network;invalid_data;confirmed;10074933,10140167,10180275,10221502
 CHRYSLER;P1D90;Incorrect gear ratio - clutch %1 faulty;2;;-;high;transmission;trans_general;confirmed;10187717,10190734,10220987,10190735
 CHRYSLER;P1D91;Incorrect gear ratio - clutch %1 faulty;3;;-;high;transmission;trans_general;confirmed;10187717,10190734,10220987,10190735
-CHRYSLER;P1D92;Incorrect gear ratio - clutch %1 faulty;4;;-;high;transmission;trans_ratio;confirmed;11001310,11001771,11006254,11007649
+CHRYSLER;P1D92;Incorrect gear ratio - clutch %1 faulty;4;;-;high;transmission;trans_ratio;confirmed;10187717,10190734,11001310,11013016
 CHRYSLER;P1D93;Incorrect gear ratio - clutch %1 faulty;5;;-;high;transmission;trans_general;confirmed;10187717,10190734,10220987,10190735
+CHRYSLER;P1D94;Shift-by-wire calibration in the transmission control unit;;;-;high;transmission;trans_general;single;10119636
 CHRYSLER;P1D95;Faulty transmission clutch cannot be determined;;;-;high;transmission;trans_general;confirmed;10187717,10190734,10220987,10190735
 CHRYSLER;P1D98;Incorrect gear ratio - clutch %1 or %2 faulty;B|D;;-;high;transmission;trans_ratio;confirmed;10137062,10148655,10149677,10226276
 CHRYSLER;P1D99;Incorrect gear ratio - clutch %1 or %2 faulty;B|E;;-;high;transmission;trans_general;confirmed;10187717,10190734,10220987,10190735
 CHRYSLER;P1D9A;Incorrect gear ratio - clutch %1 or %2 faulty;C|D;;-;high;transmission;trans_general;confirmed;10187717,10190734,10220987,10190735
-CHRYSLER;P1DA8;Incorrect gear ratio - clutch %1, %2 or %3 faulty;A|B|D;;-;high;transmission;trans_ratio;confirmed;11001310,11001771,11006254,11007649
+CHRYSLER;P1DA8;Incorrect gear ratio - clutch %1, %2 or %3 faulty;A|B|D;;-;high;transmission;trans_ratio;confirmed;11001310,11013016,11016884
 CHRYSLER;P1DAB;Vehicle speed cannot be determined;;;-;medium;transmission;;single;10173360,10173368
 CHRYSLER;P1DAC;Engine speed cannot be determined;;;-;medium;transmission;;single;10173360,10173368
 CHRYSLER;P1DAD;Input and output shaft turning directions do not match;;;-;medium;transmission;trans_sensor;confirmed;10121787,10137062,10138937,10144839
@@ -981,6 +1707,8 @@ CHRYSLER;P1DB7;Torque converter clutch;;performance;-;medium;transmission;trans_
 CHRYSLER;P1DB8;Torque transmitted unintentionally in neutral;;;-;high;transmission;trans_general;confirmed;10140022,10224762
 CHRYSLER;P1DBA;Hybrid/EV battery cooling system %1;A;;-;high;hybrid;hybrid_system;confirmed;10243182,10248866,11010631,11026678
 CHRYSLER;P1DCD;Transmission monitoring - several clutches engaged at once;;;-;high;transmission;trans_general;confirmed;10080071,10121790,10121879,10138906
+CHRYSLER;P1DCF;Park engagement not allowed because of an ABS fault;;;-;high;transmission;trans_general;single;10139760,10221040
+CHRYSLER;P1DD0;Park engagement not allowed;;;-;high;transmission;trans_general;single;10139760,10221040
 CHRYSLER;P1DD2;Torque request from the transmission control unit refused;;;-;medium;transmission;;confirmed;10121782,10121810,10162569,10162574
 CHRYSLER;P1DDE;Ignition run/start inputs %1 and %2 do not agree;1|2;;-;medium;engine;;confirmed;10138918,10141285,10175740,10188827
 CHRYSLER;P1DF3;Control unit not initialised;;;-;medium;engine;;confirmed;10175740,10188827,10220623
@@ -988,78 +1716,111 @@ CHRYSLER;P1E0C;Fuel tank empty;;;-;low;fuel;fuel_level;confirmed;10118801,101486
 CHRYSLER;P1E18;Park lock/pawl control module;;performance;-;high;transmission;trans_general;confirmed;11026755,11026767,11026787,11029999
 CHRYSLER;P1E1B;Hybrid/EV battery side isolation fault;;;-;critical;hybrid;hv_isolation;confirmed;10138922,10224726,10225248,10225250
 CHRYSLER;P1E25;Hybrid/EV battery fault level %1;2;;-;high;hybrid;hybrid_system;confirmed;10148580,11026756,11026772,11026777
+CHRYSLER;P1E7C;Catalyst temperature sensor module;;performance;-;medium;exhaust;catalyst;single;11008205
 CHRYSLER;P3032;Barometric pressure sensor;;performance;-;medium;intake;map;confirmed;10129030,10138935,10169222,10176577
 CHRYSLER;U1003;CAN bus C at the stability control unit;;performance;-;low;network;can_bus;single;10190705,10220958
 CHRYSLER;U1008;LIN bus %1;1;;-;low;network;can_bus;confirmed;10176569,10223810,10225263,10225264
+CHRYSLER;U103C;Keyless ignition communication;;;-;low;security;;confirmed;11012032,11024313
+CHRYSLER;U1057;CAN bus (FD-CAN3);;performance;-;medium;network;lost_comm;single;11035976,11035977
+CHRYSLER;U1069;CAN bus (FD-CAN10);;performance;-;medium;network;lost_comm;single;11006200
 CHRYSLER;U1109;Steering wheel switches;;Lost communication;:;low;network;lost_comm;confirmed;10140047,10227995,10217579
 CHRYSLER;U110A;Steering column control module;;Lost communication;:;low;network;lost_comm;confirmed;10222991,11023606,10222992,10222994
+CHRYSLER;U110C;Fuel level message missing;;;-;medium;network;lost_comm;single;11023606
 CHRYSLER;U110E;Ambient temperature message missing;;;-;low;network;lost_comm;confirmed;10076305,10121722,10129029,10138956
 CHRYSLER;U1110;Vehicle speed message missing;;;-;medium;network;lost_comm;confirmed;10222991,11018599,11023606,11028759
+CHRYSLER;U1111;Odometer message missing;;;-;medium;network;lost_comm;single;10169261,10220113
 CHRYSLER;U1120;Wheel distance message missing;;;-;medium;network;lost_comm;confirmed;10222991,11023606
 CHRYSLER;U1122;Switch bank module;;Lost communication;:;low;network;lost_comm;confirmed;10223810,10225263,10230346,10225264
 CHRYSLER;U1123;Switch bank module;;Lost communication;:;low;network;lost_comm;confirmed;10223810,10225263,10230346,10225264
+CHRYSLER;U1125;Ride height switch module;;Lost communication;:;medium;network;lost_comm;confirmed;10223810,10225263,10225264
 CHRYSLER;U112D;Steering wheel switches;;Lost communication;:;low;network;lost_comm;confirmed;10223810,10225263,10225264,10227756
 CHRYSLER;U113B;Switch bank module;;Lost communication;:;low;network;lost_comm;confirmed;10223810,10225263,10225264,10227756
+CHRYSLER;U113D;Power window switch module;;Lost communication;:;medium;network;lost_comm;confirmed;10181543,10225999
 CHRYSLER;U113E;Battery sensor;;Lost communication;:;low;network;lost_comm;confirmed;11023606,11031669
 CHRYSLER;U113F;Active exhaust valve %1;1;Lost communication;:;low;network;lost_comm;single;10174175,10175095,10175508
-CHRYSLER;U1140;Active exhaust valve %1;2;Lost communication;:;low;network;lost_comm;single;10174175,10175095,10175508
+CHRYSLER;U1140;Active exhaust valve %1;2;Lost communication;:;low;network;lost_comm;confirmed;10174175,10178637
 CHRYSLER;U1141;Stability control torque request message missing;;;-;medium;network;lost_comm;single;10222991,10222992,10222994
-CHRYSLER;U114C;Gear position display;;Lost communication;:;low;network;lost_comm;single;10080162,10217355
+CHRYSLER;U114C;Gear position display;;Lost communication;:;low;network;lost_comm;confirmed;10080162,10139986,11006200,11023606
 CHRYSLER;U114D;Hands-free tailgate module;;Lost communication;:;low;network;lost_comm;confirmed;10223810,10225263,10225264,10227756
+CHRYSLER;U114E;Multi-function tailgate module;;Lost communication;:;medium;network;lost_comm;single;10188726,10220522
 CHRYSLER;U114F;Overhead console (LIN);;Lost communication;:;low;network;lost_comm;confirmed;10223810,10225263,10225264,10227756
 CHRYSLER;U1153;Windscreen wiper module;;Lost communication;:;medium;network;lost_comm;confirmed;10223810,10225263,10225264,10227756
 CHRYSLER;U115C;Entertainment control module - front;;Lost communication;:;low;network;lost_comm;confirmed;11019631,11027624,11019632,11022548
+CHRYSLER;U115F;Driver presence detection module;;Lost communication;:;medium;network;lost_comm;confirmed;10243242,11023606
+CHRYSLER;U116A;Power inverter module;;Lost communication;:;medium;network;lost_comm;single;10173321
+CHRYSLER;U1175;Ignition status message missing;;;-;medium;network;lost_comm;single;11023606
+CHRYSLER;U1176;Emergency alert module;;Lost communication;:;medium;network;lost_comm;single;10242802
 CHRYSLER;U1186;Adaptive cruise control module;;Lost communication;:;medium;network;lost_comm;confirmed;10222991,11023606
+CHRYSLER;U1190;Humidity sensor;;Lost communication;:;medium;network;lost_comm;confirmed;10229766,10231747
 CHRYSLER;U1191;Switch bank module %1;2;Lost communication;:;low;network;lost_comm;confirmed;10223810,10225263,10225264,10227756
+CHRYSLER;U1199;Engine hood switch message missing;;;-;medium;network;lost_comm;single;11023606
 CHRYSLER;U11B9;Radio key receiver module;;Lost communication;:;low;network;lost_comm;single;11023606
 CHRYSLER;U11BB;Video routing module;;Lost communication;:;low;network;lost_comm;confirmed;10168442,10168444,10168445,10187144
 CHRYSLER;U11BC;Brake switch message missing;;;-;medium;network;lost_comm;confirmed;10144831,10222991,11023606
+CHRYSLER;U11BF;Brake pedal position message missing;;;-;medium;network;lost_comm;single;11023606
 CHRYSLER;U11C1;Engine control module;;Invalid data received;:;low;network;lost_comm;confirmed;11010636,11015599,11018649,11016060
 CHRYSLER;U11C2;Transmission message missing;;;-;medium;network;lost_comm;confirmed;10222991,11023606
-CHRYSLER;U11C5;On-board charging module;;Lost communication;:;medium;network;lost_comm;confirmed;10138922,10224726
+CHRYSLER;U11C3;Transmission control module;;Lost communication;:;medium;network;lost_comm;confirmed;10139880,10148601,11006200
+CHRYSLER;U11C5;On-board charging module;;Lost communication;:;medium;network;lost_comm;single;10138922,10224726
 CHRYSLER;U11DE;Cruise control message missing;;;-;low;network;lost_comm;single;10222991,10222992,10222994
 CHRYSLER;U11E3;Electronic shift module;;Lost communication;:;high;network;lost_comm;confirmed;10227740,10236909
+CHRYSLER;U11E8;Power steering torque message missing;;;-;high;steering;;single;10173306
 CHRYSLER;U11E9;Active grille shutter;;Lost communication;:;low;network;lost_comm;confirmed;10121641,10226037,10226041
 CHRYSLER;U11F6;Entertainment control module - front;;Lost communication;:;low;network;lost_comm;confirmed;10139765,10151757,10139833,10218200
 CHRYSLER;U11FA;Right blind spot sensor;;Lost communication;:;low;network;lost_comm;confirmed;10248853,11021567,11035992
 CHRYSLER;U11FB;Left blind spot sensor;;Lost communication;:;low;network;lost_comm;confirmed;10248853,11021567,11035992
 CHRYSLER;U1202;Hybrid/EV powertrain control module;;Lost communication;:;low;network;lost_comm;single;10241000,10243183,11024578
 CHRYSLER;U1207;Terrain mode switch bank;;Lost communication;:;low;network;lost_comm;confirmed;10223810,10225263,10225264,10227756
+CHRYSLER;U120C;Brake booster message missing;;;-;medium;network;lost_comm;confirmed;11018599,11023606,11028759
+CHRYSLER;U1216;Driver assistance control module;;Lost communication;:;medium;network;lost_comm;single;11023606
 CHRYSLER;U121E;Cruise control switch on the steering wheel;;Lost communication;:;low;network;lost_comm;confirmed;10223810,10225263,10225264,10227756
 CHRYSLER;U1220;Steering lock request message missing;;;-;medium;network;lost_comm;confirmed;10139916,10144827,10221086,10223614
 CHRYSLER;U1223;Wireless charging pad;;Lost communication;:;info;network;lost_comm;confirmed;10223810,10225263,10225264,10227756
 CHRYSLER;U1267;Electronic shift module;;Invalid data received;:;high;network;invalid_data;confirmed;10138927,10227740,10236909,11005338
 CHRYSLER;U12A3;Particulate matter sensor;;Lost communication;:;medium;network;lost_comm;single;10137006,10137010
 CHRYSLER;U12A4;NH3 sensor;;Lost communication;:;low;network;lost_comm;confirmed;10139841,10151783,10218208,10216202
+CHRYSLER;U12A8;Brake master cylinder pressure sensor;;Lost communication;:;medium;network;lost_comm;single;11023606
 CHRYSLER;U12B3;Restraints control module;;Lost communication;:;low;network;lost_comm;single;11027846,11027847
 CHRYSLER;U1400;Throttle position sensor/switch %1;A;Invalid data received;:;low;network;lost_comm;confirmed;10224733,10162535
 CHRYSLER;U1409;Left front wheel speed sensor;;Invalid data received;:;medium;network;invalid_data;confirmed;10169222,10176577,10181610,10183065
 CHRYSLER;U140A;Right front wheel speed sensor;;Invalid data received;:;medium;network;invalid_data;confirmed;10169222,10176577,10181610,10183065
+CHRYSLER;U140E;Vehicle configuration mismatch;;;-;low;network;;single;10181576
 CHRYSLER;U1412;Vehicle speed signal;;Invalid data received;:;medium;network;invalid_data;confirmed;10121787,10121811,10140039
 CHRYSLER;U1413;Alarm interior motion sensor;;;-;low;network;lost_comm;confirmed;10166597,10190683,10247481,11037588
 CHRYSLER;U1421;Ignition key-off time;;Invalid data received;:;low;network;invalid_data;confirmed;10076305,10121722,10138979,10139600
 CHRYSLER;U1424;Engine torque signal;;Invalid data received;:;medium;network;invalid_data;confirmed;10074933,10076533,10080543,10084060
+CHRYSLER;U1428;Engine torque message;;Invalid data received;:;medium;network;invalid_data;confirmed;10169224,10181598,10228037
 CHRYSLER;U1431;Cruise control module;;Invalid data received;:;low;network;lost_comm;single;10138921,10219897
+CHRYSLER;U1433;Ignition status message implausible;;;-;medium;network;invalid_data;single;11008337
 CHRYSLER;U1440;Transfer case ratio (high range);;Invalid data received;:;medium;network;invalid_data;confirmed;10181618,10194072,10221219,10223813
+CHRYSLER;U1446;Steering wheel temperature;;Invalid data received;:;medium;network;invalid_data;single;10173321
 CHRYSLER;U145D;Transmission control module;;Invalid data received;:;medium;network;invalid_data;confirmed;10162529,10162535,10212404,10214609
 CHRYSLER;U1465;Driver shift request;;Invalid data received;:;medium;network;invalid_data;confirmed;10138927,10162529,10162535
 CHRYSLER;U1466;Driver shift request;;Invalid data received;:;low;network;lost_comm;confirmed;10138927,11023606,10219904
 CHRYSLER;U1467;Driver shift request;;Invalid data received;:;low;network;lost_comm;single;10139754,10221034
+CHRYSLER;U147C;Entertainment control module - front;;Invalid data received;:;medium;network;invalid_data;single;11016100
+CHRYSLER;U148D;Front camera;;Invalid data received;:;medium;network;invalid_data;single;10225258,10225395
 CHRYSLER;U1504;Steering angle sensor message length;;Invalid data received;:;medium;network;invalid_data;confirmed;10121801,10121810,10121865,10140043
+CHRYSLER;U1515;Steering lock security code message missing;;;-;low;security;;single;11023606
 CHRYSLER;U1517;Body control unit security code message missing;;;-;high;security;immobilizer;confirmed;10139916,10144827,10221086,10223614
+CHRYSLER;U1518;Ambient temperature;;Invalid data received;:;medium;network;invalid_data;single;11040370,11040371
 CHRYSLER;U151A;Hybrid control unit security code message missing;;;-;high;security;immobilizer;confirmed;10198457,10212400,10223363,11011916
+CHRYSLER;U151F;Digital key security code message missing;;;-;low;security;;single;11030270
 CHRYSLER;U1601;Control unit software missing or faulty;;;-;low;chassis;;single;10184426,10184726,10224048,10229492
+CHRYSLER;U1700;Body control module message missing;;;-;medium;network;lost_comm;single;10248876
 CHRYSLER;U1701;Engine control module;;Lost communication;:;low;network;lost_comm;single;10243282
 CHRYSLER;U1702;Power steering control module;;Invalid data received;:;low;network;lost_comm;single;10174230,10175150,10175563
 CHRYSLER;U1706;Brake system control module;;Invalid data received;:;low;network;lost_comm;single;10244405,10248566
 CHRYSLER;U1710;HVAC control module;;Invalid data received;:;low;network;invalid_data;confirmed;10162564,10229806
 CHRYSLER;U1765;Radio key receiver module;;Lost communication;:;low;network;lost_comm;single;10130086,10224873
 CHRYSLER;U1767;Driveline control module;;Lost communication;:;low;network;lost_comm;single;11001253,11001254
+CHRYSLER;U1817;Hybrid/EV powertrain control module;;Lost communication;:;medium;network;lost_comm;single;10228025
 CHRYSLER;U1818;Engine control module;;Lost communication;:;high;network;lost_comm;single;10190705,10220958
 CHRYSLER;U1850;Engine control module;;Invalid data received;:;medium;network;invalid_data;single;10190705,10220958
 CHRYSLER;U1885;Hybrid control unit;;Lost communication;:;high;network;lost_comm;confirmed;10212405,10214608,10225248,10234488
 CHRYSLER;U1886;Engine control module;;Lost communication;:;high;network;lost_comm;single;10242800,10242803
 CHRYSLER;U1A24;Ammonia sensor;;Lost communication;:;medium;network;lost_comm;confirmed;10136532,10139778,10139839,10139840
+CHRYSLER;U2006;Electric parking brake status implausible;;;-;medium;brakes;;single;11036744
 SUBARU;B1572;Immobiliser system;;circuit;-;medium;security;immobilizer;confirmed;10182223,11033051
 SUBARU;B1610;Right front crash sensor;;fault;-;high;airbag;airbag;single;10219471
 SUBARU;B1650;Occupant classification system;;fault;-;high;airbag;airbag;single;10117531
@@ -1096,10 +1857,22 @@ MITSUBISHI;P1A17;High voltage system;;fault;-;high;hybrid;hybrid_system;single;1
 MITSUBISHI;P1A26;Hybrid/EV discharge system fault;;;-;high;hybrid;hybrid_system;single;10170685
 MITSUBISHI;P1AF2;Hybrid/EV discharge system fault;;;-;high;hybrid;hybrid_system;single;10170685
 MITSUBISHI;U214E;Instrument panel control module;;Lost communication;:;low;network;lost_comm;single;11010054
+VOLVO;B1247;Left turn signal;;;-;low;body;;single;11006566,11014119
+VOLVO;B1248;Left turn signal;;;-;low;body;;single;11006566,11014119
 VOLVO;B129F;Battery control switch module;;;-;medium;charging;;single;10127336
-VOLVO;B1538;High voltage interlock circuit;;;-;medium;body;;confirmed;10163313,10164855,10184150
+VOLVO;B1538;High voltage interlock circuit;;;-;medium;body;;single;10163313,10164855
+VOLVO;B156C;Wide angle camera video connection;;;-;low;body;;single;10157880
+VOLVO;B1581;Secret key not programmed;;;-;low;security;;single;10155167
+VOLVO;B15F8;Secret key for the lock signal missing;;;-;low;security;;single;10155167
+VOLVO;C1001;Front camera;;;-;medium;chassis;;single;10211638
+VOLVO;C1A67;Driver assistance sensor behind the windscreen;;;-;medium;chassis;;single;10127324
+VOLVO;P1389;48 volt system voltage;;;-;medium;charging;battery_low;single;11021920
 VOLVO;U1062;Front camera;;Lost communication;:;medium;body;;single;11012147
+VOLVO;U114C;Key for checking software downloads not programmed;;;-;low;network;;single;11009802
+VOLVO;U2100;Control unit configuration not completed;;;-;low;network;;single;10170152
+VOLVO;U2107;Collision avoidance message implausible;;;-;low;network;;single;10197340
 VOLVO;U2109;Emergency call backup battery;;;-;medium;body;;single;10231938,10234791,10249363
+VOLVO;U2400;Control unit software missing or faulty;;;-;low;network;;single;10161773
 GM;B269A;Heater coolant pump;;open;-;low;climate;;single;GM-16OBDG03
 GM;B269C;Heater coolant pump;;circuit low;-;low;climate;;single;GM-16OBDG03
 GM;B269D;Heater coolant pump;;circuit high;-;low;climate;;single;GM-16OBDG03
@@ -1994,6 +2767,7 @@ PORSCHE;B18D9;HVAC right door window vent motor - horizontal;;;-;low;climate;;si
 PORSCHE;B18DA;HVAC left door window vent motor - vertical;;;-;low;climate;;single;11033602
 PORSCHE;B18DB;HVAC rear right centre vent motor - horizontal;;;-;low;climate;;single;11033602
 PORSCHE;B18DC;HVAC left door window vent motor - horizontal;;;-;low;climate;;single;11033602
+PORSCHE;B191E;Mobile charging cable;;;-;medium;charging;;single;11037060
 PORSCHE;B19AC;Drive system warning active in the instrument cluster;;;-;high;hybrid;hybrid_system;single;11040798
 PORSCHE;B19B6;Key not detected in the vehicle;;;-;low;body;;single;11033391
 PORSCHE;B19DF;Shift paddle warning active;;;-;medium;transmission;trans_general;single;11022798,11023946
@@ -2034,6 +2808,7 @@ PORSCHE;P17D5;Clutch valve in sub-gearbox %1;2;mechanical fault;-;high;transmiss
 PORSCHE;P1849;Transmission running in substitute mode;;;-;medium;transmission;trans_general;single;11030907,11034782
 PORSCHE;P18CA;Parking lock button;;circuit;-;medium;transmission;trans_general;single;11032272,11033369
 PORSCHE;P18CB;Parking lock button;;implausible signal;-;medium;transmission;trans_general;single;11032272,11033369
+PORSCHE;P1B02;%1 volt lithium battery;12;;-;medium;charging;;single;10186492
 PORSCHE;P1BF6;Engine compartment fan %1;1;implausible signal;-;low;cooling;fan;single;10227352
 PORSCHE;P1BF7;Engine compartment fan %1;2;implausible signal;-;low;cooling;fan;single;10227352
 PORSCHE;P1C5E;Refrigerant pressure and temperature sensor %1;3;implausible signal;-;low;climate;ac;single;11018049
@@ -2072,6 +2847,7 @@ JLR;B1412;Quiescent current control module;;;-;medium;charging;battery_low;singl
 JLR;B14AD;Front display interface module;;;-;low;body;;single;10142161
 JLR;B14D3;Radio;;;-;low;body;;confirmed;10094478,10117022
 JLR;B1645;Active roll stabilisation power supply;;;-;medium;chassis;;single;11034861
+JLR;B1945;Airbag system ground connection;;;-;high;airbag;airbag;single;10011521
 JLR;B1974;Rear view mirror module;;;-;low;body;;single;10155607,10157136
 JLR;B1A0B;Steering wheel hand detection;;;-;low;body;;single;10246316
 JLR;B1A56;Telephone antenna %1;1;;-;low;body;;single;10152019
@@ -2090,7 +2866,7 @@ JLR;C1799;Electric parking brake;;;-;medium;brakes;;single;10018818,10018819
 JLR;C1801;Electric parking brake;;;-;medium;brakes;;single;10018818,10018819
 JLR;C1802;Electric parking brake;;;-;medium;brakes;;single;10018818,10018819
 JLR;C1803;Electric parking brake;;;-;medium;brakes;;single;10018818,10018819
-JLR;C1A24;Air suspension compressor temperature sensor;;;-;medium;chassis;;single;10239285
+JLR;C1A24;Air suspension compressor temperature sensor;;;-;medium;chassis;;confirmed;10239285,10162652
 JLR;C1A67;Adaptive cruise control sensor;;;-;low;chassis;;confirmed;10096150,10102441,10079083,10105542
 JLR;C1A96;Stop lamp switch;;;-;medium;brakes;;single;10106041
 JLR;C1D18;Tyre pressure sensor positions not determined;;;-;low;chassis;;single;11030749
@@ -2115,3 +2891,18 @@ JLR;U2013;Steering wheel switches;;;-;low;network;;single;10105412,10106001
 JLR;U2109;Emergency call backup battery;;;-;low;network;;confirmed;10119560,10153043
 JLR;U210A;Air suspension compressor temperature sensor;;;-;medium;chassis;;single;10239285
 JLR;U2300;Control unit configuration;;;-;low;network;;confirmed;10105546,10106330,10116195
+SUZUKI;B1378;Driver side airbag circuit resistance;;too high;-;high;airbag;airbag;single;10024195
+SUZUKI;B1382;Passenger side airbag circuit resistance;;too high;-;high;airbag;airbag;single;10024195
+SUZUKI;C1230;Transfer case actuator;;circuit;-;medium;transmission;;single;10022791
+SUZUKI;P1382;Wheel speed sensor;;fault;-;medium;brakes;wheel_speed;single;10019162
+SAAB;B1259;Antenna ground;;circuit;-;low;network;;single;10017841
+ISUZU;P1271;Accelerator pedal position sensor;;;-;high;throttle;pedal;single;622229
+ISUZU;P1273;Accelerator pedal position sensor;;;-;high;throttle;pedal;single;622229
+ISUZU;P1275;Accelerator pedal position sensor;;;-;high;throttle;pedal;single;622229
+ISUZU;P1280;Accelerator pedal position sensor;;;-;high;throttle;pedal;single;622229
+ISUZU;P1285;Accelerator pedal position sensor;;;-;high;throttle;pedal;single;622229
+ISUZU;P1336;Crankshaft position sensor learning;;not learned;-;medium;ignition;;single;615683
+ISUZU;P1340;Ignition module cylinder identification;;fault;-;medium;ignition;;confirmed;619827,621366
+ISUZU;P1441;EVAP system;;fault;-;low;evap;evap_large;confirmed;610549,612593
+ISUZU;P1640;Engine control unit output driver;;circuit;-;medium;engine;ecu_internal;single;615678
+ISUZU;P1650;Engine control unit output driver;;circuit;-;medium;engine;ecu_internal;single;615678
