@@ -173,7 +173,7 @@ BMW, écoute des valeurs diffusées (Tesla), enregistrement et relecture.
 
 ### Valeurs constructeur et personnalisées
 - Batteries de voitures électriques : état de santé, charge, tensions des cellules avec écart, températures, pour Hyundai Kona et Ioniq, Kia e-Niro, Renault Zoe, Nissan Leaf et Tesla Model 3 et Y (en écoutant le bus CAN) ; chaque valeur avec une source documentée.
-- Valeurs constructeur pour environ 550 véhicules de plus, issues du projet [OBDb](https://github.com/OBDb) (batterie, pression des pneus, huile, compteur kilométrique et plus), proposées automatiquement pour la voiture détectée ; chaque équation est vérifiée avec le décodeur d'OBDb lui-même.
+- Valeurs constructeur pour environ 640 véhicules de plus, issues du projet [OBDb](https://github.com/OBDb) (batterie, pression des pneus, huile, compteur kilométrique et plus), proposées automatiquement pour la voiture détectée ; chaque équation est vérifiée avec le décodeur d'OBDb lui-même.
 - Chargez vos propres valeurs au format CSV de Torque, très répandu, avec un évaluateur complet des équations de Torque.
 
 ![Batterie VE](docs/screenshot-battery.png)
@@ -542,7 +542,7 @@ Les noms de constructeurs, de modèles, d'adaptateurs, de logiciels et de normes
 
 Le code est sous licence MIT, voir [LICENSE](LICENSE). Les bibliothèques contenues dans les programmes et leurs licences figurent dans [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) ; l'application les affiche dans les réglages. Données intégrées aux programmes :
 
-- Valeurs constructeur pour environ 550 véhicules, converties à partir d'[OBDb](https://github.com/OBDb), sous CC BY-SA 4.0 comme OBDb : séparées du code dans [data/obdb](data/obdb) avec la licence et la liste des sources ([ATTRIBUTION.md](data/obdb/ATTRIBUTION.md)).
+- Valeurs constructeur pour environ 640 véhicules, converties à partir d'[OBDb](https://github.com/OBDb), sous CC BY-SA 4.0 comme OBDb : séparées du code dans [data/obdb](data/obdb) avec la licence et la liste des sources ([ATTRIBUTION.md](data/obdb/ATTRIBUTION.md)).
 - Définitions de signaux CAN issues d'[opendbc](https://github.com/commaai/opendbc) (comma.ai) et de [model3dbc](https://github.com/joshwardell/model3dbc), licence MIT ([data/opendbc](data/opendbc), [data/tesla](data/tesla)).
 - Valeurs de batterie des Hyundai Ioniq et Kona, de la Kia e-Niro, de la Nissan Leaf et de la Renault Zoe d'après OBDb (CC BY-SA 4.0, comme ces paquets), l'[Open Vehicle Monitoring System](https://github.com/openvehicles/Open-Vehicle-Monitoring-System-3) et [evDash](https://github.com/nickn17/evDash) (tous deux MIT) : [data/pids](data/pids) ([ATTRIBUTION.md](data/pids/ATTRIBUTION.md)).
 - Codes moteur issus d'articles de Wikipédia, CC BY-SA 4.0 ([data/engines](data/engines), avec l'article et la révision sur chaque ligne).

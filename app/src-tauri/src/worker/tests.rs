@@ -452,6 +452,35 @@ fn custom_values_of_the_demo_pack() {
     );
 }
 
+// The tire unit of a Toyota behind extended addressing: four pressures, and
+// a spare wheel without one. That is neither a number nor a failure, the row
+// says so with the reason.
+#[test]
+fn a_value_the_car_does_not_have_is_shown_as_such() {
+    let tires: Vec<_> = caruspex_record::obdb_packs_for("Toyota", "Camry", 2020)
+        .iter()
+        .map(|p| caruspex_record::obdb_pack_pids(&p.id))
+        .map(|pids| {
+            let tires = pids.into_iter().filter(|p| p.request == "2130");
+            tires.map(|p| p.key).collect::<Vec<i32>>()
+        })
+        .find(|keys| !keys.is_empty())
+        .expect("OBDb has the tire pressures");
+    assert_eq!(tires.len(), 5);
+    let (mut worker, sink) = demo_worker();
+    sink.take();
+    worker.handle(Job::ReadCustom(tires));
+    let events = sink.take();
+    let read = &Collect::named(&events, "custom_read")[0];
+    assert_eq!((&read["ok"], &read["failed"]), (&json!(4), &json!(0)));
+    let rows = Collect::live_rows(&events);
+    assert_eq!(rows.len(), 5);
+    let missing: Vec<_> = rows.iter().filter(|r| r["text"] != "").collect();
+    assert_eq!(missing.len(), 1, "{rows:?}");
+    assert_eq!(missing[0]["text"], "kein Wert");
+    assert!(!missing[0]["reason"].as_str().unwrap().is_empty());
+}
+
 // A VAG diesel value from OBDb that needs the extended session, read from
 // the demo engine (which keeps 22 114E in that session): only in pro mode,
 // marked as read in the session, and the session is left when the value is

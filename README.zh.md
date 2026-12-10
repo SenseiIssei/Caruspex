@@ -173,7 +173,7 @@ Caruspex 会自己判断插的是什么、车说的是什么协议。
 
 ### 厂家数值和自定义数值
 - 电动车电池：健康状态、电量、带离散度的单体电压、温度，支持现代 Kona 和 Ioniq、起亚 e-Niro、雷诺 Zoe、日产 Leaf 以及特斯拉 Model 3 和 Y（通过监听 CAN 总线）；每个数值都有文档可查的来源。
-- 来自 [OBDb](https://github.com/OBDb) 项目的约 550 款车型的厂家数值（电池、胎压、机油、里程等），会针对识别出的车辆自动提供；每个公式都用 OBDb 自己的解码器核对过。
+- 来自 [OBDb](https://github.com/OBDb) 项目的约 640 款车型的厂家数值（电池、胎压、机油、里程等），会针对识别出的车辆自动提供；每个公式都用 OBDb 自己的解码器核对过。
 - 加载你自己的数值，使用广泛的 Torque CSV 格式，并有完整的 Torque 公式求值器。
 
 ![电动车电池](docs/screenshot-battery.png)
@@ -542,7 +542,7 @@ Caruspex 是一个自由的业余项目，正如 [MIT 许可证](LICENSE) 所述
 
 代码采用 MIT 许可证，见 [LICENSE](LICENSE)。程序中包含的库及其许可证列在 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) 中；应用在设置中显示它们。内置于程序中的数据：
 
-- 约 550 款车辆的制造商数据，转换自 [OBDb](https://github.com/OBDb)，与 OBDb 一样采用 CC BY-SA 4.0：与代码分开存放在 [data/obdb](data/obdb)，附有许可证和来源列表（[ATTRIBUTION.md](data/obdb/ATTRIBUTION.md)）。
+- 约 640 款车辆的制造商数据，转换自 [OBDb](https://github.com/OBDb)，与 OBDb 一样采用 CC BY-SA 4.0：与代码分开存放在 [data/obdb](data/obdb)，附有许可证和来源列表（[ATTRIBUTION.md](data/obdb/ATTRIBUTION.md)）。
 - CAN 信号定义来自 [opendbc](https://github.com/commaai/opendbc)（comma.ai）和 [model3dbc](https://github.com/joshwardell/model3dbc)，MIT 许可证（[data/opendbc](data/opendbc)、[data/tesla](data/tesla)）。
 - 现代 Ioniq 和 Kona、起亚 e-Niro、日产 Leaf 及雷诺 Zoe 的电池数值依据 OBDb（CC BY-SA 4.0，这些数据包也采用此许可）、[Open Vehicle Monitoring System](https://github.com/openvehicles/Open-Vehicle-Monitoring-System-3) 和 [evDash](https://github.com/nickn17/evDash)（均为 MIT）：[data/pids](data/pids) ([ATTRIBUTION.md](data/pids/ATTRIBUTION.md))。
 - 发动机代码来自维基百科条目，CC BY-SA 4.0（[data/engines](data/engines)，每行都注明条目和版本）。

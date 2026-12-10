@@ -2128,6 +2128,411 @@
    "expected": {
     "TRANSPORTER_PQ35_OIL_LVL": 52.136
    }
+  },
+  {
+   "repo": "BMW-X5",
+   "year": 2017,
+   "command": {
+    "hdr": "6F1",
+    "rax": "607",
+    "eax": "07",
+    "fcm1": true,
+    "cmd": {
+     "22": "DDC0"
+    },
+    "freq": 30,
+    "filter": {
+     "from": 2017
+    },
+    "dbgfilter": {
+     "years": [
+      2019
+     ],
+     "from": 2026
+    },
+    "signals": [
+     {
+      "id": "X5_HVBAT_CT_MIN",
+      "path": "Battery",
+      "fmt": {
+       "len": 16,
+       "max": 327.67,
+       "min": -327.67,
+       "div": 100,
+       "sign": true,
+       "unit": "celsius"
+      },
+      "name": "HV battery cell temperature, min"
+     },
+     {
+      "id": "X5_HVBAT_CT_MAX",
+      "path": "Battery",
+      "fmt": {
+       "bix": 16,
+       "len": 16,
+       "max": 327.67,
+       "min": -327.67,
+       "div": 100,
+       "sign": true,
+       "unit": "celsius"
+      },
+      "name": "HV battery cell temperature, max"
+     }
+    ]
+   },
+   "response": [
+    "607F1100A62DDC008FA",
+    "607F121095E095301FF"
+   ],
+   "expected": {
+    "X5_HVBAT_CT_MAX": 23.98,
+    "X5_HVBAT_CT_MIN": 22.98
+   }
+  },
+  {
+   "repo": "BMW-3-Series",
+   "year": 2021,
+   "command": {
+    "hdr": "6F1",
+    "rax": "612",
+    "eax": "12",
+    "fcm1": true,
+    "cmd": {
+     "22": "4408"
+    },
+    "freq": 5,
+    "filter": {
+     "from": 2021
+    },
+    "dbgfilter": {
+     "from": 2023
+    },
+    "signals": [
+     {
+      "id": "3SERIES_EOT_DME_K",
+      "path": "Engine",
+      "fmt": {
+       "len": 16,
+       "max": 382.2,
+       "min": -273.15,
+       "div": 100,
+       "add": -273.15,
+       "nullmin": -200,
+       "unit": "celsius"
+      },
+      "name": "Engine oil temperature",
+      "suggestedMetric": "engineOilTemperature"
+     }
+    ]
+   },
+   "response": [
+    "612F1056244080D5C"
+   ],
+   "expected": {}
+  },
+  {
+   "repo": "Toyota-GR-Supra",
+   "year": 2022,
+   "command": {
+    "hdr": "6F1",
+    "rax": "618",
+    "eax": "18",
+    "fcm1": true,
+    "cmd": {
+     "22": "DA25"
+    },
+    "freq": 30,
+    "dbgfilter": {
+     "to": 2019,
+     "years": [
+      2023,
+      2024
+     ],
+     "from": 2027
+    },
+    "signals": [
+     {
+      "id": "SUPRA_EOT",
+      "path": "Engine",
+      "fmt": {
+       "len": 16,
+       "max": 250,
+       "min": -49,
+       "add": -48,
+       "sign": true,
+       "nullmin": -49,
+       "unit": "celsius"
+      },
+      "name": "Engine oil temperature",
+      "suggestedMetric": "engineOilTemperature"
+     }
+    ]
+   },
+   "response": [
+    "618F10562DA25FFFF"
+   ],
+   "expected": {}
+  },
+  {
+   "repo": "Toyota-GR-Supra",
+   "year": 2020,
+   "command": {
+    "hdr": "6F1",
+    "rax": "660",
+    "eax": "60",
+    "fcm1": true,
+    "cmd": {
+     "22": "D107"
+    },
+    "freq": 0.25,
+    "dbgfilter": {
+     "to": 2019,
+     "years": [
+      2023,
+      2024
+     ],
+     "from": 2027
+    },
+    "signals": [
+     {
+      "id": "SUPRA_VSS",
+      "path": "Movement",
+      "fmt": {
+       "len": 16,
+       "max": 255,
+       "div": 10,
+       "unit": "kilometersPerHour"
+      },
+      "name": "Vehicle speed",
+      "suggestedMetric": "speed",
+      "description": "Speedometer vehicle speed."
+     }
+    ]
+   },
+   "response": [
+    "660F10562D107061C"
+   ],
+   "expected": {
+    "SUPRA_VSS": 156.4
+   }
+  },
+  {
+   "repo": "Toyota-RAV4",
+   "year": 2015,
+   "command": {
+    "hdr": "750",
+    "rax": "758",
+    "eax": "2A",
+    "fcm1": true,
+    "cmd": {
+     "21": "16"
+    },
+    "freq": 15,
+    "dbgfilter": {
+     "to": 2013,
+     "years": [
+      2016,
+      2017,
+      2018,
+      2022,
+      2024
+     ],
+     "from": 2026
+    },
+    "signals": [
+     {
+      "id": "RAV4_TT_1",
+      "path": "Tires",
+      "fmt": {
+       "len": 8,
+       "max": 150,
+       "min": -40,
+       "add": -40,
+       "unit": "celsius"
+      },
+      "name": "Front left tire temperature",
+      "suggestedMetric": "frontLeftTireTemperature"
+     },
+     {
+      "id": "RAV4_TT_2",
+      "path": "Tires",
+      "fmt": {
+       "bix": 8,
+       "len": 8,
+       "max": 150,
+       "min": -40,
+       "add": -40,
+       "unit": "celsius"
+      },
+      "name": "Front right tire temperature",
+      "suggestedMetric": "frontRightTireTemperature"
+     },
+     {
+      "id": "RAV4_TT_3",
+      "path": "Tires",
+      "fmt": {
+       "bix": 16,
+       "len": 8,
+       "max": 150,
+       "min": -40,
+       "add": -40,
+       "unit": "celsius"
+      },
+      "name": "Rear left tire temperature",
+      "suggestedMetric": "rearLeftTireTemperature"
+     },
+     {
+      "id": "RAV4_TT_4",
+      "path": "Tires",
+      "fmt": {
+       "bix": 24,
+       "len": 8,
+       "max": 150,
+       "min": -40,
+       "add": -40,
+       "unit": "celsius"
+      },
+      "name": "Rear right tire temperature",
+      "suggestedMetric": "rearRightTireTemperature"
+     },
+     {
+      "id": "RAV4_TT_5",
+      "path": "Tires",
+      "fmt": {
+       "bix": 32,
+       "len": 8,
+       "max": 150,
+       "min": -40,
+       "add": -40,
+       "unit": "celsius"
+      },
+      "name": "Spare tire temperature"
+     }
+    ]
+   },
+   "response": [
+    "7582A100761162B2C2F",
+    "7582A212E0000000000"
+   ],
+   "expected": {
+    "RAV4_TT_1": 3.0,
+    "RAV4_TT_2": 4.0,
+    "RAV4_TT_3": 7.0,
+    "RAV4_TT_4": 6.0,
+    "RAV4_TT_5": -40.0
+   }
+  },
+  {
+   "repo": "Subaru-BRZ",
+   "year": 2015,
+   "command": {
+    "hdr": "750",
+    "rax": "758",
+    "eax": "2A",
+    "tst": "2A",
+    "tmo": "96",
+    "fcm1": true,
+    "cmd": {
+     "21": "16"
+    },
+    "freq": 5,
+    "dbgfilter": {
+     "to": 2014,
+     "years": [
+      2016,
+      2017,
+      2018,
+      2020,
+      2021,
+      2022,
+      2023
+     ],
+     "from": 2025
+    },
+    "signals": [
+     {
+      "id": "BRZ_TT_RL",
+      "path": "Tires",
+      "fmt": {
+       "len": 8,
+       "max": 215,
+       "min": -40,
+       "add": -40,
+       "nullmin": -40,
+       "unit": "celsius"
+      },
+      "name": "Rear left tire temperature",
+      "suggestedMetric": "rearLeftTireTemperature"
+     },
+     {
+      "id": "BRZ_TT_FR",
+      "path": "Tires",
+      "fmt": {
+       "bix": 8,
+       "len": 8,
+       "max": 215,
+       "min": -40,
+       "add": -40,
+       "nullmin": -40,
+       "unit": "celsius"
+      },
+      "name": "Front right tire temperature",
+      "suggestedMetric": "frontRightTireTemperature"
+     },
+     {
+      "id": "BRZ_TT_FL",
+      "path": "Tires",
+      "fmt": {
+       "bix": 16,
+       "len": 8,
+       "max": 215,
+       "min": -40,
+       "add": -40,
+       "nullmin": -40,
+       "unit": "celsius"
+      },
+      "name": "Front left tire temperature",
+      "suggestedMetric": "frontLeftTireTemperature"
+     },
+     {
+      "id": "BRZ_TT_RR",
+      "path": "Tires",
+      "fmt": {
+       "bix": 24,
+       "len": 8,
+       "max": 215,
+       "min": -40,
+       "add": -40,
+       "nullmin": -40,
+       "unit": "celsius"
+      },
+      "name": "Rear right tire temperature",
+      "suggestedMetric": "rearRightTireTemperature"
+     },
+     {
+      "id": "BRZ_TT_SPARE",
+      "path": "Tires",
+      "fmt": {
+       "bix": 32,
+       "len": 8,
+       "max": 215,
+       "min": -40,
+       "add": -40,
+       "nullmin": -40,
+       "unit": "celsius"
+      },
+      "name": "Spare tire temperature"
+     }
+    ]
+   },
+   "response": [
+    "7582A100761163A0037",
+    "7582A21000000000000"
+   ],
+   "expected": {
+    "BRZ_TT_FL": 15.0,
+    "BRZ_TT_RL": 18.0
+   }
   }
  ]
 }

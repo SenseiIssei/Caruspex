@@ -175,7 +175,7 @@
 
 ### قيم الشركات المصنّعة والقيم المخصصة
 - بطاريات السيارات الكهربائية: الصحة والشحن وجهود الخلايا مع التباين ودرجات الحرارة، لسيارات Hyundai Kona وIoniq وKia e-Niro وRenault Zoe وNissan Leaf وTesla Model 3 وY (بالاستماع إلى ناقل CAN)؛ ولكل قيمة مصدر موثّق.
-- قيم الشركة المصنّعة لنحو 550 مركبة أخرى من مشروع [OBDb](https://github.com/OBDb) (البطارية، ضغط الإطارات، الزيت، عداد المسافة وغيرها)، تُعرض تلقائياً للسيارة المكتشفة؛ وكل معادلة مفحوصة بمفكّك الترميز الخاص بـ OBDb.
+- قيم الشركة المصنّعة لنحو 640 مركبة أخرى من مشروع [OBDb](https://github.com/OBDb) (البطارية، ضغط الإطارات، الزيت، عداد المسافة وغيرها)، تُعرض تلقائياً للسيارة المكتشفة؛ وكل معادلة مفحوصة بمفكّك الترميز الخاص بـ OBDb.
 - حمّل قيمك المخصصة بصيغة Torque CSV الشائعة، مع مقيّم كامل لمعادلات Torque.
 
 ![بطارية السيارة الكهربائية](docs/screenshot-battery.png)
@@ -544,7 +544,7 @@ Caruspex مشروع هواية حر ويُقدَّم بلا أي ضمان، كم
 
 الشيفرة مرخّصة بموجب ترخيص MIT، انظر [LICENSE](LICENSE). المكتبات الموجودة في البرامج وتراخيصها مدرجة في [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)؛ ويعرضها التطبيق في الإعدادات. البيانات المضمّنة في البرامج:
 
-- قيم الشركات المصنّعة لنحو 550 مركبة، محوّلة من [OBDb](https://github.com/OBDb)، ومرخّصة مثل OBDb بموجب CC BY-SA 4.0: منفصلة عن الشيفرة في [data/obdb](data/obdb) مع الترخيص وقائمة المصادر ([ATTRIBUTION.md](data/obdb/ATTRIBUTION.md)).
+- قيم الشركات المصنّعة لنحو 640 مركبة، محوّلة من [OBDb](https://github.com/OBDb)، ومرخّصة مثل OBDb بموجب CC BY-SA 4.0: منفصلة عن الشيفرة في [data/obdb](data/obdb) مع الترخيص وقائمة المصادر ([ATTRIBUTION.md](data/obdb/ATTRIBUTION.md)).
 - تعريفات إشارات CAN من [opendbc](https://github.com/commaai/opendbc) (comma.ai) و[model3dbc](https://github.com/joshwardell/model3dbc)، بترخيص MIT ([data/opendbc](data/opendbc)، [data/tesla](data/tesla)).
 - قيم البطارية لسيارات Hyundai Ioniq وKona وKia e-Niro وNissan Leaf وRenault Zoe وفق OBDb (بترخيص CC BY-SA 4.0 مثل هذه الحزم) و[Open Vehicle Monitoring System](https://github.com/openvehicles/Open-Vehicle-Monitoring-System-3) و[evDash](https://github.com/nickn17/evDash) (كلاهما بترخيص MIT): [data/pids](data/pids) ([ATTRIBUTION.md](data/pids/ATTRIBUTION.md)).
 - رموز المحركات من مقالات ويكيبيديا، CC BY-SA 4.0 ([data/engines](data/engines)، مع المقالة والمراجعة في كل سطر).

@@ -50,9 +50,11 @@ exactly is skipped and counted, never approximated:
 
     enumeration   the value is a text from a list (fmt.map)
     ascii         the value is text
-    null bound    OBDb shows no value on some answers (nullmin, nullmax)
+    no value      OBDb shows no value on any answer (its range lies wholly on
+                  a null bound)
     too long      more than 40 bits, or a byte beyond ZZ
-    extended      the command needs extended addressing (eax)
+    extended      extended addressing (eax) with 29-bit ids, or with a receive
+                  address that does not fit the target
     session       the command needs a diagnostic session (din, dout), except
                   the extended session (din 03) of a Volkswagen group engine
                   at 7E0: those commands are taken, their C line names the
@@ -63,6 +65,21 @@ exactly is skipped and counted, never approximated:
     inexact       the raw value times mul can pass 2**53, where the equation
                   (doubles) and OBDb (whole numbers) round apart, and the
                   check below found an answer on which they differ
+
+No value. Many control units answer with a fixed pattern (all bits set, or
+zero) when they have nothing to say: a tire sensor that has not reported yet,
+a sensor the car does not have. OBDb writes that as a bound (nullmin,
+nullmax): a value on it or beyond it is no value. An equation cannot say
+that, so the bounds go into the data next to it and the app shows "no value"
+there, never the number. They are written only where the field can reach them.
+
+Extended addressing (eax): the control unit is named by a byte in front of
+every frame. BMW, Mini, Rolls-Royce and the Toyota GR Supra ask at 6F1 with
+the unit's address, the unit answers at 6xx with the tester's address F1 in
+front. Toyota's unit 2A at 750 answers at 758 and repeats its own byte (the
+mixed addressing of ISO 15765-2). OBDb names that byte (tst) for most of these
+commands and leaves it out for some; its recorded answers show 2A there too
+(750.758.2116 of the RAV4, model years 2014, 2015 and 2019).
 
 Model years: each command may hold a year filter, and a repository may hold
 signal sets for single years ("2017-2017.json"). The years a repository
@@ -79,17 +96,33 @@ the names differ. The app offers the packs whose catalog brand, model and
 years fit the detected car.
 
 Output, all under CC BY-SA 4.0 and kept apart from the MIT code:
-data/obdb/obdb-packs.z, a zlib-compressed text file read by
-crates/caruspex-record/src/obdb.rs, and data/obdb/ATTRIBUTION.md. Lines of
-the text, tab separated:
+data/obdb/obdb-packs.z, read by crates/caruspex-record/src/obdb.rs, and
+data/obdb/ATTRIBUTION.md. The cars share most of their commands (of some
+110,000 commands only a tenth are different), so every command is stored once
+and the cars point at them. The app keeps only the index in memory and
+unpacks no more than the parts the chosen car needs. The file:
+
+    "OBDB2\\n", the length of the index (32 bit, least significant byte
+    first), the index, then the parts; offsets count from the end of the index.
+    The index and every part are zlib streams of their own.
+
+Lines of the index, tab separated:
 
     O <vehicles> <repositories> <signals> <skipped> <packs>     once, the totals
-    R <repo> <make> <model> <from-to,...> <brand|model;...> <ev>  one car, its packs
-    C <pack mask> <request> <header> <response> [<session>]      a command
-    V <name> <ev short name> <equation> <min> <max> <unit>        a value of it
+    B <offset> <length> <commands>                               one block of commands
+    R <repo> <make> <model> <from-to,...> <brand|model;...> <ev>
+      <offset> <length> <values of the car> <values per pack,...>  one car, its packs
 
-C lines belong to the R line above them, V lines to the C line above them;
-bit i of the mask says whether the command is in the i-th pack of the car.
+A block is text, its commands numbered on through all blocks:
+
+    C <request> <header> <response> [<session> [<target and tester>]]
+    V <name> <ev short name> <equation> <min> <max> <unit> [<nullmin> <nullmax>]
+
+The part of a car lists its commands in the order of OBDb's file, as numbers
+of seven bits a byte, lowest first, the top bit set on all but the last:
+twice the distance to the command after the one before (0, -1, 1, -2, ... as
+0, 1, 2, 3, ...), plus 1 when a new pack mask follows. Bit i of the mask says
+whether the command is in the i-th pack of the car.
 """
 
 from __future__ import annotations
@@ -460,12 +493,16 @@ def convert_signal(signal: dict) -> dict:
         if ends[0] < low:
             value = f"MAX({value}:{number_text(low)})"
         ends = [max(low, min(e, high)) for e in ends]
-    # A value on a null bound is "no value" in OBDb; there is no way to say
-    # that in an equation.
-    if "nullmin" in fmt and ends[0] <= fmt["nullmin"] + EPSILON:
-        raise Skip("null bound")
-    if "nullmax" in fmt and ends[1] >= fmt["nullmax"] - EPSILON:
-        raise Skip("null bound")
+    # A value on a null bound is "no value" in OBDb. The equation cannot say
+    # that; the bounds the field can reach are kept next to it.
+    null_low, null_high = fmt.get("nullmin"), fmt.get("nullmax")
+    if null_low is not None and ends[0] > null_low + EPSILON:
+        null_low = None
+    if null_high is not None and ends[1] < null_high - EPSILON:
+        null_high = None
+    if (null_low is not None and ends[1] <= null_low + EPSILON) or \
+            (null_high is not None and ends[0] >= null_high - EPSILON):
+        raise Skip("no value")
     metric = ""
     suggested = signal.get("suggestedMetric") or METRIC_BY_ID.get(signal["id"], "")
     wanted = EV_METRICS.get(suggested)
@@ -473,7 +510,18 @@ def convert_signal(signal: dict) -> dict:
         metric = wanted[0]
     name = clean_text(signal.get("name") or signal["id"])
     return {"name": name, "equation": value, "min": number_text(low), "max": number_text(high),
-            "unit": UNITS[unit], "metric": metric, "ev": suggested in EV_PACK_METRICS}
+            "unit": UNITS[unit], "metric": metric, "ev": suggested in EV_PACK_METRICS,
+            "nullmin": "" if null_low is None else number_text(null_low),
+            "nullmax": "" if null_high is None else number_text(null_high)}
+
+
+def without_null(value: float, converted: dict):
+    """The value as the app shows it: None on a null bound. The same
+    comparison as crates/caruspex-record/src/custom_pids.rs (NoValue)."""
+    low, high = converted["nullmin"], converted["nullmax"]
+    if low and value <= float(low) + EPSILON or high and value >= float(high) - EPSILON:
+        return None
+    return value
 
 
 def clean_text(text: str) -> str:
@@ -644,16 +692,18 @@ def beyond_double(fmt: dict) -> bool:
     return abs(raw * mul) > 2 ** 53
 
 
-def check_signal(fmt: dict, equation: str, seed: int) -> None:
-    """Raises if the equation and OBDb's decoder disagree on some answer."""
+def check_signal(fmt: dict, converted: dict, seed: int) -> None:
+    """Raises if the equation and OBDb's decoder disagree on some answer,
+    also on whether there is a value at all."""
+    equation = converted["equation"]
     eq = Equation(equation)
     size = (fmt.get("bix", 0) + fmt["len"] + 7) // 8 + 8
     rng = random.Random(seed)
     answers = [bytes(size), bytes([0xFF] * size)]
     answers += [bytes(rng.randrange(256) for _ in range(size)) for _ in range(6)]
     for data in answers:
-        expected, actual = obdb_decode(fmt, data), eq.evaluate(data)
-        if expected is None or expected != actual:
+        expected, actual = obdb_decode(fmt, data), without_null(eq.evaluate(data), converted)
+        if expected != actual:
             raise SystemExit(f"error: {equation} gives {actual}, OBDb {expected} for {data.hex()} ({fmt})")
 
 
@@ -684,11 +734,26 @@ def command_session(repo: str, cmd: dict) -> str:
     raise Skip("session")
 
 
-def command_address(cmd: dict) -> tuple[str, str, str]:
-    """(request, header, response) in Caruspex form, or Skip. The session
-    (din, dout) is checked by command_session."""
-    if "eax" in cmd:
+def extended_address(cmd: dict) -> tuple[str, str]:
+    """(response, target and tester) of a command with an address byte in
+    front of every frame, or Skip: ("612", "12F1") for the BMW unit 12,
+    ("758", "2A2A") for Toyota's unit 2A at 750."""
+    hdr, rax, target = cmd["hdr"].upper(), cmd.get("rax", "").upper(), cmd["eax"].upper()
+    if not re.match(r"^[0-9A-F]{3}$", hdr) or not re.match(r"^[0-9A-F]{2}$", target):
         raise Skip("extended")
+    if hdr == "6F1":
+        response, tester = "6" + target, cmd.get("tst", "F1").upper()
+    else:
+        response, tester = f"{int(hdr, 16) + 8:03X}", cmd.get("tst", target).upper()
+    if rax and rax != response:
+        raise Skip("extended")
+    return response, target + tester
+
+
+def command_address(cmd: dict) -> tuple[str, str, str, str]:
+    """(request, header, response, target and tester) in Caruspex form, or
+    Skip. The last one is empty without extended addressing. The session
+    (din, dout) is checked by command_session."""
     if cmd.get("proto") in ("9141-2", "14230") or "baud" in cmd or "init" in cmd:
         raise Skip("k-line")
     service, = cmd["cmd"].keys()
@@ -696,6 +761,11 @@ def command_address(cmd: dict) -> tuple[str, str, str]:
     if service not in ("01", "21", "22") or not re.match(r"^[0-9A-F]+$", pid):
         raise Skip("format")
     request = service + pid
+    if "eax" in cmd:
+        if service == "01":
+            raise Skip("format")
+        response, target = extended_address(cmd)
+        return request, cmd["hdr"].upper(), response, target
     hdr = cmd["hdr"].upper()
     rax = cmd.get("rax", "").upper()
     if not re.match(r"^[0-9A-F]+$", hdr + rax):
@@ -704,10 +774,10 @@ def command_address(cmd: dict) -> tuple[str, str, str]:
         if hdr == "7DF":
             if rax:
                 raise Skip("functional")
-            return request, "", ""
+            return request, "", "", ""
         if rax and len(rax) != 3:
             raise Skip("format")
-        return request, hdr, rax
+        return request, hdr, rax, ""
     if len(hdr) != 4:
         raise Skip("format")
     priority = int(cmd.get("pri", "18"), 16)
@@ -715,9 +785,9 @@ def command_address(cmd: dict) -> tuple[str, str, str]:
     if hdr == "DB33":
         if rax:
             raise Skip("functional")
-        return request, "", ""
+        return request, "", "", ""
     if not rax:
-        return request, header, ""
+        return request, header, "", ""
     value = int(rax, 16)
     if len(rax) > 6:
         response = value & 0x1FFFFFFF
@@ -725,7 +795,7 @@ def command_address(cmd: dict) -> tuple[str, str, str]:
         response = ((priority & 0x1F) << 24) | 0x00DAF100 | value
     else:
         response = (priority << 24) | (value & 0xFFFFFF)
-    return request, header, f"{response:08X}"
+    return request, header, f"{response:08X}", ""
 
 
 # ---------------------------------------------------------------------------
@@ -1230,7 +1300,7 @@ def convert(stats: collections.Counter, unmatched: list, check: bool = True,
                         continue
                     if check:
                         try:
-                            check_signal(signal["fmt"], value["equation"],
+                            check_signal(signal["fmt"], value,
                                          zlib.crc32(f"{name} {signal['id']}".encode()))
                         except SystemExit:
                             # Only a rounding apart past 2**53 is a reason
@@ -1244,6 +1314,9 @@ def convert(stats: collections.Counter, unmatched: list, check: bool = True,
                     converted[(path, index)] = (address, values, session)
                     if session:
                         stats["in the extended session"] += len(values)
+                    if address[3]:
+                        stats["with extended addressing"] += len(values)
+                    stats["with a null bound"] += sum(1 for v in values if v["nullmin"] or v["nullmax"])
                     stats["imported"] += len(values)
         packs = []
         for start, end, commands in segments:
@@ -1273,13 +1346,145 @@ def convert(stats: collections.Counter, unmatched: list, check: bool = True,
                        key=lambda pi: (list(repo["sets"]).index(pi[0]), pi[1]))
         for c in order:
             mask = sum(1 << i for i, (_, _, cs) in enumerate(packs) if c in cs)
-            (request, header, response), values, session = converted[c]
-            cells = ["C", f"{mask:x}", request, header, response] + ([session] if session else [])
+            (request, header, response, target), values, session = converted[c]
+            cells = ["C", f"{mask:x}", request, header, response]
+            if session or target:
+                cells.append(session)
+            if target:
+                cells.append(target)
             lines.append(tsv(*cells))
             for v in values:
-                lines.append(tsv("V", v["name"], v["metric"], v["equation"], v["min"], v["max"],
-                                 v["unit"]))
+                cells = ["V", v["name"], v["metric"], v["equation"], v["min"], v["max"], v["unit"]]
+                if v["nullmin"] or v["nullmax"]:
+                    cells += [v["nullmin"], v["nullmax"]]
+                lines.append(tsv(*cells))
     return lines
+
+
+# ---------------------------------------------------------------------------
+# The data file: every command once, the cars point at them
+# ---------------------------------------------------------------------------
+
+MAGIC = b"OBDB2\n"
+# Unpacked size of a block of commands. The app unpacks whole blocks, one at
+# a time, so this is about what reading a car takes for a moment.
+BLOCK = 48 * 1024
+
+
+def varint(value: int) -> bytes:
+    out = bytearray()
+    while value > 0x7F:
+        out.append(value & 0x7F | 0x80)
+        value >>= 7
+    out.append(value)
+    return bytes(out)
+
+
+def build_file(head: str, lines: list[str]) -> bytes:
+    """The bytes of obdb-packs.z from the lines of convert(): R lines, below
+    each its C lines (with the pack mask), below each of them its V lines."""
+    cars: list[tuple[str, list]] = []
+    for line in lines:
+        kind = line[0]
+        if kind == "R":
+            cars.append((line, []))
+        elif kind == "C":
+            _, mask, rest = line.split("\t", 2)
+            cars[-1][1].append([int(mask, 16), ["C\t" + rest]])
+        else:
+            cars[-1][1][-1][1].append(line)
+    numbers: dict[str, int] = {}
+    blocks: list[list[str]] = []
+    size = BLOCK
+    for _, commands in cars:
+        for command in commands:
+            text = "\n".join(command[1]) + "\n"
+            command.append(text)
+            if text not in numbers:
+                numbers[text] = len(numbers)
+                if size >= BLOCK:
+                    blocks.append([])
+                    size = 0
+                blocks[-1].append(text)
+                size += len(text.encode("utf-8"))
+    body = bytearray()
+    index = [head]
+
+    def part(data: bytes) -> tuple[int, int]:
+        packed = zlib.compress(data, 9)
+        at = len(body)
+        body.extend(packed)
+        return at, len(packed)
+
+    for block in blocks:
+        index.append(tsv("B", *part("".join(block).encode("utf-8")), len(block)))
+    for line, commands in cars:
+        refs = bytearray()
+        last, last_mask, total = -1, None, 0
+        per_pack = [0] * (line.split("\t")[4].count(",") + 1)
+        if len(per_pack) > 64:
+            raise SystemExit(f"error: too many packs for the mask: {line}")
+        for mask, text_lines, text in commands:
+            number, count = numbers[text], len(text_lines) - 1
+            step = number - last - 1
+            step = step * 2 if step >= 0 else -step * 2 - 1
+            refs += varint(step * 2 + (mask != last_mask))
+            if mask != last_mask:
+                refs += varint(mask)
+            last, last_mask = number, mask
+            total += count
+            for i in range(len(per_pack)):
+                per_pack[i] += count * (mask >> i & 1)
+        index.append(line + "\t" + tsv(*part(bytes(refs)), total, ",".join(map(str, per_pack))))
+    packed_index = zlib.compress(("\n".join(index) + "\n").encode("utf-8"), 9)
+    return MAGIC + len(packed_index).to_bytes(4, "little") + packed_index + bytes(body)
+
+
+def read_file(data: bytes) -> list[str]:
+    """The lines build_file() was given, the head first. Also used by
+    tools/coverage.py."""
+    if not data.startswith(MAGIC):
+        raise SystemExit(f"error: {TARGET} is not an OBDb data file of this version")
+    at = len(MAGIC) + 4
+    end = at + int.from_bytes(data[len(MAGIC):at], "little")
+    index = zlib.decompress(data[at:end]).decode("utf-8").splitlines()
+
+    def part(offset: str, length: str) -> bytes:
+        return zlib.decompress(data[end + int(offset):end + int(offset) + int(length)])
+
+    commands: list[list[str]] = []
+    out = [index[0]]
+    for line in index[1:]:
+        cells = line.split("\t")
+        if cells[0] == "B":
+            for text in part(cells[1], cells[2]).decode("utf-8").splitlines():
+                if text.startswith("C\t"):
+                    commands.append([])
+                commands[-1].append(text)
+            continue
+        out.append("\t".join(cells[:7]))
+        refs, i, last, mask = part(cells[7], cells[8]), 0, -1, 0
+
+        def number() -> int:
+            nonlocal i
+            value = shift = 0
+            while True:
+                byte = refs[i]
+                i += 1
+                value |= (byte & 0x7F) << shift
+                shift += 7
+                if byte < 0x80:
+                    return value
+
+        while i < len(refs):
+            step = number()
+            if step & 1:
+                mask = number()
+            step >>= 1
+            last += 1 + (step >> 1 if step % 2 == 0 else -(step >> 1) - 1)
+            first, *values = commands[last]
+            out += [f"C\t{mask:x}\t{first[2:]}", *values]
+    return out
 
 
 def do_convert() -> int:
@@ -1293,17 +1498,20 @@ def do_convert() -> int:
     skipped = sum(n for k, n in stats.items() if k.startswith("skip: "))
     vehicles = stats["repos"] - stats["repos without values"]
     head = tsv("O", vehicles, stats["repos"], stats["imported"], skipped, stats["packs"])
-    text = "\n".join([head] + lines) + "\n"
-    data = zlib.compress(text.encode("utf-8"), 9)
+    data = build_file(head, lines)
+    if read_file(data) != [head] + lines:
+        raise SystemExit("error: the data file does not give back the values it was made from")
     os.makedirs(DATA, exist_ok=True)
     with open(TARGET, "wb") as f:
         f.write(data)
-    print(f"{TARGET}: {len(data)} bytes ({len(text.encode('utf-8'))} unpacked)")
+    print(f"{TARGET}: {len(data)} bytes ({sum(len(line.encode('utf-8')) + 1 for line in lines)} as text)")
     print(f"{stats['repos']} repositories ({vehicles} with values), {stats['packs']} packs, "
           f"{stats['signals']} signals: {stats['imported']} imported, {skipped} skipped")
     for key in sorted(k for k in stats if k.startswith("skip: ")):
         print(f"  {key[6:]}: {stats[key]}")
-    print(f"{stats['in the extended session']} imported signals are read in the extended session")
+    print(f"{stats['in the extended session']} imported signals are read in the extended session, "
+          f"{stats['with extended addressing']} with extended addressing, "
+          f"{stats['with a null bound']} can say \"no value\"")
     print(f"{len(unmatched)} vehicles without a catalog model"
           + (": " + ", ".join(unmatched) if "--verbose" in sys.argv else " (--verbose lists them)"))
     repos = [line.split("\t")[1] for line in lines if line.startswith("R\t")]
@@ -1341,6 +1549,8 @@ Totals: {stats['repos']} repositories read, {vehicles} with values, {stats['pack
 {stats['imported']} signals imported, {skipped} skipped. Of the imported signals
 {stats['in the extended session']} are engine values of Volkswagen group cars that OBDb reads in
 the extended diagnostic session (din 03); their commands carry that session.
+{stats['with extended addressing']} are read with extended addressing (eax), {stats['with a null bound']} carry the bound
+on which OBDb says there is no value (nullmin, nullmax).
 
 Repositories used, each at github.com/OBDb/<name>, with the commit read:
 
@@ -1371,13 +1581,14 @@ def is_echo(line: str, request: str) -> bool:
     return line.startswith(request) and len(line) <= len(request) + 2
 
 
-def reassemble(lines: list[str], request: str) -> str:
-    """The data bytes after the echo, from the CAN frames of an OBDb test case."""
+def reassemble(lines: list[str], request: str, extended: bool = False) -> str:
+    """The data bytes after the echo, from the CAN frames of an OBDb test case.
+    With extended addressing every frame has the address byte in front."""
     frames = [line.strip().upper() for line in lines if line.strip()]
     frames = [f for f in frames if not is_echo(f, request)]
     if not frames:
         return ""
-    width = 8 if len(frames[0]) % 2 == 0 else 3
+    width = (8 if len(frames[0]) % 2 == 0 else 3) + (2 if extended else 0)
     payload = b""
     length = 0
     for frame in frames:
@@ -1405,8 +1616,10 @@ def do_fixtures() -> int:
         item = {"repo": entry["repo"], "year": entry["year"]}
         try:
             session = command_session(entry["repo"], cmd)
-            request, header, response = command_address(cmd)
+            request, header, response, target = command_address(cmd)
             item.update({"request": request, "header": header, "response": response})
+            if target:
+                item["target"] = target
             if session:
                 item["session"] = session
         except Skip as s:
@@ -1414,22 +1627,26 @@ def do_fixtures() -> int:
             out.append(item)
             continue
         item["frames"] = [f for f in entry["response"] if not is_echo(f, request)]
-        data = bytes.fromhex(reassemble(entry["response"], request))
+        data = bytes.fromhex(reassemble(entry["response"], request, bool(target)))
         item["data"] = data.hex().upper()
         signals = []
         for signal in cmd["signals"]:
+            # Where the car says "no value" OBDb's test case says null or
+            # leaves the signal out.
             expected = entry["expected"].get(signal["id"])
+            expected = None if expected == "null" else expected
             row = {"id": signal["id"]}
             try:
                 value = convert_signal(signal)
                 reference = obdb_decode(signal["fmt"], data)
-                if not isinstance(expected, float) or reference is None or \
+                if (expected is None) != (reference is None) or reference is not None and \
                         abs(reference - expected) > 1e-6 * max(1.0, abs(expected)):
                     raise SystemExit(f"error: {entry['repo']} {signal['id']}: OBDb decodes "
                                      f"{reference}, its test case says {expected}")
-                check_signal(signal["fmt"], value["equation"], zlib.crc32(signal["id"].encode()))
+                check_signal(signal["fmt"], value, zlib.crc32(signal["id"].encode()))
                 row.update({"name": value["name"], "equation": value["equation"],
                             "unit": value["unit"], "expected": expected})
+                row.update({k: float(value[k]) for k in ("nullmin", "nullmax") if value[k]})
             except Skip as s:
                 row["skip"] = s.reason
             signals.append(row)

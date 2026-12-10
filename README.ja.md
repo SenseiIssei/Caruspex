@@ -173,7 +173,7 @@ Caruspex は、何がつながっていて、車がどのプロトコルで話�
 
 ### メーカー値とカスタム値
 - 電気自動車のバッテリー：健全性、充電量、ばらつきつきのセル電圧、温度。ヒュンダイ Kona と Ioniq、起亜 e-Niro、ルノー Zoe、日産 Leaf、テスラ Model 3 と Y（CAN バスの受信による）に対応。すべての値に文書化された出典があります。
-- [OBDb](https://github.com/OBDb) プロジェクトによる、さらに約 550 車種のメーカー値（バッテリー、タイヤ空気圧、オイル、走行距離計など）を、検出した車に合わせて自動で提案します。すべての計算式は OBDb 自身のデコーダーで検証済みです。
+- [OBDb](https://github.com/OBDb) プロジェクトによる、さらに約 640 車種のメーカー値（バッテリー、タイヤ空気圧、オイル、走行距離計など）を、検出した車に合わせて自動で提案します。すべての計算式は OBDb 自身のデコーダーで検証済みです。
 - 広く使われている Torque の CSV 形式で独自の値を読み込めます。Torque の計算式を完全に評価できます。
 
 ![EV バッテリー](docs/screenshot-battery.png)
@@ -542,7 +542,7 @@ Caruspex は自由な趣味のプロジェクトであり、[MIT ライセンス
 
 コードは MIT ライセンスです。[LICENSE](LICENSE) を参照してください。プログラムに含まれるライブラリとそのライセンスは [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) にあり、アプリでは設定画面に表示されます。プログラムに組み込まれたデータ：
 
-- 約 550 車種のメーカー値。[OBDb](https://github.com/OBDb) から変換したもので、OBDb と同じく CC BY-SA 4.0 です。コードとは別に [data/obdb](data/obdb) に置かれ、ライセンスと出典一覧（[ATTRIBUTION.md](data/obdb/ATTRIBUTION.md)）が付いています。
+- 約 640 車種のメーカー値。[OBDb](https://github.com/OBDb) から変換したもので、OBDb と同じく CC BY-SA 4.0 です。コードとは別に [data/obdb](data/obdb) に置かれ、ライセンスと出典一覧（[ATTRIBUTION.md](data/obdb/ATTRIBUTION.md)）が付いています。
 - CAN 信号の定義は [opendbc](https://github.com/commaai/opendbc)（comma.ai）と [model3dbc](https://github.com/joshwardell/model3dbc) から、MIT ライセンス（[data/opendbc](data/opendbc)、[data/tesla](data/tesla)）。
 - Hyundai Ioniq と Kona、Kia e-Niro、Nissan Leaf、Renault Zoe のバッテリー値は OBDb（CC BY-SA 4.0、このパックも同じ）、[Open Vehicle Monitoring System](https://github.com/openvehicles/Open-Vehicle-Monitoring-System-3)、[evDash](https://github.com/nickn17/evDash)（どちらも MIT）に基づきます：[data/pids](data/pids) ([ATTRIBUTION.md](data/pids/ATTRIBUTION.md))。
 - エンジンコードは Wikipedia の記事から、CC BY-SA 4.0（[data/engines](data/engines)、各行に記事と版を記載）。

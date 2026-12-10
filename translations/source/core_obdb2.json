@@ -1,0 +1,12 @@
+[
+ {
+  "id": "c-obdb2-1",
+  "de": "Das Steuergerät antwortet, meldet hier aber selbst, dass es keinen Wert hat.",
+  "en": "The control unit answers, but says itself that it has no value here."
+ },
+ {
+  "id": "c-obdb2-2",
+  "de": "kein Wert",
+  "en": "no value"
+ }
+]

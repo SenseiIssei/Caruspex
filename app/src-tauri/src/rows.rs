@@ -86,7 +86,8 @@ pub struct LiveRow {
     /// out of the JSON when false, so ordinary rows stay as small as before.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub session: bool,
-    /// Why the value is missing (with text "unavailable"), else empty.
+    /// Why the value is missing (with text "unavailable" or "no value"),
+    /// else empty.
     #[serde(skip_serializing_if = "String::is_empty")]
     pub reason: String,
 }

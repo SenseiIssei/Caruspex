@@ -155,6 +155,14 @@ impl Worker {
                 let mut row = to_row(&r.value);
                 row.session = r.session;
                 rows.push(row);
+            } else if r.no_value {
+                // The unit answered, so this is no failure, but there is no
+                // number to show either: the row says so and why.
+                let mut row = to_row(&r.value);
+                row.value = 0.0; // never shown, the text stands for it
+                row.session = r.session;
+                row.reason = r.error;
+                rows.push(row);
             } else {
                 bad += 1;
                 if pid.session != 0 {

@@ -9,19 +9,21 @@
 
 mod common;
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 use caruspex_data::pids::PidCategory;
 use caruspex_i18n::Language;
+use caruspex_link::Elm327;
+use caruspex_net::can_bus::{CanElm, CanFrame, CanLink};
 use caruspex_record::{
-    CustomPidReader, OBDB_KEY_BASE, TorqueEquation, USER_KEY_BASE, obdb_pack, obdb_pack_pids,
-    obdb_packs, obdb_packs_for, obdb_pid, obdb_search, obdb_stats, pack_category, pack_pids,
-    pack_title,
+    AddressBytes, CustomPid, CustomPidReader, CustomReading, NoValue, OBDB_KEY_BASE,
+    TorqueEquation, USER_KEY_BASE, obdb_pack, obdb_pack_pids, obdb_packs, obdb_packs_for, obdb_pid,
+    obdb_search, obdb_stats, pack_category, pack_pids, pack_title,
 };
 use caruspex_vehicles::catalog;
 use serde_json::Value;
 
-use common::{ScriptCar, approx, german, language};
+use common::{DemoRig, ScriptCar, approx, german, language};
 
 fn cases() -> Vec<Value> {
     let text = include_str!("fixtures/obdb_cases.json");
@@ -40,6 +42,7 @@ fn hex(text: &str) -> Vec<u8> {
 fn converted_real_signals_give_obdbs_values() {
     let _lang = german();
     let mut checked = 0;
+    let mut nothing = 0;
     let mut skipped = BTreeSet::new();
     for entry in cases() {
         if let Some(reason) = entry["skip"].as_str() {
@@ -58,7 +61,17 @@ fn converted_real_signals_give_obdbs_values() {
             let value = eq
                 .evaluate(&data)
                 .unwrap_or_else(|e| panic!("{equation}: {e}"));
-            let expected = signal["expected"].as_f64().unwrap();
+            let no_value = NoValue {
+                from_below: signal["nullmin"].as_f64(),
+                from_above: signal["nullmax"].as_f64(),
+            };
+            let Some(expected) = signal["expected"].as_f64() else {
+                // The car said "no value".
+                assert!(no_value.covers(value), "{} {value}", signal["id"]);
+                nothing += 1;
+                continue;
+            };
+            assert!(!no_value.covers(value), "{} {value}", signal["id"]);
             assert!(
                 approx(value, expected),
                 "{} {}: {equation} gives {value}, OBDb {expected}",
@@ -68,9 +81,10 @@ fn converted_real_signals_give_obdbs_values() {
             checked += 1;
         }
     }
-    assert!(checked > 90, "{checked}");
+    assert!(checked > 110, "{checked}");
+    assert!(nothing >= 6, "{nothing}");
     // The fixtures hold one example of each reason a signal is left out.
-    for reason in ["enumeration", "null bound", "session"] {
+    for reason in ["enumeration", "session"] {
         assert!(skipped.contains(reason), "{reason}: {skipped:?}");
     }
 }
@@ -214,9 +228,15 @@ fn packs_have_titles_categories_and_a_search() {
     }
 }
 
-/// One fixture command answered by a scripted adapter and read as part of
-/// the imported pack of that car and year.
-fn read_through_adapter(repo: &str, request: &str) {
+/// One fixture command, the imported values of that car and year it belongs
+/// to and what OBDb gives for them (None: the car says "no value").
+struct Case {
+    entry: Value,
+    pids: Vec<CustomPid>,
+    expected: BTreeMap<String, Option<f64>>,
+}
+
+fn case(repo: &str, request: &str) -> Case {
     let entry = cases()
         .into_iter()
         .find(|e| e["repo"] == repo && e["request"] == request)
@@ -231,7 +251,7 @@ fn read_through_adapter(repo: &str, request: &str) {
         .into_iter()
         .filter(|p| p.request == request && p.header == header)
         .collect();
-    let expected: BTreeMap<String, f64> = entry["signals"]
+    let expected: BTreeMap<String, Option<f64>> = entry["signals"]
         .as_array()
         .unwrap()
         .iter()
@@ -239,36 +259,253 @@ fn read_through_adapter(repo: &str, request: &str) {
         .map(|s| {
             (
                 s["name"].as_str().unwrap().to_string(),
-                s["expected"].as_f64().unwrap(),
+                s["expected"].as_f64(),
             )
         })
         .collect();
     assert_eq!(pids.len(), expected.len(), "{repo} {request}");
+    Case {
+        entry,
+        pids,
+        expected,
+    }
+}
 
+impl Case {
+    /// The recorded frames: the id of the unit, then the data.
+    fn frames(&self) -> Vec<String> {
+        let frames = self.entry["frames"].as_array().unwrap();
+        frames
+            .iter()
+            .map(|f| f.as_str().unwrap().to_string())
+            .collect()
+    }
+
+    fn check(&self, readings: &[CustomReading]) {
+        assert_eq!(self.pids.len(), readings.len());
+        for (pid, reading) in self.pids.iter().zip(readings) {
+            match self.expected[&pid.name] {
+                Some(want) => {
+                    assert!(reading.ok, "{}: {}", pid.name, reading.error);
+                    assert!(
+                        approx(reading.value.value, want),
+                        "{}: {} vs {want}",
+                        pid.name,
+                        reading.value.value
+                    );
+                }
+                None => {
+                    // Never a number, and the reason is said.
+                    assert!(!reading.ok && reading.no_value, "{}", pid.name);
+                    assert!(reading.value.value.is_nan(), "{}", pid.name);
+                    assert_eq!(reading.value.text, "kein Wert");
+                    assert!(!reading.error.is_empty());
+                }
+            }
+        }
+    }
+}
+
+/// Reads a fixture command through a scripted ELM327.
+fn read_through_adapter(repo: &str, request: &str) {
+    let case = case(repo, request);
+    let header = case.entry["header"].as_str().unwrap();
     let mut car = ScriptCar::new();
     assert!(car.connected);
-    let frames: Vec<String> = entry["frames"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .map(|f| f.as_str().unwrap().to_string())
-        .collect();
-    car.set_frames(&format!("{header}|{request}"), &frames);
+    let unit = match case.pids[0].address_bytes {
+        Some(a) => format!("{header}/{:02X}", a.target),
+        None => header.to_string(),
+    };
+    car.set_frames(&format!("{unit}|{request}"), &case.frames());
     let readings = {
         let mut reader = CustomPidReader::new(&mut car.elm);
-        reader.read_all(&pids)
+        reader.read_all(&case.pids)
     };
     assert_eq!(car.count(&format!("ATSH{header}")), 1);
-    for (pid, reading) in pids.iter().zip(&readings) {
-        assert!(reading.ok, "{}: {}", pid.name, reading.error);
-        let want = expected[&pid.name];
+    case.check(&readings);
+}
+
+/// Reads a fixture command through the front end of the CAN interfaces
+/// (SLCAN, J2534, SocketCAN, PCAN, Kvaser), which gets single frames.
+fn read_through_can_interface(repo: &str, request: &str) {
+    let case = case(repo, request);
+    let number = |name: &str| u32::from_str_radix(case.entry[name].as_str().unwrap(), 16).unwrap();
+    let mut elm = Elm327::new();
+    let link = RecordedUnit {
+        request: number("header"),
+        response: number("response"),
+        target: case.pids[0].address_bytes.unwrap().target,
+        command: hex(request),
+        frames: case.frames().iter().map(|f| hex(&f[3..])).collect(),
+        out: VecDeque::new(),
+    };
+    elm.connect(
+        Box::new(CanElm::new(Box::new(link), "recorded", 500_000)),
+        "6",
+    )
+    .unwrap();
+    let readings = CustomPidReader::new(&mut elm).read_all(&case.pids);
+    case.check(&readings);
+}
+
+/// A control unit on CAN that answers one request with recorded frames, the
+/// rest of a long answer only after the flow control.
+struct RecordedUnit {
+    request: u32,
+    response: u32,
+    target: u8,
+    command: Vec<u8>,
+    frames: Vec<Vec<u8>>,
+    out: VecDeque<CanFrame>,
+}
+
+impl CanLink for RecordedUnit {
+    fn send(&mut self, frame: &CanFrame) -> bool {
+        let answer = |id: u32, data: Vec<u8>| CanFrame {
+            id,
+            extended: false,
+            data,
+        };
+        let d = &frame.data;
+        if frame.id == 0x7DF && d[..3] == [0x02, 0x01, 0x00] {
+            let bits = vec![0x06, 0x41, 0x00, 0xBE, 0x1F, 0xA8, 0x13, 0xAA];
+            self.out.push_back(answer(0x7E8, bits));
+        }
+        if frame.id != self.request || d[0] != self.target {
+            return true;
+        }
+        let frames = if d[1] >> 4 == 3 {
+            &self.frames[1..]
+        } else if d[2..].starts_with(&self.command) && usize::from(d[1]) == self.command.len() {
+            &self.frames[..1]
+        } else {
+            &[]
+        };
+        let response = self.response;
+        self.out
+            .extend(frames.iter().map(|f| answer(response, f.clone())));
+        true
+    }
+    fn receive(&mut self, _timeout_ms: u64) -> Option<CanFrame> {
+        self.out.pop_front()
+    }
+    fn name(&self) -> String {
+        "recorded".into()
+    }
+}
+
+// BMW, Mini and the Toyota GR Supra name the unit in front of every frame
+// and answer to the tester, F1; Toyota and Subaru ask their tire unit the
+// same way and it repeats its own byte. The frames are recorded on cars.
+#[test]
+fn extended_addressing_reads_recorded_answers() {
+    let _lang = german();
+    for read in [read_through_adapter, read_through_can_interface] {
+        // Battery temperatures of an X5, an answer of two frames.
+        read("BMW-X5", "22DDC0");
+        // An oil temperature the unit does not know.
+        read("BMW-3-Series", "224408");
+        read("Toyota-GR-Supra", "22DA25");
+        read("Toyota-GR-Supra", "22D107");
+        // Tire temperatures; three sensors of the BRZ have not reported.
+        read("Toyota-RAV4", "2116");
+        read("Subaru-BRZ", "2116");
+    }
+}
+
+/// The same request id with and without an address byte are two units.
+#[test]
+fn units_behind_the_same_id_are_told_apart() {
+    let _lang = german();
+    let tires = case("Subaru-BRZ", "2116");
+    let mut car = ScriptCar::new();
+    car.set_frames("750/2A|2116", &tires.frames());
+    car.set_frames("750|2116", &["7580361160B".to_string() + "0000000000"]);
+    let mut plain = tires.pids[0].clone();
+    plain.address_bytes = None;
+    let readings =
+        CustomPidReader::new(&mut car.elm).read_all(&[tires.pids[0].clone(), plain.clone()]);
+    assert!(approx(readings[0].value.value, 18.0));
+    assert!(approx(readings[1].value.value, 11.0 - 40.0));
+}
+
+/// The demo car has some of these values, with one tire sensor that has not
+/// reported.
+#[test]
+fn the_demo_car_answers_extended_addressing() {
+    let _lang = german();
+    let mut elm = DemoRig::new(1_000.0).elm;
+    let read = |elm: &mut Elm327, brand: &str, model: &str, year: i32, request: &str| {
+        let pids: Vec<_> = obdb_packs_for(brand, model, year)
+            .iter()
+            .flat_map(|p| obdb_pack_pids(&p.id))
+            .filter(|p| p.request == request && p.address_bytes.is_some())
+            .collect();
+        assert!(!pids.is_empty(), "{brand} {model} {request}");
+        CustomPidReader::new(elm).read_all(&pids)
+    };
+    let tires = read(&mut elm, "Toyota", "Camry", 2020, "2130");
+    let pressures: Vec<_> = tires.iter().filter(|r| r.ok).collect();
+    // Four tires and the spare one, in the pack of the Camry and that of
+    // the Camry Hybrid.
+    assert!(!tires.is_empty() && tires.len() % 5 == 0);
+    assert_eq!(pressures.len(), tires.len() / 5 * 4, "{tires:?}");
+    assert!(
+        pressures
+            .iter()
+            .all(|r| (2.2..2.5).contains(&r.value.value))
+    );
+    assert_eq!(tires.iter().filter(|r| r.no_value).count(), tires.len() / 5);
+    let odometer = read(&mut elm, "BMW", "X5", 2018, "22D10D");
+    assert!(
+        odometer.iter().all(|r| r.ok && r.value.value > 1000.0),
+        "{odometer:?}"
+    );
+    // A unit the demo does not have stays silent, which is no "no value".
+    let silent = read(&mut elm, "BMW", "X5", 2018, "22DDC0");
+    assert!(silent.iter().all(|r| !r.ok && !r.no_value), "{silent:?}");
+}
+
+/// The imported values only read: services 01, 21 and 22.
+#[test]
+fn imported_requests_only_read() {
+    let _lang = german();
+    let mut bytes = BTreeSet::new();
+    let mut extended = 0;
+    let mut nullable = 0;
+    for pack in obdb_packs() {
+        for p in obdb_pack_pids(&pack.id) {
+            assert!(
+                ["01", "21", "22"].contains(&&p.request[..2]),
+                "{} {}",
+                pack.id,
+                p.request
+            );
+            if let Some(a) = p.address_bytes {
+                // A single frame has room for six bytes after the address.
+                assert!(p.request.len() <= 12 && p.header.len() == 3);
+                bytes.insert((p.header.clone(), a.tester == a.target, a.tester));
+                extended += 1;
+            }
+            nullable += usize::from(p.no_value != NoValue::default());
+        }
+    }
+    assert!(extended > 10_000 && nullable > 8_000);
+    let known = [("6F1", false, 0xF1), ("750", true, 0x2A)];
+    for (header, own, tester) in bytes {
         assert!(
-            approx(reading.value.value, want),
-            "{}: {} vs {want}",
-            pid.name,
-            reading.value.value
+            known.contains(&(header.as_str(), own, tester)),
+            "{header} {tester:02X}"
         );
     }
+    let supra = case("Toyota-GR-Supra", "22D107");
+    assert_eq!(
+        supra.pids[0].address_bytes,
+        Some(AddressBytes {
+            target: 0x60,
+            tester: 0xF1
+        })
+    );
 }
 
 #[test]

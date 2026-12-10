@@ -134,7 +134,11 @@
    "signals": [
     {
      "id": "TLX_AAT_C",
-     "skip": "null bound"
+     "name": "Outside air temperature",
+     "equation": "MAX(((((Q-((Q>4)<4))<8)+R)-BIT((((Q-((Q>4)<4))<8)+R):11)*4096):-40)",
+     "unit": "°C",
+     "expected": null,
+     "nullmax": 61.0
     }
    ]
   },
@@ -454,7 +458,12 @@
     },
     {
      "id": "IONIQ5_HVBAT_HV_BATTERY_VOLTAGE",
-     "skip": "null bound"
+     "name": "High voltage battery, voltage",
+     "equation": "INT16(N:O)/10",
+     "unit": "V",
+     "expected": 769.3,
+     "nullmin": 0.0,
+     "nullmax": 6553.5
     },
     {
      "id": "IONIQ5_HVBAT_SOC_VCMS",
@@ -780,7 +789,11 @@
     },
     {
      "id": "IONIQ5_INVERTER_CAPACITOR_VOLTAGE",
-     "skip": "null bound"
+     "name": "Inverter capacitor voltage",
+     "equation": "MIN(INT16(AZ:BA):1000)",
+     "unit": "V",
+     "expected": 672.0,
+     "nullmax": 1000.0
     },
     {
      "id": "IONIQ5_DRIVE_MOTOR_SPEED_1",
@@ -1135,6 +1148,205 @@
      "equation": "SIGNED16(INT16(A:B))/250",
      "unit": "mm",
      "expected": 52.136
+    }
+   ]
+  },
+  {
+   "repo": "BMW-X5",
+   "year": 2017,
+   "request": "22DDC0",
+   "header": "6F1",
+   "response": "607",
+   "target": "07F1",
+   "frames": [
+    "607F1100A62DDC008FA",
+    "607F121095E095301FF"
+   ],
+   "data": "08FA095E095301",
+   "signals": [
+    {
+     "id": "X5_HVBAT_CT_MIN",
+     "name": "HV battery cell temperature, min",
+     "equation": "MAX(SIGNED16(INT16(A:B))/100:-327.67)",
+     "unit": "°C",
+     "expected": 22.98
+    },
+    {
+     "id": "X5_HVBAT_CT_MAX",
+     "name": "HV battery cell temperature, max",
+     "equation": "MAX(SIGNED16(INT16(C:D))/100:-327.67)",
+     "unit": "°C",
+     "expected": 23.98
+    }
+   ]
+  },
+  {
+   "repo": "BMW-3-Series",
+   "year": 2021,
+   "request": "224408",
+   "header": "6F1",
+   "response": "612",
+   "target": "12F1",
+   "frames": [
+    "612F1056244080D5C"
+   ],
+   "data": "0D5C",
+   "signals": [
+    {
+     "id": "3SERIES_EOT_DME_K",
+     "name": "Engine oil temperature",
+     "equation": "MIN(INT16(A:B)/100-273.15:382.2)",
+     "unit": "°C",
+     "expected": null,
+     "nullmin": -200.0
+    }
+   ]
+  },
+  {
+   "repo": "Toyota-GR-Supra",
+   "year": 2022,
+   "request": "22DA25",
+   "header": "6F1",
+   "response": "618",
+   "target": "18F1",
+   "frames": [
+    "618F10562DA25FFFF"
+   ],
+   "data": "FFFF",
+   "signals": [
+    {
+     "id": "SUPRA_EOT",
+     "name": "Engine oil temperature",
+     "equation": "MAX(MIN(SIGNED16(INT16(A:B))-48:250):-49)",
+     "unit": "°C",
+     "expected": null,
+     "nullmin": -49.0
+    }
+   ]
+  },
+  {
+   "repo": "Toyota-GR-Supra",
+   "year": 2020,
+   "request": "22D107",
+   "header": "6F1",
+   "response": "660",
+   "target": "60F1",
+   "frames": [
+    "660F10562D107061C"
+   ],
+   "data": "061C",
+   "signals": [
+    {
+     "id": "SUPRA_VSS",
+     "name": "Vehicle speed",
+     "equation": "MIN(INT16(A:B)/10:255)",
+     "unit": "km/h",
+     "expected": 156.4
+    }
+   ]
+  },
+  {
+   "repo": "Toyota-RAV4",
+   "year": 2015,
+   "request": "2116",
+   "header": "750",
+   "response": "758",
+   "target": "2A2A",
+   "frames": [
+    "7582A100761162B2C2F",
+    "7582A212E0000000000"
+   ],
+   "data": "2B2C2F2E00",
+   "signals": [
+    {
+     "id": "RAV4_TT_1",
+     "name": "Front left tire temperature",
+     "equation": "MIN(A-40:150)",
+     "unit": "°C",
+     "expected": 3.0
+    },
+    {
+     "id": "RAV4_TT_2",
+     "name": "Front right tire temperature",
+     "equation": "MIN(B-40:150)",
+     "unit": "°C",
+     "expected": 4.0
+    },
+    {
+     "id": "RAV4_TT_3",
+     "name": "Rear left tire temperature",
+     "equation": "MIN(C-40:150)",
+     "unit": "°C",
+     "expected": 7.0
+    },
+    {
+     "id": "RAV4_TT_4",
+     "name": "Rear right tire temperature",
+     "equation": "MIN(D-40:150)",
+     "unit": "°C",
+     "expected": 6.0
+    },
+    {
+     "id": "RAV4_TT_5",
+     "name": "Spare tire temperature",
+     "equation": "MIN(E-40:150)",
+     "unit": "°C",
+     "expected": -40.0
+    }
+   ]
+  },
+  {
+   "repo": "Subaru-BRZ",
+   "year": 2015,
+   "request": "2116",
+   "header": "750",
+   "response": "758",
+   "target": "2A2A",
+   "frames": [
+    "7582A100761163A0037",
+    "7582A21000000000000"
+   ],
+   "data": "3A00370000",
+   "signals": [
+    {
+     "id": "BRZ_TT_RL",
+     "name": "Rear left tire temperature",
+     "equation": "A-40",
+     "unit": "°C",
+     "expected": 18.0,
+     "nullmin": -40.0
+    },
+    {
+     "id": "BRZ_TT_FR",
+     "name": "Front right tire temperature",
+     "equation": "B-40",
+     "unit": "°C",
+     "expected": null,
+     "nullmin": -40.0
+    },
+    {
+     "id": "BRZ_TT_FL",
+     "name": "Front left tire temperature",
+     "equation": "C-40",
+     "unit": "°C",
+     "expected": 15.0,
+     "nullmin": -40.0
+    },
+    {
+     "id": "BRZ_TT_RR",
+     "name": "Rear right tire temperature",
+     "equation": "D-40",
+     "unit": "°C",
+     "expected": null,
+     "nullmin": -40.0
+    },
+    {
+     "id": "BRZ_TT_SPARE",
+     "name": "Spare tire temperature",
+     "equation": "E-40",
+     "unit": "°C",
+     "expected": null,
+     "nullmin": -40.0
     }
    ]
   }

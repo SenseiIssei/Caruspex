@@ -271,3 +271,11 @@ macOS, Android). This is a technical review against the licence texts and source
     government data in the public domain. Only sums per model generation are kept, no number plates, no single cars
     and no crash records. Not used: the EU agency's CO2 data (CC BY 4.0), because its servers were down that day,
     and the statistics of the German KBA, for which no free licence was found.
+13. **OBDb values with extended addressing and null bounds (2026-12-10).** No new source: the same signal sets of
+    OBDb (github.com/OBDb, CC BY-SA 4.0), 855 repositories at the commits named in `data/obdb/ATTRIBUTION.md`. New
+    are the values behind an address byte (BMW, Mini, the Toyota GR Supra and the tire units of Toyota, Lexus,
+    Subaru and Mazda) and those with a bound that means "no value"; 185,166 signals now, 169,238 before. They
+    stay apart from the MIT code in `data/obdb/` with their licence, as before; `obdb-packs.z` has a new
+    compressed layout, its content is still the adaptation described in ATTRIBUTION.md. The recorded answers in
+    `crates/caruspex-record/tests/fixtures/obdb_signals.json` come from the same repositories. Only reading
+    services are in the data (01, 21 and 22), a test checks that.
