@@ -67,6 +67,12 @@ FAMILIES: list[Family] = [
     Family("VOLVO", ("Volvo", "Volvo"), ["Volvo"]),
     Family("SUBARU", ("Subaru", "Subaru"), ["Subaru"]),
     Family("MITSUBISHI", ("Mitsubishi", "Mitsubishi"), ["Mitsubishi"]),
+    # Porsche shares many control units with Audi and Volkswagen, but not all:
+    # its engine, gearbox and chassis codes are its own. Only what a Porsche
+    # bulletin names is listed, nothing is taken over from the VAG family.
+    Family("PORSCHE", ("Porsche", "Porsche"), ["Porsche"]),
+    Family("JLR", ("Jaguar/Land Rover", "Jaguar/Land Rover"),
+           ["Jaguar", "Land Rover", "Range Rover"]),
 ]
 BY_KEY = {f.key: f for f in FAMILIES}
 

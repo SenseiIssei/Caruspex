@@ -158,6 +158,12 @@ macOS, Android). This is a technical review against the licence texts and source
    source with terms, years and verdict. Requests: one at a time, cached, neutral user agent; Ford's server
    refuses downloads and was left alone. 31 generic codes moved from "single" to "confirmed" because a bulletin
    names them too (list in `data/dtc/uncertain.md`). Nothing was checked on a car.
+   **Porsche and Jaguar/Land Rover (2026-12-10).** Two new families with 150 codes (Porsche 91, Jaguar/Land
+   Rover 59), 23 confirmed and 127 from one source, so `brand_codes.csv` has 2,114 codes in 16 families. Same
+   two sources as above: the NHTSA data set and the full bulletins on its server (444 more PDFs read). Only
+   codes whose part or fault a bulletin states are in; about 85 that a bulletin merely names were left out. A
+   Porsche bulletin and its later versions ("2104.2", "2104.5") count once. 68 new texts in 18 languages, area
+   dtcmfr3 of the translations, in Caruspex's own words. Nothing was checked on a car.
    **OBD socket spots (2026-11-21).** The 209 car rows of `data/obd_sockets.csv` from before stay an own
    compilation; no free source was found to check them (Wikidata has no property for it, OBDb no location
    data). Eight Ford and Lincoln generations were added with a source: Ford's special service messages SSM

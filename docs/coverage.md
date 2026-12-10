@@ -23,7 +23,7 @@ Anteil der Baureihen, für die etwas da ist. "Gewichtet" zählt jede Baureihe so
 | Motorcodes | 2 % | 1 % | 17 % | 3 % | 2185 |
 | OBDb-Werte | 48 % | 49 % | 71 % | 92 % | 2119 |
 | Steuergeräte | 59 % | 53 % | 72 % | 72 % | 1635 |
-| Herstellercodes | 66 % | 56 % | 65 % | 98 % | 2119 |
+| Herstellercodes | 69 % | 59 % | 68 % | 98 % | 2119 |
 | OBD-Buchse | 36 % | 37 % | 66 % | 58 % | 2119 |
 
 Der Katalog selbst kennt 97,7 % der gezählten Autos in Europa und 98,7 % in den USA (Baujahre ab 1990).
@@ -165,31 +165,31 @@ Nutzen = Anteil auf der Straße (Europa plus USA, je 1.000) mal Gewicht der fehl
 | 53 | Suzuki Vitara LY | ab 2015 | 2,3 | 0,0 | Motorcodes, Steuergeräte, Herstellercodes, OBD-Buchse teils | 22,8 |
 | 54 | Toyota Camry XV70 | 2017 bis 2024 | 0,0 | 10,1 | Motorcodes, OBD-Buchse teils | 22,8 |
 | 55 | Peugeot 107 I | 2005 bis 2014 | 5,7 | 0,0 | Motorcodes, Herstellercodes, OBD-Buchse | 22,8 |
-| 56 | Land Rover Discovery 5 | ab 2017 | 2,0 | 0,2 | Motorcodes, Steuergeräte, Herstellercodes, OBD-Buchse | 22,1 |
-| 57 | Chevrolet Silverado K2XX | 2014 bis 2018 | 0,0 | 8,7 | Maße, Motorcodes, OBD-Buchse teils | 21,9 |
-| 58 | Chrysler Voyager V | 2008 bis 2016 | 0,1 | 2,8 | Motorcodes, OBDb-Werte, Steuergeräte, OBD-Buchse teils | 21,7 |
-| 59 | Suzuki Alto GF | 2009 bis 2014 | 2,3 | 0,0 | Motorcodes, OBDb-Werte, Steuergeräte, Herstellercodes, OBD-Buchse teils | 21,6 |
-| 60 | Peugeot Boxer II | ab 2006 | 1,8 | 0,0 | Maße, Motorcodes, OBDb-Werte, Herstellercodes, OBD-Buchse | 21,6 |
-| 61 | Opel Zafira B | 2005 bis 2014 | 2,4 | 0,0 | Motorcodes, OBDb-Werte, Steuergeräte, Herstellercodes | 21,5 |
-| 62 | Chrysler Pacifica II | ab 2017 | 0,0 | 2,6 | Maße, Motorcodes, Steuergeräte, OBD-Buchse teils | 21,4 |
-| 63 | Nissan Rogue T32 | 2014 bis 2020 | 0,0 | 8,5 | Maße, Motorcodes, OBD-Buchse teils | 21,4 |
-| 64 | Dodge Grand Caravan V | 2008 bis 2020 | 0,0 | 3,9 | Maße, Motorcodes, Steuergeräte, OBD-Buchse teils | 21,3 |
-| 65 | Volvo XC60 II | ab 2017 | 3,1 | 0,5 | Motorcodes, Steuergeräte | 21,3 |
-| 66 | Dodge Durango III | ab 2011 | 0,0 | 3,0 | Maße teils, Motorcodes, Steuergeräte, OBD-Buchse teils | 21,3 |
-| 67 | Opel Insignia A | 2008 bis 2017 | 2,4 | 0,0 | Motorcodes, OBDb-Werte, Steuergeräte, Herstellercodes | 21,2 |
-| 68 | BMW X5 G05 | 2018 bis 2026 | 1,5 | 0,7 | Motorcodes, OBDb-Werte, Herstellercodes, OBD-Buchse teils | 21,1 |
-| 69 | Honda Civic XI | ab 2021 | 0,2 | 3,3 | Motorcodes, Steuergeräte | 20,8 |
-| 70 | Peugeot 2008 II | ab 2019 | 3,5 | 0,0 | Motorcodes, Herstellercodes, OBD-Buchse | 20,7 |
-| 71 | Peugeot Expert III | ab 2016 | 1,9 | 0,0 | Motorcodes, OBDb-Werte, Herstellercodes, OBD-Buchse | 20,4 |
-| 72 | Opel Karl I | 2015 bis 2019 | 2,1 | 0,0 | Motorcodes, OBDb-Werte, Steuergeräte, Herstellercodes, OBD-Buchse teils | 20,4 |
-| 73 | Volvo XC90 II | ab 2015 | 1,9 | 0,6 | Motorcodes, OBDb-Werte teils, Steuergeräte, OBD-Buchse | 19,7 |
-| 74 | Opel Mokka B | ab 2020 | 2,0 | 0,0 | Motorcodes, Steuergeräte, Herstellercodes, OBD-Buchse teils | 19,6 |
-| 75 | Suzuki Ignis MF | ab 2016 | 1,4 | 0,0 | Motorcodes, OBDb-Werte, Steuergeräte, Herstellercodes, OBD-Buchse teils | 19,4 |
-| 76 | Honda Accord VIII | 2008 bis 2015 | 0,2 | 4,1 | Motorcodes, Steuergeräte, OBD-Buchse teils | 19,2 |
-| 77 | Renault Captur II | ab 2019 | 3,2 | 0,0 | Motorcodes, Herstellercodes, OBD-Buchse | 19,0 |
-| 78 | Fiat Ducato III | ab 2006 | 1,4 | 0,0 | Maße, Motorcodes, OBDb-Werte, Steuergeräte, OBD-Buchse | 18,8 |
-| 79 | Dodge Challenger III | 2008 bis 2023 | 0,0 | 3,4 | Maße, Motorcodes, Steuergeräte, OBD-Buchse teils | 18,8 |
-| 80 | Ford F-150 XIII | 2015 bis 2020 | 0,0 | 9,3 | Maße, Motorcodes | 18,7 |
+| 56 | Chevrolet Silverado K2XX | 2014 bis 2018 | 0,0 | 8,7 | Maße, Motorcodes, OBD-Buchse teils | 21,9 |
+| 57 | Chrysler Voyager V | 2008 bis 2016 | 0,1 | 2,8 | Motorcodes, OBDb-Werte, Steuergeräte, OBD-Buchse teils | 21,7 |
+| 58 | Suzuki Alto GF | 2009 bis 2014 | 2,3 | 0,0 | Motorcodes, OBDb-Werte, Steuergeräte, Herstellercodes, OBD-Buchse teils | 21,6 |
+| 59 | Peugeot Boxer II | ab 2006 | 1,8 | 0,0 | Maße, Motorcodes, OBDb-Werte, Herstellercodes, OBD-Buchse | 21,6 |
+| 60 | Opel Zafira B | 2005 bis 2014 | 2,4 | 0,0 | Motorcodes, OBDb-Werte, Steuergeräte, Herstellercodes | 21,5 |
+| 61 | Chrysler Pacifica II | ab 2017 | 0,0 | 2,6 | Maße, Motorcodes, Steuergeräte, OBD-Buchse teils | 21,4 |
+| 62 | Nissan Rogue T32 | 2014 bis 2020 | 0,0 | 8,5 | Maße, Motorcodes, OBD-Buchse teils | 21,4 |
+| 63 | Dodge Grand Caravan V | 2008 bis 2020 | 0,0 | 3,9 | Maße, Motorcodes, Steuergeräte, OBD-Buchse teils | 21,3 |
+| 64 | Volvo XC60 II | ab 2017 | 3,1 | 0,5 | Motorcodes, Steuergeräte | 21,3 |
+| 65 | Dodge Durango III | ab 2011 | 0,0 | 3,0 | Maße teils, Motorcodes, Steuergeräte, OBD-Buchse teils | 21,3 |
+| 66 | Opel Insignia A | 2008 bis 2017 | 2,4 | 0,0 | Motorcodes, OBDb-Werte, Steuergeräte, Herstellercodes | 21,2 |
+| 67 | BMW X5 G05 | 2018 bis 2026 | 1,5 | 0,7 | Motorcodes, OBDb-Werte, Herstellercodes, OBD-Buchse teils | 21,1 |
+| 68 | Honda Civic XI | ab 2021 | 0,2 | 3,3 | Motorcodes, Steuergeräte | 20,8 |
+| 69 | Peugeot 2008 II | ab 2019 | 3,5 | 0,0 | Motorcodes, Herstellercodes, OBD-Buchse | 20,7 |
+| 70 | Peugeot Expert III | ab 2016 | 1,9 | 0,0 | Motorcodes, OBDb-Werte, Herstellercodes, OBD-Buchse | 20,4 |
+| 71 | Opel Karl I | 2015 bis 2019 | 2,1 | 0,0 | Motorcodes, OBDb-Werte, Steuergeräte, Herstellercodes, OBD-Buchse teils | 20,4 |
+| 72 | Volvo XC90 II | ab 2015 | 1,9 | 0,6 | Motorcodes, OBDb-Werte teils, Steuergeräte, OBD-Buchse | 19,7 |
+| 73 | Opel Mokka B | ab 2020 | 2,0 | 0,0 | Motorcodes, Steuergeräte, Herstellercodes, OBD-Buchse teils | 19,6 |
+| 74 | Suzuki Ignis MF | ab 2016 | 1,4 | 0,0 | Motorcodes, OBDb-Werte, Steuergeräte, Herstellercodes, OBD-Buchse teils | 19,4 |
+| 75 | Honda Accord VIII | 2008 bis 2015 | 0,2 | 4,1 | Motorcodes, Steuergeräte, OBD-Buchse teils | 19,2 |
+| 76 | Renault Captur II | ab 2019 | 3,2 | 0,0 | Motorcodes, Herstellercodes, OBD-Buchse | 19,0 |
+| 77 | Fiat Ducato III | ab 2006 | 1,4 | 0,0 | Maße, Motorcodes, OBDb-Werte, Steuergeräte, OBD-Buchse | 18,8 |
+| 78 | Dodge Challenger III | 2008 bis 2023 | 0,0 | 3,4 | Maße, Motorcodes, Steuergeräte, OBD-Buchse teils | 18,8 |
+| 79 | Ford F-150 XIII | 2015 bis 2020 | 0,0 | 9,3 | Maße, Motorcodes | 18,7 |
+| 80 | Opel Astra H | 2004 bis 2010 | 2,3 | 0,0 | OBDb-Werte, Steuergeräte, Herstellercodes | 18,7 |
 
 ### Lücken je Markenfamilie
 
@@ -211,15 +211,15 @@ Steuergeräte-Adressen und Herstellercodes gelten für eine ganze Familie. Marke
 | Subaru | SUBARU | fehlt | 35 | 20,5 |
 | Mini | BMW | 9 | fehlt | 20,1 |
 | Ram | CHRYSLER | fehlt | 425 | 19,6 |
-| Land Rover | keine | fehlt | fehlt | 18,1 |
+| Land Rover | JLR | fehlt | 59 | 18,1 |
 | Suzuki | keine | fehlt | fehlt | 18,0 |
 | Tesla | keine | fehlt | fehlt | 17,1 |
 | Mitsubishi | MITSUBISHI | fehlt | 14 | 16,4 |
 | Chrysler | CHRYSLER | fehlt | 425 | 15,2 |
 | Acura | HONDA | fehlt | 68 | 10,9 |
 | Dacia | RENAULT | 11 | fehlt | 7,9 |
-| Porsche | keine | fehlt | fehlt | 6,3 |
-| Jaguar | keine | fehlt | fehlt | 5,9 |
+| Porsche | PORSCHE | fehlt | 91 | 6,3 |
+| Jaguar | JLR | fehlt | 59 | 5,9 |
 | MG | keine | fehlt | fehlt | 5,8 |
 | Alfa Romeo | FIAT | fehlt | 74 | 3,0 |
 | DS | PSA | 2 | fehlt | 2,6 |
@@ -295,13 +295,13 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | Infiniti | 23 | 1990 bis heute |  | 36 % | 0 % | 56 % | 100 % | 100 % | 45 % | 8,9 |
 | Isuzu | 10 | 1981 bis heute |  | 35 % | 0 % | 0 % | 0 % | 0 % | 29 % | 1,1 |
 | Jaecoo | 3 | 2023 bis heute |  | 100 % | 0 % | 0 % | 0 % | 0 % | 50 % | 0,5 |
-| Jaguar | 17 | 1975 bis heute |  | 90 % | 0 % | 42 % | 0 % | 0 % | 0 % | 5,9 |
+| Jaguar | 17 | 1975 bis heute |  | 90 % | 0 % | 42 % | 0 % | 100 % | 0 % | 5,9 |
 | Jeep | 23 | 1984 bis heute |  | 62 % | 0 % | 86 % | 0 % | 100 % | 39 % | 41,3 |
 | Kia | 62 | 1987 bis heute |  | 65 % | 0 % | 78 % | 100 % | 100 % | 46 % | 79,6 |
 | Lada | 9 | 1977 bis heute |  | 78 % | 0 % | 0 % | 0 % | 0 % | 0 % | 0,0 |
 | Lamborghini | 9 | 1974 bis heute |  | 97 % | 0 % | 0 % | 0 % | 0 % | 0 % | 0,1 |
 | Lancia | 17 | 1979 bis heute |  | 59 % | 0 % | 0 % | 0 % | 100 % | 0 % | 0,3 |
-| Land Rover | 21 | 1970 bis heute |  | 70 % | 0 % | 70 % | 0 % | 0 % | 0 % | 18,1 |
+| Land Rover | 21 | 1970 bis heute |  | 70 % | 0 % | 70 % | 0 % | 100 % | 0 % | 18,1 |
 | Leapmotor | 6 | 2020 bis heute |  | 83 % | 0 % | 0 % | 0 % | 0 % | 33 % | 0,3 |
 | Lexus | 41 | 1989 bis heute |  | 61 % | 0 % | 68 % | 100 % | 100 % | 41 % | 21,8 |
 | Li Auto | 5 | 2022 bis heute |  | 40 % | 0 % | 0 % | 0 % | 0 % | 50 % | 0,0 |
@@ -331,7 +331,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | Plymouth | 7 | 1978 bis 2002 |  | 61 % | 0 % | 0 % |  | 0 % | 50 % | 0,1 |
 | Polestar | 5 | 2019 bis heute |  | 100 % | 0 % | 40 % | 0 % | 0 % | 0 % | 1,4 |
 | Pontiac | 18 | 1982 bis 2010 |  | 36 % | 0 % | 0 % | 100 % | 100 % | 43 % | 3,5 |
-| Porsche | 29 | 1973 bis heute | 66 % | 66 % | 0 % | 72 % | 0 % | 0 % | 35 % | 6,3 |
+| Porsche | 29 | 1973 bis heute | 66 % | 66 % | 0 % | 72 % | 0 % | 100 % | 35 % | 6,3 |
 | Proton | 5 | 2016 bis heute |  | 65 % | 0 % | 0 % | 0 % | 0 % | 50 % | 0,0 |
 | Ram | 5 | 2009 bis heute |  | 40 % | 0 % | 100 % | 0 % | 100 % | 50 % | 19,6 |
 | Renault | 68 | 1961 bis heute |  | 77 % | 3 % | 49 % | 100 % | 0 % | 4 % | 49,0 |
@@ -1699,22 +1699,22 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | Baureihe | Baujahre | Baureihe aus der VIN | Maße | Motorcodes | OBDb-Werte | Steuergeräte | Herstellercodes | OBD-Buchse |
 |---|---|---|---|---|---|---|---|---|
 | XJ XJ40 | 1986 bis 1994 |  | teils | nein |  |  |  |  |
-| XJ X300 | 1994 bis 1997 |  | teils | nein | nein |  | nein | nein |
-| XJ X308 | 1997 bis 2003 |  | teils | nein | nein |  | nein | nein |
-| XJ X350 | 2003 bis 2009 |  | ja | nein | nein | nein | nein | nein |
-| XJ X351 | 2009 bis 2019 |  | ja | nein | nein | nein | nein | nein |
+| XJ X300 | 1994 bis 1997 |  | teils | nein | nein |  | ja | nein |
+| XJ X308 | 1997 bis 2003 |  | teils | nein | nein |  | ja | nein |
+| XJ X350 | 2003 bis 2009 |  | ja | nein | nein | nein | ja | nein |
+| XJ X351 | 2009 bis 2019 |  | ja | nein | nein | nein | ja | nein |
 | XJS I | 1975 bis 1996 |  | ja | nein |  |  |  |  |
-| XK X100 | 1996 bis 2006 |  | teils | nein | nein |  | nein | nein |
-| XK X150 | 2006 bis 2014 |  | teils | nein | teils | nein | nein | nein |
-| S-Type I | 1999 bis 2008 |  | ja | nein | nein | nein | nein | nein |
-| X-Type I | 2001 bis 2009 |  | teils | nein | nein | nein | nein | nein |
-| XF X250 | 2007 bis 2015 |  | ja | nein | teils | nein | nein | nein |
-| XF X260 | 2015 bis 2024 |  | ja | nein | ja | nein | nein | nein |
-| XE X760 | 2015 bis 2024 |  | ja | nein | nein | nein | nein | nein |
-| F-Type X152 | 2013 bis 2024 |  | ja | nein | ja | nein | nein | nein |
-| F-Pace X761 | ab 2016 |  | ja | nein | teils | nein | nein | nein |
-| E-Pace X540 | ab 2017 |  | ja | nein | ja | nein | nein | nein |
-| I-Pace X590 | ab 2018 |  | ja |  | teils | nein | nein | nein |
+| XK X100 | 1996 bis 2006 |  | teils | nein | nein |  | ja | nein |
+| XK X150 | 2006 bis 2014 |  | teils | nein | teils | nein | ja | nein |
+| S-Type I | 1999 bis 2008 |  | ja | nein | nein | nein | ja | nein |
+| X-Type I | 2001 bis 2009 |  | teils | nein | nein | nein | ja | nein |
+| XF X250 | 2007 bis 2015 |  | ja | nein | teils | nein | ja | nein |
+| XF X260 | 2015 bis 2024 |  | ja | nein | ja | nein | ja | nein |
+| XE X760 | 2015 bis 2024 |  | ja | nein | nein | nein | ja | nein |
+| F-Type X152 | 2013 bis 2024 |  | ja | nein | ja | nein | ja | nein |
+| F-Pace X761 | ab 2016 |  | ja | nein | teils | nein | ja | nein |
+| E-Pace X540 | ab 2017 |  | ja | nein | ja | nein | ja | nein |
+| I-Pace X590 | ab 2018 |  | ja |  | teils | nein | ja | nein |
 
 </details>
 
@@ -1878,26 +1878,26 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | Baureihe | Baujahre | Baureihe aus der VIN | Maße | Motorcodes | OBDb-Werte | Steuergeräte | Herstellercodes | OBD-Buchse |
 |---|---|---|---|---|---|---|---|---|
 | Range Rover Classic | 1970 bis 1996 |  | nein | nein |  |  |  |  |
-| Range Rover P38A | 1994 bis 2002 |  | teils | nein | ja |  | nein | nein |
-| Range Rover L322 | 2002 bis 2012 |  | ja | nein | ja | nein | nein | nein |
-| Range Rover L405 | 2012 bis 2021 |  | ja | nein | ja | nein | nein | nein |
-| Range Rover L460 | ab 2021 |  | ja | nein | ja | nein | nein | nein |
-| Range Rover Sport L320 | 2005 bis 2013 |  | ja | nein | nein | nein | nein | nein |
-| Range Rover Sport L494 | 2013 bis 2022 |  | ja | nein | nein | nein | nein | nein |
-| Range Rover Sport L461 | ab 2022 |  | ja | nein | nein | nein | nein | nein |
-| Range Rover Evoque L538 | 2011 bis 2018 |  | ja | nein | ja | nein | nein | nein |
-| Range Rover Evoque L551 | ab 2018 |  | ja | nein | ja | nein | nein | nein |
-| Range Rover Velar L560 | ab 2017 |  | ja | nein | ja | nein | nein | nein |
-| Discovery I | 1989 bis 1998 |  | nein | nein | ja |  | nein | nein |
-| Discovery II | 1998 bis 2004 |  | teils | nein | ja |  | nein | nein |
-| Discovery 3 | 2004 bis 2009 |  | nein | nein | ja | nein | nein | nein |
-| Discovery 4 | 2009 bis 2016 |  | ja | nein | ja | nein | nein | nein |
-| Discovery 5 | ab 2017 |  | ja | nein | ja | nein | nein | nein |
-| Discovery Sport L550 | ab 2014 |  | ja | nein | nein | nein | nein | nein |
-| Freelander L314 | 1997 bis 2006 |  | teils | nein | nein |  | nein | nein |
-| Freelander L359 | 2006 bis 2014 |  | nein | nein | nein | nein | nein | nein |
-| Defender Classic | 1983 bis 2016 |  | nein | nein | ja | nein | nein | nein |
-| Defender L663 | ab 2019 |  | ja | nein | ja | nein | nein | nein |
+| Range Rover P38A | 1994 bis 2002 |  | teils | nein | ja |  | ja | nein |
+| Range Rover L322 | 2002 bis 2012 |  | ja | nein | ja | nein | ja | nein |
+| Range Rover L405 | 2012 bis 2021 |  | ja | nein | ja | nein | ja | nein |
+| Range Rover L460 | ab 2021 |  | ja | nein | ja | nein | ja | nein |
+| Range Rover Sport L320 | 2005 bis 2013 |  | ja | nein | nein | nein | ja | nein |
+| Range Rover Sport L494 | 2013 bis 2022 |  | ja | nein | nein | nein | ja | nein |
+| Range Rover Sport L461 | ab 2022 |  | ja | nein | nein | nein | ja | nein |
+| Range Rover Evoque L538 | 2011 bis 2018 |  | ja | nein | ja | nein | ja | nein |
+| Range Rover Evoque L551 | ab 2018 |  | ja | nein | ja | nein | ja | nein |
+| Range Rover Velar L560 | ab 2017 |  | ja | nein | ja | nein | ja | nein |
+| Discovery I | 1989 bis 1998 |  | nein | nein | ja |  | ja | nein |
+| Discovery II | 1998 bis 2004 |  | teils | nein | ja |  | ja | nein |
+| Discovery 3 | 2004 bis 2009 |  | nein | nein | ja | nein | ja | nein |
+| Discovery 4 | 2009 bis 2016 |  | ja | nein | ja | nein | ja | nein |
+| Discovery 5 | ab 2017 |  | ja | nein | ja | nein | ja | nein |
+| Discovery Sport L550 | ab 2014 |  | ja | nein | nein | nein | ja | nein |
+| Freelander L314 | 1997 bis 2006 |  | teils | nein | nein |  | ja | nein |
+| Freelander L359 | 2006 bis 2014 |  | nein | nein | nein | nein | ja | nein |
+| Defender Classic | 1983 bis 2016 |  | nein | nein | ja | nein | ja | nein |
+| Defender L663 | ab 2019 |  | ja | nein | ja | nein | ja | nein |
 
 </details>
 
@@ -2727,33 +2727,33 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 |---|---|---|---|---|---|---|---|---|
 | 911 G-Modell | 1973 bis 1989 | nein | nein | nein |  |  |  |  |
 | 911 964 | 1989 bis 1994 | ja | ja | nein |  |  |  |  |
-| 911 993 | 1993 bis 1998 | ja | ja | nein | ja |  | nein | nein |
-| 911 996 | 1997 bis 2006 | ja | ja | nein | ja |  | nein | nein |
-| 911 997 | 2004 bis 2012 | ja | teils | nein | ja | nein | nein | teils |
-| 911 991 | 2011 bis 2019 | ja | ja | nein | ja | nein | nein | teils |
-| 911 992 | ab 2019 | ja | ja | nein | ja | nein | nein | teils |
+| 911 993 | 1993 bis 1998 | ja | ja | nein | ja |  | ja | nein |
+| 911 996 | 1997 bis 2006 | ja | ja | nein | ja |  | ja | nein |
+| 911 997 | 2004 bis 2012 | ja | teils | nein | ja | nein | ja | teils |
+| 911 991 | 2011 bis 2019 | ja | ja | nein | ja | nein | ja | teils |
+| 911 992 | ab 2019 | ja | ja | nein | ja | nein | ja | teils |
 | 924 I | 1976 bis 1988 | nein | teils | nein |  |  |  |  |
 | 944 I | 1982 bis 1991 | nein | ja | nein |  |  |  |  |
 | 928 I | 1977 bis 1995 | nein | ja | nein |  |  |  |  |
 | 968 I | 1991 bis 1995 | nein | teils | nein |  |  |  |  |
-| Boxster 986 | 1996 bis 2004 | ja | teils | nein | nein |  | nein | nein |
-| Boxster 987 | 2004 bis 2012 | ja | teils | nein | nein | nein | nein | teils |
-| Boxster 981 | 2012 bis 2016 | ja | nein | nein | nein | nein | nein | teils |
-| 718 Boxster 982 | ab 2016 | ja | ja | nein | ja | nein | nein | teils |
-| Cayman 987c | 2005 bis 2012 | ja | nein | nein | teils | nein | nein | teils |
-| Cayman 981c | 2013 bis 2016 | ja | nein | nein | ja | nein | nein | teils |
-| 718 Cayman 982c | ab 2016 | ja | ja | nein | ja | nein | nein | teils |
-| Cayenne 9PA | 2002 bis 2010 | ja | nein | nein | teils | nein | nein | nein |
-| Cayenne 92A | 2010 bis 2017 | nein | nein | nein | ja | nein | nein | teils |
-| Cayenne 9Y0 | ab 2017 | ja | nein | nein | ja | nein | nein | teils |
-| Panamera 970 | 2009 bis 2016 | ja | ja | nein | ja | nein | nein | teils |
-| Panamera 971 | ab 2016 | ja | ja | nein | ja | nein | nein | teils |
-| Macan 95B | 2014 bis 2024 | ja | ja | nein | ja | nein | nein | teils |
-| Macan Electric XAB | ab 2024 | nein | ja |  | ja | nein | nein | teils |
-| Taycan J1 | ab 2019 | ja | ja |  | teils | nein | nein | teils |
-| Carrera GT 980 | 2003 bis 2006 | nein | ja | nein | nein |  | nein | nein |
-| 918 Spyder 918 | 2013 bis 2015 | nein | ja | nein | nein | nein | nein | nein |
-| Cayenne Electric I | ab 2026 | nein | nein |  | nein | nein | nein | nein |
+| Boxster 986 | 1996 bis 2004 | ja | teils | nein | nein |  | ja | nein |
+| Boxster 987 | 2004 bis 2012 | ja | teils | nein | nein | nein | ja | teils |
+| Boxster 981 | 2012 bis 2016 | ja | nein | nein | nein | nein | ja | teils |
+| 718 Boxster 982 | ab 2016 | ja | ja | nein | ja | nein | ja | teils |
+| Cayman 987c | 2005 bis 2012 | ja | nein | nein | teils | nein | ja | teils |
+| Cayman 981c | 2013 bis 2016 | ja | nein | nein | ja | nein | ja | teils |
+| 718 Cayman 982c | ab 2016 | ja | ja | nein | ja | nein | ja | teils |
+| Cayenne 9PA | 2002 bis 2010 | ja | nein | nein | teils | nein | ja | nein |
+| Cayenne 92A | 2010 bis 2017 | nein | nein | nein | ja | nein | ja | teils |
+| Cayenne 9Y0 | ab 2017 | ja | nein | nein | ja | nein | ja | teils |
+| Panamera 970 | 2009 bis 2016 | ja | ja | nein | ja | nein | ja | teils |
+| Panamera 971 | ab 2016 | ja | ja | nein | ja | nein | ja | teils |
+| Macan 95B | 2014 bis 2024 | ja | ja | nein | ja | nein | ja | teils |
+| Macan Electric XAB | ab 2024 | nein | ja |  | ja | nein | ja | teils |
+| Taycan J1 | ab 2019 | ja | ja |  | teils | nein | ja | teils |
+| Carrera GT 980 | 2003 bis 2006 | nein | ja | nein | nein |  | ja | nein |
+| 918 Spyder 918 | 2013 bis 2015 | nein | ja | nein | nein | nein | ja | nein |
+| Cayenne Electric I | ab 2026 | nein | nein |  | nein | nein | ja | nein |
 
 </details>
 
