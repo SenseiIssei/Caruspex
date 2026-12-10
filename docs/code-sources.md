@@ -15,7 +15,7 @@ Date of the last look: 2026-12-10. This page lists every source that was looked 
 |---|---|---|---|
 | [NHTSA manufacturer communications](https://static.nhtsa.gov/odi/ffdd/tsbs/), data set `TSBS_RECEIVED_*` | US government data, public domain | About 262,000 bulletins from 1995 to 2026, new ones every day. Summary, make, model, model year, number, date. New since the last import: the file 2025 to 2026 | Manufacturer codes of 19 families |
 | [NHTSA, full bulletins](https://static.nhtsa.gov/odi/tsbs/) (PDF) | Published by the authority, written by the makers. Facts only, no wording | One PDF per bulletin, mostly from 2013 on. 1,092 were read in the first three imports and 1,635 in the fourth (some of them a second time), where the summary names a code without its meaning. 325 were not found at the address the pattern gives | Manufacturer codes, meaning and failure type |
-| [GM OBD documents](https://gsi.ext.gm.com/gmspo/mode6/) (PDF) | Published by GM for the emission rules, free to read, copyright GM. Facts only, no wording | Model years 1996 to 2025, one document per engine, gearbox or hybrid group. 16 were read, 11 of them name codes that are in the table now | Manufacturer codes of GM. All documents together count as one source |
+| [GM OBD documents](https://gsi.ext.gm.com/gmspo/mode6/) (PDF) | Published by GM for the emission rules, free to read, copyright GM. Facts only, no wording | Model years 1995 to 2025, one document per engine, gearbox or hybrid group. Read: 16 in the third import, 172 files of the years 2002, 2006, 2012, 2015, 2018, 2020, 2021, 2023 and 2024 in the fifth (some of them a second time). Six files of 2006 are about Saab's own engines and gearboxes | Manufacturer codes of GM and Saab. All documents together count as one source |
 | [OBDex](https://github.com/foerbsnavi/OBDex) | CC0 1.0 | Generic codes only, no manufacturer codes. Unchanged since the last import (commit 9ba1ffa, 2026-11-07) | Generic codes (SAE J2012 numbering) |
 | [OBDb](https://github.com/OBDb) | CC BY-SA 4.0, kept apart with its licence | Control unit addresses and live values per model, no fault codes | Control units (addresses as facts), value packs |
 | [opendbc](https://github.com/commaai/opendbc) | MIT | CAN signals per make | Control units, value packs |
@@ -27,7 +27,8 @@ Date of the last look: 2026-12-10. This page lists every source that was looked 
 | Source | Terms | What is in it | What is missing |
 |---|---|---|---|
 | NHTSA bulletins, what is left | as above | Codes that a bulletin only names, without a meaning: about 320 with Ford (the bulletins give symptoms and build dates), about 75 with Jaguar and Land Rover, 18 with Saab, 22 with Isuzu, 8 with Suzuki | A source that says what they mean. The bulletins at hand were read and do not. GM bulletins that also list Saab, Isuzu or Suzuki stay with GM |
-| GM OBD documents, the other years | as above | About 100 more documents, 1996 to 2024, and 285 names from the documents read that did not fit a phrase cleanly | More phrases, reading the tables of older documents |
+| GM OBD documents, the other years | as above | The server lists 853 files; about 660 were not read: 1995 to 2001, 2003 to 2005, 2007 to 2011, 2013, 2014, 2016, 2017, 2019 and most of 2025. (The "about 100" this page named before was wrong.) Every year read brought some codes that only it has, between 28 and 313 | Reading the tables of those years. The nine files of 2022 that were tried are scans without text |
+| GM and Saab codes left out | as above | 94 codes of GM and 6 of Saab (P1105, P1107, P1108, P1681, P1701, P1704) the documents name: the table cells do not show which code belongs to which name, the name is missing, or two documents contradict each other (P1431 to P1433, P1514, P1780, P1791 to P1797, P1831 to P1834, P1A07, U250F) | A document that says it clearly |
 | [NHTSA complaints](https://static.nhtsa.gov/odi/ffdd/cmpl/) | US government data, public domain | What owners report: make, model, year, component, free text | Planned as PLAN 24.1. Counting only, no text, place or VIN is taken over |
 
 ## Not usable
@@ -47,7 +48,7 @@ Date of the last look: 2026-12-10. This page lists every source that was looked 
 
 ## Where each row is checked again
 
-Every row of [brand_codes.csv](../tools/dtc/brand_codes.csv) names up to four sources in its last column: the NHTSA number of a bulletin, or `GM-` and the number of the OBD document. The bulletin behind a number is at `https://static.nhtsa.gov/odi/tsbs/<year>/MC-<number>-0001.pdf` or `-9999.pdf`; the year in the address is the one the authority received it in and can differ from the date on the bulletin by one.
+Every row of [brand_codes.csv](../tools/dtc/brand_codes.csv) names up to four sources in its last column: the NHTSA number of a bulletin, or `GM-` and the number of the OBD document (the files of 2002 and 2006 have no number, there it is the year and the file name, such as `GM-2006FILE7`). The bulletin behind a number is at `https://static.nhtsa.gov/odi/tsbs/<year>/MC-<number>-0001.pdf` or `-9999.pdf`; the year in the address is the one the authority received it in and can differ from the date on the bulletin by one.
 
 Two things to know when checking:
 
@@ -56,7 +57,7 @@ Two things to know when checking:
 
 ## Numbers
 
-Manufacturer codes per family: before 2026-12-10, after the first three imports (release 0.26.0) and after the fourth one, which read the full bulletins of the known makes and added Suzuki, Saab and Isuzu. "Own" are the codes written out in `tools/dtc/brands.py`.
+Manufacturer codes per family: before 2026-12-10, after the first three imports (release 0.26.0) and now, after the fourth one, which read the full bulletins of the known makes and added Suzuki, Saab and Isuzu, and the fifth one, which read more of GM's OBD documents. "Own" are the codes written out in `tools/dtc/brands.py`.
 
 | Family | Before | 0.26.0 | Now | Own | Confirmed in 0.26.0 | Confirmed now | Single now |
 |---|---|---|---|---|---|---|---|
@@ -65,7 +66,7 @@ Manufacturer codes per family: before 2026-12-10, after the first three imports 
 | Mercedes-Benz/Smart | 3 | 59 | 121 | 1 | 12 | 21 | 99 |
 | Ford | 109 | 122 | 140 | 80 | 18 | 20 | 40 |
 | Mazda | 4 | 37 | 61 | 1 | 22 | 31 | 29 |
-| GM | 39 | 904 | 904 | 39 | 11 | 11 | 854 |
+| GM | 39 | 904 | 2347 | 39 | 11 | 18 | 2290 |
 | Opel/Vauxhall | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Toyota/Lexus | 38 | 95 | 119 | 28 | 33 | 34 | 57 |
 | Honda/Acura | 58 | 68 | 68 | 28 | 17 | 16 | 24 |
@@ -81,9 +82,17 @@ Manufacturer codes per family: before 2026-12-10, after the first three imports 
 | Porsche | 0 | 91 | 93 | 0 | 9 | 9 | 84 |
 | Jaguar/Land Rover | 0 | 59 | 60 | 0 | 14 | 15 | 45 |
 | Suzuki | 0 | 0 | 4 | 0 | 0 | 0 | 4 |
-| Saab | 0 | 0 | 1 | 0 | 0 | 0 | 1 |
+| Saab | 0 | 0 | 95 | 0 | 0 | 0 | 95 |
 | Isuzu | 0 | 0 | 10 | 0 | 0 | 2 | 8 |
-| **Total** | **722** | **2412** | **3203** | **298** | **618** | **759** | **2146** |
+| **Total** | **722** | **2412** | **4740** | **298** | **618** | **766** | **3676** |
+
+### What to know about the GM codes of the fifth import
+
+- The names in the documents were mapped to phrases by rules and by hand, and every name that was unclear was read in its table. A program then compared each row with the original text, and 65 rows picked at random (50 of GM, 15 of Saab) were read against the document once more: no wrong one among them.
+- Where documents of different years name a code differently in detail, the row takes the part they share. Where they contradict each other, the code is left out.
+- Seven codes are confirmed because a bulletin spells out the same meaning: P1387, P1621, P1683, P1811, P3175, P3182 and U184A. For about 180 more a bulletin names only the number, so they stay "single".
+- The Saab codes come from the documents of the 9-3 and 9-5 engines that Saab built itself. They are kept apart from GM: P1391, for example, is the rough road sensor at GM and misfire with little fuel at Saab. Nothing of GM was carried over to Saab or Opel.
+- Corrected along the way: Nissan P18A5 is the automatic shift into park that was cancelled. The translations had read it as automatic parking.
 
 ### What the fourth import corrected
 

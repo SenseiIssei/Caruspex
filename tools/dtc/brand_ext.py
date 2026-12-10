@@ -68,10 +68,31 @@ SOURCES = [
     "Not used: GPL code lists, unlicensed lists, forums, paid code databases.",
 ]
 
-# GM OBD documents a row may name, all read on 2026-12-10.
+# GM OBD documents a row may name, all read on 2026-12-10. The name is GM's own
+# document number; the 2002 and 2006 files have none there, so it is the year and
+# the file name.
 GM_DOCS = {
-    "09OBDG01", "13OBDG06", "16OBDG02", "16OBDG03", "18OBDG04", "19OBDG02",
-    "21OBDG03", "23OBDG06", "25OBDG03", "25OBDG04", "25OBDG07",
+    "09OBDG01", "12OBDG01A", "12OBDG01B", "12OBDG05A", "12OBDG05B", "12OBDG06", "12OBDG07",
+    "12OBDG08", "12OBDG09", "12OBDG1B", "12OBDGS1", "13OBDG06", "15OBDG01", "15OBDG04",
+    "15OBDG05", "15OBDG06", "15OBDG08B", "15OBDG09", "15OBDG10", "15OBDG12", "16OBDG02",
+    "16OBDG03", "18OBDG01", "18OBDG02", "18OBDG03A", "18OBDG03B", "18OBDG04", "19OBDG02",
+    "2002FILE2", "2002FILE3", "2002FILE4", "2002FILE5", "2002FILE6", "2002FILE7", "2002TRANS10",
+    "2002TRANS11", "2002TRANS2", "2002TRANS4", "2002TRANS5", "2002TRANS6", "2002TRANS7",
+    "2006FILE11EHPS", "2006FILE11ESCMBECM", "2006FILE11HCM", "2006FILE11PCM", "2006FILE11SGCM",
+    "2006FILE13", "2006FILE15", "2006FILE17", "2006FILE3B", "2006FILE8", "2006FILE9",
+    "2006FILEAVEOAT", "2006FILEAVEOMT", "2006TRANS14", "2006TRANS1A", "2006TRANS3B",
+    "2006TRANS4B", "2006TRANS5A", "20OBDG03B", "20OBDG03C", "20OBDG03D", "20OBDG03E",
+    "20OBDG04", "20OBDG06", "20OBDG07", "21OBDG03", "23OBDG03A", "23OBDG03B", "23OBDG03C",
+    "23OBDG03D", "23OBDG04A", "23OBDG04B", "23OBDG06", "23OBDG07", "24OBDG03A", "24OBDG03B",
+    "24OBDG03C", "24OBDG03D", "24OBDG04A", "24OBDG04B", "24OBDG06A", "24OBDG06B", "24OBDG06C",
+    "24OBDG07", "25OBDG03", "25OBDG04", "25OBDG07", "L5D23HDOBDL5D",
+}
+
+# Saab belonged to GM until 2010, so GM's server also has the documents of Saab's
+# own engines. They describe Saab cars only, so their codes go to the Saab family
+# and never to GM.
+SAAB_DOCS = {
+    "2006FILE18", "2006FILE3A", "2006FILE7", "2006TRANS18",
 }
 
 _ARG = re.compile(r"^[A-Z0-9]{1,3}$")
@@ -83,8 +104,8 @@ def _check_sources(where: str, fam: str, tier: str, refs: list[str]) -> None:
     bulletins = [r for r in refs if re.match(r"^\d{5,8}$", r)]
     documents = [r for r in refs if r not in bulletins]
     for ref in documents:
-        assert ref.startswith("GM-") and ref[3:] in GM_DOCS, f"{where}: unknown source {ref!r}"
-        assert fam == "GM", f"{where}: a GM document for another maker"
+        allowed = {"GM": GM_DOCS, "SAAB": SAAB_DOCS}.get(fam, set())
+        assert ref.startswith("GM-") and ref[3:] in allowed, f"{where}: unknown source {ref!r}"
     independent = len(bulletins) + (1 if documents else 0)
     assert tier == "single" or independent >= 2, f"{where}: a confirmed code needs two sources"
 

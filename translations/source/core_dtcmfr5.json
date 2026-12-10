@@ -1,0 +1,1307 @@
+[
+ {
+  "id": "c-dtcmfr5-1",
+  "de": "42-Volt-Netz: Leistung passt nicht zu den Verbrauchern",
+  "en": "42 volt system power does not match the consumers"
+ },
+ {
+  "id": "c-dtcmfr5-2",
+  "de": "Klimakompressor zieht Strom bei offenem Hochvolt-Schütz",
+  "en": "A/C compressor current with the high voltage contactor open"
+ },
+ {
+  "id": "c-dtcmfr5-3",
+  "de": "Zündungssignal am Klimakompressor",
+  "en": "A/C compressor ignition signal"
+ },
+ {
+  "id": "c-dtcmfr5-4",
+  "de": "ABS regelt zu lange",
+  "en": "ABS active too long"
+ },
+ {
+  "id": "c-dtcmfr5-5",
+  "de": "Versorgungsspannung des ABS-Steuergeräts",
+  "en": "ABS control unit supply voltage"
+ },
+ {
+  "id": "c-dtcmfr5-6",
+  "de": "Botschaft des Beschleunigungssensors",
+  "en": "Acceleration sensor message"
+ },
+ {
+  "id": "c-dtcmfr5-7",
+  "de": "Botschaft zur Fahrpedalstellung",
+  "en": "Accelerator pedal position message"
+ },
+ {
+  "id": "c-dtcmfr5-8",
+  "de": "Fahrpedalsensor %1",
+  "en": "Accelerator pedal position sensor %1"
+ },
+ {
+  "id": "c-dtcmfr5-9",
+  "de": "Steuergerät für aktive Sicherheit %1",
+  "en": "Active safety control module %1"
+ },
+ {
+  "id": "c-dtcmfr5-10",
+  "de": "Automatisches Einlegen der Parkstufe",
+  "en": "Automatic park function"
+ },
+ {
+  "id": "c-dtcmfr5-11",
+  "de": "Automatisches Einlegen der Parkstufe abgebrochen",
+  "en": "Automatic shift into park cancelled"
+ },
+ {
+  "id": "c-dtcmfr5-12",
+  "de": "Zusatz-Kühlmittelpumpe",
+  "en": "Auxiliary coolant pump"
+ },
+ {
+  "id": "c-dtcmfr5-13",
+  "de": "Botschaft zum Achsmoment",
+  "en": "Axle torque message"
+ },
+ {
+  "id": "c-dtcmfr5-14",
+  "de": "Notversorgung für das automatische Einlegen der Parkstufe verbraucht",
+  "en": "Backup supply of the automatic park function worn out"
+ },
+ {
+  "id": "c-dtcmfr5-15",
+  "de": "Magnetventil der Betriebsbremse (schließend)",
+  "en": "Base brake closed solenoid"
+ },
+ {
+  "id": "c-dtcmfr5-16",
+  "de": "Magnetventil der Betriebsbremse (öffnend)",
+  "en": "Base brake open solenoid"
+ },
+ {
+  "id": "c-dtcmfr5-17",
+  "de": "Zündungssignal am Ladegerät-Steuergerät",
+  "en": "Battery charger control module ignition signal"
+ },
+ {
+  "id": "c-dtcmfr5-18",
+  "de": "Referenzspannung %1 des Ladegerät-Steuergeräts",
+  "en": "Battery charger control module reference voltage %1"
+ },
+ {
+  "id": "c-dtcmfr5-19",
+  "de": "Temperatursensor der Kühlplatte im Ladegerät",
+  "en": "Battery charger cooling plate temperature sensor"
+ },
+ {
+  "id": "c-dtcmfr5-20",
+  "de": "Wirkungsgrad des Ladegeräts zu niedrig",
+  "en": "Battery charger efficiency too low"
+ },
+ {
+  "id": "c-dtcmfr5-21",
+  "de": "Hochvolt-Wandler %1 im Ladegerät",
+  "en": "Battery charger high voltage converter %1"
+ },
+ {
+  "id": "c-dtcmfr5-22",
+  "de": "Temperatursensor am Hochvolt-Wandler %1 im Ladegerät",
+  "en": "Battery charger high voltage converter %1 temperature sensor"
+ },
+ {
+  "id": "c-dtcmfr5-23",
+  "de": "Temperatursensor der Eingangsstufe im Ladegerät",
+  "en": "Battery charger input stage temperature sensor"
+ },
+ {
+  "id": "c-dtcmfr5-24",
+  "de": "Einschaltstrombegrenzung im Ladegerät",
+  "en": "Battery charger inrush current limiter"
+ },
+ {
+  "id": "c-dtcmfr5-25",
+  "de": "Verpolschutz im Ladegerät",
+  "en": "Battery charger reverse polarity protection"
+ },
+ {
+  "id": "c-dtcmfr5-26",
+  "de": "Schütze des Ladesystems",
+  "en": "Battery charging system contactors"
+ },
+ {
+  "id": "c-dtcmfr5-27",
+  "de": "CAN-Bus des Batteriesteuergeräts abgeschaltet",
+  "en": "Battery energy control module CAN bus off"
+ },
+ {
+  "id": "c-dtcmfr5-28",
+  "de": "Zündungssignal am Batteriesteuergerät",
+  "en": "Battery energy control module ignition signal"
+ },
+ {
+  "id": "c-dtcmfr5-29",
+  "de": "Botschaft zur Batteriespannung",
+  "en": "Battery voltage message"
+ },
+ {
+  "id": "c-dtcmfr5-30",
+  "de": "Drehzahl-Rückmeldung des Gebläses",
+  "en": "Blower motor speed feedback signal"
+ },
+ {
+  "id": "c-dtcmfr5-31",
+  "de": "Drehzahlsignal des Gebläses",
+  "en": "Blower motor speed signal"
+ },
+ {
+  "id": "c-dtcmfr5-32",
+  "de": "Botschaft zur Ladedruckregelung",
+  "en": "Boost control message"
+ },
+ {
+  "id": "c-dtcmfr5-33",
+  "de": "Ladedruck baut sich zu langsam auf oder ab",
+  "en": "Boost pressure builds up or drops too slowly"
+ },
+ {
+  "id": "c-dtcmfr5-34",
+  "de": "Drucksensor des Bremsdruckspeichers",
+  "en": "Brake accumulator pressure sensor"
+ },
+ {
+  "id": "c-dtcmfr5-35",
+  "de": "Druck der Bremskraftverstärkung",
+  "en": "Brake boost pressure"
+ },
+ {
+  "id": "c-dtcmfr5-36",
+  "de": "Bremskreis blockiert",
+  "en": "Brake hydraulic circuit blocked"
+ },
+ {
+  "id": "c-dtcmfr5-37",
+  "de": "Bremskreis zu weich (Luft oder Leck) - Stufe %1",
+  "en": "Brake hydraulic circuit too soft (air or leak) - level %1"
+ },
+ {
+  "id": "c-dtcmfr5-38",
+  "de": "Botschaft zum ersten Pedalweg der Bremse",
+  "en": "Brake pedal initial travel message"
+ },
+ {
+  "id": "c-dtcmfr5-39",
+  "de": "Bremskraftverteiler-Ventil",
+  "en": "Brake proportioning valve"
+ },
+ {
+  "id": "c-dtcmfr5-40",
+  "de": "Botschaft zum angeforderten Bremsmoment",
+  "en": "Brake torque request message"
+ },
+ {
+  "id": "c-dtcmfr5-41",
+  "de": "Schrittmotor der CVT-Übersetzung, Stromkreis %1",
+  "en": "CVT ratio stepper motor circuit %1"
+ },
+ {
+  "id": "c-dtcmfr5-42",
+  "de": "Botschaft zur Heizungsanforderung",
+  "en": "Cabin heating request message"
+ },
+ {
+  "id": "c-dtcmfr5-43",
+  "de": "Nockenwellensignal vom elektrischen Nockenwellenversteller",
+  "en": "Camshaft position signal from the camshaft actuator"
+ },
+ {
+  "id": "c-dtcmfr5-44",
+  "de": "Nahbereichsradar hinten Mitte",
+  "en": "Center rear short range radar sensor"
+ },
+ {
+  "id": "c-dtcmfr5-45",
+  "de": "Botschaft der Ladeluftkühler-Kühlmittelpumpe",
+  "en": "Charge air cooler coolant pump message"
+ },
+ {
+  "id": "c-dtcmfr5-46",
+  "de": "Class-2-Datenbus",
+  "en": "Class 2 data bus"
+ },
+ {
+  "id": "c-dtcmfr5-47",
+  "de": "Kupplungsdrücke passen nicht zur gewählten Fahrstufe",
+  "en": "Clutch pressures do not match the selected gear"
+ },
+ {
+  "id": "c-dtcmfr5-48",
+  "de": "Kupplungsmoment höher als vom Fahrer gewünscht (gerade Gänge)",
+  "en": "Clutch torque too high for the driver request (even gears)"
+ },
+ {
+  "id": "c-dtcmfr5-49",
+  "de": "Kupplungsmoment höher als vom Fahrer gewünscht (ungerade Gänge)",
+  "en": "Clutch torque too high for the driver request (odd gears)"
+ },
+ {
+  "id": "c-dtcmfr5-50",
+  "de": "Kombinierte Mobilfunk- und GPS-Antenne",
+  "en": "Combined mobile network and GPS antenna"
+ },
+ {
+  "id": "c-dtcmfr5-51",
+  "de": "Verbrennungserkennung (Ionenstrom)",
+  "en": "Combustion detection (ion current)"
+ },
+ {
+  "id": "c-dtcmfr5-52",
+  "de": "Verbrennungserkennung (Ionenstrom) Zylinder %1",
+  "en": "Combustion detection (ion current) cylinder %1"
+ },
+ {
+  "id": "c-dtcmfr5-53",
+  "de": "Verbrennungsmotor gibt kein Drehmoment ab",
+  "en": "Combustion engine produces no torque"
+ },
+ {
+  "id": "c-dtcmfr5-54",
+  "de": "Drehmomentberechnung im Steuergerät",
+  "en": "Control unit torque calculation"
+ },
+ {
+  "id": "c-dtcmfr5-55",
+  "de": "Kurbelwellensensoren passen nicht zusammen",
+  "en": "Crankshaft position sensors do not agree"
+ },
+ {
+  "id": "c-dtcmfr5-56",
+  "de": "Kurbelwellensignal vom elektrischen Nockenwellenversteller",
+  "en": "Crankshaft position signal from the camshaft actuator"
+ },
+ {
+  "id": "c-dtcmfr5-57",
+  "de": "Aktuelle Fahrstufe unbekannt",
+  "en": "Current drive position unknown"
+ },
+ {
+  "id": "c-dtcmfr5-58",
+  "de": "Zylinder %1 lässt das Abgas nicht heraus (Druck eingeschlossen)",
+  "en": "Cylinder %1 does not let exhaust out (pressure trapped)"
+ },
+ {
+  "id": "c-dtcmfr5-59",
+  "de": "Abgasklappe der Zylinderabschaltung Bank %1",
+  "en": "Cylinder deactivation exhaust flow valve bank %1"
+ },
+ {
+  "id": "c-dtcmfr5-60",
+  "de": "Stellungssignal der Abgasklappe für die Zylinderabschaltung Bank %1",
+  "en": "Cylinder deactivation exhaust flow valve position signal bank %1"
+ },
+ {
+  "id": "c-dtcmfr5-61",
+  "de": "Anlasssignal am DC/DC-Wandler",
+  "en": "DC/DC converter crank signal"
+ },
+ {
+  "id": "c-dtcmfr5-62",
+  "de": "Steuergerät für digitale Karten",
+  "en": "Digital map control module"
+ },
+ {
+  "id": "c-dtcmfr5-63",
+  "de": "Türschalter für offen und angelehnt passen nicht zusammen",
+  "en": "Door open switch and door ajar switch do not agree"
+ },
+ {
+  "id": "c-dtcmfr5-64",
+  "de": "Temperatursignal des hinteren Abgasdrucksensors",
+  "en": "Downstream exhaust pressure sensor temperature signal"
+ },
+ {
+  "id": "c-dtcmfr5-65",
+  "de": "Kurbelwellensignal am Steuergerät des Fahrmotors %1",
+  "en": "Drive motor %1 control module crankshaft position sensor signal"
+ },
+ {
+  "id": "c-dtcmfr5-66",
+  "de": "Botschaft zum Drehmoment des Fahrmotors",
+  "en": "Drive motor torque message"
+ },
+ {
+  "id": "c-dtcmfr5-67",
+  "de": "Botschaft zum Hauptrelais des Motorsteuergeräts",
+  "en": "ECM/PCM power relay message"
+ },
+ {
+  "id": "c-dtcmfr5-68",
+  "de": "Tankentlüftung: Leitung zwischen Leckprüfpumpe und Tank verengt",
+  "en": "EVAP line between leak detection pump and fuel tank restricted"
+ },
+ {
+  "id": "c-dtcmfr5-69",
+  "de": "Temperatur der Tankentlüftungspumpe",
+  "en": "EVAP purge pump temperature"
+ },
+ {
+  "id": "c-dtcmfr5-70",
+  "de": "Tankentlüftung: Leck zwischen Belüftungsventil und Leckprüfpumpe",
+  "en": "EVAP system leak between vent valve and leak detection pump"
+ },
+ {
+  "id": "c-dtcmfr5-71",
+  "de": "Botschaft der Tankentlüftung",
+  "en": "EVAP system message"
+ },
+ {
+  "id": "c-dtcmfr5-72",
+  "de": "Tankentlüftung: kleines Leck erkannt",
+  "en": "EVAP system small leak detected"
+ },
+ {
+  "id": "c-dtcmfr5-73",
+  "de": "Tankentlüftung: sehr kleines Leck erkannt",
+  "en": "EVAP system very small leak detected"
+ },
+ {
+  "id": "c-dtcmfr5-74",
+  "de": "Wecksignal für die Prüfung der Tankentlüftung",
+  "en": "EVAP system wake-up signal"
+ },
+ {
+  "id": "c-dtcmfr5-75",
+  "de": "Botschaft des elektrischen Klimakompressors",
+  "en": "Electric A/C compressor message"
+ },
+ {
+  "id": "c-dtcmfr5-76",
+  "de": "Botschaft der elektrischen Parkbremse",
+  "en": "Electric parking brake message"
+ },
+ {
+  "id": "c-dtcmfr5-77",
+  "de": "Hochvoltmessung der elektrischen Getriebeölpumpe",
+  "en": "Electric transmission fluid pump high voltage measurement"
+ },
+ {
+  "id": "c-dtcmfr5-78",
+  "de": "Wechselrichter der elektrischen Getriebeölpumpe",
+  "en": "Electric transmission fluid pump inverter"
+ },
+ {
+  "id": "c-dtcmfr5-79",
+  "de": "Versorgungsspannung des Steuergeräts der elektrischen Getriebeölpumpe",
+  "en": "Electric/auxiliary transmission fluid pump control module supply voltage"
+ },
+ {
+  "id": "c-dtcmfr5-80",
+  "de": "Abgasminderung beim Kaltstart",
+  "en": "Emission reduction at cold start"
+ },
+ {
+  "id": "c-dtcmfr5-81",
+  "de": "Kühlmittelventil am Motorblock",
+  "en": "Engine block coolant valve"
+ },
+ {
+  "id": "c-dtcmfr5-82",
+  "de": "Positionssensor des Kühlmittelventils am Motorblock",
+  "en": "Engine block coolant valve position sensor"
+ },
+ {
+  "id": "c-dtcmfr5-83",
+  "de": "Temperatursensor im Motorraum",
+  "en": "Engine compartment temperature sensor"
+ },
+ {
+  "id": "c-dtcmfr5-84",
+  "de": "Botschaft der Kühlmittelpumpe",
+  "en": "Engine coolant pump message"
+ },
+ {
+  "id": "c-dtcmfr5-85",
+  "de": "Motor dreht mit alternativem Kraftstoff zu lange beim Start",
+  "en": "Engine cranks too long on alternative fuel"
+ },
+ {
+  "id": "c-dtcmfr5-86",
+  "de": "Botschaft zum Diagnosestatus des Motors",
+  "en": "Engine diagnostic status message"
+ },
+ {
+  "id": "c-dtcmfr5-87",
+  "de": "Magnetventil der Öldruckregelung",
+  "en": "Engine oil pressure control solenoid"
+ },
+ {
+  "id": "c-dtcmfr5-88",
+  "de": "Drehzahlanforderung des Getriebes",
+  "en": "Engine speed request from the transmission"
+ },
+ {
+  "id": "c-dtcmfr5-89",
+  "de": "Steller %1 der Nockenumschaltung Auslass",
+  "en": "Exhaust camshaft profile actuator %1"
+ },
+ {
+  "id": "c-dtcmfr5-90",
+  "de": "Abgastemperatursensoren 3 und 4 passen nicht zusammen",
+  "en": "Exhaust gas temperature sensors 3 and 4 do not agree"
+ },
+ {
+  "id": "c-dtcmfr5-91",
+  "de": "Abgasdruck an der Regelgrenze",
+  "en": "Exhaust pressure at the control limit"
+ },
+ {
+  "id": "c-dtcmfr5-92",
+  "de": "Rechner für die Umfelderkennung",
+  "en": "External object calculation module"
+ },
+ {
+  "id": "c-dtcmfr5-93",
+  "de": "Botschaft zur Allrad-Fahrstufe",
+  "en": "Four wheel drive (4WD) range message"
+ },
+ {
+  "id": "c-dtcmfr5-94",
+  "de": "Frontkamera und Fernbereichsradar erkennen unterschiedliche Objekte",
+  "en": "Front camera and long range radar detect different objects"
+ },
+ {
+  "id": "c-dtcmfr5-95",
+  "de": "Botschaft der Frontkamera zu Fahrbahnmarkierungen",
+  "en": "Front camera lane marking message"
+ },
+ {
+  "id": "c-dtcmfr5-96",
+  "de": "Botschaft der Frontkamera",
+  "en": "Front camera message"
+ },
+ {
+  "id": "c-dtcmfr5-97",
+  "de": "Botschaft der Frontkamera zu erkannten Objekten",
+  "en": "Front camera object message"
+ },
+ {
+  "id": "c-dtcmfr5-98",
+  "de": "Steuergerät der vorderen Objekterkennung",
+  "en": "Front object detection control module"
+ },
+ {
+  "id": "c-dtcmfr5-99",
+  "de": "Schalter der Tankklappe",
+  "en": "Fuel door switch"
+ },
+ {
+  "id": "c-dtcmfr5-100",
+  "de": "Freigabesignal am Kraftstoffpumpen-Steuergerät",
+  "en": "Fuel pump control module enable signal"
+ },
+ {
+  "id": "c-dtcmfr5-101",
+  "de": "Botschaft des Kraftstoffpumpen-Steuergeräts",
+  "en": "Fuel pump control module message"
+ },
+ {
+  "id": "c-dtcmfr5-102",
+  "de": "Versorgungsspannung des Kraftstoffpumpen-Steuergeräts",
+  "en": "Fuel pump control module supply voltage"
+ },
+ {
+  "id": "c-dtcmfr5-103",
+  "de": "Förderdruck der Kraftstoffpumpe",
+  "en": "Fuel pump delivery pressure"
+ },
+ {
+  "id": "c-dtcmfr5-104",
+  "de": "Botschaft zur Anforderung der Kraftstoffpumpe",
+  "en": "Fuel pump request message"
+ },
+ {
+  "id": "c-dtcmfr5-105",
+  "de": "Drehzahlsignal der Kraftstoffpumpe",
+  "en": "Fuel pump speed signal"
+ },
+ {
+  "id": "c-dtcmfr5-106",
+  "de": "Raildruck unter Volllast",
+  "en": "Fuel rail pressure under full load"
+ },
+ {
+  "id": "c-dtcmfr5-107",
+  "de": "Botschaft des Kraftstoffsystems",
+  "en": "Fuel system message"
+ },
+ {
+  "id": "c-dtcmfr5-108",
+  "de": "Tankdruck vor dem Öffnen der Tankklappe nicht abgebaut",
+  "en": "Fuel tank pressure not relieved before opening the fuel door"
+ },
+ {
+  "id": "c-dtcmfr5-109",
+  "de": "Gemischanpassung am Anschlag - Gemisch zu mager",
+  "en": "Fuel trim at its limit - mixture too lean"
+ },
+ {
+  "id": "c-dtcmfr5-110",
+  "de": "Gemischanpassung am Anschlag - Gemisch zu fett",
+  "en": "Fuel trim at its limit - mixture too rich"
+ },
+ {
+  "id": "c-dtcmfr5-111",
+  "de": "GPS-Signal",
+  "en": "GPS signal"
+ },
+ {
+  "id": "c-dtcmfr5-112",
+  "de": "GPS-Geschwindigkeit und Fahrgeschwindigkeit passen nicht zusammen",
+  "en": "GPS speed and vehicle speed do not agree"
+ },
+ {
+  "id": "c-dtcmfr5-113",
+  "de": "Steuergeräteliste im Gateway",
+  "en": "Gateway control unit list"
+ },
+ {
+  "id": "c-dtcmfr5-114",
+  "de": "Gateway hat die Steuergeräte eines anderen Fahrzeugs gelernt (VIN)",
+  "en": "Gateway has learned the control units of another car (VIN)"
+ },
+ {
+  "id": "c-dtcmfr5-115",
+  "de": "Gateway hat die Steuergeräte nicht gelernt",
+  "en": "Gateway has not learned the control units"
+ },
+ {
+  "id": "c-dtcmfr5-116",
+  "de": "Sicherheitsprüfung der Datenbus-Botschaften im Gateway",
+  "en": "Gateway security check of data bus messages"
+ },
+ {
+  "id": "c-dtcmfr5-117",
+  "de": "Gangpositionssensor %1",
+  "en": "Gear position sensor %1"
+ },
+ {
+  "id": "c-dtcmfr5-118",
+  "de": "Schaltvorgänge durch die Getriebesteuerung eingeschränkt",
+  "en": "Gear shifts limited by the transmission control"
+ },
+ {
+  "id": "c-dtcmfr5-119",
+  "de": "Botschaft des Glühzeitsteuergeräts",
+  "en": "Glow plug control module message"
+ },
+ {
+  "id": "c-dtcmfr5-120",
+  "de": "Temperatursensor im Glühzeitsteuergerät",
+  "en": "Glow plug control module temperature sensor"
+ },
+ {
+  "id": "c-dtcmfr5-121",
+  "de": "Klimabedienteil",
+  "en": "HVAC control panel"
+ },
+ {
+  "id": "c-dtcmfr5-122",
+  "de": "Klimabedienteil: Taste Klimaanlage",
+  "en": "HVAC control panel A/C switch"
+ },
+ {
+  "id": "c-dtcmfr5-123",
+  "de": "Klimabedienteil: Taste AUTO",
+  "en": "HVAC control panel AUTO switch"
+ },
+ {
+  "id": "c-dtcmfr5-124",
+  "de": "Klimabedienteil: Taste %1 Luftverteilung links",
+  "en": "HVAC control panel air distribution switch %1 left"
+ },
+ {
+  "id": "c-dtcmfr5-125",
+  "de": "Klimabedienteil: Drehregler Gebläse",
+  "en": "HVAC control panel blower knob"
+ },
+ {
+  "id": "c-dtcmfr5-126",
+  "de": "Klimabedienteil: Gebläsetaste %1",
+  "en": "HVAC control panel blower switch %1"
+ },
+ {
+  "id": "c-dtcmfr5-127",
+  "de": "Klimabedienteil: Taste Entfrosten",
+  "en": "HVAC control panel defrost switch"
+ },
+ {
+  "id": "c-dtcmfr5-128",
+  "de": "Klimabedienteil: Ein/Aus-Taste",
+  "en": "HVAC control panel power switch"
+ },
+ {
+  "id": "c-dtcmfr5-129",
+  "de": "Klimabedienteil: Drehregler Temperatur",
+  "en": "HVAC control panel temperature knob"
+ },
+ {
+  "id": "c-dtcmfr5-130",
+  "de": "Klimabedienteil: Temperaturtaste %1 links",
+  "en": "HVAC control panel temperature switch %1 left"
+ },
+ {
+  "id": "c-dtcmfr5-131",
+  "de": "Klimabedienteil: Temperaturtaste %1 rechts",
+  "en": "HVAC control panel temperature switch %1 right"
+ },
+ {
+  "id": "c-dtcmfr5-132",
+  "de": "Botschaft vom Touchscreen zur Klimabedienung",
+  "en": "HVAC request message from the touchscreen"
+ },
+ {
+  "id": "c-dtcmfr5-133",
+  "de": "Hochvoltladen gesperrt nach Isolations- oder Kühlmittelstandfehler",
+  "en": "High voltage charging blocked after an isolation or coolant level fault"
+ },
+ {
+  "id": "c-dtcmfr5-134",
+  "de": "Botschaft der Hochvolt-Schütze",
+  "en": "High voltage contactor message"
+ },
+ {
+  "id": "c-dtcmfr5-135",
+  "de": "Hochvolt-Schütze nach Unfall oder Isolationsfehler geöffnet",
+  "en": "High voltage contactors opened after a crash or isolation fault"
+ },
+ {
+  "id": "c-dtcmfr5-136",
+  "de": "Weckleitung des Hochvoltsystems",
+  "en": "High voltage system wake-up line"
+ },
+ {
+  "id": "c-dtcmfr5-137",
+  "de": "Botschaft zur Drehzahlanforderung des Hybridsystems",
+  "en": "Hybrid engine speed request message"
+ },
+ {
+  "id": "c-dtcmfr5-138",
+  "de": "Drehmomentberechnung des Hybridsystems",
+  "en": "Hybrid torque calculation"
+ },
+ {
+  "id": "c-dtcmfr5-139",
+  "de": "Botschaft zur Drehmomentanforderung des Hybridsystems",
+  "en": "Hybrid torque request message"
+ },
+ {
+  "id": "c-dtcmfr5-140",
+  "de": "Kühlmittelstand der Hybridbatterie zu niedrig",
+  "en": "Hybrid/EV battery coolant level too low"
+ },
+ {
+  "id": "c-dtcmfr5-141",
+  "de": "Schnittstellenmodule der Hybridbatterie",
+  "en": "Hybrid/EV battery interface control modules"
+ },
+ {
+  "id": "c-dtcmfr5-142",
+  "de": "Mehrfunktionsschütz der Hybridbatterie",
+  "en": "Hybrid/EV battery multifunction contactor"
+ },
+ {
+  "id": "c-dtcmfr5-143",
+  "de": "Hybridbatterie-Kühlmittelpumpe %1 Freigabe",
+  "en": "Hybrid/EV battery pack coolant pump %1 enable"
+ },
+ {
+  "id": "c-dtcmfr5-144",
+  "de": "Transistor der Hybridbatterie-Heizung",
+  "en": "Hybrid/EV battery pack heater transistor"
+ },
+ {
+  "id": "c-dtcmfr5-145",
+  "de": "Bypass-Leitung des Zündmoduls",
+  "en": "Ignition module bypass line"
+ },
+ {
+  "id": "c-dtcmfr5-146",
+  "de": "Versorgungsrelais für Zündung und Start",
+  "en": "Ignition run/start supply relay"
+ },
+ {
+  "id": "c-dtcmfr5-147",
+  "de": "Zündsignal am Modul der Verbrennungserkennung",
+  "en": "Ignition trigger signal at the combustion detection module"
+ },
+ {
+  "id": "c-dtcmfr5-148",
+  "de": "Botschaft zur Zündungsspannung",
+  "en": "Ignition voltage message"
+ },
+ {
+  "id": "c-dtcmfr5-149",
+  "de": "Überwachung der Einspritzmenge",
+  "en": "Injection quantity monitoring"
+ },
+ {
+  "id": "c-dtcmfr5-150",
+  "de": "Drehrichtung am Eingangsdrehzahlsensor",
+  "en": "Input speed sensor direction of rotation"
+ },
+ {
+  "id": "c-dtcmfr5-151",
+  "de": "Stromsignal der Ansaugluftheizung",
+  "en": "Intake air heater current signal"
+ },
+ {
+  "id": "c-dtcmfr5-152",
+  "de": "Temperatursignal der Ansaugluftheizung",
+  "en": "Intake air heater temperature signal"
+ },
+ {
+  "id": "c-dtcmfr5-153",
+  "de": "Spannungssignal der Ansaugluftheizung",
+  "en": "Intake air heater voltage signal"
+ },
+ {
+  "id": "c-dtcmfr5-154",
+  "de": "Nockenwellenversteller Einlass",
+  "en": "Intake camshaft actuator"
+ },
+ {
+  "id": "c-dtcmfr5-155",
+  "de": "Steller %1 der Nockenumschaltung Einlass",
+  "en": "Intake camshaft profile actuator %1"
+ },
+ {
+  "id": "c-dtcmfr5-156",
+  "de": "Integriertes Anzeigemodul",
+  "en": "Integrated display module"
+ },
+ {
+  "id": "c-dtcmfr5-157",
+  "de": "Drehrichtung am Zwischenwellen-Drehzahlsensor %1",
+  "en": "Intermediate speed sensor %1 direction of rotation"
+ },
+ {
+  "id": "c-dtcmfr5-158",
+  "de": "Interne Versorgungsspannung %1 des Steuergeräts",
+  "en": "Internal control module supply voltage %1"
+ },
+ {
+  "id": "c-dtcmfr5-159",
+  "de": "Klopfsignal",
+  "en": "Knock signal"
+ },
+ {
+  "id": "c-dtcmfr5-160",
+  "de": "Botschaft der Spurmittenführung",
+  "en": "Lane centering message"
+ },
+ {
+  "id": "c-dtcmfr5-161",
+  "de": "Schalter der Spurmittenführung",
+  "en": "Lane centering switch"
+ },
+ {
+  "id": "c-dtcmfr5-162",
+  "de": "Nahbereichsradar vorn links",
+  "en": "Left front short range radar sensor"
+ },
+ {
+  "id": "c-dtcmfr5-163",
+  "de": "ABS-Einlassventil hinten links",
+  "en": "Left rear ABS inlet solenoid"
+ },
+ {
+  "id": "c-dtcmfr5-164",
+  "de": "ABS-Auslassventil hinten links",
+  "en": "Left rear ABS outlet solenoid"
+ },
+ {
+  "id": "c-dtcmfr5-165",
+  "de": "Nahbereichsradar hinten links",
+  "en": "Left rear short range radar sensor"
+ },
+ {
+  "id": "c-dtcmfr5-166",
+  "de": "Fernbereichsradar",
+  "en": "Long range radar sensor"
+ },
+ {
+  "id": "c-dtcmfr5-167",
+  "de": "Niederdruck-AGR reagiert zu langsam",
+  "en": "Low pressure EGR slow response"
+ },
+ {
+  "id": "c-dtcmfr5-168",
+  "de": "Zündaussetzer gefährden den Katalysator",
+  "en": "Misfire endangers the catalyst"
+ },
+ {
+  "id": "c-dtcmfr5-169",
+  "de": "Zündaussetzer gefährden den Katalysator (wenig Kraftstoff im Tank)",
+  "en": "Misfire endangers the catalyst with low fuel"
+ },
+ {
+  "id": "c-dtcmfr5-170",
+  "de": "NOx-Katalysator wirkt während der Filterregeneration zu schwach",
+  "en": "NOx catalyst efficiency too low during particulate filter regeneration"
+ },
+ {
+  "id": "c-dtcmfr5-171",
+  "de": "Lambdasonde Bank %1 Sensor %2 meldet mager unter Volllast",
+  "en": "O2 sensor reports lean under full load bank %1 sensor %2"
+ },
+ {
+  "id": "c-dtcmfr5-172",
+  "de": "Lambdasonde Bank %1 Sensor %2 Signal bei mittlerer Last zu hoch",
+  "en": "O2 sensor signal too high under moderate load bank %1 sensor %2"
+ },
+ {
+  "id": "c-dtcmfr5-173",
+  "de": "Lambdasonde Bank %1 Sensor %2 Signal bei mittlerer Last zu niedrig",
+  "en": "O2 sensor signal too low under moderate load bank %1 sensor %2"
+ },
+ {
+  "id": "c-dtcmfr5-174",
+  "de": "Lambdasonde schaltet bei falscher Spannung um",
+  "en": "O2 sensor switches at the wrong voltage"
+ },
+ {
+  "id": "c-dtcmfr5-175",
+  "de": "Signal der Abtriebsdrehzahl",
+  "en": "Output shaft speed signal"
+ },
+ {
+  "id": "c-dtcmfr5-176",
+  "de": "Drehrichtung am Abtriebsdrehzahlsensor",
+  "en": "Output speed sensor direction of rotation"
+ },
+ {
+  "id": "c-dtcmfr5-177",
+  "de": "Motor-Stopp-Schalter des Nebenantriebs",
+  "en": "PTO engine shutdown switch"
+ },
+ {
+  "id": "c-dtcmfr5-178",
+  "de": "Botschaft des Nebenantriebs",
+  "en": "PTO message"
+ },
+ {
+  "id": "c-dtcmfr5-179",
+  "de": "Einparkhilfe",
+  "en": "Park assist system"
+ },
+ {
+  "id": "c-dtcmfr5-180",
+  "de": "Schalter %1 für die Parkstufe",
+  "en": "Park switch %1"
+ },
+ {
+  "id": "c-dtcmfr5-181",
+  "de": "Parkbremse im Servicemodus",
+  "en": "Parking brake in service mode"
+ },
+ {
+  "id": "c-dtcmfr5-182",
+  "de": "Temperatursignal des Partikelfilter-Drucksensors",
+  "en": "Particulate filter pressure sensor temperature signal"
+ },
+ {
+  "id": "c-dtcmfr5-183",
+  "de": "Temperatur des Rußsensor-Steuergeräts",
+  "en": "Particulate matter sensor control module temperature"
+ },
+ {
+  "id": "c-dtcmfr5-184",
+  "de": "Botschaft des Rußsensors",
+  "en": "Particulate matter sensor message"
+ },
+ {
+  "id": "c-dtcmfr5-185",
+  "de": "Schutzrohr des Rußsensors",
+  "en": "Particulate matter sensor protection tube"
+ },
+ {
+  "id": "c-dtcmfr5-186",
+  "de": "Antriebssystem",
+  "en": "Propulsion system"
+ },
+ {
+  "id": "c-dtcmfr5-187",
+  "de": "Steuergerät des Hinterradantriebs",
+  "en": "Rear drive control module"
+ },
+ {
+  "id": "c-dtcmfr5-188",
+  "de": "CAN-Bus des AdBlue-Steuergeräts abgeschaltet",
+  "en": "Reductant control module CAN bus off"
+ },
+ {
+  "id": "c-dtcmfr5-189",
+  "de": "Botschaft des AdBlue-Steuergeräts",
+  "en": "Reductant control module message"
+ },
+ {
+  "id": "c-dtcmfr5-190",
+  "de": "Sensorleitung am AdBlue-Steuergerät",
+  "en": "Reductant control module sensor communication"
+ },
+ {
+  "id": "c-dtcmfr5-191",
+  "de": "Temperatur des AdBlue-Einspritzventils",
+  "en": "Reductant injector temperature"
+ },
+ {
+  "id": "c-dtcmfr5-192",
+  "de": "Temperatur des AdBlue-Einspritzventils und Abgastemperatur passen nicht zusammen",
+  "en": "Reductant injector temperature and exhaust gas temperature do not agree"
+ },
+ {
+  "id": "c-dtcmfr5-193",
+  "de": "Schalter für Rekuperation",
+  "en": "Regenerative braking switch"
+ },
+ {
+  "id": "c-dtcmfr5-194",
+  "de": "Botschaft zum Rekuperationsmoment",
+  "en": "Regenerative braking torque message"
+ },
+ {
+  "id": "c-dtcmfr5-195",
+  "de": "Abgesetzte Fahrstufenanzeige",
+  "en": "Remote gear position display"
+ },
+ {
+  "id": "c-dtcmfr5-196",
+  "de": "Externes Signal zur Geschwindigkeitsbegrenzung",
+  "en": "Remote speed limit signal"
+ },
+ {
+  "id": "c-dtcmfr5-197",
+  "de": "Rückwärtsgangsignal",
+  "en": "Reverse gear signal"
+ },
+ {
+  "id": "c-dtcmfr5-198",
+  "de": "ABS-Einlassventil vorn rechts",
+  "en": "Right front ABS inlet solenoid"
+ },
+ {
+  "id": "c-dtcmfr5-199",
+  "de": "ABS-Auslassventil vorn rechts",
+  "en": "Right front ABS outlet solenoid"
+ },
+ {
+  "id": "c-dtcmfr5-200",
+  "de": "Nahbereichsradar vorn rechts",
+  "en": "Right front short range radar sensor"
+ },
+ {
+  "id": "c-dtcmfr5-201",
+  "de": "ABS-Einlassventil hinten rechts",
+  "en": "Right rear ABS inlet solenoid"
+ },
+ {
+  "id": "c-dtcmfr5-202",
+  "de": "ABS-Auslassventil hinten rechts",
+  "en": "Right rear ABS outlet solenoid"
+ },
+ {
+  "id": "c-dtcmfr5-203",
+  "de": "Nahbereichsradar hinten rechts",
+  "en": "Right rear short range radar sensor"
+ },
+ {
+  "id": "c-dtcmfr5-204",
+  "de": "Schlechtwegsensor",
+  "en": "Rough road sensor"
+ },
+ {
+  "id": "c-dtcmfr5-205",
+  "de": "Botschaft zur Sensor-Referenzspannung",
+  "en": "Sensor reference voltage message"
+ },
+ {
+  "id": "c-dtcmfr5-206",
+  "de": "Mehrere Schalter des Fahrstufenwählers",
+  "en": "Several transmission range selector switches"
+ },
+ {
+  "id": "c-dtcmfr5-207",
+  "de": "Schnittstellenmodul des Wählhebels",
+  "en": "Shifter interface module"
+ },
+ {
+  "id": "c-dtcmfr5-208",
+  "de": "Geschwindigkeitsbegrenzung durch das Bremssystem angefordert",
+  "en": "Speed limit request of the brake system"
+ },
+ {
+  "id": "c-dtcmfr5-209",
+  "de": "Schalter des Geschwindigkeitsbegrenzers",
+  "en": "Speed limiter switch"
+ },
+ {
+  "id": "c-dtcmfr5-210",
+  "de": "Botschaft zum Abwürgeschutz",
+  "en": "Stall prevention message"
+ },
+ {
+  "id": "c-dtcmfr5-211",
+  "de": "Phasenströme des Startergenerators ungleich",
+  "en": "Starter/generator phases draw uneven current"
+ },
+ {
+  "id": "c-dtcmfr5-212",
+  "de": "Botschaft zum Lenkmoment",
+  "en": "Steering torque message"
+ },
+ {
+  "id": "c-dtcmfr5-213",
+  "de": "Drosselklappe schließt nicht ganz",
+  "en": "Throttle does not close fully"
+ },
+ {
+  "id": "c-dtcmfr5-214",
+  "de": "Relais des Drosselklappen-Notlaufmagneten",
+  "en": "Throttle limp-home solenoid relay"
+ },
+ {
+  "id": "c-dtcmfr5-215",
+  "de": "Datenleitung des Drosselklappensensors",
+  "en": "Throttle position sensor data line"
+ },
+ {
+  "id": "c-dtcmfr5-216",
+  "de": "Drosselklappensensoren passen nicht zusammen",
+  "en": "Throttle position sensors do not agree"
+ },
+ {
+  "id": "c-dtcmfr5-217",
+  "de": "Rückstellfeder der Drosselklappe",
+  "en": "Throttle return spring"
+ },
+ {
+  "id": "c-dtcmfr5-218",
+  "de": "Magnetventil für Wandlerkupplung und Leerlauf-Auskuppeln",
+  "en": "Torque converter clutch and neutral idle solenoid"
+ },
+ {
+  "id": "c-dtcmfr5-219",
+  "de": "Löseschalter der Wandlerkupplung",
+  "en": "Torque converter clutch release switch"
+ },
+ {
+  "id": "c-dtcmfr5-220",
+  "de": "Drehmomentanforderung des Notbremsassistenten",
+  "en": "Torque request of the automatic brake"
+ },
+ {
+  "id": "c-dtcmfr5-221",
+  "de": "Trennventil der Antriebsschlupfregelung vorn",
+  "en": "Traction control front isolation valve"
+ },
+ {
+  "id": "c-dtcmfr5-222",
+  "de": "Ansaugventil der Antriebsschlupfregelung vorn",
+  "en": "Traction control front prime valve"
+ },
+ {
+  "id": "c-dtcmfr5-223",
+  "de": "Trennventil der Antriebsschlupfregelung hinten",
+  "en": "Traction control rear isolation valve"
+ },
+ {
+  "id": "c-dtcmfr5-224",
+  "de": "Ansaugventil der Antriebsschlupfregelung hinten",
+  "en": "Traction control rear prime valve"
+ },
+ {
+  "id": "c-dtcmfr5-225",
+  "de": "Versorgung der Ventile der Antriebsschlupfregelung",
+  "en": "Traction control valve supply"
+ },
+ {
+  "id": "c-dtcmfr5-226",
+  "de": "Schaltvorgang im Verteilergetriebe nicht abgeschlossen",
+  "en": "Transfer case range change not completed"
+ },
+ {
+  "id": "c-dtcmfr5-227",
+  "de": "Schaltanforderung für das Verteilergetriebe",
+  "en": "Transfer case range request"
+ },
+ {
+  "id": "c-dtcmfr5-228",
+  "de": "Lüfter der Getriebekühlung",
+  "en": "Transmission cooling fan"
+ },
+ {
+  "id": "c-dtcmfr5-229",
+  "de": "Fahrstufenschalter 1 und 2 im Getriebe passen nicht zusammen",
+  "en": "Transmission internal mode switch 1 and 2 do not agree"
+ },
+ {
+  "id": "c-dtcmfr5-230",
+  "de": "Ventil %1 für die Fahrstufe",
+  "en": "Transmission range control valve %1"
+ },
+ {
+  "id": "c-dtcmfr5-231",
+  "de": "Positionssensor %1 der Fahrstufe",
+  "en": "Transmission range position sensor %1"
+ },
+ {
+  "id": "c-dtcmfr5-232",
+  "de": "Steuergerät des Fahrstufenwählers",
+  "en": "Transmission range selector control module"
+ },
+ {
+  "id": "c-dtcmfr5-233",
+  "de": "Zündungssignal am Steuergerät des Fahrstufenwählers",
+  "en": "Transmission range selector control module ignition signal"
+ },
+ {
+  "id": "c-dtcmfr5-234",
+  "de": "Versorgungsspannung des Steuergeräts für den Fahrstufenwähler",
+  "en": "Transmission range selector control module supply voltage"
+ },
+ {
+  "id": "c-dtcmfr5-235",
+  "de": "Freigabeschalter %1 des Fahrstufenwählers",
+  "en": "Transmission range selector enable switch %1"
+ },
+ {
+  "id": "c-dtcmfr5-236",
+  "de": "Botschaft des Fahrstufenwählers",
+  "en": "Transmission range selector message"
+ },
+ {
+  "id": "c-dtcmfr5-237",
+  "de": "Schalter %1 des Fahrstufenwählers",
+  "en": "Transmission range selector switch %1"
+ },
+ {
+  "id": "c-dtcmfr5-238",
+  "de": "Fahrstufensensor und Fahrstufen-Steuergerät passen nicht zusammen",
+  "en": "Transmission range sensor and range control module do not agree"
+ },
+ {
+  "id": "c-dtcmfr5-239",
+  "de": "Steller der Turbolader-Leitschaufeln",
+  "en": "Turbocharger vane actuator"
+ },
+ {
+  "id": "c-dtcmfr5-240",
+  "de": "Leitschaufeln des Turboladers bewegen sich zu langsam",
+  "en": "Turbocharger vanes move too slowly"
+ },
+ {
+  "id": "c-dtcmfr5-241",
+  "de": "Turbolader bauen unterschiedlichen Ladedruck auf",
+  "en": "Turbochargers build up different boost pressure"
+ },
+ {
+  "id": "c-dtcmfr5-242",
+  "de": "Fahrstufe hat sich unerwartet geändert",
+  "en": "Unexpected change of the drive position"
+ },
+ {
+  "id": "c-dtcmfr5-243",
+  "de": "Im Steuergerät gespeicherte Fahrgestellnummer",
+  "en": "VIN stored in the control unit"
+ },
+ {
+  "id": "c-dtcmfr5-244",
+  "de": "Variable Abgasklappe Bank %1",
+  "en": "Variable exhaust valve bank %1"
+ },
+ {
+  "id": "c-dtcmfr5-245",
+  "de": "Stellungssignal der variablen Abgasklappe Bank %1",
+  "en": "Variable exhaust valve position signal bank %1"
+ },
+ {
+  "id": "c-dtcmfr5-246",
+  "de": "Zentralrechner im Cockpit",
+  "en": "Vehicle cockpit unit"
+ },
+ {
+  "id": "c-dtcmfr5-247",
+  "de": "Fahrdynamiksensor %1",
+  "en": "Vehicle dynamics sensor %1"
+ },
+ {
+  "id": "c-dtcmfr5-248",
+  "de": "Botschaft zur Haltefunktion",
+  "en": "Vehicle hold message"
+ },
+ {
+  "id": "c-dtcmfr5-249",
+  "de": "Referenzgeschwindigkeit im Bremssystem",
+  "en": "Vehicle reference speed in the brake system"
+ },
+ {
+  "id": "c-dtcmfr5-250",
+  "de": "Steuergerät der Bildverarbeitung",
+  "en": "Video processing control module"
+ },
+ {
+  "id": "c-dtcmfr5-251",
+  "de": "Botschaft zu Wasser im Kraftstoff",
+  "en": "Water in fuel message"
+ },
+ {
+  "id": "c-dtcmfr5-252",
+  "de": "Botschaft zur Raddrehzahl",
+  "en": "Wheel speed message"
+ },
+ {
+  "id": "c-dtcmfr5-253",
+  "de": "Signale der Raddrehzahlsensoren vertauscht",
+  "en": "Wheel speed sensor signals swapped"
+ },
+ {
+  "id": "c-dtcmfr5-254",
+  "de": "Stellung geschlossen nicht erreicht",
+  "en": "closed position not reached"
+ },
+ {
+  "id": "c-dtcmfr5-255",
+  "de": "Strom außerhalb des Sollbereichs",
+  "en": "current out of range"
+ },
+ {
+  "id": "c-dtcmfr5-256",
+  "de": "Tastverhältnis zu hoch",
+  "en": "duty cycle too high"
+ },
+ {
+  "id": "c-dtcmfr5-257",
+  "de": "Tastverhältnis zu niedrig",
+  "en": "duty cycle too low"
+ },
+ {
+  "id": "c-dtcmfr5-258",
+  "de": "Frequenz unplausibel",
+  "en": "frequency implausible"
+ },
+ {
+  "id": "c-dtcmfr5-259",
+  "de": "Frequenz zu hoch",
+  "en": "frequency too high"
+ },
+ {
+  "id": "c-dtcmfr5-260",
+  "de": "Frequenz zu niedrig",
+  "en": "frequency too low"
+ },
+ {
+  "id": "c-dtcmfr5-261",
+  "de": "Stellung offen nicht erreicht",
+  "en": "open position not reached"
+ }
+]
