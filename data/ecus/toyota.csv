@@ -10,6 +10,12 @@
 #           Toyota-RAV4 and more, main branch), CC BY-SA 4.0: the hdr of the
 #           commands, with signal names that say which unit it is. Only the
 #           address is taken, as a fact.
+# Added 2026-12-11: everything below 7E3.
+#   etnga-obd github.com/kezarjg/etnga-obd, ecus/README.md at commit
+#           817da3ec8ab83bf31f000b0d1c85716280ccd843 (documentation CC BY 4.0):
+#           the units a bZ4X answers with, named as the maker's tool shows them.
+#           Only names and addresses are taken, as facts.
+#   OBDb    the years are those with recorded answers of a real car there
 family,kind,request,response,bits,name_de,name_en,note
 TOYOTA,engine,7E0,7E8,11,Motorsteuerung,Engine control,opendbc; OBDb
 TOYOTA,gearbox,7E1,7E9,11,Getriebesteuerung,Transmission control,opendbc; OBDb
@@ -20,3 +26,17 @@ TOYOTA,instruments,7C0,7C8,11,Kombiinstrument,Instrument cluster,OBDb
 TOYOTA,climate,7C4,7CC,11,Klimaanlage,Climate control,opendbc; OBDb
 TOYOTA,hybrid,7E2,7EA,11,Hybridsteuerung,Hybrid control,hybrids only; opendbc; OBDb
 TOYOTA,battery,7E3,7EB,11,Hybridbatterie,Hybrid battery,hybrids only; OBDb
+TOYOTA,engine,700,708,11,Motorsteuerung (neuere Modelle),Engine control (newer models),OBDb 2017 to 2026
+TOYOTA,gearbox,701,709,11,Getriebesteuerung (neuere Modelle),Transmission control (newer models),OBDb 2017 to 2026
+TOYOTA,hybrid,7D2,7DA,11,Hybrid- und Elektrosteuerung,Hybrid and electric control,etnga-obd; OBDb 2018 to 2026
+TOYOTA,battery,747,74F,11,Hochvoltbatterie,High voltage battery,hybrid and electric models; etnga-obd; OBDb 2017 to 2026
+TOYOTA,charger,745,74D,11,Ladesteuerung,Charge control,bZ4X and Lexus RZ; etnga-obd; OBDb 2022 to 2024
+TOYOTA,hybrid,724,72C,11,Antriebsmotor vorn,Front drive motor,bZ4X; etnga-obd
+TOYOTA,hybrid,705,70D,11,Antriebsmotor hinten,Rear drive motor,bZ4X with all-wheel drive; etnga-obd
+TOYOTA,other,792,79A,11,Frontkamera,Front camera,bZ4X; etnga-obd
+TOYOTA,gearbox,7B1,7B9,11,Allradsteuerung,All-wheel drive control,OBDb 2020 to 2026
+TOYOTA,steering,7B3,7BB,11,Lenkwinkelsensor,Steering angle sensor,etnga-obd; OBDb 2021 to 2026
+TOYOTA,infotainment,7D0,7D8,11,Navigation,Navigation,etnga-obd; OBDb 2012 to 2025
+TOYOTA,engine,7A2,7AA,11,Motorsteuerung (Subaru-Technik),Engine control (Subaru technology),GT86 and GR86; OBDb 2023 to 2024
+TOYOTA,gearbox,7A3,7AB,11,Getriebesteuerung (Subaru-Technik),Transmission control (Subaru technology),GT86 and GR86; OBDb without a recorded answer
+TOYOTA,other,753,75B,11,Reifendruckkontrolle,Tyre pressure monitoring,GR86; OBDb without a recorded answer

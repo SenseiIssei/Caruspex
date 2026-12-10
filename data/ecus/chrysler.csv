@@ -43,3 +43,4 @@ CHRYSLER,hybrid,6A6,686,11,Antriebsmotor,Drive motor,Jeep Avenger on PSA electri
 CHRYSLER,other,740,4C0,11,Reifendruckkontrolle,Tyre pressure monitoring,only tyre pressures known; OBDb 2016 to 2026
 CHRYSLER,other,18DAC7F1,18DAF1C7,29,Reifendruckkontrolle,Tyre pressure monitoring,OBDb 2013 to 2026
 CHRYSLER,other,753,4D3,11,Frontradar,Front radar,opendbc
+CHRYSLER,hybrid,6A2,682,11,Fahrzeugsteuerung (VCU),Vehicle control (VCU),Jeep Avenger on PSA electrics; OBDb without a recorded answer

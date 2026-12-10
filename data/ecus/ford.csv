@@ -16,6 +16,9 @@
 # them: airbag (737), gateway (716), steering column (724), climate (733),
 # parking aid (736), doors (740, 741) and audio (727). The generic sweep over
 # 700 to 7F7 still finds these modules, without a name.
+# Added 2026-12-11: everything below 7D0. 764, 706 and 732 are named in opendbc
+#   at commit 3846073c45e548167ffb62d1a85b8f4932c5966a, the others by their OBDb
+#   signals. The years are those with recorded answers of a real car there.
 family,kind,request,response,bits,name_de,name_en,note
 FORD,engine,7E0,7E8,11,Motorsteuerung (PCM),Powertrain control (PCM),ISO; opendbc; OBDb
 FORD,gearbox,7E1,7E9,11,Getriebesteuerung (TCM),Transmission control (TCM),ISO; OBDb
@@ -24,3 +27,15 @@ FORD,steering,730,738,11,Lenkhilfe (PSCM),Power steering (PSCM),PSCM; opendbc; O
 FORD,instruments,720,728,11,Kombiinstrument (IPC),Instrument cluster (IPC),IPC; OBDb
 FORD,body,726,72E,11,Bordnetzsteuergerät (BCM),Body control (BCM),BCM; MS-CAN on many models; OBDb
 FORD,infotainment,7D0,7D8,11,SYNC (APIM),SYNC (APIM),APIM; OBDb
+FORD,gearbox,703,70B,11,Allradsteuerung,All-wheel drive control,power transfer unit; OBDb 2020 to 2026
+FORD,charger,7E2,7EA,11,Ladegerät,Charger,electric and plug-in models; OBDb 2014 to 2026
+FORD,battery,7E4,7EC,11,Hochvoltbatterie,High voltage battery,hybrid and electric models; OBDb 2012 to 2026
+FORD,hybrid,7E6,7EE,11,Antriebsmotor,Drive motor,hybrid and electric models; OBDb 2013 to 2026
+FORD,hybrid,7E7,7EF,11,Antriebsmotor 2,Drive motor 2,Mustang Mach-E; OBDb 2021 to 2026
+FORD,charger,746,74E,11,Gleichspannungswandler,DC/DC converter,hybrid and electric models; OBDb 2013 to 2026
+FORD,climate,7C7,7CF,11,Klimakompressor,Air conditioning compressor,hybrid and electric models; OBDb 2013 to 2026
+FORD,charger,7D2,7DA,11,Ladeanschluss,Charge port,Focus Electric; OBDb 2018
+FORD,charger,6F5,6FD,11,Schnellladung,DC fast charging,F-150 Lightning and Mustang Mach-E; OBDb 2021 to 2026
+FORD,other,764,76C,11,Frontradar,Front radar,opendbc; OBDb 2012 to 2026
+FORD,other,706,70E,11,Frontkamera,Front camera,opendbc
+FORD,gearbox,732,73A,11,Elektronischer Wählhebel,Electronic shift module,opendbc

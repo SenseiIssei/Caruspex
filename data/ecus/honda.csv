@@ -15,7 +15,8 @@
 #           fact.
 #   ISO     ISO 15765-4: physical OBD requests 7E0 to 7E7, answers plus 8
 # Left out, because the source does not say clearly which unit it is:
-# Acura ZDX and Honda Prologue (GM technology: 17, 1D, 40, CB, 14DA28F1) and
+# Acura ZDX and Honda Prologue (GM technology: 17, 1D, 40; 14DA28F1 is the
+# brakes, but its answer id is not recorded) and
 # the broadcast 18DBEFF1.
 # Caruspex has not tried any of these on a car.
 family,kind,request,response,bits,name_de,name_en,note
@@ -40,3 +41,4 @@ HONDA,charger,18DA15F1,18DAF115,29,Ladegerät,Charger,Clarity; OBDb 2018
 HONDA,other,18DA26F1,18DAF126,29,Reifendruckkontrolle,Tyre pressure monitoring,OBDb 2013 to 2026
 HONDA,other,18DAB0F1,18DAF1B0,29,Frontradar,Front radar,opendbc
 HONDA,other,18DAB5F1,18DAF1B5,29,Frontkamera,Front camera,opendbc
+HONDA,battery,18DACBF1,18DAF1CB,29,Hochvoltbatterie,High voltage battery,"Acura ZDX and Honda Prologue; OBDb, answer id by the scheme of the other rows"

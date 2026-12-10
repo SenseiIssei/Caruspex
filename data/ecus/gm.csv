@@ -15,8 +15,22 @@
 #   OBDb    the GM signal sets of github.com/OBDb (Chevrolet-Silverado,
 #           Chevrolet-Bolt-EV and more, main branch), CC BY-SA 4.0: the hdr
 #           of the commands. Only the address is taken, as a fact.
+# Added 2026-12-11: everything below 7E4 (OBDb). The years are those with
+#   recorded answers of a real car in the test cases there. On the newer
+#   cars 14DAxxF1 asks unit xx and 142AF1xx answers. Left out, because it is not
+#   clear which unit it is: 760 (wheel speeds only, no recording), 14DA1AF1
+#   (odometer only), 18DA17F1, 18DA1DF1 and 18DA40F1 (tyre pressures next to
+#   battery voltages).
 family,kind,request,response,bits,name_de,name_en,note
 GM,engine,7E0,7E8,11,Motorsteuerung (ECM),Engine control (ECM),ISO; OBDb
 GM,gearbox,7E2,7EA,11,Getriebesteuerung (TCM),Transmission control (TCM),OBDb
 GM,body,241,641,11,Bordnetzsteuergerät (BCM),Body control (BCM),opendbc offset; OBDb
 GM,battery,7E4,7EC,11,Hochvoltbatterie (BECM),High voltage battery (BECM),Volt and Bolt; OVMS
+GM,hybrid,7E1,7E9,11,Antriebsmotor,Drive motor,Volt and Bolt; OBDb 2012 to 2023
+GM,gearbox,7E3,7EB,11,Elektronischer Wählhebel,Electronic shift module,Bolt and XT5; OBDb 2017 to 2020
+GM,brakes,7E6,7EE,11,Bremskraftverstärker,Brake booster,Bolt; pedal position and brake motor; OBDb 2017 to 2023
+GM,battery,7E7,7EF,11,Hochvoltbatterie (Zellen),High voltage battery (cells),Volt and Bolt; cell and module voltages; OBDb 2011 to 2023
+GM,engine,14DA11F1,142AF111,29,Motorsteuerung (ECM),Engine control (ECM),newer cars; OBDb 2021 to 2026
+GM,gearbox,14DA18F1,142AF118,29,Getriebesteuerung (TCM),Transmission control (TCM),newer cars; OBDb 2022 to 2026
+GM,brakes,14DA28F1,142AF128,29,Bremsen und ABS,Brakes and ABS,newer cars; OBDb 2022 to 2026
+GM,battery,18DACBF1,18DAF1CB,29,Hochvoltbatterie (BECM),High voltage battery (BECM),"Ultium models; OBDb 2024, answer id by the scheme of 18DA40F1"

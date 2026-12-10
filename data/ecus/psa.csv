@@ -12,10 +12,14 @@
 #           6A2 (VCU), 6B4 (BMS) and 590 (charger and DC/DC)
 # Added 2026-12-10: everything below 752. The years are those with recorded
 #   answers of a real car in the test cases of OBDb. 6A2, 6A6, 6B4 and 590 exist
-#   on electric and plug-in models only. Left out: the front radar 6B6 of
-#   opendbc, because the source does not say on which id it answers.
-# Removed in 2026-11: brakes (6AD/68D) and airbag (772/672), which only a
-# GPL-3.0 project and forum scan logs backed.
+#   on electric and plug-in models only.
+# Removed in 2026-11: the airbag (772/672), which only a GPL-3.0 project and
+# forum scan logs backed.
+# Added 2026-12-11: 6AD and 6B6, whose request and answer are both named in
+#   opendbc, opendbc/dbc/psa_aee2010_r3.dbc at commit
+#   3846073c45e548167ffb62d1a85b8f4932c5966a (MIT): Req_Diag_ABRASR 1709 and
+#   Rep_Diag_ABRASR 1677, Req_Diag_ARTIV 1718 and Rep_Diag_ARTIV 1686. And the
+#   units of the small cars built with Toyota (OBDb).
 family,kind,request,response,bits,name_de,name_en,note
 PSA,engine,7E0,7E8,11,Motorsteuerung,Engine control,OBD address; ISO; OBDb
 PSA,body,752,652,11,Bordnetzrechner (BSI),Body computer (BSI),BSI; OBDb
@@ -27,3 +31,8 @@ PSA,battery,6B4,694,11,Hochvoltbatterie,High voltage battery,evDash; OBDb 2020 t
 PSA,charger,590,58F,11,Ladegerät,Charger,with DC/DC converter; e-208; evDash
 PSA,hybrid,6A2,682,11,Fahrzeugsteuerung (VCU),Vehicle control (VCU),e-208; evDash; OBDb 2020 to 2022
 PSA,hybrid,6A6,686,11,Antriebsmotor,Drive motor,e-208; OBDb 2020 to 2022
+PSA,brakes,6AD,68D,11,Bremsen und ABS,Brakes and ABS,opendbc
+PSA,other,6B6,696,11,Frontradar,Front radar,opendbc
+PSA,brakes,7B0,7B8,11,Bremsen und ABS (Toyota-Technik),Brakes and ABS (Toyota technology),"107, 108 and C1; OBDb without a recorded answer"
+PSA,instruments,7C0,7C8,11,Kombiinstrument (Toyota-Technik),Instrument cluster (Toyota technology),"107, 108 and C1; OBDb without a recorded answer"
+PSA,gearbox,7E1,7E9,11,Getriebesteuerung (Toyota-Technik),Transmission control (Toyota technology),"107, 108 and C1; OBDb without a recorded answer"

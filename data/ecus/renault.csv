@@ -13,6 +13,13 @@
 #   OBDb    the Renault and Dacia signal sets of github.com/OBDb (Renault-Clio,
 #           Renault-Captur, Renault-ZOE, Dacia-Duster and more, main branch),
 #           CC BY-SA 4.0. Only the address is taken, as a fact.
+# Added 2026-12-11: everything below 792.
+#   OVMS    vehicle_renaultzoe_ph2/src/vehicle_renaultzoe_ph2.cpp at commit
+#           0d4f8b941f2ac6346b23a9c704b12faff82053dd (MIT): EVC, LBC, motor
+#           inverter and UPC/UCM with their answer ids
+#   OBDb    the years are those with recorded answers of a real car there
+#   Left out: 748 (wheel speeds next to the 4x4 switch and the pedal), because
+#   it is not clear which unit it is.
 family,kind,request,response,bits,name_de,name_en,note
 RENAULT,engine,7E0,7E8,11,Motorsteuerung,Engine control,injection; ISO; OBDb
 RENAULT,gearbox,7E1,7E9,11,Getriebesteuerung,Transmission control,automatic only; ISO; OBDb
@@ -25,3 +32,8 @@ RENAULT,climate,744,764,11,Klimaanlage,Climate control,evDash; OBDb
 RENAULT,hybrid,7E4,7EC,11,Fahrzeugsteuerung (EVC),Vehicle control (EVC),electric only; OVMS; evDash; OBDb
 RENAULT,battery,79B,7BB,11,Batteriesteuerung (LBC),Battery controller (LBC),electric only; OVMS; evDash; OBDb
 RENAULT,charger,792,793,11,Ladegerät,Charger,electric only; OVMS; OBDb
+RENAULT,hybrid,18DADAF1,18DAF1DA,29,Fahrzeugsteuerung (EVC),Vehicle control (EVC),newer electric and hybrid models; OVMS; OBDb 2021 to 2023
+RENAULT,battery,18DADBF1,18DAF1DB,29,Batteriesteuerung (LBC),Battery controller (LBC),newer electric and hybrid models; OVMS; OBDb 2021 to 2025
+RENAULT,hybrid,18DADFF1,18DAF1DF,29,Wechselrichter,Inverter,newer electric and hybrid models; OVMS; OBDb 2021 to 2023
+RENAULT,engine,18DA15F1,18DAF115,29,Motorsteuerung,Engine control,newer cars; OBDb 2025
+RENAULT,body,74D,76D,11,Stromverteiler (UPC),Power distribution (UPC),OVMS; OBDb 2017 to 2025

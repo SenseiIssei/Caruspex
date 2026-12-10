@@ -552,6 +552,11 @@ def measure(catalog: list[Gen]) -> tuple[dict, dict]:
     family = {compact(b): f for f in FAMILIES for b in f.brands}
     ext = collections.Counter(line.split(";")[0] for line in io.open(
         os.path.join(ROOT, "tools", "dtc", "brand_codes.csv"), encoding="utf-8") if line[0] not in "#\n")
+    # The two Opel codes are the Ampera's alone, that does not close the gap of the make.
+    del ext["OPEL"]
+    # BMW's own fault numbers, which only the control units with UDS report (from about 2008 on).
+    with io.open(os.path.join(ROOT, "tools", "dtc", "bmw_numbers.csv"), encoding="utf-8") as f:
+        bmw_numbers = sum(line[0] not in "#\n" for line in f)
     units = collections.Counter()
     for name in sorted(os.listdir(os.path.join(DATA, "ecus"))):
         if name.endswith(".csv"):
@@ -562,6 +567,7 @@ def measure(catalog: list[Gen]) -> tuple[dict, dict]:
         f = family.get(compact(g.brand))
         key = f.key if f else ""
         n_codes = len(f.table) + ext[key] if f else 0
+        n_codes += bmw_numbers if key == "BMW" else 0
         info["families"][g.brand] = (key, units[key], n_codes)
         c = {}
         # Without a maker's code the VIN gives brand and year, which is enough
@@ -575,7 +581,7 @@ def measure(catalog: list[Gen]) -> tuple[dict, dict]:
         c["obdb"] = len(covered) / len(years) if years else None
         # From 2008 all units answer on CAN; before that the scan over K-Line is another way.
         c["ecus"] = None if g.last < 2008 or not g.obd2 else float(units[key] > 0)
-        c["codes"] = float(n_codes > 0) if g.obd2 else None
+        c["codes"] = float(n_codes > 0 and (key != "BMW" or g.last >= 2008)) if g.obd2 else None
         c["socket"] = None if not g.obd2 else 1.0 if g.spot != "Unknown" else 0.5 if g.location != "Unknown" else 0.0
         out[g.key] = c
     return out, info
@@ -708,7 +714,8 @@ def report(catalog: list[Gen]) -> str:
               "offen; ein neues Modelljahr ist dann angenommen, nicht belegt. Wie viele Werte das Auto wirklich "
               "beantwortet, steht hier nicht.",
               "- Steuergeräte und Herstellercodes werden je Markenfamilie gezählt. \"ja\" heißt, dass die Familie "
-              "eine Liste hat, nicht dass sie für diese Baureihe vollständig ist.",
+              "eine Liste hat, nicht dass sie für diese Baureihe vollständig ist. Bei BMW und Mini sind es die eigenen "
+              "Fehlernummern, die erst Autos ab etwa 2008 melden; die zwei Codes des Opel Ampera zählen nicht.",
               "- Die Baureihe aus der VIN zählt nur bei Herstellern, die sie in die Nummer schreiben (VW-Konzern, "
               "Mercedes, Porsche). Bei den anderen liefert die VIN Marke und Modelljahr.",
               "- Für Europa gibt es keine freie Zählung je Modell über alle Länder. Niederlande und Vereinigtes "

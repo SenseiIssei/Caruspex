@@ -1,0 +1,401 @@
+# Fault numbers of BMW control units, format and rules: see bmw_numbers.py
+# number;unit;part;args;fault;form;severity;system;detail;tier;source
+03058E;DSC;Acceleration sensor adaptation;;sensor tolerance at the limit;-;low;chassis;;single;10150028
+0317F1;CCU;High voltage system insulation resistance;;below the warning threshold;-;high;hybrid;hv_isolation;single;10242885
+0317F2;CCU;High voltage system isolation fault;;;-;high;hybrid;hv_isolation;single;10242885
+031B97;CCU;AC charging plug detection;;electrical fault;-;medium;hybrid;;single;10228425
+032B43;DME;Fuel low pressure system electric pump;;pressure too low;-;medium;fuel;fuel_pump;single;10247567
+034AA5;DME;Mixture control bank %1;1;mixture too lean;-;medium;fuel;lean;single;11022357
+0380CA;;Heat pump expansion valve;;fault;-;medium;climate;ac;single;11025684
+101402;DME;Throttle valve adaptation;;emergency air position not learned;-;medium;throttle;throttle;single;10149581
+101408;DME;Throttle valve adaptation;;lower limit not learned;-;medium;throttle;throttle;single;10149581
+102001;DME;Air mass;;too high;-;medium;intake;maf;confirmed;10146531,10147604,10148057
+102002;DME;Air mass;;too low;-;medium;intake;maf;single;10147814
+107AE0;DME;Throttle valve adaptation, later learning;;lower limit not learned;-;medium;throttle;throttle;single;10149581
+10921A;DME;Map controlled thermostat stroke sensor;;short to battery;-;medium;cooling;thermostat;single;10146709
+10921B;DME;Map controlled thermostat stroke sensor;;short to ground;-;medium;cooling;thermostat;single;10146709
+110001;DME;Injection cut off because the fuel high pressure is too low;;;-;high;fuel;fuel_pressure;confirmed;10149297,10151251
+118001;DME;Mixture control;;mixture too lean;-;medium;fuel;lean;confirmed;10147072,10151250,10176363
+118002;DME;Mixture control;;mixture too rich;-;medium;fuel;rich;confirmed;10136709,10142946
+118101;DME;Mixture control bank %1;2;mixture too lean;-;medium;fuel;lean;single;10147072
+118401;DME;Mixture control;;mixture too lean;-;medium;fuel;lean;confirmed;10151250,10176363
+119001;DME;Fuel rail pressure sensor;;short to battery;-;high;fuel;fuel_pressure;single;10150254
+119002;DME;Fuel rail pressure sensor;;short to ground;-;high;fuel;fuel_pressure;single;10150254
+119101;DME;Fuel rail pressure sensor %1;2;short to battery;-;high;fuel;fuel_pressure;single;10150254
+119404;DME;Fuel rail pressure sensor;;signal stuck;-;high;fuel;fuel_pressure;single;10151250
+11A002;DME;Fuel high pressure;;too low;-;high;fuel;fuel_pressure;confirmed;10147224,10147698,10149297
+11A102;DME;Fuel high pressure %1;2;too low;-;high;fuel;fuel_pressure;single;10151251
+11AC02;DME;Fuel high pressure at cold start;;too low;-;medium;fuel;fuel_pressure;single;10151250
+11B033;DME;Fuel pump control module;;short to ground;-;high;fuel;fuel_pump;single;10148148
+11B213;DME;Fuel low pressure system;;pressure too low;-;high;fuel;fuel_pump;single;10151251
+11C302;DME;Fuel quantity control valve %1;2;short to ground or open;-;high;fuel;fuel_pressure;single;10147762
+11C401;DME;Fuel quantity control valve;;short to ground;-;high;fuel;fuel_pressure;single;10147762
+120208;DME;Boost pressure control;;pressure too high;-;medium;turbo;overboost;confirmed;10147190,10147597,10149584
+120308;DME;Boost pressure control;;pressure too low;-;medium;turbo;underboost;confirmed;10147814,10150096
+120408;DME;Boost pressure control;;switched off as a reaction to another fault;-;medium;turbo;;confirmed;10146529,10147003,10147190
+120608;DME;Turbocharger/supercharger boost control %1;2;pressure too high;-;medium;turbo;overboost;single;10147597
+120908;DME;Turbocharger/supercharger boost control %1;2;switched off as a reaction to another fault;-;medium;turbo;;confirmed;10147003,10147190,10147597,10149584
+121001;RDME;Catalyst efficiency;;too low;-;medium;exhaust;catalyst;single;10148110
+123411;DME;Electric wastegate;;open end stop not found while learning;-;medium;turbo;boost_actuator;single;10146784
+123431;DME;Electric wastegate;;open end position not plausible;-;medium;turbo;boost_actuator;single;10147740
+123432;DME;Electric wastegate;;closed end position not plausible;-;medium;turbo;boost_actuator;confirmed;10147740,11008988
+123433;DME;Electric wastegate;;adjustment range not plausible;-;medium;turbo;boost_actuator;confirmed;10147740,11008988
+123437;DME;Electric wastegate;;stuck closed;-;medium;turbo;boost_actuator;single;10146784
+123511;DME;Electric wastegate;;stiff movement;-;medium;turbo;boost_actuator;single;11008988
+123518;DME;Electric wastegate %1;2;stiff movement;-;medium;turbo;boost_actuator;single;10171481
+128002;RDME;Air mass;;too low;-;medium;intake;maf;single;10147812
+12A308;DME;Oxygen sensor after the catalyst;;too slow from rich to lean;-;medium;exhaust;o2_down;single;10151304
+12A408;DME;Oxygen sensor %1 after the catalyst;2;too slow from rich to lean;-;medium;exhaust;o2_down;single;10151304
+12A902;DME;Oxygen sensor after the catalyst;;short to ground;-;medium;exhaust;o2_down;single;10148171
+12AA02;DME;Oxygen sensor %1 after the catalyst;2;short to ground;-;medium;exhaust;o2_down;single;10148171
+12AB04;DME;Oxygen sensor after the catalyst;;open;-;medium;exhaust;o2_down;confirmed;10148171,10150217
+12AC04;DME;Oxygen sensor %1 after the catalyst;2;open;-;medium;exhaust;o2_down;confirmed;10148171,10150217
+12B302;DME;Heater of the oxygen sensor after the catalyst;;short to ground;-;medium;exhaust;o2_heater;single;10148171
+12B304;DME;Heater of the oxygen sensor after the catalyst;;open;-;medium;exhaust;o2_heater;single;10148171
+12B701;DME;Heater of the oxygen sensor after the catalyst;;resistance too high;-;medium;exhaust;o2_heater;single;10147665
+130104;DME;VANOS intake side;;stuck;-;high;timing;vvt;confirmed;10147109,10147706,10149287
+130108;DME;VANOS intake side;;position not reached;-;medium;timing;vvt;confirmed;10147109,10147706,10149287
+130304;DME;VANOS exhaust side;;stuck;-;high;timing;vvt;confirmed;10147706,10147737,10149287
+130308;DME;VANOS exhaust side;;position not reached;-;medium;timing;vvt;confirmed;10147706,10147737,10149287
+130E11;DME;Intake camshaft sensor;;implausible signal;-;medium;timing;cam_sensor;confirmed;10147109,10149287
+130E20;DME;Intake camshaft angle to the crankshaft;;outside the tolerance;-;high;timing;cam_crank_corr;confirmed;10146529,10147109
+130F11;DME;Exhaust camshaft sensor;;implausible signal;-;medium;timing;cam_sensor;confirmed;10147109,10147222,10149287
+130F20;DME;Exhaust camshaft angle to the crankshaft;;outside the tolerance;-;high;timing;cam_crank_corr;confirmed;10146529,10147737
+133011;DME;Valvetronic supply voltage;;fault;-;medium;timing;;single;10149226
+133B04;DME;Valvetronic;;no adjustment possible;-;medium;timing;;single;10147814
+134A02;DME;Valvetronic servomotor;;overload;-;medium;timing;;single;10147221
+135302;DME;Valvetronic servomotor;;switched off to protect the part;-;medium;timing;;single;10147221
+135608;DME;Valvetronic;;no movement detected;-;medium;timing;;confirmed;10143576,10147110
+135808;;Position sensors of Valvetronic servomotor %1;1;implausible signal;-;medium;timing;;single;10147003
+135A08;;Position sensors of Valvetronic servomotor %1;1;short circuit or open;-;medium;timing;;single;10147003
+135B10;DME;Valvetronic control, phase %1;U;open;-;medium;timing;;confirmed;10147003,10147595
+135B11;DME;Valvetronic control, phase %1;V;open;-;medium;timing;;confirmed;10147003,10147595
+135B12;DME;Valvetronic control, phase %1;W;open;-;medium;timing;;confirmed;10147003,10147595
+136408;;Position sensors of Valvetronic servomotor %1;2;short circuit or open;-;medium;timing;;single;10147003
+136608;;Position sensors of Valvetronic servomotor %1;2;implausible signal;-;medium;timing;;single;10147003
+140001;DME;Misfire in several cylinders;;injection switched off;-;high;ignition;misfire;confirmed;10147003,10148055
+140010;DME;Misfire in several cylinders;;;-;high;ignition;misfire;single;10148055
+140101;DME;Misfire in cylinder %1;1;injection switched off;-;high;ignition;misfire;single;10148055
+140110;DME;Misfire in cylinder %1;1;;-;high;ignition;misfire;single;10148055
+140201;DME;Misfire in cylinder %1;2;injection switched off;-;high;ignition;misfire;single;10148055
+140210;DME;Misfire in cylinder %1;2;;-;high;ignition;misfire;single;10148055
+140301;DME;Misfire in cylinder %1;3;injection switched off;-;high;ignition;misfire;single;10148055
+140310;DME;Misfire in cylinder %1;3;;-;high;ignition;misfire;single;10148055
+140401;DME;Misfire in cylinder %1;4;injection switched off;-;high;ignition;misfire;single;10148055
+140410;DME;Misfire in cylinder %1;4;;-;high;ignition;misfire;single;10148055
+140501;;Misfire in cylinder %1;5;injection switched off;-;high;ignition;misfire;single;10147003
+140601;;Misfire in cylinder %1;6;injection switched off;-;high;ignition;misfire;single;10147003
+140701;;Misfire in cylinder %1;7;injection switched off;-;high;ignition;misfire;single;10147003
+140801;;Misfire in cylinder %1;8;injection switched off;-;high;ignition;misfire;single;10147003
+151101;DME;Ignition timing at part load;;too early after a cold start;-;medium;ignition;;single;10152332
+152108;DME;Super knock in cylinder %1;1;injection switched off;-;high;ignition;knock;single;10147596
+152208;DME;Super knock in cylinder %1;2;injection switched off;-;high;ignition;knock;single;10147596
+152308;DME;Super knock in cylinder %1;3;injection switched off;-;high;ignition;knock;single;10147596
+164020;DME;Intake camshaft sensor;;signal too high;-;medium;timing;cam_sensor;single;10149287
+164021;DME;Intake camshaft sensor;;signal too low;-;medium;timing;cam_sensor;single;10149287
+164030;DME;Exhaust camshaft sensor;;signal too high;-;medium;timing;cam_sensor;single;10149287
+164031;DME;Exhaust camshaft sensor;;signal too low;-;medium;timing;cam_sensor;single;10149287
+168A20;DME;Knock control;;fault;-;medium;ignition;;single;10146869
+190F08;DME;EVAP system;;fault;-;low;evap;;confirmed;10149581,10227547
+191C02;DME;Fuel tank ventilation, second inlet point;;fault;-;low;evap;;confirmed;10151257,10176363,10227547
+19401B;DME;Fuel tank pressure sensor;;pressure too low compared with the outside air;-;low;evap;;single;10052011
+195014;DME;Differential pressure sensor of the tank vent valve;;signal stuck;-;low;evap;;single;10176363
+1A2005;DME;Electric radiator fan;;communication fault;-;medium;cooling;fan;single;10146974
+1A2108;DME;Electric radiator fan;;fault;-;medium;cooling;fan;confirmed;10147967,10149351
+1B2002;DME;Immobilizer tamper protection;;no start value programmed;-;high;security;immobilizer;single;10146813
+1B5102;DME;Line of terminal 15N_%1 from the CAS;3;short to ground;-;medium;engine;;single;10148167
+1B5202;DME;Terminal 15N_%1;1;no voltage;-;medium;engine;;single;10148167
+1B5302;DME;Terminal 15N_%1;2;no voltage;-;medium;engine;;single;10148167
+1B5402;DME;Terminal 15N_%1;3;no voltage;-;medium;engine;;single;10148167
+1B5501;DME;Terminal 15N;;no voltage;-;medium;engine;;single;10148167
+1C0102;DME;Engine oil pressure control, static;;pressure too low;-;critical;lubrication;oil_pressure;confirmed;10135026,10148345
+1C2002;DME;Engine oil pump;;pressure too low;-;critical;lubrication;oil_pressure;confirmed;10146628,10146946,10147282,10148345
+1C4002;DME;Engine oil level;;too low;-;high;lubrication;;confirmed;10135020,10136735
+1D2008;DME;Map controlled thermostat;;stuck open;-;medium;cooling;thermostat;confirmed;10054645,10146709,10147667
+1D2009;DME;Map controlled thermostat;;stuck closed;-;high;cooling;thermostat;single;10146709
+1D2401;DME;Control of the map controlled thermostat;;short to battery;-;medium;cooling;thermostat;confirmed;10146709,10146810,10147576
+1D2402;DME;Control of the map controlled thermostat;;short to ground;-;medium;cooling;thermostat;confirmed;10146709,10146810,10147576
+1D2404;DME;Control of the map controlled thermostat;;open;-;medium;cooling;thermostat;confirmed;10146709,10146810,10147576
+1D3101;DME;Clutch damaged, it transmits too little torque;;;-;high;transmission;;single;10146924
+1D3201;DME;Clutch badly damaged, it transmits too little torque;;;-;high;transmission;;single;10146924
+1E0001;DME;Idle speed control;;overspeed;-;medium;throttle;idle;single;10149230
+1E0308;DME;Idle speed control at cold start;;not plausible;-;medium;throttle;idle;single;11003070
+1F0515;DME;Valvetronic supply voltage;;open;-;medium;timing;;single;10149226
+1F0541;DME;Drive safety function: engine torque message;;implausible signal;-;medium;engine;;single;10146782
+1F054D;DME;Drive safety function: power reduced, DSC messages not plausible;;;-;medium;engine;;confirmed;10147015,10147224,10147698
+1F0601;DME;Terminal 15N from the CAS;;switches too late;-;medium;engine;;single;10148167
+1F0905;DME;Engine control unit, Valvetronic current;;not plausible;-;medium;engine;;single;10147595
+1FB301;DME;Warning engine overheated was shown;;;-;critical;cooling;overheat;single;10146709
+20A503;DME;Turbocharger coolant pump;;implausible signal;-;medium;cooling;;confirmed;10055720,10147713
+20A504;DME;Turbocharger coolant pump;;open;-;medium;cooling;;single;10149226
+20A508;DME;Turbocharger coolant pump blocked and switched off;;;-;medium;cooling;;single;10076474
+20BA20;DME;Clutch switch;;no signal;-;low;transmission;;single;10151046
+20E120;DME;Crankcase ventilation hose;;not connected or defective;-;medium;intake;;single;10145285
+213901;DME;Power management: electrical consumers reduced or switched off;;;-;low;charging;battery_low;confirmed;10147083,10147258,10147618,10148120
+21A504;;Separating clutch;;stuck open;-;high;hybrid;;single;10149573
+21A50A;;Pinion starter;;repeated timeout;-;medium;engine;;single;10149573
+21A511;DME;Pinion starter;;timeout;-;medium;engine;;single;10149573
+21B209;DME;Belt of the 48 volt starter generator;;torn;-;high;charging;;single;10224197
+21E600;KLE;Charging plug pulled out of the socket by force;;;-;low;hybrid;;single;10147828
+21E6E9;KLE;Charging interrupted;;;-;low;hybrid;;single;10142936
+21F046;SME;Heating element of the high voltage battery;;shorted;-;medium;hybrid;;single;10055984
+21F0C2;SME;Cell voltage measurement, monitoring circuit %1;1;open;-;high;hybrid;hybrid_battery;single;10149255
+21F0C3;SME;Cell voltage measurement, monitoring circuit %1;2;open;-;high;hybrid;hybrid_battery;single;10149255
+21F0C4;SME;Cell voltage measurement, monitoring circuit %1;3;open;-;high;hybrid;hybrid_battery;single;10149255
+21F0C5;SME;Cell voltage measurement, monitoring circuit %1;4;open;-;high;hybrid;hybrid_battery;single;10149255
+21F0D0;SME;Refrigerant shutoff valve of the high voltage battery cooling;;stuck closed;-;medium;hybrid;;single;10146838
+21F0D3;SME;Negative main contactor of the high voltage battery;;could not close;-;high;hybrid;;confirmed;10147661,10147815
+21F107;SME;Cooling valve of the high voltage battery;;could not close;-;medium;hybrid;;single;10147152
+21F13D;SME;High voltage battery contactors opened after a fault;;;-;high;hybrid;;single;10146595
+21F153;SME;High voltage connector, safety level %1;2;switched off;-;high;hybrid;;single;10151182
+21F1F6;SME;High voltage battery contactors opened after a fault;;;-;high;hybrid;;single;10146840
+21F20D;SME;High voltage battery contactors opened by the safety circuit;;;-;high;hybrid;;single;10146840
+21F241;SME;Cell monitoring circuit %1 of the high voltage battery;1;undervoltage in at least one cell;-;high;hybrid;hybrid_battery;single;10146595
+21F242;SME;Cell monitoring circuit %1 of the high voltage battery;2;undervoltage in at least one cell;-;high;hybrid;hybrid_battery;single;10146595
+21F243;SME;Cell monitoring circuit %1 of the high voltage battery;3;undervoltage in at least one cell;-;high;hybrid;hybrid_battery;single;10146595
+21F244;SME;Cell monitoring circuit %1 of the high voltage battery;4;undervoltage in at least one cell;-;high;hybrid;hybrid_battery;single;10146595
+21F245;SME;Cell monitoring circuit %1 of the high voltage battery;5;undervoltage in at least one cell;-;high;hybrid;hybrid_battery;single;10146595
+21F246;SME;Cell monitoring circuit %1 of the high voltage battery;6;undervoltage in at least one cell;-;high;hybrid;hybrid_battery;single;10146595
+21F247;SME;Cell monitoring circuit %1 of the high voltage battery;7;undervoltage in at least one cell;-;high;hybrid;hybrid_battery;single;10146595
+21F248;SME;Cell monitoring circuit %1 of the high voltage battery;8;undervoltage in at least one cell;-;high;hybrid;hybrid_battery;single;10146595
+21F284;SME;Cell monitoring of the high voltage battery: safety circuit tripped;;;-;high;hybrid;hybrid_battery;single;10146960
+21F2A9;SME;Request to open the high voltage contactors;;timeout;-;high;hybrid;;single;10151182
+2202ED;EME;Ventilation flap of the brake booster;;blocked;-;high;brakes;;single;10149582
+222321;EME;Inverter current sensor, phase %1;U;too high;-;high;hybrid;hybrid_system;confirmed;10147710,10147815
+2223A8;EME;Engine cannot be restarted;;;-;high;hybrid;;single;10138397
+222626;EME;Electric machine electronics: internal fault, active short circuit requested;;;-;high;hybrid;hybrid_system;single;10148092
+22262F;EME;12 volt supply: fault triggers an active short circuit of the electric machine;;;-;high;hybrid;hybrid_system;single;10148092
+222632;EME;Inverter in the electric machine electronics;;internal fault;-;high;hybrid;hybrid_system;single;10148092
+222717;EME;Electric machine electronics;;internal fault;-;high;hybrid;hybrid_system;single;10148092
+222805;EME;Charging hardware stopped by the electric machine electronics;;;-;medium;hybrid;;confirmed;10147549,10147828
+222834;EME;Charging not possible;;;-;medium;hybrid;;confirmed;10147549,10147828
+222852;EME;Parking lock monitoring: P engaged by mistake;;;-;high;transmission;;single;10147810
+222869;EME;Range extender machine: active short circuit as a secondary fault;;;-;high;hybrid;hybrid_system;single;10147659
+22286D;EME;Rotor position sensor of the range extender machine;;fault;-;high;hybrid;hybrid_system;single;10147659
+2228BF;EME;Drive position monitoring in the electric machine electronics;;internal fault;-;high;hybrid;hybrid_system;single;10147810
+222931;EME;Charging management;;missing calibration;-;low;hybrid;;single;10136348
+222D25;EME;Parking lock actuator;;no movement detected;-;high;transmission;;single;10148311
+222D26;EME;Parking lock actuator;;position not reached;-;high;transmission;;single;10148311
+2230ED;EME;High voltage battery status message for the on-board charger;;signal invalid;-;medium;hybrid;;single;10146549
+240400;;EGR control;;air mass too low;-;medium;egr;egr;single;10152288
+240500;;EGR control;;air mass too high;-;medium;egr;egr;single;10152288
+241400;DME;Electric radiator fan;;stiff movement;-;medium;cooling;fan;single;10149351
+244C00;DDE;Boost pressure control;;pressure too low;-;medium;turbo;underboost;single;10146534
+245700;DDE;Diesel particulate filter system;;heavily loaded;-;medium;diesel;dpf_soot;single;10146534
+245800;DDE;Diesel particulate filter system;;badly contaminated;-;medium;diesel;dpf_soot;single;10146535
+24CE00;DDE;Hot film air mass meter: measured air mass higher than calculated;;;-;medium;intake;maf;confirmed;10147000,10249439
+255B00;;EGR valve position control;;valve too far closed;-;medium;egr;egr;single;10152288
+255C00;;EGR valve position control;;valve too far open;-;medium;egr;egr;single;10152288
+255D00;;EGR valve control;;open;-;medium;egr;egr;single;10152288
+257E00;;EGR valve position sensor;;short to ground or open;-;medium;egr;egr;single;10152288
+258300;DDE;Exhaust back pressure sensor;;signal too high;-;medium;diesel;dpf_sensor;single;10146534
+26F500;DDE;SCR system efficiency;;too low;-;medium;diesel;scr;single;10148114
+26F600;DDE;SCR system efficiency;;too low;-;medium;diesel;scr;single;10148114
+26FD00;DDE;Long-term adaptation of the AdBlue dosing;;too high;-;medium;diesel;adblue_dosing;single;10148114
+272E00;;EGR valve;;mechanical fault near the closed position;-;medium;egr;egr;single;10152288
+272F00;;EGR valve;;mechanical fault near the open position;-;medium;egr;egr;single;10152288
+273600;;Long-term drift of the EGR valve position;;deviation too high;-;medium;egr;egr;single;10152288
+27F000;DDE;Charge air hose came off;;;-;high;turbo;underboost;confirmed;10147000,10249439
+280D00;DDE;NOx sensor before the DeNOx catalyst;;signal invalid;-;medium;diesel;nox_sensor;single;10149227
+280F00;DDE;NOx sensor after the DeNOx catalyst;;signal invalid;-;medium;diesel;nox_sensor;single;10149227
+282D00;DDE;Heater of the oxygen sensor before the catalyst;;short to battery;-;medium;exhaust;o2_heater;single;10151164
+282E00;DDE;Heater of the oxygen sensor after the catalyst;;short to battery;-;medium;exhaust;o2_heater;single;10151164
+283000;DDE;Heater of the oxygen sensor after the catalyst;;short to ground;-;medium;exhaust;o2_heater;single;10151164
+283300;DDE;Heater of the oxygen sensor before the catalyst;;open;-;medium;exhaust;o2_heater;single;10151164
+283400;DDE;Heater of the oxygen sensor after the catalyst;;open;-;medium;exhaust;o2_heater;single;10151164
+284E00;DDE;Nernst voltage of the oxygen sensor after the catalyst;;open;-;medium;exhaust;o2_down;single;10151164
+284F00;DDE;Pump current of the oxygen sensor before the catalyst;;open;-;medium;exhaust;o2_up;single;10151164
+285000;DDE;Pump current of the oxygen sensor after the catalyst;;open;-;medium;exhaust;o2_down;single;10151164
+285100;DDE;Virtual ground of the oxygen sensor before the catalyst;;open;-;medium;exhaust;o2_up;single;10151164
+285200;DDE;Virtual ground of the oxygen sensor after the catalyst;;open;-;medium;exhaust;o2_down;single;10151164
+28DE00;DDE;Exhaust pressure sensor before the turbine;;implausible signal;-;medium;diesel;;single;10146820
+290900;DDE;Air mass flow to the EGR;;not plausible;-;medium;egr;egr;confirmed;10147000,10152288,10249439
+290B00;;Air mass flow to the EGR;;measured and calculated air mass do not match;-;medium;egr;egr;single;10152288
+297200;DDE;Engine oil level;;too low;-;high;lubrication;;single;10147238
+29EB00;DDE;EGR cooling: bypass flap faulty or cooler too weak;;;-;medium;egr;egr;single;10148216
+29FB00;DDE;SCR system, warning level %1 before switch-off;1;;-;medium;diesel;scr;confirmed;10148114,10149227
+29FC00;DDE;SCR system, warning level %1 before switch-off;2;;-;high;diesel;scr;confirmed;10148114,10149227
+2B6200;DDE;NOx sensor before the DeNOx catalyst;;self-test;-;medium;diesel;nox_sensor;single;10148025
+2BB300;DDE;Measuring electrode of the particulate sensor;;self-test;-;medium;diesel;dpf_sensor;single;10147605
+2BB600;DDE;Measuring electrode of the particulate sensor;;bypass detected;-;medium;diesel;dpf_sensor;single;10147605
+2BB700;DDE;Protective tube of the particulate sensor;;plugged;-;medium;diesel;dpf_sensor;single;10147605
+2C4E00;DDE;SCR system fault and poor AdBlue quality detected;;;-;medium;diesel;scr;single;10149353
+2CE400;DDE;SCR system fault and poor AdBlue quality detected;;;-;medium;diesel;scr;single;10148114
+4209A1;EGS;Transmission too hot, protection stage %1;1;;-;medium;transmission;trans_temp;single;10146756
+4209A2;EGS;Transmission too hot, protection stage %1;2;torque reduced;-;high;transmission;trans_temp;single;10146756
+4209A3;EGS;Transmission too hot, protection stage active;;;-;high;transmission;trans_temp;single;10146756
+4209A4;EGS;Transmission too hot, protection stage %1;3;over temperature;-;high;transmission;trans_temp;single;10146572
+440101;;Transfer case;;end of service life reached;-;high;transmission;;single;10151404
+440105;;Transfer case;;calibration faulty;-;medium;transmission;;single;10151404
+440108;LMV;Transfer case control unit;;internal fault;-;medium;transmission;ecu_internal;single;10149593
+440115;;Calibration angle of the transfer case;;outside the tolerance;-;medium;transmission;;single;10151404
+440304;LMV;Pump motor of the transfer case;;current low;-;medium;transmission;;single;10146948
+440317;LMV;Pump motor of the transfer case;;several faults;-;medium;transmission;;single;10146948
+44CFB1;;Transmission monitoring, clutches %1, %2 and %3;A|D|E;not plausible;-;high;transmission;trans_general;single;10146787
+44D0D1;;Transmission monitoring, clutch %1;A;not plausible;-;high;transmission;trans_general;single;10146787
+44D0E1;;Transmission monitoring, clutch %1;B;not plausible;-;high;transmission;trans_general;single;10146787
+44D141;;Transmission monitoring, clutches %1 and %2;A|D;not plausible;-;high;transmission;trans_general;single;10146787
+44D151;;Transmission monitoring, clutches %1 and %2;A|E;not plausible;-;high;transmission;trans_general;single;10146787
+44D191;;Transmission monitoring, clutches %1 and %2;C|D;not plausible;-;high;transmission;trans_general;single;10146787
+44D663;EGS;Selected position N or P was not engaged from D or R;;;-;high;transmission;trans_general;single;10151308
+44D671;EGS;Transmission too hot, protection stage %1;1;;-;medium;transmission;trans_temp;single;10151357
+44D672;EGS;Transmission too hot, protection stage %1;2;;-;high;transmission;trans_temp;single;10151357
+44D673;EGS;Transmission too hot, protection stage active;;torque reduced;-;high;transmission;trans_temp;single;10151357
+44E257;;Transmission speed sensor N%1;6;direction of rotation not plausible;-;high;transmission;trans_sensor;single;10146536
+480686;DSC;Right rear wheel speed sensor;;drive-off detection faulty;-;medium;brakes;wheel_speed;confirmed;10147014,10147970
+48068C;DSC;Transfer case clutch switched off for a while, possibly overheated;;;-;medium;transmission;;single;10146948
+480716;DSC;Left rear wheel speed sensor;;direction of rotation not plausible;-;medium;brakes;wheel_speed;confirmed;10147014,10147970
+480719;DSC;Right rear wheel speed sensor;;direction of rotation not plausible;-;medium;brakes;wheel_speed;confirmed;10147014,10147970
+48078A;DSC;All-wheel drive clutch;;open, all-wheel drive off;-;medium;transmission;;single;10146948
+48097D;LMV;Transfer case clutch;;open, all-wheel drive off;-;medium;transmission;;confirmed;10149593,10150377,10151404
+4809B0;DSC;Left front wheel speed sensor;;drive-off detection faulty;-;medium;brakes;wheel_speed;confirmed;10147015,10147970
+4809B7;DSC;Left rear wheel speed sensor;;missing tooth on the sensor ring;-;medium;brakes;wheel_speed;confirmed;10147014,10147970,11028922
+4809B9;DSC;Left rear wheel speed sensor;;drive-off detection faulty;-;medium;brakes;wheel_speed;confirmed;10147014,10147970
+4809C2;DSC;Right rear wheel speed sensor;;missing tooth on the sensor ring;-;medium;brakes;wheel_speed;confirmed;10147014,10147970,11028922
+4809CD;DSC;Right front wheel speed sensor;;drive-off detection faulty;-;medium;brakes;wheel_speed;confirmed;10147015,10147970
+480AAC;DSC;Left rear wheel speed sensor;;unexpected jump in the signal;-;medium;brakes;wheel_speed;confirmed;10147014,10147970
+480AAD;DSC;Left rear wheel speed sensor;;noisy signal;-;medium;brakes;wheel_speed;confirmed;10147014,10147970,11028922
+480AB3;DSC;Right rear wheel speed sensor;;unexpected jump in the signal;-;medium;brakes;wheel_speed;confirmed;10147014,10147970
+480AB4;DSC;Right rear wheel speed sensor;;noisy signal;-;medium;brakes;wheel_speed;confirmed;10147014,10147970,11028922
+481B05;;Electric fuel pump;;underspeed;-;high;fuel;fuel_pump;single;10147193
+4823E6;EPS;Power unit of the electric power steering;;internal fault;-;high;steering;;single;10147610
+4823FA;EPS;Electric power steering overloaded, less assistance;;;-;high;steering;;confirmed;10136747,10146955
+800E89;FRM;Start capability limit reached while parked with the lights on;;;-;low;charging;battery_low;single;10148120
+800F42;;Left front turn signal;;defective;-;low;body;;single;10035245
+800F43;;Right front turn signal;;defective;-;low;body;;single;10035245
+800F46;FRM;Left rear turn signal;;defective;-;low;body;;single;10147149
+800F47;FRM;Right rear turn signal;;defective;-;low;body;;single;10147149
+800F56;FRM;Left brake lamp;;defective;-;medium;body;;single;10147149
+800F57;FRM;Right brake lamp;;defective;-;medium;body;;single;10147149
+800F7A;FRM;Reversing light left;;defective;-;low;body;;single;10147149
+800F7B;FRM;Reversing light right;;defective;-;low;body;;single;10147149
+800F80;FRM;Adaptive brake light left;;defective;-;medium;body;;single;10147149
+800F81;FRM;Adaptive brake light right;;defective;-;medium;body;;single;10147149
+801102;IHKA;Fresh air flap motor;;initialisation error;-;low;climate;;single;10147034
+801105;IHKA;Recirculation flap motor;;initialisation error;-;low;climate;;single;10147034
+801108;IHKA;Defrost flap motor;;initialisation error;-;low;climate;;single;10147034
+80110E;IHKA;Ventilation flap motor right;;initialisation error;-;low;climate;;single;10147034
+801117;IHKA;Footwell flap motor left;;initialisation error;-;low;climate;;single;10147034
+80111A;IHKA;Footwell flap motor right;;initialisation error;-;low;climate;;single;10147034
+801120;IHKA;HVAC rear right air distribution motor;;initialisation error;-;low;climate;;single;10147034
+801122;IHKA;Air mix flap motor left;;internal fault;-;low;climate;;single;10147034
+801126;IHKA;Air mix flap motor right;;initialisation error;-;low;climate;;single;10147034
+801129;IHKA;Air mix flap motor rear left;;initialisation error;-;low;climate;;single;10147034
+80112C;IHKA;Air mix flap motor rear right;;initialisation error;-;low;climate;;single;10147034
+801130;IHKA;Heat pump;;fault;-;medium;climate;ac;confirmed;10056105,10148111
+801138;IHKA;Indirect ventilation flap motor;;initialisation error;-;low;climate;;single;10147034
+80116A;BCP;Ventilation temperature sensor right;;short to ground;-;low;climate;;single;11015538
+80116B;BCP;Ventilation temperature sensor right;;short to battery or open;-;low;climate;;single;11015538
+80116C;BCP;Footwell temperature sensor left;;short to ground;-;low;climate;;single;11015538
+80116D;BCP;Footwell temperature sensor left;;short to battery or open;-;low;climate;;single;11015538
+80116E;BCP;Footwell temperature sensor right;;short to ground;-;low;climate;;single;11015538
+80116F;BCP;Footwell temperature sensor right;;short to battery or open;-;low;climate;;single;11015538
+80120A;IHKA;A/C compressor switched off, refrigerant pressure too high;;;-;low;climate;ac;confirmed;10176366,10224198
+801224;IHKA;A/C compressor switched off, refrigerant pressure too high;;;-;low;climate;ac;single;10147967
+801230;IHKA;Air ioniser;;internal fault;-;low;climate;;single;10147886
+801252;IHKA;Electric A/C compressor;;internal fault;-;medium;climate;ac;single;10136358
+801295;;Pressure and temperature sensor %1 of the heat pump after the compressor;2;short to ground or open;-;low;climate;ac;single;10174028
+801375;IHKA;Electric high voltage auxiliary heater;;temporary fault after a software reset;-;low;climate;;confirmed;10146816,10147815
+801405;BDC;Body control unit;;undervoltage;-;low;charging;battery_low;single;10146771
+8020E8;JBE;Terminal 30F reset or switched off;;;-;low;charging;battery_low;confirmed;10147618,10148120
+802680;GWS;Gear selector indicator;;defective;-;low;transmission;;single;10245375
+802681;GWS;Gear selector lighting;;defective;-;low;transmission;;single;10245375
+80268E;GWS;Park button on the gear selector;;stuck;-;medium;transmission;;single;10245375
+80268F;GWS;Park button on the gear selector;;defective;-;medium;transmission;;single;10245375
+802691;GWS;Release button on the gear selector;;defective;-;medium;transmission;;single;10245375
+802812;FRM;Brake and turn signal light left;;defective or open circuit;-;medium;body;;single;10147149
+802813;FRM;Brake and turn signal light right;;defective or open circuit;-;medium;body;;single;10147149
+80402F;BDC;Battery deeply discharged;;;-;medium;charging;battery_low;single;10146771
+8040A9;BDC;Start/stop button pressed at an angle;;;-;info;body;;confirmed;10148036,10149399
+8040B9;BDC;Terminal 30B switched off, start capability limit reached;;;-;low;charging;battery_low;confirmed;10147620,10148120
+8040BD;;Terminal 30F reset or switched off;;;-;low;charging;battery_low;single;10148120
+8040C3;BDC;Terminal 30F: switch-off requested because the closed-circuit current is too high;;;-;low;charging;battery_low;single;10168005
+8040C6;BDC;Terminal 30F: reset requested because the closed-circuit current is too high;;;-;low;charging;battery_low;single;10168005
+8040C7;BDC;Battery sensor: recharging limit reached;;;-;low;charging;battery_low;single;10147258
+8040C9;BDC;Battery sensor: closed-circuit current too high;;;-;low;charging;battery_low;single;10168005
+8041A9;BDC;Daytime running light lock active;;;-;low;body;;confirmed;10147944,10148299
+8041B6;BDC;Headlight range control;;defective;-;medium;body;;confirmed;10146550,10148334
+804415;BDC;Battery of the remote key;;undervoltage;-;info;body;;single;10150896
+8044A5;FEM;Horn wiring or horn relay;;defective or short to battery;-;low;body;;single;10147721
+80482E;REM;Wrong hardware variant after replacing the rear electronics module;;;-;low;body;;single;10148372
+80486A;;Reversing light left;;shorted;-;low;body;;single;10148190
+80486B;;Reversing light right;;shorted;-;low;body;;single;10148190
+80487F;;Rear fog light left;;defective;-;low;body;;single;10148190
+804880;;Rear fog light right;;defective;-;low;body;;single;10148190
+8049B2;BDC;Rear sunblind driver side (LIN);;open;-;info;body;;single;10218372
+8049B3;BDC;Button of the rear sunblind driver side;;stuck;-;info;body;;single;10218372
+8049B6;BDC;Rear sunblind passenger side (LIN);;open;-;info;body;;single;10218372
+8049B7;BDC;Button of the rear sunblind passenger side;;stuck;-;info;body;;single;10218372
+8051B0;;Heater of the AdBlue dosing line;;power too high;-;medium;diesel;adblue_dosing;single;10147608
+805220;;AdBlue delivery module;;pressure build-up too low;-;medium;diesel;adblue_dosing;single;10147608
+805256;DDE;Level sensor of the AdBlue tank;;echo fault;-;low;diesel;adblue_level;single;10149486
+805291;;AdBlue dosing;;quantity too high;-;medium;diesel;adblue_dosing;single;10152661
+8052E3;;AdBlue dosing;;quantity too high;-;medium;diesel;adblue_dosing;single;10152661
+805503;;Charging plug lock in the charging socket;;open;-;medium;hybrid;;single;10147145
+805532;;Charging plug lock in the charging socket;;not plausible;-;medium;hybrid;;single;10147145
+930769;CAS;Terminal 15 switched off, start capability limit reached;;;-;low;charging;battery_low;confirmed;10147618,10148120
+93076A;CAS;Terminal 15 switched off, start capability limit reached with a consumer still active;;;-;low;charging;battery_low;confirmed;10147618,10148120
+93076B;CAS;Terminal 30B switched off, start capability limit reached;;;-;low;charging;battery_low;confirmed;10147618,10148120
+93076C;CAS;Terminal 30B switched off, start capability limit reached with a consumer still active;;;-;low;charging;battery_low;confirmed;10147618,10148120
+930904;;Driver airbag, stage %1;1;resistance too high;-;high;airbag;airbag;confirmed;10146965,10151332,10249438
+93090A;;Driver airbag, stage %1;2;resistance too high;-;high;airbag;airbag;confirmed;10146965,10151332,10249438
+930911;ACSM;Driver airbag valve;;connected incorrectly;-;high;airbag;airbag;single;10148099
+93091D;ACSM;Passenger airbag, stage %1;2;connected incorrectly;-;high;airbag;airbag;single;10148099
+930925;ACSM;Driver belt tensioner;;short to ground;-;high;airbag;airbag;single;10149311
+930929;ACSM;Driver belt tensioner;;connected incorrectly;-;high;airbag;airbag;single;10148099
+93093A;ACSM;Passenger belt tensioner;;resistance too high;-;high;airbag;airbag;single;10149311
+93093B;ACSM;Passenger belt tensioner;;connected incorrectly;-;high;airbag;airbag;single;10148099
+930949;ACSM;Driver knee airbag;;short to ground;-;high;airbag;airbag;confirmed;10218381,10227927
+93094C;ACSM;Driver knee airbag;;resistance too high;-;high;airbag;airbag;confirmed;10227927,10246225,11009001
+93094F;ACSM;Passenger knee airbag;;short to ground;-;high;airbag;airbag;confirmed;10218381,10227927
+930952;ACSM;Passenger knee airbag;;resistance too high;-;high;airbag;airbag;confirmed;10227927,10246225,11009001
+930953;ACSM;Passenger knee airbag;;connected incorrectly;-;high;airbag;airbag;single;10148099
+93095B;ACSM;Active head restraint, passenger side;;short to ground;-;high;airbag;airbag;single;10149311
+93095E;ACSM;Active head restraint, passenger side;;resistance too high;-;high;airbag;airbag;single;10149311
+930979;ACSM;Driver side airbag;;short to ground;-;high;airbag;airbag;single;10149311
+93097C;;Driver side airbag;;resistance too high;-;high;airbag;airbag;single;11014668
+930982;ACSM;Passenger side airbag;;resistance too high;-;high;airbag;airbag;confirmed;10149311,11014668
+930997;ACSM;Safety battery terminal %1;2;short to ground;-;high;airbag;airbag;single;10148099
+93099A;ACSM;Safety battery terminal %1;2;resistance too high;-;high;airbag;airbag;single;10148099
+9309CA;ACSM;Belt buckle contact, passenger side;;communication fault;-;high;airbag;airbag;single;10149311
+9309F1;;Passenger seat occupant detection;;fault;-;high;airbag;airbag;single;10034675
+930A1C;ACSM;Passenger seat occupant detection;;transmission fault, moisture;-;high;airbag;airbag;confirmed;10146769,10149548,11018552
+930A60;ACSM;Passenger seat occupant detection;;fault;-;high;airbag;airbag;single;10055300
+930AB3;;Lamp for the switched-off passenger airbag;;short to battery;-;high;airbag;airbag;single;10149315
+930BE3;;Airbag line that switches off the high voltage system;;resistance too high;-;high;airbag;airbag;single;10147688
+930BE8;;Airbag line that switches off the high voltage system;;resistance too high;-;high;airbag;airbag;single;10151024
+930D76;;Restraint system rear;;limited function;-;high;airbag;airbag;single;11015841
+930D86;;Restraint system driver side;;limited function;-;high;airbag;airbag;confirmed;11006734,11014039
+930D87;;Restraint system passenger side;;limited function;-;high;airbag;airbag;single;11014039
+B7F33C;ATM;Telematic control module;;internal fault;-;low;network;ecu_internal;single;10146848
+B7F348;ATM;Telematic control module;;set up over the air without a signature;-;low;network;;single;10151029
+B7F67E;KOMBI;Instrument cluster main board restarted;;;-;low;body;;single;10149541
+B7F689;;Display lighting and graphics board of the instrument cluster;;switched off;-;low;body;;single;10147831
+B7F6AA;;Instrument cluster display;;error when switching off;-;low;body;;single;10149308
+B7F6B4;;Instrument cluster display;;error when switching off;-;low;body;;single;10149308
+B7F6E3;;Head up display;;Lost communication;:;low;network;lost_comm;single;10135041
+B7F87A;NBT;Head unit;;component protection active;-;low;body;;single;10146964
+B7F8C3;HU-H;Central display;;Lost communication;:;low;network;lost_comm;confirmed;10149314,10149379
+CAD400;SME;Status message of the electric machine;;message missing;-;high;network;lost_comm;single;10147720
+CD0420;BDC;FlexRay controller;;fault;-;medium;network;can_bus;single;10174371
+CD0600;ZGW;Ethernet connection lost unexpectedly;;;-;low;network;;single;10146590
+CD840A;DDE;FA-CAN: control unit switched off from the bus;;;-;medium;network;can_bus;single;10149227
+CD8E11;DME;LIN message from the charging controller of the auxiliary battery;;message missing;-;low;network;lost_comm;single;10149579
+CD9304;DME;Bit-serial data interface;;communication fault;-;low;network;;single;10148169
+CD9711;DME;FlexRay message on the OBD diagnosis of the driving dynamics;;message missing;-;medium;network;lost_comm;confirmed;10147097,10147128
+CDA451;EPS;FlexRay message on the steering torque;;message missing;-;medium;network;lost_comm;single;10146954
+CDA452;EPS;FlexRay message on the steering rack force;;message missing;-;medium;network;lost_comm;single;10146954
+CDC203;DME;Messages from the battery management electronics;;message missing;-;medium;network;lost_comm;single;10135025
+CF1701;EGS;Gear selector;;Lost communication;:;medium;network;lost_comm;single;10151308
+CF17A1;EGS;Message from the gear selector;;message missing;-;medium;network;lost_comm;single;10151308
+D36500;DSC;Message from the xDrive actuator;;timeout;-;medium;network;lost_comm;confirmed;10146893,10149967
+D36D44;DSC;Signal from the transfer case control unit;;fault;-;medium;network;invalid_data;confirmed;10149593,10150377
+D90C18;BDC;LIN bus of the rear seat heating;;shorted;-;low;network;can_bus;single;10147205
+D90C1A;BDC;LIN bus of the rear seat heating;;communication fault;-;low;network;can_bus;single;10147205
+D90D1E;;LIN bus fault at the remote key receiver;;;-;low;network;can_bus;single;10147689
+D90D81;BDC;Rear sunblind driver side (LIN);;Lost communication;:;info;network;lost_comm;single;10218372
+D90D84;BDC;Rear sunblind passenger side (LIN);;Lost communication;:;info;network;lost_comm;single;10218372
+E1C440;HU-H;Head unit restarted;;;-;info;body;;confirmed;10146794,10149379
+E44C21;;Neck warmer control unit (LIN);;not responding;-;info;network;lost_comm;single;10148121
+E70C44;;Heat pump expansion valve;;not responding;-;medium;climate;ac;single;11025684
+E70C51;;Heat pump changeover valve;;not responding;-;medium;climate;ac;single;11025684

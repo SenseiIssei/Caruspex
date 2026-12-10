@@ -34,7 +34,9 @@ brand_codes.csv, separated by ';', lines starting with '#' are comments:
               OBD document (GM_DOCS below)
 
 A code that brands.py already lists for the family stays there; this table
-may not repeat it.
+may not repeat it. A few makers use numbers from the ranges SAE keeps for
+itself (B3xxx at GM, for example); they are taken only where the generic tables
+list no meaning.
 """
 
 from __future__ import annotations
@@ -45,7 +47,8 @@ import os
 import re
 
 from .brands import BY_KEY
-from .extended import Ext, placeholders
+from .extended import EXT, Ext, placeholders
+from .generic import T as GENERIC
 from .model import SEVERITIES, SYSTEMS, is_manufacturer
 from .phrases import FAULTS, PARTS
 
@@ -120,7 +123,10 @@ def _load() -> dict[str, dict[str, Ext]]:
         where = f"brand_codes.csv {fam} {code}"
         assert fam in BY_KEY, f"{where}: unknown family"
         assert re.match(r"^[PCBU][0-3][0-9A-F]{3}$", code), f"{where}: malformed code"
-        assert is_manufacturer(code), f"{where}: not a manufacturer range"
+        # Some makers use numbers that SAE keeps for itself. That is taken as the
+        # maker writes it, but only where the standard tables give no meaning.
+        assert is_manufacturer(code) or (code not in GENERIC.codes and code not in EXT), \
+            f"{where}: the generic tables already give this code a meaning"
         table = out.setdefault(fam, {})
         assert code not in table, f"{where}: listed twice"
         assert code not in BY_KEY[fam].table.codes, f"{where}: already written out in brands.py"

@@ -552,11 +552,7 @@ pub(crate) fn decode_bmw_dtc(b1: u8, b2: u8, b3: u8, status: u8) -> UdsDtc {
         ..UdsDtc::default()
     };
     status_bits(&mut dtc, status);
-    dtc.text = l(
-        "BMW-Fehlercode. Die genaue Beschreibung steht in der Werkstattsoftware (ISTA); mit dem Code findet man sie auch in Foren und Fehlerlisten.",
-        "BMW fault code. The exact description is in the workshop software (ISTA); forums and fault lists find it by the code as well.",
-    )
-    .to_string();
+    dtc.text = lookup_dtc(&dtc.code, "BMW").text;
     dtc
 }
 

@@ -386,6 +386,7 @@ fn the_generated_tables_are_sorted_and_free_of_duplicates() {
     for f in tables::families() {
         tables.push((f.key, f.records));
     }
+    tables.push(("BMW numbers", tables::bmw_numbers()));
     for (name, table) in tables {
         for pair in table.windows(2) {
             assert!(
@@ -696,7 +697,7 @@ fn manufacturer_codes_from_bulletins_are_composed_and_tiered() {
         assert!(!text.contains("overcurrent"), "{}: {text}", info.code);
         assert!(!text.contains('%'), "{}: {text}", info.code);
         for f in tables::families() {
-            for r in f.records {
+            for r in f.records.iter().chain(own_numbers(f.key)) {
                 let t = r.text();
                 assert!(
                     !t.is_empty() && !t.contains('%'),
@@ -723,4 +724,72 @@ fn manufacturer_codes_from_bulletins_are_composed_and_tiered() {
     );
     assert!(dtc_count("CHRYSLER") > 200);
     assert!(dtc_count("FIAT") > 40);
+}
+
+/// Newer BMW and Mini units report a six digit number. Its meaning comes from
+/// the table of its own, for the BMW family only.
+#[test]
+fn bmw_numbers_have_their_own_table() {
+    let lang = german();
+    let info = lookup_dtc("102001", "BMW");
+    assert!(info.known);
+    assert_eq!(info.family, "BMW");
+    assert!(info.manufacturer_specific);
+    assert!(!info.single_source, "three bulletins");
+    assert!(info.text.contains("Luftmasse"), "{}", info.text);
+    assert_eq!(info.system_name, dtc_system_name(info.system));
+    assert!(!info.causes.is_empty());
+    // Lower case and spaces as typed by a person.
+    assert_eq!(lookup_dtc(" 0317f1 ", "BMW").code, "0317F1");
+    assert!(lookup_dtc("0317F1", "BMW").single_source);
+
+    // One that no source names keeps the hint at the workshop software and
+    // is not called invalid.
+    let unknown = lookup_dtc("480A10", "BMW");
+    assert!(!unknown.known);
+    assert!(unknown.text.contains("ISTA"), "{}", unknown.text);
+    // Other brands do not use these numbers.
+    for brand in ["VAG", "TOYOTA", ""] {
+        assert!(!lookup_dtc("102001", brand).known, "{brand}");
+    }
+
+    let listed = dtc_lexicon();
+    let numbers = listed.iter().filter(|e| e.code.len() == 6).count();
+    assert!(numbers >= 399, "{numbers}");
+    assert!(
+        listed
+            .iter()
+            .filter(|e| e.code.len() == 6)
+            .all(|e| e.family == "BMW")
+    );
+    assert!(dtc_count("BMW") >= numbers);
+
+    lang.set(Language::English);
+    let info = lookup_dtc("102001", "BMW");
+    assert!(info.text.contains("Air mass"), "{}", info.text);
+}
+
+/// What the sources do not say has to stay open: one text for the Volvo
+/// temperature sensors, no second source where there is only one.
+#[test]
+fn corrected_and_open_codes_say_what_is_documented() {
+    let _lang = english();
+    for code in ["P1A60", "P1A6F", "P1A7A"] {
+        let info = lookup_dtc(code, "VOLVO");
+        assert!(
+            info.text.contains("which one is not documented"),
+            "{code} {}",
+            info.text
+        );
+        assert!(info.single_source, "{code}");
+    }
+    // No bank, because the bulletin names none.
+    let vag = lookup_dtc("P1411", "VAG");
+    assert!(vag.known && !vag.text.contains("bank"), "{}", vag.text);
+    assert!(
+        lookup_dtc("P1443", "TOYOTA")
+            .text
+            .contains("AIR system control valve")
+    );
+    assert!(lookup_dtc("P1B0F", "OPEL").known);
 }
