@@ -236,3 +236,12 @@ macOS, Android). This is a technical review against the licence texts and source
       10 01, 10 03, 3E and 22 through. Not tested on a real car.
     - The make fallback for the 16 other OBDb models with empty sets and recorded answers (among them Skoda
       Octavia and Enyaq, Mitsubishi Lancer, Mazda CX-7, Volvo V70) stays off until each is checked by hand.
+12. **Counts of how common a car is (2026-12-10).** `data/popularity.csv` (written by `tools/coverage.py`, only used to
+    sort the gap list in `docs/coverage.md`, not shipped with the programs) is counted from four open sources, each
+    read through its official download or interface: Open Data RDW, "Gekentekende voertuigen" (Dutch vehicle
+    authority; the data set's own page names CC0), the table VEH0124 of the British Department for Transport and DVLA
+    (Open Government Licence v3.0, the attribution sentence is in the head of the file and in the report), NHTSA's
+    Crash Report Sampling System and the vehicle list of fueleconomy.gov (EPA and Department of Energy), both US
+    government data in the public domain. Only sums per model generation are kept, no number plates, no single cars
+    and no crash records. Not used: the EU agency's CO2 data (CC BY 4.0), because its servers were down that day,
+    and the statistics of the German KBA, for which no free licence was found.
