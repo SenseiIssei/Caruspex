@@ -79,7 +79,7 @@ bash tools/screenshots.sh de
 bash tools/screenshots.sh en
 
 git add Cargo.toml Cargo.lock app/package.json app/package-lock.json "$notes" docs/*.png docs/de/*.png
-git commit -q -m "Version $version mit Aenderungsliste auf Deutsch und Englisch"
+git commit -q -m "Version $version with the change list in German and English"
 echo
 echo "Release $version is ready on branch release-$version. Next, after a go:"
 echo "  git push -u origin release-$version   and open the pull request"

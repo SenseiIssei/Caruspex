@@ -93,7 +93,7 @@ Heute sieht Caruspex bei CAN-Autos nur Motor und Getriebe über OBD-II. Fast all
   Stand 21.11.2026: 108 B- und 66 C-Herstellercodes aus NHTSA-Bulletins dazu (vor allem Chrysler/Jeep, Fiat, Ford, Nissan, Honda), siehe Phase 15; für BMW, Opel, Renault, PSA und Volvo weiter keine freie Quelle
   Stand 10.12.2026: 446 B- und 353 C-Herstellercodes statt 115 und 79, jetzt auch VAG, Mercedes, Mazda, Toyota, GM, Porsche und Jaguar/Land Rover, siehe Phase 15
 - [x] Demo-Auto bekommt ABS, Airbag und Klima, Tests mit einem nachgebauten UDS-Steuergerät. Mittel
-- Ehrlich bleibt: VAG mit TP 2.0 (etwa 2004 bis 2012) kann ein ELM327 kaum sauber. Dort bleibt es bei OBD-II und, wo vorhanden, KKL
+- VAG mit TP 2.0 (etwa 2004 bis 2012) geht seit 10.12.2026 auch über ELM327 und STN (Benutzerprotokoll B, #96), vorerst nur lesend in der CLI (`tp20`) und nur gegen einen nachgebildeten Adapter geprüft
 - Stand: Adresslisten für VAG, BMW, Ford, Mazda, GM, Toyota, Nissan, Hyundai/Kia, Renault und PSA (105 Steuergeräte). BMW ab F-Baureihe mit erweiterter Adressierung über 6F1 im Rohmodus (ISO-TP in Caruspex), Suchlauf über alle 128 Adressen, BMW-Fehlercodes sechsstellig; am echten BMW noch ungeprüft. Mercedes (eigene und 29-Bit-Schemata) fehlt weiter: Stand 10.11. gibt es keine belastbare öffentliche Adresstabelle, nur widersprüchliche Forenhinweise (Mercedes nutzt nicht 7DF bis 7E7). Kommt erst mit einem Mitschnitt von einem echten Auto, bis dahin hilft der allgemeine Suchlauf nur teilweise. Ford-Karosseriegeräte auf MS-CAN erreicht ein normaler ELM327 nicht. Alle Adressen sind noch nicht am echten Auto geprüft
 
 ## Phase 7: Herstellerwerte (Modus 22) und eigene PIDs
@@ -368,7 +368,6 @@ kommt ein echtes Modell dazu, wenn es eines mit freier Lizenz gibt.
 
 - Schreiben in Anpassungskanäle oder Codierung: ein falscher Wert legt das Auto lahm, das bleibt nur lesend. Geschrieben wird nur nach Rückfrage: Fehler löschen und, nur über das VAG-KKL-Kabel, Stellglieddiagnose-Test und Grundeinstellung der Drosselklappe
 - Wegfahrsperre, Schlüssel anlernen, Kilometerstand verändern: rechtlich heikel und nicht der Zweck dieses Werkzeugs
-- VAG TP 2.0 über ELM327 (siehe Phase 6), dafür bleibt KKL
 - Kennfelder schreiben, Flashen, Prüfsummen oder Flash-Dateiformate, auch nicht aus dem Tuning-Simulator: der rechnet nur, echtes Tuning gehört in eine Werkstatt mit Abnahme
 - Konstruktionsdaten und Stromlaufpläne der Hersteller im 3D-Modell: sie sind nur gegen Lizenz zu haben, deshalb zeigt Phase 20 Lage, Geräte und Busse statt jedes einzelnen Drahts
 
