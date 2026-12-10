@@ -959,6 +959,44 @@ impl Elm327 {
     pub fn is_can(&self) -> bool {
         ('6'..='9').contains(&self.protocol_id)
     }
+    /// Whether the open CAN protocol uses 29-bit addresses.
+    pub fn can_29bit(&self) -> bool {
+        matches!(self.protocol_id, '7' | '9')
+    }
+
+    /// Changes between 11 and 29 bit addresses at the same bit rate, for
+    /// cars that answer OBD with one and their control units with the other
+    /// (Volvo since the XC90 of 2015, Nissan, Mitsubishi). ATTP only tries a
+    /// protocol, so the adapter does not keep it for the next start. The
+    /// adapter forgets the header, so address a unit afterwards, and change
+    /// back before the next OBD request.
+    pub fn set_can_29bit(&mut self, wide: bool) -> Result<(), String> {
+        if !self.connected || self.listen_only {
+            return Err(l("Kein Adapter verbunden.", "No adapter connected.").to_string());
+        }
+        let wanted = match (self.protocol_id, wide) {
+            ('6', true) => '7',
+            ('7', false) => '6',
+            ('8', true) => '9',
+            ('9', false) => '8',
+            _ => return Ok(()), // not CAN, or already as wanted
+        };
+        // ATTP would leave the MS-CAN or single wire CAN of an OBDLink.
+        let ok = self.stn_bus == StnBus::HighSpeed
+            && ["TP", "SP"].iter().any(|command| {
+                let reply = self.at(&format!("{command}{wanted}"), DEFAULT_SEND_TIMEOUT_MS);
+                answered_ok(&reply)
+            });
+        if !ok {
+            return Err(l(
+                "Der Adapter kann hier nicht zwischen 11 und 29 Bit wechseln.",
+                "The adapter cannot change between 11 and 29 bit here.",
+            )
+            .to_string());
+        }
+        self.protocol_id = wanted;
+        Ok(())
+    }
     pub fn headers_on(&self) -> bool {
         self.headers
     }

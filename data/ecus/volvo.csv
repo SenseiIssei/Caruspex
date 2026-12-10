@@ -1,0 +1,50 @@
+# Volvo. Three schemes: 11 bit with the answer at request plus 8 on the older
+# platforms (V40, S60 and V60 until 2018, XC60 until 2017), 29 bit with 1DD0xxxx
+# on the newer ones (S60, V60, S90, XC40, XC60 and XC90 of the current shape),
+# whose OBD engine address still is an 11-bit one, and 18DAxxF1 on the first
+# XC90.
+#
+# Sources (checked 2026-12-10), named per row in the note column:
+#   OBDb    the Volvo and Polestar signal sets of
+#           github.com/OBDb (main branch), CC BY-SA 4.0: hdr and rax of the
+#           commands, with the ecu table or signal names that say which unit
+#           it is. The years in the note are those with recorded answers of a
+#           real car in the test cases there. Only the address is taken, as a
+#           fact.
+#   ISO     ISO 15765-4: physical OBD requests 7E0 to 7E7, answers plus 8
+# Left out, because the source does not say clearly which unit it is:
+# 1DD01601 and 1DD01638 (wheel speeds, clutch pump), 1DD01801 (service data),
+# 1DD01A01 (12 V battery), 791, 793, 794 and 797 (voltage or odometer only) and
+# 7C0 (one value of the additive pump).
+# Where the note says plus 8 by the scheme, OBDb gives neither an answer address
+# nor a recording for the unit.
+# Caruspex has not tried any of these on a car.
+family,kind,request,response,bits,name_de,name_en,note
+VOLVO,engine,7E0,7E8,11,Motorsteuerung,Engine control,ISO; OBDb 2007 to 2023
+VOLVO,engine,1DD01630,1EC60E80,29,Motorsteuerung,Engine control,newer platforms; OBDb 2016 to 2026
+VOLVO,engine,18DA10F1,18DAF110,29,Motorsteuerung,Engine control,first XC90; OBDb
+VOLVO,gearbox,7E1,7E9,11,Getriebesteuerung,Transmission control,OBDb 2015
+VOLVO,gearbox,1DD01632,1EC64E80,29,Getriebesteuerung,Transmission control,newer platforms; OBDb 2016 to 2026
+VOLVO,gearbox,18DA18F1,18DAF118,29,Getriebesteuerung,Transmission control,first XC90; OBDb
+VOLVO,gearbox,795,79D,11,Allradantrieb,All-wheel drive,V40 and XC60; OBDb; plus 8 by the scheme
+VOLVO,brakes,760,768,11,Bremsen und ABS,Brakes and ABS,OBDb 2015
+VOLVO,brakes,1DD01631,1EC62E80,29,Bremsen und ABS,Brakes and ABS,newer platforms; OBDb 2017 to 2020
+VOLVO,brakes,756,75E,11,Feststellbremse,Parking brake,OBDb 2015
+VOLVO,airbag,737,73F,11,Airbag,Airbag,OBDb 2015
+VOLVO,steering,730,738,11,Lenkhilfe (EPS),Power steering (EPS),OBDb 2015
+VOLVO,instruments,720,728,11,Kombiinstrument,Instrument cluster,OBDb 2015
+VOLVO,body,726,72E,11,Zentralelektronik,Central electronics,CEM; OBDb 2015
+VOLVO,climate,733,73B,11,Klimaanlage,Climate control,V40 and XC60; OBDb; plus 8 by the scheme
+VOLVO,climate,1DD01A11,1F422E80,29,Klimaanlage,Climate control,newer platforms; OBDb 2016 to 2026
+VOLVO,climate,1DD01602,1EC04E80,29,Klimakompressor,A/C compressor,Polestar 2; OBDb 2022 to 2024
+VOLVO,climate,7E3,7EB,11,Standheizung,Parking heater,XC60; OBDb; plus 8 by the scheme
+VOLVO,parking,736,73E,11,Einparkhilfe,Parking aid,OBDb 2015
+VOLVO,doors,740,748,11,Fahrertür,Driver door,V40 and XC60; OBDb; plus 8 by the scheme
+VOLVO,doors,741,749,11,Beifahrertür,Passenger door,V40 and XC60; OBDb; plus 8 by the scheme
+VOLVO,doors,775,77D,11,Heckklappe,Tailgate,V40 and XC60; OBDb; plus 8 by the scheme
+VOLVO,infotainment,784,78C,11,Infotainment,Infotainment,V40 and XC60; OBDb; plus 8 by the scheme
+VOLVO,battery,1DD01635,1EC6AE80,29,Hochvoltbatterie,High voltage battery,plug-in and electric; OBDb 2017 to 2026
+VOLVO,charger,1DD01634,1EC68E80,29,Ladegerät,Charger,plug-in and electric; OBDb 2017 to 2026
+VOLVO,hybrid,1DD01637,1EC6EE80,29,Antriebsmotor hinten,Rear drive motor,plug-in and electric; OBDb 2017 to 2024
+VOLVO,hybrid,1DD01692,1ED24E80,29,Antriebsmotor vorn,Front drive motor,Polestar 2; OBDb 2022 to 2024
+VOLVO,other,764,76C,11,Frontkamera,Front camera,V40 and XC60; OBDb; plus 8 by the scheme

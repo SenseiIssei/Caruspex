@@ -1,0 +1,192 @@
+[
+ {
+  "id": "c-ecus-1",
+  "de": "Klimakompressor",
+  "en": "A/C compressor"
+ },
+ {
+  "id": "c-ecus-2",
+  "de": "Abstandsregeltempomat",
+  "en": "Adaptive cruise control"
+ },
+ {
+  "id": "c-ecus-3",
+  "de": "Audioverstärker",
+  "en": "Audio amplifier"
+ },
+ {
+  "id": "c-ecus-4",
+  "de": "Totwinkelwarner links",
+  "en": "Blind spot monitor, left"
+ },
+ {
+  "id": "c-ecus-5",
+  "de": "Totwinkelwarner rechts",
+  "en": "Blind spot monitor, right"
+ },
+ {
+  "id": "c-ecus-6",
+  "de": "Ladesteuerung",
+  "en": "Charge control"
+ },
+ {
+  "id": "c-ecus-7",
+  "de": "Bildschirm",
+  "en": "Display"
+ },
+ {
+  "id": "c-ecus-8",
+  "de": "Antriebsmotor",
+  "en": "Drive motor"
+ },
+ {
+  "id": "c-ecus-9",
+  "de": "Antriebsmotor 1",
+  "en": "Drive motor 1"
+ },
+ {
+  "id": "c-ecus-10",
+  "de": "Antriebsmotor 2",
+  "en": "Drive motor 2"
+ },
+ {
+  "id": "c-ecus-11",
+  "de": "Fahrertür",
+  "en": "Driver door"
+ },
+ {
+  "id": "c-ecus-12",
+  "de": "Fahrersitz",
+  "en": "Driver seat"
+ },
+ {
+  "id": "c-ecus-13",
+  "de": "Motorsteuerung (PSA-Adresse)",
+  "en": "Engine control (PSA address)"
+ },
+ {
+  "id": "c-ecus-14",
+  "de": "Motorsteuerung 2",
+  "en": "Engine control 2"
+ },
+ {
+  "id": "c-ecus-15",
+  "de": "Antriebsmotor vorn",
+  "en": "Front drive motor"
+ },
+ {
+  "id": "c-ecus-16",
+  "de": "Frontradar",
+  "en": "Front radar"
+ },
+ {
+  "id": "c-ecus-17",
+  "de": "Scheinwerfer",
+  "en": "Headlamps"
+ },
+ {
+  "id": "c-ecus-18",
+  "de": "Hochvoltbatterie",
+  "en": "High voltage battery"
+ },
+ {
+  "id": "c-ecus-19",
+  "de": "Infotainment",
+  "en": "Infotainment"
+ },
+ {
+  "id": "c-ecus-20",
+  "de": "Schlüsselloser Zugang",
+  "en": "Keyless entry"
+ },
+ {
+  "id": "c-ecus-21",
+  "de": "Spurhaltewarnung",
+  "en": "Lane departure warning"
+ },
+ {
+  "id": "c-ecus-22",
+  "de": "Sperrdifferential",
+  "en": "Locking differential"
+ },
+ {
+  "id": "c-ecus-23",
+  "de": "MG",
+  "en": "MG"
+ },
+ {
+  "id": "c-ecus-24",
+  "de": "Feststellbremse",
+  "en": "Parking brake"
+ },
+ {
+  "id": "c-ecus-25",
+  "de": "Standheizung",
+  "en": "Parking heater"
+ },
+ {
+  "id": "c-ecus-26",
+  "de": "Beifahrertür",
+  "en": "Passenger door"
+ },
+ {
+  "id": "c-ecus-27",
+  "de": "Beifahrersitz",
+  "en": "Passenger seat"
+ },
+ {
+  "id": "c-ecus-28",
+  "de": "Klimaanlage hinten",
+  "en": "Rear climate control"
+ },
+ {
+  "id": "c-ecus-29",
+  "de": "Hintere Tür, Fahrerseite",
+  "en": "Rear door, driver side"
+ },
+ {
+  "id": "c-ecus-30",
+  "de": "Hintere Tür, Beifahrerseite",
+  "en": "Rear door, passenger side"
+ },
+ {
+  "id": "c-ecus-31",
+  "de": "Antriebsmotor hinten",
+  "en": "Rear drive motor"
+ },
+ {
+  "id": "c-ecus-32",
+  "de": "Funkfernbedienung (RFA)",
+  "en": "Remote function actuator (RFA)"
+ },
+ {
+  "id": "c-ecus-33",
+  "de": "Lenkwinkelsensor",
+  "en": "Steering angle sensor"
+ },
+ {
+  "id": "c-ecus-34",
+  "de": "Heckklappe",
+  "en": "Tailgate"
+ },
+ {
+  "id": "c-ecus-35",
+  "de": "Telematik",
+  "en": "Telematics"
+ },
+ {
+  "id": "c-ecus-36",
+  "de": "Der Adapter kann hier nicht zwischen 11 und 29 Bit wechseln.",
+  "en": "The adapter cannot change between 11 and 29 bit here."
+ },
+ {
+  "id": "c-ecus-37",
+  "de": "Thermomanagement",
+  "en": "Thermal management"
+ },
+ {
+  "id": "c-ecus-38",
+  "de": "Reifendruckkontrolle",
+  "en": "Tyre pressure monitoring"
+ }
+]

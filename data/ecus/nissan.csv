@@ -1,6 +1,8 @@
 # Nissan and Infiniti with CAN, roughly from 2007 on. Outside the OBD
 # addresses the response is mostly the request plus 0x20, the scheme of the
-# Renault-Nissan alliance. 797 and 79B exist on the Leaf.
+# Renault-Nissan alliance. 797 and 79B exist on the Leaf. The models from about
+# 2021 on (Qashqai, Rogue, X-Trail, Pathfinder, Ariya) use 29 bit (18DAxxF1) for
+# OBD and part of the units and 11 bit for the rest.
 #
 # Sources (checked 2026-11-20), named per row in the note column:
 #   opendbc github.com/commaai/opendbc, opendbc/car/nissan/values.py and
@@ -11,6 +13,11 @@
 #           7470869a2db574ad1fab962a3cae4f22e6cf1385 (MIT)
 #   OBDb    the Nissan signal sets of github.com/OBDb (Nissan-Leaf and more,
 #           main branch), CC BY-SA 4.0. Only the address is taken, as a fact.
+# Added 2026-12-10: 707, 742 and D0 (opendbc at commit
+#   3846073c45e548167ffb62d1a85b8f4932c5966a) and 744, 758, 75C, 15, 18, 2D and DB
+#   (OBDb). The years are those with recorded answers of a real car in the test
+#   cases there. Left out, because it is not clear which unit it is: 723 (radar
+#   distance next to yaw rate and steering angle) and DA of the Ariya.
 # Removed in 2026-11: the body control unit (745), which only scan logs of
 # the maker's tool backed.
 family,kind,request,response,bits,name_de,name_en,note
@@ -20,3 +27,13 @@ NISSAN,brakes,740,760,11,Bremsen und ABS,Brakes and ABS,opendbc; OBDb
 NISSAN,instruments,743,763,11,Kombiinstrument,Instrument cluster,opendbc; OBDb
 NISSAN,battery,79B,7BB,11,Batteriesteuerung (LBC),Battery controller (LBC),Leaf; OVMS; OBDb
 NISSAN,hybrid,797,79A,11,Fahrzeugsteuerung (VCM),Vehicle control (VCM),Leaf; OVMS; OBDb
+NISSAN,engine,18DA15F1,18DAF115,29,Motorsteuerung,Engine control,newer cars; OBDb 2021 to 2022
+NISSAN,gearbox,18DA18F1,18DAF118,29,Getriebesteuerung,Transmission control,newer cars; listed as transmission by OBDb; 2021 to 2025
+NISSAN,brakes,18DA2DF1,18DAF12D,29,Bremsen und ABS,Brakes and ABS,newer cars; OBDb 2021 to 2026
+NISSAN,steering,742,762,11,Lenkhilfe (EPS),Power steering (EPS),opendbc
+NISSAN,gateway,18DAD0F1,18DAF1D0,29,Gateway,Gateway,opendbc
+NISSAN,climate,744,764,11,Klimaanlage,Climate control,OBDb 2018 to 2026
+NISSAN,lighting,75C,77C,11,Scheinwerfer,Headlamps,levelling and cornering light; Qashqai and X-Trail; OBDb
+NISSAN,battery,18DADBF1,18DAF1DB,29,Hochvoltbatterie,High voltage battery,Ariya; OBDb 2024 to 2025
+NISSAN,other,758,778,11,Reifendruckkontrolle,Tyre pressure monitoring,OBDb 2014 to 2026
+NISSAN,other,707,727,11,Frontkamera,Front camera,opendbc; OBDb 2018 to 2026

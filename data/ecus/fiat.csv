@@ -1,0 +1,27 @@
+# Fiat, Alfa Romeo and Lancia with CAN. 29 bit: 18DAxxF1 asks unit xx, 18DAF1xx
+# answers. The gearbox of the Alfa Romeo Giulia also answers on 7E1. The models
+# on PSA electrics (E-Doblo) use the PSA addresses.
+#
+# Sources (checked 2026-12-10), named per row in the note column:
+#   OBDb    the Fiat and Alfa Romeo signal sets of
+#           github.com/OBDb (main branch), CC BY-SA 4.0: hdr and rax of the
+#           commands, with the ecu table or signal names that say which unit
+#           it is. The years in the note are those with recorded answers of a
+#           real car in the test cases there. Only the address is taken, as a
+#           fact.
+#   OVMS    github.com/openvehicles/Open-Vehicle-Monitoring-System-3,
+#           vehicle_fiatedoblo/src/vehicle_fiatedoblo.cpp at commit
+#           7470869a2db574ad1fab962a3cae4f22e6cf1385 (MIT): the poll list
+#   ISO     ISO 15765-4: physical OBD requests 7E0 to 7E7, answers plus 8
+# Left out, because the source does not say clearly which unit it is:
+# 42, 44 and 47 of the first Fiat 500e, which OBDb and OVMS name differently.
+# Caruspex has not tried any of these on a car.
+family,kind,request,response,bits,name_de,name_en,note
+FIAT,engine,18DA10F1,18DAF110,29,Motorsteuerung,Engine control,OBDb 2012 to 2025
+FIAT,engine,7E0,7E8,11,Motorsteuerung,Engine control,ISO
+FIAT,gearbox,18DA18F1,18DAF118,29,Getriebesteuerung,Transmission control,OBDb 2022 to 2025
+FIAT,gearbox,7E1,7E9,11,Getriebesteuerung,Transmission control,Giulia; OBDb 2018
+FIAT,steering,18DA30F1,18DAF130,29,Lenkhilfe (EPS),Power steering (EPS),OBDb 2012 to 2023
+FIAT,body,18DA40F1,18DAF140,29,Bordnetzsteuergerät (BCM),Body control (BCM),OBDb 2012 to 2025
+FIAT,battery,6B4,694,11,Hochvoltbatterie,High voltage battery,E-Doblo; OVMS
+FIAT,hybrid,6A2,682,11,Fahrzeugsteuerung (VCU),Vehicle control (VCU),E-Doblo; OVMS

@@ -161,7 +161,7 @@ const PLACE_WORDS: [RegExp, EcuPlace, number[] | null][] = [
   [/\bEKPM\b|KRAFTSTOFFPUMPE|FUEL PUMP/, "fuelPump", null],
   [/\bGHAS\b|DIFFERENTIAL/, "rearAxle", null],
   [/TACHO|FAHRTENSCHREIBER|\bTCO\b|\bDTCO\b/, "tachograph", null],
-  [/\bAMP\b|VERSTÄRKER|AMPLIFIER/, "boot", null],
+  [/\bAMP\b|VERSTÄRKER|AMPLIFIER/, "boot", [EcuKind.Infotainment, EcuKind.Other]], // not the brake booster
   [/\bSCCM\b|LENKSÄULE|STEERING COLUMN/, "steeringColumn", null],
   [/\bPDM\b|BEIFAHRERTÜR|PASSENGER DOOR/, "passengerDoor", null],
   [/BEIFAHRER|PASSENGER/, "passengerSeat", [EcuKind.Seats]],

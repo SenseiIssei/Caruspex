@@ -1,0 +1,33 @@
+# Mercedes-Benz and smart. Only units that a free source names: the addresses of
+# most Mercedes control units are not published under a free licence. From about
+# 2017 on many models also answer OBD on 29 bit.
+#
+# Sources (checked 2026-12-10), named per row in the note column:
+#   ISO     ISO 15765-4: physical OBD requests 7E0 to 7E7, answers plus 8
+#   OBDb    the Mercedes-Benz and smart signal sets of
+#           github.com/OBDb (main branch), CC BY-SA 4.0: hdr and rax of the
+#           commands, with the ecu table or signal names that say which unit
+#           it is. The years in the note are those with recorded answers of a
+#           real car in the test cases there. Only the address is taken, as a
+#           fact.
+#   OVMS    github.com/openvehicles/Open-Vehicle-Monitoring-System-3,
+#           vehicle_smarted (fortwo electric drive, until 2015) and
+#           vehicle_smarteq (EQ fortwo and forfour) at commit
+#           7470869a2db574ad1fab962a3cae4f22e6cf1385 (MIT): the poll lists
+# Left out, because the source does not say clearly which unit it is:
+# 7E5 (terminals, coolant pumps, radiator grill, on electric cars battery values)
+# and 60A (odometer only).
+# Caruspex has not tried any of these on a car.
+family,kind,request,response,bits,name_de,name_en,note
+MERCEDES,engine,7E0,7E8,11,Motorsteuerung,Engine control,ISO; OBDb 2002 to 2022
+MERCEDES,gearbox,7E1,7E9,11,Getriebesteuerung,Transmission control,OBDb 2012 to 2022
+MERCEDES,brakes,7E2,7EA,11,Bremsen und ABS,Brakes and ABS,yaw rate and brake pressure; OBDb 2002 to 2026
+MERCEDES,instruments,743,763,11,Kombiinstrument,Instrument cluster,smart EQ; OVMS; OBDb
+MERCEDES,body,745,765,11,Zentralelektronik,Central electronics,door locks and tyre pressure; smart EQ; OVMS; OBDb
+MERCEDES,battery,79B,7BB,11,Hochvoltbatterie,High voltage battery,smart EQ; OVMS; OBDb
+MERCEDES,battery,7E7,7EF,11,Hochvoltbatterie,High voltage battery,smart electric drive; OVMS; OBDb
+MERCEDES,charger,792,793,11,Ladegerät,Charger,smart EQ; OVMS; OBDb
+MERCEDES,charger,61A,483,11,Ladegerät,Charger,smart electric drive; OVMS; OBDb
+MERCEDES,hybrid,7E4,7EC,11,Fahrzeugsteuerung (EVC),Vehicle control (EVC),smart EQ; OVMS; OBDb
+MERCEDES,hybrid,662,5E2,11,Antriebsmotor 1,Drive motor 1,N129/1; EQA and EQB; OBDb
+MERCEDES,hybrid,624,5A4,11,Antriebsmotor 2,Drive motor 2,EQB; OBDb

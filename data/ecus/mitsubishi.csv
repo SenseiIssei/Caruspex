@@ -1,0 +1,43 @@
+# Mitsubishi with CAN. The models until about 2021 use 11 bit, the answer is
+# mostly the request plus 1, on some units something else entirely. The Outlander
+# from 2022 on uses 29 bit (18DAxxF1) for engine, gearbox and brakes and 11 bit
+# with plus 20 for the cluster, the scheme of Nissan.
+#
+# Sources (checked 2026-12-10), named per row in the note column:
+#   OBDb    the Mitsubishi signal sets of
+#           github.com/OBDb (main branch), CC BY-SA 4.0: hdr and rax of the
+#           commands, with the ecu table or signal names that say which unit
+#           it is. The years in the note are those with recorded answers of a
+#           real car in the test cases there. Only the address is taken, as a
+#           fact.
+#   OVMS    github.com/openvehicles/Open-Vehicle-Monitoring-System-3,
+#           vehicle_mitsubishi/src/vehicle_mitsubishi.cpp (i-MiEV) at commit
+#           7470869a2db574ad1fab962a3cae4f22e6cf1385 (MIT): the
+#           poll list
+#   ISO     ISO 15765-4: physical OBD requests 7E0 to 7E7, answers plus 8
+# Left out, because the source does not say clearly which unit it is:
+# 7E2 (selector and brake pressure), 748 (Triton) and the cell monitoring units
+# of the Outlander PHEV, 61E to 6BE, which are parts of the battery.
+# Caruspex has not tried any of these on a car.
+family,kind,request,response,bits,name_de,name_en,note
+MITSUBISHI,engine,7E0,7E8,11,Motorsteuerung,Engine control,ISO; OBDb 2005 to 2021
+MITSUBISHI,engine,18DA15F1,18DAF115,29,Motorsteuerung,Engine control,Outlander from 2022; OBDb 2023 to 2025
+MITSUBISHI,gearbox,7E1,7E9,11,Getriebesteuerung,Transmission control,OBDb 2008 to 2021
+MITSUBISHI,gearbox,18DA18F1,18DAF118,29,Getriebesteuerung,Transmission control,Outlander from 2022; OBDb 2024
+MITSUBISHI,gearbox,7B6,7B7,11,Allradantrieb,All-wheel drive,OBDb 2016 to 2018
+MITSUBISHI,brakes,784,785,11,Bremsen und ABS,Brakes and ABS,OBDb 2011 to 2021
+MITSUBISHI,brakes,18DA2DF1,18DAF12D,29,Bremsen und ABS,Brakes and ABS,Outlander from 2022; OBDb 2023 to 2025
+MITSUBISHI,steering,796,797,11,Lenkhilfe (EPS),Power steering (EPS),Outlander PHEV; OBDb
+MITSUBISHI,instruments,6A0,514,11,Kombiinstrument,Instrument cluster,OBDb 2011 to 2021
+MITSUBISHI,instruments,743,763,11,Kombiinstrument,Instrument cluster,Outlander from 2022; OBDb 2023 to 2025
+MITSUBISHI,climate,688,511,11,Klimaanlage,Climate control,OBDb 2011 to 2021
+MITSUBISHI,climate,724,725,11,Klimakompressor,A/C compressor,Outlander PHEV; OBDb
+MITSUBISHI,battery,761,762,11,Hochvoltbatterie,High voltage battery,Outlander PHEV and i-MiEV; OVMS; OBDb
+MITSUBISHI,charger,765,766,11,Ladegerät,Charger,Outlander PHEV and i-MiEV; OVMS; OBDb
+MITSUBISHI,hybrid,73A,73B,11,Fahrzeugsteuerung (VCU),Vehicle control (VCU),Outlander PHEV; OBDb
+MITSUBISHI,hybrid,755,756,11,Antriebsmotor vorn,Front drive motor,Outlander PHEV; OBDb
+MITSUBISHI,hybrid,753,754,11,Antriebsmotor hinten,Rear drive motor,Outlander PHEV; OBDb
+MITSUBISHI,other,600,500,11,Reifendruckkontrolle,Tyre pressure monitoring,OBDb 2011 to 2021
+MITSUBISHI,other,773,774,11,Reifendruckkontrolle,Tyre pressure monitoring,Outlander Sport; OBDb
+MITSUBISHI,other,718,719,11,Abstandsregeltempomat,Adaptive cruise control,Outlander PHEV; OBDb
+MITSUBISHI,other,71A,71B,11,Spurhaltewarnung,Lane departure warning,Outlander PHEV; OBDb

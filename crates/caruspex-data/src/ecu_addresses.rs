@@ -366,6 +366,46 @@ mod tests {
         }
     }
 
+    /// A request on the id another unit answers on would look like that
+    /// unit's answer to everybody on the bus.
+    #[test]
+    fn no_unit_is_asked_where_another_one_answers() {
+        for family in ecu_families() {
+            let list = ecu_definitions(&family);
+            for e in list.iter().filter(|e| e.extended_address < 0) {
+                assert!(
+                    !list
+                        .iter()
+                        .any(|o| o.extended29 == e.extended29 && o.response == e.request),
+                    "{family} {:X}",
+                    e.request
+                );
+            }
+        }
+    }
+
+    /// 18DAxxF1 is answered by 18DAF1xx (ISO 15765-2, normal fixed
+    /// addressing); anything else on 29 bit is a maker's own scheme.
+    #[test]
+    fn fixed_29_bit_addresses_answer_with_source_and_target_swapped() {
+        let mut own_scheme = HashSet::new();
+        let mut fixed = 0;
+        for family in ecu_families() {
+            for e in ecu_definitions(&family).iter().filter(|e| e.extended29) {
+                if e.request >> 16 == 0x18DA {
+                    assert_eq!(e.request & 0xFF, 0xF1, "{family} {:X}", e.request);
+                    let unit = (e.request >> 8) & 0xFF;
+                    assert_eq!(e.response, 0x18DA_F100 | unit, "{family} {:X}", e.request);
+                    fixed += 1;
+                } else {
+                    own_scheme.insert(family.clone());
+                }
+            }
+        }
+        assert!(fixed > 30, "{fixed}");
+        assert_eq!(own_scheme, HashSet::from(["VOLVO".to_string()]));
+    }
+
     #[test]
     fn unknown_families_have_no_list() {
         assert!(ecu_definitions("").is_empty());
@@ -389,6 +429,14 @@ mod tests {
         assert_eq!(find("MAZDA", 0x737).kind, EcuKind::Airbag);
         assert_eq!(find("GM", 0x7E2).kind, EcuKind::Gearbox);
         assert_eq!(find("PSA", 0x752).response, 0x652);
+        // Answers that follow no common offset.
+        assert_eq!(find("CHRYSLER", 0x742).response, 0x4C2);
+        assert_eq!(find("MITSUBISHI", 0x688).response, 0x511);
+        assert_eq!(find("PORSCHE", 0x713).response, 0x77D);
+        assert_eq!(find("VOLVO", 0x1DD0_1630).response, 0x1EC6_0E80);
+        assert_eq!(find("HONDA", 0x18DA_28F1).kind, EcuKind::Brakes);
+        assert_eq!(find("MERCEDES", 0x7E2).kind, EcuKind::Brakes);
+        assert_eq!(find("JLR", 0x726).kind, EcuKind::Body);
     }
 
     #[test]

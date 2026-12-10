@@ -1,0 +1,31 @@
+# MG (SAIC) from about 2017 on. 11 bit, the answer at request plus 8. The battery,
+# charging and vehicle control units exist on electric and hybrid models only.
+#
+# Sources (checked 2026-12-10), named per row in the note column:
+#   OVMS    github.com/openvehicles/Open-Vehicle-Monitoring-System-3,
+#           vehicle_mgev/src/mg_obd_pids.h at commit
+#           7470869a2db574ad1fab962a3cae4f22e6cf1385 (MIT): the module ids
+#   OBDb    the MG signal sets of
+#           github.com/OBDb (main branch), CC BY-SA 4.0: hdr and rax of the
+#           commands, with the ecu table or signal names that say which unit
+#           it is. The years in the note are those with recorded answers of a
+#           real car in the test cases there. Only the address is taken, as a
+#           fact.
+#   ISO     ISO 15765-4: physical OBD requests 7E0 to 7E7, answers plus 8
+# Left out, because the source does not say clearly which unit it is:
+# 7E2 (voltage only) and 784 (a name in the source, but nothing read from it).
+# Caruspex has not tried any of these on a car.
+family,kind,request,response,bits,name_de,name_en,note
+MG,engine,7E0,7E8,11,Motorsteuerung,Engine control,ISO; OBDb 2020 to 2026
+MG,gearbox,7E1,7E9,11,Getriebesteuerung,Transmission control,OBDb 2025
+MG,instruments,760,768,11,Kombiinstrument,Instrument cluster,OVMS; OBDb 2020 to 2024
+MG,gateway,710,718,11,Gateway,Gateway,OVMS; OBDb 2020 to 2027
+MG,body,740,748,11,Bordnetzsteuergerät (BCM),Body control (BCM),OVMS; OBDb 2021 to 2023
+MG,body,745,74D,11,Schlüsselloser Zugang,Keyless entry,OVMS; OBDb 2021 to 2023
+MG,climate,750,758,11,Klimaanlage,Climate control,OVMS; OBDb 2021 to 2023
+MG,battery,781,789,11,Hochvoltbatterie,High voltage battery,first ZS EV; OVMS; OBDb 2020
+MG,battery,7E5,7ED,11,Hochvoltbatterie,High voltage battery,newer electric and hybrid cars; OVMS; OBDb 2021 to 2027
+MG,charger,7E4,7EC,11,Ladesteuerung,Charge control,OVMS; OBDb 2022 to 2024
+MG,charger,785,78D,11,Gleichspannungswandler,DC/DC converter,OVMS; OBDb
+MG,hybrid,7E3,7EB,11,Fahrzeugsteuerung (VCU),Vehicle control (VCU),OVMS; OBDb 2020 to 2024
+MG,other,724,72C,11,Reifendruckkontrolle,Tyre pressure monitoring,OVMS; OBDb 2020 to 2024

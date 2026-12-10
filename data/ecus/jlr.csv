@@ -1,0 +1,65 @@
+# Jaguar and Land Rover with CAN. 11 bit, the answer at request plus 8, the same
+# scheme as Ford and Mazda. OVMS names the units of the Jaguar I-Pace. Nine of
+# them answered on other models as well, in the recordings of OBDb; for the rest
+# only the I-Pace is backed.
+#
+# Sources (checked 2026-12-10), named per row in the note column:
+#   OVMS    github.com/openvehicles/Open-Vehicle-Monitoring-System-3,
+#           vehicle_jaguaripace/src/ipace_obd_pids.h at commit
+#           7470869a2db574ad1fab962a3cae4f22e6cf1385 (MIT): the module ids with
+#           their names, answers plus 8
+#   OBDb    the Jaguar and Land Rover signal sets of
+#           github.com/OBDb (main branch), CC BY-SA 4.0: hdr and rax of the
+#           commands, with the ecu table or signal names that say which unit
+#           it is. The years in the note are those with recorded answers of a
+#           real car in the test cases there. Only the address is taken, as a
+#           fact.
+#   ISO     ISO 15765-4: physical OBD requests 7E0 to 7E7, answers plus 8
+# Left out, because the source does not say clearly which unit it is:
+# 716 (unnamed in the source), 760 (calibration values), 761 (raw values) and
+# 7C3 (a second headlamp unit, not told apart from 734).
+# Caruspex has not tried any of these on a car.
+family,kind,request,response,bits,name_de,name_en,note
+JLR,engine,7E0,7E8,11,Motorsteuerung,Engine control,OVMS; OBDb 2007 to 2026
+JLR,gearbox,7E1,7E9,11,Getriebesteuerung,Transmission control,OBDb 2012 to 2026
+JLR,gearbox,732,73A,11,Elektronischer Wählhebel,Electronic shift module,OVMS; OBDb 2012 to 2023
+JLR,gearbox,795,79D,11,Sperrdifferential,Locking differential,Range Rover Velar; OBDb
+JLR,brakes,7E6,7EE,11,Bremsen und ABS,Brakes and ABS,OVMS; OBDb 2017 to 2026
+JLR,brakes,7E2,7EA,11,Bremskraftverstärker,Brake booster,I-Pace; OVMS
+JLR,airbag,737,73F,11,Airbag,Airbag,I-Pace; OVMS
+JLR,airbag,752,75A,11,Sitzbelegungserkennung,Occupant classification system,I-Pace; OVMS
+JLR,steering,730,738,11,Lenkhilfe (EPS),Power steering (EPS),I-Pace; OVMS
+JLR,steering,797,79F,11,Lenkwinkelsensor,Steering angle sensor,I-Pace; OVMS
+JLR,instruments,720,728,11,Kombiinstrument,Instrument cluster,I-Pace; OVMS
+JLR,instruments,7B2,7BA,11,Head-up-Display,Head up display,I-Pace; OVMS
+JLR,body,726,72E,11,Bordnetzsteuergerät (BCM),Body control (BCM),with gateway; OVMS; OBDb 2017 to 2026
+JLR,body,731,739,11,Funkfernbedienung (RFA),Remote function actuator (RFA),I-Pace; OVMS
+JLR,climate,733,73B,11,Klimaanlage,Climate control,OVMS; OBDb 2017 to 2020
+JLR,climate,785,78D,11,Klimaanlage hinten,Rear climate control,I-Pace; OVMS
+JLR,parking,736,73E,11,Einparkhilfe,Parking aid,I-Pace; OVMS
+JLR,parking,7B1,7B9,11,Rückfahrkamera,Camera module - rear,I-Pace; OVMS
+JLR,lighting,734,73C,11,Scheinwerfer,Headlamps,I-Pace; OVMS
+JLR,doors,740,748,11,Fahrertür,Driver door,I-Pace; OVMS
+JLR,doors,741,749,11,Beifahrertür,Passenger door,I-Pace; OVMS
+JLR,doors,742,74A,11,"Hintere Tür, Fahrerseite","Rear door, driver side",I-Pace; OVMS
+JLR,doors,743,74B,11,"Hintere Tür, Beifahrerseite","Rear door, passenger side",I-Pace; OVMS
+JLR,doors,775,77D,11,Heckklappe,Tailgate,I-Pace; OVMS
+JLR,seats,744,74C,11,Fahrersitz,Driver seat,I-Pace; OVMS
+JLR,seats,7A3,7AB,11,Beifahrersitz,Passenger seat,I-Pace; OVMS
+JLR,infotainment,7B3,7BB,11,Infotainment,Infotainment,I-Pace; OVMS
+JLR,infotainment,7A2,7AA,11,Bildschirm,Display,I-Pace; OVMS
+JLR,infotainment,7A4,7AC,11,Audioverstärker,Audio amplifier,I-Pace; OVMS
+JLR,infotainment,754,75C,11,Telematik,Telematics,I-Pace; OVMS; OBDb 2020
+JLR,battery,7E4,7EC,11,Hochvoltbatterie,High voltage battery,hybrid and electric; OVMS; OBDb 2019 to 2026
+JLR,charger,7E5,7ED,11,Ladegerät,Charger,hybrid and electric; OVMS; OBDb 2020
+JLR,charger,753,75B,11,Gleichspannungswandler,DC/DC converter,OVMS; OBDb 2020 to 2026
+JLR,hybrid,747,74F,11,Antriebsmotor vorn,Front drive motor,I-Pace; OVMS
+JLR,hybrid,746,74E,11,Antriebsmotor hinten,Rear drive motor,I-Pace; OVMS
+JLR,other,710,718,11,Niveauregulierung,Level control,chassis control; OVMS; OBDb 2023 to 2026
+JLR,other,7D3,7DB,11,Niveauregulierung,Level control,Range Rover; OBDb
+JLR,other,751,759,11,Reifendruckkontrolle,Tyre pressure monitoring,OVMS; OBDb 2017 to 2026
+JLR,other,706,70E,11,Frontkamera,Front camera,I-Pace; OVMS
+JLR,other,764,76C,11,Abstandsregeltempomat,Adaptive cruise control,I-Pace; OVMS
+JLR,other,7C4,7CC,11,Totwinkelwarner links,"Blind spot monitor, left",I-Pace; OVMS
+JLR,other,7C6,7CE,11,Totwinkelwarner rechts,"Blind spot monitor, right",I-Pace; OVMS
+JLR,other,792,79A,11,Fahrprogrammschalter,Drive mode switch,I-Pace; OVMS

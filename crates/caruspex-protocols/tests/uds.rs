@@ -135,6 +135,100 @@ fn addressing_with_29_bit_uses_atcp_for_the_priority_byte() {
 }
 
 #[test]
+fn a_unit_with_the_other_address_width_changes_the_protocol_and_back() {
+    let _lang = german();
+    let (mut elm, script) = script_rig("6");
+    let volvo = ecu_of(0x1DD0_1630, 0x1EC6_0E80, "ECM", EcuKind::Engine, true);
+    {
+        let mut uds = Uds::with_both_widths(&mut elm);
+        clear_sent(&script);
+        uds.select(&volvo).expect("selected");
+        assert_eq!(
+            sent(&script),
+            [
+                "ATTP7",
+                "ATCP1D",
+                "ATSHD01630",
+                "ATCRA1EC60E80",
+                "ATFCSH1DD01630",
+                "ATFCSD300000",
+                "ATFCSM1",
+                "ATCAF1"
+            ]
+        );
+        assert!(uds.elm().can_29bit());
+        // The next unit with 11 bit: everything back first.
+        clear_sent(&script);
+        uds.select(&ecu(0x760, 0x768, "ABS")).expect("selected");
+        let s = sent(&script);
+        assert_eq!(s[..4], ["ATFCSM0", "ATTP6", "ATSH7DF", "ATCRA"]);
+        assert_eq!(s[4], "ATSH760");
+        uds.select(&volvo).expect("selected");
+        clear_sent(&script);
+    }
+    // Dropping ends on the width of the OBD connection.
+    assert_eq!(sent(&script), ["ATFCSM0", "ATTP6", "ATSH7DF", "ATCRA"]);
+    assert_eq!(elm.protocol_id(), '6');
+
+    // The other way round, on 250 kbit.
+    let (mut elm, script) = script_rig("9");
+    {
+        let mut uds = Uds::with_both_widths(&mut elm);
+        clear_sent(&script);
+        uds.select(&ecu(0x7E0, 0x7E8, "Engine")).expect("selected");
+        assert_eq!(sent(&script)[..2], ["ATTP8", "ATSH7E0"]);
+    }
+    assert_eq!(elm.protocol_id(), '9');
+}
+
+#[test]
+fn an_adapter_that_cannot_change_the_width_stays_where_it_is() {
+    let _lang = german();
+    let (mut elm, script) = script_rig("6");
+    script.lock().unwrap().refused = BTreeSet::from(["ATTP7".into(), "ATSP7".into()]);
+    let wide = ecu_of(0x18DA28F1, 0x18DAF128, "ABS", EcuKind::Brakes, true);
+    clear_sent(&script);
+    let ecus = scan(&mut elm, &[wide]);
+    assert!(!ecus[0].present);
+    assert!(!ecus[0].note.is_empty());
+    assert_eq!(elm.protocol_id(), '6');
+    assert_eq!(count(&script, "3E00"), 0, "nothing goes to the bus");
+}
+
+#[test]
+fn the_scan_reads_units_of_both_widths_and_sends_only_reads() {
+    let _lang = german();
+    let (mut elm, script) = script_rig("6");
+    {
+        let mut s = script.lock().unwrap();
+        s.obd_sent.clear();
+        s.set("3E00", reply(&["7E 00"], &["4C2 02 7E 00"]));
+        s.set(
+            "1902FF",
+            reply(&["59 02 FF 01 71 00 2F"], &["4C2 07 59 02 FF 01 71 00 2F"]),
+        );
+    }
+    let list = [
+        ecu(0x742, 0x4C2, "Instruments"),
+        ecu_of(0x18DA28F1, 0x18DAF128, "ABS", EcuKind::Brakes, true),
+    ];
+    clear_sent(&script);
+    let ecus = scan(&mut elm, &list);
+    assert!(ecus.iter().all(|e| e.present && e.dtcs.len() == 1));
+    for request in &script.lock().unwrap().obd_sent {
+        assert!(
+            ["3E", "22", "19"]
+                .iter()
+                .any(|sid| request.starts_with(sid)),
+            "{request} is no reading service"
+        );
+    }
+    assert_eq!(count(&script, "ATCRA4C2"), 1);
+    assert_eq!(count(&script, "ATCRA18DAF128"), 1);
+    assert_eq!(elm.protocol_id(), '6');
+}
+
+#[test]
 fn old_clones_reset_the_receive_filter_with_atar() {
     let _lang = german();
     let (mut elm, script) = script_rig("6");

@@ -1,0 +1,45 @@
+# Chrysler, Dodge, Jeep and Ram. Two schemes: 11 bit with the answer at request
+# minus 280 for the body and chassis units (742 answers on 4C2), and 29 bit
+# (18DAxxF1) on the Fiat based and the newest models: Jeep Cherokee, Compass and
+# Renegade, Dodge Dart and Hornet, Grand Cherokee from 2021, Ram from 2025. The
+# Jeep Avenger uses the PSA addresses.
+#
+# Sources (checked 2026-12-10), named per row in the note column:
+#   opendbc github.com/commaai/opendbc, opendbc/car/chrysler/fingerprints.py and
+#           values.py at commit
+#           3846073c45e548167ffb62d1a85b8f4932c5966a (MIT): the Ecu name of
+#           the address; CHRYSLER_RX_OFFSET -0x280 and plus 8
+#   OBDb    the Chrysler, Dodge, Jeep and Ram signal sets of
+#           github.com/OBDb (main branch), CC BY-SA 4.0: hdr and rax of the
+#           commands, with the ecu table or signal names that say which unit
+#           it is. The years in the note are those with recorded answers of a
+#           real car in the test cases there. Only the address is taken, as a
+#           fact.
+#   ISO     ISO 15765-4: physical OBD requests 7E0 to 7E7, answers plus 8
+# Left out, because the source does not say clearly which unit it is:
+# 763 (high beam and rear wiper) and 7AB (satellites).
+# Caruspex has not tried any of these on a car.
+family,kind,request,response,bits,name_de,name_en,note
+CHRYSLER,engine,7E0,7E8,11,Motorsteuerung,Engine control,opendbc; OBDb 2006 to 2026
+CHRYSLER,engine,18DA10F1,18DAF110,29,Motorsteuerung,Engine control,opendbc; OBDb 2013 to 2026
+CHRYSLER,engine,6A8,688,11,Motorsteuerung (PSA-Adresse),Engine control (PSA address),Jeep Avenger on PSA electrics; OBDb 2024
+CHRYSLER,gearbox,7E1,7E9,11,Getriebesteuerung,Transmission control,opendbc; OBDb 2005 to 2026
+CHRYSLER,gearbox,18DA18F1,18DAF118,29,Getriebesteuerung,Transmission control,opendbc; OBDb 2013 to 2026
+CHRYSLER,gearbox,6A9,689,11,Getriebesteuerung,Transmission control,Jeep Avenger on PSA electrics; OBDb 2024
+CHRYSLER,brakes,747,4C7,11,Bremsen und ABS,Brakes and ABS,opendbc
+CHRYSLER,brakes,7E4,7EC,11,Bremsen und ABS,Brakes and ABS,some hybrids; opendbc
+CHRYSLER,brakes,18DA28F1,18DAF128,29,Bremsen und ABS,Brakes and ABS,Jeep Cherokee; opendbc
+CHRYSLER,airbag,744,4C4,11,Airbag,Airbag,opendbc
+CHRYSLER,airbag,18DAC0F1,18DAF1C0,29,Airbag,Airbag,Jeep Cherokee; opendbc
+CHRYSLER,steering,75A,4DA,11,Lenkhilfe (EPS),Power steering (EPS),opendbc
+CHRYSLER,steering,761,4E1,11,Lenkhilfe (EPS),Power steering (EPS),Ram HD; opendbc
+CHRYSLER,steering,18DA30F1,18DAF130,29,Lenkhilfe (EPS),Power steering (EPS),opendbc; OBDb 2013 to 2026
+CHRYSLER,instruments,742,4C2,11,Kombiinstrument,Instrument cluster,opendbc; OBDb 2013 to 2017
+CHRYSLER,instruments,18DA60F1,18DAF160,29,Kombiinstrument,Instrument cluster,Jeep Cherokee; opendbc
+CHRYSLER,body,18DA40F1,18DAF140,29,Bordnetzsteuergerät (BCM),Body control (BCM),OBDb 2013 to 2026
+CHRYSLER,battery,6B4,694,11,Hochvoltbatterie,High voltage battery,Jeep Avenger on PSA electrics; OBDb 2024
+CHRYSLER,hybrid,7E2,7EA,11,Hybridsteuerung,Hybrid control,Pacifica Hybrid; opendbc
+CHRYSLER,hybrid,6A6,686,11,Antriebsmotor,Drive motor,Jeep Avenger on PSA electrics; OBDb 2024
+CHRYSLER,other,740,4C0,11,Reifendruckkontrolle,Tyre pressure monitoring,only tyre pressures known; OBDb 2016 to 2026
+CHRYSLER,other,18DAC7F1,18DAF1C7,29,Reifendruckkontrolle,Tyre pressure monitoring,OBDb 2013 to 2026
+CHRYSLER,other,753,4D3,11,Frontradar,Front radar,opendbc

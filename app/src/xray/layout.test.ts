@@ -627,6 +627,9 @@ describe("x-ray layout", () => {
     expect(placeFor(EcuKind.Doors, "Passenger door (PDM)").place).toBe("passengerDoor");
     expect(placeFor(EcuKind.Seats, "Seat module passenger (SM)").place).toBe("passengerSeat");
     expect(placeFor(EcuKind.Lighting, "Light module 2 (LHM)").mirror).toBe(true);
+    // Both are "Verstärker" in German, only one is for the sound.
+    expect(placeFor(EcuKind.Infotainment, "Audioverstärker").place).toBe("boot");
+    expect(placeFor(EcuKind.Brakes, "Bremskraftverstärker").place).toBe("bulkhead");
     // BMW's gateway is part of the front electronics module.
     expect(placeFor(EcuKind.Gateway, "Gateway (FEM/ZGM)", "BMW").place).toBe("footwell");
     expect(placeFor(EcuKind.Gateway, "Gateway", "Volkswagen").place).toBe("glovebox");

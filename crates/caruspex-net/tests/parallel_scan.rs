@@ -3,7 +3,8 @@
 //! (one only to 22 F187 with a long answer and flow control, one busy with
 //! 7F 3E 78 first, one refusing 3E) and many addresses where nobody is.
 //! The parallel scan finds the same units with the same data as the scan
-//! one by one, in a fraction of the time.
+//! one by one, in a fraction of the time. Addresses of 11 and 29 bit and
+//! answers on ids that follow no offset work on the same bus.
 
 use std::collections::VecDeque;
 use std::time::Instant;
@@ -37,6 +38,18 @@ struct Bus {
     held: Vec<(u32, Vec<CanFrame>)>,
 }
 
+/// The id a unit of this bus answers on: request + 8, except for the ones
+/// with a scheme of their own.
+fn answer_id(request: u32) -> u32 {
+    match request {
+        0x740 => 0x4C0,             // Chrysler
+        0x688 => 0x511,             // Mitsubishi
+        0x1DD0_1630 => 0x1EC6_0E80, // Volvo
+        0x18DA_28F1 => 0x18DA_F128, // normal fixed addressing
+        _ => request + 8,
+    }
+}
+
 impl Bus {
     fn new() -> Self {
         Self {
@@ -59,7 +72,7 @@ impl Bus {
             at,
             CanFrame {
                 id,
-                extended: false,
+                extended: id > 0x7FF,
                 data,
             },
         );
@@ -88,7 +101,7 @@ impl Bus {
                 d.resize(8, 0xAA);
                 CanFrame {
                     id,
-                    extended: false,
+                    extended: id > 0x7FF,
                     data: d,
                 }
             })
@@ -105,7 +118,8 @@ impl Bus {
         let Some(&(_, unit)) = self.units.iter().find(|(id, _)| *id == f.id) else {
             return; // nobody at this address
         };
-        let response = f.id + 8;
+        assert_eq!(f.extended, f.id > 0x7FF);
+        let response = answer_id(f.id);
         if d[0] >> 4 == 3 {
             if let Some(p) = self.held.iter().position(|(id, _)| *id == response) {
                 let (_, frames) = self.held.remove(p);
@@ -247,6 +261,50 @@ fn many_sessions_at_once_answer_with_flow_control_and_pending() {
     assert_eq!(replies[24], vec![part]);
     // Two rounds of 200 ms at most, not 25 waits one after the other.
     assert!(took < 1000, "{took} ms");
+}
+
+#[test]
+fn both_address_widths_and_any_answer_id_in_one_scan() {
+    // A car that answers OBD on 11 bit and has units of either width, as
+    // Volvo builds them; next to them addresses where nobody is.
+    let odd = [0x740, 0x688, 0x1DD0_1630, 0x18DA_28F1];
+    let bus = || {
+        let mut bus = Bus::new();
+        bus.units = odd.iter().map(|&id| (id, Unit::Plain)).collect();
+        Box::new(CanElm::new(Box::new(bus), "bus", 500000))
+    };
+    let unit = |request: u32| EcuDefinition {
+        request,
+        response: answer_id(request),
+        extended29: request > 0x7FF,
+        name: format!("{request:X}"),
+        ..EcuDefinition::default()
+    };
+    let list: Vec<EcuDefinition> = [0x740, 0x1DD0_1630, 0x710, 0x688, 0x18DA_28F1, 0x18DA_30F1]
+        .map(unit)
+        .to_vec();
+    let expected = [true, true, false, true, true, false];
+
+    let mut elm = connect(bus());
+    assert_eq!(
+        find_present_ecus(&mut elm, &list, None).expect("raw CAN"),
+        expected
+    );
+    let parallel = scan_ecus(&mut elm, &list, None, None);
+    let mut elm = connect(Box::new(OneByOne(*bus())));
+    let one_by_one = scan_ecus(&mut elm, &list, None, None);
+    assert_eq!(one_by_one, parallel);
+    for (ecu, present) in parallel.iter().zip(expected) {
+        assert_eq!(ecu.present, present, "{}", ecu.definition.name);
+        assert_eq!(ecu.dtcs.len(), usize::from(present));
+        if present {
+            let name = format!("UNIT{:03X}", ecu.definition.request);
+            assert_eq!(ecu.info.system_name, name);
+        }
+    }
+    // OBD still works on the width of the connection.
+    assert_eq!(elm.protocol_id(), '6');
+    assert!(elm.request("0100", 0x01, 2000).ok());
 }
 
 #[test]
