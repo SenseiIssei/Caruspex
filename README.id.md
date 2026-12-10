@@ -246,7 +246,7 @@ Kabel KKL meneruskan K-Line apa adanya, sehingga Caruspex bisa berbicara protoko
 Kanal adaptasi dan tes output saat ini diimplementasikan di jalur KWP1281; di KWP2000
 aplikasi mengatakannya terus terang, bukan gagal diam-diam.
 
-Belum diimplementasikan: diagnostik pabrikan lewat CAN dengan VW TP 2.0 (kendaraan sejak sekitar 2004).
+VW, Audi, Seat, dan Skoda dari sekitar 2004 hingga 2012 memakai VW TP 2.0 lewat CAN. Aplikasi menjangkau semua unit kontrol di sana lewat antarmuka CAN mentah (J2534, SLCAN, SocketCAN, PCAN, Kvaser). Program baris perintah (`caruspex_cli tp20`) juga bisa melakukannya dengan adaptor ELM327 atau STN, hanya membaca. Sejauh ini hal itu diuji dengan unit kontrol tiruan, bukan pada mobil.
 
 ## Teknologi
 

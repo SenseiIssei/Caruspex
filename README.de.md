@@ -192,7 +192,7 @@ Welches gefahren wird, verrät das Steuergerät nach der Weckadresse über seine
 
 Getestet ist das gegen nachgebaute Steuergeräte in `crates/caruspex-protocols/tests/common/`, die den byteweisen Takt echt nachspielen.
 
-Noch nicht gebaut: herstellerspezifische Diagnose über CAN mit TP 2.0 für Fahrzeuge ab etwa 2004.
+VW, Audi, Seat und Skoda von etwa 2004 bis 2012 sprechen VW TP 2.0 über CAN. Die App erreicht dort alle Steuergeräte über eine rohe CAN-Schnittstelle (J2534, SLCAN, SocketCAN, PCAN, Kvaser). Das Kommandozeilenprogramm (`caruspex_cli tp20`) kann es auch mit einem ELM327- oder STN-Adapter, nur lesend. Geprüft ist das bisher gegen nachgebaute Steuergeräte, nicht am Auto.
 
 <!-- tested -->
 ## Geprüft mit

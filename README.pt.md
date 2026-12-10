@@ -246,7 +246,7 @@ Um cabo KKL repassa a K-Line crua, então o Caruspex pode falar o protocolo por 
 Os canais de adaptação e os testes de saídas estão implementados por enquanto no caminho KWP1281; no KWP2000 o
 aplicativo avisa em vez de falhar em silêncio.
 
-Ainda não implementado: diagnóstico do fabricante por CAN com VW TP 2.0 (veículos a partir de 2004 aproximadamente).
+VW, Audi, Seat e Skoda de cerca de 2004 a 2012 usam VW TP 2.0 por CAN. O aplicativo acessa todas as centrais desses carros por uma interface CAN direta (J2534, SLCAN, SocketCAN, PCAN, Kvaser). O programa de linha de comando (`caruspex_cli tp20`) também faz isso com um adaptador ELM327 ou STN, somente leitura. Até agora isso foi testado com centrais simuladas, não em um carro.
 
 ## Tecnologia
 

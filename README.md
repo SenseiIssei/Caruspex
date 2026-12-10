@@ -248,7 +248,7 @@ A KKL cable passes the K-Line through raw, so Caruspex can speak the protocol it
 Adaptation channels and output tests are currently implemented on the KWP1281 path; on KWP2000 the
 application says so instead of failing silently.
 
-Not yet implemented: manufacturer diagnostics over CAN with VW TP 2.0 (vehicles from about 2004).
+VW, Audi, Seat and Skoda from about 2004 to 2012 use VW TP 2.0 over CAN. The app reaches all control units there through a raw CAN interface (J2534, SLCAN, SocketCAN, PCAN, Kvaser). The command line program (`caruspex_cli tp20`) also does it through an ELM327 or STN adapter, read-only. So far this is tested against simulated control units, not on a car.
 
 ## Tech stack
 

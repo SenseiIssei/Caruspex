@@ -246,7 +246,7 @@ KKL kablosu K-Line'ı ham olarak geçirir, böylece Caruspex protokolü kendisi 
 Adaptasyon kanalları ve çıkış testleri şu anda KWP1281 yolunda uygulanmıştır; KWP2000'de
 uygulama sessizce başarısız olmak yerine bunu söyler.
 
-Henüz uygulanmadı: VW TP 2.0 ile CAN üzerinden üretici teşhisi (yaklaşık 2004'ten itibaren araçlar).
+Yaklaşık 2004 ile 2012 arasındaki VW, Audi, Seat ve Skoda modelleri CAN üzerinden VW TP 2.0 kullanır. Uygulama bu araçlarda tüm kontrol ünitelerine ham bir CAN arayüzüyle (J2534, SLCAN, SocketCAN, PCAN, Kvaser) ulaşır. Komut satırı programı (`caruspex_cli tp20`) bunu ELM327 veya STN adaptörüyle de yapar, yalnızca okuyarak. Bu şimdiye kadar simüle edilmiş kontrol ünitelerinde denendi, araçta denenmedi.
 
 ## Teknoloji yığını
 
