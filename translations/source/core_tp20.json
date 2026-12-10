@@ -108,5 +108,10 @@
   "id": "c-tp20-22",
   "de": "Kanal geschlossen, ",
   "en": "channel closed, "
+ },
+ {
+  "id": "c-tp20-23",
+  "de": "Dieser Adapter kann keine rohen CAN-Rahmen senden (Benutzerprotokoll B, ATPB). TP 2.0 geht mit ihm nicht.",
+  "en": "This adapter cannot send raw CAN frames (user protocol B, ATPB). TP 2.0 does not work with it."
  }
 ]

@@ -20,5 +20,6 @@
  "c-tp20-19": "Unit kontrol tidak menyebut ID CAN yang valid untuk kanal",
  "c-tp20-20": "Unit kontrol menolak kanal TP 2.0 (kode ",
  "c-tp20-21": "ukuran blok ",
- "c-tp20-22": "kanal ditutup, "
+ "c-tp20-22": "kanal ditutup, ",
+ "c-tp20-23": "Adaptor ini tidak bisa mengirim frame CAN mentah (protokol pengguna B, ATPB). TP 2.0 tidak berfungsi dengannya."
 }

@@ -3,16 +3,17 @@
 use std::sync::Arc;
 use std::time::Instant;
 
-use caruspex_link::KLineStream;
-use caruspex_link::Serial;
 use caruspex_link::timing::{now_ms, sleep_until_ms};
+use caruspex_link::{KLineStream, LogFn, Serial};
+use caruspex_net::{CanLink, ElmCanLink, Tp20, open_can_interface};
 use caruspex_protocols::kwp1281::{ecu_name, known_ecus};
-use caruspex_protocols::{Ecu, KLineLog, MeasuringValue, VagDiagnosis, VagKLine};
+use caruspex_protocols::{Ecu, KLineLog, MeasuringValue, VagDiagnosis, VagKLine, VagTp20};
 use caruspex_record::mask_private;
 
 use super::fixed;
 use crate::args::Options;
 use crate::out::say;
+use crate::{find_baud, make_transport, open_serial};
 
 /// Checks a KKL cable without it being plugged into the car. It tests what the
 /// 5-baud wake-up address needs: toggling the break line and changing the baud
@@ -99,12 +100,13 @@ pub fn kkl_check(port: &str) -> i32 {
 }
 
 // ---------------------------------------------------------------------------
-// Read-only KKL diagnosis without the app: scan the known units, or open one
-// address and read its fault memory and measuring groups.
+// Read-only diagnosis of VAG units without the app, over a KKL cable or over
+// TP 2.0 on CAN: scan the known units, or open one address and read its fault
+// memory and measuring groups.
 // ---------------------------------------------------------------------------
 
 /// What the scan needs beyond [`VagDiagnosis`]: the baud rate the unit
-/// answered at, so the 10400 fallback is visible in the log.
+/// answered at, so the 10400 fallback is visible in the log. CAN has none.
 trait KklLink: VagDiagnosis {
     fn baud_of(&self, ecu: Ecu) -> Option<u32>;
 }
@@ -115,9 +117,15 @@ impl<S: caruspex_link::ByteStream> KklLink for VagKLine<S> {
     }
 }
 
+impl<L: caruspex_link::MessageLink> KklLink for VagTp20<L> {
+    fn baud_of(&self, _ecu: Ecu) -> Option<u32> {
+        None
+    }
+}
+
 /// "01 Engine"; the known names already start with the unit number.
 fn unit_title(ecu: Ecu) -> String {
-    if known_ecus().contains(&ecu) {
+    if ecu_name(ecu).starts_with(|c: char| c.is_ascii_digit()) {
         ecu_name(ecu).to_string()
     } else {
         format!("{:02X} {}", ecu.address(), ecu_name(ecu))
@@ -138,8 +146,8 @@ fn join_identification(identification: &[String]) -> String {
 fn print_connection(link: &dyn KklLink, ecu: Ecu) {
     let baud = link
         .baud_of(ecu)
-        .map_or_else(|| "-".to_string(), |baud| baud.to_string());
-    say(&format!("  OK: {}, {} baud\n", link.protocol_name(), baud));
+        .map_or_else(String::new, |baud| format!(", {baud} baud"));
+    say(&format!("  OK: {}{baud}\n", link.protocol_name()));
     let identification = join_identification(&link.identification());
     if !identification.is_empty() {
         say(&format!("  Identification: {identification}\n"));
@@ -189,9 +197,8 @@ fn group_text(group: u8, values: &[MeasuringValue]) -> String {
     out
 }
 
-/// Scans every known control unit and returns how many answered.
-fn scan_units(link: &mut dyn KklLink) -> usize {
-    let list = known_ecus();
+/// Scans the control units of `list` and returns how many answered.
+fn scan_units(link: &mut dyn KklLink, list: &[Ecu]) -> usize {
     say(&format!("Scanning {} known control units\n", list.len()));
     let mut answered = 0;
     for &ecu in list {
@@ -232,10 +239,34 @@ fn read_unit(link: &mut dyn KklLink, ecu: Ecu, groups: &[u8]) -> bool {
     true
 }
 
+/// What --scan, --address and --groups ask for; the exit code.
+fn run_units(link: &mut dyn KklLink, opt: &Options, list: &[Ecu]) -> i32 {
+    let mut answered = true;
+    if opt.scan || opt.address < 0 {
+        answered = scan_units(link, list) > 0;
+    }
+    if opt.address >= 0 {
+        answered = read_unit(link, Ecu::from_address(opt.address as u8), &opt.groups);
+    }
+    if answered { 0 } else { 3 }
+}
+
+fn groups_without_address(opt: &Options) -> bool {
+    let missing = opt.address < 0 && !opt.groups.is_empty();
+    if missing {
+        say("--groups needs --address, for example: --address 01 --groups 1,5\n");
+    }
+    missing
+}
+
+fn verbose_log(opt: &Options) -> Option<KLineLog> {
+    opt.verbose
+        .then(|| Arc::new(|line: &str| say(&format!("  {}\n", mask_private(line)))) as KLineLog)
+}
+
 /// `caruspex_cli kkl --port /dev/ttyUSB0 [--scan] [--address 01 [--groups 1,5,115]]`
 pub fn kkl(opt: &Options) -> i32 {
-    if opt.address < 0 && !opt.groups.is_empty() {
-        say("--groups needs --address, for example: --address 01 --groups 1,5\n");
+    if groups_without_address(opt) {
         return 1;
     }
     let mut stream = KLineStream::new();
@@ -244,20 +275,52 @@ pub fn kkl(opt: &Options) -> i32 {
         return 2;
     }
     say(&format!("KKL on {}\n", opt.port));
-    let log = opt
-        .verbose
-        .then(|| Arc::new(|line: &str| say(&format!("  {}\n", mask_private(line)))) as KLineLog);
-    let mut link = VagKLine::new(stream, log);
+    let mut link = VagKLine::new(stream, verbose_log(opt));
     link.set_baud_fallback(true);
+    run_units(&mut link, opt, known_ecus())
+}
 
-    let mut answered = true;
-    if opt.scan || opt.address < 0 {
-        answered = scan_units(&mut link) > 0;
+/// The CAN interface of `--can`, else the ELM327 or STN adapter of `--port`
+/// or `--tcp` in raw mode.
+fn open_tp20_link(opt: &Options, log: Option<LogFn>) -> Result<Box<dyn CanLink>, String> {
+    if !opt.can_spec.is_empty() {
+        let interface = open_can_interface(&opt.can_spec, &open_serial)?;
+        return Ok(Box::new(interface.shared_link()));
     }
-    if opt.address >= 0 {
-        answered = read_unit(&mut link, Ecu::from_address(opt.address as u8), &opt.groups);
+    let baud = if opt.tcp.is_empty() && !opt.baud_given {
+        find_baud(&opt.port).unwrap_or(opt.baud)
+    } else {
+        opt.baud
+    };
+    let port = make_transport(&opt.tcp, &opt.port, baud)?;
+    Ok(Box::new(ElmCanLink::open(port, log)?))
+}
+
+/// `caruspex_cli tp20 --port /dev/ttyUSB0 [--scan] [--address 19 [--groups 1,2]]`
+pub fn tp20(opt: &Options) -> i32 {
+    if groups_without_address(opt) {
+        return 1;
     }
-    if answered { 0 } else { 3 }
+    // The lines of the adapter and the frames, next to the ones of KWP2000.
+    let frame_log = || verbose_log(opt).map(|log| Box::new(move |m: &str| log(m)) as LogFn);
+    let link = match open_tp20_link(opt, frame_log()) {
+        Ok(link) => link,
+        Err(error) => {
+            say(&format!("Connection failed: {error}\n"));
+            return 2;
+        }
+    };
+    say(&format!("TP 2.0 on {}\n", link.name()));
+    let mut tp20 = Tp20::new(link);
+    if let Some(log) = frame_log() {
+        tp20.set_log(log);
+    }
+    let mut link = VagTp20::new(tp20, verbose_log(opt));
+    // The gateway is there on every car with TP 2.0, so it comes first.
+    let list: Vec<Ecu> = std::iter::once(Ecu::Gateway)
+        .chain(known_ecus().iter().copied())
+        .collect();
+    run_units(&mut link, opt, &list)
 }
 
 #[cfg(test)]
@@ -341,7 +404,7 @@ mod tests {
                 sporadic: false,
             }],
         };
-        assert_eq!(scan_units(&mut link), 3);
+        assert_eq!(scan_units(&mut link, known_ecus()), 3);
         assert!(link.current.is_none());
     }
 
@@ -360,6 +423,7 @@ mod tests {
     fn unit_numbers_are_hex_and_not_doubled() {
         caruspex_i18n::set_language(caruspex_i18n::Language::English);
         assert_eq!(unit_title(Ecu::from_address(0x15)), "15 Airbags");
+        assert_eq!(unit_title(Ecu::Gateway), "19 Gateway");
         assert_eq!(unit_title(Ecu::from_address(0x99)), "99 unknown");
     }
 

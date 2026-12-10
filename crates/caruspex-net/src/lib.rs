@@ -1,5 +1,6 @@
 //! Network and raw CAN: BMW ENET (HSFZ), DoIP, SLCAN, SocketCAN, J2534,
-//! VAG TP 2.0 and SAE J1939 on the raw CAN interfaces.
+//! VAG TP 2.0 (also through an ELM327, [`ElmCanLink`]) and SAE J1939 on the
+//! raw CAN interfaces.
 //!
 //! Every way to the car in this crate ends in something that answers like an
 //! ELM327 ([`enet::EnetElm`], [`can_bus::CanElm`]), so the rest of Caruspex
@@ -12,6 +13,7 @@
 
 pub mod can_bus;
 pub mod can_signals;
+pub mod elm_can;
 mod elm_front;
 pub mod enet;
 pub mod j1939_can;
@@ -31,6 +33,7 @@ pub use can_bus::{
     socket_can_interfaces, vendor_channels_in,
 };
 pub use can_signals::{CanSignal, decode_can_signal, parse_can_signal, parse_monitor_request};
+pub use elm_can::ElmCanLink;
 pub use enet::{
     DiagAnswer, DiagLink, DoipSession, EnetElm, Flavor, HsfzSession, NetStream, NetworkCar,
     discover_doip, discover_enet, open_enet, open_network_car,

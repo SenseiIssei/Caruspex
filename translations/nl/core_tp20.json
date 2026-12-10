@@ -20,5 +20,6 @@
  "c-tp20-19": "De regeleenheid noemt geen geldige CAN-ID's voor het kanaal",
  "c-tp20-20": "De regeleenheid weigert het TP 2.0-kanaal (code ",
  "c-tp20-21": "blokgrootte ",
- "c-tp20-22": "kanaal gesloten, "
+ "c-tp20-22": "kanaal gesloten, ",
+ "c-tp20-23": "Deze adapter kan geen ruwe CAN-frames versturen (gebruikersprotocol B, ATPB). TP 2.0 werkt er niet mee."
 }

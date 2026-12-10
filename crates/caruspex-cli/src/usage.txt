@@ -5,6 +5,8 @@ Commands:
   ports       list the serial ports
   kklcheck    self-test of a KKL cable (needs --port, not plugged into the car)
   kkl         read-only KKL: scan the known control units, or one address
+  tp20        the same over VAG TP 2.0 on CAN (about 2004 to 2012), through an
+              ELM327 or STN adapter (--port, --tcp) or a CAN interface (--can)
   read        warning lamp, readiness and fault codes
   clear       clear the fault memory
   live        one snapshot of the usual live values
@@ -61,7 +63,8 @@ Options:
   --rate N            bit rate for j1939 in kbit/s: 250 (black 9-pin socket) or 500
                       (green); both in turn if left out
   --clear             j1939: clear the active and previous faults after reading them
-  --scan              kkl: scan the known control units (default without --address)
-  --address ADDR      kkl: open one control unit, hex address (01, 03, 15)
-  --groups N,N,...    kkl: measuring groups to read from --address (decimal)
+  --scan              kkl, tp20: scan the known control units (default without
+                      --address)
+  --address ADDR      kkl, tp20: open one control unit, hex address (01, 03, 15)
+  --groups N,N,...    kkl, tp20: measuring groups to read from --address (decimal)
   -v                  log every command sent to the adapter
