@@ -421,6 +421,19 @@ jobs:
         with:
           save-if: ${{ github.ref == 'refs/heads/main' }}
 
+      # Gradle itself and the packages it downloads, so a hiccup of a package
+      # server does not fail the build. Only the downloads, one entry per
+      # state of the Gradle files, to stay small next to the Rust caches.
+      - name: Gradle downloads
+        id: gradle
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper/dists
+          key: gradle-android-${{ hashFiles('app/src-tauri/gen/android/**/*.gradle', 'app/src-tauri/gen/android/**/*.gradle.kts', 'app/src-tauri/gen/android/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: gradle-android-
+
       - name: Interface packages
         run: npm --prefix app ci
 
@@ -451,7 +464,22 @@ jobs:
         run: |
           export NDK_HOME="${ANDROID_NDK_LATEST_HOME:-$ANDROID_NDK_HOME}"
           version=$(sed -n '/^\[workspace.package\]/,/^\[/s/^version = "\([0-9.]*\)"/\1/p' Cargo.toml)
-          (cd app && npx tauri android build --apk --target aarch64)
+          # Gradle gives up when a package server does not answer once. Only
+          # such a failed download is tried again, a real error fails at once.
+          download='was not found in any of the following sources|Could not (resolve|find|GET|HEAD|download) |timed out|java\.net\.|HTTP response code: 5'
+          set -o pipefail
+          for wait in 30 90 0; do
+            if (cd app && npx tauri android build --apk --target aarch64) 2>&1 | tee "$RUNNER_TEMP/apk.log"; then
+              break
+            fi
+            if [ "$wait" = 0 ] || ! grep -qE "$download" "$RUNNER_TEMP/apk.log"; then
+              exit 1
+            fi
+            echo "::warning::A Gradle download failed, next try in $wait seconds."
+            sleep "$wait"
+            # The stored configuration would bring the failure back.
+            rm -rf app/src-tauri/gen/android/.gradle/configuration-cache
+          done
           apk=$(find app/src-tauri/gen/android/app/build/outputs/apk -name '*release*.apk' | head -n 1)
           test -n "$apk" || { echo "no APK was built" >&2; exit 1; }
           mkdir -p dist-android
@@ -471,6 +499,16 @@ jobs:
           name: android-apk
           path: dist-android/
           if-no-files-found: error
+
+      # Written on main only, like the Rust caches.
+      - name: Keep the Gradle downloads
+        if: github.ref == 'refs/heads/main' && steps.gradle.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper/dists
+          key: ${{ steps.gradle.outputs.cache-primary-key }}
 
   # Attaches the signed APK to the release the release job made.
   android-release:
