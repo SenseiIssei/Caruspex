@@ -538,7 +538,11 @@ def measure(catalog: list[Gen]) -> tuple[dict, dict]:
     """Generation -> kind -> share that is there (0..1), None when it does not apply."""
     known, coded = vin_tables()
     dims = {}
-    for r in read_csv("wikidata", "dimensions.csv") + read_csv("dimensions_manual.csv"):
+    rows = read_csv("wikidata", "dimensions.csv") + read_csv("dimensions_manual.csv")
+    if os.path.exists(os.path.join(DATA, "rdw", "dimensions.csv")):
+        # The Dutch register, where Wikidata has gaps (tools/gen_rdw.py).
+        rows += read_csv("rdw", "dimensions.csv")
+    for r in rows:
         k = (r["brand"], r["model"], r["generation"])
         dims.setdefault(k, set()).update(f for f in ("length", "width", "height", "wheelbase") if r.get(f))
     engines = {(r["brand"], r["model"], r["generation"]) for r in read_csv("engines", "engines.csv")}
