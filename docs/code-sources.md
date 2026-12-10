@@ -86,3 +86,5 @@ Of the codes that rested on one bulletin before, 20 have a second one now and ar
 Generic codes: 31 that only OBDex gave before are now also named by a bulletin and count as confirmed (2,058 confirmed, 5,978 from one source). The list is in [uncertain.md](../data/dtc/uncertain.md).
 
 Control units: 74 addresses in 10 families (VAG 11, Renault 11, BMW 9, Toyota 9, Hyundai/Kia 9, Ford 7, Mazda 6, Nissan 6, GM 4, Peugeot/Citroën 2). Nothing for Mercedes-Benz, Honda, Fiat, Chrysler, Volvo, Subaru, Mitsubishi and Opel. Value packs from `data/pids`: 6 (demo car, Hyundai Ioniq 28, Kona and Kia e-Niro, Nissan Leaf, Renault Zoe, Tesla Model 3 and Y). Neither changed in this round.
+
+Size: the command line program grows from 9.59 to 9.80 MB, its private memory in use stays at about 1 MB (demo car, `read`), because the tables are constant data that is only paged in when a code is looked up. The public site is 390 MB with the 31 new code pages per language; GitHub Pages allows 1 GB.
