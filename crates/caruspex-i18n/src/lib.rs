@@ -339,9 +339,10 @@ mod tests {
 
     #[test]
     fn catalogs_are_packed() {
-        // About 6.9 MB of texts as JSON; packed they must stay far below.
+        // About 9.7 MB of texts as JSON; packed they must stay far below
+        // (3.05 MB in December 2026).
         let packed = packed_catalog_bytes();
-        assert!(packed > 100_000 && packed < 3_000_000, "{packed}");
+        assert!(packed > 100_000 && packed < 3_200_000, "{packed}");
         // A known text of the oldest files, in a language unpacked here.
         let es = catalog(Language::Spanish).unwrap();
         assert!(es.values().all(|t| !t.is_empty()));

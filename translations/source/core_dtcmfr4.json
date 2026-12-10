@@ -1,0 +1,2437 @@
+[
+ {
+  "id": "c-dtcmfr4-1",
+  "de": "%1-Volt-Lithiumbatterie",
+  "en": "%1 volt lithium battery"
+ },
+ {
+  "id": "c-dtcmfr4-2",
+  "de": "%1-Volt-Lithiumbatterie Zellspannung",
+  "en": "%1 volt lithium battery cell voltage"
+ },
+ {
+  "id": "c-dtcmfr4-3",
+  "de": "%1-Volt-Spannungsversorgung",
+  "en": "%1 volt power supply"
+ },
+ {
+  "id": "c-dtcmfr4-4",
+  "de": "48-Volt-Systemspannung",
+  "en": "48 volt system voltage"
+ },
+ {
+  "id": "c-dtcmfr4-5",
+  "de": "Ansteuerung des Klimakompressors",
+  "en": "A/C compressor control"
+ },
+ {
+  "id": "c-dtcmfr4-6",
+  "de": "Regelventil des Klimakompressors",
+  "en": "A/C compressor control valve"
+ },
+ {
+  "id": "c-dtcmfr4-7",
+  "de": "Durchflusssensor am Klimakompressor",
+  "en": "A/C compressor flow sensor"
+ },
+ {
+  "id": "c-dtcmfr4-8",
+  "de": "Last am Wechselrichter des Klimakompressors",
+  "en": "A/C compressor inverter load"
+ },
+ {
+  "id": "c-dtcmfr4-9",
+  "de": "Einlaufen des Klimakompressors nicht durchgeführt",
+  "en": "A/C compressor running-in not done"
+ },
+ {
+  "id": "c-dtcmfr4-10",
+  "de": "Kältemitteldruck beim Kühlen",
+  "en": "A/C refrigerant pressure for cooling"
+ },
+ {
+  "id": "c-dtcmfr4-11",
+  "de": "Kältemitteldruck beim Heizen",
+  "en": "A/C refrigerant pressure for heating"
+ },
+ {
+  "id": "c-dtcmfr4-12",
+  "de": "Ladewechselspannung nicht erkannt",
+  "en": "AC charging voltage not detected"
+ },
+ {
+  "id": "c-dtcmfr4-13",
+  "de": "AM/FM-Antenne %1",
+  "en": "AM/FM antenna %1"
+ },
+ {
+  "id": "c-dtcmfr4-14",
+  "de": "Aktive Geräuschunterdrückung",
+  "en": "Active noise cancelling"
+ },
+ {
+  "id": "c-dtcmfr4-15",
+  "de": "Steuergerät Wankstabilisierung",
+  "en": "Active roll stabilisation control module"
+ },
+ {
+  "id": "c-dtcmfr4-16",
+  "de": "Steuergerät Aktivlenkung",
+  "en": "Active steering control unit"
+ },
+ {
+  "id": "c-dtcmfr4-17",
+  "de": "Laserscanner des Abstandstempomaten",
+  "en": "Adaptive cruise control laser scanner"
+ },
+ {
+  "id": "c-dtcmfr4-18",
+  "de": "Luftfeder Zusatzvolumen %1 Ventil %2",
+  "en": "Air spring additional volume %1 valve %2"
+ },
+ {
+  "id": "c-dtcmfr4-19",
+  "de": "Luftfederung - zu wenig Luft im System",
+  "en": "Air suspension air mass too low"
+ },
+ {
+  "id": "c-dtcmfr4-20",
+  "de": "Ablassventil der Luftfederung",
+  "en": "Air suspension exhaust solenoid valve"
+ },
+ {
+  "id": "c-dtcmfr4-21",
+  "de": "Taste Luftfederung senken",
+  "en": "Air suspension lower button"
+ },
+ {
+  "id": "c-dtcmfr4-22",
+  "de": "Schnellfüllventil der Luftfederung",
+  "en": "Air suspension quick fill valve"
+ },
+ {
+  "id": "c-dtcmfr4-23",
+  "de": "Taste Luftfederung anheben",
+  "en": "Air suspension raise button"
+ },
+ {
+  "id": "c-dtcmfr4-24",
+  "de": "Umschaltventil %1 der Luftfederung",
+  "en": "Air suspension reversing valve %1"
+ },
+ {
+  "id": "c-dtcmfr4-25",
+  "de": "Luftfederungssystem",
+  "en": "Air suspension system"
+ },
+ {
+  "id": "c-dtcmfr4-26",
+  "de": "Entlüftungssteuerung der Luftfederung",
+  "en": "Air suspension vent control"
+ },
+ {
+  "id": "c-dtcmfr4-27",
+  "de": "Ungleiches Luft-Kraftstoff-Gemisch zwischen den Zylindern",
+  "en": "Air-fuel ratio imbalance between cylinders"
+ },
+ {
+  "id": "c-dtcmfr4-28",
+  "de": "Airbag-Steuergerät - interner Fehler",
+  "en": "Airbag control unit internal fault"
+ },
+ {
+  "id": "c-dtcmfr4-29",
+  "de": "Masseverbindung des Airbagsystems",
+  "en": "Airbag system ground connection"
+ },
+ {
+  "id": "c-dtcmfr4-30",
+  "de": "Entlüftungsdruck der Allradkupplung",
+  "en": "All-wheel drive clutch bleeding pressure"
+ },
+ {
+  "id": "c-dtcmfr4-31",
+  "de": "Verkabelung der Allradsteuerung",
+  "en": "All-wheel drive control system wiring"
+ },
+ {
+  "id": "c-dtcmfr4-32",
+  "de": "Drehmoment des Allradantriebs",
+  "en": "All-wheel drive torque"
+ },
+ {
+  "id": "c-dtcmfr4-33",
+  "de": "Außentemperatursensor %1",
+  "en": "Ambient air temperature sensor %1"
+ },
+ {
+  "id": "c-dtcmfr4-34",
+  "de": "Umgebungslichtsensor",
+  "en": "Ambient light sensor"
+ },
+ {
+  "id": "c-dtcmfr4-35",
+  "de": "Ambientebeleuchtung",
+  "en": "Ambient lighting"
+ },
+ {
+  "id": "c-dtcmfr4-36",
+  "de": "Antennenmasse",
+  "en": "Antenna ground"
+ },
+ {
+  "id": "c-dtcmfr4-37",
+  "de": "Automatischer Notruf gesperrt",
+  "en": "Automatic emergency call locked"
+ },
+ {
+  "id": "c-dtcmfr4-38",
+  "de": "Automatischer Wiederstart dauert zu lange",
+  "en": "Automatic restart takes too long"
+ },
+ {
+  "id": "c-dtcmfr4-39",
+  "de": "Zusatzbatterie",
+  "en": "Auxiliary battery"
+ },
+ {
+  "id": "c-dtcmfr4-40",
+  "de": "Achssperrsystem",
+  "en": "Axle lock system"
+ },
+ {
+  "id": "c-dtcmfr4-41",
+  "de": "Spannung der Pufferbatterie",
+  "en": "Backup battery voltage"
+ },
+ {
+  "id": "c-dtcmfr4-42",
+  "de": "Stromkreis der Notversorgung",
+  "en": "Backup power supply circuit"
+ },
+ {
+  "id": "c-dtcmfr4-43",
+  "de": "Bank %1 ungleiches Luft-Kraftstoff-Gemisch (Direkteinspritzung)",
+  "en": "Bank %1 air-fuel ratio imbalance (direct injection)"
+ },
+ {
+  "id": "c-dtcmfr4-44",
+  "de": "Ladestandsanzeige der Batterie",
+  "en": "Battery charge indicator"
+ },
+ {
+  "id": "c-dtcmfr4-45",
+  "de": "Ladegerät %1 Funktion eingeschränkt",
+  "en": "Battery charger %1 function restricted"
+ },
+ {
+  "id": "c-dtcmfr4-46",
+  "de": "Ladegerät Kühlmitteltemperatur am Eintritt",
+  "en": "Battery charger coolant inlet temperature"
+ },
+ {
+  "id": "c-dtcmfr4-47",
+  "de": "Ladegerät Modul %1",
+  "en": "Battery charger module %1"
+ },
+ {
+  "id": "c-dtcmfr4-48",
+  "de": "Batterieklemme",
+  "en": "Battery terminal clamp"
+ },
+ {
+  "id": "c-dtcmfr4-49",
+  "de": "Botschaft des Karosseriesteuergeräts fehlt",
+  "en": "Body control module message missing"
+ },
+ {
+  "id": "c-dtcmfr4-50",
+  "de": "Botschaft des Bremskraftverstärkers fehlt",
+  "en": "Brake booster message missing"
+ },
+ {
+  "id": "c-dtcmfr4-51",
+  "de": "Pumpenmotor des Bremskraftverstärkers läuft zu lange",
+  "en": "Brake booster pump motor runs too long"
+ },
+ {
+  "id": "c-dtcmfr4-52",
+  "de": "Bremssattel",
+  "en": "Brake calliper"
+ },
+ {
+  "id": "c-dtcmfr4-53",
+  "de": "Einbremsmodus der Bremsbeläge aktiv",
+  "en": "Brake pad bedding mode active"
+ },
+ {
+  "id": "c-dtcmfr4-54",
+  "de": "Lastschalter am Bremspedal",
+  "en": "Brake pedal load switch"
+ },
+ {
+  "id": "c-dtcmfr4-55",
+  "de": "Botschaft zur Bremspedalstellung fehlt",
+  "en": "Brake pedal position message missing"
+ },
+ {
+  "id": "c-dtcmfr4-56",
+  "de": "Undichtigkeit am Bremsdruckspeicher",
+  "en": "Brake pressure accumulator leak"
+ },
+ {
+  "id": "c-dtcmfr4-57",
+  "de": "Kalibrierung des Bremsdrucksensors",
+  "en": "Brake pressure sensor calibration"
+ },
+ {
+  "id": "c-dtcmfr4-58",
+  "de": "Bremslichtschalter und Sensorsignal",
+  "en": "Brake switch and sensor signal"
+ },
+ {
+  "id": "c-dtcmfr4-59",
+  "de": "CAN-Bus (FD-CAN10)",
+  "en": "CAN bus (FD-CAN10)"
+ },
+ {
+  "id": "c-dtcmfr4-60",
+  "de": "CAN-Bus (FD-CAN3)",
+  "en": "CAN bus (FD-CAN3)"
+ },
+ {
+  "id": "c-dtcmfr4-61",
+  "de": "CAN-Kommunikation",
+  "en": "CAN communication"
+ },
+ {
+  "id": "c-dtcmfr4-62",
+  "de": "CVT-Rubbeln (Drehmomentwandler prüfen)",
+  "en": "CVT judder (check the torque converter)"
+ },
+ {
+  "id": "c-dtcmfr4-63",
+  "de": "CVT-Rubbeln (Kupplung des Zusatzgetriebes)",
+  "en": "CVT judder (clutch of the auxiliary gearbox)"
+ },
+ {
+  "id": "c-dtcmfr4-64",
+  "de": "CVT Druck im Parkbereich nicht angelernt",
+  "en": "CVT park range pressure not learned"
+ },
+ {
+  "id": "c-dtcmfr4-65",
+  "de": "Steuergerät der Kameraabdeckung",
+  "en": "Camera cover control unit"
+ },
+ {
+  "id": "c-dtcmfr4-66",
+  "de": "Bildsignalleitung der Kamera",
+  "en": "Camera image signal line"
+ },
+ {
+  "id": "c-dtcmfr4-67",
+  "de": "Videoverbindung der Kamera (LVDS)",
+  "en": "Camera video connection (LVDS)"
+ },
+ {
+  "id": "c-dtcmfr4-68",
+  "de": "Nockenwellenversteller Ausgang B Zylinder %1",
+  "en": "Camshaft adjuster outlet B cylinder %1"
+ },
+ {
+  "id": "c-dtcmfr4-69",
+  "de": "Katalysatorschutz Bank %1",
+  "en": "Catalyst protection bank %1"
+ },
+ {
+  "id": "c-dtcmfr4-70",
+  "de": "Modul des Katalysatortemperatursensors",
+  "en": "Catalyst temperature sensor module"
+ },
+ {
+  "id": "c-dtcmfr4-71",
+  "de": "Motoren der Zentralverriegelung",
+  "en": "Central locking motors"
+ },
+ {
+  "id": "c-dtcmfr4-72",
+  "de": "Ladebuchse %1 LED-Modul",
+  "en": "Charge port %1 LED module"
+ },
+ {
+  "id": "c-dtcmfr4-73",
+  "de": "Ladebuchse %1 Temperatursensor",
+  "en": "Charge port %1 temperature sensor"
+ },
+ {
+  "id": "c-dtcmfr4-74",
+  "de": "Kommunikation der Ladebuchse",
+  "en": "Charge port communication"
+ },
+ {
+  "id": "c-dtcmfr4-75",
+  "de": "Ladeklappe %1 Stellmotor",
+  "en": "Charge port door %1 actuator"
+ },
+ {
+  "id": "c-dtcmfr4-76",
+  "de": "Ladeklappe %1 Beleuchtung",
+  "en": "Charge port door %1 light"
+ },
+ {
+  "id": "c-dtcmfr4-77",
+  "de": "Ladeklappe %1 Verriegelung",
+  "en": "Charge port door %1 lock"
+ },
+ {
+  "id": "c-dtcmfr4-78",
+  "de": "Steckererkennung (Proximity) an der Ladebuchse",
+  "en": "Charge port proximity line"
+ },
+ {
+  "id": "c-dtcmfr4-79",
+  "de": "Temperatur der Ladestatusanzeige",
+  "en": "Charge status indicator temperature"
+ },
+ {
+  "id": "c-dtcmfr4-80",
+  "de": "Ladestecker in Ladebuchse %1",
+  "en": "Charging plug in charge port %1"
+ },
+ {
+  "id": "c-dtcmfr4-81",
+  "de": "Signal der Ladestation",
+  "en": "Charging station signal"
+ },
+ {
+  "id": "c-dtcmfr4-82",
+  "de": "Kontrollleuchte der Kindersicherung",
+  "en": "Child lock indicator lamp"
+ },
+ {
+  "id": "c-dtcmfr4-83",
+  "de": "Kupplung %1 Funktion eingeschränkt",
+  "en": "Clutch %1 function restricted"
+ },
+ {
+  "id": "c-dtcmfr4-84",
+  "de": "Cockpit-Zentralrechner",
+  "en": "Cockpit domain controller"
+ },
+ {
+  "id": "c-dtcmfr4-85",
+  "de": "Botschaft der Kollisionsvermeidung unplausibel",
+  "en": "Collision avoidance message implausible"
+ },
+ {
+  "id": "c-dtcmfr4-86",
+  "de": "Komponentenschutz nicht angelernt",
+  "en": "Component protection key not set up"
+ },
+ {
+  "id": "c-dtcmfr4-87",
+  "de": "Konfigurationsbotschaft fehlt",
+  "en": "Configuration message missing"
+ },
+ {
+  "id": "c-dtcmfr4-88",
+  "de": "Inbetriebnahme des Steuergeräts nicht abgeschlossen",
+  "en": "Control unit commissioning not completed"
+ },
+ {
+  "id": "c-dtcmfr4-89",
+  "de": "Konfiguration des Steuergeräts nicht abgeschlossen",
+  "en": "Control unit configuration not completed"
+ },
+ {
+  "id": "c-dtcmfr4-90",
+  "de": "Lüfter %1 des Steuergeräts",
+  "en": "Control unit fan %1"
+ },
+ {
+  "id": "c-dtcmfr4-91",
+  "de": "Steuergerät im Ersatzbetrieb",
+  "en": "Control unit in backup mode"
+ },
+ {
+  "id": "c-dtcmfr4-92",
+  "de": "Steuergerät im Notlauf",
+  "en": "Control unit in limp home mode"
+ },
+ {
+  "id": "c-dtcmfr4-93",
+  "de": "Interne Kommunikation des Steuergeräts",
+  "en": "Control unit internal communication"
+ },
+ {
+  "id": "c-dtcmfr4-94",
+  "de": "Steuergerät verriegelt",
+  "en": "Control unit locked"
+ },
+ {
+  "id": "c-dtcmfr4-95",
+  "de": "Steuergerät nicht verriegelt",
+  "en": "Control unit not locked"
+ },
+ {
+  "id": "c-dtcmfr4-96",
+  "de": "Manipulation der Steuergerätesoftware erkannt",
+  "en": "Control unit software tampering detected"
+ },
+ {
+  "id": "c-dtcmfr4-97",
+  "de": "Temperatur des Steuergeräts",
+  "en": "Control unit temperature"
+ },
+ {
+  "id": "c-dtcmfr4-98",
+  "de": "Überwachungsschaltung (Watchdog) des Steuergeräts",
+  "en": "Control unit watchdog"
+ },
+ {
+  "id": "c-dtcmfr4-99",
+  "de": "Kühlmittel-Umwälzpumpe",
+  "en": "Coolant circulation pump"
+ },
+ {
+  "id": "c-dtcmfr4-100",
+  "de": "Kühlmittel-Umwälzpumpe Versorgungsspannung",
+  "en": "Coolant circulation pump supply voltage"
+ },
+ {
+  "id": "c-dtcmfr4-101",
+  "de": "Ausrichtung des Eckradars",
+  "en": "Corner radar alignment"
+ },
+ {
+  "id": "c-dtcmfr4-102",
+  "de": "Ansteuerung der Einstiegsbeleuchtung",
+  "en": "Courtesy lamp control"
+ },
+ {
+  "id": "c-dtcmfr4-103",
+  "de": "Anlernen des Kurbelwellensensors",
+  "en": "Crankshaft position sensor learning"
+ },
+ {
+  "id": "c-dtcmfr4-104",
+  "de": "Abschaltung nach Unfall ausgelöst",
+  "en": "Crash shut-off triggered"
+ },
+ {
+  "id": "c-dtcmfr4-105",
+  "de": "Zylinder %1 Steuerung der Wiederzuschaltung",
+  "en": "Cylinder %1 reactivation control"
+ },
+ {
+  "id": "c-dtcmfr4-106",
+  "de": "Überhitzungsschutz des Zylinderkopfs aktiv",
+  "en": "Cylinder head overheating protection active"
+ },
+ {
+  "id": "c-dtcmfr4-107",
+  "de": "Zylinderkopftemperatur",
+  "en": "Cylinder head temperature"
+ },
+ {
+  "id": "c-dtcmfr4-108",
+  "de": "Zylinder wegen Aussetzern abgeschaltet",
+  "en": "Cylinder switched off because of misfire"
+ },
+ {
+  "id": "c-dtcmfr4-109",
+  "de": "Gleichstrom-Ladestation nicht kompatibel",
+  "en": "DC charging station incompatible"
+ },
+ {
+  "id": "c-dtcmfr4-110",
+  "de": "Gleichstrom-Ladestation nicht aktiv",
+  "en": "DC charging station not active"
+ },
+ {
+  "id": "c-dtcmfr4-111",
+  "de": "Zwischenkreiskondensator nicht entladen",
+  "en": "DC link capacitor not discharged"
+ },
+ {
+  "id": "c-dtcmfr4-112",
+  "de": "DC/DC-Wandler interne Spannungsversorgung",
+  "en": "DC/DC converter internal power supply"
+ },
+ {
+  "id": "c-dtcmfr4-113",
+  "de": "Differenzdrucksensor des Dieselpartikelfilters",
+  "en": "Diesel particulate filter differential pressure sensor"
+ },
+ {
+  "id": "c-dtcmfr4-114",
+  "de": "Digitaler Audiobus (A2B)",
+  "en": "Digital audio bus (A2B)"
+ },
+ {
+  "id": "c-dtcmfr4-115",
+  "de": "Steuerung des digitalen Scheinwerferlichts",
+  "en": "Digital headlamp light control"
+ },
+ {
+  "id": "c-dtcmfr4-116",
+  "de": "Sensoren des Moduls für den digitalen Schlüssel",
+  "en": "Digital key module sensors"
+ },
+ {
+  "id": "c-dtcmfr4-117",
+  "de": "Sicherheitscode-Botschaft des digitalen Schlüssels fehlt",
+  "en": "Digital key security code message missing"
+ },
+ {
+  "id": "c-dtcmfr4-118",
+  "de": "Kraftstoffversorgung der Direkteinspritzung",
+  "en": "Direct injection fuel delivery"
+ },
+ {
+  "id": "c-dtcmfr4-119",
+  "de": "Anzeigeeinheit %1 Mechanik",
+  "en": "Display unit %1 mechanism"
+ },
+ {
+  "id": "c-dtcmfr4-120",
+  "de": "Anzeigeeinheit %1 Berührungsrückmeldung",
+  "en": "Display unit %1 touch feedback"
+ },
+ {
+  "id": "c-dtcmfr4-121",
+  "de": "Türkontaktschalter",
+  "en": "Door ajar switch"
+ },
+ {
+  "id": "c-dtcmfr4-122",
+  "de": "Anforderungstaste am Türgriff %1",
+  "en": "Door handle request switch %1"
+ },
+ {
+  "id": "c-dtcmfr4-123",
+  "de": "Verriegelung aller Türen",
+  "en": "Door lock control for all doors"
+ },
+ {
+  "id": "c-dtcmfr4-124",
+  "de": "Schalter Türverriegelung",
+  "en": "Door lock/unlock switch"
+ },
+ {
+  "id": "c-dtcmfr4-125",
+  "de": "Entriegelung aller Türen",
+  "en": "Door unlock control for all doors"
+ },
+ {
+  "id": "c-dtcmfr4-126",
+  "de": "Ausgang Entschärfen beim Entriegeln der Tür",
+  "en": "Door unlock disarm output"
+ },
+ {
+  "id": "c-dtcmfr4-127",
+  "de": "Stromkreis Ablassventil des Fahrerairbags",
+  "en": "Driver airbag release valve circuit"
+ },
+ {
+  "id": "c-dtcmfr4-128",
+  "de": "Assistenzsensor hinter der Windschutzscheibe",
+  "en": "Driver assistance sensor behind the windscreen"
+ },
+ {
+  "id": "c-dtcmfr4-129",
+  "de": "Temperatur eines Assistenzsensors",
+  "en": "Driver assistance sensor temperature"
+ },
+ {
+  "id": "c-dtcmfr4-130",
+  "de": "Schalter der Fahrertür",
+  "en": "Driver door switch"
+ },
+ {
+  "id": "c-dtcmfr4-131",
+  "de": "Modul zur Anwesenheitserkennung des Fahrers",
+  "en": "Driver presence detection module"
+ },
+ {
+  "id": "c-dtcmfr4-132",
+  "de": "Fahrerseitiger Airbagkreis Widerstand",
+  "en": "Driver side airbag circuit resistance"
+ },
+ {
+  "id": "c-dtcmfr4-133",
+  "de": "Modul des Doppelkupplungsgetriebes",
+  "en": "Dual clutch transmission module"
+ },
+ {
+  "id": "c-dtcmfr4-134",
+  "de": "Tankentlüftungssystem",
+  "en": "EVAP system"
+ },
+ {
+  "id": "c-dtcmfr4-135",
+  "de": "Schlauch der Tankentlüftung hinter dem Regenerierventil",
+  "en": "EVAP system hose downstream of the purge valve"
+ },
+ {
+  "id": "c-dtcmfr4-136",
+  "de": "Tankentlüftungssystem großes Leck erkannt",
+  "en": "EVAP system large leak detected"
+ },
+ {
+  "id": "c-dtcmfr4-137",
+  "de": "Stromkreis %1 des elektrischen Zuheizers",
+  "en": "Electric auxiliary heater circuit %1"
+ },
+ {
+  "id": "c-dtcmfr4-138",
+  "de": "Motorstellung der elektrischen Parkbremse",
+  "en": "Electric parking brake motor position"
+ },
+ {
+  "id": "c-dtcmfr4-139",
+  "de": "Status der elektrischen Parkbremse unplausibel",
+  "en": "Electric parking brake status implausible"
+ },
+ {
+  "id": "c-dtcmfr4-140",
+  "de": "Leck im Kreis des elektronischen Bremskraftverstärkers",
+  "en": "Electronic brake booster circuit leak"
+ },
+ {
+  "id": "c-dtcmfr4-141",
+  "de": "Fehler der elektronischen Drosselklappe an das Getriebe gemeldet",
+  "en": "Electronic throttle fault reported to the transmission"
+ },
+ {
+  "id": "c-dtcmfr4-142",
+  "de": "Versorgung des Drosselklappenmotors",
+  "en": "Electronic throttle motor supply"
+ },
+ {
+  "id": "c-dtcmfr4-143",
+  "de": "Modul für Notfallwarnungen",
+  "en": "Emergency alert module"
+ },
+ {
+  "id": "c-dtcmfr4-144",
+  "de": "Nothalteassistent",
+  "en": "Emergency assist"
+ },
+ {
+  "id": "c-dtcmfr4-145",
+  "de": "Notruftaste",
+  "en": "Emergency call button"
+ },
+ {
+  "id": "c-dtcmfr4-146",
+  "de": "Notrufmodul findet kein Mobilfunknetz",
+  "en": "Emergency call module finds no mobile network"
+ },
+ {
+  "id": "c-dtcmfr4-147",
+  "de": "Notrufmodul im Flugmodus",
+  "en": "Emergency call module in flight mode"
+ },
+ {
+  "id": "c-dtcmfr4-148",
+  "de": "Software des Notrufmoduls",
+  "en": "Emergency call module software"
+ },
+ {
+  "id": "c-dtcmfr4-149",
+  "de": "Geräusch an Kurbelwellenlagern oder Kolben erkannt",
+  "en": "Engine bearing or piston noise detected"
+ },
+ {
+  "id": "c-dtcmfr4-150",
+  "de": "Motorsteuergerät interner Fehler %1",
+  "en": "Engine control unit internal fault %1"
+ },
+ {
+  "id": "c-dtcmfr4-151",
+  "de": "Ausgangstreiber des Motorsteuergeräts",
+  "en": "Engine control unit output driver"
+ },
+ {
+  "id": "c-dtcmfr4-152",
+  "de": "Pin-Codierung des Motorsteuergeräts",
+  "en": "Engine control unit pin coding"
+ },
+ {
+  "id": "c-dtcmfr4-153",
+  "de": "Drosselklappenüberwachung im Motorsteuergerät",
+  "en": "Engine control unit throttle monitoring"
+ },
+ {
+  "id": "c-dtcmfr4-154",
+  "de": "Kühlmittelstand des Motors",
+  "en": "Engine coolant level"
+ },
+ {
+  "id": "c-dtcmfr4-155",
+  "de": "Kühlmitteltemperatur des Motors",
+  "en": "Engine coolant temperature"
+ },
+ {
+  "id": "c-dtcmfr4-156",
+  "de": "Botschaft des Motorhaubenschalters fehlt",
+  "en": "Engine hood switch message missing"
+ },
+ {
+  "id": "c-dtcmfr4-157",
+  "de": "Steuergerät der Motorlager",
+  "en": "Engine mount control module"
+ },
+ {
+  "id": "c-dtcmfr4-158",
+  "de": "Zeitgeber bei abgestelltem Motor",
+  "en": "Engine off timer"
+ },
+ {
+  "id": "c-dtcmfr4-159",
+  "de": "Motordrehzahl im automatischen Stopp über dem Sollwert (Hybrid)",
+  "en": "Engine speed above target during automatic stop (hybrid)"
+ },
+ {
+  "id": "c-dtcmfr4-160",
+  "de": "Startbedingungen des Aufbauhersteller-Moduls nicht erfüllt",
+  "en": "Engine start conditions of the body builder module not met"
+ },
+ {
+  "id": "c-dtcmfr4-161",
+  "de": "Botschaft zum Motordrehmoment",
+  "en": "Engine torque message"
+ },
+ {
+  "id": "c-dtcmfr4-162",
+  "de": "Ethanolsensor",
+  "en": "Ethanol sensor"
+ },
+ {
+  "id": "c-dtcmfr4-163",
+  "de": "Ethernet-Datenbus am Gateway",
+  "en": "Ethernet data bus at the gateway"
+ },
+ {
+  "id": "c-dtcmfr4-164",
+  "de": "Stellungssensor der Abgasklappe",
+  "en": "Exhaust flap position sensor"
+ },
+ {
+  "id": "c-dtcmfr4-165",
+  "de": "Druckleitung im Abgassystem",
+  "en": "Exhaust pressure line"
+ },
+ {
+  "id": "c-dtcmfr4-166",
+  "de": "Fehler vom Bremssystem gemeldet",
+  "en": "Fault reported by the brake control system"
+ },
+ {
+  "id": "c-dtcmfr4-167",
+  "de": "Fehler von der Motor- oder Hybridsteuerung gemeldet",
+  "en": "Fault reported by the engine or hybrid control"
+ },
+ {
+  "id": "c-dtcmfr4-168",
+  "de": "Fehler von der elektrischen Lenkung (Steer-by-Wire) gemeldet",
+  "en": "Fault reported by the steer-by-wire system"
+ },
+ {
+  "id": "c-dtcmfr4-169",
+  "de": "Fehler von der Getriebesteuerung gemeldet",
+  "en": "Fault reported by the transmission control"
+ },
+ {
+  "id": "c-dtcmfr4-170",
+  "de": "Fehler im Motorsteuergerät %1 gespeichert",
+  "en": "Fault stored in engine control unit %1"
+ },
+ {
+  "id": "c-dtcmfr4-171",
+  "de": "Fehler im ABS-Steuergerät gespeichert",
+  "en": "Fault stored in the ABS unit"
+ },
+ {
+  "id": "c-dtcmfr4-172",
+  "de": "Fehler im AdBlue-Dosiersteuergerät gespeichert",
+  "en": "Fault stored in the AdBlue dosing control unit"
+ },
+ {
+  "id": "c-dtcmfr4-173",
+  "de": "Fehler im Modul der Sitzbelegungserkennung gespeichert",
+  "en": "Fault stored in the occupant classification module"
+ },
+ {
+  "id": "c-dtcmfr4-174",
+  "de": "Fingerabdruckmodul nicht angelernt",
+  "en": "Fingerprint module not taught in"
+ },
+ {
+  "id": "c-dtcmfr4-175",
+  "de": "Synchronisation des FlexRay-Datenbusses",
+  "en": "FlexRay data bus synchronisation"
+ },
+ {
+  "id": "c-dtcmfr4-176",
+  "de": "Fahrzeughöhe an der Vorderachse",
+  "en": "Front axle ride height"
+ },
+ {
+  "id": "c-dtcmfr4-177",
+  "de": "Kalibrierung der Frontkamera",
+  "en": "Front camera calibration"
+ },
+ {
+  "id": "c-dtcmfr4-178",
+  "de": "Sensor am vorderen Türgriff",
+  "en": "Front door handle sensor"
+ },
+ {
+  "id": "c-dtcmfr4-179",
+  "de": "Kalibrierung des Frontradars",
+  "en": "Front radar sensor calibration"
+ },
+ {
+  "id": "c-dtcmfr4-180",
+  "de": "Stromkreis Gurtstraffer vorne",
+  "en": "Front seat belt pretensioner circuit"
+ },
+ {
+  "id": "c-dtcmfr4-181",
+  "de": "Erkennung des Vordersitzes",
+  "en": "Front seat identification"
+ },
+ {
+  "id": "c-dtcmfr4-182",
+  "de": "Richtungsventil des vorderen Stabilisators",
+  "en": "Front stabiliser bar direction valve"
+ },
+ {
+  "id": "c-dtcmfr4-183",
+  "de": "Kühlmittelpumpe des Brennstoffzellenstapels",
+  "en": "Fuel cell stack coolant pump"
+ },
+ {
+  "id": "c-dtcmfr4-184",
+  "de": "Botschaft zum Tankfüllstand fehlt",
+  "en": "Fuel level message missing"
+ },
+ {
+  "id": "c-dtcmfr4-185",
+  "de": "Relais der Kraftstoffpumpe",
+  "en": "Fuel pump relay"
+ },
+ {
+  "id": "c-dtcmfr4-186",
+  "de": "Botschaft des Kraftstoffsystems fehlt oder unplausibel",
+  "en": "Fuel system message missing or implausible"
+ },
+ {
+  "id": "c-dtcmfr4-187",
+  "de": "Druckregelung des Kraftstofftanks (Hybrid)",
+  "en": "Fuel tank pressure control system (hybrid)"
+ },
+ {
+  "id": "c-dtcmfr4-188",
+  "de": "Saugstrahlpumpe im Kraftstofftank",
+  "en": "Fuel tank suction jet pump"
+ },
+ {
+  "id": "c-dtcmfr4-189",
+  "de": "Unterdruck im Tank kann nicht abgebaut werden",
+  "en": "Fuel tank vacuum cannot be relieved"
+ },
+ {
+  "id": "c-dtcmfr4-190",
+  "de": "Funktion wegen hoher Temperatur eingeschränkt",
+  "en": "Function restricted because of high temperature"
+ },
+ {
+  "id": "c-dtcmfr4-191",
+  "de": "Funktion durch Kommunikationsstörung eingeschränkt",
+  "en": "Function restricted by a communication fault"
+ },
+ {
+  "id": "c-dtcmfr4-192",
+  "de": "Funktion durch unplausible Botschaft eingeschränkt",
+  "en": "Function restricted by an implausible message"
+ },
+ {
+  "id": "c-dtcmfr4-193",
+  "de": "Steuerung des geschalteten Parksignals",
+  "en": "Gated park signal control"
+ },
+ {
+  "id": "c-dtcmfr4-194",
+  "de": "Gangpositionsschalter %1",
+  "en": "Gear position switch %1"
+ },
+ {
+  "id": "c-dtcmfr4-195",
+  "de": "Gangerkennungssensor",
+  "en": "Gear recognition sensor"
+ },
+ {
+  "id": "c-dtcmfr4-196",
+  "de": "Reglerdrucksensor (Governor)",
+  "en": "Governor pressure sensor"
+ },
+ {
+  "id": "c-dtcmfr4-197",
+  "de": "Klimaanlage Luftmengenklappe",
+  "en": "HVAC air flow door"
+ },
+ {
+  "id": "c-dtcmfr4-198",
+  "de": "Klimaanlage Stellweg der Temperaturklappe zu klein",
+  "en": "HVAC air mix door travel too small"
+ },
+ {
+  "id": "c-dtcmfr4-199",
+  "de": "Klimaanlage Referenzlauf der Stellmotoren",
+  "en": "HVAC door motor reference run"
+ },
+ {
+  "id": "c-dtcmfr4-200",
+  "de": "Klimaanlage Frischluftklappe",
+  "en": "HVAC fresh air door"
+ },
+ {
+  "id": "c-dtcmfr4-201",
+  "de": "Klimaanlage Regler des vorderen Gebläses",
+  "en": "HVAC front blower controller"
+ },
+ {
+  "id": "c-dtcmfr4-202",
+  "de": "Klimaanlage Motor indirekte Belüftung Mitte links",
+  "en": "HVAC left centre indirect vent motor"
+ },
+ {
+  "id": "c-dtcmfr4-203",
+  "de": "Klimaanlage Regler %1 des hinteren Gebläses",
+  "en": "HVAC rear blower %1 controller"
+ },
+ {
+  "id": "c-dtcmfr4-204",
+  "de": "Klimaanlage Ausströmtemperatursensor hinten",
+  "en": "HVAC rear outlet temperature sensor"
+ },
+ {
+  "id": "c-dtcmfr4-205",
+  "de": "Klimaanlage Umluftklappe hinten",
+  "en": "HVAC rear recirculation door"
+ },
+ {
+  "id": "c-dtcmfr4-206",
+  "de": "Klimaanlage Temperaturregelung hinten",
+  "en": "HVAC rear temperature control"
+ },
+ {
+  "id": "c-dtcmfr4-207",
+  "de": "Masseverbindung des Steuergeräts der Handerkennung",
+  "en": "Hand detection control unit ground connection"
+ },
+ {
+  "id": "c-dtcmfr4-208",
+  "de": "Neigungsverstellung der Kopfstütze",
+  "en": "Head restraint tilt adjustment"
+ },
+ {
+  "id": "c-dtcmfr4-209",
+  "de": "Schalter Neigung der Kopfstütze",
+  "en": "Head restraint tilt switch"
+ },
+ {
+  "id": "c-dtcmfr4-210",
+  "de": "Signaturlicht des Scheinwerfers",
+  "en": "Headlamp signature light"
+ },
+ {
+  "id": "c-dtcmfr4-211",
+  "de": "Motor der elektrischen Hochdruck-Ölpumpe außer Kontrolle",
+  "en": "High pressure electric oil pump motor out of control"
+ },
+ {
+  "id": "c-dtcmfr4-212",
+  "de": "Positionssensor am Motor der elektrischen Hochdruck-Ölpumpe",
+  "en": "High pressure electric oil pump motor position sensor"
+ },
+ {
+  "id": "c-dtcmfr4-213",
+  "de": "Hochvolt-Gleichspannung außerhalb des Bereichs",
+  "en": "High voltage DC voltage out of range"
+ },
+ {
+  "id": "c-dtcmfr4-214",
+  "de": "Trennzünder der Hochvoltbatterie ausgelöst",
+  "en": "High voltage battery disconnect igniter fired"
+ },
+ {
+  "id": "c-dtcmfr4-215",
+  "de": "Steuergerät der Hochvoltbatterieheizung",
+  "en": "High voltage battery heater control module"
+ },
+ {
+  "id": "c-dtcmfr4-216",
+  "de": "Relais der Hochvoltbatterieheizung",
+  "en": "High voltage battery heater relay"
+ },
+ {
+  "id": "c-dtcmfr4-217",
+  "de": "Überladung der Hochvoltbatterie erkannt",
+  "en": "High voltage battery overcharge detected"
+ },
+ {
+  "id": "c-dtcmfr4-218",
+  "de": "Sensor der Hochvoltbatterie",
+  "en": "High voltage battery sensor"
+ },
+ {
+  "id": "c-dtcmfr4-219",
+  "de": "Gesamtspannung der Hochvoltbatterie",
+  "en": "High voltage battery total voltage"
+ },
+ {
+  "id": "c-dtcmfr4-220",
+  "de": "Überstrom im Hochvolt-Ladesystem",
+  "en": "High voltage charging system overcurrent"
+ },
+ {
+  "id": "c-dtcmfr4-221",
+  "de": "Kurzschluss im Hochvoltkreis beim Vorladen",
+  "en": "High voltage circuit short during pre-charge"
+ },
+ {
+  "id": "c-dtcmfr4-222",
+  "de": "Hochvoltschütz klemmt",
+  "en": "High voltage contactor stuck"
+ },
+ {
+  "id": "c-dtcmfr4-223",
+  "de": "Hochvoltheizung",
+  "en": "High voltage heater"
+ },
+ {
+  "id": "c-dtcmfr4-224",
+  "de": "Steuergerät der Hochvoltheizung",
+  "en": "High voltage heater control module"
+ },
+ {
+  "id": "c-dtcmfr4-225",
+  "de": "Hochvoltsystem: Unfall im Stillstand erkannt",
+  "en": "High voltage system: crash detected at standstill"
+ },
+ {
+  "id": "c-dtcmfr4-226",
+  "de": "Dritte Bremsleuchte",
+  "en": "High-mounted brake lamp"
+ },
+ {
+  "id": "c-dtcmfr4-227",
+  "de": "Spannung des Hybridbatteriesystems",
+  "en": "Hybrid battery system voltage"
+ },
+ {
+  "id": "c-dtcmfr4-228",
+  "de": "Motorkupplungssystem des Hybridantriebs",
+  "en": "Hybrid engine clutch system"
+ },
+ {
+  "id": "c-dtcmfr4-229",
+  "de": "Hybrid-/EV-Batterie Unterschied der Zellspannungen",
+  "en": "Hybrid/EV battery cell voltage variation"
+ },
+ {
+  "id": "c-dtcmfr4-230",
+  "de": "Hybrid-/EV-Batterie Modultemperatursensor",
+  "en": "Hybrid/EV battery module temperature sensor"
+ },
+ {
+  "id": "c-dtcmfr4-231",
+  "de": "Hybrid-/EV-Batterie Temperatursensor",
+  "en": "Hybrid/EV battery temperature sensor"
+ },
+ {
+  "id": "c-dtcmfr4-232",
+  "de": "Motorrelais %1 des hydraulischen Bremskraftverstärkers",
+  "en": "Hydraulic brake booster motor relay %1"
+ },
+ {
+  "id": "c-dtcmfr4-233",
+  "de": "Magnetventil des Hydrauliklüfters",
+  "en": "Hydraulic fan solenoid valve"
+ },
+ {
+  "id": "c-dtcmfr4-234",
+  "de": "Zylindererkennung des Zündmoduls",
+  "en": "Ignition module cylinder identification"
+ },
+ {
+  "id": "c-dtcmfr4-235",
+  "de": "Zündungsrelais %1",
+  "en": "Ignition relay %1"
+ },
+ {
+  "id": "c-dtcmfr4-236",
+  "de": "Eingang Zündung Betrieb/Start",
+  "en": "Ignition run/start input"
+ },
+ {
+  "id": "c-dtcmfr4-237",
+  "de": "Botschaft zum Zündungsstatus unplausibel",
+  "en": "Ignition status message implausible"
+ },
+ {
+  "id": "c-dtcmfr4-238",
+  "de": "Botschaft zum Zündungsstatus fehlt",
+  "en": "Ignition status message missing"
+ },
+ {
+  "id": "c-dtcmfr4-239",
+  "de": "Botschaft des Zündschalters fehlt oder unplausibel",
+  "en": "Ignition switch message missing or implausible"
+ },
+ {
+  "id": "c-dtcmfr4-240",
+  "de": "Manipulationsschalter am Zündschloss",
+  "en": "Ignition tamper switch"
+ },
+ {
+  "id": "c-dtcmfr4-241",
+  "de": "Einstellung des Zündzeitpunkts",
+  "en": "Ignition timing adjustment"
+ },
+ {
+  "id": "c-dtcmfr4-242",
+  "de": "Taste für Sofortladen",
+  "en": "Immediate charging button"
+ },
+ {
+  "id": "c-dtcmfr4-243",
+  "de": "Unplausibler Eingriff der Stabilitätskontrolle",
+  "en": "Implausible control by the stability control"
+ },
+ {
+  "id": "c-dtcmfr4-244",
+  "de": "Kommunikation mit dem induktiven Kennungschip",
+  "en": "Inductive signature chip communication"
+ },
+ {
+  "id": "c-dtcmfr4-245",
+  "de": "Android-Modul des Infotainments",
+  "en": "Infotainment Android module"
+ },
+ {
+  "id": "c-dtcmfr4-246",
+  "de": "Anwendungsserver %1 des Infotainments",
+  "en": "Infotainment application server %1"
+ },
+ {
+  "id": "c-dtcmfr4-247",
+  "de": "Videoleitung des Infotainment-Steuergeräts",
+  "en": "Infotainment control unit video line"
+ },
+ {
+  "id": "c-dtcmfr4-248",
+  "de": "Lokaler CAN-Bus des Infotainments",
+  "en": "Infotainment local CAN bus"
+ },
+ {
+  "id": "c-dtcmfr4-249",
+  "de": "Einspritzsteuerdruck nicht wie angefordert",
+  "en": "Injection control pressure not as requested"
+ },
+ {
+  "id": "c-dtcmfr4-250",
+  "de": "Mengenanpassung der Einspritzventile - Gemisch zu mager",
+  "en": "Injector quantity adaptation - mixture too lean"
+ },
+ {
+  "id": "c-dtcmfr4-251",
+  "de": "Mengenanpassung der Einspritzventile an der oberen Grenze",
+  "en": "Injector quantity adaptation at the upper limit"
+ },
+ {
+  "id": "c-dtcmfr4-252",
+  "de": "Schalter am Türgriff innen",
+  "en": "Inside door handle switch"
+ },
+ {
+  "id": "c-dtcmfr4-253",
+  "de": "Anzeige im Kombiinstrument",
+  "en": "Instrument cluster display"
+ },
+ {
+  "id": "c-dtcmfr4-254",
+  "de": "Integrierte elektronische Bremseinheit",
+  "en": "Integrated electronic brake unit"
+ },
+ {
+  "id": "c-dtcmfr4-255",
+  "de": "Integrierter Startergenerator Statorwicklungskreis %1",
+  "en": "Integrated starter generator stator coil circuit %1"
+ },
+ {
+  "id": "c-dtcmfr4-256",
+  "de": "Schlüsselantenne im Innenraum",
+  "en": "Interior key antenna"
+ },
+ {
+  "id": "c-dtcmfr4-257",
+  "de": "Isuzu",
+  "en": "Isuzu"
+ },
+ {
+  "id": "c-dtcmfr4-258",
+  "de": "Schlüssel zur Prüfung von Software-Downloads nicht programmiert",
+  "en": "Key for checking software downloads not programmed"
+ },
+ {
+  "id": "c-dtcmfr4-259",
+  "de": "Schlüsselanmeldung nicht abgeschlossen",
+  "en": "Key registration not completed"
+ },
+ {
+  "id": "c-dtcmfr4-260",
+  "de": "Fehler im Schlüsselsystem des Stromverteilermoduls",
+  "en": "Key system fault in the power distribution module"
+ },
+ {
+  "id": "c-dtcmfr4-261",
+  "de": "Kommunikation der schlüssellosen Zündung",
+  "en": "Keyless ignition communication"
+ },
+ {
+  "id": "c-dtcmfr4-262",
+  "de": "Steuergerät des LED-Scheinwerfers",
+  "en": "LED headlamp control module"
+ },
+ {
+  "id": "c-dtcmfr4-263",
+  "de": "LIN-Kommunikation",
+  "en": "LIN communication"
+ },
+ {
+  "id": "c-dtcmfr4-264",
+  "de": "Spurwechselanzeige im Außenspiegel der Fahrerseite",
+  "en": "Lane change assist indicator in the driver door mirror"
+ },
+ {
+  "id": "c-dtcmfr4-265",
+  "de": "Spurwechselanzeige im Außenspiegel der Beifahrerseite",
+  "en": "Lane change assist indicator in the passenger door mirror"
+ },
+ {
+  "id": "c-dtcmfr4-266",
+  "de": "Kalibrierung der Spurverlassenskamera",
+  "en": "Lane departure camera calibration"
+ },
+ {
+  "id": "c-dtcmfr4-267",
+  "de": "Kamera des Spurhalteassistenten",
+  "en": "Lane keeping assist camera"
+ },
+ {
+  "id": "c-dtcmfr4-268",
+  "de": "Modul für die haptische Spurhalterückmeldung",
+  "en": "Lane keeping haptic feedback module"
+ },
+ {
+  "id": "c-dtcmfr4-269",
+  "de": "Laser-Fernlicht",
+  "en": "Laser high beam"
+ },
+ {
+  "id": "c-dtcmfr4-270",
+  "de": "Kalibrierung des Querbeschleunigungssensors",
+  "en": "Lateral acceleration sensor calibration"
+ },
+ {
+  "id": "c-dtcmfr4-271",
+  "de": "Totwinkelanzeige links",
+  "en": "Left blind spot indicator"
+ },
+ {
+  "id": "c-dtcmfr4-272",
+  "de": "LED-Modul Tagfahr- und Positionslicht links",
+  "en": "Left daytime running and position lamp LED module"
+ },
+ {
+  "id": "c-dtcmfr4-273",
+  "de": "Magnetventil des linken Motorlagers",
+  "en": "Left engine mount solenoid valve"
+ },
+ {
+  "id": "c-dtcmfr4-274",
+  "de": "Luftfeder vorne links",
+  "en": "Left front air spring"
+ },
+ {
+  "id": "c-dtcmfr4-275",
+  "de": "Türkontaktschalter vorne links",
+  "en": "Left front door ajar switch"
+ },
+ {
+  "id": "c-dtcmfr4-276",
+  "de": "Fahrzeughöhe vorne links",
+  "en": "Left front ride height"
+ },
+ {
+  "id": "c-dtcmfr4-277",
+  "de": "Radbeschleunigungssensor vorne links",
+  "en": "Left front wheel acceleration sensor"
+ },
+ {
+  "id": "c-dtcmfr4-278",
+  "de": "Schwenkmodul des linken Scheinwerfers",
+  "en": "Left headlamp swivel module"
+ },
+ {
+  "id": "c-dtcmfr4-279",
+  "de": "Linke Luftklappe im Ansaugtrakt",
+  "en": "Left intake air flap"
+ },
+ {
+  "id": "c-dtcmfr4-280",
+  "de": "Linkes Parklicht",
+  "en": "Left parking lamp"
+ },
+ {
+  "id": "c-dtcmfr4-281",
+  "de": "Schalter der Sitzheizung hinten links",
+  "en": "Left rear seat heater switch"
+ },
+ {
+  "id": "c-dtcmfr4-282",
+  "de": "Linke Brems-/Schlussleuchte hinten Kanal %1",
+  "en": "Left rear stop/tail lamp channel %1"
+ },
+ {
+  "id": "c-dtcmfr4-283",
+  "de": "Linker Rückfahrscheinwerfer",
+  "en": "Left reversing lamp"
+ },
+ {
+  "id": "c-dtcmfr4-284",
+  "de": "Linke Schlussleuchte",
+  "en": "Left tail lamp"
+ },
+ {
+  "id": "c-dtcmfr4-285",
+  "de": "Linker Blinker",
+  "en": "Left turn signal"
+ },
+ {
+  "id": "c-dtcmfr4-286",
+  "de": "Rückmeldung des linken Blinkers",
+  "en": "Left turn signal feedback"
+ },
+ {
+  "id": "c-dtcmfr4-287",
+  "de": "Taste %1 für die Ladehöhe",
+  "en": "Loading height button %1"
+ },
+ {
+  "id": "c-dtcmfr4-288",
+  "de": "Lokaler Datenbus %1",
+  "en": "Local data bus %1"
+ },
+ {
+  "id": "c-dtcmfr4-289",
+  "de": "Lokaler Datenbus im Eindrahtbetrieb",
+  "en": "Local data bus in single wire mode"
+ },
+ {
+  "id": "c-dtcmfr4-290",
+  "de": "Leistung des Abblendlichts zu gering",
+  "en": "Low beam power too low"
+ },
+ {
+  "id": "c-dtcmfr4-291",
+  "de": "Niederdruck-Kraftstoffsystem mit zu großer Abweichung",
+  "en": "Low pressure fuel system deviation too large"
+ },
+ {
+  "id": "c-dtcmfr4-292",
+  "de": "Motor der Höhenverstellung der Lendenwirbelstütze",
+  "en": "Lumbar support height adjustment motor"
+ },
+ {
+  "id": "c-dtcmfr4-293",
+  "de": "Netzanschluss entspricht nicht der Norm",
+  "en": "Mains connection does not meet the standard"
+ },
+ {
+  "id": "c-dtcmfr4-294",
+  "de": "Mikrofon %1 Fahrerseite",
+  "en": "Microphone %1 driver side"
+ },
+ {
+  "id": "c-dtcmfr4-295",
+  "de": "Mikrofon %1 Beifahrerseite",
+  "en": "Microphone %1 passenger side"
+ },
+ {
+  "id": "c-dtcmfr4-296",
+  "de": "Steuerung der Spiegelanklappung",
+  "en": "Mirror folding control"
+ },
+ {
+  "id": "c-dtcmfr4-297",
+  "de": "Mobiles Ladekabel",
+  "en": "Mobile charging cable"
+ },
+ {
+  "id": "c-dtcmfr4-298",
+  "de": "Mobilfunkantenne (Cockpit)",
+  "en": "Mobile network antenna (cockpit)"
+ },
+ {
+  "id": "c-dtcmfr4-299",
+  "de": "Mobilfunkantenne (Dach)",
+  "en": "Mobile network antenna (roof)"
+ },
+ {
+  "id": "c-dtcmfr4-300",
+  "de": "Motorsteuereinheit %1 Kurbelwellensignal",
+  "en": "Motor control unit %1 crankshaft position signal"
+ },
+ {
+  "id": "c-dtcmfr4-301",
+  "de": "Motorsteuereinheit %1 Hochspannung",
+  "en": "Motor control unit %1 high voltage"
+ },
+ {
+  "id": "c-dtcmfr4-302",
+  "de": "Motorsteuereinheit %1 Hochspannungssensor",
+  "en": "Motor control unit %1 high voltage sensor"
+ },
+ {
+  "id": "c-dtcmfr4-303",
+  "de": "Systemspannung des Motorgenerators",
+  "en": "Motor generator system voltage"
+ },
+ {
+  "id": "c-dtcmfr4-304",
+  "de": "Multikollisionsbremse",
+  "en": "Multi-collision brake"
+ },
+ {
+  "id": "c-dtcmfr4-305",
+  "de": "Modul der Multifunktionsheckklappe",
+  "en": "Multi-function tailgate module"
+ },
+ {
+  "id": "c-dtcmfr4-306",
+  "de": "Multifunktionsdisplay",
+  "en": "Multifunction display"
+ },
+ {
+  "id": "c-dtcmfr4-307",
+  "de": "NOx-Sensor",
+  "en": "NOx sensor"
+ },
+ {
+  "id": "c-dtcmfr4-308",
+  "de": "Navigationssteuergerät hat die Warnleuchte angefordert",
+  "en": "Navigation control module requested warning lamp"
+ },
+ {
+  "id": "c-dtcmfr4-309",
+  "de": "Kartendatenbank der Navigation",
+  "en": "Navigation map database"
+ },
+ {
+  "id": "c-dtcmfr4-310",
+  "de": "Videoleitung %1 des Nachtsichtsystems",
+  "en": "Night vision system video line %1"
+ },
+ {
+  "id": "c-dtcmfr4-311",
+  "de": "Lambdasonde schaltet nicht, meldet mager",
+  "en": "O2 sensor does not switch, reports lean"
+ },
+ {
+  "id": "c-dtcmfr4-312",
+  "de": "Heizung der Lambdasonde",
+  "en": "O2 sensor heater"
+ },
+ {
+  "id": "c-dtcmfr4-313",
+  "de": "Versorgungskreis der Lambdasonde",
+  "en": "O2 sensor supply circuit"
+ },
+ {
+  "id": "c-dtcmfr4-314",
+  "de": "Botschaft zum Kilometerstand fehlt",
+  "en": "Odometer message missing"
+ },
+ {
+  "id": "c-dtcmfr4-315",
+  "de": "Onlinedienste eingeschränkt",
+  "en": "Online services restricted"
+ },
+ {
+  "id": "c-dtcmfr4-316",
+  "de": "Botschaft zum Betriebszustand unplausibel",
+  "en": "Operating mode status message implausible"
+ },
+ {
+  "id": "c-dtcmfr4-317",
+  "de": "Schalter am Türgriff außen",
+  "en": "Outside door handle switch"
+ },
+ {
+  "id": "c-dtcmfr4-318",
+  "de": "Panikalarmfunktion",
+  "en": "Panic alarm function"
+ },
+ {
+  "id": "c-dtcmfr4-319",
+  "de": "Einlegen der Parksperre nicht erlaubt",
+  "en": "Park engagement not allowed"
+ },
+ {
+  "id": "c-dtcmfr4-320",
+  "de": "Einlegen der Parksperre wegen eines ABS-Fehlers nicht erlaubt",
+  "en": "Park engagement not allowed because of an ABS fault"
+ },
+ {
+  "id": "c-dtcmfr4-321",
+  "de": "Parkstellung nicht erkannt",
+  "en": "Park position not recognised"
+ },
+ {
+  "id": "c-dtcmfr4-322",
+  "de": "Ansteuerung der Parkleuchten",
+  "en": "Parking lamp control"
+ },
+ {
+  "id": "c-dtcmfr4-323",
+  "de": "Parksperrenschalter am Wählhebel",
+  "en": "Parking lock switch at the selector lever"
+ },
+ {
+  "id": "c-dtcmfr4-324",
+  "de": "Parksensorsystem",
+  "en": "Parking sensor system"
+ },
+ {
+  "id": "c-dtcmfr4-325",
+  "de": "Schalter der Türverriegelung Beifahrerseite",
+  "en": "Passenger door lock/unlock switch"
+ },
+ {
+  "id": "c-dtcmfr4-326",
+  "de": "Stromkreis Beifahrer-Kopfairbag",
+  "en": "Passenger head airbag circuit"
+ },
+ {
+  "id": "c-dtcmfr4-327",
+  "de": "Stromkreis seitlicher Impulsairbag Beifahrersitz",
+  "en": "Passenger seat side impulse airbag circuit"
+ },
+ {
+  "id": "c-dtcmfr4-328",
+  "de": "Beifahrerseitiger Airbagkreis Widerstand",
+  "en": "Passenger side airbag circuit resistance"
+ },
+ {
+  "id": "c-dtcmfr4-329",
+  "de": "Zulässige Zuladung überschritten",
+  "en": "Payload limit exceeded"
+ },
+ {
+  "id": "c-dtcmfr4-330",
+  "de": "Leistungsmodul für Laden und DC/DC-Wandlung",
+  "en": "Power delivery module"
+ },
+ {
+  "id": "c-dtcmfr4-331",
+  "de": "Elektrische Türverriegelung",
+  "en": "Power door lock"
+ },
+ {
+  "id": "c-dtcmfr4-332",
+  "de": "Leistungselektronik in falscher Betriebsart",
+  "en": "Power inverter module control mode incorrect"
+ },
+ {
+  "id": "c-dtcmfr4-333",
+  "de": "Motor des elektrischen Trittbretts links",
+  "en": "Power running board motor left"
+ },
+ {
+  "id": "c-dtcmfr4-334",
+  "de": "Motor des elektrischen Trittbretts rechts",
+  "en": "Power running board motor right"
+ },
+ {
+  "id": "c-dtcmfr4-335",
+  "de": "Stellungssensor des elektrischen Trittbretts links",
+  "en": "Power running board position sensor left"
+ },
+ {
+  "id": "c-dtcmfr4-336",
+  "de": "Stellungssensor des elektrischen Trittbretts rechts",
+  "en": "Power running board position sensor right"
+ },
+ {
+  "id": "c-dtcmfr4-337",
+  "de": "Elektrischer Sitz",
+  "en": "Power seat"
+ },
+ {
+  "id": "c-dtcmfr4-338",
+  "de": "Schloss der elektrischen Schiebetür",
+  "en": "Power sliding door latch"
+ },
+ {
+  "id": "c-dtcmfr4-339",
+  "de": "Steuergerät der Servolenkung",
+  "en": "Power steering control unit"
+ },
+ {
+  "id": "c-dtcmfr4-340",
+  "de": "Steuergerät der Servolenkung überhitzt",
+  "en": "Power steering control unit overheated"
+ },
+ {
+  "id": "c-dtcmfr4-341",
+  "de": "Servolenkung mechanischer Fehler",
+  "en": "Power steering mechanical fault"
+ },
+ {
+  "id": "c-dtcmfr4-342",
+  "de": "Servolenkung abgeschaltet",
+  "en": "Power steering switched off"
+ },
+ {
+  "id": "c-dtcmfr4-343",
+  "de": "Botschaft zum Lenkmoment fehlt",
+  "en": "Power steering torque message missing"
+ },
+ {
+  "id": "c-dtcmfr4-344",
+  "de": "Elektrische Heckklappe",
+  "en": "Power tailgate"
+ },
+ {
+  "id": "c-dtcmfr4-345",
+  "de": "Hallsensor am Motor %1 der elektrischen Heckklappe",
+  "en": "Power tailgate motor %1 Hall sensor"
+ },
+ {
+  "id": "c-dtcmfr4-346",
+  "de": "Impulssensoren der elektrischen Heckklappe",
+  "en": "Power tailgate pulse sensors"
+ },
+ {
+  "id": "c-dtcmfr4-347",
+  "de": "Trennaktor des Allrad-Verteilergetriebes (PTU)",
+  "en": "Power transfer unit disconnect actuator"
+ },
+ {
+  "id": "c-dtcmfr4-348",
+  "de": "Motor des Allrad-Verteilergetriebes (PTU)",
+  "en": "Power transfer unit motor"
+ },
+ {
+  "id": "c-dtcmfr4-349",
+  "de": "Schaltermodul der Fensterheber",
+  "en": "Power window switch module"
+ },
+ {
+  "id": "c-dtcmfr4-350",
+  "de": "Codeschalter für die Leistungsstufe des Antriebs",
+  "en": "Powertrain performance code switch"
+ },
+ {
+  "id": "c-dtcmfr4-351",
+  "de": "Drucksensor am Einfüllrohr",
+  "en": "Pressure sensor at the filler pipe"
+ },
+ {
+  "id": "c-dtcmfr4-352",
+  "de": "Kalibrierung des Radarsensors",
+  "en": "Radar sensor calibration"
+ },
+ {
+  "id": "c-dtcmfr4-353",
+  "de": "Taste am Radio klemmt",
+  "en": "Radio button stuck"
+ },
+ {
+  "id": "c-dtcmfr4-354",
+  "de": "Steuergerät der Rückfahrkamera",
+  "en": "Rear camera control module"
+ },
+ {
+  "id": "c-dtcmfr4-355",
+  "de": "Kalibrierung des hinteren Eckradars",
+  "en": "Rear corner radar calibration"
+ },
+ {
+  "id": "c-dtcmfr4-356",
+  "de": "Initialisierung des Stellers am Hinterachsdifferenzial fehlgeschlagen",
+  "en": "Rear differential actuator initialisation failed"
+ },
+ {
+  "id": "c-dtcmfr4-357",
+  "de": "Steuerung des Hinterachsdifferenzials",
+  "en": "Rear differential control"
+ },
+ {
+  "id": "c-dtcmfr4-358",
+  "de": "Motorstrom am Hinterachsdifferenzial",
+  "en": "Rear differential motor current"
+ },
+ {
+  "id": "c-dtcmfr4-359",
+  "de": "Hinterachsantriebsmodul",
+  "en": "Rear drive module"
+ },
+ {
+  "id": "c-dtcmfr4-360",
+  "de": "Zahnstangenposition der Hinterradlenkung",
+  "en": "Rear wheel steering rack position"
+ },
+ {
+  "id": "c-dtcmfr4-361",
+  "de": "Fernbedienungsfunktion nicht aktiviert",
+  "en": "Remote control function not activated"
+ },
+ {
+  "id": "c-dtcmfr4-362",
+  "de": "Kommunikation mit dem Funkschlüssel",
+  "en": "Remote key communication"
+ },
+ {
+  "id": "c-dtcmfr4-363",
+  "de": "Antenne des Fernstarts",
+  "en": "Remote start antenna"
+ },
+ {
+  "id": "c-dtcmfr4-364",
+  "de": "Motorbetrieb des umkehrbaren Generators",
+  "en": "Reversible alternator motor mode"
+ },
+ {
+  "id": "c-dtcmfr4-365",
+  "de": "Drucksensor der Niveauregulierung",
+  "en": "Ride height control pressure sensor"
+ },
+ {
+  "id": "c-dtcmfr4-366",
+  "de": "Fahrzeughöhensensor",
+  "en": "Ride height sensor"
+ },
+ {
+  "id": "c-dtcmfr4-367",
+  "de": "Versorgungsspannung der Fahrzeughöhensensoren rechts",
+  "en": "Ride height sensor supply voltage right"
+ },
+ {
+  "id": "c-dtcmfr4-368",
+  "de": "Fahrzeughöhensensoren unplausibel",
+  "en": "Ride height sensors implausible"
+ },
+ {
+  "id": "c-dtcmfr4-369",
+  "de": "Schaltermodul der Fahrzeughöhe",
+  "en": "Ride height switch module"
+ },
+ {
+  "id": "c-dtcmfr4-370",
+  "de": "Totwinkelanzeige rechts",
+  "en": "Right blind spot indicator"
+ },
+ {
+  "id": "c-dtcmfr4-371",
+  "de": "Rechte Brems- und Blinkleuchte",
+  "en": "Right brake and turn signal lamp"
+ },
+ {
+  "id": "c-dtcmfr4-372",
+  "de": "LED-Modul Tagfahr- und Positionslicht rechts",
+  "en": "Right daytime running and position lamp LED module"
+ },
+ {
+  "id": "c-dtcmfr4-373",
+  "de": "Magnetventil des rechten Motorlagers",
+  "en": "Right engine mount solenoid valve"
+ },
+ {
+  "id": "c-dtcmfr4-374",
+  "de": "Luftfeder vorne rechts",
+  "en": "Right front air spring"
+ },
+ {
+  "id": "c-dtcmfr4-375",
+  "de": "Fahrzeughöhe vorne rechts",
+  "en": "Right front ride height"
+ },
+ {
+  "id": "c-dtcmfr4-376",
+  "de": "Sensor der Sitzheizung vorne rechts",
+  "en": "Right front seat heater sensor"
+ },
+ {
+  "id": "c-dtcmfr4-377",
+  "de": "Radbeschleunigungssensor vorne rechts",
+  "en": "Right front wheel acceleration sensor"
+ },
+ {
+  "id": "c-dtcmfr4-378",
+  "de": "Schwenkmodul des rechten Scheinwerfers",
+  "en": "Right headlamp swivel module"
+ },
+ {
+  "id": "c-dtcmfr4-379",
+  "de": "Rechte Luftklappe im Ansaugtrakt",
+  "en": "Right intake air flap"
+ },
+ {
+  "id": "c-dtcmfr4-380",
+  "de": "Sitzheizung hinten rechts",
+  "en": "Right rear seat heater"
+ },
+ {
+  "id": "c-dtcmfr4-381",
+  "de": "Rechter Rückfahrscheinwerfer",
+  "en": "Right reversing lamp"
+ },
+ {
+  "id": "c-dtcmfr4-382",
+  "de": "Rückmeldung des rechten Blinkers",
+  "en": "Right turn signal feedback"
+ },
+ {
+  "id": "c-dtcmfr4-383",
+  "de": "Druckregelung der Wankstabilisierung",
+  "en": "Roll stabilisation pressure control"
+ },
+ {
+  "id": "c-dtcmfr4-384",
+  "de": "Dachträgersensor",
+  "en": "Roof rack sensor"
+ },
+ {
+  "id": "c-dtcmfr4-385",
+  "de": "Ansteuerung des Betriebsrelais",
+  "en": "Run relay control"
+ },
+ {
+  "id": "c-dtcmfr4-386",
+  "de": "Fehler im SCR-System - Motor gesperrt",
+  "en": "SCR system fault - engine disabled"
+ },
+ {
+  "id": "c-dtcmfr4-387",
+  "de": "Saab",
+  "en": "Saab"
+ },
+ {
+  "id": "c-dtcmfr4-388",
+  "de": "Gurtbringer",
+  "en": "Seat belt feeder"
+ },
+ {
+  "id": "c-dtcmfr4-389",
+  "de": "Steuergerät der Sitzheizung",
+  "en": "Seat heater control module"
+ },
+ {
+  "id": "c-dtcmfr4-390",
+  "de": "Temperaturunterschied der Sitzheizung zu groß",
+  "en": "Seat heater temperature difference too large"
+ },
+ {
+  "id": "c-dtcmfr4-391",
+  "de": "Sitzpositionssensor",
+  "en": "Seat position sensor"
+ },
+ {
+  "id": "c-dtcmfr4-392",
+  "de": "Stromkreis Seitenairbag im Sitz",
+  "en": "Seat side airbag circuit"
+ },
+ {
+  "id": "c-dtcmfr4-393",
+  "de": "Geheimer Schlüssel für das Verriegelungssignal fehlt",
+  "en": "Secret key for the lock signal missing"
+ },
+ {
+  "id": "c-dtcmfr4-394",
+  "de": "Geheimer Schlüssel nicht programmiert",
+  "en": "Secret key not programmed"
+ },
+ {
+  "id": "c-dtcmfr4-395",
+  "de": "Hallsensor am Wählhebel",
+  "en": "Selector lever Hall sensor"
+ },
+ {
+  "id": "c-dtcmfr4-396",
+  "de": "Stellungssensor des Wählhebels",
+  "en": "Selector lever position sensor"
+ },
+ {
+  "id": "c-dtcmfr4-397",
+  "de": "Entriegelungstaste am Wählhebel",
+  "en": "Selector lever unlock button"
+ },
+ {
+  "id": "c-dtcmfr4-398",
+  "de": "Sensor-Datenbus",
+  "en": "Sensor data bus"
+ },
+ {
+  "id": "c-dtcmfr4-399",
+  "de": "Steller der elektronischen Gangwahl (Shift-by-Wire)",
+  "en": "Shift-by-wire actuator"
+ },
+ {
+  "id": "c-dtcmfr4-400",
+  "de": "Kalibrierung der elektronischen Gangwahl im Getriebesteuergerät",
+  "en": "Shift-by-wire calibration in the transmission control unit"
+ },
+ {
+  "id": "c-dtcmfr4-401",
+  "de": "Stromkreis Seitenairbag",
+  "en": "Side airbag circuit"
+ },
+ {
+  "id": "c-dtcmfr4-402",
+  "de": "Kommunikation beim intelligenten Laden",
+  "en": "Smart charging communication"
+ },
+ {
+  "id": "c-dtcmfr4-403",
+  "de": "Kontrollleuchte der Sport-Taste",
+  "en": "Sport mode button indicator lamp"
+ },
+ {
+  "id": "c-dtcmfr4-404",
+  "de": "Stabilitätskontrolle - nicht behebbarer Fehler",
+  "en": "Stability control irreversible fault"
+ },
+ {
+  "id": "c-dtcmfr4-405",
+  "de": "Stabilitätskontrolle nicht verfügbar",
+  "en": "Stability control not available"
+ },
+ {
+  "id": "c-dtcmfr4-406",
+  "de": "Sensoren der Stabilitätskontrolle",
+  "en": "Stability control sensors"
+ },
+ {
+  "id": "c-dtcmfr4-407",
+  "de": "Steuerrelais des Anlassers",
+  "en": "Starter control relay"
+ },
+ {
+  "id": "c-dtcmfr4-408",
+  "de": "Freigabesignal des Startergenerators",
+  "en": "Starter/generator enable signal"
+ },
+ {
+  "id": "c-dtcmfr4-409",
+  "de": "Lenkwinkel der elektrischen Lenkung (Steer-by-Wire) beim Start",
+  "en": "Steer-by-wire steering angle at start-up"
+ },
+ {
+  "id": "c-dtcmfr4-410",
+  "de": "Lenkunterstützung zur Richtungsstabilität eingeschränkt",
+  "en": "Steering assistance for directional stability restricted"
+ },
+ {
+  "id": "c-dtcmfr4-411",
+  "de": "Steuergerät der Lenksäulenverstellung",
+  "en": "Steering column adjustment control module"
+ },
+ {
+  "id": "c-dtcmfr4-412",
+  "de": "Steuergerät der Lenkradsperre",
+  "en": "Steering lock control module"
+ },
+ {
+  "id": "c-dtcmfr4-413",
+  "de": "Motor der Lenkradsperre",
+  "en": "Steering lock motor"
+ },
+ {
+  "id": "c-dtcmfr4-414",
+  "de": "Sicherheitscode-Botschaft der Lenkradsperre fehlt",
+  "en": "Steering lock security code message missing"
+ },
+ {
+  "id": "c-dtcmfr4-415",
+  "de": "Positionssensor des Lenkmotors",
+  "en": "Steering motor position sensor"
+ },
+ {
+  "id": "c-dtcmfr4-416",
+  "de": "Lenkradheizung",
+  "en": "Steering wheel heater"
+ },
+ {
+  "id": "c-dtcmfr4-417",
+  "de": "Steuergerät für Lenkradheizung und Handerkennung",
+  "en": "Steering wheel heater and hand detection control unit"
+ },
+ {
+  "id": "c-dtcmfr4-418",
+  "de": "Temperatur des Lenkrads",
+  "en": "Steering wheel temperature"
+ },
+ {
+  "id": "c-dtcmfr4-419",
+  "de": "Vibrationsmotor im Lenkrad",
+  "en": "Steering wheel vibration motor"
+ },
+ {
+  "id": "c-dtcmfr4-420",
+  "de": "Signale %1 und %2 des Start-Stopp-Schalters stimmen nicht überein",
+  "en": "Stop/start switch signals %1 and %2 do not agree"
+ },
+ {
+  "id": "c-dtcmfr4-421",
+  "de": "Umgebungskamera vorne",
+  "en": "Surround view camera front"
+ },
+ {
+  "id": "c-dtcmfr4-422",
+  "de": "Umgebungskamera vorne Videoleitung",
+  "en": "Surround view camera front video line"
+ },
+ {
+  "id": "c-dtcmfr4-423",
+  "de": "Umgebungskamera links",
+  "en": "Surround view camera left"
+ },
+ {
+  "id": "c-dtcmfr4-424",
+  "de": "Umgebungskamera links Videoleitung",
+  "en": "Surround view camera left video line"
+ },
+ {
+  "id": "c-dtcmfr4-425",
+  "de": "Umgebungskamera hinten",
+  "en": "Surround view camera rear"
+ },
+ {
+  "id": "c-dtcmfr4-426",
+  "de": "Umgebungskamera hinten Videoleitung",
+  "en": "Surround view camera rear video line"
+ },
+ {
+  "id": "c-dtcmfr4-427",
+  "de": "Umgebungskamera rechts",
+  "en": "Surround view camera right"
+ },
+ {
+  "id": "c-dtcmfr4-428",
+  "de": "Umgebungskamera rechts Videoleitung",
+  "en": "Surround view camera right video line"
+ },
+ {
+  "id": "c-dtcmfr4-429",
+  "de": "Suzuki",
+  "en": "Suzuki"
+ },
+ {
+  "id": "c-dtcmfr4-430",
+  "de": "Schalter für reduzierten Öldruck",
+  "en": "Switch for reduced engine oil pressure"
+ },
+ {
+  "id": "c-dtcmfr4-431",
+  "de": "Systemabschaltung",
+  "en": "System shutdown"
+ },
+ {
+  "id": "c-dtcmfr4-432",
+  "de": "Sensor Heckklappe geschlossen",
+  "en": "Tailgate closed sensor"
+ },
+ {
+  "id": "c-dtcmfr4-433",
+  "de": "Schalter der Heckklappen-Zuziehhilfe",
+  "en": "Tailgate closing aid switch"
+ },
+ {
+  "id": "c-dtcmfr4-434",
+  "de": "SIM-Karten-Konfiguration der Telematikeinheit",
+  "en": "Telematics unit SIM card configuration"
+ },
+ {
+  "id": "c-dtcmfr4-435",
+  "de": "Telematikeinheit nicht am Server angemeldet",
+  "en": "Telematics unit not registered with the server"
+ },
+ {
+  "id": "c-dtcmfr4-436",
+  "de": "Telefonmikrofon",
+  "en": "Telephone microphone"
+ },
+ {
+  "id": "c-dtcmfr4-437",
+  "de": "Schalter der Geländemodi",
+  "en": "Terrain mode switch"
+ },
+ {
+  "id": "c-dtcmfr4-438",
+  "de": "Kommunikationsleitung der Diebstahlsicherung",
+  "en": "Theft deterrent system communication line"
+ },
+ {
+  "id": "c-dtcmfr4-439",
+  "de": "Sitz dritte Reihe links Sensor der Klappstellung",
+  "en": "Third row seat left folding position sensor"
+ },
+ {
+  "id": "c-dtcmfr4-440",
+  "de": "Sitz dritte Reihe links Verriegelungsschalter",
+  "en": "Third row seat left latch switch"
+ },
+ {
+  "id": "c-dtcmfr4-441",
+  "de": "Sitz dritte Reihe links Motor %1 der Lehnenverstellung",
+  "en": "Third row seat left recline motor %1"
+ },
+ {
+  "id": "c-dtcmfr4-442",
+  "de": "Sitz dritte Reihe links Sensor der Lehnenstellung",
+  "en": "Third row seat left recline position sensor"
+ },
+ {
+  "id": "c-dtcmfr4-443",
+  "de": "Sitz dritte Reihe rechts Sensor der Klappstellung",
+  "en": "Third row seat right folding position sensor"
+ },
+ {
+  "id": "c-dtcmfr4-444",
+  "de": "Sitz dritte Reihe rechts Verriegelungsschalter",
+  "en": "Third row seat right latch switch"
+ },
+ {
+  "id": "c-dtcmfr4-445",
+  "de": "Sitz dritte Reihe rechts Steuerung der Lehnenverstellung",
+  "en": "Third row seat right recline control"
+ },
+ {
+  "id": "c-dtcmfr4-446",
+  "de": "Sitz dritte Reihe rechts Motor %1 der Lehnenverstellung",
+  "en": "Third row seat right recline motor %1"
+ },
+ {
+  "id": "c-dtcmfr4-447",
+  "de": "Zeitabgleich auf dem Datenbus",
+  "en": "Time synchronisation on the data bus"
+ },
+ {
+  "id": "c-dtcmfr4-448",
+  "de": "Magnetventil für Wandlerkupplung oder Overdrive",
+  "en": "Torque converter clutch or overdrive solenoid"
+ },
+ {
+  "id": "c-dtcmfr4-449",
+  "de": "Drehmoment wegen Vorentflammung begrenzt",
+  "en": "Torque limited because of pre-ignition"
+ },
+ {
+  "id": "c-dtcmfr4-450",
+  "de": "Verschleißgrenze der Torque-Vectoring-Kupplung erreicht",
+  "en": "Torque vectoring clutch wear limit reached"
+ },
+ {
+  "id": "c-dtcmfr4-451",
+  "de": "Verschleißwert der Torque-Vectoring-Kupplung",
+  "en": "Torque vectoring clutch wear value"
+ },
+ {
+  "id": "c-dtcmfr4-452",
+  "de": "Ausgang der Anhängerbremse",
+  "en": "Trailer brake output"
+ },
+ {
+  "id": "c-dtcmfr4-453",
+  "de": "Anhängeranschluss",
+  "en": "Trailer connection"
+ },
+ {
+  "id": "c-dtcmfr4-454",
+  "de": "Drehregler zum Rückwärtsfahren mit Anhänger",
+  "en": "Trailer reverse steering knob"
+ },
+ {
+  "id": "c-dtcmfr4-455",
+  "de": "Anhänger-Schlussleuchte rechts",
+  "en": "Trailer tail lamp right"
+ },
+ {
+  "id": "c-dtcmfr4-456",
+  "de": "Anhänger-Blinker links",
+  "en": "Trailer turn signal left"
+ },
+ {
+  "id": "c-dtcmfr4-457",
+  "de": "Steller am Verteilergetriebe",
+  "en": "Transfer case actuator"
+ },
+ {
+  "id": "c-dtcmfr4-458",
+  "de": "Steller am Verteilergetriebe rutscht",
+  "en": "Transfer case actuator slipping"
+ },
+ {
+  "id": "c-dtcmfr4-459",
+  "de": "Anpassung der Kupplung im Verteilergetriebe",
+  "en": "Transfer case clutch adaptation"
+ },
+ {
+  "id": "c-dtcmfr4-460",
+  "de": "Kalibrierung der Kupplung im Verteilergetriebe",
+  "en": "Transfer case clutch calibration"
+ },
+ {
+  "id": "c-dtcmfr4-461",
+  "de": "Endschalter und Stellungsschalter am Verteilergetriebe stimmen nicht überein",
+  "en": "Transfer case limit switch and position switch do not agree"
+ },
+ {
+  "id": "c-dtcmfr4-462",
+  "de": "Motorstrom am Verteilergetriebe",
+  "en": "Transfer case motor current"
+ },
+ {
+  "id": "c-dtcmfr4-463",
+  "de": "Schaltstellung des Verteilergetriebes",
+  "en": "Transfer case shift position"
+ },
+ {
+  "id": "c-dtcmfr4-464",
+  "de": "Codierung des Getriebesteuergeräts",
+  "en": "Transmission control module coding"
+ },
+ {
+  "id": "c-dtcmfr4-465",
+  "de": "Getriebesteuergerät gesperrt",
+  "en": "Transmission control module locked"
+ },
+ {
+  "id": "c-dtcmfr4-466",
+  "de": "Rückmeldung der Blinkleuchten",
+  "en": "Turn signal lamp feedback"
+ },
+ {
+  "id": "c-dtcmfr4-467",
+  "de": "Blinkerschalter",
+  "en": "Turn signal switch"
+ },
+ {
+  "id": "c-dtcmfr4-468",
+  "de": "Reifendruckkontrollsystem",
+  "en": "Tyre pressure monitoring system"
+ },
+ {
+  "id": "c-dtcmfr4-469",
+  "de": "Versorgungsspannung des Reifendruckempfängers",
+  "en": "Tyre pressure receiver supply voltage"
+ },
+ {
+  "id": "c-dtcmfr4-470",
+  "de": "USB-Verteiler",
+  "en": "USB hub"
+ },
+ {
+  "id": "c-dtcmfr4-471",
+  "de": "USB-Anschluss der Telematikeinheit",
+  "en": "USB port of the telematics unit"
+ },
+ {
+  "id": "c-dtcmfr4-472",
+  "de": "Luft-Kraftstoff-Sensor vor dem Katalysator",
+  "en": "Upstream air-fuel ratio sensor"
+ },
+ {
+  "id": "c-dtcmfr4-473",
+  "de": "Ventilhubsteuerung Winkelabweichung (Steuergerät)",
+  "en": "Valve lift controller angle difference (control unit)"
+ },
+ {
+  "id": "c-dtcmfr4-474",
+  "de": "Ventilhubsteuerung Winkelabweichung (Sensor)",
+  "en": "Valve lift controller angle difference (sensor)"
+ },
+ {
+  "id": "c-dtcmfr4-475",
+  "de": "Steuergerät der variablen Verdichtung",
+  "en": "Variable compression ratio control module"
+ },
+ {
+  "id": "c-dtcmfr4-476",
+  "de": "Variable Ventilhubsteuerung im Notlauf",
+  "en": "Variable valve lift system in limp home mode"
+ },
+ {
+  "id": "c-dtcmfr4-477",
+  "de": "Daten der Schlüsselverwaltung widersprüchlich",
+  "en": "Vehicle key management data inconsistent"
+ },
+ {
+  "id": "c-dtcmfr4-478",
+  "de": "Fahrzeug steht nicht waagerecht",
+  "en": "Vehicle not level"
+ },
+ {
+  "id": "c-dtcmfr4-479",
+  "de": "Wiederstart des Fahrzeugs gesperrt",
+  "en": "Vehicle restart inhibited"
+ },
+ {
+  "id": "c-dtcmfr4-480",
+  "de": "Videoverbindung (LVDS)",
+  "en": "Video connection (LVDS)"
+ },
+ {
+  "id": "c-dtcmfr4-481",
+  "de": "Lautstärkeregelung",
+  "en": "Volume control"
+ },
+ {
+  "id": "c-dtcmfr4-482",
+  "de": "Raddrehzahlsensor",
+  "en": "Wheel speed sensor"
+ },
+ {
+  "id": "c-dtcmfr4-483",
+  "de": "Videoverbindung der Weitwinkelkamera",
+  "en": "Wide angle camera video connection"
+ },
+ {
+  "id": "c-dtcmfr4-484",
+  "de": "Pumpe der Scheibenwaschanlage",
+  "en": "Windscreen washer pump"
+ },
+ {
+  "id": "c-dtcmfr4-485",
+  "de": "Scheibenwischermotor Fahrerseite",
+  "en": "Windscreen wiper motor driver side"
+ },
+ {
+  "id": "c-dtcmfr4-486",
+  "de": "Versorgung oder Datenbus des Gierraten- und Beschleunigungssensors",
+  "en": "Yaw and acceleration sensor cluster supply or data bus"
+ },
+ {
+  "id": "c-dtcmfr4-487",
+  "de": "Gierraten- und Beschleunigungssensor",
+  "en": "Yaw rate and acceleration sensor"
+ }
+]

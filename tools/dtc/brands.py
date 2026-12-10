@@ -73,6 +73,11 @@ FAMILIES: list[Family] = [
     Family("PORSCHE", ("Porsche", "Porsche"), ["Porsche"]),
     Family("JLR", ("Jaguar/Land Rover", "Jaguar/Land Rover"),
            ["Jaguar", "Land Rover", "Range Rover"]),
+    # Small families: only codes their own bulletins name are listed, nothing is taken over
+    # from the GM family even where a GM bulletin also lists the brand.
+    Family("SUZUKI", ("Suzuki", "Suzuki"), ["Suzuki"]),
+    Family("SAAB", ("Saab", "Saab"), ["Saab"]),
+    Family("ISUZU", ("Isuzu", "Isuzu"), ["Isuzu"]),
     # No codes of its own yet; the family carries the control unit list.
     Family("MG", ("MG", "MG"), ["MG", "MG Motor"]),
 ]
@@ -284,6 +289,11 @@ for code, de, en, sev, sys, detail in [
      "high", "ignition", "coil"),
     ("P1400", "AGR-Differenzdrucksensor (DPFE) - Signal zu niedrig", "DPFE sensor circuit low input", "medium",
      "egr", "egr"),
+    # P1401 stays a sensor signal code. One US bulletin headline (51409, 1997)
+    # names it next to the old code 332 for too little EGR flow, but later
+    # bulletins (10001855, 10002472) list it together with P1400 as well as
+    # with P0401 (too little) and P0402 (too much flow), so it cannot mean
+    # too little flow itself.
     ("P1401", "AGR-Differenzdrucksensor (DPFE) - Signal zu hoch", "DPFE sensor circuit high input", "medium",
      "egr", "egr"),
     ("P1405", "AGR-Differenzdrucksensor - oberer Schlauch ab oder verstopft",

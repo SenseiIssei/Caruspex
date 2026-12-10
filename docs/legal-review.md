@@ -168,6 +168,14 @@ macOS, Android). This is a technical review against the licence texts and source
    codes whose part or fault a bulletin states are in; about 85 that a bulletin merely names were left out. A
    Porsche bulletin and its later versions ("2104.2", "2104.5") count once. 68 new texts in 18 languages, area
    dtcmfr3 of the translations, in Caruspex's own words. Nothing was checked on a car.
+   **Fourth import (2026-12-10).** The full bulletins of the known makes were read for the codes the summaries
+   only name (1,635 PDFs from the same server, one request at a time, cached, neutral user agent; 166 were not
+   there), and Suzuki, Saab and Isuzu are new families. `brand_codes.csv` has 2,905 codes in 19 families now,
+   759 confirmed and 2,146 from one source. No new source and no new licence: the same data set and the same
+   server as above. Only the code, the part and the fault are taken; a code whose bulletin names no meaning
+   stays out, also when the repair would hint at it. 32 codes that counted as confirmed rested on versions of
+   one bulletin or on bulletins of the same month and are "single" now. 487 new texts in 18 languages, area
+   dtcmfr4 of the translations, in Caruspex's own words. Nothing was checked on a car.
    **OBD socket spots (2026-11-21).** The 209 car rows of `data/obd_sockets.csv` from before stay an own
    compilation; no free source was found to check them (Wikidata has no property for it, OBDb no location
    data). Eight Ford and Lincoln generations were added with a source: Ford's special service messages SSM
