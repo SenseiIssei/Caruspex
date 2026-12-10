@@ -68,6 +68,7 @@ DATA_SETS = [
      "https://github.com/joshwardell/model3dbc", "model3dbc_commit"),
     ("engines", "Engine codes from Wikipedia", "CC-BY-SA-4.0", "data/engines", "https://en.wikipedia.org", None),
     ("wikidata", "Vehicle dimensions from Wikidata", "CC0-1.0", "data/wikidata", "https://www.wikidata.org", None),
+    ("rdw", "Vehicle dimensions from the Dutch vehicle register", "CC0-1.0", "data/rdw", "https://opendata.rdw.nl", None),
 ]
 
 COMPONENT_TYPES = {"application", "library", "framework", "file", "data"}
