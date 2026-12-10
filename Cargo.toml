@@ -26,7 +26,7 @@ edition = "2024"
 license = "MIT"
 repository = "https://github.com/SenseiIssei/Caruspex"
 authors = ["SenseiIssei"]
-rust-version = "1.90"   # what tauri 2.12 needs
+rust-version = "1.94"   # what tauri-plugin-dialog 2.9 needs (tauri 2.13: 1.92)
 
 [workspace.dependencies]
 caruspex-i18n = { path = "crates/caruspex-i18n" }
