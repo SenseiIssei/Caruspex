@@ -439,6 +439,7 @@ Das Wichtigste, was bezahlte Programme voraushaben, ist keine Funktion: sie sind
 - [ ] 24.4 OBD über UDS vollständig (SAE J1979-2, in Kalifornien ab Modelljahr 2027, siehe [CARB](https://ww2.arb.ca.gov/sae-j1979-2-guidance), nur Suchtreffer): Freeze Frames und Testergebnisse fehlen noch in dieser Betriebsart. Nutzen steigt jedes Jahr, Aufwand Mittel, **[Quelle]** **[Geld]** (die Norm kostet; Aufbau aus freien Unterlagen oder Mitschnitten eines solchen Autos)
 - [ ] 24.5 Verbrauch und Motordaten je EU-Auto aus den CO2-Daten der EU-Umweltagentur (Inhalte der Agentur stehen unter [CC BY 4.0](https://www.eea.europa.eu/en/legal-notice)): Leistung, Hubraum, Normverbrauch zur Typgenehmigung, für den Vergleich im Bordcomputer. Nutzen mittel, Aufwand Mittel, **[Quelle]** Felder und Lizenz des Datensatzes selbst noch prüfen
 - [ ] 24.6 Die Arbeit an Herstellercodes, Buchsen, OBDb und opendbc geht weiter wie in Phase 15. Laufend
+  Stand 10.12.2026: `tools/coverage.py` misst je Marke und Baureihe, was da ist, und sortiert die Lücken danach, wie häufig das Auto in Europa und den USA ist und ob es ab 2024 gebaut wird. Ergebnis und Grenzen in `docs/coverage.md`, die Häufigkeit in `data/popularity.csv` (RDW, DfT und DVLA, NHTSA CRSS, EPA).
 
 ## Phase 25: Messen und verstehen
 
