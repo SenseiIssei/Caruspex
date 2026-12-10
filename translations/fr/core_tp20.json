@@ -20,5 +20,6 @@
  "c-tp20-19": "Le calculateur n'indique pas d'identifiants CAN valides pour le canal",
  "c-tp20-20": "Le calculateur refuse le canal TP 2.0 (code ",
  "c-tp20-21": "taille de bloc ",
- "c-tp20-22": "canal fermé, "
+ "c-tp20-22": "canal fermé, ",
+ "c-tp20-23": "Cet adaptateur ne peut pas envoyer de trames CAN brutes (protocole utilisateur B, ATPB). TP 2.0 ne fonctionne pas avec lui."
 }

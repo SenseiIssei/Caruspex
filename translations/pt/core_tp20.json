@@ -20,5 +20,6 @@
  "c-tp20-19": "A central não informa identificadores CAN válidos para o canal",
  "c-tp20-20": "A central recusa o canal TP 2.0 (código ",
  "c-tp20-21": "tamanho de bloco ",
- "c-tp20-22": "canal fechado, "
+ "c-tp20-22": "canal fechado, ",
+ "c-tp20-23": "Este adaptador não consegue enviar quadros CAN brutos (protocolo de usuário B, ATPB). O TP 2.0 não funciona com ele."
 }

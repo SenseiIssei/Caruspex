@@ -20,5 +20,6 @@
  "c-tp20-19": "Kontrol ünitesi kanal için geçerli CAN kimlikleri bildirmiyor",
  "c-tp20-20": "Kontrol ünitesi TP 2.0 kanalını reddediyor (kod ",
  "c-tp20-21": "blok boyutu ",
- "c-tp20-22": "kanal kapatıldı, "
+ "c-tp20-22": "kanal kapatıldı, ",
+ "c-tp20-23": "Bu adaptör ham CAN çerçeveleri gönderemiyor (kullanıcı protokolü B, ATPB). TP 2.0 bununla çalışmaz."
 }

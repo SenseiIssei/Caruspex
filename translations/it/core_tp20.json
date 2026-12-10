@@ -20,5 +20,6 @@
  "c-tp20-19": "La centralina non indica identificatori CAN validi per il canale",
  "c-tp20-20": "La centralina rifiuta il canale TP 2.0 (codice ",
  "c-tp20-21": "dimensione blocco ",
- "c-tp20-22": "canale chiuso, "
+ "c-tp20-22": "canale chiuso, ",
+ "c-tp20-23": "Questo adattatore non può inviare frame CAN grezzi (protocollo utente B, ATPB). TP 2.0 non funziona con questo adattatore."
 }

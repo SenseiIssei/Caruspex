@@ -4,12 +4,14 @@
 //! the channel from either side, and KWP2000 on top (identification, fault
 //! memory, measuring blocks, basic settings). The simulated unit follows the
 //! public description of TP 2.0, independently of the code under test.
+//! The last part runs the same car behind a simulated ELM327 in raw mode.
 
 use std::collections::{HashMap, VecDeque};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use caruspex_link::MessageLink;
+use caruspex_link::{MessageLink, Transport};
+use caruspex_net::ElmCanLink;
 use caruspex_net::can_bus::{CanElm, CanFrame, CanLink};
 use caruspex_net::tp20::Tp20;
 use caruspex_protocols::kwp1281::Ecu;
@@ -552,4 +554,362 @@ fn tp20_shares_the_interface_with_the_elm_front_end() {
     drop(elm);
     // The interface stays open for TP 2.0 as long as it holds it.
     assert_eq!(unit.read_faults().unwrap().len(), 2);
+}
+
+// ---------------------------------------------------------------------------
+// The same through an ELM327 or STN adapter in the user protocol B
+// ---------------------------------------------------------------------------
+
+/// What the simulated adapter was told, shared with the test.
+#[derive(Default)]
+struct Adapter {
+    /// Commands and frames, in order.
+    lines: Vec<String>,
+    /// Characters that ended the listening.
+    stops: Vec<u8>,
+    /// Frames that came while nobody listened: gone, as on a real adapter.
+    missed: usize,
+}
+
+type Answers = Box<dyn FnMut(&CanFrame) -> Vec<CanFrame> + Send>;
+
+/// The serial side of an ELM327: prompt, echo of the state it is in, and the
+/// habit of dropping what it does while it listens as soon as a character
+/// comes in. A lone carriage return repeats the last line.
+struct FakeElm {
+    seen: Arc<Mutex<Adapter>>,
+    /// The bus: what comes back for a frame.
+    answers: Answers,
+    /// So long after the frame the answers come.
+    delay: Duration,
+    /// How long the adapter listens after a frame (ATST).
+    window: Duration,
+    stn: bool,
+    user_protocol: bool,
+    input: String,
+    last: String,
+    out: Vec<u8>,
+    header: u32,
+    /// Pass filter: pattern, mask.
+    filter: (u32, u32),
+    bus: VecDeque<(Instant, CanFrame)>,
+    /// Listening since, and until when (monitoring has no end).
+    listening: Option<Option<Instant>>,
+    got_any: bool,
+}
+
+impl FakeElm {
+    fn new(answers: Answers) -> (Self, Arc<Mutex<Adapter>>) {
+        let seen: Arc<Mutex<Adapter>> = Arc::default();
+        let elm = Self {
+            seen: seen.clone(),
+            answers,
+            delay: Duration::ZERO,
+            window: Duration::from_millis(1000),
+            stn: false,
+            user_protocol: true,
+            input: String::new(),
+            last: String::new(),
+            out: Vec::new(),
+            header: 0x7DF,
+            filter: (0, 0),
+            bus: VecDeque::new(),
+            listening: None,
+            got_any: false,
+        };
+        (elm, seen)
+    }
+
+    /// In front of the simulated car.
+    fn on(bus: &FakeBus) -> (Self, Arc<Mutex<Adapter>>) {
+        let bus = bus.clone();
+        Self::new(Box::new(move |frame| {
+            let mut car = bus.car();
+            car.heard(frame);
+            car.out.drain(..).collect()
+        }))
+    }
+
+    fn say(&mut self, text: &str) {
+        self.out.extend_from_slice(text.as_bytes());
+        self.out.extend_from_slice(b"\r\r>");
+    }
+
+    /// Frames that have arrived by now: printed while listening, else lost.
+    fn deliver(&mut self) {
+        while self
+            .bus
+            .front()
+            .is_some_and(|(at, _)| *at <= Instant::now())
+        {
+            let (_, frame) = self.bus.pop_front().unwrap();
+            let (pattern, mask) = self.filter;
+            if frame.id & mask != pattern & mask {
+                continue;
+            }
+            if self.listening.is_none() {
+                self.seen.lock().unwrap().missed += 1;
+                continue;
+            }
+            self.got_any = true;
+            let bytes: Vec<String> = frame.data.iter().map(|b| format!("{b:02X}")).collect();
+            let line = format!(
+                "{:03X} {} {} \r",
+                frame.id,
+                frame.data.len(),
+                bytes.join(" ")
+            );
+            self.out.extend_from_slice(line.as_bytes());
+            if let Some(Some(until)) = self.listening.as_mut() {
+                *until = Instant::now() + self.window;
+            }
+        }
+        if let Some(Some(until)) = self.listening
+            && until <= Instant::now()
+        {
+            self.listening = None;
+            let text = if self.got_any { "" } else { "NO DATA" };
+            self.say(text);
+        }
+    }
+
+    fn run(&mut self, line: String) {
+        self.last = line.clone();
+        self.seen.lock().unwrap().lines.push(line.clone());
+        let hex = |text: &str| u32::from_str_radix(text, 16).unwrap();
+        if line.chars().all(|c| c.is_ascii_hexdigit()) && !line.is_empty() {
+            assert!(line.len().is_multiple_of(2), "no answer count: {line}");
+            let data = line
+                .as_bytes()
+                .chunks(2)
+                .map(|pair| hex(std::str::from_utf8(pair).unwrap()) as u8)
+                .collect();
+            let frame = CanFrame {
+                id: self.header,
+                extended: false,
+                data,
+            };
+            let at = Instant::now() + self.delay;
+            let answers = (self.answers)(&frame);
+            self.bus.extend(answers.into_iter().map(|f| (at, f)));
+            self.got_any = false;
+            self.listening = Some(Some(Instant::now() + self.window));
+            return;
+        }
+        match line.as_str() {
+            "ATZ" => return self.say("\r\rELM327 v1.5"),
+            "STI" if self.stn => return self.say("STN1170 v4.2.0"),
+            "ATMA" if !self.stn => {
+                self.listening = Some(None);
+                return;
+            }
+            "STM" if self.stn => {
+                self.listening = Some(None);
+                return;
+            }
+            "ATPBC001" if !self.user_protocol => return self.say("?"),
+            _ => {}
+        }
+        if let Some(id) = line.strip_prefix("ATSH") {
+            self.header = hex(id);
+        } else if let Some(id) = line.strip_prefix("ATCF") {
+            self.filter.0 = hex(id);
+        } else if let Some(mask) = line.strip_prefix("ATCM") {
+            self.filter.1 = hex(mask);
+        } else if let Some(filter) = line.strip_prefix("STFPA").filter(|_| self.stn) {
+            let (pattern, mask) = filter.split_once(',').unwrap();
+            self.filter = (hex(pattern), hex(mask));
+        } else if !line.starts_with("AT") {
+            return self.say("?");
+        }
+        self.say("OK");
+    }
+}
+
+impl Transport for FakeElm {
+    fn write(&mut self, data: &[u8]) -> bool {
+        for &byte in data {
+            self.deliver();
+            if self.listening.take().is_some() {
+                self.seen.lock().unwrap().stops.push(byte);
+                self.say("STOPPED");
+                continue;
+            }
+            match byte {
+                b' ' => {}
+                b'\r' => {
+                    let line = std::mem::take(&mut self.input);
+                    let line = if line.is_empty() {
+                        self.last.clone()
+                    } else {
+                        line
+                    };
+                    self.run(line);
+                }
+                _ => self.input.push(byte as char),
+            }
+        }
+        true
+    }
+    fn read(&mut self, timeout_ms: u64) -> Vec<u8> {
+        let end = Instant::now() + Duration::from_millis(timeout_ms);
+        loop {
+            self.deliver();
+            if !self.out.is_empty() || Instant::now() >= end {
+                return std::mem::take(&mut self.out);
+            }
+            std::thread::sleep(Duration::from_millis(1));
+        }
+    }
+    fn flush_input(&mut self) {
+        self.out.clear();
+    }
+    fn name(&self) -> String {
+        "fake port".into()
+    }
+}
+
+fn over_elm(elm: FakeElm) -> Tp20 {
+    Tp20::new(Box::new(
+        ElmCanLink::open(Box::new(elm), None).expect("raw CAN"),
+    ))
+}
+
+#[test]
+fn an_elm327_carries_tp20_in_user_protocol_b() {
+    let bus = FakeBus::new(Car::with_engine());
+    // Every third packet of the answers wants an acknowledgement.
+    bus.car().units.get_mut(&0x01).unwrap().own_block = 3;
+    let (elm, seen) = FakeElm::on(&bus);
+    let mut vag = VagTp20::new(over_elm(elm), None);
+    vag.connect(Ecu::Engine).expect("connects");
+    assert!(
+        vag.identification()[0].starts_with("4F0907401A"),
+        "{:?}",
+        vag.identification()
+    );
+    let faults = vag.read_faults().expect("faults");
+    assert_eq!(
+        faults.iter().map(|f| f.code).collect::<Vec<_>>(),
+        [16486, 561]
+    );
+    assert_eq!(vag.read_group(3).expect("group").len(), 4);
+    vag.keep_alive().expect("channel test");
+    // Another unit that is not there.
+    assert!(vag.connect(Ecu::Abs).is_err());
+    drop(vag);
+
+    let seen = seen.lock().unwrap();
+    let at = |line: &str| {
+        seen.lines
+            .iter()
+            .position(|l| l == line)
+            .unwrap_or_else(|| panic!("{line} in {:?}", seen.lines))
+    };
+    assert!(at("ATPBC001") < at("ATSPB"));
+    assert!(at("ATSPB") < at("ATSH200"));
+    assert!(at("ATCM600") < at("ATSH200"));
+    assert_eq!(seen.lines[at("ATSH200") + 1], "01C00010000301");
+    // Only ever ended with a space, so no frame went out twice.
+    assert!(seen.stops.iter().all(|&b| b == b' '), "{:?}", seen.stops);
+    assert_eq!(seen.missed, 0);
+    // The adapter searches its protocol again afterwards.
+    assert_eq!(seen.lines.last().map(String::as_str), Some("ATSP0"));
+}
+
+#[test]
+fn an_answer_after_the_listening_time_is_heard_by_monitoring() {
+    for stn in [false, true] {
+        let bus = FakeBus::new(Car::with_engine());
+        let (mut elm, seen) = FakeElm::on(&bus);
+        elm.stn = stn;
+        elm.delay = Duration::from_millis(60);
+        elm.window = Duration::from_millis(25);
+        let mut vag = VagTp20::new(over_elm(elm), None);
+        vag.connect(Ecu::Engine).expect("connects");
+        assert_eq!(vag.read_faults().expect("faults").len(), 2);
+        drop(vag);
+        let seen = seen.lock().unwrap();
+        let has = |line: &str| seen.lines.iter().any(|l| l == line);
+        assert_eq!(has("STM"), stn);
+        assert_eq!(has("STFPA0200,0600"), stn);
+        assert_eq!(has("ATMA"), !stn);
+        assert_eq!(seen.missed, 0);
+    }
+}
+
+#[test]
+fn an_adapter_without_the_user_protocol_is_refused() {
+    let (mut elm, _) = FakeElm::new(Box::new(|_| Vec::new()));
+    elm.user_protocol = false;
+    let error = ElmCanLink::open(Box::new(elm), None)
+        .err()
+        .expect("refused");
+    assert!(error.contains("ATPB"), "{error}");
+}
+
+#[test]
+fn the_frames_of_the_audi_a4_b8_make_whole_messages() {
+    // The measured exchange of issue 93 (Audi A4 B8 2009, vLinker FS), with
+    // the parameters Caruspex sends: session start, then the fault memory.
+    /// Id and data the tester sends, then what comes back.
+    type Step = (u32, &'static [u8], &'static [&'static [u8]]);
+    let steps: [Step; 6] = [
+        (
+            0x200,
+            &[0x03, 0xC0, 0x00, 0x10, 0x00, 0x03, 0x01],
+            &[&[0x00, 0xD0, 0x00, 0x03, 0xA3, 0x04, 0x01]],
+        ),
+        (
+            0x4A3,
+            &[0xA0, 0x0F, 0x8A, 0xFF, 0x32, 0xFF],
+            &[&[0xA1, 0x0F, 0x8A, 0xFF, 0x4A, 0xFF]],
+        ),
+        (
+            0x4A3,
+            &[0x10, 0x00, 0x02, 0x10, 0x89],
+            &[&[0xB1], &[0x10, 0x00, 0x02, 0x50, 0x89]],
+        ),
+        (0x4A3, &[0xB1], &[]),
+        (
+            0x4A3,
+            &[0x11, 0x00, 0x04, 0x18, 0x02, 0xFF, 0x00],
+            &[
+                &[0xB2],
+                &[0x21, 0x00, 0x08, 0x58, 0x02, 0x02, 0x14, 0x22],
+                &[0x12, 0x05, 0x24, 0xED],
+            ],
+        ),
+        (0x4A3, &[0xB3], &[]),
+    ];
+    let mut step = 0;
+    let (elm, seen) = FakeElm::new(Box::new(move |frame| {
+        let Some(&(id, data, answers)) = steps.get(step) else {
+            return Vec::new(); // closing the channel
+        };
+        assert_eq!((frame.id, frame.data.as_slice()), (id, data), "step {step}");
+        let from = if step == 0 { 0x203 } else { 0x300 };
+        step += 1;
+        answers
+            .iter()
+            .map(|data| CanFrame {
+                id: from,
+                extended: false,
+                data: data.to_vec(),
+            })
+            .collect()
+    }));
+    let mut tp = over_elm(elm);
+    tp.open_channel(0x03).expect("channel");
+    assert_eq!(tp.channel_ids(), Some((0x4A3, 0x300)));
+    tp.send_message(&[0x10, 0x89]).expect("acknowledged");
+    assert_eq!(tp.receive_message(500).unwrap(), [0x50, 0x89]);
+    tp.send_message(&[0x18, 0x02, 0xFF, 0x00])
+        .expect("acknowledged");
+    assert_eq!(
+        tp.receive_message(500).unwrap(),
+        [0x58, 0x02, 0x02, 0x14, 0x22, 0x05, 0x24, 0xED]
+    );
+    drop(tp);
+    assert_eq!(seen.lock().unwrap().missed, 0);
 }
