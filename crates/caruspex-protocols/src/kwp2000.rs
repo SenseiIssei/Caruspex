@@ -148,6 +148,15 @@ impl WakeFailure {
     }
 }
 
+/// The first byte after the wake-up address. A 0x00 is what is left of the
+/// address itself (its breaks come back as 0x00), never a sync byte at a
+/// wrong rate, so it is skipped; a line that only sends those is silent.
+fn read_sync_byte<S: ByteStream + ?Sized>(stream: &mut S) -> Option<u8> {
+    (0..10)
+        .map_while(|_| stream.read_byte(2000))
+        .find(|&byte| byte != 0x00)
+}
+
 /// [`wake_up_kline`], telling a wrong sync byte apart from other failures.
 pub fn wake_up_kline_detailed<S: ByteStream + ?Sized>(
     stream: &mut S,
@@ -167,20 +176,26 @@ pub fn wake_up_kline_detailed<S: ByteStream + ?Sized>(
         )));
     }
 
-    let sync = stream.read_byte(2000);
-    if sync != Some(0x55) {
-        let text = format!(
-            "{}{})",
-            l(
-                "Kein Synchronbyte 0x55 vom Steuergerät (bekommen ",
-                "No sync byte 0x55 from the control unit (got "
-            ),
-            hex2(sync.unwrap_or(0))
-        );
-        return Err(match sync {
-            Some(_) => WakeFailure::WrongSync(text),
-            None => WakeFailure::Other(text),
-        });
+    match read_sync_byte(stream) {
+        Some(0x55) => {}
+        Some(byte) => {
+            return Err(WakeFailure::WrongSync(format!(
+                "{}{})",
+                l(
+                    "Kein Synchronbyte 0x55 vom Steuergerät (bekommen ",
+                    "No sync byte 0x55 from the control unit (got "
+                ),
+                hex2(byte)
+            )));
+        }
+        // Silence, told apart from a garbled byte: the two point to
+        // different causes.
+        None => {
+            return Err(other(l(
+                "Steuergerät antwortet nicht",
+                "Control unit does not respond",
+            )));
+        }
     }
     let Some((key1, key2)) = read_key_bytes(stream) else {
         return Err(other(l("Schlüsselbytes fehlen", "Key bytes missing")));

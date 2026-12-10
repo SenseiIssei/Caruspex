@@ -17,14 +17,33 @@ use crate::kwp2000::{
     KLineProtocol, Kwp2000, WakeFailure, protocol_label, session, wake_up_kline_detailed,
 };
 
-/// Baud rates after the wake-up address, in the order they are tried. Most
-/// VAG units of the K-line era talk at 9600 baud, some engine units (the
-/// ME7 of the Audi A6 C5 1.8T and TT 8N, issues 69 and 72) at 10400.
+/// Baud rates after the wake-up address, in the usual order (the ABS is the
+/// exception, see `first_baud`). Most VAG units of the K-line era talk at
+/// 9600 baud, some engine units (the ME7 of the Audi A6 C5 1.8T and TT 8N,
+/// issues 69 and 72) at 10400.
 pub const KLINE_BAUDS: [u32; 2] = [9600, 10400];
 
 /// VAG units listen for a new address about two and a half seconds after a
 /// failed one (the same pause as the guided first test).
 const REST_AFTER_FAIL_MS: u64 = 2600;
+
+/// A KWP2000 unit gives a session up after P3max = 5 s without a request
+/// (ISO 14230-2). The MK60 ABS of the Audi TT 8N (issues 69 and 72) did not
+/// hear a second address 2.6 s after a garbled answer, most likely because
+/// it counted itself as connected, so a unit that fell silent after one is
+/// left alone for longer than that before the last try.
+const REST_AFTER_SESSION_MS: u64 = 5500;
+
+/// The baud rate to try first for `ecu` on a plain cable. The ABS units
+/// seen so far (MK60 of the Audi TT 8N, Audi A6 C5) talk at 10400, and the
+/// MK60 does not take a second address soon after one at the wrong rate.
+fn first_baud(ecu: Ecu) -> u32 {
+    if ecu == Ecu::Abs {
+        10400
+    } else {
+        KLINE_BAUDS[0]
+    }
+}
 
 /// A VAG control unit session, whichever way it travels: the K-line
 /// ([`VagKLine`], KWP1281 or KWP2000) or TP 2.0 on CAN
@@ -90,8 +109,9 @@ impl<S: ByteStream> VagKLine<S> {
     }
 
     /// With the fallback on, a wake-up that brings a garbled sync byte is
-    /// repeated at the other baud rate of [`KLINE_BAUDS`], and the rate that
-    /// worked is kept per address. Off by default: the guided first test
+    /// repeated at the other baud rate of [`KLINE_BAUDS`] (once more after a
+    /// longer rest if the unit then stays silent), and the rate that worked
+    /// is kept per address. Off by default: the guided first test
     /// steers the baud rate itself and wants one wake-up per call. Needs a
     /// stream that can switch its line ([`ByteStream::set_line`]).
     pub fn set_baud_fallback(&mut self, on: bool) {
@@ -104,14 +124,70 @@ impl<S: ByteStream> VagKLine<S> {
         self.bauds.get(&ecu.address()).copied()
     }
 
-    /// The baud rates to try for `ecu`: the one it answered at before
-    /// first, then the rest in the usual order.
-    fn bauds_for(&self, ecu: Ecu) -> Vec<u32> {
-        let known = self.bauds.get(&ecu.address()).copied();
-        known
-            .into_iter()
-            .chain(KLINE_BAUDS.into_iter().filter(|&b| Some(b) != known))
-            .collect()
+    /// The baud rate to try first for `ecu` and the one after it: the rate
+    /// it answered at before, otherwise the usual one for its address.
+    fn bauds_for(&self, ecu: Ecu, plain_cable: bool) -> (u32, u32) {
+        let first = match self.bauds.get(&ecu.address()) {
+            Some(&known) => known,
+            // A J2534 device does the wake-up itself and cannot tell a
+            // garbled sync byte from silence, so nothing would lead back
+            // to the usual rate there.
+            None if !plain_cable => KLINE_BAUDS[0],
+            None => first_baud(ecu),
+        };
+        let second = KLINE_BAUDS.into_iter().find(|&b| b != first);
+        (first, second.unwrap_or(first))
+    }
+
+    /// Wakes `ecu`, with the baud fallback in up to three tries: the likely
+    /// rate, the other one if the answer came garbled, and that one again
+    /// after a long rest if the unit then said nothing. It is there, it
+    /// answered before.
+    fn wake(&mut self, stream: &mut S, ecu: Ecu) -> Result<(u8, u8, KLineProtocol), String> {
+        if !self.baud_fallback {
+            return wake_up_kline_detailed(stream, ecu, self.log.as_ref())
+                .map_err(WakeFailure::into_text);
+        }
+        let (first, second) = self.bauds_for(ecu, stream.echoes_own_bytes());
+        let tries = [
+            (first, 0),
+            (second, REST_AFTER_FAIL_MS),
+            (second, REST_AFTER_SESSION_MS),
+        ];
+        let mut garbled: Option<String> = None;
+        for (index, &(baud, rest_ms)) in tries.iter().enumerate() {
+            sleep_ms(rest_ms);
+            // A line that cannot switch gets one wake-up as it is.
+            let switched = stream.set_line(baud, LineParity::None);
+            let failure = match wake_up_kline_detailed(stream, ecu, self.log.as_ref()) {
+                Ok(found) => {
+                    if switched {
+                        self.bauds.insert(ecu.address(), baud);
+                    }
+                    return Ok(found);
+                }
+                Err(failure) => failure,
+            };
+            let again = match failure {
+                _ if !switched => false,
+                WakeFailure::WrongSync(_) => index == 0,
+                WakeFailure::Other(_) => index == 1,
+            };
+            let text = failure.into_text();
+            let Some(&(next, _)) = tries.get(index + 1).filter(|_| again) else {
+                // That the unit did answer once says more than the silence
+                // afterwards.
+                return Err(garbled.unwrap_or(text));
+            };
+            self.log(&format!(
+                "{}: {text}; {}{next}{}",
+                ecu_name(ecu),
+                l("neuer Versuch mit ", "trying again at "),
+                l(" Baud", " baud")
+            ));
+            garbled.get_or_insert(text);
+        }
+        unreachable!("the last try returns")
     }
 
     fn log(&self, line: &str) {
@@ -158,36 +234,7 @@ impl<S: ByteStream> VagKLine<S> {
         self.disconnect();
 
         let mut stream = self.take_stream();
-        let bauds = if self.baud_fallback {
-            self.bauds_for(ecu)
-        } else {
-            Vec::new()
-        };
-        let mut tries = bauds.iter().peekable();
-        let found = loop {
-            let baud = tries.next().copied();
-            // A line that cannot switch gets one wake-up as it is.
-            let switched = baud.is_some_and(|b| stream.set_line(b, LineParity::None));
-            match wake_up_kline_detailed(&mut stream, ecu, self.log.as_ref()) {
-                Ok(found) => {
-                    if let (true, Some(b)) = (switched, baud) {
-                        self.bauds.insert(ecu.address(), b);
-                    }
-                    break Ok(found);
-                }
-                Err(WakeFailure::WrongSync(text)) if switched && tries.peek().is_some() => {
-                    let next = tries.peek().map(|b| b.to_string()).unwrap_or_default();
-                    self.log(&format!(
-                        "{}: {text}; {}{next}{}",
-                        ecu_name(ecu),
-                        l("neuer Versuch mit ", "trying again at "),
-                        l(" Baud", " baud")
-                    ));
-                    sleep_ms(REST_AFTER_FAIL_MS);
-                }
-                Err(failure) => break Err(failure.into_text()),
-            }
-        };
+        let found = self.wake(&mut stream, ecu);
         let (key1, key2, protocol) = match found {
             Ok(found) => found,
             Err(error) => {
