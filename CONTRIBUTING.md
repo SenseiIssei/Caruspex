@@ -36,7 +36,7 @@ conventions in [crates/README.md](crates/README.md).
 
 ### What you need
 
-- **Rust**: the stable toolchain, at least the `rust-version` in the root `Cargo.toml` (1.90 at the moment),
+- **Rust**: the stable toolchain, at least the `rust-version` in the root `Cargo.toml` (1.94 at the moment),
   with `rustfmt` and `clippy` (`rustup component add rustfmt clippy`).
 - **Node**: Node 26 (the LTS line the CI uses) with npm.
 - **Python 3** (the CI uses 3.12) for the generators and checks in `tools/`. Only the standard library is

@@ -479,7 +479,7 @@ Das Wichtigste, was bezahlte Programme voraushaben, ist keine Funktion: sie sind
 - [ ] 27.4 `unreachable_pub` als Regel im Arbeitsbereich: danach heißt `pub` wirklich öffentlich (heute 45 Stellen). Vorher für Windows, Linux, macOS und Android geprüft, sonst bricht die CI. Nutzen klein, Aufwand Klein
 - [ ] 27.5 Fuzzing über Nacht (wöchentlicher Lauf, Korpus aus 22.2) für Antworten, Mitschnitte, CSV und später ODX. Nutzen mittel, Aufwand Klein
 - [ ] 27.6 Tag nach gemergtem Release-PR von selbst setzen: nur ein Vorschlag. Spart einen Handgriff, nimmt aber den letzten Moment zum Nachsehen, und ein Token mit Schreibrecht käme in den Lauf. Nutzen klein, Aufwand Klein, **[Entscheidung]**, Empfehlung: nein
-- [ ] 27.7 GTK 3 verlassen, sobald tauri und wry es tun: gtk 0.19 und webkit2gtk 3.0 gibt es (Rust 1.92), wry 0.57 nutzt noch 0.18. Erledigt die offene Meldung zu `glib` (RUSTSEC-2024-0429) und zwei Ausnahmen in `tools/audit_exceptions.toml`. Aufwand Klein, sobald es geht
+- [x] 27.7 Die alten GTK-Anbindungen verlassen (10.12.2026): tauri 2.13 mit wry 0.58, gtk 0.19, webkit2gtk 3.1 und glib 0.22. Damit sind die Meldung zu `glib` (RUSTSEC-2024-0429) und die zu `proc-macro-error` erledigt, beide Ausnahmen in `tools/audit_exceptions.toml` sind weg. Braucht Rust 1.94 (tauri-plugin-dialog 2.9) und zum Bauen WebKitGTK 2.40, das Ubuntu 22.04 über seine Updates mitbringt (2.50). GTK 3 selbst bleibt, bis tauri auf GTK 4 geht
 
 ## Empfohlene Reihenfolge ab 0.24
 
