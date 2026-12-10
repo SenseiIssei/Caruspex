@@ -299,16 +299,16 @@ C0022;Brake booster solenoid;;fault;-;medium;chassis;;single
 C0023;Stop lamp control;;fault;-;medium;brakes;brake_switch;single
 C0024;Brake pedal feedback pressure solenoid;;circuit;-;medium;brakes;brake_switch;confirmed
 C0025;Brake pedal feedback pressure sensor;;circuit;-;medium;brakes;brake_switch;single
-C0030;Left front tone wheel;;;-;medium;chassis;;single
+C0030;Left front tone wheel;;;-;medium;chassis;;confirmed
 C0031;Left front wheel speed sensor;;fault;-;high;brakes;wheel_speed;confirmed
 C0032;Left front wheel speed sensor supply;;fault;-;high;brakes;wheel_speed;single
-C0033;Right front tone wheel;;;-;medium;chassis;;single
-C0034;Right front wheel speed sensor;;fault;-;high;brakes;wheel_speed;single
-C0036;Left rear tone wheel;;;-;medium;chassis;;single
-C0037;Left rear wheel speed sensor;;fault;-;high;brakes;wheel_speed;single
+C0033;Right front tone wheel;;;-;medium;chassis;;confirmed
+C0034;Right front wheel speed sensor;;fault;-;high;brakes;wheel_speed;confirmed
+C0036;Left rear tone wheel;;;-;medium;chassis;;confirmed
+C0037;Left rear wheel speed sensor;;fault;-;high;brakes;wheel_speed;confirmed
 C0038;Left rear wheel speed sensor supply;;fault;-;high;brakes;wheel_speed;single
-C0039;Right rear tone wheel;;;-;medium;chassis;;single
-C003A;Right rear wheel speed sensor;;fault;-;high;brakes;wheel_speed;single
+C0039;Right rear tone wheel;;;-;medium;chassis;;confirmed
+C003A;Right rear wheel speed sensor;;fault;-;high;brakes;wheel_speed;confirmed
 C003B;Right rear wheel speed sensor supply;;fault;-;high;brakes;wheel_speed;single
 C003C;Rear tone wheel;;;-;medium;chassis;;single
 C003D;Rear wheel speed sensor;;fault;-;high;brakes;wheel_speed;confirmed
@@ -352,7 +352,7 @@ C0073;Delivered driving torque;;;-;medium;chassis;;single
 C0074;Requested driving torque;;;-;medium;chassis;;single
 C0075;Brake pedal position;;performance;-;medium;brakes;brake_switch;confirmed
 C0076;PWM for traction control;;fault;-;medium;chassis;;single
-C0077;Low tire pressure;;;-;medium;chassis;;single
+C0077;Low tire pressure;;;-;medium;chassis;;confirmed
 C0078;Tire diameter;;;-;medium;chassis;;confirmed
 C0079;Variable effort steering;;;-;medium;steering;;single
 C0080;Wheel speed mismatch (front axle);;;-;high;brakes;wheel_speed;single
@@ -895,7 +895,7 @@ P005E;Turbocharger/supercharger boost control %1;B;supply voltage circuit low;-;
 P005F;Turbocharger/supercharger boost control %1;B;supply voltage circuit high;-;medium;turbo;boost_actuator;single
 P006A;MAP - mass or volume air flow correlation bank %1;1;;-;medium;intake;map;confirmed
 P006B;MAP - exhaust pressure correlation;;;-;medium;exhaust;;confirmed
-P006C;MAP - turbocharger/supercharger inlet pressure correlation;;;-;medium;turbo;boost_actuator;single
+P006C;MAP - turbocharger/supercharger inlet pressure correlation;;;-;medium;turbo;boost_actuator;confirmed
 P006D;Barometric pressure - turbocharger/supercharger inlet pressure correlation bank %1;1;;-;medium;turbo;boost_actuator;confirmed
 P006E;Turbocharger/supercharger boost control %1;A;supply voltage circuit low;-;medium;turbo;boost_actuator;confirmed
 P006F;Turbocharger/supercharger boost control %1;A;supply voltage circuit high;-;medium;turbo;boost_actuator;confirmed
@@ -1035,7 +1035,7 @@ P015E;Excessive time to enter closed loop fuel timing control;;fault;-;medium;fu
 P015F;Excessive time to enter closed loop cylinder balance control;;fault;-;medium;engine;;single
 P016A;Excessive time to enter closed loop air/fuel ratio control;;fault;-;medium;fuel;;confirmed
 P016B;Closed loop air/fuel ratio control at limit - system too rich;;;-;medium;fuel;;single
-P016C;Closed loop air/fuel ratio control at limit - system too lean;;;-;medium;fuel;;single
+P016C;Closed loop air/fuel ratio control at limit - system too lean;;;-;medium;fuel;;confirmed
 P016D;Excessive time to enter closed loop fuel pressure control;;fault;-;high;fuel;fuel_pressure;single
 P016E;Closed loop fuel pressure control at limit - pressure;;too high;-;high;fuel;fuel_pressure;confirmed
 P016F;Closed loop fuel pressure control at limit - pressure;;too low;-;high;fuel;fuel_pressure;confirmed
@@ -1585,8 +1585,8 @@ P04D5;Exhaust brake input;;circuit low;-;high;brakes;;single
 P04D6;Exhaust brake input;;circuit high;-;high;brakes;;single
 P04D7;Exhaust brake input;;circuit intermittent or erratic;-;high;brakes;;single
 P04D8;Excessive time to enter closed loop EGR control;;fault;-;medium;egr;egr;single
-P04D9;Closed loop EGR control at limit - flow;;too low;-;medium;egr;egr;single
-P04DA;Closed loop EGR control at limit - flow;;too high;-;medium;egr;egr;single
+P04D9;Closed loop EGR control at limit - flow;;too low;-;medium;egr;egr;confirmed
+P04DA;Closed loop EGR control at limit - flow;;too high;-;medium;egr;egr;confirmed
 P04DB;Crankcase ventilation system disconnected;;;-;medium;intake;;confirmed
 P04DC;Fuel fill door position sensor/switch;;circuit range/performance;-;low;evap;evap_valve;single
 P04DD;Cold start EGR %1 flow insufficient detected;A;;-;medium;egr;egr;confirmed
@@ -2520,7 +2520,7 @@ P0A7B;Battery energy control module requested MIL illumination;;;-;high;hybrid;h
 P0A7C;Motor electronics;;over temperature;-;high;hybrid;hybrid_system;single
 P0A7D;Hybrid/EV battery pack state of charge;;low;-;high;hybrid;hybrid_battery;confirmed
 P0A81;Hybrid/EV battery pack cooling fan %1;1;control circuit/open;-;high;hybrid;hybrid_battery;confirmed
-P0A82;Hybrid/EV battery pack cooling fan %1;1;performance or stuck off;-;high;hybrid;hybrid_battery;single
+P0A82;Hybrid/EV battery pack cooling fan %1;1;performance or stuck off;-;high;hybrid;hybrid_battery;confirmed
 P0A83;Hybrid/EV battery pack cooling fan %1;1;stuck on;-;high;hybrid;hybrid_battery;single
 P0A84;Hybrid/EV battery pack cooling fan %1;1;control circuit low;-;high;hybrid;hybrid_battery;confirmed
 P0A85;Hybrid/EV battery pack cooling fan %1;1;control circuit high;-;high;hybrid;hybrid_battery;confirmed
@@ -2539,7 +2539,7 @@ P0A91;Drive motor %1;B;performance;-;high;hybrid;hybrid_system;confirmed
 P0A92;Hybrid generator;;performance;-;high;hybrid;hybrid_system;confirmed
 P0A95;High voltage fuse %1;A;fault;-;high;hybrid;hybrid_system;confirmed
 P0A96;Hybrid/EV battery pack cooling fan %1;2;control circuit/open;-;high;hybrid;hybrid_battery;confirmed
-P0A97;Hybrid/EV battery pack cooling fan %1;2;performance or stuck off;-;high;hybrid;hybrid_battery;single
+P0A97;Hybrid/EV battery pack cooling fan %1;2;performance or stuck off;-;high;hybrid;hybrid_battery;confirmed
 P0A98;Hybrid/EV battery pack cooling fan %1;2;stuck on;-;high;hybrid;hybrid_battery;single
 P0A99;Hybrid/EV battery pack cooling fan %1;2;control circuit low;-;high;hybrid;hybrid_battery;single
 P0A9A;Hybrid/EV battery pack cooling fan %1;2;control circuit high;-;high;hybrid;hybrid_battery;single
@@ -3139,7 +3139,7 @@ P0CEF;Hybrid/EV electronics coolant temperature sensor %1;A;circuit range/perfor
 P0CF0;Hybrid/EV electronics coolant temperature sensor %1;A;circuit low;-;high;hybrid;hybrid_system;confirmed
 P0CF1;Hybrid/EV electronics coolant temperature sensor %1;A;circuit high;-;high;hybrid;hybrid_system;confirmed
 P0CF2;Hybrid/EV electronics coolant temperature sensor %1;A;circuit intermittent or erratic;-;high;hybrid;hybrid_system;confirmed
-P0CF3;Control pilot;;circuit/open;-;medium;hybrid;hybrid_system;single
+P0CF3;Control pilot;;circuit/open;-;medium;hybrid;hybrid_system;confirmed
 P0CF4;Control pilot;;circuit range/performance;-;medium;hybrid;hybrid_system;confirmed
 P0CF5;Control pilot;;circuit low;-;medium;hybrid;hybrid_system;confirmed
 P0CF6;Control pilot;;circuit high;-;medium;hybrid;hybrid_system;confirmed
@@ -3848,7 +3848,7 @@ P20F7;Reductant injection valve bank %1 unit %2;2|1;stuck open;-;medium;diesel;a
 P20F8;Intake manifold runner control circuit bank %1;1;performance;-;low;intake;imrc;confirmed
 P20F9;Intake manifold runner control circuit bank %1;2;performance;-;low;intake;imrc;single
 P20FA;Reductant pump %1;B;control circuit/open;-;medium;diesel;adblue_dosing;confirmed
-P20FB;Reductant pump %1 control;B;performance or stuck off;-;medium;diesel;adblue_dosing;single
+P20FB;Reductant pump %1 control;B;performance or stuck off;-;medium;diesel;adblue_dosing;confirmed
 P20FC;Reductant pump %1;B;control circuit low;-;medium;diesel;adblue_dosing;single
 P20FD;Reductant pump %1;B;control circuit high;-;medium;diesel;adblue_dosing;single
 P20FE;Reductant metering unit %1;1;performance;-;medium;diesel;adblue_dosing;confirmed
@@ -4437,7 +4437,7 @@ P240B;EVAP system leak detection pump heater;;control circuit low;-;low;evap;eva
 P240C;EVAP system leak detection pump heater;;control circuit high;-;low;evap;evap_valve;confirmed
 P240D;Alternative fuel low pressure system leak;;;-;medium;fuel;;single
 P240E;Alternative fuel high pressure system leak;;;-;medium;fuel;;single
-P240F;EGR slow response;;;-;medium;egr;egr;single
+P240F;EGR slow response;;;-;medium;egr;egr;confirmed
 P2410;Fuel cap sensor/switch;;circuit low;-;medium;fuel;;single
 P2411;Fuel cap sensor/switch;;circuit high;-;medium;fuel;;single
 P2412;Fuel cap sensor/switch;;circuit intermittent or erratic;-;medium;fuel;;single
@@ -4543,7 +4543,7 @@ P249E;Closed loop reductant injection control at limit - flow;;too high;-;medium
 P249F;Excessive time to enter closed loop particulate filter regeneration control;;fault;-;medium;diesel;dpf_sensor;confirmed
 P24A0;Closed loop particulate filter regeneration control at limit - temperature;;too low;-;medium;diesel;dpf_sensor;confirmed
 P24A1;Closed loop particulate filter regeneration control at limit - temperature;;too high;-;medium;diesel;dpf_sensor;confirmed
-P24A2;Particulate filter regeneration incomplete bank %1;1;;-;medium;diesel;dpf_sensor;single
+P24A2;Particulate filter regeneration incomplete bank %1;1;;-;medium;diesel;dpf_sensor;confirmed
 P24A3;Particulate filter restriction - soot accumulation bank %1;2;;-;medium;diesel;dpf_sensor;single
 P24A4;Particulate filter restriction - soot accumulation bank %1;1;too high;-;medium;diesel;dpf_sensor;confirmed
 P24A5;EGR cooler bypass control stuck/open bank %1;1;;-;medium;egr;egr;confirmed
@@ -5061,7 +5061,7 @@ P26BF;Engine coolant bypass valve %1;D;control circuit high;-;medium;cooling;;si
 P26C0;Engine coolant bypass valve %1 stuck/open;D;;-;medium;cooling;;single
 P26C1;Engine coolant bypass valve %1;D;range/performance;-;medium;cooling;;single
 P26C2;Engine coolant bypass valve %1;D;stuck closed;-;medium;cooling;;single
-P26C3;Internal control module transmission range sensor;;performance;-;medium;transmission;trans_sensor;single
+P26C3;Internal control module transmission range sensor;;performance;-;medium;transmission;trans_sensor;confirmed
 P26C4;Internal control module clutch pedal;;performance;-;medium;transmission;trans_sensor;single
 P26C5;Exhaust flow control valve %1;A;control circuit/open;-;medium;exhaust;;single
 P26C6;Exhaust flow control valve %1;A;control circuit low;-;medium;exhaust;;single
@@ -5221,7 +5221,7 @@ P2761;Torque converter clutch pressure control solenoid;;control circuit/open;-;
 P2762;Torque converter clutch pressure control solenoid;;control circuit range/performance;-;medium;transmission;trans_solenoid;confirmed
 P2763;Torque converter clutch pressure control solenoid;;control circuit high;-;medium;transmission;trans_solenoid;confirmed
 P2764;Torque converter clutch pressure control solenoid;;control circuit low;-;medium;transmission;trans_solenoid;confirmed
-P2765;Input/turbine shaft speed sensor %1;B;circuit;-;medium;transmission;trans_sensor;single
+P2765;Input/turbine shaft speed sensor %1;B;circuit;-;medium;transmission;trans_sensor;confirmed
 P2766;Input/turbine shaft speed sensor %1;B;circuit range/performance;-;medium;transmission;trans_sensor;single
 P2767;Input/turbine shaft speed sensor %1 circuit no signal;B;fault;-;medium;transmission;trans_sensor;single
 P2768;Input/turbine shaft speed sensor %1;B;circuit intermittent;-;medium;transmission;trans_sensor;single
@@ -6852,14 +6852,14 @@ P3493;Cylinder %1 exhaust valve;12;control circuit/open;-;medium;timing;vvt;sing
 P3494;Cylinder %1 exhaust valve control;12;performance;-;medium;timing;vvt;single
 P3495;Cylinder %1 exhaust valve;12;control circuit low;-;medium;timing;vvt;single
 P3496;Cylinder %1 exhaust valve;12;control circuit high;-;medium;timing;vvt;single
-P3498;Cylinder %1 deactivation/intake valve;1;performance;-;medium;timing;vvt;single
-P3499;Cylinder %1 deactivation/intake valve;2;performance;-;medium;timing;vvt;single
-P349A;Cylinder %1 deactivation/intake valve;3;performance;-;medium;timing;vvt;single
-P349B;Cylinder %1 deactivation/intake valve;4;performance;-;medium;timing;vvt;single
-P349C;Cylinder %1 deactivation/intake valve;5;performance;-;medium;timing;vvt;single
-P349D;Cylinder %1 deactivation/intake valve;6;performance;-;medium;timing;vvt;single
-P349E;Cylinder %1 deactivation/intake valve;7;performance;-;medium;timing;vvt;single
-P349F;Cylinder %1 deactivation/intake valve;8;performance;-;medium;timing;vvt;single
+P3498;Cylinder %1 deactivation/intake valve;1;performance;-;medium;timing;vvt;confirmed
+P3499;Cylinder %1 deactivation/intake valve;2;performance;-;medium;timing;vvt;confirmed
+P349A;Cylinder %1 deactivation/intake valve;3;performance;-;medium;timing;vvt;confirmed
+P349B;Cylinder %1 deactivation/intake valve;4;performance;-;medium;timing;vvt;confirmed
+P349C;Cylinder %1 deactivation/intake valve;5;performance;-;medium;timing;vvt;confirmed
+P349D;Cylinder %1 deactivation/intake valve;6;performance;-;medium;timing;vvt;confirmed
+P349E;Cylinder %1 deactivation/intake valve;7;performance;-;medium;timing;vvt;confirmed
+P349F;Cylinder %1 deactivation/intake valve;8;performance;-;medium;timing;vvt;confirmed
 P34A0;Cylinder %1 deactivation/intake valve;9;performance;-;medium;timing;vvt;single
 P34A1;Cylinder %1 deactivation/intake valve;10;performance;-;medium;timing;vvt;single
 P34A2;Cylinder %1 deactivation/intake valve;11;performance;-;medium;timing;vvt;single
@@ -7070,7 +7070,7 @@ U017C;Restraints system sensor %1;M;Lost communication;:;high;network;lost_comm;
 U017D;Restraints system sensor %1;N;Lost communication;:;high;network;lost_comm;single
 U017E;Seat belt pretensioner module %1;A;Lost communication;:;medium;network;lost_comm;single
 U017F;Seat belt pretensioner module %1;B;Lost communication;:;medium;network;lost_comm;single
-U0180;Automatic lighting control module;;Lost communication;:;medium;network;lost_comm;single
+U0180;Automatic lighting control module;;Lost communication;:;medium;network;lost_comm;confirmed
 U0181;Headlamp leveling control module;;Lost communication;:;medium;network;lost_comm;single
 U0182;Lighting control module front;;Lost communication;:;medium;network;lost_comm;confirmed
 U0183;Lighting control module - rear %1;A;Lost communication;:;medium;network;lost_comm;single
@@ -7629,7 +7629,7 @@ U0561;Seat control switch module %1;A;Invalid data received;:;medium;network;inv
 U0562;Seat control switch module %1;B;Invalid data received;:;medium;network;invalid_data;single
 U0563;Audio amplifier %1;B;Invalid data received;:;medium;network;invalid_data;single
 U0564;Speech recognition module;;Invalid data received;:;medium;network;invalid_data;single
-U0565;Camera module - rear;;Invalid data received;:;medium;network;invalid_data;single
+U0565;Camera module - rear;;Invalid data received;:;medium;network;invalid_data;confirmed
 U0566;Image processing sensor %1;A;Invalid data received;:;medium;network;invalid_data;single
 U0567;Image processing sensor %1;B;Invalid data received;:;medium;network;invalid_data;single
 U0568;Image processing sensor %1;C;Invalid data received;:;medium;network;invalid_data;single
@@ -7865,7 +7865,7 @@ U069E;Coolant heater %1;A;Lost communication;:;medium;network;lost_comm;single
 U069F;Exhaust pressure sensor %1;C;Lost communication;:;medium;network;lost_comm;single
 U0901;Invalid data from ion sense module;;fault;-;medium;network;;single
 U3000;Control module;;fault;-;medium;engine;ecu_power;confirmed
-U3001;Control module improper shutdown;;performance;-;medium;engine;ecu_power;single
+U3001;Control module improper shutdown;;performance;-;medium;engine;ecu_power;confirmed
 U3002;Vehicle identification number;;fault;-;medium;engine;ecu_power;confirmed
 U3003;Battery voltage;;fault;-;medium;engine;ecu_power;confirmed
 U3004;Accessory power relay;;fault;-;medium;engine;ecu_power;single

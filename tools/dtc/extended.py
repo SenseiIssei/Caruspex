@@ -54,7 +54,8 @@ SOURCES = [
     "   2026-11-20: the code with the same part and fault in the monitor tables. Facts only, no wording.",
     "3. Manufacturer bulletins in the public NHTSA archive (US government site),",
     "   https://static.nhtsa.gov/odi/tsbs/ and /odi/inv/, retrieved 2026-11-20: the code with the same",
-    "   part and fault in a bulletin or investigation document. Facts only, no wording.",
+    "   part and fault in a bulletin or investigation document. Facts only, no wording. On 2026-12-10 31",
+    "   more codes were confirmed this way, listed with the bulletin in data/dtc/uncertain.md.",
     "Not used: SAE J2012 and ISO 15031-6 themselves (paid), GPL code lists (python-OBD and other scan",
     "tools), code lists without a licence.",
 ]

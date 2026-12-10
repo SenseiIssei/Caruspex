@@ -19,15 +19,39 @@ that are not in the table still show the group meaning of their range in the app
 | Block | Written out | Confirmed | One source |
 |---|---:|---:|---:|
 | B0000-B0FFF | 6 | 18 | 259 |
-| C0000-C0FFF | 5 | 139 | 445 |
-| P0000-P09FF | 887 | 528 | 1008 |
-| P0A00-P0FFF | 10 | 509 | 753 |
-| P2000-P29FF | 316 | 544 | 1402 |
+| C0000-C0FFF | 5 | 147 | 437 |
+| P0000-P09FF | 887 | 532 | 1004 |
+| P0A00-P0FFF | 10 | 512 | 750 |
+| P2000-P29FF | 316 | 549 | 1397 |
 | P2A00-P2FFF | 3 | 128 | 1079 |
-| P3400-P34FF | 66 | 2 | 86 |
-| U0000-U0FFF | 86 | 141 | 823 |
-| U3000-U3FFF | 0 | 18 | 154 |
-| **Total** | **1379** | **2027** | **6009** |
+| P3400-P34FF | 66 | 10 | 78 |
+| U0000-U0FFF | 86 | 143 | 821 |
+| U3000-U3FFF | 0 | 19 | 153 |
+| **Total** | **1379** | **2058** | **5978** |
+
+Confirmed on 2026-12-10 (31 codes): the NHTSA bulletins read for the manufacturer codes
+(`docs/code-sources.md`) name them with the same part. Candidates were found by script, 46 were read by
+hand, the ones that differ in a side, a letter or the part stayed single. Codes and NHTSA number:
+
+- C0030, C0036, C0039: 10218284
+- C0033: 11018617
+- C0034: 10223956
+- C0037, C003A: 11037585
+- C0077: 10118193
+- P006C: 11020609
+- P016C: 10196551
+- P04D9, P04DA: 10217410
+- P0A82, P0A97: 10176573
+- P0CF3: 11033326
+- P20FB: 11004840
+- P240F: 10125617
+- P24A2: 11035162
+- P26C3: 10106929
+- P2765: 10118306
+- P3498, P3499, P349A, P349B, P349C, P349D, P349E, P349F: 10145466
+- U0180: 10088181
+- U0565: 11000896
+- U3001: 10146054
 
 To promote a code from single to confirmed: find a second source that names it with the same meaning,
 change its tier in `tools/dtc/extended.csv` and run `py -I tools/gen_dtc.py`.

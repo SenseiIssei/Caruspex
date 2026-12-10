@@ -142,6 +142,22 @@ macOS, Android). This is a technical review against the licence texts and source
    without listing their meanings (read 2026-11-22 in the text published in the Official Journal in 2017; later
    consolidations up to 2026-08-13 were not read).
    Not used: GPL lists, unlicensed lists, forums, paid databases.
+   **More manufacturer codes (2026-12-10).** `brand_codes.csv` grew from 424 to 1,964 codes in 14 families
+   (Volvo cars and GM are new in this table); 595 confirmed, 1,369 from one source. Three sources: the same
+   NHTSA data set, now with the file TSBS_RECEIVED_2025-2026; the full bulletins on the same server
+   (https://static.nhtsa.gov/odi/tsbs/, 648 PDFs read), for codes the summary names without a meaning; and
+   GM's OBD documents (https://gsi.ext.gm.com/gmspo/mode6/, 16 read), which GM publishes for the emission
+   rules. The full bulletins and GM's documents are the makers' text under their copyright, so only the fact is
+   taken from them: the code, the part and the fault, in Caruspex's own phrases (308 new texts in 18 languages,
+   area dtcmfr2 of the translations). The names in GM's documents were mapped to phrases by rules and by hand;
+   285 that did not fit cleanly were left out. All GM documents count as one source, so 854 GM codes stay
+   "single" and 11 are confirmed by a bulletin. A bulletin and its later revisions now count once, also across
+   the dates of the copies; 20 codes with one bulletin before have a second one and are confirmed. The
+   two Nissan codes for the side cameras no longer name a side, because two bulletins contradict each other.
+   The VAG family also uses bulletins of Bentley, Lamborghini and Porsche. `docs/code-sources.md` lists every
+   source with terms, years and verdict. Requests: one at a time, cached, neutral user agent; Ford's server
+   refuses downloads and was left alone. 31 generic codes moved from "single" to "confirmed" because a bulletin
+   names them too (list in `data/dtc/uncertain.md`). Nothing was checked on a car.
    **OBD socket spots (2026-11-21).** The 209 car rows of `data/obd_sockets.csv` from before stay an own
    compilation; no free source was found to check them (Wikidata has no property for it, OBDb no location
    data). Eight Ford and Lincoln generations were added with a source: Ford's special service messages SSM

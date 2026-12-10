@@ -12,7 +12,8 @@
 //    2026-11-20: the code with the same part and fault in the monitor tables. Facts only, no wording.
 // 3. Manufacturer bulletins in the public NHTSA archive (US government site),
 //    https://static.nhtsa.gov/odi/tsbs/ and /odi/inv/, retrieved 2026-11-20: the code with the same
-//    part and fault in a bulletin or investigation document. Facts only, no wording.
+//    part and fault in a bulletin or investigation document. Facts only, no wording. On 2026-12-10 31
+//    more codes were confirmed this way, listed with the bulletin in data/dtc/uncertain.md.
 // Not used: SAE J2012 and ISO 15031-6 themselves (paid), GPL code lists (python-OBD and other scan
 // tools), code lists without a licence.
 
@@ -43,17 +44,17 @@ pub static CHASSIS: &[Record] = &[
     q("C0023", 1872, "", 2167, false, true, Severity::Medium, DtcSystem::Brakes, 68),
     q("C0024", 342, "", 2152, false, false, Severity::Medium, DtcSystem::Brakes, 68),
     q("C0025", 341, "", 2152, false, true, Severity::Medium, DtcSystem::Brakes, 68),
-    q("C0030", 1391, "", NO_PHRASE, false, true, Severity::Medium, DtcSystem::Chassis, NO_DETAIL),
+    q("C0030", 1391, "", NO_PHRASE, false, false, Severity::Medium, DtcSystem::Chassis, NO_DETAIL),
     q("C0031", 1393, "", 2167, false, false, Severity::High, DtcSystem::Brakes, 66),
     q("C0032", 1398, "", 2167, false, true, Severity::High, DtcSystem::Brakes, 66),
-    q("C0033", 1740, "", NO_PHRASE, false, true, Severity::Medium, DtcSystem::Chassis, NO_DETAIL),
-    q("C0034", 1742, "", 2167, false, true, Severity::High, DtcSystem::Brakes, 66),
+    q("C0033", 1740, "", NO_PHRASE, false, false, Severity::Medium, DtcSystem::Chassis, NO_DETAIL),
+    q("C0034", 1742, "", 2167, false, false, Severity::High, DtcSystem::Brakes, 66),
     r("C0035", "Raddrehzahlsensor vorne links - Stromkreis oder Signal", "Left front wheel speed sensor - circuit or signal", Severity::High, DtcSystem::Brakes, 66, false),
-    q("C0036", 1410, "", NO_PHRASE, false, true, Severity::Medium, DtcSystem::Chassis, NO_DETAIL),
-    q("C0037", 1412, "", 2167, false, true, Severity::High, DtcSystem::Brakes, 66),
+    q("C0036", 1410, "", NO_PHRASE, false, false, Severity::Medium, DtcSystem::Chassis, NO_DETAIL),
+    q("C0037", 1412, "", 2167, false, false, Severity::High, DtcSystem::Brakes, 66),
     q("C0038", 1417, "", 2167, false, true, Severity::High, DtcSystem::Brakes, 66),
-    q("C0039", 1758, "", NO_PHRASE, false, true, Severity::Medium, DtcSystem::Chassis, NO_DETAIL),
-    q("C003A", 1760, "", 2167, false, true, Severity::High, DtcSystem::Brakes, 66),
+    q("C0039", 1758, "", NO_PHRASE, false, false, Severity::Medium, DtcSystem::Chassis, NO_DETAIL),
+    q("C003A", 1760, "", 2167, false, false, Severity::High, DtcSystem::Brakes, 66),
     q("C003B", 1765, "", 2167, false, true, Severity::High, DtcSystem::Brakes, 66),
     q("C003C", 1648, "", NO_PHRASE, false, true, Severity::Medium, DtcSystem::Chassis, NO_DETAIL),
     q("C003D", 1649, "", 2167, false, false, Severity::High, DtcSystem::Brakes, 66),
@@ -98,7 +99,7 @@ pub static CHASSIS: &[Record] = &[
     q("C0074", 1719, "", NO_PHRASE, false, true, Severity::Medium, DtcSystem::Chassis, NO_DETAIL),
     q("C0075", 343, "", 2180, false, false, Severity::Medium, DtcSystem::Brakes, 68),
     q("C0076", 1547, "", 2167, false, true, Severity::Medium, DtcSystem::Chassis, NO_DETAIL),
-    q("C0077", 1433, "", NO_PHRASE, false, true, Severity::Medium, DtcSystem::Chassis, NO_DETAIL),
+    q("C0077", 1433, "", NO_PHRASE, false, false, Severity::Medium, DtcSystem::Chassis, NO_DETAIL),
     q("C0078", 1952, "", NO_PHRASE, false, false, Severity::Medium, DtcSystem::Chassis, NO_DETAIL),
     q("C0079", 2103, "", NO_PHRASE, false, true, Severity::Medium, DtcSystem::Steering, NO_DETAIL),
     q("C0080", 2135, "", NO_PHRASE, false, true, Severity::High, DtcSystem::Brakes, 66),
@@ -1136,7 +1137,7 @@ pub static NETWORK: &[Record] = &[
     q("U017D", 1727, "N", 2150, true, true, Severity::High, DtcSystem::Network, 64),
     q("U017E", 1785, "A", 2150, true, true, Severity::Medium, DtcSystem::Network, 64),
     q("U017F", 1785, "B", 2150, true, true, Severity::Medium, DtcSystem::Network, 64),
-    q("U0180", 212, "", 2150, true, true, Severity::Medium, DtcSystem::Network, 64),
+    q("U0180", 212, "", 2150, true, false, Severity::Medium, DtcSystem::Network, 64),
     q("U0181", 1123, "", 2150, true, true, Severity::Medium, DtcSystem::Network, 64),
     q("U0182", 1423, "", 2150, true, false, Severity::Medium, DtcSystem::Network, 64),
     q("U0183", 1422, "A", 2150, true, true, Severity::Medium, DtcSystem::Network, 64),
@@ -1714,7 +1715,7 @@ pub static NETWORK: &[Record] = &[
     q("U0562", 1787, "B", 2149, true, true, Severity::Medium, DtcSystem::Network, 65),
     q("U0563", 201, "B", 2149, true, true, Severity::Medium, DtcSystem::Network, 65),
     q("U0564", 1839, "", 2149, true, true, Severity::Medium, DtcSystem::Network, 65),
-    q("U0565", 366, "", 2149, true, true, Severity::Medium, DtcSystem::Network, 65),
+    q("U0565", 366, "", 2149, true, false, Severity::Medium, DtcSystem::Network, 65),
     q("U0566", 1279, "A", 2149, true, true, Severity::Medium, DtcSystem::Network, 65),
     q("U0567", 1279, "B", 2149, true, true, Severity::Medium, DtcSystem::Network, 65),
     q("U0568", 1279, "C", 2149, true, true, Severity::Medium, DtcSystem::Network, 65),
@@ -1950,7 +1951,7 @@ pub static NETWORK: &[Record] = &[
     q("U069F", 933, "C", 2150, true, true, Severity::Medium, DtcSystem::Network, 64),
     q("U0901", 1367, "", 2167, false, true, Severity::Medium, DtcSystem::Network, NO_DETAIL),
     q("U3000", 506, "", 2167, false, false, Severity::Medium, DtcSystem::EngineControl, 57),
-    q("U3001", 512, "", 2180, false, true, Severity::Medium, DtcSystem::EngineControl, 57),
+    q("U3001", 512, "", 2180, false, false, Severity::Medium, DtcSystem::EngineControl, 57),
     q("U3002", 2121, "", 2167, false, false, Severity::Medium, DtcSystem::EngineControl, 57),
     q("U3003", 297, "", 2167, false, false, Severity::Medium, DtcSystem::EngineControl, 57),
     q("U3004", 110, "", 2167, false, true, Severity::Medium, DtcSystem::EngineControl, 57),
