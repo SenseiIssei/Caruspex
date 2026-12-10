@@ -852,8 +852,9 @@ export interface VehicleAnatomy {
   wheelMm: number;
   // True when length or wheelbase come from Wikidata (CC0).
   measured: boolean;
-  dimensionSource: "wikidata" | "manufacturer" | "typical";
-  // The maker's document the values come from (name and year), "" without.
+  dimensionSource: "wikidata" | "manufacturer" | "register" | "typical";
+  // The maker's document the values come from (name and year) or the register
+  // that filled in values, "" without.
   dimensionDocument: string;
   // Bits of the real values: 1 length, 2 width, 4 height, 8 wheelbase, 16 track.
   measuredFields: number;

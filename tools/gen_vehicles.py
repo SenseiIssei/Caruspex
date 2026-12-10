@@ -11,7 +11,7 @@ manufacturer plug older cars have and which OBD-II protocol a US car of the
 Every other CSV holds one model generation per row:
 
     brand,model,generation,from,to,body,power,vin,connector,location,
-    aliases,note_de,note_en,bus,protocols
+    aliases,note_de,note_en,bus,protocols,source
 
 Only the first seven columns are required. Empty columns are filled in from
 the brand group, the market and the years, the same rules a person would
@@ -30,6 +30,12 @@ apply. Fill them in by hand only where a model differs from the rule.
     aliases      extra search words separated by '|'
     bus          kline can pwm vpw mixed
     protocols    ELM327 protocol digits in the order to try
+    source       where the row comes from: a free register or data set with the
+                 entry that shows the model and its first year, for example
+                 "RDW e4*2018/858*00310, 2026-04" (type approval and month of
+                 the first registrations, tools/gen_rdw.py --lookup) or "EPA
+                 2025" (first model year at fueleconomy.gov). Not shipped. Every
+                 new row needs it (CHECKED_FROM)
 
 Motorcycles (moto.csv) have body moto and connector moto: the maker's
 diagnostic plug with an adapter cable to OBD-II (crates/caruspex-vehicles/src/moto.rs).
@@ -62,7 +68,10 @@ DATA = os.path.join(HERE, "data", "vehicles")
 TARGET_RS = os.path.join(HERE, "crates", "caruspex-vehicles", "src", "generated", "catalog.rs")
 
 COLUMNS = ["brand", "model", "generation", "from", "to", "body", "power", "vin",
-           "connector", "location", "aliases", "note_de", "note_en", "bus", "protocols"]
+           "connector", "location", "aliases", "note_de", "note_en", "bus", "protocols", "source"]
+# A generation that starts in or after this year
+# must name its source.
+CHECKED_FROM = 2026
 
 BODY = {
     "hatch": "Hatchback", "sedan": "Sedan", "estate": "Estate", "suv": "Suv",
@@ -366,7 +375,9 @@ def build_row(r: dict, brands: dict, market_override: str, where: str) -> dict:
 
     if bool(r["note_de"]) != bool(r["note_en"]):
         raise DataError("note needs German and English")
-    for col in ("model", "generation", "note_de", "note_en", "aliases", "vin"):
+    if y0 >= CHECKED_FROM and not r["source"]:
+        raise DataError("a new generation needs its source")
+    for col in ("model", "generation", "note_de", "note_en", "aliases", "vin", "source"):
         check_text(r[col], where)
 
     return {

@@ -1,5 +1,7 @@
 # Japanese brands, part 1: Toyota, Lexus, Scion, Honda, Acura, Nissan, Infiniti.
-brand,model,generation,from,to,body,power,vin,connector,location,aliases,note_de,note_en,bus,protocols
+# source: the open register that shows the model. "from" is then the year of the first
+# registrations (RDW, the Dutch register) or the first model year (EPA), not always the start of production.
+brand,model,generation,from,to,body,power,vin,connector,location,aliases,note_de,note_en,bus,protocols,source
 Toyota,Corolla,E70,1979,1983,sedan,PD,,none,,,,,,
 Toyota,Corolla,E80,1983,1987,hatch,PD,,,,AE86,,,,
 Toyota,Corolla,E90,1987,1992,hatch,PD,,,,,,,,
@@ -10,7 +12,8 @@ Toyota,Corolla,E140,2006,2013,sedan,PD,,,dashleft,E150,,,,
 Toyota,Corolla,E170,2013,2019,sedan,PD,,,dashleft,,,,,
 Toyota,Corolla,E210,2018,0,hatch,PH,,,dashleft,Corolla Touring Sports,,,,
 Toyota,Corolla Verso,AR10,2001,2009,mpv,PD,,obd2,dashleft,,,,,
-Toyota,Verso,AR20,2009,2018,mpv,PD,,,dashleft,Verso-S,,,,
+Toyota,Verso,AR20,2009,2018,mpv,PD,,,dashleft,,,,,
+Toyota,Verso-S,I,2011,2016,mpv,PD,,,,Verso S,,,,,RDW 2011 to 2016
 Toyota,Auris,E150,2006,2012,hatch,PDH,,,dashleft,,,,,
 Toyota,Auris,E180,2012,2018,hatch,PDH,,,dashleft,,,,,
 Toyota,Starlet,P80,1989,1996,hatch,P,,,,,,,,
@@ -25,6 +28,7 @@ Toyota,Aygo,AB40,2014,2022,hatch,P,,,dashleft,,,,,
 Toyota,Aygo X,AB70,2022,0,hatch,PH,,,dashleft,,,,,
 Toyota,iQ,AJ10,2008,2015,micro,P,,,dashleft,,,,,
 Toyota,Urban Cruiser,XP110,2008,2014,suv,PD,,,dashleft,,,,,
+Toyota,Urban Cruiser,II,2026,0,suv,E,,,,,,,,,RDW e6*2018/858*00340 2026-01
 Toyota,Carina,E,1992,1997,sedan,PD,,,,Carina E,,,,
 Toyota,Avensis,T220,1997,2003,sedan,PD,,obd2,dashleft,,,,kline,
 Toyota,Avensis,T250,2003,2009,sedan,PD,,,dashleft,,,,,
@@ -77,12 +81,15 @@ Toyota,Land Cruiser,J250,2023,0,suv,PDH,,,dashleft,Prado,,,,
 Toyota,Hilux,N80,1988,1997,pickup,PD,,,,,,,,
 Toyota,Hilux,N140,1997,2005,pickup,PD,,obd2,,,,,,
 Toyota,Hilux,AN10,2004,2015,pickup,PD,,,dashleft,,,,,
-Toyota,Hilux,AN120,2015,0,pickup,PD,,,dashleft,,,,,
+Toyota,Hilux,AN120,2015,2026,pickup,PD,,,dashleft,,,,,
+Toyota,Hilux,IX,2026,0,pickup,DHE,,,,,,,,,RDW e6*2018/858*00387 2026-06
 Toyota,Proace,I,2013,2016,van,D,,,,,,,,
 Toyota,Proace,II,2016,0,van,DE,,,,Proace City|Proace Verso,Technik von Peugeot und Citroën.,Peugeot and Citroën technology.,,
 Toyota,Mirai,JPD10,2014,2020,sedan,E,,,dashleft,,"Brennstoffzellenauto, auf OBD antwortet es nur teilweise.","Fuel cell car, it answers OBD only in part.",,
 Toyota,Mirai,JPD20,2020,0,sedan,E,,,dashleft,,"Brennstoffzellenauto, auf OBD antwortet es nur teilweise.","Fuel cell car, it answers OBD only in part.",,
-Toyota,bZ4X,EA10,2022,0,suv,E,,,dashleft,,,,,
+Toyota,bZ4X,EA10,2022,0,suv,E,,,dashleft,bZ,,,,,EPA 2026 (as bZ)
+Toyota,C-HR+,I,2026,0,suv,E,,,,C-HR Plus,,,,,RDW e6*2018/858*00384 2026-03; EPA 2026
+Toyota,bZ4X Touring,I,2026,0,estate,E,,,,,,,,,RDW e6*2018/858*00388 2026-05
 #@ market=na
 Toyota,Tacoma,N140,1995,2004,pickup,P,,,,,,,,
 Toyota,Tacoma,N220,2004,2015,pickup,P,,,dashleft,,,,,
@@ -113,6 +120,12 @@ Toyota,Matrix,E140,2008,2013,hatch,P,,,dashleft,,,,,
 Toyota,Avalon,XX20,1999,2004,sedan,P,,,dashleft,,,,,
 Toyota,Avalon,XX30,2004,2012,sedan,P,,,dashleft,,,,,
 Toyota,Avalon,XX50,2018,2022,sedan,PH,,,dashleft,,,,,
+Toyota,Venza,II,2021,2024,suv,H,,,,,,,,,EPA 2021 to 2024
+Toyota,Corolla Cross,I,2022,0,suv,PH,,,,,,,,,EPA 2022
+Toyota,Crown,XVI,2023,0,sedan,H,,,,,,,,,EPA 2023
+Toyota,Crown Signia,I,2025,0,estate,H,,,,,,,,,EPA 2025
+Toyota,Grand Highlander,I,2024,0,suv,PH,,,,,,,,,EPA 2024
+Toyota,Yaris iA,I,2017,2018,sedan,P,,,,,,,,,EPA 2017 to 2018
 #@ market=
 Lexus,LS,XF10,1989,1994,sedan,P,,,,LS 400,,,,
 Lexus,LS,XF20,1994,2000,sedan,P,,,,LS 400,,,,
@@ -130,7 +143,8 @@ Lexus,ES,XV20,1996,2001,sedan,P,,obd2,dashleft,,,,,
 Lexus,ES,XV30,2001,2006,sedan,P,,,dashleft,,,,,
 Lexus,ES,XV40,2006,2012,sedan,P,,,dashleft,,,,,
 Lexus,ES,XV60,2012,2018,sedan,PH,,,dashleft,,,,,
-Lexus,ES,XZ10,2018,0,sedan,PH,,,dashleft,,,,,
+Lexus,ES,XZ10,2018,2026,sedan,PH,,,dashleft,,,,,
+Lexus,ES,VIII,2026,0,sedan,HE,,,,,,,,,RDW e5*2018/858*00527 2026-06; EPA 2026
 Lexus,RX,XU10,1998,2003,suv,P,,obd2,dashleft,RX 300,,,,
 Lexus,RX,XU30,2003,2009,suv,PH,,,dashleft,RX 400h,,,,
 Lexus,RX,AL10,2009,2015,suv,PH,,,dashleft,RX 450h,,,,
@@ -151,6 +165,7 @@ Lexus,LX,J300,2021,0,suv,P,,,dashleft,,,,,
 Lexus,LBX,I,2023,0,suv,H,,,dashleft,,,,,
 Lexus,RZ,I,2023,0,suv,E,,,dashleft,,,,,
 Lexus,LFA,I,2010,2012,coupe,P,,,dashleft,,,,,
+Lexus,RC,I,2014,2025,coupe,PH,,,,RC F|RC 300h,,,,,RDW e11*2007/46*1532 2014-11; EPA 2015 to 2025
 #@ market=na
 Scion,xA,XP60,2003,2006,hatch,P,,,dashleft,,,,,
 Scion,xB,XP30,2003,2006,hatch,P,,,dashleft,,,,,
@@ -197,7 +212,11 @@ Honda,Pilot,IV,2023,0,suv,P,,,dashleft,,,,,
 Honda,Ridgeline,I,2006,2014,pickup,P,,,dashleft,,,,,
 Honda,Ridgeline,II,2017,0,pickup,P,,,dashleft,,,,,
 Honda,Element,I,2003,2011,suv,P,,,dashleft,,,,,
-Honda,Passport,III,2019,0,suv,P,,,dashleft,,,,,
+Honda,Passport,III,2019,2025,suv,P,,,dashleft,,,,,
+Honda,Passport,IV,2026,0,suv,P,,,,,,,,,EPA 2026
+Honda,Prologue,I,2024,0,suv,E,,,,,,,,,EPA 2024
+Honda,Clarity,I,2017,2021,sedan,EX,,,,Clarity Plug-in Hybrid,,,,,EPA 2017 to 2021
+Honda,Crosstour,I,2010,2015,suv,P,,,,Accord Crosstour,,,,,EPA 2010 to 2015
 #@ market=
 Honda,Prelude,II,1982,1987,coupe,P,,none,,,,,,
 Honda,Prelude,III,1987,1991,coupe,P,,,,,,,,
@@ -231,6 +250,7 @@ Honda,Stream,RN,2000,2006,mpv,P,,obd2,,,,,,
 Honda,FR-V,BE,2004,2009,mpv,PD,,,dashleft,Edix,,,,
 Honda,e,ZC7,2020,2024,hatch,E,,,dashleft,Honda e,,,,
 Honda,e:Ny1,I,2023,0,suv,E,,,dashleft,,,,,
+Honda,CR-Z,I,2010,2016,coupe,H,,,,,,,,,RDW 2010; EPA 2011 to 2016
 #@ market=na
 Acura,Legend,I,1986,1990,sedan,P,,,,,,,,
 Acura,Legend,II,1991,1995,sedan,P,,,,,,,,
@@ -258,6 +278,7 @@ Acura,TLX,I,2015,2020,sedan,P,,,dashleft,,,,,
 Acura,TLX,II,2021,0,sedan,P,,,dashleft,,,,,
 Acura,ZDX,I,2010,2013,suv,P,,,dashleft,,,,,
 Acura,ZDX,II,2024,0,suv,E,,,dashleft,,,,,
+Acura,ADX,I,2025,0,suv,P,,,,,,,,,EPA 2025
 #@ market=
 Nissan,Cherry,N12,1982,1986,hatch,PD,,none,,,,,,
 Nissan,Sunny,B11,1981,1986,sedan,PD,,none,,,,,,
@@ -315,9 +336,14 @@ Nissan,Leaf,ZE2,2025,0,suv,E,,,dashleft,,,,,
 Nissan,Ariya,FE0,2022,0,suv,E,,,dashleft,,,,,
 Nissan,Serena,C23,1991,2001,mpv,PD,,,,Vanette,,,,
 Nissan,Primastar,I,2002,2016,van,D,,,,,Technik vom Renault Trafic.,Renault Trafic technology.,,
+Nissan,Primastar,II,2022,2024,van,D,,,,,,,,,RDW e2*2007/46*0037 2022-02 to 2024-12
 Nissan,Interstar,I,2002,2010,van,D,,,,,Technik vom Renault Master.,Renault Master technology.,,
+Nissan,Interstar,II,2022,2024,van,D,,,,,,,,,RDW e2*2007/46*0137 2022-01 to 2024-12
+Nissan,Interstar,III,2025,0,van,E,,,,Interstar-e,,,,,RDW e2*2018/858*00079 2025-01
 Nissan,NV200,M20,2009,0,van,PDE,,,dashleft,Evalia|e-NV200,,,,
 Nissan,Townstar,I,2021,0,van,PE,,,dashleft,,,,,
+Nissan,NV300,I,2016,2021,van,D,,,,,,,,,RDW 2016 to 2021
+Nissan,NV400,I,2012,2021,van,D,,,,,,,,,RDW 2012 to 2021
 #@ market=na
 Nissan,Pathfinder,R50,1995,2004,suv,P,,,dashleft,,,,,
 Nissan,Pathfinder,R51,2004,2014,suv,PD,,,dashleft,,,,,
@@ -339,7 +365,7 @@ Nissan,Sentra,B17,2013,2019,sedan,P,,,dashleft,,,,,
 Nissan,Sentra,B18,2020,0,sedan,P,,,dashleft,,,,,
 Nissan,Versa,C11,2007,2012,hatch,P,,,dashleft,,,,,
 Nissan,Versa,N17,2012,2019,sedan,P,,,dashleft,,,,,
-Nissan,Versa,N18,2020,0,sedan,P,,,dashleft,,,,,
+Nissan,Versa,N18,2020,2025,sedan,P,,,dashleft,,,,,
 Nissan,Rogue,S35,2008,2013,suv,P,,,dashleft,,,,,
 Nissan,Rogue,T32,2014,2020,suv,PH,,,dashleft,X-Trail,,,,
 Nissan,Rogue,T33,2021,0,suv,P,,,dashleft,X-Trail,,,,
@@ -352,6 +378,10 @@ Nissan,Armada,Y62,2017,2024,suv,P,,,dashleft,,,,,
 Nissan,Xterra,WD22,2000,2004,suv,P,,,dashleft,,,,,
 Nissan,Xterra,N50,2005,2015,suv,P,,,dashleft,,,,,
 Nissan,Quest,V42,2004,2009,mpv,P,,,dashleft,,,,,
+Nissan,Kicks,I,2018,2025,suv,P,,,,Kicks Play,,,,,EPA 2018 to 2025
+Nissan,Kicks,II,2025,0,suv,P,,,,,,,,,EPA 2025
+Nissan,Murano,IV,2025,0,suv,P,,,,,,,,,EPA 2025
+Nissan,Armada,III,2025,0,suv,P,,,,,,,,,EPA 2025
 Infiniti,Q45,G50,1990,1996,sedan,P,,,,,,,,
 Infiniti,Q45,Y33,1997,2001,sedan,P,,,dashleft,,,,,
 Infiniti,Q45,F50,2002,2006,sedan,P,,,dashleft,,,,,
@@ -361,15 +391,19 @@ Infiniti,G35,V35,2003,2007,sedan,P,,,dashleft,,,,,
 Infiniti,G37,V36,2008,2013,sedan,P,,,dashleft,G25|Q40,,,,
 Infiniti,M,Y50,2003,2010,sedan,P,,,dashleft,M35|M45,,,,
 Infiniti,M,Y51,2011,2019,sedan,PDH,,,dashleft,Q70,,,,
-Infiniti,Q50,V37,2014,0,sedan,PDH,,,dashleft,,,,,
+Infiniti,Q50,V37,2014,2024,sedan,PDH,,,dashleft,,,,,
 Infiniti,Q60,CV37,2016,2022,coupe,P,,,dashleft,,,,,
 Infiniti,FX,S50,2003,2008,suv,P,,,dashleft,FX35|FX45,,,,
 Infiniti,FX,S51,2009,2017,suv,PD,,,dashleft,QX70,,,,
 Infiniti,EX,J50,2008,2017,suv,PD,,,dashleft,QX50,,,,
-Infiniti,QX50,J55,2018,0,suv,P,,,dashleft,,,,,
+Infiniti,QX50,J55,2018,2025,suv,P,,,dashleft,,,,,
 Infiniti,QX56,JA60,2004,2010,suv,P,,,dashleft,,,,,
 Infiniti,QX80,Z62,2011,2024,suv,P,,,dashleft,QX56,,,,
 Infiniti,QX80,Z63,2025,0,suv,P,,,dashleft,,,,,
 Infiniti,QX60,L50,2013,2020,suv,PH,,,dashleft,JX35,,,,
 Infiniti,QX60,L51,2021,0,suv,P,,,dashleft,,,,,
 Infiniti,Q30,H15,2015,2019,hatch,PD,,,dashleft,QX30,Technik von der Mercedes-Benz A-Klasse W176.,Mercedes-Benz A-Class W176 technology.,,
+Infiniti,QX55,I,2022,2025,suv,P,,,,,,,,,EPA 2022 to 2025
+Infiniti,QX65,I,2027,0,suv,P,,,,,,,,,EPA 2027
+Lexus,TX,I,2024,0,suv,PHX,,,,,,,,,EPA 2024
+Lexus,TZ,I,2027,0,suv,E,,,,,,,,,EPA 2027

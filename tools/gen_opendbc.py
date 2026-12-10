@@ -57,7 +57,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CACHE = os.path.join(os.environ.get("CARUSPEX_CACHE") or os.path.join(ROOT, ".cache"), "opendbc")
 OUT = os.path.join(ROOT, "data", "opendbc")
 VEHICLES = os.path.join(ROOT, "data", "vehicles")
-COMMIT = "c4567c885ba61429c5b4d517ce47aa69c38f57f7"
+COMMIT = "3846073c45e548167ffb62d1a85b8f4932c5966a"
 RAW = f"https://raw.githubusercontent.com/commaai/opendbc/{COMMIT}/"
 
 GENERATOR = {

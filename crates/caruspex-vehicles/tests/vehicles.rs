@@ -498,8 +498,6 @@ fn new_brands_are_recognised_from_the_vin_and_found_in_the_catalog() {
         ("LW433B1A0P0000001", "Li Auto"),
         ("LFZ63AL55RD000001", "Leapmotor"),
         ("LM8F7G1A5PA000001", "Aito"),
-        ("LDP95H961PE000001", "Voyah"),
-        ("LS6A3E0A5PB000001", "Avatr"),
         ("SC6GM1CA5PE000001", "INEOS"),
         ("YSMYKEAE5PB000001", "Polestar"),
         ("LSH14J7C5PA000001", "Maxus"),
@@ -511,8 +509,17 @@ fn new_brands_are_recognised_from_the_vin_and_found_in_the_catalog() {
         assert!(!catalog::models(brand).is_empty(), "{vin}");
     }
     // A code shared by several brands of one group lists all of them.
-    let chery = decode_vin("LVVDB21B5PD000001", 2026);
-    assert!(chery.brand_candidates.iter().any(|b| b == "Jaecoo"));
+    for (vin, brands) in [
+        ("LVVDB21B5PD000001", &["Jaecoo"][..]),
+        ("LDP95H961PE000001", &["Voyah", "Dongfeng"]),
+        ("LS6A3E0A5PB000001", &["Avatr", "Deepal"]),
+    ] {
+        let v = decode_vin(vin, 2026);
+        for brand in brands {
+            assert!(v.brand_candidates.iter().any(|b| b == brand), "{vin}");
+            assert!(!catalog::models(brand).is_empty(), "{vin}");
+        }
+    }
 }
 
 #[test]

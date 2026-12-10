@@ -2,7 +2,9 @@
 # Mercedes-Benz, Maybach, Smart, Opel and the East German makes.
 # Mercedes VIN codes are the model series at positions 4 to 6 of a European
 # VIN, Porsche codes positions 7 and 8.
-brand,model,generation,from,to,body,power,vin,connector,location,aliases,note_de,note_en,bus,protocols
+# source: the open register that shows the model. "from" is then the year of the first
+# registrations (RDW, the Dutch register) or the first model year (EPA), not always the start of production.
+brand,model,generation,from,to,body,power,vin,connector,location,aliases,note_de,note_en,bus,protocols,source
 Porsche,911,G-Modell,1973,1989,coupe,P,,none,,930|Carrera 3.2,,,,
 Porsche,911,964,1989,1994,coupe,P,96,other,,,,,,
 Porsche,911,993,1993,1998,coupe,P,99,other>obd2@1996,,,,,,
@@ -31,6 +33,7 @@ Porsche,Macan Electric,XAB,2024,0,suv,E,,,dashleft,Macan,,,,
 Porsche,Taycan,J1,2019,0,sedan,E,Y1,,dashleft,,,,,
 Porsche,Carrera GT,980,2003,2006,roadster,P,,,,,,,,
 Porsche,918 Spyder,918,2013,2015,roadster,X,,,,,,,,
+Porsche,Cayenne Electric,I,2026,0,suv,E,,,,Cayenne,,,,,RDW e13*2018/858*00863 2026-06; EPA 2026
 BMW,3er,E21,1975,1983,sedan,P,,none,,3 Series,,,,
 BMW,3er,E30,1982,1994,sedan,PD,,,,3 Series,,,,
 BMW,3er,E36,1990,2000,sedan,PD,,bmw20,engine,3 Series|Compact,"Für den US-Markt ab 1996 mit 16-poliger OBD-II-Buchse.","US market cars from 1996 have a 16-pin OBD-II socket.",,
@@ -86,7 +89,8 @@ BMW,X4,G02,2018,0,suv,PD,,,dashleft,,,,,
 BMW,X5,E53,1999,2006,suv,PD,,obd2,,,,,,
 BMW,X5,E70,2006,2013,suv,PD,,,dashleft,,,,,
 BMW,X5,F15,2013,2018,suv,PDX,,,dashleft,,,,,
-BMW,X5,G05,2018,0,suv,PDX,,,dashleft,,,,,
+BMW,X5,G05,2018,2026,suv,PDX,,,dashleft,,,,,
+BMW,X5,V,2026,0,suv,PH,,,,,,,,,RDW e1*2018/858*00667 2026-10; EPA 2027
 BMW,X6,E71,2008,2014,suv,PDH,,,dashleft,,,,,
 BMW,X6,F16,2014,2019,suv,PD,,,dashleft,,,,,
 BMW,X6,G06,2019,0,suv,PD,,,dashleft,,,,,
@@ -101,7 +105,10 @@ BMW,Z4,E89,2009,2016,roadster,P,,,dashleft,,,,,
 BMW,Z4,G29,2018,0,roadster,P,,,dashleft,,,,,
 BMW,Z8,E52,2000,2003,roadster,P,,obd2,,,,,,
 BMW,i3,I01,2013,2022,hatch,EX,,,dashleft,i3 REx,"Reines E-Auto, auf OBD antwortet es nur teilweise. Der REx hat einen kleinen Benzinmotor als Reichweitenverlängerer.","Pure electric car, it answers OBD only in part. The REx has a small petrol engine as range extender.",,
+BMW,i3,II,2026,0,sedan,E,,,,Neue Klasse,,,,,RDW e1*2018/858*00664 2026-08; EPA 2027
 BMW,i8,I12,2014,2020,coupe,X,,,dashleft,,,,,
+BMW,iX5,I,2027,0,suv,E,,,,,,,,,EPA 2027
+BMW,iX4,I,2027,0,suv,E,,,,,,,,,EPA 2027
 Mini,Mini,Classic,1959,2000,hatch,P,,none,,Austin Mini|Rover Mini|Cooper,"Einspritzer ab 1991 haben ein Motorsteuergerät, aber keinen Stecker für ELM327-Adapter.","Fuel injected cars from 1991 have an engine control unit, but no socket for ELM327 adapters.",,
 Mini,Mini,R50,2001,2006,hatch,PD,,obd2,,R52|R53|Cooper,,,,
 Mini,Mini,R56,2006,2014,hatch,PD,,,dashleft,R55|R57|R58|R59|Cooper|Clubman,,,,
@@ -156,7 +163,8 @@ Mercedes-Benz,CLA,C118,2019,0,sedan,PDX,118,,dashleft,X118,,,,
 Mercedes-Benz,CLA,C178,2025,0,sedan,PHE,,,dashleft,,,,,
 Mercedes-Benz,GLA,X156,2013,2020,suv,PD,156,,dashleft,,,,,
 Mercedes-Benz,GLA,H247,2020,0,suv,PDX,247,,dashleft,,,,,
-Mercedes-Benz,GLB,X247,2019,0,suv,PD,247,,dashleft,,,,,
+Mercedes-Benz,GLB,X247,2019,2026,suv,PD,247,,dashleft,,,,,
+Mercedes-Benz,GLB,II,2026,0,suv,PHE,,,,GLB with EQ Technology,,,,,RDW e1*2018/858*00554 2026-02; EPA 2027
 Mercedes-Benz,M-Klasse,W163,1997,2005,suv,PD,163,obd2,,ML|M-Class,,,kline,
 Mercedes-Benz,M-Klasse,W164,2005,2011,suv,PDH,164,,dashleft,ML|M-Class,,,,
 Mercedes-Benz,M-Klasse,W166,2011,2019,suv,PDHX,166,,dashleft,ML|GLE|M-Class,,,,
@@ -193,6 +201,9 @@ Mercedes-Benz,EQA,H243,2021,0,suv,E,243,,dashleft,,,,,
 Mercedes-Benz,EQB,X243,2021,0,suv,E,243,,dashleft,,,,,
 Mercedes-Benz,EQE,V295,2022,0,sedan,E,295 294,,dashleft,EQE SUV,,,,
 Mercedes-Benz,EQS,V297,2021,0,sedan,E,297 296,,dashleft,EQS SUV,,,,
+Mercedes-Benz,CLE,C236,2023,0,coupe,PDHX,,,,CLE Cabrio|A236,,,,,RDW e1*2018/858*00311 2023-11; EPA 2024
+Mercedes-Benz,C-Klasse Electric,I,2026,0,sedan,E,,,,C-Class Electric,,,,,RDW e1*2018/858*00593 2026-09
+Mercedes-Benz,GLC Electric,I,2026,0,suv,E,,,,GLC with EQ Technology,,,,,RDW e1*2018/858*00555 2026-03; EPA 2027
 Maybach,57/62,W240,2002,2012,sedan,P,240,obd2,,,,,,
 Smart,Fortwo,450,1998,2007,micro,PD,450,obd2,,City-Coupé|Crossblade|Roadster,,,kline,
 Smart,Roadster,452,2003,2005,roadster,P,452,,,,,,,
