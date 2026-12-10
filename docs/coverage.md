@@ -208,7 +208,7 @@ Steuergeräte-Adressen und Herstellercodes gelten für eine ganze Familie. Marke
 | Dacia | RENAULT | 11 | fehlt | 7,9 |
 | MG | MG | 13 | fehlt | 5,8 |
 | DS | PSA | 10 | fehlt | 2,6 |
-| Saab | SAAB | fehlt | 1 | 1,8 |
+| Saab | SAAB | fehlt | 95 | 1,8 |
 | Daihatsu | keine | fehlt | fehlt | 1,8 |
 | Lynk & Co | keine | fehlt | fehlt | 1,7 |
 | BYD | keine | fehlt | fehlt | 1,6 |

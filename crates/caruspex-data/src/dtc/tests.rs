@@ -638,6 +638,21 @@ fn suzuki_saab_and_isuzu_have_their_own_codes() {
 }
 
 #[test]
+fn saab_keeps_its_own_meaning_of_a_gm_code() {
+    let _lang = english();
+    let gm = lookup_dtc("P1391", "Chevrolet");
+    assert_eq!(gm.text, "Rough road sensor - implausible signal");
+    let saab = lookup_dtc("P1391", "Saab");
+    assert_eq!(saab.text, "Misfire endangers the catalyst with low fuel");
+    // All documents of GM are one source; a bulletin that says the same
+    // confirms a code.
+    assert!(gm.single_source && saab.single_source);
+    assert!(!lookup_dtc("P1811", "Chevrolet").single_source);
+    // Nothing of GM holds for Opel.
+    assert!(!lookup_dtc("P1391", "Opel").known);
+}
+
+#[test]
 fn manufacturer_codes_from_bulletins_are_composed_and_tiered() {
     let lang = english();
     // The US brands of the former FCA have their own family now.

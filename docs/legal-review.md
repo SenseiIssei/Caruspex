@@ -176,6 +176,14 @@ macOS, Android). This is a technical review against the licence texts and source
    stays out, also when the repair would hint at it. 32 codes that counted as confirmed rested on versions of
    one bulletin or on bulletins of the same month and are "single" now. 487 new texts in 18 languages, area
    dtcmfr4 of the translations, in Caruspex's own words. Nothing was checked on a car.
+   **Fifth import (2026-12-10).** 172 more files of GM's public OBD documents (same server and same terms as
+   above, one request at a time, cached, neutral user agent) bring 1,443 codes for GM and 94 for Saab, whose own
+   engines are described in six of them. `brand_codes.csv` has 4,442 codes in 19 families now, 766 confirmed
+   and 3,676 from one source. Only the code, the part and the fault are taken, in Caruspex's own phrases (261
+   new texts in 18 languages, area dtcmfr5 of the translations). All GM documents still count as one source;
+   seven codes are confirmed because a bulletin gives the same meaning. 94 codes of GM and 6 of Saab stay
+   out because the tables do not tell clearly what they mean or contradict each other. Nothing was checked
+   on a car.
    **OBD socket spots (2026-11-21).** The 209 car rows of `data/obd_sockets.csv` from before stay an own
    compilation; no free source was found to check them (Wikidata has no property for it, OBDb no location
    data). Eight Ford and Lincoln generations were added with a source: Ford's special service messages SSM
