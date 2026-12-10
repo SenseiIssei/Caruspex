@@ -1,0 +1,25 @@
+[
+ {
+  "context": "caruspex::XrayPage",
+  "de": "Maße aus dem Fahrzeugregister, Form nachempfunden",
+  "en": "Dimensions from the vehicle register, shape modelled after the car",
+  "tr": {
+   "es": "Medidas del registro de vehículos, forma inspirada en el coche",
+   "fr": "Dimensions du registre des véhicules, forme inspirée du modèle",
+   "pt": "Medidas do registo de veículos, forma inspirada no carro",
+   "it": "Misure dal registro dei veicoli, forma ispirata all'auto",
+   "nl": "Maten uit het kentekenregister, vorm nagebootst",
+   "pl": "Wymiary z rejestru pojazdów, kształt odwzorowany",
+   "cs": "Rozměry z registru vozidel, tvar napodobený",
+   "ru": "Размеры из реестра автомобилей, форма по образцу",
+   "uk": "Розміри з реєстру автомобілів, форма за зразком",
+   "tr": "Ölçüler araç sicilinden, biçim otomobile benzetilmiş",
+   "ar": "الأبعاد من سجل المركبات، والشكل مستوحى من السيارة",
+   "zh": "尺寸来自车辆登记库，外形仿照车型",
+   "ja": "寸法は車両登録簿による値、形状は車に似せたもの",
+   "ko": "치수는 자동차 등록부 자료, 형태는 차량을 본뜸",
+   "hi": "माप वाहन रजिस्टर से, आकार कार जैसा बनाया गया",
+   "id": "Ukuran dari registrasi kendaraan, bentuk meniru mobilnya"
+  }
+ }
+]

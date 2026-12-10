@@ -1,6 +1,8 @@
 # Volkswagen group: Volkswagen, Audi, Škoda, SEAT, Cupra.
 # VIN codes are positions 7 and 8 of the VIN.
-brand,model,generation,from,to,body,power,vin,connector,location,aliases,note_de,note_en,bus,protocols
+# source: the open register that shows the model. "from" is then the year of the first
+# registrations (RDW, the Dutch register) or the first model year (EPA), not always the start of production.
+brand,model,generation,from,to,body,power,vin,connector,location,aliases,note_de,note_en,bus,protocols,source
 Volkswagen,Käfer,Typ 1,1938,2003,sedan,P,,none,,Beetle classic|Kaefer,,,,
 Volkswagen,Golf,I,1974,1983,hatch,PD,17,,,Rabbit,,,,
 Volkswagen,Golf Cabriolet,I,1979,1993,cabrio,P,15,,,,,,,
@@ -44,6 +46,7 @@ Volkswagen,Passat NMS,I,2011,2022,sedan,PD,A3,,dashleft,Passat USA,,,,
 Volkswagen,Atlas,I,2017,0,suv,P,CA,,dashleft,Teramont,,,,
 Volkswagen,Atlas Cross Sport,I,2019,0,suv,P,CA,,dashleft,,,,,
 Volkswagen,Routan,I,2008,2014,mpv,P,,,,,Baugleich mit dem Chrysler Town & Country.,Built alongside the Chrysler Town & Country.,,
+Volkswagen,Taos,I,2022,0,suv,P,,,,,,,,,EPA 2022
 #@ market=
 Volkswagen,Passat CC,I,2008,2016,sedan,PD,35 3C,,dashleft,CC,,,,
 Volkswagen,Arteon,I,2017,0,sedan,PDX,3H,,dashleft,,,,,
@@ -70,7 +73,8 @@ Volkswagen,Tiguan,I,2007,2016,suv,PD,5N,,dashleft,,,,,
 Volkswagen,Tiguan,II,2016,2024,suv,PDX,5N,,dashleft,Allspace,,,,
 Volkswagen,Tiguan,III,2024,0,suv,PDHX,,,dashleft,,,,,
 Volkswagen,Tayron,I,2024,0,suv,PDHX,,,dashleft,,,,,
-Volkswagen,T-Roc,I,2017,0,suv,PD,A1,,dashleft,,,,,
+Volkswagen,T-Roc,I,2017,2025,suv,PD,A1,,dashleft,,,,,
+Volkswagen,T-Roc,II,2025,0,suv,PH,,,,eTSI,,,,,RDW e1*2018/858*00595 2025-10
 Volkswagen,T-Cross,I,2018,0,suv,PD,,,dashleft,,,,,
 Volkswagen,Taigo,I,2021,0,suv,P,,,dashleft,Nivus,,,,
 Volkswagen,ID.3,I,2019,0,hatch,E,E1,,dashleft,ID3,,,,
@@ -86,14 +90,17 @@ Volkswagen,Transporter,T3,1979,1992,van,PDG,25,,,Bulli|Vanagon,,,,
 Volkswagen,Transporter,T4,1990,2003,van,PD,70 7D,,,Multivan|Caravelle|Eurovan,,,,
 Volkswagen,Transporter,T5,2003,2015,van,PD,7H 7J,,dashleft,Multivan|Caravelle|California,,,,
 Volkswagen,Transporter,T6,2015,2019,van,PD,,,dashleft,Multivan|Caravelle|California,,,,
-Volkswagen,Transporter,T6.1,2019,0,van,PDE,,,dashleft,Multivan|Caravelle|California,,,,
-Volkswagen,Multivan,T7,2021,0,van,PDX,,,dashleft,,,,,
+Volkswagen,Transporter,T6.1,2019,2024,van,PDE,,,dashleft,Multivan|Caravelle|California,,,,
+Volkswagen,Transporter,VII,2024,0,van,DXE,,,,e-Transporter|Caravelle,,,,,RDW e5*2018/858*00263 2024-11
+Volkswagen,Multivan,T7,2021,0,van,PDX,,,dashleft,California,,,,,RDW 2025 (California)
 Volkswagen,LT,I,1975,1996,van,PD,,,,,,,,
 Volkswagen,LT,II,1996,2006,van,D,2D,,,,,,,
 Volkswagen,Crafter,I,2006,2016,van,D,2E,,dashleft,,,,,
 Volkswagen,Crafter,II,2016,0,van,DE,SY SZ,,dashleft,,,,,
 Volkswagen,Amarok,I,2010,2020,pickup,D,2H,,dashleft,,,,,
 Volkswagen,Amarok,II,2022,0,pickup,PD,,,dashleft,,Technik vom Ford Ranger.,Ford Ranger technology.,,
+Volkswagen,ID. Polo,I,2026,0,hatch,E,,,,ID Polo,,,,,RDW e9*2018/858*11825 2026-08
+Volkswagen,ID. Cross,I,2026,0,suv,E,,,,ID Cross,,,,,RDW e9*2018/858*11852 2026-11
 Audi,80,B2,1978,1986,sedan,PD,81 85,,,,,,,
 Audi,Quattro,Ur-quattro,1980,1991,coupe,P,85,,,Urquattro,,,,
 Audi,80,B3,1986,1991,sedan,PD,89 8A,,,90,,,,
@@ -108,7 +115,8 @@ Audi,A6,C5,1997,2005,sedan,PD,4B,,,,,,,
 Audi,A6 allroad,C5,2000,2005,estate,PD,4Z,,,allroad,,,,
 Audi,A6,C6,2004,2011,sedan,PD,4F,,dashleft,allroad,,,,
 Audi,A6,C7,2011,2018,sedan,PDH,4G,,dashleft,allroad,,,,
-Audi,A6,C8,2018,0,sedan,PDHX,4K,,dashleft,allroad,,,,
+Audi,A6,C8,2018,2025,sedan,PDHX,4K,,dashleft,allroad,,,,
+Audi,A6,C9,2025,0,sedan,PDHX,,,,allroad|Avant,,,,,RDW e1*2007/46*1801 2025-05; EPA 2026
 Audi,A6 e-tron,C9,2024,0,sedan,E,,,dashleft,,,,,
 Audi,A7,4G,2010,2018,sedan,PD,4G,,dashleft,Sportback,,,,
 Audi,A7,4K,2018,0,sedan,PDHX,4K,,dashleft,Sportback,,,,
@@ -136,7 +144,8 @@ Audi,TT,8J,2006,2014,coupe,PD,8J,,dashleft,,,,,
 Audi,TT,FV,2014,2023,coupe,PD,FV,,dashleft,,,,,
 Audi,Q2,GA,2016,0,suv,PD,GA,,dashleft,,,,,
 Audi,Q3,8U,2011,2018,suv,PD,8U,,dashleft,,,,,
-Audi,Q3,F3,2018,0,suv,PDX,F3,,dashleft,Sportback,,,,
+Audi,Q3,F3,2018,2025,suv,PDX,F3,,dashleft,Sportback,,,,
+Audi,Q3,III,2025,0,suv,PHX,,,,Sportback,,,,,RDW e1*2018/858*00543 2025-08; EPA 2026
 Audi,Q5,8R,2008,2017,suv,PDH,8R,,dashleft,,,,,
 Audi,Q5,FY,2017,2024,suv,PDX,FY,,dashleft,Sportback,,,,
 Audi,Q5,GU,2024,0,suv,PDH,,,dashleft,Sportback,,,,
@@ -149,6 +158,7 @@ Audi,Q6 e-tron,GF,2024,0,suv,E,,,dashleft,Q6,,,,
 Audi,e-tron GT,F8,2021,0,sedan,E,,,dashleft,etron gt,,,,
 Audi,R8,42,2006,2015,coupe,P,42,,,,,,,
 Audi,R8,4S,2015,2024,coupe,P,4S,,dashleft,,,,,
+Audi,A2 e-tron,I,2026,0,hatch,E,,,,,,,,,RDW e1*2018/858*00684 2026-11
 Škoda,105/120/130,Estelle,1976,1990,sedan,P,,none,,Rapid 130|Garde,,,,
 Škoda,Favorit,781,1987,1995,hatch,P,,none,,Forman,,,,
 Škoda,Felicia,6U,1994,2001,hatch,PD,6U,,,,,,,
@@ -175,6 +185,8 @@ Audi,R8,4S,2015,2024,coupe,P,4S,,dashleft,,,,,
 Škoda,Scala,I,2019,0,hatch,PDG,NW,,dashleft,,,,,
 Škoda,Enyaq,I,2020,0,suv,E,,,dashleft,Enyaq iV,,,,
 Škoda,Elroq,I,2024,0,suv,E,,,dashleft,,,,,
+Škoda,Epiq,I,2026,0,suv,E,,,,,,,,,RDW e9*2018/858*11853 2026-09
+Škoda,Peaq,I,2026,0,suv,E,,,,,,,,,RDW e8*2018/858*00263 2026-10
 SEAT,Ronda,I,1982,1986,hatch,PD,,none,,,,,,
 SEAT,Ibiza,I,1984,1993,hatch,PD,,,,021A,,,,
 SEAT,Malaga,I,1985,1993,sedan,PD,,,,,,,,
@@ -209,3 +221,6 @@ Cupra,Formentor,I,2020,0,suv,PX,KM,,dashleft,,,,,
 Cupra,Born,I,2021,0,hatch,E,,,dashleft,,,,,
 Cupra,Tavascan,I,2024,0,suv,E,,,dashleft,,,,,
 Cupra,Terramar,I,2024,0,suv,PHX,,,dashleft,,,,,
+Cupra,Raval,I,2026,0,hatch,E,,,,,,,,,RDW e9*2018/858*11812 2026-06
+#@ market=na
+Audi,Q9,I,2027,0,suv,P,,,,SQ9,,,,,EPA 2027

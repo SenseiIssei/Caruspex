@@ -51,9 +51,14 @@ pub struct Measured {
     /// The Wikidata item ids the values come from, "|" between several.
     pub item: &'static str,
     /// The maker's document (with its year) of the values listed by hand in
-    /// `data/dimensions_manual.csv`, "" when all come from Wikidata.
+    /// `data/dimensions_manual.csv`, [`REGISTER`] when the Dutch vehicle
+    /// register filled in values, "" when all come from Wikidata.
     pub doc: &'static str,
 }
+
+/// [`Measured::doc`] of the values from the open data of the Dutch vehicle
+/// register (CC0, `data/rdw/dimensions.csv`).
+pub const REGISTER: &str = "RDW Open Data, Gekentekende voertuigen";
 
 /// Bits of [`Dimensions::measured`]: which values are real.
 pub(crate) const MEASURED_LENGTH: u8 = 1;
@@ -88,6 +93,9 @@ pub enum DimensionSource {
     /// Length or wheelbase from the technical data the maker published
     /// ([`dimension_document`] names it), the rest from Wikidata or typical.
     Manufacturer,
+    /// Length and wheelbase from the Dutch vehicle register, in whole
+    /// centimetres, because Wikidata and the maker's table have neither.
+    Register,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -259,7 +267,10 @@ pub fn dimensions_for(g: &VehicleGeneration, year: i32) -> (Dimensions, Dimensio
     let year = if year > 0 { year } else { g.year_from };
     let typical = typical_dimensions(g.body, year);
     match measured_for(g) {
-        Some(m) if (m.length > 0 || m.wheelbase > 0) && !m.doc.is_empty() => {
+        Some(m) if m.doc == REGISTER && m.item.is_empty() => {
+            (merge_measured(typical, m), DimensionSource::Register)
+        }
+        Some(m) if (m.length > 0 || m.wheelbase > 0) && !m.doc.is_empty() && m.doc != REGISTER => {
             (merge_measured(typical, m), DimensionSource::Manufacturer)
         }
         Some(m) if m.length > 0 || m.wheelbase > 0 => {
@@ -278,8 +289,8 @@ pub fn wikidata_item(g: &VehicleGeneration) -> &'static str {
         .unwrap_or("")
 }
 
-/// The maker's document a generation's values come from (name and year),
-/// "" when they come from Wikidata alone.
+/// The maker's document a generation's values come from (name and year) or
+/// the register that filled in values, "" when all come from Wikidata.
 pub fn dimension_document(g: &VehicleGeneration) -> &'static str {
     measured_for(g).map_or("", |m| m.doc)
 }
@@ -302,6 +313,10 @@ pub fn dimension_source_text(source: DimensionSource) -> &'static str {
         DimensionSource::Manufacturer => l(
             "Maße dieses Modells aus den technischen Daten des Herstellers, die Form ist ihm nachempfunden; mit ≈ markierte Werte fehlen dort und sind geschätzt.",
             "Dimensions of this model from the maker's technical data, the shape is modelled after it; values marked ≈ are missing there and estimated.",
+        ),
+        DimensionSource::Register => l(
+            "Maße dieses Modells aus dem niederländischen Fahrzeugregister (RDW), auf den Zentimeter genau, die Form ist ihm nachempfunden; mit ≈ markierte Werte fehlen dort und sind geschätzt.",
+            "Dimensions of this model from the Dutch vehicle register (RDW), exact to one centimetre, the shape is modelled after it; values marked ≈ are missing there and estimated.",
         ),
     }
 }
@@ -800,6 +815,16 @@ mod tests {
         );
         assert!(dimension_document(f36).contains("2014"));
         assert_eq!(dimension_document(golf), "");
+        // The Dutch vehicle register, where neither has anything.
+        let id_cross = generation("Volkswagen", "ID. Cross", "I");
+        let (d, source) = dimensions_for(id_cross, 2026);
+        assert_eq!(source, DimensionSource::Register);
+        assert_eq!(
+            (d.length, d.width, d.height, d.wheelbase),
+            (4150, 1790, 1580, 2600)
+        );
+        assert_eq!(dimension_document(id_cross), REGISTER);
+        assert_eq!(wikidata_item(id_cross), "");
         // Generations Wikidata lacks entirely come from the makers' data.
         for (brand, model, code) in [
             ("BMW", "3er", "F30"),

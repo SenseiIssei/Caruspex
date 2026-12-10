@@ -772,7 +772,7 @@ CASES = [
     ("Mazda", "Mazda3", 2021, True, "3 BP"), ("CITROEN", "C3 AIRCROSS", 2019, False, "C3 Aircross I"),
     ("AUDI", "SQ5", 2019, False, "Q5 FY"), ("Audi", "RS 3", 2023, True, "A3 8Y"), ("CITROEN", "DS3", 2012, False, "DS 3 I"),
     ("Ford", "F-250", 2019, True, "F-250 Super Duty III"), ("Chrysler", "Town and Country", 2012, True, "Voyager V"),
-    ("MG", "MG4 ELECTRIC", 2023, False, "MG4 I"), ("VOLKSWAGEN", "ID. POLO 155KW", 2026, False, ""),
+    ("MG", "MG4 ELECTRIC", 2023, False, "MG4 I"), ("VOLKSWAGEN", "ID. POLO 155KW", 2026, False, "ID. Polo I"),
     ("AUDI", "A6 AV E-TRON", 2025, False, "A6 e-tron C9"), ("Scion", "tC", 2012, True, "tC AGT20"),
     ("KIA", "KADJAR", 2019, False, ""), ("RENAULT", "KADJAR", 2019, False, "Kadjar I"),
 ]

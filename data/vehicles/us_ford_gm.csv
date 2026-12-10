@@ -2,7 +2,9 @@
 # Chevrolet, Pontiac, Oldsmobile, Buick, Cadillac, GMC, Saturn, Hummer.
 # Rows default to the North American market of the brand; the European
 # Fords and Chevrolets are marked with "#@ market=eu".
-brand,model,generation,from,to,body,power,vin,connector,location,aliases,note_de,note_en,bus,protocols
+# source: the open register that shows the model. "from" is then the year of the first
+# registrations (RDW, the Dutch register) or the first model year (EPA), not always the start of production.
+brand,model,generation,from,to,body,power,vin,connector,location,aliases,note_de,note_en,bus,protocols,source
 #@ market=eu
 Ford,Fiesta,Mk1,1976,1983,hatch,P,,none,,,,,,
 Ford,Fiesta,Mk2,1983,1989,hatch,PD,,none,,,,,,
@@ -66,6 +68,7 @@ Ford,Transit Connect,III,2022,0,van,PDX,,,dashleft,Tourneo Connect,Technik vom V
 Ford,Transit Custom,I,2012,2023,van,DX,,,dashleft,Tourneo Custom,,,,
 Ford,Transit Custom,II,2023,0,van,DXE,,,dashleft,Tourneo Custom|E-Transit Custom,,,,
 Ford,Transit Courier,I,2014,2023,van,PD,,,dashleft,Tourneo Courier,,,,
+Ford,Transit Courier,II,2023,0,van,PDE,,,,Tourneo Courier|E-Transit Courier,,,,,RDW e13*2018/858*00649 2023-11
 Ford,Ranger,T6,2011,2022,pickup,D,,,dashleft,,,,,
 Ford,Ranger,P703,2022,0,pickup,PDX,,,dashleft,Raptor,,,,
 #@ market=na
@@ -110,6 +113,7 @@ Ford,Bronco,V,1992,1996,suv,P,,,,,,,,
 Ford,Bronco,VI,2021,0,suv,P,,,dashleft,,,,,
 Ford,Bronco Sport,I,2021,0,suv,P,,,dashleft,,,,,
 Ford,Edge,I,2007,2014,suv,P,,,dashleft,,,,,
+Ford,Edge,II (USA),2015,2024,suv,P,,,,,,,,,EPA 2015 to 2024
 Ford,Flex,I,2009,2019,suv,P,,,dashleft,,,,,
 Ford,Taurus,I,1986,1991,sedan,P,,,,,,,,
 Ford,Taurus,II,1992,1995,sedan,P,,,,,,,,
@@ -133,6 +137,9 @@ Ford,Freestar,I,2004,2007,mpv,P,,,dashleft,,,,,
 Ford,E-Series,IV,1992,2014,van,PD,,,,Econoline,,,,
 Ford,GT,I,2005,2006,coupe,P,,,dashleft,,,,,
 Ford,GT,II,2017,2022,coupe,P,,,dashleft,,,,,
+Ford,Explorer Sport Trac,I,2001,2005,pickup,P,,,,Sport Trac,,,,,EPA 2001 to 2005
+Ford,Explorer Sport Trac,II,2007,2010,pickup,P,,,,Sport Trac,,,,,EPA 2007 to 2010
+Ford,Taurus X,I,2008,2009,suv,P,,,,,,,,,EPA 2008 to 2009
 Lincoln,Town Car,II,1990,1997,sedan,P,,,,,,,,
 Lincoln,Town Car,III,1998,2011,sedan,P,,,dashleft,,,,,
 Lincoln,Continental,IX,1995,2002,sedan,P,,,,,,,,
@@ -146,6 +153,7 @@ Lincoln,MKZ,I,2006,2012,sedan,PH,,,dashleft,Zephyr,,,,
 Lincoln,MKZ,II,2013,2020,sedan,PH,,,dashleft,,,,,
 Lincoln,MKX,I,2007,2015,suv,P,,,dashleft,,,,,
 Lincoln,Nautilus,I,2016,2023,suv,P,,,dashleft,MKX,,,,
+Lincoln,Nautilus,II,2024,0,suv,PH,,,,,,,,,EPA 2024
 Lincoln,Aviator,II,2020,0,suv,PX,,,dashleft,,,,,
 Lincoln,Corsair,I,2020,0,suv,PX,,,dashleft,MKC,,,,
 Mercury,Grand Marquis,III,1992,1997,sedan,P,,,,,,,,
@@ -220,7 +228,7 @@ Chevrolet,Malibu,V,1997,2003,sedan,P,,,dashleft,,,,,
 Chevrolet,Malibu,VI,2004,2007,sedan,P,,,dashleft,,,,,
 Chevrolet,Malibu,VII,2008,2012,sedan,PH,,,dashleft,,,,,
 Chevrolet,Malibu,VIII,2013,2015,sedan,P,,,dashleft,,,,,
-Chevrolet,Malibu,IX,2016,2024,sedan,PH,,,dashleft,,,,,
+Chevrolet,Malibu,IX,2016,2025,sedan,PH,,,dashleft,,,,,
 Chevrolet,Impala,VIII,2000,2005,sedan,P,,,dashleft,,,,,
 Chevrolet,Impala,IX,2006,2013,sedan,P,,,dashleft,,,,,
 Chevrolet,Impala,X,2014,2020,sedan,P,,,dashleft,,,,,
@@ -249,6 +257,7 @@ Chevrolet,Citation,I,1980,1985,hatch,P,,,,,,,,
 Chevrolet,Chevette,I,1976,1987,hatch,PD,,,,,,,,
 Chevrolet,Celebrity,I,1982,1990,sedan,P,,,,,,,,
 Chevrolet,Beretta,I,1987,1996,coupe,P,,,,Corsica,,,,
+Chevrolet,Bolt,II,2027,0,hatch,E,,,,Bolt EV,,,,,EPA 2027
 Pontiac,Firebird,III,1982,1992,coupe,P,,,,Trans Am,,,,
 Pontiac,Firebird,IV,1993,2002,coupe,P,,,,Trans Am,,,,
 Pontiac,Fiero,I,1984,1988,coupe,P,,,,,,,,
@@ -291,10 +300,13 @@ Buick,Rendezvous,I,2002,2007,suv,P,,,dashleft,,,,,
 Buick,Rainier,I,2004,2007,suv,P,,,dashleft,,,,,
 Buick,Enclave,I,2008,2017,suv,P,,,dashleft,,,,,
 Buick,Enclave,II,2018,2024,suv,P,,,dashleft,,,,,
+Buick,Enclave,III,2025,0,suv,P,,,,,,,,,EPA 2025
 Buick,Encore,I,2013,2022,suv,P,,,dashleft,Opel Mokka,,,,
 Buick,Encore GX,I,2020,0,suv,P,,,dashleft,,,,,
 Buick,Envision,I,2016,2020,suv,P,,,dashleft,,,,,
+Buick,Envision,II,2021,0,suv,P,,,,,,,,,EPA 2021
 Buick,Verano,I,2012,2017,sedan,P,,,dashleft,,,,,
+Buick,Envista,I,2024,0,suv,P,,,,,,,,,EPA 2024
 Cadillac,DeVille,VII,1994,1999,sedan,P,,,,,,,,
 Cadillac,DeVille,VIII,2000,2005,sedan,P,,,dashleft,DTS,,,,
 Cadillac,DTS,I,2006,2011,sedan,P,,,dashleft,,,,,
@@ -319,11 +331,15 @@ Cadillac,Escalade,V,2021,0,suv,PD,,,dashleft,,,,,
 Cadillac,SRX,I,2004,2009,suv,P,,,dashleft,,,,,
 Cadillac,SRX,II,2010,2016,suv,P,,,dashleft,,,,,
 Cadillac,XT5,I,2017,0,suv,P,,,dashleft,,,,,
-Cadillac,XT4,I,2019,0,suv,P,,,dashleft,,,,,
-Cadillac,XT6,I,2020,0,suv,P,,,dashleft,,,,,
+Cadillac,XT4,I,2019,2025,suv,P,,,dashleft,,,,,
+Cadillac,XT6,I,2020,2025,suv,P,,,dashleft,,,,,
 Cadillac,XLR,I,2004,2009,roadster,P,,,dashleft,,,,,
 Cadillac,Lyriq,I,2023,0,suv,E,,,dashleft,,,,,
 Cadillac,Escalade IQ,I,2025,0,suv,E,,,dashleft,,,,,
+Cadillac,Optiq,I,2026,0,suv,E,,,,,,,,,EPA 2026
+Cadillac,Vistiq,I,2026,0,suv,E,,,,,,,,,EPA 2026
+Cadillac,Celestiq,I,2025,0,sedan,E,,,,,,,,,EPA 2025
+Cadillac,ELR,I,2014,2016,coupe,X,,,,,,,,,EPA 2014 to 2016
 GMC,Sierra,GMT400,1988,1998,pickup,PD,,,,,,,,
 GMC,Sierra,GMT800,1999,2006,pickup,PD,,,dashleft,,,,,
 GMC,Sierra,GMT900,2007,2013,pickup,PDH,,,dashleft,,,,,
@@ -338,10 +354,13 @@ GMC,Jimmy,II,1995,2005,suv,P,,,dashleft,Envoy,,,,
 GMC,Envoy,II,2002,2009,suv,P,,,dashleft,,,,,
 GMC,Acadia,I,2007,2016,suv,P,,,dashleft,,,,,
 GMC,Acadia,II,2017,2023,suv,P,,,dashleft,,,,,
+GMC,Acadia,III,2024,0,suv,P,,,,,,,,,EPA 2024
 GMC,Terrain,I,2010,2017,suv,P,,,dashleft,,,,,
 GMC,Terrain,II,2018,2024,suv,PD,,,dashleft,,,,,
+GMC,Terrain,III,2025,0,suv,P,,,,,,,,,EPA 2025
 GMC,Canyon,I,2004,2012,pickup,P,,,dashleft,,,,,
 GMC,Canyon,II,2015,2022,pickup,PD,,,dashleft,,,,,
+GMC,Canyon,III,2023,0,pickup,P,,,,,,,,,EPA 2023
 GMC,Savana,I,1996,0,van,PD,,,dashleft,,,,,
 GMC,Hummer EV,I,2022,0,pickup,E,,,dashleft,,,,,
 Saturn,S-Series,I,1991,2002,sedan,P,,,,SL|SC|SW,,,,

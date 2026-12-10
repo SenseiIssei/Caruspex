@@ -195,6 +195,7 @@
   background: color-mix(in srgb, var(--text-muted) 12%, transparent);
 }
 .xray-source[data-source="wikidata"],
+.xray-source[data-source="register"],
 .xray-source[data-source="manufacturer"] { color: var(--good); background: color-mix(in srgb, var(--good) 14%, transparent); }
 .xray-source[data-source="model"] { color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
 .xray-source .hint { font-weight: 400; }

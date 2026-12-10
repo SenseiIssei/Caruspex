@@ -1,5 +1,7 @@
 # Japanese brands, part 2: Mazda, Mitsubishi, Subaru, Suzuki, Daihatsu, Isuzu.
-brand,model,generation,from,to,body,power,vin,connector,location,aliases,note_de,note_en,bus,protocols
+# source: the open register that shows the model. "from" is then the year of the first
+# registrations (RDW, the Dutch register) or the first model year (EPA), not always the start of production.
+brand,model,generation,from,to,body,power,vin,connector,location,aliases,note_de,note_en,bus,protocols,source
 Mazda,323,BD,1980,1985,hatch,P,,none,,,,,,
 Mazda,323,BF,1985,1989,hatch,PD,,,,,,,,
 Mazda,323,BG,1989,1994,hatch,PD,,,,,,,,
@@ -41,7 +43,8 @@ Mazda,5,CR,2005,2010,mpv,PD,,,dashleft,Mazda5,,,,
 Mazda,5,CW,2010,2015,mpv,PD,,,dashleft,Mazda5,,,,
 Mazda,CX-7,ER,2006,2012,suv,PD,,,dashleft,,,,,
 Mazda,CX-5,KE,2012,2017,suv,PD,,,dashleft,,,,,
-Mazda,CX-5,KF,2017,0,suv,PD,,,dashleft,,,,,
+Mazda,CX-5,KF,2017,2026,suv,PD,,,dashleft,,,,,
+Mazda,CX-5,III,2026,0,suv,PH,,,,,,,,,RDW e13*2018/858*00918 2026-02
 Mazda,CX-3,DK,2015,2022,suv,PD,,,dashleft,,,,,
 Mazda,CX-30,DM,2019,0,suv,PH,,,dashleft,,,,,
 Mazda,CX-60,KH,2022,0,suv,PDX,,,dashleft,,,,,
@@ -51,6 +54,7 @@ Mazda,BT-50,UN,2006,2011,pickup,D,,,,,,,,
 Mazda,BT-50,UP,2011,2020,pickup,D,,,,,Technik vom Ford Ranger.,Ford Ranger technology.,,
 Mazda,BT-50,TF,2020,0,pickup,D,,,,,Technik vom Isuzu D-Max.,Isuzu D-Max technology.,,
 Mazda,B-Serie,UF,1985,1998,pickup,PD,,,,B2200|B2500|B2600,,,,
+Mazda,CX-6e,I,2026,0,suv,E,,,,,,,,,RDW e5*2018/858*00511 2026-07
 #@ market=na
 Mazda,Tribute,I,2000,2006,suv,P,,,dashleft,,,,,
 Mazda,Tribute,II,2007,2011,suv,PH,,,dashleft,,,,,
@@ -60,6 +64,7 @@ Mazda,CX-50,I,2022,0,suv,PH,,,dashleft,,,,,
 Mazda,CX-90,I,2023,0,suv,PX,,,dashleft,,,,,
 Mazda,Protegé,BJ,1999,2003,sedan,P,,,dashleft,Protege,,,,
 Mazda,Millenia,TA,1995,2002,sedan,P,,,dashleft,,,,,
+Mazda,CX-70,I,2025,0,suv,PX,,,,,,,,,EPA 2025
 #@ market=
 Mitsubishi,Starion,I,1982,1989,coupe,P,,none,,,,,,
 Mitsubishi,Colt,C10,1984,1988,hatch,PD,,,,Mirage,,,,
@@ -84,6 +89,7 @@ Mitsubishi,Space Wagon,N30,1991,1998,mpv,PD,,,,,,,,
 Mitsubishi,Space Wagon,N80,1998,2004,mpv,PD,,obd2,,,,,,
 Mitsubishi,Space Runner,N60,1999,2002,mpv,P,,obd2,,,,,,
 Mitsubishi,Grandis,NA0,2003,2011,mpv,PD,,,dashleft,,,,,
+Mitsubishi,Grandis,II,2025,0,suv,H,,,,,,,,,RDW e2*2007/46*0684 2025-10
 Mitsubishi,Sigma,F16,1990,1996,sedan,P,,,,,,,,
 Mitsubishi,3000GT,Z16,1990,2000,coupe,P,,,,GTO,,,,
 Mitsubishi,Pajero,L040,1982,1991,suv,PD,,,,Montero|Shogun,,,,
@@ -101,6 +107,7 @@ Mitsubishi,Outlander,GN,2021,0,suv,PX,,,dashleft,Outlander PHEV,,,,
 Mitsubishi,ASX,GA,2010,2022,suv,PD,,,dashleft,RVR|Outlander Sport,,,,
 Mitsubishi,ASX,II,2023,0,suv,PH,,,dashleft,,Technik vom Renault Captur II.,Renault Captur II technology.,,
 Mitsubishi,Eclipse Cross,GK,2017,0,suv,PX,,,dashleft,,,,,
+Mitsubishi,Eclipse Cross,II,2025,0,suv,E,,,,Eclipse Cross EV,,,,,RDW e2*2018/858*00018 2025-10
 Mitsubishi,i-MiEV,HA,2009,2021,hatch,E,,,dashleft,iMiEV,"Reines E-Auto, auf OBD antwortet es nur teilweise.","Pure electric car, it answers OBD only in part.",,
 #@ market=na
 Mitsubishi,Eclipse,D20,1989,1994,coupe,P,,,,,,,,
@@ -109,6 +116,8 @@ Mitsubishi,Eclipse,D50,2000,2005,coupe,P,,,dashleft,,,,,
 Mitsubishi,Eclipse,DK,2006,2012,coupe,P,,,dashleft,,,,,
 Mitsubishi,Galant,DJ,2004,2012,sedan,P,,,dashleft,,,,,
 Mitsubishi,Endeavor,I,2004,2011,suv,P,,,dashleft,,,,,
+Mitsubishi,Eclipse Sportback,I,2027,0,suv,E,,,,,,,,,EPA 2027
+Mitsubishi,Montero Sport,I,1997,2004,suv,P,,,,,,,,,EPA 1997 to 2004
 #@ market=
 Subaru,Leone,III,1984,1994,sedan,P,,,,,,,,
 Subaru,Justy,KAD,1984,1994,hatch,P,,,,,,,,
@@ -149,6 +158,8 @@ Subaru,Levorg,VM,2014,2020,estate,P,,,dashleft,,,,,
 Subaru,Levorg,VN,2020,0,estate,P,,,dashleft,,,,,
 Subaru,Trezia,P120,2010,2016,mpv,PD,,,dashleft,,Baugleich mit dem Toyota Verso-S.,Built alongside the Toyota Verso-S.,,
 Subaru,Solterra,I,2022,0,suv,E,,,dashleft,,Baugleich mit dem Toyota bZ4X.,Built alongside the Toyota bZ4X.,,
+Subaru,E-Outback,I,2026,0,suv,E,,,,Trailseeker,,,,,RDW e6*2018/858*00389 2026-05; EPA 2026
+Subaru,Uncharted,I,2026,0,suv,E,,,,,,,,,RDW e6*2018/858*00385 2026-05; EPA 2026
 #@ market=na
 Subaru,Tribeca,WX,2005,2014,suv,P,,,dashleft,B9 Tribeca,,,,
 Subaru,Ascent,WM,2018,0,suv,P,,,dashleft,,,,,
@@ -185,7 +196,8 @@ Suzuki,S-Cross,JY2,2021,0,suv,H,,,dashleft,,,,,
 Suzuki,Celerio,LF,2014,2020,hatch,P,,,dashleft,,,,,
 Suzuki,Kizashi,RE,2009,2016,sedan,P,,,dashleft,,,,,
 Suzuki,Cappuccino,EA11R,1991,1998,roadster,P,,,,,,,,
-Suzuki,Across,AXAP54,2020,0,suv,X,,,dashleft,,Baugleich mit dem Toyota RAV4 Plug-in.,Built alongside the Toyota RAV4 plug-in.,,
+Suzuki,Across,AXAP54,2020,2026,suv,X,,,dashleft,,Baugleich mit dem Toyota RAV4 Plug-in.,Built alongside the Toyota RAV4 plug-in.,,
+Suzuki,Across,II,2026,0,suv,X,,,,,,,,,RDW e6*2018/858*00390 2026-10
 Suzuki,Swace,ZWE211,2020,0,estate,H,,,dashleft,,Baugleich mit dem Toyota Corolla Touring Sports.,Built alongside the Toyota Corolla Touring Sports.,,
 Daihatsu,Charade,G11,1983,1987,hatch,PD,,none,,,,,,
 Daihatsu,Charade,G100,1987,1993,hatch,PD,,,,,,,,

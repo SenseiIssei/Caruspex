@@ -838,7 +838,7 @@ describe("utility vehicles", () => {
     expect(t6.hull.profile.seams.some((s) => Math.abs(s.x - to) < 1e-9)).toBe(true);
     // A Sprinter without dimensions in the catalog is drawn at the size of
     // a large van, not of the typical van.
-    const { anatomy, body } = vehicle("Mercedes-Benz", "Sprinter", "W906");
+    const { anatomy, body } = vehicle("Mercedes-Benz", "Sprinter", "W901");
     expect(anatomy.dimensionSource).toBe("typical");
     const size = classSize(anatomy, body);
     expect(size.lengthMm).toBeGreaterThan(anatomy.lengthMm + 500);

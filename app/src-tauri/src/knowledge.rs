@@ -565,6 +565,7 @@ pub fn vehicle_anatomy(
         "dimensionSource": match source {
             anatomy::DimensionSource::Wikidata => "wikidata",
             anatomy::DimensionSource::Manufacturer => "manufacturer",
+            anatomy::DimensionSource::Register => "register",
             anatomy::DimensionSource::Typical => "typical",
         },
         "dimensionDocument": document,

@@ -3,7 +3,7 @@
 # makers that sell in the USA, Wikidata only a few. These rows follow the WMI
 # list on Wikibooks,
 # https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_(VIN_codes)/World_Manufacturer_Identifier_(WMI),
-# revision 4684813 of 2026-12-04, by the Wikibooks contributors (see the
+# revision 4686143 of 2026-12-09, by the Wikibooks contributors (see the
 # page history). Only the code and the maker are taken, as facts; the year
 # and model code rules and the brand names are Caruspex's own.
 # Like Wikibooks this file is under CC BY-SA 4.0 (see LICENSE next to it),
@@ -102,8 +102,8 @@ LSF,SAIC Maxus,Maxus,STD,NO_CODE,NO_COUNTRY
 LSH,SAIC Maxus,Maxus,STD,NO_CODE,NO_COUNTRY
 LSK,SAIC Maxus,Maxus,STD,NO_CODE,NO_COUNTRY
 LM8,Seres (AITO),Aito,STD,NO_CODE,NO_COUNTRY
-LDP,Dongfeng (Voyah),Voyah,STD,NO_CODE,NO_COUNTRY
-LS6,"Changan (Deepal, Avatr)",Avatr,STD,NO_CODE,NO_COUNTRY
+LDP,"Dongfeng (Voyah, Aeolus)",Voyah|Dongfeng,STD,NO_CODE,NO_COUNTRY
+LS6,"Changan (Deepal, Avatr)",Avatr|Deepal,STD,NO_CODE,NO_COUNTRY
 LK6,SAIC-GM-Wuling,Wuling,STD,NO_CODE,NO_COUNTRY
 LPA,Changan PSA (DS),DS,STD,NO_CODE,NO_COUNTRY
 LBE,Beijing Hyundai,Hyundai,STD,NO_CODE,NO_COUNTRY
@@ -151,3 +151,7 @@ AFA,Ford South Africa,Ford,UNK,NO_CODE,NO_COUNTRY
 9BH,Hyundai Motor Brasil,Hyundai,STD,NO_CODE,NO_COUNTRY
 AHT,Toyota South Africa,Toyota,UNK,NO_CODE,NO_COUNTRY
 6T1,Toyota Motor Corporation Australia,Toyota,UNK,NO_CODE,NO_COUNTRY
+XWW,Azia Avto (Kazakhstan),Škoda,UNK,NO_CODE,NO_COUNTRY
+MXH,Hyundai Trans Kazakhstan,Hyundai,UNK,NO_CODE,NO_COUNTRY
+MX1,Saryarka AvtoProm (Kazakhstan),Chevrolet|Kia|Lada|JAC,UNK,NO_CODE,NO_COUNTRY
+SUS,FSC Star / MAN Star Trucks,MAN,UNK,NO_CODE,NO_COUNTRY

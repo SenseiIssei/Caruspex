@@ -5,6 +5,9 @@ import { L } from "../core";
 import type { PartialHandlers } from "../runtime";
 import { bodyName, catalogGeneration, powertrainText, type MeasuredRecord } from "./knowledge";
 
+// The same text as REGISTER in crates/caruspex-vehicles/src/anatomy.rs.
+const REGISTER = "RDW Open Data, Gekentekende voertuigen";
+
 // Length, width, height, wheelbase, track from about 1995 to 2009.
 const BASE: Record<BodyType, [number, number, number, number, number]> = {
   [BodyType.Hatchback]: [4120, 1720, 1470, 2540, 1490],
@@ -296,7 +299,15 @@ export function anatomyOf(
   const [dims, bits] = measured ? mergeMeasured(typical, measured) : [typical, 0];
   const real = !!measured && (measured[0] > 0 || measured[3] > 0);
   const document = measured ? (measured[7] ?? "") : "";
-  const source: VehicleAnatomy["dimensionSource"] = real ? (document ? "manufacturer" : "wikidata") : "typical";
+  const source: VehicleAnatomy["dimensionSource"] = !real
+    ? "typical"
+    : document === REGISTER
+      ? measured[6]
+        ? "wikidata"
+        : "register"
+      : document
+        ? "manufacturer"
+        : "wikidata";
   return {
     brand,
     model,
@@ -316,6 +327,11 @@ export function anatomyOf(
             "Maße dieses Modells aus den technischen Daten des Herstellers, die Form ist ihm nachempfunden; mit ≈ markierte Werte fehlen dort und sind geschätzt.",
             "Dimensions of this model from the maker's technical data, the shape is modelled after it; values marked ≈ are missing there and estimated.",
           )
+        : source === "register"
+      ? L(
+          "Maße dieses Modells aus dem niederländischen Fahrzeugregister (RDW), auf den Zentimeter genau, die Form ist ihm nachempfunden; mit ≈ markierte Werte fehlen dort und sind geschätzt.",
+          "Dimensions of this model from the Dutch vehicle register (RDW), exact to one centimetre, the shape is modelled after it; values marked ≈ are missing there and estimated.",
+        )
         : source === "wikidata"
       ? L(
           "Maße dieses Modells aus Wikidata, die Form ist ihm nachempfunden; mit ≈ markierte Werte fehlen dort und sind geschätzt.",

@@ -1,7 +1,9 @@
 # Korean, Chinese and Vietnamese brands: Hyundai, Kia, Genesis, SsangYong,
 # Daewoo, BYD, NIO, Xpeng, Lynk & Co, Zeekr, Leapmotor, Geely, ORA, Aiways,
 # Omoda, VinFast.
-brand,model,generation,from,to,body,power,vin,connector,location,aliases,note_de,note_en,bus,protocols
+# source: the open register that shows the model. "from" is then the year of the first
+# registrations (RDW, the Dutch register) or the first model year (EPA), not always the start of production.
+brand,model,generation,from,to,body,power,vin,connector,location,aliases,note_de,note_en,bus,protocols,source
 Hyundai,Pony,X1,1975,1990,hatch,P,,none,,Pony X2,,,,
 Hyundai,Excel,X2,1985,1994,hatch,P,,,,Pony,,,,
 Hyundai,Accent,X3,1994,1999,hatch,P,,,,,,,,
@@ -64,8 +66,17 @@ Hyundai,Ioniq 6,CE,2022,0,sedan,E,,,dashleft,,,,,
 Hyundai,Inster,AX1,2024,0,hatch,E,,,dashleft,Casper,,,,
 #@ market=na
 Hyundai,Palisade,LX2,2018,2025,suv,P,,,dashleft,,,,,
+Hyundai,Palisade,II,2026,0,suv,PH,,,,,,,,,EPA 2026
 Hyundai,Santa Cruz,NX4a,2021,0,pickup,P,,,dashleft,,,,,
 Hyundai,Genesis Coupe,BK,2008,2016,coupe,P,,,dashleft,,,,,
+Hyundai,Accent,IV,2012,2017,sedan,P,,,,,,,,,EPA 2012 to 2017
+Hyundai,Accent,V,2018,2022,sedan,P,,,,,,,,,EPA 2018 to 2022
+Hyundai,Venue,I,2020,0,suv,P,,,,,,,,,EPA 2020
+Hyundai,Genesis,I,2009,2014,sedan,P,,,,,,,,,EPA 2009 to 2014
+Hyundai,Genesis,II,2015,2016,sedan,P,,,,,,,,,EPA 2015 to 2016
+Hyundai,Genesis Coupe,I,2010,2016,coupe,P,,,,,,,,,EPA 2010 to 2016
+Hyundai,Veracruz,I,2007,2012,suv,P,,,,,,,,,EPA 2007 to 2012
+Hyundai,Equus,I,2011,2016,sedan,P,,,,,,,,,EPA 2011 to 2016
 #@ market=
 Kia,Pride,DA,1987,2000,hatch,P,,,,Festiva,,,,
 Kia,Sephia,FA,1992,1997,sedan,P,,,,Mentor,,,,
@@ -117,9 +128,14 @@ Kia,EV6,CV,2021,0,suv,E,,,dashleft,,,,,
 Kia,EV9,MV,2023,0,suv,E,,,dashleft,,,,,
 Kia,EV3,SV1,2024,0,suv,E,,,dashleft,,,,,
 #@ market=na
-Kia,Telluride,ON,2019,0,suv,P,,,dashleft,,,,,
+Kia,Telluride,ON,2019,2026,suv,P,,,dashleft,,,,,
+Kia,Telluride,II,2027,0,suv,PH,,,,,,,,,EPA 2027
 Kia,Forte,YD,2013,2018,sedan,P,,,dashleft,,,,,
-Kia,Forte,BD,2018,0,sedan,P,,,dashleft,,,,,
+Kia,Forte,BD,2018,2024,sedan,P,,,dashleft,,,,,
+Kia,Seltos,I,2021,2026,suv,P,,,,,,,,,EPA 2021 to 2026
+Kia,Seltos,II,2026,0,suv,PH,,,,,,,,,RDW e6*2018/858*00409 2026-06; EPA 2027
+Kia,Cadenza,I,2014,2016,sedan,P,,,,,,,,,EPA 2014 to 2016
+Kia,Cadenza,II,2017,2020,sedan,P,,,,,,,,,EPA 2017 to 2020
 #@ market=
 Genesis,G70,IK,2017,0,sedan,PD,,,dashleft,,,,,
 Genesis,G80,DH,2016,2020,sedan,P,,,dashleft,Hyundai Genesis,,,,
@@ -130,6 +146,7 @@ Genesis,GV60,JW1,2021,0,suv,E,,,dashleft,,,,,
 Genesis,GV70,JK1,2020,0,suv,PDE,,,dashleft,Electrified GV70,,,,
 Genesis,GV80,JX1,2020,0,suv,PD,,,dashleft,,,,,
 SsangYong,Musso,FJ,1993,2005,suv,PD,,,,,,,,
+SsangYong,Musso EV,I,2025,0,pickup,E,,,,Musso|KGM,,,,,RDW e9*2018/858*11708 2025-09
 SsangYong,Korando,KJ,1996,2006,suv,PD,,,,,,,,
 SsangYong,Rexton,Y200,2001,2017,suv,PD,,,,,,,,
 SsangYong,Kyron,D100,2005,2014,suv,D,,,dashleft,,,,,
@@ -153,20 +170,23 @@ Daewoo,Evanda,V200,2002,2004,sedan,P,,obd2,,,,,kline,
 Daewoo,Lacetti,J200,2003,2004,hatch,P,,obd2,,,,,kline,
 BYD,Han,I,2020,0,sedan,EX,,,dashleft,,,,,
 BYD,Tang,II,2021,0,suv,EX,,,dashleft,,,,,
-BYD,Atto 3,I,2022,0,suv,E,,,dashleft,Yuan Plus,,,,
+BYD,Atto 3,I,2022,0,suv,E,,,dashleft,Yuan Plus|Atto 3 Evo,,,,,RDW e9*2018/858*11147 2026-03 (as Evo)
 BYD,Dolphin,I,2021,0,hatch,E,,,dashleft,,,,,
 BYD,Dolphin Surf,I,2025,0,hatch,E,,,dashleft,Seagull,,,,
 BYD,Seal,I,2022,0,sedan,E,,,dashleft,,,,,
 BYD,Seal U,I,2023,0,suv,EX,,,dashleft,Seal U DM-i|Song Plus,,,,
 BYD,Seal 6,I,2024,0,sedan,X,,,dashleft,,,,,
 BYD,Sealion 7,I,2024,0,suv,E,,,dashleft,,,,,
-BYD,Atto 2,I,2024,0,suv,E,,,dashleft,Yuan Up,,,,
+BYD,Atto 2,I,2024,0,suv,EX,,,dashleft,Yuan Up|Atto 2 DM-i,,,,,RDW 2026-03 (DM-i)
+BYD,Dolphin G,I,2026,0,hatch,X,,,,Dolphin G DM-i,,,,,RDW e4*2018/858*00332 2026-06
+BYD,ETP3,I,2022,0,van,E,,,,,,,,,RDW 2022
 NIO,ES8,I,2018,2022,suv,E,,,dashleft,,,,,
 NIO,ES8,II,2023,0,suv,E,,,dashleft,,,,,
 NIO,ES6,I,2019,0,suv,E,,,dashleft,EL6,,,,
 NIO,ES7,I,2022,0,suv,E,,,dashleft,EL7,,,,
 NIO,ET7,I,2022,0,sedan,E,,,dashleft,,,,,
 NIO,ET5,I,2022,0,sedan,E,,,dashleft,ET5 Touring,,,,
+NIO,Firefly,I,2025,0,hatch,E,,,,,,,,,RDW e9*2018/858*11722 2025-06
 Xpeng,G3,I,2018,2023,suv,E,,,dashleft,G3i,,,,
 Xpeng,P7,I,2020,0,sedan,E,,,dashleft,,,,,
 Xpeng,P5,I,2021,0,sedan,E,,,dashleft,,,,,
@@ -180,16 +200,21 @@ Zeekr,001,I,2021,0,estate,E,,,dashleft,,,,,
 Zeekr,009,I,2022,0,van,E,,,dashleft,,,,,
 Zeekr,X,I,2023,0,suv,E,,,dashleft,,,,,
 Zeekr,7X,I,2024,0,suv,E,,,dashleft,,,,,
+Zeekr,7GT,I,2026,0,estate,E,,,,,,,,,RDW e9*2018/858*11684 2026-04
 Leapmotor,T03,I,2020,0,hatch,E,,,dashleft,,,,,
 Leapmotor,C10,I,2023,0,suv,EX,,,dashleft,,,,,
 Leapmotor,B10,I,2025,0,suv,E,,,dashleft,,,,,
 Geely,Emgrand,EC7,2009,2016,sedan,P,,,dashleft,,,,,
-Geely,EX5,I,2024,0,suv,E,,,dashleft,,,,,
+Geely,EX5,I,2024,0,suv,E,,,dashleft,E5,,,,,RDW e5*2018/858*00352 2026-05 (as E5)
+Geely,Starray EM-i,I,2026,0,suv,X,,,,Starray PHEV,,,,,RDW e9*2018/858*11777 2026-05
+Geely,E2,I,2026,0,hatch,E,,,,,,,,,RDW e9*2018/858*11888 2026-09
+Geely,Monjaro EM-i,I,2026,0,suv,X,,,,,,,,,RDW e9*2018/858*11934 2026-11
 ORA,03,I,2021,0,hatch,E,,,dashleft,Funky Cat|Good Cat,,,,
 ORA,07,I,2022,0,sedan,E,,,dashleft,Lightning Cat,,,,
 Aiways,U5,I,2019,0,suv,E,,,dashleft,,,,,
 Aiways,U6,I,2022,0,suv,E,,,dashleft,,,,,
 Omoda,5,I,2022,0,suv,PE,,,dashleft,E5|Omoda 5,,,,
+Omoda,9,I,2025,0,suv,X,,,,Omoda 9,,,,,RDW e4*2018/858*00238 2025-07
 VinFast,Fadil,I,2019,2022,hatch,P,,,dashleft,,,,,
 VinFast,Lux A2.0,I,2019,2022,sedan,P,,,dashleft,,Technik vom BMW 5er F10.,BMW 5 Series F10 technology.,,
 VinFast,Lux SA2.0,I,2019,2022,suv,P,,,dashleft,,Technik vom BMW X5 F15.,BMW X5 F15 technology.,,
@@ -198,6 +223,7 @@ VinFast,VF 8,I,2022,0,suv,E,,,dashleft,VF8,,,,
 VinFast,VF 9,I,2023,0,suv,E,,,dashleft,VF9,,,,
 VinFast,VF 6,I,2023,0,suv,E,,,dashleft,VF6,,,,
 VinFast,VF 3,I,2024,0,hatch,E,,,dashleft,VF3,,,,
+VinFast,VF 7,I,2025,0,suv,E,,,,VF7,,,,,EPA 2025
 # Added 10.11.2026: brands with VIN codes but no catalog entry so far, and
 # the new Chinese makers. Model ranges as sold in China and Europe.
 Great Wall,Haval H6,III,2020,0,suv,PHX,,,dashleft,Haval|GWM,,,,
@@ -245,8 +271,19 @@ Xpeng,X9,I,2023,0,van,E,,,dashleft,,,,,
 Xpeng,Mona M03,I,2024,0,sedan,E,,,dashleft,M03,,,,
 Xpeng,P7+,I,2024,0,sedan,E,,,dashleft,P7 Plus,,,,
 Xpeng,G7,I,2025,0,suv,E,,,dashleft,,,,,
+Xpeng,L03,I,2026,0,suv,E,,,,,,,,,RDW e9*2018/858*11936 2026-11
 Leapmotor,C16,I,2024,0,suv,EX,,,dashleft,,,,,
+Leapmotor,B05,I,2026,0,hatch,E,,,,,,,,,RDW e5*2018/858*00514 2026-06
+Leapmotor,B03X,I,2026,0,suv,E,,,,,,,,,RDW e9*2018/858*11901 2026-08
 SsangYong,Torres,I,2022,0,suv,PE,,,dashleft,KGM|Torres EVX,,,,
 Kia,EV4,I,2025,0,hatch,E,,,dashleft,EV4 Fastback,,,,
 Kia,EV5,I,2025,0,suv,E,,,dashleft,,,,,
+Kia,EV2,I,2026,0,suv,E,,,,,,,,,RDW e4*2018/858*00310 2026-04
+Kia,K4,I,2025,0,sedan,PH,,,,K4 Sportswagon,,,,,EPA 2025; RDW e4*2018/858*00261 2026-05
+Kia,PV5,I,2025,0,van,E,,,,,,,,,RDW e6*2018/858*00360 2025-12
 Hyundai,Ioniq 9,I,2025,0,suv,E,,,dashleft,,,,,
+Hyundai,Ioniq 3,I,2026,0,hatch,E,,,,,,,,,RDW e5*2018/858*00543 2026-09
+Hyundai,Nexo,I,2018,0,suv,E,,,,,,,,,RDW 2018; EPA 2019
+Deepal,S05,I,2026,0,suv,EX,,,,,,,,,RDW e5*2018/858*00495 2026-03
+Deepal,S07,I,2026,0,suv,E,,,,,,,,,RDW e5*2018/858*00331 2026-03
+Dongfeng,Box,I,2024,0,hatch,E,,,,,,,,,RDW e13*2018/858*00822 2024-12
