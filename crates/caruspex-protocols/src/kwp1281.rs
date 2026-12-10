@@ -40,6 +40,8 @@ impl Ecu {
     pub(crate) const AirConditioning: Ecu = Ecu(0x08);
     pub(crate) const SteeringWheel: Ecu = Ecu(0x16);
     pub const Radio: Ecu = Ecu(0x56);
+    /// Only asked over TP 2.0: the gateway to the diagnostic CAN.
+    pub const Gateway: Ecu = Ecu(0x19);
 }
 
 impl Ecu {
@@ -67,6 +69,7 @@ pub fn ecu_name(ecu: Ecu) -> &'static str {
         Ecu::Immobilizer => l("25 Wegfahrsperre", "25 Immobilizer"),
         Ecu::ComfortSystem => l("46 Komfortsystem", "46 Comfort system"),
         Ecu::Radio => "56 Radio",
+        Ecu::Gateway => "19 Gateway",
         _ => l("unbekannt", "unknown"),
     }
 }

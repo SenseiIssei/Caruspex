@@ -23,7 +23,7 @@ Anteil der Baureihen, für die etwas da ist. "Gewichtet" zählt jede Baureihe so
 | Motorcodes | 2 % | 1 % | 17 % | 3 % | 2091 |
 | OBDb-Werte | 49 % | 51 % | 71 % | 91 % | 1973 |
 | Steuergeräte | 58 % | 51 % | 72 % | 72 % | 1491 |
-| Herstellercodes | 65 % | 53 % | 62 % | 97 % | 1973 |
+| Herstellercodes | 66 % | 54 % | 65 % | 98 % | 1973 |
 | OBD-Buchse | 39 % | 44 % | 66 % | 59 % | 1973 |
 
 Der Katalog selbst kennt 97,4 % der gezählten Autos in Europa und 97,8 % in den USA (Baujahre ab 1990).
@@ -138,11 +138,11 @@ Nutzen = Anteil auf der Straße (Europa plus USA, je 1.000) mal Gewicht der fehl
 | Nr. | Baureihe | Baujahre | Europa | USA | Fehlt (teils = nur für einen Teil) | Nutzen |
 |---:|---|---|---:|---:|---|---:|
 | 1 | Mini Mini F56 | 2014 bis 2024 | 7,0 | 0,5 | Maße teils, Motorcodes, OBDb-Werte, Herstellercodes | 76,2 |
-| 2 | Volvo XC40 I | ab 2017 | 6,1 | 0,3 | Motorcodes, Steuergeräte, Herstellercodes, OBD-Buchse | 67,8 |
-| 3 | Fiat 500 I | 2007 bis 2024 | 10,6 | 0,3 | Motorcodes, Steuergeräte | 65,6 |
-| 4 | Mercedes-Benz Sprinter W907 | ab 2018 | 4,4 | 0,6 | Maße, Motorcodes, OBDb-Werte, Steuergeräte | 60,0 |
-| 5 | Ram 1500 V | ab 2019 | 0,2 | 6,2 | Maße, Motorcodes, Steuergeräte, OBD-Buchse teils | 52,6 |
-| 6 | Opel Corsa F | ab 2019 | 5,3 | 0,0 | Motorcodes, Steuergeräte, Herstellercodes, OBD-Buchse teils | 52,1 |
+| 2 | Fiat 500 I | 2007 bis 2024 | 10,6 | 0,3 | Motorcodes, Steuergeräte | 65,6 |
+| 3 | Mercedes-Benz Sprinter W907 | ab 2018 | 4,4 | 0,6 | Maße, Motorcodes, OBDb-Werte, Steuergeräte | 60,0 |
+| 4 | Ram 1500 V | ab 2019 | 0,2 | 6,2 | Maße, Motorcodes, Steuergeräte, OBD-Buchse teils | 52,6 |
+| 5 | Opel Corsa F | ab 2019 | 5,3 | 0,0 | Motorcodes, Steuergeräte, Herstellercodes, OBD-Buchse teils | 52,1 |
+| 6 | Volvo XC40 I | ab 2017 | 6,1 | 0,3 | Motorcodes, Steuergeräte, OBD-Buchse | 48,5 |
 | 7 | Opel Corsa D | 2006 bis 2014 | 7,8 | 0,0 | OBDb-Werte teils, Steuergeräte, Herstellercodes | 44,0 |
 | 8 | Ram 1500 IV | 2009 bis 2018 | 0,0 | 7,8 | Maße, Motorcodes, Steuergeräte, OBD-Buchse teils | 43,3 |
 | 9 | Honda Civic X | 2015 bis 2021 | 0,9 | 7,8 | Maße teils, Motorcodes, Steuergeräte | 41,4 |
@@ -151,72 +151,72 @@ Nutzen = Anteil auf der Straße (Europa plus USA, je 1.000) mal Gewicht der fehl
 | 12 | Opel Vivaro C | ab 2019 | 2,4 | 0,0 | Maße, Motorcodes, OBDb-Werte, Steuergeräte, Herstellercodes, OBD-Buchse teils | 37,6 |
 | 13 | Honda Civic VIII | 2005 bis 2011 | 1,5 | 6,0 | Maße, Motorcodes, Steuergeräte | 37,5 |
 | 14 | Opel Corsa E | 2014 bis 2019 | 5,5 | 0,0 | Maße teils, Motorcodes, Steuergeräte, Herstellercodes | 37,5 |
-| 15 | Volvo XC60 II | ab 2017 | 3,1 | 0,5 | Maße, Motorcodes, Steuergeräte, Herstellercodes | 37,2 |
-| 16 | Dodge Ram III | 2002 bis 2008 | 0,1 | 4,3 | Maße, Motorcodes, OBDb-Werte, Steuergeräte, OBD-Buchse teils | 37,0 |
-| 17 | Honda Accord VII | 2002 bis 2008 | 0,2 | 6,8 | Maße teils, Motorcodes, Steuergeräte, OBD-Buchse teils | 36,7 |
-| 18 | Toyota Corolla E210 | ab 2018 | 3,2 | 8,7 | Maße, Motorcodes | 35,7 |
-| 19 | Jeep Grand Cherokee WK2 | 2011 bis 2021 | 0,1 | 6,4 | Maße, Motorcodes, Steuergeräte, OBD-Buchse teils | 35,7 |
-| 20 | Citroën C1 I | 2005 bis 2014 | 4,6 | 0,0 | Maße teils, Motorcodes, OBDb-Werte, Herstellercodes, OBD-Buchse | 35,5 |
-| 21 | Dodge Charger VII | 2011 bis 2023 | 0,0 | 6,4 | Maße, Motorcodes, Steuergeräte, OBD-Buchse teils | 35,0 |
-| 22 | Opel Astra J | 2009 bis 2015 | 4,3 | 0,0 | OBDb-Werte, Steuergeräte, Herstellercodes | 34,5 |
-| 23 | Mini Mini R56 | 2006 bis 2014 | 4,5 | 0,4 | Maße, Motorcodes, OBDb-Werte, Herstellercodes | 34,0 |
-| 24 | Opel Crossland I | ab 2017 | 2,4 | 0,0 | Motorcodes, OBDb-Werte, Steuergeräte, Herstellercodes, OBD-Buchse teils | 34,0 |
-| 25 | BMW 3er G20 | ab 2019 | 2,7 | 0,8 | Maße teils, Motorcodes, OBDb-Werte, Herstellercodes | 33,6 |
-| 26 | Mitsubishi Space Star A00 | ab 2012 | 1,4 | 1,2 | Maße, Motorcodes, OBDb-Werte, Steuergeräte, OBD-Buchse teils | 33,6 |
-| 27 | Opel Grandland I | 2017 bis 2024 | 2,1 | 0,0 | Maße, Motorcodes, OBDb-Werte, Steuergeräte, Herstellercodes, OBD-Buchse teils | 33,0 |
-| 28 | Jeep Compass MP | ab 2017 | 0,6 | 3,4 | Maße, Motorcodes, Steuergeräte, OBD-Buchse teils | 32,9 |
-| 29 | Opel Astra K | 2015 bis 2021 | 3,6 | 0,0 | Motorcodes, OBDb-Werte, Steuergeräte, Herstellercodes | 32,8 |
-| 30 | Honda Civic IX | 2011 bis 2016 | 0,9 | 6,7 | Maße teils, Motorcodes, Steuergeräte | 32,4 |
-| 31 | Citroën C3 III | 2016 bis 2024 | 3,0 | 0,0 | Maße, Motorcodes, OBDb-Werte, Herstellercodes | 31,9 |
-| 32 | Honda CR-V V | 2016 bis 2022 | 0,6 | 5,7 | Maße, Motorcodes, Steuergeräte | 31,6 |
-| 33 | Jeep Cherokee KL | 2014 bis 2023 | 0,1 | 5,6 | Maße, Motorcodes, Steuergeräte, OBD-Buchse teils | 31,1 |
-| 34 | Volvo XC90 II | ab 2015 | 1,9 | 0,6 | Maße, Motorcodes, OBDb-Werte teils, Steuergeräte, Herstellercodes, OBD-Buchse | 31,0 |
-| 35 | Chevrolet Silverado T1XX | ab 2019 | 0,0 | 8,0 | Maße, Motorcodes, OBD-Buchse teils | 30,2 |
-| 36 | Toyota RAV4 XA50 | 2018 bis 2025 | 1,7 | 8,3 | Maße, Motorcodes | 30,2 |
-| 37 | BMW X3 G01 | 2017 bis 2024 | 2,1 | 1,0 | Maße teils, Motorcodes, OBDb-Werte, Herstellercodes | 30,1 |
-| 38 | Honda CR-V IV | 2011 bis 2017 | 1,0 | 4,9 | Maße, Motorcodes, Steuergeräte | 29,2 |
-| 39 | Peugeot 208 II | ab 2019 | 3,9 | 0,0 | Maße, Motorcodes, Herstellercodes, OBD-Buchse | 29,2 |
-| 40 | Renault Master III | 2010 bis 2024 | 2,4 | 0,0 | Maße, Motorcodes, OBDb-Werte, Herstellercodes, OBD-Buchse | 29,0 |
-| 41 | Jeep Wrangler JL | ab 2018 | 0,1 | 3,4 | Maße, Motorcodes, Steuergeräte, OBD-Buchse teils | 28,8 |
-| 42 | Renault Trafic III | ab 2014 | 3,8 | 0,0 | Maße, Motorcodes, Herstellercodes, OBD-Buchse | 28,8 |
-| 43 | Opel Mokka A | 2012 bis 2019 | 3,8 | 0,0 | Maße, Motorcodes, Steuergeräte, Herstellercodes, OBD-Buchse teils | 28,7 |
-| 44 | Jeep Wrangler JK | 2007 bis 2018 | 0,1 | 5,1 | Maße, Motorcodes, Steuergeräte, OBD-Buchse teils | 28,5 |
-| 45 | Honda Accord X | 2017 bis 2022 | 0,0 | 5,9 | Maße teils, Motorcodes, Steuergeräte, OBD-Buchse teils | 28,2 |
-| 46 | BMW 3er F30 | 2012 bis 2019 | 3,8 | 1,8 | OBDb-Werte, Herstellercodes | 28,0 |
-| 47 | Land Rover Discovery 5 | ab 2017 | 2,0 | 0,2 | Maße, Motorcodes, OBDb-Werte teils, Steuergeräte, Herstellercodes, OBD-Buchse | 27,9 |
-| 48 | Mercedes-Benz Sprinter W906 | 2006 bis 2018 | 3,2 | 0,3 | Maße, Motorcodes, OBDb-Werte, Steuergeräte | 27,8 |
-| 49 | Nissan Altima L33 | 2013 bis 2018 | 0,0 | 10,8 | Maße, Motorcodes, OBD-Buchse teils | 27,1 |
-| 50 | Chevrolet Equinox III | 2018 bis 2024 | 0,0 | 7,2 | Maße, Motorcodes, OBD-Buchse teils | 27,0 |
-| 51 | Ford Transit Mk8 | ab 2013 | 5,2 | 3,8 | Maße, Motorcodes | 27,0 |
-| 52 | Mercedes-Benz A-Klasse W177 | ab 2018 | 3,7 | 0,2 | Maße teils, Motorcodes, Steuergeräte | 26,1 |
-| 53 | Peugeot 2008 II | ab 2019 | 3,5 | 0,0 | Maße, Motorcodes, Herstellercodes, OBD-Buchse | 25,9 |
-| 54 | Opel Combo E | ab 2018 | 1,6 | 0,0 | Maße, Motorcodes, OBDb-Werte, Steuergeräte, Herstellercodes, OBD-Buchse teils | 25,7 |
-| 55 | Toyota Camry XV50 | 2011 bis 2017 | 0,0 | 10,1 | Maße, Motorcodes, OBD-Buchse teils | 25,2 |
-| 56 | Honda Civic XI | ab 2021 | 0,2 | 3,3 | Maße teils, Motorcodes, Steuergeräte | 24,7 |
-| 57 | Chrysler Voyager V | 2008 bis 2016 | 0,1 | 2,8 | Maße, Motorcodes, OBDb-Werte, Steuergeräte, OBD-Buchse teils | 24,6 |
-| 58 | Dodge Durango III | ab 2011 | 0,0 | 3,0 | Maße, Motorcodes, Steuergeräte, OBD-Buchse teils | 24,6 |
-| 59 | MG ZS II | ab 2017 | 2,0 | 0,0 | Maße, Motorcodes, Steuergeräte, Herstellercodes, OBD-Buchse | 24,3 |
-| 60 | Peugeot 108 I | 2014 bis 2021 | 3,4 | 0,0 | Motorcodes, OBDb-Werte, Herstellercodes, OBD-Buchse | 24,1 |
-| 61 | Chevrolet Malibu IX | 2016 bis 2024 | 0,0 | 6,4 | Maße, Motorcodes, OBD-Buchse teils | 24,0 |
-| 62 | Suzuki Alto GF | 2009 bis 2014 | 2,3 | 0,0 | Maße, Motorcodes, OBDb-Werte, Steuergeräte, Herstellercodes, OBD-Buchse teils | 23,9 |
-| 63 | Opel Zafira B | 2005 bis 2014 | 2,4 | 0,0 | Maße, Motorcodes, OBDb-Werte, Steuergeräte, Herstellercodes | 23,9 |
-| 64 | Renault Captur II | ab 2019 | 3,2 | 0,0 | Maße, Motorcodes, Herstellercodes, OBD-Buchse | 23,8 |
-| 65 | Lynk & Co 01 I | ab 2017 | 1,6 | 0,0 | Maße teils, Motorcodes, OBDb-Werte, Steuergeräte, Herstellercodes, OBD-Buchse teils | 23,5 |
+| 15 | Dodge Ram III | 2002 bis 2008 | 0,1 | 4,3 | Maße, Motorcodes, OBDb-Werte, Steuergeräte, OBD-Buchse teils | 37,0 |
+| 16 | Honda Accord VII | 2002 bis 2008 | 0,2 | 6,8 | Maße teils, Motorcodes, Steuergeräte, OBD-Buchse teils | 36,7 |
+| 17 | Toyota Corolla E210 | ab 2018 | 3,2 | 8,7 | Maße, Motorcodes | 35,7 |
+| 18 | Jeep Grand Cherokee WK2 | 2011 bis 2021 | 0,1 | 6,4 | Maße, Motorcodes, Steuergeräte, OBD-Buchse teils | 35,7 |
+| 19 | Citroën C1 I | 2005 bis 2014 | 4,6 | 0,0 | Maße teils, Motorcodes, OBDb-Werte, Herstellercodes, OBD-Buchse | 35,5 |
+| 20 | Dodge Charger VII | 2011 bis 2023 | 0,0 | 6,4 | Maße, Motorcodes, Steuergeräte, OBD-Buchse teils | 35,0 |
+| 21 | Opel Astra J | 2009 bis 2015 | 4,3 | 0,0 | OBDb-Werte, Steuergeräte, Herstellercodes | 34,5 |
+| 22 | Mini Mini R56 | 2006 bis 2014 | 4,5 | 0,4 | Maße, Motorcodes, OBDb-Werte, Herstellercodes | 34,0 |
+| 23 | Opel Crossland I | ab 2017 | 2,4 | 0,0 | Motorcodes, OBDb-Werte, Steuergeräte, Herstellercodes, OBD-Buchse teils | 34,0 |
+| 24 | BMW 3er G20 | ab 2019 | 2,7 | 0,8 | Maße teils, Motorcodes, OBDb-Werte, Herstellercodes | 33,6 |
+| 25 | Mitsubishi Space Star A00 | ab 2012 | 1,4 | 1,2 | Maße, Motorcodes, OBDb-Werte, Steuergeräte, OBD-Buchse teils | 33,6 |
+| 26 | Opel Grandland I | 2017 bis 2024 | 2,1 | 0,0 | Maße, Motorcodes, OBDb-Werte, Steuergeräte, Herstellercodes, OBD-Buchse teils | 33,0 |
+| 27 | Jeep Compass MP | ab 2017 | 0,6 | 3,4 | Maße, Motorcodes, Steuergeräte, OBD-Buchse teils | 32,9 |
+| 28 | Opel Astra K | 2015 bis 2021 | 3,6 | 0,0 | Motorcodes, OBDb-Werte, Steuergeräte, Herstellercodes | 32,8 |
+| 29 | Honda Civic IX | 2011 bis 2016 | 0,9 | 6,7 | Maße teils, Motorcodes, Steuergeräte | 32,4 |
+| 30 | Citroën C3 III | 2016 bis 2024 | 3,0 | 0,0 | Maße, Motorcodes, OBDb-Werte, Herstellercodes | 31,9 |
+| 31 | Honda CR-V V | 2016 bis 2022 | 0,6 | 5,7 | Maße, Motorcodes, Steuergeräte | 31,6 |
+| 32 | Jeep Cherokee KL | 2014 bis 2023 | 0,1 | 5,6 | Maße, Motorcodes, Steuergeräte, OBD-Buchse teils | 31,1 |
+| 33 | Chevrolet Silverado T1XX | ab 2019 | 0,0 | 8,0 | Maße, Motorcodes, OBD-Buchse teils | 30,2 |
+| 34 | Toyota RAV4 XA50 | 2018 bis 2025 | 1,7 | 8,3 | Maße, Motorcodes | 30,2 |
+| 35 | BMW X3 G01 | 2017 bis 2024 | 2,1 | 1,0 | Maße teils, Motorcodes, OBDb-Werte, Herstellercodes | 30,1 |
+| 36 | Honda CR-V IV | 2011 bis 2017 | 1,0 | 4,9 | Maße, Motorcodes, Steuergeräte | 29,2 |
+| 37 | Peugeot 208 II | ab 2019 | 3,9 | 0,0 | Maße, Motorcodes, Herstellercodes, OBD-Buchse | 29,2 |
+| 38 | Renault Master III | 2010 bis 2024 | 2,4 | 0,0 | Maße, Motorcodes, OBDb-Werte, Herstellercodes, OBD-Buchse | 29,0 |
+| 39 | Jeep Wrangler JL | ab 2018 | 0,1 | 3,4 | Maße, Motorcodes, Steuergeräte, OBD-Buchse teils | 28,8 |
+| 40 | Renault Trafic III | ab 2014 | 3,8 | 0,0 | Maße, Motorcodes, Herstellercodes, OBD-Buchse | 28,8 |
+| 41 | Opel Mokka A | 2012 bis 2019 | 3,8 | 0,0 | Maße, Motorcodes, Steuergeräte, Herstellercodes, OBD-Buchse teils | 28,7 |
+| 42 | Jeep Wrangler JK | 2007 bis 2018 | 0,1 | 5,1 | Maße, Motorcodes, Steuergeräte, OBD-Buchse teils | 28,5 |
+| 43 | Honda Accord X | 2017 bis 2022 | 0,0 | 5,9 | Maße teils, Motorcodes, Steuergeräte, OBD-Buchse teils | 28,2 |
+| 44 | BMW 3er F30 | 2012 bis 2019 | 3,8 | 1,8 | OBDb-Werte, Herstellercodes | 28,0 |
+| 45 | Land Rover Discovery 5 | ab 2017 | 2,0 | 0,2 | Maße, Motorcodes, OBDb-Werte teils, Steuergeräte, Herstellercodes, OBD-Buchse | 27,9 |
+| 46 | Mercedes-Benz Sprinter W906 | 2006 bis 2018 | 3,2 | 0,3 | Maße, Motorcodes, OBDb-Werte, Steuergeräte | 27,8 |
+| 47 | Nissan Altima L33 | 2013 bis 2018 | 0,0 | 10,8 | Maße, Motorcodes, OBD-Buchse teils | 27,1 |
+| 48 | Chevrolet Equinox III | 2018 bis 2024 | 0,0 | 7,2 | Maße, Motorcodes, OBD-Buchse teils | 27,0 |
+| 49 | Ford Transit Mk8 | ab 2013 | 5,2 | 3,8 | Maße, Motorcodes | 27,0 |
+| 50 | Volvo XC60 II | ab 2017 | 3,1 | 0,5 | Maße, Motorcodes, Steuergeräte | 26,6 |
+| 51 | Mercedes-Benz A-Klasse W177 | ab 2018 | 3,7 | 0,2 | Maße teils, Motorcodes, Steuergeräte | 26,1 |
+| 52 | Peugeot 2008 II | ab 2019 | 3,5 | 0,0 | Maße, Motorcodes, Herstellercodes, OBD-Buchse | 25,9 |
+| 53 | Opel Combo E | ab 2018 | 1,6 | 0,0 | Maße, Motorcodes, OBDb-Werte, Steuergeräte, Herstellercodes, OBD-Buchse teils | 25,7 |
+| 54 | Toyota Camry XV50 | 2011 bis 2017 | 0,0 | 10,1 | Maße, Motorcodes, OBD-Buchse teils | 25,2 |
+| 55 | Honda Civic XI | ab 2021 | 0,2 | 3,3 | Maße teils, Motorcodes, Steuergeräte | 24,7 |
+| 56 | Chrysler Voyager V | 2008 bis 2016 | 0,1 | 2,8 | Maße, Motorcodes, OBDb-Werte, Steuergeräte, OBD-Buchse teils | 24,6 |
+| 57 | Dodge Durango III | ab 2011 | 0,0 | 3,0 | Maße, Motorcodes, Steuergeräte, OBD-Buchse teils | 24,6 |
+| 58 | MG ZS II | ab 2017 | 2,0 | 0,0 | Maße, Motorcodes, Steuergeräte, Herstellercodes, OBD-Buchse | 24,3 |
+| 59 | Peugeot 108 I | 2014 bis 2021 | 3,4 | 0,0 | Motorcodes, OBDb-Werte, Herstellercodes, OBD-Buchse | 24,1 |
+| 60 | Chevrolet Malibu IX | 2016 bis 2024 | 0,0 | 6,4 | Maße, Motorcodes, OBD-Buchse teils | 24,0 |
+| 61 | Suzuki Alto GF | 2009 bis 2014 | 2,3 | 0,0 | Maße, Motorcodes, OBDb-Werte, Steuergeräte, Herstellercodes, OBD-Buchse teils | 23,9 |
+| 62 | Opel Zafira B | 2005 bis 2014 | 2,4 | 0,0 | Maße, Motorcodes, OBDb-Werte, Steuergeräte, Herstellercodes | 23,9 |
+| 63 | Renault Captur II | ab 2019 | 3,2 | 0,0 | Maße, Motorcodes, Herstellercodes, OBD-Buchse | 23,8 |
+| 64 | Lynk & Co 01 I | ab 2017 | 1,6 | 0,0 | Maße teils, Motorcodes, OBDb-Werte, Steuergeräte, Herstellercodes, OBD-Buchse teils | 23,5 |
+| 65 | Volvo XC90 II | ab 2015 | 1,9 | 0,6 | Maße, Motorcodes, OBDb-Werte teils, Steuergeräte, OBD-Buchse | 23,5 |
 | 66 | BMW 3er E90 | 2005 bis 2013 | 3,3 | 1,4 | OBDb-Werte, Herstellercodes | 23,4 |
 | 67 | Peugeot Expert III | ab 2016 | 1,9 | 0,0 | Maße, Motorcodes, OBDb-Werte, Herstellercodes, OBD-Buchse | 23,3 |
-| 68 | Volvo S60 III | ab 2018 | 1,7 | 0,2 | Maße, Motorcodes, Steuergeräte, Herstellercodes, OBD-Buchse | 23,0 |
-| 69 | Suzuki Vitara LY | ab 2015 | 2,3 | 0,0 | Motorcodes, Steuergeräte, Herstellercodes, OBD-Buchse teils | 22,8 |
-| 70 | Toyota Camry XV70 | 2017 bis 2024 | 0,0 | 10,1 | Motorcodes, OBD-Buchse teils | 22,8 |
-| 71 | Peugeot 107 I | 2005 bis 2014 | 5,7 | 0,0 | Motorcodes, Herstellercodes, OBD-Buchse | 22,8 |
-| 72 | Opel Mokka B | ab 2020 | 2,0 | 0,0 | Maße, Motorcodes, Steuergeräte, Herstellercodes, OBD-Buchse teils | 22,6 |
-| 73 | Kia Forte BD | ab 2018 | 0,0 | 4,4 | Maße, Motorcodes, OBDb-Werte teils, OBD-Buchse teils | 22,5 |
-| 74 | BMW X5 G05 | ab 2018 | 1,5 | 0,7 | Maße teils, Motorcodes, OBDb-Werte, Herstellercodes, OBD-Buchse teils | 22,2 |
-| 75 | Renault Captur I | 2013 bis 2019 | 4,4 | 0,0 | Maße, Motorcodes, Herstellercodes, OBD-Buchse | 22,1 |
-| 76 | Chevrolet Silverado K2XX | 2014 bis 2018 | 0,0 | 8,7 | Maße, Motorcodes, OBD-Buchse teils | 21,9 |
-| 77 | Peugeot Boxer II | ab 2006 | 1,8 | 0,0 | Maße, Motorcodes, OBDb-Werte, Herstellercodes, OBD-Buchse | 21,6 |
-| 78 | Suzuki Ignis MF | ab 2016 | 1,4 | 0,0 | Maße, Motorcodes, OBDb-Werte, Steuergeräte, Herstellercodes, OBD-Buchse teils | 21,5 |
-| 79 | Chrysler Pacifica II | ab 2017 | 0,0 | 2,6 | Maße, Motorcodes, Steuergeräte, OBD-Buchse teils | 21,4 |
-| 80 | Nissan Rogue T32 | 2014 bis 2020 | 0,0 | 8,5 | Maße, Motorcodes, OBD-Buchse teils | 21,4 |
+| 68 | Suzuki Vitara LY | ab 2015 | 2,3 | 0,0 | Motorcodes, Steuergeräte, Herstellercodes, OBD-Buchse teils | 22,8 |
+| 69 | Toyota Camry XV70 | 2017 bis 2024 | 0,0 | 10,1 | Motorcodes, OBD-Buchse teils | 22,8 |
+| 70 | Peugeot 107 I | 2005 bis 2014 | 5,7 | 0,0 | Motorcodes, Herstellercodes, OBD-Buchse | 22,8 |
+| 71 | Opel Mokka B | ab 2020 | 2,0 | 0,0 | Maße, Motorcodes, Steuergeräte, Herstellercodes, OBD-Buchse teils | 22,6 |
+| 72 | Kia Forte BD | ab 2018 | 0,0 | 4,4 | Maße, Motorcodes, OBDb-Werte teils, OBD-Buchse teils | 22,5 |
+| 73 | BMW X5 G05 | ab 2018 | 1,5 | 0,7 | Maße teils, Motorcodes, OBDb-Werte, Herstellercodes, OBD-Buchse teils | 22,2 |
+| 74 | Renault Captur I | 2013 bis 2019 | 4,4 | 0,0 | Maße, Motorcodes, Herstellercodes, OBD-Buchse | 22,1 |
+| 75 | Chevrolet Silverado K2XX | 2014 bis 2018 | 0,0 | 8,7 | Maße, Motorcodes, OBD-Buchse teils | 21,9 |
+| 76 | Peugeot Boxer II | ab 2006 | 1,8 | 0,0 | Maße, Motorcodes, OBDb-Werte, Herstellercodes, OBD-Buchse | 21,6 |
+| 77 | Suzuki Ignis MF | ab 2016 | 1,4 | 0,0 | Maße, Motorcodes, OBDb-Werte, Steuergeräte, Herstellercodes, OBD-Buchse teils | 21,5 |
+| 78 | Chrysler Pacifica II | ab 2017 | 0,0 | 2,6 | Maße, Motorcodes, Steuergeräte, OBD-Buchse teils | 21,4 |
+| 79 | Nissan Rogue T32 | 2014 bis 2020 | 0,0 | 8,5 | Maße, Motorcodes, OBD-Buchse teils | 21,4 |
+| 80 | Dodge Grand Caravan V | 2008 bis 2020 | 0,0 | 3,9 | Maße, Motorcodes, Steuergeräte, OBD-Buchse teils | 21,3 |
 
 ### Lücken je Markenfamilie
 
@@ -224,33 +224,33 @@ Steuergeräte-Adressen und Herstellercodes gelten für eine ganze Familie. Marke
 
 | Marke | Familie | Steuergeräte | Herstellercodes | Anteil je 1.000 |
 |---|---|---:|---:|---:|
-| Honda | HONDA | fehlt | 58 | 113,9 |
+| Honda | HONDA | fehlt | 68 | 113,9 |
 | Opel | OPEL | fehlt | fehlt | 69,3 |
-| Mercedes-Benz | MERCEDES | fehlt | 3 | 67,8 |
+| Mercedes-Benz | MERCEDES | fehlt | 59 | 67,8 |
 | BMW | BMW | 9 | fehlt | 62,3 |
 | Peugeot | PSA | 2 | fehlt | 51,7 |
 | Renault | RENAULT | 11 | fehlt | 48,6 |
-| Jeep | CHRYSLER | fehlt | 239 | 41,3 |
-| Dodge | CHRYSLER | fehlt | 239 | 36,5 |
-| Volvo | VOLVO | fehlt | fehlt | 32,4 |
+| Jeep | CHRYSLER | fehlt | 425 | 41,3 |
+| Dodge | CHRYSLER | fehlt | 425 | 36,5 |
+| Volvo | VOLVO | fehlt | 4 | 32,4 |
 | Citroën | PSA | 2 | fehlt | 29,6 |
-| Fiat | FIAT | fehlt | 47 | 23,9 |
-| Subaru | SUBARU | fehlt | 16 | 20,5 |
+| Fiat | FIAT | fehlt | 74 | 23,9 |
+| Subaru | SUBARU | fehlt | 35 | 20,5 |
 | Mini | BMW | 9 | fehlt | 20,1 |
-| Ram | CHRYSLER | fehlt | 239 | 19,6 |
+| Ram | CHRYSLER | fehlt | 425 | 19,6 |
 | Land Rover | keine | fehlt | fehlt | 18,1 |
 | Suzuki | keine | fehlt | fehlt | 18,0 |
 | Tesla | keine | fehlt | fehlt | 17,1 |
-| Mitsubishi | MITSUBISHI | fehlt | 7 | 16,4 |
-| Chrysler | CHRYSLER | fehlt | 239 | 15,2 |
-| Acura | HONDA | fehlt | 58 | 10,9 |
+| Mitsubishi | MITSUBISHI | fehlt | 14 | 16,4 |
+| Chrysler | CHRYSLER | fehlt | 425 | 15,2 |
+| Acura | HONDA | fehlt | 68 | 10,9 |
 | Dacia | RENAULT | 11 | fehlt | 7,9 |
 | Porsche | keine | fehlt | fehlt | 6,3 |
 | Jaguar | keine | fehlt | fehlt | 5,9 |
 | MG | keine | fehlt | fehlt | 5,8 |
-| Alfa Romeo | FIAT | fehlt | 47 | 3,0 |
+| Alfa Romeo | FIAT | fehlt | 74 | 3,0 |
 | DS | PSA | 2 | fehlt | 2,6 |
-| Smart | MERCEDES | fehlt | 3 | 2,0 |
+| Smart | MERCEDES | fehlt | 59 | 2,0 |
 | Saab | keine | fehlt | fehlt | 1,8 |
 | Daihatsu | keine | fehlt | fehlt | 1,8 |
 | Lynk & Co | keine | fehlt | fehlt | 1,7 |
@@ -379,7 +379,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | Trabant | 2 | 1964 bis 1991 |  | 62 % | 0 % |  |  |  |  | 0,0 |
 | VinFast | 8 | 2019 bis heute |  | 12 % | 0 % | 0 % | 0 % | 0 % | 50 % | 0,0 |
 | Volkswagen | 91 | 1938 bis heute | 81 % | 57 % | 20 % | 73 % | 100 % | 100 % | 55 % | 125,7 |
-| Volvo | 30 | 1974 bis heute |  | 41 % | 0 % | 52 % | 0 % | 0 % | 23 % | 32,4 |
+| Volvo | 30 | 1974 bis heute |  | 41 % | 0 % | 52 % | 0 % | 100 % | 23 % | 32,4 |
 | Voyah | 3 | 2021 bis heute |  | 42 % | 0 % | 0 % | 0 % | 0 % | 50 % | 0,0 |
 | Wartburg | 2 | 1966 bis 1991 |  | 88 % | 0 % |  |  |  |  | 0,0 |
 | Wuling | 3 | 2020 bis heute |  | 67 % |  | 0 % | 0 % | 0 % | 50 % | 0,0 |
@@ -3319,32 +3319,32 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | 340 I | 1976 bis 1991 |  | teils | nein |  |  |  |  |
 | 740 I | 1982 bis 1992 |  | teils | nein |  |  |  |  |
 | 760 I | 1982 bis 1990 |  | teils | nein |  |  |  |  |
-| 940 I | 1990 bis 1998 |  | nein | nein | nein |  | nein | nein |
+| 940 I | 1990 bis 1998 |  | nein | nein | nein |  | ja | nein |
 | 480 I | 1986 bis 1995 |  | ja | nein |  |  |  |  |
 | 440 I | 1987 bis 1996 |  | ja | nein |  |  |  |  |
-| 850 I | 1991 bis 1997 |  | teils | nein | nein |  | nein | nein |
-| S40 I | 1995 bis 2004 |  | nein | nein | ja |  | nein | nein |
-| S70 I | 1996 bis 2000 |  | ja | nein | nein |  | nein | nein |
-| S80 I | 1998 bis 2006 |  | nein | nein | nein |  | nein | nein |
-| V70 II | 2000 bis 2007 |  | nein | nein | nein |  | nein | nein |
-| S60 I | 2000 bis 2009 |  | nein | nein | ja | nein | nein | nein |
-| C70 II | 2006 bis 2013 |  | ja | nein | nein | nein | nein | nein |
-| S40 II | 2004 bis 2012 |  | nein | nein | ja | nein | nein | nein |
-| C30 I | 2006 bis 2013 |  | ja | nein | nein | nein | nein | nein |
-| XC90 I | 2002 bis 2014 |  | nein | nein | ja | nein | nein | nein |
-| XC90 II | ab 2015 |  | nein | nein | teils | nein | nein | nein |
-| XC60 I | 2008 bis 2017 |  | nein | nein | ja | nein | nein | ja |
-| XC60 II | ab 2017 |  | nein | nein | ja | nein | nein | ja |
-| S80 II | 2006 bis 2016 |  | nein | nein | teils | nein | nein | nein |
-| V70 III | 2007 bis 2016 |  | nein | nein | nein | nein | nein | ja |
-| S60 II | 2010 bis 2018 |  | nein | nein | ja | nein | nein | ja |
-| V40 II | 2012 bis 2019 |  | ja | nein | ja | nein | nein | ja |
-| S90 II | ab 2016 |  | teils | nein | teils | nein | nein | nein |
-| S60 III | ab 2018 |  | nein | nein | ja | nein | nein | nein |
-| XC40 I | ab 2017 |  | ja | nein | ja | nein | nein | nein |
-| EX30 I | ab 2023 |  | teils |  | nein | nein | nein | nein |
-| EX90 I | ab 2024 |  | ja |  | nein | nein | nein | nein |
-| ES90 I | ab 2025 |  | nein |  | nein | nein | nein | teils |
+| 850 I | 1991 bis 1997 |  | teils | nein | nein |  | ja | nein |
+| S40 I | 1995 bis 2004 |  | nein | nein | ja |  | ja | nein |
+| S70 I | 1996 bis 2000 |  | ja | nein | nein |  | ja | nein |
+| S80 I | 1998 bis 2006 |  | nein | nein | nein |  | ja | nein |
+| V70 II | 2000 bis 2007 |  | nein | nein | nein |  | ja | nein |
+| S60 I | 2000 bis 2009 |  | nein | nein | ja | nein | ja | nein |
+| C70 II | 2006 bis 2013 |  | ja | nein | nein | nein | ja | nein |
+| S40 II | 2004 bis 2012 |  | nein | nein | ja | nein | ja | nein |
+| C30 I | 2006 bis 2013 |  | ja | nein | nein | nein | ja | nein |
+| XC90 I | 2002 bis 2014 |  | nein | nein | ja | nein | ja | nein |
+| XC90 II | ab 2015 |  | nein | nein | teils | nein | ja | nein |
+| XC60 I | 2008 bis 2017 |  | nein | nein | ja | nein | ja | ja |
+| XC60 II | ab 2017 |  | nein | nein | ja | nein | ja | ja |
+| S80 II | 2006 bis 2016 |  | nein | nein | teils | nein | ja | nein |
+| V70 III | 2007 bis 2016 |  | nein | nein | nein | nein | ja | ja |
+| S60 II | 2010 bis 2018 |  | nein | nein | ja | nein | ja | ja |
+| V40 II | 2012 bis 2019 |  | ja | nein | ja | nein | ja | ja |
+| S90 II | ab 2016 |  | teils | nein | teils | nein | ja | nein |
+| S60 III | ab 2018 |  | nein | nein | ja | nein | ja | nein |
+| XC40 I | ab 2017 |  | ja | nein | ja | nein | ja | nein |
+| EX30 I | ab 2023 |  | teils |  | nein | nein | ja | nein |
+| EX90 I | ab 2024 |  | ja |  | nein | nein | ja | nein |
+| ES90 I | ab 2025 |  | nein |  | nein | nein | ja | teils |
 
 </details>
 

@@ -20,5 +20,6 @@
  "c-tp20-19": "La unidad de control no indica identificadores CAN válidos para el canal",
  "c-tp20-20": "La unidad de control rechaza el canal TP 2.0 (código ",
  "c-tp20-21": "tamaño de bloque ",
- "c-tp20-22": "canal cerrado, "
+ "c-tp20-22": "canal cerrado, ",
+ "c-tp20-23": "Este adaptador no puede enviar tramas CAN en bruto (protocolo de usuario B, ATPB). TP 2.0 no funciona con él."
 }

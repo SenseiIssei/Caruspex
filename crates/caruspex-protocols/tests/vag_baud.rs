@@ -1,13 +1,20 @@
 //! The baud rate after the wake-up address (issue 69): a unit that answers
 //! at 10400 baud sends a garbled sync byte at 9600; the session then tries
-//! the other rate and keeps it per address.
+//! the other rate and keeps it per address. Units that count themselves as
+//! connected after the garbled answer and do not hear the next address for a
+//! while (MK60 ABS, issue 72) are simulated too.
 
 mod common;
 
+use std::sync::{Arc, Mutex};
+
+use caruspex_link::timing::{sleep_ms, use_virtual_clock, virtual_now_us};
 use caruspex_link::{ByteStream, LineParity};
-use caruspex_protocols::kwp1281::Ecu;
+use caruspex_protocols::kwp1281::{Ecu, KLineLog};
+use caruspex_protocols::kwp2000::KLineProtocol;
 use caruspex_protocols::vag_kline::VagKLine;
 use common::fake_ecu::FakeEcu;
+use common::fake_ecu2000::FakeEcu2000;
 use common::german;
 
 /// A K-line in front of the fake unit that only works at the baud rate the
@@ -105,4 +112,211 @@ fn without_the_fallback_one_wake_up_is_all() {
     let error = line.connect(Ecu::Engine).expect_err("garbled");
     assert!(error.contains("95"), "{error}");
     assert!(line.stream().switches.is_empty());
+}
+
+/// The simulated clock of this thread, so the rests between two wake-ups
+/// cost no real time.
+struct VirtualClock;
+
+impl VirtualClock {
+    fn start() -> Self {
+        use_virtual_clock(true);
+        Self
+    }
+}
+
+impl Drop for VirtualClock {
+    fn drop(&mut self) {
+        use_virtual_clock(false);
+    }
+}
+
+/// A KWP2000 unit as the MK60 ABS of the Audi TT 8N behaves in issue 72:
+/// woken at 9600 baud its sync byte reads B5, and from then on it counts
+/// itself as connected and is deaf to another address until the line has
+/// been quiet for five seconds (P3max).
+struct BusyUnit {
+    inner: FakeEcu2000,
+    baud: u32,
+    wants: u32,
+    garbled: bool,
+    awake: bool,
+    busy_until_us: u64,
+    /// Baud rate and whether the unit heard the address, per wake-up.
+    wakes: Vec<(u32, bool)>,
+}
+
+const P3_MAX_US: u64 = 5_000_000;
+
+impl BusyUnit {
+    fn new(wants: u32) -> Self {
+        let mut inner = FakeEcu2000::default();
+        inner.key_bytes = (0x6B, 0x8F);
+        Self {
+            inner,
+            baud: 9600,
+            wants,
+            garbled: false,
+            awake: false,
+            busy_until_us: 0,
+            wakes: Vec::new(),
+        }
+    }
+
+    fn mk60() -> Self {
+        let mut unit = Self::new(10400);
+        unit.inner.header_address = Some(0x28);
+        unit
+    }
+}
+
+impl ByteStream for BusyUnit {
+    fn write_byte(&mut self, value: u8) -> bool {
+        self.awake && self.inner.write_byte(value)
+    }
+    fn read_byte(&mut self, timeout_ms: u64) -> Option<u8> {
+        if self.garbled {
+            self.garbled = false;
+            self.awake = false;
+            return Some(0xB5); // 0x55 at 10400 baud as this cable hears it
+        }
+        let byte = self
+            .awake
+            .then(|| self.inner.read_byte(timeout_ms))
+            .flatten();
+        if byte.is_none() {
+            sleep_ms(timeout_ms);
+        }
+        byte
+    }
+    fn slow_init(&mut self, address: u8) -> bool {
+        sleep_ms(350);
+        let heard = virtual_now_us().expect("virtual clock") >= self.busy_until_us;
+        sleep_ms(2000);
+        self.wakes.push((self.baud, heard));
+        self.awake = heard;
+        self.garbled = heard && self.baud != self.wants;
+        if heard {
+            self.busy_until_us = virtual_now_us().expect("virtual clock") + P3_MAX_US;
+        }
+        self.inner.slow_init(address)
+    }
+    fn set_line(&mut self, baud: u32, _parity: LineParity) -> bool {
+        self.baud = baud;
+        true
+    }
+}
+
+#[test]
+fn the_mk60_abs_is_woken_at_10400_right_away() {
+    // Issues 69 and 72: at 9600 first, the search never found it.
+    let _lang = german();
+    let _clock = VirtualClock::start();
+    let mut line = VagKLine::new(BusyUnit::mk60(), None);
+    line.set_baud_fallback(true);
+    line.connect(Ecu::Abs).expect("connects");
+    assert_eq!(line.protocol(), KLineProtocol::Kwp2000);
+    assert_eq!(line.stream().wakes, vec![(10400, true)]);
+    assert_eq!(line.baud_of(Ecu::Abs), Some(10400));
+    assert_eq!(line.read_faults().expect("faults").len(), 2);
+}
+
+#[test]
+fn an_abs_at_9600_is_still_found() {
+    let _lang = german();
+    let _clock = VirtualClock::start();
+    let mut line = VagKLine::new(BaudLine::new(&[]), None);
+    line.set_baud_fallback(true);
+    line.connect(Ecu::Abs).expect("connects at 9600");
+    assert_eq!(line.stream().switches, vec![10400, 9600]);
+    assert_eq!(line.baud_of(Ecu::Abs), Some(9600));
+}
+
+#[test]
+fn a_unit_that_is_deaf_after_a_garbled_answer_gets_a_longer_rest() {
+    // The same behaviour at an address whose usual rate is the wrong one:
+    // the second address comes while the unit still counts itself as
+    // connected, the third one after it gave up.
+    let _lang = german();
+    let _clock = VirtualClock::start();
+    let lines: Arc<Mutex<Vec<String>>> = Arc::default();
+    let sink = lines.clone();
+    let log: KLineLog = Arc::new(move |line: &str| sink.lock().unwrap().push(line.to_string()));
+    let mut line = VagKLine::new(BusyUnit::new(10400), Some(log));
+    line.set_baud_fallback(true);
+    line.connect(Ecu::Gearbox).expect("connects");
+    assert_eq!(
+        line.stream().wakes,
+        vec![(9600, true), (10400, false), (10400, true)]
+    );
+    assert_eq!(line.baud_of(Ecu::Gearbox), Some(10400));
+    let heard = lines.lock().unwrap().clone();
+    assert!(heard[0].contains("B5"), "{heard:?}");
+    // Silence is called silence, not "got 00".
+    assert!(heard[1].contains("antwortet nicht"), "{heard:?}");
+
+    // Next time straight at the rate that worked.
+    line.disconnect();
+    sleep_ms(6000);
+    line.connect(Ecu::Gearbox).expect("connects again");
+    assert_eq!(line.stream().wakes.len(), 4);
+}
+
+#[test]
+fn a_silent_unit_gets_one_wake_up() {
+    // Not fitted: no second rate, no long rest, the search stays quick.
+    let _lang = german();
+    let _clock = VirtualClock::start();
+    for ecu in [Ecu::Engine, Ecu::Abs] {
+        let mut unit = BusyUnit::new(10400);
+        unit.busy_until_us = u64::MAX;
+        let mut line = VagKLine::new(unit, None);
+        line.set_baud_fallback(true);
+        let error = line.connect(ecu).expect_err("nobody there");
+        assert!(error.contains("antwortet nicht"), "{error}");
+        assert_eq!(line.stream().wakes.len(), 1);
+    }
+}
+
+#[test]
+fn a_unit_that_never_comes_back_is_reported_with_its_garbled_byte() {
+    let _lang = german();
+    let _clock = VirtualClock::start();
+    // Wants a rate nobody tries, so every answer is garbled.
+    let mut line = VagKLine::new(BusyUnit::new(4800), None);
+    line.set_baud_fallback(true);
+    let error = line.connect(Ecu::Engine).expect_err("garbled");
+    assert!(error.contains("B5"), "{error}");
+    assert_eq!(line.stream().wakes.len(), 3);
+}
+
+/// A J2534 device: it does the wake-up itself, so a wrong rate looks like
+/// silence.
+struct DeviceInit(BaudLine);
+
+impl ByteStream for DeviceInit {
+    fn write_byte(&mut self, value: u8) -> bool {
+        self.0.write_byte(value)
+    }
+    fn read_byte(&mut self, timeout_ms: u64) -> Option<u8> {
+        self.0.read_byte(timeout_ms)
+    }
+    fn slow_init(&mut self, address: u8) -> bool {
+        self.0.slow_init(address) && !self.0.garbled
+    }
+    fn echoes_own_bytes(&self) -> bool {
+        false
+    }
+    fn set_line(&mut self, baud: u32, parity: LineParity) -> bool {
+        self.0.set_line(baud, parity)
+    }
+}
+
+#[test]
+fn a_device_that_wakes_by_itself_starts_the_abs_at_the_usual_rate() {
+    let _lang = german();
+    let mut line = VagKLine::new(DeviceInit(BaudLine::new(&[(0x03, 10400)])), None);
+    line.set_baud_fallback(true);
+    assert!(line.connect(Ecu::Abs).is_err());
+    assert_eq!(line.stream().0.switches, vec![9600]);
 }

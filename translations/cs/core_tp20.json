@@ -20,5 +20,6 @@
  "c-tp20-19": "Řídicí jednotka neuvádí platné identifikátory CAN pro kanál",
  "c-tp20-20": "Řídicí jednotka odmítá kanál TP 2.0 (kód ",
  "c-tp20-21": "velikost bloku ",
- "c-tp20-22": "kanál zavřen, "
+ "c-tp20-22": "kanál zavřen, ",
+ "c-tp20-23": "Tento adaptér neumí posílat surové rámce CAN (uživatelský protokol B, ATPB). TP 2.0 s ním nefunguje."
 }

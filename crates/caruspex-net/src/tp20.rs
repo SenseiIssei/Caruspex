@@ -1,8 +1,9 @@
 //! VAG TP 2.0, the transport protocol of VW, Audi, Seat and Skoda on the
 //! diagnostic CAN from about 2004 to 2012, before UDS on ISO-TP took over.
 //! KWP2000 runs on top of it (`VagTp20` in caruspex-protocols), with the
-//! same services as on the K-line. An ELM327 cannot do this, a raw CAN
-//! interface ([`CanLink`]: J2534, SLCAN, SocketCAN) can.
+//! same services as on the K-line. It needs single CAN frames ([`CanLink`]):
+//! from a raw CAN interface (J2534, SLCAN, SocketCAN) or from an ELM327 or
+//! STN adapter in its user protocol B ([`crate::elm_can::ElmCanLink`]).
 //!
 //! The protocol as it is publicly described:
 //!

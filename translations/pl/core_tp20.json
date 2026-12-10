@@ -20,5 +20,6 @@
  "c-tp20-19": "Sterownik nie podaje prawidłowych identyfikatorów CAN dla kanału",
  "c-tp20-20": "Sterownik odrzuca kanał TP 2.0 (kod ",
  "c-tp20-21": "rozmiar bloku ",
- "c-tp20-22": "kanał zamknięty, "
+ "c-tp20-22": "kanał zamknięty, ",
+ "c-tp20-23": "Ten adapter nie potrafi wysyłać surowych ramek CAN (protokół użytkownika B, ATPB). TP 2.0 z nim nie działa."
 }
