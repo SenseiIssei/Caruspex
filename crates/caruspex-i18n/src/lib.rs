@@ -4,7 +4,7 @@
 //! the English text. A text missing in a catalog shows in English.
 
 use std::cell::Cell;
-use std::collections::HashMap;
+use std::hash::{DefaultHasher, Hasher};
 use std::sync::OnceLock;
 use std::sync::atomic::{AtomicU8, Ordering};
 
@@ -199,51 +199,125 @@ pub fn language() -> Language {
     TABLE[CURRENT.load(Ordering::Relaxed) as usize].id
 }
 
-// The packed catalogs from build.rs: (code, deflate of "en\0text\0...").
+/// Texts packed by build.rs: deflate of `len` bytes, each text ended by a
+/// zero byte.
+struct Packed {
+    len: usize,
+    bytes: &'static [u8],
+}
+
+// TEXTS (how many texts there are), ENGLISH (the English texts, sorted) and
+// PACKED (language code and the translations in the order of ENGLISH, empty
+// where one is missing).
 include!(concat!(env!("OUT_DIR"), "/catalogs.rs"));
 
-type Catalog = HashMap<&'static str, &'static str>;
+/// Unpacked texts, found by their number. They stay in one block for the
+/// rest of the run.
+struct Texts {
+    block: &'static str,
+    /// Where each text ends; the next one starts after the zero byte.
+    ends: Vec<u32>,
+}
 
-/// Unpacks one catalog. The texts stay in one block for the rest of the
-/// run, the map only points into it.
-fn unpack(packed: &[u8]) -> Catalog {
-    let Ok(raw) = miniz_oxide::inflate::decompress_to_vec(packed) else {
-        return Catalog::new();
-    };
-    let Ok(text) = String::from_utf8(raw) else {
-        return Catalog::new();
-    };
-    let text: &'static str = Box::leak(text.into_boxed_str());
-    let mut parts = text.split('\0');
-    let mut map = Catalog::new();
-    while let (Some(en), Some(translated)) = (parts.next(), parts.next()) {
-        map.insert(en, translated);
+impl Texts {
+    /// Unpacks into a block of the right size, so nothing grows and moves.
+    /// Files that cannot be read give no texts, and everything stays English.
+    fn unpack(packed: &Packed) -> Self {
+        let mut raw = vec![0; packed.len];
+        let input = std::iter::once(packed.bytes);
+        let size =
+            miniz_oxide::inflate::decompress_slice_iter_to_slice(&mut raw, input, false, true);
+        let block = match String::from_utf8(raw) {
+            Ok(text) if size == Ok(packed.len) => &*text.leak(),
+            _ => "",
+        };
+        let mut ends = Vec::with_capacity(TEXTS);
+        ends.extend(block.match_indices('\0').map(|(at, _)| at as u32));
+        Self { block, ends }
     }
-    map
+
+    fn get(&self, number: usize) -> Option<&'static str> {
+        let end = *self.ends.get(number)? as usize;
+        let start = match number {
+            0 => 0,
+            _ => self.ends[number - 1] as usize + 1,
+        };
+        Some(&self.block[start..end])
+    }
+}
+
+/// The English texts and a hash table from a text to its number. The table
+/// holds only the numbers: 2 bytes a slot instead of a map of references.
+struct Keys {
+    texts: Texts,
+    slots: Vec<u16>,
+}
+
+/// A power of two, at most half full.
+const SLOTS: usize = (TEXTS * 2).next_power_of_two();
+const FREE: u16 = u16::MAX;
+
+impl Keys {
+    fn unpack() -> Self {
+        let texts = Texts::unpack(&ENGLISH);
+        let mut slots = vec![FREE; SLOTS];
+        for number in 0..texts.ends.len() {
+            let mut slot = Self::first_slot(texts.get(number).unwrap_or(""));
+            while slots[slot] != FREE {
+                slot = (slot + 1) % SLOTS;
+            }
+            slots[slot] = number as u16;
+        }
+        Self { texts, slots }
+    }
+
+    fn first_slot(en: &str) -> usize {
+        let mut hasher = DefaultHasher::new();
+        hasher.write(en.as_bytes());
+        hasher.finish() as usize % SLOTS
+    }
+
+    fn number(&self, en: &str) -> Option<usize> {
+        let mut slot = Self::first_slot(en);
+        while self.slots[slot] != FREE {
+            let number = usize::from(self.slots[slot]);
+            if self.texts.get(number) == Some(en) {
+                return Some(number);
+            }
+            slot = (slot + 1) % SLOTS;
+        }
+        None
+    }
+}
+
+/// The English texts, unpacked once for all languages.
+fn keys() -> &'static Keys {
+    static KEYS: OnceLock<Keys> = OnceLock::new();
+    KEYS.get_or_init(Keys::unpack)
 }
 
 /// The catalog of one language, unpacked the first time it is needed; a
 /// program that only speaks German or English never unpacks any.
-fn catalog(language: Language) -> Option<&'static Catalog> {
-    static CATALOGS: [OnceLock<Catalog>; 16] = [const { OnceLock::new() }; 16];
+fn catalog(language: Language) -> Option<&'static Texts> {
+    static CATALOGS: [OnceLock<Texts>; PACKED.len()] = [const { OnceLock::new() }; PACKED.len()];
     let code = language_info(language).code;
     let index = PACKED.iter().position(|(c, _)| *c == code)?;
-    Some(CATALOGS[index].get_or_init(|| unpack(PACKED[index].1)))
+    Some(CATALOGS[index].get_or_init(|| Texts::unpack(&PACKED[index].1)))
 }
 
-/// Packed bytes of all catalogs together, for the size check in the tests.
-#[cfg(test)]
-pub(crate) fn packed_catalog_bytes() -> usize {
-    PACKED.iter().map(|(_, bytes)| bytes.len()).sum()
+/// The translation of `en`, if the catalog of the language has one.
+fn lookup(language: Language, en: &str) -> Option<&'static str> {
+    let catalog = catalog(language)?;
+    catalog
+        .get(keys().number(en)?)
+        .filter(|text| !text.is_empty())
 }
 
 /// The catalog text of `en` in the given language, `en` itself if there is none.
 pub fn translate_core(language: Language, en: &'static str) -> &'static str {
     match language {
         Language::German | Language::English => en,
-        other => catalog(other)
-            .and_then(|m| m.get(en).copied())
-            .unwrap_or(en),
+        other => lookup(other, en).unwrap_or(en),
     }
 }
 
@@ -251,10 +325,7 @@ pub fn translate_core(language: Language, en: &'static str) -> &'static str {
 pub fn translate_core_owned(language: Language, en: &str) -> String {
     match language {
         Language::German | Language::English => en.to_string(),
-        other => catalog(other)
-            .and_then(|m| m.get(en).copied())
-            .unwrap_or(en)
-            .to_string(),
+        other => lookup(other, en).unwrap_or(en).to_string(),
     }
 }
 
@@ -318,11 +389,12 @@ mod tests {
     #[test]
     fn catalog_has_every_language() {
         for info in languages().iter().skip(2) {
-            assert!(
-                catalog(info.id).map(|m| m.len()).unwrap_or(0) > 3000,
-                "{}",
-                info.code
-            );
+            // One text, or an empty one, for every English text: a catalog
+            // of another length would show the wrong translations.
+            let texts = catalog(info.id).unwrap();
+            assert_eq!(texts.ends.len(), TEXTS, "{}", info.code);
+            let translated = (0..TEXTS).filter(|&n| texts.get(n) != Some("")).count();
+            assert!(translated > 3000, "{}: {translated}", info.code);
         }
         assert!(catalog(Language::German).is_none());
         let text = Text::new("Zündkerzen", "Spark plugs");
@@ -338,14 +410,24 @@ mod tests {
     }
 
     #[test]
+    fn every_english_text_is_found() {
+        let keys = keys();
+        assert_eq!(keys.texts.ends.len(), TEXTS);
+        for number in 0..TEXTS {
+            let en = keys.texts.get(number).unwrap();
+            assert_eq!(keys.number(en), Some(number), "{en}");
+        }
+        assert_eq!(keys.number(""), None);
+        assert_eq!(keys.texts.get(TEXTS), None);
+    }
+
+    #[test]
     fn catalogs_are_packed() {
-        // About 9.7 MB of texts as JSON; packed they must stay far below
-        // (3.13 MB in December 2026).
-        let packed = packed_catalog_bytes();
-        assert!(packed > 100_000 && packed < 3_200_000, "{packed}");
-        // A known text of the oldest files, in a language unpacked here.
-        let es = catalog(Language::Spanish).unwrap();
-        assert!(es.values().all(|t| !t.is_empty()));
+        // About 11.2 MB of texts as JSON; packed, with the English texts
+        // stored once, they must stay far below (1.70 MB in December 2026).
+        let packed = ENGLISH.bytes.len() + PACKED.iter().map(|(_, p)| p.bytes.len()).sum::<usize>();
+        assert!(packed > 100_000 && packed < 1_800_000, "{packed}");
+        assert_eq!(translate_core(Language::Spanish, "unknown"), "desconocido");
         assert_ne!(
             translate_core(Language::Japanese, "unknown"),
             "unknown",
