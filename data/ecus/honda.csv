@@ -1,0 +1,42 @@
+# Honda and Acura with CAN, from about 2006 on. Nearly all of them use 29-bit
+# addresses, also for OBD: 18DAxxF1 asks unit xx, 18DAF1xx answers. Which units
+# exist depends on the model and year.
+#
+# Sources (checked 2026-12-10), named per row in the note column:
+#   opendbc github.com/commaai/opendbc, opendbc/car/honda/fingerprints.py and
+#           values.py at commit
+#           3846073c45e548167ffb62d1a85b8f4932c5966a (MIT): the Ecu name of
+#           the address; the answer swaps target and source
+#   OBDb    the Honda and Acura signal sets of
+#           github.com/OBDb (main branch), CC BY-SA 4.0: hdr and rax of the
+#           commands, with the ecu table or signal names that say which unit
+#           it is. The years in the note are those with recorded answers of a
+#           real car in the test cases there. Only the address is taken, as a
+#           fact.
+#   ISO     ISO 15765-4: physical OBD requests 7E0 to 7E7, answers plus 8
+# Left out, because the source does not say clearly which unit it is:
+# Acura ZDX and Honda Prologue (GM technology: 17, 1D, 40, CB, 14DA28F1) and
+# the broadcast 18DBEFF1.
+# Caruspex has not tried any of these on a car.
+family,kind,request,response,bits,name_de,name_en,note
+HONDA,engine,18DA10F1,18DAF110,29,Motorsteuerung,Engine control,opendbc; OBDb 2007 to 2027
+HONDA,engine,18DA11F1,18DAF111,29,Motorsteuerung,Engine control,older cars; OBDb 2007 to 2015
+HONDA,engine,18DA0EF1,18DAF10E,29,Motorsteuerung 2,Engine control 2,listed as engine by OBDb next to 10 or 11; OBDb 2007 to 2025
+HONDA,engine,7E0,7E8,11,Motorsteuerung,Engine control,few models on 11 bit; ISO; OBDb 2007 to 2017
+HONDA,gearbox,18DA1EF1,18DAF11E,29,Getriebesteuerung,Transmission control,opendbc; OBDb 2015 to 2026
+HONDA,gearbox,18DA1DF1,18DAF11D,29,Getriebesteuerung,Transmission control,older cars; OBDb 2007 to 2015
+HONDA,gearbox,18DA0BF1,18DAF10B,29,Elektronischer Wählhebel,Electronic shift module,shift by wire; opendbc
+HONDA,brakes,18DA28F1,18DAF128,29,Bremsen und ABS,Brakes and ABS,VSA; opendbc; OBDb 2016 to 2027
+HONDA,brakes,18DA2BF1,18DAF12B,29,Bremskraftverstärker,Brake booster,opendbc
+HONDA,brakes,18DA2AF1,18DAF12A,29,Bremskraftverstärker,Brake booster,pedal stroke and cylinder pressure; OBDb 2018 to 2027
+HONDA,airbag,18DA53F1,18DAF153,29,Airbag,Airbag,SRS; opendbc; OBDb 2013 to 2026
+HONDA,steering,18DA30F1,18DAF130,29,Lenkhilfe (EPS),Power steering (EPS),opendbc; OBDb
+HONDA,instruments,18DA60F1,18DAF160,29,Kombiinstrument,Instrument cluster,opendbc; OBDb 2013 to 2026
+HONDA,instruments,18DA61F1,18DAF161,29,Head-up-Display,Head up display,Accord; opendbc
+HONDA,gateway,18DAEFF1,18DAF1EF,29,Gateway,Gateway,opendbc
+HONDA,battery,18DA01F1,18DAF101,29,Hochvoltbatterie,High voltage battery,hybrids; OBDb 2018 to 2027
+HONDA,battery,18DA16F1,18DAF116,29,Hochvoltbatterie,High voltage battery,cell voltages; Clarity; OBDb 2018
+HONDA,charger,18DA15F1,18DAF115,29,Ladegerät,Charger,Clarity; OBDb 2018
+HONDA,other,18DA26F1,18DAF126,29,Reifendruckkontrolle,Tyre pressure monitoring,OBDb 2013 to 2026
+HONDA,other,18DAB0F1,18DAF1B0,29,Frontradar,Front radar,opendbc
+HONDA,other,18DAB5F1,18DAF1B5,29,Frontkamera,Front camera,opendbc

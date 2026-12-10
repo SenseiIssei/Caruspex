@@ -1,0 +1,28 @@
+# Porsche with CAN. 11 bit, the answer at request plus 6A outside the OBD
+# addresses, as on the cars of the Volkswagen group.
+#
+# Sources (checked 2026-12-10), named per row in the note column:
+#   OBDb    the Porsche signal sets of
+#           github.com/OBDb (main branch), CC BY-SA 4.0: hdr and rax of the
+#           commands, with the ecu table or signal names that say which unit
+#           it is. The years in the note are those with recorded answers of a
+#           real car in the test cases there. Only the address is taken, as a
+#           fact.
+#   ISO     ISO 15765-4: physical OBD requests 7E0 to 7E7, answers plus 8
+# Left out, because the source does not say clearly which unit it is:
+# 71E (Taycan, temperatures of several units) and 767 (satellites).
+# Caruspex has not tried any of these on a car.
+family,kind,request,response,bits,name_de,name_en,note
+PORSCHE,engine,7E0,7E8,11,Motorsteuerung,Engine control,on the Taycan the drive control; ISO; OBDb 2005 to 2026
+PORSCHE,gearbox,7E1,7E9,11,Getriebesteuerung,Transmission control,OBDb 2005 to 2026
+PORSCHE,brakes,713,77D,11,Bremsen und ABS,Brakes and ABS,OBDb 2017 to 2026
+PORSCHE,brakes,752,7BC,11,Feststellbremse,Parking brake,OBDb 2017 to 2025
+PORSCHE,airbag,715,77F,11,Airbag,Airbag,OBDb 2011 to 2026
+PORSCHE,instruments,714,77E,11,Kombiinstrument,Instrument cluster,OBDb 2017 to 2026
+PORSCHE,gateway,710,77A,11,Gateway,Gateway,OBDb 2017 to 2026
+PORSCHE,climate,746,7B0,11,Klimaanlage,Climate control,OBDb 2017 to 2026
+PORSCHE,climate,742,7AC,11,Thermomanagement,Thermal management,Taycan; OBDb 2020 to 2025
+PORSCHE,infotainment,773,7DD,11,Infotainment,Infotainment,Macan; OBDb 2023 to 2025
+PORSCHE,battery,7E5,7ED,11,Hochvoltbatterie,High voltage battery,Taycan; OBDb 2020 to 2025
+PORSCHE,charger,744,7AE,11,Ladegerät,Charger,Taycan; OBDb 2020 to 2025
+PORSCHE,other,70B,775,11,Reifendruckkontrolle,Tyre pressure monitoring,OBDb 2015 to 2026

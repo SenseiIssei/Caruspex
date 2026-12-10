@@ -109,10 +109,6 @@ fn at_ok(elm: &mut Elm327, command: &str) -> bool {
         .any(|line| line.to_ascii_uppercase().contains("OK"))
 }
 
-fn bus29(elm: &Elm327) -> bool {
-    matches!(elm.protocol_id(), '7' | '9')
-}
-
 /// Plain text for a negative response code (ISO 14229-1 annex A).
 fn nrc_text(nrc: u8) -> String {
     let text: Option<&str> = match nrc {
@@ -588,6 +584,10 @@ pub struct Uds<'a> {
     addressed: bool,
     /// Target byte with BMW style addressing, else -1.
     extended: i32,
+    /// Units with the other address width may be asked too.
+    both_widths: bool,
+    /// The width of the OBD connection while the other one is set.
+    home_29bit: Option<bool>,
 }
 
 impl<'a> Uds<'a> {
@@ -596,7 +596,20 @@ impl<'a> Uds<'a> {
             elm,
             addressed: false,
             extended: -1,
+            both_widths: false,
+            home_29bit: None,
         }
+    }
+
+    /// Like [`Uds::new`], but a unit whose address is wider or narrower than
+    /// those of the OBD connection is reached as well: the adapter changes
+    /// the CAN protocol for it and back afterwards. Meant for the scan and
+    /// for single requests; live values, which change units all the time,
+    /// stay on the width of the connection.
+    pub fn with_both_widths(elm: &'a mut Elm327) -> Self {
+        let mut uds = Self::new(elm);
+        uds.both_widths = true;
+        uds
     }
 
     /// The adapter underneath.
@@ -616,7 +629,18 @@ impl<'a> Uds<'a> {
             )
             .to_string());
         }
-        if ecu.extended29 != bus29(self.elm) {
+        if self.both_widths && ecu.extended29 != self.elm.can_29bit() {
+            let home = self.home_29bit.unwrap_or(self.elm.can_29bit());
+            // Filter and flow control of the last unit go first.
+            if self.addressed {
+                self.restore_default();
+            }
+            if ecu.extended29 != home {
+                self.elm.set_can_29bit(ecu.extended29)?;
+                self.home_29bit = Some(home);
+            }
+        }
+        if ecu.extended29 != self.elm.can_29bit() {
             return Err(if ecu.extended29 {
                 l(
                     "Steuergerät mit 29-Bit-Adresse, das Auto ist aber mit 11 Bit verbunden.",
@@ -710,6 +734,7 @@ impl<'a> Uds<'a> {
     /// Back to the functional OBD address (7DF/7E8 or 18DB33F1).
     pub fn restore_default(&mut self) {
         self.addressed = false;
+        let home = self.home_29bit.take();
         if !self.elm.connected() || !self.elm.is_can() {
             return;
         }
@@ -718,7 +743,11 @@ impl<'a> Uds<'a> {
         }
         self.extended = -1;
         at_ok(self.elm, "ATFCSM0");
-        if bus29(self.elm) {
+        if let Some(wide) = home {
+            // An adapter that took the one protocol takes the other as well.
+            let _ = self.elm.set_can_29bit(wide);
+        }
+        if self.elm.can_29bit() {
             at_ok(self.elm, "ATCP18");
             at_ok(self.elm, "ATSHDB33F1");
         } else {
@@ -866,11 +895,9 @@ const PARALLEL_SESSIONS: usize = 16;
 const PARALLEL_WAIT_MS: u64 = 200;
 
 /// The request of the parallel check for one ECU, or `None` when the ECU
-/// cannot be reached on this bus at all (the scan then tells why).
-fn batch_request(def: &EcuDefinition, bus29: bool, data: &[u8]) -> Option<IsoTpRequest> {
-    if def.extended29 != bus29 {
-        return None;
-    }
+/// cannot be reached at all (the scan then tells why). A raw CAN interface
+/// sends and hears both address widths side by side.
+fn batch_request(def: &EcuDefinition, data: &[u8]) -> Option<IsoTpRequest> {
     if def.extended_address >= 0 {
         if def.extended29 {
             return None;
@@ -907,7 +934,6 @@ pub fn find_present_ecus(
     if !elm.connected() || !elm.is_can() {
         return None;
     }
-    let bus29 = bus29(elm);
     let batch = elm.iso_tp_batch()?;
     let mut present = vec![false; ecus.len()];
     let questions: [&[u8]; 2] = [&[0x3E, 0x00], &[0x22, 0xF1, 0x87]];
@@ -917,7 +943,7 @@ pub fn find_present_ecus(
             .iter()
             .enumerate()
             .filter(|(i, _)| !present[*i])
-            .filter_map(|(i, def)| batch_request(def, bus29, question).map(|r| (i, r)))
+            .filter_map(|(i, def)| batch_request(def, question).map(|r| (i, r)))
             .collect();
         for chunk in ask.chunks(PARALLEL_SESSIONS) {
             if cancelled.is_some_and(|c| c()) {
@@ -968,7 +994,7 @@ pub fn scan_ecus(
     let shortened = can && at_ok(elm, "ATST32");
 
     {
-        let mut uds = Uds::new(elm);
+        let mut uds = Uds::with_both_widths(elm);
         let total = ecus.len();
         for (i, def) in ecus.iter().enumerate() {
             if cancelled.is_some_and(|c| c()) {

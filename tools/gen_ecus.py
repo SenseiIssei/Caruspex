@@ -44,7 +44,8 @@ COLUMNS = ["family", "kind", "request", "response", "bits", "name_de", "name_en"
 # checks that every family of the ECU lists is known there.
 FAMILIES = [
     "VAG", "BMW", "MERCEDES", "FORD", "MAZDA", "GM", "OPEL", "TOYOTA", "HONDA",
-    "NISSAN", "HYUNDAI", "RENAULT", "PSA", "FIAT", "VOLVO", "SUBARU", "MITSUBISHI",
+    "NISSAN", "HYUNDAI", "RENAULT", "PSA", "FIAT",
+    "CHRYSLER", "VOLVO", "SUBARU", "MITSUBISHI", "PORSCHE", "JLR", "MG",
 ]
 
 KINDS = {

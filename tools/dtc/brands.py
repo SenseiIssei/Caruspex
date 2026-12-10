@@ -73,6 +73,8 @@ FAMILIES: list[Family] = [
     Family("PORSCHE", ("Porsche", "Porsche"), ["Porsche"]),
     Family("JLR", ("Jaguar/Land Rover", "Jaguar/Land Rover"),
            ["Jaguar", "Land Rover", "Range Rover"]),
+    # No codes of its own yet; the family carries the control unit list.
+    Family("MG", ("MG", "MG"), ["MG", "MG Motor"]),
 ]
 BY_KEY = {f.key: f for f in FAMILIES}
 

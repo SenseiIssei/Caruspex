@@ -1,0 +1,37 @@
+# Subaru with CAN. 11 bit, the answer at request plus 8. From about 2022 on the
+# engine and the gearbox use 7A2 and 7A3. The Solterra has Toyota technology.
+#
+# Sources (checked 2026-12-10), named per row in the note column:
+#   opendbc github.com/commaai/opendbc, opendbc/car/subaru/fingerprints.py at commit
+#           3846073c45e548167ffb62d1a85b8f4932c5966a (MIT): the Ecu name of
+#           the address
+#   OBDb    the Subaru signal sets of
+#           github.com/OBDb (main branch), CC BY-SA 4.0: hdr and rax of the
+#           commands, with the ecu table or signal names that say which unit
+#           it is. The years in the note are those with recorded answers of a
+#           real car in the test cases there. Only the address is taken, as a
+#           fact.
+#   OVMS    github.com/openvehicles/Open-Vehicle-Monitoring-System-3,
+#           vehicle_toyota_etnga/src/vehicle_toyota_etnga.h, which
+#           vehicle_subaru_solterra uses at commit
+#           7470869a2db574ad1fab962a3cae4f22e6cf1385 (MIT)
+#   ISO     ISO 15765-4: physical OBD requests 7E0 to 7E7, answers plus 8
+# Left out, because the source does not say clearly which unit it is:
+# 7C0 (fuel level only).
+# Caruspex has not tried any of these on a car.
+family,kind,request,response,bits,name_de,name_en,note
+SUBARU,engine,7E0,7E8,11,Motorsteuerung,Engine control,opendbc; OBDb 2007 to 2026
+SUBARU,engine,7A2,7AA,11,Motorsteuerung,Engine control,newer cars; opendbc; OBDb 2022 to 2026
+SUBARU,gearbox,7E1,7E9,11,Getriebesteuerung,Transmission control,opendbc; OBDb
+SUBARU,gearbox,7A3,7AB,11,Getriebesteuerung,Transmission control,newer cars; opendbc; OBDb 2022 to 2026
+SUBARU,brakes,7B0,7B8,11,Bremsen und ABS,Brakes and ABS,opendbc; OBDb 2009 to 2026
+SUBARU,steering,746,74E,11,Lenkhilfe (EPS),Power steering (EPS),opendbc; OBDb 2015 to 2021
+SUBARU,climate,7C4,7CC,11,Klimaanlage,Climate control,Solterra; OVMS; OBDb 2023 to 2024
+SUBARU,battery,7E3,7EB,11,Hybridbatterie,Hybrid battery,hybrids; OBDb
+SUBARU,battery,747,74F,11,Hybridbatterie,Hybrid battery,Solterra; OVMS; OBDb 2023 to 2025
+SUBARU,charger,745,74D,11,Ladegerät,Charger,Solterra; OVMS; OBDb 2023 to 2025
+SUBARU,hybrid,7E6,7EE,11,Antriebsmotor,Drive motor,hybrids; OBDb 2024
+SUBARU,hybrid,7E7,7EF,11,Hybridsteuerung,Hybrid control,hybrids; OBDb 2024
+SUBARU,hybrid,7D2,7DA,11,Hybridsteuerung,Hybrid control,Solterra; OVMS; OBDb 2023 to 2025
+SUBARU,other,753,75B,11,Reifendruckkontrolle,Tyre pressure monitoring,OBDb 2009 to 2026
+SUBARU,other,787,78F,11,Frontkamera,Front camera,opendbc

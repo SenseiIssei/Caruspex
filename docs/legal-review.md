@@ -72,6 +72,10 @@ macOS, Android). This is a technical review against the licence texts and source
    7D2 airbag, Nissan 745 BCM, PSA 6AD brakes and 772 airbag, VAG 70C steering column and 70A parking aid. The
    BMW address sweep and the generic 700 to 7F7 sweep still find these units, by address instead of by name.
    No own observation was available, so no row is marked as observed.
+   Added 2026-12-10: 229 rows and 11 families from the same sources (303 rows in 21 families now). OBDb is the
+   only source of 131 rows, so it no longer only confirms. Taken is the bare fact that a unit of a model answers
+   on an address; the choice, the names and the grouping by brand are own work, and no signal definition, text or
+   file of OBDb is in `data/ecus`. What was left out is in [code-sources.md](code-sources.md#control-unit-addresses).
 3. **WMI codes: resolved (2026-11-20).** The table in `vin.rs` now holds only codes that NHTSA vPIC (public
    domain) or Wikidata (P6793, CC0) confirm: 285 checked codes plus 66 three character codes from vPIC that
    replace the two character ranges 1G, 2G, 3G, KL, 1F, 2F, 3F, 1L, 5L and JN (vPIC shows other makers inside

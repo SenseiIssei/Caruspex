@@ -203,7 +203,7 @@ impl Worker {
             return;
         }
         let result = {
-            let mut uds = Uds::new(&mut self.elm);
+            let mut uds = Uds::with_both_widths(&mut self.elm);
             uds.select(&def).and_then(|_| uds.clear_dtcs())
         };
         let message = match &result {

@@ -87,6 +87,39 @@ Of the codes that rested on one bulletin before, 20 have a second one now and ar
 
 Generic codes: 31 that only OBDex gave before are now also named by a bulletin and count as confirmed (2,058 confirmed, 5,978 from one source). The list is in [uncertain.md](../data/dtc/uncertain.md).
 
-Control units: 74 addresses in 10 families (VAG 11, Renault 11, BMW 9, Toyota 9, Hyundai/Kia 9, Ford 7, Mazda 6, Nissan 6, GM 4, Peugeot/Citroën 2). Nothing for Mercedes-Benz, Honda, Fiat, Chrysler, Volvo, Subaru, Mitsubishi, Opel, Porsche and Jaguar/Land Rover. Value packs from `data/pids`: 6 (demo car, Hyundai Ioniq 28, Kona and Kia e-Niro, Nissan Leaf, Renault Zoe, Tesla Model 3 and Y). Neither changed in this round.
+Control units: 303 addresses in 21 families, see [Control unit addresses](#control-unit-addresses). Value packs from `data/pids`: 6 (demo car, Hyundai Ioniq 28, Kona and Kia e-Niro, Nissan Leaf, Renault Zoe, Tesla Model 3 and Y).
 
 Size: the command line program grows from 9.59 to 9.91 MB (9.80 MB without Porsche and Jaguar/Land Rover), its private memory in use stays at about 1 MB (demo car, `read`), because the tables are constant data that is only paged in when a code is looked up. The public site is 390 MB with the 31 new code pages per language; GitHub Pages allows 1 GB.
+
+## Control unit addresses
+
+`data/ecus` holds 303 addresses in 21 families (74 in 10 before 2026-12-10). An address is only taken when the source says which unit it is: by its name in opendbc, OVMS or evDash, or by signals in OBDb that belong to one unit only. 131 rows rest on OBDb alone. Nothing here was tried on a real car by Caruspex. The sources with commit and date are in the head of every file, the source of each row in its `note` column, with the models and years it was seen on.
+
+A scan asks only the list of the car's own brand. The times are calculated for a car where no unit answers, the slowest case: 0.4 s of waiting per unit plus about 20 ms per adapter command through an ELM327; through raw CAN 16 units are asked at once. Each unit that answers adds its own reading time. Families marked "new" used the sweep over 239 addresses before, about 148 s through an ELM327 and 6 s through raw CAN.
+
+| Family | Before | Now | of these 29 bit | ELM327 | Raw CAN | Left out, because the source does not say clearly which unit it is |
+|---|---:|---:|---:|---:|---:|---|
+| Honda/Acura | new | 21 | 20 | 15 s | 0.8 s | 17, 1D, 40, CB and 14DA28F1 of the Acura ZDX and Honda Prologue (GM technology) |
+| Mercedes-Benz/Smart | new | 12 | 0 | 7 s | 0.4 s | 7E5 (mixed signals), 60A (odometer only) |
+| Chrysler/Dodge/Jeep/Ram | new | 23 | 8 | 15 s | 0.8 s | 763 (high beam and wiper), 7AB (satellites) |
+| Volvo | new | 28 | 11 | 18 s | 0.8 s | 1DD01601, 1DD01638, 1DD01801, 1DD01A01, 791, 793, 794, 797, 7C0 |
+| Fiat/Alfa Romeo/Lancia | new | 8 | 4 | 5 s | 0.4 s | 42, 44 and 47 of the 500e (OBDb and OVMS disagree) |
+| Subaru | new | 15 | 0 | 9 s | 0.4 s | 7C0 (fuel level only) |
+| Jaguar/Land Rover | new | 43 | 0 | 27 s | 1.2 s | 716, 760, 761, 7C3 |
+| Mitsubishi | new | 21 | 3 | 13 s | 0.8 s | 7E2, 748, the cell monitoring units 61E to 6BE |
+| Porsche | new | 13 | 0 | 8 s | 0.4 s | 71E, 767 |
+| Peugeot/Citroën | 2 | 10 | 0 | 6 s | 0.4 s | 6B6 front radar (the source does not give its answer id) |
+| MG | new | 13 | 0 | 8 s | 0.4 s | 7E2, 784 |
+| Opel/Vauxhall | new | 6 | 0 | 4 s | 0.4 s | none |
+| Nissan/Infiniti | 6 | 16 | 5 | 10 s | 0.4 s | 723, DA of the Ariya |
+| Mazda | 6 | 14 | 0 | 9 s | 0.4 s | 723, 733, 793, 7B0, 7B3, 7C0, 7E3, 7E6, 600 to 621 |
+
+Unchanged: VAG 11, Renault 11, BMW 9, Toyota 9, Hyundai/Kia 9, Ford 7, GM 4.
+
+- **Suzuki** has no list: the sources only know the engine (7E0), and the generic sweep finds more than that.
+- **Opel**: the list fits the models of the PSA and Stellantis era. Older ones built on GM technology answer on other ids, there the sweep over all usual addresses (a choice on the page) finds more.
+- **Volvo**: eight 11-bit rows have no recorded answer. Their answer id is the request plus 8, the scheme of the other rows, and their notes say so.
+- **Two widths on one car**: Volvo, the newer Nissan and Mitsubishi models and some others answer OBD on 11 bit and other units on 29 bit, or the other way round. The scan changes the adapter between both (two more commands per unit) and puts it back on the width of the OBD connection; a raw CAN interface hears both at once. An adapter that refuses the change reports those units as not reachable.
+- The scan only reads (3E 00, 22 and 19).
+
+Size: the command line program grows by 26 KB (9,990,144 to 10,016,256 bytes), its private memory in use stays at about 1 MB; the lists are constant tables.
