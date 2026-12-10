@@ -15,7 +15,7 @@ that says more.
 
 | Crate | What it does |
 |---|---|
-| `caruspex-i18n` | The 18 languages: `l(de, en)` and `Text`, the catalogs built from `translations/` at compile time, packed per language and unpacked on first use. |
+| `caruspex-i18n` | The 18 languages: `l(de, en)` and `Text`, the catalogs built from `translations/` at compile time, packed per language with the English texts stored once, and unpacked on first use. |
 | `caruspex-vehicles` | VIN decoding, the WMI table, the vehicle catalog with plugs, buses and socket locations, motorcycles and trucks, engine codes, real dimensions and the drivetrain layout for the X-ray view. |
 | `caruspex-data` | Fault codes with plain explanations, PIDs, monitor tests, control unit addresses, VAG fault numbers, fault locations. |
 | `caruspex-link` | The ways to an adapter: the `Transport`, `ByteStream`, `FrameLink` and `MessageLink` traits, serial with USB detection, TCP, Bluetooth LE and classic Bluetooth, the K-line, the ELM327 driver with the STN extras, the adapter check. |

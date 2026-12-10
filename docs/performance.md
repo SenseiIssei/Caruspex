@@ -240,6 +240,27 @@ Size is no obstacle, once `caruspex-i18n` can take a catalog from outside. It st
 It pays as soon as the demo becomes a public "try it in the browser" page. Until then a test that feeds the same
 inputs to both sides and compares the results would catch the drift for a fraction of the work (PLAN.md).
 
+### The English texts of the catalogs once (10 December 2026)
+
+Each of the 16 packed catalogs of `caruspex-i18n` carried every English text again as the key. Now the sorted
+English texts are stored once and each catalog holds only the translations in the same order. At the first
+text of a language the program unpacks both into blocks of the right size; a table of 2 byte numbers finds a
+text, instead of a map with two references per text. German and English still unpack nothing.
+
+Windows 11, release build, 8160 texts; medians of 40 runs of a small program that asks for one text, private
+memory of the whole process:
+
+| What | Before | After |
+|---|---|---|
+| All packed texts | 3.13 MB | 1.70 MB |
+| `caruspex_cli.exe` | 10 459 648 bytes | 9 022 464 bytes |
+| `caruspex.exe` (the app) | 28 165 120 bytes | 26 716 672 bytes |
+| First text, Spanish / Japanese / Russian | 3.2 / 3.5 / 4.1 ms | 1.8 / 2.0 / 2.6 ms |
+| Private memory after it, Spanish / Japanese / Russian | 3100 / 2680 / 3048 KB | 1512 / 1532 / 1788 KB |
+| Private memory, German | 648 KB | 620 KB |
+| Every further text, found / not in the catalog | 29 to 32 / 23 ns | 30 to 31 / 28 to 29 ns |
+| `caruspex_cli report --demo --lang es`, most private memory | 3564 KB | 2360 KB |
+
 ### Looked at and left as it is
 
 - **The raw log** (on by default) sends one `log_line` per request, which is about one event per live tick.
