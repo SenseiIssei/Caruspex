@@ -1,0 +1,347 @@
+[
+ {
+  "id": "c-dtcmfr3-1",
+  "de": "Kältemitteldruck im Wärmepumpenbetrieb",
+  "en": "A/C refrigerant pressure in heat pump operation"
+ },
+ {
+  "id": "c-dtcmfr3-2",
+  "de": "Spannungsversorgung der aktiven Wankstabilisierung",
+  "en": "Active roll stabilisation power supply"
+ },
+ {
+  "id": "c-dtcmfr3-3",
+  "de": "Temperatursensor Luftfederungskompressor",
+  "en": "Air suspension compressor temperature sensor"
+ },
+ {
+  "id": "c-dtcmfr3-4",
+  "de": "Energieunterschied zwischen den Phasen am Ladegerät",
+  "en": "Battery charger energy difference between the phases"
+ },
+ {
+  "id": "c-dtcmfr3-5",
+  "de": "Nockenwellensensor Bank %1",
+  "en": "Camshaft position sensor bank %1"
+ },
+ {
+  "id": "c-dtcmfr3-6",
+  "de": "Kupplungsventil im Teilgetriebe %1",
+  "en": "Clutch valve in sub-gearbox %1"
+ },
+ {
+  "id": "c-dtcmfr3-7",
+  "de": "Funktion des Steuergeräts eingeschränkt",
+  "en": "Control unit function restricted"
+ },
+ {
+  "id": "c-dtcmfr3-8",
+  "de": "Ausgänge des Steuergeräts durch Überlastschutz abgeschaltet",
+  "en": "Control unit outputs switched off by overload protection"
+ },
+ {
+  "id": "c-dtcmfr3-9",
+  "de": "Prozessor %1 des Steuergeräts",
+  "en": "Control unit processor %1"
+ },
+ {
+  "id": "c-dtcmfr3-10",
+  "de": "Crashsignal-Eingang (analog)",
+  "en": "Crash signal input (analogue)"
+ },
+ {
+  "id": "c-dtcmfr3-11",
+  "de": "Drehzahlregelung des Antriebsmotors nicht verfügbar",
+  "en": "Drive motor speed control not available"
+ },
+ {
+  "id": "c-dtcmfr3-12",
+  "de": "Warnung zum Antriebssystem im Kombiinstrument aktiv",
+  "en": "Drive system warning active in the instrument cluster"
+ },
+ {
+  "id": "c-dtcmfr3-13",
+  "de": "Türsteuergerät Fahrerseite",
+  "en": "Driver door control module"
+ },
+ {
+  "id": "c-dtcmfr3-14",
+  "de": "Schütz %1 im Sicherungskasten für zwei Batterien",
+  "en": "Dual battery fuse box contactor %1"
+ },
+ {
+  "id": "c-dtcmfr3-15",
+  "de": "Lüfter Motorraum %1",
+  "en": "Engine compartment fan %1"
+ },
+ {
+  "id": "c-dtcmfr3-16",
+  "de": "Verbrennungsaussetzer",
+  "en": "Engine misfire"
+ },
+ {
+  "id": "c-dtcmfr3-17",
+  "de": "Öldruckschalter",
+  "en": "Engine oil pressure switch"
+ },
+ {
+  "id": "c-dtcmfr3-18",
+  "de": "Steller Abgasklappe Bank %1",
+  "en": "Exhaust flap actuator bank %1"
+ },
+ {
+  "id": "c-dtcmfr3-19",
+  "de": "Positionssensor Steller Abgasklappe Bank %1",
+  "en": "Exhaust flap actuator position sensor bank %1"
+ },
+ {
+  "id": "c-dtcmfr3-20",
+  "de": "Steuergerät Liftsystem Vorderachse",
+  "en": "Front axle lift control unit"
+ },
+ {
+  "id": "c-dtcmfr3-21",
+  "de": "Höhenmessung Liftsystem Vorderachse",
+  "en": "Front axle lift height measurement"
+ },
+ {
+  "id": "c-dtcmfr3-22",
+  "de": "Kommunikation mit dem Kraftstoffpumpen-Steuergerät",
+  "en": "Fuel pump control module communication"
+ },
+ {
+  "id": "c-dtcmfr3-23",
+  "de": "Aus- und Einfahren des Gangwahlreglers",
+  "en": "Gear selector raising and lowering"
+ },
+ {
+  "id": "c-dtcmfr3-24",
+  "de": "Gangstellerventil %1 hängt unter Druck",
+  "en": "Gear valve %1 stuck under pressure"
+ },
+ {
+  "id": "c-dtcmfr3-25",
+  "de": "Stellmotor Mitteldüse vorn links - horizontal",
+  "en": "HVAC front left centre vent motor - horizontal"
+ },
+ {
+  "id": "c-dtcmfr3-26",
+  "de": "Stellmotor Mitteldüse vorn links - vertikal",
+  "en": "HVAC front left centre vent motor - vertical"
+ },
+ {
+  "id": "c-dtcmfr3-27",
+  "de": "Stellmotor Mitteldüse vorn rechts - horizontal",
+  "en": "HVAC front right centre vent motor - horizontal"
+ },
+ {
+  "id": "c-dtcmfr3-28",
+  "de": "Stellmotor Mitteldüse vorn rechts - vertikal",
+  "en": "HVAC front right centre vent motor - vertical"
+ },
+ {
+  "id": "c-dtcmfr3-29",
+  "de": "Stellmotor Seitenscheibendüse links - horizontal",
+  "en": "HVAC left door window vent motor - horizontal"
+ },
+ {
+  "id": "c-dtcmfr3-30",
+  "de": "Stellmotor Seitenscheibendüse links - vertikal",
+  "en": "HVAC left door window vent motor - vertical"
+ },
+ {
+  "id": "c-dtcmfr3-31",
+  "de": "Stellmotor Luftverteilung hinten links",
+  "en": "HVAC rear left air distribution motor"
+ },
+ {
+  "id": "c-dtcmfr3-32",
+  "de": "Stellmotor Luftmenge hinten links",
+  "en": "HVAC rear left air flow motor"
+ },
+ {
+  "id": "c-dtcmfr3-33",
+  "de": "Stellmotor Mitteldüse hinten links - horizontal",
+  "en": "HVAC rear left centre vent motor - horizontal"
+ },
+ {
+  "id": "c-dtcmfr3-34",
+  "de": "Stellmotor Mitteldüse hinten links - vertikal",
+  "en": "HVAC rear left centre vent motor - vertical"
+ },
+ {
+  "id": "c-dtcmfr3-35",
+  "de": "Stellmotor Luftverteilung hinten rechts",
+  "en": "HVAC rear right air distribution motor"
+ },
+ {
+  "id": "c-dtcmfr3-36",
+  "de": "Stellmotor Luftmenge hinten rechts",
+  "en": "HVAC rear right air flow motor"
+ },
+ {
+  "id": "c-dtcmfr3-37",
+  "de": "Stellmotor Mitteldüse hinten rechts - horizontal",
+  "en": "HVAC rear right centre vent motor - horizontal"
+ },
+ {
+  "id": "c-dtcmfr3-38",
+  "de": "Stellmotor Mitteldüse hinten rechts - vertikal",
+  "en": "HVAC rear right centre vent motor - vertical"
+ },
+ {
+  "id": "c-dtcmfr3-39",
+  "de": "Stellmotor Seitenscheibendüse rechts - horizontal",
+  "en": "HVAC right door window vent motor - horizontal"
+ },
+ {
+  "id": "c-dtcmfr3-40",
+  "de": "Stellmotor Seitenscheibendüse rechts - vertikal",
+  "en": "HVAC right door window vent motor - vertical"
+ },
+ {
+  "id": "c-dtcmfr3-41",
+  "de": "Zellmodul der Hochvoltbatterie gealtert",
+  "en": "High voltage battery cell module aged"
+ },
+ {
+  "id": "c-dtcmfr3-42",
+  "de": "Spannungsüberwachung der Hochvoltbatterie",
+  "en": "High voltage battery voltage monitoring"
+ },
+ {
+  "id": "c-dtcmfr3-43",
+  "de": "Jaguar/Land Rover",
+  "en": "Jaguar/Land Rover"
+ },
+ {
+  "id": "c-dtcmfr3-44",
+  "de": "Kein Schlüssel im Fahrzeug erkannt",
+  "en": "Key not detected in the vehicle"
+ },
+ {
+  "id": "c-dtcmfr3-45",
+  "de": "Tankgeber links",
+  "en": "Left fuel level sensor"
+ },
+ {
+  "id": "c-dtcmfr3-46",
+  "de": "Parkbremsmotor links",
+  "en": "Left park brake motor"
+ },
+ {
+  "id": "c-dtcmfr3-47",
+  "de": "Positionslicht links",
+  "en": "Left position lamp"
+ },
+ {
+  "id": "c-dtcmfr3-48",
+  "de": "Neu eingebautes Steuergerät erkannt",
+  "en": "Newly installed control unit detected"
+ },
+ {
+  "id": "c-dtcmfr3-49",
+  "de": "Taster Parksperre",
+  "en": "Parking lock button"
+ },
+ {
+  "id": "c-dtcmfr3-50",
+  "de": "Beleuchtung der Beifahrerairbag-Anzeige",
+  "en": "Passenger airbag indicator lamp lighting"
+ },
+ {
+  "id": "c-dtcmfr3-51",
+  "de": "Porsche",
+  "en": "Porsche"
+ },
+ {
+  "id": "c-dtcmfr3-52",
+  "de": "Privater CAN-Bus",
+  "en": "Private CAN bus"
+ },
+ {
+  "id": "c-dtcmfr3-53",
+  "de": "Steuergerät Ruhestrom",
+  "en": "Quiescent current control module"
+ },
+ {
+  "id": "c-dtcmfr3-54",
+  "de": "Steuergerät Rücksitz",
+  "en": "Rear seat control module"
+ },
+ {
+  "id": "c-dtcmfr3-55",
+  "de": "Modul Innenspiegel",
+  "en": "Rear view mirror module"
+ },
+ {
+  "id": "c-dtcmfr3-56",
+  "de": "Verstellweg der Hinterradlenkung blockiert",
+  "en": "Rear wheel steering travel blocked"
+ },
+ {
+  "id": "c-dtcmfr3-57",
+  "de": "Druck- und Temperatursensor Kältemittel %1",
+  "en": "Refrigerant pressure and temperature sensor %1"
+ },
+ {
+  "id": "c-dtcmfr3-58",
+  "de": "Parkbremsmotor rechts",
+  "en": "Right park brake motor"
+ },
+ {
+  "id": "c-dtcmfr3-59",
+  "de": "Positionslicht rechts",
+  "en": "Right position lamp"
+ },
+ {
+  "id": "c-dtcmfr3-60",
+  "de": "Stellmotor Hinterradlenkung rechts",
+  "en": "Right rear wheel steering motor"
+ },
+ {
+  "id": "c-dtcmfr3-61",
+  "de": "Motor Sitzhöhenverstellung",
+  "en": "Seat height adjustment motor"
+ },
+ {
+  "id": "c-dtcmfr3-62",
+  "de": "Warnung zu den Schaltwippen aktiv",
+  "en": "Shift paddle warning active"
+ },
+ {
+  "id": "c-dtcmfr3-63",
+  "de": "Stabilitätskontrolle zwangsweise eingeschaltet",
+  "en": "Stability control forced on"
+ },
+ {
+  "id": "c-dtcmfr3-64",
+  "de": "Zeitinformation auf dem Datenbus fehlt",
+  "en": "Time information missing on the data bus"
+ },
+ {
+  "id": "c-dtcmfr3-65",
+  "de": "Hydraulischer Multiplexer im Getriebe",
+  "en": "Transmission hydraulic multiplexer"
+ },
+ {
+  "id": "c-dtcmfr3-66",
+  "de": "Schutzfunktion des Getriebes nicht möglich",
+  "en": "Transmission protection function not possible"
+ },
+ {
+  "id": "c-dtcmfr3-67",
+  "de": "Getriebe im Ersatzbetrieb",
+  "en": "Transmission running in substitute mode"
+ },
+ {
+  "id": "c-dtcmfr3-68",
+  "de": "Magnetventil Nockenwellenverstellung Bank %1",
+  "en": "Variable valve timing solenoid valve bank %1"
+ },
+ {
+  "id": "c-dtcmfr3-69",
+  "de": "Fahrzeugdiagnoseschutz freigeschaltet",
+  "en": "Vehicle diagnosis protection unlocked"
+ }
+]

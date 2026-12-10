@@ -1965,3 +1965,153 @@ GM;U2628;Reductant quality sensor;;Lost communication;:;medium;network;lost_comm
 GM;U2630;Reductant tank temperature sensor %1;2;Lost communication;:;medium;network;lost_comm;single;GM-25OBDG04
 GM;U2A90;VIN stored in the instrument cluster;;not programmed;-;low;network;;single;GM-25OBDG04
 GM;U2A91;VIN stored in the instrument cluster;;fault;-;low;network;;single;GM-25OBDG04
+PORSCHE;B1016;Passenger airbag off indicator lamp;;;-;high;airbag;airbag;single;10165936
+PORSCHE;B101C;Driver seat belt buckle switch;;;-;high;airbag;airbag;single;11030913
+PORSCHE;B1058;Left fuel level sensor;;;-;low;body;;single;10204060
+PORSCHE;B1073;Crash signal input (analogue);;;-;high;airbag;airbag;single;11015089
+PORSCHE;B10D1;HVAC rear left air distribution motor;;;-;low;climate;;single;11033602
+PORSCHE;B10D2;HVAC rear right air distribution motor;;;-;low;climate;;single;11033602
+PORSCHE;B1148;Ignition switch on/start position;;;-;low;body;;single;11020506
+PORSCHE;B12F1;Passenger airbag on indicator lamp;;;-;high;airbag;airbag;single;10165936
+PORSCHE;B1366;Rain sensor module;;;-;low;body;;single;11022816
+PORSCHE;B143C;Ignition switch;;;-;low;body;;confirmed;10251271,10253951,11022916
+PORSCHE;B1513;Passenger airbag indicator lamp lighting;;;-;high;airbag;airbag;single;10165936
+PORSCHE;B16A2;A/C refrigerant pressure;;;-;low;climate;;confirmed;11022814,11029141
+PORSCHE;B16A3;A/C refrigerant pressure in heat pump operation;;;-;low;climate;;single;11022814
+PORSCHE;B16F8;Rear spoiler motor %1;1;;-;low;body;;single;11009888
+PORSCHE;B174E;HVAC rear left air flow motor;;;-;low;climate;;single;11033602
+PORSCHE;B174F;HVAC rear right air flow motor;;;-;low;climate;;single;11033602
+PORSCHE;B176E;HVAC front left centre vent motor - horizontal;;;-;low;climate;;single;11033602
+PORSCHE;B176F;HVAC front left centre vent motor - vertical;;;-;low;climate;;single;11033602
+PORSCHE;B177A;HVAC front right centre vent motor - vertical;;;-;low;climate;;single;11033602
+PORSCHE;B177B;HVAC rear left centre vent motor - horizontal;;;-;low;climate;;single;11033602
+PORSCHE;B177C;HVAC rear left centre vent motor - vertical;;;-;low;climate;;single;11033602
+PORSCHE;B177D;HVAC rear right centre vent motor - vertical;;;-;low;climate;;single;11033602
+PORSCHE;B184C;Vehicle diagnosis protection unlocked;;;-;info;body;;single;10245118
+PORSCHE;B18D7;HVAC front right centre vent motor - horizontal;;;-;low;climate;;single;11033602
+PORSCHE;B18D8;HVAC right door window vent motor - vertical;;;-;low;climate;;single;11033602
+PORSCHE;B18D9;HVAC right door window vent motor - horizontal;;;-;low;climate;;single;11033602
+PORSCHE;B18DA;HVAC left door window vent motor - vertical;;;-;low;climate;;single;11033602
+PORSCHE;B18DB;HVAC rear right centre vent motor - horizontal;;;-;low;climate;;single;11033602
+PORSCHE;B18DC;HVAC left door window vent motor - horizontal;;;-;low;climate;;single;11033602
+PORSCHE;B19AC;Drive system warning active in the instrument cluster;;;-;high;hybrid;hybrid_system;single;11040798
+PORSCHE;B19B6;Key not detected in the vehicle;;;-;low;body;;single;11033391
+PORSCHE;B19DF;Shift paddle warning active;;;-;medium;transmission;trans_general;single;11022798,11023946
+PORSCHE;B1A7B;High voltage battery voltage monitoring;;;-;high;hybrid;hybrid_system;single;11027168
+PORSCHE;B1BF4;Electric power steering voltage supply;;;-;medium;steering;;single;11037093
+PORSCHE;B1D9E;High voltage battery cell module aged;;;-;medium;hybrid;hybrid_battery;single;11033647,11033652
+PORSCHE;B2000;Control unit function restricted;;;-;medium;body;;confirmed;10172089,10204051,10208625,10208632
+PORSCHE;B200F;Control unit electronics;;;-;medium;body;;confirmed;10194754,11017913
+PORSCHE;B2027;Control unit configuration;;;-;low;body;;single;11022824
+PORSCHE;C1103;Adaptive cruise control sensor;;misaligned;-;low;chassis;;single;11032264,11032265
+PORSCHE;C1141;Control unit was not shut down properly;;;-;low;brakes;;single;11028380,11028505
+PORSCHE;C11A4;Turn signal lamp;;;-;low;body;;single;11015094
+PORSCHE;C11B2;Daytime running and side lamp;;;-;low;body;;single;11000847
+PORSCHE;C11D1;Rear wheel steering travel blocked;;;-;medium;steering;;single;11017832
+PORSCHE;C12B3;Front camera;;;-;low;chassis;;confirmed;11025129,11032436
+PORSCHE;C12BE;Control unit electronics;;;-;medium;chassis;;single;11037800
+PORSCHE;C12D5;Driver assistance control module;;;-;low;chassis;;confirmed;11016723,11026409
+PORSCHE;C12EF;Newly installed control unit detected;;;-;low;chassis;;single;11016730,11017933
+PORSCHE;C1337;Stability control forced on;;;-;low;chassis;;single;11037800
+PORSCHE;C1365;Front axle lift height measurement;;fault;-;low;chassis;;single;10242104
+PORSCHE;C1445;Right rear wheel steering motor;;;-;medium;steering;;single;11017832
+PORSCHE;P1023;Fuel rail pressure;;;-;medium;fuel;fuel_pressure;single;10116407
+PORSCHE;P1026;Fuel rail pressure;;;-;medium;fuel;fuel_pressure;single;10116407
+PORSCHE;P1031;Fuel rail pressure;;;-;medium;fuel;fuel_pressure;single;10116407
+PORSCHE;P1074;Air flow;;;-;medium;intake;maf;single;10116407
+PORSCHE;P119A;Fuel rail pressure sensor bank %1;1;fault;-;medium;fuel;fuel_pressure;single;11021359
+PORSCHE;P1388;Engine control module;;internal fault;-;medium;engine;ecu_internal;single;10172031
+PORSCHE;P1486;EVAP system leak detection pump;;;-;low;evap;evap_valve;single;10033004,10033005
+PORSCHE;P1530;Time information missing on the data bus;;;-;low;network;;single;10237466,11008628
+PORSCHE;P168D;Engine oil pressure switch;;implausible signal;-;high;lubrication;oil_pressure;single;10243629
+PORSCHE;P1767;Transmission hydraulic multiplexer;;;-;medium;transmission;trans_general;single;10109280
+PORSCHE;P1772;Gear valve %1 stuck under pressure;2;;-;high;transmission;trans_solenoid;single;10109303
+PORSCHE;P1775;Transmission protection function not possible;;;-;medium;transmission;trans_general;single;11030907,11034782
+PORSCHE;P17CF;Excessive clutch %1 slippage;1;;-;high;transmission;trans_ratio;single;11035909
+PORSCHE;P17D0;Excessive clutch %1 slippage;2;;-;high;transmission;trans_ratio;single;11035909
+PORSCHE;P17D4;Clutch valve in sub-gearbox %1;1;mechanical fault;-;high;transmission;trans_solenoid;single;10207223,10219378
+PORSCHE;P17D5;Clutch valve in sub-gearbox %1;2;mechanical fault;-;high;transmission;trans_solenoid;single;10207223,10219378
+PORSCHE;P1849;Transmission running in substitute mode;;;-;medium;transmission;trans_general;single;11030907,11034782
+PORSCHE;P18CA;Parking lock button;;circuit;-;medium;transmission;trans_general;single;11032272,11033369
+PORSCHE;P18CB;Parking lock button;;implausible signal;-;medium;transmission;trans_general;single;11032272,11033369
+PORSCHE;P1BF6;Engine compartment fan %1;1;implausible signal;-;low;cooling;fan;single;10227352
+PORSCHE;P1BF7;Engine compartment fan %1;2;implausible signal;-;low;cooling;fan;single;10227352
+PORSCHE;P1C5E;Refrigerant pressure and temperature sensor %1;3;implausible signal;-;low;climate;ac;single;11018049
+PORSCHE;P1C95;Transmission electric actuator;;;-;high;transmission;trans_general;single;10180484,10180485
+PORSCHE;P1C98;Transmission electric actuator;;stuck;-;high;transmission;trans_general;single;10176855,10177949
+PORSCHE;P1D2E;Dog clutch;;stuck;-;medium;transmission;trans_general;single;10251167,11005793
+PORSCHE;P1D41;Drive motor speed control not available;;;-;high;hybrid;hybrid_system;single;11040798
+PORSCHE;P1D6C;Battery sensor;;fault;-;medium;charging;battery_low;confirmed;11024142,11030882
+PORSCHE;P301B;Exhaust flap actuator position sensor bank %1;2;implausible signal;-;low;exhaust;;single;11024069
+PORSCHE;P301E;Exhaust flap actuator bank %1;2;stuck;-;low;exhaust;;single;11024069
+PORSCHE;P310B;Low pressure fuel system pressure;;implausible signal;-;medium;fuel;fuel_pressure;confirmed;10248184,10249870,11005707
+PORSCHE;P31D2;Charge port temperature;;too high;-;medium;hybrid;;single;10207249,10217261
+PORSCHE;P31EF;Battery charger energy difference between the phases;;too high;-;medium;hybrid;;single;11005687,11021623
+PORSCHE;U1101;Component protection active;;;-;low;network;;single;10183505
+PORSCHE;U1105;Control unit still in factory or transport mode;;;-;low;network;;single;10119310
+PORSCHE;U1121;Data bus message missing;;;-;low;network;;confirmed;10208625,10208632,11024166
+PORSCHE;U1122;Data bus message implausible;;;-;low;network;;single;11005775,11027135
+PORSCHE;U1123;Data bus reports an error value;;;-;low;network;;single;10194754
+PORSCHE;U1250;Front blower motor;;Lost communication;:;low;network;;single;11030883
+PORSCHE;U131E;Front axle lift control unit;;Lost communication;:;low;network;;single;11024166
+PORSCHE;U1405;Ignition switch on/start position;;implausible signal;-;low;network;;single;11032414
+PORSCHE;U14B7;Driver door control module;;Invalid data received;:;low;network;;single;11030881
+JLR;B1063;Rear seat control module;;;-;low;body;;single;10101326
+JLR;B10F3;Left position lamp;;;-;low;body;;single;10162299
+JLR;B10F4;Right position lamp;;;-;low;body;;single;10162299
+JLR;B119F;GPS antenna;;;-;low;body;;single;10152019
+JLR;B11DB;Battery monitor module;;;-;medium;charging;battery_low;confirmed;10101194,10231251
+JLR;B123A;Left front turn signal;;;-;low;body;;single;10186775
+JLR;B123B;Right front turn signal;;;-;low;body;;single;10186775
+JLR;B124A;Right daytime running lamp;;;-;low;body;;single;10162299
+JLR;B124B;Left daytime running lamp;;;-;low;body;;single;10162299
+JLR;B12BD;Camera module - rear;;;-;low;body;;single;10116978,10125230
+JLR;B1304;Electric power steering voltage supply;;;-;medium;steering;;single;10101107,10101263
+JLR;B1402;Dual battery fuse box contactor %1;1;;-;medium;charging;battery_low;single;10079243,10064331
+JLR;B1412;Quiescent current control module;;;-;medium;charging;battery_low;single;10231251
+JLR;B14AD;Front display interface module;;;-;low;body;;single;10142161
+JLR;B14D3;Radio;;;-;low;body;;confirmed;10094478,10117022
+JLR;B1645;Active roll stabilisation power supply;;;-;medium;chassis;;single;11034861
+JLR;B1974;Rear view mirror module;;;-;low;body;;single;10155607,10157136
+JLR;B1A0B;Steering wheel hand detection;;;-;low;body;;single;10246316
+JLR;B1A56;Telephone antenna %1;1;;-;low;body;;single;10152019
+JLR;B1A75;Fuel level sensor %1;1;;-;low;body;;confirmed;10116968,10116217
+JLR;B1A76;Fuel level sensor %1;2;;-;low;body;;confirmed;10116968,10116217
+JLR;B1B87;Seat height adjustment motor;;;-;low;body;;single;10157130
+JLR;B1D21;Steering wheel switches;;;-;low;body;;single;10105412,10106001
+JLR;B1DC5;Coolant heater %1;1;;-;low;climate;;single;10153858
+JLR;C108D;Active roll stabilisation power supply;;;-;medium;chassis;;single;11034861
+JLR;C1165;Rear wheel speed sensor;;;-;medium;brakes;;single;10019177
+JLR;C1175;Rear wheel speed sensor;;;-;medium;brakes;;single;10019177
+JLR;C1784;Electric parking brake;;;-;medium;brakes;;single;10018818,10018819
+JLR;C1785;Electric parking brake;;;-;medium;brakes;;single;10018818,10018819
+JLR;C1786;Electric parking brake;;;-;medium;brakes;;single;10018818,10018819
+JLR;C1799;Electric parking brake;;;-;medium;brakes;;single;10018818,10018819
+JLR;C1801;Electric parking brake;;;-;medium;brakes;;single;10018818,10018819
+JLR;C1802;Electric parking brake;;;-;medium;brakes;;single;10018818,10018819
+JLR;C1803;Electric parking brake;;;-;medium;brakes;;single;10018818,10018819
+JLR;C1A24;Air suspension compressor temperature sensor;;;-;medium;chassis;;single;10239285
+JLR;C1A67;Adaptive cruise control sensor;;;-;low;chassis;;confirmed;10096150,10102441,10079083,10105542
+JLR;C1A96;Stop lamp switch;;;-;medium;brakes;;single;10106041
+JLR;C1D18;Tyre pressure sensor positions not determined;;;-;low;chassis;;single;11030749
+JLR;C2005;Right park brake actuator;;;-;medium;brakes;;confirmed;10134897,10145573,10145926
+JLR;C2006;Left park brake actuator;;;-;medium;brakes;;confirmed;10134897,10145573,10145926
+JLR;C2007;Right park brake motor;;;-;medium;brakes;;confirmed;10130722,10134897,10145573,10145926
+JLR;C2008;Left park brake motor;;;-;medium;brakes;;confirmed;10130722,10134897,10145573,10145926
+JLR;P1315;Engine misfire;;;-;medium;ignition;misfire;confirmed;10096573,10096827
+JLR;P1338;Fuel pump control module communication;;;-;medium;fuel;fuel_pump;single;10233815
+JLR;P1341;Camshaft position sensor bank %1;2;;-;medium;timing;cam_sensor;single;10015389
+JLR;P1396;Variable valve timing solenoid valve bank %1;2;;-;medium;timing;vvt;single;605708
+JLR;P1571;Stop lamp switch;;;-;medium;brakes;;single;10080383,10097568
+JLR;P176B;Gear selector raising and lowering;;;-;medium;transmission;trans_general;single;10097443,10101323
+JLR;P1888;All-wheel drive clutch pump;;;-;medium;transmission;trans_general;single;10152033
+JLR;P1889;All-wheel drive clutch pump;;;-;medium;transmission;trans_general;confirmed;10105587,10152033
+JLR;P188E;All-wheel drive clutch pump;;;-;medium;transmission;trans_general;single;10152033
+JLR;U1000;Control unit outputs switched off by overload protection;;;-;low;network;;confirmed;10152683,10153037
+JLR;U1A00;Private CAN bus;;;-;low;network;;single;10105483
+JLR;U1A4B;Control unit processor %1;B;;-;low;network;;single;10116978,10125230
+JLR;U1A4C;Control unit still in factory or transport mode;;;-;low;network;;single;10100962,10080300
+JLR;U2013;Steering wheel switches;;;-;low;network;;single;10105412,10106001
+JLR;U2109;Emergency call backup battery;;;-;low;network;;confirmed;10119560,10153043
+JLR;U210A;Air suspension compressor temperature sensor;;;-;medium;chassis;;single;10239285
+JLR;U2300;Control unit configuration;;;-;low;network;;confirmed;10105546,10106330,10116195

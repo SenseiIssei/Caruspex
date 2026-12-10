@@ -597,6 +597,26 @@ fn generic_codes_from_phrases_read_in_the_chosen_language() {
 }
 
 #[test]
+fn porsche_and_jaguar_land_rover_have_their_own_codes() {
+    let _lang = english();
+    assert_eq!(brand_family("Porsche"), "PORSCHE");
+    for brand in ["Jaguar", "Land Rover", "land-rover", "Range Rover"] {
+        assert_eq!(brand_family(brand), "JLR", "{brand}");
+    }
+    let battery = lookup_dtc("P1D6C", "Porsche");
+    assert_eq!(battery.text, "Battery sensor - fault");
+    assert!(!battery.single_source);
+    let brake = lookup_dtc("C2007", "Land Rover");
+    assert_eq!(brake.text, "Right park brake motor");
+    assert_eq!(brake.system, DtcSystem::Brakes);
+    // One bulletin only, and nothing is taken over from or given to VAG.
+    assert!(lookup_dtc("P1767", "Porsche").single_source);
+    assert!(!lookup_dtc("P1767", "Audi").known);
+    assert!(!lookup_dtc("C1198", "Porsche").known);
+    assert!(lookup_dtc("C1198", "Audi").known);
+}
+
+#[test]
 fn manufacturer_codes_from_bulletins_are_composed_and_tiered() {
     let lang = english();
     // The US brands of the former FCA have their own family now.

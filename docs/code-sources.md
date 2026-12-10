@@ -13,8 +13,8 @@ Date of the last look: 2026-12-10. This page lists every source that was looked 
 
 | Source | Terms | Content and years | Used for |
 |---|---|---|---|
-| [NHTSA manufacturer communications](https://static.nhtsa.gov/odi/ffdd/tsbs/), data set `TSBS_RECEIVED_*` | US government data, public domain | About 262,000 bulletins from 1995 to 2026, new ones every day. Summary, make, model, model year, number, date. New since the last import: the file 2025 to 2026 | Manufacturer codes of 14 families |
-| [NHTSA, full bulletins](https://static.nhtsa.gov/odi/tsbs/) (PDF) | Published by the authority, written by the makers. Facts only, no wording | One PDF per bulletin, mostly from 2013 on. 648 were read, where the summary names a code without its meaning. 82 were not found at the address the pattern gives | Manufacturer codes, meaning and failure type |
+| [NHTSA manufacturer communications](https://static.nhtsa.gov/odi/ffdd/tsbs/), data set `TSBS_RECEIVED_*` | US government data, public domain | About 262,000 bulletins from 1995 to 2026, new ones every day. Summary, make, model, model year, number, date. New since the last import: the file 2025 to 2026 | Manufacturer codes of 16 families |
+| [NHTSA, full bulletins](https://static.nhtsa.gov/odi/tsbs/) (PDF) | Published by the authority, written by the makers. Facts only, no wording | One PDF per bulletin, mostly from 2013 on. 1,092 were read, where the summary names a code without its meaning. 159 were not found at the address the pattern gives | Manufacturer codes, meaning and failure type |
 | [GM OBD documents](https://gsi.ext.gm.com/gmspo/mode6/) (PDF) | Published by GM for the emission rules, free to read, copyright GM. Facts only, no wording | Model years 1996 to 2025, one document per engine, gearbox or hybrid group. 16 were read, 11 of them name codes that are in the table now | Manufacturer codes of GM. All documents together count as one source |
 | [OBDex](https://github.com/foerbsnavi/OBDex) | CC0 1.0 | Generic codes only, no manufacturer codes. Unchanged since the last import (commit 9ba1ffa, 2026-11-07) | Generic codes (SAE J2012 numbering) |
 | [OBDb](https://github.com/OBDb) | CC BY-SA 4.0, kept apart with its licence | Control unit addresses and live values per model, no fault codes | Control units (addresses as facts), value packs |
@@ -26,8 +26,8 @@ Date of the last look: 2026-12-10. This page lists every source that was looked 
 
 | Source | Terms | What is in it | What is missing |
 |---|---|---|---|
-| NHTSA bulletins, makes without a family in Caruspex | as above | Jaguar and Land Rover about 120 new codes, Porsche 59, Isuzu 32, Saab 19, Suzuki 12 | A family in `tools/dtc/brands.py` and checking row by row |
-| NHTSA bulletins, rest of the known families | as above | Codes that a bulletin only names, without a meaning. Most are with Chrysler, Ford, GM and VAG | The full PDF of more bulletins |
+| NHTSA bulletins, makes without a family in Caruspex | as above | Isuzu 32 new codes, Saab 19, Suzuki 12 | A family in `tools/dtc/brands.py` and checking row by row |
+| NHTSA bulletins, rest of the known families | as above | Codes that a bulletin only names, without a meaning. Most are with Chrysler, Ford, GM and VAG; Jaguar and Land Rover have about 75, Porsche about 10 | The full PDF of more bulletins |
 | GM OBD documents, the other years | as above | About 100 more documents, 1996 to 2024, and 285 names from the documents read that did not fit a phrase cleanly | More phrases, reading the tables of older documents |
 | [NHTSA complaints](https://static.nhtsa.gov/odi/ffdd/cmpl/) | US government data, public domain | What owners report: make, model, year, component, free text | Planned as PLAN 24.1. Counting only, no text, place or VIN is taken over |
 
@@ -53,11 +53,11 @@ Every row of [brand_codes.csv](../tools/dtc/brand_codes.csv) names up to four so
 Two things to know when checking:
 
 - A bulletin often writes a body, chassis or network code with a failure type byte, such as B1560-13. Caruspex reads that byte from the car and shows it apart, so the row names only the part.
-- The VAG family also rests on bulletins from Bentley, Lamborghini and Porsche, whose cars share control units with Audi and Volkswagen.
+- The VAG family also rests on bulletins from Bentley, Lamborghini and Porsche, whose cars share control units with Audi and Volkswagen. Porsche also has a family of its own. A Porsche car only gets what a Porsche bulletin names, nothing is taken over from VAG.
 
 ## Numbers
 
-Manufacturer codes per family, before and after the import of 2026-12-10. "Own" are the codes written out in `tools/dtc/brands.py`.
+Manufacturer codes per family, before and after the two imports of 2026-12-10 (the second one added Porsche and Jaguar/Land Rover). "Own" are the codes written out in `tools/dtc/brands.py`.
 
 | Family | Before | After | Own | Confirmed before | Confirmed after | Single after |
 |---|---|---|---|---|---|---|
@@ -79,12 +79,14 @@ Manufacturer codes per family, before and after the import of 2026-12-10. "Own" 
 | Volvo | 0 | 4 | 0 | 0 | 1 | 3 |
 | Subaru | 16 | 35 | 8 | 0 | 4 | 23 |
 | Mitsubishi | 7 | 14 | 5 | 0 | 1 | 8 |
-| **Total** | **722** | **2262** | **298** | **274** | **595** | **1369** |
+| Porsche | 0 | 91 | 0 | 0 | 9 | 82 |
+| Jaguar/Land Rover | 0 | 59 | 0 | 0 | 14 | 45 |
+| **Total** | **722** | **2412** | **298** | **274** | **618** | **1496** |
 
 Of the codes that rested on one bulletin before, 20 have a second one now and are confirmed.
 
 Generic codes: 31 that only OBDex gave before are now also named by a bulletin and count as confirmed (2,058 confirmed, 5,978 from one source). The list is in [uncertain.md](../data/dtc/uncertain.md).
 
-Control units: 74 addresses in 10 families (VAG 11, Renault 11, BMW 9, Toyota 9, Hyundai/Kia 9, Ford 7, Mazda 6, Nissan 6, GM 4, Peugeot/Citroën 2). Nothing for Mercedes-Benz, Honda, Fiat, Chrysler, Volvo, Subaru, Mitsubishi and Opel. Value packs from `data/pids`: 6 (demo car, Hyundai Ioniq 28, Kona and Kia e-Niro, Nissan Leaf, Renault Zoe, Tesla Model 3 and Y). Neither changed in this round.
+Control units: 74 addresses in 10 families (VAG 11, Renault 11, BMW 9, Toyota 9, Hyundai/Kia 9, Ford 7, Mazda 6, Nissan 6, GM 4, Peugeot/Citroën 2). Nothing for Mercedes-Benz, Honda, Fiat, Chrysler, Volvo, Subaru, Mitsubishi, Opel, Porsche and Jaguar/Land Rover. Value packs from `data/pids`: 6 (demo car, Hyundai Ioniq 28, Kona and Kia e-Niro, Nissan Leaf, Renault Zoe, Tesla Model 3 and Y). Neither changed in this round.
 
-Size: the command line program grows from 9.59 to 9.80 MB, its private memory in use stays at about 1 MB (demo car, `read`), because the tables are constant data that is only paged in when a code is looked up. The public site is 390 MB with the 31 new code pages per language; GitHub Pages allows 1 GB.
+Size: the command line program grows from 9.59 to 9.91 MB (9.80 MB without Porsche and Jaguar/Land Rover), its private memory in use stays at about 1 MB (demo car, `read`), because the tables are constant data that is only paged in when a code is looked up. The public site is 390 MB with the 31 new code pages per language; GitHub Pages allows 1 GB.
