@@ -173,7 +173,7 @@ adreslemesi, yayın değerlerini dinleme (Tesla), kayıt ve tekrar oynatma.
 
 ### Üretici ve özel değerler
 - Elektrikli araç aküleri: sağlık durumu, şarj, yayılımıyla hücre voltajları, sıcaklıklar; Hyundai Kona ve Ioniq, Kia e-Niro, Renault Zoe, Nissan Leaf ve Tesla Model 3 ile Y için (CAN veriyolunu dinleyerek); her değer belgelenmiş bir kaynakla.
-- [OBDb](https://github.com/OBDb) projesinden yaklaşık 550 araç daha için üretici değerleri (akü, lastik basıncı, yağ, kilometre sayacı ve daha fazlası), algılanan araç için otomatik sunulur; her denklem OBDb'nin kendi çözücüsüyle denetlenir.
+- [OBDb](https://github.com/OBDb) projesinden yaklaşık 640 araç daha için üretici değerleri (akü, lastik basıncı, yağ, kilometre sayacı ve daha fazlası), algılanan araç için otomatik sunulur; her denklem OBDb'nin kendi çözücüsüyle denetlenir.
 - Kendi değerlerinizi yaygın kullanılan Torque CSV biçiminde yükleyin; Torque denklemleri için eksiksiz bir değerlendirici var.
 
 ![EV aküsü](docs/screenshot-battery.png)
@@ -542,7 +542,7 @@ Araç üreticilerinin, modellerin, adaptörlerin, programların ve standartları
 
 Kod MIT lisanslıdır, bkz. [LICENSE](LICENSE). Programlardaki kütüphaneler ve lisansları [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) dosyasında listelenir; uygulama bunları ayarlarda gösterir. Programlara gömülü veriler:
 
-- Yaklaşık 550 araç için üretici değerleri, [OBDb](https://github.com/OBDb) kaynağından dönüştürülmüş, OBDb gibi CC BY-SA 4.0 lisanslı: koddan ayrı olarak [data/obdb](data/obdb) klasöründe lisans ve kaynak listesiyle ([ATTRIBUTION.md](data/obdb/ATTRIBUTION.md)).
+- Yaklaşık 640 araç için üretici değerleri, [OBDb](https://github.com/OBDb) kaynağından dönüştürülmüş, OBDb gibi CC BY-SA 4.0 lisanslı: koddan ayrı olarak [data/obdb](data/obdb) klasöründe lisans ve kaynak listesiyle ([ATTRIBUTION.md](data/obdb/ATTRIBUTION.md)).
 - [opendbc](https://github.com/commaai/opendbc) (comma.ai) ve [model3dbc](https://github.com/joshwardell/model3dbc) kaynaklı CAN sinyal tanımları, MIT lisansı ([data/opendbc](data/opendbc), [data/tesla](data/tesla)).
 - Hyundai Ioniq ve Kona, Kia e-Niro, Nissan Leaf ve Renault Zoe için batarya değerleri OBDb (CC BY-SA 4.0, bu paketler gibi), [Open Vehicle Monitoring System](https://github.com/openvehicles/Open-Vehicle-Monitoring-System-3) ve [evDash](https://github.com/nickn17/evDash) (ikisi de MIT) kaynaklıdır: [data/pids](data/pids) ([ATTRIBUTION.md](data/pids/ATTRIBUTION.md)).
 - Wikipedia makalelerinden motor kodları, CC BY-SA 4.0 ([data/engines](data/engines), her satırda makale ve sürümüyle).

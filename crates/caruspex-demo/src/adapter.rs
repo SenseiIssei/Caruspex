@@ -12,6 +12,7 @@ use crate::{Chunk, DemoAdapter, DemoOptions, DemoVehicle, Output};
 // The engine and gearbox over OBD-II, the UDS units, the AT and ST
 // commands and the J1939 side.
 mod at;
+mod extended;
 mod j1939;
 mod obd;
 mod uds;
@@ -198,6 +199,9 @@ pub(crate) struct Impl {
     can_mask: i32,
     pub monitoring: bool,
     last_frame: Bytes,
+    /// The rest of a long answer with extended addressing, until the flow
+    /// control of the tester.
+    held_frames: Vec<[u8; 8]>,
     saved_byte: i32, // ATSD / ATRD, kept in RAM only
     bus: Bus,        // STN: the bus selected with STP
     stp: i32,        // STN: the STP preset, 0 while an AT protocol is set
@@ -256,6 +260,7 @@ impl Impl {
             can_mask: 0x7FF,
             monitoring: false,
             last_frame: vec![0x00; 8],
+            held_frames: Vec::new(),
             saved_byte: 0x00,
             bus: Bus::High,
             stp: 0,
@@ -444,6 +449,9 @@ impl Impl {
         while i + 1 < digits.len() {
             data.push((hex_value(digits[i]) * 16 + hex_value(digits[i + 1])) as u8);
             i += 2;
+        }
+        if let Some(r) = self.extended_frame(&data) {
+            return r;
         }
         if !self.auto_format {
             // Without CAN auto formatting the first byte is the PCI byte.

@@ -155,7 +155,11 @@ export default function EvPage() {
     if (mine.length === 0) return;
     setValues((prev) => {
       const next = new Map(prev);
-      for (const { row, key } of mine) next.set(key, row.value);
+      for (const { row, key } of mine) {
+        // A text stands for a missing value: no number to work with.
+        if (row.text) next.delete(key);
+        else next.set(key, row.value);
+      }
       return next;
     });
     setCells((prev) => {

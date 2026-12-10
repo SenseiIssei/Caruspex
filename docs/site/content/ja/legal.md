@@ -18,7 +18,7 @@ Caruspex は自由な趣味のプロジェクトであり、[MIT ライセンス
 
 コードは MIT ライセンスです。[LICENSE](https://github.com/SenseiIssei/Caruspex/blob/main/LICENSE) を参照してください。プログラムに含まれるライブラリとそのライセンスは [THIRD_PARTY_NOTICES.md](https://github.com/SenseiIssei/Caruspex/blob/main/THIRD_PARTY_NOTICES.md) にあり、アプリでは設定画面に表示されます。プログラムに組み込まれたデータ：
 
-- 約 550 車種のメーカー値。[OBDb](https://github.com/OBDb) から変換したもので、OBDb と同じく CC BY-SA 4.0 です。コードとは別に [data/obdb](https://github.com/SenseiIssei/Caruspex/blob/main/data/obdb) に置かれ、ライセンスと出典一覧（[ATTRIBUTION.md](https://github.com/SenseiIssei/Caruspex/blob/main/data/obdb/ATTRIBUTION.md)）が付いています。
+- 約 640 車種のメーカー値。[OBDb](https://github.com/OBDb) から変換したもので、OBDb と同じく CC BY-SA 4.0 です。コードとは別に [data/obdb](https://github.com/SenseiIssei/Caruspex/blob/main/data/obdb) に置かれ、ライセンスと出典一覧（[ATTRIBUTION.md](https://github.com/SenseiIssei/Caruspex/blob/main/data/obdb/ATTRIBUTION.md)）が付いています。
 - CAN 信号の定義は [opendbc](https://github.com/commaai/opendbc)（comma.ai）と [model3dbc](https://github.com/joshwardell/model3dbc) から、MIT ライセンス（[data/opendbc](https://github.com/SenseiIssei/Caruspex/blob/main/data/opendbc)、[data/tesla](https://github.com/SenseiIssei/Caruspex/blob/main/data/tesla)）。
 - Hyundai Ioniq と Kona、Kia e-Niro、Nissan Leaf、Renault Zoe のバッテリー値は OBDb（CC BY-SA 4.0、このパックも同じ）、[Open Vehicle Monitoring System](https://github.com/openvehicles/Open-Vehicle-Monitoring-System-3)、[evDash](https://github.com/nickn17/evDash)（どちらも MIT）に基づきます：[data/pids](https://github.com/SenseiIssei/Caruspex/blob/main/data/pids) ([ATTRIBUTION.md](https://github.com/SenseiIssei/Caruspex/blob/main/data/pids/ATTRIBUTION.md))。
 - エンジンコードは Wikipedia の記事から、CC BY-SA 4.0（[data/engines](https://github.com/SenseiIssei/Caruspex/blob/main/data/engines)、各行に記事と版を記載）。

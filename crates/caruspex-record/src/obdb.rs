@@ -4,20 +4,22 @@
 //!
 //! The data is not part of the MIT code: it lives in data/obdb/ under
 //! CC BY-SA 4.0 (see data/obdb/LICENSE and data/obdb/ATTRIBUTION.md) and is
-//! embedded compressed. It is unpacked on first use; a pack's values are
-//! built only when asked for.
+//! embedded compressed. Only the index of the cars is unpacked and kept; the
+//! commands of a car are unpacked when its values are asked for, and only
+//! those of the last few cars stay in memory. The file format is described in
+//! tools/gen_obdb.py.
 //!
 //! Signal names stay as OBDb writes them (English); only the pack titles are
 //! translated. Keys are [`OBDB_KEY_BASE`] + the position of the value in the
 //! data file, so they stay the same within one build.
 
-use std::collections::{BTreeSet, HashMap};
+use std::ops::Range;
 use std::sync::{Arc, Mutex, OnceLock};
 
 use caruspex_data::pids::PidCategory;
 use caruspex_i18n::l;
 
-use crate::custom_pids::{CustomPid, PACK_KEY_BASE, USER_KEY_BASE};
+use crate::custom_pids::{AddressBytes, CustomPid, NoValue, PACK_KEY_BASE, USER_KEY_BASE};
 
 /// Keys of the OBDb values: after the built-in packs, before the imports.
 pub const OBDB_KEY_BASE: i32 = PACK_KEY_BASE + 0x1000;
@@ -26,6 +28,13 @@ pub const OBDB_KEY_BASE: i32 = PACK_KEY_BASE + 0x1000;
 pub(crate) const OBDB_PREFIX: &str = "obdb-";
 
 static DATA: &[u8] = include_bytes!("../../../data/obdb/obdb-packs.z");
+
+/// The first bytes of the data file.
+const MAGIC: &[u8] = b"OBDB2\n";
+
+/// So many cars stay unpacked: no model of the catalog stands for more OBDb
+/// repositories (Audi A3: A3, A3 e-tron, S3 and RS 3).
+const CARS_KEPT: usize = 4;
 
 /// One pack: the commands of one OBDb repository for a range of model years.
 #[derive(Clone, Debug)]
@@ -124,8 +133,8 @@ pub struct ObdbStats {
 }
 
 struct Repo {
-    /// Line range of the repository's C and V lines.
-    lines: std::ops::Range<usize>,
+    /// The compressed list of its commands.
+    commands: Range<usize>,
     /// Key of its first value.
     first_key: i32,
     values: usize,
@@ -133,23 +142,24 @@ struct Repo {
     first_pack: usize,
 }
 
-struct Index {
-    text: String,
-    /// Byte ranges of the lines of `text`.
-    lines: Vec<std::ops::Range<usize>>,
+/// A compressed part of the file with commands `first..first + count`.
+struct Block {
+    part: Range<usize>,
+    first: usize,
+    count: usize,
+}
+
+struct Index<'a> {
+    /// The file behind the index.
+    body: &'a [u8],
+    blocks: Vec<Block>,
     repos: Vec<Repo>,
     packs: Vec<ObdbPack>,
     stats: ObdbStats,
 }
 
-impl Index {
-    fn line(&self, i: usize) -> &str {
-        &self.text[self.lines[i].clone()]
-    }
-}
-
-fn index() -> &'static Index {
-    static INDEX: OnceLock<Index> = OnceLock::new();
+fn index() -> &'static Index<'static> {
+    static INDEX: OnceLock<Index<'static>> = OnceLock::new();
     INDEX.get_or_init(|| build_index(DATA).unwrap_or_else(|e| panic!("data/obdb: {e}")))
 }
 
@@ -158,31 +168,37 @@ fn number(text: &str, what: &str) -> Result<usize, String> {
         .map_err(|_| format!("{what} '{text}' is not a number"))
 }
 
-fn build_index(compressed: &[u8]) -> Result<Index, String> {
-    let bytes = miniz_oxide::inflate::decompress_to_vec_zlib(compressed)
-        .map_err(|e| format!("cannot unpack: {e:?}"))?;
-    let text = String::from_utf8(bytes).map_err(|_| "not UTF-8".to_string())?;
-    let mut lines = Vec::new();
-    let mut start = 0;
-    for (i, b) in text.bytes().enumerate() {
-        if b == b'\n' {
-            lines.push(start..i);
-            start = i + 1;
+fn unpack(bytes: &[u8]) -> Result<Vec<u8>, String> {
+    miniz_oxide::inflate::decompress_to_vec_zlib(bytes).map_err(|e| format!("cannot unpack: {e:?}"))
+}
+
+fn unpack_text(bytes: &[u8]) -> Result<String, String> {
+    String::from_utf8(unpack(bytes)?).map_err(|_| "not UTF-8".to_string())
+}
+
+fn build_index(file: &[u8]) -> Result<Index<'_>, String> {
+    let rest = file.strip_prefix(MAGIC).ok_or("unknown file format")?;
+    let (length, rest) = rest.split_first_chunk::<4>().ok_or("file too short")?;
+    let length = u32::from_le_bytes(*length) as usize;
+    let (packed, body) = rest.split_at_checked(length).ok_or("file too short")?;
+    let text = unpack_text(packed)?;
+    let part = |offset: &str, length: &str| -> Result<Range<usize>, String> {
+        let from = number(offset, "offset")?;
+        let part = from..from + number(length, "length")?;
+        if part.end > body.len() {
+            return Err("file too short".to_string());
         }
-    }
-    if start < text.len() {
-        lines.push(start..text.len());
-    }
+        Ok(part)
+    };
     let mut index = Index {
-        text: String::new(),
-        lines: Vec::new(),
+        body,
+        blocks: Vec::new(),
         repos: Vec::new(),
         packs: Vec::new(),
         stats: ObdbStats::default(),
     };
     let mut key = OBDB_KEY_BASE;
-    for (n, range) in lines.iter().enumerate() {
-        let line = &text[range.clone()];
+    for (n, line) in text.lines().enumerate() {
         let cells: Vec<&str> = line.split('\t').collect();
         match cells[0] {
             "O" if cells.len() == 6 => {
@@ -194,10 +210,12 @@ fn build_index(compressed: &[u8]) -> Result<Index, String> {
                     packs: number(cells[5], "packs")?,
                 };
             }
-            "R" if cells.len() == 7 => {
-                if let Some(last) = index.repos.last_mut() {
-                    last.lines.end = n;
-                }
+            "B" if cells.len() == 4 => index.blocks.push(Block {
+                part: part(cells[1], cells[2])?,
+                first: index.blocks.last().map_or(0, |b| b.first + b.count),
+                count: number(cells[3], "commands")?,
+            }),
+            "R" if cells.len() == 11 => {
                 let repo_index = index.repos.len();
                 let first_pack = index.packs.len();
                 let catalog: Vec<(String, String)> = cells[5]
@@ -205,13 +223,14 @@ fn build_index(compressed: &[u8]) -> Result<Index, String> {
                     .filter_map(|pair| pair.split_once('|'))
                     .map(|(b, m)| (b.to_string(), m.to_string()))
                     .collect();
+                let single = !cells[4].contains(',');
+                let mut counts = cells[10].split(',');
                 for (segment, years) in cells[4].split(',').enumerate() {
                     let (from, to) = years
                         .split_once('-')
                         .ok_or_else(|| format!("line {}: years '{years}'", n + 1))?;
                     let year_from = number(from, "year")? as i32;
                     let year_to = number(to, "year")? as i32;
-                    let single = cells[4].split(',').count() == 1;
                     index.packs.push(ObdbPack {
                         id: pack_id(cells[1], year_from, year_to, single),
                         repo: cells[1].to_string(),
@@ -221,61 +240,186 @@ fn build_index(compressed: &[u8]) -> Result<Index, String> {
                         year_to,
                         catalog: catalog.clone(),
                         ev: cells[6] == "1",
-                        values: 0,
+                        values: number(counts.next().unwrap_or(""), "values of a pack")?,
                         repo_index,
                         segment,
                     });
                 }
+                let values = number(cells[9], "values")?;
                 index.repos.push(Repo {
-                    lines: n + 1..n + 1,
+                    commands: part(cells[7], cells[8])?,
                     first_key: key,
-                    values: 0,
+                    values,
                     first_pack,
                 });
+                key += values as i32;
             }
-            // A sixth cell names the diagnostic session the command needs.
-            "C" if cells.len() == 5 || cells.len() == 6 => {
-                let repo = index
-                    .repos
-                    .last()
-                    .ok_or_else(|| format!("line {}: C before R", n + 1))?;
-                let mask = u64::from_str_radix(cells[1], 16)
-                    .map_err(|_| format!("line {}: mask '{}'", n + 1, cells[1]))?;
-                // The number of values follows from the V lines; count them
-                // into the packs as they come.
-                let count = lines[n + 1..]
-                    .iter()
-                    .take_while(|r| text[(*r).clone()].starts_with("V\t"))
-                    .count();
-                let first = repo.first_pack;
-                let packs = index.packs.len() - first;
-                for (segment, pack) in index.packs[first..].iter_mut().enumerate() {
-                    if segment < packs && mask & (1 << segment) != 0 {
-                        pack.values += count;
-                    }
-                }
-            }
-            "V" if cells.len() == 7 => {
-                let repo = index
-                    .repos
-                    .last_mut()
-                    .ok_or_else(|| format!("line {}: V before R", n + 1))?;
-                repo.values += 1;
-                key += 1;
-            }
-            "" => {}
             _ => return Err(format!("line {}: unexpected '{line}'", n + 1)),
         }
-    }
-    if let Some(last) = index.repos.last_mut() {
-        last.lines.end = lines.len();
     }
     if key >= USER_KEY_BASE {
         return Err("too many values for the key range".to_string());
     }
-    index.text = text;
-    index.lines = lines;
+    index.packs.shrink_to_fit();
     Ok(index)
+}
+
+// ---------------------------------------------------------------------------
+// One car
+// ---------------------------------------------------------------------------
+
+/// One command of a car.
+struct Command {
+    /// Bit i: the command is in the i-th pack of the car.
+    mask: u64,
+    /// Where its C line starts in `Car::text`, the V lines follow.
+    at: usize,
+    /// Position of its first value among those of the car.
+    first: usize,
+}
+
+/// The commands of one car, as the text of the data file.
+struct Car {
+    repo: usize,
+    text: String,
+    /// In the order of OBDb's file, so the positions of the values rise.
+    commands: Vec<Command>,
+    /// The values with a short name for the EV page ("SOC"): position in the
+    /// car, index of the command, the short name's place in `text`.
+    metrics: Vec<(usize, usize, Range<usize>)>,
+}
+
+/// A list of numbers, seven bits a byte, lowest first.
+fn next_number(bytes: &mut &[u8]) -> Option<u64> {
+    let mut value = 0u64;
+    for shift in (0..64).step_by(7) {
+        let (&byte, rest) = bytes.split_first()?;
+        *bytes = rest;
+        value |= u64::from(byte & 0x7F) << shift;
+        if byte < 0x80 {
+            return Some(value);
+        }
+    }
+    None
+}
+
+/// The lines of the values below the C line at `at`, with their place.
+fn value_lines(text: &str, at: usize) -> impl Iterator<Item = (usize, &str)> {
+    let mut at = at;
+    text[at..]
+        .split_inclusive('\n')
+        .map(move |line| {
+            let here = at;
+            at += line.len();
+            (here, line.trim_end_matches('\n'))
+        })
+        .skip(1)
+        .take_while(|(_, line)| line.starts_with("V\t"))
+}
+
+fn load_car(index: &Index, repo: usize) -> Result<Car, String> {
+    let broken = || format!("commands of car {repo}");
+    let list = unpack(&index.body[index.repos[repo].commands.clone()])?;
+    let mut list = list.as_slice();
+    let mut commands = Vec::new();
+    // (number in the file, position in the car)
+    let mut wanted: Vec<(usize, usize)> = Vec::new();
+    let (mut last, mut mask) = (-1i64, 0u64);
+    while !list.is_empty() {
+        let step = next_number(&mut list).ok_or_else(broken)?;
+        if step & 1 == 1 {
+            mask = next_number(&mut list).ok_or_else(broken)?;
+        }
+        let step = step >> 1;
+        let distance = (step >> 1) as i64;
+        last += 1 + if step & 1 == 0 {
+            distance
+        } else {
+            -distance - 1
+        };
+        let number = usize::try_from(last).map_err(|_| broken())?;
+        wanted.push((number, commands.len()));
+        commands.push(Command {
+            mask,
+            at: usize::MAX,
+            first: 0,
+        });
+    }
+    wanted.sort_unstable();
+
+    // One block after the other, and of each only what the car needs.
+    let mut text = String::new();
+    let mut next = wanted.iter().peekable();
+    while let Some(&&(number, _)) = next.peek() {
+        let block = index
+            .blocks
+            .iter()
+            .find(|b| (b.first..b.first + b.count).contains(&number))
+            .ok_or_else(broken)?;
+        let source = unpack_text(&index.body[block.part.clone()])?;
+        let mut here = block.first;
+        let mut start = 0;
+        while start < source.len() {
+            let end = source[start..]
+                .find("\nC\t")
+                .map_or(source.len(), |i| start + i + 1);
+            let mut at = usize::MAX;
+            while let Some(&(_, position)) = next.next_if(|(n, _)| *n == here) {
+                if at == usize::MAX {
+                    at = text.len();
+                    text.push_str(&source[start..end]);
+                }
+                commands[position].at = at;
+            }
+            here += 1;
+            start = end;
+        }
+        if next.peek().is_some_and(|(n, _)| *n == number) {
+            return Err(broken());
+        }
+    }
+    text.shrink_to_fit();
+
+    let mut metrics = Vec::new();
+    let mut first = 0;
+    for (i, command) in commands.iter_mut().enumerate() {
+        command.first = first;
+        for (at, line) in value_lines(&text, command.at) {
+            let name = line[2..].find('\t').ok_or_else(broken)? + 3;
+            let end = line[name..].find('\t').ok_or_else(broken)? + name;
+            if end > name {
+                metrics.push((first, i, at + name..at + end));
+            }
+            first += 1;
+        }
+    }
+    if first != index.repos[repo].values {
+        return Err(broken());
+    }
+    Ok(Car {
+        repo,
+        text,
+        commands,
+        metrics,
+    })
+}
+
+/// The car of a repository. The last few stay unpacked: the live view asks
+/// for the same values again and again.
+fn car(repo: usize) -> Arc<Car> {
+    static CARS: Mutex<Vec<Arc<Car>>> = Mutex::new(Vec::new());
+    let mut cars = CARS.lock().unwrap_or_else(|e| e.into_inner());
+    let car = match cars.iter().position(|c| c.repo == repo) {
+        Some(at) => cars.remove(at),
+        None => {
+            if cars.len() >= CARS_KEPT {
+                cars.remove(0); // the one not asked for longest
+            }
+            Arc::new(load_car(index(), repo).unwrap_or_else(|e| panic!("data/obdb: {e}")))
+        }
+    };
+    cars.push(car.clone());
+    car
 }
 
 fn slug(text: &str) -> String {
@@ -354,78 +498,84 @@ pub fn obdb_search(query: &str) -> Vec<&'static ObdbPack> {
         .collect()
 }
 
-/// Builds the values of one pack.
-fn build_values(index: &Index, pack: &ObdbPack) -> Vec<CustomPid> {
-    let repo = &index.repos[pack.repo_index];
-    let mut out = Vec::new();
-    let mut key = repo.first_key;
-    let mut mask = 0u64;
-    let mut address = ("", "", "");
-    let mut session = 0u8;
-    let mut metrics: BTreeSet<&str> = BTreeSet::new();
-    for n in repo.lines.clone() {
-        let cells: Vec<&str> = index.line(n).split('\t').collect();
-        if cells[0] == "C" {
-            mask = u64::from_str_radix(cells[1], 16).unwrap_or(0);
-            address = (cells[2], cells[3], cells[4]);
-            session = cells
-                .get(5)
-                .and_then(|s| u8::from_str_radix(s, 16).ok())
-                .unwrap_or(0);
-            continue;
-        }
-        if cells[0] != "V" {
-            continue;
-        }
-        let this_key = key;
-        key += 1;
-        if mask & (1 << pack.segment) == 0 {
-            continue;
-        }
-        // The EV page finds its values by these short names; the first value
-        // of a kind in the pack gets it.
-        let metric = cells[2];
-        let short = if !metric.is_empty() && metrics.insert(metric) {
+/// One value: the `line` of the command with index `command`.
+fn build_value(
+    index: &Index,
+    car: &Car,
+    pack: &ObdbPack,
+    command: usize,
+    position: usize,
+    line: &str,
+) -> CustomPid {
+    let head = car.text[car.commands[command].at..].lines().next();
+    let head: Vec<&str> = head.unwrap_or("").split('\t').collect();
+    let cells: Vec<&str> = line.split('\t').collect();
+    let text = |cells: &[&str], i: usize| cells.get(i).copied().unwrap_or("").to_string();
+    let decimal = |i: usize| cells.get(i).and_then(|c| c.parse::<f64>().ok());
+    // The EV page finds its values by these short names; the first value of
+    // a kind in the pack gets it.
+    let metric = text(&cells, 2);
+    let first_of_its_kind = !metric.is_empty()
+        && !car.metrics.iter().any(|(at, of, name)| {
+            *at < position
+                && car.commands[*of].mask & (1 << pack.segment) != 0
+                && car.text[name.clone()] == metric
+        });
+    CustomPid {
+        name: text(&cells, 1),
+        short_name: if first_of_its_kind {
             metric
         } else {
-            cells[1]
-        };
-        out.push(CustomPid {
-            name: cells[1].to_string(),
-            short_name: short.to_string(),
-            request: address.0.to_string(),
-            header: address.1.to_string(),
-            response: address.2.to_string(),
-            equation: cells[3].to_string(),
-            min_value: cells[4].parse().unwrap_or(0.0),
-            max_value: cells[5].parse().unwrap_or(0.0),
-            unit: cells[6].to_string(),
-            pack: pack.id.clone(),
-            source: pack.source(),
-            key: this_key,
-            category: pack.category(),
-            session,
-        });
+            text(&cells, 1)
+        },
+        request: text(&head, 1),
+        header: text(&head, 2),
+        response: text(&head, 3),
+        equation: text(&cells, 3),
+        min_value: decimal(4).unwrap_or(0.0),
+        max_value: decimal(5).unwrap_or(0.0),
+        unit: text(&cells, 6),
+        pack: pack.id.clone(),
+        source: pack.source(),
+        key: index.repos[pack.repo_index].first_key + position as i32,
+        category: pack.category(),
+        session: head
+            .get(4)
+            .and_then(|s| u8::from_str_radix(s, 16).ok())
+            .unwrap_or(0),
+        address_bytes: head
+            .get(5)
+            .and_then(|s| u16::from_str_radix(s, 16).ok())
+            .map(|both| {
+                let [target, tester] = both.to_be_bytes();
+                AddressBytes { target, tester }
+            }),
+        no_value: NoValue {
+            from_below: decimal(7),
+            from_above: decimal(8),
+        },
+    }
+}
+
+/// Builds the values of one pack.
+fn build_values(index: &Index, car: &Car, pack: &ObdbPack) -> Vec<CustomPid> {
+    let mut out = Vec::with_capacity(pack.values);
+    for (i, command) in car.commands.iter().enumerate() {
+        if command.mask & (1 << pack.segment) == 0 {
+            continue;
+        }
+        for (n, (_, line)) in value_lines(&car.text, command.at).enumerate() {
+            out.push(build_value(index, car, pack, i, command.first + n, line));
+        }
     }
     out
 }
 
-/// The values of a pack, built once per run: the live view asks for them
-/// again on every reading.
-fn cached_values(pack: &'static ObdbPack) -> Arc<Vec<CustomPid>> {
-    static CACHE: OnceLock<Mutex<HashMap<String, Arc<Vec<CustomPid>>>>> = OnceLock::new();
-    let cache = CACHE.get_or_init(|| Mutex::new(HashMap::new()));
-    // The short names do not depend on the language, the titles are not
-    // stored, so one entry per pack is enough.
-    let mut map = cache.lock().unwrap_or_else(|e| e.into_inner());
-    map.entry(pack.id.clone())
-        .or_insert_with(|| Arc::new(build_values(index(), pack)))
-        .clone()
-}
-
 /// The values of one OBDb pack, empty for an unknown id.
 pub fn obdb_pack_pids(id: &str) -> Vec<CustomPid> {
-    obdb_pack(id).map_or_else(Vec::new, |pack| cached_values(pack).to_vec())
+    obdb_pack(id).map_or_else(Vec::new, |pack| {
+        build_values(index(), &car(pack.repo_index), pack)
+    })
 }
 
 /// The OBDb value with this key, as part of the first pack that holds it.
@@ -438,27 +588,19 @@ pub fn obdb_pid(key: i32) -> Option<CustomPid> {
         .repos
         .partition_point(|r| r.first_key + r.values as i32 <= key);
     let repo = index.repos.get(at)?;
-    if key < repo.first_key {
-        return None;
-    }
-    // The commands above the value say which packs hold it.
-    let mut mask = 0u64;
-    let mut next = repo.first_key;
-    for n in repo.lines.clone() {
-        let line = index.line(n);
-        if let Some(rest) = line.strip_prefix("C\t") {
-            mask = u64::from_str_radix(rest.split('\t').next().unwrap_or(""), 16).unwrap_or(0);
-        } else if line.starts_with("V\t") {
-            if next == key {
-                break;
-            }
-            next += 1;
-        }
-    }
+    let position = usize::try_from(key - repo.first_key).ok()?;
+    let car = car(at);
+    // The last command that starts at or before the value holds it.
+    let command = car
+        .commands
+        .partition_point(|c| c.first <= position)
+        .checked_sub(1)?;
+    let Command { mask, at, first } = car.commands[command];
     let pack = index
         .packs
         .get(repo.first_pack + mask.trailing_zeros() as usize)?;
-    cached_values(pack).iter().find(|p| p.key == key).cloned()
+    let (_, line) = value_lines(&car.text, at).nth(position - first)?;
+    Some(build_value(index, &car, pack, command, position, line))
 }
 
 #[cfg(test)]
@@ -478,33 +620,93 @@ mod tests {
         assert_eq!(pack_id("Kia-EV6", 0, 0, true), "obdb-kia-ev6");
     }
 
+    /// The file tools/gen_obdb.py writes: the index, the parts behind it.
+    fn pack_file(index: &str, parts: &[&[u8]]) -> Vec<u8> {
+        let pack = |data: &[u8]| miniz_oxide::deflate::compress_to_vec_zlib(data, 6);
+        let mut text = index.to_string();
+        let mut body = Vec::new();
+        for (i, part) in parts.iter().enumerate() {
+            let packed = pack(part);
+            text = text.replace(
+                &format!("<{i}>"),
+                &format!("{}\t{}", body.len(), packed.len()),
+            );
+            body.extend(packed);
+        }
+        let packed = pack(text.as_bytes());
+        let mut file = MAGIC.to_vec();
+        file.extend((packed.len() as u32).to_le_bytes());
+        file.extend(packed);
+        file.extend(body);
+        file
+    }
+
     #[test]
     fn a_small_data_file_is_read() {
-        let text = "O\t1\t1\t3\t1\t2\n\
-                    R\tAcme-Rocket\tAcme\tRocket\t2010-2014,2015-0\tAcme|Rocket\t1\n\
-                    C\t3\t220101\t7E4\t7EC\n\
-                    V\tState of charge\tSOC\tA/2\t0\t100\t%\n\
-                    C\t2\t220102\t7E4\t\n\
-                    V\tCell 1\t\tINT16(A:B)/1000\t0\t5\tV\n\
-                    V\tCell 2\t\tINT16(C:D)/1000\t0\t5\tV\n";
-        let packed = miniz_oxide::deflate::compress_to_vec_zlib(text.as_bytes(), 6);
-        let index = build_index(&packed).unwrap();
-        assert_eq!(index.stats.signals, 3);
+        let one = "C\t220101\t7E4\t7EC\n\
+                   V\tState of charge\tSOC\tA/2\t0\t100\t%\n";
+        let two = "C\t22DC98\t6F1\t629\t\t29F1\n\
+                   V\tTire pressure\t\tA/10\t0\t25.5\tbar\t0\t25.5\n\
+                   V\tState of charge 2\tSOC\tB\t0\t255\t%\t\t255\n\
+                   C\t22114E\t7E0\t7E8\t03\n\
+                   V\tSoot\t\tA\t0\t255\tg\n";
+        // The car's commands are 0 in both packs, then 2 and 1 in the second.
+        let commands = [1, 3, 1 + 2 * 2, 2, 2 * 3];
+        let file = pack_file(
+            "O\t1\t1\t4\t1\t2\n\
+             B\t<0>\t1\n\
+             B\t<1>\t2\n\
+             R\tAcme-Rocket\tAcme\tRocket\t2010-2014,2015-0\tAcme|Rocket\t1\t<2>\t4\t1,4\n",
+            &[one.as_bytes(), two.as_bytes(), &commands],
+        );
+        let index = build_index(&file).unwrap();
+        assert_eq!(index.stats.signals, 4);
         assert_eq!(index.packs.len(), 2);
         assert_eq!(index.packs[0].id, "obdb-acme-rocket-2010-2014");
         assert_eq!(index.packs[1].id, "obdb-acme-rocket-2015-x");
         assert_eq!(index.packs[0].values, 1);
-        assert_eq!(index.packs[1].values, 3);
+        assert_eq!(index.packs[1].values, 4);
         assert!(index.packs[1].fits("Acme", "Rocket", 2020));
         assert!(!index.packs[0].fits("Acme", "Rocket", 2020));
-        let early = build_values(&index, &index.packs[0]);
+        let car = load_car(&index, 0).unwrap();
+        let early = build_values(&index, &car, &index.packs[0]);
         assert_eq!(early.len(), 1);
         assert_eq!(early[0].short_name, "SOC");
         assert_eq!(early[0].key, OBDB_KEY_BASE);
-        let late = build_values(&index, &index.packs[1]);
-        assert_eq!(late.len(), 3);
-        assert_eq!(late[2].key, OBDB_KEY_BASE + 2);
-        assert_eq!(late[1].response, "");
-        assert_eq!(late[2].pack, "obdb-acme-rocket-2015-x");
+        assert_eq!(early[0].address_bytes, None);
+        assert_eq!(early[0].no_value, NoValue::default());
+        let late = build_values(&index, &car, &index.packs[1]);
+        let names: Vec<&str> = late.iter().map(|p| p.name.as_str()).collect();
+        assert_eq!(
+            names,
+            [
+                "State of charge",
+                "Soot",
+                "Tire pressure",
+                "State of charge 2"
+            ]
+        );
+        assert_eq!(late[1].session, 0x03);
+        assert_eq!(late[1].address_bytes, None);
+        let tire = &late[2];
+        assert_eq!(tire.key, OBDB_KEY_BASE + 2);
+        assert_eq!(tire.pack, "obdb-acme-rocket-2015-x");
+        assert_eq!((tire.session, tire.response.as_str()), (0, "629"));
+        assert_eq!(
+            tire.address_bytes,
+            Some(AddressBytes {
+                target: 0x29,
+                tester: 0xF1
+            })
+        );
+        assert!(tire.no_value.covers(0.0) && tire.no_value.covers(25.5));
+        assert!(!tire.no_value.covers(0.1));
+        // Only the first value of a kind carries the short name.
+        assert_eq!(late[3].short_name, "State of charge 2");
+        assert!(!late[3].no_value.covers(0.0) && late[3].no_value.covers(255.0));
+
+        // A damaged file is an error, never a wrong value.
+        assert!(build_index(&file[1..]).is_err());
+        assert!(build_index(&file[..file.len() - 1]).is_err());
     }
 }

@@ -1,7 +1,8 @@
 //! A J2534-1 (04.04) driver DLL for the tests: no hardware.
 //!
 //! On CAN (protocol 5, channel 2) an engine unit answers 0100 and the VIN
-//! (multi frame, after flow control). On CAN FD (protocol 0x8011, FD_CAN of
+//! (multi frame, after flow control), and a battery unit of a BMW behind
+//! 6F1 with extended addressing. On CAN FD (protocol 0x8011, FD_CAN of
 //! J2534-2) it sends the VIN as one FD single frame with the escape length
 //! and the part number (22 F187, 70 bytes) as an FD first frame of 64 bytes
 //! and one consecutive frame. On the K-line (protocols 3 and 4,
@@ -144,6 +145,23 @@ fn handle(state: &mut State, m: &PassThruMsg) {
     if id == 0x7E0 && (d[0] >> 4) == 3 {
         for cf in std::mem::take(&mut state.held) {
             push(state, 0x7E8, cf);
+        }
+        return;
+    }
+    if id == 0x6F1 && d[0] == 0x07 {
+        // The battery unit of a BMW with extended addressing, the recorded
+        // answer to 22 DDC0 of an X5.
+        if (d[1] >> 4) == 3 {
+            for cf in std::mem::take(&mut state.held) {
+                push(state, 0x607, cf);
+            }
+        } else if d[1..5] == [0x03, 0x22, 0xDD, 0xC0] {
+            push(
+                state,
+                0x607,
+                vec![0xF1, 0x10, 0x0A, 0x62, 0xDD, 0xC0, 0x08, 0xFA],
+            );
+            state.held = vec![vec![0xF1, 0x21, 0x09, 0x5E, 0x09, 0x53, 0x01, 0xFF]];
         }
         return;
     }

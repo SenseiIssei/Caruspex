@@ -49,7 +49,6 @@ import unicodedata
 import urllib.parse
 import urllib.request
 import zipfile
-import zlib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CACHE = os.path.join(os.environ.get("CARUSPEX_CACHE") or os.path.join(ROOT, ".cache"), "popularity")
@@ -503,13 +502,14 @@ def vin_tables() -> tuple[set[str], set[str]]:
 
 def obdb_ranges() -> tuple[dict, dict]:
     """(brand, model) -> [(from, to, values)] and the totals line."""
-    text = zlib.decompress(open(os.path.join(DATA, "obdb", "obdb-packs.z"), "rb").read()).decode("utf-8")
+    with open(os.path.join(DATA, "obdb", "obdb-packs.z"), "rb") as f:
+        lines = tool("gen_obdb").read_file(f.read())
     out, totals = collections.defaultdict(list), {}
     packs, cars, mask = [], [], 0
     def close():
         for car in cars:
             out[car] += [tuple(p) for p in packs if p[2]]
-    for line in text.splitlines():
+    for line in lines:
         c = line.split("\t")
         if c[0] == "O":
             totals = dict(zip(("cars", "repositories", "signals", "skipped", "packs"), map(int, c[1:6])))

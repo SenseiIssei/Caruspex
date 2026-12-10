@@ -125,7 +125,7 @@ Caruspex erkennt selbst, was angesteckt ist und was das Auto spricht.
 
 **Herstellerwerte und eigene Werte**
 - Akku von E-Autos: Akkugesundheit, Ladestand, Zellspannungen mit Spreizung, Temperaturen, für Hyundai Kona und Ioniq, Kia e-Niro, Renault Zoe, Nissan Leaf und Tesla Model 3 und Y (per Mithören am CAN-Bus); jeder Wert mit belegter Quelle
-- Herstellerwerte für rund 550 weitere Fahrzeuge aus dem Projekt [OBDb](https://github.com/OBDb) (Akku, Reifendruck, Öl, Kilometerstand und mehr), automatisch für das erkannte Auto angeboten; jede Gleichung wird mit dem eigenen Decoder von OBDb gegengeprüft
+- Herstellerwerte für rund 640 weitere Fahrzeuge aus dem Projekt [OBDb](https://github.com/OBDb) (Akku, Reifendruck, Öl, Kilometerstand und mehr), automatisch für das erkannte Auto angeboten; jede Gleichung wird mit dem eigenen Decoder von OBDb gegengeprüft
 - Eigene Messwerte im verbreiteten Torque-CSV-Format laden, mit vollständigem Rechner für die Torque-Gleichungen
 
 ![E-Auto-Akku](docs/de/screenshot-battery.png)
@@ -438,7 +438,7 @@ Namen von Fahrzeugherstellern, Modellen, Adaptern, Programmen und Normen (zum Be
 
 Der Code steht unter der MIT-Lizenz, siehe [LICENSE](LICENSE). Die Bibliotheken in den Programmen und ihre Lizenzen stehen in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); die App zeigt sie in den Einstellungen. In die Programme eingebaute Daten:
 
-- Herstellerwerte für rund 550 Fahrzeuge, umgewandelt aus [OBDb](https://github.com/OBDb), wie OBDb unter CC BY-SA 4.0: getrennt vom Code in [data/obdb](data/obdb) mit der Lizenz und der Liste der Quellen ([ATTRIBUTION.md](data/obdb/ATTRIBUTION.md)).
+- Herstellerwerte für rund 640 Fahrzeuge, umgewandelt aus [OBDb](https://github.com/OBDb), wie OBDb unter CC BY-SA 4.0: getrennt vom Code in [data/obdb](data/obdb) mit der Lizenz und der Liste der Quellen ([ATTRIBUTION.md](data/obdb/ATTRIBUTION.md)).
 - CAN-Signale aus [opendbc](https://github.com/commaai/opendbc) (comma.ai) und [model3dbc](https://github.com/joshwardell/model3dbc), MIT-Lizenz ([data/opendbc](data/opendbc), [data/tesla](data/tesla)).
 - Akkuwerte für Hyundai Ioniq und Kona, Kia e-Niro, Nissan Leaf und Renault Zoe nach OBDb (CC BY-SA 4.0, wie diese Pakete), dem [Open Vehicle Monitoring System](https://github.com/openvehicles/Open-Vehicle-Monitoring-System-3) und [evDash](https://github.com/nickn17/evDash) (beide MIT): [data/pids](data/pids) ([ATTRIBUTION.md](data/pids/ATTRIBUTION.md)).
 - Motorkennbuchstaben aus Wikipedia-Artikeln, CC BY-SA 4.0 ([data/engines](data/engines), mit Artikel und Version in jeder Zeile).

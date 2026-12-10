@@ -35,6 +35,9 @@ pub enum EcuKind {
     Other,
 }
 
+/// The tester's address in front of the answers of BMW's extended addressing.
+pub const BMW_TESTER: u8 = 0xF1;
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct EcuDefinition {
     /// E.g. 0x7E0, or 0x18DA10F1 for 29 bit.
@@ -46,6 +49,10 @@ pub struct EcuDefinition {
     /// starts with this target byte, the answer comes from 6xx and starts
     /// with F1, the tester. -1 for normal addressing.
     pub extended_address: i32,
+    /// With extended addressing the byte in front of the answers: the tester,
+    /// F1, at BMW; the unit's own byte again at Toyota (ISO 15765-2, mixed
+    /// addressing). The units of the tables are all BMW's.
+    pub extended_tester: u8,
     pub kind: EcuKind,
     /// Display name in the active language.
     pub name: String,
@@ -61,6 +68,7 @@ impl Default for EcuDefinition {
             response: 0,
             extended29: false,
             extended_address: -1,
+            extended_tester: BMW_TESTER,
             kind: EcuKind::Other,
             name: String::new(),
             family: String::new(),
@@ -87,6 +95,7 @@ fn from_row(row: &EcuRow) -> EcuDefinition {
         response: row.response,
         extended29: row.extended29,
         extended_address: row.extended_address,
+        extended_tester: BMW_TESTER,
         kind: row.kind,
         name: row.name.get().to_string(),
         family: row.family.to_string(),

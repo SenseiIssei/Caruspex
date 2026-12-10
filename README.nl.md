@@ -173,7 +173,7 @@ adressering, luisteren naar broadcastwaarden (Tesla), opnemen en afspelen.
 
 ### Fabrikantwaarden en eigen waarden
 - Accu's van elektrische auto's: conditie, lading, celspanningen met spreiding, temperaturen, voor Hyundai Kona en Ioniq, Kia e-Niro, Renault Zoe, Nissan Leaf en Tesla Model 3 en Y (door te luisteren op de CAN-bus); elke waarde met een gedocumenteerde bron.
-- Fabrikantwaarden voor ongeveer 550 extra voertuigen uit het [OBDb](https://github.com/OBDb)-project (accu, bandenspanning, olie, kilometerteller en meer), automatisch aangeboden voor de herkende auto; elke formule wordt gecontroleerd met de eigen decoder van OBDb.
+- Fabrikantwaarden voor ongeveer 640 extra voertuigen uit het [OBDb](https://github.com/OBDb)-project (accu, bandenspanning, olie, kilometerteller en meer), automatisch aangeboden voor de herkende auto; elke formule wordt gecontroleerd met de eigen decoder van OBDb.
 - Laad je eigen waarden in het veelgebruikte Torque-CSV-formaat, met een complete evaluator voor Torque-formules.
 
 ![EV-accu](docs/screenshot-battery.png)
@@ -542,7 +542,7 @@ Namen van autofabrikanten, modellen, adapters, programma's en normen (bijvoorbee
 
 De code valt onder de MIT-licentie, zie [LICENSE](LICENSE). De bibliotheken in de programma's en hun licenties staan in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); de app toont ze bij de instellingen. Gegevens die in de programma's zijn ingebouwd:
 
-- Fabrikantwaarden voor ongeveer 550 voertuigen, omgezet uit [OBDb](https://github.com/OBDb), onder CC BY-SA 4.0 zoals OBDb: los van de code in [data/obdb](data/obdb) met de licentie en de lijst van bronnen ([ATTRIBUTION.md](data/obdb/ATTRIBUTION.md)).
+- Fabrikantwaarden voor ongeveer 640 voertuigen, omgezet uit [OBDb](https://github.com/OBDb), onder CC BY-SA 4.0 zoals OBDb: los van de code in [data/obdb](data/obdb) met de licentie en de lijst van bronnen ([ATTRIBUTION.md](data/obdb/ATTRIBUTION.md)).
 - CAN-signaaldefinities uit [opendbc](https://github.com/commaai/opendbc) (comma.ai) en [model3dbc](https://github.com/joshwardell/model3dbc), MIT-licentie ([data/opendbc](data/opendbc), [data/tesla](data/tesla)).
 - Accuwaarden voor de Hyundai Ioniq en Kona, de Kia e-Niro, de Nissan Leaf en de Renault Zoe volgens OBDb (CC BY-SA 4.0, net als deze pakketten), het [Open Vehicle Monitoring System](https://github.com/openvehicles/Open-Vehicle-Monitoring-System-3) en [evDash](https://github.com/nickn17/evDash) (beide MIT): [data/pids](data/pids) ([ATTRIBUTION.md](data/pids/ATTRIBUTION.md)).
 - Motorcodes uit Wikipedia-artikelen, CC BY-SA 4.0 ([data/engines](data/engines), met artikel en versie in elke regel).

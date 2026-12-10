@@ -377,6 +377,20 @@ fn slcan_bit_rate_channel_and_frames_in_the_lawicel_text_protocol() {
             .iter()
             .any(|c| c.starts_with("t7DF8"))
     );
+    // Extended addressing passes as it is: the address byte, then the frame.
+    assert!(elm.address_extended(0x6F1, 0x612));
+    let vin = elm
+        .extended_request(0x12, 0xF1, &[0x22, 0xF1, 0x90], 1500)
+        .unwrap();
+    assert_eq!(&vin[3..], VIN.as_bytes());
+    assert!(
+        commands
+            .lock()
+            .unwrap()
+            .iter()
+            .any(|c| c.starts_with("t6F181203"))
+    );
+    elm.restore_default();
     // Closing the link closes the channel.
     drop(elm);
     assert_eq!(

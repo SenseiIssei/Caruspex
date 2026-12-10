@@ -72,6 +72,37 @@ pub const fn is_custom_key(key: i32) -> bool {
     key >= PACK_KEY_BASE
 }
 
+/// Extended addressing: a byte in front of every frame names the control
+/// unit. BMW asks unit 12 at 6F1, its answers begin with the tester, F1;
+/// Toyota's unit 2A at 750 repeats its own byte (mixed addressing, ISO
+/// 15765-2).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct AddressBytes {
+    /// In front of every request.
+    pub target: u8,
+    /// In front of every answer.
+    pub tester: u8,
+}
+
+/// The results that mean "no value": many control units answer with a fixed
+/// pattern when they have nothing to say, such as a tire sensor that has not
+/// reported yet. The number would be wrong, so it is never shown.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct NoValue {
+    /// Results up to this one (OBDb's nullmin).
+    pub from_below: Option<f64>,
+    /// Results from this one on (OBDb's nullmax).
+    pub from_above: Option<f64>,
+}
+
+impl NoValue {
+    /// Whether this result means "no value", compared as OBDb's decoder does.
+    pub fn covers(&self, value: f64) -> bool {
+        self.from_below.is_some_and(|n| value <= n + f64::EPSILON)
+            || self.from_above.is_some_and(|n| value >= n - f64::EPSILON)
+    }
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct CustomPid {
     pub name: String,
@@ -99,6 +130,10 @@ pub struct CustomPid {
     /// 0x03 for the extended session (ISO 14229), which the reader enters
     /// only through [`ExtendedSessions`].
     pub session: u8,
+    /// Set when the control unit needs extended addressing.
+    pub address_bytes: Option<AddressBytes>,
+    /// The results that mean the car has no value here.
+    pub no_value: NoValue,
 }
 
 impl Default for CustomPid {
@@ -118,6 +153,8 @@ impl Default for CustomPid {
             key: 0,
             category: PidCategory::Custom,
             session: 0,
+            address_bytes: None,
+            no_value: NoValue::default(),
         }
     }
 }

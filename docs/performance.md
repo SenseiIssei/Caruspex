@@ -269,8 +269,12 @@ memory of the whole process:
 - **The answer count in STN batch lines.** The FRPM does not say how the digit behaves inside a `STBC`
   batch, so batched lines go without it.
 - **Large tables.** Fault codes, the vehicle table, dimensions, control unit addresses and engine codes are
-  static data in the program and cost no heap until used; the vehicle catalog and the OBDb packs are
-  unpacked on first use, the translations per language. At start the app builds only the English names of
+  static data in the program and cost no heap until used; the vehicle catalog is unpacked on first use, the
+  translations per language. Of the OBDb packs only the index of the cars is unpacked on first use, the
+  values of a car when they are asked for, and at most four cars stay in memory (`obdb.rs`). Measured on
+  2026-12-10 on Windows, release build, five cars (Ioniq 5, Focus, A3, X5, Camry): private memory 22.5 MB
+  before, 0.6 to 1.6 MB now; finding the packs of a car 48 to 54 ms before, 1 to 3 ms now; building all its
+  values 0.5 to 2 ms before, 0.3 to 8 ms now (the A3 has four OBDb cars with 2943 values). At start the app builds only the English names of
   the PID table and the built-in packs (the row above).
 - **The Windows timer.** Waiting 20 ms between jobs becomes about 31 ms on Windows without a raised timer
   resolution, which caps the demo at about 190 values per second. Raising the system timer resolution costs

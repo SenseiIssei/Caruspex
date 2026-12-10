@@ -148,6 +148,10 @@ pub struct EcuScript {
     pending: Vec<u8>,
     header: String,
     headers: bool,
+    /// ATCAF0: the tester sends whole frames and the flow control.
+    raw: bool,
+    /// The rest of a long answer in raw mode, until the flow control.
+    held: Vec<String>,
 }
 
 fn spaced(hex: &str) -> String {
@@ -159,6 +163,28 @@ fn spaced(hex: &str) -> String {
 }
 
 impl EcuScript {
+    /// A raw frame with extended addressing, for example 12 03 22 44 08 at
+    /// 6F1: the frames are kept under "6F1/12|224408" and begin with the
+    /// address byte after the id.
+    fn raw_frames(&mut self, cmd: &str) -> Option<Vec<String>> {
+        let held = std::mem::take(&mut self.held);
+        if cmd.len() != 16 {
+            return None;
+        }
+        if cmd[2..].starts_with('3') {
+            return Some(held);
+        }
+        let length = usize::from_str_radix(&cmd[2..4], 16).ok()?;
+        let request = cmd.get(4..4 + 2 * length)?;
+        let key = format!("{}/{}|{request}", self.header, &cmd[..2]);
+        let mut frames = self.frames.lock().unwrap().get(&key).cloned()?;
+        // After a first frame the unit waits for the flow control.
+        if frames[0][5..].starts_with('1') {
+            self.held = frames.split_off(1);
+        }
+        Some(frames)
+    }
+
     fn format(&self, raw: &[String]) -> Vec<String> {
         let mut out = Vec::new();
         for f in raw {
@@ -199,6 +225,9 @@ impl Transport for EcuScript {
         } else if cmd == "ATH1" || cmd == "ATH0" {
             self.headers = cmd == "ATH1";
             self.pending = b"OK\r\r>".to_vec();
+        } else if cmd == "ATCAF1" || cmd == "ATCAF0" {
+            self.raw = cmd == "ATCAF0";
+            self.pending = b"OK\r\r>".to_vec();
         } else if cmd == "ATDP" {
             self.pending = b"ISO 15765-4 (CAN 11/500)\r\r>".to_vec();
         } else if let Some(h) = cmd.strip_prefix("ATSH") {
@@ -212,6 +241,21 @@ impl Transport for EcuScript {
             } else {
                 b"41 00 BE 1F A8 13\r\r>".to_vec()
             };
+        } else if self.raw {
+            let mut out = String::new();
+            for f in self.raw_frames(&cmd).unwrap_or_default() {
+                if self.headers {
+                    out.push_str(&f[..3]);
+                    out.push(' ');
+                }
+                out.push_str(&spaced(&f[3..]));
+                out.push('\r');
+            }
+            if out.is_empty() {
+                out.push_str("NO DATA\r");
+            }
+            out.push_str("\r>");
+            self.pending = out.into_bytes();
         } else {
             let found = self
                 .frames
@@ -262,6 +306,8 @@ impl ScriptCar {
             pending: Vec::new(),
             header: "7DF".into(),
             headers: false,
+            raw: false,
+            held: Vec::new(),
         };
         let mut elm = Elm327::new();
         let connected = elm.connect(Box::new(script), "6").is_ok();

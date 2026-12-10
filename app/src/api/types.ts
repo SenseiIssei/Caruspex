@@ -77,7 +77,7 @@ export interface LiveRow {
   displayMax: number;
   // Read with the control unit in the extended diagnostic session.
   session?: boolean;
-  // Why the value is missing (its text then says "unavailable").
+  // Why the value is missing (its text then says "unavailable" or "no value").
   reason?: string;
 }
 

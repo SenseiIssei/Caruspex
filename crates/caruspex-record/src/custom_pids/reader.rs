@@ -36,7 +36,11 @@ fn address_key(pid: &CustomPid) -> String {
     } else {
         pid.response.clone()
     };
-    format!("{}/{response}", pid.header)
+    match pid.address_bytes {
+        // Units behind the same ids are told apart by their address byte.
+        Some(a) => format!("{}/{response}/{:02X}", pid.header, a.target),
+        None => format!("{}/{response}", pid.header),
+    }
 }
 
 /// One answer: the data bytes after the echo, or why there are none.
@@ -51,6 +55,25 @@ pub struct CustomReading {
     pub error: String,
     /// Read with the control unit in the extended diagnostic session.
     pub session: bool,
+    /// The control unit answered, but says it has no value here
+    /// ([`CustomPid::no_value`]). `ok` is false, `value` holds no number
+    /// (NaN) and its text says "no value".
+    pub no_value: bool,
+}
+
+/// What the answer of the control unit gave for a value.
+enum Decoded {
+    Value,
+    NoValue,
+}
+
+/// Why there is no number although the control unit answered.
+fn no_value_reason() -> String {
+    l(
+        "Das Steuergerät antwortet, meldet hier aber selbst, dass es keinen Wert hat.",
+        "The control unit answers, but says itself that it has no value here.",
+    )
+    .to_string()
 }
 
 /// Why a value that needs the extended session was not read, when the
@@ -75,6 +98,10 @@ fn ecu_definition(pid: &CustomPid) -> Result<caruspex_data::ecu_addresses::EcuDe
         request: u32::from_str_radix(&pid.header, 16).map_err(|_| invalid())?,
         response: u32::from_str_radix(&response, 16).map_err(|_| invalid())?,
         extended29: pid.header.len() > 3,
+        extended_address: pid.address_bytes.map_or(-1, |a| i32::from(a.target)),
+        extended_tester: pid
+            .address_bytes
+            .map_or(caruspex_data::ecu_addresses::BMW_TESTER, |a| a.tester),
         name: format!("ECU {}", pid.header),
         ..Default::default()
     })
@@ -257,7 +284,7 @@ impl<'a> CustomPidReader<'a> {
         pid: &CustomPid,
         answer: &Answer,
         out: &mut LiveValue,
-    ) -> Result<(), String> {
+    ) -> Result<Decoded, String> {
         *out = Self::base_value(pid);
         if !pid.header.is_empty() {
             out.ecu_source = if pid.response.is_empty() {
@@ -268,8 +295,14 @@ impl<'a> CustomPidReader<'a> {
             out.ecu = ecu_display_name(&out.ecu_source);
         }
         let data = answer.as_ref().map_err(Clone::clone)?;
-        out.value = self.equation(&pid.equation).evaluate(data)?;
-        Ok(())
+        let value = self.equation(&pid.equation).evaluate(data)?;
+        if pid.no_value.covers(value) {
+            out.value = f64::NAN;
+            out.text = l("kein Wert", "no value").to_string();
+            return Ok(Decoded::NoValue);
+        }
+        out.value = value;
+        Ok(Decoded::Value)
     }
 
     /// One value, the simple way. A value that needs the extended session
@@ -290,8 +323,10 @@ impl<'a> CustomPidReader<'a> {
             return Err(eq.error().to_string());
         }
         let answer = self.ask(pid);
-        self.decode(pid, &answer, &mut out)?;
-        Ok(out)
+        match self.decode(pid, &answer, &mut out)? {
+            Decoded::Value => Ok(out),
+            Decoded::NoValue => Err(no_value_reason()),
+        }
     }
 
     /// All values, in the order given. Values sharing a header and a request
@@ -418,8 +453,13 @@ impl<'a> CustomPidReader<'a> {
                 let answer = &answers[&pid.request];
                 let reading = &mut out[i];
                 match self.decode(pid, answer, &mut reading.value) {
-                    Ok(()) => {
+                    Ok(Decoded::Value) => {
                         reading.ok = true;
+                        reading.session = in_session && pid.session != 0;
+                    }
+                    Ok(Decoded::NoValue) => {
+                        reading.no_value = true;
+                        reading.error = no_value_reason();
                         reading.session = in_session && pid.session != 0;
                     }
                     Err(e) => reading.error = e,

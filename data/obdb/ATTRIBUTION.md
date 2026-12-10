@@ -11,7 +11,7 @@ Changes made: `tools/gen_obdb.py` converted the signal sets as of 2026-12-10
 into packs of custom values for Caruspex. Every signal became a Torque
 equation that gives the same value as OBDb's own decoder; commands were split
 into packs by model year. Signals that cannot be expressed that way were left
-out (enumeration 1050, extended 11545, functional 583, inexact 1, k-line 20, no model year or replaced 100, null bound 4717, session 5587, too long 26).
+out (enumeration 1382, functional 583, inexact 1, k-line 20, no model year or replaced 100, no value 2, session 5587, too long 26).
 
 Models whose own signal sets are empty (0 here) take OBDb's merged
 set of the make, as OBDb's tools do, but only where that was checked (FALLBACK
@@ -19,10 +19,12 @@ in tools/gen_obdb.py) and only the commands and signals that the recorded
 answers of that model in its repository (tests/test_cases) confirm; such a
 line names the make repository and its commit after the model's own.
 
-Totals: 855 repositories read, 602 with values, 1134 packs,
-169238 signals imported, 23629 skipped. Of the imported signals
-2041 are engine values of Volkswagen group cars that OBDb reads in
+Totals: 855 repositories read, 643 with values, 1280 packs,
+185166 signals imported, 7701 skipped. Of the imported signals
+2077 are engine values of Volkswagen group cars that OBDb reads in
 the extended diagnostic session (din 03); their commands carry that session.
+11213 are read with extended addressing (eax), 8631 carry the bound
+on which OBDb says there is no value (nullmin, nullmax).
 
 Repositories used, each at github.com/OBDb/<name>, with the commit read:
 
@@ -71,6 +73,41 @@ Repositories used, each at github.com/OBDb/<name>, with the commit read:
 - Audi-TT 4ab86982825db29c350ac7082a2d702909f3781b
 - Audi-TTS caa0019f94b9a0de1339a7b992770f92c63cc593
 - Bentley-Bentayga cda80c8dda4d1cb1f644ccb12f6061b27cd3ab8e
+- BMW-1-Series ede84928ea4d01f9e3128d2a67701f6e8cdc1665
+- BMW-2-Series 960f9023122339ddac5d07507a844a0870f58575
+- BMW-2-Series-Plug-in-Hybrid 1afe7e7401d5b5720fcc4b6ab10b789e47bba1e0
+- BMW-3-Series b2d6d0dac6e50d33876279ec543357d522123e40
+- BMW-3-Series-eDrive 396b97841980217e609da371c1e774586c9649ba
+- BMW-4-Series 0aae2699fdeb9de7f73af52ebba440c634b2d006
+- BMW-5-Series 16027b5b04af5555cd1e27dbab6a13b186ac5f54
+- BMW-6-Series b85a5cba9c7a5b7d03773792a266d0f8dfddc5b8
+- BMW-6-Series-Gran-Coupe 78f67eb549106cdcf1437057cf11fcd64358e8c0
+- BMW-6-Series-Gran-Turismo ec7a5ea10da7e36932ed921cdc3d6f6db165b64d
+- BMW-7-Series 4378cdd8fb3ecb6d502c92b24f2b029f709805b0
+- BMW-ALPINA-XB7 071ab50f8437dbaa4c4008a4f838a7c0b7824f40
+- BMW-i3 57fd500427bcbdc7e79028fd32ad53c4eec6a890
+- BMW-i3s a0b9764225db85993b1f32cb2b2b3f3121589126
+- BMW-i4 5484c98d9847a7a09837cc269ef3983ed8bf2a31
+- BMW-i5 07e402feb3fae728800833ac3558f94531934825
+- BMW-i8 144dfa2bc04c0d53512db35ab93ef939541f6732
+- BMW-iX 8395e3ec086eb11e052d414e86df02cf8202bf8f
+- BMW-iX1 a984866587238d362008a0c01051e99b66b18e50
+- BMW-iX3 9510e73797c976b4670daef43007d49495d507f2
+- BMW-M2 ef2690ac1521e68ce35156a2896d1ed7f97e384d
+- BMW-M3 2bc5f6ffb1d46c7975a793de76e2f54f1605d4b6
+- BMW-M3-CS 7a9fe9021cf87ad9cf5e400c81470c617551a35d
+- BMW-M4 7bdb47cb8168f749bd6b4f88b58f04108ea305b4
+- BMW-M5 4243776fd1ee87119f3a903b73e73cecf52666f6
+- BMW-X1 9a93dd79f5b74766684674d2721e378677430b94
+- BMW-X2 bf0c84c425d47e80884e3e76b18d628314febeee
+- BMW-X3 fa75df872a546e788eaa6d81de6d4bc559cb048c
+- BMW-X4 87deeef0bd006655fdf64646b8d5398a0dc20603
+- BMW-X5 3070ec54348bf838402f648cd45003abf01435ce
+- BMW-X5-M 525139c5dd1661ee0ad5fa97e2a9f725d24c89ef
+- BMW-X6 3a92793ec45ef71053bef41a9dce163917d9707e
+- BMW-X7 6bc1b162bafb854e54c6babad692faf11e17e1dc
+- BMW-XM 6e681b9e4e7b47340f21eab0135efc5a4d1cdb15
+- BMW-Z4 c6efdd193ab9a64ddfedaaa0c89836dbd8f1c5ab
 - Buick-Enclave 74e41afb6341c427b9abfac0f8f87f0081d1ea43
 - Buick-Encore d2fbfb4b464109b6de6736696d1b8492674ac26c
 - Buick-Envision 620f763b6d30403426641f02dde56918d5e4c843
@@ -418,6 +455,11 @@ Repositories used, each at github.com/OBDb/<name>, with the commit read:
 - MG-RX9 f0ff17f4cedd93adc11d0c61ce1e4e55029a24d2
 - MG-ZS 8e67698b0ee384bce00dac4b54c9b300bde0901b
 - MG-ZS-EV d16fb4faa391967bf1f62e2e8defef2b0bdcd434
+- MINI-Clubman f4927da60a9b51317334d4cd337c7568cd63bedd
+- MINI-Cooper ec14e1202ddb44b0864ae9b0f475ef6ae7ab172b
+- MINI-Cooper-SE 7ffbff125e32601669eb192e136aaa68e1091ac5
+- MINI-Countryman 07ddd3ca873a5188c067bc8f4b652e1e586dcdbc
+- MINI-Hardtop 540b9c5842933a3bff232ebbe6928b6caf212f81
 - Mitsubishi-ASX c8027913ead036005cc9907daed9f2e99a891a93
 - Mitsubishi-Colt 8f7bab4fc85d62b93cfbe2202cef6bae5fe95017
 - Mitsubishi-Eclipse-Cross 161ef6e6f6d4bbb0c885aa474572f003256d645d
@@ -549,6 +591,7 @@ Repositories used, each at github.com/OBDb/<name>, with the commit read:
 - Toyota-FJ-Cruiser a016eabb0045265bfb20882469c813a8febfcbe0
 - Toyota-Fortuner 0926135bf75ec7a3c9aac95ae7df6cfa960076eb
 - Toyota-GR-Corolla cab67f4247efe1d15722dd003ce86db30f76b825
+- Toyota-GR-Supra b9e2994d1aae6f80b30a95899d97c21e214be7ef
 - Toyota-GR-Yaris 7d9501d32f3ab706b829aabfe3413fbe967711e7
 - Toyota-GR86 1a2f4e0db810c6a71335ab30139628bae6f31a8a
 - Toyota-Grand-Highlander 6e951a97d0a21a87716283abca641451a3bc94fa

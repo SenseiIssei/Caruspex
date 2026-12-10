@@ -173,7 +173,7 @@ Caruspex खुद पता लगाता है कि क्या लग�
 
 ### निर्माता और कस्टम मान
 - इलेक्ट्रिक गाड़ियों की बैटरी: स्वास्थ्य, चार्ज, फैलाव के साथ सेल वोल्टेज, तापमान, Hyundai Kona और Ioniq, Kia e-Niro, Renault Zoe, Nissan Leaf और Tesla Model 3 व Y के लिए (CAN बस को सुनकर); हर मान का दस्तावेज़ी स्रोत है।
-- [OBDb](https://github.com/OBDb) प्रोजेक्ट से लगभग 550 और गाड़ियों के निर्माता मान (बैटरी, टायर प्रेशर, तेल, ओडोमीटर और बहुत कुछ), पहचानी गई गाड़ी के लिए अपने-आप सुझाए जाते हैं; हर समीकरण OBDb के अपने डिकोडर से जाँचा गया है।
+- [OBDb](https://github.com/OBDb) प्रोजेक्ट से लगभग 640 और गाड़ियों के निर्माता मान (बैटरी, टायर प्रेशर, तेल, ओडोमीटर और बहुत कुछ), पहचानी गई गाड़ी के लिए अपने-आप सुझाए जाते हैं; हर समीकरण OBDb के अपने डिकोडर से जाँचा गया है।
 - अपने कस्टम मान प्रचलित Torque CSV प्रारूप में लोड करें, Torque समीकरणों के पूरे मूल्यांकनकर्ता के साथ।
 
 ![EV बैटरी](docs/screenshot-battery.png)
@@ -542,7 +542,7 @@ Caruspex एक मुफ़्त शौकिया परियोजना �
 
 कोड MIT लाइसेंस के तहत है, [LICENSE](LICENSE) देखें। प्रोग्रामों में शामिल लाइब्रेरी और उनके लाइसेंस [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) में दिए गए हैं; ऐप इन्हें सेटिंग्स में दिखाता है। प्रोग्रामों में शामिल डेटा:
 
-- लगभग 550 वाहनों के निर्माता मान, [OBDb](https://github.com/OBDb) से बदले गए, OBDb की तरह CC BY-SA 4.0 के तहत: कोड से अलग [data/obdb](data/obdb) में लाइसेंस और स्रोतों की सूची ([ATTRIBUTION.md](data/obdb/ATTRIBUTION.md)) के साथ।
+- लगभग 640 वाहनों के निर्माता मान, [OBDb](https://github.com/OBDb) से बदले गए, OBDb की तरह CC BY-SA 4.0 के तहत: कोड से अलग [data/obdb](data/obdb) में लाइसेंस और स्रोतों की सूची ([ATTRIBUTION.md](data/obdb/ATTRIBUTION.md)) के साथ।
 - CAN सिग्नल की परिभाषाएँ [opendbc](https://github.com/commaai/opendbc) (comma.ai) और [model3dbc](https://github.com/joshwardell/model3dbc) से, MIT लाइसेंस ([data/opendbc](data/opendbc), [data/tesla](data/tesla))।
 - Hyundai Ioniq और Kona, Kia e-Niro, Nissan Leaf और Renault Zoe के बैटरी मान OBDb (CC BY-SA 4.0, इन पैक की तरह), [Open Vehicle Monitoring System](https://github.com/openvehicles/Open-Vehicle-Monitoring-System-3) और [evDash](https://github.com/nickn17/evDash) (दोनों MIT) के अनुसार: [data/pids](data/pids) ([ATTRIBUTION.md](data/pids/ATTRIBUTION.md))।
 - इंजन कोड विकिपीडिया लेखों से, CC BY-SA 4.0 ([data/engines](data/engines), हर पंक्ति में लेख और संस्करण के साथ)।

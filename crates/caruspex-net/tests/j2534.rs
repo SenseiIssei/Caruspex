@@ -25,6 +25,17 @@ fn j2534_a_passthru_driver_dll_carries_obd_on_can() {
         Some("12.5V")
     );
 
+    // Extended addressing as BMW uses it: the address byte in front of every
+    // frame passes the driver, the flow control comes from Caruspex.
+    assert!(elm.address_extended(0x6F1, 0x607));
+    assert_eq!(
+        elm.extended_request(0x07, 0xF1, &[0x22, 0xDD, 0xC0], 1500),
+        Some(vec![
+            0x62, 0xDD, 0xC0, 0x08, 0xFA, 0x09, 0x5E, 0x09, 0x53, 0x01
+        ])
+    );
+    elm.restore_default();
+
     // A wrong bit rate is refused by the driver with a clear message.
     let error = open_j2534(driver, 250000).err().unwrap();
     assert!(error.ends_with("fake driver"), "{error}");

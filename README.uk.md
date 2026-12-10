@@ -173,7 +173,7 @@ Caruspex сам визначає, що підключено і якою мово
 
 ### Фірмові та власні значення
 - Батареї електромобілів: стан здоров'я, заряд, напруги комірок із розкидом, температури, для Hyundai Kona та Ioniq, Kia e-Niro, Renault Zoe, Nissan Leaf і Tesla Model 3 та Y (прослуховуванням шини CAN); кожне значення має задокументоване джерело.
-- Фірмові значення ще для близько 550 автомобілів із проєкту [OBDb](https://github.com/OBDb) (батарея, тиск у шинах, олива, пробіг та інше) пропонуються автоматично для визначеного автомобіля; кожне рівняння перевірене власним декодером OBDb.
+- Фірмові значення ще для близько 640 автомобілів із проєкту [OBDb](https://github.com/OBDb) (батарея, тиск у шинах, олива, пробіг та інше) пропонуються автоматично для визначеного автомобіля; кожне рівняння перевірене власним декодером OBDb.
 - Завантаження власних значень у поширеному форматі Torque CSV, з повним обчислювачем рівнянь Torque.
 
 ![Тягова батарея](docs/screenshot-battery.png)
@@ -542,7 +542,7 @@ Caruspex є вільним аматорським проєктом і поста
 
 Код поширюється за ліцензією MIT, див. [LICENSE](LICENSE). Бібліотеки в програмах та їхні ліцензії перелічено в [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); застосунок показує їх у налаштуваннях. Дані, вбудовані в програми:
 
-- Значення виробників приблизно для 550 автомобілів, перетворені з [OBDb](https://github.com/OBDb), як і OBDb, під CC BY-SA 4.0: зберігаються окремо від коду в [data/obdb](data/obdb) разом з ліцензією та списком джерел ([ATTRIBUTION.md](data/obdb/ATTRIBUTION.md)).
+- Значення виробників приблизно для 640 автомобілів, перетворені з [OBDb](https://github.com/OBDb), як і OBDb, під CC BY-SA 4.0: зберігаються окремо від коду в [data/obdb](data/obdb) разом з ліцензією та списком джерел ([ATTRIBUTION.md](data/obdb/ATTRIBUTION.md)).
 - Описи сигналів CAN з [opendbc](https://github.com/commaai/opendbc) (comma.ai) і [model3dbc](https://github.com/joshwardell/model3dbc), ліцензія MIT ([data/opendbc](data/opendbc), [data/tesla](data/tesla)).
 - Значення батареї для Hyundai Ioniq і Kona, Kia e-Niro, Nissan Leaf і Renault Zoe за OBDb (CC BY-SA 4.0, як і ці пакети), [Open Vehicle Monitoring System](https://github.com/openvehicles/Open-Vehicle-Monitoring-System-3) та [evDash](https://github.com/nickn17/evDash) (обидва MIT): [data/pids](data/pids) ([ATTRIBUTION.md](data/pids/ATTRIBUTION.md)).
 - Коди двигунів зі статей Вікіпедії, CC BY-SA 4.0 ([data/engines](data/engines), зі статтею та версією в кожному рядку).

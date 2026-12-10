@@ -18,7 +18,7 @@ Caruspex는 자유로운 취미 프로젝트이며 [MIT 라이선스](https://gi
 
 코드는 MIT 라이선스를 따릅니다. [LICENSE](https://github.com/SenseiIssei/Caruspex/blob/main/LICENSE)를 참고하세요. 프로그램에 들어 있는 라이브러리와 그 라이선스는 [THIRD_PARTY_NOTICES.md](https://github.com/SenseiIssei/Caruspex/blob/main/THIRD_PARTY_NOTICES.md)에 있으며, 앱은 설정에서 보여 줍니다. 프로그램에 들어 있는 데이터:
 
-- 약 550개 차량의 제조사 값. [OBDb](https://github.com/OBDb)에서 변환했으며 OBDb와 마찬가지로 CC BY-SA 4.0입니다. 코드와 분리되어 [data/obdb](https://github.com/SenseiIssei/Caruspex/blob/main/data/obdb)에 라이선스와 출처 목록([ATTRIBUTION.md](https://github.com/SenseiIssei/Caruspex/blob/main/data/obdb/ATTRIBUTION.md))과 함께 있습니다.
+- 약 640개 차량의 제조사 값. [OBDb](https://github.com/OBDb)에서 변환했으며 OBDb와 마찬가지로 CC BY-SA 4.0입니다. 코드와 분리되어 [data/obdb](https://github.com/SenseiIssei/Caruspex/blob/main/data/obdb)에 라이선스와 출처 목록([ATTRIBUTION.md](https://github.com/SenseiIssei/Caruspex/blob/main/data/obdb/ATTRIBUTION.md))과 함께 있습니다.
 - CAN 신호 정의는 [opendbc](https://github.com/commaai/opendbc)(comma.ai)와 [model3dbc](https://github.com/joshwardell/model3dbc)에서, MIT 라이선스([data/opendbc](https://github.com/SenseiIssei/Caruspex/blob/main/data/opendbc), [data/tesla](https://github.com/SenseiIssei/Caruspex/blob/main/data/tesla)).
 - 현대 아이오닉과 코나, 기아 e-니로, 닛산 리프, 르노 조에의 배터리 값은 OBDb(CC BY-SA 4.0, 이 팩들도 같음), [Open Vehicle Monitoring System](https://github.com/openvehicles/Open-Vehicle-Monitoring-System-3), [evDash](https://github.com/nickn17/evDash)(둘 다 MIT)를 따릅니다: [data/pids](https://github.com/SenseiIssei/Caruspex/blob/main/data/pids) ([ATTRIBUTION.md](https://github.com/SenseiIssei/Caruspex/blob/main/data/pids/ATTRIBUTION.md)).
 - 엔진 코드는 위키백과 문서에서, CC BY-SA 4.0([data/engines](https://github.com/SenseiIssei/Caruspex/blob/main/data/engines), 각 행에 문서와 판 표시).

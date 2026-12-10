@@ -17,7 +17,7 @@
 //! Afterwards the default OBD addressing is restored.
 
 use caruspex_data::dtc::{decode_dtc, lookup_dtc};
-use caruspex_data::ecu_addresses::EcuDefinition;
+use caruspex_data::ecu_addresses::{BMW_TESTER, EcuDefinition};
 use caruspex_data::failure_types::failure_type_text;
 use caruspex_i18n::l;
 use caruspex_link::timing::{now_ms, sleep_ms};
@@ -363,12 +363,17 @@ pub fn extended_request(
 }
 
 /// The same rounds as `exchange`, for BMW style extended addressing.
-fn exchange_extended(elm: &mut Elm327, target: u8, bytes: &[u8], timeout_ms: u64) -> Exchange {
+fn exchange_extended(
+    elm: &mut Elm327,
+    (target, tester): (u8, u8),
+    bytes: &[u8],
+    timeout_ms: u64,
+) -> Exchange {
     let mut ex = Exchange::default();
     let sid = bytes.first().copied().unwrap_or(0);
     let start = now_ms();
     for _ in 0..MAX_ROUNDS {
-        let r = extended_request(elm, target, 0xF1, bytes, timeout_ms);
+        let r = extended_request(elm, target, tester, bytes, timeout_ms);
         if !r.answered || r.payload.is_empty() {
             ex.error = r.error;
             return ex;
@@ -405,10 +410,16 @@ fn exchange_extended(elm: &mut Elm327, target: u8, bytes: &[u8], timeout_ms: u64
 }
 
 /// One request with all its rounds (7F xx 78 / 21 asks again). `extended`
-/// is the BMW target byte, -1 for normal addressing.
-fn exchange(elm: &mut Elm327, bytes: &[u8], timeout_ms: u64, extended: i32) -> Exchange {
-    if extended >= 0 {
-        return exchange_extended(elm, (extended & 0xFF) as u8, bytes, timeout_ms);
+/// holds the target and tester bytes of extended addressing, None for normal
+/// addressing.
+fn exchange(
+    elm: &mut Elm327,
+    bytes: &[u8],
+    timeout_ms: u64,
+    extended: Option<(u8, u8)>,
+) -> Exchange {
+    if let Some(bytes_in_front) = extended {
+        return exchange_extended(elm, bytes_in_front, bytes, timeout_ms);
     }
     let mut ex = Exchange::default();
     if bytes.is_empty() || bytes.len() > 7 {
@@ -582,8 +593,8 @@ pub fn session_request_allowed(bytes: &[u8]) -> bool {
 pub struct Uds<'a> {
     elm: &'a mut Elm327,
     addressed: bool,
-    /// Target byte with BMW style addressing, else -1.
-    extended: i32,
+    /// Target and tester byte with extended addressing.
+    extended: Option<(u8, u8)>,
     /// Units with the other address width may be asked too.
     both_widths: bool,
     /// The width of the OBD connection while the other one is set.
@@ -595,7 +606,7 @@ impl<'a> Uds<'a> {
         Self {
             elm,
             addressed: false,
-            extended: -1,
+            extended: None,
             both_widths: false,
             home_29bit: None,
         }
@@ -658,7 +669,7 @@ impl<'a> Uds<'a> {
         // From here on the adapter is changed, so dropping puts it back even
         // if a step fails halfway.
         self.addressed = true;
-        self.extended = -1;
+        self.extended = None;
         if ecu.extended_address >= 0 {
             if ecu.extended29 {
                 self.restore_default();
@@ -684,7 +695,7 @@ impl<'a> Uds<'a> {
                 )
                 .to_string());
             }
-            self.extended = ecu.extended_address;
+            self.extended = Some(((ecu.extended_address & 0xFF) as u8, ecu.extended_tester));
             return Ok(());
         }
         let ok = if ecu.extended29 {
@@ -738,10 +749,10 @@ impl<'a> Uds<'a> {
         if !self.elm.connected() || !self.elm.is_can() {
             return;
         }
-        if self.extended >= 0 {
+        if self.extended.is_some() {
             at_ok(self.elm, "ATCAF1");
         }
-        self.extended = -1;
+        self.extended = None;
         at_ok(self.elm, "ATFCSM0");
         if let Some(wide) = home {
             // An adapter that took the one protocol takes the other as well.
@@ -827,7 +838,10 @@ impl<'a> Uds<'a> {
             if r[0] == 0 && r[1] == 0 && r[2] == 0 {
                 continue;
             }
-            if self.extended >= 0 {
+            if self
+                .extended
+                .is_some_and(|(_, tester)| tester == BMW_TESTER)
+            {
                 out.push(decode_bmw_dtc(r[0], r[1], r[2], r[3]));
             } else {
                 out.push(decode_uds_dtc(r[0], r[1], r[2], r[3]));
@@ -899,7 +913,8 @@ const PARALLEL_WAIT_MS: u64 = 200;
 /// sends and hears both address widths side by side.
 fn batch_request(def: &EcuDefinition, data: &[u8]) -> Option<IsoTpRequest> {
     if def.extended_address >= 0 {
-        if def.extended29 {
+        // The answers of a batch begin with BMW's tester address.
+        if def.extended29 || def.extended_tester != BMW_TESTER {
             return None;
         }
         return Some(IsoTpRequest {
@@ -1013,19 +1028,15 @@ pub fn scan_ecus(
                 out.push(ecu);
                 continue;
             }
+            let extended = uds.extended;
             ecu.present = match &presence {
                 Some(found) => found[i],
                 None => {
                     // Some ECUs ignore 3E outside an extended session but
                     // do answer the identification.
                     uds.tester_present()
-                        || exchange(
-                            uds.elm(),
-                            &[0x22, 0xF1, 0x87],
-                            SHORT_REQUEST_MS,
-                            def.extended_address,
-                        )
-                        .answered
+                        || exchange(uds.elm(), &[0x22, 0xF1, 0x87], SHORT_REQUEST_MS, extended)
+                            .answered
                 }
             };
             if !ecu.present {

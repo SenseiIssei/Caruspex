@@ -171,7 +171,8 @@ pub fn custom(
             } else {
                 json.null();
             }
-            json.field("unit", &p.unit)
+            json.field("noValue", &r.no_value)
+                .field("unit", &p.unit)
                 .field("error", &r.error)
                 .field("source", &p.source)
                 .end_object();

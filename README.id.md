@@ -173,7 +173,7 @@ BMW, mendengarkan nilai siaran (Tesla), perekaman dan pemutaran ulang.
 
 ### Nilai pabrikan dan nilai kustom
 - Baterai mobil listrik: kondisi kesehatan, pengisian, tegangan sel dengan sebarannya, suhu, untuk Hyundai Kona dan Ioniq, Kia e-Niro, Renault Zoe, Nissan Leaf, dan Tesla Model 3 dan Y (dengan mendengarkan bus CAN); setiap nilai dengan sumber yang terdokumentasi.
-- Nilai pabrikan untuk sekitar 550 kendaraan lagi dari proyek [OBDb](https://github.com/OBDb) (baterai, tekanan ban, oli, odometer, dan lainnya), ditawarkan otomatis untuk mobil yang terdeteksi; setiap persamaan diperiksa dengan dekoder milik OBDb sendiri.
+- Nilai pabrikan untuk sekitar 640 kendaraan lagi dari proyek [OBDb](https://github.com/OBDb) (baterai, tekanan ban, oli, odometer, dan lainnya), ditawarkan otomatis untuk mobil yang terdeteksi; setiap persamaan diperiksa dengan dekoder milik OBDb sendiri.
 - Muat nilai Anda sendiri dalam format CSV Torque yang banyak dipakai, dengan pengevaluasi lengkap untuk persamaan Torque.
 
 ![Baterai EV](docs/screenshot-battery.png)
@@ -542,7 +542,7 @@ Nama pabrikan kendaraan, model, adaptor, program, dan standar (misalnya Volkswag
 
 Kode berlisensi MIT, lihat [LICENSE](LICENSE). Pustaka di dalam program dan lisensinya tercantum di [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); aplikasi menampilkannya di pengaturan. Data yang tertanam di dalam program:
 
-- Nilai pabrikan untuk sekitar 550 kendaraan, dikonversi dari [OBDb](https://github.com/OBDb), berlisensi CC BY-SA 4.0 seperti OBDb: terpisah dari kode di [data/obdb](data/obdb) bersama lisensi dan daftar sumbernya ([ATTRIBUTION.md](data/obdb/ATTRIBUTION.md)).
+- Nilai pabrikan untuk sekitar 640 kendaraan, dikonversi dari [OBDb](https://github.com/OBDb), berlisensi CC BY-SA 4.0 seperti OBDb: terpisah dari kode di [data/obdb](data/obdb) bersama lisensi dan daftar sumbernya ([ATTRIBUTION.md](data/obdb/ATTRIBUTION.md)).
 - Definisi sinyal CAN dari [opendbc](https://github.com/commaai/opendbc) (comma.ai) dan [model3dbc](https://github.com/joshwardell/model3dbc), lisensi MIT ([data/opendbc](data/opendbc), [data/tesla](data/tesla)).
 - Nilai baterai untuk Hyundai Ioniq dan Kona, Kia e-Niro, Nissan Leaf, dan Renault Zoe menurut OBDb (CC BY-SA 4.0, seperti paket ini), [Open Vehicle Monitoring System](https://github.com/openvehicles/Open-Vehicle-Monitoring-System-3), dan [evDash](https://github.com/nickn17/evDash) (keduanya MIT): [data/pids](data/pids) ([ATTRIBUTION.md](data/pids/ATTRIBUTION.md)).
 - Kode mesin dari artikel Wikipedia, CC BY-SA 4.0 ([data/engines](data/engines), dengan artikel dan revisi di setiap baris).

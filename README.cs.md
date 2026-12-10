@@ -173,7 +173,7 @@ BMW, poslech vysílaných hodnot (Tesla), záznam a přehrávání.
 
 ### Hodnoty výrobců a vlastní hodnoty
 - Baterie elektromobilů: stav zdraví, nabití, napětí článků s rozptylem, teploty, pro Hyundai Kona a Ioniq, Kia e-Niro, Renault Zoe, Nissan Leaf a Teslu Model 3 a Y (poslechem na sběrnici CAN); každá hodnota s doloženým zdrojem.
-- Hodnoty výrobce pro asi 550 dalších vozidel z projektu [OBDb](https://github.com/OBDb) (baterie, tlak v pneumatikách, olej, tachometr a další), nabízené automaticky pro rozpoznané auto; každá rovnice se kontroluje dekodérem samotného OBDb.
+- Hodnoty výrobce pro asi 640 dalších vozidel z projektu [OBDb](https://github.com/OBDb) (baterie, tlak v pneumatikách, olej, tachometr a další), nabízené automaticky pro rozpoznané auto; každá rovnice se kontroluje dekodérem samotného OBDb.
 - Načtěte vlastní hodnoty v rozšířeném formátu Torque CSV, s úplným vyhodnocováním rovnic Torque.
 
 ![Baterie elektromobilu](docs/screenshot-battery.png)
@@ -542,7 +542,7 @@ Názvy výrobců vozidel, modelů, adaptérů, programů a norem (například Vo
 
 Kód je pod licencí MIT, viz [LICENSE](LICENSE). Knihovny obsažené v programech a jejich licence jsou uvedeny v [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); aplikace je ukazuje v nastavení. Data zabudovaná do programů:
 
-- Hodnoty výrobců pro asi 550 vozidel, převedené z [OBDb](https://github.com/OBDb), stejně jako OBDb pod CC BY-SA 4.0: odděleně od kódu v [data/obdb](data/obdb) s licencí a seznamem zdrojů ([ATTRIBUTION.md](data/obdb/ATTRIBUTION.md)).
+- Hodnoty výrobců pro asi 640 vozidel, převedené z [OBDb](https://github.com/OBDb), stejně jako OBDb pod CC BY-SA 4.0: odděleně od kódu v [data/obdb](data/obdb) s licencí a seznamem zdrojů ([ATTRIBUTION.md](data/obdb/ATTRIBUTION.md)).
 - Definice signálů CAN z [opendbc](https://github.com/commaai/opendbc) (comma.ai) a [model3dbc](https://github.com/joshwardell/model3dbc), licence MIT ([data/opendbc](data/opendbc), [data/tesla](data/tesla)).
 - Hodnoty baterie pro Hyundai Ioniq a Kona, Kia e-Niro, Nissan Leaf a Renault Zoe podle OBDb (CC BY-SA 4.0, stejně jako tyto balíčky), [Open Vehicle Monitoring System](https://github.com/openvehicles/Open-Vehicle-Monitoring-System-3) a [evDash](https://github.com/nickn17/evDash) (oba MIT): [data/pids](data/pids) ([ATTRIBUTION.md](data/pids/ATTRIBUTION.md)).
 - Kódy motorů z článků Wikipedie, CC BY-SA 4.0 ([data/engines](data/engines), s článkem a verzí v každém řádku).
