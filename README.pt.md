@@ -310,7 +310,7 @@ abra o aplicativo na primeira vez com o botão direito e "Abrir".
 
 ## Compilação
 
-Requisitos: a toolchain estável do Rust (edição 2024, Rust 1.90 ou mais novo), Node 26 com npm e Python 3 para
+Requisitos: a toolchain estável do Rust (edição 2024, Rust 1.94 ou mais novo), Node 26 com npm e Python 3 para
 os geradores e as verificações de tradução. No Linux, os pacotes do sistema de que a interface e as ligações com o adaptador precisam
 (nomes do Debian e do Ubuntu):
 
@@ -547,6 +547,6 @@ O código está sob a licença MIT, veja [LICENSE](LICENSE). As bibliotecas dos 
 - Valores de bateria do Hyundai Ioniq e Kona, do Kia e-Niro, do Nissan Leaf e do Renault Zoe segundo o OBDb (CC BY-SA 4.0, como estes pacotes), o [Open Vehicle Monitoring System](https://github.com/openvehicles/Open-Vehicle-Monitoring-System-3) e o [evDash](https://github.com/nickn17/evDash) (ambos MIT): [data/pids](data/pids) ([ATTRIBUTION.md](data/pids/ATTRIBUTION.md)).
 - Códigos de motor de artigos da Wikipédia, CC BY-SA 4.0 ([data/engines](data/engines), com artigo e revisão em cada linha).
 - Códigos de fabricante do VIN verificados no [NHTSA vPIC](https://vpic.nhtsa.dot.gov) (domínio público) e no [Wikidata](https://www.wikidata.org) (CC0); os códigos que só a [lista WMI do Wikibooks](https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_%28VIN_codes%29/World_Manufacturer_Identifier_%28WMI%29) tem estão sob CC BY-SA 4.0 e ficam à parte em [data/wmi](data/wmi).
-- Dimensões dos veículos do [Wikidata](https://www.wikidata.org), CC0.
+- Dimensões dos veículos do [Wikidata](https://www.wikidata.org) / [RDW Open Data](https://opendata.rdw.nl), CC0.
 - Fontes sob a SIL Open Font License 1.1: JetBrains Mono ([OFL.txt](resources/fonts/OFL.txt)), Inter ([OFL-Inter.txt](resources/fonts/OFL-Inter.txt)), Plus Jakarta Sans ([OFL-PlusJakartaSans.txt](resources/fonts/OFL-PlusJakartaSans.txt)).
 <!-- /legal -->

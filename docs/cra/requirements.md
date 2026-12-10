@@ -99,10 +99,11 @@ python tools/sbom.py --out target/sbom
 4. **Support period statement**: decided, there is no support period. Caruspex is maintained on a best effort basis by
    one person in spare time, without any promise; if maintenance stops, the repository will be archived and say so
    ([support.md](support.md)).
-5. **Done in 0.18: unmaintained crates followed up.** `chrono` replaced by `jiff`; `glib` 0.18 (unsound),
-   `proc-macro-error`, `zvariant`, `zvariant_derive` and `zbus_names` come with tauri's Linux stack and cannot be
-   replaced yet; each has a dated entry with its reason in `tools/audit_exceptions.toml` (risk assessment, "Known
-   vulnerabilities in dependencies").
+5. **Done in 0.18: unmaintained crates followed up.** `chrono` replaced by `jiff`. `glib` 0.18 (unsound)
+   and `proc-macro-error` went away with tauri 2.13 (gtk 0.19, glib 0.22, December 2026). `zvariant`,
+   `zvariant_derive` and `zbus_names` come with tauri's Linux plugins and cannot be replaced yet; each has a dated
+   entry with its reason in `tools/audit_exceptions.toml` (risk assessment, "Known vulnerabilities in
+   dependencies").
 6. If Caruspex is ever monetised: automatic security updates on by default, a non-automated contact, the
    manufacturer's name and address, EU declaration of conformity and CE marking on the download page, an
    end-of-support notice in the app (Article 13(19)), keeping security updates available for 10 years

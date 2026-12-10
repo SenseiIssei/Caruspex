@@ -36,7 +36,7 @@ conventions in [crates/README.md](crates/README.md).
 
 ### What you need
 
-- **Rust**: the stable toolchain, at least the `rust-version` in the root `Cargo.toml` (1.90 at the moment),
+- **Rust**: the stable toolchain, at least the `rust-version` in the root `Cargo.toml` (1.94 at the moment),
   with `rustfmt` and `clippy` (`rustup component add rustfmt clippy`).
 - **Node**: Node 26 (the LTS line the CI uses) with npm.
 - **Python 3** (the CI uses 3.12) for the generators and checks in `tools/`. Only the standard library is
@@ -304,7 +304,9 @@ A diagnostics program can do damage. These rules are not up for discussion in a 
 ### Add or correct a vehicle
 
 1. Edit the right file in `data/vehicles/` (one model generation per row; columns and rules are in the
-   docstring of `tools/gen_vehicles.py`). A new brand goes into `data/vehicles/brands.csv` first.
+   docstring of `tools/gen_vehicles.py`). A new brand goes into `data/vehicles/brands.csv` first. A new row
+   names its source in the last column; `python tools/gen_rdw.py --lookup MAKE NAME` shows the first
+   registrations, type approvals, size and fuels of a model in the Dutch vehicle register (CC0).
 2. Optional: the exact spot of the OBD socket in `data/obd_sockets.csv`, outer dimensions from the maker's data
    sheet in `data/dimensions_manual.csv` (with the document and its year), engine codes in
    `data/engines/engines.csv` (`tools/gen_engines.py`).

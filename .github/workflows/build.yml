@@ -103,6 +103,8 @@ jobs:
           # the conversion and matching on recorded answers (both offline).
           python tools/gen_dimensions.py
           python tools/gen_dimensions.py --fixtures
+          # How the sizes of the Dutch vehicle register are chosen (offline).
+          python tools/gen_rdw.py --selftest
           # The copy of the catalog for the browser preview and the X-ray
           # tests: it fell behind once when the trucks came (ids shifted).
           python app/scripts/extract-catalog.py

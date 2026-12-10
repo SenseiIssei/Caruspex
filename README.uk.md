@@ -310,7 +310,7 @@ Caruspex створюється як хобі-проєкт: я працюю на
 
 ## Збірка
 
-Вимоги: стабільний набір інструментів Rust (edition 2024, Rust 1.90 або новіший), Node 26 з npm і Python 3 для
+Вимоги: стабільний набір інструментів Rust (edition 2024, Rust 1.94 або новіший), Node 26 з npm і Python 3 для
 генераторів і перевірок перекладів. У Linux потрібні системні пакети для інтерфейсу та зв'язку з адаптерами
 (назви для Debian і Ubuntu):
 
@@ -547,6 +547,6 @@ Caruspex є вільним аматорським проєктом і поста
 - Значення батареї для Hyundai Ioniq і Kona, Kia e-Niro, Nissan Leaf і Renault Zoe за OBDb (CC BY-SA 4.0, як і ці пакети), [Open Vehicle Monitoring System](https://github.com/openvehicles/Open-Vehicle-Monitoring-System-3) та [evDash](https://github.com/nickn17/evDash) (обидва MIT): [data/pids](data/pids) ([ATTRIBUTION.md](data/pids/ATTRIBUTION.md)).
 - Коди двигунів зі статей Вікіпедії, CC BY-SA 4.0 ([data/engines](data/engines), зі статтею та версією в кожному рядку).
 - Коди виробників VIN звірено з [NHTSA vPIC](https://vpic.nhtsa.dot.gov) (суспільне надбання) і [Wikidata](https://www.wikidata.org) (CC0); коди, які є лише в [списку WMI у Вікіпідручнику](https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_%28VIN_codes%29/World_Manufacturer_Identifier_%28WMI%29), поширюються за CC BY-SA 4.0 і лежать окремо в [data/wmi](data/wmi).
-- Розміри автомобілів з [Вікіданих](https://www.wikidata.org), CC0.
+- Розміри автомобілів з [Вікіданих](https://www.wikidata.org) / [RDW Open Data](https://opendata.rdw.nl), CC0.
 - Шрифти за ліцензією SIL Open Font License 1.1: JetBrains Mono ([OFL.txt](resources/fonts/OFL.txt)), Inter ([OFL-Inter.txt](resources/fonts/OFL-Inter.txt)), Plus Jakarta Sans ([OFL-PlusJakartaSans.txt](resources/fonts/OFL-PlusJakartaSans.txt)).
 <!-- /legal -->

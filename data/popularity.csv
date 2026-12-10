@@ -8,6 +8,8 @@ brand,model,generation,status,nl,uk,us,nl_last,epa_last
 total,,,,11558113,38875472,8797571,,
 Abarth,124 Spider,II,ok,9,0,0,,
 Abarth,500,I,ok,198,27251,0,2025,
+Abarth,600e,I,ok,78,93,0,2026,
+Acura,ADX,I,ok,0,0,0,,2026
 Acura,ILX,I,ok,0,0,5794,,
 Acura,Integra,II,ok,0,0,288,,
 Acura,Integra,III,ok,0,0,979,,
@@ -56,6 +58,7 @@ Alfa Romeo,Tonale,I,ok,1766,2704,25,2026,2026
 Alpina,XB7,G07,ok,26,0,0,,
 Alpine,A110,II,ok,299,1476,0,2024,
 Alpine,A290,I,ok,578,1483,0,2026,
+Alpine,A390,I,ok,47,0,0,2026,
 Alpine,A610,I,ok,5,0,0,,
 Aston Martin,DB11,I,ok,138,2417,0,2018,
 Aston Martin,DB12,I,ok,81,0,0,2024,2027
@@ -65,6 +68,7 @@ Aston Martin,DBX,I,ok,119,1704,0,2023,2027
 Aston Martin,Rapide,I,ok,65,657,0,,
 Aston Martin,V8,I,ok,0,1,0,,
 Aston Martin,V8 Vantage,I,ok,343,0,0,2008,
+Aston Martin,Valhalla,I,ok,0,6,0,,2027
 Aston Martin,Vanquish,I,ok,29,282,0,,
 Aston Martin,Vanquish,II,ok,68,892,0,,
 Aston Martin,Vantage,II,ok,87,3014,0,,2027
@@ -76,6 +80,7 @@ Audi,80,B4,ok,38,416,0,,
 Audi,A1,8X,ok,28998,158450,0,2018,
 Audi,A1,GB,ok,17364,113298,0,2026,
 Audi,A2,8Z,ok,3292,5301,0,2005,
+Audi,A2 e-tron,I,ok,30,0,0,2026,
 Audi,A3,8L,ok,2326,2944,0,2003,
 Audi,A3,8P,ok,24238,128459,420,2013,
 Audi,A3,8V,ok,46261,235812,3650,2020,
@@ -86,13 +91,14 @@ Audi,A4,B7,ok,7703,27906,1368,2008,
 Audi,A4,B8,ok,19572,106239,5630,2015,
 Audi,A4,B9,ok,21822,118666,6816,2025,2025
 Audi,A5,B10,ok,3307,10444,158,2026,2027
-Audi,A5,B8,ok,10384,71814,1624,2016,
+Audi,A5,B8,ok,10384,71804,1624,2016,
 Audi,A5,F5,ok,9881,62132,3362,2024,2024
 Audi,A6,C4,ok,70,138,0,1997,
 Audi,A6,C5,ok,2158,2244,293,2005,
-Audi,A6,C6,ok,7010,24450,1038,2011,
+Audi,A6,C6,ok,7010,24459,1038,2011,
 Audi,A6,C7,ok,11473,71215,2969,2018,
-Audi,A6,C8,ok,12990,39571,1055,2026,2027
+Audi,A6,C8,ok,11789,37282,1055,2025,2025
+Audi,A6,C9,ok,1202,2289,0,2026,2027
 Audi,A6 allroad,C5,ok,322,0,0,2007,
 Audi,A6 e-tron,C9,ok,3378,0,0,2026,2027
 Audi,A7,4G,ok,1496,12720,130,2018,
@@ -107,7 +113,8 @@ Audi,e-tron,GE,ok,15418,22551,614,2023,2025
 Audi,e-tron GT,F8,ok,1076,160,385,2026,2027
 Audi,Q2,GA,ok,18895,113896,0,2026,
 Audi,Q3,8U,ok,8738,86095,1821,2018,
-Audi,Q3,F3,ok,24502,91025,3552,2026,2027
+Audi,Q3,F3,ok,21800,86048,3552,2025,2025
+Audi,Q3,III,ok,2701,4978,0,2026,2027
 Audi,Q4 e-tron,F4,ok,22597,57419,180,2026,2026
 Audi,Q5,8R,ok,10402,58922,4778,2017,
 Audi,Q5,FY,ok,14891,77526,9102,2024,2024
@@ -116,6 +123,7 @@ Audi,Q6 e-tron,GF,ok,5693,15164,0,2026,2027
 Audi,Q7,4L,ok,1978,17367,1619,2015,
 Audi,Q7,4M,ok,7584,40561,4590,2026,2027
 Audi,Q8,4M,ok,9252,18965,1468,2026,2027
+Audi,Q9,I,ok,0,0,0,,2027
 Audi,Quattro,Ur-quattro,ok,0,47,0,,
 Audi,R8,42,ok,324,1748,0,2011,
 Audi,R8,4S,ok,186,1378,156,2017,
@@ -170,10 +178,13 @@ BMW,7er,G70,ok,1192,3164,959,2026,2027
 BMW,8er,E31,ok,276,411,0,1992,
 BMW,8er,G15,ok,978,7732,674,2021,2026
 BMW,i3,I01,ok,9255,25251,570,2022,
+BMW,i3,II,ok,333,0,0,2026,2027
 BMW,i4,G26,ok,11306,39488,823,2026,2026
 BMW,i8,I12,ok,253,2033,139,2019,
-BMW,iX,I20,ok,2975,44635,103,2026,2027
+BMW,iX,I20,ok,2975,44635,103,2026,2026
 BMW,iX3,NA5,ok,3911,482,0,2026,2027
+BMW,iX4,I,ok,0,0,0,,2027
+BMW,iX5,I,ok,0,0,0,,2027
 BMW,X1,E84,ok,4172,30710,792,2015,
 BMW,X1,F48,ok,21098,73236,2930,2022,
 BMW,X1,U11,ok,28170,25781,1267,2026,2027
@@ -188,7 +199,8 @@ BMW,X4,G02,ok,1984,12148,816,2024,2025
 BMW,X5,E53,ok,211,8412,859,,
 BMW,X5,E70,ok,1004,20770,2804,2013,
 BMW,X5,F15,ok,5398,28971,5033,2018,
-BMW,X5,G05,ok,21140,48370,5738,2026,2027
+BMW,X5,G05,ok,20502,48370,5738,2026,2026
+BMW,X5,V,ok,638,0,0,2026,2027
 BMW,X6,E71,ok,336,4636,654,2011,
 BMW,X6,F16,ok,576,7028,905,2017,
 BMW,X6,G06,ok,728,4936,1832,2025,2027
@@ -203,10 +215,13 @@ BMW,Z8,E52,ok,24,40,0,,
 Bugatti,Chiron,I,ok,0,0,0,,2024
 Buick,Century,VI,ok,0,0,5772,,
 Buick,Enclave,I,ok,49,0,17526,2008,
-Buick,Enclave,II,ok,0,0,7511,,2025
+Buick,Enclave,II,ok,0,0,7511,,2024
+Buick,Enclave,III,ok,0,0,0,,2027
 Buick,Encore,I,ok,0,2,19933,,
 Buick,Encore GX,I,ok,0,0,8160,,2027
-Buick,Envision,I,ok,0,0,8208,,
+Buick,Envision,I,ok,0,0,5777,,
+Buick,Envision,II,ok,0,0,3606,,2027
+Buick,Envista,I,ok,0,0,1621,,2026
 Buick,LaCrosse,I,ok,0,0,4225,,
 Buick,LaCrosse,II,ok,0,0,13268,,
 Buick,LaCrosse,III,ok,0,0,898,,
@@ -222,8 +237,10 @@ Buick,Rendezvous,I,ok,0,0,2470,,
 Buick,Verano,I,ok,0,0,6181,,
 BYD,Atto 2,I,ok,2250,621,0,2026,
 BYD,Atto 3,I,ok,4235,9625,0,2026,
-BYD,Dolphin,I,ok,1160,11335,0,2026,
+BYD,Dolphin,I,ok,808,11335,0,2026,
+BYD,Dolphin G,I,ok,352,0,0,2026,
 BYD,Dolphin Surf,I,ok,1154,0,0,2026,
+BYD,ETP3,I,ok,205,0,0,2025,
 BYD,Han,I,ok,42,0,0,,
 BYD,Seal,I,ok,1315,36814,0,2026,
 BYD,Seal 6,I,ok,608,486,0,2026,
@@ -232,6 +249,7 @@ BYD,Sealion 7,I,ok,664,0,0,2026,
 BYD,Tang,II,ok,200,0,0,2025,
 Cadillac,ATS,I,ok,14,0,4406,,
 Cadillac,BLS,I,ok,81,108,0,2006,
+Cadillac,Celestiq,I,ok,0,0,0,,2026
 Cadillac,CT4,I,ok,0,0,1367,,2026
 Cadillac,CT5,I,ok,0,0,1207,,2026
 Cadillac,CT6,I,ok,0,0,1562,,
@@ -242,16 +260,19 @@ Cadillac,DeVille,VII,ok,13,0,812,,
 Cadillac,DeVille,VIII,ok,5,0,3155,,
 Cadillac,DTS,I,ok,45,0,3081,,
 Cadillac,Eldorado,XII,ok,11,0,126,,
+Cadillac,ELR,I,ok,0,0,46,,
 Cadillac,Escalade,I,ok,0,0,24,,
 Cadillac,Escalade,II,ok,67,21,3056,,
 Cadillac,Escalade,III,ok,72,56,4000,2007,
 Cadillac,Escalade,IV,ok,20,16,6508,,
 Cadillac,Escalade,V,ok,0,18,5257,,2027
 Cadillac,Lyriq,I,ok,43,13,763,2025,2027
+Cadillac,Optiq,I,ok,0,0,0,,2027
 Cadillac,Seville,V,ok,123,37,732,,
 Cadillac,SRX,I,ok,113,19,1631,2008,
 Cadillac,SRX,II,ok,15,0,14338,,
 Cadillac,STS,I,ok,0,14,1611,,
+Cadillac,Vistiq,I,ok,0,0,0,,2027
 Cadillac,XLR,I,ok,0,1,37,,
 Cadillac,XT4,I,ok,0,0,2807,,2025
 Cadillac,XT5,I,ok,13,0,8598,,2026
@@ -269,6 +290,7 @@ Chevrolet,Beretta,I,ok,17,0,0,,
 Chevrolet,Blazer,II,ok,39,40,3866,,
 Chevrolet,Blazer,III,ok,0,0,13620,,2027
 Chevrolet,Blazer,S-10,ok,0,0,2873,,
+Chevrolet,Bolt,II,ok,0,0,0,,2027
 Chevrolet,Bolt EV,I,ok,24,0,3315,,
 Chevrolet,Camaro,III,ok,0,19,224,,
 Chevrolet,Camaro,IV,ok,59,147,592,,
@@ -380,16 +402,19 @@ Citroën,C3,I,ok,17401,20935,0,2009,
 Citroën,C3,II,ok,31794,90656,0,2016,
 Citroën,C3,III,ok,31085,131394,0,2024,
 Citroën,C3,IV,ok,8576,18557,0,2026,
-Citroën,C3 Aircross,I,ok,14634,1,0,2025,
+Citroën,C3 Aircross,I,ok,12873,0,0,2024,
+Citroën,C3 Aircross,II,ok,3653,1,0,2026,
 Citroën,C4,I,ok,4154,15526,0,2010,
 Citroën,C4,II,ok,6030,132172,0,2019,
-Citroën,C4,III,ok,12425,37008,0,2026,
+Citroën,C4,III,ok,11543,37008,0,2026,
 Citroën,C4 Cactus,I,ok,17628,0,0,2021,
 Citroën,C4 Picasso,I,ok,8552,0,0,2013,
 Citroën,C4 Picasso,II,ok,10930,0,0,2019,
+Citroën,C4 X,I,ok,882,0,0,2026,
 Citroën,C5,I,ok,3796,1720,0,2008,
 Citroën,C5,II,ok,4307,10376,0,2017,
-Citroën,C5 Aircross,I,ok,11451,0,0,2026,
+Citroën,C5 Aircross,I,ok,9705,0,0,2025,
+Citroën,C5 Aircross,II,ok,1746,0,0,2026,
 Citroën,C5 X,I,ok,1333,0,0,2025,
 Citroën,C6,I,ok,800,239,0,2012,
 Citroën,C8,I,ok,460,602,0,2010,
@@ -400,6 +425,7 @@ Citroën,Jumper,II,ok,9172,72472,0,2026,
 Citroën,Jumpy,I,ok,556,2483,0,2007,
 Citroën,Jumpy,II,ok,3255,18722,0,2016,
 Citroën,Jumpy,III,ok,13196,52765,0,2026,
+Citroën,Nemo,I,ok,2814,11128,0,2017,
 Citroën,Saxo,I,ok,1556,2306,0,2003,
 Citroën,Xantia,I,ok,1011,281,0,2001,
 Citroën,XM,I,ok,678,85,0,2000,
@@ -410,6 +436,7 @@ Cupra,Ateca,I,ok,136,5526,0,2024,
 Cupra,Born,I,ok,9946,26894,0,2026,
 Cupra,Formentor,I,ok,12582,52758,0,2026,
 Cupra,Leon,IV,ok,6069,15681,0,2026,
+Cupra,Raval,I,ok,2920,0,0,2026,
 Cupra,Tavascan,I,ok,2743,6980,0,2026,
 Cupra,Terramar,I,ok,3145,7508,0,2026,
 Dacia,Bigster,I,ok,3282,3189,0,2026,
@@ -454,6 +481,8 @@ Daihatsu,Terios,J1,ok,722,574,0,2005,
 Daihatsu,Terios,J2,ok,3373,2503,0,2012,
 Daihatsu,Trevis,L650,ok,1001,0,0,2009,
 Daihatsu,YRV,M2,ok,852,87,0,2006,
+Deepal,S05,I,ok,151,0,0,2026,
+Deepal,S07,I,ok,30,0,0,2026,
 Dodge,Avenger,II,ok,79,149,13897,2009,
 Dodge,Caliber,I,ok,945,634,5341,2011,
 Dodge,Caravan,III,ok,0,0,1545,,
@@ -480,13 +509,17 @@ Dodge,Ram,II,ok,482,26,14997,1999,
 Dodge,Ram,III,ok,1698,130,37653,2010,
 Dodge,Stratus,I,ok,0,0,775,,
 Dodge,Viper,III,ok,6,0,0,,
+Dongfeng,Box,I,ok,792,0,0,2026,
 DS,DS 3,I,ok,11858,94898,0,2019,
 DS,DS 3 Crossback,I,ok,2180,6002,0,2024,
 DS,DS 4,I,ok,2047,13577,0,2018,
-DS,DS 4,II,ok,1112,2431,0,2025,
+DS,DS 4,II,ok,1267,2453,0,2026,
 DS,DS 5,I,ok,1257,5067,0,2018,
 DS,DS 7,I,ok,2776,5659,0,2026,
 DS,DS 9,I,ok,130,141,0,2022,
+DS,N°7,I,ok,56,0,0,2026,
+DS,N°8,I,ok,167,15,0,2026,
+Ferrari,12Cilindri,I,ok,45,149,0,,2027
 Ferrari,296,I,ok,156,768,0,2025,2026
 Ferrari,348,I,ok,64,0,0,,
 Ferrari,360,I,ok,219,446,0,2004,
@@ -497,12 +530,14 @@ Ferrari,550,I,ok,30,0,0,,
 Ferrari,575M,I,ok,0,72,0,,
 Ferrari,599,I,ok,129,199,0,2008,
 Ferrari,812,I,ok,236,759,0,2023,2024
+Ferrari,Amalfi,I,ok,10,0,0,,2027
 Ferrari,California,I,ok,255,1138,0,2015,
 Ferrari,F12,I,ok,99,280,0,2013,
 Ferrari,F355,I,ok,62,0,0,1998,
 Ferrari,F40,I,ok,7,0,0,,
 Ferrari,F430,I,ok,17,638,0,,
 Ferrari,F8,I,ok,82,460,0,,
+Ferrari,F80,I,ok,0,0,0,,2027
 Ferrari,FF,I,ok,107,180,0,,
 Ferrari,Portofino,I,ok,128,763,0,2020,
 Ferrari,Purosangue,I,ok,85,375,0,2026,2027
@@ -542,6 +577,7 @@ Fiat,Punto,I,ok,368,199,0,1999,
 Fiat,Punto,II,ok,21440,29479,0,2010,
 Fiat,Scudo,I,ok,564,1912,0,2007,
 Fiat,Scudo,II,ok,2200,3729,0,2016,
+Fiat,Scudo,III,ok,2927,4737,0,2026,
 Fiat,Sedici,I,ok,1736,784,0,2013,
 Fiat,Seicento,I,ok,2805,849,0,2006,
 Fiat,Stilo,I,ok,813,431,0,2007,
@@ -550,6 +586,7 @@ Fiat,Tipo,I,ok,142,29,0,,
 Fiat,Tipo,II,ok,2290,12935,0,2023,
 Fiat,Ulysse,I,ok,7,24,0,,
 Fiat,Ulysse,II,ok,34,60,0,,
+Fiat,Ulysse,III,ok,437,1,0,2023,
 Fiat,Uno,I,ok,83,60,0,,
 Fisker,Karma,I,ok,75,0,0,2012,
 Fisker,Ocean,I,ok,97,282,0,2024,2024
@@ -565,8 +602,9 @@ Ford,Crown Victoria,I,ok,0,2,178,,
 Ford,Crown Victoria,II,ok,0,61,5559,,
 Ford,E-Series,IV,ok,5,0,0,,
 Ford,EcoSport,B515,ok,13168,111104,8706,2023,
-Ford,Edge,I,ok,63,1,32094,2008,
-Ford,Edge,II,ok,131,8529,21305,2018,
+Ford,Edge,I,ok,63,1,29181,2008,
+Ford,Edge,II,ok,121,8529,0,2018,
+Ford,Edge,II (USA),ok,10,0,28550,,2024
 Ford,Escape,I,ok,55,122,8149,,
 Ford,Escape,II,ok,16,0,25194,,
 Ford,Escape,III,ok,0,0,58244,,
@@ -582,11 +620,13 @@ Ford,Expedition,U43,ok,0,0,4261,,
 Ford,Expedition,U553,ok,0,0,11868,,2027
 Ford,Explorer,EV,ok,6527,16634,0,2026,
 Ford,Explorer,I,ok,5,0,191,,
-Ford,Explorer,II,ok,78,161,4871,,
-Ford,Explorer,III,ok,80,4,11114,,
-Ford,Explorer,IV,ok,114,3,8508,2007,
+Ford,Explorer,II,ok,78,161,3662,,
+Ford,Explorer,III,ok,80,4,6908,,
+Ford,Explorer,IV,ok,114,3,6736,2007,
 Ford,Explorer,V,ok,95,1,60913,,
 Ford,Explorer,VI,ok,1119,0,32576,2023,2027
+Ford,Explorer Sport Trac,I,ok,0,0,5415,,
+Ford,Explorer Sport Trac,II,ok,0,0,1772,,
 Ford,F-150,IX,ok,0,3,6035,,
 Ford,F-150,VIII,ok,0,0,396,,
 Ford,F-150,X,ok,109,46,33286,,
@@ -654,8 +694,9 @@ Ford,Taurus,I,ok,0,1,0,,
 Ford,Taurus,II,ok,0,0,158,,
 Ford,Taurus,III,ok,0,0,661,,
 Ford,Taurus,IV,ok,0,1,13366,,
-Ford,Taurus,V,ok,0,1,2850,,
+Ford,Taurus,V,ok,0,1,2388,,
 Ford,Taurus,VI,ok,0,6,18570,,
+Ford,Taurus X,I,ok,0,0,463,,
 Ford,Tempo,I,ok,0,0,48,,
 Ford,Thunderbird,X,ok,51,1,258,,
 Ford,Thunderbird,XI,ok,57,17,662,,
@@ -666,12 +707,16 @@ Ford,Transit,Mk8,ok,29004,307790,33205,2026,
 Ford,Transit Connect,I,ok,4834,38338,1744,2013,
 Ford,Transit Connect,II,ok,22364,109252,6304,2022,
 Ford,Transit Connect,III,ok,6690,38318,773,2026,
-Ford,Transit Courier,I,ok,8319,34022,0,2024,
+Ford,Transit Courier,I,ok,6524,31691,0,2023,
+Ford,Transit Courier,II,ok,2985,2548,0,2026,
 Ford,Transit Custom,I,ok,50809,402376,0,2023,
 Ford,Transit Custom,II,ok,23481,121198,0,2026,
 Ford,Windstar,I,ok,0,0,57,,
 Ford,Windstar,II,ok,35,0,890,,
-Geely,EX5,I,ok,6,0,0,,
+Geely,E2,I,ok,243,0,0,2026,
+Geely,EX5,I,ok,409,0,0,2026,
+Geely,Monjaro EM-i,I,ok,23,0,0,,
+Geely,Starray EM-i,I,ok,874,0,0,2026,
 Genesis,G70,IK,ok,0,246,2857,,2027
 Genesis,G80,DH,ok,0,0,1003,,
 Genesis,G80,RG3,ok,9,235,964,,2027
@@ -681,9 +726,11 @@ Genesis,GV60,JW1,ok,88,2358,400,2026,2027
 Genesis,GV70,JK1,ok,71,1496,2421,2026,2027
 Genesis,GV80,JX1,ok,0,288,1007,,2027
 GMC,Acadia,I,ok,0,0,19665,,
-GMC,Acadia,II,ok,0,0,21110,,2024
+GMC,Acadia,II,ok,0,0,20817,,
+GMC,Acadia,III,ok,0,0,293,,2027
 GMC,Canyon,I,ok,0,0,2039,,
-GMC,Canyon,II,ok,0,0,7208,,
+GMC,Canyon,II,ok,0,0,6133,,
+GMC,Canyon,III,ok,0,0,1214,,2027
 GMC,Envoy,II,ok,0,0,7180,,
 GMC,Hummer EV,I,ok,0,0,47,,2025
 GMC,Jimmy,II,ok,0,0,716,,
@@ -694,7 +741,8 @@ GMC,Sierra,GMT900,ok,0,0,25581,,
 GMC,Sierra,K2XX,ok,0,0,30848,,
 GMC,Sierra,T1XX,ok,10,0,28788,,2027
 GMC,Terrain,I,ok,0,0,22097,,
-GMC,Terrain,II,ok,0,0,19488,,2025
+GMC,Terrain,II,ok,0,0,19488,,2024
+GMC,Terrain,III,ok,0,0,0,,2027
 GMC,Yukon,GMT400,ok,0,0,486,,
 GMC,Yukon,GMT800,ok,0,0,11266,,
 GMC,Yukon,GMT900,ok,0,0,14989,,
@@ -705,7 +753,7 @@ Honda,Accord,IX,ok,0,6,78506,,
 Honda,Accord,V,ok,60,176,4902,1998,
 Honda,Accord,VI,ok,396,1370,13065,2001,
 Honda,Accord,VII,ok,1208,10848,59865,2008,
-Honda,Accord,VIII,ok,1116,8340,36555,2013,
+Honda,Accord,VIII,ok,1116,8340,36117,2013,
 Honda,Accord,X,ok,0,17,52197,,
 Honda,Accord,XI,ok,0,14,16240,,2026
 Honda,Civic,IV,ok,432,192,125,1991,
@@ -716,12 +764,15 @@ Honda,Civic,VII,ok,2690,26592,18595,2005,
 Honda,Civic,VIII,ok,9512,84074,52776,2011,
 Honda,Civic,X,ok,2378,62936,68657,2021,
 Honda,Civic,XI,ok,888,10876,28938,2026,2027
+Honda,Clarity,I,ok,0,0,801,,
 Honda,CR-V,I,ok,434,1353,3981,2001,
 Honda,CR-V,II,ok,1494,20394,12895,2006,
 Honda,CR-V,III,ok,2848,51622,27238,2012,
 Honda,CR-V,IV,ok,2102,66970,43015,2017,
 Honda,CR-V,V,ok,1758,44302,49833,2022,
 Honda,CR-V,VI,ok,1016,13704,19796,2026,2027
+Honda,CR-Z,I,ok,574,3567,1115,2013,
+Honda,Crosstour,I,ok,0,0,2316,,
 Honda,CRX,II,ok,76,38,0,1992,
 Honda,CRX,III,ok,426,62,243,1998,
 Honda,e,ZC7,ok,331,7775,0,2022,
@@ -747,7 +798,8 @@ Honda,Odyssey,RL1,ok,0,19,5167,,
 Honda,Odyssey,RL3,ok,61,84,18158,,
 Honda,Odyssey,RL5,ok,20,138,27586,,
 Honda,Odyssey,RL6,ok,0,50,16364,,2027
-Honda,Passport,III,ok,0,0,5177,,2027
+Honda,Passport,III,ok,0,0,5177,,2025
+Honda,Passport,IV,ok,0,0,0,,2027
 Honda,Pilot,I,ok,0,0,17813,,
 Honda,Pilot,II,ok,0,0,24430,,
 Honda,Pilot,III,ok,0,0,27509,,
@@ -756,6 +808,7 @@ Honda,Prelude,III,ok,12,44,0,,
 Honda,Prelude,IV,ok,142,124,0,1993,
 Honda,Prelude,V,ok,249,458,436,1999,
 Honda,Prelude,VI,ok,42,0,0,2026,2027
+Honda,Prologue,I,ok,0,0,46,,2026
 Honda,Ridgeline,I,ok,0,0,6764,,
 Honda,Ridgeline,II,ok,0,0,6843,,2026
 Honda,S2000,AP1,ok,687,3075,305,2008,
@@ -764,8 +817,10 @@ Honda,ZR-V,I,ok,341,6596,0,2026,
 Hummer,H1,I,ok,0,2,0,,
 Hummer,H2,I,ok,119,35,1337,,
 Hummer,H3,I,ok,108,72,2384,2006,
+Hyundai,Accent,IV,ok,12,1,13522,,
 Hyundai,Accent,LC,ok,582,598,357,2005,
-Hyundai,Accent,MC,ok,1162,498,9462,2010,
+Hyundai,Accent,MC,ok,1158,498,5446,2010,
+Hyundai,Accent,V,ok,0,0,4828,,
 Hyundai,Accent,X3,ok,0,80,63,,
 Hyundai,Atos,MX,ok,12523,0,0,2008,
 Hyundai,Bayon,BC3,ok,4751,22430,0,2026,
@@ -778,9 +833,13 @@ Hyundai,Elantra,J1,ok,32,2,0,,
 Hyundai,Elantra,J2,ok,88,44,0,,
 Hyundai,Elantra,MD,ok,0,0,29405,,
 Hyundai,Elantra,XD,ok,128,74,1970,2006,
+Hyundai,Equus,I,ok,0,0,309,,
 Hyundai,Excel,X2,ok,90,2,0,,
 Hyundai,Galloper,I,ok,6,0,0,,
-Hyundai,Genesis Coupe,BK,ok,75,37,7558,2011,
+Hyundai,Genesis,I,ok,0,3,3312,,
+Hyundai,Genesis,II,ok,0,34,2122,,
+Hyundai,Genesis Coupe,BK,ok,38,0,1062,2011,
+Hyundai,Genesis Coupe,I,ok,38,0,1062,2011,
 Hyundai,Getz,TB,ok,12662,14947,0,2010,
 Hyundai,Grandeur,TG,ok,63,11,2177,,
 Hyundai,H-1,A1,ok,628,0,0,2006,
@@ -797,6 +856,7 @@ Hyundai,i30,PD,ok,6156,22547,0,2026,
 Hyundai,i40,VF,ok,2060,20081,0,2017,
 Hyundai,Inster,AX1,ok,7402,3428,0,2026,
 Hyundai,Ioniq,AE,ok,7188,54811,1910,2022,
+Hyundai,Ioniq 3,I,ok,195,0,0,2026,
 Hyundai,Ioniq 5,NE,ok,9797,2507,1643,2026,2027
 Hyundai,Ioniq 6,CE,ok,2251,0,833,2026,2027
 Hyundai,Ioniq 9,I,ok,293,353,0,2026,2027
@@ -805,7 +865,9 @@ Hyundai,ix35,LM,ok,13691,51412,6483,2016,
 Hyundai,Kona,OS,ok,32946,66750,10483,2023,
 Hyundai,Kona,SX2,ok,20046,46998,3325,2026,2027
 Hyundai,Matrix,FC,ok,4873,2415,0,2011,
-Hyundai,Palisade,LX2,ok,0,0,13406,,2026
+Hyundai,Nexo,I,ok,408,17,0,2022,2027
+Hyundai,Palisade,II,ok,0,0,0,,2027
+Hyundai,Palisade,LX2,ok,0,0,13406,,2025
 Hyundai,Santa Cruz,NX4a,ok,0,0,2252,,2027
 Hyundai,Santa Fe,CM,ok,1781,9040,12332,2012,
 Hyundai,Santa Fe,DM,ok,468,16418,22803,2016,
@@ -826,6 +888,8 @@ Hyundai,Tucson,JM,ok,8811,3077,5230,2010,
 Hyundai,Tucson,NX4,ok,24331,144238,23586,2026,2026
 Hyundai,Tucson,TL,ok,10068,109110,18436,2020,
 Hyundai,Veloster,FS,ok,496,2288,6609,2013,
+Hyundai,Venue,I,ok,0,0,4385,,2027
+Hyundai,Veracruz,I,ok,0,0,740,,
 Hyundai,XG,XG,ok,22,23,27,,
 INEOS,Grenadier,I,ok,59,2825,131,2024,2026
 Infiniti,EX,J50,ok,25,166,3062,,
@@ -843,9 +907,11 @@ Infiniti,Q45,Y33,ok,0,0,167,,
 Infiniti,Q50,V37,ok,110,2261,12643,2016,2024
 Infiniti,Q60,CV37,ok,16,159,1870,,
 Infiniti,QX50,J55,ok,0,0,2378,,2025
+Infiniti,QX55,I,ok,0,0,963,,2025
 Infiniti,QX56,JA60,ok,0,0,1740,,
 Infiniti,QX60,L50,ok,0,0,13187,,
 Infiniti,QX60,L51,ok,0,0,1264,,2027
+Infiniti,QX65,I,ok,0,0,0,,2027
 Infiniti,QX80,Z62,ok,0,0,8540,,2024
 Infiniti,QX80,Z63,ok,0,0,0,,2027
 Isuzu,Ascender,I,ok,0,0,484,,
@@ -880,22 +946,27 @@ Jeep,Avenger,I,ok,7646,16006,0,2026,
 Jeep,Cherokee,KJ,ok,778,3525,11497,2007,
 Jeep,Cherokee,KK,ok,105,1330,4624,2008,
 Jeep,Cherokee,KL,ok,233,5078,49043,2016,
+Jeep,Cherokee,VI,ok,0,0,0,,2026
 Jeep,Cherokee,XJ,ok,1099,1395,6731,2001,
 Jeep,Commander,XK,ok,149,476,2762,2007,
+Jeep,Compass,III,ok,735,214,35,2026,2027
 Jeep,Compass,MK,ok,1541,3294,28015,2015,
-Jeep,Compass,MP,ok,9265,12740,30132,2026,2027
+Jeep,Compass,MP,ok,8530,12526,30097,2026,2027
 Jeep,Gladiator,JT,ok,37,0,9572,,2027
 Jeep,Grand Cherokee,WJ,ok,586,1108,8395,2004,
 Jeep,Grand Cherokee,WK,ok,525,1462,9473,2010,
 Jeep,Grand Cherokee,WK2,ok,1135,6679,55877,2020,
 Jeep,Grand Cherokee,WL,ok,164,182,17507,2025,2027
 Jeep,Grand Cherokee,ZJ,ok,306,164,1680,1998,
+Jeep,Recon,I,ok,0,0,0,,2026
 Jeep,Renegade,BU,ok,6613,28761,16206,2025,
 Jeep,Wagoneer,WS,ok,0,0,6230,,2027
 Jeep,Wrangler,JK,ok,1185,2657,44882,2016,
 Jeep,Wrangler,JL,ok,1552,3097,29791,2026,2027
 Jeep,Wrangler,TJ,ok,780,1559,7248,2006,
 Jeep,Wrangler,YJ,ok,456,217,529,1992,
+Kia,Cadenza,I,ok,0,0,903,,
+Kia,Cadenza,II,ok,0,0,494,,
 Kia,Carens,FC,ok,411,242,0,2006,
 Kia,Carens,RP,ok,1734,9791,0,2018,
 Kia,Carens,UN,ok,2142,2780,821,2013,
@@ -908,6 +979,7 @@ Kia,Cee'd,JD,ok,11284,53462,0,2018,
 Kia,Ceed,CD,ok,33096,59994,0,2026,
 Kia,Cerato,LD,ok,1000,435,4481,2008,
 Kia,Cerato,TD,ok,20,0,7553,2008,
+Kia,EV2,I,ok,3630,0,0,2026,
 Kia,EV3,SV1,ok,17196,11931,0,2026,2027
 Kia,EV4,I,ok,2429,830,0,2026,
 Kia,EV5,I,ok,4906,275,0,2026,
@@ -915,6 +987,7 @@ Kia,EV6,CV,ok,12376,19390,1178,2026,2027
 Kia,EV9,MV,ok,2599,4964,263,2026,2027
 Kia,Forte,BD,ok,0,0,38743,,2024
 Kia,Forte,YD,ok,0,0,21760,,
+Kia,K4,I,ok,446,0,443,2026,2027
 Kia,K5,DL3,ok,5,0,13914,,2027
 Kia,Magentis,MG,ok,130,296,3328,2006,
 Kia,Magentis,MS,ok,42,62,350,2005,
@@ -927,10 +1000,13 @@ Kia,Picanto,JA,ok,81966,106655,0,2026,
 Kia,Picanto,SA,ok,29344,38182,0,2011,
 Kia,Picanto,TA,ok,59574,75250,0,2017,
 Kia,Pride,DA,ok,58,9,0,2000,
+Kia,PV5,I,ok,2475,82,0,2026,
 Kia,Rio,DC,ok,1079,482,323,2005,
 Kia,Rio,JB,ok,4529,15018,3729,2011,
 Kia,Rio,UB,ok,24684,54750,6772,2017,
 Kia,Rio,YB,ok,8231,28486,8369,2023,
+Kia,Seltos,I,ok,110,0,10111,2026,2026
+Kia,Seltos,II,ok,110,0,0,2026,2027
 Kia,Sephia,FA,ok,8,0,0,,
 Kia,Shuma,FB,ok,14,17,0,,
 Kia,Sorento,BL,ok,1468,3412,3549,2009,
@@ -947,7 +1023,8 @@ Kia,Sportage,QL,ok,6603,151840,16314,2021,
 Kia,Sportage,SL,ok,16775,95124,7561,2016,
 Kia,Stinger,CK,ok,85,46,2495,2018,
 Kia,Stonic,YB,ok,24242,55122,0,2026,
-Kia,Telluride,ON,ok,0,0,13356,,2027
+Kia,Telluride,II,ok,0,0,0,,2027
+Kia,Telluride,ON,ok,0,0,13356,,2025
 Kia,Venga,YN,ok,18416,45805,0,2019,
 Kia,XCeed,CD,ok,6536,41197,0,2025,
 Lada,2105,Klassik,ok,67,0,0,,
@@ -959,6 +1036,7 @@ Lamborghini,Gallardo,I,ok,89,320,0,,
 Lamborghini,Huracán,I,ok,140,1085,55,2018,2024
 Lamborghini,Murciélago,I,ok,17,55,0,,
 Lamborghini,Revuelto,I,ok,24,153,0,,2026
+Lamborghini,Temerario,I,ok,14,13,0,,2027
 Lamborghini,Urus,I,ok,298,2180,131,2026,2027
 Lancia,Dedra,I,ok,25,2,0,,
 Lancia,Delta,I,ok,106,107,0,1990,
@@ -996,15 +1074,18 @@ Land Rover,Range Rover Sport,L320,ok,1412,32204,1541,2013,
 Land Rover,Range Rover Sport,L461,ok,5270,36112,901,2026,2027
 Land Rover,Range Rover Sport,L494,ok,5034,78734,2110,2022,
 Land Rover,Range Rover Velar,L560,ok,3931,47799,1256,2026,2026
+Leapmotor,B03X,I,ok,232,0,0,2026,
+Leapmotor,B05,I,ok,374,0,0,2026,
 Leapmotor,B10,I,ok,2095,253,0,2026,
 Leapmotor,C10,I,ok,1223,2871,0,2026,
 Leapmotor,T03,I,ok,2021,1095,0,2026,
 Lexus,CT,A10,ok,7965,29943,2566,2021,
+Lexus,ES,VIII,ok,34,0,0,2026,2027
 Lexus,ES,XV20,ok,0,0,1993,,
 Lexus,ES,XV30,ok,0,0,5736,,
 Lexus,ES,XV40,ok,0,0,11352,,
 Lexus,ES,XV60,ok,10,1,10811,,
-Lexus,ES,XZ10,ok,782,6441,6444,2026,2027
+Lexus,ES,XZ10,ok,748,6441,6444,2026,2026
 Lexus,GS,L10,ok,584,3136,3991,2017,
 Lexus,GS,S140,ok,14,71,0,,
 Lexus,GS,S160,ok,321,1066,987,2005,
@@ -1027,6 +1108,7 @@ Lexus,LX,J200,ok,0,0,1174,,
 Lexus,LX,J300,ok,0,0,65,,2027
 Lexus,NX,AZ10,ok,2907,25560,9752,2021,
 Lexus,NX,AZ20,ok,1661,18366,4647,2026,2026
+Lexus,RC,I,ok,258,2312,1604,2020,2025
 Lexus,RX,AL10,ok,1782,10788,11044,2015,
 Lexus,RX,AL20,ok,1212,12316,17000,2022,
 Lexus,RX,ALA10,ok,618,5508,7021,2026,2027
@@ -1034,6 +1116,8 @@ Lexus,RX,XU10,ok,159,563,1970,2003,
 Lexus,RX,XU30,ok,1347,9735,8496,2009,
 Lexus,RZ,I,ok,610,3915,0,2026,2026
 Lexus,SC,Z40,ok,285,1372,1219,2005,
+Lexus,TX,I,ok,0,0,1122,,2027
+Lexus,TZ,I,ok,0,0,0,,2027
 Lexus,UX,ZA10,ok,2741,25281,2079,2026,2026
 Lincoln,Aviator,II,ok,0,0,2492,,2027
 Lincoln,Continental,IX,ok,12,0,745,,
@@ -1043,7 +1127,8 @@ Lincoln,LS,I,ok,0,0,1505,,
 Lincoln,MKX,I,ok,0,0,5167,,
 Lincoln,MKZ,I,ok,0,0,4618,,
 Lincoln,MKZ,II,ok,0,0,6725,,
-Lincoln,Nautilus,I,ok,0,0,4596,,2024
+Lincoln,Nautilus,I,ok,0,0,4466,,
+Lincoln,Nautilus,II,ok,0,0,130,,2026
 Lincoln,Navigator,I,ok,11,0,849,,
 Lincoln,Navigator,II,ok,18,0,1397,,
 Lincoln,Navigator,III,ok,12,0,1973,,
@@ -1073,7 +1158,7 @@ Maserati,GranTurismo,I,ok,366,1970,26,2011,
 Maserati,GranTurismo,II,ok,0,96,0,,2027
 Maserati,Grecale,I,ok,134,1275,127,,2027
 Maserati,Levante,I,ok,257,3068,680,2017,2024
-Maserati,MC20,I,ok,20,89,130,,2025
+Maserati,MC20,I,ok,20,89,130,,2027
 Maserati,Quattroporte,IV,ok,80,15,0,,
 Maserati,Quattroporte,V,ok,576,461,130,2009,
 Maserati,Quattroporte,VI,ok,146,575,0,,2024
@@ -1107,11 +1192,14 @@ Mazda,626,GF,ok,614,152,0,2002,
 Mazda,6e,I,ok,1367,0,0,2026,
 Mazda,CX-3,DK,ok,18225,24809,1748,2022,
 Mazda,CX-30,DM,ok,13247,38610,6710,2026,2026
+Mazda,CX-5,III,ok,508,0,0,2026,2027
 Mazda,CX-5,KE,ok,23222,28764,12403,2017,
-Mazda,CX-5,KF,ok,28852,66114,26986,2026,2027
+Mazda,CX-5,KF,ok,28343,66114,26986,2026,2026
 Mazda,CX-50,I,ok,0,0,3334,,2026
 Mazda,CX-60,KH,ok,5224,9526,0,2026,
+Mazda,CX-6e,I,ok,876,0,0,2026,
 Mazda,CX-7,ER,ok,257,822,3764,2009,
+Mazda,CX-70,I,ok,0,0,74,,2026
 Mazda,CX-80,KL,ok,613,804,0,2026,
 Mazda,CX-9,TB,ok,199,0,7020,2010,
 Mazda,CX-9,TC,ok,6,0,5239,,
@@ -1163,6 +1251,7 @@ Mercedes-Benz,CL,C216,ok,250,1148,0,2007,
 Mercedes-Benz,CLA,C117,ok,12998,39212,3852,2019,
 Mercedes-Benz,CLA,C118,ok,16505,64278,1041,2026,2027
 Mercedes-Benz,CLA,C178,ok,2478,6994,113,2026,2027
+Mercedes-Benz,CLE,C236,ok,717,3025,184,2026,2027
 Mercedes-Benz,CLK,C208,ok,2382,3237,537,2003,
 Mercedes-Benz,CLK,C209,ok,2238,16624,847,2009,
 Mercedes-Benz,CLS,C218,ok,1143,12986,602,2018,
@@ -1186,7 +1275,8 @@ Mercedes-Benz,GL,X164,ok,495,1095,1957,2008,
 Mercedes-Benz,GL,X166,ok,476,3131,3766,2018,
 Mercedes-Benz,GLA,H247,ok,8786,42088,1263,2026,2027
 Mercedes-Benz,GLA,X156,ok,9565,70906,4126,2020,
-Mercedes-Benz,GLB,X247,ok,3939,22654,1533,2026,2027
+Mercedes-Benz,GLB,II,ok,468,0,0,2026,2027
+Mercedes-Benz,GLB,X247,ok,3472,22654,1533,2026,2026
 Mercedes-Benz,GLC,X253,ok,16518,74896,9146,2022,
 Mercedes-Benz,GLC,X254,ok,9842,23870,2227,2026,2027
 Mercedes-Benz,GLE,V167,ok,8359,24072,6455,2026,2027
@@ -1229,18 +1319,23 @@ Mercury,Sable,III,ok,0,0,220,,
 Mercury,Sable,IV,ok,0,0,1465,,
 Mercury,Villager,I,ok,0,0,24,,
 MG,Cyberster,I,ok,79,574,0,2026,
-MG,HS,I,ok,2552,111631,0,2026,
+MG,HS,I,ok,1380,68101,0,2024,
+MG,HS,II,ok,1172,43530,0,2026,
 MG,Marvel R,I,ok,599,0,0,2024,
 MG,MG3,I,ok,240,32638,0,2024,
 MG,MG3,II,ok,1754,17018,0,2026,
-MG,MG4,I,ok,5990,47060,0,2026,
+MG,MG4,I,ok,5439,47060,0,2026,
+MG,MG4 EV Urban,I,ok,551,0,0,2026,
 MG,MG5,I,ok,2946,15273,0,2025,
 MG,MGF,I,ok,1407,3063,0,2002,
 MG,S5,I,ok,434,0,0,2026,
+MG,S6,I,ok,227,0,0,2026,
+MG,S9,I,ok,206,0,0,2026,
 MG,TF,I,ok,845,5759,0,2006,
 MG,ZR,I,ok,123,1376,0,2005,
 MG,ZS,I,ok,85,814,0,,
-MG,ZS,II,ok,9147,126741,0,2026,
+MG,ZS,II,ok,7424,91746,0,2024,
+MG,ZS,III,ok,1723,34995,0,2026,
 MG,ZT,I,ok,136,1555,0,2004,
 Mini,Aceman,J05,ok,3505,7023,0,2026,
 Mini,Clubman,F54,ok,12064,42331,653,2024,2024
@@ -1266,12 +1361,15 @@ Mitsubishi,Eclipse,D20,ok,22,1,0,,
 Mitsubishi,Eclipse,D30,ok,85,4,130,1997,
 Mitsubishi,Eclipse,D50,ok,17,3,159,,
 Mitsubishi,Eclipse,DK,ok,17,1,2870,,
-Mitsubishi,Eclipse Cross,GK,ok,9348,0,5053,2026,2026
+Mitsubishi,Eclipse Cross,GK,ok,9003,0,5053,2026,2026
+Mitsubishi,Eclipse Cross,II,ok,345,0,0,2026,2026
+Mitsubishi,Eclipse Sportback,I,ok,0,0,0,,2027
 Mitsubishi,Endeavor,I,ok,0,0,2399,,
 Mitsubishi,Galant,DJ,ok,0,1,3088,,
 Mitsubishi,Galant,E30,ok,42,7,0,,
 Mitsubishi,Galant,E50,ok,48,2,0,,
 Mitsubishi,Galant,EA0,ok,262,125,626,2003,
+Mitsubishi,Grandis,II,ok,555,0,0,2026,
 Mitsubishi,Grandis,NA0,ok,1751,697,0,2011,
 Mitsubishi,i-MiEV,HA,ok,110,154,0,2013,
 Mitsubishi,L200,K74,ok,152,6853,0,,
@@ -1282,13 +1380,14 @@ Mitsubishi,Lancer,CY,ok,2124,3748,5343,2016,
 Mitsubishi,Lancer Evolution,IV-VI,ok,5,0,0,,
 Mitsubishi,Lancer Evolution,VII-IX,ok,40,0,124,,
 Mitsubishi,Lancer Evolution,X,ok,52,0,0,,
+Mitsubishi,Montero Sport,I,ok,0,0,818,,
 Mitsubishi,Outlander,CU,ok,1081,230,242,2006,
 Mitsubishi,Outlander,CW,ok,5335,5182,1403,2012,
 Mitsubishi,Outlander,GF,ok,26456,62665,10827,2021,
 Mitsubishi,Outlander,GN,ok,2524,1048,6383,2026,2027
 Mitsubishi,Pajero,L040,ok,5,24,0,,
 Mitsubishi,Pajero,V20,ok,90,789,221,,
-Mitsubishi,Pajero,V60,ok,774,7748,818,2006,
+Mitsubishi,Pajero,V60,ok,774,7748,0,2006,
 Mitsubishi,Pajero,V80,ok,821,17419,0,2017,
 Mitsubishi,Pajero Pinin,H60,ok,276,0,0,2003,
 Mitsubishi,Sigma,F16,ok,20,2,0,,
@@ -1302,6 +1401,7 @@ NIO,ES6,I,ok,117,0,0,2025,
 NIO,ES7,I,ok,76,0,0,2023,
 NIO,ET5,I,ok,318,0,0,2025,
 NIO,ET7,I,ok,300,0,0,2025,
+NIO,Firefly,I,ok,159,0,0,2026,
 Nissan,300ZX,Z32,ok,82,0,0,,
 Nissan,350Z,Z33,ok,806,0,2495,2008,
 Nissan,370Z,Z34,ok,216,0,2672,2010,
@@ -1314,16 +1414,21 @@ Nissan,Altima,L32,ok,0,0,41199,,
 Nissan,Altima,L33,ok,0,0,95345,,
 Nissan,Altima,L34,ok,0,0,42256,,2027
 Nissan,Ariya,FE0,ok,2264,13813,1106,2026,2026
+Nissan,Armada,III,ok,0,0,0,,2027
 Nissan,Armada,TA60,ok,0,0,7046,,
-Nissan,Armada,Y62,ok,0,0,5655,,2025
+Nissan,Armada,Y62,ok,0,0,5655,,2024
 Nissan,Bluebird,T12,ok,20,56,0,,
 Nissan,Cube,Z12,ok,229,1044,1600,2011,
 Nissan,Frontier,D40,ok,0,0,23229,,
 Nissan,Frontier,D41,ok,0,0,5746,,2027
 Nissan,GT-R,R35,ok,181,1795,421,2011,2024
 Nissan,Interstar,I,ok,193,639,0,,
+Nissan,Interstar,II,ok,478,5222,0,2024,
+Nissan,Interstar,III,ok,191,2229,0,2026,
 Nissan,Juke,F15,ok,12587,254384,5780,2019,
 Nissan,Juke,F16,ok,10445,158474,0,2026,
+Nissan,Kicks,I,ok,0,0,18203,,2025
+Nissan,Kicks,II,ok,0,0,63,,2027
 Nissan,Leaf,ZE0,ok,1750,14784,1138,2017,
 Nissan,Leaf,ZE1,ok,10219,46091,1665,2025,2025
 Nissan,Leaf,ZE2,ok,398,39,165,2026,2026
@@ -1338,15 +1443,18 @@ Nissan,Micra,K12,ok,14294,83674,0,2010,
 Nissan,Micra,K13,ok,10072,79502,0,2017,
 Nissan,Micra,K14,ok,15844,48102,0,2023,
 Nissan,Micra,K15,ok,700,2,0,2026,
+Nissan,Murano,IV,ok,0,0,0,,2027
 Nissan,Murano,Z50,ok,391,305,3780,2008,
 Nissan,Murano,Z51,ok,163,258,11916,2009,
-Nissan,Murano,Z52,ok,0,4,19582,,2025
+Nissan,Murano,Z52,ok,0,4,19582,,2024
 Nissan,Navara,D22,ok,12,1365,5558,,
 Nissan,Navara,D23,ok,686,46212,0,2021,
 Nissan,Navara,D40,ok,882,19690,0,2015,
 Nissan,Note,E11,ok,14722,83144,0,2013,
 Nissan,Note,E12,ok,9574,57302,0,2017,
 Nissan,NV200,M20,ok,5933,29057,5857,2022,
+Nissan,NV300,I,ok,1255,3164,0,2021,
+Nissan,NV400,I,ok,965,7535,0,2021,
 Nissan,Pathfinder,R50,ok,0,0,2542,,
 Nissan,Pathfinder,R51,ok,156,3408,8427,2007,
 Nissan,Pathfinder,R52,ok,12,502,20638,,
@@ -1356,6 +1464,7 @@ Nissan,Patrol,Y61,ok,876,528,0,2008,
 Nissan,Patrol,Y62,ok,8,1,0,,
 Nissan,Pixo,UA0,ok,11554,10283,0,2014,
 Nissan,Primastar,I,ok,1395,7621,0,2015,
+Nissan,Primastar,II,ok,1518,10141,0,2024,
 Nissan,Primera,P10,ok,268,64,0,,
 Nissan,Primera,P11,ok,581,604,0,2002,
 Nissan,Primera,P12,ok,1104,1422,0,2008,
@@ -1398,6 +1507,7 @@ Oldsmobile,Eighty-Eight,VIII,ok,0,0,344,,
 Oldsmobile,Intrigue,I,ok,0,0,353,,
 Oldsmobile,Silhouette,II,ok,0,0,289,,
 Omoda,5,I,ok,903,20210,0,2026,
+Omoda,9,I,ok,685,2920,0,2026,
 Opel,Adam,I,ok,11258,55548,0,2019,
 Opel,Agila,A,ok,14997,5713,0,2007,
 Opel,Agila,B,ok,27825,26235,0,2015,
@@ -1494,6 +1604,7 @@ Peugeot,605,I,ok,66,2,0,,
 Peugeot,607,I,ok,456,128,0,2007,
 Peugeot,806,I,ok,42,66,0,,
 Peugeot,807,I,ok,593,600,0,2010,
+Peugeot,Bipper,I,ok,3380,15555,0,2018,
 Peugeot,Boxer,I,ok,607,12969,0,2004,
 Peugeot,Boxer,II,ok,14692,90589,0,2026,
 Peugeot,Expert,I,ok,970,2802,0,2007,
@@ -1512,6 +1623,7 @@ Polestar,Polestar 1,I,ok,32,1,0,,
 Polestar,Polestar 2,I,ok,15014,34687,0,2026,2025
 Polestar,Polestar 3,I,ok,462,2528,0,2026,2026
 Polestar,Polestar 4,I,ok,2110,10967,0,2026,2026
+Polestar,Polestar 5,I,ok,16,0,0,,
 Pontiac,Aztek,I,ok,0,0,235,,
 Pontiac,Bonneville,IX,ok,0,1,1357,,
 Pontiac,Firebird,III,ok,43,16,0,,
@@ -1547,6 +1659,7 @@ Porsche,Carrera GT,980,ok,18,98,0,,
 Porsche,Cayenne,92A,ok,3056,12992,1440,2017,
 Porsche,Cayenne,9PA,ok,2455,4984,811,2010,
 Porsche,Cayenne,9Y0,ok,9892,22463,1346,2026,2027
+Porsche,Cayenne Electric,I,ok,0,0,0,,2026
 Porsche,Cayman,981c,ok,280,3593,0,2016,
 Porsche,Cayman,987c,ok,543,4991,0,2010,
 Porsche,Macan,95B,ok,4977,45101,2877,2024,2024
@@ -1575,18 +1688,20 @@ Renault,Clio,I,ok,578,520,0,1998,
 Renault,Clio,II,ok,24364,63176,0,2012,
 Renault,Clio,III,ok,30111,72720,0,2014,
 Renault,Clio,IV,ok,68155,118882,0,2019,
-Renault,Clio,V,ok,44768,79675,0,2026,
+Renault,Clio,V,ok,37548,72210,0,2025,
+Renault,Clio,VI,ok,7264,7465,0,2026,
 Renault,Espace,I,ok,0,8,0,,
 Renault,Espace,II,ok,7,46,0,,
 Renault,Espace,III,ok,296,96,0,2002,
 Renault,Espace,IV,ok,3552,1980,0,2015,
 Renault,Espace,V,ok,3054,0,0,2023,
 Renault,Espace,VI,ok,2814,0,0,2026,
+Renault,Express,II,ok,4314,0,0,2024,
 Renault,Fluence,I,ok,32,29,0,,
 Renault,Kadjar,I,ok,17162,68000,0,2022,
 Renault,Kangoo,I,ok,10896,10152,0,2008,
 Renault,Kangoo,II,ok,22702,36469,0,2021,
-Renault,Kangoo,III,ok,9081,17282,0,2026,
+Renault,Kangoo,III,ok,9037,17282,0,2026,
 Renault,Koleos,I,ok,657,714,0,2009,
 Renault,Koleos,II,ok,188,2952,0,2022,
 Renault,Laguna,I,ok,474,181,0,2001,
@@ -1610,17 +1725,20 @@ Renault,Scénic,III,ok,16596,32914,0,2016,
 Renault,Scénic,IV,ok,12141,5782,0,2022,
 Renault,Scenic E-Tech,V,ok,7168,10891,0,2026,
 Renault,Symbioz,I,ok,5526,11966,0,2026,
+Renault,Talisman,I,ok,3408,0,0,2022,
 Renault,Trafic,I,ok,100,828,0,,
 Renault,Trafic,II,ok,10963,40919,0,2014,
 Renault,Trafic,III,ok,49966,130358,0,2026,
 Renault,Twingo,I,ok,11432,168,0,2007,
 Renault,Twingo,II,ok,62432,11629,0,2014,
 Renault,Twingo,III,ok,30402,10626,0,2024,
+Renault,Twingo,IV,ok,1184,0,0,2026,
 Renault,Vel Satis,I,ok,333,51,0,2007,
 Renault,Wind,I,ok,585,1778,0,2012,
 Renault,Zoe,I,ok,15344,27379,0,2024,
 Rivian,R1S,I,ok,0,0,553,,2027
 Rivian,R1T,I,ok,0,0,535,,2027
+Rivian,R2,I,ok,0,0,0,,2027
 Rolls-Royce,Cullinan,I,ok,11,853,0,,2027
 Rolls-Royce,Ghost,I,ok,50,694,0,,
 Rolls-Royce,Ghost,II,ok,0,288,0,,2027
@@ -1697,6 +1815,7 @@ SEAT,Toledo,IV,ok,868,4839,0,2018,
 Škoda,Citigo,I,ok,20200,51411,0,2021,
 Škoda,Elroq,I,ok,18366,10581,0,2026,
 Škoda,Enyaq,I,ok,27594,39597,0,2026,
+Škoda,Epiq,I,ok,442,0,0,2026,
 Škoda,Fabia,I,ok,6948,20842,0,2007,
 Škoda,Fabia,II,ok,22683,82444,0,2014,
 Škoda,Fabia,III,ok,23320,106800,0,2021,
@@ -1711,6 +1830,7 @@ SEAT,Toledo,IV,ok,868,4839,0,2018,
 Škoda,Octavia,II,ok,7778,33828,0,2013,
 Škoda,Octavia,III,ok,29220,113867,0,2020,
 Škoda,Octavia,IV,ok,31134,57984,0,2026,
+Škoda,Peaq,I,ok,200,0,0,2026,
 Škoda,Rapid,NH,ok,7106,21620,0,2019,
 Škoda,Roomster,I,ok,2670,16531,0,2015,
 Škoda,Scala,I,ok,8380,21322,0,2026,
@@ -1734,6 +1854,7 @@ SsangYong,Korando,C300,ok,68,3130,0,,
 SsangYong,Korando,KJ,ok,164,8,0,2004,
 SsangYong,Kyron,D100,ok,38,74,0,,
 SsangYong,Musso,FJ,ok,11,29,0,,
+SsangYong,Musso EV,I,ok,77,4265,0,2026,
 SsangYong,Rexton,Y200,ok,938,1538,0,2017,
 SsangYong,Rexton,Y400,ok,226,2850,0,2019,
 SsangYong,Rodius,A100,ok,0,2428,0,,
@@ -1744,6 +1865,7 @@ Subaru,Ascent,WM,ok,0,0,5830,,2027
 Subaru,BRZ,ZC6,ok,86,832,1140,2012,
 Subaru,BRZ,ZD8,ok,0,24,60,,2027
 Subaru,Crosstrek,GU,ok,166,86,6848,2026,2027
+Subaru,E-Outback,I,ok,52,0,0,2026,2027
 Subaru,Forester,SF,ok,1252,538,726,2002,
 Subaru,Forester,SG,ok,3048,3472,2854,2008,
 Subaru,Forester,SH,ok,1618,2406,6492,2013,
@@ -1770,16 +1892,18 @@ Subaru,Outback,BH,ok,0,7,249,,
 Subaru,Outback,BP,ok,4,1154,2565,,
 Subaru,Outback,BR,ok,34,1443,9934,,
 Subaru,Outback,BS,ok,478,3068,18881,2020,
-Subaru,Outback,BT,ok,460,3704,13179,2026,2027
+Subaru,Outback,BT,ok,408,3704,13179,2023,2027
 Subaru,Solterra,I,ok,251,849,484,2026,2027
 Subaru,SVX,CXW,ok,26,29,0,,
 Subaru,Trezia,P120,ok,690,0,0,2014,
 Subaru,Tribeca,WX,ok,122,144,841,2007,
+Subaru,Uncharted,I,ok,169,0,0,2026,2027
 Subaru,WRX,VA,ok,27,1217,3495,,
 Subaru,WRX,VB,ok,0,0,1916,,2026
 Subaru,XV,GP,ok,1363,3188,7606,2017,
 Subaru,XV,GT,ok,883,4068,12441,2022,
-Suzuki,Across,AXAP54,ok,490,1093,0,2026,
+Suzuki,Across,AXAP54,ok,474,1093,0,2026,
+Suzuki,Across,II,ok,16,0,0,2026,
 Suzuki,Alto,GF,ok,40120,41908,0,2015,
 Suzuki,Alto,HA11,ok,1992,50,0,2002,
 Suzuki,Alto,RF410,ok,5358,1904,0,2006,
@@ -1833,7 +1957,8 @@ Toyota,Avensis,T270,ok,7109,33440,0,2019,
 Toyota,Aygo,AB10,ok,101920,95796,0,2014,
 Toyota,Aygo,AB40,ok,58292,183606,0,2022,
 Toyota,Aygo X,AB70,ok,38254,175,0,2026,
-Toyota,bZ4X,EA10,ok,4921,12336,318,2026,2025
+Toyota,bZ4X,EA10,ok,4196,12336,318,2026,2027
+Toyota,bZ4X Touring,I,ok,725,0,0,2026,
 Toyota,C-HR,AX10,ok,33709,106270,9755,2023,
 Toyota,C-HR,AX20,ok,12389,36178,0,2026,2027
 Toyota,Camry,XV10,ok,8,43,1430,,
@@ -1852,18 +1977,23 @@ Toyota,Corolla,E110,ok,4276,4250,4930,2002,
 Toyota,Corolla,E120,ok,9085,27442,29980,2007,
 Toyota,Corolla,E140,ok,1762,10655,57884,2010,
 Toyota,Corolla,E170,ok,3308,7547,71381,2019,
-Toyota,Corolla,E210,ok,41040,108990,76814,2026,2027
+Toyota,Corolla,E210,ok,41040,108990,71970,2026,2027
 Toyota,Corolla,E90,ok,156,106,261,1991,
+Toyota,Corolla Cross,I,ok,0,0,4844,,2027
 Toyota,Corolla Verso,AR10,ok,16009,0,0,2010,
+Toyota,Crown,XVI,ok,0,4,769,,2027
+Toyota,Crown Signia,I,ok,0,0,255,,2026
 Toyota,FJ Cruiser,XJ10,ok,326,89,3974,2008,
 Toyota,GR86,ZN8,ok,24,1457,1233,,2027
+Toyota,Grand Highlander,I,ok,0,0,2725,,2027
 Toyota,GT86,ZN6,ok,420,6263,625,2014,
 Toyota,Highlander,XU20,ok,0,0,11285,,
 Toyota,Highlander,XU40,ok,5,0,14216,,
 Toyota,Highlander,XU50,ok,0,0,31360,,
-Toyota,Highlander,XU70,ok,565,1227,28816,2024,2027
+Toyota,Highlander,XU70,ok,565,1227,26091,2024,2026
 Toyota,Hilux,AN10,ok,634,26314,0,2015,
-Toyota,Hilux,AN120,ok,3610,67325,0,2026,
+Toyota,Hilux,AN120,ok,3588,67325,0,2026,
+Toyota,Hilux,IX,ok,22,0,0,2026,
 Toyota,Hilux,N140,ok,67,4148,0,,
 Toyota,Hilux,N80,ok,10,1268,0,,
 Toyota,iQ,AJ10,ok,3130,16207,0,2013,
@@ -1913,17 +2043,22 @@ Toyota,Tacoma,N400,ok,0,0,5254,,2027
 Toyota,Tundra,XK30,ok,0,0,14204,,
 Toyota,Tundra,XK50,ok,636,0,33590,2018,
 Toyota,Tundra,XK70,ok,14,0,8957,,2027
+Toyota,Urban Cruiser,II,ok,1688,4,0,2026,
 Toyota,Urban Cruiser,XP110,ok,2311,3405,0,2012,
 Toyota,Venza,AV10,ok,0,0,5105,,
-Toyota,Verso,AR20,ok,19850,26511,0,2018,
+Toyota,Venza,II,ok,0,0,2906,,2024
+Toyota,Verso,AR20,ok,10587,26511,0,2018,
+Toyota,Verso-S,I,ok,9263,0,0,2016,
 Toyota,Yaris,XP10,ok,37651,39280,1066,2005,
-Toyota,Yaris,XP130,ok,83908,243420,6386,2020,
+Toyota,Yaris,XP130,ok,83908,243420,4488,2020,
 Toyota,Yaris,XP210,ok,46008,195278,65,2026,
 Toyota,Yaris,XP90,ok,44417,107042,10779,2011,
 Toyota,Yaris Cross,XP210,ok,45921,0,0,2026,
+Toyota,Yaris iA,I,ok,0,0,1898,,
 Trabant,1.1,P1.1,ok,20,0,0,,
 Trabant,601,P601,ok,15,0,0,,
 VinFast,VF 6,I,ok,782,0,0,2026,2025
+VinFast,VF 7,I,ok,0,0,0,,2027
 VinFast,VF 8,I,ok,360,0,0,2024,2027
 VinFast,VF 9,I,ok,0,0,0,,2027
 Volkswagen,Amarok,I,ok,2213,21038,0,2020,
@@ -1956,6 +2091,8 @@ Volkswagen,Golf Sportsvan,I,ok,15893,0,0,2020,
 Volkswagen,Golf Variant,III,ok,56,0,0,,
 Volkswagen,Golf Variant,VI,ok,24,0,0,,
 Volkswagen,ID. Buzz,I,ok,11586,16564,0,2026,2025
+Volkswagen,ID. Cross,I,ok,69,0,0,2026,
+Volkswagen,ID. Polo,I,ok,866,0,0,2026,
 Volkswagen,ID.3,I,ok,30404,49134,0,2026,
 Volkswagen,ID.4,I,ok,24676,36187,2391,2026,2026
 Volkswagen,ID.5,I,ok,2929,11127,0,2025,
@@ -1967,7 +2104,7 @@ Volkswagen,Jetta,VII,ok,8,48,16980,,2027
 Volkswagen,LT,I,ok,155,209,0,,
 Volkswagen,LT,II,ok,1567,4281,0,2006,
 Volkswagen,Lupo,I,ok,5244,4343,0,2005,
-Volkswagen,Multivan,T7,ok,2782,5678,0,2026,
+Volkswagen,Multivan,T7,ok,3923,9484,0,2026,
 Volkswagen,New Beetle,I,ok,2295,17526,2782,2010,
 Volkswagen,New Beetle Cabriolet,I,ok,2761,0,0,2010,
 Volkswagen,Passat,B3,ok,254,50,0,1993,
@@ -1991,8 +2128,10 @@ Volkswagen,Scirocco,III,ok,5224,44083,0,2016,
 Volkswagen,Sharan,I,ok,644,2756,0,2010,
 Volkswagen,Sharan,II,ok,3218,26342,0,2021,
 Volkswagen,T-Cross,I,ok,29144,54558,0,2026,
-Volkswagen,T-Roc,I,ok,59075,164903,0,2026,
+Volkswagen,T-Roc,I,ok,54434,151646,0,2025,
+Volkswagen,T-Roc,II,ok,4642,13256,0,2026,
 Volkswagen,Taigo,I,ok,11392,28603,0,2026,
+Volkswagen,Taos,I,ok,0,0,6298,,2027
 Volkswagen,Tayron,I,ok,5524,3914,0,2026,
 Volkswagen,Tiguan,I,ok,24472,88379,5894,2016,
 Volkswagen,Tiguan,II,ok,57287,213050,16281,2024,2024
@@ -2006,7 +2145,8 @@ Volkswagen,Transporter,T3,ok,144,700,0,1992,
 Volkswagen,Transporter,T4,ok,6512,21170,0,2003,
 Volkswagen,Transporter,T5,ok,49454,149056,0,2015,
 Volkswagen,Transporter,T6,ok,29325,91306,0,2019,
-Volkswagen,Transporter,T6.1,ok,35992,110868,0,2026,
+Volkswagen,Transporter,T6.1,ok,29384,90979,0,2024,
+Volkswagen,Transporter,VII,ok,5466,17484,0,2026,
 Volkswagen,up!,I,ok,124546,131635,0,2024,
 Volkswagen,Vento,III,ok,234,57,0,1997,
 Volvo,240,I,ok,2034,577,0,1993,
@@ -2021,6 +2161,7 @@ Volvo,C30,I,ok,8038,19335,642,2012,
 Volvo,C70,II,ok,3855,5008,475,2014,
 Volvo,ES90,I,ok,313,92,0,2026,
 Volvo,EX30,I,ok,21064,19744,0,2026,2026
+Volvo,EX60,I,ok,179,0,0,2026,2027
 Volvo,EX90,I,ok,1425,923,0,2026,2027
 Volvo,S40,I,ok,6228,3959,605,2004,
 Volvo,S40,II,ok,23038,36203,373,2012,
@@ -2043,13 +2184,13 @@ Voyah,Courage,I,ok,37,0,0,,
 Voyah,Free,I,ok,87,0,0,2026,
 Xpeng,G6,I,ok,2335,903,0,2026,
 Xpeng,G9,I,ok,1882,0,0,2026,
+Xpeng,L03,I,ok,59,0,0,2026,
 Xpeng,P7,I,ok,172,0,0,2024,
 Xpeng,P7+,I,ok,156,0,0,2026,
 Zeekr,001,I,ok,1228,0,0,2026,
+Zeekr,7GT,I,ok,690,0,0,2026,
 Zeekr,7X,I,ok,1791,0,0,2026,
 Zeekr,X,I,ok,892,0,0,2026,
-Abarth,600E,,name,78,93,0,2026,
-Acura,ADX,,name,0,0,0,,2026
 Adria,COMPACT DL,,name,529,0,0,2026,
 Adria,CORAL 650DL,,name,111,0,0,2026,
 Adria,CORAL 670DL,,name,189,0,0,2026,
@@ -2061,17 +2202,12 @@ Adria,SONIC 700DL,,name,77,0,0,,
 Adria,TWIN 600SPB,,name,87,0,0,,
 Adria,TWIN 640SGX,,name,231,0,0,2026,
 Adria,TWIN 640SLB,,name,389,0,0,2026,
-Alpine,A390,,name,47,0,0,2026,
 Aston Martin,DB1,,name,0,727,0,,
 Aston Martin,MODEL MISSING,,name,0,338,0,,
-Aston Martin,VALHALLA,,name,0,0,0,,2027
 Aston Martin,VALOUR,,name,0,0,0,,2024
 Aston Martin,Vanquish,,year,20,95,0,,2027
-Audi,A2,,year,30,33,0,2026,
 Audi,A6 allroad,,year,1056,0,0,2026,2026
 Audi,MODEL MISSING,,name,0,5335,0,,
-Audi,Quattro,,year,0,40,0,,2027
-Audi,SQ9,,name,0,0,0,,2027
 Automobili Lamborghini S.,URUS,,name,260,0,0,2026,
 Bentley,CONTINENTAL,,name,0,0,0,,2027
 Bentley,CONTINENTAL GTC,,name,211,0,0,2008,
@@ -2081,7 +2217,6 @@ Bentley,SUPERSPORTS,,name,0,0,0,,2027
 BMW,4er Gran Coupé,,year,0,1,0,,2027
 BMW,8 SERIES,,name,0,0,0,,2025
 BMW,ALPINA,,name,0,896,0,,
-BMW,i3,,year,333,0,0,2026,2027
 BMW,M SERIES,,name,0,4930,0,,
 BMW,MODEL MISSING,,name,0,4296,0,,
 BMW,X REIHE,,name,12082,0,0,2014,
@@ -2089,18 +2224,11 @@ BMW,X7,,name,0,0,0,,2026
 BMW,Z REIHE,,name,7104,0,0,2014,
 Bugatti,MISTRAL,,name,0,0,0,,2025
 Bugatti,NEVERA,,name,0,0,0,,2026
-Buick,Enclave,,year,0,0,0,,2027
-Buick,Envision,,year,0,0,1175,,2027
-Buick,ENVISTA,,name,0,0,1621,,2026
 Burstner,MODEL MISSING,,name,0,221,0,,
 Burstner Gmbh,BC6003,,name,70,0,0,2026,
 Burstner Gmbh,BT6905,,name,113,0,0,2026,
 Burstner Gmbh,BT6909,,name,51,0,0,,
 BYD,ETP,,name,0,182,0,,
-BYD,ETP3,,name,205,0,0,2025,
-Cadillac,CELESTIQ,,name,0,0,0,,2026
-Cadillac,OPTIQ,,name,0,0,0,,2027
-Cadillac,VISTIQ,,name,0,0,0,,2027
 Can-Am,TRAXTER,,name,0,711,0,,
 Capron,CVE 540,,name,83,0,0,,
 Capron,CVE 600,,name,190,0,0,2024,
@@ -2124,19 +2252,13 @@ Chausson,MODEL MISSING,,name,0,1319,0,,
 Chausson,S697,,name,54,0,0,,
 Chery,TIGGO,,name,0,5133,0,,
 Chery,TIGGO 9,,name,0,160,0,,
-Chevrolet,Bolt EV,,year,0,0,0,,2027
 Chevrolet,GMT-400,,name,0,0,16835,,
 Chevrolet,MODEL MISSING,,name,0,1787,0,,
 Citroën,ALLIED HORIZON,,name,0,197,0,,
 Citroën,ALLIED LUNAR,,name,0,106,0,,
-Citroën,C3 Aircross,,year,1892,0,0,2026,
 Citroën,C5,,year,0,24530,0,,
 Citroën,MODEL MISSING,,name,0,4584,0,,
-Citroën,NEMO,,name,1691,11128,0,2017,
 Citroën,PILOTE,,name,0,75,0,,
-Cupra,RAVAL,,name,2920,0,0,2026,
-Deepal,S05,,name,151,0,0,2026,
-Deepal,S07,,name,30,0,0,2026,
 Dethleffs,JUST T 7052 EB/DBM,,name,32,0,0,,
 Dethleffs,JUST T7052 DBM/EB,,name,163,0,0,2023,
 Dethleffs,KW 600,,name,80,0,0,,
@@ -2146,21 +2268,12 @@ Dfsk,E5,,name,116,0,0,2026,
 Dfsk,EC35,,name,0,169,0,,
 Dodge,MODEL MISSING,,name,0,2719,0,,
 Dodge,Ram,,year,6665,193,129,2024,
-Dongfeng,BOX,,name,792,0,0,2026,
 DS,DS 3,,year,68,123,0,2025,
-DS,N 4,,name,147,0,0,2026,
-DS,N 8,,name,134,0,0,2026,
-DS,N?7,,name,43,0,0,2026,
 Farizon,SV,,name,144,0,0,2026,
 Farizon,SV L1H1,,name,0,107,0,,
 Farizon,V7E,,name,62,0,0,2026,
 Faw,E-HS9,,name,122,0,0,2025,
-Ferrari,12CILINDRI,,name,27,0,0,,2027
-Ferrari,12CILINDRI CAVALINO S-A,,name,0,149,0,,
-Ferrari,AMALFI,,name,10,0,0,,2027
 Ferrari,DAYTONA SP3,,name,0,0,0,,2025
-Ferrari,F167 ABA,,name,0,0,0,,2025
-Ferrari,F80,,name,0,0,0,,2027
 Fiat,230,,name,6617,0,0,2003,
 Fiat,290,,name,2207,0,0,1995,
 Fiat,500,,year,415,12,0,2026,
@@ -2186,7 +2299,6 @@ Fiat,RIMOR,,name,0,157,0,,
 Fiat,ROLLER TEAM,,name,0,3536,0,,
 Fiat,ROLLER TEAM PEGASO 590,,name,0,77,0,,
 Fiat,ROLLER TEAM T LINE 590,,name,0,132,0,,
-Fiat,Scudo,,year,2927,4737,0,2026,
 Fiat,SUNLIGHT,,name,0,800,0,,
 Fiat,SWIFT,,name,0,6885,0,,
 Ford,ALLIED,,name,0,869,0,,
@@ -2197,23 +2309,15 @@ Ford,BENIMAR,,name,0,1018,0,,
 Ford,BUSINESS VAN,,name,444,0,0,2025,
 Ford,CHAUSSON,,name,0,1737,0,,
 Ford,COLEMAN MILNE,,name,0,100,0,,
-Ford,Edge,,year,0,0,4331,,2024
 Ford,MODEL MISSING,,name,0,12970,0,,
 Ford,RIMOR,,name,11,208,0,,
 Ford,ROLLER TEAM,,name,0,2844,0,,
 Ford,SWIFT,,name,0,2477,0,,
 Ford,TOURNEO,,name,322,40899,0,2013,
-Ford,Transit Courier,,year,1190,217,0,2026,
 Ford,WESTFALIA,,name,0,103,0,,
 Frankia,F-LINE,,name,81,0,0,,
 Fuso,CANTER,,name,1342,0,0,2024,
-Geely,E2,,name,243,0,0,2026,
-Geely,E5,,name,403,0,0,2026,
-Geely,STARRAY EM-I,,name,874,0,0,2026,
 General Motors-Gmc,SIERRA DENALI,,name,42,0,0,2024,
-GMC,Acadia,,year,0,0,0,,2027
-GMC,Canyon,,year,0,0,139,,2027
-GMC,Terrain,,year,0,0,0,,2027
 Goupil,G4,,name,381,0,0,2026,
 Goupil,G4+,,name,33,0,0,2026,
 Goupil,G4L,,name,179,0,0,2023,
@@ -2223,7 +2327,6 @@ Gwm,ORA 03 GT,,name,0,76,0,,
 Gwm,ORA 03 PRO,,name,0,192,0,,
 Gwm,POER300,,name,0,85,0,,
 Honda,MODEL MISSING,,name,0,10087,0,,
-Honda,PROLOGUE,,name,0,0,46,,2026
 Hvm,MASTER BOX,,name,243,0,0,2024,
 Hymer,B-MC I 600,,name,27,0,0,,
 Hymer,B-MC I 680,,name,42,0,0,,
@@ -2234,15 +2337,9 @@ Hymer,EXSIS-T 580,,name,29,0,0,,
 Hymer,ML-T 580 4X4,,name,50,0,0,2025,
 Hymer,ML-T 580 CROSSTRAIL,,name,27,0,0,2026,
 Hymer,MLT 580 4X4,,name,110,0,0,2024,
-Hyundai,Accent,,year,7,1,14334,,
 Hyundai,I800,,name,0,7420,0,,
-Hyundai,Ioniq,,year,195,11167,145,2026,
+Hyundai,Ioniq,,year,0,11167,145,,
 Hyundai,MODEL MISSING,,name,0,3470,0,,
-Hyundai,NEXO,,name,408,17,0,2022,2027
-Hyundai,Palisade,,year,0,0,0,,2027
-Hyundai,VENUE,,name,0,0,4385,,2027
-Infiniti,QX55,,name,0,0,963,,2025
-Infiniti,QX65,,name,0,0,0,,2027
 Isuzu,GRAFTER,,name,0,10371,0,,
 Iveco,35C14,,name,1384,0,0,2024,
 Iveco,35C16,,name,1806,0,0,2024,
@@ -2270,16 +2367,10 @@ Jaguar,FP RD,,name,0,1670,0,,
 Jaguar,FPC RDC S 90ANY ED D MHEV AWDA,,name,0,131,0,,
 Jaguar,MODEL MISSING,,name,0,1692,0,,
 Jcb,3STH,,name,0,252,0,,
-Jeep,Cherokee,,year,0,0,0,,2026
-Jeep,RECON,,name,0,0,0,,2026
 Kawasaki,KAF,,name,0,865,0,,
 Kawasaki,KDF,,name,0,834,0,,
 Kawasaki,KDT,,name,0,336,0,,
 Kia,Ceed,,year,0,6269,0,,
-Kia,EV2,,name,3630,0,0,2026,
-Kia,K4,,name,446,0,443,2026,2027
-Kia,PV5,,name,2464,82,0,2026,
-Kia,SELTOS,,name,221,0,10111,2026,2027
 Knaus,MODEL MISSING,,name,0,245,0,,
 Knaus,R05,,name,306,0,0,2026,
 Knaus,R06,,name,581,0,0,2025,
@@ -2291,51 +2382,26 @@ Knaus,R15,,name,153,0,0,2020,
 Knaus,R16,,name,1064,0,0,2022,
 Knaus,R19,,name,255,0,0,2025,
 Kubota,RTV SERIES,,name,0,368,0,,
-Lamborghini,TEMERARIO,,name,14,13,0,,2027
 Land Rover,DISCOVRY 35TH ANNIV ED DMHEV A,,name,0,244,0,,
 Land Rover,MODEL MISSING,,name,0,8037,0,,
-Leapmotor,B03X,,name,232,0,0,2026,
-Leapmotor,B05,,name,374,0,0,2026,
 Lexus,GX,,year,0,0,0,,2027
 Lexus,LM 350H,,name,0,134,0,,
-Lexus,RC,,name,0,0,1604,,2025
-Lexus,TX,,name,0,0,1122,,2027
-Lexus,TZ,,name,0,0,0,,2027
-Lincoln,Nautilus,,year,0,0,0,,2026
 Lvtong,S2,,name,0,199,0,,
 M.A.N.,TGE,,name,134,0,0,2026,
 Man,MODEL MISSING,,name,0,784,0,,
 Man,TGE,,name,11092,16376,0,2026,
 Maserati,GT2 STRADALE,,name,0,0,0,,2027
-Maserati,MCPURA,,name,0,0,0,,2027
 Maxus,E TERRON 9 LUX AWD,,name,0,118,0,,
 Maxus,EDELIVER 5,,name,67,0,0,2025,
 Maxus,EDELIVER 7,,name,253,0,0,2026,
 Maxus,T90,,name,0,1408,0,,
-Mazda,CX-6E,,name,876,0,0,2026,
-Mazda,CX-70,,name,0,0,74,,2026
 Mazda,MODEL MISSING,,name,0,12349,0,,
 McLaren,MODEL MISSING,,name,0,574,0,,
 Melex,N.CAR,,name,115,0,0,2024,
 Mercedes-Benz,AMG CLASS,,name,0,53452,0,,
-Mercedes-Benz,AMG CLE 53 4MATIC,,name,65,0,0,2025,
 Mercedes-Benz,AMG SL 63 4MATIC+,,name,175,0,0,2023,
 Mercedes-Benz,AMG SL 63 S E PERFORMANCE,,name,25,0,0,,
 Mercedes-Benz,CLC CLASS,,name,0,8836,0,,
-Mercedes-Benz,CLE 180,,name,42,0,0,2025,
-Mercedes-Benz,CLE 200,,name,274,1,0,2025,
-Mercedes-Benz,CLE 200 AMG,,name,0,699,0,,
-Mercedes-Benz,CLE 200 PREMIER,,name,0,118,0,,
-Mercedes-Benz,CLE 220 AMG,,name,0,356,0,,
-Mercedes-Benz,CLE 220 PREMIER,,name,0,81,0,,
-Mercedes-Benz,CLE 300,,name,0,519,0,,
-Mercedes-Benz,CLE 300 4MATIC,,name,48,0,0,,
-Mercedes-Benz,CLE 300 AMG,,name,0,834,0,,
-Mercedes-Benz,CLE 300 E,,name,249,0,0,2026,
-Mercedes-Benz,CLE 300 PREMIER ED MHEV 4M A,,name,0,264,0,,
-Mercedes-Benz,CLE 450 4MATIC,,name,27,0,0,,
-Mercedes-Benz,CLE 450 AMG,,name,0,114,0,,
-Mercedes-Benz,CLE-CLASS,,name,0,0,0,,2027
 Mercedes-Benz,COLEMAN MILNE,,name,0,145,0,,
 Mercedes-Benz,HYMER,,name,0,311,0,,
 Mercedes-Benz,MODEL MISSING,,name,0,10933,0,,
@@ -2345,25 +2411,12 @@ MG,IM5 LONG RANGE,,name,0,417,0,,
 MG,IM6 LAUNCH EDITION AWD,,name,0,329,0,,
 MG,MG S5 SE EV,,name,0,5448,0,,
 MG,MG S6,,name,0,180,0,,
-MG,S6 EV,,name,227,0,0,2026,
-MG,S9 PHEV,,name,206,0,0,2026,
 Mitsubishi,CANTER,,name,106,2844,0,1999,
-Mitsubishi,Eclipse,,year,0,11814,0,,2027
-Mitsubishi,Grandis,,year,555,0,0,2026,
+Mitsubishi,Eclipse,,year,0,11814,0,,
 Mitsubishi,MODEL MISSING,,name,0,6060,0,,
 Morgan,PLUS 4,,name,16,1374,0,,
 NIO,EL8,,name,25,0,0,,
-NIO,FIREFLY,,name,159,0,0,2026,
-Nissan,Armada,,year,0,0,0,,2027
-Nissan,Interstar,,year,669,7451,0,2026,
-Nissan,KICKS,,name,0,0,18140,,2027
 Nissan,MODEL MISSING,,name,0,25476,0,,
-Nissan,Murano,,year,0,0,0,,2027
-Nissan,NV400,,name,965,7535,0,2021,
-Nissan,Primastar,,year,1518,10141,0,2024,
-Omoda,9,,name,630,0,0,2026,
-Omoda,9 NOBLE PHEV AUTO,,name,0,2920,0,,
-Omoda,OMODA9,,name,55,0,0,2026,
 Opel,ASTRA+,,name,8455,0,0,2022,
 Opel,Zafira,,year,0,15831,0,,
 Other British,MODEL MISSING,,name,0,20806,0,,
@@ -2371,7 +2424,6 @@ Pagani,UTOPIA ROADSTER,,name,0,0,0,,2027
 Paxster,EDV 2001,,name,0,80,0,,
 Peugeot,406,,year,0,67,0,,
 Peugeot,ALLIED,,name,0,273,0,,
-Peugeot,BIPPER,,name,2237,15555,0,2018,
 Peugeot,CHAUSSON,,name,0,52,0,,
 Peugeot,E-RIFTER,,name,226,0,0,2025,
 Peugeot,E-TRAVELLER ACTIVE,,name,0,825,0,,
@@ -2392,27 +2444,18 @@ Possl,SUMMIT 640,,name,54,0,0,,
 Renault,4,,year,0,834,0,,
 Renault,5,,year,0,8542,0,,
 Renault,ADRIA,,name,0,65,0,,
-Renault,EXPRESS,,name,4302,0,0,2024,
 Renault,Mégane,,year,7,2465,0,,
 Renault,MODEL MISSING,,name,0,7729,0,,
-Renault,TALISMAN,,name,3408,0,0,2022,
-Renault,Twingo,,year,1184,0,0,2026,
-Rivian,R2,,name,0,0,0,,2027
 Rolls-Royce,ROLLS ROYCE,,name,0,245,0,,
 Rover,MINI,,name,29,6784,0,,
 Seres,3,,name,148,0,0,2025,
 Shineray,EX5,,name,0,474,0,,
-Škoda,EPIQ,,name,442,0,0,2026,
-Škoda,PEAQ 90,,name,177,0,0,2026,
 Smart,SMART,,name,2341,0,0,2004,
 SsangYong,Actyon,,year,18,175,0,,
-SsangYong,Musso,,year,77,7371,0,2026,
 Stx,MASTER,,name,122,0,0,2024,
 Stx,TRANSIT,,name,55,0,0,2024,
 Subaru,C-TREK TORING EBXR SYM AWD CVT,,name,0,1111,0,,
 Subaru,Justy,,year,1557,496,0,2011,
-Subaru,TRAILSEEKER,,name,0,0,0,,2027
-Subaru,UNCHARTED,,name,169,0,0,2026,2027
 Sun Living,S-SERIES S 75SL,,name,49,0,0,,
 Suzuki,MODEL MISSING,,name,0,1647,0,,
 Suzuki,SX4,,year,10325,30520,0,2024,
@@ -2421,32 +2464,21 @@ Suzuki,WAGON-R,,name,1670,0,0,2008,
 Toth Es Fiai,CLEVER,,name,369,0,0,2021,
 Tourne Mobil,TOURNE,,name,121,0,0,,
 Toyota,Aygo,,year,0,26995,0,,
-Toyota,BZ,,name,0,0,0,,2027
-Toyota,CROWN,,name,6,315,769,,2027
-Toyota,CROWN SIGNIA,,name,0,0,255,,2026
 Toyota,HIACE,,name,92,11568,0,,
 Toyota,MODEL MISSING,,name,0,44814,0,,
-Toyota,Urban Cruiser,,year,1688,4,0,2026,
-Toyota,Venza,,year,0,0,2906,,2024
 Van Blitterswijk,G4 ECO-MOBILITEIT,,name,1415,0,0,2026,
-VinFast,VF 7,,name,0,0,0,,2027
 Volkswagen,BUSINESS VAN,,name,978,0,0,2026,
 Volkswagen,CADDYMAXI,,name,0,37040,0,,
 Volkswagen,CADY MXI C20 CM PRO TSI PHV SA,,name,0,58,0,,
 Volkswagen,E-VENTJE,,name,43,0,0,2026,
-Volkswagen,ETRANSPORTER T32 COMMERCE +,,name,0,1402,0,,
 Volkswagen,GLI,,name,0,0,0,,2027
 Volkswagen,GOLF/GTI,,name,0,0,0,,2026
 Volkswagen,GRAND CALIFORNIA,,name,0,381,0,,
-Volkswagen,ID. CROSS,,name,69,0,0,2026,
-Volkswagen,ID. POLO,,name,866,0,0,2026,
 Volkswagen,MODEL MISSING,,name,0,13221,0,,
 Volkswagen,T-SPORTR T32 COMM PRO TDI 4M A,,name,0,175,0,,
-Volkswagen,TAOS,,name,0,0,6298,,2027
 Volkswagen,up!,,year,25,0,0,2025,
 Volkswagen,URBAN,,name,0,10912,0,,
 Volkswagen,VENTJE,,name,280,0,0,2024,
-Volvo,EX60,,name,179,0,0,2026,2027
 Volvo,MODEL MISSING,,name,0,3692,0,,
 Weinsberg,R47,,name,569,0,0,2026,
 Weinsberg,R48,,name,209,0,0,2023,
@@ -2460,5 +2492,3 @@ Wildax,AURORA,,name,0,80,0,,
 Wildax,EUROPA 6M,,name,0,115,0,,
 Wildax,PULSAR,,name,0,76,0,,
 Wildax,SOLARIS,,name,0,76,0,,
-Xpeng,L03,,name,59,0,0,2026,
-Zeekr,7GT,,name,690,0,0,2026,

@@ -3,7 +3,7 @@
 The file `wmi.csv` in this folder lists world manufacturer identifiers (the
 first three characters of a VIN) after the page
 [Vehicle Identification Numbers (VIN codes)/World Manufacturer Identifier (WMI)](https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_(VIN_codes)/World_Manufacturer_Identifier_(WMI))
-on Wikibooks, revision 4682957 of 2026-11-19, by the Wikibooks contributors
+on Wikibooks, revision 4686143 of 2026-12-09, by the Wikibooks contributors
 (the authors are listed in the
 [page history](https://en.wikibooks.org/w/index.php?title=Vehicle_Identification_Numbers_(VIN_codes)/World_Manufacturer_Identifier_(WMI)&action=history)).
 The page and this adaptation are licensed under the

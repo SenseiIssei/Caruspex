@@ -310,7 +310,7 @@ Caruspex 是我利用业余时间开发的个人爱好项目。有些事情我�
 
 ## 构建
 
-要求：稳定版 Rust 工具链（edition 2024，Rust 1.90 或更新）、带 npm 的 Node 26，以及用于
+要求：稳定版 Rust 工具链（edition 2024，Rust 1.94 或更新）、带 npm 的 Node 26，以及用于
 生成器和翻译检查的 Python 3。在 Linux 上还需要界面和适配器连接所需的系统软件包
 （Debian 和 Ubuntu 的包名）：
 
@@ -547,6 +547,6 @@ Caruspex 是一个自由的业余项目，正如 [MIT 许可证](LICENSE) 所述
 - 现代 Ioniq 和 Kona、起亚 e-Niro、日产 Leaf 及雷诺 Zoe 的电池数值依据 OBDb（CC BY-SA 4.0，这些数据包也采用此许可）、[Open Vehicle Monitoring System](https://github.com/openvehicles/Open-Vehicle-Monitoring-System-3) 和 [evDash](https://github.com/nickn17/evDash)（均为 MIT）：[data/pids](data/pids) ([ATTRIBUTION.md](data/pids/ATTRIBUTION.md))。
 - 发动机代码来自维基百科条目，CC BY-SA 4.0（[data/engines](data/engines)，每行都注明条目和版本）。
 - VIN 制造商代码已对照 [NHTSA vPIC](https://vpic.nhtsa.dot.gov)（公有领域）和 [Wikidata](https://www.wikidata.org)（CC0）核实；只有 [维基教科书上的 WMI 列表](https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_%28VIN_codes%29/World_Manufacturer_Identifier_%28WMI%29) 才有的代码采用 CC BY-SA 4.0，单独存放在 [data/wmi](data/wmi)。
-- 车辆尺寸来自 [维基数据](https://www.wikidata.org)，CC0。
+- 车辆尺寸来自 [维基数据](https://www.wikidata.org) / [RDW Open Data](https://opendata.rdw.nl)，CC0。
 - 采用 SIL Open Font License 1.1 的字体：JetBrains Mono ([OFL.txt](resources/fonts/OFL.txt)), Inter ([OFL-Inter.txt](resources/fonts/OFL-Inter.txt)), Plus Jakarta Sans ([OFL-PlusJakartaSans.txt](resources/fonts/OFL-PlusJakartaSans.txt))。
 <!-- /legal -->

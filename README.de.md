@@ -280,7 +280,7 @@ Die CI (`.github/workflows/build.yml`) prüft zuerst unter Linux Formatierung, e
 
 ## Selbst bauen
 
-Vorausgesetzt: die stabile Rust-Toolchain (Edition 2024, Rust 1.90 oder neuer), Node 26 mit npm und Python 3 für die Generatoren und die Übersetzungsprüfung. Unter Linux kommen die Systempakete dazu, die Oberfläche und Adapteranbindung brauchen (Namen für Debian und Ubuntu):
+Vorausgesetzt: die stabile Rust-Toolchain (Edition 2024, Rust 1.94 oder neuer), Node 26 mit npm und Python 3 für die Generatoren und die Übersetzungsprüfung. Unter Linux kommen die Systempakete dazu, die Oberfläche und Adapteranbindung brauchen (Namen für Debian und Ubuntu):
 
 ```bash
 sudo apt-get install libwebkit2gtk-4.1-dev librsvg2-dev libdbus-1-dev libudev-dev pkg-config
@@ -443,6 +443,6 @@ Der Code steht unter der MIT-Lizenz, siehe [LICENSE](LICENSE). Die Bibliotheken 
 - Akkuwerte für Hyundai Ioniq und Kona, Kia e-Niro, Nissan Leaf und Renault Zoe nach OBDb (CC BY-SA 4.0, wie diese Pakete), dem [Open Vehicle Monitoring System](https://github.com/openvehicles/Open-Vehicle-Monitoring-System-3) und [evDash](https://github.com/nickn17/evDash) (beide MIT): [data/pids](data/pids) ([ATTRIBUTION.md](data/pids/ATTRIBUTION.md)).
 - Motorkennbuchstaben aus Wikipedia-Artikeln, CC BY-SA 4.0 ([data/engines](data/engines), mit Artikel und Version in jeder Zeile).
 - Herstellerkennungen der FIN, geprüft an [NHTSA vPIC](https://vpic.nhtsa.dot.gov) (gemeinfrei) und [Wikidata](https://www.wikidata.org) (CC0); die Kennungen, die nur die [WMI-Liste auf Wikibooks](https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_%28VIN_codes%29/World_Manufacturer_Identifier_%28WMI%29) hat, stehen unter CC BY-SA 4.0 und liegen getrennt in [data/wmi](data/wmi).
-- Fahrzeugmaße aus [Wikidata](https://www.wikidata.org), CC0.
+- Fahrzeugmaße aus [Wikidata](https://www.wikidata.org) / [RDW Open Data](https://opendata.rdw.nl), CC0.
 - Schriften unter der SIL Open Font License 1.1: JetBrains Mono ([OFL.txt](resources/fonts/OFL.txt)), Inter ([OFL-Inter.txt](resources/fonts/OFL-Inter.txt)), Plus Jakarta Sans ([OFL-PlusJakartaSans.txt](resources/fonts/OFL-PlusJakartaSans.txt)).
 <!-- /legal -->

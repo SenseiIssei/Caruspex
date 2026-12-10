@@ -310,7 +310,7 @@ Caruspex は、私が空き時間に取り組んでいる趣味のプロジェ�
 
 ## ビルド
 
-必要なもの：安定版の Rust ツールチェーン（edition 2024、Rust 1.90 以降）、npm つきの Node 26、そしてジェネレーターと翻訳チェック用の
+必要なもの：安定版の Rust ツールチェーン（edition 2024、Rust 1.94 以降）、npm つきの Node 26、そしてジェネレーターと翻訳チェック用の
 Python 3。Linux では、画面とアダプター接続に必要なシステムパッケージも必要です
 （Debian と Ubuntu での名前）。
 
@@ -547,6 +547,6 @@ Caruspex は自由な趣味のプロジェクトであり、[MIT ライセンス
 - Hyundai Ioniq と Kona、Kia e-Niro、Nissan Leaf、Renault Zoe のバッテリー値は OBDb（CC BY-SA 4.0、このパックも同じ）、[Open Vehicle Monitoring System](https://github.com/openvehicles/Open-Vehicle-Monitoring-System-3)、[evDash](https://github.com/nickn17/evDash)（どちらも MIT）に基づきます：[data/pids](data/pids) ([ATTRIBUTION.md](data/pids/ATTRIBUTION.md))。
 - エンジンコードは Wikipedia の記事から、CC BY-SA 4.0（[data/engines](data/engines)、各行に記事と版を記載）。
 - VIN のメーカーコードは [NHTSA vPIC](https://vpic.nhtsa.dot.gov)（パブリックドメイン）と [Wikidata](https://www.wikidata.org)（CC0）で確認済み。[Wikibooks の WMI 一覧](https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_%28VIN_codes%29/World_Manufacturer_Identifier_%28WMI%29) にしかないコードは CC BY-SA 4.0 で、[data/wmi](data/wmi) に分けて置いています。
-- 車両の寸法は [Wikidata](https://www.wikidata.org) から、CC0。
+- 車両の寸法は [Wikidata](https://www.wikidata.org) / [RDW Open Data](https://opendata.rdw.nl) から、CC0。
 - SIL Open Font License 1.1 のフォント：JetBrains Mono ([OFL.txt](resources/fonts/OFL.txt)), Inter ([OFL-Inter.txt](resources/fonts/OFL-Inter.txt)), Plus Jakarta Sans ([OFL-PlusJakartaSans.txt](resources/fonts/OFL-PlusJakartaSans.txt))。
 <!-- /legal -->
