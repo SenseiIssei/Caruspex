@@ -715,7 +715,7 @@ fn bmw_addressing_single_and_multi_frame_answers() {
 fn bmw_addressing_fault_codes_in_bmws_own_format() {
     let _lang = german();
     let (mut elm, _script) = script_rig_with("6", |s| {
-        // 59 02 FF, then 480A10 status 2F and 930B21 status 08: eleven bytes.
+        // 59 02 FF, then 480A10 status 2F and 118001 status 08: eleven bytes.
         s.set(
             "12031902FF000000",
             reply(
@@ -726,8 +726,8 @@ fn bmw_addressing_fault_codes_in_bmws_own_format() {
         s.set(
             "1230000000000000",
             reply(
-                &["F1 21 10 2F 93 0B 21 08"],
-                &[&dme("F1 21 10 2F 93 0B 21 08")],
+                &["F1 21 10 2F 11 80 01 08"],
+                &[&dme("F1 21 10 2F 11 80 01 08")],
             ),
         );
     });
@@ -741,7 +741,10 @@ fn bmw_addressing_fault_codes_in_bmws_own_format() {
     assert!(dtcs[0].confirmed);
     assert!(dtcs[0].failure_text.is_empty());
     assert!(!dtcs[0].text.is_empty());
-    assert_eq!(dtcs[1].code, "930B21");
+    assert_eq!(dtcs[1].code, "118001");
+    // The second number is in the table, the first is not.
+    assert!(dtcs[0].text.contains("ISTA"), "{}", dtcs[0].text);
+    assert!(dtcs[1].text.contains("mager"), "{}", dtcs[1].text);
     assert!(!dtcs[1].test_failed);
     assert!(dtcs[1].confirmed);
 }

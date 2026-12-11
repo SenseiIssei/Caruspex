@@ -23,6 +23,14 @@
 # Removed in 2026-11: steering column electronics (70C, unit 16) and parking
 # aid (70A, unit 10), which only commercial tools' scan logs backed. The
 # generic sweep still finds them, without a name.
+# Added 2026-12-11: everything below 755.
+#   OVMS    vehicle_vweup/src/vweup_obd.h at commit
+#           0d4f8b941f2ac6346b23a9c704b12faff82053dd (MIT): 773 (5F), 744 (C6),
+#           7E5 (8C) and 7E6 (51) with their answer ids
+#   id3esp32obd2 github.com/codingABI/id3esp32obd2, requests.ino at commit
+#           5ae059cd385a830c9377dbe3ced5656ef11a3d24 (BSD-2-Clause): 17FC007B
+#           and 17FC0076 of an ID.3; 17FE answers with the same last four digits
+#   OBDb    the years are those with recorded answers of a real car there
 family,kind,request,response,bits,name_de,name_en,note
 VAG,engine,7E0,7E8,11,Motorsteuerung,Engine control,address 01; opendbc; OBDb; seen on Audi A8 D4 2011 (#80)
 VAG,gearbox,7E1,7E9,11,Getriebesteuerung,Gearbox control,address 02; opendbc; OBDb; seen on Audi A8 D4 2011 (#80)
@@ -35,3 +43,17 @@ VAG,body,70E,778,11,Zentralelektronik,Central electronics,address 09; OBDb
 VAG,climate,746,7B0,11,Klimaanlage,Climate control,address 08; evDash; OBDb
 VAG,infotainment,75F,7C9,11,Infotainment (MMI),Infotainment (MMI),address 5F; seen on Audi A8 D4 2011 with MMI 3G+ (#80)
 VAG,other,755,7BF,11,Niveauregulierung,Level control,address 34; seen on Audi A8 D4 2011 (#80)
+VAG,brakes,752,7BC,11,Feststellbremse,Parking brake,OBDb without a recorded answer
+VAG,climate,742,7AC,11,Thermomanagement,Thermal management,electric and plug-in models; OBDb 2019 to 2026
+VAG,infotainment,773,7DD,11,Infotainment,Infotainment,address 5F; OVMS; OBDb 2017 to 2019
+VAG,gearbox,70F,779,11,Allradsteuerung,All-wheel drive control,OBDb 2015 to 2026
+VAG,gearbox,71D,787,11,Hinterachsdifferenzial,Rear axle differential,Audi S8; OBDb 2017
+VAG,charger,744,7AE,11,Ladegerät,Charger,address C6; OVMS; OBDb 2017 to 2026
+VAG,battery,7E5,7ED,11,Hochvoltbatterie,High voltage battery,address 8C; hybrid and older electric models; OVMS; OBDb 2015 to 2026
+VAG,hybrid,7E6,7EE,11,Antriebsmotor,Drive motor,address 51; e-Golf and e-Up; OVMS; OBDb 2015 to 2019
+VAG,battery,17FC007B,17FE007B,29,Batteriemanagement (BMS),Battery management (BMS),ID models and newer plug-in hybrids; id3esp32obd2; OBDb 2017 to 2026
+VAG,hybrid,17FC0076,17FE0076,29,Antriebssteuerung,Drive control,ID models and newer plug-in hybrids; id3esp32obd2; OBDb 2020 to 2027
+VAG,charger,17FC00B9,17FE00B9,29,Gleichspannungswandler,DC/DC converter,ID models and newer plug-in hybrids; OBDb 2020 to 2026
+VAG,infotainment,767,7D1,11,Telematik und Notruf,Telematics and emergency call,OBDb 2018 to 2026
+VAG,other,70B,775,11,Reifendruckkontrolle,Tyre pressure monitoring,OBDb 2024
+VAG,other,74F,7B9,11,Frontkamera,Front camera,light assistance and pedestrian detection; OBDb 2019 to 2025

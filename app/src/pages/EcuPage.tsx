@@ -345,6 +345,7 @@ export default function EcuPage() {
                 if (d.warningLamp) state.push(tr("Warnlampe an"));
                 let detail = state.join(" · ");
                 if (d.failureText) detail = `${d.failureText} · ${detail}`;
+                if (info?.known && info.sourceNote) detail += ` · ${info.sourceNote}`;
                 if (info?.advice) detail += `\n${info.advice}`;
                 return (
                   <FindingRow

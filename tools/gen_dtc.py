@@ -8,6 +8,8 @@ The data lives in tools/dtc/:
     brands.py   manufacturer-specific codes per brand family
     brand_ext.py more manufacturer codes from public NHTSA documents
                 (brand_codes.csv), composed from the shared phrases
+    bmw_numbers.py fault numbers of BMW control units (bmw_numbers.csv),
+                composed the same way
     details.py  plain-language advice, causes, checks and a cost class
     ranges.py   group meanings for codes that are in no table
 
@@ -33,6 +35,7 @@ import unicodedata
 # -I does not put the script directory on sys.path, so add it by hand.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+from dtc.bmw_numbers import BMW_NUMBERS, SOURCES as BMW_SOURCES  # noqa: E402
 from dtc.brand_ext import BRAND_EXT, SOURCES as BRAND_EXT_SOURCES  # noqa: E402
 from dtc.brands import FAMILIES, SOURCES  # noqa: E402
 from dtc.details import DETAILS  # noqa: E402
@@ -84,15 +87,20 @@ def phrase_list() -> list[tuple[str, str]]:
     """(de, en) of every phrase that a record uses, in a fixed order.
 
     The phrases of the generic codes come first, those only the brand codes
-    use after them, so a new brand code does not move every index.
+    use after them and those only the BMW numbers use last, so a new brand
+    code does not move every index.
     """
     used_parts = sorted({e.part for e in EXT.values()})
     used_faults = sorted({e.fault for e in EXT.values() if e.fault})
     brand = [e for table in BRAND_EXT.values() for e in table.values()]
     brand_parts = sorted({e.part for e in brand} - set(used_parts))
     brand_faults = sorted({e.fault for e in brand if e.fault} - set(used_faults))
+    bmw = BMW_NUMBERS.values()
+    bmw_parts = sorted({e.part for e in bmw} - set(used_parts) - set(brand_parts))
+    bmw_faults = sorted({e.fault for e in bmw if e.fault} - set(used_faults) - set(brand_faults))
     return ([(PARTS[en], en) for en in used_parts] + [(FAULTS[en], en) for en in used_faults]
-            + [(PARTS[en], en) for en in brand_parts] + [(FAULTS[en], en) for en in brand_faults])
+            + [(PARTS[en], en) for en in brand_parts] + [(FAULTS[en], en) for en in brand_faults]
+            + [(PARTS[en], en) for en in bmw_parts] + [(FAULTS[en], en) for en in bmw_faults])
 
 
 PHRASE_INDEX = {en: i for i, (_, en) in enumerate(phrase_list())}
@@ -222,6 +230,11 @@ def write_all_rust(parts: dict[str, Table]) -> None:
     lines += ["];"]
     write_rust("dtc_brands.rs", lines)
 
+    body = ["pub static NUMBERS: &[Record] = &["] + rust_record_lines(Table("BMW numbers"), BMW_NUMBERS) + ["];"]
+    lines = rust_header(f"{len(BMW_NUMBERS)} fault numbers of BMW control units.\n// " + "\n// ".join(BMW_SOURCES),
+                        record_uses(body))
+    write_rust("dtc_bmw.rs", lines + body)
+
     lines = rust_header(f"{len(DETAILS)} plain-language help blocks and {len(all_rules())} group rules.",
                         ["use crate::dtc::tables::{Detail, NO_DETAIL, RangeRule};",
                          "use crate::dtc::{CostClass, DtcSystem};",
@@ -270,7 +283,11 @@ def write_mock() -> None:
     details = [[advice[0], advice[1], [c[0] for c in causes], [c[1] for c in causes],
                 [c[0] for c in checks], [c[1] for c in checks], cost.index(c_)]
                for c_, advice, causes, checks in DETAILS.values()]
-    data = {"codes": codes, "composed": composed, "phrases": [list(p) for p in phrase_list()],
+    # The preview lists the brand codes too (dtc-brands.json), but not BMW's
+    # numbers, whose own phrases come last.
+    listed = [*EXT.values(), *(e for table in BRAND_EXT.values() for e in table.values())]
+    last = max(PHRASE_INDEX[text] for e in listed for text in (e.part, e.fault) if text)
+    data = {"codes": codes, "composed": composed, "phrases": [list(p) for p in phrase_list()[:last + 1]],
             "details": details, "systemNames": old["systemNames"], "zoneRanges": old["zoneRanges"]}
     with io.open(MOCK_OUT, "w", encoding="utf-8", newline="\n") as f:
         f.write(json.dumps(data, ensure_ascii=False, separators=(",", ":")))
@@ -308,7 +325,7 @@ def check() -> None:
     for key in BRAND_EXT:
         assert any(f.key == key for f in FAMILIES), f"brand_codes.csv names an unknown family {key}"
     brand_ext = [e for table in BRAND_EXT.values() for e in table.values()]
-    for rec in [*GENERIC.codes.values(), *EXT.values(), *brand_ext,
+    for rec in [*GENERIC.codes.values(), *EXT.values(), *brand_ext, *BMW_NUMBERS.values(),
                 *(r for f in FAMILIES for r in f.table.codes.values())]:
         detail_ref(rec.detail)
     for r in all_rules():
@@ -336,6 +353,7 @@ def main() -> None:
     print("brands composed: " + ", ".join(
         f"{key} {len(t)} ({sum(1 for e in t.values() if not e.single)} confirmed)" for key, t in BRAND_EXT.items())
           + f" = {sum(len(t) for t in BRAND_EXT.values())}")
+    print(f"BMW numbers: {len(BMW_NUMBERS)} ({sum(1 for e in BMW_NUMBERS.values() if not e.single)} confirmed)")
     print(f"details: {len(DETAILS)} blocks, ranges: {len(RANGES)} rules and {len(all_rules()) - len(RANGES)} finer ones")
 
 

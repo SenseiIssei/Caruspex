@@ -23,7 +23,7 @@ Anteil der Baureihen, für die etwas da ist. "Gewichtet" zählt jede Baureihe so
 | Motorcodes | 2 % | 1 % | 17 % | 3 % | 2185 |
 | OBDb-Werte | 51 % | 52 % | 76 % | 93 % | 2119 |
 | Steuergeräte | 84 % | 75 % | 97 % | 100 % | 1635 |
-| Herstellercodes | 71 % | 60 % | 70 % | 98 % | 2119 |
+| Herstellercodes | 75 % | 66 % | 76 % | 100 % | 2119 |
 | OBD-Buchse | 36 % | 37 % | 66 % | 58 % | 2119 |
 
 Der Katalog selbst kennt 97,7 % der gezählten Autos in Europa und 98,7 % in den USA (Baujahre ab 1990).
@@ -110,18 +110,18 @@ Nutzen = Anteil auf der Straße (Europa plus USA, je 1.000) mal Gewicht der fehl
 
 | Nr. | Baureihe | Baujahre | Europa | USA | Fehlt (teils = nur für einen Teil) | Nutzen |
 |---:|---|---|---:|---:|---|---:|
-| 1 | Mini Mini F56 | 2014 bis 2024 | 7,0 | 0,5 | Maße teils, Motorcodes, OBDb-Werte, Herstellercodes | 76,2 |
+| 1 | Mini Mini F56 | 2014 bis 2024 | 7,0 | 0,5 | Maße teils, Motorcodes, OBDb-Werte | 53,6 |
 | 2 | Toyota Corolla E210 | ab 2018 | 3,2 | 8,2 | Maße, Motorcodes | 34,1 |
-| 3 | Mini Mini R56 | 2006 bis 2014 | 4,5 | 0,4 | Maße, Motorcodes, OBDb-Werte, Herstellercodes | 34,0 |
-| 4 | Citroën C1 I | 2005 bis 2014 | 4,6 | 0,0 | Motorcodes, OBDb-Werte, Herstellercodes, OBD-Buchse | 32,0 |
-| 5 | Mercedes-Benz Sprinter W907 | ab 2018 | 4,4 | 0,6 | Motorcodes, OBDb-Werte | 30,0 |
-| 6 | Opel Corsa F | ab 2019 | 5,3 | 0,0 | Motorcodes, Herstellercodes, OBD-Buchse teils | 28,0 |
-| 7 | Citroën C3 III | 2016 bis 2024 | 3,0 | 0,0 | Motorcodes, OBDb-Werte, Herstellercodes | 27,3 |
-| 8 | Nissan Altima L33 | 2013 bis 2018 | 0,0 | 10,8 | Maße, Motorcodes, OBD-Buchse teils | 27,1 |
-| 9 | Chevrolet Equinox III | 2018 bis 2024 | 0,0 | 7,2 | Maße, Motorcodes, OBD-Buchse teils | 27,0 |
-| 10 | Chevrolet Malibu IX | 2016 bis 2025 | 0,0 | 6,4 | Maße, Motorcodes, OBDb-Werte teils, OBD-Buchse teils | 26,8 |
-| 11 | Renault Master III | 2010 bis 2024 | 2,4 | 0,0 | Motorcodes, OBDb-Werte, Herstellercodes, OBD-Buchse | 25,4 |
-| 12 | Toyota Camry XV50 | 2011 bis 2017 | 0,0 | 10,1 | Maße, Motorcodes, OBD-Buchse teils | 25,2 |
+| 3 | Citroën C1 I | 2005 bis 2014 | 4,6 | 0,0 | Motorcodes, OBDb-Werte, Herstellercodes, OBD-Buchse | 32,0 |
+| 4 | Mercedes-Benz Sprinter W907 | ab 2018 | 4,4 | 0,6 | Motorcodes, OBDb-Werte | 30,0 |
+| 5 | Opel Corsa F | ab 2019 | 5,3 | 0,0 | Motorcodes, Herstellercodes, OBD-Buchse teils | 28,0 |
+| 6 | Citroën C3 III | 2016 bis 2024 | 3,0 | 0,0 | Motorcodes, OBDb-Werte, Herstellercodes | 27,3 |
+| 7 | Nissan Altima L33 | 2013 bis 2018 | 0,0 | 10,8 | Maße, Motorcodes, OBD-Buchse teils | 27,1 |
+| 8 | Chevrolet Equinox III | 2018 bis 2024 | 0,0 | 7,2 | Maße, Motorcodes, OBD-Buchse teils | 27,0 |
+| 9 | Chevrolet Malibu IX | 2016 bis 2025 | 0,0 | 6,4 | Maße, Motorcodes, OBDb-Werte teils, OBD-Buchse teils | 26,8 |
+| 10 | Renault Master III | 2010 bis 2024 | 2,4 | 0,0 | Motorcodes, OBDb-Werte, Herstellercodes, OBD-Buchse | 25,4 |
+| 11 | Toyota Camry XV50 | 2011 bis 2017 | 0,0 | 10,1 | Maße, Motorcodes, OBD-Buchse teils | 25,2 |
+| 12 | Mini Mini R56 | 2006 bis 2014 | 4,5 | 0,4 | Maße, Motorcodes, OBDb-Werte | 24,3 |
 | 13 | Peugeot 108 I | 2014 bis 2021 | 3,4 | 0,0 | Motorcodes, OBDb-Werte, Herstellercodes, OBD-Buchse | 24,1 |
 | 14 | Dodge Ram III | 2002 bis 2008 | 0,1 | 4,3 | Maße, Motorcodes, OBDb-Werte, OBD-Buchse teils | 24,0 |
 | 15 | Peugeot 208 II | ab 2019 | 3,9 | 0,0 | Motorcodes, Herstellercodes, OBD-Buchse | 23,3 |
@@ -161,35 +161,35 @@ Nutzen = Anteil auf der Straße (Europa plus USA, je 1.000) mal Gewicht der fehl
 | 49 | Citroën C1 II | 2014 bis 2022 | 2,3 | 0,0 | Motorcodes, OBDb-Werte, Herstellercodes, OBD-Buchse | 16,4 |
 | 50 | Fiat 500 I | 2007 bis 2024 | 10,6 | 0,3 | Motorcodes | 16,4 |
 | 51 | Chevrolet Silverado GMT900 | 2007 bis 2013 | 0,0 | 6,5 | Maße, Motorcodes, OBD-Buchse teils | 16,4 |
-| 52 | BMW 3er G20 | ab 2019 | 2,7 | 0,8 | Motorcodes, Herstellercodes | 16,1 |
-| 53 | Citroën Jumper II | ab 2006 | 1,3 | 0,0 | Maße, Motorcodes, OBDb-Werte, Herstellercodes, OBD-Buchse | 15,9 |
-| 54 | Opel Combo E | ab 2018 | 1,6 | 0,0 | Motorcodes, OBDb-Werte, Herstellercodes, OBD-Buchse teils | 15,9 |
-| 55 | Dodge Charger VII | 2011 bis 2023 | 0,0 | 6,4 | Maße, Motorcodes, OBD-Buchse teils | 15,9 |
-| 56 | Suzuki Vitara LY | ab 2015 | 2,3 | 0,0 | Motorcodes, Steuergeräte, OBD-Buchse teils | 15,8 |
-| 57 | Chevrolet Equinox II | 2010 bis 2017 | 0,0 | 6,2 | Maße, Motorcodes, OBD-Buchse teils | 15,6 |
-| 58 | Suzuki Ignis MF | ab 2016 | 1,4 | 0,0 | Motorcodes, OBDb-Werte, Steuergeräte, OBD-Buchse teils | 15,3 |
-| 59 | Renault Clio V | 2019 bis 2025 | 2,6 | 0,0 | Motorcodes, Herstellercodes, OBD-Buchse | 15,3 |
-| 60 | Citroën C3 II | 2009 bis 2016 | 2,5 | 0,0 | Motorcodes, OBDb-Werte, Herstellercodes | 15,2 |
-| 61 | Ford Fusion II | 2013 bis 2020 | 0,0 | 7,6 | Maße, Motorcodes | 15,2 |
-| 62 | Chevrolet Express II | ab 1996 | 0,0 | 4,0 | Maße, Motorcodes, OBD-Buchse teils | 15,2 |
-| 63 | Toyota RAV4 XA50 | 2018 bis 2025 | 1,7 | 8,3 | Motorcodes | 15,1 |
-| 64 | Citroën Berlingo III | ab 2018 | 1,6 | 0,0 | Motorcodes, OBDb-Werte, Herstellercodes | 14,8 |
-| 65 | Nissan Sentra B17 | 2013 bis 2019 | 0,0 | 5,9 | Maße, Motorcodes, OBD-Buchse teils | 14,7 |
-| 66 | Ford Edge II (USA) | 2015 bis 2024 | 0,0 | 3,2 | Maße, Motorcodes, OBD-Buchse | 14,6 |
-| 67 | Ram 1500 V | ab 2019 | 0,2 | 6,2 | Motorcodes, OBD-Buchse teils | 14,3 |
-| 68 | Opel Zafira B | 2005 bis 2014 | 2,4 | 0,0 | Motorcodes, OBDb-Werte, Herstellercodes | 14,3 |
-| 69 | Peugeot 206 I | 1998 bis 2012 | 2,2 | 0,0 | Maße teils, Motorcodes, OBDb-Werte, Herstellercodes | 14,1 |
-| 70 | Opel Insignia A | 2008 bis 2017 | 2,4 | 0,0 | Motorcodes, OBDb-Werte, Herstellercodes | 14,1 |
-| 71 | Opel Karl I | 2015 bis 2019 | 2,1 | 0,0 | Motorcodes, OBDb-Werte, Herstellercodes, OBD-Buchse teils | 13,9 |
-| 72 | Mercedes-Benz Sprinter W906 | 2006 bis 2018 | 3,2 | 0,3 | Motorcodes, OBDb-Werte | 13,9 |
-| 73 | BMW X3 G01 | 2017 bis 2024 | 2,1 | 1,0 | Motorcodes, Herstellercodes | 13,9 |
-| 74 | DS DS 3 I | 2009 bis 2019 | 1,7 | 0,0 | Maße, Motorcodes, OBDb-Werte, Herstellercodes, OBD-Buchse | 13,9 |
-| 75 | Ford Focus Mk3 | 2010 bis 2018 | 8,5 | 5,2 | Motorcodes | 13,7 |
-| 76 | Ford Transit Mk8 | ab 2013 | 5,2 | 3,8 | Motorcodes | 13,5 |
-| 77 | Renault Clio IV | 2012 bis 2019 | 4,5 | 0,0 | Herstellercodes, OBD-Buchse | 13,4 |
-| 78 | Honda Accord IX | 2012 bis 2017 | 0,0 | 8,9 | Motorcodes, OBD-Buchse teils | 13,4 |
-| 79 | Opel Mokka A | 2012 bis 2019 | 3,8 | 0,0 | Motorcodes, Herstellercodes, OBD-Buchse teils | 13,4 |
-| 80 | Toyota Tacoma N300 | 2015 bis 2023 | 0,0 | 5,3 | Maße, Motorcodes, OBD-Buchse teils | 13,3 |
+| 52 | Citroën Jumper II | ab 2006 | 1,3 | 0,0 | Maße, Motorcodes, OBDb-Werte, Herstellercodes, OBD-Buchse | 15,9 |
+| 53 | Opel Combo E | ab 2018 | 1,6 | 0,0 | Motorcodes, OBDb-Werte, Herstellercodes, OBD-Buchse teils | 15,9 |
+| 54 | Dodge Charger VII | 2011 bis 2023 | 0,0 | 6,4 | Maße, Motorcodes, OBD-Buchse teils | 15,9 |
+| 55 | Suzuki Vitara LY | ab 2015 | 2,3 | 0,0 | Motorcodes, Steuergeräte, OBD-Buchse teils | 15,8 |
+| 56 | Chevrolet Equinox II | 2010 bis 2017 | 0,0 | 6,2 | Maße, Motorcodes, OBD-Buchse teils | 15,6 |
+| 57 | Suzuki Ignis MF | ab 2016 | 1,4 | 0,0 | Motorcodes, OBDb-Werte, Steuergeräte, OBD-Buchse teils | 15,3 |
+| 58 | Renault Clio V | 2019 bis 2025 | 2,6 | 0,0 | Motorcodes, Herstellercodes, OBD-Buchse | 15,3 |
+| 59 | Citroën C3 II | 2009 bis 2016 | 2,5 | 0,0 | Motorcodes, OBDb-Werte, Herstellercodes | 15,2 |
+| 60 | Ford Fusion II | 2013 bis 2020 | 0,0 | 7,6 | Maße, Motorcodes | 15,2 |
+| 61 | Chevrolet Express II | ab 1996 | 0,0 | 4,0 | Maße, Motorcodes, OBD-Buchse teils | 15,2 |
+| 62 | Toyota RAV4 XA50 | 2018 bis 2025 | 1,7 | 8,3 | Motorcodes | 15,1 |
+| 63 | Citroën Berlingo III | ab 2018 | 1,6 | 0,0 | Motorcodes, OBDb-Werte, Herstellercodes | 14,8 |
+| 64 | Nissan Sentra B17 | 2013 bis 2019 | 0,0 | 5,9 | Maße, Motorcodes, OBD-Buchse teils | 14,7 |
+| 65 | Ford Edge II (USA) | 2015 bis 2024 | 0,0 | 3,2 | Maße, Motorcodes, OBD-Buchse | 14,6 |
+| 66 | Ram 1500 V | ab 2019 | 0,2 | 6,2 | Motorcodes, OBD-Buchse teils | 14,3 |
+| 67 | Opel Zafira B | 2005 bis 2014 | 2,4 | 0,0 | Motorcodes, OBDb-Werte, Herstellercodes | 14,3 |
+| 68 | Peugeot 206 I | 1998 bis 2012 | 2,2 | 0,0 | Maße teils, Motorcodes, OBDb-Werte, Herstellercodes | 14,1 |
+| 69 | Opel Insignia A | 2008 bis 2017 | 2,4 | 0,0 | Motorcodes, OBDb-Werte, Herstellercodes | 14,1 |
+| 70 | Opel Karl I | 2015 bis 2019 | 2,1 | 0,0 | Motorcodes, OBDb-Werte, Herstellercodes, OBD-Buchse teils | 13,9 |
+| 71 | Mercedes-Benz Sprinter W906 | 2006 bis 2018 | 3,2 | 0,3 | Motorcodes, OBDb-Werte | 13,9 |
+| 72 | DS DS 3 I | 2009 bis 2019 | 1,7 | 0,0 | Maße, Motorcodes, OBDb-Werte, Herstellercodes, OBD-Buchse | 13,9 |
+| 73 | Ford Focus Mk3 | 2010 bis 2018 | 8,5 | 5,2 | Motorcodes | 13,7 |
+| 74 | Ford Transit Mk8 | ab 2013 | 5,2 | 3,8 | Motorcodes | 13,5 |
+| 75 | Renault Clio IV | 2012 bis 2019 | 4,5 | 0,0 | Herstellercodes, OBD-Buchse | 13,4 |
+| 76 | Honda Accord IX | 2012 bis 2017 | 0,0 | 8,9 | Motorcodes, OBD-Buchse teils | 13,4 |
+| 77 | Opel Mokka A | 2012 bis 2019 | 3,8 | 0,0 | Motorcodes, Herstellercodes, OBD-Buchse teils | 13,4 |
+| 78 | Toyota Tacoma N300 | 2015 bis 2023 | 0,0 | 5,3 | Maße, Motorcodes, OBD-Buchse teils | 13,3 |
+| 79 | Peugeot 208 I | 2012 bis 2019 | 4,4 | 0,0 | Motorcodes, Herstellercodes | 13,2 |
+| 80 | Citroën Jumpy III | ab 2016 | 1,2 | 0,0 | Motorcodes, OBDb-Werte, Herstellercodes, OBD-Buchse | 13,1 |
 
 ### Lücken je Markenfamilie
 
@@ -198,16 +198,14 @@ Steuergeräte-Adressen und Herstellercodes gelten für eine ganze Familie. Marke
 | Marke | Familie | Steuergeräte | Herstellercodes | Anteil je 1.000 |
 |---|---|---:|---:|---:|
 | Opel | OPEL | 6 | fehlt | 69,3 |
-| BMW | BMW | 9 | fehlt | 62,3 |
-| Peugeot | PSA | 10 | fehlt | 52,0 |
-| Renault | RENAULT | 11 | fehlt | 49,0 |
-| Citroën | PSA | 10 | fehlt | 29,9 |
-| Mini | BMW | 9 | fehlt | 20,1 |
+| Peugeot | PSA | 15 | fehlt | 52,0 |
+| Renault | RENAULT | 16 | fehlt | 49,0 |
+| Citroën | PSA | 15 | fehlt | 29,9 |
 | Suzuki | SUZUKI | fehlt | 4 | 18,0 |
 | Tesla | keine | fehlt | fehlt | 17,1 |
-| Dacia | RENAULT | 11 | fehlt | 7,9 |
+| Dacia | RENAULT | 16 | fehlt | 7,9 |
 | MG | MG | 13 | fehlt | 5,8 |
-| DS | PSA | 10 | fehlt | 2,6 |
+| DS | PSA | 15 | fehlt | 2,6 |
 | Saab | SAAB | fehlt | 95 | 1,8 |
 | Daihatsu | keine | fehlt | fehlt | 1,8 |
 | Lynk & Co | keine | fehlt | fehlt | 1,7 |
@@ -227,12 +225,14 @@ Steuergeräte-Adressen und Herstellercodes gelten für eine ganze Familie. Marke
 | Xpeng | keine | fehlt | fehlt | 0,2 |
 | Zeekr | keine | fehlt | fehlt | 0,2 |
 | Lotus | keine | fehlt | fehlt | 0,2 |
+| Daewoo | keine | fehlt | fehlt | 0,2 |
+| Rivian | keine | fehlt | fehlt | 0,1 |
 
 ## Grenzen der Messung
 
 - Gezählt wird, ob Daten da sind, nicht ob sie stimmen. Nichts davon ist am Auto geprüft.
 - "OBDb-Werte: ja" heißt, dass ein Paket für jedes Baujahr gilt. OBDb lässt viele Pakete nach oben offen; ein neues Modelljahr ist dann angenommen, nicht belegt. Wie viele Werte das Auto wirklich beantwortet, steht hier nicht.
-- Steuergeräte und Herstellercodes werden je Markenfamilie gezählt. "ja" heißt, dass die Familie eine Liste hat, nicht dass sie für diese Baureihe vollständig ist.
+- Steuergeräte und Herstellercodes werden je Markenfamilie gezählt. "ja" heißt, dass die Familie eine Liste hat, nicht dass sie für diese Baureihe vollständig ist. Bei BMW und Mini sind es die eigenen Fehlernummern, die erst Autos ab etwa 2008 melden; die zwei Codes des Opel Ampera zählen nicht.
 - Die Baureihe aus der VIN zählt nur bei Herstellern, die sie in die Nummer schreiben (VW-Konzern, Mercedes, Porsche). Bei den anderen liefert die VIN Marke und Modelljahr.
 - Für Europa gibt es keine freie Zählung je Modell über alle Länder. Niederlande und Vereinigtes Königreich stehen stellvertretend; Marken wie Dacia, Renault oder Fiat sind im Süden und Osten häufiger, E-Autos in den Niederlanden häufiger als im Schnitt.
 - Die USA sind die Autos in polizeilich erfassten Unfällen 2024, hochgerechnet. Das ist ein Ersatz für den Bestand, keine Zulassungszahl, und seltene Modelle fehlen darin.
@@ -260,7 +260,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | Austin | 3 | 1980 bis 1994 |  | 100 % | 0 % |  |  |  |  | 0,0 |
 | Avatr | 3 | 2022 bis heute |  | 67 % | 0 % | 0 % | 0 % | 0 % | 50 % | 0,0 |
 | Bentley | 8 | 1980 bis heute |  | 84 % | 0 % | 14 % | 0 % | 0 % | 0 % | 0,4 |
-| BMW | 75 | 1975 bis heute |  | 88 % | 9 % | 77 % | 100 % | 0 % | 55 % | 62,3 |
+| BMW | 75 | 1975 bis heute |  | 88 % | 9 % | 77 % | 100 % | 91 % | 55 % | 62,3 |
 | Bugatti | 3 | 1991 bis 2024 |  | 100 % | 0 % | 0 % | 0 % | 0 % | 0 % | 0,0 |
 | Buick | 22 | 1992 bis heute |  | 35 % | 0 % | 45 % | 100 % | 100 % | 41 % | 14,1 |
 | BYD | 12 | 2020 bis heute |  | 100 % | 0 % | 17 % | 0 % | 0 % | 42 % | 1,6 |
@@ -319,7 +319,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | Mercedes-Benz | 84 | 1971 bis heute | 94 % | 81 % | 6 % | 63 % | 100 % | 100 % | 49 % | 67,9 |
 | Mercury | 10 | 1992 bis 2011 |  | 10 % | 0 % | 0 % | 100 % | 100 % | 40 % | 2,4 |
 | MG | 19 | 1995 bis heute |  | 89 % | 0 % | 42 % | 100 % | 0 % | 3 % | 5,8 |
-| Mini | 11 | 1959 bis heute |  | 43 % | 0 % | 60 % | 100 % | 0 % | 55 % | 20,1 |
+| Mini | 11 | 1959 bis heute |  | 43 % | 0 % | 60 % | 100 % | 90 % | 55 % | 20,1 |
 | Mitsubishi | 51 | 1982 bis heute |  | 50 % | 0 % | 37 % | 100 % | 100 % | 27 % | 16,4 |
 | NIO | 7 | 2018 bis heute |  | 71 % |  | 0 % | 0 % | 0 % | 43 % | 0,0 |
 | Nissan | 101 | 1981 bis heute |  | 36 % | 0 % | 73 % | 100 % | 100 % | 43 % | 115,6 |
@@ -336,7 +336,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | Ram | 5 | 2009 bis heute |  | 40 % | 0 % | 100 % | 100 % | 100 % | 50 % | 19,6 |
 | Renault | 68 | 1961 bis heute |  | 77 % | 3 % | 49 % | 100 % | 0 % | 4 % | 49,0 |
 | Rivian | 3 | 2021 bis heute |  | 25 % |  | 0 % | 0 % | 0 % | 0 % | 0,1 |
-| Rolls-Royce | 9 | 1980 bis heute |  | 83 % | 0 % | 0 % | 100 % | 0 % | 0 % | 0,1 |
+| Rolls-Royce | 9 | 1980 bis heute |  | 83 % | 0 % | 0 % | 100 % | 88 % | 0 % | 0,1 |
 | Rover | 12 | 1976 bis 2005 |  | 56 % | 0 % | 0 % |  | 0 % | 0 % | 0,2 |
 | Saab | 10 | 1968 bis 2014 |  | 72 % | 0 % | 0 % | 0 % | 100 % | 0 % | 1,8 |
 | Saturn | 9 | 1991 bis 2010 |  | 36 % | 0 % | 0 % | 100 % | 100 % | 44 % | 2,1 |
@@ -608,77 +608,77 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | 3er E30 | 1982 bis 1994 |  | nein | nein |  |  |  |  |
 | 3er E36 | 1990 bis 2000 |  | nein | nein |  |  |  |  |
 | 3er E46 | 1998 bis 2006 |  | ja | ja | ja |  | nein | ja |
-| 3er E90 | 2005 bis 2013 |  | ja | ja | ja | ja | nein | ja |
-| 3er F30 | 2012 bis 2019 |  | ja | ja | ja | ja | nein | ja |
-| 3er G20 | ab 2019 |  | ja | nein | ja | ja | nein | ja |
-| 1er E87 | 2004 bis 2013 |  | ja | ja | ja | ja | nein | ja |
-| 1er F20 | 2011 bis 2019 |  | ja | ja | ja | ja | nein | ja |
-| 1er F40 | 2019 bis 2024 |  | ja | nein | ja | ja | nein | ja |
-| 1er F70 | ab 2024 |  | ja | nein | ja | ja | nein | teils |
-| 2er Coupé F22 | 2014 bis 2021 |  | ja | nein | nein | ja | nein | teils |
-| 2er Coupé G42 | ab 2021 |  | ja | nein | nein | ja | nein | teils |
-| 2er Active Tourer F45 | 2014 bis 2021 |  | ja | nein | nein | ja | nein | teils |
-| 2er Gran Tourer F46 | 2015 bis 2022 |  | ja | nein | nein | ja | nein | teils |
-| 2er Active Tourer U06 | ab 2021 |  | ja | nein | nein | ja | nein | teils |
-| 2er Gran Coupé F44 | ab 2019 |  | nein | nein | nein | ja | nein | teils |
-| 4er F32 | 2013 bis 2020 |  | ja | nein | teils | ja | nein | teils |
-| 4er Gran Coupé F36 | 2014 bis 2021 |  | ja | nein | nein | ja | nein | teils |
-| 4er G22 | ab 2020 |  | ja | nein | ja | ja | nein | teils |
-| i4 G26 | ab 2021 |  | ja |  | ja | ja | nein | teils |
+| 3er E90 | 2005 bis 2013 |  | ja | ja | ja | ja | ja | ja |
+| 3er F30 | 2012 bis 2019 |  | ja | ja | ja | ja | ja | ja |
+| 3er G20 | ab 2019 |  | ja | nein | ja | ja | ja | ja |
+| 1er E87 | 2004 bis 2013 |  | ja | ja | ja | ja | ja | ja |
+| 1er F20 | 2011 bis 2019 |  | ja | ja | ja | ja | ja | ja |
+| 1er F40 | 2019 bis 2024 |  | ja | nein | ja | ja | ja | ja |
+| 1er F70 | ab 2024 |  | ja | nein | ja | ja | ja | teils |
+| 2er Coupé F22 | 2014 bis 2021 |  | ja | nein | nein | ja | ja | teils |
+| 2er Coupé G42 | ab 2021 |  | ja | nein | nein | ja | ja | teils |
+| 2er Active Tourer F45 | 2014 bis 2021 |  | ja | nein | nein | ja | ja | teils |
+| 2er Gran Tourer F46 | 2015 bis 2022 |  | ja | nein | nein | ja | ja | teils |
+| 2er Active Tourer U06 | ab 2021 |  | ja | nein | nein | ja | ja | teils |
+| 2er Gran Coupé F44 | ab 2019 |  | nein | nein | nein | ja | ja | teils |
+| 4er F32 | 2013 bis 2020 |  | ja | nein | teils | ja | ja | teils |
+| 4er Gran Coupé F36 | 2014 bis 2021 |  | ja | nein | nein | ja | ja | teils |
+| 4er G22 | ab 2020 |  | ja | nein | ja | ja | ja | teils |
+| i4 G26 | ab 2021 |  | ja |  | ja | ja | ja | teils |
 | 5er E28 | 1981 bis 1988 |  | ja | nein |  |  |  |  |
 | 5er E34 | 1988 bis 1996 |  | teils | nein |  |  |  |  |
 | 5er E39 | 1995 bis 2004 |  | ja | nein | ja |  | nein | nein |
-| 5er E60 | 2003 bis 2010 |  | ja | nein | ja | ja | nein | ja |
-| 5er F10 | 2010 bis 2017 |  | ja | ja | ja | ja | nein | ja |
-| 5er G30 | 2017 bis 2023 |  | ja | nein | ja | ja | nein | ja |
-| 5er G60 | ab 2023 |  | ja | nein | ja | ja | nein | teils |
+| 5er E60 | 2003 bis 2010 |  | ja | nein | ja | ja | ja | ja |
+| 5er F10 | 2010 bis 2017 |  | ja | ja | ja | ja | ja | ja |
+| 5er G30 | 2017 bis 2023 |  | ja | nein | ja | ja | ja | ja |
+| 5er G60 | ab 2023 |  | ja | nein | ja | ja | ja | teils |
 | 6er E24 | 1976 bis 1989 |  | teils | nein |  |  |  |  |
-| 6er E63 | 2003 bis 2010 |  | ja | nein | teils | ja | nein | teils |
-| 6er F12 | 2011 bis 2018 |  | ja | nein | ja | ja | nein | teils |
-| 6er Gran Turismo G32 | 2017 bis 2023 |  | ja | nein | nein | ja | nein | teils |
+| 6er E63 | 2003 bis 2010 |  | ja | nein | teils | ja | ja | teils |
+| 6er F12 | 2011 bis 2018 |  | ja | nein | ja | ja | ja | teils |
+| 6er Gran Turismo G32 | 2017 bis 2023 |  | ja | nein | nein | ja | ja | teils |
 | 7er E23 | 1977 bis 1986 |  | ja | nein |  |  |  |  |
 | 7er E32 | 1986 bis 1994 |  | teils | nein |  |  |  |  |
 | 7er E38 | 1994 bis 2001 |  | teils | nein | ja |  | nein | nein |
-| 7er E65 | 2001 bis 2008 |  | ja | nein | ja | ja | nein | teils |
-| 7er F01 | 2008 bis 2015 |  | ja | nein | ja | ja | nein | teils |
-| 7er G11 | 2015 bis 2022 |  | ja | nein | ja | ja | nein | teils |
-| 7er G70 | ab 2022 |  | ja | nein | ja | ja | nein | teils |
+| 7er E65 | 2001 bis 2008 |  | ja | nein | ja | ja | ja | teils |
+| 7er F01 | 2008 bis 2015 |  | ja | nein | ja | ja | ja | teils |
+| 7er G11 | 2015 bis 2022 |  | ja | nein | ja | ja | ja | teils |
+| 7er G70 | ab 2022 |  | ja | nein | ja | ja | ja | teils |
 | 8er E31 | 1989 bis 1999 |  | ja | nein |  |  |  |  |
-| 8er G15 | ab 2018 |  | ja | nein | nein | ja | nein | teils |
-| X1 E84 | 2009 bis 2015 |  | ja | nein | ja | ja | nein | ja |
-| X1 F48 | 2015 bis 2022 |  | ja | nein | ja | ja | nein | ja |
-| X1 U11 | ab 2022 |  | ja | nein | ja | ja | nein | ja |
-| X2 F39 | 2017 bis 2023 |  | ja | nein | teils | ja | nein | teils |
-| X2 U10 | ab 2023 |  | ja | nein | ja | ja | nein | teils |
-| X3 E83 | 2003 bis 2010 |  | ja | nein | ja | ja | nein | ja |
-| X3 F25 | 2010 bis 2017 |  | ja | nein | ja | ja | nein | ja |
-| X3 G01 | 2017 bis 2024 |  | ja | nein | ja | ja | nein | ja |
-| X3 G45 | ab 2024 |  | ja | nein | ja | ja | nein | teils |
-| X4 F26 | 2014 bis 2018 |  | ja | nein | ja | ja | nein | teils |
-| X4 G02 | ab 2018 |  | ja | nein | teils | ja | nein | teils |
+| 8er G15 | ab 2018 |  | ja | nein | nein | ja | ja | teils |
+| X1 E84 | 2009 bis 2015 |  | ja | nein | ja | ja | ja | ja |
+| X1 F48 | 2015 bis 2022 |  | ja | nein | ja | ja | ja | ja |
+| X1 U11 | ab 2022 |  | ja | nein | ja | ja | ja | ja |
+| X2 F39 | 2017 bis 2023 |  | ja | nein | teils | ja | ja | teils |
+| X2 U10 | ab 2023 |  | ja | nein | ja | ja | ja | teils |
+| X3 E83 | 2003 bis 2010 |  | ja | nein | ja | ja | ja | ja |
+| X3 F25 | 2010 bis 2017 |  | ja | nein | ja | ja | ja | ja |
+| X3 G01 | 2017 bis 2024 |  | ja | nein | ja | ja | ja | ja |
+| X3 G45 | ab 2024 |  | ja | nein | ja | ja | ja | teils |
+| X4 F26 | 2014 bis 2018 |  | ja | nein | ja | ja | ja | teils |
+| X4 G02 | ab 2018 |  | ja | nein | teils | ja | ja | teils |
 | X5 E53 | 1999 bis 2006 |  | teils | nein | ja |  | nein | nein |
-| X5 E70 | 2006 bis 2013 |  | ja | nein | ja | ja | nein | teils |
-| X5 F15 | 2013 bis 2018 |  | ja | nein | ja | ja | nein | teils |
-| X5 G05 | 2018 bis 2026 |  | ja | nein | ja | ja | nein | teils |
-| X5 V | ab 2026 |  | nein | nein | ja | ja | nein | nein |
-| X6 E71 | 2008 bis 2014 |  | ja | nein | ja | ja | nein | teils |
-| X6 F16 | 2014 bis 2019 |  | ja | nein | ja | ja | nein | teils |
-| X6 G06 | ab 2019 |  | ja | nein | ja | ja | nein | teils |
-| X7 G07 | ab 2018 |  | ja | nein | ja | ja | nein | teils |
-| XM G09 | ab 2022 |  | ja | nein | teils | ja | nein | teils |
-| iX I20 | ab 2021 |  | ja |  | ja | ja | nein | teils |
-| iX3 NA5 | ab 2025 |  | ja |  | teils | ja | nein | teils |
+| X5 E70 | 2006 bis 2013 |  | ja | nein | ja | ja | ja | teils |
+| X5 F15 | 2013 bis 2018 |  | ja | nein | ja | ja | ja | teils |
+| X5 G05 | 2018 bis 2026 |  | ja | nein | ja | ja | ja | teils |
+| X5 V | ab 2026 |  | nein | nein | ja | ja | ja | nein |
+| X6 E71 | 2008 bis 2014 |  | ja | nein | ja | ja | ja | teils |
+| X6 F16 | 2014 bis 2019 |  | ja | nein | ja | ja | ja | teils |
+| X6 G06 | ab 2019 |  | ja | nein | ja | ja | ja | teils |
+| X7 G07 | ab 2018 |  | ja | nein | ja | ja | ja | teils |
+| XM G09 | ab 2022 |  | ja | nein | teils | ja | ja | teils |
+| iX I20 | ab 2021 |  | ja |  | ja | ja | ja | teils |
+| iX3 NA5 | ab 2025 |  | ja |  | teils | ja | ja | teils |
 | Z1 E30/Z | 1989 bis 1991 |  | ja | nein |  |  |  |  |
 | Z3 E36/7 | 1995 bis 2002 |  | teils | nein | nein |  | nein | nein |
-| Z4 E85 | 2002 bis 2008 |  | ja | nein | ja | ja | nein | teils |
-| Z4 E89 | 2009 bis 2016 |  | ja | nein | ja | ja | nein | teils |
-| Z4 G29 | ab 2018 |  | ja | nein | ja | ja | nein | teils |
+| Z4 E85 | 2002 bis 2008 |  | ja | nein | ja | ja | ja | teils |
+| Z4 E89 | 2009 bis 2016 |  | ja | nein | ja | ja | ja | teils |
+| Z4 G29 | ab 2018 |  | ja | nein | ja | ja | ja | teils |
 | Z8 E52 | 2000 bis 2003 |  | ja | nein | nein |  | nein | nein |
-| i3 I01 | 2013 bis 2022 |  | ja | nein | ja | ja | nein | teils |
-| i3 II | ab 2026 |  | ja |  | nein | ja | nein | nein |
-| i8 I12 | 2014 bis 2020 |  | ja | nein | ja | ja | nein | teils |
-| iX5 I | ab 2027 |  | nein |  | nein | ja | nein | nein |
-| iX4 I | ab 2027 |  | nein |  | nein | ja | nein | nein |
+| i3 I01 | 2013 bis 2022 |  | ja | nein | ja | ja | ja | teils |
+| i3 II | ab 2026 |  | ja |  | nein | ja | ja | nein |
+| i8 I12 | 2014 bis 2020 |  | ja | nein | ja | ja | ja | teils |
+| iX5 I | ab 2027 |  | nein |  | nein | ja | ja | nein |
+| iX4 I | ab 2027 |  | nein |  | nein | ja | ja | nein |
 
 </details>
 
@@ -2320,15 +2320,15 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 |---|---|---|---|---|---|---|---|---|
 | Mini Classic | 1959 bis 2000 |  | nein | nein |  |  |  |  |
 | Mini R50 | 2001 bis 2006 |  | teils | nein | nein |  | nein | nein |
-| Mini R56 | 2006 bis 2014 |  | nein | nein | nein | ja | nein | ja |
-| Mini F56 | 2014 bis 2024 |  | teils | nein | nein | ja | nein | ja |
-| Clubman F54 | 2015 bis 2024 |  | teils | nein | ja | ja | nein | teils |
-| Countryman R60 | 2010 bis 2016 |  | ja | nein | ja | ja | nein | teils |
-| Countryman F60 | 2017 bis 2024 |  | ja | nein | ja | ja | nein | teils |
-| Countryman U25 | ab 2023 |  | ja | nein | ja | ja | nein | teils |
-| Cooper J01 | ab 2024 |  | nein |  | ja | ja | nein | teils |
-| Cooper F66 | ab 2024 |  | nein | nein | ja | ja | nein | teils |
-| Aceman J05 | ab 2024 |  | ja |  | nein | ja | nein | teils |
+| Mini R56 | 2006 bis 2014 |  | nein | nein | nein | ja | ja | ja |
+| Mini F56 | 2014 bis 2024 |  | teils | nein | nein | ja | ja | ja |
+| Clubman F54 | 2015 bis 2024 |  | teils | nein | ja | ja | ja | teils |
+| Countryman R60 | 2010 bis 2016 |  | ja | nein | ja | ja | ja | teils |
+| Countryman F60 | 2017 bis 2024 |  | ja | nein | ja | ja | ja | teils |
+| Countryman U25 | ab 2023 |  | ja | nein | ja | ja | ja | teils |
+| Cooper J01 | ab 2024 |  | nein |  | ja | ja | ja | teils |
+| Cooper F66 | ab 2024 |  | nein | nein | ja | ja | ja | teils |
+| Aceman J05 | ab 2024 |  | ja |  | nein | ja | ja | teils |
 
 </details>
 
@@ -2872,13 +2872,13 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 |---|---|---|---|---|---|---|---|---|
 | Silver Spirit I | 1980 bis 1998 |  | ja | nein |  |  |  |  |
 | Silver Seraph I | 1998 bis 2002 |  | ja | nein | nein |  | nein | nein |
-| Phantom VII | 2003 bis 2017 |  | teils | nein | nein | ja | nein | nein |
-| Ghost I | 2009 bis 2020 |  | ja | nein | nein | ja | nein | nein |
-| Wraith I | 2013 bis 2023 |  | ja | nein | nein | ja | nein | nein |
-| Phantom VIII | ab 2017 |  | teils | nein | nein | ja | nein | nein |
-| Cullinan I | ab 2018 |  | ja | nein | nein | ja | nein | nein |
-| Ghost II | ab 2020 |  | ja | nein | nein | ja | nein | nein |
-| Spectre I | ab 2023 |  | ja |  | nein | ja | nein | nein |
+| Phantom VII | 2003 bis 2017 |  | teils | nein | nein | ja | ja | nein |
+| Ghost I | 2009 bis 2020 |  | ja | nein | nein | ja | ja | nein |
+| Wraith I | 2013 bis 2023 |  | ja | nein | nein | ja | ja | nein |
+| Phantom VIII | ab 2017 |  | teils | nein | nein | ja | ja | nein |
+| Cullinan I | ab 2018 |  | ja | nein | nein | ja | ja | nein |
+| Ghost II | ab 2020 |  | ja | nein | nein | ja | ja | nein |
+| Spectre I | ab 2023 |  | ja |  | nein | ja | ja | nein |
 
 </details>
 

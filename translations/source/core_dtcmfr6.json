@@ -1,0 +1,2222 @@
+[
+ {
+  "id": "c-dtcmfr6-1",
+  "de": "12-Volt-Versorgung: Störung löst aktiven Kurzschluss der E-Maschine aus",
+  "en": "12 volt supply: fault triggers an active short circuit of the electric machine"
+ },
+ {
+  "id": "c-dtcmfr6-2",
+  "de": "Klimakompressor abgeschaltet, Kältemitteldruck zu hoch",
+  "en": "A/C compressor switched off, refrigerant pressure too high"
+ },
+ {
+  "id": "c-dtcmfr6-3",
+  "de": "Ansteuerung des Kältemittel-Expansionsventils der Klimaanlage",
+  "en": "A/C refrigerant expansion valve actuator control"
+ },
+ {
+  "id": "c-dtcmfr6-4",
+  "de": "Steckererkennung beim AC-Laden",
+  "en": "AC charging plug detection"
+ },
+ {
+  "id": "c-dtcmfr6-5",
+  "de": "Sekundärluftsystem Steuerventil Bank %1",
+  "en": "AIR system control valve bank %1"
+ },
+ {
+  "id": "c-dtcmfr6-6",
+  "de": "Sekundärluftsystem Umschaltventil 2 Bank %1",
+  "en": "AIR system switching valve 2 bank %1"
+ },
+ {
+  "id": "c-dtcmfr6-7",
+  "de": "Adaption des Beschleunigungssensors",
+  "en": "Acceleration sensor adaptation"
+ },
+ {
+  "id": "c-dtcmfr6-8",
+  "de": "Ausrichtung des aktiven Bremsassistenten",
+  "en": "Active brake assist alignment"
+ },
+ {
+  "id": "c-dtcmfr6-9",
+  "de": "Aktive Kopfstütze Beifahrerseite",
+  "en": "Active head restraint, passenger side"
+ },
+ {
+  "id": "c-dtcmfr6-10",
+  "de": "AdBlue-Fördermodul",
+  "en": "AdBlue delivery module"
+ },
+ {
+  "id": "c-dtcmfr6-11",
+  "de": "AdBlue-Dosierung",
+  "en": "AdBlue dosing"
+ },
+ {
+  "id": "c-dtcmfr6-12",
+  "de": "Adaptives Bremslicht links",
+  "en": "Adaptive brake light left"
+ },
+ {
+  "id": "c-dtcmfr6-13",
+  "de": "Adaptives Bremslicht rechts",
+  "en": "Adaptive brake light right"
+ },
+ {
+  "id": "c-dtcmfr6-14",
+  "de": "Adaptive Innenbeleuchtung im Dach hinten Mitte",
+  "en": "Adaptive interior lighting in the rear roof center"
+ },
+ {
+  "id": "c-dtcmfr6-15",
+  "de": "Adaptive Innenbeleuchtung im Dach hinten links",
+  "en": "Adaptive interior lighting in the rear roof left"
+ },
+ {
+  "id": "c-dtcmfr6-16",
+  "de": "Adaptive Innenbeleuchtung im Dach hinten rechts",
+  "en": "Adaptive interior lighting in the rear roof right"
+ },
+ {
+  "id": "c-dtcmfr6-17",
+  "de": "Klimakompressor",
+  "en": "Air conditioning compressor"
+ },
+ {
+  "id": "c-dtcmfr6-18",
+  "de": "Luftionisator",
+  "en": "Air ioniser"
+ },
+ {
+  "id": "c-dtcmfr6-19",
+  "de": "Luftmassenstrom zur AGR",
+  "en": "Air mass flow to the EGR"
+ },
+ {
+  "id": "c-dtcmfr6-20",
+  "de": "Stellmotor Luftmischer links",
+  "en": "Air mix flap motor left"
+ },
+ {
+  "id": "c-dtcmfr6-21",
+  "de": "Stellmotor Luftmischer hinten links",
+  "en": "Air mix flap motor rear left"
+ },
+ {
+  "id": "c-dtcmfr6-22",
+  "de": "Stellmotor Luftmischer hinten rechts",
+  "en": "Air mix flap motor rear right"
+ },
+ {
+  "id": "c-dtcmfr6-23",
+  "de": "Stellmotor Luftmischer rechts",
+  "en": "Air mix flap motor right"
+ },
+ {
+  "id": "c-dtcmfr6-24",
+  "de": "Steuergerät der Luftfederung",
+  "en": "Air suspension control unit"
+ },
+ {
+  "id": "c-dtcmfr6-25",
+  "de": "Höhensensoren der Luftfederung",
+  "en": "Air suspension level sensors"
+ },
+ {
+  "id": "c-dtcmfr6-26",
+  "de": "Airbag-Leitung zur Abschaltung des Hochvoltsystems",
+  "en": "Airbag line that switches off the high voltage system"
+ },
+ {
+  "id": "c-dtcmfr6-27",
+  "de": "Allradsteuerung",
+  "en": "All-wheel drive control"
+ },
+ {
+  "id": "c-dtcmfr6-28",
+  "de": "Audio und Navigation",
+  "en": "Audio and navigation"
+ },
+ {
+  "id": "c-dtcmfr6-29",
+  "de": "Audioantenne",
+  "en": "Audio antenna"
+ },
+ {
+  "id": "c-dtcmfr6-30",
+  "de": "Achserkennung der Reifendruckkontrolle",
+  "en": "Axle detection of the tire pressure monitor"
+ },
+ {
+  "id": "c-dtcmfr6-31",
+  "de": "Pufferbatterie des Kommunikationsmoduls",
+  "en": "Backup battery of the communication module"
+ },
+ {
+  "id": "c-dtcmfr6-32",
+  "de": "Batterie tief entladen",
+  "en": "Battery deeply discharged"
+ },
+ {
+  "id": "c-dtcmfr6-33",
+  "de": "Batteriemanagement Referenzspannung Ausgang %1",
+  "en": "Battery management system reference voltage output %1"
+ },
+ {
+  "id": "c-dtcmfr6-34",
+  "de": "Batterie des Funkschlüssels",
+  "en": "Battery of the remote key"
+ },
+ {
+  "id": "c-dtcmfr6-35",
+  "de": "Batteriesensor: Ruhestrom zu hoch",
+  "en": "Battery sensor: closed-circuit current too high"
+ },
+ {
+  "id": "c-dtcmfr6-36",
+  "de": "Batteriesensor: Nachladegrenze erreicht",
+  "en": "Battery sensor: recharging limit reached"
+ },
+ {
+  "id": "c-dtcmfr6-37",
+  "de": "Gurtschlosskontakt Beifahrerseite",
+  "en": "Belt buckle contact, passenger side"
+ },
+ {
+  "id": "c-dtcmfr6-38",
+  "de": "Riemen des 48-Volt-Startergenerators",
+  "en": "Belt of the 48 volt starter generator"
+ },
+ {
+  "id": "c-dtcmfr6-39",
+  "de": "Bitserielle Datenschnittstelle",
+  "en": "Bit-serial data interface"
+ },
+ {
+  "id": "c-dtcmfr6-40",
+  "de": "Karosserie-Steuergerät",
+  "en": "Body control unit"
+ },
+ {
+  "id": "c-dtcmfr6-41",
+  "de": "Karosserieelektronik (IGPM)",
+  "en": "Body electronics (IGPM)"
+ },
+ {
+  "id": "c-dtcmfr6-42",
+  "de": "Brems- und Blinkleuchte links",
+  "en": "Brake and turn signal light left"
+ },
+ {
+  "id": "c-dtcmfr6-43",
+  "de": "Brems- und Blinkleuchte rechts",
+  "en": "Brake and turn signal light right"
+ },
+ {
+  "id": "c-dtcmfr6-44",
+  "de": "Bremsdruckschalter oder Abschaltschalter",
+  "en": "Brake pressure switch or deactivator switch"
+ },
+ {
+  "id": "c-dtcmfr6-45",
+  "de": "Bremsen und ABS (Toyota-Technik)",
+  "en": "Brakes and ABS (Toyota technology)"
+ },
+ {
+  "id": "c-dtcmfr6-46",
+  "de": "Taste des Sonnenrollos hinten Fahrerseite",
+  "en": "Button of the rear sunblind driver side"
+ },
+ {
+  "id": "c-dtcmfr6-47",
+  "de": "Taste des Sonnenrollos hinten Beifahrerseite",
+  "en": "Button of the rear sunblind passenger side"
+ },
+ {
+  "id": "c-dtcmfr6-48",
+  "de": "CAN-Datenbus",
+  "en": "CAN data bus"
+ },
+ {
+  "id": "c-dtcmfr6-49",
+  "de": "CAN-Datenbus (Motorsteuergerät)",
+  "en": "CAN data bus (engine control module)"
+ },
+ {
+  "id": "c-dtcmfr6-50",
+  "de": "CAN-Datenbus (Steuergerät elektrische Heckklappe)",
+  "en": "CAN data bus (power tailgate control unit)"
+ },
+ {
+  "id": "c-dtcmfr6-51",
+  "de": "CAN-Datenbus (strengere Überwachung)",
+  "en": "CAN data bus (stricter monitoring)"
+ },
+ {
+  "id": "c-dtcmfr6-52",
+  "de": "CAN-Gateway-Steuergerät",
+  "en": "CAN gateway control unit"
+ },
+ {
+  "id": "c-dtcmfr6-53",
+  "de": "CAN-Signal des Fahrdynamikmoduls",
+  "en": "CAN signal of the vehicle dynamics module"
+ },
+ {
+  "id": "c-dtcmfr6-54",
+  "de": "Kalibrierwinkel des Verteilergetriebes",
+  "en": "Calibration angle of the transfer case"
+ },
+ {
+  "id": "c-dtcmfr6-55",
+  "de": "Wirkung des Katalysators",
+  "en": "Catalyst efficiency"
+ },
+ {
+  "id": "c-dtcmfr6-56",
+  "de": "Hochvoltbatterie Zellüberwachung %1",
+  "en": "Cell monitoring circuit %1 of the high voltage battery"
+ },
+ {
+  "id": "c-dtcmfr6-57",
+  "de": "Zellüberwachung der Hochvoltbatterie: Sicherheitskreis ausgelöst",
+  "en": "Cell monitoring of the high voltage battery: safety circuit tripped"
+ },
+ {
+  "id": "c-dtcmfr6-58",
+  "de": "Zellspannungsmessung, Überwachungskreis %1",
+  "en": "Cell voltage measurement, monitoring circuit %1"
+ },
+ {
+  "id": "c-dtcmfr6-59",
+  "de": "Zentraldisplay",
+  "en": "Central display"
+ },
+ {
+  "id": "c-dtcmfr6-60",
+  "de": "Ladeluftschlauch abgerutscht",
+  "en": "Charge air hose came off"
+ },
+ {
+  "id": "c-dtcmfr6-61",
+  "de": "Ladesteuerung (LIM)",
+  "en": "Charge control (LIM)"
+ },
+ {
+  "id": "c-dtcmfr6-62",
+  "de": "Ladeanschluss",
+  "en": "Charge port"
+ },
+ {
+  "id": "c-dtcmfr6-63",
+  "de": "Ladegerät (KLE)",
+  "en": "Charger (KLE)"
+ },
+ {
+  "id": "c-dtcmfr6-64",
+  "de": "Ladegerät und Gleichspannungswandler",
+  "en": "Charger and DC/DC converter"
+ },
+ {
+  "id": "c-dtcmfr6-65",
+  "de": "Ladehardware von der Elektronik der E-Maschine angehalten",
+  "en": "Charging hardware stopped by the electric machine electronics"
+ },
+ {
+  "id": "c-dtcmfr6-66",
+  "de": "Laden unterbrochen",
+  "en": "Charging interrupted"
+ },
+ {
+  "id": "c-dtcmfr6-67",
+  "de": "Lademanagement",
+  "en": "Charging management"
+ },
+ {
+  "id": "c-dtcmfr6-68",
+  "de": "Laden nicht möglich",
+  "en": "Charging not possible"
+ },
+ {
+  "id": "c-dtcmfr6-69",
+  "de": "Verriegelung des Ladesteckers in der Ladebuchse",
+  "en": "Charging plug lock in the charging socket"
+ },
+ {
+  "id": "c-dtcmfr6-70",
+  "de": "Ladestecker gewaltsam aus der Ladebuchse gezogen",
+  "en": "Charging plug pulled out of the socket by force"
+ },
+ {
+  "id": "c-dtcmfr6-71",
+  "de": "Fahrwerkssteuerung",
+  "en": "Chassis control"
+ },
+ {
+  "id": "c-dtcmfr6-72",
+  "de": "Kupplung stark beschädigt, überträgt zu wenig Drehmoment",
+  "en": "Clutch badly damaged, it transmits too little torque"
+ },
+ {
+  "id": "c-dtcmfr6-73",
+  "de": "Kupplung beschädigt, überträgt zu wenig Drehmoment",
+  "en": "Clutch damaged, it transmits too little torque"
+ },
+ {
+  "id": "c-dtcmfr6-74",
+  "de": "Kaltstartsteuerung",
+  "en": "Cold start control"
+ },
+ {
+  "id": "c-dtcmfr6-75",
+  "de": "Ansteuerung des Kennfeldthermostats",
+  "en": "Control of the map controlled thermostat"
+ },
+ {
+  "id": "c-dtcmfr6-76",
+  "de": "Cabrioverdeck Schalter am Umlenkhebel",
+  "en": "Convertible top bell crank switch"
+ },
+ {
+  "id": "c-dtcmfr6-77",
+  "de": "Cabrioverdeck Bedientaste",
+  "en": "Convertible top button"
+ },
+ {
+  "id": "c-dtcmfr6-78",
+  "de": "Cabrioverdeck Schalter vorn links verriegelt (RCL)",
+  "en": "Convertible top front left latched switch (RCL)"
+ },
+ {
+  "id": "c-dtcmfr6-79",
+  "de": "Cabrioverdeck Schalter vorn links entriegelt (RCL)",
+  "en": "Convertible top front left unlatched switch (RCL)"
+ },
+ {
+  "id": "c-dtcmfr6-80",
+  "de": "Cabrioverdeck Schalter vorn bereit zum Verriegeln (RCL)",
+  "en": "Convertible top front ready to latch switch (RCL)"
+ },
+ {
+  "id": "c-dtcmfr6-81",
+  "de": "Cabrioverdeck Schalter vorn rechts verriegelt (RCL)",
+  "en": "Convertible top front right latched switch (RCL)"
+ },
+ {
+  "id": "c-dtcmfr6-82",
+  "de": "Cabrioverdeck Schalter vorn rechts entriegelt (RCL)",
+  "en": "Convertible top front right unlatched switch (RCL)"
+ },
+ {
+  "id": "c-dtcmfr6-83",
+  "de": "Cabrioverdeck Schalter am Zentrierstift des Dachrahmens",
+  "en": "Convertible top header dowel pin switch"
+ },
+ {
+  "id": "c-dtcmfr6-84",
+  "de": "Cabrioverdeck Schalter am Verschluss des Dachrahmens",
+  "en": "Convertible top header latch switch"
+ },
+ {
+  "id": "c-dtcmfr6-85",
+  "de": "Cabrioverdeck Schalter am Zylinder, Dachrahmen verriegelt",
+  "en": "Convertible top header latched cylinder switch"
+ },
+ {
+  "id": "c-dtcmfr6-86",
+  "de": "Cabrioverdeck Stellungssensoren",
+  "en": "Convertible top position sensors"
+ },
+ {
+  "id": "c-dtcmfr6-87",
+  "de": "Cabrioverdeck Sensor Heckdeckel-Zylinder ausgefahren",
+  "en": "Convertible top rear lid cylinder extended sensor"
+ },
+ {
+  "id": "c-dtcmfr6-88",
+  "de": "Cabrioverdeck Entriegelungsschalter hinten %1 (RCL)",
+  "en": "Convertible top rear release switch %1 (RCL)"
+ },
+ {
+  "id": "c-dtcmfr6-89",
+  "de": "Cabrioverdeck Schalter an der Aufnahme des abgelegten Dachs",
+  "en": "Convertible top stack receiver switch"
+ },
+ {
+  "id": "c-dtcmfr6-90",
+  "de": "Kühlventil der Hochvoltbatterie",
+  "en": "Cooling valve of the high voltage battery"
+ },
+ {
+  "id": "c-dtcmfr6-91",
+  "de": "Schlauch der Kurbelgehäuseentlüftung",
+  "en": "Crankcase ventilation hose"
+ },
+ {
+  "id": "c-dtcmfr6-92",
+  "de": "Schnellladung",
+  "en": "DC fast charging"
+ },
+ {
+  "id": "c-dtcmfr6-93",
+  "de": "Zwischenkreiskondensator der vorderen Leistungselektronik nicht entladen",
+  "en": "DC link capacitor of the front power electronics not discharged"
+ },
+ {
+  "id": "c-dtcmfr6-94",
+  "de": "Sperre des Tagfahrlichts aktiv",
+  "en": "Daytime running light lock active"
+ },
+ {
+  "id": "c-dtcmfr6-95",
+  "de": "Stellmotor Entfrosterklappe",
+  "en": "Defrost flap motor"
+ },
+ {
+  "id": "c-dtcmfr6-96",
+  "de": "Wirkung des Dieselpartikelfilters",
+  "en": "Diesel particulate filter efficiency"
+ },
+ {
+  "id": "c-dtcmfr6-97",
+  "de": "Differenzdrucksensor des Tankentlüftungsventils",
+  "en": "Differential pressure sensor of the tank vent valve"
+ },
+ {
+  "id": "c-dtcmfr6-98",
+  "de": "Displaybeleuchtung und Grafikplatine des Kombiinstruments",
+  "en": "Display lighting and graphics board of the instrument cluster"
+ },
+ {
+  "id": "c-dtcmfr6-99",
+  "de": "Antriebssteuerung",
+  "en": "Drive control"
+ },
+ {
+  "id": "c-dtcmfr6-100",
+  "de": "Antriebsmotor (EME)",
+  "en": "Drive motor (EME)"
+ },
+ {
+  "id": "c-dtcmfr6-101",
+  "de": "Antriebsmotor (MCU)",
+  "en": "Drive motor (MCU)"
+ },
+ {
+  "id": "c-dtcmfr6-102",
+  "de": "Fahrstufenüberwachung in der Elektronik der E-Maschine",
+  "en": "Drive position monitoring in the electric machine electronics"
+ },
+ {
+  "id": "c-dtcmfr6-103",
+  "de": "Sicherheitsfunktion Antrieb: Nachricht Motormoment",
+  "en": "Drive safety function: engine torque message"
+ },
+ {
+  "id": "c-dtcmfr6-104",
+  "de": "Sicherheitsfunktion Antrieb: Leistung verringert, DSC-Nachrichten nicht plausibel",
+  "en": "Drive safety function: power reduced, DSC messages not plausible"
+ },
+ {
+  "id": "c-dtcmfr6-105",
+  "de": "Ventil des Fahrerairbags",
+  "en": "Driver airbag valve"
+ },
+ {
+  "id": "c-dtcmfr6-106",
+  "de": "Fahrerairbag Stufe %1",
+  "en": "Driver airbag, stage %1"
+ },
+ {
+  "id": "c-dtcmfr6-107",
+  "de": "Fahrassistenz (ADAS)",
+  "en": "Driver assistance (ADAS)"
+ },
+ {
+  "id": "c-dtcmfr6-108",
+  "de": "Gurtstraffer Fahrer",
+  "en": "Driver belt tensioner"
+ },
+ {
+  "id": "c-dtcmfr6-109",
+  "de": "Innerer Seitenairbag im Fahrersitz",
+  "en": "Driver front seat inboard airbag"
+ },
+ {
+  "id": "c-dtcmfr6-110",
+  "de": "Knieairbag Fahrer",
+  "en": "Driver knee airbag"
+ },
+ {
+  "id": "c-dtcmfr6-111",
+  "de": "Seitenairbag Fahrer",
+  "en": "Driver side airbag"
+ },
+ {
+  "id": "c-dtcmfr6-112",
+  "de": "ECD-Betrieb",
+  "en": "ECD mode"
+ },
+ {
+  "id": "c-dtcmfr6-113",
+  "de": "ECD-Spannungsversorgung",
+  "en": "ECD power supply"
+ },
+ {
+  "id": "c-dtcmfr6-114",
+  "de": "AGR-Regelung",
+  "en": "EGR control"
+ },
+ {
+  "id": "c-dtcmfr6-115",
+  "de": "Bypassventil %1 des AGR-Kühlers",
+  "en": "EGR cooler bypass valve %1"
+ },
+ {
+  "id": "c-dtcmfr6-116",
+  "de": "AGR-Kühlung: Bypassklappe defekt oder Kühler zu schwach",
+  "en": "EGR cooling: bypass flap faulty or cooler too weak"
+ },
+ {
+  "id": "c-dtcmfr6-117",
+  "de": "AGR-Ventil",
+  "en": "EGR valve"
+ },
+ {
+  "id": "c-dtcmfr6-118",
+  "de": "AGR-Ventil Ansteuerung",
+  "en": "EGR valve control"
+ },
+ {
+  "id": "c-dtcmfr6-119",
+  "de": "AGR-Ventil Lageregelung",
+  "en": "EGR valve position control"
+ },
+ {
+  "id": "c-dtcmfr6-120",
+  "de": "AGR-Ventil Lagesensor",
+  "en": "EGR valve position sensor"
+ },
+ {
+  "id": "c-dtcmfr6-121",
+  "de": "Tankentlüftung Spülstrom %1",
+  "en": "EVAP system purge flow %1"
+ },
+ {
+  "id": "c-dtcmfr6-122",
+  "de": "Elektrischer Klimakompressor",
+  "en": "Electric A/C compressor"
+ },
+ {
+  "id": "c-dtcmfr6-123",
+  "de": "Elektrische Kraftstoffpumpe",
+  "en": "Electric fuel pump"
+ },
+ {
+  "id": "c-dtcmfr6-124",
+  "de": "Elektrischer Hochvolt-Zuheizer",
+  "en": "Electric high voltage auxiliary heater"
+ },
+ {
+  "id": "c-dtcmfr6-125",
+  "de": "Elektronik der E-Maschine",
+  "en": "Electric machine electronics"
+ },
+ {
+  "id": "c-dtcmfr6-126",
+  "de": "Elektronik der E-Maschine: interner Fehler, aktiver Kurzschluss angefordert",
+  "en": "Electric machine electronics: internal fault, active short circuit requested"
+ },
+ {
+  "id": "c-dtcmfr6-127",
+  "de": "Elektrische Lenkung überlastet, weniger Unterstützung",
+  "en": "Electric power steering overloaded, less assistance"
+ },
+ {
+  "id": "c-dtcmfr6-128",
+  "de": "Elektrischer Kühlerlüfter",
+  "en": "Electric radiator fan"
+ },
+ {
+  "id": "c-dtcmfr6-129",
+  "de": "Elektrisches Wastegate",
+  "en": "Electric wastegate"
+ },
+ {
+  "id": "c-dtcmfr6-130",
+  "de": "Elektrisches Wastegate %1",
+  "en": "Electric wastegate %1"
+ },
+ {
+  "id": "c-dtcmfr6-131",
+  "de": "Motor lässt sich nicht wieder starten",
+  "en": "Engine cannot be restarted"
+ },
+ {
+  "id": "c-dtcmfr6-132",
+  "de": "Motorsteuerung (Subaru-Technik)",
+  "en": "Engine control (Subaru technology)"
+ },
+ {
+  "id": "c-dtcmfr6-133",
+  "de": "Motorsteuerung (neuere Modelle)",
+  "en": "Engine control (newer models)"
+ },
+ {
+  "id": "c-dtcmfr6-134",
+  "de": "Motorsteuergerät, Valvetronic-Strom",
+  "en": "Engine control unit, Valvetronic current"
+ },
+ {
+  "id": "c-dtcmfr6-135",
+  "de": "Motoröldruckregelung, statisch",
+  "en": "Engine oil pressure control, static"
+ },
+ {
+  "id": "c-dtcmfr6-136",
+  "de": "Motorölpumpe",
+  "en": "Engine oil pump"
+ },
+ {
+  "id": "c-dtcmfr6-137",
+  "de": "Fernfreigabe des Unterhaltungssystems",
+  "en": "Entertainment system remote enable"
+ },
+ {
+  "id": "c-dtcmfr6-138",
+  "de": "Unterhaltungs- und Telematikmodul",
+  "en": "Entertainment telematic module"
+ },
+ {
+  "id": "c-dtcmfr6-139",
+  "de": "Ethernet-Verbindung unerwartet getrennt",
+  "en": "Ethernet connection lost unexpectedly"
+ },
+ {
+  "id": "c-dtcmfr6-140",
+  "de": "Ethernet-Datenbus Zweig %1",
+  "en": "Ethernet data bus branch %1"
+ },
+ {
+  "id": "c-dtcmfr6-141",
+  "de": "Ethernet des CAN-Gateway-Steuergeräts",
+  "en": "Ethernet of the CAN gateway control unit"
+ },
+ {
+  "id": "c-dtcmfr6-142",
+  "de": "Abgasgegendrucksensor",
+  "en": "Exhaust back pressure sensor"
+ },
+ {
+  "id": "c-dtcmfr6-143",
+  "de": "Winkel der Auslassnockenwelle zur Kurbelwelle",
+  "en": "Exhaust camshaft angle to the crankshaft"
+ },
+ {
+  "id": "c-dtcmfr6-144",
+  "de": "Auslass-Nockenwellensensor",
+  "en": "Exhaust camshaft sensor"
+ },
+ {
+  "id": "c-dtcmfr6-145",
+  "de": "Abgasdrucksensor vor der Turbine",
+  "en": "Exhaust pressure sensor before the turbine"
+ },
+ {
+  "id": "c-dtcmfr6-146",
+  "de": "Außenlautsprecher für das Fahrgeräusch vorn rechts",
+  "en": "Exterior sound speaker front right"
+ },
+ {
+  "id": "c-dtcmfr6-147",
+  "de": "FA-CAN: Steuergerät hat sich vom Bus abgeschaltet",
+  "en": "FA-CAN: control unit switched off from the bus"
+ },
+ {
+  "id": "c-dtcmfr6-148",
+  "de": "FlexRay-Controller",
+  "en": "FlexRay controller"
+ },
+ {
+  "id": "c-dtcmfr6-149",
+  "de": "FlexRay-Nachricht zur OBD-Diagnose der Fahrdynamik",
+  "en": "FlexRay message on the OBD diagnosis of the driving dynamics"
+ },
+ {
+  "id": "c-dtcmfr6-150",
+  "de": "FlexRay-Nachricht zur Zahnstangenkraft",
+  "en": "FlexRay message on the steering rack force"
+ },
+ {
+  "id": "c-dtcmfr6-151",
+  "de": "FlexRay-Nachricht zum Lenkmoment",
+  "en": "FlexRay message on the steering torque"
+ },
+ {
+  "id": "c-dtcmfr6-152",
+  "de": "Stellmotor Fußraumklappe links",
+  "en": "Footwell flap motor left"
+ },
+ {
+  "id": "c-dtcmfr6-153",
+  "de": "Stellmotor Fußraumklappe rechts",
+  "en": "Footwell flap motor right"
+ },
+ {
+  "id": "c-dtcmfr6-154",
+  "de": "Temperatursensor Fußraum links",
+  "en": "Footwell temperature sensor left"
+ },
+ {
+  "id": "c-dtcmfr6-155",
+  "de": "Temperatursensor Fußraum rechts",
+  "en": "Footwell temperature sensor right"
+ },
+ {
+  "id": "c-dtcmfr6-156",
+  "de": "Stellmotor Frischluftklappe",
+  "en": "Fresh air flap motor"
+ },
+ {
+  "id": "c-dtcmfr6-157",
+  "de": "Stromkreis des Vorderachsschalters",
+  "en": "Front axle switch circuit"
+ },
+ {
+  "id": "c-dtcmfr6-158",
+  "de": "Frontkamera (Ariya)",
+  "en": "Front camera (Ariya)"
+ },
+ {
+  "id": "c-dtcmfr6-159",
+  "de": "Zellspannung des Brennstoffzellenstapels",
+  "en": "Fuel cell stack cell voltage"
+ },
+ {
+  "id": "c-dtcmfr6-160",
+  "de": "Kraftstoff-Hochdruck",
+  "en": "Fuel high pressure"
+ },
+ {
+  "id": "c-dtcmfr6-161",
+  "de": "Kraftstoff-Hochdruck %1",
+  "en": "Fuel high pressure %1"
+ },
+ {
+  "id": "c-dtcmfr6-162",
+  "de": "Kraftstoff-Hochdruck beim Kaltstart",
+  "en": "Fuel high pressure at cold start"
+ },
+ {
+  "id": "c-dtcmfr6-163",
+  "de": "Kraftstoff-Niederdrucksystem",
+  "en": "Fuel low pressure system"
+ },
+ {
+  "id": "c-dtcmfr6-164",
+  "de": "Elektrische Pumpe im Kraftstoff-Niederdrucksystem",
+  "en": "Fuel low pressure system electric pump"
+ },
+ {
+  "id": "c-dtcmfr6-165",
+  "de": "Mengensteuerventil",
+  "en": "Fuel quantity control valve"
+ },
+ {
+  "id": "c-dtcmfr6-166",
+  "de": "Mengensteuerventil %1",
+  "en": "Fuel quantity control valve %1"
+ },
+ {
+  "id": "c-dtcmfr6-167",
+  "de": "Raildrucksensor",
+  "en": "Fuel rail pressure sensor"
+ },
+ {
+  "id": "c-dtcmfr6-168",
+  "de": "Tankentlüftung, zweite Einleitstelle",
+  "en": "Fuel tank ventilation, second inlet point"
+ },
+ {
+  "id": "c-dtcmfr6-169",
+  "de": "Gangwahlschalter",
+  "en": "Gear selector"
+ },
+ {
+  "id": "c-dtcmfr6-170",
+  "de": "Funktionsanzeige des Gangwahlschalters",
+  "en": "Gear selector indicator"
+ },
+ {
+  "id": "c-dtcmfr6-171",
+  "de": "Beleuchtung des Gangwahlschalters",
+  "en": "Gear selector lighting"
+ },
+ {
+  "id": "c-dtcmfr6-172",
+  "de": "Head Unit",
+  "en": "Head unit"
+ },
+ {
+  "id": "c-dtcmfr6-173",
+  "de": "Head Unit neu gestartet",
+  "en": "Head unit restarted"
+ },
+ {
+  "id": "c-dtcmfr6-174",
+  "de": "Leuchtweitenregelung",
+  "en": "Headlight range control"
+ },
+ {
+  "id": "c-dtcmfr6-175",
+  "de": "Wärmepumpe",
+  "en": "Heat pump"
+ },
+ {
+  "id": "c-dtcmfr6-176",
+  "de": "Umschaltventil der Wärmepumpe",
+  "en": "Heat pump changeover valve"
+ },
+ {
+  "id": "c-dtcmfr6-177",
+  "de": "Expansionsventil der Wärmepumpe",
+  "en": "Heat pump expansion valve"
+ },
+ {
+  "id": "c-dtcmfr6-178",
+  "de": "Heizung der AdBlue-Dosierleitung",
+  "en": "Heater of the AdBlue dosing line"
+ },
+ {
+  "id": "c-dtcmfr6-179",
+  "de": "Heizung der Lambdasonde nach dem Katalysator",
+  "en": "Heater of the oxygen sensor after the catalyst"
+ },
+ {
+  "id": "c-dtcmfr6-180",
+  "de": "Heizung der Lambdasonde vor dem Katalysator",
+  "en": "Heater of the oxygen sensor before the catalyst"
+ },
+ {
+  "id": "c-dtcmfr6-181",
+  "de": "Heizelement der Hochvoltbatterie",
+  "en": "Heating element of the high voltage battery"
+ },
+ {
+  "id": "c-dtcmfr6-182",
+  "de": "Hochvoltbatterie (SME)",
+  "en": "High voltage battery (SME)"
+ },
+ {
+  "id": "c-dtcmfr6-183",
+  "de": "Hochvoltbatterie (Zellen)",
+  "en": "High voltage battery (cells)"
+ },
+ {
+  "id": "c-dtcmfr6-184",
+  "de": "Schütze der Hochvoltbatterie nach einem Fehler geöffnet",
+  "en": "High voltage battery contactors opened after a fault"
+ },
+ {
+  "id": "c-dtcmfr6-185",
+  "de": "Schütze der Hochvoltbatterie vom Sicherheitskreis geöffnet",
+  "en": "High voltage battery contactors opened by the safety circuit"
+ },
+ {
+  "id": "c-dtcmfr6-186",
+  "de": "Statusnachricht der Hochvoltbatterie für das Bordladegerät",
+  "en": "High voltage battery status message for the on-board charger"
+ },
+ {
+  "id": "c-dtcmfr6-187",
+  "de": "Hochvoltstecker, Sicherheitsstufe %1",
+  "en": "High voltage connector, safety level %1"
+ },
+ {
+  "id": "c-dtcmfr6-188",
+  "de": "Isolationswiderstand des Hochvoltsystems",
+  "en": "High voltage system insulation resistance"
+ },
+ {
+  "id": "c-dtcmfr6-189",
+  "de": "Leitung oder Relais der Hupe",
+  "en": "Horn wiring or horn relay"
+ },
+ {
+  "id": "c-dtcmfr6-190",
+  "de": "Heißfilm-Luftmassenmesser: gemessene Luftmasse höher als berechnet",
+  "en": "Hot film air mass meter: measured air mass higher than calculated"
+ },
+ {
+  "id": "c-dtcmfr6-191",
+  "de": "Feuchtesensor (LIN)",
+  "en": "Humidity sensor (LIN)"
+ },
+ {
+  "id": "c-dtcmfr6-192",
+  "de": "Hybrid- und Elektrosteuerung",
+  "en": "Hybrid and electric control"
+ },
+ {
+  "id": "c-dtcmfr6-193",
+  "de": "Leerlaufregelung",
+  "en": "Idle speed control"
+ },
+ {
+  "id": "c-dtcmfr6-194",
+  "de": "Leerlaufregelung beim Kaltstart",
+  "en": "Idle speed control at cold start"
+ },
+ {
+  "id": "c-dtcmfr6-195",
+  "de": "Zündzeitpunkt bei Teillast",
+  "en": "Ignition timing at part load"
+ },
+ {
+  "id": "c-dtcmfr6-196",
+  "de": "Manipulationsschutz der Wegfahrsperre",
+  "en": "Immobilizer tamper protection"
+ },
+ {
+  "id": "c-dtcmfr6-197",
+  "de": "Stellmotor indirekte Belüftung",
+  "en": "Indirect ventilation flap motor"
+ },
+ {
+  "id": "c-dtcmfr6-198",
+  "de": "Einspritzung abgeschaltet, weil der Kraftstoff-Hochdruck zu niedrig ist",
+  "en": "Injection cut off because the fuel high pressure is too low"
+ },
+ {
+  "id": "c-dtcmfr6-199",
+  "de": "Kombiinstrument (Toyota-Technik)",
+  "en": "Instrument cluster (Toyota technology)"
+ },
+ {
+  "id": "c-dtcmfr6-200",
+  "de": "Hauptplatine des Kombiinstruments neu gestartet",
+  "en": "Instrument cluster main board restarted"
+ },
+ {
+  "id": "c-dtcmfr6-201",
+  "de": "Winkel der Einlassnockenwelle zur Kurbelwelle",
+  "en": "Intake camshaft angle to the crankshaft"
+ },
+ {
+  "id": "c-dtcmfr6-202",
+  "de": "Einlass-Nockenwellensensor",
+  "en": "Intake camshaft sensor"
+ },
+ {
+  "id": "c-dtcmfr6-203",
+  "de": "Saugrohrumschaltung bei niedriger Drehzahl",
+  "en": "Intake manifold tuning at low engine speed"
+ },
+ {
+  "id": "c-dtcmfr6-204",
+  "de": "Ventil der Saugrohrumschaltung",
+  "en": "Intake manifold tuning valve"
+ },
+ {
+  "id": "c-dtcmfr6-205",
+  "de": "Interne Batterie des Telematik-Steuergeräts",
+  "en": "Internal battery of the telematic control module"
+ },
+ {
+  "id": "c-dtcmfr6-206",
+  "de": "Wechselrichter",
+  "en": "Inverter"
+ },
+ {
+  "id": "c-dtcmfr6-207",
+  "de": "Stromsensor des Wechselrichters, Phase %1",
+  "en": "Inverter current sensor, phase %1"
+ },
+ {
+  "id": "c-dtcmfr6-208",
+  "de": "Wechselrichter in der Elektronik der E-Maschine",
+  "en": "Inverter in the electric machine electronics"
+ },
+ {
+  "id": "c-dtcmfr6-209",
+  "de": "Klopfregelung",
+  "en": "Knock control"
+ },
+ {
+  "id": "c-dtcmfr6-210",
+  "de": "Dimmung der LED-Hintergrundbeleuchtung",
+  "en": "LED backlight dimming control"
+ },
+ {
+  "id": "c-dtcmfr6-211",
+  "de": "LIN-Bus-Fehler am Empfänger des Funkschlüssels",
+  "en": "LIN bus fault at the remote key receiver"
+ },
+ {
+  "id": "c-dtcmfr6-212",
+  "de": "LIN-Bus der Sitzheizung hinten",
+  "en": "LIN bus of the rear seat heating"
+ },
+ {
+  "id": "c-dtcmfr6-213",
+  "de": "LIN-Steuergerät %1",
+  "en": "LIN control unit %1"
+ },
+ {
+  "id": "c-dtcmfr6-214",
+  "de": "LIN-Nachricht vom Laderegler der Zusatzbatterie",
+  "en": "LIN message from the charging controller of the auxiliary battery"
+ },
+ {
+  "id": "c-dtcmfr6-215",
+  "de": "Lambdakorrektur im mittleren Bereich am Anschlag Bank %1",
+  "en": "Lambda correction at medium load at its limit bank %1"
+ },
+ {
+  "id": "c-dtcmfr6-216",
+  "de": "Kontrollleuchte für den abgeschalteten Beifahrerairbag",
+  "en": "Lamp for the switched-off passenger airbag"
+ },
+ {
+  "id": "c-dtcmfr6-217",
+  "de": "Seitenradar hinten links",
+  "en": "Left rear side radar sensor"
+ },
+ {
+  "id": "c-dtcmfr6-218",
+  "de": "Linkes Wasserventil des zusätzlichen Wärmetauschers hinten",
+  "en": "Left water valve of the additional rear heat exchanger"
+ },
+ {
+  "id": "c-dtcmfr6-219",
+  "de": "Füllstandssensor im AdBlue-Tank",
+  "en": "Level sensor of the AdBlue tank"
+ },
+ {
+  "id": "c-dtcmfr6-220",
+  "de": "Leitung der Klemme 15N_%1 vom CAS",
+  "en": "Line of terminal 15N_%1 from the CAS"
+ },
+ {
+  "id": "c-dtcmfr6-221",
+  "de": "Langzeitadaption der AdBlue-Dosierung",
+  "en": "Long-term adaptation of the AdBlue dosing"
+ },
+ {
+  "id": "c-dtcmfr6-222",
+  "de": "Langzeitdrift der AGR-Ventilstellung",
+  "en": "Long-term drift of the EGR valve position"
+ },
+ {
+  "id": "c-dtcmfr6-223",
+  "de": "Kennfeldthermostat",
+  "en": "Map controlled thermostat"
+ },
+ {
+  "id": "c-dtcmfr6-224",
+  "de": "Hubsensor des Kennfeldthermostats",
+  "en": "Map controlled thermostat stroke sensor"
+ },
+ {
+  "id": "c-dtcmfr6-225",
+  "de": "Messelektrode des Partikelsensors",
+  "en": "Measuring electrode of the particulate sensor"
+ },
+ {
+  "id": "c-dtcmfr6-226",
+  "de": "Nachricht vom Gangwahlschalter",
+  "en": "Message from the gear selector"
+ },
+ {
+  "id": "c-dtcmfr6-227",
+  "de": "Nachricht vom xDrive-Steller",
+  "en": "Message from the xDrive actuator"
+ },
+ {
+  "id": "c-dtcmfr6-228",
+  "de": "Nachrichten der Batteriemanagement-Elektronik",
+  "en": "Messages from the battery management electronics"
+ },
+ {
+  "id": "c-dtcmfr6-229",
+  "de": "Verbrennungsaussetzer Zylinder %1",
+  "en": "Misfire in cylinder %1"
+ },
+ {
+  "id": "c-dtcmfr6-230",
+  "de": "Gemischregelung",
+  "en": "Mixture control"
+ },
+ {
+  "id": "c-dtcmfr6-231",
+  "de": "Gemischregelung Bank %1",
+  "en": "Mixture control bank %1"
+ },
+ {
+  "id": "c-dtcmfr6-232",
+  "de": "Motor des versenkten Türgriffs",
+  "en": "Motor of the flush door handle"
+ },
+ {
+  "id": "c-dtcmfr6-233",
+  "de": "NOx-Sensor nach dem DeNOx-Katalysator",
+  "en": "NOx sensor after the DeNOx catalyst"
+ },
+ {
+  "id": "c-dtcmfr6-234",
+  "de": "NOx-Sensor vor dem DeNOx-Katalysator",
+  "en": "NOx sensor before the DeNOx catalyst"
+ },
+ {
+  "id": "c-dtcmfr6-235",
+  "de": "Navigation",
+  "en": "Navigation"
+ },
+ {
+  "id": "c-dtcmfr6-236",
+  "de": "Steuergerät des Nackenwärmers (LIN)",
+  "en": "Neck warmer control unit (LIN)"
+ },
+ {
+  "id": "c-dtcmfr6-237",
+  "de": "Minus-Hauptschütz der Hochvoltbatterie",
+  "en": "Negative main contactor of the high voltage battery"
+ },
+ {
+  "id": "c-dtcmfr6-238",
+  "de": "Nernst-Spannung der Lambdasonde nach dem Katalysator",
+  "en": "Nernst voltage of the oxygen sensor after the catalyst"
+ },
+ {
+  "id": "c-dtcmfr6-239",
+  "de": "Leerlaufschalter (Getriebe in Neutral)",
+  "en": "Neutral switch"
+ },
+ {
+  "id": "c-dtcmfr6-240",
+  "de": "Bordladegerät: erste Verbindung instabil",
+  "en": "On-board charger first link unstable"
+ },
+ {
+  "id": "c-dtcmfr6-241",
+  "de": "Lambdasonde %1 nach dem Katalysator",
+  "en": "Oxygen sensor %1 after the catalyst"
+ },
+ {
+  "id": "c-dtcmfr6-242",
+  "de": "Lambdasonde nach dem Katalysator",
+  "en": "Oxygen sensor after the catalyst"
+ },
+ {
+  "id": "c-dtcmfr6-243",
+  "de": "Parksensor vorn links innen",
+  "en": "Park assist sensor front left inner"
+ },
+ {
+  "id": "c-dtcmfr6-244",
+  "de": "Parksensor vorn links außen",
+  "en": "Park assist sensor front left outer"
+ },
+ {
+  "id": "c-dtcmfr6-245",
+  "de": "Parksensor vorn rechts innen",
+  "en": "Park assist sensor front right inner"
+ },
+ {
+  "id": "c-dtcmfr6-246",
+  "de": "Parksensor vorn rechts außen",
+  "en": "Park assist sensor front right outer"
+ },
+ {
+  "id": "c-dtcmfr6-247",
+  "de": "Parksensor hinten links innen",
+  "en": "Park assist sensor rear left inner"
+ },
+ {
+  "id": "c-dtcmfr6-248",
+  "de": "Parksensor hinten links außen",
+  "en": "Park assist sensor rear left outer"
+ },
+ {
+  "id": "c-dtcmfr6-249",
+  "de": "Parksensor hinten rechts innen",
+  "en": "Park assist sensor rear right inner"
+ },
+ {
+  "id": "c-dtcmfr6-250",
+  "de": "Parksensor hinten rechts außen",
+  "en": "Park assist sensor rear right outer"
+ },
+ {
+  "id": "c-dtcmfr6-251",
+  "de": "Parktaste am Gangwahlschalter",
+  "en": "Park button on the gear selector"
+ },
+ {
+  "id": "c-dtcmfr6-252",
+  "de": "Signal des Parklichts",
+  "en": "Parking lamp signal"
+ },
+ {
+  "id": "c-dtcmfr6-253",
+  "de": "Stellglied der Parksperre",
+  "en": "Parking lock actuator"
+ },
+ {
+  "id": "c-dtcmfr6-254",
+  "de": "Überwachung der Parksperre: P fälschlich eingelegt",
+  "en": "Parking lock monitoring: P engaged by mistake"
+ },
+ {
+  "id": "c-dtcmfr6-255",
+  "de": "Beifahrerairbag Stufe %1",
+  "en": "Passenger airbag, stage %1"
+ },
+ {
+  "id": "c-dtcmfr6-256",
+  "de": "Gurtstraffer Beifahrer",
+  "en": "Passenger belt tensioner"
+ },
+ {
+  "id": "c-dtcmfr6-257",
+  "de": "Knieairbag Beifahrer",
+  "en": "Passenger knee airbag"
+ },
+ {
+  "id": "c-dtcmfr6-258",
+  "de": "Seitenairbag Beifahrer",
+  "en": "Passenger side airbag"
+ },
+ {
+  "id": "c-dtcmfr6-259",
+  "de": "Ritzelstarter",
+  "en": "Pinion starter"
+ },
+ {
+  "id": "c-dtcmfr6-260",
+  "de": "Positionssensoren des Valvetronic-Stellmotors %1",
+  "en": "Position sensors of Valvetronic servomotor %1"
+ },
+ {
+  "id": "c-dtcmfr6-261",
+  "de": "Stromverteiler (IPDM)",
+  "en": "Power distribution (IPDM)"
+ },
+ {
+  "id": "c-dtcmfr6-262",
+  "de": "Stromverteiler (UPC)",
+  "en": "Power distribution (UPC)"
+ },
+ {
+  "id": "c-dtcmfr6-263",
+  "de": "Energiemanagement: Verbraucher verringert oder abgeschaltet",
+  "en": "Power management: electrical consumers reduced or switched off"
+ },
+ {
+  "id": "c-dtcmfr6-264",
+  "de": "Leistungseinheit der elektrischen Lenkung",
+  "en": "Power unit of the electric power steering"
+ },
+ {
+  "id": "c-dtcmfr6-265",
+  "de": "Freigabesignal der Fensterheber",
+  "en": "Power window enable signal"
+ },
+ {
+  "id": "c-dtcmfr6-266",
+  "de": "Druck- und Temperatursensor %1 der Wärmepumpe nach dem Kompressor",
+  "en": "Pressure and temperature sensor %1 of the heat pump after the compressor"
+ },
+ {
+  "id": "c-dtcmfr6-267",
+  "de": "Absicherung (Prüfsumme und Zähler) der Botschaft TRANSM2",
+  "en": "Protection (checksum and counter) of the message TRANSM2"
+ },
+ {
+  "id": "c-dtcmfr6-268",
+  "de": "Schutzrohr des Partikelsensors",
+  "en": "Protective tube of the particulate sensor"
+ },
+ {
+  "id": "c-dtcmfr6-269",
+  "de": "Pumpstrom der Lambdasonde nach dem Katalysator",
+  "en": "Pump current of the oxygen sensor after the catalyst"
+ },
+ {
+  "id": "c-dtcmfr6-270",
+  "de": "Pumpstrom der Lambdasonde vor dem Katalysator",
+  "en": "Pump current of the oxygen sensor before the catalyst"
+ },
+ {
+  "id": "c-dtcmfr6-271",
+  "de": "Pumpenmotor des Verteilergetriebes",
+  "en": "Pump motor of the transfer case"
+ },
+ {
+  "id": "c-dtcmfr6-272",
+  "de": "Radio am Ethernet-Datenbus",
+  "en": "Radio on the Ethernet data bus"
+ },
+ {
+  "id": "c-dtcmfr6-273",
+  "de": "Range-Extender-Maschine: aktiver Kurzschluss als Folgefehler",
+  "en": "Range extender machine: active short circuit as a secondary fault"
+ },
+ {
+  "id": "c-dtcmfr6-274",
+  "de": "Hinterachsdifferenzial",
+  "en": "Rear axle differential"
+ },
+ {
+  "id": "c-dtcmfr6-275",
+  "de": "Öldruckabweichung am Hinterachsdifferenzial",
+  "en": "Rear differential fluid pressure deviation"
+ },
+ {
+  "id": "c-dtcmfr6-276",
+  "de": "Pumpenmotor am Hinterachsdifferenzial",
+  "en": "Rear differential pump motor"
+ },
+ {
+  "id": "c-dtcmfr6-277",
+  "de": "Drehzahl des Pumpenmotors am Hinterachsdifferenzial",
+  "en": "Rear differential pump motor speed"
+ },
+ {
+  "id": "c-dtcmfr6-278",
+  "de": "Temperatursensor %1 am Hinterachsdifferenzial",
+  "en": "Rear differential temperature sensor %1"
+ },
+ {
+  "id": "c-dtcmfr6-279",
+  "de": "Nebelschlussleuchte links",
+  "en": "Rear fog light left"
+ },
+ {
+  "id": "c-dtcmfr6-280",
+  "de": "Nebelschlussleuchte rechts",
+  "en": "Rear fog light right"
+ },
+ {
+  "id": "c-dtcmfr6-281",
+  "de": "Seitenradar hinten",
+  "en": "Rear side radar"
+ },
+ {
+  "id": "c-dtcmfr6-282",
+  "de": "Sonnenrollo hinten Fahrerseite (LIN)",
+  "en": "Rear sunblind driver side (LIN)"
+ },
+ {
+  "id": "c-dtcmfr6-283",
+  "de": "Sonnenrollo hinten Beifahrerseite (LIN)",
+  "en": "Rear sunblind passenger side (LIN)"
+ },
+ {
+  "id": "c-dtcmfr6-284",
+  "de": "Stellmotor Umluftklappe",
+  "en": "Recirculation flap motor"
+ },
+ {
+  "id": "c-dtcmfr6-285",
+  "de": "Kältemittel-Regelventil der Batteriekühlung",
+  "en": "Refrigerant control valve of the battery cooling"
+ },
+ {
+  "id": "c-dtcmfr6-286",
+  "de": "Kältemittel-Absperrventil der Hochvoltbatterie-Kühlung",
+  "en": "Refrigerant shutoff valve of the high voltage battery cooling"
+ },
+ {
+  "id": "c-dtcmfr6-287",
+  "de": "Entriegelungstaste am Gangwahlschalter",
+  "en": "Release button on the gear selector"
+ },
+ {
+  "id": "c-dtcmfr6-288",
+  "de": "Anforderung zum Öffnen der Hochvoltschütze",
+  "en": "Request to open the high voltage contactors"
+ },
+ {
+  "id": "c-dtcmfr6-289",
+  "de": "Rückhaltesystem Fahrerseite",
+  "en": "Restraint system driver side"
+ },
+ {
+  "id": "c-dtcmfr6-290",
+  "de": "Rückhaltesystem Beifahrerseite",
+  "en": "Restraint system passenger side"
+ },
+ {
+  "id": "c-dtcmfr6-291",
+  "de": "Rückhaltesystem hinten",
+  "en": "Restraint system rear"
+ },
+ {
+  "id": "c-dtcmfr6-292",
+  "de": "Rückfahrlicht links",
+  "en": "Reversing light left"
+ },
+ {
+  "id": "c-dtcmfr6-293",
+  "de": "Rückfahrlicht rechts",
+  "en": "Reversing light right"
+ },
+ {
+  "id": "c-dtcmfr6-294",
+  "de": "Seitenradar hinten rechts",
+  "en": "Right rear side radar sensor"
+ },
+ {
+  "id": "c-dtcmfr6-295",
+  "de": "Rotorlagesensor der Range-Extender-Maschine",
+  "en": "Rotor position sensor of the range extender machine"
+ },
+ {
+  "id": "c-dtcmfr6-296",
+  "de": "Wirkung des SCR-Systems",
+  "en": "SCR system efficiency"
+ },
+ {
+  "id": "c-dtcmfr6-297",
+  "de": "Fehler im SCR-System und schlechte AdBlue-Qualität erkannt",
+  "en": "SCR system fault and poor AdBlue quality detected"
+ },
+ {
+  "id": "c-dtcmfr6-298",
+  "de": "SCR-System, Warnstufe %1 vor der Abschaltung",
+  "en": "SCR system, warning level %1 before switch-off"
+ },
+ {
+  "id": "c-dtcmfr6-299",
+  "de": "Sicherheits-Batterieklemme %1",
+  "en": "Safety battery terminal %1"
+ },
+ {
+  "id": "c-dtcmfr6-300",
+  "de": "Sitzspeicher",
+  "en": "Seat memory"
+ },
+ {
+  "id": "c-dtcmfr6-301",
+  "de": "Gewählte Stellung N oder P wurde aus D oder R nicht eingelegt",
+  "en": "Selected position N or P was not engaged from D or R"
+ },
+ {
+  "id": "c-dtcmfr6-302",
+  "de": "Trennkupplung",
+  "en": "Separating clutch"
+ },
+ {
+  "id": "c-dtcmfr6-303",
+  "de": "Steuergerät der Schaltung",
+  "en": "Shift control module"
+ },
+ {
+  "id": "c-dtcmfr6-304",
+  "de": "Signal vom Steuergerät des Verteilergetriebes",
+  "en": "Signal from the transfer case control unit"
+ },
+ {
+  "id": "c-dtcmfr6-305",
+  "de": "Grenze der Startfähigkeit im Stand mit eingeschaltetem Licht erreicht",
+  "en": "Start capability limit reached while parked with the lights on"
+ },
+ {
+  "id": "c-dtcmfr6-306",
+  "de": "Start-Stopp-Taste schräg gedrückt",
+  "en": "Start/stop button pressed at an angle"
+ },
+ {
+  "id": "c-dtcmfr6-307",
+  "de": "Magnetschalter des Anlassers",
+  "en": "Starter solenoid"
+ },
+ {
+  "id": "c-dtcmfr6-308",
+  "de": "Statusnachricht der E-Maschine",
+  "en": "Status message of the electric machine"
+ },
+ {
+  "id": "c-dtcmfr6-309",
+  "de": "Mantelrohrmodul an der Lenksäule",
+  "en": "Steering column module"
+ },
+ {
+  "id": "c-dtcmfr6-310",
+  "de": "Berührungssensor im Lenkrad",
+  "en": "Steering wheel touch sensor"
+ },
+ {
+  "id": "c-dtcmfr6-311",
+  "de": "Superklopfen Zylinder %1",
+  "en": "Super knock in cylinder %1"
+ },
+ {
+  "id": "c-dtcmfr6-312",
+  "de": "Rundumsichtkamera",
+  "en": "Surround view camera"
+ },
+ {
+  "id": "c-dtcmfr6-313",
+  "de": "Telematik und Notruf",
+  "en": "Telematics and emergency call"
+ },
+ {
+  "id": "c-dtcmfr6-314",
+  "de": "Telefonmodul der Telematikeinheit",
+  "en": "Telephone module of the telematics unit"
+ },
+ {
+  "id": "c-dtcmfr6-315",
+  "de": "Temperatursensoren der Hochvoltbatterie-Module (welcher, ist nicht belegt)",
+  "en": "Temperature sensors of the high voltage battery modules (which one is not documented)"
+ },
+ {
+  "id": "c-dtcmfr6-316",
+  "de": "Klemme 15 abgeschaltet, Grenze der Startfähigkeit erreicht",
+  "en": "Terminal 15 switched off, start capability limit reached"
+ },
+ {
+  "id": "c-dtcmfr6-317",
+  "de": "Klemme 15 abgeschaltet, Grenze der Startfähigkeit erreicht, ein Verbraucher war noch aktiv",
+  "en": "Terminal 15 switched off, start capability limit reached with a consumer still active"
+ },
+ {
+  "id": "c-dtcmfr6-318",
+  "de": "Klemme 15N",
+  "en": "Terminal 15N"
+ },
+ {
+  "id": "c-dtcmfr6-319",
+  "de": "Klemme 15N vom CAS",
+  "en": "Terminal 15N from the CAS"
+ },
+ {
+  "id": "c-dtcmfr6-320",
+  "de": "Klemme 15N_%1",
+  "en": "Terminal 15N_%1"
+ },
+ {
+  "id": "c-dtcmfr6-321",
+  "de": "Klemme 30B abgeschaltet, Grenze der Startfähigkeit erreicht",
+  "en": "Terminal 30B switched off, start capability limit reached"
+ },
+ {
+  "id": "c-dtcmfr6-322",
+  "de": "Klemme 30B abgeschaltet, Grenze der Startfähigkeit erreicht, ein Verbraucher war noch aktiv",
+  "en": "Terminal 30B switched off, start capability limit reached with a consumer still active"
+ },
+ {
+  "id": "c-dtcmfr6-323",
+  "de": "Klemme 30F zurückgesetzt oder abgeschaltet",
+  "en": "Terminal 30F reset or switched off"
+ },
+ {
+  "id": "c-dtcmfr6-324",
+  "de": "Klemme 30F: Zurücksetzen angefordert, weil der Ruhestrom zu hoch ist",
+  "en": "Terminal 30F: reset requested because the closed-circuit current is too high"
+ },
+ {
+  "id": "c-dtcmfr6-325",
+  "de": "Klemme 30F: Abschaltung angefordert, weil der Ruhestrom zu hoch ist",
+  "en": "Terminal 30F: switch-off requested because the closed-circuit current is too high"
+ },
+ {
+  "id": "c-dtcmfr6-326",
+  "de": "Drosselklappenadaption",
+  "en": "Throttle valve adaptation"
+ },
+ {
+  "id": "c-dtcmfr6-327",
+  "de": "Drosselklappenadaption, späteres Anlernen",
+  "en": "Throttle valve adaptation, later learning"
+ },
+ {
+  "id": "c-dtcmfr6-328",
+  "de": "Touchfeld des Mittelbildschirms",
+  "en": "Touch panel of the center display"
+ },
+ {
+  "id": "c-dtcmfr6-329",
+  "de": "Verteilergetriebe",
+  "en": "Transfer case"
+ },
+ {
+  "id": "c-dtcmfr6-330",
+  "de": "Stellung des Stellers und Fahrstufe am Verteilergetriebe passen nicht zusammen",
+  "en": "Transfer case actuator position and range position do not agree"
+ },
+ {
+  "id": "c-dtcmfr6-331",
+  "de": "Kupplung im Verteilergetriebe (4MATIC)",
+  "en": "Transfer case clutch (4MATIC)"
+ },
+ {
+  "id": "c-dtcmfr6-332",
+  "de": "Kupplung des Verteilergetriebes zeitweise abgeschaltet, möglicherweise überhitzt",
+  "en": "Transfer case clutch switched off for a while, possibly overheated"
+ },
+ {
+  "id": "c-dtcmfr6-333",
+  "de": "Steuergerät des Verteilergetriebes",
+  "en": "Transfer case control unit"
+ },
+ {
+  "id": "c-dtcmfr6-334",
+  "de": "Getriebesteuerung (Subaru-Technik)",
+  "en": "Transmission control (Subaru technology)"
+ },
+ {
+  "id": "c-dtcmfr6-335",
+  "de": "Getriebesteuerung (Toyota-Technik)",
+  "en": "Transmission control (Toyota technology)"
+ },
+ {
+  "id": "c-dtcmfr6-336",
+  "de": "Getriebesteuerung (neuere Modelle)",
+  "en": "Transmission control (newer models)"
+ },
+ {
+  "id": "c-dtcmfr6-337",
+  "de": "Getriebeüberwachung, Kupplung %1",
+  "en": "Transmission monitoring, clutch %1"
+ },
+ {
+  "id": "c-dtcmfr6-338",
+  "de": "Getriebeüberwachung, Kupplungen %1 und %2",
+  "en": "Transmission monitoring, clutches %1 and %2"
+ },
+ {
+  "id": "c-dtcmfr6-339",
+  "de": "Getriebeüberwachung, Kupplungen %1, %2 und %3",
+  "en": "Transmission monitoring, clutches %1, %2 and %3"
+ },
+ {
+  "id": "c-dtcmfr6-340",
+  "de": "Getriebe-Drehzahlsensor N%1",
+  "en": "Transmission speed sensor N%1"
+ },
+ {
+  "id": "c-dtcmfr6-341",
+  "de": "Getriebe zu heiß, Schutzstufe %1",
+  "en": "Transmission too hot, protection stage %1"
+ },
+ {
+  "id": "c-dtcmfr6-342",
+  "de": "Getriebe zu heiß, Schutzstufe aktiv",
+  "en": "Transmission too hot, protection stage active"
+ },
+ {
+  "id": "c-dtcmfr6-343",
+  "de": "Kühlmittelpumpe des Turboladers",
+  "en": "Turbocharger coolant pump"
+ },
+ {
+  "id": "c-dtcmfr6-344",
+  "de": "Kühlmittelpumpe des Turboladers blockiert und abgeschaltet",
+  "en": "Turbocharger coolant pump blocked and switched off"
+ },
+ {
+  "id": "c-dtcmfr6-345",
+  "de": "Oberer Sensor der berührungslosen Heckklappe",
+  "en": "Upper sensor of the hands-free tailgate"
+ },
+ {
+  "id": "c-dtcmfr6-346",
+  "de": "VANOS Auslass",
+  "en": "VANOS exhaust side"
+ },
+ {
+  "id": "c-dtcmfr6-347",
+  "de": "VANOS Einlass",
+  "en": "VANOS intake side"
+ },
+ {
+  "id": "c-dtcmfr6-348",
+  "de": "Valvetronic",
+  "en": "Valvetronic"
+ },
+ {
+  "id": "c-dtcmfr6-349",
+  "de": "Valvetronic-Ansteuerung, Phase %1",
+  "en": "Valvetronic control, phase %1"
+ },
+ {
+  "id": "c-dtcmfr6-350",
+  "de": "Valvetronic-Stellmotor",
+  "en": "Valvetronic servomotor"
+ },
+ {
+  "id": "c-dtcmfr6-351",
+  "de": "Valvetronic-Versorgungsspannung",
+  "en": "Valvetronic supply voltage"
+ },
+ {
+  "id": "c-dtcmfr6-352",
+  "de": "Stellmotor Belüftungsklappe rechts",
+  "en": "Ventilation flap motor right"
+ },
+ {
+  "id": "c-dtcmfr6-353",
+  "de": "Belüftungsklappe des Bremskraftverstärkers",
+  "en": "Ventilation flap of the brake booster"
+ },
+ {
+  "id": "c-dtcmfr6-354",
+  "de": "Temperatursensor Belüftung rechts",
+  "en": "Ventilation temperature sensor right"
+ },
+ {
+  "id": "c-dtcmfr6-355",
+  "de": "Virtuelle Masse der Lambdasonde nach dem Katalysator",
+  "en": "Virtual ground of the oxygen sensor after the catalyst"
+ },
+ {
+  "id": "c-dtcmfr6-356",
+  "de": "Virtuelle Masse der Lambdasonde vor dem Katalysator",
+  "en": "Virtual ground of the oxygen sensor before the catalyst"
+ },
+ {
+  "id": "c-dtcmfr6-357",
+  "de": "Warnung Motor überhitzt wurde angezeigt",
+  "en": "Warning engine overheated was shown"
+ },
+ {
+  "id": "c-dtcmfr6-358",
+  "de": "Falsche Hardwarevariante nach dem Tausch des Heckelektronikmoduls",
+  "en": "Wrong hardware variant after replacing the rear electronics module"
+ },
+ {
+  "id": "c-dtcmfr6-359",
+  "de": "Stellbereich nicht plausibel",
+  "en": "adjustment range not plausible"
+ },
+ {
+  "id": "c-dtcmfr6-360",
+  "de": "Luftmasse zu hoch",
+  "en": "air mass too high"
+ },
+ {
+  "id": "c-dtcmfr6-361",
+  "de": "Luftmasse zu niedrig",
+  "en": "air mass too low"
+ },
+ {
+  "id": "c-dtcmfr6-362",
+  "de": "stark verschmutzt",
+  "en": "badly contaminated"
+ },
+ {
+  "id": "c-dtcmfr6-363",
+  "de": "unter der Warnschwelle",
+  "en": "below the warning threshold"
+ },
+ {
+  "id": "c-dtcmfr6-364",
+  "de": "blockiert",
+  "en": "blocked"
+ },
+ {
+  "id": "c-dtcmfr6-365",
+  "de": "Umgehung erkannt",
+  "en": "bypass detected"
+ },
+ {
+  "id": "c-dtcmfr6-366",
+  "de": "Kalibrierung fehlerhaft",
+  "en": "calibration faulty"
+ },
+ {
+  "id": "c-dtcmfr6-367",
+  "de": "Endlage geschlossen nicht plausibel",
+  "en": "closed end position not plausible"
+ },
+ {
+  "id": "c-dtcmfr6-368",
+  "de": "Kommunikationsfehler",
+  "en": "communication fault"
+ },
+ {
+  "id": "c-dtcmfr6-369",
+  "de": "Komponentenschutz aktiv",
+  "en": "component protection active"
+ },
+ {
+  "id": "c-dtcmfr6-370",
+  "de": "falsch angeschlossen",
+  "en": "connected incorrectly"
+ },
+ {
+  "id": "c-dtcmfr6-371",
+  "de": "konnte nicht schließen",
+  "en": "could not close"
+ },
+ {
+  "id": "c-dtcmfr6-372",
+  "de": "defekt",
+  "en": "defective"
+ },
+ {
+  "id": "c-dtcmfr6-373",
+  "de": "defekt oder Unterbrechung",
+  "en": "defective or open circuit"
+ },
+ {
+  "id": "c-dtcmfr6-374",
+  "de": "defekt oder Kurzschluss nach Plus",
+  "en": "defective or short to battery"
+ },
+ {
+  "id": "c-dtcmfr6-375",
+  "de": "Abweichung zu groß",
+  "en": "deviation too high"
+ },
+ {
+  "id": "c-dtcmfr6-376",
+  "de": "Drehrichtung nicht plausibel",
+  "en": "direction of rotation not plausible"
+ },
+ {
+  "id": "c-dtcmfr6-377",
+  "de": "Anfahrerkennung fehlerhaft",
+  "en": "drive-off detection faulty"
+ },
+ {
+  "id": "c-dtcmfr6-378",
+  "de": "Echofehler",
+  "en": "echo fault"
+ },
+ {
+  "id": "c-dtcmfr6-379",
+  "de": "elektrischer Fehler",
+  "en": "electrical fault"
+ },
+ {
+  "id": "c-dtcmfr6-380",
+  "de": "Notluftstellung nicht angelernt",
+  "en": "emergency air position not learned"
+ },
+ {
+  "id": "c-dtcmfr6-381",
+  "de": "Ende der Lebensdauer erreicht",
+  "en": "end of service life reached"
+ },
+ {
+  "id": "c-dtcmfr6-382",
+  "de": "Fehler beim Abschalten",
+  "en": "error when switching off"
+ },
+ {
+  "id": "c-dtcmfr6-383",
+  "de": "stark beladen",
+  "en": "heavily loaded"
+ },
+ {
+  "id": "c-dtcmfr6-384",
+  "de": "Initialisierungsfehler",
+  "en": "initialisation error"
+ },
+ {
+  "id": "c-dtcmfr6-385",
+  "de": "Einspritzung abgeschaltet",
+  "en": "injection switched off"
+ },
+ {
+  "id": "c-dtcmfr6-386",
+  "de": "Funktion eingeschränkt",
+  "en": "limited function"
+ },
+ {
+  "id": "c-dtcmfr6-387",
+  "de": "untere Grenze nicht angelernt",
+  "en": "lower limit not learned"
+ },
+ {
+  "id": "c-dtcmfr6-388",
+  "de": "gemessene und berechnete Luftmasse passen nicht zusammen",
+  "en": "measured and calculated air mass do not match"
+ },
+ {
+  "id": "c-dtcmfr6-389",
+  "de": "mechanischer Fehler nahe der geschlossenen Stellung",
+  "en": "mechanical fault near the closed position"
+ },
+ {
+  "id": "c-dtcmfr6-390",
+  "de": "mechanischer Fehler nahe der offenen Stellung",
+  "en": "mechanical fault near the open position"
+ },
+ {
+  "id": "c-dtcmfr6-391",
+  "de": "Nachricht fehlt",
+  "en": "message missing"
+ },
+ {
+  "id": "c-dtcmfr6-392",
+  "de": "Zahn am Geberrad fehlt",
+  "en": "missing tooth on the sensor ring"
+ },
+ {
+  "id": "c-dtcmfr6-393",
+  "de": "Gemisch zu mager",
+  "en": "mixture too lean"
+ },
+ {
+  "id": "c-dtcmfr6-394",
+  "de": "Gemisch zu fett",
+  "en": "mixture too rich"
+ },
+ {
+  "id": "c-dtcmfr6-395",
+  "de": "keine Verstellung möglich",
+  "en": "no adjustment possible"
+ },
+ {
+  "id": "c-dtcmfr6-396",
+  "de": "keine Bewegung erkannt",
+  "en": "no movement detected"
+ },
+ {
+  "id": "c-dtcmfr6-397",
+  "de": "kein Startwert programmiert",
+  "en": "no start value programmed"
+ },
+ {
+  "id": "c-dtcmfr6-398",
+  "de": "keine Spannung",
+  "en": "no voltage"
+ },
+ {
+  "id": "c-dtcmfr6-399",
+  "de": "Signal verrauscht",
+  "en": "noisy signal"
+ },
+ {
+  "id": "c-dtcmfr6-400",
+  "de": "nicht angeschlossen oder defekt",
+  "en": "not connected or defective"
+ },
+ {
+  "id": "c-dtcmfr6-401",
+  "de": "nicht plausibel",
+  "en": "not plausible"
+ },
+ {
+  "id": "c-dtcmfr6-402",
+  "de": "reagiert nicht",
+  "en": "not responding"
+ },
+ {
+  "id": "c-dtcmfr6-403",
+  "de": "Endlage offen nicht plausibel",
+  "en": "open end position not plausible"
+ },
+ {
+  "id": "c-dtcmfr6-404",
+  "de": "Anschlag offen beim Anlernen nicht gefunden",
+  "en": "open end stop not found while learning"
+ },
+ {
+  "id": "c-dtcmfr6-405",
+  "de": "offen, Allradantrieb aus",
+  "en": "open, all-wheel drive off"
+ },
+ {
+  "id": "c-dtcmfr6-406",
+  "de": "außerhalb der Toleranz",
+  "en": "outside the tolerance"
+ },
+ {
+  "id": "c-dtcmfr6-407",
+  "de": "Überlast",
+  "en": "overload"
+ },
+ {
+  "id": "c-dtcmfr6-408",
+  "de": "verstopft",
+  "en": "plugged"
+ },
+ {
+  "id": "c-dtcmfr6-409",
+  "de": "Stellung nicht erreicht",
+  "en": "position not reached"
+ },
+ {
+  "id": "c-dtcmfr6-410",
+  "de": "Leistung zu hoch",
+  "en": "power too high"
+ },
+ {
+  "id": "c-dtcmfr6-411",
+  "de": "Druckaufbau zu gering",
+  "en": "pressure build-up too low"
+ },
+ {
+  "id": "c-dtcmfr6-412",
+  "de": "Druck zu hoch",
+  "en": "pressure too high"
+ },
+ {
+  "id": "c-dtcmfr6-413",
+  "de": "Druck zu niedrig",
+  "en": "pressure too low"
+ },
+ {
+  "id": "c-dtcmfr6-414",
+  "de": "Druck zu niedrig gegenüber der Umgebung",
+  "en": "pressure too low compared with the outside air"
+ },
+ {
+  "id": "c-dtcmfr6-415",
+  "de": "Menge zu hoch",
+  "en": "quantity too high"
+ },
+ {
+  "id": "c-dtcmfr6-416",
+  "de": "wiederholte Zeitüberschreitung",
+  "en": "repeated timeout"
+ },
+ {
+  "id": "c-dtcmfr6-417",
+  "de": "Widerstand zu hoch",
+  "en": "resistance too high"
+ },
+ {
+  "id": "c-dtcmfr6-418",
+  "de": "Selbsttest",
+  "en": "self-test"
+ },
+ {
+  "id": "c-dtcmfr6-419",
+  "de": "Sensortoleranz am Grenzwert",
+  "en": "sensor tolerance at the limit"
+ },
+ {
+  "id": "c-dtcmfr6-420",
+  "de": "über Funk ohne Signatur eingerichtet",
+  "en": "set up over the air without a signature"
+ },
+ {
+  "id": "c-dtcmfr6-421",
+  "de": "mehrere Fehler",
+  "en": "several faults"
+ },
+ {
+  "id": "c-dtcmfr6-422",
+  "de": "Kurzschluss oder Unterbrechung",
+  "en": "short circuit or open"
+ },
+ {
+  "id": "c-dtcmfr6-423",
+  "de": "Kurzschluss nach Plus oder Unterbrechung",
+  "en": "short to battery or open"
+ },
+ {
+  "id": "c-dtcmfr6-424",
+  "de": "Kurzschluss nach Masse oder Unterbrechung",
+  "en": "short to ground or open"
+ },
+ {
+  "id": "c-dtcmfr6-425",
+  "de": "Signal bleibt hängen",
+  "en": "signal stuck"
+ },
+ {
+  "id": "c-dtcmfr6-426",
+  "de": "Signal zu hoch",
+  "en": "signal too high"
+ },
+ {
+  "id": "c-dtcmfr6-427",
+  "de": "Signal zu niedrig",
+  "en": "signal too low"
+ },
+ {
+  "id": "c-dtcmfr6-428",
+  "de": "schwergängig",
+  "en": "stiff movement"
+ },
+ {
+  "id": "c-dtcmfr6-429",
+  "de": "abgeschaltet",
+  "en": "switched off"
+ },
+ {
+  "id": "c-dtcmfr6-430",
+  "de": "abgeschaltet als Folge eines anderen Fehlers",
+  "en": "switched off as a reaction to another fault"
+ },
+ {
+  "id": "c-dtcmfr6-431",
+  "de": "zum Schutz des Bauteils abgeschaltet",
+  "en": "switched off to protect the part"
+ },
+ {
+  "id": "c-dtcmfr6-432",
+  "de": "schaltet zu spät",
+  "en": "switches too late"
+ },
+ {
+  "id": "c-dtcmfr6-433",
+  "de": "vorübergehender Fehler nach einem Software-Neustart",
+  "en": "temporary fault after a software reset"
+ },
+ {
+  "id": "c-dtcmfr6-434",
+  "de": "Zeitüberschreitung",
+  "en": "timeout"
+ },
+ {
+  "id": "c-dtcmfr6-435",
+  "de": "nach dem Kaltstart zu früh",
+  "en": "too early after a cold start"
+ },
+ {
+  "id": "c-dtcmfr6-436",
+  "de": "zu langsam von fett nach mager",
+  "en": "too slow from rich to lean"
+ },
+ {
+  "id": "c-dtcmfr6-437",
+  "de": "gerissen",
+  "en": "torn"
+ },
+ {
+  "id": "c-dtcmfr6-438",
+  "de": "Drehmoment verringert",
+  "en": "torque reduced"
+ },
+ {
+  "id": "c-dtcmfr6-439",
+  "de": "Sendefehler, Feuchtigkeit",
+  "en": "transmission fault, moisture"
+ },
+ {
+  "id": "c-dtcmfr6-440",
+  "de": "Unterspannung",
+  "en": "undervoltage"
+ },
+ {
+  "id": "c-dtcmfr6-441",
+  "de": "Unterspannung in mindestens einer Zelle",
+  "en": "undervoltage in at least one cell"
+ },
+ {
+  "id": "c-dtcmfr6-442",
+  "de": "unerwarteter Sprung im Signal",
+  "en": "unexpected jump in the signal"
+ },
+ {
+  "id": "c-dtcmfr6-443",
+  "de": "Ventil zu weit geschlossen",
+  "en": "valve too far closed"
+ },
+ {
+  "id": "c-dtcmfr6-444",
+  "de": "Ventil zu weit offen",
+  "en": "valve too far open"
+ }
+]

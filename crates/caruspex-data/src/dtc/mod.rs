@@ -326,6 +326,15 @@ fn is_valid_code(code: &str) -> bool {
     b[2..].iter().all(|c| c.is_ascii_hexdigit())
 }
 
+/// The key of the family whose control units use six digit numbers.
+const BMW_FAMILY: &str = "BMW";
+
+/// Control units of newer BMW and Mini report six hex digits ("480A10")
+/// instead of a P, C, B or U code.
+fn is_bmw_number(code: &str) -> bool {
+    code.len() == 6 && code.bytes().all(|c| c.is_ascii_hexdigit())
+}
+
 fn code_number(code: &str) -> i32 {
     i32::from_str_radix(&code[1..], 16).unwrap_or(0)
 }
@@ -458,6 +467,12 @@ fn lookup(raw: &str, family: Option<&'static Family>, label_family: bool) -> Dtc
         ..DtcInfo::default()
     };
     info.system_name = dtc_system_name(DtcSystem::Unknown).to_string();
+    if let Some(family) = family
+        && family.key == BMW_FAMILY
+        && is_bmw_number(&info.code)
+    {
+        return lookup_bmw_number(info, family);
+    }
     if !is_valid_code(&info.code) {
         info.text = l("unbekannter Code", "unknown code").to_string();
         info.advice = l(
@@ -522,6 +537,38 @@ fn lookup(raw: &str, family: Option<&'static Family>, label_family: bool) -> Dtc
         detail = rule.map_or(NO_DETAIL, |r| r.detail);
     }
 
+    add_help(&mut info, detail);
+    info
+}
+
+/// The number in the table of BMW's numbers. One that is not in there keeps
+/// the honest answer that only the workshop software knows it.
+fn lookup_bmw_number(mut info: DtcInfo, family: &'static Family) -> DtcInfo {
+    info.manufacturer_specific = true;
+    info.family = family.key.to_string();
+    info.family_label = family.label.get().to_string();
+    let mut detail = NO_DETAIL;
+    if let Some(record) = find_record(tables::bmw_numbers(), &info.code) {
+        info.known = true;
+        info.single_source = record.single_source;
+        info.text = record.text();
+        info.severity = record.severity;
+        info.system = record.system;
+        detail = record.detail;
+    } else {
+        info.text = l(
+            "BMW-Fehlercode. Die genaue Beschreibung steht in der Werkstattsoftware (ISTA); mit dem Code findet man sie auch in Foren und Fehlerlisten.",
+            "BMW fault code. The exact description is in the workshop software (ISTA); forums and fault lists find it by the code as well.",
+        )
+        .to_string();
+    }
+    add_help(&mut info, detail);
+    info
+}
+
+/// System name, advice, causes and checks for the system and severity that
+/// `info` already has.
+fn add_help(info: &mut DtcInfo, detail: u16) {
     info.system_name = dtc_system_name(info.system).to_string();
     let table = tables::details();
     if let Some(d) = table.get(detail as usize) {
@@ -534,7 +581,6 @@ fn lookup(raw: &str, family: Option<&'static Family>, label_family: bool) -> Dtc
     } else {
         info.advice = severity_advice(info.severity).to_string();
     }
-    info
 }
 
 fn vag_family() -> Option<&'static Family> {
@@ -557,7 +603,8 @@ fn for_each_legacy_record(mut f: impl FnMut(&'static Record)) {
 /// "Mercedes-Benz" or "Opel"; a family key such as "VAG" or "PSA" works too.
 /// With an empty or unknown brand only the generic SAE meanings are used.
 /// The brand's own table is consulted first, then the generic one, then the
-/// meaning of the code's number range.
+/// meaning of the code's number range. For BMW the six digit numbers of its
+/// control units ("480A10") work as well.
 pub fn lookup_dtc(code: &str, brand: &str) -> DtcInfo {
     lookup(code, family_for_brand(brand), true)
 }
@@ -725,7 +772,7 @@ pub fn dtc_lexicon() -> Vec<DtcLexiconEntry> {
     }
     for f in tables::families() {
         let label = f.label.get();
-        for r in f.records {
+        for r in f.records.iter().chain(own_numbers(f.key)) {
             out.push(entry(r, f.key, label));
         }
     }
@@ -737,7 +784,16 @@ pub fn dtc_count(family: &str) -> usize {
     if family.is_empty() {
         return SYSTEM_LETTERS.iter().map(|&c| generic_for(c).len()).sum();
     }
-    family_by_key(family).map_or(0, |f| f.records.len())
+    family_by_key(family).map_or(0, |f| f.records.len() + own_numbers(f.key).len())
+}
+
+/// The fault numbers a family uses next to the P, C, B and U codes.
+fn own_numbers(family: &str) -> &'static [Record] {
+    if family == BMW_FAMILY {
+        tables::bmw_numbers()
+    } else {
+        &[]
+    }
 }
 
 #[cfg(test)]

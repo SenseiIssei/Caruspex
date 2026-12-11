@@ -15,6 +15,10 @@
 #           CC BY-SA 4.0. Only the address is taken, as a fact.
 # Removed in 2026-11: the airbag unit (7D2), which only scan logs of the
 # maker's tool backed.
+# Added 2026-12-11: everything below 7E4 (OBDb). The years are those with
+#   recorded answers of a real car in the test cases there. Left out: 730
+#   (wheel speeds, yaw rate and steering angle), 7E6 and 7E7, because it is
+#   not clear which unit it is.
 family,kind,request,response,bits,name_de,name_en,note
 HYUNDAI,engine,7E0,7E8,11,Motorsteuerung,Engine control,ISO; OBDb
 HYUNDAI,gearbox,7E1,7E9,11,Getriebesteuerung,Transmission control,ISO; opendbc
@@ -25,3 +29,9 @@ HYUNDAI,body,7A0,7A8,11,Bordnetzsteuergerät (BCM),Body control (BCM),BCM with t
 HYUNDAI,climate,7B3,7BB,11,Klimaanlage,Climate control,opendbc; evDash
 HYUNDAI,hybrid,7E2,7EA,11,Fahrzeugsteuerung (VCU),Vehicle control (VCU),hybrid and electric only; evDash; OBDb
 HYUNDAI,battery,7E4,7EC,11,Batteriemanagement (BMS),Battery management (BMS),hybrid and electric only; OVMS; evDash
+HYUNDAI,body,770,778,11,Karosserieelektronik (IGPM),Body electronics (IGPM),"doors, lights and belts; OBDb 2017 to 2027"
+HYUNDAI,hybrid,7E3,7EB,11,Antriebsmotor (MCU),Drive motor (MCU),hybrid and electric only; OBDb 2017 to 2027
+HYUNDAI,charger,7E5,7ED,11,Ladegerät und Gleichspannungswandler,Charger and DC/DC converter,plug-in and electric only; OBDb 2018 to 2027
+HYUNDAI,charger,744,74C,11,Ladesteuerung,Charge control,electric only; OBDb 2021 to 2026
+HYUNDAI,other,7D6,7DE,11,Reifendruckkontrolle,Tyre pressure monitoring,older cars; OBDb 2011 to 2022
+HYUNDAI,gearbox,740,748,11,Allradsteuerung,All-wheel drive control,OBDb 2018 to 2026

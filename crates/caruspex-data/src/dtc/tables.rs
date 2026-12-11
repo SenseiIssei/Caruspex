@@ -5,7 +5,9 @@
 //! and the generated files use these types.
 
 use super::{CostClass, DtcSystem};
-use crate::generated::{dtc_brands, dtc_details, dtc_generic_cbu, dtc_generic_p, dtc_phrases};
+use crate::generated::{
+    dtc_bmw, dtc_brands, dtc_details, dtc_generic_cbu, dtc_generic_p, dtc_phrases,
+};
 use crate::severity::Severity;
 use caruspex_i18n::Text;
 
@@ -193,6 +195,11 @@ pub(crate) fn generic_network() -> &'static [Record] {
 
 pub fn families() -> &'static [Family] {
     dtc_brands::FAMILIES
+}
+
+/// The six digit fault numbers of BMW control units, sorted.
+pub fn bmw_numbers() -> &'static [Record] {
+    dtc_bmw::NUMBERS
 }
 
 pub fn details() -> &'static [Detail] {

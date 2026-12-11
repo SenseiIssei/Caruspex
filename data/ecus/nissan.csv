@@ -16,10 +16,19 @@
 # Added 2026-12-10: 707, 742 and D0 (opendbc at commit
 #   3846073c45e548167ffb62d1a85b8f4932c5966a) and 744, 758, 75C, 15, 18, 2D and DB
 #   (OBDb). The years are those with recorded answers of a real car in the test
-#   cases there. Left out, because it is not clear which unit it is: 723 (radar
-#   distance next to yaw rate and steering angle) and DA of the Ariya.
-# Removed in 2026-11: the body control unit (745), which only scan logs of
-# the maker's tool backed.
+#   cases there. 723 and DA of the Ariya
+#   were left out then, see below.
+# Removed in 2026-11 and back in 2026-12 with a free source: the body control
+# unit (745).
+# Added 2026-12-11: everything below 707.
+#   open-ariya github.com/natwilson/open-ariya, REFERENCE.md at commit
+#           d4cf98a1f1c0f4735608b676e2f1473fdaa549f3 (CC BY-SA 4.0): the units
+#           of a 2024 Ariya and their answer ids. Only names and addresses are
+#           taken, as facts. It advises to ask the body units only with the car
+#           switched on and unlocked, and to read only fault codes from the
+#           safety units. It names 723 as radar, which settles what OBDb left
+#           open. Left out, because it does not give the answer id: 60 (head up
+#           display), D4, E2, 73D, 73F and 7AA.
 family,kind,request,response,bits,name_de,name_en,note
 NISSAN,engine,7E0,7E8,11,Motorsteuerung,Engine control,opendbc; OBDb
 NISSAN,gearbox,7E1,7E9,11,Getriebesteuerung,Transmission control,OBDb
@@ -37,3 +46,25 @@ NISSAN,lighting,75C,77C,11,Scheinwerfer,Headlamps,levelling and cornering light;
 NISSAN,battery,18DADBF1,18DAF1DB,29,Hochvoltbatterie,High voltage battery,Ariya; OBDb 2024 to 2025
 NISSAN,other,758,778,11,Reifendruckkontrolle,Tyre pressure monitoring,OBDb 2014 to 2026
 NISSAN,other,707,727,11,Frontkamera,Front camera,opendbc; OBDb 2018 to 2026
+NISSAN,hybrid,18DADAF1,18DAF1DA,29,Fahrzeugsteuerung (VCM),Vehicle control (VCM),Ariya; open-ariya; OBDb 2024 to 2025
+NISSAN,charger,18DADDF1,18DAF1DD,29,Gleichspannungswandler,DC/DC converter,Ariya; open-ariya
+NISSAN,charger,18DADEF1,18DAF1DE,29,Ladegerät,Charger,Ariya; open-ariya
+NISSAN,hybrid,18DADFF1,18DAF1DF,29,Wechselrichter,Inverter,Ariya; open-ariya
+NISSAN,climate,18DA98F1,18DAF198,29,Wärmepumpe,Heat pump,Ariya; open-ariya
+NISSAN,charger,7D8,7C8,11,Ladeanschluss,Charge port,Ariya; open-ariya
+NISSAN,other,723,735,11,Frontradar,Front radar,open-ariya; OBDb 2018 to 2026
+NISSAN,airbag,752,772,11,Airbag,Airbag,Ariya; open-ariya
+NISSAN,body,745,765,11,Bordnetzsteuergerät (BCM),Body control (BCM),Ariya; open-ariya
+NISSAN,body,74D,76D,11,Stromverteiler (IPDM),Power distribution (IPDM),Ariya; open-ariya
+NISSAN,gearbox,79D,7BD,11,Elektronischer Wählhebel,Electronic shift module,Ariya; open-ariya
+NISSAN,body,799,7B9,11,Schlüsselloser Zugang,Keyless entry,Ariya; open-ariya
+NISSAN,other,70C,700,11,Fahrwerkssteuerung,Chassis control,Ariya; open-ariya
+NISSAN,infotainment,7CA,7DA,11,Telematik,Telematics,Ariya; open-ariya
+NISSAN,infotainment,747,767,11,Audio und Navigation,Audio and navigation,Ariya; open-ariya
+NISSAN,doors,713,733,11,Heckklappe,Tailgate,Ariya; open-ariya
+NISSAN,other,7DC,7DD,11,Frontkamera (Ariya),Front camera (Ariya),Ariya; open-ariya
+NISSAN,parking,7B7,7BA,11,Rundumsichtkamera,Surround view camera,Ariya; open-ariya
+NISSAN,other,7C3,7C9,11,Fahrassistenz (ADAS),Driver assistance (ADAS),Ariya; open-ariya
+NISSAN,other,7D4,7D5,11,Seitenradar hinten,Rear side radar,Ariya; open-ariya
+NISSAN,parking,74E,76E,11,Einparkhilfe,Parking aid,Ariya; open-ariya
+NISSAN,seats,74F,76F,11,Sitzspeicher,Seat memory,Ariya; open-ariya

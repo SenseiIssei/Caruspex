@@ -229,13 +229,14 @@ pub fn bmw_address_sweep() -> Vec<EcuDefinition> {
 }
 
 /// What to ask on Ford's medium speed CAN (pins 3 and 11), reachable with an
-/// adapter that switches buses: the Ford list without engine and gearbox,
-/// which sit on the high speed CAN. Units of the list that are on the high
+/// adapter that switches buses: the Ford list without the OBD addresses 7E0
+/// to 7E7 (engine, gearbox, high voltage units), which sit on the high speed
+/// CAN. Units of the list that are on the high
 /// speed CAN in a given model simply do not answer here.
 pub fn ford_ms_can_ecus() -> Vec<EcuDefinition> {
     ecu_definitions("FORD")
         .into_iter()
-        .filter(|d| !matches!(d.kind, EcuKind::Engine | EcuKind::Gearbox))
+        .filter(|d| !(0x7E0..=0x7E7).contains(&d.request))
         .collect()
 }
 
@@ -394,7 +395,8 @@ mod tests {
     }
 
     /// 18DAxxF1 is answered by 18DAF1xx (ISO 15765-2, normal fixed
-    /// addressing); anything else on 29 bit is a maker's own scheme.
+    /// addressing), GM's 14DAxxF1 by 142AF1xx, Volkswagen's 17FCxxxx by
+    /// 17FExxxx; anything else on 29 bit is a maker's own scheme.
     #[test]
     fn fixed_29_bit_addresses_answer_with_source_and_target_swapped() {
         let mut own_scheme = HashSet::new();
@@ -406,6 +408,12 @@ mod tests {
                     let unit = (e.request >> 8) & 0xFF;
                     assert_eq!(e.response, 0x18DA_F100 | unit, "{family} {:X}", e.request);
                     fixed += 1;
+                } else if e.request >> 16 == 0x14DA {
+                    assert_eq!(e.request & 0xFF, 0xF1, "{family} {:X}", e.request);
+                    let unit = (e.request >> 8) & 0xFF;
+                    assert_eq!(e.response, 0x142A_F100 | unit, "{family} {:X}", e.request);
+                } else if e.request >> 16 == 0x17FC {
+                    assert_eq!(e.response, e.request + 0x2_0000, "{family}");
                 } else {
                     own_scheme.insert(family.clone());
                 }
@@ -446,6 +454,10 @@ mod tests {
         assert_eq!(find("HONDA", 0x18DA_28F1).kind, EcuKind::Brakes);
         assert_eq!(find("MERCEDES", 0x7E2).kind, EcuKind::Brakes);
         assert_eq!(find("JLR", 0x726).kind, EcuKind::Body);
+        assert_eq!(find("NISSAN", 0x7DC).response, 0x7DD);
+        assert_eq!(find("PSA", 0x6AD).response, 0x68D);
+        assert_eq!(find("GM", 0x14DA_11F1).response, 0x142A_F111);
+        assert_eq!(find("VAG", 0x17FC_007B).response, 0x17FE_007B);
     }
 
     #[test]
@@ -541,7 +553,11 @@ mod tests {
         let _lang = german();
         let list = ecu_definitions("BMW");
         // Only the units a freely licensed source confirms have a name.
-        assert!(list.len() >= 9);
+        assert!(list.len() >= 13);
+        assert!(
+            list.iter()
+                .any(|d| d.response == 0x607 && d.kind == EcuKind::Battery)
+        );
         assert_eq!(list[0].kind, EcuKind::Engine);
         assert_eq!(list[0].extended_address, 0x12);
         for d in &list {
@@ -569,10 +585,7 @@ mod tests {
             ford.iter()
                 .any(|d| d.request == 0x726 && d.response == 0x72E)
         );
-        assert!(
-            ford.iter()
-                .all(|d| d.request != 0x7E0 && d.request != 0x7E1)
-        );
+        assert!(ford.iter().all(|d| !(0x7E0..=0x7E7).contains(&d.request)));
 
         let gm = gm_single_wire_ecus();
         assert_eq!(gm.len(), 16);

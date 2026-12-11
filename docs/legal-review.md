@@ -184,6 +184,13 @@ macOS, Android). This is a technical review against the licence texts and source
    seven codes are confirmed because a bulletin gives the same meaning. 94 codes of GM and 6 of Saab stay
    out because the tables do not tell clearly what they mean or contradict each other. Nothing was checked
    on a car.
+   **Sixth import (2026-12-11).** No new kind of source for codes: more bulletins of the same NHTSA server, read
+   make by make. 150 more codes, so `brand_codes.csv` has 4,592 codes in 20 families, 779 confirmed and 3,813
+   from one source. New is a table of BMW's own six digit fault numbers, `tools/dtc/bmw_numbers.csv`: 399
+   numbers from 218 bulletins, 89 confirmed and 310 from one source. As before only the fact is taken, the
+   number and what it stands for, in Caruspex's own phrases (area dtcmfr6 of the translations). Two codes of
+   the Opel Ampera rest on a bulletin that names that car itself; nothing else was carried over from GM to Opel.
+   Nothing was checked on a car.
    **OBD socket spots (2026-11-21).** The 209 car rows of `data/obd_sockets.csv` from before stay an own
    compilation; no free source was found to check them (Wikidata has no property for it, OBDb no location
    data). Eight Ford and Lincoln generations were added with a source: Ford's special service messages SSM
@@ -279,3 +286,10 @@ macOS, Android). This is a technical review against the licence texts and source
     compressed layout, its content is still the adaptation described in ATTRIBUTION.md. The recorded answers in
     `crates/caruspex-record/tests/fixtures/obdb_signals.json` come from the same repositories. Only reading
     services are in the data (01, 21 and 22), a test checks that.
+14. **More control unit addresses (2026-12-11).** `data/ecus` has 396 addresses, 303 before. Three sources are new,
+    and from all of them only the name of a unit and its request and answer id are taken, as facts, not the layout
+    or the wording: open-ariya (github.com/natwilson/open-ariya, CC BY-SA 4.0), etnga-obd
+    (github.com/kezarjg/etnga-obd, documentation CC BY 4.0) and id3esp32obd2 (github.com/codingABI/id3esp32obd2,
+    BSD-2-Clause). They are named with their commit in the head of the file. The address files of the BMW i3 in
+    OVMS were not used, because their own README puts them under GPL-3.0 (see above); the new BMW rows rest on
+    OBDb signals alone. No values were taken from the new sources.

@@ -16,6 +16,10 @@
 # lights, seats, assistance cameras, amplifier and others, 19 rows) were
 # removed in 2026-11. The full address sweep (0x00 to 0x7F) still finds every
 # unit that answers and shows it by its address.
+# Added 2026-12-11: 07, 14, 15, 19 and 1A, named by what their OBDb signals are:
+#   cell voltages, charge port, mains phases, front axle torque, motor. The i3 files of OVMS list
+#   the same addresses but come from a GPL-3.0 project by their own README, so
+#   they are not a source here.
 family,kind,request,response,bits,name_de,name_en,note
 BMW,engine,6F1,612,ext,Motorsteuerung (DME),Engine control (DME),address 12; OBDb; evDash
 BMW,gearbox,6F1,618,ext,Automatikgetriebe (EGS),Automatic gearbox (EGS),address 18; OBDb
@@ -26,3 +30,8 @@ BMW,instruments,6F1,660,ext,Kombiinstrument (KOMBI),Instrument cluster (KOMBI),a
 BMW,climate,6F1,678,ext,Klimaautomatik (IHKA),Climate control (IHKA),address 78; OBDb; evDash
 BMW,infotainment,6F1,663,ext,Head Unit (NBT/CIC),Head unit (NBT/CIC),address 63; OBDb
 BMW,body,6F1,656,ext,Dachfunktionszentrum (FZD),Roof function centre (FZD),address 56; OBDb
+BMW,battery,6F1,607,ext,Hochvoltbatterie (SME),High voltage battery (SME),"address 07; electric and plug-in models, Mini too; OBDb 2012 to 2026"
+BMW,charger,6F1,614,ext,Ladesteuerung (LIM),Charge control (LIM),"address 14; electric and plug-in models, Mini too; OBDb 2015 to 2023"
+BMW,charger,6F1,615,ext,Ladegerät (KLE),Charger (KLE),address 15; i3 and Mini Cooper SE; OBDb 2015 to 2023
+BMW,hybrid,6F1,61A,ext,Antriebsmotor (EME),Drive motor (EME),address 1A; i3 and Mini Cooper SE; OBDb 2015 to 2023
+BMW,gearbox,6F1,619,ext,Allradsteuerung,All-wheel drive control,address 19; OBDb 2017 to 2026
