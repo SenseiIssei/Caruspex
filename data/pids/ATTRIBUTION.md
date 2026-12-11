@@ -21,6 +21,7 @@ of the Caruspex code. Each carries the line `#@ licence: CC BY-SA 4.0`.
 | `hyundai-kona-niro-ev.csv` | github.com/OBDb/Hyundai-Kona-Electric at c548226682d9e7f56f6bc81b37ba5971385b4f8d, github.com/OBDb/Kia-Niro-EV at 0991366cb6a434b030ddfc14b69d165ece9942f4 |
 | `nissan-leaf-ze0-aze0.csv` | github.com/OBDb/Nissan-Leaf at 860cb5ab22d4587c28a1679c966351c15a8c7586 |
 | `renault-zoe-ph1.csv` | github.com/OBDb/Renault-ZOE at 790c689ac3d36f69485bee9821bc5cdd7456f955 |
+| `subaru-solterra.csv` | github.com/OBDb/Subaru-Solterra at c56284f |
 
 Changes made: the signal definitions (bit position, length, scale, offset,
 sign) were rewritten as Torque equations over the answer bytes, with our own
@@ -35,8 +36,13 @@ sources below were added.
   vehicle_renaultzoe, vehicle_hyundai_ioniqvfl, vehicle_kianiroev and
   vehicle_nissanleaf; vehicle_byd_atto3 only to confirm the BYD Atto 3 values
   in data/obdb and the sign of its battery current (see FALLBACK and
-  METRIC_BY_ID in tools/gen_obdb.py). Licence and copyright lines:
-  `LICENSE-OVMS`.
+  METRIC_BY_ID in tools/gen_obdb.py); mi_can_poll.cpp of vehicle_mitsubishi
+  (`mitsubishi-i-miev.csv`). At commit
+  0d4f8b941f2ac6346b23a9c704b12faff82053dd: vehicle_jaguaripace
+  (`jaguar-i-pace.csv`, and the battery current of the I-PACE in data/obdb,
+  see CORRECTIONS in tools/gen_obdb.py), vehicle_mgev (`mg-mg4.csv`,
+  `mg-mg5.csv`) and vehicle_maxus_edeliver3 (`maxus-edeliver-3-ncm.csv`,
+  `maxus-edeliver-3-lfp.csv`). Licence and copyright lines: `LICENSE-OVMS`.
 - evDash, https://github.com/nickn17/evDash at commit
   0f4ca249ff10b539558fa158b4b52b1f8e5f3e1f: src/CarRenaultZoe.cpp. Licence:
   `LICENSE-evDash`.

@@ -1349,6 +1349,68 @@
      "nullmin": -40.0
     }
    ]
+  },
+  {
+   "repo": "MG-MG4",
+   "year": 2022,
+   "request": "22B001",
+   "header": "7DF",
+   "response": "7ED",
+   "frames": [
+    "7ED100A62B001152415",
+    "7ED21279594A7AAAAAA"
+   ],
+   "data": "152415279594A7",
+   "signals": [
+    {
+     "id": "MG4_HVBAT_CMU01_MINVOLT",
+     "name": "HV battery module 01 min voltage",
+     "equation": "MIN(INT16(A:B)*0.0005+1:10)",
+     "unit": "V",
+     "expected": 3.706
+    },
+    {
+     "id": "MG4_HVBAT_CMU01_MAXVOLT",
+     "name": "HV battery module 01 max voltage",
+     "equation": "MIN(INT16(C:D)*0.0005+1:10)",
+     "unit": "V",
+     "expected": 3.7075
+    },
+    {
+     "id": "MG4_HVBAT_CMU01_MINTEMP",
+     "name": "HV battery module 01 min temperature",
+     "equation": "MAX(E*0.5-40:0)",
+     "unit": "°C",
+     "expected": 34.5
+    },
+    {
+     "id": "MG4_HVBAT_CMU01_MAXTEMP",
+     "name": "HV battery module 01 max temperature",
+     "equation": "MAX(F*0.5-40:0)",
+     "unit": "°C",
+     "expected": 34
+    }
+   ]
+  },
+  {
+   "repo": "MG-MG4",
+   "year": 2022,
+   "request": "22B001",
+   "header": "7DF",
+   "response": "7EC",
+   "frames": [
+    "7EC0562B0010802"
+   ],
+   "data": "0802",
+   "signals": [
+    {
+     "id": "MG4_EVCC_CURRENT",
+     "name": "Current",
+     "equation": "MAX(MIN(INT16(A:B)*0.2-409.6:250):0)",
+     "unit": "A",
+     "expected": 0.4
+    }
+   ]
   }
  ]
 }

@@ -2533,6 +2533,115 @@
     "BRZ_TT_FL": 15.0,
     "BRZ_TT_RL": 18.0
    }
+  },
+  {
+   "repo": "MG-MG4",
+   "year": 2022,
+   "command": {
+    "hdr": "7DF",
+    "rax": "7ED",
+    "dbg": true,
+    "cmd": {
+     "22": "B001"
+    },
+    "freq": 180,
+    "signals": [
+     {
+      "id": "MG4_HVBAT_CMU01_MINVOLT",
+      "path": "Battery.Modules.01",
+      "fmt": {
+       "len": 16,
+       "max": 10,
+       "mul": 0.0005,
+       "add": 1,
+       "unit": "volts"
+      },
+      "name": "HV battery module 01 min voltage"
+     },
+     {
+      "id": "MG4_HVBAT_CMU01_MAXVOLT",
+      "path": "Battery.Modules.01",
+      "fmt": {
+       "bix": 16,
+       "len": 16,
+       "max": 10,
+       "mul": 0.0005,
+       "add": 1,
+       "unit": "volts"
+      },
+      "name": "HV battery module 01 max voltage"
+     },
+     {
+      "id": "MG4_HVBAT_CMU01_MINTEMP",
+      "path": "Battery.Modules.01",
+      "fmt": {
+       "bix": 32,
+       "len": 8,
+       "max": 150,
+       "mul": 0.5,
+       "add": -40,
+       "unit": "celsius"
+      },
+      "name": "HV battery module 01 min temperature"
+     },
+     {
+      "id": "MG4_HVBAT_CMU01_MAXTEMP",
+      "path": "Battery.Modules.01",
+      "fmt": {
+       "bix": 40,
+       "len": 8,
+       "max": 150,
+       "mul": 0.5,
+       "add": -40,
+       "unit": "celsius"
+      },
+      "name": "HV battery module 01 max temperature"
+     }
+    ]
+   },
+   "response": [
+    "7ED100A62B001152415",
+    "7ED21279594A7AAAAAA"
+   ],
+   "expected": {
+    "MG4_HVBAT_CMU01_MAXTEMP": 34,
+    "MG4_HVBAT_CMU01_MAXVOLT": 3.7075,
+    "MG4_HVBAT_CMU01_MINTEMP": 34.5,
+    "MG4_HVBAT_CMU01_MINVOLT": 3.706
+   }
+  },
+  {
+   "repo": "MG-MG4",
+   "year": 2022,
+   "command": {
+    "hdr": "7DF",
+    "rax": "7EC",
+    "dbg": true,
+    "cmd": {
+     "22": "B001"
+    },
+    "freq": 180,
+    "signals": [
+     {
+      "id": "MG4_EVCC_CURRENT",
+      "path": "Battery.EVCC",
+      "fmt": {
+       "len": 16,
+       "max": 250,
+       "mul": 0.2,
+       "add": -409.6,
+       "unit": "amps"
+      },
+      "name": "Current"
+     }
+    ]
+   },
+   "response": [
+    "7EC0562B0010802"
+   ],
+   "expected": {
+    "MG4_EVCC_CURRENT": 0.4
+   }
   }
  ]
 }

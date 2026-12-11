@@ -411,12 +411,14 @@ fn exchange_extended(
 
 /// One request with all its rounds (7F xx 78 / 21 asks again). `extended`
 /// holds the target and tester bytes of extended addressing, None for normal
-/// addressing.
+/// addressing. With `only_from` (the id as the adapter prints it) the
+/// answers of other control units do not count.
 fn exchange(
     elm: &mut Elm327,
     bytes: &[u8],
     timeout_ms: u64,
     extended: Option<(u8, u8)>,
+    only_from: Option<&str>,
 ) -> Exchange {
     if let Some(bytes_in_front) = extended {
         return exchange_extended(elm, bytes_in_front, bytes, timeout_ms);
@@ -453,7 +455,7 @@ fn exchange(
         let mut refusal: Option<u8> = None;
         for msg in split_messages(&raw.lines, elm.header_format()) {
             let b = &msg.bytes;
-            if b.is_empty() {
+            if b.is_empty() || only_from.is_some_and(|unit| unit != msg.source) {
                 continue;
             }
             if u32::from(b[0]) == u32::from(sid) + 0x40 {
@@ -595,6 +597,25 @@ pub struct Uds<'a> {
     both_widths: bool,
     /// The width of the OBD connection while the other one is set.
     home_29bit: Option<bool>,
+    /// Asked at the OBD broadcast address, but only this unit's answer is
+    /// meant: its id as the adapter prints it ("7ED").
+    only_from: Option<String>,
+    /// Headers were switched on for that and go off again.
+    headers_added: bool,
+}
+
+/// The unit that a request to the OBD broadcast address is meant for, by its
+/// answer id: where its flow control goes (7E5 for 7ED, as ISO 15765-4 says)
+/// and its id as the adapter prints it. `None` for a request to one unit.
+fn broadcast_unit(ecu: &EcuDefinition) -> Option<(u32, String)> {
+    if ecu.extended29 {
+        let unit = ecu.response & 0xFF;
+        return (ecu.request & 0x1FFF_FFFF == 0x18DB_33F1
+            && ecu.response & 0x1FFF_FF00 == 0x18DA_F100)
+            .then(|| (0x18DA_00F1 | (unit << 8), hex_id(0x18DA_F100 | unit, 8)));
+    }
+    (ecu.request == 0x7DF && (0x7E8..=0x7EF).contains(&ecu.response))
+        .then(|| (ecu.response - 8, hex_id(ecu.response, 3)))
 }
 
 impl<'a> Uds<'a> {
@@ -605,6 +626,8 @@ impl<'a> Uds<'a> {
             extended: None,
             both_widths: false,
             home_29bit: None,
+            only_from: None,
+            headers_added: false,
         }
     }
 
@@ -666,6 +689,7 @@ impl<'a> Uds<'a> {
         // if a step fails halfway.
         self.addressed = true;
         self.extended = None;
+        self.only_from = None;
         if ecu.extended_address >= 0 {
             if ecu.extended29 {
                 self.restore_default();
@@ -721,13 +745,32 @@ impl<'a> Uds<'a> {
             )
             .to_string());
         }
-        // Flow control for multi-frame answers goes to the request id. In its
-        // automatic mode the adapter guesses the id from the "+8" convention,
-        // which not every maker follows, so it is set explicitly. Older clones
-        // without these commands still work for ECUs that follow the
-        // convention, which is why a refusal is not an error.
+        // After a request to the broadcast address any unit may answer. The
+        // receive filter keeps the others out, but some clones say OK to it
+        // and filter nothing, so the sender is checked here as well.
+        let mut flow = ecu.request;
+        if let Some((unit, answer_id)) = broadcast_unit(ecu) {
+            if !self.elm.headers_on() {
+                if !self.elm.set_headers(true) {
+                    self.restore_default();
+                    return Err(l(
+                        "Der Adapter zeigt nicht an, welches Steuergerät antwortet (ATH1).",
+                        "The adapter does not show which control unit answers (ATH1).",
+                    )
+                    .to_string());
+                }
+                self.headers_added = true;
+            }
+            flow = unit;
+            self.only_from = Some(answer_id);
+        }
+        // Flow control for multi-frame answers goes to the unit that answers.
+        // In its automatic mode the adapter guesses the id from the "+8"
+        // convention, which not every maker follows, so it is set explicitly.
+        // Older clones without these commands still work for ECUs that follow
+        // the convention, which is why a refusal is not an error.
         let digits = if ecu.extended29 { 8 } else { 3 };
-        if at_ok(self.elm, &format!("ATFCSH{}", hex_id(ecu.request, digits)))
+        if at_ok(self.elm, &format!("ATFCSH{}", hex_id(flow, digits)))
             && at_ok(self.elm, "ATFCSD300000")
         {
             at_ok(self.elm, "ATFCSM1");
@@ -741,7 +784,9 @@ impl<'a> Uds<'a> {
     /// Back to the functional OBD address (7DF/7E8 or 18DB33F1).
     pub fn restore_default(&mut self) {
         self.addressed = false;
+        self.only_from = None;
         let home = self.home_29bit.take();
+        let headers_added = std::mem::take(&mut self.headers_added);
         if !self.elm.connected() || !self.elm.is_can() {
             return;
         }
@@ -765,13 +810,26 @@ impl<'a> Uds<'a> {
         if !at_ok(self.elm, "ATCRA") {
             at_ok(self.elm, "ATAR");
         }
+        if headers_added {
+            self.elm.set_headers(false);
+        }
+    }
+
+    fn exchange(&mut self, bytes: &[u8], timeout_ms: u64) -> Exchange {
+        exchange(
+            self.elm,
+            bytes,
+            timeout_ms,
+            self.extended,
+            self.only_from.as_deref(),
+        )
     }
 
     /// Raw request/response for one service, handles 7F xx 78 (still busy).
     /// Returns the positive response without the service id byte.
     /// [`DEFAULT_UDS_TIMEOUT_MS`] is the usual `timeout_ms`.
     pub fn request(&mut self, bytes: &[u8], timeout_ms: u64) -> Result<Vec<u8>, String> {
-        let ex = exchange(self.elm, bytes, timeout_ms, self.extended);
+        let ex = self.exchange(bytes, timeout_ms);
         if !ex.positive {
             return Err(ex.error);
         }
@@ -797,7 +855,7 @@ impl<'a> Uds<'a> {
                 .to_string(),
             });
         }
-        let ex = exchange(self.elm, bytes, timeout_ms, self.extended);
+        let ex = self.exchange(bytes, timeout_ms);
         if ex.positive {
             Ok(ex.data)
         } else {
@@ -812,7 +870,7 @@ impl<'a> Uds<'a> {
     pub fn tester_present(&mut self) -> bool {
         // Any answer counts, a refusal too: then the ECU is there but does not
         // like the service in its current session.
-        exchange(self.elm, &[0x3E, 0x00], SHORT_REQUEST_MS, self.extended).answered
+        self.exchange(&[0x3E, 0x00], SHORT_REQUEST_MS).answered
     }
 
     /// 19 02 with the given status mask (0xFF: everything the ECU reports).
@@ -1024,15 +1082,13 @@ pub fn scan_ecus(
                 out.push(ecu);
                 continue;
             }
-            let extended = uds.extended;
             ecu.present = match &presence {
                 Some(found) => found[i],
                 None => {
                     // Some ECUs ignore 3E outside an extended session but
                     // do answer the identification.
                     uds.tester_present()
-                        || exchange(uds.elm(), &[0x22, 0xF1, 0x87], SHORT_REQUEST_MS, extended)
-                            .answered
+                        || uds.exchange(&[0x22, 0xF1, 0x87], SHORT_REQUEST_MS).answered
                 }
             };
             if !ecu.present {

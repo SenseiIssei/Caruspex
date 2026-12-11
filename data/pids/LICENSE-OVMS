@@ -31,5 +31,16 @@ vehicle_nissanleaf.cpp: (C) 2011 Michael Stegen / Stegen Electronics,
 (C) 2011-2017 Mark Webb-Johnson, (C) 2011 Sonny Chen @ EPRO/DX,
 (C) 2017 Tom Parker;
 vehicle_byd_atto3.cpp (only to confirm the BYD Atto 3 values of data/obdb
-and the sign of its battery current): (C) 2023 Alan Harper.
+and the sign of its battery current): (C) 2023 Alan Harper;
+mi_can_poll.cpp (Mitsubishi i-MiEV): (C) 2023 Tamás Kovács (KommyKT);
+ipace_poll_becm.cpp and ipace_obd_pids.h (Jaguar I-PACE): (C) 2021 Didier
+Ernotte;
+mg_poll_bms.cpp, mg_poll_vcu.cpp, mg_poll_atc.cpp, mg_poll_tpms.cpp,
+mg_poll_dcdc.cpp, mg_poll_evcc.cpp and mg_obd_pids.h (MG): (C) 2011 Michael
+Stegen / Stegen Electronics, (C) 2011-2017 Mark Webb-Johnson (mg_obd_pids.h:
+2011-2018), (C) 2011 Sonny Chen @ EPRO/DX, (C) 2020 Chris Staite;
+vehicle_mg4.cpp also (C) 2023 Peter Harry, vehicle_mg5.cpp also
+(C) 2023-2025 Peter Harry;
+vehicle_med3.cpp (Maxus eDeliver 3): (C) 2021 Shane Hunns, Peter Harry,
+Michael Balzer; med3_pids.h: (C) 2021 Shane Hunns.
 Source: https://github.com/openvehicles/Open-Vehicle-Monitoring-System-3

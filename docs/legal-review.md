@@ -293,3 +293,10 @@ macOS, Android). This is a technical review against the licence texts and source
     BSD-2-Clause). They are named with their commit in the head of the file. The address files of the BMW i3 in
     OVMS were not used, because their own README puts them under GPL-3.0 (see above); the new BMW rows rest on
     OBDb signals alone. No values were taken from the new sources.
+15. **More live values from OVMS and OBDb (2026-12-11).** No new source. Six packs in `data/pids` rest on vehicle
+    modules of OVMS (MIT): Mitsubishi i-MiEV with Peugeot iOn and Citroën C-Zero, Jaguar I-PACE, MG4, MG5 and the
+    two Maxus eDeliver 3. Each file used carries the MIT text in its own header; the copyright lines are in
+    `data/pids/LICENSE-OVMS`. The pack of the Subaru Solterra adapts three signals of OBDb and is under CC BY-SA
+    4.0 like the other packs of that kind. The 571 signals of OBDb that are asked at the broadcast address stay in
+    `data/obdb/` with its licence. Where Caruspex differs from OBDb on purpose, `data/obdb/ATTRIBUTION.md` names
+    the signals, as CC BY-SA asks for changes.

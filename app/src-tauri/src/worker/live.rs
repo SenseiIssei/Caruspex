@@ -2,7 +2,7 @@
 // manufacturer and user values (CustomPids) that share its ticks.
 use caruspex_i18n::l;
 use caruspex_record::{
-    CustomPid, CustomPidReader, USER_KEY_BASE, built_in_packs, obdb_pid, parse_torque_csv,
+    CustomPid, CustomPidReader, USER_KEY_BASE, built_in_pid, obdb_pid, parse_torque_csv,
 };
 use serde_json::json;
 
@@ -97,11 +97,8 @@ impl Worker {
     // --- Manufacturer and user values (CustomPids) ------------------------------
 
     fn find_custom(&self, key: i32) -> Option<CustomPid> {
-        built_in_packs()
-            .iter()
-            .find(|p| p.key == key)
-            .or_else(|| self.user_pids.iter().find(|p| p.key == key))
-            .cloned()
+        built_in_pid(key)
+            .or_else(|| self.user_pids.iter().find(|p| p.key == key).cloned())
             .or_else(|| obdb_pid(key))
     }
 

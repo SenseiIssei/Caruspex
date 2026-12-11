@@ -1,0 +1,71 @@
+# Mitsubishi i-MiEV and its twins Peugeot iOn and Citroen C-Zero.
+#
+# The battery management (BMU) listens on 761 and answers on 762, the climate
+# control on 771/772 and the instrument cluster on 782/783 (request plus 1).
+# All are asked with service 21. A is the first byte after the echoed 61 xx.
+#
+# Cars with 88 cells fill all the cell voltages; those with 80 cells end
+# before the last ones, which then stay without a value.
+#
+# Sources:
+#   OVMS   github.com/openvehicles/Open-Vehicle-Monitoring-System-3,
+#          vehicle/OVMS.V3/components/vehicle_mitsubishi/src
+#          at commit 7470869a2db574ad1fab962a3cae4f22e6cf1385 (MIT, see
+#          data/pids/LICENSE-OVMS)
+# Not listed: three temperatures of group 13 that OVMS has only in a line it
+# commented out (bytes 3, 5 and 6), and the charger at 765, which OVMS reads
+# without decoding it. Not tested on a car by us.
+#
+#@ id: mitsubishi-i-miev
+#@ title_de: Mitsubishi i-MiEV, Peugeot iOn und Citroën C-Zero
+#@ title_en: Mitsubishi i-MiEV, Peugeot iOn and Citroën C-Zero
+#@ category: hybrid
+#@ match: Mitsubishi|i-MiEV|2009-2021
+#@ match: Peugeot|iOn|2010-2020
+#@ match: Citroën|C-Zero|2010-2020
+Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header,Response,Name DE,ShortName DE
+# Source: OVMS mi_can_poll.cpp, reply 762 group 01 (byte 1 * 0.5 - 5)
+State of charge (display),SOC display,2101,B*0.5-5,0,100,%,761,762,Ladestand (Anzeige),SOC Anzeige
+# Source: OVMS mi_can_poll.cpp, reply 762 group 01 (byte 0 * 0.5 - 5)
+State of charge (battery controller),SOC LBC,2101,A*0.5-5,0,100,%,761,762,Ladestand (Batteriesteuerung),SOC LBC
+# Source: OVMS mi_can_poll.cpp, reply 762 group 01 (bytes 27 to 32)
+Battery capacity,Capacity,2101,INT16(AB:AC)/10,0,60,Ah,761,762,Akkukapazität,Kapazität
+Battery capacity remaining,Capacity left,2101,INT16(AD:AE)/10,0,60,Ah,761,762,Verbleibende Akkukapazität,Rest
+Available charge power,Max charge,2101,AF/4,0,63.75,kW,761,762,Mögliche Ladeleistung,Max. Laden
+Available discharge power,Max power,2101,AG/4,0,63.75,kW,761,762,Mögliche Entladeleistung,Max. Leistung
+# Source: OVMS mi_can_poll.cpp, reply 772 group 13 (bytes 2 and 4)
+Cabin temperature,Cabin T,2113,C*0.25-16,-16,47.75,°C,771,772,Innenraumtemperatur,Innenraum
+Outside temperature,Outside T,2113,E*0.3-29,-29,47.5,°C,771,772,Außentemperatur,Außen
+# Source: OVMS mi_can_poll.cpp, reply 783 group CE (two times 24 bits, least significant byte first)
+Trip meter A,Trip A,21CE,(A+(B<8)+(C<16))/10,0,10000,km,782,783,Tageskilometer A,Trip A
+Trip meter B,Trip B,21CE,(D+(E<8)+(F<16))/10,0,10000,km,782,783,Tageskilometer B,Trip B
+# Source: OVMS mi_can_poll.cpp, reply 762 group 02 (88 cells, blocks of 24 bytes, millivolts)
+# Repeat: 1-8 step 2
+Cell voltage {n},Cell {n} V,2102,INT16([0]:[1])/1000,2.5,4.3,V,761,762,Spannung Zelle {n},Zelle {n} V
+# Repeat: 9-16 step 2
+Cell voltage {n},Cell {n} V,2102,INT16([24]:[25])/1000,2.5,4.3,V,761,762,Spannung Zelle {n},Zelle {n} V
+# Repeat: 17-24 step 2
+Cell voltage {n},Cell {n} V,2102,INT16([48]:[49])/1000,2.5,4.3,V,761,762,Spannung Zelle {n},Zelle {n} V
+# Repeat: 25-32 step 2
+Cell voltage {n},Cell {n} V,2102,INT16([72]:[73])/1000,2.5,4.3,V,761,762,Spannung Zelle {n},Zelle {n} V
+# Repeat: 33-40 step 2
+Cell voltage {n},Cell {n} V,2102,INT16([96]:[97])/1000,2.5,4.3,V,761,762,Spannung Zelle {n},Zelle {n} V
+# Repeat: 41-44 step 2
+Cell voltage {n},Cell {n} V,2102,INT16([120]:[121])/1000,2.5,4.3,V,761,762,Spannung Zelle {n},Zelle {n} V
+# Repeat: 45-52 step 2
+Cell voltage {n},Cell {n} V,2102,INT16([144]:[145])/1000,2.5,4.3,V,761,762,Spannung Zelle {n},Zelle {n} V
+# Repeat: 53-60 step 2
+Cell voltage {n},Cell {n} V,2102,INT16([168]:[169])/1000,2.5,4.3,V,761,762,Spannung Zelle {n},Zelle {n} V
+# Repeat: 61-68 step 2
+Cell voltage {n},Cell {n} V,2102,INT16([192]:[193])/1000,2.5,4.3,V,761,762,Spannung Zelle {n},Zelle {n} V
+# Repeat: 69-76 step 2
+Cell voltage {n},Cell {n} V,2102,INT16([216]:[217])/1000,2.5,4.3,V,761,762,Spannung Zelle {n},Zelle {n} V
+# Repeat: 77-84 step 2
+Cell voltage {n},Cell {n} V,2102,INT16([240]:[241])/1000,2.5,4.3,V,761,762,Spannung Zelle {n},Zelle {n} V
+# Repeat: 85-88 step 2
+Cell voltage {n},Cell {n} V,2102,INT16([264]:[265])/1000,2.5,4.3,V,761,762,Spannung Zelle {n},Zelle {n} V
+# Source: OVMS mi_can_poll.cpp, reply 762 group 03 (66 sensors, byte - 50, three bytes apart after the 33rd)
+# Repeat: 1-33 step 1
+Cell temperature {n},Cell {n} T,2103,[0]-50,-30,70,°C,761,762,Temperatur Zelle {n},Zelle {n} °C
+# Repeat: 34-66 step 1
+Cell temperature {n},Cell {n} T,2103,[36]-50,-30,70,°C,761,762,Temperatur Zelle {n},Zelle {n} °C

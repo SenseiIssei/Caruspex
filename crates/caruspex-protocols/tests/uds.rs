@@ -105,6 +105,34 @@ fn selecting_an_ecu_sets_header_receive_filter_and_flow_control() {
     assert_eq!(sent(&script), ["ATFCSM0", "ATSH7DF", "ATCRA"]);
 }
 
+/// Asked at the broadcast address, but one unit is meant: the headers show
+/// who answers, and the flow control goes to that unit, not to everybody.
+#[test]
+fn a_broadcast_request_for_one_unit_sends_it_the_flow_control() {
+    let _lang = german();
+    let (mut elm, script) = script_rig("6");
+    {
+        let mut uds = Uds::new(&mut elm);
+        clear_sent(&script);
+        assert_eq!(uds.select(&ecu(0x7DF, 0x7ED, "Battery")), Ok(()));
+        assert_eq!(
+            sent(&script),
+            [
+                "ATSH7DF",
+                "ATCRA7ED",
+                "ATH1",
+                "ATFCSH7E5",
+                "ATFCSD300000",
+                "ATFCSM1",
+                "ATCAF1"
+            ]
+        );
+        clear_sent(&script);
+    }
+    assert_eq!(sent(&script), ["ATFCSM0", "ATSH7DF", "ATCRA", "ATH0"]);
+    assert!(!elm.headers_on());
+}
+
 #[test]
 fn addressing_with_29_bit_uses_atcp_for_the_priority_byte() {
     let _lang = german();

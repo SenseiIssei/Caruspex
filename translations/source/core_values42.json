@@ -1,0 +1,592 @@
+[
+ {
+  "id": "c-values42-1",
+  "de": "Mögliche Rekuperationsleistung",
+  "en": "Available recuperation power"
+ },
+ {
+  "id": "c-values42-2",
+  "de": "Spannung VCU",
+  "en": "Batt V VCU"
+ },
+ {
+  "id": "c-values42-3",
+  "de": "Akkufehler",
+  "en": "Batt error"
+ },
+ {
+  "id": "c-values42-4",
+  "de": "Akkuzustand",
+  "en": "Batt state"
+ },
+ {
+  "id": "c-values42-5",
+  "de": "Verbleibende Akkukapazität",
+  "en": "Battery capacity remaining"
+ },
+ {
+  "id": "c-values42-6",
+  "de": "Fehlernummer der Batterie",
+  "en": "Battery error number"
+ },
+ {
+  "id": "c-values42-7",
+  "de": "Akkugesundheit nach Kapazität (höchste)",
+  "en": "Battery health by capacity (highest)"
+ },
+ {
+  "id": "c-values42-8",
+  "de": "Akkugesundheit nach Kapazität (niedrigste)",
+  "en": "Battery health by capacity (lowest)"
+ },
+ {
+  "id": "c-values42-9",
+  "de": "Akkugesundheit nach Leistung",
+  "en": "Battery health by power"
+ },
+ {
+  "id": "c-values42-10",
+  "de": "Akkugesundheit nach Leistung (höchste)",
+  "en": "Battery health by power (highest)"
+ },
+ {
+  "id": "c-values42-11",
+  "de": "Akkugesundheit nach Leistung (niedrigste)",
+  "en": "Battery health by power (lowest)"
+ },
+ {
+  "id": "c-values42-12",
+  "de": "Batterie-Hauptschütz B (Rohwert)",
+  "en": "Battery main relay B (raw value)"
+ },
+ {
+  "id": "c-values42-13",
+  "de": "Batterie-Hauptschütz G (Rohwert)",
+  "en": "Battery main relay G (raw value)"
+ },
+ {
+  "id": "c-values42-14",
+  "de": "Batterie-Hauptschütz P (Rohwert)",
+  "en": "Battery main relay P (raw value)"
+ },
+ {
+  "id": "c-values42-15",
+  "de": "Akkumodul 1, höchste Zellspannung",
+  "en": "Battery module 1, highest cell voltage"
+ },
+ {
+  "id": "c-values42-16",
+  "de": "Akkumodul 1, höchste Temperatur",
+  "en": "Battery module 1, highest temperature"
+ },
+ {
+  "id": "c-values42-17",
+  "de": "Akkumodul 1, niedrigste Zellspannung",
+  "en": "Battery module 1, lowest cell voltage"
+ },
+ {
+  "id": "c-values42-18",
+  "de": "Akkumodul 1, niedrigste Temperatur",
+  "en": "Battery module 1, lowest temperature"
+ },
+ {
+  "id": "c-values42-19",
+  "de": "Zustand der Batterie (0 = aus, 1 = Ruhe, 2 = Schnellladen, 3 = AC-Laden, 4 = Fahren)",
+  "en": "Battery state (0 = off, 1 = idle, 2 = fast charging, 3 = AC charging, 4 = driving)"
+ },
+ {
+  "id": "c-values42-20",
+  "de": "Batteriespannung (Fahrzeugsteuerung)",
+  "en": "Battery voltage (vehicle control unit)"
+ },
+ {
+  "id": "c-values42-21",
+  "de": "Innenraum",
+  "en": "Cabin T"
+ },
+ {
+  "id": "c-values42-22",
+  "de": "Soll innen",
+  "en": "Cabin set T"
+ },
+ {
+  "id": "c-values42-23",
+  "de": "Innenraumtemperatur",
+  "en": "Cabin temperature"
+ },
+ {
+  "id": "c-values42-24",
+  "de": "Eingestellte Innenraumtemperatur",
+  "en": "Cabin temperature setpoint"
+ },
+ {
+  "id": "c-values42-25",
+  "de": "Rest",
+  "en": "Capacity left"
+ },
+ {
+  "id": "c-values42-26",
+  "de": "Temperatur Zelle {n}",
+  "en": "Cell temperature {n}"
+ },
+ {
+  "id": "c-values42-27",
+  "de": "Spannung Zelle {n}",
+  "en": "Cell voltage {n}"
+ },
+ {
+  "id": "c-values42-28",
+  "de": "Zelle {n} °C",
+  "en": "Cell {n} T"
+ },
+ {
+  "id": "c-values42-29",
+  "de": "Zelle {n} V",
+  "en": "Cell {n} V"
+ },
+ {
+  "id": "c-values42-30",
+  "de": "Ladestrom",
+  "en": "Charge A"
+ },
+ {
+  "id": "c-values42-31",
+  "de": "Ladestrom",
+  "en": "Charge current"
+ },
+ {
+  "id": "c-values42-32",
+  "de": "Grenze des Ladestroms",
+  "en": "Charge current limit"
+ },
+ {
+  "id": "c-values42-33",
+  "de": "Ladestrom max",
+  "en": "Charge max A"
+ },
+ {
+  "id": "c-values42-34",
+  "de": "Zustand des Ladegeräts (0 = Bereitschaft, 1 = bereit, 2 = gestoppt, 3 = auf Anforderung gestoppt)",
+  "en": "Charger state (0 = standby, 1 = ready, 2 = stopped, 3 = stopped by request)"
+ },
+ {
+  "id": "c-values42-35",
+  "de": "Ladestecker steckt (1 = ja)",
+  "en": "Charging plug connected (1 = yes)"
+ },
+ {
+  "id": "c-values42-36",
+  "de": "Schnelllad. A",
+  "en": "DC A"
+ },
+ {
+  "id": "c-values42-37",
+  "de": "Wandler T",
+  "en": "DC/DC T"
+ },
+ {
+  "id": "c-values42-38",
+  "de": "Wandler T VCU",
+  "en": "DC/DC T VCU"
+ },
+ {
+  "id": "c-values42-39",
+  "de": "Gleichspannungswandler, Eingangsstrom",
+  "en": "DC/DC converter input current"
+ },
+ {
+  "id": "c-values42-40",
+  "de": "Gleichspannungswandler, Ausgangsstrom",
+  "en": "DC/DC converter output current"
+ },
+ {
+  "id": "c-values42-41",
+  "de": "Gleichspannungswandler, Ausgangsspannung",
+  "en": "DC/DC converter output voltage"
+ },
+ {
+  "id": "c-values42-42",
+  "de": "Temperatur des Gleichspannungswandlers",
+  "en": "DC/DC converter temperature"
+ },
+ {
+  "id": "c-values42-43",
+  "de": "Temperatur des Gleichspannungswandlers (Fahrzeugsteuerung)",
+  "en": "DC/DC converter temperature (vehicle control unit)"
+ },
+ {
+  "id": "c-values42-44",
+  "de": "Wandler ein A",
+  "en": "DC/DC in A"
+ },
+ {
+  "id": "c-values42-45",
+  "de": "Wandler ein V",
+  "en": "DC/DC in V"
+ },
+ {
+  "id": "c-values42-46",
+  "de": "Wandler aus A",
+  "en": "DC/DC out A"
+ },
+ {
+  "id": "c-values42-47",
+  "de": "Wandler aus V",
+  "en": "DC/DC out V"
+ },
+ {
+  "id": "c-values42-48",
+  "de": "Temperatur an den Frontdüsen",
+  "en": "Face vent temperature"
+ },
+ {
+  "id": "c-values42-49",
+  "de": "Strom beim Schnellladen",
+  "en": "Fast charging current"
+ },
+ {
+  "id": "c-values42-50",
+  "de": "Fahrstufe",
+  "en": "Gear"
+ },
+ {
+  "id": "c-values42-51",
+  "de": "Nummer der Fahrstufe (8 = Parken)",
+  "en": "Gear selector number (8 = park)"
+ },
+ {
+  "id": "c-values42-52",
+  "de": "Zündung",
+  "en": "Ignition"
+ },
+ {
+  "id": "c-values42-53",
+  "de": "Zündung (0 = aus, 1 = Zubehör, 2 = bereit)",
+  "en": "Ignition (0 = off, 1 = accessories, 2 = ready)"
+ },
+ {
+  "id": "c-values42-54",
+  "de": "Jaguar I-Pace, weitere Akkuwerte",
+  "en": "Jaguar I-Pace, more battery values"
+ },
+ {
+  "id": "c-values42-55",
+  "de": "MG4, weitere Akkuwerte",
+  "en": "MG4, more battery values"
+ },
+ {
+  "id": "c-values42-56",
+  "de": "MG5 Electric (2020 bis 2023), weitere Werte",
+  "en": "MG5 Electric (2020 to 2023), more values"
+ },
+ {
+  "id": "c-values42-57",
+  "de": "Max. Rekup.",
+  "en": "Max regen"
+ },
+ {
+  "id": "c-values42-58",
+  "de": "Maxus eDeliver 3 (2020 bis 2021)",
+  "en": "Maxus eDeliver 3 (2020 to 2021)"
+ },
+ {
+  "id": "c-values42-59",
+  "de": "Maxus eDeliver 3 (ab 2022)",
+  "en": "Maxus eDeliver 3 (2022 on)"
+ },
+ {
+  "id": "c-values42-60",
+  "de": "Mitsubishi i-MiEV, Peugeot iOn und Citroën C-Zero",
+  "en": "Mitsubishi i-MiEV, Peugeot iOn and Citroën C-Zero"
+ },
+ {
+  "id": "c-values42-61",
+  "de": "Modul 1 T max",
+  "en": "Mod 1 T max"
+ },
+ {
+  "id": "c-values42-62",
+  "de": "Modul 1 T min",
+  "en": "Mod 1 T min"
+ },
+ {
+  "id": "c-values42-63",
+  "de": "Modul 1 V max",
+  "en": "Mod 1 V max"
+ },
+ {
+  "id": "c-values42-64",
+  "de": "Modul 1 V min",
+  "en": "Mod 1 V min"
+ },
+ {
+  "id": "c-values42-65",
+  "de": "E-Motor °C",
+  "en": "Motor T"
+ },
+ {
+  "id": "c-values42-66",
+  "de": "Kühlmittel",
+  "en": "Motor cool T"
+ },
+ {
+  "id": "c-values42-67",
+  "de": "Kühlmitteltemperatur des Elektromotors",
+  "en": "Motor coolant temperature"
+ },
+ {
+  "id": "c-values42-68",
+  "de": "Drehzahl des Elektromotors",
+  "en": "Motor speed"
+ },
+ {
+  "id": "c-values42-69",
+  "de": "Temperatur des Elektromotors",
+  "en": "Motor temperature"
+ },
+ {
+  "id": "c-values42-70",
+  "de": "Drehmoment des Elektromotors",
+  "en": "Motor torque"
+ },
+ {
+  "id": "c-values42-71",
+  "de": "km BMS",
+  "en": "Odo BMS"
+ },
+ {
+  "id": "c-values42-72",
+  "de": "km VCU",
+  "en": "Odo VCU"
+ },
+ {
+  "id": "c-values42-73",
+  "de": "Kilometerstand (Batteriesteuerung)",
+  "en": "Odometer (battery controller)"
+ },
+ {
+  "id": "c-values42-74",
+  "de": "Kilometerstand (Fahrzeugsteuerung)",
+  "en": "Odometer (vehicle control unit)"
+ },
+ {
+  "id": "c-values42-75",
+  "de": "Außen",
+  "en": "Outside T"
+ },
+ {
+  "id": "c-values42-76",
+  "de": "Außentemperatur",
+  "en": "Outside temperature"
+ },
+ {
+  "id": "c-values42-77",
+  "de": "Feststellbr.",
+  "en": "Park brake"
+ },
+ {
+  "id": "c-values42-78",
+  "de": "Feststellbremse angezogen (1 = ja)",
+  "en": "Parking brake applied (1 = yes)"
+ },
+ {
+  "id": "c-values42-79",
+  "de": "Stecker",
+  "en": "Plug"
+ },
+ {
+  "id": "c-values42-80",
+  "de": "Schütz B",
+  "en": "Relay B"
+ },
+ {
+  "id": "c-values42-81",
+  "de": "Schütz G",
+  "en": "Relay G"
+ },
+ {
+  "id": "c-values42-82",
+  "de": "Schütz P",
+  "en": "Relay P"
+ },
+ {
+  "id": "c-values42-83",
+  "de": "SOC roh",
+  "en": "SOC raw"
+ },
+ {
+  "id": "c-values42-84",
+  "de": "SOH Kap. max",
+  "en": "SOH cap max"
+ },
+ {
+  "id": "c-values42-85",
+  "de": "SOH Kap. min",
+  "en": "SOH cap min"
+ },
+ {
+  "id": "c-values42-86",
+  "de": "SOH Leist.",
+  "en": "SOH power"
+ },
+ {
+  "id": "c-values42-87",
+  "de": "SOH Leist. max",
+  "en": "SOH power max"
+ },
+ {
+  "id": "c-values42-88",
+  "de": "SOH Leist. min",
+  "en": "SOH power min"
+ },
+ {
+  "id": "c-values42-89",
+  "de": "Ladestand",
+  "en": "State of charge"
+ },
+ {
+  "id": "c-values42-90",
+  "de": "Ladestand (Rohwert)",
+  "en": "State of charge (raw value)"
+ },
+ {
+  "id": "c-values42-91",
+  "de": "Subaru Solterra, Zustände",
+  "en": "Subaru Solterra, states"
+ },
+ {
+  "id": "c-values42-92",
+  "de": "Der Adapter zeigt nicht an, welches Steuergerät antwortet (ATH1).",
+  "en": "The adapter does not show which control unit answers (ATH1)."
+ },
+ {
+  "id": "c-values42-93",
+  "de": "Reifen VL",
+  "en": "Tire FL"
+ },
+ {
+  "id": "c-values42-94",
+  "de": "Reifen VR",
+  "en": "Tire FR"
+ },
+ {
+  "id": "c-values42-95",
+  "de": "Reifen HL",
+  "en": "Tire RL"
+ },
+ {
+  "id": "c-values42-96",
+  "de": "Reifen HR",
+  "en": "Tire RR"
+ },
+ {
+  "id": "c-values42-97",
+  "de": "Reifen T VL",
+  "en": "Tire T FL"
+ },
+ {
+  "id": "c-values42-98",
+  "de": "Reifen T VR",
+  "en": "Tire T FR"
+ },
+ {
+  "id": "c-values42-99",
+  "de": "Reifen T HL",
+  "en": "Tire T RL"
+ },
+ {
+  "id": "c-values42-100",
+  "de": "Reifen T HR",
+  "en": "Tire T RR"
+ },
+ {
+  "id": "c-values42-101",
+  "de": "Reifendruck vorne links",
+  "en": "Tire pressure front left"
+ },
+ {
+  "id": "c-values42-102",
+  "de": "Reifendruck vorne rechts",
+  "en": "Tire pressure front right"
+ },
+ {
+  "id": "c-values42-103",
+  "de": "Reifendruck hinten links",
+  "en": "Tire pressure rear left"
+ },
+ {
+  "id": "c-values42-104",
+  "de": "Reifendruck hinten rechts",
+  "en": "Tire pressure rear right"
+ },
+ {
+  "id": "c-values42-105",
+  "de": "Reifentemperatur vorne links",
+  "en": "Tire temperature front left"
+ },
+ {
+  "id": "c-values42-106",
+  "de": "Reifentemperatur vorne rechts",
+  "en": "Tire temperature front right"
+ },
+ {
+  "id": "c-values42-107",
+  "de": "Reifentemperatur hinten links",
+  "en": "Tire temperature rear left"
+ },
+ {
+  "id": "c-values42-108",
+  "de": "Reifentemperatur hinten rechts",
+  "en": "Tire temperature rear right"
+ },
+ {
+  "id": "c-values42-109",
+  "de": "Drehmoment",
+  "en": "Torque"
+ },
+ {
+  "id": "c-values42-110",
+  "de": "Trip A",
+  "en": "Trip A"
+ },
+ {
+  "id": "c-values42-111",
+  "de": "Trip B",
+  "en": "Trip B"
+ },
+ {
+  "id": "c-values42-112",
+  "de": "Tageskilometer A",
+  "en": "Trip meter A"
+ },
+ {
+  "id": "c-values42-113",
+  "de": "Tageskilometer B",
+  "en": "Trip meter B"
+ },
+ {
+  "id": "c-values42-114",
+  "de": "Einheit Akku",
+  "en": "Unit batt"
+ },
+ {
+  "id": "c-values42-115",
+  "de": "Einheit Hybrid",
+  "en": "Unit hybrid"
+ },
+ {
+  "id": "c-values42-116",
+  "de": "Einheit des Kilometerstands in der Batteriesteuerung (1 = km, 2 = Meilen)",
+  "en": "Unit of the odometer in the battery controller (1 = km, 2 = miles)"
+ },
+ {
+  "id": "c-values42-117",
+  "de": "Einheit des Kilometerstands in der Hybridsteuerung (1 = km, 2 = Meilen)",
+  "en": "Unit of the odometer in the hybrid control unit (1 = km, 2 = miles)"
+ },
+ {
+  "id": "c-values42-118",
+  "de": "Düsen",
+  "en": "Vent T"
+ }
+]
