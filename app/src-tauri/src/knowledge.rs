@@ -9,7 +9,10 @@ use caruspex_data::dtc::{
     lookup_dtc as lookup, source_note_text,
 };
 use caruspex_data::dtc_location::locate_dtc as locate;
-use caruspex_data::ecu_addresses::{ecu_definitions, ecu_families as ecu_family_keys};
+use caruspex_data::ecu_addresses::{
+    EcuDefinition, alarm_notice as notice_of_family, alarm_units, ecu_definitions,
+    ecu_families as ecu_family_keys,
+};
 use caruspex_data::pids::{
     PidCategory, default_live_pids as default_pids, pid_category_name, pid_table as table,
 };
@@ -192,6 +195,11 @@ pub fn brand_family(brand: &str) -> String {
     family_of_brand(brand)
 }
 
+/// What to say once before a car of this brand is read, empty for most.
+pub fn alarm_notice(brand: &str) -> String {
+    notice_of_family(&family_of_brand(brand)).unwrap_or_default()
+}
+
 // --- PIDs ----------------------------------------------------------------------------
 
 pub fn pid_table() -> Value {
@@ -233,7 +241,7 @@ pub fn pid_packs() -> Value {
         pack_names()
             .into_iter()
             .filter(|id| !pack_names_cars(id))
-            .map(built_in_pack_json)
+            .map(|id| built_in_pack_json(id, &[]))
             .collect(),
     )
 }
@@ -251,12 +259,15 @@ pub fn listen_note() -> &'static str {
     )
 }
 
-fn built_in_pack_json(id: &'static str) -> Value {
+/// `alarm` are the units of the car that can set off its alarm; the values that
+/// ask one of them are marked.
+fn built_in_pack_json(id: &'static str, alarm: &[EcuDefinition]) -> Value {
     {
         let category = pack_category(id);
         let values: Vec<CustomRow> = pack_values_en(id)
             .into_iter()
             .map(|v| CustomRow {
+                alarm: v.pid.asks_one_of(alarm),
                 key: v.pid.key,
                 name: v.pid.name,
                 short_name: v.pid.short_name,
@@ -317,7 +328,10 @@ pub fn obdb_packs(generation_id: Option<usize>, year: i32) -> Value {
             }
         }
     }
-    let built_in = built_in.into_iter().map(built_in_pack_json);
+    let alarm = alarm_units(&family_of_brand(g.brand));
+    let built_in = built_in
+        .into_iter()
+        .map(|id| built_in_pack_json(id, &alarm));
     Value::Array(
         packs
             .into_iter()
@@ -325,6 +339,7 @@ pub fn obdb_packs(generation_id: Option<usize>, year: i32) -> Value {
                 let values: Vec<CustomRow> = obdb_pack_pids(&pack.id)
                     .into_iter()
                     .map(|p| CustomRow {
+                        alarm: p.asks_one_of(&alarm),
                         key: p.key,
                         name: p.name,
                         short_name_en: p.short_name.clone(),

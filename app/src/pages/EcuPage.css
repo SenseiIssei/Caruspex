@@ -6,6 +6,11 @@
 .ecu-bar .ecu-family { flex: 1 1 320px; min-height: 40px; }
 .ecu-bar .btn { min-height: 40px; }
 .ecu-status { margin-top: -6px; }
+/* A unit the scan did not ask because of the alarm. */
+.card.ecu-left-out { display: flex; flex-flow: row wrap; align-items: center; gap: 12px; }
+.ecu-left-out .grow { flex: 1 1 260px; }
+.ecu-left-out-icon { color: var(--warn); flex: none; }
+.ecu-left-out-title { font-weight: 600; }
 
 .ecu-columns {
   display: grid;

@@ -1,5 +1,6 @@
 // Live values: the measurement loop, one slice per tick, and the
 // manufacturer and user values (CustomPids) that share its ticks.
+use caruspex_data::ecu_addresses::alarm_units;
 use caruspex_i18n::l;
 use caruspex_record::{
     CustomPid, CustomPidReader, USER_KEY_BASE, built_in_pid, obdb_pid, parse_torque_csv,
@@ -230,6 +231,9 @@ impl Worker {
         // New imports get keys after the ones already loaded.
         let base = USER_KEY_BASE + self.user_pids.len() as i32;
         let (parsed, problems) = parse_torque_csv(&String::from_utf8_lossy(&data), base);
+        // Values of a unit that can set off this car's alarm are marked, the
+        // page does not tick them by itself.
+        let alarm = alarm_units(self.car_family.as_deref().unwrap_or_default());
         let mut rows = Vec::new();
         for mut p in parsed {
             p.pack.clear();
@@ -243,6 +247,7 @@ impl Worker {
                 request: p.request.clone(),
                 header: p.header.clone(),
                 short_name_en: String::new(),
+                alarm: p.asks_one_of(&alarm),
             });
             self.user_pids.push(p);
         }

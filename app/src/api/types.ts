@@ -121,6 +121,15 @@ export interface UdsEcuRow {
   bus?: string;
 }
 
+// A control unit a scan did not ask because asking it can set off the alarm
+// of this car (the alarm column in data/ecus).
+export interface LeftOutRow {
+  request: number;
+  response: number;
+  kind: EcuKind;
+  name: string;
+}
+
 export interface CustomRow {
   key: number;
   name: string;
@@ -134,6 +143,9 @@ export interface CustomRow {
   // The English short name, the same in every language; the EV page finds
   // its values ("SOH", "Batt V") by it. Falls back to shortName when absent.
   shortNameEn?: string;
+  // Asks a control unit that can set off the alarm of this car: never read
+  // unless the user picks it.
+  alarm?: boolean;
 }
 
 // analysis::Level: 0 good, 1 info, 2 warning, 3 critical.
@@ -505,6 +517,8 @@ export interface ReportFinding {
 }
 
 export interface ReportExtras {
+  // Units the scan did not ask, so the list of units is not complete.
+  leftOut?: LeftOutRow[];
   score: number;
   scoreCaption: string;
   findings: ReportFinding[];

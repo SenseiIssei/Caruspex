@@ -1,0 +1,7 @@
+[
+ {
+  "id": "c-alarm43-1",
+  "de": "Bei %1 kann die Alarmanlage losgehen, wenn Steuergeräte ausgelesen werden. Vorher das Auto aufschließen und die Zündung einschalten. Nicht auslesen, solange das Auto verriegelt ist und lädt.",
+  "en": "On %1 cars the alarm can go off when control units are read. Unlock the car and switch the ignition on first. Do not read it while it is locked and charging."
+ }
+]

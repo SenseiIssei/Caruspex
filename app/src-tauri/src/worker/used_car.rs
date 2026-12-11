@@ -201,7 +201,7 @@ impl Worker {
             l("Fahrgestellnummer", "Vehicle identification number").to_string(),
             4,
         );
-        let vin = self.with_obd(|o| o.read_vin());
+        let vin = self.read_car_vin();
         let (facts, packs, catalog_drive) = used_car_identity(&vin);
         input.car_vin = facts;
         input.drive = catalog_drive;

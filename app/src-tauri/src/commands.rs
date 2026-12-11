@@ -1140,6 +1140,18 @@ pub fn scan_uds(state: State<'_, AppState>, family: String) {
     job(&state, Job::ScanUds(family));
 }
 
+/// Asks one unit the last scan left out because of the alarm.
+#[tauri::command]
+pub fn ask_left_out_unit(state: State<'_, AppState>, request: u32) {
+    job(&state, Job::AskLeftOutUnit(request));
+}
+
+/// What to say once before a car of this brand is read, empty for most.
+#[tauri::command]
+pub fn alarm_notice(brand: String) -> String {
+    knowledge::alarm_notice(&brand)
+}
+
 #[tauri::command]
 pub fn clear_uds_ecu(
     state: State<'_, AppState>,

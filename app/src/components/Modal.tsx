@@ -115,7 +115,8 @@ interface ConfirmOptions {
   title: string;
   text: ReactNode;
   confirm: string;
-  cancel: string;
+  // Left out for a notice that only needs to be read.
+  cancel?: string;
   danger?: boolean;
   icon?: IconName;
 }
@@ -156,7 +157,7 @@ function ConfirmHost() {
       onClose={() => done(false)}
       footer={
         <>
-          <Button onClick={() => done(false)}>{current.cancel}</Button>
+          {current.cancel ? <Button onClick={() => done(false)}>{current.cancel}</Button> : null}
           <Button variant={current.danger ? "danger" : "primary"} onClick={() => done(true)}>
             {current.confirm}
           </Button>

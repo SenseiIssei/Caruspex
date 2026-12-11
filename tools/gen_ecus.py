@@ -18,6 +18,13 @@ Every CSV holds the control units of one or more brand families, one per row:
     note       free text for maintainers (VAG address, model range, ...),
                copied into the generated file as a comment only
 
+A file may have one more column at the end:
+
+    alarm      "yes" when asking this unit can set off the car's alarm. No
+               scan asks such a unit by itself, only when the user picks it,
+               and every car of the family gets the notice about it (see
+               alarm_units() and alarm_notice() in ecu_addresses.rs)
+
 Lines starting with '#' are comments. Only addresses with a reliable source
 go in; say where they come from in the comment at the top of the file.
 The scan order is decided in crates/caruspex-data/src/ecu_addresses.rs from the kind, so the row
@@ -39,6 +46,8 @@ DATA = os.path.join(HERE, "data", "ecus")
 RUST_TARGET = os.path.join(HERE, "crates", "caruspex-data", "src", "generated", "ecu_rows.rs")
 
 COLUMNS = ["family", "kind", "request", "response", "bits", "name_de", "name_en", "note"]
+# The optional last column, see above.
+ALARM = "alarm"
 
 # Same keys as FAMILIES in crates/caruspex-data/src/generated/dtc_brands.rs. The test
 # checks that every family of the ECU lists is known there.
@@ -102,6 +111,11 @@ def build_row(r: dict) -> dict:
         if request != 0x6F1 or (response & 0xF00) != 0x600:
             raise DataError("extended addressing needs request 6F1 and a response 6xx")
         extended_address = response & 0xFF
+    if r.get(ALARM, "") not in ("", "yes"):
+        raise DataError("alarm must be yes or empty")
+    if r.get(ALARM) and extended_address >= 0:
+        # Such units share the request id, and the lookup goes by it.
+        raise DataError("alarm does not work with extended addressing")
     if not r["name_de"] or not r["name_en"]:
         raise DataError("name needs German and English")
     for col in ("name_de", "name_en", "note"):
@@ -109,7 +123,7 @@ def build_row(r: dict) -> dict:
     return {
         "family": r["family"], "kind": KINDS[r["kind"]], "request": request,
         "response": response, "ext": bits == 29, "xaddr": extended_address, "de": r["name_de"],
-        "en": r["name_en"], "note": r["note"],
+        "en": r["name_en"], "note": r["note"], "alarm": r.get(ALARM) == "yes",
     }
 
 
@@ -120,7 +134,7 @@ def load_rows() -> list[dict]:
     if not files:
         raise DataError(f"no CSV files in {DATA}")
     for name in files:
-        header_seen = False
+        columns: list[str] = []
         with io.open(os.path.join(DATA, name), encoding="utf-8", newline="") as f:
             for lineno, raw in enumerate(csv.reader(f), start=1):
                 if not raw or not "".join(raw).strip():
@@ -128,16 +142,16 @@ def load_rows() -> list[dict]:
                 if raw[0].strip().startswith("#"):
                     continue
                 cells = [c.strip() for c in raw]
-                if not header_seen:
-                    if cells != COLUMNS:
-                        raise DataError(f"{name}: header must be {','.join(COLUMNS)}")
-                    header_seen = True
+                if not columns:
+                    if cells not in (COLUMNS, COLUMNS + [ALARM]):
+                        raise DataError(f"{name}: header must be {','.join(COLUMNS)}, with or without {ALARM}")
+                    columns = cells
                     continue
                 where = f"{name}:{lineno}"
-                if len(cells) != len(COLUMNS):
-                    raise DataError(f"{where}: expected {len(COLUMNS)} columns, got {len(cells)}")
+                if len(cells) != len(columns):
+                    raise DataError(f"{where}: expected {len(columns)} columns, got {len(cells)}")
                 try:
-                    row = build_row(dict(zip(COLUMNS, cells)))
+                    row = build_row(dict(zip(columns, cells)))
                 except DataError as e:
                     raise DataError(f"{where}: {e}") from None
                 keys = [("response", row["response"], row["ext"])]
@@ -175,6 +189,13 @@ def write_rust(rows: list[dict], families: list[str]) -> None:
         if r["note"]:
             line += f"  // {r['note']}"
         lines.append(line)
+    lines += [
+        "];",
+        "",
+        "/// The units whose `alarm` column says yes: family and request id.",
+        "pub static ALARM_UNITS: &[(&str, u32)] = &[",
+    ]
+    lines += [f"    ({rust(r['family'])}, 0x{r['request']:X})," for r in rows if r["alarm"]]
     lines += ["];", ""]
     os.makedirs(os.path.dirname(RUST_TARGET), exist_ok=True)
     io.open(RUST_TARGET, "w", encoding="utf-8", newline="\n").write("\n".join(lines))

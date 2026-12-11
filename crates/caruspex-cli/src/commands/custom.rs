@@ -1,10 +1,12 @@
 //! Custom values from a PID pack or a Torque CSV, and the OBDb packs.
 
+use caruspex_data::dtc::brand_family;
+use caruspex_data::ecu_addresses::{EcuDefinition, alarm_units};
 use caruspex_link::Elm327;
 use caruspex_link::timing::now_ms;
 use caruspex_record::{
-    CustomPid, CustomPidReader, JsonWriter, USER_KEY_BASE, obdb_search, obdb_stats, pack_names,
-    pack_pids, pack_title, parse_torque_csv,
+    CustomPid, CustomPidReader, JsonWriter, USER_KEY_BASE, obdb_search, obdb_stats, pack_brand,
+    pack_names, pack_pids, pack_title, parse_torque_csv,
 };
 
 use super::fixed;
@@ -63,6 +65,31 @@ pub fn load_custom_pids(
     }
     let title = pack_title(&name);
     Ok((pids, title, Vec::new()))
+}
+
+/// Takes the values out that ask a unit which can set off the alarm of the
+/// car the pack is for, unless `ids` (from --ids) names that unit, and says
+/// the notice about it once. Returns the units and how many values they had.
+/// A CSV file names no car, it is read as it is.
+pub fn leave_out_alarm_values(
+    pids: &mut Vec<CustomPid>,
+    pack: &str,
+    ids: &[EcuDefinition],
+) -> Vec<(EcuDefinition, usize)> {
+    let family = brand_family(&pack_brand(pack));
+    super::say_alarm_notice(&family);
+    let mut left_out = Vec::new();
+    for unit in alarm_units(&family) {
+        if ids.iter().any(|d| d.request == unit.request) {
+            continue;
+        }
+        let before = pids.len();
+        pids.retain(|p| !p.asks_one_of(std::slice::from_ref(&unit)));
+        if pids.len() < before {
+            left_out.push((unit, before - pids.len()));
+        }
+    }
+    left_out
 }
 
 /// The query of `--pack obdb:QUERY` (or `--pack obdb` for all), None for any
@@ -136,6 +163,7 @@ pub fn custom(
     pids: &[CustomPid],
     title: &str,
     warnings: &[String],
+    left_out: &[(EcuDefinition, usize)],
     as_json: bool,
 ) -> i32 {
     let started = now_ms();
@@ -177,7 +205,19 @@ pub fn custom(
                 .field("source", &p.source)
                 .end_object();
         }
-        json.end_array().end_object();
+        json.end_array();
+        if !left_out.is_empty() {
+            json.key("leftOut").begin_array();
+            for (unit, values) in left_out {
+                json.begin_object()
+                    .field("name", &unit.name)
+                    .field("request", &format!("{:03X}", unit.request))
+                    .field("values", &(*values as i32))
+                    .end_object();
+            }
+            json.end_array();
+        }
+        json.end_object();
         say(&json.text());
     } else {
         for w in warnings {
@@ -207,6 +247,12 @@ pub fn custom(
             readings.len(),
             fixed(seconds, 1)
         ));
+        for (unit, values) in left_out {
+            say(&format!(
+                "Not read: {values} values of {} ({:03X}), it can set off the alarm; --ids {:03X} reads them too.\n",
+                unit.name, unit.request, unit.request
+            ));
+        }
     }
     if good > 0 { 0 } else { 4 }
 }

@@ -8,7 +8,7 @@
 
 use caruspex_i18n::{Text, l};
 
-use crate::generated::ecu_rows::ECU_ROWS;
+use crate::generated::ecu_rows::{ALARM_UNITS, ECU_ROWS};
 
 /// The order of the variants is the scan order: engine, gearbox, brakes,
 /// airbag, steering, instruments, gateway, then the rest.
@@ -184,6 +184,41 @@ pub fn ecu_scan_list(family: &str) -> Vec<EcuDefinition> {
     out
 }
 
+/// The units of a family that can set off the car's alarm when they are asked
+/// (the `alarm` column in data/ecus). No scan asks them by itself, see
+/// [`leave_out_alarm_units`].
+pub fn alarm_units(family: &str) -> Vec<EcuDefinition> {
+    let mut out = ecu_definitions(family);
+    out.retain(|d| ALARM_UNITS.contains(&(family, d.request)));
+    out
+}
+
+/// Takes the [`alarm_units`] of the car's family out of a list and returns
+/// those that were in it, so that the caller can say what was not asked. Any
+/// list may come in: the one of the family, the generic sweep, or the list of
+/// another brand.
+pub fn leave_out_alarm_units(list: &mut Vec<EcuDefinition>, family: &str) -> Vec<EcuDefinition> {
+    let mut left_out = alarm_units(family);
+    left_out.retain(|unit| list.iter().any(|d| d.request == unit.request));
+    list.retain(|d| !left_out.iter().any(|unit| unit.request == d.request));
+    left_out
+}
+
+/// What to say once before a car of this family is read, when reading it can
+/// set off the alarm. None for every other family.
+pub fn alarm_notice(family: &str) -> Option<String> {
+    if !ALARM_UNITS.iter().any(|(f, _)| *f == family) {
+        return None;
+    }
+    Some(
+        l(
+            "Bei %1 kann die Alarmanlage losgehen, wenn Steuergeräte ausgelesen werden. Vorher das Auto aufschließen und die Zündung einschalten. Nicht auslesen, solange das Auto verriegelt ist und lädt.",
+            "On %1 cars the alarm can go off when control units are read. Unlock the car and switch the ignition on first. Do not read it while it is locked and charging.",
+        )
+        .replace("%1", &crate::dtc::brand_family_label(family)),
+    )
+}
+
 /// Families that have a list.
 pub fn ecu_families() -> Vec<String> {
     // The generator writes the rows grouped by family, in the order of the
@@ -314,6 +349,58 @@ mod tests {
     use super::*;
     use crate::dtc::brand_families;
     use crate::test_support::{english, german};
+
+    /// Asking the body control unit of an MG can set off the alarm, so no list
+    /// may carry it unseen: not the one of the brand, not the sweep, not the
+    /// list of another brand chosen for this car.
+    #[test]
+    fn alarm_units_are_left_out_and_named() {
+        let _lang = german();
+        assert_eq!(
+            alarm_units("MG")
+                .iter()
+                .map(|d| (d.request, d.response))
+                .collect::<Vec<_>>(),
+            [(0x740, 0x748)]
+        );
+        for mut list in [ecu_scan_list("MG"), generic_ecu_sweep()] {
+            let before = list.len();
+            assert!(list.iter().any(|d| d.request == 0x740));
+            let left_out = leave_out_alarm_units(&mut list, "MG");
+            assert_eq!(left_out.len(), 1);
+            assert_eq!(left_out[0].name, "Bordnetzsteuergerät (BCM)");
+            assert_eq!(list.len(), before - 1);
+            assert!(!list.iter().any(|d| d.request == 0x740));
+        }
+        // Named only when it was in the list.
+        let mut engine = ecu_definitions("MG");
+        engine.truncate(1);
+        assert!(leave_out_alarm_units(&mut engine, "MG").is_empty());
+        assert_eq!(engine.len(), 1);
+    }
+
+    #[test]
+    fn only_mg_has_alarm_units_and_the_notice() {
+        let _lang = german();
+        let mut families = ecu_families();
+        families.push(String::new());
+        for family in families.iter().filter(|f| *f != "MG") {
+            assert!(alarm_units(family).is_empty(), "{family}");
+            assert!(alarm_notice(family).is_none(), "{family}");
+            for list in [ecu_scan_list(family), generic_ecu_sweep()] {
+                let mut asked = list.clone();
+                assert!(leave_out_alarm_units(&mut asked, family).is_empty());
+                assert_eq!(asked, list, "{family}");
+            }
+        }
+        let notice = alarm_notice("MG").expect("a notice for MG");
+        assert!(notice.contains("Bei MG kann"), "{notice}");
+        assert!(!has_long_dash(&notice));
+        // Every marked unit is one of its family's list.
+        for (family, request) in ALARM_UNITS {
+            assert!(alarm_units(family).iter().any(|d| d.request == *request));
+        }
+    }
 
     fn has_long_dash(text: &str) -> bool {
         text.contains('\u{2014}') || text.contains('\u{2013}')

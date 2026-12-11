@@ -404,6 +404,8 @@ pub fn run() {
             commands::tune_compare_example,
             commands::ecu_families,
             commands::scan_uds,
+            commands::ask_left_out_unit,
+            commands::alarm_notice,
             commands::clear_uds_ecu,
             commands::open_kkl,
             commands::close_kkl,

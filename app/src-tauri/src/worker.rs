@@ -12,6 +12,7 @@ use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
 use caruspex_advice::connect_help::{ConnectFacts, LinkKind, connect_help};
+use caruspex_data::ecu_addresses::EcuDefinition;
 use caruspex_i18n::l;
 use caruspex_link::{AdaptiveTiming, Elm327, StnBus, Transport};
 use caruspex_net::SharedCanLink;
@@ -136,6 +137,8 @@ pub enum Job {
     StartCustomPoll(Vec<i32>),
     ImportCustomCsv(String),
     ScanUds(String),
+    /// Asks one unit the last scan left out, by its request id.
+    AskLeftOutUnit(u32),
     ClearUdsEcu {
         request: u32,
         response: u32,
@@ -302,6 +305,10 @@ pub struct Worker {
     /// The bus of the last control unit scan, so clearing a unit found on
     /// the MS-CAN or SW-CAN of an OBDLink goes to the same bus.
     uds_bus: StnBus,
+    /// The brand family of the connected car once its VIN was read, and what
+    /// the last scan did not ask because it can set off that car's alarm.
+    car_family: Option<String>,
+    left_out: Vec<EcuDefinition>,
     custom_poll_keys: Vec<i32>,
     custom_turn: bool,
     user_pids: Vec<CustomPid>,
@@ -365,6 +372,8 @@ impl Worker {
             poll_pids: Vec::new(),
             poll_index: 0,
             uds_bus: StnBus::HighSpeed,
+            car_family: None,
+            left_out: Vec::new(),
             custom_poll_keys: Vec::new(),
             custom_turn: false,
             user_pids: Vec::new(),
@@ -643,6 +652,7 @@ impl Worker {
             Job::StartCustomPoll(keys) => self.start_custom_poll(keys),
             Job::ImportCustomCsv(path) => self.import_custom_csv(&path),
             Job::ScanUds(family) => self.scan_uds(&family),
+            Job::AskLeftOutUnit(request) => self.ask_left_out_unit(request),
             Job::ClearUdsEcu {
                 request,
                 response,

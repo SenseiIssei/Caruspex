@@ -174,7 +174,7 @@ impl Worker {
             input.fuel = health_check::fuel_type_from_obd(fuel.value as i32);
         }
         // Target values of the engine, when the catalog knows its codes.
-        let vin = self.with_obd(|o| o.read_vin());
+        let vin = self.read_car_vin();
         input.engine = engine_limits(&vin, input.fuel);
 
         // Live series: only what the car offers.

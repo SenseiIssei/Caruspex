@@ -430,6 +430,10 @@ function ecuDefinitions(family: string): EcuDefinition[] {
     .sort((a, b) => a.kind - b.kind);
 }
 
+// The alarm column of data/ecus: no scan asks these by itself.
+const ALARM_UNITS: [string, number][] = [["MG", 0x740]];
+let leftOut: EcuDefinition[] = [];
+
 function ecuFamilies(): string[] {
   const out: string[] = [];
   for (const r of ECU_TABLE) if (!out.includes(r[0])) out.push(r[0]);
@@ -647,8 +651,15 @@ async function scanUds(family: string): Promise<void> {
   let list = family === "" ? genericEcuSweep() : family === "BMW*" ? bmwAddressSweep() : ecuDefinitions(family);
   const generic = family === "" || list.length === 0;
   if (list.length === 0) list = genericEcuSweep();
+  const alarms = (d: EcuDefinition) => ALARM_UNITS.some(([f, request]) => f === family && request === d.request);
+  leftOut = list.filter(alarms);
+  list = list.filter((d) => !alarms(d));
   const total = list.length;
-  emit("uds_scan_started", { total, generic });
+  emit("uds_scan_started", {
+    total,
+    generic,
+    leftOut: leftOut.map(({ request, response, kind, name }) => ({ request, response, kind, name })),
+  });
   let present = 0;
   let withFaults = 0;
   let index = 0;
@@ -664,6 +675,17 @@ async function scanUds(family: string): Promise<void> {
   emit("uds_scan_finished", { present, withFaults, cancelled: link.cancel, note: "" });
   emit("busy", { active: false });
   udsRunning = false;
+}
+
+async function askLeftOutUnit(request: number): Promise<void> {
+  const def = leftOut.find((d) => d.request === request);
+  if (!link.connected || !def) return;
+  leftOut = leftOut.filter((d) => d !== def);
+  emit("busy", { active: true });
+  const row = await scanOne(def);
+  if (row.present) emit("uds_ecu_result", { row });
+  emit("uds_left_out_result", { request, name: def.name, present: row.present });
+  emit("busy", { active: false });
 }
 
 async function clearUdsEcu(request: number, response: number, extended29: boolean, name: string): Promise<void> {
@@ -1480,6 +1502,16 @@ export const workshopHandlers: PartialHandlers = {
   scan_uds: ({ family }) => {
     void scanUds(family);
   },
+  ask_left_out_unit: ({ request }) => {
+    void askLeftOutUnit(request);
+  },
+  alarm_notice: ({ brand }) =>
+    brand === "MG"
+      ? L(
+          "Bei MG kann die Alarmanlage losgehen, wenn Steuergeräte ausgelesen werden. Vorher das Auto aufschließen und die Zündung einschalten. Nicht auslesen, solange das Auto verriegelt ist und lädt.",
+          "On MG cars the alarm can go off when control units are read. Unlock the car and switch the ignition on first. Do not read it while it is locked and charging.",
+        )
+      : "",
   clear_uds_ecu: ({ request, response, extended29, name }) => {
     void clearUdsEcu(request, response, extended29, name);
   },

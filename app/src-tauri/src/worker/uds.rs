@@ -2,12 +2,14 @@
 // the MS-CAN and SW-CAN of an OBDLink) and clearing a single unit.
 use std::sync::atomic::Ordering;
 
+use caruspex_data::dtc::brand_family;
 use caruspex_data::ecu_addresses::{
     EcuDefinition, bmw_address_sweep, ecu_from_ids, ecu_scan_list, ford_ms_can_ecus,
-    generic_ecu_sweep, gm_single_wire_ecus, is_partial_list,
+    generic_ecu_sweep, gm_single_wire_ecus, is_partial_list, leave_out_alarm_units,
 };
 use caruspex_link::StnBus;
 use caruspex_protocols::{Uds, UdsEcu, find_present_ecus, scan_ecus};
+use caruspex_vehicles::vin::decode_vin;
 use serde_json::json;
 
 use super::Worker;
@@ -47,6 +49,29 @@ fn uds_row(ecu: &UdsEcu, bus: StnBus) -> UdsEcuRow {
 }
 
 impl Worker {
+    /// Reads the VIN and remembers the brand family of the car, so that a
+    /// scan knows which units to leave alone.
+    pub(super) fn read_car_vin(&mut self) -> String {
+        let vin = self.with_obd(|o| o.read_vin());
+        if !vin.trim().is_empty() {
+            self.car_family = Some(brand_family(&decode_vin(&vin, 0).brand));
+        }
+        vin
+    }
+
+    /// Takes the units out of the list that can set off the alarm, of the
+    /// family the scan was started for and of the car's own: the sweep over
+    /// all addresses and the list of another brand may hold them too.
+    fn leave_out(&mut self, list: &mut Vec<EcuDefinition>, family: &str) {
+        if self.car_family.is_none() {
+            self.read_car_vin();
+        }
+        self.left_out = leave_out_alarm_units(list, family);
+        if let Some(own) = self.car_family.as_deref() {
+            self.left_out.extend(leave_out_alarm_units(list, own));
+        }
+    }
+
     pub(super) fn scan_uds(&mut self, family: &str) {
         let finished = |me: &Self,
                         present: usize,
@@ -111,10 +136,23 @@ impl Worker {
         if list.is_empty() {
             list = generic_ecu_sweep();
         }
+        if bus == StnBus::HighSpeed {
+            self.leave_out(&mut list, family);
+        }
         let total = list.len();
+        let left_out: Vec<LeftOutRow> = self
+            .left_out
+            .iter()
+            .map(|d| LeftOutRow {
+                request: d.request,
+                response: d.response,
+                kind: d.kind as i32,
+                name: d.name.clone(),
+            })
+            .collect();
         self.emit(
             "uds_scan_started",
-            json!({ "total": total, "generic": generic, "bus": bus.key() }),
+            json!({ "total": total, "generic": generic, "bus": bus.key(), "leftOut": left_out }),
         );
 
         // Over a raw CAN interface the missing units are found first, many
@@ -164,6 +202,40 @@ impl Worker {
         }
         self.back_to_high_speed();
         finished(self, present, with_faults, self.cancelled(), String::new());
+        self.busy(false);
+    }
+
+    /// The user picked a unit the last scan left out: asks this one alone and
+    /// adds it to what the scan found. Only units of that list are asked.
+    pub(super) fn ask_left_out_unit(&mut self, request: u32) {
+        let Some(at) = self.left_out.iter().position(|d| d.request == request) else {
+            return;
+        };
+        if !self.obd_ready {
+            return;
+        }
+        self.stop_live();
+        self.voltage_timer.stop();
+        self.busy(true);
+        let def = self.left_out.remove(at);
+        let never = || false;
+        let result = scan_ecus(
+            &mut self.elm,
+            std::slice::from_ref(&def),
+            None,
+            Some(&never),
+        );
+        let found = result.first().filter(|e| e.present);
+        if let Some(ecu) = found {
+            self.emit(
+                "uds_ecu_result",
+                json!({ "row": uds_row(ecu, StnBus::HighSpeed) }),
+            );
+        }
+        self.emit(
+            "uds_left_out_result",
+            json!({ "request": request, "name": def.name, "present": found.is_some() }),
+        );
         self.busy(false);
     }
 

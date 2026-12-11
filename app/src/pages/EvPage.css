@@ -16,4 +16,8 @@
 
 .ev-table { max-height: 520px; min-height: 200px; }
 .ev-cell { white-space: nowrap; }
+/* Values of a unit that can set off the alarm, not read with the rest. */
+.ev-alarm { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 12px; }
+.ev-alarm .hint { flex: 1 1 320px; }
+.ev-alarm-icon { display: inline-block; color: var(--warn); margin-inline-end: 6px; vertical-align: -2px; }
 .ev-source { font-size: 12px; }

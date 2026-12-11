@@ -324,6 +324,118 @@ fn uds_scan_finds_the_demo_units() {
     assert_eq!(finished["cancelled"], false);
 }
 
+/// The unit that can set off the alarm of an MG is not asked by any scan, the
+/// page learns that it was left out, and it is asked when the user picks it.
+#[test]
+fn a_scan_leaves_out_what_can_set_off_the_alarm() {
+    let (mut worker, sink) = demo_worker();
+    let asks_740 = |events: &[(String, Value)]| {
+        Collect::named(events, "uds_scan_progress")
+            .iter()
+            .any(|p| p["request"] == 0x740)
+    };
+    let total = |events: &[(String, Value)]| {
+        let started = &Collect::named(events, "uds_scan_started")[0];
+        (
+            started["total"].as_u64().unwrap(),
+            started["leftOut"].as_array().unwrap().clone(),
+        )
+    };
+    // The demo car is no MG: the sweep asks every address.
+    sink.take();
+    worker.handle(Job::ScanUds("".into()));
+    let events = sink.take();
+    assert!(asks_740(&events));
+    let (all, left_out) = total(&events);
+    assert!(left_out.is_empty());
+
+    // An MG by its VIN: the sweep, its own list and the list of another
+    // brand that holds the same address.
+    worker.car_family = Some("MG".into());
+    for family in ["", "MG", "HYUNDAI"] {
+        worker.handle(Job::ScanUds(family.into()));
+        let events = sink.take();
+        assert!(!asks_740(&events), "{family}");
+        if family.is_empty() {
+            let (asked, left_out) = total(&events);
+            assert_eq!(asked, all - 1);
+            assert_eq!(left_out.len(), 1);
+            assert_eq!(left_out[0]["request"], 0x740);
+        }
+    }
+    // Its VIN could not be read, but its list was chosen.
+    worker.car_family = None;
+    worker.handle(Job::ScanUds("MG".into()));
+    let events = sink.take();
+    assert!(!asks_740(&events));
+    assert_eq!(total(&events).1.len(), 1);
+
+    // Picked: asked once. The demo car has nothing there.
+    worker.handle(Job::AskLeftOutUnit(0x740));
+    let events = sink.take();
+    let result = &Collect::named(&events, "uds_left_out_result")[0];
+    assert_eq!(result["request"], 0x740);
+    assert_eq!(result["present"], false);
+    // Nothing the scan did not leave out is asked this way.
+    worker.handle(Job::AskLeftOutUnit(0x740));
+    worker.handle(Job::AskLeftOutUnit(0x760));
+    assert!(Collect::named(&sink.take(), "uds_left_out_result").is_empty());
+    // One that answers comes with its faults, like a unit of the scan.
+    worker.left_out = vec![caruspex_data::ecu_addresses::ecu_from_ids(
+        0x760, 0x768, false, "ABS",
+    )];
+    worker.handle(Job::AskLeftOutUnit(0x760));
+    let events = sink.take();
+    assert_eq!(
+        Collect::named(&events, "uds_left_out_result")[0]["present"],
+        true
+    );
+    assert_eq!(
+        Collect::named(&events, "uds_ecu_result")[0]["row"]["request"],
+        0x760
+    );
+    assert_eq!(
+        Collect::named(&events, "busy").last().unwrap()["active"],
+        false
+    );
+}
+
+/// The values of the app that ask the body control unit of an MG are marked,
+/// so the pages do not read them by themselves; nothing else is marked.
+#[test]
+fn values_that_can_set_off_the_alarm_are_marked() {
+    use caruspex_vehicles::catalog;
+    let mut marked = 0;
+    for (id, g) in catalog::all().iter().enumerate() {
+        if !["MG", "Hyundai", "Subaru"].contains(&g.brand) {
+            continue;
+        }
+        for pack in crate::knowledge::obdb_packs(Some(id), 0)
+            .as_array()
+            .unwrap()
+        {
+            for v in pack["values"].as_array().unwrap() {
+                let alarm = v["alarm"] == true;
+                if g.brand != "MG" {
+                    assert!(!alarm, "{} {v}", g.brand);
+                    continue;
+                }
+                if v["header"] == "740" {
+                    assert!(alarm, "{v}");
+                }
+                marked += usize::from(alarm);
+                // The battery, charger and motor values stay as they were.
+                let name = v["name"].as_str().unwrap();
+                assert!(!(alarm && name.contains("attery")), "{name}");
+            }
+        }
+    }
+    assert!(marked > 30, "{marked}");
+    assert!(crate::knowledge::alarm_notice("MG").contains("MG"));
+    assert!(crate::knowledge::alarm_notice("Hyundai").is_empty());
+    assert!(crate::knowledge::alarm_notice("").is_empty());
+}
+
 fn demo_worker_with(adapter: caruspex_demo::DemoAdapter) -> (Worker, Arc<Collect>) {
     let sink = Arc::new(Collect::default());
     let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));

@@ -296,6 +296,44 @@ fn custom_lists_and_reads_obdb_packs() {
     assert!(v["values"].as_array().unwrap().len() > 50);
 }
 
+/// The values of the body control unit of an MG are only read when --ids
+/// names it: it can set off the alarm.
+#[test]
+fn custom_leaves_the_body_unit_of_an_mg_out() {
+    let list = run(&["custom", "--pack", "obdb:MG ZS EV", "--json"]);
+    let v: serde_json::Value = serde_json::from_str(&list.out).unwrap();
+    let id = v["packs"][0]["id"].as_str().unwrap();
+    let read = |extra: &[&str]| {
+        let mut args = vec!["custom", "--demo", "--json", "--pack", id];
+        args.extend(extra);
+        run(&args)
+    };
+    let at_the_body_unit = |v: &serde_json::Value| {
+        v["values"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|v| v["header"] == "740" || v["name"] == "Headlights on")
+            .count()
+    };
+
+    let r = read(&[]);
+    assert!(r.err.contains("the alarm can go off"), "{}", r.err);
+    let without: serde_json::Value = serde_json::from_str(&r.out).unwrap();
+    assert_eq!(at_the_body_unit(&without), 0);
+    assert_eq!(without["leftOut"][0]["request"], "740");
+    let left_out = without["leftOut"][0]["values"].as_u64().unwrap() as usize;
+    assert!(left_out >= 9, "{left_out}");
+
+    let with: serde_json::Value = serde_json::from_str(&read(&["--ids", "740"]).out).unwrap();
+    assert_eq!(at_the_body_unit(&with), left_out);
+    assert!(with["leftOut"].is_null());
+    assert_eq!(
+        with["values"].as_array().unwrap().len(),
+        without["values"].as_array().unwrap().len() + left_out
+    );
+}
+
 #[test]
 fn custom_demo_reads_the_demo_pack() {
     let r = run(&["custom", "--demo"]);

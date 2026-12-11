@@ -7,6 +7,7 @@ import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { call } from "../api";
 import type { CustomRow, LiveRow, PidInfo, PidPackInfo } from "../api";
 import { SeriesStore, TimeSeriesChart } from "../components/charts/TimeSeriesChart";
+import { Icon } from "../components/Icon";
 import { Modal } from "../components/Modal";
 import { toast } from "../components/Toast";
 import { Term, TermStrip } from "../components/Term";
@@ -36,6 +37,8 @@ interface ListItem {
   key: number;
   label: string;
   tooltip?: string;
+  // Asks a control unit that can set off the alarm of this car.
+  alarm?: boolean;
 }
 
 // The newest reading per value for the table, filled by the page and drawn
@@ -230,14 +233,21 @@ function CarLivePage() {
       out.push({ kind: "head", key: -1, label: pack.title.toUpperCase() });
       // The opendbc packs only listen: say that the bus may not reach the socket.
       if (pack.listen && pack.description) out.push({ kind: "note", key: -1, label: pack.description });
+      if (pack.values.some((v) => v.alarm)) {
+        out.push({
+          kind: "note",
+          key: -1,
+          label: tr("Werte mit Warndreieck fragen ein Steuergerät, das bei manchen Autos dieser Marke die Alarmanlage auslösen kann. Sie laufen nur, wenn du sie ankreuzt."),
+        });
+      }
       for (const v of pack.values) {
-        out.push({ kind: "custom", key: v.key, label: v.name, tooltip: v.source ? tr("Quelle: %1", v.source) : undefined });
+        out.push({ kind: "custom", key: v.key, label: v.name, alarm: v.alarm, tooltip: v.source ? tr("Quelle: %1", v.source) : undefined });
       }
     }
     for (const batch of imports) {
       out.push({ kind: "head", key: -1, label: tr("Eigene Werte").toUpperCase() });
       for (const r of batch) {
-        out.push({ kind: "custom", key: r.key, label: r.name, tooltip: `${r.header}  ${r.request}`.trim() || undefined });
+        out.push({ kind: "custom", key: r.key, label: r.name, alarm: r.alarm, tooltip: `${r.header}  ${r.request}`.trim() || undefined });
       }
     }
     return out;
@@ -262,7 +272,7 @@ function CarLivePage() {
       setImports((prev) => [...prev, imported]);
       setChecked((prev) => {
         const next = new Set(prev);
-        for (const r of imported) next.add(r.key);
+        for (const r of imported) if (!r.alarm) next.add(r.key);
         return next;
       });
       requestAnimationFrame(() => {
@@ -399,6 +409,7 @@ function CarLivePage() {
                 })
               }
             />
+            {item.alarm ? <Icon name="alert" size={14} className="live-alarm" /> : null}
             <span>{item.label}</span>
           </label>
         );

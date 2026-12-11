@@ -105,6 +105,7 @@ Heute sieht Caruspex bei CAN-Autos nur Motor und Getriebe über OBD-II. Fast all
 - [x] Seite für E-Autos und Hybride: Akkugesundheit, Zellspreizung, Laden. Mittel
 - Stand: Pakete für Hyundai Kona und Kia e-Niro (33 Werte), Hyundai Ioniq 28 kWh (29), Renault Zoe Phase 1 (24) und Nissan Leaf ZE0/AZE0 (7), jeder Wert mit Quelle (OVMS, CanZE, OBDb, JejuSoul, EVNotify), geprüft gegen aufgezeichnete Antworten echter Autos
 - Stand 11.12.2026: dazu Mitsubishi i-MiEV mit Peugeot iOn und Citroën C-Zero (164 Werte mit allen Zellspannungen und Temperaturen), Maxus eDeliver 3 (101 bis 2021, 114 ab 2022), MG5 (40), MG4 (6), Jaguar I-Pace (6) und Subaru Solterra (3), aus OVMS und OBDb. Sie erscheinen nur beim passenden Auto. 571 OBDb-Werte, die an die Sammeladresse 7DF gehen und nur von einem Steuergerät gelten (fast alle bei MG), sind jetzt auch da. Batteriestrom des I-Pace berichtigt, bei sechs weiteren Modellen von Jaguar und Land Rover weggelassen, bis eine Aufzeichnung die Formel zeigt. Nichts davon am echten Auto geprüft
+- Stand 11.12.2026 (2): Bei MG kommt einmal je Verbindung der Hinweis, dass die Alarmanlage losgehen kann (Quelle: OVMS). Das BCM (740) fragt keine Suche mehr von selbst ab, Seite und Bericht nennen es als nicht abgefragt, und seine OBDb-Werte laufen nur, wenn man sie auswählt. Am Auto nicht geprüft
 
 ## Phase 8: Adapter und Anschluss
 

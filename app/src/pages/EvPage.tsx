@@ -6,6 +6,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { call } from "../api";
 import type { CustomRow, PidPackInfo } from "../api";
+import { Icon } from "../components/Icon";
 import { ScoreRing } from "../components/ScoreRing";
 import { StatTile } from "../components/Tiles";
 import { Button, Card, Page, PageHeader, Select } from "../components/ui";
@@ -24,6 +25,8 @@ const num = (v: number, decimals: number) => localeNumber(v, decimals);
 
 // The stable name a value is found by ("SOH", "Batt V").
 const shortKey = (row: CustomRow) => row.shortNameEn || row.shortName;
+
+const quietKeys = (pack: PidPackInfo | undefined) => (pack?.values ?? []).filter((v) => !v.alarm).map((v) => v.key);
 
 export default function EvPage() {
   const connected = useSession((s) => s.connected);
@@ -78,7 +81,9 @@ export default function EvPage() {
   }, [packs, packId]);
 
   const pack = packs.find((p) => p.id === packId);
-  const packKeys = () => (pack ? pack.values.map((v) => v.key) : []);
+  // Values of a unit that can set off the alarm are never read with the rest.
+  const alarmKeys = (pack?.values ?? []).filter((v) => v.alarm).map((v) => v.key);
+  const packKeys = () => quietKeys(pack);
   const byKey = useMemo(() => new Map((pack?.values ?? []).map((v) => [v.key, v])), [pack]);
 
   // Preselects the pack that fits the connected car: a built-in one whose
@@ -113,7 +118,7 @@ export default function EvPage() {
     setRefreshed(true);
     if (runningRef.current) {
       const next = packs.find((p) => p.id === id);
-      void startPoll(next ? next.values.map((v) => v.key) : []);
+      void startPoll(quietKeys(next));
     }
   };
 
@@ -301,6 +306,16 @@ export default function EvPage() {
       </div>
 
       <Card title={tr("Alle Werte")}>
+        {alarmKeys.length > 0 ? (
+          <div className="ev-alarm">
+            <div className="hint wrap">
+              {tr("%1 Werte mit Warndreieck bleiben beim Lesen außen vor: Ihr Steuergerät kann bei manchen Autos dieser Marke die Alarmanlage auslösen.", alarmKeys.length)}
+            </div>
+            <Button small disabled={!connected} onClick={() => void call("read_custom", { keys: alarmKeys })}>
+              {tr("Trotzdem lesen")}
+            </Button>
+          </div>
+        ) : null}
         <div className="table-wrap ev-table">
           <table className="table">
             <thead>
@@ -313,7 +328,10 @@ export default function EvPage() {
             <tbody>
               {(pack?.values ?? []).map((row) => (
                 <tr key={row.key}>
-                  <td>{row.name}</td>
+                  <td>
+                    {row.alarm ? <Icon name="alert" size={14} className="ev-alarm-icon" /> : null}
+                    {row.name}
+                  </td>
                   <td className="num ev-cell">
                     <span className="ltr">{cells.get(row.key) ?? "--"}</span>
                   </td>

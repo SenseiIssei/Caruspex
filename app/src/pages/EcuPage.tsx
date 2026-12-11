@@ -14,7 +14,7 @@ import { Button, Card, Page, PageHeader, Progress, Select, cx, type Option } fro
 import { translator } from "../i18n";
 import { useAppEvent, useBackendEvent } from "../lib/hooks";
 import { navigate } from "../shell/nav";
-import { useSession } from "../state/session";
+import { session, useSession } from "../state/session";
 import "./EcuPage.css";
 
 const tr = translator("caruspex::EcuPage");
@@ -81,6 +81,7 @@ export default function EcuPage() {
   const brand = useSession((s) => s.identity?.brand ?? "");
   const vin = useSession((s) => s.vin);
   const stnBuses = useSession((s) => s.stnBuses);
+  const leftOut = useSession((s) => s.udsLeftOut);
 
   const [families, setFamilies] = useState<BrandFamily[]>([]);
   const [family, setFamily] = useState("");
@@ -199,8 +200,17 @@ export default function EcuPage() {
       );
       setEmptyText(text);
     }
+    // The count alone would read as if every unit had been asked.
+    for (const u of session.get().udsLeftOut) text += ` ${tr("Nicht abgefragt: %1 (%2)", u.name, hexId(u.request, false))}.`;
     setStatus(text);
     toast(text, withFaults > 0 ? "warning" : "success");
+  });
+
+  useBackendEvent("uds_left_out_result", ({ request, name, present }) => {
+    // The line under the bar still says that it was not asked.
+    setStatus("");
+    if (present) setSelected(request);
+    else toast(tr("%1 hat nicht geantwortet.", name), "info");
   });
 
   useBackendEvent("uds_clear_result", ({ ok, message }) => {
@@ -268,6 +278,21 @@ export default function EcuPage() {
       ) : null}
       {progress ? <Progress value={progress.total > 0 ? (100 * progress.value) / progress.total : 0} /> : null}
       {status ? <div className="subtle ecu-status">{status}</div> : null}
+
+      {leftOut.map((unit) => (
+        <Card className="ecu-left-out fade-in" key={unit.request}>
+          <Icon name="alert" size={20} className="ecu-left-out-icon" />
+          <div className="grow">
+            <div className="ecu-left-out-title">{tr("Nicht abgefragt: %1 (%2)", unit.name, hexId(unit.request, false))}</div>
+            <div className="hint wrap">
+              {tr("Das Abfragen kann bei manchen Autos dieser Marke die Alarmanlage auslösen. Fehler in diesem Gerät fehlen deshalb in der Liste.")}
+            </div>
+          </div>
+          <Button disabled={!connected || running} onClick={() => void call("ask_left_out_unit", { request: unit.request })}>
+            {tr("Trotzdem abfragen")}
+          </Button>
+        </Card>
+      ))}
 
       <div className="ecu-columns">
         <Card className="ecu-list-card">
