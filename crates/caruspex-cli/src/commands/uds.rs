@@ -1,7 +1,9 @@
 //! The UDS fault memory of a list of control units.
 
 use caruspex_data::dtc::{brand_family, brand_family_label};
-use caruspex_data::ecu_addresses::{EcuDefinition, EcuKind, ecu_definitions, ecu_from_ids};
+use caruspex_data::ecu_addresses::{
+    EcuDefinition, EcuKind, ecu_definitions, ecu_from_ids, is_partial_list,
+};
 use caruspex_link::Elm327;
 use caruspex_link::timing::now_ms;
 use caruspex_protocols::{Obd2, UdsDtc, UdsEcu, scan_ecus};
@@ -268,6 +270,14 @@ pub fn uds(elm: &mut Elm327, mut list: Vec<EcuDefinition>, as_json: bool) -> i32
                 "Address list {} (from the VIN)\n",
                 brand_family_label(&family)
             ));
+        }
+        // Of some brands only a few units are known: ask the usual ones too.
+        if is_partial_list(&family) {
+            for def in default_uds_list() {
+                if !list.iter().any(|d| d.request == def.request) {
+                    list.push(def);
+                }
+            }
         }
     }
     command_uds(elm, &list, as_json)

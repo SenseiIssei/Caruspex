@@ -95,7 +95,7 @@ GM_DOCS = {
 # own engines. They describe Saab cars only, so their codes go to the Saab family
 # and never to GM.
 SAAB_DOCS = {
-    "2006FILE18", "2006FILE3A", "2006FILE7", "2006TRANS18",
+    "2006FILE18", "2006FILE3A", "2006FILE7", "2006TRANS18", "2006TRANS3A",
 }
 
 _ARG = re.compile(r"^[A-Z0-9]{1,3}$")

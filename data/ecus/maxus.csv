@@ -1,0 +1,18 @@
+# Maxus electric vans and cars (SAIC). 11 bit. Outside the OBD addresses the answer
+# comes at request plus 80, which the generic sweep does not listen to.
+#
+# Source (checked 2026-12-11), named per row in the note column:
+#   OVMS    github.com/openvehicles/Open-Vehicle-Monitoring-System-3, the modules
+#           vehicle_maxus_edeliver3, vehicle_maxus_euniq56 and
+#           vehicle_maxus_euniq6 at commit
+#           0d4f8b941f2ac6346b23a9c704b12faff82053dd (MIT): the poll lists
+# Left out: 710 (gateway) and 726 (charger), names in the source that it never
+# asks, and the Maxus T90, whose file carries no licence header.
+# A short list: the scan asks these units first and then the usual range of
+# addresses, so nothing that answers is missed (PARTIAL_LISTS in
+# crates/caruspex-data/src/ecu_addresses.rs).
+# Caruspex has not tried any of these on a car.
+family,kind,request,response,bits,name_de,name_en,note
+MAXUS,battery,748,7C8,11,Hochvoltbatterie,High voltage battery,eDeliver 3; eUniq 5 and eUniq 6; OVMS
+MAXUS,hybrid,7E3,7EB,11,Fahrzeugsteuerung (VCU),Vehicle control (VCU),eDeliver 3 and eUniq 5; OVMS
+MAXUS,other,700,780,11,Reifendruckkontrolle,Tyre pressure monitoring,eUniq 6; OVMS

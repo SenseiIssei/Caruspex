@@ -1,0 +1,18 @@
+# Suzuki with CAN, from about 2007 on. Only the OBD units have a free source. The
+# Swift until 2009 and the Jimny of 2009 report over the K-line instead.
+#
+# Sources (checked 2026-12-11), named per row in the note column:
+#   OBDb    the Suzuki signal sets of
+#           github.com/OBDb (main branch), CC BY-SA 4.0: the units that answered in the
+#           recorded test cases of real cars. Only the address is taken, as a
+#           fact.
+#   ISO     ISO 15765-4: physical OBD requests 7E0 to 7E7, answers plus 8
+# Left out: the addresses 700 to 7D2 of the make-wide Suzuki set. They are a copy
+# of another make's and no recorded Suzuki answers there.
+# A short list: the scan asks these units first and then the usual range of
+# addresses, so nothing that answers is missed (PARTIAL_LISTS in
+# crates/caruspex-data/src/ecu_addresses.rs).
+# Caruspex has not tried any of these on a car.
+family,kind,request,response,bits,name_de,name_en,note
+SUZUKI,engine,7E0,7E8,11,Motorsteuerung,Engine control,ISO; OBDb 2007 to 2025
+SUZUKI,other,7E1,7E9,11,Zweites OBD-Steuergerät,Second OBD unit,mostly the gearbox but the source does not name it; ISO; OBDb 2010 to 2025

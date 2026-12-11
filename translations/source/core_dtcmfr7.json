@@ -1,0 +1,342 @@
+[
+ {
+  "id": "c-dtcmfr7-1",
+  "de": "Stromkreis zum Schließen des 12-Volt-Batterierelais",
+  "en": "12 volt battery relay circuit for closing"
+ },
+ {
+  "id": "c-dtcmfr7-2",
+  "de": "Stromkreis zum Öffnen des 12-Volt-Batterierelais",
+  "en": "12 volt battery relay circuit for opening"
+ },
+ {
+  "id": "c-dtcmfr7-3",
+  "de": "Motordrehmoment höher als zulässig",
+  "en": "Actual engine torque above the permitted torque"
+ },
+ {
+  "id": "c-dtcmfr7-4",
+  "de": "BYD",
+  "en": "BYD"
+ },
+ {
+  "id": "c-dtcmfr7-5",
+  "de": "Bremsensteuergerät (elektronischer Bremskraftverstärker)",
+  "en": "Brake control unit (electronic brake booster)"
+ },
+ {
+  "id": "c-dtcmfr7-6",
+  "de": "Ladekommunikation (EVCC)",
+  "en": "Charging communication (EVCC)"
+ },
+ {
+  "id": "c-dtcmfr7-7",
+  "de": "Drehzahlsensor der Eingangswelle an Kupplung %1",
+  "en": "Clutch %1 input shaft speed sensor"
+ },
+ {
+  "id": "c-dtcmfr7-8",
+  "de": "Ansteuerdruck der Kupplung",
+  "en": "Clutch activation pressure"
+ },
+ {
+  "id": "c-dtcmfr7-9",
+  "de": "Kupplung lässt sich nicht öffnen",
+  "en": "Clutch cannot be opened"
+ },
+ {
+  "id": "c-dtcmfr7-10",
+  "de": "Datendatei der Kupplung",
+  "en": "Clutch data file"
+ },
+ {
+  "id": "c-dtcmfr7-11",
+  "de": "Druck am Kupplungsventil nach der Schnellbefüllung",
+  "en": "Clutch valve pressure after quick filling"
+ },
+ {
+  "id": "c-dtcmfr7-12",
+  "de": "Kommunikation zwischen Telematikeinheit und Cockpit-Steuergerät",
+  "en": "Communication between telematics unit and cockpit control unit"
+ },
+ {
+  "id": "c-dtcmfr7-13",
+  "de": "Kommunikation zwischen Telematikeinheit und Head Unit",
+  "en": "Communication between telematics unit and head unit"
+ },
+ {
+  "id": "c-dtcmfr7-14",
+  "de": "Kommunikation mit dem linken Kurvenlicht-Scheinwerfer",
+  "en": "Communication with the left steering-responsive headlight"
+ },
+ {
+  "id": "c-dtcmfr7-15",
+  "de": "Kommunikation mit dem rechten Kurvenlicht-Scheinwerfer",
+  "en": "Communication with the right steering-responsive headlight"
+ },
+ {
+  "id": "c-dtcmfr7-16",
+  "de": "Kommunikation mit der Warnbox",
+  "en": "Communication with the warning box"
+ },
+ {
+  "id": "c-dtcmfr7-17",
+  "de": "Schütz für das Schnellladen (DC), Minuspol",
+  "en": "DC quick charging contactor negative"
+ },
+ {
+  "id": "c-dtcmfr7-18",
+  "de": "Schütz für das Schnellladen (DC), Pluspol",
+  "en": "DC quick charging contactor positive"
+ },
+ {
+  "id": "c-dtcmfr7-19",
+  "de": "Datendatei passt nicht zur Software des Getriebesteuergeräts",
+  "en": "Data file does not match the transmission control module software"
+ },
+ {
+  "id": "c-dtcmfr7-20",
+  "de": "Entladebefehl für den Kondensator im Antriebsmotor-Steuergerät nicht rechtzeitig beendet",
+  "en": "Discharge command for the motor control unit capacitor not withdrawn in time"
+ },
+ {
+  "id": "c-dtcmfr7-21",
+  "de": "Sensor für die Längsposition des Fahrersitzes",
+  "en": "Driver seat slide position sensor"
+ },
+ {
+  "id": "c-dtcmfr7-22",
+  "de": "Tankentlüftung verstopft",
+  "en": "EVAP system clogged"
+ },
+ {
+  "id": "c-dtcmfr7-23",
+  "de": "Notruf und Telematik (eCall)",
+  "en": "Emergency call and telematics (eCall)"
+ },
+ {
+  "id": "c-dtcmfr7-24",
+  "de": "Ethernet-Verbindung von der Telematikeinheit zur Head Unit",
+  "en": "Ethernet connection from telematics unit to head unit"
+ },
+ {
+  "id": "c-dtcmfr7-25",
+  "de": "Sicherheits-Gateway von EyeSight",
+  "en": "EyeSight security gateway"
+ },
+ {
+  "id": "c-dtcmfr7-26",
+  "de": "EyeSight-System",
+  "en": "EyeSight system"
+ },
+ {
+  "id": "c-dtcmfr7-27",
+  "de": "Fehler im Steuergerät OCM gespeichert",
+  "en": "Fault stored in the OCM control unit"
+ },
+ {
+  "id": "c-dtcmfr7-28",
+  "de": "Rückmeldung zum Entladebefehl für den Kondensator im Antriebsmotor-Steuergerät",
+  "en": "Feedback on the discharge command for the motor control unit capacitor"
+ },
+ {
+  "id": "c-dtcmfr7-29",
+  "de": "Zugriffsschutz des Gateways für die Diagnose abgeschaltet (normal nach einer Werkstattdiagnose)",
+  "en": "Gateway access protection for diagnosis switched off (normal after a workshop diagnosis)"
+ },
+ {
+  "id": "c-dtcmfr7-30",
+  "de": "Gang lässt sich nicht auslegen, Fehler der Synchronisierung",
+  "en": "Gear cannot be disengaged, synchronisation fault"
+ },
+ {
+  "id": "c-dtcmfr7-31",
+  "de": "Kommunikation mit dem Steuergerät der Wärmepumpe",
+  "en": "Heat pump control unit communication"
+ },
+ {
+  "id": "c-dtcmfr7-32",
+  "de": "Stromsensor %1 des Hochvoltwandlers",
+  "en": "High voltage converter current sensor %1"
+ },
+ {
+  "id": "c-dtcmfr7-33",
+  "de": "Hydraulische Nothaltefunktion lässt sich nicht aufheben",
+  "en": "Hydraulic emergency hold function cannot be cancelled"
+ },
+ {
+  "id": "c-dtcmfr7-34",
+  "de": "Wegfahrsperrencode passt nicht zwischen Wegfahrsperre und Motorsteuergerät",
+  "en": "Immobiliser code does not match between immobiliser and engine control unit"
+ },
+ {
+  "id": "c-dtcmfr7-35",
+  "de": "Maxus",
+  "en": "Maxus"
+ },
+ {
+  "id": "c-dtcmfr7-36",
+  "de": "Neutralregelung, Ansteuerung der Kupplung C1",
+  "en": "Neutral control, C1 clutch control"
+ },
+ {
+  "id": "c-dtcmfr7-37",
+  "de": "Neutralregelung, Neutralzustand",
+  "en": "Neutral control, neutral condition"
+ },
+ {
+  "id": "c-dtcmfr7-38",
+  "de": "Versorgungsspannung des Sensors der Insassenerkennung",
+  "en": "Occupant detection sensor supply voltage"
+ },
+ {
+  "id": "c-dtcmfr7-39",
+  "de": "Schalter für Parkstellung des schlüssellosen Systems",
+  "en": "Park position switch of the keyless system"
+ },
+ {
+  "id": "c-dtcmfr7-40",
+  "de": "Stromverteilermodul (IPDM)",
+  "en": "Power distribution module (IPDM)"
+ },
+ {
+  "id": "c-dtcmfr7-41",
+  "de": "Steuergerät der Servolenkung, äußere Beschaltung",
+  "en": "Power steering control unit peripheral circuit"
+ },
+ {
+  "id": "c-dtcmfr7-42",
+  "de": "Steuergerät der Servolenkung, Prozessor",
+  "en": "Power steering control unit processor"
+ },
+ {
+  "id": "c-dtcmfr7-43",
+  "de": "Servolenkung passt nicht zu EyeSight",
+  "en": "Power steering does not match EyeSight"
+ },
+ {
+  "id": "c-dtcmfr7-44",
+  "de": "Schloss der elektrischen Heckklappe",
+  "en": "Power tailgate latch"
+ },
+ {
+  "id": "c-dtcmfr7-45",
+  "de": "Radioantenne",
+  "en": "Radio antenna"
+ },
+ {
+  "id": "c-dtcmfr7-46",
+  "de": "Zweites OBD-Steuergerät",
+  "en": "Second OBD unit"
+ },
+ {
+  "id": "c-dtcmfr7-47",
+  "de": "Serielle Verbindung zwischen Head Unit und Klimabedienteil",
+  "en": "Serial connection between head unit and climate control panel"
+ },
+ {
+  "id": "c-dtcmfr7-48",
+  "de": "Wegsensor der Schaltstange",
+  "en": "Shift rod distance sensor"
+ },
+ {
+  "id": "c-dtcmfr7-49",
+  "de": "Stabilitätskontrolle (VDC) arbeitet nicht richtig",
+  "en": "Stability control (VDC) not working correctly"
+ },
+ {
+  "id": "c-dtcmfr7-50",
+  "de": "Stabilitätskontrolle (VDC) arbeitet nicht richtig, gemeldet von EyeSight",
+  "en": "Stability control (VDC) not working correctly, reported by EyeSight"
+ },
+ {
+  "id": "c-dtcmfr7-51",
+  "de": "Steuergerät der Stabilitätskontrolle (VDC)",
+  "en": "Stability control unit (VDC)"
+ },
+ {
+  "id": "c-dtcmfr7-52",
+  "de": "Ruhestromsicherung",
+  "en": "Standby current fuse"
+ },
+ {
+  "id": "c-dtcmfr7-53",
+  "de": "Steuerkreis der Lenkradsperre",
+  "en": "Steering lock control circuit"
+ },
+ {
+  "id": "c-dtcmfr7-54",
+  "de": "Empfang der Kennung des Reifendrucksensors",
+  "en": "Tire pressure sensor ID reception"
+ },
+ {
+  "id": "c-dtcmfr7-55",
+  "de": "Anlernen der Kennung des Reifendrucksensors",
+  "en": "Tire pressure sensor ID registration"
+ },
+ {
+  "id": "c-dtcmfr7-56",
+  "de": "Daten des Getriebesteuergeräts für Synchronisierung, Schaltstangen, Kupplungen und Hydraulik",
+  "en": "Transmission control module data for synchronisation, shift rods, clutches and hydraulics"
+ },
+ {
+  "id": "c-dtcmfr7-57",
+  "de": "Speicherinhalt des Getriebesteuergeräts beim Start",
+  "en": "Transmission control module memory content at start"
+ },
+ {
+  "id": "c-dtcmfr7-58",
+  "de": "Softwareüberwachung des Getriebesteuergeräts",
+  "en": "Transmission control module software monitoring"
+ },
+ {
+  "id": "c-dtcmfr7-59",
+  "de": "Getriebeeingangswelle",
+  "en": "Transmission input shaft"
+ },
+ {
+  "id": "c-dtcmfr7-60",
+  "de": "Getriebetemperatursensor",
+  "en": "Transmission temperature sensor"
+ },
+ {
+  "id": "c-dtcmfr7-61",
+  "de": "Fahrzeugschutz aktiv (normal nach einer Werkstattdiagnose)",
+  "en": "Vehicle protection active (normal after a workshop diagnosis)"
+ },
+ {
+  "id": "c-dtcmfr7-62",
+  "de": "ungültig",
+  "en": "invalid"
+ },
+ {
+  "id": "c-dtcmfr7-63",
+  "de": "nicht ganz eingesteckt",
+  "en": "not fully seated"
+ },
+ {
+  "id": "c-dtcmfr7-64",
+  "de": "außerhalb des gültigen Bereichs",
+  "en": "outside the valid range"
+ },
+ {
+  "id": "c-dtcmfr7-65",
+  "de": "Änderungsgeschwindigkeit nicht plausibel",
+  "en": "rate of change not plausible"
+ },
+ {
+  "id": "c-dtcmfr7-66",
+  "de": "bleibt zu hoch",
+  "en": "stays too high"
+ },
+ {
+  "id": "c-dtcmfr7-67",
+  "de": "Tausch erkannt",
+  "en": "swap detected"
+ },
+ {
+  "id": "c-dtcmfr7-68",
+  "de": "verschweißt",
+  "en": "welded"
+ }
+]

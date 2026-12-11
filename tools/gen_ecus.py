@@ -45,7 +45,8 @@ COLUMNS = ["family", "kind", "request", "response", "bits", "name_de", "name_en"
 FAMILIES = [
     "VAG", "BMW", "MERCEDES", "FORD", "MAZDA", "GM", "OPEL", "TOYOTA", "HONDA",
     "NISSAN", "HYUNDAI", "RENAULT", "PSA", "FIAT",
-    "CHRYSLER", "VOLVO", "SUBARU", "MITSUBISHI", "PORSCHE", "JLR", "MG",
+    "CHRYSLER", "VOLVO", "SUBARU", "MITSUBISHI", "PORSCHE", "JLR", "SUZUKI",
+    "SAAB", "ISUZU", "MG", "BYD", "MAXUS",
 ]
 
 KINDS = {

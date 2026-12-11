@@ -561,6 +561,11 @@ def measure(catalog: list[Gen]) -> tuple[dict, dict]:
     for name in sorted(os.listdir(os.path.join(DATA, "ecus"))):
         if name.endswith(".csv"):
             units.update(r["family"] for r in read_csv("ecus", name))
+    # Families of which only a few units are known still need the sweep over all addresses.
+    with io.open(os.path.join(ROOT, "crates", "caruspex-data", "src", "ecu_addresses.rs"), encoding="utf-8") as f:
+        partial = re.search(r"PARTIAL_LISTS: \[&str; \d+\] = \[([^\]]+)\]", f.read()).group(1)
+    for key in re.findall(r'"(\w+)"', partial):
+        del units[key]
     info = {"obdb": totals, "families": {}}
     out = {}
     for g in catalog:
@@ -715,7 +720,8 @@ def report(catalog: list[Gen]) -> str:
               "beantwortet, steht hier nicht.",
               "- Steuergeräte und Herstellercodes werden je Markenfamilie gezählt. \"ja\" heißt, dass die Familie "
               "eine Liste hat, nicht dass sie für diese Baureihe vollständig ist. Bei BMW und Mini sind es die eigenen "
-              "Fehlernummern, die erst Autos ab etwa 2008 melden; die zwei Codes des Opel Ampera zählen nicht.",
+              "Fehlernummern, die erst Autos ab etwa 2008 melden; die zwei Codes des Opel Ampera zählen nicht. "
+              "Bei Suzuki, Saab, BYD und Maxus sind nur zwei bis vier Steuergeräte bekannt, das zählt als Lücke.",
               "- Die Baureihe aus der VIN zählt nur bei Herstellern, die sie in die Nummer schreiben (VW-Konzern, "
               "Mercedes, Porsche). Bei den anderen liefert die VIN Marke und Modelljahr.",
               "- Für Europa gibt es keine freie Zählung je Modell über alle Länder. Niederlande und Vereinigtes "

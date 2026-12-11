@@ -159,6 +159,31 @@ pub fn ecu_definitions(family: &str) -> Vec<EcuDefinition> {
     out
 }
 
+/// Families of which only a few units have a source. Their list says where those
+/// are, but not what else the car has.
+const PARTIAL_LISTS: [&str; 4] = ["SUZUKI", "SAAB", "BYD", "MAXUS"];
+
+/// Whether the list of a family is only a start, see [`ecu_scan_list`].
+pub fn is_partial_list(family: &str) -> bool {
+    PARTIAL_LISTS.contains(&family)
+}
+
+/// What to ask when a car of this family is scanned: its list, and for a family
+/// of which only a few units are known also the generic sweep behind it. An
+/// address the list names, as a request or as an answer, is not asked again.
+pub fn ecu_scan_list(family: &str) -> Vec<EcuDefinition> {
+    let mut out = ecu_definitions(family);
+    if is_partial_list(family) {
+        let mut sweep = generic_ecu_sweep();
+        sweep.retain(|d| {
+            !out.iter()
+                .any(|k| k.request == d.request || k.response == d.request)
+        });
+        out.append(&mut sweep);
+    }
+    out
+}
+
 /// Families that have a list.
 pub fn ecu_families() -> Vec<String> {
     // The generator writes the rows grouped by family, in the order of the
@@ -342,7 +367,10 @@ mod tests {
         for family in ecu_families() {
             let list = ecu_definitions(&family);
             assert!(!list.is_empty(), "{family}");
-            assert_eq!(list[0].kind, EcuKind::Engine, "{family}");
+            // Maxus has electric cars only in its list.
+            if family != "MAXUS" {
+                assert_eq!(list[0].kind, EcuKind::Engine, "{family}");
+            }
 
             let mut requests = HashSet::new();
             let mut responses = HashSet::new();
@@ -431,6 +459,39 @@ mod tests {
     }
 
     #[test]
+    fn a_short_list_is_followed_by_the_generic_sweep() {
+        let _lang = english();
+        let sweep = generic_ecu_sweep().len();
+        for family in ecu_families() {
+            let known = ecu_definitions(&family);
+            let scan = ecu_scan_list(&family);
+            assert_eq!(is_partial_list(&family), known.len() < 6, "{family}");
+            if !is_partial_list(&family) {
+                assert_eq!(scan.len(), known.len(), "{family}");
+                continue;
+            }
+            // The known units first, every address of the sweep once.
+            for (a, b) in known.iter().zip(&scan) {
+                assert_eq!((a.request, a.response), (b.request, b.response), "{family}");
+            }
+            let mut requests = HashSet::new();
+            assert!(scan.iter().all(|d| requests.insert(d.request)), "{family}");
+            // Nothing is asked on an address where a known unit answers.
+            assert!(
+                known.iter().all(|k| !requests.contains(&k.response)),
+                "{family}"
+            );
+            assert!(scan.len() <= sweep + 1, "{family} {}", scan.len());
+        }
+        // The tyre pressure unit of Maxus answers where the sweep does not listen.
+        assert!(
+            ecu_scan_list("MAXUS")
+                .iter()
+                .any(|d| d.request == 0x700 && d.response == 0x780)
+        );
+    }
+
+    #[test]
     fn well_known_addresses_are_in_place() {
         let find = |family: &str, request: u32| {
             ecu_definitions(family)
@@ -458,6 +519,11 @@ mod tests {
         assert_eq!(find("PSA", 0x6AD).response, 0x68D);
         assert_eq!(find("GM", 0x14DA_11F1).response, 0x142A_F111);
         assert_eq!(find("VAG", 0x17FC_007B).response, 0x17FE_007B);
+        assert_eq!(find("PORSCHE", 0x767).response, 0x7D1);
+        assert_eq!(find("MITSUBISHI", 0x771).response, 0x772);
+        assert_eq!(find("MG", 0x784).response, 0x78C);
+        assert_eq!(find("BYD", 0x7E7).kind, EcuKind::Battery);
+        assert_eq!(find("MAXUS", 0x748).response, 0x7C8);
     }
 
     #[test]

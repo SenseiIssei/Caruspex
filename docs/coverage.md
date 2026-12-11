@@ -204,19 +204,19 @@ Steuergeräte-Adressen und Herstellercodes gelten für eine ganze Familie. Marke
 | Suzuki | SUZUKI | fehlt | 4 | 18,0 |
 | Tesla | keine | fehlt | fehlt | 17,1 |
 | Dacia | RENAULT | 16 | fehlt | 7,9 |
-| MG | MG | 13 | fehlt | 5,8 |
+| MG | MG | 14 | fehlt | 5,8 |
 | DS | PSA | 15 | fehlt | 2,6 |
-| Saab | SAAB | fehlt | 95 | 1,8 |
+| Saab | SAAB | fehlt | 97 | 1,8 |
 | Daihatsu | keine | fehlt | fehlt | 1,8 |
 | Lynk & Co | keine | fehlt | fehlt | 1,7 |
-| BYD | keine | fehlt | fehlt | 1,6 |
+| BYD | BYD | fehlt | fehlt | 1,6 |
 | Polestar | keine | fehlt | fehlt | 1,4 |
 | Isuzu | ISUZU | fehlt | 10 | 1,1 |
 | Jaecoo | keine | fehlt | fehlt | 0,5 |
 | Maserati | keine | fehlt | fehlt | 0,5 |
 | SsangYong | keine | fehlt | fehlt | 0,5 |
 | Bentley | keine | fehlt | fehlt | 0,4 |
-| Maxus | keine | fehlt | fehlt | 0,4 |
+| Maxus | MAXUS | fehlt | fehlt | 0,4 |
 | Omoda | keine | fehlt | fehlt | 0,4 |
 | Leapmotor | keine | fehlt | fehlt | 0,3 |
 | Ferrari | keine | fehlt | fehlt | 0,3 |
@@ -232,7 +232,7 @@ Steuergeräte-Adressen und Herstellercodes gelten für eine ganze Familie. Marke
 
 - Gezählt wird, ob Daten da sind, nicht ob sie stimmen. Nichts davon ist am Auto geprüft.
 - "OBDb-Werte: ja" heißt, dass ein Paket für jedes Baujahr gilt. OBDb lässt viele Pakete nach oben offen; ein neues Modelljahr ist dann angenommen, nicht belegt. Wie viele Werte das Auto wirklich beantwortet, steht hier nicht.
-- Steuergeräte und Herstellercodes werden je Markenfamilie gezählt. "ja" heißt, dass die Familie eine Liste hat, nicht dass sie für diese Baureihe vollständig ist. Bei BMW und Mini sind es die eigenen Fehlernummern, die erst Autos ab etwa 2008 melden; die zwei Codes des Opel Ampera zählen nicht.
+- Steuergeräte und Herstellercodes werden je Markenfamilie gezählt. "ja" heißt, dass die Familie eine Liste hat, nicht dass sie für diese Baureihe vollständig ist. Bei BMW und Mini sind es die eigenen Fehlernummern, die erst Autos ab etwa 2008 melden; die zwei Codes des Opel Ampera zählen nicht. Bei Suzuki, Saab, BYD und Maxus sind nur zwei bis vier Steuergeräte bekannt, das zählt als Lücke.
 - Die Baureihe aus der VIN zählt nur bei Herstellern, die sie in die Nummer schreiben (VW-Konzern, Mercedes, Porsche). Bei den anderen liefert die VIN Marke und Modelljahr.
 - Für Europa gibt es keine freie Zählung je Modell über alle Länder. Niederlande und Vereinigtes Königreich stehen stellvertretend; Marken wie Dacia, Renault oder Fiat sind im Süden und Osten häufiger, E-Autos in den Niederlanden häufiger als im Schnitt.
 - Die USA sind die Autos in polizeilich erfassten Unfällen 2024, hochgerechnet. Das ist ein Ersatz für den Bestand, keine Zulassungszahl, und seltene Modelle fehlen darin.
