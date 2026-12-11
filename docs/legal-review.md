@@ -191,6 +191,11 @@ macOS, Android). This is a technical review against the licence texts and source
    number and what it stands for, in Caruspex's own phrases (area dtcmfr6 of the translations). Two codes of
    the Opel Ampera rest on a bulletin that names that car itself; nothing else was carried over from GM to Opel.
    Nothing was checked on a car.
+   **Seventh import (2026-12-11).** No new kind of source: more bulletins of the NHTSA server and one more of
+   GM's OBD documents, on a gearbox of the Saab 9-3. 82 more codes (Porsche 37, Subaru 25, Mitsubishi 18, Saab
+   2), so `brand_codes.csv` has 4,674 codes in 20 families, 786 confirmed and 3,888 from one source. Only the
+   fact is taken, the code and what it stands for, in Caruspex's own phrases (area dtcmfr7 of the
+   translations). Nothing was checked on a car.
    **OBD socket spots (2026-11-21).** The 209 car rows of `data/obd_sockets.csv` from before stay an own
    compilation; no free source was found to check them (Wikidata has no property for it, OBDb no location
    data). Eight Ford and Lincoln generations were added with a source: Ford's special service messages SSM
@@ -293,6 +298,8 @@ macOS, Android). This is a technical review against the licence texts and source
     BSD-2-Clause). They are named with their commit in the head of the file. The address files of the BMW i3 in
     OVMS were not used, because their own README puts them under GPL-3.0 (see above); the new BMW rows rest on
     OBDb signals alone. No values were taken from the new sources.
+    Later the same day 15 more rows from OBDb and OVMS, the sources already named above: 411 addresses, with
+    short lists for Suzuki, Saab, BYD and Maxus. Again only the address and the name of the unit are taken.
 15. **More live values from OVMS and OBDb (2026-12-11).** No new source. Six packs in `data/pids` rest on vehicle
     modules of OVMS (MIT): Mitsubishi i-MiEV with Peugeot iOn and Citroën C-Zero, Jaguar I-PACE, MG4, MG5 and the
     two Maxus eDeliver 3. Each file used carries the MIT text in its own header; the copyright lines are in

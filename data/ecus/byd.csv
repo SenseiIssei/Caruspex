@@ -1,0 +1,18 @@
+# BYD Atto 3 and Sealion 6 (Seal U). 11 bit, the answer at request plus 8.
+#
+# Sources (checked 2026-12-11), named per row in the note column:
+#   OBDb    the BYD signal sets of
+#           github.com/OBDb (main branch), CC BY-SA 4.0: hdr and rax of the commands; the
+#           signal names say which unit it is. Only the address is taken, as a
+#           fact.
+# Left out, because OBDb names no answer id: 743, 762, 781, 782, 783 and 797 of
+# BYD, and 703 and 704 of the Aiways U5.
+# A short list: the scan asks these units first and then the usual range of
+# addresses, so nothing that answers is missed (PARTIAL_LISTS in
+# crates/caruspex-data/src/ecu_addresses.rs).
+# Caruspex has not tried any of these on a car.
+family,kind,request,response,bits,name_de,name_en,note
+BYD,engine,7E0,7E8,11,Motorsteuerung,Engine control,plug-in hybrid Sealion 6; OBDb
+BYD,battery,7E7,7EF,11,Hochvoltbatterie,High voltage battery,Atto 3 and Sealion 6; OBDb
+BYD,hybrid,7E2,7EA,11,Fahrzeugsteuerung (VCU),Vehicle control (VCU),Atto 3; OBDb
+BYD,hybrid,7E3,7EB,11,Antriebsmotor,Drive motor,Atto 3; OBDb

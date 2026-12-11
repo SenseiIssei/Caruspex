@@ -3,8 +3,8 @@
 use std::sync::atomic::Ordering;
 
 use caruspex_data::ecu_addresses::{
-    EcuDefinition, bmw_address_sweep, ecu_definitions, ecu_from_ids, ford_ms_can_ecus,
-    generic_ecu_sweep, gm_single_wire_ecus,
+    EcuDefinition, bmw_address_sweep, ecu_from_ids, ecu_scan_list, ford_ms_can_ecus,
+    generic_ecu_sweep, gm_single_wire_ecus, is_partial_list,
 };
 use caruspex_link::StnBus;
 use caruspex_protocols::{Uds, UdsEcu, find_present_ecus, scan_ecus};
@@ -105,9 +105,9 @@ impl Worker {
         } else if bus == StnBus::SingleWire {
             gm_single_wire_ecus()
         } else {
-            ecu_definitions(family)
+            ecu_scan_list(family)
         };
-        let generic = family.is_empty() || list.is_empty();
+        let generic = family.is_empty() || list.is_empty() || is_partial_list(family);
         if list.is_empty() {
             list = generic_ecu_sweep();
         }

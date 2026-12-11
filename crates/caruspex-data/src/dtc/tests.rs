@@ -620,6 +620,43 @@ fn porsche_and_jaguar_land_rover_have_their_own_codes() {
 }
 
 #[test]
+fn codes_of_the_seventh_import() {
+    let _lang = english();
+    // Every diagnosis in the workshop leaves these two, so they are no fault.
+    for code in ["U17A0", "C140D"] {
+        let info = lookup_dtc(code, "Porsche");
+        assert_eq!(info.severity, crate::severity::Severity::Info, "{code}");
+        assert!(
+            info.text.contains("normal after a workshop diagnosis"),
+            "{code}"
+        );
+    }
+    assert!(!lookup_dtc("B184C", "Porsche").single_source);
+    let overheated = lookup_dtc("P17F0", "Porsche");
+    assert_eq!(overheated.text, "Transmission - over temperature");
+    assert_eq!(overheated.system, DtcSystem::Transmission);
+    // Porsche's gearbox numbers are not those of the VAG family.
+    assert!(!lookup_dtc("P18D0", "Audi").known);
+    // Filed under fuel before.
+    let pump = lookup_dtc("P173B", "Subaru");
+    assert_eq!(pump.system, DtcSystem::Transmission);
+    assert_eq!(lookup_dtc("P1C7E", "Subaru").system, DtcSystem::Hybrid);
+    let welded = lookup_dtc("P101B", "Mitsubishi");
+    assert_eq!(welded.text, "DC quick charging contactor positive - welded");
+    let lost = lookup_dtc("U215B", "Mitsubishi");
+    assert_eq!(
+        lost.text,
+        "Lost communication: Power distribution module (IPDM)"
+    );
+    assert_eq!(
+        lookup_dtc("P1701", "Saab").text,
+        "Neutral control, neutral condition"
+    );
+    assert_eq!(brand_family("BYD"), "BYD");
+    assert_eq!(brand_family("Maxus"), "MAXUS");
+}
+
+#[test]
 fn suzuki_saab_and_isuzu_have_their_own_codes() {
     let _lang = english();
     assert_eq!(brand_family("Suzuki"), "SUZUKI");

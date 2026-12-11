@@ -15,7 +15,7 @@ Date of the last look: 2026-12-11. This page lists every source that was looked 
 |---|---|---|---|
 | [NHTSA manufacturer communications](https://static.nhtsa.gov/odi/ffdd/tsbs/), data set `TSBS_RECEIVED_*` | US government data, public domain | About 262,000 bulletins from 1995 to 2026, new ones every day. Summary, make, model, model year, number, date. New since the last import: the file 2025 to 2026 | Manufacturer codes of 20 families, fault numbers of BMW and Mini |
 | [NHTSA, full bulletins](https://static.nhtsa.gov/odi/tsbs/) (PDF) | Published by the authority, written by the makers. Facts only, no wording | One PDF per bulletin, mostly from 2013 on. 1,092 were read in the first three imports and 1,635 in the fourth (some of them a second time), where the summary names a code without its meaning. 325 were not found at the address the pattern gives | Manufacturer codes, meaning and failure type |
-| [GM OBD documents](https://gsi.ext.gm.com/gmspo/mode6/) (PDF) | Published by GM for the emission rules, free to read, copyright GM. Facts only, no wording | Model years 1995 to 2025, one document per engine, gearbox or hybrid group. Read: 16 in the third import, 172 files of the years 2002, 2006, 2012, 2015, 2018, 2020, 2021, 2023 and 2024 in the fifth (some of them a second time). Six files of 2006 are about Saab's own engines and gearboxes | Manufacturer codes of GM and Saab. All documents together count as one source |
+| [GM OBD documents](https://gsi.ext.gm.com/gmspo/mode6/) (PDF) | Published by GM for the emission rules, free to read, copyright GM. Facts only, no wording | Model years 1995 to 2025, one document per engine, gearbox or hybrid group. Read: 16 in the third import, 172 files of the years 2002, 2006, 2012, 2015, 2018, 2020, 2021, 2023 and 2024 in the fifth (some of them a second time). Six files of 2006 are about Saab's own engines and gearboxes, a seventh (2006TRANS3A) about the automatic gearbox of the 9-3 2.8 V6 | Manufacturer codes of GM and Saab. All documents together count as one source |
 | [OBDex](https://github.com/foerbsnavi/OBDex) | CC0 1.0 | Generic codes only, no manufacturer codes. Unchanged since the last import (commit 9ba1ffa, 2026-11-07) | Generic codes (SAE J2012 numbering) |
 | [OBDb](https://github.com/OBDb) | CC BY-SA 4.0, kept apart with its licence | Control unit addresses and live values per model, no fault codes | Control units (addresses as facts), value packs |
 | [opendbc](https://github.com/commaai/opendbc) | MIT | CAN signals per make | Control units, value packs |
@@ -31,7 +31,7 @@ Date of the last look: 2026-12-11. This page lists every source that was looked 
 |---|---|---|---|
 | NHTSA bulletins, what is left | as above | Codes that a bulletin only names, without a meaning: about 320 with Ford (the bulletins give symptoms and build dates), about 75 with Jaguar and Land Rover, 18 with Saab, 22 with Isuzu, 8 with Suzuki | A source that says what they mean. The bulletins at hand were read and do not. GM bulletins that also list Saab, Isuzu or Suzuki stay with GM |
 | GM OBD documents, the other years | as above | The server lists 853 files; about 660 were not read: 1995 to 2001, 2003 to 2005, 2007 to 2011, 2013, 2014, 2016, 2017, 2019 and most of 2025. (The "about 100" this page named before was wrong.) Every year read brought some codes that only it has, between 28 and 313 | Reading the tables of those years. The nine files of 2022 that were tried are scans without text |
-| GM and Saab codes left out | as above | 94 codes of GM and 6 of Saab (P1105, P1107, P1108, P1681, P1701, P1704) the documents name: the table cells do not show which code belongs to which name, the name is missing, or two documents contradict each other (P1431 to P1433, P1514, P1780, P1791 to P1797, P1831 to P1834, P1A07, U250F) | A document that says it clearly |
+| GM and Saab codes left out | as above | 94 codes of GM and 4 of Saab (P1105, P1107, P1108, P1681) the documents name: the table cells do not show which code belongs to which name, the name is missing, or two documents contradict each other (P1431 to P1433, P1514, P1780, P1791 to P1797, P1831 to P1834, P1A07, U250F) | A document that says it clearly |
 | Values of the Nissan Ariya in open-ariya | CC BY-SA 4.0 | 88 values that OBDb does not have, with scale and how sure the author is | How many bytes a value has. The source gives that for a handful only, and a formula on a guessed length is worse than none |
 | Values of the Toyota bZ4X in OVMS and etnga-obd | MIT, CC BY 4.0 | 10 values OBDb does not have: 8 states (shift position, drive mode, charging) and 2 temperatures | Packs that can show a state as text |
 | [NHTSA complaints](https://static.nhtsa.gov/odi/ffdd/cmpl/) | US government data, public domain | What owners report: make, model, year, component, free text | Planned as PLAN 24.1. Counting only, no text, place or VIN is taken over |
@@ -70,7 +70,7 @@ Two things to know when checking:
 
 ## Numbers
 
-Manufacturer codes per family: before 2026-12-10, after the first three imports (release 0.26.0) and now, after the fourth one, which read the full bulletins of the known makes and added Suzuki, Saab and Isuzu, the fifth one, which read more of GM's OBD documents, and the sixth one of 2026-12-11, which went through the makes one by one. The numbers of BMW are counted apart, see above. "Own" are the codes written out in `tools/dtc/brands.py`.
+Manufacturer codes per family: before 2026-12-10, after the first three imports (release 0.26.0) and now, after the fourth one, which read the full bulletins of the known makes and added Suzuki, Saab and Isuzu, the fifth one, which read more of GM's OBD documents, and the sixth and seventh ones of 2026-12-11, which went through the makes one by one. The numbers of BMW are counted apart, see above. "Own" are the codes written out in `tools/dtc/brands.py`.
 
 | Family | Before | 0.26.0 | Now | Own | Confirmed in 0.26.0 | Confirmed now | Single now |
 |---|---|---|---|---|---|---|---|
@@ -90,14 +90,23 @@ Manufacturer codes per family: before 2026-12-10, after the first three imports 
 | Fiat/Alfa Romeo | 47 | 74 | 100 | 0 | 39 | 41 | 59 |
 | Chrysler/Dodge/Jeep/Ram | 239 | 425 | 652 | 0 | 335 | 373 | 279 |
 | Volvo | 0 | 4 | 47 | 0 | 1 | 1 | 46 |
-| Subaru | 16 | 35 | 35 | 8 | 4 | 4 | 23 |
-| Mitsubishi | 7 | 14 | 14 | 5 | 1 | 1 | 8 |
-| Porsche | 0 | 91 | 93 | 0 | 9 | 9 | 84 |
+| Subaru | 16 | 35 | 60 | 8 | 4 | 6 | 46 |
+| Mitsubishi | 7 | 14 | 32 | 5 | 1 | 5 | 22 |
+| Porsche | 0 | 91 | 130 | 0 | 9 | 10 | 120 |
 | Jaguar/Land Rover | 0 | 59 | 60 | 0 | 14 | 15 | 45 |
 | Suzuki | 0 | 0 | 4 | 0 | 0 | 0 | 4 |
-| Saab | 0 | 0 | 95 | 0 | 0 | 0 | 95 |
+| Saab | 0 | 0 | 97 | 0 | 0 | 0 | 97 |
 | Isuzu | 0 | 0 | 10 | 0 | 0 | 2 | 8 |
-| **Total** | **722** | **2412** | **4890** | **298** | **618** | **779** | **3813** |
+| **Total** | **722** | **2412** | **4972** | **298** | **618** | **786** | **3888** |
+
+### What the seventh import brought and corrected
+
+- 82 new codes: Porsche 37, Subaru 25, Mitsubishi 18 and Saab 2. 34 of the Porsche codes come from one bulletin (10120619) about the double clutch gearbox of the Panamera from 2010 to 2016. It names most codes as a range ("P1731 to P1734"); only the codes it writes out are taken, not the ones in between.
+- Porsche B184C is confirmed now, a second bulletin (11028504) names it. The same bulletin says that U17A0 and C140D are stored by every diagnosis in the workshop and are no real fault, so their texts say that.
+- Subaru P173B belongs to the gearbox and P1C7E to the hybrid system, both were filed under fuel. C2531 and C2532 name the processor and the peripheral circuit of the power steering control unit, as the bulletin does. Mitsubishi P1A26 and P1AF2 say what is discharged: the capacitor in the control unit of the drive motor.
+- Mitsubishi C1911 to C1941 are the missing signal of one tyre sensor each. The bulletins do not say which code is which wheel, so the text does not either.
+- Saab P1605 to P1608 were read in GM's document once more. The rows are right.
+- Subaru B2809 and B280B carry the same name in two bulletins, one seen by the stability control, one by the EyeSight camera. They stay "single".
 
 ### What the sixth import corrected
 
@@ -125,7 +134,7 @@ Manufacturer codes per family: before 2026-12-10, after the first three imports 
 
 Generic codes: 31 that only OBDex gave before are now also named by a bulletin and count as confirmed (2,058 confirmed, 5,978 from one source). The list is in [uncertain.md](../data/dtc/uncertain.md).
 
-Control units: 303 addresses in 21 families, see [Control unit addresses](#control-unit-addresses). Value packs from `data/pids`: 13 (demo car, Hyundai Ioniq 28, Kona and Kia e-Niro, Nissan Leaf, Renault Zoe, Tesla Model 3 and Y; since 2026-12-11 also Jaguar I-PACE, MG4, MG5, two for the Maxus eDeliver 3, Mitsubishi i-MiEV with its twins, Subaru Solterra), see [Live values](#live-values).
+Control units: 411 addresses in 25 families, see [Control unit addresses](#control-unit-addresses). Value packs from `data/pids`: 13 (demo car, Hyundai Ioniq 28, Kona and Kia e-Niro, Nissan Leaf, Renault Zoe, Tesla Model 3 and Y; since 2026-12-11 also Jaguar I-PACE, MG4, MG5, two for the Maxus eDeliver 3, Mitsubishi i-MiEV with its twins, Subaru Solterra), see [Live values](#live-values).
 
 Size of the first three imports: the command line program grows from 9.59 to 9.91 MB (9.80 MB without Porsche and Jaguar/Land Rover), its private memory in use stays at about 1 MB (demo car, `read`), because the tables are constant data that is only paged in when a code is looked up. The public site is 390 MB with the 31 new code pages per language; GitHub Pages allows 1 GB.
 
@@ -144,7 +153,7 @@ OBDb gives 185,731 values for 643 cars, the packs of `data/pids` 547 more (9 of 
 
 ## Control unit addresses
 
-`data/ecus` holds 396 addresses in 21 families (74 in 10 before 2026-12-10, 303 before 2026-12-11). An address is only taken when the source says which unit it is: by its name in opendbc, OVMS, evDash, open-ariya, etnga-obd or id3esp32obd2, or by signals in OBDb that belong to one unit only. 179 rows rest on OBDb alone. Nothing here was tried on a real car by Caruspex. The sources with commit and date are in the head of every file, the source of each row in its `note` column, with the models and years it was seen on.
+`data/ecus` holds 411 addresses in 25 families (74 in 10 before 2026-12-10, 303 and then 396 in 21 on 2026-12-11). An address is only taken when the source says which unit it is: by its name in opendbc, OVMS, evDash, open-ariya, etnga-obd or id3esp32obd2, or by signals in OBDb that belong to one unit only. 184 rows rest on OBDb alone. Nothing here was tried on a real car by Caruspex. The sources with commit and date are in the head of every file, the source of each row in its `note` column, with the models and years it was seen on.
 
 A scan asks only the list of the car's own brand. The times are calculated for a car where no unit answers, the slowest case: 0.4 s of waiting per unit plus about 20 ms per adapter command through an ELM327; through raw CAN 16 units are asked at once. Each unit that answers adds its own reading time. Families marked "new" used the sweep over 239 addresses before, about 148 s through an ELM327 and 6 s through raw CAN.
 
@@ -155,12 +164,12 @@ A scan asks only the list of the car's own brand. The times are calculated for a
 | Chrysler/Dodge/Jeep/Ram | new | 24 | 8 | 16 s | 0.8 s | 763 (high beam and wiper), 7AB (satellites) |
 | Volvo | new | 28 | 11 | 18 s | 0.8 s | 1DD01601, 1DD01638, 1DD01801, 1DD01A01, 791, 793 ("CVM" in opendbc), 794, 797, 7C0 |
 | Fiat/Alfa Romeo/Lancia | new | 8 | 4 | 5 s | 0.4 s | 42, 44 and 47 of the 500e (OBDb and OVMS disagree), 11 addresses OBDb only has for the make, not for a model |
-| Subaru | new | 15 | 0 | 9 s | 0.4 s | 7C0 (fuel level only) |
+| Subaru | new | 15 | 0 | 9 s | 0.4 s | 7C0 (fuel level only), 750 with sub-address 2A (tyre pressure; the table has no field for a sub-address) |
 | Jaguar/Land Rover | new | 43 | 0 | 27 s | 1.2 s | 716, 760, 761, 7C3 |
-| Mitsubishi | new | 21 | 3 | 13 s | 0.8 s | 7E2, 748, the cell monitoring units 61E to 6BE |
-| Porsche | new | 13 | 0 | 8 s | 0.4 s | 71E, 767 |
+| Mitsubishi | new | 23 | 3 | 14 s | 0.8 s | 7E2, 748, the cell monitoring units 61E to 6BE |
+| Porsche | new | 14 | 0 | 9 s | 0.4 s | 71E, and ten addresses OBDb only has for the make, not for a model |
 | Peugeot/Citroën | 2 | 15 | 0 | 9 s | 0.4 s | 74A (CVM) |
-| MG | new | 13 | 0 | 8 s | 0.4 s | 7E2, 784 |
+| MG | new | 14 | 0 | 9 s | 0.4 s | 7E2 |
 | Opel/Vauxhall | new | 6 | 0 | 4 s | 0.4 s | none |
 | Nissan/Infiniti | 6 | 38 | 10 | 24 s | 1.2 s | 60, D4, E2, 73D, 73F and 7AA of the Ariya (no answer id in the source) |
 | Mazda | 6 | 14 | 0 | 9 s | 0.4 s | 723, 733, 793, 7B0, 7B3, 7C0, 7E3, 7E6, 600 to 621 |
@@ -171,9 +180,13 @@ A scan asks only the list of the car's own brand. The times are calculated for a
 | Hyundai/Kia/Genesis | 9 | 15 | 0 | 9 s | 0.4 s | 730, 7E6, 7E7 |
 | BMW/Mini | 9 | 14 | 0 | 9 s | 0.4 s | 0D (road speed only), 3A |
 | GM | 4 | 12 | 4 | 8 s | 0.4 s | 760, 14DA1A, 17, 1D, 40 |
+| Suzuki | sweep | 2 and the sweep | 0 | 148 s | 6 s | 700 to 7D2 of the make-wide set (a copy of another make, no Suzuki answers there) |
+| Saab | sweep | 2 and the sweep | 0 | 148 s | 6 s | none |
+| BYD | sweep | 4 and the sweep | 0 | 148 s | 6 s | 743, 762, 781, 782, 783, 797 (no answer id in the source) |
+| Maxus | sweep | 3 and the sweep | 0 | 147 s | 6 s | 710, 726 (named, but never asked), the T90 (no licence in the source file) |
 
-
-- **Suzuki** has no list: the sources only know the engine (7E0), and the generic sweep finds more than that.
+- **Suzuki, Saab, BYD and Maxus** have a short list: only two to four units have a source. A list alone would find less than the sweep these cars got before, so the scan asks the known units first and then the rest of the sweep. For Maxus that finds more than before, because two of its units answer at request plus 80, where the sweep does not listen. The coverage table still counts these makes as missing.
+- **Aiways** U5 has no list: OBDb names two addresses, but no answer id.
 - **Opel**: the list fits the models of the PSA and Stellantis era. Older ones built on GM technology answer on other ids, there the sweep over all usual addresses (a choice on the page) finds more.
 - **Volvo**: eight 11-bit rows have no recorded answer. Their answer id is the request plus 8, the scheme of the other rows, and their notes say so.
 - **Nissan Ariya**: most of the new Nissan rows are only known from this car, so on other models they just stay silent. The source advises to ask the body units only with the car switched on and unlocked: one read on a locked car set off its alarm.

@@ -1914,42 +1914,85 @@ CHRYSLER;U1885;Hybrid control unit;;Lost communication;:;high;network;lost_comm;
 CHRYSLER;U1886;Engine control module;;Lost communication;:;high;network;lost_comm;single;10242800,10242803
 CHRYSLER;U1A24;Ammonia sensor;;Lost communication;:;medium;network;lost_comm;confirmed;10136532,10139778,10139839,10139840
 CHRYSLER;U2006;Electric parking brake status implausible;;;-;medium;brakes;;single;11036744
+SUBARU;B145C;Heat pump control unit communication;;fault;-;low;climate;;single;11008272
+SUBARU;B1502;Communication with the warning box;;fault;-;low;network;;single;10131688
+SUBARU;B1571;Immobiliser code does not match between immobiliser and engine control unit;;;-;medium;security;immobilizer;single;11033051
 SUBARU;B1572;Immobiliser system;;circuit;-;medium;security;immobilizer;confirmed;10182223,11033051
 SUBARU;B1610;Right front crash sensor;;fault;-;high;airbag;airbag;single;10219471
 SUBARU;B1650;Occupant classification system;;fault;-;high;airbag;airbag;single;10117531
 SUBARU;B1661;Passenger airbag off indicator lamp;;;-;medium;airbag;airbag;single;10131688
 SUBARU;B1760;Occupant classification system sensor mat;;;-;medium;airbag;airbag;confirmed;10140503,10133520,10252544,10117531
+SUBARU;B1788;Occupant detection sensor supply voltage;;fault;-;medium;airbag;airbag;single;10207189
 SUBARU;B1792;Right front occupant detection sensor;;fault;-;medium;airbag;airbag;single;11000832
 SUBARU;B1793;Left rear occupant detection sensor;;fault;-;medium;airbag;airbag;single;11000832
 SUBARU;B1794;Right rear occupant detection sensor;;fault;-;medium;airbag;airbag;single;11000832
+SUBARU;B2242;Serial connection between head unit and climate control panel;;fault;-;low;network;;single;10166887
+SUBARU;B224C;Radio antenna;;fault;-;low;body;;single;10173190
+SUBARU;B2255;Communication between telematics unit and head unit;;fault;-;low;network;;single;10215420
+SUBARU;B2256;Communication between telematics unit and cockpit control unit;;fault;-;low;network;;single;10215424
 SUBARU;B2350;Rear radar communication;;fault;-;low;network;;single;10173186
+SUBARU;B2513;Power tailgate latch;;fault;-;low;body;;single;10161829
+SUBARU;B2781;Steering lock control circuit;;;-;medium;security;;single;11035637
 SUBARU;B279A;Immobiliser system;;;-;medium;security;immobilizer;single;10154416
+SUBARU;B2809;Stability control (VDC) not working correctly;;;-;medium;brakes;;single;10209925
+SUBARU;B280B;Stability control (VDC) not working correctly, reported by EyeSight;;;-;medium;brakes;;single;10164190
+SUBARU;B281C;Power steering does not match EyeSight;;;-;low;steering;;confirmed;10117540,10213174
 SUBARU;B28A6;Stereo camera internal communication;;;-;low;chassis;;confirmed;10252456,10252496,11039374,10253976
 SUBARU;B28C7;EyeSight camera fan motor speed;;fault;-;low;body;;single;11009700
+SUBARU;B28DE;EyeSight security gateway;;fault;-;low;chassis;;single;10226864
+SUBARU;B2910;Communication with the right steering-responsive headlight;;fault;-;low;body;;single;10143876
+SUBARU;B2911;Communication with the left steering-responsive headlight;;fault;-;low;body;;single;10143876
 SUBARU;B2A16;Key not recognised (invalid key);;;-;medium;security;immobilizer;single;11014862,11019933,11027083
+SUBARU;B2A20;Ethernet connection from telematics unit to head unit;;Lost communication;-;low;network;;single;11035662
+SUBARU;B2C22;EyeSight system;;fault;-;low;chassis;;single;10209925
 SUBARU;C1249;Brake pedal switch;;;-;medium;brakes;;confirmed;10233109,10047480,10093210
+SUBARU;C1411;Stability control unit (VDC);;fault;-;medium;brakes;;single;11022303
 SUBARU;C1460;Brake booster;;;-;medium;brakes;;single;11037935,11040492
 SUBARU;C1953;Right park brake actuator;;;-;medium;brakes;;single;11037939
 SUBARU;C1954;Left park brake actuator;;;-;medium;brakes;;single;11037939
 SUBARU;C1956;Right park brake actuator;;circuit;-;medium;brakes;;single;11037938
 SUBARU;C1957;Left park brake actuator;;circuit;-;medium;brakes;;single;11037938
 SUBARU;C1C01;Brake fluid level;;too low;-;medium;brakes;;single;11037935,11040492
-SUBARU;C2531;Power steering control unit internal fault;;;-;medium;brakes;;single;10238442
-SUBARU;C2532;Power steering control unit internal fault;;;-;medium;brakes;;single;10238442
+SUBARU;C1C40;Brake control unit (electronic brake booster);;fault;-;medium;brakes;;single;11018913
+SUBARU;C2521;Electric power steering motor;;fault;-;medium;steering;;single;10213177
+SUBARU;C2531;Power steering control unit processor;;;-;medium;steering;;single;10238442
+SUBARU;C2532;Power steering control unit peripheral circuit;;;-;medium;steering;;single;10238442
+SUBARU;C2921;Tire pressure sensor ID registration;;fault;-;medium;chassis;;single;10182214
 SUBARU;P119F;Bank %1 air-fuel ratio imbalance;1;;-;medium;fuel;;single;10153613
 SUBARU;P1235;High pressure fuel pump;;circuit;-;medium;fuel;;single;10234267,10093943
-SUBARU;P173B;Electric/auxiliary transmission fluid pump %1;A;performance;-;medium;fuel;;single;10163564
+SUBARU;P1449;EVAP system clogged;;;-;medium;evap;;confirmed;10093941,11013512
+SUBARU;P173B;Electric/auxiliary transmission fluid pump %1;A;performance;-;medium;transmission;trans_general;single;10163564
+SUBARU;P1C06;12 volt battery relay circuit for closing;;performance;-;medium;hybrid;;single;10154420
+SUBARU;P1C07;12 volt battery relay circuit for opening;;performance;-;medium;hybrid;;single;10154420
 SUBARU;P1C14;Generator;;performance;-;medium;charging;alternator;single;10130274
-SUBARU;P1C7E;High voltage system isolation fault;;;-;medium;fuel;;single;10237306
+SUBARU;P1C7E;High voltage system isolation fault;;;-;high;hybrid;hv_isolation;single;10237306
+MITSUBISHI;B1137;Park position switch of the keyless system;;;-;low;body;;single;10161376
 MITSUBISHI;B1479;Airbag control unit backup capacitor voltage;;too low;-;high;airbag;airbag;single;10148753
+MITSUBISHI;B1527;Driver seat belt buckle switch;;open;-;high;airbag;airbag;single;10194160
+MITSUBISHI;B1528;Driver seat belt buckle switch;;shorted;-;high;airbag;airbag;single;10194160
+MITSUBISHI;B1556;Driver seat slide position sensor;;fault;-;medium;airbag;airbag;single;10194160
+MITSUBISHI;B1558;Fault stored in the OCM control unit;;;-;medium;airbag;airbag;single;10194160
+MITSUBISHI;B1631;Driver knee airbag squib circuit;;shorted;-;high;airbag;airbag;single;10162637
+MITSUBISHI;B1762;Standby current fuse;;not fully seated;-;low;body;;single;10091473
+MITSUBISHI;B1B8C;Driver seat slide position sensor;;performance;-;medium;airbag;airbag;single;10194160
+MITSUBISHI;B1B8D;Driver seat slide position sensor;;open;-;medium;airbag;airbag;single;10194160
 MITSUBISHI;B1B8E;Driver seat position sensor;;shorted;-;medium;airbag;airbag;single;10194160
 MITSUBISHI;C1753;Front radar view blocked;;;-;low;chassis;;single;10174062
+MITSUBISHI;C1911;Tire pressure sensor ID reception;;no signal;-;low;chassis;;confirmed;10141422,10159635
+MITSUBISHI;C1921;Tire pressure sensor ID reception;;no signal;-;low;chassis;;confirmed;10141422,10159635
+MITSUBISHI;C1931;Tire pressure sensor ID reception;;no signal;-;low;chassis;;confirmed;10141422,10159635
+MITSUBISHI;C1941;Tire pressure sensor ID reception;;no signal;-;low;chassis;;confirmed;10141422,10159635
+MITSUBISHI;P101B;DC quick charging contactor positive;;welded;-;high;hybrid;hybrid_system;single;10145185
+MITSUBISHI;P101C;DC quick charging contactor negative;;welded;-;high;hybrid;hybrid_system;single;10145185
+MITSUBISHI;P1235;Boost pressure sensor and mass air flow sensor do not agree;;;-;medium;intake;;single;10173900
+MITSUBISHI;P1241;Actual engine torque above the permitted torque;;;-;medium;engine;;single;10174064
 MITSUBISHI;P1A15;High voltage system;;fault;-;high;hybrid;hybrid_system;confirmed;10170685,10056641,10058387,10170069
 MITSUBISHI;P1A16;High voltage system;;fault;-;high;hybrid;hybrid_system;single;10170685
 MITSUBISHI;P1A17;High voltage system;;fault;-;high;hybrid;hybrid_system;single;10170685
-MITSUBISHI;P1A26;Hybrid/EV discharge system fault;;;-;high;hybrid;hybrid_system;single;10170685
-MITSUBISHI;P1AF2;Hybrid/EV discharge system fault;;;-;high;hybrid;hybrid_system;single;10170685
+MITSUBISHI;P1A26;Discharge command for the motor control unit capacitor not withdrawn in time;;;-;high;hybrid;hybrid_system;single;10170685
+MITSUBISHI;P1AF2;Feedback on the discharge command for the motor control unit capacitor;;fault;-;high;hybrid;hybrid_system;single;10170685
 MITSUBISHI;U214E;Instrument panel control module;;Lost communication;:;low;network;lost_comm;single;11010054
+MITSUBISHI;U215B;Power distribution module (IPDM);;Lost communication;:;low;network;lost_comm;single;11010054
 VOLVO;B109A;Alarm siren;;;-;low;body;;confirmed;11020539,11020569
 VOLVO;B1247;Left turn signal;;;-;low;body;;single;11006566,11014119
 VOLVO;B1248;Left turn signal;;;-;low;body;;single;11006566,11014119
@@ -4353,7 +4396,7 @@ PORSCHE;B177A;HVAC front right centre vent motor - vertical;;;-;low;climate;;sin
 PORSCHE;B177B;HVAC rear left centre vent motor - horizontal;;;-;low;climate;;single;11033602
 PORSCHE;B177C;HVAC rear left centre vent motor - vertical;;;-;low;climate;;single;11033602
 PORSCHE;B177D;HVAC rear right centre vent motor - vertical;;;-;low;climate;;single;11033602
-PORSCHE;B184C;Vehicle diagnosis protection unlocked;;;-;info;body;;single;10245118
+PORSCHE;B184C;Vehicle diagnosis protection unlocked;;;-;info;body;;confirmed;10245118,11028504
 PORSCHE;B18D7;HVAC front right centre vent motor - horizontal;;;-;low;climate;;single;11033602
 PORSCHE;B18D8;HVAC right door window vent motor - vertical;;;-;low;climate;;single;11033602
 PORSCHE;B18D9;HVAC right door window vent motor - horizontal;;;-;low;climate;;single;11033602
@@ -4381,6 +4424,7 @@ PORSCHE;C12D5;Driver assistance control module;;;-;low;chassis;;confirmed;110167
 PORSCHE;C12EF;Newly installed control unit detected;;;-;low;chassis;;single;11016730,11017933
 PORSCHE;C1337;Stability control forced on;;;-;low;chassis;;single;11037800
 PORSCHE;C1365;Front axle lift height measurement;;fault;-;low;chassis;;single;10242104
+PORSCHE;C140D;Vehicle protection active (normal after a workshop diagnosis);;;-;info;chassis;;single;11028504
 PORSCHE;C1445;Right rear wheel steering motor;;;-;medium;steering;;single;11017832
 PORSCHE;P1023;Fuel rail pressure;;;-;medium;fuel;fuel_pressure;single;10116407
 PORSCHE;P1026;Fuel rail pressure;;;-;medium;fuel;fuel_pressure;single;10116407
@@ -4391,16 +4435,50 @@ PORSCHE;P1388;Engine control module;;internal fault;-;medium;engine;ecu_internal
 PORSCHE;P1486;EVAP system leak detection pump;;;-;low;evap;evap_valve;single;10033004,10033005
 PORSCHE;P1530;Time information missing on the data bus;;;-;low;network;;single;10237466,11008628
 PORSCHE;P168D;Engine oil pressure switch;;implausible signal;-;high;lubrication;oil_pressure;single;10243629
+PORSCHE;P1715;Transmission control module;;internal fault;-;medium;transmission;trans_general;single;10120619
+PORSCHE;P172D;Transmission temperature sensor;;rate of change not plausible;-;medium;transmission;trans_temp;single;10120619
+PORSCHE;P1731;Shift rod distance sensor;;outside the valid range;-;high;transmission;trans_sensor;single;10120619
+PORSCHE;P1734;Shift rod distance sensor;;outside the valid range;-;high;transmission;trans_sensor;single;10120619
+PORSCHE;P1743;Clutch %1 input shaft speed sensor;1;implausible signal;-;high;transmission;trans_sensor;single;10120619
+PORSCHE;P1744;Clutch %1 input shaft speed sensor;2;implausible signal;-;high;transmission;trans_sensor;single;10120619
+PORSCHE;P1745;Transmission input shaft;;overspeed;-;high;transmission;trans_general;single;10120619
+PORSCHE;P1749;Transmission control module coding;;invalid;-;medium;transmission;trans_general;single;10120619
+PORSCHE;P174B;Transmission control module;;swap detected;-;medium;transmission;trans_general;single;10120619
+PORSCHE;P174C;Data file does not match the transmission control module software;;;-;medium;transmission;trans_general;single;10120619
+PORSCHE;P174E;Transmission control module memory content at start;;not plausible;-;medium;transmission;trans_general;single;10120619
 PORSCHE;P1767;Transmission hydraulic multiplexer;;;-;medium;transmission;trans_general;single;10109280
 PORSCHE;P1772;Gear valve %1 stuck under pressure;2;;-;high;transmission;trans_solenoid;single;10109303
 PORSCHE;P1775;Transmission protection function not possible;;;-;medium;transmission;trans_general;single;11030907,11034782
+PORSCHE;P1779;Gear cannot be disengaged, synchronisation fault;;;-;high;transmission;trans_general;single;10120619
+PORSCHE;P177A;Gear cannot be disengaged, synchronisation fault;;;-;high;transmission;trans_general;single;10120619
+PORSCHE;P177F;Gear cannot be disengaged, synchronisation fault;;;-;high;transmission;trans_general;single;10120619
+PORSCHE;P17B1;Clutch activation pressure;;not plausible;-;high;transmission;trans_general;single;10120619
+PORSCHE;P17B2;Clutch activation pressure;;not plausible;-;high;transmission;trans_general;single;10120619
+PORSCHE;P17B3;Clutch valve pressure after quick filling;;stays too high;-;high;transmission;trans_solenoid;single;10120619
+PORSCHE;P17B4;Clutch valve pressure after quick filling;;stays too high;-;high;transmission;trans_solenoid;single;10120619
+PORSCHE;P17BB;Clutch cannot be opened;;;-;high;transmission;trans_general;single;10120619
+PORSCHE;P17BE;Clutch cannot be opened;;;-;high;transmission;trans_general;single;10120619
 PORSCHE;P17CF;Excessive clutch %1 slippage;1;;-;high;transmission;trans_ratio;single;11035909
 PORSCHE;P17D0;Excessive clutch %1 slippage;2;;-;high;transmission;trans_ratio;single;11035909
 PORSCHE;P17D4;Clutch valve in sub-gearbox %1;1;mechanical fault;-;high;transmission;trans_solenoid;single;10207223,10219378
 PORSCHE;P17D5;Clutch valve in sub-gearbox %1;2;mechanical fault;-;high;transmission;trans_solenoid;single;10207223,10219378
+PORSCHE;P17E0;Hydraulic emergency hold function cannot be cancelled;;;-;high;transmission;trans_general;single;10120619
+PORSCHE;P17F0;Transmission;;over temperature;-;high;transmission;trans_temp;single;10120619
+PORSCHE;P17F1;Transmission;;over temperature;-;high;transmission;trans_temp;single;10120619
+PORSCHE;P17F2;Transmission;;over temperature;-;high;transmission;trans_temp;single;10120619
 PORSCHE;P1849;Transmission running in substitute mode;;;-;medium;transmission;trans_general;single;11030907,11034782
+PORSCHE;P186F;Transmission control module data for synchronisation, shift rods, clutches and hydraulics;;internal fault;-;medium;transmission;trans_general;single;10120619
+PORSCHE;P1872;Transmission control module data for synchronisation, shift rods, clutches and hydraulics;;internal fault;-;medium;transmission;trans_general;single;10120619
+PORSCHE;P1897;Transmission control module software monitoring;;internal fault;-;medium;transmission;trans_general;single;10120619
+PORSCHE;P189A;Transmission control module software monitoring;;internal fault;-;medium;transmission;trans_general;single;10120619
+PORSCHE;P189C;Transmission control module software monitoring;;internal fault;-;medium;transmission;trans_general;single;10120619
+PORSCHE;P189D;Transmission control module software monitoring;;internal fault;-;medium;transmission;trans_general;single;10120619
+PORSCHE;P18A0;Transmission control module software monitoring;;internal fault;-;medium;transmission;trans_general;single;10120619
+PORSCHE;P18B4;Transmission control module software monitoring;;internal fault;-;medium;transmission;trans_general;single;10120619
+PORSCHE;P18B5;Transmission control module software monitoring;;internal fault;-;medium;transmission;trans_general;single;10120619
 PORSCHE;P18CA;Parking lock button;;circuit;-;medium;transmission;trans_general;single;11032272,11033369
 PORSCHE;P18CB;Parking lock button;;implausible signal;-;medium;transmission;trans_general;single;11032272,11033369
+PORSCHE;P18D0;Clutch data file;;not plausible;-;medium;transmission;trans_general;single;10120619
 PORSCHE;P1B02;%1 volt lithium battery;12;;-;medium;charging;;single;10186492
 PORSCHE;P1BF6;Engine compartment fan %1;1;implausible signal;-;low;cooling;fan;single;10227352
 PORSCHE;P1BF7;Engine compartment fan %1;2;implausible signal;-;low;cooling;fan;single;10227352
@@ -4415,6 +4493,7 @@ PORSCHE;P301E;Exhaust flap actuator bank %1;2;stuck;-;low;exhaust;;single;110240
 PORSCHE;P310B;Low pressure fuel system pressure;;implausible signal;-;medium;fuel;fuel_pressure;confirmed;10248184,10249870,11005707
 PORSCHE;P31D2;Charge port temperature;;too high;-;medium;hybrid;;single;10207249,10217261
 PORSCHE;P31EF;Battery charger energy difference between the phases;;too high;-;medium;hybrid;;single;11005687,11021623
+PORSCHE;P32B3;High voltage converter current sensor %1;2;overcurrent;-;high;hybrid;hybrid_system;single;11026392
 PORSCHE;U1101;Component protection active;;;-;low;network;;single;10183505
 PORSCHE;U1105;Control unit still in factory or transport mode;;;-;low;network;;single;10119310
 PORSCHE;U1121;Data bus message missing;;;-;low;network;;confirmed;10208625,10208632,11024166
@@ -4424,6 +4503,7 @@ PORSCHE;U1250;Front blower motor;;Lost communication;:;low;network;;single;11030
 PORSCHE;U131E;Front axle lift control unit;;Lost communication;:;low;network;;single;11024166
 PORSCHE;U1405;Ignition switch on/start position;;implausible signal;-;low;network;;single;11032414
 PORSCHE;U14B7;Driver door control module;;Invalid data received;:;low;network;;single;11030881
+PORSCHE;U17A0;Gateway access protection for diagnosis switched off (normal after a workshop diagnosis);;;-;info;network;;single;11028504
 JLR;B1063;Rear seat control module;;;-;low;body;;single;10101326
 JLR;B10F3;Left position lamp;;;-;low;body;;single;10162299
 JLR;B10F4;Right position lamp;;;-;low;body;;single;10162299
@@ -4581,6 +4661,8 @@ SAAB;P1663;Turbocharger/supercharger boost control %1;A;circuit high;-;medium;tu
 SAAB;P1670;Throttle limp-home solenoid relay;;circuit low;-;high;throttle;;single;GM-2006FILE7
 SAAB;P1671;Throttle limp-home solenoid relay;;circuit high;-;high;throttle;;single;GM-2006FILE7
 SAAB;P1680;Engine control module;;internal fault;-;high;engine;ecu_internal;single;GM-2006FILE18
+SAAB;P1701;Neutral control, neutral condition;;;-;medium;transmission;;single;GM-2006TRANS3A
+SAAB;P1704;Neutral control, C1 clutch control;;;-;medium;transmission;;single;GM-2006TRANS3A
 SAAB;P1820;Accelerator pedal position message;;implausible signal;-;medium;transmission;invalid_data;single;GM-2006TRANS18
 SAAB;P1895;Engine torque signal;;implausible signal;-;medium;transmission;;single;GM-2006TRANS18
 ISUZU;P1271;Accelerator pedal position sensor;;;-;high;throttle;pedal;single;622229

@@ -17,7 +17,9 @@
 #           7470869a2db574ad1fab962a3cae4f22e6cf1385 (MIT)
 #   ISO     ISO 15765-4: physical OBD requests 7E0 to 7E7, answers plus 8
 # Left out, because the source does not say clearly which unit it is:
-# 7C0 (fuel level only).
+# 7C0 (fuel level only). Left out as well: 750 with sub-address 2A (tyre pressure
+# of BRZ, WRX, Tribeca and Solterra), which needs a sub-address this table has no
+# column for.
 # Caruspex has not tried any of these on a car.
 family,kind,request,response,bits,name_de,name_en,note
 SUBARU,engine,7E0,7E8,11,Motorsteuerung,Engine control,opendbc; OBDb 2007 to 2026

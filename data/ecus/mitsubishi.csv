@@ -30,7 +30,9 @@ MITSUBISHI,brakes,18DA2DF1,18DAF12D,29,Bremsen und ABS,Brakes and ABS,Outlander 
 MITSUBISHI,steering,796,797,11,Lenkhilfe (EPS),Power steering (EPS),Outlander PHEV; OBDb
 MITSUBISHI,instruments,6A0,514,11,Kombiinstrument,Instrument cluster,OBDb 2011 to 2021
 MITSUBISHI,instruments,743,763,11,Kombiinstrument,Instrument cluster,Outlander from 2022; OBDb 2023 to 2025
+MITSUBISHI,instruments,782,783,11,Kombiinstrument,Instrument cluster,i-MiEV; OVMS
 MITSUBISHI,climate,688,511,11,Klimaanlage,Climate control,OBDb 2011 to 2021
+MITSUBISHI,climate,771,772,11,Klimaanlage,Climate control,i-MiEV; OVMS
 MITSUBISHI,climate,724,725,11,Klimakompressor,A/C compressor,Outlander PHEV; OBDb
 MITSUBISHI,battery,761,762,11,Hochvoltbatterie,High voltage battery,Outlander PHEV and i-MiEV; OVMS; OBDb
 MITSUBISHI,charger,765,766,11,Ladegerät,Charger,Outlander PHEV and i-MiEV; OVMS; OBDb
