@@ -296,6 +296,17 @@ pub fn listen_pack_cars(name: &str) -> Vec<(&'static str, &'static str, i32, i32
         .collect()
 }
 
+/// The brand of the cars a pack is for, empty when the pack names none.
+pub fn pack_brand(name: &str) -> String {
+    match obdb_pack(name) {
+        Some(pack) => pack.make.clone(),
+        None => listen_pack_cars(name)
+            .first()
+            .map(|car| car.0.to_string())
+            .unwrap_or_default(),
+    }
+}
+
 /// The packs that fit a car, from the brand and model name of the catalog
 /// ("Hyundai", "Kona"). The demo pack is never in it; the caller knows the
 /// demo car by its VIN. The packs that name their cars are not in it either,

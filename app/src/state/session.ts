@@ -11,6 +11,7 @@ import type {
   HealthFindingRow,
   J1939IdRow,
   J1939UnitRow,
+  LeftOutRow,
   LiveRow,
   MonitorRow,
   ReportFinding,
@@ -18,6 +19,7 @@ import type {
   UdsEcuRow,
 } from "../api";
 import { DEFAULT_SETTINGS } from "../api";
+import { confirm } from "../components/Modal";
 import { toast } from "../components/Toast";
 import { t, tn } from "../i18n";
 import { FrameNotifier } from "../lib/frames";
@@ -95,6 +97,9 @@ export interface SessionState {
   // Units an earlier scan found on another bus of the same connection (the
   // MS-CAN or SW-CAN of an OBDLink), for the X-ray view.
   udsOtherBuses: UdsEcuRow[];
+  // Units the last scan did not ask because that can set off the alarm, and
+  // that the user has not asked since.
+  udsLeftOut: LeftOutRow[];
 }
 
 const initial: SessionState = {
@@ -133,6 +138,7 @@ const initial: SessionState = {
   servicesDue: 0,
   udsEcus: [],
   udsOtherBuses: [],
+  udsLeftOut: [],
 };
 
 export const session = createStore<SessionState>(initial);
@@ -325,7 +331,15 @@ function resetVehicle(): Partial<SessionState> {
     healthFindings: [],
     udsEcus: [],
     udsOtherBuses: [],
+    udsLeftOut: [],
   };
+}
+
+// Said once per connection, as soon as the car is known: reading a car of
+// this brand can set off its alarm. Nothing for most brands.
+async function sayAlarmNotice(brand: string): Promise<void> {
+  const text = await call("alarm_notice", { brand }).catch(() => "");
+  if (text) await confirm({ title: t(MW, "Vor dem Auslesen"), text, confirm: t(MW, "Verstanden"), icon: "alert" });
 }
 
 async function onVin(vin: string): Promise<void> {
@@ -333,6 +347,7 @@ async function onVin(vin: string): Promise<void> {
   const car = await identifyVin(vin);
   if (session.get().vin !== vin) return;
   session.set({ identity: car });
+  void sayAlarmNotice(car.brand);
   if (car.known) toast(t(MW, "Erkannt: %1", car.title), "success");
   touchCar(vin, car.title, car.subtitle, car.body);
   rememberConnection(vin, session.get().route, session.get().adapter);
@@ -423,11 +438,11 @@ export function startSession(): void {
   on("monitor_results", ({ rows }) => session.set({ monitors: rows }));
   // A scan of another bus (MS-CAN, SW-CAN of an OBDLink) keeps the units
   // found on the others for the X-ray view.
-  on("uds_scan_started", ({ bus }) =>
+  on("uds_scan_started", ({ bus, leftOut }) =>
     session.set((s) => {
       const scanned = bus ?? "hs";
       const kept = [...s.udsOtherBuses, ...s.udsEcus].filter((e) => (e.bus ?? "hs") !== scanned);
-      return { udsEcus: [], udsOtherBuses: kept };
+      return { udsEcus: [], udsOtherBuses: kept, udsLeftOut: leftOut ?? [] };
     }),
   );
   on("uds_ecu_result", ({ row }) =>
@@ -435,6 +450,9 @@ export function startSession(): void {
       const list = s.udsEcus.filter((e) => !(e.request === row.request && e.response === row.response));
       return { udsEcus: [...list, row] };
     }),
+  );
+  on("uds_left_out_result", ({ request }) =>
+    session.set((s) => ({ udsLeftOut: s.udsLeftOut.filter((u) => u.request !== request) })),
   );
   on("supported_pids", ({ pids }) => session.set({ supportedPids: pids }));
 

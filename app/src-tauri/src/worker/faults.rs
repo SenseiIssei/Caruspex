@@ -105,7 +105,7 @@ impl Worker {
             return;
         }
         self.busy(true);
-        let vin = self.with_obd(|o| o.read_vin());
+        let vin = self.read_car_vin();
         // All freeze frames; the first one also goes out the old way for the
         // pages that only know a single frame.
         let frames: Vec<FreezeFrameRow> = self

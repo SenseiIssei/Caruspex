@@ -84,7 +84,7 @@ export async function collectReportState(): Promise<ReportState> {
 // of all control units.
 export function collectReportExtras(): ReportExtras {
   const s = session.get();
-  return { score: s.score, scoreCaption: s.scoreCaption, findings: reportFindings(), ecus: s.udsEcus };
+  return { score: s.score, scoreCaption: s.scoreCaption, findings: reportFindings(), ecus: s.udsEcus, leftOut: s.udsLeftOut };
 }
 
 // QString::toHtmlEscaped
@@ -190,11 +190,15 @@ export function reportHtml(state: ReportState, extras: ReportExtras): string {
   }
 
   // All control units over UDS
-  if (extras.ecus.length > 0) {
+  const leftOut = extras.leftOut ?? [];
+  if (extras.ecus.length > 0 || leftOut.length > 0) {
     h += `<h2>${esc(tr("Alle Steuergeräte"))}</h2><table><tr><th>${esc(tr("Steuergerät"))}</th><th>${esc(tr("Teilenummer"))}</th><th>${esc(tr("Fehler"))}</th></tr>`;
     for (const e of extras.ecus) {
       const codes = e.dtcs.map((d) => `<span class='code'>${esc(d.code)}</span> ${esc(d.text)}`);
       h += `<tr><td>${esc(e.name)}</td><td class='muted'>${esc(e.partNumber)}</td><td>${codes.length === 0 ? esc(tr("keine")) : codes.join("<br/>")}</td></tr>`;
+    }
+    for (const u of leftOut) {
+      h += `<tr><td>${esc(u.name)}</td><td></td><td>${esc(tr("nicht abgefragt, das kann die Alarmanlage auslösen"))}</td></tr>`;
     }
     h += "</table>";
   }

@@ -417,3 +417,8 @@ pub static ECU_ROWS: &[EcuRow] = &[
     EcuRow { family: "MAXUS", request: 0x7E3, response: 0x7EB, extended29: false, extended_address: -1, kind: K::Hybrid, name: Text::new("Fahrzeugsteuerung (VCU)", "Vehicle control (VCU)") },  // eDeliver 3 and eUniq 5; OVMS
     EcuRow { family: "MAXUS", request: 0x700, response: 0x780, extended29: false, extended_address: -1, kind: K::Other, name: Text::new("Reifendruckkontrolle", "Tyre pressure monitoring") },  // eUniq 6; OVMS
 ];
+
+/// The units whose `alarm` column says yes: family and request id.
+pub static ALARM_UNITS: &[(&str, u32)] = &[
+    ("MG", 0x740),
+];

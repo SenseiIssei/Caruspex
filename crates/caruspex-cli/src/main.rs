@@ -270,7 +270,7 @@ fn run(argv: &[String]) -> i32 {
     }
 
     let mut uds_list = Vec::new();
-    if command == "uds" && !opt.uds_ids.is_empty() {
+    if (command == "uds" || command == "custom") && !opt.uds_ids.is_empty() {
         // Without --ids the list is chosen after connecting, by the VIN.
         match commands::parse_uds_ids(&opt.uds_ids) {
             Ok(list) => uds_list = list,
@@ -287,7 +287,14 @@ fn run(argv: &[String]) -> i32 {
     }
     if command == "custom" {
         match commands::load_custom_pids(&opt.pack, &opt.csv_path, opt.demo) {
-            Ok(c) => custom = Some(c),
+            Ok((mut pids, title, warnings)) => {
+                let left_out = if opt.csv_path.is_empty() {
+                    commands::leave_out_alarm_values(&mut pids, &opt.pack, &uds_list)
+                } else {
+                    Vec::new()
+                };
+                custom = Some((pids, title, warnings, left_out));
+            }
             Err((error, warnings)) => {
                 for w in &warnings {
                     say_err(&format!("{w}\n"));
@@ -419,8 +426,8 @@ fn run(argv: &[String]) -> i32 {
         "info" => commands::info(&mut elm),
         "uds" => commands::uds(&mut elm, uds_list, as_json),
         "custom" => {
-            let (pids, title, warnings) = custom.unwrap_or_default();
-            commands::custom(&mut elm, &pids, &title, &warnings, as_json)
+            let (pids, title, warnings, left_out) = custom.unwrap_or_default();
+            commands::custom(&mut elm, &pids, &title, &warnings, &left_out, as_json)
         }
         "ecus" => commands::ecus(&mut elm),
         "report" => {

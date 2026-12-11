@@ -20,11 +20,12 @@ mod read;
 mod uds;
 
 pub use adapter::{ecus, info, probe};
-pub use custom::{custom, list_obdb_packs, load_custom_pids, obdb_query};
+pub use custom::{custom, leave_out_alarm_values, list_obdb_packs, load_custom_pids, obdb_query};
 pub use health::health;
 pub(crate) use health::{HealthRun, run_health};
 pub use kkl::{kkl, kkl_check, tp20};
 pub use read::{freeze, read, vin};
+pub(crate) use uds::say_alarm_notice;
 pub use uds::{parse_uds_ids, uds};
 
 /// `printf("%.Nf")` for the rounding the C library does.

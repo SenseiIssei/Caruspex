@@ -7,7 +7,7 @@ import { Icon } from "../../components/Icon";
 import { Button, Card, Select, type Option } from "../../components/ui";
 import { localeNumber, t, translator } from "../../i18n";
 import { navigate } from "../../shell/nav";
-import type { SessionState } from "../../state/session";
+import { useSession, type SessionState } from "../../state/session";
 import { HEAVY_KINDS, heavySpec, type HeavyKind } from "../../xray/heavy";
 import type { CarLayout } from "../../xray/layout";
 import { MOTO_STYLES, motoSpec, type MotoStyle } from "../../xray/moto";
@@ -201,6 +201,7 @@ export function XrayEcuCard({
   pickRef: RefObject<(id: string | null) => void>;
   udsEcus: SessionState["udsEcus"];
 }) {
+  const leftOut = useSession((s) => s.udsLeftOut);
   return (
     <Card className="xray-ecus" title={t("caruspex::MainWindow", "Alle Steuergeräte")} icon="cpu">
       {scanning ? (
@@ -225,7 +226,12 @@ export function XrayEcuCard({
       ) : (
         <div className="hint">{connected ? tr("Noch nicht gesucht. Steuergeräte suchen zeigt jedes Gerät an seinem Platz.") : tr("Nach dem Verbinden erscheinen hier die Steuergeräte.")}</div>
       )}
-      {udsEcus.length > 0 ? (
+      {leftOut.map((u) => (
+        <div className="hint wrap" key={u.request}>
+          {t("caruspex::EcuPage", "Nicht abgefragt: %1 (%2)", u.name, u.request.toString(16).toUpperCase())}
+        </div>
+      ))}
+      {udsEcus.length > 0 || leftOut.length > 0 ? (
         <Button small icon="chevron-right" onClick={() => navigate("ecus")}>
           {t("caruspex::MainWindow", "Alle Steuergeräte")}
         </Button>

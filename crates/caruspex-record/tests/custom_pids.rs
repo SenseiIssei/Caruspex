@@ -1071,3 +1071,39 @@ fn opendbc_packs_listen_for_their_cars() {
     assert_eq!(x.request, "CAN257");
     assert!(approx(decode(&x, &[0, 0x60, 0x6D, 0, 0, 0, 0, 0]), 100.0));
 }
+
+/// The used car check and the battery page read our own packs by themselves,
+/// so none of them may ask a unit that can set off the alarm of its car.
+#[test]
+fn no_built_in_pack_asks_a_unit_that_can_set_off_the_alarm() {
+    use caruspex_data::dtc::brand_family;
+    use caruspex_data::ecu_addresses::alarm_units;
+    let mut mg = 0;
+    for pack in caruspex_record::pack_names() {
+        let units = alarm_units(&brand_family(&caruspex_record::pack_brand(pack)));
+        mg += units.len();
+        for pid in caruspex_record::pack_pids(pack) {
+            assert!(!pid.asks_one_of(&units), "{pack} {}", pid.name);
+        }
+    }
+    assert!(mg >= 2, "the packs of MG4 and MG5 are looked at");
+}
+
+/// A value asks a unit at its own address, or at the broadcast address when
+/// only that unit's answer is taken.
+#[test]
+fn a_value_knows_the_unit_it_asks() {
+    let units = caruspex_data::ecu_addresses::alarm_units("MG");
+    let pid = |header: &str, response: &str| caruspex_record::CustomPid {
+        header: header.to_string(),
+        response: response.to_string(),
+        ..Default::default()
+    };
+    assert!(pid("740", "").asks_one_of(&units));
+    assert!(pid("740", "748").asks_one_of(&units));
+    assert!(pid("7DF", "748").asks_one_of(&units));
+    assert!(!pid("7DF", "7ED").asks_one_of(&units));
+    assert!(!pid("7E5", "").asks_one_of(&units));
+    assert!(!pid("", "").asks_one_of(&units));
+    assert!(!pid("740", "748").asks_one_of(&[]));
+}

@@ -112,6 +112,8 @@ impl Worker {
         self.watch_link();
         self.batch_refused.clear();
         self.uds_bus = StnBus::HighSpeed;
+        self.car_family = None;
+        self.left_out.clear();
         // The extra CAN buses an OBDLink can switch to ("ms", "sw"), for the
         // control unit page.
         let stn_buses: Vec<&str> = self.elm.stn_extra_buses().iter().map(|b| b.key()).collect();

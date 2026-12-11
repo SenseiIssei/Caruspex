@@ -12,21 +12,28 @@
 #           real car in the test cases there. Only the address is taken, as a
 #           fact.
 #   ISO     ISO 15765-4: physical OBD requests 7E0 to 7E7, answers plus 8
+# The alarm column: the OVMS manual of these cars
+# (vehicle_mgev/docs/index.rst at commit
+# 0d4f8b941f2ac6346b23a9c704b12faff82053dd, MIT) says of the ZS EV for the UK
+# and Europe that the horn can go off when the body control unit is polled.
+# That is the unit marked here. A second case there is not tied to one unit:
+# on MG4 and MG5 the alarm can go off when the car is polled while it is
+# locked and charging. The notice for MG covers both.
 # Left out, because the source does not say clearly which unit it is:
 # 7E2 (voltage only).
 # Caruspex has not tried any of these on a car.
-family,kind,request,response,bits,name_de,name_en,note
-MG,engine,7E0,7E8,11,Motorsteuerung,Engine control,ISO; OBDb 2020 to 2026
-MG,gearbox,7E1,7E9,11,Getriebesteuerung,Transmission control,OBDb 2025
-MG,instruments,760,768,11,Kombiinstrument,Instrument cluster,OVMS; OBDb 2020 to 2024
-MG,gateway,710,718,11,Gateway,Gateway,OVMS; OBDb 2020 to 2027
-MG,body,740,748,11,Bordnetzsteuergerät (BCM),Body control (BCM),OVMS; OBDb 2021 to 2023
-MG,body,745,74D,11,Schlüsselloser Zugang,Keyless entry,OVMS; OBDb 2021 to 2023
-MG,climate,750,758,11,Klimaanlage,Climate control,OVMS; OBDb 2021 to 2023
-MG,battery,781,789,11,Hochvoltbatterie,High voltage battery,first ZS EV; OVMS; OBDb 2020
-MG,battery,7E5,7ED,11,Hochvoltbatterie,High voltage battery,newer electric and hybrid cars; OVMS; OBDb 2021 to 2027
-MG,charger,7E4,7EC,11,Ladesteuerung,Charge control,OVMS; OBDb 2022 to 2024
-MG,charger,784,78C,11,Ladekommunikation (EVCC),Charging communication (EVCC),MG5 2020 to 2023; OVMS at commit 0d4f8b941f2ac6346b23a9c704b12faff82053dd
-MG,charger,785,78D,11,Gleichspannungswandler,DC/DC converter,OVMS; OBDb
-MG,hybrid,7E3,7EB,11,Fahrzeugsteuerung (VCU),Vehicle control (VCU),OVMS; OBDb 2020 to 2024
-MG,other,724,72C,11,Reifendruckkontrolle,Tyre pressure monitoring,OVMS; OBDb 2020 to 2024
+family,kind,request,response,bits,name_de,name_en,note,alarm
+MG,engine,7E0,7E8,11,Motorsteuerung,Engine control,ISO; OBDb 2020 to 2026,
+MG,gearbox,7E1,7E9,11,Getriebesteuerung,Transmission control,OBDb 2025,
+MG,instruments,760,768,11,Kombiinstrument,Instrument cluster,OVMS; OBDb 2020 to 2024,
+MG,gateway,710,718,11,Gateway,Gateway,OVMS; OBDb 2020 to 2027,
+MG,body,740,748,11,Bordnetzsteuergerät (BCM),Body control (BCM),OVMS; OBDb 2021 to 2023,yes
+MG,body,745,74D,11,Schlüsselloser Zugang,Keyless entry,OVMS; OBDb 2021 to 2023,
+MG,climate,750,758,11,Klimaanlage,Climate control,OVMS; OBDb 2021 to 2023,
+MG,battery,781,789,11,Hochvoltbatterie,High voltage battery,first ZS EV; OVMS; OBDb 2020,
+MG,battery,7E5,7ED,11,Hochvoltbatterie,High voltage battery,newer electric and hybrid cars; OVMS; OBDb 2021 to 2027,
+MG,charger,7E4,7EC,11,Ladesteuerung,Charge control,OVMS; OBDb 2022 to 2024,
+MG,charger,784,78C,11,Ladekommunikation (EVCC),Charging communication (EVCC),MG5 2020 to 2023; OVMS at commit 0d4f8b941f2ac6346b23a9c704b12faff82053dd,
+MG,charger,785,78D,11,Gleichspannungswandler,DC/DC converter,OVMS; OBDb,
+MG,hybrid,7E3,7EB,11,Fahrzeugsteuerung (VCU),Vehicle control (VCU),OVMS; OBDb 2020 to 2024,
+MG,other,724,72C,11,Reifendruckkontrolle,Tyre pressure monitoring,OVMS; OBDb 2020 to 2024,

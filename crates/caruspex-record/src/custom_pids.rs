@@ -49,6 +49,7 @@
 //! 11-bit id) and a DBC signal as equation, "DBC:start|len@order+(factor,offset)"
 //! with an optional multiplexer " mN@s|l". They are listened for, not asked.
 
+use caruspex_data::ecu_addresses::EcuDefinition;
 use caruspex_data::pids::PidCategory;
 use caruspex_i18n::l;
 
@@ -134,6 +135,17 @@ pub struct CustomPid {
     pub address_bytes: Option<AddressBytes>,
     /// The results that mean the car has no value here.
     pub no_value: NoValue,
+}
+
+impl CustomPid {
+    /// Whether reading this value asks one of these control units: by its own
+    /// address, or at the broadcast address with only its answer taken.
+    pub fn asks_one_of(&self, units: &[EcuDefinition]) -> bool {
+        let id = |text: &str| u32::from_str_radix(text, 16).ok();
+        units.iter().any(|unit| {
+            id(&self.header) == Some(unit.request) || id(&self.response) == Some(unit.response)
+        })
+    }
 }
 
 impl Default for CustomPid {

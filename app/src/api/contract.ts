@@ -38,6 +38,7 @@ import type {
   J1939ValueRow,
   J2534DeviceRow,
   KklEcuInfo,
+  LeftOutRow,
   KklSavedReport,
   KklTestReport,
   KklTestStep,
@@ -214,6 +215,8 @@ export interface Commands {
   // number of units in the list.
   ecu_families: Cmd<None, BrandFamily[]>;
   scan_uds: Cmd<{ family: string }, void>;
+  // Asks one unit the last scan left out (uds_scan_started, leftOut).
+  ask_left_out_unit: Cmd<{ request: number }, void>;
   clear_uds_ecu: Cmd<{ request: number; response: number; extended29: boolean; name: string }, void>;
 
   // --- K-line (KWP1281 / KWP2000 over a KKL cable) ------------------------------
@@ -258,6 +261,8 @@ export interface Commands {
   brand_families: Cmd<None, BrandFamily[]>;
   // Family key of a brand ("Skoda" -> "VAG"), empty if none.
   brand_family: Cmd<{ brand: string }, string>;
+  // What to say once before a car of this brand is read, "" for most.
+  alarm_notice: Cmd<{ brand: string }, string>;
   pid_table: Cmd<None, PidInfo[]>;
   default_live_pids: Cmd<None, number[]>;
   pid_packs: Cmd<None, PidPackInfo[]>;
@@ -350,7 +355,8 @@ export interface Events {
   custom_read: { ok: number; failed: number; firstError: string };
   custom_imported: { rows: CustomRow[]; errors: string[] };
   freeze_frames: { frames: FreezeFrameRow[] };
-  uds_scan_started: { total: number; generic: boolean; bus?: string };
+  uds_scan_started: { total: number; generic: boolean; bus?: string; leftOut?: LeftOutRow[] };
+  uds_left_out_result: { request: number; name: string; present: boolean };
   // request and kind of the unit being asked right now.
   uds_scan_progress: { name: string; index: number; total: number; request: number; kind: EcuKind };
   uds_ecu_result: { row: UdsEcuRow };

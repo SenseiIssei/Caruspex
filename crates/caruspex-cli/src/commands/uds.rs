@@ -2,7 +2,8 @@
 
 use caruspex_data::dtc::{brand_family, brand_family_label};
 use caruspex_data::ecu_addresses::{
-    EcuDefinition, EcuKind, ecu_definitions, ecu_from_ids, is_partial_list,
+    EcuDefinition, EcuKind, alarm_notice, ecu_definitions, ecu_from_ids, is_partial_list,
+    leave_out_alarm_units,
 };
 use caruspex_link::Elm327;
 use caruspex_link::timing::now_ms;
@@ -122,7 +123,20 @@ fn dtc_status_text(d: &UdsDtc) -> String {
     words.join(", ")
 }
 
-fn command_uds(elm: &mut Elm327, list: &[EcuDefinition], as_json: bool) -> i32 {
+/// Says once, before a car is read, that its alarm can go off. On stderr, so
+/// it is seen with --json too.
+pub(crate) fn say_alarm_notice(family: &str) {
+    if let Some(notice) = alarm_notice(family) {
+        say_err(&format!("{notice}\n"));
+    }
+}
+
+fn command_uds(
+    elm: &mut Elm327,
+    list: &[EcuDefinition],
+    left_out: &[EcuDefinition],
+    as_json: bool,
+) -> i32 {
     if !elm.is_can() {
         return fail(
             as_json,
@@ -191,7 +205,19 @@ fn command_uds(elm: &mut Elm327, list: &[EcuDefinition], as_json: bool) -> i32 {
             }
             json.end_object();
         }
-        json.end_array().end_object();
+        json.end_array();
+        if !left_out.is_empty() {
+            json.key("leftOut").begin_array();
+            for d in left_out {
+                json.begin_object()
+                    .field("name", &d.name)
+                    .field("request", &id_text(d, false))
+                    .field("response", &id_text(d, true))
+                    .end_object();
+            }
+            json.end_array();
+        }
+        json.end_object();
         say(&json.text());
         return 0;
     }
@@ -246,39 +272,94 @@ fn command_uds(elm: &mut Elm327, list: &[EcuDefinition], as_json: bool) -> i32 {
         ecus.len(),
         fixed(seconds, 1)
     ));
+    for d in left_out {
+        say(&format!(
+            "Not asked: {} ({}/{}), it can set off the alarm. Its faults are missing here; --ids {} asks it.\n",
+            d.name,
+            id_text(d, false),
+            id_text(d, true),
+            id_text(d, false)
+        ));
+    }
     0
 }
 
-pub fn uds(elm: &mut Elm327, mut list: Vec<EcuDefinition>, as_json: bool) -> i32 {
-    if list.is_empty() {
-        // The list of the brand, by the VIN; the demo list otherwise.
-        let vin = Obd2::new(elm).read_vin();
-        let family = if vin.is_empty() {
-            String::new()
-        } else {
-            brand_family(&decode_vin(&vin, 0).brand)
-        };
-        list = if family.is_empty() {
-            Vec::new()
-        } else {
-            ecu_definitions(&family)
-        };
-        if list.is_empty() {
-            list = default_uds_list();
-        } else if !as_json {
-            say(&format!(
-                "Address list {} (from the VIN)\n",
-                brand_family_label(&family)
-            ));
-        }
-        // Of some brands only a few units are known: ask the usual ones too.
-        if is_partial_list(&family) {
-            for def in default_uds_list() {
-                if !list.iter().any(|d| d.request == def.request) {
-                    list.push(def);
-                }
+/// What to ask a car with this VIN (empty when it could not be read): the list
+/// of its brand, else the demo list, and the units left out of it because they
+/// can set off the alarm.
+struct DefaultScan {
+    family: String,
+    /// The list is the one of the brand.
+    by_brand: bool,
+    list: Vec<EcuDefinition>,
+    left_out: Vec<EcuDefinition>,
+}
+
+fn default_scan(vin: &str) -> DefaultScan {
+    let family = if vin.is_empty() {
+        String::new()
+    } else {
+        brand_family(&decode_vin(vin, 0).brand)
+    };
+    let mut list = ecu_definitions(&family);
+    let by_brand = !list.is_empty();
+    // Of some brands only a few units are known: ask the usual ones too.
+    if !by_brand || is_partial_list(&family) {
+        for def in default_uds_list() {
+            if !list.iter().any(|d| d.request == def.request) {
+                list.push(def);
             }
         }
     }
-    command_uds(elm, &list, as_json)
+    let left_out = leave_out_alarm_units(&mut list, &family);
+    DefaultScan {
+        family,
+        by_brand,
+        list,
+        left_out,
+    }
+}
+
+pub fn uds(elm: &mut Elm327, list: Vec<EcuDefinition>, as_json: bool) -> i32 {
+    // Units named with --ids are asked as given.
+    if !list.is_empty() {
+        return command_uds(elm, &list, &[], as_json);
+    }
+    let scan = default_scan(&Obd2::new(elm).read_vin());
+    if scan.by_brand && !as_json {
+        say(&format!(
+            "Address list {} (from the VIN)\n",
+            brand_family_label(&scan.family)
+        ));
+    }
+    say_alarm_notice(&scan.family);
+    command_uds(elm, &scan.list, &scan.left_out, as_json)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// An MG is scanned without its body control unit, which is named
+    /// instead; --ids still asks it. Nothing changes for any other car.
+    #[test]
+    fn the_body_unit_of_an_mg_is_only_asked_by_its_id() {
+        let mg = default_scan("LSJW74U95MZ123456");
+        assert_eq!(mg.family, "MG");
+        assert!(mg.by_brand);
+        assert!(!mg.list.iter().any(|d| d.request == 0x740));
+        assert_eq!(mg.list.len() + 1, ecu_definitions("MG").len());
+        assert_eq!(mg.left_out.len(), 1);
+        assert_eq!(mg.left_out[0].request, 0x740);
+        let picked = parse_uds_ids("740").unwrap();
+        assert_eq!((picked[0].request, picked[0].response), (0x740, 0x748));
+
+        let golf = default_scan("WVWZZZ1KZ6W000001");
+        assert_eq!(golf.family, "VAG");
+        assert_eq!(golf.list, ecu_definitions("VAG"));
+        assert!(golf.left_out.is_empty());
+        let unknown = default_scan("");
+        assert!(!unknown.by_brand && unknown.left_out.is_empty());
+        assert_eq!(unknown.list, default_uds_list());
+    }
 }

@@ -4,6 +4,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { call, on } from "../api";
 import type { LiveRow } from "../api";
 import { emit } from "../api/mock/runtime";
+import { collectReportExtras, collectReportState, reportHtml } from "../report/report";
 import { live, liveFrames, session, startSession } from "./session";
 
 function row(pid: number, value: number): LiveRow {
@@ -76,5 +77,36 @@ describe("cancelling a connection attempt", () => {
     expect(failures).toEqual([]);
     expect(closed).toBe(1);
     stops.forEach((stop) => stop());
+  });
+});
+
+describe("a unit that can set off the alarm", () => {
+  const unit = { request: 0x740, response: 0x748, kind: 7 as const, name: "BCM" };
+
+  it("stays named as not asked until it was asked, and goes with the car", () => {
+    emit("connected", { adapter: "ELM327 v1.5", transport: "COM5", protocol: "CAN" });
+    emit("uds_scan_started", { total: 13, generic: false, leftOut: [unit] });
+    emit("uds_scan_finished", { present: 0, withFaults: 0, cancelled: false, note: "" });
+    expect(session.get().udsLeftOut).toEqual([unit]);
+    // The report names it, also when no other unit answered.
+    expect(collectReportExtras().leftOut).toEqual([unit]);
+    emit("uds_left_out_result", { request: 0x740, name: "BCM", present: false });
+    expect(session.get().udsLeftOut).toEqual([]);
+
+    emit("uds_scan_started", { total: 13, generic: false, leftOut: [unit] });
+    emit("closed", {});
+    expect(session.get().udsLeftOut).toEqual([]);
+  });
+
+  it("is in the printed report", async () => {
+    const html = reportHtml(await collectReportState(), { score: -1, scoreCaption: "", findings: [], ecus: [], leftOut: [unit] });
+    expect(html).toContain("BCM");
+    const without = reportHtml(await collectReportState(), { score: -1, scoreCaption: "", findings: [], ecus: [] });
+    expect(without).not.toContain("BCM");
+  });
+
+  it("only brands with such a unit get the notice", async () => {
+    expect(await call("alarm_notice", { brand: "MG" })).not.toBe("");
+    expect(await call("alarm_notice", { brand: "VW" })).toBe("");
   });
 });

@@ -136,6 +136,16 @@ pub struct UdsEcuRow {
     pub bus: String,
 }
 
+/// A control unit a scan did not ask because that can set off the alarm.
+#[derive(Clone, Debug, Default, Serialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct LeftOutRow {
+    pub request: u32,
+    pub response: u32,
+    pub kind: i32,
+    pub name: String,
+}
+
 #[derive(Clone, Debug, Default, Serialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct CustomRow {
@@ -149,6 +159,10 @@ pub struct CustomRow {
     pub header: String,
     #[serde(skip_serializing_if = "String::is_empty")]
     pub short_name_en: String,
+    /// Asks a control unit that can set off the alarm of this car: never read
+    /// unless the user picks the value.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub alarm: bool,
 }
 
 #[derive(Clone, Debug, Default, Serialize, PartialEq)]
