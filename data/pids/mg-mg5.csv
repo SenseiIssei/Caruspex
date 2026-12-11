@@ -1,0 +1,91 @@
+# MG5 Electric (2020 to 2023, 49 and 57 kWh), values that OBDb does not have.
+# The others come with the OBDb pack of the car.
+#
+# Every unit answers on its request id plus 8: battery management 7E5, vehicle
+# control 7E3, DC/DC converter 785, climate control 750, tires 724, charge
+# control 784. A is the first byte after the echoed 62 xx xx.
+#
+# OVMS warns that polling can set off the alarm while the car is locked and
+# charges. The body control unit (740) is left out of this pack for that
+# reason.
+#
+# Sources:
+#   OVMS   github.com/openvehicles/Open-Vehicle-Monitoring-System-3,
+#          vehicle/OVMS.V3/components/vehicle_mgev/src
+#          at commit 0d4f8b941f2ac6346b23a9c704b12faff82053dd (MIT, see
+#          data/pids/LICENSE-OVMS)
+# Not listed:
+#   - values whose unit OVMS does not know: B025 (load of the DC/DC
+#     converter), BB01 (air conditioning), E00F (blower), BB91 (radiator fan),
+#     B580 (mode of the DC/DC converter)
+#   - B010 at 784, the charging voltage: OVMS divides by 93, OBDb by 97
+#   - B712, the charge limit: a current in OVMS by its name, a power by its
+#     comment
+#   - E01C: named after the heater, stored as the cabin temperature
+#   - BB06, B049, B04A and B052, which OVMS does not ask on this car
+# The other battery modules are in the OBDb pack. OBDb scales the two currents
+# of the charge control the same way for the MG4. Not tested on a car by us.
+#
+#@ id: mg-mg5
+#@ title_de: MG5 Electric (2020 bis 2023), weitere Werte
+#@ title_en: MG5 Electric (2020 to 2023), more values
+#@ category: hybrid
+#@ match: MG|MG5|2020-2023
+Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header,Response,Name DE,ShortName DE
+# Source: OVMS mg_poll_bms.cpp, bmsMaxCellVoltagePid and bmsMinCellVoltagePid (value / 1000)
+Highest cell voltage,Cell V max,22B058,INT16(A:B)/1000,2.5,4.3,V,7E5,7ED,Höchste Zellspannung,Zelle max
+Lowest cell voltage,Cell V min,22B059,INT16(A:B)/1000,2.5,4.3,V,7E5,7ED,Niedrigste Zellspannung,Zelle min
+# Source: OVMS mg_poll_bms.cpp, cell1StatPid and ProcessBatteryStats (value / 2000 + 1, byte / 2 - 40)
+"Battery module 1, lowest cell voltage",Mod 1 V min,22B001,INT16(A:B)/2000+1,2.5,4.3,V,7E5,7ED,"Akkumodul 1, niedrigste Zellspannung",Modul 1 V min
+"Battery module 1, highest cell voltage",Mod 1 V max,22B001,INT16(C:D)/2000+1,2.5,4.3,V,7E5,7ED,"Akkumodul 1, höchste Zellspannung",Modul 1 V max
+"Battery module 1, lowest temperature",Mod 1 T min,22B001,E/2-40,-20,60,°C,7E5,7ED,"Akkumodul 1, niedrigste Temperatur",Modul 1 T min
+"Battery module 1, highest temperature",Mod 1 T max,22B001,F/2-40,-20,60,°C,7E5,7ED,"Akkumodul 1, höchste Temperatur",Modul 1 T max
+# Source: OVMS mg_poll_bms.cpp, batteryErrorPid (the meaning of the numbers is not known)
+Battery error number,Batt error,22B047,A,0,255,,7E5,7ED,Fehlernummer der Batterie,Akkufehler
+# Source: OVMS mg_poll_vcu.cpp, vcuOdometerPid (24 bits, km)
+Odometer (vehicle control unit),Odo VCU,22E101,INT24(A:B:C),0,1000000,km,7E3,7EB,Kilometerstand (Fahrzeugsteuerung),km VCU
+# Source: OVMS mg_poll_vcu.cpp, vcuVehicleSpeedPid ((value - 20000) / 100)
+Vehicle speed,Speed,22BA00,(INT16(A:B)-20000)/100,0,200,km/h,7E3,7EB,Geschwindigkeit,Tempo
+# Source: OVMS mg_poll_vcu.cpp, vcuMotorSpeedPid and vcuMotorTorquePid (value - 0x7FFF)
+Motor speed,Motor rpm,22B402,INT16(A:B)-32767,-16000,16000,1/min,7E3,7EB,Drehzahl des Elektromotors,E-Motor U/min
+Motor torque,Torque,22B401,INT16(A:B)-32767,-300,300,Nm,7E3,7EB,Drehmoment des Elektromotors,Drehmoment
+# Source: OVMS mg_poll_vcu.cpp, vcuMotorTempPid and vcuCoolantTempPid (byte - 40)
+Motor temperature,Motor T,22B405,A-40,-40,215,°C,7E3,7EB,Temperatur des Elektromotors,E-Motor °C
+Motor coolant temperature,Motor cool T,22B309,A-40,-40,215,°C,7E3,7EB,Kühlmitteltemperatur des Elektromotors,Kühlmittel
+# Source: OVMS mg_poll_vcu.cpp, vcuBatteryVoltagePid (value / 10)
+Battery voltage (vehicle control unit),Batt V VCU,22B705,INT16(A:B)/10,200,450,V,7E3,7EB,Batteriespannung (Fahrzeugsteuerung),Spannung VCU
+# Source: OVMS mg_poll_vcu.cpp, vcu12vSupplyPid (byte / 10)
+12 V battery voltage,12V,220112,A/10,10,16,V,7E3,7EB,Spannung der 12-V-Batterie,12 V
+# Source: OVMS mg_poll_vcu.cpp, vcuDcDcInputVoltagePid, vcuDcDcInputCurrentPid, vcuDcDcOutputVoltagetPid, vcuDcDcOutputCurrentPid and vcuDcDcTempPid
+DC/DC converter input voltage,DC/DC in V,22B582,INT16(A:B)/10,0,450,V,7E3,7EB,"Gleichspannungswandler, Eingangsspannung",Wandler ein V
+DC/DC converter input current,DC/DC in A,22B581,(INT16(A:B)-32767)/10,-20,20,A,7E3,7EB,"Gleichspannungswandler, Eingangsstrom",Wandler ein A
+DC/DC converter output voltage,DC/DC out V,22B584,INT16(A:B)/10,0,16,V,7E3,7EB,"Gleichspannungswandler, Ausgangsspannung",Wandler aus V
+DC/DC converter output current,DC/DC out A,22B583,INT16(A:B)/10,0,200,A,7E3,7EB,"Gleichspannungswandler, Ausgangsstrom",Wandler aus A
+DC/DC converter temperature (vehicle control unit),DC/DC T VCU,22B587,A-40,-40,215,°C,7E3,7EB,Temperatur des Gleichspannungswandlers (Fahrzeugsteuerung),Wandler T VCU
+# Source: OVMS mg_poll_dcdc.cpp, dcdcTemperaturePid (value - 40)
+DC/DC converter temperature,DC/DC T,22B026,INT16(A:B)-40,-40,215,°C,785,78D,Temperatur des Gleichspannungswandlers,Wandler T
+# Source: OVMS mg_poll_vcu.cpp, vcuHvContactorPid and vcuChargerConnectedPid (bit 0)
+Main relay closed (1 = yes),Main relay,22B703,{A:0},0,1,,7E3,7EB,Hauptschütz geschlossen (1 = ja),Schütz
+Charging plug connected (1 = yes),Plug,22B71B,{A:0},0,1,,7E3,7EB,Ladestecker steckt (1 = ja),Stecker
+# Source: OVMS mg_poll_vcu.cpp, vcuIgnitionStatePid (2 with the green start button, 1 for the accessories)
+"Ignition (0 = off, 1 = accessories, 2 = ready)",Ignition,22B18C,A,0,2,,7E3,7EB,"Zündung (0 = aus, 1 = Zubehör, 2 = bereit)",Zündung
+# Source: OVMS mg_poll_vcu.cpp, vcuHandbrakePid, vcuBrakePid (value / 10) and vcuGearPid (8 is park, the other numbers are not certain)
+Parking brake applied (1 = yes),Park brake,22BA40,A,0,1,,7E3,7EB,Feststellbremse angezogen (1 = ja),Feststellbr.
+Brake pedal position,Brake,22B120,INT16(A:B)/10,0,100,%,7E3,7EB,Stellung des Bremspedals,Bremse
+Gear selector number (8 = park),Gear,22B900,A,0,15,,7E3,7EB,Nummer der Fahrstufe (8 = Parken),Fahrstufe
+# Source: OVMS mg_poll_atc.cpp, atcAmbientTempPid, atcSetTempPid and atcFaceOutletTempPid
+Outside temperature,Outside T,22E01B,INT16(A:B)/10-40,-40,85,°C,750,758,Außentemperatur,Außen
+Cabin temperature setpoint,Cabin set T,22B001,INT16(A:B)/10,10,35,°C,750,758,Eingestellte Innenraumtemperatur,Soll innen
+Face vent temperature,Vent T,22E013,INT16(A:B)/10-30,-30,85,°C,750,758,Temperatur an den Frontdüsen,Düsen
+# Source: OVMS mg_poll_tpms.cpp, tyrePressurePid (byte * 4, kPa) and tyreTemperaturePid (byte / 2)
+Tire pressure front left,Tire FL,22B001,A*4,0,500,kPa,724,72C,Reifendruck vorne links,Reifen VL
+Tire pressure front right,Tire FR,22B001,B*4,0,500,kPa,724,72C,Reifendruck vorne rechts,Reifen VR
+Tire pressure rear left,Tire RL,22B001,D*4,0,500,kPa,724,72C,Reifendruck hinten links,Reifen HL
+Tire pressure rear right,Tire RR,22B001,C*4,0,500,kPa,724,72C,Reifendruck hinten rechts,Reifen HR
+Tire temperature front left,Tire T FL,22B003,A/2,0,100,°C,724,72C,Reifentemperatur vorne links,Reifen T VL
+Tire temperature front right,Tire T FR,22B003,B/2,0,100,°C,724,72C,Reifentemperatur vorne rechts,Reifen T VR
+Tire temperature rear left,Tire T RL,22B003,D/2,0,100,°C,724,72C,Reifentemperatur hinten links,Reifen T HL
+Tire temperature rear right,Tire T RR,22B003,C/2,0,100,°C,724,72C,Reifentemperatur hinten rechts,Reifen T HR
+# Source: OVMS mg_poll_evcc.cpp, evccAmperagePid ((value - 2048) / 5) and evccMaxAmperagePid (byte / 2.3)
+Charge current,Charge A,22B001,(INT16(A:B)-2048)/5,0,250,A,784,78C,Ladestrom,Ladestrom
+Charge current limit,Charge max A,22B003,A/2.3,0,110,A,784,78C,Grenze des Ladestroms,Ladestrom max

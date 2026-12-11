@@ -494,9 +494,10 @@ impl CanElm {
             } else {
                 continue;
             }
-            // A complete answer: a physical request is done, a functional one
-            // waits a moment for further units.
-            if !functional {
+            // A complete answer: a request to one unit is done, also one that
+            // went to all of them with a filter on the one that is meant. Any
+            // other functional request waits a moment for further units.
+            if !functional || self.front.filter.is_some() {
                 break;
             }
             deadline = deadline.min(now_ms() + MORE_ANSWERS_MS);

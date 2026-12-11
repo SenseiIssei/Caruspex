@@ -16,8 +16,8 @@ use caruspex_demo::DemoTransport;
 use caruspex_i18n::l;
 use caruspex_link::timing::sleep_ms;
 use caruspex_record::{
-    CustomPid, CustomPidReader, odometer_values, pack_category, pack_title, pack_values_en,
-    packs_for_model,
+    CustomPid, CustomPidReader, car_packs_for, odometer_values, pack_category, pack_title,
+    pack_values_en, packs_for_model,
 };
 use caruspex_vehicles::catalog;
 use caruspex_vehicles::vin::{decode_vin, system_year};
@@ -67,6 +67,7 @@ fn used_car_identity(vin: &str) -> (Option<VinFacts>, Vec<&'static str>, Drive) 
             facts.model_year = found.year;
         }
         packs = packs_for_model(g.brand, g.model);
+        packs.extend(car_packs_for(g.brand, g.model, facts.model_year));
         if g.powertrains == catalog::PT_ELECTRIC {
             drive = Drive::Electric;
         }
@@ -431,7 +432,7 @@ impl Worker {
         ];
         let values: Vec<_> = pack_values_en(pack)
             .into_iter()
-            .filter(|v| WANTED.contains(&v.short_en))
+            .filter(|v| WANTED.contains(&v.short_en.as_str()))
             .collect();
         let pids: Vec<CustomPid> = values.iter().map(|v| v.pid.clone()).collect();
         let readings = {
@@ -446,7 +447,7 @@ impl Worker {
         for (v, reading) in values.iter().zip(readings) {
             if reading.ok {
                 self.emit_live(&[to_row(&reading.value)]);
-                got.insert(v.short_en, reading.value.value);
+                got.insert(v.short_en.as_str(), reading.value.value);
             } else if facts.error.is_empty() {
                 facts.error = reading.error;
             }

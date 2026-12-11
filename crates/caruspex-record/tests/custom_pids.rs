@@ -20,9 +20,10 @@ use caruspex_net::can_signals::{decode_can_signal, parse_can_signal, parse_monit
 use caruspex_protocols::Obd2;
 use caruspex_record::{
     CustomPid, CustomPidReader, PACK_KEY_BASE, TorqueEquation, USER_KEY_BASE, built_in_packs,
-    is_custom_key, listen_pack_cars, listen_packs_for, odometer_values, pack_category,
-    pack_listens, pack_names, pack_pids, pack_title, pack_values_en, packs_for_model,
-    parse_request_hex, parse_torque_csv, read_custom, write_torque_csv,
+    built_in_pid, car_packs_for, is_custom_key, listen_pack_cars, listen_packs_for,
+    odometer_values, pack_category, pack_listens, pack_names, pack_names_cars, pack_pids,
+    pack_title, pack_values_en, packs_for_model, parse_request_hex, parse_torque_csv, read_custom,
+    write_torque_csv,
 };
 
 use common::{DemoRig, ScriptCar, approx, german, language};
@@ -489,7 +490,7 @@ fn torque_csv_writing_and_reading_back() {
 
     // A pack survives the round trip with every value.
     let all = built_in_packs();
-    let (back, errors) = parse_torque_csv(&write_torque_csv(all), USER_KEY_BASE);
+    let (back, errors) = parse_torque_csv(&write_torque_csv(&all), USER_KEY_BASE);
     assert!(errors.is_empty(), "{errors:?}");
     assert_eq!(back.len(), all.len());
 }
@@ -828,7 +829,7 @@ fn built_in_packs_load_and_every_equation_parses() {
             }
         }
         assert_eq!(counted, all.len());
-        for p in all {
+        for p in &all {
             let what = format!("{}: {} = {}", p.pack, p.name, p.equation);
             if parse_monitor_request(&p.request).is_some() {
                 // Listened for: a DBC signal, no addressing.
@@ -838,10 +839,10 @@ fn built_in_packs_load_and_every_equation_parses() {
             } else {
                 let eq = TorqueEquation::new(&p.equation);
                 assert!(eq.ok(), "{what}");
-                assert!(eq.bytes_needed() <= 80, "{what}");
+                assert!(eq.bytes_needed() <= 272, "{what}");
                 let request = parse_request_hex(&p.request).expect(&what);
                 assert!(request.len() >= 2, "{what}");
-                assert!(eq.evaluate(&[0u8; 80]).is_ok(), "{what}");
+                assert!(eq.evaluate(&[0u8; 272]).is_ok(), "{what}");
             }
             assert!(keys.insert(p.key), "{what}");
             assert!(is_custom_key(p.key));
@@ -865,6 +866,82 @@ fn built_in_packs_load_and_every_equation_parses() {
         pack_pids("hyundai-kona-niro-ev")[0].name,
         "State of charge (BMS)"
     );
+}
+
+// Our own packs that name their cars (tools/gen_pids.py, "#@ match:"): only
+// offered for those, and rows that stand for many cells.
+#[test]
+fn packs_for_one_car_and_the_cells_of_its_battery() {
+    let _lang = language(Language::English);
+    let imiev = ["mitsubishi-i-miev"];
+    assert_eq!(car_packs_for("Mitsubishi", "i-MiEV", 2012), imiev);
+    assert_eq!(car_packs_for("Peugeot", "iOn", 2012), imiev);
+    assert_eq!(car_packs_for("Citroën", "C-Zero", 2012), imiev);
+    assert_eq!(car_packs_for("MG", "MG5", 2021), ["mg-mg5"]);
+    assert!(car_packs_for("MG", "MG5", 2025).is_empty());
+    assert_eq!(
+        car_packs_for("Maxus", "eDeliver 3", 2021),
+        ["maxus-edeliver-3-ncm"]
+    );
+    assert_eq!(
+        car_packs_for("Maxus", "eDeliver 3", 2023),
+        ["maxus-edeliver-3-lfp"]
+    );
+    assert!(car_packs_for("Toyota", "RAV4", 2019).is_empty());
+    assert!(pack_names_cars("mg-mg5") && !pack_names_cars("renault-zoe-ph1"));
+    // MG: nothing may ask the body control unit, see data/pids/mg-mg5.csv.
+    for id in ["mg-mg4", "mg-mg5"] {
+        assert!(pack_pids(id).iter().all(|p| p.header != "740"), "{id}");
+    }
+
+    // Where the bytes of some cells and sensors lie, from OVMS.
+    let pids = pack_pids("mitsubishi-i-miev");
+    let named = |name: &str| pids.iter().find(|p| p.name == name).unwrap();
+    for (cell, byte) in [(1, 0), (8, 14), (9, 24), (41, 120), (45, 144), (88, 270)] {
+        let pid = named(&format!("Cell voltage {cell}"));
+        assert_eq!(pid.short_name, format!("Cell {cell} V"));
+        let mut answer = [0u8; 272];
+        answer[byte..byte + 2].copy_from_slice(&3987u16.to_be_bytes());
+        let value = TorqueEquation::new(&pid.equation).evaluate(&answer);
+        assert!(approx(value.unwrap(), 3.987), "{cell}: {}", pid.equation);
+    }
+    for (sensor, byte) in [(1, 0), (33, 32), (34, 36), (66, 68)] {
+        let mut answer = [0u8; 69];
+        answer[byte] = 71;
+        let pid = named(&format!("Cell temperature {sensor}"));
+        let value = TorqueEquation::new(&pid.equation).evaluate(&answer);
+        assert!(approx(value.unwrap(), 21.0), "{sensor}: {}", pid.equation);
+    }
+    // The key finds the same value again.
+    for pid in pids.iter().chain(&pack_pids("mg-mg5")) {
+        assert_eq!(built_in_pid(pid.key).as_ref(), Some(pid));
+    }
+    assert!(built_in_pid(PACK_KEY_BASE - 1).is_none());
+
+    // Slots without a cell say 0 or FFFF.
+    let mut car = ScriptCar::new();
+    let mut payload = vec![0x62, 0xB1, 0x42, 0x0C, 0xE4, 0x00, 0x00, 0xFF, 0xFF];
+    payload.resize(3 + 220, 0xFF);
+    let mut frames = vec![format!("7C810DF{}", hex_text(&payload[..6]))];
+    for (i, rest) in payload[6..].chunks(7).enumerate() {
+        frames.push(format!("7C82{:X}{}", (i + 1) % 16, hex_text(rest)));
+    }
+    car.set_frames("748|22B142", &frames);
+    let cells: Vec<_> = pack_pids("maxus-edeliver-3-lfp")
+        .into_iter()
+        .filter(|p| p.request == "22B142")
+        .collect();
+    assert_eq!(cells.len(), 110);
+    let readings = CustomPidReader::new(&mut car.elm).read_all(&cells);
+    assert!(readings[0].ok && approx(readings[0].value.value, 3.3));
+    for r in &readings[1..] {
+        assert!(!r.ok && r.no_value, "{r:?}");
+    }
+    assert_eq!(car.count("22B142"), 1, "one request for all cells");
+}
+
+fn hex_text(bytes: &[u8]) -> String {
+    bytes.iter().map(|b| format!("{b:02X}")).collect()
 }
 
 #[test]

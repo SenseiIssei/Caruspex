@@ -17,8 +17,8 @@ use caruspex_data::severity::severity_label;
 use caruspex_i18n::{Language, l, language, translate_core_owned, with_language};
 use caruspex_protocols::kwp1281::{ecu_name, known_ecus};
 use caruspex_record::{
-    built_in_packs, listen_packs_for, obdb_pack_pids, obdb_packs_for, pack_category, pack_listens,
-    pack_names, pack_title,
+    car_packs_for, listen_packs_for, obdb_pack_pids, obdb_packs_for, pack_category, pack_listens,
+    pack_names, pack_names_cars, pack_title, pack_title_en, pack_values_en,
 };
 use caruspex_vehicles::anatomy;
 use caruspex_vehicles::catalog::{self, BodyType, VehicleGeneration};
@@ -37,9 +37,6 @@ struct EnglishNames {
     pids: HashMap<i32, String>,
     units: HashMap<i32, String>,
     titles: HashMap<i32, String>,
-    pack_short: HashMap<i32, String>,
-    pack_names: HashMap<i32, String>,
-    pack_titles: HashMap<String, String>,
 }
 
 static ENGLISH: OnceLock<EnglishNames> = OnceLock::new();
@@ -51,9 +48,6 @@ pub fn init_english_names() {
                 pids: HashMap::new(),
                 units: HashMap::new(),
                 titles: HashMap::new(),
-                pack_short: HashMap::new(),
-                pack_names: HashMap::new(),
-                pack_titles: HashMap::new(),
             };
             for spec in table() {
                 names.titles.insert(spec.pid, spec.title.to_string());
@@ -61,13 +55,6 @@ pub fn init_english_names() {
                     names.pids.insert(v.key, v.name.to_string());
                     names.units.insert(v.key, v.unit.to_string());
                 }
-            }
-            for p in built_in_packs() {
-                names.pack_short.insert(p.key, p.short_name.clone());
-                names.pack_names.insert(p.key, p.name.clone());
-            }
-            for id in pack_names() {
-                names.pack_titles.insert(id.to_string(), pack_title(id));
             }
             names
         })
@@ -85,12 +72,13 @@ fn other_language() -> Option<Language> {
     }
 }
 
-/// The name of a live value in the active language.
+/// The name of a live value in the active language. Those of the built-in
+/// packs come in it already.
 pub fn live_name(key: i32, name: &str) -> String {
     let Some(lang) = other_language() else {
         return name.to_string();
     };
-    let en = english().and_then(|e| e.pids.get(&key).or_else(|| e.pack_names.get(&key)));
+    let en = english().and_then(|e| e.pids.get(&key));
     match en {
         Some(en) => translate_core_owned(lang, en),
         None => name.to_string(),
@@ -238,13 +226,13 @@ pub fn default_live_pids() -> Vec<i32> {
     default_pids().to_vec()
 }
 
-/// The built-in packs for every car. The listening packs of opendbc are left
-/// out: they come with the car they were made for, see [`obdb_packs`].
+/// The built-in packs for every car. Those that name their cars are left out:
+/// they come with the car they were made for, see [`obdb_packs`].
 pub fn pid_packs() -> Value {
     Value::Array(
         pack_names()
             .into_iter()
-            .filter(|id| !pack_listens(id))
+            .filter(|id| !pack_names_cars(id))
             .map(built_in_pack_json)
             .collect(),
     )
@@ -264,40 +252,37 @@ pub fn listen_note() -> &'static str {
 }
 
 fn built_in_pack_json(id: &'static str) -> Value {
-    let all = built_in_packs();
     {
         let category = pack_category(id);
-        let values: Vec<CustomRow> = all
-            .iter()
-            .filter(|p| p.pack == id)
-            .map(|p| CustomRow {
-                key: p.key,
-                name: localized(|e| e.pack_names.get(&p.key), &p.name),
-                short_name: localized(|e| e.pack_short.get(&p.key), &p.short_name),
-                unit: p.unit.clone(),
-                pack: p.pack.clone(),
-                source: p.source.clone(),
-                request: p.request.clone(),
-                header: p.header.clone(),
-                short_name_en: english()
-                    .and_then(|e| e.pack_short.get(&p.key).cloned())
-                    .unwrap_or_else(|| p.short_name.clone()),
+        let values: Vec<CustomRow> = pack_values_en(id)
+            .into_iter()
+            .map(|v| CustomRow {
+                key: v.pid.key,
+                name: v.pid.name,
+                short_name: v.pid.short_name,
+                unit: v.pid.unit,
+                pack: v.pid.pack,
+                source: v.pid.source,
+                request: v.pid.request,
+                header: v.pid.header,
+                short_name_en: v.short_en,
             })
             .collect();
-        let english_title = english()
-            .and_then(|e| e.pack_titles.get(id).cloned())
-            .unwrap_or_else(|| pack_title(id));
         // The electric car packs are named after the brand ("Hyundai Kona
         // Electric"); the EV page groups them by it.
         let brand = if category == PidCategory::HybridEv {
-            english_title.split(' ').next().unwrap_or("").to_string()
+            pack_title_en(id)
+                .split(' ')
+                .next()
+                .unwrap_or("")
+                .to_string()
         } else {
             String::new()
         };
         let listen = pack_listens(id);
         json!({
             "id": id,
-            "title": localized(|e| e.pack_titles.get(id), &pack_title(id)),
+            "title": pack_title(id),
             "brand": brand,
             "description": if listen { listen_note() } else { "" },
             "values": values,
@@ -308,30 +293,31 @@ fn built_in_pack_json(id: &'static str) -> Value {
 }
 
 /// The OBDb packs for a car of the catalog (generation id and model year,
-/// 0 = any), in the shape of [`pid_packs`], followed by the opendbc packs
-/// for listening that fit it ("listen": true). Empty without a generation.
+/// 0 = any), in the shape of [`pid_packs`], followed by our own packs for this
+/// car and the opendbc packs for listening ("listen": true). Empty without a
+/// generation.
 /// The OBDb value names stay as OBDb writes them; the titles are translated.
 pub fn obdb_packs(generation_id: Option<usize>, year: i32) -> Value {
     let Some(g) = generation_id.and_then(|id| catalog::all().get(id)) else {
         return Value::Array(Vec::new());
     };
     let packs = obdb_packs_for(g.brand, g.model, year);
-    // The opendbc packs for listening follow the OBDb ones. Without a model
-    // year the generation's years decide.
-    let listen = if year > 0 {
-        listen_packs_for(g.brand, g.model, year)
+    // The built-in ones follow the OBDb ones. Without a model year the
+    // generation's years decide.
+    let years = if year > 0 {
+        year..=year
     } else {
-        let last = if g.year_to > 0 { g.year_to } else { 2030 };
-        (g.year_from..=last)
-            .flat_map(|y| listen_packs_for(g.brand, g.model, y))
-            .fold(Vec::new(), |mut acc, id| {
-                if !acc.contains(&id) {
-                    acc.push(id);
-                }
-                acc
-            })
+        g.year_from..=if g.year_to > 0 { g.year_to } else { 2030 }
     };
-    let listen = listen.into_iter().map(built_in_pack_json);
+    let mut built_in: Vec<&'static str> = Vec::new();
+    for find in [car_packs_for, listen_packs_for] {
+        for id in years.clone().flat_map(|y| find(g.brand, g.model, y)) {
+            if !built_in.contains(&id) {
+                built_in.push(id);
+            }
+        }
+    }
+    let built_in = built_in.into_iter().map(built_in_pack_json);
     Value::Array(
         packs
             .into_iter()
@@ -360,7 +346,7 @@ pub fn obdb_packs(generation_id: Option<usize>, year: i32) -> Value {
                     "obdb": true,
                 })
             })
-            .chain(listen)
+            .chain(built_in)
             .collect(),
     )
 }
@@ -744,6 +730,37 @@ mod tests {
         // No car, a car without OBDb data, a year outside the packs.
         assert!(obdb_packs(None, 2023).as_array().unwrap().is_empty());
         assert!(obdb_packs(Some(id), 1990).as_array().unwrap().is_empty());
+    }
+
+    #[test]
+    fn our_own_packs_for_one_car_follow_the_obdb_ones() {
+        let ids = |v: &Value| -> Vec<String> {
+            let list = v.as_array().unwrap().iter();
+            list.map(|p| p["id"].as_str().unwrap().to_string())
+                .collect()
+        };
+        let general = ids(&pid_packs());
+        assert!(general.contains(&"renault-zoe-ph1".to_string()));
+        assert!(!general.contains(&"mitsubishi-i-miev".to_string()));
+        for (search, year, wanted) in [
+            ("i-miev", 2012, "mitsubishi-i-miev"),
+            ("c-zero", 0, "mitsubishi-i-miev"),
+            ("mg5", 2021, "mg-mg5"),
+            ("edeliver 3", 2021, "maxus-edeliver-3-ncm"),
+            ("edeliver 3", 2023, "maxus-edeliver-3-lfp"),
+            ("i-pace", 2020, "jaguar-i-pace"),
+            ("solterra", 2023, "subaru-solterra"),
+        ] {
+            let id = catalog_search(search, 5)[0]["id"].as_u64().unwrap() as usize;
+            let packs = obdb_packs(Some(id), year);
+            let found = ids(&packs);
+            let last = found.iter().rposition(|id| id.starts_with("obdb"));
+            let place = found.iter().position(|id| id == wanted);
+            assert!(place > last, "{search} {year}: {found:?}");
+            let pack = &packs[place.unwrap()];
+            assert_eq!(pack["category"], PidCategory::HybridEv as i32);
+            assert_eq!(pack["listen"], false);
+        }
     }
 
     #[test]

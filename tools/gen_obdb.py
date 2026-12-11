@@ -61,7 +61,8 @@ exactly is skipped and counted, never approximated:
                   session "03" and the app switches the engine into it only
                   while such a value is read (SESSION_MAKES below)
     k-line        the command is for ISO 9141 or 14230
-    functional    asked at 7DF or DB33 but answered by one control unit (rax)
+    functional    asked at DB33, the 29-bit broadcast address, but answered by
+                  one control unit (rax); OBDb has none at the moment
     inexact       the raw value times mul can pass 2**53, where the equation
                   (doubles) and OBDb (whole numbers) round apart, and the
                   check below found an answer on which they differ
@@ -80,6 +81,16 @@ front. Toyota's unit 2A at 750 answers at 758 and repeats its own byte (the
 mixed addressing of ISO 15765-2). OBDb names that byte (tst) for most of these
 commands and leaves it out for some; its recorded answers show 2A there too
 (750.758.2116 of the RAV4, model years 2014, 2015 and 2019).
+
+Broadcast address. For MG and a few Fords OBDb asks at 7DF, the address
+every control unit listens to, and names the one whose answer counts (rax,
+7E8 to 7EF). The packs keep both, header 7DF and response 7ED for example:
+the app asks the same way and takes the answer of that unit only. Asking the
+unit at its own address (rax minus 8) would be a guess, no source shows that
+it answers there.
+
+    unproven      OBDb's scaling is refuted for a sister model and nothing shows
+                  the right one for this car (CORRECTIONS)
 
 Model years: each command may hold a year filter, and a repository may hold
 signal sets for single years ("2017-2017.json"). The years a repository
@@ -224,6 +235,74 @@ def has_commands(folder: str, signalsets: list[str]) -> bool:
             return True
     return False
 
+
+# Signals whose definition in OBDb is wrong, with the proof. "was" is OBDb's
+# fmt at the time: when OBDb changes it the run stops, so that the entry is
+# looked at again. "now" is the fmt to use instead, None leaves the signal out.
+CORRECTIONS: dict[tuple[str, str], dict] = {
+    # Battery current at 7E4, 22 490C. OBDb reads it as a signed number, but
+    # the control unit counts from 8000 (no current). The 14 answers OBDb
+    # recorded on I-PACEs of 2019, 2020, 2021 and 2023 show it: 8001, 8004,
+    # 80F4, 8193, 88B6, ... are 0.025, 0.1, 6.1, 10 and 56 A that way; read as
+    # signed numbers every one of them ends at the limit of -500 A, and 76DE
+    # and 6FEA, -58 and -103 A, become 761 and 716 A. OVMS computes
+    # (value - 0x8000) / 40 for the I-PACE (ipace_poll_becm.cpp, MIT, commit
+    # 0d4f8b941f2a).
+    ("Jaguar-I-PACE", "IPACE_HVB_CURR"): {
+        "was": {"len": 16, "max": 1000, "min": -500, "div": 40, "sign": True, "unit": "amps"},
+        "now": {"len": 16, "min": -819.2, "max": 819.175, "div": 40, "add": -819.2, "unit": "amps"},
+    },
+    # The same line stands in OBDb for six more models of Jaguar and Land
+    # Rover. OBDb has no recorded answer of any of them, and lists the
+    # identifier as not supported by the E-PACE of 2021, the F-PACE of 2017,
+    # the Defenders of 2023, 2025 and 2026, the Evoque of 2025 and the Velars
+    # of 2024 and 2026. So nothing shows which scaling is right there.
+    ("Jaguar-E-PACE", "EPACE_HVB_CURR"): {
+        "was": {"len": 16, "max": 1000, "min": -500, "div": 40, "sign": True, "unit": "amps"},
+        "now": None,
+    },
+    ("Jaguar-F-PACE", "FPACE_HVB_CURR"): {
+        "was": {"len": 16, "max": 819.175, "min": -500, "div": 40, "sign": True, "unit": "amps"},
+        "now": None,
+    },
+    ("Land-Rover-Defender", "DEFENDER_HVB_CURR"): {
+        "was": {"len": 16, "max": 819.175, "min": -500, "div": 40, "sign": True, "unit": "amps"},
+        "now": None,
+    },
+    ("Land-Rover-Discovery", "DISCO_HVB_CURR"): {
+        "was": {"len": 16, "max": 819.175, "min": -500, "div": 40, "sign": True, "unit": "amps"},
+        "now": None,
+    },
+    ("Land-Rover-Range-Rover-Evoque", "EVOQUE_HVB_CURR"): {
+        "was": {"len": 16, "max": 819.175, "min": -500, "div": 40, "sign": True, "unit": "amps"},
+        "now": None,
+    },
+    ("Land-Rover-Range-Rover-Velar", "VELAR_HVB_CURR"): {
+        "was": {"len": 16, "max": 819.175, "min": -500, "div": 40, "sign": True, "unit": "amps"},
+        "now": None,
+    },
+    # OBDb puts the first battery module of the MG5 at 7EC, the charge control.
+    # On the EHS, the MG3 and the MG4 OBDb itself has it at 7ED, the battery management, like all other modules of the MG5; OVMS
+    # reads it there on the MG5 (vehicle_mg5.cpp). What 7EC answers to 22 B001
+    # is the charge current, two bytes: 0802 would be shown as a cell voltage
+    # of 2.03 V. The right one is in data/pids/mg-mg5.csv.
+    ("MG-MG5", "MG5_HVBAT_CMU01_MINVOLT"): {
+        "was": {"len": 16, "max": 10, "div": 2000, "add": 1, "unit": "volts"},
+        "now": None,
+    },
+    ("MG-MG5", "MG5_HVBAT_CMU01_MAXVOLT"): {
+        "was": {"bix": 16, "len": 16, "max": 10, "div": 2000, "add": 1, "unit": "volts"},
+        "now": None,
+    },
+    ("MG-MG5", "MG5_HVBAT_CMU01_MINTEMP"): {
+        "was": {"bix": 32, "len": 8, "max": 87.5, "div": 2, "add": -40, "unit": "celsius"},
+        "now": None,
+    },
+    ("MG-MG5", "MG5_HVBAT_CMU01_MAXTEMP"): {
+        "was": {"bix": 40, "len": 8, "max": 87.5, "div": 2, "add": -40, "unit": "celsius"},
+        "now": None,
+    },
+}
 
 # Models that take the make fallback, with the check that allows it.
 FALLBACK = {
@@ -772,9 +851,11 @@ def command_address(cmd: dict) -> tuple[str, str, str, str]:
         raise Skip("format")
     if len(hdr) == 3:
         if hdr == "7DF":
-            if rax:
+            if not rax:
+                return request, "", "", ""
+            if not re.match(r"^7E[89A-F]$", rax):
                 raise Skip("functional")
-            return request, "", "", ""
+            return request, hdr, rax, ""
         if rax and len(rax) != 3:
             raise Skip("format")
         return request, hdr, rax, ""
@@ -1283,6 +1364,16 @@ def convert(stats: collections.Counter, unmatched: list, check: bool = True,
                 values = []
                 fields = set()
                 for signal in signals:
+                    if (name, signal["id"]) in CORRECTIONS:
+                        fix = CORRECTIONS[(name, signal["id"])]
+                        if signal["fmt"] != fix["was"]:
+                            raise SystemExit(f"error: {name} {signal['id']} changed in OBDb, "
+                                             "check its entry in CORRECTIONS")
+                        if fix["now"] is None:
+                            stats["skip: unproven"] += 1
+                            continue
+                        signal = {**signal, "fmt": fix["now"]}
+                        stats["corrected"] += 1
                     if cases is not None:
                         # The merged set repeats one field under the names
                         # of several models; it is shown once.
@@ -1509,6 +1600,7 @@ def do_convert() -> int:
           f"{stats['signals']} signals: {stats['imported']} imported, {skipped} skipped")
     for key in sorted(k for k in stats if k.startswith("skip: ")):
         print(f"  {key[6:]}: {stats[key]}")
+    print(f"{stats['corrected']} signals differ from OBDb on purpose (CORRECTIONS)")
     print(f"{stats['in the extended session']} imported signals are read in the extended session, "
           f"{stats['with extended addressing']} with extended addressing, "
           f"{stats['with a null bound']} can say \"no value\"")
@@ -1517,6 +1609,12 @@ def do_convert() -> int:
     repos = [line.split("\t")[1] for line in lines if line.startswith("R\t")]
     write_attribution(repos, sources, stats, vehicles, skipped)
     return 0
+
+
+def corrections_text() -> str:
+    changed = sorted(f"{repo} {signal}" for (repo, signal), fix in CORRECTIONS.items() if fix["now"])
+    dropped = sorted(f"{repo} {signal}" for (repo, signal), fix in CORRECTIONS.items() if not fix["now"])
+    return f"changed: {', '.join(changed)}; left out: {', '.join(dropped)}"
 
 
 def write_attribution(repos: list[str], sources: dict, stats: collections.Counter, vehicles: int,
@@ -1538,6 +1636,9 @@ into packs of custom values for Caruspex. Every signal became a Torque
 equation that gives the same value as OBDb's own decoder; commands were split
 into packs by model year. Signals that cannot be expressed that way were left
 out ({reasons}).
+
+Two kinds of signals differ from OBDb on purpose, see CORRECTIONS in
+tools/gen_obdb.py for the reasons ({corrections_text()}).
 
 Models whose own signal sets are empty ({stats['fallback repos']} here) take OBDb's merged
 set of the make, as OBDb's tools do, but only where that was checked (FALLBACK

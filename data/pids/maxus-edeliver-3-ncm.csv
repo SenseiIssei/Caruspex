@@ -1,0 +1,38 @@
+# Maxus eDeliver 3, model years 2020 and 2021 (NCM battery, 35 and 52.5 kWh,
+# 96 cells). Later cars have another battery that answers to other
+# identifiers, see maxus-edeliver-3-lfp.csv.
+#
+# The battery management listens on 748 and answers on 7C8 (request plus
+# 0x80). A is the first byte after the echoed 62 xx xx.
+#
+# Sources:
+#   OVMS   github.com/openvehicles/Open-Vehicle-Monitoring-System-3,
+#          vehicle/OVMS.V3/components/vehicle_maxus_edeliver3/src
+#          at commit 0d4f8b941f2ac6346b23a9c704b12faff82053dd (MIT, see
+#          data/pids/LICENSE-OVMS)
+# The comments of the poll list are unsure about E037 ("charger state???") and
+# E088 ("looks CCS state"), but the module takes the state of the car and the
+# charging current from them, so both are here.
+# Not listed, because the authors of OVMS are not sure of them: E053 (state of
+# health?), E114 (cell temperatures), E089 (charge current, taken times two),
+# E005, E006, E000, E020 and E022 of the vehicle control unit. Not tested on a
+# car by us.
+#
+#@ id: maxus-edeliver-3-ncm
+#@ title_de: Maxus eDeliver 3 (2020 bis 2021)
+#@ title_en: Maxus eDeliver 3 (2020 to 2021)
+#@ category: hybrid
+#@ match: Maxus|eDeliver 3|2020-2021
+Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header,Response,Name DE,ShortName DE
+# Source: OVMS vehicle_med3.cpp, bmssoc and bmssocraw (value / 100)
+State of charge,SOC,22E095,INT16(A:B)/100,0,100,%,748,7C8,Ladestand,SOC
+State of charge (raw value),SOC raw,22E096,INT16(A:B)/100,0,100,%,748,7C8,Ladestand (Rohwert),SOC roh
+# Source: OVMS vehicle_med3.cpp, vcupackvolts (value / 10)
+Battery voltage,Batt V,22E019,INT16(A:B)/10,200,450,V,7E3,7EB,Batteriespannung,Spannung
+# Source: OVMS vehicle_med3.cpp, bmsccsamps (value / 10)
+Fast charging current,DC A,22E088,INT16(A:B)/10,0,200,A,748,7C8,Strom beim Schnellladen,Schnelllad. A
+# Source: OVMS vehicle_med3.cpp, bmsStatusPid and BmsStatus
+"Battery state (0 = off, 1 = idle, 2 = fast charging, 3 = AC charging, 4 = driving)",Batt state,22E037,A,0,4,,748,7C8,"Zustand der Batterie (0 = aus, 1 = Ruhe, 2 = Schnellladen, 3 = AC-Laden, 4 = Fahren)",Akkuzustand
+# Source: OVMS vehicle_med3.cpp, cellvolts (96 times 16 bits, millivolts)
+# Repeat: 1-96 step 2
+Cell voltage {n},Cell {n} V,22E113,INT16([0]:[1])/1000,2.5,4.3,V,748,7C8,Spannung Zelle {n},Zelle {n} V

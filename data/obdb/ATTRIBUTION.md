@@ -11,7 +11,10 @@ Changes made: `tools/gen_obdb.py` converted the signal sets as of 2026-12-10
 into packs of custom values for Caruspex. Every signal became a Torque
 equation that gives the same value as OBDb's own decoder; commands were split
 into packs by model year. Signals that cannot be expressed that way were left
-out (enumeration 1382, functional 583, inexact 1, k-line 20, no model year or replaced 100, no value 2, session 5587, too long 26).
+out (enumeration 1390, inexact 1, k-line 20, no model year or replaced 100, no value 2, session 5587, too long 26, unproven 10).
+
+Two kinds of signals differ from OBDb on purpose, see CORRECTIONS in
+tools/gen_obdb.py for the reasons (changed: Jaguar-I-PACE IPACE_HVB_CURR; left out: Jaguar-E-PACE EPACE_HVB_CURR, Jaguar-F-PACE FPACE_HVB_CURR, Land-Rover-Defender DEFENDER_HVB_CURR, Land-Rover-Discovery DISCO_HVB_CURR, Land-Rover-Range-Rover-Evoque EVOQUE_HVB_CURR, Land-Rover-Range-Rover-Velar VELAR_HVB_CURR, MG-MG5 MG5_HVBAT_CMU01_MAXTEMP, MG-MG5 MG5_HVBAT_CMU01_MAXVOLT, MG-MG5 MG5_HVBAT_CMU01_MINTEMP, MG-MG5 MG5_HVBAT_CMU01_MINVOLT).
 
 Models whose own signal sets are empty (0 here) take OBDb's merged
 set of the make, as OBDb's tools do, but only where that was checked (FALLBACK
@@ -20,10 +23,10 @@ answers of that model in its repository (tests/test_cases) confirm; such a
 line names the make repository and its commit after the model's own.
 
 Totals: 855 repositories read, 643 with values, 1280 packs,
-185166 signals imported, 7701 skipped. Of the imported signals
+185731 signals imported, 7136 skipped. Of the imported signals
 2077 are engine values of Volkswagen group cars that OBDb reads in
 the extended diagnostic session (din 03); their commands carry that session.
-11213 are read with extended addressing (eax), 8631 carry the bound
+11213 are read with extended addressing (eax), 8635 carry the bound
 on which OBDb says there is no value (nullmin, nullmax).
 
 Repositories used, each at github.com/OBDb/<name>, with the commit read:

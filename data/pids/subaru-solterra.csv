@@ -1,0 +1,25 @@
+# Subaru Solterra, states that the OBDb pack of the car leaves out because
+# OBDb gives them names instead of numbers.
+#
+# Licence: this pack adapts OBDb signal definitions and is licensed under
+# CC BY-SA 4.0, not under the MIT licence of the code; see
+# data/pids/ATTRIBUTION.md and data/pids/LICENSE-CC-BY-SA-4.0.
+#
+# Sources:
+#   OBDb   github.com/OBDb/Subaru-Solterra, signalsets/v3/default.json
+#          at commit c56284f (CC BY-SA 4.0)
+# Not tested on a car by us.
+#
+#@ id: subaru-solterra
+#@ title_de: Subaru Solterra, Zustände
+#@ title_en: Subaru Solterra, states
+#@ category: hybrid
+#@ match: Subaru|Solterra|2022-2030
+#@ licence: CC BY-SA 4.0
+Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header,Response,Name DE,ShortName DE
+# Source: OBDb SOLTERRA_CHGR_OP (221619 bit 16, 8 bits)
+"Charger state (0 = standby, 1 = ready, 2 = stopped, 3 = stopped by request)",Charger,221619,C,0,3,,745,74D,"Zustand des Ladegeräts (0 = Bereitschaft, 1 = bereit, 2 = gestoppt, 3 = auf Anforderung gestoppt)",Ladegerät
+# Source: OBDb SOLTERRA_ODO_UNIT (220103 at 747, 8 bits)
+"Unit of the odometer in the battery controller (1 = km, 2 = miles)",Unit batt,220103,A,1,2,,747,74F,"Einheit des Kilometerstands in der Batteriesteuerung (1 = km, 2 = Meilen)",Einheit Akku
+# Source: OBDb SOLTERRA_ODO_7D2_UNIT (220103 at 7D2, 8 bits)
+"Unit of the odometer in the hybrid control unit (1 = km, 2 = miles)",Unit hybrid,220103,A,1,2,,7D2,7DA,"Einheit des Kilometerstands in der Hybridsteuerung (1 = km, 2 = Meilen)",Einheit Hybrid

@@ -1,0 +1,32 @@
+# Maxus eDeliver 3 from model year 2022 (LFP battery by CATL, 50.2 kWh, 104
+# cells).
+#
+# The battery management listens on 748 and answers on 7C8 (request plus
+# 0x80). A is the first byte after the echoed 62 xx xx.
+#
+# Sources:
+#   OVMS   github.com/openvehicles/Open-Vehicle-Monitoring-System-3,
+#          vehicle/OVMS.V3/components/vehicle_maxus_edeliver3/src
+#          at commit 0d4f8b941f2ac6346b23a9c704b12faff82053dd (MIT, see
+#          data/pids/LICENSE-OVMS)
+# OVMS says the scaling was checked against logs taken while charging. Not
+# tested on a car by us.
+#
+#@ id: maxus-edeliver-3-lfp
+#@ title_de: Maxus eDeliver 3 (ab 2022)
+#@ title_en: Maxus eDeliver 3 (2022 on)
+#@ category: hybrid
+#@ match: Maxus|eDeliver 3|2022-2030
+Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header,Response,Name DE,ShortName DE
+# Source: OVMS med3_pids.h, bmssocprecise (16 bits, 0.1 %)
+State of charge,SOC,22D117,INT16(A:B)/10,0,100,%,748,7C8,Ladestand,SOC
+# Source: OVMS med3_pids.h, bmspackvolts (16 bits, 0.1 V)
+Battery voltage,Batt V,22B143,INT16(A:B)/10,200,450,V,748,7C8,Batteriespannung,Spannung
+# Source: OVMS med3_pids.h, bmspackamps ((raw - 0x8000) * 0.1 A, negative = charging)
+Battery current (positive = discharge),Batt A,22B105,(INT16(A:B)-32768)/10,-200,300,A,748,7C8,Batteriestrom (positiv = Entladen),Strom
+# Source: OVMS med3_pids.h, bmsodometer (24 bits, 0.1 km)
+Odometer (battery controller),Odo BMS,22E101,INT24(A:B:C)/10,0,1000000,km,748,7C8,Kilometerstand (Batteriesteuerung),km BMS
+# Source: OVMS med3_pids.h, bmscellvolts (110 times 16 bits, millivolts; 104 in use, the others say 0 or 0xFFFF)
+# No value: 0 65.535
+# Repeat: 1-110 step 2
+Cell voltage {n},Cell {n} V,22B142,INT16([0]:[1])/1000,2.5,4.3,V,748,7C8,Spannung Zelle {n},Zelle {n} V

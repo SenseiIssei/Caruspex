@@ -125,11 +125,22 @@ Manufacturer codes per family: before 2026-12-10, after the first three imports 
 
 Generic codes: 31 that only OBDex gave before are now also named by a bulletin and count as confirmed (2,058 confirmed, 5,978 from one source). The list is in [uncertain.md](../data/dtc/uncertain.md).
 
-Control units: 303 addresses in 21 families, see [Control unit addresses](#control-unit-addresses). Value packs from `data/pids`: 6 (demo car, Hyundai Ioniq 28, Kona and Kia e-Niro, Nissan Leaf, Renault Zoe, Tesla Model 3 and Y).
+Control units: 303 addresses in 21 families, see [Control unit addresses](#control-unit-addresses). Value packs from `data/pids`: 13 (demo car, Hyundai Ioniq 28, Kona and Kia e-Niro, Nissan Leaf, Renault Zoe, Tesla Model 3 and Y; since 2026-12-11 also Jaguar I-PACE, MG4, MG5, two for the Maxus eDeliver 3, Mitsubishi i-MiEV with its twins, Subaru Solterra), see [Live values](#live-values).
 
 Size of the first three imports: the command line program grows from 9.59 to 9.91 MB (9.80 MB without Porsche and Jaguar/Land Rover), its private memory in use stays at about 1 MB (demo car, `read`), because the tables are constant data that is only paged in when a code is looked up. The public site is 390 MB with the 31 new code pages per language; GitHub Pages allows 1 GB.
 
 Size of the fourth import: the command line program grows by 240 KB (10,016,256 to 10,255,872 bytes) for 791 more codes and 487 new texts in 18 languages. 141 KB of that are the packed translations, 3.05 MB for all languages now; the limit in the test of `caruspex-i18n` went from 3.0 to 3.2 MB for them. Its private memory in use stays at 0.9 MB (demo car, `read`), the tables are constant data. The public site stays at 390 MB, because only generic codes have a page of their own there.
+
+## Live values
+
+OBDb gives 185,731 values for 643 cars, the packs of `data/pids` 547 more (9 of them only for the demo car) and those of opendbc 145 (listening only). What was decided on 2026-12-11, none of it tried on a car:
+
+- **Asked at the broadcast address**: OBDb reads most values of MG at 7DF and names the unit whose answer counts, for example 7ED. Caruspex asks the same way: the request goes to 7DF, only the named unit's answer is taken, and the flow control of a long answer goes to that unit (answer id minus 8, as ISO 15765-4 sets it for 7E8 to 7EF). Checked with the answers OBDb recorded on an MG4, where two units answer the same request. No source shows that the units of the MG4 also answer at their own address, so it is not tried.
+- **Battery current of Jaguar and Land Rover** (7E4, 22490C): OBDb reads it as a signed number. Its own 14 recorded answers of the I-PACE refute that, and OVMS counts from 0x8000: (value - 32768) / 40 A. The I-PACE is corrected. E-PACE, F-PACE, Defender, Discovery, Evoque and Velar have the same line in OBDb but no recorded answer, so the value is left out there until one shows which formula is right.
+- **First battery module of the MG5** (22B001): OBDb looks for it at the charge control (7EC), where every other MG gives the charge current. It is left out there and read from the battery management (7ED), as OVMS does.
+- **Maxus eDeliver 3**: the NCM battery of 2020 and 2021 and the LFP battery since 2022 use different identifiers, so there are two packs by model year.
+- **Alarm**: OVMS warns that asking the body control unit of an MG (740) can set off the alarm of a locked car, and on MG4 and MG5 any request while it is locked and charging. Our own packs ask nothing at 740.
+- **Left out**: the Maxus eUniq 5 and 6 (not in the vehicle catalog), values whose scale or unit OVMS itself does not know (named in the head of each file), and everything that can only be heard on the car's own buses.
 
 ## Control unit addresses
 

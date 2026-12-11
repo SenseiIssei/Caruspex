@@ -28,8 +28,9 @@ pub use obdb::{
     obdb_pid, obdb_search, obdb_stats,
 };
 pub use pid_packs::{
-    NamedValue, built_in_packs, listen_pack_cars, listen_packs_for, odometer_values, pack_category,
-    pack_listens, pack_names, pack_pids, pack_title, pack_values_en, packs_for_model,
+    NamedValue, built_in_packs, built_in_pid, car_packs_for, listen_pack_cars, listen_packs_for,
+    odometer_values, pack_category, pack_listens, pack_names, pack_names_cars, pack_pids,
+    pack_title, pack_title_en, pack_values_en, packs_for_model,
 };
 pub use recording::{
     RECORDING_VERSION, RecordedDirection, RecordedEvent, Recording, RecordingHandle, RecordingInfo,

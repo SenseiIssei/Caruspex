@@ -1,0 +1,29 @@
+# Jaguar I-PACE, values of the battery control module (BECM) that OBDb does
+# not have. The others come with the OBDb pack of the car.
+#
+# The BECM listens on 7E4 and answers on 7EC. A is the first byte after the
+# echoed 62 xx xx.
+#
+# Sources:
+#   OVMS   github.com/openvehicles/Open-Vehicle-Monitoring-System-3,
+#          vehicle/OVMS.V3/components/vehicle_jaguaripace/src
+#          at commit 0d4f8b941f2ac6346b23a9c704b12faff82053dd (MIT, see
+#          data/pids/LICENSE-OVMS)
+# Not listed: 4911 and 4914, which OVMS names but never reads. Not tested on a
+# car by us.
+#
+#@ id: jaguar-i-pace
+#@ title_de: Jaguar I-Pace, weitere Akkuwerte
+#@ title_en: Jaguar I-Pace, more battery values
+#@ category: hybrid
+#@ match: Jaguar|I-Pace|2018-2024
+Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header,Response,Name DE,ShortName DE
+# Source: OVMS ipace_poll_becm.cpp, batterySoHCapacityMinPid and batterySoHCapacityMaxPid (value / 2)
+Battery health by capacity (lowest),SOH cap min,224919,A/2,0,100,%,7E4,7EC,Akkugesundheit nach Kapazität (niedrigste),SOH Kap. min
+Battery health by capacity (highest),SOH cap max,22491A,A/2,0,100,%,7E4,7EC,Akkugesundheit nach Kapazität (höchste),SOH Kap. max
+# Source: OVMS ipace_poll_becm.cpp, batterySoHPowerPid, batterySoHPowerMinPid and batterySoHPowerMaxPid (value / 2)
+Battery health by power,SOH power,224915,A/2,0,100,%,7E4,7EC,Akkugesundheit nach Leistung,SOH Leist.
+Battery health by power (lowest),SOH power min,224916,A/2,0,100,%,7E4,7EC,Akkugesundheit nach Leistung (niedrigste),SOH Leist. min
+Battery health by power (highest),SOH power max,224917,A/2,0,100,%,7E4,7EC,Akkugesundheit nach Leistung (höchste),SOH Leist. max
+# Source: OVMS ipace_poll_becm.cpp, batteryMaxRegenPid (value / 100, kW)
+Available recuperation power,Max regen,224913,INT16(A:B)/100,0,200,kW,7E4,7EC,Mögliche Rekuperationsleistung,Max. Rekup.

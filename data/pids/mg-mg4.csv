@@ -1,0 +1,33 @@
+# MG4 (2022 on), values of the battery that OBDb does not have. The others
+# come with the OBDb pack of the car.
+#
+# Asked at the broadcast address 7DF, as OVMS does for this car; only the
+# answer of the battery management (7ED) counts. A is the first byte after the
+# echoed 62 xx xx.
+#
+# OVMS warns that polling can set off the alarm while the car is locked and
+# charges. The body control unit (740) is left out of this pack for that
+# reason.
+#
+# Sources:
+#   OVMS   github.com/openvehicles/Open-Vehicle-Monitoring-System-3,
+#          vehicle/OVMS.V3/components/vehicle_mgev/src
+#          at commit 0d4f8b941f2ac6346b23a9c704b12faff82053dd (MIT, see
+#          data/pids/LICENSE-OVMS)
+# Not tested on a car by us.
+#
+#@ id: mg-mg4
+#@ title_de: MG4, weitere Akkuwerte
+#@ title_en: MG4, more battery values
+#@ category: hybrid
+#@ match: MG|MG4|2022-2030
+Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header,Response,Name DE,ShortName DE
+# Source: OVMS mg_poll_bms.cpp, bmsMaxCellVoltagePid and bmsMinCellVoltagePid (value / 1000), asked as in vehicle_mg4.cpp
+Highest cell voltage,Cell V max,22B058,INT16(A:B)/1000,2.5,4.3,V,7DF,7ED,Höchste Zellspannung,Zelle max
+Lowest cell voltage,Cell V min,22B059,INT16(A:B)/1000,2.5,4.3,V,7DF,7ED,Niedrigste Zellspannung,Zelle min
+# Source: OVMS mg_poll_bms.cpp, batteryErrorPid (the meaning of the numbers is not known)
+Battery error number,Batt error,22B047,A,0,255,,7DF,7ED,Fehlernummer der Batterie,Akkufehler
+# Source: OVMS mg_poll_bms.cpp, bmsSystemMainRelayBPid, bmsSystemMainRelayGPid and bmsSystemMainRelayPPid (the meaning of the numbers is not known)
+Battery main relay B (raw value),Relay B,22B049,A,0,255,,7DF,7ED,Batterie-Hauptschütz B (Rohwert),Schütz B
+Battery main relay G (raw value),Relay G,22B04A,A,0,255,,7DF,7ED,Batterie-Hauptschütz G (Rohwert),Schütz G
+Battery main relay P (raw value),Relay P,22B052,A,0,255,,7DF,7ED,Batterie-Hauptschütz P (Rohwert),Schütz P

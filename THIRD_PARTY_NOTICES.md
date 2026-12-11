@@ -33,7 +33,7 @@ License 1.1 at https://openfontlicense.org.
 | What | From | Licence | In the source code |
 |---|---|---|---|
 | Manufacturer values (PID packs) for about 640 vehicles | OBDb, https://github.com/OBDb, by its contributors; converted and compressed by tools/gen_obdb.py | CC BY-SA 4.0 | data/obdb/ (LICENSE, ATTRIBUTION.md with every repository and commit) |
-| Battery value packs for the Hyundai Ioniq, Kona, Kia e-Niro, Nissan Leaf and Renault Zoe | OBDb (CC BY-SA 4.0), Open Vehicle Monitoring System, https://github.com/openvehicles/Open-Vehicle-Monitoring-System-3, and evDash, https://github.com/nickn17/evDash (both MIT); written as Torque equations | CC BY-SA 4.0 (adapted from OBDb); the OVMS and evDash parts MIT, Copyright (c) 2011-2017 Open Vehicles and the authors named in LICENSE-OVMS, Copyright (c) 2020 NiCK.n17 | data/pids/ (ATTRIBUTION.md, LICENSE-CC-BY-SA-4.0, LICENSE-OVMS, LICENSE-evDash) |
+| Battery value packs for the Hyundai Ioniq, Kona, Kia e-Niro, Nissan Leaf, Renault Zoe, Subaru Solterra, Jaguar I-Pace, MG4, MG5, Maxus eDeliver 3 and Mitsubishi i-MiEV (with Peugeot iOn and Citroën C-Zero) | OBDb (CC BY-SA 4.0), Open Vehicle Monitoring System, https://github.com/openvehicles/Open-Vehicle-Monitoring-System-3, and evDash, https://github.com/nickn17/evDash (both MIT); written as Torque equations | CC BY-SA 4.0 (the packs adapted from OBDb, named in ATTRIBUTION.md); the OVMS and evDash parts MIT, Copyright (c) 2011-2017 Open Vehicles and the authors named in LICENSE-OVMS, Copyright (c) 2020 NiCK.n17 | data/pids/ (ATTRIBUTION.md, LICENSE-CC-BY-SA-4.0, LICENSE-OVMS, LICENSE-evDash) |
 | CAN signal definitions | opendbc by comma.ai, https://github.com/commaai/opendbc; converted by tools/gen_opendbc.py | MIT, Copyright (c) 2020, Comma.ai, Inc. | data/opendbc/ (LICENSE) |
 | Tesla Model 3 and Y signal definitions | model3dbc, https://github.com/joshwardell/model3dbc | MIT, Copyright (c) 2019 Josh Wardell | data/tesla/LICENSE-model3dbc, data/pids/tesla-model3-y.csv |
 | Engine codes per model generation | Wikipedia articles, the article and revision are named in every row | CC BY-SA 4.0 | data/engines/ (LICENSE) |
@@ -10706,7 +10706,18 @@ vehicle_nissanleaf.cpp: (C) 2011 Michael Stegen / Stegen Electronics,
 (C) 2011-2017 Mark Webb-Johnson, (C) 2011 Sonny Chen @ EPRO/DX,
 (C) 2017 Tom Parker;
 vehicle_byd_atto3.cpp (only to confirm the BYD Atto 3 values of data/obdb
-and the sign of its battery current): (C) 2023 Alan Harper.
+and the sign of its battery current): (C) 2023 Alan Harper;
+mi_can_poll.cpp (Mitsubishi i-MiEV): (C) 2023 Tamás Kovács (KommyKT);
+ipace_poll_becm.cpp and ipace_obd_pids.h (Jaguar I-PACE): (C) 2021 Didier
+Ernotte;
+mg_poll_bms.cpp, mg_poll_vcu.cpp, mg_poll_atc.cpp, mg_poll_tpms.cpp,
+mg_poll_dcdc.cpp, mg_poll_evcc.cpp and mg_obd_pids.h (MG): (C) 2011 Michael
+Stegen / Stegen Electronics, (C) 2011-2017 Mark Webb-Johnson (mg_obd_pids.h:
+2011-2018), (C) 2011 Sonny Chen @ EPRO/DX, (C) 2020 Chris Staite;
+vehicle_mg4.cpp also (C) 2023 Peter Harry, vehicle_mg5.cpp also
+(C) 2023-2025 Peter Harry;
+vehicle_med3.cpp (Maxus eDeliver 3): (C) 2021 Shane Hunns, Peter Harry,
+Michael Balzer; med3_pids.h: (C) 2021 Shane Hunns.
 Source: https://github.com/openvehicles/Open-Vehicle-Monitoring-System-3
 ```
 

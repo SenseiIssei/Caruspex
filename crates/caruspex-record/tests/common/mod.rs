@@ -203,7 +203,7 @@ impl EcuScript {
                     out.push(format!("{length:03X}"));
                     out.push(format!("0: {}", spaced(&data[4..])));
                 }
-                _ => out.push(format!("{}: {}", pci & 0x0F, spaced(&data[2..]))),
+                _ => out.push(format!("{:X}: {}", pci & 0x0F, spaced(&data[2..]))),
             }
         }
         out

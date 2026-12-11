@@ -10,6 +10,8 @@
 mod common;
 
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
 
 use caruspex_data::pids::PidCategory;
 use caruspex_i18n::Language;
@@ -237,9 +239,18 @@ struct Case {
 }
 
 fn case(repo: &str, request: &str) -> Case {
+    case_of(repo, request, "")
+}
+
+/// The same for one of several units that answer the request.
+fn case_of(repo: &str, request: &str, unit: &str) -> Case {
     let entry = cases()
         .into_iter()
-        .find(|e| e["repo"] == repo && e["request"] == request)
+        .find(|e| {
+            e["repo"] == repo
+                && e["request"] == request
+                && (unit.is_empty() || e["response"] == unit)
+        })
         .unwrap();
     let header = entry["header"].as_str().unwrap();
     let year = entry["year"].as_i64().unwrap() as i32;
@@ -250,6 +261,7 @@ fn case(repo: &str, request: &str) -> Case {
     let pids: Vec<_> = obdb_pack_pids(&pack.id)
         .into_iter()
         .filter(|p| p.request == request && p.header == header)
+        .filter(|p| unit.is_empty() || p.response == unit)
         .collect();
     let expected: BTreeMap<String, Option<f64>> = entry["signals"]
         .as_array()
@@ -410,6 +422,147 @@ fn extended_addressing_reads_recorded_answers() {
         // Tire temperatures; three sensors of the BRZ have not reported.
         read("Toyota-RAV4", "2116");
         read("Subaru-BRZ", "2116");
+    }
+}
+
+/// A car whose units all hear the broadcast address and answer what they
+/// know. The rest of a long answer comes after a flow control to the unit's
+/// own request id, which lies 8 below its answer id.
+struct CrowdedBus {
+    command: Vec<u8>,
+    /// Answer id and frames, in the order the units are ready.
+    units: Vec<(u32, Vec<Vec<u8>>)>,
+    out: VecDeque<CanFrame>,
+    flow_controls: Arc<Mutex<Vec<u32>>>,
+}
+
+impl CanLink for CrowdedBus {
+    fn send(&mut self, frame: &CanFrame) -> bool {
+        let answer = |id: u32, data: &[u8]| CanFrame {
+            id,
+            extended: false,
+            data: data.to_vec(),
+        };
+        let d = &frame.data;
+        if d[0] >> 4 == 3 {
+            self.flow_controls.lock().unwrap().push(frame.id);
+            for (id, frames) in self.units.iter().filter(|(id, _)| id - 8 == frame.id) {
+                self.out.extend(frames[1..].iter().map(|f| answer(*id, f)));
+            }
+        } else if frame.id == 0x7DF && d[..3] == [0x02, 0x01, 0x00] {
+            let bits = [0x06, 0x41, 0x00, 0xBE, 0x1F, 0xA8, 0x13, 0xAA];
+            self.out.push_back(answer(0x7E8, &bits));
+        } else if frame.id == 0x7DF && d[1..].starts_with(&self.command) {
+            for (id, frames) in &self.units {
+                self.out.push_back(answer(*id, &frames[0]));
+            }
+        }
+        true
+    }
+    fn receive(&mut self, timeout_ms: u64) -> Option<CanFrame> {
+        if self.out.is_empty() {
+            std::thread::sleep(Duration::from_millis(timeout_ms));
+        }
+        self.out.pop_front()
+    }
+    fn name(&self) -> String {
+        "crowded".into()
+    }
+}
+
+// OBDb asks an MG4 at 7DF: the charge control (7EC) and the battery
+// management (7ED) both answer 22 B001, recorded on the same car. Each value
+// takes the answer of its own unit.
+#[test]
+fn a_broadcast_request_takes_the_answer_of_the_unit_it_is_meant_for() {
+    let _lang = german();
+    let charger = case_of("MG-MG4", "22B001", "7EC");
+    let battery = case_of("MG-MG4", "22B001", "7ED");
+    // Whoever is first, and with one that does not know the identifier.
+    let refusal = || vec!["7E8037F2231AAAAAAAA".to_string()];
+    for order in [[0, 1, 2], [2, 1, 0], [1, 0, 2]] {
+        let answers = [charger.frames(), battery.frames(), refusal()];
+        for case in [&charger, &battery] {
+            // An ELM327 clone whose receive filter does nothing.
+            let mut car = ScriptCar::new();
+            let all: Vec<String> = order.iter().flat_map(|&i| answers[i].clone()).collect();
+            car.set_frames("7DF|22B001", &all);
+            car.clear_sent();
+            let readings = CustomPidReader::new(&mut car.elm).read_all(&case.pids);
+            case.check(&readings);
+            assert!(!car.elm.headers_on(), "the adapter is left as it was");
+            let unit = case.entry["response"].as_str().unwrap();
+            assert_eq!(car.count("ATSH7DF"), 2, "asked and put back");
+            assert_eq!(car.count(&format!("ATCRA{unit}")), 1);
+            let request = u32::from_str_radix(unit, 16).unwrap() - 8;
+            assert_eq!(car.count(&format!("ATFCSH{request:X}")), 1);
+            assert_eq!(car.count("ATFCSH7DF"), 0);
+
+            // A CAN interface: only the meant unit gets the flow control,
+            // and its answer ends the request.
+            let flow_controls = Arc::new(Mutex::new(Vec::new()));
+            let bus = CrowdedBus {
+                command: hex("22B001"),
+                units: order
+                    .iter()
+                    .map(|&i| {
+                        let frames = &answers[i];
+                        let id = u32::from_str_radix(&frames[0][..3], 16).unwrap();
+                        (id, frames.iter().map(|f| hex(&f[3..])).collect())
+                    })
+                    .collect(),
+                out: VecDeque::new(),
+                flow_controls: flow_controls.clone(),
+            };
+            let mut elm = Elm327::new();
+            elm.connect(
+                Box::new(CanElm::new(Box::new(bus), "crowded", 500_000)),
+                "6",
+            )
+            .unwrap();
+            let start = Instant::now();
+            let readings = CustomPidReader::new(&mut elm).read_all(&case.pids);
+            assert!(start.elapsed() < Duration::from_millis(50));
+            case.check(&readings);
+            let long = case.frames().len() > 1;
+            let wanted = if long { vec![request] } else { vec![] };
+            assert_eq!(*flow_controls.lock().unwrap(), wanted);
+        }
+    }
+    // Silence of the unit is no value, whatever the others say.
+    let mut car = ScriptCar::new();
+    car.set_frames("7DF|22B001", &charger.frames());
+    let readings = CustomPidReader::new(&mut car.elm).read_all(&battery.pids);
+    assert!(readings.iter().all(|r| !r.ok), "{readings:?}");
+}
+
+// OBDb reads the battery current of the I-PACE as a signed number, which its
+// own recorded answers refute (CORRECTIONS in tools/gen_obdb.py).
+#[test]
+fn the_battery_current_of_the_i_pace_counts_from_8000() {
+    let pack = &obdb_packs_for("Jaguar", "I-Pace", 2021)[0];
+    let pids = obdb_pack_pids(&pack.id);
+    let current = pids.iter().find(|p| p.request == "22490C").unwrap();
+    let equation = TorqueEquation::new(&current.equation);
+    for (answer, amps) in [
+        ([0x80, 0x00], 0.0),
+        ([0x80, 0x01], 0.025),
+        ([0x81, 0x93], 10.075),
+        ([0x8B, 0x6E], 73.15),
+        ([0x99, 0x44], 161.7),
+        ([0x76, 0xDE], -58.45),
+        ([0x6F, 0xEA], -102.95),
+    ] {
+        assert!(approx(equation.evaluate(&answer).unwrap(), amps), "{amps}");
+    }
+    // Nobody has recorded it on the others with the same line in OBDb.
+    for (brand, model) in [("Jaguar", "F-Pace"), ("Land Rover", "Defender")] {
+        let packs = obdb_packs_for(brand, model, 2022);
+        assert!(!packs.is_empty(), "{model}");
+        for pack in packs {
+            let pids = obdb_pack_pids(&pack.id);
+            assert!(pids.iter().all(|p| p.request != "22490C"), "{model}");
+        }
     }
 }
 
