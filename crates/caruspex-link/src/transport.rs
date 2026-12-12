@@ -38,6 +38,14 @@ pub trait Transport: Send {
     fn lost(&mut self) -> bool {
         false
     }
+    /// The way to the car reaches single control units by their address
+    /// whether or not one of them answers OBD: BMW ENET and DoIP, where a
+    /// gateway takes the requests. [`crate::Elm327::connect`] then connects
+    /// without an OBD answer, for UDS to those units. An electric car may
+    /// have no unit that answers OBD at all.
+    fn reaches_units_without_obd(&self) -> bool {
+        false
+    }
 }
 
 /// One physical ISO-TP request of a batch: to one control unit, as a
@@ -231,5 +239,8 @@ impl<T: Transport + ?Sized> Transport for Box<T> {
     }
     fn lost(&mut self) -> bool {
         (**self).lost()
+    }
+    fn reaches_units_without_obd(&self) -> bool {
+        (**self).reaches_units_without_obd()
     }
 }

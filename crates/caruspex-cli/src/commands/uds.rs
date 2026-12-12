@@ -320,12 +320,31 @@ fn default_scan(vin: &str) -> DefaultScan {
     }
 }
 
-pub fn uds(elm: &mut Elm327, list: Vec<EcuDefinition>, as_json: bool) -> i32 {
+/// The VIN that picks the address list: the one the car gives over OBD,
+/// else the one it sent with the network search (BMW ENET). An electric BMW
+/// may have no unit that answers OBD at all.
+fn scan_vin(obd_vin: String, network_vin: &str) -> String {
+    if obd_vin.is_empty() {
+        network_vin.to_string()
+    } else {
+        obd_vin
+    }
+}
+
+/// `network_vin` is what the car said on the network search, empty
+/// otherwise.
+pub fn uds(elm: &mut Elm327, list: Vec<EcuDefinition>, as_json: bool, network_vin: &str) -> i32 {
     // Units named with --ids are asked as given.
     if !list.is_empty() {
         return command_uds(elm, &list, &[], as_json);
     }
-    let scan = default_scan(&Obd2::new(elm).read_vin());
+    // Without OBD there is no point asking it for the VIN.
+    let obd_vin = if elm.without_obd() {
+        String::new()
+    } else {
+        Obd2::new(elm).read_vin()
+    };
+    let scan = default_scan(&scan_vin(obd_vin, network_vin));
     if scan.by_brand && !as_json {
         say(&format!(
             "Address list {} (from the VIN)\n",
@@ -361,5 +380,21 @@ mod tests {
         let unknown = default_scan("");
         assert!(!unknown.by_brand && unknown.left_out.is_empty());
         assert_eq!(unknown.list, default_uds_list());
+    }
+
+    /// Issue 117: a BMW i4 over ENET answers no OBD, so the VIN of the
+    /// network search picks the BMW list.
+    #[test]
+    fn the_vin_of_the_network_search_picks_the_list_when_obd_has_none() {
+        let i4 = "WBY31AW06NFM12345";
+        assert_eq!(scan_vin(String::new(), i4), i4);
+        assert_eq!(
+            scan_vin("WBA4J1C50KBM12345".into(), i4),
+            "WBA4J1C50KBM12345"
+        );
+        let scan = default_scan(&scan_vin(String::new(), i4));
+        assert_eq!(scan.family, "BMW");
+        assert!(scan.by_brand);
+        assert!(scan.list.iter().all(|d| d.request == 0x6F1));
     }
 }

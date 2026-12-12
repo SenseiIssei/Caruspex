@@ -659,3 +659,106 @@ fn network_car_without_a_car_says_why() {
     assert!(error.contains('\n'));
     assert!(error.contains("192.0.2.1x"));
 }
+
+// ---------------------------------------------------------------------------
+// A car without OBD behind the gateway (issue 117)
+
+/// A BMW i4 as issue 117 describes it: the gateway takes the requests, but
+/// nothing answers OBD (no DME at 12), while other units answer UDS.
+fn electric_bmw(unit: u8) -> FakeBmw {
+    let mut replies = HashMap::new();
+    replies.insert((u16::from(unit), vec![0x3E, 0x00]), vec![0x7E, 0x00]);
+    replies.insert(
+        (u16::from(unit), vec![0x19, 0x02, 0xFF]),
+        vec![0x59, 0x02, 0xFF, 0x48, 0x0A, 0x10, 0x2F],
+    );
+    FakeBmw {
+        replies,
+        asked: Arc::default(),
+    }
+}
+
+#[test]
+fn a_car_without_obd_is_still_reached_over_enet() {
+    use caruspex_data::ecu_addresses::ecu_definitions;
+    use caruspex_link::Elm327;
+    use caruspex_protocols::scan_ecus;
+
+    let list = ecu_definitions("BMW");
+    let unit = list[0].extended_address as u8;
+    let link = electric_bmw(unit);
+    let asked = link.asked.clone();
+    let mut elm = Elm327::new();
+    elm.connect(
+        Box::new(EnetElm::new(Box::new(link), "ENET test", Flavor::Bmw)),
+        "6",
+    )
+    .expect("connected without OBD");
+    assert!(elm.without_obd());
+    assert!(elm.is_can());
+    assert!(
+        elm.protocol_text().ends_with(" OBD"),
+        "{}",
+        elm.protocol_text()
+    );
+    // OBD was asked of the DME and nothing else.
+    assert!(
+        asked
+            .lock()
+            .unwrap()
+            .iter()
+            .all(|(target, _)| *target == u16::from(hsfz::ENGINE))
+    );
+
+    let found = scan_ecus(&mut elm, &list[..1], None, None);
+    assert!(found[0].present, "{:?}", found[0].note);
+    assert!(found[0].dtcs_read);
+    assert_eq!(found[0].dtcs.len(), 1);
+}
+
+#[test]
+fn a_car_that_answers_obd_over_enet_connects_as_before() {
+    use caruspex_link::Elm327;
+
+    let mut elm = Elm327::new();
+    elm.connect(
+        Box::new(EnetElm::new(
+            Box::new(scripted_bmw()),
+            "ENET test",
+            Flavor::Bmw,
+        )),
+        "6",
+    )
+    .expect("connected");
+    assert!(!elm.without_obd());
+    assert_eq!(elm.protocol_text(), "ISO 15765-4 (CAN 11/500)");
+}
+
+#[test]
+fn an_adapter_on_the_obd_socket_still_needs_an_obd_answer() {
+    use caruspex_link::Elm327;
+
+    // The same silent front end, but as a plain adapter: no contact.
+    struct Plain(EnetElm);
+    impl Transport for Plain {
+        fn write(&mut self, data: &[u8]) -> bool {
+            self.0.write(data)
+        }
+        fn read(&mut self, timeout_ms: u64) -> Vec<u8> {
+            self.0.read(timeout_ms)
+        }
+        fn flush_input(&mut self) {
+            self.0.flush_input()
+        }
+        fn name(&self) -> String {
+            self.0.name()
+        }
+    }
+    let silent = EnetElm::new(Box::new(electric_bmw(0x40)), "ELM", Flavor::Bmw);
+    let mut elm = Elm327::new();
+    let error = elm
+        .connect(Box::new(Plain(silent)), "6")
+        .expect_err("no OBD");
+    assert!(error.contains("OBD"), "{error}");
+    assert!(!elm.connected() && !elm.without_obd());
+}
