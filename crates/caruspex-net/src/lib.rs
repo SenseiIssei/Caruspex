@@ -36,7 +36,7 @@ pub use can_signals::{CanSignal, decode_can_signal, parse_can_signal, parse_moni
 pub use elm_can::ElmCanLink;
 pub use enet::{
     DiagAnswer, DiagLink, DoipSession, EnetElm, Flavor, HsfzSession, NetStream, NetworkCar,
-    discover_doip, discover_enet, open_enet, open_network_car,
+    discover_doip, discover_doip_at, discover_enet, discover_enet_at, open_enet, open_network_car,
 };
 pub use j1939_can::J1939Can;
 pub use tp20::Tp20;

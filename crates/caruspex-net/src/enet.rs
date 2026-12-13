@@ -303,6 +303,20 @@ pub trait NetStream: Send {
     /// `Some(n)` bytes read, `Some(0)` after the timeout, `None` when the
     /// connection is gone.
     fn receive(&mut self, buffer: &mut [u8], timeout_ms: u64) -> Option<usize>;
+    /// The other side reset the connection (TCP RST): a BMW gateway does
+    /// that when a second program connects to it.
+    fn was_reset(&self) -> bool {
+        false
+    }
+}
+
+/// Said when the car reset the ENET connection.
+fn reset_text() -> String {
+    l(
+        "Das Auto hat die ENET-Verbindung zurückgesetzt. Es nimmt nur eine Diagnoseverbindung zur Zeit an: Ist ein anderes Programm mit ihm verbunden (die App, ein zweites Kommandozeilenprogramm, ein anderer Tester)?",
+        "The car reset the ENET connection. It takes only one diagnostic connection at a time: is another program connected to it (the app, a second command line run, another tester)?",
+    )
+    .to_string()
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -324,6 +338,10 @@ pub trait DiagLink: Send {
     /// The connection to the car is gone, see [`Transport::lost`].
     fn lost(&mut self) -> bool {
         false
+    }
+    /// See [`Transport::lost_reason`].
+    fn lost_reason(&self) -> Option<String> {
+        None
     }
 }
 
@@ -408,6 +426,10 @@ impl HsfzSession {
 impl DiagLink for HsfzSession {
     fn lost(&mut self) -> bool {
         self.closed || self.look()
+    }
+
+    fn lost_reason(&self) -> Option<String> {
+        (self.closed && self.stream.was_reset()).then(reset_text)
     }
 
     fn request(
@@ -505,6 +527,9 @@ impl DiagLink for HsfzSession {
         }
         if !answers.is_empty() {
             return Ok(answers);
+        }
+        if self.closed && self.stream.was_reset() {
+            return Err(reset_text());
         }
         Err(if self.closed {
             l(
@@ -742,17 +767,28 @@ impl DiagLink for DoipSession {
 
 const BANNER: &str = "ELM327 v2.1";
 // UDS gives a unit 50 ms for its first answer (P2), a busy one says
-// 7F xx 78 and then gets more time in the session. So the waits can be
-// short, which matters when a scan asks 128 addresses: "are you there" (3E)
-// shortest, everything else a little longer.
+// 7F xx 78 and then gets more time in the session. The HSFZ gateway sends
+// no error for an address nobody has, it stays silent, so every missing
+// unit costs the whole wait. Units that are there answered in 14 to 22 ms
+// on a BMW i4 (issue 117), and 100 ms found the same units as 2 s.
 const REQUEST_TIMEOUT_MS: u64 = 1500;
+/// "Are you there" (3E) and the short identification (22 F1xx): six times
+/// P2 and more than ten times what the i4 needed. 3E is asked once more
+/// after a silence, so a lost frame does not make a unit missing.
+const SHORT_TIMEOUT_MS: u64 = 300;
 
 fn timeout_for(request: &[u8]) -> u64 {
-    if request.first() == Some(&0x3E) {
-        600
-    } else {
-        REQUEST_TIMEOUT_MS
+    match request {
+        [0x3E, ..] | [0x22, 0xF1, _] => SHORT_TIMEOUT_MS,
+        // Long answers (fault lists, data blocks) go through the gateway as
+        // one message, which it can only send once it has all of it.
+        _ => REQUEST_TIMEOUT_MS,
     }
+}
+
+/// Asked a second time when nothing came back.
+fn retried(request: &[u8]) -> bool {
+    request.first() == Some(&0x3E)
 }
 
 /// Bmw: HSFZ with the BMW addresses (DME 12, EGS 18) and the 6F1 raw
@@ -797,6 +833,22 @@ impl EnetElm {
         self.front.reset();
         self.raw_target = None;
         self.raw_pending.clear();
+    }
+
+    /// One request with the wait that suits it, see [`timeout_for`].
+    fn ask(&mut self, target: u16, request: &[u8]) -> Result<Vec<DiagAnswer>, String> {
+        // Every unit at once: the full wait, the session stops listening
+        // a moment after the last answer.
+        let wait = if self.flavor == Flavor::Bmw && target == u16::from(hsfz::FUNCTIONAL) {
+            REQUEST_TIMEOUT_MS
+        } else {
+            timeout_for(request)
+        };
+        let first = self.link.request(target, request, wait);
+        if first.is_ok() || !retried(request) || self.link.lost() {
+            return first;
+        }
+        self.link.request(target, request, wait)
     }
 
     fn hex(&self, bytes: &[u8]) -> String {
@@ -907,7 +959,7 @@ impl EnetElm {
             return no_data();
         };
 
-        let Ok(answers) = self.link.request(target, bytes, timeout_for(bytes)) else {
+        let Ok(answers) = self.ask(target, bytes) else {
             return no_data();
         };
 
@@ -1031,12 +1083,40 @@ impl EnetElm {
         }
         let request = &bytes[2..2 + length];
 
-        let Ok(answers) = self
-            .link
-            .request(u16::from(target), request, timeout_for(request))
-        else {
+        let Ok(answers) = self.ask(u16::from(target), request) else {
             return no_data();
         };
+        if target == hsfz::FUNCTIONAL {
+            // To every unit at once: the first frame of each answer, with
+            // the sender in the CAN id (a survey of the units, see
+            // caruspex_protocols::bmw_survey). Nobody sends flow control for
+            // the rest, as on the bus.
+            self.raw_target = None;
+            self.raw_pending.clear();
+            let mut lines = Vec::new();
+            for a in &answers {
+                let id = 0x600 | u32::from(a.source & 0xFF);
+                let d = &a.data;
+                let mut frame = vec![0xF1u8];
+                if d.len() <= 6 {
+                    frame.push(d.len() as u8);
+                    frame.extend_from_slice(d);
+                } else {
+                    frame.push(0x10 | ((d.len() >> 8) & 0x0F) as u8);
+                    frame.push((d.len() & 0xFF) as u8);
+                    frame.extend_from_slice(&d[..5]);
+                }
+                frame.resize(8, 0x00);
+                lines.push(
+                    (if self.front.headers {
+                        self.id_text(id)
+                    } else {
+                        String::new()
+                    }) + &self.hex(&frame),
+                );
+            }
+            return if lines.is_empty() { no_data() } else { lines };
+        }
         let Some(answer) = answers.first() else {
             return no_data();
         };
@@ -1107,6 +1187,10 @@ impl Transport for EnetElm {
         self.link.lost()
     }
 
+    fn lost_reason(&self) -> Option<String> {
+        self.link.lost_reason()
+    }
+
     /// The gateway takes requests to every unit; OBD only goes to the DME
     /// (HSFZ) or the OBD units (DoIP), which an electric car may not have.
     fn reaches_units_without_obd(&self) -> bool {
@@ -1118,11 +1202,21 @@ impl Transport for EnetElm {
 // Network
 // ---------------------------------------------------------------------------
 
-struct TcpStream(std::net::TcpStream);
+struct TcpStream(std::net::TcpStream, bool);
 
 impl NetStream for TcpStream {
     fn send(&mut self, data: &[u8]) -> bool {
-        self.0.write_all(data).is_ok()
+        match self.0.write_all(data) {
+            Ok(()) => true,
+            Err(e) => {
+                self.1 |= e.kind() == ErrorKind::ConnectionReset;
+                false
+            }
+        }
+    }
+
+    fn was_reset(&self) -> bool {
+        self.1
     }
 
     fn receive(&mut self, buffer: &mut [u8], timeout_ms: u64) -> Option<usize> {
@@ -1160,7 +1254,10 @@ impl NetStream for TcpStream {
             {
                 Some(0)
             }
-            Err(_) => None,
+            Err(e) => {
+                self.1 |= e.kind() == ErrorKind::ConnectionReset;
+                None
+            }
         }
     }
 }
@@ -1181,18 +1278,28 @@ fn broadcast_search(
     port: u16,
     request: &[u8],
     timeout_ms: u64,
+    only: Option<Ipv4Addr>,
     mut take: impl FnMut(&[u8], String) -> bool,
 ) {
     let _ = socket.set_broadcast(true);
+    // The plain broadcast leaves on the default interface only; the
+    // link-local one reaches the ENET cable on a second network port.
+    let everywhere = [Ipv4Addr::BROADCAST, Ipv4Addr::new(169, 254, 255, 255)];
+    let one;
+    let targets: &[Ipv4Addr] = match only {
+        Some(address) => {
+            one = [address];
+            &one
+        }
+        None => &everywhere,
+    };
     let deadline = now_ms() + timeout_ms;
     let mut found = false;
     for _attempt in 0..3 {
         if found {
             break;
         }
-        // The plain broadcast leaves on the default interface only; the
-        // link-local one reaches the ENET cable on a second network port.
-        for target in [Ipv4Addr::BROADCAST, Ipv4Addr::new(169, 254, 255, 255)] {
+        for &target in targets {
             let _ = socket.send_to(request, SocketAddrV4::new(target, port));
         }
         let round = deadline.min(now_ms() + timeout_ms / 3 + 1);
@@ -1222,6 +1329,15 @@ fn broadcast_search(
 /// Looks for cars on the local network (identification broadcast on 6811,
 /// to 255.255.255.255 and the link-local 169.254.255.255).
 pub fn discover_enet(timeout_ms: u64) -> Result<Vec<hsfz::VehicleIdent>, String> {
+    discover_enet_at(None, timeout_ms)
+}
+
+/// As [`discover_enet`], or asks only the car at `only` (two cars on one
+/// link).
+pub fn discover_enet_at(
+    only: Option<Ipv4Addr>,
+    timeout_ms: u64,
+) -> Result<Vec<hsfz::VehicleIdent>, String> {
     let Ok(socket) = UdpSocket::bind((Ipv4Addr::UNSPECIFIED, 0)) else {
         return Err(l(
             "Kein UDP-Socket für die Fahrzeugsuche.",
@@ -1236,6 +1352,7 @@ pub fn discover_enet(timeout_ms: u64) -> Result<Vec<hsfz::VehicleIdent>, String>
         hsfz::IDENT_PORT,
         &request,
         timeout_ms,
+        only,
         |datagram, from| {
             let Some(mut ident) = hsfz::parse_ident(datagram) else {
                 return false;
@@ -1252,6 +1369,14 @@ pub fn discover_enet(timeout_ms: u64) -> Result<Vec<hsfz::VehicleIdent>, String>
 
 /// DoIP entities on the local network (vehicle identification on 13400).
 pub fn discover_doip(timeout_ms: u64) -> Result<Vec<doip::Entity>, String> {
+    discover_doip_at(None, timeout_ms)
+}
+
+/// As [`discover_doip`], or asks only the entity at `only`.
+pub fn discover_doip_at(
+    only: Option<Ipv4Addr>,
+    timeout_ms: u64,
+) -> Result<Vec<doip::Entity>, String> {
     let mut found: Vec<doip::Entity> = Vec::new();
     let Ok(socket) = UdpSocket::bind((Ipv4Addr::UNSPECIFIED, 0)) else {
         return Ok(found);
@@ -1263,6 +1388,7 @@ pub fn discover_doip(timeout_ms: u64) -> Result<Vec<doip::Entity>, String> {
         doip::PORT,
         &request,
         timeout_ms,
+        only,
         |datagram, from| {
             let mut parser = doip::Parser::new();
             parser.feed(datagram);
@@ -1326,7 +1452,7 @@ pub fn open_enet(host: &str) -> Result<(EnetElm, hsfz::VehicleIdent), String> {
     if !ident.vin.is_empty() {
         name += &format!(" ({})", ident.vin);
     }
-    let session = HsfzSession::new(Box::new(TcpStream(socket)));
+    let session = HsfzSession::new(Box::new(TcpStream(socket, false)));
     Ok((EnetElm::new(Box::new(session), name, Flavor::Bmw), ident))
 }
 
@@ -1356,7 +1482,7 @@ pub(crate) fn open_doip(host: &str) -> Result<(EnetElm, doip::Entity), String> {
             doip::PORT
         ));
     };
-    let mut session = DoipSession::new(Box::new(TcpStream(socket)));
+    let mut session = DoipSession::new(Box::new(TcpStream(socket, false)));
     session.activate()?;
     let mut name = format!("DoIP {address}");
     if !entity.vin.is_empty() {

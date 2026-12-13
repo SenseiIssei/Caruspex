@@ -892,6 +892,19 @@ impl Elm327 {
     pub fn without_obd(&self) -> bool {
         self.without_obd
     }
+    /// Why the way to the car is gone, if the transport knows it
+    /// ([`Transport::lost_reason`]).
+    pub fn lost_reason(&self) -> Option<String> {
+        self.transport.as_ref().and_then(|t| t.lost_reason())
+    }
+    /// The way to the car reaches single units by their address without OBD
+    /// ([`Transport::reaches_units_without_obd`]: BMW ENET, DoIP, or the
+    /// replay of a recording made there).
+    pub fn network_car(&self) -> bool {
+        self.transport
+            .as_ref()
+            .is_some_and(|t| t.reaches_units_without_obd())
+    }
     pub fn version(&self) -> &str {
         &self.version
     }
@@ -1835,11 +1848,7 @@ impl Elm327 {
 
         // No answer to OBD, but behind a gateway that reaches the units by
         // their address (BMW ENET): the connection stands, UDS goes on.
-        let units_only = self
-            .transport
-            .as_ref()
-            .is_some_and(|t| t.reaches_units_without_obd());
-        if units_only && protocol_order.contains('6') {
+        if self.network_car() && protocol_order.contains('6') {
             self.at("SP6", DEFAULT_SEND_TIMEOUT_MS);
             self.without_obd = true;
             self.connected = true;

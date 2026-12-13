@@ -1,0 +1,33 @@
+{"format":"caruspex-recording","version":1,"created":"2026-12-13T15:51:15Z","transport":"ENET test","route":"network"}
+{"t":0.300,"dir":"tx","data":"\r"}
+{"t":0.300,"dir":"rx","data":"NO DATA\r\r>"}
+{"t":0.300,"dir":"tx","data":"ATZ\r"}
+{"t":0.300,"dir":"rx","data":"ELM327 v2.1\r\r>"}
+{"t":0.300,"dir":"tx","data":"ATE0\r"}
+{"t":0.300,"dir":"rx","data":"OK\r\r>"}
+{"t":0.300,"dir":"tx","data":"ATL0\r"}
+{"t":0.300,"dir":"rx","data":"OK\r\r>"}
+{"t":0.300,"dir":"tx","data":"ATS0\r"}
+{"t":0.300,"dir":"rx","data":"OK\r\r>"}
+{"t":0.300,"dir":"tx","data":"ATH0\r"}
+{"t":0.300,"dir":"rx","data":"OK\r\r>"}
+{"t":0.300,"dir":"tx","data":"ATAT1\r"}
+{"t":0.300,"dir":"rx","data":"OK\r\r>"}
+{"t":0.300,"dir":"tx","data":"ATST64\r"}
+{"t":0.300,"dir":"rx","data":"OK\r\r>"}
+{"t":0.300,"dir":"tx","data":"STI\r"}
+{"t":0.300,"dir":"rx","data":"NO DATA\r\r>"}
+{"t":0.300,"dir":"tx","data":"ATSP6\r"}
+{"t":0.300,"dir":"rx","data":"OK\r\r>"}
+{"t":0.300,"dir":"tx","data":"0100\r"}
+{"t":0.300,"dir":"rx","data":"NO DATA\r\r>"}
+{"t":0.300,"dir":"tx","data":"22F400\r"}
+{"t":0.300,"dir":"rx","data":"NO DATA\r\r>"}
+{"t":0.700,"dir":"tx","data":"0100\r"}
+{"t":0.700,"dir":"rx","data":"NO DATA\r\r>"}
+{"t":0.700,"dir":"tx","data":"22F400\r"}
+{"t":0.700,"dir":"rx","data":"NO DATA\r\r>"}
+{"t":1.101,"dir":"tx","data":"ATSP6\r"}
+{"t":1.101,"dir":"rx","data":"OK\r\r>"}
+{"t":1.101,"dir":"tx","data":"ATPC\r"}
+{"t":1.101,"dir":"rx","data":"OK\r\r>"}

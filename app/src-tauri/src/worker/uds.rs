@@ -8,7 +8,7 @@ use caruspex_data::ecu_addresses::{
     generic_ecu_sweep, gm_single_wire_ecus, is_partial_list, leave_out_alarm_units,
 };
 use caruspex_link::StnBus;
-use caruspex_protocols::{Uds, UdsEcu, find_present_ecus, scan_ecus};
+use caruspex_protocols::{Uds, UdsEcu, bmw_survey, find_present_ecus, scan_ecus};
 use caruspex_vehicles::vin::decode_vin;
 use serde_json::json;
 
@@ -52,7 +52,16 @@ impl Worker {
     /// Reads the VIN and remembers the brand family of the car, so that a
     /// scan knows which units to leave alone.
     pub(super) fn read_car_vin(&mut self) -> String {
-        let vin = self.with_obd(|o| o.read_vin());
+        // A car without OBD (BMW ENET) is not asked: the VIN of the network
+        // search stands in.
+        let mut vin = if self.elm.without_obd() {
+            String::new()
+        } else {
+            self.with_obd(|o| o.read_vin())
+        };
+        if vin.trim().is_empty() {
+            vin = self.network_vin.clone();
+        }
         if !vin.trim().is_empty() {
             self.car_family = Some(brand_family(&decode_vin(&vin, 0).brand));
         }
@@ -139,6 +148,25 @@ impl Worker {
         if bus == StnBus::HighSpeed {
             self.leave_out(&mut list, family);
         }
+        // Over ENET the units that are there answer one functional request:
+        // the ones the BMW list does not know are asked as well.
+        if family == "BMW" && self.elm.network_car() {
+            for address in bmw_survey(&mut self.elm) {
+                let known = |d: &EcuDefinition| d.extended_address == i32::from(address);
+                if list.iter().any(known) || self.left_out.iter().any(known) {
+                    continue;
+                }
+                let mut unit = ecu_from_ids(0x6F1, 0x600 + u32::from(address), false, "");
+                unit.name = args(
+                    &w(
+                        "BMW-Steuergerät %1 (antwortet, Name unbekannt)",
+                        "BMW unit %1 (answers, name unknown)",
+                    ),
+                    &[&format!("{address:02X}")],
+                );
+                list.push(unit);
+            }
+        }
         let total = list.len();
         let left_out: Vec<LeftOutRow> = self
             .left_out
@@ -195,7 +223,12 @@ impl Worker {
                 continue;
             };
             present += 1;
-            if !ecu.dtcs.is_empty() {
+            // Old entries alone (a BMW keeps hundreds) are no fault.
+            if ecu
+                .dtcs
+                .iter()
+                .any(|d| d.test_failed || d.confirmed || d.pending)
+            {
                 with_faults += 1;
             }
             self.emit("uds_ecu_result", json!({ "row": uds_row(ecu, bus) }));

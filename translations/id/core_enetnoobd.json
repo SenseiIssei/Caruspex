@@ -1,0 +1,4 @@
+{
+ "c-enetnoobd-1": "Tidak ada adaptor: ini tiruan ELM327 milik Caruspex sendiri untuk kabel jaringan (ENET, DoIP). Ia hanya menjawab yang dibutuhkan Caruspex, jadi tidak ada penilaian asli atau tiruan di sini.",
+ "c-enetnoobd-2": "Mobil mengatur ulang koneksi ENET. Mobil hanya menerima satu koneksi diagnosis dalam satu waktu: apakah ada program lain yang terhubung (aplikasi, jalankan baris perintah kedua, alat diagnosis lain)?"
+}

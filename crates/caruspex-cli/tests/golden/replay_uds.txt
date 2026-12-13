@@ -17,6 +17,7 @@ Engine (7E0/7E8): present
   Hardware  H05
   Serial    EM21A0048217
   VIN       YCXDE15C7MC048217
+  3 code(s): 0 failing now, 2 confirmed, 1 pending, 2 with warning lamp, 0 history only
   P0171 [confirmed, warning lamp]
       System too lean - bank 1
   P0420 [confirmed, warning lamp]
@@ -37,6 +38,7 @@ ABS (760/768): present
   Hardware  H11
   Serial    AB21C0031877
   VIN       YCXDE15C7MC048217
+  1 code(s): 1 failing now, 1 confirmed, 1 pending, 1 with warning lamp, 0 history only
   C0035-1C (circuit voltage out of range) [failing now, confirmed, pending, warning lamp]
       Left front wheel speed sensor - circuit or signal
 Airbag (737/73F): present
@@ -46,6 +48,7 @@ Airbag (737/73F): present
   Hardware  H07
   Serial    SR21D0007730
   VIN       YCXDE15C7MC048217
+  1 code(s): 0 failing now, 0 confirmed, 1 pending, 0 with warning lamp, 0 history only
   B0001-1A (circuit resistance below threshold) [pending]
       Driver frontal stage 1 deployment control
 Instruments (720/728): present
@@ -63,7 +66,9 @@ Climate (744/74C): present
   Hardware  H04
   Serial    HV21B0055102
   VIN       YCXDE15C7MC048217
+  1 code(s): 0 failing now, 1 confirmed, 0 pending, 0 with warning lamp, 0 history only
   U0100 [confirmed]
       Lost communication with ECM/PCM A
 
 6 of 6 control units answered, 0.0 s.
+All units: 6 code(s): 1 failing now, 4 confirmed, 3 pending, 3 with warning lamp, 0 history only.

@@ -17,5 +17,6 @@
 "u1015": "Bluetooth 어댑터를 주소로 연결, 또는 auto로 검색",
 "u1016": "연결한 뒤 진단 보고서를 쓰고(PDF, .html이면 HTML) 종료",
 "u1017": "ENET 케이블로 BMW나 Mini에 연결, 주소로 지정하거나 auto로 검색",
-"u1018": "--report에는 연결이 필요합니다: --demo, --port, --tcp, --enet, --bluetooth 또는 --replay"
+"u1018": "--report에는 연결이 필요합니다: --demo, --port, --tcp, --enet, --bluetooth 또는 --replay",
+"u1031": "BMW 장치 %1(응답함, 이름 모름)"
 }

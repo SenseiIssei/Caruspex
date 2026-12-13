@@ -1,0 +1,4 @@
+{
+ "c-enetnoobd-1": "Brak adaptera: to własna emulacja ELM327 programu Caruspex dla kabla sieciowego (ENET, DoIP). Odpowiada tylko na to, czego potrzebuje Caruspex, więc nie ma tu oceny, czy to oryginał, czy klon.",
+ "c-enetnoobd-2": "Samochód zresetował połączenie ENET. Przyjmuje tylko jedno połączenie diagnostyczne naraz: czy jest z nim połączony inny program (aplikacja, drugie uruchomienie wiersza poleceń, inny tester)?"
+}

@@ -76,6 +76,17 @@ function Fact({ label, value }: { label: string; value: string }) {
   );
 }
 
+/** A unit of the list: request and answer id (the BMW units share 6F1). */
+function unitKey(r: UdsEcuRow): string {
+  return `${r.request}:${r.response}`;
+}
+
+/** The selected unit; a unit asked by its request alone (left out of the
+ *  scan) is found by the request. */
+function isUnit(r: UdsEcuRow, selected: string | null): boolean {
+  return selected === unitKey(r) || selected === String(r.request);
+}
+
 export default function EcuPage() {
   const connected = useSession((s) => s.connected);
   const brand = useSession((s) => s.identity?.brand ?? "");
@@ -90,9 +101,10 @@ export default function EcuPage() {
   const [progress, setProgress] = useState<{ value: number; total: number } | null>(null);
   const [status, setStatus] = useState("");
   const [emptyText, setEmptyText] = useState(() => tr("Noch nicht gesucht. Verbinden, dann auf Steuergeräte suchen."));
-  // Keyed by request id like the QHash, in the order they answered.
+  // In the order they answered. A unit is its request and its answer id:
+  // the BMW units all share the request 6F1.
   const [rows, setRows] = useState<UdsEcuRow[]>([]);
-  const [selected, setSelected] = useState<number | null>(null);
+  const [selected, setSelected] = useState<string | null>(null);
   const [infos, setInfos] = useState<Record<string, DtcInfo>>({});
   const asked = useRef(new Set<string>());
 
@@ -174,14 +186,14 @@ export default function EcuPage() {
 
   useBackendEvent("uds_ecu_result", ({ row }) => {
     setRows((list) => {
-      const at = list.findIndex((r) => r.request === row.request);
+      const at = list.findIndex((r) => unitKey(r) === unitKey(row));
       if (at < 0) return [...list, row];
       const next = list.slice();
       next[at] = row;
       return next;
     });
     // The first unit that answers is shown; later ones only join the list.
-    setSelected((current) => (current === null ? row.request : current));
+    setSelected((current) => (current === null ? unitKey(row) : current));
   });
 
   useBackendEvent("uds_scan_finished", ({ present, withFaults, cancelled, note }) => {
@@ -209,7 +221,7 @@ export default function EcuPage() {
   useBackendEvent("uds_left_out_result", ({ request, name, present }) => {
     // The line under the bar still says that it was not asked.
     setStatus("");
-    if (present) setSelected(request);
+    if (present) setSelected(String(request));
     else toast(tr("%1 hat nicht geantwortet.", name), "info");
   });
 
@@ -224,7 +236,7 @@ export default function EcuPage() {
     void call("scan_uds", { family: name.slice(9) });
   });
 
-  const current = selected === null ? undefined : rows.find((r) => r.request === selected);
+  const current = selected === null ? undefined : rows.find((r) => isUnit(r, selected));
 
   const clearUnit = async (r: UdsEcuRow) => {
     const ok = await confirm({
@@ -302,15 +314,24 @@ export default function EcuPage() {
             <ul className="ecu-list" role="listbox">
               {rows.map((r) => {
                 const count = r.dtcs.length;
-                const tone = count > 0 ? "var(--bad)" : "var(--good)";
+                // A BMW keeps hundreds of old entries: only codes failing
+                // now, confirmed or pending count as faults.
+                const active = r.dtcs.filter((d) => d.testFailed || d.confirmed || d.pending).length;
+                const tone = active > 0 ? "var(--bad)" : count > 0 ? "var(--warn)" : "var(--good)";
+                const summary =
+                  active > 0
+                    ? tr("%1 aktiv, %2 im Verlauf", active, count - active)
+                    : count > 0
+                      ? tr("nur Verlauf: %1", count)
+                      : tr("in Ordnung");
                 return (
-                  <li key={r.request} className="fade-in">
+                  <li key={unitKey(r)} className="fade-in">
                     <button
                       type="button"
                       role="option"
-                      aria-selected={r.request === selected}
-                      className={cx("ecu-item", r.request === selected && "on")}
-                      onClick={() => setSelected(r.request)}
+                      aria-selected={isUnit(r, selected)}
+                      className={cx("ecu-item", isUnit(r, selected) && "on")}
+                      onClick={() => setSelected(unitKey(r))}
                     >
                       <span className="ecu-item-icon" style={{ color: tone }}>
                         <Icon name={kindIcon(r.kind)} size={18} />
@@ -320,7 +341,7 @@ export default function EcuPage() {
                         <span className="ecu-item-sub">
                           <span className="mono ltr">{hexId(r.request, r.extended29)}</span>
                           {"  ·  "}
-                          <span style={{ color: tone }}>{count > 0 ? tr.n("%n Fehler", count) : tr("in Ordnung")}</span>
+                          <span style={{ color: tone }}>{summary}</span>
                         </span>
                       </span>
                     </button>

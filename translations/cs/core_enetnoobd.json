@@ -1,0 +1,4 @@
+{
+ "c-enetnoobd-1": "Žádný adaptér: toto je vlastní náhrada ELM327 od Caruspex pro síťový kabel (ENET, DoIP). Odpovídá jen na to, co Caruspex potřebuje, takže tu není verdikt o originálu nebo klonu.",
+ "c-enetnoobd-2": "Auto resetovalo spojení ENET. Přijímá jen jedno diagnostické spojení najednou: je k němu připojen jiný program (aplikace, druhé spuštění příkazové řádky, jiný tester)?"
+}

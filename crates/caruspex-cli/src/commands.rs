@@ -87,9 +87,42 @@ pub(crate) struct VinContext {
     pub brand: String,
 }
 
+/// The VIN the car sent with the network search (BMW ENET, DoIP), set once
+/// after connecting. One car per run.
+static NETWORK_VIN: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+
+pub(crate) fn set_network_vin(vin: &str) {
+    if !vin.is_empty() {
+        let _ = NETWORK_VIN.set(vin.to_string());
+    }
+}
+
+/// The VIN over OBD, else the one of the network search. A car without OBD
+/// (`Elm327::without_obd`) is not asked.
+pub(crate) fn car_vin(obd: &mut Obd2) -> String {
+    let vin = if obd.elm().without_obd() {
+        String::new()
+    } else {
+        obd.read_vin()
+    };
+    if vin.is_empty() {
+        NETWORK_VIN.get().cloned().unwrap_or_default()
+    } else {
+        vin
+    }
+}
+
+/// What a command that reads OBD says on a car that has none over this
+/// way (BMW ENET without OBD), instead of an empty answer.
+pub(crate) fn no_obd_text(command: &str) -> String {
+    format!(
+        "This car does not answer OBD over this connection (BMW ENET without OBD), so {command} has nothing to read. Its control units answer UDS: use uds for the fault memory of every unit."
+    )
+}
+
 pub(crate) fn read_vin_context(obd: &mut Obd2) -> VinContext {
     let mut c = VinContext {
-        vin: obd.read_vin(),
+        vin: car_vin(obd),
         ..VinContext::default()
     };
     if c.vin.is_empty() {

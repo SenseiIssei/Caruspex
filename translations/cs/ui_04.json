@@ -17,5 +17,6 @@
 "u1015": "Připojit adaptér Bluetooth podle jeho adresy, nebo auto pro vyhledání",
 "u1016": "Po připojení vytvořit diagnostickou zprávu (PDF, nebo HTML u .html) a skončit",
 "u1017": "Připojit BMW nebo Mini přes kabel ENET podle jeho adresy, nebo auto pro vyhledání",
-"u1018": "--report potřebuje připojení: --demo, --port, --tcp, --enet, --bluetooth nebo --replay"
+"u1018": "--report potřebuje připojení: --demo, --port, --tcp, --enet, --bluetooth nebo --replay",
+"u1031": "Řídicí jednotka BMW %1 (odpovídá, název neznámý)"
 }
