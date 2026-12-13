@@ -28,6 +28,12 @@ pub struct FakeEcu2000 {
     pub ignored_requests: i32,
     /// Key bytes after the wake-up.
     pub key_bytes: (u8, u8),
+    /// Further messages (service byte first) the unit sends after its answer
+    /// to a service, as the MK60 ABS does with its identification (issue
+    /// 110).
+    pub more_messages: Vec<(u8, Vec<u8>)>,
+    /// The requests that arrived whole, service byte first.
+    pub requests: Vec<Vec<u8>>,
 
     to_tester: VecDeque<u8>,
     incoming: Vec<u8>,
@@ -54,6 +60,8 @@ impl Default for FakeEcu2000 {
             header_address: None,
             ignored_requests: 0,
             key_bytes: (0xEF, 0x8F),
+            more_messages: Vec::new(),
+            requests: Vec::new(),
             to_tester: VecDeque::new(),
             incoming: Vec::new(),
             expected_length: -1,
@@ -67,6 +75,14 @@ impl Default for FakeEcu2000 {
 impl FakeEcu2000 {
     pub fn woken_address(&self) -> u8 {
         self.address
+    }
+
+    /// Drops a request that broke off, as a unit does once the next byte
+    /// takes longer than P4max.
+    #[allow(dead_code)] // not every test binary has a clock
+    pub fn forget_partial_request(&mut self) {
+        self.incoming.clear();
+        self.expected_length = -1;
     }
 
     fn queue(&mut self, value: u8) {
@@ -191,7 +207,17 @@ impl ByteStream for FakeEcu2000 {
             self.ignored_requests += 1;
             return true; // not for us: silence
         }
+        self.requests.push(payload.clone());
         self.handle_request(&payload);
+        let more: Vec<Vec<u8>> = self
+            .more_messages
+            .iter()
+            .filter(|(sid, _)| payload.first() == Some(sid))
+            .map(|(_, message)| message.clone())
+            .collect();
+        for message in more {
+            self.reply(&message);
+        }
         true
     }
 

@@ -12,6 +12,9 @@
 //! ```
 //!
 //! The format byte carries the data length in its lower six bits.
+//!
+//! A control unit may answer one request with several messages, each up to
+//! P2max (50 ms) after the one before it (ISO 14230-2).
 
 use caruspex_data::vag_faults::describe_vag_fault;
 use caruspex_i18n::l;
@@ -53,6 +56,16 @@ pub mod session {
 const BYTE_TIMEOUT_MS: u64 = 1200;
 const ECHO_TIMEOUT_MS: u64 = 600;
 const INTER_BYTE_GAP_MS: u64 = 5;
+/// The line counts as quiet when nothing came for this long: P2max = 50 ms
+/// between two messages of the unit, 16 ms the latency timer of an FTDI
+/// chip, and some margin. The unit has then also given up on a request that
+/// broke off (P4max = 20 ms).
+const QUIET_MS: u64 = 80;
+/// More messages to one request than any unit is expected to send.
+const MORE_MESSAGES: usize = 16;
+/// Bytes to discard at most while waiting for a quiet line: about a second
+/// at 10400 baud.
+const DISCARD_MAX: usize = 1024;
 
 fn hex2(value: u8) -> String {
     format!("{value:02X}")
@@ -473,6 +486,39 @@ pub fn read_kwp_rest<S: ByteStream + ?Sized>(
     Ok((target, source, payload))
 }
 
+/// Faults from a further ReadDTCByStatus message. How units continue a long
+/// list is not documented, so only a message that is laid out like the first
+/// one, with a count that fits its length, is taken.
+fn more_faults(message: &[u8], ecu_address: u8) -> Vec<Kwp1281Fault> {
+    let fits = message
+        .get(1)
+        .is_some_and(|&count| message.len() == 2 + usize::from(count) * 3);
+    if fits {
+        faults_from_reply(message, ecu_address)
+    } else {
+        Vec::new()
+    }
+}
+
+/// Whether `reply` is the positive response to `request`. A measuring group
+/// names its number, so a late message of another group is told apart.
+fn answers(request: &[u8], reply: &[u8]) -> bool {
+    let (Some(&sid), Some(&reply_sid)) = (request.first(), reply.first()) else {
+        return false;
+    };
+    u32::from(reply_sid) == u32::from(sid) + 0x40
+        && (sid != service::READ_DATA_BY_LOCAL_ID || reply.get(1) == request.get(1))
+}
+
+/// Why a request did not go out.
+struct NotSent {
+    text: String,
+    /// Another byte came back in place of an echo while the request was not
+    /// complete yet: the line was not free, and the unit cannot have acted
+    /// on it.
+    line_busy: bool,
+}
+
 /// KWP2000 on a K-line after the wake-up. Owns the byte stream; get it back
 /// with [`Kwp2000::into_stream`].
 pub struct Kwp2000<S: ByteStream> {
@@ -486,6 +532,9 @@ pub struct Kwp2000<S: ByteStream> {
     ecu_address: u8,
     source: u8,
     started: bool,
+    /// Something went wrong on the line, so bytes of an old answer may
+    /// still come in. The next request waits for a quiet line first.
+    unsettled: bool,
 }
 
 impl<S: ByteStream> Kwp2000<S> {
@@ -498,6 +547,7 @@ impl<S: ByteStream> Kwp2000<S> {
             ecu_address: 0x01,
             source: 0xF1,
             started: false,
+            unsettled: false,
         }
     }
 
@@ -530,6 +580,27 @@ impl<S: ByteStream> Kwp2000<S> {
 
     // --- Messages -----------------------------------------------------------
 
+    fn log_bytes(&self, label: &str, bytes: &[u8]) {
+        if self.log.is_some() {
+            let text: String = bytes.iter().map(|&b| hex2(b) + " ").collect();
+            self.log(&format!("{label}{text}"));
+        }
+    }
+
+    /// Discards what comes in until the line is quiet.
+    fn settle(&mut self) {
+        let mut discarded = Vec::new();
+        while discarded.len() < DISCARD_MAX
+            && let Some(byte) = self.stream.read_byte(QUIET_MS)
+        {
+            discarded.push(byte);
+        }
+        if !discarded.is_empty() {
+            self.log_bytes(l("   verworfen: ", "   discarded: "), &discarded);
+        }
+        self.unsettled = false;
+    }
+
     fn send_message(&mut self, payload: &[u8]) -> Result<(), String> {
         if payload.is_empty() || payload.len() > 63 {
             return Err(l(
@@ -538,23 +609,44 @@ impl<S: ByteStream> Kwp2000<S> {
             )
             .to_string());
         }
-
-        let frame = kwp_frame(self.target, self.source, payload);
-
-        if self.log.is_some() {
-            let text: String = frame.iter().map(|&b| hex2(b) + " ").collect();
-            self.log(&format!("   -> {text}"));
+        if self.unsettled {
+            self.settle();
         }
 
-        for &byte in &frame {
+        let frame = kwp_frame(self.target, self.source, payload);
+        let Err(first) = self.send_frame(&frame) else {
+            return Ok(());
+        };
+        self.unsettled = true;
+        if !first.line_busy {
+            return Err(first.text);
+        }
+        // The unit was still sending. Once it is done the request goes out
+        // again as a whole.
+        self.settle();
+        self.send_frame(&frame).map_err(|second| {
+            self.unsettled = true;
+            second.text
+        })
+    }
+
+    fn send_frame(&mut self, frame: &[u8]) -> Result<(), NotSent> {
+        let failed = |text: String| NotSent {
+            text,
+            line_busy: false,
+        };
+        self.log_bytes("   -> ", frame);
+        for (index, &byte) in frame.iter().enumerate() {
             if !self.stream.write_byte(byte) {
-                return Err(l("Senden fehlgeschlagen", "Send failed").to_string());
+                return Err(failed(
+                    l("Senden fehlgeschlagen", "Send failed").to_string(),
+                ));
             }
             // Single-wire line: our own byte comes back as an echo and must be
             // removed.
             if self.stream.echoes_own_bytes() {
                 let Some(echo) = self.stream.read_byte(ECHO_TIMEOUT_MS) else {
-                    return Err(format!(
+                    return Err(failed(format!(
                         "{}{}{}",
                         l("Kein Echo auf ", "No echo for "),
                         hex2(byte),
@@ -562,16 +654,19 @@ impl<S: ByteStream> Kwp2000<S> {
                             ", hängt das Kabel richtig?",
                             ", is the cable connected properly?"
                         )
-                    ));
+                    )));
                 };
                 if echo != byte {
-                    return Err(format!(
-                        "{}{}{}{}",
-                        l("Echo passt nicht: erwartet ", "Echo mismatch: expected "),
-                        hex2(byte),
-                        l(", bekommen ", ", got "),
-                        hex2(echo)
-                    ));
+                    return Err(NotSent {
+                        text: format!(
+                            "{}{}{}{}",
+                            l("Echo passt nicht: erwartet ", "Echo mismatch: expected "),
+                            hex2(byte),
+                            l(", bekommen ", ", got "),
+                            hex2(echo)
+                        ),
+                        line_busy: index + 1 < frame.len(),
+                    });
                 }
             }
             sleep_ms(INTER_BYTE_GAP_MS);
@@ -580,24 +675,49 @@ impl<S: ByteStream> Kwp2000<S> {
     }
 
     fn receive_message(&mut self) -> Result<Vec<u8>, String> {
-        let (_, _, payload) = read_kwp_message(&mut self.stream, BYTE_TIMEOUT_MS, BYTE_TIMEOUT_MS)?;
-        if self.log.is_some() {
-            let text: String = payload.iter().map(|&b| hex2(b) + " ").collect();
-            self.log(&format!("   <- {text}"));
-        }
+        let message = read_kwp_message(&mut self.stream, BYTE_TIMEOUT_MS, BYTE_TIMEOUT_MS);
+        self.unsettled |= message.is_err();
+        let (_, _, payload) = message?;
+        self.log_bytes("   <- ", &payload);
         Ok(payload)
+    }
+
+    /// The messages that follow the first answer to service `sid`, until the
+    /// line is quiet. Only for services with long answers: the wait is too
+    /// long for measuring values that are read over and over.
+    fn more_messages(&mut self, sid: u8) -> Vec<Vec<u8>> {
+        let mut out = Vec::new();
+        for _ in 0..MORE_MESSAGES {
+            let Some(format) = self.stream.read_byte(QUIET_MS) else {
+                return out;
+            };
+            let Ok((_, _, payload)) = read_kwp_rest(&mut self.stream, format, BYTE_TIMEOUT_MS)
+            else {
+                break;
+            };
+            self.log_bytes("   <- ", &payload);
+            if payload.first() == Some(&(sid + 0x40)) {
+                out.push(payload);
+            }
+        }
+        self.unsettled = true;
+        out
     }
 
     /// Raw service for everything not covered here. The positive response,
     /// service byte first.
     pub fn request(&mut self, payload: &[u8]) -> Result<Vec<u8>, String> {
         self.send_message(payload)?;
-        self.await_reply(payload[0], None)
+        self.await_reply(payload, None)
     }
 
-    /// The positive response to service `sid`; `first` is a reply that
-    /// was read already.
-    fn await_reply(&mut self, sid: u8, mut first: Option<Vec<u8>>) -> Result<Vec<u8>, String> {
+    /// The positive response to `request`; `first` is a reply that was read
+    /// already.
+    fn await_reply(
+        &mut self,
+        request: &[u8],
+        mut first: Option<Vec<u8>>,
+    ) -> Result<Vec<u8>, String> {
         // The control unit may ask for a delay with 0x7F ... 0x78. The actual
         // response then follows shortly afterwards.
         for _ in 0..6 {
@@ -612,11 +732,12 @@ impl<S: ByteStream> Kwp2000<S> {
                 }
                 return Err(negative_response_text(reply[2]));
             }
-            if !reply.is_empty() && u32::from(reply[0]) == u32::from(sid) + 0x40 {
+            if answers(request, &reply) {
                 return Ok(reply);
             }
             // Something unexpected: listen once more.
         }
+        self.unsettled = true;
         Err(l(
             "Steuergerät antwortet nicht sinnvoll",
             "Control unit does not respond meaningfully",
@@ -666,11 +787,8 @@ impl<S: ByteStream> Kwp2000<S> {
                 continue;
             };
             let (_, _, first) = read_kwp_rest(&mut self.stream, format, BYTE_TIMEOUT_MS)?;
-            if self.log.is_some() {
-                let text: String = first.iter().map(|&b| hex2(b) + " ").collect();
-                self.log(&format!("   <- {text}"));
-            }
-            self.await_reply(service::START_DIAGNOSTIC_SESSION, Some(first))?;
+            self.log_bytes("   <- ", &first);
+            self.await_reply(&start, Some(first))?;
             if target != ecu.address() {
                 self.log(&format!(
                     "{}{}{}{}",
@@ -709,7 +827,12 @@ impl<S: ByteStream> Kwp2000<S> {
         let Ok(reply) = self.request(&[service::READ_ECU_IDENTIFICATION, 0x9B]) else {
             return false;
         };
-        let text = identification_text(&reply);
+        // The MK60 ABS sends the rest of its name in a second message (issue
+        // 110).
+        let mut text = identification_text(&reply);
+        for message in self.more_messages(service::READ_ECU_IDENTIFICATION) {
+            text += &identification_text(&message);
+        }
         if !text.is_empty() {
             self.identification.push(text);
         }
@@ -733,7 +856,11 @@ impl<S: ByteStream> Kwp2000<S> {
 
         // 0xFF 0x00 means: all faults, regardless of status.
         let reply = self.request(&[service::READ_DTC_BY_STATUS, 0x02, 0xFF, 0x00])?;
-        Ok(faults_from_reply(&reply, self.ecu_address))
+        let mut faults = faults_from_reply(&reply, self.ecu_address);
+        for message in self.more_messages(service::READ_DTC_BY_STATUS) {
+            faults.extend(more_faults(&message, self.ecu_address));
+        }
+        Ok(faults)
     }
 
     pub fn clear_faults(&mut self) -> Result<(), String> {
