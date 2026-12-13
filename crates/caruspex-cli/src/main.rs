@@ -32,7 +32,7 @@ use caruspex_i18n::{Language, set_language};
 use caruspex_link::elm327::{PROTOCOL_ORDER_CAN_FIRST, PROTOCOL_ORDER_KLINE_FIRST};
 use caruspex_link::{AdaptiveTiming, Elm327, SerialTransport, TcpTransport, Transport};
 use caruspex_net::{
-    can_vendor_channels, discover_doip, discover_enet, j2534_devices, open_can_interface,
+    can_vendor_channels, discover_doip_at, discover_enet_at, j2534_devices, open_can_interface,
     open_network_car, socket_can_interfaces,
 };
 use caruspex_protocols::Obd2;
@@ -151,16 +151,28 @@ fn command_interfaces() {
     }
 }
 
-fn command_enet() -> i32 {
+/// `host`: one address to ask instead of the whole network, empty for all.
+fn command_enet(host: &str) -> i32 {
+    let only = if host.is_empty() {
+        None
+    } else {
+        match host.parse::<std::net::Ipv4Addr>() {
+            Ok(address) => Some(address),
+            Err(_) => {
+                say(&format!("Not an IPv4 address: {host}\n"));
+                return 1;
+            }
+        }
+    };
     let mut error = String::new();
-    let cars = match discover_enet(3000) {
+    let cars = match discover_enet_at(only, 3000) {
         Ok(c) => c,
         Err(e) => {
             error = e;
             Vec::new()
         }
     };
-    let entities = match discover_doip(3000) {
+    let entities = match discover_doip_at(only, 3000) {
         Ok(c) => c,
         Err(e) => {
             error = e;
@@ -207,8 +219,9 @@ fn run(argv: &[String]) -> i32 {
         }
     };
     let as_json = opt.json;
-    // Only `report` takes a file name; elsewhere it stays an unknown option.
-    if command != "report" && !opt.output.is_empty() {
+    // Only `report` takes a file name and `enet` an address; elsewhere it
+    // stays an unknown option.
+    if command != "report" && command != "enet" && !opt.output.is_empty() {
         say(&format!("Unknown option: {}\n\n{USAGE}", opt.output));
         return 1;
     }
@@ -230,7 +243,7 @@ fn run(argv: &[String]) -> i32 {
             command_interfaces();
             return 0;
         }
-        "enet" => return command_enet(),
+        "enet" => return command_enet(&opt.output),
         "kklcheck" => return commands::kkl_check(&opt.port),
         "kkl" => return commands::kkl(&opt),
         "tp20" => return commands::tp20(&opt),
@@ -387,6 +400,10 @@ fn run(argv: &[String]) -> i32 {
         }));
     }
     if let Err(error) = elm.connect(transport, &protocol_order) {
+        let error = match elm.lost_reason() {
+            Some(reason) => format!("{error}\n{reason}"),
+            None => error,
+        };
         return commands::fail(as_json, &error, 3);
     }
     if !as_json {
@@ -409,6 +426,18 @@ fn run(argv: &[String]) -> i32 {
             say("Note       : no control unit answers OBD here; uds still reaches the units\n");
         }
         say("\n");
+    }
+
+    commands::set_network_vin(&network_vin);
+    // Nothing to read over OBD on this car: say so instead of an empty
+    // answer, a wrong "no faults" or a long wait for nothing.
+    const OBD_ONLY: [&str; 7] = [
+        "read", "clear", "live", "freeze", "ecus", "health", "report",
+    ];
+    if elm.without_obd() && OBD_ONLY.contains(&command.as_str()) {
+        let text = commands::no_obd_text(&command);
+        elm.disconnect();
+        return commands::fail(as_json, &text, 4);
     }
 
     let result = match command.as_str() {
@@ -453,6 +482,9 @@ fn run(argv: &[String]) -> i32 {
         _ => 0,
     };
 
+    if let Some(reason) = elm.lost_reason() {
+        say_err(&format!("{reason}\n"));
+    }
     elm.disconnect();
     result
 }

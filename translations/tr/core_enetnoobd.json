@@ -1,0 +1,4 @@
+{
+ "c-enetnoobd-1": "Adaptör yok: bu, Caruspex'in ağ kablosu (ENET, DoIP) için kendi ELM327 öykünmesidir. Yalnızca Caruspex'in ihtiyaç duyduğu şeylere yanıt verir, bu yüzden burada orijinal ya da kopya kararı yoktur.",
+ "c-enetnoobd-2": "Araç ENET bağlantısını sıfırladı. Aynı anda yalnızca bir arıza teşhis bağlantısı kabul eder: ona bağlı başka bir program var mı (uygulama, ikinci bir komut satırı çalıştırması, başka bir test cihazı)?"
+}

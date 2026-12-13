@@ -7,7 +7,7 @@ use caruspex_data::ecu_addresses::{
 };
 use caruspex_link::Elm327;
 use caruspex_link::timing::now_ms;
-use caruspex_protocols::{Obd2, UdsDtc, UdsEcu, scan_ecus};
+use caruspex_protocols::{Obd2, UdsDtc, UdsEcu, bmw_survey, scan_ecus};
 use caruspex_record::JsonWriter;
 use caruspex_vehicles::vin::decode_vin;
 
@@ -53,16 +53,7 @@ pub fn parse_uds_ids(text: &str) -> Result<Vec<EcuDefinition>, String> {
                 Some((address, 2)) => address as i32,
                 _ => return Err(format!("Not a BMW address: {item}")),
             };
-            let mut d = ecu_from_ids(0x6F1, 0x600 + address as u32, false, "");
-            for known in ecu_definitions("BMW") {
-                if known.extended_address == address {
-                    d.name = known.name;
-                }
-            }
-            if d.name.is_empty() {
-                d.name = format!("BMW unit {:02X}", address as u32);
-            }
-            out.push(d);
+            out.push(bmw_unit(address as u8));
             item.clear();
         }
         if !item.is_empty() {
@@ -92,6 +83,100 @@ pub fn parse_uds_ids(text: &str) -> Result<Vec<EcuDefinition>, String> {
         return Err("No ids given after --ids".to_string());
     }
     Ok(out)
+}
+
+/// A BMW unit by its diagnostic address (over 6F1), named from the BMW
+/// list where it is in it. No name is guessed for the others.
+fn bmw_unit(address: u8) -> EcuDefinition {
+    let mut d = ecu_from_ids(0x6F1, 0x600 + u32::from(address), false, "");
+    for known in ecu_definitions("BMW") {
+        if known.extended_address == i32::from(address) {
+            d.name = known.name;
+        }
+    }
+    if d.name.is_empty() {
+        d.name = format!("BMW unit {address:02X} (answers, name unknown)");
+    }
+    d
+}
+
+/// The units the survey found that the list does not have, in address
+/// order. The list stays as it is: a unit without the serial number keeps
+/// quiet on a functional request and is still asked on its own.
+fn add_surveyed(list: &mut Vec<EcuDefinition>, left_out: &[EcuDefinition], found: &[u8]) -> usize {
+    let mut added = 0;
+    for &address in found {
+        let known = |d: &EcuDefinition| d.extended_address == i32::from(address);
+        if list.iter().any(known) || left_out.iter().any(known) {
+            continue;
+        }
+        list.push(bmw_unit(address));
+        added += 1;
+    }
+    added
+}
+
+/// Fault codes by their status (ISO 14229 status byte): failing now (bit
+/// 0), confirmed (bit 3), pending (bit 2), with the warning lamp (bit 7),
+/// and the rest, which only remember an old fault. A BMW keeps hundreds of
+/// those, so a bare count says little.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+struct DtcCounts {
+    total: usize,
+    failing_now: usize,
+    confirmed: usize,
+    pending: usize,
+    warning_lamp: usize,
+    history: usize,
+}
+
+impl DtcCounts {
+    fn of(dtcs: &[UdsDtc]) -> Self {
+        let mut c = Self {
+            total: dtcs.len(),
+            ..Self::default()
+        };
+        for d in dtcs {
+            c.failing_now += usize::from(d.test_failed);
+            c.confirmed += usize::from(d.confirmed);
+            c.pending += usize::from(d.pending);
+            c.warning_lamp += usize::from(d.warning_lamp);
+            c.history += usize::from(!d.test_failed && !d.confirmed && !d.pending);
+        }
+        c
+    }
+
+    fn add(&mut self, other: &Self) {
+        self.total += other.total;
+        self.failing_now += other.failing_now;
+        self.confirmed += other.confirmed;
+        self.pending += other.pending;
+        self.warning_lamp += other.warning_lamp;
+        self.history += other.history;
+    }
+
+    fn text(&self) -> String {
+        format!(
+            "{} code(s): {} failing now, {} confirmed, {} pending, {} with warning lamp, {} history only",
+            self.total,
+            self.failing_now,
+            self.confirmed,
+            self.pending,
+            self.warning_lamp,
+            self.history
+        )
+    }
+
+    fn json(&self, json: &mut JsonWriter) {
+        json.begin_object()
+            .field("total", &(self.total as i32))
+            .field("failingNow", &(self.failing_now as i32))
+            .field("confirmed", &(self.confirmed as i32))
+            .field("pending", &(self.pending as i32))
+            .field("warningLamp", &(self.warning_lamp as i32))
+            .field("historyOnly", &(self.history as i32))
+            .end_object();
+    }
 }
 
 fn id_text(d: &EcuDefinition, response: bool) -> String {
@@ -157,15 +242,20 @@ fn command_uds(
     let seconds = (now_ms() - started) as f64 / 1000.0;
 
     let found = ecus.iter().filter(|e| e.present).count() as i32;
+    let mut all = DtcCounts::default();
+    for e in &ecus {
+        all.add(&DtcCounts::of(&e.dtcs));
+    }
 
     if as_json {
         let mut json = JsonWriter::new();
         json.begin_object()
             .field("seconds", &seconds)
             .field("asked", &(ecus.len() as i32))
-            .field("present", &found)
-            .key("ecus")
-            .begin_array();
+            .field("present", &found);
+        json.key("dtcCounts");
+        all.json(&mut json);
+        json.key("ecus").begin_array();
         for e in &ecus {
             json.begin_object()
                 .field("name", &e.definition.name)
@@ -182,9 +272,9 @@ fn command_uds(
                     .field("serial", &e.info.serial)
                     .field("vin", &e.info.vin)
                     .end_object();
-                json.field("dtcsRead", &e.dtcs_read)
-                    .key("dtcs")
-                    .begin_array();
+                json.field("dtcsRead", &e.dtcs_read).key("dtcCounts");
+                DtcCounts::of(&e.dtcs).json(&mut json);
+                json.key("dtcs").begin_array();
                 for d in &e.dtcs {
                     json.begin_object()
                         .field("code", &d.code)
@@ -254,6 +344,8 @@ fn command_uds(
         }
         if e.dtcs_read && e.dtcs.is_empty() {
             say("  No fault codes stored.\n");
+        } else if !e.dtcs.is_empty() {
+            say(&format!("  {}\n", DtcCounts::of(&e.dtcs).text()));
         }
         for d in &e.dtcs {
             say(&format!("  {}", d.code));
@@ -272,6 +364,9 @@ fn command_uds(
         ecus.len(),
         fixed(seconds, 1)
     ));
+    if all.total > 0 {
+        say(&format!("All units: {}.\n", all.text()));
+    }
     for d in left_out {
         say(&format!(
             "Not asked: {} ({}/{}), it can set off the alarm. Its faults are missing here; --ids {} asks it.\n",
@@ -344,7 +439,20 @@ pub fn uds(elm: &mut Elm327, list: Vec<EcuDefinition>, as_json: bool, network_vi
     } else {
         Obd2::new(elm).read_vin()
     };
-    let scan = default_scan(&scan_vin(obd_vin, network_vin));
+    let mut scan = default_scan(&scan_vin(obd_vin, network_vin));
+    // Over ENET the units that are there say so to one functional request:
+    // the ones the list does not know are asked too.
+    if scan.family == "BMW" && elm.network_car() {
+        let found = bmw_survey(elm);
+        let added = add_surveyed(&mut scan.list, &scan.left_out, &found);
+        if !as_json && !found.is_empty() {
+            say(&format!(
+                "{} units answer the functional address DF, {} of them are not in the list\n",
+                found.len(),
+                added
+            ));
+        }
+    }
     if scan.by_brand && !as_json {
         say(&format!(
             "Address list {} (from the VIN)\n",
@@ -402,5 +510,69 @@ mod tests {
         assert_eq!(scan.family, "BMW");
         assert!(scan.by_brand);
         assert!(scan.list.iter().all(|d| d.request == 0x6F1));
+    }
+
+    /// Issue 117: the units that answer the functional address and are not
+    /// in the list are asked too, named only where the list knows them.
+    #[test]
+    fn surveyed_units_join_the_list_once() {
+        let mut list = ecu_definitions("BMW");
+        let before = list.len();
+        let known = list[0].extended_address as u8;
+        let added = add_surveyed(&mut list, &[], &[known, 0x21, 0x21, 0x76]);
+        assert_eq!(added, 2);
+        assert_eq!(list.len(), before + 2);
+        let new = &list[before];
+        assert_eq!(
+            (new.request, new.response, new.extended_address),
+            (0x6F1, 0x621, 0x21)
+        );
+        assert!(new.name.contains("name unknown"), "{}", new.name);
+        // Not twice, and not a unit that was left out on purpose.
+        let left_out = vec![bmw_unit(0x30)];
+        assert_eq!(add_surveyed(&mut list, &left_out, &[0x21, 0x30]), 0);
+    }
+
+    /// Issue 117: "1273 DTC" said nothing; failing, confirmed, pending and
+    /// the old entries are counted apart.
+    #[test]
+    fn fault_codes_are_counted_by_their_status() {
+        let dtc = |status: u8| UdsDtc {
+            status,
+            test_failed: status & 0x01 != 0,
+            pending: status & 0x04 != 0,
+            confirmed: status & 0x08 != 0,
+            warning_lamp: status & 0x80 != 0,
+            ..UdsDtc::default()
+        };
+        // From the i4: 0x50 and 0x20 are old entries, 0x2F failing now.
+        let list = [
+            dtc(0x2F),
+            dtc(0x0C),
+            dtc(0x08),
+            dtc(0x80),
+            dtc(0x50),
+            dtc(0x20),
+        ];
+        let c = DtcCounts::of(&list);
+        assert_eq!(
+            c,
+            DtcCounts {
+                total: 6,
+                failing_now: 1,
+                confirmed: 3,
+                pending: 2,
+                warning_lamp: 1,
+                history: 3,
+            }
+        );
+        let mut all = DtcCounts::default();
+        all.add(&c);
+        all.add(&c);
+        assert_eq!((all.total, all.history), (12, 6));
+        assert!(
+            c.text()
+                .starts_with("6 code(s): 1 failing now, 3 confirmed")
+        );
     }
 }

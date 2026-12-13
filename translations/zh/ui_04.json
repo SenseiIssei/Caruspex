@@ -17,5 +17,6 @@
 "u1015": "按地址连接蓝牙适配器，或用 auto 来搜索",
 "u1016": "连接后，生成诊断报告 (PDF，.html 则生成 HTML) 并退出",
 "u1017": "通过 ENET 线连接宝马或 Mini，按地址连接，或用 auto 来搜索",
-"u1018": "--report 需要一个连接：--demo、--port、--tcp、--enet、--bluetooth 或 --replay"
+"u1018": "--report 需要一个连接：--demo、--port、--tcp、--enet、--bluetooth 或 --replay",
+"u1031": "BMW 控制单元 %1（有应答，名称未知）"
 }

@@ -17,5 +17,6 @@
 "u1015": "Sambungkan adaptor Bluetooth lewat alamatnya, atau auto untuk mencari",
 "u1016": "Setelah tersambung, tulis laporan diagnosis (PDF, atau HTML untuk .html) lalu keluar",
 "u1017": "Sambungkan BMW atau Mini lewat kabel ENET, dengan alamatnya atau auto untuk mencari",
-"u1018": "--report butuh koneksi: --demo, --port, --tcp, --enet, --bluetooth, atau --replay"
+"u1018": "--report butuh koneksi: --demo, --port, --tcp, --enet, --bluetooth, atau --replay",
+"u1031": "Unit BMW %1 (menjawab, nama tidak diketahui)"
 }

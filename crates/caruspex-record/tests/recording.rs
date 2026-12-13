@@ -460,3 +460,80 @@ fn an_unreadable_path_leaves_a_passing_through_wrapper() {
     let inner = rec.release().expect("transport is handed back");
     assert_eq!(inner.name(), "Demo vehicle (built-in)");
 }
+
+/// A way to the car that reaches the units without OBD (as BMW ENET on an
+/// i4): an ELM327 that says NO DATA to every OBD request.
+#[derive(Default)]
+struct NoObdCar {
+    pending: Vec<u8>,
+}
+
+impl Transport for NoObdCar {
+    fn write(&mut self, data: &[u8]) -> bool {
+        let command = String::from_utf8_lossy(data).trim().to_ascii_uppercase();
+        let answer = match command.as_str() {
+            "ATZ" | "ATWS" | "ATI" => "ELM327 v2.1",
+            "ATDPN" => "6",
+            "ATDP" => "ISO 15765-4 (CAN 11/500)",
+            c if c.starts_with("AT") => "OK",
+            _ => "NO DATA",
+        };
+        self.pending = format!("{answer}\r\r>").into_bytes();
+        true
+    }
+    fn read(&mut self, _timeout_ms: u64) -> Vec<u8> {
+        std::mem::take(&mut self.pending)
+    }
+    fn flush_input(&mut self) {
+        self.pending.clear();
+    }
+    fn name(&self) -> String {
+        "ENET test".into()
+    }
+    fn reaches_units_without_obd(&self) -> bool {
+        true
+    }
+}
+
+/// Issue 117: a recording over ENET of a car without OBD replays as one,
+/// so `uds --replay` connects the same way.
+#[test]
+fn a_recording_of_a_car_without_obd_replays_without_obd() {
+    let path = temp_file("caruspex_rs_test_without_obd.jsonl");
+    {
+        let recorder = RecordingTransport::new(
+            Box::new(NoObdCar::default()),
+            &path,
+            RecordingMeta::default(),
+        );
+        assert!(recorder.reaches_units_without_obd());
+        let mut elm = Elm327::new();
+        elm.connect(recorder, "6").expect("connected without OBD");
+        assert!(elm.without_obd());
+        elm.disconnect();
+    }
+    let replay = ReplayTransport::new(&path, ReplayPacing::Fast);
+    assert!(replay.is_open());
+    assert!(replay.recording().network);
+    assert!(replay.reaches_units_without_obd());
+    let mut elm = Elm327::new();
+    elm.connect(Box::new(replay), "6")
+        .expect("replay connects without OBD");
+    assert!(elm.without_obd());
+    elm.disconnect();
+
+    // The header says it, and only for such a way.
+    let text = std::fs::read_to_string(&path).unwrap();
+    assert!(
+        text.lines()
+            .next()
+            .unwrap()
+            .contains("\"route\":\"network\"")
+    );
+    let mut plain = load_recording(&path).unwrap();
+    plain.network = false;
+    let written = String::from_utf8(caruspex_record::write_recording(&plain)).unwrap();
+    assert!(!written.contains("route"));
+    assert!(!parse_recording(written).unwrap().network);
+    let _ = std::fs::remove_file(&path);
+}

@@ -951,6 +951,51 @@ impl Drop for Uds<'_> {
     }
 }
 
+/// BMW over ENET: the diagnostic addresses that answer one 22 F18C (serial
+/// number) to the functional address DF, sorted. The gateway passes it to
+/// every unit; on a BMW i4 all 28 units answered it (issue 117), while the
+/// address list from the VIN knew only nine of them. Empty when nothing
+/// answers, and without asking anything on other ways to the car: an
+/// adapter on the OBD socket would need flow control for every answer.
+pub fn bmw_survey(elm: &mut Elm327) -> Vec<u8> {
+    let mut found = Vec::new();
+    if !elm.connected() || !elm.is_can() || !elm.network_car() {
+        return found;
+    }
+    let headers = elm.headers_on();
+    let ready = at_ok(elm, "ATSH6F1")
+        && (at_ok(elm, "ATCRA") || at_ok(elm, "ATAR"))
+        && at_ok(elm, "ATCAF0")
+        && (headers || elm.set_headers(true));
+    if ready {
+        let answer = elm.send("DF0322F18C", DEFAULT_UDS_TIMEOUT_MS);
+        for line in &answer.lines {
+            let hex: String = line.chars().filter(|c| !c.is_whitespace()).collect();
+            // "607" then the tester F1, the PCI and the answer.
+            if hex.len() < 9 || !hex.is_char_boundary(5) {
+                continue;
+            }
+            let (Ok(id), Ok(tester)) = (
+                u32::from_str_radix(&hex[..3], 16),
+                u8::from_str_radix(&hex[3..5], 16),
+            ) else {
+                continue;
+            };
+            if id & 0xF00 == 0x600 && tester == BMW_TESTER {
+                found.push((id & 0xFF) as u8);
+            }
+        }
+    }
+    at_ok(elm, "ATCAF1");
+    at_ok(elm, "ATSH7DF");
+    if !headers {
+        elm.set_headers(false);
+    }
+    found.sort_unstable();
+    found.dedup();
+    found
+}
+
 /// Progress callback of [`scan_ecus`]: index, total, name of the ECU.
 pub type ScanProgress<'a> = dyn FnMut(usize, usize, &str) + 'a;
 

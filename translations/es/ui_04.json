@@ -17,5 +17,6 @@
 "u1015": "Conectar un adaptador Bluetooth por su dirección, o auto para buscar",
 "u1016": "Tras conectar, escribir un informe de diagnóstico (PDF, o HTML para .html) y salir",
 "u1017": "Conectar un BMW o Mini por un cable ENET, por su dirección o auto para buscar",
-"u1018": "--report necesita una conexión: --demo, --port, --tcp, --enet, --bluetooth o --replay"
+"u1018": "--report necesita una conexión: --demo, --port, --tcp, --enet, --bluetooth o --replay",
+"u1031": "Unidad BMW %1 (responde, nombre desconocido)"
 }

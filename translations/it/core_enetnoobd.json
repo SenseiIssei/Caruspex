@@ -1,0 +1,4 @@
+{
+ "c-enetnoobd-1": "Nessun adattatore: è l'emulazione ELM327 di Caruspex per il cavo di rete (ENET, DoIP). Risponde solo a ciò che serve a Caruspex, quindi qui non c'è un giudizio su originale o clone.",
+ "c-enetnoobd-2": "L'auto ha azzerato la connessione ENET. Accetta una sola connessione di diagnosi alla volta: c'è un altro programma collegato (l'app, una seconda riga di comando, un altro tester)?"
+}

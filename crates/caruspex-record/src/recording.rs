@@ -21,7 +21,9 @@
 //!
 //! The first line is the header; "adapter", "protocol" and "protocolId" are
 //! only present when they were known when the recording started (that is,
-//! when it was started in a running session). "t" counts seconds since the
+//! when it was started in a running session). "route":"network" says that
+//! the way to the car reached single control units without OBD (BMW ENET,
+//! DoIP), so the replay connects the same way. "t" counts seconds since the
 //! start of the recording. "data" carries the bytes exactly as they went over
 //! the wire: bytes outside printable ASCII are written as \u00XX and stand
 //! for that single byte, not for a Unicode character. A reader skips lines it
@@ -74,12 +76,18 @@ pub struct Recording {
     pub protocol: String,
     /// "6" and so on, if known.
     pub protocol_id: String,
+    /// Recorded over a way that reaches single control units without OBD
+    /// (`Transport::reaches_units_without_obd`, BMW ENET and DoIP).
+    pub network: bool,
     pub events: Vec<RecordedEvent>,
     /// Lines that could not be read.
     pub skipped_lines: i32,
     /// The last line was cut off.
     pub truncated: bool,
 }
+
+/// Value of the header's "route" for [`Recording::network`].
+pub(crate) const ROUTE_NETWORK: &str = "network";
 
 /// What the header of a new recording says besides format and date.
 #[derive(Clone, Debug, Default)]
@@ -294,6 +302,7 @@ pub fn parse_recording(text: impl AsRef<[u8]>) -> Result<Recording, String> {
             out.adapter = string_field(&fields, "adapter");
             out.protocol = string_field(&fields, "protocol");
             out.protocol_id = string_field(&fields, "protocolId");
+            out.network = string_field(&fields, "route") == ROUTE_NETWORK;
             have_header = true;
             continue;
         }
@@ -347,6 +356,9 @@ pub fn write_recording(recording: &Recording) -> Vec<u8> {
             out.extend_from_slice(format!(",\"{key}\":").as_bytes());
             out.extend(json_string(value.as_bytes(), false));
         }
+    }
+    if recording.network {
+        out.extend_from_slice(format!(",\"route\":\"{ROUTE_NETWORK}\"").as_bytes());
     }
     out.extend_from_slice(b"}\n");
     for e in &recording.events {

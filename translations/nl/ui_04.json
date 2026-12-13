@@ -17,5 +17,6 @@
 "u1015": "Verbind een Bluetooth-adapter via zijn adres, of auto om te zoeken",
 "u1016": "Schrijf na het verbinden een diagnoserapport (PDF, of HTML voor .html) en sluit af",
 "u1017": "Verbind een BMW of Mini via een ENET-kabel, met zijn adres of auto om te zoeken",
-"u1018": "--report heeft een verbinding nodig: --demo, --port, --tcp, --enet, --bluetooth of --replay"
+"u1018": "--report heeft een verbinding nodig: --demo, --port, --tcp, --enet, --bluetooth of --replay",
+"u1031": "BMW-regeleenheid %1 (antwoordt, naam onbekend)"
 }

@@ -215,5 +215,12 @@
   "de": "Öffnet die Seite mit dem Download und der Änderungsliste",
   "en": "Opens the page with the download and the list of changes",
   "plural": false
+ },
+ {
+  "id": "u1031",
+  "context": "caruspex::Worker",
+  "de": "BMW-Steuergerät %1 (antwortet, Name unbekannt)",
+  "en": "BMW unit %1 (answers, name unknown)",
+  "plural": false
  }
 ]

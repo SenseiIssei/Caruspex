@@ -251,5 +251,51 @@
    "hi": "ब्राउज़र में ko-fi.com/senseiissei खोलता है।",
    "id": "Membuka ko-fi.com/senseiissei di peramban."
   }
+ },
+ {
+  "context": "caruspex::EcuPage",
+  "de": "%1 aktiv, %2 im Verlauf",
+  "en": "%1 active, %2 history",
+  "tr": {
+   "es": "%1 activos, %2 en el historial",
+   "fr": "%1 actifs, %2 dans l'historique",
+   "pt": "%1 ativos, %2 no histórico",
+   "it": "%1 attivi, %2 nello storico",
+   "nl": "%1 actief, %2 in de geschiedenis",
+   "pl": "aktywne: %1, w historii: %2",
+   "cs": "aktivní: %1, v historii: %2",
+   "ru": "активных: %1, в истории: %2",
+   "uk": "активних: %1, в історії: %2",
+   "tr": "%1 etkin, %2 geçmişte",
+   "ar": "نشطة: %1، في السجل: %2",
+   "zh": "%1 个活动，%2 个历史记录",
+   "ja": "アクティブ %1 件、履歴 %2 件",
+   "ko": "활성 %1개, 기록 %2개",
+   "hi": "%1 सक्रिय, %2 इतिहास में",
+   "id": "%1 aktif, %2 di riwayat"
+  }
+ },
+ {
+  "context": "caruspex::EcuPage",
+  "de": "nur Verlauf: %1",
+  "en": "history only: %1",
+  "tr": {
+   "es": "solo historial: %1",
+   "fr": "historique seulement : %1",
+   "pt": "só histórico: %1",
+   "it": "solo storico: %1",
+   "nl": "alleen geschiedenis: %1",
+   "pl": "tylko historia: %1",
+   "cs": "jen historie: %1",
+   "ru": "только история: %1",
+   "uk": "лише історія: %1",
+   "tr": "yalnızca geçmiş: %1",
+   "ar": "السجل فقط: %1",
+   "zh": "仅历史记录：%1",
+   "ja": "履歴のみ: %1",
+   "ko": "기록만: %1",
+   "hi": "केवल इतिहास: %1",
+   "id": "hanya riwayat: %1"
+  }
  }
 ]

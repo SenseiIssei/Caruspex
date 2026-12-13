@@ -17,5 +17,6 @@
 "u1015": "Połącz adapter Bluetooth według jego adresu albo auto, żeby szukać",
 "u1016": "Po połączeniu zapisz raport diagnostyczny (PDF, albo HTML dla .html) i zakończ",
 "u1017": "Połącz BMW lub Mini kablem ENET, według jego adresu albo auto, żeby szukać",
-"u1018": "--report wymaga połączenia: --demo, --port, --tcp, --enet, --bluetooth lub --replay"
+"u1018": "--report wymaga połączenia: --demo, --port, --tcp, --enet, --bluetooth lub --replay",
+"u1031": "Sterownik BMW %1 (odpowiada, nazwa nieznana)"
 }

@@ -129,6 +129,7 @@ impl RecordingTransport {
     ) -> Box<RecordingTransport> {
         let start_ms = now_ms();
         let transport_name = inner.name();
+        let network = inner.reaches_units_without_obd();
         let mut error = String::new();
         let file = match File::create(path) {
             Ok(file) => Some(file),
@@ -170,6 +171,11 @@ impl RecordingTransport {
                     header.extend_from_slice(format!(",\"{key}\":").as_bytes());
                     header.extend(json_string(value.as_bytes(), false));
                 }
+            }
+            if network {
+                header.extend_from_slice(
+                    format!(",\"route\":\"{}\"", super::ROUTE_NETWORK).as_bytes(),
+                );
             }
             header.extend_from_slice(b"}\n");
             shared.write_line(&header);
@@ -276,6 +282,12 @@ impl Transport for RecordingTransport {
         lock(&self.shared.inner)
             .as_ref()
             .is_some_and(|t| t.reaches_units_without_obd())
+    }
+
+    fn lost_reason(&self) -> Option<String> {
+        lock(&self.shared.inner)
+            .as_ref()
+            .and_then(|t| t.lost_reason())
     }
 }
 

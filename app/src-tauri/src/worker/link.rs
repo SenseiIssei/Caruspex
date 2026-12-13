@@ -140,10 +140,13 @@ impl Worker {
             return;
         }
         if self.elm.known_lost() {
-            self.lose_link(l(
+            // A reason the way to the car knows (a second program on the
+            // ENET connection) says more than the guess.
+            let reason = self.elm.lost_reason();
+            self.lose_link(reason.as_deref().unwrap_or(l(
                 "Die Verbindung zum Adapter ist abgerissen. Kabel ab, WLAN oder Bluetooth außer Reichweite?",
                 "The connection to the adapter broke off. Cable unplugged, Wi-Fi or Bluetooth out of range?",
-            ));
+            )));
         } else if self.elm.silent()
             && self.route.kind != "replay"
             && !self.interrupted()

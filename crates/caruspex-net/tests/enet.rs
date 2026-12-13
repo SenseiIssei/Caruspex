@@ -762,3 +762,187 @@ fn an_adapter_on_the_obd_socket_still_needs_an_obd_answer() {
     assert!(error.contains("OBD"), "{error}");
     assert!(!elm.connected() && !elm.without_obd());
 }
+
+// ---------------------------------------------------------------------------
+// Survey over the functional address, waits, a reset connection (issue 117)
+
+/// Every request: unit, bytes and the wait it was given.
+type Timed = Arc<Mutex<Vec<(u16, Vec<u8>, u64)>>>;
+
+/// An i4 as measured in issue 117: no OBD, the units answer UDS and a 22
+/// F18C to the functional address DF, absent units stay silent.
+struct SurveyBmw {
+    units: Vec<u8>,
+    asked: Timed,
+}
+
+impl DiagLink for SurveyBmw {
+    fn request(
+        &mut self,
+        target: u16,
+        data: &[u8],
+        timeout_ms: u64,
+    ) -> Result<Vec<DiagAnswer>, String> {
+        self.asked
+            .lock()
+            .unwrap()
+            .push((target, data.to_vec(), timeout_ms));
+        let serial = |unit: u8| {
+            let mut d = vec![0x62, 0xF1, 0x8C];
+            d.extend_from_slice(format!("SERIAL{unit:02X}").as_bytes());
+            DiagAnswer {
+                source: u16::from(unit),
+                data: d,
+            }
+        };
+        if target == u16::from(hsfz::FUNCTIONAL) {
+            return if data == [0x22, 0xF1, 0x8C] {
+                Ok(self.units.iter().map(|&u| serial(u)).collect())
+            } else {
+                Err("no answer".into())
+            };
+        }
+        let Some(&unit) = self.units.iter().find(|&&u| u16::from(u) == target) else {
+            return Err("no answer".into());
+        };
+        Ok(vec![DiagAnswer {
+            source: target,
+            data: match data {
+                [0x3E, 0x00] => vec![0x7E, 0x00],
+                [0x22, 0xF1, 0x8C] => serial(unit).data,
+                [0x19, 0x02, 0xFF] => vec![0x59, 0x02, 0xFF, 0x48, 0x0A, 0x10, 0x2F],
+                [sid, ..] => vec![0x7F, *sid, 0x31],
+                [] => return Err("empty".into()),
+            },
+        }])
+    }
+}
+
+fn connected_i4(units: &[u8]) -> (caruspex_link::Elm327, Timed) {
+    let link = SurveyBmw {
+        units: units.to_vec(),
+        asked: Arc::default(),
+    };
+    let asked = link.asked.clone();
+    let mut elm = caruspex_link::Elm327::new();
+    elm.connect(
+        Box::new(EnetElm::new(Box::new(link), "ENET test", Flavor::Bmw)),
+        "6",
+    )
+    .expect("connected without OBD");
+    assert!(elm.without_obd() && elm.network_car());
+    (elm, asked)
+}
+
+#[test]
+fn the_functional_survey_finds_every_unit_that_answers() {
+    // Some of the 28 addresses that answered on the i4.
+    let units = [0x01u8, 0x07, 0x10, 0x21, 0x40, 0x60, 0x76];
+    let (mut elm, asked) = connected_i4(&units);
+    for headers in [false, true] {
+        elm.set_headers(headers);
+        assert_eq!(
+            caruspex_protocols::bmw_survey(&mut elm),
+            units,
+            "headers {headers}"
+        );
+        assert_eq!(elm.headers_on(), headers, "headers put back");
+    }
+    // One request to DF each time, with the full wait for all the answers.
+    let functional: Vec<u64> = asked
+        .lock()
+        .unwrap()
+        .iter()
+        .filter(|(t, _, _)| *t == u16::from(hsfz::FUNCTIONAL))
+        .map(|(_, _, wait)| *wait)
+        .collect();
+    assert_eq!(functional, [1500, 1500]);
+    // Afterwards a single unit is reached as before.
+    let found = caruspex_protocols::scan_ecus(&mut elm, &bmw_units(&[0x21]), None, None);
+    assert!(found[0].present && found[0].dtcs_read);
+}
+
+fn bmw_units(addresses: &[u8]) -> Vec<caruspex_data::ecu_addresses::EcuDefinition> {
+    addresses
+        .iter()
+        .map(|&a| {
+            caruspex_data::ecu_addresses::ecu_from_ids(0x6F1, 0x600 | u32::from(a), false, "unit")
+        })
+        .collect()
+}
+
+#[test]
+fn a_missing_unit_costs_short_waits_and_present_ones_the_long_one_for_faults() {
+    let (mut elm, asked) = connected_i4(&[0x07]);
+    asked.lock().unwrap().clear();
+    let found = caruspex_protocols::scan_ecus(&mut elm, &bmw_units(&[0x12, 0x07]), None, None);
+    assert!(!found[0].present && found[1].present);
+    let asked = asked.lock().unwrap();
+    let to = |unit: u16| -> Vec<(Vec<u8>, u64)> {
+        asked
+            .iter()
+            .filter(|(t, _, _)| *t == unit)
+            .map(|(_, d, w)| (d.clone(), *w))
+            .collect()
+    };
+    // The DME of a combustion BMW is not on the i4: 3E twice (once more
+    // after the silence) and the identification once, 300 ms each.
+    assert_eq!(
+        to(0x12),
+        [
+            (vec![0x3E, 0x00], 300),
+            (vec![0x3E, 0x00], 300),
+            (vec![0x22, 0xF1, 0x87], 300),
+        ]
+    );
+    // The SME: short for the identification, the full wait for the faults.
+    let sme = to(0x07);
+    assert!(sme.contains(&(vec![0x3E, 0x00], 300)));
+    assert!(sme.contains(&(vec![0x22, 0xF1, 0x8C], 300)));
+    assert!(sme.contains(&(vec![0x19, 0x02, 0xFF], 1500)));
+}
+
+#[test]
+fn a_reset_connection_says_that_another_program_is_connected() {
+    struct ResetStream;
+    impl NetStream for ResetStream {
+        fn send(&mut self, _data: &[u8]) -> bool {
+            true
+        }
+        fn receive(&mut self, _buffer: &mut [u8], _timeout_ms: u64) -> Option<usize> {
+            None
+        }
+        fn was_reset(&self) -> bool {
+            true
+        }
+    }
+    let mut session = HsfzSession::new(Box::new(ResetStream));
+    assert!(
+        session.lost_reason().is_none(),
+        "nothing known before it is lost"
+    );
+    let error = session.request(0x07, &[0x3E, 0x00], 300).unwrap_err();
+    assert!(error.contains("ENET"), "{error}");
+    assert!(session.lost());
+    assert_eq!(session.lost_reason().as_deref(), Some(error.as_str()));
+
+    // A car that only closes the connection gets no such guess.
+    let quiet = FakeCarStream::default();
+    quiet.0.lock().unwrap().dead = true;
+    let mut closed = HsfzSession::new(Box::new(quiet));
+    assert!(closed.request(0x07, &[0x3E, 0x00], 300).is_err());
+    assert!(closed.lost() && closed.lost_reason().is_none());
+}
+
+#[test]
+fn the_probe_does_not_take_the_network_front_end_for_a_clone() {
+    let (mut elm, _) = connected_i4(&[0x07]);
+    let report = caruspex_link::probe_adapter(&mut elm);
+    assert!(report.reachable);
+    assert!(report.checks.is_empty(), "no command checks");
+    assert!(
+        report.verdict.en.starts_with("No adapter"),
+        "{}",
+        report.verdict.en
+    );
+}

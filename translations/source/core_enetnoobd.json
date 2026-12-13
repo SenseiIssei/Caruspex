@@ -1,0 +1,12 @@
+[
+ {
+  "id": "c-enetnoobd-1",
+  "de": "Kein Adapter: Das ist die eigene ELM327-Nachbildung von Caruspex für das Netzwerkkabel (ENET, DoIP). Sie beantwortet nur, was Caruspex braucht, ein Urteil über Original oder Nachbau gibt es hier nicht.",
+  "en": "No adapter: this is Caruspex's own ELM327 front end for the network cable (ENET, DoIP). It answers only what Caruspex needs, so there is no verdict on genuine or clone here."
+ },
+ {
+  "id": "c-enetnoobd-2",
+  "de": "Das Auto hat die ENET-Verbindung zurückgesetzt. Es nimmt nur eine Diagnoseverbindung zur Zeit an: Ist ein anderes Programm mit ihm verbunden (die App, ein zweites Kommandozeilenprogramm, ein anderer Tester)?",
+  "en": "The car reset the ENET connection. It takes only one diagnostic connection at a time: is another program connected to it (the app, a second command line run, another tester)?"
+ }
+]

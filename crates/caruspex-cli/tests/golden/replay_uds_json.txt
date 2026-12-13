@@ -2,6 +2,14 @@
   "seconds": 0,
   "asked": 6,
   "present": 6,
+  "dtcCounts": {
+    "total": 6,
+    "failingNow": 1,
+    "confirmed": 4,
+    "pending": 3,
+    "warningLamp": 3,
+    "historyOnly": 0
+  },
   "ecus": [
     {
       "name": "Engine",
@@ -17,6 +25,14 @@
         "vin": "YCXDE15C7MC048217"
       },
       "dtcsRead": true,
+      "dtcCounts": {
+        "total": 3,
+        "failingNow": 0,
+        "confirmed": 2,
+        "pending": 1,
+        "warningLamp": 2,
+        "historyOnly": 0
+      },
       "dtcs": [
         {
           "code": "P0171",
@@ -67,6 +83,14 @@
         "vin": ""
       },
       "dtcsRead": true,
+      "dtcCounts": {
+        "total": 0,
+        "failingNow": 0,
+        "confirmed": 0,
+        "pending": 0,
+        "warningLamp": 0,
+        "historyOnly": 0
+      },
       "dtcs": []
     },
     {
@@ -83,6 +107,14 @@
         "vin": "YCXDE15C7MC048217"
       },
       "dtcsRead": true,
+      "dtcCounts": {
+        "total": 1,
+        "failingNow": 1,
+        "confirmed": 1,
+        "pending": 1,
+        "warningLamp": 1,
+        "historyOnly": 0
+      },
       "dtcs": [
         {
           "code": "C0035",
@@ -111,6 +143,14 @@
         "vin": "YCXDE15C7MC048217"
       },
       "dtcsRead": true,
+      "dtcCounts": {
+        "total": 1,
+        "failingNow": 0,
+        "confirmed": 0,
+        "pending": 1,
+        "warningLamp": 0,
+        "historyOnly": 0
+      },
       "dtcs": [
         {
           "code": "B0001",
@@ -139,6 +179,14 @@
         "vin": "YCXDE15C7MC048217"
       },
       "dtcsRead": true,
+      "dtcCounts": {
+        "total": 0,
+        "failingNow": 0,
+        "confirmed": 0,
+        "pending": 0,
+        "warningLamp": 0,
+        "historyOnly": 0
+      },
       "dtcs": []
     },
     {
@@ -155,6 +203,14 @@
         "vin": "YCXDE15C7MC048217"
       },
       "dtcsRead": true,
+      "dtcCounts": {
+        "total": 1,
+        "failingNow": 0,
+        "confirmed": 1,
+        "pending": 0,
+        "warningLamp": 0,
+        "historyOnly": 0
+      },
       "dtcs": [
         {
           "code": "U0100",

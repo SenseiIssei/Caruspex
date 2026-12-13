@@ -140,7 +140,7 @@ pub fn probe(elm: &mut Elm327, as_json: bool) -> i32 {
 
 pub fn info(elm: &mut Elm327) -> i32 {
     let mut obd = Obd2::new(elm);
-    let vin = obd.read_vin();
+    let vin = super::car_vin(&mut obd);
     say(&format!(
         "VIN: {}\n",
         if vin.is_empty() {
@@ -149,6 +149,10 @@ pub fn info(elm: &mut Elm327) -> i32 {
             &vin
         }
     ));
+    if obd.elm().without_obd() {
+        say(&format!("{}\n", super::no_obd_text("the freeze frame")));
+        return 0;
+    }
     let (frame, trigger) = obd.read_freeze_frame();
     if !trigger.is_empty() {
         say(&format!("Freeze frame for code {trigger}:\n"));
