@@ -575,6 +575,7 @@ impl Worker {
         } else {
             format!(", VIN {}", car.vin)
         };
+        self.network_vin = car.vin.clone();
         self.log(args(
             &w("Verbunden über %1: %2%3", "Connected over %1: %2%3"),
             &[&car.kind, &car.transport.name(), &vin],

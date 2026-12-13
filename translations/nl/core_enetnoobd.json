@@ -1,0 +1,4 @@
+{
+ "c-enetnoobd-1": "Geen adapter: dit is de eigen ELM327-nabootsing van Caruspex voor de netwerkkabel (ENET, DoIP). Hij antwoordt alleen op wat Caruspex nodig heeft, dus hier is geen oordeel over origineel of kloon.",
+ "c-enetnoobd-2": "De auto heeft de ENET-verbinding gereset. Hij neemt maar één diagnoseverbinding tegelijk aan: is er een ander programma mee verbonden (de app, een tweede opdrachtregel, een andere tester)?"
+}

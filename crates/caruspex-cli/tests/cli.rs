@@ -682,3 +682,38 @@ fn report_errors() {
         r.out
     );
 }
+
+// ---------------------------------------------------------------------------
+// A car without OBD over ENET (issue 117), from a recording of the way
+// ---------------------------------------------------------------------------
+
+const ENET_NO_OBD_REC: &str = "tests/data/enet-no-obd.jsonl";
+
+#[test]
+fn obd_commands_on_a_car_without_obd_say_that_uds_is_the_way() {
+    for command in ["read", "live", "freeze", "ecus", "health", "clear"] {
+        let r = run(&[command, "--replay", ENET_NO_OBD_REC]);
+        assert_eq!(r.code, 4, "{command}: {}{}", r.out, r.err);
+        let text = format!("{}{}", r.out, r.err);
+        assert!(text.contains("does not answer OBD"), "{command}: {text}");
+        assert!(text.contains("use uds"), "{command}: {text}");
+    }
+    let r = run(&["read", "--json", "--replay", ENET_NO_OBD_REC]);
+    assert_eq!(r.code, 4);
+    assert!(r.out.contains("does not answer OBD"), "{}", r.out);
+}
+
+#[test]
+fn uds_replays_a_recording_of_a_car_without_obd() {
+    let r = run(&["uds", "--replay", ENET_NO_OBD_REC]);
+    assert_eq!(r.code, 0, "{}{}", r.out, r.err);
+    assert!(r.out.contains("without OBD"), "{}", r.out);
+    assert!(r.out.contains("control units answered"), "{}", r.out);
+}
+
+#[test]
+fn enet_takes_an_address_and_refuses_anything_else() {
+    let r = run(&["enet", "not-an-address"]);
+    assert_eq!(r.code, 1);
+    assert!(r.out.contains("Not an IPv4 address"), "{}", r.out);
+}

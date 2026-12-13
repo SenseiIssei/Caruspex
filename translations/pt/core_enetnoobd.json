@@ -1,0 +1,4 @@
+{
+ "c-enetnoobd-1": "Sem adaptador: é a emulação ELM327 do próprio Caruspex para o cabo de rede (ENET, DoIP). Só responde ao que o Caruspex precisa, por isso aqui não há veredicto sobre original ou clone.",
+ "c-enetnoobd-2": "O carro reiniciou a ligação ENET. Só aceita uma ligação de diagnóstico de cada vez: há outro programa ligado a ele (a app, outra execução da linha de comandos, outro equipamento)?"
+}

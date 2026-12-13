@@ -22,7 +22,8 @@ Commands:
               readiness, freeze frame and component tests
   j1939       trucks and buses (SAE J1939): control units, VIN, active and previous
               faults with the lamps, the common values
-  enet        look for cars on the network (ENET cable for BMW and Mini, DoIP)
+  enet [IP]   look for cars on the network (ENET cable for BMW and Mini, DoIP),
+              or ask only the car at IP
   interfaces  the CAN interfaces of this computer (J2534 drivers, SocketCAN)
   version     the version of this program
   help        this text

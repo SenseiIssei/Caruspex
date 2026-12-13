@@ -308,6 +308,9 @@ pub struct Worker {
     /// The brand family of the connected car once its VIN was read, and what
     /// the last scan did not ask because it can set off that car's alarm.
     car_family: Option<String>,
+    /// The VIN the car sent with the network search (ENET, DoIP), for a car
+    /// that answers no OBD.
+    network_vin: String,
     left_out: Vec<EcuDefinition>,
     custom_poll_keys: Vec<i32>,
     custom_turn: bool,
@@ -373,6 +376,7 @@ impl Worker {
             poll_index: 0,
             uds_bus: StnBus::HighSpeed,
             car_family: None,
+            network_vin: String::new(),
             left_out: Vec::new(),
             custom_poll_keys: Vec::new(),
             custom_turn: false,
@@ -419,6 +423,7 @@ impl Worker {
     /// A connection attempt starts: forget what the last one found out.
     fn begin_connect(&mut self, kind: LinkKind) {
         self.forget_can_link();
+        self.network_vin.clear();
         self.facts = ConnectFacts {
             kind,
             ..ConnectFacts::default()

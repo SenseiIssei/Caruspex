@@ -331,4 +331,9 @@ impl Transport for ReplayTransport {
     fn count_hint_allowed(&self) -> bool {
         false
     }
+
+    /// As the recorded way: a car without OBD over ENET replays as one.
+    fn reaches_units_without_obd(&self) -> bool {
+        self.recording.network
+    }
 }

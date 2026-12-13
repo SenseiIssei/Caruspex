@@ -17,5 +17,6 @@
 "u1015": "Bluetooth アダプターにアドレスで接続します。auto で検索します",
 "u1016": "接続後に診断レポート (PDF、.html なら HTML) を書き出して終了します",
 "u1017": "ENET ケーブルで BMW または Mini に接続します。アドレスを指定するか、auto で検索します",
-"u1018": "--report には接続が必要です: --demo、--port、--tcp、--enet、--bluetooth、--replay のいずれか"
+"u1018": "--report には接続が必要です: --demo、--port、--tcp、--enet、--bluetooth、--replay のいずれか",
+"u1031": "BMW ユニット %1（応答あり、名称不明）"
 }

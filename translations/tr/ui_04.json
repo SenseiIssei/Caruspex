@@ -17,5 +17,6 @@
 "u1015": "Bir Bluetooth adaptörünü adresiyle bağla veya aramak için auto",
 "u1016": "Bağlandıktan sonra bir teşhis raporu yaz (PDF veya .html için HTML) ve çık",
 "u1017": "Bir BMW veya Mini'yi ENET kablosuyla adresiyle veya aramak için auto ile bağla",
-"u1018": "--report bir bağlantı gerektirir: --demo, --port, --tcp, --enet, --bluetooth veya --replay"
+"u1018": "--report bir bağlantı gerektirir: --demo, --port, --tcp, --enet, --bluetooth veya --replay",
+"u1031": "BMW ünitesi %1 (yanıt veriyor, adı bilinmiyor)"
 }

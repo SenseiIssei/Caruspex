@@ -398,6 +398,17 @@ pub fn probe_adapter(elm: &mut Elm327) -> AdapterReport {
         report.description = description;
     }
 
+    // Over the network cable the "adapter" is Caruspex's own front end
+    // (ENET, DoIP): it answers what Caruspex needs and nothing else, which
+    // the checks below would take for a clone.
+    if elm.network_car() {
+        report.verdict = BilingualText::new(
+            "Kein Adapter: Das ist die eigene ELM327-Nachbildung von Caruspex für das Netzwerkkabel (ENET, DoIP). Sie beantwortet nur, was Caruspex braucht, ein Urteil über Original oder Nachbau gibt es hier nicht.",
+            "No adapter: this is Caruspex's own ELM327 front end for the network cable (ENET, DoIP). It answers only what Caruspex needs, so there is no verdict on genuine or clone here.",
+        );
+        return report;
+    }
+
     if report.claimed_level > 0 {
         report.claimed_version_exists = RELEASED.contains(&report.claimed_level);
         let v = version_text(report.claimed_level);
