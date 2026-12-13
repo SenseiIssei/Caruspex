@@ -14,6 +14,7 @@ use crate::out::{ljust, say};
 // One module per group of commands; the output helpers stay here.
 mod adapter;
 mod custom;
+mod did;
 mod health;
 mod kkl;
 mod read;
@@ -21,6 +22,7 @@ mod uds;
 
 pub use adapter::{ecus, info, probe};
 pub use custom::{custom, leave_out_alarm_values, list_obdb_packs, load_custom_pids, obdb_query};
+pub use did::{parse_dids, uds_did};
 pub use health::health;
 pub(crate) use health::{HealthRun, run_health};
 pub use kkl::{kkl, kkl_check, tp20};

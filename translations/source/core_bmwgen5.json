@@ -1,0 +1,182 @@
+[
+ {
+  "id": "c-bmwgen5-1",
+  "de": "BMW i4 (G26), Hochvoltakku und Kilometerstand über ENET",
+  "en": "BMW i4 (G26), high voltage battery and odometer over ENET"
+ },
+ {
+  "id": "c-bmwgen5-2",
+  "de": "Akkutemp. 1",
+  "en": "Batt temp 1"
+ },
+ {
+  "id": "c-bmwgen5-3",
+  "de": "Akkutemp. 2",
+  "en": "Batt temp 2"
+ },
+ {
+  "id": "c-bmwgen5-4",
+  "de": "Akkutemp. 3",
+  "en": "Batt temp 3"
+ },
+ {
+  "id": "c-bmwgen5-5",
+  "de": "Akkugesundheit (Mittel)",
+  "en": "Battery health (average)"
+ },
+ {
+  "id": "c-bmwgen5-6",
+  "de": "Akkugesundheit (höchste)",
+  "en": "Battery health (highest)"
+ },
+ {
+  "id": "c-bmwgen5-7",
+  "de": "Akkugesundheit (niedrigste)",
+  "en": "Battery health (lowest)"
+ },
+ {
+  "id": "c-bmwgen5-8",
+  "de": "Akkutemperatur 1",
+  "en": "Battery temperature 1"
+ },
+ {
+  "id": "c-bmwgen5-9",
+  "de": "Akkutemperatur 2",
+  "en": "Battery temperature 2"
+ },
+ {
+  "id": "c-bmwgen5-10",
+  "de": "Akkutemperatur 3",
+  "en": "Battery temperature 3"
+ },
+ {
+  "id": "c-bmwgen5-11",
+  "de": "Zelle max",
+  "en": "Cell max"
+ },
+ {
+  "id": "c-bmwgen5-12",
+  "de": "Zelle min",
+  "en": "Cell min"
+ },
+ {
+  "id": "c-bmwgen5-13",
+  "de": "Zelle {n}",
+  "en": "Cell {n}"
+ },
+ {
+  "id": "c-bmwgen5-14",
+  "de": "Energie gesp.",
+  "en": "Energy stored"
+ },
+ {
+  "id": "c-bmwgen5-15",
+  "de": "Im Akku gespeicherte Energie",
+  "en": "Energy stored in the battery"
+ },
+ {
+  "id": "c-bmwgen5-16",
+  "de": "HV-Spannung",
+  "en": "HV voltage"
+ },
+ {
+  "id": "c-bmwgen5-17",
+  "de": "Spannung des Hochvoltakkus",
+  "en": "High voltage battery voltage"
+ },
+ {
+  "id": "c-bmwgen5-18",
+  "de": "Isolation 1",
+  "en": "Isolation 1"
+ },
+ {
+  "id": "c-bmwgen5-19",
+  "de": "Isolation 2",
+  "en": "Isolation 2"
+ },
+ {
+  "id": "c-bmwgen5-20",
+  "de": "Isolation 3",
+  "en": "Isolation 3"
+ },
+ {
+  "id": "c-bmwgen5-21",
+  "de": "Isolationswert 1 (roh)",
+  "en": "Isolation value 1 (raw)"
+ },
+ {
+  "id": "c-bmwgen5-22",
+  "de": "Isolationswert 2 (roh)",
+  "en": "Isolation value 2 (raw)"
+ },
+ {
+  "id": "c-bmwgen5-23",
+  "de": "Isolationswert 3 (roh)",
+  "en": "Isolation value 3 (raw)"
+ },
+ {
+  "id": "c-bmwgen5-24",
+  "de": "Pyrosich. 1",
+  "en": "Pyrofuse 1"
+ },
+ {
+  "id": "c-bmwgen5-25",
+  "de": "Pyrosich. 2",
+  "en": "Pyrofuse 2"
+ },
+ {
+  "id": "c-bmwgen5-26",
+  "de": "Pyrosich. 3",
+  "en": "Pyrofuse 3"
+ },
+ {
+  "id": "c-bmwgen5-27",
+  "de": "Pyrosicherung 1 (3 = intakt)",
+  "en": "Pyrotechnic fuse 1 (3 = intact)"
+ },
+ {
+  "id": "c-bmwgen5-28",
+  "de": "Pyrosicherung 2 (3 = intakt)",
+  "en": "Pyrotechnic fuse 2 (3 = intact)"
+ },
+ {
+  "id": "c-bmwgen5-29",
+  "de": "Pyrosicherung 3 (3 = intakt)",
+  "en": "Pyrotechnic fuse 3 (3 = intact)"
+ },
+ {
+  "id": "c-bmwgen5-30",
+  "de": "Ladest. Energie",
+  "en": "SoC energy"
+ },
+ {
+  "id": "c-bmwgen5-31",
+  "de": "SoH Mittel",
+  "en": "SoH avg"
+ },
+ {
+  "id": "c-bmwgen5-32",
+  "de": "SoH max",
+  "en": "SoH max"
+ },
+ {
+  "id": "c-bmwgen5-33",
+  "de": "SoH min",
+  "en": "SoH min"
+ },
+ {
+  "id": "c-bmwgen5-34",
+  "de": "Ladestand nach Energie",
+  "en": "State of charge by energy"
+ },
+ {
+  "id": "c-bmwgen5-35",
+  "de": "Nutzbare Akkukapazität",
+  "en": "Usable battery capacity"
+ },
+ {
+  "id": "c-bmwgen5-36",
+  "de": "Nutzb. Kapazität",
+  "en": "Usable capacity"
+ }
+]

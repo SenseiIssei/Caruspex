@@ -5,8 +5,8 @@ use caruspex_data::ecu_addresses::{EcuDefinition, alarm_units};
 use caruspex_link::Elm327;
 use caruspex_link::timing::now_ms;
 use caruspex_record::{
-    CustomPid, CustomPidReader, JsonWriter, USER_KEY_BASE, obdb_search, obdb_stats, pack_brand,
-    pack_names, pack_pids, pack_title, parse_torque_csv,
+    CustomPid, CustomPidReader, ExtendedSessions, JsonWriter, USER_KEY_BASE, obdb_search,
+    obdb_stats, pack_brand, pack_names, pack_pids, pack_title, parse_torque_csv,
 };
 
 use super::fixed;
@@ -167,10 +167,15 @@ pub fn custom(
     as_json: bool,
 ) -> i32 {
     let started = now_ms();
+    // Values that need the extended session (the BMW battery values) get
+    // it for their unit, through the allow list of read-only requests, and
+    // the units go back to the default session afterwards.
+    let mut sessions = ExtendedSessions::new();
     let readings = {
         let mut reader = CustomPidReader::new(elm);
-        reader.read_all(pids)
+        reader.read_all_with(pids, Some(&mut sessions))
     };
+    sessions.leave_all(elm);
     let seconds = (now_ms() - started) as f64 / 1000.0;
     let good = readings.iter().filter(|r| r.ok).count() as i32;
 

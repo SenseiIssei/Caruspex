@@ -1,0 +1,58 @@
+# BMW i4 G26 (high voltage battery of the fifth generation): values of the
+# battery management (SME, diagnostic address 07, answers on 607) and the
+# odometer of the instrument cluster (KOMBI, 60, answers on 660), read over
+# ENET with BMW's extended addressing (6F1) in the extended session.
+#
+# Sources:
+#   Measured by a user on a BMW i4 G26 on 2026-12-13, Caruspex issue 119
+#   (github.com/SenseiIssei/Caruspex/issues/119), read-only service 22. The
+#   values were checked against what the car showed (state of charge 33 %,
+#   odometer 42 247 km as in the BMW app). Not confirmed on any other car,
+#   and not tested on a car by us.
+#
+# Left out on purpose:
+#   E5CE reads 41.3 % where the car showed 33 %: it is not the state of
+#        charge the car displays, so it does not go in.
+#   E561 answers a signed 32-bit number whose scale on the i4 is unclear (an
+#        impossible -18 kW with the car off), so it does not go in.
+# The names of the three temperatures and of the three isolation values say
+# only their position: what each one stands for is not known.
+#
+#@ id: bmw-gen5-i4
+#@ title_de: BMW i4 (G26), Hochvoltakku und Kilometerstand über ENET
+#@ title_en: BMW i4 (G26), high voltage battery and odometer over ENET
+#@ category: hybrid
+#@ session: extended
+#@ match: BMW|i4|2021-2026
+Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header,Response,Name DE,ShortName DE
+# Source: Caruspex issue 119, user measurement on a BMW i4 G26 (2026-12-13), DID E54D: 2 bytes, 0.01 V
+High voltage battery voltage,HV voltage,22E54D,INT16(A:B)/100,0,1000,V,6F1,607,Spannung des Hochvoltakkus,HV-Spannung
+# Source: Caruspex issue 119, user measurement on a BMW i4 G26 (2026-12-13), DID E5C7: two 2-byte values, 0.01 kWh minus 50
+Energy stored in the battery,Energy stored,22E5C7,INT16(A:B)/100-50,0,150,kWh,6F1,607,Im Akku gespeicherte Energie,Energie gesp.
+Usable battery capacity,Usable capacity,22E5C7,INT16(C:D)/100-50,0,150,kWh,6F1,607,Nutzbare Akkukapazität,Nutzb. Kapazität
+State of charge by energy,SoC energy,22E5C7,(INT16(A:B)/100-50)/(INT16(C:D)/100-50)*100,0,100,%,6F1,607,Ladestand nach Energie,Ladest. Energie
+# Source: Caruspex issue 119, user measurement on a BMW i4 G26 (2026-12-13), DID E545: 14 bytes, lowest, average and highest at bytes 2, 4 and 6, 0.01 %
+Battery health (lowest),SoH min,22E545,INT16(C:D)/100,0,100,%,6F1,607,Akkugesundheit (niedrigste),SoH min
+Battery health (average),SoH avg,22E545,INT16(E:F)/100,0,100,%,6F1,607,Akkugesundheit (Mittel),SoH Mittel
+Battery health (highest),SoH max,22E545,INT16(G:H)/100,0,100,%,6F1,607,Akkugesundheit (höchste),SoH max
+# Source: Caruspex issue 119, user measurement on a BMW i4 G26 (2026-12-13), DID E553: lowest and highest cell voltage, 0.001 V
+Lowest cell voltage,Cell min,22E553,INT16(A:B)/1000,0,5,V,6F1,607,Niedrigste Zellspannung,Zelle min
+Highest cell voltage,Cell max,22E553,INT16(C:D)/1000,0,5,V,6F1,607,Höchste Zellspannung,Zelle max
+# Source: Caruspex issue 119, user measurement on a BMW i4 G26 (2026-12-13), DID E554: 112 cells of 2 bytes, 0.001 V, unused cells 7FFF or FFFF
+# Repeat: 1-112 step 2
+# No value: 0 32.767
+Cell voltage {n},Cell {n},22E554,INT16([0]:[1])/1000,0,5,V,6F1,607,Zellspannung {n},Zelle {n}
+# Source: Caruspex issue 119, user measurement on a BMW i4 G26 (2026-12-13), DID DDC0: three signed 2-byte values, 0.01 °C
+Battery temperature 1,Batt temp 1,22DDC0,SIGNED16(INT16(A:B))/100,-40,80,°C,6F1,607,Akkutemperatur 1,Akkutemp. 1
+Battery temperature 2,Batt temp 2,22DDC0,SIGNED16(INT16(C:D))/100,-40,80,°C,6F1,607,Akkutemperatur 2,Akkutemp. 2
+Battery temperature 3,Batt temp 3,22DDC0,SIGNED16(INT16(E:F))/100,-40,80,°C,6F1,607,Akkutemperatur 3,Akkutemp. 3
+# Source: Caruspex issue 119, user measurement on a BMW i4 G26 (2026-12-13), DID AC93: the three pyrotechnic fuses, 3 = intact
+Pyrotechnic fuse 1 (3 = intact),Pyrofuse 1,22AC93,A,0,255,,6F1,607,Pyrosicherung 1 (3 = intakt),Pyrosich. 1
+Pyrotechnic fuse 2 (3 = intact),Pyrofuse 2,22AC93,B,0,255,,6F1,607,Pyrosicherung 2 (3 = intakt),Pyrosich. 2
+Pyrotechnic fuse 3 (3 = intact),Pyrofuse 3,22AC93,C,0,255,,6F1,607,Pyrosicherung 3 (3 = intakt),Pyrosich. 3
+# Source: Caruspex issue 119, user measurement on a BMW i4 G26 (2026-12-13), DID A860: three isolation values, 4 bytes each at bytes 28, 32 and 36, unit not known
+Isolation value 1 (raw),Isolation 1,22A860,INT32(AC:AD:AE:AF),0,4294967295,,6F1,607,Isolationswert 1 (roh),Isolation 1
+Isolation value 2 (raw),Isolation 2,22A860,INT32(AG:AH:AI:AJ),0,4294967295,,6F1,607,Isolationswert 2 (roh),Isolation 2
+Isolation value 3 (raw),Isolation 3,22A860,INT32(AK:AL:AM:AN),0,4294967295,,6F1,607,Isolationswert 3 (roh),Isolation 3
+# Source: Caruspex issue 119, user measurement on a BMW i4 G26 (2026-12-13), DID 2540 of the instrument cluster: km, matches the odometer of the car
+Odometer,Odometer,222540,INT24(A:B:C),0,2000000,km,6F1,660,Kilometerstand,Km-Stand
