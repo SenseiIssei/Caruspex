@@ -271,6 +271,12 @@ impl Transport for RecordingTransport {
     fn lost(&mut self) -> bool {
         lock(&self.shared.inner).as_mut().is_some_and(|t| t.lost())
     }
+
+    fn reaches_units_without_obd(&self) -> bool {
+        lock(&self.shared.inner)
+            .as_ref()
+            .is_some_and(|t| t.reaches_units_without_obd())
+    }
 }
 
 /// The running recording of this session, if any.

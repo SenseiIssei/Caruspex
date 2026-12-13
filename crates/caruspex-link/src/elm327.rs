@@ -651,6 +651,7 @@ pub struct Elm327 {
     hs_protocol_text: String,
     obd_on_uds: bool,
     listen_only: bool,
+    without_obd: bool,
     stn_id: String,
     version: String,
     protocol_text: String,
@@ -745,6 +746,7 @@ impl Elm327 {
             hs_protocol_text: String::new(),
             obd_on_uds: false,
             listen_only: false,
+            without_obd: false,
             stn_id: String::new(),
             version: "?".to_string(),
             protocol_text: l("unbekannt", "unknown").to_string(),
@@ -883,6 +885,12 @@ impl Elm327 {
     /// is traffic on CAN 500 kbit (Tesla). Values come from broadcast frames.
     pub fn listen_only(&self) -> bool {
         self.listen_only
+    }
+    /// Connected although no unit answered OBD: the way to the car reaches
+    /// single units by their address ([`Transport::reaches_units_without_obd`],
+    /// BMW ENET). UDS to those units works, OBD does not.
+    pub fn without_obd(&self) -> bool {
+        self.without_obd
     }
     pub fn version(&self) -> &str {
         &self.version
@@ -1697,6 +1705,7 @@ impl Elm327 {
         self.timing_level = 0;
         self.obd_on_uds = false;
         self.listen_only = false;
+        self.without_obd = false;
         self.count_hint_misses = 0;
         self.answer_counts.clear();
         self.trace = ConnectTrace::default();
@@ -1824,6 +1833,26 @@ impl Elm327 {
             }
         }
 
+        // No answer to OBD, but behind a gateway that reaches the units by
+        // their address (BMW ENET): the connection stands, UDS goes on.
+        let units_only = self
+            .transport
+            .as_ref()
+            .is_some_and(|t| t.reaches_units_without_obd());
+        if units_only && protocol_order.contains('6') {
+            self.at("SP6", DEFAULT_SEND_TIMEOUT_MS);
+            self.without_obd = true;
+            self.connected = true;
+            self.protocol_id = '6';
+            self.protocol_text =
+                format!("ISO 15765-4 (CAN 11/500), {}", l("ohne OBD", "without OBD"));
+            self.log(l(
+                "  Kein Steuergerät antwortet auf OBD, die Verbindung zum Auto steht aber: verbunden für UDS an einzelne Steuergeräte.",
+                "  No control unit answers OBD, but the connection to the car stands: connected for UDS to single control units.",
+            ));
+            return Ok(());
+        }
+
         // No answer to OBD at all. If there is traffic on CAN 500 kbit, the car
         // may still broadcast its values (Tesla has no OBD responder at all).
         if protocol_order.contains('6') {
@@ -1878,6 +1907,7 @@ impl Elm327 {
         self.stn_bus = StnBus::HighSpeed;
         self.obd_on_uds = false;
         self.listen_only = false;
+        self.without_obd = false;
         self.stn_id.clear();
         self.timing_level = 0;
         self.protocol_id = '0';

@@ -304,7 +304,7 @@ fn run(argv: &[String]) -> i32 {
         }
     }
 
-    let mut protocol_order = if opt.demo || !opt.enet.is_empty() {
+    let mut protocol_order = if opt.demo {
         PROTOCOL_ORDER_CAN_FIRST.to_string()
     } else {
         PROTOCOL_ORDER_KLINE_FIRST.to_string()
@@ -312,6 +312,14 @@ fn run(argv: &[String]) -> i32 {
     if !opt.can_spec.is_empty() {
         protocol_order = "67".to_string();
     }
+    // Behind ENET and DoIP it is always CAN 11/500: the front end says OK
+    // to every other protocol, and asking them all again costs half a minute
+    // when nothing answers OBD.
+    if !opt.enet.is_empty() {
+        protocol_order = "6".to_string();
+    }
+    // What the car said about itself on the network.
+    let mut network_vin = String::new();
     let transport: Result<Box<dyn Transport>, String> = if !opt.replay_path.is_empty() {
         let replay = ReplayTransport::new(&opt.replay_path, ReplayPacing::Fast);
         if !replay.is_open() {
@@ -336,7 +344,10 @@ fn run(argv: &[String]) -> i32 {
     } else if !opt.can_spec.is_empty() {
         open_can_interface(&opt.can_spec, &open_serial).map(|t| Box::new(t) as Box<dyn Transport>)
     } else if !opt.enet.is_empty() {
-        open_network_car(&opt.enet).map(|car| Box::new(car.transport) as Box<dyn Transport>)
+        open_network_car(&opt.enet).map(|car| {
+            network_vin = car.vin;
+            Box::new(car.transport) as Box<dyn Transport>
+        })
     } else {
         let baud = if opt.tcp.is_empty() && !opt.baud_given {
             find_baud(&opt.port).unwrap_or(opt.baud)
@@ -394,6 +405,9 @@ fn run(argv: &[String]) -> i32 {
         if let Some(path) = &recording_path {
             say(&format!("Recording  : {path}\n"));
         }
+        if elm.without_obd() {
+            say("Note       : no control unit answers OBD here; uds still reaches the units\n");
+        }
         say("\n");
     }
 
@@ -424,7 +438,7 @@ fn run(argv: &[String]) -> i32 {
             0
         }
         "info" => commands::info(&mut elm),
-        "uds" => commands::uds(&mut elm, uds_list, as_json),
+        "uds" => commands::uds(&mut elm, uds_list, as_json, &network_vin),
         "custom" => {
             let (pids, title, warnings, left_out) = custom.unwrap_or_default();
             commands::custom(&mut elm, &pids, &title, &warnings, &left_out, as_json)

@@ -1,0 +1,12 @@
+[
+ {
+  "id": "c-enet117-1",
+  "de": "  Kein Steuergerät antwortet auf OBD, die Verbindung zum Auto steht aber: verbunden für UDS an einzelne Steuergeräte.",
+  "en": "  No control unit answers OBD, but the connection to the car stands: connected for UDS to single control units."
+ },
+ {
+  "id": "c-enet117-2",
+  "de": "ohne OBD",
+  "en": "without OBD"
+ }
+]

@@ -1106,6 +1106,12 @@ impl Transport for EnetElm {
     fn lost(&mut self) -> bool {
         self.link.lost()
     }
+
+    /// The gateway takes requests to every unit; OBD only goes to the DME
+    /// (HSFZ) or the OBD units (DoIP), which an electric car may not have.
+    fn reaches_units_without_obd(&self) -> bool {
+        true
+    }
 }
 
 // ---------------------------------------------------------------------------
