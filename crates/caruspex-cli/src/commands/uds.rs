@@ -375,11 +375,17 @@ mod tests {
 
         let golf = default_scan("WVWZZZ1KZ6W000001");
         assert_eq!(golf.family, "VAG");
-        assert_eq!(golf.list, ecu_definitions("VAG"));
+        // Only the addresses: the names follow the language, which other
+        // tests in this binary switch at the same time.
+        assert_eq!(addresses(&golf.list), addresses(&ecu_definitions("VAG")));
         assert!(golf.left_out.is_empty());
         let unknown = default_scan("");
         assert!(!unknown.by_brand && unknown.left_out.is_empty());
-        assert_eq!(unknown.list, default_uds_list());
+        assert_eq!(addresses(&unknown.list), addresses(&default_uds_list()));
+    }
+
+    fn addresses(list: &[EcuDefinition]) -> Vec<(u32, u32)> {
+        list.iter().map(|d| (d.request, d.response)).collect()
     }
 
     /// Issue 117: a BMW i4 over ENET answers no OBD, so the VIN of the
