@@ -57,6 +57,15 @@ licence; every other pack is MIT like the code:
 
     #@ licence: CC BY-SA 4.0           (MIT when the line is missing)
 
+A pack whose control units give their values only in the extended
+diagnostic session (ISO 14229, 10 03) says so; the reader then enters it
+through its allow list, which lets only 10 01, 10 03, 3E and 22 out:
+
+    #@ session: extended
+
+Header 6F1 is BMW's extended addressing: the unit is the low byte of the
+Response (6F1 with 607 asks the unit at diagnostic address 07).
+
 A source line that names OBDb needs that line, and source lines must not
 name projects whose licence does not allow it (FORBIDDEN below).
 
@@ -88,12 +97,13 @@ COLUMNS = ["Name", "ShortName", "ModeAndPID", "Equation", "Min Value", "Max Valu
 
 CATEGORIES = {"hybrid": "HybridEv", "custom": "Custom"}
 META_KEYS = ("id", "title_de", "title_en", "category")
-OPTIONAL_KEYS = ("listen", "match", "licence")
+OPTIONAL_KEYS = ("listen", "match", "licence", "session")
 LICENCES = ("MIT", "CC BY-SA 4.0")
 # Projects whose definitions may not be taken over: GPL, non-commercial or no
 # licence at all. Naming them in a free comment is fine, as the source of a
 # value it is not.
-FORBIDDEN = ("canze", "evnotify", "jejusoul", "python-obd", "ddt4all", "pyren", "torque pid sheet")
+FORBIDDEN = ("canze", "evnotify", "jejusoul", "python-obd", "ddt4all", "pyren", "torque pid sheet",
+             "battery-emulator", "battery emulator")
 MATCH = re.compile(r"^([^|]+)\|([^|]+)\|(\d{4})-(\d{4})$")
 REPEAT = re.compile(r"^repeat: (\d+)-(\d+) step (\d+)$", re.IGNORECASE)
 NO_VALUE = re.compile(r"^no value: (-|-?[0-9.]+) (-|-?[0-9.]+)$", re.IGNORECASE)
@@ -197,7 +207,8 @@ def write_rust(packs: list, total: int) -> None:
     for p in packs:
         lines.append(f"    PackRow {{ id: {rust(p['id'])}, title: Text::new({rust(p['title_de'])}, "
                      f"{rust(p['title_en'])}), category: C::{p['category']}, listen: "
-                     f"{'true' if p['listen'] else 'false'} }},  // {p['file']}")
+                     f"{'true' if p['listen'] else 'false'}, session: 0x{p['session']:02X} }},"
+                     f"  // {p['file']}")
     lines += ["];", "", "pub static CARS: &[CarRow] = &["]
     for index, p in enumerate(packs):
         for brand, model, a, z in p["matches"]:
@@ -342,9 +353,14 @@ def load_pack(path: str) -> dict:
         raise DataError(f"{name}: a listening pack names its cars with '#@ match:' lines")
     if listen and any(not MONITOR.match(r["request"]) for r in rows):
         raise DataError(f"{name}: a listening pack holds only broadcast values (CANxxx)")
+    if meta.get("session", "extended") != "extended":
+        raise DataError(f"{name}: session can only be 'extended'")
+    session = 0x03 if meta.get("session") == "extended" else 0
+    if session and any(not r["request"].startswith("22") for r in rows):
+        raise DataError(f"{name}: in the extended session only service 22 is read")
     return {"id": meta["id"], "title_de": meta["title_de"], "title_en": meta["title_en"],
             "category": CATEGORIES[meta["category"]], "rows": rows, "file": name,
-            "listen": listen, "matches": matches, "licence": licence}
+            "listen": listen, "matches": matches, "licence": licence, "session": session}
 
 
 def catalog_models() -> set[tuple[str, str]]:

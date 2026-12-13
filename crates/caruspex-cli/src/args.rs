@@ -65,6 +65,8 @@ pub struct Options {
     pub json: bool,
     pub fast_timing: bool,
     pub uds_ids: String,
+    /// `uds --did E54D,2540`: data identifiers to read (service 22).
+    pub dids: String,
     pub record_path: String,
     pub replay_path: String,
     pub enet: String,
@@ -103,6 +105,7 @@ impl Options {
             json: false,
             fast_timing: false,
             uds_ids: String::new(),
+            dids: String::new(),
             record_path: String::new(),
             replay_path: String::new(),
             enet: String::new(),
@@ -169,6 +172,10 @@ impl Options {
                 "--ids" if has_value => {
                     i += 1;
                     o.uds_ids = argv[i].clone();
+                }
+                "--did" if has_value => {
+                    i += 1;
+                    o.dids = argv[i].clone();
                 }
                 "--record" if has_value => {
                     i += 1;

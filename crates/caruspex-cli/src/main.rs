@@ -277,6 +277,23 @@ fn run(argv: &[String]) -> i32 {
             Err(error) => return commands::fail(as_json, &error, 1),
         }
     }
+    let mut dids = Vec::new();
+    if !opt.dids.is_empty() {
+        if command != "uds" {
+            return commands::fail(as_json, "--did belongs to uds", 1);
+        }
+        match commands::parse_dids(&opt.dids) {
+            Ok(list) => dids = list,
+            Err(error) => return commands::fail(as_json, &error, 1),
+        }
+        if uds_list.is_empty() {
+            return commands::fail(
+                as_json,
+                "--did needs --ids with the units to ask, for example --ids b07",
+                1,
+            );
+        }
+    }
     let mut custom = None;
     if command == "custom"
         && opt.csv_path.is_empty()
@@ -438,6 +455,9 @@ fn run(argv: &[String]) -> i32 {
             0
         }
         "info" => commands::info(&mut elm),
+        "uds" if !dids.is_empty() => {
+            commands::uds_did(&mut elm, &uds_list, &dids, &opt.pack, as_json)
+        }
         "uds" => commands::uds(&mut elm, uds_list, as_json, &network_vin),
         "custom" => {
             let (pids, title, warnings, left_out) = custom.unwrap_or_default();

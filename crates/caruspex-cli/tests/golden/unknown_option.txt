@@ -54,6 +54,9 @@ Options:
                       of the brand from the VIN, else the demo car's six units.
                       A unit that can set off the car's alarm (body control of
                       MG, 740) is only asked when named here, also by custom
+  --did D,D,...       uds: read these data identifiers (service 22, read only) of the
+                      units in --ids, raw and, with --pack, as values; what a unit
+                      refuses is asked again in its extended session
   --record FILE       record the whole session with the adapter into FILE
                       (JSON Lines, replayable with --replay)
   --fast-timing       aggressive adaptive timing (ATAT2), back to ATAT1 if the

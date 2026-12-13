@@ -1,5 +1,6 @@
 Give --pack NAME or --csv FILE. Built-in packs:
   caruspex-demo  (Caruspex demo)
+  bmw-gen5-i4  (BMW i4 (G26), high voltage battery and odometer over ENET)
   hyundai-ioniq-28  (Hyundai Ioniq Electric 28 kWh (2016 to 2019))
   hyundai-kona-niro-ev  (Hyundai Kona Electric and Kia e-Niro (2018 to 2022))
   jaguar-i-pace  (Jaguar I-Pace, more battery values)

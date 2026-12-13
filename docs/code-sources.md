@@ -24,6 +24,7 @@ Date of the last look: 2026-12-11. This page lists every source that was looked 
 | [etnga-obd](https://github.com/kezarjg/etnga-obd) | Documentation CC BY 4.0, scripts MIT | The control units of the Toyota bZ4X and Subaru Solterra | Control units (names and addresses as facts) |
 | [id3esp32obd2](https://github.com/codingABI/id3esp32obd2) | BSD-2-Clause | What a small display asks a VW ID.3 | Control units (two addresses) |
 | [model3dbc](https://github.com/joshwardell/model3dbc) | MIT | Tesla Model 3 and Y | Value pack |
+| A user's measurement on one car, [Caruspex issue 119](https://github.com/SenseiIssei/Caruspex/issues/119) | Facts measured by the reporter on their own car and given to the project in the issue | A BMW i4 G26 on 2026-12-13: values of the high voltage battery (E54D, E5C7, E545, E553, E554, DDC0, AC93, A860) and the odometer (2540 of the KOMBI), checked against what the car showed. Not confirmed on any other car. E5CE (not the state of charge the car shows) and E561 (scale unclear) are left out | Value pack bmw-gen5-i4 |
 
 ## Usable, not used yet
 
@@ -42,6 +43,7 @@ Date of the last look: 2026-12-11. This page lists every source that was looked 
 |---|---|
 | Ford OBD summaries (fordservicecontent.com) | The server refuses automated downloads (403). That is respected, no detour |
 | GPL scan tools and their code lists | Licence does not fit |
+| Battery-Emulator | GPL: not used as a source for the BMW values, also not for their layout |
 | Code lists on GitHub without a licence | No right to use them |
 | Forums, workshop manuals, paid code databases | Copyright or database right |
 | SAE J2012, ISO 15031-6, SAE J1979-2, ISO 27145 | Paid standards, their text is protected |

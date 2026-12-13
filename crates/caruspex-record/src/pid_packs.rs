@@ -19,7 +19,7 @@
 use caruspex_data::pids::PidCategory;
 use caruspex_i18n::Text;
 
-use crate::custom_pids::{CustomPid, NoValue, PACK_KEY_BASE};
+use crate::custom_pids::{AddressBytes, CustomPid, NoValue, PACK_KEY_BASE};
 use crate::generated::pid_packs::{CARS, PACKS, VALUES};
 use crate::obdb::{OBDB_PREFIX, obdb_pack, obdb_pack_pids};
 
@@ -31,6 +31,9 @@ pub struct PackRow {
     /// Only broadcast values of certain cars (the opendbc packs): offered
     /// for the cars in [`CarRow`], not to everyone.
     pub listen: bool,
+    /// 0x03 when the values are only given in the extended diagnostic
+    /// session (`#@ session: extended`), 0 otherwise.
+    pub session: u8,
 }
 
 /// A car of the vehicle catalog a pack stands for.
@@ -123,9 +126,23 @@ impl ValueRow {
             key,
             category: pack.category,
             no_value: self.no_value,
-            ..CustomPid::default()
+            session: pack.session,
+            address_bytes: bmw_address(self.header, self.response),
         }
     }
+}
+
+/// BMW's extended addressing: requests on 6F1 carry the unit's diagnostic
+/// address (the low byte of its answer id) in front, answers the tester F1.
+fn bmw_address(header: &str, response: &str) -> Option<AddressBytes> {
+    if header != "6F1" {
+        return None;
+    }
+    let id = u32::from_str_radix(response, 16).ok()?;
+    (id & 0xF00 == 0x600).then_some(AddressBytes {
+        target: (id & 0xFF) as u8,
+        tester: 0xF1,
+    })
 }
 
 /// "A" for byte 0, "Z" for 25, "AA" for 26, as Torque names them.
