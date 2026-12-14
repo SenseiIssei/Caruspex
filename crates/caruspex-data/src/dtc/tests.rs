@@ -874,3 +874,33 @@ fn a_shared_maker_code_gives_the_family_of_its_brands() {
     assert_eq!(code_brand("", &names(&["Chevrolet", "Unknown"])), "");
     assert_eq!(code_brand("", &[]), "");
 }
+
+/// Where a code means something else on another model line, the text keeps
+/// its own meaning and names the other one in brackets, in the lookup and in
+/// the lexicon alike.
+#[test]
+fn codes_that_depend_on_the_model_line_say_so() {
+    let _lang = english();
+    let porsche = lookup_dtc("P17D0", "Porsche");
+    assert!(
+        porsche.text.starts_with("Excessive clutch 2 slippage ("),
+        "{}",
+        porsche.text
+    );
+    assert!(porsche.text.contains("Panamera 970"), "{}", porsche.text);
+    assert!(porsche.single_source);
+    let gm = lookup_dtc("P1400", "Pontiac");
+    assert!(
+        gm.text.contains("sub throttle position sensor"),
+        "{}",
+        gm.text
+    );
+    // The note belongs to the family: Ford's P1400 has none.
+    assert!(!lookup_dtc("P1400", "Ford").text.contains("Prizm"));
+    let lexicon = dtc_lexicon();
+    let entry = lexicon
+        .iter()
+        .find(|e| e.family == "NISSAN" && e.code == "C258E")
+        .unwrap();
+    assert!(entry.text.contains("QX60"), "{}", entry.text);
+}

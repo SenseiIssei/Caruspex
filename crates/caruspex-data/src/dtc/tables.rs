@@ -182,6 +182,16 @@ pub struct Family {
     /// Normalised brand names separated by '|'.
     pub brands: &'static str,
     pub records: &'static [Record],
+    /// Notes for codes whose meaning depends on the model line, by code.
+    pub variants: &'static [Variant],
+}
+
+/// What a code of the family means on other model lines or control units
+/// (tools/dtc/variants.csv), shown in brackets after the text.
+#[derive(Clone, Copy, Debug)]
+pub struct Variant {
+    pub code: &'static str,
+    pub note: Text,
 }
 
 /// Meaning of a number range for codes that are in no table. `lo` and `hi`

@@ -23,6 +23,14 @@ use caruspex_i18n::{Language, Text, language, with_language};
 use crate::severity::Severity;
 use tables::{Detail, Family, NO_DETAIL, RangeRule, Record};
 
+/// The text with the family's note for other model lines, if it has one.
+fn with_variant(text: String, family: &Family, code: &str) -> String {
+    match family.variants.iter().find(|v| v.code == code) {
+        Some(v) => format!("{text} ({})", v.note.get()),
+        None => text,
+    }
+}
+
 /// The area of the car a code belongs to.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Default)]
 pub enum DtcSystem {
@@ -537,6 +545,11 @@ fn lookup(raw: &str, family: Option<&'static Family>, label_family: bool) -> Dtc
         info.single_source = record.single_source;
         info.unconfirmed = record.unconfirmed;
         info.text = record.text();
+        if let Some(family) = family
+            && !info.family.is_empty()
+        {
+            info.text = with_variant(info.text, family, &info.code);
+        }
         info.severity = record.severity;
         info.system = record.system;
         info.throttle_related = record.throttle;
@@ -819,11 +832,11 @@ pub(crate) fn dtc_descriptions() -> &'static HashMap<&'static str, &'static str>
 pub fn dtc_lexicon() -> Vec<DtcLexiconEntry> {
     let mut out = Vec::new();
     let generic_label = brand_family_label("");
-    let entry = |r: &Record, family: &str, label: &str| DtcLexiconEntry {
+    let entry = |r: &Record, family: &str, label: &str, text: String| DtcLexiconEntry {
         code: r.code.to_string(),
         family: family.to_string(),
         family_label: label.to_string(),
-        text: r.text(),
+        text,
         severity: r.severity,
         system: r.system,
         single_source: r.single_source,
@@ -831,13 +844,13 @@ pub fn dtc_lexicon() -> Vec<DtcLexiconEntry> {
     };
     for letter in SYSTEM_LETTERS {
         for r in generic_for(letter) {
-            out.push(entry(r, "", &generic_label));
+            out.push(entry(r, "", &generic_label, r.text()));
         }
     }
     for f in tables::families() {
         let label = f.label.get();
         for r in f.records.iter().chain(own_numbers(f.key)) {
-            out.push(entry(r, f.key, label));
+            out.push(entry(r, f.key, label, with_variant(r.text(), f, r.code)));
         }
     }
     out

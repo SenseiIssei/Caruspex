@@ -111,6 +111,20 @@ Nothing that is only without a source is removed. The app, the reports and the c
 - Hyundai C1606 names the front camera now, as its two bulletins do; the earlier text (software of the steering unit) had no source.
 
 
+### Codes whose meaning depends on the model line
+
+Some makers use one number for different faults, depending on the car or on the control unit that stores it. The code alone cannot tell which one is meant. The table row keeps the meaning of its own sources, and [variants.csv](../tools/dtc/variants.csv) adds a note in brackets after the text: which cars that meaning was read for, and what the same number means elsewhere. The app, the reports, the command line and the lexicon show it.
+
+- Porsche P17D0: clutch 2 slips too much on the Macan 95B (11035909), hydraulic gear selection on the Panamera 970 of 2010 to 2016 (10120619).
+- Toyota and GM P1400: GM's document about the Chevrolet Prizm and the Pontiac Vibe, which Toyota engineered, has the sub throttle position sensor under this number. The Vibe is a GM car by its VIN, so both families carry the note.
+- Toyota P1605: knock control module in the same document, something else on the Tundra, Sequoia and Camry (10132332, 10143946).
+- Toyota P3004: another meaning on hybrids from 2016 (10247795, 10247796) than on the Prius of 2010 to 2014 and the Prius v of 2012 to 2014 (10092981, 10109596).
+- Nissan C258E: in the driver assistance of the Ariya (10246446) and in the radar control unit of the Infiniti QX60 (11033024).
+
+Read again on the way: Jaguar/Land Rover B14AD is the touch screen, as its bulletin (10142161) says, and Hyundai C1604 is filed under the chassis, not under the steering. None of this was tested on a car.
+
+### What the eighth import brought and corrected
+
 Material of the second round of the checks per make, each point read again against its source before it went in.
 
 - 28 new codes: Toyota 19 from GM's document "Toyota Prizm/Vibe" (its table of codes, its list of monitors and the chapter on outputs), Saab 4 (P1105, P1107, P1108 and P1681: the order of the table cells follows the same pattern as the barometric sensor and the throttle checks next to them), Suzuki 4 (B1312, and B1379, B1380 and B1384 from the full bulletin 10086741, which says which seat and which fault each is) and Mercedes B1B37.
@@ -119,7 +133,7 @@ Material of the second round of the checks per make, each point read again again
 - Meanings corrected: Mercedes B1B38 is PRE-SAFE Impulse Side of the passenger seat (an air cushion in the seat, not an airbag). Mazda U1A4B is the right rear radar of the blind spot monitor. Honda B2A60 is the multipurpose camera itself, the fault comes from the failure type byte. Hyundai B1090 is the transmission control unit (TCU is the gearbox in Hyundai and Kia bulletins). Jaguar/Land Rover B1063 is a seat motor. Porsche C1445 names no side, the failure type byte tells left or right. Chrysler C1556 and P112C name only the part, because two bulletins give different faults. Saab P1622 is missing data from the instrument cluster, P1641 a plausibility check. Nissan P1441 no longer says "fuel tank side". GM P1351 and P1361 say what the documents say (open circuit, missing signal), Toyota P1346 names only the variable valve timing, Nissan P1720 only the speed sensor (instrument cluster or gearbox output, depending on the model), and Ford B1600 says that the infotainment module APIM uses the number for something else.
 - Removed: Volvo U1062. Its only source is a bulletin for Volvo trucks.
 - BMW 8041B6 names the FEM as its bulletin does, 21F046 points to the bulletin entry that carries the meaning, and 19401B and 930A60 name no unit, because their bulletin names none.
-- Not taken: codes and meanings from a project under the Apache licence (Alfa Romeo Giulia), from GPL sources and from a fan page. Codes whose meaning depends on the model line (Porsche P17D0, Toyota P1400, P1605 and P3004, Nissan C258E) stay as they are and are listed as open.
+- Not taken: codes and meanings from a project under the Apache licence (Alfa Romeo Giulia), from GPL sources and from a fan page. Codes whose meaning depends on the model line keep their text and got a note later, see above.
 
 ### What the seventh import brought and corrected
 

@@ -123,5 +123,12 @@
  "c3583": "resistenza troppo bassa",
  "c3584": "Non confermato: OBDb non ha alcuna risposta registrata di un'auto di questi anni modello",
  "c3585": "Non confermato: nessuna fonte trovata",
- "c3586": "indirizzo non confermato"
+ "c3586": "indirizzo non confermato",
+ "c3587": "Touchscreen",
+ "c3588": "così sulla Macan 95B; sulla Panamera 970 degli anni modello dal 2010 al 2016 significa selezione idraulica delle marce, guasto del sistema",
+ "c3589": "così su Camry e RAV4 dal 2021; su Chevrolet Prizm e Pontiac Vibe (tecnica Toyota) significa sensore della farfalla secondaria",
+ "c3590": "così su Tundra e Sequoia dal 2012 al 2015 e Camry 2018; su Chevrolet Prizm e Pontiac Vibe (tecnica Toyota) significa modulo di controllo della detonazione",
+ "c3591": "così sulle ibride Toyota dal 2016 e Lexus dal 2018; sulla Prius dal 2010 al 2014 e sulla Prius v dal 2012 al 2014 significa un guasto nel modulo di potenza dell'inverter",
+ "c3592": "così nell'assistenza alla guida della Ariya; nella centralina radar (sensore di distanza) della Infiniti QX60 dal 2023 al 2025 si riferisce all'ABS",
+ "c3593": "così nei documenti OBD di GM; su Chevrolet Prizm e Pontiac Vibe (tecnica Toyota) significa sensore della farfalla secondaria"
 }

@@ -1,0 +1,11 @@
+# Codes whose meaning depends on the model line or the control unit that stores them.
+# The table row (brands.py or brand_codes.csv) keeps the meaning of its own sources; the note
+# names the cars that meaning was read for and what the same number means elsewhere. The app
+# shows it in brackets after the text. Texts are Caruspex's own words, sources as in brand_codes.csv.
+# family;code;note de;note en;source
+PORSCHE;P17D0;so beim Macan 95B, beim Panamera 970 der Baujahre 2010 bis 2016 dagegen hydraulische Gangwahl, Systemfehler;so on the Macan 95B, on the Panamera 970 of model years 2010 to 2016 it means hydraulic gear selection, system fault;11035909,10120619
+TOYOTA;P1400;so bei Camry und RAV4 ab 2021, bei Chevrolet Prizm und Pontiac Vibe (Toyota-Technik) dagegen Sensor der zweiten Drosselklappe;so on the Camry and RAV4 from 2021, on the Chevrolet Prizm and Pontiac Vibe (Toyota engineering) it means sub throttle position sensor;11010071,GM-Toyota_Prizm_Vibe
+TOYOTA;P1605;so bei Tundra und Sequoia 2012 bis 2015 und Camry 2018, bei Chevrolet Prizm und Pontiac Vibe (Toyota-Technik) dagegen Klopfregelmodul;so on the Tundra and Sequoia 2012 to 2015 and the Camry 2018, on the Chevrolet Prizm and Pontiac Vibe (Toyota engineering) it means knock control module;10132332,10143946,GM-Toyota_Prizm_Vibe
+TOYOTA;P3004;so bei Hybriden von Toyota ab 2016 und Lexus ab 2018, beim Prius 2010 bis 2014 und Prius v 2012 bis 2014 dagegen Fehler im Leistungsmodul des Wechselrichters;so on Toyota hybrids from 2016 and Lexus from 2018, on the Prius 2010 to 2014 and Prius v 2012 to 2014 it means a fault in the power module of the inverter;10247795,10247796,10092981,10109596
+NISSAN;C258E;so in der Fahrerassistenz des Ariya, im Radar-Steuergerät (Abstandssensor) des Infiniti QX60 2023 bis 2025 dagegen mit Bezug auf das ABS;so in the driver assistance of the Ariya, in the radar control unit (distance sensor) of the Infiniti QX60 2023 to 2025 it refers to the ABS;10246446,11033024
+GM;P1400;so in den OBD-Unterlagen von GM, bei Chevrolet Prizm und Pontiac Vibe (Toyota-Technik) dagegen Sensor der zweiten Drosselklappe;so in GM's OBD documents, on the Chevrolet Prizm and Pontiac Vibe (Toyota engineering) it means sub throttle position sensor;GM-2006FILE13,GM-Toyota_Prizm_Vibe

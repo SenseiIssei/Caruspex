@@ -2175,6 +2175,7 @@ PARTS: dict[str, str] = {
     "Hydrocarbon adsorber pressure sensor": "Drucksensor des Kohlenwasserstoff-Adsorbers",
     "Turbocharger vacuum switching valve": "Unterdruck-Umschaltventil des Turboladers",
     "Throttle position sensor ground switching": "Masseumschaltung der Drosselklappensensoren",
+    "Touch screen": "Touchscreen",
 }
 
 FAULTS: dict[str, str] = {

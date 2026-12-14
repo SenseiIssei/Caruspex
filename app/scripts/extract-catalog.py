@@ -113,12 +113,26 @@ def brand_dtcs():
     # preview puts them together in the active language like Rust does.
     comp_re = re.compile(r"^\s*q\(" + STR + r", (\d+), " + STR + r", (\d+|NO_PHRASE), (true|false), (true|false), "
                          r"Severity::(\w+), DtcSystem::(\w+), (\w+)\),")
-    fam_re = re.compile(r"^\s*Family \{ key: " + STR + r", label: Text::new\(" + STR + r", " + STR + r"\), brands: " + STR + r", records: (\w+|&\[\]) \},")
+    fam_re = re.compile(r"^\s*Family \{ key: " + STR + r", label: Text::new\(" + STR + r", " + STR + r"\), brands: " + STR
+                        + r", records: (\w+|&\[\]), variants: (\w+|&\[\]) \},")
+    # Notes for codes whose meaning depends on the model line (tools/dtc/variants.csv).
+    var_re = re.compile(r"^\s*Variant \{ code: " + STR + r", note: Text::new\(" + STR + r", " + STR + r"\) \},")
+    variants, current_var = {}, None
     tables, current = {}, None
     families = []
     for line in text.splitlines():
+        m = re.match(r"^static (\w+): &\[Variant\] = &\[", line)
+        if m:
+            current, current_var = None, m.group(1)
+            variants[current_var] = {}
+            continue
+        m = var_re.match(line)
+        if m and current_var:
+            variants[current_var][m.group(1)] = [unescape(m.group(2)), unescape(m.group(3))]
+            continue
         m = re.match(r"^static (\w+): &\[Record\] = &\[", line)
         if m:
+            current_var = None
             current = m.group(1)
             tables[current] = []
             continue
@@ -146,7 +160,10 @@ def brand_dtcs():
         m = fam_re.match(line)
         if m:
             g = m.groups()
-            families.append([g[0], unescape(g[1]), unescape(g[2]), g[3], tables.get(g[4], []) if g[4] != "&[]" else []])
+            # [key, label de, label en, brands, records], a sixth element
+            # {code: [note de, note en]} when the family has notes
+            families.append([g[0], unescape(g[1]), unescape(g[2]), g[3], tables.get(g[4], []) if g[4] != "&[]" else []]
+                            + ([variants[g[5]]] if g[5] != "&[]" else []))
     total = sum(len(f[4]) for f in families)
     header = re.search(r"(\d+) manufacturer-specific codes in (\d+) brand families", text)
     if len(re.findall(r"^\s*[rqu]\(", text, re.M)) != total:

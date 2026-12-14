@@ -123,5 +123,12 @@
  "c3583": "resistência demasiado baixa",
  "c3584": "Não confirmado: o OBDb não tem nenhuma resposta gravada de um carro destes anos-modelo",
  "c3585": "Não confirmado: nenhuma fonte encontrada",
- "c3586": "endereço não confirmado"
+ "c3586": "endereço não confirmado",
+ "c3587": "Ecrã tátil",
+ "c3588": "assim no Macan 95B; no Panamera 970 dos anos-modelo 2010 a 2016 significa seleção hidráulica de mudanças, falha do sistema",
+ "c3589": "assim no Camry e no RAV4 a partir de 2021; no Chevrolet Prizm e no Pontiac Vibe (técnica Toyota) significa sensor da borboleta secundária",
+ "c3590": "assim no Tundra e no Sequoia de 2012 a 2015 e no Camry 2018; no Chevrolet Prizm e no Pontiac Vibe (técnica Toyota) significa módulo de controlo da detonação",
+ "c3591": "assim nos híbridos Toyota a partir de 2016 e Lexus a partir de 2018; no Prius de 2010 a 2014 e no Prius v de 2012 a 2014 significa uma falha no módulo de potência do inversor",
+ "c3592": "assim na assistência à condução do Ariya; na unidade de controlo do radar (sensor de distância) do Infiniti QX60 de 2023 a 2025 refere-se ao ABS",
+ "c3593": "assim nos documentos OBD da GM; no Chevrolet Prizm e no Pontiac Vibe (técnica Toyota) significa sensor da borboleta secundária"
 }

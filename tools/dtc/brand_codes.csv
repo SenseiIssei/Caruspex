@@ -1102,7 +1102,7 @@ HYUNDAI;C1283;Inertial sensors;;;-;medium;brakes;;single;11017242
 HYUNDAI;C1360;Stability control irreversible fault;;;-;high;brakes;;confirmed;10206359,10208865
 HYUNDAI;C1382;Selector lever Hall sensor;;;-;medium;transmission;trans_sensor;single;11018894
 HYUNDAI;C1501;Electric parking brake switch;;fault;-;medium;brakes;;single;10237179,10238340
-HYUNDAI;C1604;Control unit electronics;;;-;medium;steering;;confirmed;10190180,10200550,11006101
+HYUNDAI;C1604;Control unit electronics;;;-;medium;chassis;;confirmed;10190180,10200550,11006101
 HYUNDAI;C1606;Front camera;;;-;medium;chassis;;single;10190180,10200550
 HYUNDAI;C160A;Radar sensor local CAN bus;;;-;low;chassis;;confirmed;10201470,10217298
 HYUNDAI;C1611;Power steering CAN communication with the engine control unit;;fault;-;medium;steering;;single;10109786,10109795
@@ -4536,7 +4536,7 @@ JLR;B12BD;Camera module - rear;;;-;low;body;;single;10116978,10125230
 JLR;B1304;Electric power steering voltage supply;;;-;medium;steering;;single;10101107,10101263
 JLR;B1402;Dual battery fuse box contactor %1;1;;-;medium;charging;battery_low;single;10079243,10064331
 JLR;B1412;Quiescent current control module;;;-;medium;charging;battery_low;single;10231251
-JLR;B14AD;Front display interface module;;;-;low;body;;single;10142161
+JLR;B14AD;Touch screen;;;-;low;body;;single;10142161
 JLR;B14D3;Radio;;;-;low;body;;confirmed;10094478,10117022
 JLR;B1645;Active roll stabilisation power supply;;;-;medium;chassis;;single;11034861
 JLR;B1945;Airbag system ground connection;;;-;high;airbag;airbag;single;10011521

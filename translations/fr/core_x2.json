@@ -123,5 +123,12 @@
  "c3583": "résistance trop faible",
  "c3584": "Non confirmé : OBDb n'a aucune réponse enregistrée d'une voiture de ces années-modèles",
  "c3585": "Non confirmé : aucune source trouvée",
- "c3586": "adresse non confirmée"
+ "c3586": "adresse non confirmée",
+ "c3587": "Écran tactile",
+ "c3588": "ainsi sur le Macan 95B ; sur la Panamera 970 des années-modèles 2010 à 2016, il signifie sélection hydraulique des rapports, défaut du système",
+ "c3589": "ainsi sur les Camry et RAV4 à partir de 2021 ; sur les Chevrolet Prizm et Pontiac Vibe (technique Toyota), il signifie capteur du papillon secondaire",
+ "c3590": "ainsi sur les Tundra et Sequoia 2012 à 2015 et la Camry 2018 ; sur les Chevrolet Prizm et Pontiac Vibe (technique Toyota), il signifie module de régulation du cliquetis",
+ "c3591": "ainsi sur les hybrides Toyota à partir de 2016 et Lexus à partir de 2018 ; sur la Prius 2010 à 2014 et la Prius v 2012 à 2014, il signifie un défaut du module de puissance de l'onduleur",
+ "c3592": "ainsi dans l'aide à la conduite de l'Ariya ; dans le calculateur radar (capteur de distance) de l'Infiniti QX60 2023 à 2025, il se rapporte à l'ABS",
+ "c3593": "ainsi dans les documents OBD de GM ; sur les Chevrolet Prizm et Pontiac Vibe (technique Toyota), il signifie capteur du papillon secondaire"
 }
