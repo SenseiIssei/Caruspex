@@ -120,5 +120,8 @@
  "c3580": "L'alzata variabile delle valvole non passa alla camma normale",
  "c3581": "Valvola di controllo olio dell'alzata variabile delle valvole",
  "c3582": "Sistema di fasatura variabile delle valvole bancata %1",
- "c3583": "resistenza troppo bassa"
+ "c3583": "resistenza troppo bassa",
+ "c3584": "Non confermato: OBDb non ha alcuna risposta registrata di un'auto di questi anni modello",
+ "c3585": "Non confermato: nessuna fonte trovata",
+ "c3586": "indirizzo non confermato"
 }

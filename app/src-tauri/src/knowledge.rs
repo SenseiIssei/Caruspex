@@ -6,7 +6,7 @@ use std::sync::OnceLock;
 use caruspex_data::dtc::{
     brand_families as family_keys, brand_family as family_of_brand, brand_family_label,
     cost_class_hint, cost_class_label, dtc_count, dtc_lexicon as lexicon, dtc_system_name,
-    lookup_dtc as lookup, source_note_text,
+    lookup_dtc as lookup, source_note_for,
 };
 use caruspex_data::dtc_location::locate_dtc as locate;
 use caruspex_data::ecu_addresses::{
@@ -175,7 +175,7 @@ pub fn dtc_lexicon() -> Value {
                 "system": e.system as i32,
                 "systemName": system,
                 "severityLabel": severity,
-                "sourceNote": if e.single_source { source_note_text() } else { "" },
+                "sourceNote": source_note_for(e.single_source, e.unconfirmed),
             })
         })
         .collect();
@@ -356,6 +356,7 @@ pub fn obdb_packs(generation_id: Option<usize>, year: i32) -> Value {
                     "title": pack.title(),
                     "brand": g.brand,
                     "description": pack.source(),
+                    "unconfirmed": pack.unconfirmed_note(),
                     "values": values,
                     "category": pack.category() as i32,
                     "obdb": true,

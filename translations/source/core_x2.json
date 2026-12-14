@@ -608,5 +608,20 @@
   "id": "c3583",
   "de": "Widerstand zu niedrig",
   "en": "resistance too low"
+ },
+ {
+  "id": "c3584",
+  "de": "Unbestätigt: OBDb hat für diese Baujahre keine aufgezeichnete Antwort eines Autos",
+  "en": "Unconfirmed: OBDb has no recorded answer of a car of these model years"
+ },
+ {
+  "id": "c3585",
+  "de": "Unbestätigt: keine Quelle gefunden",
+  "en": "Unconfirmed: no source found"
+ },
+ {
+  "id": "c3586",
+  "de": "Adresse unbestätigt",
+  "en": "address unconfirmed"
  }
 ]

@@ -120,5 +120,8 @@
  "c3580": "La levée variable des soupapes ne passe pas sur la came normale",
  "c3581": "Valve de commande d'huile de la levée variable des soupapes",
  "c3582": "Système de distribution variable banc %1",
- "c3583": "résistance trop faible"
+ "c3583": "résistance trop faible",
+ "c3584": "Non confirmé : OBDb n'a aucune réponse enregistrée d'une voiture de ces années-modèles",
+ "c3585": "Non confirmé : aucune source trouvée",
+ "c3586": "adresse non confirmée"
 }

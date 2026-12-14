@@ -19,11 +19,13 @@ type GenRecord = [string, string, string, number, number, number, number, number
 type WmiRecord = [string, string, string, number, number, [string, string] | null];
 // [first, from, to, de, en]
 type CountryRecord = [string, string, string, string, string];
-// [code, de, en, severity, system, detail, throttle], and for a code composed
-// from phrases (tools/dtc/brand_codes.csv) with empty de and en:
-// [..., single source, part, args, fault (-1 none), lead]
+// [code, de, en, severity, system, detail, throttle], with an eighth element
+// true when no source for the meaning was found (tools/dtc/unconfirmed.csv),
+// and for a code composed from phrases (tools/dtc/brand_codes.csv) with empty
+// de and en: [..., single source, part, args, fault (-1 none), lead]
 type BrandCode =
   | [string, string, string, number, number, number, boolean]
+  | [string, string, string, number, number, number, boolean, boolean]
   | [string, string, string, number, number, number, boolean, boolean, number, string, number, boolean];
 // [key, label de, label en, brands, records]
 type FamilyRecord = [string, string, string, string, BrandCode[]];
@@ -980,7 +982,7 @@ export const knowledgeHandlers: PartialHandlers = {
       const label = L(f[1], f[2]);
       for (const r of f[4]) {
         const text = r.length === 12 ? composeText(r[8], r[9], r[10], r[11]) : L(r[1], r[2]);
-        const sourceNote = sourceNoteFor(r.length === 12 && r[7]);
+        const sourceNote = sourceNoteFor(r.length === 12 && r[7], r.length === 8);
         out.push({ code: r[0], family: f[0], familyLabel: label, text, severity: r[3] as Severity, system: r[4], sourceNote });
       }
     }

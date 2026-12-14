@@ -38,7 +38,9 @@
 //! frames and DTC status byte. The module addresses are the ones of the
 //! I-bus and K-bus device lists that circulate in the BMW community; the
 //! E60 generation brought the address map the F series still uses
-//! (data/ecus/bmw.csv). None of this has met a real car yet.
+//! (data/ecus/bmw.csv). None of this has met a real car yet. For all DS2
+//! addresses and four of KWP2000 no source with a licence Caruspex may use
+//! was found (2026-12), so their names say "address unconfirmed".
 
 use caruspex_i18n::l;
 use caruspex_link::timing::sleep_ms;
@@ -174,6 +176,8 @@ pub struct BmwModule {
     /// BMW's abbreviation, "DME/DDE", "EGS".
     pub short: &'static str,
     kind: Kind,
+    /// No usable source names this unit at this address.
+    pub unconfirmed: bool,
 }
 
 impl BmwModule {
@@ -182,30 +186,51 @@ impl BmwModule {
             address,
             short,
             kind,
+            unconfirmed: false,
         }
     }
 
-    /// "Motor (DME/DDE)" in the active language.
+    /// An address that no source with a usable licence confirms.
+    const fn unconfirmed(address: u8, short: &'static str, kind: Kind) -> Self {
+        Self {
+            unconfirmed: true,
+            ..Self::new(address, short, kind)
+        }
+    }
+
+    /// "Motor (DME/DDE)" in the active language, "Motor (DME/DDE, Adresse
+    /// unbestätigt)" for an unconfirmed address.
     pub fn name(&self) -> String {
-        format!("{} ({})", kind_name(self.kind), self.short)
+        if self.unconfirmed {
+            format!(
+                "{} ({}, {})",
+                kind_name(self.kind),
+                self.short,
+                l("Adresse unbestätigt", "address unconfirmed")
+            )
+        } else {
+            format!("{} ({})", kind_name(self.kind), self.short)
+        }
     }
 }
 
 /// The DS2 modules of the older E series (E36 late, E38, E39, E46, E53,
 /// E83, E85), engine first. The numbers are the device ids of the I-bus
-/// and K-bus, which DS2 shares.
+/// and K-bus, which DS2 shares. No source with a usable licence names
+/// them: four are in no free source at all, seven only in a project whose
+/// licence is not on Caruspex's list.
 pub(crate) const DS2_MODULES: &[BmwModule] = &[
-    BmwModule::new(0x12, "DME/DDE", Kind::Engine),
-    BmwModule::new(0x32, "EGS", Kind::Gearbox),
-    BmwModule::new(0x56, "ABS/ASC/DSC", Kind::Brakes),
-    BmwModule::new(0xA4, "MRS", Kind::Airbag),
-    BmwModule::new(0x80, "IKE/KOMBI", Kind::Instruments),
-    BmwModule::new(0x44, "EWS", Kind::Immobilizer),
-    BmwModule::new(0x00, "GM/ZKE", Kind::Body),
-    BmwModule::new(0xD0, "LCM/LSZ", Kind::Lighting),
-    BmwModule::new(0x5B, "IHKA", Kind::Climate),
-    BmwModule::new(0x60, "PDC", Kind::Parking),
-    BmwModule::new(0x72, "SM", Kind::Seats),
+    BmwModule::unconfirmed(0x12, "DME/DDE", Kind::Engine),
+    BmwModule::unconfirmed(0x32, "EGS", Kind::Gearbox),
+    BmwModule::unconfirmed(0x56, "ABS/ASC/DSC", Kind::Brakes),
+    BmwModule::unconfirmed(0xA4, "MRS", Kind::Airbag),
+    BmwModule::unconfirmed(0x80, "IKE/KOMBI", Kind::Instruments),
+    BmwModule::unconfirmed(0x44, "EWS", Kind::Immobilizer),
+    BmwModule::unconfirmed(0x00, "GM/ZKE", Kind::Body),
+    BmwModule::unconfirmed(0xD0, "LCM/LSZ", Kind::Lighting),
+    BmwModule::unconfirmed(0x5B, "IHKA", Kind::Climate),
+    BmwModule::unconfirmed(0x60, "PDC", Kind::Parking),
+    BmwModule::unconfirmed(0x72, "SM", Kind::Seats),
 ];
 
 /// The KWP2000 modules of the E60 generation (E60 to E65, E87, E90 up to
@@ -214,13 +239,13 @@ pub(crate) const KWP_MODULES: &[BmwModule] = &[
     BmwModule::new(0x12, "DME/DDE", Kind::Engine),
     BmwModule::new(0x18, "EGS", Kind::Gearbox),
     BmwModule::new(0x29, "DSC", Kind::Brakes),
-    BmwModule::new(0x01, "ACSM/MRS", Kind::Airbag),
+    BmwModule::unconfirmed(0x01, "ACSM/MRS", Kind::Airbag),
     BmwModule::new(0x60, "KOMBI", Kind::Instruments),
     BmwModule::new(0x40, "CAS", Kind::Immobilizer),
-    BmwModule::new(0x00, "JBE", Kind::Body),
-    BmwModule::new(0x72, "FRM", Kind::Lighting),
+    BmwModule::unconfirmed(0x00, "JBE", Kind::Body),
+    BmwModule::unconfirmed(0x72, "FRM", Kind::Lighting),
     BmwModule::new(0x78, "IHKA", Kind::Climate),
-    BmwModule::new(0x64, "PDC", Kind::Parking),
+    BmwModule::unconfirmed(0x64, "PDC", Kind::Parking),
     BmwModule::new(0x63, "CCC/M-ASK", Kind::Infotainment),
 ];
 
@@ -1064,6 +1089,21 @@ mod tests {
         ] {
             assert!(!request_allowed(BmwProtocol::Kwp2000, data));
         }
+    }
+
+    #[test]
+    fn addresses_without_a_usable_source_are_marked() {
+        assert!(DS2_MODULES.iter().all(|m| m.unconfirmed));
+        let open: Vec<u8> = KWP_MODULES
+            .iter()
+            .filter(|m| m.unconfirmed)
+            .map(|m| m.address)
+            .collect();
+        assert_eq!(open, [0x01, 0x00, 0x72, 0x64]);
+        assert_ne!(
+            module_name(0x12, BmwProtocol::Ds2),
+            module_name(0x12, BmwProtocol::Kwp2000)
+        );
     }
 
     #[test]

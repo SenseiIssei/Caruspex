@@ -1103,7 +1103,7 @@ HYUNDAI;C1360;Stability control irreversible fault;;;-;high;brakes;;confirmed;10
 HYUNDAI;C1382;Selector lever Hall sensor;;;-;medium;transmission;trans_sensor;single;11018894
 HYUNDAI;C1501;Electric parking brake switch;;fault;-;medium;brakes;;single;10237179,10238340
 HYUNDAI;C1604;Control unit electronics;;;-;medium;steering;;confirmed;10190180,10200550,11006101
-HYUNDAI;C1606;Control unit software missing or faulty;;;-;medium;steering;;single;10190180,10200550
+HYUNDAI;C1606;Front camera;;;-;medium;chassis;;single;10190180,10200550
 HYUNDAI;C160A;Radar sensor local CAN bus;;;-;low;chassis;;confirmed;10201470,10217298
 HYUNDAI;C1611;Power steering CAN communication with the engine control unit;;fault;-;medium;steering;;single;10109786,10109795
 HYUNDAI;C1613;Engine control module;;;-;low;chassis;;confirmed;10206359,10208865

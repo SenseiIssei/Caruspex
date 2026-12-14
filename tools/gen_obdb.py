@@ -126,8 +126,12 @@ Lines of the index, tab separated:
 
     O <vehicles> <repositories> <signals> <skipped> <packs>     once, the totals
     B <offset> <length> <commands>                               one block of commands
-    R <repo> <make> <model> <from-to,...> <brand|model;...> <ev>
+    R <repo> <make> <model> <from-to,...> <brand|model;...> <flags>
       <offset> <length> <values of the car> <values per pack,...>  one car, its packs
+
+<flags> is a number: bit 0 set when the car is electric or a hybrid, bit
+1 + i set when OBDb has no recorded answer of a car (tests/test_cases) in
+the model years of pack i.
 
 A block is text, its commands numbered on through all blocks:
 
@@ -1608,8 +1612,15 @@ def convert(stats: collections.Counter, unmatched: list, check: bool = True,
         ev = any(v["ev"] for c in converted.values() for v in c[1])
         segment_text = ",".join(f"{a}-{b}" for a, b, _ in packs)
         match_text = ";".join(f"{b}|{m}" for b, m in matches)
-        lines.append(tsv("R", name, shown_make, display_model(model), segment_text, match_text,
-                         1 if ev else 0))
+        if len(packs) > 62:
+            raise SystemExit(f"error: too many packs for the flags: {name}")
+        # A pack without any recorded answer of a car in its years is shown
+        # as unconfirmed.
+        unrecorded = [not any((a == 0 or y >= a) and (b == 0 or y <= b) for y in repo["test_years"])
+                      for a, b, _ in packs]
+        stats["packs without a recorded answer"] += sum(unrecorded)
+        flags = (1 if ev else 0) | sum(1 << (i + 1) for i, u in enumerate(unrecorded) if u)
+        lines.append(tsv("R", name, shown_make, display_model(model), segment_text, match_text, flags))
         stats["packs"] += len(packs)
         if fallback:
             stats["fallback repos"] += 1

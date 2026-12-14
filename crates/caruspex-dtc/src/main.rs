@@ -117,8 +117,8 @@ fn take_value(args: &mut Vec<String>, flag: &str) -> Option<String> {
 
 fn entry_text(out: &mut String, info: &DtcInfo) {
     let _ = writeln!(out, "{}  {}", info.code, info.text);
-    if info.single_source {
-        let _ = writeln!(out, "    ({})", source_note_text());
+    if !info.source_note().is_empty() {
+        let _ = writeln!(out, "    ({})", info.source_note());
     }
     let _ = writeln!(out, "    {}: {}", sys_word(), info.system_name);
     let _ = writeln!(out, "    {}: {}", sev_word(), severity_label(info.severity));
@@ -222,9 +222,10 @@ fn entry_json(out: &mut String, info: &DtcInfo) {
     push_str(out, &info.text);
     let _ = write!(
         out,
-        ",\"known\":{},\"singleSource\":{},\"severity\":{},\"severityLabel\":",
+        ",\"known\":{},\"singleSource\":{},\"unconfirmed\":{},\"severity\":{},\"severityLabel\":",
         info.known,
         info.single_source,
+        info.unconfirmed,
         severity_number(info.severity)
     );
     push_str(out, severity_label(info.severity));

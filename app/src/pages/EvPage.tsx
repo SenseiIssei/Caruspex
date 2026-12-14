@@ -306,6 +306,7 @@ export default function EvPage() {
       </div>
 
       <Card title={tr("Alle Werte")}>
+        {pack?.unconfirmed ? <div className="hint wrap">{pack.unconfirmed}</div> : null}
         {alarmKeys.length > 0 ? (
           <div className="ev-alarm">
             <div className="hint wrap">

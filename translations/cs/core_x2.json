@@ -120,5 +120,8 @@
  "c3580": "Proměnný zdvih ventilů nepřepne na normální vačku",
  "c3581": "Olejový řídicí ventil proměnného zdvihu ventilů",
  "c3582": "Systém proměnného časování ventilů řada %1",
- "c3583": "odpor příliš nízký"
+ "c3583": "odpor příliš nízký",
+ "c3584": "Nepotvrzeno: OBDb nemá pro tyto modelové roky zaznamenanou odpověď žádného auta",
+ "c3585": "Nepotvrzeno: zdroj nenalezen",
+ "c3586": "adresa nepotvrzena"
 }
