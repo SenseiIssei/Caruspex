@@ -69,7 +69,8 @@ function sourceNote(r: CodeRecord | undefined): string {
   return sourceNoteFor(Boolean(r?.[7]));
 }
 
-export function sourceNoteFor(single: boolean): string {
+export function sourceNoteFor(single: boolean, unconfirmed = false): string {
+  if (unconfirmed) return L("Unbestätigt: keine Quelle gefunden", "Unconfirmed: no source found");
   return single ? L("Bedeutung aus einer Quelle", "Meaning from one source") : "";
 }
 

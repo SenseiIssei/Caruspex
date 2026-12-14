@@ -221,6 +221,8 @@ pub struct DtcInfo {
     pub known: bool,
     /// Only one source defines the meaning; see `source_note()`.
     pub single_source: bool,
+    /// No source for the meaning was found; see `source_note()`.
+    pub unconfirmed: bool,
     /// Causes and checks come from the database.
     pub has_details: bool,
     pub throttle_related: bool,
@@ -245,6 +247,7 @@ impl Default for DtcInfo {
             manufacturer_specific: false,
             known: false,
             single_source: false,
+            unconfirmed: false,
             has_details: false,
             throttle_related: false,
             family: String::new(),
@@ -255,19 +258,35 @@ impl Default for DtcInfo {
 
 impl DtcInfo {
     /// Short note for the meaning of a code that only one source defines,
-    /// shown next to the text in the app and in the reports. Empty otherwise.
+    /// or that no source was found for, shown next to the text in the app
+    /// and in the reports. Empty otherwise.
     pub fn source_note(&self) -> &'static str {
-        if self.single_source {
-            source_note_text()
-        } else {
-            ""
-        }
+        source_note_for(self.single_source, self.unconfirmed)
     }
 }
 
-/// The note itself, in the active language.
+/// The note for one source, in the active language.
 pub fn source_note_text() -> &'static str {
     l("Bedeutung aus einer Quelle", "Meaning from one source")
+}
+
+/// The note for a meaning without any source found, in the active language.
+pub fn unconfirmed_note_text() -> &'static str {
+    l(
+        "Unbestätigt: keine Quelle gefunden",
+        "Unconfirmed: no source found",
+    )
+}
+
+/// The note that belongs to the two flags, empty when there are two sources.
+pub fn source_note_for(single_source: bool, unconfirmed: bool) -> &'static str {
+    if unconfirmed {
+        unconfirmed_note_text()
+    } else if single_source {
+        source_note_text()
+    } else {
+        ""
+    }
 }
 
 /// One line of the offline lexicon.
@@ -283,6 +302,8 @@ pub struct DtcLexiconEntry {
     pub system: DtcSystem,
     /// Only one source defines the meaning.
     pub single_source: bool,
+    /// No source for the meaning was found.
+    pub unconfirmed: bool,
 }
 
 const SYSTEM_LETTERS: [char; 4] = ['P', 'C', 'B', 'U'];
@@ -502,6 +523,7 @@ fn lookup(raw: &str, family: Option<&'static Family>, label_family: bool) -> Dtc
     if let Some(record) = record {
         info.known = true;
         info.single_source = record.single_source;
+        info.unconfirmed = record.unconfirmed;
         info.text = record.text();
         info.severity = record.severity;
         info.system = record.system;
@@ -764,6 +786,7 @@ pub fn dtc_lexicon() -> Vec<DtcLexiconEntry> {
         severity: r.severity,
         system: r.system,
         single_source: r.single_source,
+        unconfirmed: r.unconfirmed,
     };
     for letter in SYSTEM_LETTERS {
         for r in generic_for(letter) {

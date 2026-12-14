@@ -233,6 +233,7 @@ function CarLivePage() {
       out.push({ kind: "head", key: -1, label: pack.title.toUpperCase() });
       // The opendbc packs only listen: say that the bus may not reach the socket.
       if (pack.listen && pack.description) out.push({ kind: "note", key: -1, label: pack.description });
+      if (pack.unconfirmed) out.push({ kind: "note", key: -1, label: pack.unconfirmed });
       if (pack.values.some((v) => v.alarm)) {
         out.push({
           kind: "note",

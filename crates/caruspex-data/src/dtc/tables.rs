@@ -44,6 +44,8 @@ pub struct Record {
     pub throttle: bool,
     /// Only one source defines the meaning (see tools/dtc/extended.py).
     pub single_source: bool,
+    /// No source for the meaning was found (tools/dtc/unconfirmed.csv).
+    pub unconfirmed: bool,
 }
 
 /// Shorthand the generated tables use, one call per code.
@@ -64,6 +66,23 @@ pub const fn r(
         detail,
         throttle,
         single_source: false,
+        unconfirmed: false,
+    }
+}
+
+/// Like `r`, for a written-out code whose meaning no source was found for.
+pub const fn u(
+    code: &'static str,
+    de: &'static str,
+    en: &'static str,
+    severity: Severity,
+    system: DtcSystem,
+    detail: u16,
+    throttle: bool,
+) -> Record {
+    Record {
+        unconfirmed: true,
+        ..r(code, de, en, severity, system, detail, throttle)
     }
 }
 
@@ -93,6 +112,7 @@ pub const fn q(
         detail,
         throttle: false,
         single_source,
+        unconfirmed: false,
     }
 }
 

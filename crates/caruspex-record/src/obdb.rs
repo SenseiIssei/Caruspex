@@ -53,6 +53,8 @@ pub struct ObdbPack {
     pub catalog: Vec<(String, String)>,
     /// Holds traction battery values (state of charge, health, voltage).
     pub ev: bool,
+    /// OBDb has a recorded answer of a car in the pack's model years.
+    pub recorded: bool,
     /// Number of values.
     pub values: usize,
     repo_index: usize,
@@ -107,6 +109,19 @@ impl ObdbPack {
     /// Where the values come from, shown next to each value.
     pub fn source(&self) -> String {
         format!("OBDb {} (CC BY-SA 4.0)", self.repo)
+    }
+
+    /// The note for a pack without any recorded answer of a car in its
+    /// model years, in the active language. Empty for the others.
+    pub fn unconfirmed_note(&self) -> &'static str {
+        if self.recorded {
+            ""
+        } else {
+            l(
+                "Unbestätigt: OBDb hat für diese Baujahre keine aufgezeichnete Antwort eines Autos",
+                "Unconfirmed: OBDb has no recorded answer of a car of these model years",
+            )
+        }
     }
 
     /// Category the values are shown under.
@@ -224,6 +239,11 @@ fn build_index(file: &[u8]) -> Result<Index<'_>, String> {
                     .map(|(b, m)| (b.to_string(), m.to_string()))
                     .collect();
                 let single = !cells[4].contains(',');
+                // Bit 0: electric or hybrid; bit 1 + i: no recorded answer
+                // for pack i (tools/gen_obdb.py).
+                let flags: u64 = cells[6]
+                    .parse()
+                    .map_err(|_| format!("line {}: flags '{}'", n + 1, cells[6]))?;
                 let mut counts = cells[10].split(',');
                 for (segment, years) in cells[4].split(',').enumerate() {
                     let (from, to) = years
@@ -239,7 +259,8 @@ fn build_index(file: &[u8]) -> Result<Index<'_>, String> {
                         year_from,
                         year_to,
                         catalog: catalog.clone(),
-                        ev: cells[6] == "1",
+                        ev: flags & 1 == 1,
+                        recorded: segment < 63 && flags >> (segment + 1) & 1 == 0,
                         values: number(counts.next().unwrap_or(""), "values of a pack")?,
                         repo_index,
                         segment,
@@ -651,12 +672,14 @@ mod tests {
                    C\t22114E\t7E0\t7E8\t03\n\
                    V\tSoot\t\tA\t0\t255\tg\n";
         // The car's commands are 0 in both packs, then 2 and 1 in the second.
+        // Flags 5: electric (bit 0), no recorded answer for the second pack
+        // (bit 2).
         let commands = [1, 3, 1 + 2 * 2, 2, 2 * 3];
         let file = pack_file(
             "O\t1\t1\t4\t1\t2\n\
              B\t<0>\t1\n\
              B\t<1>\t2\n\
-             R\tAcme-Rocket\tAcme\tRocket\t2010-2014,2015-0\tAcme|Rocket\t1\t<2>\t4\t1,4\n",
+             R\tAcme-Rocket\tAcme\tRocket\t2010-2014,2015-0\tAcme|Rocket\t5\t<2>\t4\t1,4\n",
             &[one.as_bytes(), two.as_bytes(), &commands],
         );
         let index = build_index(&file).unwrap();
@@ -666,6 +689,9 @@ mod tests {
         assert_eq!(index.packs[1].id, "obdb-acme-rocket-2015-x");
         assert_eq!(index.packs[0].values, 1);
         assert_eq!(index.packs[1].values, 4);
+        assert!(index.packs[0].ev && index.packs[1].ev);
+        assert!(index.packs[0].recorded && index.packs[0].unconfirmed_note().is_empty());
+        assert!(!index.packs[1].recorded && !index.packs[1].unconfirmed_note().is_empty());
         assert!(index.packs[1].fits("Acme", "Rocket", 2020));
         assert!(!index.packs[0].fits("Acme", "Rocket", 2020));
         let car = load_car(&index, 0).unwrap();

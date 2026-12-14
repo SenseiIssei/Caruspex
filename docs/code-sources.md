@@ -101,7 +101,15 @@ Manufacturer codes per family: before 2026-12-10, after the first three imports 
 | Isuzu | 0 | 0 | 10 | 0 | 0 | 1 | 9 |
 | **Total** | **722** | **2412** | **4999** | **298** | **618** | **836** | **3865** |
 
-### What the eighth import brought and corrected
+### Marked as unconfirmed
+
+Nothing that is only without a source is removed. The app, the reports and the command line mark it instead:
+
+- 161 of the 298 written-out codes of `tools/dtc/brands.py` say "Unconfirmed: no source found" (Ford 51, VAG 47, Honda 20, Nissan 18, Subaru 7, Hyundai 6, Mitsubishi 5, Toyota 3, GM 2, Mazda 1, Mercedes 1). Each was searched in the bulletins of its makes, in GM's documents and in the free lists above; lists without a stated origin did not count. The list is `tools/dtc/unconfirmed.csv`. A code leaves it when a source is found or goes when one shows it wrong.
+- 15 addresses of BMW's E series on the K-line say "address unconfirmed": all eleven DS2 addresses and four of KWP2000 (01, 00, 72, 64). Four DS2 addresses and the four of KWP2000 are in no free source, seven DS2 addresses only in a project whose licence is not on the list in `docs/legal-review.md`.
+- 139 of 1,280 OBDb packs say that OBDb has no recorded answer of a car of their model years. The mark goes by the years of OBDb's test cases; a pack whose years have test cases can still have values that no recording shows.
+- Hyundai C1606 names the front camera now, as its two bulletins do; the earlier text (software of the steering unit) had no source.
+
 
 Material of the second round of the checks per make, each point read again against its source before it went in.
 

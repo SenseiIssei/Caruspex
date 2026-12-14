@@ -720,6 +720,12 @@ fn manufacturer_codes_from_bulletins_are_composed_and_tiered() {
     let single = lookup_dtc("C1140", "Mercedes-Benz");
     assert!(single.known && single.single_source);
     assert_eq!(single.source_note(), "Meaning from one source");
+    // No source found at all: the note says that instead.
+    let open = lookup_dtc("P1102", "Volkswagen");
+    assert!(open.known && open.unconfirmed && !open.single_source);
+    assert_eq!(open.source_note(), "Unconfirmed: no source found");
+    let marked = dtc_lexicon().iter().filter(|e| e.unconfirmed).count();
+    assert_eq!(marked, 161);
     lang.set(Language::German);
     assert_eq!(
         lookup_dtc("P1046", "Alfa Romeo").text,

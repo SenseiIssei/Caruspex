@@ -120,5 +120,8 @@
  "c3580": "Değişken supap kalkması normal kama geçmiyor",
  "c3581": "Değişken supap kalkma yağ kontrol valfi",
  "c3582": "Değişken supap zamanlama sistemi bank %1",
- "c3583": "direnç çok düşük"
+ "c3583": "direnç çok düşük",
+ "c3584": "Doğrulanmadı: OBDb'de bu model yıllarına ait bir aracın kayıtlı yanıtı yok",
+ "c3585": "Doğrulanmadı: kaynak bulunamadı",
+ "c3586": "adres doğrulanmadı"
 }

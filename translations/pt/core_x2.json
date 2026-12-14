@@ -120,5 +120,8 @@
  "c3580": "O levantamento variável das válvulas não muda para a came normal",
  "c3581": "Válvula de controlo de óleo do levantamento variável das válvulas",
  "c3582": "Sistema de distribuição variável banco %1",
- "c3583": "resistência demasiado baixa"
+ "c3583": "resistência demasiado baixa",
+ "c3584": "Não confirmado: o OBDb não tem nenhuma resposta gravada de um carro destes anos-modelo",
+ "c3585": "Não confirmado: nenhuma fonte encontrada",
+ "c3586": "endereço não confirmado"
 }

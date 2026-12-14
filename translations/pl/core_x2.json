@@ -120,5 +120,8 @@
  "c3580": "Zmienny wznios zaworów nie przełącza na krzywkę normalną",
  "c3581": "Zawór sterujący olejem zmiennego wzniosu zaworów",
  "c3582": "Układ zmiennych faz rozrządu rząd %1",
- "c3583": "rezystancja za niska"
+ "c3583": "rezystancja za niska",
+ "c3584": "Niepotwierdzone: OBDb nie ma zapisanej odpowiedzi żadnego auta z tych roczników",
+ "c3585": "Niepotwierdzone: nie znaleziono źródła",
+ "c3586": "adres niepotwierdzony"
 }

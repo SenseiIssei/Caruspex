@@ -43,6 +43,7 @@ from dtc.extended import EXT, SOURCES as EXT_SOURCES  # noqa: E402
 from dtc.generic import T as GENERIC  # noqa: E402
 from dtc.model import COSTS, SEVERITIES, SYSTEMS, Table, is_manufacturer  # noqa: E402
 from dtc.phrases import FAULTS, PARTS  # noqa: E402
+from dtc.unconfirmed import UNCONFIRMED  # noqa: E402
 from dtc.ranges import RANGES, fine_rules  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -127,7 +128,9 @@ def rust_record_lines(table: Table, extended: dict | None = None) -> list[str]:
                          f"DtcSystem::{SYSTEMS[e.sys]}, {rust_detail(e.detail)}),")
             continue
         r = table.codes[code]
-        lines.append(f"    r({quote(code)}, {quote(r.de)}, {quote(r.en)}, Severity::{SEVERITIES[r.sev]}, "
+        # A code without any source for its meaning is marked (unconfirmed.csv).
+        fn = "u" if code in UNCONFIRMED.get(table.name, ()) else "r"
+        lines.append(f"    {fn}({quote(code)}, {quote(r.de)}, {quote(r.en)}, Severity::{SEVERITIES[r.sev]}, "
                      f"DtcSystem::{SYSTEMS[r.sys]}, {rust_detail(r.detail)}, "
                      f"{'true' if r.throttle else 'false'}),")
     return lines
@@ -144,6 +147,8 @@ def record_uses(lines: list[str]) -> list[str]:
         names.append("q")
     if "    r(" in body:
         names.append("r")
+    if "    u(" in body:
+        names.append("u")
     return ["use crate::dtc::DtcSystem;",
             f"use crate::dtc::tables::{{{', '.join(names)}}};",
             "use crate::severity::Severity;"]

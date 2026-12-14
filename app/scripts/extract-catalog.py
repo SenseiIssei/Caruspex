@@ -107,7 +107,7 @@ def vin_tables():
 
 def brand_dtcs():
     text = (DTC_BRANDS).read_text(encoding="utf-8")
-    rec_re = re.compile(r"^\s*r\(" + STR + r", " + STR + r", " + STR + r", Severity::(\w+), DtcSystem::(\w+), (\w+), (true|false)\),")
+    rec_re = re.compile(r"^\s*([ru])\(" + STR + r", " + STR + r", " + STR + r", Severity::(\w+), DtcSystem::(\w+), (\w+), (true|false)\),")
     # Composed records keep their phrase references (the indices of
     # dtc_phrases.rs, which gen_dtc.py also writes into data/dtc.json), so the
     # preview puts them together in the active language like Rust does.
@@ -127,9 +127,12 @@ def brand_dtcs():
             continue
         m = rec_re.match(line)
         if m and current:
-            g = m.groups()
+            unconfirmed, g = m.group(1) == "u", m.groups()[1:]
             detail = -1 if g[5] == "NO_DETAIL" else int(g[5])
-            tables[current].append([g[0], unescape(g[1]), unescape(g[2]), SEVERITY.index(g[3]), SYSTEM.index(g[4]), detail, g[6] == "true"])
+            # [code, de, en, severity, system, detail, throttle], an eighth
+            # element true when no source for the meaning was found
+            tables[current].append([g[0], unescape(g[1]), unescape(g[2]), SEVERITY.index(g[3]), SYSTEM.index(g[4]), detail, g[6] == "true"]
+                                   + ([True] if unconfirmed else []))
             continue
         m = comp_re.match(line)
         if m and current:
@@ -146,7 +149,7 @@ def brand_dtcs():
             families.append([g[0], unescape(g[1]), unescape(g[2]), g[3], tables.get(g[4], []) if g[4] != "&[]" else []])
     total = sum(len(f[4]) for f in families)
     header = re.search(r"(\d+) manufacturer-specific codes in (\d+) brand families", text)
-    if len(re.findall(r"^\s*[rq]\(", text, re.M)) != total:
+    if len(re.findall(r"^\s*[rqu]\(", text, re.M)) != total:
         sys.exit(f"dtc parse mismatch: read {total} records, the file has more")
     if not header or int(header.group(1)) != total or int(header.group(2)) != len(families):
         sys.exit(f"dtc parse mismatch: {total} codes in {len(families)} families")

@@ -121,6 +121,7 @@ pub fn list_obdb_packs(query: &str, as_json: bool) -> i32 {
                 .field("yearFrom", &p.year_from)
                 .field("yearTo", &p.year_to)
                 .field("values", &(p.values as i32))
+                .field("recorded", &p.recorded)
                 .end_object();
         }
         json.end_array().end_object();
@@ -138,6 +139,9 @@ pub fn list_obdb_packs(query: &str, as_json: bool) -> i32 {
                 p.title(),
                 p.values
             ));
+            if !p.recorded {
+                say(&format!("      {}\n", p.unconfirmed_note()));
+            }
         }
         if !hits.is_empty() {
             say("Read one with --pack ID.\n");

@@ -1419,13 +1419,22 @@ const bmwSims: Record<string, { protocol: string; label: string; units: BmwSimUn
   },
 };
 
+// Addresses no usable source confirms (bmw_kline.rs): all of DS2, four of KWP2000.
+const BMW_UNCONFIRMED_KWP = new Set([0x01, 0x00, 0x72, 0x64]);
+
+function bmwName(protocol: string, unit: BmwSimUnit): string {
+  const [de, en] = unit.name;
+  if (protocol !== "ds2" && !BMW_UNCONFIRMED_KWP.has(unit.address)) return L(de, en);
+  return L(de.replace(/\)$/, ", Adresse unbestätigt)"), en.replace(/\)$/, ", address unconfirmed)"));
+}
+
 function bmwRow(protocol: string, label: string, unit: BmwSimUnit): BmwUnitRow {
   const all = unit.stubborn ? [...unit.faults, unit.stubborn] : unit.faults;
   return {
     address: unit.address,
     protocol,
     protocolLabel: label,
-    name: L(unit.name[0], unit.name[1]),
+    name: bmwName(protocol, unit),
     identification: unit.ident,
     faultsRead: true,
     faults: all.map(([code, present, detail]) => ({
@@ -1458,7 +1467,7 @@ async function scanBmw(device: string, clear: boolean): Promise<void> {
   let found = 0;
   for (const [i, unit] of sim.units.entries()) {
     if (link.cancel) break;
-    emit("bmw_scan_progress", { index: i, total, name: L(unit.name[0], unit.name[1]), protocol: sim.label, address: unit.address });
+    emit("bmw_scan_progress", { index: i, total, name: bmwName(sim.protocol, unit), protocol: sim.label, address: unit.address });
     await wait(260);
     emit("bmw_unit", { row: bmwRow(sim.protocol, sim.label, unit) });
     ++found;
