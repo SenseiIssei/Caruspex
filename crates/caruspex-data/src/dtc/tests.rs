@@ -668,7 +668,8 @@ fn suzuki_saab_and_isuzu_have_their_own_codes() {
         "Driver side airbag circuit resistance - too high"
     );
     assert!(airbag.single_source);
-    assert!(!lookup_dtc("P1340", "Isuzu").single_source);
+    // Two bulletins, but one text filed twice: one source.
+    assert!(lookup_dtc("P1340", "Isuzu").single_source);
     // Nothing is taken over from GM.
     assert!(lookup_dtc("P1000", "Chevrolet").known);
     assert!(!lookup_dtc("P1000", "Isuzu").known);

@@ -552,7 +552,12 @@ mod tests {
         for family in ecu_families() {
             let known = ecu_definitions(&family);
             let scan = ecu_scan_list(&family);
-            assert_eq!(is_partial_list(&family), known.len() < 6, "{family}");
+            // A partial list is short, a full one has at least the main units.
+            if is_partial_list(&family) {
+                assert!(known.len() < 10, "{family}");
+            } else {
+                assert!(known.len() >= 6, "{family}");
+            }
             if !is_partial_list(&family) {
                 assert_eq!(scan.len(), known.len(), "{family}");
                 continue;

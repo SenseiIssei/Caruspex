@@ -16,7 +16,7 @@
 10921B;DME;Map controlled thermostat stroke sensor;;short to ground;-;medium;cooling;thermostat;single;10146709
 110001;DME;Injection cut off because the fuel high pressure is too low;;;-;high;fuel;fuel_pressure;confirmed;10149297,10151251
 118001;DME;Mixture control;;mixture too lean;-;medium;fuel;lean;confirmed;10147072,10151250,10176363
-118002;DME;Mixture control;;mixture too rich;-;medium;fuel;rich;confirmed;10136709,10142946
+118002;DME;Mixture control;;mixture too rich;-;medium;fuel;rich;single;10136709,10142946
 118101;DME;Mixture control bank %1;2;mixture too lean;-;medium;fuel;lean;single;10147072
 118401;DME;Mixture control;;mixture too lean;-;medium;fuel;lean;confirmed;10151250,10176363
 119001;DME;Fuel rail pressure sensor;;short to battery;-;high;fuel;fuel_pressure;single;10150254
@@ -98,7 +98,7 @@
 168A20;DME;Knock control;;fault;-;medium;ignition;;single;10146869
 190F08;DME;EVAP system;;fault;-;low;evap;;confirmed;10149581,10227547
 191C02;DME;Fuel tank ventilation, second inlet point;;fault;-;low;evap;;confirmed;10151257,10176363,10227547
-19401B;DME;Fuel tank pressure sensor;;pressure too low compared with the outside air;-;low;evap;;single;10052011
+19401B;;Fuel tank pressure sensor;;pressure too low compared with the outside air;-;low;evap;;single;10052011
 195014;DME;Differential pressure sensor of the tank vent valve;;signal stuck;-;low;evap;;single;10176363
 1A2005;DME;Electric radiator fan;;communication fault;-;medium;cooling;fan;single;10146974
 1A2108;DME;Electric radiator fan;;fault;-;medium;cooling;fan;confirmed;10147967,10149351
@@ -110,7 +110,7 @@
 1B5501;DME;Terminal 15N;;no voltage;-;medium;engine;;single;10148167
 1C0102;DME;Engine oil pressure control, static;;pressure too low;-;critical;lubrication;oil_pressure;confirmed;10135026,10148345
 1C2002;DME;Engine oil pump;;pressure too low;-;critical;lubrication;oil_pressure;confirmed;10146628,10146946,10147282,10148345
-1C4002;DME;Engine oil level;;too low;-;high;lubrication;;confirmed;10135020,10136735
+1C4002;DME;Engine oil level;;too low;-;high;lubrication;;single;10135020,10136735
 1D2008;DME;Map controlled thermostat;;stuck open;-;medium;cooling;thermostat;confirmed;10054645,10146709,10147667
 1D2009;DME;Map controlled thermostat;;stuck closed;-;high;cooling;thermostat;single;10146709
 1D2401;DME;Control of the map controlled thermostat;;short to battery;-;medium;cooling;thermostat;confirmed;10146709,10146810,10147576
@@ -138,7 +138,7 @@
 21B209;DME;Belt of the 48 volt starter generator;;torn;-;high;charging;;single;10224197
 21E600;KLE;Charging plug pulled out of the socket by force;;;-;low;hybrid;;single;10147828
 21E6E9;KLE;Charging interrupted;;;-;low;hybrid;;single;10142936
-21F046;SME;Heating element of the high voltage battery;;shorted;-;medium;hybrid;;single;10055984
+21F046;SME;Heating element of the high voltage battery;;shorted;-;medium;hybrid;;single;10148331
 21F0C2;SME;Cell voltage measurement, monitoring circuit %1;1;open;-;high;hybrid;hybrid_battery;single;10149255
 21F0C3;SME;Cell voltage measurement, monitoring circuit %1;2;open;-;high;hybrid;hybrid_battery;single;10149255
 21F0C4;SME;Cell voltage measurement, monitoring circuit %1;3;open;-;high;hybrid;hybrid_battery;single;10149255
@@ -259,7 +259,7 @@
 480AB4;DSC;Right rear wheel speed sensor;;noisy signal;-;medium;brakes;wheel_speed;confirmed;10147014,10147970,11028922
 481B05;;Electric fuel pump;;underspeed;-;high;fuel;fuel_pump;single;10147193
 4823E6;EPS;Power unit of the electric power steering;;internal fault;-;high;steering;;single;10147610
-4823FA;EPS;Electric power steering overloaded, less assistance;;;-;high;steering;;confirmed;10136747,10146955
+4823FA;EPS;Electric power steering overloaded, less assistance;;;-;high;steering;;single;10136747,10146955
 800E89;FRM;Start capability limit reached while parked with the lights on;;;-;low;charging;battery_low;single;10148120
 800F42;;Left front turn signal;;defective;-;low;body;;single;10035245
 800F43;;Right front turn signal;;defective;-;low;body;;single;10035245
@@ -306,7 +306,7 @@
 802812;FRM;Brake and turn signal light left;;defective or open circuit;-;medium;body;;single;10147149
 802813;FRM;Brake and turn signal light right;;defective or open circuit;-;medium;body;;single;10147149
 80402F;BDC;Battery deeply discharged;;;-;medium;charging;battery_low;single;10146771
-8040A9;BDC;Start/stop button pressed at an angle;;;-;info;body;;confirmed;10148036,10149399
+8040A9;BDC;Start/stop button pressed at an angle;;;-;info;body;;single;10148036,10149399
 8040B9;BDC;Terminal 30B switched off, start capability limit reached;;;-;low;charging;battery_low;confirmed;10147620,10148120
 8040BD;;Terminal 30F reset or switched off;;;-;low;charging;battery_low;single;10148120
 8040C3;BDC;Terminal 30F: switch-off requested because the closed-circuit current is too high;;;-;low;charging;battery_low;single;10168005
@@ -314,7 +314,7 @@
 8040C7;BDC;Battery sensor: recharging limit reached;;;-;low;charging;battery_low;single;10147258
 8040C9;BDC;Battery sensor: closed-circuit current too high;;;-;low;charging;battery_low;single;10168005
 8041A9;BDC;Daytime running light lock active;;;-;low;body;;confirmed;10147944,10148299
-8041B6;BDC;Headlight range control;;defective;-;medium;body;;confirmed;10146550,10148334
+8041B6;FEM;Headlight range control;;defective;-;medium;body;;confirmed;10146550,10148334
 804415;BDC;Battery of the remote key;;undervoltage;-;info;body;;single;10150896
 8044A5;FEM;Horn wiring or horn relay;;defective or short to battery;-;low;body;;single;10147721
 80482E;REM;Wrong hardware variant after replacing the rear electronics module;;;-;low;body;;single;10148372
@@ -360,7 +360,7 @@
 9309CA;ACSM;Belt buckle contact, passenger side;;communication fault;-;high;airbag;airbag;single;10149311
 9309F1;;Passenger seat occupant detection;;fault;-;high;airbag;airbag;single;10034675
 930A1C;ACSM;Passenger seat occupant detection;;transmission fault, moisture;-;high;airbag;airbag;confirmed;10146769,10149548,11018552
-930A60;ACSM;Passenger seat occupant detection;;fault;-;high;airbag;airbag;single;10055300
+930A60;;Passenger seat occupant detection;;fault;-;high;airbag;airbag;single;10055300
 930AB3;;Lamp for the switched-off passenger airbag;;short to battery;-;high;airbag;airbag;single;10149315
 930BE3;;Airbag line that switches off the high voltage system;;resistance too high;-;high;airbag;airbag;single;10147688
 930BE8;;Airbag line that switches off the high voltage system;;resistance too high;-;high;airbag;airbag;single;10151024
@@ -389,7 +389,7 @@ CDC203;DME;Messages from the battery management electronics;;message missing;-;m
 CF1701;EGS;Gear selector;;Lost communication;:;medium;network;lost_comm;single;10151308
 CF17A1;EGS;Message from the gear selector;;message missing;-;medium;network;lost_comm;single;10151308
 D36500;DSC;Message from the xDrive actuator;;timeout;-;medium;network;lost_comm;confirmed;10146893,10149967
-D36D44;DSC;Signal from the transfer case control unit;;fault;-;medium;network;invalid_data;confirmed;10149593,10150377
+D36D44;DSC;Signal from the transfer case control unit;;fault;-;medium;network;invalid_data;single;10149593,10150377
 D90C18;BDC;LIN bus of the rear seat heating;;shorted;-;low;network;can_bus;single;10147205
 D90C1A;BDC;LIN bus of the rear seat heating;;communication fault;-;low;network;can_bus;single;10147205
 D90D1E;;LIN bus fault at the remote key receiver;;;-;low;network;can_bus;single;10147689

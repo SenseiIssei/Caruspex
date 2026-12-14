@@ -16,6 +16,9 @@
 #           the units a bZ4X answers with, named as the maker's tool shows them.
 #           Only names and addresses are taken, as facts.
 #   OBDb    the years are those with recorded answers of a real car there
+# Added 2026-12-14: 713, 716, 730, 784, 7A0 (the list of further units in
+#   values.py of opendbc at the commit above, "responds to UDS" or KWP), 791
+#   (Ecu.dsu) and 7D1 (Ecu.abs of the Mirai) in fingerprints.py.
 family,kind,request,response,bits,name_de,name_en,note
 TOYOTA,engine,7E0,7E8,11,Motorsteuerung,Engine control,opendbc; OBDb
 TOYOTA,gearbox,7E1,7E9,11,Getriebesteuerung,Transmission control,opendbc; OBDb
@@ -40,3 +43,10 @@ TOYOTA,infotainment,7D0,7D8,11,Navigation,Navigation,etnga-obd; OBDb 2012 to 202
 TOYOTA,engine,7A2,7AA,11,Motorsteuerung (Subaru-Technik),Engine control (Subaru technology),GT86 and GR86; OBDb 2023 to 2024
 TOYOTA,gearbox,7A3,7AB,11,Getriebesteuerung (Subaru-Technik),Transmission control (Subaru technology),GT86 and GR86; OBDb without a recorded answer
 TOYOTA,other,753,75B,11,Reifendruckkontrolle,Tyre pressure monitoring,GR86; OBDb without a recorded answer
+TOYOTA,battery,713,71B,11,Hochvoltbatterie,High voltage battery,second address; opendbc values.py c81a2155976b (MIT); answer at request plus 8
+TOYOTA,hybrid,716,71E,11,Antriebsmotor,Drive motor,motor generator; opendbc values.py c81a2155976b (MIT); answer at request plus 8
+TOYOTA,brakes,730,738,11,Bremsen und Feststellbremse,Brakes and parking brake,second brake unit; opendbc values.py c81a2155976b (MIT); answer at request plus 8
+TOYOTA,airbag,784,78C,11,Airbag 2,Airbag 2,second airbag unit; opendbc values.py c81a2155976b (MIT); answer at request plus 8
+TOYOTA,steering,7A0,7A8,11,Lenkhilfe (EPS),Power steering (EPS),opendbc values.py c81a2155976b (MIT); answer at request plus 8
+TOYOTA,other,791,799,11,Fahrerassistenz (DSU),Driver support unit (DSU),opendbc fingerprints.py c81a2155976b (MIT); answer at request plus 8
+TOYOTA,brakes,7D1,7D9,11,Bremsen und ABS,Brakes and ABS,Mirai only; opendbc fingerprints.py c81a2155976b (MIT); answer at request plus 8

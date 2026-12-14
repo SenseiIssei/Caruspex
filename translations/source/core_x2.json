@@ -483,5 +483,130 @@
   "id": "c3558",
   "de": "Niveauregulierung",
   "en": "Level control"
+ },
+ {
+  "id": "c3559",
+  "de": "12-Volt-Batterie",
+  "en": "12 V battery"
+ },
+ {
+  "id": "c3560",
+  "de": "Airbag 2",
+  "en": "Airbag 2"
+ },
+ {
+  "id": "c3561",
+  "de": "Bremsen und Feststellbremse",
+  "en": "Brakes and parking brake"
+ },
+ {
+  "id": "c3562",
+  "de": "Fahrerassistenz (DSU)",
+  "en": "Driver support unit (DSU)"
+ },
+ {
+  "id": "c3563",
+  "de": "Drucksensor des Kohlenwasserstoff-Adsorbers",
+  "en": "Hydrocarbon adsorber pressure sensor"
+ },
+ {
+  "id": "c3564",
+  "de": "Zündverstärker Zylinder %1",
+  "en": "Igniter cylinder %1"
+ },
+ {
+  "id": "c3565",
+  "de": "Zündsteuerung - Unterbrechung oder Spannung zu hoch",
+  "en": "Ignition control circuit open or high voltage"
+ },
+ {
+  "id": "c3566",
+  "de": "Zündsteuerung - Signal fehlt oder Unterbrechung",
+  "en": "Ignition control signal missing or open circuit"
+ },
+ {
+  "id": "c3567",
+  "de": "Eingangs-/Turbinendrehzahlsensor",
+  "en": "Input/turbine speed sensor"
+ },
+ {
+  "id": "c3568",
+  "de": "Multifunktionskamera",
+  "en": "Multipurpose camera"
+ },
+ {
+  "id": "c3569",
+  "de": "Wegfahrsperre (PATS) - kein Signal vom Schlüssel-Transponder (im Infotainment-Modul APIM andere Bedeutung)",
+  "en": "PATS key transponder signal not received (another meaning in the infotainment module APIM)"
+ },
+ {
+  "id": "c3570",
+  "de": "PRE-SAFE Impulse Side, Fahrersitz",
+  "en": "PRE-SAFE Impulse Side, driver seat"
+ },
+ {
+  "id": "c3571",
+  "de": "PRE-SAFE Impulse Side, Beifahrersitz",
+  "en": "PRE-SAFE Impulse Side, passenger seat"
+ },
+ {
+  "id": "c3572",
+  "de": "Stellmotor der Hinterradlenkung",
+  "en": "Rear wheel steering motor"
+ },
+ {
+  "id": "c3573",
+  "de": "Sitzmotor",
+  "en": "Seat motor"
+ },
+ {
+  "id": "c3574",
+  "de": "Sensor der zweiten Drosselklappe",
+  "en": "Sub throttle position sensor"
+ },
+ {
+  "id": "c3575",
+  "de": "Masseumschaltung der Drosselklappensensoren",
+  "en": "Throttle position sensor ground switching"
+ },
+ {
+  "id": "c3576",
+  "de": "Ladedrucksensor des Turboladers",
+  "en": "Turbocharger pressure sensor"
+ },
+ {
+  "id": "c3577",
+  "de": "Unterdruck-Umschaltventil des Turboladers",
+  "en": "Turbocharger vacuum switching valve"
+ },
+ {
+  "id": "c3578",
+  "de": "Reifendruckkontrolle 2",
+  "en": "Tyre pressure monitoring 2"
+ },
+ {
+  "id": "c3579",
+  "de": "Variabler Ventilhub schaltet nicht auf den Nocken mit großem Hub",
+  "en": "Variable valve lift does not switch to the high lift cam"
+ },
+ {
+  "id": "c3580",
+  "de": "Variabler Ventilhub schaltet nicht auf den normalen Nocken",
+  "en": "Variable valve lift does not switch to the normal cam"
+ },
+ {
+  "id": "c3581",
+  "de": "Ölsteuerventil des variablen Ventilhubs",
+  "en": "Variable valve lift oil control valve"
+ },
+ {
+  "id": "c3582",
+  "de": "Nockenwellenverstellung Bank %1",
+  "en": "Variable valve timing system bank %1"
+ },
+ {
+  "id": "c3583",
+  "de": "Widerstand zu niedrig",
+  "en": "resistance too low"
  }
 ]

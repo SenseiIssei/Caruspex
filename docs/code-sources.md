@@ -1,6 +1,6 @@
 # Sources for fault codes, control units and live values
 
-Date of the last look: 2026-12-11. This page lists every source that was looked at for manufacturer codes (P1, P30 to P33, C1, C2, B1, B2, U1, U2), generic codes, control unit addresses and live value packs: what it holds, under which terms, and whether Caruspex uses it. The binding rules are in [legal-review.md](legal-review.md).
+Date of the last look: 2026-12-14. This page lists every source that was looked at for manufacturer codes (P1, P30 to P33, C1, C2, B1, B2, U1, U2), generic codes, control unit addresses and live value packs: what it holds, under which terms, and whether Caruspex uses it. The binding rules are in [legal-review.md](legal-review.md).
 
 ## Rules
 
@@ -15,7 +15,7 @@ Date of the last look: 2026-12-11. This page lists every source that was looked 
 |---|---|---|---|
 | [NHTSA manufacturer communications](https://static.nhtsa.gov/odi/ffdd/tsbs/), data set `TSBS_RECEIVED_*` | US government data, public domain | About 262,000 bulletins from 1995 to 2026, new ones every day. Summary, make, model, model year, number, date. New since the last import: the file 2025 to 2026 | Manufacturer codes of 20 families, fault numbers of BMW and Mini |
 | [NHTSA, full bulletins](https://static.nhtsa.gov/odi/tsbs/) (PDF) | Published by the authority, written by the makers. Facts only, no wording | One PDF per bulletin, mostly from 2013 on. 1,092 were read in the first three imports and 1,635 in the fourth (some of them a second time), where the summary names a code without its meaning. 325 were not found at the address the pattern gives | Manufacturer codes, meaning and failure type |
-| [GM OBD documents](https://gsi.ext.gm.com/gmspo/mode6/) (PDF) | Published by GM for the emission rules, free to read, copyright GM. Facts only, no wording | Model years 1995 to 2025, one document per engine, gearbox or hybrid group. Read: 16 in the third import, 172 files of the years 2002, 2006, 2012, 2015, 2018, 2020, 2021, 2023 and 2024 in the fifth (some of them a second time). Six files of 2006 are about Saab's own engines and gearboxes, a seventh (2006TRANS3A) about the automatic gearbox of the 9-3 2.8 V6 | Manufacturer codes of GM and Saab. All documents together count as one source |
+| [GM OBD documents](https://gsi.ext.gm.com/gmspo/mode6/) (PDF) | Published by GM for the emission rules, free to read, copyright GM. Facts only, no wording | Model years 1995 to 2025, one document per engine, gearbox or hybrid group. Read: 16 in the third import, 172 files of the years 2002, 2006, 2012, 2015, 2018, 2020, 2021, 2023 and 2024 in the fifth (some of them a second time). Six files of 2006 are about Saab's own engines and gearboxes, a seventh (2006TRANS3A) about the automatic gearbox of the 9-3 2.8 V6. The document "Toyota Prizm/Vibe" (model years 1996 to 2003, written by Toyota for the Toyota built Chevrolet Prizm and Pontiac Vibe) was read in 2026-12: its table of codes and its list of monitors | Manufacturer codes of GM, Saab and Toyota (19 codes from the Prizm/Vibe document). All documents together count as one source |
 | [OBDex](https://github.com/foerbsnavi/OBDex) | CC0 1.0 | Generic codes only, no manufacturer codes. Unchanged since the last import (commit 9ba1ffa, 2026-11-07) | Generic codes (SAE J2012 numbering) |
 | [OBDb](https://github.com/OBDb) | CC BY-SA 4.0, kept apart with its licence | Control unit addresses and live values per model, no fault codes | Control units (addresses as facts), value packs |
 | [opendbc](https://github.com/commaai/opendbc) | MIT | CAN signals per make | Control units, value packs |
@@ -32,7 +32,7 @@ Date of the last look: 2026-12-11. This page lists every source that was looked 
 |---|---|---|---|
 | NHTSA bulletins, what is left | as above | Codes that a bulletin only names, without a meaning: about 320 with Ford (the bulletins give symptoms and build dates), about 75 with Jaguar and Land Rover, 18 with Saab, 22 with Isuzu, 8 with Suzuki | A source that says what they mean. The bulletins at hand were read and do not. GM bulletins that also list Saab, Isuzu or Suzuki stay with GM |
 | GM OBD documents, the other years | as above | The server lists 853 files; about 660 were not read: 1995 to 2001, 2003 to 2005, 2007 to 2011, 2013, 2014, 2016, 2017, 2019 and most of 2025. (The "about 100" this page named before was wrong.) Every year read brought some codes that only it has, between 28 and 313 | Reading the tables of those years. The nine files of 2022 that were tried are scans without text |
-| GM and Saab codes left out | as above | 94 codes of GM and 4 of Saab (P1105, P1107, P1108, P1681) the documents name: the table cells do not show which code belongs to which name, the name is missing, or two documents contradict each other (P1431 to P1433, P1514, P1780, P1791 to P1797, P1831 to P1834, P1A07, U250F) | A document that says it clearly |
+| GM and Saab codes left out | as above | 94 codes of GM the documents name: the table cells do not show which code belongs to which name, the name is missing, or two documents contradict each other (P1431 to P1433, P1514, P1780, P1791 to P1797, P1831 to P1834, P1A07, U250F) | A document that says it clearly |
 | Values of the Nissan Ariya in open-ariya | CC BY-SA 4.0 | 88 values that OBDb does not have, with scale and how sure the author is | How many bytes a value has. The source gives that for a handful only, and a formula on a guessed length is worse than none |
 | Values of the Toyota bZ4X in OVMS and etnga-obd | MIT, CC BY 4.0 | 10 values OBDb does not have: 8 states (shift position, drive mode, charging) and 2 temperatures | Packs that can show a state as text |
 | [NHTSA complaints](https://static.nhtsa.gov/odi/ffdd/cmpl/) | US government data, public domain | What owners report: make, model, year, component, free text | Planned as PLAN 24.1. Counting only, no text, place or VIN is taken over |
@@ -72,34 +72,46 @@ Two things to know when checking:
 
 ## Numbers
 
-Manufacturer codes per family: before 2026-12-10, after the first three imports (release 0.26.0) and now, after the fourth one, which read the full bulletins of the known makes and added Suzuki, Saab and Isuzu, the fifth one, which read more of GM's OBD documents, and the sixth and seventh ones of 2026-12-11, which went through the makes one by one. The numbers of BMW are counted apart, see above. "Own" are the codes written out in `tools/dtc/brands.py`.
+Manufacturer codes per family: before 2026-12-10, after the first three imports (release 0.26.0) and now, after the fourth one, which read the full bulletins of the known makes and added Suzuki, Saab and Isuzu, the fifth one, which read more of GM's OBD documents, the sixth and seventh ones of 2026-12-11, which went through the makes one by one, and the eighth of 2026-12-14, the second round of that check. The numbers of BMW are counted apart, see above. "Own" are the codes written out in `tools/dtc/brands.py`.
 
 | Family | Before | 0.26.0 | Now | Own | Confirmed in 0.26.0 | Confirmed now | Single now |
 |---|---|---|---|---|---|---|---|
 | VAG (VW, Audi, Seat, Skoda) | 64 | 235 | 497 | 57 | 57 | 113 | 327 |
 | BMW/Mini | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Mercedes-Benz/Smart | 3 | 59 | 139 | 1 | 12 | 21 | 117 |
+| Mercedes-Benz/Smart | 3 | 59 | 140 | 1 | 12 | 18 | 121 |
 | Ford | 109 | 122 | 140 | 80 | 18 | 20 | 40 |
-| Mazda | 4 | 37 | 66 | 1 | 22 | 31 | 34 |
+| Mazda | 4 | 37 | 66 | 1 | 22 | 21 | 44 |
 | GM | 39 | 904 | 2371 | 39 | 11 | 19 | 2313 |
 | Opel/Vauxhall | 0 | 0 | 2 | 0 | 0 | 0 | 2 |
-| Toyota/Lexus | 38 | 95 | 124 | 28 | 33 | 34 | 62 |
-| Honda/Acura | 58 | 68 | 79 | 28 | 17 | 19 | 32 |
-| Nissan/Infiniti | 81 | 132 | 235 | 44 | 17 | 37 | 154 |
-| Hyundai/Kia | 17 | 58 | 127 | 7 | 28 | 39 | 81 |
+| Toyota/Lexus | 38 | 95 | 143 | 28 | 33 | 37 | 78 |
+| Honda/Acura | 58 | 68 | 79 | 28 | 17 | 22 | 29 |
+| Nissan/Infiniti | 81 | 132 | 235 | 44 | 17 | 43 | 148 |
+| Hyundai/Kia | 17 | 58 | 127 | 7 | 28 | 40 | 80 |
 | Renault/Dacia | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Peugeot/Citroën | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Fiat/Alfa Romeo | 47 | 74 | 100 | 0 | 39 | 41 | 59 |
-| Chrysler/Dodge/Jeep/Ram | 239 | 425 | 652 | 0 | 335 | 373 | 279 |
-| Volvo | 0 | 4 | 47 | 0 | 1 | 1 | 46 |
-| Subaru | 16 | 35 | 60 | 8 | 4 | 6 | 46 |
-| Mitsubishi | 7 | 14 | 32 | 5 | 1 | 5 | 22 |
-| Porsche | 0 | 91 | 130 | 0 | 9 | 10 | 120 |
-| Jaguar/Land Rover | 0 | 59 | 60 | 0 | 14 | 15 | 45 |
-| Suzuki | 0 | 0 | 4 | 0 | 0 | 0 | 4 |
-| Saab | 0 | 0 | 97 | 0 | 0 | 0 | 97 |
-| Isuzu | 0 | 0 | 10 | 0 | 0 | 2 | 8 |
-| **Total** | **722** | **2412** | **4972** | **298** | **618** | **786** | **3888** |
+| Fiat/Alfa Romeo | 47 | 74 | 100 | 0 | 39 | 46 | 54 |
+| Chrysler/Dodge/Jeep/Ram | 239 | 425 | 652 | 0 | 335 | 400 | 252 |
+| Volvo | 0 | 4 | 46 | 0 | 1 | 1 | 45 |
+| Subaru | 16 | 35 | 60 | 8 | 4 | 9 | 43 |
+| Mitsubishi | 7 | 14 | 32 | 5 | 1 | 6 | 21 |
+| Porsche | 0 | 91 | 130 | 0 | 9 | 21 | 109 |
+| Jaguar/Land Rover | 0 | 59 | 60 | 0 | 14 | 19 | 41 |
+| Suzuki | 0 | 0 | 8 | 0 | 0 | 0 | 8 |
+| Saab | 0 | 0 | 101 | 0 | 0 | 0 | 101 |
+| Isuzu | 0 | 0 | 10 | 0 | 0 | 1 | 9 |
+| **Total** | **722** | **2412** | **4999** | **298** | **618** | **836** | **3865** |
+
+### What the eighth import brought and corrected
+
+Material of the second round of the checks per make, each point read again against its source before it went in.
+
+- 28 new codes: Toyota 19 from GM's document "Toyota Prizm/Vibe" (its table of codes, its list of monitors and the chapter on outputs), Saab 4 (P1105, P1107, P1108 and P1681: the order of the table cells follows the same pattern as the barometric sensor and the throttle checks next to them), Suzuki 4 (B1312, and B1379, B1380 and B1384 from the full bulletin 10086741, which says which seat and which fault each is) and Mercedes B1B37.
+- 62 codes are confirmed now: a second bulletin with its own number from another month gives the same meaning (Chrysler 27, Porsche 10, Nissan 6, Fiat 5, Jaguar/Land Rover 4, Subaru 3, Toyota 3, Honda 2, Mitsubishi and Hyundai 1 each). Honda B2A60, Jaguar/Land Rover B1063 and Porsche C1445 are confirmed with a corrected meaning. Chrysler U1601 stays "single": the second bulletin only names the code as a check after a software update.
+- 15 codes are "single" now: Mazda B1032, B112A, B11C4, B1451, B1456, B2002, U2120, U212D, U2500 and U2646 rest on bulletins that replace one another, Mercedes P152C on two bulletins of the same month, P3009 and P300D on versions of one bulletin, Isuzu P1340 on one text filed twice, and the second bulletin of Jaguar/Land Rover C1A24 does not name the temperature sensor. Five BMW numbers (4823FA, 118002, 8040A9, 1C4002, D36D44) rest on one text published for BMW and Mini or under two numbers.
+- Meanings corrected: Mercedes B1B38 is PRE-SAFE Impulse Side of the passenger seat (an air cushion in the seat, not an airbag). Mazda U1A4B is the right rear radar of the blind spot monitor. Honda B2A60 is the multipurpose camera itself, the fault comes from the failure type byte. Hyundai B1090 is the transmission control unit (TCU is the gearbox in Hyundai and Kia bulletins). Jaguar/Land Rover B1063 is a seat motor. Porsche C1445 names no side, the failure type byte tells left or right. Chrysler C1556 and P112C name only the part, because two bulletins give different faults. Saab P1622 is missing data from the instrument cluster, P1641 a plausibility check. Nissan P1441 no longer says "fuel tank side". GM P1351 and P1361 say what the documents say (open circuit, missing signal), Toyota P1346 names only the variable valve timing, Nissan P1720 only the speed sensor (instrument cluster or gearbox output, depending on the model), and Ford B1600 says that the infotainment module APIM uses the number for something else.
+- Removed: Volvo U1062. Its only source is a bulletin for Volvo trucks.
+- BMW 8041B6 names the FEM as its bulletin does, 21F046 points to the bulletin entry that carries the meaning, and 19401B and 930A60 name no unit, because their bulletin names none.
+- Not taken: codes and meanings from a project under the Apache licence (Alfa Romeo Giulia), from GPL sources and from a fan page. Codes whose meaning depends on the model line (Porsche P17D0, Toyota P1400, P1605 and P3004, Nissan C258E) stay as they are and are listed as open.
 
 ### What the seventh import brought and corrected
 
