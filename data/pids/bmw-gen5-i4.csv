@@ -42,10 +42,12 @@ Highest cell voltage,Cell max,22E553,INT16(C:D)/1000,0,5,V,6F1,607,Höchste Zell
 # Repeat: 1-112 step 2
 # No value: 0 32.767
 Cell voltage {n},Cell {n},22E554,INT16([0]:[1])/1000,0,5,V,6F1,607,Zellspannung {n},Zelle {n}
-# Source: Caruspex issue 119, user measurement on a BMW i4 G26 (2026-12-13), DID DDC0: three signed 2-byte values, 0.01 °C
-Battery temperature 1,Batt temp 1,22DDC0,SIGNED16(INT16(A:B))/100,-40,80,°C,6F1,607,Akkutemperatur 1,Akkutemp. 1
-Battery temperature 2,Batt temp 2,22DDC0,SIGNED16(INT16(C:D))/100,-40,80,°C,6F1,607,Akkutemperatur 2,Akkutemp. 2
-Battery temperature 3,Batt temp 3,22DDC0,SIGNED16(INT16(E:F))/100,-40,80,°C,6F1,607,Akkutemperatur 3,Akkutemp. 3
+# Source: Caruspex issue 119, user measurement on a BMW i4 G26 (2026-12-13), DID DDC0: three signed 2-byte values, 0.01 °C.
+# Their meaning: lowest, highest and mean temperature, as OBDb reads DDC0 for the i4 (BMW-i4, CC BY-SA 4.0) and
+# evDash for the i3 (src/CarBmwI3.cpp, MIT, commit 0f4ca249ff10).
+Battery temperature minimum,Batt T min,22DDC0,SIGNED16(INT16(A:B))/100,-40,80,°C,6F1,607,Akkutemperatur niedrigste,Temp. min
+Battery temperature maximum,Batt T max,22DDC0,SIGNED16(INT16(C:D))/100,-40,80,°C,6F1,607,Akkutemperatur höchste,Temp. max
+Battery temperature average (battery controller),Batt T avg,22DDC0,SIGNED16(INT16(E:F))/100,-40,80,°C,6F1,607,Akkutemperatur Mittel (Batteriesteuerung),Temp. Mittel
 # Source: Caruspex issue 119, user measurement on a BMW i4 G26 (2026-12-13), DID AC93: the three pyrotechnic fuses, 3 = intact
 Pyrotechnic fuse 1 (3 = intact),Pyrofuse 1,22AC93,A,0,255,,6F1,607,Pyrosicherung 1 (3 = intakt),Pyrosich. 1
 Pyrotechnic fuse 2 (3 = intact),Pyrofuse 2,22AC93,B,0,255,,6F1,607,Pyrosicherung 2 (3 = intakt),Pyrosich. 2

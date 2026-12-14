@@ -612,6 +612,18 @@ def sign(value) -> str:
     return "" if value is None else "ja" if value >= 0.995 else "nein" if value <= 0.005 else "teils"
 
 
+def open_on_car() -> list[list[str]]:
+    """The rows of data/open_on_car.csv: brand, what, why it is open."""
+    path = os.path.join(ROOT, "data", "open_on_car.csv")
+    text = [line for line in io.open(path, encoding="utf-8") if line.strip() and not line.startswith("#")]
+    # The third cell may hold semicolons of its own.
+    rows = [[cell.strip().replace("|", "/") for cell in line.split(";", 2)] for line in text[1:]]
+    for row in rows:
+        if len(row) != 3:
+            raise SystemExit(f"error: {path}: three cells per line: {row}")
+    return rows
+
+
 def table(lines: list[str], head: list[str], rows: list[list]) -> None:
     lines.append("| " + " | ".join(head) + " |")
     lines.append("|" + "|".join("---:" if h.startswith(">") else "---" for h in head).replace(">", "") + "|")
@@ -711,6 +723,12 @@ def report(catalog: list[Gen]) -> str:
     rows = [[b, info["families"][b][0] or "keine", info["families"][b][1] or "fehlt", info["families"][b][2] or "fehlt",
              de(w)] for b, w in by_brand.most_common() if not info["families"][b][1] or not info["families"][b][2]]
     table(lines, ["Marke", "Familie", ">Steuergeräte", ">Herstellercodes", ">Anteil je 1.000"], rows[:30])
+
+    # --- open questions ---
+    lines += ["## Offen: klärt nur ein Test am Auto", "",
+              "Werte, bei denen sich die Quellen widersprechen oder keine Antwort eines echten Autos aufgezeichnet "
+              "ist, aus `data/open_on_car.csv`. Ein Testbericht mit den abgelesenen Werten (als Issue) klärt sie.", ""]
+    table(lines, ["Marke", "Was", "Warum offen"], open_on_car())
 
     # --- limits ---
     lines += ["## Grenzen der Messung", "",
