@@ -201,12 +201,12 @@ Steuergeräte-Adressen und Herstellercodes gelten für eine ganze Familie. Marke
 | Peugeot | PSA | 15 | fehlt | 52,0 |
 | Renault | RENAULT | 16 | fehlt | 49,0 |
 | Citroën | PSA | 15 | fehlt | 29,9 |
-| Suzuki | SUZUKI | fehlt | 4 | 18,0 |
+| Suzuki | SUZUKI | fehlt | 8 | 18,0 |
 | Tesla | keine | fehlt | fehlt | 17,1 |
 | Dacia | RENAULT | 16 | fehlt | 7,9 |
 | MG | MG | 14 | fehlt | 5,8 |
 | DS | PSA | 15 | fehlt | 2,6 |
-| Saab | SAAB | fehlt | 97 | 1,8 |
+| Saab | SAAB | fehlt | 101 | 1,8 |
 | Daihatsu | keine | fehlt | fehlt | 1,8 |
 | Lynk & Co | keine | fehlt | fehlt | 1,7 |
 | BYD | BYD | fehlt | fehlt | 1,6 |

@@ -98,6 +98,10 @@ SAAB_DOCS = {
     "2006FILE18", "2006FILE3A", "2006FILE7", "2006TRANS18", "2006TRANS3A",
 }
 
+# GM also hosts the OBD documents of the Toyota built Chevrolet Prizm and Pontiac Vibe
+# (Toyota engines and gearboxes, 1996 to 2003). Their codes go to the Toyota family.
+TOYOTA_DOCS = {"Toyota_Prizm_Vibe"}
+
 _ARG = re.compile(r"^[A-Z0-9]{1,3}$")
 
 
@@ -107,7 +111,7 @@ def _check_sources(where: str, fam: str, tier: str, refs: list[str]) -> None:
     bulletins = [r for r in refs if re.match(r"^\d{5,8}$", r)]
     documents = [r for r in refs if r not in bulletins]
     for ref in documents:
-        allowed = {"GM": GM_DOCS, "SAAB": SAAB_DOCS}.get(fam, set())
+        allowed = {"GM": GM_DOCS, "SAAB": SAAB_DOCS, "TOYOTA": TOYOTA_DOCS}.get(fam, set())
         assert ref.startswith("GM-") and ref[3:] in allowed, f"{where}: unknown source {ref!r}"
     independent = len(bulletins) + (1 if documents else 0)
     assert tier == "single" or independent >= 2, f"{where}: a confirmed code needs two sources"

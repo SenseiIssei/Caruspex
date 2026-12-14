@@ -5,8 +5,13 @@
 #           github.com/OBDb (main branch), CC BY-SA 4.0: hdr and rax of the commands; the
 #           signal names say which unit it is. Only the address is taken, as a
 #           fact.
-# Left out, because OBDb names no answer id: 743, 762, 781, 782, 783 and 797 of
-# BYD, and 703 and 704 of the Aiways U5.
+#   shemps github.com/shemps/byd-atto3-openpilot-port,
+#           port/opendbc/car/byd/fingerprints.py at commit fa4a7ee7242f (MIT):
+#           the units a 2024 Atto 3 answered a firmware query with, by Ecu name
+# Added 2026-12-14: 762, 782 and 783 (their answer ids 76A, 78A and 78B are in
+#   recorded answers of an Atto 3 in OBDb's test cases), 704 and 7F2 (shemps).
+# Left out, because no source names an answer id: 743, 781 and 797 of BYD, and
+# 703 and 704 of the Aiways U5; 7F1, which shemps names only as unknown.
 # A short list: the scan asks these units first and then the usual range of
 # addresses, so nothing that answers is missed (PARTIAL_LISTS in
 # crates/caruspex-data/src/ecu_addresses.rs).
@@ -16,3 +21,8 @@ BYD,engine,7E0,7E8,11,Motorsteuerung,Engine control,plug-in hybrid Sealion 6; OB
 BYD,battery,7E7,7EF,11,Hochvoltbatterie,High voltage battery,Atto 3 and Sealion 6; OBDb
 BYD,hybrid,7E2,7EA,11,Fahrzeugsteuerung (VCU),Vehicle control (VCU),Atto 3; OBDb
 BYD,hybrid,7E3,7EB,11,Antriebsmotor,Drive motor,Atto 3; OBDb
+BYD,battery,762,76A,11,12-Volt-Batterie,12 V battery,Atto 3 and Sealion 6; answer id from an OBDb recorded answer (Atto 3)
+BYD,brakes,782,78A,11,Bremsen und ESC,Brakes and ESC,Atto 3 and Sealion 6; answer id from an OBDb recorded answer (Atto 3); also in shemps byd-atto3-openpilot-port (MIT)
+BYD,steering,783,78B,11,Lenkhilfe (EPS),Power steering (EPS),Atto 3 and Sealion 6; answer id from an OBDb recorded answer (Atto 3); also in shemps byd-atto3-openpilot-port (MIT)
+BYD,other,704,70C,11,Frontkamera,Front camera,Atto 3; shemps byd-atto3-openpilot-port fa4a7ee7242f (MIT); answer at request plus 8
+BYD,other,7F2,7FA,11,Frontradar,Front radar,Atto 3; shemps byd-atto3-openpilot-port fa4a7ee7242f (MIT); answer at request plus 8

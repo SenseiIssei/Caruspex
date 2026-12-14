@@ -2159,6 +2159,22 @@ PARTS: dict[str, str] = {
     "Yaw rate sensor": "Gierratensensor",
     "Yaw rate sensor module": "Gierratensensor",
     "Yaw rate/longitude sensors": "Gierraten- und Längsbeschleunigungssensoren",
+    "PRE-SAFE Impulse Side, passenger seat": "PRE-SAFE Impulse Side, Beifahrersitz",
+    "PRE-SAFE Impulse Side, driver seat": "PRE-SAFE Impulse Side, Fahrersitz",
+    "Multipurpose camera": "Multifunktionskamera",
+    "Rear wheel steering motor": "Stellmotor der Hinterradlenkung",
+    "Seat motor": "Sitzmotor",
+    "Igniter cylinder %1": "Zündverstärker Zylinder %1",
+    "Variable valve lift oil control valve": "Ölsteuerventil des variablen Ventilhubs",
+    "Variable valve lift does not switch to the normal cam": "Variabler Ventilhub schaltet nicht auf den normalen Nocken",
+    "Variable valve lift does not switch to the high lift cam": "Variabler Ventilhub schaltet nicht auf den Nocken mit großem Hub",
+    "Input/turbine speed sensor": "Eingangs-/Turbinendrehzahlsensor",
+    "Variable valve timing system bank %1": "Nockenwellenverstellung Bank %1",
+    "Sub throttle position sensor": "Sensor der zweiten Drosselklappe",
+    "Turbocharger pressure sensor": "Ladedrucksensor des Turboladers",
+    "Hydrocarbon adsorber pressure sensor": "Drucksensor des Kohlenwasserstoff-Adsorbers",
+    "Turbocharger vacuum switching valve": "Unterdruck-Umschaltventil des Turboladers",
+    "Throttle position sensor ground switching": "Masseumschaltung der Drosselklappensensoren",
 }
 
 FAULTS: dict[str, str] = {
@@ -2217,6 +2233,7 @@ FAULTS: dict[str, str] = {
     "underspeed": "Drehzahl zu niedrig",
     "voltage high": "Spannung zu hoch",
     "voltage low": "Spannung zu niedrig",
+    "resistance too low": "Widerstand zu niedrig",
 }
 
 # Parts and fault types that only the manufacturer codes use (brand_codes.csv).
