@@ -67,6 +67,17 @@ enum Decoded {
     NoValue,
 }
 
+/// An answer of eight bytes or more with every bit set says nothing at all.
+/// Recorded answers of Suzuki engines (OBDb test cases of the Swift 2019 and
+/// 2020, Jimny 2022, Splash 2014) to 21 21, 21 25 and 21 45 are 128 bytes of
+/// FF, where the same requests give real values on an SX4 2010 and a Splash.
+/// Read as numbers they would show 255 km/h and every switch on. Shorter
+/// answers can hold one real value with all bits set (a signed -1), so they
+/// are read as they are.
+fn says_nothing(data: &[u8]) -> bool {
+    data.len() >= 8 && data.iter().all(|&b| b == 0xFF)
+}
+
 /// Why there is no number although the control unit answered.
 fn no_value_reason() -> String {
     l(
@@ -234,7 +245,7 @@ impl<'a> CustomPidReader<'a> {
         pid: &CustomPid,
         frames: &[Vec<u8>],
         out: &mut LiveValue,
-    ) -> Result<(), String> {
+    ) -> Result<Decoded, String> {
         *out = Self::base_value(pid);
         let signal = match self.signals.get(&pid.equation) {
             Some(s) => *s,
@@ -261,8 +272,13 @@ impl<'a> CustomPidReader<'a> {
         // The newest frame that carries the value.
         for frame in frames.iter().rev() {
             if let Some(v) = decode_can_signal(&signal, frame) {
+                if pid.no_value.covers(v) {
+                    out.value = f64::NAN;
+                    out.text = l("kein Wert", "no value").to_string();
+                    return Ok(Decoded::NoValue);
+                }
                 out.value = v;
-                return Ok(());
+                return Ok(Decoded::Value);
             }
         }
         Err(l(
@@ -295,8 +311,12 @@ impl<'a> CustomPidReader<'a> {
             out.ecu = ecu_display_name(&out.ecu_source);
         }
         let data = answer.as_ref().map_err(Clone::clone)?;
-        let value = self.equation(&pid.equation).evaluate(data)?;
-        if pid.no_value.covers(value) {
+        let value = if says_nothing(data) {
+            f64::NAN
+        } else {
+            self.equation(&pid.equation).evaluate(data)?
+        };
+        if value.is_nan() || pid.no_value.covers(value) {
             out.value = f64::NAN;
             out.text = l("kein Wert", "no value").to_string();
             return Ok(Decoded::NoValue);
@@ -315,8 +335,10 @@ impl<'a> CustomPidReader<'a> {
         if let Some(id) = parse_monitor_request(&pid.request) {
             let multiplexed = pid.equation.contains(" m") || pid.equation.contains(")m");
             let frames = self.listen(id, multiplexed);
-            self.decode_monitored(pid, &frames, &mut out)?;
-            return Ok(out);
+            return match self.decode_monitored(pid, &frames, &mut out)? {
+                Decoded::Value => Ok(out),
+                Decoded::NoValue => Err(no_value_reason()),
+            };
         }
         let eq = self.equation(&pid.equation);
         if !eq.ok() {
@@ -394,7 +416,11 @@ impl<'a> CustomPidReader<'a> {
             let frames = heard.get(&id).cloned().unwrap_or_default();
             let reading = &mut out[i];
             match self.decode_monitored(pid, &frames, &mut reading.value) {
-                Ok(()) => reading.ok = true,
+                Ok(Decoded::Value) => reading.ok = true,
+                Ok(Decoded::NoValue) => {
+                    reading.no_value = true;
+                    reading.error = no_value_reason();
+                }
                 Err(e) => reading.error = e,
             }
         }

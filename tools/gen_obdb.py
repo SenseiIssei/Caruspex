@@ -43,7 +43,12 @@ exactly as OBDb's reference decoder does (.schemas/python/can/signals.py):
 bit 0 is the top bit of A, blsb reverses the bytes of a value longer than 8
 bits, sign is two's complement over the length, the value is
 raw * mul / div + add, and it is clamped to [min, max] when max > min (the
-equation clamps only where the field can leave that range). Every converted
+equation clamps only where the field can leave that range). One difference:
+OBDb's decoder takes 0 as the lower bound when a signal names none. Where
+the signal's own formula goes below 0 (a signed field, a negative offset or
+factor), that 0 is not the author's: a temperature of -10 C or a fuel trim
+of -5 % would read 0. There the lower end of the formula is taken instead
+(formula_min below), and the check uses the same bound. Every converted
 signal is checked against a port of that decoder on eight answers; the
 conversion stops on the first difference. A signal that cannot be written
 exactly is skipped and counted, never approximated:
@@ -238,7 +243,8 @@ def has_commands(folder: str, signalsets: list[str]) -> bool:
 
 # Signals whose definition in OBDb is wrong, with the proof. "was" is OBDb's
 # fmt at the time: when OBDb changes it the run stops, so that the entry is
-# looked at again. "now" is the fmt to use instead, None leaves the signal out.
+# looked at again. "now" is the fmt to use instead, None leaves the signal out;
+# "name", where given, replaces OBDb's name.
 CORRECTIONS: dict[tuple[str, str], dict] = {
     # Battery current at 7E4, 22 490C. OBDb reads it as a signed number, but
     # the control unit counts from 8000 (no current). The 14 answers OBDb
@@ -303,6 +309,141 @@ CORRECTIONS: dict[tuple[str, str], dict] = {
         "now": None,
     },
 }
+
+# The vehicle speed of the air conditioning at 688, 21 13. OBDb divides the
+# two bytes by 128 for the ASX and the Lancer, and not for these models. The
+# answers OBDb recorded on a Montero Sport of 2016 and a Triton of 2018 give
+# 1F87, 2EFF, 3A79 and 2BC2, 2F5D, 20FE there: 63, 94, 117, 88, 95 and 66 km/h
+# divided by 128, and 250, the upper limit, for every one of them as written
+# (OBDb's own test cases say 250). The other five have no recorded answer;
+# they have the same unit at the same address with the same request, so they
+# get the same scaling, which only a test on such a car can confirm
+# (docs/coverage.md).
+for _repo, _id in (("Mitsubishi-Montero-Sport", "MONTERO_AC_VSS"), ("Mitsubishi-Triton", "TRITON_AC_VSS"),
+                   ("Mitsubishi-Eclipse-Cross", "ECLIPSE_CROSS_AC_VSS"),
+                   ("Mitsubishi-Outlander", "OUTLANDER_AC_VSS"), ("Mitsubishi-Outlander-PHEV", "OPHEV_AC_VSS"),
+                   ("Mitsubishi-Outlander-Sport", "OSPORT_AC_VSS"), ("Mitsubishi-RVR", "RVR_AC_VSS"),
+                   ("Mitsubishi", "MITSUBISHI_CROSS_AC_VSS")):
+    CORRECTIONS[(_repo, _id)] = {
+        "was": {"bix": 24, "len": 16, "max": 250, "unit": "kilometersPerHour"},
+        "now": {"bix": 24, "len": 16, "max": 250, "div": 128, "unit": "kilometersPerHour"},
+    }
+
+# Rear tires of the Kona Electric and the Niro EV at 7A0, 22 C00B. OBDb has
+# rear left at bytes M and N and rear right at Q and R. OVMS (Kona and Niro
+# EV, vehicle_kianiroev/src/kn_can_poll.cpp, MIT, commit 230e2de9956b) and
+# evDash (e-Niro and Kona, src/CarKiaEniro.cpp, MIT, commit 0f4ca249ff10,
+# marked as checked there) both read rear right at M and N and rear left at
+# Q and R. Both name the first generation; OBDb has one layout for all years.
+for _repo, _p, _null in (("Hyundai-Kona-Electric", "KONAEV", True), ("Kia-Niro-EV", "NIROEV", False)):
+    for _kind, _fmt in (("TP", {"len": 8, "max": 51, "div": 5, "unit": "psi"}),
+                        ("TT", {"len": 8, "max": 205, "min": -50, "add": -50, "unit": "celsius"})):
+        if _kind == "TP" and _null:
+            _fmt = {"len": 8, "max": 51, "div": 5, "nullmin": 0, "unit": "psi"}
+        _left = 96 if _kind == "TP" else 104
+        _right = _left + 32
+        CORRECTIONS[(_repo, f"{_p}_{_kind}_RL")] = {"was": {"bix": _left, **_fmt}, "now": {"bix": _right, **_fmt}}
+        CORRECTIONS[(_repo, f"{_p}_{_kind}_RR")] = {"was": {"bix": _right, **_fmt}, "now": {"bix": _left, **_fmt}}
+
+# Open circuit voltage at 18DADBF1, 22 9005. OBDb divides by 100 for the
+# Clio, Captur, R5 and Symbioz (marked dbg there), by 10 for the Zoe, the
+# Spring and the Scenic; OVMS divides by 10 for the Zoe. The answers OBDb
+# recorded on an R5 of 2025 (0DC8, 0DFE, 0EA6) are 352.8, 358.2 and 375 V
+# that way, 35 V by 100, which no traction battery of an R5 has. The Clio,
+# Captur and Symbioz have no recorded answer (docs/coverage.md).
+for _repo, _p in (("Renault-R-5-E-Tech", "R5"), ("Renault-Clio", "CLIO"), ("Renault-Captur", "CAPTUR"),
+                  ("Renault-Symbioz", "SYMBIOZ"), ("Renault", "RENAULT"), ("Dacia", "DACIA")):
+    CORRECTIONS[(_repo, f"{_p}_OPEN_CIRCUIT_V")] = {
+        "was": {"len": 16, "max": 655, "div": 100, "unit": "volts"},
+        "now": {"len": 16, "max": 6553.5, "div": 10, "unit": "volts"},
+    }
+# "Average voltage of cells" at 18DADBF1, 22 9006, value / 69632. On the
+# answers OBDb recorded on an R5 of 2025 and a Scenic of 2023 that is 5.19 to
+# 5.68 V, which no lithium cell has. Divided by 1024 the same answers are the
+# voltage of the whole pack (0005DC00 is 375.0 V, as 22 9005 of the same R5
+# says), the way OBDb reads 22 9006 for Nissan; that voltage is already there.
+for _repo, _p in (("Renault-R-5-E-Tech", "R5"), ("Renault-Scenic", "SCENIC"), ("Renault-Clio", "CLIO"),
+                  ("Renault-Captur", "CAPTUR"), ("Renault-Symbioz", "SYMBIOZ"), ("Dacia-Spring", "SPRING"),
+                  ("Renault", "RENAULT"), ("Dacia", "DACIA")):
+    CORRECTIONS[(_repo, f"{_p}_AVG_V_CELLS")] = {
+        "was": {"len": 32, "max": 30840, "min": -30840, "div": 69632, "sign": True, "unit": "volts"},
+        "now": None,
+    }
+
+# 22 B048 of the battery management of an MG is a state, not a set of flags:
+# 1 idle, 3 ignition on, 6 charging, 7 charging on CCS, 8 about to sleep,
+# 0A connected (OVMS, vehicle_mgev/src/mg_poll_bms.cpp, enum BmsStatus, MIT,
+# commit 230e2de9956b; asked at 781 on the ZS EV and at 7E5 on the later
+# ones). OBDb reads single bits of it as "charging": bit 0 is set when idle
+# and when the ignition is on, and not while charging normally. The answers
+# OBDb recorded show the states: 01, 02, 03, 06 on an EHS of 2024, 01, 03,
+# 06, 07 at 781 on a ZS EV of 2020, where its test case says "is charging" 0
+# at 01 and "DC fast charging" 1 at 01 and 03. On the MG3 and the HS the
+# answer is two bytes of another kind; nothing there is changed.
+for _repo, _id, _fmt in (
+        ("MG-EHS", "EHS_HVBAT_CHARGING", {"bix": 7, "len": 1, "max": 1, "unit": "yesno"}),
+        ("MG-ZS-EV", "ZSEV_HVBAT_CHARGING", {"bix": 7, "len": 1, "max": 1, "unit": "scalar"}),
+        ("MG-ZS-EV", "ZSEV_IS_CHARGING", {"bix": 6, "len": 1, "max": 1, "unit": "yesno"}),
+        ("MG-ZS-EV", "ZSEV_IS_DCFC", {"bix": 7, "len": 1, "max": 1, "unit": "yesno"}),
+        ("MG-HS", "HS_IS_CHARGING", {"bix": 6, "len": 1, "max": 1, "unit": "yesno"}),
+        ("MG-HS", "HS_IS_DCFC", {"bix": 7, "len": 1, "max": 1, "unit": "yesno"}),
+        ("MG", "MG_IS_CHARGING", {"bix": 6, "len": 1, "max": 1, "unit": "yesno"}),
+        ("MG", "MG_IS_DCFC", {"bix": 7, "len": 1, "max": 1, "unit": "yesno"}),
+        ("MG", "MG_HVBAT_CHARGING_V2", {"bix": 7, "len": 1, "max": 1, "unit": "scalar"})):
+    CORRECTIONS[(_repo, _id)] = {"was": _fmt, "now": None}
+# The air conditioning (750) of the MG-ZS, 22 E013 and E01C. OBDb gives the
+# raw number in C for the face vent and value / 100 - 40 for the cabin
+# heater; for the HS, the ZS EV and the make it gives value / 10 - 30 and
+# value / 10 - 40, as OVMS does (vehicle_mgev/src/mg_poll_atc.cpp, MIT,
+# commit 230e2de9956b). The raw number would be 230 C for 20 C.
+CORRECTIONS[("MG-ZS", "ZS_FL_FACE_OUTLET_T")] = CORRECTIONS[("MG", "MG_FL_FACE_OUTLET_T")] = {
+    "was": {"len": 16, "max": 65535, "unit": "celsius"},
+    "now": {"len": 16, "max": 6523.5, "min": -30, "div": 10, "add": -30, "unit": "celsius"},
+}
+CORRECTIONS[("MG-ZS", "ZS_PTC_T")] = {
+    "was": {"len": 16, "max": 615, "min": -40, "div": 100, "add": -40, "unit": "celsius"},
+    "now": {"len": 16, "max": 6513.5, "min": -40, "div": 10, "add": -40, "unit": "celsius"},
+}
+
+# Cell flags of the Ariya at 18DADBF1, 22 9256: bit 176 is cell 80, 179 is
+# cell 77, and OBDb names bit 177 "Cell 78" and leaves 178 out. In 22 927A of
+# the same signal set the same bits are cells 80, 79, 78, 77 in order, so bit
+# 177 is cell 79. The flag of cell 78 stays missing, as in OBDb.
+CORRECTIONS[("Nissan-ARIYA", "ARIYA_CELL_NUMBER_78")] = {
+    "was": {"bix": 177, "len": 1, "max": 1, "unit": "scalar"},
+    "now": {"bix": 177, "len": 1, "max": 1, "unit": "scalar"},
+    "name": "Cell 79 flag",
+}
+
+# The identifiers 22 F4xx repeat the standard OBD values (service 01, PID
+# xx) with their scaling: in OBDb F404 is the load in 1/255, F405 the coolant
+# minus 40, F40C the engine speed in quarters, F410 the air mass in 1/100 g/s,
+# on hundreds of models, as in the table of standard PIDs (Wikipedia, "OBD-II
+# PIDs", CC BY-SA). A few signal sets write four of them otherwise; the
+# request and OBDb's fmt name them, the fmt after it is the standard one.
+# Other signal sets of OBDb already have the standard one for the first three.
+STANDARD_DIDS: dict[tuple[str, str], dict] = {
+    # PID 2C, commanded EGR: 100/255 * A %, not the raw byte (100 would
+    # read 100 % instead of 39 %).
+    ("22F42C", '{"len": 8, "max": 100, "unit": "percent"}'):
+        {"len": 8, "max": 100, "mul": 100, "div": 255, "unit": "percent"},
+    # PID 5E, engine fuel rate: litres per hour, not litres.
+    ("22F45E", '{"len": 16, "max": 3276.75, "div": 20, "unit": "liters"}'):
+        {"len": 16, "max": 3276.75, "div": 20, "unit": "litersPerHour"},
+    # PID 23, fuel rail gauge pressure: 10 kPa per step. OBDb writes 100 per
+    # step without a unit, which is the same pressure in hPa.
+    ("22F423", '{"len": 16, "max": 6553500, "mul": 100, "unit": "unknown"}'):
+        {"len": 16, "max": 655350, "mul": 10, "unit": "kilopascal"},
+    # PID 0A, fuel pressure: 3 kPa per step, up to 765 kPa.
+    ("22F40A", '{"len": 8, "max": 255, "unit": "kilopascal"}'):
+        {"len": 8, "max": 765, "mul": 3, "unit": "kilopascal"},
+}
+
+
+def standard_did(request: str, fmt: dict):
+    """The standard fmt for a 22 F4xx signal OBDb writes otherwise, or None."""
+    return STANDARD_DIDS.get((request.upper(), json.dumps(fmt, sort_keys=False)))
+
 
 # Models that take the make fallback, with the check that allows it.
 FALLBACK = {
@@ -528,9 +669,29 @@ def scaled(raw: float, mul, div, add) -> float:
     return raw * mul / div + add
 
 
+def formula_min(fmt: dict) -> dict:
+    """The format with the lower end of its formula as min, where it names no
+    min and the formula goes below 0 (see Conversion above). Otherwise the
+    format as it is."""
+    if "min" in fmt or "map" in fmt or "max" not in fmt or not fmt.get("div", 1):
+        return fmt
+    length = int(fmt.get("len", 0))
+    if length <= 0:
+        return fmt
+    if fmt.get("sign", False):
+        raw_low, raw_high = -(1 << (length - 1)), (1 << (length - 1)) - 1
+    else:
+        raw_low, raw_high = 0, (1 << length) - 1
+    mul, div, add = fmt.get("mul", 1), fmt.get("div", 1), fmt.get("add", 0)
+    low = min(scaled(raw_low, mul, div, add), scaled(raw_high, mul, div, add))
+    if low >= 0:
+        return fmt
+    return dict(fmt, min=low)
+
+
 def convert_signal(signal: dict) -> dict:
     """One OBDb signal as {name, equation, min, max, unit, metric}, or Skip."""
-    fmt = signal.get("fmt", {})
+    fmt = formula_min(signal.get("fmt", {}))
     if "map" in fmt:
         raise Skip("enumeration")
     unit = fmt.get("unit", "")
@@ -773,7 +934,9 @@ def beyond_double(fmt: dict) -> bool:
 
 def check_signal(fmt: dict, converted: dict, seed: int) -> None:
     """Raises if the equation and OBDb's decoder disagree on some answer,
-    also on whether there is a value at all."""
+    also on whether there is a value at all. The decoder uses the lower
+    bound of formula_min."""
+    fmt = formula_min(fmt)
     equation = converted["equation"]
     eq = Equation(equation)
     size = (fmt.get("bix", 0) + fmt["len"] + 7) // 8 + 8
@@ -1231,8 +1394,22 @@ def command_key(cmd: dict) -> tuple:
             cmd.get("pri", ""), json.dumps(cmd["cmd"], sort_keys=True).upper())
 
 
+# Repositories that hold recorded answers of an older car of another make
+# under the same name. The Corsa-e and the Mokka of OBDb ask only the units of
+# the PSA platform (6A2, 6A6, 6A8, 6A9, 6B4); their generations.yaml starts
+# the Corsa-e in 2020 and the Mokka B in 2020 (Mokka A and X, 2012 to 2019,
+# were GM cars). Their recorded answers before 2020 are standard values at
+# 7E0 only, of the GM cars. Without this the packs would be offered for a
+# Corsa D or a Mokka X.
+FIRST_YEAR = {"VauxhallOpel-Corsa-e": 2020, "VauxhallOpel-Mokka": 2020}
+
+
 def year_segments(repo: dict) -> tuple[list[tuple[int, int, tuple]], set]:
     """[(from, to, commands)], 0 = open end; commands are (path, index) in file order."""
+    first = FIRST_YEAR.get(repo["name"])
+    if first:
+        repo = {**repo, "test_years": [y for y in repo["test_years"] if y >= first],
+                "generations": [(a, b) for a, b in repo["generations"] if b is None or b >= first]}
     sets = repo["sets"]
     default = "signalsets/v3/default.json"
     special = {p: signalset_years(p) for p in sets if p != default}
@@ -1373,6 +1550,12 @@ def convert(stats: collections.Counter, unmatched: list, check: bool = True,
                             stats["skip: unproven"] += 1
                             continue
                         signal = {**signal, "fmt": fix["now"]}
+                        if "name" in fix:
+                            signal["name"] = fix["name"]
+                        stats["corrected"] += 1
+                    standard = standard_did(address[0], signal.get("fmt", {}))
+                    if standard:
+                        signal = {**signal, "fmt": standard}
                         stats["corrected"] += 1
                     if cases is not None:
                         # The merged set repeats one field under the names
@@ -1600,7 +1783,7 @@ def do_convert() -> int:
           f"{stats['signals']} signals: {stats['imported']} imported, {skipped} skipped")
     for key in sorted(k for k in stats if k.startswith("skip: ")):
         print(f"  {key[6:]}: {stats[key]}")
-    print(f"{stats['corrected']} signals differ from OBDb on purpose (CORRECTIONS)")
+    print(f"{stats['corrected']} signals differ from OBDb on purpose (CORRECTIONS, STANDARD_DIDS)")
     print(f"{stats['in the extended session']} imported signals are read in the extended session, "
           f"{stats['with extended addressing']} with extended addressing, "
           f"{stats['with a null bound']} can say \"no value\"")
@@ -1637,8 +1820,12 @@ equation that gives the same value as OBDb's own decoder; commands were split
 into packs by model year. Signals that cannot be expressed that way were left
 out ({reasons}).
 
-Two kinds of signals differ from OBDb on purpose, see CORRECTIONS in
-tools/gen_obdb.py for the reasons ({corrections_text()}).
+Some signals differ from OBDb on purpose, see tools/gen_obdb.py for the
+reasons. CORRECTIONS: {corrections_text()}. STANDARD_DIDS: where a signal set
+scales the identifiers 22 F42C, F45E, F423 or F40A otherwise than the
+standard OBD value they repeat, the standard scaling is taken. formula_min:
+where a signal names no lower bound, OBDb's decoder stops at 0; where the
+signal's own formula goes below 0, its lower end is taken instead.
 
 Models whose own signal sets are empty ({stats['fallback repos']} here) take OBDb's merged
 set of the make, as OBDb's tools do, but only where that was checked (FALLBACK
@@ -1745,6 +1932,10 @@ def do_fixtures() -> int:
                     raise SystemExit(f"error: {entry['repo']} {signal['id']}: OBDb decodes "
                                      f"{reference}, its test case says {expected}")
                 check_signal(signal["fmt"], value, zlib.crc32(signal["id"].encode()))
+                # Below 0 where OBDb's decoder stops at its default bound
+                # (formula_min); the test case says what that decoder gives.
+                own = obdb_decode(formula_min(signal["fmt"]), data)
+                expected = expected if own == reference else own
                 row.update({"name": value["name"], "equation": value["equation"],
                             "unit": value["unit"], "expected": expected})
                 row.update({k: float(value[k]) for k in ("nullmin", "nullmax") if value[k]})

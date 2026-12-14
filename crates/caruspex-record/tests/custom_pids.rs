@@ -940,6 +940,63 @@ fn packs_for_one_car_and_the_cells_of_its_battery() {
     assert_eq!(car.count("22B142"), 1, "one request for all cells");
 }
 
+/// Frames of a 130 byte answer to 21 21 at 7E0: "61 21" and the data.
+fn suzuki_2121(data: &[u8]) -> Vec<String> {
+    let mut payload = vec![0x61, 0x21];
+    payload.extend_from_slice(data);
+    let mut frames = vec![format!(
+        "7E810{:02X}{}",
+        payload.len(),
+        hex_text(&payload[..6])
+    )];
+    for (i, rest) in payload[6..].chunks(7).enumerate() {
+        frames.push(format!("7E82{:X}{}", (i + 1) % 16, hex_text(rest)));
+    }
+    frames
+}
+
+#[test]
+fn an_answer_of_nothing_but_ff_is_no_value() {
+    let _lang = german();
+    let speed = CustomPid {
+        name: "Cruise control speed".into(),
+        request: "2121".into(),
+        header: "7E0".into(),
+        equation: "E".into(),
+        unit: "km/h".into(),
+        ..CustomPid::default()
+    };
+    let switch = CustomPid {
+        name: "Cruise control on".into(),
+        equation: "{A:0}".into(),
+        ..speed.clone()
+    };
+    // Swift 2019, Jimny 2022, Splash 2014 (OBDb test cases): 128 bytes of FF.
+    let mut car = ScriptCar::new();
+    car.set_frames("7E0|2121", &suzuki_2121(&[0xFF; 128]));
+    let readings = CustomPidReader::new(&mut car.elm).read_all(&[speed.clone(), switch.clone()]);
+    for r in &readings {
+        assert!(!r.ok && r.no_value, "{r:?}");
+        assert_eq!(r.value.text, "kein Wert");
+    }
+    // SX4 2010: the same request with values, FF only in places.
+    let mut sx4 = vec![0x01, 0x0F, 0x00, 0x6B, 0x51, 0x0B];
+    sx4.resize(128, 0xFF);
+    let mut car = ScriptCar::new();
+    car.set_frames("7E0|2121", &suzuki_2121(&sx4));
+    let readings = CustomPidReader::new(&mut car.elm).read_all(&[speed, switch]);
+    assert!(
+        readings[0].ok && approx(readings[0].value.value, 81.0),
+        "{:?}",
+        readings[0]
+    );
+    assert!(
+        readings[1].ok && approx(readings[1].value.value, 1.0),
+        "{:?}",
+        readings[1]
+    );
+}
+
 fn hex_text(bytes: &[u8]) -> String {
     bytes.iter().map(|b| format!("{b:02X}")).collect()
 }

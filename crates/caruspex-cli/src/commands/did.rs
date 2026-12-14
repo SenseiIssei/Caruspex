@@ -416,9 +416,9 @@ mod tests {
                 "SoH max" => ("22E545", "INT16(G:H)/100".into()),
                 "Cell min" => ("22E553", "INT16(A:B)/1000".into()),
                 "Cell max" => ("22E553", "INT16(C:D)/1000".into()),
-                "Batt temp 1" => ("22DDC0", "SIGNED16(INT16(A:B))/100".into()),
-                "Batt temp 2" => ("22DDC0", "SIGNED16(INT16(C:D))/100".into()),
-                "Batt temp 3" => ("22DDC0", "SIGNED16(INT16(E:F))/100".into()),
+                "Batt T min" => ("22DDC0", "SIGNED16(INT16(A:B))/100".into()),
+                "Batt T max" => ("22DDC0", "SIGNED16(INT16(C:D))/100".into()),
+                "Batt T avg" => ("22DDC0", "SIGNED16(INT16(E:F))/100".into()),
                 "Pyrofuse 1" => ("22AC93", "A".into()),
                 "Isolation 3" => ("22A860", "INT32(AK:AL:AM:AN)".into()),
                 "Odometer" => ("222540", "INT24(A:B:C)".into()),
@@ -465,9 +465,9 @@ mod tests {
         near("SoH max", 92.07);
         near("Cell min", 3.634);
         near("Cell max", 3.641);
-        near("Batt temp 1", -0.11);
-        near("Batt temp 2", 1.49);
-        near("Batt temp 3", 0.33);
+        near("Batt T min", -0.11);
+        near("Batt T max", 1.49);
+        near("Batt T avg", 0.33);
         near("Pyrofuse 1", 3.0);
         near("Isolation 3", 1_000_000.0);
         near("Odometer", 42_247.0);

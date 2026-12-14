@@ -1,8 +1,10 @@
-# Tesla Model 3 and Model Y. These cars have no OBD-II answers at all; the
-# values below are broadcast by the control units on the vehicle CAN bus
-# (500 kbit) and Caruspex only listens. Needed is an adapter cable from the
-# diagnostic connector of the car to an OBD-II socket (Model 3/Y: behind the
-# rear centre console) and an ELM327 or STN adapter.
+# Tesla Model 3 and Model Y. No free source names OBD-II answers of these
+# cars; the values below are broadcast by the control units on the vehicle
+# CAN bus (500 kbit) and Caruspex only listens. Needed is an adapter cable
+# from the vehicle CAN to an OBD-II socket and an ELM327 or STN adapter. On
+# the Model 3 and Y accessory cables take the bus behind the rear centre
+# console; that is not Tesla's diagnostic connector, which newer cars use
+# for UDS over Ethernet (Tesla, "Diagnostic Cables").
 #
 # The signal definitions come from the DBC file of the Model 3, taken over
 # verbatim (start bit, length, byte order, sign, factor, offset). Newer car
@@ -23,6 +25,12 @@ Battery current,Batt A,CAN132,"DBC:16|16@1-(-0.1,0)",-1000,1000,A,,,Akkustrom,Ba
 State of charge (display),SOC display,CAN292,"DBC:10|10@1+(0.1,0)",0,100,%,,,Ladestand (Anzeige),SOC display
 State of charge (average),SOC BMS,CAN292,"DBC:30|10@1+(0.1,0)",0,100,%,,,Ladestand (Mittel),SOC BMS
 Energy when new,BOL kWh,CAN292,"DBC:40|10@1+(0.1,0)",0,110,kWh,,,Energie im Neuzustand,BOL kWh
+# Older car software puts the two energies in 10 bits each (TeslaCanBusInspector,
+# MIT, commit fa5f0d02af04: its test frame EE 96 52 4A 29 02 8A 00 is 75.0 kWh
+# full and 16.5 kWh left that way, 177.4 and 59.4 kWh read as below). No
+# Model 3 or Y has a pack of 110 kWh, so a full energy from there on is shown
+# as no value. The energy left cannot be checked that way.
+# No value: - 110
 Full pack energy,Full kWh,CAN352,"DBC:0|11@1+(0.1,0)",0,110,kWh,,,Energie bei voller Ladung,Full kWh
 Energy remaining,Energy kWh,CAN352,"DBC:11|11@1+(0.1,0)",0,110,kWh,,,Energie verbleibend,Energy kWh
 Highest cell voltage,Cell V max,CAN332,"DBC:2|12@1+(0.002,0) m1@0|2",2.5,4.3,V,,,Höchste Zellspannung,Cell V max

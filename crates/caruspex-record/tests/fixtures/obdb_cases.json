@@ -1379,14 +1379,14 @@
     {
      "id": "MG4_HVBAT_CMU01_MINTEMP",
      "name": "HV battery module 01 min temperature",
-     "equation": "MAX(E*0.5-40:0)",
+     "equation": "E*0.5-40",
      "unit": "°C",
      "expected": 34.5
     },
     {
      "id": "MG4_HVBAT_CMU01_MAXTEMP",
      "name": "HV battery module 01 max temperature",
-     "equation": "MAX(F*0.5-40:0)",
+     "equation": "F*0.5-40",
      "unit": "°C",
      "expected": 34
     }
@@ -1406,7 +1406,7 @@
     {
      "id": "MG4_EVCC_CURRENT",
      "name": "Current",
-     "equation": "MAX(MIN(INT16(A:B)*0.2-409.6:250):0)",
+     "equation": "MIN(INT16(A:B)*0.2-409.6:250)",
      "unit": "A",
      "expected": 0.4
     }
