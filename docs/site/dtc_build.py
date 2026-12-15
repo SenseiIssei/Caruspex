@@ -36,6 +36,7 @@ from __future__ import annotations
 
 import html
 import json
+import math
 import os
 import shutil
 import sys
@@ -65,7 +66,11 @@ KEYS = [
     "no_car", "mil_on", "mil_off", "faults_found", "ecu_other", "log", "privacy", "prototype",
     "more_app", "details", "unknown_code", "kind",
     "causes", "keep_driving", "urgency", "area", "clear", "disconnect", "demo", "demo_connected",
+    "code_title", "related",
 ]
+
+# How many related codes a code page links to.
+RELATED = 6
 
 
 class Problems:
@@ -165,11 +170,66 @@ def bottom(lang: Lang, depth: str) -> str:
     )
 
 
-def code_page(lang: Lang, row: dict, prev: dict | None, nxt: dict | None, langs: list[str]) -> str:
+def related_codes(english: list[dict], paged: set[str]) -> dict[str, list[str]]:
+    """For every code with a page, up to RELATED other codes with a page that
+    mean nearly the same: P0420 (catalyst, bank 1) leads to P0430 (bank 2) and
+    P0422. Scored on the English texts, so every language links the same codes:
+    shared words weighted by how rare they are (numbers dropped, so "bank 1"
+    and "bank 2" match), a little extra for the same area, the nearer code
+    first on a tie. The previous and next code are left out, the pager has them.
+    Gaps are filled with the nearest codes of the same area."""
+    rows = [r for r in english if r["code"] in paged]
+    words = []
+    for r in rows:
+        w = "".join(c.lower() if c.isalpha() else " " for c in r["text"]).split()
+        words.append(set(w))
+    df: dict[str, int] = {}
+    for ws in words:
+        for w in ws:
+            df[w] = df.get(w, 0) + 1
+    n = len(rows)
+    idf = {w: math.log(n / c) for w, c in df.items()}
+    rare: dict[str, list[int]] = {}
+    for i, ws in enumerate(words):
+        for w in ws:
+            if df[w] <= n // 10:
+                rare.setdefault(w, []).append(i)
+    by_area: dict[str, list[int]] = {}
+    for i, r in enumerate(rows):
+        by_area.setdefault(r["area"], []).append(i)
+    pos = {i: k for idx in by_area.values() for k, i in enumerate(idx)}
+    out: dict[str, list[str]] = {}
+    for i, r in enumerate(rows):
+        cands = {j for w in words[i] if w in rare for j in rare[w]} - {i - 1, i, i + 1}
+        scored = []
+        for j in cands:
+            shared = words[i] & words[j]
+            score = sum(idf[w] for w in shared) / (sum(idf[w] for w in words[i] | words[j]) or 1)
+            if rows[j]["area"] == r["area"]:
+                score += 0.1
+            scored.append((-score, abs(j - i), j))
+        scored.sort()
+        pick = [j for neg, _, j in scored if -neg >= 0.35][:RELATED]
+        idx, k = by_area[r["area"]], pos[i]
+        step = 1
+        while len(pick) < RELATED and (k - step >= 0 or k + step < len(idx)):
+            for kk in (k - step, k + step):
+                if 0 <= kk < len(idx):
+                    j = idx[kk]
+                    if abs(j - i) > 1 and j not in pick and len(pick) < RELATED:
+                        pick.append(j)
+            step += 1
+        out[r["code"]] = [rows[j]["code"] for j in sorted(pick)]
+    return out
+
+
+def code_page(lang: Lang, row: dict, prev: dict | None, nxt: dict | None, langs: list[str],
+              related: list[dict] | None = None) -> str:
     s, labels = lang.s, lang.labels
     code, text = row["code"], row["text"]
     level = lang.severity[row["sev"]]
-    title = f"{code}: {text}"
+    # The words people search with: "P0420 code", "Fehlercode P0420", ...
+    title = fill(s["code_title"], code=code, text=text)
     desc = description(code, text, s["urgency"], level, row["advice"])
     ld = json.dumps({
         "@context": "https://schema.org", "@type": "DefinedTerm", "name": code, "description": text,
@@ -208,6 +268,13 @@ def code_page(lang: Lang, row: dict, prev: dict | None, nxt: dict | None, langs:
         f'<li><a href="../../web/index.html?lang={lang.code}">{esc(s["read_web"])}</a></li>'
         f'<li><a href="{REPO}/releases/latest">{esc(s["read_app"])}</a></li></ul></section>'
     )
+    if related:
+        out.append(f'<section class="related"><h2>{esc(s["related"])}</h2><ul class="codes">')
+        out.extend(
+            f'<li><a href="{r["code"]}.html"><span class="code">{r["code"]}</span> {esc(r["text"])}</a></li>'
+            for r in related
+        )
+        out.append("</ul></section>")
     pager = []
     if prev:
         pager.append(f'<a class="prev" href="{prev["code"]}.html"><span>{esc(lang.site["previous"])}</span>{prev["code"]}</a>')
@@ -343,6 +410,14 @@ def build(out: str, json_dir: str, only_confirmed: bool, wanted: list[str] | Non
     if problems.items:
         return problems, stats
 
+    related: dict[str, list[str]] = {}
+    en_path = os.path.join(json_dir, "en.json")
+    if os.path.isfile(en_path):
+        en = Lang("en", "English", json.load(open(en_path, encoding="utf-8")), strings.get("en", {}), {})
+        related = related_codes(en.rows, {r["code"] for r in en.rows if not (only_confirmed and r["single"])})
+    else:
+        problems.add(en_path, "missing, the related codes are chosen from the English texts")
+
     if os.path.isdir(os.path.join(out, "dtc-data")):
         shutil.rmtree(os.path.join(out, "dtc-data"))
     for code in langs:
@@ -374,10 +449,13 @@ def build(out: str, json_dir: str, only_confirmed: bool, wanted: list[str] | Non
         base = os.path.join(out, code, "dtc")
         if os.path.isdir(base):
             shutil.rmtree(base)
+        by_code = {r["code"]: r for r in rows}
         for i, r in enumerate(rows):
             prev = rows[i - 1] if i > 0 else None
             nxt = rows[i + 1] if i + 1 < len(rows) else None
-            stats["bytes"] += write(os.path.join(base, f'{r["code"]}.html'), code_page(lang, r, prev, nxt, langs))
+            stats["bytes"] += write(os.path.join(base, f'{r["code"]}.html'),
+                                    code_page(lang, r, prev, nxt, langs,
+                                              [by_code[c] for c in related.get(r["code"], []) if c in by_code]))
         for b, brows in blocks.items():
             stats["bytes"] += write(os.path.join(base, f"{b}.html"), block_page(lang, b, brows, langs))
         stats["bytes"] += write(os.path.join(base, "index.html"), index_page(lang, blocks, langs))
