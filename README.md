@@ -20,9 +20,17 @@
 ![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-Open-source vehicle diagnostics for Windows, Linux and macOS, written in Rust with a Tauri 2 interface.
-One cable or dongle, one application: read and clear trouble codes, watch live sensor data,
-check emission readiness, and talk to VW/Audi control units at the byte level over a K-Line cable.
+Free, open-source vehicle diagnostics for every car brand, on Windows, Linux and macOS.
+Plug in a cheap ELM327 or another common adapter, then read and clear fault codes, watch live data,
+check emission readiness and the battery, and see in plain words what a code means and whether the car
+is still safe to drive. Beyond standard OBD-II, Caruspex talks to every control unit over UDS, to BMW over
+ENET, to newer cars over DoIP, listens to Tesla's CAN bus, reads EV battery health and drives VW/Audi
+control units byte by byte over a KKL K-Line cable.
+
+![Overview with live gauges](docs/screenshot-overview.png)
+
+**[Download for Windows, Linux or macOS](https://github.com/SenseiIssei/Caruspex/releases/latest)**, free,
+no account, no tracking. No car at hand? Start it with `--demo` and try everything on the built-in demo car.
 
 The name comes from the *haruspex*, the Roman seer who read omens from the entrails. Caruspex reads the car's.
 
@@ -31,8 +39,6 @@ French, Portuguese, Italian, Dutch, Polish, Czech, Russian, Ukrainian, Turkish, 
 Japanese, Korean, Hindi and Indonesian. It follows the system language, can be switched in the settings, or
 forced per run with `--language fr` and so on. How translations are made and checked is in
 [translations/TRANSLATING.md](translations/TRANSLATING.md).
-
-![Overview with live gauges](docs/screenshot-overview.png)
 
 ## Highlights
 
