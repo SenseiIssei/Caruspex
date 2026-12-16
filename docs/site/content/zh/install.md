@@ -49,4 +49,4 @@ caruspex_cli report --port COM5 --lang de report.pdf
 
 ## 软件包管理器
 
-winget、Homebrew、Flathub 和 Snap 的软件包正在准备中。在它们发布之前，请用上面的文件安装 Caruspex。
+Homebrew、Flathub 和 Snap 的软件包正在准备中。在它们发布之前，请用上面的文件安装 Caruspex。

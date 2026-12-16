@@ -49,4 +49,4 @@ En cada instalación Caruspex pregunta una vez si debe buscar actualizaciones. S
 
 ## Gestores de paquetes
 
-Se están preparando paquetes para winget, Homebrew, Flathub y Snap. Hasta que se publiquen, los archivos de arriba son la forma de instalar Caruspex.
+Se están preparando paquetes para Homebrew, Flathub y Snap. Hasta que se publiquen, los archivos de arriba son la forma de instalar Caruspex.

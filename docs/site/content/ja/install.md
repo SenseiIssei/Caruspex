@@ -49,4 +49,4 @@ caruspex_cli report --port COM5 --lang de report.pdf
 
 ## パッケージマネージャー
 
-winget、Homebrew、Flathub、Snap 用のパッケージを準備中です。公開されるまでは、上のファイルで Caruspex をインストールしてください。
+Homebrew、Flathub、Snap 用のパッケージを準備中です。公開されるまでは、上のファイルで Caruspex をインストールしてください。

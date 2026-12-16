@@ -1,4 +1,4 @@
-"""Fills in the package manager manifests for one release (winget, Homebrew,
+"""Fills in the package manager manifests for one release (Homebrew,
 Flathub, Snap) from the templates in packaging/.
 
     py -I tools/dist_manifests.py 0.14.0               download the release files
@@ -6,13 +6,12 @@ Flathub, Snap) from the templates in packaging/.
     py -I tools/dist_manifests.py 0.14.0 --out DIR     write somewhere else
     py -I tools/dist_manifests.py --check-templates    offline check of the templates (CI)
 
-It downloads the Windows installer, the macOS dmg and the Linux .deb of the
+It downloads the macOS dmg and the Linux .deb of the
 GitHub release v<version> (or reads them from --from), computes their
 SHA-256, takes the date from the release's latest.json (else today) and the
 release notes from changelog/<version>.md, and writes ready-to-submit files
 to dist/manifests/<version>/ (not checked in):
 
-    winget/manifests/s/SenseiIssei/Caruspex/<version>/   the four YAML files for winget-pkgs
     homebrew/Casks/caruspex.rb                           for a tap repository
     flathub/                                             manifest, desktop file, metainfo
     snap/                                                snapcraft.yaml, desktop file, metainfo
@@ -39,7 +38,6 @@ DOWNLOAD = "https://github.com/SenseiIssei/Caruspex/releases/download/v{version}
 
 # Placeholder -> release file whose SHA-256 it gets.
 FILES = {
-    "SHA256_WINDOWS_SETUP": "Caruspex-{version}-windows-x64-setup.exe",
     "SHA256_MACOS_DMG": "Caruspex-{version}-macos.dmg",
     "SHA256_LINUX_DEB": "Caruspex-{version}-linux-amd64.deb",
 }
@@ -49,10 +47,6 @@ METAINFO = "linux/dev.senseiissei.caruspex.metainfo.xml"
 
 # Template in packaging/ -> place in the output, with {version}.
 OUTPUTS = {
-    "winget/SenseiIssei.Caruspex.yaml": "winget/manifests/s/SenseiIssei/Caruspex/{version}/SenseiIssei.Caruspex.yaml",
-    "winget/SenseiIssei.Caruspex.installer.yaml": "winget/manifests/s/SenseiIssei/Caruspex/{version}/SenseiIssei.Caruspex.installer.yaml",
-    "winget/SenseiIssei.Caruspex.locale.en-US.yaml": "winget/manifests/s/SenseiIssei/Caruspex/{version}/SenseiIssei.Caruspex.locale.en-US.yaml",
-    "winget/SenseiIssei.Caruspex.locale.de-DE.yaml": "winget/manifests/s/SenseiIssei/Caruspex/{version}/SenseiIssei.Caruspex.locale.de-DE.yaml",
     "homebrew/Casks/caruspex.rb": "homebrew/Casks/caruspex.rb",
     "flathub/dev.senseiissei.caruspex.yml": "flathub/dev.senseiissei.caruspex.yml",
     DESKTOP: "flathub/dev.senseiissei.caruspex.desktop",

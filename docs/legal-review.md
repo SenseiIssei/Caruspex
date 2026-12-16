@@ -40,7 +40,7 @@ macOS, Android). This is a technical review against the licence texts and source
 - Privacy page (18 languages): the KKL test reports and where they are stored, that only official builds check for
   updates, that GitHub sees the IP address and version on update requests, the Android location permission (only
   up to Android 11, only for the Bluetooth LE search).
-- Packaging: `project_license` and the snap licence are now `MIT AND CC-BY-SA-4.0`, winget names both; the
+- Packaging: `project_license` and the snap licence are now `MIT AND CC-BY-SA-4.0`; the
   descriptions say what the app writes to the car instead of "only reads, sends nothing"; a short
   non-affiliation and safety note was added.
 - Attribution notes in `crates/caruspex-vehicles/src/vin.rs` (Wikibooks WMI list, CC BY-SA 4.0) and

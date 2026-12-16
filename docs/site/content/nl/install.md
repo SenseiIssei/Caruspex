@@ -49,4 +49,4 @@ Bij elke installatie vraagt Caruspex één keer of het naar updates moet zoeken.
 
 ## Pakketbeheerders
 
-Pakketten voor winget, Homebrew, Flathub en Snap worden voorbereid. Tot ze gepubliceerd zijn, installeer je Caruspex met de bestanden hierboven.
+Pakketten voor Homebrew, Flathub en Snap worden voorbereid. Tot ze gepubliceerd zijn, installeer je Caruspex met de bestanden hierboven.

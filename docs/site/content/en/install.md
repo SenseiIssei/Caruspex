@@ -49,4 +49,4 @@ On every installation Caruspex asks once whether it should look for updates. Onl
 
 ## Package managers
 
-Packages for winget, Homebrew, Flathub and Snap are being prepared. Until they are published, the files above are the way to install Caruspex.
+Packages for Homebrew, Flathub and Snap are being prepared. Until they are published, the files above are the way to install Caruspex.

@@ -49,4 +49,4 @@ Caruspex her kurulumda bir kez güncelleme aranıp aranmayacağını sorar. Yaln
 
 ## Paket yöneticileri
 
-winget, Homebrew, Flathub ve Snap paketleri hazırlanıyor. Bunlar yayımlanana kadar Caruspex yukarıdaki dosyalarla kurulur.
+Homebrew, Flathub ve Snap paketleri hazırlanıyor. Bunlar yayımlanana kadar Caruspex yukarıdaki dosyalarla kurulur.
