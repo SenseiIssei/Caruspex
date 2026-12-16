@@ -49,4 +49,4 @@ caruspex_cli report --port COM5 --lang de report.pdf
 
 ## Менеджеры пакетов
 
-Пакеты для winget, Homebrew, Flathub и Snap готовятся. Пока они не опубликованы, Caruspex устанавливается из файлов выше.
+Пакеты для Homebrew, Flathub и Snap готовятся. Пока они не опубликованы, Caruspex устанавливается из файлов выше.

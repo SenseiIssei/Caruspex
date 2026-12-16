@@ -49,4 +49,4 @@ Le rapport peut être rédigé en allemand, anglais, espagnol, français, portug
 
 ## Gestionnaires de paquets
 
-Des paquets pour winget, Homebrew, Flathub et Snap sont en préparation. Tant qu'ils ne sont pas publiés, les fichiers ci-dessus sont le moyen d'installer Caruspex.
+Des paquets pour Homebrew, Flathub et Snap sont en préparation. Tant qu'ils ne sont pas publiés, les fichiers ci-dessus sont le moyen d'installer Caruspex.

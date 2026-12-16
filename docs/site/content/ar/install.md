@@ -49,4 +49,4 @@ caruspex_cli report --port COM5 --lang de report.pdf
 
 ## مديرو الحزم
 
-يجري تجهيز حزم لـ winget وHomebrew وFlathub وSnap. إلى أن تُنشر، فالملفات أعلاه هي طريقة تثبيت Caruspex.
+يجري تجهيز حزم لـ Homebrew وFlathub وSnap. إلى أن تُنشر، فالملفات أعلاه هي طريقة تثبيت Caruspex.

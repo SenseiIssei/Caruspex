@@ -49,4 +49,4 @@ Pada setiap pemasangan, Caruspex bertanya satu kali apakah perlu mencari pembaru
 
 ## Pengelola paket
 
-Paket untuk winget, Homebrew, Flathub, dan Snap sedang disiapkan. Sampai paket itu terbit, file di atas adalah cara memasang Caruspex.
+Paket untuk Homebrew, Flathub, dan Snap sedang disiapkan. Sampai paket itu terbit, file di atas adalah cara memasang Caruspex.

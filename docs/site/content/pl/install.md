@@ -49,4 +49,4 @@ Przy każdej instalacji Caruspex pyta raz, czy ma szukać aktualizacji. Dopiero 
 
 ## Menedżery pakietów
 
-Pakiety dla winget, Homebrew, Flathub i Snap są w przygotowaniu. Dopóki nie zostaną opublikowane, Caruspex instaluje się z plików powyżej.
+Pakiety dla Homebrew, Flathub i Snap są w przygotowaniu. Dopóki nie zostaną opublikowane, Caruspex instaluje się z plików powyżej.

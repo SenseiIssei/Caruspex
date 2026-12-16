@@ -49,4 +49,4 @@ caruspex_cli report --port COM5 --lang de report.pdf
 
 ## पैकेज मैनेजर
 
-winget, Homebrew, Flathub और Snap के पैकेज तैयार हो रहे हैं। जब तक वे प्रकाशित नहीं होते, ऊपर की फ़ाइलें ही Caruspex इंस्टॉल करने का तरीका हैं।
+Homebrew, Flathub और Snap के पैकेज तैयार हो रहे हैं। जब तक वे प्रकाशित नहीं होते, ऊपर की फ़ाइलें ही Caruspex इंस्टॉल करने का तरीका हैं।

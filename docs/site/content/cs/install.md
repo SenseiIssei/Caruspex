@@ -49,4 +49,4 @@ Při každé instalaci se Caruspex jednou zeptá, zda má hledat aktualizace. Te
 
 ## Správci balíčků
 
-Balíčky pro winget, Homebrew, Flathub a Snap se připravují. Dokud nebudou zveřejněné, instaluje se Caruspex ze souborů výše.
+Balíčky pro Homebrew, Flathub a Snap se připravují. Dokud nebudou zveřejněné, instaluje se Caruspex ze souborů výše.

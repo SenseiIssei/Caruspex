@@ -49,4 +49,4 @@ Caruspex fragt bei jeder Installation einmal, ob es nach Updates suchen soll. Er
 
 ## Paketverwaltungen
 
-Pakete für winget, Homebrew, Flathub und Snap werden vorbereitet. Bis sie veröffentlicht sind, installiert man Caruspex mit den Dateien oben.
+Pakete für Homebrew, Flathub und Snap werden vorbereitet. Bis sie veröffentlicht sind, installiert man Caruspex mit den Dateien oben.
