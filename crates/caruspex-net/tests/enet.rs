@@ -902,6 +902,54 @@ fn a_missing_unit_costs_short_waits_and_present_ones_the_long_one_for_faults() {
     assert!(sme.contains(&(vec![0x19, 0x02, 0xFF], 1500)));
 }
 
+/// Issue 117, on the i4: five units of the BMW list are not there and the
+/// survey does not hear them. After the survey such a unit gets the
+/// identification once (300 ms) instead of 3E twice and the identification
+/// (900 ms); a unit the survey heard is read without the presence check.
+#[test]
+fn after_the_survey_a_missing_unit_costs_one_short_wait() {
+    let (mut elm, asked) = connected_i4(&[0x07, 0x40]);
+    let surveyed = caruspex_protocols::bmw_survey(&mut elm);
+    assert_eq!(surveyed, [0x07, 0x40]);
+    asked.lock().unwrap().clear();
+    let found = caruspex_protocols::scan_ecus_after_survey(
+        &mut elm,
+        &bmw_units(&[0x12, 0x07, 0x18]),
+        &surveyed,
+        None,
+        None,
+    );
+    assert!(!found[0].present && found[1].present && !found[2].present);
+    assert!(found[1].dtcs_read);
+    let asked = asked.lock().unwrap();
+    let to = |unit: u16| -> Vec<(Vec<u8>, u64)> {
+        asked
+            .iter()
+            .filter(|(t, _, _)| *t == unit)
+            .map(|(_, d, w)| (d.clone(), *w))
+            .collect()
+    };
+    for missing in [0x12, 0x18] {
+        assert_eq!(
+            to(missing),
+            [(vec![0x22, 0xF1, 0x87], 300)],
+            "{missing:02X}"
+        );
+    }
+    let sme = to(0x07);
+    assert!(
+        !sme.iter().any(|(d, _)| d[0] == 0x3E),
+        "no 3E for a heard unit"
+    );
+    assert!(sme.contains(&(vec![0x19, 0x02, 0xFF], 1500)));
+
+    // Without a survey nothing changes.
+    drop(asked);
+    let found =
+        caruspex_protocols::scan_ecus_after_survey(&mut elm, &bmw_units(&[0x12]), &[], None, None);
+    assert!(!found[0].present);
+}
+
 #[test]
 fn a_reset_connection_says_that_another_program_is_connected() {
     struct ResetStream;

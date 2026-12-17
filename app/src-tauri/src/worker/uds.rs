@@ -4,11 +4,13 @@ use std::sync::atomic::Ordering;
 
 use caruspex_data::dtc::brand_family;
 use caruspex_data::ecu_addresses::{
-    EcuDefinition, bmw_address_sweep, ecu_from_ids, ecu_scan_list, ford_ms_can_ecus,
+    EcuDefinition, bmw_address_sweep, ecu_from_ids, ecu_names, ecu_scan_list, ford_ms_can_ecus,
     generic_ecu_sweep, gm_single_wire_ecus, is_partial_list, leave_out_alarm_units,
 };
 use caruspex_link::StnBus;
-use caruspex_protocols::{Uds, UdsEcu, bmw_survey, find_present_ecus, scan_ecus};
+use caruspex_protocols::{
+    Uds, UdsEcu, bmw_survey, find_present_ecus, scan_ecus, scan_ecus_after_survey,
+};
 use caruspex_vehicles::vin::decode_vin;
 use serde_json::json;
 
@@ -150,10 +152,18 @@ impl Worker {
         }
         // Over ENET the units that are there answer one functional request:
         // the ones the BMW list does not know are asked as well.
+        let mut surveyed = Vec::new();
         if family == "BMW" && self.elm.network_car() {
-            for address in bmw_survey(&mut self.elm) {
+            surveyed = bmw_survey(&mut self.elm);
+            let named = ecu_names("BMW");
+            for &address in &surveyed {
                 let known = |d: &EcuDefinition| d.extended_address == i32::from(address);
                 if list.iter().any(known) || self.left_out.iter().any(known) {
+                    continue;
+                }
+                // A unit the list only names comes with its name.
+                if let Some(unit) = named.iter().find(|d| known(d)) {
+                    list.push(unit.clone());
                     continue;
                 }
                 let mut unit = ecu_from_ids(0x6F1, 0x600 + u32::from(address), false, "");
@@ -213,9 +223,12 @@ impl Worker {
             }
             let cancel = self.cancel.clone();
             let is_cancelled = move || cancel.load(Ordering::SeqCst);
-            let result = scan_ecus(
+            // The units the survey heard are read straight away, the
+            // others get one short question.
+            let result = scan_ecus_after_survey(
                 &mut self.elm,
                 std::slice::from_ref(def),
+                &surveyed,
                 None,
                 Some(&is_cancelled),
             );

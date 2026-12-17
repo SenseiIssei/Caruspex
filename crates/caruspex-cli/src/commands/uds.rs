@@ -2,12 +2,12 @@
 
 use caruspex_data::dtc::{brand_family, brand_family_label};
 use caruspex_data::ecu_addresses::{
-    EcuDefinition, EcuKind, alarm_notice, ecu_definitions, ecu_from_ids, is_partial_list,
-    leave_out_alarm_units,
+    EcuDefinition, EcuKind, alarm_notice, ecu_definitions, ecu_from_ids, ecu_names,
+    is_partial_list, leave_out_alarm_units,
 };
 use caruspex_link::Elm327;
 use caruspex_link::timing::now_ms;
-use caruspex_protocols::{Obd2, UdsDtc, UdsEcu, bmw_survey, scan_ecus};
+use caruspex_protocols::{Obd2, UdsDtc, UdsEcu, bmw_survey, scan_ecus_after_survey};
 use caruspex_record::JsonWriter;
 use caruspex_vehicles::vin::decode_vin;
 
@@ -86,17 +86,17 @@ pub fn parse_uds_ids(text: &str) -> Result<Vec<EcuDefinition>, String> {
 }
 
 /// A BMW unit by its diagnostic address (over 6F1), named from the BMW
-/// list where it is in it. No name is guessed for the others.
+/// list where it knows it, the units that are only named included. No name
+/// is guessed for the others.
 fn bmw_unit(address: u8) -> EcuDefinition {
+    if let Some(known) = ecu_names("BMW")
+        .into_iter()
+        .find(|d| d.extended_address == i32::from(address))
+    {
+        return known;
+    }
     let mut d = ecu_from_ids(0x6F1, 0x600 + u32::from(address), false, "");
-    for known in ecu_definitions("BMW") {
-        if known.extended_address == i32::from(address) {
-            d.name = known.name;
-        }
-    }
-    if d.name.is_empty() {
-        d.name = format!("BMW unit {address:02X} (answers, name unknown)");
-    }
+    d.name = format!("BMW unit {address:02X} (answers, name unknown)");
     d
 }
 
@@ -220,6 +220,7 @@ fn command_uds(
     elm: &mut Elm327,
     list: &[EcuDefinition],
     left_out: &[EcuDefinition],
+    surveyed: &[u8],
     as_json: bool,
 ) -> i32 {
     if !elm.is_can() {
@@ -238,7 +239,7 @@ fn command_uds(
             say_err(&format!("  [{}/{}] {} ...\n", index + 1, total, name));
         }
     };
-    let ecus: Vec<UdsEcu> = scan_ecus(elm, list, Some(&mut progress), None);
+    let ecus: Vec<UdsEcu> = scan_ecus_after_survey(elm, list, surveyed, Some(&mut progress), None);
     let seconds = (now_ms() - started) as f64 / 1000.0;
 
     let found = ecus.iter().filter(|e| e.present).count() as i32;
@@ -431,7 +432,7 @@ fn scan_vin(obd_vin: String, network_vin: &str) -> String {
 pub fn uds(elm: &mut Elm327, list: Vec<EcuDefinition>, as_json: bool, network_vin: &str) -> i32 {
     // Units named with --ids are asked as given.
     if !list.is_empty() {
-        return command_uds(elm, &list, &[], as_json);
+        return command_uds(elm, &list, &[], &[], as_json);
     }
     // Without OBD there is no point asking it for the VIN.
     let obd_vin = if elm.without_obd() {
@@ -442,8 +443,9 @@ pub fn uds(elm: &mut Elm327, list: Vec<EcuDefinition>, as_json: bool, network_vi
     let mut scan = default_scan(&scan_vin(obd_vin, network_vin));
     // Over ENET the units that are there say so to one functional request:
     // the ones the list does not know are asked too.
+    let mut found = Vec::new();
     if scan.family == "BMW" && elm.network_car() {
-        let found = bmw_survey(elm);
+        found = bmw_survey(elm);
         let added = add_surveyed(&mut scan.list, &scan.left_out, &found);
         if !as_json && !found.is_empty() {
             say(&format!(
@@ -460,7 +462,7 @@ pub fn uds(elm: &mut Elm327, list: Vec<EcuDefinition>, as_json: bool, network_vi
         ));
     }
     say_alarm_notice(&scan.family);
-    command_uds(elm, &scan.list, &scan.left_out, as_json)
+    command_uds(elm, &scan.list, &scan.left_out, &found, as_json)
 }
 
 #[cfg(test)]
@@ -519,18 +521,25 @@ mod tests {
         let mut list = ecu_definitions("BMW");
         let before = list.len();
         let known = list[0].extended_address as u8;
-        let added = add_surveyed(&mut list, &[], &[known, 0x21, 0x21, 0x76]);
+        let added = add_surveyed(&mut list, &[], &[known, 0x22, 0x22, 0x77]);
         assert_eq!(added, 2);
         assert_eq!(list.len(), before + 2);
         let new = &list[before];
         assert_eq!(
             (new.request, new.response, new.extended_address),
-            (0x6F1, 0x621, 0x21)
+            (0x6F1, 0x622, 0x22)
         );
         assert!(new.name.contains("name unknown"), "{}", new.name);
         // Not twice, and not a unit that was left out on purpose.
         let left_out = vec![bmw_unit(0x30)];
-        assert_eq!(add_surveyed(&mut list, &left_out, &[0x21, 0x30]), 0);
+        assert_eq!(add_surveyed(&mut list, &left_out, &[0x22, 0x30]), 0);
+        // A unit that is only named (from the i4 of issue 117) joins with
+        // its name and its kind.
+        assert_eq!(add_surveyed(&mut list, &[], &[0x01, 0x21]), 2);
+        let airbag = &list[list.len() - 2];
+        assert_eq!((airbag.response, airbag.kind), (0x601, EcuKind::Airbag));
+        assert!(airbag.name.contains("ACSM5"), "{}", airbag.name);
+        assert_eq!(list[list.len() - 1].name, "MRR");
     }
 
     /// Issue 117: "1273 DTC" said nothing; failing, confirmed, pending and

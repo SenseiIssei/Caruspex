@@ -1087,6 +1087,34 @@ pub fn find_present_ecus(
 pub fn scan_ecus(
     elm: &mut Elm327,
     ecus: &[EcuDefinition],
+    progress: Option<&mut ScanProgress<'_>>,
+    cancelled: Option<&dyn Fn() -> bool>,
+) -> Vec<UdsEcu> {
+    scan(elm, ecus, &[], progress, cancelled)
+}
+
+/// [`scan_ecus`] after [`bmw_survey`] found the units in `surveyed`: those
+/// answered seconds ago and are read without asking whether they are
+/// there. A unit of the list the survey did not hear (one without the
+/// serial number F18C keeps quiet on a functional request) is asked once,
+/// with the identification that every UDS unit answers, a refusal
+/// included. An absent unit costs one short wait instead of three (issue
+/// 117: five units of the BMW list are not on an i4). With an empty
+/// survey it is [`scan_ecus`].
+pub fn scan_ecus_after_survey(
+    elm: &mut Elm327,
+    ecus: &[EcuDefinition],
+    surveyed: &[u8],
+    progress: Option<&mut ScanProgress<'_>>,
+    cancelled: Option<&dyn Fn() -> bool>,
+) -> Vec<UdsEcu> {
+    scan(elm, ecus, surveyed, progress, cancelled)
+}
+
+fn scan(
+    elm: &mut Elm327,
+    ecus: &[EcuDefinition],
+    surveyed: &[u8],
     mut progress: Option<&mut ScanProgress<'_>>,
     cancelled: Option<&dyn Fn() -> bool>,
 ) -> Vec<UdsEcu> {
@@ -1127,8 +1155,14 @@ pub fn scan_ecus(
                 out.push(ecu);
                 continue;
             }
+            let heard =
+                u8::try_from(def.extended_address).is_ok_and(|address| surveyed.contains(&address));
             ecu.present = match &presence {
                 Some(found) => found[i],
+                None if heard => true,
+                None if !surveyed.is_empty() => {
+                    uds.exchange(&[0x22, 0xF1, 0x87], SHORT_REQUEST_MS).answered
+                }
                 None => {
                     // Some ECUs ignore 3E outside an extended session but
                     // do answer the identification.

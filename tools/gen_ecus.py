@@ -25,6 +25,14 @@ A file may have one more column at the end:
                and every car of the family gets the notice about it (see
                alarm_units() and alarm_notice() in ecu_addresses.rs)
 
+and after it, or instead of it, one more:
+
+    scan       "no" for a unit that is only named: no list asks it by
+               itself, but when the BMW survey or the full address sweep
+               finds it, it shows this name (ecu_names() in
+               ecu_addresses.rs). For units that one source saw on one car,
+               so that every other car of the family does not wait for them
+
 Lines starting with '#' are comments. Only addresses with a reliable source
 go in; say where they come from in the comment at the top of the file.
 The scan order is decided in crates/caruspex-data/src/ecu_addresses.rs from the kind, so the row
@@ -46,8 +54,10 @@ DATA = os.path.join(HERE, "data", "ecus")
 RUST_TARGET = os.path.join(HERE, "crates", "caruspex-data", "src", "generated", "ecu_rows.rs")
 
 COLUMNS = ["family", "kind", "request", "response", "bits", "name_de", "name_en", "note"]
-# The optional last column, see above.
+# The optional last columns, see above.
 ALARM = "alarm"
+SCAN = "scan"
+HEADERS = (COLUMNS, COLUMNS + [ALARM], COLUMNS + [SCAN], COLUMNS + [ALARM, SCAN])
 
 # Same keys as FAMILIES in crates/caruspex-data/src/generated/dtc_brands.rs. The test
 # checks that every family of the ECU lists is known there.
@@ -113,6 +123,10 @@ def build_row(r: dict) -> dict:
         extended_address = response & 0xFF
     if r.get(ALARM, "") not in ("", "yes"):
         raise DataError("alarm must be yes or empty")
+    if r.get(SCAN, "") not in ("", "no"):
+        raise DataError("scan must be no or empty")
+    if r.get(ALARM) and r.get(SCAN):
+        raise DataError("a unit that is only named is never asked, so it needs no alarm")
     if r.get(ALARM) and extended_address >= 0:
         # Such units share the request id, and the lookup goes by it.
         raise DataError("alarm does not work with extended addressing")
@@ -124,6 +138,7 @@ def build_row(r: dict) -> dict:
         "family": r["family"], "kind": KINDS[r["kind"]], "request": request,
         "response": response, "ext": bits == 29, "xaddr": extended_address, "de": r["name_de"],
         "en": r["name_en"], "note": r["note"], "alarm": r.get(ALARM) == "yes",
+        "named_only": r.get(SCAN) == "no",
     }
 
 
@@ -143,8 +158,8 @@ def load_rows() -> list[dict]:
                     continue
                 cells = [c.strip() for c in raw]
                 if not columns:
-                    if cells not in (COLUMNS, COLUMNS + [ALARM]):
-                        raise DataError(f"{name}: header must be {','.join(COLUMNS)}, with or without {ALARM}")
+                    if cells not in HEADERS:
+                        raise DataError(f"{name}: header must be {','.join(COLUMNS)}, then {ALARM} and {SCAN} if needed")
                     columns = cells
                     continue
                 where = f"{name}:{lineno}"
@@ -196,6 +211,13 @@ def write_rust(rows: list[dict], families: list[str]) -> None:
         "pub static ALARM_UNITS: &[(&str, u32)] = &[",
     ]
     lines += [f"    ({rust(r['family'])}, 0x{r['request']:X})," for r in rows if r["alarm"]]
+    lines += [
+        "];",
+        "",
+        "/// The units whose `scan` column says no: family and response id.",
+        "pub static NAMED_ONLY: &[(&str, u32)] = &[",
+    ]
+    lines += [f"    ({rust(r['family'])}, 0x{r['response']:X})," for r in rows if r["named_only"]]
     lines += ["];", ""]
     os.makedirs(os.path.dirname(RUST_TARGET), exist_ok=True)
     io.open(RUST_TARGET, "w", encoding="utf-8", newline="\n").write("\n".join(lines))

@@ -20,18 +20,47 @@
 #   cell voltages, charge port, mains phases, front axle torque, motor. The i3 files of OVMS list
 #   the same addresses but come from a GPL-3.0 project by their own README, so
 #   they are not a source here.
-family,kind,request,response,bits,name_de,name_en,note
-BMW,engine,6F1,612,ext,Motorsteuerung (DME),Engine control (DME),address 12; OBDb; evDash
-BMW,gearbox,6F1,618,ext,Automatikgetriebe (EGS),Automatic gearbox (EGS),address 18; OBDb
-BMW,brakes,6F1,629,ext,Fahrdynamik und ABS (DSC),Stability control and ABS (DSC),address 29; OBDb
-BMW,steering,6F1,630,ext,Elektrische Lenkung (EPS),Electric power steering (EPS),address 30; OBDb
-BMW,body,6F1,640,ext,Karosserieelektronik (FEM/BDC),Body electronics (FEM/BDC),address 40; OBDb
-BMW,instruments,6F1,660,ext,Kombiinstrument (KOMBI),Instrument cluster (KOMBI),address 60; OBDb; evDash
-BMW,climate,6F1,678,ext,Klimaautomatik (IHKA),Climate control (IHKA),address 78; OBDb; evDash
-BMW,infotainment,6F1,663,ext,Head Unit (NBT/CIC),Head unit (NBT/CIC),address 63; OBDb
-BMW,body,6F1,656,ext,Dachfunktionszentrum (FZD),Roof function centre (FZD),address 56; OBDb
-BMW,battery,6F1,607,ext,Hochvoltbatterie (SME),High voltage battery (SME),"address 07; electric and plug-in models, Mini too; OBDb 2012 to 2026"
-BMW,charger,6F1,614,ext,Ladesteuerung (LIM),Charge control (LIM),"address 14; electric and plug-in models, Mini too; OBDb 2015 to 2023"
-BMW,charger,6F1,615,ext,Ladegerät (KLE),Charger (KLE),address 15; i3 and Mini Cooper SE; OBDb 2015 to 2023
-BMW,hybrid,6F1,61A,ext,Antriebsmotor (EME),Drive motor (EME),address 1A; i3 and Mini Cooper SE; OBDb 2015 to 2023
-BMW,gearbox,6F1,619,ext,Allradsteuerung,All-wheel drive control,address 19; OBDb 2017 to 2026
+# Added 2026-12-17 from a user's measurement on one car, Caruspex issue 117:
+#   the SVT of a BMW i4 G26, read with E-Sys, gives the address and the
+#   short name of all 28 units of that car. Taken are only the address and the
+#   short name; ACSM5 is named the airbag unit by the reporter. The 19 units
+#   the list did not have are only named (scan no): the BMW survey over ENET
+#   and the full address sweep find them, but no list asks them by itself,
+#   so other BMWs do not wait for units they may not have. The SVT names of
+#   units already in the list are in their note.
+#   10, 14, 67 and 6F have no CAFD in that SVT: a coding read finds nothing
+#   there, by design.
+family,kind,request,response,bits,name_de,name_en,note,scan
+BMW,engine,6F1,612,ext,Motorsteuerung (DME),Engine control (DME),address 12; OBDb; evDash,
+BMW,gearbox,6F1,618,ext,Automatikgetriebe (EGS),Automatic gearbox (EGS),address 18; OBDb,
+BMW,brakes,6F1,629,ext,Fahrdynamik und ABS (DSC),Stability control and ABS (DSC),address 29; OBDb; i4 G26 SVT: DSC_BRS_IB (issue 117),
+BMW,steering,6F1,630,ext,Elektrische Lenkung (EPS),Electric power steering (EPS),address 30; OBDb; i4 G26 SVT: EPS4 (issue 117),
+BMW,body,6F1,640,ext,Karosserieelektronik (FEM/BDC),Body electronics (FEM/BDC),address 40; OBDb; i4 G26 SVT: BDC_BODY3 (issue 117),
+BMW,instruments,6F1,660,ext,Kombiinstrument (KOMBI),Instrument cluster (KOMBI),address 60; OBDb; evDash; i4 G26 SVT: DKOMBI8 (issue 117),
+BMW,climate,6F1,678,ext,Klimaautomatik (IHKA),Climate control (IHKA),address 78; OBDb; evDash; i4 G26 SVT: IHKA5 (issue 117),
+BMW,infotainment,6F1,663,ext,Head Unit (NBT/CIC),Head unit (NBT/CIC),address 63; OBDb; i4 G26 SVT: HU_MGU2 (issue 117),
+BMW,body,6F1,656,ext,Dachfunktionszentrum (FZD),Roof function centre (FZD),address 56; OBDb; i4 G26 SVT: FZD2 (issue 117),
+BMW,battery,6F1,607,ext,Hochvoltbatterie (SME),High voltage battery (SME),"address 07; electric and plug-in models, Mini too; OBDb 2012 to 2026; i4 G26 SVT: HVS2 (issue 117)",
+BMW,charger,6F1,614,ext,Ladesteuerung (LIM),Charge control (LIM),"address 14; electric and plug-in models, Mini too; OBDb 2015 to 2023; i4 G26 SVT: TEE2, no CAFD (issue 117)",
+BMW,charger,6F1,615,ext,Ladegerät (KLE),Charger (KLE),address 15; i3 and Mini Cooper SE; OBDb 2015 to 2023,
+BMW,hybrid,6F1,61A,ext,Antriebsmotor (EME),Drive motor (EME),address 1A; i3 and Mini Cooper SE; OBDb 2015 to 2023,
+BMW,gearbox,6F1,619,ext,Allradsteuerung,All-wheel drive control,address 19; OBDb 2017 to 2026,
+BMW,airbag,6F1,601,ext,Airbag (ACSM5),Airbag (ACSM5),address 01; i4 G26 SVT (issue 117; one car),no
+BMW,other,6F1,606,ext,ICAM4,ICAM4,address 06; i4 G26 SVT (issue 117; one car),no
+BMW,other,6F1,608,ext,SRR,SRR,address 08; i4 G26 SVT (issue 117; one car),no
+BMW,other,6F1,60D,ext,HKFM2,HKFM2,address 0D; i4 G26 SVT (issue 117; one car),no
+BMW,other,6F1,610,ext,BDC_GW3,BDC_GW3,address 10; i4 G26 SVT (issue 117; one car); no CAFD,no
+BMW,other,6F1,621,ext,MRR,MRR,address 21; i4 G26 SVT (issue 117; one car),no
+BMW,other,6F1,62A,ext,SRR,SRR,address 2A; i4 G26 SVT (issue 117; one car),no
+BMW,other,6F1,62C,ext,USS,USS,address 2C; i4 G26 SVT (issue 117; one car),no
+BMW,other,6F1,637,ext,RAM,RAM,address 37; i4 G26 SVT (issue 117; one car),no
+BMW,other,6F1,639,ext,DSC_VIP_IB4,DSC_VIP_IB4,address 39; i4 G26 SVT (issue 117; one car),no
+BMW,other,6F1,63A,ext,CCU2,CCU2,address 3A; i4 G26 SVT (issue 117; one car),no
+BMW,other,6F1,643,ext,FLM2,FLM2,address 43; i4 G26 SVT (issue 117; one car),no
+BMW,other,6F1,644,ext,FLM2,FLM2,address 44; i4 G26 SVT (issue 117; one car),no
+BMW,other,6F1,65D,ext,KAFAS4,KAFAS4,address 5D; i4 G26 SVT (issue 117; one car),no
+BMW,other,6F1,65E,ext,GWS4,GWS4,address 5E; i4 G26 SVT (issue 117; one car),no
+BMW,other,6F1,661,ext,WAVE,WAVE,address 61; i4 G26 SVT (issue 117; one car),no
+BMW,other,6F1,667,ext,ZBE4,ZBE4,address 67; i4 G26 SVT (issue 117; one car); no CAFD,no
+BMW,other,6F1,66F,ext,TEE2,TEE2,address 6F; i4 G26 SVT (issue 117; one car); no CAFD,no
+BMW,other,6F1,676,ext,VDP,VDP,address 76; i4 G26 SVT (issue 117; one car),no
