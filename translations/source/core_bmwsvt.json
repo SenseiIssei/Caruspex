@@ -1,0 +1,87 @@
+[
+ {
+  "id": "c-bmwsvt-1",
+  "de": "Airbag (ACSM5)",
+  "en": "Airbag (ACSM5)"
+ },
+ {
+  "id": "c-bmwsvt-2",
+  "de": "BDC_GW3",
+  "en": "BDC_GW3"
+ },
+ {
+  "id": "c-bmwsvt-3",
+  "de": "CCU2",
+  "en": "CCU2"
+ },
+ {
+  "id": "c-bmwsvt-4",
+  "de": "DSC_VIP_IB4",
+  "en": "DSC_VIP_IB4"
+ },
+ {
+  "id": "c-bmwsvt-5",
+  "de": "FLM2",
+  "en": "FLM2"
+ },
+ {
+  "id": "c-bmwsvt-6",
+  "de": "GWS4",
+  "en": "GWS4"
+ },
+ {
+  "id": "c-bmwsvt-7",
+  "de": "HKFM2",
+  "en": "HKFM2"
+ },
+ {
+  "id": "c-bmwsvt-8",
+  "de": "ICAM4",
+  "en": "ICAM4"
+ },
+ {
+  "id": "c-bmwsvt-9",
+  "de": "KAFAS4",
+  "en": "KAFAS4"
+ },
+ {
+  "id": "c-bmwsvt-10",
+  "de": "MRR",
+  "en": "MRR"
+ },
+ {
+  "id": "c-bmwsvt-11",
+  "de": "RAM",
+  "en": "RAM"
+ },
+ {
+  "id": "c-bmwsvt-12",
+  "de": "SRR",
+  "en": "SRR"
+ },
+ {
+  "id": "c-bmwsvt-13",
+  "de": "TEE2",
+  "en": "TEE2"
+ },
+ {
+  "id": "c-bmwsvt-14",
+  "de": "USS",
+  "en": "USS"
+ },
+ {
+  "id": "c-bmwsvt-15",
+  "de": "VDP",
+  "en": "VDP"
+ },
+ {
+  "id": "c-bmwsvt-16",
+  "de": "WAVE",
+  "en": "WAVE"
+ },
+ {
+  "id": "c-bmwsvt-17",
+  "de": "ZBE4",
+  "en": "ZBE4"
+ }
+]

@@ -37,7 +37,8 @@ pub use obd2::{
 };
 pub use uds::{
     ExtendedReply, Uds, UdsDtc, UdsEcu, UdsEcuInfo, UdsRefusal, bmw_survey, decode_uds_dtc,
-    extended_request, find_present_ecus, scan_ecus, session_request_allowed, uds_refusal_text,
+    extended_request, find_present_ecus, scan_ecus, scan_ecus_after_survey,
+    session_request_allowed, uds_refusal_text,
 };
 pub use vag_kline::{KLINE_BAUDS, VagDiagnosis, VagKLine};
 pub use vag_tp20::VagTp20;

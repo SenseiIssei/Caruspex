@@ -8,7 +8,7 @@
 
 use caruspex_i18n::{Text, l};
 
-use crate::generated::ecu_rows::{ALARM_UNITS, ECU_ROWS};
+use crate::generated::ecu_rows::{ALARM_UNITS, ECU_ROWS, NAMED_ONLY};
 
 /// The order of the variants is the scan order: engine, gearbox, brakes,
 /// airbag, steering, instruments, gateway, then the rest.
@@ -146,12 +146,25 @@ pub(crate) fn ecu_kind_name(kind: EcuKind) -> &'static str {
 /// `crate::dtc`), in a sensible scan order: engine first, then the
 /// safety relevant ones. Empty if the family has no list.
 pub fn ecu_definitions(family: &str) -> Vec<EcuDefinition> {
+    rows(family, false)
+}
+
+/// Every unit known for a family by name, in the order of
+/// [`ecu_definitions`]: the ones a scan asks and the ones that are only
+/// named (the `scan` column in data/ecus says no), which a scan shows by
+/// this name when a survey or the address sweep finds them.
+pub fn ecu_names(family: &str) -> Vec<EcuDefinition> {
+    rows(family, true)
+}
+
+fn rows(family: &str, named_only_too: bool) -> Vec<EcuDefinition> {
     if family.is_empty() {
         return Vec::new();
     }
     let mut out: Vec<EcuDefinition> = ECU_ROWS
         .iter()
         .filter(|row| row.family == family)
+        .filter(|row| named_only_too || !NAMED_ONLY.contains(&(row.family, row.response)))
         .map(from_row)
         .collect();
     // Stable, so that two units of the same kind keep their CSV order.
@@ -269,11 +282,17 @@ pub fn generic_ecu_sweep() -> Vec<EcuDefinition> {
 /// than the list, finds units the list does not know.
 pub fn bmw_address_sweep() -> Vec<EcuDefinition> {
     let known = ecu_definitions("BMW");
+    let named = ecu_names("BMW");
     let mut out = Vec::new();
-    // Known units first, in their scan order, then every other address.
+    // Known units first, in their scan order, then every other address,
+    // by its name where one is known.
     out.extend(known.iter().cloned());
     for address in 0x00..=0x7Fi32 {
         if known.iter().any(|d| d.extended_address == address) {
+            continue;
+        }
+        if let Some(unit) = named.iter().find(|d| d.extended_address == address) {
+            out.push(unit.clone());
             continue;
         }
         out.push(EcuDefinition {
@@ -377,6 +396,43 @@ mod tests {
         engine.truncate(1);
         assert!(leave_out_alarm_units(&mut engine, "MG").is_empty());
         assert_eq!(engine.len(), 1);
+    }
+
+    /// Issue 117: the units of the i4's SVT that the list did not have are
+    /// only named. No scan list asks them, the survey and the sweep show
+    /// them by name. Addresses only, the names follow the language.
+    #[test]
+    fn units_that_are_only_named_are_not_asked_but_named() {
+        let address = |d: &EcuDefinition| d.extended_address;
+        let asked: Vec<i32> = ecu_definitions("BMW").iter().map(address).collect();
+        let named: Vec<i32> = ecu_names("BMW").iter().map(address).collect();
+        assert_eq!(named.len(), asked.len() + 19);
+        for only_named in [0x01, 0x06, 0x10, 0x21, 0x67, 0x6F, 0x76] {
+            assert!(!asked.contains(&only_named), "{only_named:02X} asked");
+            assert!(named.contains(&only_named), "{only_named:02X} not named");
+        }
+        assert!(asked.iter().all(|a| named.contains(a)));
+        assert_eq!(ecu_scan_list("BMW").len(), asked.len());
+        // The sweep: the asked units first, then every other address, the
+        // named ones with their kind.
+        let sweep = bmw_address_sweep();
+        assert_eq!(sweep.len(), 0x80);
+        assert_eq!(
+            &sweep.iter().map(address).collect::<Vec<_>>()[..asked.len()],
+            &asked[..]
+        );
+        let airbag = sweep.iter().find(|d| d.extended_address == 0x01).unwrap();
+        assert_eq!(airbag.kind, EcuKind::Airbag);
+        // Only BMW has such units so far.
+        for family in ecu_families() {
+            if family != "BMW" {
+                assert_eq!(
+                    ecu_names(&family).len(),
+                    ecu_definitions(&family).len(),
+                    "{family}"
+                );
+            }
+        }
     }
 
     #[test]
