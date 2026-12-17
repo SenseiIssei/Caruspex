@@ -628,12 +628,24 @@ pub(crate) fn area_for_ecu_address(address: i32) -> FaultArea {
     }
 }
 
+/// Offset of the 18xxx block (P1xxx codes). The VAG numbers there are not the
+/// EOBD digits plus 0x4000: 18010 is P1602 and 18034 is P1626, both 16408
+/// lower. Verified against Ross-Tech and the VW workshop tables:
+/// 18008/P1600, 18010/P1602, 18011/P1603, 18030/P1622, 18033/P1625,
+/// 18034/P1626, 18038/P1630.
+const P1XXX_OFFSET: i32 = 16408;
+
 /// Conversion to the P-code, empty if the number is too small for that.
 pub(crate) fn vag_code_to_p_code(vag_code: i32) -> String {
-    if vag_code < P_CODE_OFFSET {
+    let offset = if (18000..=18999).contains(&vag_code) {
+        P1XXX_OFFSET
+    } else {
+        P_CODE_OFFSET
+    };
+    if vag_code < offset {
         return String::new();
     }
-    let digits = vag_code - P_CODE_OFFSET;
+    let digits = vag_code - offset;
     if !(0..=9999).contains(&digits) {
         return String::new();
     }
@@ -703,6 +715,16 @@ mod tests {
         // Below that there is no P-code.
         assert!(vag_code_to_p_code(561).is_empty());
         assert!(vag_code_to_p_code(0).is_empty());
+
+        // The 18xxx block is numbered differently: 18010 is P1602, not
+        // P1626 (Ross-Tech: 18010/P1602 "Power Supply Terminal 30").
+        assert_eq!(vag_code_to_p_code(18008), "P1600");
+        assert_eq!(vag_code_to_p_code(18010), "P1602");
+        assert_eq!(vag_code_to_p_code(18011), "P1603");
+        assert_eq!(vag_code_to_p_code(18030), "P1622");
+        assert_eq!(vag_code_to_p_code(18033), "P1625");
+        assert_eq!(vag_code_to_p_code(18034), "P1626");
+        assert_eq!(vag_code_to_p_code(18038), "P1630");
 
         assert!(describe_vag_fault(16486, -1).contains("Luftmassenmesser"));
         assert!(describe_vag_fault(522, -1).contains("Kühlmitteltemperaturgeber"));
