@@ -10,7 +10,10 @@ use caruspex_link::KLineStream;
 use caruspex_link::timing::sleep_ms;
 use caruspex_net::{KLineKind, Tp20, open_j2534_kline};
 use caruspex_protocols::kwp1281::{ecu_name, known_ecus};
-use caruspex_protocols::{Ecu, KLineProtocol, MeasuringValue, VagDiagnosis, VagKLine, VagTp20};
+use caruspex_protocols::{
+    Ecu, KLineProtocol, MeasuringValue, SCAN_SECOND_ROUND, SCAN_SECOND_ROUND_BAUD, VagDiagnosis,
+    VagKLine, VagTp20,
+};
 use serde_json::json;
 
 use super::{J2534_DEVICE_PREFIX, TP20_DEVICE, Worker};
@@ -295,138 +298,7 @@ impl Worker {
                 return;
             }
         };
-
-        let list = known_ecus();
-        let total = list.len();
-        self.emit("scan_started", json!({ "total": total }));
-        self.busy(true);
-
-        let mut present = 0i32;
-        let mut with_faults = 0i32;
-        for (i, &ecu) in list.iter().enumerate() {
-            if self.cancelled() {
-                break;
-            }
-            let index = i + 1;
-            let mut row = EcuScanRow {
-                address: i32::from(ecu.address()),
-                name: ecu_name(ecu).to_string(),
-                ..EcuScanRow::default()
-            };
-            self.emit(
-                "scan_progress",
-                json!({
-                    "ecuName": row.name,
-                    "index": index,
-                    "total": total,
-                    "address": row.address,
-                }),
-            );
-
-            if probe.connect(ecu).is_err() {
-                row.present = false;
-                row.note = w(
-                    "meldet sich nicht, vermutlich nicht verbaut",
-                    "does not respond, probably not fitted",
-                );
-                self.emit("scan_ecu_result", json!({ "row": row }));
-                continue;
-            }
-
-            row.present = true;
-            present += 1;
-            let identification: Vec<String> = probe
-                .identification()
-                .iter()
-                .map(|l| l.trim().to_string())
-                .collect();
-            row.identification = format!(
-                "[{}]  {}",
-                probe.protocol_name(),
-                identification.join("  |  ")
-            );
-
-            match probe.read_faults() {
-                Ok(faults) => {
-                    for f in &faults {
-                        row.faults.push(FaultRow {
-                            code: format!("{:05}", f.code),
-                            kind: if f.sporadic {
-                                w("sporadisch", "intermittent")
-                            } else {
-                                w("gespeichert", "stored")
-                            },
-                            text: f.text.clone(),
-                            throttle_related: false,
-                            stored: !f.sporadic,
-                            permanent: false,
-                            ecu: String::new(),
-                        });
-                    }
-                    if !row.faults.is_empty() {
-                        with_faults += 1;
-                    }
-                    row.note = if row.faults.is_empty() {
-                        w("kein Eintrag", "no entries")
-                    } else {
-                        args(&w("%1 Einträge", "%1 entries"), &[&row.faults.len()])
-                    };
-
-                    // Persistent clear: read back after every attempt. Some
-                    // control units only accept the clear command on the
-                    // second try.
-                    if clear_attempts > 0 && !faults.is_empty() {
-                        let mut cleared = false;
-                        let mut attempt = 1;
-                        while attempt <= clear_attempts && !cleared {
-                            self.emit(
-                                "clear_progress",
-                                json!({ "line": args(&w("%1: lösche, Versuch %2 von %3", "%1: clearing, attempt %2 of %3"), &[&row.name, &attempt, &clear_attempts]) }),
-                            );
-                            if let Err(error) = probe.clear_faults() {
-                                self.emit(
-                                    "clear_progress",
-                                    json!({ "line": args(&w("   abgelehnt: %1", "   rejected: %1"), &[&error]) }),
-                                );
-                                sleep_ms(300);
-                                attempt += 1;
-                                continue;
-                            }
-                            sleep_ms(400);
-                            if probe.read_faults().is_ok_and(|rest| rest.is_empty()) {
-                                cleared = true;
-                            }
-                            attempt += 1;
-                        }
-                        if cleared {
-                            row.faults.clear();
-                            row.note = w("gelöscht", "cleared");
-                            with_faults -= 1;
-                            self.emit(
-                                "clear_progress",
-                                json!({ "line": args(&w("   %1: leer", "   %1: empty"), &[&row.name]) }),
-                            );
-                        } else {
-                            row.note = args(
-                                &w(
-                                    "%1 Einträge, Löschen ohne Wirkung",
-                                    "%1 entries, clearing had no effect",
-                                ),
-                                &[&row.faults.len()],
-                            );
-                            self.emit(
-                                "clear_progress",
-                                json!({ "line": args(&w("   %1: bleibt bestehen, die Ursache ist noch da", "   %1: remains, the cause is still present"), &[&row.name]) }),
-                            );
-                        }
-                    }
-                }
-                Err(error) => row.note = error,
-            }
-            probe.disconnect();
-            self.emit("scan_ecu_result", json!({ "row": row }));
-        }
-
+        let (present, with_faults) = self.scan_vag_units(probe.as_mut(), clear_attempts);
         drop(probe);
         self.kkl_on_can = false;
         self.busy(false);
@@ -434,6 +306,192 @@ impl Worker {
             "scan_finished",
             json!({ "present": present, "withFaults": with_faults, "cancelled": self.cancelled() }),
         );
+    }
+
+    /// The search of [`Self::scan_all_ecus`] on an open way to the car:
+    /// every known unit, then a second round for an engine or ABS that
+    /// stayed silent (issue 133), on the K-line only and only when some unit
+    /// answered at all. Returns how many units answered and how many of
+    /// them keep entries in their memory.
+    ///
+    /// The second round makes the scan longer: `scan_progress` then counts
+    /// on past the first total, with `again` set, and the unit's row comes
+    /// a second time in `scan_ecu_result`, to replace the first one.
+    pub(super) fn scan_vag_units(
+        &mut self,
+        probe: &mut dyn VagDiagnosis,
+        clear_attempts: i32,
+    ) -> (i32, i32) {
+        let list = known_ecus();
+        let total = list.len();
+        self.emit("scan_started", json!({ "total": total }));
+        self.busy(true);
+
+        let mut present = 0i32;
+        let mut with_faults = 0i32;
+        // At most the two units of SCAN_SECOND_ROUND.
+        let mut silent: Vec<Ecu> = Vec::new();
+        for (i, &ecu) in list.iter().enumerate() {
+            if self.cancelled() {
+                break;
+            }
+            match self.scan_vag_unit(probe, ecu, (i + 1, total), false, clear_attempts) {
+                Some(faulty) => {
+                    present += 1;
+                    with_faults += i32::from(faulty);
+                }
+                None if SCAN_SECOND_ROUND.contains(&ecu.address()) => silent.push(ecu),
+                None => {}
+            }
+        }
+        // With the ignition off or a wrong cable a second round would only
+        // cost time. By now the unit has rested while the others were asked.
+        // Over TP 2.0 there is no baud rate to change, so no second round.
+        if present == 0 || self.cancelled() {
+            return (present, with_faults);
+        }
+        silent.retain(|&ecu| probe.try_first_at(ecu, SCAN_SECOND_ROUND_BAUD));
+        let longer = total + silent.len();
+        for (i, &ecu) in silent.iter().enumerate() {
+            if self.cancelled() {
+                break;
+            }
+            if let Some(faulty) =
+                self.scan_vag_unit(probe, ecu, (total + i + 1, longer), true, clear_attempts)
+            {
+                present += 1;
+                with_faults += i32::from(faulty);
+            }
+        }
+        (present, with_faults)
+    }
+
+    /// Wakes one unit of the search, reads it, clears it if asked and
+    /// reports its row. None if it did not answer, otherwise whether it
+    /// still keeps entries.
+    fn scan_vag_unit(
+        &mut self,
+        probe: &mut dyn VagDiagnosis,
+        ecu: Ecu,
+        (index, total): (usize, usize),
+        again: bool,
+        clear_attempts: i32,
+    ) -> Option<bool> {
+        let mut row = EcuScanRow {
+            address: i32::from(ecu.address()),
+            name: ecu_name(ecu).to_string(),
+            ..EcuScanRow::default()
+        };
+        self.emit(
+            "scan_progress",
+            json!({
+                "ecuName": row.name,
+                "index": index,
+                "total": total,
+                "address": row.address,
+                "again": again,
+            }),
+        );
+
+        if probe.connect(ecu).is_err() {
+            row.present = false;
+            row.note = w(
+                "meldet sich nicht, vermutlich nicht verbaut",
+                "does not respond, probably not fitted",
+            );
+            self.emit("scan_ecu_result", json!({ "row": row }));
+            return None;
+        }
+
+        row.present = true;
+        let identification: Vec<String> = probe
+            .identification()
+            .iter()
+            .map(|l| l.trim().to_string())
+            .collect();
+        row.identification = format!(
+            "[{}]  {}",
+            probe.protocol_name(),
+            identification.join("  |  ")
+        );
+
+        match probe.read_faults() {
+            Ok(faults) => {
+                for f in &faults {
+                    row.faults.push(FaultRow {
+                        code: format!("{:05}", f.code),
+                        kind: if f.sporadic {
+                            w("sporadisch", "intermittent")
+                        } else {
+                            w("gespeichert", "stored")
+                        },
+                        text: f.text.clone(),
+                        throttle_related: false,
+                        stored: !f.sporadic,
+                        permanent: false,
+                        ecu: String::new(),
+                    });
+                }
+                row.note = if row.faults.is_empty() {
+                    w("kein Eintrag", "no entries")
+                } else {
+                    args(&w("%1 Einträge", "%1 entries"), &[&row.faults.len()])
+                };
+
+                // Persistent clear: read back after every attempt. Some
+                // control units only accept the clear command on the second
+                // try.
+                if clear_attempts > 0 && !faults.is_empty() {
+                    let mut cleared = false;
+                    let mut attempt = 1;
+                    while attempt <= clear_attempts && !cleared {
+                        self.emit(
+                            "clear_progress",
+                            json!({ "line": args(&w("%1: lösche, Versuch %2 von %3", "%1: clearing, attempt %2 of %3"), &[&row.name, &attempt, &clear_attempts]) }),
+                        );
+                        if let Err(error) = probe.clear_faults() {
+                            self.emit(
+                                "clear_progress",
+                                json!({ "line": args(&w("   abgelehnt: %1", "   rejected: %1"), &[&error]) }),
+                            );
+                            sleep_ms(300);
+                            attempt += 1;
+                            continue;
+                        }
+                        sleep_ms(400);
+                        if probe.read_faults().is_ok_and(|rest| rest.is_empty()) {
+                            cleared = true;
+                        }
+                        attempt += 1;
+                    }
+                    if cleared {
+                        row.faults.clear();
+                        row.note = w("gelöscht", "cleared");
+                        self.emit(
+                            "clear_progress",
+                            json!({ "line": args(&w("   %1: leer", "   %1: empty"), &[&row.name]) }),
+                        );
+                    } else {
+                        row.note = args(
+                            &w(
+                                "%1 Einträge, Löschen ohne Wirkung",
+                                "%1 entries, clearing had no effect",
+                            ),
+                            &[&row.faults.len()],
+                        );
+                        self.emit(
+                            "clear_progress",
+                            json!({ "line": args(&w("   %1: bleibt bestehen, die Ursache ist noch da", "   %1: remains, the cause is still present"), &[&row.name]) }),
+                        );
+                    }
+                }
+            }
+            Err(error) => row.note = error,
+        }
+        probe.disconnect();
+        let faulty = !row.faults.is_empty();
+        self.emit("scan_ecu_result", json!({ "row": row }));
+        Some(faulty)
     }
 
     pub(super) fn read_adaptation_channel(&mut self, channel: i32) {

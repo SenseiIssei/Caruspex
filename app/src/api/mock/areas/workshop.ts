@@ -1303,7 +1303,8 @@ async function scanAllEcus(device: string, clearAttempts: number): Promise<void>
     ++index;
     const name = kklEcuName(address);
     const row: EcuScanRow = { address, name, present: false, identification: "", faults: [], note: "" };
-    emit("scan_progress", { ecuName: name, index, total, address });
+    // The simulated car answers at the first wake-up, so no second round.
+    emit("scan_progress", { ecuName: name, index, total, address, again: false });
     const unit = klineCar.get(address);
     if (!unit) {
       // The wake-up address plus the wait for a sync byte that never comes.
