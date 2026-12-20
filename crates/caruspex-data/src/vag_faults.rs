@@ -1,9 +1,9 @@
 //! VAG fault numbers in plain text.
 //!
 //! The manufacturer-specific diagnostics deliver five-digit numbers instead of
-//! P-codes. From 16384 upwards these are converted EOBD codes: the number minus
-//! 16384 gives the digits of the P-code. That way the existing fault database
-//! can be reused. Below that lie the old VAG-specific numbers.
+//! P-codes. From 16384 upwards these are converted EOBD codes, see
+//! `vag_code_to_p_code`. That way the existing fault database can be reused.
+//! Below that lie the old VAG-specific numbers.
 //!
 //! Important: these old numbers are defined per control unit. 01276 means
 //! "brake light switch" in the engine control unit, but "hydraulic pump" in
@@ -628,28 +628,23 @@ pub(crate) fn area_for_ecu_address(address: i32) -> FaultArea {
     }
 }
 
-/// Offset of the 18xxx block (P1xxx codes). The VAG numbers there are not the
-/// EOBD digits plus 0x4000: 18010 is P1602 and 18034 is P1626, both 16408
-/// lower. Verified against Ross-Tech and the VW workshop tables:
-/// 18008/P1600, 18010/P1602, 18011/P1603, 18030/P1622, 18033/P1625,
-/// 18034/P1626, 18038/P1630.
-const P1XXX_OFFSET: i32 = 16408;
-
-/// Conversion to the P-code, empty if the number is too small for that.
+/// Conversion to the P-code, empty if the number is not a converted one.
+///
+/// The number is 16384 plus a block of 1024 per first digit of the P-code,
+/// plus the last three digits as a decimal number (0 to 999). So P0102 is
+/// 16384 + 102 = 16486, and the P1xxx codes start at 16384 + 1024 = 17408:
+/// 17747 is P1339, 18010 is P1602. The last 24 numbers of each block
+/// (1000 to 1023) are not used.
 pub(crate) fn vag_code_to_p_code(vag_code: i32) -> String {
-    let offset = if (18000..=18999).contains(&vag_code) {
-        P1XXX_OFFSET
-    } else {
-        P_CODE_OFFSET
-    };
-    if vag_code < offset {
+    let value = i64::from(vag_code) - i64::from(P_CODE_OFFSET);
+    if !(0..4 * 1024).contains(&value) {
         return String::new();
     }
-    let digits = vag_code - offset;
-    if !(0..=9999).contains(&digits) {
+    let (first, rest) = (value / 1024, value % 1024);
+    if rest > 999 {
         return String::new();
     }
-    format!("P{digits:04}")
+    format!("P{first}{rest:03}")
 }
 
 /// Plain text for a VAG fault number. `ecu_address` is the address of the
@@ -711,13 +706,21 @@ mod tests {
         // From 16384 upwards these are converted EOBD codes.
         assert_eq!(vag_code_to_p_code(16486), "P0102");
         assert_eq!(vag_code_to_p_code(16384), "P0000");
-        assert_eq!(vag_code_to_p_code(17747), "P1363");
+        // The P1xxx block starts at 17408, 24 above 16384 + 1000.
+        assert_eq!(vag_code_to_p_code(17408), "P1000");
+        assert_eq!(vag_code_to_p_code(17544), "P1136");
+        assert_eq!(vag_code_to_p_code(17747), "P1339");
+        assert_eq!(vag_code_to_p_code(17965), "P1557");
+        assert_eq!(vag_code_to_p_code(17978), "P1570");
+        // The numbers between two blocks are not P-codes.
+        assert!(vag_code_to_p_code(17384).is_empty());
+        assert!(vag_code_to_p_code(17407).is_empty());
+        assert_eq!(vag_code_to_p_code(16383 + 1000), "P0999");
         // Below that there is no P-code.
         assert!(vag_code_to_p_code(561).is_empty());
         assert!(vag_code_to_p_code(0).is_empty());
 
-        // The 18xxx block is numbered differently: 18010 is P1602, not
-        // P1626 (Ross-Tech: 18010/P1602 "Power Supply Terminal 30").
+        // 18010 is P1602, not P1626.
         assert_eq!(vag_code_to_p_code(18008), "P1600");
         assert_eq!(vag_code_to_p_code(18010), "P1602");
         assert_eq!(vag_code_to_p_code(18011), "P1603");
