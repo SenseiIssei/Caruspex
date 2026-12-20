@@ -112,6 +112,52 @@ fn several_requests_in_a_row_keep_the_rhythm() {
     }
 }
 
+/// Issue 132: a group with 0x00 bytes (the second one of a session on an
+/// ME7.5 at idle) failed with "Echo mismatch: expected FF, got 00" when the
+/// serial port handed over one more 0x00 in front of the echo. Every group
+/// of the session reads, with the right values.
+#[test]
+fn a_stray_zero_before_the_echo_does_not_end_the_session() {
+    let _lang = german();
+    let mut ecu = FakeEcu::default();
+    ecu.stray_zero_after_zero = true;
+    assert!(ecu.group_payload.contains(&0x00));
+    let mut protocol = connected(ecu);
+    for group in [2u8, 3, 4] {
+        let values = protocol.read_group(group).expect("values");
+        approx(values[0].value, 0.2 * 64.0 * 100.0);
+        assert_eq!(protocol.stream().last_group_requested, i32::from(group));
+    }
+    assert!(protocol.read_faults().is_ok());
+}
+
+/// The stray byte is only skipped when the echo follows it: 00 and then
+/// another wrong byte is still a wrong echo.
+#[test]
+fn a_wrong_echo_still_counts_as_wrong() {
+    struct Scripted(std::collections::VecDeque<u8>);
+    impl ByteStream for Scripted {
+        fn slow_init(&mut self, _address: u8) -> bool {
+            true
+        }
+        fn read_byte(&mut self, _timeout_ms: u64) -> Option<u8> {
+            self.0.pop_front()
+        }
+        fn write_byte(&mut self, _value: u8) -> bool {
+            true
+        }
+        fn echoes_own_bytes(&self) -> bool {
+            true
+        }
+    }
+    let _lang = german();
+    // Sync, key bytes 01 8A; the echo of the reply 75 comes as 00 and 00.
+    let line = Scripted([0x55, 0x01, 0x8A, 0x00, 0x00].into());
+    let mut protocol = Kwp1281::new(line, None);
+    let error = protocol.connect(Ecu::Engine).expect_err("wrong echo");
+    assert!(error.contains("Echo passt nicht"), "{error}");
+}
+
 #[test]
 fn disconnecting_signs_off_from_the_control_unit() {
     let _lang = german();
