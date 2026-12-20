@@ -124,6 +124,19 @@ impl<S: ByteStream> VagKLine<S> {
         self.bauds.get(&ecu.address()).copied()
     }
 
+    /// Wakes `ecu` at `baud` first next time, as if it had answered there
+    /// before. For the second round of a scan (issue 133): a unit that
+    /// stayed silent says nothing about its rate, and the units that need
+    /// a second try so far (ME7 engine and MK60 ABS of the Audi TT 8N) talk
+    /// at 10400. A garbled answer still leads to the other rate. False
+    /// without the baud fallback, where the caller picks the rate.
+    pub fn try_first_at(&mut self, ecu: Ecu, baud: u32) -> bool {
+        if self.baud_fallback {
+            self.bauds.insert(ecu.address(), baud);
+        }
+        self.baud_fallback
+    }
+
     /// The baud rate to try first for `ecu` and the one after it: the rate
     /// it answered at before, otherwise the usual one for its address.
     fn bauds_for(&self, ecu: Ecu, plain_cable: bool) -> (u32, u32) {

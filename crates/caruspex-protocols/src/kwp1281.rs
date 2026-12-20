@@ -246,6 +246,26 @@ impl<S: ByteStream> Kwp1281<S> {
                 )
             ));
         };
+        // Issue 132 (ME7.5 on a KKL cable under Linux): after a 0x00 from
+        // the control unit, one more 0x00 can wait in front of the echo of
+        // our acknowledgement FF, the way a serial port hands over a break
+        // or a framing error. The first group of a session had no 0x00 and
+        // read fine, the next one failed with "expected FF, got 00". One
+        // such stray byte is skipped; the echo has to follow it.
+        if echo == 0x00
+            && expected != 0x00
+            && self.stream.read_byte(ACK_TIMEOUT_MS) == Some(expected)
+        {
+            self.log(&format!(
+                "   {}{}",
+                l(
+                    "überzähliges 00 vor dem Echo übergangen: ",
+                    "stray 00 before the echo skipped: "
+                ),
+                hex(expected)
+            ));
+            return Ok(());
+        }
         if echo != expected {
             return Err(format!(
                 "{}{}{}{}",

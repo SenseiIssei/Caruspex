@@ -31,3 +31,4 @@ Fiat;Alfa Romeo Giulia: Öldruck 18DA10F1 22 130A;OBDb liest zwei Bytes, ObdMetr
 Fiat;MiTo, 500, Bravo: Öltemperatur 22 198E und Partikelfilter 22 18E4;bei der Giulia rechnet eine andere Quelle 40 Grad Versatz und den zehnfachen Faktor; ob das auch für diese Motoren gilt, ist offen.
 Nissan;Ariya: Ladestand 22 9002, Gesundheit 9003 und Restenergie 91C8;OBDb fragt 18DADAF1, open-ariya 18DADBF1; OBDb nennt 91C8 Kapazität, open-ariya Restenergie.
 Nissan;Ariya: Packstrom 18DADAF1 22 21CC;OBDb rechnet 500 minus ein Viertel, open-ariya vorzeichenbehaftet mal 0,25.
+VW-Konzern;KW1281-Formel 0x19 (Luftmasse), zum Beispiel ME7.5 des Audi TT 8N in Gruppe 002 Feld 4;mit den Bytes D6 01 aus Issue 132 rechnet sie im Leerlauf 304 g/s, was nicht sein kann; mit vertauschten Bytes wären es etwa 2,6 g/s. Die einzige gefundene Liste der Formeln hat keine Lizenz. Test: im Leerlauf und bei 3000/min mit einem anderen Diagnosegerät vergleichen.

@@ -29,6 +29,10 @@ pub struct FakeEcu {
     /// 0xE7, as the ME7 does: set the header to switch it on.
     pub group_header: Vec<u8>,
     pub group_body: Vec<u8>,
+    /// Issue 132: a serial port that hands over one more 0x00 after every
+    /// 0x00 data byte of the control unit (a break or framing error), in
+    /// front of the echo of the tester's acknowledgement.
+    pub stray_zero_after_zero: bool,
     /// The group whose header went out last.
     /// Groups whose header went out in this session: like some units, the
     /// header comes only on the first read of a group.
@@ -78,6 +82,7 @@ impl FakeEcu {
             end_output_count: 0,
             group_header: Vec::new(),
             group_body: Vec::new(),
+            stray_zero_after_zero: false,
             headers_sent: Vec::new(),
             identification: identification.iter().map(|s| s.to_string()).collect(),
             to_tester: VecDeque::new(),
@@ -131,6 +136,9 @@ impl FakeEcu {
             return;
         };
         self.queue(next);
+        if next == 0x00 && self.stray_zero_after_zero {
+            self.queue(0x00);
+        }
         self.last_sent = next;
         // No acknowledgement follows the block end.
         self.awaiting_ack = next != 0x03 || !self.pending_block.is_empty();
