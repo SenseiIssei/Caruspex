@@ -109,11 +109,19 @@ pub fn kkl_check(port: &str) -> i32 {
 /// answered at, so the 10400 fallback is visible in the log. CAN has none.
 trait KklLink: VagDiagnosis {
     fn baud_of(&self, ecu: Ecu) -> Option<u32>;
+    /// Wakes `ecu` at `baud` first next time; false where the line has no
+    /// baud rate to choose (CAN).
+    fn try_first_at(&mut self, _ecu: Ecu, _baud: u32) -> bool {
+        false
+    }
 }
 
 impl<S: caruspex_link::ByteStream> KklLink for VagKLine<S> {
     fn baud_of(&self, ecu: Ecu) -> Option<u32> {
         VagKLine::baud_of(self, ecu)
+    }
+    fn try_first_at(&mut self, ecu: Ecu, baud: u32) -> bool {
+        VagKLine::try_first_at(self, ecu, baud)
     }
 }
 
@@ -197,21 +205,62 @@ fn group_text(group: u8, values: &[MeasuringValue]) -> String {
     out
 }
 
+/// Units that every VAG car of the K-line era has (engine, ABS), so one
+/// that stays silent in the scan gets a second try at the end (issue 133:
+/// on an Audi TT 8N the ME7 engine and the MK60 ABS stayed silent in the
+/// scan and answered at 10400 baud right after). Optional units get none,
+/// so a unit that is not fitted costs no more than before.
+const SECOND_ROUND: [u8; 2] = [0x01, 0x03];
+
+/// The baud rate of the second round; both units above talk at it there.
+const SECOND_ROUND_BAUD: u32 = 10400;
+
+/// Wakes `ecu`, prints what it says and signs off; true if it answered.
+fn scan_unit(link: &mut dyn KklLink, ecu: Ecu) -> bool {
+    let answered = match link.connect(ecu) {
+        Ok(()) => {
+            print_connection(link, ecu);
+            print_faults(link);
+            true
+        }
+        Err(error) => {
+            say(&format!("  {error}\n"));
+            false
+        }
+    };
+    link.disconnect();
+    answered
+}
+
 /// Scans the control units of `list` and returns how many answered.
 fn scan_units(link: &mut dyn KklLink, list: &[Ecu]) -> usize {
     say(&format!("Scanning {} known control units\n", list.len()));
     let mut answered = 0;
+    let mut silent = Vec::new();
     for &ecu in list {
         say(&format!("{}\n", unit_title(ecu)));
-        match link.connect(ecu) {
-            Ok(()) => {
-                answered += 1;
-                print_connection(link, ecu);
-                print_faults(link);
-            }
-            Err(error) => say(&format!("  {error}\n")),
+        if scan_unit(link, ecu) {
+            answered += 1;
+        } else if SECOND_ROUND.contains(&ecu.address()) {
+            silent.push(ecu);
         }
-        link.disconnect();
+    }
+    // Only when the car answered at all: with the ignition off or a wrong
+    // cable a second round would only cost time. By now the unit has
+    // rested while the others were asked.
+    if answered > 0 {
+        for ecu in silent {
+            if !link.try_first_at(ecu, SECOND_ROUND_BAUD) {
+                continue;
+            }
+            say(&format!(
+                "{}, again at {SECOND_ROUND_BAUD} baud\n",
+                unit_title(ecu)
+            ));
+            if scan_unit(link, ecu) {
+                answered += 1;
+            }
+        }
     }
     say(&format!(
         "Found {answered} of {} control units\n",
@@ -332,12 +381,37 @@ mod tests {
     struct MockLink {
         current: Option<u8>,
         faults: Vec<Kwp1281Fault>,
+        /// The units fitted.
+        present: Vec<u8>,
+        /// Fitted, but silent at the first wake-up (issue 133).
+        deaf_once: Vec<u8>,
+        /// Every wake-up, in order.
+        tries: Vec<u8>,
+        /// The units asked for a second try at 10400.
+        retried: Vec<u8>,
+    }
+
+    impl MockLink {
+        fn new(faults: Vec<Kwp1281Fault>) -> Self {
+            Self {
+                current: None,
+                faults,
+                present: vec![0x01, 0x03, 0x15],
+                deaf_once: Vec::new(),
+                tries: Vec::new(),
+                retried: Vec::new(),
+            }
+        }
     }
 
     impl VagDiagnosis for MockLink {
         fn connect(&mut self, ecu: Ecu) -> Result<(), String> {
-            if matches!(ecu.address(), 0x01 | 0x03 | 0x15) {
-                self.current = Some(ecu.address());
+            let address = ecu.address();
+            self.tries.push(address);
+            let deaf = self.tries.iter().filter(|&&a| a == address).count() == 1
+                && self.deaf_once.contains(&address);
+            if self.present.contains(&address) && !deaf {
+                self.current = Some(address);
                 Ok(())
             } else {
                 Err("does not answer".to_string())
@@ -391,29 +465,62 @@ mod tests {
         fn baud_of(&self, ecu: Ecu) -> Option<u32> {
             (ecu.address() == 0x01).then_some(10400)
         }
+        fn try_first_at(&mut self, ecu: Ecu, baud: u32) -> bool {
+            assert_eq!(baud, 10400);
+            self.retried.push(ecu.address());
+            true
+        }
     }
 
     #[test]
     fn scan_counts_the_units_that_answer() {
-        let mut link = MockLink {
-            current: None,
-            faults: vec![Kwp1281Fault {
-                code: 12345,
-                status: 0,
-                text: "test".to_string(),
-                sporadic: false,
-            }],
-        };
+        let mut link = MockLink::new(vec![Kwp1281Fault {
+            code: 12345,
+            status: 0,
+            text: "test".to_string(),
+            sporadic: false,
+        }]);
         assert_eq!(scan_units(&mut link, known_ecus()), 3);
         assert!(link.current.is_none());
+        // Every unit once, no second round: nobody was silent who is there.
+        assert_eq!(link.tries.len(), known_ecus().len());
+        assert!(link.retried.is_empty());
+    }
+
+    /// Issue 133: engine and ABS silent at the first wake-up, found in the
+    /// second round at 10400 baud after the others.
+    #[test]
+    fn engine_and_abs_get_a_second_try_at_the_end() {
+        let mut link = MockLink::new(Vec::new());
+        link.deaf_once = vec![0x01, 0x03];
+        assert_eq!(scan_units(&mut link, known_ecus()), 3);
+        assert_eq!(link.retried, vec![0x01, 0x03]);
+        assert_eq!(link.tries.len(), known_ecus().len() + 2);
+        assert_eq!(link.tries[known_ecus().len()..], [0x01, 0x03]);
+    }
+
+    /// A unit that is not fitted costs one wake-up, as before: the optional
+    /// units get no second try, and engine and ABS only when the car
+    /// answered at all.
+    #[test]
+    fn units_that_are_not_fitted_cost_no_extra_wake_up() {
+        let mut link = MockLink::new(Vec::new());
+        link.present = vec![0x15];
+        assert_eq!(scan_units(&mut link, known_ecus()), 1);
+        // Only engine and ABS, the eight absent optional units not.
+        assert_eq!(link.retried, vec![0x01, 0x03]);
+        assert_eq!(link.tries.len(), known_ecus().len() + 2);
+
+        let mut silent_car = MockLink::new(Vec::new());
+        silent_car.present.clear();
+        assert_eq!(scan_units(&mut silent_car, known_ecus()), 0);
+        assert!(silent_car.retried.is_empty());
+        assert_eq!(silent_car.tries.len(), known_ecus().len());
     }
 
     #[test]
     fn one_address_reads_faults_and_groups() {
-        let mut link = MockLink {
-            current: None,
-            faults: Vec::new(),
-        };
+        let mut link = MockLink::new(Vec::new());
         assert!(read_unit(&mut link, Ecu::from_address(0x03), &[1, 4]));
         assert!(link.current.is_none());
         assert!(!read_unit(&mut link, Ecu::from_address(0x99), &[]));

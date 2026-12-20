@@ -320,3 +320,53 @@ fn a_device_that_wakes_by_itself_starts_the_abs_at_the_usual_rate() {
     assert!(line.connect(Ecu::Abs).is_err());
     assert_eq!(line.stream().0.switches, vec![9600]);
 }
+
+/// Issue 133: the scan asks engine and ABS once more at 10400 baud when
+/// they stayed silent. A unit that was deaf in the first round (here still
+/// busy from an earlier session) answers then, at 10400 right away.
+#[test]
+fn a_second_try_at_10400_finds_a_unit_that_was_deaf() {
+    let _lang = german();
+    let _clock = VirtualClock::start();
+    let mut unit = BusyUnit::new(10400);
+    unit.busy_until_us = 3_000_000;
+    let mut line = VagKLine::new(unit, None);
+    line.set_baud_fallback(true);
+    assert!(line.connect(Ecu::Engine).is_err());
+    assert!(line.try_first_at(Ecu::Engine, 10400));
+    line.connect(Ecu::Engine).expect("answers the second time");
+    assert_eq!(line.stream().wakes, vec![(9600, false), (10400, true)]);
+    assert_eq!(line.baud_of(Ecu::Engine), Some(10400));
+}
+
+/// What the second try costs for a unit that is not there: one wake-up as
+/// long as the first, no rest on top (measured on the simulated clock with
+/// the times of a KKL cable: 0.35 s idle, 2 s address, 2 s for the sync
+/// byte).
+#[test]
+fn a_second_try_for_a_unit_that_is_not_there_costs_one_wake_up() {
+    let _lang = german();
+    let _clock = VirtualClock::start();
+    let mut unit = BusyUnit::new(10400);
+    unit.busy_until_us = u64::MAX;
+    let mut line = VagKLine::new(unit, None);
+    line.set_baud_fallback(true);
+    let now = || virtual_now_us().expect("virtual clock");
+    let start = now();
+    assert!(line.connect(Ecu::Engine).is_err());
+    let first = now() - start;
+    assert!(line.try_first_at(Ecu::Engine, 10400));
+    assert!(line.connect(Ecu::Engine).is_err());
+    let second = now() - start - first;
+    assert_eq!(second, first);
+    assert!((4_000_000..5_000_000).contains(&first), "{first} us");
+    assert_eq!(line.stream().wakes, vec![(9600, false), (10400, false)]);
+}
+
+/// Without the baud fallback the caller picks the rate: nothing to set.
+#[test]
+fn without_the_fallback_there_is_no_rate_to_try_first() {
+    let mut line = VagKLine::new(BaudLine::new(&[]), None);
+    assert!(!line.try_first_at(Ecu::Engine, 10400));
+    assert_eq!(line.baud_of(Ecu::Engine), None);
+}
