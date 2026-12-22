@@ -12,7 +12,7 @@ import { PageActiveContext } from "../lib/hooks";
 import { emitApp, onApp, useStore } from "../lib/store";
 import { ReportPreview } from "../report/ReportPreview";
 import { setFontScale, setHighContrast } from "../lib/access";
-import { isAndroid, usePhoneLayout } from "../lib/platform";
+import { isIos, isMobileApp, usePhoneLayout } from "../lib/platform";
 import { appendLog, applySettings, settingsStore } from "../state/session";
 import { openSetup, setupStore } from "../state/setup";
 import { SetupAssistant } from "./SetupAssistant";
@@ -178,7 +178,7 @@ export function App({ startPage }: { startPage: string | null }) {
       }
       // A phone has no COM ports; its USB adapters are listed on the
       // connection page.
-      if (!isAndroid) {
+      if (!isMobileApp) {
         try {
           const ports = await call("list_serial_ports");
           appendLog(
@@ -195,9 +195,10 @@ export function App({ startPage }: { startPage: string | null }) {
       if (settings.autoConnect && settings.lastPort) emitApp("connect:auto", settings.lastPort);
       // Asked once, on every installation, also after an update from a
       // version without the question: nothing goes to GitHub before a yes.
-      // Runs from the command line (a page, the demo car) are not asked.
+      // Runs from the command line (a page, the demo car) are not asked, and
+      // on iOS the App Store brings the updates.
       const automated = startPage !== null || new URLSearchParams(location.search).has("demo");
-      if (!settings.updateChoiceMade && !automated && !cancelled) {
+      if (!settings.updateChoiceMade && !automated && !isIos && !cancelled) {
         // On a first start the assistant comes first; the question follows
         // once it is closed, so two dialogs never sit on top of each other.
         await new Promise<void>((resolve) => {

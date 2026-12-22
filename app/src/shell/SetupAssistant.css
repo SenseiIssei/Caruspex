@@ -112,6 +112,8 @@
 .setup-list { margin: 10px 0 0; padding-inline-start: 20px; display: flex; flex-direction: column; gap: 8px; line-height: 1.5; }
 
 .setup-done { display: flex; flex-direction: column; gap: 14px; align-items: flex-start; }
+/* Long labels wrap on a phone instead of reaching over the edge. */
+.setup-page .btn { max-width: 100%; white-space: normal; text-align: start; }
 .setup-summary {
   display: flex;
   align-items: center;

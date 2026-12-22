@@ -57,7 +57,9 @@ export function writeStored(key: string, value: string): void {
 // The ways that lead to a real car. The one that worked last is chosen at
 // the next start; the demo car and a recording are not.
 const REAL_MODES: readonly Mode[] = ["cable", "ble", "wifi", "enet", "can"];
-const PHONE_MODES: readonly Mode[] = ["cable", "ble", "wifi"];
+const ANDROID_MODES: readonly Mode[] = ["cable", "ble", "wifi"];
+// iOS gives apps no USB.
+const IOS_MODES: readonly Mode[] = ["ble", "wifi"];
 const MODE_KEY = "caruspex.connect.mode";
 
 export function rememberMode(mode: Mode): void {
@@ -66,10 +68,11 @@ export function rememberMode(mode: Mode): void {
 
 // Without a remembered way: the cable, on a phone Bluetooth, which most
 // adapters for phones have.
-export function initialMode(android: boolean): Mode {
+export function initialMode(system: "desktop" | "android" | "ios"): Mode {
   const last = readStored(MODE_KEY) as Mode;
-  if ((android ? PHONE_MODES : REAL_MODES).includes(last)) return last;
-  return android ? "ble" : "cable";
+  const modes = { desktop: REAL_MODES, android: ANDROID_MODES, ios: IOS_MODES }[system];
+  if (modes.includes(last)) return last;
+  return system === "desktop" ? "cable" : "ble";
 }
 
 // The search over all serial ports found the adapter on this port and is

@@ -1,10 +1,18 @@
-// Where the interface runs, and the phone layout. The Android app is this
-// page in the system's WebView; its user agent says so before any command
-// has answered. The phone layout follows the width only, so a narrow
+// Where the interface runs, and the phone layout. The Android and iOS apps
+// are this page in the system's WebView; its user agent says so before any
+// command has answered. The phone layout follows the width only, so a narrow
 // desktop window shows it too.
 import { useEffect, useState } from "react";
 
 export const isAndroid: boolean = typeof navigator !== "undefined" && /Android/i.test(navigator.userAgent);
+
+// An iPad calls itself a Mac, but no Mac has a touch screen.
+export const isIos: boolean =
+  typeof navigator !== "undefined" &&
+  (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1));
+
+// The app on a phone or tablet: no window frame, no COM ports.
+export const isMobileApp: boolean = isAndroid || isIos;
 
 // Up to this width the sidebar becomes a menu that slides in.
 export const PHONE_QUERY = "(max-width: 640px)";

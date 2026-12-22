@@ -1,0 +1,2 @@
+"NSBluetoothAlwaysUsageDescription" = "Caruspex komunikuje się z adapterami Bluetooth LE w gnieździe diagnostycznym samochodu. Łączy się tylko z wybranym adapterem.";
+"NSLocalNetworkUsageDescription" = "Caruspex komunikuje się z adapterami Wi-Fi w gnieździe diagnostycznym samochodu. Nie wysyła niczego do internetu.";

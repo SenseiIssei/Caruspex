@@ -1,0 +1,220 @@
+name: iOS
+
+# A workflow of its own, because only a workflow can look at the changed
+# files: runners with macOS are few, and most pull requests cannot break the
+# iPhone app. Not a required check.
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    paths:
+      - "app/src-tauri/**"
+      - "!app/src-tauri/gen/android/**"
+      - "crates/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - ".github/workflows/ios.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# As in build.yml: a new push to a pull request replaces its previous run.
+concurrency:
+  group: ios-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+
+jobs:
+  # The iPhone and iPad app for the simulator with a first start there, and the
+  # same app for the phone without a signature. No secret in this job: it runs
+  # the code of all the packages it builds.
+  ios:
+    name: iOS
+    # Xcode 26: App Store Connect takes nothing older since April 2026.
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # v1
+        with:
+          toolchain: stable
+          targets: aarch64-apple-ios,aarch64-apple-ios-sim
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "26"
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      # Written on main only (see build.yml).
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+
+      - name: Crates
+        run: |
+          # IOKit is not allowed in the App Store, serialport would link it.
+          # Without a TLS crate the app has no encryption to declare there.
+          if cargo tree --locked -p caruspex-app --target aarch64-apple-ios -e normal | grep -E ' (serialport|io-kit-sys|ureq|rustls|ring) v'; then
+            echo "::error::A crate that has no place in the iOS app got into it." >&2
+            exit 1
+          fi
+
+      - name: Interface packages
+        run: npm --prefix app ci
+
+      - name: App for the simulator
+        id: app
+        run: |
+          version=$(sed -n '/^\[workspace.package\]/,/^\[/s/^version = "\([0-9.]*\)"/\1/p' Cargo.toml)
+          apple=app/src-tauri/gen/apple
+          # Xcode links a static library. In Cargo.toml it would make every
+          # desktop build write a few hundred megabytes nobody uses.
+          sed -i '' 's/^crate-type = .*/crate-type = ["staticlib", "rlib"]/' app/src-tauri/Cargo.toml
+          grep -q '"staticlib"' app/src-tauri/Cargo.toml
+          # Git keeps no empty folders, the project names both.
+          mkdir -p "$apple/Externals" "$apple/assets"
+          # Without the version Tauri writes 1.0.0, it does not look into
+          # Cargo.toml here. Both numbers in Info.plist come from it.
+          (cd app && npx tauri ios build --ci --target aarch64-sim --config "{\"version\": \"$version\"}")
+          app=$(find "$apple/build" -name '*.app' -type d | head -n 1)
+          test -n "$app" || { echo "::error::No app was built." >&2; exit 1; }
+          { echo "path=$app"; echo "version=$version"; } >> "$GITHUB_OUTPUT"
+          du -sh "$app"
+          have="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Info.plist") $(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$app/Info.plist")"
+          [ "$have" = "$version $version" ] || { echo "::error::The app carries $have instead of $version." >&2; exit 1; }
+          # iOS ends an app without these texts at the first question.
+          for key in NSBluetoothAlwaysUsageDescription NSLocalNetworkUsageDescription; do
+            /usr/libexec/PlistBuddy -c "Print :$key" "$app/Info.plist"
+          done
+          languages=$(find "$app" -maxdepth 2 -name InfoPlist.strings | wc -l | tr -d ' ')
+          [ "$languages" = 18 ] || { echo "::error::Permission texts in $languages instead of 18 languages." >&2; exit 1; }
+          test -f "$app/PrivacyInfo.xcprivacy" || { echo "::error::The privacy manifest is missing." >&2; exit 1; }
+
+      # Starts, stays alive and says what it needs while nothing happens.
+      - name: First start in the simulator
+        env:
+          APP: ${{ steps.app.outputs.path }}
+        run: |
+          udid=$(xcrun simctl list devices available -j | python3 -c 'import json, sys; print(next(d["udid"] for r, l in json.load(sys.stdin)["devices"].items() if "iOS" in r for d in l if d["name"].startswith("iPhone")))')
+          xcrun simctl bootstatus "$udid" -b
+          xcrun simctl install "$udid" "$APP"
+          pid=$(xcrun simctl launch "$udid" dev.senseiissei.caruspex | awk '{print $2}')
+          sleep 30
+          usage() { ps -axo pid=,rss=,time=,comm= | grep -E "^ *$pid |WebKit\.(WebContent|GPU|Networking)" | sed 's#/.*/##' || true; }
+          echo "pid, memory (KB), CPU time, process"
+          usage
+          sleep 30
+          echo "30 seconds later"
+          usage
+          footprint "$pid" | head -n 5 || true
+          xcrun simctl io "$udid" screenshot "$RUNNER_TEMP/first-start.png"
+          kill -0 "$pid" || { echo "::error::The app did not stay open." >&2; exit 1; }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: ios-first-start
+          path: ${{ runner.temp }}/first-start.png
+          if-no-files-found: ignore
+
+      - name: App for the phone, unsigned
+        env:
+          VERSION: ${{ steps.app.outputs.version }}
+        run: |
+          (cd app && npx tauri ios build --ci --target aarch64 --no-sign --config "{\"version\": \"$VERSION\"}")
+          cd app/src-tauri/gen/apple/build
+          plist=caruspex-app_iOS.xcarchive/Products/Applications/Caruspex.app/Info.plist
+          read_plist() { /usr/libexec/PlistBuddy -c "Print :$1" "$plist"; }
+          have="$(read_plist CFBundleShortVersionString) $(read_plist CFBundleVersion) $(read_plist DTPlatformName)"
+          want="$VERSION $VERSION iphoneos"
+          [ "$have" = "$want" ] || { echo "::error::The archive is $have instead of $want." >&2; exit 1; }
+          du -sh "$(dirname "$plist")"
+          tar -czf "$RUNNER_TEMP/ios-archive.tgz" caruspex-app_iOS.xcarchive
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: startsWith(github.ref, 'refs/tags/v')
+        with:
+          name: ios-archive
+          path: ${{ runner.temp }}/ios-archive.tgz
+          retention-days: 7
+
+  # Only for version tags in this repository: signs the app from the job above
+  # and sends it to TestFlight. Checks nothing out and builds nothing, so only
+  # Apple's own tools run next to the key. Without the key it does nothing.
+  # docs/ios.md says what has to be in the environment app-store.
+  ios-testflight:
+    name: iOS TestFlight
+    if: startsWith(github.ref, 'refs/tags/v') && !github.event.repository.fork
+    needs: ios
+    # Xcode 26, as above.
+    runs-on: macos-26
+    timeout-minutes: 30
+    environment: app-store
+    permissions: {}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ios-archive
+          path: archive
+
+      - name: Sign and upload
+        env:
+          KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          KEY_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          KEY: ${{ secrets.APPLE_API_KEY_P8 }}
+          TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+        run: |
+          if [ -z "$KEY_ID$KEY_ISSUER$KEY" ]; then
+            echo "::notice::No App Store Connect key in the environment app-store, nothing uploaded."
+            exit 0
+          fi
+          for name in KEY_ID KEY_ISSUER KEY TEAM_ID; do
+            [ -n "${!name}" ] || { echo "::error::$name is empty, see docs/ios.md." >&2; exit 1; }
+          done
+
+          tar -xzf archive/ios-archive.tgz
+          version=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" caruspex-app_iOS.xcarchive/Products/Applications/Caruspex.app/Info.plist)
+          [ "v$version" = "$GITHUB_REF_NAME" ] || { echo "::error::The app is version $version, the tag $GITHUB_REF_NAME." >&2; exit 1; }
+
+          key="$RUNNER_TEMP/app-store.p8"
+          trap 'rm -f "$key"' EXIT
+          (umask 077 && printf '%s\n' "$KEY" > "$key")
+          unset KEY
+          openssl pkey -in "$key" -noout 2> /dev/null || { echo "::error::APPLE_API_KEY_P8 is not the content of a .p8 file." >&2; exit 1; }
+
+          # Apple makes and keeps the certificate for the signature, none is
+          # stored here. The numbers in the app stay as they are.
+          cat > export.plist <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>teamID</key><string>$TEAM_ID</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict>
+          </plist>
+          PLIST
+          plutil -lint export.plist
+          xcodebuild -exportArchive \
+            -archivePath caruspex-app_iOS.xcarchive \
+            -exportOptionsPlist export.plist \
+            -exportPath export \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$key" \
+            -authenticationKeyID "$KEY_ID" \
+            -authenticationKeyIssuerID "$KEY_ISSUER"
+          echo "Version $version is at App Store Connect, TestFlight shows it after Apple's own checks." >> "$GITHUB_STEP_SUMMARY"

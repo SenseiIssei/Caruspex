@@ -107,6 +107,8 @@ pub fn app_info(app: AppHandle, state: State<'_, AppState>) -> AppInfo {
             "macos"
         } else if cfg!(target_os = "android") {
             "android"
+        } else if cfg!(target_os = "ios") {
+            "ios"
         } else {
             "linux"
         },
@@ -359,7 +361,7 @@ fn file_dialog(
     dialog
 }
 
-#[cfg(not(target_os = "android"))]
+#[cfg(desktop)]
 fn ask_save_path(
     app: &AppHandle,
     title: &str,
@@ -380,8 +382,74 @@ fn ask_open_path(app: &AppHandle, title: &str, filters: &[FileFilter]) -> Option
         .and_then(|p| p.into_path().ok())
 }
 
+/// iOS writes into the app's own documents folder, which the Files app
+/// shows as "On My iPhone > Caruspex": the save dialog of the system only
+/// moves a file that is finished already. A name that is taken gets a
+/// number.
+#[cfg(target_os = "ios")]
+fn ask_save_path(
+    app: &AppHandle,
+    _title: &str,
+    suggested: &str,
+    _filters: &[FileFilter],
+) -> Option<PathBuf> {
+    let dir = app.path().document_dir().ok()?;
+    std::fs::create_dir_all(&dir).ok()?;
+    Some(free_name(&dir, suggested))
+}
+
+/// Where a log or a recording goes on a phone. A recording empties the file
+/// it gets, so a name that is taken must not come back. The settings suggest
+/// the log file with its whole path, of which only the name counts.
+#[cfg(any(mobile, test))]
+fn new_file_in(dir: &Path, suggested: &str) -> PathBuf {
+    let path = Path::new(suggested);
+    match path.file_name() {
+        Some(name) if path.is_absolute() => free_name(dir, &name.to_string_lossy()),
+        _ => free_name(dir, suggested),
+    }
+}
+
+/// `suggested` in `dir`, or with " 2", " 3" and so on before the extension
+/// when there is such a file already.
+#[cfg(any(mobile, test))]
+fn free_name(dir: &Path, suggested: &str) -> PathBuf {
+    let name: String = suggested
+        .chars()
+        .map(|c| {
+            if matches!(c, '/' | '\\' | ':') {
+                '_'
+            } else {
+                c
+            }
+        })
+        .collect();
+    let first = dir.join(&name);
+    let stem = first.file_stem().unwrap_or_default().to_string_lossy();
+    let extension = first.extension().map(|e| e.to_string_lossy());
+    let mut path = first.clone();
+    let mut number = 2;
+    while path.exists() {
+        path = dir.join(match &extension {
+            Some(extension) => format!("{stem} {number}.{extension}"),
+            None => format!("{stem} {number}"),
+        });
+        number += 1;
+    }
+    path
+}
+
 /// After the file at a path of ask_save_path is written: what to show.
-#[cfg(not(target_os = "android"))]
+#[cfg(target_os = "ios")]
+fn finish_save(path: &Path) -> Result<String> {
+    Ok(path
+        .file_name()
+        .map(|n| n.to_string_lossy().into_owned())
+        .unwrap_or_default())
+}
+
+/// After the file at a path of ask_save_path is written: what to show.
+#[cfg(desktop)]
 fn finish_save(path: &Path) -> Result<String> {
     Ok(path.display().to_string())
 }
@@ -578,17 +646,19 @@ pub async fn pick_save_path(
     suggested_name: String,
     filters: Vec<FileFilter>,
 ) -> Result<Option<String>> {
-    // On Android these files (log, recording) are written while the app
-    // runs, which a content:// address cannot take: they go into the app's
-    // own documents folder, which a computer sees over USB.
-    #[cfg(target_os = "android")]
+    // On a phone these files (log, recording) are written while the app
+    // runs, which the address of a file dialog cannot take: they go into the
+    // app's own documents folder, which a computer sees over USB (Android)
+    // and the Files app shows (iOS).
+    #[cfg(mobile)]
     {
         let _ = (title, filters);
         let dir = app.path().document_dir().map_err(|e| e.to_string())?;
         std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
-        Ok(Some(dir.join(&suggested_name).display().to_string()))
+        let path = new_file_in(&dir, &suggested_name);
+        Ok(Some(path.display().to_string()))
     }
-    #[cfg(not(target_os = "android"))]
+    #[cfg(desktop)]
     Ok(ask_save_path(&app, &title, &suggested_name, &filters).map(|p| p.display().to_string()))
 }
 
@@ -1770,5 +1840,36 @@ mod order_tests {
                 .chars()
                 .all(|c| c.is_ascii_digit())
         );
+    }
+}
+
+#[cfg(test)]
+mod free_name_tests {
+    use super::{free_name, new_file_in};
+
+    #[test]
+    fn a_taken_name_gets_a_number() {
+        let dir = std::env::temp_dir().join(format!("caruspex-free-name-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        assert_eq!(free_name(&dir, "report.html"), dir.join("report.html"));
+        std::fs::write(dir.join("report.html"), "").unwrap();
+        assert_eq!(free_name(&dir, "report.html"), dir.join("report 2.html"));
+        std::fs::write(dir.join("report 2.html"), "").unwrap();
+        assert_eq!(free_name(&dir, "report.html"), dir.join("report 3.html"));
+        // Stays in the folder, whatever the name holds.
+        assert_eq!(free_name(&dir, "../a:b"), dir.join(".._a_b"));
+        // The log file of the settings comes with its whole path.
+        let log = dir.join("caruspex.log");
+        assert_eq!(new_file_in(&dir, &log.to_string_lossy()), log);
+        std::fs::write(&log, "").unwrap();
+        assert_eq!(
+            new_file_in(&dir, &log.to_string_lossy()),
+            dir.join("caruspex 2.log")
+        );
+        assert_eq!(
+            new_file_in(&dir, "caruspex.log"),
+            dir.join("caruspex 2.log")
+        );
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 }

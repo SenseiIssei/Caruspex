@@ -8,6 +8,8 @@ use std::time::{Duration, Instant};
 use caruspex_i18n::l;
 use serialport::{ClearBuffer, DataBits, FlowControl, Parity, SerialPort, StopBits};
 
+#[cfg(target_os = "ios")]
+use crate::no_serial as serialport;
 use crate::transport::{LineParity, Transport};
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -298,7 +300,7 @@ mod windows_ports {
 }
 
 /// All USB and Bluetooth serial ports under /dev.
-#[cfg(unix)]
+#[cfg(all(unix, not(target_os = "ios")))]
 pub fn enumerate_ports() -> Vec<PortInfo> {
     // Names under which USB adapters and Bluetooth ports appear.
     const PREFIXES: [&str; 9] = [
@@ -354,7 +356,7 @@ pub fn enumerate_ports() -> Vec<PortInfo> {
     out
 }
 
-#[cfg(not(any(windows, unix)))]
+#[cfg(any(target_os = "ios", not(any(windows, unix))))]
 pub fn enumerate_ports() -> Vec<PortInfo> {
     Vec::new()
 }

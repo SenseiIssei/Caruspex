@@ -43,9 +43,10 @@ const TEST_KEY_ENV: &str = "CARUSPEX_UPDATE_PUBKEY";
 
 /// Only the builds of the release workflow look for updates (it sets
 /// CARUSPEX_OFFICIAL_BUILD); a local or test build would otherwise offer
-/// the published version over itself.
+/// the published version over itself. Never on iOS: there the App Store
+/// brings the updates, and an app must not point to other downloads.
 pub fn official_build() -> bool {
-    option_env!("CARUSPEX_OFFICIAL_BUILD").is_some()
+    option_env!("CARUSPEX_OFFICIAL_BUILD").is_some() && !cfg!(target_os = "ios")
 }
 
 /// What the silent Inno Setup run gets. /CARUSPEXRESTART=1 starts the new
@@ -246,6 +247,7 @@ fn local_path(url: &str) -> Option<PathBuf> {
     Some(PathBuf::from(rest))
 }
 
+#[cfg(not(target_os = "ios"))]
 fn agent() -> String {
     format!("Caruspex/{}", env!("CARGO_PKG_VERSION"))
 }
@@ -261,6 +263,17 @@ fn open(
         let length = file.metadata().ok().map(|m| m.len());
         return Ok((Box::new(file), length));
     }
+    request(url, whole)
+}
+
+/// iOS: the App Store brings the updates, the app itself never asks.
+#[cfg(target_os = "ios")]
+fn request(_url: &str, _whole: Duration) -> Result<(Box<dyn Read + Send>, Option<u64>), String> {
+    Err(String::from("App Store"))
+}
+
+#[cfg(not(target_os = "ios"))]
+fn request(url: &str, whole: Duration) -> Result<(Box<dyn Read + Send>, Option<u64>), String> {
     // timeout_global: the time covers the whole request, from resolving the
     // name to the last byte of the body.
     let response = ureq::get(url)
