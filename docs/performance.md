@@ -54,6 +54,10 @@ CARUSPEX_SOAK_SECONDS=600 cargo test -p caruspex-protocols --release --test perf
 CARUSPEX_SOAK_SECONDS=600 cargo test -p caruspex-app --release --test perf -- --ignored --nocapture soak
 ```
 
+Measuring the app itself needs a folder of its own, or the runs share garage, settings, crash reports and
+WebView2 with the Caruspex installed on that computer: set `CARUSPEX_PROFILE_DIR` to an empty folder before
+starting `caruspex.exe`, and close the window instead of killing the process.
+
 Timings vary by a few percent between runs, more when the machine is busy. Compare runs on the same
 machine, before and after a change.
 
