@@ -21,8 +21,12 @@ pub fn parse_dids(text: &str) -> Result<Vec<u16>, String> {
             .strip_prefix("0x")
             .or_else(|| item.strip_prefix("0X"))
             .unwrap_or(item);
+        // from_str_radix takes a leading '+', which would make "+E54"
+        // read as 0E54: four digits and nothing else.
         match u16::from_str_radix(item, 16) {
-            Ok(did) if item.len() == 4 => out.push(did),
+            Ok(did) if item.len() == 4 && item.bytes().all(|c| c.is_ascii_hexdigit()) => {
+                out.push(did)
+            }
             _ => return Err(format!("Not a data identifier (four hex digits): {part}")),
         }
     }
@@ -236,6 +240,15 @@ pub fn uds_did(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_did_is_four_plain_hex_digits() {
+        assert_eq!(parse_dids("E54D, 0x2540"), Ok(vec![0xE54D, 0x2540]));
+        // A sign is no digit: "+E54" must not read as 0E54.
+        for bad in ["+E54", "-E54", "E54", "E54DD", "0x+E54"] {
+            assert!(parse_dids(bad).is_err(), "{bad}");
+        }
+    }
     use caruspex_data::ecu_addresses::ecu_from_ids;
     use caruspex_net::enet::{DiagAnswer, DiagLink, EnetElm, Flavor};
     use caruspex_record::{CustomPidReader, ExtendedSessions};

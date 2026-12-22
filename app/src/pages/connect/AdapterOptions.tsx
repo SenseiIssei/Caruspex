@@ -58,6 +58,7 @@ export function AdapterOptions({ adapter, bt, startConnect }: { adapter: Adapter
     { value: 250, label: tk("250 kbit/s (schwarze Buchse, Typ 1)") },
     { value: 500, label: tk("500 kbit/s (grüne Buchse, Typ 2)") },
   ];
+  const bleChip = hasBle ? <ModeChip mode="ble" current={mode} icon="bluetooth" label={tr("Bluetooth")} onPick={setMode} /> : null;
   const truckPossible = mode !== "enet" && mode !== "replay" && mode !== "bmw";
 
   return (
@@ -65,6 +66,7 @@ export function AdapterOptions({ adapter, bt, startConnect }: { adapter: Adapter
       {/* Two rows, so the card keeps its width in every language: the
           cables first, then the ways without one. */}
       <div className="connect-chips">
+        {isAndroid ? bleChip : null}
         <ModeChip
           mode="cable"
           current={mode}
@@ -72,7 +74,7 @@ export function AdapterOptions({ adapter, bt, startConnect }: { adapter: Adapter
           label={isAndroid ? ta("USB-Kabel (OTG)") : tr("USB oder COM-Port")}
           onPick={setMode}
         />
-        {hasBle ? <ModeChip mode="ble" current={mode} icon="bluetooth" label={tr("Bluetooth")} onPick={setMode} /> : null}
+        {isAndroid ? null : bleChip}
         <ModeChip mode="wifi" current={mode} icon="wifi" label={tr("WLAN")} onPick={setMode} />
         {/* A phone has neither a network cable nor CAN interfaces. */}
         {isAndroid ? null : <ModeChip mode="enet" current={mode} icon="ethernet" label={tr("Netzwerkkabel")} onPick={setMode} />}

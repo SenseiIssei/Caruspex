@@ -12,6 +12,7 @@ import { isAndroid } from "./lib/platform";
 import { setAppearance, type Appearance } from "./lib/theme";
 import { emitApp, emitAppWhenHeard } from "./lib/store";
 import { App } from "./shell/App";
+import { openDevPage } from "./shell/nav";
 import { isPageId } from "./shell/pages";
 import { loadGarage } from "./state/garage";
 import { startLiveLimits } from "./state/liveLimits";
@@ -57,7 +58,7 @@ async function boot(): Promise<void> {
     // The connection jumps to the start page; ?page follows once it has
     // settled, the way --page does in the app.
     const page = params.get("page");
-    if (page) setTimeout(() => (isPageId(page) ? emitApp("navigate", page) : emitApp("dev:page", page)), 2500);
+    if (page) setTimeout(() => (isPageId(page) ? emitApp("navigate", page) : void openDevPage(page)), 2500);
   }
 }
 
