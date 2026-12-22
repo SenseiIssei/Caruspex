@@ -30,6 +30,8 @@
 #   units already in the list are in their note.
 #   10, 14, 67 and 6F have no CAFD in that SVT: a coding read finds nothing
 #   there, by design.
+# Added 2026-12-22: 13, 64 and 6D, named in kit/runtime/ecus.js of
+#   github.com/sas46/idrive7_dpf_app at b3d6bb3f9e (MIT). Only named (scan no).
 family,kind,request,response,bits,name_de,name_en,note,scan
 BMW,engine,6F1,612,ext,Motorsteuerung (DME),Engine control (DME),address 12; OBDb; evDash,
 BMW,gearbox,6F1,618,ext,Automatikgetriebe (EGS),Automatic gearbox (EGS),address 18; OBDb,
@@ -64,3 +66,6 @@ BMW,other,6F1,661,ext,WAVE,WAVE,address 61; i4 G26 SVT (issue 117; one car),no
 BMW,other,6F1,667,ext,ZBE4,ZBE4,address 67; i4 G26 SVT (issue 117; one car); no CAFD,no
 BMW,other,6F1,66F,ext,TEE2,TEE2,address 6F; i4 G26 SVT (issue 117; one car); no CAFD,no
 BMW,other,6F1,676,ext,VDP,VDP,address 76; i4 G26 SVT (issue 117; one car),no
+BMW,other,6F1,613,ext,Zweite Motorsteuerung (DME 2),Second engine control (DME 2),address 13; idrive7_dpf_app (MIT),no
+BMW,parking,6F1,664,ext,Einparkhilfe (PDC),Park distance control (PDC),address 64; idrive7_dpf_app (MIT),no
+BMW,seats,6F1,66D,ext,Sitzmodul (SM),Seat module (SM),address 6D; idrive7_dpf_app (MIT),no

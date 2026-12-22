@@ -113,12 +113,38 @@ def brand_dtcs():
     # preview puts them together in the active language like Rust does.
     comp_re = re.compile(r"^\s*q\(" + STR + r", (\d+), " + STR + r", (\d+|NO_PHRASE), (true|false), (true|false), "
                          r"Severity::(\w+), DtcSystem::(\w+), (\w+)\),")
-    fam_re = re.compile(r"^\s*Family \{ key: " + STR + r", label: Text::new\(" + STR + r", " + STR + r"\), brands: " + STR + r", records: (\w+|&\[\]) \},")
+    fam_re = re.compile(r"^\s*Family \{ key: " + STR + r", label: Text::new\(" + STR + r", " + STR + r"\), brands: " + STR
+                        + r", records: (\w+|&\[\]), variants: (\w+|&\[\]), scopes: (\w+|&\[\]) \},")
+    # Notes for codes whose meaning depends on the model line (tools/dtc/variants.csv).
+    var_re = re.compile(r"^\s*Variant \{ code: " + STR + r", note: Text::new\(" + STR + r", " + STR + r"\) \},")
+    # Runs of codes whose sources name only some cars (tools/dtc/scopes.csv).
+    scope_re = re.compile(r"^\s*Scope \{ first: " + STR + r", last: " + STR + r", cars: " + STR + r" \},")
+    variants, current_var = {}, None
+    scopes, current_scope = {}, None
     tables, current = {}, None
     families = []
     for line in text.splitlines():
+        m = re.match(r"^static (\w+): &\[Variant\] = &\[", line)
+        if m:
+            current, current_var = None, m.group(1)
+            variants[current_var] = {}
+            continue
+        m = re.match(r"^static (\w+): &\[Scope\] = &\[", line)
+        if m:
+            current, current_scope = None, m.group(1)
+            scopes[current_scope] = []
+            continue
+        m = scope_re.match(line)
+        if m and current_scope:
+            scopes[current_scope].append([unescape(x) for x in m.groups()])
+            continue
+        m = var_re.match(line)
+        if m and current_var:
+            variants[current_var][m.group(1)] = [unescape(m.group(2)), unescape(m.group(3))]
+            continue
         m = re.match(r"^static (\w+): &\[Record\] = &\[", line)
         if m:
+            current_var = current_scope = None
             current = m.group(1)
             tables[current] = []
             continue
@@ -146,7 +172,13 @@ def brand_dtcs():
         m = fam_re.match(line)
         if m:
             g = m.groups()
-            families.append([g[0], unescape(g[1]), unescape(g[2]), g[3], tables.get(g[4], []) if g[4] != "&[]" else []])
+            # [key, label de, label en, brands, records], a sixth element
+            # {code: [note de, note en]} when the family has notes, a seventh
+            # [[first code, last code, cars]] when it has model lines
+            has_notes, has_scopes = g[5] != "&[]", g[6] != "&[]"
+            families.append([g[0], unescape(g[1]), unescape(g[2]), g[3], tables.get(g[4], []) if g[4] != "&[]" else []]
+                            + ([variants[g[5]] if has_notes else {}] if has_notes or has_scopes else [])
+                            + ([scopes[g[6]]] if has_scopes else []))
     total = sum(len(f[4]) for f in families)
     header = re.search(r"(\d+) manufacturer-specific codes in (\d+) brand families", text)
     if len(re.findall(r"^\s*[rqu]\(", text, re.M)) != total:

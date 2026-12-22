@@ -1,0 +1,17 @@
+{
+ "c-dtcwvc50-1": "Alternateur supérieur",
+ "c-dtcwvc50-2": "Pression de commande d'injection inférieure à la consigne",
+ "c-dtcwvc50-3": "Bus de données du capteur combiné de lacet et d'accélération",
+ "c-dtcwvc50-4": "Signal de la sonde à oxygène",
+ "c-dtcwvc50-5": "Électronique de puissance (hybride)",
+ "c-dtcwvc50-6": "Bus CAN carrosserie (B-CAN) coupé",
+ "c-dtcwvc50-7": "Température d'huile du différentiel arrière",
+ "c-dtcwvc50-8": "Tête-à-queue du véhicule détecté",
+ "c-dtcwvc50-9": "Calculateur VSA avec bloc hydraulique",
+ "c-dtcwvc50-10": "Détection de la position des pneus",
+ "c-dtcwvc50-11": "Tension d'alimentation des capteurs de stationnement avant",
+ "c-dtcwvc50-12": "Tension d'alimentation des capteurs de stationnement arrière",
+ "c-dtcwvc50-13": "Capteur de stationnement latéral arrière droit",
+ "c-dtcwvc50-14": "Capteur de stationnement latéral arrière gauche",
+ "c-dtcwvc50-15": "Microphone"
+}

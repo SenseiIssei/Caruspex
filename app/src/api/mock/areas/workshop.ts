@@ -1427,12 +1427,12 @@ const bmwSims: Record<string, { protocol: string; label: string; units: BmwSimUn
   },
 };
 
-// Addresses no usable source confirms (bmw_kline.rs): all of DS2, four of KWP2000.
-const BMW_UNCONFIRMED_KWP = new Set([0x01, 0x00, 0x72, 0x64]);
+// Addresses no usable source confirms (bmw_kline.rs): four of DS2.
+const BMW_UNCONFIRMED_DS2 = new Set([0x32, 0xa4, 0x00, 0x72]);
 
 function bmwName(protocol: string, unit: BmwSimUnit): string {
   const [de, en] = unit.name;
-  if (protocol !== "ds2" && !BMW_UNCONFIRMED_KWP.has(unit.address)) return L(de, en);
+  if (protocol !== "ds2" || !BMW_UNCONFIRMED_DS2.has(unit.address)) return L(de, en);
   return L(de.replace(/\)$/, ", Adresse unbestätigt)"), en.replace(/\)$/, ", address unconfirmed)"));
 }
 
@@ -1469,7 +1469,7 @@ async function scanBmw(device: string, clear: boolean): Promise<void> {
     emit("bmw_scan_finished", { present: 0, withFaults: 0, cancelled: false, error: portError(device) || BMW_NO_CABLE() });
     return;
   }
-  const total = 41;
+  const total = 42;
   emit("bmw_scan_started", { total });
   emit("busy", { active: true });
   let found = 0;

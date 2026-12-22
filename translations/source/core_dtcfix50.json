@@ -1,0 +1,392 @@
+[
+ {
+  "id": "c-dtcfix50-1",
+  "de": "nicht codiert",
+  "en": "not coded"
+ },
+ {
+  "id": "c-dtcfix50-2",
+  "de": "Einspritzventil-Endstufe Spannungsverstärker %1 Bank %2",
+  "en": "Fuel injector driver booster %1 bank %2"
+ },
+ {
+  "id": "c-dtcfix50-3",
+  "de": "Gateway-Steuergerät Versorgungsspannung",
+  "en": "Gateway control unit supply voltage"
+ },
+ {
+  "id": "c-dtcfix50-4",
+  "de": "Raddrehzahlsensor vorne links meldet falsche Drehrichtung",
+  "en": "Left front wheel speed sensor reports the wrong direction of rotation"
+ },
+ {
+  "id": "c-dtcfix50-5",
+  "de": "Raddrehzahlsensor hinten links meldet falsche Drehrichtung",
+  "en": "Left rear wheel speed sensor reports the wrong direction of rotation"
+ },
+ {
+  "id": "c-dtcfix50-6",
+  "de": "Saugrohrdrucksensor - Signal zeitweise zu hoch",
+  "en": "Manifold absolute pressure sensor signal intermittently too high"
+ },
+ {
+  "id": "c-dtcfix50-7",
+  "de": "Raddrehzahlsensor vorne rechts meldet falsche Drehrichtung",
+  "en": "Right front wheel speed sensor reports the wrong direction of rotation"
+ },
+ {
+  "id": "c-dtcfix50-8",
+  "de": "Raddrehzahlsensor hinten rechts meldet falsche Drehrichtung",
+  "en": "Right rear wheel speed sensor reports the wrong direction of rotation"
+ },
+ {
+  "id": "c-dtcfix50-9",
+  "de": "Zweite Botschaft des Fahrstufenwählers",
+  "en": "Secondary transmission range selector message"
+ },
+ {
+  "id": "c-dtcfix50-10",
+  "de": "Unterer Anschlag des Drosselklappensensors",
+  "en": "Throttle position sensor minimum position"
+ },
+ {
+  "id": "c-dtcfix50-11",
+  "de": "Motoröldruck",
+  "en": "Engine oil pressure (measured)"
+ },
+ {
+  "id": "c-dtcfix50-12",
+  "de": "falsch codiert",
+  "en": "incorrectly coded"
+ },
+ {
+  "id": "c-dtcfix50-13",
+  "de": "Motormomentenüberwachung - Regelgrenze überschritten",
+  "en": "Engine torque monitoring - control limit exceeded"
+ },
+ {
+  "id": "c-dtcfix50-14",
+  "de": "Steuergerät - fehlerhaft",
+  "en": "Control unit - faulty"
+ },
+ {
+  "id": "c-dtcfix50-15",
+  "de": "Überwachung der %1-Volt-Batterie",
+  "en": "%1 volt battery monitoring"
+ },
+ {
+  "id": "c-dtcfix50-16",
+  "de": "Durchfluss der Abgasrückführung",
+  "en": "EGR flow"
+ },
+ {
+  "id": "c-dtcfix50-17",
+  "de": "Wastegate-Steller: Ausgang 2 Bank %1",
+  "en": "Turbocharger wastegate actuator output 2 bank %1"
+ },
+ {
+  "id": "c-dtcfix50-18",
+  "de": "Steuergerät: Auswertung des Getriebedrehzahl-Signals",
+  "en": "Control unit evaluation of the transmission speed signal"
+ },
+ {
+  "id": "c-dtcfix50-19",
+  "de": "Saugrohrumschaltung",
+  "en": "Intake manifold runner control"
+ },
+ {
+  "id": "c-dtcfix50-20",
+  "de": "Versorgung des Gierraten- und Beschleunigungssensors",
+  "en": "Yaw and acceleration sensor cluster supply"
+ },
+ {
+  "id": "c-dtcfix50-21",
+  "de": "Untere Lichtmaschine",
+  "en": "Lower generator"
+ },
+ {
+  "id": "c-dtcfix50-22",
+  "de": "Einspritzsteuerdruck höher als erwartet",
+  "en": "Injection control pressure higher than expected"
+ },
+ {
+  "id": "c-dtcfix50-23",
+  "de": "Beschleunigungsschalter",
+  "en": "Acceleration switch"
+ },
+ {
+  "id": "c-dtcfix50-24",
+  "de": "Turbinendrehzahlsensor",
+  "en": "Turbine shaft speed sensor"
+ },
+ {
+  "id": "c-dtcfix50-25",
+  "de": "Wechselrichter des Fahrmotors",
+  "en": "Drive motor inverter"
+ },
+ {
+  "id": "c-dtcfix50-26",
+  "de": "Telefonantenne",
+  "en": "Telephone antenna"
+ },
+ {
+  "id": "c-dtcfix50-27",
+  "de": "Hochvolt-Kühlmittelheizung %1",
+  "en": "High voltage coolant heater %1"
+ },
+ {
+  "id": "c-dtcfix50-28",
+  "de": "Kühlsystem der Hochvoltbatterie",
+  "en": "Hybrid/EV battery cooling system"
+ },
+ {
+  "id": "c-dtcfix50-29",
+  "de": "Sensor des Abstandstempomats horizontal verstellt",
+  "en": "Adaptive cruise control sensor misaligned horizontally"
+ },
+ {
+  "id": "c-dtcfix50-30",
+  "de": "Sensor des Abstandstempomats vertikal verstellt",
+  "en": "Adaptive cruise control sensor misaligned vertically"
+ },
+ {
+  "id": "c-dtcfix50-31",
+  "de": "Kommunikation mit dem Kombiinstrument",
+  "en": "Communication with the instrument panel control module"
+ },
+ {
+  "id": "c-dtcfix50-32",
+  "de": "Karosseriesteuergerät (MICU)",
+  "en": "Body control module (MICU)"
+ },
+ {
+  "id": "c-dtcfix50-33",
+  "de": "Steuergerät des Kombiinstruments",
+  "en": "Instrument cluster control unit"
+ },
+ {
+  "id": "c-dtcfix50-34",
+  "de": "Stellmotor der Hinterachslenkung links",
+  "en": "Rear wheel steering actuator left"
+ },
+ {
+  "id": "c-dtcfix50-35",
+  "de": "Stellmotor der Hinterachslenkung rechts",
+  "en": "Rear wheel steering actuator right"
+ },
+ {
+  "id": "c-dtcfix50-36",
+  "de": "Abgasrückführung",
+  "en": "EGR system"
+ },
+ {
+  "id": "c-dtcfix50-37",
+  "de": "OT-Geber",
+  "en": "TDC sensor"
+ },
+ {
+  "id": "c-dtcfix50-38",
+  "de": "Abschaltleitung vom Airbag-Steuergerät zur Hochvoltbatterie",
+  "en": "High voltage battery disconnect line from the airbag control unit"
+ },
+ {
+  "id": "c-dtcfix50-39",
+  "de": "Audio- oder COMAND-Gerät (Headunit)",
+  "en": "Audio or COMAND head unit"
+ },
+ {
+  "id": "c-dtcfix50-40",
+  "de": "Bremssattel links (Feststellbremse)",
+  "en": "Left brake caliper (parking brake)"
+ },
+ {
+  "id": "c-dtcfix50-41",
+  "de": "Bremssattel rechts (Feststellbremse)",
+  "en": "Right brake caliper (parking brake)"
+ },
+ {
+  "id": "c-dtcfix50-42",
+  "de": "Stellmotor der vorderen Verdeckverriegelung",
+  "en": "Front soft top lock actuator motor"
+ },
+ {
+  "id": "c-dtcfix50-43",
+  "de": "Stellmotor Verdeckspriegel %1 links",
+  "en": "Soft top bow %1 actuator motor left"
+ },
+ {
+  "id": "c-dtcfix50-44",
+  "de": "Stellmotor Verdeckspriegel %1 rechts",
+  "en": "Soft top bow %1 actuator motor right"
+ },
+ {
+  "id": "c-dtcfix50-45",
+  "de": "Dachrollo %1",
+  "en": "Roof roller blind %1"
+ },
+ {
+  "id": "c-dtcfix50-46",
+  "de": "Steuergerät der Leuchtweitenregulierung links",
+  "en": "Left headlamp leveling control module"
+ },
+ {
+  "id": "c-dtcfix50-47",
+  "de": "Radarsensorik",
+  "en": "Radar sensors"
+ },
+ {
+  "id": "c-dtcfix50-48",
+  "de": "Gebläseregler",
+  "en": "HVAC blower controller"
+ },
+ {
+  "id": "c-dtcfix50-49",
+  "de": "Druckleitungen zwischen Partikelfilter und Differenzdrucksensor",
+  "en": "Pressure lines between the particulate filter and the differential pressure sensor"
+ },
+ {
+  "id": "c-dtcfix50-50",
+  "de": "Regler des hinteren Gebläses links",
+  "en": "Rear blower controller left"
+ },
+ {
+  "id": "c-dtcfix50-51",
+  "de": "Regler des hinteren Gebläses rechts",
+  "en": "Rear blower controller right"
+ },
+ {
+  "id": "c-dtcfix50-52",
+  "de": "AM/FM-Antenne",
+  "en": "AM/FM antenna"
+ },
+ {
+  "id": "c-dtcfix50-53",
+  "de": "Zulauf-Dosierventil (Kraftstoff)",
+  "en": "Fuel inlet metering valve"
+ },
+ {
+  "id": "c-dtcfix50-54",
+  "de": "Kolbengeräusch im Motor erkannt",
+  "en": "Engine piston noise detected"
+ },
+ {
+  "id": "c-dtcfix50-55",
+  "de": "Hochvoltversorgung der Getriebeölpumpen-Einheit (OPU)",
+  "en": "Transmission oil pump unit high voltage supply"
+ },
+ {
+  "id": "c-dtcfix50-56",
+  "de": "Hochvoltbatterie: auffällige Änderung der Zellspannung nach dem Laden",
+  "en": "Hybrid/EV battery abnormal cell voltage change after charging"
+ },
+ {
+  "id": "c-dtcfix50-57",
+  "de": "Steuergerät A des elektronischen Bremskraftverstärkers (P2-CAN)",
+  "en": "Electronic brake booster control module A (P2 CAN)"
+ },
+ {
+  "id": "c-dtcfix50-58",
+  "de": "Steuergerät A des elektronischen Bremskraftverstärkers (C-CAN)",
+  "en": "Electronic brake booster control module A (C CAN)"
+ },
+ {
+  "id": "c-dtcfix50-59",
+  "de": "Mitteldisplay",
+  "en": "Center display"
+ },
+ {
+  "id": "c-dtcfix50-60",
+  "de": "Anforderungsschalter am Türgriff vorn links",
+  "en": "Left front door handle request switch"
+ },
+ {
+  "id": "c-dtcfix50-61",
+  "de": "Anforderungsschalter am Türgriff vorn rechts",
+  "en": "Right front door handle request switch"
+ },
+ {
+  "id": "c-dtcfix50-62",
+  "de": "Stromversorgungseinheit",
+  "en": "Electrical supply unit"
+ },
+ {
+  "id": "c-dtcfix50-63",
+  "de": "Impulssensor der elektrischen Heckklappe rechts",
+  "en": "Power tailgate right pulse sensor"
+ },
+ {
+  "id": "c-dtcfix50-64",
+  "de": "Raildrucksensor (Niederdruck)",
+  "en": "Fuel rail pressure sensor (low pressure side)"
+ },
+ {
+  "id": "c-dtcfix50-65",
+  "de": "Luftabsperrventil der Brennstoffzelle",
+  "en": "Fuel cell air sealing valve"
+ },
+ {
+  "id": "c-dtcfix50-66",
+  "de": "Luftdruck-Regelventil der Brennstoffzelle",
+  "en": "Fuel cell air pressure regulating valve"
+ },
+ {
+  "id": "c-dtcfix50-67",
+  "de": "Drehzahlsensor des Ladegerätlüfters",
+  "en": "Battery charger cooling fan speed sensor"
+ },
+ {
+  "id": "c-dtcfix50-68",
+  "de": "Isolationsfehler im Hochvoltsystem (Bereich hinterer Motor)",
+  "en": "High voltage system isolation fault (rear motor area)"
+ },
+ {
+  "id": "c-dtcfix50-69",
+  "de": "Ladegerät %1 PFC-Hochsetzkreis",
+  "en": "Battery charger %1 PFC boost circuit"
+ },
+ {
+  "id": "c-dtcfix50-70",
+  "de": "Ladegerät PFC-Hochsetzkreis",
+  "en": "Battery charger PFC boost circuit"
+ },
+ {
+  "id": "c-dtcfix50-71",
+  "de": "Kältemittel-Drucksensor",
+  "en": "A/C refrigerant pressure sensor"
+ },
+ {
+  "id": "c-dtcfix50-72",
+  "de": "dauerhaft auf High",
+  "en": "stuck high"
+ },
+ {
+  "id": "c-dtcfix50-73",
+  "de": "Totwinkelanzeige im Außenspiegel (Master-Seite)",
+  "en": "Blind spot indicator in the mirror (master side)"
+ },
+ {
+  "id": "c-dtcfix50-74",
+  "de": "Totwinkelanzeige im Außenspiegel (Slave-Seite)",
+  "en": "Blind spot indicator in the mirror (slave side)"
+ },
+ {
+  "id": "c-dtcfix50-75",
+  "de": "Signal des Endschalters am Motor des Verteilergetriebes",
+  "en": "Transfer case motor limit switch signal"
+ },
+ {
+  "id": "c-dtcfix50-76",
+  "de": "so beim Dieselmotor OM654, beim OM642 dagegen Ladedruck zu hoch",
+  "en": "so on the diesel engine OM654, on the OM642 it means boost pressure too high"
+ },
+ {
+  "id": "c-dtcfix50-77",
+  "de": "so beim Fiat 500X (Getriebesteuergerät), beim Alfa Romeo Tonale (Karosseriesteuergerät) dagegen die Alarmsirene",
+  "en": "so on the Fiat 500X (transmission control unit), on the Alfa Romeo Tonale (body control unit) it means the alarm siren"
+ },
+ {
+  "id": "c-dtcfix50-78",
+  "de": "so beim CR-V 2012 bis 2014, bei Pilot, Passport, Ridgeline und den Acura TLX und MDX dagegen rechter Drucksensor, Spannung zu hoch",
+  "en": "so on the CR-V 2012 to 2014, on the Pilot, Passport, Ridgeline and the Acura TLX and MDX it means right pressure sensor, voltage too high"
+ }
+]

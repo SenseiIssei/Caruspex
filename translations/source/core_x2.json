@@ -623,5 +623,90 @@
   "id": "c3586",
   "de": "Adresse unbestätigt",
   "en": "address unconfirmed"
+ },
+ {
+  "id": "c3587",
+  "de": "Touchscreen",
+  "en": "Touch screen"
+ },
+ {
+  "id": "c3588",
+  "de": "so beim Macan 95B, beim Panamera 970 der Baujahre 2010 bis 2016 dagegen hydraulische Gangwahl, Systemfehler",
+  "en": "so on the Macan 95B, on the Panamera 970 of model years 2010 to 2016 it means hydraulic gear selection, system fault"
+ },
+ {
+  "id": "c3589",
+  "de": "so bei Camry und RAV4 ab 2021, bei Chevrolet Prizm und Pontiac Vibe (Toyota-Technik) dagegen Sensor der zweiten Drosselklappe",
+  "en": "so on the Camry and RAV4 from 2021, on the Chevrolet Prizm and Pontiac Vibe (Toyota engineering) it means sub throttle position sensor"
+ },
+ {
+  "id": "c3590",
+  "de": "so bei Tundra und Sequoia 2012 bis 2015 und Camry 2018, bei Chevrolet Prizm und Pontiac Vibe (Toyota-Technik) dagegen Klopfregelmodul",
+  "en": "so on the Tundra and Sequoia 2012 to 2015 and the Camry 2018, on the Chevrolet Prizm and Pontiac Vibe (Toyota engineering) it means knock control module"
+ },
+ {
+  "id": "c3591",
+  "de": "so bei Hybriden von Toyota ab 2016 und Lexus ab 2018, beim Prius 2010 bis 2014 und Prius v 2012 bis 2014 dagegen Fehler im Leistungsmodul des Wechselrichters",
+  "en": "so on Toyota hybrids from 2016 and Lexus from 2018, on the Prius 2010 to 2014 and Prius v 2012 to 2014 it means a fault in the power module of the inverter"
+ },
+ {
+  "id": "c3592",
+  "de": "so in der Fahrerassistenz des Ariya, im Radar-Steuergerät (Abstandssensor) des Infiniti QX60 2023 bis 2025 dagegen mit Bezug auf das ABS",
+  "en": "so in the driver assistance of the Ariya, in the radar control unit (distance sensor) of the Infiniti QX60 2023 to 2025 it refers to the ABS"
+ },
+ {
+  "id": "c3593",
+  "de": "so in den OBD-Unterlagen von GM, bei Chevrolet Prizm und Pontiac Vibe (Toyota-Technik) dagegen Sensor der zweiten Drosselklappe",
+  "en": "so in GM's OBD documents, on the Chevrolet Prizm and Pontiac Vibe (Toyota engineering) it means sub throttle position sensor"
+ },
+ {
+  "id": "c3594",
+  "de": "Signal der Verbrennungserkennung (Ionenstrom), Zylinder %1 und %2",
+  "en": "Combustion detection signal (ion current), cylinders %1 and %2"
+ },
+ {
+  "id": "c3595",
+  "de": "Interner Wählbereichsschalter 2 im Getriebe meldet ungültige Stellung",
+  "en": "Transmission internal mode switch 2 reports an invalid position"
+ },
+ {
+  "id": "c3596",
+  "de": "Isolationsfehler im Hochvoltsystem, Bereich Getriebe",
+  "en": "High voltage system isolation fault in the transaxle area"
+ },
+ {
+  "id": "c3597",
+  "de": "Kontrollleuchte Beifahrerairbag ein/aus",
+  "en": "Passenger airbag on/off indicator lamp"
+ },
+ {
+  "id": "c3598",
+  "de": "Wegfahrsperre ohne Antennenkreis",
+  "en": "Immobiliser system except the antenna circuit"
+ },
+ {
+  "id": "c3599",
+  "de": "Valvetronic-Stellmotor %1, Phase %2",
+  "en": "Valvetronic servomotor %1, phase %2"
+ },
+ {
+  "id": "c3600",
+  "de": "Hochvolt-Abschaltleitung zu EME, Ladeelektronik und Zusatzbatterie",
+  "en": "High voltage switch-off line to the EME, charging electronics and auxiliary battery"
+ },
+ {
+  "id": "c3601",
+  "de": "Hochvolt-Abschaltleitung zu REME und Batteriemanagement",
+  "en": "High voltage switch-off line to the REME and battery management"
+ },
+ {
+  "id": "c3602",
+  "de": "Fehler beim Abschalten, gemeldet beim Start",
+  "en": "error when switching off, reported when starting up"
+ },
+ {
+  "id": "c3603",
+  "de": "Getriebesteuerung (PSA-Adresse)",
+  "en": "Transmission control (PSA address)"
  }
 ]

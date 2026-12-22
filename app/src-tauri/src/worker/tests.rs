@@ -1223,6 +1223,68 @@ fn commands_from_many_threads_at_once_cannot_hang_the_worker() {
     assert!(handle.shutdown(Duration::from_secs(10)));
 }
 
+/// The demo car as an older one that has no VIN to give, and how often it
+/// was asked for it.
+struct WithoutVin {
+    inner: DemoTransport,
+    asked: Arc<std::sync::atomic::AtomicUsize>,
+}
+
+impl Transport for WithoutVin {
+    fn write(&mut self, data: &[u8]) -> bool {
+        if data.starts_with(b"0902") {
+            self.asked.fetch_add(1, Ordering::SeqCst);
+            // A vehicle information no car has: "NO DATA".
+            return self.inner.write(b"09FE\r");
+        }
+        self.inner.write(data)
+    }
+    fn read(&mut self, timeout_ms: u64) -> Vec<u8> {
+        self.inner.read(timeout_ms)
+    }
+    fn flush_input(&mut self) {
+        self.inner.flush_input();
+    }
+    fn name(&self) -> String {
+        "without VIN".into()
+    }
+}
+
+/// Asking takes seconds on such a car, so the codes do not ask every time.
+#[test]
+fn a_car_without_vin_is_asked_once_per_connection() {
+    let sink = Arc::new(Collect::default());
+    let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
+    worker.apply_settings(AppSettings::default());
+    let asked = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+    let connect = |worker: &mut Worker| {
+        worker.handle(Job::OpenTransport {
+            transport: Box::new(WithoutVin {
+                inner: DemoTransport::new(DemoOptions {
+                    latency_scale: 0.0,
+                    ..DemoOptions::default()
+                }),
+                asked: asked.clone(),
+            }),
+            protocol_order: "6".into(),
+        });
+    };
+    connect(&mut worker);
+    worker.handle(Job::ReadFaults);
+    worker.handle(Job::ReadFaults);
+    let read = Collect::named(&sink.take(), "faults");
+    assert!(read.len() >= 2);
+    assert!(!read[0]["rows"].as_array().unwrap().is_empty());
+    assert_eq!(asked.load(Ordering::SeqCst), 1);
+    // The next car may have one.
+    connect(&mut worker);
+    worker.handle(Job::ReadFaults);
+    assert_eq!(asked.load(Ordering::SeqCst), 2);
+    // Whoever opens the page of the car wants to see it, so that one asks.
+    worker.handle(Job::ReadDetails);
+    assert_eq!(asked.load(Ordering::SeqCst), 3);
+}
+
 // --- The way to the adapter goes away ---------------------------------------------
 
 /// The demo car on a cable that can be pulled: the transport says so, every

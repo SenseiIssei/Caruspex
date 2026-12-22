@@ -47,9 +47,10 @@ pub(super) fn analysis_status(st: &VehicleStatus) -> ai::VehicleStatus {
 }
 
 /// How urgent a fault code is, from the database. Pending codes count one
-/// step lower, they may still disappear on their own.
-pub(super) fn dtc_level(code: &str, stored: bool) -> Level {
-    let severity = lookup_dtc(code, "").severity;
+/// step lower, they may still disappear on their own. The family is that of
+/// the car's brand, empty when it is not known.
+pub(super) fn dtc_level(code: &str, family: &str, stored: bool) -> Level {
+    let severity = lookup_dtc(code, family).severity;
     let mut level = Level::Info;
     if severity == Severity::Critical {
         level = Level::Critical;
@@ -140,7 +141,7 @@ impl Worker {
         self.emit("status", json!({ "row": status_row(&st) }));
 
         progress(self, w("Fehlerspeicher", "Fault memory"), 10);
-        let read = self.with_obd(|o| o.read_faults());
+        let read = self.read_brand_faults();
         // "Not read" is a different finding from "no faults" (faultsRead =
         // error.empty() in Session.cpp).
         input.faults_read = read.is_ok();
@@ -150,8 +151,9 @@ impl Worker {
             let rows: Vec<FaultRow> = faults.iter().map(fault_row).collect();
             self.emit("faults", json!({ "rows": rows }));
         }
-        input.fault_level = Some(Arc::new(|f: &ai::Fault| {
-            dtc_level(&f.code, is_stored_kind(&f.kind))
+        let family = self.car_family.clone().unwrap_or_default();
+        input.fault_level = Some(Arc::new(move |f: &ai::Fault| {
+            dtc_level(&f.code, &family, is_stored_kind(&f.kind))
         }));
 
         progress(

@@ -123,5 +123,22 @@
  "c3583": "rezystancja za niska",
  "c3584": "Niepotwierdzone: OBDb nie ma zapisanej odpowiedzi żadnego auta z tych roczników",
  "c3585": "Niepotwierdzone: nie znaleziono źródła",
- "c3586": "adres niepotwierdzony"
+ "c3586": "adres niepotwierdzony",
+ "c3587": "Ekran dotykowy",
+ "c3588": "tak w Macanie 95B; w Panamerze 970 z lat modelowych 2010 do 2016 oznacza hydrauliczny wybór biegów, błąd systemu",
+ "c3589": "tak w Camry i RAV4 od 2021; w Chevrolecie Prizm i Pontiacu Vibe (technika Toyoty) oznacza czujnik drugiej przepustnicy",
+ "c3590": "tak w Tundrze i Sequoi 2012 do 2015 oraz Camry 2018; w Chevrolecie Prizm i Pontiacu Vibe (technika Toyoty) oznacza moduł regulacji spalania stukowego",
+ "c3591": "tak w hybrydach Toyoty od 2016 i Lexusa od 2018; w Priusie 2010 do 2014 i Priusie v 2012 do 2014 oznacza usterkę modułu mocy falownika",
+ "c3592": "tak w systemach wspomagania kierowcy Ariyi; w sterowniku radaru (czujniku odległości) Infiniti QX60 2023 do 2025 dotyczy ABS",
+ "c3593": "tak w dokumentach OBD GM; w Chevrolecie Prizm i Pontiacu Vibe (technika Toyoty) oznacza czujnik drugiej przepustnicy",
+ "c3594": "Sygnał wykrywania spalania (prąd jonizacji), cylindry %1 i %2",
+ "c3595": "Wewnętrzny przełącznik zakresów 2 w skrzyni biegów zgłasza nieprawidłową pozycję",
+ "c3596": "Usterka izolacji w układzie wysokiego napięcia, obszar skrzyni biegów",
+ "c3597": "Kontrolka poduszki pasażera wł./wył.",
+ "c3598": "Immobilizer z wyjątkiem obwodu anteny",
+ "c3599": "Silnik nastawczy Valvetronic %1, faza %2",
+ "c3600": "Przewód wyłączający wysokie napięcie do EME, elektroniki ładowania i akumulatora dodatkowego",
+ "c3601": "Przewód wyłączający wysokie napięcie do REME i zarządzania akumulatorem",
+ "c3602": "błąd podczas wyłączania, zgłoszony podczas uruchamiania",
+ "c3603": "Sterowanie skrzynią biegów (adres PSA)"
 }

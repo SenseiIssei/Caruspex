@@ -123,5 +123,22 @@
  "c3583": "resistencia demasiado baja",
  "c3584": "Sin confirmar: OBDb no tiene ninguna respuesta grabada de un coche de estos años de modelo",
  "c3585": "Sin confirmar: no se encontró ninguna fuente",
- "c3586": "dirección sin confirmar"
+ "c3586": "dirección sin confirmar",
+ "c3587": "Pantalla táctil",
+ "c3588": "así en el Macan 95B; en el Panamera 970 de los años modelo 2010 a 2016 significa selección hidráulica de marchas, fallo del sistema",
+ "c3589": "así en el Camry y el RAV4 desde 2021; en el Chevrolet Prizm y el Pontiac Vibe (técnica Toyota) significa sensor de la mariposa secundaria",
+ "c3590": "así en el Tundra y el Sequoia de 2012 a 2015 y el Camry 2018; en el Chevrolet Prizm y el Pontiac Vibe (técnica Toyota) significa módulo de control de detonación",
+ "c3591": "así en los híbridos de Toyota desde 2016 y de Lexus desde 2018; en el Prius de 2010 a 2014 y el Prius v de 2012 a 2014 significa un fallo en el módulo de potencia del inversor",
+ "c3592": "así en la asistencia a la conducción del Ariya; en la unidad de control del radar (sensor de distancia) del Infiniti QX60 de 2023 a 2025 se refiere al ABS",
+ "c3593": "así en los documentos OBD de GM; en el Chevrolet Prizm y el Pontiac Vibe (técnica Toyota) significa sensor de la mariposa secundaria",
+ "c3594": "Señal de detección de combustión (corriente iónica), cilindros %1 y %2",
+ "c3595": "El interruptor interno de posición 2 de la transmisión indica una posición no válida",
+ "c3596": "Fallo de aislamiento del sistema de alta tensión, zona de la transmisión",
+ "c3597": "Testigo de airbag del acompañante activado/desactivado",
+ "c3598": "Sistema inmovilizador excepto el circuito de la antena",
+ "c3599": "Servomotor %1 del Valvetronic, fase %2",
+ "c3600": "Línea de desconexión de alta tensión hacia EME, electrónica de carga y batería auxiliar",
+ "c3601": "Línea de desconexión de alta tensión hacia REME y gestión de la batería",
+ "c3602": "error al desconectar, notificado al arrancar",
+ "c3603": "Control de la transmisión (dirección PSA)"
 }

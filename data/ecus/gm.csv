@@ -34,3 +34,4 @@ GM,engine,14DA11F1,142AF111,29,Motorsteuerung (ECM),Engine control (ECM),newer c
 GM,gearbox,14DA18F1,142AF118,29,Getriebesteuerung (TCM),Transmission control (TCM),newer cars; OBDb 2022 to 2026
 GM,brakes,14DA28F1,142AF128,29,Bremsen und ABS,Brakes and ABS,newer cars; OBDb 2022 to 2026
 GM,battery,18DACBF1,18DAF1CB,29,Hochvoltbatterie (BECM),High voltage battery (BECM),"Ultium models; OBDb 2024, answer id by the scheme of 18DA40F1"
+GM,hybrid,18DA17F1,18DAF117,29,Antriebsmotor (DMCM),Drive motor control (DMCM),"Ultium models; Coldarn/hacs_gm_ultium (MIT) names it, OBDb 2023 and 2024"

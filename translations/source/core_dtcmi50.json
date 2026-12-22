@@ -1,0 +1,1037 @@
+[
+ {
+  "id": "c-dtcmi50-1",
+  "de": "Notbremssystem",
+  "en": "Emergency braking system"
+ },
+ {
+  "id": "c-dtcmi50-2",
+  "de": "Konfiguration des Bremssteuergeräts",
+  "en": "Configuration of the brake control unit"
+ },
+ {
+  "id": "c-dtcmi50-3",
+  "de": "Trennventil %1 der Bremse",
+  "en": "Brake cut valve %1"
+ },
+ {
+  "id": "c-dtcmi50-4",
+  "de": "Ansaugventil %1 der Bremse",
+  "en": "Brake suction valve %1"
+ },
+ {
+  "id": "c-dtcmi50-5",
+  "de": "Relais der Bremsventile",
+  "en": "Relay of the brake valves"
+ },
+ {
+  "id": "c-dtcmi50-6",
+  "de": "CAN-Kommunikation des Bremssteuergeräts",
+  "en": "CAN communication of the brake control unit"
+ },
+ {
+  "id": "c-dtcmi50-7",
+  "de": "Batterieversorgung des Bremssteuergeräts",
+  "en": "Battery supply of the brake control unit"
+ },
+ {
+  "id": "c-dtcmi50-8",
+  "de": "Bremssystem für das Hybrid-Steuergerät nicht bereit",
+  "en": "Brake system not ready for the hybrid control unit"
+ },
+ {
+  "id": "c-dtcmi50-9",
+  "de": "Raddrehzahlsensor vorne",
+  "en": "Front wheel speed sensor"
+ },
+ {
+  "id": "c-dtcmi50-10",
+  "de": "Funktion der Fahrstabilitätsregelung",
+  "en": "Stability control function"
+ },
+ {
+  "id": "c-dtcmi50-11",
+  "de": "Sensorkalibrierung im Bremssteuergerät",
+  "en": "Sensor calibration in the brake control unit"
+ },
+ {
+  "id": "c-dtcmi50-12",
+  "de": "Stellmotor der Parkbremse rechts",
+  "en": "Right parking brake actuator"
+ },
+ {
+  "id": "c-dtcmi50-13",
+  "de": "Stellmotor der Parkbremse links",
+  "en": "Left parking brake actuator"
+ },
+ {
+  "id": "c-dtcmi50-14",
+  "de": "Stellmotor der Parkbremse",
+  "en": "Parking brake actuator"
+ },
+ {
+  "id": "c-dtcmi50-15",
+  "de": "Montageprüfung der elektrischen Parkbremse",
+  "en": "Assembly check of the electric parking brake"
+ },
+ {
+  "id": "c-dtcmi50-16",
+  "de": "Spannungsversorgung der elektrischen Parkbremse",
+  "en": "Power supply of the electric parking brake"
+ },
+ {
+  "id": "c-dtcmi50-17",
+  "de": "Steuergerät %1 (Abkürzung des Herstellers)",
+  "en": "%1 control unit (the maker's abbreviation)"
+ },
+ {
+  "id": "c-dtcmi50-18",
+  "de": "Abstandssensor (Laser oder Radar)",
+  "en": "Distance sensor (laser or radar)"
+ },
+ {
+  "id": "c-dtcmi50-19",
+  "de": "Rundumsichtsystem",
+  "en": "Surround view system"
+ },
+ {
+  "id": "c-dtcmi50-20",
+  "de": "Steuergerät CCM oder Lenkwinkelsensor",
+  "en": "CCM control unit or steering angle sensor"
+ },
+ {
+  "id": "c-dtcmi50-21",
+  "de": "Eingangsspannung des elektrischen Klimakompressors",
+  "en": "Input voltage of the electric A/C compressor"
+ },
+ {
+  "id": "c-dtcmi50-22",
+  "de": "Schlüsselsystem, Versorgung über die Zündung",
+  "en": "Keyless system, ignition supply"
+ },
+ {
+  "id": "c-dtcmi50-23",
+  "de": "Schlüsselsystem, Freigabekreis des Anlassers",
+  "en": "Keyless system, starter enable circuit"
+ },
+ {
+  "id": "c-dtcmi50-24",
+  "de": "Schlüsselsystem, Anlasserkreis",
+  "en": "Keyless system, starter circuit"
+ },
+ {
+  "id": "c-dtcmi50-25",
+  "de": "Schlüsselsystem, Stromkreis IG1",
+  "en": "Keyless system, IG1 circuit"
+ },
+ {
+  "id": "c-dtcmi50-26",
+  "de": "Schlüsselsystem, Versorgung des Steuergeräts",
+  "en": "Keyless system, supply of the control unit"
+ },
+ {
+  "id": "c-dtcmi50-27",
+  "de": "Schlüsselsystem, Starttaste",
+  "en": "Keyless system, start button"
+ },
+ {
+  "id": "c-dtcmi50-28",
+  "de": "Schlüsselsystem, Geschwindigkeitsdaten",
+  "en": "Keyless system, speed data"
+ },
+ {
+  "id": "c-dtcmi50-29",
+  "de": "Schlüsselsystem, Berechtigungsprüfung",
+  "en": "Keyless system, authentication"
+ },
+ {
+  "id": "c-dtcmi50-30",
+  "de": "Schlüsselsystem, Versorgungsspannung",
+  "en": "Keyless system, supply voltage"
+ },
+ {
+  "id": "c-dtcmi50-31",
+  "de": "Schlüsselsystem, Speicher",
+  "en": "Keyless system, memory"
+ },
+ {
+  "id": "c-dtcmi50-32",
+  "de": "Schlüsselsystem, Steuergerät",
+  "en": "Keyless system, control unit"
+ },
+ {
+  "id": "c-dtcmi50-33",
+  "de": "Schlüsselsystem, Schlüsselcode",
+  "en": "Keyless system, key code"
+ },
+ {
+  "id": "c-dtcmi50-34",
+  "de": "Schlüsselsystem, Fahrgestellnummer",
+  "en": "Keyless system, vehicle identification number"
+ },
+ {
+  "id": "c-dtcmi50-35",
+  "de": "Schlüsselsystem, Codierung",
+  "en": "Keyless system, coding"
+ },
+ {
+  "id": "c-dtcmi50-36",
+  "de": "Schlüsselsystem im Sondermodus",
+  "en": "Keyless system in special mode"
+ },
+ {
+  "id": "c-dtcmi50-37",
+  "de": "Schlüsselsystem, Stromkreis ACC",
+  "en": "Keyless system, ACC circuit"
+ },
+ {
+  "id": "c-dtcmi50-38",
+  "de": "Schlüsselsystem, Stromkreis IG2",
+  "en": "Keyless system, IG2 circuit"
+ },
+ {
+  "id": "c-dtcmi50-39",
+  "de": "Zündkreis Beifahrerairbag Stufe %1",
+  "en": "Passenger airbag stage %1 circuit"
+ },
+ {
+  "id": "c-dtcmi50-40",
+  "de": "Crashsensor vorne links",
+  "en": "Left front crash sensor"
+ },
+ {
+  "id": "c-dtcmi50-41",
+  "de": "Zündkreis Seitenairbag rechts",
+  "en": "Right side airbag circuit"
+ },
+ {
+  "id": "c-dtcmi50-42",
+  "de": "Seiten-Crashsensor rechts",
+  "en": "Right side crash sensor"
+ },
+ {
+  "id": "c-dtcmi50-43",
+  "de": "Zündkreis Seitenairbag links",
+  "en": "Left side airbag circuit"
+ },
+ {
+  "id": "c-dtcmi50-44",
+  "de": "Seiten-Crashsensor links",
+  "en": "Left side crash sensor"
+ },
+ {
+  "id": "c-dtcmi50-45",
+  "de": "Zündkreis Kopfairbag rechts",
+  "en": "Right curtain airbag circuit"
+ },
+ {
+  "id": "c-dtcmi50-46",
+  "de": "Seiten-Crashsensor hinten rechts",
+  "en": "Right rear side crash sensor"
+ },
+ {
+  "id": "c-dtcmi50-47",
+  "de": "Zündkreis Kopfairbag links",
+  "en": "Left curtain airbag circuit"
+ },
+ {
+  "id": "c-dtcmi50-48",
+  "de": "Seiten-Crashsensor hinten links",
+  "en": "Left rear side crash sensor"
+ },
+ {
+  "id": "c-dtcmi50-49",
+  "de": "Beschleunigungssensor im Airbagsteuergerät",
+  "en": "Acceleration sensor in the airbag control unit"
+ },
+ {
+  "id": "c-dtcmi50-50",
+  "de": "Airbagversorgung über Sicherung %1",
+  "en": "Airbag supply through fuse %1"
+ },
+ {
+  "id": "c-dtcmi50-51",
+  "de": "Speicher des Airbagsteuergeräts",
+  "en": "Memory of the airbag control unit"
+ },
+ {
+  "id": "c-dtcmi50-52",
+  "de": "Airbagsteuergerät hat eine Auslösung gespeichert",
+  "en": "Airbag control unit has recorded a deployment"
+ },
+ {
+  "id": "c-dtcmi50-53",
+  "de": "Airbagsteuergerät falsch eingebaut",
+  "en": "Airbag control unit installed incorrectly"
+ },
+ {
+  "id": "c-dtcmi50-54",
+  "de": "Steckerverriegelung des Airbagsteuergeräts",
+  "en": "Connector lock of the airbag control unit"
+ },
+ {
+  "id": "c-dtcmi50-55",
+  "de": "Zündkreis Gurtstraffer Fahrer",
+  "en": "Driver seat belt pretensioner circuit"
+ },
+ {
+  "id": "c-dtcmi50-56",
+  "de": "Zündkreis Gurtstraffer Beifahrer",
+  "en": "Passenger seat belt pretensioner circuit"
+ },
+ {
+  "id": "c-dtcmi50-57",
+  "de": "Sicherheits-Beschleunigungssensor im Airbagsteuergerät",
+  "en": "Safing sensor in the airbag control unit"
+ },
+ {
+  "id": "c-dtcmi50-58",
+  "de": "Codierung des Airbagsteuergeräts",
+  "en": "Coding of the airbag control unit"
+ },
+ {
+  "id": "c-dtcmi50-59",
+  "de": "Notruf über das Airbagsteuergerät",
+  "en": "Emergency call through the airbag control unit"
+ },
+ {
+  "id": "c-dtcmi50-60",
+  "de": "Airbagsteuergerät, gemeinsame Auslösung",
+  "en": "Airbag control unit, joint deployment"
+ },
+ {
+  "id": "c-dtcmi50-61",
+  "de": "Stromkreis Schlussleuchte rechts",
+  "en": "Right tail light circuit"
+ },
+ {
+  "id": "c-dtcmi50-62",
+  "de": "Stromkreis Schlussleuchte links",
+  "en": "Left tail light circuit"
+ },
+ {
+  "id": "c-dtcmi50-63",
+  "de": "Schlüsselsystem, Berechtigungsprüfung durch das Motorsteuergerät",
+  "en": "Keyless system, authentication by the engine control unit"
+ },
+ {
+  "id": "c-dtcmi50-64",
+  "de": "Funkschlüssel %1",
+  "en": "Keyless key %1"
+ },
+ {
+  "id": "c-dtcmi50-65",
+  "de": "Batterie des Funkschlüssels %1",
+  "en": "Battery of keyless key %1"
+ },
+ {
+  "id": "c-dtcmi50-66",
+  "de": "Transponderkennung",
+  "en": "Transponder ID"
+ },
+ {
+  "id": "c-dtcmi50-67",
+  "de": "Endstufe Seitenairbag links, Masseseite",
+  "en": "Left side airbag output stage, ground side"
+ },
+ {
+  "id": "c-dtcmi50-68",
+  "de": "Endstufe Seitenairbag links, Plusseite",
+  "en": "Left side airbag output stage, supply side"
+ },
+ {
+  "id": "c-dtcmi50-69",
+  "de": "Endstufe Seitenairbag rechts, Masseseite",
+  "en": "Right side airbag output stage, ground side"
+ },
+ {
+  "id": "c-dtcmi50-70",
+  "de": "Endstufe Seitenairbag rechts, Plusseite",
+  "en": "Right side airbag output stage, supply side"
+ },
+ {
+  "id": "c-dtcmi50-71",
+  "de": "Schlüsselsystem, Antenne",
+  "en": "Keyless system, antenna"
+ },
+ {
+  "id": "c-dtcmi50-72",
+  "de": "Anmeldung der Funkschlüssel",
+  "en": "Registration of the keyless keys"
+ },
+ {
+  "id": "c-dtcmi50-73",
+  "de": "Kennung des Funkschlüssels",
+  "en": "ID of the keyless key"
+ },
+ {
+  "id": "c-dtcmi50-74",
+  "de": "Schlüsselantenne außen, Fahrerseite",
+  "en": "Outer key antenna, driver side"
+ },
+ {
+  "id": "c-dtcmi50-75",
+  "de": "Schlüsselantenne außen, Beifahrerseite",
+  "en": "Outer key antenna, passenger side"
+ },
+ {
+  "id": "c-dtcmi50-76",
+  "de": "Schlüsselantenne außen, Heckklappe",
+  "en": "Outer key antenna, tailgate"
+ },
+ {
+  "id": "c-dtcmi50-77",
+  "de": "Schlüsselantenne im Innenraum vorne",
+  "en": "Front interior key antenna"
+ },
+ {
+  "id": "c-dtcmi50-78",
+  "de": "Schlüsselantenne im Innenraum hinten",
+  "en": "Rear interior key antenna"
+ },
+ {
+  "id": "c-dtcmi50-79",
+  "de": "Startknopfsystem, Berechtigungsprüfung",
+  "en": "Start button system, authentication"
+ },
+ {
+  "id": "c-dtcmi50-80",
+  "de": "Karosseriesteuergerät ETACS",
+  "en": "ETACS body control unit"
+ },
+ {
+  "id": "c-dtcmi50-81",
+  "de": "Fehlererkennungssignal",
+  "en": "Fault detection signal"
+ },
+ {
+  "id": "c-dtcmi50-82",
+  "de": "Gespeicherte Fahrgestellnummer",
+  "en": "Stored vehicle identification number"
+ },
+ {
+  "id": "c-dtcmi50-83",
+  "de": "Gurtstraffer vorne rechts",
+  "en": "Right front seat belt pretensioner"
+ },
+ {
+  "id": "c-dtcmi50-84",
+  "de": "Zündungsspannung",
+  "en": "Ignition voltage"
+ },
+ {
+  "id": "c-dtcmi50-85",
+  "de": "Fahrgeschwindigkeit",
+  "en": "Vehicle speed"
+ },
+ {
+  "id": "c-dtcmi50-86",
+  "de": "Einstellung des Airbagsteuergeräts",
+  "en": "Setting of the airbag control unit"
+ },
+ {
+  "id": "c-dtcmi50-87",
+  "de": "Frontalaufprall erkannt",
+  "en": "Frontal collision detected"
+ },
+ {
+  "id": "c-dtcmi50-88",
+  "de": "Seitenaufprall erkannt",
+  "en": "Side collision detected"
+ },
+ {
+  "id": "c-dtcmi50-89",
+  "de": "Überschlag erkannt",
+  "en": "Rollover detected"
+ },
+ {
+  "id": "c-dtcmi50-90",
+  "de": "Heckaufprall erkannt",
+  "en": "Rear collision detected"
+ },
+ {
+  "id": "c-dtcmi50-91",
+  "de": "Airbags zur Entsorgung ausgelöst",
+  "en": "Airbags deployed for disposal"
+ },
+ {
+  "id": "c-dtcmi50-92",
+  "de": "Crashsensor in der Tür",
+  "en": "Crash sensor in the door"
+ },
+ {
+  "id": "c-dtcmi50-93",
+  "de": "Versorgung des Stromsensors der Hochvoltbatterie",
+  "en": "Supply of the high voltage battery current sensor"
+ },
+ {
+  "id": "c-dtcmi50-94",
+  "de": "Messkreis des Stromsensors der Hochvoltbatterie",
+  "en": "Measuring circuit of the high voltage battery current sensor"
+ },
+ {
+  "id": "c-dtcmi50-95",
+  "de": "Isolationsfehler der Hochvoltbatterie",
+  "en": "High voltage battery isolation fault"
+ },
+ {
+  "id": "c-dtcmi50-96",
+  "de": "Isolationsüberwachung der Hochvoltbatterie",
+  "en": "Isolation monitoring of the high voltage battery"
+ },
+ {
+  "id": "c-dtcmi50-97",
+  "de": "Zellspannung im Batteriemodul %1",
+  "en": "Cell voltage in battery module %1"
+ },
+ {
+  "id": "c-dtcmi50-98",
+  "de": "Temperatursensor im Batteriemodul %1",
+  "en": "Temperature sensor in battery module %1"
+ },
+ {
+  "id": "c-dtcmi50-99",
+  "de": "Messung der Zellspannung im Batteriemodul %1",
+  "en": "Cell voltage measurement in battery module %1"
+ },
+ {
+  "id": "c-dtcmi50-100",
+  "de": "Zellausgleich im Batteriemodul %1",
+  "en": "Cell balancing in battery module %1"
+ },
+ {
+  "id": "c-dtcmi50-101",
+  "de": "Automatische Nummerierung der Batteriemodule",
+  "en": "Automatic numbering of the battery modules"
+ },
+ {
+  "id": "c-dtcmi50-102",
+  "de": "Nummer des Batteriemoduls %1 geändert",
+  "en": "Number of battery module %1 changed"
+ },
+ {
+  "id": "c-dtcmi50-103",
+  "de": "Interner CAN-Bus der Hochvoltbatterie",
+  "en": "Internal CAN bus of the high voltage battery"
+ },
+ {
+  "id": "c-dtcmi50-104",
+  "de": "Anzahl der Batteriezellen",
+  "en": "Number of battery cells"
+ },
+ {
+  "id": "c-dtcmi50-105",
+  "de": "Schnellladen (DC), Bereitschaft des Ladegeräts",
+  "en": "DC quick charging, charger ready"
+ },
+ {
+  "id": "c-dtcmi50-106",
+  "de": "Schnellladen (DC), Ladezeit überschritten",
+  "en": "DC quick charging, charging time exceeded"
+ },
+ {
+  "id": "c-dtcmi50-107",
+  "de": "Schnellladen (DC), Ladestrom",
+  "en": "DC quick charging, charging current"
+ },
+ {
+  "id": "c-dtcmi50-108",
+  "de": "Schnellladen (DC), Ladespannung",
+  "en": "DC quick charging, charging voltage"
+ },
+ {
+  "id": "c-dtcmi50-109",
+  "de": "Schnellladegerät (DC)",
+  "en": "DC quick charger"
+ },
+ {
+  "id": "c-dtcmi50-110",
+  "de": "Schnellladen (DC), Ladegerät und Batterie passen nicht zusammen",
+  "en": "DC quick charging, charger and battery do not match"
+ },
+ {
+  "id": "c-dtcmi50-111",
+  "de": "Schnellladen (DC), Fehler am Fahrzeug",
+  "en": "DC quick charging, fault in the car"
+ },
+ {
+  "id": "c-dtcmi50-112",
+  "de": "Höchste Zellspannung beim Laden",
+  "en": "Highest cell voltage while charging"
+ },
+ {
+  "id": "c-dtcmi50-113",
+  "de": "Niedrigste Zellspannung beim Laden",
+  "en": "Lowest cell voltage while charging"
+ },
+ {
+  "id": "c-dtcmi50-114",
+  "de": "Höchste Zelltemperatur beim Laden",
+  "en": "Highest cell temperature while charging"
+ },
+ {
+  "id": "c-dtcmi50-115",
+  "de": "Gesamtspannung der Hochvoltbatterie beim Laden",
+  "en": "High voltage battery total voltage while charging"
+ },
+ {
+  "id": "c-dtcmi50-116",
+  "de": "Ladestrom des Bordladegeräts",
+  "en": "Charging current of the on-board charger"
+ },
+ {
+  "id": "c-dtcmi50-117",
+  "de": "Ausgangsstrom des Bordladegeräts",
+  "en": "On-board charger output current"
+ },
+ {
+  "id": "c-dtcmi50-118",
+  "de": "Gleichspannungswandler Ausgangsspannung",
+  "en": "DC/DC converter output voltage"
+ },
+ {
+  "id": "c-dtcmi50-119",
+  "de": "Gleichspannungswandler, Temperatur des Gleichrichters",
+  "en": "DC/DC converter, rectifier temperature"
+ },
+ {
+  "id": "c-dtcmi50-120",
+  "de": "Gleichspannungswandler, Innentemperatur",
+  "en": "DC/DC converter, internal temperature"
+ },
+ {
+  "id": "c-dtcmi50-121",
+  "de": "Gleichspannungswandler, A/D-Wandler",
+  "en": "DC/DC converter, A/D converter"
+ },
+ {
+  "id": "c-dtcmi50-122",
+  "de": "Gleichspannungswandler, Temperatur",
+  "en": "DC/DC converter, temperature"
+ },
+ {
+  "id": "c-dtcmi50-123",
+  "de": "Gleichspannungswandler, zweite Eingangsspannung",
+  "en": "DC/DC converter, second input voltage"
+ },
+ {
+  "id": "c-dtcmi50-124",
+  "de": "Gleichspannungswandler, zweite Ausgangsspannung",
+  "en": "DC/DC converter, second output voltage"
+ },
+ {
+  "id": "c-dtcmi50-125",
+  "de": "Gleichspannungswandler, gemessene Batteriespannung",
+  "en": "DC/DC converter, measured battery voltage"
+ },
+ {
+  "id": "c-dtcmi50-126",
+  "de": "Eingangsspannung (AC) des Bordladegeräts",
+  "en": "On-board charger AC input voltage"
+ },
+ {
+  "id": "c-dtcmi50-127",
+  "de": "Eingangsstrom (AC) des Bordladegeräts",
+  "en": "On-board charger AC input current"
+ },
+ {
+  "id": "c-dtcmi50-128",
+  "de": "Ausgangsspannung des Bordladegeräts",
+  "en": "On-board charger output voltage"
+ },
+ {
+  "id": "c-dtcmi50-129",
+  "de": "Bordladegerät, Verbindung zur Batterie",
+  "en": "On-board charger, connection to the battery"
+ },
+ {
+  "id": "c-dtcmi50-130",
+  "de": "Regelung des Ausgangsstroms des Bordladegeräts",
+  "en": "On-board charger output current control"
+ },
+ {
+  "id": "c-dtcmi50-131",
+  "de": "Bordladegerät, Versorgung der Steuerelektronik",
+  "en": "On-board charger, supply of the control electronics"
+ },
+ {
+  "id": "c-dtcmi50-132",
+  "de": "Bordladegerät, Spannungsvorgabe",
+  "en": "On-board charger, voltage request"
+ },
+ {
+  "id": "c-dtcmi50-133",
+  "de": "Bordladegerät, Stromvorgabe",
+  "en": "On-board charger, current request"
+ },
+ {
+  "id": "c-dtcmi50-134",
+  "de": "Pilotsignal der Ladestation erlaubt das Laden nicht",
+  "en": "Pilot signal of the charging station does not allow charging"
+ },
+ {
+  "id": "c-dtcmi50-135",
+  "de": "Bordladegerät, Vorladung des Leistungsteils",
+  "en": "On-board charger, precharging of the power circuit"
+ },
+ {
+  "id": "c-dtcmi50-136",
+  "de": "Bordladegerät, Ausgangsstrom des Wechselrichters",
+  "en": "On-board charger, inverter output current"
+ },
+ {
+  "id": "c-dtcmi50-137",
+  "de": "Bordladegerät, Innentemperatur",
+  "en": "On-board charger, internal temperature"
+ },
+ {
+  "id": "c-dtcmi50-138",
+  "de": "Bordladegerät, Temperatur der Leistungsfaktorkorrektur",
+  "en": "On-board charger, temperature of the power factor correction"
+ },
+ {
+  "id": "c-dtcmi50-139",
+  "de": "Bordladegerät, Programm- und Arbeitsspeicher",
+  "en": "On-board charger, program and working memory"
+ },
+ {
+  "id": "c-dtcmi50-140",
+  "de": "Bordladegerät, Dauerspeicher",
+  "en": "On-board charger, permanent memory"
+ },
+ {
+  "id": "c-dtcmi50-141",
+  "de": "Bordladegerät, A/D-Wandler",
+  "en": "On-board charger, A/D converter"
+ },
+ {
+  "id": "c-dtcmi50-142",
+  "de": "Bordladegerät, Sensor für den Eingangsstrom",
+  "en": "On-board charger, input current sensor"
+ },
+ {
+  "id": "c-dtcmi50-143",
+  "de": "Bordladegerät, Sensor für den Ausgangsstrom",
+  "en": "On-board charger, output current sensor"
+ },
+ {
+  "id": "c-dtcmi50-144",
+  "de": "Bordladegerät, Temperatur der Gleichrichterspule",
+  "en": "On-board charger, temperature of the rectifier coil"
+ },
+ {
+  "id": "c-dtcmi50-145",
+  "de": "Bordladegerät, Temperatur der Eingangsdiode",
+  "en": "On-board charger, temperature of the input diode"
+ },
+ {
+  "id": "c-dtcmi50-146",
+  "de": "Bordladegerät, Temperatursensor",
+  "en": "On-board charger, temperature sensor"
+ },
+ {
+  "id": "c-dtcmi50-147",
+  "de": "Bordladegerät, Schaltung zur Fehlererkennung",
+  "en": "On-board charger, fault detection circuit"
+ },
+ {
+  "id": "c-dtcmi50-148",
+  "de": "Batteriemodul %1",
+  "en": "Battery module %1"
+ },
+ {
+  "id": "c-dtcmi50-149",
+  "de": "Empfang der Batteriemodulnummern",
+  "en": "Reception of the battery module numbers"
+ },
+ {
+  "id": "c-dtcmi50-150",
+  "de": "LIN-Kommunikation mit dem rechten Scheinwerfer",
+  "en": "LIN communication with the right headlamp"
+ },
+ {
+  "id": "c-dtcmi50-151",
+  "de": "LIN-Kommunikation mit dem linken Scheinwerfer",
+  "en": "LIN communication with the left headlamp"
+ },
+ {
+  "id": "c-dtcmi50-152",
+  "de": "LED-Scheinwerfer rechts",
+  "en": "Right LED headlamp"
+ },
+ {
+  "id": "c-dtcmi50-153",
+  "de": "Bremspedalschalter für den Tempomat",
+  "en": "Brake pedal switch for the cruise control"
+ },
+ {
+  "id": "c-dtcmi50-154",
+  "de": "Geschwindigkeitssignal für den Tempomat",
+  "en": "Speed signal for the cruise control"
+ },
+ {
+  "id": "c-dtcmi50-155",
+  "de": "Drehzahl von Verbrennungsmotor oder Generator im Hybridsystem",
+  "en": "Speed of the combustion engine or generator in the hybrid system"
+ },
+ {
+  "id": "c-dtcmi50-156",
+  "de": "Hybridsystem, Crasherkennung",
+  "en": "Hybrid system, crash detection"
+ },
+ {
+  "id": "c-dtcmi50-157",
+  "de": "Speicherversorgung des Plug-in-Hybrid-Steuergeräts",
+  "en": "Memory supply of the plug-in hybrid control unit"
+ },
+ {
+  "id": "c-dtcmi50-158",
+  "de": "A/D-Wandler des Plug-in-Hybrid-Steuergeräts",
+  "en": "A/D converter of the plug-in hybrid control unit"
+ },
+ {
+  "id": "c-dtcmi50-159",
+  "de": "Dauerspeicher des Plug-in-Hybrid-Steuergeräts",
+  "en": "Permanent memory of the plug-in hybrid control unit"
+ },
+ {
+  "id": "c-dtcmi50-160",
+  "de": "Magnetventil der Kupplung",
+  "en": "Clutch solenoid valve"
+ },
+ {
+  "id": "c-dtcmi50-161",
+  "de": "12-V-Relais des Lade- und Entladeanschlusses",
+  "en": "12 V relay of the charging and discharging connector"
+ },
+ {
+  "id": "c-dtcmi50-162",
+  "de": "Berechnetes Antriebsmoment für den Abstandstempomat",
+  "en": "Drive torque calculated for the adaptive cruise control"
+ },
+ {
+  "id": "c-dtcmi50-163",
+  "de": "Verbrennungsmotor des Hybridsystems",
+  "en": "Combustion engine of the hybrid system"
+ },
+ {
+  "id": "c-dtcmi50-164",
+  "de": "Wählhebel-Positionssensoren, ein Sensor weicht ab",
+  "en": "Gear lever position sensors, one sensor differs"
+ },
+ {
+  "id": "c-dtcmi50-165",
+  "de": "Schalter für die Parkstufe (Hauptkreis)",
+  "en": "Park switch (main circuit)"
+ },
+ {
+  "id": "c-dtcmi50-166",
+  "de": "Schalter für die Parkstufe (Nebenkreis)",
+  "en": "Park switch (second circuit)"
+ },
+ {
+  "id": "c-dtcmi50-167",
+  "de": "Weckleitung des Bordladegeräts",
+  "en": "Wake-up circuit of the on-board charger"
+ },
+ {
+  "id": "c-dtcmi50-168",
+  "de": "Weckleitung des Batteriesteuergeräts",
+  "en": "Wake-up circuit of the battery control unit"
+ },
+ {
+  "id": "c-dtcmi50-169",
+  "de": "Weckleitung des Motorsteuergeräts",
+  "en": "Wake-up circuit of the engine control unit"
+ },
+ {
+  "id": "c-dtcmi50-170",
+  "de": "IGCT-Relais",
+  "en": "IGCT relay"
+ },
+ {
+  "id": "c-dtcmi50-171",
+  "de": "Tempomat-Überwachung im Steuergerät",
+  "en": "Cruise control monitoring in the control unit"
+ },
+ {
+  "id": "c-dtcmi50-172",
+  "de": "Spannungsüberwachung am Schnellladeanschluss (DC)",
+  "en": "Voltage monitoring of the DC quick charging port"
+ },
+ {
+  "id": "c-dtcmi50-173",
+  "de": "nicht abgeschlossen",
+  "en": "not completed"
+ },
+ {
+  "id": "c-dtcmi50-174",
+  "de": "Zeitüberschreitung",
+  "en": "time-out"
+ },
+ {
+  "id": "c-dtcmi50-175",
+  "de": "passt nicht",
+  "en": "does not match"
+ },
+ {
+  "id": "c-dtcmi50-176",
+  "de": "Spannungsfehler",
+  "en": "voltage fault"
+ },
+ {
+  "id": "c-dtcmi50-177",
+  "de": "Signalfehler",
+  "en": "signal fault"
+ },
+ {
+  "id": "c-dtcmi50-178",
+  "de": "läuft nicht",
+  "en": "not running"
+ },
+ {
+  "id": "c-dtcmi50-179",
+  "de": "Überspannung",
+  "en": "overvoltage"
+ },
+ {
+  "id": "c-dtcmi50-180",
+  "de": "Bus abgeschaltet",
+  "en": "bus switched off"
+ },
+ {
+  "id": "c-dtcmi50-181",
+  "de": "Stromkreis zu hoch oder unterbrochen",
+  "en": "circuit high or open"
+ },
+ {
+  "id": "c-dtcmi50-182",
+  "de": "so beim i-MiEV 2012, beim Outlander PHEV 2023 dagegen: Speicherversorgung des Plug-in-Hybrid-Steuergeräts, Unterbrechung",
+  "en": "so on the i-MiEV 2012, on the Outlander PHEV 2023 it means: Memory supply of the plug-in hybrid control unit, open"
+ },
+ {
+  "id": "c-dtcmi50-183",
+  "de": "so beim i-MiEV 2012, beim Outlander PHEV 2023 dagegen: Wählhebel-Positionssensor 5, Stromkreis Spannung zu niedrig",
+  "en": "so on the i-MiEV 2012, on the Outlander PHEV 2023 it means: Gear lever position sensor 5, circuit low"
+ },
+ {
+  "id": "c-dtcmi50-184",
+  "de": "so beim i-MiEV 2012, beim Outlander PHEV 2023 dagegen: Wählhebel-Positionssensor 6, Stromkreis Spannung zu hoch",
+  "en": "so on the i-MiEV 2012, on the Outlander PHEV 2023 it means: Gear lever position sensor 6, circuit high"
+ },
+ {
+  "id": "c-dtcmi50-185",
+  "de": "so beim i-MiEV 2012, beim Outlander PHEV 2023 dagegen: Wählhebel-Positionssensor 6, Stromkreis Spannung zu niedrig",
+  "en": "so on the i-MiEV 2012, on the Outlander PHEV 2023 it means: Gear lever position sensor 6, circuit low"
+ },
+ {
+  "id": "c-dtcmi50-186",
+  "de": "so beim i-MiEV 2012, beim Outlander PHEV 2023 dagegen: Wählhebel-Positionssensor 7, Stromkreis Spannung zu hoch",
+  "en": "so on the i-MiEV 2012, on the Outlander PHEV 2023 it means: Gear lever position sensor 7, circuit high"
+ },
+ {
+  "id": "c-dtcmi50-187",
+  "de": "so beim i-MiEV 2012, beim Outlander PHEV 2023 dagegen: Wählhebel-Positionssensor 7, Stromkreis Spannung zu niedrig",
+  "en": "so on the i-MiEV 2012, on the Outlander PHEV 2023 it means: Gear lever position sensor 7, circuit low"
+ },
+ {
+  "id": "c-dtcmi50-188",
+  "de": "so beim i-MiEV 2012, beim Outlander PHEV 2023 dagegen: Wählhebel-Positionssensor 8, Stromkreis Spannung zu niedrig",
+  "en": "so on the i-MiEV 2012, on the Outlander PHEV 2023 it means: Gear lever position sensor 8, circuit low"
+ },
+ {
+  "id": "c-dtcmi50-189",
+  "de": "so beim i-MiEV 2012, beim Outlander PHEV 2023 dagegen: Wählhebel-Positionssensoren, ein Sensor weicht ab",
+  "en": "so on the i-MiEV 2012, on the Outlander PHEV 2023 it means: Gear lever position sensors, one sensor differs"
+ },
+ {
+  "id": "c-dtcmi50-190",
+  "de": "so beim i-MiEV 2012, beim Outlander PHEV 2023 dagegen: Schalter für die Parkstufe (Nebenkreis), Stromkreis",
+  "en": "so on the i-MiEV 2012, on the Outlander PHEV 2023 it means: Park switch (second circuit), circuit"
+ },
+ {
+  "id": "c-dtcmi50-191",
+  "de": "so beim i-MiEV 2012, beim Outlander PHEV 2023 dagegen: Weckleitung des Motorsteuergeräts, bleibt eingeschaltet",
+  "en": "so on the i-MiEV 2012, on the Outlander PHEV 2023 it means: Wake-up circuit of the engine control unit, stuck on"
+ },
+ {
+  "id": "c-dtcmi50-192",
+  "de": "so beim i-MiEV 2012, beim Outlander PHEV 2023 dagegen: IGCT-Relais, Steuerkreis Spannung zu hoch",
+  "en": "so on the i-MiEV 2012, on the Outlander PHEV 2023 it means: IGCT relay, control circuit high"
+ },
+ {
+  "id": "c-dtcmi50-193",
+  "de": "so beim i-MiEV 2012, beim Outlander PHEV 2023 dagegen: Tempomat-Überwachung im Steuergerät, Fehler",
+  "en": "so on the i-MiEV 2012, on the Outlander PHEV 2023 it means: Cruise control monitoring in the control unit, fault"
+ },
+ {
+  "id": "c-dtcmi50-194",
+  "de": "so beim i-MiEV 2012, beim Outlander PHEV 2023 dagegen: Spannungsüberwachung am Schnellladeanschluss (DC), Fehler",
+  "en": "so on the i-MiEV 2012, on the Outlander PHEV 2023 it means: Voltage monitoring of the DC quick charging port, fault"
+ },
+ {
+  "id": "c-dtcmi50-195",
+  "de": "so beim i-MiEV 2012, beim Outlander PHEV 2023 dagegen: Konfiguration des Steuergeräts nicht abgeschlossen",
+  "en": "so on the i-MiEV 2012, on the Outlander PHEV 2023 it means: Control unit configuration not completed"
+ },
+ {
+  "id": "c-dtcmi50-196",
+  "de": "nicht angelernt",
+  "en": "not registered"
+ },
+ {
+  "id": "c-dtcmi50-197",
+  "de": "Ansteuerung des Fahrerairbags, Stufe %1",
+  "en": "Activation of the driver airbag, stage %1"
+ },
+ {
+  "id": "c-dtcmi50-198",
+  "de": "Ansteuerung des Beifahrerairbags, Stufe %1",
+  "en": "Activation of the passenger airbag, stage %1"
+ },
+ {
+  "id": "c-dtcmi50-199",
+  "de": "Ansteuerung des Seitenairbags rechts",
+  "en": "Activation of the right side airbag"
+ },
+ {
+  "id": "c-dtcmi50-200",
+  "de": "Ansteuerung des Seitenairbags links",
+  "en": "Activation of the left side airbag"
+ },
+ {
+  "id": "c-dtcmi50-201",
+  "de": "Ansteuerung des Kopfairbags rechts",
+  "en": "Activation of the right curtain airbag"
+ },
+ {
+  "id": "c-dtcmi50-202",
+  "de": "Ansteuerung des Kopfairbags links",
+  "en": "Activation of the left curtain airbag"
+ },
+ {
+  "id": "c-dtcmi50-203",
+  "de": "Ansteuerung des Gurtstraffers Fahrer",
+  "en": "Activation of the driver seat belt pretensioner"
+ },
+ {
+  "id": "c-dtcmi50-204",
+  "de": "Ansteuerung des Gurtstraffers Beifahrer",
+  "en": "Activation of the passenger seat belt pretensioner"
+ },
+ {
+  "id": "c-dtcmi50-205",
+  "de": "Ansteuerung des Knieairbags Fahrer",
+  "en": "Activation of the driver knee airbag"
+ },
+ {
+  "id": "c-dtcmi50-206",
+  "de": "ROM oder RAM des Airbagsteuergeräts",
+  "en": "ROM or RAM of the airbag control unit"
+ },
+ {
+  "id": "c-dtcmi50-207",
+  "de": "Integrierter Schaltkreis im Airbagsteuergerät",
+  "en": "Integrated circuit in the airbag control unit"
+ }
+]

@@ -1,0 +1,27 @@
+[
+ {
+  "id": "c-dtcwvd50-1",
+  "de": "Spannungsabweichung der Hochvoltbatterie",
+  "en": "High voltage battery voltage deviation"
+ },
+ {
+  "id": "c-dtcwvd50-2",
+  "de": "Schließschalter elektrische Heckklappe",
+  "en": "Power tailgate close switch"
+ },
+ {
+  "id": "c-dtcwvd50-3",
+  "de": "Fahrerassistenz: Signal vom Getriebesteuergerät",
+  "en": "Driver assistance: signal from the transmission control module"
+ },
+ {
+  "id": "c-dtcwvd50-4",
+  "de": "Hochvoltbatterie nicht am Auto angemeldet",
+  "en": "High voltage battery not registered in the car"
+ },
+ {
+  "id": "c-dtcwvd50-5",
+  "de": "Selbstlernen des Getriebes",
+  "en": "Transmission self-learning"
+ }
+]

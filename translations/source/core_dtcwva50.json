@@ -1,0 +1,397 @@
+[
+ {
+  "id": "c-dtcwva50-1",
+  "de": "Zündkreis der aktiven Abströmöffnung im Beifahrerairbag",
+  "en": "Passenger airbag active vent circuit"
+ },
+ {
+  "id": "c-dtcwva50-2",
+  "de": "Zündkreis Seitenairbag hinten Fahrerseite",
+  "en": "Driver side rear side airbag circuit"
+ },
+ {
+  "id": "c-dtcwva50-3",
+  "de": "Zündkreis Seitenairbag hinten Beifahrerseite",
+  "en": "Passenger side rear side airbag circuit"
+ },
+ {
+  "id": "c-dtcwva50-4",
+  "de": "Zündkreis Kopfairbag Fahrerseite",
+  "en": "Driver side curtain airbag circuit"
+ },
+ {
+  "id": "c-dtcwva50-5",
+  "de": "Zündkreis Kopfairbag Beifahrerseite",
+  "en": "Passenger side curtain airbag circuit"
+ },
+ {
+  "id": "c-dtcwva50-6",
+  "de": "Zündkreis Gurtschlossstraffer Fahrer",
+  "en": "Driver seat belt buckle pretensioner circuit"
+ },
+ {
+  "id": "c-dtcwva50-7",
+  "de": "Zündkreis Gurtschlossstraffer Beifahrer",
+  "en": "Passenger seat belt buckle pretensioner circuit"
+ },
+ {
+  "id": "c-dtcwva50-8",
+  "de": "Zündkreis Endbeschlagstraffer Fahrer",
+  "en": "Driver seat belt anchor pretensioner circuit"
+ },
+ {
+  "id": "c-dtcwva50-9",
+  "de": "Zündkreis Endbeschlagstraffer Beifahrer",
+  "en": "Passenger seat belt anchor pretensioner circuit"
+ },
+ {
+  "id": "c-dtcwva50-10",
+  "de": "Botschaft zur Airbag-Warnleuchte im Kombiinstrument",
+  "en": "Airbag warning lamp message to the instrument cluster"
+ },
+ {
+  "id": "c-dtcwva50-11",
+  "de": "Nullpunkteinstellung des Lenkwinkelsensors",
+  "en": "Steering angle sensor zero point setting"
+ },
+ {
+  "id": "c-dtcwva50-12",
+  "de": "Funkkanal des Reifendrucksensors vorn links",
+  "en": "Left front tyre pressure sensor radio channel"
+ },
+ {
+  "id": "c-dtcwva50-13",
+  "de": "Funkkanal des Reifendrucksensors vorn rechts",
+  "en": "Right front tyre pressure sensor radio channel"
+ },
+ {
+  "id": "c-dtcwva50-14",
+  "de": "Funkkanal des Reifendrucksensors hinten links",
+  "en": "Left rear tyre pressure sensor radio channel"
+ },
+ {
+  "id": "c-dtcwva50-15",
+  "de": "Funkkanal des Reifendrucksensors hinten rechts",
+  "en": "Right rear tyre pressure sensor radio channel"
+ },
+ {
+  "id": "c-dtcwva50-16",
+  "de": "Überhitzungsschutz des Lenkmotors",
+  "en": "Power steering motor overheat protection"
+ },
+ {
+  "id": "c-dtcwva50-17",
+  "de": "Signal der Getriebesteuerung an die Servolenkung",
+  "en": "Transmission control signal to the power steering"
+ },
+ {
+  "id": "c-dtcwva50-18",
+  "de": "Servolenkung: CAN-Bus abgeschaltet (Bus-Off)",
+  "en": "Power steering CAN bus off"
+ },
+ {
+  "id": "c-dtcwva50-19",
+  "de": "Geschwindigkeitssignal an die Servolenkung",
+  "en": "Vehicle speed signal to the power steering"
+ },
+ {
+  "id": "c-dtcwva50-20",
+  "de": "CAN-Verbindung der Servolenkung zum Lenkwinkelsensor",
+  "en": "CAN communication of the power steering with the steering angle sensor"
+ },
+ {
+  "id": "c-dtcwva50-21",
+  "de": "Signal des Kombiinstruments an die Servolenkung",
+  "en": "Instrument cluster signal to the power steering"
+ },
+ {
+  "id": "c-dtcwva50-22",
+  "de": "Automatisches Anlernen der Reifendrucksensoren",
+  "en": "Tyre pressure sensor auto-learning"
+ },
+ {
+  "id": "c-dtcwva50-23",
+  "de": "CAN-Verbindung der Servolenkung zur Fahrstabilitätsregelung (VSM)",
+  "en": "CAN communication of the power steering with the stability management (VSM)"
+ },
+ {
+  "id": "c-dtcwva50-24",
+  "de": "Signal der Fahrstabilitätsregelung (VSM) an die Servolenkung",
+  "en": "Stability management (VSM) signal to the power steering"
+ },
+ {
+  "id": "c-dtcwva50-25",
+  "de": "Signal des Parkassistenten (SPAS) an die Servolenkung",
+  "en": "Parking assist (SPAS) signal to the power steering"
+ },
+ {
+  "id": "c-dtcwva50-26",
+  "de": "Sicherheitsrelais im Lenksteuergerät",
+  "en": "Power steering control unit fail-safe relay"
+ },
+ {
+  "id": "c-dtcwva50-27",
+  "de": "Rückschlagventil der Tankentlüftung",
+  "en": "EVAP system check valve"
+ },
+ {
+  "id": "c-dtcwva50-28",
+  "de": "Modularer Kupplungssteller (Hybrid)",
+  "en": "Modular clutch actuator (hybrid)"
+ },
+ {
+  "id": "c-dtcwva50-29",
+  "de": "Stellmotor der Allradkupplung",
+  "en": "4WD coupling actuator motor"
+ },
+ {
+  "id": "c-dtcwva50-30",
+  "de": "Spannung am Drucksensor der Allradkupplung",
+  "en": "4WD coupling pressure sensor voltage"
+ },
+ {
+  "id": "c-dtcwva50-31",
+  "de": "Drucksensor der Allradkupplung",
+  "en": "4WD coupling pressure sensor"
+ },
+ {
+  "id": "c-dtcwva50-32",
+  "de": "Ist-Drehmoment der Allradkupplung",
+  "en": "4WD coupling actual torque"
+ },
+ {
+  "id": "c-dtcwva50-33",
+  "de": "Steller des elektronischen Sperrdifferenzials (E-LSD)",
+  "en": "Electronic limited slip differential actuator"
+ },
+ {
+  "id": "c-dtcwva50-34",
+  "de": "Eingangsstrom des Gleichspannungswandlers",
+  "en": "DC/DC converter input current"
+ },
+ {
+  "id": "c-dtcwva50-35",
+  "de": "Spannungspfad des Gleichspannungswandlers",
+  "en": "DC/DC converter voltage path"
+ },
+ {
+  "id": "c-dtcwva50-36",
+  "de": "Steuergerät des Niedervolt-Gleichspannungswandlers (LDC)",
+  "en": "LDC (low voltage DC/DC converter) control unit"
+ },
+ {
+  "id": "c-dtcwva50-37",
+  "de": "Hochvoltbatterie: auffälliges Verhalten erkannt",
+  "en": "Hybrid/EV battery abnormal performance detected"
+ },
+ {
+  "id": "c-dtcwva50-38",
+  "de": "Hochvoltbatterie: Abweichung beim Laden",
+  "en": "Hybrid/EV battery deviation during charging"
+ },
+ {
+  "id": "c-dtcwva50-39",
+  "de": "Hochvoltbatterie: Temperaturunterschied zu groß",
+  "en": "Hybrid/EV battery temperature deviation"
+ },
+ {
+  "id": "c-dtcwva50-40",
+  "de": "Hochvoltbatterie: gleitender Mittelwert der Spannung weicht ab",
+  "en": "Hybrid/EV battery moving average voltage deviation"
+ },
+ {
+  "id": "c-dtcwva50-41",
+  "de": "Hochvoltbatterie: Spannungsunterschied in der Ruhephase",
+  "en": "Hybrid/EV battery voltage difference during relaxation"
+ },
+ {
+  "id": "c-dtcwva50-42",
+  "de": "Hochvoltbatterie: auffälliges Verhalten (Überwachung MISD)",
+  "en": "Hybrid/EV battery abnormal performance (MISD monitoring)"
+ },
+ {
+  "id": "c-dtcwva50-43",
+  "de": "Hochvoltbatterie: Übergang in der Ladekurve (dQ/dV) erkannt",
+  "en": "Hybrid/EV battery charge curve (dQ/dV) transition detected"
+ },
+ {
+  "id": "c-dtcwva50-44",
+  "de": "Hochvoltrelais",
+  "en": "High voltage relay"
+ },
+ {
+  "id": "c-dtcwva50-45",
+  "de": "Spannungssensor der Leistungsfaktorkorrektur (PFC) im Bordladegerät",
+  "en": "On-board charger PFC voltage sensor"
+ },
+ {
+  "id": "c-dtcwva50-46",
+  "de": "Eingangsrelais des Bordladegeräts",
+  "en": "On-board charger input relay"
+ },
+ {
+  "id": "c-dtcwva50-47",
+  "de": "Ausgangsspannung der Leistungsfaktorkorrektur (PFC) im Bordladegerät",
+  "en": "On-board charger PFC output voltage"
+ },
+ {
+  "id": "c-dtcwva50-48",
+  "de": "Wasserstoff-Drucksensor",
+  "en": "Hydrogen pressure sensor"
+ },
+ {
+  "id": "c-dtcwva50-49",
+  "de": "Klimawechselrichter, Hochvoltausgang",
+  "en": "Air conditioning inverter high voltage output"
+ },
+ {
+  "id": "c-dtcwva50-50",
+  "de": "Klimawechselrichter, Kühlen/Heizen",
+  "en": "Air conditioning inverter cooling/heating"
+ },
+ {
+  "id": "c-dtcwva50-51",
+  "de": "Bluetooth-Verbindung",
+  "en": "Bluetooth connection"
+ },
+ {
+  "id": "c-dtcwva50-52",
+  "de": "Bluetooth-Verbindung getrennt",
+  "en": "Bluetooth disconnected"
+ },
+ {
+  "id": "c-dtcwva50-53",
+  "de": "Lenkhilfe meldet eine Störung",
+  "en": "Power steering reports a fault"
+ },
+ {
+  "id": "c-dtcwva50-54",
+  "de": "Stummschaltleitung",
+  "en": "Mute line"
+ },
+ {
+  "id": "c-dtcwva50-55",
+  "de": "Beschleunigungssensor der Dämpferregelung vorn links",
+  "en": "Front left damper control acceleration sensor"
+ },
+ {
+  "id": "c-dtcwva50-56",
+  "de": "Signal des Beschleunigungssensors der Dämpferregelung vorn links",
+  "en": "Front left damper control acceleration sensor signal"
+ },
+ {
+  "id": "c-dtcwva50-57",
+  "de": "Beschleunigungssensor der Dämpferregelung vorn rechts",
+  "en": "Front right damper control acceleration sensor"
+ },
+ {
+  "id": "c-dtcwva50-58",
+  "de": "Signal des Beschleunigungssensors der Dämpferregelung vorn rechts",
+  "en": "Front right damper control acceleration sensor signal"
+ },
+ {
+  "id": "c-dtcwva50-59",
+  "de": "Vorentflammung im Motor erkannt",
+  "en": "Engine pre-ignition detected"
+ },
+ {
+  "id": "c-dtcwva50-60",
+  "de": "Kühlerlüfter Relais 1",
+  "en": "Radiator fan relay 1"
+ },
+ {
+  "id": "c-dtcwva50-61",
+  "de": "Motor ist ausgegangen (gespeichert)",
+  "en": "Engine stall recorded"
+ },
+ {
+  "id": "c-dtcwva50-62",
+  "de": "Startverhalten des Motors",
+  "en": "Engine starting behaviour"
+ },
+ {
+  "id": "c-dtcwva50-63",
+  "de": "Versorgung des Drosselklappensensors zum Automatikgetriebe",
+  "en": "Throttle position sensor supply to the automatic transmission"
+ },
+ {
+  "id": "c-dtcwva50-64",
+  "de": "Hochvoltbatterie: Spannungen der Zellblöcke ungleich",
+  "en": "Hybrid battery cell block voltages uneven"
+ },
+ {
+  "id": "c-dtcwva50-65",
+  "de": "Leistungsrelais des Lade-Kommunikationsmoduls",
+  "en": "Charging communication module power relay"
+ },
+ {
+  "id": "c-dtcwva50-66",
+  "de": "Funkempfänger für das Schlüsselsystem und die Reifendrucksensoren",
+  "en": "Remote receiver for keyless drive and tyre pressure sensors"
+ },
+ {
+  "id": "c-dtcwva50-67",
+  "de": "Abblend- oder Fernlicht des Scheinwerfers (welches, ist nicht belegt)",
+  "en": "Headlamp low or high beam (which of the two is not documented)"
+ },
+ {
+  "id": "c-dtcwva50-68",
+  "de": "Scheinwerfer der meldenden Seite (Funktion nicht belegt)",
+  "en": "Headlamp of the reporting side (function not documented)"
+ },
+ {
+  "id": "c-dtcwva50-69",
+  "de": "Parameterwerte des Scheinwerfers nach Software-Download verloren",
+  "en": "Headlamp parameter values lost after software download"
+ },
+ {
+  "id": "c-dtcwva50-70",
+  "de": "Telefonmodul von Volvo On Call",
+  "en": "Phone module of Volvo On Call"
+ },
+ {
+  "id": "c-dtcwva50-71",
+  "de": "Fahrwerk (Steuergerät SUM)",
+  "en": "Suspension (control unit SUM)"
+ },
+ {
+  "id": "c-dtcwva50-72",
+  "de": "Ölpumpe der Allradkupplung",
+  "en": "Oil pump of the all wheel drive coupling"
+ },
+ {
+  "id": "c-dtcwva50-73",
+  "de": "Kommunikation mit dem Steuergerät der aktiven Sicherheit (antwortet nicht)",
+  "en": "Communication with the active safety control unit (not responding)"
+ },
+ {
+  "id": "c-dtcwva50-74",
+  "de": "Kommunikation mit dem Außengeräusch-Modul",
+  "en": "Communication with the exterior sound module"
+ },
+ {
+  "id": "c-dtcwva50-75",
+  "de": "Elektrisch beheiztes Thermostat des Kühlsystems",
+  "en": "Electrically heated thermostat of the cooling system"
+ },
+ {
+  "id": "c-dtcwva50-76",
+  "de": "Kommunikation mit einem Reifendrucksensor (welches Rad, ist nicht belegt)",
+  "en": "Communication with a tyre pressure sensor (which wheel is not documented)"
+ },
+ {
+  "id": "c-dtcwva50-77",
+  "de": "Kalibrierung der Scheinwerfer-Stellungssensoren fehlt",
+  "en": "Calibration of the headlight position sensors missing"
+ },
+ {
+  "id": "c-dtcwva50-78",
+  "de": "Spannungshinweis des integrierten Startergenerators (kein Fehler des Geräts)",
+  "en": "Supply voltage information from the integrated starter generator (not a fault of the unit)"
+ },
+ {
+  "id": "c-dtcwva50-79",
+  "de": "Sensor der Einparkhilfe (Position nicht belegt)",
+  "en": "Parking assist sensor (position not documented)"
+ }
+]

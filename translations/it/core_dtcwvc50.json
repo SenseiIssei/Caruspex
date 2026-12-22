@@ -1,0 +1,17 @@
+{
+ "c-dtcwvc50-1": "Alternatore superiore",
+ "c-dtcwvc50-2": "Pressione di controllo iniezione inferiore a quella richiesta",
+ "c-dtcwvc50-3": "Bus dati del sensore combinato di imbardata e accelerazione",
+ "c-dtcwvc50-4": "Segnale del sensore di ossigeno",
+ "c-dtcwvc50-5": "Elettronica di potenza (ibrido)",
+ "c-dtcwvc50-6": "Bus CAN carrozzeria (B-CAN) disattivato",
+ "c-dtcwvc50-7": "Temperatura olio differenziale posteriore",
+ "c-dtcwvc50-8": "Testacoda del veicolo rilevato",
+ "c-dtcwvc50-9": "Centralina VSA con gruppo idraulico",
+ "c-dtcwvc50-10": "Rilevamento della posizione dei pneumatici",
+ "c-dtcwvc50-11": "Tensione di alimentazione dei sensori di parcheggio anteriori",
+ "c-dtcwvc50-12": "Tensione di alimentazione dei sensori di parcheggio posteriori",
+ "c-dtcwvc50-13": "Sensore di parcheggio laterale posteriore destro",
+ "c-dtcwvc50-14": "Sensore di parcheggio laterale posteriore sinistro",
+ "c-dtcwvc50-15": "Microfono"
+}
