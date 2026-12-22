@@ -204,3 +204,26 @@ fn a_try_makes_room_for_a_connection_by_hand() {
     assert!(Collect::named(&events, "failed").is_empty(), "{events:?}");
     assert!(handle.shutdown(Duration::from_secs(5)));
 }
+
+#[test]
+fn a_panic_in_a_try_leaves_nothing_of_it_behind() {
+    let (mut worker, sink) = worker_with_pauses(&[60_000]);
+    let ran = worker.guarded(|worker| {
+        // Where `reconnect_tick` stands while it opens the adapter.
+        worker.reconnect_timer.start();
+        *worker.trying.lock().unwrap() = true;
+        worker.coming_back = true;
+        worker.quiet = Some(None);
+        worker.prefer_protocol = "6".into();
+        panic!("a decoder bug on a malformed reply");
+    });
+    assert!(!ran);
+    assert!(!worker.reconnect_timer.active);
+    assert!(!*worker.trying.lock().unwrap());
+    assert!(!worker.coming_back && worker.prefer_protocol.is_empty());
+    sink.take();
+    // The next failure is told again, not swallowed.
+    worker.handle(over_wifi(1));
+    let events = sink.take();
+    assert_eq!(Collect::named(&events, "failed").len(), 1, "{events:?}");
+}

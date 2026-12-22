@@ -574,6 +574,27 @@ fn common_generations_know_the_exact_socket_spot() {
 
 // Motorcycles: Euro 5 decides whether standard OBD is to be expected.
 #[test]
+fn a_motorcycle_plant_of_several_brands_names_none() {
+    // vPIC: MD2 is Bajaj Auto (KTM, Husqvarna, Bajaj), VBK is KTM AG (KTM,
+    // Husqvarna, Husaberg, GasGas).
+    for (vin, maker, brands) in [
+        (
+            "MD2JUJ40000000001",
+            "Bajaj Auto",
+            ["KTM", "Husqvarna", "Bajaj"],
+        ),
+        ("VBKUPV40000000001", "KTM", ["KTM", "Husqvarna", "GasGas"]),
+    ] {
+        let v = decode_vin(vin, 0);
+        assert_eq!(v.manufacturer, maker, "{vin}");
+        assert_eq!(v.brand, "", "{vin}");
+        assert_eq!(v.brand_candidates, brands, "{vin}");
+        assert!(catalog::match_vin(&v).generation.is_none(), "{vin}");
+    }
+    assert_eq!(decode_vin("MLHNC5100N0000001", 0).brand, "Honda");
+}
+
+#[test]
 fn motorcycles_come_with_their_plug_and_cable() {
     use caruspex_vehicles::moto;
     let _g = lock();
