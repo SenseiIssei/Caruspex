@@ -31,29 +31,58 @@
 #           5ae059cd385a830c9377dbe3ced5656ef11a3d24 (BSD-2-Clause): 17FC007B
 #           and 17FC0076 of an ID.3; 17FE answers with the same last four digits
 #   OBDb    the years are those with recorded answers of a real car there
-family,kind,request,response,bits,name_de,name_en,note
-VAG,engine,7E0,7E8,11,Motorsteuerung,Engine control,address 01; opendbc; OBDb; seen on Audi A8 D4 2011 (#80)
-VAG,gearbox,7E1,7E9,11,Getriebesteuerung,Gearbox control,address 02; opendbc; OBDb; seen on Audi A8 D4 2011 (#80)
-VAG,brakes,713,77D,11,Bremsen und ABS,Brakes and ABS,address 03; OVMS; OBDb; seen on Audi A8 D4 2011 (#80)
-VAG,airbag,715,77F,11,Airbag,Airbag,address 15; opendbc; OBDb; seen on Audi A8 D4 2011 (#80)
-VAG,steering,712,77C,11,Lenkhilfe,Power steering,address 44; opendbc; OBDb
-VAG,instruments,714,77E,11,Kombiinstrument,Instrument cluster,address 17; OVMS; evDash; OBDb; seen on Audi A8 D4 2011 (#80)
-VAG,gateway,710,77A,11,Gateway,Gateway,address 19; evDash; OBDb; seen on Audi A8 D4 2011 (#80)
-VAG,body,70E,778,11,Zentralelektronik,Central electronics,address 09; OBDb
-VAG,climate,746,7B0,11,Klimaanlage,Climate control,address 08; evDash; OBDb
-VAG,infotainment,75F,7C9,11,Infotainment (MMI),Infotainment (MMI),address 5F; seen on Audi A8 D4 2011 with MMI 3G+ (#80)
-VAG,other,755,7BF,11,Niveauregulierung,Level control,address 34; seen on Audi A8 D4 2011 (#80)
-VAG,brakes,752,7BC,11,Feststellbremse,Parking brake,OBDb without a recorded answer
-VAG,climate,742,7AC,11,Thermomanagement,Thermal management,electric and plug-in models; OBDb 2019 to 2026
-VAG,infotainment,773,7DD,11,Infotainment,Infotainment,address 5F; OVMS; OBDb 2017 to 2019
-VAG,gearbox,70F,779,11,Allradsteuerung,All-wheel drive control,OBDb 2015 to 2026
-VAG,gearbox,71D,787,11,Hinterachsdifferenzial,Rear axle differential,Audi S8; OBDb 2017
-VAG,charger,744,7AE,11,Ladegerät,Charger,address C6; OVMS; OBDb 2017 to 2026
-VAG,battery,7E5,7ED,11,Hochvoltbatterie,High voltage battery,address 8C; hybrid and older electric models; OVMS; OBDb 2015 to 2026
-VAG,hybrid,7E6,7EE,11,Antriebsmotor,Drive motor,address 51; e-Golf and e-Up; OVMS; OBDb 2015 to 2019
-VAG,battery,17FC007B,17FE007B,29,Batteriemanagement (BMS),Battery management (BMS),ID models and newer plug-in hybrids; id3esp32obd2; OBDb 2017 to 2026
-VAG,hybrid,17FC0076,17FE0076,29,Antriebssteuerung,Drive control,ID models and newer plug-in hybrids; id3esp32obd2; OBDb 2020 to 2027
-VAG,charger,17FC00B9,17FE00B9,29,Gleichspannungswandler,DC/DC converter,ID models and newer plug-in hybrids; OBDb 2020 to 2026
-VAG,infotainment,767,7D1,11,Telematik und Notruf,Telematics and emergency call,OBDb 2018 to 2026
-VAG,other,70B,775,11,Reifendruckkontrolle,Tyre pressure monitoring,OBDb 2024
-VAG,other,74F,7B9,11,Frontkamera,Front camera,light assistance and pedestrian detection; OBDb 2019 to 2025
+# Added 2026-12-22: 26 units, most from the list of github.com/anohman77-hub/etron-gt-obd-reference
+#   at 42d95bb (CC BY 4.0), whose author read their names from one Audi e-tron GT (J1, 2022);
+#   765 from OVMS and evDash (MIT). Units only that car proves are only named (scan no).
+family,kind,request,response,bits,name_de,name_en,note,scan
+VAG,engine,7E0,7E8,11,Motorsteuerung,Engine control,address 01; opendbc; OBDb; seen on Audi A8 D4 2011 (#80),
+VAG,gearbox,7E1,7E9,11,Getriebesteuerung,Gearbox control,address 02; opendbc; OBDb; seen on Audi A8 D4 2011 (#80),
+VAG,brakes,713,77D,11,Bremsen und ABS,Brakes and ABS,address 03; OVMS; OBDb; seen on Audi A8 D4 2011 (#80),
+VAG,airbag,715,77F,11,Airbag,Airbag,address 15; opendbc; OBDb; seen on Audi A8 D4 2011 (#80),
+VAG,steering,712,77C,11,Lenkhilfe,Power steering,address 44; opendbc; OBDb,
+VAG,instruments,714,77E,11,Kombiinstrument,Instrument cluster,address 17; OVMS; evDash; OBDb; seen on Audi A8 D4 2011 (#80),
+VAG,gateway,710,77A,11,Gateway,Gateway,address 19; evDash; OBDb; seen on Audi A8 D4 2011 (#80),
+VAG,body,70E,778,11,Zentralelektronik,Central electronics,address 09; OBDb,
+VAG,climate,746,7B0,11,Klimaanlage,Climate control,address 08; evDash; OBDb,
+VAG,infotainment,75F,7C9,11,Infotainment (MMI),Infotainment (MMI),address 5F; seen on Audi A8 D4 2011 with MMI 3G+ (#80),
+VAG,other,755,7BF,11,Niveauregulierung,Level control,address 34; seen on Audi A8 D4 2011 (#80),
+VAG,brakes,752,7BC,11,Feststellbremse,Parking brake,OBDb without a recorded answer,
+VAG,climate,742,7AC,11,Thermomanagement,Thermal management,electric and plug-in models; OBDb 2019 to 2026,
+VAG,infotainment,773,7DD,11,Infotainment,Infotainment,address 5F; OVMS; OBDb 2017 to 2019,
+VAG,gearbox,70F,779,11,Allradsteuerung,All-wheel drive control,OBDb 2015 to 2026,
+VAG,gearbox,71D,787,11,Hinterachsdifferenzial,Rear axle differential,Audi S8; OBDb 2017,
+VAG,charger,744,7AE,11,Ladegerät,Charger,address C6; OVMS; OBDb 2017 to 2026,
+VAG,battery,7E5,7ED,11,Hochvoltbatterie,High voltage battery,address 8C; hybrid and older electric models; OVMS; OBDb 2015 to 2026,
+VAG,hybrid,7E6,7EE,11,Antriebsmotor,Drive motor,address 51; e-Golf and e-Up; OVMS; OBDb 2015 to 2019,
+VAG,battery,17FC007B,17FE007B,29,Batteriemanagement (BMS),Battery management (BMS),ID models and newer plug-in hybrids; id3esp32obd2; OBDb 2017 to 2026,
+VAG,hybrid,17FC0076,17FE0076,29,Antriebssteuerung,Drive control,ID models and newer plug-in hybrids; id3esp32obd2; OBDb 2020 to 2027,
+VAG,charger,17FC00B9,17FE00B9,29,Gleichspannungswandler,DC/DC converter,ID models and newer plug-in hybrids; OBDb 2020 to 2026,
+VAG,infotainment,767,7D1,11,Telematik und Notruf,Telematics and emergency call,OBDb 2018 to 2026,
+VAG,other,70B,775,11,Reifendruckkontrolle,Tyre pressure monitoring,OBDb 2024,
+VAG,other,74F,7B9,11,Frontkamera,Front camera,light assistance and pedestrian detection; OBDb 2019 to 2025,
+VAG,other,757,7C1,11,Abstandsradar,Adaptive cruise radar,address 13; opendbc fingerprints.py @8dfad63 (MIT); etron-gt-obd-reference @42d95bb (CC BY 4.0) on an Audi e-tron GT J1 2022,
+VAG,charger,765,7CF,11,Hochvolt-Lademanagement,High voltage charge management,address BD; OVMS vweup_obd.h @230e2de (MIT) e-Up; evDash CarVWUpMii.cpp @0f4ca24 (MIT),
+VAG,steering,70C,776,11,Lenksäulenelektronik,Steering column electronics,address 16; etron-gt-obd-reference @42d95bb (CC BY 4.0) on an Audi e-tron GT J1 2022,
+VAG,brakes,73B,7A5,11,Bremskraftverstärker,Brake booster,etron-gt-obd-reference @42d95bb (CC BY 4.0) on an Audi e-tron GT J1 2022,no
+VAG,doors,74A,7B4,11,Türsteuergerät Fahrer,Driver door control,address 42; etron-gt-obd-reference @42d95bb (CC BY 4.0) on an Audi e-tron GT J1 2022,no
+VAG,doors,74B,7B5,11,Türsteuergerät Beifahrer,Passenger door control,address 52; etron-gt-obd-reference @42d95bb (CC BY 4.0) on an Audi e-tron GT J1 2022,no
+VAG,seats,74C,7B6,11,Sitzmemory Fahrer,Driver seat memory,etron-gt-obd-reference @42d95bb (CC BY 4.0) on an Audi e-tron GT J1 2022 only,no
+VAG,seats,74D,7B7,11,Sitzmemory Beifahrer,Passenger seat memory,etron-gt-obd-reference @42d95bb (CC BY 4.0) on an Audi e-tron GT J1 2022 only,no
+VAG,other,74E,7B8,11,Heckradar rechts,Rear radar right,etron-gt-obd-reference @42d95bb (CC BY 4.0) on an Audi e-tron GT J1 2022 only,no
+VAG,gearbox,753,7BD,11,Wählhebel,Gear selector,etron-gt-obd-reference @42d95bb (CC BY 4.0) on an Audi e-tron GT J1 2022 only,no
+VAG,other,764,7CE,11,Fahrgeräuschgenerator,Exterior sound generator,etron-gt-obd-reference @42d95bb (CC BY 4.0) on an Audi e-tron GT J1 2022 only,no
+VAG,other,71C,786,11,Innengeräuschaktuator,Interior sound actuator,etron-gt-obd-reference @42d95bb (CC BY 4.0) on an Audi e-tron GT J1 2022 only,no
+VAG,body,723,78D,11,Heckklappe,Tailgate,etron-gt-obd-reference @42d95bb (CC BY 4.0) on an Audi e-tron GT J1 2022 only,no
+VAG,hybrid,17FC007C,17FE007C,29,Leistungselektronik Antrieb 1,Drive unit 1 power electronics,etron-gt-obd-reference @42d95bb (CC BY 4.0) on an Audi e-tron GT J1 2022 only,no
+VAG,hybrid,17FC00B8,17FE00B8,29,Leistungselektronik Antrieb 2,Drive unit 2 power electronics,etron-gt-obd-reference @42d95bb (CC BY 4.0) on an Audi e-tron GT J1 2022 only,no
+VAG,other,17FC0080,17FE0080,29,Fahrwerksregelung und Luftfederung,Chassis control and air suspension,etron-gt-obd-reference @42d95bb (CC BY 4.0) on an Audi e-tron GT J1 2022 only,no
+VAG,other,17FC008A,17FE008A,29,Heckradar links,Rear radar left,etron-gt-obd-reference @42d95bb (CC BY 4.0) on an Audi e-tron GT J1 2022 only,no
+VAG,body,17FC008B,17FE008B,29,Zentralelektronik 2,Body control module 2,etron-gt-obd-reference @42d95bb (CC BY 4.0) on an Audi e-tron GT J1 2022 only,no
+VAG,lighting,17FC0096,17FE0096,29,Scheinwerfermodul links,Headlight module left,etron-gt-obd-reference @42d95bb (CC BY 4.0) on an Audi e-tron GT J1 2022 only,no
+VAG,lighting,17FC0097,17FE0097,29,Scheinwerfermodul rechts,Headlight module right,etron-gt-obd-reference @42d95bb (CC BY 4.0) on an Audi e-tron GT J1 2022 only,no
+VAG,other,17FC009D,17FE009D,29,Eckradar vorn rechts,Front corner radar right,etron-gt-obd-reference @42d95bb (CC BY 4.0) on an Audi e-tron GT J1 2022 only,no
+VAG,other,17FC009E,17FE009E,29,Eckradar vorn links,Front corner radar left,etron-gt-obd-reference @42d95bb (CC BY 4.0) on an Audi e-tron GT J1 2022 only,no
+VAG,other,17FC00A5,17FE00A5,29,Kabelloses Ladefach,Wireless phone charger,etron-gt-obd-reference @42d95bb (CC BY 4.0) on an Audi e-tron GT J1 2022 only,no
+VAG,charger,17FC00B7,17FE00B7,29,Gleichspannungswandler (J1),DC/DC converter (J1),etron-gt-obd-reference @42d95bb (CC BY 4.0) on an Audi e-tron GT J1 2022 only,no
+VAG,infotainment,17FC00BA,17FE00BA,29,Dachantenne,Roof antenna,etron-gt-obd-reference @42d95bb (CC BY 4.0) on an Audi e-tron GT J1 2022 only,no
+VAG,charger,17FC00C7,17FE00C7,29,Hochvolt-Ladebooster,High voltage charging booster,etron-gt-obd-reference @42d95bb (CC BY 4.0) on an Audi e-tron GT J1 2022 only,no

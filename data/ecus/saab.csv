@@ -10,6 +10,11 @@
 # addresses, so nothing that answers is missed (PARTIAL_LISTS in
 # crates/caruspex-data/src/ecu_addresses.rs).
 # Caruspex has not tried any of these on a car.
+# Added 2026-12-22: 247 and 251 of the 9-3 from 2003, both seen answering in a recording of
+#   github.com/oamne/saab-j2534-sniffer at abbfb83 (MIT). The column module (241) answers only on
+#   the single-wire CAN of pin 1 and is left out.
 family,kind,request,response,bits,name_de,name_en,note
 SAAB,engine,7E0,7E8,11,Motorsteuerung,Engine control,ISO; OBDb 2005 to 2009
 SAAB,other,7E1,7E9,11,Zweites OBD-Steuergerät,Second OBD unit,the source does not name it; ISO; OBDb 2008 and 2009
+SAAB,infotainment,247,647,11,Infotainmentmodul (ICM3),Infotainment control module (ICM3),9-3 from 2003; saab-j2534-sniffer
+SAAB,infotainment,251,651,11,Radio (EHU),Entertainment head unit (EHU),9-3 from 2003; saab-j2534-sniffer

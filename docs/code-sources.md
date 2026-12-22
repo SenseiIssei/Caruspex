@@ -22,6 +22,8 @@ Date of the last look: 2026-12-14. This page lists every source that was looked 
 | [OVMS](https://github.com/openvehicles/Open-Vehicle-Monitoring-System-3), [evDash](https://github.com/nickn17/evDash) | MIT | Battery values of electric cars | Value packs, control units. Not the BMW i3 files of OVMS: by their own README they come from a GPL-3.0 project |
 | [open-ariya](https://github.com/natwilson/open-ariya) | CC BY-SA 4.0 | The control units of a 2024 Nissan Ariya with their answer ids, and what they can be asked | Control units (names and addresses as facts) |
 | [etnga-obd](https://github.com/kezarjg/etnga-obd) | Documentation CC BY 4.0, scripts MIT | The control units of the Toyota bZ4X and Subaru Solterra | Control units (names and addresses as facts) |
+| [etron-gt-obd-reference](https://github.com/anohman77-hub/etron-gt-obd-reference), commit 42d95bb | CC BY 4.0 | The control units of one Audi e-tron GT of 2022, read by its author | Control units (addresses and what they are, as facts) |
+| [garagediag](https://github.com/tooming/garagediag) (1f824bc0d9), [idrive7_dpf_app](https://github.com/sas46/idrive7_dpf_app) (b3d6bb3f9e), [owis](https://github.com/brstic/owis) (f67827f2), [hacs_gm_ultium](https://github.com/Coldarn/hacs_gm_ultium), [saab-j2534-sniffer](https://github.com/oamne/saab-j2534-sniffer) (abbfb83) | MIT | BMW E39 and E87 on the K-line, BMW units by address, a recorded scan of a Panamera 970, GM Ultium, a recording of a Saab 9-3 | Control units |
 | [id3esp32obd2](https://github.com/codingABI/id3esp32obd2) | BSD-2-Clause | What a small display asks a VW ID.3 | Control units (two addresses) |
 | [model3dbc](https://github.com/joshwardell/model3dbc) | MIT | Tesla Model 3 and Y | Value pack |
 | A user's measurement on one car, [Caruspex issue 119](https://github.com/SenseiIssei/Caruspex/issues/119) | Facts measured by the reporter on their own car and given to the project in the issue | A BMW i4 G26 on 2026-12-13: values of the high voltage battery (E54D, E5C7, E545, E553, E554, DDC0, AC93, A860) and the odometer (2540 of the KOMBI), checked against what the car showed. Not confirmed on any other car. E5CE (not the state of charge the car shows) and E561 (scale unclear) are left out | Value pack bmw-gen5-i4 |
@@ -106,7 +108,7 @@ Manufacturer codes per family: before 2026-12-10, after the first three imports 
 Nothing that is only without a source is removed. The app, the reports and the command line mark it instead:
 
 - 154 of the 294 written-out codes of `tools/dtc/brands.py` say "Unconfirmed: no source found" (Ford 50, VAG 43, Honda 18, Nissan 18, Subaru 7, Hyundai 6, Mitsubishi 5, Toyota 3, GM 2, Mazda 1, Mercedes 1). Each was searched in the bulletins of its makes, in GM's documents and in the free lists above; lists without a stated origin did not count. The list is `tools/dtc/unconfirmed.csv`. A code leaves it when a source is found or goes when one shows it wrong.
-- 15 addresses of BMW's E series on the K-line say "address unconfirmed": all eleven DS2 addresses and four of KWP2000 (01, 00, 72, 64). Four DS2 addresses and the four of KWP2000 are in no free source, seven DS2 addresses only in a project whose licence is not on the list in `docs/legal-review.md`.
+- 4 addresses of BMW's E series on the K-line say "address unconfirmed": 32, A4, 00 and 72 of DS2. The other eight of DS2 and the four of KWP2000 (01, 00, 72, 64) answered the author of [garagediag](https://github.com/tooming/garagediag) (MIT) on a 523i E39 of 1998 and an E87 of 2005. The same author calls 63 of the E87 the steering column module, Caruspex the head unit; which one is right on which car is open.
 - 139 of 1,280 OBDb packs say that OBDb has no recorded answer of a car of their model years. The mark goes by the years of OBDb's test cases; a pack whose years have test cases can still have values that no recording shows.
 - Hyundai C1606 names the front camera now, as its two bulletins do; the earlier text (software of the steering unit) had no source.
 
@@ -206,7 +208,7 @@ Material of the second round of the checks per make, each point read again again
 
 Generic codes: 31 that only OBDex gave before are now also named by a bulletin and count as confirmed (2,058 confirmed, 5,978 from one source). The list is in [uncertain.md](../data/dtc/uncertain.md).
 
-Control units: 411 addresses in 25 families, see [Control unit addresses](#control-unit-addresses). Value packs from `data/pids`: 13 (demo car, Hyundai Ioniq 28, Kona and Kia e-Niro, Nissan Leaf, Renault Zoe, Tesla Model 3 and Y; since 2026-12-11 also Jaguar I-PACE, MG4, MG5, two for the Maxus eDeliver 3, Mitsubishi i-MiEV with its twins, Subaru Solterra), see [Live values](#live-values).
+Control units: 496 addresses in 25 families, see [Control unit addresses](#control-unit-addresses). Value packs from `data/pids`: 13 (demo car, Hyundai Ioniq 28, Kona and Kia e-Niro, Nissan Leaf, Renault Zoe, Tesla Model 3 and Y; since 2026-12-11 also Jaguar I-PACE, MG4, MG5, two for the Maxus eDeliver 3, Mitsubishi i-MiEV with its twins, Subaru Solterra), see [Live values](#live-values).
 
 Size of the first three imports: the command line program grows from 9.59 to 9.91 MB (9.80 MB without Porsche and Jaguar/Land Rover), its private memory in use stays at about 1 MB (demo car, `read`), because the tables are constant data that is only paged in when a code is looked up. The public site is 390 MB with the 31 new code pages per language; GitHub Pages allows 1 GB.
 
@@ -232,7 +234,7 @@ OBDb gives 185,645 values for 643 cars, the packs of `data/pids` 546 more (9 of 
 
 ## Control unit addresses
 
-`data/ecus` holds 411 addresses in 25 families (74 in 10 before 2026-12-10, 303 and then 396 in 21 on 2026-12-11). An address is only taken when the source says which unit it is: by its name in opendbc, OVMS, evDash, open-ariya, etnga-obd or id3esp32obd2, or by signals in OBDb that belong to one unit only. 184 rows rest on OBDb alone. Nothing here was tried on a real car by Caruspex. The sources with commit and date are in the head of every file, the source of each row in its `note` column, with the models and years it was seen on.
+`data/ecus` holds 496 addresses in 25 families (74 in 10 before 2026-12-10, 303 and then 396 in 21 on 2026-12-11). An address is only taken when the source says which unit it is: by its name in opendbc, OVMS, evDash, open-ariya, etnga-obd or id3esp32obd2, or by signals in OBDb that belong to one unit only. 184 rows rest on OBDb alone. Nothing here was tried on a real car by Caruspex. The sources with commit and date are in the head of every file, the source of each row in its `note` column, with the models and years it was seen on.
 
 A scan asks only the list of the car's own brand. The times are calculated for a car where no unit answers, the slowest case: 0.4 s of waiting per unit plus about 20 ms per adapter command through an ELM327; through raw CAN 16 units are asked at once. Each unit that answers adds its own reading time. Families marked "new" used the sweep over 239 addresses before, about 148 s through an ELM327 and 6 s through raw CAN.
 
@@ -242,26 +244,26 @@ A scan asks only the list of the car's own brand. The times are calculated for a
 | Mercedes-Benz/Smart | new | 12 | 0 | 7 s | 0.4 s | 7E5 (mixed signals), 60A (odometer only) |
 | Chrysler/Dodge/Jeep/Ram | new | 24 | 8 | 16 s | 0.8 s | 763 (high beam and wiper), 7AB (satellites) |
 | Volvo | new | 28 | 11 | 18 s | 0.8 s | 1DD01601, 1DD01638, 1DD01801, 1DD01A01, 791, 793 ("CVM" in opendbc), 794, 797, 7C0 |
-| Fiat/Alfa Romeo/Lancia | new | 8 | 4 | 5 s | 0.4 s | 42, 44 and 47 of the 500e (OBDb and OVMS disagree), 11 addresses OBDb only has for the make, not for a model |
-| Subaru | new | 15 | 0 | 9 s | 0.4 s | 7C0 (fuel level only), 750 with sub-address 2A (tyre pressure; the table has no field for a sub-address) |
+| Fiat/Alfa Romeo/Lancia | new | 19 | 5 | 12 s | 0.8 s | 42, 44 and 47 of the 500e (OBDb and OVMS disagree), 11 addresses OBDb only has for the make, not for a model |
+| Subaru | new | 19 | 0 | 12 s | 0.8 s | 750 with sub-address 2A (tyre pressure; the table has no field for a sub-address) |
 | Jaguar/Land Rover | new | 43 | 0 | 27 s | 1.2 s | 716, 760, 761, 7C3 |
 | Mitsubishi | new | 23 | 3 | 14 s | 0.8 s | 7E2, 748, the cell monitoring units 61E to 6BE |
-| Porsche | new | 14 | 0 | 9 s | 0.4 s | 71E, and ten addresses OBDb only has for the make, not for a model |
+| Porsche | new | 15 | 0 | 9 s | 0.4 s | 71E, and ten addresses OBDb only has for the make, not for a model |
 | Peugeot/Citroën | 2 | 15 | 0 | 9 s | 0.4 s | 74A (CVM) |
 | MG | new | 14 | 0 | 9 s | 0.4 s | 7E2 |
 | Opel/Vauxhall | new | 6 | 0 | 4 s | 0.4 s | none |
 | Nissan/Infiniti | 6 | 38 | 10 | 24 s | 1.2 s | 60, D4, E2, 73D, 73F and 7AA of the Ariya (no answer id in the source) |
 | Mazda | 6 | 14 | 0 | 9 s | 0.4 s | 723, 733, 793, 7B0, 7B3, 7C0, 7E3, 7E6, 600 to 621 |
-| Volkswagen group | 11 | 25 | 3 | 16 s | 0.8 s | 71E |
-| Toyota/Lexus | 9 | 23 | 0 | 14 s | 0.8 s | 727, 7E6 |
+| Volkswagen group | 11 | 28 | 3 | 18 s | 0.8 s | 71E |
+| Toyota/Lexus | 9 | 30 | 0 | 19 s | 0.8 s | 727, 7E6 |
 | Ford/Lincoln | 7 | 19 | 0 | 12 s | 0.8 s | none |
 | Renault/Dacia | 11 | 16 | 4 | 10 s | 0.4 s | 748 of the Dacia models |
 | Hyundai/Kia/Genesis | 9 | 15 | 0 | 9 s | 0.4 s | 730, 7E6, 7E7 |
 | BMW/Mini | 9 | 14 | 0 | 9 s | 0.4 s | 0D (road speed only), 3A |
-| GM | 4 | 12 | 4 | 8 s | 0.4 s | 760, 14DA1A, 17, 1D, 40 |
+| GM | 4 | 13 | 5 | 8 s | 0.4 s | 760, 14DA1A, 17, 1D, 40 |
 | Suzuki | sweep | 2 and the sweep | 0 | 148 s | 6 s | 700 to 7D2 of the make-wide set (a copy of another make, no Suzuki answers there) |
-| Saab | sweep | 2 and the sweep | 0 | 148 s | 6 s | none |
-| BYD | sweep | 4 and the sweep | 0 | 148 s | 6 s | 743, 762, 781, 782, 783, 797 (no answer id in the source) |
+| Saab | sweep | 4 and the sweep | 0 | 148 s | 6 s | none |
+| BYD | sweep | 9 and the sweep | 0 | 148 s | 6 s | 743, 762, 781, 782, 783, 797 (no answer id in the source) |
 | Maxus | sweep | 3 and the sweep | 0 | 147 s | 6 s | 710, 726 (named, but never asked), the T90 (no licence in the source file) |
 
 - **Suzuki, Saab, BYD and Maxus** have a short list: only two to four units have a source. A list alone would find less than the sweep these cars got before, so the scan asks the known units first and then the rest of the sweep. For Maxus that finds more than before, because two of its units answer at request plus 80, where the sweep does not listen. The coverage table still counts these makes as missing.
@@ -271,6 +273,8 @@ A scan asks only the list of the car's own brand. The times are calculated for a
 - **Nissan Ariya**: most of the new Nissan rows are only known from this car, so on other models they just stay silent. The source advises to ask the body units only with the car switched on and unlocked: one read on a locked car set off its alarm.
 - **Answer ids**: nine rows of 2026-12-11 have no recorded answer. Their answer id is the one OBDb lists or the scheme of the rows next to them, and their notes say so.
 - **Two widths on one car**: Volvo, the newer Nissan and Mitsubishi models and some others answer OBD on 11 bit and other units on 29 bit, or the other way round. The scan changes the adapter between both (two more commands per unit) and puts it back on the width of the OBD connection; a raw CAN interface hears both at once. An adapter that refuses the change reports those units as not reachable.
+- **Only named**: 51 rows are proven on one car or for one model line only (22 of BMW, 23 of the Volkswagen group from one e-tron GT, 4 of the Subaru Solterra, 2 of the Toyota Yaris iA). No scan asks them by itself, so other cars do not wait for them; the full address sweep shows them by name.
+- Not taken on 2026-12-22: ten Porsche addresses whose unit is unknown, eight of BMW's DS2 and UDS units with a doubtful source, the BMW addresses of the Toyota GR Supra (a Toyota list cannot ask them yet) and the Saab column module, which answers only on pin 1.
 - The scan only reads (3E 00, 22 and 19).
 
 Size: the command line program grows by 26 KB (9,990,144 to 10,016,256 bytes), its private memory in use stays at about 1 MB; the lists are constant tables.

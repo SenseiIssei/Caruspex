@@ -421,7 +421,7 @@ mod tests {
         let address = |d: &EcuDefinition| d.extended_address;
         let asked: Vec<i32> = ecu_definitions("BMW").iter().map(address).collect();
         let named: Vec<i32> = ecu_names("BMW").iter().map(address).collect();
-        assert_eq!(named.len(), asked.len() + 19);
+        assert_eq!(named.len(), asked.len() + 22);
         for only_named in [0x01, 0x06, 0x10, 0x21, 0x67, 0x6F, 0x76] {
             assert!(!asked.contains(&only_named), "{only_named:02X} asked");
             assert!(named.contains(&only_named), "{only_named:02X} not named");
@@ -438,9 +438,9 @@ mod tests {
         );
         let airbag = sweep.iter().find(|d| d.extended_address == 0x01).unwrap();
         assert_eq!(airbag.kind, EcuKind::Airbag);
-        // Only BMW has such units so far.
+        // Only these families have such units so far.
         for family in ecu_families() {
-            if family != "BMW" {
+            if !matches!(family.as_str(), "BMW" | "VAG" | "SUBARU" | "TOYOTA") {
                 assert_eq!(
                     ecu_names(&family).len(),
                     ecu_definitions(&family).len(),
@@ -644,7 +644,8 @@ mod tests {
                 known.iter().all(|k| !requests.contains(&k.response)),
                 "{family}"
             );
-            assert!(scan.len() <= sweep + 1, "{family} {}", scan.len());
+            // Two units of the Saab 9-3 lie below the sweep.
+            assert!(scan.len() <= sweep + 2, "{family} {}", scan.len());
         }
         // The tyre pressure unit of Maxus answers where the sweep does not listen.
         assert!(
@@ -756,6 +757,28 @@ mod tests {
         }
         assert!(requests.contains(&0x700));
         assert!(requests.contains(&0x7F7));
+    }
+
+    /// Released on 2026-12-22, one unit per brand and kind of source.
+    #[test]
+    fn the_addresses_of_december_2026_are_in_place() {
+        let _lang = english();
+        let name = |family: &str, request: u32| {
+            ecu_names(family)
+                .into_iter()
+                .find(|e| e.request == request)
+                .map(|e| e.name)
+                .unwrap_or_default()
+        };
+        assert!(name("VAG", 0x757).starts_with("Adaptive cruise radar"));
+        assert!(name("VAG", 0x765).starts_with("High voltage charge management"));
+        assert!(name("PORSCHE", 0x70A).starts_with("Park assist"));
+        assert!(name("GM", 0x18DA_17F1).starts_with("Drive motor control"));
+        assert!(name("SAAB", 0x251).starts_with("Entertainment head unit"));
+        assert!(name("SUBARU", 0x7C0).starts_with("Instrument cluster"));
+        // Proven on one e-tron GT only: named, but no car is asked for it.
+        assert!(name("VAG", 0x71C).starts_with("Interior sound actuator"));
+        assert!(!ecu_scan_list("VAG").iter().any(|e| e.request == 0x71C));
     }
 
     #[test]

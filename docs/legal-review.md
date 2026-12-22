@@ -313,3 +313,8 @@ macOS, Android). This is a technical review against the licence texts and source
     4.0 like the other packs of that kind. The 571 signals of OBDb that are asked at the broadcast address stay in
     `data/obdb/` with its licence. Where Caruspex differs from OBDb on purpose, `data/obdb/ATTRIBUTION.md` names
     the signals, as CC BY-SA asks for changes.
+16. **Control unit addresses (2026-12-22).** 42 more addresses. As before only the address and the name of the unit
+    are taken, as facts, not the layout or the wording. New sources: etron-gt-obd-reference
+    (github.com/anohman77-hub/etron-gt-obd-reference, CC BY 4.0), garagediag, idrive7_dpf_app, owis, hacs_gm_ultium
+    and saab-j2534-sniffer (all MIT). `docs/code-sources.md` names them with their commit. A list for BMW without a
+    licence that GitHub recognises (bmwGxx) was looked at and not used. No values were taken from these sources.
