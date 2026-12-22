@@ -46,6 +46,14 @@ fn equation() -> impl Strategy<Value = String> {
     ]
 }
 
+/// Operators and operands for long equations.
+fn chain_part() -> impl Strategy<Value = (&'static str, &'static str)> {
+    (
+        prop::sample::select(vec!["+", "-", "*", "/", "<", ">"]),
+        prop::sample::select(vec!["A", "B", "2", "(A)", "-A", "ABS(B)"]),
+    )
+}
+
 /// A VIN answer in one of its forms, then short polling answers.
 fn vin_then_polls() -> impl Strategy<Value = Recording> {
     (
@@ -87,6 +95,24 @@ fn vin_then_polls() -> impl Strategy<Value = Recording> {
                 ..Recording::default()
             }
         })
+}
+
+proptest! {
+    #[test]
+    fn a_long_equation_is_read_or_refused(first in "[AB2]", parts in prop::collection::vec(chain_part(), 0..2000), data in prop::collection::vec(any::<u8>(), 0..3)) {
+        let mut text = first;
+        for (op, operand) in parts {
+            text.push_str(op);
+            text.push_str(operand);
+        }
+        // Parsing either works or says why; evaluating what parsed must
+        // not run out of stack.
+        let eq = TorqueEquation::new(&text);
+        prop_assert!(eq.ok() || !eq.error().is_empty());
+        if eq.ok() {
+            let _ = eq.evaluate(&data);
+        }
+    }
 }
 
 proptest! {
