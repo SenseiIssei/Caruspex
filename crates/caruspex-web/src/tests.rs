@@ -248,6 +248,61 @@ fn a_bus_error_is_not_an_empty_memory() {
     assert!(s.faults().is_empty());
 }
 
+/// A connected session (CAN) in which every command gets `reply`.
+fn all_answer(op: Op, reply: &str) -> Session {
+    let mut s = read_with("A6\r>", "7E8 02 43 00\r>", "7E8 06 41 01 00 07 65 00\r>");
+    assert_eq!(s.failure(), None);
+    s.begin(op);
+    while s.next_command().is_some() {
+        s.feed(reply);
+    }
+    s
+}
+
+#[test]
+fn silence_is_not_an_empty_memory() {
+    for op in [Op::ReadFaults, Op::Clear] {
+        // The adapter was pulled out or its radio link broke.
+        let s = all_answer(op, "");
+        assert_eq!(s.failure(), Some(Failure::NoAdapter), "{op:?}");
+        assert_ne!(s.cleared(), Some(true), "{op:?}");
+        // The ignition was switched off: the adapter is there, the car not.
+        let s = all_answer(op, "NO DATA\r\r>");
+        assert_eq!(s.failure(), Some(Failure::NoCar), "{op:?}");
+        assert_ne!(s.cleared(), Some(true), "{op:?}");
+    }
+    // Old cars without faults say nothing to 03, but they answer 0101.
+    let s = read_with("A3\r>", "NO DATA\r>", "48 6B 10 41 01 00 07 65 00 AB\r>");
+    assert_eq!(s.failure(), None);
+    assert!(s.faults().is_empty());
+}
+
+#[test]
+fn a_long_answer_with_a_lost_frame_is_no_answer() {
+    // Seven codes in three frames; the second one or the last one got lost.
+    for stored in [
+        "7E8 10 10 43 07 01 33 04 20\r7E8 22 01 07 00 AA AA AA AA\r>",
+        "7E8 10 10 43 07 01 33 04 20\r7E8 21 03 01 01 71 03 02 03\r>",
+    ] {
+        let s = read_with("A6\r>", stored, "7E8 06 41 01 87 07 65 00\r>");
+        assert_eq!(s.failure(), Some(Failure::Bus), "{stored:?}");
+    }
+    // A frame that came twice does no harm.
+    let s = read_with(
+        "A6\r>",
+        "7E8 10 10 43 07 01 33 04 20\r7E8 21 03 01 01 71 03 02 03\r\
+         7E8 21 03 01 01 71 03 02 03\r7E8 22 03 07 00 AA AA AA AA\r>",
+        "7E8 06 41 01 87 07 65 00\r>",
+    );
+    assert_eq!(s.failure(), None);
+    assert_eq!(
+        codes(&s, Kind::Stored),
+        [
+            "P0133", "P0171", "P0301", "P0302", "P0303", "P0420", "P0700"
+        ]
+    );
+}
+
 #[test]
 fn decode_matches_the_database() {
     for (a, b) in [
