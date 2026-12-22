@@ -478,9 +478,16 @@ impl MessageLink for Tp20 {
             let seq = first & 0x0F;
             let wants_ack = kind == 0x0 || kind == 0x1;
             let expected = self.channel()?.rx_seq;
-            if seq == (expected + 15) & 0x0F && buffer.is_empty() && wants_ack {
-                // Sent again because our acknowledgement got lost.
-                self.acknowledge(tx_id, expected)?;
+            let repeated = seq == (expected + 15) & 0x0F && wants_ack;
+            if seq != expected && (!buffer.is_empty() || repeated) {
+                // Sent again because our acknowledgement got lost or came
+                // late, or out of order: taking it would put bytes twice or
+                // in the wrong place. The acknowledgement names the packet
+                // we still wait for, so the unit goes on from there. A new
+                // message may start on another number; we follow it then.
+                if wants_ack {
+                    self.acknowledge(tx_id, expected)?;
+                }
                 continue;
             }
             let next = (seq + 1) & 0x0F;
@@ -511,6 +518,18 @@ impl MessageLink for Tp20 {
                     ));
                 }
                 return Ok(buffer[2..2 + length].to_vec());
+            }
+            if buffer.len() >= 2 {
+                let length = usize::from(u16::from_be_bytes([buffer[0], buffer[1]]));
+                if buffer.len() > 2 + length {
+                    // More than announced and still not the last packet: a
+                    // broken message, and the buffer must not grow for ever.
+                    return Err(l(
+                        "Nachricht hat eine unmögliche Länge",
+                        "Message has an impossible length",
+                    )
+                    .to_string());
+                }
             }
             deadline = deadline.max(now_ms() + NEXT_PACKET_MS);
         }

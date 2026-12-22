@@ -10,6 +10,12 @@
 //! DBC:16|16@1-(-0.1,0)             signed, factor -0.1
 //! DBC:2|12@1+(0.002,0) m1@0|2@1    only in frames whose multiplexer
 //!                                  (bits 0 and 1) has the value 1
+//! DBC:0|11@1+(0.1,0) m3-255@0|8 m8-255@56|8
+//!                                  a range instead of one value, and up to
+//!                                  two such conditions
+//! DBC:16|16@1+(1,0) m0@0|8; DBC:0|8@1+(1,0) m1@0|8
+//!                                  the same value in several layouts, the
+//!                                  first one that fits the frame counts
 //! ```
 //!
 //! start|length@order sign (factor,offset); order 1 is Intel (little
@@ -19,6 +25,27 @@
 
 use caruspex_i18n::l;
 
+/// A field that says whether a frame carries the signal: only when its raw
+/// value is from `first` to `last`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct CanCondition {
+    pub start: i32,
+    pub length: i32,
+    pub intel: bool,
+    pub first: i32,
+    pub last: i32,
+}
+
+impl CanCondition {
+    fn holds(&self, frame: &[u8]) -> bool {
+        if last_byte(self.start, self.length, self.intel) as usize >= frame.len() {
+            return false;
+        }
+        let raw = can_bits(frame, self.start, self.length, self.intel);
+        (self.first as u64..=self.last as u64).contains(&raw)
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct CanSignal {
     pub start: i32,
@@ -27,12 +54,8 @@ pub struct CanSignal {
     pub is_signed: bool,
     pub factor: f64,
     pub offset: f64,
-    /// Multiplexed signals: only frames whose multiplexer field has `mux_value`.
-    pub mux_start: i32,
-    pub mux_length: i32,
-    pub mux_intel: bool,
-    /// -1: not multiplexed.
-    pub mux_value: i32,
+    /// Multiplexed signals: only frames in which all of these hold.
+    pub conditions: [Option<CanCondition>; 2],
 }
 
 impl Default for CanSignal {
@@ -44,10 +67,7 @@ impl Default for CanSignal {
             is_signed: false,
             factor: 1.0,
             offset: 0.0,
-            mux_start: -1,
-            mux_length: 0,
-            mux_intel: true,
-            mux_value: -1,
+            conditions: [None; 2],
         }
     }
 }
@@ -153,36 +173,53 @@ pub fn parse_can_signal(text: &str) -> Result<CanSignal, String> {
     sig.offset = whole_number(&s[comma + 1..close]).ok_or_else(fail)?;
     at = close + 1;
     if at < s.len() {
-        // Multiplexer: m<value>@<start>|<length>[@<order>]
+        // Multiplexers: m<value>[-<last value>]@<start>|<length>[@<order>]
         if s[at] != b'm' {
             return Err(fail());
         }
-        at += 1;
-        let begin = at;
-        while at < s.len() && s[at].is_ascii_digit() {
-            at += 1;
+        let mut texts = s[at + 1..].split(|&c| c == b'm');
+        for slot in &mut sig.conditions {
+            let Some(text) = texts.next() else { break };
+            *slot = Some(parse_condition(text).ok_or_else(fail)?);
         }
-        if at == begin || at >= s.len() || s[at] != b'@' {
+        if texts.next().is_some() {
             return Err(fail());
         }
-        sig.mux_value = digits(&s[begin..at]);
-        at += 1;
-        // The order is optional here; Intel unless said otherwise.
-        let mut rest = s[at..].to_vec();
-        if !rest.contains(&b'@') {
-            rest.extend_from_slice(b"@1");
-        }
-        let mut r = 0;
-        let (mux_start, mux_length, mux_intel, _) =
-            parse_field(&rest, &mut r, false).ok_or_else(fail)?;
-        if r != rest.len() {
-            return Err(fail());
-        }
-        sig.mux_start = mux_start;
-        sig.mux_length = mux_length;
-        sig.mux_intel = mux_intel;
     }
     Ok(sig)
+}
+
+/// "<value>[-<last value>]@<start>|<length>[@<order>]"
+fn parse_condition(text: &[u8]) -> Option<CanCondition> {
+    let mut at = 0;
+    let first = number(text, &mut at)?;
+    let mut last = first;
+    if text.get(at) == Some(&b'-') {
+        at += 1;
+        last = number(text, &mut at)?;
+    }
+    if text.get(at) != Some(&b'@') || last < first {
+        return None;
+    }
+    // The order is optional here; Intel unless said otherwise.
+    let mut field = text[at + 1..].to_vec();
+    if !field.contains(&b'@') {
+        field.extend_from_slice(b"@1");
+    }
+    let mut end = 0;
+    let (start, length, intel, _) = parse_field(&field, &mut end, false)?;
+    (end == field.len()).then_some(CanCondition {
+        start,
+        length,
+        intel,
+        first,
+        last,
+    })
+}
+
+/// The layouts of one value, separated by ";".
+pub fn parse_can_signals(text: &str) -> Result<Vec<CanSignal>, String> {
+    text.split(';').map(parse_can_signal).collect()
 }
 
 /// "CAN132" -> 0x132. `None` if it is not "CAN" plus an 11-bit id in hex.
@@ -255,19 +292,8 @@ pub fn decode_can_signal(signal: &CanSignal, frame: &[u8]) -> Option<f64> {
     if i64::from(last_byte(signal.start, signal.length, signal.intel)) >= size {
         return None;
     }
-    if signal.mux_value >= 0 {
-        if i64::from(last_byte(
-            signal.mux_start,
-            signal.mux_length,
-            signal.mux_intel,
-        )) >= size
-        {
-            return None;
-        }
-        let mux = can_bits(frame, signal.mux_start, signal.mux_length, signal.mux_intel);
-        if mux != signal.mux_value as u64 {
-            return None;
-        }
+    if !signal.conditions.iter().flatten().all(|c| c.holds(frame)) {
+        return None;
     }
     let raw = can_bits(frame, signal.start, signal.length, signal.intel);
     let mut number = raw as f64;

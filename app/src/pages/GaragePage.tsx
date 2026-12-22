@@ -8,20 +8,23 @@ import { toast } from "../components/Toast";
 import { Button, Card, EmptyState, Note, Page, PageHeader, Tabs } from "../components/ui";
 import { VehicleDiagram } from "../components/VehicleDiagram";
 import { translator } from "../i18n";
-import { useAppEvent, useBackendEvent } from "../lib/hooks";
+import { useAppEvent } from "../lib/hooks";
 import { navigate, openGarageReport, openReport } from "../shell/nav";
 import { importGarage, isoDate, latestOdometer, removeCar, serialiseGarage, useGarage } from "../state/garage";
+import { useLiveValues } from "../state/liveView";
 import { useSession } from "../state/session";
 import { CarCard } from "./garage/CarCard";
 import { FuelTab } from "./garage/FuelTab";
 import { HistoryTab } from "./garage/HistoryTab";
 import { NoteTab } from "./garage/NoteTab";
+import { ScansTab } from "./garage/ScansTab";
 import { ServicesTab } from "./garage/ServicesTab";
 import { TripsTab } from "./garage/TripsTab";
 import { cancelText, shortDate } from "./garage/shared";
 import "./GaragePage.css";
 
 const tr = translator("caruspex::GaragePage");
+const ODOMETER = [0xa6];
 
 // --- Page -------------------------------------------------------------------------------------------
 
@@ -32,7 +35,6 @@ export default function GaragePage() {
   const identity = useSession((s) => s.identity);
   const [selected, setSelected] = useState("");
   const [current, setCurrent] = useState("");
-  const [currentKm, setCurrentKm] = useState(-1);
   const [tab, setTab] = useState(0);
 
   // The connected car is marked and picked once it is recognised and in the
@@ -48,15 +50,13 @@ export default function GaragePage() {
   }, [sessionVin, identity]);
 
   // Odometer of the connected car, for the service plan.
-  useBackendEvent("live_values", ({ rows }) => {
-    for (const row of rows) if (row.pid === 0xa6) setCurrentKm(row.value);
-  });
+  const currentKm = useLiveValues(ODOMETER)[0] ?? -1;
 
   useAppEvent<string>("dev:page", (name) => {
     if (!name.startsWith("garage:")) return;
     navigate("garage");
     const index = Number.parseInt(name.slice(7), 10);
-    if (index >= 0 && index <= 4) setTab(index);
+    if (index >= 0 && index <= 5) setTab(index);
   });
 
   // Most recently seen first.
@@ -186,6 +186,7 @@ export default function GaragePage() {
                 { value: 1, label: tr("Wartung") },
                 { value: 2, label: tr("Fahrten") },
                 { value: 3, label: tr("Tankbuch") },
+                { value: 5, label: tr("Suchläufe") },
                 { value: 4, label: tr("Notiz") },
               ]}
             />
@@ -194,6 +195,7 @@ export default function GaragePage() {
             {tab === 2 ? <TripsTab car={car} /> : null}
             {tab === 3 ? <FuelTab car={car} odometer={odometer} /> : null}
             {tab === 4 ? <NoteTab car={car} /> : null}
+            {tab === 5 ? <ScansTab key={car.vin} car={car} /> : null}
           </Card>
         </div>
       ) : (

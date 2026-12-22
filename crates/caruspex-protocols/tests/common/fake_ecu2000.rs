@@ -32,6 +32,9 @@ pub struct FakeEcu2000 {
     /// to a service, as the MK60 ABS does with its identification (issue
     /// 110).
     pub more_messages: Vec<(u8, Vec<u8>)>,
+    /// Services the unit first answers with 7F xx 78 (response pending)
+    /// before the real answer.
+    pub pending_first: Vec<u8>,
     /// The requests that arrived whole, service byte first.
     pub requests: Vec<Vec<u8>>,
 
@@ -61,6 +64,7 @@ impl Default for FakeEcu2000 {
             ignored_requests: 0,
             key_bytes: (0xEF, 0x8F),
             more_messages: Vec::new(),
+            pending_first: Vec::new(),
             requests: Vec::new(),
             to_tester: VecDeque::new(),
             incoming: Vec::new(),
@@ -106,6 +110,9 @@ impl FakeEcu2000 {
             return;
         };
         let second = payload.get(1).map(|&b| i32::from(b)).unwrap_or(-1);
+        if self.pending_first.contains(&sid) {
+            self.reply(&[service::NEGATIVE, sid, 0x78]);
+        }
         match sid {
             service::START_DIAGNOSTIC_SESSION => {
                 let mode = second;
