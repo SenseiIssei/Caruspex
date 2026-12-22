@@ -68,6 +68,20 @@ export function initialMode(android: boolean): Mode {
   return android ? "ble" : "cable";
 }
 
+// The search over all serial ports found the adapter on this port and is
+// connected with it. The page shows that way, whatever stood there before,
+// and remembers it: "connected" came first and kept the way of the page.
+export function takeFoundPort(
+  ports: SerialPortInfo[],
+  device: string,
+  set: { mode: (m: Mode) => void; port: (device: string) => void },
+): void {
+  if (!ports.some((p) => p.device === device)) return;
+  set.mode("cable");
+  set.port(device);
+  rememberMode("cable");
+}
+
 export function autoBle(): BleChoice {
   return { id: "", name: "", kinds: 0, label: tr("Automatisch suchen") };
 }

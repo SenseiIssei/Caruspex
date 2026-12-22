@@ -9,7 +9,7 @@ import { navigate } from "../../shell/nav";
 import type { PageId } from "../../shell/pages";
 import { appendLog } from "../../state/session";
 import type { SetupChoice } from "../../shell/SetupAssistant";
-import type { ConnectLatest, Mode, StartConnect } from "./shared";
+import { takeFoundPort, type ConnectLatest, type Mode, type StartConnect } from "./shared";
 
 const MW = "caruspex::MainWindow";
 
@@ -57,9 +57,7 @@ export function useConnectHandovers({
 
   // The automatic search found the adapter on this port.
   useAppEvent<string>("connect:port-found", (device) => {
-    void refreshPorts().then((list) => {
-      if (list.some((p) => p.device === device)) setPort(device);
-    });
+    void refreshPorts().then((list) => takeFoundPort(list, device, { mode: setMode, port: setPort }));
   });
 
   // A car chosen on the vehicles page.
