@@ -167,6 +167,32 @@
 /* On a phone the adapter choice and the button come first, the steps below. */
 @media (max-width: 640px) {
   .connect-adapter { order: -1; }
+  /* Stays at the bottom of the screen while the page scrolls behind it. */
+  .connect-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0 -12px -20px;
+    padding: 12px 12px 10px;
+    background: var(--bg);
+    border-top: 1px solid var(--border);
+  }
+  .connect-bar .connect-state { justify-content: center; }
+  .connect-bar .connect-button { min-height: 50px; }
+  .connect-bar .connect-button.pulse { animation: none; }
+  /* The error stops above the bar when it is scrolled into view. */
+  .connect-error { scroll-margin-bottom: 110px; }
+}
+
+/* Fingers: the choices as high as the other controls (shell.css). */
+@media (pointer: coarse) {
+  .connect-chips .chip, .connect-line .select, .connect-field, .connect-tall, .connect-year { min-height: 44px; }
+  .connect-refresh { width: 44px; height: 44px; }
+  .connect-clear { width: 32px; height: 32px; }
+  .connect-suggestions li { padding-block: 12px; }
 }
 
 /* --- Android: the question for nearby devices ------------------------------------------- */

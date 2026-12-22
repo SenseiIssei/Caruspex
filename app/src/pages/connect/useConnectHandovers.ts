@@ -39,9 +39,10 @@ export function useConnectHandovers({
     void (async () => {
       const list = await refreshPorts();
       if (list.some((p) => p.device === lastPort)) {
+        setMode("cable");
         setPort(lastPort);
         appendLog(t(MW, "Verbinde selbsttätig mit %1, so eingestellt.", lastPort));
-        setTimeout(() => startConnect({ port: lastPort }), 0);
+        setTimeout(() => startConnect({ mode: "cable", port: lastPort }), 0);
       } else {
         appendLog(t(MW, "Selbsttätiges Verbinden: Anschluss %1 ist nicht da.", lastPort));
       }

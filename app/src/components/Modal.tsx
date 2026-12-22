@@ -4,6 +4,7 @@
 import { useEffect, useId, useRef, useSyncExternalStore, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { t } from "../i18n";
+import { useBack } from "../lib/back";
 import { Icon, type IconName } from "./Icon";
 import { Button } from "./ui";
 
@@ -62,6 +63,7 @@ export function Modal({
   const titleId = useId();
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
+  useBack(true, onClose);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       // Only the dialog on top answers, when two are open.
