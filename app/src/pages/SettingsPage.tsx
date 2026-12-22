@@ -10,6 +10,7 @@ import { Modal } from "../components/Modal";
 import { Button, Card, Check, NumberInput, Page, PageHeader, Segmented, Select, TextInput } from "../components/ui";
 import { LANGUAGES, translator } from "../i18n";
 import { FONT_SCALES, setFontScale, setHighContrast } from "../lib/access";
+import { isIos } from "../lib/platform";
 import { setAppearance, type Appearance } from "../lib/theme";
 import { openSetup } from "../state/setup";
 import { applySettings, setProMode, useProMode, useSettings } from "../state/session";
@@ -455,25 +456,30 @@ export default function SettingsPage() {
             {tr("Größe und Position beim Beenden merken")}
           </Check>
         </Full>
-        <Full>
-          <Check checked={values.checkUpdates && values.updateChoiceMade} onChange={(v) => change({ checkUpdates: v, updateChoiceMade: true })}>
-            {tr("Beim Start nach einer neuen Version suchen (fragt nur GitHub, sonst nichts)")}
-          </Check>
-        </Full>
-        <Full>
-          <Check
-            checked={values.autoInstallUpdates}
-            disabled={!values.checkUpdates}
-            onChange={(v) => change({ autoInstallUpdates: v })}
-          >
-            {tr("Updates automatisch installieren")}
-          </Check>
-        </Full>
-        <Hint>
-          {tr(
-            "Caruspex installiert nur Pakete, deren Signatur zum eingebauten Schlüssel passt. Ohne automatische Installation fragt es vorher.",
-          )}
-        </Hint>
+        {/* On iOS the App Store brings the updates. */}
+        {isIos ? null : (
+          <>
+            <Full>
+              <Check checked={values.checkUpdates && values.updateChoiceMade} onChange={(v) => change({ checkUpdates: v, updateChoiceMade: true })}>
+                {tr("Beim Start nach einer neuen Version suchen (fragt nur GitHub, sonst nichts)")}
+              </Check>
+            </Full>
+            <Full>
+              <Check
+                checked={values.autoInstallUpdates}
+                disabled={!values.checkUpdates}
+                onChange={(v) => change({ autoInstallUpdates: v })}
+              >
+                {tr("Updates automatisch installieren")}
+              </Check>
+            </Full>
+            <Hint>
+              {tr(
+                "Caruspex installiert nur Pakete, deren Signatur zum eingebauten Schlüssel passt. Ohne automatische Installation fragt es vorher.",
+              )}
+            </Hint>
+          </>
+        )}
         <Row label={tr("Sprache")}>
           <Select value={pick(languageOptions, values.language)} options={languageOptions} onChange={(v) => change({ language: v })} />
         </Row>

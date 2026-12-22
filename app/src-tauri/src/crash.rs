@@ -194,10 +194,11 @@ pub fn write_report(
     Ok(path)
 }
 
-/// The newest report nobody has decided about.
-pub fn pending(dir: &Path) -> Option<CrashReport> {
+/// The reports nobody has decided about, oldest first.
+fn undecided(dir: &Path) -> Vec<PathBuf> {
     let mut files: Vec<PathBuf> = std::fs::read_dir(dir)
-        .ok()?
+        .into_iter()
+        .flatten()
         .filter_map(|e| e.ok().map(|e| e.path()))
         .filter(|p| {
             let name = p.file_name().and_then(|n| n.to_str()).unwrap_or("");
@@ -212,7 +213,12 @@ pub fn pending(dir: &Path) -> Option<CrashReport> {
             .trim_end_matches(".txt")
             .to_string()
     });
-    let path = files.pop()?;
+    files
+}
+
+/// The newest report nobody has decided about.
+pub fn pending(dir: &Path) -> Option<CrashReport> {
+    let path = undecided(dir).pop()?;
     let text = std::fs::read_to_string(&path).ok()?;
     Some(CrashReport {
         path: path.display().to_string(),
@@ -221,8 +227,10 @@ pub fn pending(dir: &Path) -> Option<CrashReport> {
 }
 
 /// The user decided (opened the issue or let it be): the report stays on
-/// the computer as crash-<time>.seen.txt and is not offered again. Only
-/// files in the report folder are touched.
+/// the computer as crash-<time>.seen.txt and is not offered again, and
+/// neither are the older ones: each start would bring up the next of them,
+/// as if Caruspex had crashed again. Only files in the report folder are
+/// touched.
 pub fn mark_seen(dir: &Path, path: &str) -> Result<(), String> {
     let path = PathBuf::from(path);
     if path.parent() != Some(dir) {
@@ -234,7 +242,16 @@ pub fn mark_seen(dir: &Path, path: &str) -> Result<(), String> {
     let Some(stem) = name.strip_suffix(".txt") else {
         return Err(format!("not a crash report: {name}"));
     };
-    std::fs::rename(&path, dir.join(format!("{stem}.seen.txt"))).map_err(|e| e.to_string())
+    let older: Vec<PathBuf> = undecided(dir)
+        .into_iter()
+        .take_while(|p| *p != path)
+        .collect();
+    std::fs::rename(&path, dir.join(format!("{stem}.seen.txt"))).map_err(|e| e.to_string())?;
+    for p in older {
+        // What stays unmarked here is only offered once more.
+        let _ = std::fs::rename(&p, p.with_extension("seen.txt"));
+    }
+    Ok(())
 }
 
 /// The reports folder of this run, for the commands.
@@ -293,12 +310,15 @@ mod tests {
         assert_ne!(first, second);
         let offered = pending(&dir).unwrap();
         assert_eq!(offered.text, "two");
+        // One that comes while the user reads is offered at the next start.
+        write_report(&dir, "three", &when).unwrap();
         mark_seen(&dir, &offered.path).unwrap();
-        assert_eq!(pending(&dir).unwrap().text, "one");
+        assert_eq!(pending(&dir).unwrap().text, "three");
         mark_seen(&dir, &pending(&dir).unwrap().path).unwrap();
+        // The older one does not come up as a new crash.
         assert!(pending(&dir).is_none());
         // The reports stay on the computer.
-        assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 2);
+        assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 3);
         // Nothing outside the folder is renamed.
         assert!(mark_seen(&dir, r"C:\Windows\win.ini").is_err());
         let _ = std::fs::remove_dir_all(&dir);

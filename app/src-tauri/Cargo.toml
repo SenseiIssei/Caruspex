@@ -39,7 +39,6 @@ tauri-plugin-dialog = "2.9"
 tauri-plugin-opener = "2.7.3"
 serde.workspace = true
 serde_json.workspace = true
-ureq = { version = "3.5.1", features = ["json"] }
 jiff.workspace = true
 tokio.workspace = true
 
@@ -59,6 +58,11 @@ base64 = "0.23.1"
 
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
 tauri-plugin-single-instance = "2"
+
+# Only the updater talks to the internet. On iOS there is none (update.rs),
+# so the app there has no HTTPS and no encryption of its own.
+[target.'cfg(not(target_os = "ios"))'.dependencies]
+ureq = { version = "3.5.1", features = ["json"] }
 
 [target.'cfg(windows)'.dependencies]
 # The same versions wry uses, so the WebView2 handles of with_webview fit.

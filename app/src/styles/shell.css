@@ -338,11 +338,11 @@
   .window-button { width: 38px; }
 }
 
-/* --- Phones (Android app, or a desktop window this narrow) ------------------------------- */
+/* --- Phones (Android and iOS app, or a desktop window this narrow) ----------------------- */
 
 /* The phone has no window frame. */
-:root.android .window-buttons { display: none; }
-:root.android .titlebar { padding-inline-end: 6px; }
+:root.mobile .window-buttons { display: none; }
+:root.mobile .titlebar { padding-inline-end: 6px; }
 
 .bottom-bar { flex: none; display: flex; height: var(--bottom-bar); background: var(--sidebar); border-top: 1px solid var(--border); }
 .bottom-entry {
@@ -418,7 +418,7 @@
   .titlebar { gap: 4px; padding-inline-start: 6px; }
   .titlebar .logo-mark { display: none; }
   /* As wide as the log button on the other side, so the state is centred. */
-  :root.android .titlebar-centre { padding-inline-start: 44px; }
+  :root.mobile .titlebar-centre { padding-inline-start: 44px; }
   .titlebar .capsule { padding: 4px 10px; gap: 6px; }
   .titlebar .capsule-text { max-width: 42vw; }
   .update-button { padding: 0 10px; }

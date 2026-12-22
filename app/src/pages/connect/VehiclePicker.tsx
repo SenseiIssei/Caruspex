@@ -4,6 +4,7 @@ import { Icon } from "../../components/Icon";
 import { Button, cx } from "../../components/ui";
 import { t, translator } from "../../i18n";
 import { ACCESS } from "../../lib/access";
+import { isMobileApp } from "../../lib/platform";
 import type { Mode } from "./shared";
 import type { VehicleChoice } from "./useVehicleChoice";
 
@@ -91,7 +92,7 @@ export function VehiclePicker({ vehicle, mode, setMode }: { vehicle: VehicleChoi
         </label>
       </div>
       <div className="hint">{profileNote}</div>
-      {bmwKline && mode !== "bmw" ? (
+      {bmwKline && mode !== "bmw" && !isMobileApp ? (
         <Button variant="ghost" icon="car" className="connect-bmw" onClick={() => setMode("bmw")}>
           {tbmw("Alle Steuergeräte über K+DCAN oder KKL")}
         </Button>

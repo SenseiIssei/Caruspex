@@ -1,0 +1,2 @@
+"NSBluetoothAlwaysUsageDescription" = "Caruspex працює з адаптерами Bluetooth LE у діагностичному роз'ємі автомобіля. Він підключається лише до вибраного вами адаптера.";
+"NSLocalNetworkUsageDescription" = "Caruspex працює з адаптерами Wi-Fi у діагностичному роз'ємі автомобіля. В інтернет нічого не надсилається.";

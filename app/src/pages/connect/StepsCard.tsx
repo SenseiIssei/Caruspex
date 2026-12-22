@@ -2,11 +2,13 @@
 import type { ReactNode } from "react";
 import { Card } from "../../components/ui";
 import { translator } from "../../i18n";
+import { isIos } from "../../lib/platform";
 import { Step } from "./parts";
 
 const tr = translator("caruspex::ConnectPage");
 // Texts of the truck option (SAE J1939).
 const tk = translator("caruspex::Truck");
+const ti = translator("caruspex::Iphone");
 
 // children: the search below the steps, on a wide window.
 export function StepsCard({
@@ -56,10 +58,14 @@ export function StepsCard({
         n={2}
         icon="cable"
         title={tr("Adapter einstecken")}
-        text={tr(
-          "ELM327 per USB, Bluetooth oder WLAN. Für Airbag, ABS und " +
-            "Grundeinstellungen bei VAG bis etwa 2004 ein KKL-Kabel.",
-        )}
+        text={
+          isIos
+            ? ti("Einen ELM327-Adapter mit Bluetooth LE oder WLAN in die Buchse stecken.")
+            : tr(
+                "ELM327 per USB, Bluetooth oder WLAN. Für Airbag, ABS und " +
+                  "Grundeinstellungen bei VAG bis etwa 2004 ein KKL-Kabel.",
+              )
+        }
       />
       <Step
         n={3}

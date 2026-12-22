@@ -3,13 +3,13 @@
 import { useCallback, useEffect, useState, type RefObject } from "react";
 import { call, type SerialPortInfo } from "../../api";
 import { translator } from "../../i18n";
-import { isAndroid } from "../../lib/platform";
+import { isAndroid, isIos } from "../../lib/platform";
 import { initialMode, type CanChoice, type ConnectLatest, type Mode } from "./shared";
 
 const tr = translator("caruspex::ConnectPage");
 
 export function useAdapterChoice(latest: RefObject<ConnectLatest>) {
-  const [mode, setModeState] = useState<Mode>(() => initialMode(isAndroid));
+  const [mode, setModeState] = useState<Mode>(() => initialMode(isIos ? "ios" : isAndroid ? "android" : "desktop"));
   const [hasBle, setHasBle] = useState(true);
 
   // Cable

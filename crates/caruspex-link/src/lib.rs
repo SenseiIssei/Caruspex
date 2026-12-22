@@ -22,6 +22,8 @@ pub mod elm327;
 pub mod kkl_cable;
 pub mod kline_stream;
 pub mod kline_timed;
+#[cfg(target_os = "ios")]
+mod no_serial;
 pub mod serial;
 pub mod tcp;
 pub mod timing;

@@ -1,0 +1,2 @@
+"NSBluetoothAlwaysUsageDescription" = "Caruspex कार के डायग्नोस्टिक सॉकेट में लगे Bluetooth LE अडैप्टर से बात करता है। यह केवल आपके चुने हुए अडैप्टर से जुड़ता है।";
+"NSLocalNetworkUsageDescription" = "Caruspex कार के डायग्नोस्टिक सॉकेट में लगे Wi-Fi अडैप्टर से बात करता है। यह इंटरनेट पर कुछ नहीं भेजता।";
