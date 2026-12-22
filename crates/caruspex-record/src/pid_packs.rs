@@ -110,10 +110,11 @@ impl ValueRow {
 
     /// The request of the `i`-th value.
     fn request(&self, i: u16) -> String {
-        if i > 0 && self.repeat.step == 0 {
-            if let Ok(first) = u32::from_str_radix(self.request, 16) {
-                return format!("{:06X}", first + u32::from(i));
-            }
+        if i > 0
+            && self.repeat.step == 0
+            && let Ok(first) = u32::from_str_radix(self.request, 16)
+        {
+            return format!("{:06X}", first + u32::from(i));
         }
         self.request.to_string()
     }
