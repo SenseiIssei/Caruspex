@@ -623,10 +623,5 @@
   "id": "c3586",
   "de": "Adresse unbestätigt",
   "en": "address unconfirmed"
- },
- {
-  "id": "c3587",
-  "de": "Ladestand (Rest durch voll)",
-  "en": "State of charge (remaining of full)"
  }
 ]
