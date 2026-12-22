@@ -17,7 +17,7 @@ import { appendLog, applySettings, settingsStore } from "../state/session";
 import { openSetup, setupStore } from "../state/setup";
 import { SetupAssistant } from "./SetupAssistant";
 import { LogDrawer } from "./LogDrawer";
-import { markPagesMounted, navigate, navStore, pagesMounted, useCurrentPage } from "./nav";
+import { markEveryPageMounted, markPagesMounted, navigate, navStore, onEveryPage, openDevPage, pagesMounted, useCurrentPage } from "./nav";
 import { PAGES, isPageId, type PageId } from "./pages";
 import { BottomBar } from "./BottomBar";
 import { Sidebar } from "./Sidebar";
@@ -49,22 +49,25 @@ const PageSlot = memo(function PageSlot({ id, active, Component }: { id: PageId;
 function PageHost() {
   const current = useCurrentPage();
   const scroller = useRef<HTMLDivElement>(null);
-  // The page on screen first, so the window shows it before the other 28
-  // pages are built (they were more than half of the work before the first
-  // picture). The rest follows right after in a transition, which React
-  // builds in small slices; once they are mounted, pagesMounted() resolves
-  // and the start-up (app_info, the command line tasks, auto-connect) goes
-  // on, so every page listens before anything is connected.
-  const [all, setAll] = useState(false);
+  // The page on screen first, so the window shows it before any other is
+  // built. The pages that listen while hidden follow right after in a
+  // transition, which React builds in small slices; once they are mounted,
+  // pagesMounted() resolves and the start-up (app_info, the command line
+  // tasks, auto-connect) goes on, so they listen before anything is
+  // connected. The rest (`onDemand`) is built when it is opened.
+  const [built, setBuilt] = useState<"first" | "listening" | "every">("first");
   const [seen] = useState(() => new Set<PageId>());
   seen.add(current);
   useEffect(() => {
-    if (!all) startTransition(() => setAll(true));
-    else markPagesMounted();
-  }, [all]);
+    if (built === "first") startTransition(() => setBuilt("listening"));
+    else if (built === "listening") {
+      onEveryPage(() => setBuilt("every"));
+      markPagesMounted();
+    } else markEveryPageMounted();
+  }, [built]);
   return (
     <div className="pages" ref={scroller}>
-      {PAGES.filter(({ id }) => all || seen.has(id)).map(({ id, component }) => (
+      {PAGES.filter(({ id, onDemand }) => seen.has(id) || built === "every" || (built === "listening" && !onDemand)).map(({ id, component }) => (
         <PageSlot key={id} id={id} active={id === current} Component={component} />
       ))}
     </div>
@@ -234,7 +237,7 @@ export function App({ startPage }: { startPage: string | null }) {
       }
       if (startPage) {
         if (isPageId(startPage)) navigate(startPage);
-        else emitApp("dev:page", startPage);
+        else void openDevPage(startPage);
         if (startPage === "log") setLogOpen(true);
       }
     })();
