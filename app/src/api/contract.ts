@@ -324,6 +324,9 @@ export interface Events {
   // loop with up to 24 rows, not one per value. Every event reaches the
   // window as a script of its own.
   live_values: { rows: LiveRow[] };
+  // The live loop was started or has ended, also by a scan, a check or a
+  // disconnect (state/liveRun.ts).
+  live_state: { running: boolean };
   vehicle_info: { vin: string; freezeCode: string; freezeRows: LiveRow[] };
   supported_pids: { pids: number[] };
   // After supported_pids when the status was valid: PID 41 and the drive

@@ -172,6 +172,27 @@ fn details_bring_vin_and_freeze_frames() {
     assert!(!Collect::live_rows(&events).is_empty());
 }
 
+/// The pages show whether the measurement runs. A scan or a check ends it
+/// without any page having asked for that.
+#[test]
+fn the_pages_hear_when_the_measurement_ends() {
+    let (mut worker, sink) = demo_worker();
+    let states = |events: &[(String, Value)]| -> Vec<bool> {
+        Collect::named(events, "live_state")
+            .iter()
+            .map(|e| e["running"].as_bool().unwrap())
+            .collect()
+    };
+    sink.take();
+    worker.handle(Job::StartLive(vec![0x0C]));
+    assert_eq!(states(&sink.take()), [true]);
+    worker.handle(Job::HealthCheck(0));
+    assert_eq!(states(&sink.take()), [false]);
+    // Nothing runs any more, so nothing ends.
+    worker.handle(Job::StopLive);
+    assert!(states(&sink.take()).is_empty());
+}
+
 #[test]
 fn live_loop_reads_values_and_stops() {
     let (mut worker, sink) = demo_worker();

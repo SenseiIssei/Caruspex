@@ -180,11 +180,12 @@ async function noHardware(error: string, facts?: ConnectFacts): Promise<void> {
   emit("failed", facts ? { error, help: connectHelp(facts) } : { error });
 }
 
-function stopLiveLoop(silent = false): void {
+export function stopLiveLoop(silent = false): void {
   link.customKeys = [];
   if (link.liveTimer) {
     clearInterval(link.liveTimer);
     link.liveTimer = 0;
+    emit("live_state", { running: false });
     if (!silent) log(t(W, "Messung gestoppt."));
   }
 }
@@ -402,6 +403,7 @@ export const sessionHandlers: PartialHandlers = {
     if (!link.connected || pids.length === 0) return;
     link.liveIndex = 0;
     startLoop();
+    emit("live_state", { running: true });
     log(t(W, "Messung gestartet, %1 Werte im Umlauf.", pids.length));
   },
   stop_live: () => stopLiveLoop(),

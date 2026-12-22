@@ -30,6 +30,7 @@ impl Worker {
                 "Messung gestartet, die J1939-Werte werden mitgehört.",
                 "Measurement started, listening to the J1939 values.",
             ));
+            self.live_state();
             return;
         }
         self.poll_pids = pids;
@@ -50,6 +51,13 @@ impl Worker {
             ),
             &[&self.poll_pids.len()],
         ));
+        self.live_state();
+    }
+
+    /// Whether the loop runs, for the pages: a scan, a check or a disconnect
+    /// ends it as well, not only the page that started it.
+    fn live_state(&self) {
+        self.emit("live_state", json!({ "running": self.poll_timer.active }));
     }
 
     pub(super) fn stop_live(&mut self) {
@@ -60,6 +68,7 @@ impl Worker {
         if self.poll_timer.active {
             self.poll_timer.stop();
             self.log(w("Messung gestoppt.", "Measurement stopped."));
+            self.live_state();
         }
     }
 
@@ -219,8 +228,11 @@ impl Worker {
         }
         self.poll_timer
             .set_interval(self.settings.poll_interval_ms.max(0) as u64);
-        if !self.custom_poll_keys.is_empty() && !self.poll_timer.active {
-            self.poll_timer.start();
+        if !self.custom_poll_keys.is_empty() {
+            if !self.poll_timer.active {
+                self.poll_timer.start();
+            }
+            self.live_state();
         }
     }
 
