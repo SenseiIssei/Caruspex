@@ -1,0 +1,94 @@
+[
+ {
+  "context": "caruspex::Iphone",
+  "de": "iPhone und iPad lassen Apps nur mit Bluetooth-LE- und WLAN-Adaptern sprechen. Adapter mit klassischem Bluetooth oder USB-Kabel gehen hier nicht, auch nicht nach dem Koppeln in den Einstellungen.",
+  "en": "iPhone and iPad only let apps talk to Bluetooth LE and Wi-Fi adapters. Adapters with classic Bluetooth or a USB cable do not work here, not even after pairing them in the settings.",
+  "tr": {
+   "es": "El iPhone y el iPad solo permiten que las apps hablen con adaptadores Bluetooth LE y wifi. Los adaptadores con Bluetooth clásico o cable USB no funcionan aquí, tampoco después de emparejarlos en Ajustes.",
+   "fr": "L'iPhone et l'iPad ne laissent les apps parler qu'aux adaptateurs Bluetooth LE et Wi-Fi. Les adaptateurs Bluetooth classiques ou à câble USB ne fonctionnent pas ici, même après un jumelage dans les réglages.",
+   "pt": "O iPhone e o iPad só deixam as apps falar com adaptadores Bluetooth LE e Wi-Fi. Os adaptadores com Bluetooth clássico ou cabo USB não funcionam aqui, nem depois de emparelhados nas definições.",
+   "it": "iPhone e iPad permettono alle app di parlare solo con adattatori Bluetooth LE e Wi-Fi. Gli adattatori con Bluetooth classico o cavo USB qui non funzionano, nemmeno dopo l'abbinamento nelle impostazioni.",
+   "nl": "iPhone en iPad laten apps alleen praten met adapters met Bluetooth LE en wifi. Adapters met klassiek Bluetooth of een USB-kabel werken hier niet, ook niet na het koppelen in de instellingen.",
+   "pl": "iPhone i iPad pozwalają aplikacjom rozmawiać tylko z adapterami Bluetooth LE i Wi-Fi. Adaptery z klasycznym Bluetooth lub kablem USB tu nie działają, także po sparowaniu w ustawieniach.",
+   "cs": "iPhone a iPad dovolují aplikacím komunikovat jen s adaptéry Bluetooth LE a Wi-Fi. Adaptéry s klasickým Bluetooth nebo USB kabelem zde nefungují, ani po spárování v nastavení.",
+   "ru": "iPhone и iPad разрешают приложениям работать только с адаптерами Bluetooth LE и Wi-Fi. Адаптеры с классическим Bluetooth или USB-кабелем здесь не работают, даже после сопряжения в настройках.",
+   "uk": "iPhone та iPad дозволяють програмам працювати лише з адаптерами Bluetooth LE та Wi-Fi. Адаптери з класичним Bluetooth або USB-кабелем тут не працюють, навіть після створення пари в налаштуваннях.",
+   "tr": "iPhone ve iPad, uygulamaların yalnızca Bluetooth LE ve Wi-Fi adaptörleriyle konuşmasına izin verir. Klasik Bluetooth'lu veya USB kablolu adaptörler burada çalışmaz, ayarlarda eşleştirildikten sonra da.",
+   "ar": "لا يسمح iPhone وiPad للتطبيقات بالتواصل إلا مع محولات Bluetooth LE وWi-Fi. لا تعمل هنا المحولات ذات Bluetooth الكلاسيكي أو كابل USB، حتى بعد إقرانها في الإعدادات.",
+   "zh": "iPhone 和 iPad 只允许应用与蓝牙 LE 和 Wi-Fi 适配器通信。经典蓝牙或 USB 线适配器在这里无法使用，即使已在设置中配对也不行。",
+   "ja": "iPhone と iPad では、アプリは Bluetooth LE と Wi-Fi のアダプターとしか通信できません。クラシック Bluetooth や USB ケーブルのアダプターは、設定でペアリングしてもここでは使えません。",
+   "ko": "iPhone과 iPad에서는 앱이 Bluetooth LE 및 Wi-Fi 어댑터와만 통신할 수 있습니다. 클래식 Bluetooth나 USB 케이블 어댑터는 설정에서 페어링해도 여기서 작동하지 않습니다.",
+   "hi": "iPhone और iPad ऐप्स को केवल Bluetooth LE और Wi-Fi अडैप्टर से बात करने देते हैं। क्लासिक Bluetooth या USB केबल वाले अडैप्टर यहाँ काम नहीं करते, सेटिंग्स में पेयर करने के बाद भी नहीं।",
+   "id": "iPhone dan iPad hanya mengizinkan aplikasi berbicara dengan adaptor Bluetooth LE dan Wi-Fi. Adaptor dengan Bluetooth klasik atau kabel USB tidak berfungsi di sini, juga setelah dipasangkan di pengaturan."
+  }
+ },
+ {
+  "context": "caruspex::Iphone",
+  "de": "Suche Bluetooth-Adapter ...",
+  "en": "Looking for Bluetooth adapters ...",
+  "tr": {
+   "es": "Buscando adaptadores Bluetooth ...",
+   "fr": "Recherche d'adaptateurs Bluetooth ...",
+   "pt": "A procurar adaptadores Bluetooth ...",
+   "it": "Ricerca di adattatori Bluetooth ...",
+   "nl": "Bluetooth-adapters zoeken ...",
+   "pl": "Szukanie adapterów Bluetooth ...",
+   "cs": "Hledání adaptérů Bluetooth ...",
+   "ru": "Поиск адаптеров Bluetooth ...",
+   "uk": "Пошук адаптерів Bluetooth ...",
+   "tr": "Bluetooth adaptörleri aranıyor ...",
+   "ar": "جارٍ البحث عن محوّلات البلوتوث ...",
+   "zh": "正在查找蓝牙适配器 ...",
+   "ja": "Bluetooth アダプターを探しています ...",
+   "ko": "블루투스 어댑터를 찾는 중 ...",
+   "hi": "ब्लूटूथ अडैप्टर खोजे जा रहे हैं ...",
+   "id": "Mencari adaptor Bluetooth ..."
+  }
+ },
+ {
+  "context": "caruspex::Iphone",
+  "de": "Kein Bluetooth-Adapter gefunden. Steckt er, und ist die Zündung an?",
+  "en": "No Bluetooth adapter found. Is it plugged in, and is the ignition on?",
+  "tr": {
+   "es": "No se encontró ningún adaptador Bluetooth. ¿Está enchufado y el contacto puesto?",
+   "fr": "Aucun adaptateur Bluetooth trouvé. Est-il branché et le contact mis ?",
+   "pt": "Nenhum adaptador Bluetooth encontrado. Está encaixado e a ignição ligada?",
+   "it": "Nessun adattatore Bluetooth trovato. È inserito e il quadro è acceso?",
+   "nl": "Geen Bluetooth-adapter gevonden. Zit hij erin en staat het contact aan?",
+   "pl": "Nie znaleziono adaptera Bluetooth. Czy jest podłączony, a zapłon włączony?",
+   "cs": "Nenalezen žádný adaptér Bluetooth. Je zapojený a zapalování zapnuté?",
+   "ru": "Адаптер Bluetooth не найден. Он вставлен, и зажигание включено?",
+   "uk": "Адаптер Bluetooth не знайдено. Він вставлений, і запалювання увімкнене?",
+   "tr": "Bluetooth adaptörü bulunamadı. Takılı mı ve kontak açık mı?",
+   "ar": "لم يُعثر على محوّل بلوتوث. هل هو موصول والإشعال مشغّل؟",
+   "zh": "未找到蓝牙适配器。它插好了吗？点火开关打开了吗？",
+   "ja": "Bluetooth アダプターが見つかりません。差し込まれていて、イグニッションはオンですか？",
+   "ko": "블루투스 어댑터를 찾지 못했습니다. 꽂혀 있고 시동 키가 켜져 있나요?",
+   "hi": "कोई ब्लूटूथ अडैप्टर नहीं मिला। क्या वह लगा है और इग्निशन चालू है?",
+   "id": "Adaptor Bluetooth tidak ditemukan. Apakah sudah terpasang dan kunci kontak menyala?"
+  }
+ },
+ {
+  "context": "caruspex::Iphone",
+  "de": "Sucht Bluetooth-Adapter und schickt dabei nichts an die Geräte.",
+  "en": "Looks for Bluetooth adapters and sends nothing to the devices.",
+  "tr": {
+   "es": "Busca adaptadores Bluetooth y no envía nada a los dispositivos.",
+   "fr": "Cherche les adaptateurs Bluetooth sans rien envoyer aux appareils.",
+   "pt": "Procura adaptadores Bluetooth e não envia nada aos dispositivos.",
+   "it": "Cerca adattatori Bluetooth e non invia nulla ai dispositivi.",
+   "nl": "Zoekt Bluetooth-adapters en stuurt niets naar de apparaten.",
+   "pl": "Szuka adapterów Bluetooth i niczego nie wysyła do urządzeń.",
+   "cs": "Hledá adaptéry Bluetooth a zařízením nic neposílá.",
+   "ru": "Ищет адаптеры Bluetooth и ничего не отправляет устройствам.",
+   "uk": "Шукає адаптери Bluetooth й нічого не надсилає пристроям.",
+   "tr": "Bluetooth adaptörlerini arar ve cihazlara hiçbir şey göndermez.",
+   "ar": "يبحث عن محوّلات البلوتوث ولا يرسل شيئًا إلى الأجهزة.",
+   "zh": "查找蓝牙适配器，不会向设备发送任何内容。",
+   "ja": "Bluetooth アダプターを探し、機器には何も送りません。",
+   "ko": "블루투스 어댑터를 찾으며 기기에는 아무것도 보내지 않습니다.",
+   "hi": "ब्लूटूथ अडैप्टर खोजता है और डिवाइसों को कुछ नहीं भेजता।",
+   "id": "Mencari adaptor Bluetooth dan tidak mengirim apa pun ke perangkat."
+  }
+ }
+]

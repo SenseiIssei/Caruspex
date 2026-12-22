@@ -1030,7 +1030,7 @@ export interface AppInfo {
   version: string;
   // True when the BLE support is compiled in.
   hasBle: boolean;
-  platform: "windows" | "macos" | "linux" | "android" | "browser";
+  platform: "windows" | "macos" | "linux" | "android" | "ios" | "browser";
   documentsDir: string;
 }
 
