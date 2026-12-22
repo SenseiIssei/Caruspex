@@ -210,14 +210,18 @@ fn new_id() -> String {
 }
 
 /// Parses the file; cars without a VIN and entries that are not objects are
-/// dropped, like Garage::parse.
-pub fn parse(data: &str) -> Vec<GarageCar> {
+/// dropped, like Garage::parse. The flag tells that a car was dropped because
+/// its entry cannot be read.
+pub fn parse(data: &str) -> (Vec<GarageCar>, bool) {
     let Ok(file) = serde_json::from_str::<GarageFile>(data) else {
-        return Vec::new();
+        return (Vec::new(), true);
     };
     let mut cars = Vec::new();
+    let mut lost = false;
     for value in file.cars {
+        let is_car = value.is_object();
         let Ok(mut car) = serde_json::from_value::<GarageCar>(value) else {
+            lost |= is_car;
             continue;
         };
         if car.vin.is_empty() {
@@ -230,7 +234,7 @@ pub fn parse(data: &str) -> Vec<GarageCar> {
         }
         cars.push(car);
     }
-    cars
+    (cars, lost)
 }
 
 pub fn serialise(cars: &[GarageCar]) -> String {
@@ -247,22 +251,27 @@ pub fn serialise(cars: &[GarageCar]) -> String {
     text
 }
 
-pub fn load(path: &Path) -> Vec<GarageCar> {
-    let Ok(bytes) = std::fs::read(path) else {
-        return Vec::new();
+/// The cars of the file; none when there is no file yet. An error means that
+/// there is a garage which cannot be opened right now (another program holds
+/// it): the caller must not save over it.
+pub fn load(path: &Path) -> Result<Vec<GarageCar>, String> {
+    let bytes = match std::fs::read(path) {
+        Ok(bytes) => bytes,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
+        Err(e) => return Err(e.to_string()),
     };
-    match std::str::from_utf8(&bytes) {
-        Ok(text) if text.trim().is_empty() || serde_json::from_str::<GarageFile>(text).is_ok() => {
-            parse(text)
-        }
-        _ => {
-            // A garage that cannot be read would be overwritten by the next
-            // save: keep the damaged file next to it, so nothing is lost
-            // without a trace (docs/cra/requirements.md, Annex I part I 2(f)).
-            let _ = std::fs::copy(path, damaged_copy(path));
-            Vec::new()
-        }
+    let (cars, lost) = match std::str::from_utf8(&bytes) {
+        Ok(text) if text.trim().is_empty() => (Vec::new(), false),
+        Ok(text) => parse(text),
+        Err(_) => (Vec::new(), true),
+    };
+    if lost {
+        // What cannot be read, the whole file or one car, would be gone with
+        // the next save: keep the damaged file next to it, so nothing is lost
+        // without a trace (docs/cra/requirements.md, Annex I part I 2(f)).
+        let _ = std::fs::copy(path, damaged_copy(path));
     }
+    Ok(cars)
 }
 
 /// garage.json -> garage.json.damaged (an older copy is replaced).
@@ -308,14 +317,15 @@ mod tests {
 
     #[test]
     fn reads_the_qt_file_with_its_defaults() {
-        let cars = parse(QT_FILE);
+        let (cars, lost) = parse(QT_FILE);
         assert_eq!(cars.len(), 1);
+        assert!(!lost, "an entry without a VIN is no loss");
         let car = &cars[0];
         assert_eq!(car.checks[0].score, 71);
         assert!(car.fuel[0].full, "full defaults to true");
         assert_eq!(car.services[0].last_km, -1.0);
         assert!(!car.services[0].id.is_empty());
-        let again = parse(&serialise(&cars));
+        let (again, _) = parse(&serialise(&cars));
         assert_eq!(again, cars);
         assert!(serialise(&cars).contains("\n    \"cars\""));
         // The X-ray model is only written when there is one.
@@ -325,7 +335,7 @@ mod tests {
         with_model[0].xray_model_turned = true;
         let text = serialise(&with_model);
         assert!(text.contains("\"xrayModel\": \"C:/models/golf.glb\""));
-        assert_eq!(parse(&text), with_model);
+        assert_eq!(parse(&text).0, with_model);
         // So is the way the connection went.
         assert!(!text.contains("connection"));
         with_model[0].connection = Some(crate::rows::ConnectRoute {
@@ -340,7 +350,7 @@ mod tests {
         let text = serialise(&with_model);
         assert!(text.contains("\"device\": \"COM7\""));
         assert!(!text.contains("kinds"), "{text}");
-        assert_eq!(parse(&text), with_model);
+        assert_eq!(parse(&text).0, with_model);
         // And the scans of all control units.
         assert!(!text.contains("scans"));
         with_model[0].scans = vec![GarageScan {
@@ -357,7 +367,7 @@ mod tests {
         let text = serialise(&with_model);
         assert!(text.contains("\"partNumber\": \"03L906018\""));
         assert!(!text.contains("\"old\""));
-        assert_eq!(parse(&text), with_model);
+        assert_eq!(parse(&text).0, with_model);
     }
 
     #[test]
@@ -380,21 +390,48 @@ mod tests {
         assert_eq!(copy, dir.join("garage.json.damaged"));
 
         // Missing, empty and valid files: no copy.
-        assert!(load(&path).is_empty());
+        assert!(load(&path).unwrap().is_empty());
         std::fs::write(&path, " \n").unwrap();
-        assert!(load(&path).is_empty());
+        assert!(load(&path).unwrap().is_empty());
         std::fs::write(&path, QT_FILE).unwrap();
-        assert!(!load(&path).is_empty());
+        assert!(!load(&path).unwrap().is_empty());
         assert!(!copy.exists());
 
         // Cut off JSON and bytes that are no text: kept as they were.
         let cut = &QT_FILE[..QT_FILE.len() / 2];
         std::fs::write(&path, cut).unwrap();
-        assert!(load(&path).is_empty());
+        assert!(load(&path).unwrap().is_empty());
         assert_eq!(std::fs::read_to_string(&copy).unwrap(), cut);
         std::fs::write(&path, [0xff, 0xfe, b'{']).unwrap();
-        assert!(load(&path).is_empty());
+        assert!(load(&path).unwrap().is_empty());
         assert_eq!(std::fs::read(&copy).unwrap(), [0xff, 0xfe, b'{']);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn one_unreadable_car_is_kept_before_the_next_save_drops_it() {
+        let dir = std::env::temp_dir().join(format!("caruspex-garage-{}", new_id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("garage.json");
+        let file = r#"{ "version": 2, "cars": [
+            { "vin": "WVWZZZ1JZ3W000001", "name": "Golf" },
+            { "vin": "WBAAA00000A000002", "trips": [ { "distanceKm": null } ] }
+        ] }"#;
+        std::fs::write(&path, file).unwrap();
+        let cars = load(&path).unwrap();
+        assert_eq!(cars.len(), 1);
+        save(&path, &cars).unwrap();
+        let kept = std::fs::read_to_string(damaged_copy(&path)).unwrap();
+        assert!(kept.contains("WBAAA00000A000002"));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_garage_that_cannot_be_opened_is_not_an_empty_one() {
+        // A folder in its place: there, but not readable as a file.
+        let dir = std::env::temp_dir().join(format!("caruspex-garage-{}", new_id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        assert!(load(&dir).is_err());
         let _ = std::fs::remove_dir_all(&dir);
     }
 
