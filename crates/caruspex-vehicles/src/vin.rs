@@ -305,6 +305,15 @@ static WMI: &[WmiEntry] = &[
     w("SMT", "Triumph Motorcycles", "Triumph", UNK, NO_CODE, NO_COUNTRY),
     w("1HD", "Harley-Davidson", "Harley-Davidson", UNK, NO_CODE, NO_COUNTRY),
     w("WB1", "BMW Motorrad", "BMW", UNK, NO_CODE, NO_COUNTRY),
+    // Plants outside the home country of the brand (DecodeWMI, 2026-12-14).
+    w("MLH", "Thai Honda (Motorrad)", "Honda", UNK, NO_CODE, NO_COUNTRY),
+    w("MH4", "Kawasaki Motors (Motorrad, Thailand)", "Kawasaki", UNK, NO_CODE, NO_COUNTRY),
+    w("MD2", "Bajaj Auto (KTM)", "KTM", UNK, NO_CODE, NO_COUNTRY),
+    w("VTT", "Suzuki (Motorrad, Spanien)", "Suzuki", UNK, NO_CODE, NO_COUNTRY),
+    w("5HD", "Harley-Davidson (USA)", "Harley-Davidson", UNK, NO_CODE, NO_COUNTRY),
+    w("WB3", "BMW Motorrad (Indien)", "BMW", UNK, NO_CODE, NO_COUNTRY),
+    w("JKB", "Kawasaki Motors (Motorrad)", "Kawasaki", UNK, NO_CODE, NO_COUNTRY),
+    w("RLH", "Honda Vietnam (Motorrad)", "Honda", UNK, NO_CODE, NO_COUNTRY),
     w("JAA", "Isuzu Motors", "Isuzu", UNK, NO_CODE, NO_COUNTRY),
     w("JAC", "Isuzu Motors (SUV)", "Isuzu", UNK, NO_CODE, NO_COUNTRY),
 

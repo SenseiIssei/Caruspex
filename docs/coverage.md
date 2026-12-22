@@ -6,9 +6,9 @@ Geschrieben von `tools/coverage.py` aus den Dateien im Repo, nicht von Hand änd
 |---|---:|
 | Marken im Katalog (Pkw und Transporter) | 113 |
 | Modelle | 1.424 |
-| Baureihen | 2.393 |
-| Baureihen, die 2024 oder später gebaut werden | 750 |
-| Modelljahre (Baureihe mal Baujahr, bis 2027) | 19.189 |
+| Baureihen | 2.394 |
+| Baureihen, die 2024 oder später gebaut werden | 751 |
+| Modelljahre (Baureihe mal Baujahr, bis 2027) | 19.193 |
 | OBDb: Autos mit Werten | 643 |
 | OBDb: Werte | 185.719 |
 
@@ -19,14 +19,14 @@ Anteil der Baureihen, für die etwas da ist. "Gewichtet" zählt jede Baureihe so
 | Was | alle Baureihen | gebaut ab 2024 | gewichtet Europa | gewichtet USA | zählt für |
 |---|---:|---:|---:|---:|---:|
 | Baureihe aus der VIN | 80 % | 58 % | 90 % | 97 % | 341 |
-| Maße | 61 % | 74 % | 87 % | 43 % | 2393 |
-| Motorcodes | 2 % | 1 % | 17 % | 3 % | 2185 |
-| OBDb-Werte | 51 % | 52 % | 75 % | 93 % | 2119 |
-| Steuergeräte | 84 % | 75 % | 97 % | 100 % | 1635 |
-| Herstellercodes | 75 % | 66 % | 76 % | 100 % | 2119 |
-| OBD-Buchse | 36 % | 37 % | 66 % | 58 % | 2119 |
+| Maße | 61 % | 74 % | 87 % | 43 % | 2394 |
+| Motorcodes | 2 % | 1 % | 17 % | 3 % | 2186 |
+| OBDb-Werte | 51 % | 52 % | 75 % | 93 % | 2120 |
+| Steuergeräte | 84 % | 75 % | 97 % | 100 % | 1636 |
+| Herstellercodes | 75 % | 66 % | 76 % | 100 % | 2120 |
+| OBD-Buchse | 36 % | 37 % | 66 % | 58 % | 2120 |
 
-Der Katalog selbst kennt 97,7 % der gezählten Autos in Europa und 98,7 % in den USA (Baujahre ab 1990).
+Der Katalog selbst kennt 97,8 % der gezählten Autos in Europa und 98,7 % in den USA (Baujahre ab 1990).
 
 ## Lückenliste
 
@@ -34,7 +34,7 @@ Der Katalog selbst kennt 97,7 % der gezählten Autos in Europa und 98,7 % in den
 
 Autos aus den Zähldaten, zu denen der Katalog nichts hat. "Name" heißt: kein Modell passt. "Jahr" heißt: das Modell ist da, aber keine Baureihe für dieses Baujahr. Anteile je 1.000 Autos.
 
-Neu zugelassen oder angeboten ab 2024 (33, die häufigsten 60):
+Neu zugelassen oder angeboten ab 2024 (30, die häufigsten 60):
 
 | Marke | Name | Fehlt | Europa | USA | zuletzt NL | zuletzt EPA |
 |---|---|---|---:|---:|---:|---:|
@@ -45,10 +45,8 @@ Neu zugelassen oder angeboten ab 2024 (33, die häufigsten 60):
 | Volkswagen | BUSINESS VAN | Name | 0,04 | 0,00 | 2026 |  |
 | Ford | BUSINESS VAN | Name | 0,02 | 0,00 | 2025 |  |
 | Fiat | 500 | Jahr | 0,02 | 0,00 | 2026 |  |
-| Jaecoo | JAECOO7 | Name | 0,02 | 0,00 | 2026 |  |
 | Volkswagen | VENTJE | Name | 0,01 | 0,00 | 2024 |  |
 | Maxus | EDELIVER 7 | Name | 0,01 | 0,00 | 2026 |  |
-| Peugeot | E-RIFTER | Name | 0,01 | 0,00 | 2025 |  |
 | DS | DS 3 | Jahr | 0,00 | 0,00 | 2025 |  |
 | Bentley | CONTINENTAL GTC SPEED | Name | 0,00 | 0,00 | 2025 |  |
 | Maxus | EDELIVER 5 | Name | 0,00 | 0,00 | 2025 |  |
@@ -65,14 +63,13 @@ Neu zugelassen oder angeboten ab 2024 (33, die häufigsten 60):
 | Bugatti | MISTRAL | Name | 0,00 | 0,00 |  | 2025 |
 | Bugatti | NEVERA | Name | 0,00 | 0,00 |  | 2026 |
 | Ferrari | DAYTONA SP3 | Name | 0,00 | 0,00 |  | 2025 |
-| Lexus | GX | Jahr | 0,00 | 0,00 |  | 2027 |
 | Maserati | GT2 STRADALE | Name | 0,00 | 0,00 |  | 2027 |
 | Mercedes-Benz | S-CLASS | Name | 0,00 | 0,00 |  | 2027 |
 | Mercedes-Benz | SL-CLASS | Name | 0,00 | 0,00 |  | 2027 |
 | Volkswagen | GLI | Name | 0,00 | 0,00 |  | 2027 |
 | Volkswagen | GOLF/GTI | Name | 0,00 | 0,00 |  | 2026 |
 
-Ältere (125, die häufigsten 25):
+Ältere (122, die häufigsten 25):
 
 | Marke | Name | Fehlt | Europa | USA | zuletzt NL | zuletzt EPA |
 |---|---|---|---:|---:|---:|---:|
@@ -81,8 +78,6 @@ Neu zugelassen oder angeboten ab 2024 (33, die häufigsten 60):
 | Toyota | MODEL MISSING | Name | 0,58 | 0,00 |  |  |
 | Ford | TOURNEO | Name | 0,54 | 0,00 | 2013 |  |
 | BMW | X REIHE | Name | 0,52 | 0,00 | 2014 |  |
-| Volkswagen | CADDYMAXI | Name | 0,48 | 0,00 |  |  |
-| Suzuki | WAGON R | Name | 0,44 | 0,00 | 2006 |  |
 | Opel | ASTRA+ | Name | 0,37 | 0,00 | 2022 |  |
 | Toyota | Aygo | Jahr | 0,35 | 0,00 |  |  |
 | Nissan | MODEL MISSING | Name | 0,33 | 0,00 |  |  |
@@ -101,6 +96,8 @@ Neu zugelassen oder angeboten ab 2024 (33, die häufigsten 60):
 | Mercedes-Benz | MODEL MISSING | Name | 0,14 | 0,00 |  |  |
 | Volkswagen | URBAN | Name | 0,14 | 0,00 |  |  |
 | Isuzu | GRAFTER | Name | 0,13 | 0,00 |  |  |
+| Honda | MODEL MISSING | Name | 0,13 | 0,00 |  |  |
+| Mercedes-Benz | CLC CLASS | Name | 0,11 | 0,00 |  |  |
 
 Marken ohne Katalogeintrag (viele sind Wohnmobil-Ausbauten): Iveco, Man, Other British, Knaus, Adria, Weinsberg, Van Blitterswijk, Fuso, Poessl, Chausson, Westfalia, Capron, Goupil, Caterham, Kawasaki, Dethleffs, Hymer, Morgan, Toth Es Fiai, Automobili Lamborghini S..
 
@@ -198,10 +195,10 @@ Steuergeräte-Adressen und Herstellercodes gelten für eine ganze Familie. Marke
 | Marke | Familie | Steuergeräte | Herstellercodes | Anteil je 1.000 |
 |---|---|---:|---:|---:|
 | Opel | OPEL | 6 | fehlt | 69,3 |
-| Peugeot | PSA | 15 | fehlt | 52,0 |
+| Peugeot | PSA | 15 | fehlt | 52,1 |
 | Renault | RENAULT | 16 | fehlt | 49,0 |
 | Citroën | PSA | 15 | fehlt | 29,9 |
-| Suzuki | SUZUKI | fehlt | 8 | 18,0 |
+| Suzuki | SUZUKI | fehlt | 8 | 18,5 |
 | Tesla | keine | fehlt | fehlt | 17,1 |
 | Dacia | RENAULT | 16 | fehlt | 7,9 |
 | MG | MG | 14 | fehlt | 5,8 |
@@ -339,7 +336,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | Lancia | 17 | 1979 bis heute |  | 59 % | 0 % | 0 % | 100 % | 100 % | 0 % | 0,3 |
 | Land Rover | 21 | 1970 bis heute |  | 70 % | 0 % | 70 % | 100 % | 100 % | 0 % | 18,1 |
 | Leapmotor | 6 | 2020 bis heute |  | 83 % | 0 % | 0 % | 0 % | 0 % | 33 % | 0,3 |
-| Lexus | 41 | 1989 bis heute |  | 61 % | 0 % | 68 % | 100 % | 100 % | 41 % | 21,8 |
+| Lexus | 42 | 1989 bis heute |  | 60 % | 0 % | 69 % | 100 % | 100 % | 41 % | 21,8 |
 | Li Auto | 5 | 2022 bis heute |  | 40 % | 0 % | 0 % | 0 % | 0 % | 50 % | 0,0 |
 | Lincoln | 16 | 1990 bis heute |  | 22 % | 0 % | 73 % | 100 % | 100 % | 50 % | 4,9 |
 | Lotus | 9 | 1976 bis heute |  | 92 % | 0 % | 0 % | 0 % | 0 % | 0 % | 0,2 |
@@ -363,7 +360,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | Omoda | 2 | 2022 bis heute |  | 100 % | 0 % | 0 % | 0 % | 0 % | 25 % | 0,4 |
 | Opel | 62 | 1977 bis heute |  | 84 % | 5 % | 3 % | 100 % | 0 % | 39 % | 69,3 |
 | ORA | 2 | 2021 bis heute |  | 38 % |  | 0 % | 0 % | 0 % | 50 % | 0,0 |
-| Peugeot | 48 | 1972 bis heute |  | 80 % | 0 % | 49 % | 100 % | 0 % | 22 % | 52,0 |
+| Peugeot | 48 | 1972 bis heute |  | 80 % | 0 % | 49 % | 100 % | 0 % | 22 % | 52,1 |
 | Plymouth | 7 | 1978 bis 2002 |  | 61 % | 0 % | 0 % |  | 0 % | 50 % | 0,1 |
 | Polestar | 5 | 2019 bis heute |  | 100 % | 0 % | 40 % | 0 % | 0 % | 0 % | 1,4 |
 | Pontiac | 18 | 1982 bis 2010 |  | 36 % | 0 % | 0 % | 100 % | 100 % | 43 % | 3,5 |
@@ -382,14 +379,14 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | Smart | 9 | 1998 bis heute | 67 % | 83 % | 0 % | 33 % | 100 % | 100 % | 33 % | 2,0 |
 | SsangYong | 13 | 1993 bis heute |  | 60 % | 0 % | 0 % | 0 % | 0 % | 35 % | 0,5 |
 | Subaru | 43 | 1984 bis heute |  | 54 % | 0 % | 79 % | 100 % | 100 % | 42 % | 20,5 |
-| Suzuki | 35 | 1981 bis heute |  | 63 % | 0 % | 40 % | 0 % | 100 % | 30 % | 18,0 |
+| Suzuki | 35 | 1981 bis heute |  | 63 % | 0 % | 40 % | 0 % | 100 % | 30 % | 18,5 |
 | Talbot | 3 | 1977 bis 1987 |  | 75 % | 0 % |  |  |  |  | 0,0 |
 | Tata | 6 | 2016 bis heute |  | 67 % | 0 % | 0 % | 0 % | 0 % | 50 % | 0,0 |
 | Tesla | 6 | 2008 bis heute |  | 100 % |  |  |  |  |  | 17,1 |
 | Toyota | 123 | 1979 bis heute |  | 45 % | 3 % | 76 % | 100 % | 100 % | 46 % | 194,2 |
 | Trabant | 2 | 1964 bis 1991 |  | 62 % | 0 % |  |  |  |  | 0,0 |
 | VinFast | 9 | 2019 bis heute |  | 33 % | 0 % | 0 % | 0 % | 0 % | 44 % | 0,0 |
-| Volkswagen | 96 | 1938 bis heute | 77 % | 76 % | 19 % | 72 % | 100 % | 100 % | 51 % | 126,5 |
+| Volkswagen | 96 | 1938 bis heute | 77 % | 76 % | 19 % | 72 % | 100 % | 100 % | 51 % | 127,0 |
 | Volvo | 31 | 1974 bis heute |  | 83 % | 0 % | 50 % | 100 % | 100 % | 22 % | 32,4 |
 | Voyah | 3 | 2021 bis heute |  | 83 % | 0 % | 0 % | 0 % | 0 % | 50 % | 0,0 |
 | Wartburg | 2 | 1966 bis 1991 |  | 88 % | 0 % |  |  |  |  | 0,0 |
@@ -1950,7 +1947,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 
 </details>
 
-<details><summary>Lexus (41)</summary>
+<details><summary>Lexus (42)</summary>
 
 | Baureihe | Baujahre | Baureihe aus der VIN | Maße | Motorcodes | OBDb-Werte | Steuergeräte | Herstellercodes | OBD-Buchse |
 |---|---|---|---|---|---|---|---|---|
@@ -1986,6 +1983,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | SC Z40 | 2001 bis 2010 |  | ja | nein | nein | ja | ja | teils |
 | GX J120 | 2002 bis 2009 |  | nein | nein | teils | ja | ja | teils |
 | GX J150 | 2009 bis 2023 |  | nein | nein | ja | ja | ja | teils |
+| GX J250 | ab 2024 |  | nein | nein | ja | ja | ja | teils |
 | LX J100 | 1998 bis 2007 |  | nein | nein | nein |  | ja | teils |
 | LX J200 | 2007 bis 2021 |  | nein | nein | nein | ja | ja | teils |
 | LX J300 | ab 2021 |  | nein | nein | nein | ja | ja | teils |
