@@ -33,3 +33,5 @@ After connecting, Caruspex reads the VIN and tells you which car it is. Good pla
 ## 5. Garage and reports
 
 Every car is recognised by its VIN and gets its own entry in the garage, with the history of its checks and odometer readings. The inspection report can be saved as a PDF for the workshop.
+
+The garage also keeps the scans of all control units and shows what changed between two of them: new and gone fault codes, other software, another unit. Handy before and after a visit to the workshop.

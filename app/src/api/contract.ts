@@ -300,7 +300,17 @@ export interface Events {
   // route: the way the connection went, for the garage.
   // j1939: connected to a truck over SAE J1939 (faults come from DM1 and
   // DM2, values by listening).
-  connected: { adapter: string; transport: string; protocol: string; rawCan?: boolean; stnBuses?: string[]; route?: ConnectRoute; j1939?: boolean };
+  // again: a lost Bluetooth or Wi-Fi connection that came back by itself.
+  connected: {
+    adapter: string;
+    transport: string;
+    protocol: string;
+    rawCan?: boolean;
+    stnBuses?: string[];
+    route?: ConnectRoute;
+    j1939?: boolean;
+    again?: boolean;
+  };
   // SAE J1939: the control units with their lamps (after reading faults),
   // their identification (after read_details) and the broadcast values
   // (each tick of the live loop).

@@ -230,3 +230,83 @@ fn the_link_names_itself() {
     let t = truck();
     assert!(FrameLink::name(&t.elm).contains("J1939"));
 }
+
+/// A bus that answers every exchange with the frames a script gives it for
+/// that call, addressed to the tester that sent the frame.
+struct ScriptedBus {
+    calls: usize,
+    tester: u8,
+    script: fn(usize, u8) -> Vec<caruspex_link::BusFrame>,
+}
+
+impl FrameLink for ScriptedBus {
+    fn exchange(
+        &mut self,
+        send: Option<&caruspex_link::BusFrame>,
+        _listen_ms: u64,
+        seen: &mut dyn FnMut(&caruspex_link::BusFrame) -> bool,
+    ) -> Result<(), String> {
+        if let Some(frame) = send {
+            self.tester = frame.id as u8;
+        }
+        let frames = (self.script)(self.calls, self.tester);
+        self.calls += 1;
+        for frame in frames {
+            if seen(&frame) {
+                break;
+            }
+        }
+        Ok(())
+    }
+    fn name(&self) -> String {
+        "scripted".into()
+    }
+}
+
+/// The engine (address 00) to the tester: a transport frame of the VIN group.
+fn from_engine(pgn: u32, tester: u8, data: &[u8]) -> caruspex_link::BusFrame {
+    caruspex_link::BusFrame {
+        id: (7 << 26) | (pgn << 8) | (u32::from(tester) << 8),
+        data: data.to_vec(),
+    }
+}
+
+#[test]
+fn a_sender_that_starts_its_transfer_over_does_not_break_the_cts() {
+    // The engine announces 2 packets, then, while the tester waits for them,
+    // announces the same group again with 5 packets and sends 3 of them.
+    // The tester then misses packet 4 of an answer it thinks has only 2.
+    fn script(call: usize, tester: u8) -> Vec<caruspex_link::BusFrame> {
+        let rts = |packets: u8, size: u8| {
+            from_engine(
+                0xEC00,
+                tester,
+                &[0x10, size, 0, packets, 0xFF, 0xEC, 0xFE, 0x00],
+            )
+        };
+        let dt = |n: u8| {
+            from_engine(
+                0xEB00,
+                tester,
+                &[n, 0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37],
+            )
+        };
+        match call {
+            // The address claim, then the request.
+            0 => Vec::new(),
+            1 => vec![rts(2, 0x0E)],
+            2 => vec![rts(5, 0x23), dt(1), dt(2), dt(3)],
+            _ => Vec::new(),
+        }
+    }
+    let mut bus = ScriptedBus {
+        calls: 0,
+        tester: 0,
+        script,
+    };
+    let mut session = J1939Session::new();
+    session.set_waits(10, 10);
+    // No panic, no CTS for 255 packets: the transfer is given up.
+    let _ = session.read_vin(&mut bus);
+    assert!(bus.calls < 40, "{}", bus.calls);
+}

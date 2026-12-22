@@ -4,6 +4,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { call, on } from "../api";
 import type { LiveRow } from "../api";
 import { emit } from "../api/mock/runtime";
+import { onApp } from "../lib/store";
 import { collectReportExtras, collectReportState, reportHtml } from "../report/report";
 import { live, liveFrames, session, startSession } from "./session";
 
@@ -31,6 +32,18 @@ describe("the state of the connection", () => {
     expect(session.get().connected).toBe(false);
     expect(session.get().linkText).not.toBe("");
     expect(live.size).toBe(0);
+  });
+
+  it("goes to the start page, but not when a lost link came back by itself", () => {
+    const pages: unknown[] = [];
+    const stop = onApp("navigate", (page) => pages.push(page));
+    connect();
+    expect(pages).toEqual(["start"]);
+    emit("closed", { lost: "The connection to the adapter broke off." });
+    emit("connected", { adapter: "ELM327 v1.5", transport: "Wi-Fi", protocol: "CAN", again: true });
+    stop();
+    expect(session.get().connected).toBe(true);
+    expect(pages).toEqual(["start"]);
   });
 
   it("shows a disconnect somebody asked for as offline", () => {

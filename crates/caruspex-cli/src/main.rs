@@ -494,15 +494,20 @@ fn run(argv: &[String]) -> i32 {
         "clear" => {
             let mut obd = Obd2::new(&mut elm);
             match obd.clear_faults() {
-                Ok(()) => say("Fault memory cleared.\n"),
+                Ok(()) => {
+                    say("Fault memory cleared.\n");
+                    0
+                }
                 Err(err) => {
                     say("Clearing failed.\n");
                     if !err.is_empty() {
                         say(&format!("{err}\n"));
                     }
+                    // Like the other commands the car could not serve, so
+                    // a script sees that nothing was cleared.
+                    4
                 }
             }
-            0
         }
         "live" => {
             let mut obd = Obd2::new(&mut elm);

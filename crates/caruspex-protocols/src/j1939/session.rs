@@ -506,7 +506,14 @@ impl J1939Session {
             let Some(next) = self.tp.missing(source, self.address) else {
                 break;
             };
-            let count = (packets - next + 1).min(max_per_cts.max(1));
+            // A sender that announced the group again with more packets has
+            // replaced the transfer this RTS was about: the missing packet
+            // is then beyond what this one announced. Give it up instead of
+            // asking for 255 packets.
+            let Some(left) = packets.checked_sub(next) else {
+                break;
+            };
+            let count = left.saturating_add(1).min(max_per_cts.max(1));
             let cts = BusFrame {
                 id: J1939Id::raw(7, PGN_TP_CM, source, self.address),
                 data: TpCm::Cts {
