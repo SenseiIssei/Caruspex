@@ -70,8 +70,8 @@ best limited to tags that match `v*`, with:
 - The key needs the role Admin: the signature is made with a certificate that
   Apple creates and keeps, so none has to be stored here.
 - The first upload creates that certificate and a profile in the account.
-- The build number is made from the version like on Android, and Apple takes
-  every number only once. A second upload needs a new version.
+- The build number is the version, and Apple takes every number only once. A
+  second upload needs a new version.
 - What TestFlight has goes to nobody by itself: testers are added in App
   Store Connect.
 

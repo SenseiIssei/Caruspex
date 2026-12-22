@@ -91,7 +91,7 @@ jobs:
           (cd app && npx tauri ios build --ci --target aarch64-sim --config "{\"version\": \"$version\"}")
           app=$(find "$apple/build" -name '*.app' -type d | head -n 1)
           test -n "$app" || { echo "::error::No app was built." >&2; exit 1; }
-          { echo "path=$app"; echo "version=$version $code"; } >> "$GITHUB_OUTPUT"
+          { echo "path=$app"; echo "version=$version"; } >> "$GITHUB_OUTPUT"
           du -sh "$app"
           have="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Info.plist") $(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$app/Info.plist")"
           [ "$have" = "$version $version" ] || { echo "::error::The app carries $have instead of $version." >&2; exit 1; }
@@ -131,14 +131,15 @@ jobs:
 
       - name: App for the phone, unsigned
         env:
-          WANT: ${{ steps.app.outputs.version }} iphoneos
+          VERSION: ${{ steps.app.outputs.version }}
         run: |
-          (cd app && npx tauri ios build --ci --target aarch64 --no-sign)
+          (cd app && npx tauri ios build --ci --target aarch64 --no-sign --config "{\"version\": \"$VERSION\"}")
           cd app/src-tauri/gen/apple/build
           plist=caruspex-app_iOS.xcarchive/Products/Applications/Caruspex.app/Info.plist
           read_plist() { /usr/libexec/PlistBuddy -c "Print :$1" "$plist"; }
           have="$(read_plist CFBundleShortVersionString) $(read_plist CFBundleVersion) $(read_plist DTPlatformName)"
-          [ "$have" = "$WANT" ] || { echo "::error::The archive is $have instead of $WANT." >&2; exit 1; }
+          want="$VERSION $VERSION iphoneos"
+          [ "$have" = "$want" ] || { echo "::error::The archive is $have instead of $want." >&2; exit 1; }
           du -sh "$(dirname "$plist")"
           tar -czf "$RUNNER_TEMP/ios-archive.tgz" caruspex-app_iOS.xcarchive
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
