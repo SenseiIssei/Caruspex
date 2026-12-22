@@ -1220,3 +1220,28 @@ fn new_codes_of_honda_mazda_and_ford() {
         assert!(info.text.starts_with(text), "{brand} {code}: {}", info.text);
     }
 }
+
+#[test]
+fn new_codes_of_nissan_jaguar_and_fiat() {
+    let _lang = english();
+    for (code, brand, text) in [
+        ("B1018", "Nissan", "Occupant classification system"),
+        (
+            "P3102",
+            "Infiniti",
+            "High voltage battery not registered in the car",
+        ),
+        ("P1B48", "Jaguar", "High voltage battery voltage deviation"),
+        ("B1064", "Land Rover", "Seat motor"),
+        ("B23AE", "Fiat", "Power inverter module"),
+        (
+            "U11F6",
+            "Fiat",
+            "Lost communication: Telematic control module",
+        ),
+    ] {
+        let info = lookup_dtc(code, brand);
+        assert!(info.known, "{brand} {code}");
+        assert!(info.text.starts_with(text), "{brand} {code}: {}", info.text);
+    }
+}

@@ -87,21 +87,21 @@ Manufacturer codes per family: before 2026-12-10, after the first three imports 
 | Opel/Vauxhall | 0 | 0 | 2 | 0 | 0 | 0 | 2 |
 | Toyota/Lexus | 38 | 95 | 166 | 28 | 33 | 40 | 98 |
 | Honda/Acura | 58 | 68 | 91 | 26 | 17 | 25 | 40 |
-| Nissan/Infiniti | 81 | 132 | 235 | 44 | 17 | 43 | 148 |
+| Nissan/Infiniti | 81 | 132 | 245 | 44 | 17 | 43 | 158 |
 | Hyundai/Kia | 17 | 58 | 242 | 7 | 28 | 77 | 158 |
 | Renault/Dacia | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Peugeot/Citroën | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Fiat/Alfa Romeo | 47 | 74 | 100 | 0 | 39 | 46 | 54 |
+| Fiat/Alfa Romeo | 47 | 74 | 103 | 0 | 39 | 48 | 55 |
 | Chrysler/Dodge/Jeep/Ram | 239 | 425 | 665 | 0 | 335 | 407 | 258 |
 | Volvo | 0 | 4 | 84 | 0 | 1 | 0 | 84 |
 | Subaru | 16 | 35 | 87 | 8 | 4 | 11 | 68 |
 | Mitsubishi | 7 | 14 | 32 | 5 | 1 | 9 | 18 |
 | Porsche | 0 | 91 | 206 | 0 | 9 | 32 | 174 |
-| Jaguar/Land Rover | 0 | 59 | 60 | 0 | 14 | 21 | 39 |
+| Jaguar/Land Rover | 0 | 59 | 66 | 0 | 14 | 21 | 45 |
 | Suzuki | 0 | 0 | 8 | 0 | 0 | 0 | 8 |
 | Saab | 0 | 0 | 101 | 0 | 0 | 0 | 101 |
 | Isuzu | 0 | 0 | 10 | 0 | 0 | 1 | 9 |
-| **Total** | **722** | **2412** | **6000** | **294** | **618** | **963** | **4743** |
+| **Total** | **722** | **2412** | **6019** | **294** | **618** | **965** | **4760** |
 
 ### Marked as unconfirmed
 
@@ -124,6 +124,13 @@ Some makers use one number for different faults, depending on the car or on the 
 - Nissan C258E: in the driver assistance of the Ariya (10246446) and in the radar control unit of the Infiniti QX60 (11033024).
 
 Read again on the way: Jaguar/Land Rover B14AD is the touch screen, as its bulletin (10142161) says, and Hyundai C1604 is filed under the chassis, not under the steering. None of this was tested on a car.
+
+### New codes of Nissan, Jaguar Land Rover and Fiat, 2026-12-22
+
+10 codes of Nissan, 6 of Jaguar and Land Rover and 3 of Fiat. Every row whose source was at hand was searched in it again; JLR B1064, B1B89, B1B91 and B1B93 and Fiat P1302 and U11F6 rest on bulletins that could not be fetched again and were read once.
+
+- Nissan B1018 to B1021 stand in the bulletin as a range (B1017 to B1022).
+- JLR P1B48 and Fiat B23AE come from recall papers (23V-369 and 14V-235). All papers of one recall count as one source.
 
 ### New codes of Honda, Mazda and Ford, 2026-12-22
 

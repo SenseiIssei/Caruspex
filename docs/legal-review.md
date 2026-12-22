@@ -202,6 +202,12 @@ macOS, Android). This is a technical review against the licence texts and source
    and 4,508 from one source, and 745 more fault numbers of BMW, now 1,144 from 542 bulletins. Only the fact is taken,
    the code and what it stands for, in Caruspex's own phrases (areas dtcbmw50, dtcvag50, dtcpor50 and dtcgm50 of the
    translations). Nothing was checked on a car.
+   **Ninth import (2026-12-22).** 295 more codes of twelve families (Hyundai 115, Volvo 38, Subaru 27, Mercedes 26,
+   Toyota 23, Chrysler 13, Honda 12, Mazda 12, Ford 10, Nissan 10, Jaguar Land Rover 6, Fiat 3), so `brand_codes.csv`
+   has 5,725 codes in 20 families, 965 confirmed and 4,760 from one source. Nearly all come from bulletins of the
+   same NHTSA server. Five rest on papers of recalls and one investigation there (US government site, public);
+   as before only the fact is taken, in Caruspex's own phrases (areas dtcwva50 to dtcwvd50 of the translations).
+   Nothing was checked on a car.
    **OBD socket spots (2026-11-21).** The 209 car rows of `data/obd_sockets.csv` from before stay an own
    compilation; no free source was found to check them (Wikidata has no property for it, OBDb no location
    data). Eight Ford and Lincoln generations were added with a source: Ford's special service messages SSM

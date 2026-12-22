@@ -1320,6 +1320,16 @@ NISSAN;U2169;CAN data bus (power tailgate control unit);;;-;low;network;lost_com
 NISSAN;U2369;CAN data bus (power tailgate control unit);;;-;low;network;lost_comm;single;10237592
 NISSAN;U2752;Ethernet data bus;;;-;low;network;lost_comm;confirmed;11024396,11033024,11024398,11033027
 NISSAN;U275F;Ethernet data bus;;;-;low;network;lost_comm;confirmed;11024396,11033024,11024398,11033027
+NISSAN;B1017;Occupant classification system;;;-;high;airbag;airbag;single;10192455
+NISSAN;B1018;Occupant classification system;;;-;high;airbag;airbag;single;10192455
+NISSAN;B1019;Occupant classification system;;;-;high;airbag;airbag;single;10192455
+NISSAN;B1020;Occupant classification system;;;-;high;airbag;airbag;single;10192455
+NISSAN;B1021;Occupant classification system;;;-;high;airbag;airbag;single;10192455
+NISSAN;B2420;Power tailgate close switch;;;-;low;body;;single;10192476
+NISSAN;C1E11;Side radar sensor;;;-;low;chassis;;single;10178234
+NISSAN;C2589;Driver assistance: signal from the transmission control module;;;-;medium;chassis;;single;11033024,11033027
+NISSAN;B2191;Key not recognised (invalid key);;;-;medium;security;immobilizer;single;11004962,10235707
+NISSAN;P3102;High voltage battery not registered in the car;;;-;medium;hybrid;hybrid_battery;single;10109241,10171230
 HYUNDAI;B1090;Transmission control module;;Lost communication;:;low;network;lost_comm;confirmed;10200074,10222083
 HYUNDAI;B1111;Battery voltage;;high;-;medium;charging;voltage_high;single;613467
 HYUNDAI;B1346;Driver airbag stage %1 circuit;1;resistance too high;-;high;airbag;airbag;confirmed;10184998,11038597
@@ -1655,6 +1665,9 @@ FIAT;U197C;Protection (checksum and counter) of the message TRANSM2;;;-;low;netw
 FIAT;U1A07;Chassis control module %1;A;Lost communication;:;low;network;lost_comm;single;10224758
 FIAT;U1A18;Driving mode control module;;Lost communication;:;low;network;lost_comm;confirmed;10187694,10188795,10187696,10187709
 FIAT;U1A20;Driving mode control module;;Lost communication;:;low;network;lost_comm;confirmed;10187708,10188799,10220595
+FIAT;P1302;Transmission self-learning;;not learned;-;low;transmission;;confirmed;10136949,10150518,10148992,10224947
+FIAT;U11F6;Telematic control module;;Lost communication;:;low;network;lost_comm;confirmed;10137033,10148580
+FIAT;B23AE;Power inverter module;;;-;high;hybrid;;single;RCRIT-14V235-2640
 CHRYSLER;B1000;Control unit electronics;;;-;low;body;;single;10121866,10121872
 CHRYSLER;B1004;Tailgate release button;;;-;low;body;;confirmed;11010470,10242742,11010787,11010788
 CHRYSLER;B1006;Lane keeping haptic feedback module;;;-;low;body;;confirmed;10234475,11007664,11007843
@@ -5588,6 +5601,12 @@ JLR;U2013;Steering wheel switches;;;-;low;network;;confirmed;10105412,10148537,1
 JLR;U2109;Emergency call backup battery;;;-;low;network;;confirmed;10119560,10153043
 JLR;U210A;Air suspension compressor temperature sensor;;;-;medium;chassis;;single;10239285
 JLR;U2300;Control unit configuration;;;-;low;network;;confirmed;10105546,10106330,10116195
+JLR;B1064;Seat motor;;;-;low;body;;single;10231271
+JLR;B1B89;Seat motor;;;-;low;body;;single;10231271
+JLR;B1B91;Seat motor;;;-;low;body;;single;10231271
+JLR;B1B93;Seat motor;;;-;low;body;;single;10231271
+JLR;P1B48;High voltage battery voltage deviation;;;-;high;hybrid;hybrid_battery;single;RMISC-23V369-0154,RCMN-23V369-4684
+JLR;B1944;Airbag system ground connection;;;-;high;airbag;airbag;single;10011521
 SUZUKI;B1378;Driver side airbag circuit resistance;;too high;-;high;airbag;airbag;single;10024195
 SUZUKI;B1382;Passenger side airbag circuit resistance;;too high;-;high;airbag;airbag;single;10024195
 SUZUKI;C1230;Transfer case actuator;;circuit;-;medium;transmission;;single;10022791
