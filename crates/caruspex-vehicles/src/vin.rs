@@ -300,11 +300,21 @@ static WMI: &[WmiEntry] = &[
     w("JS1", "Suzuki Motor Corporation (Motorrad)", "Suzuki", UNK, NO_CODE, NO_COUNTRY),
     w("JYA", "Yamaha Motor Co. (Motorrad)", "Yamaha", UNK, NO_CODE, NO_COUNTRY),
     w("JKA", "Kawasaki Motors (Motorrad)", "Kawasaki", UNK, NO_CODE, NO_COUNTRY),
-    w("VBK", "KTM", "KTM", UNK, NO_CODE, NO_COUNTRY),
+    w("VBK", "KTM", "KTM|Husqvarna|GasGas", UNK, NO_CODE, NO_COUNTRY),
     w("ZDM", "Ducati Motor Holding", "Ducati", UNK, NO_CODE, NO_COUNTRY),
     w("SMT", "Triumph Motorcycles", "Triumph", UNK, NO_CODE, NO_COUNTRY),
     w("1HD", "Harley-Davidson", "Harley-Davidson", UNK, NO_CODE, NO_COUNTRY),
     w("WB1", "BMW Motorrad", "BMW", UNK, NO_CODE, NO_COUNTRY),
+    // Plants outside the home country of the brand (DecodeWMI, 2026-12-14).
+    w("MLH", "Thai Honda (Motorrad)", "Honda", UNK, NO_CODE, NO_COUNTRY),
+    w("MH4", "Kawasaki Motors (Motorrad, Indonesien)", "Kawasaki", UNK, NO_CODE, NO_COUNTRY),
+    // Bajaj builds under its own name and the small KTM and Husqvarna.
+    w("MD2", "Bajaj Auto", "KTM|Husqvarna|Bajaj", UNK, NO_CODE, NO_COUNTRY),
+    w("VTT", "Suzuki (Motorrad, Spanien)", "Suzuki", UNK, NO_CODE, NO_COUNTRY),
+    w("5HD", "Harley-Davidson (USA)", "Harley-Davidson", UNK, NO_CODE, NO_COUNTRY),
+    w("WB3", "BMW Motorrad (Indien)", "BMW", UNK, NO_CODE, NO_COUNTRY),
+    w("JKB", "Kawasaki Motors (Motorrad)", "Kawasaki", UNK, NO_CODE, NO_COUNTRY),
+    w("RLH", "Honda Vietnam (Motorrad)", "Honda", UNK, NO_CODE, NO_COUNTRY),
     w("JAA", "Isuzu Motors", "Isuzu", UNK, NO_CODE, NO_COUNTRY),
     w("JAC", "Isuzu Motors (SUV)", "Isuzu", UNK, NO_CODE, NO_COUNTRY),
 
