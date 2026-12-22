@@ -41,6 +41,10 @@ pub enum VinModelCodeRule {
     Porsche78,
     /// Tesla: position 4 is the model (S, X, 3, Y, C = Cybertruck, R = Roadster).
     Tesla4,
+    /// Land Rover and the SUVs of Jaguar: position 4 is the model (E =
+    /// Defender, H = I-Pace). Older Land Rovers for Europe have L there and
+    /// the model one place later, for which no free source was found.
+    LandRover4,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -119,6 +123,7 @@ const VAG: VinModelCodeRule = VinModelCodeRule::Vag78;
 const MB: VinModelCodeRule = VinModelCodeRule::Mercedes456;
 const POR: VinModelCodeRule = VinModelCodeRule::Porsche78;
 const TESLA: VinModelCodeRule = VinModelCodeRule::Tesla4;
+const JLR: VinModelCodeRule = VinModelCodeRule::LandRover4;
 
 // Plant countries that differ from the ISO range of the code.
 const IN_AUSTRIA: Text = Text::new("Österreich", "Austria");
@@ -258,8 +263,8 @@ static WMI: &[WmiEntry] = &[
 
     // --- United Kingdom --------------------------------------------------
     w("SAJ", "Jaguar Cars", "Jaguar", STD, NO_CODE, NO_COUNTRY),
-    w("SAD", "Jaguar Land Rover (Jaguar SUV)", "Jaguar", STD, NO_CODE, NO_COUNTRY),
-    w("SAL", "Land Rover", "Land Rover", STD, NO_CODE, NO_COUNTRY),
+    w("SAD", "Jaguar Land Rover (Jaguar SUV)", "Jaguar", STD, JLR, NO_COUNTRY),
+    w("SAL", "Land Rover", "Land Rover", STD, JLR, NO_COUNTRY),
     w("SC6", "INEOS Automotive (SUV)", "INEOS", STD, NO_CODE, NO_COUNTRY),
     w("SH7", "INEOS Automotive (pick-up)", "INEOS", STD, NO_CODE, NO_COUNTRY),
     w("SAX", "Austin Rover Group", "Austin|Rover", UNK, NO_CODE, NO_COUNTRY),
@@ -1219,6 +1224,11 @@ pub fn decode_vin(input: &str, current_year: i32) -> VinInfo {
                 }
             }
             VinModelCodeRule::Tesla4 => info.model_code = substr(&v, 3, 1),
+            VinModelCodeRule::LandRover4 => {
+                if vb[3] != b'L' {
+                    info.model_code = substr(&v, 3, 1);
+                }
+            }
             VinModelCodeRule::Mercedes456 => {
                 // European layout: three digits of the model series. North
                 // American VINs use letter codes there, which we leave alone.

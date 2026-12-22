@@ -59,7 +59,7 @@ const PtGas = 32;
 
 // Vin.h VinYearRule and VinModelCodeRule.
 const YearRule = { Standard: 0, Unknown: 1, None: 2 } as const;
-const CodeRule = { None: 0, Vag78: 1, Mercedes456: 2, Porsche78: 3, Tesla4: 4 } as const;
+const CodeRule = { None: 0, Vag78: 1, Mercedes456: 2, Porsche78: 3, Tesla4: 4, LandRover4: 5 } as const;
 
 // --- Loading -------------------------------------------------------------------------------
 
@@ -766,6 +766,9 @@ function decodeVin(data: CatalogData, input: string, currentYearArg = 0): VinInf
         break;
       case CodeRule.Tesla4:
         info.modelCode = vin.slice(3, 4);
+        break;
+      case CodeRule.LandRover4:
+        if (vin[3] !== "L") info.modelCode = vin.slice(3, 4);
         break;
       case CodeRule.Mercedes456:
         // European layout: three digits of the model series. North American

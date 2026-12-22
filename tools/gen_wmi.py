@@ -13,7 +13,7 @@ table WMI_CC_BY_SA.
     manufacturer  the maker as Caruspex shows it
     brands        brand names separated by |, as in the vehicle catalog
     year_rule     STD, UNK or NO_YEAR (see VinYearRule)
-    code_rule     NO_CODE, VAG, MB, POR or TESLA (see VinModelCodeRule)
+    code_rule     NO_CODE, VAG, MB, POR, TESLA or JLR (see VinModelCodeRule)
     country       NO_COUNTRY or one of the IN_ constants of vin.rs
 
 Lines starting with '#' are comments.
@@ -36,7 +36,7 @@ RUST_TARGET = os.path.join(HERE, "crates", "caruspex-vehicles", "src", "generate
 
 COLUMNS = ["wmi", "manufacturer", "brands", "year_rule", "code_rule", "country"]
 YEAR_RULES = ("STD", "UNK", "NO_YEAR")
-CODE_RULES = ("NO_CODE", "VAG", "MB", "POR", "TESLA")
+CODE_RULES = ("NO_CODE", "VAG", "MB", "POR", "TESLA", "JLR")
 WMI = re.compile(r"^[A-HJ-NPR-Z0-9]{3}$")
 
 
