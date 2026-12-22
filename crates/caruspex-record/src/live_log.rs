@@ -187,7 +187,7 @@ fn guess_format(lines: &[String], protocol: Option<char>) -> HeaderFormat {
         let pwm = protocol == Some('1')
             && bytes[0] == 0x41
             && bytes[1] == 0x6B
-            && matches!(bytes[3], 0x41 | 0x7F);
+            && matches!(bytes.get(3), Some(0x41 | 0x7F));
         if iso9141_or_vpw || kwp || pwm {
             return kline;
         }

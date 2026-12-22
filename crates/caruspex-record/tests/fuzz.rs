@@ -7,8 +7,8 @@
 use caruspex_link::Transport;
 use caruspex_record::{
     CustomPid, RecordedDirection, RecordedEvent, Recording, ReplayPacing, ReplayTransport,
-    TorqueEquation, describe_recording, parse_recording, parse_request_hex, parse_torque_csv,
-    recording_summary, share_recording, write_recording, write_torque_csv,
+    TorqueEquation, describe_recording, live_frames, parse_recording, parse_request_hex,
+    parse_torque_csv, recording_summary, share_recording, write_recording, write_torque_csv,
 };
 use proptest::prelude::*;
 
@@ -43,6 +43,15 @@ fn equation() -> impl Strategy<Value = String> {
         "SIGNED\\([A-D]\\)\\*[0-9]{1,3}",
         "[A-Z]{1,3}<<[0-9]{1,3}",
         ".{0,20}",
+    ]
+}
+
+/// A line of a live session: mode 01 requests and AT commands, answers in
+/// hex, with stray bytes of a damaged file in between.
+fn live_line() -> impl Strategy<Value = String> {
+    prop_oneof![
+        r#"\{"t":[0-9]{1,2}\.[0-9]{3},"dir":"tx","data":"(01|ATSP|ATH|ST)?([0-9A-C]|\\u00[0-9a-f]{2}){0,7}(\\r)?"\}"#,
+        r#"\{"t":[0-9]{1,2}\.[0-9]{3},"dir":"rx","data":"([0-9]:|[0-9A-F]{1,3} ?|41 ?6B ?|\\u00[0-9a-f]{2}|\\r){0,14}(OK|NO DATA)?(\\r\\r>)?"\}"#,
     ]
 }
 
@@ -98,6 +107,15 @@ fn vin_then_polls() -> impl Strategy<Value = Recording> {
 }
 
 proptest! {
+    #[test]
+    fn live_frames_never_panic(lines in prop::collection::vec(live_line(), 0..30)) {
+        let text = format!("{}\n{}", header(), lines.join("\n"));
+        let recording = parse_recording(&text).expect("the header is there");
+        for frame in live_frames(&recording) {
+            prop_assert!(frame.values.contains_key(&0x0C));
+        }
+    }
+
     #[test]
     fn a_long_equation_is_read_or_refused(first in "[AB2]", parts in prop::collection::vec(chain_part(), 0..2000), data in prop::collection::vec(any::<u8>(), 0..3)) {
         let mut text = first;

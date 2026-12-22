@@ -637,3 +637,16 @@ fn a_mode_01_command_with_a_byte_outside_ascii_is_skipped() {
     assert_eq!(frames.len(), 1);
     assert_eq!(frames[0].values.get(&0x0C), Some(&1726.0));
 }
+
+#[test]
+fn a_pwm_answer_too_short_for_a_header_is_read_without_a_panic() {
+    // J1850 PWM selected, headers never switched on: a six-digit line is
+    // too short to be "41 6B 10 41 ..." and must not be indexed past its end.
+    let text = format!(
+        "{HEADER}{}{}",
+        exchange(0.0, "ATSP1", &["OK"]),
+        exchange(0.1, "010C", &["416B10"])
+    );
+    let frames = live_frames(&parse_recording(&text).expect("parses"));
+    assert!(frames.iter().all(|f| !f.values.contains_key(&0x0C)));
+}
