@@ -297,5 +297,28 @@
    "hi": "केवल इतिहास: %1",
    "id": "hanya riwayat: %1"
   }
+ },
+ {
+  "context": "caruspex::ScanPage",
+  "de": "Frage %1 noch einmal an, jetzt mit 10400 Baud (%2 von %3) ...",
+  "en": "Querying %1 once more, now at 10400 baud (%2 of %3) ...",
+  "tr": {
+   "es": "Consultando %1 otra vez, ahora a 10400 baudios (%2 de %3) ...",
+   "fr": "Nouvelle interrogation de %1, cette fois à 10400 bauds (%2 sur %3) ...",
+   "pt": "Consultando %1 mais uma vez, agora a 10400 baud (%2 de %3) ...",
+   "it": "Interrogo %1 ancora una volta, ora a 10400 baud (%2 di %3) ...",
+   "nl": "%1 wordt nog een keer bevraagd, nu met 10400 baud (%2 van %3) ...",
+   "pl": "Odpytuję %1 jeszcze raz, teraz z prędkością 10400 bodów (%2 z %3) ...",
+   "cs": "Dotazuji %1 ještě jednou, teď rychlostí 10400 Bd (%2 z %3) ...",
+   "ru": "Повторный опрос %1, теперь на 10400 бод (%2 из %3) ...",
+   "uk": "Повторне опитування %1, тепер на 10400 бод (%2 з %3) ...",
+   "tr": "%1 bir kez daha sorgulanıyor, şimdi 10400 baud ile (%2 / %3) ...",
+   "ar": "جارٍ الاستعلام عن %1 مرة أخرى، الآن بسرعة 10400 باود (%2 من %3) ...",
+   "zh": "再次查询 %1，现在使用 10400 波特 (%2 / %3) ...",
+   "ja": "%1 にもう一度問い合わせ中、今度は 10400 ボー (%2 / %3) ...",
+   "ko": "%1에 한 번 더 물어보는 중, 이번에는 10400 baud(%3개 중 %2번째) ...",
+   "hi": "%1 से एक बार फिर पूछ रहे हैं, अब 10400 बॉड पर (%3 में से %2) ...",
+   "id": "Menanyai %1 sekali lagi, sekarang pada 10400 baud (%2 dari %3) ..."
+  }
  }
 ]

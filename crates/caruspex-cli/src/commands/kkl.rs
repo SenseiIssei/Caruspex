@@ -7,7 +7,10 @@ use caruspex_link::timing::{now_ms, sleep_until_ms};
 use caruspex_link::{KLineStream, LogFn, Serial};
 use caruspex_net::{CanLink, ElmCanLink, Tp20, open_can_interface};
 use caruspex_protocols::kwp1281::{ecu_name, known_ecus};
-use caruspex_protocols::{Ecu, KLineLog, MeasuringValue, VagDiagnosis, VagKLine, VagTp20};
+use caruspex_protocols::{
+    Ecu, KLineLog, MeasuringValue, SCAN_SECOND_ROUND, SCAN_SECOND_ROUND_BAUD, VagDiagnosis,
+    VagKLine, VagTp20,
+};
 use caruspex_record::mask_private;
 
 use super::fixed;
@@ -109,19 +112,11 @@ pub fn kkl_check(port: &str) -> i32 {
 /// answered at, so the 10400 fallback is visible in the log. CAN has none.
 trait KklLink: VagDiagnosis {
     fn baud_of(&self, ecu: Ecu) -> Option<u32>;
-    /// Wakes `ecu` at `baud` first next time; false where the line has no
-    /// baud rate to choose (CAN).
-    fn try_first_at(&mut self, _ecu: Ecu, _baud: u32) -> bool {
-        false
-    }
 }
 
 impl<S: caruspex_link::ByteStream> KklLink for VagKLine<S> {
     fn baud_of(&self, ecu: Ecu) -> Option<u32> {
         VagKLine::baud_of(self, ecu)
-    }
-    fn try_first_at(&mut self, ecu: Ecu, baud: u32) -> bool {
-        VagKLine::try_first_at(self, ecu, baud)
     }
 }
 
@@ -205,16 +200,6 @@ fn group_text(group: u8, values: &[MeasuringValue]) -> String {
     out
 }
 
-/// Units that every VAG car of the K-line era has (engine, ABS), so one
-/// that stays silent in the scan gets a second try at the end (issue 133:
-/// on an Audi TT 8N the ME7 engine and the MK60 ABS stayed silent in the
-/// scan and answered at 10400 baud right after). Optional units get none,
-/// so a unit that is not fitted costs no more than before.
-const SECOND_ROUND: [u8; 2] = [0x01, 0x03];
-
-/// The baud rate of the second round; both units above talk at it there.
-const SECOND_ROUND_BAUD: u32 = 10400;
-
 /// Wakes `ecu`, prints what it says and signs off; true if it answered.
 fn scan_unit(link: &mut dyn KklLink, ecu: Ecu) -> bool {
     let answered = match link.connect(ecu) {
@@ -241,7 +226,7 @@ fn scan_units(link: &mut dyn KklLink, list: &[Ecu]) -> usize {
         say(&format!("{}\n", unit_title(ecu)));
         if scan_unit(link, ecu) {
             answered += 1;
-        } else if SECOND_ROUND.contains(&ecu.address()) {
+        } else if SCAN_SECOND_ROUND.contains(&ecu.address()) {
             silent.push(ecu);
         }
     }
@@ -250,11 +235,11 @@ fn scan_units(link: &mut dyn KklLink, list: &[Ecu]) -> usize {
     // rested while the others were asked.
     if answered > 0 {
         for ecu in silent {
-            if !link.try_first_at(ecu, SECOND_ROUND_BAUD) {
+            if !link.try_first_at(ecu, SCAN_SECOND_ROUND_BAUD) {
                 continue;
             }
             say(&format!(
-                "{}, again at {SECOND_ROUND_BAUD} baud\n",
+                "{}, again at {SCAN_SECOND_ROUND_BAUD} baud\n",
                 unit_title(ecu)
             ));
             if scan_unit(link, ecu) {
@@ -459,16 +444,16 @@ mod tests {
             Err("read only".to_string())
         }
         fn set_basic_setting_session(&mut self, _mode: u8) {}
+        fn try_first_at(&mut self, ecu: Ecu, baud: u32) -> bool {
+            assert_eq!(baud, 10400);
+            self.retried.push(ecu.address());
+            true
+        }
     }
 
     impl KklLink for MockLink {
         fn baud_of(&self, ecu: Ecu) -> Option<u32> {
             (ecu.address() == 0x01).then_some(10400)
-        }
-        fn try_first_at(&mut self, ecu: Ecu, baud: u32) -> bool {
-            assert_eq!(baud, 10400);
-            self.retried.push(ecu.address());
-            true
         }
     }
 

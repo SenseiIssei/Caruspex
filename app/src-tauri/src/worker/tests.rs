@@ -1566,3 +1566,168 @@ fn a_scan_blames_the_adapter_and_not_the_car() {
     let note = finished["note"].as_str().unwrap();
     assert!(note.contains("ATSH/ATCRA"), "{note}");
 }
+
+/// A car for the KKL scan of all units: the units fitted, the ones that stay
+/// silent at their first wake-up (issue 133) and whether the way has a baud
+/// rate to choose (K-line) or not (TP 2.0).
+struct ScanCar {
+    present: Vec<u8>,
+    deaf_once: Vec<u8>,
+    kline: bool,
+    /// Every wake-up, in order.
+    tries: Vec<u8>,
+    /// The units asked to wake at 10400 baud next time.
+    retried: Vec<u8>,
+}
+
+impl ScanCar {
+    fn new(present: &[u8], deaf_once: &[u8], kline: bool) -> Self {
+        Self {
+            present: present.to_vec(),
+            deaf_once: deaf_once.to_vec(),
+            kline,
+            tries: Vec::new(),
+            retried: Vec::new(),
+        }
+    }
+}
+
+impl caruspex_protocols::VagDiagnosis for ScanCar {
+    fn connect(&mut self, ecu: caruspex_protocols::Ecu) -> Result<(), String> {
+        let address = ecu.address();
+        self.tries.push(address);
+        let first = self.tries.iter().filter(|&&a| a == address).count() == 1;
+        if self.present.contains(&address) && !(first && self.deaf_once.contains(&address)) {
+            Ok(())
+        } else {
+            Err("does not answer".into())
+        }
+    }
+    fn disconnect(&mut self) {}
+    fn connected(&self) -> bool {
+        false
+    }
+    fn protocol(&self) -> caruspex_protocols::KLineProtocol {
+        caruspex_protocols::KLineProtocol::Kwp1281
+    }
+    fn protocol_name(&self) -> &'static str {
+        "KWP1281"
+    }
+    fn identification(&self) -> Vec<String> {
+        vec!["8N0 000 000".into()]
+    }
+    fn read_faults(&mut self) -> Result<Vec<caruspex_protocols::Kwp1281Fault>, String> {
+        Ok(Vec::new())
+    }
+    fn clear_faults(&mut self) -> Result<(), String> {
+        Ok(())
+    }
+    fn read_group(&mut self, _: u8) -> Result<Vec<caruspex_protocols::MeasuringValue>, String> {
+        Err("no".into())
+    }
+    fn basic_setting(&mut self, _: u8) -> Result<Vec<caruspex_protocols::MeasuringValue>, String> {
+        Err("no".into())
+    }
+    fn keep_alive(&mut self) -> Result<(), String> {
+        Ok(())
+    }
+    fn read_adaptation(
+        &mut self,
+        _: u8,
+    ) -> Result<(i32, Vec<caruspex_protocols::MeasuringValue>), String> {
+        Err("no".into())
+    }
+    fn actuator_test(&mut self) -> Result<String, String> {
+        Err("no".into())
+    }
+    fn set_basic_setting_session(&mut self, _: u8) {}
+    fn try_first_at(&mut self, ecu: caruspex_protocols::Ecu, baud: u32) -> bool {
+        if self.kline {
+            assert_eq!(baud, 10400);
+            self.retried.push(ecu.address());
+        }
+        self.kline
+    }
+}
+
+/// The addresses of the `scan_ecu_result` rows that answered, in order.
+fn answered_rows(events: &[(String, Value)]) -> Vec<i64> {
+    Collect::named(events, "scan_ecu_result")
+        .iter()
+        .filter(|r| r["row"]["present"] == true)
+        .map(|r| r["row"]["address"].as_i64().unwrap())
+        .collect()
+}
+
+/// Issue 133: engine and ABS silent at the first wake-up, found in a second
+/// round at 10400 baud after the others. Their rows come again to replace
+/// the "does not respond" ones, and the progress counts on past the list.
+#[test]
+fn the_kkl_scan_asks_a_silent_engine_and_abs_again_at_the_end() {
+    let (mut worker, sink) = bare_worker();
+    let total = caruspex_protocols::kwp1281::known_ecus().len();
+    let mut car = ScanCar::new(&[0x01, 0x03, 0x15], &[0x01, 0x03], true);
+    assert_eq!(worker.scan_vag_units(&mut car, 0), (3, 0));
+    assert_eq!(car.retried, vec![0x01, 0x03]);
+    assert_eq!(car.tries.len(), total + 2);
+    assert_eq!(car.tries[total..], [0x01, 0x03]);
+
+    let events = sink.take();
+    assert_eq!(answered_rows(&events), vec![0x15, 0x01, 0x03]);
+    // One row per wake-up, the last two for units already listed.
+    assert_eq!(Collect::named(&events, "scan_ecu_result").len(), total + 2);
+    let progress = Collect::named(&events, "scan_progress");
+    assert_eq!(progress.len(), total + 2);
+    let last = &progress[total + 1];
+    assert_eq!(last["index"], total + 2);
+    assert_eq!(last["total"], total + 2);
+    assert_eq!(last["again"], true);
+    assert_eq!(progress[0]["again"], false);
+    assert_eq!(progress[0]["total"], total);
+}
+
+/// A unit that is not fitted costs one wake-up, as before: the optional
+/// units get no second try, engine and ABS only when the car answered at
+/// all, and a cancel stops before the second round.
+#[test]
+fn the_kkl_scan_retries_nothing_when_nothing_answered() {
+    let (mut worker, sink) = bare_worker();
+    let total = caruspex_protocols::kwp1281::known_ecus().len();
+
+    let mut silent_car = ScanCar::new(&[], &[], true);
+    assert_eq!(worker.scan_vag_units(&mut silent_car, 0), (0, 0));
+    assert!(silent_car.retried.is_empty());
+    assert_eq!(silent_car.tries.len(), total);
+
+    // Engine and ABS not there at all: one more try each, the eight absent
+    // optional units none.
+    let mut no_engine = ScanCar::new(&[0x15], &[], true);
+    assert_eq!(worker.scan_vag_units(&mut no_engine, 0), (1, 0));
+    assert_eq!(no_engine.retried, vec![0x01, 0x03]);
+    assert_eq!(no_engine.tries.len(), total + 2);
+    sink.take();
+
+    let mut cancelled = ScanCar::new(&[0x01, 0x03, 0x15], &[0x01, 0x03], true);
+    worker.cancel.store(true, Ordering::SeqCst);
+    assert_eq!(worker.scan_vag_units(&mut cancelled, 0), (0, 0));
+    assert!(cancelled.tries.is_empty());
+    assert!(cancelled.retried.is_empty());
+}
+
+/// Over TP 2.0 there is no baud rate to change, so a silent engine is not
+/// asked the same thing again.
+#[test]
+fn the_kkl_scan_has_no_second_round_over_tp20() {
+    let (mut worker, sink) = bare_worker();
+    let total = caruspex_protocols::kwp1281::known_ecus().len();
+    let mut car = ScanCar::new(&[0x01, 0x03, 0x15], &[0x01, 0x03], false);
+    assert_eq!(worker.scan_vag_units(&mut car, 0), (1, 0));
+    assert_eq!(car.tries.len(), total);
+    let events = sink.take();
+    assert_eq!(Collect::named(&events, "scan_progress").len(), total);
+    assert!(
+        Collect::named(&events, "scan_progress")
+            .iter()
+            .all(|p| p["again"] == false && p["total"] == total)
+    );
+}

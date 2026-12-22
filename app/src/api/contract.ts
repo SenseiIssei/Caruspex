@@ -333,7 +333,9 @@ export interface Events {
   scan_started: { total: number };
   // address: the K-line address of the unit being asked (the X-ray view
   // sends a packet to it).
-  scan_progress: { ecuName: string; index: number; total: number; address: number };
+  // again: the second try of a silent engine or ABS at the end of the scan;
+  // index and total then count on past the list.
+  scan_progress: { ecuName: string; index: number; total: number; address: number; again: boolean };
   scan_ecu_result: { row: EcuScanRow };
   scan_finished: { present: number; withFaults: number; cancelled: boolean };
   clear_progress: { line: string };
