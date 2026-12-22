@@ -904,3 +904,46 @@ fn codes_that_depend_on_the_model_line_say_so() {
         .unwrap();
     assert!(entry.text.contains("QX60"), "{}", entry.text);
 }
+
+/// Rows the brand checks of 2026-12 found wrong, read again in their sources.
+#[test]
+fn corrected_rows_say_what_their_sources_say() {
+    let _lang = english();
+    for (code, brand, text) in [
+        (
+            "P183E",
+            "Chevrolet",
+            "Transmission internal mode switch 2 reports an invalid position",
+        ),
+        (
+            "P1334",
+            "Saab",
+            "Combustion detection signal (ion current), cylinders 3 and 4 - no signal",
+        ),
+        (
+            "P1623",
+            "Saab",
+            "Lost communication: Transmission control module",
+        ),
+        ("P1625", "Saab", "Lost communication: ABS control module"),
+        (
+            "2223A8",
+            "BMW",
+            "Inverter in the electric machine electronics - internal fault",
+        ),
+        ("135B11", "BMW", "Valvetronic servomotor 2, phase V - open"),
+    ] {
+        let info = lookup_dtc(code, brand);
+        assert!(info.text.starts_with(text), "{brand} {code}: {}", info.text);
+    }
+    // The area decides which help is shown and where to look on the car.
+    for (code, brand, system) in [
+        ("P1441", "Nissan", DtcSystem::Evap),
+        ("P1B01", "Nissan", DtcSystem::Hybrid),
+        ("P1B68", "Infiniti", DtcSystem::Hybrid),
+        ("P1C70", "Ram", DtcSystem::DieselAftertreatment),
+        ("P112C", "Jeep", DtcSystem::Exhaust),
+    ] {
+        assert_eq!(lookup_dtc(code, brand).system, system, "{brand} {code}");
+    }
+}

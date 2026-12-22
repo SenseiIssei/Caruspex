@@ -989,7 +989,7 @@ NISSAN;P1288;Upstream air-fuel ratio sensor;;;-;medium;fuel;o2_up;single;1000755
 NISSAN;P1289;Upstream air-fuel ratio sensor;;;-;medium;fuel;o2_up;single;10007555
 NISSAN;P1349;AdBlue tank level;;intermittent or erratic;-;low;diesel;adblue_level;single;10172247
 NISSAN;P1421;Cold start control;;;-;medium;engine;;confirmed;10030085,10030086,10033826
-NISSAN;P1441;EVAP system very small leak detected;;;-;low;chassis;;confirmed;613970,618014,616765
+NISSAN;P1441;EVAP system very small leak detected;;;-;low;evap;evap_small;confirmed;613970,618014,616765
 NISSAN;P1451;Diesel particulate filter system;;performance;-;medium;diesel;dpf_soot;single;10109131
 NISSAN;P159F;Active grille air shutter %1;A;;-;low;cooling;;confirmed;10199173,10246454
 NISSAN;P1605;Transmission diagnosis communication line;;fault;-;medium;transmission;;single;618035
@@ -1009,7 +1009,7 @@ NISSAN;P187E;Transmission system;;fault;-;medium;transmission;trans_general;sing
 NISSAN;P189A;Park pawl motor;;circuit low;-;medium;transmission;;single;10163705
 NISSAN;P18A5;Automatic shift into park cancelled;;;-;low;transmission;;confirmed;10191949,10192682
 NISSAN;P18B1;Shift control module;;;-;medium;transmission;;single;10251538
-NISSAN;P1B01;Hybrid/EV battery cell voltage;;circuit;-;low;chassis;;single;10246439
+NISSAN;P1B01;Hybrid/EV battery cell voltage;;circuit;-;high;hybrid;hybrid_battery;single;10246439
 NISSAN;P1B30;Hybrid/EV battery module temperature sensor;;;-;high;hybrid;hybrid_battery;single;10246439
 NISSAN;P1B31;Hybrid/EV battery module temperature sensor;;;-;high;hybrid;hybrid_battery;single;10246439
 NISSAN;P1B32;Hybrid/EV battery module temperature sensor;;;-;high;hybrid;hybrid_battery;single;10246439
@@ -1028,7 +1028,7 @@ NISSAN;P1B64;Hybrid/EV battery cell voltage;;;-;high;hybrid;hybrid_battery;singl
 NISSAN;P1B65;Hybrid/EV battery cell voltage;;;-;high;hybrid;hybrid_battery;single;10246439
 NISSAN;P1B66;Hybrid/EV battery cell voltage;;;-;high;hybrid;hybrid_battery;single;10246439
 NISSAN;P1B67;Hybrid/EV battery cell voltage;;;-;high;hybrid;hybrid_battery;single;10246439
-NISSAN;P1B68;Hybrid/EV battery cell voltage;;circuit;-;low;chassis;;single;10246439
+NISSAN;P1B68;Hybrid/EV battery cell voltage;;circuit;-;high;hybrid;hybrid_battery;single;10246439
 NISSAN;P1B69;Hybrid/EV battery cell voltage;;;-;high;hybrid;hybrid_battery;single;10246439
 NISSAN;P1B6A;Hybrid/EV battery cell voltage;;;-;high;hybrid;hybrid_battery;single;10246439
 NISSAN;P1B6B;Hybrid/EV battery cell voltage;;;-;high;hybrid;hybrid_battery;single;10246439
@@ -1671,7 +1671,7 @@ CHRYSLER;P1115;Temperature sensors do not agree with each other;;;-;low;cooling;
 CHRYSLER;P1123;PTO;;performance;-;medium;engine;;confirmed;10128984,10170381,10128992
 CHRYSLER;P1128;Closed loop fuel control not reached bank %1 (upstream sensor);1;;-;medium;fuel;o2_up;confirmed;10148653,10148673,10148994,10148995
 CHRYSLER;P1129;Closed loop fuel control not reached bank %1 (upstream sensor);2;;-;medium;fuel;o2_up;confirmed;11001126,11002074,11014739,11020757
-CHRYSLER;P112C;Oxygen sensor after the catalyst;;;-;medium;fuel;o2_up;single;10080063,10140127
+CHRYSLER;P112C;Oxygen sensor after the catalyst;;;-;medium;exhaust;o2_down;single;10080063,10140127
 CHRYSLER;P112D;O2 sensor pumping current bank %1 sensor %2;2|1;overcurrent;-;medium;exhaust;o2_up;confirmed;10080063,10140223,10140224
 CHRYSLER;P113C;O2 sensor supply circuit;;performance;-;medium;fuel;o2_up;confirmed;10128943,10128980,10139681
 CHRYSLER;P113D;O2 sensor circuit slow response bank %1 sensor %2;1|1;;-;medium;exhaust;o2_up;confirmed;10139867,10148598,10223817
@@ -1773,11 +1773,11 @@ CHRYSLER;P1C01;Hybrid/EV battery voltage sense %1;1;high;-;medium;hybrid;hybrid_
 CHRYSLER;P1C4E;Fault stored in the ABS unit;;;-;medium;engine;;single;10139853,10218220
 CHRYSLER;P1C54;SCR catalyst missing;;;-;high;diesel;scr;confirmed;10180252,10183088,10188801,10188807
 CHRYSLER;P1C55;NOx sensor bank %1 sensor %2;1|1;intermittent;-;medium;diesel;nox_sensor;confirmed;10139778,10139839,10140171,10141277
-CHRYSLER;P1C56;NOx sensor bank %1 sensor %2;1|2;intermittent;-;medium;exhaust;catalyst;single;10128966,10139005
+CHRYSLER;P1C56;NOx sensor bank %1 sensor %2;1|2;intermittent;-;medium;diesel;nox_sensor;single;10128966,10139005
 CHRYSLER;P1C5E;Hybrid/EV battery state of health check failed;;;-;high;hybrid;hybrid_battery;confirmed;11011925,11023167,11028228
 CHRYSLER;P1C64;Engine speed too low during automatic start (hybrid);;;-;medium;hybrid;hybrid_system;confirmed;10138921,10187133,10214603,10214605
 CHRYSLER;P1C68;Engine speed above target during automatic stop (hybrid);;;-;high;hybrid;hybrid_system;confirmed;10174240,10187126,11030117
-CHRYSLER;P1C70;SCR system fault - engine disabled;;;-;medium;exhaust;catalyst;single;10139607
+CHRYSLER;P1C70;SCR system fault - engine disabled;;;-;high;diesel;scr;single;10139607
 CHRYSLER;P1C73;Park position not recognised;;;-;high;transmission;trans_general;single;11017124
 CHRYSLER;P1C86;Gear position display;;;-;high;transmission;trans_general;confirmed;10224878,11038492,11038529,11038750
 CHRYSLER;P1C8C;System voltage;;;-;medium;engine;;single;10224884
@@ -1937,10 +1937,10 @@ CHRYSLER;U2006;Electric parking brake status implausible;;;-;medium;brakes;;sing
 SUBARU;B145C;Heat pump control unit communication;;fault;-;low;climate;;single;11008272
 SUBARU;B1502;Communication with the warning box;;fault;-;low;network;;single;10131688
 SUBARU;B1571;Immobiliser code does not match between immobiliser and engine control unit;;;-;medium;security;immobilizer;single;11033051
-SUBARU;B1572;Immobiliser system;;circuit;-;medium;security;immobilizer;confirmed;10182223,11033051
+SUBARU;B1572;Immobiliser system except the antenna circuit;;circuit;-;medium;security;immobilizer;confirmed;10182223,11033051
 SUBARU;B1610;Right front crash sensor;;fault;-;high;airbag;airbag;single;10219471
 SUBARU;B1650;Occupant classification system;;fault;-;high;airbag;airbag;confirmed;10117531,10163000
-SUBARU;B1661;Passenger airbag off indicator lamp;;;-;medium;airbag;airbag;single;10131688
+SUBARU;B1661;Passenger airbag on/off indicator lamp;;;-;medium;airbag;airbag;single;10131688
 SUBARU;B1760;Occupant classification system sensor mat;;;-;medium;airbag;airbag;confirmed;10140503,10133520,10252544,10117531
 SUBARU;B1788;Occupant detection sensor supply voltage;;fault;-;medium;airbag;airbag;single;10207189
 SUBARU;B1792;Right front occupant detection sensor;;fault;-;medium;airbag;airbag;single;11000832
@@ -1965,7 +1965,7 @@ SUBARU;B2911;Communication with the left steering-responsive headlight;;fault;-;
 SUBARU;B2A16;Key not recognised (invalid key);;;-;medium;security;immobilizer;single;11014862,11019933,11027083
 SUBARU;B2A20;Ethernet connection from telematics unit to head unit;;Lost communication;-;low;network;;single;11035662
 SUBARU;B2C22;EyeSight system;;fault;-;low;chassis;;single;10209925
-SUBARU;C1249;Brake pedal switch;;;-;medium;brakes;;confirmed;10233109,10047480,10093210
+SUBARU;C1249;Stop lamp switch;;;-;medium;brakes;;confirmed;10233109,10047480,10093210
 SUBARU;C1411;Stability control unit (VDC);;fault;-;medium;brakes;;single;11022303
 SUBARU;C1460;Brake booster;;;-;medium;brakes;;single;11037935,11040492
 SUBARU;C1953;Right park brake actuator;;;-;medium;brakes;;single;11037939
@@ -1985,7 +1985,7 @@ SUBARU;P173B;Electric/auxiliary transmission fluid pump %1;A;performance;-;mediu
 SUBARU;P1C06;12 volt battery relay circuit for closing;;performance;-;medium;hybrid;;single;10154420
 SUBARU;P1C07;12 volt battery relay circuit for opening;;performance;-;medium;hybrid;;single;10154420
 SUBARU;P1C14;Generator;;performance;-;medium;charging;alternator;single;10130274
-SUBARU;P1C7E;High voltage system isolation fault;;;-;high;hybrid;hv_isolation;single;10237306
+SUBARU;P1C7E;High voltage system isolation fault in the transaxle area;;;-;high;hybrid;hv_isolation;single;10237306
 MITSUBISHI;B1137;Park position switch of the keyless system;;;-;low;body;;single;10161376
 MITSUBISHI;B1479;Airbag control unit backup capacitor voltage;;too low;-;high;airbag;airbag;single;10148753
 MITSUBISHI;B1527;Driver seat belt buckle switch;;open;-;high;airbag;airbag;single;10194160
@@ -3227,7 +3227,7 @@ GM;P183A;Transmission internal mode switch 2 signal %1;D1;circuit low;-;high;tra
 GM;P183B;Transmission internal mode switch 2 signal %1;D1;circuit high;-;high;transmission;trans_sensor;single;GM-13OBDG06
 GM;P183C;Transmission internal mode switch 2 signal %1;D2;circuit low;-;high;transmission;trans_sensor;single;GM-18OBDG01
 GM;P183D;Transmission internal mode switch 2 signal %1;D2;circuit high;-;high;transmission;trans_sensor;single;GM-13OBDG06
-GM;P183E;Transmission internal mode switch reports an invalid position;;;-;high;transmission;trans_sensor;single;GM-13OBDG06
+GM;P183E;Transmission internal mode switch 2 reports an invalid position;;;-;high;transmission;trans_sensor;single;GM-13OBDG06
 GM;P183F;Transmission internal mode switch 1 and 2 do not agree;;;-;high;transmission;trans_sensor;single;GM-18OBDG01
 GM;P1840;Transmission internal mode switch signal %1;S;circuit low;-;high;transmission;trans_sensor;single;GM-16OBDG02,GM-19OBDG02
 GM;P1841;Transmission internal mode switch signal %1;S;circuit high;-;high;transmission;trans_sensor;single;GM-16OBDG02,GM-19OBDG02
@@ -4616,9 +4616,9 @@ SAAB;P1301;Misfire endangers the catalyst;;;-;critical;ignition;;single;GM-2006F
 SAAB;P1302;Misfire endangers the catalyst;;;-;critical;ignition;;single;GM-2006FILE7
 SAAB;P1303;Misfire endangers the catalyst;;;-;critical;ignition;;single;GM-2006FILE7
 SAAB;P1304;Misfire endangers the catalyst;;;-;critical;ignition;;single;GM-2006FILE7
-SAAB;P1312;Combustion detection (ion current);;no signal;-;medium;ignition;coil;single;GM-2006FILE7
+SAAB;P1312;Combustion detection signal (ion current), cylinders %1 and %2;1|2;no signal;-;medium;ignition;coil;single;GM-2006FILE7
 SAAB;P1315;Combustion detection (ion current);;fault;-;medium;ignition;coil;single;GM-2006FILE18
-SAAB;P1334;Knock signal;;no signal;-;medium;ignition;;single;GM-2006FILE7
+SAAB;P1334;Combustion detection signal (ion current), cylinders %1 and %2;3|4;no signal;-;medium;ignition;coil;single;GM-2006FILE7
 SAAB;P1340;Crankshaft/camshaft loss of synchronization;;;-;high;engine;crank;single;GM-2006FILE18
 SAAB;P1341;Combustion detection (ion current) cylinder %1;1;no signal;-;medium;ignition;coil;single;GM-2006FILE18
 SAAB;P1342;Combustion detection (ion current) cylinder %1;2;no signal;-;medium;ignition;coil;single;GM-2006FILE18
@@ -4667,9 +4667,9 @@ SAAB;P1610;Engine control module;;internal fault;-;high;engine;ecu_internal;sing
 SAAB;P1611;Throttle actuator %1 control motor current;A;too high;-;high;throttle;ecu_internal;single;GM-2006FILE7
 SAAB;P1613;Engine control module;;internal fault;-;high;engine;ecu_internal;single;GM-2006FILE7
 SAAB;P1621;Engine control module;;internal fault;-;high;engine;ecu_internal;single;GM-2006FILE7
-SAAB;P1622;Instrument cluster display;;Lost communication;:;medium;network;invalid_data;single;GM-2006FILE7
-SAAB;P1623;Transmission control module;;Invalid data received;:;medium;network;invalid_data;single;GM-2006FILE7
-SAAB;P1625;ABS control module;;Invalid data received;:;medium;network;invalid_data;single;GM-2006FILE7
+SAAB;P1622;Instrument cluster display;;Lost communication;:;medium;network;lost_comm;single;GM-2006FILE7
+SAAB;P1623;Transmission control module;;Lost communication;:;medium;network;lost_comm;single;GM-2006FILE7
+SAAB;P1625;ABS control module;;Lost communication;:;medium;network;lost_comm;single;GM-2006FILE7
 SAAB;P1631;Barometric pressure sensor;;implausible signal;-;medium;intake;;single;GM-2006FILE7
 SAAB;P1632;Barometric pressure sensor;;circuit low;-;medium;intake;;single;GM-2006FILE7
 SAAB;P1633;Barometric pressure sensor;;circuit high;-;medium;intake;;single;GM-2006FILE7

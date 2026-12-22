@@ -130,5 +130,15 @@
  "c3590": "ainsi sur les Tundra et Sequoia 2012 à 2015 et la Camry 2018 ; sur les Chevrolet Prizm et Pontiac Vibe (technique Toyota), il signifie module de régulation du cliquetis",
  "c3591": "ainsi sur les hybrides Toyota à partir de 2016 et Lexus à partir de 2018 ; sur la Prius 2010 à 2014 et la Prius v 2012 à 2014, il signifie un défaut du module de puissance de l'onduleur",
  "c3592": "ainsi dans l'aide à la conduite de l'Ariya ; dans le calculateur radar (capteur de distance) de l'Infiniti QX60 2023 à 2025, il se rapporte à l'ABS",
- "c3593": "ainsi dans les documents OBD de GM ; sur les Chevrolet Prizm et Pontiac Vibe (technique Toyota), il signifie capteur du papillon secondaire"
+ "c3593": "ainsi dans les documents OBD de GM ; sur les Chevrolet Prizm et Pontiac Vibe (technique Toyota), il signifie capteur du papillon secondaire",
+ "c3594": "Signal de détection de combustion (courant d'ionisation), cylindres %1 et %2",
+ "c3595": "Le contacteur interne de position de boîte 2 signale une position non valide",
+ "c3596": "Défaut d'isolement du système haute tension, zone de la transmission",
+ "c3597": "Témoin d'airbag passager activé/désactivé",
+ "c3598": "Système d'antidémarrage hors circuit d'antenne",
+ "c3599": "Servomoteur Valvetronic %1, phase %2",
+ "c3600": "Ligne de coupure haute tension vers l'EME, l'électronique de charge et la batterie auxiliaire",
+ "c3601": "Ligne de coupure haute tension vers le REME et la gestion de la batterie",
+ "c3602": "erreur lors de la coupure, signalée au démarrage",
+ "c3603": "Commande de la boîte de vitesses (adresse PSA)"
 }

@@ -658,5 +658,55 @@
   "id": "c3593",
   "de": "so in den OBD-Unterlagen von GM, bei Chevrolet Prizm und Pontiac Vibe (Toyota-Technik) dagegen Sensor der zweiten Drosselklappe",
   "en": "so in GM's OBD documents, on the Chevrolet Prizm and Pontiac Vibe (Toyota engineering) it means sub throttle position sensor"
+ },
+ {
+  "id": "c3594",
+  "de": "Signal der Verbrennungserkennung (Ionenstrom), Zylinder %1 und %2",
+  "en": "Combustion detection signal (ion current), cylinders %1 and %2"
+ },
+ {
+  "id": "c3595",
+  "de": "Interner Wählbereichsschalter 2 im Getriebe meldet ungültige Stellung",
+  "en": "Transmission internal mode switch 2 reports an invalid position"
+ },
+ {
+  "id": "c3596",
+  "de": "Isolationsfehler im Hochvoltsystem, Bereich Getriebe",
+  "en": "High voltage system isolation fault in the transaxle area"
+ },
+ {
+  "id": "c3597",
+  "de": "Kontrollleuchte Beifahrerairbag ein/aus",
+  "en": "Passenger airbag on/off indicator lamp"
+ },
+ {
+  "id": "c3598",
+  "de": "Wegfahrsperre ohne Antennenkreis",
+  "en": "Immobiliser system except the antenna circuit"
+ },
+ {
+  "id": "c3599",
+  "de": "Valvetronic-Stellmotor %1, Phase %2",
+  "en": "Valvetronic servomotor %1, phase %2"
+ },
+ {
+  "id": "c3600",
+  "de": "Hochvolt-Abschaltleitung zu EME, Ladeelektronik und Zusatzbatterie",
+  "en": "High voltage switch-off line to the EME, charging electronics and auxiliary battery"
+ },
+ {
+  "id": "c3601",
+  "de": "Hochvolt-Abschaltleitung zu REME und Batteriemanagement",
+  "en": "High voltage switch-off line to the REME and battery management"
+ },
+ {
+  "id": "c3602",
+  "de": "Fehler beim Abschalten, gemeldet beim Start",
+  "en": "error when switching off, reported when starting up"
+ },
+ {
+  "id": "c3603",
+  "de": "Getriebesteuerung (PSA-Adresse)",
+  "en": "Transmission control (PSA address)"
  }
 ]

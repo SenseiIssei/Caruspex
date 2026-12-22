@@ -130,5 +130,15 @@
  "c3590": "così su Tundra e Sequoia dal 2012 al 2015 e Camry 2018; su Chevrolet Prizm e Pontiac Vibe (tecnica Toyota) significa modulo di controllo della detonazione",
  "c3591": "così sulle ibride Toyota dal 2016 e Lexus dal 2018; sulla Prius dal 2010 al 2014 e sulla Prius v dal 2012 al 2014 significa un guasto nel modulo di potenza dell'inverter",
  "c3592": "così nell'assistenza alla guida della Ariya; nella centralina radar (sensore di distanza) della Infiniti QX60 dal 2023 al 2025 si riferisce all'ABS",
- "c3593": "così nei documenti OBD di GM; su Chevrolet Prizm e Pontiac Vibe (tecnica Toyota) significa sensore della farfalla secondaria"
+ "c3593": "così nei documenti OBD di GM; su Chevrolet Prizm e Pontiac Vibe (tecnica Toyota) significa sensore della farfalla secondaria",
+ "c3594": "Segnale di rilevamento combustione (corrente di ionizzazione), cilindri %1 e %2",
+ "c3595": "L'interruttore interno 2 posizione selettore del cambio segnala una posizione non valida",
+ "c3596": "Guasto di isolamento del sistema ad alta tensione, zona del cambio",
+ "c3597": "Spia airbag passeggero attivato/disattivato",
+ "c3598": "Sistema immobilizzatore escluso il circuito dell'antenna",
+ "c3599": "Servomotore Valvetronic %1, fase %2",
+ "c3600": "Linea di disattivazione alta tensione verso EME, elettronica di ricarica e batteria ausiliaria",
+ "c3601": "Linea di disattivazione alta tensione verso REME e gestione della batteria",
+ "c3602": "errore durante la disattivazione, segnalato all'avvio",
+ "c3603": "Comando del cambio (indirizzo PSA)"
 }

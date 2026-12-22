@@ -123,6 +123,16 @@ Some makers use one number for different faults, depending on the car or on the 
 
 Read again on the way: Jaguar/Land Rover B14AD is the touch screen, as its bulletin (10142161) says, and Hyundai C1604 is filed under the chassis, not under the steering. None of this was tested on a car.
 
+### What the fourth round of the brand checks corrected
+
+Every row was read again against its bulletin or document. No code is new here.
+
+- Wrong meaning: BMW 2223A8 is an internal fault of the inverter (10138397); that the engine cannot be restarted is only the message in the instrument cluster. Saab P1334 is the ion current signal of cylinders 3 and 4 and not the knock signal, P1312 that of cylinders 1 and 2, and P1623 and P1625 are missing messages, not wrong data. GM P183E is switch 2 of the gear range in twelve of GM's documents.
+- More exact: BMW 135B10 to 135B12 (servomotor 2), 930BE3 and 930BE8 (two different lines), B7F6AA (reported when starting up), 21A504 (stored in the EGS); Subaru P1C7E, C1249, B1572 and B1661.
+- Filed in the right area, which decides the help text and the place on the car: Chrysler P1C70, P1C56 and P112C, Nissan P1441, P1B01 and P1B68.
+- German words: AGR instead of EGR, Verbrennungsaussetzer instead of Zündaussetzer, one word for the seat occupancy mat.
+- Control units with the same name in one family carry their address in the lists. At PSA 7E1 is no longer called Toyota technology: Peugeot 208, 2008, 3008, 308, 508 and 5008 answer there too.
+
 ### What the eighth import brought and corrected
 
 Material of the second round of the checks per make, each point read again against its source before it went in.

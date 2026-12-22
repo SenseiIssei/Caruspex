@@ -68,9 +68,9 @@
 135608;DME;Valvetronic;;no movement detected;-;medium;timing;;confirmed;10143576,10147110
 135808;;Position sensors of Valvetronic servomotor %1;1;implausible signal;-;medium;timing;;single;10147003
 135A08;;Position sensors of Valvetronic servomotor %1;1;short circuit or open;-;medium;timing;;single;10147003
-135B10;DME;Valvetronic control, phase %1;U;open;-;medium;timing;;confirmed;10147003,10147595
-135B11;DME;Valvetronic control, phase %1;V;open;-;medium;timing;;confirmed;10147003,10147595
-135B12;DME;Valvetronic control, phase %1;W;open;-;medium;timing;;confirmed;10147003,10147595
+135B10;DME;Valvetronic servomotor %1, phase %2;2|U;open;-;medium;timing;;confirmed;10147003,10147595
+135B11;DME;Valvetronic servomotor %1, phase %2;2|V;open;-;medium;timing;;confirmed;10147003,10147595
+135B12;DME;Valvetronic servomotor %1, phase %2;2|W;open;-;medium;timing;;confirmed;10147003,10147595
 136408;;Position sensors of Valvetronic servomotor %1;2;short circuit or open;-;medium;timing;;single;10147003
 136608;;Position sensors of Valvetronic servomotor %1;2;implausible signal;-;medium;timing;;single;10147003
 140001;DME;Misfire in several cylinders;;injection switched off;-;high;ignition;misfire;confirmed;10147003,10148055
@@ -132,7 +132,7 @@
 20BA20;DME;Clutch switch;;no signal;-;low;transmission;;single;10151046
 20E120;DME;Crankcase ventilation hose;;not connected or defective;-;medium;intake;;single;10145285
 213901;DME;Power management: electrical consumers reduced or switched off;;;-;low;charging;battery_low;confirmed;10147083,10147258,10147618,10148120
-21A504;;Separating clutch;;stuck open;-;high;hybrid;;single;10149573
+21A504;EGS;Separating clutch;;stuck open;-;high;hybrid;;single;10149573
 21A50A;;Pinion starter;;repeated timeout;-;medium;engine;;single;10149573
 21A511;DME;Pinion starter;;timeout;-;medium;engine;;single;10149573
 21B209;DME;Belt of the 48 volt starter generator;;torn;-;high;charging;;single;10224197
@@ -162,7 +162,7 @@
 21F2A9;SME;Request to open the high voltage contactors;;timeout;-;high;hybrid;;single;10151182
 2202ED;EME;Ventilation flap of the brake booster;;blocked;-;high;brakes;;single;10149582
 222321;EME;Inverter current sensor, phase %1;U;too high;-;high;hybrid;hybrid_system;confirmed;10147710,10147815
-2223A8;EME;Engine cannot be restarted;;;-;high;hybrid;;single;10138397
+2223A8;EME;Inverter in the electric machine electronics;;internal fault;-;high;hybrid;hybrid_system;single;10138397
 222626;EME;Electric machine electronics: internal fault, active short circuit requested;;;-;high;hybrid;hybrid_system;single;10148092
 22262F;EME;12 volt supply: fault triggers an active short circuit of the electric machine;;;-;high;hybrid;hybrid_system;single;10148092
 222632;EME;Inverter in the electric machine electronics;;internal fault;-;high;hybrid;hybrid_system;single;10148092
@@ -362,8 +362,8 @@
 930A1C;ACSM;Passenger seat occupant detection;;transmission fault, moisture;-;high;airbag;airbag;confirmed;10146769,10149548,11018552
 930A60;;Passenger seat occupant detection;;fault;-;high;airbag;airbag;single;10055300
 930AB3;;Lamp for the switched-off passenger airbag;;short to battery;-;high;airbag;airbag;single;10149315
-930BE3;;Airbag line that switches off the high voltage system;;resistance too high;-;high;airbag;airbag;single;10147688
-930BE8;;Airbag line that switches off the high voltage system;;resistance too high;-;high;airbag;airbag;single;10151024
+930BE3;;High voltage switch-off line to the EME, charging electronics and auxiliary battery;;resistance too high;-;high;airbag;airbag;single;10147688
+930BE8;;High voltage switch-off line to the REME and battery management;;resistance too high;-;high;airbag;airbag;single;10151024
 930D76;;Restraint system rear;;limited function;-;high;airbag;airbag;single;11015841
 930D86;;Restraint system driver side;;limited function;-;high;airbag;airbag;confirmed;11006734,11014039
 930D87;;Restraint system passenger side;;limited function;-;high;airbag;airbag;single;11014039
@@ -371,7 +371,7 @@ B7F33C;ATM;Telematic control module;;internal fault;-;low;network;ecu_internal;s
 B7F348;ATM;Telematic control module;;set up over the air without a signature;-;low;network;;single;10151029
 B7F67E;KOMBI;Instrument cluster main board restarted;;;-;low;body;;single;10149541
 B7F689;;Display lighting and graphics board of the instrument cluster;;switched off;-;low;body;;single;10147831
-B7F6AA;;Instrument cluster display;;error when switching off;-;low;body;;single;10149308
+B7F6AA;;Instrument cluster display;;error when switching off, reported when starting up;-;low;body;;single;10149308
 B7F6B4;;Instrument cluster display;;error when switching off;-;low;body;;single;10149308
 B7F6E3;;Head up display;;Lost communication;:;low;network;lost_comm;single;10135041
 B7F87A;NBT;Head unit;;component protection active;-;low;body;;single;10146964

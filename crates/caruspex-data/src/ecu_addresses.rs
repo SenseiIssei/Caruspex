@@ -169,6 +169,21 @@ fn rows(family: &str, named_only_too: bool) -> Vec<EcuDefinition> {
         .collect();
     // Stable, so that two units of the same kind keep their CSV order.
     out.sort_by_key(|d| d.kind);
+    // Two units with the same name (an older and a newer address of the
+    // brakes, say) carry their address, or a list of both says nothing.
+    let mut names: Vec<String> = out.iter().map(|d| d.name.clone()).collect();
+    names.sort_unstable();
+    for unit in &mut out {
+        let from = names.partition_point(|n| *n < unit.name);
+        if names.get(from + 1) == Some(&unit.name) {
+            let id = if unit.extended_address >= 0 {
+                format!("{:02X}", unit.extended_address)
+            } else {
+                format!("{:X}", unit.request)
+            };
+            unit.name = format!("{} ({id})", unit.name);
+        }
+    }
     out
 }
 
@@ -741,6 +756,27 @@ mod tests {
         }
         assert!(requests.contains(&0x700));
         assert!(requests.contains(&0x7F7));
+    }
+
+    #[test]
+    fn units_of_one_name_carry_their_address() {
+        let _lang = english();
+        for family in &ecu_families() {
+            let mut names: Vec<String> = ecu_names(family).into_iter().map(|e| e.name).collect();
+            let all = names.len();
+            names.sort();
+            names.dedup();
+            assert_eq!(names.len(), all, "{family}");
+        }
+        let toyota = ecu_names("TOYOTA");
+        assert!(toyota.iter().any(|e| e.name == "Engine control"));
+        assert!(
+            toyota
+                .iter()
+                .filter(|e| e.name.starts_with("Brakes and ABS ("))
+                .count()
+                > 1
+        );
     }
 
     #[test]

@@ -130,5 +130,15 @@
  "c3590": "tak u Tundry a Sequoie 2012 až 2015 a Camry 2018; u Chevroletu Prizm a Pontiacu Vibe (technika Toyota) znamená modul regulace klepání",
  "c3591": "tak u hybridů Toyota od roku 2016 a Lexus od roku 2018; u Priusu 2010 až 2014 a Priusu v 2012 až 2014 znamená závadu výkonového modulu měniče",
  "c3592": "tak v asistenčních systémech Ariye; v řídicí jednotce radaru (snímači vzdálenosti) Infiniti QX60 2023 až 2025 se týká ABS",
- "c3593": "tak v dokumentech OBD od GM; u Chevroletu Prizm a Pontiacu Vibe (technika Toyota) znamená snímač druhé škrticí klapky"
+ "c3593": "tak v dokumentech OBD od GM; u Chevroletu Prizm a Pontiacu Vibe (technika Toyota) znamená snímač druhé škrticí klapky",
+ "c3594": "Signál detekce spalování (iontový proud), válce %1 a %2",
+ "c3595": "Vnitřní spínač polohy voliče 2 v převodovce hlásí neplatnou polohu",
+ "c3596": "Porucha izolace ve vysokonapěťovém systému, oblast převodovky",
+ "c3597": "Kontrolka airbagu spolujezdce zapnuto/vypnuto",
+ "c3598": "Imobilizér kromě obvodu antény",
+ "c3599": "Servomotor Valvetronic %1, fáze %2",
+ "c3600": "Vypínací vedení vysokého napětí k EME, nabíjecí elektronice a přídavné baterii",
+ "c3601": "Vypínací vedení vysokého napětí k REME a správě baterie",
+ "c3602": "chyba při vypínání, hlášená při spuštění",
+ "c3603": "Řízení převodovky (adresa PSA)"
 }
