@@ -395,7 +395,7 @@
   .titlebar { gap: 4px; padding-inline-start: 6px; }
   .titlebar .logo-mark { display: none; }
   /* As wide as the log button on the other side, so the state is centred. */
-  .titlebar-centre { padding-inline-start: 44px; }
+  :root.android .titlebar-centre { padding-inline-start: 44px; }
   .titlebar .capsule { padding: 4px 10px; gap: 6px; }
   .titlebar .capsule-text { max-width: 42vw; }
   .update-button { padding: 0 10px; }
