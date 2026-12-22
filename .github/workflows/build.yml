@@ -545,6 +545,20 @@ jobs:
             exit 1
           fi
 
+      # Temporary: the Xcode project, made once on a Mac.
+      - name: Xcode project
+        if: always()
+        run: |
+          npm --prefix app ci
+          cd app
+          npx tauri ios init --ci
+          tar -czf "$RUNNER_TEMP/apple.tgz" -C src-tauri/gen apple
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: gen-apple
+          path: ${{ runner.temp }}/apple.tgz
+
   # Attaches the signed APK to the release the release job made.
   android-release:
     name: Android release
