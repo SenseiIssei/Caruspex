@@ -493,9 +493,23 @@ fn wrong_scalings_of_obdb_are_corrected() {
     assert!(!asks("Fiat-500X", "18DA10F1", "222005") && !asks("FIAT-500X", "18DA10F1", "222005"));
     assert!(!asks("Ram-1500", "7E0", "22A0A3") && asks("Ram-2500", "7E0", "22A0A3"));
     assert!(!asks("BYD-Sealion-6", "7E0", "220107") && asks("BYD-Sealion-6", "7E0", "22010F"));
-    assert!(!asks("MG-MG3", "7DF", "22B061") && asks("MG-MG4", "7DF", "22B061"));
+    // The engine unit of the MG3 answers the same request, the battery counts.
+    let battery_health = |repo: &str| {
+        obdb_packs()
+            .iter()
+            .filter(|p| p.repo == repo)
+            .flat_map(|p| obdb_pack_pids(&p.id))
+            .any(|p| p.request == "22B061" && p.response == "7ED")
+    };
+    assert!(!battery_health("MG-MG3") && battery_health("MG-MG4"));
 
-    assert!(!asks("Mitsubishi-ASX", "7E1", "2102") && asks("Mitsubishi-ASX", "7E1", "2103"));
+    // The oil temperature goes, the other values of the same answer stay.
+    let oil = |repo: &str| {
+        let name = "Transmission fluid temperature";
+        named_value(repo, "2102", name, "0000000000000000000000")
+    };
+    assert!(oil("Mitsubishi-ASX").is_none() && oil("Mitsubishi-Triton").is_some());
+    assert!(asks("Mitsubishi-ASX", "7E1", "2102") && asks("Mitsubishi-ASX", "7E1", "2103"));
     // OBDb calls the maker Haval, the catalog Great Wall.
     assert!(!obdb_packs_for("Great Wall", "Haval Jolion", 2023).is_empty());
 
