@@ -75,20 +75,6 @@ jobs:
             exit 1
           fi
 
-      # Temporary: the Xcode project again from project.yml, with the texts,
-      # the privacy manifest and the one icon.
-      - name: Xcode project
-        working-directory: app/src-tauri/gen/apple
-        run: |
-          mkdir -p Externals assets
-          brew install --quiet xcodegen
-          xcodegen generate
-          tar -czf "$RUNNER_TEMP/xcodeproj.tgz" caruspex-app.xcodeproj caruspex-app_iOS/Info.plist
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: xcodeproj
-          path: ${{ runner.temp }}/xcodeproj.tgz
-
       - name: Interface packages
         run: npm --prefix app ci
 
@@ -96,24 +82,22 @@ jobs:
         id: app
         run: |
           version=$(sed -n '/^\[workspace.package\]/,/^\[/s/^version = "\([0-9.]*\)"/\1/p' Cargo.toml)
-          IFS=. read -r major minor patch <<< "$version"
-          # The same number as versionCode on Android, it has to rise.
-          code=$((major * 1000000 + minor * 1000 + patch))
           apple=app/src-tauri/gen/apple
-          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $version" -c "Set :CFBundleVersion $code" "$apple/caruspex-app_iOS/Info.plist"
           # Xcode links a static library. In Cargo.toml it would make every
           # desktop build write a few hundred megabytes nobody uses.
           sed -i '' 's/^crate-type = .*/crate-type = ["staticlib", "rlib"]/' app/src-tauri/Cargo.toml
           grep -q '"staticlib"' app/src-tauri/Cargo.toml
           # Git keeps no empty folders, the project names both.
           mkdir -p "$apple/Externals" "$apple/assets"
-          (cd app && npx tauri ios build --ci --target aarch64-sim)
+          # Without the version Tauri writes 1.0.0, it does not look into
+          # Cargo.toml here. Both numbers in Info.plist come from it.
+          (cd app && npx tauri ios build --ci --target aarch64-sim --config "{\"version\": \"$version\"}")
           app=$(find "$apple/build" -name '*.app' -type d | head -n 1)
           test -n "$app" || { echo "::error::No app was built." >&2; exit 1; }
           echo "path=$app" >> "$GITHUB_OUTPUT"
           du -sh "$app"
           have="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Info.plist") $(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$app/Info.plist")"
-          [ "$have" = "$version $code" ] || { echo "::error::The app carries $have instead of $version $code." >&2; exit 1; }
+          [ "$have" = "$version $version" ] || { echo "::error::The app carries $have instead of $version." >&2; exit 1; }
           # iOS ends an app without these texts at the first question.
           for key in NSBluetoothAlwaysUsageDescription NSLocalNetworkUsageDescription; do
             /usr/libexec/PlistBuddy -c "Print :$key" "$app/Info.plist"
