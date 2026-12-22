@@ -131,7 +131,7 @@ export function useXrayUnits({
 
   // --- Faults and their zones -----------------------------------------------------------
   const [zoneFindings, setZoneFindings] = useState<ZoneFinding[]>([]);
-  const brand = useSession((s) => s.identity?.brand ?? "");
+  const brand = useSession((s) => s.identity?.codeBrand ?? "");
   const codes = useMemo(() => {
     const set = new Set<string>(faults.map((f) => f.code));
     for (const r of udsEcus) for (const d of r.dtcs) set.add(d.code);

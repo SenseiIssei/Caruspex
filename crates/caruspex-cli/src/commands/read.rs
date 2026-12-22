@@ -40,7 +40,7 @@ pub fn read(elm: &mut Elm327, as_json: bool) -> i32 {
         }
         json.field("brand", &vin.brand);
         json_status(&mut json, &status);
-        json_faults(&mut json, &faults, &vin.brand);
+        json_faults(&mut json, &faults, &vin.code_brand);
         if !err.is_empty() {
             json.field("error", &err);
         }
@@ -113,7 +113,7 @@ pub fn read(elm: &mut Elm327, as_json: bool) -> i32 {
                 f.kind,
                 if f.ecu.is_empty() { "" } else { " " },
                 f.ecu,
-                fault_text(&f.code, &vin.brand)
+                fault_text(&f.code, &vin.code_brand)
             ));
         }
     }

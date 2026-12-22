@@ -1,6 +1,6 @@
 //! The UDS fault memory of a list of control units.
 
-use caruspex_data::dtc::{brand_family, brand_family_label, code_brand, lookup_dtc};
+use caruspex_data::dtc::{brand_family, brand_family_label, brand_for_codes, lookup_dtc};
 use caruspex_data::ecu_addresses::{
     EcuDefinition, EcuKind, alarm_notice, ecu_definitions, ecu_from_ids, ecu_names,
     is_partial_list, leave_out_alarm_units,
@@ -408,7 +408,7 @@ fn default_scan(vin: &str) -> DefaultScan {
         String::new()
     } else {
         let info = decode_vin(vin, 0);
-        brand_family(&code_brand(&info.brand, &info.brand_candidates))
+        brand_family(brand_for_codes(&info.brand, &info.brand_candidates))
     };
     let mut list = ecu_definitions(&family);
     let by_brand = !list.is_empty();
@@ -523,6 +523,10 @@ mod tests {
         // tests in this binary switch at the same time.
         assert_eq!(addresses(&golf.list), addresses(&ecu_definitions("VAG")));
         assert!(golf.left_out.is_empty());
+        // VF1 stands for Renault, Dacia and Alpine, which share one list.
+        let renault = default_scan("VF1RFA00012345678");
+        assert_eq!(renault.family, "RENAULT");
+        assert!(renault.by_brand);
         let unknown = default_scan("");
         assert!(!unknown.by_brand && unknown.left_out.is_empty());
         assert_eq!(addresses(&unknown.list), addresses(&default_uds_list()));

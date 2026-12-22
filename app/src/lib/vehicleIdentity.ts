@@ -27,6 +27,9 @@ export interface IdentifiedVehicle {
   title: string;
   subtitle: string;
   brand: string;
+  // The brand to look codes and control units up with. Also known when the
+  // brand itself is open, but all it can be belong to one family.
+  codeBrand: string;
   year: number;
   confidence: number;
   body: BodyStyle;
@@ -53,7 +56,7 @@ export function bodyStyleFor(type: BodyType): BodyStyle {
 }
 
 function empty(): IdentifiedVehicle {
-  return { known: false, title: "", subtitle: "", brand: "", year: 0, confidence: 0, body: BodyStyles.Hatchback, generation: null, socketHint: "" };
+  return { known: false, title: "", subtitle: "", brand: "", codeBrand: "", year: 0, confidence: 0, body: BodyStyles.Hatchback, generation: null, socketHint: "" };
 }
 
 // The same for a generation picked by hand.
@@ -74,6 +77,7 @@ export async function identifyGeneration(g: VehicleGenerationInfo, year: number)
     title: g.displayName,
     subtitle: parts.join(" · "),
     brand: g.brand,
+    codeBrand: g.brand,
     year,
     confidence: 100,
     body: bodyStyleFor(g.body),
@@ -118,7 +122,7 @@ export async function identifyVin(vinText: string): Promise<IdentifiedVehicle> {
       if (year > 0) parts.push(t(V, "Baujahr etwa %1", year));
       if (info?.country) parts.push(info.country);
       parts.push(t(V, "Modell nicht eindeutig"));
-      return { ...v, known: true, brand, title, year, subtitle: parts.join(" · ") };
+      return { ...v, known: true, brand, codeBrand: brand || info?.codeBrand || "", title, year, subtitle: parts.join(" · ") };
     }
   } catch {
     // Lookups unavailable: fall through to "unknown".

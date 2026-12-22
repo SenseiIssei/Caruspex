@@ -222,6 +222,8 @@ pub fn collect(obd: &mut Obd2, seconds: i32, progress: &dyn Fn(&str)) -> ReportD
     let info = &vin.info;
     let vehicle_name = match vin.matched.generation {
         Some(g) => catalog::display_name(g),
+        // A maker code of several brands (GM) names them all, as in the app.
+        None if vin.brand.is_empty() => info.brand_candidates.join(" / "),
         None => vin.brand.clone(),
     };
     let year = if info.model_year > 0 {
@@ -281,7 +283,7 @@ pub fn collect(obd: &mut Obd2, seconds: i32, progress: &dyn Fn(&str)) -> ReportD
         faults: faults
             .iter()
             .map(|f| {
-                let info = lookup_dtc(&f.code, &vin.brand);
+                let info = lookup_dtc(&f.code, &vin.code_brand);
                 // A meaning that only one source defines says so.
                 let text = match info.source_note() {
                     "" => info.text.clone(),
@@ -292,7 +294,7 @@ pub fn collect(obd: &mut Obd2, seconds: i32, progress: &dyn Fn(&str)) -> ReportD
                     kind: f.kind.clone(),
                     text,
                     severity: info.severity,
-                    zone: locate_dtc(&f.code, &vin.brand).name,
+                    zone: locate_dtc(&f.code, &vin.code_brand).name,
                     ecu: f.ecu.clone(),
                 }
             })

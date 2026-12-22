@@ -30,7 +30,7 @@ SPOT = ["Unknown", "DashLeftOfColumn", "DashRightOfColumn", "AbovePedals", "Belo
 BUS = ["KLine", "Can", "Pwm", "Vpw", "Mixed"]
 POWERTRAIN = {"PT_PETROL": 1, "PT_DIESEL": 2, "PT_HYBRID": 4, "PT_PLUG_IN": 8, "PT_ELECTRIC": 16, "PT_GAS": 32}
 YEAR_RULE = {"STD": 0, "UNK": 1, "NO_YEAR": 2}
-CODE_RULE = {"NO_CODE": 0, "VAG": 1, "MB": 2, "POR": 3, "TESLA": 4}
+CODE_RULE = {"NO_CODE": 0, "VAG": 1, "MB": 2, "POR": 3, "TESLA": 4, "JLR": 5}
 SEVERITY = ["Info", "Low", "Medium", "High", "Critical"]
 SYSTEM = ["Unknown", "FuelAir", "AirIntake", "Throttle", "Ignition", "ValveTiming", "Injection", "Turbo", "Cooling",
           "Lubrication", "Exhaust", "Egr", "Evap", "DieselAftertreatment", "Charging", "EngineControl",

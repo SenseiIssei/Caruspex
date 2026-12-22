@@ -1,0 +1,4 @@
+{
+ "tesla-plug-1": "Untuk menyimak bus CAN dipakai kabel adaptor di bagian belakang konsol tengah, datanya tidak terstandar. Konektor diagnosis milik Tesla di ruang kaki pengemudi memakai Ethernet, juga yang 16 pin pada mobil yang lebih baru.",
+ "tesla-plug-2": "Soket 16 pin di ruang kaki pengemudi memakai Ethernet, bukan OBD-II, datanya tidak terstandar."
+}

@@ -35,7 +35,7 @@ export default function DashboardPage() {
   const haveRead = useSession((s) => s.haveFaults);
   const status = useSession((s) => s.status);
   const pro = useProMode();
-  const brand = identity?.brand ?? "";
+  const brand = identity?.codeBrand ?? "";
   // "Teilen": the summary as a QR code.
   const [sharing, setSharing] = useState(false);
   // --page share: the start page with the QR code open.

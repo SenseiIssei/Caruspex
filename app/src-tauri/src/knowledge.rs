@@ -626,7 +626,7 @@ fn vin_info(v: &VinInfo) -> Value {
         "manufacturer": v.manufacturer,
         "brand": v.brand,
         "brandCandidates": v.brand_candidates,
-        "codeBrand": caruspex_data::dtc::code_brand(&v.brand, &v.brand_candidates),
+        "codeBrand": caruspex_data::dtc::brand_for_codes(&v.brand, &v.brand_candidates),
         "country": v.country,
         "region": v.region,
         "northAmerica": v.north_america,

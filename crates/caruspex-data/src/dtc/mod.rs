@@ -672,27 +672,6 @@ fn without_failure_byte(code: &str) -> Option<String> {
         .then(|| head.to_string())
 }
 
-/// The brand to look codes up with. The VIN's brand where it names one;
-/// where its maker code stands for several brands that all use the same
-/// codes (Chevrolet, GMC, Buick and Cadillac), the key of their family.
-/// Empty when the brands belong to different families or none.
-pub fn code_brand(brand: &str, candidates: &[String]) -> String {
-    if !brand.is_empty() {
-        return brand.to_string();
-    }
-    let mut key: Option<&'static str> = None;
-    for candidate in candidates {
-        let Some(family) = family_for_brand(candidate) else {
-            return String::new();
-        };
-        match key {
-            Some(k) if k != family.key => return String::new(),
-            _ => key = Some(family.key),
-        }
-    }
-    key.unwrap_or_default().to_string()
-}
-
 /// Brand family key for a brand name ("Skoda" -> "VAG", "Lexus" ->
 /// "TOYOTA"), empty if the brand belongs to no known family. Case, spaces,
 /// hyphens and accents do not matter.
@@ -704,6 +683,25 @@ pub fn brand_family(brand: &str) -> String {
     family_for_brand(brand)
         .map(|f| f.key.to_string())
         .unwrap_or_default()
+}
+
+/// The brand whose code texts and control units fit a VIN. Some maker codes
+/// stand for several brands (VF1: Renault, Dacia or Alpine), so the brand
+/// stays open, but when all of them belong to one family the first one finds
+/// the same tables as the others would. Empty when they do not.
+pub fn brand_for_codes<'a>(brand: &'a str, candidates: &'a [String]) -> &'a str {
+    if !brand.is_empty() {
+        return brand;
+    }
+    let Some(first) = candidates.first() else {
+        return "";
+    };
+    let family = brand_family(first);
+    if !family.is_empty() && candidates.iter().all(|c| brand_family(c) == family) {
+        first
+    } else {
+        ""
+    }
 }
 
 /// Display label of a family key, for example "Hyundai/Kia". Empty for an

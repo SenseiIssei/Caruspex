@@ -62,7 +62,7 @@ const PtGas = 32;
 
 // Vin.h VinYearRule and VinModelCodeRule.
 const YearRule = { Standard: 0, Unknown: 1, None: 2 } as const;
-const CodeRule = { None: 0, Vag78: 1, Mercedes456: 2, Porsche78: 3, Tesla4: 4 } as const;
+const CodeRule = { None: 0, Vag78: 1, Mercedes456: 2, Porsche78: 3, Tesla4: 4, LandRover4: 5 } as const;
 
 // --- Loading -------------------------------------------------------------------------------
 
@@ -729,8 +729,6 @@ function decodeVin(data: CatalogData, input: string, currentYearArg = 0): VinInf
     info.manufacturer = wmi[1];
     info.brandCandidates = wmi[2].split("|").filter(Boolean);
     if (info.brandCandidates.length === 1) info.brand = info.brandCandidates[0]!;
-    // The demo looks codes up without the brand: no family for several brands.
-    info.codeBrand = info.brand;
     if (wmi[5]) info.country = L(wmi[5][0], wmi[5][1]);
   } else if (vin.length >= 3) {
     info.notes.push(L("Der Hersteller ist in der Tabelle nicht verzeichnet.", "The manufacturer is not in the table."));
@@ -771,6 +769,9 @@ function decodeVin(data: CatalogData, input: string, currentYearArg = 0): VinInf
         break;
       case CodeRule.Tesla4:
         info.modelCode = vin.slice(3, 4);
+        break;
+      case CodeRule.LandRover4:
+        if (vin[3] !== "L") info.modelCode = vin.slice(3, 4);
         break;
       case CodeRule.Mercedes456:
         // European layout: three digits of the model series. North American
@@ -965,7 +966,16 @@ export const knowledgeHandlers: PartialHandlers = {
       protocolOrder: g[11],
     };
   },
-  decode_vin: async ({ vin }) => decodeVin(await loadCatalog(), vin),
+  decode_vin: async ({ vin }) => {
+    const info = decodeVin(await loadCatalog(), vin);
+    // brand_for_codes in crates/caruspex-data/src/dtc/mod.rs.
+    const family = (families: FamilyRecord[], brand: string) =>
+      families.find((f) => f[3].split("|").includes(fold(brand).replace(/[^a-z0-9]/g, "")))?.[0];
+    const families = await loadFamilies();
+    const own = new Set(info.brandCandidates.map((b) => family(families, b)));
+    info.codeBrand = info.brand || (own.size === 1 && !own.has(undefined) ? info.brandCandidates[0]! : "");
+    return info;
+  },
   match_vin: async ({ vin }) => {
     const data = await loadCatalog();
     return matchVin(data, decodeVin(data, vin));

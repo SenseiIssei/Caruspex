@@ -98,7 +98,7 @@ export default function FaultsPage() {
   const faults = useSession((s) => s.faults);
   const haveFaults = useSession((s) => s.haveFaults);
   const frames = useSession((s) => s.freezeFrames);
-  const brand = useSession((s) => s.identity?.brand ?? "");
+  const brand = useSession((s) => s.identity?.codeBrand ?? "");
   const body = useSession((s) => s.identity?.body ?? 0);
   // A truck over SAE J1939: faults from DM1 and DM2, cleared with DM11 and DM3.
   const truck = useSession((s) => s.j1939);

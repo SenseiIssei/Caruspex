@@ -21,7 +21,7 @@ const LIVE_PIDS = [0x05, 0x0c, 0x42];
 export function adviceInput(observations: Observations): AdviceInput {
   const s = session.get();
   return {
-    brand: s.identity?.brand ?? "",
+    brand: s.identity?.codeBrand ?? "",
     faultsRead: s.haveFaults,
     faults: s.faults.map((f) => ({ code: f.code, kind: f.kind, stored: f.stored, ecu: f.ecu, text: f.text })),
     milOn: s.status ? s.status.mil : null,

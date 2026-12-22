@@ -1,0 +1,4 @@
+{
+ "tesla-plug-1": "L'écoute du bus CAN se fait avec un câble adaptateur à l'arrière de la console centrale, les données ne sont pas normalisées. La prise de diagnostic de Tesla, côté pieds du conducteur, fonctionne en Ethernet, y compris celle à 16 broches des voitures plus récentes.",
+ "tesla-plug-2": "La prise à 16 broches côté pieds du conducteur utilise Ethernet au lieu de l'OBD-II, les données ne sont pas normalisées."
+}

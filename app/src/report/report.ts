@@ -46,7 +46,7 @@ export async function collectReportState(): Promise<ReportState> {
   const zones: Record<string, string> = {};
   const notes: Record<string, string> = {};
   const texts: Record<string, string> = {};
-  const brand = s.identity?.brand ?? "";
+  const brand = s.identity?.codeBrand ?? "";
   await Promise.all(
     s.faults.map(async (f) => {
       try {

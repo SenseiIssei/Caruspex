@@ -132,6 +132,23 @@ fn brand_families_are_found_from_plain_brand_names() {
     assert!(brand_family("Tesla").is_empty());
     assert!(brand_family("").is_empty());
     assert_eq!(brand_family_label("HYUNDAI"), "Hyundai/Kia");
+    // Several brands behind one maker code (VF1, ZFB).
+    let brands = |list: &[&str]| list.iter().map(|b| b.to_string()).collect::<Vec<_>>();
+    assert_eq!(
+        brand_for_codes("", &brands(&["Renault", "Dacia", "Alpine"])),
+        "Renault"
+    );
+    assert_eq!(
+        brand_for_codes("Dacia", &brands(&["Renault", "Dacia"])),
+        "Dacia"
+    );
+    // GM: four brands, one table.
+    let gm = brands(&["Chevrolet", "GMC", "Buick", "Cadillac"]);
+    assert_eq!(brand_family(brand_for_codes("", &gm)), "GM");
+    assert_eq!(brand_for_codes("", &brands(&["Chevrolet", "Unknown"])), "");
+    assert_eq!(brand_for_codes("", &brands(&["Fiat", "Ram"])), "");
+    assert_eq!(brand_for_codes("", &brands(&["Rover", "Austin"])), "");
+    assert_eq!(brand_for_codes("", &[]), "");
     assert!(brand_families().len() >= 15);
 }
 
@@ -869,21 +886,6 @@ fn codes_with_a_failure_byte_or_0x_are_found() {
         lookup_dtc("0x102001", "BMW").text,
         lookup_dtc("102001", "BMW").text
     );
-}
-
-/// The brand of the VIN wins; several brands count only when they share
-/// their codes.
-#[test]
-fn a_shared_maker_code_gives_the_family_of_its_brands() {
-    let names = |list: &[&str]| -> Vec<String> { list.iter().map(|s| s.to_string()).collect() };
-    assert_eq!(code_brand("Audi", &names(&["Seat"])), "Audi");
-    assert_eq!(
-        code_brand("", &names(&["Chevrolet", "GMC", "Buick", "Cadillac"])),
-        "GM"
-    );
-    assert_eq!(code_brand("", &names(&["Chevrolet", "Toyota"])), "");
-    assert_eq!(code_brand("", &names(&["Chevrolet", "Unknown"])), "");
-    assert_eq!(code_brand("", &[]), "");
 }
 
 /// Where a code means something else on another model line, the text keeps

@@ -162,7 +162,7 @@ export default function XrayPage() {
   const selectedEcu = useXrayLabels({ sceneRef, layout, zones, zoneFindings, liveRows, step, selected, hovered, mode, layers });
 
   // --- Scan ---------------------------------------------------------------------------------------
-  const brand = identity?.brand ?? "";
+  const brand = identity?.codeBrand ?? "";
   const startScan = useCallback(async () => {
     if (!connected) return;
     const family = await call("brand_family", { brand }).catch(() => "");

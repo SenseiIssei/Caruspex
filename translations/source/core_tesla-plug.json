@@ -1,0 +1,12 @@
+[
+ {
+  "id": "tesla-plug-1",
+  "de": "Zum Mithören am CAN-Bus dient ein Adapterkabel hinten an der Mittelkonsole, die Daten sind nicht genormt. Teslas eigener Diagnoseanschluss im Fahrerfußraum arbeitet mit Ethernet, auch der mit 16 Polen in neueren Wagen.",
+  "en": "Listening on the CAN bus uses an adapter cable at the rear of the centre console, the data is not standardised. Tesla's own diagnostic connector in the driver's footwell uses Ethernet, also the one with 16 pins in newer cars."
+ },
+ {
+  "id": "tesla-plug-2",
+  "de": "Die 16-polige Buchse im Fahrerfußraum arbeitet mit Ethernet statt OBD-II, die Daten sind nicht genormt.",
+  "en": "The 16-pin socket in the driver's footwell uses Ethernet instead of OBD-II, the data is not standardised."
+ }
+]

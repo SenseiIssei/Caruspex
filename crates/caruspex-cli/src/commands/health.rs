@@ -99,11 +99,11 @@ pub(crate) fn run_health(obd: &mut Obd2, seconds: i32, progress: &dyn Fn(&str)) 
             code: f.code.clone(),
             kind: f.kind.clone(),
             // The meaning for the brand of the car, as in the report.
-            text: lookup_dtc(&f.code, &vin.brand).text,
+            text: lookup_dtc(&f.code, &vin.code_brand).text,
             throttle_related: f.throttle_related,
         })
         .collect();
-    let level_brand = vin.brand.clone();
+    let level_brand = vin.code_brand.clone();
     input.fault_level = Some(Arc::new(move |f: &inputs::Fault| {
         // As in the application: the database knows how urgent a code is,
         // pending codes count one step lower since they may still go away.
@@ -206,7 +206,7 @@ pub fn health(elm: &mut Elm327, as_json: bool, seconds: i32) -> i32 {
         report,
         ..
     } = run_health(&mut obd, seconds, &progress);
-    let brand = vin.brand.clone();
+    let brand = vin.code_brand.clone();
 
     if as_json {
         let mut json = JsonWriter::new();
@@ -217,7 +217,7 @@ pub fn health(elm: &mut Elm327, as_json: bool, seconds: i32) -> i32 {
             .field("summary", &report.summary.text())
             .field("checksRun", &report.checks_run)
             .field("fuel", fuel_key(input.fuel))
-            .field("brand", &brand)
+            .field("brand", &vin.brand)
             .key("liveSeries")
             .begin_object()
             .field("seconds", &seconds)
