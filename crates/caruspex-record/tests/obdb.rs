@@ -200,6 +200,62 @@ fn packs_are_matched_to_the_catalog_by_brand_model_and_year() {
 }
 
 #[test]
+fn packs_cover_only_years_that_can_be_true() {
+    // No socket before model year 1996, no pack for years to come: OBDb lists
+    // the Fiat 500 from 1957, and one filter says 20232 (Lexus RX).
+    for pack in obdb_packs() {
+        assert!(
+            pack.year_from == 0 || (1996..=2027).contains(&pack.year_from),
+            "{} starts in {}",
+            pack.id,
+            pack.year_from
+        );
+        assert!(
+            pack.year_to == 0 || (1996..=2027).contains(&pack.year_to),
+            "{} ends in {}",
+            pack.id,
+            pack.year_to
+        );
+    }
+    // Recorded answers filed under a year before the model existed.
+    let first = |repo: &str| {
+        obdb_packs()
+            .iter()
+            .filter(|p| p.repo == repo)
+            .map(|p| p.year_from)
+            .min()
+            .unwrap()
+    };
+    assert_eq!(first("Ford-Mustang-Mach-E"), 2021);
+    assert_eq!(first("Ford-F-150-Lightning"), 2022);
+    assert_eq!(first("Acura-ZDX"), 2024);
+}
+
+#[test]
+fn packs_under_another_name_reach_their_car() {
+    let has = |brand: &str, model: &str, year: i32, repo: &str| {
+        obdb_packs_for(brand, model, year)
+            .iter()
+            .any(|p| p.repo == repo)
+    };
+    // The catalog calls the cars before 2024 "Mini", OBDb "MINI Cooper".
+    assert!(has("Mini", "Mini", 2010, "MINI-Cooper"));
+    assert!(has("Mini", "Cooper", 2025, "MINI-Cooper"));
+    assert!(has("BMW", "2er Coup\u{e9}", 2018, "BMW-2-Series"));
+    assert!(has("BMW", "2er Active Tourer", 2018, "BMW-2-Series"));
+    assert!(has(
+        "BMW",
+        "6er Gran Turismo",
+        2019,
+        "BMW-6-Series-Gran-Turismo"
+    ));
+    assert!(has("BMW", "i3", 2020, "BMW-i3s"));
+    assert!(has("Alpina", "XB7", 2022, "BMW-ALPINA-XB7"));
+    // Sold as XV outside North America until 2023.
+    assert!(has("Subaru", "XV", 2019, "Subaru-Crosstrek"));
+}
+
+#[test]
 fn packs_have_titles_categories_and_a_search() {
     let pack = obdb_packs()
         .iter()

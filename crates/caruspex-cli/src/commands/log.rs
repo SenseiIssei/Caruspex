@@ -155,7 +155,11 @@ pub fn log(
         }
         std::thread::sleep(wait);
 
+        // The sleep can last longer than asked.
         let at = start.elapsed();
+        if end.is_some_and(|end| at >= end) {
+            return 0;
+        }
         let clock = jiff::Timestamp::now();
         let values = obd.read_live_values(&pids);
         if !values.is_empty() {
