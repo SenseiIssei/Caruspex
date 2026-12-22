@@ -388,6 +388,19 @@ pub struct Worker {
     truck_session: caruspex_protocols::J1939Session,
     /// The connect jobs go to a truck at this rate (see `Job::SetTruck`).
     truck_request: Option<u32>,
+    #[cfg(target_os = "android")]
+    screen_kept_on: bool,
+}
+
+impl Job {
+    /// One job that reads values for up to minutes while the user watches.
+    #[cfg(any(target_os = "android", test))]
+    fn measures_long(&self) -> bool {
+        matches!(
+            self,
+            Job::HealthCheck(_) | Job::UsedCarCheck(_) | Job::ScanUds(_) | Job::BruteForceClear(_)
+        )
+    }
 }
 
 impl Worker {
@@ -438,6 +451,8 @@ impl Worker {
             truck: None,
             truck_session: caruspex_protocols::J1939Session::new(),
             truck_request: None,
+            #[cfg(target_os = "android")]
+            screen_kept_on: false,
         }
     }
 
@@ -566,13 +581,36 @@ impl Worker {
                     }
                 }
             };
+            #[cfg(target_os = "android")]
+            if job.as_ref().is_some_and(Job::measures_long) {
+                self.keep_screen_on(true);
+            }
             match job {
                 Some(Job::Shutdown) => break,
                 Some(job) => self.handle(job),
                 None => self.run_due_timers(),
             }
+            #[cfg(target_os = "android")]
+            self.keep_screen_on(self.measuring());
         }
         self.shutdown();
+    }
+
+    /// Values come in one after another: live values, driving mode, own
+    /// values, basic settings.
+    #[cfg(any(target_os = "android", test))]
+    fn measuring(&self) -> bool {
+        self.poll_timer.active || self.basic_setting_timer.active
+    }
+
+    /// The phone's screen stays on while something is measured. Only a
+    /// change goes over to the Java side.
+    #[cfg(target_os = "android")]
+    fn keep_screen_on(&mut self, on: bool) {
+        if self.screen_kept_on != on {
+            self.screen_kept_on = on;
+            crate::android::keep_screen_on(on);
+        }
     }
 
     fn shutdown(&mut self) {

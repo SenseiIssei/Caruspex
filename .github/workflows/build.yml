@@ -482,6 +482,14 @@ jobs:
           done
           apk=$(find app/src-tauri/gen/android/app/build/outputs/apk -name '*release*.apk' | head -n 1)
           test -n "$apk" || { echo "no APK was built" >&2; exit 1; }
+          # Phones compare the number, people read the name.
+          aapt2=$(find "$ANDROID_HOME/build-tools" -name aapt2 | sort -V | tail -n 1)
+          IFS=. read -r major minor patch <<< "$version"
+          code=$((major * 1000000 + minor * 1000 + patch))
+          "$aapt2" dump badging "$apk" > "$RUNNER_TEMP/badging.txt"
+          grep '^package:' "$RUNNER_TEMP/badging.txt"
+          grep -q "versionCode='$code' versionName='$version'" "$RUNNER_TEMP/badging.txt" \
+            || { echo "::error::The APK does not carry version $version ($code)." >&2; exit 1; }
           mkdir -p dist-android
           if [ -n "$CARUSPEX_ANDROID_KEYSTORE_FILE" ]; then
             cp "$apk" "dist-android/Caruspex-$version-android-arm64.apk"

@@ -43,6 +43,13 @@ caruspex_cli report --port COM5 --lang de report.pdf
 
 O relatório pode sair em alemão, inglês, espanhol, francês, português, italiano, neerlandês e indonésio (`--lang`). Nos outros idiomas ele sai em inglês, porque às fontes que todo leitor de PDF traz faltam as letras deles.
 
+`caruspex_cli log` grava os valores ao vivo como CSV, uma linha por segundo ou com a frequência indicada em `--every`. Cada linha é salva na hora, então parar com Ctrl+C não perde nada. Sem nome de arquivo, as linhas vão para a saída padrão, para outros programas:
+
+```
+caruspex_cli log --port COM5 drive.csv
+caruspex_cli log --demo --pids 0C,0D,05 --every 500 --seconds 60
+```
+
 ## Atualizações
 
 Em cada instalação o Caruspex pergunta uma vez se deve procurar atualizações. Só depois de um sim pergunta ao GitHub se existe uma versão mais nova, e mais nada. Uma versão nova só é instalada se a assinatura dela bater com a chave embutida no aplicativo. A verificação e a instalação automática podem ser alteradas nas configurações a qualquer momento.
