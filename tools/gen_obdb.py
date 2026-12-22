@@ -62,7 +62,7 @@ exactly is skipped and counted, never approximated:
                   address that does not fit the target
     session       the command needs a diagnostic session (din, dout), except
                   the extended session (din 03) of a Volkswagen group engine
-                  at 7E0: those commands are taken, their C line names the
+                  at 7E0 or a Fiat engine at DA10: those commands are taken, their C line names the
                   session "03" and the app switches the engine into it only
                   while such a value is read (SESSION_MAKES below)
     k-line        the command is for ISO 9141 or 14230
@@ -1231,16 +1231,24 @@ def check_signal(fmt: dict, converted: dict, seed: int) -> None:
 SESSION_MAKES = ("Audi", "Volkswagen", "VW", "Seat", "SEAT", "Skoda", "Cupra", "Porsche", "Bentley",
                  "Lamborghini")
 
+# The same for the engine of these Fiats at DA10: 43 values, most about the
+# particulate filter. The repository of the whole make has them too, but marks
+# every one of them untested.
+SESSION_FIATS = ("FIAT-500", "FIAT-500X", "FIAT-Panda", "FIAT-Fastback")
+
 
 def command_session(repo: str, cmd: dict) -> str:
     """The diagnostic session a command needs: "" for the default one,
-    "03" for the extended session of a Volkswagen group engine, or Skip."""
+    "03" for the extended session of a Volkswagen group or Fiat engine, or
+    Skip."""
     if "din" not in cmd and "dout" not in cmd:
         return ""
     make, _ = split_repo(repo)
     service = next(iter(cmd["cmd"]), "")
-    if (make in SESSION_MAKES and str(cmd.get("din", "")).upper() == "03" and "dout" not in cmd
-            and cmd["hdr"].upper() == "7E0" and cmd.get("rax", "7E8").upper() == "7E8"
+    unit = cmd["hdr"].upper(), cmd.get("rax", "").upper()
+    engine = (make in SESSION_MAKES and unit in (("7E0", ""), ("7E0", "7E8"))
+              or repo in SESSION_FIATS and unit == ("DA10", "10"))
+    if (engine and str(cmd.get("din", "")).upper() == "03" and "dout" not in cmd
             and service == "22" and "eax" not in cmd):
         return "03"
     raise Skip("session")
@@ -2202,7 +2210,7 @@ line names the make repository and its commit after the model's own.
 
 Totals: {stats['repos']} repositories read, {vehicles} with values, {stats['packs']} packs,
 {stats['imported']} signals imported, {skipped} skipped. Of the imported signals
-{stats['in the extended session']} are engine values of Volkswagen group cars that OBDb reads in
+{stats['in the extended session']} are engine values of Volkswagen group cars and four Fiats that OBDb reads in
 the extended diagnostic session (din 03); their commands carry that session.
 {stats['with extended addressing']} are read with extended addressing (eax), {stats['with a null bound']} carry the bound
 on which OBDb says there is no value (nullmin, nullmax).
