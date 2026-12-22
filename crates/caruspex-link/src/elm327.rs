@@ -154,6 +154,25 @@ fn hex_byte(value: u8) -> String {
     format!("{value:02X}")
 }
 
+/// The text of adapter bytes with every byte above 0x7F as DEL (0x7F). Line
+/// noise on a serial or radio link can bring such bytes; as UTF-8
+/// replacement characters they would be three bytes long and the parsers,
+/// which cut lines at byte positions, would cut inside one and panic. DEL is
+/// one byte, no hex digit, and a control character, so `reply_is_garbled`
+/// still counts it as a byte no ELM327 sends.
+pub(crate) fn ascii_text(bytes: &[u8]) -> String {
+    bytes
+        .iter()
+        .map(|&b| {
+            if b.is_ascii() {
+                char::from(b)
+            } else {
+                '\u{7f}'
+            }
+        })
+        .collect()
+}
+
 fn trim(s: &str) -> &str {
     s.trim_matches(|c| matches!(c, ' ' | '\t' | '\r' | '\n'))
 }
@@ -596,7 +615,7 @@ fn split_with_headers<S: AsRef<str>>(lines: &[S], format: HeaderFormat) -> Vec<E
 /// A recording holds the raw reply, so reading one back goes through here
 /// too.
 pub fn reply_lines(reply: &[u8], command: &str) -> Vec<String> {
-    let text = String::from_utf8_lossy(reply);
+    let text = ascii_text(reply);
     let mut lines = Vec::new();
     for raw in text.split(['\r', '\n']) {
         // The prompt may sit anywhere in a chunk; `send` drops it before.
@@ -1662,7 +1681,7 @@ impl Elm327 {
             "CAN ERROR",
             "OK",
         ];
-        let text = String::from_utf8_lossy(&buffer);
+        let text = ascii_text(&buffer);
         for raw in text.split(['\r', '\n', '>']) {
             let t = trim(raw);
             if t.is_empty() {
@@ -1704,13 +1723,17 @@ impl Elm327 {
         };
         for line in lines {
             let mut hex = strip_spaces(&to_upper(&line));
+            // The id counts too: a line with noise in it is not the frame.
+            if !all_hex(&hex) {
+                continue;
+            }
             if self.headers {
                 if hex.len() < 3 {
                     continue;
                 }
                 hex = hex[3..].to_string();
             }
-            if hex.is_empty() || !hex.len().is_multiple_of(2) || hex.len() > 16 || !all_hex(&hex) {
+            if hex.is_empty() || !hex.len().is_multiple_of(2) || hex.len() > 16 {
                 continue;
             }
             frames.push(hex_to_bytes(&hex));
@@ -2087,7 +2110,7 @@ fn finish_uds(
 
 #[cfg(test)]
 mod reset_tests {
-    use super::Elm327;
+    use super::{Elm327, reply_lines};
 
     #[test]
     fn a_reset_answered_with_stopped_counts_as_interrupted() {
@@ -2110,6 +2133,13 @@ mod reset_tests {
     fn scrambled_bytes_of_a_wrong_baud_rate_are_no_answer() {
         assert!(Elm327::reply_is_garbled_for_test("^\u{FFFD}\u{FFFD}"));
         assert!(Elm327::reply_is_garbled_for_test("~\u{1}\u{FFFD}F"));
+        // As the lines of a reply come out of the driver: the bytes above
+        // 0x7F still count as scrambled.
+        let lines = reply_lines(&[0xFE, 0x80, b'^', 0xF8, 0x9C, 0xE0], "ATZ");
+        assert!(
+            Elm327::reply_is_garbled_for_test(&lines.join(" ")),
+            "{lines:?}"
+        );
         assert!(!Elm327::reply_is_garbled_for_test("ELM327 v1.4b"));
         assert!(!Elm327::reply_is_garbled_for_test(
             "OBDII to RS232 Interpreter"
