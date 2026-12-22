@@ -7,6 +7,7 @@ import { call, on, type CrashReport, type UpdateInfo } from "../api";
 import { confirm } from "../components/Modal";
 import { Toaster } from "../components/Toast";
 import { t, tn } from "../i18n";
+import { useBack } from "../lib/back";
 import { PageActiveContext } from "../lib/hooks";
 import { emitApp, onApp, useStore } from "../lib/store";
 import { ReportPreview } from "../report/ReportPreview";
@@ -75,6 +76,16 @@ export function App({ startPage }: { startPage: string | null }) {
   const phone = usePhoneLayout();
   const [menuOpen, setMenuOpen] = useState(false);
   const [logOpen, setLogOpen] = useState(false);
+  // Going back closes them on a phone, the menu on Escape as well: the focus
+  // is still on the button that opened it, outside the menu.
+  useBack(phone && menuOpen, () => setMenuOpen(false));
+  useBack(phone && logOpen, () => setLogOpen(false));
+  useEffect(() => {
+    if (!phone || !menuOpen) return;
+    const key = (e: KeyboardEvent) => e.key === "Escape" && setMenuOpen(false);
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [phone, menuOpen]);
   const [version, setVersion] = useState("");
   const [update, setUpdate] = useState<UpdateInfo | null>(null);
   // The dialog, and whether it installs without asking (only the one

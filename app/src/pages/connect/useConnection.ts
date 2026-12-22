@@ -7,7 +7,7 @@ import { useBackendEvent } from "../../lib/hooks";
 import { navigate } from "../../shell/nav";
 import { garageStore, rememberedRoute } from "../../state/garage";
 import { applySettings, markConnecting, setProMode, settingsStore } from "../../state/session";
-import { ORDER_CAN_FIRST, ORDER_KLINE_FIRST, autoBle, canFdPossible, type ConnectLatest, type Mode } from "./shared";
+import { ORDER_CAN_FIRST, ORDER_KLINE_FIRST, autoBle, canFdPossible, rememberMode, type ConnectLatest, type Mode } from "./shared";
 
 const tr = translator("caruspex::ConnectPage");
 // Texts of the truck option (SAE J1939).
@@ -153,6 +153,7 @@ export function useConnection(latest: RefObject<ConnectLatest>) {
 
   useBackendEvent("connected", ({ adapter, transport, protocol }) => {
     setConnected(true);
+    rememberMode(latest.current.mode);
     setConnecting(false);
     setCancelling(false);
     setStateTone("good");

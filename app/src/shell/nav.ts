@@ -1,4 +1,5 @@
 // Which page is showing, and the report preview on top of it.
+import { addBackLayer } from "../lib/back";
 import { createStore, emitApp, useStore } from "../lib/store";
 import type { PageId } from "./pages";
 
@@ -23,8 +24,37 @@ export function pagesMounted(): Promise<void> {
   return pagesReady;
 }
 
+// The pages going back returns to, oldest first. The start page is home:
+// from there nothing is left to go back to.
+const TRAIL_LENGTH = 20;
+const trail: { page: PageId; forget: () => void }[] = [];
+
+function goBack(): void {
+  const last = trail.pop();
+  if (!last) return;
+  last.forget();
+  navStore.set({ page: last.page });
+  emitApp("navigated", last.page);
+}
+
+function remember(from: PageId, to: PageId): void {
+  if (to === "start") {
+    for (const step of trail.splice(0)) step.forget();
+  } else if (trail[trail.length - 1]?.page === to) {
+    trail.pop()!.forget();
+  } else {
+    trail.push({ page: from, forget: addBackLayer(goBack) });
+    // The first step leads home and stays.
+    if (trail.length > TRAIL_LENGTH) trail.splice(1, 1)[0]!.forget();
+  }
+}
+
 export function navigate(page: PageId): void {
-  if (navStore.get().page !== page) navStore.set({ page });
+  const from = navStore.get().page;
+  if (from !== page) {
+    remember(from, page);
+    navStore.set({ page });
+  }
   emitApp("navigated", page);
 }
 

@@ -373,12 +373,16 @@
   .log-inner { padding: 8px 10px 12px; }
 }
 
-/* Fingers: controls at least about 40 px high. */
+/* Fingers: controls at least 44 px high. */
 @media (pointer: coarse) {
-  .btn { min-height: 42px; }
-  .btn.small { min-height: 36px; }
-  .chip { min-height: 36px; padding-inline: 14px; }
-  .input, .select { min-height: 42px; }
-  .tool-button { width: 40px; height: 40px; }
+  .btn, .btn.small { min-height: 44px; }
+  .btn.icon-only { min-width: 44px; }
+  .chip { min-height: 44px; padding-inline: 14px; }
+  .input, .select { min-height: 44px; }
+  .tool-button { width: 44px; height: 44px; }
+  .check { min-height: 44px; }
+  /* The title bar stays low; the state in it answers above and below. */
+  .capsule { position: relative; }
+  .capsule::after { content: ""; position: absolute; inset: -8px 0; }
   .tab { padding: 12px 14px; }
 }

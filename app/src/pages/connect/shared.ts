@@ -50,6 +50,38 @@ export function writeStored(key: string, value: string): void {
   }
 }
 
+// The ways that lead to a real car. The one that worked last is chosen at
+// the next start; the demo car and a recording are not.
+const REAL_MODES: readonly Mode[] = ["cable", "ble", "wifi", "enet", "can"];
+const PHONE_MODES: readonly Mode[] = ["cable", "ble", "wifi"];
+const MODE_KEY = "caruspex.connect.mode";
+
+export function rememberMode(mode: Mode): void {
+  if (REAL_MODES.includes(mode)) writeStored(MODE_KEY, mode);
+}
+
+// Without a remembered way: the cable, on a phone Bluetooth, which most
+// adapters for phones have.
+export function initialMode(android: boolean): Mode {
+  const last = readStored(MODE_KEY) as Mode;
+  if ((android ? PHONE_MODES : REAL_MODES).includes(last)) return last;
+  return android ? "ble" : "cable";
+}
+
+// The search over all serial ports found the adapter on this port and is
+// connected with it. The page shows that way, whatever stood there before,
+// and remembers it: "connected" came first and kept the way of the page.
+export function takeFoundPort(
+  ports: SerialPortInfo[],
+  device: string,
+  set: { mode: (m: Mode) => void; port: (device: string) => void },
+): void {
+  if (!ports.some((p) => p.device === device)) return;
+  set.mode("cable");
+  set.port(device);
+  rememberMode("cable");
+}
+
 export function autoBle(): BleChoice {
   return { id: "", name: "", kinds: 0, label: tr("Automatisch suchen") };
 }
