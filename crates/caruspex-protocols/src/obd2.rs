@@ -904,7 +904,22 @@ impl<'a> Obd2<'a> {
         sid: u8,
         kind: &str,
     ) -> Result<Vec<Fault>, (ElmStatus, String)> {
+        self.read_codes_whole(service, sid, kind)
+            .map(|(codes, _)| codes)
+    }
+
+    /// The codes, and whether every answer was whole: on CAN the number in
+    /// front says how many there are, and a long answer that lost a frame
+    /// brings fewer.
+    fn read_codes_whole(
+        &mut self,
+        service: &str,
+        sid: u8,
+        kind: &str,
+    ) -> Result<(Vec<Fault>, bool), (ElmStatus, String)> {
         let mut out: Vec<Fault> = Vec::new();
+        let on_can = self.elm.is_can();
+        let mut whole = true;
         let result = self.elm.request(service, sid, DEFAULT_REQUEST_TIMEOUT_MS);
         if !result.ok() {
             return Err((result.status, result.message));
@@ -915,6 +930,9 @@ impl<'a> Obd2<'a> {
             // On CAN the number of codes comes first, on K-line it does not.
             // Odd length means: the first byte is the count.
             let start = if data.len() % 2 == 1 { 1 } else { 0 };
+            if on_can && (start == 0 || data.len() - 1 < 2 * usize::from(data[0])) {
+                whole = false;
+            }
             let mut i = start;
             while i + 1 < data.len() {
                 let code = decode_dtc(i32::from(data[i]), i32::from(data[i + 1]));
@@ -935,7 +953,7 @@ impl<'a> Obd2<'a> {
                 });
             }
         }
-        Ok(out)
+        Ok((out, whole))
     }
 
     /// Stored (03), pending (07) and permanent (0A) codes of every control
@@ -985,6 +1003,29 @@ impl<'a> Obd2<'a> {
             }
         }
         Ok(all)
+    }
+
+    /// Only the pending codes (07): what the control units noticed on this
+    /// or the last drive, whether or not it lights the lamp. One request, for
+    /// a look every now and then while values are read.
+    ///
+    /// The second part is false when an answer broke off: the codes are right,
+    /// but there may be more. `Err` when nothing could be read, which is not
+    /// "no codes". Only on the K-line and J1850 a unit without codes may stay
+    /// silent; there the car has to answer something else to count as empty.
+    pub fn read_pending_faults(&mut self) -> Result<(Vec<Fault>, bool), ElmStatus> {
+        match self.read_codes_whole("07", 0x07, l("sporadisch", "intermittent")) {
+            Ok(read) => Ok(read),
+            Err((ElmStatus::NoData, _)) if !self.elm.is_can() => {
+                let alive = self.elm.request("0100", 0x01, DEFAULT_REQUEST_TIMEOUT_MS);
+                if alive.ok() {
+                    Ok((Vec::new(), true))
+                } else {
+                    Err(ElmStatus::NoData)
+                }
+            }
+            Err((status, _)) => Err(status),
+        }
     }
 
     /// Mode 04. On a silent acknowledgement the codes are read back; `Err`

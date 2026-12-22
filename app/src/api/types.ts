@@ -381,6 +381,8 @@ export interface AppSettings {
   // Manufacturer values that need the extended diagnostic session may switch
   // the engine control unit into it while they are read (pro mode only).
   extendedSessionValues: boolean;
+  // Ask for new fault codes every 30 seconds while values are read.
+  watchFaults: boolean;
   // Clearing.
   clearAttempts: number;
   confirmClear: boolean;
@@ -425,6 +427,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   pollIntervalMs: 20,
   chartWindowSeconds: 60,
   extendedSessionValues: true,
+  watchFaults: false,
   clearAttempts: 5,
   confirmClear: true,
   basicSettingSession: 0x85,

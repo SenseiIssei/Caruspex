@@ -1058,8 +1058,15 @@ pub fn read_details(state: State<'_, AppState>) {
 }
 
 #[tauri::command]
-pub fn start_live(state: State<'_, AppState>, pids: Vec<i32>) {
-    job(&state, Job::StartLive(pids));
+pub fn start_live(state: State<'_, AppState>, pids: Vec<i32>, timing: Option<bool>) {
+    job(
+        &state,
+        if timing == Some(true) {
+            Job::StartTiming(pids)
+        } else {
+            Job::StartLive(pids)
+        },
+    );
 }
 
 #[tauri::command]

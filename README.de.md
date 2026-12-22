@@ -73,6 +73,7 @@ Der Name kommt vom Haruspex, dem antiken Deuter, der aus den Innereien las. Hier
 - Darunter Kilometerstand, Gang, Öltemperatur, Kraftstoffdurchfluss, Drehmoment, Ladedruck, Abgastemperatur, Partikelfilter, AdBlue, NOx und Hybridakku, soweit das Auto sie liefert
 - Mitlaufendes Diagramm, Aufzeichnung als CSV
 - Kleinster, mittlerer und größter Wert je Messwert, dazu eigene Warnschwellen mit Meldung auf jeder Seite und Ton auf Wunsch
+- Auf Wunsch fragt es alle 30 Sekunden nach vorläufigen Fehlern, solange Werte laufen, und meldet einen neuen Code sofort, oft schon bevor die Motorkontrollleuchte angeht
 ![Live-Werte](docs/de/screenshot-live.png)
 
 **Messen**

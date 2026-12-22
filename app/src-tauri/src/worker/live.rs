@@ -66,6 +66,9 @@ impl Worker {
         if !self.obd_ready {
             return;
         }
+        if self.look_for_new_faults() {
+            return;
+        }
         // Every other tick belongs to the manufacturer values when some are
         // selected. They change slowly and cost an addressing round each time.
         if !self.custom_poll_keys.is_empty() {
