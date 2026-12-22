@@ -19,4 +19,4 @@ State of health,SOH,22202A,II*100/255,50,105,%,18DA01F1,18DAF101,Akkugesundheit 
 Battery voltage,Batt V,22202A,INT16(BD:BE)/20,150,450,V,18DA01F1,18DAF101,Batteriespannung,Spannung
 Battery current,Batt A,22202A,SIGNED16(INT16(BF:BG))/100,-600,600,A,18DA01F1,18DAF101,Batteriestrom,Strom
 # Source: Iternio eny1.json (odometer; the car sends miles)
-Odometer,Odometer,227022,INT24(G:I)*1.60934,0,1000000,km,18DA60F1,18DAF160,Kilometerstand,km-Stand
+Odometer,Odometer,227022,INT24(G:H:I)*1.60934,0,1000000,km,18DA60F1,18DAF160,Kilometerstand,km-Stand
