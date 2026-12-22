@@ -643,12 +643,6 @@ pub fn lookup_dtc(code: &str, brand: &str) -> DtcInfo {
     lookup(code, family_for_brand(brand), true)
 }
 
-/// Brand family key for a brand name ("Skoda" -> "VAG", "Lexus" ->
-/// "TOYOTA"), empty if the brand belongs to no known family. Case, spaces,
-/// hyphens and accents do not matter.
-///
-/// Opel and Vauxhall map to "OPEL", which only knows the generic codes,
-/// because the manufacturer codes of their older GM engines and their newer
 /// The code without a failure type byte behind it, if it has one.
 fn without_failure_byte(code: &str) -> Option<String> {
     let (head, tail) = code.split_at_checked(5)?;
@@ -678,6 +672,12 @@ pub fn code_brand(brand: &str, candidates: &[String]) -> String {
     key.unwrap_or_default().to_string()
 }
 
+/// Brand family key for a brand name ("Skoda" -> "VAG", "Lexus" ->
+/// "TOYOTA"), empty if the brand belongs to no known family. Case, spaces,
+/// hyphens and accents do not matter.
+///
+/// Opel and Vauxhall map to "OPEL", which only knows the generic codes,
+/// because the manufacturer codes of their older GM engines and their newer
 /// PSA engines differ. Pass "PSA" for models on a PSA platform.
 pub fn brand_family(brand: &str) -> String {
     family_for_brand(brand)
