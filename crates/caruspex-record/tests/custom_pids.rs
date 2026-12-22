@@ -19,8 +19,8 @@ use caruspex_link::Elm327;
 use caruspex_net::can_signals::{decode_can_signal, parse_can_signal, parse_monitor_request};
 use caruspex_protocols::Obd2;
 use caruspex_record::{
-    CustomPid, CustomPidReader, PACK_KEY_BASE, TorqueEquation, USER_KEY_BASE, built_in_packs,
-    built_in_pid, car_packs_for, is_custom_key, listen_pack_cars, listen_packs_for,
+    CustomPid, CustomPidReader, CustomReading, PACK_KEY_BASE, TorqueEquation, USER_KEY_BASE,
+    built_in_packs, built_in_pid, car_packs_for, is_custom_key, listen_pack_cars, listen_packs_for,
     odometer_values, pack_category, pack_listens, pack_names, pack_names_cars, pack_pids,
     pack_title, pack_values_en, packs_for_model, parse_request_hex, parse_torque_csv, read_custom,
     write_torque_csv,
@@ -757,6 +757,49 @@ fn nissan_leaf_and_renault_zoe_recorded_answers_decode_like_obdb() {
         assert!(approx(v["Battery voltage"], 337.0));
         assert!(approx(v["Battery current"], -133.5));
     }
+}
+
+/// Packs of Renault, Volvo and the Volkswagen group mix units of 11 and 29
+/// bit. The live view stays on the width of the car, a single reading asks
+/// both and changes the protocol once.
+#[test]
+fn a_pack_with_units_of_both_widths_is_read_in_one_round() {
+    let _lang = german();
+    let value = |request: &str, header: &str, response: &str| CustomPid {
+        name: request.into(),
+        request: request.into(),
+        header: header.into(),
+        response: response.into(),
+        equation: "INT16(A:B)".into(),
+        ..CustomPid::default()
+    };
+    let pids = [
+        value("221001", "18DA28F1", "18DAF128"),
+        value("221002", "7E0", "7E8"),
+        value("221003", "18DA28F1", "18DAF128"),
+    ];
+    let mut car = ScriptCar::new();
+    assert!(car.connected);
+    car.set_frames("DA28F1|221001", &["AF10562100100070000"]);
+    car.set_frames("7E0|221002", &["7E80562100200640000"]);
+    car.set_frames("DA28F1|221003", &["AF10562100300090000"]);
+    let numbers = |readings: &[CustomReading]| -> Vec<Option<f64>> {
+        readings
+            .iter()
+            .map(|r| r.ok.then_some(r.value.value))
+            .collect()
+    };
+
+    car.clear_sent();
+    let readings = CustomPidReader::new(&mut car.elm).read_all(&pids);
+    assert_eq!(numbers(&readings), [None, Some(100.0), None]);
+    assert_eq!(car.count("ATTP7"), 0);
+
+    car.clear_sent();
+    let readings = CustomPidReader::with_both_widths(&mut car.elm).read_all(&pids);
+    assert_eq!(numbers(&readings), [Some(7.0), Some(100.0), Some(9.0)]);
+    assert_eq!((car.count("ATTP7"), car.count("ATTP6")), (1, 1));
+    assert_eq!(car.elm.protocol_id(), '6');
 }
 
 // ---------------------------------------------------------------------------

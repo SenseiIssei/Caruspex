@@ -176,7 +176,7 @@ pub fn custom(
     // the units go back to the default session afterwards.
     let mut sessions = ExtendedSessions::new();
     let readings = {
-        let mut reader = CustomPidReader::new(elm);
+        let mut reader = CustomPidReader::with_both_widths(elm);
         reader.read_all_with(pids, Some(&mut sessions))
     };
     sessions.leave_all(elm);

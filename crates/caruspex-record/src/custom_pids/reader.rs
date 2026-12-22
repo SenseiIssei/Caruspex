@@ -133,8 +133,20 @@ pub struct CustomPidReader<'a> {
 
 impl<'a> CustomPidReader<'a> {
     pub fn new(elm: &'a mut Elm327) -> Self {
+        Self::over(Uds::new(elm))
+    }
+
+    /// Like [`Self::new`], but units with the other address width are asked
+    /// as well ([`Uds::with_both_widths`]): packs of Renault, Volvo and the
+    /// Volkswagen group mix units of 11 and 29 bit. For reading a pack once;
+    /// the live view stays on the width of the connection.
+    pub fn with_both_widths(elm: &'a mut Elm327) -> Self {
+        Self::over(Uds::with_both_widths(elm))
+    }
+
+    fn over(uds: Uds<'a>) -> Self {
         Self {
-            uds: Uds::new(elm),
+            uds,
             addressed: false,
             current: String::new(),
             equations: HashMap::new(),
@@ -388,6 +400,13 @@ impl<'a> CustomPidReader<'a> {
         if let Some(here) = order.iter().position(|k| *k == current) {
             order[..=here].rotate_right(1);
         }
+        // Units of the width the adapter is on come first, so a round changes
+        // the protocol at most once.
+        let wide = self.uds.elm().can_29bit();
+        order.sort_by_key(|key| {
+            let header = key.split('/').next().unwrap_or_default();
+            key != "listen" && !header.is_empty() && (header.len() > 3) != wide
+        });
 
         // Broadcast values: listen once per id for all values of that id.
         let mut heard: BTreeMap<u32, Vec<Vec<u8>>> = BTreeMap::new();

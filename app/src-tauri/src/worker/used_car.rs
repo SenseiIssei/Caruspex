@@ -304,7 +304,7 @@ impl Worker {
                 30,
             );
             let readings = {
-                let mut reader = CustomPidReader::new(&mut self.elm);
+                let mut reader = CustomPidReader::with_both_widths(&mut self.elm);
                 reader.read_all(&odometers)
             };
             for (pid, reading) in odometers.iter().zip(readings) {
@@ -437,7 +437,7 @@ impl Worker {
             .collect();
         let pids: Vec<CustomPid> = values.iter().map(|v| v.pid.clone()).collect();
         let readings = {
-            let mut reader = CustomPidReader::new(&mut self.elm);
+            let mut reader = CustomPidReader::with_both_widths(&mut self.elm);
             reader.read_all(&pids)
         };
         let mut facts = BatteryFacts {
