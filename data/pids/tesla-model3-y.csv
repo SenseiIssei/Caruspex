@@ -22,7 +22,9 @@ Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header,Response,Nam
 # Source: github.com/joshwardell/model3dbc, Model3CAN.dbc (MIT licence), messages 132, 292, 352, 332, 257, 3B6
 Battery voltage,Batt V,CAN132,"DBC:0|16@1+(0.01,0)",200,500,V,,,Akkuspannung,Batt V
 Battery current,Batt A,CAN132,"DBC:16|16@1-(-0.1,0)",-1000,1000,A,,,Akkustrom,Batt A
-State of charge (display),SOC display,CAN292,"DBC:10|10@1+(0.1,0)",0,100,%,,,Ladestand (Anzeige),SOC display
+# Not what the display shows: 47.2 % in a recording of 2025 where 352 page 2
+# says 42.3. In every recording it is the energy remaining of the full pack.
+State of charge (remaining of full),SOC,CAN292,"DBC:10|10@1+(0.1,0)",0,100,%,,,Ladestand (Rest durch voll),SOC
 State of charge (average),SOC BMS,CAN292,"DBC:30|10@1+(0.1,0)",0,100,%,,,Ladestand (Mittel),SOC BMS
 Energy when new,BOL kWh,CAN292,"DBC:40|10@1+(0.1,0)",0,110,kWh,,,Energie im Neuzustand,BOL kWh
 # Message 352 changed twice with the software of the car. Checked on frames

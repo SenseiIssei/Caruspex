@@ -51,7 +51,7 @@ fn a_car_without_obd_answers_but_with_bus_traffic_is_connected_for_listening() {
         }
         assert!(near(values["Batt V"], 384.16));
         assert!(near(values["Batt A"], 20.0));
-        assert!(near(values["SOC display"], 80.5));
+        assert!(near(values["SOC"], 80.5));
         assert!(near(values["SOC BMS"], 80.7));
         assert!(near(values["BOL kWh"], 82.0));
         assert!(near(values["Full kWh"], 74.6));

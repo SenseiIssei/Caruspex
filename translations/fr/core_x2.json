@@ -123,5 +123,6 @@
  "c3583": "résistance trop faible",
  "c3584": "Non confirmé : OBDb n'a aucune réponse enregistrée d'une voiture de ces années-modèles",
  "c3585": "Non confirmé : aucune source trouvée",
- "c3586": "adresse non confirmée"
+ "c3586": "adresse non confirmée",
+ "c3587": "État de charge (énergie restante sur énergie pleine)"
 }

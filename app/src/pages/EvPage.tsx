@@ -87,8 +87,8 @@ export default function EvPage() {
   const byKey = useMemo(() => new Map((pack?.values ?? []).map((v) => [v.key, v])), [pack]);
 
   // Preselects the pack that fits the connected car: a built-in one whose
-  // name mentions the model, else an OBDb pack made for this car, else a
-  // built-in one of the brand.
+  // name mentions the model, else an OBDb pack made for this car. The brand
+  // alone is not enough: the values of a Kona are wrong in an i30.
   useEffect(() => {
     if (!identity || packs.length === 0) return;
     const brand = identity.brand;
@@ -104,7 +104,6 @@ export default function EvPage() {
       }
     });
     if (best < 0) best = packs.findIndex((p) => p.obdb);
-    if (best < 0) best = packs.findIndex((p) => !!brand && p.title.toLowerCase().includes(brand.toLowerCase()));
     if (best >= 0) {
       const pack = packs[best]!;
       choosePack(pack.id);
