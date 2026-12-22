@@ -30,7 +30,9 @@ use futures::StreamExt;
 use tokio::runtime::Runtime;
 use tokio::task::JoinHandle;
 
-use crate::ble_gatt::plan_channel;
+use crate::ble_gatt::{
+    CONFIRM_MS, Confirmation, PAIRING_MS, after_switching_on, pairs_first, plan_channel,
+};
 use crate::ble_profile::{BleCharacteristicDesc, BleServiceDesc, advertised_profile, scan_score};
 use crate::transport::Transport;
 
@@ -74,9 +76,9 @@ where
 /// The longest a scan may take beyond the time it was asked to listen.
 const SCAN_SLACK: Duration = Duration::from_secs(20);
 /// The longest connecting may take: the search for the device (10 s), the
-/// connection (15 s), the services (10 s) and the notifications (3 s) have
-/// their own limits; this is for the calls between them that have none.
-const OPEN_LIMIT: Duration = Duration::from_secs(60);
+/// connection (15 s), the services (10 s) and the notifications (30 s
+/// while the system asks for the pairing) have their own limits; this is for the calls between them that have none.
+const OPEN_LIMIT: Duration = Duration::from_secs(90);
 
 fn no_ble() -> String {
     l(
@@ -395,13 +397,32 @@ impl BleTransport {
             }));
         }
 
-        // Notifications (or indications) on through the CCC descriptor; the
-        // adapter is usable even if the confirmation does not come in time.
-        let _ = tokio::time::timeout(
-            Duration::from_millis(3000),
+        // Notifications (or indications) on through the CCC descriptor. Most
+        // adapters are usable even if the confirmation does not come in
+        // time; one that wants to be paired is not.
+        let patience = if pairs_first(&c.name) {
+            PAIRING_MS
+        } else {
+            CONFIRM_MS
+        };
+        let outcome = match tokio::time::timeout(
+            Duration::from_millis(patience),
             peripheral.subscribe(&notify_char),
         )
-        .await;
+        .await
+        {
+            Ok(Ok(())) => Confirmation::Done,
+            Ok(Err(btleplug::Error::PermissionDenied)) => Confirmation::Denied,
+            Ok(Err(_)) => Confirmation::Failed,
+            Err(_) => Confirmation::Late,
+        };
+        if let Err(e) = after_switching_on(&c.name, outcome) {
+            for t in &tasks {
+                t.abort();
+            }
+            let _ = peripheral.disconnect().await;
+            return Err(e);
+        }
 
         if shared.disconnected.load(Ordering::SeqCst) {
             for t in &tasks {
@@ -427,7 +448,7 @@ impl BleTransport {
         })
     }
 
-    /// Which channel was used ("FFF0", "vLinker", "generic", ...), for the log.
+    /// Which channel was used ("FFF0", "18F0", "generic", ...), for the log.
     pub fn profile(&self) -> &str {
         &self.profile
     }

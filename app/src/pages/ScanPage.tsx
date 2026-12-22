@@ -155,7 +155,8 @@ export default function ScanPage() {
       }
       if (row.identification) lines.push(`   ${tr("Kennung: %1", row.identification)}`);
       if (row.faults.length === 0) {
-        lines.push(`   ${tr("kein Eintrag im Fehlerspeicher")}`);
+        // The note says why when the unit has no readable fault memory.
+        lines.push(`   ${row.note || tr("kein Eintrag im Fehlerspeicher")}`);
       } else {
         for (const fault of row.faults) {
           lines.push(`   ${fault.code}  [${fault.kind}]  ${fault.text}`);

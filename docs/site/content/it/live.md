@@ -10,6 +10,7 @@ La pagina **Valori live** (modalità esperto) mostra cosa misurano i sensori in 
 - Contachilometri, marcia, temperatura dell'olio, consumo di carburante, coppia, pressione turbo, temperature dei gas di scarico, filtro antiparticolato, AdBlue, NOx e batteria ibrida, per quanto l'auto li comunica.
 - Un grafico scorrevole per più valori insieme. Su finestre lunghe (fino a un'ora) il grafico sfoltisce i punti vecchi ma mantiene ogni picco e ogni avvallamento.
 - Registrazione in CSV.
+- Valore minimo, medio e massimo di ogni lettura, e **le tue soglie di avviso**: quando un valore va sopra o sotto la tua soglia, compare un messaggio in ogni pagina, con un suono se lo desideri.
 
 ## Valori del costruttore e valori propri
 
