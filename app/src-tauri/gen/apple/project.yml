@@ -86,6 +86,8 @@ targets:
     dependencies:
       - framework: libapp.a
         embed: false
+      # A static library cannot tell Xcode what it needs. For btleplug:
+      - sdk: CoreBluetooth.framework
       - sdk: CoreGraphics.framework
       - sdk: Metal.framework
       - sdk: MetalKit.framework

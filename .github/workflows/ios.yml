@@ -131,7 +131,7 @@ jobs:
           xcrun simctl install "$udid" "$APP"
           pid=$(xcrun simctl launch "$udid" dev.senseiissei.caruspex | awk '{print $2}')
           sleep 30
-          usage() { ps -axo pid=,rss=,time=,comm= | grep -E "^ *$pid |WebKit\.(WebContent|GPU|Networking)" | sed 's#/.*/##'; }
+          usage() { ps -axo pid=,rss=,time=,comm= | grep -E "^ *$pid |WebKit\.(WebContent|GPU|Networking)" | sed 's#/.*/##' || true; }
           echo "pid, memory (KB), CPU time, process"
           usage
           sleep 30
