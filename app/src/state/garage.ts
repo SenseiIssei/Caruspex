@@ -48,7 +48,7 @@ function commit(cars: GarageCar[]): void {
   }, 150);
 }
 
-function update(vin: string, change: (car: GarageCar) => GarageCar | null): void {
+export function changeCar(vin: string, change: (car: GarageCar) => GarageCar | null): void {
   const cars = garageStore.get().cars;
   const i = cars.findIndex((c) => c.vin === vin);
   if (i < 0) return;
@@ -136,7 +136,7 @@ export function touchCar(vin: string, name: string, description: string, bodySty
 // Adds a check. A second check within fifteen minutes replaces the first, so
 // reading the faults three times in a row stays one entry.
 export function addCheck(vin: string, check: GarageCheck): void {
-  update(vin, (car) => {
+  changeCar(vin, (car) => {
     const last = car.checks[car.checks.length - 1];
     const lastWhen = last ? parseIso(last.when) : null;
     const when = parseIso(check.when);
@@ -151,12 +151,12 @@ export function addCheck(vin: string, check: GarageCheck): void {
 }
 
 export function setNote(vin: string, note: string): void {
-  update(vin, (car) => ({ ...car, note }));
+  changeCar(vin, (car) => ({ ...car, note }));
 }
 
 // The owner's 3D model for the X-ray view; an empty path removes it.
 export function setXrayModel(vin: string, path: string, turned: boolean): void {
-  update(vin, (car) => {
+  changeCar(vin, (car) => {
     const { xrayModel: _model, xrayModelTurned: _turned, ...rest } = car;
     return path ? { ...rest, xrayModel: path, xrayModelTurned: turned } : rest;
   });
@@ -169,7 +169,7 @@ export const REMEMBERED_KINDS = ["serial", "tcp", "ble", "can", "enet"];
 // Notes the way the connection to this car went, for the next connect.
 export function rememberConnection(vin: string, route: ConnectRoute | null, adapter: string): void {
   if (!route || !REMEMBERED_KINDS.includes(route.kind) || !route.device) return;
-  update(vin, (car) => {
+  changeCar(vin, (car) => {
     const before = car.connection;
     const next: ConnectRoute = { ...route, adapter, when: isoNow() };
     // Unchanged apart from the time: no write for every connect.
@@ -196,11 +196,11 @@ export function removeCar(vin: string): void {
 }
 
 export function addTrip(vin: string, trip: GarageTrip): void {
-  update(vin, (car) => ({ ...car, trips: [...car.trips, trip] }));
+  changeCar(vin, (car) => ({ ...car, trips: [...car.trips, trip] }));
 }
 
 export function addFuel(vin: string, fuel: GarageFuel): void {
-  update(vin, (car) => {
+  changeCar(vin, (car) => {
     const list = [...car.fuel, fuel];
     list.sort((a, b) => (a.date !== b.date ? (a.date < b.date ? -1 : 1) : a.odometerKm - b.odometerKm));
     return { ...car, fuel: list };
@@ -208,7 +208,7 @@ export function addFuel(vin: string, fuel: GarageFuel): void {
 }
 
 export function removeFuel(vin: string, index: number): void {
-  update(vin, (car) => {
+  changeCar(vin, (car) => {
     if (index < 0 || index >= car.fuel.length) return null;
     return { ...car, fuel: car.fuel.filter((_, i) => i !== index) };
   });
@@ -216,7 +216,7 @@ export function removeFuel(vin: string, index: number): void {
 
 // Adds or replaces (same id) a service item.
 export function setService(vin: string, service: GarageService): void {
-  update(vin, (car) => {
+  changeCar(vin, (car) => {
     const copy = { ...service, id: service.id || uuid() };
     const i = car.services.findIndex((s) => s.id === copy.id);
     const services = [...car.services];
@@ -227,11 +227,11 @@ export function setService(vin: string, service: GarageService): void {
 }
 
 export function removeService(vin: string, id: string): void {
-  update(vin, (car) => ({ ...car, services: car.services.filter((s) => s.id !== id) }));
+  changeCar(vin, (car) => ({ ...car, services: car.services.filter((s) => s.id !== id) }));
 }
 
 export function markServiceDone(vin: string, id: string, date: string, km: number): void {
-  update(vin, (car) => ({
+  changeCar(vin, (car) => ({
     ...car,
     services: car.services.map((s) => (s.id === id ? { ...s, lastDate: date, lastKm: km } : s)),
   }));
@@ -387,6 +387,7 @@ export function importGarage(text: string): number {
       trips: c.trips ?? [],
       fuel: c.fuel ?? [],
       services: (c.services ?? []).map((s) => ({ ...s, id: s.id || uuid() })),
+      ...(c.scans?.length ? { scans: c.scans } : {}),
     }));
   const cars = structuredClone(garageStore.get().cars);
   let count = 0;
@@ -403,6 +404,10 @@ export function importGarage(text: string): number {
     for (const f of car.fuel)
       if (!mine.fuel.some((m) => m.date === f.date && Math.abs(m.odometerKm - f.odometerKm) < 0.5)) mine.fuel.push(f);
     for (const s of car.services) if (!mine.services.some((m) => m.id === s.id)) mine.services.push(s);
+    if (car.scans) {
+      const scans = [...(mine.scans ?? []), ...car.scans.filter((s) => !mine.scans?.some((m) => m.when === s.when))];
+      mine.scans = scans.sort((a, b) => (a.when < b.when ? -1 : a.when > b.when ? 1 : 0));
+    }
     count++;
   }
   commit(cars);
