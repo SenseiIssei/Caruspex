@@ -468,6 +468,11 @@ impl CanElm {
                 }
                 a.done = true;
             } else if kind == 1 && f.data.len() >= 2 {
+                // A unit that starts its long answer over: the frames of the
+                // first try would mix with the new ones.
+                if a.multi {
+                    a.frames.retain(|fr| fr.data[0] >> 4 == 0);
+                }
                 a.multi = true;
                 let (start, total, escaped) = pci_length(&f.data);
                 a.fd |= escaped;
@@ -513,16 +518,22 @@ impl CanElm {
                 lines.extend(a.frames.iter().map(|fr| self.line(fr, true)));
                 continue;
             }
-            if !a.multi {
-                for fr in &a.frames {
+            // Single frames on a line each, as a real ELM327 shows them;
+            // that includes a 7F xx 78 before a long answer, which must not
+            // pass for frame 0 of it.
+            let mut index = 0;
+            for fr in &a.frames {
+                let kind = fr.data[0] >> 4;
+                if kind == 0 {
                     let len = usize::from(fr.data[0] & 0x0F).min(fr.data.len() - 1);
                     lines.push(self.hex(&fr.data[1..1 + len]));
+                    continue;
                 }
-                continue;
-            }
-            lines.push(format!("{:03X}", a.total));
-            for (index, fr) in a.frames.iter().enumerate() {
-                let skip = if fr.data[0] >> 4 == 1 { 2 } else { 1 };
+                if kind == 1 {
+                    lines.push(format!("{:03X}", a.total));
+                    index = 0;
+                }
+                let skip = if kind == 1 { 2 } else { 1 };
                 let skip = skip.min(fr.data.len());
                 lines.push(format!(
                     "{:X}:{}{}",
@@ -530,6 +541,7 @@ impl CanElm {
                     if self.front.spaces { " " } else { "" },
                     self.hex(&fr.data[skip..])
                 ));
+                index += 1;
             }
         }
         if lines.is_empty() {

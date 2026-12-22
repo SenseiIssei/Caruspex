@@ -6,6 +6,7 @@ mod common;
 
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
 
 use caruspex_link::Transport;
 use caruspex_net::can_bus::{CanElm, CanFrame, CanLink, SlcanLink, open_can_interface};
@@ -456,4 +457,128 @@ impl Transport for Mute {
     fn name(&self) -> String {
         self.0.name()
     }
+}
+
+// ---------------------------------------------------------------------------
+// Units with real timing
+// ---------------------------------------------------------------------------
+
+type Script = Box<dyn FnMut(&CanFrame) -> Vec<(u64, CanFrame)> + Send>;
+
+/// A unit that answers on a clock: every frame sent gets a list of answer
+/// frames, each with its delay in ms from the moment it was sent.
+struct Timed {
+    script: Script,
+    queue: VecDeque<(Instant, CanFrame)>,
+}
+
+impl Timed {
+    fn new(script: Script) -> Self {
+        Self {
+            script,
+            queue: VecDeque::new(),
+        }
+    }
+}
+
+impl CanLink for Timed {
+    fn send(&mut self, frame: &CanFrame) -> bool {
+        let now = Instant::now();
+        for (delay, f) in (self.script)(frame) {
+            self.queue
+                .push_back((now + Duration::from_millis(delay), f));
+        }
+        self.queue.make_contiguous().sort_by_key(|(at, _)| *at);
+        true
+    }
+    fn receive(&mut self, timeout_ms: u64) -> Option<CanFrame> {
+        let limit = Instant::now() + Duration::from_millis(timeout_ms);
+        match self.queue.front() {
+            Some((at, _)) if *at <= limit => {
+                std::thread::sleep(at.saturating_duration_since(Instant::now()));
+                self.queue.pop_front().map(|(_, f)| f)
+            }
+            _ => {
+                std::thread::sleep(limit.saturating_duration_since(Instant::now()));
+                None
+            }
+        }
+    }
+    fn name(&self) -> String {
+        "timed".into()
+    }
+}
+
+fn frame(id: u32, d: &[u8]) -> CanFrame {
+    let mut data = d.to_vec();
+    data.resize(8, 0xAA);
+    CanFrame {
+        id,
+        extended: false,
+        data,
+    }
+}
+
+/// Sends one command to the front end and returns the answer lines.
+fn ask(elm: &mut CanElm, command: &str) -> Vec<String> {
+    elm.write(format!("{command}\r").as_bytes());
+    String::from_utf8_lossy(&elm.read(10))
+        .split(['\r', '>'])
+        .map(str::trim)
+        .filter(|l| !l.is_empty())
+        .map(String::from)
+        .collect()
+}
+
+/// A front end without echo, talking to 7E0.
+fn timed_elm(unit: Timed) -> CanElm {
+    let mut elm = CanElm::new(Box::new(unit), "timed", 500000);
+    ask(&mut elm, "ATE0");
+    ask(&mut elm, "ATSH7E0");
+    elm
+}
+
+#[test]
+fn can_front_end_shows_response_pending_on_its_own_line() {
+    // 7F 22 78 first, then a long answer: a real ELM327 shows the pending
+    // line on its own, then the long answer from index 0.
+    let unit = Timed::new(Box::new(|f: &CanFrame| match f.data[0] >> 4 {
+        0 => vec![
+            (0, frame(0x7E8, &[0x03, 0x7F, 0x22, 0x78])),
+            (
+                5,
+                frame(0x7E8, &[0x10, 0x0A, 0x62, 0xF1, 0x90, b'W', b'V', b'W']),
+            ),
+        ],
+        3 => vec![(0, frame(0x7E8, &[0x21, b'Z', b'Z', b'Z', b'1', b'2']))],
+        _ => Vec::new(),
+    }));
+    let mut elm = timed_elm(unit);
+    assert_eq!(
+        ask(&mut elm, "22F190"),
+        [
+            "7F 22 78",
+            "00A",
+            "0: 62 F1 90 57 56 57",
+            "1: 5A 5A 5A 31 32 AA AA"
+        ]
+    );
+
+    // A first frame that starts over drops the one before.
+    let unit = Timed::new(Box::new(|f: &CanFrame| match f.data[0] >> 4 {
+        0 => vec![
+            (0, frame(0x7E8, &[0x10, 0x0A, 0x62, 0xF1, 0x90, 1, 2, 3])),
+            (
+                5,
+                frame(0x7E8, &[0x10, 0x0A, 0x62, 0xF1, 0x90, b'W', b'V', b'W']),
+            ),
+        ],
+        3 => vec![(10, frame(0x7E8, &[0x21, b'Z', b'Z', b'Z', b'1', b'2']))],
+        _ => Vec::new(),
+    }));
+    let mut elm = timed_elm(unit);
+    assert_eq!(
+        ask(&mut elm, "22F190"),
+        ["00A", "0: 62 F1 90 57 56 57", "1: 5A 5A 5A 31 32 AA AA"]
+    );
 }
