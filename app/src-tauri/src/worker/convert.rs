@@ -30,7 +30,7 @@ pub(super) fn is_stored_kind(kind: &str) -> bool {
 }
 
 // Same for "dauerhaft", the permanent codes of service 0A.
-fn is_permanent_kind(kind: &str) -> bool {
+pub(super) fn is_permanent_kind(kind: &str) -> bool {
     kind == "dauerhaft" || kind == "permanent" || kind == l("dauerhaft", "permanent")
 }
 

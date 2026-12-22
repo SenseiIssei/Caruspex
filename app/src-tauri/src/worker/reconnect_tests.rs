@@ -4,7 +4,7 @@ use std::io::{ErrorKind, Read, Write};
 use std::net::TcpListener;
 use std::thread::JoinHandle;
 
-use super::tests::{Collect, quick_demo, wait_for};
+use super::tests::{Collect, KeptCar, new_codes, quick_demo, wait_for};
 use super::*;
 
 const PATIENCE: Duration = Duration::from_secs(20);
@@ -19,6 +19,11 @@ struct Adapter {
 impl Adapter {
     /// `port` 0 takes any free one.
     fn in_range(port: u16) -> Self {
+        Self::in_front_of(port, quick_demo)
+    }
+
+    /// The same in front of the car `plug` gives, asked per connection.
+    fn in_front_of(port: u16, plug: impl Fn() -> Box<dyn Transport> + Send + 'static) -> Self {
         let listener = TcpListener::bind(("127.0.0.1", port)).expect("port is free");
         listener.set_nonblocking(true).unwrap();
         let port = listener.local_addr().unwrap().port();
@@ -34,7 +39,7 @@ impl Adapter {
                 socket
                     .set_read_timeout(Some(Duration::from_millis(5)))
                     .unwrap();
-                let mut car = quick_demo();
+                let mut car = plug();
                 let mut buffer = [0u8; 256];
                 while !gone.load(Ordering::SeqCst) {
                     match socket.read(&mut buffer) {
@@ -244,4 +249,73 @@ fn a_panic_in_a_try_leaves_nothing_of_it_behind() {
     worker.handle(over_wifi(1));
     let events = sink.take();
     assert_eq!(Collect::named(&events, "failed").len(), 1, "{events:?}");
+}
+
+/// Live values and the watch over a break: the page asks for the same values
+/// again (state/liveRun.ts), and the watch goes on beside them.
+#[test]
+fn the_fault_watch_goes_on_with_the_live_values_after_a_break() {
+    let clock = caruspex_demo::DemoClock::new(20.0);
+    let car = KeptCar::new(&clock);
+    let plugged = |car: &KeptCar| {
+        let car = car.clone();
+        move || Box::new(car.clone()) as Box<dyn Transport>
+    };
+    let values = || Job::StartLive(vec![0x0C, 0x0D]);
+    // The live values that came in after the car was asked for its codes.
+    let both_go_on = |sink: &Collect| {
+        assert!(wait_for(sink, "live_values", 1, PATIENCE));
+        sink.take();
+        assert!(wait_for(sink, "live_values", 25, PATIENCE));
+        let events = sink.take();
+        let asked = Collect::named(&events, "log_line")
+            .iter()
+            .filter(|l| l["line"].as_str().is_some_and(|l| l.contains("> 07 ")))
+            .count();
+        assert!(asked > 0, "{events:?}");
+        events
+    };
+
+    let adapter = Adapter::in_front_of(0, plugged(&car));
+    let (mut worker, sink) = worker_with_pauses(&[50, 50, 1500, 1500, 1500]);
+    worker.apply_settings(AppSettings {
+        watch_faults: true,
+        ..AppSettings::default()
+    });
+    worker.watch.every = Duration::from_millis(100);
+    let handle = start(worker);
+    handle.send(over_wifi(adapter.port));
+    assert!(everything_read(&sink));
+    handle.send(Job::ReadDetails);
+    handle.send(Job::ClearFaults);
+    handle.send(values());
+    assert!(new_codes(&both_go_on(&sink)).is_empty());
+    clock.advance(200.0);
+    assert!(wait_for(&sink, "new_faults", 1, PATIENCE));
+    assert_eq!(new_codes(&sink.take()), ["P0300"]);
+
+    // The lean mixture comes back while the link is gone.
+    let port = adapter.leaves();
+    assert!(wait_for(&sink, "closed", 1, PATIENCE));
+    let mut seen = sink.take();
+    clock.advance(60.0);
+    let adapter = Adapter::in_front_of(port, plugged(&car));
+    assert!(wait_for(&sink, "connected", 1, PATIENCE));
+    handle.send(values());
+    handle.send(Job::ReadDetails);
+    assert!(everything_read(&sink));
+    assert!(wait_for(&sink, "live_values", 1, PATIENCE));
+    seen.extend(sink.take());
+    assert_eq!(Collect::named(&seen, "connected")[0]["again"], true);
+    seen.extend(both_go_on(&sink));
+    assert_eq!(new_codes(&seen), ["P0171"], "only the one from the gap");
+
+    // And a later one is reported beside the known ones, once.
+    car.answers_07(Some("7E8084703030001710442"));
+    assert!(wait_for(&sink, "new_faults", 1, PATIENCE));
+    let mut later = sink.take();
+    later.extend(both_go_on(&sink));
+    assert_eq!(new_codes(&later), ["P0442"]);
+    assert!(handle.shutdown(Duration::from_secs(5)));
+    drop(adapter);
 }

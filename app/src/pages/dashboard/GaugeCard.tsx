@@ -8,7 +8,7 @@ import { Button, Card } from "../../components/ui";
 import { translator } from "../../i18n";
 import { useAppEvent, useBackendEvent } from "../../lib/hooks";
 import { navigate } from "../../shell/nav";
-import { startLive, stopLive, useLiveRun } from "../../state/liveRun";
+import { changeLive, startLive, stopLive, useLiveRun } from "../../state/liveRun";
 import { useLiveValues } from "../../state/liveView";
 
 const tr = translator("caruspex::DashboardPage");
@@ -109,7 +109,7 @@ export function GaugeCard({ connected }: { connected: boolean }) {
     else return;
     setPids(next);
     saveGauges(next);
-    if (running) void startLive("gauges", next);
+    void changeLive("gauges", next);
   };
 
   const perRow = shownPids.length > 6 ? 4 : Math.max(1, shownPids.length);

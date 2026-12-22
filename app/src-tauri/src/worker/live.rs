@@ -54,22 +54,32 @@ impl Worker {
         self.live_state();
     }
 
-    /// Whether the loop runs, for the pages: a scan, a check or a disconnect
-    /// ends it as well, not only the page that started it.
+    /// Whether the loop runs, for the pages: a scan or a check ends it as
+    /// well, not only the page that started it.
     fn live_state(&self) {
         self.emit("live_state", json!({ "running": self.poll_timer.active }));
     }
 
     pub(super) fn stop_live(&mut self) {
+        if self.end_live() {
+            self.live_state();
+        }
+    }
+
+    /// Stops the loop without a word to the pages. For the end of the
+    /// connection: "closed" tells them, and whether the link was lost, so
+    /// that they know which values go on when it comes back.
+    pub(super) fn end_live(&mut self) -> bool {
         self.custom_poll_keys.clear();
         // Nothing reads the session values any more: back to the default
         // session before the adapter does anything else.
         self.sessions.leave_all(&mut self.elm);
-        if self.poll_timer.active {
+        let ran = self.poll_timer.active;
+        if ran {
             self.poll_timer.stop();
             self.log(w("Messung gestoppt.", "Measurement stopped."));
-            self.live_state();
         }
+        ran
     }
 
     // One slice per tick. That keeps the loop free and stop requests from
@@ -80,6 +90,9 @@ impl Worker {
             return;
         }
         if !self.obd_ready {
+            return;
+        }
+        if self.look_for_new_faults() {
             return;
         }
         // Every other tick belongs to the manufacturer values when some are

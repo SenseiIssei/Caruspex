@@ -1,0 +1,17 @@
+[
+ {
+  "id": "c-watch47-1",
+  "de": "Neuer Fehlercode: %1",
+  "en": "New fault code: %1"
+ },
+ {
+  "id": "c-watch47-2",
+  "de": "Neue Fehlercodes lassen sich gerade nicht abfragen, der letzte Stand gilt weiter.",
+  "en": "New fault codes cannot be read right now, the last known state still stands."
+ },
+ {
+  "id": "c-watch47-3",
+  "de": "Neue Fehlercodes lassen sich wieder abfragen.",
+  "en": "New fault codes can be read again."
+ }
+]

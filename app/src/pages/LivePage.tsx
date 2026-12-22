@@ -320,6 +320,8 @@ function CarLivePage() {
     store.setWindow(settings.chartWindowSeconds);
   }, [settings.chartWindowSeconds, store]);
 
+  // After a lost link that came back the same values go on, and with them
+  // chart and recording.
   const running = useLiveRun("live");
   runningRef.current = running;
 

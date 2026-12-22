@@ -121,6 +121,11 @@ impl Worker {
         self.obd_ready = true;
         self.watch_link();
         self.batch_refused.clear();
+        if self.coming_back {
+            self.watch.came_back();
+        } else {
+            self.watch.start_over();
+        }
         self.uds_bus = StnBus::HighSpeed;
         self.car_family = None;
         self.left_out.clear();

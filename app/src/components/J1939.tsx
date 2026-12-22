@@ -6,7 +6,7 @@ import { Button, Card, Page, PageHeader, Pill } from "./ui";
 import { localeNumber, translator } from "../i18n";
 import { useBackendEvent, usePageActive } from "../lib/hooks";
 import { startLive, stopLive, useLiveRun } from "../state/liveRun";
-import { useSession } from "../state/session";
+import { session, useSession } from "../state/session";
 import "./J1939.css";
 
 const tr = translator("caruspex::Truck");
@@ -79,11 +79,14 @@ export function J1939LivePage() {
   const start = () => void startLive("j1939", []);
   const stop = () => void stopLive("j1939");
 
-  // Leaving the page or losing the connection stops listening.
+  // Leaving the page stops listening. A lost link takes this page away as
+  // well, but then the values go on when it is back.
   useEffect(() => {
-    if (!active || !connected) stop();
-  }, [active, connected]);
-  useEffect(() => stop, []);
+    if (!active) stop();
+  }, [active]);
+  useEffect(() => () => {
+    if (session.get().connected) stop();
+  }, []);
 
   const groups = useMemo(() => {
     const by = new Map<number, { name: string; rows: J1939ValueRow[] }>();

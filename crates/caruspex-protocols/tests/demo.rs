@@ -166,7 +166,13 @@ fn demo_faults_read_clear_and_come_back() {
     assert!(trigger.is_empty());
 
     // After a while of driving the causes are still there.
-    clock.advance(700.0);
+    assert_eq!(obd.read_pending_faults(), Ok((Vec::new(), true)));
+    clock.advance(200.0);
+    let (pending, whole) = obd.read_pending_faults().expect("pending");
+    assert!(whole);
+    assert_eq!(pending.len(), 1);
+    assert!(has_code(&pending, "P0300", intermittent));
+    clock.advance(500.0);
     let faults = obd.read_faults().expect("faults");
     assert!(has_code(&faults, "P0171", stored));
     assert!(has_code(&faults, "P0300", intermittent));

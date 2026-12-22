@@ -61,6 +61,7 @@
 }
 
 .drive-warnings { display: flex; flex-direction: column; gap: 10px; }
+.drive-warnings:empty { display: none; }
 .drive-warning {
   display: flex;
   align-items: center;
@@ -74,6 +75,9 @@
 }
 .drive-warning .icon { color: var(--tone); flex: none; }
 .drive-warning.ok { font-size: 20px; font-weight: 600; }
+.drive-warning.fresh { font-size: 32px; line-height: 1.2; border: 3px solid var(--tone); border-inline-start-width: 12px; }
+.drive-warning > span { min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
+.drive-more { font-size: 24px; font-weight: 700; color: var(--bad); }
 
 /* On a phone two columns stay, so all values are on one screen. The number
    has the width of its card to itself (10.500 of a motorcycle fits), the
@@ -90,4 +94,6 @@
   .drive-unit { display: block; margin: 6px 0 0; font-size: 15px; line-height: 1.2; }
   .drive-warning { padding: 12px 14px; font-size: 18px; }
   .drive-warning.ok { font-size: 16px; }
+  .drive-warning.fresh { gap: 10px; font-size: 20px; }
+  .drive-warning.fresh .icon { width: 26px; height: 26px; }
 }

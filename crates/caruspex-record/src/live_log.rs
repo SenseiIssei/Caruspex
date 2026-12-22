@@ -53,6 +53,11 @@ pub(crate) const VALUE_MAX_AGE_S: f64 = 2.0;
 /// answer count digit at the end, as in "010C1", is ignored).
 fn requested_pids(command: &str) -> Option<Vec<i32>> {
     let rest = command.strip_prefix("01")?;
+    // Hex digits are ASCII; anything else (a damaged file) is no request,
+    // and cutting off the count digit below would split the character.
+    if !rest.is_ascii() {
+        return None;
+    }
     let rest = if rest.len() % 2 == 1 {
         &rest[..rest.len() - 1]
     } else {
@@ -182,7 +187,7 @@ fn guess_format(lines: &[String], protocol: Option<char>) -> HeaderFormat {
         let pwm = protocol == Some('1')
             && bytes[0] == 0x41
             && bytes[1] == 0x6B
-            && matches!(bytes[3], 0x41 | 0x7F);
+            && matches!(bytes.get(3), Some(0x41 | 0x7F));
         if iso9141_or_vpw || kwp || pwm {
             return kline;
         }

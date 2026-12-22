@@ -24,8 +24,10 @@ import { toast } from "../components/Toast";
 import { t, tn } from "../i18n";
 import { FrameNotifier } from "../lib/frames";
 import { createStore, emitApp, useStore } from "../lib/store";
+import { warningTone } from "../lib/tone";
 import { identifyVin, type IdentifiedVehicle } from "../lib/vehicleIdentity";
 import { addCheck, findCar, garageStore, isoNow, latestOdometer, rememberConnection, serviceStatus, touchCar } from "./garage";
+import { limitStore } from "./liveLimits";
 
 const MW = "caruspex::MainWindow";
 
@@ -71,6 +73,11 @@ export interface SessionState {
   identity: IdentifiedVehicle | null;
   haveFaults: boolean;
   faults: FaultRow[];
+  // Codes that came up on this drive while values were read, as long as they
+  // are in the fault memory (driving mode).
+  newFaults: FaultRow[];
+  // The last look for new codes got no whole answer: not "no faults".
+  watchUnread: boolean;
   status: StatusRow | null;
   freezeCode: string;
   freezeRows: LiveRow[];
@@ -121,6 +128,8 @@ const initial: SessionState = {
   identity: null,
   haveFaults: false,
   faults: [],
+  newFaults: [],
+  watchUnread: false,
   status: null,
   freezeCode: "",
   freezeRows: [],
@@ -319,6 +328,8 @@ function resetVehicle(): Partial<SessionState> {
     identity: null,
     haveFaults: false,
     faults: [],
+    newFaults: [],
+    watchUnread: false,
     status: null,
     freezeCode: "",
     freezeRows: [],
@@ -355,6 +366,18 @@ async function onVin(vin: string): Promise<void> {
   recordCheck();
 }
 
+// The VIN of the car a lost connection belonged to, null without a break.
+let vinBefore: string | null = null;
+
+// The first word on the VIN after a break. Only the same VIN keeps the new
+// codes: the adapter may sit in another car by now.
+function afterBreak(raw: string): void {
+  if (vinBefore === null) return;
+  const vin = raw.trim().toUpperCase();
+  if (!vin || vin !== vinBefore) session.set({ newFaults: [] });
+  vinBefore = null;
+}
+
 function setVin(raw: string): void {
   const clean = raw.trim().toUpperCase();
   if (!clean || clean === session.get().vin) return;
@@ -372,8 +395,12 @@ export function startSession(): void {
   on("busy", ({ active }) => session.set({ busy: active }));
 
   on("connected", ({ adapter, transport, protocol, rawCan, stnBuses, route, j1939, again }) => {
+    const { newFaults } = session.get();
+    if (!again) vinBefore = null;
     session.set({
       ...resetVehicle(),
+      // Back by itself: what came up on this drive still counts.
+      ...(again ? { newFaults } : {}),
       connected: true,
       adapter,
       transport,
@@ -401,8 +428,11 @@ export function startSession(): void {
   });
 
   on("closed", ({ lost }) => {
+    const { newFaults, vin } = session.get();
+    vinBefore = lost ? vin || vinBefore || "" : null;
     session.set({
       ...resetVehicle(),
+      ...(lost ? { newFaults } : {}),
       recording: false,
       link: lost ? "error" : "offline",
       linkText: lost ? t(MW, "Verbindung verloren") : t(MW, "Nicht verbunden"),
@@ -416,15 +446,35 @@ export function startSession(): void {
   on("j1939_ids", ({ units }) => session.set({ j1939Ids: units }));
 
   on("faults", ({ rows }) => {
-    session.set({ faults: rows, haveFaults: true });
+    session.set((s) => ({
+      faults: rows,
+      newFaults: s.newFaults.filter((f) => rows.some((r) => r.code === f.code && !r.permanent)),
+      haveFaults: true,
+    }));
     recordCheck();
   });
+
+  on("new_faults", ({ rows, before }) => {
+    // Such a code may already be in the list as a permanent one.
+    const codes = new Set(rows.map((r) => r.code));
+    session.set((s) => ({
+      faults: [...s.faults.filter((f) => !codes.has(f.code)), ...rows],
+      newFaults: before ? s.newFaults : [...s.newFaults.filter((f) => !codes.has(f.code)), ...rows],
+    }));
+    recordCheck();
+    if (before) return;
+    for (const row of rows) toast(t(MW, "Neuer Fehlercode: %1", `${row.code}, ${row.text}`), "warning", 12000);
+    if (limitStore.get().sound) warningTone();
+  });
+
+  on("fault_watch", ({ read }) => session.set({ watchUnread: !read }));
 
   on("status", ({ row }) => {
     if (row.valid) session.set({ status: row });
   });
 
   on("vehicle_info", ({ vin, freezeCode, freezeRows }) => {
+    afterBreak(vin);
     session.set({ freezeCode, freezeRows });
     setVin(vin);
   });

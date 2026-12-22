@@ -3,6 +3,7 @@ use std::sync::Mutex;
 use caruspex_demo::{DemoOptions, DemoTransport};
 use caruspex_record::built_in_packs;
 
+use super::watch::LOOK_EVERY;
 use super::*;
 
 #[derive(Default)]
@@ -207,6 +208,15 @@ fn the_pages_hear_when_the_measurement_ends() {
     // Nothing runs any more, so nothing ends.
     worker.handle(Job::StopLive);
     assert!(states(&sink.take()).is_empty());
+    // A lost link says so itself. If the measurement ended first, the pages
+    // could not tell which values go on when the link is back.
+    worker.handle(Job::StartLive(vec![0x0C]));
+    sink.take();
+    worker.lose_link("out of range");
+    let events = sink.take();
+    assert!(!worker.live_running());
+    assert!(states(&events).is_empty(), "{events:?}");
+    assert_eq!(Collect::named(&events, "closed").len(), 1);
 }
 
 #[test]
@@ -1922,4 +1932,391 @@ fn watching_a_measuring_block_never_starts_basic_settings() {
     worker.handle(Job::StartBasicSetting(60));
     worker.basic_setting_tick();
     assert_eq!(asked.lock().unwrap().last(), Some(&("basic", 60)));
+}
+
+/// A demo car that stays the same car over several connections, on a clock
+/// the test moves. `pending` answers mode 07 in its place while it is set,
+/// `vin` the VIN.
+#[derive(Clone)]
+pub struct KeptCar {
+    car: Arc<Mutex<DemoTransport>>,
+    pending: Arc<Mutex<Option<&'static str>>>,
+    vin: Arc<Mutex<Option<&'static str>>>,
+    reply: Vec<u8>,
+}
+
+impl KeptCar {
+    pub fn new(clock: &caruspex_demo::DemoClock) -> Self {
+        Self {
+            car: Arc::new(Mutex::new(DemoTransport::new(DemoOptions::with_clock(
+                clock,
+            )))),
+            pending: Arc::default(),
+            vin: Arc::default(),
+            reply: Vec::new(),
+        }
+    }
+
+    pub fn answers_07(&self, line: Option<&'static str>) {
+        *self.pending.lock().unwrap() = line;
+    }
+
+    fn answers_vin(&self, line: Option<&'static str>) {
+        *self.vin.lock().unwrap() = line;
+    }
+}
+
+impl Transport for KeptCar {
+    fn write(&mut self, data: &[u8]) -> bool {
+        let set = match data {
+            b"07\r" => *self.pending.lock().unwrap(),
+            d if d.starts_with(b"0902") => *self.vin.lock().unwrap(),
+            _ => None,
+        };
+        if let Some(line) = set {
+            self.reply = format!("{line}\r\r>").into_bytes();
+            return true;
+        }
+        self.car.lock().unwrap().write(data)
+    }
+    fn read(&mut self, timeout_ms: u64) -> Vec<u8> {
+        if !self.reply.is_empty() {
+            return std::mem::take(&mut self.reply);
+        }
+        self.car.lock().unwrap().read(timeout_ms)
+    }
+    fn flush_input(&mut self) {
+        self.car.lock().unwrap().flush_input();
+    }
+    fn name(&self) -> String {
+        "kept car".into()
+    }
+}
+
+/// Connected to such a car with an empty fault memory, the watch switched on
+/// and looking on every tick, one value running, the start already noted.
+fn watching(clock: &caruspex_demo::DemoClock) -> (Worker, Arc<Collect>, KeptCar) {
+    let car = KeptCar::new(clock);
+    let sink = Arc::new(Collect::default());
+    let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
+    worker.apply_settings(AppSettings {
+        watch_faults: true,
+        ..AppSettings::default()
+    });
+    worker.handle(Job::OpenTransport {
+        transport: Box::new(car.clone()),
+        protocol_order: "6".into(),
+    });
+    worker.handle(Job::ReadDetails);
+    worker.handle(Job::ClearFaults);
+    worker.watch.every = Duration::ZERO;
+    worker.handle(Job::StartLive(vec![0x0C]));
+    worker.poll_tick();
+    (worker, sink, car)
+}
+
+pub fn new_codes(events: &[(String, Value)]) -> Vec<String> {
+    Collect::named(events, "new_faults")
+        .iter()
+        .filter(|v| v["before"] != true)
+        .flat_map(|v| v["rows"].as_array().cloned().unwrap_or_default())
+        .map(|r| r["code"].as_str().unwrap().to_string())
+        .collect()
+}
+
+/// How often mode 07 went out.
+fn asked_07(sink: &Collect) -> usize {
+    log_lines(&sink.take())
+        .iter()
+        .filter(|l| l.contains("> 07 "))
+        .count()
+}
+
+#[test]
+fn a_code_that_appears_while_measuring_is_reported_once() {
+    let clock = caruspex_demo::DemoClock::new(20.0);
+    let (mut worker, sink, _car) = watching(&clock);
+    assert!(new_codes(&sink.take()).is_empty());
+
+    // The misfire is back after 180 s of running, the lean mixture after
+    // 240 s: that one was still there as a permanent code, but its fault
+    // coming back is news.
+    clock.advance(200.0);
+    worker.poll_tick();
+    let events = sink.take();
+    assert_eq!(new_codes(&events), ["P0300"]);
+    let row = &Collect::named(&events, "new_faults")[0]["rows"][0];
+    assert_eq!(row["stored"], false);
+    assert!(!row["text"].as_str().unwrap().is_empty());
+    assert_eq!(Collect::named(&events, "status").len(), 1);
+    assert!(Collect::named(&events, "busy").is_empty());
+    clock.advance(60.0);
+    worker.poll_tick();
+    assert_eq!(new_codes(&sink.take()), ["P0171"]);
+    worker.poll_tick();
+    // Read by hand in between, it is still the same fault.
+    worker.handle(Job::ReadFaults);
+    worker.poll_tick();
+    assert!(new_codes(&sink.take()).is_empty(), "said once");
+}
+
+#[test]
+fn a_pending_code_that_is_confirmed_later_is_no_second_one() {
+    let clock = caruspex_demo::DemoClock::new(20.0);
+    let (mut worker, sink, car) = watching(&clock);
+    sink.take();
+    car.answers_07(Some("7E80447010300"));
+    worker.poll_tick();
+    assert_eq!(new_codes(&sink.take()), ["P0300"]);
+    // Confirmed: it moved from the pending codes to the stored ones, and
+    // later it is in both.
+    car.answers_07(Some("7E8024700"));
+    worker.poll_tick();
+    car.answers_07(Some("7E80447010300"));
+    worker.poll_tick();
+    assert!(new_codes(&sink.take()).is_empty());
+}
+
+#[test]
+fn codes_from_before_the_start_are_no_news() {
+    let clock = caruspex_demo::DemoClock::new(20.0);
+    let car = KeptCar::new(&clock);
+    let sink = Arc::new(Collect::default());
+    let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
+    worker.apply_settings(AppSettings {
+        watch_faults: true,
+        ..AppSettings::default()
+    });
+    // The first reading misses the pending codes.
+    car.answers_07(Some("NO DATA"));
+    worker.handle(Job::OpenTransport {
+        transport: Box::new(car.clone()),
+        protocol_order: "6".into(),
+    });
+    worker.handle(Job::StartLive(vec![0x0C]));
+    car.answers_07(Some("7E80447010420"));
+    sink.take();
+    worker.poll_tick();
+    let events = sink.take();
+    assert!(new_codes(&events).is_empty(), "{events:?}");
+    // The list still gets what it did not show yet, marked as such.
+    for event in Collect::named(&events, "new_faults") {
+        assert_eq!(event["before"], true);
+    }
+}
+
+#[test]
+fn an_answer_that_could_not_be_read_is_not_no_faults() {
+    // Silence, a refusal, and four codes of which one frame arrived.
+    for (line, seen) in [
+        ("NO DATA", vec![]),
+        ("7E8037F0722", vec![]),
+        ("7E8100A470401710300", vec!["P0171", "P0300"]),
+    ] {
+        let clock = caruspex_demo::DemoClock::new(20.0);
+        let (mut worker, sink, car) = watching(&clock);
+        assert!(Collect::named(&sink.take(), "fault_watch").is_empty());
+        car.answers_07(Some(line));
+        worker.poll_tick();
+        worker.poll_tick();
+        let events = sink.take();
+        let told = Collect::named(&events, "fault_watch");
+        assert_eq!(told.len(), 1, "{line}: said once: {events:?}");
+        assert_eq!(told[0]["read"], false, "{line}");
+        // What stands in front of the gap is right and counts.
+        assert_eq!(new_codes(&events), seen, "{line}");
+
+        // Readable again: nothing is reported a second time.
+        car.answers_07(None);
+        worker.poll_tick();
+        let events = sink.take();
+        assert_eq!(Collect::named(&events, "fault_watch")[0]["read"], true);
+        assert!(new_codes(&events).is_empty(), "{line}");
+    }
+}
+
+#[test]
+fn half_an_answer_is_no_start() {
+    let clock = caruspex_demo::DemoClock::new(20.0);
+    let (mut worker, sink, car) = watching(&clock);
+    // Off and on again: the start is noted anew.
+    for watch_faults in [false, true] {
+        worker.apply_settings(AppSettings {
+            watch_faults,
+            ..AppSettings::default()
+        });
+    }
+    car.answers_07(Some("7E8100A470401710300"));
+    worker.poll_tick();
+    car.answers_07(Some("7E806470201710300"));
+    sink.take();
+    worker.poll_tick();
+    assert!(new_codes(&sink.take()).is_empty(), "they were there before");
+}
+
+#[test]
+fn the_watch_goes_on_after_a_break_without_old_codes() {
+    let clock = caruspex_demo::DemoClock::new(20.0);
+    let (mut worker, sink, car) = watching(&clock);
+    clock.advance(200.0);
+    worker.poll_tick();
+    assert_eq!(new_codes(&sink.take()), ["P0300"]);
+
+    // The link breaks, the lean mixture comes back during the gap, and the
+    // connection is back the way reconnect_tick does it.
+    worker.end_connection();
+    clock.advance(60.0);
+    worker.coming_back = true;
+    worker.carry_out(Job::OpenTransport {
+        transport: Box::new(car),
+        protocol_order: "6".into(),
+    });
+    let events = sink.take();
+    assert_eq!(Collect::named(&events, "connected")[0]["again"], true);
+    assert_eq!(new_codes(&events), ["P0171"], "{events:?}");
+    // The page starts its values again.
+    worker.handle(Job::StartLive(vec![0x0C]));
+    worker.poll_tick();
+    worker.handle(Job::ReadFaults);
+    worker.poll_tick();
+    assert!(new_codes(&sink.take()).is_empty());
+}
+
+#[test]
+fn without_the_same_vin_after_a_break_the_watch_starts_anew() {
+    for other_vin in [true, false] {
+        let clock = caruspex_demo::DemoClock::new(20.0);
+        let (mut worker, sink, car) = watching(&clock);
+        assert_eq!(worker.watch.vin, DemoTransport::vin());
+        // Before the break the adapter sat in a car with another VIN, or the
+        // car does not tell its VIN any more.
+        if other_vin {
+            worker.watch.vin = "WVWZZZ1KZ6W000001".into();
+        } else {
+            car.answers_vin(Some("NO DATA"));
+        }
+        worker.end_connection();
+        clock.advance(200.0);
+        sink.take();
+        worker.coming_back = true;
+        worker.carry_out(Job::OpenTransport {
+            transport: Box::new(car),
+            protocol_order: "6".into(),
+        });
+        worker.handle(Job::ReadDetails);
+        worker.handle(Job::StartLive(vec![0x0C]));
+        worker.poll_tick();
+        assert!(
+            new_codes(&sink.take()).is_empty(),
+            "its codes were there before"
+        );
+        // From here on it is watched like any other.
+        clock.advance(60.0);
+        worker.poll_tick();
+        assert_eq!(new_codes(&sink.take()), ["P0171"]);
+    }
+}
+
+#[test]
+fn the_watch_also_runs_beside_manufacturer_values_alone() {
+    let clock = caruspex_demo::DemoClock::new(20.0);
+    let (mut worker, sink, _car) = watching(&clock);
+    // The EV page: an empty list, then its own values.
+    let key = built_in_packs()[0].key;
+    worker.handle(Job::StopLive);
+    worker.handle(Job::StartLive(Vec::new()));
+    assert!(!worker.poll_timer.active);
+    worker.handle(Job::StartCustomPoll(vec![key]));
+    assert!(worker.poll_timer.active);
+    clock.advance(200.0);
+    worker.poll_tick();
+    assert_eq!(new_codes(&sink.take()), ["P0300"]);
+}
+
+#[test]
+fn a_silent_k_line_unit_has_no_codes_as_long_as_the_car_answers() {
+    let (mut worker, sink) = {
+        let sink = Arc::new(Collect::default());
+        let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
+        worker.apply_settings(AppSettings {
+            watch_faults: true,
+            ..AppSettings::default()
+        });
+        (worker, sink)
+    };
+    // An ELM327 on ISO 9141-2: mode 07 stays without an answer.
+    struct KLine(Vec<u8>, Arc<AtomicBool>);
+    impl Transport for KLine {
+        fn write(&mut self, data: &[u8]) -> bool {
+            let line = String::from_utf8_lossy(data);
+            let answer = match line.trim() {
+                "ATZ" | "ATI" => "ELM327 v1.4b",
+                "ATDPN" => "3",
+                l if l.starts_with("0100") && !self.1.load(Ordering::SeqCst) => "4100BE3EB811",
+                l if l.starts_with("010C") => "410C0FA0",
+                l if l.starts_with("AT") => "OK",
+                _ => "NO DATA",
+            };
+            self.0 = format!("{answer}\r\r>").into_bytes();
+            true
+        }
+        fn read(&mut self, _timeout_ms: u64) -> Vec<u8> {
+            std::mem::take(&mut self.0)
+        }
+        fn flush_input(&mut self) {}
+        fn name(&self) -> String {
+            "k-line".into()
+        }
+    }
+    let silent = Arc::new(AtomicBool::new(false));
+    worker.handle(Job::OpenTransport {
+        transport: Box::new(KLine(Vec::new(), silent.clone())),
+        protocol_order: "3".into(),
+    });
+    assert!(worker.obd_ready && !worker.elm.is_can());
+    worker.watch.every = Duration::ZERO;
+    worker.handle(Job::StartLive(vec![0x0C]));
+    sink.take();
+    worker.poll_tick();
+    assert!(Collect::named(&sink.take(), "fault_watch").is_empty());
+    // Nothing answers any more: that is not an empty fault memory.
+    silent.store(true, Ordering::SeqCst);
+    worker.poll_tick();
+    assert_eq!(
+        Collect::named(&sink.take(), "fault_watch")[0]["read"],
+        false
+    );
+}
+
+#[test]
+fn the_look_for_new_codes_comes_every_30_seconds_and_only_when_wanted() {
+    // Off until somebody switches it on.
+    let (mut worker, sink) = demo_worker();
+    worker.handle(Job::StartLive(vec![0x0C]));
+    sink.take();
+    worker.poll_tick();
+    assert_eq!(asked_07(&sink), 0);
+
+    let clock = caruspex_demo::DemoClock::new(20.0);
+    let (mut worker, sink, _car) = watching(&clock);
+    worker.watch.every = LOOK_EVERY;
+    assert_eq!(LOOK_EVERY, Duration::from_secs(30));
+    sink.take();
+    // It asked a moment ago: every tick reads values.
+    for _ in 0..5 {
+        worker.poll_tick();
+    }
+    assert_eq!(asked_07(&sink), 0);
+    worker.watch.every = Duration::ZERO;
+    worker.poll_tick();
+    assert_eq!(asked_07(&sink), 1);
+
+    // While the acceleration is timed nothing gets in between.
+    worker.handle(Job::StartTiming(vec![0x0D]));
+    worker.poll_tick();
+    assert_eq!(asked_07(&sink), 0);
+
+    // Without a measurement and without a car no timer is set for it.
+    worker.handle(Job::StopLive);
+    assert!(!worker.poll_timer.active);
 }

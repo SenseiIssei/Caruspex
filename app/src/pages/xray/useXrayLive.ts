@@ -27,9 +27,10 @@ export function useXrayLive({ active, connected, supported }: { active: boolean;
     const pids = LIVE_KEYS.map((k) => k.pid).filter((p) => supported.length === 0 || supported.includes(p));
     void startLive("xray", pids);
   };
+  // Also while the link is gone: then nothing goes on when it is back.
   useEffect(() => {
-    if (!active || !connected) void stopLive("xray");
-  }, [active, connected]);
+    if (!active) void stopLive("xray");
+  }, [active]);
 
   return { liveRows, liveOn, toggleLive };
 }

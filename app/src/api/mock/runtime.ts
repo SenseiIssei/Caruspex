@@ -62,6 +62,12 @@ export const link = {
   // "Log raw adapter traffic" (logRaw, on by default): the worker then logs
   // every request with its answer, one line per live tick.
   logRaw: true,
+  // The look for new fault codes (worker/watch.rs).
+  watchFaults: false,
+  watchStarted: false,
+  watchAllowed: false,
+  knownFaults: [] as string[],
+  lastFaultLook: 0,
   recording: "" as string,
   exchanges: 0,
   cancel: false,

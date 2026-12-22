@@ -11,6 +11,7 @@ The **Live values** page (pro mode) shows what the sensors measure right now. In
 - A rolling chart for several values at once. Over long windows (up to an hour) the chart thins out old points but keeps every peak and dip.
 - Recording to CSV.
 - Smallest, average and largest reading for every value, and **your own warning limits**: when a value goes above or below your limit, a message appears on every page, on request with a tone.
+- **New fault codes at once**: while values are running, Caruspex asks for pending faults every 30 seconds. When a new code comes up, a message with a tone appears on every page, often before the engine light comes on. It is off until you switch it on, in **Driving mode** or in the settings under **Live values**.
 
 ## Manufacturer and own values
 

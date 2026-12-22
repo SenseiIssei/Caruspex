@@ -11,6 +11,7 @@ La página **Valores en vivo** (modo profesional) muestra lo que miden los senso
 - Una gráfica continua para varios valores a la vez. En ventanas largas (hasta una hora) la gráfica aclara los puntos antiguos, pero conserva cada pico y cada bajada.
 - Grabación a CSV.
 - Valor mínimo, medio y máximo de cada lectura, y **tus propios límites de aviso**: cuando un valor sube o baja más allá de tu límite, aparece un mensaje en todas las páginas, con un tono si lo deseas.
+- **Nuevos códigos de avería al momento**: mientras se leen valores, Caruspex pregunta cada 30 segundos por fallos pendientes. Si aparece un código nuevo, sale un mensaje con un tono en todas las páginas, a menudo antes de que se encienda el testigo del motor. De fábrica está desactivado; se activa en **Modo conducción** o en los ajustes, en **Valores en vivo**.
 
 ## Valores del fabricante y propios
 

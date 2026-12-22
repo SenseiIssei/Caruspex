@@ -2,10 +2,12 @@
 // backend of the browser preview.
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { call, on } from "../api";
-import type { LiveRow } from "../api";
+import type { FaultRow, LiveRow } from "../api";
 import { emit } from "../api/mock/runtime";
 import { onApp } from "../lib/store";
+import { driveWarnings } from "../pages/DrivePage";
 import { collectReportExtras, collectReportState, reportHtml } from "../report/report";
+import { liveRunning, startLive } from "./liveRun";
 import { live, liveFrames, session, startSession } from "./session";
 
 function row(pid: number, value: number): LiveRow {
@@ -74,6 +76,83 @@ describe("live values", () => {
     await call("close_adapter");
     stop();
     expect(session.get().connected).toBe(false);
+  });
+});
+
+describe("a new fault code while values are read", () => {
+  const fault = (code: string, permanent = false): FaultRow => ({
+    code, kind: "", text: `text of ${code}`, throttleRelated: false, stored: false, permanent, ecu: "",
+  });
+
+  it("joins the list and stands out as long as it is in the memory", () => {
+    emit("faults", { rows: [fault("P0171", true), fault("P0420", true)] });
+    emit("new_faults", { rows: [fault("P0171")] });
+    emit("new_faults", { rows: [fault("P0300")] });
+    // The returned fault takes the place of its permanent entry.
+    expect(session.get().faults.map((f) => [f.code, f.permanent])).toEqual([["P0420", true], ["P0171", false], ["P0300", false]]);
+    expect(session.get().newFaults.map((f) => f.code)).toEqual(["P0171", "P0300"]);
+    // Still in the memory: it goes on standing out. Gone: it does not.
+    emit("faults", { rows: [fault("P0300"), fault("P0171", true)] });
+    expect(session.get().newFaults.map((f) => f.code)).toEqual(["P0300"]);
+    emit("faults", { rows: [] });
+    expect(session.get().newFaults).toEqual([]);
+  });
+
+  it("takes codes from before the start into the list only", () => {
+    emit("faults", { rows: [] });
+    emit("new_faults", { rows: [fault("P0420")], before: true });
+    expect(session.get().faults.map((f) => f.code)).toEqual(["P0420"]);
+    expect(session.get().newFaults).toEqual([]);
+  });
+
+  it("survives a break that ends by itself, not a new connection", () => {
+    const link = { adapter: "", transport: "", protocol: "" };
+    emit("new_faults", { rows: [fault("P0300")] });
+    emit("closed", { lost: "out of range" });
+    emit("connected", { ...link, again: true });
+    expect(session.get().newFaults.map((f) => f.code)).toEqual(["P0300"]);
+    emit("closed", { lost: "out of range" });
+    emit("connected", link);
+    expect(session.get().newFaults).toEqual([]);
+    emit("closed", {});
+  });
+
+  it("lets go of the codes when it is not the same VIN after the break", () => {
+    const link = { adapter: "", transport: "", protocol: "" };
+    const car = (vin: string) => emit("vehicle_info", { vin, freezeCode: "", freezeRows: [] });
+    emit("connected", link);
+    car("WVWZZZ1KZ6W000001");
+    emit("new_faults", { rows: [fault("P0300")] });
+    for (const [vin, left] of [["WVWZZZ1KZ6W000001", 1], ["WVWZZZ1KZ6W000002", 0], ["", 0]] as const) {
+      emit("closed", { lost: "out of range" });
+      emit("connected", { ...link, again: true });
+      car(vin);
+      expect(session.get().newFaults).toHaveLength(left);
+      emit("new_faults", { rows: [fault("P0300")] });
+    }
+    emit("closed", {});
+  });
+
+  it("keeps them while the live values go on after the break", async () => {
+    const link = { adapter: "", transport: "", protocol: "" };
+    emit("connected", link);
+    emit("vehicle_info", { vin: "WVWZZZ1KZ6W000001", freezeCode: "", freezeRows: [] });
+    emit("new_faults", { rows: [fault("P0300")] });
+    await startLive("live", [0x0c]);
+    emit("closed", { lost: "out of range" });
+    emit("connected", { ...link, again: true });
+    emit("faults", { rows: [fault("P0300")] });
+    emit("vehicle_info", { vin: "WVWZZZ1KZ6W000001", freezeCode: "", freezeRows: [] });
+    expect(liveRunning("live")).toBe(true);
+    expect(session.get().newFaults.map((f) => f.code)).toEqual(["P0300"]);
+    emit("closed", {});
+  });
+
+  it("does not call it no warning when the codes could not be read", () => {
+    emit("fault_watch", { read: false });
+    expect(driveWarnings(new Map(), false, 0, session.get().watchUnread)).toHaveLength(1);
+    emit("fault_watch", { read: true });
+    expect(driveWarnings(new Map(), false, 0, session.get().watchUnread)).toEqual([]);
   });
 });
 
