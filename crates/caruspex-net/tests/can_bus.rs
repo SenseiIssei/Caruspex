@@ -707,3 +707,22 @@ fn slcan_lines_with_other_than_hex_digits_are_not_frames() {
         })
     );
 }
+
+#[test]
+fn can_front_end_keeps_the_priority_of_an_eight_digit_header_to_five_bits() {
+    // ATSH with 8 digits: the top byte is the priority, of which a 29 bit
+    // id has room for 5 bits, as with ATCP. More would set the flag bits
+    // of SocketCAN and J2534 (error, remote frame) above the id.
+    let sent = Arc::new(Mutex::new(Vec::new()));
+    let seen = Arc::clone(&sent);
+    let unit = Timed::new(Box::new(move |f: &CanFrame| {
+        seen.lock().unwrap().push(f.id);
+        Vec::new()
+    }));
+    let mut elm = CanElm::new(Box::new(unit), "timed", 500000);
+    ask(&mut elm, "ATSP7");
+    ask(&mut elm, "ATSHFFDA10F1");
+    elm.write(b"3E00\r");
+    let _ = elm.read(10);
+    assert_eq!(*sent.lock().unwrap(), [0x1FDA_10F1]);
+}

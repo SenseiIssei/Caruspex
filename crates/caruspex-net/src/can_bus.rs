@@ -316,7 +316,8 @@ impl CanElm {
             }
             let value = u32::from_str_radix(id, 16).unwrap_or(0);
             if id.len() == 8 {
-                self.priority = value >> 24;
+                // A 29 bit id has room for 5 bits of priority, as with ATCP.
+                self.priority = (value >> 24) & 0x1F;
                 self.front.header = value & 0xFFFFFF;
             } else {
                 self.front.header = value;
