@@ -1,0 +1,17 @@
+{
+ "c-dtcwvc50-1": "Alternador superior",
+ "c-dtcwvc50-2": "Presión de control de inyección más baja que la solicitada",
+ "c-dtcwvc50-3": "Bus de datos del sensor combinado de guiñada y aceleración",
+ "c-dtcwvc50-4": "Señal del sensor de oxígeno",
+ "c-dtcwvc50-5": "Electrónica de potencia (híbrido)",
+ "c-dtcwvc50-6": "Bus CAN de carrocería (B-CAN) desconectado",
+ "c-dtcwvc50-7": "Temperatura del aceite del diferencial trasero",
+ "c-dtcwvc50-8": "Trompo del vehículo detectado",
+ "c-dtcwvc50-9": "Unidad de control VSA con grupo hidráulico",
+ "c-dtcwvc50-10": "Detección de la posición de los neumáticos",
+ "c-dtcwvc50-11": "Tensión de alimentación de los sensores de aparcamiento delanteros",
+ "c-dtcwvc50-12": "Tensión de alimentación de los sensores de aparcamiento traseros",
+ "c-dtcwvc50-13": "Sensor de aparcamiento lateral trasero derecho",
+ "c-dtcwvc50-14": "Sensor de aparcamiento lateral trasero izquierdo",
+ "c-dtcwvc50-15": "Micrófono"
+}

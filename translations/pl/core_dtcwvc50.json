@@ -1,0 +1,17 @@
+{
+ "c-dtcwvc50-1": "Górny alternator",
+ "c-dtcwvc50-2": "Ciśnienie sterujące wtryskiem niższe od zadanego",
+ "c-dtcwvc50-3": "Magistrala danych zespolonego czujnika prędkości odchylenia i przyspieszenia",
+ "c-dtcwvc50-4": "Sygnał sondy lambda",
+ "c-dtcwvc50-5": "Elektronika mocy (hybryda)",
+ "c-dtcwvc50-6": "Magistrala CAN nadwozia (B-CAN) wyłączona",
+ "c-dtcwvc50-7": "Temperatura oleju tylnego mechanizmu różnicowego",
+ "c-dtcwvc50-8": "Wykryto obrót pojazdu w poślizgu",
+ "c-dtcwvc50-9": "Sterownik VSA z modulatorem hydraulicznym",
+ "c-dtcwvc50-10": "Rozpoznawanie położenia opon",
+ "c-dtcwvc50-11": "Napięcie zasilania przednich czujników parkowania",
+ "c-dtcwvc50-12": "Napięcie zasilania tylnych czujników parkowania",
+ "c-dtcwvc50-13": "Boczny czujnik parkowania, prawy tył",
+ "c-dtcwvc50-14": "Boczny czujnik parkowania, lewy tył",
+ "c-dtcwvc50-15": "Mikrofon"
+}

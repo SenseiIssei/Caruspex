@@ -30,8 +30,10 @@ brand_codes.csv, separated by ';', lines starting with '#' are comments:
               a bulletin names the same meaning. The app says "Meaning from one
               source" next to a single code.
     source    up to four sources, comma separated, so a row can be checked
-              again: the NHTSA id of a bulletin, or "GM-" and the number of the
-              OBD document (GM_DOCS below)
+              again: the NHTSA id of a bulletin, "GM-" and the number of the OBD
+              document (GM_DOCS below), or the number of a paper in a recall or
+              an investigation of NHTSA ("RCRIT-14V235-2640", "PE22011-13888").
+              All papers of one recall or investigation count as one source
 
 A code that brands.py already lists for the family stays there; this table
 may not repeat it. A few makers use numbers from the ranges SAE keeps for
@@ -108,6 +110,9 @@ SAAB_DOCS = {
 # (Toyota engines and gearboxes, 1996 to 2003). Their codes go to the Toyota family.
 TOYOTA_DOCS = {"Toyota_Prizm_Vibe"}
 
+# A paper of a recall (kind, campaign, number) or of an investigation at NHTSA.
+_CASE = re.compile(r"^(?:RC[A-Z]+-|RMISC-)?(\d{2}V\d{3}|PE\d{5})-\d{4,5}$")
+
 _ARG = re.compile(r"^[A-Z0-9]{1,3}$")
 
 
@@ -115,11 +120,12 @@ def _check_sources(where: str, fam: str, tier: str, refs: list[str]) -> None:
     """Up to four sources, and enough independent ones for a confirmed code."""
     assert 1 <= len(refs) <= 4 and len(set(refs)) == len(refs), f"{where}: sources {refs}"
     bulletins = [r for r in refs if re.match(r"^\d{5,8}$", r)]
-    documents = [r for r in refs if r not in bulletins]
+    cases = {m[1] for r in refs if (m := _CASE.match(r))}
+    documents = [r for r in refs if r not in bulletins and not _CASE.match(r)]
     for ref in documents:
         allowed = {"GM": GM_DOCS, "SAAB": SAAB_DOCS, "TOYOTA": TOYOTA_DOCS}.get(fam, set())
         assert ref.startswith("GM-") and ref[3:] in allowed, f"{where}: unknown source {ref!r}"
-    independent = len(bulletins) + (1 if documents else 0)
+    independent = len(bulletins) + len(cases) + (1 if documents else 0)
     assert tier == "single" or independent >= 2, f"{where}: a confirmed code needs two sources"
 
 

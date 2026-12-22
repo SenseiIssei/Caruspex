@@ -839,6 +839,16 @@ FORD;U1262;SCP data bus;;fault;-;medium;network;can_bus;confirmed;10004053,10007
 FORD;U2018;Side crash sensor communication;;fault;-;high;airbag;airbag;confirmed;616871,617964
 FORD;U2100;Control unit not initialised;;;-;medium;body;;confirmed;11025490,11034019
 FORD;U2101;Control unit configuration mismatch;;;-;medium;body;;single;11025490
+FORD;P1105;Upper generator;;fault;-;medium;charging;alternator;single;630273
+FORD;P1212;Injection control pressure lower than requested;;;-;high;injection;;single;607727
+FORD;P1244;Generator load input;;too high;-;medium;charging;alternator;single;616567
+FORD;P1245;Generator load input;;too low;-;medium;charging;alternator;single;616567
+FORD;U2017;Side crash sensor communication;;fault;-;high;airbag;airbag;confirmed;616871,617964
+FORD;C2777;Yaw and acceleration sensor cluster data bus;;fault;-;medium;brakes;;single;636273
+FORD;C1296;Wheel speed sensor;;;-;medium;brakes;wheel_speed;single;10014276,10017556
+FORD;C1297;Wheel speed sensor;;;-;medium;brakes;wheel_speed;single;10014276,10017556
+FORD;C1298;Wheel speed sensor;;;-;medium;brakes;wheel_speed;single;10014276,10017556
+FORD;C1299;Wheel speed sensor;;;-;medium;brakes;wheel_speed;single;10014276,10017556
 MAZDA;B1030;Left front seat heater;;;-;low;body;;confirmed;10169514,10186811,10226889,10232285
 MAZDA;B1032;Right front seat heater;;;-;low;body;;single;10226889,10232285,11013658,11033115
 MAZDA;B1082;HVAC air mix door right;;;-;low;body;;single;10251298,11012339
@@ -904,6 +914,18 @@ MAZDA;U2500;Front camera;;;-;medium;network;lost_comm;single;10164075,10174682
 MAZDA;U2516;CAN communication;;fault;-;low;network;can_bus;single;10009107
 MAZDA;U2646;Power tailgate control unit;;;-;low;body;;single;10246140,11019096
 MAZDA;U2701;Cockpit domain controller;;Lost communication;:;medium;network;lost_comm;single;11030624,11032016
+MAZDA;B1182;Tyre position detection;;;-;low;body;;single;11037899
+MAZDA;B1B44;Park assist sensor rear right outer;;;-;low;body;;confirmed;10240408,10241610,10244577
+MAZDA;B1B46;Park assist sensor rear right inner;;;-;low;body;;confirmed;10240408,10241610,10244577
+MAZDA;B1B48;Park assist sensor rear left outer;;;-;low;body;;confirmed;10240408,10241610,10244577
+MAZDA;B1B50;Park assist sensor rear left inner;;;-;low;body;;confirmed;10240408,10241610,10244577
+MAZDA;B1B57;Front parking sensor supply voltage;;;-;low;body;;confirmed;10241610,10244577
+MAZDA;B1B58;Rear parking sensor supply voltage;;;-;low;body;;confirmed;10241610,10244577
+MAZDA;B1B5A;Right rear side parking sensor;;;-;low;body;;confirmed;10240408,10241610
+MAZDA;B1B5C;Left rear side parking sensor;;;-;low;body;;confirmed;10240408,10241610
+MAZDA;P1C0E;EVAP system small leak detected - fuel tank side;;;-;medium;evap;;single;11037005
+MAZDA;P1C12;Fuel tank pressure sensor;;stuck;-;medium;evap;;single;11037005
+MAZDA;U2142;Microphone;;Lost communication;:;low;network;lost_comm;single;10248394,11008568,10248299
 TOYOTA;B1000;Centre airbag sensor assembly;;fault;-;high;airbag;airbag;single;10132448,10150018
 TOYOTA;B1153;Seat position sensor;;;-;low;body;;single;10019646
 TOYOTA;B1423;A/C refrigerant pressure sensor;;circuit;-;low;climate;;single;10185762
@@ -1095,6 +1117,18 @@ HONDA;U1291;Relay control module;;Lost communication;:;low;network;lost_comm;con
 HONDA;U129D;Rear wheel steering control unit;;Lost communication;:;medium;network;lost_comm;confirmed;10134525,10136429,10142630
 HONDA;U12B7;Radar sensor local CAN bus;;fault;-;medium;network;can_bus;single;10115759
 HONDA;U1803;Ethernet of the CAN gateway control unit;;fault;-;low;network;;confirmed;10237040,10234577
+HONDA;P1164;Oxygen sensor signal;;range/performance;-;medium;exhaust;;single;10002571
+HONDA;P1D9A;Power control unit (hybrid);;over temperature;-;high;hybrid;hybrid_system;single;11031283,11031285
+HONDA;P1F3C;Power control unit (hybrid);;over temperature;-;high;hybrid;hybrid_system;single;11031283,11031285
+HONDA;C1194;Air suspension reservoir pressure;;too low;-;medium;chassis;;single;11029237
+HONDA;C1644;Air suspension height sensor front left;;;-;medium;chassis;;single;11027817
+HONDA;C1645;Air suspension height sensor front right;;;-;medium;chassis;;single;11027817
+HONDA;C1646;Air suspension height sensor rear left;;;-;medium;chassis;;single;11027817
+HONDA;C1647;Air suspension height sensor rear right;;;-;medium;chassis;;single;11027817
+HONDA;U1280;Body CAN bus (B-CAN) switched off;;;-;medium;network;can_bus;single;10171031
+HONDA;C1860;Rear differential fluid temperature;;;-;medium;transmission;;single;PE22011-13888
+HONDA;C1861;Vehicle spin detected;;;-;low;chassis;;single;PE22011-13888
+HONDA;C1872;VSA modulator-control unit;;;-;medium;brakes;;single;PE22011-13888
 NISSAN;B1022;Occupant classification system;;;-;high;airbag;airbag;single;10192455
 NISSAN;B1134;Driver seat side airbag circuit;;open;-;high;airbag;airbag;confirmed;10020081,10044443
 NISSAN;B1136;Left front side airbag module;;short to ground;-;high;airbag;airbag;single;10017047

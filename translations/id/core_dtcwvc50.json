@@ -1,0 +1,17 @@
+{
+ "c-dtcwvc50-1": "Generator atas",
+ "c-dtcwvc50-2": "Tekanan kontrol injeksi lebih rendah dari permintaan",
+ "c-dtcwvc50-3": "Bus data rangkaian sensor yaw dan akselerasi",
+ "c-dtcwvc50-4": "Sinyal sensor oksigen",
+ "c-dtcwvc50-5": "Unit elektronika daya (hybrid)",
+ "c-dtcwvc50-6": "Bus CAN bodi (B-CAN) dimatikan",
+ "c-dtcwvc50-7": "Suhu oli diferensial belakang",
+ "c-dtcwvc50-8": "Kendaraan tergelincir berputar terdeteksi",
+ "c-dtcwvc50-9": "Unit kontrol VSA dengan unit hidrolik",
+ "c-dtcwvc50-10": "Deteksi posisi ban",
+ "c-dtcwvc50-11": "Tegangan suplai sensor parkir depan",
+ "c-dtcwvc50-12": "Tegangan suplai sensor parkir belakang",
+ "c-dtcwvc50-13": "Sensor parkir samping belakang kanan",
+ "c-dtcwvc50-14": "Sensor parkir samping belakang kiri",
+ "c-dtcwvc50-15": "Mikrofon"
+}

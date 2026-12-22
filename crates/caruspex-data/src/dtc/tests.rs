@@ -1199,3 +1199,24 @@ fn new_codes_of_mercedes_toyota_and_chrysler() {
         assert!(info.text.starts_with(text), "{brand} {code}: {}", info.text);
     }
 }
+
+#[test]
+fn new_codes_of_honda_mazda_and_ford() {
+    let _lang = english();
+    for (code, brand, text) in [
+        ("C1861", "Acura", "Vehicle spin detected"),
+        ("C1644", "Honda", "Air suspension height sensor front left"),
+        ("B1B5A", "Mazda", "Right rear side parking sensor"),
+        ("P1C12", "Mazda", "Fuel tank pressure sensor - stuck"),
+        (
+            "P1212",
+            "Ford",
+            "Injection control pressure lower than requested",
+        ),
+        ("P1105", "Lincoln", "Upper generator - fault"),
+    ] {
+        let info = lookup_dtc(code, brand);
+        assert!(info.known, "{brand} {code}");
+        assert!(info.text.starts_with(text), "{brand} {code}: {}", info.text);
+    }
+}

@@ -81,12 +81,12 @@ Manufacturer codes per family: before 2026-12-10, after the first three imports 
 | VAG (VW, Audi, Seat, Skoda) | 64 | 235 | 668 | 55 | 57 | 137 | 476 |
 | BMW/Mini | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Mercedes-Benz/Smart | 3 | 59 | 166 | 1 | 12 | 18 | 147 |
-| Ford | 109 | 122 | 140 | 80 | 18 | 20 | 40 |
-| Mazda | 4 | 37 | 66 | 1 | 22 | 26 | 39 |
+| Ford | 109 | 122 | 150 | 80 | 18 | 21 | 49 |
+| Mazda | 4 | 37 | 78 | 1 | 22 | 34 | 43 |
 | GM | 39 | 904 | 2849 | 39 | 11 | 41 | 2769 |
 | Opel/Vauxhall | 0 | 0 | 2 | 0 | 0 | 0 | 2 |
 | Toyota/Lexus | 38 | 95 | 166 | 28 | 33 | 40 | 98 |
-| Honda/Acura | 58 | 68 | 79 | 26 | 17 | 25 | 28 |
+| Honda/Acura | 58 | 68 | 91 | 26 | 17 | 25 | 40 |
 | Nissan/Infiniti | 81 | 132 | 235 | 44 | 17 | 43 | 148 |
 | Hyundai/Kia | 17 | 58 | 242 | 7 | 28 | 77 | 158 |
 | Renault/Dacia | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -101,7 +101,7 @@ Manufacturer codes per family: before 2026-12-10, after the first three imports 
 | Suzuki | 0 | 0 | 8 | 0 | 0 | 0 | 8 |
 | Saab | 0 | 0 | 101 | 0 | 0 | 0 | 101 |
 | Isuzu | 0 | 0 | 10 | 0 | 0 | 1 | 9 |
-| **Total** | **722** | **2412** | **5966** | **294** | **618** | **954** | **4718** |
+| **Total** | **722** | **2412** | **6000** | **294** | **618** | **963** | **4743** |
 
 ### Marked as unconfirmed
 
@@ -124,6 +124,13 @@ Some makers use one number for different faults, depending on the car or on the 
 - Nissan C258E: in the driver assistance of the Ariya (10246446) and in the radar control unit of the Infiniti QX60 (11033024).
 
 Read again on the way: Jaguar/Land Rover B14AD is the touch screen, as its bulletin (10142161) says, and Hyundai C1604 is filed under the chassis, not under the steering. None of this was tested on a car.
+
+### New codes of Honda, Mazda and Ford, 2026-12-22
+
+12 codes of Honda, 12 of Mazda and 10 of Ford. Every row was searched in its source again.
+
+- Honda C1860, C1861 and C1872 come from the list Honda gave NHTSA in the investigation PE22-011, a new kind of source. In the last column of the table such a paper is named by its number.
+- Ford P1212 stands in the bulletin as "P1211/1212".
 
 ### New codes of Mercedes, Toyota and Chrysler, 2026-12-22
 
