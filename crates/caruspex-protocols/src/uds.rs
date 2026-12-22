@@ -974,7 +974,7 @@ pub fn bmw_survey(elm: &mut Elm327) -> Vec<u8> {
         for line in &answer.lines {
             let hex: String = line.chars().filter(|c| !c.is_whitespace()).collect();
             // "607" then the tester F1, the PCI and the answer.
-            if hex.len() < 9 || !hex.is_char_boundary(5) {
+            if hex.len() < 9 || !hex.is_ascii() {
                 continue;
             }
             let (Ok(id), Ok(tester)) = (
