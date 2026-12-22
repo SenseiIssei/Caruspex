@@ -11,8 +11,9 @@
 //!   AF_BLUETOOTH/BTPROTO_RFCOMM socket. The channel comes from an SDP query
 //!   for the serial port service; if that fails, channel 1, which nearly
 //!   every ELM327 clone uses.
-//! - Elsewhere (macOS): not supported, with a text saying so. A paired
-//!   adapter is a serial port there and goes through the cable mode.
+//! - macOS: a paired adapter is a serial port under /dev/cu.*; the list
+//!   shows those ports, and connecting opens one ([`mac_ports`]).
+//! - Elsewhere: not supported, with a text saying so.
 //!
 //! The adapter has to be paired once in the system settings (PIN usually
 //! 1234 or 0000). This is the only module of the crate with `unsafe`, all of
@@ -103,21 +104,20 @@ impl RfcommTransport<SystemSocket> {
         if !os::SUPPORTED {
             return Err(not_supported());
         }
+        #[cfg(target_os = "macos")]
+        return open_port_with(device, os::connect);
+        #[cfg(not(target_os = "macos"))]
         open_with(device, os::connect)
     }
 }
 
 /// [`RfcommTransport::open`] with the connection made by `connect`, which
 /// gets the address and returns the socket or the system's error text.
+#[cfg_attr(target_os = "macos", allow(dead_code))]
 pub(crate) fn open_with<S: RfcommSocket>(
     device: &BleDevice,
     connect: impl FnOnce(u64) -> Result<S, String>,
 ) -> Result<RfcommTransport<S>, String> {
-    let shown = if device.name.is_empty() {
-        &device.id
-    } else {
-        &device.name
-    };
     let Some(address) = parse_address(&device.id) else {
         return Err(l(
             "Klassisches Bluetooth braucht die Adresse des Geräts.",
@@ -125,7 +125,31 @@ pub(crate) fn open_with<S: RfcommSocket>(
         )
         .to_string());
     };
-    match connect(address) {
+    connected(device, connect(address))
+}
+
+/// The same on macOS, where the id is the serial port of the paired adapter.
+#[cfg(any(target_os = "macos", test))]
+pub(crate) fn open_port_with<S: RfcommSocket>(
+    device: &BleDevice,
+    connect: impl FnOnce(&str) -> Result<S, String>,
+) -> Result<RfcommTransport<S>, String> {
+    if !device.id.starts_with(MAC_PORT) {
+        return Err(not_supported());
+    }
+    connected(device, connect(&device.id))
+}
+
+fn connected<S: RfcommSocket>(
+    device: &BleDevice,
+    result: Result<S, String>,
+) -> Result<RfcommTransport<S>, String> {
+    let shown = if device.name.is_empty() {
+        &device.id
+    } else {
+        &device.name
+    };
+    match result {
         Ok(socket) => Ok(RfcommTransport::with_socket(
             socket,
             format!("Bluetooth {shown}"),
@@ -230,6 +254,55 @@ impl<S: RfcommSocket> Transport for RfcommTransport<S> {
         }
         self.disconnected
     }
+}
+
+// --- The serial ports macOS makes for paired devices --------------------------
+
+/// Where macOS puts the outgoing side of its serial ports.
+#[cfg(any(target_os = "macos", test))]
+const MAC_PORT: &str = "/dev/cu.";
+
+/// What the system says about a serial port.
+#[cfg(any(target_os = "macos", test))]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum MacPort {
+    Usb,
+    Bluetooth,
+    /// Newer macOS versions do not always say what a port belongs to.
+    Unknown,
+}
+
+/// The paired adapters among the serial ports of a Mac. A port the system
+/// calls Bluetooth is one, whatever its name; one it says nothing about
+/// only with the name of an OBD adapter. The ports of the Mac itself
+/// (incoming Bluetooth connections, the debug console) are none.
+#[cfg(any(target_os = "macos", test))]
+pub(crate) fn mac_ports(ports: &[(String, MacPort)]) -> Vec<BleDevice> {
+    ports
+        .iter()
+        .filter_map(|(path, kind)| {
+            let port = path.strip_prefix(MAC_PORT)?;
+            if port.starts_with("Bluetooth-") || *kind == MacPort::Usb {
+                return None;
+            }
+            // "OBDII-SPPDev", "OBDII-Port": the service after the name.
+            let name = ["-SerialPort", "-SPPDev", "-DevB", "-Port", "-SPP"]
+                .iter()
+                .find_map(|service| port.strip_suffix(service))
+                .filter(|name| !name.is_empty())
+                .unwrap_or(port);
+            let score = obd_adapter_name_score(name);
+            (*kind == MacPort::Bluetooth || score >= 3).then(|| BleDevice {
+                id: path.clone(),
+                name: name.to_string(),
+                rssi: 0,
+                score,
+                low_energy: false,
+                classic: true,
+                profile: String::new(),
+            })
+        })
+        .collect()
 }
 
 // --- SDP: which RFCOMM channel the serial port service has -----------------
@@ -945,9 +1018,71 @@ mod os {
     }
 }
 
-// --- Everything else (macOS) --------------------------------------------------
+// --- macOS: the serial port of the paired adapter -------------------------------
 
-#[cfg(not(any(windows, target_os = "linux")))]
+#[cfg(target_os = "macos")]
+mod os {
+    use std::io;
+
+    use serialport::SerialPortType;
+
+    use super::{BleDevice, MacPort, RfcommSocket, mac_ports};
+    use crate::serial::SerialTransport;
+    use crate::transport::Transport;
+
+    pub(crate) const SUPPORTED: bool = true;
+
+    /// Over Bluetooth the rate means nothing, but the port wants one.
+    const BAUD: u32 = 38400;
+
+    /// The open serial port, which the system carries over RFCOMM.
+    pub struct Socket(SerialTransport);
+
+    impl RfcommSocket for Socket {
+        fn send(&mut self, data: &[u8]) -> io::Result<usize> {
+            if self.0.write(data) {
+                Ok(data.len())
+            } else {
+                Err(io::ErrorKind::BrokenPipe.into())
+            }
+        }
+        fn receive(&mut self, out: &mut Vec<u8>, timeout_ms: u64) -> io::Result<usize> {
+            let bytes = self.0.read(timeout_ms);
+            if bytes.is_empty() && self.0.lost() {
+                return Err(io::ErrorKind::ConnectionAborted.into());
+            }
+            out.extend_from_slice(&bytes);
+            Ok(bytes.len())
+        }
+    }
+
+    pub fn connect(port: &str) -> Result<Socket, String> {
+        let mut serial = SerialTransport::new();
+        serial.open(port, BAUD)?;
+        Ok(Socket(serial))
+    }
+
+    /// Only asks the system for its ports; nothing is opened.
+    pub(crate) fn classic_devices(_milliseconds: u64) -> Result<Vec<BleDevice>, String> {
+        let ports: Vec<(String, MacPort)> = serialport::available_ports()
+            .unwrap_or_default()
+            .into_iter()
+            .map(|p| {
+                let kind = match p.port_type {
+                    SerialPortType::UsbPort(_) => MacPort::Usb,
+                    SerialPortType::BluetoothPort => MacPort::Bluetooth,
+                    _ => MacPort::Unknown,
+                };
+                (p.port_name, kind)
+            })
+            .collect();
+        Ok(mac_ports(&ports))
+    }
+}
+
+// --- Everything else ------------------------------------------------------------
+
+#[cfg(not(any(windows, target_os = "linux", target_os = "macos")))]
 mod os {
     use std::io;
 
@@ -1379,5 +1514,61 @@ mod tests {
         assert!(bluez::info_is_classic(classic));
         assert!(bluez::info_is_classic(spp));
         assert!(!bluez::info_is_classic(le));
+    }
+
+    #[test]
+    fn a_mac_lists_its_paired_adapters() {
+        let port = |name: &str, kind| (format!("/dev/{name}"), kind);
+        let list = mac_ports(&[
+            port("cu.OBDII-SPPDev", MacPort::Bluetooth),
+            port("cu.OBDLinkMX-Port", MacPort::Unknown),
+            // Something else that was paired: shown, but no adapter.
+            port("cu.HC-05-DevB", MacPort::Bluetooth),
+            // A cable, whatever it is called.
+            port("cu.usbserial-OBD", MacPort::Usb),
+            // The Mac's own ports, and one nobody knows.
+            port("cu.Bluetooth-Incoming-Port", MacPort::Bluetooth),
+            port("cu.debug-console", MacPort::Unknown),
+            port("cu.wlan-debug", MacPort::Unknown),
+            // The incoming side of a port that is in the list already.
+            port("tty.OBDII-SPPDev", MacPort::Bluetooth),
+        ]);
+        let shown: Vec<(&str, &str, i32)> = list
+            .iter()
+            .map(|d| (d.id.as_str(), d.name.as_str(), d.score))
+            .collect();
+        assert_eq!(
+            shown,
+            [
+                ("/dev/cu.OBDII-SPPDev", "OBDII", 3),
+                ("/dev/cu.OBDLinkMX-Port", "OBDLinkMX", 3),
+                ("/dev/cu.HC-05-DevB", "HC-05", 0),
+            ]
+        );
+        assert!(list.iter().all(|d| d.classic && !d.low_energy));
+    }
+
+    #[test]
+    fn a_mac_opens_the_port_of_the_adapter() {
+        let device = |id: &str| BleDevice {
+            id: id.into(),
+            name: "OBDII".into(),
+            classic: true,
+            ..BleDevice::default()
+        };
+        let mut asked = String::new();
+        let mut transport = open_port_with(&device("/dev/cu.OBDII-SPPDev"), |port| {
+            asked = port.to_string();
+            Ok(FakeSocket::new(vec![Incoming::Bytes(b"ELM327 v1.5\r\r>")]).0)
+        })
+        .expect("opens");
+        assert_eq!(asked, "/dev/cu.OBDII-SPPDev");
+        assert_eq!(transport.name(), "Bluetooth OBDII");
+        assert!(transport.write(b"ATZ\r"));
+        assert_eq!(transport.read(10), b"ELM327 v1.5\r\r>");
+        // Never a file or an address that is no serial port.
+        for id in ["/etc/hosts", "00:1D:A5:68:98:8B"] {
+            assert!(open_port_with(&device(id), |_| Ok(FakeSocket::new(vec![]).0)).is_err());
+        }
     }
 }

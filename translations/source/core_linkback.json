@@ -1,0 +1,17 @@
+[
+ {
+  "id": "c-linkback-1",
+  "de": "Caruspex versucht, von selbst wieder zu verbinden.",
+  "en": "Caruspex tries to connect again by itself."
+ },
+ {
+  "id": "c-linkback-2",
+  "de": "Der Adapter ist nicht wieder aufgetaucht. Bitte von Hand neu verbinden.",
+  "en": "The adapter did not come back. Please connect again by hand."
+ },
+ {
+  "id": "c-linkback-3",
+  "de": "Neuer Verbindungsversuch in %1 Sekunden.",
+  "en": "Trying to connect again in %1 seconds."
+ }
+]

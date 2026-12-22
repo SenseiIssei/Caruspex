@@ -15,10 +15,10 @@ impl Sink for Collect {
 }
 
 impl Collect {
-    fn take(&self) -> Vec<(String, Value)> {
+    pub fn take(&self) -> Vec<(String, Value)> {
         std::mem::take(&mut *self.0.lock().unwrap())
     }
-    fn named(events: &[(String, Value)], name: &str) -> Vec<Value> {
+    pub fn named(events: &[(String, Value)], name: &str) -> Vec<Value> {
         events
             .iter()
             .filter(|(e, _)| e == name)
@@ -75,7 +75,7 @@ fn connects_and_reads_status_and_faults() {
     assert_eq!(busy.last().unwrap()["active"], false);
 }
 
-fn quick_demo() -> Box<dyn Transport> {
+pub fn quick_demo() -> Box<dyn Transport> {
     Box::new(DemoTransport::new(DemoOptions {
         latency_scale: 0.0,
         ..DemoOptions::default()
@@ -87,6 +87,22 @@ fn log_lines(events: &[(String, Value)]) -> Vec<String> {
         .iter()
         .filter_map(|v| v["line"].as_str().map(str::to_string))
         .collect()
+}
+
+/// What the phone keeps its screen on for.
+#[test]
+fn measuring_is_reading_values_and_nothing_else() {
+    let (mut worker, _sink) = demo_worker();
+    assert!(!worker.measuring(), "connected alone does not count");
+    worker.handle(Job::StartLive(vec![0x0D, 0x0C, 0x05, 0x42]));
+    assert!(worker.measuring());
+    worker.handle(Job::StopLive);
+    assert!(!worker.measuring());
+    worker.handle(Job::StartLive(vec![0x0D]));
+    worker.handle(Job::Close);
+    assert!(!worker.measuring());
+    assert!(Job::HealthCheck(60).measures_long());
+    assert!(!Job::ReadFaults.measures_long());
 }
 
 #[test]
@@ -1038,7 +1054,7 @@ impl Transport for Muted {
 }
 
 /// Waits up to `limit` until the sink has `count` events named `name`.
-fn wait_for(sink: &Collect, name: &str, count: usize, limit: Duration) -> bool {
+pub fn wait_for(sink: &Collect, name: &str, count: usize, limit: Duration) -> bool {
     let until = Instant::now() + limit;
     while Instant::now() < until {
         let seen = sink

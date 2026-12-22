@@ -183,6 +183,53 @@ fn demo_faults_read_clear_and_come_back() {
 }
 
 #[test]
+fn readiness_this_drive_cycle_follows_the_drive() {
+    let _lang = german();
+    // About 200 s after the engine started: the heater test is done, the
+    // catalyst, oxygen sensor and EGR tests are still running, EVAP is
+    // switched off for this drive.
+    let mut rig = DemoRig::new(200.0);
+    assert!(rig.connected, "{}", rig.error);
+    let clock = rig.clock.clone();
+    let mut obd = Obd2::new(&mut rig.elm);
+    assert!(obd.supported_pids().contains(&0x41));
+    let status = obd.read_status();
+    let cycle = obd.read_readiness_this_cycle(&status);
+    // One entry per monitor of PID 01, in its order.
+    let names: Vec<&str> = cycle.iter().map(|m| m.name.as_str()).collect();
+    let status_names: Vec<&str> = status.readiness.iter().map(|r| r.name.as_str()).collect();
+    assert_eq!(names, status_names);
+    let get = |name: &str| cycle.iter().find(|m| m.name == name).expect(name).clone();
+    assert!(get("Verbrennungsaussetzer").enabled && get("Verbrennungsaussetzer").complete);
+    assert!(get("Lambdasondenheizung").enabled && get("Lambdasondenheizung").complete);
+    assert!(get("Katalysator").enabled && !get("Katalysator").complete);
+    assert!(get("Lambdasonde").enabled && !get("Lambdasonde").complete);
+    let evap = get("Tankentlüftung");
+    assert!(!evap.enabled, "EVAP is switched off on this drive");
+
+    // Since clearing, the catalyst counts as ready (an earlier drive), on
+    // this drive it has not run yet: the two answers say different things.
+    assert!(
+        status
+            .readiness
+            .iter()
+            .any(|r| r.name == "Katalysator" && r.ready)
+    );
+
+    clock.advance(400.0);
+    let cycle = obd.read_readiness_this_cycle(&status);
+    let state = |name: &str| {
+        let m = cycle.iter().find(|m| m.name == name).expect(name);
+        (m.enabled, m.complete)
+    };
+    assert_eq!(state("Katalysator"), (true, true));
+    assert_eq!(state("Lambdasonde"), (true, true));
+    assert_eq!(state("Tankentlüftung"), (false, false));
+    // Open since clearing (PID 01), so it cannot be done on this drive.
+    assert_eq!(state("Abgasrückführung"), (true, false));
+}
+
+#[test]
 fn demo_live_values_follow_the_injected_clock() {
     let _lang = german();
     let mut rig = DemoRig::new(1.0); // ignition on, engine not yet started

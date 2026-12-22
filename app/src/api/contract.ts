@@ -48,6 +48,7 @@ import type {
   OxygenRow,
   PidInfo,
   PidPackInfo,
+  ReadinessDetail,
   SerialPortInfo,
   SharedRecording,
   StatusRow,
@@ -325,6 +326,9 @@ export interface Events {
   live_values: { rows: LiveRow[] };
   vehicle_info: { vin: string; freezeCode: string; freezeRows: LiveRow[] };
   supported_pids: { pids: number[] };
+  // After supported_pids when the status was valid: PID 41 and the drive
+  // cycle help for the open monitors.
+  readiness_detail: ReadinessDetail;
   raw_reply: { reply: string };
   kkl_connected: { connected: boolean; identification: string };
   kkl_message: { message: string; isError: boolean };
