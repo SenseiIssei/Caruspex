@@ -80,8 +80,10 @@ pub fn protocol_from_key_bytes(key1: u8, key2: u8) -> KLineProtocol {
     let k1 = key1 & 0x7F;
     let k2 = key2 & 0x7F;
 
-    // 0x01 0x0A identifies the old block-protocol control units.
-    if k1 == 0x01 && k2 == 0x0A {
+    // 0x01 0x0A identifies the old block-protocol control units. The
+    // Climatronic of the Audi TT 8N and A6 C5 sends 0x01 0x05 and then
+    // speaks the same block protocol (issue 136).
+    if k1 == 0x01 && (k2 == 0x0A || k2 == 0x05) {
         return KLineProtocol::Kwp1281;
     }
     // 0x6B 0x0F and relatives stand for KWP2000.
@@ -144,19 +146,19 @@ pub fn wake_up_kline<S: ByteStream + ?Sized>(
 }
 
 /// Why a wake-up failed. A byte other than the sync byte 0x55 usually means
-/// the unit talks at another baud rate after the address (9600 or 10400),
-/// so that case is told apart from the rest.
+/// the unit talks at another baud rate after the address (4800, 9600 or
+/// 10400), so that case is told apart from the rest.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum WakeFailure {
-    /// A byte came back, but not 0x55.
-    WrongSync(String),
+    /// A byte came back, but not 0x55: the byte and the text about it.
+    WrongSync(u8, String),
     Other(String),
 }
 
 impl WakeFailure {
     pub fn into_text(self) -> String {
         match self {
-            Self::WrongSync(text) | Self::Other(text) => text,
+            Self::WrongSync(_, text) | Self::Other(text) => text,
         }
     }
 }
@@ -192,14 +194,17 @@ pub fn wake_up_kline_detailed<S: ByteStream + ?Sized>(
     match read_sync_byte(stream) {
         Some(0x55) => {}
         Some(byte) => {
-            return Err(WakeFailure::WrongSync(format!(
-                "{}{})",
-                l(
-                    "Kein Synchronbyte 0x55 vom Steuergerät (bekommen ",
-                    "No sync byte 0x55 from the control unit (got "
+            return Err(WakeFailure::WrongSync(
+                byte,
+                format!(
+                    "{}{})",
+                    l(
+                        "Kein Synchronbyte 0x55 vom Steuergerät (bekommen ",
+                        "No sync byte 0x55 from the control unit (got "
+                    ),
+                    hex2(byte)
                 ),
-                hex2(byte)
-            )));
+            ));
         }
         // Silence, told apart from a garbled byte: the two point to
         // different causes.

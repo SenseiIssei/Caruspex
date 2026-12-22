@@ -23,6 +23,8 @@ fn line2000(ecu: FakeEcu2000) -> VagKLine<FakeEcu2000> {
 fn key_bytes_reveal_the_protocol() {
     // The old block protocol announces itself with 0x01 0x8A.
     assert_eq!(protocol_from_key_bytes(0x01, 0x8A), KLineProtocol::Kwp1281);
+    // The Climatronic of the Audi TT 8N and A6 C5 with 0x01 0x05 (issue 136).
+    assert_eq!(protocol_from_key_bytes(0x01, 0x05), KLineProtocol::Kwp1281);
     // KWP2000 announces itself with 0x6B or 0x6F and relatives.
     assert_eq!(protocol_from_key_bytes(0xEF, 0x8F), KLineProtocol::Kwp2000);
     assert_eq!(protocol_from_key_bytes(0x6B, 0x8F), KLineProtocol::Kwp2000);

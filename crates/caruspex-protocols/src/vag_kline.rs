@@ -20,8 +20,27 @@ use crate::kwp2000::{
 /// Baud rates after the wake-up address, in the usual order (the ABS is the
 /// exception, see `first_baud`). Most VAG units of the K-line era talk at
 /// 9600 baud, some engine units (the ME7 of the Audi A6 C5 1.8T and TT 8N,
-/// issues 69 and 72) at 10400.
+/// issues 69 and 72) at 10400. 4800 is not among them: it is only tried when
+/// the garbled sync byte says so, see `rate_after_garbled`.
 pub const KLINE_BAUDS: [u32; 2] = [9600, 10400];
+
+/// The rate of the Climatronic of the Audi TT 8N and A6 C5 (issue 136).
+const SLOW_BAUD: u32 = 4800;
+
+/// The rate to try after `ecu` answered `sync` instead of 0x55 at `baud`.
+/// A 0x55 sent at 4800 baud has bits twice as long, so a line at 9600 reads
+/// every bit two times: 0x66. At 10400 it comes out as 0xC6 or 0xE6, since
+/// one sample falls right on the edge between two bits. 0x66 and 0xC6 were
+/// seen on the Climatronic of two cars (issue 136), at 9600 also 0x06 with
+/// the upper bits lost. A 0x55 at 9600 or 10400 heard at the other of the
+/// two gives none of them (0x95 or 0xB5), so any other byte leads to the
+/// other usual rate.
+fn rate_after_garbled(baud: u32, sync: u8) -> u32 {
+    match (baud, sync) {
+        (9600, 0x66 | 0x06) | (10400, 0xC6 | 0xE6) => SLOW_BAUD,
+        _ => KLINE_BAUDS.into_iter().find(|&b| b != baud).unwrap_or(baud),
+    }
+}
 
 /// VAG units listen for a new address about two and a half seconds after a
 /// failed one (the same pause as the guided first test).
@@ -126,11 +145,12 @@ impl<S: ByteStream> VagKLine<S> {
     }
 
     /// With the fallback on, a wake-up that brings a garbled sync byte is
-    /// repeated at the other baud rate of [`KLINE_BAUDS`] (once more after a
-    /// longer rest if the unit then stays silent), and the rate that worked
-    /// is kept per address. Off by default: the guided first test
-    /// steers the baud rate itself and wants one wake-up per call. Needs a
-    /// stream that can switch its line ([`ByteStream::set_line`]).
+    /// repeated at the baud rate that byte points to: the other one of
+    /// [`KLINE_BAUDS`], or 4800 (once more after a longer rest if the unit
+    /// then stays silent). The rate that worked is kept per address. Off by
+    /// default: the guided first test steers the baud rate itself and wants
+    /// one wake-up per call. Needs a stream that can switch its line
+    /// ([`ByteStream::set_line`]).
     pub fn set_baud_fallback(&mut self, on: bool) {
         self.baud_fallback = on;
     }
@@ -154,19 +174,17 @@ impl<S: ByteStream> VagKLine<S> {
         self.baud_fallback
     }
 
-    /// The baud rate to try first for `ecu` and the one after it: the rate
-    /// it answered at before, otherwise the usual one for its address.
-    fn bauds_for(&self, ecu: Ecu, plain_cable: bool) -> (u32, u32) {
-        let first = match self.bauds.get(&ecu.address()) {
+    /// The baud rate to try first for `ecu`: the rate it answered at before,
+    /// otherwise the usual one for its address.
+    fn baud_for(&self, ecu: Ecu, plain_cable: bool) -> u32 {
+        match self.bauds.get(&ecu.address()) {
             Some(&known) => known,
             // A J2534 device does the wake-up itself and cannot tell a
             // garbled sync byte from silence, so nothing would lead back
             // to the usual rate there.
             None if !plain_cable => KLINE_BAUDS[0],
             None => first_baud(ecu),
-        };
-        let second = KLINE_BAUDS.into_iter().find(|&b| b != first);
-        (first, second.unwrap_or(first))
+        }
     }
 
     /// Wakes `ecu`, with the baud fallback in up to three tries: the likely
@@ -178,14 +196,10 @@ impl<S: ByteStream> VagKLine<S> {
             return wake_up_kline_detailed(stream, ecu, self.log.as_ref())
                 .map_err(WakeFailure::into_text);
         }
-        let (first, second) = self.bauds_for(ecu, stream.echoes_own_bytes());
-        let tries = [
-            (first, 0),
-            (second, REST_AFTER_FAIL_MS),
-            (second, REST_AFTER_SESSION_MS),
-        ];
+        let mut baud = self.baud_for(ecu, stream.echoes_own_bytes());
+        let rests = [0, REST_AFTER_FAIL_MS, REST_AFTER_SESSION_MS];
         let mut garbled: Option<String> = None;
-        for (index, &(baud, rest_ms)) in tries.iter().enumerate() {
+        for (index, rest_ms) in rests.into_iter().enumerate() {
             sleep_ms(rest_ms);
             // A line that cannot switch gets one wake-up as it is.
             let switched = stream.set_line(baud, LineParity::None);
@@ -198,13 +212,15 @@ impl<S: ByteStream> VagKLine<S> {
                 }
                 Err(failure) => failure,
             };
-            let again = match failure {
-                _ if !switched => false,
-                WakeFailure::WrongSync(_) => index == 0,
-                WakeFailure::Other(_) => index == 1,
+            let next = match failure {
+                WakeFailure::WrongSync(sync, _) if switched && index == 0 => {
+                    Some(rate_after_garbled(baud, sync))
+                }
+                WakeFailure::Other(_) if switched && index == 1 => Some(baud),
+                _ => None,
             };
             let text = failure.into_text();
-            let Some(&(next, _)) = tries.get(index + 1).filter(|_| again) else {
+            let Some(next) = next else {
                 // That the unit did answer once says more than the silence
                 // afterwards.
                 return Err(garbled.unwrap_or(text));
@@ -216,6 +232,7 @@ impl<S: ByteStream> VagKLine<S> {
                 l(" Baud", " baud")
             ));
             garbled.get_or_insert(text);
+            baud = next;
         }
         unreachable!("the last try returns")
     }

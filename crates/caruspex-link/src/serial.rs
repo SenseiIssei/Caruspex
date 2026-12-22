@@ -360,12 +360,13 @@ pub fn enumerate_ports() -> Vec<PortInfo> {
 }
 
 /// Baud rates the POSIX version can set. 10400 is the K-line speed of
-/// KWP2000 (ISO 14230); the serialport crate sets it as a custom rate.
+/// KWP2000 (ISO 14230); the serialport crate sets it as a custom rate. VAG
+/// climate units talk at 4800 (issue 136).
 #[cfg(unix)]
 fn baud_supported(baud: u32) -> bool {
     matches!(
         baud,
-        9600 | 10400 | 19200 | 38400 | 57600 | 115200 | 230400 | 460800 | 500000 | 921600
+        4800 | 9600 | 10400 | 19200 | 38400 | 57600 | 115200 | 230400 | 460800 | 500000 | 921600
     )
 }
 

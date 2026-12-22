@@ -954,8 +954,11 @@ pub fn decode_measurement(formula: u8, a: u8, b: u8) -> MeasuringValue {
         0x15 => (0.001 * da * db, "V", l("Spannung", "Voltage").into()),
         0x16 => (0.001 * da * db, "ms", l("Zeit", "Time").into()),
         0x17 => (db / 256.0 * da, "%", l("Anteil", "Ratio").into()),
+        // The second byte is the coarse one. Measured on the ME7.5 of an Audi
+        // TT 8N (issue 132): D6 01 at idle is 2.6 g/s this way round, where
+        // VCDS showed 2.3 to 2.4 g/s; the other way round it is 304 g/s.
         0x19 => (
-            da * 1.421 + db / 182.0,
+            db * 1.421 + da / 182.0,
             "g/s",
             l("Luftmasse", "Air mass").into(),
         ),

@@ -185,6 +185,14 @@ fn measuring_value_formulas_compute_correctly() {
     assert_eq!(volt.unit, "V");
     assert!(approx(volt.value, 0.001 * 10.0 * 140.0));
 
+    // Air mass: the bytes of the ME7.5 of an Audi TT 8N in issue 132, at
+    // idle (VCDS: 2.3 to 2.4 g/s) and at 1440 rpm.
+    let idle = decode_measurement(0x19, 0xD6, 0x01);
+    assert_eq!(idle.unit, "g/s");
+    assert!((idle.value - 2.597).abs() < 0.001, "{}", idle.value);
+    let faster = decode_measurement(0x19, 0xC6, 0x02);
+    assert!((faster.value - 3.930).abs() < 0.001, "{}", faster.value);
+
     // Empty field
     assert!(!decode_measurement(0x00, 0x00, 0x00).valid);
 

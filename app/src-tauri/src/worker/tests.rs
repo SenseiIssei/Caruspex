@@ -1507,6 +1507,66 @@ fn a_car_that_only_broadcasts_is_no_failed_fault_memory() {
     assert!(Collect::named(&events, "closed").is_empty());
 }
 
+/// An OBD-Diag AGV4000B on an Audi A4 B8 (issue 137): it refuses ATSP and
+/// searches the protocol itself, and it knows no ATCRA.
+#[derive(Default)]
+struct PicksItself {
+    pending: Vec<u8>,
+}
+
+impl Transport for PicksItself {
+    fn write(&mut self, data: &[u8]) -> bool {
+        let command = String::from_utf8_lossy(data).trim().replace(' ', "");
+        let line = match command.as_str() {
+            "ATZ" => "OBD-Diag AGV4000B v1.3",
+            "ATDP" => "ISO 15765-4, CAN (11/500)",
+            "0100" => "41 00 98 3B A0 11",
+            c if c.starts_with("ATCRA") => "? WRONG HEXCHAR COUNT",
+            c if ["ATE", "ATL", "ATH", "ATST", "ATSH"]
+                .iter()
+                .any(|known| c.starts_with(known)) =>
+            {
+                "OK"
+            }
+            c if c.starts_with("AT") || c.starts_with("ST") => "? UNKNOWN COMMAND",
+            _ => "NO DATA",
+        };
+        self.pending = format!("{line}\r\r>").into_bytes();
+        true
+    }
+    fn read(&mut self, _timeout_ms: u64) -> Vec<u8> {
+        std::mem::take(&mut self.pending)
+    }
+    fn flush_input(&mut self) {
+        self.pending.clear();
+    }
+    fn name(&self) -> String {
+        "AGV4000B".into()
+    }
+}
+
+#[test]
+fn a_scan_blames_the_adapter_and_not_the_car() {
+    let sink = Arc::new(Collect::default());
+    let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
+    worker.apply_settings(AppSettings::default());
+    worker.handle(Job::OpenTransport {
+        transport: Box::new(PicksItself::default()),
+        protocol_order: "54312678".into(),
+    });
+    let events = sink.take();
+    // The route remembers the protocol the adapter found, not the one that
+    // would have been tried first.
+    let connected = &Collect::named(&events, "connected")[0];
+    assert_eq!(connected["route"]["protocol"], "6", "{connected}");
+    worker.handle(Job::ScanUds("VAG".into()));
+    let events = sink.take();
+    let finished = &Collect::named(&events, "uds_scan_finished")[0];
+    assert_eq!(finished["present"], 0);
+    let note = finished["note"].as_str().unwrap();
+    assert!(note.contains("ATSH/ATCRA"), "{note}");
+}
+
 /// A car for the KKL scan of all units: the units fitted, the ones that stay
 /// silent at their first wake-up (issue 133) and whether the way has a baud
 /// rate to choose (K-line) or not (TP 2.0).
