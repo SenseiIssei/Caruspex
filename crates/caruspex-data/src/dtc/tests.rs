@@ -725,7 +725,7 @@ fn manufacturer_codes_from_bulletins_are_composed_and_tiered() {
     assert!(open.known && open.unconfirmed && !open.single_source);
     assert_eq!(open.source_note(), "Unconfirmed: no source found");
     let marked = dtc_lexicon().iter().filter(|e| e.unconfirmed).count();
-    assert_eq!(marked, 161);
+    assert_eq!(marked, 154);
     lang.set(Language::German);
     assert_eq!(
         lookup_dtc("P1046", "Alfa Romeo").text,
@@ -945,5 +945,100 @@ fn corrected_rows_say_what_their_sources_say() {
         ("P112C", "Jeep", DtcSystem::Exhaust),
     ] {
         assert_eq!(lookup_dtc(code, brand).system, system, "{brand} {code}");
+    }
+}
+
+/// Meanings the checks per brand found wrong in their second round, one or
+/// more for every family: the part, the side or the kind of fault was another.
+#[test]
+fn corrected_meanings_of_all_brands() {
+    let _lang = english();
+    for (code, brand, text) in [
+        (
+            "B1994",
+            "Ford",
+            "Driver side airbag circuit resistance - too high",
+        ),
+        (
+            "B1998",
+            "Ford",
+            "Passenger side airbag circuit resistance - too high",
+        ),
+        (
+            "P1211",
+            "Ford",
+            "Injection control pressure higher than expected",
+        ),
+        ("B1A56", "Jaguar", "Telephone antenna"),
+        (
+            "C1417",
+            "Alfa Romeo",
+            "Adaptive cruise control sensor misaligned horizontally",
+        ),
+        (
+            "C1418",
+            "Jeep",
+            "Adaptive cruise control sensor misaligned vertically",
+        ),
+        (
+            "U1281",
+            "Honda",
+            "Lost communication: Body control module (MICU)",
+        ),
+        ("C1611", "Acura", "Rear wheel steering actuator left"),
+        ("C1621", "Honda", "Rear wheel steering actuator right"),
+        ("P1120", "Hyundai", "Fuel inlet metering valve - fault"),
+        ("P1327", "Kia", "Engine piston noise detected"),
+        ("C2005", "Mazda", "Right park brake actuator"),
+        ("C2006", "Mazda", "Left park brake actuator"),
+        (
+            "B1963",
+            "Mercedes-Benz",
+            "Soft top bow 1 actuator motor right",
+        ),
+        (
+            "U118A",
+            "Mercedes-Benz",
+            "Lost communication: Left headlamp leveling control module",
+        ),
+        (
+            "P1F6E",
+            "Toyota",
+            "Fuel cell air pressure regulating valve - stuck",
+        ),
+        ("P3004", "Lexus", "High voltage system - fault"),
+        ("B12C2", "Volkswagen", "Left brake lamp"),
+        ("U1013", "Audi", "Control unit - not coded"),
+        ("U1014", "Audi", "Control unit - incorrectly coded"),
+        ("P1386", "Volkswagen", "Control unit - faulty"),
+        ("P1B02", "Porsche", "12 volt battery monitoring"),
+        (
+            "B1538",
+            "Volvo",
+            "High voltage battery disconnect line from the airbag control unit",
+        ),
+        (
+            "P1512",
+            "Chevrolet",
+            "Throttle position sensor minimum position - not learned",
+        ),
+        (
+            "P1411",
+            "GMC",
+            "EGR cooler bypass valve - control circuit low",
+        ),
+        ("P1135", "Saab", "HO2S heater bank 1 sensor 1 - circuit low"),
+    ] {
+        let info = lookup_dtc(code, brand);
+        assert!(info.text.starts_with(text), "{brand} {code}: {}", info.text);
+    }
+    // One number, two meanings: the text names the cars it is read for.
+    for (code, brand, note) in [
+        ("P3005", "Mercedes-Benz", "OM642"),
+        ("U1412", "Fiat", "Tonale"),
+        ("C1850", "Honda", "Ridgeline"),
+    ] {
+        let info = lookup_dtc(code, brand);
+        assert!(info.text.contains(note), "{brand} {code}: {}", info.text);
     }
 }

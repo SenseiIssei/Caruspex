@@ -105,7 +105,7 @@ Manufacturer codes per family: before 2026-12-10, after the first three imports 
 
 Nothing that is only without a source is removed. The app, the reports and the command line mark it instead:
 
-- 161 of the 298 written-out codes of `tools/dtc/brands.py` say "Unconfirmed: no source found" (Ford 51, VAG 47, Honda 20, Nissan 18, Subaru 7, Hyundai 6, Mitsubishi 5, Toyota 3, GM 2, Mazda 1, Mercedes 1). Each was searched in the bulletins of its makes, in GM's documents and in the free lists above; lists without a stated origin did not count. The list is `tools/dtc/unconfirmed.csv`. A code leaves it when a source is found or goes when one shows it wrong.
+- 154 of the 294 written-out codes of `tools/dtc/brands.py` say "Unconfirmed: no source found" (Ford 50, VAG 43, Honda 18, Nissan 18, Subaru 7, Hyundai 6, Mitsubishi 5, Toyota 3, GM 2, Mazda 1, Mercedes 1). Each was searched in the bulletins of its makes, in GM's documents and in the free lists above; lists without a stated origin did not count. The list is `tools/dtc/unconfirmed.csv`. A code leaves it when a source is found or goes when one shows it wrong.
 - 15 addresses of BMW's E series on the K-line say "address unconfirmed": all eleven DS2 addresses and four of KWP2000 (01, 00, 72, 64). Four DS2 addresses and the four of KWP2000 are in no free source, seven DS2 addresses only in a project whose licence is not on the list in `docs/legal-review.md`.
 - 139 of 1,280 OBDb packs say that OBDb has no recorded answer of a car of their model years. The mark goes by the years of OBDb's test cases; a pack whose years have test cases can still have values that no recording shows.
 - Hyundai C1606 names the front camera now, as its two bulletins do; the earlier text (software of the steering unit) had no source.
@@ -122,6 +122,17 @@ Some makers use one number for different faults, depending on the car or on the 
 - Nissan C258E: in the driver assistance of the Ariya (10246446) and in the radar control unit of the Infiniti QX60 (11033024).
 
 Read again on the way: Jaguar/Land Rover B14AD is the touch screen, as its bulletin (10142161) says, and Hyundai C1604 is filed under the chassis, not under the steering. None of this was tested on a car.
+
+### Wrong and inexact meanings of all brands, corrected on 2026-12-22
+
+The checks per brand compared every row of the table with its bulletin or document. 196 rows changed, 138 of them say something else now; no code is new. Read again before they went in: a sample of 34 against the summaries of the NHTSA bulletins and 10 against GM's documents.
+
+- The wrong part or side: Ford B1994 and B1998 are the side airbags, Honda U1281 and U128D the control unit that is missing and not the one that reports it, Honda C1611 and C1621 left and right, Fiat C1417 and C1418 horizontal and vertical, Volvo B1538 the line that disconnects the battery after a crash, VAG B12C2 the brake lamp, 26 rows of GM (among them P1512, P1411, P1412, B2B11, C2A01 to C2A04 and the hybrid codes P1A29, P1A30 and P1EB1), 25 of Hyundai and 20 of Toyota.
+- Said more than the source: a bank, a letter, "front" or a kind of fault that no bulletin names (Ford P1518, P1900, P1407, Mercedes B1F99, U11A6, Toyota P107A, P1450, Hyundai P1327).
+- Filed in the wrong area: nine codes of Ford under body, Fiat P1DB7 and P1DBA under the chassis.
+- P1336 and P1386 of the Volkswagen group and P1361 and P1491 of Honda have a source now and moved from `brands.py` into the table with what it says. Ford B1342 and VAG P1570 and P1624 keep their text and are no longer marked.
+- Three more numbers with two meanings carry a note: Mercedes P3005 (OM654 and OM642), Fiat U1412 (500X and Tonale) and Honda C1850 (CR-V and Pilot).
+- Tiers: a second bulletin of another month confirms 44 codes; 14 are "single" now, because their second bulletin is a reprint or a successor.
 
 ### What the fourth round of the brand checks corrected
 
