@@ -103,7 +103,8 @@ export class SeriesStore {
   windowSeconds = 60;
   // Newest time seen, the right edge of the window.
   now = 0;
-  dirty = true;
+  private paint: (() => void) | null = null;
+  private frame = 0;
   private legend: LegendEntry[] = [];
   private listeners = new Set<() => void>();
 
@@ -113,6 +114,28 @@ export class SeriesStore {
   };
 
   legendSnapshot = (): LegendEntry[] => this.legend;
+
+  // Draws at once and then after changes, until the result is called.
+  paintWith(paint: () => void): () => void {
+    this.paint = paint;
+    this.changed();
+    return () => {
+      if (this.paint !== paint) return;
+      this.paint = null;
+      cancelAnimationFrame(this.frame);
+      this.frame = 0;
+    };
+  }
+
+  // One frame for all changes until then, and none while nothing changes:
+  // asking in every frame kept the whole window busy with an empty chart.
+  changed(): void {
+    if (!this.paint || this.frame) return;
+    this.frame = requestAnimationFrame(() => {
+      this.frame = 0;
+      this.paint?.();
+    });
+  }
 
   private legendChanged(): void {
     this.legend = [...this.tracks.values()].map((t) => ({
@@ -130,20 +153,20 @@ export class SeriesStore {
   clear(): void {
     this.tracks.clear();
     this.now = 0;
-    this.dirty = true;
+    this.changed();
     this.legendChanged();
   }
 
   setWindow(seconds: number): void {
     this.windowSeconds = Math.max(5, seconds);
-    this.dirty = true;
+    this.changed();
   }
 
   toggle(key: number): void {
     const track = this.tracks.get(key);
     if (!track) return;
     track.hidden = !track.hidden;
-    this.dirty = true;
+    this.changed();
     this.legendChanged();
   }
 
@@ -189,7 +212,7 @@ export class SeriesStore {
     // after an hour.
     if (track.times.length > THIN_TRIGGER) thinTrack(track, this.windowSeconds);
     if (t > this.now) this.now = t;
-    this.dirty = true;
+    this.changed();
     if (rangeChanged) this.legendChanged();
   }
 }
@@ -272,7 +295,7 @@ export function TimeSeriesChart({
       faint: toCss(cssColor("--text-faint")),
       font: css.getPropertyValue("--font-sans").trim() || "sans-serif",
     };
-    store.dirty = true;
+    store.changed();
   }, [theme, store]);
 
   // Size of the canvas in device pixels, so lines stay crisp on high DPI.
@@ -289,7 +312,7 @@ export function TimeSeriesChart({
       sizeRef.current = { w, h, dpr };
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
-      store.dirty = true;
+      store.changed();
     };
     apply();
     const observer = new ResizeObserver(apply);
@@ -438,31 +461,18 @@ export function TimeSeriesChart({
   }, [layout, range, store, xTitle, yTitle, formatValue]);
 
   // Redraw while on screen and only when something changed.
-  useEffect(() => {
-    if (!active) return;
-    store.dirty = true;
-    let frame = 0;
-    const loop = () => {
-      if (store.dirty) {
-        store.dirty = false;
-        draw();
-      }
-      frame = requestAnimationFrame(loop);
-    };
-    frame = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(frame);
-  }, [active, draw, store]);
+  useEffect(() => (active ? store.paintWith(draw) : undefined), [active, draw, store]);
 
   const onMove = (e: PointerEvent) => {
     const rect = plotRef.current?.getBoundingClientRect();
     if (!rect) return;
     hoverRef.current = { x: e.clientX - rect.left, y: e.clientY - rect.top };
-    store.dirty = true;
+    store.changed();
   };
   const onLeave = () => {
     hoverRef.current = null;
     setTip(null);
-    store.dirty = true;
+    store.changed();
   };
 
   const plotWidth = sizeRef.current.w;
