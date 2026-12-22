@@ -453,3 +453,96 @@ fn ecu_name_takes_only_the_first_twenty_bytes() {
         "ECM-EngineControl"
     );
 }
+
+// ---------------------------------------------------------------------------
+// A fault list with a part missing
+// ---------------------------------------------------------------------------
+
+const WHOLE: [&str; 2] = ["7E8 10 0A 43 04 01 33 01 34", "7E8 21 01 35 01 36 00 00 00"];
+
+#[test]
+fn a_fault_list_with_a_lost_frame_is_asked_again() {
+    for first in [&WHOLE[..1], &WHOLE[1..]] {
+        let (mut elm, script) = script_rig("6");
+        assert!(elm.set_headers(true));
+        script
+            .lock()
+            .unwrap()
+            .set_all("03", vec![reply(&[], first), reply(&[], &WHOLE)]);
+        let faults = Obd2::new(&mut elm).read_faults().expect("read");
+        let codes: Vec<&str> = faults.iter().map(|f| f.code.as_str()).collect();
+        assert_eq!(codes, ["P0133", "P0134", "P0135", "P0136"]);
+        assert_eq!(script.lock().unwrap().count("03"), 2);
+    }
+}
+
+#[test]
+fn a_fault_list_that_stays_short_is_not_handed_on_as_the_whole_one() {
+    let _lang = german();
+    // Seven codes; the last frame never arrives, so the rest has an even
+    // number of bytes and starts with the count all the same.
+    let short = ["7E8 10 10 43 07 01 33 01 34", "7E8 21 01 35 01 36 01 37 01"];
+    for service in ["03", "07", "0A"] {
+        let (mut elm, script) = script_rig("6");
+        assert!(elm.set_headers(true));
+        let answer = short.map(|line| {
+            line.replacen(
+                "43",
+                &format!("{:02X}", 0x40 + u8::from_str_radix(service, 16).unwrap()),
+                1,
+            )
+        });
+        let lines: Vec<&str> = answer.iter().map(String::as_str).collect();
+        script
+            .lock()
+            .unwrap()
+            .set("03", reply(&[], &["7E8 02 43 00"]));
+        script.lock().unwrap().set(service, reply(&[], &lines));
+        let error = Obd2::new(&mut elm).read_faults().expect_err("incomplete");
+        assert_eq!(
+            error,
+            "Lange Antwort kam nicht vollständig an. Gelesen wurden nur diese Codes: \
+             P0133, P0134, P0135, P0136, P0137"
+        );
+    }
+}
+
+#[test]
+fn a_lost_first_frame_is_not_an_empty_fault_memory() {
+    let (mut elm, script) = script_rig("6");
+    script.lock().unwrap().set(
+        "03",
+        reply(&["00A", "1: 01 35 01 36 00 00 00"], &WHOLE[1..]),
+    );
+    assert!(Obd2::new(&mut elm).read_faults().is_err());
+}
+
+#[test]
+fn the_mixed_frames_of_two_control_units_are_told_apart() {
+    // Headers off, both long answers at the same time.
+    let (mut elm, script) = script_rig("6");
+    script.lock().unwrap().set(
+        "03",
+        reply(
+            &[
+                "00A",
+                "00A",
+                "0: 43 04 01 33 01 34",
+                "0: 43 04 07 00 07 01",
+                "1: 01 35 01 36 00 00 00",
+                "1: 07 02 07 03 00 00 00",
+            ],
+            &[
+                WHOLE[0],
+                "7E9 10 0A 43 04 07 00 07 01",
+                WHOLE[1],
+                "7E9 21 07 02 07 03 00 00 00",
+            ],
+        ),
+    );
+    let faults = Obd2::new(&mut elm).read_faults().expect("read");
+    assert_eq!(faults.len(), 8);
+    // As before without headers: no sender, and they are off again.
+    assert!(faults.iter().all(|f| f.ecu_source.is_empty()));
+    assert!(!elm.headers_on());
+}

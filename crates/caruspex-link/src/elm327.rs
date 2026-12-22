@@ -43,6 +43,9 @@ pub struct ElmResult {
     /// entry is empty. Format: "7E8" on CAN 11 bit, "18DAF110" on CAN 29 bit,
     /// the source byte as "10" on K-line and J1850.
     pub sources: Vec<String>,
+    /// A part of a long answer got lost, so `messages` holds less than the
+    /// car sent (nothing, if the first part is missing).
+    pub incomplete: bool,
     /// Plain-text message on errors.
     pub message: String,
 }
@@ -94,6 +97,9 @@ pub enum AdaptiveTiming {
 pub struct ElmMessage {
     pub source: String,
     pub bytes: Vec<u8>,
+    /// False when a part of a long answer got lost: `bytes` holds only what
+    /// came before the gap, nothing at all if the first part is missing.
+    pub complete: bool,
 }
 
 const ERRORS: [&str; 12] = [
@@ -410,13 +416,15 @@ fn split_without_headers<S: AsRef<str>>(lines: &[S]) -> Vec<ElmMessage> {
     }
     impl State {
         fn flush(&mut self) {
-            if self.collecting && !self.collected.is_empty() {
+            let complete = !self.broken && self.collected.len() as i64 >= self.announced;
+            if self.collecting && (!self.collected.is_empty() || !complete) {
                 if self.announced > 0 && self.collected.len() as i64 > self.announced {
                     self.collected.truncate(self.announced as usize);
                 }
                 self.out.push(ElmMessage {
                     source: String::new(),
                     bytes: std::mem::take(&mut self.collected),
+                    complete,
                 });
             }
             self.collected.clear();
@@ -473,6 +481,7 @@ fn split_without_headers<S: AsRef<str>>(lines: &[S]) -> Vec<ElmMessage> {
                 st.out.push(ElmMessage {
                     source: String::new(),
                     bytes,
+                    complete: true,
                 });
             }
         }
@@ -499,12 +508,14 @@ fn split_with_headers<S: AsRef<str>>(lines: &[S], format: HeaderFormat) -> Vec<E
     fn finish(pending: &mut Vec<Pending>, out: &mut Vec<ElmMessage>, source: &str) {
         if let Some(i) = pending.iter().position(|p| p.source == source) {
             let mut done = pending.remove(i);
+            let complete = done.data.len() >= done.total;
             if done.data.len() > done.total {
                 done.data.truncate(done.total);
             }
             out.push(ElmMessage {
                 source: done.source,
                 bytes: done.data,
+                complete,
             });
         }
     }
@@ -543,7 +554,11 @@ fn split_with_headers<S: AsRef<str>>(lines: &[S], format: HeaderFormat) -> Vec<E
                 } else {
                     Vec::new()
                 };
-                out.push(ElmMessage { source, bytes });
+                out.push(ElmMessage {
+                    source,
+                    bytes,
+                    complete: true,
+                });
             } else if kind == 1 && frame.len() >= 2 {
                 // First frame: twelve bits of total length, then data.
                 finish(&mut pending, &mut out, &source); // an unfinished older message from the same sender
@@ -561,6 +576,15 @@ fn split_with_headers<S: AsRef<str>>(lines: &[S], format: HeaderFormat) -> Vec<E
             } else if kind == 2 {
                 // Consecutive frame.
                 let Some(p) = pending.iter_mut().find(|p| p.source == source) else {
+                    // The first frame got lost. After a whole message it is
+                    // only the last frame once more.
+                    if !out.iter().any(|m| m.source == source) {
+                        out.push(ElmMessage {
+                            source,
+                            bytes: Vec::new(),
+                            complete: false,
+                        });
+                    }
                     continue;
                 };
                 if p.broken {
@@ -599,6 +623,7 @@ fn split_with_headers<S: AsRef<str>>(lines: &[S], format: HeaderFormat) -> Vec<E
         out.push(ElmMessage {
             source: format!("{:02X}", bytes[2]),
             bytes: bytes[header..bytes.len() - 1].to_vec(),
+            complete: true,
         });
     }
 
@@ -703,6 +728,7 @@ fn decode_lines(lines: Vec<String>, expected_service: u8, headers: HeaderFormat)
     for msg in raw {
         let bytes = &msg.bytes;
         if bytes.is_empty() {
+            result.incomplete |= !msg.complete;
             continue;
         }
         if bytes[0] == 0x7F && bytes.len() >= 3 {
@@ -711,6 +737,7 @@ fn decode_lines(lines: Vec<String>, expected_service: u8, headers: HeaderFormat)
         }
         let first = u32::from(bytes[0]);
         if first == expected + 0x40 || first == expected {
+            result.incomplete |= !msg.complete;
             // The service byte goes, the rest stays where it is.
             let mut payload = msg.bytes;
             payload.remove(0);
@@ -2104,6 +2131,7 @@ fn finish_uds(
     ElmResult {
         messages: payloads,
         sources: order,
+        incomplete: last.incomplete,
         ..ElmResult::default()
     }
 }

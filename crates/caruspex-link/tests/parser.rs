@@ -305,3 +305,53 @@ fn a_numbered_error_of_the_adapter_is_an_error() {
     let r = decode_messages(&["ERR94"], 0x01, HeaderFormat::Can11);
     assert_eq!(r.status, ElmStatus::BusError);
 }
+
+// --- A long answer with a part missing says so ----------------------------------
+
+#[test]
+fn a_long_answer_with_a_lost_part_is_marked() {
+    let plain: [(&[&str], bool, usize); 5] = [
+        (
+            &["00A", "0: 43 04 01 33 01 34", "1: 01 35 01 36 00 00 00"],
+            false,
+            9,
+        ),
+        // The second line is missing, then the first one, then all of them.
+        (&["00A", "0: 43 04 01 33 01 34"], true, 5),
+        (&["00A", "1: 01 35 01 36 00 00 00"], true, 0),
+        (&["00A"], true, 0),
+        // One in the middle.
+        (
+            &["014", "0: 43 09 01 33 01 34", "2: 01 38 01 39 01 40 01"],
+            true,
+            5,
+        ),
+    ];
+    for (lines, incomplete, length) in plain {
+        let r = decode_messages(lines, 0x03, HeaderFormat::None);
+        assert_eq!(r.incomplete, incomplete, "{lines:?}");
+        assert_eq!(r.messages.first().map_or(0, Vec::len), length, "{lines:?}");
+    }
+    let headers: [(&[&str], bool); 5] = [
+        (
+            &["7E8 10 0A 43 04 01 33 01 34", "7E8 21 01 35 01 36 00 00 00"],
+            false,
+        ),
+        (&["7E8 10 0A 43 04 01 33 01 34"], true),
+        (&["7E8 21 01 35 01 36 00 00 00"], true),
+        // The last frame twice is no loss.
+        (
+            &[
+                "7E8 10 0A 43 04 01 33 01 34",
+                "7E8 21 01 35 01 36 00 00 00",
+                "7E8 21 01 35 01 36 00 00 00",
+            ],
+            false,
+        ),
+        (&["7E8 04 43 01 01 33", "7E9 10 0A 43 04 01 33 01 34"], true),
+    ];
+    for (lines, incomplete) in headers {
+        let r = decode_messages(lines, 0x03, HeaderFormat::Can11);
+        assert_eq!(r.incomplete, incomplete, "{lines:?}");
+    }
+}
