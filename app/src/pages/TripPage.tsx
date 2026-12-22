@@ -13,6 +13,7 @@ import { Button, Card, NumberInput, Page, PageHeader, Select } from "../componen
 import { localeNumber, t, translator } from "../i18n";
 import { useBackendEvent, useInterval } from "../lib/hooks";
 import { addTrip, isoNow } from "../state/garage";
+import { useResumeLive } from "../state/resumeLive";
 import { useSession } from "../state/session";
 import "./TripPage.css";
 
@@ -74,6 +75,8 @@ export default function TripPage() {
   const [eco, setEco] = useState<{ score: number; caption: string; text: string } | null>(null);
 
   const runningRef = useRef(false);
+  // A disconnect ends the trip, so it does not go on by itself.
+  useResumeLive("trip", running, connected);
   const tripStart = useRef<Date | null>(null);
   const supported = useRef(new Set<number>());
   const wasConnected = useRef(false);

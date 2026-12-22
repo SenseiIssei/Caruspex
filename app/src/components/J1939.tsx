@@ -5,6 +5,7 @@ import { call, type J1939ValueRow } from "../api";
 import { Button, Card, Page, PageHeader, Pill } from "./ui";
 import { localeNumber, translator } from "../i18n";
 import { useBackendEvent, usePageActive } from "../lib/hooks";
+import { useResumeLive } from "../state/resumeLive";
 import { useSession } from "../state/session";
 import "./J1939.css";
 
@@ -86,6 +87,8 @@ export function J1939LivePage() {
     setRunning(false);
     void call("stop_live");
   };
+
+  useResumeLive("truck", running, connected, () => active && start());
 
   // Leaving the page or losing the connection stops listening.
   useEffect(() => {

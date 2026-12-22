@@ -13,6 +13,7 @@ import { Button, Card, Page, PageHeader, Select } from "../components/ui";
 import { localeNumber, translator } from "../i18n";
 import { useAppEvent, useBackendEvent } from "../lib/hooks";
 import { navigate } from "../shell/nav";
+import { useResumeLive } from "../state/resumeLive";
 import { useSession } from "../state/session";
 import "./EvPage.css";
 
@@ -122,7 +123,9 @@ export default function EvPage() {
     }
   };
 
+  const polled = useRef<number[]>([]);
   const startPoll = async (keys: number[]) => {
+    polled.current = keys;
     await call("start_live", { pids: [] });
     await call("start_custom_poll", { keys });
   };
@@ -131,6 +134,13 @@ export default function EvPage() {
     setStatus(tr("Lese ..."));
     void call("read_custom", { keys: packKeys() });
   };
+
+  // The keys from before the link broke: the packs of this car come later.
+  useResumeLive("ev", running, connected, () => {
+    runningRef.current = true;
+    setRunning(true);
+    void startPoll(polled.current);
+  });
 
   const toggleLive = () => {
     const next = !runningRef.current;

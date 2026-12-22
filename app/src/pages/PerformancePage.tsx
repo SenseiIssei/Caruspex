@@ -12,6 +12,7 @@ import { Button, Card, Page, PageHeader } from "../components/ui";
 import { localeNumber, translator } from "../i18n";
 import { useBackendEvent, useInterval } from "../lib/hooks";
 import { useLiveValues } from "../state/liveView";
+import { useResumeLive } from "../state/resumeLive";
 import { useSession } from "../state/session";
 import "./PerformancePage.css";
 
@@ -62,6 +63,8 @@ export default function PerformancePage() {
   const [runs, setRuns] = useState<Partial<Record<RunKey, Shown>>>({});
   const samples = useRef<SpeedSample[]>([]);
   const runningRef = useRef(false);
+  // A run with a gap has no time worth showing: this does not go on.
+  useResumeLive("performance", running, connected);
 
   const evaluate = async () => {
     if (samples.current.length < 3) return;

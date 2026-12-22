@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { call } from "../../api";
 import type { LiveRow } from "../../api";
 import { useInterval } from "../../lib/hooks";
+import { useResumeLive } from "../../state/resumeLive";
 import { live } from "../../state/session";
 import { LIVE_KEYS } from "./names";
 
@@ -38,6 +39,7 @@ export function useXrayLive({ active, connected, supported }: { active: boolean;
     setLiveOn(false);
     if (connected) void call("stop_live");
   }, [active, connected]);
+  useResumeLive("xray", liveOn, connected, () => active && toggleLive());
 
   return { liveRows, liveOn, toggleLive };
 }
