@@ -33,7 +33,8 @@ default = ["ble", "bt-classic"]
 # Bluetooth LE through btleplug. Needs the D-Bus development files on Linux.
 ble = ["dep:btleplug", "dep:tokio", "dep:futures"]
 # Classic Bluetooth (RFCOMM serial port) straight through the system's
-# sockets: Winsock on Windows, BlueZ on Linux. Not supported on macOS.
+# sockets: Winsock on Windows, BlueZ on Linux; on macOS through the serial
+# port the system makes for a paired adapter.
 bt-classic = ["dep:windows-sys", "dep:libc"]
 
 [dev-dependencies]
