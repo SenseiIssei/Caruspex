@@ -3,8 +3,8 @@
 // report messages). Those texts are in translations/source/ui_*.json with
 // their Qt context and German source, and translations/<code>/ui_*.json maps
 // the id to the text in that language, the same files the Qt version and the
-// web interface use. The result is OUT_DIR/ui_catalog.json:
-// {code: {"context|german": text}}.
+// web interface use. The result is OUT_DIR/ui_catalog.rs, a function that
+// gives the JSON of one language: {"context|german": text}.
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -57,7 +57,7 @@ fn build_catalog() {
         }
     }
 
-    let mut catalog = serde_json::Map::new();
+    let mut arms = String::new();
     let mut codes: Vec<String> = fs::read_dir(&root)
         .map(|entries| {
             entries
@@ -85,12 +85,16 @@ fn build_catalog() {
                 }
             }
         }
-        catalog.insert(code, serde_json::Value::Object(map));
+        let json = serde_json::Value::Object(map).to_string();
+        arms += &format!("        {code:?} => {json:?},\n");
     }
 
     let out =
-        PathBuf::from(std::env::var("OUT_DIR").expect("OUT_DIR is set")).join("ui_catalog.json");
-    fs::write(out, serde_json::Value::Object(catalog).to_string()).expect("catalog written");
+        PathBuf::from(std::env::var("OUT_DIR").expect("OUT_DIR is set")).join("ui_catalog.rs");
+    let code = format!(
+        "fn ui_catalog(code: &str) -> &'static str {{\n    match code {{\n{arms}        _ => \"{{}}\",\n    }}\n}}\n"
+    );
+    fs::write(out, code).expect("catalog written");
 }
 
 fn main() {
