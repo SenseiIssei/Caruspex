@@ -631,7 +631,7 @@ pub async fn read_model_file(path: String) -> Result<tauri::ipc::Response> {
 // --- Garage ----------------------------------------------------------------------------------
 
 #[tauri::command]
-pub fn garage_load(state: State<'_, AppState>) -> Vec<GarageCar> {
+pub fn garage_load(state: State<'_, AppState>) -> Result<Vec<GarageCar>> {
     garage::load(&state.garage_path)
 }
 

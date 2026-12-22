@@ -37,11 +37,15 @@ function uuid(): string {
 }
 
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
+// There is a garage file, but it could not be opened: saving now would
+// replace every car in it with the few of this session.
+let unreadable = false;
 
 function commit(cars: GarageCar[]): void {
   garageStore.set({ cars });
   // Bundles quick successive changes into one write.
   if (saveTimer) clearTimeout(saveTimer);
+  if (unreadable) return;
   saveTimer = setTimeout(() => {
     saveTimer = null;
     void call("garage_save", { cars: garageStore.get().cars });
@@ -62,8 +66,10 @@ function update(vin: string, change: (car: GarageCar) => GarageCar | null): void
 export async function loadGarage(): Promise<void> {
   try {
     const cars = (await call("garage_load")) ?? [];
+    unreadable = false;
     garageStore.set({ cars: cars.filter((c) => c.vin), loaded: true });
   } catch {
+    unreadable = true;
     garageStore.set({ cars: [], loaded: true });
   }
 }
