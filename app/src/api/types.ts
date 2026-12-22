@@ -492,6 +492,27 @@ export interface GarageService {
   note: string;
 }
 
+// A finished scan of all control units, as far as a comparison needs it.
+export interface GarageScanUnit {
+  // Request and answer id, plus the bus when it is not the usual one.
+  id: string;
+  name: string;
+  partNumber: string;
+  software: string;
+  // The fault memory could be read.
+  read: boolean;
+  // Active, confirmed or pending codes with their texts.
+  codes: string[];
+  texts: string[];
+  // Codes only the history of the unit still knows; absent without any.
+  old?: string[];
+}
+
+export interface GarageScan {
+  when: string;
+  units: GarageScanUnit[];
+}
+
 export interface GarageCar {
   vin: string;
   name: string;
@@ -504,6 +525,8 @@ export interface GarageCar {
   trips: GarageTrip[];
   fuel: GarageFuel[];
   services: GarageService[];
+  // The last scans of all control units, oldest first; absent without any.
+  scans?: GarageScan[];
   // The owner's 3D model for the X-ray view (path of a .glb or .gltf) and
   // whether it had to be turned around; absent without one.
   xrayModel?: string;

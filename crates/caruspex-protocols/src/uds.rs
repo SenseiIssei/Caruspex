@@ -635,9 +635,8 @@ impl<'a> Uds<'a> {
 
     /// Like [`Uds::new`], but a unit whose address is wider or narrower than
     /// those of the OBD connection is reached as well: the adapter changes
-    /// the CAN protocol for it and back afterwards. Meant for the scan and
-    /// for single requests; live values, which change units all the time,
-    /// stay on the width of the connection.
+    /// the CAN protocol for it and back afterwards. Every change costs two
+    /// commands, so ask the units of one width one after another.
     pub fn with_both_widths(elm: &'a mut Elm327) -> Self {
         let mut uds = Self::new(elm);
         uds.both_widths = true;

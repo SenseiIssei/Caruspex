@@ -70,6 +70,24 @@ impl Adapter {
     }
 }
 
+/// Connected and everything read: the last event of that is the end of
+/// "busy", after the supported PIDs.
+fn everything_read(sink: &Collect) -> bool {
+    let until = Instant::now() + PATIENCE;
+    while Instant::now() < until {
+        let done = {
+            let events = sink.0.lock().unwrap();
+            let after = events.iter().position(|(e, _)| e == "supported_pids");
+            after.is_some_and(|i| events[i..].iter().any(|(e, _)| e == "busy"))
+        };
+        if done {
+            return true;
+        }
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    false
+}
+
 fn worker_with_pauses(pauses: &[u64]) -> (Worker, Arc<Collect>) {
     let sink = Arc::new(Collect::default());
     let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
@@ -84,20 +102,6 @@ fn over_wifi(port: u16) -> Job {
         port: i32::from(port),
         protocol_order: "6".into(),
     }
-}
-
-/// Waits until the job in hand has ended: every busy is off again.
-fn wait_until_idle(sink: &Collect) -> bool {
-    let until = Instant::now() + PATIENCE;
-    while Instant::now() < until {
-        let busy = Collect::named(&sink.0.lock().unwrap(), "busy");
-        let on = busy.iter().filter(|b| b["active"] == true).count();
-        if on > 0 && busy.len() == 2 * on {
-            return true;
-        }
-        std::thread::sleep(Duration::from_millis(5));
-    }
-    false
 }
 
 #[test]
@@ -142,9 +146,7 @@ fn an_adapter_that_stays_away_is_given_up() {
     let (worker, sink) = worker_with_pauses(&[20, 40]);
     let handle = start(worker);
     handle.send(over_wifi(adapter.port));
-    assert!(wait_for(&sink, "supported_pids", 1, PATIENCE));
-    // The last lines of the connect job come after that.
-    assert!(wait_until_idle(&sink));
+    assert!(everything_read(&sink));
     sink.take();
     adapter.leaves();
     // The loss, and the end of the tries.

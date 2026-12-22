@@ -74,6 +74,7 @@ forced per run with `--language fr` and so on. How translations are made and che
 - For every generation: which diagnostic connector, where it sits, which protocol, and whether OBD-II, a KKL cable or only the maker's own tools will work.
 - A VIN checker for any VIN: manufacturer, country, model year, check digit, model code.
 - A garage that recognises every car by its VIN and keeps the history of its checks and odometer readings.
+- Scans of all control units kept per car, with a comparison of two of them: new and gone fault codes, other software, another unit.
 
 ![Vehicles](docs/screenshot-vehicles.png)
 

@@ -767,7 +767,8 @@ fn log_writes_only_csv_to_the_standard_output() {
     for row in &rows {
         assert_eq!(row.len(), 5, "{row:?}");
         let at: f64 = row[0].parse().unwrap();
-        assert!(at > before && at < 1.0, "{row:?}");
+        // 0.9996 s is written as 1.000.
+        assert!(at > before && at <= 1.0, "{row:?}");
         before = at;
         assert!(row[1].ends_with('Z'), "{row:?}");
         assert!(row[2..].iter().all(|v| v.parse::<f64>().is_ok()), "{row:?}");
