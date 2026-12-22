@@ -16,7 +16,9 @@ use std::collections::{BTreeMap, BTreeSet};
 use caruspex_data::pids::{PidCategory, live_key, pid_categories, pid_category_name};
 use caruspex_i18n::{Language, set_language};
 use caruspex_link::Elm327;
-use caruspex_net::can_signals::{decode_can_signal, parse_can_signal, parse_monitor_request};
+use caruspex_net::can_signals::{
+    decode_can_signal, parse_can_signal, parse_can_signals, parse_monitor_request,
+};
 use caruspex_protocols::Obd2;
 use caruspex_record::{
     CustomPid, CustomPidReader, PACK_KEY_BASE, TorqueEquation, USER_KEY_BASE, built_in_packs,
@@ -838,7 +840,7 @@ fn built_in_packs_load_and_every_equation_parses() {
             let what = format!("{}: {} = {}", p.pack, p.name, p.equation);
             if parse_monitor_request(&p.request).is_some() {
                 // Listened for: a DBC signal, no addressing.
-                assert!(parse_can_signal(&p.equation).is_ok(), "{what}");
+                assert!(parse_can_signals(&p.equation).is_ok(), "{what}");
                 assert!(p.header.is_empty(), "{what}");
                 assert!(p.response.is_empty(), "{what}");
             } else {
