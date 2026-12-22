@@ -46,6 +46,63 @@ fn equation() -> impl Strategy<Value = String> {
     ]
 }
 
+/// A VIN answer in one of its forms, then short polling answers.
+fn vin_then_polls() -> impl Strategy<Value = Recording> {
+    (
+        prop::sample::select(vec![
+            "014\r0: 49 02 01 57 56 57\r1: 5A 5A 5A 31 4B 5A 36\r2: 57 31 32 33 34 35 36\r\r>",
+            "49 02 01 57 56 57 5A 5A 5A 31 4B 5A 36 57 31 32 33 34 35 36\r\r>",
+            "48 6B 10 49 02 01 00 00 00 57 E1\r48 6B 10 49 02 02 56 57 5A 5A E2\r48 6B 10 49 02 03 5A 31 4B 5A E3\r48 6B 10 49 02 04 36 57 31 32 E4\r48 6B 10 49 02 05 33 34 35 36 E5\r\r>",
+        ]),
+        prop::collection::vec(
+            prop::sample::select(vec![
+                "41 0C 1A F8\r\r>",
+                "41 0D 57\r\r>",
+                "410C1AF8\r\r>",
+                "7E8 04 41 0C 1A F8\r\r>",
+                "57 56\r57\r\r>",
+                "NO DATA\r\r>",
+            ]),
+            0..300,
+        ),
+    )
+        .prop_map(|(vin_answer, polls)| {
+            let event = |t: f64, direction, data: &str| RecordedEvent {
+                t,
+                direction,
+                data: data.as_bytes().to_vec(),
+            };
+            let mut events = vec![
+                event(0.1, RecordedDirection::Tx, "0902\r"),
+                event(0.2, RecordedDirection::Rx, vin_answer),
+            ];
+            for (i, answer) in polls.into_iter().enumerate() {
+                let t = 1.0 + i as f64;
+                events.push(event(t, RecordedDirection::Tx, "010C\r"));
+                events.push(event(t + 0.05, RecordedDirection::Rx, answer));
+            }
+            Recording {
+                version: 1,
+                events,
+                ..Recording::default()
+            }
+        })
+}
+
+proptest! {
+    #![proptest_config(ProptestConfig::with_cases(48))]
+
+    #[test]
+    fn sharing_a_long_recording_is_quick(recording in vin_then_polls()) {
+        let start = std::time::Instant::now();
+        let shared = share_recording(&recording, &[]);
+        let took = start.elapsed().as_secs_f64();
+        prop_assert_eq!(shared.preview.vins.len(), 1);
+        // A few milliseconds of work even in a debug build.
+        prop_assert!(took < 2.0, "{:.1} s for {} events", took, recording.events.len());
+    }
+}
+
 proptest! {
     #[test]
     fn any_text_reads_or_fails_cleanly(lines in prop::collection::vec(recording_line(), 0..12), with_header in any::<bool>()) {

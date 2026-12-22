@@ -184,3 +184,61 @@ fn a_shared_demo_session_still_replays() {
     assert!(elm.set_headers(true));
     assert_eq!(Obd2::new(&mut elm).read_vin(), masked);
 }
+
+#[test]
+fn a_long_recording_after_a_vin_answer_is_shared_quickly() {
+    use RecordedDirection::{Rx, Tx};
+    // Headers off, the VIN in indexed lines, then ordinary polling. A W at
+    // the end of the first line starts a match that fails on the next line;
+    // that failure must not be tried again over every short line after it.
+    let mut events = vec![
+        event(0.1, Tx, "0902\r"),
+        event(
+            0.2,
+            Rx,
+            "014\r0: 49 02 01 57 56 57\r1: 5A 5A 5A 31 4B 5A 36\r2: 57 31 32 33 34 35 36\r\r>",
+        ),
+    ];
+    for i in 0..15 {
+        let t = 1.0 + f64::from(i);
+        events.push(event(t, Tx, "010C\r"));
+        events.push(event(t + 0.05, Rx, "41 0C 1A F8\r\r>"));
+    }
+    let recording = Recording {
+        version: 1,
+        events,
+        ..Recording::default()
+    };
+    let start = std::time::Instant::now();
+    let shared = share_recording(&recording, &[]);
+    let took = start.elapsed().as_secs_f64();
+    assert_eq!(shared.preview.vins, vec![MASKED.to_string()]);
+    assert_eq!(shared.preview.vin_places, 1);
+    // Milliseconds of work; the old search took minutes here.
+    assert!(took < 2.0, "{took:.1} s");
+}
+
+#[test]
+fn a_vin_with_another_unit_answering_in_between_is_hidden() {
+    use RecordedDirection::{Rx, Tx};
+    // A functional 09 02: a second unit refuses between the frames of the
+    // first, so a line that adds nothing to the VIN stands in the middle.
+    let recording = Recording {
+        version: 1,
+        events: vec![
+            event(0.1, Tx, "0902\r"),
+            event(
+                0.2,
+                Rx,
+                "7E8 10 14 49 02 01 57 56 57\r7E9 03 7F 09 11\r7E8 21 5A 5A 5A 31 4B 5A 36\r7E8 22 57 31 32 33 34 35 36\r\r>",
+            ),
+        ],
+        ..Recording::default()
+    };
+    assert_eq!(find_vins(&recording), vec![VIN.to_string()]);
+    let shared = share_recording(&recording, &[]);
+    let text = String::from_utf8(shared.file).unwrap();
+    assert!(!text.contains("31 32 33 34 35 36"), "{text}");
+    assert!(text.contains("7E9 03 7F 09 11"), "{text}");
+    assert_eq!(shared.preview.vin_places, 1);
+}
