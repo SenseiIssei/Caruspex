@@ -1,0 +1,30 @@
+# Kia Soul EV, first generation (2014 to 2019, 27 and 30 kWh): battery
+# management (7E4, answers on 7EC) and on-board charger (794, answers on 79C).
+# The other battery values come with the OBDb pack of the car.
+#
+# Sources:
+#   OVMS   github.com/openvehicles/Open-Vehicle-Monitoring-System-3,
+#          vehicle/OVMS.V3/components/vehicle_kiasoulev/src/ks_can_poll.cpp
+#          at commit 230e2de9956b74dfb92371a4ce6de0aeeabc70b2 (MIT, see
+#          data/pids/LICENSE-OVMS)
+# Not listed: the values of the DC/DC converter (7C5 2101), which only mean
+# something while it says so in another byte. Not tested on a car by us.
+#
+#@ id: kia-soul-ev
+#@ title_de: Kia Soul EV (2014 bis 2019), Zellen und Ladegerät
+#@ title_en: Kia Soul EV (2014 to 2019), cells and charger
+#@ category: hybrid
+#@ match: Kia|Soul|2014-2019
+Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header,Response,Name DE,ShortName DE
+# Source: OVMS ks_can_poll.cpp, IncomingBMC 0x05 (value / 10, %)
+Maximum cell deterioration,Max det,2105,INT16(Z:AA)/10,0,100,%,7E4,7EC,Beste Zelle (Gesundheit),Max. Zelle
+Minimum cell deterioration,Min det,2105,INT16(AC:AD)/10,0,100,%,7E4,7EC,Schwächste Zelle (Gesundheit),Min. Zelle
+# Source: OVMS ks_can_poll.cpp, IncomingOBC 0x02 (mean of the three sensors)
+Charger temperature,Charger T,2102,(S+T+U)/3,-40,120,°C,794,79C,Temperatur des Ladegeräts,Ladegerät T
+# Source: OVMS ks_can_poll.cpp, IncomingBMC 0x02 to 0x04 (byte / 50, V)
+# Repeat: 1-32 step 1
+Cell voltage {n},Cell {n},2102,[4]/50,2,4.5,V,7E4,7EC,Spannung Zelle {n},Zelle {n}
+# Repeat: 33-64 step 1
+Cell voltage {n},Cell {n},2103,[4]/50,2,4.5,V,7E4,7EC,Spannung Zelle {n},Zelle {n}
+# Repeat: 65-96 step 1
+Cell voltage {n},Cell {n},2104,[4]/50,2,4.5,V,7E4,7EC,Spannung Zelle {n},Zelle {n}

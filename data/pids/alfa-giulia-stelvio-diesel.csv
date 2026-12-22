@@ -1,0 +1,43 @@
+# Alfa Romeo Giulia (952) and Stelvio (949) with the diesel engine: engine
+# (18DA10F1), instrument cluster (18DA60F1) and tires (18DAC7F1). Diesel and
+# petrol engines scale the same identifiers differently, so each has a pack.
+# More values come with the OBDb pack of the car.
+#
+# Sources:
+#   GiuliaAndStelvioDPFMonitor   github.com/dixtone/GiuliaAndStelvioDPFMonitor
+#             at commit 2214237a03719d8721851451f9f43841db5aebea (MIT, see
+#             LICENSE-GiuliaAndStelvioDPFMonitor), a display its author built
+#             for the own car
+# One source, no recorded answers. Not listed: values whose unit or meaning
+# the source leaves open (22 1947, 22 1944, 22 0101) and the date of the last
+# service. Not tested on a car by us.
+#
+#@ id: alfa-giulia-stelvio-diesel
+#@ title_de: Alfa Romeo Giulia und Stelvio, Diesel
+#@ title_en: Alfa Romeo Giulia and Stelvio, diesel
+#@ category: custom
+#@ match: Alfa Romeo|Giulia|2016-2030
+#@ match: Alfa Romeo|Stelvio|2017-2030
+Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header,Response,Name DE,ShortName DE
+# Source: GiuliaAndStelvioDPFMonitor src/myApplication.cpp, pidList (diesel)
+Particulate filter soot load,DPF soot,2218E4,INT16(A:B)*1000/65535,0,1000,%,18DA10F1,18DAF110,Rußbeladung Partikelfilter,Rußbeladung
+Particulate filter regeneration progress,DPF regen,22380B,INT16(A:B)*100/65535,0,100,%,18DA10F1,18DAF110,Fortschritt der Partikelfilter-Regeneration,DPF Regen.
+Distance since last regeneration,DPF km,223807,INT24(A:C)/10,0,5000,km,18DA10F1,18DAF110,Strecke seit letzter Regeneration,DPF km
+Number of regenerations,DPF count,2218A4,INT16(A:B),0,65535,,18DA10F1,18DAF110,Anzahl der Regenerationen,DPF Anzahl
+Particulate filter temperature,DPF T,2218DE,INT16(A:B)*0.02-40,-40,900,°C,18DA10F1,18DAF110,Temperatur des Partikelfilters,DPF T
+Particulate filter differential pressure,DPF dP,2218E2,INT16(A:B)-32767,-100,1000,mbar,18DA10F1,18DAF110,Differenzdruck Partikelfilter,DPF dP
+Coolant temperature,Coolant T,221003,INT16(A:B)*0.02-40,-40,150,°C,18DA10F1,18DAF110,Kühlmitteltemperatur,Kühlmittel
+Boost pressure,Boost,22195A,INT16(A:B)-32767,0,4000,mbar,18DA10F1,18DAF110,Ladedruck,Ladedruck
+Fuel temperature,Fuel T,221900,INT16(A:B)*0.02-40,-40,150,°C,18DA10F1,18DAF110,Kraftstofftemperatur,Kraftst. T
+# Source: GiuliaAndStelvioDPFMonitor src/myApplication.cpp, pidList (both engines)
+Engine oil deterioration,Oil age,223813,INT16(A:B)*100/65535,0,100,%,18DA10F1,18DAF110,Alterung des Motoröls,Ölalter
+12 V battery voltage,12V,221955,INT16(A:B)/2000,6,18,V,18DA10F1,18DAF110,Spannung der 12-V-Batterie,12 V
+Barometric pressure,Baro,221956,INT16(A:B)-32767,500,1200,mbar,18DA10F1,18DAF110,Luftdruck (barometrisch),Luftdruck
+Days until service,Service days,222807,INT16(A:B),0,1000,d,18DA60F1,18DAF160,Tage bis zum Service,Service Tage
+# Source: GiuliaAndStelvioDPFMonitor src/myApplication.cpp, pidList (TIRES_PIDS)
+Tire pressure front left,Tire FL,2231D0,INT16(A:B)/1000,0,5,bar,18DAC7F1,18DAF1C7,Reifendruck vorne links,Reifen VL
+Tire pressure front right,Tire FR,2231D1,INT16(A:B)/1000,0,5,bar,18DAC7F1,18DAF1C7,Reifendruck vorne rechts,Reifen VR
+Tire pressure rear left,Tire RL,2231D2,INT16(A:B)/1000,0,5,bar,18DAC7F1,18DAF1C7,Reifendruck hinten links,Reifen HL
+Tire pressure rear right,Tire RR,2231D3,INT16(A:B)/1000,0,5,bar,18DAC7F1,18DAF1C7,Reifendruck hinten rechts,Reifen HR
+Tire temperature front left,Tire T FL,2240B1,E-50,-40,120,°C,18DAC7F1,18DAF1C7,Reifentemperatur vorne links,Reifen T VL
+Tire temperature front right,Tire T FR,2240B2,E-50,-40,120,°C,18DAC7F1,18DAF1C7,Reifentemperatur vorne rechts,Reifen T VR

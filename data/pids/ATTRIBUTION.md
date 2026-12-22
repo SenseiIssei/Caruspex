@@ -42,7 +42,16 @@ sources below were added.
   (`jaguar-i-pace.csv`, and the battery current of the I-PACE in data/obdb,
   see CORRECTIONS in tools/gen_obdb.py), vehicle_mgev (`mg-mg4.csv`,
   `mg-mg5.csv`) and vehicle_maxus_edeliver3 (`maxus-edeliver-3-ncm.csv`,
-  `maxus-edeliver-3-lfp.csv`). Licence and copyright lines: `LICENSE-OVMS`.
+  `maxus-edeliver-3-lfp.csv`). At commit
+  230e2de9956b74dfb92371a4ce6de0aeeabc70b2: vehicle_kiasoulev
+  (`kia-soul-ev.csv`), vehicle_fiatedoblo (`fiat-e-doblo.csv`) and the Kangoo
+  of vehicle_renaultzoe (`renault-kangoo-ze.csv`). Licence and copyright
+  lines: `LICENSE-OVMS`.
+- GiuliaAndStelvioDPFMonitor by dixtone,
+  https://github.com/dixtone/GiuliaAndStelvioDPFMonitor at commit
+  2214237a03719d8721851451f9f43841db5aebea: src/myApplication.cpp
+  (`alfa-giulia-stelvio-diesel.csv`, `alfa-giulia-stelvio-petrol.csv`).
+  Licence: `LICENSE-GiuliaAndStelvioDPFMonitor`.
 - evDash, https://github.com/nickn17/evDash at commit
   0f4ca249ff10b539558fa158b4b52b1f8e5f3e1f: src/CarRenaultZoe.cpp. Licence:
   `LICENSE-evDash`.
@@ -53,7 +62,8 @@ sources below were added.
 
 - ev-obd-pids by Iternio Planning AB,
   https://github.com/Iternio-Planning-AB/ev-obd-pids at commit 1cb4f34b:
-  mazda/mazda6e.json and mazda/README.md (`mazda-6e.csv`). Licence:
+  mazda/mazda6e.json and mazda/README.md (`mazda-6e.csv`), and at commit
+  684ff5e: honda/eny1.json (`honda-eny1.csv`). Licence:
   `LICENSE-Apache-2.0`. Changes made: rewritten as Torque equations with our
   own names in German and English.
 

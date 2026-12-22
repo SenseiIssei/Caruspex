@@ -82,8 +82,9 @@ License 1.1 at https://openfontlicense.org.
 | What | From | Licence | In the source code |
 |---|---|---|---|
 | Manufacturer values (PID packs) for about 640 vehicles | OBDb, https://github.com/OBDb, by its contributors; converted and compressed by tools/gen_obdb.py | CC BY-SA 4.0 | data/obdb/ (LICENSE, ATTRIBUTION.md with every repository and commit) |
-| Battery value packs for the Hyundai Ioniq, Kona, Kia e-Niro, Nissan Leaf, Renault Zoe, Subaru Solterra, Jaguar I-Pace, MG4, MG5, Maxus eDeliver 3 and Mitsubishi i-MiEV (with Peugeot iOn and Citroën C-Zero) | OBDb (CC BY-SA 4.0), Open Vehicle Monitoring System, https://github.com/openvehicles/Open-Vehicle-Monitoring-System-3, and evDash, https://github.com/nickn17/evDash (both MIT); written as Torque equations | CC BY-SA 4.0 (the packs adapted from OBDb, named in ATTRIBUTION.md); the OVMS and evDash parts MIT, Copyright (c) 2011-2017 Open Vehicles and the authors named in LICENSE-OVMS, Copyright (c) 2020 NiCK.n17 | data/pids/ (ATTRIBUTION.md, LICENSE-CC-BY-SA-4.0, LICENSE-OVMS, LICENSE-evDash) |
-| Battery values of the Mazda 6e | ev-obd-pids by Iternio Planning AB, https://github.com/Iternio-Planning-AB/ev-obd-pids; written as Torque equations | Apache-2.0 | data/pids/mazda-6e.csv (LICENSE-Apache-2.0) |
+| Battery value packs for the Hyundai Ioniq, Kona, Kia e-Niro, Nissan Leaf, Renault Zoe, Subaru Solterra, Jaguar I-Pace, MG4, MG5, Maxus eDeliver 3, Kia Soul EV, Fiat e-Doblò, Renault Kangoo Z.E. and Mitsubishi i-MiEV (with Peugeot iOn and Citroën C-Zero) | OBDb (CC BY-SA 4.0), Open Vehicle Monitoring System, https://github.com/openvehicles/Open-Vehicle-Monitoring-System-3, and evDash, https://github.com/nickn17/evDash (both MIT); written as Torque equations | CC BY-SA 4.0 (the packs adapted from OBDb, named in ATTRIBUTION.md); the OVMS and evDash parts MIT, Copyright (c) 2011-2017 Open Vehicles and the authors named in LICENSE-OVMS, Copyright (c) 2020 NiCK.n17 | data/pids/ (ATTRIBUTION.md, LICENSE-CC-BY-SA-4.0, LICENSE-OVMS, LICENSE-evDash) |
+| Battery values of the Mazda 6e and Honda e:Ny1 | ev-obd-pids by Iternio Planning AB, https://github.com/Iternio-Planning-AB/ev-obd-pids; written as Torque equations | Apache-2.0 | data/pids/mazda-6e.csv, honda-eny1.csv (LICENSE-Apache-2.0) |
+| Values of the Alfa Romeo Giulia and Stelvio | GiuliaAndStelvioDPFMonitor by dixtone, https://github.com/dixtone/GiuliaAndStelvioDPFMonitor; written as Torque equations | MIT, Copyright (c) 2024 dixtone | data/pids/LICENSE-GiuliaAndStelvioDPFMonitor |
 | CAN signal definitions | opendbc by comma.ai, https://github.com/commaai/opendbc; converted by tools/gen_opendbc.py | MIT, Copyright (c) 2020, Comma.ai, Inc. | data/opendbc/ (LICENSE) |
 | Tesla Model 3 and Y signal definitions | model3dbc, https://github.com/joshwardell/model3dbc | MIT, Copyright (c) 2019 Josh Wardell | data/tesla/LICENSE-model3dbc, data/pids/tesla-model3-y.csv |
 | Engine codes per model generation | Wikipedia articles, the article and revision are named in every row | CC BY-SA 4.0 | data/engines/ (LICENSE) |
@@ -381,7 +382,8 @@ def data(notices: Notices) -> None:
     their copyright lines differ from the other MIT texts)."""
     for label, rel in [("opendbc (data)", "data/opendbc/LICENSE"), ("model3dbc (data)", "data/tesla/LICENSE-model3dbc"),
                        ("Open Vehicle Monitoring System (data)", "data/pids/LICENSE-OVMS"),
-                       ("evDash (data)", "data/pids/LICENSE-evDash")]:
+                       ("evDash (data)", "data/pids/LICENSE-evDash"),
+                       ("GiuliaAndStelvioDPFMonitor (data)", "data/pids/LICENSE-GiuliaAndStelvioDPFMonitor")]:
         text = norm(open(os.path.join(ROOT, rel), encoding="utf-8").read())
         notices.add("data", label, "", "MIT", rel, [(rel, text)])
 

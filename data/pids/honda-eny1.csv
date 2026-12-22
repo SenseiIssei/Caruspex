@@ -1,0 +1,22 @@
+# Honda e:Ny1 (from 2023): battery management (18DA01F1) and instrument
+# cluster (18DA60F1).
+#
+# Sources:
+#   Iternio   github.com/Iternio-Planning-AB/ev-obd-pids, honda/eny1.json at
+#             commit 684ff5e (Apache 2.0, see LICENSE-Apache-2.0)
+# One source. The hybrids of Honda give voltage and current of the same
+# answer from other bytes and with another factor. Not tested on a car by us.
+#
+#@ id: honda-eny1
+#@ title_de: Honda e:Ny1 (ab 2023)
+#@ title_en: Honda e:Ny1 (from 2023)
+#@ category: hybrid
+#@ match: Honda|e:Ny1|2023-2030
+Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header,Response,Name DE,ShortName DE
+# Source: Iternio eny1.json (soc, soh, voltage, current)
+State of charge,SOC,22202A,AY,0,100,%,18DA01F1,18DAF101,Ladestand,Ladestand
+State of health,SOH,22202A,II*100/255,50,105,%,18DA01F1,18DAF101,Akkugesundheit (SOH),SOH
+Battery voltage,Batt V,22202A,INT16(BD:BE)/20,150,450,V,18DA01F1,18DAF101,Batteriespannung,Spannung
+Battery current,Batt A,22202A,SIGNED16(INT16(BF:BG))/100,-600,600,A,18DA01F1,18DAF101,Batteriestrom,Strom
+# Source: Iternio eny1.json (odometer; the car sends miles)
+Odometer,Odometer,227022,INT24(G:I)*1.60934,0,1000000,km,18DA60F1,18DAF160,Kilometerstand,km-Stand

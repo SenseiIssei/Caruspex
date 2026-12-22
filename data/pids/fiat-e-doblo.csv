@@ -1,0 +1,28 @@
+# Fiat e-Doblò (2022 to 2024, 50 kWh): battery management (6B4, answers on
+# 694) and vehicle control (6A2, answers on 682).
+#
+# Sources:
+#   OVMS   github.com/openvehicles/Open-Vehicle-Monitoring-System-3,
+#          vehicle/OVMS.V3/components/vehicle_fiatedoblo/src/vehicle_fiatedoblo.cpp
+#          at commit 230e2de9956b74dfb92371a4ce6de0aeeabc70b2 (MIT, see
+#          data/pids/LICENSE-OVMS)
+# One source, no recorded answers. Not tested on a car by us.
+#
+#@ id: fiat-e-doblo
+#@ title_de: Fiat e-Doblò (ab 2022)
+#@ title_en: Fiat e-Doblò (from 2022)
+#@ category: hybrid
+#@ match: Fiat|Doblò|2022-2030
+Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header,Response,Name DE,ShortName DE
+# Source: OVMS vehicle_fiatedoblo.cpp, IncomingBatteryPoll
+State of health,SOH,22D860,(INT24(A:C)-65536)/16,0,110,%,6B4,694,Akkugesundheit (SOH),SOH
+Battery voltage,Batt V,22D815,INT16(A:B)/16,150,500,V,6B4,694,Batteriespannung,Spannung
+Battery current,Batt A,22D816,INT24(B:D)/64-1200,-600,600,A,6B4,694,Batteriestrom,Strom
+Highest cell voltage,Cell V max,22D870,INT16(A:B)/1000,2,4.5,V,6B4,694,Höchste Zellspannung,Zelle max
+Lowest cell voltage,Cell V min,22D86F,INT16(A:B)/1000,2,4.5,V,6B4,694,Niedrigste Zellspannung,Zelle min
+Energy remaining,Energy kWh,22D865,INT16(A:B)/64,0,80,kWh,6B4,694,Energie verbleibend,Energie kWh
+# Source: OVMS vehicle_fiatedoblo.cpp, IncomingVCUPoll
+Battery temperature,Batt T,22D8EF,SIGNED(A),-40,80,°C,6A2,682,Akkutemperatur,Akku T
+Outside temperature,Outside T,22D434,SIGNED(A),-40,60,°C,6A2,682,Außentemperatur,Außen
+Charger temperature,Charger T,22D8E1,SIGNED(B),-40,120,°C,6A2,682,Temperatur des Ladegeräts,Ladegerät T
+DC/DC converter temperature,DC/DC T,22D8CE,SIGNED(B),-40,120,°C,6A2,682,Temperatur des Gleichspannungswandlers,Wandler T
