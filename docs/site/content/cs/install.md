@@ -43,6 +43,13 @@ caruspex_cli report --port COM5 --lang de report.pdf
 
 Zpráva může být německy, anglicky, španělsky, francouzsky, portugalsky, italsky, nizozemsky a indonésky (`--lang`). V ostatních jazycích, i v češtině, vyjde anglicky, protože písmům, která má každý prohlížeč PDF zabudovaná, chybějí jejich písmena.
 
+`caruspex_cli log` zapisuje živé hodnoty jako CSV, jeden řádek za sekundu nebo tak často, jak určí `--every`. Každý řádek se uloží hned, takže ukončením přes Ctrl+C se nic neztratí. Bez názvu souboru jdou řádky na standardní výstup, pro jiné programy:
+
+```
+caruspex_cli log --port COM5 drive.csv
+caruspex_cli log --demo --pids 0C,0D,05 --every 500 --seconds 60
+```
+
 ## Aktualizace
 
 Při každé instalaci se Caruspex jednou zeptá, zda má hledat aktualizace. Teprve po odpovědi "ano" se zeptá GitHubu, zda existuje novější verze, a nic dalšího. Nová verze se nainstaluje jen tehdy, když její podpis odpovídá klíči zabudovanému v aplikaci. Kontrolu i automatickou instalaci lze kdykoli změnit v nastavení.

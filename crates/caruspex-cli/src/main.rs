@@ -8,6 +8,7 @@
 //!   caruspex_cli read --tcp 127.0.0.1:35000
 //!   caruspex_cli read --port COM5 --baud 38400
 //!   caruspex_cli health --demo --json
+//!   caruspex_cli log --port COM5 --pids 0C,0D,05 drive.csv   (live values as CSV)
 //!   caruspex_cli ecus --tcp 127.0.0.1:35000   (per control unit, all live values)
 //!   caruspex_cli uds --demo --ids 760,737      (UDS: identification and faults per ECU)
 //!   caruspex_cli read --port COM5 --record car.jsonl   (record the session)
@@ -223,9 +224,9 @@ fn run(argv: &[String]) -> i32 {
         return 0;
     }
     let as_json = opt.json;
-    // Only `report` takes a file name and `enet` an address; elsewhere it
-    // stays an unknown option.
-    if command != "report" && command != "enet" && !opt.output.is_empty() {
+    // Only `report` and `log` take a file name and `enet` an address;
+    // elsewhere it stays an unknown option.
+    if !["report", "log", "enet"].contains(&command.as_str()) && !opt.output.is_empty() {
         say(&format!("Unknown option: {}\n\n{USAGE}", opt.output));
         return 1;
     }
@@ -254,9 +255,9 @@ fn run(argv: &[String]) -> i32 {
         "j1939" => return j1939::command(&opt),
         _ => {}
     }
-    const KNOWN: [&str; 12] = [
+    const KNOWN: [&str; 13] = [
         "read", "clear", "live", "info", "vin", "freeze", "health", "probe", "ecus", "uds",
-        "custom", "report",
+        "custom", "report", "log",
     ];
     if !KNOWN.contains(&command.as_str()) {
         say(&format!("Unknown command: {command}\n\n{USAGE}"));
@@ -284,6 +285,29 @@ fn run(argv: &[String]) -> i32 {
         // Before connecting: fault kinds, readiness names and the texts of
         // the health check come from the core in this language.
         set_language(report_language);
+    }
+
+    // The CSV on the standard output stays free of every other text.
+    let csv_only = command == "log" && opt.output.is_empty();
+    let quiet = as_json || csv_only;
+    let fail = |message: &str, code: i32| {
+        if csv_only {
+            say_err(&format!("{message}\n"));
+            code
+        } else {
+            commands::fail(as_json, message, code)
+        }
+    };
+    let mut log_pids = commands::LogPids::Usual;
+    if command == "log" {
+        match commands::parse_log_pids(&opt.pids) {
+            Ok(list) => log_pids = list,
+            Err(error) => return fail(&error, 1),
+        }
+        // Never over an earlier drive; said before the slow connecting.
+        if !csv_only && std::path::Path::new(&opt.output).exists() {
+            return fail(&format!("{} already exists.", opt.output), 1);
+        }
     }
 
     let mut uds_list = Vec::new();
@@ -357,9 +381,9 @@ fn run(argv: &[String]) -> i32 {
     let transport: Result<Box<dyn Transport>, String> = if !opt.replay_path.is_empty() {
         let replay = ReplayTransport::new(&opt.replay_path, ReplayPacing::Fast);
         if !replay.is_open() {
-            return commands::fail(as_json, replay.error(), 2);
+            return fail(replay.error(), 2);
         }
-        if !as_json {
+        if !quiet {
             say(&format!("{}\n", recording_summary(&replay.info())));
         }
         // The recorded protocol first, so the replay does not have to step
@@ -392,7 +416,7 @@ fn run(argv: &[String]) -> i32 {
     };
     let mut transport = match transport {
         Ok(t) => t,
-        Err(error) => return commands::fail(as_json, &format!("Connection failed: {error}"), 2),
+        Err(error) => return fail(&format!("Connection failed: {error}"), 2),
     };
 
     let mut recording_path = None;
@@ -400,7 +424,7 @@ fn run(argv: &[String]) -> i32 {
         let wrapped =
             RecordingTransport::new(transport, &opt.record_path, RecordingMeta::default());
         if !wrapped.is_recording() {
-            return commands::fail(as_json, wrapped.error(), 2);
+            return fail(wrapped.error(), 2);
         }
         recording_path = Some(wrapped.path().to_string());
         transport = wrapped;
@@ -411,9 +435,9 @@ fn run(argv: &[String]) -> i32 {
         elm.set_adaptive_timing(AdaptiveTiming::Aggressive);
     }
     if opt.verbose {
-        // With --json the log goes to stderr so stdout stays parseable.
+        // With --json or CSV the log goes to stderr so stdout stays parseable.
         elm.set_log(Box::new(move |m: &str| {
-            if as_json {
+            if quiet {
                 say_err(&format!("{m}\n"));
             } else {
                 say(&format!("{m}\n"));
@@ -425,9 +449,9 @@ fn run(argv: &[String]) -> i32 {
             Some(reason) => format!("{error}\n{reason}"),
             None => error,
         };
-        return commands::fail(as_json, &error, 3);
+        return fail(&error, 3);
     }
-    if !as_json {
+    if !quiet {
         say(&format!("Adapter    : {}\n", elm.version()));
         if elm.is_stn() {
             say(&format!("STN chip   : {}\n", elm.stn_id()));
@@ -452,13 +476,13 @@ fn run(argv: &[String]) -> i32 {
     commands::set_network_vin(&network_vin);
     // Nothing to read over OBD on this car: say so instead of an empty
     // answer, a wrong "no faults" or a long wait for nothing.
-    const OBD_ONLY: [&str; 7] = [
-        "read", "clear", "live", "freeze", "ecus", "health", "report",
+    const OBD_ONLY: [&str; 8] = [
+        "read", "clear", "live", "log", "freeze", "ecus", "health", "report",
     ];
     if elm.without_obd() && OBD_ONLY.contains(&command.as_str()) {
         let text = commands::no_obd_text(&command);
         elm.disconnect();
-        return commands::fail(as_json, &text, 4);
+        return fail(&text, 4);
     }
 
     let result = match command.as_str() {
@@ -486,6 +510,24 @@ fn run(argv: &[String]) -> i32 {
                 commands::print_value(&v);
             }
             0
+        }
+        "log" => {
+            let seconds = opt.seconds_given.then_some(opt.seconds);
+            let every = std::time::Duration::from_millis(opt.every as u64);
+            if csv_only {
+                commands::log(&mut elm, &mut std::io::stdout(), &log_pids, seconds, every)
+            } else {
+                match std::fs::File::create_new(&opt.output) {
+                    Ok(mut file) => {
+                        say(&format!(
+                            "Writing {}, Ctrl+C ends it at any time ...\n",
+                            opt.output
+                        ));
+                        commands::log(&mut elm, &mut file, &log_pids, seconds, every)
+                    }
+                    Err(error) => fail(&format!("Cannot create {}: {error}", opt.output), 1),
+                }
+            }
         }
         "info" => commands::info(&mut elm),
         "uds" if !dids.is_empty() => {
