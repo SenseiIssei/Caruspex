@@ -2,9 +2,7 @@
 // between two of them. Only what a comparison needs is stored: a scan of
 // thirty units takes a few kilobytes, and a car keeps the last ten.
 import type { GarageScan, GarageScanUnit, UdsEcuRow } from "../api";
-import { changeCar, isoNow, parseIso } from "./garage";
-
-export const MAX_SCANS = 10;
+import { MAX_SCANS, changeCar, isoNow, parseIso } from "./garage";
 
 export function scanUnit(row: UdsEcuRow): GarageScanUnit {
   const active = row.dtcs.filter((d) => d.testFailed || d.confirmed || d.pending);

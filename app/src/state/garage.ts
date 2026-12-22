@@ -2,7 +2,7 @@
 // VIN, with the history of its checks, its trips, a fuel log and its service
 // plan. The backend only stores the file; the rules live here.
 import { call } from "../api";
-import type { ConnectRoute, GarageCar, GarageCheck, GarageFuel, GarageService, GarageTrip } from "../api";
+import type { ConnectRoute, GarageCar, GarageCheck, GarageFuel, GarageScan, GarageService, GarageTrip } from "../api";
 import { t, tn } from "../i18n";
 import { createStore, useStore } from "../lib/store";
 
@@ -371,6 +371,18 @@ export function serialiseGarage(cars: GarageCar[] = garageStore.get().cars): str
 
 // Merges by VIN; for a car that exists already, entries are added, nothing
 // is removed. Returns the number of cars, or throws with the parse error.
+// A car keeps its last ten scans of all control units.
+export const MAX_SCANS = 10;
+
+// The scans of a car and of a backup together: each time once, oldest first,
+// and only the last ones, however many the file brings.
+function joinScans(mine: GarageScan[], more: GarageScan[]): GarageScan[] {
+  const times = new Set(mine.map((s) => s.when));
+  return [...mine, ...more.filter((s) => !times.has(s.when))]
+    .sort((a, b) => (a.when < b.when ? -1 : a.when > b.when ? 1 : 0))
+    .slice(-MAX_SCANS);
+}
+
 export function importGarage(text: string): number {
   const doc = JSON.parse(text) as { cars?: Partial<GarageCar>[] };
   const incoming: GarageCar[] = (doc.cars ?? [])
@@ -387,7 +399,7 @@ export function importGarage(text: string): number {
       trips: c.trips ?? [],
       fuel: c.fuel ?? [],
       services: (c.services ?? []).map((s) => ({ ...s, id: s.id || uuid() })),
-      ...(c.scans?.length ? { scans: c.scans } : {}),
+      ...(c.scans?.length ? { scans: joinScans([], c.scans) } : {}),
     }));
   const cars = structuredClone(garageStore.get().cars);
   let count = 0;
@@ -404,10 +416,7 @@ export function importGarage(text: string): number {
     for (const f of car.fuel)
       if (!mine.fuel.some((m) => m.date === f.date && Math.abs(m.odometerKm - f.odometerKm) < 0.5)) mine.fuel.push(f);
     for (const s of car.services) if (!mine.services.some((m) => m.id === s.id)) mine.services.push(s);
-    if (car.scans) {
-      const scans = [...(mine.scans ?? []), ...car.scans.filter((s) => !mine.scans?.some((m) => m.when === s.when))];
-      mine.scans = scans.sort((a, b) => (a.when < b.when ? -1 : a.when > b.when ? 1 : 0));
-    }
+    if (car.scans) mine.scans = joinScans(mine.scans ?? [], car.scans);
     count++;
   }
   commit(cars);

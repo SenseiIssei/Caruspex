@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import type { GarageScanUnit, UdsDtcRow, UdsEcuRow } from "../api";
-import { garageStore, importGarage, touchCar } from "./garage";
-import { MAX_SCANS, addScan, compareScans, scanUnit } from "./scans";
+import { MAX_SCANS, garageStore, importGarage, touchCar } from "./garage";
+import { addScan, compareScans, scanUnit } from "./scans";
 
 const VIN = "WVWZZZ1KZ6W000001";
 
@@ -93,6 +93,25 @@ describe("the stored scan", () => {
     });
     expect(importGarage(text)).toBe(1);
     expect(scans().map((s) => s.when)).toEqual(["2026-12-01T10:00:00", "2026-12-20T10:00:00"]);
+  });
+});
+
+describe("a backup with many scans", () => {
+  // Newest first in the file, so the order of the file does not decide.
+  const at = (day: number) => ({ when: `2026-11-${10 + day}T10:00:00`, units: [unit("1", [])] });
+  const many = Array.from({ length: MAX_SCANS + 4 }, (_, i) => at(i)).reverse();
+  const last = Array.from({ length: MAX_SCANS }, (_, i) => at(i + 4).when);
+  const kept = (vin: string) => garageStore.get().cars.find((c) => c.vin === vin)?.scans?.map((s) => s.when);
+
+  it("keeps the last ones of a car that is new here", () => {
+    expect(importGarage(JSON.stringify({ cars: [{ vin: "NEWCAR", scans: many }] }))).toBe(1);
+    expect(kept("NEWCAR")).toEqual(last);
+  });
+
+  it("keeps the last ones of both sides", () => {
+    addScan(VIN, [unit("1", ["P0171"])], "2026-12-20T10:00:00");
+    importGarage(JSON.stringify({ cars: [{ vin: VIN, scans: many }] }));
+    expect(kept(VIN)).toEqual([...last.slice(1), "2026-12-20T10:00:00"]);
   });
 });
 
