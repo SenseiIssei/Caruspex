@@ -112,6 +112,13 @@
 .sidebar-bottom { display: flex; flex-direction: column; gap: 1px; flex: none; }
 .nav-group { display: flex; flex-direction: column; gap: 1px; }
 .nav-section {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  border: 0;
+  background: none;
+  text-align: start;
   color: var(--text-faint);
   font-size: 11px;
   font-weight: 600;
@@ -120,10 +127,23 @@
   padding: 6px 12px 1px;
   white-space: nowrap;
   overflow: hidden;
+  cursor: pointer;
+  border-radius: 8px;
   transition: max-height 240ms var(--ease), padding 240ms var(--ease);
   max-height: 40px;
 }
-.sidebar.compact .nav-section { max-height: 10px; padding: 4px 0 0; }
+.nav-section:hover { color: var(--text-muted); }
+.nav-section-text { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* The arrow shows on the pointer, and always on a folded group. */
+.nav-section-arrow { flex: none; opacity: 0; transition: opacity 140ms var(--ease), transform 180ms var(--ease); }
+.nav-section:hover .nav-section-arrow, .nav-section:focus-visible .nav-section-arrow { opacity: 1; }
+.nav-group.closed .nav-section-arrow { opacity: 1; transform: rotate(-90deg); }
+:root[dir="rtl"] .nav-group.closed .nav-section-arrow { transform: rotate(90deg); }
+/* Folded: only the page on screen stays. */
+.nav-group.closed .nav-button:not(.active) { display: none; }
+/* Icons only: no headings, so nothing is folded. */
+.sidebar.compact .nav-section { max-height: 10px; padding: 4px 0 0; visibility: hidden; }
+.sidebar.compact .nav-group.closed .nav-button { display: flex; }
 
 .nav-button {
   position: relative;
@@ -306,7 +326,8 @@
   .sidebar { width: 68px; }
   .sidebar .nav-text { opacity: 0; width: 0; flex: 0 0 0; }
   .sidebar .nav-button { justify-content: center; padding: 0; gap: 0; }
-  .sidebar .nav-section { max-height: 10px; padding: 4px 0 0; font-size: 0; }
+  .sidebar .nav-section { max-height: 10px; padding: 4px 0 0; font-size: 0; visibility: hidden; }
+  .sidebar .nav-group.closed .nav-button { display: flex; }
   .sidebar .nav-badge { position: absolute; top: 2px; inset-inline-end: 2px; min-width: 16px; height: 16px; font-size: 10px; padding: 0 4px; }
   .page-inner { padding: 20px 18px 24px; }
   .version, .brand { display: none; }
@@ -382,7 +403,9 @@
   /* Full entries again (the 900 px rules above make them icons). */
   .sidebar .nav-text { opacity: 1; width: auto; flex: 1 1 auto; }
   .sidebar .nav-button { justify-content: flex-start; height: 44px; padding: 0 10px 0 12px; gap: 12px; }
-  .sidebar .nav-section { max-height: 40px; padding: 10px 12px 2px; font-size: 11px; }
+  .sidebar .nav-section { max-height: 44px; min-height: 40px; padding: 10px 12px 2px; font-size: 11px; visibility: inherit; }
+  .sidebar .nav-section-arrow { opacity: 1; }
+  .sidebar .nav-group.closed .nav-button:not(.active) { display: none; }
   .sidebar .nav-badge { position: static; min-width: 20px; height: 20px; font-size: 11px; padding: 0 6px; }
   .menu-backdrop {
     position: fixed;
