@@ -74,3 +74,20 @@
 }
 .drive-warning .icon { color: var(--tone); flex: none; }
 .drive-warning.ok { font-size: 20px; font-weight: 600; }
+
+/* On a phone two columns stay, so all values are on one screen. The number
+   has the width of its card to itself (10.500 of a motorcycle fits), the
+   unit goes below it. */
+@media (max-width: 640px) {
+  .drive-page .page-inner { gap: 12px; }
+  .drive-safety { padding: 10px 14px; font-size: 14px; }
+  .drive-grid { gap: 10px; }
+  .drive-value { padding: 14px 12px; }
+  .drive-caption { gap: 6px; font-size: 14px; }
+  .drive-caption > :not(.icon) { min-width: 0; overflow-wrap: anywhere; }
+  .drive-caption .icon { flex: none; width: 18px; height: 18px; }
+  .drive-number { font-size: 11vw; }
+  .drive-unit { display: block; margin: 6px 0 0; font-size: 15px; line-height: 1.2; }
+  .drive-warning { padding: 12px 14px; font-size: 18px; }
+  .drive-warning.ok { font-size: 16px; }
+}
