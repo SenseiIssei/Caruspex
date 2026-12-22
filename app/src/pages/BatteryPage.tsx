@@ -11,7 +11,7 @@ import type { IconName } from "../components/Icon";
 import { FindingRow } from "../components/Tiles";
 import { Button, Card, Check, Page, PageHeader, Progress, Select } from "../components/ui";
 import { localeNumber, translator } from "../i18n";
-import { useBackendEvent, useInterval } from "../lib/hooks";
+import { useBackendEvent, useInterval, usePageActive } from "../lib/hooks";
 import { useSession } from "../state/session";
 import "./BatteryPage.css";
 
@@ -43,6 +43,7 @@ const EMPTY_INPUT: BatteryInput = {
 
 export default function BatteryPage() {
   const connected = useSession((s) => s.connected);
+  const active = usePageActive();
   const [steps, setSteps] = useState<BatteryStepInfo[]>([]);
   const [type, setType] = useState<BatteryType>(0);
   const [startStop, setStartStop] = useState(false);
@@ -56,6 +57,8 @@ export default function BatteryPage() {
   const recordingRef = useRef<Recording>(0);
   const recordStart = useRef(0);
   const recordUntil = useRef(0);
+  // The adapter is asked for the voltage since the last measurement.
+  const watching = useRef(false);
   const buffer = useRef<VoltageSample[]>([]);
   const input = useRef<BatteryInput>({ ...EMPTY_INPUT });
   const options = useRef({ type, startStop });
@@ -89,10 +92,21 @@ export default function BatteryPage() {
   useEffect(() => {
     if (connected) return;
     recordingRef.current = 0;
+    watching.current = false;
     setRecording(0);
     setVolts(null);
     setHistory([]);
   }, [connected]);
+
+  // Nobody looks at the gauge any more: the adapter is free for the other
+  // pages again. A measurement still runs to its end.
+  useEffect(() => {
+    if (active || recording !== 0 || !watching.current) return;
+    watching.current = false;
+    void call("stop_voltage_poll");
+    setVolts(null);
+    setHistory([]);
+  }, [active, recording]);
 
   const record = (what: Recording, seconds: number) => {
     recordingRef.current = what;
@@ -102,6 +116,7 @@ export default function BatteryPage() {
     recordUntil.current = recordStart.current + seconds;
     setProgress(0);
     setStepValue(what - 1, what === 2 ? tr("Nimmt %1 s auf. Jetzt den Motor starten.", seconds) : tr("Misst %1 s ...", seconds));
+    watching.current = true;
     // Fast polling while cranking catches the lowest point.
     void call("start_voltage_poll", { intervalMs: what === 2 ? 40 : 200 });
   };
@@ -111,9 +126,13 @@ export default function BatteryPage() {
     recordingRef.current = 0;
     setRecording(0);
     // Keep watching slowly, so the gauge stays alive.
-    void call("start_voltage_poll", { intervalMs: 400 });
+    if (active) void call("start_voltage_poll", { intervalMs: 400 });
     const samples = buffer.current;
-    if (samples.length === 0) return;
+    if (samples.length === 0) {
+      // The adapter gave no voltage: no value, and the button is free again.
+      setStepValue(what - 1, "");
+      return;
+    }
     let sum = 0;
     let lowest = samples[0]!.volts;
     for (const s of samples) {
@@ -157,7 +176,10 @@ export default function BatteryPage() {
   useInterval(
     () => {
       const total = recordUntil.current - recordStart.current;
-      setProgress(total > 0 ? Math.min(100, ((performance.now() / 1000 - recordStart.current) / total) * 100) : 0);
+      const now = performance.now() / 1000;
+      setProgress(total > 0 ? Math.min(100, ((now - recordStart.current) / total) * 100) : 0);
+      // The time also ends a recording when no value comes in any more.
+      if (now >= recordUntil.current) finishRecording();
     },
     recording !== 0 ? 100 : null,
   );

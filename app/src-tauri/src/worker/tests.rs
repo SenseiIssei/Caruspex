@@ -198,6 +198,26 @@ fn live_loop_reads_values_and_stops() {
     assert!(values.iter().all(|v| v["time"].as_f64().unwrap() > 0.0));
 }
 
+/// The battery page keeps asking for the voltage and the EV page for its
+/// values until somebody stops them: a new measurement ends both, so every
+/// round of the adapter is its own.
+#[test]
+fn a_new_measurement_ends_the_one_before() {
+    let (mut worker, _sink) = demo_worker();
+    worker.handle(Job::StartVoltagePoll(400));
+    assert!(worker.voltage_timer.active);
+    worker.handle(Job::StartLive(vec![0x0c]));
+    assert!(!worker.voltage_timer.active, "still asks for the voltage");
+    assert!(worker.poll_timer.active);
+
+    let key = built_in_packs()[0].key;
+    worker.handle(Job::StartCustomPoll(vec![key]));
+    assert_eq!(worker.custom_poll_keys, vec![key]);
+    worker.handle(Job::StartLive(vec![0x0d]));
+    assert!(worker.custom_poll_keys.is_empty(), "still polls old values");
+    assert!(worker.poll_timer.active);
+}
+
 #[test]
 fn clearing_empties_the_demo_memory() {
     let (mut worker, sink) = demo_worker();

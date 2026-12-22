@@ -14,6 +14,13 @@ use crate::texts::{args, w};
 
 impl Worker {
     pub(super) fn start_live(&mut self, pids: Vec<i32>) {
+        // One measurement at a time: what the battery page or the EV page
+        // still had running would take its share of every round.
+        self.voltage_timer.stop();
+        if !self.custom_poll_keys.is_empty() {
+            self.custom_poll_keys.clear();
+            self.sessions.leave_all(&mut self.elm);
+        }
         if self.truck_connected() {
             // A truck sends its values by itself: each tick listens.
             self.poll_timer
