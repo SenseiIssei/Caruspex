@@ -489,6 +489,10 @@ fn wrong_scalings_of_obdb_are_corrected() {
     assert!(!asks("BYD-Sealion-6", "7E0", "220107") && asks("BYD-Sealion-6", "7E0", "22010F"));
     assert!(!asks("MG-MG3", "7DF", "22B061") && asks("MG-MG4", "7DF", "22B061"));
 
+    assert!(!asks("Mitsubishi-ASX", "7E1", "2102") && asks("Mitsubishi-ASX", "7E1", "2103"));
+    // OBDb calls the maker Haval, the catalog Great Wall.
+    assert!(!obdb_packs_for("Great Wall", "Haval Jolion", 2023).is_empty());
+
     // FFFE and the byte FE of an MG are "no value", in every cell module.
     let mut modules = 0;
     for pack in obdb_packs().iter().filter(|p| p.repo.starts_with("MG-")) {

@@ -627,6 +627,20 @@ REPO_FIXES: list[tuple[str, str, dict, dict | None, dict]] = [
        {"len": 16, "max": 3686.34, "mul": 0.05625, "unit": "kilometersPerHour"}, {})
       for request in ("221024", "221025", "221026", "221027")),
 ]
+# "Transmission fluid temperature" of the Mitsubishi with a CVT is none: the
+# byte of 21 03 jumps between -52 and 198 C on one car and follows the input
+# torque (correlation 0.81 to 0.92 per car), the one of 21 02 lies at 133 to
+# 137 C (recorded answers of ASX, Lancer and Outlander Sport). The Montero
+# Sport and Triton with their other gearbox read 48 and 76 C there.
+REPO_FIXES.append(("Mitsubishi*", "2103", {"bix": 72, "len": 8, "max": 200, "min": -55, "add": -55,
+                                           "unit": "celsius"}, None, {}))
+# Their fuel level is the byte minus 16: below that the tank is empty, not negative.
+REPO_FIXES.append(("Mitsubishi*", "21A3", {"bix": 16, "len": 8, "max": 100, "add": -16, "unit": "percent"},
+                   {"bix": 16, "len": 8, "max": 100, "min": 0, "add": -16, "unit": "percent"}, {}))
+REPO_FIXES += [(_repo, "2102", {"bix": 40, "len": 8, "max": 215, "min": -40, "add": -40, "unit": "celsius"},
+                None, {})
+               for _repo in ("Mitsubishi-ASX", "Mitsubishi-Eclipse-Cross", "Mitsubishi-Lancer",
+                             "Mitsubishi-Outlander", "Mitsubishi-Outlander-Sport", "Mitsubishi-RVR")]
 # Tires of the Solterra, bZ4X and RZ (750, unit 2A). The four places are
 # sensors and no wheels: which wheel a sensor sits on stands in 22 2021 and
 # changes when the sensors are taught in (github.com/kezarjg/etnga-obd,

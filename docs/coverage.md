@@ -10,7 +10,7 @@ Geschrieben von `tools/coverage.py` aus den Dateien im Repo, nicht von Hand änd
 | Baureihen, die 2024 oder später gebaut werden | 750 |
 | Modelljahre (Baureihe mal Baujahr, bis 2027) | 19.189 |
 | OBDb: Autos mit Werten | 643 |
-| OBDb: Werte | 185.624 |
+| OBDb: Werte | 185.613 |
 
 ## Übersicht
 
@@ -320,7 +320,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | Geely | 5 | 2009 bis heute |  | 100 % | 0 % | 0 % | 0 % | 0 % | 20 % | 0,1 |
 | Genesis | 8 | 2016 bis heute |  | 47 % | 0 % | 61 % | 100 % | 100 % | 50 % | 1,1 |
 | GMC | 23 | 1988 bis heute |  | 7 % | 0 % | 83 % | 100 % | 100 % | 39 % | 30,7 |
-| Great Wall | 5 | 2019 bis heute |  | 5 % | 0 % | 0 % | 0 % | 0 % | 50 % | 0,0 |
+| Great Wall | 5 | 2019 bis heute |  | 5 % | 0 % | 35 % | 0 % | 0 % | 50 % | 0,0 |
 | Holden | 4 | 2006 bis 2020 |  | 25 % | 0 % | 100 % | 100 % | 100 % | 50 % | 0,0 |
 | Honda | 71 | 1981 bis heute |  | 58 % | 0 % | 80 % | 100 % | 100 % | 47 % | 114,4 |
 | Hongqi | 4 | 2019 bis heute |  | 44 % | 0 % | 0 % | 0 % | 0 % | 50 % | 0,0 |
@@ -1463,8 +1463,8 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 
 | Baureihe | Baujahre | Baureihe aus der VIN | Maße | Motorcodes | OBDb-Werte | Steuergeräte | Herstellercodes | OBD-Buchse |
 |---|---|---|---|---|---|---|---|---|
-| Haval H6 III | ab 2020 |  | teils | nein | nein | nein | nein | teils |
-| Haval Jolion I | ab 2020 |  | nein | nein | nein | nein | nein | teils |
+| Haval H6 III | ab 2020 |  | teils | nein | teils | nein | nein | teils |
+| Haval Jolion I | ab 2020 |  | nein | nein | teils | nein | nein | teils |
 | WEY Coffee 01 I | ab 2021 |  | nein | nein | nein | nein | nein | teils |
 | Tank 300 I | ab 2020 |  | nein | nein | nein | nein | nein | teils |
 | Poer I | ab 2019 |  | nein | nein | nein | nein | nein | teils |
