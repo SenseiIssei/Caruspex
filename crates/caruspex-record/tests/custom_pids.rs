@@ -925,14 +925,9 @@ fn packs_for_one_car_and_the_cells_of_its_battery() {
         let value = TorqueEquation::new(&pid.equation).evaluate(&answer);
         assert!(approx(value.unwrap(), 21.0), "{sensor}: {}", pid.equation);
     }
-    // 8801, recorded on a ZS EV with the same control unit: 205 and not
-    // 2050 Nm.
-    let torque = pack_pids("mg-mg5")
-        .into_iter()
-        .find(|p| p.request == "22B401")
-        .unwrap();
-    let value = TorqueEquation::new(&torque.equation).evaluate(&[0x88, 0x01]);
-    assert!(approx(value.unwrap(), 205.0));
+    // The torque of the MG5 is left out: one source divides it by ten, the
+    // other does not.
+    assert!(pack_pids("mg-mg5").iter().all(|p| p.request != "22B401"));
     // The key finds the same value again.
     for pid in pids.iter().chain(&pack_pids("mg-mg5")) {
         assert_eq!(built_in_pid(pid.key).as_ref(), Some(pid));
