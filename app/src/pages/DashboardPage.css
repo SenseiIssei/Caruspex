@@ -6,10 +6,10 @@
 
 .dash-hero { padding: 28px; overflow: hidden; }
 .dash-hero-row { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; }
-.dash-hero-text { flex: 5 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.dash-hero-text { container-type: inline-size; flex: 6 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
 .dash-hero-text .headline { overflow-wrap: anywhere; }
 .dash-hero-car {
-  flex: 6 1 360px;
+  flex: 5 1 360px;
   min-width: min(360px, 100%);
   position: relative;
   padding: 0;
@@ -49,6 +49,15 @@
 
 .dash-hero-buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
 .dash-hero-buttons .btn { min-height: 44px; padding-inline: 18px; }
+/* Where they do not fit side by side: two columns, the first one across both
+   when their number is odd, so none is left alone in a line. */
+@container (max-width: 560px) {
+  .dash-hero-buttons:has(> :nth-child(4)) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container (max-width: 420px) {
+  .dash-hero-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dash-hero-buttons > :first-child:nth-last-child(odd) { grid-column: 1 / -1; }
+}
 
 /* --- Health and tiles --------------------------------------------------------------- */
 
@@ -66,6 +75,16 @@
   gap: 14px;
 }
 .dash-tiles .stat-tile { min-width: 0; min-height: 96px; }
+
+/* Wide enough: the four values in one line across the page, the findings
+   below in two columns. Side by side the values left half a screen empty. */
+@media (min-width: 1100px) {
+  .dash-middle { flex-direction: column; align-items: stretch; }
+  .dash-health { flex: none; }
+  .dash-tiles { order: -1; flex: none; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .dash-findings-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; align-items: start; }
+  .dash-findings-list > :only-child { grid-column: 1 / -1; }
+}
 
 /* --- Gauges ------------------------------------------------------------------------------ */
 

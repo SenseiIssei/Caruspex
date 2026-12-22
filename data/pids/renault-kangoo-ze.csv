@@ -1,0 +1,27 @@
+# Renault Kangoo Z.E. (2011 to 2021): vehicle control (7E4, answers on 7EC)
+# and battery management (79B, answers on 7BB).
+#
+# Sources:
+#   OVMS   github.com/openvehicles/Open-Vehicle-Monitoring-System-3,
+#          vehicle/OVMS.V3/components/vehicle_renaultzoe/src/vehicle_renaultzoe.cpp
+#          at commit 230e2de9956b74dfb92371a4ce6de0aeeabc70b2 (MIT, see
+#          data/pids/LICENSE-OVMS)
+# One source, no recorded answers of a Kangoo. The Zoe of 2017 answers
+# voltage, current and inverter temperature the same way. Not tested on a car.
+#
+#@ id: renault-kangoo-ze
+#@ title_de: Renault Kangoo Z.E. (2011 bis 2021)
+#@ title_en: Renault Kangoo Z.E. (2011 to 2021)
+#@ category: hybrid
+#@ match: Renault|Kangoo|2011-2021
+Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header,Response,Name DE,ShortName DE
+# Source: OVMS vehicle_renaultzoe.cpp, renault_kangoo_polls, cases 0x3203, 0x3204 and 0x33F6
+Battery voltage,Batt V,223203,INT16(A:B)/2,150,450,V,7E4,7EC,Batteriespannung,Spannung
+Battery current,Batt A,223204,(INT16(A:B)-32768)/4,-400,400,A,7E4,7EC,Batteriestrom,Strom
+# No value: -40 -
+Inverter temperature,Inverter T,2233F6,A-40,-40,150,°C,7E4,7EC,Temperatur des Wechselrichters,Inverter T
+# Source: OVMS vehicle_renaultzoe.cpp, renault_kangoo_polls, cases 0x41 and 0x42
+# Repeat: 1-62 step 2
+Cell voltage {n},Cell {n},2141,INT16([0]:[1])/1000,2,4.5,V,79B,7BB,Spannung Zelle {n},Zelle {n}
+# Repeat: 63-96 step 2
+Cell voltage {n},Cell {n},2142,INT16([0]:[1])/1000,2,4.5,V,79B,7BB,Spannung Zelle {n},Zelle {n}

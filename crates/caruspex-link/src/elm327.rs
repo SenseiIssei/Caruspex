@@ -154,6 +154,25 @@ fn hex_byte(value: u8) -> String {
     format!("{value:02X}")
 }
 
+/// The text of adapter bytes with every byte above 0x7F as DEL (0x7F). Line
+/// noise on a serial or radio link can bring such bytes; as UTF-8
+/// replacement characters they would be three bytes long and the parsers,
+/// which cut lines at byte positions, would cut inside one and panic. DEL is
+/// one byte, no hex digit, and a control character, so `reply_is_garbled`
+/// still counts it as a byte no ELM327 sends.
+pub(crate) fn ascii_text(bytes: &[u8]) -> String {
+    bytes
+        .iter()
+        .map(|&b| {
+            if b.is_ascii() {
+                char::from(b)
+            } else {
+                '\u{7f}'
+            }
+        })
+        .collect()
+}
+
 fn trim(s: &str) -> &str {
     s.trim_matches(|c| matches!(c, ' ' | '\t' | '\r' | '\n'))
 }
@@ -201,6 +220,10 @@ fn is_error_line(line: &str, err: &str) -> bool {
             line.as_bytes().get(err.len()),
             None | Some(b' ') | Some(b':')
         )
+        // ERR94 and the like: the number follows at once.
+        || err == "ERR"
+            && starts_with_upper(line, err)
+            && line.as_bytes().get(err.len()).is_some_and(u8::is_ascii_digit)
 }
 
 /// True if the adapter confirmed a setting with a line that says "OK".
@@ -339,6 +362,28 @@ pub fn header_format_for(protocol_id: char) -> HeaderFormat {
     }
 }
 
+/// What to do with the next frame of a long answer.
+enum Next {
+    /// The one that was due.
+    Take,
+    /// The last one once more.
+    Again,
+    /// One or more got lost in between.
+    Gap,
+}
+
+/// Checks the running number (four bits) of a frame; `taken` frames of the
+/// message, the first one included, are there already.
+fn next_frame(number: usize, taken: usize) -> Next {
+    if number == taken % 16 {
+        Next::Take
+    } else if taken > 0 && number == (taken - 1) % 16 {
+        Next::Again
+    } else {
+        Next::Gap
+    }
+}
+
 fn is_indexed_line(line: &str) -> bool {
     let b = line.as_bytes();
     b.len() > 2 && b[1] == b':' && b[0].is_ascii_hexdigit()
@@ -351,13 +396,17 @@ fn is_indexed_line(line: &str) -> bool {
 // nothing may be cut off. A new length line, or a "0:" once the announced
 // length is complete, starts the next message: that is how the responses of
 // two control units are kept apart. The index wraps from F to 0 on long
-// messages, which is why "0:" alone is not enough.
+// messages, which is why "0:" alone is not enough. After a lost line the
+// message ends: its later bytes would stand in the wrong place.
 fn split_without_headers<S: AsRef<str>>(lines: &[S]) -> Vec<ElmMessage> {
     struct State {
         out: Vec<ElmMessage>,
         collected: Vec<u8>,
         announced: i64,
         collecting: bool,
+        /// Numbered lines taken, and whether one of them got lost.
+        taken: usize,
+        broken: bool,
     }
     impl State {
         fn flush(&mut self) {
@@ -373,6 +422,8 @@ fn split_without_headers<S: AsRef<str>>(lines: &[S]) -> Vec<ElmMessage> {
             self.collected.clear();
             self.collecting = false;
             self.announced = -1;
+            self.taken = 0;
+            self.broken = false;
         }
     }
     let mut st = State {
@@ -380,19 +431,32 @@ fn split_without_headers<S: AsRef<str>>(lines: &[S]) -> Vec<ElmMessage> {
         collected: Vec::new(),
         announced: -1,
         collecting: false,
+        taken: 0,
+        broken: false,
     };
 
     for line in lines {
         let line = line.as_ref();
         if is_indexed_line(line) {
-            let first = line.as_bytes()[0] == b'0';
+            let number = char::from(line.as_bytes()[0]).to_digit(16).unwrap_or(0) as usize;
+            let first = number == 0;
             let complete = st.announced > 0 && st.collected.len() as i64 >= st.announced;
             if first && st.collecting && !st.collected.is_empty() && (st.announced < 0 || complete)
             {
                 st.flush();
             }
             st.collecting = true;
-            st.collected.extend(hex_to_bytes(&line[2..]));
+            if st.broken {
+                continue;
+            }
+            match next_frame(number, st.taken) {
+                Next::Take => {
+                    st.taken += 1;
+                    st.collected.extend(hex_to_bytes(&line[2..]));
+                }
+                Next::Again => {}
+                Next::Gap => st.broken = true,
+            }
         } else if is_hex_line(line) {
             let digits = strip_spaces(line);
             // Exactly three digits: a real message always has whole bytes.
@@ -424,6 +488,10 @@ fn split_with_headers<S: AsRef<str>>(lines: &[S], format: HeaderFormat) -> Vec<E
         source: String,
         total: usize,
         data: Vec<u8>,
+        /// Frames taken, and whether one of them got lost. The message ends
+        /// there: its later bytes would stand in the wrong place.
+        taken: usize,
+        broken: bool,
     }
     let mut out: Vec<ElmMessage> = Vec::new();
     let mut pending: Vec<Pending> = Vec::new();
@@ -484,6 +552,8 @@ fn split_with_headers<S: AsRef<str>>(lines: &[S], format: HeaderFormat) -> Vec<E
                     source: source.clone(),
                     total,
                     data: frame[2..].to_vec(),
+                    taken: 1,
+                    broken: false,
                 });
                 if pending.last().is_some_and(|p| p.data.len() >= p.total) {
                     finish(&mut pending, &mut out, &source);
@@ -493,6 +563,17 @@ fn split_with_headers<S: AsRef<str>>(lines: &[S], format: HeaderFormat) -> Vec<E
                 let Some(p) = pending.iter_mut().find(|p| p.source == source) else {
                     continue;
                 };
+                if p.broken {
+                    continue;
+                }
+                match next_frame(usize::from(frame[0] & 0x0F), p.taken) {
+                    Next::Take => p.taken += 1,
+                    Next::Again => continue,
+                    Next::Gap => {
+                        p.broken = true;
+                        continue;
+                    }
+                }
                 p.data.extend_from_slice(&frame[1..]);
                 if p.data.len() >= p.total {
                     finish(&mut pending, &mut out, &source);
@@ -534,7 +615,7 @@ fn split_with_headers<S: AsRef<str>>(lines: &[S], format: HeaderFormat) -> Vec<E
 /// A recording holds the raw reply, so reading one back goes through here
 /// too.
 pub fn reply_lines(reply: &[u8], command: &str) -> Vec<String> {
-    let text = String::from_utf8_lossy(reply);
+    let text = ascii_text(reply);
     let mut lines = Vec::new();
     for raw in text.split(['\r', '\n']) {
         // The prompt may sit anywhere in a chunk; `send` drops it before.
@@ -1600,7 +1681,7 @@ impl Elm327 {
             "CAN ERROR",
             "OK",
         ];
-        let text = String::from_utf8_lossy(&buffer);
+        let text = ascii_text(&buffer);
         for raw in text.split(['\r', '\n', '>']) {
             let t = trim(raw);
             if t.is_empty() {
@@ -1642,13 +1723,17 @@ impl Elm327 {
         };
         for line in lines {
             let mut hex = strip_spaces(&to_upper(&line));
+            // The id counts too: a line with noise in it is not the frame.
+            if !all_hex(&hex) {
+                continue;
+            }
             if self.headers {
                 if hex.len() < 3 {
                     continue;
                 }
                 hex = hex[3..].to_string();
             }
-            if hex.is_empty() || !hex.len().is_multiple_of(2) || hex.len() > 16 || !all_hex(&hex) {
+            if hex.is_empty() || !hex.len().is_multiple_of(2) || hex.len() > 16 {
                 continue;
             }
             frames.push(hex_to_bytes(&hex));
@@ -2025,7 +2110,7 @@ fn finish_uds(
 
 #[cfg(test)]
 mod reset_tests {
-    use super::Elm327;
+    use super::{Elm327, reply_lines};
 
     #[test]
     fn a_reset_answered_with_stopped_counts_as_interrupted() {
@@ -2048,6 +2133,13 @@ mod reset_tests {
     fn scrambled_bytes_of_a_wrong_baud_rate_are_no_answer() {
         assert!(Elm327::reply_is_garbled_for_test("^\u{FFFD}\u{FFFD}"));
         assert!(Elm327::reply_is_garbled_for_test("~\u{1}\u{FFFD}F"));
+        // As the lines of a reply come out of the driver: the bytes above
+        // 0x7F still count as scrambled.
+        let lines = reply_lines(&[0xFE, 0x80, b'^', 0xF8, 0x9C, 0xE0], "ATZ");
+        assert!(
+            Elm327::reply_is_garbled_for_test(&lines.join(" ")),
+            "{lines:?}"
+        );
         assert!(!Elm327::reply_is_garbled_for_test("ELM327 v1.4b"));
         assert!(!Elm327::reply_is_garbled_for_test(
             "OBDII to RS232 Interpreter"

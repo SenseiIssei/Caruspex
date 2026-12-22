@@ -222,7 +222,7 @@ impl ExtendedSessions {
         if active.is_empty() || !elm.connected() {
             return;
         }
-        let mut uds = Uds::new(elm);
+        let mut uds = Uds::with_both_widths(elm);
         for ecu in active {
             if uds.select(&ecu).is_ok() {
                 let _ = uds.session_request(&[0x10, 0x01], SESSION_TIMEOUT_MS);

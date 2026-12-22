@@ -2,7 +2,7 @@
 
 use super::equation::TorqueEquation;
 use caruspex_i18n::l;
-use caruspex_net::can_signals::{parse_can_signal, parse_monitor_request};
+use caruspex_net::can_signals::{parse_can_signals, parse_monitor_request};
 
 use super::{
     CustomPid, format_number, is_hex_text, line_text, parse_number, strip_hex_prefix, trim,
@@ -262,7 +262,7 @@ pub fn parse_torque_csv(text: &str, key_base: i32) -> (Vec<CustomPid>, Vec<Strin
         let request = cell(COL_REQUEST);
         if let Some(can_id) = parse_monitor_request(&request) {
             // A value the car broadcasts by itself: "CAN132" with a DBC signal.
-            if let Err(why) = parse_can_signal(&pid.equation) {
+            if let Err(why) = parse_can_signals(&pid.equation) {
                 reject(format!("{}{why}", l("Gleichung: ", "Equation: ")));
                 continue;
             }

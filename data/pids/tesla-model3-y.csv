@@ -22,17 +22,27 @@ Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header,Response,Nam
 # Source: github.com/joshwardell/model3dbc, Model3CAN.dbc (MIT licence), messages 132, 292, 352, 332, 257, 3B6
 Battery voltage,Batt V,CAN132,"DBC:0|16@1+(0.01,0)",200,500,V,,,Akkuspannung,Batt V
 Battery current,Batt A,CAN132,"DBC:16|16@1-(-0.1,0)",-1000,1000,A,,,Akkustrom,Batt A
-State of charge (display),SOC display,CAN292,"DBC:10|10@1+(0.1,0)",0,100,%,,,Ladestand (Anzeige),SOC display
+# Not what the display shows: 47.2 % in a recording of 2025 where 352 page 2
+# says 42.3. In every recording it is the energy remaining of the full pack.
+State of charge (remaining of full),SOC,CAN292,"DBC:10|10@1+(0.1,0)",0,100,%,,,Ladestand (Rest durch voll),SOC
 State of charge (average),SOC BMS,CAN292,"DBC:30|10@1+(0.1,0)",0,100,%,,,Ladestand (Mittel),SOC BMS
 Energy when new,BOL kWh,CAN292,"DBC:40|10@1+(0.1,0)",0,110,kWh,,,Energie im Neuzustand,BOL kWh
-# Older car software puts the two energies in 10 bits each (TeslaCanBusInspector,
-# MIT, commit fa5f0d02af04: its test frame EE 96 52 4A 29 02 8A 00 is 75.0 kWh
-# full and 16.5 kWh left that way, 177.4 and 59.4 kWh read as below). No
-# Model 3 or Y has a pack of 110 kWh, so a full energy from there on is shown
-# as no value. The energy left cannot be checked that way.
-# No value: - 110
-Full pack energy,Full kWh,CAN352,"DBC:0|11@1+(0.1,0)",0,110,kWh,,,Energie bei voller Ladung,Full kWh
-Energy remaining,Energy kWh,CAN352,"DBC:11|11@1+(0.1,0)",0,110,kWh,,,Energie verbleibend,Energy kWh
+# Message 352 changed twice with the software of the car. Checked on frames
+# recorded on one Model 3 (github.com/SlipknotTN/Tesla_CanBus_Reader, MIT,
+# commit 511c2b75d374, directory dumps), the share left against the state of
+# charge in message 292:
+#   2025: pages, the page is byte 0 (0, 1 or 2). Page 0 has 16 bits each,
+#         times 0.02. 00 00 39 0E B0 06 9E 06 is 72.8 kWh full, 34.2 left.
+#   2022: 11 bits each, times 0.1, as in model3dbc. 17 FB D6 B7 BE 35 01 12 is
+#         79.1 kWh full, 73.5 left. The last byte holds the energy buffer.
+#   2019: 10 bits each (TeslaCanBusInspector, MIT, commit fa5f0d02af04, only
+#         its test frame EE 96 52 4A 29 02 8A 00: 75.0 kWh full, 16.5 left).
+#         No recording proves it, so it is not read: its last byte is below 8.
+# A frame of 2022 whose first byte is 0, 1 or 2 is not told from a page and
+# gives no value either.
+# No value: 20 110
+Full pack energy,Full kWh,CAN352,"DBC:16|16@1+(0.02,0) m0@0|16; DBC:0|11@1+(0.1,0) m3-255@0|8 m8-255@56|8",0,110,kWh,,,Energie bei voller Ladung,Full kWh
+Energy remaining,Energy kWh,CAN352,"DBC:32|16@1+(0.02,0) m0@0|16; DBC:11|11@1+(0.1,0) m3-255@0|8 m8-255@56|8",0,110,kWh,,,Energie verbleibend,Energy kWh
 Highest cell voltage,Cell V max,CAN332,"DBC:2|12@1+(0.002,0) m1@0|2",2.5,4.3,V,,,Höchste Zellspannung,Cell V max
 Lowest cell voltage,Cell V min,CAN332,"DBC:16|12@1+(0.002,0) m1@0|2",2.5,4.3,V,,,Niedrigste Zellspannung,Cell V min
 Highest cell temperature,Batt T max,CAN332,"DBC:16|8@1+(0.5,-40) m0@0|2",-30,70,°C,,,Höchste Zelltemperatur,Batt T max

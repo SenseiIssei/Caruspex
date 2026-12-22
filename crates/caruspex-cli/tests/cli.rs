@@ -121,6 +121,16 @@ fn demo_freeze() {
 fn demo_info_and_clear() {
     check(&["info", "--demo"], "demo_info.txt");
     check(&["clear", "--demo"], "demo_clear.txt");
+    assert_eq!(run(&["clear", "--demo"]).code, 0);
+}
+
+#[test]
+fn clearing_that_fails_ends_with_code_4() {
+    // The recording has no answer to 04, and reading back still finds the
+    // two faults: a script must see that nothing was cleared.
+    let r = run(&["clear", "--replay", DEMO_REC]);
+    assert!(r.out.contains("Clearing failed."), "{}", r.out);
+    assert_eq!(r.code, 4);
 }
 
 #[test]
@@ -757,7 +767,8 @@ fn log_writes_only_csv_to_the_standard_output() {
     for row in &rows {
         assert_eq!(row.len(), 5, "{row:?}");
         let at: f64 = row[0].parse().unwrap();
-        assert!(at > before && at < 1.0, "{row:?}");
+        // 0.9996 s is written as 1.000.
+        assert!(at > before && at <= 1.0, "{row:?}");
         before = at;
         assert!(row[1].ends_with('Z'), "{row:?}");
         assert!(row[2..].iter().all(|v| v.parse::<f64>().is_ok()), "{row:?}");

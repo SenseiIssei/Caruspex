@@ -913,3 +913,108 @@ fn the_frames_of_the_audi_a4_b8_make_whole_messages() {
     drop(tp);
     assert_eq!(seen.lock().unwrap().missed, 0);
 }
+
+// ---------------------------------------------------------------------------
+// Answers with packets out of order
+// ---------------------------------------------------------------------------
+
+/// A unit that answers any request with the given packets as they are,
+/// sequence numbers and all; what the tester sends is kept.
+struct Scripted {
+    answer: Vec<Vec<u8>>,
+    out: VecDeque<CanFrame>,
+    heard: Arc<Mutex<Vec<Vec<u8>>>>,
+}
+
+impl Scripted {
+    fn tp20(answer: Vec<Vec<u8>>) -> (Tp20, Arc<Mutex<Vec<Vec<u8>>>>) {
+        let heard = Arc::default();
+        let unit = Scripted {
+            answer,
+            out: VecDeque::new(),
+            heard: Arc::clone(&heard),
+        };
+        (Tp20::new(Box::new(unit)), heard)
+    }
+}
+
+impl CanLink for Scripted {
+    fn send(&mut self, f: &CanFrame) -> bool {
+        let raw = |data: &[u8]| CanFrame {
+            id: 0x300,
+            extended: false,
+            data: data.to_vec(),
+        };
+        match (f.id, f.data[0]) {
+            (0x200, _) => self.out.push_back(CanFrame {
+                id: 0x201,
+                extended: false,
+                data: vec![0x00, 0xD0, 0x00, 0x03, 0x40, 0x07, 0x01],
+            }),
+            (0x740, 0xA0) => self
+                .out
+                .push_back(raw(&[0xA1, 0x0F, 0x8A, 0xFF, 0x32, 0xFF])),
+            (0x740, first) if first >> 4 == 1 => {
+                self.out.push_back(raw(&[0xB0 | ((first + 1) & 0x0F)]));
+                self.out.extend(self.answer.iter().map(|p| raw(p)));
+            }
+            (0x740, _) => self.heard.lock().unwrap().push(f.data.clone()),
+            _ => {}
+        }
+        true
+    }
+    fn receive(&mut self, _timeout_ms: u64) -> Option<CanFrame> {
+        self.out.pop_front()
+    }
+    fn name(&self) -> String {
+        "scripted".into()
+    }
+}
+
+/// The packets of `message` (with its length in front), numbered from 0;
+/// `kinds` gives the kind of each packet.
+fn packets(message: &[u8], kinds: &[u8]) -> Vec<Vec<u8>> {
+    let mut data = (message.len() as u16).to_be_bytes().to_vec();
+    data.extend_from_slice(message);
+    data.chunks(7)
+        .zip(kinds)
+        .enumerate()
+        .map(|(n, (chunk, kind))| {
+            let mut p = vec![(kind << 4) | (n as u8 & 0x0F)];
+            p.extend_from_slice(chunk);
+            p
+        })
+        .collect()
+}
+
+#[test]
+fn tp20_a_packet_sent_twice_is_taken_once() {
+    // 5A 9B and 18 bytes: four packets; the second wants an acknowledgement
+    // and comes again, as after an acknowledgement that came late.
+    let mut message = vec![0x5A, 0x9B];
+    message.extend(1u8..=18);
+    let mut answer = packets(&message, &[0x2, 0x0, 0x2, 0x1]);
+    answer.insert(2, answer[1].clone());
+    let (mut tp, heard) = Scripted::tp20(answer);
+    tp.open_channel(0x01).unwrap();
+    tp.send_message(&[0x1A, 0x9B]).unwrap();
+    assert_eq!(tp.receive_message(1000).unwrap(), message);
+    // The repeat is acknowledged with the packet we still wait for.
+    assert_eq!(*heard.lock().unwrap(), [vec![0xB2], vec![0xB2], vec![0xB4]]);
+}
+
+#[test]
+fn tp20_more_packets_than_the_length_says_is_an_error() {
+    // The length says 4 bytes, 20 packets more follow before the last one.
+    let mut answer = packets(&[0x5A, 0x9B, 0x01, 0x02], &[0x2]);
+    answer.extend((1..=20u8).map(|n| vec![0x20 | (n & 0x0F), 1, 2, 3, 4, 5, 6, 7]));
+    answer.push(vec![0x10 | (21 & 0x0F), 8]);
+    let (mut tp, _) = Scripted::tp20(answer);
+    tp.open_channel(0x01).unwrap();
+    tp.send_message(&[0x1A, 0x9B]).unwrap();
+    let error = tp.receive_message(1000).unwrap_err();
+    assert!(
+        error.contains("unmögliche Länge") || error.contains("impossible length"),
+        "{error}"
+    );
+}

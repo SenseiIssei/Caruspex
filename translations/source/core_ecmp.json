@@ -1,0 +1,162 @@
+[
+ {
+  "id": "c-ecmp-1",
+  "de": "Audi e-tron GT (ab 2021), Batterie und Fahrwerk",
+  "en": "Audi e-tron GT (from 2021), battery and suspension"
+ },
+ {
+  "id": "c-ecmp-2",
+  "de": "Opel Mokka-e und Corsa-e, Peugeot e-208 und e-2008, Citroën ë-C4, DS 3 E-Tense",
+  "en": "Opel Mokka-e and Corsa-e, Peugeot e-208 and e-2008, Citroën ë-C4, DS 3 E-Tense"
+ },
+ {
+  "id": "c-ecmp-3",
+  "de": "12-V-Spannung am Ladegerät",
+  "en": "12 V voltage at the charger"
+ },
+ {
+  "id": "c-ecmp-4",
+  "de": "Kühlmittel der Batterie, Eintritt",
+  "en": "Battery coolant inlet temperature"
+ },
+ {
+  "id": "c-ecmp-5",
+  "de": "Kühlmittel der Batterie, Austritt",
+  "en": "Battery coolant outlet temperature"
+ },
+ {
+  "id": "c-ecmp-6",
+  "de": "Akkumodul {n}, Temperatur 1",
+  "en": "Battery module {n}, temperature 1"
+ },
+ {
+  "id": "c-ecmp-7",
+  "de": "Akkumodul {n}, Temperatur 2",
+  "en": "Battery module {n}, temperature 2"
+ },
+ {
+  "id": "c-ecmp-8",
+  "de": "Akkumodul {n}, Temperatur 3",
+  "en": "Battery module {n}, temperature 3"
+ },
+ {
+  "id": "c-ecmp-9",
+  "de": "Akkutemperatur Fühler {n}",
+  "en": "Battery temperature sensor {n}"
+ },
+ {
+  "id": "c-ecmp-10",
+  "de": "In die Batterie geladene Energie, gesamt",
+  "en": "Energy into the battery, lifetime"
+ },
+ {
+  "id": "c-ecmp-11",
+  "de": "Aus der Batterie entnommene Energie, gesamt",
+  "en": "Energy out of the battery, lifetime"
+ },
+ {
+  "id": "c-ecmp-12",
+  "de": "Hochvoltspannung hinter den Schützen",
+  "en": "High voltage after the contactors"
+ },
+ {
+  "id": "c-ecmp-13",
+  "de": "Hochvoltspannung am Ladegerät",
+  "en": "High voltage at the charger"
+ },
+ {
+  "id": "c-ecmp-14",
+  "de": "Hochvoltspannung am Motorsteuergerät",
+  "en": "High voltage at the motor control unit"
+ },
+ {
+  "id": "c-ecmp-15",
+  "de": "Kilometerstand (Ladegerät)",
+  "en": "Odometer (charger)"
+ },
+ {
+  "id": "c-ecmp-16",
+  "de": "Ladestand (Fahrzeugsteuerung)",
+  "en": "State of charge (vehicle control unit)"
+ },
+ {
+  "id": "c-ecmp-17",
+  "de": "Niveau gegen Normallage, Rad {n}",
+  "en": "Suspension level against normal, wheel {n}"
+ },
+ {
+  "id": "c-ecmp-18",
+  "de": "12 V Lader",
+  "en": "12V charger"
+ },
+ {
+  "id": "c-ecmp-19",
+  "de": "Fühler {n}",
+  "en": "Batt T{n}"
+ },
+ {
+  "id": "c-ecmp-20",
+  "de": "Kühlm. ein",
+  "en": "Coolant in"
+ },
+ {
+  "id": "c-ecmp-21",
+  "de": "Kühlm. aus",
+  "en": "Coolant out"
+ },
+ {
+  "id": "c-ecmp-22",
+  "de": "Energie rein",
+  "en": "Energy in"
+ },
+ {
+  "id": "c-ecmp-23",
+  "de": "Energie raus",
+  "en": "Energy out"
+ },
+ {
+  "id": "c-ecmp-24",
+  "de": "HV Bus",
+  "en": "HV bus V"
+ },
+ {
+  "id": "c-ecmp-25",
+  "de": "HV Lader",
+  "en": "HV charger"
+ },
+ {
+  "id": "c-ecmp-26",
+  "de": "HV Motor",
+  "en": "HV motor"
+ },
+ {
+  "id": "c-ecmp-27",
+  "de": "Niveau {n}",
+  "en": "Level {n}"
+ },
+ {
+  "id": "c-ecmp-28",
+  "de": "M{n} T1",
+  "en": "M{n} T1"
+ },
+ {
+  "id": "c-ecmp-29",
+  "de": "M{n} T2",
+  "en": "M{n} T2"
+ },
+ {
+  "id": "c-ecmp-30",
+  "de": "M{n} T3",
+  "en": "M{n} T3"
+ },
+ {
+  "id": "c-ecmp-31",
+  "de": "km Lader",
+  "en": "Odo charger"
+ },
+ {
+  "id": "c-ecmp-32",
+  "de": "Ladest. VCU",
+  "en": "SOC VCU"
+ }
+]
