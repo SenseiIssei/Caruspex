@@ -859,6 +859,10 @@ pub struct SlcanLink {
     open: bool,
 }
 
+/// Longer than any SLCAN line: T, 8 digits id, length, 16 digits data and
+/// a 4 digit time stamp are 30.
+const SLCAN_LINE_MAX: usize = 64;
+
 fn find(haystack: &[u8], needle: u8) -> Option<usize> {
     haystack.iter().position(|&c| c == needle)
 }
@@ -981,6 +985,9 @@ impl SlcanLink {
             return None;
         }
         let data = &b[2 + id_len..2 + id_len + dlc * 2];
+        if !data.iter().all(u8::is_ascii_hexdigit) {
+            return None; // line noise, not bytes of 0
+        }
         Some(CanFrame {
             extended: ext,
             id: id.iter().fold(0u32, |v, &c| {
@@ -1029,6 +1036,11 @@ impl CanLink for SlcanLink {
             }
             let chunk = self.serial.read((deadline - now).min(50));
             self.buffer.extend_from_slice(&chunk);
+            if self.buffer.len() > SLCAN_LINE_MAX && find(&self.buffer, b'\r').is_none() {
+                // No frame line is this long: noise, or a port that is not
+                // SLCAN. Without this the buffer would grow for ever.
+                self.buffer.clear();
+            }
             if timeout_ms == 0 && find(&self.buffer, b'\r').is_none() {
                 return None;
             }
@@ -1365,4 +1377,32 @@ pub fn open_can_interface(spec: &str, open_serial: SerialOpener<'_>) -> Result<C
     };
     let name = link.name() + &rate;
     Ok(CanElm::new(link, name, bitrate))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A serial port that never ends a line.
+    struct Noise;
+
+    impl Transport for Noise {
+        fn write(&mut self, _data: &[u8]) -> bool {
+            true
+        }
+        fn read(&mut self, _timeout_ms: u64) -> Vec<u8> {
+            vec![b'x'; 100]
+        }
+        fn flush_input(&mut self) {}
+        fn name(&self) -> String {
+            "noise".into()
+        }
+    }
+
+    #[test]
+    fn slcan_noise_without_line_ends_does_not_grow_the_buffer() {
+        let mut link = SlcanLink::new(Box::new(Noise));
+        assert_eq!(link.receive(120), None);
+        assert!(link.buffer.len() <= 64, "{} bytes kept", link.buffer.len());
+    }
 }

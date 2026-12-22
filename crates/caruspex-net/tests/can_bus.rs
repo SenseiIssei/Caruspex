@@ -674,3 +674,36 @@ fn can_front_end_waits_for_each_consecutive_frame_not_the_whole_answer() {
     assert_eq!(out[0].len(), 1, "one whole answer");
     assert_eq!(out[0][0].len(), 216);
 }
+
+/// A serial port that hands out the given pieces, one per read.
+struct Pieces(VecDeque<Vec<u8>>);
+
+impl Transport for Pieces {
+    fn write(&mut self, _data: &[u8]) -> bool {
+        true
+    }
+    fn read(&mut self, _timeout_ms: u64) -> Vec<u8> {
+        self.0.pop_front().unwrap_or_default()
+    }
+    fn flush_input(&mut self) {}
+    fn name(&self) -> String {
+        "pieces".into()
+    }
+}
+
+#[test]
+fn slcan_lines_with_other_than_hex_digits_are_not_frames() {
+    // Line noise in the data field must not turn into bytes of 0.
+    let port = Pieces(VecDeque::from([
+        b"t7E88GG00000000000000\rt7E8302AABB\r".to_vec()
+    ]));
+    let mut link = SlcanLink::new(Box::new(port));
+    assert_eq!(
+        link.receive(100),
+        Some(CanFrame {
+            id: 0x7E8,
+            extended: false,
+            data: vec![0x02, 0xAA, 0xBB],
+        })
+    );
+}
