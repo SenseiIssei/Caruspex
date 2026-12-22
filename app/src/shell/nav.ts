@@ -12,7 +12,7 @@ export const navStore = createStore<{ page: PageId; reportOpen: boolean; garageR
 });
 
 // The pages besides the first one mount just after the first picture (see
-// PageHost in App.tsx); this resolves once all of them listen.
+// PageHost in App.tsx); this resolves once all that listen are there.
 let pagesDone: () => void = () => undefined;
 const pagesReady = new Promise<void>((resolve) => (pagesDone = resolve));
 
@@ -22,6 +22,27 @@ export function markPagesMounted(): void {
 
 export function pagesMounted(): Promise<void> {
   return pagesReady;
+}
+
+// The names of --page that are no page ("health-run") are heard by the page
+// they belong to, so for those every page is built first.
+let everyPage: (() => void) | undefined;
+let everyPageDone: () => void = () => undefined;
+const everyPageReady = new Promise<void>((resolve) => (everyPageDone = resolve));
+
+export function onEveryPage(build: () => void): void {
+  everyPage = build;
+}
+
+export function markEveryPageMounted(): void {
+  everyPageDone();
+}
+
+export async function openDevPage(name: string): Promise<void> {
+  await pagesReady;
+  everyPage?.();
+  await everyPageReady;
+  emitApp("dev:page", name);
 }
 
 // The pages going back returns to, oldest first. The start page is home:

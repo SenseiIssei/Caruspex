@@ -77,39 +77,44 @@ export interface PageEntry {
   bottom?: boolean;
   // Only in Profi mode; beginners see the everyday pages.
   pro?: boolean;
+  // Built when it is opened for the first time, and kept from then on. Only
+  // for a page that misses nothing before that: what it shows comes from the
+  // stores or from what it started itself. All others are built at start,
+  // because they collect while nobody looks at them.
+  onDemand?: boolean;
   component: ComponentType;
 }
 
 export const PAGES: PageEntry[] = [
   { id: "start", icon: "home", label: () => t(MW, "Start"), component: DashboardPage },
   { id: "connect", icon: "plug", label: () => t(MW, "Verbinden"), component: ConnectPage },
-  { id: "todo", icon: "lightbulb", label: () => t(MW, "Was tun?"), section: () => t(MW, "Diagnose"), component: WhatToDoPage },
-  { id: "health", icon: "heart", label: () => t(MW, "Gesundheitscheck"), component: HealthPage },
-  { id: "used-car", icon: "tag", label: () => t("caruspex::UsedCarPage", "Gebrauchtwagen"), component: UsedCarPage },
+  { id: "todo", icon: "lightbulb", label: () => t(MW, "Was tun?"), section: () => t(MW, "Diagnose"), component: WhatToDoPage, onDemand: true },
+  { id: "health", icon: "heart", label: () => t(MW, "Gesundheitscheck"), component: HealthPage, onDemand: true },
+  { id: "used-car", icon: "tag", label: () => t("caruspex::UsedCarPage", "Gebrauchtwagen"), component: UsedCarPage, onDemand: true },
   { id: "faults", icon: "alert", label: () => t(MW, "Fehlerspeicher"), component: FaultsPage },
   { id: "xray", icon: "cube", label: () => t(MW, "Röntgenansicht"), component: XrayPage },
   { id: "tools", icon: "shield", label: () => t(MW, "Prüfen und AU"), component: ToolsPage, pro: true },
   { id: "monitor", icon: "stethoscope", label: () => t(MW, "Bauteilprüfung"), component: MonitorPage, pro: true },
   { id: "live", icon: "activity", label: () => t(MW, "Live-Werte"), section: () => t(MW, "Messen"), component: LivePage, pro: true },
-  { id: "drive", icon: "steering", label: () => t(US, "Fahrmodus"), component: DrivePage },
+  { id: "drive", icon: "steering", label: () => t(US, "Fahrmodus"), component: DrivePage, onDemand: true },
   { id: "trip", icon: "fuel", label: () => t(MW, "Bordcomputer"), component: TripPage, pro: true },
-  { id: "performance", icon: "timer", label: () => t(MW, "Leistung"), component: PerformancePage, pro: true },
-  { id: "tune", icon: "gauge", label: () => t(MW, "Tuning-Simulator"), component: TunePage, pro: true },
-  { id: "battery", icon: "battery", label: () => t(MW, "Batterie"), component: BatteryPage },
-  { id: "ev", icon: "bolt-circle", label: () => t(MW, "E-Auto-Akku"), component: EvPage },
+  { id: "performance", icon: "timer", label: () => t(MW, "Leistung"), component: PerformancePage, onDemand: true, pro: true },
+  { id: "tune", icon: "gauge", label: () => t(MW, "Tuning-Simulator"), component: TunePage, onDemand: true, pro: true },
+  { id: "battery", icon: "battery", label: () => t(MW, "Batterie"), component: BatteryPage, onDemand: true },
+  { id: "ev", icon: "bolt-circle", label: () => t(MW, "E-Auto-Akku"), component: EvPage, onDemand: true },
   { id: "stats", icon: "chart", label: () => t(MW, "Statistik"), component: StatsPage, pro: true },
   { id: "ecus", icon: "cpu", label: () => t(MW, "Alle Steuergeräte"), section: () => t(MW, "Werkstatt"), component: EcuPage, pro: true },
   { id: "scan", icon: "cable", label: () => t(MW, "Steuergeräte über KKL"), component: ScanPage, pro: true },
-  { id: "first-test", icon: "check-circle", label: () => t(MW, "Erster Test am Auto"), component: KklFirstTestPage, pro: true },
+  { id: "first-test", icon: "check-circle", label: () => t(MW, "Erster Test am Auto"), component: KklFirstTestPage, onDemand: true, pro: true },
   { id: "throttle", icon: "throttle", label: () => t(MW, "Drosselklappe"), component: ThrottlePage, pro: true },
   { id: "kkl", icon: "sliders", label: () => t(MW, "Anpassung und Stellglieder"), component: KklToolsPage, pro: true },
-  { id: "bmw", icon: "car", label: () => t(MW, "BMW über K-Line"), component: BmwPage, pro: true },
-  { id: "vehicles", icon: "car", label: () => t(MW, "Fahrzeuge"), section: () => t(MW, "Wissen"), component: VehiclesPage, pro: true },
-  { id: "lexicon", icon: "book", label: () => t(MW, "Fehlercode-Lexikon"), component: LexiconPage, pro: true },
-  { id: "glossary", icon: "help", label: () => t(US, "Glossar"), component: GlossaryPage },
-  { id: "garage", icon: "garage", label: () => t(MW, "Garage"), bottom: true, component: GaragePage },
-  { id: "adapter", icon: "cable", label: () => t(MW, "Adapter"), bottom: true, component: AdapterPage, pro: true },
-  { id: "settings", icon: "settings", label: () => t(MW, "Einstellungen"), bottom: true, component: SettingsPage },
+  { id: "bmw", icon: "car", label: () => t(MW, "BMW über K-Line"), component: BmwPage, onDemand: true, pro: true },
+  { id: "vehicles", icon: "car", label: () => t(MW, "Fahrzeuge"), section: () => t(MW, "Wissen"), component: VehiclesPage, onDemand: true, pro: true },
+  { id: "lexicon", icon: "book", label: () => t(MW, "Fehlercode-Lexikon"), component: LexiconPage, onDemand: true, pro: true },
+  { id: "glossary", icon: "help", label: () => t(US, "Glossar"), component: GlossaryPage, onDemand: true },
+  { id: "garage", icon: "garage", label: () => t(MW, "Garage"), bottom: true, component: GaragePage, onDemand: true },
+  { id: "adapter", icon: "cable", label: () => t(MW, "Adapter"), bottom: true, component: AdapterPage, onDemand: true, pro: true },
+  { id: "settings", icon: "settings", label: () => t(MW, "Einstellungen"), bottom: true, component: SettingsPage, onDemand: true },
 ];
 
 export function isPageId(name: string): name is PageId {
