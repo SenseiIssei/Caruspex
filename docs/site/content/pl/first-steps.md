@@ -33,3 +33,5 @@ Po połączeniu Caruspex odczytuje VIN i mówi, jaki to samochód. Dobre miejsca
 ## 5. Garaż i raporty
 
 Każde auto jest rozpoznawane po numerze VIN i dostaje własny wpis w garażu, z historią kontroli i stanów licznika. Raport z kontroli można zapisać jako PDF dla warsztatu.
+
+Garaż przechowuje też skanowania wszystkich sterowników i pokazuje, co zmieniło się między dwoma z nich: nowe i usunięte kody usterek, inne oprogramowanie, inny sterownik. Przydatne przed wizytą w warsztacie i po niej.

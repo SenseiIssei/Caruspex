@@ -33,3 +33,5 @@ Bağlandıktan sonra Caruspex VIN'i okur ve bunun hangi araç olduğunu söyler.
 ## 5. Garaj ve raporlar
 
 Her araç VIN'inden tanınır ve garajda kontrollerinin ve kilometre okumalarının geçmişiyle birlikte kendi kaydını alır. Kontrol raporu servis için PDF olarak kaydedilebilir.
+
+Garaj tüm kontrol ünitelerinin taramalarını da saklar ve ikisi arasında nelerin değiştiğini gösterir: yeni ve kaybolan arıza kodları, farklı yazılım, farklı ünite. Servise gitmeden önce ve sonra işe yarar.

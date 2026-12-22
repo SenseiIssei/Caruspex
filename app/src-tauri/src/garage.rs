@@ -96,6 +96,29 @@ pub struct GarageService {
     pub note: String,
 }
 
+/// One control unit of a stored scan (state/scans.ts).
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct GarageScanUnit {
+    pub id: String,
+    pub name: String,
+    pub part_number: String,
+    pub software: String,
+    pub read: bool,
+    pub codes: Vec<String>,
+    pub texts: Vec<String>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub old: Vec<String>,
+}
+
+/// A finished scan of all control units; a car keeps the last ones.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct GarageScan {
+    pub when: String,
+    pub units: Vec<GarageScanUnit>,
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct GarageCar {
@@ -121,6 +144,8 @@ pub struct GarageCar {
     pub fuel: Vec<GarageFuel>,
     #[serde(default)]
     pub services: Vec<GarageService>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub scans: Vec<GarageScan>,
     /// A 3D model of this car the owner loaded for the X-ray view (path of
     /// a .glb or .gltf), and whether it had to be turned around.
     #[serde(default, skip_serializing_if = "String::is_empty")]
@@ -315,6 +340,23 @@ mod tests {
         let text = serialise(&with_model);
         assert!(text.contains("\"device\": \"COM7\""));
         assert!(!text.contains("kinds"), "{text}");
+        assert_eq!(parse(&text), with_model);
+        // And the scans of all control units.
+        assert!(!text.contains("scans"));
+        with_model[0].scans = vec![GarageScan {
+            when: "2026-12-22T10:00:00".into(),
+            units: vec![GarageScanUnit {
+                id: "2016:2024".into(),
+                part_number: "03L906018".into(),
+                read: true,
+                codes: vec!["P0171".into()],
+                texts: vec!["System too lean".into()],
+                ..Default::default()
+            }],
+        }];
+        let text = serialise(&with_model);
+        assert!(text.contains("\"partNumber\": \"03L906018\""));
+        assert!(!text.contains("\"old\""));
         assert_eq!(parse(&text), with_model);
     }
 
