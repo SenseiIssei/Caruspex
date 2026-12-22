@@ -427,7 +427,9 @@ pub fn generation_info(g: &VehicleGeneration) -> Value {
         "powertrainText": catalog::powertrain_text(g.powertrains),
         "displayName": catalog::display_name(g),
         "yearsText": catalog::years_text(g),
-        "protocolOrder": catalog::protocol_order_for(g),
+        "protocolOrder": g.protocol_order,
+        // Up to this year the car must never be asked over CAN, 0 = no limit.
+        "noCanUntil": catalog::no_can_until(g),
         "note": g.note.get(),
         "usMarket": g.us_market,
     })
@@ -492,7 +494,7 @@ pub fn catalog_diagnosis(generation_id: usize, year: i32) -> Result<Value, Strin
         "kklPossible": catalog::kkl_possible(g, y),
         // An E-series BMW on the K-line: the BMW page with a K+DCAN cable.
         "bmwKlinePossible": catalog::bmw_kline_possible(g, y),
-        "protocolOrder": catalog::protocol_order_for(g),
+        "protocolOrder": catalog::protocol_order_for(g, y),
     }))
 }
 

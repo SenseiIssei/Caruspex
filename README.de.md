@@ -269,7 +269,7 @@ Das Konsolenwerkzeug spricht Englisch. Verbunden wird mit `--demo` (das eingebau
 | `enet`, `interfaces` | Sucht BMW, Mini und DoIP-Autos im Netzwerk; listet die CAN-Schnittstellen dieses Rechners (J2534-Treiber, SocketCAN) |
 | `version`, `help` | Version des Programms, die vollständige Liste der Befehle und Optionen |
 
-Mit `--json` geben `read`, `vin`, `health`, `probe`, `freeze`, `uds` und `custom` JSON für Skripte aus, `--record DATEI` zeichnet die ganze Sitzung mit dem Adapter für `--replay` auf, `--fast-timing` schaltet den Adapter auf aggressive adaptive Taktung, `-v` schreibt jeden Adapterbefehl mit (zusammen mit `--json` nach stderr). `caruspex_cli help` zeigt alles.
+Mit `--json` geben `read`, `vin`, `health`, `probe`, `freeze`, `uds` und `custom` JSON für Skripte aus, `--record DATEI` zeichnet die ganze Sitzung mit dem Adapter für `--replay` auf, `--fast-timing` schaltet den Adapter auf aggressive adaptive Taktung, `--no-can` hält einen Toyota 4Runner von 2003 oder 2004 von CAN fern (schon ein Versuch kann seine Stabilitätskontrolle verstellen), `-v` schreibt jeden Adapterbefehl mit (zusammen mit `--json` nach stderr). `caruspex_cli help` zeigt alles.
 
 ```bash
 target/release/caruspex_cli health --demo --json > health.json

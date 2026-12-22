@@ -11,6 +11,33 @@ export const canFdPossible = (spec: string) => spec.startsWith("socketcan:") || 
 // The values of core/Elm327.cpp: kProtocolOrderKLineFirst, kProtocolOrderCanFirst.
 export const ORDER_KLINE_FIRST = "54312678";
 export const ORDER_CAN_FIRST = "67891543";
+// kProtocolOrderWithoutCan: the backend then opens nothing that leads over CAN.
+export const ORDER_WITHOUT_CAN = "54312";
+
+// A Toyota 4Runner of 2003 or 2004 (vin_never_over_can of the catalog): even
+// an attempt over CAN can upset the calibration of its stability control.
+const VIN_WITHOUT_CAN = /^JTE[BZ][UT]1[47]R[0-9X][34][A-Z0-9]{7}$/i;
+
+// Whether one of the cars of the garage must never be asked over CAN.
+export const garageWithoutCan = (cars: { vin: string }[]) => cars.some((c) => VIN_WITHOUT_CAN.test(c.vin.trim()));
+
+// The year a newly picked generation starts with. Where the first years must
+// not be asked over CAN it is the last of those, so that CAN takes somebody
+// who sets a later year.
+export const startYear = (g: VehicleGenerationInfo, usual: number) => g.noCanUntil || usual;
+
+// The protocols to try: those of the chosen car, else the setting. Without a
+// choice a car of the garage may be the one at the cable; a truck is not.
+export function protocolOrderFor(
+  choice: { generation: VehicleGenerationInfo | null; year: number; truck: boolean },
+  setting: string,
+  cars: { vin: string }[],
+): string {
+  const g = choice.generation;
+  if (g ? choice.year <= g.noCanUntil : !choice.truck && garageWithoutCan(cars)) return ORDER_WITHOUT_CAN;
+  if (g?.protocolOrder) return g.protocolOrder;
+  return setting === "can" ? ORDER_CAN_FIRST : ORDER_KLINE_FIRST;
+}
 
 // "bmw": BMW's E series on the K-line, which goes to its own page.
 export type Mode = "cable" | "wifi" | "demo" | "replay" | "ble" | "enet" | "can" | "bmw";
@@ -148,6 +175,7 @@ export interface ConnectLatest {
   truck: boolean;
   truckRate: number;
   generation: VehicleGenerationInfo | null;
+  year: number;
   connected: boolean;
   connecting: boolean;
 }

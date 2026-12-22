@@ -371,7 +371,7 @@ fn diagnosis_is_described_honestly() {
     let golf2 = find("Volkswagen", "Golf", 1985);
     assert_eq!(catalog::support_for(golf2, 1985, 0), ObdSupport::None);
     assert_eq!(catalog::support_for(golf2, 1991, 0), ObdSupport::Kkl);
-    assert!(catalog::protocol_order_for(golf2).is_empty());
+    assert!(catalog::protocol_order_for(golf2, 1985).is_empty());
 
     let golf3 = find("Volkswagen", "Golf", 1993);
     assert_eq!(catalog::connector_for(golf3, 1993), Connector::Vag2x2);
@@ -390,7 +390,7 @@ fn diagnosis_is_described_honestly() {
 
     let a2 = find("Audi", "A2", 2002);
     assert_eq!(catalog::support_for(a2, 2002, 0), ObdSupport::Full);
-    assert_eq!(catalog::protocol_order_for(a2), "5436789");
+    assert_eq!(catalog::protocol_order_for(a2, 2002), "5436789");
     assert_eq!(a2.bus, BusKind::KLine);
     assert!(!catalog::diagnosis_text(a2, 2002).is_empty());
 
@@ -1048,4 +1048,54 @@ fn trucks_speak_j1939_and_vans_stay_cars() {
     }
     assert_eq!(body_name(BodyType::Truck), "Truck");
     set_language(Language::German);
+}
+
+#[test]
+fn a_4runner_of_2003_or_2004_is_never_asked_over_can() {
+    let _g = lock();
+    let g = catalog::find_generation("Toyota", "4Runner", 2003).unwrap();
+    assert_eq!(g.generation, "N210");
+    let over_can = |order: &str| order.chars().any(|c| ('6'..='9').contains(&c));
+    // The year not known (0) counts as one of them.
+    for year in [0, 2002, 2003, 2004] {
+        assert_eq!(catalog::protocol_order_for(g, year), "543", "{year}");
+        assert!(catalog::diagnosis_text(g, year.max(2003)).contains("VSC"));
+    }
+    for year in [2005, 2009] {
+        assert!(over_can(&catalog::protocol_order_for(g, year)), "{year}");
+        assert!(!catalog::diagnosis_text(g, year).contains("VSC"));
+    }
+    // No other car of the catalog loses a protocol.
+    let kept_off: Vec<&str> = catalog::all()
+        .iter()
+        .filter(|g| catalog::never_over_can(g, 0))
+        .map(|g| g.model)
+        .collect();
+    assert_eq!(kept_off, ["4Runner"]);
+}
+
+#[test]
+fn the_vin_of_a_4runner_of_2003_or_2004_is_known() {
+    // Every kind vPIC knows, with made up serial numbers.
+    for kind in [
+        "JTEBU14R", "JTEZU14R", "JTEBT14R", "JTEZT14R", "JTEBU17R", "JTEZU17R", "JTEBT17R",
+        "JTEZT17R",
+    ] {
+        for (year, never) in [('3', true), ('4', true), ('5', false), ('9', false)] {
+            let vin = format!("{kind}0{year}0000001");
+            assert_eq!(catalog::vin_never_over_can(&vin), never, "{vin}");
+        }
+    }
+    assert!(catalog::vin_never_over_can(" jtebu14r030000001 "));
+    for other in [
+        "",
+        "JTEBU14R",
+        "JTEBU11F030000001", // FJ Cruiser
+        "JTJBT20X030000001", // Lexus GX 470
+        "JT3HN86R030000001", // the 4Runner before
+        "JTEBU5JR040000001", // the one after
+        "WVWZZZ1JZ3W000001",
+    ] {
+        assert!(!catalog::vin_never_over_can(other), "{other}");
+    }
 }

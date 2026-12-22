@@ -462,6 +462,7 @@ pub fn run() {
             commands::open_kkl,
             commands::close_kkl,
             commands::start_basic_setting,
+            commands::watch_measuring_group,
             commands::stop_basic_setting,
             commands::set_basic_setting_session,
             commands::scan_all_ecus,

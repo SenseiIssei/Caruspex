@@ -8,7 +8,7 @@ import { DEMO_VIN, simulate } from "../car";
 import { L } from "../core";
 import { lookupDtc } from "../dtc";
 import { car, emit, link, wait, type PartialHandlers } from "../runtime";
-import { faultRows, readLive, statusRow } from "../session";
+import { faultRows, readLive, statusRow, stopLiveLoop } from "../session";
 import { demoMonitors, quietHealthCheck } from "./diagnose";
 
 const W = "caruspex::Worker";
@@ -477,10 +477,7 @@ async function usedCarCheck(papersVin: string): Promise<void> {
     emit("failed", { error: L("Für die Gebrauchtwagen-Prüfung erst verbinden.", "Connect first to check a used car.") });
     return;
   }
-  if (link.liveTimer) {
-    clearInterval(link.liveTimer);
-    link.liveTimer = 0;
-  }
+  stopLiveLoop(true);
   link.cancel = false;
   emit("busy", { active: true });
   const progress = (step: string, percent: number) => emit("used_car_progress", { step, percent });

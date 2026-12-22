@@ -1,0 +1,5 @@
+{
+ "c-nocan-1": "Toyota 4Runner, années-modèles 2003 et 2004 : Caruspex ne se connecte que par la ligne K, jamais par CAN. Selon le Bureau of Automotive Repair (BAR) de Californie, une simple tentative par CAN peut dérégler le calibrage du contrôle de stabilité (VSC).",
+ "c-nocan-2": "Cet adaptateur cherche lui-même le protocole et essaierait aussi le CAN. Cette voiture ne doit jamais être interrogée par CAN, utilisez un autre adaptateur.",
+ "c-nocan-3": "Cette voiture ne doit jamais être interrogée par CAN, or J1939 passe par le CAN."
+}

@@ -3,7 +3,7 @@
 // signal alone. While it runs only the speed is polled, as fast as the
 // adapter allows; analysis::analyzePerformance in the backend turns the
 // samples into times.
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { call } from "../api";
 import type { PerformanceReport, SpeedSample, TimedRun } from "../api";
 import { Icon } from "../components/Icon";
@@ -12,8 +12,8 @@ import { Button, Card, Page, PageHeader } from "../components/ui";
 import { localeNumber, translator } from "../i18n";
 import { useBackendEvent, useInterval, usePageActive } from "../lib/hooks";
 import { betterRun, spentSamples } from "../lib/speedRuns";
+import { startLive, stopLive, useLiveRun } from "../state/liveRun";
 import { useLiveValues } from "../state/liveView";
-import { useResumeLive } from "../state/resumeLive";
 import { useSession } from "../state/session";
 import "./PerformancePage.css";
 
@@ -56,7 +56,6 @@ type RunKey = "zeroTo100" | "eightyTo120" | "zeroTo60mph" | "quarterMile" | "bra
 export default function PerformancePage() {
   const connected = useSession((s) => s.connected);
   const active = usePageActive();
-  const [running, setRunning] = useState(false);
   // The speed on screen; the timing below takes every reading.
   const speedNow = useLiveValues(SPEED_PID)[0];
   const speed = speedNow !== undefined ? speedNow.toFixed(0) : "--";
@@ -68,8 +67,6 @@ export default function PerformancePage() {
   const best = useRef<Partial<Record<RunKey, TimedRun>>>({});
   const analysed = useRef(0);
   const runningRef = useRef(false);
-  // A run with a gap has no time worth showing: this does not go on.
-  useResumeLive("performance", running, connected);
 
   const evaluate = async () => {
     const list = samples.current;
@@ -110,28 +107,29 @@ export default function PerformancePage() {
     );
   };
 
+  const finish = async () => {
+    runningRef.current = false;
+    setState(tr("Messung beendet. Die Zeiten bleiben stehen, bis neu gemessen wird."));
+    await evaluate();
+  };
+  // A scan or a disconnect ends a running measurement as well.
+  const running = useLiveRun("performance", () => void finish());
+
   const toggle = async () => {
-    const next = !runningRef.current;
-    runningRef.current = next;
-    setRunning(next);
-    if (next) {
+    if (!running) {
+      runningRef.current = true;
       samples.current = [];
       best.current = {};
       analysed.current = 0;
       setRuns({});
       setState(tr("Misst. Aus dem Stand losfahren oder bei 80 km/h durchbeschleunigen."));
-      await call("start_live", { pids: [0x0d], timing: true });
+      // Nothing else is read meanwhile: every other value costs accuracy.
+      await startLive("performance", [0x0d], { alone: true });
     } else {
-      setState(tr("Messung beendet. Die Zeiten bleiben stehen, bis neu gemessen wird."));
-      await call("stop_live");
-      await evaluate();
+      await stopLive("performance");
+      await finish();
     }
   };
-
-  // setConnected(false) ends a running measurement.
-  useEffect(() => {
-    if (!connected && runningRef.current) void toggle();
-  }, [connected]);
 
   useInterval(() => void evaluate(), running ? (active ? 700 : 5000) : null);
 

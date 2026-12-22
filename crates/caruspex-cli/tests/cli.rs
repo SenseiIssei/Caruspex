@@ -802,3 +802,23 @@ fn log_refuses_what_is_no_live_value() {
     assert_eq!(r.out, "");
     assert!(r.err.contains("Not a mode 01 value: zz"), "{}", r.err);
 }
+
+#[test]
+fn without_can_nothing_goes_over_can() {
+    // The demo car only speaks CAN, so without it there is no contact.
+    let r = run(&["read", "--demo", "--no-can", "-v"]);
+    assert_eq!(r.code, 3, "{}", r.out);
+    assert!(r.out.contains("ATSP3"), "{}", r.out);
+    for protocol in 6..=9 {
+        assert!(!r.out.contains(&format!("ATSP{protocol}")), "{}", r.out);
+    }
+    for args in [
+        &["read", "--no-can", "--can", "slcan:none"][..],
+        &["j1939", "--no-can", "--demo"],
+        &["tp20", "--no-can"],
+    ] {
+        let r = run(args);
+        assert_eq!(r.code, 1);
+        assert!(r.out.contains("--no-can does not go together"), "{}", r.out);
+    }
+}

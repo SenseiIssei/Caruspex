@@ -64,6 +64,9 @@ Options:
                       refuses is asked again in its extended session
   --record FILE       record the whole session with the adapter into FILE
                       (JSON Lines, replayable with --replay)
+  --no-can            never try CAN, only the K-line and J1850. Always use it for
+                      a Toyota 4Runner of 2003 or 2004: even an attempt over CAN
+                      can upset its stability control
   --fast-timing       aggressive adaptive timing (ATAT2), back to ATAT1 if the
                       adapter refuses it or answers go missing
   --pack NAME         built-in pack for custom (the demo car's pack with --demo if

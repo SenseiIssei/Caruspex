@@ -182,18 +182,20 @@ async function noHardware(error: string, facts?: ConnectFacts): Promise<void> {
   emit("failed", facts ? { error, help: connectHelp(facts) } : { error });
 }
 
-function stopLiveLoop(silent = false): void {
+export function stopLiveLoop(silent = false, tell = true): void {
   link.customKeys = [];
   if (link.liveTimer) {
     clearInterval(link.liveTimer);
     link.liveTimer = 0;
+    if (tell) emit("live_state", { running: false });
     if (!silent) log(t(W, "Messung gestoppt."));
   }
 }
 
 function closeLink(notify = true): void {
   link.attempt++;
-  stopLiveLoop(true);
+  // "closed" tells the pages, like Worker::end_live.
+  stopLiveLoop(true, !notify);
   if (link.recording) {
     emit("recording_state", { active: false, path: link.recording, exchanges: link.exchanges, error: "" });
     link.recording = "";
@@ -434,6 +436,7 @@ export const sessionHandlers: PartialHandlers = {
     if (!link.connected || pids.length === 0) return;
     link.liveIndex = 0;
     startLoop();
+    emit("live_state", { running: true });
     log(t(W, "Messung gestartet, %1 Werte im Umlauf.", pids.length));
   },
   stop_live: () => stopLiveLoop(),

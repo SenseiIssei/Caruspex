@@ -14,6 +14,13 @@ use crate::texts::{args, w};
 
 impl Worker {
     pub(super) fn start_live(&mut self, pids: Vec<i32>) {
+        // One measurement at a time: what the battery page or the EV page
+        // still had running would take its share of every round.
+        self.voltage_timer.stop();
+        if !self.custom_poll_keys.is_empty() {
+            self.custom_poll_keys.clear();
+            self.sessions.leave_all(&mut self.elm);
+        }
         if self.truck_connected() {
             // A truck sends its values by itself: each tick listens.
             self.poll_timer
@@ -23,6 +30,7 @@ impl Worker {
                 "Messung gestartet, die J1939-Werte werden mitgehört.",
                 "Measurement started, listening to the J1939 values.",
             ));
+            self.live_state();
             return;
         }
         self.poll_pids = pids;
@@ -43,17 +51,35 @@ impl Worker {
             ),
             &[&self.poll_pids.len()],
         ));
+        self.live_state();
+    }
+
+    /// Whether the loop runs, for the pages: a scan or a check ends it as
+    /// well, not only the page that started it.
+    fn live_state(&self) {
+        self.emit("live_state", json!({ "running": self.poll_timer.active }));
     }
 
     pub(super) fn stop_live(&mut self) {
+        if self.end_live() {
+            self.live_state();
+        }
+    }
+
+    /// Stops the loop without a word to the pages. For the end of the
+    /// connection: "closed" tells them, and whether the link was lost, so
+    /// that they know which values go on when it comes back.
+    pub(super) fn end_live(&mut self) -> bool {
         self.custom_poll_keys.clear();
         // Nothing reads the session values any more: back to the default
         // session before the adapter does anything else.
         self.sessions.leave_all(&mut self.elm);
-        if self.poll_timer.active {
+        let ran = self.poll_timer.active;
+        if ran {
             self.poll_timer.stop();
             self.log(w("Messung gestoppt.", "Measurement stopped."));
         }
+        ran
     }
 
     // One slice per tick. That keeps the loop free and stop requests from
@@ -215,8 +241,11 @@ impl Worker {
         }
         self.poll_timer
             .set_interval(self.settings.poll_interval_ms.max(0) as u64);
-        if !self.custom_poll_keys.is_empty() && !self.poll_timer.active {
-            self.poll_timer.start();
+        if !self.custom_poll_keys.is_empty() {
+            if !self.poll_timer.active {
+                self.poll_timer.start();
+            }
+            self.live_state();
         }
     }
 

@@ -1298,7 +1298,9 @@ export const measureHandlers: PartialHandlers = {
   start_custom_poll: ({ keys }) => {
     if (!link.connected) return;
     link.customKeys = keys;
-    if (keys.length > 0 && !link.liveTimer) startLoop();
+    if (keys.length === 0) return;
+    if (!link.liveTimer) startLoop();
+    emit("live_state", { running: true });
   },
 
   import_custom_csv: async ({ path }) => {

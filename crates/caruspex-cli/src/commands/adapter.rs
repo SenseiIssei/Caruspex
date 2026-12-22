@@ -183,8 +183,14 @@ pub fn ecus(elm: &mut Elm327) -> i32 {
             }
         ));
     }
-    for f in obd.read_faults().unwrap_or_default() {
-        say(&format!("  {} [{}] {}\n", f.code, f.kind, f.ecu));
+    match obd.read_faults() {
+        Ok(faults) => {
+            for f in faults {
+                say(&format!("  {} [{}] {}\n", f.code, f.kind, f.ecu));
+            }
+        }
+        // "Not read" must not look like "no codes".
+        Err(error) => say(&format!("  Fault memory not read: {error}\n")),
     }
     for e in obd.read_ecu_info() {
         say(&format!("\n{}: {}\n", e.ecu, e.name));

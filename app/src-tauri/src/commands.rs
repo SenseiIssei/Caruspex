@@ -39,8 +39,16 @@ fn connect_job(
     state: &State<'_, AppState>,
     remembered: Option<ConnectRoute>,
     truck: Option<u32>,
+    protocol_order: &str,
     then: Job,
 ) {
+    // J1939 and a CAN interface lead over CAN. For a car whose order leaves
+    // it out nothing is opened at all.
+    let over_can = truck.is_some() || matches!(then, Job::OpenCan { .. });
+    if over_can && caruspex_link::elm327::order_leaves_out_can(protocol_order) {
+        job(state, Job::RefuseCan);
+        return;
+    }
     job(state, Job::SetTruck(truck));
     match remembered {
         Some(route) => job(
@@ -701,7 +709,7 @@ pub async fn read_model_file(path: String) -> Result<tauri::ipc::Response> {
 // --- Garage ----------------------------------------------------------------------------------
 
 #[tauri::command]
-pub fn garage_load(state: State<'_, AppState>) -> Vec<GarageCar> {
+pub fn garage_load(state: State<'_, AppState>) -> Result<Vec<GarageCar>> {
     garage::load(&state.garage_path)
 }
 
@@ -814,6 +822,7 @@ pub fn open_serial(
         &state,
         remembered,
         truck,
+        &protocol_order.clone(),
         Job::OpenSerial {
             device,
             baud,
@@ -835,6 +844,7 @@ pub fn open_tcp(
         &state,
         remembered,
         truck,
+        &protocol_order.clone(),
         Job::OpenTcp {
             host,
             port,
@@ -846,7 +856,7 @@ pub fn open_tcp(
 #[tauri::command]
 pub fn open_demo(state: State<'_, AppState>, protocol_order: String, truck: Option<u32>) {
     let _ = protocol_order;
-    connect_job(&state, None, truck, Job::OpenDemo);
+    connect_job(&state, None, truck, "", Job::OpenDemo);
 }
 
 #[tauri::command]
@@ -857,7 +867,7 @@ pub fn open_enet(
     remembered: Option<ConnectRoute>,
 ) {
     let _ = protocol_order;
-    connect_job(&state, remembered, None, Job::OpenEnet { host });
+    connect_job(&state, remembered, None, "", Job::OpenEnet { host });
 }
 
 #[tauri::command]
@@ -868,8 +878,13 @@ pub fn open_can(
     remembered: Option<ConnectRoute>,
     truck: Option<u32>,
 ) {
-    let _ = protocol_order;
-    connect_job(&state, remembered, truck, Job::OpenCan { spec });
+    connect_job(
+        &state,
+        remembered,
+        truck,
+        &protocol_order,
+        Job::OpenCan { spec },
+    );
 }
 
 #[tauri::command]
@@ -941,6 +956,7 @@ pub fn open_ble(
         &state,
         remembered,
         truck,
+        &protocol_order.clone(),
         Job::OpenBle {
             id,
             name,
@@ -1269,6 +1285,11 @@ pub fn close_kkl(state: State<'_, AppState>) {
 #[tauri::command]
 pub fn start_basic_setting(state: State<'_, AppState>, group: i32) {
     job(&state, Job::StartBasicSetting(group));
+}
+
+#[tauri::command]
+pub fn watch_measuring_group(state: State<'_, AppState>, group: i32) {
+    job(&state, Job::WatchGroup(group));
 }
 
 #[tauri::command]

@@ -1,12 +1,12 @@
 // Trucks over SAE J1939: the lamps and identification of every control
 // unit (fault page) and the live values the units broadcast (live page).
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { call, type J1939ValueRow } from "../api";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import type { J1939ValueRow } from "../api";
 import { Button, Card, Page, PageHeader, Pill } from "./ui";
 import { localeNumber, translator } from "../i18n";
 import { useBackendEvent, usePageActive } from "../lib/hooks";
-import { useResumeLive } from "../state/resumeLive";
-import { useSession } from "../state/session";
+import { startLive, stopLive, useLiveRun } from "../state/liveRun";
+import { session, useSession } from "../state/session";
 import "./J1939.css";
 
 const tr = translator("caruspex::Truck");
@@ -71,31 +71,21 @@ export function J1939UnitsCard() {
 export function J1939LivePage() {
   const connected = useSession((s) => s.connected);
   const active = usePageActive();
-  const [running, setRunning] = useState(false);
+  const running = useLiveRun("j1939");
   const [rows, setRows] = useState<J1939ValueRow[]>([]);
-  const runningRef = useRef(false);
 
   useBackendEvent("j1939_values", ({ rows: next }) => setRows(next));
 
-  const start = () => {
-    runningRef.current = true;
-    setRunning(true);
-    void call("start_live", { pids: [] });
-  };
-  const stop = () => {
-    runningRef.current = false;
-    setRunning(false);
-    void call("stop_live");
-  };
+  const start = () => void startLive("j1939", []);
+  const stop = () => void stopLive("j1939");
 
-  useResumeLive("truck", running, connected, () => active && start());
-
-  // Leaving the page or losing the connection stops listening.
+  // Leaving the page stops listening. A lost link takes this page away as
+  // well, but then the values go on when it is back.
   useEffect(() => {
-    if ((!active || !connected) && runningRef.current) stop();
-  }, [active, connected]);
+    if (!active) stop();
+  }, [active]);
   useEffect(() => () => {
-    if (runningRef.current) void call("stop_live");
+    if (session.get().connected) stop();
   }, []);
 
   const groups = useMemo(() => {

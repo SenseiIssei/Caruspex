@@ -12,6 +12,7 @@ import { t, translator } from "../i18n";
 import { ACCESS } from "../lib/access";
 import { isIos } from "../lib/platform";
 import { emitApp, useStore } from "../lib/store";
+import { startYear } from "../pages/connect/shared";
 import { setProMode } from "../state/session";
 import { closeSetup, setupStore } from "../state/setup";
 import { navigate } from "./nav";
@@ -131,7 +132,7 @@ function SetupDialog() {
   const pick = (g: VehicleGenerationInfo) => {
     const last = g.yearTo > 0 ? g.yearTo : currentYear();
     setGeneration(g);
-    setYear(Math.round((g.yearFrom + last) / 2));
+    setYear(startYear(g, Math.round((g.yearFrom + last) / 2)));
     setFound([]);
     setQuery(g.displayName);
   };

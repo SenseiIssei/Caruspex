@@ -21,7 +21,7 @@ import { L } from "../core";
 import { lookupDtc } from "../dtc";
 import { liveRow, SUPPORTED_PIDS } from "../pids";
 import { appSeconds, car, emit, link, log, wait, type PartialHandlers } from "../runtime";
-import { faultRows, statusRow } from "../session";
+import { faultRows, statusRow, stopLiveLoop } from "../session";
 
 const W = "caruspex::Worker";
 
@@ -1633,10 +1633,7 @@ async function healthCheck(seconds: number): Promise<void> {
     return;
   }
   // stopLive(): the check needs the line for itself.
-  if (link.liveTimer) {
-    clearInterval(link.liveTimer);
-    link.liveTimer = 0;
-  }
+  stopLiveLoop(true);
   link.cancel = false;
   emit("busy", { active: true });
 

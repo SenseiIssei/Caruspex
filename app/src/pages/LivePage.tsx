@@ -20,8 +20,8 @@ import { outside, type Limit } from "../lib/limits";
 import { LiveStats } from "../lib/liveStats";
 import { SampleLog } from "../lib/sampleLog";
 import { navigate } from "../shell/nav";
+import { startLive, stopLive, useLiveRun } from "../state/liveRun";
 import { hasLimits, setLimit, setLimitSound, useLimits, useLimitSound } from "../state/liveLimits";
-import { useResumeLive } from "../state/resumeLive";
 import { useSession, useSettings } from "../state/session";
 import { J1939LivePage } from "../components/J1939";
 import { qtFilters, stamp } from "./measure";
@@ -269,7 +269,6 @@ function CarLivePage() {
   const [checked, setChecked] = useState<Set<number>>(new Set());
   const [supported, setSupported] = useState<Set<number>>(new Set());
   const [search, setSearch] = useState("");
-  const [running, setRunningState] = useState(false);
   const [record, setRecord] = useState(true);
   const [canExport, setCanExport] = useState(false);
   const [nothingChosen, setNothingChosen] = useState(false);
@@ -280,6 +279,7 @@ function CarLivePage() {
   const clockStart = useRef<number | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const runningRef = useRef(false);
+  const chosen = useRef(new Set<number>());
   const connectedRef = useRef(connected);
   connectedRef.current = connected;
   const recordRef = useRef(record);
@@ -320,15 +320,14 @@ function CarLivePage() {
     store.setWindow(settings.chartWindowSeconds);
   }, [settings.chartWindowSeconds, store]);
 
-  const setRunning = (value: boolean) => {
-    runningRef.current = value;
-    setRunningState(value);
-  };
+  // After a lost link that came back the same values go on, and with them
+  // chart and recording.
+  const running = useLiveRun("live");
+  runningRef.current = running;
 
   // setConnected(false): stop, empty the table.
   useEffect(() => {
     if (connected) return;
-    setRunning(false);
     readings.rows.clear();
     readings.stats.clear();
     readings.dirty = true;
@@ -419,12 +418,16 @@ function CarLivePage() {
 
   useBackendEvent("live_values", ({ rows }) => {
     // Values of one tick were read together and get the same time.
-    const seconds = clockStart.current === null ? null : (performance.now() - clockStart.current) / 1000;
+    // Other pages may read more at the same time: that belongs neither in
+    // this chart nor in its file.
+    const measured = runningRef.current && clockStart.current !== null;
+    const now = measured ? (performance.now() - clockStart.current!) / 1000 : null;
     for (const row of rows) {
       readings.rows.set(row.pid, row);
       readings.dirty = true;
+      const seconds = chosen.current.has(row.pid) ? now : null;
       if (row.text || seconds === null) continue; // status values do not belong in the chart
-      if (runningRef.current && !row.reason) readings.stats.add(row.pid, row.value);
+      if (!row.reason) readings.stats.add(row.pid, row.value);
       if (recordRef.current) {
         recorded.push(seconds, row.pid, row.name, row.value, row.unit);
         if (recorded.length === 1) setCanExport(true);
@@ -436,23 +439,9 @@ function CarLivePage() {
   const selected = (kind: "pid" | "custom") =>
     items.filter((i) => i.kind === kind && checked.has(i.key) && !unsupported(i)).map((i) => i.key);
 
-  const lastRun = useRef<{ pids: number[]; custom: number[] }>({ pids: [], custom: [] });
-  const run = (pids: number[], custom: number[]) => {
-    lastRun.current = { pids, custom };
-    void (async () => {
-      await call("start_live", { pids });
-      if (custom.length > 0) await call("start_custom_poll", { keys: custom });
-    })();
-    setRunning(true);
-  };
-  // The same values as before the link broke, also those of the car's own
-  // packs, which are not known again yet. Chart and recording go on.
-  useResumeLive("live", running, connected, () => run(lastRun.current.pids, lastRun.current.custom));
-
   const toggleRun = () => {
     if (runningRef.current) {
-      void call("stop_live");
-      setRunning(false);
+      void stopLive("live");
       return;
     }
     const pids = selected("pid");
@@ -467,7 +456,9 @@ function CarLivePage() {
     recorded.clear();
     readings.stats.clear();
     setCanExport(false);
-    run(pids, custom);
+    // One request can bring several values, each with a key of its own.
+    chosen.current = new Set([...pids, ...table.filter((i) => pids.includes(i.pid)).map((i) => i.key), ...custom]);
+    void startLive("live", pids, { custom });
   };
 
   const anyLimit = hasLimits(useLimits());

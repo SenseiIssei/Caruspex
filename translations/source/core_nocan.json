@@ -1,0 +1,17 @@
+[
+ {
+  "id": "c-nocan-1",
+  "de": "Toyota 4Runner, Modelljahre 2003 und 2004: Caruspex verbindet sich nur über die K-Leitung, nie über CAN. Laut der kalifornischen Behörde BAR kann schon ein Versuch über CAN die Stabilitätskontrolle (VSC) verstellen.",
+  "en": "Toyota 4Runner, model years 2003 and 2004: Caruspex only connects over the K-line, never over CAN. According to the California Bureau of Automotive Repair (BAR), even an attempt over CAN can upset the calibration of the stability control (VSC)."
+ },
+ {
+  "id": "c-nocan-2",
+  "de": "Dieser Adapter sucht das Protokoll selbst und würde dabei auch CAN versuchen. Dieses Auto darf nie über CAN gefragt werden, bitte einen anderen Adapter nehmen.",
+  "en": "This adapter searches the protocol by itself and would also try CAN. This car must never be asked over CAN, please use another adapter."
+ },
+ {
+  "id": "c-nocan-3",
+  "de": "Dieses Auto darf nie über CAN gefragt werden, J1939 läuft aber über CAN.",
+  "en": "This car must never be asked over CAN, but J1939 runs over CAN."
+ }
+]

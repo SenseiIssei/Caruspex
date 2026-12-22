@@ -1,13 +1,13 @@
 // Connecting: the attempt for the chosen way, and the state of the
 // connection from the backend events.
 import { useState, type RefObject } from "react";
-import { call, type ConnectHelp, type ConnectRoute, type VehicleGenerationInfo } from "../../api";
+import { call, type ConnectHelp, type ConnectRoute } from "../../api";
 import { t, translator } from "../../i18n";
 import { useBackendEvent } from "../../lib/hooks";
 import { navigate } from "../../shell/nav";
 import { garageStore, rememberedRoute } from "../../state/garage";
 import { applySettings, markConnecting, setProMode, settingsStore } from "../../state/session";
-import { ORDER_CAN_FIRST, ORDER_KLINE_FIRST, autoBle, canFdPossible, rememberMode, type ConnectLatest, type ConnectOverride } from "./shared";
+import { autoBle, canFdPossible, protocolOrderFor, rememberMode, type ConnectLatest, type ConnectOverride } from "./shared";
 
 const tr = translator("caruspex::ConnectPage");
 // Texts of the truck option (SAE J1939).
@@ -27,12 +27,6 @@ export function useConnection(latest: RefObject<ConnectLatest>) {
   const [error, setError] = useState<string | null>(null);
   // The checklist of the connection assistant for the last failed attempt.
   const [help, setHelp] = useState<ConnectHelp | null>(null);
-
-  // The protocol order to try first, from the vehicle choice or the settings.
-  const protocolOrder = (g: VehicleGenerationInfo | null): string => {
-    if (g?.protocolOrder) return g.protocolOrder;
-    return settingsStore.get().values.protocolOrder === "can" ? ORDER_CAN_FIRST : ORDER_KLINE_FIRST;
-  };
 
   // --- Connecting ----------------------------------------------------------------------------
 
@@ -55,8 +49,8 @@ export function useConnection(latest: RefObject<ConnectLatest>) {
     }
     if (s.connecting) return;
     setError(null);
-    const order = protocolOrder(s.generation);
     const values = settingsStore.get().values;
+    const order = protocolOrderFor(s, values.protocolOrder, garageStore.get().cars);
     // The J1939 bit rate when connecting to a truck, else left out.
     const truckRateArg = s.truck ? s.truckRate : undefined;
     // The way that worked last time, when it fits what is chosen now: the
