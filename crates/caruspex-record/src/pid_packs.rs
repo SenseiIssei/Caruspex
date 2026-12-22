@@ -352,7 +352,7 @@ pub fn packs_for_model(brand: &str, model: &str) -> Vec<&'static str> {
                 "ioniq" => model.contains("ioniq") && !model.contains(|c: char| c.is_ascii_digit()),
                 w => model.contains(w),
             };
-            brands.iter().any(|b| brand.contains(b)) && words.iter().any(|w| fits(w))
+            brands.iter().any(|b| brand.contains(b)) && words.iter().any(fits)
         })
         .map(|(id, _, _)| *id)
         .filter(|id| find_pack(id).is_some())
