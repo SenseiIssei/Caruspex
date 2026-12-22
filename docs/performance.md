@@ -65,7 +65,7 @@ machine, before and after a change.
 | `caruspex-protocols` `the_live_loop_does_not_grow` | heap grows less than 64 KiB over 3000 rounds | 0 |
 | `caruspex-protocols` `a_round_on_a_slow_line_costs_one_request_per_six_pids` | one request per round, the answer count on all but the first, under 150 ms per round at 38400 baud | 15 requests, 14 with the count, about 35 ms |
 | `caruspex-app` `the_live_loop_keeps_to_the_poll_interval_and_allocates_little` | 30 to 330 live values per second at the default 20 ms interval, under 45 allocations per live value (85 in 0.16, 37 with the event through a `Value`), at most one event for five values, heap growth under 256 KiB in 2 s | about 192 values per second in 32 events, 22 allocations per value |
-| `caruspex-app` `an_answer_reaches_the_sink_quickly` | median under 50 ms from the prompt to the event at 115200 baud, best of three runs (shared CI macOS runners reach 15 ms, once 50 ms) | under 1 ms |
+| `caruspex-app` `an_answer_reaches_the_sink_quickly` | median under 50 ms from the moment the driver got the prompt to the event at 115200 baud, best of three runs (until December 2026 from the moment the prompt was due, which counted the late wake-up of the simulated line on busy CI runners too) | under 1 ms |
 | `caruspex-record` `a_thirty_minute_recording_is_read_quickly` | `live_frames` reads 30 minutes of CAN 29 bit with headers (36 000 rounds, 144 006 events, 11 MB) in under 20 s in a debug build | about 1.3 s debug, 0.2 s release |
 | `caruspex-link` `count_hint.rs` | the answer count digit: learned, used, dropped when refused or when it loses answers, relearned every 32nd request | |
 
@@ -519,6 +519,31 @@ is work being done.
 - **Fewer threads.** Tauri starts its tokio runtime with one worker per core (16 here) for a few async
   commands that wait on `spawn_blocking`; the app now hands it a runtime with two (`use_small_runtime` in
   `lib.rs`).
+
+### Less work behind the scenes (22 December 2026)
+
+Measured in a debug build:
+
+| | Before | After |
+|---|---|---|
+| Performance page after 30 minutes in town, one call | 1.69 MB, every 700 ms | at most 58 KB |
+| First text of the worker in Spanish | 14.7 ms, 476 KiB kept | under 1 ms, 28 KiB kept |
+| English names at every start | 3.8 ms, 165 KiB kept | nothing |
+| Fault code lexicon for the page | 513 ms, 319 307 allocations | about 210 ms, 81 396 allocations |
+
+What changed:
+
+- **The performance page keeps only what it needs.** It sent every speed reading since the start to the
+  analysis every 700 ms, on the thread of the window, and never dropped one. Now the readings before the last
+  stop go (`lib/speedRuns.ts`), the best run is remembered on the page, nothing is sent when nothing new came,
+  and a hidden page asks every 5 s.
+- **One language instead of sixteen.** The first text of the worker in a third language unpacked the interface
+  texts of all of them and kept them; now one language is unpacked and a switch replaces it.
+- **The English names are built when they are needed**, on the first live value in a third language, not at every
+  start, and point into the tables instead of copying them.
+- **The fault code lexicon is written straight from its rows** instead of from one JSON map per line.
+- **A minimised window gives memory back** (`shrink_while_minimized` in `webview_win.rs`, WebView2's own
+  `MemoryUsageTargetLevel`). The page goes on running, so a recording misses nothing.
 
 ### Still open
 

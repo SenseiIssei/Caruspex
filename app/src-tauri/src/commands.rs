@@ -1303,7 +1303,7 @@ pub fn what_to_do(input: AdviceInputArg) -> Value {
 }
 
 #[tauri::command]
-pub async fn dtc_lexicon() -> Result<Value> {
+pub async fn dtc_lexicon() -> Result<Vec<knowledge::LexiconRow>> {
     Ok(knowledge::dtc_lexicon())
 }
 
