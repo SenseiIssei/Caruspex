@@ -627,7 +627,9 @@ pub fn obdb_pid(key: i32) -> Option<CustomPid> {
         .commands
         .partition_point(|c| c.first <= position)
         .checked_sub(1)?;
-    let Command { mask, at, first } = car.commands[command];
+    let Command {
+        mask, at, first, ..
+    } = car.commands[command];
     let pack = index
         .packs
         .get(repo.first_pack + mask.trailing_zeros() as usize)?;
