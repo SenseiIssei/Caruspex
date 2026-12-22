@@ -496,8 +496,8 @@ describe("x-ray layout", () => {
     expect(measured / 2).toBeGreaterThan(900);
     expect(motorcycles / 2).toBeGreaterThanOrEqual(35);
     expect(trucks / 2).toBeGreaterThanOrEqual(23);
-    // Over 5000 cars: more than the default five seconds on a busy runner.
-  }, 60_000);
+    // Over 5000 cars and 1500 motorcycles: more than the default five seconds on a busy runner.
+  }, 120_000);
 
   it("knows the kind and engine of every motorcycle of the catalog", () => {
     const data = catalog as unknown as { generations: GenRow[] };
@@ -513,6 +513,8 @@ describe("x-ray layout", () => {
     expect(motoSpec("Kawasaki", "Ninja 650").style).toBe("sport");
     expect(motoSpec("Harley-Davidson", "Sportster S")).toMatchObject({ style: "cruiser", drive: "belt" });
     expect(motoSpec("Ducati", "Scrambler").liquid).toBe(false);
+    expect(motoSpec("BMW", "K 1600")).toMatchObject({ style: "touring", engine: "six", drive: "shaft" });
+    expect(motoSpec("Honda", "CMX500 Rebel")).toMatchObject({ style: "cruiser", engine: "twin", drive: "chain" });
     // Bikes outside the table by their name, a kind picked in the view.
     expect(motoSpec("Honda", "Forza 350").style).toBe("scooter");
     expect(motoSpec("Yamaha", "MT-07", "touring")).toMatchObject({ style: "touring", engine: "twin", source: "chosen" });
