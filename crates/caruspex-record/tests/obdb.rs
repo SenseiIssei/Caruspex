@@ -1088,3 +1088,22 @@ fn extended_session_values_are_vag_engine_values_only() {
     let eq = TorqueEquation::new(&soot[0].equation);
     assert!(approx(eq.evaluate(&hex("00C4")).unwrap(), 1.96));
 }
+
+#[test]
+fn volvo_and_polestar_units_answer_on_the_id_obdb_names() {
+    // Two units have commands without an answer id at OBDb. Swapping the last
+    // two bytes, as for 18DAxxF1, gives an id nobody answers on.
+    let mut seen = 0;
+    for pack in obdb_packs() {
+        for pid in obdb_pack_pids(&pack.id) {
+            let expected = match pid.header.as_str() {
+                "1DD01630" => "1EC60E80",
+                "1DD01A01" => "1F402E80",
+                _ => continue,
+            };
+            assert_eq!(pid.response, expected, "{} {}", pack.repo, pid.request);
+            seen += 1;
+        }
+    }
+    assert!(seen >= 4, "{seen}");
+}
