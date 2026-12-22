@@ -28,6 +28,7 @@ import { warningTone } from "../lib/tone";
 import { identifyVin, type IdentifiedVehicle } from "../lib/vehicleIdentity";
 import { addCheck, findCar, garageStore, isoNow, latestOdometer, rememberConnection, serviceStatus, touchCar } from "./garage";
 import { limitStore } from "./liveLimits";
+import { linkClosed, linkOpened } from "./resumeLive";
 
 const MW = "caruspex::MainWindow";
 
@@ -397,6 +398,7 @@ export function startSession(): void {
   on("connected", ({ adapter, transport, protocol, rawCan, stnBuses, route, j1939, again }) => {
     const { newFaults } = session.get();
     if (!again) vinBefore = null;
+    linkOpened(!!again);
     session.set({
       ...resetVehicle(),
       // Back by itself: what came up on this drive still counts.
@@ -430,6 +432,7 @@ export function startSession(): void {
   on("closed", ({ lost }) => {
     const { newFaults, vin } = session.get();
     vinBefore = lost ? vin || vinBefore || "" : null;
+    linkClosed(!!lost);
     session.set({
       ...resetVehicle(),
       ...(lost ? { newFaults } : {}),

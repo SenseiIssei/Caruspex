@@ -9,6 +9,7 @@ import { translator } from "../../i18n";
 import { useAppEvent, useBackendEvent } from "../../lib/hooks";
 import { navigate } from "../../shell/nav";
 import { useLiveValues } from "../../state/liveView";
+import { useResumeLive } from "../../state/resumeLive";
 
 const tr = translator("caruspex::DashboardPage");
 
@@ -69,6 +70,11 @@ export function GaugeCard({ connected }: { connected: boolean }) {
   useBackendEvent("closed", () => {
     setRunning(false);
     setMenuOpen(false);
+  });
+
+  useResumeLive("gauges", running, connected, () => {
+    setRunning(true);
+    void call("start_live", { pids: shownPids });
   });
 
   const toggle = () => {
