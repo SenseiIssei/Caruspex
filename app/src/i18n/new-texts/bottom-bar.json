@@ -1,0 +1,117 @@
+[
+ {
+  "context": "caruspex::BottomBar",
+  "de": "Fehler",
+  "en": "Faults",
+  "tr": {
+   "es": "Averías",
+   "fr": "Défauts",
+   "pt": "Avarias",
+   "it": "Guasti",
+   "nl": "Fouten",
+   "pl": "Usterki",
+   "cs": "Závady",
+   "ru": "Ошибки",
+   "uk": "Помилки",
+   "tr": "Arızalar",
+   "ar": "الأعطال",
+   "zh": "故障",
+   "ja": "故障",
+   "ko": "고장",
+   "hi": "खराबी",
+   "id": "Gangguan"
+  }
+ },
+ {
+  "context": "caruspex::BottomBar",
+  "de": "Live",
+  "en": "Live",
+  "tr": {
+   "es": "En vivo",
+   "fr": "En direct",
+   "pt": "Ao vivo",
+   "it": "Live",
+   "nl": "Live",
+   "pl": "Na żywo",
+   "cs": "Živě",
+   "ru": "Онлайн",
+   "uk": "Наживо",
+   "tr": "Canlı",
+   "ar": "مباشر",
+   "zh": "实时",
+   "ja": "ライブ",
+   "ko": "실시간",
+   "hi": "लाइव",
+   "id": "Langsung"
+  }
+ },
+ {
+  "context": "caruspex::BottomBar",
+  "de": "Fahren",
+  "en": "Drive",
+  "tr": {
+   "es": "Conducir",
+   "fr": "Conduite",
+   "pt": "Conduzir",
+   "it": "Guida",
+   "nl": "Rijden",
+   "pl": "Jazda",
+   "cs": "Jízda",
+   "ru": "Поездка",
+   "uk": "Поїздка",
+   "tr": "Sürüş",
+   "ar": "القيادة",
+   "zh": "驾驶",
+   "ja": "運転",
+   "ko": "주행",
+   "hi": "ड्राइव",
+   "id": "Berkendara"
+  }
+ },
+ {
+  "context": "caruspex::BottomBar",
+  "de": "Mehr",
+  "en": "More",
+  "tr": {
+   "es": "Más",
+   "fr": "Plus",
+   "pt": "Mais",
+   "it": "Altro",
+   "nl": "Meer",
+   "pl": "Więcej",
+   "cs": "Více",
+   "ru": "Ещё",
+   "uk": "Ще",
+   "tr": "Daha fazla",
+   "ar": "المزيد",
+   "zh": "更多",
+   "ja": "その他",
+   "ko": "더보기",
+   "hi": "और",
+   "id": "Lainnya"
+  }
+ },
+ {
+  "context": "caruspex::BottomBar",
+  "de": "Hauptseiten",
+  "en": "Main pages",
+  "tr": {
+   "es": "Páginas principales",
+   "fr": "Pages principales",
+   "pt": "Páginas principais",
+   "it": "Pagine principali",
+   "nl": "Hoofdpagina's",
+   "pl": "Główne strony",
+   "cs": "Hlavní stránky",
+   "ru": "Основные страницы",
+   "uk": "Основні сторінки",
+   "tr": "Ana sayfalar",
+   "ar": "الصفحات الرئيسية",
+   "zh": "主要页面",
+   "ja": "主なページ",
+   "ko": "주요 페이지",
+   "hi": "मुख्य पृष्ठ",
+   "id": "Halaman utama"
+  }
+ }
+]

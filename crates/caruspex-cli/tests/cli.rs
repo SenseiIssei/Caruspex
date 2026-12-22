@@ -121,6 +121,16 @@ fn demo_freeze() {
 fn demo_info_and_clear() {
     check(&["info", "--demo"], "demo_info.txt");
     check(&["clear", "--demo"], "demo_clear.txt");
+    assert_eq!(run(&["clear", "--demo"]).code, 0);
+}
+
+#[test]
+fn clearing_that_fails_ends_with_code_4() {
+    // The recording has no answer to 04, and reading back still finds the
+    // two faults: a script must see that nothing was cleared.
+    let r = run(&["clear", "--replay", DEMO_REC]);
+    assert!(r.out.contains("Clearing failed."), "{}", r.out);
+    assert_eq!(r.code, 4);
 }
 
 #[test]
@@ -702,7 +712,7 @@ const ENET_NO_OBD_REC: &str = "tests/data/enet-no-obd.jsonl";
 
 #[test]
 fn obd_commands_on_a_car_without_obd_say_that_uds_is_the_way() {
-    for command in ["read", "live", "freeze", "ecus", "health", "clear"] {
+    for command in ["read", "live", "log", "freeze", "ecus", "health", "clear"] {
         let r = run(&[command, "--replay", ENET_NO_OBD_REC]);
         assert_eq!(r.code, 4, "{command}: {}{}", r.out, r.err);
         let text = format!("{}{}", r.out, r.err);
@@ -727,4 +737,67 @@ fn enet_takes_an_address_and_refuses_anything_else() {
     let r = run(&["enet", "not-an-address"]);
     assert_eq!(r.code, 1);
     assert!(r.out.contains("Not an IPv4 address"), "{}", r.out);
+}
+
+// ---------------------------------------------------------------------------
+// log: live values as CSV
+// ---------------------------------------------------------------------------
+
+#[test]
+fn log_writes_only_csv_to_the_standard_output() {
+    let r = run(&[
+        "log",
+        "--demo",
+        "--pids",
+        "0C,0D,05",
+        "--every",
+        "100",
+        "--seconds",
+        "1",
+    ]);
+    assert_eq!(r.code, 0, "{}", r.err);
+    let mut lines = r.out.lines();
+    assert_eq!(
+        lines.next(),
+        Some("time_s,utc,Engine speed (1/min),Vehicle speed (km/h),Coolant temperature (°C)")
+    );
+    let rows: Vec<Vec<&str>> = lines.map(|l| l.split(',').collect()).collect();
+    assert!((2..=10).contains(&rows.len()), "{} rows", rows.len());
+    let mut before = -1.0;
+    for row in &rows {
+        assert_eq!(row.len(), 5, "{row:?}");
+        let at: f64 = row[0].parse().unwrap();
+        assert!(at > before && at < 1.0, "{row:?}");
+        before = at;
+        assert!(row[1].ends_with('Z'), "{row:?}");
+        assert!(row[2..].iter().all(|v| v.parse::<f64>().is_ok()), "{row:?}");
+    }
+}
+
+#[test]
+fn log_writes_a_file_and_never_over_an_old_one() {
+    let path = std::env::temp_dir().join(format!("caruspex-cli-{}-log.csv", std::process::id()));
+    let _ = std::fs::remove_file(&path);
+    let name = path.to_str().unwrap();
+    let args = ["log", "--demo", "--every", "200", "--seconds", "1", name];
+    let r = run(&args);
+    assert_eq!(r.code, 0, "{}{}", r.out, r.err);
+    assert!(r.out.contains("Connection : "), "{}", r.out);
+    let text = std::fs::read_to_string(&path).unwrap();
+    let again = run(&args);
+    let kept = std::fs::read_to_string(&path).unwrap();
+    let _ = std::fs::remove_file(&path);
+    assert!(text.starts_with("time_s,utc,"), "{text}");
+    assert!(text.lines().count() >= 2 && text.ends_with('\n'), "{text}");
+    assert_eq!(again.code, 1);
+    assert!(again.out.contains("already exists"), "{}", again.out);
+    assert_eq!(kept, text);
+}
+
+#[test]
+fn log_refuses_what_is_no_live_value() {
+    let r = run(&["log", "--demo", "--pids", "0C,zz"]);
+    assert_eq!(r.code, 1);
+    assert_eq!(r.out, "");
+    assert!(r.err.contains("Not a mode 01 value: zz"), "{}", r.err);
 }

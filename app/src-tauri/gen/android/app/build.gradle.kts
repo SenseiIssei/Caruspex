@@ -7,6 +7,22 @@ plugins {
     id("rust")
 }
 
+// The version lives in one place only, the Cargo.toml of the workspace. The
+// Tauri CLI would hand it over in tauri.properties, but only when
+// tauri.conf.json repeats it.
+val appVersion: String = providers.fileContents(
+    rootProject.layout.projectDirectory.file("../../../../Cargo.toml")
+).asText.get().let { cargo ->
+    val section = cargo.substringAfter("[workspace.package]").substringBefore("\n[")
+    Regex("""(?m)^version = "(\d+\.\d+\.\d+)"""").find(section)?.groupValues?.get(1)
+        ?: error("No version under [workspace.package] in Cargo.toml")
+}
+
+// 0.29.0 becomes 29000, the numbering of the Tauri CLI. Android only installs
+// an update whose number is not lower.
+val appVersionCode: Int = appVersion.split(".").map(String::toInt)
+    .let { (major, minor, patch) -> major * 1_000_000 + minor * 1_000 + patch }
+
 val tauriProperties = Properties().apply {
     val propFile = file("tauri.properties")
     if (propFile.exists()) {
@@ -22,8 +38,8 @@ android {
         applicationId = "dev.senseiissei.caruspex"
         minSdk = 24
         targetSdk = 37
-        versionCode = tauriProperties.getProperty("tauri.android.versionCode", "1").toInt()
-        versionName = tauriProperties.getProperty("tauri.android.versionName", "1.0")
+        versionCode = tauriProperties.getProperty("tauri.android.versionCode")?.toInt() ?: appVersionCode
+        versionName = tauriProperties.getProperty("tauri.android.versionName") ?: appVersion
     }
     // The release key never lives in the repository: the CI writes the
     // keystore from a secret and passes the rest as variables (see

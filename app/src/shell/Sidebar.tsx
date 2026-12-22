@@ -1,12 +1,13 @@
 // The sidebar of MainWindow: entries with icon, text and an optional badge,
-// grouped into sections, the garage, adapter and settings below a divider.
+// grouped into sections that fold, the garage, adapter and settings below a divider.
 // Collapses to icons only.
-import { useEffect, useRef, type CSSProperties, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { Icon } from "../components/Icon";
 import { t } from "../i18n";
 import { ACCESS } from "../lib/access";
 import { useProMode, useSession } from "../state/session";
 import { navigate, useCurrentPage } from "./nav";
+import { navGroups, readFolded, toggleFolded } from "./navGroups";
 import { PAGES, type PageEntry } from "./pages";
 
 function Badge({ text, tone }: { text: string; tone: string }) {
@@ -70,20 +71,11 @@ export function Sidebar({ compact, menuOpen = false, onNavigate }: { compact: bo
     list.current?.querySelector(".nav-button.active")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }, [page]);
 
-  // Beginners see the everyday pages only. A section heading goes above the
-  // first entry of its section that is shown, so hiding the first one does
-  // not take the heading with it.
+  // Beginners see the everyday pages only.
   const pro = useProMode();
   const shown = (p: PageEntry) => pro || !p.pro;
-  const top: { entry: PageEntry; heading?: () => string }[] = [];
-  let section: (() => string) | undefined;
-  let printed: (() => string) | undefined;
-  for (const entry of PAGES.filter((p) => !p.bottom)) {
-    if (entry.section) section = entry.section;
-    if (!shown(entry)) continue;
-    top.push({ entry, heading: section !== printed ? section : undefined });
-    printed = section;
-  }
+  const groups = navGroups(PAGES, shown);
+  const [folded, setFolded] = useState(readFolded);
   const bottom = PAGES.filter((p) => p.bottom && shown(p));
 
   // Arrow keys walk the entries, Home and End jump to the first and last,
@@ -91,7 +83,7 @@ export function Sidebar({ compact, menuOpen = false, onNavigate }: { compact: bo
   const onKey = (e: KeyboardEvent<HTMLElement>) => {
     const keys = ["ArrowDown", "ArrowUp", "Home", "End"];
     if (!keys.includes(e.key)) return;
-    const buttons = Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>(".nav-button"));
+    const buttons = Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>(".nav-section, .nav-button")).filter((b) => b.offsetParent !== null);
     const at = buttons.indexOf(document.activeElement as HTMLButtonElement);
     if (at < 0 || buttons.length === 0) return;
     e.preventDefault();
@@ -110,12 +102,32 @@ export function Sidebar({ compact, menuOpen = false, onNavigate }: { compact: bo
       }}
     >
       <div className="sidebar-scroll" ref={list}>
-        {top.map(({ entry, heading }) => (
-          <div key={entry.id} className="nav-group">
-            {heading ? <div className="nav-section">{compact ? "" : heading()}</div> : null}
-            <NavEntry entry={entry} active={page === entry.id} compact={compact} badge={badgeFor(entry)} onNavigate={onNavigate} />
-          </div>
-        ))}
+        {groups.map(({ key, heading, entries }) => {
+          const closed = folded.includes(key);
+          // A badge does not disappear with its entry.
+          const hidden = closed ? entries.map((entry) => entry.id !== page && badgeFor(entry)).find(Boolean) : undefined;
+          return (
+            <div key={key} className={`nav-group${closed ? " closed" : ""}`}>
+              {heading ? (
+                <button type="button" className="nav-section" aria-expanded={!closed} onClick={() => setFolded((now) => toggleFolded(now, key))}>
+                  <span className="nav-section-text">{heading()}</span>
+                  {hidden ? <Badge {...hidden} /> : null}
+                  <Icon name="chevron-down" size={14} className="nav-section-arrow" />
+                </button>
+              ) : null}
+              {entries.map((entry) => (
+                <NavEntry
+                  key={entry.id}
+                  entry={entry}
+                  active={page === entry.id}
+                  compact={compact}
+                  badge={badgeFor(entry)}
+                  onNavigate={onNavigate}
+                />
+              ))}
+            </div>
+          );
+        })}
       </div>
       <div className="sidebar-divider" />
       <div className="sidebar-bottom">
