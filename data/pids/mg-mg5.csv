@@ -46,12 +46,10 @@ Battery error number,Batt error,22B047,A,0,255,,7E5,7ED,Fehlernummer der Batteri
 Odometer (vehicle control unit),Odo VCU,22E101,INT24(A:B:C),0,1000000,km,7E3,7EB,Kilometerstand (Fahrzeugsteuerung),km VCU
 # Source: OVMS mg_poll_vcu.cpp, vcuVehicleSpeedPid ((value - 20000) / 100)
 Vehicle speed,Speed,22BA00,(INT16(A:B)-20000)/100,0,200,km/h,7E3,7EB,Geschwindigkeit,Tempo
-# Source: OVMS mg_poll_vcu.cpp, vcuMotorSpeedPid and vcuMotorTorquePid (value - 0x7FFF)
-# The torque divided by 10 as in github.com/peternixon/MG-EV-OBD-PID at commit
-# 2f485fc (Apache 2.0). OVMS does not divide, but a ZS EV answered 8801 (OBDb),
-# which would be 2050 Nm.
+# Source: OVMS mg_poll_vcu.cpp, vcuMotorSpeedPid (value - 0x7FFF). The torque
+# (22 B401) is left out: OVMS reads newton metres, github.com/peternixon/MG-EV-OBD-PID
+# tenths of them, and no answer of a car settles it.
 Motor speed,Motor rpm,22B402,INT16(A:B)-32767,-16000,16000,1/min,7E3,7EB,Drehzahl des Elektromotors,E-Motor U/min
-Motor torque,Torque,22B401,(INT16(A:B)-32767)/10,-300,300,Nm,7E3,7EB,Drehmoment des Elektromotors,Drehmoment
 # Source: OVMS mg_poll_vcu.cpp, vcuMotorTempPid and vcuCoolantTempPid (byte - 40)
 Motor temperature,Motor T,22B405,A-40,-40,215,°C,7E3,7EB,Temperatur des Elektromotors,E-Motor °C
 Motor coolant temperature,Motor cool T,22B309,A-40,-40,215,°C,7E3,7EB,Kühlmitteltemperatur des Elektromotors,Kühlmittel
