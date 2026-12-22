@@ -86,6 +86,8 @@ pub struct UdsEcu {
     pub definition: EcuDefinition,
     /// Answered at all.
     pub present: bool,
+    /// Never asked, because the adapter refused the address; `note` says so.
+    pub refused_by_adapter: bool,
     /// Service 19 worked.
     pub dtcs_read: bool,
     pub info: UdsEcuInfo,
@@ -1152,6 +1154,7 @@ fn scan(
             };
             if let Err(error) = uds.select(def) {
                 ecu.note = error;
+                ecu.refused_by_adapter = true;
                 out.push(ecu);
                 continue;
             }

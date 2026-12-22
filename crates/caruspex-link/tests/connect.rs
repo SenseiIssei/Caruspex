@@ -458,6 +458,56 @@ fn a_failed_connect_leaves_a_trace_for_the_assistant() {
     assert!(trace.bus_error.is_empty());
 }
 
+/// An OBD-Diag AGV4000B v1.3 as issue 137 shows it: no ATSP and no ATS0,
+/// the first request makes it search the protocol itself.
+fn agv4000b(on_can: bool, sent: Log) -> impl Transport {
+    let rule = move |c: &str| {
+        sent.lock().unwrap().push(c.to_string());
+        let line = match c {
+            "ATZ" => "OBD-Diag AGV4000B v1.3",
+            "ATE0" | "ATL0" | "ATH0" | "ATST64" => "OK",
+            "ATDP" if on_can => "ISO 15765-4, CAN (11/500)",
+            "ATCRA" => "? WRONG HEXCHAR COUNT",
+            "0100" if on_can => "41 00 98 3B A0 11",
+            c if c.starts_with("AT") || c.starts_with("ST") => "? UNKNOWN COMMAND",
+            _ => "UNABLE TO CONNECT",
+        };
+        Some(answer(&[line]))
+    };
+    InterceptTransport::new(Box::new(SettingsTransport::default()), rule)
+}
+
+#[test]
+fn an_adapter_that_picks_the_protocol_itself_is_asked_what_it_picked() {
+    let _english = language(Language::English);
+    // K-line first: 0100 is answered while protocol 5 would be tried.
+    for order in ["54312678", "67891543", "5"] {
+        let elm = connect(agv4000b(true, Log::default()), order);
+        assert_eq!(elm.protocol_id(), '6', "{order}");
+        assert!(elm.is_can());
+        assert_eq!(elm.protocol_text(), "ISO 15765-4, CAN (11/500)");
+    }
+}
+
+#[test]
+fn an_adapter_that_picks_the_protocol_itself_searches_once() {
+    let _english = language(Language::English);
+    let sent = Log::default();
+    let mut elm = Elm327::new();
+    assert!(
+        elm.connect(Box::new(agv4000b(false, sent.clone())), "54312678")
+            .is_err()
+    );
+    let sent = sent.lock().unwrap();
+    let count = |command: &str| sent.iter().filter(|c| *c == command).count();
+    // Two tries, and the services on UDS too, since CAN is in the order.
+    assert_eq!(count("0100"), 2);
+    assert_eq!(count("22F400"), 2);
+    // Without ATSP there is no CAN to listen to.
+    assert_eq!(count("ATMA"), 0);
+    assert_eq!(elm.connect_trace().protocols_tried, "54312678");
+}
+
 #[test]
 fn wrapping_the_transport_keeps_the_session() {
     let mut elm = connect(FaultTransport::default(), "6");
