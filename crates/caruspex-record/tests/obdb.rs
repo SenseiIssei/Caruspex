@@ -493,7 +493,10 @@ fn wrong_scalings_of_obdb_are_corrected() {
     let mut modules = 0;
     for pack in obdb_packs().iter().filter(|p| p.repo.starts_with("MG-")) {
         for p in obdb_pack_pids(&pack.id) {
-            if p.response == "7ED" && p.unit == "V" && p.equation.contains("/2000+1") {
+            if p.response == "7ED"
+                && p.unit == "V"
+                && (p.equation.contains("/2000+1") || p.equation.contains("*0.0005+1"))
+            {
                 let raw = TorqueEquation::new(&p.equation).evaluate(&[0xFF, 0xFE, 0xFF, 0xFE]);
                 assert!(p.no_value.covers(raw.unwrap()), "{} {}", pack.id, p.name);
                 modules += 1;
