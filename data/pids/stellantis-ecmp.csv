@@ -1,0 +1,45 @@
+# Electric cars on the e-CMP platform of Stellantis: battery management (6B4,
+# answers on 694), vehicle control (6A2, answers on 682), motor control (6A6,
+# answers on 686) and charger (590, answers on 58F). Pack voltage, current,
+# battery health and the cells come with the OBDb pack of the car.
+#
+# Sources:
+#   Esco EV OBD Scanner car files by Esa Pelttari,
+#            github.com/EsaHub/EscoEvObdScanner,
+#            EscoEvObdScanner/cars/stellantis-ecmp.json at commit 722f12c203
+#            (CC BY 4.0, creativecommons.org/licenses/by/4.0); changed:
+#            written as Torque equations, only the values listed here
+# Every value here is "confirmed" in the source, measured on one Opel Mokka-e
+# of 2023. The other cars share the platform; nobody proved the values there.
+# Not listed: states given as a number (gear, brake, charging). Not tested on
+# a car by us.
+#
+#@ id: stellantis-ecmp
+#@ title_de: Opel Mokka-e und Corsa-e, Peugeot e-208 und e-2008, Citroën ë-C4, DS 3 E-Tense
+#@ title_en: Opel Mokka-e and Corsa-e, Peugeot e-208 and e-2008, Citroën ë-C4, DS 3 E-Tense
+#@ category: hybrid
+#@ match: Opel|Mokka|2020-2030
+#@ match: Opel|Corsa|2019-2030
+#@ match: Peugeot|208|2019-2030
+#@ match: Peugeot|2008|2019-2030
+#@ match: Citroën|C4|2020-2030
+#@ match: Citroën|C4 X|2022-2030
+#@ match: DS|DS 3 Crossback|2019-2030
+Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header,Response,Name DE,ShortName DE
+# Source: Esco stellantis-ecmp.json, BMS 0xD42E, 0xD433 and 0xD442
+"Energy into the battery, lifetime",Energy in,22D42E,INT32(A:B:C:D)/16,0,500000,kWh,6B4,694,"In die Batterie geladene Energie, gesamt",Energie rein
+"Energy out of the battery, lifetime",Energy out,22D42E,INT32(E:F:G:H)/16,0,500000,kWh,6B4,694,"Aus der Batterie entnommene Energie, gesamt",Energie raus
+High voltage after the contactors,HV bus V,22D433,INT16(A:B)/16,0,500,V,6B4,694,Hochvoltspannung hinter den Schützen,HV Bus
+# Repeat: 1-54 step 1
+Battery temperature sensor {n},Batt T{n},22D442,[0]-40,-40,80,°C,6B4,694,Akkutemperatur Fühler {n},Fühler {n}
+# Source: Esco stellantis-ecmp.json, VCU 0xD8EB, 0xD8F0, 0xD8F1 and 0xD8CF
+State of charge (vehicle control unit),SOC VCU,22D8EB,INT16(A:B)/10,0,100,%,6A2,682,Ladestand (Fahrzeugsteuerung),Ladest. VCU
+Battery temperature maximum,Batt T max,22D8F0,SIGNED(A),-40,80,°C,6A2,682,Akkutemperatur höchste,Temp. max
+Battery temperature minimum,Batt T min,22D8F1,SIGNED(A),-40,80,°C,6A2,682,Akkutemperatur niedrigste,Temp. min
+Motor speed,Motor rpm,22D8CF,SIGNED16(INT16(A:B)),-15000,15000,rpm,6A2,682,Drehzahl des Elektromotors,E-Motor U/min
+# Source: Esco stellantis-ecmp.json, MCU 0xDC06
+High voltage at the motor control unit,HV motor,22DC06,INT16(A:B)/32,0,500,V,6A6,686,Hochvoltspannung am Motorsteuergerät,HV Motor
+# Source: Esco stellantis-ecmp.json, charger 0xD49C, 0xD822 and 0xD824
+Odometer (charger),Odo charger,22D49C,INT32(A:B:C:D),0,1000000,km,590,58F,Kilometerstand (Ladegerät),km Lader
+12 V voltage at the charger,12V charger,22D822,INT16(A:B)/100,6,18,V,590,58F,12-V-Spannung am Ladegerät,12 V Lader
+High voltage at the charger,HV charger,22D824,INT16(A:B),0,500,V,590,58F,Hochvoltspannung am Ladegerät,HV Lader

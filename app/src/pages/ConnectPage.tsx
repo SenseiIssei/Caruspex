@@ -3,12 +3,14 @@
 // connection from the backend events, like the Qt page did with the
 // Worker signals MainWindow connected to it, and writes the log lines
 // MainWindow wrote before each attempt.
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { TermStrip } from "../components/Term";
 import { Button, Card, Page, PageHeader, Spinner, cx } from "../components/ui";
 import { t, translator } from "../i18n";
+import { usePhoneLayout } from "../lib/platform";
 import { openSetup } from "../state/setup";
 import { AdapterOptions } from "./connect/AdapterOptions";
+import { FindAdapters } from "./connect/FindAdapters";
 import { ConnectChecklist } from "./connect/parts";
 import type { ConnectLatest } from "./connect/shared";
 import { StepsCard } from "./connect/StepsCard";
@@ -52,6 +54,39 @@ export default function ConnectPage() {
 
   const stateText = cancelling ? tr("Wird abgebrochen ...") : connecting ? tr("Verbinde ...") : connected ? tr("Verbunden") : tr("Nicht verbunden");
 
+  // A phone shows the button in a bar at the bottom of the screen, always in
+  // reach of the thumb; the card with everything else is longer than the
+  // screen. An answer the bar has no room for comes into view.
+  const phone = usePhoneLayout();
+  const errorBox = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (phone && error !== null) errorBox.current?.scrollIntoView({ block: "nearest" });
+  }, [phone, error]);
+
+  const action = (
+    <>
+      {connecting ? (
+        <Button icon="x" className="connect-button" disabled={cancelling} onClick={cancelConnect}>
+          {tr("Abbrechen")}
+        </Button>
+      ) : (
+        <Button
+          variant={connected ? "danger" : "primary"}
+          icon={connected ? "unplug" : "plug"}
+          className={cx("connect-button", !connected && "pulse")}
+          onClick={() => startConnect()}
+        >
+          {connected ? tr("Trennen") : mode === "bmw" ? tbmw("Zur BMW-Seite") : tr("Verbinden")}
+        </Button>
+      )}
+
+      <div className="connect-state">
+        {connecting ? <Spinner size={16} /> : null}
+        <span className={cx("connect-state-label", stateTone)}>{stateText}</span>
+      </div>
+    </>
+  );
+
   return (
     <Page className="connect-page">
       <PageHeader
@@ -71,7 +106,9 @@ export default function ConnectPage() {
       <TermStrip ids={["obd", "elm327", "kkl", "can", "vin"]} />
 
       <div className="connect-columns">
-        <StepsCard socketHint={vehicle.socketHint} truck={truck} motoSteps={vehicle.motoSteps} />
+        <StepsCard socketHint={vehicle.socketHint} truck={truck} motoSteps={vehicle.motoSteps}>
+          {phone ? null : <FindAdapters adapter={adapter} bt={bt} startConnect={startConnect} disabled={connecting || connected} />}
+        </StepsCard>
 
         <Card className="connect-adapter" title={tr("Adapter")}>
           <AdapterOptions adapter={adapter} bt={bt} startConnect={startConnect} />
@@ -80,31 +117,16 @@ export default function ConnectPage() {
 
           <VehiclePicker vehicle={vehicle} mode={mode} setMode={setMode} />
 
-          <hr className="divider" />
-
-          {connecting ? (
-            <Button icon="x" className="connect-button" disabled={cancelling} onClick={cancelConnect}>
-              {tr("Abbrechen")}
-            </Button>
-          ) : (
-            <Button
-              variant={connected ? "danger" : "primary"}
-              icon={connected ? "unplug" : "plug"}
-              className={cx("connect-button", !connected && "pulse")}
-              onClick={() => startConnect()}
-            >
-              {connected ? tr("Trennen") : mode === "bmw" ? tbmw("Zur BMW-Seite") : tr("Verbinden")}
-            </Button>
+          {phone ? null : (
+            <>
+              <hr className="divider" />
+              {action}
+            </>
           )}
-
-          <div className="connect-state">
-            {connecting ? <Spinner size={16} /> : null}
-            <span className={cx("connect-state-label", stateTone)}>{stateText}</span>
-          </div>
           {details ? <div className="hint wrap selectable connect-details">{details}</div> : null}
 
           {error !== null ? (
-            <div className="connect-error fade-in" role="alert">
+            <div className="connect-error fade-in" role="alert" ref={errorBox}>
               <div className="connect-error-head">{lost ? tr("Die Verbindung ist abgerissen") : tr("Das hat nicht geklappt")}</div>
               <div className="wrap selectable">{error}</div>
               {help || lost ? null : (
@@ -121,6 +143,7 @@ export default function ConnectPage() {
           {error !== null && help ? <ConnectChecklist help={help} /> : null}
         </Card>
       </div>
+      {phone ? <div className="connect-bar">{action}</div> : null}
     </Page>
   );
 }

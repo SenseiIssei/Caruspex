@@ -74,6 +74,7 @@ forced per run with `--language fr` and so on. How translations are made and che
 - For every generation: which diagnostic connector, where it sits, which protocol, and whether OBD-II, a KKL cable or only the maker's own tools will work.
 - A VIN checker for any VIN: manufacturer, country, model year, check digit, model code.
 - A garage that recognises every car by its VIN and keeps the history of its checks and odometer readings.
+- Scans of all control units kept per car, with a comparison of two of them: new and gone fault codes, other software, another unit.
 
 ![Vehicles](docs/screenshot-vehicles.png)
 
@@ -471,6 +472,7 @@ target/release/caruspex_cli read --tcp 127.0.0.1:35000
 | `probe` | Adapter test: what the ELM327 really is, which commands it knows, round trip times |
 | `uds` | UDS on CAN: identification and fault memory of every control unit (`--ids A,B,...` for your own addresses) |
 | `custom` | Maker and custom values of a built-in pack (`--pack NAME`) or a Torque CSV (`--csv FILE`), once |
+| `log` | Live values as CSV, line by line into a file or to the standard output (`--pids 0C,0D`, `--every MS`, `--seconds N`), with the same small memory after a minute and after a day |
 | `live`, `info`, `clear`, `ecus`, `ports`, `kklcheck` | Live values, VIN and first freeze frame, clearing, all per control unit, serial ports, KKL cable self-test |
 | `enet`, `interfaces` | Looks for BMW and Mini cars and DoIP cars on the network; lists the CAN interfaces of this computer (J2534 drivers, SocketCAN) |
 | `version`, `help` | Version of the program, the full list of commands and options |

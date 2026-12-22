@@ -33,3 +33,5 @@ Setelah tersambung, Caruspex membaca VIN dan memberi tahu mobil apa itu. Tempat 
 ## 5. Garasi dan laporan
 
 Setiap mobil dikenali dari VIN-nya dan mendapat entri sendiri di garasi, dengan riwayat pemeriksaan dan catatan odometernya. Laporan inspeksi bisa disimpan sebagai PDF untuk bengkel.
+
+Garasi juga menyimpan pemindaian semua unit kontrol dan menunjukkan apa yang berubah di antara dua pemindaian: kode kerusakan baru dan yang hilang, perangkat lunak lain, unit lain. Berguna sebelum dan sesudah ke bengkel.

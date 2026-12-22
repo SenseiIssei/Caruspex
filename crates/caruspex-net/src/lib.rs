@@ -32,7 +32,10 @@ pub use can_bus::{
     open_j2534_fd, open_j2534_kline, open_vendor_can, probe_slcan, set_j2534_bridge,
     socket_can_interfaces, vendor_channels_in,
 };
-pub use can_signals::{CanSignal, decode_can_signal, parse_can_signal, parse_monitor_request};
+pub use can_signals::{
+    CanCondition, CanSignal, decode_can_signal, parse_can_signal, parse_can_signals,
+    parse_monitor_request,
+};
 pub use elm_can::ElmCanLink;
 pub use enet::{
     DiagAnswer, DiagLink, DoipSession, EnetElm, Flavor, HsfzSession, NetStream, NetworkCar,
