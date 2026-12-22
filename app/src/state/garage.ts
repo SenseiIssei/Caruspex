@@ -116,6 +116,7 @@ function addSession(stored: GarageCar[], session: GarageCar[]): GarageCar[] {
     joined.trips = [...before.trips, ...now.trips];
     joined.fuel = [...before.fuel, ...now.fuel];
     joined.services = [...before.services, ...now.services.filter((s) => !before.services.some((b) => b.title === s.title))];
+    if (before.scans && now.scans) joined.scans = joinScans(before.scans, now.scans);
     cars[i] = joined;
   }
   return cars;
