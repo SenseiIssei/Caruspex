@@ -108,16 +108,17 @@ export async function identifyVin(vinText: string): Promise<IdentifiedVehicle> {
       if (match.confidence < 60) out.subtitle += ` · ${t(V, "vermutet")}`;
       return out;
     }
-    // A maker code of several brands with the same codes (GM) gives the
-    // family, so that the fault texts are still the maker's.
-    const brand = match?.brand || info?.brand || info?.codeBrand || "";
-    if (brand) {
+    const brand = match?.brand || info?.brand || "";
+    // A code shared by sister brands (VF7: Citroën or DS) names them all; the
+    // brand itself stays open.
+    const title = brand || (info?.brandCandidates ?? []).join(" / ");
+    if (title) {
       const year = match && match.year > 0 ? match.year : (info?.modelYear ?? 0);
       const parts: string[] = [];
       if (year > 0) parts.push(t(V, "Baujahr etwa %1", year));
       if (info?.country) parts.push(info.country);
       parts.push(t(V, "Modell nicht eindeutig"));
-      return { ...v, known: true, brand, title: brand, year, subtitle: parts.join(" · ") };
+      return { ...v, known: true, brand, title, year, subtitle: parts.join(" · ") };
     }
   } catch {
     // Lookups unavailable: fall through to "unknown".
