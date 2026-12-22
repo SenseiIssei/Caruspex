@@ -258,20 +258,13 @@ Size of the fourth import: the command line program grows by 240 KB (10,016,256 
 
 ## Live values
 
-OBDb gives 185,645 values for 643 cars, the packs of `data/pids` 546 more (9 of them only for the demo car) and those of opendbc 145 (listening only). What was decided on 2026-12-11, none of it tried on a car:
+OBDb gives 185,731 values for 643 cars, the packs of `data/pids` 547 more (9 of them only for the demo car) and those of opendbc 145 (listening only). What was decided on 2026-12-11, none of it tried on a car:
 
 - **Asked at the broadcast address**: OBDb reads most values of MG at 7DF and names the unit whose answer counts, for example 7ED. Caruspex asks the same way: the request goes to 7DF, only the named unit's answer is taken, and the flow control of a long answer goes to that unit (answer id minus 8, as ISO 15765-4 sets it for 7E8 to 7EF). Checked with the answers OBDb recorded on an MG4, where two units answer the same request. No source shows that the units of the MG4 also answer at their own address, so it is not tried.
 - **Battery current of Jaguar and Land Rover** (7E4, 22490C): OBDb reads it as a signed number. Its own 14 recorded answers of the I-PACE refute that, and OVMS counts from 0x8000: (value - 32768) / 40 A. The I-PACE is corrected. E-PACE, F-PACE, Defender, Discovery, Evoque and Velar have the same line in OBDb but no recorded answer, so the value is left out there until one shows which formula is right.
 - **First battery module of the MG5** (22B001): OBDb looks for it at the charge control (7EC), where every other MG gives the charge current. It is left out there and read from the battery management (7ED), as OVMS does.
 - **Maxus eDeliver 3**: the NCM battery of 2020 and 2021 and the LFP battery since 2022 use different identifiers, so there are two packs by model year.
 - **Alarm at MG**: the OVMS manual (vehicle_mgev/docs/index.rst) names two cases. On the ZS EV for the UK and Europe the horn can go off when the body control unit (740) is polled. On MG4 and MG5 it can go off when the car is polled at all while it is locked and charging. So every MG gets one notice per connection (unlock it, ignition on, do not read it while it is locked and charging), and nothing asks 740 by itself: the unit is marked in the `alarm` column of `data/ecus/mg.csv`, every scan leaves it out and names it, the report too, and the values of OBDb that ask it (also the one at 7DF that takes only its answer) run only when they are picked. Our own packs ask nothing at 740. When the VIN cannot be read and nobody picks MG, Caruspex cannot know the car and the search over all usual addresses asks 740 as well.
-- **Formulas and units corrected on 2026-12-22**, all read again in the sources and in the answers OBDb recorded:
-  - Audi e-tron GT and RS e-tron: the cell voltage at 17FC007B ended at 15.997 V for every answer. It is value / 10000, as the same set has it at 7E5. For the A3 e-tron and the Q5 no second source says which scale is right, so it is left out there.
-  - Highest energy content of the battery at 710 (22 2AB2) in kWh instead of W on eleven cars of the Volkswagen group.
-  - Chrysler, Dodge, Jeep and Ram: four temperatures of the engine control had the unit %, or °F without the 32 degrees between the scales. Two of them are right for the Ram 2500, where recorded answers show the formula; everything else is left out until a car shows it. "Max RPM reached" (22 2005) had the unit °C and is left out.
-  - MG: FFFF, FFFE and 0FFE mean "no value" and are not shown as 1000 V, 10 V or 87 °C any more. Nine values of the MG3 hybrid are left out, because it answers them in another way than the electric cars. The motor torque (22 B401) is left out too: a recorded answer of a ZS EV would be 2,050 Nm.
-  - Volvo and Polestar: units whose answer id OBDb names only at some of their commands use it for all of them.
-  - Packs that have units with 11 and with 29 bit addresses (Renault, for example) are read in one round. The units of the width the car speaks are asked first.
 - **Left out**: the Maxus eUniq 5 and 6 (not in the vehicle catalog), values whose scale or unit OVMS itself does not know (named in the head of each file), and everything that can only be heard on the car's own buses.
 
 ## Control unit addresses

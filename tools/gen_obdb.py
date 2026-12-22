@@ -419,156 +419,6 @@ CORRECTIONS[("Nissan-ARIYA", "ARIYA_CELL_NUMBER_78")] = {
     "name": "Cell 79 flag",
 }
 
-# Cell voltage of the traction battery at 17FC007B, 22 1E33 and 1E34. OBDb
-# writes value * 2441 / 10000 V here, so every real cell ends at the limit of
-# 15.997 V. The same signal set reads the same identifiers at 7E5 as value /
-# 10000, and etron-gt-obd-reference (CC BY 4.0, commit 42d95bb) checked that
-# on an e-tron GT of 2022, whose battery management sends the same data at
-# both addresses. The RS e-tron is the same car. For the A3 e-tron and the Q5
-# the set at 7E5 says value / 1000 and no second source does, so the value at
-# 17FC007B is left out there.
-for _repo, _p, _known in (("Audi-e-tron-GT", "ETRONGT", True), ("Audi-RS-e-tron", "RSET", True),
-                          ("Audi-A3-e-tron", "A3E", False), ("Audi-Q5", "Q5", False)):
-    for _end in ("MAX", "MIN"):
-        CORRECTIONS[(_repo, f"{_p}_HVBAT_CELL_V_{_end}_V2")] = {
-            "was": {"len": 16, "max": 15.997, "mul": 2441, "div": 10000, "unit": "volts"},
-            "now": {"len": 16, "max": 6.5535, "div": 10000, "unit": "volts"} if _known else None,
-        }
-
-# Highest energy content of the traction battery at 710, 22 2AB2: value * 50
-# in Wh. These models have the unit W in OBDb; nine others have the same
-# formula in kWh, and that is what is shown here too.
-for _repo, _id in (("Audi-Q8-e-tron", "Q8_E_TRON_HVBAT_E_MAX"), ("Audi-RS-e-tron", "RSET_HVBAT_E_MAX"),
-                   ("Audi-e-tron", "ETRON_HVBAT_E_MAX"), ("Audi-e-tron-GT", "ETRONGT_HVBAT_E_MAX"),
-                   ("Cupra-Formentor", "FORMENTOR_HVBAT_CAP"), ("Cupra-Leon", "LEON_HVBAT_CAP"),
-                   ("Cupra-Terramar", "TERRAMAR_HVBAT_CAP"), ("Porsche-Macan-Electric", "MACANEV_HVBAT_CAP"),
-                   ("Porsche-Taycan", "TAYCAN_HVBAT_E_MAX"), ("Seat-Leon", "LEON_HVBAT_CAP"),
-                   ("Volkswagen-T-Roc", "TROC_HVBAT_CAP")):
-    CORRECTIONS[(_repo, _id)] = {
-        "was": {"len": 16, "max": 3276750, "mul": 50, "unit": "watts"},
-        "now": {"len": 16, "max": 3276.75, "mul": 50, "div": 1000, "unit": "kilowattHours"},
-    }
-
-# "Max RPM reached" at 18DA10F1, 22 2005, is one signed byte * 40 in C. A
-# temperature it is not, and no source says that the number is an engine speed.
-for _repo, _p in (("Dodge-Charger", "CHARGER"), ("FIAT-500", "500"), ("FIAT-500X", "500X"),
-                  ("FIAT-Bravo", "BRAVO"), ("FIAT-Fastback", "FASTBACK"), ("FIAT-Panda", "PANDA"),
-                  ("FIAT-Qubo", "QUBO"), ("Jeep-Cherokee", "CHEROKEE"), ("Jeep-Compass", "COMPASS"),
-                  ("Jeep-Renegade", "RENEGADE"), ("Ram-1500", "1500"), ("Ram-2500", "RAM2500"),
-                  ("Ram-3500", "RAM3500"), ("Ram-ProMaster-Cargo-Van", "PROMASTER")):
-    CORRECTIONS[(_repo, f"{_p}_MAX_RPM_REACHED")] = {
-        "was": {"len": 8, "max": 5080, "min": -5120, "mul": 40, "sign": True, "unit": "celsius"},
-        "now": None,
-    }
-
-# Four temperatures of the engine control unit (7E0) of Chrysler. OBDb has the
-# exhaust gas recirculation (22 A0DC) and the diesel exhaust fluid (22 A004) in
-# %, and the gearbox sump (22 A0A3) in F without the 32 degrees between the two
-# scales. Its recorded answers of a Ram 2500 of 2014 and 2016 show the first
-# and the third: FA00 and 4B00 at A0DC are 500 and 150 C divided by 128, and
-# 900 and 270 % as written. The answers at A004 and A0A4 (torque converter) are
-# all zero, and the other models have none, so nothing is shown there.
-CORRECTIONS[("Ram-2500", "RAM2500_EGR_T")] = {
-    "was": {"bix": 16, "len": 16, "max": 921, "mul": 9, "div": 640, "unit": "percent"},
-    "now": {"bix": 16, "len": 16, "max": 511.9921875, "div": 128, "unit": "celsius"},
-}
-CORRECTIONS[("Ram-2500", "RAM2500_TRANS_SUMP_T")] = {
-    "was": {"len": 16, "max": 921, "mul": 9, "div": 640, "unit": "fahrenheit"},
-    "now": {"len": 16, "max": 953.6, "min": 32, "mul": 9, "div": 640, "add": 32, "unit": "fahrenheit"},
-}
-for _key in (
-    ("Chrysler-200", "200_TRANS_SUMP_T"), ("Chrysler-300", "300_TRANS_SUMP_T"),
-    ("Dodge-Caliber", "CALIBER_TRANS_SUMP_T"), ("Dodge-Dakota", "DAKOTA_TRANS_SUMP_T"),
-    ("Dodge-Grand-Caravan", "CARAVAN_TRANS_SUMP_T"), ("Dodge-Journey", "JOURNEY_TRANS_SUMP_T"),
-    ("Jeep-Compass", "COMPASS_TRANS_SUMP_T"), ("Jeep-Gladiator", "GLADIATOR_TRANS_SUMP_T"),
-    ("Jeep-Grand-Cherokee", "GRANDCHEROKEE_TRANS_SUMP_T"),
-    ("Jeep-Patriot", "PATRIOT_TRANS_SUMP_T"), ("Jeep-Wrangler", "WRANGLER_TRANS_SUMP_T"),
-    ("Ram-1500", "1500_TRANS_SUMP_T"), ("Ram-1500-Classic", "RAMC_TRANS_SUMP_T"),
-    ("Ram-3500", "RAM3500_TRANS_SUMP_T"),
-):
-    CORRECTIONS[_key] = {
-        "was": {"len": 16, "max": 921, "mul": 9, "div": 640, "unit": "fahrenheit"},
-        "now": None,
-    }
-for _key in (
-    ("Chrysler-200", "200_TRANS_TQ_CONV_T"), ("Chrysler-300", "300_TRANS_TQ_CONV_T"),
-    ("Dodge-Caliber", "CALIBER_TRANS_TQ_CONV_T"), ("Dodge-Dakota", "DAKOTA_TRANS_TQ_CONV_T"),
-    ("Dodge-Grand-Caravan", "CARAVAN_TRANS_TQ_CONV_T"),
-    ("Dodge-Journey", "JOURNEY_TRANS_TQ_CONV_T"), ("Jeep-Compass", "COMPASS_TRANS_TQ_CONV_T"),
-    ("Jeep-Gladiator", "GLADIATOR_TRANS_TQ_CONV_T"),
-    ("Jeep-Grand-Cherokee", "GRANDCHEROKEE_TRANS_TQ_CONV_T"),
-    ("Jeep-Patriot", "PATRIOT_TRANS_TQ_CONV_T"), ("Jeep-Wrangler", "WRANGLER_TRANS_TQ_CONV_T"),
-    ("Ram-1500", "1500_TRANS_TQ_CONV_T"), ("Ram-1500-Classic", "RAMC_TRANS_TQ_CONV_T"),
-    ("Ram-2500", "RAM2500_TRANS_TQ_CONV_T"), ("Ram-3500", "RAM3500_TRANS_TQ_CONV_T"),
-):
-    CORRECTIONS[_key] = {
-        "was": {"len": 16, "max": 1843, "mul": 9, "div": 320, "unit": "fahrenheit"},
-        "now": None,
-    }
-for _key in (
-    ("Chrysler-200", "200_EGR_T"), ("Chrysler-300", "300_EGR_T"),
-    ("Dodge-Caliber", "CALIBER_EGR_T"), ("Dodge-Dakota", "DAKOTA_EGR_T"),
-    ("Dodge-Grand-Caravan", "CARAVAN_EGR_T"), ("Dodge-Journey", "JOURNEY_EGR_T"),
-    ("Jeep-Compass", "COMPASS_EGR_T"), ("Jeep-Gladiator", "GLADIATOR_EGR_T"),
-    ("Jeep-Grand-Cherokee", "GRANDCHEROKEE_EGR_T"), ("Jeep-Patriot", "PATRIOT_EGR_T"),
-    ("Jeep-Wrangler", "WRANGLER_EGR_T"), ("Ram-3500", "RAM3500_EGR_T"),
-):
-    CORRECTIONS[_key] = {
-        "was": {"bix": 16, "len": 16, "max": 921, "mul": 9, "div": 640, "unit": "percent"},
-        "now": None,
-    }
-for _key in (
-    ("Jeep-Gladiator", "GLADIATOR_DEF_T"), ("Jeep-Grand-Cherokee", "GRANDCHEROKEE_DEF_T"),
-    ("Jeep-Wrangler", "WRANGLER_DEF_T"), ("Ram-2500", "RAM2500_DEF_T"),
-    ("Ram-3500", "RAM3500_DEF_T"),
-):
-    CORRECTIONS[_key] = {
-        "was": {"bix": 24, "len": 8, "max": 127, "min": -128, "sign": True, "unit": "percent"},
-        "now": None,
-    }
-# The MG3 hybrid answers nine requests of the battery management (7ED) in
-# another way than the electric cars whose lines OBDb gave it: 22 B001 with two
-# bytes instead of six, B043 and B045 with one instead of two, and B048, B056
-# and B061 with numbers of the same range as B110 to B115 (81E2 to 9A06), which
-# would be 100 % health and 25 to 37 C for every one of them. No source says
-# what they are.
-CORRECTIONS[("MG-MG3", "MG3_HVBAT_CMU01_MINVOLT_V2")] = {
-    "was": {"len": 16, "max": 10, "div": 2000, "add": 1, "unit": "volts"},
-    "now": None,
-}
-CORRECTIONS[("MG-MG3", "MG3_HVBAT_CMU01_MAXVOLT_V2")] = {
-    "was": {"bix": 16, "len": 16, "max": 10, "div": 2000, "add": 1, "unit": "volts"},
-    "now": None,
-}
-CORRECTIONS[("MG-MG3", "MG3_HVBAT_CMU01_MINTEMP_V2")] = {
-    "was": {"bix": 32, "len": 8, "max": 87.5, "div": 2, "add": -40, "unit": "celsius"},
-    "now": None,
-}
-CORRECTIONS[("MG-MG3", "MG3_HVBAT_CMU01_MAXTEMP_V2")] = {
-    "was": {"bix": 40, "len": 8, "max": 87.5, "div": 2, "add": -40, "unit": "celsius"},
-    "now": None,
-}
-CORRECTIONS[("MG-MG3", "MG3_HVBAT_CURRENT")] = {
-    "was": {"len": 16, "max": 250, "div": 40, "add": -1000, "unit": "amps"},
-    "now": None,
-}
-CORRECTIONS[("MG-MG3", "MG3_HVBAT_RESISTANCE")] = {
-    "was": {"len": 16, "max": 32767.5, "div": 2, "unit": "scalar"},
-    "now": None,
-}
-CORRECTIONS[("MG-MG3", "MG3_HVBAT_CHARGING")] = {
-    "was": {"bix": 7, "len": 1, "max": 1, "unit": "yesno"},
-    "now": None,
-}
-CORRECTIONS[("MG-MG3", "MG3_HVBAT_TEMP")] = {
-    "was": {"len": 8, "max": 87.5, "div": 2, "add": -40, "unit": "celsius"},
-    "now": None,
-}
-CORRECTIONS[("MG-MG3", "MG3_HVBAT_SOH")] = {
-    "was": {"len": 16, "max": 100, "div": 100, "unit": "percent"},
-    "now": None,
-}
-
 # The identifiers 22 F4xx repeat the standard OBD values (service 01, PID
 # xx) with their scaling: in OBDb F404 is the load in 1/255, F405 the coolant
 # minus 40, F40C the engine speed in quarters, F410 the air mass in 1/100 g/s,
@@ -597,48 +447,6 @@ STANDARD_DIDS: dict[tuple[str, str], dict] = {
 def standard_did(request: str, fmt: dict):
     """The standard fmt for a 22 F4xx signal OBDb writes otherwise, or None."""
     return STANDARD_DIDS.get((request.upper(), json.dumps(fmt, sort_keys=False)))
-
-
-# Answers of an MG that say "no value". The cars send FFFE, FFFF or 0FFE for a
-# value that is not there at the moment, and OBDb shows a number for it: 1000 V
-# at 22 B041, 8191.5 at B045, 675.6 V at B010 while not charging, 10 V and 87 C
-# for a battery module the car does not have, 16383.75 rpm on the electric MG4.
-# The MG5 and the HS have the bounds for B041 and B045 in OBDb already. The
-# odometer at 22 B921 and E101 answers 000000 and the outside temperature at
-# BB05 00 now and then, between answers with the real number. All seen in the
-# answers OBDb recorded; the same bound goes to the same field of every MG.
-# Battery current (B043): OBDb cuts it off at 250 A on some models, a ZS EV sent
-# 273.9 A, and at 781 it has the unit mA for a value in A (OVMS,
-# vehicle_mgev/src/mg_poll_bms.cpp, MIT, commit 230e2de9956b).
-# Motor torque (B401): 8801 of a ZS EV would be 2050 Nm. One project divides by
-# ten, OVMS and OBDb do not, so it waits for a test on a car.
-def mg_fmt(request: str, fmt: dict):
-    """The fmt to use for a signal of an MG, None to leave it out."""
-    unit, size = fmt.get("unit"), fmt.get("len")
-    request = request.upper()
-    if request in ("22B921", "22E101") and unit == "kilometers":
-        return {**fmt, "nullmin": 0}
-    if request == "22BB05" and unit == "celsius" and fmt.get("add") == -40:
-        return {**fmt, "nullmin": -40}
-    if request == "22B401" and unit == "newtonMeters":
-        return None
-    if request == "010C" and unit == "rpm" and fmt.get("max") == 16383.75:
-        return {**fmt, "nullmax": 16383.75}
-    if request == "22B010" and unit == "volts":
-        return {**fmt, "nullmax": 675.6}
-    if request == "22B041" and unit == "volts" and fmt.get("max") == 1000:
-        return {**fmt, "max": 1023.75, "nullmax": 1023.5}
-    if request == "22B043" and unit in ("amps", "milliamps") and size == 16:
-        return {**fmt, "max": 638.375, "unit": "amps"}
-    if request == "22B045" and unit == "scalar" and size == 16 and "nullmax" not in fmt:
-        return {**fmt, "max": 8191.5, "nullmax": 8191}
-    if re.match(r"^22B[01][0-9A-F]{2}$", request) and fmt.get("add") == 1 and unit == "volts" \
-            and fmt.get("max") == 10:
-        return {**fmt, "nullmax": 10}
-    if re.match(r"^22B[01][0-9A-F]{2}$", request) and unit == "celsius" and size == 8 \
-            and fmt.get("bix") in (32, 40) and fmt.get("add") == -40:
-        return {**fmt, "nullmax": 87}
-    return fmt
 
 
 # Models that take the make fallback, with the check that allows it.
@@ -1238,23 +1046,6 @@ def command_address(cmd: dict) -> tuple[str, str, str, str]:
     return request, header, f"{response:08X}", ""
 
 
-def known_responses(repo: dict) -> dict[str, str]:
-    """Where the units with a 29 bit address other than 18DAxxF1 answer: a
-    command without an answer id takes the one another command of the same
-    unit names (1DD01630 of the Polestar 2 answers at 1EC60E80, which no rule
-    for swapping bytes gives). Only where all of them agree."""
-    found: dict[str, set[str]] = {}
-    for data in repo["sets"].values():
-        for cmd in data.get("commands", []):
-            try:
-                _, header, response, target = command_address(cmd)
-            except Skip:
-                continue
-            if len(header) == 8 and not header.startswith("18DA") and response and not target:
-                found.setdefault(header, set()).add(response)
-    return {header: ids.pop() for header, ids in found.items() if len(ids) == 1}
-
-
 # ---------------------------------------------------------------------------
 # Model years
 # ---------------------------------------------------------------------------
@@ -1728,7 +1519,6 @@ def convert(stats: collections.Counter, unmatched: list, check: bool = True,
         segments, used = year_segments(repo)
         # Every signal once: converted, or the reason it is not.
         converted: dict[tuple, tuple] = {}
-        answers = known_responses(repo)
         for path, data in repo["sets"].items():
             for index, cmd in enumerate(data.get("commands", [])):
                 signals = cmd.get("signals", [])
@@ -1746,8 +1536,6 @@ def convert(stats: collections.Counter, unmatched: list, check: bool = True,
                 try:
                     session = command_session(name, cmd)
                     address = command_address(cmd)
-                    if not address[2] and address[1] in answers:
-                        address = (address[0], address[1], answers[address[1]], address[3])
                 except Skip as s:
                     stats["skip: " + s.reason] += len(signals)
                     continue
@@ -1773,14 +1561,6 @@ def convert(stats: collections.Counter, unmatched: list, check: bool = True,
                     if standard:
                         signal = {**signal, "fmt": standard}
                         stats["corrected"] += 1
-                    if make == "MG" and "fmt" in signal:
-                        now = mg_fmt(address[0], signal["fmt"])
-                        if now is None:
-                            stats["skip: unproven"] += 1
-                            continue
-                        if now != signal["fmt"]:
-                            signal = {**signal, "fmt": now}
-                            stats["corrected"] += 1
                     if cases is not None:
                         # The merged set repeats one field under the names
                         # of several models; it is shown once.
