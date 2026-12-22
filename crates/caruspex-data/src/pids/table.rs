@@ -2571,6 +2571,18 @@ pub(super) fn build_table(english: bool) -> Vec<PidSpec> {
         )
         .range(0.0, 1e6),
     );
+    // Recorded by OBDb on a Dacia Spring, a Renault 5 and a Megane E-Tech.
+    t.single(
+        0xB2,
+        1,
+        C::HybridEv,
+        v(
+            tx("Akkugesundheit (SOH)", "State of health"),
+            "%",
+            percent(0),
+        )
+        .range(0.0, 100.0),
+    );
 
     t.table
 }
