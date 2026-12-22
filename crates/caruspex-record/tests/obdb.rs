@@ -1059,11 +1059,13 @@ fn vag_diesel_particulate_filter_and_oil_level_values() {
 }
 
 // Engine values that OBDb reads in the extended diagnostic session come with
-// that session, and only for the engine of the Volkswagen group cars.
+// that session, and only for the engine of the Volkswagen group cars and of
+// four Fiats.
 #[test]
-fn extended_session_values_are_vag_engine_values_only() {
+fn extended_session_values_are_vag_and_fiat_engine_values_only() {
     let _lang = german();
     let mut seen = 0;
+    let mut fiat = BTreeSet::new();
     for pack in obdb_packs() {
         for p in obdb_pack_pids(&pack.id) {
             if p.session == 0 {
@@ -1071,6 +1073,12 @@ fn extended_session_values_are_vag_engine_values_only() {
             }
             seen += 1;
             assert_eq!(p.session, 0x03, "{}", pack.id);
+            if ["FIAT-500", "FIAT-500X", "FIAT-Panda", "FIAT-Fastback"].contains(&&*pack.repo) {
+                assert_eq!(p.header, "18DA10F1", "{} {}", pack.id, p.name);
+                assert!(p.request.starts_with("22"), "{} {}", pack.id, p.request);
+                fiat.insert(p.request);
+                continue;
+            }
             assert_eq!(p.header, "7E0", "{} {}", pack.id, p.name);
             assert!(p.request.starts_with("22"), "{} {}", pack.id, p.request);
             let make = pack.repo.split('-').next().unwrap();
@@ -1091,6 +1099,9 @@ fn extended_session_values_are_vag_engine_values_only() {
         }
     }
     assert!(seen > 1000, "{seen}");
+    // Particulate filter, turbocharger, injection: 41 identifiers.
+    assert_eq!(fiat.len(), 41);
+    assert!(fiat.contains("223807") && fiat.contains("2218E4"));
     // The measured soot mass of a 2009 Audi A5, with OBDb's recorded answer.
     let entry = cases()
         .into_iter()
