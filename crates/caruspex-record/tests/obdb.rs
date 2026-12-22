@@ -342,6 +342,13 @@ fn psa_values_match_the_recorded_answers() {
     }
 }
 
+/// The name without the mark of a value that no car has confirmed.
+fn plain_name(name: &str) -> &str {
+    name.strip_suffix(" (unbestätigt)")
+        .or_else(|| name.strip_suffix(" (unconfirmed)"))
+        .unwrap_or(name)
+}
+
 /// The value of the English name in the packs of a repository that ask for
 /// `request`, from an answer: None where no pack has it, Some(None) where the
 /// car says "no value".
@@ -350,7 +357,7 @@ fn named_value(repo: &str, request: &str, name: &str, data: &str) -> Option<Opti
     let mut found = None;
     for pack in obdb_packs().iter().filter(|p| p.repo == repo) {
         for p in obdb_pack_pids(&pack.id) {
-            if p.request != request || p.name != name {
+            if p.request != request || plain_name(&p.name) != name {
                 continue;
             }
             let value = TorqueEquation::new(&p.equation)
@@ -629,7 +636,7 @@ impl Case {
     fn check(&self, readings: &[CustomReading]) {
         assert_eq!(self.pids.len(), readings.len());
         for (pid, reading) in self.pids.iter().zip(readings) {
-            match self.expected[&pid.name] {
+            match self.expected[plain_name(&pid.name)] {
                 Some(want) => {
                     assert!(reading.ok, "{}: {}", pid.name, reading.error);
                     assert!(

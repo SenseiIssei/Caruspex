@@ -120,7 +120,7 @@ data/obdb/ATTRIBUTION.md. The cars share most of their commands (of some
 and the cars point at them. The app keeps only the index in memory and
 unpacks no more than the parts the chosen car needs. The file:
 
-    "OBDB2\\n", the length of the index (32 bit, least significant byte
+    "OBDB3\\n", the length of the index (32 bit, least significant byte
     first), the index, then the parts; offsets count from the end of the index.
     The index and every part are zlib streams of their own.
 
@@ -143,8 +143,10 @@ A block is text, its commands numbered on through all blocks:
 The part of a car lists its commands in the order of OBDb's file, as numbers
 of seven bits a byte, lowest first, the top bit set on all but the last:
 twice the distance to the command after the one before (0, -1, 1, -2, ... as
-0, 1, 2, 3, ...), plus 1 when a new pack mask follows. Bit i of the mask says
-whether the command is in the i-th pack of the car.
+0, 1, 2, 3, ...), plus 1 when two new pack masks follow. Bit i of the first
+says whether the command is in the i-th pack of the car, bit i of the second
+whether no car has confirmed it there: OBDb marks it "dbg", or "dbgfilter"
+for all the years of the pack. The app says so next to the value.
 """
 
 from __future__ import annotations
@@ -1790,6 +1792,18 @@ def tsv(*cells) -> str:
     return "\t".join(str(c) for c in cells)
 
 
+def untested(cmd: dict, start: int, end: int) -> bool:
+    """Whether OBDb says that no car has confirmed the command in the model
+    years start to end (0: open). A filter that leaves out some of the years
+    says that a car of the same pack did confirm it."""
+    if cmd.get("dbg"):
+        return True
+    if not cmd.get("dbgfilter"):
+        return False
+    years = range(start or 1996, (end or max(LAST_YEAR, start)) + 1)
+    return all(filter_matches(cmd["dbgfilter"], year) for year in years)
+
+
 def convert(stats: collections.Counter, unmatched: list, check: bool = True,
             sources: dict | None = None) -> list[str]:
     repos = json.load(open(os.path.join(CACHE, "repos.json"), encoding="utf-8"))
@@ -1948,7 +1962,15 @@ def convert(stats: collections.Counter, unmatched: list, check: bool = True,
         for c in order:
             mask = sum(1 << i for i, (_, _, cs) in enumerate(packs) if c in cs)
             (request, header, response, target), values, session = converted[c]
-            cells = ["C", f"{mask:x}", request, header, response]
+            # What the fallback takes from the make set was answered by a car.
+            cmd = repo["sets"][c[0]]["commands"][c[1]]
+            marks = 0 if fallback else sum(1 << i for i, (a, b, cs) in enumerate(packs)
+                                           if c in cs and untested(cmd, a, b))
+            if marks == mask:
+                stats["marked untested in all packs"] += len(values)
+            elif marks:
+                stats["marked untested in some packs"] += len(values)
+            cells = ["C", f"{mask:x}", f"{marks:x}", request, header, response]
             if session or target:
                 cells.append(session)
             if target:
@@ -1970,7 +1992,7 @@ def convert(stats: collections.Counter, unmatched: list, check: bool = True,
 # The data file: every command once, the cars point at them
 # ---------------------------------------------------------------------------
 
-MAGIC = b"OBDB2\n"
+MAGIC = b"OBDB3\n"
 # Unpacked size of a block of commands. The app unpacks whole blocks, one at
 # a time, so this is about what reading a car takes for a moment.
 BLOCK = 48 * 1024
@@ -1994,8 +2016,8 @@ def build_file(head: str, lines: list[str]) -> bytes:
         if kind == "R":
             cars.append((line, []))
         elif kind == "C":
-            _, mask, rest = line.split("\t", 2)
-            cars[-1][1].append([int(mask, 16), ["C\t" + rest]])
+            _, mask, marks, rest = line.split("\t", 3)
+            cars[-1][1].append([(int(mask, 16), int(marks, 16)), ["C\t" + rest]])
         else:
             cars[-1][1][-1][1].append(line)
     numbers: dict[str, int] = {}
@@ -2025,21 +2047,21 @@ def build_file(head: str, lines: list[str]) -> bytes:
         index.append(tsv("B", *part("".join(block).encode("utf-8")), len(block)))
     for line, commands in cars:
         refs = bytearray()
-        last, last_mask, total = -1, None, 0
+        last, last_masks, total = -1, None, 0
         per_pack = [0] * (line.split("\t")[4].count(",") + 1)
         if len(per_pack) > 64:
             raise SystemExit(f"error: too many packs for the mask: {line}")
-        for mask, text_lines, text in commands:
+        for masks, text_lines, text in commands:
             number, count = numbers[text], len(text_lines) - 1
             step = number - last - 1
             step = step * 2 if step >= 0 else -step * 2 - 1
-            refs += varint(step * 2 + (mask != last_mask))
-            if mask != last_mask:
-                refs += varint(mask)
-            last, last_mask = number, mask
+            refs += varint(step * 2 + (masks != last_masks))
+            if masks != last_masks:
+                refs += varint(masks[0]) + varint(masks[1])
+            last, last_masks = number, masks
             total += count
             for i in range(len(per_pack)):
-                per_pack[i] += count * (mask >> i & 1)
+                per_pack[i] += count * (masks[0] >> i & 1)
         index.append(line + "\t" + tsv(*part(bytes(refs)), total, ",".join(map(str, per_pack))))
     packed_index = zlib.compress(("\n".join(index) + "\n").encode("utf-8"), 9)
     return MAGIC + len(packed_index).to_bytes(4, "little") + packed_index + bytes(body)
@@ -2068,7 +2090,7 @@ def read_file(data: bytes) -> list[str]:
                 commands[-1].append(text)
             continue
         out.append("\t".join(cells[:7]))
-        refs, i, last, mask = part(cells[7], cells[8]), 0, -1, 0
+        refs, i, last, masks = part(cells[7], cells[8]), 0, -1, (0, 0)
 
         def number() -> int:
             nonlocal i
@@ -2084,11 +2106,11 @@ def read_file(data: bytes) -> list[str]:
         while i < len(refs):
             step = number()
             if step & 1:
-                mask = number()
+                masks = number(), number()
             step >>= 1
             last += 1 + (step >> 1 if step % 2 == 0 else -(step >> 1) - 1)
             first, *values = commands[last]
-            out += [f"C\t{mask:x}\t{first[2:]}", *values]
+            out += [f"C\t{masks[0]:x}\t{masks[1]:x}\t{first[2:]}", *values]
     return out
 
 
