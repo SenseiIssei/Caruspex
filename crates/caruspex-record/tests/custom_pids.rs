@@ -627,7 +627,7 @@ fn reading_single_values_and_failures() {
         assert!(!reader.read(&broken).unwrap_err().is_empty());
         assert!(rig.sent.lock().unwrap().is_empty());
 
-        // A 29-bit header on an 11-bit bus is refused by the adapter check.
+        // A unit with a 29-bit address is asked too; here nobody answers.
         let wide = CustomPid {
             header: "18DA10F1".into(),
             ..oil.clone()
@@ -642,6 +642,42 @@ fn reading_single_values_and_failures() {
 
     let mut obd = Obd2::new(&mut rig.elm);
     assert!(obd.read_live(0x0C).is_some());
+}
+
+#[test]
+fn units_with_the_other_address_width_are_read_after_the_others() {
+    let _lang = german();
+    let value = |header: &str, response: &str, request: &str| CustomPid {
+        name: format!("{header} {request}"),
+        request: request.into(),
+        header: header.into(),
+        response: response.into(),
+        equation: "A".into(),
+        ..CustomPid::default()
+    };
+    // As in the packs of a Renault 5: most units have 29-bit addresses, some
+    // 11 bit, and the car is connected with 11 bit.
+    let pids = [
+        value("18DADBF1", "18DAF1DB", "229001"),
+        value("7E4", "7EC", "223203"),
+        value("18DADAF1", "18DAF1DA", "229002"),
+        value("18DADBF1", "18DAF1DB", "229003"),
+    ];
+    let mut car = ScriptCar::new();
+    // The script cuts off three characters of the id.
+    car.set_frames("DADBF1|229001", &["7EC0462900111AAAAAA"]);
+    car.set_frames("7E4|223203", &["7EC0462320322AAAAAA"]);
+    car.set_frames("DADAF1|229002", &["7EC0462900233AAAAAA"]);
+    car.set_frames("DADBF1|229003", &["7EC0462900344AAAAAA"]);
+    car.clear_sent();
+    let readings = CustomPidReader::new(&mut car.elm).read_all(&pids);
+    let values: Vec<f64> = readings.iter().map(|r| r.value.value).collect();
+    assert!(readings.iter().all(|r| r.ok), "{readings:?}");
+    assert_eq!(values, [17.0, 34.0, 51.0, 68.0]);
+    // Over once and back once, and the connection is as it was.
+    assert_eq!((car.count("ATTP7"), car.count("ATTP6")), (1, 1));
+    assert_eq!(car.count("ATSHDADBF1"), 1);
+    assert!(!car.elm.can_29bit());
 }
 
 #[test]
