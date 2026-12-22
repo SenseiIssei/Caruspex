@@ -38,7 +38,8 @@ jobs:
   # the simulator, which needs no signature, and a first start there.
   ios:
     name: iOS
-    runs-on: macos-15
+    # Xcode 26: App Store Connect takes nothing older since April 2026.
+    runs-on: macos-26
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
