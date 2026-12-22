@@ -166,7 +166,9 @@ export interface Commands {
   // VIN, freeze frames, a first set of live values.
   read_details: Cmd<None, void>;
   // An empty list keeps the loop idle (only manufacturer values, if any).
-  start_live: Cmd<{ pids: number[] }, void>;
+  // timing: for a time measurement, nothing else gets a tick (no look for
+  // new fault codes).
+  start_live: Cmd<{ pids: number[]; timing?: boolean }, void>;
   stop_live: Cmd<None, void>;
   send_raw: Cmd<{ command: string }, void>;
   read_monitors: Cmd<None, void>;
@@ -329,6 +331,12 @@ export interface Events {
   closed: { lost?: string };
   busy: { active: boolean };
   faults: { rows: FaultRow[] };
+  // Codes that came up while values are read (mode 07, every 30 seconds, when
+  // switched on). before: there since before the watch started, no alarm.
+  new_faults: { rows: FaultRow[]; before?: boolean };
+  // Whether the last look for new codes brought a whole answer; sent when
+  // that changes. false is not "no faults".
+  fault_watch: { read: boolean };
   status: { row: StatusRow };
   // The live values that came in together: one event per tick of the live
   // loop with up to 24 rows, not one per value. Every event reaches the

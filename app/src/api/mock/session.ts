@@ -142,6 +142,8 @@ export function refreshStatusAndFaults(): void {
   emit("status", { row: statusRow() });
   const rows = faultRows();
   emit("faults", { rows });
+  link.knownFaults = rows.filter((r) => !r.permanent).map((r) => r.code);
+  link.lastFaultLook = performance.now();
   log(rows.length === 0 ? t(W, "Fehlerspeicher gelesen: kein Eintrag.") : t(W, "Fehlerspeicher gelesen: %1 Einträge.", rows.length));
   emit("supported_pids", { pids: SUPPORTED_PIDS });
   emit("readiness_detail", { cycle: SUPPORTED_PIDS.includes(0x41) ? cycleRows() : [], ...driveCycleHelp() });
@@ -207,8 +209,37 @@ export function setCustomTick(fn: (keys: number[]) => void): void {
   customTick = fn;
 }
 
+// Every 30 seconds one tick asks for new pending codes, like
+// Worker::look_for_new_faults.
+function lookForNewFaults(): boolean {
+  if (!link.watchFaults || !link.watchAllowed || (link.watchStarted && performance.now() - link.lastFaultLook < 30_000)) return false;
+  link.lastFaultLook = performance.now();
+  const fresh = car.pendingCodes().filter((code) => !link.knownFaults.includes(code));
+  link.knownFaults.push(...fresh);
+  const before = !link.watchStarted;
+  link.watchStarted = true;
+  if (fresh.length === 0) return true;
+  const rows = fresh.map((code) => ({
+    code,
+    kind: L("sporadisch", "intermittent"),
+    text: describeDtc(code),
+    throttleRelated: false,
+    stored: false,
+    permanent: false,
+    ecu: engineEcu(),
+  }));
+  if (before) {
+    emit("new_faults", { rows, before });
+    return true;
+  }
+  for (const row of rows) log(`${L("Neuer Fehlercode", "New fault code")}: ${row.code}, ${row.text}`);
+  emit("status", { row: statusRow() });
+  emit("new_faults", { rows });
+  return true;
+}
+
 function pollTick(): void {
-  if (!link.connected) return;
+  if (!link.connected || lookForNewFaults()) return;
   if (link.customKeys.length > 0) {
     link.customTurn = !link.customTurn;
     if (link.customTurn || link.livePids.length === 0) {
@@ -397,7 +428,8 @@ export const sessionHandlers: PartialHandlers = {
       }
     });
   },
-  start_live: ({ pids }) => {
+  start_live: ({ pids, timing }) => {
+    link.watchAllowed = !timing;
     link.livePids = pids;
     if (!link.connected || pids.length === 0) return;
     link.liveIndex = 0;

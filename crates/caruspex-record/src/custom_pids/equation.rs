@@ -108,6 +108,10 @@ const FUNCTIONS: &[FunctionSpec] = &[
 
 /// Deeper than any sensible equation, shallow enough for the stack.
 const MAX_DEPTH: i32 = 64;
+/// The most levels of the parsed tree. Evaluation walks it recursively,
+/// and a chain like A+A+...+A adds a level per operator without any
+/// parenthesis, so `MAX_DEPTH` alone does not bound it.
+const MAX_HEIGHT: usize = 128;
 
 fn byte_name(index: usize) -> String {
     if index < 26 {
@@ -130,6 +134,8 @@ struct Node {
     index: usize,
     /// Children, by position in the node list.
     args: Vec<usize>,
+    /// Levels of the tree below and including this node.
+    height: usize,
 }
 
 impl Node {
@@ -139,6 +145,7 @@ impl Node {
             number: 0.0,
             index: 0,
             args: Vec::new(),
+            height: 1,
         }
     }
 }
@@ -224,12 +231,24 @@ impl<'a> Parser<'a> {
         None
     }
 
-    fn add(&mut self, node: Node) -> usize {
+    fn add(&mut self, mut node: Node) -> Parsed {
+        node.height = 1 + node
+            .args
+            .iter()
+            .map(|&a| self.nodes[a].height)
+            .max()
+            .unwrap_or(0);
+        if node.height > MAX_HEIGHT {
+            return self.fail(l(
+                "Gleichung zu tief verschachtelt",
+                "Equation nested too deeply",
+            ));
+        }
         self.nodes.push(node);
-        self.nodes.len() - 1
+        Some(self.nodes.len() - 1)
     }
 
-    fn binary(&mut self, op: Op, a: usize, b: usize) -> usize {
+    fn binary(&mut self, op: Op, a: usize, b: usize) -> Parsed {
         let mut n = Node::new(op);
         n.args = vec![a, b];
         self.add(n)
@@ -258,7 +277,7 @@ impl<'a> Parser<'a> {
                 },
                 left,
                 right,
-            );
+            )?;
         }
     }
 
@@ -271,7 +290,7 @@ impl<'a> Parser<'a> {
             }
             self.pos += 1;
             let right = self.product(depth)?;
-            left = self.binary(if c == b'+' { Op::Add } else { Op::Subtract }, left, right);
+            left = self.binary(if c == b'+' { Op::Add } else { Op::Subtract }, left, right)?;
         }
     }
 
@@ -288,7 +307,7 @@ impl<'a> Parser<'a> {
                 if c == b'*' { Op::Multiply } else { Op::Divide },
                 left,
                 right,
-            );
+            )?;
         }
     }
 
@@ -309,12 +328,12 @@ impl<'a> Parser<'a> {
             let inner = self.unary(depth + 1)?;
             let mut n = Node::new(Op::Negate);
             n.args = vec![inner];
-            return Some(self.add(n));
+            return self.add(n);
         }
         self.primary(depth)
     }
 
-    fn byte_node(&mut self, index: usize) -> usize {
+    fn byte_node(&mut self, index: usize) -> Parsed {
         self.bytes_needed = self.bytes_needed.max(index + 1);
         let mut n = Node::new(Op::Byte);
         n.index = index;
@@ -360,7 +379,7 @@ impl<'a> Parser<'a> {
             };
             let mut n = Node::new(Op::Number);
             n.number = value;
-            return Some(self.add(n));
+            return self.add(n);
         }
         if c == b'{' {
             // {A:3}: bit 3 of byte A.
@@ -397,9 +416,9 @@ impl<'a> Parser<'a> {
             self.pos += 1;
             let mut number = Node::new(Op::Number);
             number.number = f64::from(bit);
-            let byte = self.byte_node(index);
-            let number = self.add(number);
-            return Some(self.binary(Op::Bit, byte, number));
+            let byte = self.byte_node(index)?;
+            let number = self.add(number)?;
+            return self.binary(Op::Bit, byte, number);
         }
         if c.is_ascii_alphabetic() {
             let start = self.pos;
@@ -417,7 +436,7 @@ impl<'a> Parser<'a> {
                     self.pos = start;
                     return self.fail(l("Unbekannter Name", "Unknown name"));
                 };
-                return Some(self.byte_node(index));
+                return self.byte_node(index);
             }
             let Some(spec) = FUNCTIONS.iter().rev().find(|f| f.name == name) else {
                 self.pos = start;
@@ -450,7 +469,7 @@ impl<'a> Parser<'a> {
                     "Wrong number of arguments",
                 ));
             }
-            return Some(self.add(call));
+            return self.add(call);
         }
         self.fail(l("Unerwartetes Zeichen", "Unexpected character"))
     }

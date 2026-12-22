@@ -43,6 +43,7 @@ mod truck;
 mod truck_check;
 mod uds;
 mod used_car;
+mod watch;
 use truck::TruckLink;
 use used_car::USED_CAR_LIVE_SECONDS;
 
@@ -124,6 +125,9 @@ pub enum Job {
     ClearFaults,
     ReadDetails,
     StartLive(Vec<i32>),
+    /// Live values for a time measurement: nothing else gets a tick, not
+    /// even the look for new fault codes.
+    StartTiming(Vec<i32>),
     StopLive,
     SendRaw(String),
     ReadMonitors,
@@ -320,6 +324,8 @@ pub struct Worker {
     poll_timer: Timer,
     poll_pids: Vec<i32>,
     poll_index: usize,
+    /// New fault codes while values are read (worker/watch.rs).
+    watch: watch::FaultWatch,
     /// The bus of the last control unit scan, so clearing a unit found on
     /// the MS-CAN or SW-CAN of an OBDLink goes to the same bus.
     uds_bus: StnBus,
@@ -421,6 +427,7 @@ impl Worker {
             poll_timer: Timer::default(),
             poll_pids: Vec::new(),
             poll_index: 0,
+            watch: watch::FaultWatch::default(),
             uds_bus: StnBus::HighSpeed,
             car_family: None,
             vin_asked: false,
@@ -779,7 +786,14 @@ impl Worker {
             Job::ReadFaults => self.refresh_status_and_faults(),
             Job::ClearFaults => self.clear_faults(),
             Job::ReadDetails => self.read_details(),
-            Job::StartLive(pids) => self.start_live(pids),
+            Job::StartLive(pids) => {
+                self.watch.allowed = true;
+                self.start_live(pids);
+            }
+            Job::StartTiming(pids) => {
+                self.watch.allowed = false;
+                self.start_live(pids);
+            }
             Job::StopLive => self.stop_live(),
             Job::SendRaw(command) => self.send_raw(&command),
             Job::ReadMonitors => self.read_monitors(),
@@ -832,6 +846,12 @@ impl Worker {
     /// takes effect during a running measurement.
     pub fn apply_settings(&mut self, values: AppSettings) {
         self.settings = values;
+        if !self.settings.watch_faults {
+            let unread = self.watch.switched_off();
+            if unread {
+                self.emit("fault_watch", json!({ "read": true }));
+            }
+        }
         // Update running timers right away, otherwise a change would only
         // take effect after the next connection.
         self.poll_timer

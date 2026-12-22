@@ -11,6 +11,7 @@ La page **Valeurs en direct** (mode expert) montre ce que mesurent les capteurs 
 - Une courbe défilante pour plusieurs valeurs à la fois. Sur de longues fenêtres (jusqu'à une heure), la courbe éclaircit les anciens points mais garde chaque pic et chaque creux.
 - Enregistrement en CSV.
 - Valeur minimale, moyenne et maximale de chaque mesure, et **vos propres seuils d'alerte** : quand une valeur passe au-dessus ou en dessous de votre seuil, un message apparaît sur toutes les pages, avec un son si vous le souhaitez.
+- **Nouveaux codes défaut aussitôt** : tant que des valeurs sont lues, Caruspex demande les défauts en attente toutes les 30 secondes. Si un nouveau code apparaît, un message avec un son s'affiche sur toutes les pages, souvent avant que le voyant moteur ne s'allume. Désactivé par défaut, cela s'active dans **Mode conduite** ou dans les réglages, sous **Valeurs en direct**.
 
 ## Valeurs constructeur et valeurs personnelles
 

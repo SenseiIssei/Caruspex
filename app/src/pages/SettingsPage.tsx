@@ -336,6 +336,16 @@ export default function SettingsPage() {
             onChange={(v) => change({ chartWindowSeconds: v })}
           />
         </Row>
+        <Full>
+          <Check checked={values.watchFaults} onChange={(v) => change({ watchFaults: v })}>
+            {tr("Während der Messung auf neue Fehlercodes achten")}
+          </Check>
+        </Full>
+        <Hint>
+          {tr(
+            "Alle 30 Sekunden fragt Caruspex zwischen zwei Messwerten nach vorläufigen Fehlern. Kommt ein neuer Code dazu, meldet es ihn sofort, oft schon bevor die Motorkontrollleuchte angeht. Beim Messen der Beschleunigung ruht das.",
+          )}
+        </Hint>
       </Group>
 
       {pro ? (

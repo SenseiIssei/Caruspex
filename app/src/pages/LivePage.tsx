@@ -21,6 +21,7 @@ import { LiveStats } from "../lib/liveStats";
 import { SampleLog } from "../lib/sampleLog";
 import { navigate } from "../shell/nav";
 import { hasLimits, setLimit, setLimitSound, useLimits, useLimitSound } from "../state/liveLimits";
+import { useResumeLive } from "../state/resumeLive";
 import { useSession, useSettings } from "../state/session";
 import { J1939LivePage } from "../components/J1939";
 import { qtFilters, stamp } from "./measure";
@@ -435,6 +436,19 @@ function CarLivePage() {
   const selected = (kind: "pid" | "custom") =>
     items.filter((i) => i.kind === kind && checked.has(i.key) && !unsupported(i)).map((i) => i.key);
 
+  const lastRun = useRef<{ pids: number[]; custom: number[] }>({ pids: [], custom: [] });
+  const run = (pids: number[], custom: number[]) => {
+    lastRun.current = { pids, custom };
+    void (async () => {
+      await call("start_live", { pids });
+      if (custom.length > 0) await call("start_custom_poll", { keys: custom });
+    })();
+    setRunning(true);
+  };
+  // The same values as before the link broke, also those of the car's own
+  // packs, which are not known again yet. Chart and recording go on.
+  useResumeLive("live", running, connected, () => run(lastRun.current.pids, lastRun.current.custom));
+
   const toggleRun = () => {
     if (runningRef.current) {
       void call("stop_live");
@@ -453,11 +467,7 @@ function CarLivePage() {
     recorded.clear();
     readings.stats.clear();
     setCanExport(false);
-    void (async () => {
-      await call("start_live", { pids });
-      if (custom.length > 0) await call("start_custom_poll", { keys: custom });
-    })();
-    setRunning(true);
+    run(pids, custom);
   };
 
   const anyLimit = hasLimits(useLimits());

@@ -82,6 +82,12 @@ impl Worker {
             }
         };
         if let Some(faults) = faults {
+            if self.watch.after_break() {
+                // The adapter is back, not necessarily in the same car.
+                let vin = self.read_car_vin();
+                self.watch.car_is(&vin);
+            }
+            let new = self.watch.remember(&faults);
             let rows: Vec<FaultRow> = faults.iter().map(fault_row).collect();
             let count = rows.len();
             self.emit("faults", json!({ "rows": rows }));
@@ -99,6 +105,7 @@ impl Worker {
                     &[&count],
                 )
             });
+            self.report_new_faults(&new);
         }
 
         let supported: Vec<i32> = self.with_obd(|o| o.supported_pids()).into_iter().collect();
@@ -163,6 +170,9 @@ impl Worker {
         }
         self.busy(true);
         let result = self.with_obd(|o| o.clear_faults());
+        if result.is_ok() {
+            self.watch.cleared();
+        }
         self.log(match result {
             Ok(()) => w("Fehlerspeicher gelöscht.", "Fault memory cleared."),
             Err(error) => args(
@@ -184,6 +194,7 @@ impl Worker {
         }
         self.busy(true);
         let vin = self.read_car_vin();
+        self.watch.car_is(&vin);
         // All freeze frames; the first one also goes out the old way for the
         // pages that only know a single frame.
         let frames: Vec<FreezeFrameRow> = self
@@ -315,7 +326,11 @@ impl Worker {
                     &[&attempt, &attempts],
                 )),
             );
-            if let Err(error) = self.with_obd(|o| o.clear_faults()) {
+            let cleared = self.with_obd(|o| o.clear_faults());
+            if cleared.is_ok() {
+                self.watch.cleared();
+            }
+            if let Err(error) = cleared {
                 self.emit(
                     "clear_progress",
                     line(args(
