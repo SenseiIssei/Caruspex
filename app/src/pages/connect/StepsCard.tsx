@@ -1,4 +1,5 @@
 // The "how to" card of the connection page.
+import type { ReactNode } from "react";
 import { Card } from "../../components/ui";
 import { translator } from "../../i18n";
 import { Step } from "./parts";
@@ -7,7 +8,18 @@ const tr = translator("caruspex::ConnectPage");
 // Texts of the truck option (SAE J1939).
 const tk = translator("caruspex::Truck");
 
-export function StepsCard({ socketHint, truck, motoSteps }: { socketHint: string; truck: boolean; motoSteps: string[] }) {
+// children: the search below the steps, on a wide window.
+export function StepsCard({
+  socketHint,
+  truck,
+  motoSteps,
+  children,
+}: {
+  socketHint: string;
+  truck: boolean;
+  motoSteps: string[];
+  children?: ReactNode;
+}) {
   return (
     <Card className="connect-steps" title={tr("So geht's")}>
       <Step n={1} icon="map-pin" title={tr("Buchse finden")} text={socketHint} />
@@ -66,6 +78,7 @@ export function StepsCard({ socketHint, truck, motoSteps }: { socketHint: string
             "paar Sekunden, bis das Protokoll gefunden ist.",
         )}
       />
+      {children}
     </Card>
   );
 }

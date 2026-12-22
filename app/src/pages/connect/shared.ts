@@ -20,6 +20,10 @@ export interface BleChoice {
   name: string;
   kinds: number;
   label: string;
+  // Recognised as an OBD adapter by the scan, or connected before; its
+  // signal in dBm.
+  adapter?: boolean;
+  rssi?: number;
 }
 
 export interface CanChoice {
@@ -78,7 +82,7 @@ export function initialBle(): { items: BleChoice[]; selected: string } {
   if (!lastId) return { items, selected: "" };
   const lastName = readStored(BLE_KEYS.name);
   const kinds = Number(readStored(BLE_KEYS.kinds) || "1") || 1;
-  items.push({ id: lastId, name: lastName, kinds, label: lastName || lastId });
+  items.push({ id: lastId, name: lastName, kinds, label: lastName || lastId, adapter: true });
   return { items, selected: lastId };
 }
 
@@ -99,9 +103,16 @@ export const defaultSocketHint = () =>
       "unter dem Lenkrad oder hinter einer kleinen Klappe.",
   );
 
+// What was set in the same moment and is not in the state yet.
+export interface ConnectOverride {
+  mode?: Mode;
+  port?: string;
+  bleId?: string;
+}
+
 // startConnect of the page: connects with the current choice, or with
-// another mode or port that was just set.
-export type StartConnect = (override?: { mode?: Mode; port?: string }) => void;
+// another way that was just set.
+export type StartConnect = (override?: ConnectOverride) => void;
 
 // The values the handlers read when they run outside a render (app events
 // that connect right after changing the mode or the port).
