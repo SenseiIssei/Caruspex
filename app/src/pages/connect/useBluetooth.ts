@@ -43,7 +43,7 @@ export function useBluetooth(mode: Mode) {
       // A known serial service is a hint only: lamps use the same modules.
       else if (d.profile) label += `  ·  ${tb("Serieller Dienst %1", d.profile)}`;
       if (d.rssi) label += `  ·  ${d.rssi} dBm`;
-      items.push({ id: d.id, name: d.name, kinds: kind, label });
+      items.push({ id: d.id, name: d.name, kinds: kind, label, adapter, rssi: d.rssi });
     }
     setBle((before) => {
       const keep = before.selected && items.some((i) => i.id === before.selected) ? before.selected : null;
@@ -75,7 +75,7 @@ export function useBluetooth(mode: Mode) {
     writeStored(BLE_KEYS.name, name);
     writeStored(BLE_KEYS.kinds, String(kinds));
     setBle((before) => {
-      const items = before.items.some((i) => i.id === id) ? before.items : [...before.items, { id, name, kinds, label: name || id }];
+      const items = before.items.some((i) => i.id === id) ? before.items : [...before.items, { id, name, kinds, label: name || id, adapter: true }];
       return { items, selected: id };
     });
   });

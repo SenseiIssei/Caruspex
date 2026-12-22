@@ -65,6 +65,13 @@ fn permission_text() -> String {
     .to_string()
 }
 
+// --- The screen ----------------------------------------------------------------------------
+
+/// While values are read the phone does not switch its screen off.
+pub fn keep_screen_on(on: bool) {
+    let _ = call::<Value>("keepScreenOn", json!({ "on": on }));
+}
+
 // --- WLAN ----------------------------------------------------------------------------------
 
 /// A WLAN adapter has no internet, so Android would send the sockets out
@@ -273,7 +280,7 @@ impl Transport for SerialTransport {
 
 // --- Classic Bluetooth --------------------------------------------------------------------
 
-/// A paired classic Bluetooth adapter (serial port profile).
+/// A classic Bluetooth adapter (serial port profile).
 struct BluetoothTransport {
     link: Link,
     name: String,
@@ -298,7 +305,8 @@ impl Transport for BluetoothTransport {
 }
 
 /// The worker's Bluetooth functions (worker.rs, mod ble) on Android: the
-/// paired classic adapters and the Bluetooth LE adapters in range.
+/// classic adapters, paired or in range, and the Bluetooth LE adapters in
+/// range.
 pub mod ble {
     use caruspex_i18n::l;
     use caruspex_link::Transport;
@@ -308,7 +316,9 @@ pub mod ble {
     use caruspex_link::ble_profile::{
         BleServiceDesc, advertised_profile, obd_adapter_name_score, scan_score,
     };
-    use caruspex_link::bluetooth::{BleDevice, bluetooth_kinds, merge_classic, sort_devices};
+    use caruspex_link::bluetooth::{
+        BleDevice, bluetooth_kinds, merge_classic, sort_devices, unpaired_adapters,
+    };
     use serde::Deserialize;
     use serde_json::json;
 
@@ -319,13 +329,14 @@ pub mod ble {
     /// The reason word AdapterPlugin.kt rejects with, out of the error text
     /// of the plugin call. Longer words first: "location-off" is no "off".
     fn reason(error: &str) -> &'static str {
-        const REASONS: [&str; 9] = [
+        const REASONS: [&str; 10] = [
             "location-permission",
             "location-off",
             "no-bluetooth",
             "scan-failed",
             "permission",
             "pairing",
+            "not-paired",
             "services",
             "connect",
             "off",
@@ -462,12 +473,34 @@ pub mod ble {
             .collect())
     }
 
-    /// Both kinds, OBD adapters first. A failed LE search still shows the
-    /// paired classic adapters; the error then goes along as the note.
+    /// How long an inquiry for classic devices runs at least; Android's own
+    /// takes about this long.
+    const INQUIRY_MS: u64 = 12_000;
+
+    /// The classic devices in range that are not paired yet. Fails without
+    /// consequences: the paired ones are there without it.
+    fn nearby_classic(milliseconds: u64) -> Vec<BleDevice> {
+        let timeout = milliseconds.max(INQUIRY_MS);
+        let list: Result<AdvertisedList, String> =
+            call("classicScan", json!({ "timeout": timeout }));
+        list.map(|l| l.devices)
+            .unwrap_or_default()
+            .into_iter()
+            .map(|a| BleDevice {
+                score: obd_adapter_name_score(&a.name),
+                id: a.address,
+                name: a.name,
+                rssi: a.rssi,
+                classic: true,
+                ..BleDevice::default()
+            })
+            .collect()
+    }
+
+    /// The Bluetooth LE devices in range and the paired classic ones, OBD
+    /// adapters first. A failed LE search still shows the paired ones; the
+    /// error then goes along as the note.
     fn devices(milliseconds: u64) -> (Vec<BleDevice>, String) {
-        if let Err(error) = usable() {
-            return (Vec::new(), error);
-        }
         let classic = paired().unwrap_or_default();
         let (mut found, error) = match low_energy(milliseconds) {
             Ok(list) => (list, String::new()),
@@ -478,15 +511,33 @@ pub mod ble {
         (found, error)
     }
 
+    /// The search of the user: also the adapters that are not paired yet.
     pub fn scan(milliseconds: i32) -> (Vec<BleDeviceRow>, String) {
-        let (found, error) = devices(milliseconds.max(0) as u64);
+        if let Err(error) = usable() {
+            return (Vec::new(), error);
+        }
+        let milliseconds = milliseconds.max(0) as u64;
+        let ((mut found, error), nearby) = std::thread::scope(|s| {
+            let nearby = s.spawn(|| nearby_classic(milliseconds));
+            (devices(milliseconds), nearby.join().unwrap_or_default())
+        });
+        let strangers = unpaired_adapters(&found, nearby);
+        found.extend(strangers);
+        sort_devices(&mut found);
         (found.iter().map(BleDeviceRow::from).collect(), error)
     }
 
-    /// The devices of a six second search that look like OBD adapters.
+    /// The devices of a six second search that look like OBD adapters. One
+    /// that has to be paired first is only looked for when there is no
+    /// other: it takes longer, Android asks for its PIN, and it may be the
+    /// adapter in the car next door.
     pub fn candidates() -> Result<Vec<BleDevice>, String> {
+        usable()?;
         let (found, error) = devices(6000);
-        let adapters: Vec<BleDevice> = found.into_iter().filter(|d| d.score >= 3).collect();
+        let mut adapters: Vec<BleDevice> = found.into_iter().filter(|d| d.score >= 3).collect();
+        if adapters.is_empty() {
+            adapters = unpaired_adapters(&[], nearby_classic(0));
+        }
         if adapters.is_empty() && !error.is_empty() {
             return Err(error);
         }
@@ -625,8 +676,18 @@ pub mod ble {
     }
 
     pub fn open_classic(d: &BleDevice) -> Result<Box<dyn Transport>, String> {
+        let shown = if d.name.is_empty() { &d.id } else { &d.name };
         let opened: Opened = call("openBluetooth", json!({ "address": d.id })).map_err(|e| {
             explain(&e, |e| {
+                if reason(e) == "not-paired" {
+                    return args(
+                        l(
+                            "Verbindung zu %1 kam nicht zustande. Ist der Adapter im System gekoppelt (PIN meist 1234 oder 0000)?",
+                            "Could not connect to %1. Is the adapter paired in the system (PIN usually 1234 or 0000)?",
+                        ),
+                        &[shown],
+                    );
+                }
                 args(
                     l(
                         "Die Bluetooth-Verbindung zum Adapter ging nicht: %1",
