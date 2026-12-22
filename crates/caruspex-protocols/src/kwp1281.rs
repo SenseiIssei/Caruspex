@@ -91,6 +91,18 @@ pub fn known_ecus() -> &'static [Ecu] {
     &LIST
 }
 
+/// One identification block as text. The block with the coding and the
+/// workshop number is binary (`00 00 50 04 D4`): it is written as hex, so no
+/// control characters get into reports and logs (issue 69).
+fn identification_line(payload: &[u8]) -> String {
+    let printable = |b: &u8| (0x20..0x7F).contains(&(b & 0x7F));
+    if payload.iter().all(printable) {
+        return payload.iter().map(|&b| char::from(b & 0x7F)).collect();
+    }
+    let hex: Vec<String> = payload.iter().map(|b| format!("{b:02X}")).collect();
+    format!("[{}]", hex.join(" "))
+}
+
 /// Block titles of the protocol.
 pub mod block {
     pub const CLEAR_FAULTS: u8 = 0x05;
@@ -491,8 +503,7 @@ impl<S: ByteStream> Kwp1281<S> {
             let (title, payload) = self.receive_block()?;
 
             if title == block::ASCII_DATA {
-                let text: String = payload.iter().map(|&b| (b & 0x7F) as char).collect();
-                self.identification.push(text);
+                self.identification.push(identification_line(&payload));
                 self.send_block(block::ACK, &[])?;
                 continue;
             }
