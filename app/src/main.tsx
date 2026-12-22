@@ -14,6 +14,7 @@ import { emitApp, emitAppWhenHeard } from "./lib/store";
 import { App } from "./shell/App";
 import { isPageId } from "./shell/pages";
 import { loadGarage } from "./state/garage";
+import { startLiveLimits } from "./state/liveLimits";
 import { session, settingsStore, startSession } from "./state/session";
 import "./styles/theme.css";
 import "./styles/base.css";
@@ -39,6 +40,7 @@ async function boot(): Promise<void> {
 
   session.set({ linkText: t("caruspex::MainWindow", "Nicht verbunden") });
   startSession();
+  startLiveLimits();
   await loadGarage();
 
   const root = document.getElementById("root");
