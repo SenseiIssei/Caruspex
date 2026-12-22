@@ -255,6 +255,93 @@ fn packs_under_another_name_reach_their_car() {
     assert!(has("Subaru", "XV", 2019, "Subaru-Crosstrek"));
 }
 
+/// The values a pack makes of an answer of `header` to `request`; None where
+/// the car says "no value".
+fn values_of(repo: &str, year: i32, header: &str, request: &str, data: &str) -> Vec<Option<f64>> {
+    let pack = obdb_packs()
+        .iter()
+        .find(|p| p.repo == repo && p.covers(year))
+        .unwrap_or_else(|| panic!("no {repo} pack for {year}"));
+    obdb_pack_pids(&pack.id)
+        .iter()
+        .filter(|p| p.header == header && p.request == request)
+        .map(|p| {
+            let value = TorqueEquation::new(&p.equation)
+                .evaluate(&hex(data))
+                .unwrap_or_else(|e| panic!("{repo} {request} {}: {e}", p.equation));
+            (!p.no_value.covers(value)).then_some(value)
+        })
+        .collect()
+}
+
+#[test]
+fn psa_values_match_the_recorded_answers() {
+    // Answers OBDb recorded on a 208 (2021), an e-208 (2020, 2022) and a
+    // Mokka-e (2023), and what they mean (FIELD_FIXES in tools/gen_obdb.py).
+    for (repo, year, header, request, data, expected) in [
+        ("Peugeot-208", 2021, "6A8", "22D519", "0DFC", 223.75),
+        ("Peugeot-208", 2021, "6A8", "22D519", "0E02", 224.125),
+        ("Peugeot-208", 2021, "6A8", "22D525", "0BA5", 186.3125),
+        ("Peugeot-208", 2021, "6A8", "22D52F", "0016", 2.1484375),
+        ("Peugeot-208", 2021, "6A8", "22D530", "493E", 300_000.0),
+        ("Peugeot-208", 2021, "6A8", "22D544", "03FD", 1.021),
+        ("Peugeot-208", 2021, "6A8", "22D54A", "04FB", 1.2451171875),
+        ("Peugeot-208", 2021, "6A8", "22D556", "0678", 1656.0),
+        ("Peugeot-e-208", 2020, "6A2", "22D49C", "01526D", 86637.0),
+        ("Peugeot-e-208", 2020, "6A6", "22D49C", "0001526D", 86637.0),
+        ("Peugeot-e-208", 2020, "6B4", "22D49C", "0549B400", 86637.0),
+        ("Peugeot-e-208", 2022, "6A2", "22D402", "2A4B", 84.5859375),
+        ("Peugeot-e-208", 2022, "6A2", "22D880", "FF34", -20.4),
+        ("Peugeot-e-208", 2022, "6A2", "22D8D0", "FF39", -19.9),
+        ("Peugeot-e-208", 2022, "6B4", "22D86F", "0F91", 3.985),
+        ("Peugeot-e-208", 2020, "6B4", "22D822", "3881", 14.465),
+        // The same units in cars without a recorded answer.
+        ("Peugeot-2008", 2021, "6A2", "22D49C", "01526D", 86637.0),
+        ("Peugeot-2008", 2021, "6A6", "22D49C", "0001526D", 86637.0),
+        ("Peugeot-2008", 2021, "6B4", "22D49C", "0549B400", 86637.0),
+        ("Peugeot-3008", 2021, "6A2", "22D402", "2A4B", 84.5859375),
+        ("Peugeot-5008", 2021, "6A2", "22D8EF", "FB", -5.0),
+        ("Jeep-Avenger", 2024, "6B4", "22D49C", "0549B400", 86637.0),
+        ("VauxhallOpel-Corsa-e", 2021, "6A2", "22D496", "FFF6", -5.0),
+    ] {
+        let values = values_of(repo, year, header, request, data);
+        assert!(!values.is_empty(), "{repo} has no {header} {request}");
+        for value in values {
+            let value = value.unwrap_or_else(|| panic!("{repo} {request}: no value"));
+            assert!(
+                (value - expected).abs() < 1e-6,
+                "{repo} {header} {request} {data}: {value}, not {expected}"
+            );
+        }
+    }
+    // FFFFFFFF, recorded at 6A6 of the e-208 of 2022, is no mileage.
+    for (header, data) in [("6A2", "FFFFFF"), ("6A6", "FFFFFFFF"), ("6B4", "FFFFFFFF")] {
+        let values = values_of("Peugeot-e-208", 2022, header, "22D49C", data);
+        assert_eq!(values, [None], "{header}");
+    }
+    // 108 cells and twelve empty places.
+    let answer = "0F1A".repeat(108) + &"0000".repeat(12);
+    let cells = values_of("VauxhallOpel-Mokka", 2023, "6B4", "22D440", &answer);
+    assert_eq!(cells.len(), 120);
+    assert_eq!(cells.iter().flatten().count(), 108);
+    // Nothing shows the byte order of these, so they are not offered.
+    for request in ["22D509", "22D545", "22D54F"] {
+        assert!(values_of("Peugeot-508", 2020, "6A8", request, "0102").is_empty());
+    }
+    // The battery page finds the cells and the 12 V battery.
+    let pack = obdb_packs()
+        .iter()
+        .find(|p| p.repo == "Peugeot-e-208" && p.covers(2022))
+        .unwrap();
+    let shorts: BTreeSet<String> = obdb_pack_pids(&pack.id)
+        .into_iter()
+        .map(|p| p.short_name)
+        .collect();
+    for short in ["Cell V min", "Cell V max", "12V"] {
+        assert!(shorts.contains(short), "{short}: {shorts:?}");
+    }
+}
+
 #[test]
 fn packs_have_titles_categories_and_a_search() {
     let pack = obdb_packs()
