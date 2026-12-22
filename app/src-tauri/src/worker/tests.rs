@@ -89,6 +89,22 @@ fn log_lines(events: &[(String, Value)]) -> Vec<String> {
         .collect()
 }
 
+/// What the phone keeps its screen on for.
+#[test]
+fn measuring_is_reading_values_and_nothing_else() {
+    let (mut worker, _sink) = demo_worker();
+    assert!(!worker.measuring(), "connected alone does not count");
+    worker.handle(Job::StartLive(vec![0x0D, 0x0C, 0x05, 0x42]));
+    assert!(worker.measuring());
+    worker.handle(Job::StopLive);
+    assert!(!worker.measuring());
+    worker.handle(Job::StartLive(vec![0x0D]));
+    worker.handle(Job::Close);
+    assert!(!worker.measuring());
+    assert!(Job::HealthCheck(60).measures_long());
+    assert!(!Job::ReadFaults.measures_long());
+}
+
 #[test]
 fn connected_reports_the_way_it_went() {
     let (_worker, sink) = demo_worker();
@@ -1729,5 +1745,66 @@ fn the_kkl_scan_has_no_second_round_over_tp20() {
         Collect::named(&events, "scan_progress")
             .iter()
             .all(|p| p["again"] == false && p["total"] == total)
+    );
+}
+
+/// An adapter whose driver panics on the first answer, as a decoder bug on
+/// a malformed reply would.
+struct PanicsOnRead;
+
+impl Transport for PanicsOnRead {
+    fn write(&mut self, _data: &[u8]) -> bool {
+        true
+    }
+    fn read(&mut self, _timeout_ms: u64) -> Vec<u8> {
+        panic!("a decoder bug on a malformed reply");
+    }
+    fn flush_input(&mut self) {}
+    fn name(&self) -> String {
+        "panics".into()
+    }
+}
+
+#[test]
+fn a_panic_in_a_job_ends_the_job_but_not_the_worker() {
+    let sink = Arc::new(Collect::default());
+    let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
+    worker.apply_settings(AppSettings::default());
+    worker.handle(Job::OpenTransport {
+        transport: Box::new(PanicsOnRead),
+        protocol_order: "6".into(),
+    });
+    let events = sink.take();
+    // The interface must not stay busy, and it hears that the adapter is
+    // closed (the crash report itself comes from the panic hook).
+    assert_eq!(
+        Collect::named(&events, "busy").last().unwrap()["active"],
+        false,
+        "{events:?}"
+    );
+    assert!(!Collect::named(&events, "closed").is_empty(), "{events:?}");
+    // The next job still runs.
+    worker.handle(Job::OpenTransport {
+        transport: quick_demo(),
+        protocol_order: "6".into(),
+    });
+    let events = sink.take();
+    assert_eq!(Collect::named(&events, "connected").len(), 1, "{events:?}");
+}
+
+#[test]
+fn a_panic_in_a_scan_still_ends_the_scan() {
+    let (mut worker, sink) = demo_worker();
+    sink.take();
+    // The connection is gone under the scan, through a driver that panics.
+    worker.elm.wrap_transport(|_| Some(Box::new(PanicsOnRead)));
+    worker.handle(Job::ScanUds("vag".into()));
+    let events = sink.take();
+    let finished = Collect::named(&events, "uds_scan_finished");
+    assert_eq!(finished.len(), 1, "{events:?}");
+    assert_eq!(finished[0]["cancelled"], true);
+    assert_eq!(
+        Collect::named(&events, "busy").last().unwrap()["active"],
+        false
     );
 }
