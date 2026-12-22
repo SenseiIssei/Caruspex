@@ -34,9 +34,10 @@ mod worker;
 /// interface for anything else.
 #[doc(hidden)]
 pub mod bench {
-    pub use crate::knowledge::init_english_names;
+    pub use crate::knowledge::{dtc_lexicon, live_name};
     pub use crate::rows::{LiveEvent, LiveRow};
     pub use crate::settings::AppSettings;
+    pub use crate::texts::w;
     pub use crate::worker::{Job, Sink, Worker};
 }
 
@@ -303,9 +304,6 @@ pub fn run() {
             // has sent its own.
             let code = cli.language.clone().unwrap_or_else(|| values.language.clone());
             commands::apply_language(&commands::effective_language(&code));
-            // English tables for the other languages, built before any other
-            // thread looks at the language.
-            knowledge::init_english_names();
 
             let trip: Arc<TripState> = Arc::new(Mutex::new(Trip::default()));
             let log_file = Arc::new(Mutex::new(None));
@@ -376,6 +374,12 @@ pub fn run() {
             Ok(())
         })
         .on_window_event(|window, event| {
+            #[cfg(windows)]
+            if window.label() == "main"
+                && let tauri::WindowEvent::Resized(_) = event
+            {
+                webview_win::shrink_while_minimized(window);
+            }
             if window.label() == "main"
                 && let tauri::WindowEvent::CloseRequested { .. } = event
             {

@@ -3,18 +3,24 @@
 // from the interface catalog that build.rs makes from translations/, looked
 // up by Qt context and German source the way tr() did.
 use std::collections::HashMap;
-use std::sync::OnceLock;
+use std::sync::Mutex;
 
 use caruspex_i18n::{Language, language, language_info, translate_core_owned};
 
-type Catalog = HashMap<String, HashMap<String, String>>;
+// ui_catalog(code): the texts of one language as JSON, {"context|german": text}.
+include!(concat!(env!("OUT_DIR"), "/ui_catalog.rs"));
 
-fn catalog() -> &'static Catalog {
-    static CATALOG: OnceLock<Catalog> = OnceLock::new();
-    CATALOG.get_or_init(|| {
-        serde_json::from_str(include_str!(concat!(env!("OUT_DIR"), "/ui_catalog.json")))
-            .unwrap_or_default()
-    })
+/// The texts of the language in use. Only one language is ever unpacked;
+/// after a switch the next one takes its place.
+static CATALOG: Mutex<Option<(Language, HashMap<String, String>)>> = Mutex::new(None);
+
+fn from_catalog(language: Language, key: &str) -> Option<String> {
+    let mut catalog = CATALOG.lock().unwrap_or_else(|e| e.into_inner());
+    if catalog.as_ref().is_none_or(|(l, _)| *l != language) {
+        let texts = serde_json::from_str(ui_catalog(language_info(language).code));
+        *catalog = Some((language, texts.unwrap_or_default()));
+    }
+    catalog.as_ref()?.1.get(key).cloned()
 }
 
 /// The text in the active language.
@@ -22,14 +28,8 @@ pub fn tr(context: &str, de: &str, en: &str) -> String {
     match language() {
         Language::German => de.to_string(),
         Language::English => en.to_string(),
-        other => {
-            let code = language_info(other).code;
-            catalog()
-                .get(code)
-                .and_then(|m| m.get(&format!("{context}|{de}")))
-                .cloned()
-                .unwrap_or_else(|| translate_core_owned(other, en))
-        }
+        other => from_catalog(other, &format!("{context}|{de}"))
+            .unwrap_or_else(|| translate_core_owned(other, en)),
     }
 }
 

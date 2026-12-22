@@ -107,6 +107,11 @@ pub struct LineCounts {
     /// When the last prompt was ready to be read: the end of the adapter's
     /// answer.
     pub last_prompt: Option<Instant>,
+    /// When a read handed the last prompt to the driver. Later than
+    /// `last_prompt` by however long the reading thread overslept, which on
+    /// a busy machine is tens of milliseconds and says nothing about the
+    /// driver.
+    pub prompt_read: Option<Instant>,
 }
 
 impl LineStats {
@@ -322,6 +327,9 @@ impl<T: Transport> Transport for SimulatedSerial<T> {
                 }
             }
             if !out.is_empty() {
+                if out.contains(&b'>') {
+                    self.stats.update(|c| c.prompt_read = Some(Instant::now()));
+                }
                 return out;
             }
             if now >= deadline {
