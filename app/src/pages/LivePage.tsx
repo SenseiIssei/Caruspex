@@ -4,6 +4,7 @@
 // the chart shows every curve as a share of its own range, the table the
 // current readings, and the recording can be saved as CSV.
 import { memo, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { call } from "../api";
 import type { CustomRow, LiveRow, PidInfo, PidPackInfo } from "../api";
 import { SeriesStore, TimeSeriesChart } from "../components/charts/TimeSeriesChart";
@@ -15,8 +16,11 @@ import { Button, Card, Check, Page, PageHeader, TextInput, cx } from "../compone
 import { translator } from "../i18n";
 import type { TermId } from "../lib/glossary";
 import { useAppEvent, useBackendEvent, usePageActive } from "../lib/hooks";
+import { outside, type Limit } from "../lib/limits";
+import { LiveStats } from "../lib/liveStats";
 import { SampleLog } from "../lib/sampleLog";
 import { navigate } from "../shell/nav";
+import { hasLimits, setLimit, setLimitSound, useLimits, useLimitSound } from "../state/liveLimits";
 import { useSession, useSettings } from "../state/session";
 import { J1939LivePage } from "../components/J1939";
 import { qtFilters, stamp } from "./measure";
@@ -45,14 +49,38 @@ interface ListItem {
 // by LiveTable a few times a second.
 interface TableSource {
   rows: Map<number, LiveRow>;
+  stats: LiveStats;
   dirty: boolean;
   // Set by the table while it is on screen: draw now (after clearing).
   redraw: (() => void) | null;
 }
 
+const shown = (value: number | undefined) => (value === undefined ? "" : <span className="ltr live-value">{value.toFixed(2)}</span>);
+
+function limitText(limit: Limit | undefined, unit: string): string {
+  if (!limit) return tr("Warnschwelle setzen");
+  const parts = [limit.low === undefined ? "" : `< ${limit.low} ${unit}`, limit.high === undefined ? "" : `> ${limit.high} ${unit}`];
+  return tr("Warnt bei %1", parts.map((x) => x.trim()).filter(Boolean).join(", "));
+}
+
 // One row of the table: only rows with a new reading are drawn again.
-const LiveTableRow = memo(function LiveTableRow({ row }: { row: LiveRow }) {
+const LiveTableRow = memo(function LiveTableRow({
+  row,
+  min,
+  mean,
+  max,
+  limit,
+  onLimit,
+}: {
+  row: LiveRow;
+  min?: number;
+  mean?: number;
+  max?: number;
+  limit?: Limit;
+  onLimit: (row: LiveRow) => void;
+}) {
   const term = trimTerm(row.pid);
+  const over = !!limit && !row.text && outside(row.value, limit) !== null;
   return (
     <tr className="fade-in">
       <td>
@@ -67,18 +95,97 @@ const LiveTableRow = memo(function LiveTableRow({ row }: { row: LiveRow }) {
         ) : null}
         {row.reason ? <div className="live-reason muted">{row.reason}</div> : null}
       </td>
-      <td className={cx("num", row.warn && "warn")} title={row.reason || row.text || undefined}>
+      <td className={cx("num", (row.warn || over) && "warn")} title={row.reason || row.text || undefined}>
         <span className="ltr live-value">{row.text ? row.text : row.value.toFixed(2)}</span>
       </td>
       <td className="muted">{row.unit}</td>
+      <td className="num muted">{shown(min)}</td>
+      <td className="num muted">{shown(mean)}</td>
+      <td className="num muted">{shown(max)}</td>
+      <td className="live-limit-cell">
+        {row.text ? null : (
+          <button
+            type="button"
+            className={cx("live-limit", limit && "on")}
+            title={limitText(limit, row.unit)}
+            aria-label={`${row.name}: ${limitText(limit, row.unit)}`}
+            onClick={() => onLimit(row)}
+          >
+            <Icon name="alert" size={15} />
+          </button>
+        )}
+      </td>
     </tr>
   );
 });
+
+// The limits of one value. An empty field means no limit on that side.
+function LimitDialog({ row, limit, onClose }: { row: LiveRow; limit?: Limit; onClose: () => void }) {
+  const [low, setLow] = useState(limit?.low?.toString() ?? "");
+  const [high, setHigh] = useState(limit?.high?.toString() ?? "");
+  const parse = (text: string): number | undefined => (text.trim() === "" ? undefined : Number(text.trim().replace(",", ".")));
+  const from = parse(low);
+  const to = parse(high);
+  const wrong = [from, to].some((v) => v !== undefined && !Number.isFinite(v)) || (from !== undefined && to !== undefined && from >= to);
+  const unit = row.unit ? ` (${row.unit})` : "";
+  return (
+    <Modal
+      small
+      title={tr("Warnschwelle: %1", row.name)}
+      icon="alert"
+      onClose={onClose}
+      footer={
+        <>
+          {limit ? (
+            <Button
+              onClick={() => {
+                setLimit(row.pid, null);
+                onClose();
+              }}
+            >
+              {tr("Entfernen")}
+            </Button>
+          ) : null}
+          <Button
+            variant="primary"
+            disabled={wrong}
+            onClick={() => {
+              setLimit(row.pid, { low: from, high: to });
+              onClose();
+            }}
+          >
+            {tr("Übernehmen")}
+          </Button>
+        </>
+      }
+    >
+      <div className="live-limit-form">
+        <label>
+          {tr("Warnen unter")}
+          {unit}
+          <TextInput value={low} onChange={setLow} inputMode="decimal" />
+        </label>
+        <label>
+          {tr("Warnen über")}
+          {unit}
+          <TextInput value={high} onChange={setHigh} inputMode="decimal" />
+        </label>
+      </div>
+      <p className={wrong ? "live-limit-wrong" : "hint"}>
+        {wrong
+          ? tr("Bitte Zahlen eintragen, die untere kleiner als die obere.")
+          : tr("Ein leeres Feld heißt: keine Grenze. Gewarnt wird, solange der Wert gemessen wird, auch im Fahrmodus.")}
+      </p>
+    </Modal>
+  );
+}
 
 // The current readings. Its own component, so the long list of values beside
 // it is not drawn again with every update.
 const LiveTable = memo(function LiveTable({ source }: { source: TableSource }) {
   const active = usePageActive();
+  const limits = useLimits();
+  const [editing, setEditing] = useState<LiveRow | null>(null);
   const [, setVersion] = useState(0);
   // The table follows the values a few times a second while on screen.
   useEffect(() => {
@@ -106,14 +213,36 @@ const LiveTable = memo(function LiveTable({ source }: { source: TableSource }) {
             <th>{tr("Messwert")}</th>
             <th className="num">{tr("Wert")}</th>
             <th>{tr("Einheit")}</th>
+            <th className="num">{tr("Min")}</th>
+            <th className="num">{tr("Mittel")}</th>
+            <th className="num">{tr("Max")}</th>
+            <th aria-label={tr("Warnschwelle setzen")} />
           </tr>
         </thead>
         <tbody>
-          {rows.map((row) => (
-            <LiveTableRow key={row.pid} row={row} />
-          ))}
+          {rows.map((row) => {
+            const stat = source.stats.get(row.pid);
+            return (
+              <LiveTableRow
+                key={row.pid}
+                row={row}
+                min={stat?.min}
+                mean={stat?.mean}
+                max={stat?.max}
+                limit={limits[row.pid]}
+                onLimit={setEditing}
+              />
+            );
+          })}
         </tbody>
       </table>
+      {/* Outside the page: its slot is transformed, which would push the dialog down by the title bar. */}
+      {editing
+        ? createPortal(
+            <LimitDialog key={editing.pid} row={editing} limit={limits[editing.pid]} onClose={() => setEditing(null)} />,
+            document.body,
+          )
+        : null}
     </div>
   );
 });
@@ -145,7 +274,7 @@ function CarLivePage() {
   const [nothingChosen, setNothingChosen] = useState(false);
 
   const store = useRef(new SeriesStore()).current;
-  const readings = useRef<TableSource>({ rows: new Map(), dirty: false, redraw: null }).current;
+  const readings = useRef<TableSource>({ rows: new Map(), stats: new LiveStats(), dirty: false, redraw: null }).current;
   const recorded = useRef(new SampleLog()).current;
   const clockStart = useRef<number | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
@@ -200,6 +329,7 @@ function CarLivePage() {
     if (connected) return;
     setRunning(false);
     readings.rows.clear();
+    readings.stats.clear();
     readings.dirty = true;
     readings.redraw?.();
   }, [connected, readings]);
@@ -293,6 +423,7 @@ function CarLivePage() {
       readings.rows.set(row.pid, row);
       readings.dirty = true;
       if (row.text || seconds === null) continue; // status values do not belong in the chart
+      if (runningRef.current && !row.reason) readings.stats.add(row.pid, row.value);
       if (recordRef.current) {
         recorded.push(seconds, row.pid, row.name, row.value, row.unit);
         if (recorded.length === 1) setCanExport(true);
@@ -320,12 +451,20 @@ function CarLivePage() {
     store.setWindow(settings.chartWindowSeconds);
     clockStart.current = performance.now();
     recorded.clear();
+    readings.stats.clear();
     setCanExport(false);
     void (async () => {
       await call("start_live", { pids });
       if (custom.length > 0) await call("start_custom_poll", { keys: custom });
     })();
     setRunning(true);
+  };
+
+  const anyLimit = hasLimits(useLimits());
+  const limitSound = useLimitSound();
+  const resetStats = () => {
+    readings.stats.clear();
+    readings.redraw?.();
   };
 
   const toggleFromOutside = () => {
@@ -440,6 +579,14 @@ function CarLivePage() {
         <Check checked={record} onChange={setRecord}>
           {tr("mitschreiben")}
         </Check>
+        <Button icon="refresh" disabled={!running} title={tr("Min, Mittel und Max von vorn beginnen")} onClick={resetStats}>
+          {tr("Min/Max zurücksetzen")}
+        </Button>
+        {anyLimit ? (
+          <Check checked={limitSound} onChange={setLimitSound}>
+            {tr("Warnton")}
+          </Check>
+        ) : null}
         <span className="spacer" />
         {onKLine && (
           <span className="hint live-hint">{tr("Die Werte laufen einzeln über den Bus, daher aktualisiert es auf der K-Line gemächlich.")}</span>

@@ -181,7 +181,18 @@ fn json_keys_keep_the_old_order() {
         .filter(|l| l.starts_with("  \""))
         .map(|l| l.trim_start().split('"').nth(1).unwrap())
         .collect();
-    assert_eq!(keys, ["adapter", "vin", "brand", "status", "faults"]);
+    // The keys of the C++ version first, then what is new.
+    assert_eq!(
+        keys,
+        [
+            "adapter",
+            "vin",
+            "brand",
+            "status",
+            "faults",
+            "thisDriveCycle"
+        ]
+    );
 }
 
 // ---------------------------------------------------------------------------

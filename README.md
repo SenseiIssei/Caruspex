@@ -123,6 +123,7 @@ forced per run with `--language fr` and so on. How translations are made and che
 - Every mode 01 value of SAE J1979 up to PID C4: 145 PIDs with more than 300 readings, grouped and searchable.
 - Odometer, gear, oil temperature, fuel rate, torque, boost, exhaust temperatures, particulate filter, AdBlue, NOx and hybrid battery, as far as the car reports them.
 - Rolling chart and CSV recording.
+- Smallest, average and largest reading for every value, and your own warning limits with a message on every page and an optional tone.
 
 ![Live data](docs/screenshot-live.png)
 
@@ -133,6 +134,7 @@ forced per run with `--language fr` and so on. How translations are made and che
 
 ### Inspection
 - Readiness monitors in plain words, freeze frame, VIN.
+- Readiness on this drive as well (PID 41): which self-tests have finished on the current drive, which are still running and which the car switched off this time (too cold outside, tank too empty), next to the state since clearing. For every test still open, how to drive to finish it, cold start ones first.
 - Mode 06 component monitoring with value and limits, misfire counts per cylinder.
 - ECU names, calibration IDs and checksums from mode 09, per control unit.
 - Raw ELM327 terminal.
@@ -462,7 +464,7 @@ target/release/caruspex_cli read --tcp 127.0.0.1:35000
 
 | Command | What it does |
 |---|---|
-| `read` | Warning lamp, readiness and fault codes, with the meaning for the make when the VIN gives it away |
+| `read` | Warning lamp, readiness (since clearing and on this drive) and fault codes, with the meaning for the make when the VIN gives it away |
 | `vin` | VIN, what it says (maker, country, model year, check digit) and the matching car from the catalog |
 | `freeze` | Every freeze frame, one per stored fault |
 | `health` | Health check: faults, readiness, mode 06 and a live series (`--seconds N`, 15 by default) |

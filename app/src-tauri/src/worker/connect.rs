@@ -86,6 +86,7 @@ impl Worker {
         }
         self.facts.port_opened = Some(true);
         self.facts.port_busy = false;
+        self.protocol_order = protocol_order.to_string();
         let order = prefer_protocol(protocol_order, &self.prefer_protocol);
         let result = self.elm.connect(transport, &order);
         // When several ports or rates are tried, the attempt where the
@@ -131,8 +132,12 @@ impl Worker {
                 "rawCan": self.can_link.is_some(),
                 "stnBuses": stn_buses,
                 "route": route,
+                // A lost connection that came back by itself: no reason to
+                // leave the page the user is on.
+                "again": self.coming_back,
             }),
         );
+        self.coming_back = false;
         Ok(())
     }
 
@@ -150,30 +155,7 @@ impl Worker {
         ));
         self.prefer_protocol = route.protocol.clone();
         self.quiet = Some(None);
-        // The usual rates when the remembered one is unknown.
-        let baud = i32::try_from(route.baud).unwrap_or(0);
-        match route.kind.as_str() {
-            "serial" if !route.device.is_empty() => {
-                self.open_serial(&route.device, baud, &protocol_order_of(&then))
-            }
-            "tcp" => {
-                let (host, port) = route
-                    .device
-                    .rsplit_once(':')
-                    .and_then(|(h, p)| p.parse().ok().map(|p| (h.to_string(), p)))
-                    .unwrap_or((route.device.clone(), 35000));
-                self.open_tcp(&host, port, &protocol_order_of(&then))
-            }
-            "ble" if !route.device.is_empty() => self.open_ble(
-                &route.device,
-                &route.name,
-                route.kinds,
-                &protocol_order_of(&then),
-            ),
-            "can" if !route.device.is_empty() => self.open_can(&route.device),
-            "enet" => self.open_enet(&route.device),
-            _ => {}
-        }
+        self.open_route(&route, &protocol_order_of(&then));
         let error = self.quiet.take().flatten();
         if self.elm.connected() || self.truck_connected() {
             self.prefer_protocol.clear();
@@ -202,6 +184,31 @@ impl Worker {
         ));
         self.handle(then);
         self.prefer_protocol.clear();
+    }
+
+    /// The way a connection went once more.
+    pub(super) fn open_route(&mut self, route: &ConnectRoute, protocol_order: &str) {
+        // The usual rates when the remembered one is unknown.
+        let baud = i32::try_from(route.baud).unwrap_or(0);
+        match route.kind.as_str() {
+            "serial" if !route.device.is_empty() => {
+                self.open_serial(&route.device, baud, protocol_order)
+            }
+            "tcp" => {
+                let (host, port) = route
+                    .device
+                    .rsplit_once(':')
+                    .and_then(|(h, p)| p.parse().ok().map(|p| (h.to_string(), p)))
+                    .unwrap_or((route.device.clone(), 35000));
+                self.open_tcp(&host, port, protocol_order)
+            }
+            "ble" if !route.device.is_empty() => {
+                self.open_ble(&route.device, &route.name, route.kinds, protocol_order)
+            }
+            "can" if !route.device.is_empty() => self.open_can(&route.device),
+            "enet" => self.open_enet(&route.device),
+            _ => {}
+        }
     }
 
     pub(super) fn open_serial(&mut self, device: &str, baud: i32, protocol_order: &str) {
@@ -365,6 +372,9 @@ impl Worker {
         self.busy(true);
         self.set_elm_log();
         self.begin_connect(LinkKind::Wifi);
+        // A phone sends sockets out over mobile data otherwise.
+        #[cfg(target_os = "android")]
+        crate::android::bind_wifi(true);
         let (address, number) = (host.to_string(), port.clamp(0, 65535) as u16);
         // One attempt per address at a time: many Wi-Fi adapters take a
         // single client, and an abandoned attempt may still hold it.
@@ -548,6 +558,8 @@ impl Worker {
         self.busy(true);
         self.set_elm_log();
         self.begin_connect(LinkKind::Network);
+        #[cfg(target_os = "android")]
+        crate::android::bind_wifi(true);
         if host.is_empty() {
             self.log(w(
                 "Suche das Auto im Netzwerk (ENET und DoIP) ...",

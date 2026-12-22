@@ -68,5 +68,47 @@
       "severity": "High",
       "system": "Ignition and combustion"
     }
+  ],
+  "thisDriveCycle": [
+    {
+      "name": "Misfire",
+      "enabled": true,
+      "complete": true
+    },
+    {
+      "name": "Fuel system",
+      "enabled": true,
+      "complete": true
+    },
+    {
+      "name": "Comprehensive components",
+      "enabled": true,
+      "complete": true
+    },
+    {
+      "name": "Catalyst",
+      "enabled": true,
+      "complete": true
+    },
+    {
+      "name": "Evaporative system",
+      "enabled": false,
+      "complete": false
+    },
+    {
+      "name": "Oxygen sensor",
+      "enabled": true,
+      "complete": true
+    },
+    {
+      "name": "Oxygen sensor heater",
+      "enabled": true,
+      "complete": true
+    },
+    {
+      "name": "EGR system",
+      "enabled": true,
+      "complete": false
+    }
   ]
 }
