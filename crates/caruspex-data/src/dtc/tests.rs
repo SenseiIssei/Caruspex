@@ -1137,3 +1137,36 @@ fn new_codes_of_gm() {
         assert!(!lookup_dtc(code, "Opel").known, "{code} reached Opel");
     }
 }
+
+#[test]
+fn new_codes_of_hyundai_volvo_and_subaru() {
+    let _lang = english();
+    for (code, brand, text) in [
+        ("C1290", "Kia", "Electric power steering torque sensor"),
+        (
+            "P1E0C",
+            "Hyundai",
+            "On-board charger input relay - stuck closed",
+        ),
+        (
+            "B1487",
+            "Kia",
+            "Passenger airbag, stage 2 - short to ground",
+        ),
+        ("U14D5", "Volvo", "Front camera calibration"),
+        (
+            "C2922",
+            "Subaru",
+            "Front left damper control acceleration sensor - circuit high",
+        ),
+        (
+            "P1C46",
+            "Subaru",
+            "Hybrid battery cell block voltages uneven",
+        ),
+    ] {
+        let info = lookup_dtc(code, brand);
+        assert!(info.known, "{brand} {code}");
+        assert!(info.text.starts_with(text), "{brand} {code}: {}", info.text);
+    }
+}

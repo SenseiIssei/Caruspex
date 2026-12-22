@@ -88,20 +88,20 @@ Manufacturer codes per family: before 2026-12-10, after the first three imports 
 | Toyota/Lexus | 38 | 95 | 143 | 28 | 33 | 39 | 76 |
 | Honda/Acura | 58 | 68 | 79 | 26 | 17 | 25 | 28 |
 | Nissan/Infiniti | 81 | 132 | 235 | 44 | 17 | 43 | 148 |
-| Hyundai/Kia | 17 | 58 | 127 | 7 | 28 | 46 | 74 |
+| Hyundai/Kia | 17 | 58 | 242 | 7 | 28 | 77 | 158 |
 | Renault/Dacia | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Peugeot/Citroën | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Fiat/Alfa Romeo | 47 | 74 | 100 | 0 | 39 | 46 | 54 |
 | Chrysler/Dodge/Jeep/Ram | 239 | 425 | 652 | 0 | 335 | 407 | 245 |
-| Volvo | 0 | 4 | 46 | 0 | 1 | 0 | 46 |
-| Subaru | 16 | 35 | 60 | 8 | 4 | 11 | 41 |
+| Volvo | 0 | 4 | 84 | 0 | 1 | 0 | 84 |
+| Subaru | 16 | 35 | 87 | 8 | 4 | 11 | 68 |
 | Mitsubishi | 7 | 14 | 32 | 5 | 1 | 9 | 18 |
 | Porsche | 0 | 91 | 206 | 0 | 9 | 32 | 174 |
 | Jaguar/Land Rover | 0 | 59 | 60 | 0 | 14 | 21 | 39 |
 | Suzuki | 0 | 0 | 8 | 0 | 0 | 0 | 8 |
 | Saab | 0 | 0 | 101 | 0 | 0 | 0 | 101 |
 | Isuzu | 0 | 0 | 10 | 0 | 0 | 1 | 9 |
-| **Total** | **722** | **2412** | **5724** | **294** | **618** | **922** | **4508** |
+| **Total** | **722** | **2412** | **5904** | **294** | **618** | **953** | **4657** |
 
 ### Marked as unconfirmed
 
@@ -124,6 +124,13 @@ Some makers use one number for different faults, depending on the car or on the 
 - Nissan C258E: in the driver assistance of the Ariya (10246446) and in the radar control unit of the Infiniti QX60 (11033024).
 
 Read again on the way: Jaguar/Land Rover B14AD is the touch screen, as its bulletin (10142161) says, and Hyundai C1604 is filed under the chassis, not under the steering. None of this was tested on a car.
+
+### New codes of Hyundai, Volvo and Subaru, 2026-12-22
+
+115 codes of Hyundai, Kia and Genesis, 38 of Volvo and 27 of Subaru, all from bulletins at NHTSA. Every row was searched in its bulletin again. All codes are in them; Subaru P1C46 to P1C49 stand there as a short list ("P1C45, 46, 47, 48, 49").
+
+- The table of the Hyundai steering bulletin (29 codes) and other shifted tables were compared with the page as a picture, because the text layer mixes the columns.
+- Volvo often names the code and the unit, but not the exact place. The text says so: "which wheel is not documented", "position not documented".
 
 ### New codes of GM, 2026-12-22
 

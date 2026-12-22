@@ -1357,6 +1357,121 @@ HYUNDAI;U1118;Hybrid/EV battery coolant pump;;Lost communication;:;medium;hybrid
 HYUNDAI;U1341;Integrated electronic brake unit;;Lost communication;:;medium;network;lost_comm;confirmed;10247558,10252364
 HYUNDAI;U151A;Electronic brake booster control module A (P2 CAN);;;-;medium;brakes;;single;11038419
 HYUNDAI;U151B;Electronic brake booster control module A (C CAN);;;-;medium;brakes;;single;11038419
+HYUNDAI;B1210;Left front parking sensor;;fault;-;low;body;;single;11038722,11038724
+HYUNDAI;B1211;Front left centre parking sensor;;fault;-;low;body;;single;11038722,11038724
+HYUNDAI;B1212;Front right centre parking sensor;;fault;-;low;body;;single;11038722,11038724
+HYUNDAI;B1213;Right front parking sensor;;fault;-;low;body;;single;11038722,11038724
+HYUNDAI;B1214;Park assist sensor rear left outer;;fault;-;low;body;;single;11038722,11038724
+HYUNDAI;B1215;Park assist sensor rear left inner;;fault;-;low;body;;single;11038722,11038724
+HYUNDAI;B1216;Park assist sensor rear right inner;;fault;-;low;body;;single;11038722,11038724
+HYUNDAI;B1217;Park assist sensor rear right outer;;fault;-;low;body;;single;11038722,11038724
+HYUNDAI;B1348;Driver airbag stage %1 circuit;1;short to ground;-;high;airbag;airbag;confirmed;10212197,11009747,11038597
+HYUNDAI;B1349;Driver airbag stage %1 circuit;1;short to battery;-;high;airbag;airbag;single;11038597
+HYUNDAI;B1354;Passenger airbag, stage %1;1;short to ground;-;high;airbag;airbag;confirmed;10212197,11009747
+HYUNDAI;B1363;Driver seat belt pretensioner circuit resistance;;short to ground;-;high;airbag;airbag;confirmed;10212197,11009747
+HYUNDAI;B1369;Passenger seat belt pretensioner circuit resistance;;short to ground;-;high;airbag;airbag;confirmed;10212197,11009747
+HYUNDAI;B1375;Passenger airbag active vent circuit;;short to ground;-;high;airbag;airbag;confirmed;10212197,11009747
+HYUNDAI;B1431;Driver side rear side airbag circuit;;short to ground;-;high;airbag;airbag;confirmed;10212197,11009747
+HYUNDAI;B1435;Passenger side rear side airbag circuit;;short to ground;-;high;airbag;airbag;confirmed;10212197,11009747
+HYUNDAI;B1447;Occupant classification system sensor mat;;;-;high;airbag;airbag;single;10090092
+HYUNDAI;B1448;Occupant classification system sensor mat;;;-;high;airbag;airbag;single;10090092
+HYUNDAI;B1449;Occupant classification system sensor mat;;;-;high;airbag;airbag;single;10090092
+HYUNDAI;B1450;Occupant classification system sensor mat;;;-;high;airbag;airbag;single;10090092
+HYUNDAI;B1475;Driver side curtain airbag circuit;;short to ground;-;high;airbag;airbag;confirmed;10212197,11009747
+HYUNDAI;B1479;Passenger side curtain airbag circuit;;short to ground;-;high;airbag;airbag;confirmed;10212197,11009747
+HYUNDAI;B1482;Driver airbag stage %1 circuit;2;resistance too low;-;high;airbag;airbag;single;11038597
+HYUNDAI;B1483;Driver airbag stage %1 circuit;2;short to ground;-;high;airbag;airbag;confirmed;10212197,11009747,11038597
+HYUNDAI;B1487;Passenger airbag, stage %1;2;short to ground;-;high;airbag;airbag;confirmed;10212197,11009747
+HYUNDAI;B1490;Occupant classification system sensor mat;;;-;high;airbag;airbag;single;11025768
+HYUNDAI;B1493;Occupant classification system sensor mat;;;-;high;airbag;airbag;single;11025768
+HYUNDAI;B1494;Occupant classification system sensor mat;;;-;high;airbag;airbag;single;11025768
+HYUNDAI;B1620;Airbag control unit;;internal fault;-;high;airbag;airbag;confirmed;11009022,11038597
+HYUNDAI;B1703;Driver seat belt buckle pretensioner circuit;;short to ground;-;high;airbag;airbag;confirmed;10212197,11009747
+HYUNDAI;B1708;Passenger seat belt buckle pretensioner circuit;;short to ground;-;high;airbag;airbag;confirmed;10212197,11009747
+HYUNDAI;B1713;Driver knee airbag;;short to ground;-;high;airbag;airbag;confirmed;10212197,11009747
+HYUNDAI;B1718;Passenger knee airbag;;short to ground;-;high;airbag;airbag;confirmed;10212197,11009747
+HYUNDAI;B1732;Driver seat belt anchor pretensioner circuit;;short to ground;-;high;airbag;airbag;confirmed;10212197,11009747
+HYUNDAI;B1736;Passenger seat belt anchor pretensioner circuit;;short to ground;-;high;airbag;airbag;confirmed;10212197,11009747
+HYUNDAI;B1765;Occupant classification system sensor mat;;;-;high;airbag;airbag;single;11025768
+HYUNDAI;B2473;Steering wheel vibration motor;;open;-;low;body;;confirmed;10191841,11038597
+HYUNDAI;B2617;Airbag warning lamp message to the instrument cluster;;timeout;-;high;airbag;airbag;single;11038597
+HYUNDAI;C1102;Battery voltage;;fault;-;medium;steering;;single;10168850
+HYUNDAI;C1260;Steering wheel angle sensor;;fault;-;medium;steering;;single;10168850
+HYUNDAI;C1261;Steering angle sensor zero point setting;;fault;-;medium;steering;;single;10168850
+HYUNDAI;C1290;Electric power steering torque sensor;;fault;-;medium;steering;;single;10168850
+HYUNDAI;C1312;Left front tyre pressure sensor radio channel;;fault;-;medium;chassis;;single;10186817,10230909
+HYUNDAI;C1313;Right front tyre pressure sensor radio channel;;fault;-;medium;chassis;;single;10186817,10230909
+HYUNDAI;C1314;Left rear tyre pressure sensor radio channel;;fault;-;medium;chassis;;single;10186817,10230909
+HYUNDAI;C1315;Right rear tyre pressure sensor radio channel;;fault;-;medium;chassis;;single;10186817,10230909
+HYUNDAI;C1335;Tire pressure sensor rear right;;;-;medium;chassis;;single;10116101
+HYUNDAI;C1374;Front left centre parking sensor;;;-;low;body;;single;11037493,11037494
+HYUNDAI;C1603;Power steering motor overheat protection;;;-;medium;steering;;single;10168850
+HYUNDAI;C1612;Transmission control signal to the power steering;;fault;-;medium;steering;;single;10168850
+HYUNDAI;C1616;Power steering CAN bus off;;;-;medium;steering;;single;10168850
+HYUNDAI;C1622;Vehicle speed signal to the power steering;;fault;-;medium;steering;;single;10168850
+HYUNDAI;C1623;CAN communication of the power steering with the steering angle sensor;;timeout;-;medium;steering;;single;10168850
+HYUNDAI;C1628;Instrument cluster signal to the power steering;;fault;-;medium;steering;;single;10168850
+HYUNDAI;C1646;Transmission control signal to the power steering;;fault;-;medium;steering;;single;10168850
+HYUNDAI;C1656;Instrument cluster signal to the power steering;;fault;-;medium;steering;;single;10168850
+HYUNDAI;C1662;Tyre pressure sensor auto-learning;;fault;-;medium;chassis;;single;10186817,10230909
+HYUNDAI;C1687;CAN communication of the power steering with the stability management (VSM);;timeout;-;medium;steering;;single;10168850
+HYUNDAI;C1688;Stability management (VSM) signal to the power steering;;fault;-;medium;steering;;single;10168850
+HYUNDAI;C1692;Stability management (VSM) signal to the power steering;;fault;-;medium;steering;;single;10168850
+HYUNDAI;C1696;Parking assist (SPAS) signal to the power steering;;fault;-;medium;steering;;single;10168850
+HYUNDAI;C1697;Parking assist (SPAS) signal to the power steering;;fault;-;medium;steering;;single;10168850
+HYUNDAI;C1704;Power steering control unit fail-safe relay;;fault;-;medium;steering;;single;10168850
+HYUNDAI;C1705;Power steering control unit;;internal fault;-;medium;steering;;single;10168850
+HYUNDAI;C2400;Electric power steering motor;;fault;-;medium;steering;;single;10168850
+HYUNDAI;C2401;Electric power steering motor;;circuit;-;medium;steering;;single;10168850
+HYUNDAI;C2412;Electric power steering motor;;supply voltage circuit;-;medium;steering;;single;10168850
+HYUNDAI;C2413;Power steering control unit;;internal fault;-;medium;steering;;single;10168850
+HYUNDAI;P14EE;EVAP system check valve;;fault;-;low;evap;evap_valve;single;11012362
+HYUNDAI;P17D2;Modular clutch actuator (hybrid);;;-;medium;transmission;;single;10228216,10227331
+HYUNDAI;P1820;4WD coupling actuator motor;;overcurrent;-;medium;transmission;;single;10168851
+HYUNDAI;P1821;4WD coupling actuator motor;;overcurrent;-;medium;transmission;;single;10168851
+HYUNDAI;P1822;4WD coupling actuator motor;;open;-;medium;transmission;;single;10168851
+HYUNDAI;P1823;4WD coupling actuator motor;;voltage low;-;medium;transmission;;single;10168851
+HYUNDAI;P1824;4WD coupling actuator motor;;overload;-;medium;transmission;;single;10168851
+HYUNDAI;P1825;4WD coupling pressure sensor voltage;;outside the valid range;-;medium;transmission;;single;10168851
+HYUNDAI;P1826;4WD coupling pressure sensor voltage;;outside the valid range;-;medium;transmission;;single;10168851
+HYUNDAI;P1827;4WD coupling pressure sensor;;short to battery;-;medium;transmission;;single;10168851
+HYUNDAI;P1828;4WD coupling pressure sensor;;short to ground;-;medium;transmission;;single;10168851
+HYUNDAI;P1829;4WD coupling actual torque;;too low;-;medium;transmission;;single;10168851
+HYUNDAI;P1830;4WD coupling actual torque;;too low;-;medium;transmission;;single;10168851
+HYUNDAI;P1831;4WD drive coupling;;overload;-;medium;transmission;;single;10168851
+HYUNDAI;P1832;4WD drive coupling;;overload;-;medium;transmission;;single;10168851
+HYUNDAI;P1833;4WD coupling actuator motor;;over temperature;-;medium;transmission;;single;10168851
+HYUNDAI;P1834;4WD coupling actuator motor;;over temperature;-;medium;transmission;;single;10168851
+HYUNDAI;P1882;Electronic limited slip differential actuator;;;-;medium;transmission;;single;10245584,10235562
+HYUNDAI;P1889;Electronic limited slip differential actuator;;;-;medium;transmission;;single;10245584,10235562
+HYUNDAI;P1896;Electronic limited slip differential actuator;;;-;medium;transmission;;single;10245584,10235562
+HYUNDAI;P1955;Transfer case actuator;;;-;medium;transmission;;single;10245583,10235562
+HYUNDAI;P1A8C;DC/DC converter input current;;too high;-;medium;hybrid;;single;10242579
+HYUNDAI;P1A8D;DC/DC converter voltage path;;fault;-;medium;hybrid;;single;10242579
+HYUNDAI;P1A93;LDC (low voltage DC/DC converter) control unit;;fault;-;medium;hybrid;;single;10242579
+HYUNDAI;P1AA6;Hybrid/EV battery abnormal performance detected;;;-;high;hybrid;hybrid_battery;single;10236658,10236660
+HYUNDAI;P1AAA;Hybrid/EV battery deviation during charging;;;-;high;hybrid;hybrid_battery;confirmed;10236658,11035089,10244989
+HYUNDAI;P1AAB;Hybrid/EV battery pack temperature;;too high;-;high;hybrid;hybrid_battery;confirmed;10236658,11035089,10244989
+HYUNDAI;P1AAC;Hybrid/EV battery cell voltage;;too high;-;high;hybrid;hybrid_battery;confirmed;10236658,11035089,10244989
+HYUNDAI;P1AAD;Hybrid/EV battery cell voltage;;too low;-;high;hybrid;hybrid_battery;confirmed;10236658,11035089,10244989
+HYUNDAI;P1AAE;Hybrid/EV battery temperature deviation;;;-;high;hybrid;hybrid_battery;confirmed;10236658,11035089,10244989
+HYUNDAI;P1AAF;Hybrid/EV battery moving average voltage deviation;;;-;high;hybrid;hybrid_battery;confirmed;10236658,11035089,10244989
+HYUNDAI;P1AB0;Hybrid/EV battery voltage difference during relaxation;;;-;high;hybrid;hybrid_battery;single;11035089
+HYUNDAI;P1AD3;Hybrid/EV battery abnormal performance (MISD monitoring);;;-;high;hybrid;hybrid_battery;confirmed;11016997,11038467
+HYUNDAI;P1AD8;Hybrid/EV battery charge curve (dQ/dV) transition detected;;;-;high;hybrid;hybrid_battery;single;11035089
+HYUNDAI;P1B74;High voltage battery sensor;;circuit;-;high;hybrid;hybrid_battery;single;10109653,10109696
+HYUNDAI;P1B76;High voltage relay;;fault;-;high;hybrid;hybrid_system;confirmed;10160095,10238380
+HYUNDAI;P1E01;On-board charger PFC voltage sensor;;not plausible;-;medium;hybrid;;confirmed;11004385,11035254,11033693
+HYUNDAI;P1E02;On-board charger PFC voltage sensor;;circuit low;-;medium;hybrid;;confirmed;11004385,11033693
+HYUNDAI;P1E0C;On-board charger input relay;;stuck closed;-;medium;hybrid;;confirmed;11004385,11035254,11033693
+HYUNDAI;P1E14;On-board charger PFC output voltage;;too high;-;medium;hybrid;;single;11033693,11034029
+HYUNDAI;P3152;Hydrogen pressure sensor;;;-;medium;fuel;;single;10169383,10169385
+HYUNDAI;P3153;Hydrogen pressure sensor;;;-;medium;fuel;;single;10169383,10169385
+HYUNDAI;U1104;Gear shift control module;;Lost communication;:;medium;transmission;lost_comm;single;10207809,10241796
+HYUNDAI;U1112;LIN communication;;fault;-;medium;network;;confirmed;11014236,11033992
+HYUNDAI;U1128;Hybrid/EV battery pack coolant control valve %1;A;Lost communication;:;medium;hybrid;lost_comm;single;11027618
+HYUNDAI;U1310;Battery charger;;Lost communication;:;medium;hybrid;lost_comm;single;11035254
+HYUNDAI;U1700;LIN communication;;fault;-;medium;network;;single;11036140
 FIAT;B1000;Control unit electronics;;;-;medium;body;ecu_internal;single;10121872
 FIAT;B1004;Tailgate release button;;;-;low;body;;confirmed;11010469,10242742,11010782
 FIAT;B1006;Camera module;;;-;low;body;;confirmed;10175724,10176478
@@ -2161,6 +2276,33 @@ SUBARU;P1C06;12 volt battery relay circuit for closing;;performance;-;medium;hyb
 SUBARU;P1C07;12 volt battery relay circuit for opening;;performance;-;medium;hybrid;;single;10154420
 SUBARU;P1C14;Generator;;performance;-;medium;charging;alternator;single;10130274
 SUBARU;P1C7E;High voltage system isolation fault in the transaxle area;;;-;high;hybrid;hv_isolation;single;10237306
+SUBARU;B14A1;Sun load sensor;;circuit;-;low;climate;;single;11016167
+SUBARU;B1472;Air conditioning inverter high voltage output;;circuit;-;medium;climate;;single;11030556
+SUBARU;B1474;Air conditioning inverter cooling/heating;;fault;-;medium;climate;;single;11030556
+SUBARU;B22A7;Bluetooth connection;;fault;-;low;network;;single;11039390
+SUBARU;B22A8;Bluetooth disconnected;;;-;low;network;;single;11039390
+SUBARU;B2811;Power steering reports a fault;;;-;medium;steering;;single;11040471
+SUBARU;B2A0E;Mute line;;circuit;-;low;body;;single;10198772
+SUBARU;C2922;Front left damper control acceleration sensor;;circuit high;-;medium;chassis;;single;11034241
+SUBARU;C2923;Front left damper control acceleration sensor;;circuit/open;-;medium;chassis;;single;11034241
+SUBARU;C2924;Front left damper control acceleration sensor signal;;fault;-;medium;chassis;;single;11034241
+SUBARU;C2925;Front right damper control acceleration sensor;;circuit low;-;medium;chassis;;single;11034241
+SUBARU;C2926;Front right damper control acceleration sensor;;circuit high;-;medium;chassis;;single;11034241
+SUBARU;C2927;Front right damper control acceleration sensor;;circuit/open;-;medium;chassis;;single;11034241
+SUBARU;C2928;Front right damper control acceleration sensor signal;;fault;-;medium;chassis;;single;11034241
+SUBARU;C2929;Front left damper control acceleration sensor;;circuit low;-;medium;chassis;;single;11034241
+SUBARU;P1378;Engine pre-ignition detected;;;-;high;ignition;;single;10225745
+SUBARU;P1500;Radiator fan relay 1;;circuit;-;medium;cooling;;single;10225745
+SUBARU;P1603;Engine stall recorded;;;-;medium;engine;;single;11016203
+SUBARU;P1604;Engine starting behaviour;;fault;-;medium;engine;;single;10246115
+SUBARU;P1714;Throttle position sensor supply to the automatic transmission;;circuit;-;medium;transmission;;single;10225745
+SUBARU;P1C45;Hybrid battery cell block voltages uneven;;;-;medium;hybrid;;single;10180732
+SUBARU;P1C46;Hybrid battery cell block voltages uneven;;;-;medium;hybrid;;single;10180732
+SUBARU;P1C47;Hybrid battery cell block voltages uneven;;;-;medium;hybrid;;single;10180732
+SUBARU;P1C48;Hybrid battery cell block voltages uneven;;;-;medium;hybrid;;single;10180732
+SUBARU;P1C49;Hybrid battery cell block voltages uneven;;;-;medium;hybrid;;single;10180732
+SUBARU;P1C5A;Hybrid battery cell block voltages uneven;;;-;medium;hybrid;;single;10180732
+SUBARU;U2552;Charging communication module power relay;;sense circuit;-;low;hybrid;;single;11036792
 MITSUBISHI;B1137;Park position switch of the keyless system;;;-;low;body;;single;10161376
 MITSUBISHI;B1479;Airbag control unit backup capacitor voltage;;too low;-;high;airbag;airbag;confirmed;10148753,10109104
 MITSUBISHI;B1527;Driver seat belt buckle switch;;open;-;high;airbag;airbag;single;10194160
@@ -2234,6 +2376,44 @@ VOLVO;U2107;Collision avoidance message implausible;;;-;low;network;;single;1019
 VOLVO;U2109;Emergency call backup battery;;;-;medium;body;;single;10231938,10234791,10249363
 VOLVO;U2300;Control unit configuration;;;-;low;network;;single;10234752
 VOLVO;U2400;Control unit software missing or faulty;;;-;low;network;;single;10161773
+VOLVO;U201F;Remote receiver for keyless drive and tyre pressure sensors;;;-;medium;network;;single;10205683,10157879,10178510
+VOLVO;B1570;Headlamp low or high beam (which of the two is not documented);;;-;medium;body;;single;10158660
+VOLVO;B1579;Headlamp low or high beam (which of the two is not documented);;;-;medium;body;;single;10158660
+VOLVO;B1802;Headlamp of the reporting side (function not documented);;;-;medium;body;;single;11027179,11028393,11032674,11034991
+VOLVO;B1803;Headlamp of the reporting side (function not documented);;;-;medium;body;;single;11027179,11028393,11032674,11034991
+VOLVO;B199F;Headlamp parameter values lost after software download;;;-;medium;body;;single;11036258
+VOLVO;B19A3;Headlamp parameter values lost after software download;;;-;medium;body;;single;11036258
+VOLVO;B116F;Phone module of Volvo On Call;;;-;low;network;;single;10205689,10231943
+VOLVO;C10F1;Suspension (control unit SUM);;;-;medium;chassis;;single;11014108
+VOLVO;P1889;Oil pump of the all wheel drive coupling;;;-;medium;transmission;;single;10205677,10205660
+VOLVO;U1100;Communication with the active safety control unit (not responding);;;-;medium;network;;single;10231936,11011747,10232126
+VOLVO;U1127;Communication with the exterior sound module;;;-;low;network;;single;10190911
+VOLVO;U14D5;Front camera calibration;;;-;medium;chassis;;single;11037970
+VOLVO;B123E;Electrically heated thermostat of the cooling system;;;-;medium;cooling;;single;10167916,10168505,10238632
+VOLVO;B139D;Electrically heated thermostat of the cooling system;;;-;medium;cooling;;single;10167916,10168505,10238632
+VOLVO;B139F;Electrically heated thermostat of the cooling system;;;-;medium;cooling;;single;10167916,10168505,10238632
+VOLVO;C1A56;Communication with a tyre pressure sensor (which wheel is not documented);;;-;low;chassis;;single;10205683,10178510,10188882
+VOLVO;C1A58;Communication with a tyre pressure sensor (which wheel is not documented);;;-;low;chassis;;single;10205683,10178510,10188882
+VOLVO;C1A60;Communication with a tyre pressure sensor (which wheel is not documented);;;-;low;chassis;;single;10205683,10178510,10188882
+VOLVO;C1A62;Communication with a tyre pressure sensor (which wheel is not documented);;;-;low;chassis;;single;10205683,10178510,10188882
+VOLVO;B1041;Calibration of the headlight position sensors missing;;;-;low;body;;single;10178514,10181044
+VOLVO;B14C2;Calibration of the headlight position sensors missing;;;-;low;body;;single;10178514,10181044
+VOLVO;B15A3;Headlamp of the reporting side (function not documented);;;-;medium;body;;single;11033738,11036250
+VOLVO;B1630;Supply voltage information from the integrated starter generator (not a fault of the unit);;;-;low;charging;;single;10225097,10242514
+VOLVO;B1633;Supply voltage information from the integrated starter generator (not a fault of the unit);;;-;low;charging;;single;10225097,10242514
+VOLVO;B1639;Supply voltage information from the integrated starter generator (not a fault of the unit);;;-;low;charging;;single;10225097,10242514
+VOLVO;B129C;Parking assist sensor (position not documented);;;-;low;body;;single;11023541
+VOLVO;B129D;Parking assist sensor (position not documented);;;-;low;body;;single;11023541
+VOLVO;B13F3;Parking assist sensor (position not documented);;;-;low;body;;single;11023541
+VOLVO;B13F4;Parking assist sensor (position not documented);;;-;low;body;;single;11023541
+VOLVO;B1B38;Parking assist sensor (position not documented);;;-;low;body;;single;11023541
+VOLVO;B1B42;Parking assist sensor (position not documented);;;-;low;body;;single;11023541
+VOLVO;B1B44;Parking assist sensor (position not documented);;;-;low;body;;single;11023541
+VOLVO;B1B46;Parking assist sensor (position not documented);;;-;low;body;;single;11023541
+VOLVO;B1B48;Parking assist sensor (position not documented);;;-;low;body;;single;11023541
+VOLVO;B1B50;Parking assist sensor (position not documented);;;-;low;body;;single;11023541
+VOLVO;B1B36;Parking assist sensor (position not documented);;;-;low;body;;single;11023541,10165237
+VOLVO;B1B40;Parking assist sensor (position not documented);;;-;low;body;;single;11023541,10165237
 GM;B017F;Gear position display in the selector unit;;fault;-;low;transmission;;single;GM-18OBDG03A
 GM;B0205;Left front camera;;over temperature;-;medium;body;;single;GM-24OBDG03B,GM-23OBDG04B
 GM;B0206;Right front camera;;over temperature;-;medium;body;;single;GM-24OBDG03B,GM-23OBDG04B
