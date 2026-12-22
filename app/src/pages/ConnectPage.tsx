@@ -10,6 +10,7 @@ import { t, translator } from "../i18n";
 import { usePhoneLayout } from "../lib/platform";
 import { openSetup } from "../state/setup";
 import { AdapterOptions } from "./connect/AdapterOptions";
+import { FindAdapters } from "./connect/FindAdapters";
 import { ConnectChecklist } from "./connect/parts";
 import type { ConnectLatest } from "./connect/shared";
 import { StepsCard } from "./connect/StepsCard";
@@ -105,7 +106,9 @@ export default function ConnectPage() {
       <TermStrip ids={["obd", "elm327", "kkl", "can", "vin"]} />
 
       <div className="connect-columns">
-        <StepsCard socketHint={vehicle.socketHint} truck={truck} motoSteps={vehicle.motoSteps} />
+        <StepsCard socketHint={vehicle.socketHint} truck={truck} motoSteps={vehicle.motoSteps}>
+          {phone ? null : <FindAdapters adapter={adapter} bt={bt} startConnect={startConnect} disabled={connecting || connected} />}
+        </StepsCard>
 
         <Card className="connect-adapter" title={tr("Adapter")}>
           <AdapterOptions adapter={adapter} bt={bt} startConnect={startConnect} />

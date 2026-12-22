@@ -29,6 +29,35 @@
 .connect-step-texts { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .connect-step-head { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 15px; }
 
+/* --- Find adapters ---------------------------------------------------------- */
+
+.find-adapters { scroll-margin: 16px; display: flex; flex-direction: column; gap: 10px; margin-top: auto; padding-top: 10px; }
+.find-button { min-height: 48px; width: 100%; font-size: 15px; }
+.find-state { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.find-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.find-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface-high);
+  color: var(--text);
+  text-align: start;
+  transition: border-color 140ms var(--ease), background 140ms var(--ease);
+}
+.find-row:hover:not(:disabled) { border-color: var(--accent); background: var(--surface-hover); }
+.find-row:disabled { opacity: 0.55; }
+.find-icon { flex: none; color: var(--accent-hover); }
+.find-texts { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.find-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.find-about { font-size: 12.5px; color: var(--text-muted); overflow-wrap: anywhere; }
+.find-go { flex: none; }
+:root[dir="rtl"] .find-go { transform: scaleX(-1); }
+
 /* --- Adapter --------------------------------------------------------------- */
 
 .connect-chips { display: flex; flex-wrap: wrap; gap: 8px; }
