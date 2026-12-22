@@ -97,6 +97,10 @@ describe("the stored scan", () => {
 });
 
 describe("a backup with many scans", () => {
+  beforeEach(() => {
+    garageStore.set({ cars: [], loaded: true });
+    touchCar(VIN, "Golf", "", 0);
+  });
   // Newest first in the file, so the order of the file does not decide.
   const at = (day: number) => ({ when: `2026-11-${10 + day}T10:00:00`, units: [unit("1", [])] });
   const many = Array.from({ length: MAX_SCANS + 4 }, (_, i) => at(i)).reverse();
