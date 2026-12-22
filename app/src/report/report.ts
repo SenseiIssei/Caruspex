@@ -29,6 +29,8 @@ export interface ReportState {
   faultZones: Record<string, string>;
   // "Meaning from one source" for codes that only one source defines, by code.
   faultNotes: Record<string, string>;
+  // The meaning for the brand of the car, by code; empty where unknown.
+  faultTexts: Record<string, string>;
   haveStatus: boolean;
   mil: boolean;
   readiness: ReadinessRow[];
@@ -43,17 +45,27 @@ export async function collectReportState(): Promise<ReportState> {
   const s = session.get();
   const zones: Record<string, string> = {};
   const notes: Record<string, string> = {};
+  const texts: Record<string, string> = {};
+  const brand = s.identity?.brand ?? "";
   await Promise.all(
     s.faults.map(async (f) => {
       try {
-        zones[f.code] = (await call("locate_dtc", { code: f.code })).name;
+        zones[f.code] = (await call("locate_dtc", { code: f.code, brand })).name;
       } catch {
         zones[f.code] = "";
       }
+    }),
+  );
+  // Each code once, also those of the control unit scan.
+  const codes = new Set([...s.faults, ...s.udsEcus.flatMap((e) => e.dtcs)].map((f) => f.code));
+  await Promise.all(
+    [...codes].map(async (code) => {
       try {
-        notes[f.code] = (await call("lookup_dtc", { code: f.code, brand: "" })).sourceNote ?? "";
+        const info = await call("lookup_dtc", { code, brand });
+        notes[code] = info.sourceNote ?? "";
+        texts[code] = info.known ? info.text : "";
       } catch {
-        notes[f.code] = "";
+        // The text that came with the code stays.
       }
     }),
   );
@@ -71,6 +83,7 @@ export async function collectReportState(): Promise<ReportState> {
     faults: s.faults,
     faultZones: zones,
     faultNotes: notes,
+    faultTexts: texts,
     haveStatus: s.status !== null,
     mil: s.status?.mil ?? false,
     readiness: readiness(s.status),
@@ -180,7 +193,7 @@ export function reportHtml(state: ReportState, extras: ReportExtras): string {
       const note = state.faultNotes[f.code] ?? "";
       h +=
         `<tr><td class='code'>${esc(f.code)}</td><td>${esc(f.kind)}</td>` +
-        `<td>${esc(f.text)}${note ? ` <span class='muted'>(${esc(note)})</span>` : ""}</td>` +
+        `<td>${esc(state.faultTexts[f.code] || f.text)}${note ? ` <span class='muted'>(${esc(note)})</span>` : ""}</td>` +
         `<td class='muted'>${esc(state.faultZones[f.code] ?? "")}</td></tr>`;
     }
     h += "</table>";
@@ -194,7 +207,7 @@ export function reportHtml(state: ReportState, extras: ReportExtras): string {
   if (extras.ecus.length > 0 || leftOut.length > 0) {
     h += `<h2>${esc(tr("Alle Steuergeräte"))}</h2><table><tr><th>${esc(tr("Steuergerät"))}</th><th>${esc(tr("Teilenummer"))}</th><th>${esc(tr("Fehler"))}</th></tr>`;
     for (const e of extras.ecus) {
-      const codes = e.dtcs.map((d) => `<span class='code'>${esc(d.code)}</span> ${esc(d.text)}`);
+      const codes = e.dtcs.map((d) => `<span class='code'>${esc(d.code)}</span> ${esc(state.faultTexts[d.code] || d.text)}`);
       h += `<tr><td>${esc(e.name)}</td><td class='muted'>${esc(e.partNumber)}</td><td>${codes.length === 0 ? esc(tr("keine")) : codes.join("<br/>")}</td></tr>`;
     }
     for (const u of leftOut) {

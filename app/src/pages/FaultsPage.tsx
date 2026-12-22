@@ -55,7 +55,7 @@ export function severityTone(severity: number): DashboardFinding["tone"] {
 export async function describeFault(code: string, brand: string): Promise<{ info: DtcInfo; where: ZoneInfo }> {
   const [info, where] = await Promise.all([
     call("lookup_dtc", { code, brand }).catch(() => null),
-    call("locate_dtc", { code }).catch(() => null),
+    call("locate_dtc", { code, brand }).catch(() => null),
   ]);
   return {
     info: info ?? {
@@ -221,7 +221,12 @@ export default function FaultsPage() {
     const now = new Date();
     const stamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}_${pad(now.getHours())}-${pad(now.getMinutes())}`;
     const lines = [tr("Code;Art;Bedeutung")];
-    for (const f of faults) lines.push(`${f.code};${f.kind};${f.text.replaceAll(";", ",")}`);
+    // The meaning for the brand of the car, as the list shows it.
+    for (const f of faults) {
+      const info = entries.find((e) => e.fault === f)?.info;
+      const text = info?.known && !truck ? info.text : f.text;
+      lines.push(`${f.code};${f.kind};${text.replaceAll(";", ",")}`);
+    }
     const filter = tr("CSV (*.csv)");
     try {
       await call("save_text_file", {

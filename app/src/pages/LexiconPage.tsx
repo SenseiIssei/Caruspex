@@ -22,6 +22,13 @@ const FP = "caruspex::FaultsPage";
 const MAX_ROWS = 3000;
 const ALL = "*";
 
+// What the search looks for: the code alone when it was typed with a failure
+// type byte ("P1B0F-00") or, for BMW's numbers, with 0x in front.
+export function searchText(query: string): string {
+  const q = query.trim().toLocaleLowerCase();
+  return q.replace(/^0x(?=[0-9a-f]+$)/, "").replace(/^([pcbu][0-3][0-9a-f]{3})[-: ]?[0-9a-f]{2}$/, "$1");
+}
+
 // FaultsPage::severityColour.
 export function severityTone(severity: number): string {
   switch (severity) {
@@ -117,7 +124,7 @@ export default function LexiconPage() {
   // follows the deferred query, in a render that the next key can interrupt.
   const deferredQuery = useDeferredValue(query);
   const hits = useMemo(() => {
-    const q = deferredQuery.trim().toLocaleLowerCase();
+    const q = searchText(deferredQuery);
     return entries.filter(
       (e) =>
         (family === ALL || e.family === family) &&
@@ -142,7 +149,7 @@ export default function LexiconPage() {
       return;
     }
     let cancelled = false;
-    void Promise.all([call("lookup_dtc", { code: selected.code, brand: "" }), call("locate_dtc", { code: selected.code })])
+    void Promise.all([call("lookup_dtc", { code: selected.code, brand: selected.family }), call("locate_dtc", { code: selected.code, brand: selected.family })])
       .then(([info, zone]) => {
         if (!cancelled) setDetails({ info, zone });
       })

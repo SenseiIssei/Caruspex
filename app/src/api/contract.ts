@@ -253,7 +253,7 @@ export interface Commands {
 
   // --- Knowledge (core data, answered directly) --------------------------------
   lookup_dtc: Cmd<{ code: string; brand: string }, DtcInfo>;
-  locate_dtc: Cmd<{ code: string }, ZoneInfo>;
+  locate_dtc: Cmd<{ code: string; brand: string }, ZoneInfo>;
   // "Was soll ich jetzt tun?" (crate caruspex-advice): everything the
   // interface knows about the car in, one list in three steps out.
   what_to_do: Cmd<{ input: AdviceInput }, AdviceReport>;

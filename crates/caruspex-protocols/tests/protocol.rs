@@ -4,7 +4,7 @@
 
 mod common;
 
-use caruspex_data::dtc::describe_dtc;
+use caruspex_data::dtc::{describe_dtc, lookup_dtc};
 use caruspex_data::pids::find_pid;
 use caruspex_data::vag_faults::describe_vag_fault;
 use caruspex_i18n::{Language, language as active_language, set_language};
@@ -223,4 +223,20 @@ fn clearing_that_cannot_be_read_back_is_not_a_success() {
     // Unanswered, but the memory reads back empty: cleared.
     let mut elm = scripted(&[("03", "43 00")]);
     assert_eq!(Obd2::new(&mut elm).clear_faults(), Ok(()));
+}
+
+/// P1127 means something else at VAG, Toyota and others. Reading the fault
+/// memory does not know the brand, so it must not name VAG's meaning.
+#[test]
+fn a_manufacturer_code_is_read_without_the_meaning_of_one_brand() {
+    let _lang = language(Language::English);
+    let (mut elm, _script) = script_rig_with("6", |s| {
+        s.set("03", reply(&["43 01 11 27"], &["7E8 04 43 01 11 27"]));
+    });
+    let faults = Obd2::new(&mut elm).read_faults().expect("faults");
+    assert_eq!(faults[0].code, "P1127");
+    assert_eq!(faults[0].text, lookup_dtc("P1127", "").text);
+    for brand in ["VAG", "TOYOTA"] {
+        assert_ne!(faults[0].text, lookup_dtc("P1127", brand).text, "{brand}");
+    }
 }

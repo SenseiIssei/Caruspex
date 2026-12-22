@@ -131,6 +131,7 @@ export function useXrayUnits({
 
   // --- Faults and their zones -----------------------------------------------------------
   const [zoneFindings, setZoneFindings] = useState<ZoneFinding[]>([]);
+  const brand = useSession((s) => s.identity?.brand ?? "");
   const codes = useMemo(() => {
     const set = new Set<string>(faults.map((f) => f.code));
     for (const r of udsEcus) for (const d of r.dtcs) set.add(d.code);
@@ -139,7 +140,7 @@ export function useXrayUnits({
   }, [faults, udsEcus, kklRows]);
   useEffect(() => {
     let stale = false;
-    void Promise.all(codes.map((code) => call("locate_dtc", { code }).catch(() => null))).then((found) => {
+    void Promise.all(codes.map((code) => call("locate_dtc", { code, brand }).catch(() => null))).then((found) => {
       if (stale) return;
       const byZone = new Map<CarZone, ZoneFinding>();
       found.forEach((info, i) => {
@@ -153,7 +154,7 @@ export function useXrayUnits({
     return () => {
       stale = true;
     };
-  }, [codes]);
+  }, [codes, brand]);
   const zones = useMemo(() => zoneFindings.map((z) => z.zone), [zoneFindings]);
 
   return { scanning, kline, scanQueue, ecuInputs, zoneFindings, zones };

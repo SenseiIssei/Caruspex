@@ -674,7 +674,7 @@ const isDigit = (c: string | undefined) => !!c && c >= "0" && c <= "9";
 
 function decodeVin(data: CatalogData, input: string, currentYearArg = 0): VinInfo {
   const info: VinInfo = {
-    valid: false, vin: "", wmi: "", manufacturer: "", brand: "", brandCandidates: [], country: "", region: "",
+    valid: false, vin: "", wmi: "", manufacturer: "", brand: "", brandCandidates: [], codeBrand: "", country: "", region: "",
     northAmerica: false, modelYears: [], modelYear: 0, modelYearCertain: false, yearCode: "", checkDigitApplies: false,
     checkDigitOk: false, checkDigit: "", expectedCheckDigit: "", plant: "", serial: "", modelCode: "", problems: [], notes: [],
   };
@@ -726,6 +726,8 @@ function decodeVin(data: CatalogData, input: string, currentYearArg = 0): VinInf
     info.manufacturer = wmi[1];
     info.brandCandidates = wmi[2].split("|").filter(Boolean);
     if (info.brandCandidates.length === 1) info.brand = info.brandCandidates[0]!;
+    // The demo looks codes up without the brand: no family for several brands.
+    info.codeBrand = info.brand;
     if (wmi[5]) info.country = L(wmi[5][0], wmi[5][1]);
   } else if (vin.length >= 3) {
     info.notes.push(L("Der Hersteller ist in der Tabelle nicht verzeichnet.", "The manufacturer is not in the table."));

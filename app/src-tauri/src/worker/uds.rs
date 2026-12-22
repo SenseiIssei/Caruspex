@@ -2,7 +2,7 @@
 // the MS-CAN and SW-CAN of an OBDLink) and clearing a single unit.
 use std::sync::atomic::Ordering;
 
-use caruspex_data::dtc::brand_family;
+use caruspex_data::dtc::{brand_family, code_brand};
 use caruspex_data::ecu_addresses::{
     EcuDefinition, bmw_address_sweep, ecu_from_ids, ecu_names, ecu_scan_list, ford_ms_can_ecus,
     generic_ecu_sweep, gm_single_wire_ecus, is_partial_list, leave_out_alarm_units,
@@ -65,7 +65,11 @@ impl Worker {
             vin = self.network_vin.clone();
         }
         if !vin.trim().is_empty() {
-            self.car_family = Some(brand_family(&decode_vin(&vin, 0).brand));
+            let info = decode_vin(&vin, 0);
+            self.car_family = Some(brand_family(&code_brand(
+                &info.brand,
+                &info.brand_candidates,
+            )));
         }
         vin
     }

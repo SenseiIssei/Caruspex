@@ -292,7 +292,7 @@ pub fn collect(obd: &mut Obd2, seconds: i32, progress: &dyn Fn(&str)) -> ReportD
                     kind: f.kind.clone(),
                     text,
                     severity: info.severity,
-                    zone: locate_dtc(&f.code).name,
+                    zone: locate_dtc(&f.code, &vin.brand).name,
                     ecu: f.ecu.clone(),
                 }
             })

@@ -1,9 +1,10 @@
 // The session store follows the events of the backend, here the demo
 // backend of the browser preview.
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { call, on } from "../api";
+import { call, CarZone, on } from "../api";
 import type { LiveRow } from "../api";
 import { emit } from "../api/mock/runtime";
+import { searchText } from "../pages/LexiconPage";
 import { collectReportExtras, collectReportState, reportHtml } from "../report/report";
 import { live, liveFrames, session, startSession } from "./session";
 
@@ -103,6 +104,30 @@ describe("a unit that can set off the alarm", () => {
     expect(html).toContain("BCM");
     const without = reportHtml(await collectReportState(), { score: -1, scoreCaption: "", findings: [], ecus: [] });
     expect(without).not.toContain("BCM");
+  });
+
+  it("the place of a fault follows the area of its code", async () => {
+    expect((await call("locate_dtc", { code: "P0087", brand: "" })).zone).toBe(CarZone.FuelTank);
+    expect((await call("locate_dtc", { code: "P0217", brand: "" })).zone).toBe(CarZone.Cooling);
+    expect((await call("locate_dtc", { code: "P0299", brand: "" })).zone).toBe(CarZone.Turbo);
+  });
+
+  it("a code typed with failure byte or 0x is searched without", () => {
+    expect(searchText(" P1B0F-00 ")).toBe("p1b0f");
+    expect(searchText("C160449")).toBe("c1604");
+    expect(searchText("0x480A10")).toBe("480a10");
+    expect(searchText("P1B0F")).toBe("p1b0f");
+    expect(searchText("Lambdasonde")).toBe("lambdasonde");
+  });
+
+  it("prints the meaning for the brand, and the text of the car where there is none", async () => {
+    const fault = { code: "P1127", kind: "stored", text: "raw", throttleRelated: false, stored: true, permanent: false, ecu: "" };
+    const state = { ...(await collectReportState()), haveFaults: true, faults: [fault] };
+    const extras = { score: -1, scoreCaption: "", findings: [], ecus: [] };
+    const html = reportHtml({ ...state, faultTexts: { P1127: "ETCS actuator" } }, extras);
+    expect(html).toContain("ETCS actuator");
+    expect(html).not.toContain("raw");
+    expect(reportHtml({ ...state, faultTexts: {} }, extras)).toContain("raw");
   });
 
   it("only brands with such a unit get the notice", async () => {

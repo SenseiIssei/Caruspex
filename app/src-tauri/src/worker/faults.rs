@@ -1,9 +1,11 @@
 // The fault memory and what the control unit tells about itself: status and
 // faults, clearing (also the persistent way), VIN and freeze frames, and the
 // component monitoring of mode 06.
+use caruspex_data::dtc::lookup_dtc;
 use caruspex_i18n::l;
 use caruspex_link::elm327::DEFAULT_SEND_TIMEOUT_MS;
 use caruspex_link::timing::sleep_ms;
+use caruspex_protocols::obd2::Fault;
 use serde_json::json;
 
 use super::Worker;
@@ -21,7 +23,29 @@ fn not_read(error: &str) -> String {
     )
 }
 
+/// Gives each code the meaning of the brand family. Without one the SAE
+/// meaning it was read with stays.
+fn with_brand_texts(faults: &mut [Fault], family: &str) {
+    if family.is_empty() {
+        return;
+    }
+    for f in faults {
+        f.text = lookup_dtc(&f.code, family).text;
+    }
+}
+
 impl Worker {
+    /// The fault memory with the meaning each code has for the brand of the
+    /// car. The VIN is only asked for when there is a code to look up.
+    pub(super) fn read_brand_faults(&mut self) -> Result<Vec<Fault>, String> {
+        let mut faults = self.with_obd(|o| o.read_faults())?;
+        if !faults.is_empty() && self.car_family.is_none() {
+            self.read_car_vin();
+        }
+        with_brand_texts(&mut faults, self.car_family.as_deref().unwrap_or_default());
+        Ok(faults)
+    }
+
     pub(super) fn refresh_status_and_faults(&mut self) {
         if self.truck_connected() {
             self.refresh_truck_faults();
@@ -34,7 +58,7 @@ impl Worker {
         let st = self.with_obd(|o| o.read_status());
         self.emit("status", json!({ "row": status_row(&st) }));
 
-        let faults = match self.with_obd(|o| o.read_faults()) {
+        let faults = match self.read_brand_faults() {
             Ok(faults) => Some(faults),
             // A car that only broadcasts its values (Tesla) has no fault
             // memory over OBD; there is nothing to report as unread.
@@ -305,5 +329,29 @@ impl Worker {
             json!({ "everythingGone": false, "remaining": remaining }),
         );
         self.refresh_status_and_faults();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// P1127 is a throttle actuator fault at Toyota and a fuel trim limit at
+    /// VAG; without the brand neither meaning may show.
+    #[test]
+    fn faults_get_the_meaning_of_the_brand() {
+        let text = |family: &str| {
+            let mut faults = vec![Fault {
+                code: "P1127".into(),
+                text: lookup_dtc("P1127", "").text,
+                ..Fault::default()
+            }];
+            with_brand_texts(&mut faults, family);
+            faults.remove(0).text
+        };
+        assert_eq!(text("TOYOTA"), lookup_dtc("P1127", "TOYOTA").text);
+        assert_eq!(text("VAG"), lookup_dtc("P1127", "VAG").text);
+        assert_ne!(text("TOYOTA"), text("VAG"));
+        assert_ne!(text(""), text("VAG"));
     }
 }

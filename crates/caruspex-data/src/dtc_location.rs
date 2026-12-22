@@ -2,6 +2,8 @@
 
 use caruspex_i18n::{Text, l};
 
+use crate::dtc::{DtcSystem, brand_family, lookup_dtc};
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Default)]
 pub enum CarZone {
     #[default]
@@ -82,7 +84,7 @@ static POWERTRAIN: &[Range] = &[
     ),
     range(
         0x0070,
-        0x008F,
+        0x0086,
         CarZone::Intake,
         "Außentemperatur- und Ansauggeber",
         "Ambient temperature and intake sensors",
@@ -173,6 +175,13 @@ static POWERTRAIN: &[Range] = &[
     ),
     range(
         0x0230,
+        0x0233,
+        CarZone::FuelTank,
+        "Kraftstoffdruck, Pumpe und Filter",
+        "Fuel pressure, pump and filter",
+    ),
+    range(
+        0x0234,
         0x025F,
         CarZone::Turbo,
         "Lader, Ladedruckdose und Unterdruckschläuche",
@@ -180,10 +189,18 @@ static POWERTRAIN: &[Range] = &[
     ),
     range(
         0x0260,
-        0x0299,
+        0x0298,
         CarZone::Injection,
         "Einspritzventile, Zylinder einzeln",
         "Injectors, individual cylinders",
+    ),
+    // P0299 is underboost, the counterpart of P0234.
+    range(
+        0x0299,
+        0x0299,
+        CarZone::Turbo,
+        "Lader, Ladedruckdose und Unterdruckschläuche",
+        "Turbocharger, wastegate actuator and vacuum hoses",
     ),
     range(
         0x0300,
@@ -348,7 +365,7 @@ static POWERTRAIN: &[Range] = &[
     ),
     range(
         0x1100,
-        0x11FF,
+        0x111F,
         CarZone::Exhaust,
         "herstellerspezifisch, Lambdaregelung",
         "manufacturer-specific, lambda control",
@@ -425,8 +442,9 @@ static POWERTRAIN: &[Range] = &[
     ),
 ];
 
-fn zone_for(letter: char, number: i32) -> (CarZone, &'static str) {
-    match letter {
+/// Zone and hint of the number alone.
+fn zone_for(letter: char, number: i32) -> Option<(CarZone, &'static str)> {
+    Some(match letter {
         'C' => (
             CarZone::Wheels,
             l(
@@ -449,17 +467,12 @@ fn zone_for(letter: char, number: i32) -> (CarZone, &'static str) {
             ),
         ),
         _ => {
-            for r in POWERTRAIN {
-                if number >= r.lo && number <= r.hi {
-                    return (r.zone, r.hint.get());
-                }
-            }
-            (
-                CarZone::Unknown,
-                l("keine Zuordnung hinterlegt", "no location on file"),
-            )
+            let r = POWERTRAIN
+                .iter()
+                .find(|r| number >= r.lo && number <= r.hi)?;
+            (r.zone, r.hint.get())
         }
-    }
+    })
 }
 
 /// Zone name in the active language.
@@ -507,23 +520,91 @@ pub(crate) fn all_zones() -> &'static [CarZone] {
     &ZONES
 }
 
-/// Zone for a code like "P0171".
-pub fn locate_dtc(code: &str) -> ZoneInfo {
-    if code.len() != 5 || !code.is_ascii() {
-        return ZoneInfo::default();
+/// The zones where the parts of an area sit, the usual one first. The others
+/// count when the code's number says so: a fuel code can mean the pump in the
+/// tank or a vacuum leak in the intake.
+fn zones_of_system(system: DtcSystem) -> &'static [CarZone] {
+    match system {
+        DtcSystem::Unknown => &[],
+        DtcSystem::FuelAir => &[CarZone::Injection, CarZone::FuelTank, CarZone::Intake],
+        DtcSystem::Injection => &[CarZone::Injection],
+        DtcSystem::AirIntake => &[CarZone::Intake],
+        DtcSystem::Throttle => &[CarZone::Throttle],
+        DtcSystem::Ignition => &[CarZone::Ignition, CarZone::Cylinders],
+        DtcSystem::ValveTiming => &[CarZone::Cylinders, CarZone::Ignition],
+        DtcSystem::Lubrication => &[CarZone::Cylinders],
+        DtcSystem::Turbo => &[CarZone::Turbo],
+        DtcSystem::Cooling => &[CarZone::Cooling],
+        DtcSystem::Exhaust | DtcSystem::Egr | DtcSystem::DieselAftertreatment => {
+            &[CarZone::Exhaust]
+        }
+        DtcSystem::Evap => &[CarZone::FuelTank],
+        DtcSystem::Charging | DtcSystem::Hybrid => &[CarZone::Electrics],
+        DtcSystem::EngineControl => &[
+            CarZone::Ecu,
+            CarZone::Throttle,
+            CarZone::Wheels,
+            CarZone::Electrics,
+        ],
+        DtcSystem::Transmission => &[CarZone::Gearbox],
+        DtcSystem::Network => &[CarZone::Network],
+        DtcSystem::Brakes | DtcSystem::Steering | DtcSystem::Chassis => &[CarZone::Wheels],
+        DtcSystem::Climate => &[CarZone::Cabin, CarZone::Cooling],
+        DtcSystem::Airbag | DtcSystem::Body | DtcSystem::Immobilizer => &[CarZone::Cabin],
     }
-    // strtol with base 16 stops at the first character that is no hex digit.
-    let digits: String = code[1..]
-        .chars()
-        .take_while(char::is_ascii_hexdigit)
-        .collect();
-    let number = i32::from_str_radix(&digits, 16).unwrap_or(0);
-    let letter = code.as_bytes()[0] as char;
-    let (zone, hint) = zone_for(letter, number);
+}
+
+/// Whether the hint of the number's range fits the code. The one hint for all
+/// C and B codes only fits brakes and airbags.
+fn range_hint_fits(letter: char, system: DtcSystem) -> bool {
+    match letter {
+        'C' => system == DtcSystem::Brakes,
+        'B' => matches!(system, DtcSystem::Airbag | DtcSystem::Body),
+        _ => true,
+    }
+}
+
+/// Zone for a code like "P0171". The area the code belongs to decides; the
+/// number narrows it down and gives the hint where that fits the area. The
+/// numbers P1000 to P16FF are placed the way VAG uses them and say nothing
+/// about another brand.
+pub fn locate_dtc(code: &str, brand: &str) -> ZoneInfo {
+    let info = lookup_dtc(code, brand);
+    let letter = info.code.chars().next().unwrap_or(' ');
+    let number = match info.code.get(1..) {
+        Some(digits) if info.code.len() == 5 && matches!(letter, 'P' | 'C' | 'B' | 'U') => {
+            i32::from_str_radix(digits, 16).ok()
+        }
+        _ => None,
+    };
+    let by_number = match number {
+        Some(n)
+            if letter == 'P' && (0x1000..0x1700).contains(&n) && brand_family(brand) != "VAG" =>
+        {
+            None
+        }
+        Some(n) => zone_for(letter, n),
+        None => None,
+    };
+    let zones = zones_of_system(info.system);
+    let (zone, hint) = match (by_number, zones.first()) {
+        (Some((zone, hint)), Some(_))
+            if zones.contains(&zone) && range_hint_fits(letter, info.system) =>
+        {
+            (zone, hint.to_string())
+        }
+        (_, Some(&zone)) => (zone, info.system_name),
+        (Some((zone, hint)), None) => (zone, hint.to_string()),
+        (None, None) if info.code.len() < 5 => return ZoneInfo::default(),
+        (None, None) => (
+            CarZone::Unknown,
+            l("keine Zuordnung hinterlegt", "no location on file").to_string(),
+        ),
+    };
     ZoneInfo {
         zone,
         name: zone_name(zone).to_string(),
-        hint: hint.to_string(),
+        hint,
     }
 }
 
@@ -535,20 +616,51 @@ mod tests {
     #[test]
     fn trouble_codes_point_to_the_right_spot_on_the_vehicle() {
         let _lang = german();
-        assert_eq!(locate_dtc("P0507").zone, CarZone::Throttle);
-        assert_eq!(locate_dtc("P1559").zone, CarZone::Throttle); // not the turbo
-        assert_eq!(locate_dtc("P1555").zone, CarZone::Turbo);
-        assert_eq!(locate_dtc("P0301").zone, CarZone::Cylinders);
-        assert_eq!(locate_dtc("P0420").zone, CarZone::Exhaust);
-        assert_eq!(locate_dtc("P0442").zone, CarZone::FuelTank);
-        assert_eq!(locate_dtc("P0118").zone, CarZone::Cooling);
-        assert_eq!(locate_dtc("C0035").zone, CarZone::Wheels);
-        assert_eq!(locate_dtc("B0001").zone, CarZone::Cabin);
-        assert_eq!(locate_dtc("U0121").zone, CarZone::Network);
-        assert_eq!(locate_dtc("P0700").zone, CarZone::Gearbox);
+        assert_eq!(locate_dtc("P0507", "").zone, CarZone::Throttle);
+        assert_eq!(locate_dtc("P1559", "VAG").zone, CarZone::Throttle); // not the turbo
+        assert_eq!(locate_dtc("P1555", "VAG").zone, CarZone::Turbo);
+        assert_eq!(locate_dtc("P0301", "").zone, CarZone::Cylinders);
+        assert_eq!(locate_dtc("P0420", "").zone, CarZone::Exhaust);
+        assert_eq!(locate_dtc("P0442", "").zone, CarZone::FuelTank);
+        assert_eq!(locate_dtc("P0118", "").zone, CarZone::Cooling);
+        assert_eq!(locate_dtc("C0035", "").zone, CarZone::Wheels);
+        assert_eq!(locate_dtc("B0001", "").zone, CarZone::Cabin);
+        assert_eq!(locate_dtc("U0121", "").zone, CarZone::Network);
+        assert_eq!(locate_dtc("P0700", "").zone, CarZone::Gearbox);
         // Every zone comes with a hint where to look.
-        assert!(!locate_dtc("P0507").hint.is_empty());
-        assert!(!locate_dtc("P0507").name.is_empty());
+        assert!(!locate_dtc("P0507", "").hint.is_empty());
+        assert!(!locate_dtc("P0507", "").name.is_empty());
+    }
+
+    /// P1127 is the throttle actuator at Toyota and fuel trim at VAG; a code
+    /// the brand's table does not know is not placed by VAG's numbers.
+    #[test]
+    fn a_manufacturer_code_is_placed_by_the_table_of_its_brand() {
+        let _lang = german();
+        assert_eq!(locate_dtc("P1127", "Toyota").zone, CarZone::Throttle);
+        assert_eq!(locate_dtc("P1127", "Audi").zone, CarZone::Intake);
+        for brand in ["", "Opel"] {
+            assert_ne!(locate_dtc("P1555", brand).zone, CarZone::Turbo);
+        }
+        // A brand's number of six digits has a place too.
+        assert_eq!(locate_dtc("102001", "BMW").zone, CarZone::Intake);
+        assert_eq!(locate_dtc("P0299", "").zone, CarZone::Turbo);
+        // Numbers next to each other can mean different places.
+        assert_eq!(locate_dtc("P0087", "").zone, CarZone::FuelTank);
+        assert_eq!(locate_dtc("P0077", "").zone, CarZone::Cylinders);
+        assert_eq!(locate_dtc("P0217", "").zone, CarZone::Cooling);
+        assert_eq!(locate_dtc("P0230", "").zone, CarZone::FuelTank);
+    }
+
+    /// Ranges that overlap hide the later one.
+    #[test]
+    fn number_ranges_are_ordered() {
+        for r in POWERTRAIN {
+            assert!(r.lo <= r.hi);
+        }
+        for w in POWERTRAIN.windows(2) {
+            assert!(w[0].hi < w[1].lo, "{:04X}", w[1].lo);
+        }
     }
 
     #[test]
@@ -557,7 +669,7 @@ mod tests {
         for zone in all_zones() {
             assert!(!zone_name(*zone).is_empty());
         }
-        assert_eq!(locate_dtc("P01").zone, CarZone::Unknown);
-        assert_eq!(locate_dtc("P0001").hint, "keine Zuordnung hinterlegt");
+        assert_eq!(locate_dtc("P01", "").zone, CarZone::Unknown);
+        assert!(!locate_dtc("P0001", "").hint.is_empty());
     }
 }

@@ -108,7 +108,9 @@ export async function identifyVin(vinText: string): Promise<IdentifiedVehicle> {
       if (match.confidence < 60) out.subtitle += ` · ${t(V, "vermutet")}`;
       return out;
     }
-    const brand = match?.brand || info?.brand || "";
+    // A maker code of several brands with the same codes (GM) gives the
+    // family, so that the fault texts are still the maker's.
+    const brand = match?.brand || info?.brand || info?.codeBrand || "";
     if (brand) {
       const year = match && match.year > 0 ? match.year : (info?.modelYear ?? 0);
       const parts: string[] = [];

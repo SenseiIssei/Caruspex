@@ -327,10 +327,16 @@ fn find_record(table: &'static [Record], code: &str) -> Option<&'static Record> 
 }
 
 fn normalize_code(raw: &str) -> String {
-    raw.chars()
+    let code: String = raw
+        .chars()
         .filter(|c| !matches!(c, ' ' | '\t'..='\r'))
         .map(|c| c.to_ascii_uppercase())
-        .collect()
+        .collect();
+    // BMW's six digit numbers are often written "0x480A10".
+    match code.strip_prefix("0X") {
+        Some(number) => number.to_string(),
+        None => code,
+    }
 }
 
 fn is_valid_code(code: &str) -> bool {
@@ -494,6 +500,12 @@ fn lookup(raw: &str, family: Option<&'static Family>, label_family: bool) -> Dtc
     {
         return lookup_bmw_number(info, family);
     }
+    // A code typed with its failure type byte, the way bulletins and UDS
+    // tools write it ("P1B0F-00", "P1B0F:1A", "C160449"): the meaning
+    // belongs to the five characters in front.
+    if let Some(short) = without_failure_byte(&info.code) {
+        info.code = short;
+    }
     if !is_valid_code(&info.code) {
         info.text = l("unbekannter Code", "unknown code").to_string();
         info.advice = l(
@@ -637,6 +649,35 @@ pub fn lookup_dtc(code: &str, brand: &str) -> DtcInfo {
 ///
 /// Opel and Vauxhall map to "OPEL", which only knows the generic codes,
 /// because the manufacturer codes of their older GM engines and their newer
+/// The code without a failure type byte behind it, if it has one.
+fn without_failure_byte(code: &str) -> Option<String> {
+    let (head, tail) = code.split_at_checked(5)?;
+    let tail = tail.strip_prefix(['-', ':']).unwrap_or(tail);
+    (is_valid_code(head) && tail.len() == 2 && tail.bytes().all(|c| c.is_ascii_hexdigit()))
+        .then(|| head.to_string())
+}
+
+/// The brand to look codes up with. The VIN's brand where it names one;
+/// where its maker code stands for several brands that all use the same
+/// codes (Chevrolet, GMC, Buick and Cadillac), the key of their family.
+/// Empty when the brands belong to different families or none.
+pub fn code_brand(brand: &str, candidates: &[String]) -> String {
+    if !brand.is_empty() {
+        return brand.to_string();
+    }
+    let mut key: Option<&'static str> = None;
+    for candidate in candidates {
+        let Some(family) = family_for_brand(candidate) else {
+            return String::new();
+        };
+        match key {
+            Some(k) if k != family.key => return String::new(),
+            _ => key = Some(family.key),
+        }
+    }
+    key.unwrap_or_default().to_string()
+}
+
 /// PSA engines differ. Pass "PSA" for models on a PSA platform.
 pub fn brand_family(brand: &str) -> String {
     family_for_brand(brand)

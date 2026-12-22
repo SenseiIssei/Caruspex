@@ -224,7 +224,8 @@ impl Worker {
         }
 
         progress(self, w("Fehlerspeicher", "Fault memory"), 16);
-        let read = self.with_obd(|o| o.read_faults());
+        let read = self.read_brand_faults();
+        let family = self.car_family.clone().unwrap_or_default();
         input.faults_read = read.is_ok();
         let faults = read.unwrap_or_default();
         if input.faults_read {
@@ -248,7 +249,7 @@ impl Worker {
                     } else {
                         FaultKind::Pending
                     },
-                    level: dtc_level(&f.code, stored),
+                    level: dtc_level(&f.code, &family, stored),
                 }
             })
             .collect();
@@ -334,8 +335,8 @@ impl Worker {
         health.set_status(&status);
         health.faults_read = input.faults_read;
         health.faults = faults.iter().map(analysis_fault).collect();
-        health.fault_level = Some(Arc::new(|f: &ai::Fault| {
-            dtc_level(&f.code, is_stored_kind(&f.kind))
+        health.fault_level = Some(Arc::new(move |f: &ai::Fault| {
+            dtc_level(&f.code, &family, is_stored_kind(&f.kind))
         }));
         progress(
             self,

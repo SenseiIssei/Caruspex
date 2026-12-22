@@ -92,16 +92,17 @@ pub(crate) fn run_health(obd: &mut Obd2, seconds: i32, progress: &dyn Fn(&str)) 
     input.faults_read = read.is_ok();
     let faults_error = read.as_ref().err().cloned().unwrap_or_default();
     let faults = read.unwrap_or_default();
+    let vin = read_vin_context(obd);
     input.faults = faults
         .iter()
         .map(|f| inputs::Fault {
             code: f.code.clone(),
             kind: f.kind.clone(),
-            text: f.text.clone(),
+            // The meaning for the brand of the car, as in the report.
+            text: lookup_dtc(&f.code, &vin.brand).text,
             throttle_related: f.throttle_related,
         })
         .collect();
-    let vin = read_vin_context(obd);
     let level_brand = vin.brand.clone();
     input.fault_level = Some(Arc::new(move |f: &inputs::Fault| {
         // As in the application: the database knows how urgent a code is,

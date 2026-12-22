@@ -1292,8 +1292,8 @@ pub fn lookup_dtc(code: String, brand: String) -> Value {
 }
 
 #[tauri::command]
-pub fn locate_dtc(code: String) -> Value {
-    knowledge::locate_dtc(&code)
+pub fn locate_dtc(code: String, brand: String) -> Value {
+    knowledge::locate_dtc(&code, &brand)
 }
 
 /// "Was soll ich jetzt tun?" from what the interface knows about the car.

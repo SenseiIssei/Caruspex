@@ -8,7 +8,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use caruspex_data::dtc::{decode_dtc, describe_dtc, is_throttle_dtc};
+use caruspex_data::dtc::{decode_dtc, is_throttle_dtc, lookup_dtc};
 use caruspex_data::monitor_tests::{
     monitor_component_name, monitor_scale, monitor_test_name, monitor_test_name_can, oxygen_scale,
     oxygen_test_name,
@@ -841,7 +841,9 @@ impl<'a> Obd2<'a> {
                 }
                 out.push(Fault {
                     kind: kind.to_string(),
-                    text: describe_dtc(&code),
+                    // Without the brand only the meaning SAE gives every
+                    // car: whoever knows the brand looks it up again.
+                    text: lookup_dtc(&code, "").text,
                     throttle_related: is_throttle_dtc(&code),
                     ecu: ecu_display_name(&source),
                     ecu_source: source.clone(),

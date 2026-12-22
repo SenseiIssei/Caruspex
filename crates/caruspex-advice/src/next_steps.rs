@@ -300,7 +300,7 @@ fn fault_item(fault: &FaultInput, input: &AdviceInput) -> AdviceItem {
             .to_string(),
         );
     }
-    let zone = locate_dtc(&info.code);
+    let zone = locate_dtc(&info.code, &input.brand);
     if zone.zone != CarZone::Unknown {
         parts.push(args(l("Bereich: %1.", "Area: %1."), &[&zone.name]));
     }

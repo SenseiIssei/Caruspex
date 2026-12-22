@@ -1,6 +1,6 @@
 //! The UDS fault memory of a list of control units.
 
-use caruspex_data::dtc::{brand_family, brand_family_label};
+use caruspex_data::dtc::{brand_family, brand_family_label, code_brand, lookup_dtc};
 use caruspex_data::ecu_addresses::{
     EcuDefinition, EcuKind, alarm_notice, ecu_definitions, ecu_from_ids, ecu_names,
     is_partial_list, leave_out_alarm_units,
@@ -221,6 +221,7 @@ fn command_uds(
     list: &[EcuDefinition],
     left_out: &[EcuDefinition],
     surveyed: &[u8],
+    family: &str,
     as_json: bool,
 ) -> i32 {
     if !elm.is_can() {
@@ -239,7 +240,9 @@ fn command_uds(
             say_err(&format!("  [{}/{}] {} ...\n", index + 1, total, name));
         }
     };
-    let ecus: Vec<UdsEcu> = scan_ecus_after_survey(elm, list, surveyed, Some(&mut progress), None);
+    let mut ecus: Vec<UdsEcu> =
+        scan_ecus_after_survey(elm, list, surveyed, Some(&mut progress), None);
+    with_brand_texts(&mut ecus, family);
     let seconds = (now_ms() - started) as f64 / 1000.0;
 
     let found = ecus.iter().filter(|e| e.present).count() as i32;
@@ -395,7 +398,8 @@ fn default_scan(vin: &str) -> DefaultScan {
     let family = if vin.is_empty() {
         String::new()
     } else {
-        brand_family(&decode_vin(vin, 0).brand)
+        let info = decode_vin(vin, 0);
+        brand_family(&code_brand(&info.brand, &info.brand_candidates))
     };
     let mut list = ecu_definitions(&family);
     let by_brand = !list.is_empty();
@@ -432,7 +436,7 @@ fn scan_vin(obd_vin: String, network_vin: &str) -> String {
 pub fn uds(elm: &mut Elm327, list: Vec<EcuDefinition>, as_json: bool, network_vin: &str) -> i32 {
     // Units named with --ids are asked as given.
     if !list.is_empty() {
-        return command_uds(elm, &list, &[], &[], as_json);
+        return command_uds(elm, &list, &[], &[], "", as_json);
     }
     // Without OBD there is no point asking it for the VIN.
     let obd_vin = if elm.without_obd() {
@@ -462,7 +466,28 @@ pub fn uds(elm: &mut Elm327, list: Vec<EcuDefinition>, as_json: bool, network_vi
         ));
     }
     say_alarm_notice(&scan.family);
-    command_uds(elm, &scan.list, &scan.left_out, &found, as_json)
+    command_uds(
+        elm,
+        &scan.list,
+        &scan.left_out,
+        &found,
+        &scan.family,
+        as_json,
+    )
+}
+
+/// The scan names each code with its SAE meaning. With the brand known from
+/// the VIN, the manufacturer's codes get the meaning of its family instead.
+/// BMW's own six digit numbers already have theirs.
+fn with_brand_texts(ecus: &mut [UdsEcu], family: &str) {
+    if family.is_empty() {
+        return;
+    }
+    for d in ecus.iter_mut().flat_map(|e| e.dtcs.iter_mut()) {
+        if d.code.len() == 5 {
+            d.text = lookup_dtc(&d.code, family).text;
+        }
+    }
 }
 
 #[cfg(test)]
@@ -492,6 +517,38 @@ mod tests {
         let unknown = default_scan("");
         assert!(!unknown.by_brand && unknown.left_out.is_empty());
         assert_eq!(addresses(&unknown.list), addresses(&default_uds_list()));
+    }
+
+    /// P1127 is a throttle actuator fault at Toyota and a fuel trim limit at
+    /// VAG: the scan's text follows the brand of the VIN, not VAG's tables.
+    #[test]
+    fn scanned_codes_get_the_meaning_of_the_brand() {
+        caruspex_i18n::with_language(caruspex_i18n::Language::English, || {
+            let dtc = |code: &str| UdsDtc {
+                code: code.into(),
+                text: lookup_dtc(code, "").text,
+                ..UdsDtc::default()
+            };
+            let mut ecus = vec![UdsEcu {
+                dtcs: vec![dtc("P1127"), dtc("P0301")],
+                ..UdsEcu::default()
+            }];
+            with_brand_texts(&mut ecus, "TOYOTA");
+            assert!(
+                ecus[0].dtcs[0].text.contains("ETCS"),
+                "{}",
+                ecus[0].dtcs[0].text
+            );
+            assert_eq!(ecus[0].dtcs[1].text, lookup_dtc("P0301", "").text);
+            with_brand_texts(&mut ecus, "VAG");
+            assert!(
+                ecus[0].dtcs[0].text.contains("trim"),
+                "{}",
+                ecus[0].dtcs[0].text
+            );
+        });
+        // 3GC stands for Chevrolet, GMC, Buick and Cadillac: one family.
+        assert_eq!(default_scan("3GCZD5ST0LF000001").family, "GM");
     }
 
     fn addresses(list: &[EcuDefinition]) -> Vec<(u32, u32)> {

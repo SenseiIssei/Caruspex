@@ -941,6 +941,8 @@ export interface VinInfo {
   manufacturer: string;
   brand: string;
   brandCandidates: string[];
+  // The brand or family to look fault codes up with (see code_brand).
+  codeBrand: string;
   country: string;
   region: string;
   northAmerica: boolean;

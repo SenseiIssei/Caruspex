@@ -837,3 +837,40 @@ fn corrected_and_open_codes_say_what_is_documented() {
     );
     assert!(lookup_dtc("P1B0F", "OPEL").known);
 }
+
+/// Bulletins and UDS tools write the failure type behind the code, and BMW's
+/// numbers with 0x in front.
+#[test]
+fn codes_with_a_failure_byte_or_0x_are_found() {
+    let _lang = english();
+    let plain = lookup_dtc("P1127", "TOYOTA");
+    for code in ["P1127-13", "p1127:1A", "P112749", "P1127 00"] {
+        let info = lookup_dtc(code, "TOYOTA");
+        assert_eq!(
+            (info.code, info.text),
+            (plain.code.clone(), plain.text.clone())
+        );
+    }
+    for code in ["P1127-1", "P1127-GG", "P11271", "P1127-1234"] {
+        assert!(!lookup_dtc(code, "TOYOTA").known, "{code}");
+    }
+    assert_eq!(
+        lookup_dtc("0x102001", "BMW").text,
+        lookup_dtc("102001", "BMW").text
+    );
+}
+
+/// The brand of the VIN wins; several brands count only when they share
+/// their codes.
+#[test]
+fn a_shared_maker_code_gives_the_family_of_its_brands() {
+    let names = |list: &[&str]| -> Vec<String> { list.iter().map(|s| s.to_string()).collect() };
+    assert_eq!(code_brand("Audi", &names(&["Seat"])), "Audi");
+    assert_eq!(
+        code_brand("", &names(&["Chevrolet", "GMC", "Buick", "Cadillac"])),
+        "GM"
+    );
+    assert_eq!(code_brand("", &names(&["Chevrolet", "Toyota"])), "");
+    assert_eq!(code_brand("", &names(&["Chevrolet", "Unknown"])), "");
+    assert_eq!(code_brand("", &[]), "");
+}
