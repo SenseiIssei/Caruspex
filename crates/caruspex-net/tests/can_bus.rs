@@ -5,9 +5,10 @@
 mod common;
 
 use std::collections::VecDeque;
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, mpsc};
+use std::time::{Duration, Instant};
 
-use caruspex_link::Transport;
+use caruspex_link::{IsoTpBatch, IsoTpRequest, Transport};
 use caruspex_net::can_bus::{CanElm, CanFrame, CanLink, SlcanLink, open_can_interface};
 use common::MiniElm;
 
@@ -456,4 +457,272 @@ impl Transport for Mute {
     fn name(&self) -> String {
         self.0.name()
     }
+}
+
+// ---------------------------------------------------------------------------
+// Units with real timing
+// ---------------------------------------------------------------------------
+
+type Script = Box<dyn FnMut(&CanFrame) -> Vec<(u64, CanFrame)> + Send>;
+
+/// A unit that answers on a clock: every frame sent gets a list of answer
+/// frames, each with its delay in ms from the moment it was sent.
+struct Timed {
+    script: Script,
+    queue: VecDeque<(Instant, CanFrame)>,
+}
+
+impl Timed {
+    fn new(script: Script) -> Self {
+        Self {
+            script,
+            queue: VecDeque::new(),
+        }
+    }
+}
+
+impl CanLink for Timed {
+    fn send(&mut self, frame: &CanFrame) -> bool {
+        let now = Instant::now();
+        for (delay, f) in (self.script)(frame) {
+            self.queue
+                .push_back((now + Duration::from_millis(delay), f));
+        }
+        self.queue.make_contiguous().sort_by_key(|(at, _)| *at);
+        true
+    }
+    fn receive(&mut self, timeout_ms: u64) -> Option<CanFrame> {
+        let limit = Instant::now() + Duration::from_millis(timeout_ms);
+        match self.queue.front() {
+            Some((at, _)) if *at <= limit => {
+                std::thread::sleep(at.saturating_duration_since(Instant::now()));
+                self.queue.pop_front().map(|(_, f)| f)
+            }
+            _ => {
+                std::thread::sleep(limit.saturating_duration_since(Instant::now()));
+                None
+            }
+        }
+    }
+    fn name(&self) -> String {
+        "timed".into()
+    }
+}
+
+fn frame(id: u32, d: &[u8]) -> CanFrame {
+    let mut data = d.to_vec();
+    data.resize(8, 0xAA);
+    CanFrame {
+        id,
+        extended: false,
+        data,
+    }
+}
+
+/// Sends one command to the front end and returns the answer lines.
+fn ask(elm: &mut CanElm, command: &str) -> Vec<String> {
+    elm.write(format!("{command}\r").as_bytes());
+    String::from_utf8_lossy(&elm.read(10))
+        .split(['\r', '>'])
+        .map(str::trim)
+        .filter(|l| !l.is_empty())
+        .map(String::from)
+        .collect()
+}
+
+/// A front end without echo, talking to 7E0.
+fn timed_elm(unit: Timed) -> CanElm {
+    let mut elm = CanElm::new(Box::new(unit), "timed", 500000);
+    ask(&mut elm, "ATE0");
+    ask(&mut elm, "ATSH7E0");
+    elm
+}
+
+#[test]
+fn can_front_end_shows_response_pending_on_its_own_line() {
+    // 7F 22 78 first, then a long answer: a real ELM327 shows the pending
+    // line on its own, then the long answer from index 0.
+    let unit = Timed::new(Box::new(|f: &CanFrame| match f.data[0] >> 4 {
+        0 => vec![
+            (0, frame(0x7E8, &[0x03, 0x7F, 0x22, 0x78])),
+            (
+                5,
+                frame(0x7E8, &[0x10, 0x0A, 0x62, 0xF1, 0x90, b'W', b'V', b'W']),
+            ),
+        ],
+        3 => vec![(0, frame(0x7E8, &[0x21, b'Z', b'Z', b'Z', b'1', b'2']))],
+        _ => Vec::new(),
+    }));
+    let mut elm = timed_elm(unit);
+    assert_eq!(
+        ask(&mut elm, "22F190"),
+        [
+            "7F 22 78",
+            "00A",
+            "0: 62 F1 90 57 56 57",
+            "1: 5A 5A 5A 31 32 AA AA"
+        ]
+    );
+
+    // A first frame that starts over drops the one before.
+    let unit = Timed::new(Box::new(|f: &CanFrame| match f.data[0] >> 4 {
+        0 => vec![
+            (0, frame(0x7E8, &[0x10, 0x0A, 0x62, 0xF1, 0x90, 1, 2, 3])),
+            (
+                5,
+                frame(0x7E8, &[0x10, 0x0A, 0x62, 0xF1, 0x90, b'W', b'V', b'W']),
+            ),
+        ],
+        3 => vec![(10, frame(0x7E8, &[0x21, b'Z', b'Z', b'Z', b'1', b'2']))],
+        _ => Vec::new(),
+    }));
+    let mut elm = timed_elm(unit);
+    assert_eq!(
+        ask(&mut elm, "22F190"),
+        ["00A", "0: 62 F1 90 57 56 57", "1: 5A 5A 5A 31 32 AA AA"]
+    );
+}
+
+/// A unit that answers every request on 7E0 with 7F 22 78 every 300 ms
+/// for a minute and never with the real answer.
+fn forever_pending() -> Timed {
+    Timed::new(Box::new(|f: &CanFrame| {
+        if f.id != 0x7E0 || f.data[0] >> 4 != 0 {
+            return Vec::new();
+        }
+        (0..200)
+            .map(|n| (20 + 300 * n, frame(0x7E8, &[0x03, 0x7F, 0x22, 0x78])))
+            .collect()
+    }))
+}
+
+#[test]
+fn can_front_end_gives_up_on_a_unit_that_stays_busy() {
+    // ISO 14229 lets a unit repeat 7F xx 78, but not for ever; a unit that
+    // does must not hold the request, and with it the whole program. Both
+    // ways run at once, each on its own thread.
+    let (tx, rx) = mpsc::channel();
+    let single = tx.clone();
+    std::thread::spawn(move || {
+        let start = Instant::now();
+        let mut elm = timed_elm(forever_pending());
+        let lines = ask(&mut elm, "22F190");
+        let _ = single.send((
+            "request",
+            start.elapsed(),
+            lines.iter().all(|l| l == "7F 22 78"),
+        ));
+    });
+    std::thread::spawn(move || {
+        let start = Instant::now();
+        let mut elm = CanElm::new(Box::new(forever_pending()), "timed", 500000);
+        let request = IsoTpRequest {
+            request: 0x7E0,
+            response: 0x7E8,
+            extended: false,
+            target: None,
+            data: vec![0x22, 0xF1, 0x90],
+        };
+        let out = elm.exchange_all(&[request], 500);
+        let _ = tx.send(("batch", start.elapsed(), !out[0].is_empty()));
+    });
+    for _ in 0..2 {
+        let (what, took, right) = rx
+            .recv_timeout(Duration::from_secs(45))
+            .expect("still waiting after 45 s");
+        assert!(right, "{what}: wrong answer");
+        assert!(took < Duration::from_secs(35), "{what} took {took:?}");
+    }
+}
+
+/// A unit with a long answer (216 bytes) whose 30 consecutive frames come
+/// 50 ms apart: slow, but each well within the 1000 ms N_Cr of ISO 15765-2.
+fn slow_long_answer() -> Timed {
+    Timed::new(Box::new(|f: &CanFrame| match f.data[0] >> 4 {
+        0 => vec![(
+            0,
+            frame(0x7E8, &[0x10, 216, 0x62, 0xF1, 0x90, 0x11, 0x11, 0x11]),
+        )],
+        3 => (1..=30u8)
+            .map(|n| {
+                (
+                    50 * u64::from(n),
+                    frame(0x7E8, &[0x20 | (n & 0x0F), 1, 2, 3, 4, 5, 6, 7]),
+                )
+            })
+            .collect(),
+        _ => Vec::new(),
+    }))
+}
+
+#[test]
+fn can_front_end_waits_for_each_consecutive_frame_not_the_whole_answer() {
+    let mut elm = timed_elm(slow_long_answer());
+    let lines = ask(&mut elm, "22F190");
+    assert_eq!(lines[0], "0D8");
+    assert_eq!(lines.len(), 32, "{lines:?}");
+
+    let mut elm = CanElm::new(Box::new(slow_long_answer()), "timed", 500000);
+    let request = IsoTpRequest {
+        request: 0x7E0,
+        response: 0x7E8,
+        extended: false,
+        target: None,
+        data: vec![0x22, 0xF1, 0x90],
+    };
+    let out = elm.exchange_all(&[request], 500);
+    assert_eq!(out[0].len(), 1, "one whole answer");
+    assert_eq!(out[0][0].len(), 216);
+}
+
+/// A serial port that hands out the given pieces, one per read.
+struct Pieces(VecDeque<Vec<u8>>);
+
+impl Transport for Pieces {
+    fn write(&mut self, _data: &[u8]) -> bool {
+        true
+    }
+    fn read(&mut self, _timeout_ms: u64) -> Vec<u8> {
+        self.0.pop_front().unwrap_or_default()
+    }
+    fn flush_input(&mut self) {}
+    fn name(&self) -> String {
+        "pieces".into()
+    }
+}
+
+#[test]
+fn slcan_lines_with_other_than_hex_digits_are_not_frames() {
+    // Line noise in the data field must not turn into bytes of 0.
+    let port = Pieces(VecDeque::from([
+        b"t7E88GG00000000000000\rt7E8302AABB\r".to_vec()
+    ]));
+    let mut link = SlcanLink::new(Box::new(port));
+    assert_eq!(
+        link.receive(100),
+        Some(CanFrame {
+            id: 0x7E8,
+            extended: false,
+            data: vec![0x02, 0xAA, 0xBB],
+        })
+    );
+}
+
+#[test]
+fn can_front_end_keeps_the_priority_of_an_eight_digit_header_to_five_bits() {
+    // ATSH with 8 digits: the top byte is the priority, of which a 29 bit
+    // id has room for 5 bits, as with ATCP. More would set the flag bits
+    // of SocketCAN and J2534 (error, remote frame) above the id.
+    let sent = Arc::new(Mutex::new(Vec::new()));
+    let seen = Arc::clone(&sent);
+    let unit = Timed::new(Box::new(move |f: &CanFrame| {
+        seen.lock().unwrap().push(f.id);
+        Vec::new()
+    }));
+    let mut elm = CanElm::new(Box::new(unit), "timed", 500000);
+    ask(&mut elm, "ATSP7");
+    ask(&mut elm, "ATSHFFDA10F1");
+    elm.write(b"3E00\r");
+    let _ = elm.read(10);
+    assert_eq!(*sent.lock().unwrap(), [0x1FDA_10F1]);
 }

@@ -89,6 +89,9 @@ const FIRST_ANSWER_MS: u64 = 1000;
 const MORE_ANSWERS_MS: u64 = 60;
 /// After 7F xx 78.
 const PENDING_MS: u64 = 5000;
+/// Overall, as in the ENET session: a unit that keeps sending 7F xx 78
+/// would otherwise hold the request for ever.
+const PENDING_LIMIT_MS: u64 = 30000;
 
 // ---------------------------------------------------------------------------
 // ELM327 front end
@@ -313,7 +316,8 @@ impl CanElm {
             }
             let value = u32::from_str_radix(id, 16).unwrap_or(0);
             if id.len() == 8 {
-                self.priority = value >> 24;
+                // A 29 bit id has room for 5 bits of priority, as with ATCP.
+                self.priority = (value >> 24) & 0x1F;
                 self.front.header = value & 0xFFFFFF;
             } else {
                 self.front.header = value;
@@ -435,7 +439,8 @@ impl CanElm {
 
         let mut order: Vec<u32> = Vec::new();
         let mut answers: HashMap<u32, Answer> = HashMap::new();
-        let mut deadline = now_ms() + FIRST_ANSWER_MS;
+        let sent = now_ms();
+        let mut deadline = sent + FIRST_ANSWER_MS;
         while now_ms() < deadline {
             let Some(f) = self.link.receive(deadline.saturating_sub(now_ms())) else {
                 break;
@@ -463,11 +468,16 @@ impl CanElm {
                     && f.data[start + 2] == 0x78;
                 a.frames.push(f);
                 if pending {
-                    deadline = deadline.max(now_ms() + PENDING_MS);
+                    deadline = deadline.max((now_ms() + PENDING_MS).min(sent + PENDING_LIMIT_MS));
                     continue;
                 }
                 a.done = true;
             } else if kind == 1 && f.data.len() >= 2 {
+                // A unit that starts its long answer over: the frames of the
+                // first try would mix with the new ones.
+                if a.multi {
+                    a.frames.retain(|fr| fr.data[0] >> 4 == 0);
+                }
                 a.multi = true;
                 let (start, total, escaped) = pci_length(&f.data);
                 a.fd |= escaped;
@@ -484,6 +494,9 @@ impl CanElm {
                 deadline = deadline.max(now_ms() + FIRST_ANSWER_MS);
                 continue;
             } else if kind == 2 && a.multi {
+                // N_Cr of ISO 15765-2 is the wait for each consecutive frame,
+                // not for the whole answer: a long answer may take seconds.
+                deadline = deadline.max(now_ms() + FIRST_ANSWER_MS);
                 a.have += f.data.len() - 1;
                 a.frames.push(f);
                 if a.have >= a.total {
@@ -513,16 +526,22 @@ impl CanElm {
                 lines.extend(a.frames.iter().map(|fr| self.line(fr, true)));
                 continue;
             }
-            if !a.multi {
-                for fr in &a.frames {
+            // Single frames on a line each, as a real ELM327 shows them;
+            // that includes a 7F xx 78 before a long answer, which must not
+            // pass for frame 0 of it.
+            let mut index = 0;
+            for fr in &a.frames {
+                let kind = fr.data[0] >> 4;
+                if kind == 0 {
                     let len = usize::from(fr.data[0] & 0x0F).min(fr.data.len() - 1);
                     lines.push(self.hex(&fr.data[1..1 + len]));
+                    continue;
                 }
-                continue;
-            }
-            lines.push(format!("{:03X}", a.total));
-            for (index, fr) in a.frames.iter().enumerate() {
-                let skip = if fr.data[0] >> 4 == 1 { 2 } else { 1 };
+                if kind == 1 {
+                    lines.push(format!("{:03X}", a.total));
+                    index = 0;
+                }
+                let skip = if kind == 1 { 2 } else { 1 };
                 let skip = skip.min(fr.data.len());
                 lines.push(format!(
                     "{:X}:{}{}",
@@ -530,6 +549,7 @@ impl CanElm {
                     if self.front.spaces { " " } else { "" },
                     self.hex(&fr.data[skip..])
                 ));
+                index += 1;
             }
         }
         if lines.is_empty() {
@@ -785,13 +805,18 @@ impl CanElm {
                 self.link.send(&flow);
                 continue;
             }
+            if s.collecting && d.first().is_some_and(|pci| pci >> 4 == 2) {
+                // The wait is per consecutive frame (N_Cr), as above.
+                s.deadline = s.deadline.max(now_ms() + FIRST_ANSWER_MS);
+            }
             let Some(message) = s.take(d) else {
                 continue;
             };
             let pending = message.len() >= 3 && message[0] == 0x7F && message[2] == 0x78;
             out[s.index].push(message);
             if pending {
-                s.deadline = s.deadline.max(now_ms() + PENDING_MS);
+                let more = (now_ms() + PENDING_MS).min(start + PENDING_LIMIT_MS);
+                s.deadline = s.deadline.max(more);
             } else {
                 s.done = true;
             }
@@ -834,6 +859,10 @@ pub struct SlcanLink {
     version: String,
     open: bool,
 }
+
+/// Longer than any SLCAN line: T, 8 digits id, length, 16 digits data and
+/// a 4 digit time stamp are 30.
+const SLCAN_LINE_MAX: usize = 64;
 
 fn find(haystack: &[u8], needle: u8) -> Option<usize> {
     haystack.iter().position(|&c| c == needle)
@@ -957,6 +986,9 @@ impl SlcanLink {
             return None;
         }
         let data = &b[2 + id_len..2 + id_len + dlc * 2];
+        if !data.iter().all(u8::is_ascii_hexdigit) {
+            return None; // line noise, not bytes of 0
+        }
         Some(CanFrame {
             extended: ext,
             id: id.iter().fold(0u32, |v, &c| {
@@ -1005,6 +1037,11 @@ impl CanLink for SlcanLink {
             }
             let chunk = self.serial.read((deadline - now).min(50));
             self.buffer.extend_from_slice(&chunk);
+            if self.buffer.len() > SLCAN_LINE_MAX && find(&self.buffer, b'\r').is_none() {
+                // No frame line is this long: noise, or a port that is not
+                // SLCAN. Without this the buffer would grow for ever.
+                self.buffer.clear();
+            }
             if timeout_ms == 0 && find(&self.buffer, b'\r').is_none() {
                 return None;
             }
@@ -1341,4 +1378,32 @@ pub fn open_can_interface(spec: &str, open_serial: SerialOpener<'_>) -> Result<C
     };
     let name = link.name() + &rate;
     Ok(CanElm::new(link, name, bitrate))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A serial port that never ends a line.
+    struct Noise;
+
+    impl Transport for Noise {
+        fn write(&mut self, _data: &[u8]) -> bool {
+            true
+        }
+        fn read(&mut self, _timeout_ms: u64) -> Vec<u8> {
+            vec![b'x'; 100]
+        }
+        fn flush_input(&mut self) {}
+        fn name(&self) -> String {
+            "noise".into()
+        }
+    }
+
+    #[test]
+    fn slcan_noise_without_line_ends_does_not_grow_the_buffer() {
+        let mut link = SlcanLink::new(Box::new(Noise));
+        assert_eq!(link.receive(120), None);
+        assert!(link.buffer.len() <= 64, "{} bytes kept", link.buffer.len());
+    }
 }

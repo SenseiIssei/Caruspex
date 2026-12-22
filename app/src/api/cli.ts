@@ -9,13 +9,13 @@ import type { Events } from "./contract";
 
 export function listenToCommandLine(): void {
   void listen<Events["cli_page"]>("cli_page", async ({ payload }) => {
-    const [{ isPageId }, { navigate }, { emitApp }] = await Promise.all([
+    const [{ isPageId }, { navigate, openDevPage }, { emitApp }] = await Promise.all([
       import("../shell/pages"),
       import("../shell/nav"),
       import("../lib/store"),
     ]);
     if (isPageId(payload.page)) navigate(payload.page);
-    else emitApp("dev:page", payload.page);
+    else await openDevPage(payload.page);
     if (payload.page === "log") emitApp("log:open");
   });
 

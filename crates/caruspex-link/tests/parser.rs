@@ -211,3 +211,97 @@ fn k_line_and_j1850_with_headers() {
     assert_eq!(header_format_for('9'), HeaderFormat::Can29);
     assert_eq!(header_format_for('5'), HeaderFormat::KLine);
 }
+
+// A frame of a long answer that got lost: what comes after it would stand
+// seven bytes too early, so a value would show the bytes of another one.
+#[test]
+fn a_lost_frame_does_not_move_the_bytes_after_it() {
+    let r = decode_messages(
+        &[
+            "7E8 10 1A 59 02 FF 01 01 01",
+            "7E8 21 11 02 02 02 22 03 03",
+            "7E8 23 05 05 55 06 06 06 66",
+        ],
+        0x19,
+        HeaderFormat::Can11,
+    );
+    assert_eq!(
+        r.messages,
+        [[2, 0xFF, 1, 1, 1, 0x11, 2, 2, 2, 0x22, 3, 3]],
+        "up to the gap"
+    );
+    // Headers off, with the numbers the adapter puts in front.
+    let r = decode_messages(
+        &[
+            "01A",
+            "0:5902FF010101",
+            "1:11020202220303",
+            "3:05055506060666",
+        ],
+        0x19,
+        HeaderFormat::None,
+    );
+    assert_eq!(r.messages, [[2, 0xFF, 1, 1, 1, 0x11, 2, 2, 2, 0x22, 3, 3]]);
+    // Without its first frame nobody knows what the rest belongs to: 59 here
+    // is a byte of the data, not the service.
+    let r = decode_messages(
+        &["01A", "1:59020202220303", "2:03330404044405"],
+        0x19,
+        HeaderFormat::None,
+    );
+    assert!(r.messages.is_empty(), "{:?}", r.messages);
+}
+
+#[test]
+fn a_frame_sent_twice_counts_once() {
+    let r = decode_messages(
+        &[
+            "7E8 10 0A 59 02 FF 01 01 01",
+            "7E8 21 11 02 02 02 AA AA AA",
+            "7E8 21 11 02 02 02 AA AA AA",
+        ],
+        0x19,
+        HeaderFormat::Can11,
+    );
+    assert_eq!(r.messages, [[2, 0xFF, 1, 1, 1, 0x11, 2, 2, 2]]);
+    let r = decode_messages(
+        &[
+            "011",
+            "0:5902FF010101",
+            "1:11020202220303",
+            "1:11020202220303",
+            "2:03330404AAAAAA",
+        ],
+        0x19,
+        HeaderFormat::None,
+    );
+    assert_eq!(
+        r.messages,
+        [[2, 0xFF, 1, 1, 1, 0x11, 2, 2, 2, 0x22, 3, 3, 3, 0x33, 4, 4]]
+    );
+}
+
+// The number has four bits: after F comes 0, in the middle of the message.
+#[test]
+fn the_frame_number_wraps_on_a_long_answer() {
+    let mut on = vec!["7E8 10 7D 62 F1 90 00 00 00".to_string()];
+    let mut off = vec!["07D".to_string(), "0:62F190000000".to_string()];
+    for i in 1..=17u32 {
+        let data = format!("{i:02X}").repeat(7);
+        on.push(format!("7E8 2{:X} {data}", i % 16));
+        off.push(format!("{:X}:{data}", i % 16));
+    }
+    for (lines, format) in [(on, HeaderFormat::Can11), (off, HeaderFormat::None)] {
+        let r = decode_messages(&lines, 0x22, format);
+        assert_eq!(r.messages.len(), 1, "{format:?}");
+        assert_eq!(r.messages[0].len(), 0x7D - 1);
+        assert_eq!(r.messages[0].last(), Some(&17));
+    }
+}
+
+#[test]
+fn a_numbered_error_of_the_adapter_is_an_error() {
+    // The data sheet: ERRxx, for example ERR94, a fatal CAN error.
+    let r = decode_messages(&["ERR94"], 0x01, HeaderFormat::Can11);
+    assert_eq!(r.status, ElmStatus::BusError);
+}

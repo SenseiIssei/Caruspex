@@ -194,6 +194,8 @@ struct Silent {
     waits: Vec<u64>,
     lines: Vec<(u32, LineParity)>,
     fast_inits: usize,
+    /// What the fast init gets back; nothing without one.
+    start_answer: Option<Vec<u8>>,
 }
 
 impl ByteStream for Silent {
@@ -213,7 +215,7 @@ impl ByteStream for Silent {
     }
     fn fast_init(&mut self, _start: &[u8]) -> Option<Vec<u8>> {
         self.fast_inits += 1;
-        None
+        self.start_answer.clone()
     }
     fn set_line(&mut self, baud: u32, parity: LineParity) -> bool {
         self.lines.push((baud, parity));
@@ -258,4 +260,30 @@ fn whole_scan_on_a_silent_line_finds_nothing_quickly() {
     assert!(started.elapsed().as_secs() < 10);
     // The line was switched once per protocol, not per address.
     assert_eq!(stream.lines.len(), 3);
+}
+
+#[test]
+fn a_checksum_of_7f_is_no_refusal() {
+    // The unit at D1 says yes, and the sum of its answer happens to be 7F,
+    // the byte a refusal starts with. The session is open then, and only
+    // the identification after it gets no answer from this silent line.
+    let yes = vec![0x83, 0xF1, 0xD1, 0xC1, 0xEA, 0x8F, 0x7F];
+    let sum = yes[..6].iter().fold(0u8, |s, b| s.wrapping_add(*b));
+    assert_eq!(sum, 0x7F);
+    let identify = |answer: Vec<u8>| {
+        let stream = Silent {
+            start_answer: Some(answer),
+            ..Silent::default()
+        };
+        BmwKLine::new(stream, None).identify(BmwProtocol::Kwp2000, 0xD1, true)
+    };
+    assert_eq!(identify(yes), Err(BmwError::NoAnswer));
+    // A real refusal is one, with the header and without.
+    for no in [
+        vec![0x83, 0xF1, 0xD1, 0x7F, 0x81, 0x10, 0x55],
+        vec![0x00, 0x7F, 0x81, 0x10],
+    ] {
+        let answer = identify(no);
+        assert!(matches!(answer, Err(BmwError::Failed(_))), "{answer:?}");
+    }
 }
