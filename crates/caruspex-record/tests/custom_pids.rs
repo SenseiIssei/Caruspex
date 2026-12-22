@@ -1191,3 +1191,33 @@ fn a_value_knows_the_unit_it_asks() {
     assert!(!pid("", "").asks_one_of(&units));
     assert!(!pid("740", "748").asks_one_of(&[]));
 }
+
+#[test]
+fn a_row_can_count_up_the_request() {
+    let _lang = german();
+    let pack = pack_values_en("mazda-6e");
+    assert_eq!(pack.len(), 148);
+    let request = |name: &str| {
+        let v = pack.iter().find(|v| v.short_en == name).unwrap();
+        (v.pid.request.clone(), v.pid.equation.clone())
+    };
+    for (name, id) in [
+        ("Cell 1", "22F29F"),
+        ("Cell 2", "22F2A0"),
+        ("Cell 81", "22F2EF"),
+        ("Cell 82", "22F3A9"),
+        ("Cell 90", "22F3E1"),
+        ("Cell 120", "22F3FF"),
+    ] {
+        assert_eq!(request(name), (id.into(), "INT16(A:B)/1000".into()));
+    }
+    assert_eq!(request("Mod 8 T").0, "22F1B7");
+    assert_eq!(request("Mod 24 T").0, "22F2FF");
+    // Every value the source has not tied to a place says so.
+    assert_eq!(
+        pack.iter()
+            .filter(|v| v.name_en.ends_with("(unconfirmed)"))
+            .count(),
+        144
+    );
+}

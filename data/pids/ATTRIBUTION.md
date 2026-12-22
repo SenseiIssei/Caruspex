@@ -49,6 +49,14 @@ sources below were added.
 - model3dbc, https://github.com/joshwardell/model3dbc (Tesla pack). Licence:
   `data/tesla/LICENSE-model3dbc`.
 
+## Apache 2.0 sources
+
+- ev-obd-pids by Iternio Planning AB,
+  https://github.com/Iternio-Planning-AB/ev-obd-pids at commit 1cb4f34b:
+  mazda/mazda6e.json and mazda/README.md (`mazda-6e.csv`). Licence:
+  `LICENSE-Apache-2.0`. Changes made: rewritten as Torque equations with our
+  own names in German and English.
+
 ## Removed in 2026-11
 
 Two values of the Renault Zoe pack had no source other than CanZE (GPL-3.0)
