@@ -221,6 +221,15 @@ fn packs_have_titles_categories_and_a_search() {
         let hits = obdb_search("ioniq 5 2024");
         assert!(hits.iter().any(|p| p.id == pack.id || p.repo == pack.repo));
         assert!(hits.iter().all(|p| p.covers(2024)));
+        // A number that is no year is part of the name.
+        let ram = obdb_search("ram 1500");
+        assert!(!ram.is_empty());
+        assert!(ram.iter().all(|p| p.model.contains("1500")), "{ram:?}");
+        assert!(!obdb_search("f150").is_empty());
+        assert!(!obdb_search("peugeot 2008").is_empty());
+        // No hits in the middle of a word: AMG, Colorado.
+        assert!(obdb_search("mg").iter().all(|p| p.make == "MG"));
+        assert!(obdb_search("ora").iter().all(|p| p.make != "Chevrolet"));
         // The EV page finds the battery values by their short names.
         let shorts: BTreeSet<String> = obdb_pack_pids(&pack.id)
             .into_iter()

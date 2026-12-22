@@ -109,13 +109,16 @@ export async function identifyVin(vinText: string): Promise<IdentifiedVehicle> {
       return out;
     }
     const brand = match?.brand || info?.brand || "";
-    if (brand) {
+    // A code shared by sister brands (VF7: Citroën or DS) names them all; the
+    // brand itself stays open.
+    const title = brand || (info?.brandCandidates ?? []).join(" / ");
+    if (title) {
       const year = match && match.year > 0 ? match.year : (info?.modelYear ?? 0);
       const parts: string[] = [];
       if (year > 0) parts.push(t(V, "Baujahr etwa %1", year));
       if (info?.country) parts.push(info.country);
       parts.push(t(V, "Modell nicht eindeutig"));
-      return { ...v, known: true, brand, title: brand, year, subtitle: parts.join(" · ") };
+      return { ...v, known: true, brand, title, year, subtitle: parts.join(" · ") };
     }
   } catch {
     // Lookups unavailable: fall through to "unknown".

@@ -498,25 +498,45 @@ pub fn obdb_packs_for(brand: &str, model: &str, year: i32) -> Vec<&'static ObdbP
         .collect()
 }
 
-/// Packs whose make, model or repository contain every word of the query; a
-/// four digit word is a model year the pack must cover. For the CLI.
+/// Packs with every word of the query at the start of a word of their make,
+/// model or repository ("f150" and "f-150" are the same); a year is also a
+/// model year the pack covers. For the CLI.
 pub fn obdb_search(query: &str) -> Vec<&'static ObdbPack> {
     let words: Vec<String> = query
         .split(|c: char| c.is_whitespace() || c == ',')
+        .map(letters_and_digits)
         .filter(|w| !w.is_empty())
-        .map(str::to_lowercase)
         .collect();
     index()
         .packs
         .iter()
         .filter(|p| {
-            let hay = format!("{} {} {} {}", p.make, p.model, p.repo, p.id).to_lowercase();
-            words.iter().all(|w| match w.parse::<i32>() {
-                Ok(year) if w.len() == 4 => p.covers(year),
-                _ => hay.contains(w.as_str()),
+            words.iter().all(|w| {
+                let year = w.parse::<i32>().unwrap_or(0);
+                ((1980..2100).contains(&year) && p.covers(year))
+                    || [&p.make, &p.model, &p.repo]
+                        .iter()
+                        .any(|name| starts_a_word(name, w))
             })
         })
         .collect()
+}
+
+fn letters_and_digits(text: &str) -> String {
+    text.chars()
+        .filter(|c| c.is_alphanumeric())
+        .flat_map(char::to_lowercase)
+        .collect()
+}
+
+/// `word` begins at the start of a word of `name`; separators do not count.
+fn starts_a_word(name: &str, word: &str) -> bool {
+    let mut inside = false;
+    name.char_indices().any(|(at, c)| {
+        let start = c.is_alphanumeric() && !inside;
+        inside = c.is_alphanumeric();
+        start && letters_and_digits(&name[at..]).starts_with(word)
+    })
 }
 
 /// One value: the `line` of the command with index `command`.
