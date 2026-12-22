@@ -33,7 +33,10 @@ License 1.1 at https://openfontlicense.org.
 | What | From | Licence | In the source code |
 |---|---|---|---|
 | Manufacturer values (PID packs) for about 640 vehicles | OBDb, https://github.com/OBDb, by its contributors; converted and compressed by tools/gen_obdb.py | CC BY-SA 4.0 | data/obdb/ (LICENSE, ATTRIBUTION.md with every repository and commit) |
-| Battery value packs for the Hyundai Ioniq, Kona, Kia e-Niro, Nissan Leaf, Renault Zoe, Subaru Solterra, Jaguar I-Pace, MG4, MG5, Maxus eDeliver 3 and Mitsubishi i-MiEV (with Peugeot iOn and Citroën C-Zero) | OBDb (CC BY-SA 4.0), Open Vehicle Monitoring System, https://github.com/openvehicles/Open-Vehicle-Monitoring-System-3, and evDash, https://github.com/nickn17/evDash (both MIT); written as Torque equations | CC BY-SA 4.0 (the packs adapted from OBDb, named in ATTRIBUTION.md); the OVMS and evDash parts MIT, Copyright (c) 2011-2017 Open Vehicles and the authors named in LICENSE-OVMS, Copyright (c) 2020 NiCK.n17 | data/pids/ (ATTRIBUTION.md, LICENSE-CC-BY-SA-4.0, LICENSE-OVMS, LICENSE-evDash) |
+| Battery value packs for the Hyundai Ioniq, Kona, Kia e-Niro, Nissan Leaf, Renault Zoe, Subaru Solterra, Jaguar I-Pace, MG4, MG5, Maxus eDeliver 3, Kia Soul EV, Fiat e-Doblò, Renault Kangoo Z.E. and Mitsubishi i-MiEV (with Peugeot iOn and Citroën C-Zero) | OBDb (CC BY-SA 4.0), Open Vehicle Monitoring System, https://github.com/openvehicles/Open-Vehicle-Monitoring-System-3, and evDash, https://github.com/nickn17/evDash (both MIT); written as Torque equations | CC BY-SA 4.0 (the packs adapted from OBDb, named in ATTRIBUTION.md); the OVMS and evDash parts MIT, Copyright (c) 2011-2017 Open Vehicles and the authors named in LICENSE-OVMS, Copyright (c) 2020 NiCK.n17 | data/pids/ (ATTRIBUTION.md, LICENSE-CC-BY-SA-4.0, LICENSE-OVMS, LICENSE-evDash) |
+| Battery values of the Mazda 6e and Honda e:Ny1 | ev-obd-pids by Iternio Planning AB, https://github.com/Iternio-Planning-AB/ev-obd-pids; written as Torque equations | Apache-2.0 | data/pids/mazda-6e.csv, honda-eny1.csv (LICENSE-Apache-2.0) |
+| Values of the e-CMP electric cars and the Audi e-tron GT | Esco EV OBD Scanner car files by Esa Pelttari, https://github.com/EsaHub/EscoEvObdScanner, and Audi e-tron GT OBD reference by Andreas Öhman, https://github.com/anohman77-hub/etron-gt-obd-reference; a selection, written as Torque equations | CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ | data/pids/stellantis-ecmp.csv, audi-e-tron-gt.csv (LICENSE-CC-BY-4.0) |
+| Values of the Alfa Romeo Giulia and Stelvio | GiuliaAndStelvioDPFMonitor by dixtone, https://github.com/dixtone/GiuliaAndStelvioDPFMonitor; written as Torque equations | MIT, Copyright (c) 2024 dixtone | data/pids/LICENSE-GiuliaAndStelvioDPFMonitor |
 | CAN signal definitions | opendbc by comma.ai, https://github.com/commaai/opendbc; converted by tools/gen_opendbc.py | MIT, Copyright (c) 2020, Comma.ai, Inc. | data/opendbc/ (LICENSE) |
 | Tesla Model 3 and Y signal definitions | model3dbc, https://github.com/joshwardell/model3dbc | MIT, Copyright (c) 2019 Josh Wardell | data/tesla/LICENSE-model3dbc, data/pids/tesla-model3-y.csv |
 | Engine codes per model generation | Wikipedia articles, the article and revision are named in every row | CC BY-SA 4.0 | data/engines/ (LICENSE) |
@@ -10717,7 +10720,11 @@ Stegen / Stegen Electronics, (C) 2011-2017 Mark Webb-Johnson (mg_obd_pids.h:
 vehicle_mg4.cpp also (C) 2023 Peter Harry, vehicle_mg5.cpp also
 (C) 2023-2025 Peter Harry;
 vehicle_med3.cpp (Maxus eDeliver 3): (C) 2021 Shane Hunns, Peter Harry,
-Michael Balzer; med3_pids.h: (C) 2021 Shane Hunns.
+Michael Balzer; med3_pids.h: (C) 2021 Shane Hunns;
+ks_can_poll.cpp (Kia Soul EV): (C) 2017 Geir Øyvind Vælidalo;
+vehicle_fiatedoblo.cpp: (C) 2011 Michael Stegen / Stegen Electronics,
+(C) 2011-2017 Mark Webb-Johnson, (C) 2011 Sonny Chen @ EPRO/DX,
+(C) 2024-2025 Raphael Mack.
 Source: https://github.com/openvehicles/Open-Vehicle-Monitoring-System-3
 ```
 
@@ -10729,6 +10736,34 @@ Used by: evDash (data).
 MIT License
 
 Copyright (c) 2020 NiCK.n17
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+### Text 200
+
+Used by: GiuliaAndStelvioDPFMonitor (data).
+
+```text
+MIT License
+
+Copyright (c) 2024 dixtone
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

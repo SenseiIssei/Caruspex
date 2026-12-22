@@ -7,12 +7,13 @@
 #@ category: custom
 #@ listen: yes
 #@ match: BYD|Atto 3|2022-2025
+# Speed and wheel speeds: 0.06875 instead of opendbc's 0.1 km/h per step, rear right 14 bits (CORRECTIONS in tools/gen_opendbc.py).
 Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header,Response,Name DE,ShortName DE
 # Source: opendbc byd_atto3.dbc (MIT licence, comma.ai)
-Vehicle speed,Speed,CAN1F0,"DBC:0|16@1+(0.1,0)",0,250,km/h,,,Geschwindigkeit,Tempo
-Wheel speed front left,Wheel FL,CAN122,"DBC:0|16@1+(0.1,0)",0,250,km/h,,,Raddrehzahl vorne links,Rad VL
-Wheel speed front right,Wheel FR,CAN122,"DBC:16|16@1+(0.1,0)",0,250,km/h,,,Raddrehzahl vorne rechts,Rad VR
-Wheel speed rear left,Wheel RL,CAN122,"DBC:32|16@1+(0.1,0)",0,250,km/h,,,Raddrehzahl hinten links,Rad HL
-Wheel speed rear right,Wheel RR,CAN122,"DBC:48|16@1+(0.1,0)",0,250,km/h,,,Raddrehzahl hinten rechts,Rad HR
+Vehicle speed,Speed,CAN1F0,"DBC:0|16@1+(0.06875,0)",0,250,km/h,,,Geschwindigkeit,Tempo
+Wheel speed front left,Wheel FL,CAN122,"DBC:0|16@1+(0.06875,0)",0,250,km/h,,,Raddrehzahl vorne links,Rad VL
+Wheel speed front right,Wheel FR,CAN122,"DBC:16|16@1+(0.06875,0)",0,250,km/h,,,Raddrehzahl vorne rechts,Rad VR
+Wheel speed rear left,Wheel RL,CAN122,"DBC:32|16@1+(0.06875,0)",0,250,km/h,,,Raddrehzahl hinten links,Rad HL
+Wheel speed rear right,Wheel RR,CAN122,"DBC:48|14@1+(0.06875,0)",0,250,km/h,,,Raddrehzahl hinten rechts,Rad HR
 Steering wheel angle,Steering,CAN11F,"DBC:0|16@1-(0.1,0)",-600,600,°,,,Lenkradwinkel,Lenkung
 Brake pedal pressed,Brake,CAN242,"DBC:37|1@0+(1,0)",0,1,,,,Bremspedal getreten,Bremse

@@ -33,3 +33,5 @@ Después de conectar, Caruspex lee el VIN y te dice qué coche es. Buenos sitios
 ## 5. Garaje e informes
 
 Cada coche se reconoce por su VIN y tiene su propia entrada en el garaje, con el historial de sus revisiones y lecturas del cuentakilómetros. El informe de revisión se puede guardar como PDF para el taller.
+
+El garaje guarda también las búsquedas de todas las centralitas y muestra qué ha cambiado entre dos de ellas: códigos de avería nuevos y desaparecidos, otro software, otra centralita. Útil antes y después de pasar por el taller.

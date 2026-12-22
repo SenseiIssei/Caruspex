@@ -12,7 +12,6 @@ use caruspex_record::JsonWriter;
 use caruspex_vehicles::vin::decode_vin;
 
 use super::{fail, fixed};
-use crate::args::strto;
 use crate::out::{say, say_err};
 
 /// The control units of the demo car, which also suit many real cars that
@@ -49,18 +48,19 @@ pub fn parse_uds_ids(text: &str) -> Result<Vec<EcuDefinition>, String> {
             item = item[2..].to_string();
         }
         if item.len() == 3 && (item.starts_with('b') || item.starts_with('B')) {
-            let address = match strto(&item[1..], 16) {
-                Some((address, 2)) => address as i32,
-                _ => return Err(format!("Not a BMW address: {item}")),
+            let Some(address) = plain_hex(&item[1..]) else {
+                return Err(format!("Not a BMW address: {item}"));
             };
             out.push(bmw_unit(address as u8));
             item.clear();
         }
         if !item.is_empty() {
-            let id = match strto(&item, 16) {
-                Some((id, used)) if used == item.len() && u32::try_from(id).is_ok() => id as u32,
-                _ => return Err(format!("Not a hex id: {item}")),
+            let Some(id) = plain_hex(&item) else {
+                return Err(format!("Not a hex id: {item}"));
             };
+            if id > 0x1FFF_FFFF {
+                return Err(format!("Not a CAN id (29 bits at most): {item}"));
+            }
             let mut d = EcuDefinition {
                 request: id,
                 ..EcuDefinition::default()
@@ -83,6 +83,15 @@ pub fn parse_uds_ids(text: &str) -> Result<Vec<EcuDefinition>, String> {
         return Err("No ids given after --ids".to_string());
     }
     Ok(out)
+}
+
+/// Hex digits and nothing else, at most eight. A sign or a space is no
+/// part of an id: "b-1" read as unit FF before.
+fn plain_hex(text: &str) -> Option<u32> {
+    if text.is_empty() || text.len() > 8 || !text.bytes().all(|c| c.is_ascii_hexdigit()) {
+        return None;
+    }
+    u32::from_str_radix(text, 16).ok()
 }
 
 /// A BMW unit by its diagnostic address (over 6F1), named from the BMW
@@ -492,6 +501,21 @@ mod tests {
         let unknown = default_scan("");
         assert!(!unknown.by_brand && unknown.left_out.is_empty());
         assert_eq!(addresses(&unknown.list), addresses(&default_uds_list()));
+    }
+
+    /// Only plain hex digits: a sign or a space used to slip through, so
+    /// "b-1" asked unit FF.
+    #[test]
+    fn ids_are_plain_hex_digits() {
+        let ids = parse_uds_ids("760,0x737,b12,18DA28F1,1FFFFFFF").unwrap();
+        let requests: Vec<u32> = ids.iter().map(|d| d.request).collect();
+        assert_eq!(requests, [0x760, 0x737, 0x6F1, 0x18DA28F1, 0x1FFF_FFFF]);
+        assert_eq!(ids[2].extended_address, 0x12);
+        for bad in [
+            "b-1", "b+1", "b 1", "+760", "-760", " 760", "0x-7", "20000000", "FFFFFFFF",
+        ] {
+            assert!(parse_uds_ids(bad).is_err(), "{bad}");
+        }
     }
 
     fn addresses(list: &[EcuDefinition]) -> Vec<(u32, u32)> {
