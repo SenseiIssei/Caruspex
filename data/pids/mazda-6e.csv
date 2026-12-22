@@ -1,0 +1,40 @@
+# Mazda 6e (Europe, electric, from 2026), values of the battery management
+# (7A1, answers on 7A9) and of the powertrain control (7E2, answers on 7EA).
+#
+# Sources:
+#   Iternio   github.com/Iternio-Planning-AB/ev-obd-pids, mazda/mazda6e.json
+#             and mazda/README.md at commit 1cb4f34b (Apache 2.0, see
+#             LICENSE-Apache-2.0), measured on one car of 2026 and compared
+#             with its dashboard
+# The cells and module temperatures are named "unconfirmed": the source does
+# not say which identifier belongs to which cell, the numbers only follow the
+# order of the identifiers.
+# Not listed: the lowest and highest cell voltage and temperature (F250 to
+# F255), whose scale the source leaves open. Not tested on a car by us.
+#
+#@ id: mazda-6e
+#@ title_de: Mazda 6e (ab 2026)
+#@ title_en: Mazda 6e (from 2026)
+#@ category: hybrid
+#@ match: Mazda|6e|2025-2030
+Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header,Response,Name DE,ShortName DE
+# Source: Iternio mazda6e.json, soc
+State of charge,SOC,22F1AF,INT16(A:B)/10,0,100,%,7E2,7EA,Ladestand,Ladestand
+# Source: Iternio mazda6e.json, odometer
+Odometer,Odometer,22F1AE,INT32(A:B:C:D)/10,0,1000000,km,7E2,7EA,Kilometerstand,km-Stand
+# Source: Iternio mazda6e.json, voltage
+Battery voltage,Batt V,22F228,INT16(A:B)/10,300,450,V,7A1,7A9,Batteriespannung,Spannung
+# Source: Iternio mazda6e.json, current (190 readings while driving, -231.6 A to 515.6 A)
+Battery current (positive = discharge),Batt A,22F229,(INT16(A:B)-6000)/10,-300,600,A,7A1,7A9,Batteriestrom (positiv = Entladen),Strom
+# Source: Iternio mazda/README.md, 120 individual cell voltages (mV)
+# Repeat: 1-81 next request
+Cell voltage {n} (unconfirmed),Cell {n},22F29F,INT16(A:B)/1000,2,4.5,V,7A1,7A9,Zellspannung {n} (unbestätigt),Zelle {n}
+# Repeat: 82-89 next request
+Cell voltage {n} (unconfirmed),Cell {n},22F3A9,INT16(A:B)/1000,2,4.5,V,7A1,7A9,Zellspannung {n} (unbestätigt),Zelle {n}
+# Repeat: 90-120 next request
+Cell voltage {n} (unconfirmed),Cell {n},22F3E1,INT16(A:B)/1000,2,4.5,V,7A1,7A9,Zellspannung {n} (unbestätigt),Zelle {n}
+# Source: Iternio mazda/README.md, 24 module temperatures (raw - 40)
+# Repeat: 1-8 next request
+Module temperature {n} (unconfirmed),Mod {n} T,22F1B0,A-40,-40,100,°C,7A1,7A9,Akkumodul-Temperatur {n} (unbestätigt),Modul {n} T
+# Repeat: 9-24 next request
+Module temperature {n} (unconfirmed),Mod {n} T,22F2F0,A-40,-40,100,°C,7A1,7A9,Akkumodul-Temperatur {n} (unbestätigt),Modul {n} T

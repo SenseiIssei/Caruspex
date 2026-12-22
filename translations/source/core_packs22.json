@@ -1,0 +1,172 @@
+[
+ {
+  "id": "c-packs22-1",
+  "de": "Alfa Romeo Giulia und Stelvio, Diesel",
+  "en": "Alfa Romeo Giulia and Stelvio, diesel"
+ },
+ {
+  "id": "c-packs22-2",
+  "de": "Alfa Romeo Giulia und Stelvio, Benziner",
+  "en": "Alfa Romeo Giulia and Stelvio, petrol"
+ },
+ {
+  "id": "c-packs22-3",
+  "de": "Fiat e-Doblò (ab 2022)",
+  "en": "Fiat e-Doblò (from 2022)"
+ },
+ {
+  "id": "c-packs22-4",
+  "de": "Honda e:Ny1 (ab 2023)",
+  "en": "Honda e:Ny1 (from 2023)"
+ },
+ {
+  "id": "c-packs22-5",
+  "de": "Kia Soul EV (2014 bis 2019), Zellen und Ladegerät",
+  "en": "Kia Soul EV (2014 to 2019), cells and charger"
+ },
+ {
+  "id": "c-packs22-6",
+  "de": "Renault Kangoo Z.E. (2011 bis 2021)",
+  "en": "Renault Kangoo Z.E. (2011 to 2021)"
+ },
+ {
+  "id": "c-packs22-7",
+  "de": "Akkutemperatur",
+  "en": "Battery temperature"
+ },
+ {
+  "id": "c-packs22-8",
+  "de": "Temperatur des Ladegeräts",
+  "en": "Charger temperature"
+ },
+ {
+  "id": "c-packs22-9",
+  "de": "Temperatur des Wechselrichters",
+  "en": "Inverter temperature"
+ },
+ {
+  "id": "c-packs22-10",
+  "de": "Beste Zelle (Gesundheit)",
+  "en": "Maximum cell deterioration"
+ },
+ {
+  "id": "c-packs22-11",
+  "de": "Tage bis zum Service",
+  "en": "Days until service"
+ },
+ {
+  "id": "c-packs22-12",
+  "de": "Strecke seit letzter Regeneration",
+  "en": "Distance since last regeneration"
+ },
+ {
+  "id": "c-packs22-13",
+  "de": "Anzahl der Regenerationen",
+  "en": "Number of regenerations"
+ },
+ {
+  "id": "c-packs22-14",
+  "de": "Alterung des Motoröls",
+  "en": "Engine oil deterioration"
+ },
+ {
+  "id": "c-packs22-15",
+  "de": "Differenzdruck Partikelfilter",
+  "en": "Particulate filter differential pressure"
+ },
+ {
+  "id": "c-packs22-16",
+  "de": "Fortschritt der Partikelfilter-Regeneration",
+  "en": "Particulate filter regeneration progress"
+ },
+ {
+  "id": "c-packs22-17",
+  "de": "Temperatur des Partikelfilters",
+  "en": "Particulate filter temperature"
+ },
+ {
+  "id": "c-packs22-18",
+  "de": "Luftdruck",
+  "en": "Baro"
+ },
+ {
+  "id": "c-packs22-19",
+  "de": "Ladedruck",
+  "en": "Boost"
+ },
+ {
+  "id": "c-packs22-20",
+  "de": "Ladeluft T",
+  "en": "Charge air T"
+ },
+ {
+  "id": "c-packs22-21",
+  "de": "Ladegerät T",
+  "en": "Charger T"
+ },
+ {
+  "id": "c-packs22-22",
+  "de": "Kühlmittel",
+  "en": "Coolant T"
+ },
+ {
+  "id": "c-packs22-23",
+  "de": "Abgas T",
+  "en": "EGT"
+ },
+ {
+  "id": "c-packs22-24",
+  "de": "Kraftst. T",
+  "en": "Fuel T"
+ },
+ {
+  "id": "c-packs22-25",
+  "de": "Inverter T",
+  "en": "Inverter T"
+ },
+ {
+  "id": "c-packs22-26",
+  "de": "Max. Zelle",
+  "en": "Max det"
+ },
+ {
+  "id": "c-packs22-27",
+  "de": "Ölalter",
+  "en": "Oil age"
+ },
+ {
+  "id": "c-packs22-28",
+  "de": "Service Tage",
+  "en": "Service days"
+ },
+ {
+  "id": "c-packs22-29",
+  "de": "DPF T",
+  "en": "DPF T"
+ },
+ {
+  "id": "c-packs22-30",
+  "de": "DPF Anzahl",
+  "en": "DPF count"
+ },
+ {
+  "id": "c-packs22-31",
+  "de": "DPF dP",
+  "en": "DPF dP"
+ },
+ {
+  "id": "c-packs22-32",
+  "de": "DPF km",
+  "en": "DPF km"
+ },
+ {
+  "id": "c-packs22-33",
+  "de": "DPF Regen.",
+  "en": "DPF regen"
+ },
+ {
+  "id": "c-packs22-34",
+  "de": "Rußbeladung",
+  "en": "DPF soot"
+ }
+]

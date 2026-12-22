@@ -16,7 +16,9 @@ use std::collections::{BTreeMap, BTreeSet};
 use caruspex_data::pids::{PidCategory, live_key, pid_categories, pid_category_name};
 use caruspex_i18n::{Language, set_language};
 use caruspex_link::Elm327;
-use caruspex_net::can_signals::{decode_can_signal, parse_can_signal, parse_monitor_request};
+use caruspex_net::can_signals::{
+    decode_can_signal, parse_can_signal, parse_can_signals, parse_monitor_request,
+};
 use caruspex_protocols::Obd2;
 use caruspex_record::{
     CustomPid, CustomPidReader, PACK_KEY_BASE, TorqueEquation, USER_KEY_BASE, built_in_packs,
@@ -770,6 +772,11 @@ fn packs_by_model_odometers_and_english_names() {
     assert_eq!(packs_for_model("Kia", "e-Niro"), ["hyundai-kona-niro-ev"]);
     assert_eq!(packs_for_model("Renault", "ZOE"), ["renault-zoe-ph1"]);
     assert_eq!(packs_for_model("Tesla", "Model 3"), ["tesla-model3-y"]);
+    assert_eq!(packs_for_model("Hyundai", "Ioniq"), ["hyundai-ioniq-28"]);
+    // Other cars with other control units, and one without a battery.
+    for model in ["Ioniq 3", "Ioniq 5", "Ioniq 6", "Ioniq 9", "Tucson"] {
+        assert!(packs_for_model("Hyundai", model).is_empty(), "{model}");
+    }
     assert!(packs_for_model("Volkswagen", "Golf").is_empty());
     assert!(packs_for_model("Nissan", "Micra").is_empty());
 
@@ -833,7 +840,7 @@ fn built_in_packs_load_and_every_equation_parses() {
             let what = format!("{}: {} = {}", p.pack, p.name, p.equation);
             if parse_monitor_request(&p.request).is_some() {
                 // Listened for: a DBC signal, no addressing.
-                assert!(parse_can_signal(&p.equation).is_ok(), "{what}");
+                assert!(parse_can_signals(&p.equation).is_ok(), "{what}");
                 assert!(p.header.is_empty(), "{what}");
                 assert!(p.response.is_empty(), "{what}");
             } else {
@@ -901,9 +908,15 @@ fn packs_for_one_car_and_the_cells_of_its_battery() {
         let pid = named(&format!("Cell voltage {cell}"));
         assert_eq!(pid.short_name, format!("Cell {cell} V"));
         let mut answer = [0u8; 272];
-        answer[byte..byte + 2].copy_from_slice(&3987u16.to_be_bytes());
+        answer[byte..byte + 2].copy_from_slice(&320u16.to_be_bytes());
         let value = TorqueEquation::new(&pid.equation).evaluate(&answer);
-        assert!(approx(value.unwrap(), 3.987), "{cell}: {}", pid.equation);
+        assert!(approx(value.unwrap(), 3.7), "{cell}: {}", pid.equation);
+        // An empty place and an answer in millivolts are no voltage.
+        for raw in [0u16, 3700] {
+            answer[byte..byte + 2].copy_from_slice(&raw.to_be_bytes());
+            let value = TorqueEquation::new(&pid.equation).evaluate(&answer);
+            assert!(pid.no_value.covers(value.unwrap()), "{cell}: {raw}");
+        }
     }
     for (sensor, byte) in [(1, 0), (33, 32), (34, 36), (66, 68)] {
         let mut answer = [0u8; 69];
@@ -912,6 +925,9 @@ fn packs_for_one_car_and_the_cells_of_its_battery() {
         let value = TorqueEquation::new(&pid.equation).evaluate(&answer);
         assert!(approx(value.unwrap(), 21.0), "{sensor}: {}", pid.equation);
     }
+    // The torque of the MG5 is left out: one source divides it by ten, the
+    // other does not.
+    assert!(pack_pids("mg-mg5").iter().all(|p| p.request != "22B401"));
     // The key finds the same value again.
     for pid in pids.iter().chain(&pack_pids("mg-mg5")) {
         assert_eq!(built_in_pid(pid.key).as_ref(), Some(pid));
@@ -1107,10 +1123,16 @@ fn opendbc_packs_listen_for_their_cars() {
     let coolant = value("opendbc-vw-mqb", "Coolant");
     assert_eq!(coolant.request, "CAN640");
     assert!(approx(decode(&coolant, &[0, 0, 0, 0xB4, 0, 0, 0, 0]), 87.0));
-    // BYD Atto 3 WHEELSPEED_CLEAN (0x1F0): Intel, 16 bits from bit 0, 0.1 km/h.
+    // BYD Atto 3 WHEELSPEED_CLEAN (0x1F0): Intel, 16 bits from bit 0. 1450 steps
+    // are 99.7 km/h; opendbc's own 0.1 would make 145 of them.
     let byd = value("opendbc-byd-atto3", "Speed");
     assert_eq!(byd.request, "CAN1F0");
-    assert!(approx(decode(&byd, &[0xE8, 0x03, 0, 0, 0, 0, 0, 0]), 100.0));
+    let speed = decode(&byd, &[0xAA, 0x05, 0, 0, 0, 0, 0, 0]);
+    assert!(approx(speed, 99.6875), "{speed}");
+    // Bit 62 of the wheel at the rear right is a flag and no speed.
+    let wheel = value("opendbc-byd-atto3", "Wheel RR");
+    let speed = decode(&wheel, &[0x19, 0, 0x16, 0, 0x19, 0, 0x15, 0x40]);
+    assert!(speed < 2.0, "{speed}");
     // Its brake bit (DRIVE_STATE 0x242, bit 37) and steering angle (0x11F, signed).
     let brake = value("opendbc-byd-atto3", "Brake");
     assert_eq!(decode(&brake, &[0, 0, 0, 0, 0x20, 0, 0, 0]), 1.0);
@@ -1163,4 +1185,34 @@ fn a_value_knows_the_unit_it_asks() {
     assert!(!pid("7E5", "").asks_one_of(&units));
     assert!(!pid("", "").asks_one_of(&units));
     assert!(!pid("740", "748").asks_one_of(&[]));
+}
+
+#[test]
+fn a_row_can_count_up_the_request() {
+    let _lang = german();
+    let pack = pack_values_en("mazda-6e");
+    assert_eq!(pack.len(), 148);
+    let request = |name: &str| {
+        let v = pack.iter().find(|v| v.short_en == name).unwrap();
+        (v.pid.request.clone(), v.pid.equation.clone())
+    };
+    for (name, id) in [
+        ("Cell 1", "22F29F"),
+        ("Cell 2", "22F2A0"),
+        ("Cell 81", "22F2EF"),
+        ("Cell 82", "22F3A9"),
+        ("Cell 90", "22F3E1"),
+        ("Cell 120", "22F3FF"),
+    ] {
+        assert_eq!(request(name), (id.into(), "INT16(A:B)/1000".into()));
+    }
+    assert_eq!(request("Mod 8 T").0, "22F1B7");
+    assert_eq!(request("Mod 24 T").0, "22F2FF");
+    // Every value the source has not tied to a place says so.
+    assert_eq!(
+        pack.iter()
+            .filter(|v| v.name_en.ends_with("(unconfirmed)"))
+            .count(),
+        144
+    );
 }
