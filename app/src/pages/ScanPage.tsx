@@ -28,8 +28,9 @@ export default function ScanPage() {
   const [clearLog, setClearLog] = useState<string[] | null>(null);
   const [results, setResults] = useState<EcuScanRow[]>([]);
   const logRef = useRef<HTMLDivElement>(null);
-  // Units answered in this run, for the "cancelled" line.
-  const checked = useRef(0);
+  // Units asked in this run, for the "cancelled" line; by address, since a
+  // silent engine or ABS is asked twice.
+  const checked = useRef(new Set<number>());
 
   useEffect(() => {
     const el = logRef.current;
@@ -38,7 +39,7 @@ export default function ScanPage() {
 
   useBackendEvent("scan_started", ({ total }) => {
     setRunning(true);
-    checked.current = 0;
+    checked.current = new Set();
     setResults([]);
     setProgress({ value: 0, total });
   });
@@ -49,14 +50,26 @@ export default function ScanPage() {
     setClearLog((log) => (log === null ? [line] : [...log, line]));
   });
 
-  useBackendEvent("scan_progress", ({ ecuName, index, total }) => {
-    setProgress((p) => ({ value: index - 1, total: p?.total ?? total }));
-    setStatus(tr("Frage %1 an (%2 von %3) ...", ecuName, index, total));
+  // A silent engine or ABS is asked once more at the end (issue 133): the
+  // total then grows by those, and their new row replaces the first one.
+  useBackendEvent("scan_progress", ({ ecuName, index, total, again }) => {
+    setProgress({ value: index - 1, total });
+    setStatus(
+      again
+        ? tr("Frage %1 noch einmal an, jetzt mit 10400 Baud (%2 von %3) ...", ecuName, index, total)
+        : tr("Frage %1 an (%2 von %3) ...", ecuName, index, total),
+    );
   });
 
   useBackendEvent("scan_ecu_result", ({ row }) => {
-    checked.current += 1;
-    setResults((list) => [...list, row]);
+    checked.current.add(row.address);
+    setResults((list) => {
+      const at = list.findIndex((r) => r.address === row.address);
+      if (at < 0) return [...list, row];
+      const next = list.slice();
+      next[at] = row;
+      return next;
+    });
     setProgress((p) => (p ? { ...p, value: p.value + 1 } : p));
   });
 
@@ -64,7 +77,7 @@ export default function ScanPage() {
     setRunning(false);
     setProgress(null);
     if (cancelled) {
-      setStatus(tr("Abgebrochen. %1 Steuergeräte geprüft.", checked.current));
+      setStatus(tr("Abgebrochen. %1 Steuergeräte geprüft.", checked.current.size));
       return;
     }
     setStatus(
