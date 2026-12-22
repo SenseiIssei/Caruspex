@@ -11,6 +11,7 @@ import { localeNumber, t, translator } from "../i18n";
 import { usePageActive } from "../lib/hooks";
 import { navigate } from "../shell/nav";
 import { useLiveRows } from "../state/liveView";
+import { useResumeLive } from "../state/resumeLive";
 import { useSession } from "../state/session";
 import "./DrivePage.css";
 
@@ -72,6 +73,8 @@ export default function DrivePage() {
     return m;
   }, [rows]);
   const started = useRef(false);
+  // It starts by itself below whenever a car is there.
+  useResumeLive("drive", active && connected, connected);
 
   // Reads the four values while the page is on screen.
   useEffect(() => {

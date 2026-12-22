@@ -26,6 +26,7 @@ import { FrameNotifier } from "../lib/frames";
 import { createStore, emitApp, useStore } from "../lib/store";
 import { identifyVin, type IdentifiedVehicle } from "../lib/vehicleIdentity";
 import { addCheck, findCar, garageStore, isoNow, latestOdometer, rememberConnection, serviceStatus, touchCar } from "./garage";
+import { linkClosed, linkOpened } from "./resumeLive";
 
 const MW = "caruspex::MainWindow";
 
@@ -372,6 +373,7 @@ export function startSession(): void {
   on("busy", ({ active }) => session.set({ busy: active }));
 
   on("connected", ({ adapter, transport, protocol, rawCan, stnBuses, route, j1939, again }) => {
+    linkOpened(!!again);
     session.set({
       ...resetVehicle(),
       connected: true,
@@ -401,6 +403,7 @@ export function startSession(): void {
   });
 
   on("closed", ({ lost }) => {
+    linkClosed(!!lost);
     session.set({
       ...resetVehicle(),
       recording: false,
