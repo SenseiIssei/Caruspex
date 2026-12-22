@@ -224,6 +224,8 @@ export interface Commands {
   open_kkl: Cmd<{ device: string; ecuAddress: number }, void>;
   close_kkl: Cmd<None, void>;
   start_basic_setting: Cmd<{ group: number }, void>;
+  // Only reads the measuring block, over and over, until stop_basic_setting.
+  watch_measuring_group: Cmd<{ group: number }, void>;
   stop_basic_setting: Cmd<None, void>;
   set_basic_setting_session: Cmd<{ mode: number }, void>;
   // clearAttempts > 0: clear everywhere and verify.
@@ -346,7 +348,7 @@ export interface Events {
   kkl_connected: { connected: boolean; identification: string };
   kkl_message: { message: string; isError: boolean };
   kkl_protocol: { protocolName: string; isKwp2000: boolean };
-  basic_setting_values: { values: LiveRow[] };
+  basic_setting_values: { values: LiveRow[]; watch: boolean };
   scan_started: { total: number };
   // address: the K-line address of the unit being asked (the X-ray view
   // sends a packet to it).

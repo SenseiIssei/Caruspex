@@ -154,6 +154,8 @@ pub enum Job {
     },
     CloseKkl,
     StartBasicSetting(i32),
+    /// Only reads the measuring block, over and over.
+    WatchGroup(i32),
     StopBasicSetting,
     SetBasicSettingSession(i32),
     ScanAllEcus {
@@ -351,6 +353,8 @@ pub struct Worker {
     kkl_keep_alive_timer: Timer,
     basic_setting_timer: Timer,
     basic_setting_group: i32,
+    /// The timer only reads the group instead of running its basic settings.
+    basic_setting_watch: bool,
     voltage_timer: Timer,
     /// Looks every two seconds whether the way to the adapter is still
     /// there (worker/link.rs). Runs while connected.
@@ -437,6 +441,7 @@ impl Worker {
             kkl_keep_alive_timer: Timer::default(),
             basic_setting_timer: Timer::default(),
             basic_setting_group: 60,
+            basic_setting_watch: false,
             voltage_timer: Timer::default(),
             link_timer: Timer::default(),
             reconnect_timer: Timer::default(),
@@ -808,6 +813,7 @@ impl Worker {
             } => self.open_kkl(&device, ecu_address),
             Job::CloseKkl => self.close_kkl(),
             Job::StartBasicSetting(group) => self.start_basic_setting(group),
+            Job::WatchGroup(group) => self.watch_group(group),
             Job::StopBasicSetting => self.stop_basic_setting(),
             Job::SetBasicSettingSession(mode) => self.set_basic_setting_session(mode),
             Job::ScanAllEcus {

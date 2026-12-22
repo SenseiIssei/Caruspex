@@ -8,7 +8,7 @@ import { call } from "../api";
 import type { LiveRow } from "../api";
 import { Gauge } from "../components/Gauge";
 import { confirm } from "../components/Modal";
-import { Button, Card, Page, PageHeader, Progress, Select } from "../components/ui";
+import { Button, Card, NumberInput, Page, PageHeader, Progress, Select } from "../components/ui";
 import { fixed, translator } from "../i18n";
 import { useBackendEvent } from "../lib/hooks";
 import { useLiveValues } from "../state/liveView";
@@ -39,8 +39,9 @@ export default function ThrottlePage() {
   const [identification, setIdentification] = useState("");
   const [protocol, setProtocol] = useState("");
   const [isKwp2000, setIsKwp2000] = useState(false);
-  const [running, setRunning] = useState(false);
+  const [running, setRunning] = useState<"" | "basic" | "watch">("");
   const [group, setGroup] = useState(60);
+  const [watched, setWatched] = useState(1);
   const [session, setSession] = useState(0x85);
   const [message, setMessage] = useState(() => ({ text: needsCable(), error: false }));
   const [values, setValues] = useState<LiveRow[]>([]);
@@ -61,7 +62,7 @@ export default function ThrottlePage() {
 
   useBackendEvent("kkl_connected", ({ connected, identification: id }) => {
     setKklConnected(connected);
-    if (!connected) setRunning(false);
+    if (!connected) setRunning("");
     setIdentification(id);
     setProtocol("");
     if (!connected) setMessage({ text: needsCable(), error: false });
@@ -75,11 +76,11 @@ export default function ThrottlePage() {
 
   useBackendEvent("kkl_message", ({ message: text, isError }) => {
     setMessage({ text, error: isError });
-    if (isError) setRunning(false);
+    if (isError) setRunning("");
   });
 
-  useBackendEvent("basic_setting_values", ({ values: rows }) => {
-    setRunning(true);
+  useBackendEvent("basic_setting_values", ({ values: rows, watch }) => {
+    setRunning(watch ? "watch" : "basic");
     setValues(rows);
     for (const v of rows) {
       if (v.unit === "1/min") setRpm(v.value);
@@ -107,10 +108,14 @@ export default function ThrottlePage() {
     void call("open_kkl", { device: ports.port, ecuAddress: ENGINE });
   };
 
+  const stop = () => {
+    void call("stop_basic_setting");
+    setRunning("");
+  };
+
   const runOrStop = async () => {
     if (running) {
-      void call("stop_basic_setting");
-      setRunning(false);
+      stop();
       return;
     }
     // The basic setting moves the throttle by itself: ask every time.
@@ -177,13 +182,30 @@ export default function ThrottlePage() {
             options={[
               { value: 60, label: tr("Messwertblock 060 (Saugrohreinspritzung, z.B. 1.4 MPI)") },
               { value: 98, label: tr("Messwertblock 098 (Direkteinspritzung, z.B. 1.6 FSI)") },
-              { value: 1, label: tr("Messwertblock 001 (nur beobachten, verändert nichts)") },
             ]}
           />
-          <Button variant={running ? "danger" : "primary"} icon={running ? "stop" : "play"} disabled={!kklConnected} onClick={() => void runOrStop()}>
-            {running ? tr("Grundeinstellung beenden") : tr("Grundeinstellung starten")}
+          <Button
+            variant={running === "basic" ? "danger" : "primary"}
+            icon={running === "basic" ? "stop" : "play"}
+            disabled={!kklConnected || running === "watch"}
+            onClick={() => void runOrStop()}
+          >
+            {running === "basic" ? tr("Grundeinstellung beenden") : tr("Grundeinstellung starten")}
           </Button>
         </div>
+
+        <div className="ws-bar">
+          <span className="ws-caption">{tr("Messwertblock nur ansehen:")}</span>
+          <NumberInput value={watched} min={1} max={255} disabled={running !== ""} onChange={(v) => setWatched(Math.min(255, Math.max(1, Math.round(v))))} />
+          <Button
+            icon={running === "watch" ? "stop" : "search"}
+            disabled={!kklConnected || running === "basic"}
+            onClick={() => (running === "watch" ? stop() : void call("watch_measuring_group", { group: watched }))}
+          >
+            {running === "watch" ? tr("Anhalten") : tr("Ansehen")}
+          </Button>
+        </div>
+        <div className="hint wrap">{tr("Ansehen liest nur und verändert nichts am Auto. Beim 1.8T mit ME7 zeigen zum Beispiel 115 und 118 den Ladedruck.")}</div>
 
         {/* Only with KWP2000: there is no dedicated service for basic settings
             there; a different session type is opened instead, and which one
