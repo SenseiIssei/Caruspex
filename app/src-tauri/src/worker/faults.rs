@@ -1,13 +1,19 @@
 // The fault memory and what the control unit tells about itself: status and
 // faults, clearing (also the persistent way), VIN and freeze frames, and the
 // component monitoring of mode 06.
+use caruspex_analysis::drive_cycle_guide::{
+    drive_cycle_basics, guides_for_incomplete, manufacturer_note,
+};
+use caruspex_analysis::readiness::readiness_from_status;
 use caruspex_i18n::l;
 use caruspex_link::elm327::DEFAULT_SEND_TIMEOUT_MS;
 use caruspex_link::timing::sleep_ms;
+use caruspex_protocols::VehicleStatus;
 use serde_json::json;
 
 use super::Worker;
 use super::convert::{fault_row, status_row, to_row};
+use super::health::analysis_status;
 use crate::rows::*;
 use crate::texts::{args, w};
 
@@ -72,7 +78,54 @@ impl Worker {
 
         let supported: Vec<i32> = self.with_obd(|o| o.supported_pids()).into_iter().collect();
         self.emit("supported_pids", json!({ "pids": supported }));
+        if st.valid {
+            self.emit_readiness_detail(&st, supported.contains(&0x41));
+        }
         self.busy(false);
+    }
+
+    /// What goes with the readiness of PID 01: the monitors on this drive
+    /// (PID 41, only asked when the car lists it, an unsupported PID costs a
+    /// timeout) and, for the monitors still open, how to drive to finish
+    /// them, cold start ones first, with the general conditions and the
+    /// note that every maker sets its own.
+    fn emit_readiness_detail(&mut self, st: &VehicleStatus, has_cycle: bool) {
+        let cycle: Vec<CycleMonitorRow> = if has_cycle {
+            self.with_obd(|o| o.read_readiness_this_cycle(st))
+                .into_iter()
+                .map(|m| CycleMonitorRow {
+                    name: m.name,
+                    enabled: m.enabled,
+                    complete: m.complete,
+                })
+                .collect()
+        } else {
+            Vec::new()
+        };
+        let monitors = readiness_from_status(&analysis_status(st));
+        let guides: Vec<MonitorGuideRow> = guides_for_incomplete(&monitors)
+            .iter()
+            .map(|g| MonitorGuideRow {
+                name: g.name.get().to_string(),
+                complete: false,
+                explanation: g.explanation.get().to_string(),
+                drive_pattern: g.drive_pattern.get().to_string(),
+                typical_time: g.typical_time.get().to_string(),
+                cold_start: g.needs_cold_start,
+            })
+            .collect();
+        let (basics, note) = if guides.is_empty() {
+            (String::new(), String::new())
+        } else {
+            (
+                drive_cycle_basics().get().to_string(),
+                manufacturer_note().get().to_string(),
+            )
+        };
+        self.emit(
+            "readiness_detail",
+            json!({ "cycle": cycle, "guides": guides, "basics": basics, "note": note }),
+        );
     }
 
     pub(super) fn clear_faults(&mut self) {

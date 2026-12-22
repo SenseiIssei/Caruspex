@@ -10,6 +10,7 @@ La página **Valores en vivo** (modo profesional) muestra lo que miden los senso
 - Cuentakilómetros, marcha, temperatura del aceite, consumo de combustible, par, presión de turbo, temperaturas de escape, filtro de partículas, AdBlue, NOx y batería híbrida, en la medida en que el coche los indique.
 - Una gráfica continua para varios valores a la vez. En ventanas largas (hasta una hora) la gráfica aclara los puntos antiguos, pero conserva cada pico y cada bajada.
 - Grabación a CSV.
+- Valor mínimo, medio y máximo de cada lectura, y **tus propios límites de aviso**: cuando un valor sube o baja más allá de tu límite, aparece un mensaje en todas las páginas, con un tono si lo deseas.
 
 ## Valores del fabricante y propios
 

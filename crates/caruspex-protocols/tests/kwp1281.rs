@@ -41,6 +41,19 @@ fn the_control_unit_identification_is_read() {
 }
 
 #[test]
+fn a_binary_identification_block_becomes_hex() {
+    // Coding and workshop number of the Climatronic of an Audi TT 8N
+    // (issue 136); written raw they made the text report a binary file.
+    let _lang = german();
+    let protocol = connected(FakeEcu::with_identification(&[
+        "8N0820043A  ",
+        "\0\0P\u{4}T",
+    ]));
+    assert_eq!(protocol.identification()[0], "8N0820043A  ");
+    assert_eq!(protocol.identification()[1], "[00 00 50 04 54]");
+}
+
+#[test]
 fn other_control_units_can_be_addressed() {
     let _lang = german();
     let mut protocol = Kwp1281::new(FakeEcu::default(), None);

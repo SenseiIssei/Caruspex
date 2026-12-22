@@ -10,6 +10,7 @@
 - Kilometre sayacı, vites, yağ sıcaklığı, yakıt tüketimi, tork, turbo basıncı, egzoz gazı sıcaklıkları, partikül filtresi, AdBlue, NOx ve hibrit akü, araç bunları bildirdiği ölçüde.
 - Aynı anda birkaç değer için kayan bir grafik. Uzun zaman aralıklarında (bir saate kadar) grafik eski noktaları seyreltir ama her tepeyi ve her çukuru korur.
 - CSV'ye kayıt.
+- Her değer için en küçük, ortalama ve en büyük ölçüm ve **kendi uyarı sınırların**: bir değer sınırının üstüne çıkar ya da altına düşerse her sayfada bir mesaj görünür, istersen sesli uyarıyla.
 
 ## Üretici değerleri ve kendi değerleriniz
 

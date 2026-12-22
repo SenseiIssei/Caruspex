@@ -77,6 +77,8 @@ pub struct Options {
     pub rate: i32,
     /// j1939: clear the faults after reading them.
     pub clear: bool,
+    /// `--help` after a command: print the usage text and do nothing else.
+    pub help: bool,
     /// kkl: scan all known control units.
     pub scan: bool,
     /// kkl: one control unit, hex address, -1 for none.
@@ -85,7 +87,12 @@ pub struct Options {
     pub groups: Vec<u8>,
     /// report: language code of the report.
     pub lang: String,
-    /// report: the PDF file, the one argument without a dash.
+    /// log: the values to write, hex numbers of mode 01 or `all`.
+    pub pids: String,
+    /// log: milliseconds between two lines.
+    pub every: i32,
+    /// report: the PDF file, log: the CSV file; the one argument without a
+    /// dash.
     pub output: String,
 }
 
@@ -115,9 +122,12 @@ impl Options {
             rate: 0,
             clear: false,
             scan: false,
+            help: false,
             address: -1,
             groups: Vec::new(),
             lang: String::new(),
+            pids: String::new(),
+            every: 1000,
             output: String::new(),
         };
         let mut i = 2;
@@ -202,6 +212,14 @@ impl Options {
                     i += 1;
                     o.lang = argv[i].clone();
                 }
+                "--pids" if has_value => {
+                    i += 1;
+                    o.pids = argv[i].clone();
+                }
+                "--every" if has_value => {
+                    i += 1;
+                    o.every = number(&argv[i])?;
+                }
                 "--clear" => o.clear = true,
                 "--scan" => o.scan = true,
                 "--address" if has_value => {
@@ -215,7 +233,8 @@ impl Options {
                 "--demo" => o.demo = true,
                 "--json" => o.json = true,
                 "-v" => o.verbose = true,
-                // The output file of `report`; main refuses it for the
+                "--help" | "-h" => o.help = true,
+                // The output file of `report` and `log`; main refuses it for the
                 // other commands with the usual message.
                 _ if o.output.is_empty() && !arg.is_empty() && !arg.starts_with('-') => {
                     o.output = arg.to_string();
@@ -226,6 +245,9 @@ impl Options {
         }
         if o.seconds < 0 {
             o.seconds = 0;
+        }
+        if o.every < 0 {
+            o.every = 0;
         }
         Ok(o)
     }
@@ -270,6 +292,18 @@ mod tests {
         assert_eq!(o.seconds, 0);
         assert_eq!(o.port, "COM3");
         assert_eq!(o.baud, 38400);
+    }
+
+    #[test]
+    fn help_works_after_a_command() {
+        for word in ["--help", "-h"] {
+            assert!(Options::parse(&args(&["cli", "kkl", word])).unwrap().help);
+        }
+        assert!(
+            !Options::parse(&args(&["cli", "kkl", "--scan"]))
+                .unwrap()
+                .help
+        );
     }
 
     #[test]
