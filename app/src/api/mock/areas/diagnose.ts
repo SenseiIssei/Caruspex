@@ -443,6 +443,37 @@ function readinessStates(): MonitorState[] {
   return out;
 }
 
+// guidesForIncomplete(), driveCycleBasics() and manufacturerNote() of
+// drive_cycle_guide.rs: how to finish the open monitors, cold start first.
+export function driveCycleHelp(): { guides: MonitorGuideRow[]; basics: string; note: string } {
+  const guides: MonitorGuideRow[] = [];
+  for (const m of readinessStates()) {
+    const guide = GUIDES[m.monitor];
+    if (!m.supported || m.complete || !guide) continue;
+    guides.push({
+      name: text(MONITOR_NAMES[m.monitor]),
+      complete: false,
+      explanation: text(guide.explanation),
+      drivePattern: text(guide.drivePattern),
+      typicalTime: text(guide.typicalTime),
+      coldStart: guide.coldStart,
+    });
+  }
+  guides.sort((a, b) => Number(b.coldStart) - Number(a.coldStart));
+  if (guides.length === 0) return { guides, basics: "", note: "" };
+  return {
+    guides,
+    basics: L(
+      "So klappt es am ehesten: Auto über Nacht stehen lassen, damit der Motor ganz kalt ist (Kühlmittel ungefähr so warm wie die Außenluft). Tank zwischen einem Viertel und drei Vierteln voll. Vorher keine Fehler mehr im Speicher und zwischendurch nichts löschen, sonst beginnt alles von vorn. Während der Fahrt Zündung nicht ausschalten und Klimaanlage, Heckscheibenheizung und andere große Verbraucher möglichst aus lassen.",
+      "This works best: let the car sit overnight so the engine is completely cold (coolant about as warm as the outside air). Tank between a quarter and three quarters full. No faults left in memory beforehand, and do not clear anything in between, or everything starts over. Do not switch the ignition off during the drive, and keep the air conditioning, rear window heating and other big consumers off if you can.",
+    ),
+    note: L(
+      "Wichtig: Die genauen Bedingungen legt jeder Hersteller selbst fest, oft sogar je Motor. Die Fahrmuster hier funktionieren bei den meisten Autos, sind aber keine Werksvorgabe. Wenn ein Test nach mehreren Tagen normaler Fahrt nicht fertig wird, lohnt ein Blick in die Werkstattunterlagen oder eine Frage an die Werkstatt.",
+      "Important: the exact conditions are set by each manufacturer, often even per engine. The patterns here work on most cars but are not a factory specification. If a test is still not complete after several days of normal driving, check the workshop documentation or ask a garage.",
+    ),
+  };
+}
+
 type FaultKind = "stored" | "pending" | "permanent";
 
 interface HealthFault {

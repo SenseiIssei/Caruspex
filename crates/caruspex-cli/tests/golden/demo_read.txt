@@ -5,14 +5,15 @@ Timing     : ATAT1
 
 VIN: YCXDE15C7MC048217
 MIL: ON   reported faults: 2
-   Misfire                    ready
-   Fuel system                ready
-   Comprehensive components   ready
-   Catalyst                   ready
-   Evaporative system         not ready
-   Oxygen sensor              ready
-   Oxygen sensor heater       ready
-   EGR system                 not ready
+                              since clearing  this drive
+   Misfire                    ready           done
+   Fuel system                ready           done
+   Comprehensive components   ready           done
+   Catalyst                   ready           done
+   Evaporative system         not ready       switched off
+   Oxygen sensor              ready           done
+   Oxygen sensor heater       ready           done
+   EGR system                 not ready       running
 
 3 fault(s) found:
   P0171 [stored]

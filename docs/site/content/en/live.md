@@ -10,6 +10,7 @@ The **Live values** page (pro mode) shows what the sensors measure right now. In
 - Odometer, gear, oil temperature, fuel rate, torque, boost, exhaust temperatures, particulate filter, AdBlue, NOx and hybrid battery, as far as the car reports them.
 - A rolling chart for several values at once. Over long windows (up to an hour) the chart thins out old points but keeps every peak and dip.
 - Recording to CSV.
+- Smallest, average and largest reading for every value, and **your own warning limits**: when a value goes above or below your limit, a message appears on every page, on request with a tone.
 
 ## Manufacturer and own values
 

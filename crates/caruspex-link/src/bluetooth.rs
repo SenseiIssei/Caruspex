@@ -6,7 +6,7 @@
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct BleDevice {
     /// Address on Windows, the BlueZ path (LE) or the address (classic) on
-    /// Linux, a UUID on macOS.
+    /// Linux, a UUID (LE) or the serial port (classic) on macOS.
     pub id: String,
     pub name: String,
     pub rssi: i32,
