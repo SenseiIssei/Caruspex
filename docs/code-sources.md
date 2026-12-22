@@ -95,13 +95,13 @@ Manufacturer codes per family: before 2026-12-10, after the first three imports 
 | Chrysler/Dodge/Jeep/Ram | 239 | 425 | 665 | 0 | 335 | 407 | 258 |
 | Volvo | 0 | 4 | 84 | 0 | 1 | 0 | 84 |
 | Subaru | 16 | 35 | 87 | 8 | 4 | 11 | 68 |
-| Mitsubishi | 7 | 14 | 32 | 5 | 1 | 9 | 18 |
+| Mitsubishi | 7 | 14 | 32 | 5 | 1 | 14 | 13 |
 | Porsche | 0 | 91 | 206 | 0 | 9 | 32 | 174 |
 | Jaguar/Land Rover | 0 | 59 | 66 | 0 | 14 | 21 | 45 |
 | Suzuki | 0 | 0 | 8 | 0 | 0 | 0 | 8 |
 | Saab | 0 | 0 | 101 | 0 | 0 | 0 | 101 |
 | Isuzu | 0 | 0 | 10 | 0 | 0 | 1 | 9 |
-| **Total** | **722** | **2412** | **6019** | **294** | **618** | **965** | **4760** |
+| **Total** | **722** | **2412** | **6019** | **294** | **618** | **970** | **4755** |
 
 ### Marked as unconfirmed
 
@@ -122,6 +122,10 @@ Some makers use one number for different faults, depending on the car or on the 
 - Toyota P1605: knock control module in the same document, something else on the Tundra, Sequoia and Camry (10132332, 10143946).
 - Toyota P3004: another meaning on hybrids from 2016 (10247795, 10247796) than on the Prius of 2010 to 2014 and the Prius v of 2012 to 2014 (10092981, 10109596).
 - Nissan C258E: in the driver assistance of the Ariya (10246446) and in the radar control unit of the Infiniti QX60 (11033024).
+- Chrysler C2210: overheated control unit of the electric power steering (10128936 and three more), but a Hall sensor in the all-wheel drive control unit of the Jeep Renegade 2015 to 2017 and the Fiat 500X 2016 to 2017 (10216321).
+- Chrysler P1634 needs no note: three older versions of the bulletins for the Ram ProMaster City (10148984, 10159947, 10138937) print the text of P1720 behind it, the latest one (10224741, August 2017) corrects it to the watchdog of the transmission control unit, as on the other cars.
+
+**Codes read for some cars only.** Where the sources of a family name only a few model lines, the app adds them behind the text: "documented for: Verona 2005". The list is [scopes.csv](../tools/dtc/scopes.csv), so far for Suzuki and Mitsubishi. Models and years come from the entries of the cited bulletins in NHTSA's data set, so they carry their US names: the Mirage is the Space Star in Europe, the Outlander Sport the ASX. On another car of the brand the code may well mean the same; nobody has read it there.
 
 Read again on the way: Jaguar/Land Rover B14AD is the touch screen, as its bulletin (10142161) says, and Hyundai C1604 is filed under the chassis, not under the steering. None of this was tested on a car.
 

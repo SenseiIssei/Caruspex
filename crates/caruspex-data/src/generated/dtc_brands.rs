@@ -25,7 +25,7 @@
 // Not used: GPL code lists, unlicensed lists, forums, paid code databases.
 
 use crate::dtc::DtcSystem;
-use crate::dtc::tables::{Family, Variant, NO_DETAIL, NO_PHRASE, Record, q, r, u};
+use crate::dtc::tables::{Family, Scope, Variant, NO_DETAIL, NO_PHRASE, Record, q, r, u};
 use crate::severity::Severity;
 use caruspex_i18n::Text;
 
@@ -5516,6 +5516,10 @@ static FAMILY_CHRYSLER: &[Record] = &[
     q("U2006", 2842, "", NO_PHRASE, false, true, Severity::Medium, DtcSystem::Brakes, NO_DETAIL),
 ];
 
+static FAMILY_CHRYSLER_VARIANTS: &[Variant] = &[
+    Variant { code: "C2210", note: Text::new("so in der elektrischen Lenkung, im Steuergerät des Allradantriebs (Jeep Renegade 2015 bis 2017, Fiat 500X 2016 bis 2017) dagegen: Hallsensor im Allradantrieb", "so in the electric power steering, in the all-wheel drive control unit (Jeep Renegade 2015 to 2017, Fiat 500X 2016 to 2017) it means: Hall sensor in the all-wheel drive") },
+];
+
 static FAMILY_VOLVO: &[Record] = &[
     q("B1041", 2484, "", NO_PHRASE, false, true, Severity::Low, DtcSystem::Body, NO_DETAIL),
     q("B109A", 2312, "", NO_PHRASE, false, true, Severity::Low, DtcSystem::Body, NO_DETAIL),
@@ -5696,11 +5700,11 @@ static FAMILY_SUBARU: &[Record] = &[
 static FAMILY_MITSUBISHI: &[Record] = &[
     q("B1137", 3615, "", NO_PHRASE, false, true, Severity::Low, DtcSystem::Body, NO_DETAIL),
     q("B1479", 2307, "", 2200, false, false, Severity::High, DtcSystem::Airbag, 70),
-    q("B1527", 2786, "", 2177, false, true, Severity::High, DtcSystem::Airbag, 70),
-    q("B1528", 2786, "", 2190, false, true, Severity::High, DtcSystem::Airbag, 70),
-    q("B1556", 2790, "", 2167, false, true, Severity::Medium, DtcSystem::Airbag, 70),
-    q("B1558", 2967, "", NO_PHRASE, false, true, Severity::Medium, DtcSystem::Airbag, 70),
-    q("B1631", 2782, "", 2190, false, true, Severity::High, DtcSystem::Airbag, 70),
+    q("B1527", 2786, "", 2177, false, false, Severity::High, DtcSystem::Airbag, 70),
+    q("B1528", 2786, "", 2190, false, false, Severity::High, DtcSystem::Airbag, 70),
+    q("B1556", 2790, "", 2167, false, false, Severity::Medium, DtcSystem::Airbag, 70),
+    q("B1558", 2967, "", NO_PHRASE, false, false, Severity::Medium, DtcSystem::Airbag, 70),
+    q("B1631", 2782, "", 2190, false, false, Severity::High, DtcSystem::Airbag, 70),
     q("B1762", 3984, "", 4354, false, true, Severity::Low, DtcSystem::Body, NO_DETAIL),
     q("B1B8C", 2790, "", 2180, false, true, Severity::Medium, DtcSystem::Airbag, 70),
     q("B1B8D", 2790, "", 2177, false, true, Severity::Medium, DtcSystem::Airbag, 70),
@@ -5726,6 +5730,25 @@ static FAMILY_MITSUBISHI: &[Record] = &[
     q("P1AF2", 2970, "", 2167, false, false, Severity::High, DtcSystem::Hybrid, 78),
     q("U214E", 1306, "", 2150, true, false, Severity::Low, DtcSystem::Network, 64),
     q("U215B", 3669, "", 2150, true, true, Severity::Low, DtcSystem::Network, 64),
+];
+
+static FAMILY_MITSUBISHI_SCOPES: &[Scope] = &[
+    Scope { first: "B1137", last: "B1137", cars: "Mirage 2015" },
+    Scope { first: "B1479", last: "B1479", cars: "Mirage 2014-2018, Mirage G4 2017-2018" },
+    Scope { first: "B1527", last: "B1558", cars: "Mirage 2014-2015, Outlander Sport 2013-2015" },
+    Scope { first: "B1631", last: "B1631", cars: "Mirage 2014-2015, Outlander Sport 2011-2018" },
+    Scope { first: "B1762", last: "B1762", cars: "Outlander 2017" },
+    Scope { first: "B1B8C", last: "B1B8E", cars: "Outlander Sport 2013-2015" },
+    Scope { first: "C1753", last: "C1753", cars: "Outlander 2014" },
+    Scope { first: "C1911", last: "C1941", cars: "Mirage 2014-2019, Mirage G4 2017-2019" },
+    Scope { first: "P101B", last: "P101C", cars: "i-MiEV 2016" },
+    Scope { first: "P1235", last: "P1235", cars: "Lancer Evolution 2008-2014" },
+    Scope { first: "P1241", last: "P1241", cars: "Lancer Evolution 2008-2014, Lancer Ralliart 2009-2014, Lancer Sportback Ralliart 2009-2011" },
+    Scope { first: "P1A15", last: "P1A15", cars: "i-MiEV 2012-2013" },
+    Scope { first: "P1A16", last: "P1A17", cars: "i-MiEV 2012" },
+    Scope { first: "P1AF2", last: "P1AF2", cars: "i-MiEV 2012" },
+    Scope { first: "U214E", last: "U214E", cars: "Outlander 2022-2023, Outlander PHEV 2023-2025" },
+    Scope { first: "U215B", last: "U215B", cars: "Outlander PHEV 2023-2025" },
 ];
 
 static FAMILY_PORSCHE: &[Record] = &[
@@ -6021,6 +6044,16 @@ static FAMILY_SUZUKI: &[Record] = &[
     q("P1382", 4311, "", 2167, false, true, Severity::Medium, DtcSystem::Brakes, 66),
 ];
 
+static FAMILY_SUZUKI_SCOPES: &[Scope] = &[
+    Scope { first: "B1312", last: "B1312", cars: "Grand Vitara 2006-2011, SX4 2007-2011" },
+    Scope { first: "B1378", last: "B1378", cars: "Forenza 2005-2006, Reno 2005-2006" },
+    Scope { first: "B1379", last: "B1380", cars: "Forenza 2005-2008, Reno 2005-2008" },
+    Scope { first: "B1382", last: "B1382", cars: "Forenza 2005-2006, Reno 2005-2006" },
+    Scope { first: "B1384", last: "B1384", cars: "Forenza 2005-2008, Reno 2005-2008" },
+    Scope { first: "C1230", last: "C1230", cars: "Grand Vitara 2006-2008" },
+    Scope { first: "P1382", last: "P1382", cars: "Verona 2005" },
+];
+
 static FAMILY_SAAB: &[Record] = &[
     q("B1259", 2330, "", 2152, false, true, Severity::Low, DtcSystem::Network, NO_DETAIL),
     q("P1105", 1946, "", 4372, false, true, Severity::Medium, DtcSystem::AirIntake, NO_DETAIL),
@@ -6139,30 +6172,30 @@ static FAMILY_ISUZU: &[Record] = &[
 ];
 
 pub static FAMILIES: &[Family] = &[
-    Family { key: "VAG", label: Text::new("VAG (VW, Audi, Seat, Cupra, Škoda)", "VAG (VW, Audi, Seat, Cupra, Škoda)"), brands: "volkswagen|vw|vwnutzfahrzeuge|audi|seat|cupra|skoda", records: FAMILY_VAG, variants: &[] },
-    Family { key: "BMW", label: Text::new("BMW/Mini", "BMW/Mini"), brands: "bmw|mini|bmwmini|rollsroyce", records: &[], variants: &[] },
-    Family { key: "MERCEDES", label: Text::new("Mercedes-Benz/Smart", "Mercedes-Benz/Smart"), brands: "mercedesbenz|mercedes|smart|maybach", records: FAMILY_MERCEDES, variants: FAMILY_MERCEDES_VARIANTS },
-    Family { key: "FORD", label: Text::new("Ford", "Ford"), brands: "ford|lincoln|mercury", records: FAMILY_FORD, variants: &[] },
-    Family { key: "MAZDA", label: Text::new("Mazda", "Mazda"), brands: "mazda", records: FAMILY_MAZDA, variants: &[] },
-    Family { key: "GM", label: Text::new("GM (Chevrolet, Buick, Cadillac, GMC)", "GM (Chevrolet, Buick, Cadillac, GMC)"), brands: "chevrolet|chevy|gmc|buick|cadillac|pontiac|saturn|oldsmobile|hummer|holden|generalmotors", records: FAMILY_GM, variants: FAMILY_GM_VARIANTS },
-    Family { key: "OPEL", label: Text::new("Opel/Vauxhall", "Opel/Vauxhall"), brands: "opel|vauxhall", records: FAMILY_OPEL, variants: &[] },
-    Family { key: "TOYOTA", label: Text::new("Toyota/Lexus", "Toyota/Lexus"), brands: "toyota|lexus|scion", records: FAMILY_TOYOTA, variants: FAMILY_TOYOTA_VARIANTS },
-    Family { key: "HONDA", label: Text::new("Honda/Acura", "Honda/Acura"), brands: "honda|acura", records: FAMILY_HONDA, variants: FAMILY_HONDA_VARIANTS },
-    Family { key: "NISSAN", label: Text::new("Nissan/Infiniti", "Nissan/Infiniti"), brands: "nissan|infiniti|datsun", records: FAMILY_NISSAN, variants: FAMILY_NISSAN_VARIANTS },
-    Family { key: "HYUNDAI", label: Text::new("Hyundai/Kia", "Hyundai/Kia"), brands: "hyundai|kia|genesis", records: FAMILY_HYUNDAI, variants: &[] },
-    Family { key: "RENAULT", label: Text::new("Renault/Dacia", "Renault/Dacia"), brands: "renault|dacia|alpine", records: &[], variants: &[] },
-    Family { key: "PSA", label: Text::new("PSA/Stellantis (Peugeot, Citroën, DS)", "PSA/Stellantis (Peugeot, Citroën, DS)"), brands: "peugeot|citroen|ds|dsautomobiles|stellantis", records: &[], variants: &[] },
-    Family { key: "FIAT", label: Text::new("Fiat/Alfa Romeo/Lancia", "Fiat/Alfa Romeo/Lancia"), brands: "fiat|alfaromeo|alfa|lancia|abarth", records: FAMILY_FIAT, variants: FAMILY_FIAT_VARIANTS },
-    Family { key: "CHRYSLER", label: Text::new("Chrysler/Dodge/Jeep/Ram", "Chrysler/Dodge/Jeep/Ram"), brands: "chrysler|dodge|jeep|ram|srt", records: FAMILY_CHRYSLER, variants: &[] },
-    Family { key: "VOLVO", label: Text::new("Volvo", "Volvo"), brands: "volvo", records: FAMILY_VOLVO, variants: &[] },
-    Family { key: "SUBARU", label: Text::new("Subaru", "Subaru"), brands: "subaru", records: FAMILY_SUBARU, variants: &[] },
-    Family { key: "MITSUBISHI", label: Text::new("Mitsubishi", "Mitsubishi"), brands: "mitsubishi", records: FAMILY_MITSUBISHI, variants: &[] },
-    Family { key: "PORSCHE", label: Text::new("Porsche", "Porsche"), brands: "porsche", records: FAMILY_PORSCHE, variants: FAMILY_PORSCHE_VARIANTS },
-    Family { key: "JLR", label: Text::new("Jaguar/Land Rover", "Jaguar/Land Rover"), brands: "jaguar|landrover|rangerover", records: FAMILY_JLR, variants: &[] },
-    Family { key: "SUZUKI", label: Text::new("Suzuki", "Suzuki"), brands: "suzuki", records: FAMILY_SUZUKI, variants: &[] },
-    Family { key: "SAAB", label: Text::new("Saab", "Saab"), brands: "saab", records: FAMILY_SAAB, variants: &[] },
-    Family { key: "ISUZU", label: Text::new("Isuzu", "Isuzu"), brands: "isuzu", records: FAMILY_ISUZU, variants: &[] },
-    Family { key: "MG", label: Text::new("MG", "MG"), brands: "mg|mgmotor", records: &[], variants: &[] },
-    Family { key: "BYD", label: Text::new("BYD", "BYD"), brands: "byd", records: &[], variants: &[] },
-    Family { key: "MAXUS", label: Text::new("Maxus", "Maxus"), brands: "maxus", records: &[], variants: &[] },
+    Family { key: "VAG", label: Text::new("VAG (VW, Audi, Seat, Cupra, Škoda)", "VAG (VW, Audi, Seat, Cupra, Škoda)"), brands: "volkswagen|vw|vwnutzfahrzeuge|audi|seat|cupra|skoda", records: FAMILY_VAG, variants: &[], scopes: &[] },
+    Family { key: "BMW", label: Text::new("BMW/Mini", "BMW/Mini"), brands: "bmw|mini|bmwmini|rollsroyce", records: &[], variants: &[], scopes: &[] },
+    Family { key: "MERCEDES", label: Text::new("Mercedes-Benz/Smart", "Mercedes-Benz/Smart"), brands: "mercedesbenz|mercedes|smart|maybach", records: FAMILY_MERCEDES, variants: FAMILY_MERCEDES_VARIANTS, scopes: &[] },
+    Family { key: "FORD", label: Text::new("Ford", "Ford"), brands: "ford|lincoln|mercury", records: FAMILY_FORD, variants: &[], scopes: &[] },
+    Family { key: "MAZDA", label: Text::new("Mazda", "Mazda"), brands: "mazda", records: FAMILY_MAZDA, variants: &[], scopes: &[] },
+    Family { key: "GM", label: Text::new("GM (Chevrolet, Buick, Cadillac, GMC)", "GM (Chevrolet, Buick, Cadillac, GMC)"), brands: "chevrolet|chevy|gmc|buick|cadillac|pontiac|saturn|oldsmobile|hummer|holden|generalmotors", records: FAMILY_GM, variants: FAMILY_GM_VARIANTS, scopes: &[] },
+    Family { key: "OPEL", label: Text::new("Opel/Vauxhall", "Opel/Vauxhall"), brands: "opel|vauxhall", records: FAMILY_OPEL, variants: &[], scopes: &[] },
+    Family { key: "TOYOTA", label: Text::new("Toyota/Lexus", "Toyota/Lexus"), brands: "toyota|lexus|scion", records: FAMILY_TOYOTA, variants: FAMILY_TOYOTA_VARIANTS, scopes: &[] },
+    Family { key: "HONDA", label: Text::new("Honda/Acura", "Honda/Acura"), brands: "honda|acura", records: FAMILY_HONDA, variants: FAMILY_HONDA_VARIANTS, scopes: &[] },
+    Family { key: "NISSAN", label: Text::new("Nissan/Infiniti", "Nissan/Infiniti"), brands: "nissan|infiniti|datsun", records: FAMILY_NISSAN, variants: FAMILY_NISSAN_VARIANTS, scopes: &[] },
+    Family { key: "HYUNDAI", label: Text::new("Hyundai/Kia", "Hyundai/Kia"), brands: "hyundai|kia|genesis", records: FAMILY_HYUNDAI, variants: &[], scopes: &[] },
+    Family { key: "RENAULT", label: Text::new("Renault/Dacia", "Renault/Dacia"), brands: "renault|dacia|alpine", records: &[], variants: &[], scopes: &[] },
+    Family { key: "PSA", label: Text::new("PSA/Stellantis (Peugeot, Citroën, DS)", "PSA/Stellantis (Peugeot, Citroën, DS)"), brands: "peugeot|citroen|ds|dsautomobiles|stellantis", records: &[], variants: &[], scopes: &[] },
+    Family { key: "FIAT", label: Text::new("Fiat/Alfa Romeo/Lancia", "Fiat/Alfa Romeo/Lancia"), brands: "fiat|alfaromeo|alfa|lancia|abarth", records: FAMILY_FIAT, variants: FAMILY_FIAT_VARIANTS, scopes: &[] },
+    Family { key: "CHRYSLER", label: Text::new("Chrysler/Dodge/Jeep/Ram", "Chrysler/Dodge/Jeep/Ram"), brands: "chrysler|dodge|jeep|ram|srt", records: FAMILY_CHRYSLER, variants: FAMILY_CHRYSLER_VARIANTS, scopes: &[] },
+    Family { key: "VOLVO", label: Text::new("Volvo", "Volvo"), brands: "volvo", records: FAMILY_VOLVO, variants: &[], scopes: &[] },
+    Family { key: "SUBARU", label: Text::new("Subaru", "Subaru"), brands: "subaru", records: FAMILY_SUBARU, variants: &[], scopes: &[] },
+    Family { key: "MITSUBISHI", label: Text::new("Mitsubishi", "Mitsubishi"), brands: "mitsubishi", records: FAMILY_MITSUBISHI, variants: &[], scopes: FAMILY_MITSUBISHI_SCOPES },
+    Family { key: "PORSCHE", label: Text::new("Porsche", "Porsche"), brands: "porsche", records: FAMILY_PORSCHE, variants: FAMILY_PORSCHE_VARIANTS, scopes: &[] },
+    Family { key: "JLR", label: Text::new("Jaguar/Land Rover", "Jaguar/Land Rover"), brands: "jaguar|landrover|rangerover", records: FAMILY_JLR, variants: &[], scopes: &[] },
+    Family { key: "SUZUKI", label: Text::new("Suzuki", "Suzuki"), brands: "suzuki", records: FAMILY_SUZUKI, variants: &[], scopes: FAMILY_SUZUKI_SCOPES },
+    Family { key: "SAAB", label: Text::new("Saab", "Saab"), brands: "saab", records: FAMILY_SAAB, variants: &[], scopes: &[] },
+    Family { key: "ISUZU", label: Text::new("Isuzu", "Isuzu"), brands: "isuzu", records: FAMILY_ISUZU, variants: &[], scopes: &[] },
+    Family { key: "MG", label: Text::new("MG", "MG"), brands: "mg|mgmotor", records: &[], variants: &[], scopes: &[] },
+    Family { key: "BYD", label: Text::new("BYD", "BYD"), brands: "byd", records: &[], variants: &[], scopes: &[] },
+    Family { key: "MAXUS", label: Text::new("Maxus", "Maxus"), brands: "maxus", records: &[], variants: &[], scopes: &[] },
 ];

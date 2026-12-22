@@ -648,11 +648,15 @@ fn codes_of_the_seventh_import() {
     assert_eq!(pump.system, DtcSystem::Transmission);
     assert_eq!(lookup_dtc("P1C7E", "Subaru").system, DtcSystem::Hybrid);
     let welded = lookup_dtc("P101B", "Mitsubishi");
-    assert_eq!(welded.text, "DC quick charging contactor positive - welded");
+    assert_eq!(
+        welded.text,
+        "DC quick charging contactor positive - welded (documented for: i-MiEV 2016)"
+    );
     let lost = lookup_dtc("U215B", "Mitsubishi");
     assert_eq!(
         lost.text,
-        "Lost communication: Power distribution module (IPDM)"
+        "Lost communication: Power distribution module (IPDM) \
+         (documented for: Outlander PHEV 2023-2025)"
     );
     assert_eq!(
         lookup_dtc("P1701", "Saab").text,
@@ -671,7 +675,8 @@ fn suzuki_saab_and_isuzu_have_their_own_codes() {
     let airbag = lookup_dtc("B1378", "Suzuki");
     assert_eq!(
         airbag.text,
-        "Driver side airbag circuit resistance - too high"
+        "Driver side airbag circuit resistance - too high \
+         (documented for: Forenza 2005-2006, Reno 2005-2006)"
     );
     assert!(airbag.single_source);
     // Two bulletins, but one text filed twice: one source.
@@ -1244,4 +1249,37 @@ fn new_codes_of_nissan_jaguar_and_fiat() {
         assert!(info.known, "{brand} {code}");
         assert!(info.text.starts_with(text), "{brand} {code}: {}", info.text);
     }
+}
+
+/// Where the sources name only some cars of a family, the text says which.
+#[test]
+fn codes_name_the_cars_they_are_documented_for() {
+    let _lang = english();
+    let text = |code: &str, brand: &str| lookup_dtc(code, brand).text;
+    assert_eq!(
+        text("P1382", "Suzuki"),
+        "Wheel speed sensor - fault (documented for: Verona 2005)"
+    );
+    // Runs of codes, first, middle and last, and nothing outside of them.
+    for code in ["B1527", "B1556", "B1558"] {
+        assert!(
+            text(code, "Mitsubishi")
+                .ends_with("(documented for: Mirage 2014-2015, Outlander Sport 2013-2015)"),
+            "{code}"
+        );
+    }
+    assert!(!text("P1400", "Mitsubishi").contains("documented for"));
+    assert!(!text("P0301", "Suzuki").contains("documented for"));
+    // A note about another meaning names its cars itself.
+    assert!(
+        lookup_dtc("C2210", "Jeep")
+            .text
+            .contains("Jeep Renegade 2015 to 2017")
+    );
+    assert!(!lookup_dtc("C2210", "Jeep").text.contains("documented for"));
+    // The lexicon says the same.
+    let entry = dtc_lexicon()
+        .into_iter()
+        .find(|e| e.family == "SUZUKI" && e.code == "P1382");
+    assert_eq!(entry.unwrap().text, text("P1382", "Suzuki"));
 }

@@ -184,6 +184,8 @@ pub struct Family {
     pub records: &'static [Record],
     /// Notes for codes whose meaning depends on the model line, by code.
     pub variants: &'static [Variant],
+    /// The cars a meaning was read for, where the sources name only some.
+    pub scopes: &'static [Scope],
 }
 
 /// What a code of the family means on other model lines or control units
@@ -192,6 +194,16 @@ pub struct Family {
 pub struct Variant {
     pub code: &'static str,
     pub note: Text,
+}
+
+/// A run of codes whose sources name only these cars (tools/dtc/scopes.csv),
+/// shown in brackets after the text.
+#[derive(Clone, Copy, Debug)]
+pub struct Scope {
+    pub first: &'static str,
+    pub last: &'static str,
+    /// Model names and years, the same in every language.
+    pub cars: &'static str,
 }
 
 /// Meaning of a number range for codes that are in no table. `lo` and `hi`

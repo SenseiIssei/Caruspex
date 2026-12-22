@@ -29,8 +29,9 @@ type BrandCode =
   | [string, string, string, number, number, number, boolean, boolean, number, string, number, boolean];
 // [key, label de, label en, brands, records], with a sixth element
 // {code: [note de, note en]} for codes whose meaning depends on the model
-// line (tools/dtc/variants.csv)
-type FamilyRecord = [string, string, string, string, BrandCode[]] | [string, string, string, string, BrandCode[], Record<string, [string, string]>];
+// line (tools/dtc/variants.csv) and a seventh [[first code, last code, cars]]
+// for runs of codes documented for some cars only (tools/dtc/scopes.csv)
+type FamilyRecord = [string, string, string, string, BrandCode[], Record<string, [string, string]>?, [string, string, string][]?];
 
 // [length, width, height, wheelbase, track, mass, Wikidata item, maker's
 // document ("" for Wikidata alone)]; 0 = none.
@@ -987,7 +988,9 @@ export const knowledgeHandlers: PartialHandlers = {
       for (const r of f[4]) {
         const base = r.length === 12 ? composeText(r[8], r[9], r[10], r[11]) : L(r[1], r[2]);
         const note = f[5]?.[r[0]];
-        const text = note ? `${base} (${L(note[0], note[1])})` : base;
+        const scope = note ? undefined : f[6]?.find((s) => s[0] <= r[0] && r[0] <= s[1]);
+        const added = note ? L(note[0], note[1]) : scope ? `${L("belegt für", "documented for")}: ${scope[2]}` : "";
+        const text = added ? `${base} (${added})` : base;
         const sourceNote = sourceNoteFor(r.length === 12 && r[7], r.length === 8);
         out.push({ code: r[0], family: f[0], familyLabel: label, text, severity: r[3] as Severity, system: r[4], sourceNote });
       }

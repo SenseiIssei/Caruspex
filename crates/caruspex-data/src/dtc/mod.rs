@@ -23,10 +23,18 @@ use caruspex_i18n::{Language, Text, language, with_language};
 use crate::severity::Severity;
 use tables::{Detail, Family, NO_DETAIL, RangeRule, Record};
 
-/// The text with the family's note for other model lines, if it has one.
-fn with_variant(text: String, family: &Family, code: &str) -> String {
-    match family.variants.iter().find(|v| v.code == code) {
-        Some(v) => format!("{text} ({})", v.note.get()),
+/// The text with the family's note about model lines, if the code has one:
+/// what it means on other cars, or the only cars its meaning was read for.
+fn with_model_lines(text: String, family: &Family, code: &str) -> String {
+    if let Some(v) = family.variants.iter().find(|v| v.code == code) {
+        return format!("{text} ({})", v.note.get());
+    }
+    match family
+        .scopes
+        .iter()
+        .find(|s| s.first <= code && code <= s.last)
+    {
+        Some(s) => format!("{text} ({}: {})", l("belegt für", "documented for"), s.cars),
         None => text,
     }
 }
@@ -548,7 +556,7 @@ fn lookup(raw: &str, family: Option<&'static Family>, label_family: bool) -> Dtc
         if let Some(family) = family
             && !info.family.is_empty()
         {
-            info.text = with_variant(info.text, family, &info.code);
+            info.text = with_model_lines(info.text, family, &info.code);
         }
         info.severity = record.severity;
         info.system = record.system;
@@ -850,7 +858,12 @@ pub fn dtc_lexicon() -> Vec<DtcLexiconEntry> {
     for f in tables::families() {
         let label = f.label.get();
         for r in f.records.iter().chain(own_numbers(f.key)) {
-            out.push(entry(r, f.key, label, with_variant(r.text(), f, r.code)));
+            out.push(entry(
+                r,
+                f.key,
+                label,
+                with_model_lines(r.text(), f, r.code),
+            ));
         }
     }
     out

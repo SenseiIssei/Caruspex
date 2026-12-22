@@ -2414,11 +2414,11 @@ SUBARU;P1C5A;Hybrid battery cell block voltages uneven;;;-;medium;hybrid;;single
 SUBARU;U2552;Charging communication module power relay;;sense circuit;-;low;hybrid;;single;11036792
 MITSUBISHI;B1137;Park position switch of the keyless system;;;-;low;body;;single;10161376
 MITSUBISHI;B1479;Airbag control unit backup capacitor voltage;;too low;-;high;airbag;airbag;confirmed;10148753,10109104
-MITSUBISHI;B1527;Driver seat belt buckle switch;;open;-;high;airbag;airbag;single;10194160
-MITSUBISHI;B1528;Driver seat belt buckle switch;;shorted;-;high;airbag;airbag;single;10194160
-MITSUBISHI;B1556;Driver seat slide position sensor;;fault;-;medium;airbag;airbag;single;10194160
-MITSUBISHI;B1558;Fault stored in the OCM control unit;;;-;medium;airbag;airbag;single;10194160
-MITSUBISHI;B1631;Driver knee airbag squib circuit;;shorted;-;high;airbag;airbag;single;10162637
+MITSUBISHI;B1527;Driver seat belt buckle switch;;open;-;high;airbag;airbag;confirmed;10194160,10123338
+MITSUBISHI;B1528;Driver seat belt buckle switch;;shorted;-;high;airbag;airbag;confirmed;10194160,10123338
+MITSUBISHI;B1556;Driver seat slide position sensor;;fault;-;medium;airbag;airbag;confirmed;10194160,10123338
+MITSUBISHI;B1558;Fault stored in the OCM control unit;;;-;medium;airbag;airbag;confirmed;10194160,10123338
+MITSUBISHI;B1631;Driver knee airbag squib circuit;;shorted;-;high;airbag;airbag;confirmed;10162637,10123338
 MITSUBISHI;B1762;Standby current fuse;;not fully seated;-;low;body;;single;10091473
 MITSUBISHI;B1B8C;Driver seat slide position sensor;;performance;-;medium;airbag;airbag;single;10194160
 MITSUBISHI;B1B8D;Driver seat slide position sensor;;open;-;medium;airbag;airbag;single;10194160
