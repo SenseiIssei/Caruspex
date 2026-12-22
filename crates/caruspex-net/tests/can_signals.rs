@@ -5,7 +5,9 @@
 //! The listen-only connection (Elm327) and the pack and CSV import
 //! (CustomPids, PidPacks) are tested in the crates that own them.
 
-use caruspex_net::can_signals::{decode_can_signal, parse_can_signal, parse_monitor_request};
+use caruspex_net::can_signals::{
+    decode_can_signal, parse_can_signal, parse_can_signals, parse_monitor_request,
+};
 
 fn near(a: f64, b: f64) -> bool {
     (a - b).abs() < 1e-6
@@ -19,17 +21,37 @@ fn dbc_signals_are_parsed() {
     assert!(s.intel);
     assert!(!s.is_signed);
     assert!(near(s.factor, 0.01));
-    assert_eq!(s.mux_value, -1);
+    assert_eq!(s.conditions, [None; 2]);
 
     let s = parse_can_signal("DBC:16|16@1-(-0.1,0)").unwrap();
     assert!(s.is_signed);
     assert!(near(s.factor, -0.1));
 
     let s = parse_can_signal("DBC:2|12@1+(0.002,0) m1@0|2").unwrap();
-    assert_eq!(s.mux_value, 1);
-    assert_eq!(s.mux_start, 0);
-    assert_eq!(s.mux_length, 2);
-    assert!(s.mux_intel);
+    let page = s.conditions[0].unwrap();
+    assert_eq!((page.first, page.last), (1, 1));
+    assert_eq!((page.start, page.length, page.intel), (0, 2, true));
+    assert!(s.conditions[1].is_none());
+
+    // A range, two conditions, and what is no condition.
+    let s = parse_can_signal("DBC:0|11@1+(0.1,0) m3-255@0|8 m8-255@56|8").unwrap();
+    let last = s.conditions[1].unwrap();
+    assert_eq!((last.first, last.last, last.start), (8, 255, 56));
+    for bad in [
+        "m",
+        "m5-3@0|8",
+        "m-3@0|8",
+        "m1@0|2 m1@0|2 m1@0|2",
+        "m1@0|2 x",
+    ] {
+        assert!(
+            parse_can_signal(&format!("DBC:0|8@1+(1,0) {bad}")).is_err(),
+            "{bad}"
+        );
+    }
+    let layouts = parse_can_signals("DBC:8|8@1+(1,0) m0@0|8; DBC:0|8@1+(1,0) m1-9@0|8").unwrap();
+    assert_eq!(layouts.len(), 2);
+    assert!(parse_can_signals("DBC:8|8@1+(1,0); nonsense").is_err());
 
     let s = parse_can_signal("DBC:7|8@0+(0.5,-40)").unwrap();
     assert!(!s.intel);

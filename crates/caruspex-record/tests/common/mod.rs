@@ -447,8 +447,10 @@ pub fn tesla() -> ListeningBus {
             800 | (805 << 10) | (810 << 20) | (807 << 30) | (820 << 40),
         )],
     );
-    // 352: full pack 74.6 kWh (746), remaining 60.1 kWh (601 at bit 11).
-    bus.frames.insert(0x352, vec![le_frame(746 | (601 << 11))]);
+    // 352: full pack 74.6 kWh (746), remaining 60.1 kWh (601 at bit 11),
+    // buffer 3.4 kWh (34 at bit 55).
+    bus.frames
+        .insert(0x352, vec![le_frame(746 | (601 << 11) | (34 << 55))]);
     // 332: multiplexer 1 with cells 4.100 V / 4.080 V, multiplexer 0 with
     // temperatures 25 and 20 degrees.
     bus.frames.insert(

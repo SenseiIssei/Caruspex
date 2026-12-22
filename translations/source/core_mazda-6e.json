@@ -1,0 +1,22 @@
+[
+ {
+  "id": "c-mazda6e-1",
+  "de": "Mazda 6e (ab 2026)",
+  "en": "Mazda 6e (from 2026)"
+ },
+ {
+  "id": "c-mazda6e-2",
+  "de": "Zellspannung {n} (unbestätigt)",
+  "en": "Cell voltage {n} (unconfirmed)"
+ },
+ {
+  "id": "c-mazda6e-3",
+  "de": "Akkumodul-Temperatur {n} (unbestätigt)",
+  "en": "Module temperature {n} (unconfirmed)"
+ },
+ {
+  "id": "c-mazda6e-4",
+  "de": "Modul {n} T",
+  "en": "Mod {n} T"
+ }
+]

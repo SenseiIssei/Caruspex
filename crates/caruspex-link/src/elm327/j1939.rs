@@ -300,7 +300,7 @@ impl FrameLink for Elm327 {
             // Only whole lines; the rest waits for the next chunk.
             while let Some(end) = pending.iter().position(|&c| c == b'\r' || c == b'\n') {
                 let text: Vec<u8> = pending.drain(..=end).collect();
-                let text = String::from_utf8_lossy(&text);
+                let text = super::ascii_text(&text);
                 if let Some(frame) = parse_j1939_line(text.trim_end_matches(['\r', '\n']))
                     && seen(&frame)
                 {

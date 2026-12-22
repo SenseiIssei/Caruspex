@@ -635,9 +635,8 @@ impl<'a> Uds<'a> {
 
     /// Like [`Uds::new`], but a unit whose address is wider or narrower than
     /// those of the OBD connection is reached as well: the adapter changes
-    /// the CAN protocol for it and back afterwards. Meant for the scan and
-    /// for single requests; live values, which change units all the time,
-    /// stay on the width of the connection.
+    /// the CAN protocol for it and back afterwards. Every change costs two
+    /// commands, so ask the units of one width one after another.
     pub fn with_both_widths(elm: &'a mut Elm327) -> Self {
         let mut uds = Self::new(elm);
         uds.both_widths = true;
@@ -974,7 +973,7 @@ pub fn bmw_survey(elm: &mut Elm327) -> Vec<u8> {
         for line in &answer.lines {
             let hex: String = line.chars().filter(|c| !c.is_whitespace()).collect();
             // "607" then the tester F1, the PCI and the answer.
-            if hex.len() < 9 || !hex.is_char_boundary(5) {
+            if hex.len() < 9 || !hex.is_ascii() {
                 continue;
             }
             let (Ok(id), Ok(tester)) = (
