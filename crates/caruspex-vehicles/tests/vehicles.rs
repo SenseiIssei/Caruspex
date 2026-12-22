@@ -803,6 +803,26 @@ fn model_codes_name_the_right_generation() {
         ("WP0AA2A70DL000001", "Panamera", "970"),
         ("5YJRE1A10A1000001", "Roadster", "I"),
         ("7G2CEHED0RA000001", "Cybertruck", "I"),
+        ("7G2TBEEB0SN000001", "Semi", "I"),
+        ("5YJAJEEU0TA000001", "Cybercab", "I"),
+        // Land Rover and Jaguar by position 4 (NHTSA vPIC).
+        ("SADHA2B10K1000001", "I-Pace", "X590"),
+        ("SADCA2B10H1000001", "F-Pace", "X761"),
+        ("SADFA2B10K1000001", "E-Pace", "X540"),
+        ("SALAA2B10BA000001", "Discovery", "4"),
+        ("SALAA2B106A000001", "Discovery", "3"),
+        ("SALCA2B10KA000001", "Discovery Sport", "L550"),
+        ("SALEA2B10LA000001", "Defender", "L663"),
+        ("SALFA2B10BA000001", "Freelander", "L359"),
+        ("SALGA2B10HA000001", "Range Rover", "L405"),
+        ("SALKA2B10PA000001", "Range Rover", "L460"),
+        ("SALMA2B108A000001", "Range Rover", "L322"),
+        ("SALRA2B10KA000001", "Discovery", "5"),
+        ("SALSA2B109A000001", "Range Rover Sport", "L320"),
+        ("SALWA2B10KA000001", "Range Rover Sport", "L494"),
+        ("SALVA2B10GA000001", "Range Rover Evoque", "L538"),
+        ("SALZA2B10MA000001", "Range Rover Evoque", "L551"),
+        ("SALYA2B10KA000001", "Range Rover Velar", "L560"),
     ] {
         let v = decode_vin(&with_check_digit(vin), 2026);
         let g = catalog::match_vin(&v).generation.unwrap();

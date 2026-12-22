@@ -1,0 +1,4 @@
+{
+ "tesla-plug-1": "Para escutar o barramento CAN usa-se um cabo adaptador na parte traseira da consola central; os dados não são normalizados. A ficha de diagnóstico da própria Tesla, junto aos pés do condutor, funciona com Ethernet, também a de 16 pinos dos carros mais recentes.",
+ "tesla-plug-2": "A tomada de 16 pinos junto aos pés do condutor usa Ethernet em vez de OBD-II, os dados não são normalizados."
+}

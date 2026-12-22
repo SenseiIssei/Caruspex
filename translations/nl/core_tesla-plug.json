@@ -1,0 +1,4 @@
+{
+ "tesla-plug-1": "Meeluisteren op de CAN-bus gaat met een adapterkabel achter op de middenconsole, de gegevens zijn niet genormeerd. Tesla's eigen diagnoseaansluiting in de voetenruimte van de bestuurder werkt met Ethernet, ook die met 16 polen in nieuwere auto's.",
+ "tesla-plug-2": "De 16-polige aansluiting in de voetenruimte van de bestuurder gebruikt Ethernet in plaats van OBD-II, de gegevens zijn niet genormeerd."
+}

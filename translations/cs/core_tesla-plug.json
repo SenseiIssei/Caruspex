@@ -1,0 +1,4 @@
+{
+ "tesla-plug-1": "K odposlechu sběrnice CAN slouží adaptérový kabel vzadu na středové konzole, data nejsou normovaná. Vlastní diagnostický konektor Tesly u nohou řidiče pracuje přes Ethernet, i ten šestnáctipinový v novějších vozech.",
+ "tesla-plug-2": "Šestnáctipinová zásuvka u nohou řidiče používá Ethernet místo OBD-II, data nejsou normovaná."
+}

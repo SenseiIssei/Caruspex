@@ -987,6 +987,9 @@ export interface VinInfo {
   manufacturer: string;
   brand: string;
   brandCandidates: string[];
+  // The brand to look codes up with: also set when several brands of one
+  // family share the maker code (VF1: Renault, Dacia, Alpine).
+  codeBrand: string;
   country: string;
   region: string;
   northAmerica: boolean;

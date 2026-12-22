@@ -1,0 +1,4 @@
+{
+ "tesla-plug-1": "CAN veri yolunu dinlemek için orta konsolun arkasında bir adaptör kablosu kullanılır, veriler standart değildir. Tesla'nın sürücü ayak bölgesindeki kendi teşhis soketi Ethernet ile çalışır, yeni araçlardaki 16 pinli soket de öyle.",
+ "tesla-plug-2": "Sürücü ayak bölgesindeki 16 pinli soket OBD-II yerine Ethernet kullanır, veriler standart değildir."
+}

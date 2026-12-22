@@ -5,10 +5,10 @@ Geschrieben von `tools/coverage.py` aus den Dateien im Repo, nicht von Hand änd
 | Stand | Anzahl |
 |---|---:|
 | Marken im Katalog (Pkw und Transporter) | 113 |
-| Modelle | 1.424 |
-| Baureihen | 2.395 |
-| Baureihen, die 2024 oder später gebaut werden | 752 |
-| Modelljahre (Baureihe mal Baujahr, bis 2027) | 19.194 |
+| Modelle | 1.425 |
+| Baureihen | 2.396 |
+| Baureihen, die 2024 oder später gebaut werden | 753 |
+| Modelljahre (Baureihe mal Baujahr, bis 2027) | 19.196 |
 | OBDb: Autos mit Werten | 643 |
 | OBDb: Werte | 185.703 |
 
@@ -19,7 +19,7 @@ Anteil der Baureihen, für die etwas da ist. "Gewichtet" zählt jede Baureihe so
 | Was | alle Baureihen | gebaut ab 2024 | gewichtet Europa | gewichtet USA | zählt für |
 |---|---:|---:|---:|---:|---:|
 | Baureihe aus der VIN | 92 % | 92 % | 100 % | 99 % | 342 |
-| Maße | 61 % | 73 % | 87 % | 43 % | 2395 |
+| Maße | 61 % | 73 % | 87 % | 43 % | 2396 |
 | Motorcodes | 2 % | 1 % | 17 % | 3 % | 2187 |
 | OBDb-Werte | 51 % | 53 % | 76 % | 94 % | 2121 |
 | Steuergeräte | 84 % | 75 % | 97 % | 100 % | 1637 |
@@ -381,7 +381,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | Suzuki | 35 | 1981 bis heute |  | 63 % | 0 % | 40 % | 0 % | 100 % | 30 % | 18,5 |
 | Talbot | 3 | 1977 bis 1987 |  | 75 % | 0 % |  |  |  |  | 0,0 |
 | Tata | 6 | 2016 bis heute |  | 67 % | 0 % | 0 % | 0 % | 0 % | 50 % | 0,0 |
-| Tesla | 6 | 2008 bis heute |  | 100 % |  |  |  |  |  | 17,1 |
+| Tesla | 7 | 2008 bis heute |  | 86 % |  |  |  |  |  | 17,1 |
 | Toyota | 123 | 1979 bis heute |  | 45 % | 3 % | 76 % | 100 % | 100 % | 46 % | 194,2 |
 | Trabant | 2 | 1964 bis 1991 |  | 62 % | 0 % |  |  |  |  | 0,0 |
 | VinFast | 9 | 2019 bis heute |  | 33 % | 0 % | 0 % | 0 % | 0 % | 44 % | 0,0 |
@@ -3206,7 +3206,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 
 </details>
 
-<details><summary>Tesla (6)</summary>
+<details><summary>Tesla (7)</summary>
 
 | Baureihe | Baujahre | Baureihe aus der VIN | Maße | Motorcodes | OBDb-Werte | Steuergeräte | Herstellercodes | OBD-Buchse |
 |---|---|---|---|---|---|---|---|---|
@@ -3216,6 +3216,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | Model 3 I | ab 2017 |  | ja |  |  |  |  |  |
 | Model Y I | ab 2020 |  | ja |  |  |  |  |  |
 | Cybertruck I | ab 2023 |  | ja |  |  |  |  |  |
+| Cybercab I | ab 2026 |  | nein |  |  |  |  |  |
 
 </details>
 
