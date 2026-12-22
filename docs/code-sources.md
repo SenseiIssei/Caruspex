@@ -76,30 +76,30 @@ Manufacturer codes per family: before 2026-12-10, after the first three imports 
 
 | Family | Before | 0.26.0 | Now | Own | Confirmed in 0.26.0 | Confirmed now | Single now |
 |---|---|---|---|---|---|---|---|
-| VAG (VW, Audi, Seat, Skoda) | 64 | 235 | 497 | 57 | 57 | 113 | 327 |
+| VAG (VW, Audi, Seat, Skoda) | 64 | 235 | 497 | 55 | 57 | 114 | 328 |
 | BMW/Mini | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Mercedes-Benz/Smart | 3 | 59 | 140 | 1 | 12 | 18 | 121 |
 | Ford | 109 | 122 | 140 | 80 | 18 | 20 | 40 |
-| Mazda | 4 | 37 | 66 | 1 | 22 | 21 | 44 |
+| Mazda | 4 | 37 | 66 | 1 | 22 | 26 | 39 |
 | GM | 39 | 904 | 2371 | 39 | 11 | 19 | 2313 |
 | Opel/Vauxhall | 0 | 0 | 2 | 0 | 0 | 0 | 2 |
-| Toyota/Lexus | 38 | 95 | 143 | 28 | 33 | 37 | 78 |
-| Honda/Acura | 58 | 68 | 79 | 28 | 17 | 22 | 29 |
+| Toyota/Lexus | 38 | 95 | 143 | 28 | 33 | 39 | 76 |
+| Honda/Acura | 58 | 68 | 79 | 26 | 17 | 25 | 28 |
 | Nissan/Infiniti | 81 | 132 | 235 | 44 | 17 | 43 | 148 |
-| Hyundai/Kia | 17 | 58 | 127 | 7 | 28 | 40 | 80 |
+| Hyundai/Kia | 17 | 58 | 127 | 7 | 28 | 46 | 74 |
 | Renault/Dacia | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Peugeot/Citroën | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Fiat/Alfa Romeo | 47 | 74 | 100 | 0 | 39 | 46 | 54 |
-| Chrysler/Dodge/Jeep/Ram | 239 | 425 | 652 | 0 | 335 | 400 | 252 |
-| Volvo | 0 | 4 | 46 | 0 | 1 | 1 | 45 |
-| Subaru | 16 | 35 | 60 | 8 | 4 | 9 | 43 |
-| Mitsubishi | 7 | 14 | 32 | 5 | 1 | 6 | 21 |
-| Porsche | 0 | 91 | 130 | 0 | 9 | 21 | 109 |
-| Jaguar/Land Rover | 0 | 59 | 60 | 0 | 14 | 19 | 41 |
+| Chrysler/Dodge/Jeep/Ram | 239 | 425 | 652 | 0 | 335 | 407 | 245 |
+| Volvo | 0 | 4 | 46 | 0 | 1 | 0 | 46 |
+| Subaru | 16 | 35 | 60 | 8 | 4 | 11 | 41 |
+| Mitsubishi | 7 | 14 | 32 | 5 | 1 | 9 | 18 |
+| Porsche | 0 | 91 | 130 | 0 | 9 | 22 | 108 |
+| Jaguar/Land Rover | 0 | 59 | 60 | 0 | 14 | 21 | 39 |
 | Suzuki | 0 | 0 | 8 | 0 | 0 | 0 | 8 |
 | Saab | 0 | 0 | 101 | 0 | 0 | 0 | 101 |
 | Isuzu | 0 | 0 | 10 | 0 | 0 | 1 | 9 |
-| **Total** | **722** | **2412** | **4999** | **298** | **618** | **836** | **3865** |
+| **Total** | **722** | **2412** | **4999** | **294** | **618** | **867** | **3838** |
 
 ### Marked as unconfirmed
 
