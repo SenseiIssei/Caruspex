@@ -89,6 +89,9 @@ const FIRST_ANSWER_MS: u64 = 1000;
 const MORE_ANSWERS_MS: u64 = 60;
 /// After 7F xx 78.
 const PENDING_MS: u64 = 5000;
+/// Overall, as in the ENET session: a unit that keeps sending 7F xx 78
+/// would otherwise hold the request for ever.
+const PENDING_LIMIT_MS: u64 = 30000;
 
 // ---------------------------------------------------------------------------
 // ELM327 front end
@@ -435,7 +438,8 @@ impl CanElm {
 
         let mut order: Vec<u32> = Vec::new();
         let mut answers: HashMap<u32, Answer> = HashMap::new();
-        let mut deadline = now_ms() + FIRST_ANSWER_MS;
+        let sent = now_ms();
+        let mut deadline = sent + FIRST_ANSWER_MS;
         while now_ms() < deadline {
             let Some(f) = self.link.receive(deadline.saturating_sub(now_ms())) else {
                 break;
@@ -463,7 +467,7 @@ impl CanElm {
                     && f.data[start + 2] == 0x78;
                 a.frames.push(f);
                 if pending {
-                    deadline = deadline.max(now_ms() + PENDING_MS);
+                    deadline = deadline.max((now_ms() + PENDING_MS).min(sent + PENDING_LIMIT_MS));
                     continue;
                 }
                 a.done = true;
@@ -803,7 +807,8 @@ impl CanElm {
             let pending = message.len() >= 3 && message[0] == 0x7F && message[2] == 0x78;
             out[s.index].push(message);
             if pending {
-                s.deadline = s.deadline.max(now_ms() + PENDING_MS);
+                let more = (now_ms() + PENDING_MS).min(start + PENDING_LIMIT_MS);
+                s.deadline = s.deadline.max(more);
             } else {
                 s.done = true;
             }
