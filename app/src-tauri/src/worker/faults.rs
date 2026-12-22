@@ -42,10 +42,11 @@ fn with_brand_texts(faults: &mut [Fault], family: &str) {
 
 impl Worker {
     /// The fault memory with the meaning each code has for the brand of the
-    /// car. The VIN is only asked for when there is a code to look up.
+    /// car. The VIN is only asked for when there is a code to look up, and
+    /// once per connection.
     pub(super) fn read_brand_faults(&mut self) -> Result<Vec<Fault>, String> {
         let mut faults = self.with_obd(|o| o.read_faults())?;
-        if !faults.is_empty() && self.car_family.is_none() {
+        if !faults.is_empty() && self.car_family.is_none() && !self.vin_asked {
             self.read_car_vin();
         }
         with_brand_texts(&mut faults, self.car_family.as_deref().unwrap_or_default());
