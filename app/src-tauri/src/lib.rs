@@ -122,6 +122,47 @@ impl Sink for TauriSink {
     }
 }
 
+/// A folder of its own for settings, garage, crash reports and WebView2:
+/// test and measuring runs set CARUSPEX_PROFILE_DIR, so that they neither
+/// touch the data of the person at this computer nor their open window.
+fn profile_dir() -> Option<PathBuf> {
+    std::env::var_os("CARUSPEX_PROFILE_DIR")
+        .filter(|d| !d.is_empty())
+        .map(PathBuf::from)
+}
+
+/// The pauses in milliseconds before the window is tried again while
+/// WebView2 still holds its folder, about six seconds in all.
+#[cfg(windows)]
+const BUSY_PAUSES_MS: [u64; 6] = [100, 250, 500, 1_000, 1_500, 2_500];
+#[cfg(not(windows))]
+const BUSY_PAUSES_MS: [u64; 0] = [];
+
+/// WebView2 processes of the run before are still ending, right after
+/// Caruspex was killed or crashed: ERROR_BUSY, or ERROR_INVALID_STATE when
+/// they were started with other options. The error comes as text only; the
+/// number in it is the same in every language.
+fn webview_busy(error: &str) -> bool {
+    error.contains("0x800700AA") || error.contains("0x8007139F")
+}
+
+/// Runs `open` again after each pause as long as WebView2 is busy.
+fn when_webview_is_free<T, E: std::fmt::Display>(
+    pauses_ms: &[u64],
+    mut open: impl FnMut() -> Result<T, E>,
+) -> Result<T, E> {
+    for &pause in pauses_ms {
+        match open() {
+            Err(e) if webview_busy(&e.to_string()) => {
+                eprintln!("WebView2 is still busy, trying again in {pause} ms");
+                std::thread::sleep(std::time::Duration::from_millis(pause));
+            }
+            other => return other,
+        }
+    }
+    open()
+}
+
 /// The WebView2 folder of a command-line driven run, see main().
 static WEBVIEW_DIR: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
 
@@ -220,11 +261,13 @@ pub fn run() {
     if automated {
         let dir = std::env::temp_dir().join(format!("caruspex-webview-{}", std::process::id()));
         let _ = WEBVIEW_DIR.set(dir);
+    } else if let Some(dir) = profile_dir() {
+        let _ = WEBVIEW_DIR.set(dir.join("webview"));
     }
     let mut builder = tauri::Builder::default();
     // A phone starts one app at a time by itself.
     #[cfg(desktop)]
-    if !automated {
+    if !automated && profile_dir().is_none() {
         builder = builder.plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
             if let Some(window) = app.get_webview_window("main") {
                 let _ = window.unminimize();
@@ -245,8 +288,10 @@ pub fn run() {
         .register_uri_scheme_protocol(pdf::SCHEME, pdf::serve)
         .setup(move |app| {
             let handle = app.handle().clone();
-            let config_dir = app.path().app_config_dir()?;
-            let data_dir = app.path().data_dir()?;
+            let (config_dir, data_dir) = match profile_dir() {
+                Some(dir) => (dir.join("config"), dir.join("data")),
+                None => (app.path().app_config_dir()?, app.path().data_dir()?),
+            };
             // From here on a panic leaves a report on this computer (and
             // nothing else); the interface offers it.
             crash::install(crash::reports_dir(&data_dir), handle.clone());
@@ -310,17 +355,19 @@ pub fn run() {
                 config.focus = false;
             }
             let query = cli::start_query(&cli);
-            let mut builder = isolate(WebviewWindowBuilder::from_config(&handle, &config)?);
-            if !query.is_empty() {
-                // Set before the page's own scripts run, so main.tsx finds the
-                // options in location.search like in a browser.
-                let script = format!(
-                    "try {{ if (window.top === window && !location.search) history.replaceState(null, '', location.pathname + {} + location.hash); }} catch (e) {{}}",
-                    serde_json::to_string(&query).unwrap_or_default()
-                );
-                builder = builder.initialization_script(&script);
-            }
-            let window = builder.build()?;
+            let window = when_webview_is_free(&BUSY_PAUSES_MS, || {
+                let mut builder = isolate(WebviewWindowBuilder::from_config(&handle, &config)?);
+                if !query.is_empty() {
+                    // Set before the page's own scripts run, so main.tsx finds the
+                    // options in location.search like in a browser.
+                    let script = format!(
+                        "try {{ if (window.top === window && !location.search) history.replaceState(null, '', location.pathname + {} + location.hash); }} catch (e) {{}}",
+                        serde_json::to_string(&query).unwrap_or_default()
+                    );
+                    builder = builder.initialization_script(&script);
+                }
+                builder.build()
+            })?;
             #[cfg(desktop)]
             commands::restore_geometry(&window, &config_dir, &values, &cli);
             #[cfg(mobile)]
@@ -444,7 +491,7 @@ pub fn run() {
         ])
         .build(tauri::generate_context!())
         .expect("error while building Caruspex")
-        .run(|app, event| {
+        .run(move |app, event| {
             if let tauri::RunEvent::Exit = event {
                 // The window is gone already. The worker gets a moment to
                 // close the adapter (ATPC) and let go of the port before the
@@ -456,9 +503,51 @@ pub fn run() {
                 }
                 // The WebView2 folder of a command-line run; what the browser
                 // processes still hold is left to the temp folder cleanup.
-                if let Some(dir) = WEBVIEW_DIR.get() {
+                if automated && let Some(dir) = WEBVIEW_DIR.get() {
                     let _ = std::fs::remove_dir_all(dir);
                 }
             }
         });
+}
+
+#[cfg(test)]
+mod start_tests {
+    use super::when_webview_is_free;
+
+    const BUSY: &str = "failed to create webview: WebView2 error: \
+        WindowsError(Error { code: HRESULT(0x800700AA), message: \"busy\" })";
+    const OTHER_OPTIONS: &str = "failed to create webview: WebView2 error: \
+        WindowsError(Error { code: HRESULT(0x8007139F), message: \"state\" })";
+
+    #[test]
+    fn a_busy_webview_is_tried_again() {
+        let mut calls = 0;
+        let opened = when_webview_is_free(&[0, 0, 0], || {
+            calls += 1;
+            match calls {
+                1 => Err(BUSY),
+                2 => Err(OTHER_OPTIONS),
+                _ => Ok(calls),
+            }
+        });
+        assert_eq!(opened, Ok(3));
+    }
+
+    #[test]
+    fn it_gives_up_after_the_last_pause_and_on_other_errors() {
+        let mut calls = 0;
+        let opened: Result<(), _> = when_webview_is_free(&[0, 0], || {
+            calls += 1;
+            Err(BUSY)
+        });
+        assert_eq!((opened, calls), (Err(BUSY), 3));
+
+        let mut calls = 0;
+        let opened: Result<(), _> = when_webview_is_free(&[0, 0], || {
+            calls += 1;
+            Err("no WebView2 on this computer")
+        });
+        assert!(opened.is_err());
+        assert_eq!(calls, 1);
+    }
 }

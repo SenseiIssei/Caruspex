@@ -35,7 +35,7 @@ export function CrashDialog({ report, live, onClose }: { report: CrashReport; li
     <Modal
       icon="alert"
       title={live ? tr("Ein Teil von Caruspex ist abgestürzt") : tr("Caruspex wurde beim letzten Mal unerwartet beendet")}
-      onClose={onClose}
+      onClose={done}
       wide
       footer={
         <>
