@@ -196,11 +196,16 @@ impl Impl {
             0x3C => put16(&mut d, (s.cat_temp + 40.0) * 10.0),
             0x41 => {
                 // This drive cycle: the same monitors, counted from engine start.
-                let done = if s.phase == Phase::Off || s.phase == Phase::Crank {
+                let mut done = if s.phase == Phase::Off || s.phase == Phase::Crank {
                     0xE1
                 } else {
                     Self::incomplete_monitors(run)
                 };
+                // Before the first clearing EGR/VVT never finishes (PID 01
+                // keeps it open), so it cannot be done on this drive either.
+                if !self.cleared {
+                    done |= 0x80;
+                }
                 d = vec![0x00, 0x07, 0xE1, done & 0xE1];
             }
             0x42 => put16(&mut d, (s.battery - 0.25) * 1000.0),

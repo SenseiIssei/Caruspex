@@ -38,6 +38,7 @@ mod kkl;
 pub(crate) mod kkl_test;
 mod link;
 mod live;
+mod reconnect;
 mod truck;
 mod truck_check;
 mod uds;
@@ -190,13 +191,24 @@ pub struct WorkerHandle {
     cancel: Arc<AtomicBool>,
     /// The interrupt flag of the worker's ELM327 (`Elm327::set_interrupt`).
     interrupt: Arc<AtomicBool>,
+    /// True while the worker tries by itself to get a lost connection back.
+    trying: Arc<Mutex<bool>>,
     /// Closed when the worker thread has ended (also after a panic).
     done: Arc<Mutex<Option<Receiver<()>>>>,
 }
 
 impl WorkerHandle {
     pub fn send(&self, job: Job) {
+        let opens = job.opens_something();
         let _ = self.tx.send(job);
+        // The user connects while the worker still tries on its own: that
+        // try ends now instead of after its whole wait.
+        if opens {
+            let trying = self.trying.lock().unwrap_or_else(|e| e.into_inner());
+            if *trying {
+                self.interrupt.store(true, Ordering::SeqCst);
+            }
+        }
     }
     /// Cancels a running scan. Allowed from any thread; the scan blocks the
     /// worker's loop, so a job would not get through.
@@ -230,12 +242,17 @@ impl WorkerHandle {
 
 /// Starts the worker thread.
 pub fn spawn(sink: Arc<dyn Sink>, settings: AppSettings) -> WorkerHandle {
+    let mut worker = Worker::new(sink, Arc::new(AtomicBool::new(false)));
+    worker.apply_settings(settings);
+    start(worker)
+}
+
+fn start(worker: Worker) -> WorkerHandle {
     let (tx, rx) = channel();
     let (done_tx, done_rx) = channel::<()>();
-    let cancel = Arc::new(AtomicBool::new(false));
-    let mut worker = Worker::new(sink, cancel.clone());
-    worker.apply_settings(settings);
+    let cancel = worker.cancel.clone();
     let interrupt = worker.interrupt.clone();
+    let trying = worker.trying.clone();
     std::thread::Builder::new()
         .name("caruspex-worker".into())
         .spawn(move || {
@@ -249,6 +266,7 @@ pub fn spawn(sink: Arc<dyn Sink>, settings: AppSettings) -> WorkerHandle {
         tx,
         cancel,
         interrupt,
+        trying,
         done: Arc::new(Mutex::new(Some(done_rx))),
     }
 }
@@ -333,6 +351,19 @@ pub struct Worker {
     /// Looks every two seconds whether the way to the adapter is still
     /// there (worker/link.rs). Runs while connected.
     link_timer: Timer,
+    /// The next try to get a lost Bluetooth or Wi-Fi connection back
+    /// (worker/reconnect.rs).
+    reconnect_timer: Timer,
+    reconnect: Option<reconnect::Reconnect>,
+    /// The pauses before the tries (shorter in tests).
+    reconnect_pauses: Vec<u64>,
+    /// Such a try is running; see `WorkerHandle::send`.
+    trying: Arc<Mutex<bool>>,
+    coming_back: bool,
+    /// When a connection last came back by itself.
+    came_back: Option<Instant>,
+    /// The protocol order of the last connect job.
+    protocol_order: String,
     settings: AppSettings,
     /// What the running connection attempt found out, for the connection
     /// assistant (caruspex_advice::connect_help).
@@ -357,6 +388,19 @@ pub struct Worker {
     truck_session: caruspex_protocols::J1939Session,
     /// The connect jobs go to a truck at this rate (see `Job::SetTruck`).
     truck_request: Option<u32>,
+    #[cfg(target_os = "android")]
+    screen_kept_on: bool,
+}
+
+impl Job {
+    /// One job that reads values for up to minutes while the user watches.
+    #[cfg(any(target_os = "android", test))]
+    fn measures_long(&self) -> bool {
+        matches!(
+            self,
+            Job::HealthCheck(_) | Job::UsedCarCheck(_) | Job::ScanUds(_) | Job::BruteForceClear(_)
+        )
+    }
 }
 
 impl Worker {
@@ -390,6 +434,13 @@ impl Worker {
             basic_setting_group: 60,
             voltage_timer: Timer::default(),
             link_timer: Timer::default(),
+            reconnect_timer: Timer::default(),
+            reconnect: None,
+            reconnect_pauses: reconnect::PAUSES_MS.to_vec(),
+            trying: Arc::new(Mutex::new(false)),
+            coming_back: false,
+            came_back: None,
+            protocol_order: String::new(),
             settings: AppSettings::default(),
             facts: ConnectFacts::default(),
             used_car_live_seconds: USED_CAR_LIVE_SECONDS,
@@ -400,6 +451,8 @@ impl Worker {
             truck: None,
             truck_session: caruspex_protocols::J1939Session::new(),
             truck_request: None,
+            #[cfg(target_os = "android")]
+            screen_kept_on: false,
         }
     }
 
@@ -415,6 +468,11 @@ impl Worker {
         self.sink.emit("log_line", json!({ "line": line.into() }));
     }
     fn busy(&self, active: bool) {
+        // Nobody asked for the tries to get a connection back, and nothing
+        // in the interface has to wait for them.
+        if self.coming_back {
+            return;
+        }
         self.sink.emit("busy", json!({ "active": active }));
     }
     fn failed(&self, error: impl Into<String>) {
@@ -499,6 +557,7 @@ impl Worker {
             &self.voltage_timer,
             &self.kkl_keep_alive_timer,
             &self.link_timer,
+            &self.reconnect_timer,
         ]
         .iter()
         .filter(|t| t.active)
@@ -522,13 +581,36 @@ impl Worker {
                     }
                 }
             };
+            #[cfg(target_os = "android")]
+            if job.as_ref().is_some_and(Job::measures_long) {
+                self.keep_screen_on(true);
+            }
             match job {
                 Some(Job::Shutdown) => break,
                 Some(job) => self.handle(job),
                 None => self.run_due_timers(),
             }
+            #[cfg(target_os = "android")]
+            self.keep_screen_on(self.measuring());
         }
         self.shutdown();
+    }
+
+    /// Values come in one after another: live values, driving mode, own
+    /// values, basic settings.
+    #[cfg(any(target_os = "android", test))]
+    fn measuring(&self) -> bool {
+        self.poll_timer.active || self.basic_setting_timer.active
+    }
+
+    /// The phone's screen stays on while something is measured. Only a
+    /// change goes over to the Java side.
+    #[cfg(target_os = "android")]
+    fn keep_screen_on(&mut self, on: bool) {
+        if self.screen_kept_on != on {
+            self.screen_kept_on = on;
+            crate::android::keep_screen_on(on);
+        }
     }
 
     fn shutdown(&mut self) {
@@ -569,10 +651,16 @@ impl Worker {
             self.link_tick();
             self.link_timer.rearm();
         }
+        if self.reconnect_timer.due(now) {
+            self.reconnect_tick();
+        }
         self.check_link();
     }
 
     pub fn handle(&mut self, job: Job) {
+        if job.opens_something() || matches!(job, Job::Close | Job::Shutdown) {
+            self.forget_reconnect();
+        }
         self.carry_out(job);
         self.check_link();
     }
@@ -588,18 +676,9 @@ impl Worker {
                 host,
                 port,
                 protocol_order,
-            } => {
-                // A phone sends sockets out over mobile data otherwise.
-                #[cfg(target_os = "android")]
-                crate::android::bind_wifi(true);
-                self.open_tcp(&host, port, &protocol_order)
-            }
+            } => self.open_tcp(&host, port, &protocol_order),
             Job::OpenDemo => self.open_demo(),
-            Job::OpenEnet { host } => {
-                #[cfg(target_os = "android")]
-                crate::android::bind_wifi(true);
-                self.open_enet(&host)
-            }
+            Job::OpenEnet { host } => self.open_enet(&host),
             Job::OpenCan { spec } => self.open_can(&spec),
             Job::ScanBle { milliseconds } => self.scan_ble(milliseconds),
             Job::OpenBle {
@@ -724,5 +803,7 @@ impl Worker {
     }
 }
 
+#[cfg(test)]
+mod reconnect_tests;
 #[cfg(test)]
 mod tests;

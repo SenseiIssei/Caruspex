@@ -60,7 +60,7 @@ pub struct GattPlan {
     /// The answer characteristic only indicates (each value confirmed)
     /// instead of notifying; the descriptor gets the other value then.
     pub indicate: bool,
-    /// "FFF0", "vLinker", ... for the log.
+    /// "FFF0", "18F0", ... for the log.
     pub profile: String,
 }
 
@@ -97,6 +97,54 @@ pub fn plan_channel(name: &str, services: &[BleServiceDesc]) -> Result<GattPlan,
         indicate: !answers.notify && answers.indicate,
         profile: channel.profile,
     })
+}
+
+/// How long switching the answers on may take without a confirmation. Most
+/// adapters are usable even when it never comes.
+pub(crate) const CONFIRM_MS: u64 = 3000;
+/// The same for an adapter that has to be paired: the system shows its
+/// question in this time and somebody has to answer it.
+pub const PAIRING_MS: u64 = 30_000;
+
+/// Adapters that answer nobody who is not paired with them: OBDLink's only
+/// Bluetooth LE adapter, the CX, encrypts the connection always. The system
+/// asks for the pairing as soon as the answers are switched on (OBDLink's
+/// support page "OBDLink CX Adapter Notes").
+pub(crate) fn pairs_first(name: &str) -> bool {
+    name.to_ascii_lowercase().contains("obdlink")
+}
+
+/// What became of switching the answers on.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Confirmation {
+    /// Confirmed by the device.
+    Done,
+    /// The system does not let us: not paired, or another program has it.
+    Denied,
+    /// Another error. Some clones report one and answer all the same.
+    Failed,
+    /// Nothing came in time.
+    Late,
+}
+
+/// Whether to go on after switching the answers on. An adapter that has to
+/// be paired and is not would stay silent for minutes; it is better to say so.
+pub(crate) fn after_switching_on(name: &str, outcome: Confirmation) -> Result<(), String> {
+    match outcome {
+        Confirmation::Done => Ok(()),
+        Confirmation::Denied => Err(pairing_text()),
+        Confirmation::Failed | Confirmation::Late if pairs_first(name) => Err(pairing_text()),
+        Confirmation::Failed | Confirmation::Late => Ok(()),
+    }
+}
+
+/// What to do about an adapter that wants to be paired.
+pub fn pairing_text() -> String {
+    l(
+        "Der Adapter antwortet erst, wenn er gekoppelt ist. Bitte in den Bluetooth-Einstellungen des Systems koppeln und dann neu verbinden. Ein OBDLink CX lässt sich nur in den ersten fünf Minuten nach dem Einstecken koppeln. Ist er schon gekoppelt, hält ihn vielleicht ein anderes Programm fest.",
+        "The adapter only answers once it is paired. Please pair it in the Bluetooth settings of the system, then connect again. An OBDLink CX can only be paired during the first five minutes after plugging it in. If it is paired already, another program may be holding on to it.",
+    )
+    .to_string()
 }
 
 /// The native half of an open, set up GATT connection.
@@ -312,12 +360,55 @@ mod tests {
                 PROPERTY_INDICATE | PROPERTY_WRITE,
             )],
         )];
-        // OBDLink CX: the vendor service alone makes it an adapter.
-        let plan = plan_channel("", &services).expect("an adapter");
+        let plan = plan_channel("vLinker MC-IOS", &services).expect("an adapter");
         assert!(plan.indicate);
         assert!(!plan.write_without_response);
         assert_eq!((plan.notify, plan.write), (0, 0));
         assert_eq!(plan.profile, "E781");
+    }
+
+    #[test]
+    fn an_adapter_that_is_not_paired_says_so() {
+        use Confirmation::*;
+        // The CX is always encrypted: without a confirmation it is silent.
+        for outcome in [Denied, Failed, Late] {
+            assert!(after_switching_on("OBDLink CX", outcome).is_err());
+        }
+        assert!(after_switching_on("OBDLink CX", Done).is_ok());
+        // Other adapters answer without a confirmation too.
+        for outcome in [Done, Failed, Late] {
+            assert!(after_switching_on("IOS-Vlink", outcome).is_ok());
+        }
+        // Denied by the system is final for all of them.
+        assert!(after_switching_on("OBDII", Denied).is_err());
+    }
+
+    #[test]
+    fn the_plan_of_an_obdlink_cx() {
+        let services = vec![svc(
+            "fff0",
+            &[
+                ("fff1", PROPERTY_NOTIFY),
+                ("fff2", PROPERTY_WRITE | PROPERTY_WRITE_NO_RESPONSE),
+            ],
+        )];
+        let plan = plan_channel("OBDLink CX", &services).expect("an adapter");
+        assert_eq!((plan.notify, plan.write), (0, 1));
+        assert!(plan.write_without_response && !plan.indicate);
+        assert_eq!(plan.profile, "FFF0");
+    }
+
+    #[test]
+    fn a_label_printer_with_the_vlinker_service_is_refused() {
+        let printer = vec![svc(
+            "e7810a71-73ae-499d-8c15-faa9aef0c3f2",
+            &[(
+                "bef8d6c9-9c21-4c9e-b632-bd58c1009f9f",
+                PROPERTY_NOTIFY | PROPERTY_WRITE_NO_RESPONSE,
+            )],
+        )];
+        assert!(plan_channel("D110-E814021234", &printer).is_err());
+        assert!(plan_channel("", &printer).is_err());
     }
 
     #[test]

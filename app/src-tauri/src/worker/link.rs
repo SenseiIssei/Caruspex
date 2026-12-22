@@ -175,16 +175,31 @@ impl Worker {
 
     /// The connection is over without anybody having asked for it: what
     /// still runs is stopped, nothing more is sent, and the interface gets
-    /// the reason with "closed".
+    /// the reason with "closed". Over Bluetooth or Wi-Fi the worker then
+    /// tries to get it back.
     pub(super) fn lose_link(&mut self, reason: &str) {
+        let way_back = self.way_back();
+        let reason = match way_back {
+            Some(_) => format!(
+                "{reason} {}",
+                l(
+                    "Caruspex versucht, von selbst wieder zu verbinden.",
+                    "Caruspex tries to connect again by itself.",
+                )
+            ),
+            None => reason.to_string(),
+        };
         self.elm.give_up();
-        self.log(reason);
+        self.log(reason.as_str());
         if caruspex_record::active_recording(&self.elm).is_some() {
             // What was recorded until now is worth keeping.
             self.stop_recording();
         }
         self.end_connection();
         self.emit("closed", json!({ "lost": reason }));
+        if let Some(plan) = way_back {
+            self.plan_reconnect(plan);
+        }
     }
 
     /// Stops everything that uses the connection and lets go of it.

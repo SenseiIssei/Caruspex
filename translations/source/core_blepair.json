@@ -1,0 +1,7 @@
+[
+ {
+  "id": "c-blepair-1",
+  "de": "Der Adapter antwortet erst, wenn er gekoppelt ist. Bitte in den Bluetooth-Einstellungen des Systems koppeln und dann neu verbinden. Ein OBDLink CX lässt sich nur in den ersten fünf Minuten nach dem Einstecken koppeln. Ist er schon gekoppelt, hält ihn vielleicht ein anderes Programm fest.",
+  "en": "The adapter only answers once it is paired. Please pair it in the Bluetooth settings of the system, then connect again. An OBDLink CX can only be paired during the first five minutes after plugging it in. If it is paired already, another program may be holding on to it."
+ }
+]
