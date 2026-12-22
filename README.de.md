@@ -71,6 +71,7 @@ Der Name kommt vom Haruspex, dem antiken Deuter, der aus den Innereien las. Hier
 - Alle Messwerte nach SAE J1979 bis PID C4, 145 PIDs mit über 300 Einzelwerten, nach Bereichen sortiert und durchsuchbar
 - Darunter Kilometerstand, Gang, Öltemperatur, Kraftstoffdurchfluss, Drehmoment, Ladedruck, Abgastemperatur, Partikelfilter, AdBlue, NOx und Hybridakku, soweit das Auto sie liefert
 - Mitlaufendes Diagramm, Aufzeichnung als CSV
+- Kleinster, mittlerer und größter Wert je Messwert, dazu eigene Warnschwellen mit Meldung auf jeder Seite und Ton auf Wunsch
 ![Live-Werte](docs/de/screenshot-live.png)
 
 **Messen**
@@ -80,6 +81,7 @@ Der Name kommt vom Haruspex, dem antiken Deuter, der aus den Innereien las. Hier
 
 **Prüfen**
 - Bereitschaftstests mit Klartext, Freeze Frame, Fahrgestellnummer
+- Bereitschaft auch für die aktuelle Fahrt (PID 41): welche Selbsttests auf dieser Fahrt fertig sind, welche noch laufen und welche das Auto diesmal abgeschaltet hat (zu kalt draußen, Tank zu leer), neben dem Stand seit dem Löschen. Für jeden offenen Test, wie man fährt, damit er fertig wird, Kaltstart-Tests zuerst
 - Bauteilprüfung aus Modus 06 mit Messwert und Grenzen, Zündaussetzer je Zylinder
 - Steuergerätenamen, Kalibrierung und Prüfsummen aus Modus 09 je Steuergerät
 - Adapter direkt ansprechen für ELM327-Rohbefehle
@@ -253,7 +255,7 @@ Das Konsolenwerkzeug spricht Englisch. Verbunden wird mit `--demo` (das eingebau
 
 | Befehl | Was er tut |
 |---|---|
-| `read` | Fehlerlampe, Bereitschaft und Fehlercodes, mit der Bedeutung für die Marke, wenn die VIN sie verrät |
+| `read` | Fehlerlampe, Bereitschaft (seit dem Löschen und auf dieser Fahrt) und Fehlercodes, mit der Bedeutung für die Marke, wenn die VIN sie verrät |
 | `vin` | VIN, was sie sagt (Hersteller, Land, Modelljahr, Prüfziffer), und das passende Auto aus dem Katalog |
 | `freeze` | Alle Freeze Frames, einer je gespeichertem Fehler |
 | `health` | Gesundheitscheck: Fehler, Bereitschaft, Modus 06 und eine Messreihe (`--seconds N`, sonst 15) |

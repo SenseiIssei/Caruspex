@@ -15,10 +15,10 @@ impl Sink for Collect {
 }
 
 impl Collect {
-    fn take(&self) -> Vec<(String, Value)> {
+    pub fn take(&self) -> Vec<(String, Value)> {
         std::mem::take(&mut *self.0.lock().unwrap())
     }
-    fn named(events: &[(String, Value)], name: &str) -> Vec<Value> {
+    pub fn named(events: &[(String, Value)], name: &str) -> Vec<Value> {
         events
             .iter()
             .filter(|(e, _)| e == name)
@@ -75,7 +75,7 @@ fn connects_and_reads_status_and_faults() {
     assert_eq!(busy.last().unwrap()["active"], false);
 }
 
-fn quick_demo() -> Box<dyn Transport> {
+pub fn quick_demo() -> Box<dyn Transport> {
     Box::new(DemoTransport::new(DemoOptions {
         latency_scale: 0.0,
         ..DemoOptions::default()
@@ -1038,7 +1038,7 @@ impl Transport for Muted {
 }
 
 /// Waits up to `limit` until the sink has `count` events named `name`.
-fn wait_for(sink: &Collect, name: &str, count: usize, limit: Duration) -> bool {
+pub fn wait_for(sink: &Collect, name: &str, count: usize, limit: Duration) -> bool {
     let until = Instant::now() + limit;
     while Instant::now() < until {
         let seen = sink

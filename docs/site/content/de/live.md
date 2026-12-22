@@ -10,6 +10,7 @@ Die Seite **Live-Werte** (Profimodus) zeigt, was die Sensoren gerade messen. Im 
 - Kilometerstand, Gang, Öltemperatur, Kraftstoffverbrauch, Drehmoment, Ladedruck, Abgastemperaturen, Partikelfilter, AdBlue, NOx und Hybridbatterie, soweit das Auto sie meldet.
 - Eine laufende Kurve für mehrere Werte zugleich. Bei langen Zeitfenstern (bis zu einer Stunde) dünnt die Kurve alte Punkte aus, behält aber jede Spitze und jedes Tal.
 - Aufzeichnen als CSV.
+- Kleinster, mittlerer und größter Wert für jeden Messwert und **eigene Warnschwellen**: Geht ein Wert über oder unter deine Grenze, erscheint auf jeder Seite eine Meldung, auf Wunsch mit Ton.
 
 ## Hersteller- und eigene Werte
 

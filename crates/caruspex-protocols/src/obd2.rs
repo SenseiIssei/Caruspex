@@ -60,6 +60,21 @@ pub struct VehicleStatus {
     pub ecu_source: String,
 }
 
+/// One readiness monitor on the current drive cycle (mode 01, PID 41).
+///
+/// PID 01 says whether a self-test finished at some point since the fault
+/// memory was last cleared. PID 41 says what happened on this drive only:
+/// whether the control unit lets the test run at all this time (`enabled`;
+/// it switches tests off when, for example, the outside air is too cold or
+/// the tank too empty) and whether it has finished (`complete`).
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct CycleMonitor {
+    /// The same name as the matching [`ReadinessItem`] of PID 01.
+    pub name: String,
+    pub enabled: bool,
+    pub complete: bool,
+}
+
 /// A result from on-board component monitoring (mode 06).
 ///
 /// This is the most detailed part of EOBD: for every internal test the control
@@ -343,6 +358,59 @@ fn decode_status(data: &[u8]) -> VehicleStatus {
         }
     }
     status
+}
+
+/// Decodes PID 41 (monitor status this drive cycle). Bytes B, C and D are
+/// laid out like those of PID 01: in byte B bits 0 to 2 say "enabled" and
+/// bits 4 to 6 "not complete", byte C says "enabled" and byte D "not
+/// complete". Byte A is reserved. Bit 3 of byte B is reserved here, so the
+/// engine type comes from PID 01. Only the monitors in `supported` (the names
+/// of PID 01) are kept, in that order; with no PID 01 at hand, the enabled
+/// ones.
+fn decode_cycle(
+    data: &[u8],
+    compression_ignition: bool,
+    supported: &[ReadinessItem],
+) -> Vec<CycleMonitor> {
+    let data = if data.first() == Some(&0x41) {
+        &data[1..]
+    } else {
+        data
+    };
+    if data.len() < 4 {
+        return Vec::new();
+    }
+    let (b, c, d) = (i32::from(data[1]), i32::from(data[2]), i32::from(data[3]));
+    let mut all: Vec<CycleMonitor> = Vec::new();
+    for m in monitors_b() {
+        all.push(CycleMonitor {
+            name: m.name.to_string(),
+            enabled: b & m.mask != 0,
+            // A test switched off on this drive cannot have finished on it,
+            // whatever its completion bit says.
+            complete: b & m.mask != 0 && b & (m.mask << 4) == 0,
+        });
+    }
+    let monitors = if compression_ignition {
+        monitors_c_diesel()
+    } else {
+        monitors_c()
+    };
+    for m in monitors {
+        all.push(CycleMonitor {
+            name: m.name.to_string(),
+            enabled: c & m.mask != 0,
+            complete: c & m.mask != 0 && d & m.mask == 0,
+        });
+    }
+    if supported.is_empty() {
+        all.retain(|m| m.enabled);
+        return all;
+    }
+    supported
+        .iter()
+        .filter_map(|item| all.iter().find(|m| m.name == item.name).cloned())
+        .collect()
 }
 
 fn make_value(spec: &PidSpec, reading: &PidReading<'_>, source: &str) -> LiveValue {
@@ -948,6 +1016,29 @@ impl<'a> Obd2<'a> {
             out.push(status);
         }
         out
+    }
+
+    /// The readiness monitors on this drive cycle (PID 41) of the control
+    /// unit whose PID 01 `status` is, matched to its monitors. Empty when the
+    /// car does not answer PID 41; ask only when `supported_pids` has 0x41,
+    /// an unsupported PID costs a timeout on slow lines.
+    pub fn read_readiness_this_cycle(&mut self, status: &VehicleStatus) -> Vec<CycleMonitor> {
+        let result = self.elm.request("0141", 0x01, DEFAULT_REQUEST_TIMEOUT_MS);
+        if !result.ok() {
+            return Vec::new();
+        }
+        // The answer of the same control unit as the status; the first one
+        // when the status has no sender (headers off).
+        for (i, message) in result.messages.iter().enumerate() {
+            if !status.ecu_source.is_empty() && source_at(&result, i) != status.ecu_source {
+                continue;
+            }
+            let found = decode_cycle(message, status.compression_ignition, &status.readiness);
+            if !found.is_empty() {
+                return found;
+            }
+        }
+        Vec::new()
     }
 
     /// Supported PIDs 0x01 to 0xE0, merged over all control units.
@@ -1712,5 +1803,57 @@ impl<'a> Obd2<'a> {
             .to_string());
         }
         Ok(out)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn item(name: &str) -> ReadinessItem {
+        ReadinessItem {
+            name: name.to_string(),
+            ready: false,
+        }
+    }
+
+    #[test]
+    fn pid41_keeps_the_order_and_the_monitors_of_pid01() {
+        let b = monitors_b();
+        let c = monitors_c();
+        // Misfire and components of byte B, catalyst and EVAP of byte C, in
+        // the order PID 01 gave them.
+        let supported = [
+            item(c[2].name),
+            item(b[0].name),
+            item(c[0].name),
+            item(b[2].name),
+        ];
+        // Byte B: misfire and components enabled, components not complete.
+        // Byte C: catalyst enabled, EVAP not. Byte D: catalyst not complete.
+        let got = decode_cycle(&[0x41, 0x00, 0x45, 0x01, 0x01], false, &supported);
+        let names: Vec<&str> = got.iter().map(|m| m.name.as_str()).collect();
+        assert_eq!(names, [c[2].name, b[0].name, c[0].name, b[2].name]);
+        assert!(!got[0].enabled && !got[0].complete);
+        assert!(got[1].enabled && got[1].complete);
+        assert!(got[2].enabled && !got[2].complete);
+        assert!(got[3].enabled && !got[3].complete);
+    }
+
+    #[test]
+    fn pid41_uses_the_engine_type_of_pid01() {
+        let diesel = monitors_c_diesel();
+        // Byte C bit 6: particulate filter on a diesel, oxygen sensor heater
+        // on a petrol engine.
+        let got = decode_cycle(&[0x00, 0x00, 0x40, 0x40], true, &[]);
+        assert_eq!(got.len(), 1);
+        assert_eq!(got[0].name, diesel[4].name);
+        assert!(got[0].enabled && !got[0].complete);
+    }
+
+    #[test]
+    fn a_short_pid41_answer_gives_nothing() {
+        assert!(decode_cycle(&[0x41, 0x00, 0x07], false, &[]).is_empty());
+        assert!(decode_cycle(&[], false, &[]).is_empty());
     }
 }

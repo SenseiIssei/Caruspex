@@ -108,6 +108,8 @@ class BleSetupArgs {
   var noResponse: Boolean = false
   var indicate: Boolean = false
   var mtu: Int = 517
+  /** How long Android's pairing question may stay open. */
+  var pairing: Long = 30000
 }
 
 @InvokeArg
@@ -226,6 +228,7 @@ private class BleLink : Link() {
   @Volatile private var ready = false
   @Volatile private var servicesOk = false
   @Volatile private var writeOk = false
+  @Volatile private var descriptorStatus = BluetoothGatt.GATT_SUCCESS
   @Volatile private var notifyChar: BluetoothGattCharacteristic? = null
   private var writeChar: BluetoothGattCharacteristic? = null
   private var writeType = BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT
@@ -260,6 +263,7 @@ private class BleLink : Link() {
     }
 
     override fun onDescriptorWrite(g: BluetoothGatt, d: BluetoothGattDescriptor, status: Int) {
+      descriptorStatus = status
       pending?.countDown()
     }
 
@@ -342,9 +346,7 @@ private class BleLink : Link() {
       } else {
         BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE
       }
-      // Like on the desktop: the adapter is usable even if the
-      // confirmation does not come in time.
-      await(3000) {
+      switchOn(g, args.pairing) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
           g.writeDescriptor(cccd, value) == BluetoothStatusCodes.SUCCESS
         } else {
@@ -361,6 +363,34 @@ private class BleLink : Link() {
       BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT
     }
     ready = true
+  }
+
+  /**
+   * Writes the descriptor that switches the answers on. Like on the desktop
+   * the adapter is usable even if the confirmation does not come in time.
+   * An adapter that has to be paired (OBDLink CX) makes Android show its
+   * pairing question here: then this waits until it is answered.
+   */
+  private fun switchOn(g: BluetoothGatt, pairingMs: Long, start: () -> Boolean) {
+    descriptorStatus = BluetoothGatt.GATT_SUCCESS
+    val latch = CountDownLatch(1)
+    pending = latch
+    if (!start()) return
+    var answered = latch.await(3000, TimeUnit.MILLISECONDS)
+    var asked = false
+    val until = System.currentTimeMillis() + pairingMs
+    while (!answered && !gone && g.device.bondState == BluetoothDevice.BOND_BONDING &&
+      System.currentTimeMillis() < until
+    ) {
+      asked = true
+      answered = latch.await(500, TimeUnit.MILLISECONDS)
+    }
+    if (asked) {
+      if (g.device.bondState != BluetoothDevice.BOND_BONDED) throw IllegalStateException("pairing")
+      // Paired: Android now sends the write it had held back.
+      if (!answered) latch.await(3000, TimeUnit.MILLISECONDS)
+    }
+    if (descriptorStatus in NOT_PAIRED) throw IllegalStateException("pairing")
   }
 
   /** One value, at most the MTU long (the Rust side cuts the pieces). */
@@ -400,6 +430,14 @@ private class BleLink : Link() {
 
   companion object {
     val CCCD: UUID = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb")
+
+    // Insufficient authentication, insufficient encryption, and Android's
+    // own GATT_AUTH_FAIL (0x89).
+    val NOT_PAIRED = listOf(
+      BluetoothGatt.GATT_INSUFFICIENT_AUTHENTICATION,
+      BluetoothGatt.GATT_INSUFFICIENT_ENCRYPTION,
+      0x89,
+    )
   }
 }
 

@@ -28,17 +28,28 @@ docs/de/ for the German pages) and are copied into the site.
 Checks (always, --check turns warnings into a failure): every page exists
 in every language, every page starts with its title, links and images
 resolve, no long dashes (U+2014, U+2013), no placeholders left over.
+
+For search engines every page gets a canonical URL, hreflang alternates
+(x-default: the language chooser for the start pages, English otherwise), a
+description from its first paragraph, Open Graph tags and, on the start
+pages, schema.org SoftwareApplication data with the workspace version. The
+build writes sitemap-docs.xml and a sitemap.xml index; dtc_build.py adds
+the fault code sitemaps (sitemap-<l>.xml.gz) to that index. All absolute URLs
+come from BASE_URL.
 """
 
 from __future__ import annotations
 
 import datetime
+import gzip
 import html
 import json
 import os
 import re
 import shutil
 import sys
+import tomllib
+import unicodedata
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -52,6 +63,17 @@ REPO = "https://github.com/SenseiIssei/Caruspex"
 BASE_URL = "https://senseiissei.github.io/Caruspex/"
 SEARCH_CONSOLE = "googled2ceead6818a4b78.html"
 RTL = {"ar"}
+LOGO_URL = BASE_URL + "img/logo.png"
+# og:locale of each language (the variant the texts are written in).
+OG_LOCALE = {
+    "en": "en_US", "de": "de_DE", "es": "es_ES", "fr": "fr_FR", "pt": "pt_BR", "it": "it_IT",
+    "nl": "nl_NL", "pl": "pl_PL", "cs": "cs_CZ", "ru": "ru_RU", "uk": "uk_UA", "tr": "tr_TR",
+    "ar": "ar_AR", "zh": "zh_CN", "ja": "ja_JP", "ko": "ko_KR", "hi": "hi_IN", "id": "id_ID",
+}
+# Limits of one sitemap file (sitemaps.org); a larger list is split.
+SITEMAP_URLS = 50000
+SITEMAP_BYTES = 50 * 1024 * 1024
+DESCRIPTION_WIDTH = 155
 
 # The menu: (group key in _site.json, [pages]). The order is the reading order.
 GROUPS = [
@@ -114,6 +136,93 @@ class Problems:
         self.items.append(f"{where}: {message}")
 
 
+def version() -> str:
+    """The workspace version from Cargo.toml, the one the release carries."""
+    with open(os.path.join(ROOT, "Cargo.toml"), "rb") as f:
+        return tomllib.load(f)["workspace"]["package"]["version"]
+
+
+def char_width(ch: str) -> int:
+    """East Asian wide characters take two columns in a search result."""
+    return 2 if unicodedata.east_asian_width(ch) in "WF" else 1
+
+
+def text_width(text: str) -> int:
+    return sum(char_width(ch) for ch in text)
+
+
+def clip(text: str, limit: int) -> str:
+    """Cuts text to about `limit` columns (see char_width), at a word
+    boundary where the text has spaces, and marks the cut with an ellipsis."""
+    if text_width(text) <= limit:
+        return text
+    total, i = 0, 0
+    for i, ch in enumerate(text):
+        total += char_width(ch)
+        if total > limit - 1:  # one column for the ellipsis
+            break
+    cut = text[:i]
+    if " " in cut[len(cut) // 2 :]:
+        cut = cut.rsplit(" ", 1)[0]
+    return cut.rstrip(" ,;:.-(") + "\u2026"
+
+
+def social(lang: str, title: str, description: str, url: str) -> str:
+    """Open Graph and Twitter card tags (title and description escaped here)."""
+    return (
+        f'<meta property="og:type" content="website">'
+        f'<meta property="og:title" content="{html.escape(title)}">'
+        f'<meta property="og:description" content="{html.escape(description)}">'
+        f'<meta property="og:url" content="{url}">'
+        f'<meta property="og:image" content="{LOGO_URL}">'
+        f'<meta property="og:locale" content="{OG_LOCALE[lang]}">'
+        f'<meta name="twitter:card" content="summary">'
+    )
+
+
+def sitemap_entry(loc: str, alternates: list[tuple[str, str]]) -> str:
+    links = "".join(f'<xhtml:link rel="alternate" hreflang="{c}" href="{html.escape(h)}"/>' for c, h in alternates)
+    return f"<url><loc>{html.escape(loc)}</loc>{links}</url>"
+
+
+def write_sitemaps(out: str, name: str, entries: list[str], packed: bool = False) -> list[str]:
+    """Writes <name>.xml, or <name>-1.xml, <name>-2.xml ... when the entries
+    do not fit the limits of one file (counted unpacked, as the protocol
+    wants). packed writes .xml.gz instead, which search engines read as
+    well: the hreflang alternates repeat almost every byte. Returns the
+    file names."""
+    head = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"'
+        ' xmlns:xhtml="http://www.w3.org/1999/xhtml">'
+    )
+    tail = "</urlset>\n"
+    chunks: list[list[str]] = [[]]
+    size = len(head) + len(tail)
+    for entry in entries:
+        n = len(entry.encode("utf-8"))
+        if chunks[-1] and (len(chunks[-1]) >= SITEMAP_URLS or size + n > SITEMAP_BYTES):
+            chunks.append([])
+            size = len(head) + len(tail)
+        chunks[-1].append(entry)
+        size += n
+    suffix = ".xml.gz" if packed else ".xml"
+    names = [f"{name}{suffix}"] if len(chunks) == 1 else [f"{name}-{i}{suffix}" for i in range(1, len(chunks) + 1)]
+    for file, chunk in zip(names, chunks):
+        data = (head + "".join(chunk) + tail).encode("utf-8")
+        with open(os.path.join(out, file), "wb") as f:
+            f.write(gzip.compress(data, 9, mtime=0) if packed else data)
+    return names
+
+
+def write_sitemap_index(out: str, names: list[str]) -> None:
+    body = "".join(f"<sitemap><loc>{BASE_URL}{n}</loc></sitemap>" for n in names)
+    with open(os.path.join(out, "sitemap.xml"), "w", encoding="utf-8", newline="\n") as f:
+        f.write(
+            '<?xml version="1.0" encoding="UTF-8"?>\n'
+            f'<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{body}</sitemapindex>\n'
+        )
+
+
 # --- Markdown ------------------------------------------------------------------------------
 
 INLINE = re.compile(
@@ -128,6 +237,15 @@ HEADING = re.compile(r"^(#{1,3})\s+(.*?)(?:\s+\{#([a-z0-9-]+)\})?\s*$")
 ORDERED = re.compile(r"^\d+\.\s+")
 
 
+def plain(text: str) -> str:
+    """Inline Markdown as plain text (for the meta description)."""
+    text = LINK.sub(r"\1", text)
+    text = re.sub(r"`([^`]+)`", r"\1", text)
+    text = re.sub(r"\*\*([^*]+)\*\*", r"\1", text)
+    text = re.sub(r"\*([^*\s][^*]*)\*", r"\1", text)
+    return " ".join(text.split())
+
+
 class Page:
     def __init__(self, lang: str, slug: str, problems: Problems) -> None:
         self.lang = lang
@@ -139,6 +257,7 @@ class Page:
         self.anchors: set[str] = set()
         self.images: list[str] = []
         self.sections: list[tuple[str, str]] = []  # (anchor, text) of ## headings
+        self.first_paragraph = ""  # plain text, for the meta description
 
     # Inline text: escape, then code, bold, italic and links.
     def inline(self, text: str) -> str:
@@ -198,7 +317,7 @@ class Page:
         self.anchors.add(anchor)
         return anchor
 
-    def render(self, text: str) -> str:
+    def render(self, text: str, nested: bool = False) -> str:
         lines = text.replace("\r\n", "\n").split("\n")
         out: list[str] = []
         i = 0
@@ -206,6 +325,8 @@ class Page:
 
         def flush() -> None:
             if paragraph:
+                if not nested and not self.first_paragraph:
+                    self.first_paragraph = plain(" ".join(s.strip() for s in paragraph))
                 out.append("<p>" + self.inline(" ".join(s.strip() for s in paragraph)) + "</p>")
                 paragraph.clear()
 
@@ -260,7 +381,7 @@ class Page:
                 while i < len(lines) and lines[i].strip().startswith(">"):
                     block.append(lines[i].strip()[1:].strip())
                     i += 1
-                out.append('<div class="note">' + self.render("\n".join(block)) + "</div>")
+                out.append('<div class="note">' + self.render("\n".join(block), nested=True) + "</div>")
                 continue
             if stripped.startswith("|"):
                 flush()
@@ -341,7 +462,49 @@ def languages_html(current_lang: str, slug: str) -> str:
     return "<ul>" + "".join(items) + "</ul>"
 
 
-def page_html(template: str, lang: str, slug: str, site: dict[str, str], titles: dict[str, str], body: str) -> str:
+def alternates_of(slug: str) -> list[tuple[str, str]]:
+    """hreflang -> URL of a page in every language. x-default is the
+    language chooser for the start page (it sends each visitor to their
+    language) and English for every other page."""
+    pairs = [(code, f"{BASE_URL}{code}/{slug}.html") for code, _ in LANGUAGES]
+    pairs.append(("x-default", BASE_URL if slug == "index" else f"{BASE_URL}en/{slug}.html"))
+    return pairs
+
+
+def json_ld(data: dict) -> str:
+    text = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    return f'<script type="application/ld+json">{text}</script>'
+
+
+def software_ld(site: dict[str, str], url: str, release: str) -> str:
+    """schema.org SoftwareApplication for the start pages: only facts, no ratings."""
+    return json_ld({
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Caruspex",
+        "description": site["tagline"],
+        "url": url,
+        "image": LOGO_URL,
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Windows, Linux, macOS",
+        "softwareVersion": release,
+        "downloadUrl": f"{REPO}/releases/latest",
+        "license": f"{REPO}/blob/main/LICENSE",
+        "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"},
+    })
+
+
+def page_description(page: Page, site: dict[str, str]) -> str:
+    """The first paragraph of the page, cut to the length a search result
+    shows; the tagline of the language when a page has no real paragraph."""
+    text = page.first_paragraph
+    return clip(text, DESCRIPTION_WIDTH) if len(text) >= 40 else site["tagline"]
+
+
+def page_html(
+    template: str, lang: str, slug: str, site: dict[str, str], titles: dict[str, str], body: str,
+    description: str, release: str,
+) -> str:
     index = PAGES.index(slug)
     prev_link = next_link = ""
     if index > 0:
@@ -351,16 +514,21 @@ def page_html(template: str, lang: str, slug: str, site: dict[str, str], titles:
         n = PAGES[index + 1]
         next_link = f'<a class="next" href="{n}.html"><span>{html.escape(site["next"])}</span>{html.escape(titles[n])}</a>'
     alternates = "\n".join(
-        f'<link rel="alternate" hreflang="{code}" href="{BASE_URL}{code}/{slug}.html">' for code, _ in LANGUAGES
+        f'<link rel="alternate" hreflang="{code}" href="{url}">' for code, url in alternates_of(slug)
     )
     full_title = f"{titles[slug]} | {site['site_title']}" if slug != "index" else site["site_title"]
+    canonical = f"{BASE_URL}{lang}/{slug}.html"
+    meta = social(lang, full_title, description, canonical)
+    if slug == "index":
+        meta += "\n" + software_ld(site, canonical, release)
     values = {
         "lang": lang,
         "dir": "rtl" if lang in RTL else "ltr",
         "title": html.escape(full_title),
-        "description": html.escape(site["tagline"]),
-        "canonical": f"{BASE_URL}{lang}/{slug}.html",
+        "description": html.escape(description),
+        "canonical": canonical,
         "alternates": alternates,
+        "meta": meta,
         "site_title": html.escape(site["site_title"]),
         "skip": html.escape(site["skip"]),
         "menu": html.escape(site["menu"]),
@@ -387,9 +555,18 @@ def page_html(template: str, lang: str, slug: str, site: dict[str, str], titles:
     return out
 
 
-def root_index(base: str = "", redirect: bool = True) -> str:
+def root_index(base: str = "", redirect: bool = True, description: str = "") -> str:
     """The entry page: picks the language of the browser, else lists them.
-    The 404 page uses it with absolute paths and without the redirect."""
+    The 404 page uses it with absolute paths and without the redirect (and
+    without canonical and alternates: it is no page of its own)."""
+    seo = ""
+    if redirect:
+        seo = (
+            f'<meta name="description" content="{html.escape(description)}">\n'
+            f'<link rel="canonical" href="{BASE_URL}">\n'
+            + "\n".join(f'<link rel="alternate" hreflang="{c}" href="{u}">' for c, u in alternates_of("index"))
+            + "\n"
+        )
     links = "".join(
         f'<li><a href="{base}{code}/index.html" lang="{code}" hreflang="{code}">{html.escape(name)}</a></li>'
         for code, name in LANGUAGES
@@ -413,7 +590,7 @@ def root_index(base: str = "", redirect: bool = True) -> str:
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Caruspex</title>
-<link rel="icon" href="{base}img/logo.png">
+{seo}<link rel="icon" href="{base}img/logo.png">
 <link rel="stylesheet" href="{base}style.css">
 {script}</head>
 <body class="chooser">
@@ -458,6 +635,9 @@ def text_problems(where: str, text: str, problems: Problems) -> None:
 def build(out: str) -> Problems:
     problems = Problems()
     template = open(TEMPLATE, encoding="utf-8").read()
+    release = version()
+    built: list[str] = []  # languages whose pages were written
+    root_description = ""
     if os.path.isdir(out):
         shutil.rmtree(out)
     os.makedirs(out)
@@ -505,8 +685,12 @@ def build(out: str) -> Problems:
                     problems.add(page.where, f"image '{image}' is not in docs/")
         os.makedirs(os.path.join(out, code))
         for slug in PAGES:
+            description = page_description(rendered[slug], site)
             with open(os.path.join(out, code, f"{slug}.html"), "w", encoding="utf-8", newline="\n") as f:
-                f.write(page_html(template, code, slug, site, titles, bodies[slug]))
+                f.write(page_html(template, code, slug, site, titles, bodies[slug], description, release))
+        built.append(code)
+        if code == "en":
+            root_description = page_description(rendered["index"], site)
 
     # Screenshots (English in img/, other languages in img/<code>/ where docs/<code>/ has them).
     os.makedirs(os.path.join(out, "img"))
@@ -522,7 +706,7 @@ def build(out: str) -> Problems:
     shutil.copyfile(os.path.join(ROOT, "resources", "icons", "caruspex.png"), os.path.join(out, "img", "logo.png"))
     shutil.copyfile(STYLE, os.path.join(out, "style.css"))
     with open(os.path.join(out, "index.html"), "w", encoding="utf-8", newline="\n") as f:
-        f.write(root_index())
+        f.write(root_index(description=root_description))
     with open(os.path.join(out, "404.html"), "w", encoding="utf-8", newline="\n") as f:
         f.write(root_index("/Caruspex/", redirect=False))
     # No Jekyll on GitHub Pages: the files are served as they are.
@@ -534,6 +718,15 @@ def build(out: str) -> Problems:
     # the sitemap can be submitted there. It must stay, or the proof lapses.
     with open(os.path.join(out, SEARCH_CONSOLE), "w", encoding="utf-8", newline="\n") as f:
         f.write(f"google-site-verification: {SEARCH_CONSOLE}")
+    # The documentation pages for search engines; dtc_build.py adds its
+    # sitemaps to the index. robots.txt is left out on purpose: crawlers only
+    # read it at the root of the host (senseiissei.github.io/robots.txt),
+    # which this project site does not control.
+    entries = [sitemap_entry(BASE_URL, alternates_of("index"))]
+    for slug in PAGES:
+        alternates = alternates_of(slug)
+        entries += [sitemap_entry(f"{BASE_URL}{code}/{slug}.html", alternates) for code in built]
+    write_sitemap_index(out, write_sitemaps(out, "sitemap-docs", entries))
     return problems
 
 
