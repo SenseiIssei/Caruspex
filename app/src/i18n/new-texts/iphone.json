@@ -90,5 +90,28 @@
    "hi": "ब्लूटूथ अडैप्टर खोजता है और डिवाइसों को कुछ नहीं भेजता।",
    "id": "Mencari adaptor Bluetooth dan tidak mengirim apa pun ke perangkat."
   }
+ },
+ {
+  "context": "caruspex::Iphone",
+  "de": "Einen ELM327-Adapter mit Bluetooth LE oder WLAN in die Buchse stecken.",
+  "en": "Plug an ELM327 adapter with Bluetooth LE or Wi-Fi into the socket.",
+  "tr": {
+   "es": "Enchufa en la toma un adaptador ELM327 con Bluetooth LE o wifi.",
+   "fr": "Branchez un adaptateur ELM327 Bluetooth LE ou Wi-Fi dans la prise.",
+   "pt": "Ligue à tomada um adaptador ELM327 com Bluetooth LE ou Wi-Fi.",
+   "it": "Inserisci nella presa un adattatore ELM327 con Bluetooth LE o Wi-Fi.",
+   "nl": "Steek een ELM327-adapter met Bluetooth LE of wifi in de aansluiting.",
+   "pl": "Włóż do gniazda adapter ELM327 z Bluetooth LE lub Wi-Fi.",
+   "cs": "Zapojte do zásuvky adaptér ELM327 s Bluetooth LE nebo Wi-Fi.",
+   "ru": "Вставьте в разъём адаптер ELM327 с Bluetooth LE или Wi-Fi.",
+   "uk": "Вставте в роз'єм адаптер ELM327 з Bluetooth LE або Wi-Fi.",
+   "tr": "Sokete Bluetooth LE veya Wi-Fi özellikli bir ELM327 adaptörü takın.",
+   "ar": "أدخل في المقبس محوّل ELM327 يعمل عبر Bluetooth LE أو Wi-Fi.",
+   "zh": "将支持蓝牙 LE 或 Wi-Fi 的 ELM327 适配器插入插座。",
+   "ja": "Bluetooth LE または Wi-Fi 対応の ELM327 アダプターをソケットに差し込みます。",
+   "ko": "Bluetooth LE 또는 Wi-Fi를 지원하는 ELM327 어댑터를 소켓에 꽂으세요.",
+   "hi": "Bluetooth LE या Wi-Fi वाला ELM327 अडैप्टर सॉकेट में लगाएँ।",
+   "id": "Pasang adaptor ELM327 dengan Bluetooth LE atau Wi-Fi ke soket."
+  }
  }
 ]
