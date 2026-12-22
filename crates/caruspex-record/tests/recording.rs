@@ -537,3 +537,29 @@ fn a_recording_of_a_car_without_obd_replays_without_obd() {
     assert!(!parse_recording(written).unwrap().network);
     let _ = std::fs::remove_file(&path);
 }
+
+#[test]
+fn real_time_replay_of_an_absurd_answer_time_does_not_overflow() {
+    // A damaged file: 1e400 reads as infinity, 1e300 as a time far beyond
+    // any clock. Neither may overflow the moment the answer is due; the
+    // answer just does not come within a short read.
+    for t in ["1e400", "1e300"] {
+        let mut replay = ReplayTransport::from_recording(
+            small_recording(&format!(
+                "{{\"t\":0.000,\"dir\":\"tx\",\"data\":\"0100\\r\"}}\n\
+                 {{\"t\":0.010,\"dir\":\"rx\",\"data\":\"4100BE3FA813\\r\\r>\"}}\n\
+                 {{\"t\":1.000,\"dir\":\"tx\",\"data\":\"010C\\r\"}}\n\
+                 {{\"t\":{t},\"dir\":\"rx\",\"data\":\"410C1AF8\\r\\r>\"}}\n"
+            )),
+            "absurd",
+            ReplayPacing::RealTime,
+        );
+        // The replay clock starts at zero; past its first moment an
+        // overflow would show.
+        assert!(replay.write(b"0100\r"));
+        assert_eq!(replay.read(1000), b"4100BE3FA813\r\r>");
+        std::thread::sleep(std::time::Duration::from_millis(20));
+        assert!(replay.write(b"010C\r"), "{t}");
+        assert!(replay.read(20).is_empty(), "{t}");
+    }
+}

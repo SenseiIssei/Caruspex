@@ -20,8 +20,13 @@ pub enum ReplayPacing {
     RealTime,
 }
 
+/// The longest recorded wait for an answer that real-time pacing keeps.
+/// Longer is a damaged time stamp (1e300, or infinity from 1e400), and the
+/// wait in milliseconds would not fit the clock.
+const MAX_ANSWER_DELAY_S: f64 = 60.0;
+
 struct Chunk {
-    /// Seconds after the command.
+    /// Seconds after the command, 0 to [`MAX_ANSWER_DELAY_S`].
     offset: f64,
     data: Vec<u8>,
 }
@@ -166,8 +171,13 @@ impl ReplayTransport {
                     // Whatever arrived before the first command (a greeting)
                     // has no command to belong to and is left out.
                     if let Some(last) = self.exchanges.last_mut() {
+                        let offset = e.t - sent_at;
                         last.answer.push(Chunk {
-                            offset: (e.t - sent_at).max(0.0),
+                            offset: if offset.is_nan() {
+                                0.0
+                            } else {
+                                offset.clamp(0.0, MAX_ANSWER_DELAY_S)
+                            },
                             data: e.data.clone(),
                         });
                     }
@@ -283,7 +293,7 @@ impl Transport for ReplayTransport {
                 0
             };
             self.pending.push_back(Pending {
-                ready_at_ms: now + delay,
+                ready_at_ms: now.saturating_add(delay),
                 data: chunk.data.clone(),
             });
         }

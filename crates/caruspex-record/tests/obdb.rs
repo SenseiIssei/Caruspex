@@ -665,7 +665,9 @@ fn a_broadcast_request_takes_the_answer_of_the_unit_it_is_meant_for() {
             .unwrap();
             let start = Instant::now();
             let readings = CustomPidReader::new(&mut elm).read_all(&case.pids);
-            assert!(start.elapsed() < Duration::from_millis(50));
+            // Well under the 1 s the request would otherwise wait: that is
+            // all this proves, and a tighter bound failed on a busy machine.
+            assert!(start.elapsed() < Duration::from_millis(500));
             case.check(&readings);
             let long = case.frames().len() > 1;
             let wanted = if long { vec![request] } else { vec![] };
