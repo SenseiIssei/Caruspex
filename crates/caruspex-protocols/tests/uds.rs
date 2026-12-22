@@ -966,3 +966,29 @@ fn a_uds_fault_list_with_a_lost_part_is_asked_again_and_never_looks_whole() {
         "Lange Antwort kam nicht vollständig an."
     );
 }
+
+#[test]
+fn identifiers_that_took_a_unit_off_the_network_are_never_sent() {
+    use caruspex_protocols::never_sent;
+    assert!(never_sent(&[0x22, 0xEE, 0x13]));
+    assert!(never_sent(&[0x22, 0xF1, 0x90, 0xEE, 0x14]));
+    // Only as an identifier of its own, not across two of them.
+    assert!(!never_sent(&[0x22, 0xF1, 0xEE, 0x13, 0x01]));
+    assert!(!never_sent(&[0x22, 0xEE, 0x15]));
+    assert!(!never_sent(&[0x21, 0xEE, 0x13]));
+
+    let _lang = common::german();
+    let (mut elm, script) = common::script_rig_with("6", |_| {});
+    let error = Uds::new(&mut elm)
+        .request(&[0x22, 0xEE, 0x13], 500)
+        .unwrap_err();
+    assert!(error.contains("nie gesendet"), "{error}");
+    assert!(
+        !script
+            .lock()
+            .unwrap()
+            .sent
+            .iter()
+            .any(|c| c.contains("EE13"))
+    );
+}

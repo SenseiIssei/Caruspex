@@ -419,6 +419,13 @@ fn run_time_emissions_and_vehicle_values() {
     let ev = decode(0x9A, &[0x06, 0x00, 0x5D, 0xC0, 0xFF, 0x38]);
     assert_approx!(ev[&0], 375.0);
     assert_approx!(ev[&1], -20.0);
+    // Without a value the car sends 0 V, 1023.98 V or 3276.7 A.
+    assert!(decode(0x9A, &[0x06, 0x00, 0x00, 0x00, 0x7F, 0xFF]).is_empty());
+    let ev = decode(0x9A, &[0x06, 0x00, 0xFF, 0xFF, 0x00, 0x0D]);
+    assert!(!ev.contains_key(&0));
+    assert_approx!(ev[&1], 1.3);
+    // A value the first byte does not announce stays out.
+    assert!(!decode(0x9A, &[0x04, 0x00, 0x5D, 0xC0, 0xFF, 0x38]).contains_key(&0));
 
     // 0xA4: third gear, ratio 3000/1000.
     let gear = decode(0xA4, &[0x03, 0x30, 0x0B, 0xB8]);
