@@ -8,11 +8,14 @@ import type { SerialPortInfo } from "../../api";
 import { Icon, type IconName } from "../../components/Icon";
 import { Button, Spinner } from "../../components/ui";
 import { translator } from "../../i18n";
+import { isIos } from "../../lib/platform";
 import type { AdapterChoice } from "./useAdapterChoice";
 import type { Bluetooth } from "./useBluetooth";
 import type { BleChoice, ConnectOverride, Mode, StartConnect } from "./shared";
 
 const tf = translator("caruspex::FindAdapters");
+// Texts of the iPhone and iPad app, which has no USB.
+const ti = translator("caruspex::Iphone");
 
 export interface FoundRow {
   key: string;
@@ -79,8 +82,10 @@ export function FindAdapters({
 
   const search = () => {
     setSearched(true);
-    setListing(true);
-    void adapter.refreshPorts().finally(() => setListing(false));
+    if (!isIos) {
+      setListing(true);
+      void adapter.refreshPorts().finally(() => setListing(false));
+    }
     if (hasBle && !bleScanning) bt.scanBle();
   };
 
@@ -113,10 +118,12 @@ export function FindAdapters({
             {searching ? (
               <>
                 <Spinner size={14} />
-                {tf("Suche USB- und Bluetooth-Adapter ...")}
+                {isIos ? ti("Suche Bluetooth-Adapter ...") : tf("Suche USB- und Bluetooth-Adapter ...")}
               </>
             ) : found > 0 ? (
               tf("Gefunden. Ein Klick verbindet.")
+            ) : isIos ? (
+              ti("Kein Bluetooth-Adapter gefunden. Steckt er, und ist die Zündung an?")
             ) : (
               tf("Kein USB- oder Bluetooth-Adapter gefunden. Steckt er, und ist die Zündung an?")
             )}
@@ -140,7 +147,11 @@ export function FindAdapters({
           ) : null}
         </>
       ) : (
-        <div className="hint">{tf("Sucht USB- und Bluetooth-Adapter auf einmal und schickt dabei nichts an die Geräte.")}</div>
+        <div className="hint">
+          {isIos
+            ? ti("Sucht Bluetooth-Adapter und schickt dabei nichts an die Geräte.")
+            : tf("Sucht USB- und Bluetooth-Adapter auf einmal und schickt dabei nichts an die Geräte.")}
+        </div>
       )}
     </div>
   );

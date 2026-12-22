@@ -1,0 +1,2 @@
+"NSBluetoothAlwaysUsageDescription" = "Caruspex は車の診断コネクターに挿した Bluetooth LE アダプターと通信します。接続するのは選んだアダプターだけです。";
+"NSLocalNetworkUsageDescription" = "Caruspex は車の診断コネクターに挿した Wi-Fi アダプターと通信します。インターネットには何も送信しません。";

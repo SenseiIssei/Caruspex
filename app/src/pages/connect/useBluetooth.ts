@@ -4,12 +4,14 @@ import { useEffect, useState } from "react";
 import { call, type BleDeviceRow, type BluetoothAccess } from "../../api";
 import { translator } from "../../i18n";
 import { useBackendEvent } from "../../lib/hooks";
-import { isAndroid } from "../../lib/platform";
+import { isAndroid, isIos } from "../../lib/platform";
 import { BLE_KEYS, autoBle, initialBle, writeStored, type BleChoice, type Mode } from "./shared";
 
 const tr = translator("caruspex::ConnectPage");
 // Texts that came with Bluetooth LE on Android.
 const tb = translator("caruspex::Bluetooth");
+// Texts of the iPhone and iPad app.
+const ti = translator("caruspex::Iphone");
 
 export function useBluetooth(mode: Mode) {
   const [ble, setBle] = useState(initialBle);
@@ -17,12 +19,16 @@ export function useBluetooth(mode: Mode) {
   // The same on the phone: Bluetooth LE through Android's own GATT, classic
   // adapters once paired in the settings.
   const [bleNote, setBleNote] = useState(() =>
-    tr(
-      "Adapter mit Bluetooth LE (Vgate iCar Pro BLE, vLinker, OBDLink CX, " +
-        "Veepeak BLE) findet Caruspex direkt, ohne Koppeln. Klassische " +
-        "Bluetooth-Adapter einmal in den Systemeinstellungen koppeln, die PIN " +
-        "ist meist 1234 oder 0000, danach stehen sie hier in der Liste.",
-    ),
+    isIos
+      ? ti(
+          "iPhone und iPad lassen Apps nur mit Bluetooth-LE- und WLAN-Adaptern sprechen. Adapter mit klassischem Bluetooth oder USB-Kabel gehen hier nicht, auch nicht nach dem Koppeln in den Einstellungen.",
+        )
+      : tr(
+          "Adapter mit Bluetooth LE (Vgate iCar Pro BLE, vLinker, OBDLink CX, " +
+            "Veepeak BLE) findet Caruspex direkt, ohne Koppeln. Klassische " +
+            "Bluetooth-Adapter einmal in den Systemeinstellungen koppeln, die PIN " +
+            "ist meist 1234 oder 0000, danach stehen sie hier in der Liste.",
+        ),
   );
   // Android: may the app use Bluetooth, and whether the user was asked.
   const [btAccess, setBtAccess] = useState<BluetoothAccess | null>(null);

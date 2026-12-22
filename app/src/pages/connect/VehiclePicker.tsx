@@ -5,6 +5,7 @@ import { Icon } from "../../components/Icon";
 import { Button, cx } from "../../components/ui";
 import { t, translator } from "../../i18n";
 import { ACCESS } from "../../lib/access";
+import { isMobileApp } from "../../lib/platform";
 import { useGarage } from "../../state/garage";
 import { useSettings } from "../../state/session";
 import { garageWithoutCan, type Mode } from "./shared";
@@ -106,7 +107,7 @@ export function VehiclePicker({ vehicle, mode, setMode }: { vehicle: VehicleChoi
       ) : canFirst || mode === "can" ? (
         <CanCaution />
       ) : null}
-      {bmwKline && mode !== "bmw" ? (
+      {bmwKline && mode !== "bmw" && !isMobileApp ? (
         <Button variant="ghost" icon="car" className="connect-bmw" onClick={() => setMode("bmw")}>
           {tbmw("Alle Steuergeräte über K+DCAN oder KKL")}
         </Button>

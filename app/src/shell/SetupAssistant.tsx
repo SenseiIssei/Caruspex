@@ -10,6 +10,7 @@ import { AdapterArt, IgnitionArt, MotoSketch, SocketCloseup, SocketSketch, type 
 import { Button, Note, cx } from "../components/ui";
 import { t, translator } from "../i18n";
 import { ACCESS } from "../lib/access";
+import { isIos } from "../lib/platform";
 import { emitApp, useStore } from "../lib/store";
 import { startYear } from "../pages/connect/shared";
 import { setProMode } from "../state/session";
@@ -28,7 +29,7 @@ export interface SetupChoice {
   connect: boolean;
 }
 
-const KINDS: { kind: AdapterKind; title: () => string; text: () => string }[] = [
+const ALL_KINDS: { kind: AdapterKind; title: () => string; text: () => string }[] = [
   {
     kind: "usb",
     title: () => tu("ELM327 mit USB-Kabel"),
@@ -61,6 +62,9 @@ const KINDS: { kind: AdapterKind; title: () => string; text: () => string }[] = 
   },
 ];
 
+// iOS gives apps no cable adapters.
+const KINDS = isIos ? ALL_KINDS.filter((k) => k.kind === "bluetooth" || k.kind === "wifi") : ALL_KINDS;
+
 const MODE_OF: Record<AdapterKind, SetupChoice["mode"]> = {
   usb: "cable",
   bluetooth: "ble",
@@ -85,7 +89,7 @@ export function SetupAssistant() {
 
 function SetupDialog() {
   const [step, setStep] = useState(0);
-  const [kind, setKind] = useState<AdapterKind>("usb");
+  const [kind, setKind] = useState<AdapterKind>(KINDS[0]!.kind);
   // The car: search, the chosen generation and year, what the catalog says.
   const [query, setQuery] = useState("");
   const [found, setFound] = useState<VehicleGenerationInfo[]>([]);

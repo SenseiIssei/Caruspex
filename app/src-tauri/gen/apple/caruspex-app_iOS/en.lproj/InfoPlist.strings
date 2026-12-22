@@ -1,0 +1,2 @@
+"NSBluetoothAlwaysUsageDescription" = "Caruspex talks to Bluetooth LE adapters in the car's diagnostic socket. It only connects to the adapter you choose.";
+"NSLocalNetworkUsageDescription" = "Caruspex talks to Wi-Fi adapters in the car's diagnostic socket. It sends nothing to the internet.";
