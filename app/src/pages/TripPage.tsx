@@ -5,14 +5,15 @@
 // the summary twice a second and hands finished trips to the garage.
 import { useEffect, useRef, useState } from "react";
 import { call } from "../api";
-import type { FuelType, GarageTrip, TripConfig, TripSummary } from "../api";
+import type { FuelType, TripConfig, TripSummary } from "../api";
 import { ScoreRing } from "../components/ScoreRing";
 import { StatTile } from "../components/Tiles";
 import { toast } from "../components/Toast";
 import { Button, Card, NumberInput, Page, PageHeader, Select } from "../components/ui";
 import { localeNumber, t, translator } from "../i18n";
 import { useBackendEvent, useInterval } from "../lib/hooks";
-import { addTrip, isoNow } from "../state/garage";
+import { TripLog } from "../lib/tripLog";
+import { addTrip } from "../state/garage";
 import { useSession } from "../state/session";
 import "./TripPage.css";
 
@@ -74,23 +75,28 @@ export default function TripPage() {
   const [eco, setEco] = useState<{ score: number; caption: string; text: string } | null>(null);
 
   const runningRef = useRef(false);
-  const tripStart = useRef<Date | null>(null);
   const supported = useRef(new Set<number>());
   const wasConnected = useRef(false);
-  // The car the trip belongs to; kept over the disconnect that ends it.
-  const lastVin = useRef("");
-  if (vin) lastVin.current = vin;
   const setupRef = useRef(setup);
   setupRef.current = setup;
 
+  const rebuildComputer = () => call("trip_reset", { config: configOf(setupRef.current) });
+
+  const logRef = useRef<TripLog | null>(null);
+  const log = (logRef.current ??= new TripLog({
+    summary: () => call("trip_summary"),
+    reset: rebuildComputer,
+    store: addTrip,
+  }));
+  // The car the trip belongs to; kept over the disconnect that ends it.
+  if (vin) log.vin = vin;
+
   useBackendEvent("connected", () => {
-    lastVin.current = "";
+    log.vin = "";
   });
   useBackendEvent("supported_pids", ({ pids }) => {
     supported.current = new Set(pids);
   });
-
-  const rebuildComputer = () => call("trip_reset", { config: configOf(setupRef.current) });
 
   useEffect(() => {
     void rebuildComputer();
@@ -107,32 +113,15 @@ export default function TripPage() {
   const refresh = async () => show(await call("trip_summary"));
 
   // A trip worth keeping has ended (reset or disconnect): into the garage.
-  const handOverTrip = async () => {
-    const s = await call("trip_summary");
-    // Short hops are not worth a line in the garage.
-    if (s.distanceKm < 0.3) return;
-    const trip: GarageTrip = {
-      start: isoNow(tripStart.current ?? new Date()),
-      end: isoNow(),
-      distanceKm: s.distanceKm,
-      fuelLitres: s.fuelLitres,
-      averageL100: s.averageLitresPer100Km,
-      cost: s.cost,
-      co2Kg: s.co2Kg,
-      maxSpeedKmh: s.maxSpeedKmh,
-      ecoScore: s.distanceKm > 0.3 ? s.eco.total : -1,
-    };
-    tripStart.current = null;
-    const owner = lastVin.current;
-    if (!owner) return;
-    addTrip(owner, trip);
-    toast(t("caruspex::MainWindow", "Fahrt in der Garage gespeichert."), "success");
+  const handOverTrip = async (goesOn: boolean) => {
+    if (await log.finish(goesOn)) toast(t("caruspex::MainWindow", "Fahrt in der Garage gespeichert."), "success");
   };
 
   // setConnected: a disconnect ends the trip and stops the computer.
   useEffect(() => {
     if (!connected && wasConnected.current) {
-      void handOverTrip();
+      void handOverTrip(false);
+      setLocked(false);
       if (runningRef.current) {
         runningRef.current = false;
         setRunning(false);
@@ -150,7 +139,7 @@ export default function TripPage() {
     runningRef.current = next;
     setRunning(next);
     if (next) {
-      if (!tripStart.current) tripStart.current = new Date();
+      log.begin();
       const pids = TRIP_PIDS.filter((pid) => supported.current.size === 0 || supported.current.has(pid));
       await call("trip_start");
       await call("start_live", { pids });
@@ -164,8 +153,7 @@ export default function TripPage() {
   };
 
   const resetTrip = async () => {
-    await handOverTrip();
-    await rebuildComputer();
+    await handOverTrip(runningRef.current);
     setLocked(false);
     if (!runningRef.current) setLabel("start");
     setSummary(null);
