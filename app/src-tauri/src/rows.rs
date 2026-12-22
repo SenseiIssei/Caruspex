@@ -188,6 +188,16 @@ pub struct MonitorGuideRow {
     pub cold_start: bool,
 }
 
+/// One readiness monitor on the current drive (PID 41), by the name of its
+/// PID 01 entry.
+#[derive(Clone, Debug, Default, Serialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct CycleMonitorRow {
+    pub name: String,
+    pub enabled: bool,
+    pub complete: bool,
+}
+
 #[derive(Clone, Debug, Default, Serialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct AdapterCheckRow {

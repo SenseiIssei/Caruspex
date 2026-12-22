@@ -31,9 +31,9 @@ pub use kwp2000::{
     protocol_from_key_bytes, protocol_label, wake_up_kline, wake_up_kline_detailed,
 };
 pub use obd2::{
-    EcuInfo, Fault, FreezeFrame, InUseCounter, InUsePerformance, LiveValue, MisfireCount,
-    MonitorResult, Obd2, OxygenSensorTest, ReadinessItem, VehicleIdentity, VehicleStatus,
-    batchable_pid, misfire_counts, mode01_answer_values, split_multi_pid_answer,
+    CycleMonitor, EcuInfo, Fault, FreezeFrame, InUseCounter, InUsePerformance, LiveValue,
+    MisfireCount, MonitorResult, Obd2, OxygenSensorTest, ReadinessItem, VehicleIdentity,
+    VehicleStatus, batchable_pid, misfire_counts, mode01_answer_values, split_multi_pid_answer,
 };
 pub use uds::{
     ExtendedReply, Uds, UdsDtc, UdsEcu, UdsEcuInfo, UdsRefusal, bmw_survey, decode_uds_dtc,
