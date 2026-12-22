@@ -30,7 +30,7 @@ pub(crate) const OBDB_PREFIX: &str = "obdb-";
 static DATA: &[u8] = include_bytes!("../../../data/obdb/obdb-packs.z");
 
 /// The first bytes of the data file.
-const MAGIC: &[u8] = b"OBDB2\n";
+const MAGIC: &[u8] = b"OBDB3\n";
 
 /// So many cars stay unpacked: no model of the catalog stands for more OBDb
 /// repositories (Audi A3: A3, A3 e-tron, S3 and RS 3).
@@ -293,6 +293,8 @@ fn build_index(file: &[u8]) -> Result<Index<'_>, String> {
 struct Command {
     /// Bit i: the command is in the i-th pack of the car.
     mask: u64,
+    /// Bit i: OBDb says no car has confirmed it in the years of that pack.
+    untested: u64,
     /// Where its C line starts in `Car::text`, the V lines follow.
     at: usize,
     /// Position of its first value among those of the car.
@@ -345,11 +347,12 @@ fn load_car(index: &Index, repo: usize) -> Result<Car, String> {
     let mut commands = Vec::new();
     // (number in the file, position in the car)
     let mut wanted: Vec<(usize, usize)> = Vec::new();
-    let (mut last, mut mask) = (-1i64, 0u64);
+    let (mut last, mut mask, mut untested) = (-1i64, 0u64, 0u64);
     while !list.is_empty() {
         let step = next_number(&mut list).ok_or_else(broken)?;
         if step & 1 == 1 {
             mask = next_number(&mut list).ok_or_else(broken)?;
+            untested = next_number(&mut list).ok_or_else(broken)?;
         }
         let step = step >> 1;
         let distance = (step >> 1) as i64;
@@ -362,6 +365,7 @@ fn load_car(index: &Index, repo: usize) -> Result<Car, String> {
         wanted.push((number, commands.len()));
         commands.push(Command {
             mask,
+            untested,
             at: usize::MAX,
             first: 0,
         });
@@ -542,8 +546,15 @@ fn build_value(
                 && car.commands[*of].mask & (1 << pack.segment) != 0
                 && car.text[name.clone()] == metric
         });
+    let mut name = text(&cells, 1);
+    // A pack without any recorded answer says so as a whole.
+    if pack.recorded && car.commands[command].untested & (1 << pack.segment) != 0 {
+        name.push_str(" (");
+        name.push_str(l("unbestätigt", "unconfirmed"));
+        name.push(')');
+    }
     CustomPid {
-        name: text(&cells, 1),
+        name,
         short_name: if first_of_its_kind {
             metric
         } else {
@@ -672,9 +683,10 @@ mod tests {
                    C\t22114E\t7E0\t7E8\t03\n\
                    V\tSoot\t\tA\t0\t255\tg\n";
         // The car's commands are 0 in both packs, then 2 and 1 in the second.
+        // In the first no car has confirmed command 0.
         // Flags 5: electric (bit 0), no recorded answer for the second pack
         // (bit 2).
-        let commands = [1, 3, 1 + 2 * 2, 2, 2 * 3];
+        let commands = [1, 3, 1, 1 + 2 * 2, 2, 0, 2 * 3];
         let file = pack_file(
             "O\t1\t1\t4\t1\t2\n\
              B\t<0>\t1\n\
@@ -698,6 +710,7 @@ mod tests {
         let early = build_values(&index, &car, &index.packs[0]);
         assert_eq!(early.len(), 1);
         assert_eq!(early[0].short_name, "SOC");
+        assert!(early[0].name.starts_with("State of charge ("));
         assert_eq!(early[0].key, OBDB_KEY_BASE);
         assert_eq!(early[0].address_bytes, None);
         assert_eq!(early[0].no_value, NoValue::default());
