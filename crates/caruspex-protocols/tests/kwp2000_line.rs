@@ -272,3 +272,23 @@ fn measuring_groups_take_no_longer_than_before() {
     // simulated clock rounds every byte up to a millisecond.
     assert!(took_ms <= 6 * 6 + 25 + 18 + 1, "{took_ms} ms");
 }
+
+#[test]
+fn an_answer_after_response_pending_is_waited_for() {
+    // 7F 14 78, then the positive answer two seconds later: ISO 14230 gives
+    // the unit up to 5 s after each 78. The tester gave up after 1.2 s and
+    // reported a clear that had worked as failed.
+    let _lang = german();
+    let _clock = VirtualClock::start();
+    let mut unit = mk60();
+    // Every message of the unit is two seconds after the one before, so
+    // the identification comes in one.
+    unit.more_messages.clear();
+    unit.pending_first = vec![service::CLEAR_DIAGNOSTIC_INFORMATION];
+    let mut line = connected(Wire::new(unit, 2000));
+    line.clear_faults().expect("cleared");
+    assert!(line.stream().unit.clear_was_called);
+    // The line is free for the next request.
+    sleep_ms(FTDI_LATENCY_MS);
+    assert_eq!(line.read_group(1).expect("group").len(), 4);
+}

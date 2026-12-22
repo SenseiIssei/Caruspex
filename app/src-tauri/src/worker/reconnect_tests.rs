@@ -70,6 +70,24 @@ impl Adapter {
     }
 }
 
+/// Connected and everything read: the last event of that is the end of
+/// "busy", after the supported PIDs.
+fn everything_read(sink: &Collect) -> bool {
+    let until = Instant::now() + PATIENCE;
+    while Instant::now() < until {
+        let done = {
+            let events = sink.0.lock().unwrap();
+            let after = events.iter().position(|(e, _)| e == "supported_pids");
+            after.is_some_and(|i| events[i..].iter().any(|(e, _)| e == "busy"))
+        };
+        if done {
+            return true;
+        }
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    false
+}
+
 fn worker_with_pauses(pauses: &[u64]) -> (Worker, Arc<Collect>) {
     let sink = Arc::new(Collect::default());
     let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
@@ -128,7 +146,7 @@ fn an_adapter_that_stays_away_is_given_up() {
     let (worker, sink) = worker_with_pauses(&[20, 40]);
     let handle = start(worker);
     handle.send(over_wifi(adapter.port));
-    assert!(wait_for(&sink, "supported_pids", 1, PATIENCE));
+    assert!(everything_read(&sink));
     sink.take();
     adapter.leaves();
     // The loss, and the end of the tries.
@@ -203,4 +221,27 @@ fn a_try_makes_room_for_a_connection_by_hand() {
     assert_eq!(Collect::named(&events, "connected")[0]["again"], false);
     assert!(Collect::named(&events, "failed").is_empty(), "{events:?}");
     assert!(handle.shutdown(Duration::from_secs(5)));
+}
+
+#[test]
+fn a_panic_in_a_try_leaves_nothing_of_it_behind() {
+    let (mut worker, sink) = worker_with_pauses(&[60_000]);
+    let ran = worker.guarded(|worker| {
+        // Where `reconnect_tick` stands while it opens the adapter.
+        worker.reconnect_timer.start();
+        *worker.trying.lock().unwrap() = true;
+        worker.coming_back = true;
+        worker.quiet = Some(None);
+        worker.prefer_protocol = "6".into();
+        panic!("a decoder bug on a malformed reply");
+    });
+    assert!(!ran);
+    assert!(!worker.reconnect_timer.active);
+    assert!(!*worker.trying.lock().unwrap());
+    assert!(!worker.coming_back && worker.prefer_protocol.is_empty());
+    sink.take();
+    // The next failure is told again, not swallowed.
+    worker.handle(over_wifi(1));
+    let events = sink.take();
+    assert_eq!(Collect::named(&events, "failed").len(), 1, "{events:?}");
 }

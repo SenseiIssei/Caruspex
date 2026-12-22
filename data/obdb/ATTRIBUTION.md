@@ -11,10 +11,12 @@ Changes made: `tools/gen_obdb.py` converted the signal sets as of 2026-12-10
 into packs of custom values for Caruspex. Every signal became a Torque
 equation that gives the same value as OBDb's own decoder; commands were split
 into packs by model year. Signals that cannot be expressed that way were left
-out (enumeration 1390, inexact 1, k-line 20, no model year or replaced 100, no value 2, session 5587, too long 26, unproven 22).
+out (enumeration 1390, inexact 1, k-line 20, no model year or replaced 101, no value 2, session 5587, too long 26, unproven 37).
 
 Some signals differ from OBDb on purpose, see tools/gen_obdb.py for the
-reasons. CORRECTIONS: changed: Dacia DACIA_OPEN_CIRCUIT_V, Hyundai-Kona-Electric KONAEV_TP_RL, Hyundai-Kona-Electric KONAEV_TP_RR, Hyundai-Kona-Electric KONAEV_TT_RL, Hyundai-Kona-Electric KONAEV_TT_RR, Jaguar-I-PACE IPACE_HVB_CURR, Kia-Niro-EV NIROEV_TP_RL, Kia-Niro-EV NIROEV_TP_RR, Kia-Niro-EV NIROEV_TT_RL, Kia-Niro-EV NIROEV_TT_RR, MG MG_FL_FACE_OUTLET_T, MG-ZS ZS_FL_FACE_OUTLET_T, MG-ZS ZS_PTC_T, Mitsubishi MITSUBISHI_CROSS_AC_VSS, Mitsubishi-Eclipse-Cross ECLIPSE_CROSS_AC_VSS, Mitsubishi-Montero-Sport MONTERO_AC_VSS, Mitsubishi-Outlander OUTLANDER_AC_VSS, Mitsubishi-Outlander-PHEV OPHEV_AC_VSS, Mitsubishi-Outlander-Sport OSPORT_AC_VSS, Mitsubishi-RVR RVR_AC_VSS, Mitsubishi-Triton TRITON_AC_VSS, Nissan-ARIYA ARIYA_CELL_NUMBER_78, Renault RENAULT_OPEN_CIRCUIT_V, Renault-Captur CAPTUR_OPEN_CIRCUIT_V, Renault-Clio CLIO_OPEN_CIRCUIT_V, Renault-R-5-E-Tech R5_OPEN_CIRCUIT_V, Renault-Symbioz SYMBIOZ_OPEN_CIRCUIT_V; left out: Dacia DACIA_AVG_V_CELLS, Dacia-Spring SPRING_AVG_V_CELLS, Jaguar-E-PACE EPACE_HVB_CURR, Jaguar-F-PACE FPACE_HVB_CURR, Land-Rover-Defender DEFENDER_HVB_CURR, Land-Rover-Discovery DISCO_HVB_CURR, Land-Rover-Range-Rover-Evoque EVOQUE_HVB_CURR, Land-Rover-Range-Rover-Velar VELAR_HVB_CURR, MG MG_HVBAT_CHARGING_V2, MG MG_IS_CHARGING, MG MG_IS_DCFC, MG-EHS EHS_HVBAT_CHARGING, MG-HS HS_IS_CHARGING, MG-HS HS_IS_DCFC, MG-MG5 MG5_HVBAT_CMU01_MAXTEMP, MG-MG5 MG5_HVBAT_CMU01_MAXVOLT, MG-MG5 MG5_HVBAT_CMU01_MINTEMP, MG-MG5 MG5_HVBAT_CMU01_MINVOLT, MG-ZS-EV ZSEV_HVBAT_CHARGING, MG-ZS-EV ZSEV_IS_CHARGING, MG-ZS-EV ZSEV_IS_DCFC, Renault RENAULT_AVG_V_CELLS, Renault-Captur CAPTUR_AVG_V_CELLS, Renault-Clio CLIO_AVG_V_CELLS, Renault-R-5-E-Tech R5_AVG_V_CELLS, Renault-Scenic SCENIC_AVG_V_CELLS, Renault-Symbioz SYMBIOZ_AVG_V_CELLS. STANDARD_DIDS: where a signal set
+reasons. CORRECTIONS: changed: Dacia DACIA_OPEN_CIRCUIT_V, Hyundai-Kona-Electric KONAEV_TP_RL, Hyundai-Kona-Electric KONAEV_TP_RR, Hyundai-Kona-Electric KONAEV_TT_RL, Hyundai-Kona-Electric KONAEV_TT_RR, Jaguar-I-PACE IPACE_HVB_CURR, Kia-Niro-EV NIROEV_TP_RL, Kia-Niro-EV NIROEV_TP_RR, Kia-Niro-EV NIROEV_TT_RL, Kia-Niro-EV NIROEV_TT_RR, MG MG_FL_FACE_OUTLET_T, MG-ZS ZS_FL_FACE_OUTLET_T, MG-ZS ZS_PTC_T, Mitsubishi MITSUBISHI_CROSS_AC_VSS, Mitsubishi-Eclipse-Cross ECLIPSE_CROSS_AC_VSS, Mitsubishi-Montero-Sport MONTERO_AC_VSS, Mitsubishi-Outlander OUTLANDER_AC_VSS, Mitsubishi-Outlander-PHEV OPHEV_AC_VSS, Mitsubishi-Outlander-Sport OSPORT_AC_VSS, Mitsubishi-RVR RVR_AC_VSS, Mitsubishi-Triton TRITON_AC_VSS, Nissan-ARIYA ARIYA_CELL_NUMBER_78, Renault RENAULT_OPEN_CIRCUIT_V, Renault-Captur CAPTUR_OPEN_CIRCUIT_V, Renault-Clio CLIO_OPEN_CIRCUIT_V, Renault-R-5-E-Tech R5_OPEN_CIRCUIT_V, Renault-Symbioz SYMBIOZ_OPEN_CIRCUIT_V; left out: Dacia DACIA_AVG_V_CELLS, Dacia-Spring SPRING_AVG_V_CELLS, Jaguar-E-PACE EPACE_HVB_CURR, Jaguar-F-PACE FPACE_HVB_CURR, Land-Rover-Defender DEFENDER_HVB_CURR, Land-Rover-Discovery DISCO_HVB_CURR, Land-Rover-Range-Rover-Evoque EVOQUE_HVB_CURR, Land-Rover-Range-Rover-Velar VELAR_HVB_CURR, MG MG_HVBAT_CHARGING_V2, MG MG_IS_CHARGING, MG MG_IS_DCFC, MG-EHS EHS_HVBAT_CHARGING, MG-HS HS_IS_CHARGING, MG-HS HS_IS_DCFC, MG-MG5 MG5_HVBAT_CMU01_MAXTEMP, MG-MG5 MG5_HVBAT_CMU01_MAXVOLT, MG-MG5 MG5_HVBAT_CMU01_MINTEMP, MG-MG5 MG5_HVBAT_CMU01_MINVOLT, MG-ZS-EV ZSEV_HVBAT_CHARGING, MG-ZS-EV ZSEV_IS_CHARGING, MG-ZS-EV ZSEV_IS_DCFC, Renault RENAULT_AVG_V_CELLS, Renault-Captur CAPTUR_AVG_V_CELLS, Renault-Clio CLIO_AVG_V_CELLS, Renault-R-5-E-Tech R5_AVG_V_CELLS, Renault-Scenic SCENIC_AVG_V_CELLS, Renault-Symbioz SYMBIOZ_AVG_V_CELLS. FIELD_FIXES: at the units 6A2, 6A6, 6A8
+and 6B4 of the cars on the technology of Peugeot and Citroen, the scaling of 22 D402, 22 D440, 22 D496, 22 D49C, 22 D519, 22 D525, 22 D526, 22 D52F, 22 D530, 22 D544, 22 D54A, 22 D556, 22 D822, 22 D86F, 22 D870, 22 D880, 22 D8EF was
+corrected and that of 22 D509, 22 D545, 22 D54F left out. STANDARD_DIDS: where a signal set
 scales the identifiers 22 F42C, F45E, F423 or F40A otherwise than the
 standard OBD value they repeat, the standard scaling is taken. formula_min:
 where a signal names no lower bound, OBDb's decoder stops at 0; where the
@@ -26,11 +28,11 @@ in tools/gen_obdb.py) and only the commands and signals that the recorded
 answers of that model in its repository (tests/test_cases) confirm; such a
 line names the make repository and its commit after the model's own.
 
-Totals: 855 repositories read, 643 with values, 1280 packs,
-185719 signals imported, 7148 skipped. Of the imported signals
+Totals: 855 repositories read, 643 with values, 1255 packs,
+185703 signals imported, 7164 skipped. Of the imported signals
 2077 are engine values of Volkswagen group cars that OBDb reads in
 the extended diagnostic session (din 03); their commands carry that session.
-11213 are read with extended addressing (eax), 8635 carry the bound
+11213 are read with extended addressing (eax), 9631 carry the bound
 on which OBDb says there is no value (nullmin, nullmax).
 
 Repositories used, each at github.com/OBDb/<name>, with the commit read:

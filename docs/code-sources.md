@@ -24,6 +24,10 @@ Date of the last look: 2026-12-14. This page lists every source that was looked 
 | [etnga-obd](https://github.com/kezarjg/etnga-obd) | Documentation CC BY 4.0, scripts MIT | The control units of the Toyota bZ4X and Subaru Solterra | Control units (names and addresses as facts) |
 | [id3esp32obd2](https://github.com/codingABI/id3esp32obd2) | BSD-2-Clause | What a small display asks a VW ID.3 | Control units (two addresses) |
 | [model3dbc](https://github.com/joshwardell/model3dbc) | MIT | Tesla Model 3 and Y | Value pack |
+| [ev-obd-pids](https://github.com/Iternio-Planning-AB/ev-obd-pids) | Apache 2.0 | A Mazda 6e of 2026, measured by the author of the profile, and the Honda e:Ny1 | Value packs |
+| [GiuliaAndStelvioDPFMonitor](https://github.com/dixtone/GiuliaAndStelvioDPFMonitor) | MIT | Engine, tires and service of the Alfa Romeo Giulia and Stelvio | Two value packs |
+| [Esco EV OBD Scanner](https://github.com/EsaHub/EscoEvObdScanner) | Car files CC BY 4.0, program MIT | Battery, motor and charger of an Opel Mokka-e of 2023, measured by the author | Value pack |
+| [Audi e-tron GT OBD reference](https://github.com/anohman77-hub/etron-gt-obd-reference) | CC BY 4.0 | Battery and suspension of an Audi e-tron GT of 2022, measured by the author | Value pack |
 | A user's measurement on one car, [Caruspex issue 119](https://github.com/SenseiIssei/Caruspex/issues/119) | Facts measured by the reporter on their own car and given to the project in the issue | A BMW i4 G26 on 2026-12-13: values of the high voltage battery (E54D, E5C7, E545, E553, E554, DDC0, AC93, A860) and the odometer (2540 of the KOMBI), checked against what the car showed. Not confirmed on any other car. E5CE (not the state of charge the car shows) and E561 (scale unclear) are left out | Value pack bmw-gen5-i4 |
 
 ## Usable, not used yet
@@ -156,7 +160,7 @@ Material of the second round of the checks per make, each point read again again
 
 Generic codes: 31 that only OBDex gave before are now also named by a bulletin and count as confirmed (2,058 confirmed, 5,978 from one source). The list is in [uncertain.md](../data/dtc/uncertain.md).
 
-Control units: 411 addresses in 25 families, see [Control unit addresses](#control-unit-addresses). Value packs from `data/pids`: 13 (demo car, Hyundai Ioniq 28, Kona and Kia e-Niro, Nissan Leaf, Renault Zoe, Tesla Model 3 and Y; since 2026-12-11 also Jaguar I-PACE, MG4, MG5, two for the Maxus eDeliver 3, Mitsubishi i-MiEV with its twins, Subaru Solterra), see [Live values](#live-values).
+Control units: 411 addresses in 25 families, see [Control unit addresses](#control-unit-addresses). Value packs from `data/pids`: 22 (demo car, Hyundai Ioniq 28, Kona and Kia e-Niro, Nissan Leaf, Renault Zoe, Tesla Model 3 and Y; since 2026-12-11 also Jaguar I-PACE, MG4, MG5, two for the Maxus eDeliver 3, Mitsubishi i-MiEV with its twins, Subaru Solterra; since 2026-12-22 the Mazda 6e, Honda e:Ny1, Kia Soul EV, Fiat e-Doblò, Renault Kangoo Z.E., two for the Alfa Romeo Giulia and Stelvio, the e-CMP cars of Opel, Peugeot, Citroën and DS, the Audi e-tron GT), see [Live values](#live-values).
 
 Size of the first three imports: the command line program grows from 9.59 to 9.91 MB (9.80 MB without Porsche and Jaguar/Land Rover), its private memory in use stays at about 1 MB (demo car, `read`), because the tables are constant data that is only paged in when a code is looked up. The public site is 390 MB with the 31 new code pages per language; GitHub Pages allows 1 GB.
 

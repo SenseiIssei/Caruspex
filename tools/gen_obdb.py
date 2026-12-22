@@ -103,7 +103,9 @@ covers (its generations.yaml and the years of its test cases) are cut into
 ranges in which the same commands apply, and every range becomes a pack
 "obdb-<repo>-<from>-<to>" (x = open). Of commands with the same address and
 request that apply in the same year, the last one in the file wins, as in
-OBDb.
+OBDb. Three kinds of years are not taken over (repo_years): years before the
+OBD-II socket, recorded answers filed under a year before the model existed,
+and years to come.
 
 Matching: the OBDb make and model are mapped to the brand and model of the
 vehicle catalog (data/vehicles/): by name, by a search alias of the catalog,
@@ -449,6 +451,102 @@ def standard_did(request: str, fmt: dict):
     return STANDARD_DIDS.get((request.upper(), json.dumps(fmt, sort_keys=False)))
 
 
+# Fields of the control units of Peugeot, Citroen and DS (6A2, 6A6, 6A8, 6B4),
+# which Opel, Fiat and Jeep use too. OBDb copied the same lines into all of
+# these models, so they are named by header, request and fmt here and not one
+# by one. Proof are the answers OBDb recorded on a 208 of 2021, on an e-208 of
+# 2020 and 2022 and on a Mokka-e of 2023 (tests/test_cases), read at the
+# commits 3413cc2, ae65106 and 9bcbb1a. No car was at hand.
+_LITTLE = {"len": 16, "blsb": True}
+_ODO32 = {"len": 32, "max": 4294967295, "unit": "kilometers"}
+_ODO24 = {"len": 24, "max": 16777215, "unit": "kilometers"}
+_FIELD_FIXES: list[tuple[str, str, dict, dict | None, dict]] = [
+    # The particulate filter (6A8) sends the high byte first like every other
+    # unit. OBDb reads the low byte first there: 0DFC and 0E02 are 223.75 and
+    # 224.1 km since the last regeneration, not 4032 and 33 km.
+    ("6A8", "22D519", {**_LITTLE, "max": 4095, "div": 16, "unit": "kilometers"},
+     {"len": 16, "max": 4096, "div": 16, "unit": "kilometers"}, {}),
+    # 0B10, 0BA5: 177 and 186 km; the other way 257 and 2641 km.
+    ("6A8", "22D525", {**_LITTLE, "max": 4095, "div": 16, "unit": "kilometers"},
+     {"len": 16, "max": 4096, "div": 16, "unit": "kilometers"}, {}),
+    # 0016: 2.1 %, not 550 %.
+    ("6A8", "22D52F", {**_LITTLE, "max": 6399, "div": 10.24, "unit": "percent"},
+     {"len": 16, "max": 6400, "div": 10.24, "unit": "percent"}, {}),
+    # 493E: 300000 km to the exchange of the filter, not 255120.
+    ("6A8", "22D530", {**_LITTLE, "max": 524272, "min": -524288, "mul": 16, "sign": True, "unit": "kilometers"},
+     {"len": 16, "max": 524272, "min": -524288, "mul": 16, "sign": True, "unit": "kilometers"}, {}),
+    # 04DF, 04FB, 180B: 1.2, 1.2 and 6 g/l; the other way 56, 63 and 11 g/l.
+    ("6A8", "22D54A", {**_LITTLE, "max": 63.99, "div": 1024, "unit": "gramsPerLiter"},
+     {"len": 16, "max": 64, "div": 1024, "unit": "gramsPerLiter"}, {}),
+    # 0409 to 0678: 1033 to 1656, a charge pressure in mbar. The unit stays open.
+    ("6A8", "22D556", {**_LITTLE, "max": 65535, "unit": "unknown"},
+     {"len": 16, "max": 65535, "unit": "unknown"}, {}),
+    # The same byte order in three more fields without a recorded answer.
+    # Nothing shows which way is right there, so they are left out.
+    ("6A8", "22D509", {**_LITTLE, "max": 327, "min": -327, "div": 100.0000022352, "sign": True, "unit": "percent"},
+     None, {}),
+    ("6A8", "22D545", {**_LITTLE, "max": 3276, "min": -3276, "div": 10, "sign": True, "unit": "scalar"}, None, {}),
+    ("6A8", "22D54F", {**_LITTLE, "max": 327, "min": -327, "div": 100.0000022352, "sign": True, "unit": "percent"},
+     None, {}),
+    # The odometer. On the e-208 of 2020 the units 6A2, 6A6 and 6B4 say the
+    # same: 01526D (three bytes), 0001526D and 0549B400 / 1024 are 86637 km.
+    # Divided by 10 or by 1000 it is 8663.7 or 88716 km. The Mokka-e agrees.
+    ("6A2", "22D49C", _ODO32, {**_ODO24, "nullmax": 16777215}, {}),
+    ("6A2", "22D49C", _ODO24, {**_ODO24, "nullmax": 16777215}, {}),
+    ("6A6", "22D49C", {"len": 32, "max": 429496729, "div": 10, "unit": "kilometers"},
+     {**_ODO32, "nullmax": 4294967295}, {}),
+    # FFFFFFFF, recorded at 6A6 of the e-208 of 2022, is no value.
+    ("6A6", "22D49C", _ODO32, {**_ODO32, "nullmax": 4294967295}, {}),
+    ("6A8", "22D49C", _ODO32, {**_ODO32, "nullmax": 4294967295}, {}),
+    ("6B4", "22D49C", {"len": 32, "max": 4294967, "div": 1000, "unit": "kilometers"},
+     {"len": 32, "max": 4194303, "div": 1024, "nullmax": 4194303, "unit": "kilometers"}, {}),
+    ("6B4", "22D49C", {"len": 32, "max": 4194303, "div": 1024, "unit": "kilometers"},
+     {"len": 32, "max": 4194303, "div": 1024, "nullmax": 4194303, "unit": "kilometers"}, {}),
+    # Speed: 2A4B on the e-208 is 84.6 km/h by 128, and 1083 by 10.
+    ("6A2", "22D402", {"len": 16, "max": 1000, "div": 10, "unit": "kilometersPerHour"},
+     {"len": 16, "max": 511, "div": 128, "unit": "kilometersPerHour"}, {}),
+    # Desired torque: FEFF and FF34 stand next to the actual torque FEFD and
+    # FF39 (22 D8D0), which OBDb divides by 10.
+    ("6A2", "22D880", {"len": 16, "max": 327, "min": -327, "div": 100, "sign": True, "unit": "newtonMeters"},
+     {"len": 16, "max": 3276, "min": -3276, "div": 10, "sign": True, "unit": "newtonMeters"}, {}),
+    # Temperatures below 0. OBDb reads 22 D496 with a sign at 6A8; without
+    # one -5 C is 251 C in 22 D8EF.
+    ("6A2", "22D496", {"len": 16, "max": 32767, "div": 2, "unit": "celsius"},
+     {"len": 16, "max": 16383, "min": -16384, "div": 2, "sign": True, "unit": "celsius"}, {}),
+    ("6A2", "22D8EF", {"len": 8, "max": 255, "unit": "celsius"},
+     {"len": 8, "max": 127, "min": -128, "sign": True, "unit": "celsius"}, {}),
+    # 0F12 to 0FE3 are 3.86 to 4.07 V: the lowest and the highest cell, not
+    # "high voltage". 3881 is 14.47 V: the 12 V battery, no cell.
+    ("6B4", "22D86F", {"len": 16, "max": 65535, "unit": "millivolts"},
+     {"len": 16, "max": 65.53, "div": 1000, "unit": "volts"},
+     {"name": "Lowest cell voltage", "suggestedMetric": "lowestCellVoltage"}),
+    ("6B4", "22D870", {"len": 16, "max": 65535, "unit": "millivolts"},
+     {"len": 16, "max": 65.53, "div": 1000, "unit": "volts"},
+     {"name": "Highest cell voltage", "suggestedMetric": "highestCellVoltage"}),
+    ("6B4", "22D822", {"len": 16, "max": 65.53, "div": 1000, "unit": "volts"},
+     {"len": 16, "max": 65.53, "div": 1000, "unit": "volts"},
+     {"name": "12 V battery voltage", "suggestedMetric": "starterBatteryVoltage"}),
+]
+# Additive (22 D526, 013A to 0701: 2.5 to 14 g, not 2 to 502) and exhaust
+# pressure (22 D544, 03CE to 0400: 0.97 to 1.02 bar, not -0.77) come in two
+# spellings.
+for _unit in ("scalar", "gravity"):
+    _FIELD_FIXES.append(("6A8", "22D526", {**_LITTLE, "max": 511, "div": 128, "unit": _unit},
+                         {"len": 16, "max": 512, "div": 128, "unit": _unit}, {}))
+for _div in (1000, 999.9999525026):
+    _FIELD_FIXES.append(("6A8", "22D544",
+                         {**_LITTLE, "max": 32.76, "min": -32.76, "div": _div, "sign": True, "unit": "bars"},
+                         {"len": 16, "max": 32.76, "min": -32.76, "div": 1000, "sign": True, "unit": "bars"}, {}))
+# The list of the cells (22 D440) has room for 120. The cars have fewer, 108
+# on every recorded answer of the Mokka-e, and send 0 for the rest: no value.
+for _cell in range(120):
+    _at = {"bix": 16 * _cell} if _cell else {}
+    _FIELD_FIXES.append(("6B4", "22D440", {**_at, "len": 16, "max": 65.53, "div": 1000, "unit": "volts"},
+                         {**_at, "len": 16, "max": 65.53, "div": 1000, "nullmin": 0, "unit": "volts"}, {}))
+FIELD_FIXES = {(header, request, json.dumps(was, sort_keys=True)): (now, changes)
+               for header, request, was, now, changes in _FIELD_FIXES}
+
+
 # Models that take the make fallback, with the check that allows it.
 FALLBACK = {
     # The BYD set is merged from the Sealion 6 alone. On the recorded
@@ -576,6 +674,9 @@ EV_METRICS = {
     "tractionBatteryVoltage": ("Batt V", "volts"),
     "tractionBatteryCurrent": ("Batt A", "amps"),
     "starterBatteryVoltage": ("12V", "volts"),
+    # Not of OBDb, set by FIELD_FIXES.
+    "lowestCellVoltage": ("Cell V min", "volts"),
+    "highestCellVoltage": ("Cell V max", "volts"),
 }
 EV_PACK_METRICS = {"stateOfCharge", "stateOfHealth", "tractionBatteryVoltage",
                    "tractionBatteryCurrent", "tractionBatteryCapacity", "isCharging", "pluggedIn"}
@@ -1405,15 +1506,38 @@ def command_key(cmd: dict) -> tuple:
 # were GM cars). Their recorded answers before 2020 are standard values at
 # 7E0 only, of the GM cars. Without this the packs would be offered for a
 # Corsa D or a Mokka X.
-FIRST_YEAR = {"VauxhallOpel-Corsa-e": 2020, "VauxhallOpel-Mokka": 2020}
+#
+# The Acura ZDX has one recorded car, an electric one of 2024; its values are
+# those of the battery. generations.yaml lists only the petrol car of 2010.
+FIRST_YEAR = {"VauxhallOpel-Corsa-e": 2020, "VauxhallOpel-Mokka": 2020, "Acura-ZDX": 2024}
+
+# The OBD-II socket is required in the USA from model year 1996 on. OBDb lists
+# all generations of a model, the Fiat 500 from 1957 on.
+SOCKET_YEAR = 1996
+# The newest model year on sale. Filters of OBDb name later years ("from 2028")
+# to say "not checked yet", and one is a typing error (20232, Lexus RX).
+LAST_YEAR = 2027
+
+
+def repo_years(repo: dict) -> dict:
+    """The repository with the years that can be true."""
+    first = max(SOCKET_YEAR, FIRST_YEAR.get(repo["name"], 0))
+    gens = repo["generations"]
+    # An answer from more than one year before the first generation is filed
+    # under a wrong year or comes from another car: a Mustang Mach-E of 2007.
+    # One year is left for cars that came earlier in another country.
+    known = min((a for a, _ in gens if a), default=0) - 1
+    if repo["name"] in FIRST_YEAR:
+        known = first
+    return {**repo,
+            "test_years": [y for y in repo["test_years"] if max(first, known) <= y <= LAST_YEAR],
+            "generations": [(max(a, first) if a else a, b) for a, b in gens
+                            if b is None or b >= first]}
 
 
 def year_segments(repo: dict) -> tuple[list[tuple[int, int, tuple]], set]:
     """[(from, to, commands)], 0 = open end; commands are (path, index) in file order."""
-    first = FIRST_YEAR.get(repo["name"])
-    if first:
-        repo = {**repo, "test_years": [y for y in repo["test_years"] if y >= first],
-                "generations": [(a, b) for a, b in repo["generations"] if b is None or b >= first]}
+    repo = repo_years(repo)
     sets = repo["sets"]
     default = "signalsets/v3/default.json"
     special = {p: signalset_years(p) for p in sets if p != default}
@@ -1436,7 +1560,7 @@ def year_segments(repo: dict) -> tuple[list[tuple[int, int, tuple]], set]:
     else:
         lo = hi = 0
         open_low = True
-    top = max([hi] + [b + 1 for b in bounds]) if open_high else hi
+    top = min(max([hi] + [b + 1 for b in bounds]), LAST_YEAR) if open_high else hi
 
     def commands_for(year: int) -> tuple:
         path = default if default in sets else sorted(sets)[0]
@@ -1498,6 +1622,7 @@ def convert(stats: collections.Counter, unmatched: list, check: bool = True,
     catalog = load_catalog()
     aliases = load_aliases()
     makes = {entry["name"].lower(): entry["name"] for entry in repos if is_make_repo(entry["name"])}
+    seen_fixes: set[tuple[str, str, str]] = set()
     lines: list[str] = []
     for entry in repos:
         name = entry["name"]
@@ -1556,6 +1681,15 @@ def convert(stats: collections.Counter, unmatched: list, check: bool = True,
                         signal = {**signal, "fmt": fix["now"]}
                         if "name" in fix:
                             signal["name"] = fix["name"]
+                        stats["corrected"] += 1
+                    field = (address[1], address[0], json.dumps(signal.get("fmt", {}), sort_keys=True))
+                    if field in FIELD_FIXES:
+                        now, changes = FIELD_FIXES[field]
+                        seen_fixes.add(field)
+                        if now is None:
+                            stats["skip: unproven"] += 1
+                            continue
+                        signal = {**signal, **changes, "fmt": now}
                         stats["corrected"] += 1
                     standard = standard_did(address[0], signal.get("fmt", {}))
                     if standard:
@@ -1616,7 +1750,8 @@ def convert(stats: collections.Counter, unmatched: list, check: bool = True,
             raise SystemExit(f"error: too many packs for the flags: {name}")
         # A pack without any recorded answer of a car in its years is shown
         # as unconfirmed.
-        unrecorded = [not any((a == 0 or y >= a) and (b == 0 or y <= b) for y in repo["test_years"])
+        test_years = repo_years(repo)["test_years"]
+        unrecorded = [not any((a == 0 or y >= a) and (b == 0 or y <= b) for y in test_years)
                       for a, b, _ in packs]
         stats["packs without a recorded answer"] += sum(unrecorded)
         flags = (1 if ev else 0) | sum(1 << (i + 1) for i, u in enumerate(unrecorded) if u)
@@ -1643,6 +1778,9 @@ def convert(stats: collections.Counter, unmatched: list, check: bool = True,
                 if v["nullmin"] or v["nullmax"]:
                     cells += [v["nullmin"], v["nullmax"]]
                 lines.append(tsv(*cells))
+    stale = sorted(set(FIELD_FIXES) - seen_fixes)
+    if stale:
+        raise SystemExit(f"error: {len(stale)} entries of FIELD_FIXES match nothing in OBDb any more: {stale[:3]}")
     return lines
 
 
@@ -1794,7 +1932,7 @@ def do_convert() -> int:
           f"{stats['signals']} signals: {stats['imported']} imported, {skipped} skipped")
     for key in sorted(k for k in stats if k.startswith("skip: ")):
         print(f"  {key[6:]}: {stats[key]}")
-    print(f"{stats['corrected']} signals differ from OBDb on purpose (CORRECTIONS, STANDARD_DIDS)")
+    print(f"{stats['corrected']} signals differ from OBDb on purpose (CORRECTIONS, FIELD_FIXES, STANDARD_DIDS)")
     print(f"{stats['in the extended session']} imported signals are read in the extended session, "
           f"{stats['with extended addressing']} with extended addressing, "
           f"{stats['with a null bound']} can say \"no value\"")
@@ -1803,6 +1941,10 @@ def do_convert() -> int:
     repos = [line.split("\t")[1] for line in lines if line.startswith("R\t")]
     write_attribution(repos, sources, stats, vehicles, skipped)
     return 0
+
+
+FIXED_FIELDS = ", ".join(sorted({f"22 {request[2:]}" for (_, request, _), (now, _) in FIELD_FIXES.items() if now}))
+DROPPED_FIELDS = ", ".join(sorted({f"22 {request[2:]}" for (_, request, _), (now, _) in FIELD_FIXES.items() if not now}))
 
 
 def corrections_text() -> str:
@@ -1832,7 +1974,9 @@ into packs by model year. Signals that cannot be expressed that way were left
 out ({reasons}).
 
 Some signals differ from OBDb on purpose, see tools/gen_obdb.py for the
-reasons. CORRECTIONS: {corrections_text()}. STANDARD_DIDS: where a signal set
+reasons. CORRECTIONS: {corrections_text()}. FIELD_FIXES: at the units 6A2, 6A6, 6A8
+and 6B4 of the cars on the technology of Peugeot and Citroen, the scaling of {FIXED_FIELDS} was
+corrected and that of {DROPPED_FIELDS} left out. STANDARD_DIDS: where a signal set
 scales the identifiers 22 F42C, F45E, F423 or F40A otherwise than the
 standard OBD value they repeat, the standard scaling is taken. formula_min:
 where a signal names no lower bound, OBDb's decoder stops at 0; where the

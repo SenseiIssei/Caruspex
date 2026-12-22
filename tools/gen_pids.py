@@ -42,6 +42,12 @@ byte of the answer (A) for the first number:
     # No value: 0 65.535
     Cell voltage {n},Cell {n},2102,INT16([0]:[1])/1000,...
 
+Where each value has an identifier of its own, the request counts up instead
+(22F29F, 22F2A0, ...) and the equation is a plain one:
+
+    # Repeat: 1-81 next request
+    Cell voltage {n},Cell {n},22F29F,INT16(A:B)/1000,...
+
 "No value" stands above a value whose control unit answers with a fixed
 number when it has nothing to say: results up to the first number, or from the
 second one on, are never shown ("-" for none).
@@ -105,7 +111,7 @@ LICENCES = ("MIT", "CC BY-SA 4.0")
 FORBIDDEN = ("canze", "evnotify", "jejusoul", "python-obd", "ddt4all", "pyren", "torque pid sheet",
              "battery-emulator", "battery emulator")
 MATCH = re.compile(r"^([^|]+)\|([^|]+)\|(\d{4})-(\d{4})$")
-REPEAT = re.compile(r"^repeat: (\d+)-(\d+) step (\d+)$", re.IGNORECASE)
+REPEAT = re.compile(r"^repeat: (\d+)-(\d+) (?:step (\d+)|next request)$", re.IGNORECASE)
 NO_VALUE = re.compile(r"^no value: (-|-?[0-9.]+) (-|-?[0-9.]+)$", re.IGNORECASE)
 DEMO = "caruspex-demo"
 
@@ -123,9 +129,17 @@ def check_text(text: str, where: str) -> None:
             raise DataError(f"{where}: no long dashes in user-visible text")
 
 
+def check_bytes(equation: str) -> None:
+    """INT24 takes three bytes, INT24(A:B:C); A:C is no range."""
+    for size, inner in re.findall(r"INT(16|24|32)\(([^()]*)\)", equation):
+        if inner.count(":") + 1 != int(size) // 8:
+            raise DataError(f"Equation '{equation}': INT{size} needs {int(size) // 8} bytes, "
+                            "each one named")
+
+
 MONITOR = re.compile(r"^CAN[0-9A-F]{3}$")
 DBC = re.compile(r"^DBC:\d+\|\d+@[01][+-]\(-?[0-9.]+(e-?\d+)?,-?[0-9.]+(e-?\d+)?\)"
-                 r"( ?m\d+@\d+\|\d+(@[01])?)?$", re.IGNORECASE)
+                 r"( ?m\d+(-\d+)?@\d+\|\d+(@[01])?){0,2}$", re.IGNORECASE)
 
 
 def parse_request(text: str) -> str:
@@ -172,6 +186,7 @@ def repeat(row: dict) -> str:
     if not row["repeat"]:
         return "ONCE"
     first, last, step = row["repeat"]
+    # Step 0 with more than one value: the request counts up.
     return f"Repeat {{ first: {first}, count: {last - first + 1}, step: {step} }}"
 
 
@@ -264,9 +279,10 @@ def load_pack(path: str) -> dict:
                 source = line[1:].strip()[len("source:"):].strip()
             elif line[1:].strip().lower().startswith("repeat:"):
                 m = REPEAT.match(line[1:].strip())
-                if not m or int(m.group(2)) <= int(m.group(1)) or int(m.group(3)) < 1:
-                    raise DataError(f"{name}:{lineno}: repeat must be like 'Repeat: 1-88 step 2'")
-                repeated = tuple(map(int, m.groups()))
+                if not m or int(m.group(2)) <= int(m.group(1)) or m.group(3) == "0":
+                    raise DataError(f"{name}:{lineno}: repeat must be like 'Repeat: 1-88 step 2' "
+                                    "or 'Repeat: 1-81 next request'")
+                repeated = int(m.group(1)), int(m.group(2)), int(m.group(3) or 0)
             elif line[1:].strip().lower().startswith("no value:"):
                 m = NO_VALUE.match(line[1:].strip())
                 if not m:
@@ -286,6 +302,7 @@ def load_pack(path: str) -> dict:
         try:
             if not source:
                 raise DataError("no '# Source:' line above this value")
+            check_bytes(r["Equation"])
             for col in ("Name", "ShortName", "Name DE", "ShortName DE", "Equation"):
                 if not r[col]:
                     raise DataError(f"{col} is empty")
@@ -307,14 +324,22 @@ def load_pack(path: str) -> dict:
             if header == "7DF" and not re.match(r"^7E[89A-F]$", response):
                 raise DataError("7DF is the broadcast address; leave Header empty, or name the one "
                                 "unit whose answer is meant (7E8 to 7EF) in Response")
-            for text, mark in ((r["Name"], "{n}"), (r["Name DE"], "{n}"), (r["Equation"], "[")):
-                if (mark in text) != bool(repeated):
+            for text, mark, wanted in ((r["Name"], "{n}", bool(repeated)),
+                                       (r["Name DE"], "{n}", bool(repeated)),
+                                       (r["Equation"], "[", bool(repeated and repeated[2]))):
+                if (mark in text) != wanted:
                     raise DataError("'{n}' in the names and '[0]' in the equation belong to a "
                                     "'# Repeat:' line above the value")
+            if repeated and not repeated[2]:
+                request = parse_request(r["ModeAndPID"])
+                if not re.match(r"^22[0-9A-F]{4}$", request):
+                    raise DataError("only a request of service 22 with one identifier counts up")
+                if int(request[2:], 16) + repeated[1] - repeated[0] > 0xFFFF:
+                    raise DataError("the identifiers go beyond FFFF")
             if MONITOR.match(r["ModeAndPID"].upper()):
                 if header or response:
                     raise DataError("a broadcast value (CANxxx) has no Header or Response")
-                if not DBC.match(r["Equation"]):
+                if not all(DBC.match(part.strip()) for part in r["Equation"].split(";")):
                     raise DataError(f"Equation '{r['Equation']}' is not a DBC signal like DBC:0|16@1+(0.01,0)")
             rows.append({
                 "en": r["Name"], "short_en": r["ShortName"], "de": r["Name DE"],

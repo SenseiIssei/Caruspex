@@ -28,6 +28,7 @@ Der Name kommt vom Haruspex, dem antiken Deuter, der aus den Innereien las. Hier
 - Zu jeder Generation: welcher Diagnosestecker, wo er sitzt, welches Protokoll, und ob OBD-II, KKL oder nur die Herstellerdiagnose geht
 - VIN-Prüfer für jede Fahrgestellnummer: Hersteller, Land, Modelljahr, Prüfziffer, Modellcode
 - Garage: jedes Auto wird an seiner VIN wiedererkannt, mit Verlauf aller Prüfungen und Kilometerstände
+- Suchläufe aller Steuergeräte je Auto gemerkt, mit Vergleich zweier Suchläufe: neue und verschwundene Fehlercodes, andere Software, anderes Steuergerät
 ![Fahrzeuge](docs/de/screenshot-vehicles.png)
 
 **Gesundheitscheck mit einem Knopf**
@@ -262,6 +263,7 @@ Das Konsolenwerkzeug spricht Englisch. Verbunden wird mit `--demo` (das eingebau
 | `probe` | Adaptertest: was der ELM327 wirklich ist, welche Befehle er kennt, Antwortzeiten |
 | `uds` | UDS über CAN: Kennung und Fehlerspeicher jedes Steuergeräts (`--ids A,B,...` für eigene Adressen) |
 | `custom` | Hersteller- und eigene Werte aus einem eingebauten Paket (`--pack NAME`) oder einer Torque-CSV (`--csv DATEI`), einmal |
+| `log` | Live-Werte als CSV, Zeile für Zeile in eine Datei oder an die Standardausgabe (`--pids 0C,0D`, `--every MS`, `--seconds N`), mit gleich wenig Speicher nach einer Minute wie nach einem Tag |
 | `live`, `info`, `clear`, `ecus`, `ports`, `kklcheck` | Live-Werte, VIN und erster Freeze Frame, Löschen, alles je Steuergerät, serielle Ports, Selbsttest des KKL-Kabels |
 | `enet`, `interfaces` | Sucht BMW, Mini und DoIP-Autos im Netzwerk; listet die CAN-Schnittstellen dieses Rechners (J2534-Treiber, SocketCAN) |
 | `version`, `help` | Version des Programms, die vollständige Liste der Befehle und Optionen |
