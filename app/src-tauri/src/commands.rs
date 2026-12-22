@@ -1195,6 +1195,11 @@ pub fn start_basic_setting(state: State<'_, AppState>, group: i32) {
 }
 
 #[tauri::command]
+pub fn watch_measuring_group(state: State<'_, AppState>, group: i32) {
+    job(&state, Job::WatchGroup(group));
+}
+
+#[tauri::command]
 pub fn stop_basic_setting(state: State<'_, AppState>) {
     job(&state, Job::StopBasicSetting);
 }

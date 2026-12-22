@@ -1006,6 +1006,7 @@ const kkl = {
   address: 0,
   kwp2000: false,
   group: 0,
+  watch: false,
   tick: 0,
   timer: 0 as ReturnType<typeof setInterval> | 0,
   actuator: -1,
@@ -1198,20 +1199,26 @@ function basicSettingTick(): void {
     emit("kkl_message", { message: result, isError: true });
     return;
   }
-  emit("basic_setting_values", { values: toRows(result) });
+  emit("basic_setting_values", { values: toRows(result), watch: kkl.watch });
 }
 
-function startBasicSetting(group: number): void {
+function startBasicSetting(group: number, watch = false): void {
   if (!kkl.open) {
     emit("kkl_message", { message: t(W, "Erst das KKL-Kabel verbinden."), isError: true });
     return;
   }
   kkl.group = group;
+  kkl.watch = watch;
   kkl.tick = 0;
   if (kkl.timer) clearInterval(kkl.timer);
   // The control unit drops out of basic settings after about a second
   // without a request; the Worker asks much more often.
   kkl.timer = setInterval(basicSettingTick, Math.max(100, settings().basicSettingIntervalMs));
+  if (watch) {
+    const text = L("Messwertblock %1 wird gelesen, am Auto wird nichts verändert.", "Reading measuring block %1, nothing on the car is changed.");
+    emit("kkl_message", { message: text.replace("%1", String(group)), isError: false });
+    return;
+  }
   emit("kkl_message", { message: t(W, "Grundeinstellung im Messwertblock %1 läuft. Gaspedal nicht antippen.", group), isError: false });
   log(t(W, "Grundeinstellung Block %1 gestartet", group));
 }
@@ -1542,6 +1549,7 @@ export const workshopHandlers: PartialHandlers = {
   },
   close_kkl: () => closeKkl(),
   start_basic_setting: ({ group }) => startBasicSetting(group),
+  watch_measuring_group: ({ group }) => startBasicSetting(group, true),
   stop_basic_setting: () => stopBasicSetting(),
   set_basic_setting_session: ({ mode }) => {
     kkl.session = mode;

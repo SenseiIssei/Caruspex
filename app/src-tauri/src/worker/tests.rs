@@ -1808,3 +1808,77 @@ fn a_panic_in_a_scan_still_ends_the_scan() {
         false
     );
 }
+
+/// Counts which of the two ways a measuring block is asked for.
+struct GroupUnit(Arc<Mutex<Vec<(&'static str, u8)>>>);
+
+impl caruspex_protocols::VagDiagnosis for GroupUnit {
+    fn connect(&mut self, _: caruspex_protocols::Ecu) -> Result<(), String> {
+        Ok(())
+    }
+    fn disconnect(&mut self) {}
+    fn connected(&self) -> bool {
+        true
+    }
+    fn protocol(&self) -> caruspex_protocols::KLineProtocol {
+        caruspex_protocols::KLineProtocol::Kwp1281
+    }
+    fn protocol_name(&self) -> &'static str {
+        "KWP1281"
+    }
+    fn identification(&self) -> Vec<String> {
+        Vec::new()
+    }
+    fn read_faults(&mut self) -> Result<Vec<caruspex_protocols::Kwp1281Fault>, String> {
+        Ok(Vec::new())
+    }
+    fn clear_faults(&mut self) -> Result<(), String> {
+        Ok(())
+    }
+    fn read_group(&mut self, group: u8) -> Result<Vec<caruspex_protocols::MeasuringValue>, String> {
+        self.0.lock().unwrap().push(("read", group));
+        Ok(Vec::new())
+    }
+    fn basic_setting(
+        &mut self,
+        group: u8,
+    ) -> Result<Vec<caruspex_protocols::MeasuringValue>, String> {
+        self.0.lock().unwrap().push(("basic", group));
+        Ok(Vec::new())
+    }
+    fn keep_alive(&mut self) -> Result<(), String> {
+        Ok(())
+    }
+    fn read_adaptation(
+        &mut self,
+        _: u8,
+    ) -> Result<(i32, Vec<caruspex_protocols::MeasuringValue>), String> {
+        Err("no".into())
+    }
+    fn actuator_test(&mut self) -> Result<String, String> {
+        Err("no".into())
+    }
+    fn set_basic_setting_session(&mut self, _: u8) {}
+}
+
+#[test]
+fn watching_a_measuring_block_never_starts_basic_settings() {
+    let (mut worker, sink) = demo_worker();
+    sink.take();
+    let asked = Arc::new(Mutex::new(Vec::new()));
+    worker.kwp = Some(Box::new(GroupUnit(asked.clone())));
+    worker.handle(Job::WatchGroup(115));
+    worker.basic_setting_tick();
+    assert_eq!(*asked.lock().unwrap(), [("read", 115)]);
+    let events = sink.take();
+    assert_eq!(
+        Collect::named(&events, "basic_setting_values")[0]["watch"],
+        true
+    );
+    worker.handle(Job::StopBasicSetting);
+    assert!(!worker.basic_setting_timer.active);
+
+    worker.handle(Job::StartBasicSetting(60));
+    worker.basic_setting_tick();
+    assert_eq!(asked.lock().unwrap().last(), Some(&("basic", 60)));
+}

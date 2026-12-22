@@ -212,6 +212,36 @@ impl Worker {
         }
     }
 
+    /// Shows the values of a measuring block again and again. Only reads: it
+    /// never starts the basic settings of the block.
+    pub(super) fn watch_group(&mut self, group: i32) {
+        if !self.kkl_connected() {
+            self.kkl_message(
+                w(
+                    "Erst das KKL-Kabel verbinden.",
+                    "Connect the KKL cable first.",
+                ),
+                true,
+            );
+            return;
+        }
+        self.basic_setting_group = group;
+        self.basic_setting_watch = true;
+        self.basic_setting_timer
+            .set_interval(self.settings.basic_setting_interval_ms.max(0) as u64);
+        self.basic_setting_timer.start();
+        self.kkl_message(
+            args(
+                &w(
+                    "Messwertblock %1 wird gelesen, am Auto wird nichts verändert.",
+                    "Reading measuring block %1, nothing on the car is changed.",
+                ),
+                &[&group],
+            ),
+            false,
+        );
+    }
+
     pub(super) fn start_basic_setting(&mut self, group: i32) {
         if !self.kkl_connected() {
             self.kkl_message(
@@ -224,6 +254,7 @@ impl Worker {
             return;
         }
         self.basic_setting_group = group;
+        self.basic_setting_watch = false;
         // The control unit drops out of basic settings if nothing arrives for
         // about a second. We ask considerably more often.
         self.basic_setting_timer
@@ -251,6 +282,10 @@ impl Worker {
     pub(super) fn stop_basic_setting(&mut self) {
         if self.basic_setting_timer.active {
             self.basic_setting_timer.stop();
+            if self.basic_setting_watch {
+                self.kkl_message(String::new(), false);
+                return;
+            }
             self.kkl_message(
                 w("Grundeinstellung beendet.", "Basic settings finished."),
                 false,
@@ -265,11 +300,21 @@ impl Worker {
             return;
         }
         let group = self.basic_setting_group.clamp(0, 255) as u8;
-        let result = self.kwp.as_mut().map(|k| k.basic_setting(group));
+        let watch = self.basic_setting_watch;
+        let result = self.kwp.as_mut().map(|k| {
+            if watch {
+                k.read_group(group)
+            } else {
+                k.basic_setting(group)
+            }
+        });
         match result {
             Some(Ok(measured)) => {
                 let rows = measured_rows(&measured);
-                self.emit("basic_setting_values", json!({ "values": rows }));
+                self.emit(
+                    "basic_setting_values",
+                    json!({ "values": rows, "watch": watch }),
+                );
             }
             Some(Err(error)) => {
                 self.stop_basic_setting();

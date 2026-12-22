@@ -261,6 +261,18 @@ fn output_test_names_the_active_component() {
 }
 
 #[test]
+fn output_test_without_a_data_byte_is_the_second_try() {
+    let _lang = german();
+    let mut ecu = FakeEcu::default();
+    ecu.actuator_name = "Tankentlueftungsventil N80".into();
+    ecu.actuator_test_data = Vec::new();
+    let mut protocol = connected(ecu);
+    let actuator = protocol.actuator_test().expect("actuator");
+    assert_eq!(actuator, "Tankentlueftungsventil N80");
+    assert_eq!(protocol.stream().actuator_test_count, 2);
+}
+
+#[test]
 fn vag_fault_numbers_get_plain_text() {
     let _lang = german();
     let mut ecu = FakeEcu::default();

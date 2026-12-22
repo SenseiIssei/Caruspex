@@ -752,14 +752,20 @@ impl<S: ByteStream> Kwp1281<S> {
     }
 
     /// Output test: the control unit cycles through its actuators one by one
-    /// and reports the one that is currently active.
+    /// and reports the one that is currently active. The request carries a
+    /// data byte 00: an engine unit of an Audi A6 C5 (4B0906018CG) answers
+    /// it, but not the bare title (issue 69). A unit that refuses it is asked
+    /// without the byte.
     pub fn actuator_test(&mut self) -> Result<String, String> {
         if !self.connected {
             return Err(not_connected());
         }
-        self.send_block(block::ACTUATOR_TEST, &[])?;
-
-        let (title, payload) = self.receive_block()?;
+        self.send_block(block::ACTUATOR_TEST, &[0x00])?;
+        let (mut title, mut payload) = self.receive_block()?;
+        if title == block::NOT_SUPPORTED {
+            self.send_block(block::ACTUATOR_TEST, &[])?;
+            (title, payload) = self.receive_block()?;
+        }
 
         if title == block::NOT_SUPPORTED {
             return Err(l(
