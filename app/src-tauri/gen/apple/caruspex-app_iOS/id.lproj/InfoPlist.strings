@@ -1,0 +1,2 @@
+"NSBluetoothAlwaysUsageDescription" = "Caruspex berbicara dengan adaptor Bluetooth LE di soket diagnosis mobil. Aplikasi hanya terhubung ke adaptor yang Anda pilih.";
+"NSLocalNetworkUsageDescription" = "Caruspex berbicara dengan adaptor Wi-Fi di soket diagnosis mobil. Tidak ada yang dikirim ke internet.";

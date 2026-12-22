@@ -37,6 +37,19 @@ Not possible, because iOS gives apps no access to them:
   the app. It runs for changes to the Rust side only and is not a required
   check.
 
+- `app/src-tauri/gen/apple` is the Xcode project. Change `project.yml`, never
+  the `.xcodeproj` by hand, and run `xcodegen generate` in that folder on a
+  Mac afterwards.
+- Xcode links a static library, which `crate-type` in `app/src-tauri/Cargo.toml`
+  leaves out: every desktop build would write one for nothing. The workflow
+  puts it in before it builds. On your own Mac do the same and do not commit it:
+  `crate-type = ["staticlib", "rlib"]`, then `npx tauri ios dev` in `app`.
+- The workflow builds the app for the simulator, starts it there and prints
+  what memory and CPU time it needs while nothing happens.
+- The questions for Bluetooth and the local network come in 18 languages from
+  `caruspex-app_iOS/*.lproj/InfoPlist.strings`. `PrivacyInfo.xcprivacy` says
+  that the app collects nothing.
+
 ## Test sheet: iPhone and adapter in five minutes
 
 Needed: the car, a Bluetooth LE or Wi-Fi adapter, the iPhone. Park, switch the

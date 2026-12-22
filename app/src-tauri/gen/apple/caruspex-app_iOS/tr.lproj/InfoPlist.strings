@@ -1,0 +1,2 @@
+"NSBluetoothAlwaysUsageDescription" = "Caruspex, otomobilin arıza tespit soketindeki Bluetooth LE adaptörleriyle konuşur. Yalnızca seçtiğiniz adaptöre bağlanır.";
+"NSLocalNetworkUsageDescription" = "Caruspex, otomobilin arıza tespit soketindeki Wi-Fi adaptörleriyle konuşur. İnternete hiçbir şey göndermez.";

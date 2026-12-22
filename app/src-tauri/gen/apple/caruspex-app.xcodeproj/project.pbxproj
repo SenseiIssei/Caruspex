@@ -1,0 +1,538 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		1107625A834E4746B494A3FB /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F6B63E3C47B606DC6074B5EA /* Assets.xcassets */; };
+		11ACAEE2E68C2D49C22F97BE /* libapp.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 0EFF2083BCDEF84E940B07BA /* libapp.a */; };
+		1738BA8AF17AB1CA7AAD2348 /* Security.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 76B9F9E8498A1A39438C3FB5 /* Security.framework */; };
+		20F6474948C7B63D3D9274A1 /* QuartzCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 23B009F8D2E85CAEFA518FCD /* QuartzCore.framework */; };
+		436CC5DCA65C8335DDD39C7B /* UIKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 702F71716BDBC9B19019C4D9 /* UIKit.framework */; };
+		441F9171C9F9FCBE53DDF7BE /* CoreGraphics.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 344372584DF302D56A11D97B /* CoreGraphics.framework */; };
+		48339A93B556373A36E98098 /* main.mm in Sources */ = {isa = PBXBuildFile; fileRef = 10605F99A3F20A25AF4EA2FB /* main.mm */; };
+		56106BEAFAC41C217ED61D15 /* MetalKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D786C2630DDF976FA0FD3B61 /* MetalKit.framework */; };
+		8085144396BB584C44B887DC /* assets in Resources */ = {isa = PBXBuildFile; fileRef = 90CB39D0CB0FDC2F4A500EEB /* assets */; };
+		A54126C773E26C0E53692A85 /* Metal.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 161D869B64A1223A7AB2E368 /* Metal.framework */; };
+		ECB616398C3D7E781DA77543 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 378259254597C3A54D82DF2F /* LaunchScreen.storyboard */; };
+		FED3A76D14357E969C19B7A6 /* WebKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 15C2845CFF602B35B8215328 /* WebKit.framework */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		065D2BDB2CFC7E1C2FF1205E /* caruspex-app_iOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "caruspex-app_iOS.entitlements"; sourceTree = "<group>"; };
+		0EFF2083BCDEF84E940B07BA /* libapp.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; path = libapp.a; sourceTree = "<group>"; };
+		0F0EB41B29BB40067A63F9B3 /* connect.rs */ = {isa = PBXFileReference; path = connect.rs; sourceTree = "<group>"; };
+		10605F99A3F20A25AF4EA2FB /* main.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = main.mm; sourceTree = "<group>"; };
+		129B0AE7A0847089DBAA854A /* lib.rs */ = {isa = PBXFileReference; path = lib.rs; sourceTree = "<group>"; };
+		15C2845CFF602B35B8215328 /* WebKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WebKit.framework; path = System/Library/Frameworks/WebKit.framework; sourceTree = SDKROOT; };
+		161D869B64A1223A7AB2E368 /* Metal.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Metal.framework; path = System/Library/Frameworks/Metal.framework; sourceTree = SDKROOT; };
+		17F24CCC014BB35F1FCDDC7A /* bindings.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = bindings.h; sourceTree = "<group>"; };
+		1D000CE559FD51E6D55D2925 /* settings.rs */ = {isa = PBXFileReference; path = settings.rs; sourceTree = "<group>"; };
+		1E7F8C19C8C89841ED6EA64E /* rows.rs */ = {isa = PBXFileReference; path = rows.rs; sourceTree = "<group>"; };
+		23667BEC08D010410FC447D3 /* adapter.rs */ = {isa = PBXFileReference; path = adapter.rs; sourceTree = "<group>"; };
+		23B009F8D2E85CAEFA518FCD /* QuartzCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = QuartzCore.framework; path = System/Library/Frameworks/QuartzCore.framework; sourceTree = SDKROOT; };
+		267A08BE11752C72EF414289 /* faults.rs */ = {isa = PBXFileReference; path = faults.rs; sourceTree = "<group>"; };
+		344372584DF302D56A11D97B /* CoreGraphics.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreGraphics.framework; path = System/Library/Frameworks/CoreGraphics.framework; sourceTree = SDKROOT; };
+		378259254597C3A54D82DF2F /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
+		382E5EF5A47942D1AF61D86F /* cli.rs */ = {isa = PBXFileReference; path = cli.rs; sourceTree = "<group>"; };
+		3B50AD7EFBAEC36F0C7AE2EA /* tune.rs */ = {isa = PBXFileReference; path = tune.rs; sourceTree = "<group>"; };
+		4E00FB00E6C47527F3473027 /* knowledge.rs */ = {isa = PBXFileReference; path = knowledge.rs; sourceTree = "<group>"; };
+		5A85F7883CAC0F610F24FED7 /* webview_mac.rs */ = {isa = PBXFileReference; path = webview_mac.rs; sourceTree = "<group>"; };
+		5C6B8B6A3204277954E6EC15 /* link.rs */ = {isa = PBXFileReference; path = link.rs; sourceTree = "<group>"; };
+		5E687C2C2F287BD2795470C2 /* convert.rs */ = {isa = PBXFileReference; path = convert.rs; sourceTree = "<group>"; };
+		625D4FDFE806AC8B41BB36E2 /* crash.rs */ = {isa = PBXFileReference; path = crash.rs; sourceTree = "<group>"; };
+		6CB61185EC6D77F6166F64A2 /* main.rs */ = {isa = PBXFileReference; path = main.rs; sourceTree = "<group>"; };
+		6CDD281B8851819190BF0AE0 /* advice.rs */ = {isa = PBXFileReference; path = advice.rs; sourceTree = "<group>"; };
+		702F71716BDBC9B19019C4D9 /* UIKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UIKit.framework; path = System/Library/Frameworks/UIKit.framework; sourceTree = SDKROOT; };
+		70969F07BB7A0384AC159CED /* caruspex-app_iOS.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = "caruspex-app_iOS.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		74B7166667BAD1F21100D57A /* used_car.rs */ = {isa = PBXFileReference; path = used_car.rs; sourceTree = "<group>"; };
+		76B9F9E8498A1A39438C3FB5 /* Security.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Security.framework; path = System/Library/Frameworks/Security.framework; sourceTree = SDKROOT; };
+		7FF60D5C985D29CC010DCC5A /* webview_gtk.rs */ = {isa = PBXFileReference; path = webview_gtk.rs; sourceTree = "<group>"; };
+		812ACA21C9E5C7EB1254BF2E /* pdf.rs */ = {isa = PBXFileReference; path = pdf.rs; sourceTree = "<group>"; };
+		893C6AA962487FA47226A8A2 /* ble.rs */ = {isa = PBXFileReference; path = ble.rs; sourceTree = "<group>"; };
+		90CB39D0CB0FDC2F4A500EEB /* assets */ = {isa = PBXFileReference; lastKnownFileType = folder; path = assets; sourceTree = SOURCE_ROOT; };
+		97EC2FF6B8B7F61EF78000A6 /* measure.rs */ = {isa = PBXFileReference; path = measure.rs; sourceTree = "<group>"; };
+		9C0F725EFCACD3CA13C18655 /* uds.rs */ = {isa = PBXFileReference; path = uds.rs; sourceTree = "<group>"; };
+		9DF72D717A49EF095C2FB58B /* android.rs */ = {isa = PBXFileReference; path = android.rs; sourceTree = "<group>"; };
+		ABF7E49450F27711798F1642 /* garage.rs */ = {isa = PBXFileReference; path = garage.rs; sourceTree = "<group>"; };
+		B0779293723032A529A884CC /* truck_check.rs */ = {isa = PBXFileReference; path = truck_check.rs; sourceTree = "<group>"; };
+		B6CB9F498164E7D1E582CA4D /* texts.rs */ = {isa = PBXFileReference; path = texts.rs; sourceTree = "<group>"; };
+		BD3E293AFA753A584D84DD5E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		C054B7DE73C613F95995D40B /* commands.rs */ = {isa = PBXFileReference; path = commands.rs; sourceTree = "<group>"; };
+		C165A03BE6B0E325268D3C39 /* kkl_test.rs */ = {isa = PBXFileReference; path = kkl_test.rs; sourceTree = "<group>"; };
+		CACC434968DCC5E99C38DA7F /* update.rs */ = {isa = PBXFileReference; path = update.rs; sourceTree = "<group>"; };
+		CE6E2F41C1E01F3F3873D6BC /* bmw.rs */ = {isa = PBXFileReference; path = bmw.rs; sourceTree = "<group>"; };
+		D67108D6C4FE7468EEBA846D /* health.rs */ = {isa = PBXFileReference; path = health.rs; sourceTree = "<group>"; };
+		D6BE396296D71B017032F99C /* kkl.rs */ = {isa = PBXFileReference; path = kkl.rs; sourceTree = "<group>"; };
+		D786C2630DDF976FA0FD3B61 /* MetalKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = MetalKit.framework; path = System/Library/Frameworks/MetalKit.framework; sourceTree = SDKROOT; };
+		D9418D733BAEC5BDA4DDAAA4 /* worker.rs */ = {isa = PBXFileReference; path = worker.rs; sourceTree = "<group>"; };
+		DEB7884C4C4CD2BD96700119 /* kkl_report.rs */ = {isa = PBXFileReference; path = kkl_report.rs; sourceTree = "<group>"; };
+		E9C5FD48800E667CFF9C1F66 /* webview_win.rs */ = {isa = PBXFileReference; path = webview_win.rs; sourceTree = "<group>"; };
+		F645A1EF1FA5085A8E1529D3 /* live.rs */ = {isa = PBXFileReference; path = live.rs; sourceTree = "<group>"; };
+		F6B63E3C47B606DC6074B5EA /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		F87AD0728990FCEE578D7583 /* tests.rs */ = {isa = PBXFileReference; path = tests.rs; sourceTree = "<group>"; };
+		FF27CA27334F9048AC31A930 /* truck.rs */ = {isa = PBXFileReference; path = truck.rs; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		EE3B6EB7C6DBA04CE24369EB /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				11ACAEE2E68C2D49C22F97BE /* libapp.a in Frameworks */,
+				441F9171C9F9FCBE53DDF7BE /* CoreGraphics.framework in Frameworks */,
+				A54126C773E26C0E53692A85 /* Metal.framework in Frameworks */,
+				56106BEAFAC41C217ED61D15 /* MetalKit.framework in Frameworks */,
+				20F6474948C7B63D3D9274A1 /* QuartzCore.framework in Frameworks */,
+				1738BA8AF17AB1CA7AAD2348 /* Security.framework in Frameworks */,
+				436CC5DCA65C8335DDD39C7B /* UIKit.framework in Frameworks */,
+				FED3A76D14357E969C19B7A6 /* WebKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		0C189FAD9EBCE616AADEE7CD /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				70969F07BB7A0384AC159CED /* caruspex-app_iOS.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		254212AA9B941C7BFBE3E858 /* worker */ = {
+			isa = PBXGroup;
+			children = (
+				23667BEC08D010410FC447D3 /* adapter.rs */,
+				893C6AA962487FA47226A8A2 /* ble.rs */,
+				CE6E2F41C1E01F3F3873D6BC /* bmw.rs */,
+				0F0EB41B29BB40067A63F9B3 /* connect.rs */,
+				5E687C2C2F287BD2795470C2 /* convert.rs */,
+				267A08BE11752C72EF414289 /* faults.rs */,
+				D67108D6C4FE7468EEBA846D /* health.rs */,
+				C165A03BE6B0E325268D3C39 /* kkl_test.rs */,
+				D6BE396296D71B017032F99C /* kkl.rs */,
+				5C6B8B6A3204277954E6EC15 /* link.rs */,
+				F645A1EF1FA5085A8E1529D3 /* live.rs */,
+				F87AD0728990FCEE578D7583 /* tests.rs */,
+				B0779293723032A529A884CC /* truck_check.rs */,
+				FF27CA27334F9048AC31A930 /* truck.rs */,
+				9C0F725EFCACD3CA13C18655 /* uds.rs */,
+				74B7166667BAD1F21100D57A /* used_car.rs */,
+			);
+			path = worker;
+			sourceTree = "<group>";
+		};
+		3BEA0BFC3A2267863CE87C68 /* Externals */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = Externals;
+			sourceTree = "<group>";
+		};
+		4049957B00E473EDD720F436 /* caruspex-app */ = {
+			isa = PBXGroup;
+			children = (
+				10605F99A3F20A25AF4EA2FB /* main.mm */,
+				8D9E6F6959A2D50F4FB82151 /* bindings */,
+			);
+			path = "caruspex-app";
+			sourceTree = "<group>";
+		};
+		58EE7E2D7048A6C9265E3594 /* src */ = {
+			isa = PBXGroup;
+			children = (
+				6CDD281B8851819190BF0AE0 /* advice.rs */,
+				9DF72D717A49EF095C2FB58B /* android.rs */,
+				382E5EF5A47942D1AF61D86F /* cli.rs */,
+				C054B7DE73C613F95995D40B /* commands.rs */,
+				625D4FDFE806AC8B41BB36E2 /* crash.rs */,
+				ABF7E49450F27711798F1642 /* garage.rs */,
+				DEB7884C4C4CD2BD96700119 /* kkl_report.rs */,
+				4E00FB00E6C47527F3473027 /* knowledge.rs */,
+				129B0AE7A0847089DBAA854A /* lib.rs */,
+				6CB61185EC6D77F6166F64A2 /* main.rs */,
+				97EC2FF6B8B7F61EF78000A6 /* measure.rs */,
+				812ACA21C9E5C7EB1254BF2E /* pdf.rs */,
+				1E7F8C19C8C89841ED6EA64E /* rows.rs */,
+				1D000CE559FD51E6D55D2925 /* settings.rs */,
+				B6CB9F498164E7D1E582CA4D /* texts.rs */,
+				3B50AD7EFBAEC36F0C7AE2EA /* tune.rs */,
+				CACC434968DCC5E99C38DA7F /* update.rs */,
+				7FF60D5C985D29CC010DCC5A /* webview_gtk.rs */,
+				5A85F7883CAC0F610F24FED7 /* webview_mac.rs */,
+				E9C5FD48800E667CFF9C1F66 /* webview_win.rs */,
+				D9418D733BAEC5BDA4DDAAA4 /* worker.rs */,
+				254212AA9B941C7BFBE3E858 /* worker */,
+			);
+			name = src;
+			path = ../../src;
+			sourceTree = "<group>";
+		};
+		761CD2A041B7CE358A2D978F /* caruspex-app_iOS */ = {
+			isa = PBXGroup;
+			children = (
+				065D2BDB2CFC7E1C2FF1205E /* caruspex-app_iOS.entitlements */,
+				BD3E293AFA753A584D84DD5E /* Info.plist */,
+			);
+			path = "caruspex-app_iOS";
+			sourceTree = "<group>";
+		};
+		8D9E6F6959A2D50F4FB82151 /* bindings */ = {
+			isa = PBXGroup;
+			children = (
+				17F24CCC014BB35F1FCDDC7A /* bindings.h */,
+			);
+			path = bindings;
+			sourceTree = "<group>";
+		};
+		987474AB1BD53B8A6B2F6A46 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				4049957B00E473EDD720F436 /* caruspex-app */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		CE9DF684A5B80E201AABCF1C /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				344372584DF302D56A11D97B /* CoreGraphics.framework */,
+				0EFF2083BCDEF84E940B07BA /* libapp.a */,
+				161D869B64A1223A7AB2E368 /* Metal.framework */,
+				D786C2630DDF976FA0FD3B61 /* MetalKit.framework */,
+				23B009F8D2E85CAEFA518FCD /* QuartzCore.framework */,
+				76B9F9E8498A1A39438C3FB5 /* Security.framework */,
+				702F71716BDBC9B19019C4D9 /* UIKit.framework */,
+				15C2845CFF602B35B8215328 /* WebKit.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		EC74C113CA9FE9EFB66E6E28 = {
+			isa = PBXGroup;
+			children = (
+				90CB39D0CB0FDC2F4A500EEB /* assets */,
+				F6B63E3C47B606DC6074B5EA /* Assets.xcassets */,
+				378259254597C3A54D82DF2F /* LaunchScreen.storyboard */,
+				761CD2A041B7CE358A2D978F /* caruspex-app_iOS */,
+				3BEA0BFC3A2267863CE87C68 /* Externals */,
+				987474AB1BD53B8A6B2F6A46 /* Sources */,
+				58EE7E2D7048A6C9265E3594 /* src */,
+				CE9DF684A5B80E201AABCF1C /* Frameworks */,
+				0C189FAD9EBCE616AADEE7CD /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		D555EE3D454CA807441734AC /* caruspex-app_iOS */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CCFEF2C7C53E134C88D92BA2 /* Build configuration list for PBXNativeTarget "caruspex-app_iOS" */;
+			buildPhases = (
+				FDA266C2244AE5F01406CB6D /* Build Rust Code */,
+				617ABF8E1547C8071060F205 /* Sources */,
+				3AC486FE29F638E5CC23D53B /* Resources */,
+				EE3B6EB7C6DBA04CE24369EB /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "caruspex-app_iOS";
+			packageProductDependencies = (
+			);
+			productName = "caruspex-app_iOS";
+			productReference = 70969F07BB7A0384AC159CED /* caruspex-app_iOS.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		08F197AF5CBE9C329FC51096 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+				};
+			};
+			buildConfigurationList = CEC4AD2A6F6478D6B4BDB8E0 /* Build configuration list for PBXProject "caruspex-app" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = EC74C113CA9FE9EFB66E6E28;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 0C189FAD9EBCE616AADEE7CD /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				D555EE3D454CA807441734AC /* caruspex-app_iOS */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		3AC486FE29F638E5CC23D53B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1107625A834E4746B494A3FB /* Assets.xcassets in Resources */,
+				ECB616398C3D7E781DA77543 /* LaunchScreen.storyboard in Resources */,
+				8085144396BB584C44B887DC /* assets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		FDA266C2244AE5F01406CB6D /* Build Rust Code */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Build Rust Code";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(SRCROOT)/Externals/x86_64/${CONFIGURATION}/libapp.a",
+				"$(SRCROOT)/Externals/arm64/${CONFIGURATION}/libapp.a",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "npm run -- tauri ios xcode-script -v --platform \"${PLATFORM_DISPLAY_NAME:?}\" --sdk-root \"${SDKROOT:?}\" --framework-search-paths \"${FRAMEWORK_SEARCH_PATHS:?}\" --header-search-paths \"${HEADER_SEARCH_PATHS:?}\" --gcc-preprocessor-definitions \"${GCC_PREPROCESSOR_DEFINITIONS:-}\" --configuration \"${CONFIGURATION:?}\" ${FORCE_COLOR} ${ARCHS:?}\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		617ABF8E1547C8071060F205 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				48339A93B556373A36E98098 /* main.mm in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		1459D4736E5D564B21ECD049 /* release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = release;
+		};
+		2DC9704083BE0E9A2CAE5D39 /* debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				ARCHS = (
+					arm64,
+				);
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "caruspex-app_iOS/caruspex-app_iOS.entitlements";
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				ENABLE_BITCODE = NO;
+				"EXCLUDED_ARCHS[sdk=iphoneos*]" = x86_64;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"\".\"",
+				);
+				INFOPLIST_FILE = "caruspex-app_iOS/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				"LIBRARY_SEARCH_PATHS[arch=arm64]" = "$(inherited) $(PROJECT_DIR)/Externals/arm64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/$(PLATFORM_NAME) $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift-5.0/$(PLATFORM_NAME)";
+				"LIBRARY_SEARCH_PATHS[arch=x86_64]" = "$(inherited) $(PROJECT_DIR)/Externals/x86_64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/$(PLATFORM_NAME) $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift-5.0/$(PLATFORM_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = dev.senseiissei.caruspex;
+				PRODUCT_NAME = Caruspex;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALID_ARCHS = arm64;
+			};
+			name = debug;
+		};
+		83004761169F45F48BCBE438 /* debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = debug;
+		};
+		865B9354DEE5A57907643D69 /* release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				ARCHS = (
+					arm64,
+				);
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "caruspex-app_iOS/caruspex-app_iOS.entitlements";
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				ENABLE_BITCODE = NO;
+				"EXCLUDED_ARCHS[sdk=iphoneos*]" = x86_64;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"\".\"",
+				);
+				INFOPLIST_FILE = "caruspex-app_iOS/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				"LIBRARY_SEARCH_PATHS[arch=arm64]" = "$(inherited) $(PROJECT_DIR)/Externals/arm64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/$(PLATFORM_NAME) $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift-5.0/$(PLATFORM_NAME)";
+				"LIBRARY_SEARCH_PATHS[arch=x86_64]" = "$(inherited) $(PROJECT_DIR)/Externals/x86_64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/$(PLATFORM_NAME) $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift-5.0/$(PLATFORM_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = dev.senseiissei.caruspex;
+				PRODUCT_NAME = Caruspex;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALID_ARCHS = arm64;
+			};
+			name = release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		CCFEF2C7C53E134C88D92BA2 /* Build configuration list for PBXNativeTarget "caruspex-app_iOS" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2DC9704083BE0E9A2CAE5D39 /* debug */,
+				865B9354DEE5A57907643D69 /* release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = debug;
+		};
+		CEC4AD2A6F6478D6B4BDB8E0 /* Build configuration list for PBXProject "caruspex-app" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				83004761169F45F48BCBE438 /* debug */,
+				1459D4736E5D564B21ECD049 /* release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 08F197AF5CBE9C329FC51096 /* Project object */;
+}
