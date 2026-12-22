@@ -15,6 +15,7 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.PendingIntent
+import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothGatt
 import android.bluetooth.BluetoothGattCallback
@@ -40,8 +41,10 @@ import android.net.Uri
 import android.os.Build
 import android.provider.OpenableColumns
 import android.util.Base64
+import android.view.WindowManager
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.content.IntentCompat
 import androidx.core.location.LocationManagerCompat
 import app.tauri.PermissionState
 import app.tauri.annotation.Command
@@ -91,6 +94,11 @@ class BluetoothArgs {
 @InvokeArg
 class BleScanArgs {
   var timeout: Long = 8000
+}
+
+@InvokeArg
+class ScreenArgs {
+  var on: Boolean = false
 }
 
 @InvokeArg
@@ -400,20 +408,24 @@ private class BleLink : Link() {
       val g = gatt ?: return false
       val c = writeChar ?: return false
       if (!ready || gone) return false
-      // The stack may still be busy with the previous value for a moment.
+      // The stack may still be busy with the previous value for a moment and
+      // refuses then. Only that is tried again: a value it took may have
+      // reached the adapter even without an answer, and must not go twice.
       repeat(3) {
         writeOk = false
+        var taken = false
         val done = await(2000) {
-          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+          taken = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             g.writeCharacteristic(c, data, writeType) == BluetoothStatusCodes.SUCCESS
           } else {
             c.writeType = writeType
             c.value = data
             g.writeCharacteristic(c)
           }
+          taken
         }
         if (done) return writeOk
-        if (gone) return false
+        if (taken || gone) return false
         Thread.sleep(20)
       }
       return false
@@ -587,6 +599,98 @@ class AdapterPlugin(private val activity: Activity) : Plugin(activity) {
     invoke.resolve(result)
   }
 
+  /**
+   * Runs [work] while [receive] gets the broadcasts of the given actions.
+   * They come from the Bluetooth process, which is not the system itself, so
+   * the receiver has to be an exported one; only the system may send them.
+   */
+  private fun <T> listening(actions: List<String>, receive: (Intent) -> Unit, work: () -> T): T {
+    val receiver = object : BroadcastReceiver() {
+      override fun onReceive(context: Context, intent: Intent) = receive(intent)
+    }
+    val filter = IntentFilter()
+    for (action in actions) filter.addAction(action)
+    ContextCompat.registerReceiver(activity, receiver, filter, ContextCompat.RECEIVER_EXPORTED)
+    try {
+      return work()
+    } finally {
+      activity.unregisterReceiver(receiver)
+    }
+  }
+
+  private fun deviceOf(intent: Intent): BluetoothDevice? =
+    IntentCompat.getParcelableExtra(intent, BluetoothDevice.EXTRA_DEVICE, BluetoothDevice::class.java)
+
+  /**
+   * Classic devices in range that are not paired yet. Asks who is there
+   * (an inquiry) and sends nothing to any single device.
+   */
+  @SuppressLint("MissingPermission")
+  @Command
+  fun classicScan(invoke: Invoke) {
+    val args = invoke.parseArgs(BleScanArgs::class.java)
+    background(invoke) {
+      val adapter = readyToScan()
+      val seen = ConcurrentHashMap<String, JSObject>()
+      val finished = CountDownLatch(1)
+      val actions = listOf(
+        BluetoothDevice.ACTION_FOUND,
+        BluetoothDevice.ACTION_NAME_CHANGED,
+        BluetoothAdapter.ACTION_DISCOVERY_FINISHED,
+      )
+      listening(actions, { intent ->
+        val device = deviceOf(intent)
+        if (device == null) {
+          finished.countDown()
+        } else if (device.type != BluetoothDevice.DEVICE_TYPE_LE && device.bondState == BluetoothDevice.BOND_NONE) {
+          // The name often comes with a second broadcast, without a signal.
+          val item = JSObject()
+          val before = seen[device.address]
+          item.put("address", device.address)
+          item.put("name", (intent.getStringExtra(BluetoothDevice.EXTRA_NAME) ?: device.name ?: "").trim())
+          item.put(
+            "rssi",
+            if (intent.hasExtra(BluetoothDevice.EXTRA_RSSI)) {
+              intent.getShortExtra(BluetoothDevice.EXTRA_RSSI, 0).toInt()
+            } else {
+              before?.optInt("rssi") ?: 0
+            },
+          )
+          seen[device.address] = item
+        }
+      }) {
+        if (!adapter.startDiscovery()) throw IllegalStateException("scan-failed")
+        finished.await(args.timeout.coerceIn(1000, 30000), TimeUnit.MILLISECONDS)
+        adapter.cancelDiscovery()
+      }
+      val list = JSArray()
+      for (item in seen.values) list.put(item)
+      val result = JSObject()
+      result.put("devices", list)
+      invoke.resolve(result)
+    }
+  }
+
+  /**
+   * Pairs a classic adapter: Android shows its question for the PIN, and
+   * this waits for the answer.
+   */
+  @SuppressLint("MissingPermission")
+  private fun pair(device: BluetoothDevice) {
+    val decided = CountDownLatch(1)
+    listening(listOf(BluetoothDevice.ACTION_BOND_STATE_CHANGED), { intent ->
+      val state = intent.getIntExtra(BluetoothDevice.EXTRA_BOND_STATE, BluetoothDevice.ERROR)
+      if (deviceOf(intent)?.address == device.address && state != BluetoothDevice.BOND_BONDING) {
+        decided.countDown()
+      }
+    }) {
+      if (device.bondState == BluetoothDevice.BOND_BONDING || device.createBond()) {
+        decided.await(60, TimeUnit.SECONDS)
+      }
+    }
+    if (device.bondState != BluetoothDevice.BOND_BONDED) throw IllegalStateException("not-paired")
+  }
+
   @SuppressLint("MissingPermission")
   @Command
   fun openBluetooth(invoke: Invoke) {
@@ -597,6 +701,7 @@ class AdapterPlugin(private val activity: Activity) : Plugin(activity) {
         ?: throw IllegalStateException("no Bluetooth")
       val device = adapter.getRemoteDevice(args.address)
       try { adapter.cancelDiscovery() } catch (_: SecurityException) {}
+      if (device.bondState != BluetoothDevice.BOND_BONDED) pair(device)
       val spp = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB")
       // Cheap clones often only answer on one of these three ways.
       val attempts: List<() -> BluetoothSocket> = listOf(
@@ -628,6 +733,19 @@ class AdapterPlugin(private val activity: Activity) : Plugin(activity) {
 
   // --- Bluetooth LE ---------------------------------------------------------------------------
 
+  /** Everything a search needs is there, or the word for what is missing. */
+  private fun readyToScan(): BluetoothAdapter {
+    if (!bluetoothGranted()) throw IllegalStateException("permission")
+    if (locationNeeded()) throw IllegalStateException("location-permission")
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S && !locationOn()) {
+      throw IllegalStateException("location-off")
+    }
+    val adapter = (activity.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager)?.adapter
+      ?: throw IllegalStateException("no-bluetooth")
+    if (!adapter.isEnabled) throw IllegalStateException("off")
+    return adapter
+  }
+
   /**
    * Bluetooth LE devices in range, for the given time: address, name,
    * signal strength and the services they advertise. Only listens; nothing
@@ -638,15 +756,7 @@ class AdapterPlugin(private val activity: Activity) : Plugin(activity) {
   fun bleScan(invoke: Invoke) {
     val args = invoke.parseArgs(BleScanArgs::class.java)
     background(invoke) {
-      if (!bluetoothGranted()) throw IllegalStateException("permission")
-      if (locationNeeded()) throw IllegalStateException("location-permission")
-      if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S && !locationOn()) {
-        throw IllegalStateException("location-off")
-      }
-      val adapter = (activity.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager)?.adapter
-        ?: throw IllegalStateException("no-bluetooth")
-      if (!adapter.isEnabled) throw IllegalStateException("off")
-      val scanner = adapter.bluetoothLeScanner ?: throw IllegalStateException("off")
+      val scanner = readyToScan().bluetoothLeScanner ?: throw IllegalStateException("off")
       val seen = ConcurrentHashMap<String, ScanResult>()
       val failed = AtomicInteger(0)
       val stopped = CountDownLatch(1)
@@ -742,6 +852,23 @@ class AdapterPlugin(private val activity: Activity) : Plugin(activity) {
       result.put("mtu", link.mtu)
       invoke.resolve(result)
     }
+  }
+
+  // --- The screen ---------------------------------------------------------------------------
+
+  /** Keeps the screen on while values are read; off again gives the phone its own timeout back. */
+  @Command
+  fun keepScreenOn(invoke: Invoke) {
+    val args = invoke.parseArgs(ScreenArgs::class.java)
+    activity.runOnUiThread {
+      if (args.on) {
+        activity.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+      } else {
+        activity.window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+      }
+    }
+    // The worker does not have to wait for the window.
+    invoke.resolve()
   }
 
   // --- USB ----------------------------------------------------------------------------------

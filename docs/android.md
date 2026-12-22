@@ -14,10 +14,12 @@ kept in git, as Tauri recommends.
 - **Demo car and recordings**: like on the desktop. A recording picked in the
   file dialog is copied into the app's cache and replayed from there.
 - **Classic Bluetooth** (serial port profile, most cheap ELM327 dongles): the
-  adapter is paired once in the Android settings (PIN usually 1234 or 0000),
-  then it is in the list of the Bluetooth choice. Android 12 and newer ask for
+  search of the Bluetooth choice lists the paired ones and, by their names,
+  adapters in range that are not paired yet. Choosing one of those makes
+  Android ask for its PIN (usually 1234 or 0000), once. Android 12 and newer ask for
   "nearby devices"; the connection page explains why before the system asks.
-  Older versions need no question for paired devices.
+  Older versions need no question for paired devices; to find new ones they
+  need the location, as below.
 - **Bluetooth LE adapters** (Vgate iCar Pro BLE, vLinker, OBDLink CX, Veepeak
   BLE, other FFF0 and FFE0 dongles; the OBDLink MX+ and LX are classic
   Bluetooth): no pairing except for the OBDLink CX, where Android asks while
@@ -35,6 +37,11 @@ kept in git, as Tauri recommends.
 - **Phone layout** from 360 px width: the sidebar becomes a menu, tables
   scroll, controls are large enough for fingers, the X-ray view turns with
   one finger and zooms with two.
+- **Screen and back gesture**: the screen stays on while values are read
+  (live values, driving mode, basic settings, the long checks), otherwise the
+  phone's own timeout applies. The back gesture on the first page puts the app
+  into the background and keeps the connection; Android may still end an app
+  it does not show.
 - **Files**: exports and backups go through the system file dialog; the
   report is saved as an HTML page (a phone has no hidden window to print a
   PDF from), which every browser there shows and prints. Log and recording
@@ -77,10 +84,41 @@ notifications of 20 bytes); the Kotlin side has not run on a phone yet.
 
 ## Not yet
 
+- **Measuring in the background**: when the app is not on the screen, Android
+  slows it down or stops it.
 - **KKL cables** (K-line bit timing over USB) and **CAN interfaces**: the
   choices are hidden on the phone.
 - The app has no own updater on Android; it shows that a newer version exists
   and opens the release page.
+
+## Test sheet: phone and adapter in five minutes
+
+Nothing on this page has been confirmed with a phone in a real car yet, so
+every result helps, also "does not work". Needed: the car, an adapter, the
+phone. Park, switch the ignition on, leave the engine off. The steps only read;
+do not clear fault codes for this test.
+
+1. Write down phone model, Android version, Caruspex version, and the name
+   printed on the adapter.
+2. Open Caruspex and start the demo car. Values move? Then close it again.
+3. Plug in the adapter and switch the ignition on. In the Bluetooth choice
+   (or WLAN, or USB) start the search. Is the adapter in the list, and after
+   how many seconds?
+4. Choose it. Does Android ask for a PIN or for pairing? Write down what was
+   asked and what you entered.
+5. Connected? Write down adapter version, protocol and voltage from the page,
+   or the exact error message.
+6. Read the fault codes. Did it finish, and how many control units answered?
+7. Show four live values for a minute without touching the phone. Does the
+   screen stay on, and do the values keep moving?
+8. Pull the adapter out for ten seconds and put it back. What does Caruspex
+   say, and how do you get connected again?
+9. Use the back gesture until the app disappears, wait ten seconds, open it
+   again. Is it still connected?
+10. Save the log file and open an issue at
+    <https://github.com/SenseiIssei/Caruspex/issues> with the notes of steps 1
+    to 9. The log can contain the VIN of the car: look through it and remove
+    what you do not want to be public.
 
 ## Building
 
