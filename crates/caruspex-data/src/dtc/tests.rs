@@ -1170,3 +1170,32 @@ fn new_codes_of_hyundai_volvo_and_subaru() {
         assert!(info.text.starts_with(text), "{brand} {code}: {}", info.text);
     }
 }
+
+#[test]
+fn new_codes_of_mercedes_toyota_and_chrysler() {
+    let _lang = english();
+    for (code, brand, text) in [
+        (
+            "P13BB",
+            "Mercedes-Benz",
+            "Diesel injector zero quantity calibration",
+        ),
+        (
+            "P2F1D",
+            "Mercedes-Benz",
+            "Turbocharger control unit switched off improperly",
+        ),
+        ("P11EC", "Lexus", "Bank 1 air-fuel ratio imbalance"),
+        ("C1252", "Toyota", "Brake booster pump motor runs too long"),
+        (
+            "C15C2",
+            "Jeep",
+            "Damping valve solenoid front left (compression stage)",
+        ),
+        ("P1731", "Dodge", "Incorrect gear engaged"),
+    ] {
+        let info = lookup_dtc(code, brand);
+        assert!(info.known, "{brand} {code}");
+        assert!(info.text.starts_with(text), "{brand} {code}: {}", info.text);
+    }
+}

@@ -753,6 +753,32 @@ MERCEDES;U1454;Ethanol sensor;;Invalid data received;:;medium;network;invalid_da
 MERCEDES;U160E;Control unit electronics;;;-;low;network;;single;11034188
 MERCEDES;U186B;Steering wheel hand detection;;Lost communication;:;medium;steering;;single;11012806
 MERCEDES;B1B37;PRE-SAFE Impulse Side, driver seat;;;-;medium;body;;single;11034536
+MERCEDES;B109F;Air distribution flap actuator (defroster, centre, footwell);;fault;-;low;climate;;single;10228818
+MERCEDES;B10A2;Left temperature blend flap actuator;;fault;-;low;climate;;single;10228818
+MERCEDES;B1807;Soft top lock limit switches;;implausible signal;-;low;body;;single;10240162
+MERCEDES;B1A76;Start/stop button contact switch;;fault;-;medium;body;;single;10217161
+MERCEDES;B1E9F;Steering wheel electronics;;internal fault;-;medium;steering;;single;11036191
+MERCEDES;B1F97;Wake-up line;;fault;-;medium;network;;single;10233788
+MERCEDES;B19A2;Electric refrigerant compressor;;over temperature;-;medium;climate;;single;11023937
+MERCEDES;B210A;Supply voltage;;too low;-;medium;body;;single;11018296
+MERCEDES;B2282;Main odometer value;;implausible signal;-;low;body;;single;11038175
+MERCEDES;C2197;Engine data on the CAN bus;;implausible signal;-;medium;network;invalid_data;single;10167498
+MERCEDES;P0F7F;On-board charger coolant temperature sensors 1 and 2;;implausible signal;-;medium;charging;;single;11025535
+MERCEDES;P2929;Hybrid/EV battery negative contactor;;stuck closed;-;critical;hybrid;;single;11036102
+MERCEDES;P2F1D;Turbocharger control unit switched off improperly;;;-;medium;turbo;;single;11018582
+MERCEDES;P3008;Combustion engine starter;;fault;-;medium;engine;;single;11011219
+MERCEDES;U02C8;Active exhaust valve %1;2;Lost communication;:;medium;network;lost_comm;single;10253720
+MERCEDES;P13BA;Diesel injector zero quantity calibration;;outside the valid range;-;medium;injection;injector_balance;single;10158293
+MERCEDES;P13BB;Diesel injector zero quantity calibration;;outside the valid range;-;medium;injection;injector_balance;single;10158293
+MERCEDES;P13BC;Diesel injector zero quantity calibration;;outside the valid range;-;medium;injection;injector_balance;single;10158293
+MERCEDES;P13BD;Diesel injector zero quantity calibration;;outside the valid range;-;medium;injection;injector_balance;single;10158293
+MERCEDES;P13BE;Diesel injector zero quantity calibration;;outside the valid range;-;medium;injection;injector_balance;single;10158293
+MERCEDES;P13BF;Diesel injector zero quantity calibration;;outside the valid range;-;medium;injection;injector_balance;single;10158293
+MERCEDES;P13C0;Diesel injector zero quantity calibration;;outside the valid range;-;medium;injection;injector_balance;single;10158293
+MERCEDES;P13C1;Diesel injector zero quantity calibration;;outside the valid range;-;medium;injection;injector_balance;single;10158293
+MERCEDES;P13C3;Diesel injector zero quantity calibration;;outside the valid range;-;medium;injection;injector_balance;single;10158293
+MERCEDES;P13C4;Diesel injector zero quantity calibration;;outside the valid range;-;medium;injection;injector_balance;single;10158293
+MERCEDES;P13C5;Diesel injector zero quantity calibration;;outside the valid range;-;medium;injection;injector_balance;single;10158293
 FORD;B115A;Passenger seat heater;;;-;medium;body;;single;11040879
 FORD;B1300;Power door lock;;circuit;-;low;body;;single;630057
 FORD;B1310;Power door unlock;;circuit;-;low;body;;single;10008175
@@ -993,6 +1019,29 @@ TOYOTA;P1725;Input/turbine speed sensor;;no signal;-;medium;transmission;trans_s
 TOYOTA;P1730;Intermediate shaft speed sensor %1;A;;-;medium;transmission;trans_sensor;single;GM-Toyota_Prizm_Vibe
 TOYOTA;P1760;Pressure control solenoid %1 electrical;D;;-;medium;transmission;;single;GM-Toyota_Prizm_Vibe
 TOYOTA;P1790;Shift timing solenoid %1;ST;;-;medium;transmission;;single;GM-Toyota_Prizm_Vibe
+TOYOTA;B1150;Occupant classification system;;;-;high;airbag;airbag;single;10003559,10009686
+TOYOTA;B1650;Occupant classification system;;;-;high;airbag;airbag;single;10003559,10009686
+TOYOTA;B1785;Occupant classification system;;;-;high;airbag;airbag;single;10019153,10019155
+TOYOTA;B1821;Side airbag circuit;;open;-;high;airbag;airbag;single;10024310
+TOYOTA;B1901;Front seat belt pretensioner circuit;;open;-;high;airbag;airbag;single;10032517
+TOYOTA;B15FE;Satellite radio antenna;;open;-;low;body;;single;10159697,10176350,10201367
+TOYOTA;B2226;Power tailgate left pulse sensor;;circuit;-;low;body;;single;10111182,10111565
+TOYOTA;B2228;Power tailgate left actuator;;;-;low;body;;single;10132061,10132475
+TOYOTA;B2229;Power tailgate right actuator;;;-;low;body;;single;10132061,10132475
+TOYOTA;C1203;Skid control unit communication with the engine control module;;fault;-;medium;brakes;;single;10003953,10003960
+TOYOTA;C1252;Brake booster pump motor runs too long;;;-;high;brakes;;single;10109482
+TOYOTA;C15D7;Electric power steering;;;-;medium;steering;;single;10220230,10224156,10230359
+TOYOTA;C2176;Tyre pressure monitoring system;;;-;medium;chassis;;single;10018402
+TOYOTA;P11EC;Bank %1 air-fuel ratio imbalance;1;;-;medium;fuel;;single;10190467,11003582,11006142
+TOYOTA;P11ED;Bank %1 air-fuel ratio imbalance;1;;-;medium;fuel;;single;10190467,11003582,11006142
+TOYOTA;P11EE;Bank %1 air-fuel ratio imbalance;1;;-;medium;fuel;;single;10190467,11003582,11006142
+TOYOTA;P11EF;Bank %1 air-fuel ratio imbalance;1;;-;medium;fuel;;single;10190467,11003582,11006142
+TOYOTA;P324E;Power inverter module;;;-;high;hybrid;hybrid_system;confirmed;10153256,10240056
+TOYOTA;U1156;MGR motor control unit communication;;;-;medium;network;;single;10235235,10236186
+TOYOTA;U11B9;MGR motor control unit communication;;;-;medium;network;;single;10235235,10236186
+TOYOTA;U11BF;MGR motor control unit communication;;;-;medium;network;;single;10235235,10236186
+TOYOTA;C1346;Brake pedal stroke sensor;;fault;-;high;brakes;;single;10132767
+TOYOTA;C1392;Brake pedal stroke sensor;;fault;-;high;brakes;;single;10132767,10132768
 HONDA;B1192;Battery sensor;;Lost communication;:;low;network;lost_comm;confirmed;10107035,10107322
 HONDA;B121E;Climate touch control panel;;Lost communication;:;low;network;lost_comm;confirmed;10087966,10100044,10088181,10193300
 HONDA;B123F;Light and sunlight sensor;;fault;-;low;body;;single;10168043
@@ -2224,6 +2273,19 @@ CHRYSLER;U1885;Hybrid control unit;;Lost communication;:;high;network;lost_comm;
 CHRYSLER;U1886;Engine control module;;Lost communication;:;high;network;lost_comm;single;10242800,10242803
 CHRYSLER;U1A24;Ammonia sensor;;Lost communication;:;medium;network;lost_comm;confirmed;10136532,10139778,10139839,10139840
 CHRYSLER;U2006;Electric parking brake status implausible;;;-;medium;brakes;;single;11036744
+CHRYSLER;C15C2;Damping valve solenoid front left (compression stage);;;-;medium;chassis;;single;11032345
+CHRYSLER;C15C3;Damping valve solenoid front left (rebound stage);;;-;medium;chassis;;single;11032345
+CHRYSLER;C15C4;Damping valve solenoid front right (compression stage);;;-;medium;chassis;;single;11032345
+CHRYSLER;C15C5;Damping valve solenoid front right (rebound stage);;;-;medium;chassis;;single;11032345
+CHRYSLER;C15C6;Damping valve solenoid rear left (compression stage);;;-;medium;chassis;;single;11032345
+CHRYSLER;C15C7;Damping valve solenoid rear left (rebound stage);;;-;medium;chassis;;single;11032345
+CHRYSLER;C15C8;Damping valve solenoid rear right (compression stage);;;-;medium;chassis;;single;11032345
+CHRYSLER;C15C9;Damping valve solenoid rear right (rebound stage);;;-;medium;chassis;;single;11032345
+CHRYSLER;P1731;Incorrect gear engaged;;;-;medium;transmission;;single;11034387
+CHRYSLER;P1C8D;Power supply %1;1;open;-;low;body;;single;11025032
+CHRYSLER;U1137;Battery energy control module;;Lost communication;:;medium;network;lost_comm;single;11040391
+CHRYSLER;U113A;Battery energy control module;;Lost communication;:;medium;network;lost_comm;single;11040391
+CHRYSLER;U11E4;CAN messages missing;;;-;medium;network;;single;11023606
 SUBARU;B145C;Heat pump control unit communication;;fault;-;low;climate;;single;11008272
 SUBARU;B1502;Communication with the warning box;;fault;-;low;network;;single;10131688
 SUBARU;B1571;Immobiliser code does not match between immobiliser and engine control unit;;;-;medium;security;immobilizer;single;11033051

@@ -1,0 +1,157 @@
+[
+ {
+  "id": "c-dtcwvb50-1",
+  "de": "Magnetventil des Dämpfers vorn links (Druckstufe)",
+  "en": "Damping valve solenoid front left (compression stage)"
+ },
+ {
+  "id": "c-dtcwvb50-2",
+  "de": "Magnetventil des Dämpfers vorn links (Zugstufe)",
+  "en": "Damping valve solenoid front left (rebound stage)"
+ },
+ {
+  "id": "c-dtcwvb50-3",
+  "de": "Magnetventil des Dämpfers vorn rechts (Druckstufe)",
+  "en": "Damping valve solenoid front right (compression stage)"
+ },
+ {
+  "id": "c-dtcwvb50-4",
+  "de": "Magnetventil des Dämpfers vorn rechts (Zugstufe)",
+  "en": "Damping valve solenoid front right (rebound stage)"
+ },
+ {
+  "id": "c-dtcwvb50-5",
+  "de": "Magnetventil des Dämpfers hinten links (Druckstufe)",
+  "en": "Damping valve solenoid rear left (compression stage)"
+ },
+ {
+  "id": "c-dtcwvb50-6",
+  "de": "Magnetventil des Dämpfers hinten links (Zugstufe)",
+  "en": "Damping valve solenoid rear left (rebound stage)"
+ },
+ {
+  "id": "c-dtcwvb50-7",
+  "de": "Magnetventil des Dämpfers hinten rechts (Druckstufe)",
+  "en": "Damping valve solenoid rear right (compression stage)"
+ },
+ {
+  "id": "c-dtcwvb50-8",
+  "de": "Magnetventil des Dämpfers hinten rechts (Zugstufe)",
+  "en": "Damping valve solenoid rear right (rebound stage)"
+ },
+ {
+  "id": "c-dtcwvb50-9",
+  "de": "Falscher Gang eingelegt",
+  "en": "Incorrect gear engaged"
+ },
+ {
+  "id": "c-dtcwvb50-10",
+  "de": "Stromversorgung %1",
+  "en": "Power supply %1"
+ },
+ {
+  "id": "c-dtcwvb50-11",
+  "de": "CAN-Botschaften fehlen",
+  "en": "CAN messages missing"
+ },
+ {
+  "id": "c-dtcwvb50-12",
+  "de": "Stellmotor der Luftverteilerklappe (Scheibe, Mitte, Fußraum)",
+  "en": "Air distribution flap actuator (defroster, centre, footwell)"
+ },
+ {
+  "id": "c-dtcwvb50-13",
+  "de": "Stellmotor der Temperaturmischklappe links",
+  "en": "Left temperature blend flap actuator"
+ },
+ {
+  "id": "c-dtcwvb50-14",
+  "de": "Endschalter der Verdeckverriegelung",
+  "en": "Soft top lock limit switches"
+ },
+ {
+  "id": "c-dtcwvb50-15",
+  "de": "Kontaktschalter der Start-Stopp-Taste",
+  "en": "Start/stop button contact switch"
+ },
+ {
+  "id": "c-dtcwvb50-16",
+  "de": "Lenkradelektronik",
+  "en": "Steering wheel electronics"
+ },
+ {
+  "id": "c-dtcwvb50-17",
+  "de": "Weckleitung",
+  "en": "Wake-up line"
+ },
+ {
+  "id": "c-dtcwvb50-18",
+  "de": "Elektrischer Kältemittelverdichter",
+  "en": "Electric refrigerant compressor"
+ },
+ {
+  "id": "c-dtcwvb50-19",
+  "de": "Versorgungsspannung",
+  "en": "Supply voltage"
+ },
+ {
+  "id": "c-dtcwvb50-20",
+  "de": "Hauptkilometerstand",
+  "en": "Main odometer value"
+ },
+ {
+  "id": "c-dtcwvb50-21",
+  "de": "Motordaten auf dem CAN-Bus",
+  "en": "Engine data on the CAN bus"
+ },
+ {
+  "id": "c-dtcwvb50-22",
+  "de": "Kühlmitteltemperatursensoren 1 und 2 des Bordladegeräts",
+  "en": "On-board charger coolant temperature sensors 1 and 2"
+ },
+ {
+  "id": "c-dtcwvb50-23",
+  "de": "Steuergerät des Turboladers nicht ordnungsgemäß abgeschaltet",
+  "en": "Turbocharger control unit switched off improperly"
+ },
+ {
+  "id": "c-dtcwvb50-24",
+  "de": "Anlasser des Verbrennungsmotors",
+  "en": "Combustion engine starter"
+ },
+ {
+  "id": "c-dtcwvb50-25",
+  "de": "Nullmengenkalibrierung der Dieselinjektoren",
+  "en": "Diesel injector zero quantity calibration"
+ },
+ {
+  "id": "c-dtcwvb50-26",
+  "de": "Impulssensor der elektrischen Heckklappe links",
+  "en": "Power tailgate left pulse sensor"
+ },
+ {
+  "id": "c-dtcwvb50-27",
+  "de": "Antrieb der elektrischen Heckklappe links",
+  "en": "Power tailgate left actuator"
+ },
+ {
+  "id": "c-dtcwvb50-28",
+  "de": "Antrieb der elektrischen Heckklappe rechts",
+  "en": "Power tailgate right actuator"
+ },
+ {
+  "id": "c-dtcwvb50-29",
+  "de": "Kommunikation Bremsensteuergerät mit Motorsteuergerät",
+  "en": "Skid control unit communication with the engine control module"
+ },
+ {
+  "id": "c-dtcwvb50-30",
+  "de": "Elektrische Servolenkung",
+  "en": "Electric power steering"
+ },
+ {
+  "id": "c-dtcwvb50-31",
+  "de": "Kommunikation Motorsteuerung MGR",
+  "en": "MGR motor control unit communication"
+ }
+]

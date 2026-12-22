@@ -80,19 +80,19 @@ Manufacturer codes per family: before 2026-12-10, after the first three imports 
 |---|---|---|---|---|---|---|---|
 | VAG (VW, Audi, Seat, Skoda) | 64 | 235 | 668 | 55 | 57 | 137 | 476 |
 | BMW/Mini | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Mercedes-Benz/Smart | 3 | 59 | 140 | 1 | 12 | 18 | 121 |
+| Mercedes-Benz/Smart | 3 | 59 | 166 | 1 | 12 | 18 | 147 |
 | Ford | 109 | 122 | 140 | 80 | 18 | 20 | 40 |
 | Mazda | 4 | 37 | 66 | 1 | 22 | 26 | 39 |
 | GM | 39 | 904 | 2849 | 39 | 11 | 41 | 2769 |
 | Opel/Vauxhall | 0 | 0 | 2 | 0 | 0 | 0 | 2 |
-| Toyota/Lexus | 38 | 95 | 143 | 28 | 33 | 39 | 76 |
+| Toyota/Lexus | 38 | 95 | 166 | 28 | 33 | 40 | 98 |
 | Honda/Acura | 58 | 68 | 79 | 26 | 17 | 25 | 28 |
 | Nissan/Infiniti | 81 | 132 | 235 | 44 | 17 | 43 | 148 |
 | Hyundai/Kia | 17 | 58 | 242 | 7 | 28 | 77 | 158 |
 | Renault/Dacia | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Peugeot/Citroën | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Fiat/Alfa Romeo | 47 | 74 | 100 | 0 | 39 | 46 | 54 |
-| Chrysler/Dodge/Jeep/Ram | 239 | 425 | 652 | 0 | 335 | 407 | 245 |
+| Chrysler/Dodge/Jeep/Ram | 239 | 425 | 665 | 0 | 335 | 407 | 258 |
 | Volvo | 0 | 4 | 84 | 0 | 1 | 0 | 84 |
 | Subaru | 16 | 35 | 87 | 8 | 4 | 11 | 68 |
 | Mitsubishi | 7 | 14 | 32 | 5 | 1 | 9 | 18 |
@@ -101,7 +101,7 @@ Manufacturer codes per family: before 2026-12-10, after the first three imports 
 | Suzuki | 0 | 0 | 8 | 0 | 0 | 0 | 8 |
 | Saab | 0 | 0 | 101 | 0 | 0 | 0 | 101 |
 | Isuzu | 0 | 0 | 10 | 0 | 0 | 1 | 9 |
-| **Total** | **722** | **2412** | **5904** | **294** | **618** | **953** | **4657** |
+| **Total** | **722** | **2412** | **5966** | **294** | **618** | **954** | **4718** |
 
 ### Marked as unconfirmed
 
@@ -124,6 +124,13 @@ Some makers use one number for different faults, depending on the car or on the 
 - Nissan C258E: in the driver assistance of the Ariya (10246446) and in the radar control unit of the Infiniti QX60 (11033024).
 
 Read again on the way: Jaguar/Land Rover B14AD is the touch screen, as its bulletin (10142161) says, and Hyundai C1604 is filed under the chassis, not under the steering. None of this was tested on a car.
+
+### New codes of Mercedes, Toyota and Chrysler, 2026-12-22
+
+26 codes of Mercedes-Benz, 23 of Toyota and 13 of Chrysler, all from bulletins at NHTSA. Every row was searched in its bulletin again.
+
+- Mercedes P13BA to P13C5 stand in the bulletin as a range, P13C2 is left out, because two other bulletins use it for the exhaust flap.
+- Toyota C1346 and C1392 rest on two bulletins that could not be fetched again; they were read once.
 
 ### New codes of Hyundai, Volvo and Subaru, 2026-12-22
 
