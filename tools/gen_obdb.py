@@ -2187,8 +2187,8 @@ Some signals differ from OBDb on purpose, see tools/gen_obdb.py for the
 reasons. CORRECTIONS: {corrections_text()}. FIELD_FIXES: at the units 6A2, 6A6, 6A8
 and 6B4 of the cars on the technology of Peugeot and Citroen, the scaling of {FIXED_FIELDS} was
 corrected and that of {DROPPED_FIELDS} left out. REPO_FIXES: {repo_fixes_text()}.
-The values of the MG that mean "no value", their battery current and their
-motor torque were corrected as well (mg_fix). STANDARD_DIDS: where a signal set
+The values of the MG that mean "no value" and their battery current were
+corrected as well, their motor torque left out (mg_fix). STANDARD_DIDS: where a signal set
 scales the identifiers 22 F42C, F45E, F423 or F40A otherwise than the
 standard OBD value they repeat, the standard scaling is taken. formula_min:
 where a signal names no lower bound, OBDb's decoder stops at 0; where the
