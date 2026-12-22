@@ -19,6 +19,7 @@ import { SetupAssistant } from "./SetupAssistant";
 import { LogDrawer } from "./LogDrawer";
 import { markPagesMounted, navigate, navStore, pagesMounted, useCurrentPage } from "./nav";
 import { PAGES, isPageId, type PageId } from "./pages";
+import { BottomBar } from "./BottomBar";
 import { Sidebar } from "./Sidebar";
 import { TitleBar } from "./TitleBar";
 import { UpdateDialog } from "./UpdateDialog";
@@ -250,8 +251,7 @@ export function App({ startPage }: { startPage: string | null }) {
         onOpenUpdate={() => setUpdateDialog({ autoStart: false })}
         logOpen={logOpen}
         onToggleLog={() => setLogOpen((v) => !v)}
-        onToggleSidebar={() => (phone ? setMenuOpen((v) => !v) : setCompact((v) => !v))}
-        menuOpen={phone && menuOpen}
+        onToggleSidebar={phone ? undefined : () => setCompact((v) => !v)}
       />
       <div className="window-body">
         <Sidebar compact={compact && !phone} menuOpen={phone && menuOpen} onNavigate={() => setMenuOpen(false)} />
@@ -261,6 +261,9 @@ export function App({ startPage }: { startPage: string | null }) {
           <LogDrawer open={logOpen} onClose={() => setLogOpen(false)} />
         </main>
       </div>
+      {phone ? (
+        <BottomBar menuOpen={menuOpen} onToggleMenu={() => setMenuOpen((v) => !v)} onNavigate={() => setMenuOpen(false)} />
+      ) : null}
       <Toaster />
       {update && updateDialog ? (
         <UpdateDialog update={update} autoStart={updateDialog.autoStart} onClose={() => setUpdateDialog(null)} />
