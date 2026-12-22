@@ -303,7 +303,7 @@ pub mod ble {
     use caruspex_i18n::l;
     use caruspex_link::Transport;
     use caruspex_link::ble_gatt::{
-        GattLink, GattTransport, WANTED_MTU, characteristic, plan_channel,
+        GattLink, GattTransport, PAIRING_MS, WANTED_MTU, characteristic, pairing_text, plan_channel,
     };
     use caruspex_link::ble_profile::{
         BleServiceDesc, advertised_profile, obd_adapter_name_score, scan_score,
@@ -319,12 +319,13 @@ pub mod ble {
     /// The reason word AdapterPlugin.kt rejects with, out of the error text
     /// of the plugin call. Longer words first: "location-off" is no "off".
     fn reason(error: &str) -> &'static str {
-        const REASONS: [&str; 8] = [
+        const REASONS: [&str; 9] = [
             "location-permission",
             "location-off",
             "no-bluetooth",
             "scan-failed",
             "permission",
+            "pairing",
             "services",
             "connect",
             "off",
@@ -375,6 +376,7 @@ pub mod ble {
             .to_string(),
             "no-bluetooth" => no_bluetooth(),
             "permission" => permission_text(),
+            "pairing" => pairing_text(),
             "off" => bluetooth_off(),
             _ => other(error),
         }
@@ -607,6 +609,7 @@ pub mod ble {
                 "noResponse": plan.write_without_response,
                 "indicate": plan.indicate,
                 "mtu": WANTED_MTU,
+                "pairing": PAIRING_MS,
             }),
         )
         .map_err(|e| explain(&e, |_| could_not_connect(shown)))?;

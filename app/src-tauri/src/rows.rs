@@ -314,7 +314,7 @@ pub struct BleDeviceRow {
     pub kinds: i32,
     /// Signal strength in dBm, 0 when unknown (paired classic devices).
     pub rssi: i32,
-    /// The known adapter profile the device advertised ("FFF0", "vLinker"),
+    /// The known adapter profile the device advertised ("FFF0", "18F0"),
     /// empty if none.
     pub profile: String,
 }
