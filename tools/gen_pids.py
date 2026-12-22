@@ -125,7 +125,7 @@ def check_text(text: str, where: str) -> None:
 
 MONITOR = re.compile(r"^CAN[0-9A-F]{3}$")
 DBC = re.compile(r"^DBC:\d+\|\d+@[01][+-]\(-?[0-9.]+(e-?\d+)?,-?[0-9.]+(e-?\d+)?\)"
-                 r"( ?m\d+@\d+\|\d+(@[01])?)?$", re.IGNORECASE)
+                 r"( ?m\d+(-\d+)?@\d+\|\d+(@[01])?){0,2}$", re.IGNORECASE)
 
 
 def parse_request(text: str) -> str:
@@ -314,7 +314,7 @@ def load_pack(path: str) -> dict:
             if MONITOR.match(r["ModeAndPID"].upper()):
                 if header or response:
                     raise DataError("a broadcast value (CANxxx) has no Header or Response")
-                if not DBC.match(r["Equation"]):
+                if not all(DBC.match(part.strip()) for part in r["Equation"].split(";")):
                     raise DataError(f"Equation '{r['Equation']}' is not a DBC signal like DBC:0|16@1+(0.01,0)")
             rows.append({
                 "en": r["Name"], "short_en": r["ShortName"], "de": r["Name DE"],

@@ -8,7 +8,7 @@ use super::equation::TorqueEquation;
 use caruspex_i18n::l;
 use caruspex_link::Elm327;
 use caruspex_net::can_signals::{
-    CanSignal, decode_can_signal, parse_can_signal, parse_monitor_request,
+    CanSignal, decode_can_signal, parse_can_signals, parse_monitor_request,
 };
 use caruspex_protocols::{LiveValue, Uds, UdsRefusal, ecu_display_name};
 
@@ -128,7 +128,7 @@ pub struct CustomPidReader<'a> {
     /// Address key the adapter points at.
     current: String,
     equations: HashMap<String, TorqueEquation>,
-    signals: HashMap<String, CanSignal>,
+    signals: HashMap<String, Vec<CanSignal>>,
 }
 
 impl<'a> CustomPidReader<'a> {
@@ -247,14 +247,11 @@ impl<'a> CustomPidReader<'a> {
         out: &mut LiveValue,
     ) -> Result<Decoded, String> {
         *out = Self::base_value(pid);
-        let signal = match self.signals.get(&pid.equation) {
-            Some(s) => *s,
-            None => {
-                let s = parse_can_signal(&pid.equation)?;
-                self.signals.insert(pid.equation.clone(), s);
-                s
-            }
-        };
+        if !self.signals.contains_key(&pid.equation) {
+            let layouts = parse_can_signals(&pid.equation)?;
+            self.signals.insert(pid.equation.clone(), layouts);
+        }
+        let layouts = &self.signals[&pid.equation];
         if frames.is_empty() {
             return Err(format!(
                 "{}{}{}",
@@ -271,7 +268,7 @@ impl<'a> CustomPidReader<'a> {
         }
         // The newest frame that carries the value.
         for frame in frames.iter().rev() {
-            if let Some(v) = decode_can_signal(&signal, frame) {
+            if let Some(v) = layouts.iter().find_map(|s| decode_can_signal(s, frame)) {
                 if pid.no_value.covers(v) {
                     out.value = f64::NAN;
                     out.text = l("kein Wert", "no value").to_string();

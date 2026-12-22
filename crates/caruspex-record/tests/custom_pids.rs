@@ -770,6 +770,11 @@ fn packs_by_model_odometers_and_english_names() {
     assert_eq!(packs_for_model("Kia", "e-Niro"), ["hyundai-kona-niro-ev"]);
     assert_eq!(packs_for_model("Renault", "ZOE"), ["renault-zoe-ph1"]);
     assert_eq!(packs_for_model("Tesla", "Model 3"), ["tesla-model3-y"]);
+    assert_eq!(packs_for_model("Hyundai", "Ioniq"), ["hyundai-ioniq-28"]);
+    // Other cars with other control units, and one without a battery.
+    for model in ["Ioniq 3", "Ioniq 5", "Ioniq 6", "Ioniq 9", "Tucson"] {
+        assert!(packs_for_model("Hyundai", model).is_empty(), "{model}");
+    }
     assert!(packs_for_model("Volkswagen", "Golf").is_empty());
     assert!(packs_for_model("Nissan", "Micra").is_empty());
 
@@ -901,9 +906,15 @@ fn packs_for_one_car_and_the_cells_of_its_battery() {
         let pid = named(&format!("Cell voltage {cell}"));
         assert_eq!(pid.short_name, format!("Cell {cell} V"));
         let mut answer = [0u8; 272];
-        answer[byte..byte + 2].copy_from_slice(&3987u16.to_be_bytes());
+        answer[byte..byte + 2].copy_from_slice(&320u16.to_be_bytes());
         let value = TorqueEquation::new(&pid.equation).evaluate(&answer);
-        assert!(approx(value.unwrap(), 3.987), "{cell}: {}", pid.equation);
+        assert!(approx(value.unwrap(), 3.7), "{cell}: {}", pid.equation);
+        // An empty place and an answer in millivolts are no voltage.
+        for raw in [0u16, 3700] {
+            answer[byte..byte + 2].copy_from_slice(&raw.to_be_bytes());
+            let value = TorqueEquation::new(&pid.equation).evaluate(&answer);
+            assert!(pid.no_value.covers(value.unwrap()), "{cell}: {raw}");
+        }
     }
     for (sensor, byte) in [(1, 0), (33, 32), (34, 36), (66, 68)] {
         let mut answer = [0u8; 69];
@@ -912,6 +923,14 @@ fn packs_for_one_car_and_the_cells_of_its_battery() {
         let value = TorqueEquation::new(&pid.equation).evaluate(&answer);
         assert!(approx(value.unwrap(), 21.0), "{sensor}: {}", pid.equation);
     }
+    // 8801, recorded on a ZS EV with the same control unit: 205 and not
+    // 2050 Nm.
+    let torque = pack_pids("mg-mg5")
+        .into_iter()
+        .find(|p| p.request == "22B401")
+        .unwrap();
+    let value = TorqueEquation::new(&torque.equation).evaluate(&[0x88, 0x01]);
+    assert!(approx(value.unwrap(), 205.0));
     // The key finds the same value again.
     for pid in pids.iter().chain(&pack_pids("mg-mg5")) {
         assert_eq!(built_in_pid(pid.key).as_ref(), Some(pid));

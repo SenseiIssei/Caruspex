@@ -346,7 +346,13 @@ pub fn packs_for_model(brand: &str, model: &str) -> Vec<&'static str> {
     TABLE
         .iter()
         .filter(|(_, brands, words)| {
-            brands.iter().any(|b| brand.contains(b)) && words.iter().any(|w| model.contains(w))
+            // "Ioniq" is also the first word of the Ioniq 3, 5, 6 and 9, which
+            // are other cars with other control units.
+            let fits = |w: &&str| match *w {
+                "ioniq" => model.contains("ioniq") && !model.contains(|c: char| c.is_ascii_digit()),
+                w => model.contains(w),
+            };
+            brands.iter().any(|b| brand.contains(b)) && words.iter().any(|w| fits(w))
         })
         .map(|(id, _, _)| *id)
         .filter(|id| find_pack(id).is_some())

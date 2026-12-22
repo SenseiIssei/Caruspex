@@ -98,6 +98,8 @@ export default function EvPage() {
       if (p.obdb) return;
       const text = p.title.toLowerCase();
       for (const word of ["ioniq", "kona", "niro", "zoe", "leaf"]) {
+        // The Ioniq 3, 5, 6 and 9 are other cars than the Ioniq of the pack.
+        if (word === "ioniq" && /ioniq \d\b/.test(hay)) continue;
         if (hay.includes(word) && text.includes(word)) best = i;
       }
     });
