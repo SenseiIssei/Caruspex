@@ -43,9 +43,10 @@ const TEST_KEY_ENV: &str = "CARUSPEX_UPDATE_PUBKEY";
 
 /// Only the builds of the release workflow look for updates (it sets
 /// CARUSPEX_OFFICIAL_BUILD); a local or test build would otherwise offer
-/// the published version over itself.
+/// the published version over itself. Never on iOS: there the App Store
+/// brings the updates, and an app must not point to other downloads.
 pub fn official_build() -> bool {
-    option_env!("CARUSPEX_OFFICIAL_BUILD").is_some()
+    option_env!("CARUSPEX_OFFICIAL_BUILD").is_some() && !cfg!(target_os = "ios")
 }
 
 /// What the silent Inno Setup run gets. /CARUSPEXRESTART=1 starts the new

@@ -510,6 +510,41 @@ jobs:
             ~/.gradle/wrapper/dists
           key: ${{ steps.gradle.outputs.cache-primary-key }}
 
+  # The iPhone and iPad app. Not a required check. Only the Rust side for
+  # now: whether it still compiles for the phone and the simulator.
+  ios:
+    name: iOS
+    needs: checks
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # v1
+        with:
+          toolchain: stable
+          targets: aarch64-apple-ios,aarch64-apple-ios-sim
+
+      # Written on main only (see the Checks job).
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+
+      - name: Rust side
+        run: |
+          # The interface is compiled into the app, an empty one is enough here.
+          mkdir -p app/dist
+          echo '<!doctype html>' > app/dist/index.html
+          cargo check --locked -p caruspex-app --lib --target aarch64-apple-ios
+          cargo check --locked -p caruspex-app --lib --target aarch64-apple-ios-sim
+          # IOKit is not allowed in the App Store; serialport would link it.
+          if cargo tree -p caruspex-app --target aarch64-apple-ios -e normal | grep -E 'serialport|io-kit'; then
+            echo "::error::A serial port crate got into the iOS app." >&2
+            exit 1
+          fi
+
   # Attaches the signed APK to the release the release job made.
   android-release:
     name: Android release

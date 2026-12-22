@@ -10,12 +10,15 @@ authors.workspace = true
 
 [dependencies]
 caruspex-i18n.workspace = true
-serialport.workspace = true
 log.workspace = true
 socket2 = { version = "0.6.5", features = ["all"] }
 btleplug = { workspace = true, optional = true }
 tokio = { workspace = true, optional = true }
 futures = { version = "0.3.31", optional = true }
+
+# iOS has no serial ports for apps (src/no_serial.rs).
+[target.'cfg(not(target_os = "ios"))'.dependencies]
+serialport.workspace = true
 
 [target.'cfg(windows)'.dependencies]
 winreg = "0.56.0"

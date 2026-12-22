@@ -2,7 +2,8 @@
 // behind it the worker thread that talks to the car (worker.rs, ported from
 // the Qt version). The commands and events are the ones of
 // app/src/api/contract.ts. On the desktop main.rs calls run(); on Android
-// the Tauri activity loads this library and calls the mobile entry point.
+// the Tauri activity loads this library and calls the mobile entry point,
+// on iOS the small main of the Xcode project does.
 #![deny(unsafe_code)]
 
 mod advice;
