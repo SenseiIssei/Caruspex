@@ -118,7 +118,9 @@ fn ecu_definition(pid: &CustomPid) -> Result<caruspex_data::ecu_addresses::EcuDe
     })
 }
 
-/// Reads custom values over and over, as the live view does. It remembers
+/// Reads custom values over and over, as the live view does. Units whose
+/// address is wider or narrower than those of the OBD connection are asked
+/// too (a Renault 5 has 377 of its 392 values there). It remembers
 /// which control unit the adapter is pointed at, so consecutive values of the
 /// same header cost no extra AT commands, and it parses every equation only
 /// once. Dropping it puts the adapter back on the default OBD addressing.
@@ -134,7 +136,7 @@ pub struct CustomPidReader<'a> {
 impl<'a> CustomPidReader<'a> {
     pub fn new(elm: &'a mut Elm327) -> Self {
         Self {
-            uds: Uds::new(elm),
+            uds: Uds::with_both_widths(elm),
             addressed: false,
             current: String::new(),
             equations: HashMap::new(),
@@ -371,10 +373,20 @@ impl<'a> CustomPidReader<'a> {
         // Group by control unit, in the order the units first appear; the
         // control unit the adapter already points at goes first.
         let mut order: Vec<String> = Vec::new();
-        for pid in pids {
-            let key = address_key(pid);
-            if !order.contains(&key) {
-                order.push(key);
+        // Units with the other address width come last: changing the width
+        // costs two commands, and this way only once per round.
+        let home = self.uds.elm().can_29bit();
+        for other_width in [false, true] {
+            for pid in pids {
+                let wide = !pid.header.is_empty() && !is_monitored(pid) && pid.header.len() > 3;
+                let foreign = !pid.header.is_empty() && !is_monitored(pid) && wide != home;
+                if foreign != other_width {
+                    continue;
+                }
+                let key = address_key(pid);
+                if !order.contains(&key) {
+                    order.push(key);
+                }
             }
         }
         let current = if self.addressed {
