@@ -569,7 +569,9 @@ impl Worker {
             match job {
                 Some(Job::Shutdown) => break,
                 Some(job) => self.handle(job),
-                None => self.run_due_timers(),
+                None => {
+                    self.guarded(Self::run_due_timers);
+                }
             }
         }
         self.shutdown();
@@ -620,11 +622,62 @@ impl Worker {
     }
 
     pub fn handle(&mut self, job: Job) {
-        if job.opens_something() || matches!(job, Job::Close | Job::Shutdown) {
-            self.forget_reconnect();
+        // A scan page waits for the end of its scan; after a panic that
+        // end has to come from here.
+        let finished = scan_finished_event(&job);
+        let ran = self.guarded(|worker| {
+            if job.opens_something() || matches!(job, Job::Close | Job::Shutdown) {
+                worker.forget_reconnect();
+            }
+            worker.carry_out(job);
+            worker.check_link();
+        });
+        if !ran && let Some((event, payload)) = finished {
+            self.sink.emit(event, payload);
         }
-        self.carry_out(job);
-        self.check_link();
+    }
+
+    /// Runs one job or timer round. A panic in it (a decoder that trips
+    /// over a reply nobody expected) ends that job only: without this the
+    /// worker thread would be gone, the interface would stay busy and
+    /// every later click would be dropped without a word. False after a
+    /// panic.
+    fn guarded(&mut self, work: impl FnOnce(&mut Self)) -> bool {
+        let run = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| work(self)));
+        if run.is_err() {
+            self.recover_from_panic();
+        }
+        run.is_ok()
+    }
+
+    /// After a panic: the drivers may be half way through an exchange, so
+    /// they are dropped without another word to the adapter (that word could
+    /// trip over the same reply). The crash report comes from the panic hook.
+    fn recover_from_panic(&mut self) {
+        let mut elm = Elm327::new();
+        elm.set_interrupt(self.interrupt.clone());
+        let old_elm = std::mem::replace(&mut self.elm, elm);
+        let kwp = self.kwp.take();
+        let truck = self.truck.take();
+        // Some links say goodbye to the car when dropped; a second panic
+        // there is caught as well.
+        let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(move || {
+            drop(kwp);
+            drop(truck);
+            drop(old_elm);
+        }));
+        self.set_elm_log();
+        self.apply_settings(self.settings.clone());
+        self.abandon_try();
+        self.interrupt.store(false, Ordering::SeqCst);
+        self.cancel.store(false, Ordering::SeqCst);
+        if std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| self.end_connection())).is_err()
+        {
+            self.can_link = None;
+            self.obd_ready = false;
+        }
+        self.busy(false);
+        self.emit("closed", json!({}));
     }
 
     fn carry_out(&mut self, job: Job) {
@@ -769,3 +822,21 @@ impl Worker {
 mod reconnect_tests;
 #[cfg(test)]
 mod tests;
+
+/// The event that ends a scan page's run, as a cancelled scan sends it.
+fn scan_finished_event(job: &Job) -> Option<(&'static str, Value)> {
+    let counts = |extra: Option<(&str, &str)>| {
+        let mut payload = json!({ "present": 0, "withFaults": 0, "cancelled": true });
+        if let Some((key, text)) = extra {
+            payload[key] = json!(text);
+        }
+        payload
+    };
+    match job {
+        Job::ScanAllEcus { .. } => Some(("scan_finished", counts(None))),
+        Job::ScanUds(_) => Some(("uds_scan_finished", counts(Some(("note", ""))))),
+        Job::ScanBmw { .. } => Some(("bmw_scan_finished", counts(Some(("error", ""))))),
+        Job::ScanBle { .. } => Some(("ble_scan_finished", json!({ "devices": [], "error": "" }))),
+        _ => None,
+    }
+}
