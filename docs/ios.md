@@ -33,8 +33,9 @@ Not possible, because iOS gives apps no access to them:
   crate, which would link IOKit. That is not allowed in the App Store.
 - `ureq` (HTTPS) is left out, only the updater uses it. So the app has no
   encryption of its own to declare.
-- The `iOS` job of `.github/workflows/build.yml` fails when one of these
-  crates gets back into the app. It is not a required check.
+- `.github/workflows/ios.yml` fails when one of these crates gets back into
+  the app. It runs for changes to the Rust side only and is not a required
+  check.
 
 ## Test sheet: iPhone and adapter in five minutes
 

@@ -398,9 +398,21 @@ fn ask_save_path(
     Some(free_name(&dir, suggested))
 }
 
+/// Where a log or a recording goes on a phone. A recording empties the file
+/// it gets, so a name that is taken must not come back. The settings suggest
+/// the log file with its whole path, of which only the name counts.
+#[cfg(any(mobile, test))]
+fn new_file_in(dir: &Path, suggested: &str) -> PathBuf {
+    let path = Path::new(suggested);
+    match path.file_name() {
+        Some(name) if path.is_absolute() => free_name(dir, &name.to_string_lossy()),
+        _ => free_name(dir, suggested),
+    }
+}
+
 /// `suggested` in `dir`, or with " 2", " 3" and so on before the extension
 /// when there is such a file already.
-#[cfg(any(target_os = "ios", test))]
+#[cfg(any(mobile, test))]
 fn free_name(dir: &Path, suggested: &str) -> PathBuf {
     let name: String = suggested
         .chars()
@@ -643,7 +655,8 @@ pub async fn pick_save_path(
         let _ = (title, filters);
         let dir = app.path().document_dir().map_err(|e| e.to_string())?;
         std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
-        Ok(Some(dir.join(&suggested_name).display().to_string()))
+        let path = new_file_in(&dir, &suggested_name);
+        Ok(Some(path.display().to_string()))
     }
     #[cfg(desktop)]
     Ok(ask_save_path(&app, &title, &suggested_name, &filters).map(|p| p.display().to_string()))
@@ -1756,7 +1769,7 @@ mod order_tests {
 
 #[cfg(test)]
 mod free_name_tests {
-    use super::free_name;
+    use super::{free_name, new_file_in};
 
     #[test]
     fn a_taken_name_gets_a_number() {
@@ -1769,6 +1782,18 @@ mod free_name_tests {
         assert_eq!(free_name(&dir, "report.html"), dir.join("report 3.html"));
         // Stays in the folder, whatever the name holds.
         assert_eq!(free_name(&dir, "../a:b"), dir.join(".._a_b"));
+        // The log file of the settings comes with its whole path.
+        let log = dir.join("caruspex.log");
+        assert_eq!(new_file_in(&dir, &log.to_string_lossy()), log);
+        std::fs::write(&log, "").unwrap();
+        assert_eq!(
+            new_file_in(&dir, &log.to_string_lossy()),
+            dir.join("caruspex 2.log")
+        );
+        assert_eq!(
+            new_file_in(&dir, "caruspex.log"),
+            dir.join("caruspex 2.log")
+        );
         std::fs::remove_dir_all(&dir).unwrap();
     }
 }

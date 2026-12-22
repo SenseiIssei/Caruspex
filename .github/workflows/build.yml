@@ -510,56 +510,6 @@ jobs:
             ~/.gradle/wrapper/dists
           key: ${{ steps.gradle.outputs.cache-primary-key }}
 
-  # The iPhone and iPad app. Not a required check. Only the Rust side for
-  # now: whether it still compiles for the phone and the simulator.
-  ios:
-    name: iOS
-    needs: checks
-    runs-on: macos-15
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # v1
-        with:
-          toolchain: stable
-          targets: aarch64-apple-ios,aarch64-apple-ios-sim
-
-      # Written on main only (see the Checks job).
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-        with:
-          save-if: ${{ github.ref == 'refs/heads/main' }}
-
-      - name: Rust side
-        run: |
-          # The interface is compiled into the app, an empty one is enough here.
-          mkdir -p app/dist
-          echo '<!doctype html>' > app/dist/index.html
-          cargo check --locked -p caruspex-app --lib --target aarch64-apple-ios
-          cargo check --locked -p caruspex-app --lib --target aarch64-apple-ios-sim
-          # IOKit is not allowed in the App Store, serialport would link it.
-          # Without a TLS crate the app has no encryption to declare there.
-          if cargo tree --locked -p caruspex-app --target aarch64-apple-ios -e normal | grep -E ' (serialport|io-kit-sys|ureq|rustls|ring) v'; then
-            echo "::error::A crate that has no place in the iOS app got into it." >&2
-            exit 1
-          fi
-
-      # Temporary: the Xcode project, made once on a Mac.
-      - name: Xcode project
-        if: always()
-        run: |
-          npm --prefix app ci
-          cd app
-          npx tauri ios init --ci
-          tar -czf "$RUNNER_TEMP/apple.tgz" -C src-tauri/gen apple
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
-        with:
-          name: gen-apple
-          path: ${{ runner.temp }}/apple.tgz
-
   # Attaches the signed APK to the release the release job made.
   android-release:
     name: Android release
