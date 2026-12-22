@@ -86,6 +86,20 @@ fn over_wifi(port: u16) -> Job {
     }
 }
 
+/// Waits until the job in hand has ended: every busy is off again.
+fn wait_until_idle(sink: &Collect) -> bool {
+    let until = Instant::now() + PATIENCE;
+    while Instant::now() < until {
+        let busy = Collect::named(&sink.0.lock().unwrap(), "busy");
+        let on = busy.iter().filter(|b| b["active"] == true).count();
+        if on > 0 && busy.len() == 2 * on {
+            return true;
+        }
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    false
+}
+
 #[test]
 fn a_wifi_adapter_that_comes_back_is_connected_again() {
     let adapter = Adapter::in_range(0);
@@ -129,6 +143,8 @@ fn an_adapter_that_stays_away_is_given_up() {
     let handle = start(worker);
     handle.send(over_wifi(adapter.port));
     assert!(wait_for(&sink, "supported_pids", 1, PATIENCE));
+    // The last lines of the connect job come after that.
+    assert!(wait_until_idle(&sink));
     sink.take();
     adapter.leaves();
     // The loss, and the end of the tries.

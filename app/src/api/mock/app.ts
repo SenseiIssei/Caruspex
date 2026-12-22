@@ -128,12 +128,16 @@ export const appHandlers: PartialHandlers = {
   load_settings: () => {
     const values = { ...DEFAULT_SETTINGS, ...readJson<Partial<AppSettings>>(SETTINGS_KEY, {}) };
     link.logRaw = values.logRaw;
+    link.watchFaults = values.watchFaults;
+    if (!values.watchFaults) link.watchStarted = false;
     return values;
   },
   save_settings: ({ values }) => {
     writeJson(SETTINGS_KEY, values);
     applyPollInterval(values.pollIntervalMs);
     link.logRaw = values.logRaw;
+    link.watchFaults = values.watchFaults;
+    if (!values.watchFaults) link.watchStarted = false;
   },
   // The browser preview has no log file.
   write_log: () => undefined,

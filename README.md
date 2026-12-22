@@ -124,6 +124,7 @@ forced per run with `--language fr` and so on. How translations are made and che
 - Odometer, gear, oil temperature, fuel rate, torque, boost, exhaust temperatures, particulate filter, AdBlue, NOx and hybrid battery, as far as the car reports them.
 - Rolling chart and CSV recording.
 - Smallest, average and largest reading for every value, and your own warning limits with a message on every page and an optional tone.
+- While values are running it asks for pending faults every 30 seconds and reports a new code at once, often before the engine light comes on. Off until you switch it on.
 
 ![Live data](docs/screenshot-live.png)
 

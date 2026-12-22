@@ -17,6 +17,7 @@ use serde_json::json;
 #[cfg(not(target_os = "android"))]
 use super::ble;
 use super::link::{abandonable, exclusive, open_serial_port};
+use super::watch::FaultWatch;
 use super::{Job, Worker};
 // Android: USB adapters and classic Bluetooth through the Java side.
 #[cfg(target_os = "android")]
@@ -112,6 +113,11 @@ impl Worker {
         self.obd_ready = true;
         self.watch_link();
         self.batch_refused.clear();
+        if self.coming_back {
+            self.watch.came_back();
+        } else {
+            self.watch = FaultWatch::default();
+        }
         self.uds_bus = StnBus::HighSpeed;
         self.car_family = None;
         self.left_out.clear();

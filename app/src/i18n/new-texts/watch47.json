@@ -1,0 +1,94 @@
+[
+ {
+  "context": "caruspex::MainWindow",
+  "de": "Neuer Fehlercode: %1",
+  "en": "New fault code: %1",
+  "tr": {
+   "es": "Nuevo código de avería: %1",
+   "fr": "Nouveau code défaut : %1",
+   "pt": "Novo código de falha: %1",
+   "it": "Nuovo codice di errore: %1",
+   "nl": "Nieuwe foutcode: %1",
+   "pl": "Nowy kod usterki: %1",
+   "cs": "Nový chybový kód: %1",
+   "ru": "Новый код ошибки: %1",
+   "uk": "Новий код помилки: %1",
+   "tr": "Yeni arıza kodu: %1",
+   "ar": "رمز عطل جديد: %1",
+   "hi": "नया फ़ॉल्ट कोड: %1",
+   "zh": "新故障码：%1",
+   "ja": "新しい故障コード：%1",
+   "ko": "새 고장 코드: %1",
+   "id": "Kode kerusakan baru: %1"
+  }
+ },
+ {
+  "context": "caruspex::SettingsPage",
+  "de": "Während der Messung auf neue Fehlercodes achten",
+  "en": "Watch for new fault codes while measuring",
+  "tr": {
+   "es": "Vigilar nuevos códigos de avería durante la medición",
+   "fr": "Surveiller les nouveaux codes défaut pendant la mesure",
+   "pt": "Vigiar novos códigos de falha durante a medição",
+   "it": "Controllare i nuovi codici di errore durante la misurazione",
+   "nl": "Tijdens het meten op nieuwe foutcodes letten",
+   "pl": "Pilnuj nowych kodów usterek podczas pomiaru",
+   "cs": "Během měření hlídat nové chybové kódy",
+   "ru": "Следить за новыми кодами ошибок во время измерения",
+   "uk": "Стежити за новими кодами помилок під час вимірювання",
+   "tr": "Ölçüm sırasında yeni arıza kodlarını izle",
+   "ar": "مراقبة رموز الأعطال الجديدة أثناء القياس",
+   "hi": "मापते समय नए फ़ॉल्ट कोड पर नज़र रखें",
+   "zh": "测量时留意新的故障码",
+   "ja": "測定中に新しい故障コードを見張る",
+   "ko": "측정 중 새 고장 코드 살피기",
+   "id": "Pantau kode kerusakan baru selama pengukuran"
+  }
+ },
+ {
+  "context": "caruspex::SettingsPage",
+  "de": "Alle 30 Sekunden fragt Caruspex zwischen zwei Messwerten nach vorläufigen Fehlern. Kommt ein neuer Code dazu, meldet es ihn sofort, oft schon bevor die Motorkontrollleuchte angeht. Beim Messen der Beschleunigung ruht das.",
+  "en": "Every 30 seconds Caruspex asks for pending faults between two readings. When a new code comes up it says so at once, often before the engine light comes on. This rests while the acceleration is measured.",
+  "tr": {
+   "es": "Cada 30 segundos Caruspex pregunta por fallos pendientes entre dos lecturas. Si aparece un código nuevo, lo avisa al momento, a menudo antes de que se encienda el testigo del motor. Mientras se mide la aceleración, esto queda en pausa.",
+   "fr": "Toutes les 30 secondes, Caruspex demande les défauts en attente entre deux mesures. Si un nouveau code apparaît, il le signale aussitôt, souvent avant que le voyant moteur ne s'allume. Pendant la mesure de l'accélération, cette surveillance est suspendue.",
+   "pt": "A cada 30 segundos o Caruspex pergunta por falhas pendentes entre duas leituras. Se surgir um código novo, ele avisa na hora, muitas vezes antes de a luz do motor acender. Durante a medição da aceleração isso fica em pausa.",
+   "it": "Ogni 30 secondi Caruspex chiede gli errori in sospeso tra due letture. Se compare un codice nuovo, lo segnala subito, spesso prima che si accenda la spia motore. Durante la misura dell'accelerazione il controllo è sospeso.",
+   "nl": "Elke 30 seconden vraagt Caruspex tussen twee metingen naar voorlopige fouten. Komt er een nieuwe code bij, dan meldt het die meteen, vaak al voordat het motorstoringslampje aangaat. Tijdens het meten van de acceleratie staat dit stil.",
+   "pl": "Co 30 sekund Caruspex pyta między dwoma odczytami o usterki oczekujące. Gdy pojawi się nowy kod, zgłasza go od razu, często zanim zapali się kontrolka silnika. Podczas pomiaru przyspieszenia ta funkcja jest wstrzymana.",
+   "cs": "Každých 30 sekund se Caruspex mezi dvěma hodnotami zeptá na předběžné závady. Když přibude nový kód, hned ho ohlásí, často ještě než se rozsvítí kontrolka motoru. Při měření zrychlení se to pozastaví.",
+   "ru": "Каждые 30 секунд Caruspex между двумя показаниями запрашивает предварительные ошибки. Если появился новый код, программа сообщает о нём сразу, часто ещё до того, как загорится лампа двигателя. Во время измерения разгона это приостанавливается.",
+   "uk": "Кожні 30 секунд Caruspex між двома показниками запитує попередні помилки. Якщо з'явився новий код, програма повідомляє про нього одразу, часто ще до того, як засвітиться лампа двигуна. Під час вимірювання розгону це призупиняється.",
+   "tr": "Caruspex her 30 saniyede bir iki ölçüm arasında bekleyen arızaları sorar. Yeni bir kod çıkarsa bunu hemen bildirir, çoğu zaman motor arıza lambası yanmadan önce. Hızlanma ölçülürken bu durur.",
+   "ar": "كل 30 ثانية يسأل Caruspex بين قراءتين عن الأعطال المعلَّقة. إذا ظهر رمز جديد يُبلغ عنه فورًا، وغالبًا قبل أن تضيء لمبة فحص المحرك. يتوقف ذلك أثناء قياس التسارع.",
+   "hi": "हर 30 सेकंड में Caruspex दो रीडिंग के बीच पेंडिंग फ़ॉल्ट पूछता है। नया कोड आते ही वह तुरंत बताता है, अक्सर चेक इंजन लाइट जलने से पहले। एक्सेलरेशन मापते समय यह रुका रहता है।",
+   "zh": "Caruspex 每 30 秒在两次读数之间查询一次待定故障。出现新故障码时会立即提示，往往在发动机故障灯亮起之前。测量加速时会暂停。",
+   "ja": "Caruspex は 30 秒ごとに、測定の合間に保留中の故障を問い合わせます。新しいコードが出るとすぐに知らせます。エンジン警告灯が点く前に分かることもよくあります。加速の測定中は休止します。",
+   "ko": "Caruspex는 30초마다 측정 사이에 보류 중인 고장을 조회합니다. 새 코드가 나타나면 바로 알려 주며, 엔진 경고등이 켜지기 전인 경우가 많습니다. 가속을 측정하는 동안에는 쉽니다.",
+   "id": "Setiap 30 detik Caruspex menanyakan kerusakan tertunda di antara dua pembacaan. Jika muncul kode baru, Caruspex langsung memberi tahu, sering kali sebelum lampu check engine menyala. Saat akselerasi diukur, ini dihentikan sementara."
+  }
+ },
+ {
+  "context": "caruspex::Usability",
+  "de": "Neue Fehlercodes lassen sich gerade nicht abfragen, der letzte Stand gilt weiter.",
+  "en": "New fault codes cannot be read right now, the last known state still stands.",
+  "tr": {
+   "es": "Ahora mismo no se pueden consultar nuevos códigos de avería; sigue valiendo el último estado conocido.",
+   "fr": "Impossible de demander les nouveaux codes défaut pour le moment ; le dernier état connu reste valable.",
+   "pt": "No momento não é possível consultar novos códigos de falha; o último estado conhecido continua valendo.",
+   "it": "Al momento non è possibile leggere nuovi codici di errore; resta valido l'ultimo stato noto.",
+   "nl": "Nieuwe foutcodes kunnen nu niet worden opgevraagd; de laatst bekende stand blijft gelden.",
+   "pl": "Nie można teraz odczytać nowych kodów usterek; nadal obowiązuje ostatni znany stan.",
+   "cs": "Nové chybové kódy teď nelze načíst, dál platí poslední známý stav.",
+   "ru": "Сейчас не удаётся запросить новые коды ошибок, действует последнее известное состояние.",
+   "uk": "Зараз не вдається запитати нові коди помилок, діє останній відомий стан.",
+   "tr": "Yeni arıza kodları şu anda sorgulanamıyor, bilinen son durum geçerli.",
+   "ar": "يتعذر الآن الاستعلام عن رموز أعطال جديدة، وتبقى آخر حالة معروفة سارية.",
+   "hi": "अभी नए फ़ॉल्ट कोड नहीं पूछे जा सकते, पिछली ज्ञात स्थिति ही मान्य है।",
+   "zh": "目前无法查询新的故障码，仍以最后一次已知状态为准。",
+   "ja": "現在、新しい故障コードを問い合わせできません。最後に確認した状態が引き続き有効です。",
+   "ko": "지금은 새 고장 코드를 조회할 수 없으며, 마지막으로 확인된 상태가 유지됩니다.",
+   "id": "Kode kerusakan baru saat ini tidak dapat ditanyakan, keadaan terakhir yang diketahui tetap berlaku."
+  }
+ }
+]

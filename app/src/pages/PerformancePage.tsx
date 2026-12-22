@@ -98,7 +98,7 @@ export default function PerformancePage() {
       samples.current = [];
       setRuns({});
       setState(tr("Misst. Aus dem Stand losfahren oder bei 80 km/h durchbeschleunigen."));
-      await call("start_live", { pids: [0x0d] });
+      await call("start_live", { pids: [0x0d], timing: true });
     } else {
       setState(tr("Messung beendet. Die Zeiten bleiben stehen, bis neu gemessen wird."));
       await call("stop_live");

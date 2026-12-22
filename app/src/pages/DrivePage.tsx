@@ -6,17 +6,20 @@
 import { useEffect, useMemo, useRef, type CSSProperties } from "react";
 import { call } from "../api";
 import { Icon, type IconName } from "../components/Icon";
-import { Button, EmptyState, Page } from "../components/ui";
+import { Button, Check, EmptyState, Page } from "../components/ui";
 import { localeNumber, t, translator } from "../i18n";
 import { usePageActive } from "../lib/hooks";
 import { navigate } from "../shell/nav";
 import { useLiveRows } from "../state/liveView";
-import { useSession } from "../state/session";
+import { applySettings, useSession, useSettings } from "../state/session";
 import "./DrivePage.css";
 
 const tu = translator("caruspex::Usability");
 
 export const DRIVE_PIDS = [0x0d, 0x0c, 0x05, 0x42] as const;
+
+// New fault codes in large type; the rest is counted and in the fault list.
+const SHOWN = 3;
 
 interface Reading {
   value: number;
@@ -26,7 +29,7 @@ interface Reading {
 
 // The coolant is too hot from 110 °C, the voltage is off below 12 V or
 // above 15 V (a running engine charges with about 13.8 to 14.7 V).
-export function driveWarnings(values: Map<number, Reading>, mil: boolean, faults: number): { icon: IconName; text: string; tone: string }[] {
+export function driveWarnings(values: Map<number, Reading>, mil: boolean, faults: number, unread = false): { icon: IconName; text: string; tone: string }[] {
   const out: { icon: IconName; text: string; tone: string }[] = [];
   if (mil) out.push({ icon: "engine", text: tu("Motorkontrollleuchte an"), tone: "var(--warn)" });
   if (faults > 0) out.push({ icon: "alert", text: tu("Gespeicherte Fehler: %1", faults), tone: "var(--warn)" });
@@ -35,6 +38,7 @@ export function driveWarnings(values: Map<number, Reading>, mil: boolean, faults
   const volts = values.get(0x42);
   if (volts && volts.value > 0 && volts.value < 12) out.push({ icon: "battery", text: tu("Spannung zu niedrig, die Lichtmaschine lädt nicht"), tone: "var(--bad)" });
   if (volts && volts.value > 15) out.push({ icon: "battery", text: tu("Spannung zu hoch, der Regler überlädt"), tone: "var(--bad)" });
+  if (unread) out.push({ icon: "alert", text: tu("Neue Fehlercodes lassen sich gerade nicht abfragen, der letzte Stand gilt weiter."), tone: "var(--warn)" });
   const odd = [...values].some(([pid, r]) => r.warn && pid !== 0x05 && pid !== 0x42);
   if (odd) out.push({ icon: "alert", text: tu("Ein Wert liegt außerhalb des üblichen Bereichs"), tone: "var(--warn)" });
   return out;
@@ -61,6 +65,9 @@ export default function DrivePage() {
   const connected = useSession((s) => s.connected);
   const mil = useSession((s) => s.status?.mil ?? false);
   const faults = useSession((s) => s.faults.filter((f) => f.stored).length);
+  const fresh = useSession((s) => s.newFaults);
+  const unread = useSession((s) => s.watchUnread);
+  const settings = useSettings();
   // The newest reading of each of the four, while the page is on screen.
   const rows = useLiveRows(DRIVE_PIDS);
   const values = useMemo(() => {
@@ -84,7 +91,7 @@ export default function DrivePage() {
     };
   }, [active, connected]);
 
-  const warnings = driveWarnings(values, mil, faults);
+  const warnings = driveWarnings(values, mil, faults, unread && settings.watchFaults);
 
   return (
     <Page className="drive-page" wide>
@@ -105,6 +112,16 @@ export default function DrivePage() {
         </EmptyState>
       ) : (
         <>
+          {/* Above the values, so it is on screen without scrolling. */}
+          <div className="drive-warnings" role="alert">
+            {fresh.slice(-SHOWN).reverse().map((f) => (
+              <div key={f.code} className="drive-warning fresh" style={{ "--tone": "var(--bad)" } as CSSProperties}>
+                <Icon name="alert" size={34} />
+                <span>{t("caruspex::MainWindow", "Neuer Fehlercode: %1", `${f.code}, ${f.text}`)}</span>
+              </div>
+            ))}
+            {fresh.length > SHOWN && <div className="drive-more num">+{fresh.length - SHOWN}</div>}
+          </div>
           <div className="drive-grid">
             <Big caption={tu("Geschwindigkeit")} icon="gauge" reading={values.get(0x0d)} decimals={0} />
             <Big caption={tu("Drehzahl")} icon="activity" reading={values.get(0x0c)} decimals={0} />
@@ -112,7 +129,7 @@ export default function DrivePage() {
             <Big caption={tu("Bordspannung")} icon="battery" reading={values.get(0x42)} decimals={1} />
           </div>
           <div className="drive-warnings" aria-live="polite">
-            {warnings.length === 0 ? (
+            {warnings.length === 0 && fresh.length === 0 ? (
               <div className="drive-warning ok" style={{ "--tone": "var(--good)" } as CSSProperties}>
                 <Icon name="check-circle" size={26} />
                 <span>{tu("Keine Warnung")}</span>
@@ -126,6 +143,9 @@ export default function DrivePage() {
               ))
             )}
           </div>
+          <Check checked={settings.watchFaults} onChange={(watchFaults) => void applySettings({ ...settings, watchFaults })}>
+            {t("caruspex::SettingsPage", "Während der Messung auf neue Fehlercodes achten")}
+          </Check>
         </>
       )}
     </Page>
