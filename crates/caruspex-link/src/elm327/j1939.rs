@@ -104,6 +104,13 @@ impl Elm327 {
         transport: Box<dyn Transport>,
         rates_kbit: &[u32],
     ) -> Result<u32, String> {
+        if !self.can_allowed {
+            return Err(l(
+                "Dieses Auto darf nie über CAN gefragt werden, J1939 läuft aber über CAN.",
+                "This car must never be asked over CAN, but J1939 runs over CAN.",
+            )
+            .to_string());
+        }
         self.transport = Some(transport);
         self.silent = false;
         self.lost = false;

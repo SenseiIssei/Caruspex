@@ -35,9 +35,9 @@ export default function ConnectPage() {
   const bt = useBluetooth(mode);
   const { ble } = bt;
   const vehicle = useVehicleChoice(adapter.setTruck);
-  const { generation } = vehicle;
+  const { generation, year } = vehicle;
   const { connected, connecting, cancelling, lost, stateTone, details, error, help, startConnect, cancelConnect } = useConnection(latest);
-  latest.current = { mode, port, address, replayPath, replayRealTime, ble, enetHost, canDevices, canIndex, canRate, canFd, truck, truckRate, generation, connected, connecting };
+  latest.current = { mode, port, address, replayPath, replayRealTime, ble, enetHost, canDevices, canIndex, canRate, canFd, truck, truckRate, generation, year, connected, connecting };
 
   // The hand-overs from other pages and the command line (connect:demo of
   // ?demo among them): registered when the page mounts.

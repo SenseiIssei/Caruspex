@@ -891,9 +891,64 @@ pub fn match_vin(vin: &VinInfo) -> CatalogMatch {
     m
 }
 
-/// ELM327 protocol order for this generation; empty if it has no OBD-II.
-pub fn protocol_order_for(g: &VehicleGeneration) -> String {
+/// ELM327 protocol order for this generation in a given year (0 = not
+/// known); empty if it has no OBD-II.
+pub fn protocol_order_for(g: &VehicleGeneration, year: i32) -> String {
+    if never_over_can(g, year) {
+        return g
+            .protocol_order
+            .chars()
+            .filter(|c| !('6'..='9').contains(c))
+            .collect();
+    }
     g.protocol_order.to_string()
+}
+
+/// The last model year of this generation that must never be asked over CAN,
+/// 0 for every car that may be.
+///
+/// Toyota 4Runner 2003 and 2004: a mere CAN attempt of a scan tool can make
+/// the stability control lose its calibration, which then has to be set
+/// again by the service procedure. California's own inspection system does
+/// not try CAN on them. Source: Bureau of Automotive Repair, On-Board
+/// Diagnostic Test Reference (27 July 2020), page 22.
+/// <https://www.bar.ca.gov/pdf/on-board-diagnostic-test-reference.pdf>
+pub fn no_can_until(g: &VehicleGeneration) -> i32 {
+    if g.brand == "Toyota" && g.model == "4Runner" && g.generation == "N210" {
+        2004
+    } else {
+        0
+    }
+}
+
+/// Whether this car must never be asked over CAN ([`no_can_until`]). With
+/// the year not known the answer is the careful one.
+pub fn never_over_can(g: &VehicleGeneration, year: i32) -> bool {
+    let until = no_can_until(g);
+    until != 0 && year <= until
+}
+
+/// The same by the VIN: JTE, then B or Z (4x4, 4x2), U or T (V6, V8), 14 or
+/// 17, R, and 3 or 4 for the model year. Checked against NHTSA's vPIC.
+pub fn vin_never_over_can(vin: &str) -> bool {
+    let v = vin.trim().as_bytes();
+    let is = |at: usize, set: &[u8]| set.contains(&v[at].to_ascii_uppercase());
+    v.len() == 17
+        && v[..3].eq_ignore_ascii_case(b"JTE")
+        && is(3, b"BZ")
+        && is(4, b"UT")
+        && v[5] == b'1'
+        && is(6, b"47")
+        && is(7, b"R")
+        && is(9, b"34")
+}
+
+/// Why Caruspex leaves CAN out for such a car.
+pub fn never_over_can_text() -> &'static str {
+    l(
+        "Toyota 4Runner, Modelljahre 2003 und 2004: Caruspex verbindet sich nur über die K-Leitung, nie über CAN. Laut der kalifornischen Behörde BAR kann schon ein Versuch über CAN die Stabilitätskontrolle (VSC) verstellen.",
+        "Toyota 4Runner, model years 2003 and 2004: Caruspex only connects over the K-line, never over CAN. According to the California Bureau of Automotive Repair (BAR), even an attempt over CAN can upset the calibration of the stability control (VSC).",
+    )
 }
 
 /// Connector of a car of this generation in a given year (0 = first year).
@@ -1147,6 +1202,10 @@ pub fn diagnosis_text(g: &VehicleGeneration, year: i32) -> String {
         ));
         out.push_str(connector_name(g.late_connector));
         out.push('.');
+    }
+    if never_over_can(g, year) {
+        out.push(' ');
+        out.push_str(never_over_can_text());
     }
     let note = g.note.get();
     if !note.is_empty() {

@@ -51,6 +51,7 @@
     $("title").textContent = t("web_title");
     $("intro").textContent = t("web_intro");
     $("unsupported").textContent = t("web_unsupported");
+    $("no-can").textContent = t("web_4runner");
     $("usb").textContent = t("connect_usb");
     $("ble").textContent = t("connect_ble");
     $("demo").textContent = t("demo");

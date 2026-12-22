@@ -1,0 +1,5 @@
+{
+ "c-nocan-1": "Toyota 4Runner, 2003 ve 2004 model yılları: Caruspex yalnızca K hattı üzerinden bağlanır, asla CAN üzerinden değil. Kaliforniya'daki Bureau of Automotive Repair (BAR) kurumuna göre CAN üzerinden tek bir deneme bile denge kontrolünün (VSC) kalibrasyonunu bozabilir.",
+ "c-nocan-2": "Bu adaptör protokolü kendisi arar ve CAN'ı da denerdi. Bu araca asla CAN üzerinden sorulmamalıdır, lütfen başka bir adaptör kullanın.",
+ "c-nocan-3": "Bu araca asla CAN üzerinden sorulmamalıdır, J1939 ise CAN üzerinden çalışır."
+}

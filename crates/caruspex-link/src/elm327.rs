@@ -72,6 +72,17 @@ pub enum HeaderFormat {
 /// Order suited to VAG: K-Line first (A2), then CAN (A4 B7).
 pub const PROTOCOL_ORDER_KLINE_FIRST: &str = "54312678";
 pub const PROTOCOL_ORDER_CAN_FIRST: &str = "67891543";
+/// For a car that must never be asked over CAN: K-line and J1850 only.
+pub const PROTOCOL_ORDER_WITHOUT_CAN: &str = "54312";
+
+fn is_can_protocol(id: char) -> bool {
+    ('6'..='9').contains(&id)
+}
+
+/// Whether an order leaves CAN out on purpose. An empty one says nothing.
+pub fn order_leaves_out_can(order: &str) -> bool {
+    !order.is_empty() && !order.chars().any(is_can_protocol)
+}
 
 /// Adaptive timing of the adapter (ATAT). The adapter measures how fast the
 /// control units answer and shortens its own wait accordingly. ATAT1 is the
@@ -787,6 +798,7 @@ pub struct Elm327 {
     obd_on_uds: bool,
     listen_only: bool,
     without_obd: bool,
+    can_allowed: bool,
     stn_id: String,
     version: String,
     protocol_text: String,
@@ -882,6 +894,7 @@ impl Elm327 {
             obd_on_uds: false,
             listen_only: false,
             without_obd: false,
+            can_allowed: true,
             stn_id: String::new(),
             version: "?".to_string(),
             protocol_text: l("unbekannt", "unknown").to_string(),
@@ -1016,6 +1029,14 @@ impl Elm327 {
     pub fn connect_trace(&self) -> &ConnectTrace {
         &self.trace
     }
+    /// `false` keeps the next connections off CAN, for a car that takes harm
+    /// from the mere attempt: protocols 6 to 9 are left out of every order,
+    /// SAE J1939 is refused, and so is an adapter that picks the protocol
+    /// itself, because its search includes CAN.
+    pub fn set_can_allowed(&mut self, allowed: bool) {
+        self.can_allowed = allowed;
+    }
+
     /// Connected only for listening: the car does not answer OBD, but there
     /// is traffic on CAN 500 kbit (Tesla). Values come from broadcast frames.
     pub fn listen_only(&self) -> bool {
@@ -1113,7 +1134,7 @@ impl Elm327 {
         self.protocol_id
     }
     pub fn is_can(&self) -> bool {
-        ('6'..='9').contains(&self.protocol_id)
+        is_can_protocol(self.protocol_id)
     }
     /// Whether the open CAN protocol uses 29-bit addresses.
     pub fn can_29bit(&self) -> bool {
@@ -1934,9 +1955,27 @@ impl Elm327 {
         // search is done once, not once per protocol, and what it found is
         // asked from the adapter.
         let mut searched_itself = false;
+        let without_can: String;
+        let protocol_order = if self.can_allowed {
+            protocol_order
+        } else {
+            without_can = protocol_order
+                .chars()
+                .filter(|&id| !is_can_protocol(id))
+                .collect();
+            without_can.as_str()
+        };
         for proto in protocol_order.chars() {
             self.trace.protocols_tried.push(proto);
             let own_choice = refused(&self.at(&format!("SP{proto}"), DEFAULT_SEND_TIMEOUT_MS));
+            if own_choice && !self.can_allowed {
+                // Nothing was sent to the car yet, and nothing will be.
+                return Err(l(
+                    "Dieser Adapter sucht das Protokoll selbst und würde dabei auch CAN versuchen. Dieses Auto darf nie über CAN gefragt werden, bitte einen anderen Adapter nehmen.",
+                    "This adapter searches the protocol by itself and would also try CAN. This car must never be asked over CAN, please use another adapter.",
+                )
+                .to_string());
+            }
             if own_choice {
                 if searched_itself {
                     continue;
@@ -1959,8 +1998,8 @@ impl Elm327 {
             } else {
                 8000
             };
-            let is_can = |id: char| ('6'..='9').contains(&id);
-            let can = is_can(proto) || (own_choice && protocol_order.chars().any(is_can));
+            let can = is_can_protocol(proto)
+                || (own_choice && protocol_order.chars().any(is_can_protocol));
             for _ in 0..2 {
                 let mut probe = self.request("0100", 0x01, timeout);
                 if !probe.ok() && probe.status != ElmStatus::AdapterError && can {
