@@ -33,3 +33,5 @@ Après la connexion, Caruspex lit le VIN et vous dit de quelle voiture il s'agit
 ## 5. Garage et rapports
 
 Chaque voiture est reconnue par son VIN et a sa propre fiche dans le garage, avec l'historique de ses contrôles et de ses relevés de kilométrage. Le rapport d'inspection peut être enregistré en PDF pour le garage.
+
+Le garage conserve aussi les recherches de tous les calculateurs et montre ce qui a changé entre deux d'entre elles : codes défaut nouveaux ou disparus, autre logiciel, autre calculateur. Pratique avant et après un passage à l'atelier.

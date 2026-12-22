@@ -71,7 +71,8 @@ pub struct ValueRow {
 
 /// A row that stands for several values in a line, such as the voltages of
 /// the battery cells: the names count up with "{n}" and the bytes "[0]",
-/// "[1]" of the equation move on by `step`.
+/// "[1]" of the equation move on by `step`. With step 0 every value has an
+/// identifier of its own and the request counts up (22F29F, 22F2A0, ...).
 pub struct Repeat {
     pub first: u16,
     pub count: u16,
@@ -107,6 +108,17 @@ impl ValueRow {
         out + rest
     }
 
+    /// The request of the `i`-th value.
+    fn request(&self, i: u16) -> String {
+        if i > 0
+            && self.repeat.step == 0
+            && let Ok(first) = u32::from_str_radix(self.request, 16)
+        {
+            return format!("{:06X}", first + u32::from(i));
+        }
+        self.request.to_string()
+    }
+
     /// The `i`-th value with texts in the active language.
     fn pid(&self, key: i32, i: u16) -> CustomPid {
         let pack = &PACKS[self.pack];
@@ -114,7 +126,7 @@ impl ValueRow {
         CustomPid {
             name: numbered(self.name.get(), n),
             short_name: numbered(self.short_name.get(), n),
-            request: self.request.to_string(),
+            request: self.request(i),
             header: self.header.to_string(),
             response: self.response.to_string(),
             equation: self.equation(i),
@@ -346,7 +358,13 @@ pub fn packs_for_model(brand: &str, model: &str) -> Vec<&'static str> {
     TABLE
         .iter()
         .filter(|(_, brands, words)| {
-            brands.iter().any(|b| brand.contains(b)) && words.iter().any(|w| model.contains(w))
+            // "Ioniq" is also the first word of the Ioniq 3, 5, 6 and 9, which
+            // are other cars with other control units.
+            let fits = |w: &&str| match *w {
+                "ioniq" => model.contains("ioniq") && !model.contains(|c: char| c.is_ascii_digit()),
+                w => model.contains(w),
+            };
+            brands.iter().any(|b| brand.contains(b)) && words.iter().any(fits)
         })
         .map(|(id, _, _)| *id)
         .filter(|id| find_pack(id).is_some())

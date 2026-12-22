@@ -757,7 +757,10 @@ impl<S: ByteStream> BmwKLine<S> {
         // The header may or may not be part of the answer (a J2534 device
         // strips it); the positive response C1 is in there either way.
         let body = answer.get(1..).unwrap_or_default();
-        if let Some(at) = body.iter().position(|&b| b == kwp::NEGATIVE) {
+        // A refusal names the service; a 7F on its own is an address or the
+        // checksum.
+        let refusal = [kwp::NEGATIVE, kwp::START_COMMUNICATION];
+        if let Some(at) = body.windows(2).position(|pair| pair == refusal) {
             let code = body.get(at + 2).copied().unwrap_or(0);
             return Err(BmwError::Failed(negative_response_text(code)));
         }

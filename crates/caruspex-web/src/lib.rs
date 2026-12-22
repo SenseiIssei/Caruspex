@@ -147,6 +147,8 @@ pub struct Session {
     failure: Option<Failure>,
     /// For Clear: did the car acknowledge with 44?
     clear_ack: Option<bool>,
+    /// A control unit said something in the current operation.
+    answered: bool,
     op: Option<Op>,
 }
 
@@ -163,6 +165,7 @@ impl Session {
         self.ecus.clear();
         self.failure = None;
         self.clear_ack = None;
+        self.answered = false;
         self.op = Some(op);
         let read = [
             Step::Codes(Kind::Stored),
@@ -206,6 +209,12 @@ impl Session {
             return;
         };
         let lines = reply_lines(reply, step.command());
+        // Not even a prompt: the adapter is gone. Without this its silence
+        // would pass for an empty fault memory.
+        if reply.is_empty() && matches!(step, Step::Codes(_) | Step::Status | Step::Clear) {
+            self.failure = Some(Failure::NoAdapter);
+            return;
+        }
         match step {
             Step::Reset => {
                 // Echo is still on here, and some clones send noise first.
@@ -219,7 +228,7 @@ impl Session {
             }
             Step::Setting(_) => {}
             Step::Search => {
-                let messages = parse(&lines, ProtocolHint::Unknown);
+                let (messages, _) = parse(&lines, ProtocolHint::Unknown);
                 if !messages.iter().any(|m| m.data.first() == Some(&0x41)) {
                     self.failure = Some(if lines.is_empty() {
                         Failure::NoAdapter
@@ -248,7 +257,14 @@ impl Session {
                     self.failure = Some(Failure::Bus);
                     return;
                 }
-                for m in parse(&lines, self.hint()) {
+                let (messages, whole) = parse(&lines, self.hint());
+                if !whole {
+                    // Codes are missing: no list is better than a short one.
+                    self.failure = Some(Failure::Bus);
+                    return;
+                }
+                self.answered |= !messages.is_empty();
+                for m in messages {
                     let Some((&sid, data)) = m.data.split_first() else {
                         continue;
                     };
@@ -279,7 +295,14 @@ impl Session {
                 }
             }
             Step::Status => {
-                for m in parse(&lines, self.hint()) {
+                let (messages, _) = parse(&lines, self.hint());
+                self.answered |= !messages.is_empty();
+                if !self.answered {
+                    // The last question, and none was answered: ignition off.
+                    self.failure = Some(Failure::NoCar);
+                    return;
+                }
+                for m in messages {
                     if m.data.len() >= 3 && m.data[0] == 0x41 && m.data[1] == 0x01 {
                         let a = m.data[2];
                         if !self.ecus.iter().any(|e| e.ecu == m.source) {
@@ -293,7 +316,8 @@ impl Session {
                 }
             }
             Step::Clear => {
-                let messages = parse(&lines, self.hint());
+                let (messages, _) = parse(&lines, self.hint());
+                self.answered |= !messages.is_empty();
                 self.clear_ack = Some(messages.iter().any(|m| m.data.first() == Some(&0x44)));
             }
         }
@@ -328,6 +352,9 @@ impl Session {
     /// the system again, so they do not count.
     pub fn cleared(&self) -> Option<bool> {
         let ack = self.clear_ack?;
+        if !ack && self.failure.is_some() {
+            return Some(false); // nothing is known about what is left
+        }
         Some(ack || !self.faults.iter().any(|f| f.kind != Kind::Permanent))
     }
 
@@ -556,10 +583,13 @@ fn source_text(digits: &[u8]) -> String {
 }
 
 /// Splits the lines into messages, putting multi-frame CAN answers back
-/// together per sender.
-fn parse(lines: &[String], hint: ProtocolHint) -> Vec<Message> {
-    // (source, expected length, bytes) of CAN messages being assembled
-    let mut can: Vec<(String, usize, Vec<u8>)> = Vec::new();
+/// together per sender. False if frames of such an answer are missing; the
+/// answer is left out then.
+fn parse(lines: &[String], hint: ProtocolHint) -> (Vec<Message>, bool) {
+    // (source, expected length, bytes, number of the next frame) of CAN
+    // messages being assembled
+    let mut can: Vec<(String, usize, Vec<u8>, u8)> = Vec::new();
+    let mut whole = true;
     let mut out: Vec<Message> = Vec::new();
     for line in lines {
         let Some(digits) = hex_digits(line) else {
@@ -612,14 +642,26 @@ fn parse(lines: &[String], hint: ProtocolHint) -> Vec<Message> {
             }
             1 if bytes.len() >= 2 => {
                 let len = (usize::from(pci & 0x0F) << 8) | usize::from(bytes[1]);
-                can.retain(|(s, _, _)| *s != source);
-                can.push((source, len, bytes[2..].to_vec()));
+                can.retain(|(s, ..)| *s != source);
+                can.push((source, len, bytes[2..].to_vec(), 1));
             }
             2 => {
-                if let Some(i) = can.iter().position(|(s, _, _)| *s == source) {
+                if let Some(i) = can.iter().position(|(s, ..)| *s == source) {
+                    // The frames carry a running number of four bits.
+                    let (number, next) = (pci & 0x0F, can[i].3);
+                    if number == next.wrapping_sub(1) & 0x0F {
+                        continue; // the last one once more
+                    }
+                    if number != next {
+                        // One got lost: the rest would stand in the wrong place.
+                        can.remove(i);
+                        whole = false;
+                        continue;
+                    }
+                    can[i].3 = (next + 1) & 0x0F;
                     can[i].2.extend_from_slice(&bytes[1..]);
                     if can[i].2.len() >= can[i].1 {
-                        let (source, len, mut data) = can.remove(i);
+                        let (source, len, mut data, _) = can.remove(i);
                         data.truncate(len);
                         out.push(Message { source, data });
                     }
@@ -628,7 +670,7 @@ fn parse(lines: &[String], hint: ProtocolHint) -> Vec<Message> {
             _ => {}
         }
     }
-    out
+    (out, whole && can.is_empty())
 }
 
 // --- JSON without a library -------------------------------------------------------------
