@@ -89,6 +89,22 @@ fn log_lines(events: &[(String, Value)]) -> Vec<String> {
         .collect()
 }
 
+/// What the phone keeps its screen on for.
+#[test]
+fn measuring_is_reading_values_and_nothing_else() {
+    let (mut worker, _sink) = demo_worker();
+    assert!(!worker.measuring(), "connected alone does not count");
+    worker.handle(Job::StartLive(vec![0x0D, 0x0C, 0x05, 0x42]));
+    assert!(worker.measuring());
+    worker.handle(Job::StopLive);
+    assert!(!worker.measuring());
+    worker.handle(Job::StartLive(vec![0x0D]));
+    worker.handle(Job::Close);
+    assert!(!worker.measuring());
+    assert!(Job::HealthCheck(60).measures_long());
+    assert!(!Job::ReadFaults.measures_long());
+}
+
 #[test]
 fn connected_reports_the_way_it_went() {
     let (_worker, sink) = demo_worker();
