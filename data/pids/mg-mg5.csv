@@ -46,10 +46,9 @@ Battery error number,Batt error,22B047,A,0,255,,7E5,7ED,Fehlernummer der Batteri
 Odometer (vehicle control unit),Odo VCU,22E101,INT24(A:B:C),0,1000000,km,7E3,7EB,Kilometerstand (Fahrzeugsteuerung),km VCU
 # Source: OVMS mg_poll_vcu.cpp, vcuVehicleSpeedPid ((value - 20000) / 100)
 Vehicle speed,Speed,22BA00,(INT16(A:B)-20000)/100,0,200,km/h,7E3,7EB,Geschwindigkeit,Tempo
-# Source: OVMS mg_poll_vcu.cpp, vcuMotorSpeedPid (value - 0x7FFF). The torque
-# (22B401) is left out: value - 0x7FFF in Nm gives 2050 Nm for a recorded answer
-# of a ZS EV, and another project divides by ten.
+# Source: OVMS mg_poll_vcu.cpp, vcuMotorSpeedPid and vcuMotorTorquePid (value - 0x7FFF)
 Motor speed,Motor rpm,22B402,INT16(A:B)-32767,-16000,16000,1/min,7E3,7EB,Drehzahl des Elektromotors,E-Motor U/min
+Motor torque,Torque,22B401,INT16(A:B)-32767,-300,300,Nm,7E3,7EB,Drehmoment des Elektromotors,Drehmoment
 # Source: OVMS mg_poll_vcu.cpp, vcuMotorTempPid and vcuCoolantTempPid (byte - 40)
 Motor temperature,Motor T,22B405,A-40,-40,215,°C,7E3,7EB,Temperatur des Elektromotors,E-Motor °C
 Motor coolant temperature,Motor cool T,22B309,A-40,-40,215,°C,7E3,7EB,Kühlmitteltemperatur des Elektromotors,Kühlmittel
