@@ -634,3 +634,43 @@ fn can_front_end_gives_up_on_a_unit_that_stays_busy() {
         assert!(took < Duration::from_secs(35), "{what} took {took:?}");
     }
 }
+
+/// A unit with a long answer (216 bytes) whose 30 consecutive frames come
+/// 50 ms apart: slow, but each well within the 1000 ms N_Cr of ISO 15765-2.
+fn slow_long_answer() -> Timed {
+    Timed::new(Box::new(|f: &CanFrame| match f.data[0] >> 4 {
+        0 => vec![(
+            0,
+            frame(0x7E8, &[0x10, 216, 0x62, 0xF1, 0x90, 0x11, 0x11, 0x11]),
+        )],
+        3 => (1..=30u8)
+            .map(|n| {
+                (
+                    50 * u64::from(n),
+                    frame(0x7E8, &[0x20 | (n & 0x0F), 1, 2, 3, 4, 5, 6, 7]),
+                )
+            })
+            .collect(),
+        _ => Vec::new(),
+    }))
+}
+
+#[test]
+fn can_front_end_waits_for_each_consecutive_frame_not_the_whole_answer() {
+    let mut elm = timed_elm(slow_long_answer());
+    let lines = ask(&mut elm, "22F190");
+    assert_eq!(lines[0], "0D8");
+    assert_eq!(lines.len(), 32, "{lines:?}");
+
+    let mut elm = CanElm::new(Box::new(slow_long_answer()), "timed", 500000);
+    let request = IsoTpRequest {
+        request: 0x7E0,
+        response: 0x7E8,
+        extended: false,
+        target: None,
+        data: vec![0x22, 0xF1, 0x90],
+    };
+    let out = elm.exchange_all(&[request], 500);
+    assert_eq!(out[0].len(), 1, "one whole answer");
+    assert_eq!(out[0][0].len(), 216);
+}

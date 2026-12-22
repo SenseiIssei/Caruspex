@@ -493,6 +493,9 @@ impl CanElm {
                 deadline = deadline.max(now_ms() + FIRST_ANSWER_MS);
                 continue;
             } else if kind == 2 && a.multi {
+                // N_Cr of ISO 15765-2 is the wait for each consecutive frame,
+                // not for the whole answer: a long answer may take seconds.
+                deadline = deadline.max(now_ms() + FIRST_ANSWER_MS);
                 a.have += f.data.len() - 1;
                 a.frames.push(f);
                 if a.have >= a.total {
@@ -800,6 +803,10 @@ impl CanElm {
                 s.take(d);
                 self.link.send(&flow);
                 continue;
+            }
+            if s.collecting && d.first().is_some_and(|pci| pci >> 4 == 2) {
+                // The wait is per consecutive frame (N_Cr), as above.
+                s.deadline = s.deadline.max(now_ms() + FIRST_ANSWER_MS);
             }
             let Some(message) = s.take(d) else {
                 continue;
