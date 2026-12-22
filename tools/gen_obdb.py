@@ -689,9 +689,9 @@ def mg_fix(repo: str, request: str, response: str, fmt: dict):
     if response == "7EB" and request == "22BB05" and unit == "celsius" and "nullmin" not in fmt:
         return {**fmt, "nullmin": -40}  # 00 in two of nine answers, 7 to 43 C in the others
     if response == "7EB" and request == "22B401" and fmt.get("add") == -32767:
-        # 8801, recorded on a ZS EV, would be 2050 Nm. github.com/peternixon/MG-EV-OBD-PID
-        # (Apache 2.0, commit 2f485fc) divides by 10.
-        return {"len": 16, "max": 3276.8, "min": -3276.7, "div": 10, "add": -3276.7, "unit": "newtonMeters"}
+        # 8801, recorded on a ZS EV, would be 2050 Nm. One project divides by
+        # ten (github.com/peternixon/MG-EV-OBD-PID), OVMS does not.
+        return None
     if request in ("22B921", "22E101") and size == 24 and unit == "kilometers":
         return {**fmt, "nullmin": 0}  # 000000 between real mileages
     return fmt
