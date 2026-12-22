@@ -10,6 +10,7 @@ Stránka **Živé hodnoty** (profesionální režim) ukazuje, co snímače práv
 - Stav tachometru, rychlostní stupeň, teplota oleje, spotřeba paliva, točivý moment, plnicí tlak, teploty výfukových plynů, filtr pevných částic, AdBlue, NOx a hybridní baterie, pokud je auto hlásí.
 - Průběžný graf pro několik hodnot najednou. U dlouhých oken (až hodina) graf staré body prořídí, ale zachová každou špičku i každý propad.
 - Nahrávání do CSV.
+- Nejmenší, průměrná a největší hodnota každého měření a **vlastní meze varování**: když hodnota překročí tvou mez nahoru nebo dolů, objeví se na každé stránce hlášení, na přání s tónem.
 
 ## Hodnoty výrobce a vlastní hodnoty
 

@@ -123,6 +123,7 @@ forced per run with `--language fr` and so on. How translations are made and che
 - Every mode 01 value of SAE J1979 up to PID C4: 145 PIDs with more than 300 readings, grouped and searchable.
 - Odometer, gear, oil temperature, fuel rate, torque, boost, exhaust temperatures, particulate filter, AdBlue, NOx and hybrid battery, as far as the car reports them.
 - Rolling chart and CSV recording.
+- Smallest, average and largest reading for every value, and your own warning limits with a message on every page and an optional tone.
 
 ![Live data](docs/screenshot-live.png)
 

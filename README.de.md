@@ -71,6 +71,7 @@ Der Name kommt vom Haruspex, dem antiken Deuter, der aus den Innereien las. Hier
 - Alle Messwerte nach SAE J1979 bis PID C4, 145 PIDs mit über 300 Einzelwerten, nach Bereichen sortiert und durchsuchbar
 - Darunter Kilometerstand, Gang, Öltemperatur, Kraftstoffdurchfluss, Drehmoment, Ladedruck, Abgastemperatur, Partikelfilter, AdBlue, NOx und Hybridakku, soweit das Auto sie liefert
 - Mitlaufendes Diagramm, Aufzeichnung als CSV
+- Kleinster, mittlerer und größter Wert je Messwert, dazu eigene Warnschwellen mit Meldung auf jeder Seite und Ton auf Wunsch
 ![Live-Werte](docs/de/screenshot-live.png)
 
 **Messen**
