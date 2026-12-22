@@ -1,15 +1,19 @@
 // What the WebView2 control can do beyond Tauri's own API: print a page to
-// a PDF file (ICoreWebView2_7::PrintToPdf) and take a picture of the page
-// (CapturePreview). Both are COM calls, which is why this is the one module
-// of the app with unsafe code.
+// a PDF file (ICoreWebView2_7::PrintToPdf), take a picture of the page
+// (CapturePreview) and give memory back while the window is minimised. All
+// are COM calls, which is why this is the one module of the app with unsafe
+// code.
 #![allow(unsafe_code)]
 
 use std::path::Path;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::Sender;
 
-use tauri::WebviewWindow;
+use tauri::{Manager, WebviewWindow};
 use webview2_com::Microsoft::Web::WebView2::Win32::{
-    COREWEBVIEW2_CAPTURE_PREVIEW_IMAGE_FORMAT_PNG, ICoreWebView2_7, ICoreWebView2PrintSettings,
+    COREWEBVIEW2_CAPTURE_PREVIEW_IMAGE_FORMAT_PNG, COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_LOW,
+    COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_NORMAL, ICoreWebView2_7, ICoreWebView2_19,
+    ICoreWebView2PrintSettings,
 };
 use webview2_com::{CapturePreviewCompletedHandler, PrintToPdfCompletedHandler};
 use windows::Win32::Storage::FileSystem::FILE_ATTRIBUTE_NORMAL;
@@ -80,6 +84,36 @@ pub fn capture_png(webview: &WebviewWindow, path: &Path, done: Sender<Result<(),
         };
         if let Err(e) = run() {
             let _ = failed.send(Err(e.message()));
+        }
+    });
+}
+
+/// While the window is minimised WebView2 gives back what it only holds to
+/// draw faster. The page goes on running, so a recording or the trip
+/// computer misses nothing.
+pub fn shrink_while_minimized(window: &tauri::Window) {
+    static SMALL: AtomicBool = AtomicBool::new(false);
+    let small = window.is_minimized().unwrap_or(false);
+    if SMALL.swap(small, Ordering::Relaxed) == small {
+        return;
+    }
+    let Some(webview) = window.app_handle().get_webview_window("main") else {
+        return;
+    };
+    let level = if small {
+        COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_LOW
+    } else {
+        COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_NORMAL
+    };
+    let _ = webview.with_webview(move |view| {
+        // SAFETY: called on the thread of the window with its own WebView2.
+        // An older runtime without this interface just keeps its memory.
+        unsafe {
+            if let Ok(core) = view.controller().CoreWebView2()
+                && let Ok(core) = core.cast::<ICoreWebView2_19>()
+            {
+                let _ = core.SetMemoryUsageTargetLevel(level);
+            }
         }
     });
 }

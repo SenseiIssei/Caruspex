@@ -8,8 +8,8 @@ import { Button, Card } from "../../components/ui";
 import { translator } from "../../i18n";
 import { useAppEvent, useBackendEvent } from "../../lib/hooks";
 import { navigate } from "../../shell/nav";
+import { changeLive, startLive, stopLive, useLiveRun } from "../../state/liveRun";
 import { useLiveValues } from "../../state/liveView";
-import { useResumeLive } from "../../state/resumeLive";
 
 const tr = translator("caruspex::DashboardPage");
 
@@ -44,7 +44,7 @@ function saveGauges(pids: number[]): void {
 export function GaugeCard({ connected }: { connected: boolean }) {
   const [table, setTable] = useState<Map<number, PidInfo>>(new Map());
   const [pids, setPids] = useState<number[]>(loadGauges);
-  const [running, setRunning] = useState(false);
+  const running = useLiveRun("gauges");
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -68,20 +68,12 @@ export function GaugeCard({ connected }: { connected: boolean }) {
   })();
 
   useBackendEvent("closed", () => {
-    setRunning(false);
     setMenuOpen(false);
   });
 
-  useResumeLive("gauges", running, connected, () => {
-    setRunning(true);
-    void call("start_live", { pids: shownPids });
-  });
-
   const toggle = () => {
-    const next = !running;
-    setRunning(next);
-    if (next) void call("start_live", { pids: shownPids });
-    else void call("stop_live");
+    if (running) void stopLive("gauges");
+    else void startLive("gauges", shownPids);
   };
   const toggleRef = useRef(toggle);
   toggleRef.current = toggle;
@@ -117,7 +109,7 @@ export function GaugeCard({ connected }: { connected: boolean }) {
     else return;
     setPids(next);
     saveGauges(next);
-    if (running) void call("start_live", { pids: next });
+    void changeLive("gauges", next);
   };
 
   const perRow = shownPids.length > 6 ? 4 : Math.max(1, shownPids.length);

@@ -224,6 +224,16 @@ fn run(argv: &[String]) -> i32 {
         return 0;
     }
     let as_json = opt.json;
+    // These ways lead over CAN (ENET ends on the car's CAN, too): nothing is
+    // opened.
+    if opt.no_can
+        && (!opt.can_spec.is_empty()
+            || !opt.enet.is_empty()
+            || ["tp20", "j1939", "enet"].contains(&command.as_str()))
+    {
+        say("--no-can does not go together with --can, --enet, tp20, j1939 or enet.\n");
+        return 1;
+    }
     // Only `report` and `log` take a file name and `enet` an address;
     // elsewhere it stays an unknown option.
     if !["report", "log", "enet"].contains(&command.as_str()) && !opt.output.is_empty() {
@@ -431,6 +441,7 @@ fn run(argv: &[String]) -> i32 {
     }
 
     let mut elm = Elm327::new();
+    elm.set_can_allowed(!opt.no_can);
     if opt.fast_timing {
         elm.set_adaptive_timing(AdaptiveTiming::Aggressive);
     }

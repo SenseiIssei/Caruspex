@@ -252,7 +252,7 @@ fn a_panic_in_a_try_leaves_nothing_of_it_behind() {
 }
 
 /// Live values and the watch over a break: the page asks for the same values
-/// again (state/resumeLive.ts), and the watch goes on beside them.
+/// again (state/liveRun.ts), and the watch goes on beside them.
 #[test]
 fn the_fault_watch_goes_on_with_the_live_values_after_a_break() {
     let clock = caruspex_demo::DemoClock::new(20.0);

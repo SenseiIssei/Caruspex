@@ -938,6 +938,36 @@ fn the_demo_engine_gives_its_filter_values_only_in_the_extended_session() {
 }
 
 #[test]
+fn a_uds_fault_list_with_a_lost_part_is_asked_again_and_never_looks_whole() {
+    let _lang = german();
+    let whole = [
+        "00F",
+        "0: 59 02 FF 01 33 00",
+        "1: 09 01 34 00 09 01 35",
+        "2: 00 09",
+    ];
+    let cut = &whole[..3];
+    let (mut elm, script) = script_rig("6");
+    let set = |list: Vec<Reply>| script.lock().unwrap().set_all("1902FF", list);
+
+    set(vec![reply(cut, &[]), reply(&whole, &[])]);
+    let mut uds = Uds::new(&mut elm);
+    assert_eq!(uds.read_dtcs(0xFF).expect("read").len(), 3);
+
+    set(vec![reply(cut, &[])]);
+    assert_eq!(
+        uds.read_dtcs(0xFF).expect_err("incomplete"),
+        "Lange Antwort kam nicht vollständig an. Gelesen wurden nur diese Codes: P0133, P0134"
+    );
+    // The first part missing.
+    set(vec![reply(&["00F", "1: 09 01 34 00 09 01 35"], &[])]);
+    assert_eq!(
+        uds.read_dtcs(0xFF).expect_err("incomplete"),
+        "Lange Antwort kam nicht vollständig an."
+    );
+}
+
+#[test]
 fn identifiers_that_took_a_unit_off_the_network_are_never_sent() {
     use caruspex_protocols::never_sent;
     assert!(never_sent(&[0x22, 0xEE, 0x13]));

@@ -1,0 +1,5 @@
+{
+ "c-nocan-1": "Toyota 4Runner, tahun model 2003 dan 2004: Caruspex hanya terhubung lewat jalur K, tidak pernah lewat CAN. Menurut Bureau of Automotive Repair (BAR) California, sekadar mencoba lewat CAN pun dapat mengacaukan kalibrasi kontrol stabilitas (VSC).",
+ "c-nocan-2": "Adaptor ini mencari protokol sendiri dan juga akan mencoba CAN. Mobil ini tidak boleh ditanya lewat CAN, gunakan adaptor lain.",
+ "c-nocan-3": "Mobil ini tidak boleh ditanya lewat CAN, sedangkan J1939 berjalan lewat CAN."
+}

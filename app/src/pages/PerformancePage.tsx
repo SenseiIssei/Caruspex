@@ -3,16 +3,17 @@
 // signal alone. While it runs only the speed is polled, as fast as the
 // adapter allows; analysis::analyzePerformance in the backend turns the
 // samples into times.
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { call } from "../api";
 import type { PerformanceReport, SpeedSample, TimedRun } from "../api";
 import { Icon } from "../components/Icon";
 import { StatTile } from "../components/Tiles";
 import { Button, Card, Page, PageHeader } from "../components/ui";
 import { localeNumber, translator } from "../i18n";
-import { useBackendEvent, useInterval } from "../lib/hooks";
+import { useBackendEvent, useInterval, usePageActive } from "../lib/hooks";
+import { betterRun, spentSamples } from "../lib/speedRuns";
+import { startLive, stopLive, useLiveRun } from "../state/liveRun";
 import { useLiveValues } from "../state/liveView";
-import { useResumeLive } from "../state/resumeLive";
 import { useSession } from "../state/session";
 import "./PerformancePage.css";
 
@@ -54,7 +55,7 @@ type RunKey = "zeroTo100" | "eightyTo120" | "zeroTo60mph" | "quarterMile" | "bra
 
 export default function PerformancePage() {
   const connected = useSession((s) => s.connected);
-  const [running, setRunning] = useState(false);
+  const active = usePageActive();
   // The speed on screen; the timing below takes every reading.
   const speedNow = useLiveValues(SPEED_PID)[0];
   const speed = speedNow !== undefined ? speedNow.toFixed(0) : "--";
@@ -62,25 +63,38 @@ export default function PerformancePage() {
   const [accuracy, setAccuracy] = useState("");
   const [runs, setRuns] = useState<Partial<Record<RunKey, Shown>>>({});
   const samples = useRef<SpeedSample[]>([]);
+  // The best runs of this measurement; their readings may be gone already.
+  const best = useRef<Partial<Record<RunKey, TimedRun>>>({});
+  const analysed = useRef(0);
   const runningRef = useRef(false);
-  // A run with a gap has no time worth showing: this does not go on.
-  useResumeLive("performance", running, connected);
 
   const evaluate = async () => {
-    if (samples.current.length < 3) return;
-    const report: PerformanceReport = await call("analyze_performance", { samples: samples.current });
+    const list = samples.current;
+    const newest = list[list.length - 1]?.t ?? 0;
+    // Nothing new since the last look: the answer would be the same.
+    if (list.length < 3 || newest === analysed.current) return;
+    analysed.current = newest;
+    const keepFrom = list[spentSamples(list)]!.t;
+    const report: PerformanceReport = await call("analyze_performance", { samples: list });
+    // A new measurement started meanwhile: this answer is not about it.
+    if (samples.current !== list) return;
+    // By time, not by count: two answers may cross.
+    while (list.length > 0 && list[0]!.t < keepFrom) list.shift();
+    const find = (key: RunKey, distance: boolean) => (best.current[key] = betterRun(best.current[key], report[key], distance));
+    const found = {
+      zeroTo100: find("zeroTo100", false),
+      eightyTo120: find("eightyTo120", false),
+      zeroTo60mph: find("zeroTo60mph", false),
+      quarterMile: find("quarterMile", false),
+      brake100To0: find("brake100To0", true),
+    };
     // A run that was found stays on its tile until the next measurement.
     setRuns((prev) => {
       const next = { ...prev };
-      const put = (key: RunKey, distance: boolean) => {
-        const shown = showRun(report[key], distance);
+      for (const key of Object.keys(found) as RunKey[]) {
+        const shown = showRun(found[key], key === "brake100To0");
         if (shown) next[key] = shown;
-      };
-      put("zeroTo100", false);
-      put("eightyTo120", false);
-      put("zeroTo60mph", false);
-      put("quarterMile", false);
-      put("brake100To0", true);
+      }
       return next;
     });
     setAccuracy(
@@ -93,28 +107,31 @@ export default function PerformancePage() {
     );
   };
 
+  const finish = async () => {
+    runningRef.current = false;
+    setState(tr("Messung beendet. Die Zeiten bleiben stehen, bis neu gemessen wird."));
+    await evaluate();
+  };
+  // A scan or a disconnect ends a running measurement as well.
+  const running = useLiveRun("performance", () => void finish());
+
   const toggle = async () => {
-    const next = !runningRef.current;
-    runningRef.current = next;
-    setRunning(next);
-    if (next) {
+    if (!running) {
+      runningRef.current = true;
       samples.current = [];
+      best.current = {};
+      analysed.current = 0;
       setRuns({});
       setState(tr("Misst. Aus dem Stand losfahren oder bei 80 km/h durchbeschleunigen."));
-      await call("start_live", { pids: [0x0d], timing: true });
+      // Nothing else is read meanwhile: every other value costs accuracy.
+      await startLive("performance", [0x0d], { alone: true });
     } else {
-      setState(tr("Messung beendet. Die Zeiten bleiben stehen, bis neu gemessen wird."));
-      await call("stop_live");
-      await evaluate();
+      await stopLive("performance");
+      await finish();
     }
   };
 
-  // setConnected(false) ends a running measurement.
-  useEffect(() => {
-    if (!connected && runningRef.current) void toggle();
-  }, [connected]);
-
-  useInterval(() => void evaluate(), running ? 700 : null);
+  useInterval(() => void evaluate(), running ? (active ? 700 : 5000) : null);
 
   useBackendEvent("live_values", ({ rows }) => {
     if (!runningRef.current) return;

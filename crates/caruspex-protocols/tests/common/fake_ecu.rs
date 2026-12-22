@@ -17,6 +17,8 @@ pub struct FakeEcu {
     pub supports_basic_setting: bool,
     pub supports_adaptation: bool,
     pub supports_actuator_test: bool,
+    /// The data bytes the output test has to carry.
+    pub actuator_test_data: Vec<u8>,
     pub adaptation_value: i32,
     pub actuator_name: String,
     pub last_adaptation_channel: i32,
@@ -72,6 +74,7 @@ impl FakeEcu {
             supports_basic_setting: true,
             supports_adaptation: true,
             supports_actuator_test: true,
+            actuator_test_data: vec![0x00],
             adaptation_value: 128,
             actuator_name: "Tankentlueftungsventil N80".into(),
             last_adaptation_channel: -1,
@@ -204,7 +207,7 @@ impl FakeEcu {
             }
             block::ACTUATOR_TEST => {
                 self.actuator_test_count += 1;
-                if !self.supports_actuator_test {
+                if !self.supports_actuator_test || payload != self.actuator_test_data {
                     self.begin_block(block::NOT_SUPPORTED, &[]);
                 } else {
                     let name = self.actuator_name.clone();

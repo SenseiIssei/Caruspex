@@ -1,0 +1,94 @@
+[
+ {
+  "context": "caruspex::ThrottlePage",
+  "de": "Messwertblock nur ansehen:",
+  "en": "Only watch a measuring block:",
+  "tr": {
+   "es": "Solo ver un bloque de medición:",
+   "fr": "Seulement afficher un bloc de mesure :",
+   "pt": "Apenas ver um bloco de medição:",
+   "it": "Solo guardare un blocco di misura:",
+   "nl": "Meetwaardeblok alleen bekijken:",
+   "pl": "Tylko podgląd bloku pomiarowego:",
+   "cs": "Jen zobrazit měřicí blok:",
+   "ru": "Только смотреть блок измерений:",
+   "uk": "Лише переглядати блок вимірювань:",
+   "tr": "Ölçüm bloğunu yalnızca izle:",
+   "ar": "عرض مجموعة قياس فقط:",
+   "zh": "仅查看测量数据块：",
+   "ja": "測定ブロックを表示のみ：",
+   "ko": "측정값 블록 보기만:",
+   "hi": "मापन ब्लॉक केवल देखें:",
+   "id": "Hanya lihat blok pengukuran:"
+  }
+ },
+ {
+  "context": "caruspex::ThrottlePage",
+  "de": "Ansehen",
+  "en": "Watch",
+  "tr": {
+   "es": "Ver",
+   "fr": "Afficher",
+   "pt": "Ver",
+   "it": "Guarda",
+   "nl": "Bekijken",
+   "pl": "Podgląd",
+   "cs": "Zobrazit",
+   "ru": "Смотреть",
+   "uk": "Переглянути",
+   "tr": "İzle",
+   "ar": "عرض",
+   "zh": "查看",
+   "ja": "表示",
+   "ko": "보기",
+   "hi": "देखें",
+   "id": "Lihat"
+  }
+ },
+ {
+  "context": "caruspex::ThrottlePage",
+  "de": "Anhalten",
+  "en": "Stop",
+  "tr": {
+   "es": "Detener",
+   "fr": "Arrêter",
+   "pt": "Parar",
+   "it": "Ferma",
+   "nl": "Stoppen",
+   "pl": "Zatrzymaj",
+   "cs": "Zastavit",
+   "ru": "Остановить",
+   "uk": "Зупинити",
+   "tr": "Durdur",
+   "ar": "إيقاف",
+   "zh": "停止",
+   "ja": "停止",
+   "ko": "중지",
+   "hi": "रोकें",
+   "id": "Hentikan"
+  }
+ },
+ {
+  "context": "caruspex::ThrottlePage",
+  "de": "Ansehen liest nur und verändert nichts am Auto. Beim 1.8T mit ME7 zeigen zum Beispiel 115 und 118 den Ladedruck.",
+  "en": "Watching only reads and changes nothing on the car. On the 1.8T with ME7, for example, 115 and 118 show the boost pressure.",
+  "tr": {
+   "es": "Ver solo lee y no cambia nada en el coche. En el 1.8T con ME7, por ejemplo, 115 y 118 muestran la presión de sobrealimentación.",
+   "fr": "L'affichage ne fait que lire et ne modifie rien sur la voiture. Sur le 1.8T avec ME7, par exemple, 115 et 118 montrent la pression de suralimentation.",
+   "pt": "Ver apenas lê e não altera nada no carro. No 1.8T com ME7, por exemplo, 115 e 118 mostram a pressão do turbo.",
+   "it": "La visualizzazione legge soltanto e non modifica nulla sull'auto. Sul 1.8T con ME7, per esempio, 115 e 118 mostrano la pressione di sovralimentazione.",
+   "nl": "Bekijken leest alleen en verandert niets aan de auto. Bij de 1.8T met ME7 tonen bijvoorbeeld 115 en 118 de laaddruk.",
+   "pl": "Podgląd tylko odczytuje i niczego w aucie nie zmienia. W 1.8T z ME7 na przykład 115 i 118 pokazują ciśnienie doładowania.",
+   "cs": "Zobrazení jen čte a na autě nic nemění. U 1.8T s ME7 například 115 a 118 ukazují plnicí tlak.",
+   "ru": "Просмотр только читает и ничего не меняет в машине. На 1.8T с ME7, например, 115 и 118 показывают давление наддува.",
+   "uk": "Перегляд лише читає й нічого не змінює в авто. На 1.8T з ME7, наприклад, 115 і 118 показують тиск наддуву.",
+   "tr": "İzleme yalnızca okur ve araçta hiçbir şeyi değiştirmez. Örneğin ME7'li 1.8T'de 115 ve 118 turbo basıncını gösterir.",
+   "ar": "العرض يقرأ فقط ولا يغيّر شيئاً في السيارة. في محرك 1.8T مع ME7 مثلاً تُظهر المجموعتان 115 و118 ضغط الشحن.",
+   "zh": "查看仅读取数据，不会更改车辆上的任何内容。例如在配备 ME7 的 1.8T 上，115 和 118 显示增压压力。",
+   "ja": "表示は読み取るだけで、車には何も変更を加えません。たとえば ME7 搭載の 1.8T では、115 と 118 が過給圧を示します。",
+   "ko": "보기는 읽기만 하며 차에는 아무것도 변경하지 않습니다. 예를 들어 ME7이 달린 1.8T에서는 115와 118이 과급압을 보여 줍니다.",
+   "hi": "देखना केवल पढ़ता है और गाड़ी में कुछ नहीं बदलता। उदाहरण के लिए ME7 वाली 1.8T में 115 और 118 बूस्ट प्रेशर दिखाते हैं।",
+   "id": "Melihat hanya membaca dan tidak mengubah apa pun pada mobil. Pada 1.8T dengan ME7, misalnya, 115 dan 118 menampilkan tekanan turbo."
+  }
+ }
+]

@@ -43,6 +43,9 @@ pub struct ElmResult {
     /// entry is empty. Format: "7E8" on CAN 11 bit, "18DAF110" on CAN 29 bit,
     /// the source byte as "10" on K-line and J1850.
     pub sources: Vec<String>,
+    /// A part of a long answer got lost, so `messages` holds less than the
+    /// car sent (nothing, if the first part is missing).
+    pub incomplete: bool,
     /// Plain-text message on errors.
     pub message: String,
 }
@@ -72,6 +75,17 @@ pub enum HeaderFormat {
 /// Order suited to VAG: K-Line first (A2), then CAN (A4 B7).
 pub const PROTOCOL_ORDER_KLINE_FIRST: &str = "54312678";
 pub const PROTOCOL_ORDER_CAN_FIRST: &str = "67891543";
+/// For a car that must never be asked over CAN: K-line and J1850 only.
+pub const PROTOCOL_ORDER_WITHOUT_CAN: &str = "54312";
+
+fn is_can_protocol(id: char) -> bool {
+    ('6'..='9').contains(&id)
+}
+
+/// Whether an order leaves CAN out on purpose. An empty one says nothing.
+pub fn order_leaves_out_can(order: &str) -> bool {
+    !order.is_empty() && !order.chars().any(is_can_protocol)
+}
 
 /// Adaptive timing of the adapter (ATAT). The adapter measures how fast the
 /// control units answer and shortens its own wait accordingly. ATAT1 is the
@@ -94,6 +108,9 @@ pub enum AdaptiveTiming {
 pub struct ElmMessage {
     pub source: String,
     pub bytes: Vec<u8>,
+    /// False when a part of a long answer got lost: `bytes` holds only what
+    /// came before the gap, nothing at all if the first part is missing.
+    pub complete: bool,
 }
 
 const ERRORS: [&str; 12] = [
@@ -410,13 +427,15 @@ fn split_without_headers<S: AsRef<str>>(lines: &[S]) -> Vec<ElmMessage> {
     }
     impl State {
         fn flush(&mut self) {
-            if self.collecting && !self.collected.is_empty() {
+            let complete = !self.broken && self.collected.len() as i64 >= self.announced;
+            if self.collecting && (!self.collected.is_empty() || !complete) {
                 if self.announced > 0 && self.collected.len() as i64 > self.announced {
                     self.collected.truncate(self.announced as usize);
                 }
                 self.out.push(ElmMessage {
                     source: String::new(),
                     bytes: std::mem::take(&mut self.collected),
+                    complete,
                 });
             }
             self.collected.clear();
@@ -473,6 +492,7 @@ fn split_without_headers<S: AsRef<str>>(lines: &[S]) -> Vec<ElmMessage> {
                 st.out.push(ElmMessage {
                     source: String::new(),
                     bytes,
+                    complete: true,
                 });
             }
         }
@@ -499,12 +519,14 @@ fn split_with_headers<S: AsRef<str>>(lines: &[S], format: HeaderFormat) -> Vec<E
     fn finish(pending: &mut Vec<Pending>, out: &mut Vec<ElmMessage>, source: &str) {
         if let Some(i) = pending.iter().position(|p| p.source == source) {
             let mut done = pending.remove(i);
+            let complete = done.data.len() >= done.total;
             if done.data.len() > done.total {
                 done.data.truncate(done.total);
             }
             out.push(ElmMessage {
                 source: done.source,
                 bytes: done.data,
+                complete,
             });
         }
     }
@@ -543,7 +565,11 @@ fn split_with_headers<S: AsRef<str>>(lines: &[S], format: HeaderFormat) -> Vec<E
                 } else {
                     Vec::new()
                 };
-                out.push(ElmMessage { source, bytes });
+                out.push(ElmMessage {
+                    source,
+                    bytes,
+                    complete: true,
+                });
             } else if kind == 1 && frame.len() >= 2 {
                 // First frame: twelve bits of total length, then data.
                 finish(&mut pending, &mut out, &source); // an unfinished older message from the same sender
@@ -561,6 +587,15 @@ fn split_with_headers<S: AsRef<str>>(lines: &[S], format: HeaderFormat) -> Vec<E
             } else if kind == 2 {
                 // Consecutive frame.
                 let Some(p) = pending.iter_mut().find(|p| p.source == source) else {
+                    // The first frame got lost. After a whole message it is
+                    // only the last frame once more.
+                    if !out.iter().any(|m| m.source == source) {
+                        out.push(ElmMessage {
+                            source,
+                            bytes: Vec::new(),
+                            complete: false,
+                        });
+                    }
                     continue;
                 };
                 if p.broken {
@@ -599,6 +634,7 @@ fn split_with_headers<S: AsRef<str>>(lines: &[S], format: HeaderFormat) -> Vec<E
         out.push(ElmMessage {
             source: format!("{:02X}", bytes[2]),
             bytes: bytes[header..bytes.len() - 1].to_vec(),
+            complete: true,
         });
     }
 
@@ -703,6 +739,7 @@ fn decode_lines(lines: Vec<String>, expected_service: u8, headers: HeaderFormat)
     for msg in raw {
         let bytes = &msg.bytes;
         if bytes.is_empty() {
+            result.incomplete |= !msg.complete;
             continue;
         }
         if bytes[0] == 0x7F && bytes.len() >= 3 {
@@ -711,6 +748,7 @@ fn decode_lines(lines: Vec<String>, expected_service: u8, headers: HeaderFormat)
         }
         let first = u32::from(bytes[0]);
         if first == expected + 0x40 || first == expected {
+            result.incomplete |= !msg.complete;
             // The service byte goes, the rest stays where it is.
             let mut payload = msg.bytes;
             payload.remove(0);
@@ -787,6 +825,7 @@ pub struct Elm327 {
     obd_on_uds: bool,
     listen_only: bool,
     without_obd: bool,
+    can_allowed: bool,
     stn_id: String,
     version: String,
     protocol_text: String,
@@ -882,6 +921,7 @@ impl Elm327 {
             obd_on_uds: false,
             listen_only: false,
             without_obd: false,
+            can_allowed: true,
             stn_id: String::new(),
             version: "?".to_string(),
             protocol_text: l("unbekannt", "unknown").to_string(),
@@ -1016,6 +1056,14 @@ impl Elm327 {
     pub fn connect_trace(&self) -> &ConnectTrace {
         &self.trace
     }
+    /// `false` keeps the next connections off CAN, for a car that takes harm
+    /// from the mere attempt: protocols 6 to 9 are left out of every order,
+    /// SAE J1939 is refused, and so is an adapter that picks the protocol
+    /// itself, because its search includes CAN.
+    pub fn set_can_allowed(&mut self, allowed: bool) {
+        self.can_allowed = allowed;
+    }
+
     /// Connected only for listening: the car does not answer OBD, but there
     /// is traffic on CAN 500 kbit (Tesla). Values come from broadcast frames.
     pub fn listen_only(&self) -> bool {
@@ -1113,7 +1161,7 @@ impl Elm327 {
         self.protocol_id
     }
     pub fn is_can(&self) -> bool {
-        ('6'..='9').contains(&self.protocol_id)
+        is_can_protocol(self.protocol_id)
     }
     /// Whether the open CAN protocol uses 29-bit addresses.
     pub fn can_29bit(&self) -> bool {
@@ -1934,9 +1982,27 @@ impl Elm327 {
         // search is done once, not once per protocol, and what it found is
         // asked from the adapter.
         let mut searched_itself = false;
+        let without_can: String;
+        let protocol_order = if self.can_allowed {
+            protocol_order
+        } else {
+            without_can = protocol_order
+                .chars()
+                .filter(|&id| !is_can_protocol(id))
+                .collect();
+            without_can.as_str()
+        };
         for proto in protocol_order.chars() {
             self.trace.protocols_tried.push(proto);
             let own_choice = refused(&self.at(&format!("SP{proto}"), DEFAULT_SEND_TIMEOUT_MS));
+            if own_choice && !self.can_allowed {
+                // Nothing was sent to the car yet, and nothing will be.
+                return Err(l(
+                    "Dieser Adapter sucht das Protokoll selbst und würde dabei auch CAN versuchen. Dieses Auto darf nie über CAN gefragt werden, bitte einen anderen Adapter nehmen.",
+                    "This adapter searches the protocol by itself and would also try CAN. This car must never be asked over CAN, please use another adapter.",
+                )
+                .to_string());
+            }
             if own_choice {
                 if searched_itself {
                     continue;
@@ -1959,8 +2025,8 @@ impl Elm327 {
             } else {
                 8000
             };
-            let is_can = |id: char| ('6'..='9').contains(&id);
-            let can = is_can(proto) || (own_choice && protocol_order.chars().any(is_can));
+            let can = is_can_protocol(proto)
+                || (own_choice && protocol_order.chars().any(is_can_protocol));
             for _ in 0..2 {
                 let mut probe = self.request("0100", 0x01, timeout);
                 if !probe.ok() && probe.status != ElmStatus::AdapterError && can {
@@ -2104,6 +2170,7 @@ fn finish_uds(
     ElmResult {
         messages: payloads,
         sources: order,
+        incomplete: last.incomplete,
         ..ElmResult::default()
     }
 }

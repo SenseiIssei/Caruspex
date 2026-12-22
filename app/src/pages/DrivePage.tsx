@@ -3,15 +3,14 @@
 // warnings that matter while driving. Nothing to press while the car moves;
 // the page says so at the top. It reads the values only while it is on
 // screen and stops again when left.
-import { useEffect, useMemo, useRef, type CSSProperties } from "react";
-import { call } from "../api";
+import { useEffect, useMemo, type CSSProperties } from "react";
 import { Icon, type IconName } from "../components/Icon";
 import { Button, Check, EmptyState, Page } from "../components/ui";
 import { localeNumber, t, translator } from "../i18n";
 import { usePageActive } from "../lib/hooks";
 import { navigate } from "../shell/nav";
+import { startLive, stopLive } from "../state/liveRun";
 import { useLiveRows } from "../state/liveView";
-import { useResumeLive } from "../state/resumeLive";
 import { applySettings, useSession, useSettings } from "../state/session";
 import "./DrivePage.css";
 
@@ -79,19 +78,12 @@ export default function DrivePage() {
     });
     return m;
   }, [rows]);
-  const started = useRef(false);
-  // It starts by itself below whenever a car is there.
-  useResumeLive("drive", active && connected, connected);
 
   // Reads the four values while the page is on screen.
   useEffect(() => {
     if (!active || !connected) return;
-    started.current = true;
-    void call("start_live", { pids: [...DRIVE_PIDS] });
-    return () => {
-      if (started.current) void call("stop_live");
-      started.current = false;
-    };
+    void startLive("drive", DRIVE_PIDS);
+    return () => void stopLive("drive");
   }, [active, connected]);
 
   const warnings = driveWarnings(values, mil, faults, unread && settings.watchFaults);

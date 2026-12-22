@@ -7,6 +7,7 @@ import { t } from "../../i18n";
 import { useAppEvent } from "../../lib/hooks";
 import { navigate } from "../../shell/nav";
 import type { PageId } from "../../shell/pages";
+import { startLive } from "../../state/liveRun";
 import { appendLog } from "../../state/session";
 import type { SetupChoice } from "../../shell/SetupAssistant";
 import { takeFoundPort, type ConnectLatest, type Mode, type StartConnect } from "./shared";
@@ -105,7 +106,7 @@ export function useConnectHandovers({
     startConnect({ mode: "demo" });
     setTimeout(() => {
       navigate(page);
-      if (name === "truck-live") void call("start_live", { pids: [] });
+      if (name === "truck-live") void startLive("j1939", []);
       if (name === "truck-health") void call("run_health_check", { seconds: 8 });
       // The VIN of the demo truck (caruspex_demo::truck::TRUCK_VIN).
       if (name === "truck-used") void call("run_used_car_check", { papersVin: "YCXTR42H4NC051739" });

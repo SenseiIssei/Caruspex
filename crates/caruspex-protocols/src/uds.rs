@@ -198,6 +198,32 @@ struct Exchange {
     error: String,
     /// The negative response code of a refusal.
     nrc: Option<u8>,
+    /// Part of the answer got lost, also when asked again: `data` ends there.
+    cut: bool,
+}
+
+/// Why a fault list with a gap is not handed on as if it were the whole one,
+/// with the codes that did arrive.
+pub(crate) fn cut_list_error<'a>(codes: impl Iterator<Item = &'a str>) -> String {
+    let mut text = long_answer_lost();
+    let codes: Vec<&str> = codes.collect();
+    if !codes.is_empty() {
+        text.push(' ');
+        text.push_str(l(
+            "Gelesen wurden nur diese Codes: ",
+            "Only these codes were read: ",
+        ));
+        text.push_str(&codes.join(", "));
+    }
+    text
+}
+
+fn long_answer_lost() -> String {
+    l(
+        "Lange Antwort kam nicht vollständig an.",
+        "A long answer did not arrive completely.",
+    )
+    .to_string()
 }
 
 /// Hex bytes of one raw adapter line, the 11-bit id dropped when headers
@@ -347,11 +373,7 @@ pub fn extended_request(
         }
         if r.payload.len() < r.expected {
             reply.answered = r.answered;
-            reply.error = l(
-                "Lange Antwort kam nicht vollständig an.",
-                "A long answer did not arrive completely.",
-            )
-            .to_string();
+            reply.error = long_answer_lost();
             return reply;
         }
     }
@@ -467,6 +489,7 @@ fn exchange(
     let sid = bytes[0];
 
     let start = now_ms();
+    let mut asked_again = false;
     for _ in 0..MAX_ROUNDS {
         let raw = elm.send(&command, timeout_ms);
         if raw.status == ElmStatus::AdapterError {
@@ -483,15 +506,24 @@ fn exchange(
         let mut pending = false;
         let mut busy = false;
         let mut refusal: Option<u8> = None;
+        let mut lost = false;
         for msg in split_messages(&raw.lines, elm.header_format()) {
             let b = &msg.bytes;
-            if b.is_empty() || only_from.is_some_and(|unit| unit != msg.source) {
+            if only_from.is_some_and(|unit| unit != msg.source) {
+                continue;
+            }
+            if !msg.complete && (b.is_empty() || !asked_again) {
+                lost = true;
+                continue;
+            }
+            if b.is_empty() {
                 continue;
             }
             if u32::from(b[0]) == u32::from(sid) + 0x40 {
                 ex.answered = true;
                 ex.positive = true;
                 ex.data = b[1..].to_vec();
+                ex.cut = !msg.complete;
                 return ex; // a positive answer wins over a pending one before it
             }
             if b[0] == 0x7F && b.len() >= 3 && b[1] == sid {
@@ -504,6 +536,15 @@ fn exchange(
                     refusal = Some(b[2]);
                 }
             }
+        }
+        if lost {
+            // A frame seldom gets lost twice.
+            if !asked_again {
+                asked_again = true;
+                continue;
+            }
+            ex.error = long_answer_lost();
+            return ex;
         }
         if let Some(nrc) = refusal {
             ex.error = nrc_text(nrc);
@@ -903,8 +944,13 @@ impl<'a> Uds<'a> {
     }
 
     /// 19 02 with the given status mask (0xFF: everything the ECU reports).
+    /// `Err` also when a part of the list got lost twice.
     pub fn read_dtcs(&mut self, status_mask: u8) -> Result<Vec<UdsDtc>, String> {
-        let response = self.request(&[0x19, 0x02, status_mask], DEFAULT_UDS_TIMEOUT_MS)?;
+        let ex = self.exchange(&[0x19, 0x02, status_mask], DEFAULT_UDS_TIMEOUT_MS);
+        if !ex.positive {
+            return Err(ex.error);
+        }
+        let response = ex.data;
         // 59 02 <availability mask> then four bytes per fault.
         if response.len() < 2 || response[0] != 0x02 {
             return Err(l(
@@ -929,6 +975,9 @@ impl<'a> Uds<'a> {
             } else {
                 out.push(decode_uds_dtc(r[0], r[1], r[2], r[3]));
             }
+        }
+        if ex.cut {
+            return Err(cut_list_error(out.iter().map(|d| d.code.as_str())));
         }
         Ok(out)
     }

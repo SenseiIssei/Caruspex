@@ -388,6 +388,13 @@ impl Worker {
                 for command in ["ATE0", "ATL0", "ATS0", "ATH0"] {
                     self.elm.send(command, DEFAULT_SEND_TIMEOUT_MS);
                 }
+                // The reset can bring back the automatic search, which tries
+                // CAN on a car that is on the K-line.
+                let protocol = self.elm.protocol_id();
+                if protocol != '0' {
+                    self.elm
+                        .send(&format!("ATSP{protocol}"), DEFAULT_SEND_TIMEOUT_MS);
+                }
                 self.elm.send("0100", 10000);
                 sleep_ms(200);
             }

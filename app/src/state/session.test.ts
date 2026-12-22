@@ -8,7 +8,7 @@ import { searchText } from "../pages/LexiconPage";
 import { onApp } from "../lib/store";
 import { driveWarnings } from "../pages/DrivePage";
 import { collectReportExtras, collectReportState, reportHtml } from "../report/report";
-import { claimLive, takeResume } from "./resumeLive";
+import { liveRunning, startLive } from "./liveRun";
 import { live, liveFrames, session, startSession } from "./session";
 
 function row(pid: number, value: number): LiveRow {
@@ -134,17 +134,17 @@ describe("a new fault code while values are read", () => {
     emit("closed", {});
   });
 
-  it("keeps them while the live values go on after the break", () => {
+  it("keeps them while the live values go on after the break", async () => {
     const link = { adapter: "", transport: "", protocol: "" };
     emit("connected", link);
     emit("vehicle_info", { vin: "WVWZZZ1KZ6W000001", freezeCode: "", freezeRows: [] });
     emit("new_faults", { rows: [fault("P0300")] });
-    claimLive("live");
+    await startLive("live", [0x0c]);
     emit("closed", { lost: "out of range" });
     emit("connected", { ...link, again: true });
     emit("faults", { rows: [fault("P0300")] });
     emit("vehicle_info", { vin: "WVWZZZ1KZ6W000001", freezeCode: "", freezeRows: [] });
-    expect(takeResume("live")).toBe(true);
+    expect(liveRunning("live")).toBe(true);
     expect(session.get().newFaults.map((f) => f.code)).toEqual(["P0300"]);
     emit("closed", {});
   });

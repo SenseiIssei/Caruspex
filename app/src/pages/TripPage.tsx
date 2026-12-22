@@ -5,15 +5,16 @@
 // the summary twice a second and hands finished trips to the garage.
 import { useEffect, useRef, useState } from "react";
 import { call } from "../api";
-import type { FuelType, GarageTrip, TripConfig, TripSummary } from "../api";
+import type { FuelType, TripConfig, TripSummary } from "../api";
 import { ScoreRing } from "../components/ScoreRing";
 import { StatTile } from "../components/Tiles";
 import { toast } from "../components/Toast";
 import { Button, Card, NumberInput, Page, PageHeader, Select } from "../components/ui";
 import { localeNumber, t, translator } from "../i18n";
 import { useBackendEvent, useInterval } from "../lib/hooks";
-import { addTrip, isoNow } from "../state/garage";
-import { useResumeLive } from "../state/resumeLive";
+import { TripLog } from "../lib/tripLog";
+import { addTrip } from "../state/garage";
+import { liveRunning, startLive, stopLive, useLiveRun } from "../state/liveRun";
 import { useSession } from "../state/session";
 import "./TripPage.css";
 
@@ -68,32 +69,33 @@ export default function TripPage() {
   const connected = useSession((s) => s.connected);
   const vin = useSession((s) => s.vin);
   const [setup, setSetup] = useState<Setup>(loadSetup);
-  const [running, setRunning] = useState(false);
   const [label, setLabel] = useState<StartLabel>("start");
   const [locked, setLocked] = useState(false);
   const [summary, setSummary] = useState<TripSummary | null>(null);
   const [eco, setEco] = useState<{ score: number; caption: string; text: string } | null>(null);
 
-  const runningRef = useRef(false);
-  // A disconnect ends the trip, so it does not go on by itself.
-  useResumeLive("trip", running, connected);
-  const tripStart = useRef<Date | null>(null);
   const supported = useRef(new Set<number>());
   const wasConnected = useRef(false);
-  // The car the trip belongs to; kept over the disconnect that ends it.
-  const lastVin = useRef("");
-  if (vin) lastVin.current = vin;
   const setupRef = useRef(setup);
   setupRef.current = setup;
 
+  const rebuildComputer = () => call("trip_reset", { config: configOf(setupRef.current) });
+
+  const logRef = useRef<TripLog | null>(null);
+  const log = (logRef.current ??= new TripLog({
+    summary: () => call("trip_summary"),
+    reset: rebuildComputer,
+    store: addTrip,
+  }));
+  // The car the trip belongs to; kept over the disconnect that ends it.
+  if (vin) log.vin = vin;
+
   useBackendEvent("connected", () => {
-    lastVin.current = "";
+    log.vin = "";
   });
   useBackendEvent("supported_pids", ({ pids }) => {
     supported.current = new Set(pids);
   });
-
-  const rebuildComputer = () => call("trip_reset", { config: configOf(setupRef.current) });
 
   useEffect(() => {
     void rebuildComputer();
@@ -109,39 +111,24 @@ export default function TripPage() {
 
   const refresh = async () => show(await call("trip_summary"));
 
+  // Also when a scan has ended the measurement: the trip can go on after it.
+  const pause = async () => {
+    setLabel("continue");
+    show(await call("trip_stop"));
+  };
+  const running = useLiveRun("trip", () => void pause());
+
   // A trip worth keeping has ended (reset or disconnect): into the garage.
-  const handOverTrip = async () => {
-    const s = await call("trip_summary");
-    // Short hops are not worth a line in the garage.
-    if (s.distanceKm < 0.3) return;
-    const trip: GarageTrip = {
-      start: isoNow(tripStart.current ?? new Date()),
-      end: isoNow(),
-      distanceKm: s.distanceKm,
-      fuelLitres: s.fuelLitres,
-      averageL100: s.averageLitresPer100Km,
-      cost: s.cost,
-      co2Kg: s.co2Kg,
-      maxSpeedKmh: s.maxSpeedKmh,
-      ecoScore: s.distanceKm > 0.3 ? s.eco.total : -1,
-    };
-    tripStart.current = null;
-    const owner = lastVin.current;
-    if (!owner) return;
-    addTrip(owner, trip);
-    toast(t("caruspex::MainWindow", "Fahrt in der Garage gespeichert."), "success");
+  const handOverTrip = async (goesOn: boolean) => {
+    if (await log.finish(goesOn)) toast(t("caruspex::MainWindow", "Fahrt in der Garage gespeichert."), "success");
   };
 
   // setConnected: a disconnect ends the trip and stops the computer.
   useEffect(() => {
     if (!connected && wasConnected.current) {
-      void handOverTrip();
-      if (runningRef.current) {
-        runningRef.current = false;
-        setRunning(false);
-        setLabel("start");
-        void call("trip_stop");
-      }
+      void handOverTrip(false);
+      setLocked(false);
+      setLabel("start");
     }
     wasConnected.current = connected;
   }, [connected]);
@@ -149,28 +136,23 @@ export default function TripPage() {
   useInterval(() => void refresh(), running ? 500 : null);
 
   const toggle = async () => {
-    const next = !runningRef.current;
-    runningRef.current = next;
-    setRunning(next);
-    if (next) {
-      if (!tripStart.current) tripStart.current = new Date();
+    if (!running) {
+      log.begin();
       const pids = TRIP_PIDS.filter((pid) => supported.current.size === 0 || supported.current.has(pid));
       await call("trip_start");
-      await call("start_live", { pids });
+      await startLive("trip", pids);
       setLabel("pause");
       setLocked(true);
     } else {
-      await call("stop_live");
-      show(await call("trip_stop"));
-      setLabel("continue");
+      await stopLive("trip");
+      await pause();
     }
   };
 
   const resetTrip = async () => {
-    await handOverTrip();
-    await rebuildComputer();
+    await handOverTrip(liveRunning("trip"));
     setLocked(false);
-    if (!runningRef.current) setLabel("start");
+    if (!liveRunning("trip")) setLabel("start");
     setSummary(null);
     setEco(null);
   };
@@ -180,7 +162,7 @@ export default function TripPage() {
     setupRef.current = next;
     setSetup(next);
     saveSetup(next);
-    if (!runningRef.current) void rebuildComputer();
+    if (!liveRunning("trip")) void rebuildComputer();
   };
 
   const s = summary;

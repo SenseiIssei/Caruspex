@@ -93,6 +93,8 @@ pub enum Job {
     OpenCan {
         spec: String,
     },
+    /// The chosen way leads over CAN, but the car must never be asked over it.
+    RefuseCan,
     ScanBle {
         milliseconds: i32,
     },
@@ -156,6 +158,8 @@ pub enum Job {
     },
     CloseKkl,
     StartBasicSetting(i32),
+    /// Only reads the measuring block, over and over.
+    WatchGroup(i32),
     StopBasicSetting,
     SetBasicSettingSession(i32),
     ScanAllEcus {
@@ -338,6 +342,8 @@ pub struct Worker {
     /// The VIN the car sent with the network search (ENET, DoIP), for a car
     /// that answers no OBD.
     network_vin: String,
+    /// The VIN belongs to a car that must never be asked over CAN.
+    never_over_can: bool,
     left_out: Vec<EcuDefinition>,
     custom_poll_keys: Vec<i32>,
     custom_turn: bool,
@@ -356,6 +362,8 @@ pub struct Worker {
     kkl_keep_alive_timer: Timer,
     basic_setting_timer: Timer,
     basic_setting_group: i32,
+    /// The timer only reads the group instead of running its basic settings.
+    basic_setting_watch: bool,
     voltage_timer: Timer,
     /// Looks every two seconds whether the way to the adapter is still
     /// there (worker/link.rs). Runs while connected.
@@ -432,6 +440,7 @@ impl Worker {
             car_family: None,
             vin_asked: false,
             network_vin: String::new(),
+            never_over_can: false,
             left_out: Vec::new(),
             custom_poll_keys: Vec::new(),
             custom_turn: false,
@@ -443,6 +452,7 @@ impl Worker {
             kkl_keep_alive_timer: Timer::default(),
             basic_setting_timer: Timer::default(),
             basic_setting_group: 60,
+            basic_setting_watch: false,
             voltage_timer: Timer::default(),
             link_timer: Timer::default(),
             reconnect_timer: Timer::default(),
@@ -744,6 +754,7 @@ impl Worker {
             Job::OpenDemo => self.open_demo(),
             Job::OpenEnet { host } => self.open_enet(&host),
             Job::OpenCan { spec } => self.open_can(&spec),
+            Job::RefuseCan => self.refuse_can(),
             Job::ScanBle { milliseconds } => self.scan_ble(milliseconds),
             Job::OpenBle {
                 id,
@@ -820,6 +831,7 @@ impl Worker {
             } => self.open_kkl(&device, ecu_address),
             Job::CloseKkl => self.close_kkl(),
             Job::StartBasicSetting(group) => self.start_basic_setting(group),
+            Job::WatchGroup(group) => self.watch_group(group),
             Job::StopBasicSetting => self.stop_basic_setting(),
             Job::SetBasicSettingSession(mode) => self.set_basic_setting_session(mode),
             Job::ScanAllEcus {
@@ -880,6 +892,8 @@ impl Worker {
     }
 }
 
+#[cfg(test)]
+mod no_can_tests;
 #[cfg(test)]
 mod reconnect_tests;
 #[cfg(test)]

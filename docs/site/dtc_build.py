@@ -79,7 +79,7 @@ KEYS = [
     "not_found", "group_P", "group_C", "group_B", "group_U", "block", "count", "check_yourself",
     "cost", "generic_note", "read_title", "read_app", "read_web", "download_db", "all_codes",
     "kofi", "kofi_link", "docs", "meaning",
-    "web_title", "web_intro", "web_unsupported", "connect_usb", "connect_ble", "connecting",
+    "web_title", "web_intro", "web_unsupported", "web_4runner", "connect_usb", "connect_ble", "connecting",
     "connected", "read", "reading", "clear_confirm", "cleared", "clear_failed", "no_adapter",
     "no_car", "mil_on", "mil_off", "faults_found", "ecu_other", "log", "privacy", "prototype",
     "more_app", "details", "unknown_code", "kind",

@@ -189,6 +189,36 @@ fn details_bring_vin_and_freeze_frames() {
     assert!(!Collect::live_rows(&events).is_empty());
 }
 
+/// The pages show whether the measurement runs. A scan or a check ends it
+/// without any page having asked for that.
+#[test]
+fn the_pages_hear_when_the_measurement_ends() {
+    let (mut worker, sink) = demo_worker();
+    let states = |events: &[(String, Value)]| -> Vec<bool> {
+        Collect::named(events, "live_state")
+            .iter()
+            .map(|e| e["running"].as_bool().unwrap())
+            .collect()
+    };
+    sink.take();
+    worker.handle(Job::StartLive(vec![0x0C]));
+    assert_eq!(states(&sink.take()), [true]);
+    worker.handle(Job::HealthCheck(0));
+    assert_eq!(states(&sink.take()), [false]);
+    // Nothing runs any more, so nothing ends.
+    worker.handle(Job::StopLive);
+    assert!(states(&sink.take()).is_empty());
+    // A lost link says so itself. If the measurement ended first, the pages
+    // could not tell which values go on when the link is back.
+    worker.handle(Job::StartLive(vec![0x0C]));
+    sink.take();
+    worker.lose_link("out of range");
+    let events = sink.take();
+    assert!(!worker.live_running());
+    assert!(states(&events).is_empty(), "{events:?}");
+    assert_eq!(Collect::named(&events, "closed").len(), 1);
+}
+
 #[test]
 fn live_loop_reads_values_and_stops() {
     let (mut worker, sink) = demo_worker();
@@ -213,6 +243,26 @@ fn live_loop_reads_values_and_stops() {
     let values = Collect::live_rows(&events);
     assert!(values.iter().any(|v| v["pid"] == 0x0C), "{values:?}");
     assert!(values.iter().all(|v| v["time"].as_f64().unwrap() > 0.0));
+}
+
+/// The battery page keeps asking for the voltage and the EV page for its
+/// values until somebody stops them: a new measurement ends both, so every
+/// round of the adapter is its own.
+#[test]
+fn a_new_measurement_ends_the_one_before() {
+    let (mut worker, _sink) = demo_worker();
+    worker.handle(Job::StartVoltagePoll(400));
+    assert!(worker.voltage_timer.active);
+    worker.handle(Job::StartLive(vec![0x0c]));
+    assert!(!worker.voltage_timer.active, "still asks for the voltage");
+    assert!(worker.poll_timer.active);
+
+    let key = built_in_packs()[0].key;
+    worker.handle(Job::StartCustomPoll(vec![key]));
+    assert_eq!(worker.custom_poll_keys, vec![key]);
+    worker.handle(Job::StartLive(vec![0x0d]));
+    assert!(worker.custom_poll_keys.is_empty(), "still polls old values");
+    assert!(worker.poll_timer.active);
 }
 
 #[test]
@@ -1870,6 +1920,80 @@ fn a_panic_in_a_scan_still_ends_the_scan() {
         Collect::named(&events, "busy").last().unwrap()["active"],
         false
     );
+}
+
+/// Counts which of the two ways a measuring block is asked for.
+struct GroupUnit(Arc<Mutex<Vec<(&'static str, u8)>>>);
+
+impl caruspex_protocols::VagDiagnosis for GroupUnit {
+    fn connect(&mut self, _: caruspex_protocols::Ecu) -> Result<(), String> {
+        Ok(())
+    }
+    fn disconnect(&mut self) {}
+    fn connected(&self) -> bool {
+        true
+    }
+    fn protocol(&self) -> caruspex_protocols::KLineProtocol {
+        caruspex_protocols::KLineProtocol::Kwp1281
+    }
+    fn protocol_name(&self) -> &'static str {
+        "KWP1281"
+    }
+    fn identification(&self) -> Vec<String> {
+        Vec::new()
+    }
+    fn read_faults(&mut self) -> Result<Vec<caruspex_protocols::Kwp1281Fault>, String> {
+        Ok(Vec::new())
+    }
+    fn clear_faults(&mut self) -> Result<(), String> {
+        Ok(())
+    }
+    fn read_group(&mut self, group: u8) -> Result<Vec<caruspex_protocols::MeasuringValue>, String> {
+        self.0.lock().unwrap().push(("read", group));
+        Ok(Vec::new())
+    }
+    fn basic_setting(
+        &mut self,
+        group: u8,
+    ) -> Result<Vec<caruspex_protocols::MeasuringValue>, String> {
+        self.0.lock().unwrap().push(("basic", group));
+        Ok(Vec::new())
+    }
+    fn keep_alive(&mut self) -> Result<(), String> {
+        Ok(())
+    }
+    fn read_adaptation(
+        &mut self,
+        _: u8,
+    ) -> Result<(i32, Vec<caruspex_protocols::MeasuringValue>), String> {
+        Err("no".into())
+    }
+    fn actuator_test(&mut self) -> Result<String, String> {
+        Err("no".into())
+    }
+    fn set_basic_setting_session(&mut self, _: u8) {}
+}
+
+#[test]
+fn watching_a_measuring_block_never_starts_basic_settings() {
+    let (mut worker, sink) = demo_worker();
+    sink.take();
+    let asked = Arc::new(Mutex::new(Vec::new()));
+    worker.kwp = Some(Box::new(GroupUnit(asked.clone())));
+    worker.handle(Job::WatchGroup(115));
+    worker.basic_setting_tick();
+    assert_eq!(*asked.lock().unwrap(), [("read", 115)]);
+    let events = sink.take();
+    assert_eq!(
+        Collect::named(&events, "basic_setting_values")[0]["watch"],
+        true
+    );
+    worker.handle(Job::StopBasicSetting);
+    assert!(!worker.basic_setting_timer.active);
+
+    worker.handle(Job::StartBasicSetting(60));
+    worker.basic_setting_tick();
+    assert_eq!(asked.lock().unwrap().last(), Some(&("basic", 60)));
 }
 
 /// A demo car that stays the same car over several connections, on a clock

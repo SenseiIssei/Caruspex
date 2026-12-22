@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { BodyType, call, type VehicleGenerationInfo } from "../../api";
 import { translator } from "../../i18n";
-import { currentYear, defaultSocketHint } from "./shared";
+import { currentYear, defaultSocketHint, startYear } from "./shared";
 
 const tr = translator("caruspex::ConnectPage");
 
@@ -97,7 +97,7 @@ export function useVehicleChoice(setTruck: (on: boolean) => void) {
   const activateSuggestion = (g: VehicleGenerationInfo) => {
     const last = g.yearTo > 0 ? g.yearTo : currentYear();
     setSuggestOpen(false);
-    setGeneration(g, Math.min(last, Math.max(g.yearFrom, year)));
+    setGeneration(g, startYear(g, Math.min(last, Math.max(g.yearFrom, year))));
   };
 
   const onVehicleKey = (e: KeyboardEvent<HTMLInputElement>) => {

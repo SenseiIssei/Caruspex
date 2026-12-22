@@ -27,24 +27,23 @@ use caruspex_vehicles::anatomy;
 use caruspex_vehicles::catalog::{self, BodyType, VehicleGeneration};
 use caruspex_vehicles::vin::VinInfo;
 use caruspex_vehicles::{engines, moto};
+use serde::Serialize;
 use serde_json::{Value, json};
 
 use crate::rows::CustomRow;
 
 /// English names of the PID values and English short names of the pack
 /// values, by key. The core tables come in German or English only; every
-/// other language looks the English text up in the core catalog. Filled once
-/// at start-up, before any other thread runs, because switching the language
-/// to build the English tables is global.
+/// other language looks the English text up in the core catalog. Built on the
+/// first look-up in such a language; German and English never need it.
 struct EnglishNames {
-    pids: HashMap<i32, String>,
-    units: HashMap<i32, String>,
-    titles: HashMap<i32, String>,
+    pids: HashMap<i32, &'static str>,
+    units: HashMap<i32, &'static str>,
+    titles: HashMap<i32, &'static str>,
 }
 
-static ENGLISH: OnceLock<EnglishNames> = OnceLock::new();
-
-pub fn init_english_names() {
+fn english() -> &'static EnglishNames {
+    static ENGLISH: OnceLock<EnglishNames> = OnceLock::new();
     ENGLISH.get_or_init(|| {
         with_language(Language::English, || {
             let mut names = EnglishNames {
@@ -53,19 +52,15 @@ pub fn init_english_names() {
                 titles: HashMap::new(),
             };
             for spec in table() {
-                names.titles.insert(spec.pid, spec.title.to_string());
+                names.titles.insert(spec.pid, spec.title);
                 for v in &spec.values {
-                    names.pids.insert(v.key, v.name.to_string());
-                    names.units.insert(v.key, v.unit.to_string());
+                    names.pids.insert(v.key, v.name);
+                    names.units.insert(v.key, v.unit);
                 }
             }
             names
         })
-    });
-}
-
-fn english() -> Option<&'static EnglishNames> {
-    ENGLISH.get()
+    })
 }
 
 fn other_language() -> Option<Language> {
@@ -81,17 +76,19 @@ pub fn live_name(key: i32, name: &str) -> String {
     let Some(lang) = other_language() else {
         return name.to_string();
     };
-    let en = english().and_then(|e| e.pids.get(&key));
-    match en {
+    match english().pids.get(&key) {
         Some(en) => translate_core_owned(lang, en),
         None => name.to_string(),
     }
 }
 
-fn localized(map: impl Fn(&EnglishNames) -> Option<&String>, fallback: &str) -> String {
-    match (other_language(), english().and_then(map)) {
-        (Some(lang), Some(en)) => translate_core_owned(lang, en),
-        _ => fallback.to_string(),
+fn localized(
+    map: impl Fn(&'static EnglishNames) -> Option<&'static &'static str>,
+    fallback: &str,
+) -> String {
+    match other_language().and_then(|lang| Some((lang, map(english())?))) {
+        Some((lang, en)) => translate_core_owned(lang, en),
+        None => fallback.to_string(),
     }
 }
 
@@ -154,10 +151,27 @@ pub fn locate_dtc(code: &str, brand: &str) -> Value {
     json!({ "zone": z.zone as i32, "name": z.name, "hint": z.hint })
 }
 
-pub fn dtc_lexicon() -> Value {
+/// One line of the lexicon as the page gets it. A struct instead of a JSON
+/// value: with one map and nine key strings for each of the 15 000 lines the
+/// answer took many times its own size to build.
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct LexiconRow {
+    code: String,
+    family: String,
+    family_label: String,
+    text: String,
+    severity: i32,
+    system: i32,
+    system_name: &'static str,
+    severity_label: &'static str,
+    source_note: &'static str,
+}
+
+pub fn dtc_lexicon() -> Vec<LexiconRow> {
     let mut systems: HashMap<i32, &'static str> = HashMap::new();
     let mut severities: HashMap<i32, &'static str> = HashMap::new();
-    let entries: Vec<Value> = lexicon()
+    lexicon()
         .into_iter()
         .map(|e| {
             let system = *systems
@@ -166,20 +180,19 @@ pub fn dtc_lexicon() -> Value {
             let severity = *severities
                 .entry(e.severity as i32)
                 .or_insert_with(|| severity_label(e.severity));
-            json!({
-                "code": e.code,
-                "family": e.family,
-                "familyLabel": e.family_label,
-                "text": e.text,
-                "severity": e.severity as i32,
-                "system": e.system as i32,
-                "systemName": system,
-                "severityLabel": severity,
-                "sourceNote": source_note_for(e.single_source, e.unconfirmed),
-            })
+            LexiconRow {
+                code: e.code,
+                family: e.family,
+                family_label: e.family_label,
+                text: e.text,
+                severity: e.severity as i32,
+                system: e.system as i32,
+                system_name: system,
+                severity_label: severity,
+                source_note: source_note_for(e.single_source, e.unconfirmed),
+            }
         })
-        .collect();
-    Value::Array(entries)
+        .collect()
 }
 
 pub fn brand_families() -> Value {
@@ -414,7 +427,9 @@ pub fn generation_info(g: &VehicleGeneration) -> Value {
         "powertrainText": catalog::powertrain_text(g.powertrains),
         "displayName": catalog::display_name(g),
         "yearsText": catalog::years_text(g),
-        "protocolOrder": catalog::protocol_order_for(g),
+        "protocolOrder": g.protocol_order,
+        // Up to this year the car must never be asked over CAN, 0 = no limit.
+        "noCanUntil": catalog::no_can_until(g),
         "note": g.note.get(),
         "usMarket": g.us_market,
     })
@@ -479,7 +494,7 @@ pub fn catalog_diagnosis(generation_id: usize, year: i32) -> Result<Value, Strin
         "kklPossible": catalog::kkl_possible(g, y),
         // An E-series BMW on the K-line: the BMW page with a K+DCAN cable.
         "bmwKlinePossible": catalog::bmw_kline_possible(g, y),
-        "protocolOrder": catalog::protocol_order_for(g),
+        "protocolOrder": catalog::protocol_order_for(g, y),
     }))
 }
 
@@ -670,7 +685,6 @@ mod tests {
 
     #[test]
     fn lookups_have_the_interface_shape() {
-        init_english_names();
         let d = lookup_dtc("P0301", "");
         assert_eq!(d["code"], "P0301");
         assert!(d["known"].as_bool().unwrap());
