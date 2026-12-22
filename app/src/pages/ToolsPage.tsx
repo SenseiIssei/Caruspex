@@ -1,7 +1,7 @@
 // "Prüfen und AU" (ToolsPage.cpp): readiness monitors for the emissions
 // test, the VIN with the freeze frame data, and raw commands to the adapter.
 import { useEffect, useRef, useState } from "react";
-import { call, type LiveRow, type StatusRow } from "../api";
+import { call, type LiveRow, type ReadinessDetail, type StatusRow } from "../api";
 import { Term } from "../components/Term";
 import { Button, Card, Page, PageHeader } from "../components/ui";
 import { fixed, translator } from "../i18n";
@@ -42,6 +42,21 @@ function readinessFrom(row: StatusRow): Readiness {
   };
 }
 
+// What PID 41 says about one monitor on this drive.
+function CycleState({ m }: { m: { enabled: boolean; complete: boolean } }) {
+  const [color, text] = !m.enabled
+    ? ["var(--text-faint)", tr("abgeschaltet")]
+    : m.complete
+      ? ["var(--good)", tr("fertig")]
+      : ["var(--warn)", tr("läuft noch")];
+  return (
+    <span className="tools-state">
+      <span className="dot" style={{ background: color }} />
+      {text}
+    </span>
+  );
+}
+
 // Puts the VIN into the translated sentence as its own left-to-right span,
 // wherever the language places %1.
 function withVin(template: string, vin: string) {
@@ -58,6 +73,7 @@ function withVin(template: string, vin: string) {
 export default function ToolsPage() {
   const connected = useSession((s) => s.connected);
   const [readiness, setReadiness] = useState<Readiness | null>(null);
+  const [detail, setDetail] = useState<ReadinessDetail | null>(null);
   const [info, setInfo] = useState<VehicleInfo | null>(null);
   const [command, setCommand] = useState("");
   const [replies, setReplies] = useState<string[]>([]);
@@ -67,11 +83,16 @@ export default function ToolsPage() {
   useEffect(() => {
     if (!connected) {
       setReadiness(null);
+      setDetail(null);
       setInfo(null);
     }
   }, [connected]);
 
-  useBackendEvent("status", ({ row }) => setReadiness(readinessFrom(row)));
+  useBackendEvent("status", ({ row }) => {
+    setReadiness(readinessFrom(row));
+    setDetail(null);
+  });
+  useBackendEvent("readiness_detail", (payload) => setDetail(payload));
   useBackendEvent("vehicle_info", (payload) => setInfo(payload));
   useBackendEvent("raw_reply", ({ reply }) => setReplies((r) => [...r, reply]));
 
@@ -88,6 +109,18 @@ export default function ToolsPage() {
     void call("send_raw", { command: text });
     setCommand("");
   };
+
+  const cycle = detail?.cycle ?? [];
+  const cycleOn = cycle.filter((m) => m.enabled);
+  const cycleSummary =
+    cycle.length === 0
+      ? ""
+      : tr(
+          "Auf dieser Fahrt: %1 von %2 Tests fertig, %3 abgeschaltet. Abgeschaltet heißt, die Bedingungen passen gerade nicht (etwa Außentemperatur oder Tankfüllung), das ist kein Fehler.",
+          cycleOn.filter((m) => m.complete).length,
+          cycleOn.length,
+          cycle.length - cycleOn.length,
+        );
 
   const vinText = !info
     ? tr("Fahrgestellnummer: noch nicht gelesen")
@@ -115,25 +148,48 @@ export default function ToolsPage() {
             <thead>
               <tr>
                 <th>{tr("Test")}</th>
-                <th>{tr("Zustand")}</th>
+                <th>{tr("Seit dem Löschen")}</th>
+                {cycle.length > 0 ? <th>{tr("Diese Fahrt")}</th> : null}
               </tr>
             </thead>
             <tbody>
-              {(readiness?.rows ?? []).map((r, i) => (
-                <tr key={`${r.name}-${i}`} className="fade-in">
-                  <td>{r.name}</td>
-                  <td className={r.ready ? "good" : "warn"}>
-                    <span className="tools-state">
-                      <span className="dot" style={{ background: r.ready ? "var(--good)" : "var(--warn)" }} />
-                      {r.ready ? tr("bereit") : tr("noch nicht bereit")}
-                    </span>
-                  </td>
-                </tr>
-              ))}
+              {(readiness?.rows ?? []).map((r, i) => {
+                const now = cycle.find((m) => m.name === r.name);
+                return (
+                  <tr key={`${r.name}-${i}`} className="fade-in">
+                    <td>{r.name}</td>
+                    <td className={r.ready ? "good" : "warn"}>
+                      <span className="tools-state">
+                        <span className="dot" style={{ background: r.ready ? "var(--good)" : "var(--warn)" }} />
+                        {r.ready ? tr("bereit") : tr("noch nicht bereit")}
+                      </span>
+                    </td>
+                    {cycle.length > 0 ? <td>{now ? <CycleState m={now} /> : null}</td> : null}
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
+        {cycleSummary ? <div className="hint">{cycleSummary}</div> : null}
       </Card>
+
+      {detail && detail.guides.length > 0 ? (
+        <Card title={tr("So werden die offenen Tests fertig")} icon="route">
+          <div className="subtle">{detail.basics}</div>
+          <ol className="tools-guides">
+            {detail.guides.map((g) => (
+              <li key={g.name}>
+                <strong>{g.name}</strong>
+                {g.coldStart ? <span className="tools-cold">{tr("Kaltstart")}</span> : null}
+                <span className="subtle"> ({g.typicalTime})</span>
+                <div>{g.drivePattern}</div>
+              </li>
+            ))}
+          </ol>
+          <div className="hint">{detail.note}</div>
+        </Card>
+      ) : null}
 
       <Card title={<Term id="freeze-frame">{tr("Fahrzeug und Umgebungsdaten beim Fehler")}</Term>} icon="car">
         <div className="selectable">

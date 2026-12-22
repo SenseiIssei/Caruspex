@@ -2,7 +2,7 @@
 //! the freeze frame.
 
 use caruspex_link::Elm327;
-use caruspex_protocols::Obd2;
+use caruspex_protocols::{CycleMonitor, Obd2};
 use caruspex_record::JsonWriter;
 use caruspex_vehicles::catalog;
 
@@ -15,6 +15,13 @@ use crate::out::{ljust, say};
 pub fn read(elm: &mut Elm327, as_json: bool) -> i32 {
     let mut obd = Obd2::new(elm);
     let status = obd.read_status();
+    // This drive only (PID 41); asked only when the car has it, an
+    // unsupported PID costs a timeout.
+    let cycle = if status.valid && obd.supported_pids().contains(&0x41) {
+        obd.read_readiness_this_cycle(&status)
+    } else {
+        Vec::new()
+    };
     let (faults, err) = match obd.read_faults() {
         Ok(faults) => (faults, String::new()),
         Err(err) => (Vec::new(), err),
@@ -37,6 +44,21 @@ pub fn read(elm: &mut Elm327, as_json: bool) -> i32 {
         if !err.is_empty() {
             json.field("error", &err);
         }
+        // Last, so that the old keys keep their order.
+        json.key("thisDriveCycle");
+        if cycle.is_empty() {
+            json.null();
+        } else {
+            json.begin_array();
+            for m in &cycle {
+                json.begin_object()
+                    .field("name", &m.name)
+                    .field("enabled", &m.enabled)
+                    .field("complete", &m.complete)
+                    .end_object();
+            }
+            json.end_array();
+        }
         json.end_object();
         say(&json.text());
         return 0;
@@ -56,12 +78,27 @@ pub fn read(elm: &mut Elm327, as_json: bool) -> i32 {
             if status.mil_on { "ON" } else { "off" },
             status.fault_count
         ));
-        for r in &status.readiness {
+        // Since clearing (PID 01) and, where the car tells, on this drive
+        // (PID 41).
+        if !cycle.is_empty() {
             say(&format!(
-                "   {} {}\n",
-                ljust(&r.name, 26),
-                if r.ready { "ready" } else { "not ready" }
+                "   {} {} {}\n",
+                ljust("", 26),
+                ljust("since clearing", 15),
+                "this drive"
             ));
+        }
+        for r in &status.readiness {
+            let since = if r.ready { "ready" } else { "not ready" };
+            match cycle.iter().find(|m| m.name == r.name) {
+                Some(m) => say(&format!(
+                    "   {} {} {}\n",
+                    ljust(&r.name, 26),
+                    ljust(since, 15),
+                    cycle_state(m)
+                )),
+                None => say(&format!("   {} {}\n", ljust(&r.name, 26), since)),
+            }
         }
     }
     say("\n");
@@ -84,6 +121,17 @@ pub fn read(elm: &mut Elm327, as_json: bool) -> i32 {
         say(&format!("{err}\n"));
     }
     0
+}
+
+/// What PID 41 says about one monitor on this drive.
+fn cycle_state(m: &CycleMonitor) -> &'static str {
+    if !m.enabled {
+        "switched off"
+    } else if m.complete {
+        "done"
+    } else {
+        "running"
+    }
 }
 
 pub fn vin(elm: &mut Elm327, as_json: bool) -> i32 {

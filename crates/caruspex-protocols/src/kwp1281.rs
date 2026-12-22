@@ -91,6 +91,18 @@ pub fn known_ecus() -> &'static [Ecu] {
     &LIST
 }
 
+/// One identification block as text. The block with the coding and the
+/// workshop number is binary (`00 00 50 04 D4`): it is written as hex, so no
+/// control characters get into reports and logs (issue 69).
+fn identification_line(payload: &[u8]) -> String {
+    let printable = |b: &u8| (0x20..0x7F).contains(&(b & 0x7F));
+    if payload.iter().all(printable) {
+        return payload.iter().map(|&b| char::from(b & 0x7F)).collect();
+    }
+    let hex: Vec<String> = payload.iter().map(|b| format!("{b:02X}")).collect();
+    format!("[{}]", hex.join(" "))
+}
+
 /// Block titles of the protocol.
 pub mod block {
     pub const CLEAR_FAULTS: u8 = 0x05;
@@ -491,8 +503,7 @@ impl<S: ByteStream> Kwp1281<S> {
             let (title, payload) = self.receive_block()?;
 
             if title == block::ASCII_DATA {
-                let text: String = payload.iter().map(|&b| (b & 0x7F) as char).collect();
-                self.identification.push(text);
+                self.identification.push(identification_line(&payload));
                 self.send_block(block::ACK, &[])?;
                 continue;
             }
@@ -954,8 +965,11 @@ pub fn decode_measurement(formula: u8, a: u8, b: u8) -> MeasuringValue {
         0x15 => (0.001 * da * db, "V", l("Spannung", "Voltage").into()),
         0x16 => (0.001 * da * db, "ms", l("Zeit", "Time").into()),
         0x17 => (db / 256.0 * da, "%", l("Anteil", "Ratio").into()),
+        // The second byte is the coarse one. Measured on the ME7.5 of an Audi
+        // TT 8N (issue 132): D6 01 at idle is 2.6 g/s this way round, where
+        // VCDS showed 2.3 to 2.4 g/s; the other way round it is 304 g/s.
         0x19 => (
-            da * 1.421 + db / 182.0,
+            db * 1.421 + da / 182.0,
             "g/s",
             l("Luftmasse", "Air mass").into(),
         ),

@@ -214,6 +214,60 @@ fn answered_ok(result: &ElmResult) -> bool {
         .any(|line| line.eq_ignore_ascii_case("OK"))
 }
 
+/// True if the adapter does not know the command: "?", or "? UNKNOWN COMMAND"
+/// from an OBD-Diag AGV4000B (issue 137).
+fn refused(result: &ElmResult) -> bool {
+    result
+        .lines
+        .iter()
+        .any(|line| line.trim_start().starts_with('?'))
+}
+
+/// The protocol number for what an adapter calls the open protocol (ATDP),
+/// for example "AUTO, ISO 15765-4 (CAN 11/500)" or "ISO 15765-4, CAN
+/// (11/500)"; None if it is none of 1 to 9.
+fn protocol_from_text(text: &str) -> Option<char> {
+    let text: String = text
+        .chars()
+        .filter(char::is_ascii_alphanumeric)
+        .map(|c| c.to_ascii_uppercase())
+        .collect();
+    let has = |part: &str| text.contains(part);
+    if has("15765") {
+        return [
+            ("11500", '6'),
+            ("29500", '7'),
+            ("11250", '8'),
+            ("29250", '9'),
+        ]
+        .into_iter()
+        .find_map(|(part, id)| has(part).then_some(id));
+    }
+    if has("14230") {
+        return Some(if has("5BAUD") { '4' } else { '5' });
+    }
+    if has("9141") {
+        return Some('3');
+    }
+    if has("J1850") {
+        return if has("PWM") {
+            Some('1')
+        } else {
+            has("VPW").then_some('2')
+        };
+    }
+    None
+}
+
+/// The protocol number out of the answer to ATDPN: "6", or "A6" after an
+/// automatic search.
+fn protocol_from_number(text: &str) -> Option<char> {
+    let text = text.trim();
+    let mut digits = text.strip_prefix('A').unwrap_or(text).chars();
+    let id = digits.next().filter(|c| ('1'..='9').contains(c))?;
+    digits.next().is_none().then_some(id)
+}
+
 fn is_hex_line(s: &str) -> bool {
     !s.is_empty() && s.chars().all(|c| c.is_ascii_hexdigit() || is_c_space(c))
 }
@@ -1790,21 +1844,38 @@ impl Elm327 {
         self.at("ST64", DEFAULT_SEND_TIMEOUT_MS);
         self.detect_stn();
 
+        // An adapter that refuses the choice (OBD-Diag AGV4000B, issue 137)
+        // goes through the protocols itself on the first request. That
+        // search is done once, not once per protocol, and what it found is
+        // asked from the adapter.
+        let mut searched_itself = false;
         for proto in protocol_order.chars() {
             self.trace.protocols_tried.push(proto);
-            self.at(&format!("SP{proto}"), DEFAULT_SEND_TIMEOUT_MS);
-            self.log(&format!(
-                "{}{} ({}) ...",
-                l("  Versuche Protokoll ", "  Trying protocol "),
-                proto,
-                protocol_name(proto)
-            ));
-            let timeout = if ('3'..='5').contains(&proto) {
+            let own_choice = refused(&self.at(&format!("SP{proto}"), DEFAULT_SEND_TIMEOUT_MS));
+            if own_choice {
+                if searched_itself {
+                    continue;
+                }
+                searched_itself = true;
+                self.log(l(
+                    "  Der Adapter lässt das Protokoll nicht wählen und sucht selbst ...",
+                    "  The adapter does not let the protocol be chosen and searches itself ...",
+                ));
+            } else {
+                self.log(&format!(
+                    "{}{} ({}) ...",
+                    l("  Versuche Protokoll ", "  Trying protocol "),
+                    proto,
+                    protocol_name(proto)
+                ));
+            }
+            let timeout = if own_choice || ('3'..='5').contains(&proto) {
                 12000
             } else {
                 8000
             };
-            let can = ('6'..='9').contains(&proto);
+            let is_can = |id: char| ('6'..='9').contains(&id);
+            let can = is_can(proto) || (own_choice && protocol_order.chars().any(is_can));
             for _ in 0..2 {
                 let mut probe = self.request("0100", 0x01, timeout);
                 if !probe.ok() && probe.status != ElmStatus::AdapterError && can {
@@ -1826,11 +1897,23 @@ impl Elm327 {
                 }
                 if probe.ok() {
                     let dp = self.at("DP", DEFAULT_SEND_TIMEOUT_MS);
+                    let mut id = proto;
+                    if own_choice {
+                        let named = dp.lines.first().and_then(|line| protocol_from_text(line));
+                        id = named
+                            .or_else(|| {
+                                let dpn = self.at("DPN", DEFAULT_SEND_TIMEOUT_MS);
+                                dpn.lines
+                                    .first()
+                                    .and_then(|line| protocol_from_number(line))
+                            })
+                            .unwrap_or(proto);
+                    }
                     self.protocol_text = match dp.lines.first() {
                         Some(first) => first.clone(),
-                        None => protocol_name(proto).to_string(),
+                        None => protocol_name(id).to_string(),
                     };
-                    self.protocol_id = proto;
+                    self.protocol_id = id;
                     self.connected = true;
                     self.apply_aggressive_timing();
                     self.setup_stn();
@@ -1864,8 +1947,8 @@ impl Elm327 {
 
         // No answer to OBD at all. If there is traffic on CAN 500 kbit, the car
         // may still broadcast its values (Tesla has no OBD responder at all).
-        if protocol_order.contains('6') {
-            self.at("SP6", DEFAULT_SEND_TIMEOUT_MS);
+        // Listening needs the protocol chosen, so not without ATSP.
+        if protocol_order.contains('6') && !refused(&self.at("SP6", DEFAULT_SEND_TIMEOUT_MS)) {
             self.at("CRA", DEFAULT_SEND_TIMEOUT_MS);
             let frames = self
                 .monitor_lines(800, 12)
@@ -1989,6 +2072,32 @@ mod tests {
     fn the_driver_can_move_to_a_worker_thread() {
         fn assert_send<T: Send>() {}
         assert_send::<Elm327>();
+    }
+
+    #[test]
+    fn the_adapter_names_the_open_protocol() {
+        for (text, id) in [
+            ("AUTO, ISO 15765-4 (CAN 11/500)", '6'),
+            ("ISO 15765-4, CAN (11/500)", '6'),
+            ("ISO 15765-4 (CAN 29/500)", '7'),
+            ("ISO 15765-4 (CAN 11/250)", '8'),
+            ("ISO 15765-4 (CAN 29/250)", '9'),
+            ("ISO 14230-4 (KWP FAST)", '5'),
+            ("ISO 14230-4 (KWP 5BAUD)", '4'),
+            ("AUTO, ISO 9141-2", '3'),
+            ("SAE J1850 VPW", '2'),
+            ("SAE J1850 PWM", '1'),
+        ] {
+            assert_eq!(protocol_from_text(text), Some(id), "{text}");
+        }
+        for text in ["", "OK", "?", "NOT CONNECTED", "SAE J1939 (CAN 29/250)"] {
+            assert_eq!(protocol_from_text(text), None, "{text}");
+        }
+        assert_eq!(protocol_from_number("A6"), Some('6'));
+        assert_eq!(protocol_from_number("3"), Some('3'));
+        for text in ["", "A", "0", "A0", "66", "?", "ISO 9141-2"] {
+            assert_eq!(protocol_from_number(text), None, "{text}");
+        }
     }
 
     #[test]

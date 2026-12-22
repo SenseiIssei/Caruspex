@@ -41,6 +41,19 @@ fn the_control_unit_identification_is_read() {
 }
 
 #[test]
+fn a_binary_identification_block_becomes_hex() {
+    // Coding and workshop number of the Climatronic of an Audi TT 8N
+    // (issue 136); written raw they made the text report a binary file.
+    let _lang = german();
+    let protocol = connected(FakeEcu::with_identification(&[
+        "8N0820043A  ",
+        "\0\0P\u{4}T",
+    ]));
+    assert_eq!(protocol.identification()[0], "8N0820043A  ");
+    assert_eq!(protocol.identification()[1], "[00 00 50 04 54]");
+}
+
+#[test]
 fn other_control_units_can_be_addressed() {
     let _lang = german();
     let mut protocol = Kwp1281::new(FakeEcu::default(), None);
@@ -184,6 +197,14 @@ fn measuring_value_formulas_compute_correctly() {
     let volt = decode_measurement(0x06, 0x0A, 0x8C);
     assert_eq!(volt.unit, "V");
     assert!(approx(volt.value, 0.001 * 10.0 * 140.0));
+
+    // Air mass: the bytes of the ME7.5 of an Audi TT 8N in issue 132, at
+    // idle (VCDS: 2.3 to 2.4 g/s) and at 1440 rpm.
+    let idle = decode_measurement(0x19, 0xD6, 0x01);
+    assert_eq!(idle.unit, "g/s");
+    assert!((idle.value - 2.597).abs() < 0.001, "{}", idle.value);
+    let faster = decode_measurement(0x19, 0xC6, 0x02);
+    assert!((faster.value - 3.930).abs() < 0.001, "{}", faster.value);
 
     // Empty field
     assert!(!decode_measurement(0x00, 0x00, 0x00).valid);

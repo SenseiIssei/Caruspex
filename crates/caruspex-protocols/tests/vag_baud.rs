@@ -25,9 +25,19 @@ struct BaudLine {
     baud: u32,
     /// (address, baud rate); every other address wants 9600.
     wants: Vec<(u8, u32)>,
-    garbled: bool,
+    garbled: Option<u8>,
     dead: bool,
     switches: Vec<u32>,
+}
+
+/// What a line at `heard` makes of the sync byte 0x55 sent at `sent` baud,
+/// sampled in the middle of its bits as a UART does it.
+fn garbled_sync(sent: u32, heard: u32) -> u8 {
+    let frame = [0, 1, 0, 1, 0, 1, 0, 1, 0, 1]; // start, 0x55 LSB first, stop
+    (0..8).fold(0, |byte, bit| {
+        let at = f64::from(2 * bit + 3) / 2.0 * f64::from(sent) / f64::from(heard);
+        byte | (frame.get(at as usize).copied().unwrap_or(1) << bit)
+    })
 }
 
 impl BaudLine {
@@ -36,7 +46,7 @@ impl BaudLine {
             inner: FakeEcu::default(),
             baud: 9600,
             wants: wants.to_vec(),
-            garbled: false,
+            garbled: None,
             dead: false,
             switches: Vec::new(),
         }
@@ -48,10 +58,9 @@ impl ByteStream for BaudLine {
         !self.dead && self.inner.write_byte(value)
     }
     fn read_byte(&mut self, timeout_ms: u64) -> Option<u8> {
-        if self.garbled {
-            self.garbled = false;
+        if let Some(byte) = self.garbled.take() {
             self.dead = true;
-            return Some(0x95); // 0x55 at 10400 baud as 9600 hears it
+            return Some(byte);
         }
         if self.dead {
             return None;
@@ -64,7 +73,7 @@ impl ByteStream for BaudLine {
             .iter()
             .find(|(a, _)| *a == address)
             .map_or(9600, |(_, b)| *b);
-        self.garbled = self.baud != wanted;
+        self.garbled = (self.baud != wanted).then(|| garbled_sync(wanted, self.baud));
         self.dead = false;
         self.inner.slow_init(address)
     }
@@ -85,6 +94,35 @@ fn a_garbled_sync_byte_brings_a_second_try_at_10400() {
     assert!(line.connected());
     assert_eq!(line.stream().switches, vec![9600, 10400]);
     assert_eq!(line.baud_of(Ecu::Engine), Some(10400));
+}
+
+/// Issue 136: the Climatronic of the Audi TT 8N and A6 C5 talks at 4800
+/// baud. Its sync byte came as 66 at 9600 baud and as C6 at 10400. The bit
+/// times say the same (at 10400 bit 5 is sampled right on an edge, so it may
+/// be E6 too), and the two usual rates make nothing like it of each other. So 4800 is tried because of that byte, whatever the address.
+#[test]
+fn a_sync_byte_of_double_length_brings_4800_baud() {
+    let _lang = german();
+    let _clock = VirtualClock::start();
+    assert_eq!(garbled_sync(4800, 9600), 0x66);
+    assert_eq!(garbled_sync(4800, 10400) & !0x20, 0xC6);
+    for (sent, heard) in [(9600, 10400), (10400, 9600)] {
+        assert!(![0x66, 0x06, 0xC6, 0xE6].contains(&garbled_sync(sent, heard)));
+    }
+
+    let climate = Ecu::from_address(0x08);
+    let mut line = VagKLine::new(BaudLine::new(&[(0x08, 4800), (0x03, 4800)]), None);
+    line.set_baud_fallback(true);
+    line.connect(climate).expect("connects at 4800");
+    assert_eq!(line.baud_of(climate), Some(4800));
+    line.disconnect();
+    // Straight there the next time.
+    line.connect(climate).expect("connects again");
+    assert_eq!(line.stream().switches, vec![9600, 4800, 4800]);
+    line.disconnect();
+    // The ABS starts at 10400 and gets there as well.
+    line.connect(Ecu::Abs).expect("connects at 4800");
+    assert_eq!(line.stream().switches[3..], [10400, 4800]);
 }
 
 #[test]
@@ -110,7 +148,7 @@ fn without_the_fallback_one_wake_up_is_all() {
     let _lang = german();
     let mut line = VagKLine::new(BaudLine::new(&[(0x01, 10400)]), None);
     let error = line.connect(Ecu::Engine).expect_err("garbled");
-    assert!(error.contains("95"), "{error}");
+    assert!(error.contains("B5"), "{error}");
     assert!(line.stream().switches.is_empty());
 }
 
@@ -283,7 +321,7 @@ fn a_unit_that_never_comes_back_is_reported_with_its_garbled_byte() {
     let _lang = german();
     let _clock = VirtualClock::start();
     // Wants a rate nobody tries, so every answer is garbled.
-    let mut line = VagKLine::new(BusyUnit::new(4800), None);
+    let mut line = VagKLine::new(BusyUnit::new(1200), None);
     line.set_baud_fallback(true);
     let error = line.connect(Ecu::Engine).expect_err("garbled");
     assert!(error.contains("B5"), "{error}");
@@ -302,7 +340,7 @@ impl ByteStream for DeviceInit {
         self.0.read_byte(timeout_ms)
     }
     fn slow_init(&mut self, address: u8) -> bool {
-        self.0.slow_init(address) && !self.0.garbled
+        self.0.slow_init(address) && self.0.garbled.is_none()
     }
     fn echoes_own_bytes(&self) -> bool {
         false

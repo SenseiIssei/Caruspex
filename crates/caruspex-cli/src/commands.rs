@@ -17,6 +17,7 @@ mod custom;
 mod did;
 mod health;
 mod kkl;
+mod log;
 mod read;
 mod uds;
 
@@ -26,6 +27,7 @@ pub use did::{parse_dids, uds_did};
 pub use health::health;
 pub(crate) use health::{HealthRun, run_health};
 pub use kkl::{kkl, kkl_check, tp20};
+pub use log::{LogPids, log, parse_log_pids};
 pub use read::{freeze, read, vin};
 pub(crate) use uds::say_alarm_notice;
 pub use uds::{parse_uds_ids, uds};

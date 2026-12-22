@@ -15,10 +15,10 @@ impl Sink for Collect {
 }
 
 impl Collect {
-    fn take(&self) -> Vec<(String, Value)> {
+    pub fn take(&self) -> Vec<(String, Value)> {
         std::mem::take(&mut *self.0.lock().unwrap())
     }
-    fn named(events: &[(String, Value)], name: &str) -> Vec<Value> {
+    pub fn named(events: &[(String, Value)], name: &str) -> Vec<Value> {
         events
             .iter()
             .filter(|(e, _)| e == name)
@@ -75,7 +75,7 @@ fn connects_and_reads_status_and_faults() {
     assert_eq!(busy.last().unwrap()["active"], false);
 }
 
-fn quick_demo() -> Box<dyn Transport> {
+pub fn quick_demo() -> Box<dyn Transport> {
     Box::new(DemoTransport::new(DemoOptions {
         latency_scale: 0.0,
         ..DemoOptions::default()
@@ -87,6 +87,22 @@ fn log_lines(events: &[(String, Value)]) -> Vec<String> {
         .iter()
         .filter_map(|v| v["line"].as_str().map(str::to_string))
         .collect()
+}
+
+/// What the phone keeps its screen on for.
+#[test]
+fn measuring_is_reading_values_and_nothing_else() {
+    let (mut worker, _sink) = demo_worker();
+    assert!(!worker.measuring(), "connected alone does not count");
+    worker.handle(Job::StartLive(vec![0x0D, 0x0C, 0x05, 0x42]));
+    assert!(worker.measuring());
+    worker.handle(Job::StopLive);
+    assert!(!worker.measuring());
+    worker.handle(Job::StartLive(vec![0x0D]));
+    worker.handle(Job::Close);
+    assert!(!worker.measuring());
+    assert!(Job::HealthCheck(60).measures_long());
+    assert!(!Job::ReadFaults.measures_long());
 }
 
 #[test]
@@ -1038,7 +1054,7 @@ impl Transport for Muted {
 }
 
 /// Waits up to `limit` until the sink has `count` events named `name`.
-fn wait_for(sink: &Collect, name: &str, count: usize, limit: Duration) -> bool {
+pub fn wait_for(sink: &Collect, name: &str, count: usize, limit: Duration) -> bool {
     let until = Instant::now() + limit;
     while Instant::now() < until {
         let seen = sink
@@ -1505,6 +1521,66 @@ fn a_car_that_only_broadcasts_is_no_failed_fault_memory() {
     assert!(Collect::named(&events, "faults").is_empty());
     assert_eq!(Collect::named(&events, "supported_pids").len(), 1);
     assert!(Collect::named(&events, "closed").is_empty());
+}
+
+/// An OBD-Diag AGV4000B on an Audi A4 B8 (issue 137): it refuses ATSP and
+/// searches the protocol itself, and it knows no ATCRA.
+#[derive(Default)]
+struct PicksItself {
+    pending: Vec<u8>,
+}
+
+impl Transport for PicksItself {
+    fn write(&mut self, data: &[u8]) -> bool {
+        let command = String::from_utf8_lossy(data).trim().replace(' ', "");
+        let line = match command.as_str() {
+            "ATZ" => "OBD-Diag AGV4000B v1.3",
+            "ATDP" => "ISO 15765-4, CAN (11/500)",
+            "0100" => "41 00 98 3B A0 11",
+            c if c.starts_with("ATCRA") => "? WRONG HEXCHAR COUNT",
+            c if ["ATE", "ATL", "ATH", "ATST", "ATSH"]
+                .iter()
+                .any(|known| c.starts_with(known)) =>
+            {
+                "OK"
+            }
+            c if c.starts_with("AT") || c.starts_with("ST") => "? UNKNOWN COMMAND",
+            _ => "NO DATA",
+        };
+        self.pending = format!("{line}\r\r>").into_bytes();
+        true
+    }
+    fn read(&mut self, _timeout_ms: u64) -> Vec<u8> {
+        std::mem::take(&mut self.pending)
+    }
+    fn flush_input(&mut self) {
+        self.pending.clear();
+    }
+    fn name(&self) -> String {
+        "AGV4000B".into()
+    }
+}
+
+#[test]
+fn a_scan_blames_the_adapter_and_not_the_car() {
+    let sink = Arc::new(Collect::default());
+    let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
+    worker.apply_settings(AppSettings::default());
+    worker.handle(Job::OpenTransport {
+        transport: Box::new(PicksItself::default()),
+        protocol_order: "54312678".into(),
+    });
+    let events = sink.take();
+    // The route remembers the protocol the adapter found, not the one that
+    // would have been tried first.
+    let connected = &Collect::named(&events, "connected")[0];
+    assert_eq!(connected["route"]["protocol"], "6", "{connected}");
+    worker.handle(Job::ScanUds("VAG".into()));
+    let events = sink.take();
+    let finished = &Collect::named(&events, "uds_scan_finished")[0];
+    assert_eq!(finished["present"], 0);
+    let note = finished["note"].as_str().unwrap();
+    assert!(note.contains("ATSH/ATCRA"), "{note}");
 }
 
 /// A car for the KKL scan of all units: the units fitted, the ones that stay

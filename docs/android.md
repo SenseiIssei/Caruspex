@@ -14,15 +14,20 @@ kept in git, as Tauri recommends.
 - **Demo car and recordings**: like on the desktop. A recording picked in the
   file dialog is copied into the app's cache and replayed from there.
 - **Classic Bluetooth** (serial port profile, most cheap ELM327 dongles): the
-  adapter is paired once in the Android settings (PIN usually 1234 or 0000),
-  then it is in the list of the Bluetooth choice. Android 12 and newer ask for
+  search of the Bluetooth choice lists the paired ones and, by their names,
+  adapters in range that are not paired yet. Choosing one of those makes
+  Android ask for its PIN (usually 1234 or 0000), once. Android 12 and newer ask for
   "nearby devices"; the connection page explains why before the system asks.
-  Older versions need no question for paired devices.
-- **Bluetooth LE adapters** (Vgate iCar Pro BLE, vLinker, OBDLink CX and MX+
-  in BLE mode, Veepeak BLE, other FFF0 and FFE0 dongles): no pairing, the
-  search of the Bluetooth choice finds them, with signal strength and the
-  serial service they advertise. Android 12 and newer need the same "nearby
-  devices" as classic Bluetooth (the scan is declared `neverForLocation`).
+  Older versions need no question for paired devices; to find new ones they
+  need the location, as below.
+- **Bluetooth LE adapters** (Vgate iCar Pro BLE, vLinker, OBDLink CX, Veepeak
+  BLE, other FFF0 and FFE0 dongles; the OBDLink MX+ and LX are classic
+  Bluetooth): no pairing except for the OBDLink CX, where Android asks while
+  Caruspex connects. The CX only accepts that during the first five minutes
+  after it was plugged in. The search of the Bluetooth choice finds them,
+  with signal strength and the serial service they advertise. Android 12 and
+  newer need the same "nearby devices" as classic Bluetooth (the scan is
+  declared `neverForLocation`).
   Android 7 to 11 only report LE devices when the app may use the location
   and the location is switched on; the page asks for it separately, paired
   classic adapters keep working without it.
@@ -32,6 +37,11 @@ kept in git, as Tauri recommends.
 - **Phone layout** from 360 px width: the sidebar becomes a menu, tables
   scroll, controls are large enough for fingers, the X-ray view turns with
   one finger and zooms with two.
+- **Screen and back gesture**: the screen stays on while values are read
+  (live values, driving mode, basic settings, the long checks), otherwise the
+  phone's own timeout applies. The back gesture on the first page puts the app
+  into the background and keeps the connection; Android may still end an app
+  it does not show.
 - **Files**: exports and backups go through the system file dialog; the
   report is saved as an HTML page (a phone has no hidden window to print a
   PDF from), which every browser there shows and prints. Log and recording
@@ -49,19 +59,18 @@ same way it opens classic Bluetooth, and the Rust side keeps every decision:
 1. `bleScan` listens for the given time and returns address, name, RSSI and
    the advertised service UUIDs. Nothing is sent.
    `ble_profile::advertised_profile` and `scan_score` turn that into the list
-   (a vLinker or OBDLink service counts like an adapter name; FFF0, FFE0 and
-   Nordic UART modules are also in lamps and toys and only lift a device a
-   little).
+   (the name decides; every one of the serial services is also in lamps, toys
+   or printers and only lifts a device a little).
 2. `bleConnect` connects (`TRANSPORT_LE`, one more try after a quick error
    133), discovers the services and returns them with their property bits.
    Still nothing is written.
 3. `ble_gatt::plan_channel` picks the channel with the same profiles as the
    desktop (`ble_profile.rs`) and refuses every device that is not
-   recognised as an OBD adapter by name or by a vendor service only adapters
-   use. A refused device is disconnected without a single write.
+   recognised as an OBD adapter by its name. A refused device is disconnected without a single write.
 4. Only then `bleSetup` asks for an MTU of 517, writes the CCC descriptor
    (notifications, or indications when the characteristic only indicates)
-   and allows writes on that link.
+   and allows writes on that link. If Android shows its pairing question for
+   that write, it waits up to 30 seconds for the answer.
 5. `ble_gatt::GattTransport` is the `Transport` the ELM327 driver reads: it
    cuts every write to the agreed MTU minus 3 bytes, the Kotlin side waits
    for each write's callback before the next one, and notifications are
@@ -75,10 +84,41 @@ notifications of 20 bytes); the Kotlin side has not run on a phone yet.
 
 ## Not yet
 
+- **Measuring in the background**: when the app is not on the screen, Android
+  slows it down or stops it.
 - **KKL cables** (K-line bit timing over USB) and **CAN interfaces**: the
   choices are hidden on the phone.
 - The app has no own updater on Android; it shows that a newer version exists
   and opens the release page.
+
+## Test sheet: phone and adapter in five minutes
+
+Nothing on this page has been confirmed with a phone in a real car yet, so
+every result helps, also "does not work". Needed: the car, an adapter, the
+phone. Park, switch the ignition on, leave the engine off. The steps only read;
+do not clear fault codes for this test.
+
+1. Write down phone model, Android version, Caruspex version, and the name
+   printed on the adapter.
+2. Open Caruspex and start the demo car. Values move? Then close it again.
+3. Plug in the adapter and switch the ignition on. In the Bluetooth choice
+   (or WLAN, or USB) start the search. Is the adapter in the list, and after
+   how many seconds?
+4. Choose it. Does Android ask for a PIN or for pairing? Write down what was
+   asked and what you entered.
+5. Connected? Write down adapter version, protocol and voltage from the page,
+   or the exact error message.
+6. Read the fault codes. Did it finish, and how many control units answered?
+7. Show four live values for a minute without touching the phone. Does the
+   screen stay on, and do the values keep moving?
+8. Pull the adapter out for ten seconds and put it back. What does Caruspex
+   say, and how do you get connected again?
+9. Use the back gesture until the app disappears, wait ten seconds, open it
+   again. Is it still connected?
+10. Save the log file and open an issue at
+    <https://github.com/SenseiIssei/Caruspex/issues> with the notes of steps 1
+    to 9. The log can contain the VIN of the car: look through it and remove
+    what you do not want to be public.
 
 ## Building
 

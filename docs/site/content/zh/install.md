@@ -43,6 +43,13 @@ caruspex_cli report --port COM5 --lang de report.pdf
 
 报告可以是德语、英语、西班牙语、法语、葡萄牙语、意大利语、荷兰语和印尼语（`--lang`）。其他语言（包括中文）会输出为英语，因为每个 PDF 阅读器内置的字体里没有这些语言的文字。
 
+`caruspex_cli log` 把实时数值写成 CSV，每秒一行，或按 `--every` 指定的间隔。每一行都会立即保存，因此用 Ctrl+C 停止时不会丢失任何内容。不给文件名时，各行会写到标准输出，供其他程序使用：
+
+```
+caruspex_cli log --port COM5 drive.csv
+caruspex_cli log --demo --pids 0C,0D,05 --every 500 --seconds 60
+```
+
 ## 更新
 
 每次安装时，Caruspex 会问一次是否要检查更新。只有回答“是”之后，它才会向 GitHub 询问是否有新版本，除此之外什么都不做。只有当新版本的签名与应用内置的密钥相符时才会安装。检查和自动安装都可以随时在设置中更改。
