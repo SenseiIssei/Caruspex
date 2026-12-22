@@ -1244,6 +1244,17 @@ def command_session(repo: str, cmd: dict) -> str:
     raise Skip("session")
 
 
+def known_responses(commands: list[dict]) -> dict[tuple, str]:
+    """Volvo, Polestar and Lotus answer on ids that do not follow from the
+    request (1DD01630 on 1EC60E80). A command that names none gets the one the
+    other commands of the same control unit name, when they agree."""
+    known = collections.defaultdict(set)
+    for cmd in commands:
+        if str(cmd.get("pri", "")).upper() == "1D" and cmd.get("rax"):
+            known[cmd["pri"], cmd["hdr"], cmd.get("tst")].add(cmd["rax"])
+    return {unit: next(iter(ids)) for unit, ids in known.items() if len(ids) == 1}
+
+
 def extended_address(cmd: dict) -> tuple[str, str]:
     """(response, target and tester) of a command with an address byte in
     front of every frame, or Skip: ("612", "12F1") for the BMW unit 12,
@@ -1809,6 +1820,7 @@ def convert(stats: collections.Counter, unmatched: list, check: bool = True,
         # Every signal once: converted, or the reason it is not.
         converted: dict[tuple, tuple] = {}
         for path, data in repo["sets"].items():
+            responses = known_responses(data.get("commands", []))
             for index, cmd in enumerate(data.get("commands", [])):
                 signals = cmd.get("signals", [])
                 cases = None
@@ -1824,7 +1836,8 @@ def convert(stats: collections.Counter, unmatched: list, check: bool = True,
                     continue
                 try:
                     session = command_session(name, cmd)
-                    address = command_address(cmd)
+                    response = cmd.get("rax") or responses.get((cmd.get("pri"), cmd["hdr"], cmd.get("tst")))
+                    address = command_address({**cmd, "rax": response} if response else cmd)
                 except Skip as s:
                     stats["skip: " + s.reason] += len(signals)
                     continue
