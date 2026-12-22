@@ -1,0 +1,39 @@
+# Audi e-tron GT and RS e-tron GT (J1, from 2021): battery management
+# (17FC007B, answers on 17FE007B) and chassis (17FC0080, answers on 17FE0080).
+#
+# Sources:
+#   Audi e-tron GT OBD reference by Andreas Öhman,
+#            github.com/anohman77-hub/etron-gt-obd-reference, FINDINGS.md at
+#            commit 42d95bb (CC BY 4.0, creativecommons.org/licenses/by/4.0);
+#            changed: written as Torque equations, only the values listed here
+# Measured on one car of 2022 with a battery that is not the stock one; the
+# formulas are "confirmed" in the source. The battery management answers with
+# the same data on two addresses. On 7E5 it wants the extended session, so
+# only 17FC007B is asked. The source proves voltage and current there; if the
+# car refuses one of the others, its value stays empty.
+# Not listed: the absolute level (22 454A). The source did not check which
+# wheel is which, so the wheels are numbered. Not tested on a car by us.
+#
+#@ id: audi-e-tron-gt
+#@ title_de: Audi e-tron GT (ab 2021), Batterie und Fahrwerk
+#@ title_en: Audi e-tron GT (from 2021), battery and suspension
+#@ category: hybrid
+#@ match: Audi|e-tron GT|2021-2030
+Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header,Response,Name DE,ShortName DE
+# Source: FINDINGS.md, Power (current: positive = into the battery)
+Battery voltage,Batt V,221818,INT16(A:B)/10,0,950,V,17FC007B,17FE007B,Batteriespannung,Spannung
+Battery current,Batt A,221802,INT16(A:B)*2.56-1497.6,-1000,1000,A,17FC007B,17FE007B,Batteriestrom,Strom
+# Source: FINDINGS.md, Dashboard basics
+State of charge (battery controller),SOC BMS,22F45B,A*100/255,0,100,%,17FC007B,17FE007B,Ladestand (Batteriesteuerung),Ladest. BMS
+# Source: FINDINGS.md, Preconditioning
+Battery coolant inlet temperature,Coolant in,22181C,A-50,-50,100,°C,17FC007B,17FE007B,"Kühlmittel der Batterie, Eintritt",Kühlm. ein
+Battery coolant outlet temperature,Coolant out,22181D,A-50,-50,100,°C,17FC007B,17FE007B,"Kühlmittel der Batterie, Austritt",Kühlm. aus
+# Repeat: 1-33 next request
+"Battery module {n}, temperature 1",M{n} T1,221821,A-50,-50,100,°C,17FC007B,17FE007B,"Akkumodul {n}, Temperatur 1",M{n} T1
+# Repeat: 1-33 next request
+"Battery module {n}, temperature 2",M{n} T2,221821,B-50,-50,100,°C,17FC007B,17FE007B,"Akkumodul {n}, Temperatur 2",M{n} T2
+# Repeat: 1-33 next request
+"Battery module {n}, temperature 3",M{n} T3,221821,C-50,-50,100,°C,17FC007B,17FE007B,"Akkumodul {n}, Temperatur 3",M{n} T3
+# Source: FINDINGS.md, Suspension
+# Repeat: 1-4 step 1
+"Suspension level against normal, wheel {n}",Level {n},224548,[0]-128,-128,127,mm,17FC0080,17FE0080,"Niveau gegen Normallage, Rad {n}",Niveau {n}
