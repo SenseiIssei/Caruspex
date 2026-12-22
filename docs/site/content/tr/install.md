@@ -43,6 +43,13 @@ caruspex_cli report --port COM5 --lang de report.pdf
 
 Rapor Almanca, İngilizce, İspanyolca, Fransızca, Portekizce, İtalyanca, Felemenkçe ve Endonezce olabilir (`--lang`). Türkçe dahil diğer dillerde İngilizce çıkar, çünkü her PDF görüntüleyicide yerleşik olan yazı tiplerinde bu dillerin harfleri yoktur.
 
+`caruspex_cli log` canlı değerleri CSV olarak yazar; saniyede bir satır ya da `--every` ile verilen sıklıkta. Her satır hemen kaydedilir, bu yüzden Ctrl+C ile durdurunca hiçbir şey kaybolmaz. Dosya adı verilmezse satırlar başka programlar için standart çıktıya gider:
+
+```
+caruspex_cli log --port COM5 drive.csv
+caruspex_cli log --demo --pids 0C,0D,05 --every 500 --seconds 60
+```
+
 ## Güncellemeler
 
 Caruspex her kurulumda bir kez güncelleme aranıp aranmayacağını sorar. Yalnızca evet yanıtından sonra GitHub'a daha yeni bir sürüm olup olmadığını sorar, başka hiçbir şey sormaz. Yeni bir sürüm yalnızca imzası uygulamaya gömülü anahtarla eşleşirse kurulur. Kontrol ve otomatik kurulum ayarlardan istediğiniz zaman değiştirilebilir.

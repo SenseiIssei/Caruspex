@@ -43,6 +43,13 @@ caruspex_cli report --port COM5 --lang de report.pdf
 
 Laporan bisa dibuat dalam bahasa Jerman, Inggris, Spanyol, Prancis, Portugis, Italia, Belanda, dan Indonesia (`--lang`). Untuk bahasa lain, laporan keluar dalam bahasa Inggris, karena huruf bahasa itu tidak ada di fon bawaan setiap penampil PDF.
 
+`caruspex_cli log` menulis nilai langsung sebagai CSV, satu baris per detik atau sesering yang ditentukan `--every`. Setiap baris langsung disimpan, jadi berhenti dengan Ctrl+C tidak menghilangkan apa pun. Tanpa nama berkas, baris-barisnya masuk ke keluaran standar, untuk program lain:
+
+```
+caruspex_cli log --port COM5 drive.csv
+caruspex_cli log --demo --pids 0C,0D,05 --every 500 --seconds 60
+```
+
 ## Pembaruan
 
 Pada setiap pemasangan, Caruspex bertanya satu kali apakah perlu mencari pembaruan. Hanya setelah dijawab ya, Caruspex bertanya ke GitHub apakah ada versi yang lebih baru, dan tidak lebih dari itu. Versi baru hanya dipasang kalau tanda tangannya cocok dengan kunci yang tertanam di aplikasi. Pemeriksaan dan pemasangan otomatis bisa diubah kapan saja di pengaturan.
