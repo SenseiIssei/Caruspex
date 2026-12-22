@@ -623,3 +623,17 @@ fn a_thirty_minute_recording_is_read_quickly() {
     // fraction of it.
     assert!(took < 20.0, "{took:.1} s for 30 minutes");
 }
+
+#[test]
+fn a_mode_01_command_with_a_byte_outside_ascii_is_skipped() {
+    // A cut or edited file: the odd length makes the reader drop the last
+    // character, which here is not a whole character of the text.
+    let text = format!(
+        "{HEADER}{}{}",
+        "{\"t\":0.000,\"dir\":\"tx\",\"data\":\"01\\u00ff\"}\n",
+        exchange(0.1, "010C", &["41 0C 1A F8"])
+    );
+    let frames = live_frames(&parse_recording(&text).expect("parses"));
+    assert_eq!(frames.len(), 1);
+    assert_eq!(frames[0].values.get(&0x0C), Some(&1726.0));
+}
