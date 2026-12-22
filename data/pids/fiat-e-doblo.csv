@@ -15,9 +15,9 @@
 #@ match: Fiat|Doblò|2022-2030
 Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header,Response,Name DE,ShortName DE
 # Source: OVMS vehicle_fiatedoblo.cpp, IncomingBatteryPoll
-State of health,SOH,22D860,(INT24(A:C)-65536)/16,0,110,%,6B4,694,Akkugesundheit (SOH),SOH
+State of health,SOH,22D860,(INT24(A:B:C)-65536)/16,0,110,%,6B4,694,Akkugesundheit (SOH),SOH
 Battery voltage,Batt V,22D815,INT16(A:B)/16,150,500,V,6B4,694,Batteriespannung,Spannung
-Battery current,Batt A,22D816,INT24(B:D)/64-1200,-600,600,A,6B4,694,Batteriestrom,Strom
+Battery current,Batt A,22D816,INT24(B:C:D)/64-1200,-600,600,A,6B4,694,Batteriestrom,Strom
 Highest cell voltage,Cell V max,22D870,INT16(A:B)/1000,2,4.5,V,6B4,694,Höchste Zellspannung,Zelle max
 Lowest cell voltage,Cell V min,22D86F,INT16(A:B)/1000,2,4.5,V,6B4,694,Niedrigste Zellspannung,Zelle min
 Energy remaining,Energy kWh,22D865,INT16(A:B)/64,0,80,kWh,6B4,694,Energie verbleibend,Energie kWh

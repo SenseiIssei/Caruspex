@@ -129,6 +129,14 @@ def check_text(text: str, where: str) -> None:
             raise DataError(f"{where}: no long dashes in user-visible text")
 
 
+def check_bytes(equation: str) -> None:
+    """INT24 takes three bytes, INT24(A:B:C); A:C is no range."""
+    for size, inner in re.findall(r"INT(16|24|32)\(([^()]*)\)", equation):
+        if inner.count(":") + 1 != int(size) // 8:
+            raise DataError(f"Equation '{equation}': INT{size} needs {int(size) // 8} bytes, "
+                            "each one named")
+
+
 MONITOR = re.compile(r"^CAN[0-9A-F]{3}$")
 DBC = re.compile(r"^DBC:\d+\|\d+@[01][+-]\(-?[0-9.]+(e-?\d+)?,-?[0-9.]+(e-?\d+)?\)"
                  r"( ?m\d+(-\d+)?@\d+\|\d+(@[01])?){0,2}$", re.IGNORECASE)
@@ -294,6 +302,7 @@ def load_pack(path: str) -> dict:
         try:
             if not source:
                 raise DataError("no '# Source:' line above this value")
+            check_bytes(r["Equation"])
             for col in ("Name", "ShortName", "Name DE", "ShortName DE", "Equation"):
                 if not r[col]:
                     raise DataError(f"{col} is empty")

@@ -22,7 +22,7 @@ Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header,Response,Nam
 # Source: GiuliaAndStelvioDPFMonitor src/myApplication.cpp, pidList (diesel)
 Particulate filter soot load,DPF soot,2218E4,INT16(A:B)*1000/65535,0,1000,%,18DA10F1,18DAF110,Rußbeladung Partikelfilter,Rußbeladung
 Particulate filter regeneration progress,DPF regen,22380B,INT16(A:B)*100/65535,0,100,%,18DA10F1,18DAF110,Fortschritt der Partikelfilter-Regeneration,DPF Regen.
-Distance since last regeneration,DPF km,223807,INT24(A:C)/10,0,5000,km,18DA10F1,18DAF110,Strecke seit letzter Regeneration,DPF km
+Distance since last regeneration,DPF km,223807,INT24(A:B:C)/10,0,5000,km,18DA10F1,18DAF110,Strecke seit letzter Regeneration,DPF km
 Number of regenerations,DPF count,2218A4,INT16(A:B),0,65535,,18DA10F1,18DAF110,Anzahl der Regenerationen,DPF Anzahl
 Particulate filter temperature,DPF T,2218DE,INT16(A:B)*0.02-40,-40,900,°C,18DA10F1,18DAF110,Temperatur des Partikelfilters,DPF T
 Particulate filter differential pressure,DPF dP,2218E2,INT16(A:B)-32767,-100,1000,mbar,18DA10F1,18DAF110,Differenzdruck Partikelfilter,DPF dP
