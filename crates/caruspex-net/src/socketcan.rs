@@ -61,7 +61,9 @@ impl SocketCanLink {
         // SAFETY: canfd_frame is plain data, all zero is a valid value.
         let mut f: libc::canfd_frame = unsafe { std::mem::zeroed() };
         f.can_id = if frame.extended {
-            frame.id | libc::CAN_EFF_FLAG
+            // Bits above the 29 of the id would be the kernel's error and
+            // remote frame flags.
+            (frame.id & libc::CAN_EFF_MASK) | libc::CAN_EFF_FLAG
         } else {
             frame.id & libc::CAN_SFF_MASK
         };
@@ -97,7 +99,9 @@ impl CanLink for SocketCanLink {
         // SAFETY: can_frame is plain data, all zero is a valid value.
         let mut f: libc::can_frame = unsafe { std::mem::zeroed() };
         f.can_id = if frame.extended {
-            frame.id | libc::CAN_EFF_FLAG
+            // Bits above the 29 of the id would be the kernel's error and
+            // remote frame flags.
+            (frame.id & libc::CAN_EFF_MASK) | libc::CAN_EFF_FLAG
         } else {
             frame.id & libc::CAN_SFF_MASK
         };

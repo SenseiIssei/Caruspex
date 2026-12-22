@@ -1030,6 +1030,7 @@ pub fn decode_measurement(formula: u8, a: u8, b: u8) -> MeasuringValue {
         label,
         value,
         unit: unit.to_string(),
-        valid: true,
+        // A formula that divides by A (0x27) has no value when A is 0.
+        valid: value.is_finite(),
     }
 }

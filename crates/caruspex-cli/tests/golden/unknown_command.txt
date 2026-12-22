@@ -12,6 +12,8 @@ Commands:
   read        warning lamp, readiness and fault codes
   clear       clear the fault memory
   live        one snapshot of the usual live values
+  log [FILE]  live values as CSV, line by line, into FILE or to the standard output,
+              until Ctrl+C or for --seconds
   info        VIN and the first freeze frame
   vin         VIN, what it says, and the matching car from the catalog
   freeze      every freeze frame, one per stored fault
@@ -45,7 +47,11 @@ Options:
   --json              machine-readable output for read, vin, health, probe, freeze, uds,
                       custom, report
   --seconds N         length of the live series of health (15 if left out) and of
-                      report (5 if left out)
+                      report (5 if left out); log stops after it (runs on if left out)
+  --pids A,B,...      log: mode 01 values in hex (0C,0D,05), or all; the usual live
+                      values if left out
+  --every MS          log: milliseconds between two lines, 0 as fast as the car
+                      answers (1000 if left out)
   --lang CODE         language of the report: de, en, es, fr, pt, it, nl, id; the
                       other languages need letters the PDF fonts do not have, the
                       report is then in English (English if left out)

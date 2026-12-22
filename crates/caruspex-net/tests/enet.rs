@@ -9,6 +9,7 @@ mod common;
 use std::collections::{HashMap, VecDeque};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
 
 use caruspex_link::Transport;
 use caruspex_net::enet::{
@@ -993,4 +994,116 @@ fn the_probe_does_not_take_the_network_front_end_for_a_clone() {
         "{}",
         report.verdict.en
     );
+}
+
+// ---------------------------------------------------------------------------
+// Late answers
+
+/// What the car sends back for one telegram: delay in ms and the bytes.
+type Later = Box<dyn FnMut(&[u8]) -> Vec<(u64, Vec<u8>)> + Send>;
+
+/// The car's side of the connection on a clock: every telegram the session
+/// sends goes to respond whole, its answers come out at their time.
+struct Clocked {
+    respond: Later,
+    queue: VecDeque<(Instant, Vec<u8>)>,
+}
+
+impl NetStream for Clocked {
+    fn send(&mut self, data: &[u8]) -> bool {
+        let now = Instant::now();
+        for (delay, bytes) in (self.respond)(data) {
+            self.queue
+                .push_back((now + Duration::from_millis(delay), bytes));
+        }
+        self.queue.make_contiguous().sort_by_key(|(at, _)| *at);
+        true
+    }
+
+    fn receive(&mut self, buffer: &mut [u8], timeout_ms: u64) -> Option<usize> {
+        let limit = Instant::now() + Duration::from_millis(timeout_ms);
+        match self.queue.front() {
+            Some((at, _)) if *at <= limit => {
+                std::thread::sleep(at.saturating_duration_since(Instant::now()));
+                let (_, bytes) = self.queue.pop_front()?;
+                buffer[..bytes.len()].copy_from_slice(&bytes);
+                Some(bytes.len())
+            }
+            _ => {
+                std::thread::sleep(limit.saturating_duration_since(Instant::now()));
+                Some(0)
+            }
+        }
+    }
+}
+
+/// A slow unit: 22 F18C takes 400 ms, 22 F190 150 ms; every answer ends
+/// with the number of the request it belongs to.
+fn slow_unit() -> impl FnMut(&[u8]) -> Option<(u64, Vec<u8>)> {
+    let mut count = 0u8;
+    move |uds: &[u8]| {
+        count += 1;
+        let delay = match uds {
+            [0x22, 0xF1, 0x8C] => 400,
+            [0x22, 0xF1, 0x90] => 150,
+            _ => return None,
+        };
+        Some((delay, vec![0x62, uds[1], uds[2], count]))
+    }
+}
+
+/// Runs the slow unit's script: no answer may be taken for that of another
+/// request, nor for that of the same request asked before.
+fn late_answers_stay_with_their_request(session: &mut dyn DiagLink, unit: u16) {
+    assert!(session.request(unit, &[0x22, 0xF1, 0x8C], 300).is_err());
+    // The F18C answer comes in while this request waits for its own.
+    let answers = session.request(unit, &[0x22, 0xF1, 0x90], 300).unwrap();
+    assert_eq!(answers[0].data, [0x62, 0xF1, 0x90, 2]);
+
+    // A late answer already waiting when the same request is asked again.
+    assert!(session.request(unit, &[0x22, 0xF1, 0x8C], 300).is_err());
+    std::thread::sleep(Duration::from_millis(200));
+    let answers = session.request(unit, &[0x22, 0xF1, 0x8C], 1000).unwrap();
+    assert_eq!(answers[0].data, [0x62, 0xF1, 0x8C, 4]);
+}
+
+#[test]
+fn a_late_answer_is_not_taken_for_the_next_request() {
+    let mut unit = slow_unit();
+    let hsfz_car = Clocked {
+        respond: Box::new(move |data: &[u8]| {
+            if data.len() < 8 || data[5] != hsfz::DIAGNOSTIC {
+                return Vec::new();
+            }
+            let p = &data[6..];
+            let mut out = vec![(0, hsfz::encode(hsfz::ACK, p))];
+            if let Some((delay, uds)) = unit(&p[2..]) {
+                let mut answer = vec![p[1], p[0]];
+                answer.extend_from_slice(&uds);
+                out.push((delay, hsfz::encode(hsfz::DIAGNOSTIC, &answer)));
+            }
+            out
+        }),
+        queue: VecDeque::new(),
+    };
+    late_answers_stay_with_their_request(&mut HsfzSession::new(Box::new(hsfz_car)), 0x12);
+
+    let mut unit = slow_unit();
+    let doip_car = Clocked {
+        respond: Box::new(move |data: &[u8]| {
+            if data.len() < 12 || data[2..4] != doip::DIAGNOSTIC_MESSAGE.to_be_bytes() {
+                return Vec::new();
+            }
+            let p = &data[8..];
+            let mut out = Vec::new();
+            if let Some((delay, uds)) = unit(&p[4..]) {
+                let mut answer = vec![p[2], p[3], p[0], p[1]];
+                answer.extend_from_slice(&uds);
+                out.push((delay, doip::encode(doip::DIAGNOSTIC_MESSAGE, &answer)));
+            }
+            out
+        }),
+        queue: VecDeque::new(),
+    };
+    late_answers_stay_with_their_request(&mut DoipSession::new(Box::new(doip_car)), 0x1001);
 }

@@ -407,3 +407,23 @@ fn tables_at_their_ends_stay_inside() {
         let _ = caruspex_protocols::decode_header_body(&header[..cut], &[1, 2, 3]);
     }
 }
+
+#[test]
+fn a_measuring_value_marked_valid_is_a_number() {
+    // Formula 0x27 divides by A; A = 0 gave infinity (or NaN for B = 0)
+    // and still counted as a valid value.
+    assert!(!decode_measurement(0x27, 0, 5).valid);
+    assert!(!decode_measurement(0x27, 0, 0).valid);
+    for formula in 0..=255u8 {
+        for a in [0u8, 1, 127, 128, 255] {
+            for b in 0..=255u8 {
+                let v = decode_measurement(formula, a, b);
+                assert!(
+                    !v.valid || v.value.is_finite(),
+                    "formula {formula:02X} a {a} b {b}: {}",
+                    v.value
+                );
+            }
+        }
+    }
+}

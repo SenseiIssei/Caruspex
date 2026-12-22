@@ -351,6 +351,30 @@ const PENDING_EXTRA_MS: u64 = 5000;
 const PENDING_LIMIT_MS: u64 = 30000;
 /// More answers after the first one.
 const FUNCTIONAL_QUIET_MS: u64 = 250;
+/// Reads of what waits from earlier requests, at most, before the next one.
+const DRAIN_READS: usize = 16;
+
+/// Whether `answer` belongs to `request`: the service plus 0x40, or the
+/// service refused (7F). A read by identifier must also name the same
+/// identifier. A unit that answers after the wait ran out answers anyway,
+/// and without this check that late answer would be taken for the next
+/// request and every later answer of the unit would be one behind.
+fn answers_request(request: &[u8], answer: &[u8]) -> bool {
+    let (Some(&service), Some(&first)) = (request.first(), answer.first()) else {
+        return true;
+    };
+    if first == 0x7F {
+        return answer.get(1) == Some(&service);
+    }
+    if first != service.wrapping_add(0x40) {
+        return false;
+    }
+    match (request, answer) {
+        ([0x22, a, b, ..], [_, c, d, ..]) => (a, b) == (c, d),
+        ([0x22, ..], _) => false,
+        _ => true,
+    }
+}
 
 // ---------------------------------------------------------------------------
 // Session: acknowledgement, alive check, response pending
@@ -421,6 +445,31 @@ impl HsfzSession {
         self.stream
             .send(&hsfz::encode(hsfz::ALIVE_REPLY, &[0x00, self.tester]));
     }
+
+    /// Throws away what came in since the last request (a late answer, one
+    /// more 7F xx 78) before the next one, so it cannot pass for the new
+    /// answer; alive checks among it still get their reply.
+    fn drain(&mut self) {
+        let mut buffer = [0u8; 4096];
+        for _ in 0..DRAIN_READS {
+            while let Some(frame) = self.parser.next() {
+                if frame.control == hsfz::ALIVE_CHECK {
+                    self.answer_alive_check();
+                }
+            }
+            if self.parser.broken() {
+                self.closed = true;
+            }
+            if self.closed {
+                return;
+            }
+            match self.stream.receive(&mut buffer, 0) {
+                None => self.closed = true,
+                Some(0) => return,
+                Some(got) => self.parser.feed(&buffer[..got]),
+            }
+        }
+    }
 }
 
 impl DiagLink for HsfzSession {
@@ -439,6 +488,10 @@ impl DiagLink for HsfzSession {
         timeout_ms: u64,
     ) -> Result<Vec<DiagAnswer>, String> {
         let mut answers = Vec::new();
+        self.drain();
+        if self.closed && self.stream.was_reset() {
+            return Err(reset_text());
+        }
         if self.closed {
             return Err(l(
                 "Die ENET-Verbindung zum Auto ist getrennt.",
@@ -486,6 +539,9 @@ impl DiagLink for HsfzSession {
                         continue;
                     }
                     if !functional && source != target {
+                        continue;
+                    }
+                    if !answers_request(data, &input.payload[2..]) {
                         continue;
                     }
                     let answer = DiagAnswer {
@@ -620,6 +676,23 @@ impl DoipSession {
         Some(message)
     }
 
+    /// Throws away what came in since the last request, see
+    /// [`HsfzSession::drain`]; read_message answers the alive checks.
+    fn drain(&mut self) {
+        for _ in 0..DRAIN_READS {
+            while self.read_message(0).is_some() {}
+            if self.closed {
+                return;
+            }
+            let mut buffer = [0u8; 4096];
+            match self.stream.receive(&mut buffer, 0) {
+                None => self.closed = true,
+                Some(0) => return,
+                Some(got) => self.parser.feed(&buffer[..got]),
+            }
+        }
+    }
+
     /// Asks the entity for routing. `Err` with the reason (code).
     pub fn activate(&mut self) -> Result<(), String> {
         let [high, low] = self.tester.to_be_bytes();
@@ -679,6 +752,7 @@ impl DiagLink for DoipSession {
         timeout_ms: u64,
     ) -> Result<Vec<DiagAnswer>, String> {
         let mut answers = Vec::new();
+        self.drain();
         if self.closed {
             return Err(l(
                 "Die DoIP-Verbindung zum Auto ist getrennt.",
@@ -726,6 +800,9 @@ impl DiagLink for DoipSession {
                 continue;
             }
             if !functional && source != target {
+                continue;
+            }
+            if !answers_request(data, &p[4..]) {
                 continue;
             }
             let answer = DiagAnswer {

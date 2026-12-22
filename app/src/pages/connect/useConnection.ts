@@ -7,7 +7,7 @@ import { useBackendEvent } from "../../lib/hooks";
 import { navigate } from "../../shell/nav";
 import { garageStore, rememberedRoute } from "../../state/garage";
 import { applySettings, markConnecting, setProMode, settingsStore } from "../../state/session";
-import { ORDER_CAN_FIRST, ORDER_KLINE_FIRST, autoBle, canFdPossible, type ConnectLatest, type Mode } from "./shared";
+import { ORDER_CAN_FIRST, ORDER_KLINE_FIRST, autoBle, canFdPossible, rememberMode, type ConnectLatest, type ConnectOverride } from "./shared";
 
 const tr = translator("caruspex::ConnectPage");
 // Texts of the truck option (SAE J1939).
@@ -47,7 +47,7 @@ export function useConnection(latest: RefObject<ConnectLatest>) {
     setStateTone("warn");
   };
 
-  const startConnect = (override?: { mode?: Mode; port?: string }) => {
+  const startConnect = (override?: ConnectOverride) => {
     const s = latest.current;
     if (s.connected) {
       void call("close_adapter");
@@ -121,7 +121,7 @@ export function useConnection(latest: RefObject<ConnectLatest>) {
         break;
       }
       case "ble": {
-        const item = s.ble.items.find((i) => i.id === s.ble.selected) ?? autoBle();
+        const item = s.ble.items.find((i) => i.id === (override?.bleId ?? s.ble.selected)) ?? autoBle();
         markConnecting(
           item.id ? t(MW, "Verbinde über Bluetooth mit %1 ...", item.name || item.id) : t(MW, "Suche einen Bluetooth-Adapter ..."),
         );
@@ -153,6 +153,7 @@ export function useConnection(latest: RefObject<ConnectLatest>) {
 
   useBackendEvent("connected", ({ adapter, transport, protocol }) => {
     setConnected(true);
+    rememberMode(latest.current.mode);
     setConnecting(false);
     setCancelling(false);
     setStateTone("good");
