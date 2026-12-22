@@ -645,3 +645,95 @@ fn freeze_frames_from_recorded_answers() {
     // Frame 3 was never asked: the empty frame 2 ended the search.
     assert!(!obd_sent(&script).iter().any(|c| c == "020203"));
 }
+
+#[test]
+fn without_an_engine_the_value_stays_with_one_unit_that_says_something() {
+    // Answers OBDb recorded on a Clio (2022), a Zoe (2020) and a Megane
+    // E-Tech (2025), CC BY-SA 4.0. None of them has a unit at an engine
+    // address. D9 is made up: a unit before DA by address that says FF.
+    let _lang = german();
+    let megane = [
+        "18 DA F1 DA 10 08 41 9A 0E 00 5D 40",
+        "18 DA F1 DB 10 08 41 9A 07 00 5D 40",
+    ];
+    let megane_rest = [
+        "18 DA F1 DA 21 00 0D AA AA AA AA AA",
+        "18 DA F1 DB 21 FF EF AA AA AA AA AA",
+    ];
+    let (mut elm, script) = script_rig_with("7", |s| {
+        s.set(
+            "010D",
+            reply(
+                &["410DFF", "410D00", "410DFF", "410D00"],
+                &[
+                    "18 DA F1 DF 03 41 0D FF AA AA AA AA",
+                    "18 DA F1 DA 03 41 0D 00 AA AA AA AA",
+                    "18 DA F1 E3 03 41 0D FF AA AA AA AA",
+                    "18 DA F1 DB 03 41 0D 00 AA AA AA AA",
+                ],
+            ),
+        );
+        s.set(
+            "0131",
+            reply(
+                &["4131FFFF", "4131116B"],
+                &[
+                    "18 DA F1 D9 04 41 31 FF FF AA AA AA",
+                    "18 DA F1 DA 04 41 31 11 6B AA AA AA",
+                ],
+            ),
+        );
+        s.set(
+            "010D31",
+            reply(
+                &["410DFF31FFFF", "410D0031116B"],
+                &[
+                    "18 DA F1 D9 06 41 0D FF 31 FF FF AA",
+                    "18 DA F1 DA 06 41 0D 00 31 11 6B AA",
+                ],
+            ),
+        );
+        // Nobody says anything else: 100 % may be real.
+        s.set(
+            "0104",
+            reply(&["4104FF"], &["18 DA F1 DA 03 41 04 FF AA AA AA AA"]),
+        );
+        s.set(
+            "019A",
+            reply(
+                &[],
+                &[
+                    "18 DA F1 DB 10 08 41 9A F7 28 00 40",
+                    "18 DA F1 DA 10 08 41 9A 07 00 62 F3",
+                    "18 DA F1 DB 21 93 30 AA AA AA AA AA",
+                    "18 DA F1 DA 21 FF EA AA AA AA AA AA",
+                ],
+            ),
+        );
+    });
+    assert!(elm.set_headers(true));
+    {
+        let mut obd = Obd2::new(&mut elm);
+        assert!(approx(obd.read_live(0x0D).expect("speed").value, 0.0));
+        assert!(approx(obd.read_live(0x31).expect("distance").value, 4459.0));
+        assert!(approx(obd.read_live(0x04).expect("load").value, 100.0));
+        let both = obd.read_live_batch(&[0x0D, 0x31], false);
+        assert!(approx(both[0].value, 0.0));
+        assert!(approx(both[1].value, 4459.0));
+        let zoe = obd.read_live_all(0x9A);
+        assert!(zoe.iter().any(|v| (v.value - 395.8).abs() < 0.1), "{zoe:?}");
+        assert!(zoe.iter().any(|v| approx(v.value, -2.2)), "{zoe:?}");
+    }
+    // The same two answers in either order give the same current.
+    for order in [[0, 1], [1, 0]] {
+        let lines: Vec<&str> = order
+            .iter()
+            .map(|&i| megane[i])
+            .chain(order.iter().map(|&i| megane_rest[i]))
+            .collect();
+        script.lock().unwrap().set("019A", reply(&[], &lines));
+        let mut obd = Obd2::new(&mut elm);
+        let values = obd.read_live_all(0x9A);
+        assert!(values.iter().any(|v| approx(v.value, 1.3)), "{values:?}");
+    }
+}

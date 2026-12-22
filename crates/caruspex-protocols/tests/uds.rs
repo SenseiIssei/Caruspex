@@ -936,3 +936,29 @@ fn the_demo_engine_gives_its_filter_values_only_in_the_extended_session() {
     let mut obd = Obd2::new(&mut rig.elm);
     assert!(obd.read_live(0x0C).is_some());
 }
+
+#[test]
+fn identifiers_that_took_a_unit_off_the_network_are_never_sent() {
+    use caruspex_protocols::never_sent;
+    assert!(never_sent(&[0x22, 0xEE, 0x13]));
+    assert!(never_sent(&[0x22, 0xF1, 0x90, 0xEE, 0x14]));
+    // Only as an identifier of its own, not across two of them.
+    assert!(!never_sent(&[0x22, 0xF1, 0xEE, 0x13, 0x01]));
+    assert!(!never_sent(&[0x22, 0xEE, 0x15]));
+    assert!(!never_sent(&[0x21, 0xEE, 0x13]));
+
+    let _lang = common::german();
+    let (mut elm, script) = common::script_rig_with("6", |_| {});
+    let error = Uds::new(&mut elm)
+        .request(&[0x22, 0xEE, 0x13], 500)
+        .unwrap_err();
+    assert!(error.contains("nie gesendet"), "{error}");
+    assert!(
+        !script
+            .lock()
+            .unwrap()
+            .sent
+            .iter()
+            .any(|c| c.contains("EE13"))
+    );
+}

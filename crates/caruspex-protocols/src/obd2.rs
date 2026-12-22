@@ -458,17 +458,27 @@ fn from_engine(result: &ElmResult, index: usize) -> bool {
 
 /// The order in which the messages of an answer may claim a PID: the
 /// engine's first (7E8, 18DAF110, source byte 10 on the K-line, as
-/// `ecu_role` reads them), then the others as they came. Several control
+/// `ecu_role` reads them), then the others by their address. Several control
 /// units answer the vehicle speed, for example, and the order of their
 /// answers says little: a transmission's single frame is complete before the
-/// engine's multi-frame answer. With `every_ecu`, or headers off (no
-/// sources), simply the order of the answer.
-fn engine_first(result: &ElmResult, every_ecu: bool) -> impl Iterator<Item = usize> + '_ {
-    let count = result.messages.len();
-    let prefer = !every_ecu && !result.sources.is_empty();
-    let engine = (0..count).filter(move |&i| prefer && from_engine(result, i));
-    let rest = (0..count).filter(move |&i| !prefer || !from_engine(result, i));
-    engine.chain(rest)
+/// engine's multi-frame answer. It also changes from one request to the next,
+/// so without an engine (electric cars and hybrids of Renault answer from DA,
+/// DB, DE, DF and E3) the value would jump between two units. With
+/// `every_ecu`, or headers off (no sources), simply the order of the answer.
+fn engine_first(result: &ElmResult, every_ecu: bool) -> Vec<usize> {
+    let mut order: Vec<usize> = (0..result.messages.len()).collect();
+    if !every_ecu && !result.sources.is_empty() {
+        order.sort_by_key(|&i| (!from_engine(result, i), result.sources.get(i)));
+    }
+    order
+}
+
+/// Whether the data of a PID says nothing: every byte is FF, which control
+/// units send for a value they do not have. FF is also a real reading (100 %
+/// load), so this only decides between several units, and a single byte of
+/// the engine always counts.
+fn says_ff(data: &[u8], engine: bool) -> bool {
+    !data.is_empty() && !(engine && data.len() == 1) && data.iter().all(|&b| b == 0xFF)
 }
 
 /// The values of one PID in the answer to its single request, optionally
@@ -483,7 +493,15 @@ fn pid_values(pid: i32, result: &ElmResult, every_ecu: bool) -> Vec<LiveValue> {
     }
     // Several control units may answer (vehicle speed comes from engine and
     // transmission); the engine's answer counts, else the first other one.
-    for i in engine_first(result, every_ecu) {
+    // One of nothing but FF counts only if no unit says anything else.
+    let mut order = engine_first(result, every_ecu);
+    if !every_ecu {
+        order.sort_by_key(|&i| {
+            let data = result.messages[i].get(1..).unwrap_or_default();
+            says_ff(data, from_engine(result, i))
+        });
+    }
+    for i in order {
         let message = &result.messages[i];
         if message.first().map(|&b| i32::from(b)) != Some(pid) {
             continue;
@@ -1174,6 +1192,8 @@ impl<'a> Obd2<'a> {
         let mut found: BTreeMap<i32, Vec<LiveValue>> = BTreeMap::new();
         // Present in an answer, even if no value was usable.
         let mut answered = BTreeSet::new();
+        // PIDs whose value so far is nothing but FF: any other answer wins.
+        let mut only_ff = BTreeSet::new();
         for i in engine_first(result, every_ecu) {
             let blocks = split_multi_pid_answer(&result.messages[i], group)?;
             for (pid, data) in blocks {
@@ -1181,8 +1201,15 @@ impl<'a> Obd2<'a> {
                 // As in read_live_all: the engine keeps a PID it answers with
                 // something usable, else the first other control unit,
                 // unless every one is wanted.
+                let ff = !every_ecu && says_ff(&data, from_engine(result, i));
                 if !every_ecu && found.contains_key(&pid) {
-                    continue;
+                    if ff || !only_ff.remove(&pid) {
+                        continue;
+                    }
+                    found.remove(&pid);
+                }
+                if ff {
+                    only_ff.insert(pid);
                 }
                 let Some(spec) = find_pid(pid) else {
                     continue;

@@ -411,6 +411,26 @@ fn exchange_extended(
     ex
 }
 
+/// Reading these took a control unit off the network. EE13 and EE14 at the
+/// driver assistance unit (1301) of a Polestar 4: the unit was gone for a
+/// minute, the airbag lamp blinked and the gateway took no connection until
+/// the adapter was plugged in again (one source, catalogue/hazards.yaml,
+/// MIT). No value here needs them, so they are never sent, to any unit and
+/// also not to all at once.
+const NEVER_READ: [u16; 2] = [0xEE13, 0xEE14];
+
+/// Whether a request reads data by one of the identifiers in [`NEVER_READ`].
+pub fn never_sent(bytes: &[u8]) -> bool {
+    match bytes {
+        [0x22, ids @ ..] => ids
+            .as_chunks::<2>()
+            .0
+            .iter()
+            .any(|id| NEVER_READ.contains(&u16::from_be_bytes(*id))),
+        _ => false,
+    }
+}
+
 /// One request with all its rounds (7F xx 78 / 21 asks again). `extended`
 /// holds the target and tester bytes of extended addressing, None for normal
 /// addressing. With `only_from` (the id as the adapter prints it) the
@@ -422,10 +442,18 @@ fn exchange(
     extended: Option<(u8, u8)>,
     only_from: Option<&str>,
 ) -> Exchange {
+    let mut ex = Exchange::default();
+    if never_sent(bytes) {
+        ex.error = l(
+            "Diese Anfrage wird nie gesendet: sie hat bei einem Auto ein Steuergerät lahmgelegt.",
+            "This request is never sent: it took a control unit of one car off the network.",
+        )
+        .to_string();
+        return ex;
+    }
     if let Some(bytes_in_front) = extended {
         return exchange_extended(elm, bytes_in_front, bytes, timeout_ms);
     }
-    let mut ex = Exchange::default();
     if bytes.is_empty() || bytes.len() > 7 {
         // The ELM327 only sends single frames: at most seven data bytes.
         ex.error = l(

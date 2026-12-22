@@ -1,0 +1,7 @@
+[
+ {
+  "id": "c-blocked-request-1",
+  "de": "Diese Anfrage wird nie gesendet: sie hat bei einem Auto ein Steuergerät lahmgelegt.",
+  "en": "This request is never sent: it took a control unit of one car off the network."
+ }
+]
