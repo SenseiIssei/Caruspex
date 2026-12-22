@@ -16,6 +16,12 @@ VAG;B101D;Passenger seat belt buckle switch;;;-;high;airbag;airbag;single;102401
 VAG;B1022;Passenger seat occupant detection;;missing calibration;-;high;airbag;airbag;confirmed;10185273,11001515,11002880,11005833
 VAG;B1036;Side crash sensor passenger side;;;-;high;airbag;airbag;single;10236624,10243952
 VAG;B103E;Fuel level sensor %1;1;;-;low;fuel;;confirmed;10190092,11005860,11017669,11018967
+VAG;B1042;Seat belt buckle switch, driver side, second row;;;-;high;airbag;;single;11031056
+VAG;B1043;Seat belt buckle switch, centre, second row;;;-;high;airbag;;single;11031056
+VAG;B1044;Seat belt buckle switch, passenger side, second row;;;-;high;airbag;;single;11031056
+VAG;B1045;Seat belt buckle switch, driver side, third row;;;-;high;airbag;;single;11031056
+VAG;B1046;Seat belt buckle switch, centre, third row;;;-;high;airbag;;single;11031056
+VAG;B1047;Seat belt buckle switch, passenger side, third row;;;-;high;airbag;;single;11031056
 VAG;B1048;Telephone microphone;;;-;low;body;;single;10176037,10201548
 VAG;B1053;Telephone antenna %1;1;;-;low;body;;single;10159328,10160374
 VAG;B1054;GPS antenna;;;-;low;body;;single;10253286,11005934
@@ -23,6 +29,8 @@ VAG;B1058;Fuel level sensor %1;2;;-;low;fuel;;confirmed;10190092,11005860,110176
 VAG;B105F;GPS antenna;;;-;low;body;;single;10133476
 VAG;B107A;Parking sensor supply voltage;;;-;low;body;;confirmed;10185279,10249157
 VAG;B107B;Rear parking sensors;;;-;low;body;;single;10172763,10178567
+VAG;B107D;Parking aid sensor rear left side;;;-;low;body;;single;10234555
+VAG;B107E;Parking aid sensor rear right side;;;-;low;body;;single;10234555
 VAG;B1089;HVAC rear outlet temperature sensor;;;-;low;climate;;single;10250338
 VAG;B108C;HVAC air mix door left;;;-;low;climate;;single;10247516
 VAG;B108D;HVAC air mix door right;;;-;low;climate;;confirmed;10169963,10247516,10174527,10182069
@@ -35,6 +43,7 @@ VAG;B10AE;A/C refrigerant pressure sensor %1;A;;-;low;climate;;single;10217329,1
 VAG;B10B7;HVAC air flow door;;;-;low;climate;;single;10247516
 VAG;B10C9;HVAC side vent door left;;;-;low;climate;;single;10247516
 VAG;B10CA;HVAC side vent door right;;;-;low;climate;;single;10247516
+VAG;B10CD;Function limited by energy management;;;-;low;body;;single;10251637
 VAG;B10D0;Coolant circulation pump;;;-;low;climate;;single;10128197,10128286
 VAG;B10D9;HVAC footwell door left;;;-;low;climate;;single;10247516
 VAG;B10F0;A/C compressor switched off by the engine control unit;;;-;low;climate;;single;10144626,10150655
@@ -45,11 +54,16 @@ VAG;B10FA;Right front parking sensor;;;-;low;body;;single;10249230
 VAG;B10FC;Front parking sensors;;;-;low;body;;single;10172763,10178567
 VAG;B113E;Tailgate closing aid motor;;;-;low;body;;single;10201747,10250560
 VAG;B1148;Ignition switch on/start position;;;-;low;body;;single;10235530,10241485
+VAG;B114D;Multifunction steering wheel control module;;;-;low;body;;confirmed;10233278,10232028
+VAG;B114E;Tiptronic downshift button on the steering wheel;;;-;low;body;;single;11023813
+VAG;B114F;Tiptronic upshift button on the steering wheel;;;-;low;body;;single;11023813
 VAG;B1154;Cruise control switch on the steering wheel;;;-;low;body;;single;10252932
 VAG;B1162;Parking lock switch at the selector lever;;;-;medium;chassis;;single;10128288,10171808
 VAG;B1168;Steering angle sensor module;;;-;medium;steering;;confirmed;10199929,10227808
 VAG;B1169;HVAC rear air mix door left;;;-;low;climate;;single;10247516
 VAG;B116A;HVAC rear air mix door right;;;-;low;climate;;single;10247516
+VAG;B117A;Fuel level sensor %1;4;;-;low;fuel;;single;10168780
+VAG;B11A5;Terminal S;;;-;medium;body;;single;10124738
 VAG;B11AE;A/C compressor control valve;;;-;low;climate;;single;10214782,10220390
 VAG;B11AF;HVAC fresh air door;;;-;low;climate;;single;10161278,10163840
 VAG;B11B3;High voltage battery disconnect igniter;;;-;high;airbag;airbag;confirmed;11017846,11017870,11031840,11017837
@@ -70,38 +84,55 @@ VAG;B1217;Left headlamp low beam;;;-;low;body;;single;10118314
 VAG;B1225;Occupant classification system sensor mat;;;-;high;airbag;airbag;confirmed;10185273,11002180
 VAG;B122B;Central locking motors;;;-;low;body;;single;10238174,10250561
 VAG;B122D;Central locking unit;;;-;low;body;;confirmed;10168644,10176752,10201954
+VAG;B1248;Electrical steering column lock, terminal release;;;-;high;steering;;single;10244531
+VAG;B125C;Video cable;;;-;low;body;;single;11028420
 VAG;B1261;Windscreen washer pump;;;-;low;body;;single;10216043
 VAG;B126A;Headlamp switch;;;-;low;body;;confirmed;10215584,11005980,11007281
 VAG;B126C;Navigation map database;;;-;low;body;;confirmed;10120831,10171820
+VAG;B1272;Connection between antenna amplifier 1 and antenna;;;-;low;body;;single;11021483
+VAG;B1278;Video line of the front camera;;;-;low;body;;confirmed;10161282,10224843
+VAG;B1279;Video line of the rear camera;;;-;low;body;;single;10161282
+VAG;B127A;Video line of the left camera;;;-;low;body;;single;10161282
+VAG;B127B;Video line of the right camera;;;-;low;body;;single;10161282
 VAG;B127C;Surround view camera front;;;-;medium;body;;single;10181431,10210531
 VAG;B127D;Surround view camera rear;;;-;medium;body;;single;10161281
 VAG;B127E;Surround view camera left;;;-;medium;body;;single;10161281
 VAG;B127F;Surround view camera right;;;-;medium;body;;single;10161281
 VAG;B1298;Display unit %1 touch feedback;2;;-;low;body;;single;10165369,10172758
 VAG;B129B;Microphone %1;1;;-;low;body;;single;10185283,10185284
+VAG;B129C;Microphone %1;2;;-;low;body;;single;11007263
+VAG;B12BE;Left tail lamp bulb;;;-;low;body;;single;10185233
+VAG;B12BF;Right tail lamp bulb;;;-;low;body;;single;10185233
 VAG;B12C2;Left brake lamp;;;-;low;body;;single;10185233,10254069
 VAG;B12C3;Right brake lamp;;;-;low;body;;single;10211146
 VAG;B12C6;High-mounted brake lamp;;;-;low;body;;confirmed;10242975,10251661
 VAG;B12CB;Left reversing lamp;;;-;low;body;;single;10201520,10203720
 VAG;B12CC;Right reversing lamp;;;-;low;body;;single;10201520,10203720
 VAG;B12E0;Tailgate closing aid motor;;;-;low;body;;single;10201747,10250560
+VAG;B12E5;Terminal 15 line %1;1;;-;medium;body;;single;10124738
+VAG;B12E6;Terminal 15 line %1;2;;-;medium;body;;single;10124738
 VAG;B12EC;Left daytime running and position lamp LED module;;;-;low;body;;single;10128195
 VAG;B12ED;Right daytime running and position lamp LED module;;;-;low;body;;single;10128195
 VAG;B12F1;Passenger airbag on indicator lamp;;;-;high;airbag;airbag;confirmed;10155417,11030709
 VAG;B1303;Power tailgate control unit;;;-;low;body;;single;10244483
 VAG;B1304;Left front belt tensioner control module;;;-;high;airbag;airbag;confirmed;10165302,10228822,10236625,10242954
 VAG;B1305;Right front belt tensioner control module;;;-;high;airbag;airbag;confirmed;10165302,10228822,10236625,10242954
+VAG;B1313;Brake light signal;;;-;medium;body;;single;10251634
 VAG;B1318;HVAC rear temperature control;;;-;low;climate;;single;10209450
 VAG;B131D;Alarm siren;;supply voltage circuit low;-;low;body;;single;10209975,10226807,10252291,11000693
 VAG;B132E;Inside door handle switch;;;-;low;body;;single;10156498
 VAG;B132F;Outside door handle switch;;;-;low;body;;single;10156498
 VAG;B1334;Right brake and turn signal lamp;;;-;low;body;;single;10211146
+VAG;B133A;Left brake and tail lamp bulb;;;-;medium;body;;single;10185233
+VAG;B133C;Right brake and tail lamp bulb;;;-;medium;body;;single;10185233
 VAG;B1351;Lumbar support height adjustment motor;;;-;low;body;;single;11007391
 VAG;B1390;Windscreen wiper motor driver side;;;-;low;body;;single;10173867
 VAG;B13B9;Infotainment control unit video line;;;-;low;body;;single;10163431,10173866
 VAG;B13BC;Multi-collision brake;;;-;medium;brakes;;single;10166733,10201505
+VAG;B13C9;On/off switch of the infotainment control unit;;;-;low;body;;confirmed;10233278,10251637
 VAG;B1401;Display unit %1 mechanism;1;;-;low;body;;single;10226740,10235751
 VAG;B143C;Engine start/stop button;;;-;low;body;;confirmed;10133319,10181437,10183726
+VAG;B1453;A/C compressor, overload protection active;;;-;medium;climate;;single;11026277
 VAG;B1455;Steering wheel heater temperature sensor;;;-;low;body;;single;10165319,10171210,10230827
 VAG;B146C;Tailgate closed sensor;;;-;low;body;;single;10145661,10155736
 VAG;B1476;Left front door handle touch sensor;;;-;low;body;;single;10246286,11029630
@@ -112,6 +143,8 @@ VAG;B1487;Power window control;;;-;low;body;;confirmed;10190098,10217331,1023891
 VAG;B1488;A/C clutch;;;-;low;climate;;single;10165367
 VAG;B14A8;Steering column adjustment control module;;;-;low;body;;single;10188262,10195060
 VAG;B14BF;Steering column height adjustment motor;;;-;low;body;;single;10188262,10195060
+VAG;B14CC;Fan %1 of the left seat cushion;2;;-;low;body;;single;10253931
+VAG;B14D0;Fan %1 of the right seat cushion;2;;-;low;body;;single;10253931
 VAG;B14FF;Child lock motor;;;-;low;body;;confirmed;10164486,10176752,10193929,10168644
 VAG;B1513;Passenger airbag indicator lamp lighting;;;-;high;airbag;airbag;confirmed;10155417,11030709
 VAG;B1533;Telephone antenna %1;2;;-;low;body;;single;10159328,10160374
@@ -120,6 +153,7 @@ VAG;B1546;Seat belt feeder;;;-;low;body;;single;10145652
 VAG;B1581;High voltage heater control module;;;-;medium;climate;;confirmed;10238197,11005944
 VAG;B159B;Control unit commissioning not completed;;;-;medium;airbag;airbag;confirmed;10236625,10242954
 VAG;B15EC;Parking sensor supply voltage;;;-;low;body;;single;10249230
+VAG;B1630;Predictive route data;;;-;low;body;;confirmed;10224843,10232028
 VAG;B168A;High voltage heater;;;-;medium;climate;;single;11005944
 VAG;B16A1;Refrigerant shut-off valve;;;-;low;climate;;single;10241851,11018072
 VAG;B16A2;A/C refrigerant pressure for cooling;;;-;low;climate;;confirmed;10185276,10249232
@@ -138,40 +172,71 @@ VAG;B174F;HVAC rear right air flow motor;;;-;low;climate;;single;10247516
 VAG;B1765;Active noise cancelling;;;-;low;body;;single;11020979
 VAG;B1779;Child lock indicator lamp;;;-;low;body;;single;11007242,11009942
 VAG;B17B8;Steering wheel hand detection;;;-;medium;chassis;;single;10200042,10202112,10210943,10215417
+VAG;B17E0;Lock of the charging connector;;;-;low;charging;;single;10233278
+VAG;B1802;12 V energy management, alarm triggered;;;-;medium;charging;;confirmed;10233278,10253931,11016545
 VAG;B1827;Turn signal lamp feedback;;implausible signal;-;low;body;;single;10171347,10172757
 VAG;B184C;Vehicle diagnosis protection unlocked;;;-;info;body;;single;10218982
+VAG;B1861;Power supply of the rear camera;;;-;low;body;;single;10224843
+VAG;B1862;Power supply of the front camera;;;-;low;body;;single;10224843
+VAG;B1863;Power supply of the left camera;;;-;low;body;;single;10224843
+VAG;B1864;Power supply of the right camera;;;-;low;body;;single;10224843
 VAG;B187A;Automatic park function cancelled;;;-;low;body;;single;10248185,10248657
+VAG;B1881;Emergency operation path;;;-;medium;body;;single;10251637
 VAG;B18AC;Rear spoiler motor %1;1;;-;low;body;;confirmed;10201856,10204731,10209108
 VAG;B18B0;Vehicle key management data inconsistent;;;-;low;body;;single;10218982
 VAG;B18BD;Emergency call antenna %1;1;;-;low;body;;single;10155732
 VAG;B18BE;Emergency call antenna %1;2;;-;low;body;;single;10155732
+VAG;B18BF;Emergency call antenna %1;3;;-;low;body;;single;11016540
+VAG;B18CD;Antenna for communication inside the car;;;-;low;body;;single;11016540
+VAG;B18CE;Antenna %1 for communication inside the car;2;;-;low;body;;single;11016540
+VAG;B18E3;Speaker channel %1;5;;-;low;body;;single;11015740
+VAG;B18E4;Speaker channel %1;6;;-;low;body;;single;11015740
+VAG;B18E5;Speaker channel %1;7;;-;low;body;;single;11015740
+VAG;B18E6;Speaker channel %1;8;;-;low;body;;single;11015740
+VAG;B1902;LED in the button module;;;-;low;body;;single;10233278
 VAG;B1915;Online services restricted;;;-;low;body;;single;10241459
 VAG;B1916;Emergency call backup battery;;;-;low;body;;confirmed;10171984,10178195,10202140,10218981
+VAG;B191C;Charge port door, communication;;;-;low;charging;;single;10191572
 VAG;B192E;Charge port door %1 light;1;;-;low;body;;single;11005978
+VAG;B193D;DC link voltage sensor;;below the lower limit;-;high;hybrid;;single;10253931
 VAG;B194B;Charge port door %1 light;2;;-;low;body;;single;11005978
 VAG;B197A;B-pillar crash sensor driver side;;;-;high;airbag;airbag;single;10236624,10243952
 VAG;B197B;B-pillar crash sensor passenger side;;;-;high;airbag;airbag;single;10236624,10243952
 VAG;B1A06;Digital audio bus (A2B);;;-;low;body;;single;10186565
+VAG;B1A67;Emergency call antenna %1;4;;-;low;body;;single;11016540
 VAG;B1A7B;High voltage system isolation fault;;;-;high;hybrid;hv_isolation;single;11028183,11029293
+VAG;B1A86;Button %1 of the charge port door;1;;-;low;charging;;single;10191572
+VAG;B1A87;Button %1 of the charge port door;2;;-;low;charging;;single;10191572
 VAG;B1A88;Charge port door %1 actuator;2;;-;medium;hybrid;;single;10242972
 VAG;B1A89;Charge port %1 LED module;2;;-;medium;hybrid;;single;10242972
 VAG;B1A8A;Charge port door %1 actuator;1;;-;medium;hybrid;;confirmed;10242972,11005978
 VAG;B1A8F;Charge port %1 LED module;1;;-;medium;hybrid;;single;10242972
 VAG;B1A99;Bluetooth antenna;;;-;low;body;;single;10231573,10253280
+VAG;B1AD0;Charging station, detection;;;-;low;charging;;single;10233278
+VAG;B1AF9;High voltage coordinator, charging not started;;;-;low;charging;;confirmed;10233278,10253931,10232028
+VAG;B1B17;Parking aid control module;;;-;low;body;;confirmed;10233278,10253931
 VAG;B1B68;Head up display;;;-;low;body;;single;10250563,11005922
+VAG;B1CA2;Charge port door %1 actuator;A;;-;low;charging;;confirmed;10233278,10251634,10232028
+VAG;B1D7B;DC link voltage sensor %1;2;below the lower limit;-;high;hybrid;;single;10253931
 VAG;B2000;Control unit electronics;;;-;medium;body;;confirmed;10239526,10056882,10122149,10118359
 VAG;B2001;Control unit software missing or faulty;;;-;medium;body;;single;10144651
 VAG;B2005;Control unit data set missing or invalid;;;-;medium;body;;confirmed;10124762,10144651
 VAG;B200D;Control unit internal communication;;;-;medium;body;;single;10243662
 VAG;B200F;Control unit electronics;;;-;medium;body;;confirmed;10161281,10202975,10238183,11002152
+VAG;B2010;No basic setting;;;-;medium;body;;confirmed;10253931,11034670
 VAG;B2012;Control unit data set missing or invalid;;;-;medium;body;;single;10252009
 VAG;B2017;Control unit locked;;;-;medium;body;;single;10245531,10247138
 VAG;B201C;System voltage;;implausible signal;-;medium;body;;single;10235530,10241485
 VAG;B2034;Control unit temperature;;over temperature;-;medium;body;;single;11028497
 VAG;B239C;Microphone %1;2;;-;low;body;;single;10185283,10185284
+VAG;B2F01;Development code 1;;;-;low;body;;confirmed;10253931,11009349
 VAG;C100C;Electric parking brake switch;;;-;medium;brakes;;confirmed;10168781,10191826,11012193,10169688
 VAG;C100D;Left park brake motor;;;-;medium;brakes;;single;10161707
 VAG;C100E;Right park brake motor;;;-;medium;brakes;;single;10161707
+VAG;C101A;Wheel speed sensor (one of four, position not named);;magnetic field too weak;-;high;brakes;;single;11002127
+VAG;C101B;Wheel speed sensor (one of four, position not named);;magnetic field too weak;-;high;brakes;;single;11002127
+VAG;C101C;Wheel speed sensor (one of four, position not named);;magnetic field too weak;-;high;brakes;;single;11002127
+VAG;C101D;Wheel speed sensor (one of four, position not named);;magnetic field too weak;-;high;brakes;;single;11002127
 VAG;C1020;Yaw rate sensor;;;-;medium;brakes;;single;10163426
 VAG;C1022;Lateral acceleration sensor;;;-;medium;brakes;;single;10163426
 VAG;C1031;Ride height control pressure sensor;;;-;medium;chassis;;confirmed;10143584,10200047
@@ -194,11 +259,13 @@ VAG;C10AC;Steering end stops;;not learned;-;medium;steering;;single;10121340
 VAG;C10BC;Left park brake actuator;;implausible signal;-;medium;brakes;;confirmed;10188277,10203037,10204110
 VAG;C10BD;Right park brake actuator;;;-;medium;brakes;;confirmed;10204110,10209248
 VAG;C10CA;Control unit in limp home mode;;;-;medium;body;;single;10242977
+VAG;C10DD;Gateway, no speed information;;;-;medium;network;;single;10251637
 VAG;C10E1;Park brake actuator positions do not match;;;-;medium;brakes;;single;10204110
 VAG;C10EF;Headlamp signature light;;;-;low;body;;single;10206218
 VAG;C1103;Adaptive cruise control sensor;;misaligned;-;low;chassis;;confirmed;10220397,10227178,10228840,10230994
 VAG;C1107;Camera image signal line;;;-;medium;body;;single;10252009
 VAG;C110B;Adaptive cruise control sensor;;view blocked;-;low;chassis;;single;10122564
+VAG;C110D;Safety lock of the active steering;;;-;high;steering;;single;10238357
 VAG;C110E;Steering motor position sensor;;;-;medium;steering;;single;10133249
 VAG;C1112;All-wheel drive clutch pump;;;-;low;chassis;;confirmed;10118340,10133226
 VAG;C1113;All-wheel drive clutch;;;-;low;chassis;;single;11005885
@@ -209,6 +276,7 @@ VAG;C1117;Lane change assist indicator in the passenger door mirror;;;-;low;body
 VAG;C1131;Engine mount %1;1;;-;medium;chassis;;confirmed;10195035,10213164,10253250
 VAG;C1132;Engine mount %1;2;;-;medium;chassis;;confirmed;10195035,10253250
 VAG;C1133;Engine mount control module;;;-;medium;chassis;;single;11034758
+VAG;C113E;Software fault detected;;;-;medium;network;;single;10224843
 VAG;C1146;Tyre pressure monitoring system;;;-;medium;chassis;;single;10227808
 VAG;C1147;Left front air spring;;;-;medium;chassis;;single;10173851
 VAG;C1148;Right front air spring;;;-;medium;chassis;;single;10173851
@@ -233,9 +301,13 @@ VAG;C123A;Daytime running and side lamp;;;-;low;body;;single;10171821,10172757
 VAG;C123B;Daytime running and side lamp;;;-;low;body;;confirmed;10213118,10233265
 VAG;C123E;Brake booster;;;-;medium;brakes;;single;10154831,10161868
 VAG;C1246;Electric parking brake switch;;;-;medium;brakes;;confirmed;10191826,11012193,10201986,10226994
+VAG;C1248;Function limited by implausible signal;;;-;medium;chassis;;single;10251634
+VAG;C1249;Function limited by safety functions of the charging management;;;-;medium;charging;;confirmed;10224843,10233278,11025353
+VAG;C1254;Comfort system central module, brake light signal;;;-;medium;body;;single;10253931
 VAG;C1260;Air suspension compressor;;;-;medium;chassis;;confirmed;10165628,10208435,10210026
 VAG;C1283;Laser high beam;;;-;low;body;;confirmed;10185231,10204964
 VAG;C1296;Active roll stabilisation control module;;fault;-;medium;chassis;;single;10159178,10178141
+VAG;C1297;Function limited by a fault in the active roll stabilisation;;;-;medium;chassis;;single;11016516
 VAG;C1298;Active stabiliser bar;;;-;medium;chassis;;single;10204111,10227010,10245059
 VAG;C12AA;Side radar sensor;;view blocked;-;medium;body;;single;10254043,11002938
 VAG;C12AE;Surround view camera front video line;;;-;medium;body;;single;10181431,10210531
@@ -249,8 +321,10 @@ VAG;C12D7;Emergency assist;;;-;low;body;;single;10189531
 VAG;C12E2;Right park brake actuator;;implausible signal;-;medium;brakes;;confirmed;10188277,10203037,10204110
 VAG;C12EB;Adaptive cruise control laser scanner;;;-;medium;body;;confirmed;10155721,10156504,10161669
 VAG;C12F0;Power steering assistance;;fault;-;medium;steering;;single;10173230,10182125
+VAG;C12FC;LED channel %1;4;;-;low;body;;single;11027362
 VAG;C1349;Air spring additional volume %1 valve %2;2|1;;-;medium;chassis;;single;10191827,10202086
 VAG;C134B;Air spring additional volume %1 valve %2;2|2;;-;medium;chassis;;single;10191827,10202086
+VAG;C135B;Video signal line to the display;;;-;low;body;;single;10233278
 VAG;C135D;Power steering assistance;;too low;-;medium;steering;;single;10173230,10182125
 VAG;C1399;Brake pad bedding mode active;;;-;medium;brakes;;single;10198161,10199490
 VAG;P101E;Engine speed limited because of high temperature;;;-;medium;cooling;;single;11002175,11009401
@@ -263,9 +337,23 @@ VAG;P10F3;Starter/generator enable signal;;implausible signal;-;medium;hybrid;;s
 VAG;P10F5;High voltage battery total voltage;;short to ground;-;high;hybrid;hv_isolation;single;11011299
 VAG;P117A;Lambda correction at medium load at its limit bank %1;1;;-;medium;fuel;fuel_trim;single;10238573
 VAG;P1197;O2 sensor heater;;circuit;-;medium;exhaust;o2_up;single;10124950
+VAG;P11A2;Cam actuator %1 cylinder %2;A|1;implausible signal;-;medium;timing;;single;10250429
+VAG;P11A4;Cam actuator %1 cylinder %2;B|1;implausible signal;-;medium;timing;;single;10250429
+VAG;P11A6;Cam actuator %1 cylinder %2;A|2;implausible signal;-;medium;timing;;single;10250429
+VAG;P11A8;Cam actuator %1 cylinder %2;B|2;implausible signal;-;medium;timing;;single;10250429
+VAG;P11AA;Cam actuator %1 cylinder %2;A|3;implausible signal;-;medium;timing;;single;10250429
+VAG;P11AC;Cam actuator %1 cylinder %2;B|3;implausible signal;-;medium;timing;;single;10250429
+VAG;P11AE;Cam actuator %1 cylinder %2;A|4;implausible signal;-;medium;timing;;single;10250429
+VAG;P11B0;Cam actuator %1 cylinder %2;B|4;implausible signal;-;medium;timing;;single;10250429
+VAG;P11B2;Cam actuator %1 cylinder %2;A|5;implausible signal;-;medium;timing;;single;10250429
+VAG;P11B4;Cam actuator %1 cylinder %2;B|5;implausible signal;-;medium;timing;;single;10250429
+VAG;P11B6;Cam actuator %1 cylinder %2;A|6;implausible signal;-;medium;timing;;single;10250429
+VAG;P11B8;Cam actuator %1 cylinder %2;B|6;implausible signal;-;medium;timing;;single;10250429
 VAG;P11D8;Camshaft adjuster outlet B cylinder %1;3;range/performance;-;medium;timing;vvt;single;10232262
 VAG;P11DE;Camshaft adjuster outlet B cylinder %1;6;range/performance;-;medium;timing;vvt;confirmed;10222096,10232262
 VAG;P1297;Charge air path between turbocharger and throttle - pressure loss;;;-;medium;turbo;underboost;single;10032265
+VAG;P129E;Low pressure fuel system;;pressure out of range;-;medium;fuel;;single;10044939
+VAG;P129F;Low pressure fuel system;;pressure too low;-;medium;fuel;;single;10044939
 VAG;P130A;Cylinder switched off because of misfire;;;-;high;ignition;misfire;single;10238577,10124417
 VAG;P1322;Knock/combustion vibration sensor %1;3;too high;-;medium;engine;;single;10144583
 VAG;P1324;Knock/combustion vibration sensor %1;4;too high;-;medium;engine;;single;10144583
@@ -287,9 +375,11 @@ VAG;P15AA;Engine oil pressure (measured);;too low;-;medium;lubrication;oil_press
 VAG;P1609;Crash shut-off triggered;;;-;high;security;immobilizer;single;11032212
 VAG;P160A;Steering lock control module;;internal fault;-;high;security;immobilizer;single;11009360
 VAG;P1612;Engine control module;;Software incompatibility;:;medium;engine;;single;10150806
+VAG;P1647;Coding or versions of the powertrain control units to be checked;;;-;medium;engine;;single;10253931
 VAG;P164B;Engine oil pressure switch;;fault;-;medium;engine;;single;10122279,10122528
 VAG;P164D;Switch for reduced engine oil pressure;;fault;-;medium;engine;;confirmed;10123891,10118390
 VAG;P167E;Automatic restart takes too long;;;-;medium;engine;;single;10168576
+VAG;P168A;Reversible crash shut-off was triggered;;;-;high;hybrid;;single;10205971
 VAG;P169A;Control unit still in factory or transport mode;;;-;low;network;;confirmed;10122174,10208481,10214842
 VAG;P16D4;Torque limited because of pre-ignition;;;-;medium;engine;;single;11002114
 VAG;P1701;Transmission control module locked;;;-;high;transmission;trans_general;confirmed;10250416,11011311
@@ -315,16 +405,23 @@ VAG;P179C;Transmission main pressure valve;;circuit;-;high;transmission;trans_so
 VAG;P179D;Clutch cooling oil valve;;circuit;-;high;transmission;trans_solenoid;single;10118341
 VAG;P179E;Transmission range sensor %1;A;circuit;-;high;transmission;trans_sensor;single;10118306
 VAG;P179F;Transmission range sensor %1;A;;-;high;transmission;trans_sensor;single;10118306
+VAG;P17CF;Clutch %1;1;slip too high;-;high;transmission;;single;11012486
+VAG;P17D0;Clutch %1;2;slip too high;-;high;transmission;;single;11012486
 VAG;P17D8;Torque limited because of high clutch temperature;;;-;high;transmission;trans_sensor;single;10118341
 VAG;P17E1;Gear actuator %1 mechanical fault;2;;-;high;transmission;trans_general;single;10123579,10210651
 VAG;P17E6;Selector lever position sensor;;implausible signal;-;high;transmission;trans_sensor;confirmed;10199214,11005874
 VAG;P17ED;Selector lever unlock button;;stuck;-;medium;transmission;;single;10155711
+VAG;P17EF;Hydraulic pump of the gearbox cannot be adapted;;;-;medium;transmission;;single;11007309
 VAG;P17F4;Parking lock solenoid;;short to ground;-;high;transmission;trans_general;single;10164215,10167126
 VAG;P17F5;Parking lock solenoid;;open;-;high;transmission;trans_general;single;10164215,10167126
 VAG;P17F6;Parking lock solenoid;;circuit;-;high;transmission;trans_general;single;10164215,10167126
 VAG;P17F9;Parking lock (park pawl) system;;mechanical fault;-;high;transmission;trans_general;single;10202584,10242932
 VAG;P181C;Gear recognition sensor;;implausible signal;-;high;transmission;trans_sensor;single;10177403
 VAG;P181E;Gear recognition sensor;;range/performance;-;high;transmission;trans_sensor;single;10177403
+VAG;P187A;Gear actuator %1;1;engagement not successful;-;high;transmission;;single;11012486
+VAG;P187B;Gear actuator %1;2;engagement not successful;-;high;transmission;;single;11012486
+VAG;P187C;Gear actuator %1;3;engagement not successful;-;high;transmission;;single;11012486
+VAG;P187D;Gear actuator %1;4;engagement not successful;-;high;transmission;;single;11012486
 VAG;P1899;Clutch %1 function restricted;2;;-;high;transmission;trans_general;single;10243948
 VAG;P18CB;Parking lock button;;implausible signal;-;medium;transmission;;confirmed;10199214,11005874
 VAG;P18F1;Wheel speeds do not match;;;-;high;transmission;trans_general;single;10227033,10230846
@@ -333,45 +430,72 @@ VAG;P191F;Brake booster pressure sensor;;circuit;-;medium;brakes;;single;1020193
 VAG;P1923;Fault stored in engine control unit %1;2;;-;medium;engine;;single;10124487,10121293
 VAG;P1924;Engine control unit pin coding;;implausible signal;-;medium;engine;;single;11033374
 VAG;P1950;Cooling fan %1;1;stuck;-;medium;cooling;;single;10144626,10150655
+VAG;P195C;Intermediate circuit voltage warning;;;-;high;hybrid;;single;10253931
 VAG;P19F8;%1 volt electrical system;48;fault;-;medium;charging;battery_low;single;11011248
+VAG;P1A01;Crash signal monitoring;;failed;-;high;hybrid;;single;10205971
 VAG;P1A08;Battery charger %1 fuse;1;open;-;medium;hybrid;;single;10253291
 VAG;P1A0F;Battery charger %1 fuse;2;open;-;medium;hybrid;;single;10253291
 VAG;P1A15;Battery charger %1 function restricted;2;;-;medium;hybrid;;single;11005978
 VAG;P1A16;Battery charger %1 fuse;3;open;-;medium;hybrid;;single;10253291
+VAG;P1A37;Cell controller of the high voltage battery;;electrical fault;-;high;hybrid;;single;10205971
 VAG;P1A5B;Clutch cooling oil valve;;missing calibration;-;medium;transmission;;single;10236588,10245620
 VAG;P1A7B;Cooling fan control module %1;1;;-;medium;cooling;;single;11031054,11032178
+VAG;P1A85;12 V test pulse diagnosis not possible;;;-;medium;hybrid;;single;10224843
 VAG;P1B1C;Engine coolant pump;;mechanical fault;-;medium;cooling;;single;10120743,10118301
 VAG;P1BB4;Cylinder head temperature;;too low;-;medium;cooling;;confirmed;10230953,11008405
 VAG;P1BEF;High voltage battery heater control module;;fault;-;high;hybrid;hybrid_battery;single;10238197
+VAG;P1BFE;Extended charging functions, sequence control;;fault;-;medium;charging;;single;10253931
+VAG;P1BFF;Extended charging functions, charging request;;failed;-;medium;charging;;single;10253931
 VAG;P1C98;Transmission electric actuator;;stuck;-;high;transmission;trans_general;single;11002175,11009401
 VAG;P1CA7;High voltage battery disconnect igniter;;fault;-;high;hybrid;hybrid_battery;single;11011299
 VAG;P1CA8;High voltage battery disconnect igniter;;circuit;-;high;hybrid;hybrid_battery;single;11011299
 VAG;P1CAC;High voltage battery disconnect igniter fired;;;-;high;hybrid;hybrid_battery;single;11011299
+VAG;P1CB5;Plug and Charge, installation of the vehicle certificate;;communication fault;-;low;charging;;confirmed;10233278,10251634,10232028
+VAG;P1CB6;Plug and Charge, installation of the vehicle certificate;;failed;-;low;charging;;confirmed;10251634,10232028
+VAG;P1CC3;Charging station or wall box;;malfunction;-;low;charging;;confirmed;10233278,10253931
 VAG;P1CF2;Torque vectoring clutch wear limit reached;;;-;medium;chassis;;single;11005885
 VAG;P1CF4;Charge port connector lock;;stuck;-;medium;hybrid;;single;11005954
 VAG;P1CF7;Torque vectoring clutch wear value;;implausible signal;-;medium;chassis;;single;11002895,11005885
 VAG;P1D2D;Dog clutch;;;-;high;transmission;trans_general;single;11002175,11009401
 VAG;P1D2E;Dog clutch;;performance;-;high;transmission;trans_general;single;11002175,11009401
 VAG;P1D45;Clutch %1 disengagement time performance/too slow;2;;-;high;transmission;trans_general;single;11002175,11009401
+VAG;P1D5F;Hybrid/EV battery cell voltage;;too high;-;high;hybrid;;single;10205971
+VAG;P1D65;Hybrid/EV battery cell voltage;;too low;-;high;hybrid;;single;10205971
 VAG;P1D6C;%1 volt battery;12;fault;-;medium;charging;battery_low;confirmed;10203590,11009932
+VAG;P1D6D;Battery charger module %1;3;malfunction;-;medium;charging;;single;10253931
 VAG;P1D6E;Battery charger module %1;1;fault;-;medium;hybrid;;single;11005829
+VAG;P1D6F;Battery charger module %1;2;malfunction;-;medium;charging;;single;10253931
+VAG;P1DCB;Charging station or wall box not ready for charge port %1;A;;-;low;charging;;confirmed;10233278,10253931
+VAG;P1DCF;Charge port %1, emergency charging function active;B;;-;medium;charging;;single;10233278
+VAG;P1DD1;Charge port %1, temperature for the emergency charging function active;A;;-;medium;charging;;single;10233278
+VAG;P1DD2;Charge port %1, temperature for the emergency charging function active;B;;-;medium;charging;;single;10233278
+VAG;P1DD4;Charge port %1, status of the connector lock;B;fault;-;medium;charging;;single;10253931
+VAG;P1DD5;Charge port %1, control of the connector lock;A;fault;-;medium;charging;;single;10253931
 VAG;P301B;Exhaust flap position sensor;;implausible signal;-;medium;exhaust;;single;10172965,10186948
 VAG;P3043;Fuel pump %1;A;mechanical fault;-;high;fuel;fuel_pump;confirmed;10122333,10188208
 VAG;P3044;Fuel pump %1;A;shorted;-;high;fuel;fuel_pump;single;10231848
 VAG;P3073;Fuel pump %1;A;circuit;-;high;fuel;fuel_pump;single;10145787
 VAG;P3081;Engine coolant temperature;;too low;-;medium;cooling;;single;10172596,10173842
 VAG;P30A0;DC link capacitor of the front power electronics not discharged;;;-;high;hybrid;hybrid_system;single;11005973
+VAG;P30C0;Fuel quality poor;;;-;medium;fuel;;single;10241173
+VAG;P30F4;Support of the 12 V system from the high voltage battery at standstill not possible, state of charge;;;-;low;charging;;single;10233278
 VAG;P310B;Low pressure fuel supply control - pressure out of tolerance;;;-;medium;fuel;fuel_pressure;confirmed;10033329,10034344
 VAG;P310E;EGR cooler bypass valve %1;2;implausible signal;-;medium;egr;;single;10125577
 VAG;P31C5;Battery charger coolant inlet temperature;;too high;-;medium;hybrid;;single;10232090
 VAG;P31CB;Immediate charging button;;stuck closed;-;low;body;;single;10210138
 VAG;P31CD;Charge port door %1 lock;A;fault;-;medium;hybrid;;single;11035582
+VAG;P31CF;Charge port door %1, detection of the lock;A;;-;low;charging;;single;10191572
+VAG;P31D0;Charge port door %1, detection of the lock;B;electrical fault;-;low;charging;;single;11011301
 VAG;P31D1;Charge port %1 temperature sensor;A;circuit;-;medium;hybrid;;single;11005978
 VAG;P31D2;Charge port temperature;;too high;-;medium;hybrid;;single;10252103
+VAG;P31DD;Charge port %1, control of the connector lock;A;electrical fault;-;medium;charging;;single;10233278
+VAG;P31E7;AC charging cable;;open;-;low;charging;;single;10191572
 VAG;P31EA;Battery charger module %1;2;fault;-;medium;hybrid;;single;10213870,10121165
+VAG;P33E2;Charge port %1;B;electrical fault;-;medium;charging;;single;11011301
 VAG;P33E3;Charge port communication;;fault;-;medium;hybrid;;confirmed;11002956,11005978,11011289
 VAG;P33E5;DC quick charger communication;;fault;-;medium;hybrid;;single;11005978
 VAG;P33E8;Charge port connector lock;;mechanical fault;-;medium;hybrid;;single;10210076,10239491,10248660
+VAG;P33EB;Battery management system, check its fault memory;;;-;medium;hybrid;;single;10191572
 VAG;P33EC;Charging plug in charge port %1;A;circuit;-;medium;hybrid;;single;10210138
 VAG;U1011;System voltage;;too low;-;low;network;;confirmed;10124513,10122339,10124506,10122288
 VAG;U1012;System voltage;;too high;-;medium;network;;single;10239526
@@ -381,9 +505,11 @@ VAG;U101D;Power steering control module;;Lost communication;:;low;network;;singl
 VAG;U1031;FlexRay data bus synchronisation;;fault;-;high;network;can_bus;confirmed;10185657,10215227
 VAG;U1045;Lane change assist module %1;1;Lost communication;:;low;network;;single;11005982
 VAG;U104C;Rear camera control module;;Lost communication;:;low;network;lost_comm;single;10127798,10176018
+VAG;U104D;Rear view camera control module;;;-;low;network;;single;10253931
 VAG;U1054;Entertainment control module - front;;Lost communication;:;low;network;;single;10253268
 VAG;U1076;Local data bus %1;2;circuit;-;medium;network;can_bus;single;10247135
 VAG;U10A3;Windscreen wiper module;;Lost communication;:;low;network;lost_comm;single;10251663
+VAG;U10B5;Microphone control module;;Lost communication;:;low;network;lost_comm;single;11007263
 VAG;U10B8;Local data bus;;;-;low;network;;single;11007239
 VAG;U10BA;Local data bus;;no signal;-;low;network;;confirmed;10144605,11005982
 VAG;U10C0;Instrument cluster display;;Lost communication;:;low;network;lost_comm;single;10197903
@@ -391,6 +517,8 @@ VAG;U10CA;Optical data bus (MOST);;intermittent;-;low;network;;single;10168781,1
 VAG;U10CC;Optical data bus (MOST);;intermittent;-;low;network;;single;10123613
 VAG;U10CF;Optical data bus (MOST);;intermittent;-;low;network;;single;10163431,10173866
 VAG;U10DA;Control unit configuration;;fault;-;medium;network;;single;10242955,10249160
+VAG;U10DB;Local data bus %1;3;electrical fault;-;medium;network;;single;10253931
+VAG;U10DC;Local data bus %1;4;electrical fault;-;medium;network;;single;10253931
 VAG;U10E2;Front display interface module;;Lost communication;:;low;network;lost_comm;single;10168781,10169688
 VAG;U10F3;Alarm siren;;Lost communication;:;low;network;lost_comm;confirmed;10247135,10251663
 VAG;U10FA;Local data bus in single wire mode;;;-;medium;network;can_bus;single;11007239
@@ -400,6 +528,7 @@ VAG;U1103;Control unit still in factory or transport mode;;;-;info;body;;single;
 VAG;U1105;Control unit still in factory or transport mode;;;-;low;network;;confirmed;10118296,10118326,10119310,10118297
 VAG;U110B;Headlamp switch;;Lost communication;:;low;network;;confirmed;10215584,11005980,11007281
 VAG;U110E;Control unit configuration;;implausible signal;-;medium;network;;single;11005956
+VAG;U110F;Function or part of a function cannot be performed;;;-;medium;network;;single;10253931
 VAG;U1110;Function restricted by a communication fault;;;-;medium;network;;confirmed;10123668,10180151,10186557
 VAG;U1111;Data bus message missing;;;-;low;network;;confirmed;10170257,10144605
 VAG;U1115;Component protection key not set up;;;-;medium;security;;single;10159811
@@ -408,38 +537,80 @@ VAG;U1121;Data bus message missing;;;-;low;network;;confirmed;10186684,10208625,
 VAG;U1122;Data bus message implausible;;;-;low;network;;confirmed;10202207,10249151,11035766
 VAG;U1123;Data bus reports an error value;;;-;low;network;;confirmed;10118314,10202112,10202207,10215593
 VAG;U1139;Battery charger control module %1;A;Lost communication;:;medium;hybrid;;single;10210137
+VAG;U1148;High voltage battery charging management;;Lost communication;:;medium;network;lost_comm;single;10253931
 VAG;U1152;Power tailgate control unit;;Lost communication;:;low;network;lost_comm;single;11029794
 VAG;U11B0;FlexRay data bus;;;-;low;network;;single;10167126
 VAG;U11B9;Volume control;;Lost communication;:;low;network;lost_comm;confirmed;10165559,10250808
 VAG;U121C;Drive motor %1 control module;A;Lost communication;:;high;hybrid;hybrid_system;single;10191577
 VAG;U1228;Driver door control module;;Invalid data received;:;medium;network;invalid_data;single;10165551,10165816
+VAG;U1229;Front camera for driver assistance;;implausible signal;-;medium;network;;single;10251637
 VAG;U122C;Ethernet data bus branch %1;1;Lost communication;:;medium;network;can_bus;single;10191043,10222110
 VAG;U1273;HVAC fresh air door;;Lost communication;:;low;climate;;single;10222262
 VAG;U1277;HVAC rear recirculation door;;Lost communication;:;low;climate;;single;10222262
 VAG;U12B8;ABS control module;;Invalid data received;:;medium;network;invalid_data;single;10171809,10199928
 VAG;U131C;Head up display;;Lost communication;:;low;network;lost_comm;confirmed;10202217,10228770
 VAG;U1329;Light and sunlight sensor;;Invalid data received;:;medium;network;invalid_data;single;10117779
+VAG;U138F;Clock synchronisation;;failed;-;low;network;;confirmed;10233278,10253931
+VAG;U13AE;Active parking system control module;;;-;low;network;;single;10191572
 VAG;U13D5;Steering assistance for directional stability restricted;;;-;medium;steering;;confirmed;10232754,10240146
 VAG;U13EB;Emergency call module in flight mode;;;-;low;body;;confirmed;10208481,10231077
+VAG;U1401;Function limited by excessive voltage;;;-;medium;charging;;single;10250441
 VAG;U1405;Ignition switch on/start position;;implausible signal;-;low;network;;confirmed;10191577,10227033,10235530
+VAG;U1406;Quiescent current too high;;;-;medium;charging;;single;11016545
+VAG;U1411;Battery terminal detection;;open;-;medium;charging;;single;10253931
 VAG;U1421;Telematic control module;;Lost communication;:;low;network;lost_comm;confirmed;10191043,10208481,11009387
+VAG;U14A8;Ethernet data bus branch %1;11;Lost communication;:;medium;network;lost_comm;single;10224843
+VAG;U14D9;Gateway;;message missing;-;medium;network;;single;10253931
+VAG;U14FD;Secure onboard communication, time server not available;;;-;low;network;;single;10233278
+VAG;U14FE;Secure onboard communication, signature check;;failed;-;medium;network;;confirmed;10224843,10233278,10251634
+VAG;U14FF;Secure onboard communication, signature creation;;failed;-;medium;network;;confirmed;10233278,10253931,10232028
+VAG;U1501;Local data bus %1;6;electrical fault;-;medium;network;;single;10253931
 VAG;U1506;Local data bus %1;5;Lost communication;:;medium;network;can_bus;single;10218947
 VAG;U150C;Local data bus %1;11;Lost communication;:;medium;network;can_bus;single;10218947
 VAG;U153E;Emergency call module finds no mobile network;;;-;low;body;;confirmed;10211914,11009387
+VAG;U153F;Update of the Car2X certificate failed, data transmission;;;-;low;network;;single;10251637
+VAG;U1540;Message of the emergency call module on the Ethernet data bus;;missing;-;low;network;;single;10251637
 VAG;U156C;Ethernet data bus at the gateway;;Lost communication;:;medium;network;can_bus;single;10186565
+VAG;U15A9;Intelligent charging function;;function restricted;-;low;charging;;single;10233278
+VAG;U15AB;DC fast charging, communication;;;-;low;charging;;single;10191572
+VAG;U15AC;Signal attenuation protocol of the charging communication;;malfunction;-;low;charging;;single;10191572
 VAG;U15AD;DC charging station incompatible;;;-;medium;hybrid;;single;11005978
 VAG;U15B5;DC charging station not active;;;-;medium;hybrid;;single;11005978
 VAG;U15BF;Smart charging communication;;fault;-;medium;hybrid;;single;11005978
+VAG;U15E8;Real time clock, incorrect memory access;;;-;low;network;;single;10253931
+VAG;U15E9;Extended charging functions, charging plan;;fault;-;low;charging;;single;10253931
+VAG;U15EB;Extended charging functions, energy demand calculation, counter fault of the battery management;;;-;low;charging;;single;10253931
+VAG;U15FA;EgoMaster input data;;fault;-;medium;network;;confirmed;10224843,10233278
+VAG;U1608;Battery monitoring control module;;implausible message;-;medium;charging;;single;10253931
 VAG;U160F;Component protection active;;;-;medium;security;;single;11005982
+VAG;U1626;Heater control, stored energy management data implausible;;;-;low;network;;single;10224843
+VAG;U1633;Powerline communication, connection;;fault;-;low;charging;;single;10233278
+VAG;U163C;Adaptive cruise control module (Ethernet);;Lost communication;:;medium;network;lost_comm;single;10224843
 VAG;U163D;Infotainment Android module;;Lost communication;:;low;network;lost_comm;single;11027862,11039618
 VAG;U163F;High voltage battery;;Lost communication;:;high;hybrid;hybrid_battery;single;10233762
 VAG;U1642;Telematic control module;;Lost communication;:;low;network;lost_comm;single;10191043,10222110
 VAG;U1643;Rear camera control module;;Lost communication;:;low;network;lost_comm;single;10236649
+VAG;U1644;Digital sound system module (Ethernet);;Lost communication;:;low;network;lost_comm;single;10224843
+VAG;U1645;Infotainment control unit %1 (Ethernet);1;Lost communication;:;low;network;lost_comm;single;10224843
+VAG;U1646;Antenna module (Ethernet);;Lost communication;:;low;network;lost_comm;confirmed;10224843,10233278,10253931
+VAG;U1655;Front camera for driver assistance (Ethernet);;Lost communication;:;medium;network;lost_comm;single;10224843
 VAG;U1661;Infotainment application server %1;1;internal fault;-;low;network;lost_comm;single;10251656,11009970
 VAG;U1662;Infotainment application server %1;2;internal fault;-;low;network;lost_comm;single;10251656,11009970
+VAG;U1663;Application server %1 for infotainment system %2 (Ethernet);3|1;Lost communication;:;low;network;lost_comm;confirmed;10224843,10233278
+VAG;U1679;Mileage calculation;;fault;-;low;network;;single;10253931
 VAG;U173E;Function restricted by an implausible message;;;-;medium;network;;confirmed;10244512,11021371
+VAG;U1745;Rear view camera, Ethernet data bus;;implausible signal;-;low;network;;confirmed;10224843,10233278,10253931
+VAG;U175D;Software fault, recovery update by basic setting needed;;;-;medium;network;;confirmed;10233278,10251634
+VAG;U1778;Application server %1, system %2 Java;1|2;software fault;-;low;network;;single;10224843
 VAG;U1785;Emergency call module software;;fault;-;low;body;;single;10250805,11005931
+VAG;U17C0;Gateway;;Lost communication;:;medium;network;lost_comm;single;10253931
 VAG;U183A;Head up display;;fault;-;medium;network;;single;11012473
+VAG;U192A;Online remote update;;no signal;-;low;network;;single;10253931
+VAG;U1935;Cabin climate control;;function restricted;-;low;climate;;single;11028449
+VAG;U1955;Central high voltage box;;warning active;-;high;hybrid;;single;10253931
+VAG;U195A;Lighting control module, safe state set;;;-;low;body;;single;10233278
+VAG;U19CB;Augmented reality head-up display;;function restricted;-;low;body;;single;10253931
+VAG;U19FE;Phase L%1 of the high voltage charger;1;missing;-;medium;charging;;single;10233278
 VAG;U19FF;Mains connection does not meet the standard;;;-;medium;hybrid;;single;11005829
 VAG;U1A29;Climate control function restricted;;;-;low;climate;;confirmed;11003189,11009576,11009622,11020943
 VAG;U1A2A;Climate control function restricted;;;-;low;climate;;confirmed;11003189,11009576,11009622,11020943
@@ -4399,17 +4570,33 @@ OPEL;P1B0F;Drive motor %1 position sensor;A;not learned;-;high;hybrid;hybrid_sys
 OPEL;P1B10;Drive motor %1 position sensor;B;not learned;-;high;hybrid;hybrid_system;single;10163655
 PORSCHE;B1016;Passenger airbag off indicator lamp;;;-;high;airbag;airbag;single;10165936
 PORSCHE;B101C;Driver seat belt buckle switch;;;-;high;airbag;airbag;single;11030913
+PORSCHE;B103E;Right fuel level sensor;;;-;low;body;;single;11011674
+PORSCHE;B1050;Universal charging cable function restricted due to overtemperature;;;-;medium;charging;;single;11020425,11025056
 PORSCHE;B1058;Left fuel level sensor;;;-;low;body;;confirmed;10204060,11011674
+PORSCHE;B106D;DME initialisation or status failure;;;-;medium;hybrid;;single;10215441
 PORSCHE;B1073;Crash signal input (analogue);;;-;high;airbag;airbag;single;11015089
 PORSCHE;B10D1;HVAC rear left air distribution motor;;;-;low;climate;;single;11033602
 PORSCHE;B10D2;HVAC rear right air distribution motor;;;-;low;climate;;single;11033602
 PORSCHE;B1148;Ignition switch on/start position;;;-;low;body;;single;11020506
+PORSCHE;B11B3;High voltage battery disconnect igniter;;fault;-;high;hybrid;;single;11018792
+PORSCHE;B127C;Front camera;;fault;-;medium;body;;single;11022911
+PORSCHE;B127D;Reversing camera;;fault;-;medium;body;;single;11022911
+PORSCHE;B127E;Left side camera;;fault;-;medium;body;;single;11022911
+PORSCHE;B127F;Right side camera;;fault;-;medium;body;;single;11022911
+PORSCHE;B12C6;Rear lid auxiliary brake light;;;-;medium;body;;single;11023944
 PORSCHE;B12F1;Passenger airbag on indicator lamp;;;-;high;airbag;airbag;single;10165936
+PORSCHE;B1303;Rear lid proximity sensor not taught;;;-;low;body;;single;11034569,11034567,11034568
+PORSCHE;B131D;Alarm siren;;;-;low;security;;single;10170999
+PORSCHE;B1330;Interior surveillance sensors;;;-;low;security;;single;10170999
 PORSCHE;B1366;Rain sensor module;;;-;low;body;;single;11022816
 PORSCHE;B143C;Ignition switch;;;-;low;body;;confirmed;10251271,10253951,11022916
 PORSCHE;B1513;Passenger airbag indicator lamp lighting;;;-;high;airbag;airbag;single;10165936
 PORSCHE;B16A2;A/C refrigerant pressure;;;-;low;climate;;confirmed;11022814,11029141
 PORSCHE;B16A3;A/C refrigerant pressure in heat pump operation;;;-;low;climate;;single;11022814
+PORSCHE;B16D4;Left outer tail light;;;-;medium;body;;confirmed;11027243,11028589
+PORSCHE;B16D5;Centre left tail light LED module;;;-;medium;body;;confirmed;11027243,11028589
+PORSCHE;B16D6;Right outer tail light;;;-;medium;body;;confirmed;11027243,11028589
+PORSCHE;B16D7;Centre right tail light LED module;;;-;medium;body;;confirmed;11028589,11027243
 PORSCHE;B16F8;Rear spoiler motor %1;1;;-;low;body;;single;11009888
 PORSCHE;B174E;HVAC rear left air flow motor;;;-;low;climate;;single;11033602
 PORSCHE;B174F;HVAC rear right air flow motor;;;-;low;climate;;single;11033602
@@ -4419,6 +4606,7 @@ PORSCHE;B177A;HVAC front right centre vent motor - vertical;;;-;low;climate;;sin
 PORSCHE;B177B;HVAC rear left centre vent motor - horizontal;;;-;low;climate;;single;11033602
 PORSCHE;B177C;HVAC rear left centre vent motor - vertical;;;-;low;climate;;single;11033602
 PORSCHE;B177D;HVAC rear right centre vent motor - vertical;;;-;low;climate;;single;11033602
+PORSCHE;B182D;Electric interior heater (HV PTC) 800 volt electronics;;;-;low;climate;;single;10215441
 PORSCHE;B184C;Vehicle diagnosis protection unlocked;;;-;info;body;;confirmed;10245118,11028504
 PORSCHE;B18D7;HVAC front right centre vent motor - horizontal;;;-;low;climate;;single;11033602
 PORSCHE;B18D8;HVAC right door window vent motor - vertical;;;-;low;climate;;single;11033602
@@ -4427,32 +4615,69 @@ PORSCHE;B18DA;HVAC left door window vent motor - vertical;;;-;low;climate;;singl
 PORSCHE;B18DB;HVAC rear right centre vent motor - horizontal;;;-;low;climate;;single;11033602
 PORSCHE;B18DC;HVAC left door window vent motor - horizontal;;;-;low;climate;;single;11033602
 PORSCHE;B191E;Mobile charging cable;;;-;medium;charging;;single;11037060
+PORSCHE;B199A;Online remote update software version inconsistent;;;-;low;network;;single;10198982
 PORSCHE;B19AC;Drive system warning active in the instrument cluster;;;-;high;hybrid;hybrid_system;single;11040798
 PORSCHE;B19B6;Key not detected in the vehicle;;;-;low;body;;single;11033391
+PORSCHE;B19DA;Charger plugged in indication, engine start blocked;;;-;medium;charging;;single;11011180
 PORSCHE;B19DF;Shift paddle warning active;;;-;medium;transmission;trans_general;single;11022798,11023946
+PORSCHE;B19F3;Chassis control indicator lamp request (yellow warning);;;-;medium;chassis;;single;11008623
 PORSCHE;B1A7B;High voltage battery voltage monitoring;;;-;high;hybrid;hybrid_system;single;11027168
 PORSCHE;B1BF4;Electric power steering voltage supply;;;-;medium;steering;;single;11037093
+PORSCHE;B1C30;Thermal runaway warning;;;-;critical;hybrid;;single;11021347
 PORSCHE;B1D9E;High voltage battery cell module aged;;;-;medium;hybrid;hybrid_battery;single;11033647,11033652
 PORSCHE;B2000;Control unit function restricted;;;-;medium;body;;confirmed;10172089,10204051,10208625,10208632
 PORSCHE;B200F;Control unit electronics;;;-;medium;body;;confirmed;10194754,11017913
+PORSCHE;B2012;Control unit coding;;;-;low;body;;single;10183474
 PORSCHE;B2027;Control unit configuration;;;-;low;body;;single;11022824
+PORSCHE;B2F01;Damper control switched off (PASM switch-off stage 3);;;-;medium;chassis;;single;10215416
+PORSCHE;C1044;Chassis control basic setting;;;-;medium;chassis;;single;11005807
+PORSCHE;C10AC;Power steering limit stops not taught;;;-;medium;steering;;single;10173081
+PORSCHE;C10B8;Front left body acceleration sensor;;fault;-;medium;chassis;;single;10215416
+PORSCHE;C10B9;Front right body acceleration sensor;;fault;-;medium;chassis;;single;10215416
+PORSCHE;C10BC;Left park brake motor;;;-;medium;brakes;;single;11033623
 PORSCHE;C1103;Adaptive cruise control sensor;;misaligned;-;low;chassis;;confirmed;11032264,11005768,11032265
+PORSCHE;C1115;Lane change assist control unit (slave) function restricted;;;-;low;chassis;;single;10174615
+PORSCHE;C113A;High voltage booster initialisation failure;;;-;high;hybrid;;single;10215441
 PORSCHE;C1141;Control unit was not shut down properly;;;-;low;brakes;;single;11028380,11028505
+PORSCHE;C115E;Control unit internal combination sensor not taught;;;-;medium;chassis;;confirmed;11018042,11027170
+PORSCHE;C1198;Low beam temperature sensor;;;-;low;body;;single;10183474
+PORSCHE;C1199;High beam temperature sensor;;;-;low;body;;single;10183474
 PORSCHE;C11A4;Turn signal lamp;;;-;low;body;;single;11015094
 PORSCHE;C11B2;Daytime running and side lamp;;;-;low;body;;single;11000847
+PORSCHE;C11B7;DC/DC converter or rear power electronics initialisation failure;;;-;high;hybrid;;single;10215441
+PORSCHE;C11B8;On-board charger initialisation failure;;;-;high;hybrid;;single;10215441
+PORSCHE;C11B9;High voltage heater or compressor failure;;;-;medium;hybrid;;single;10215441
+PORSCHE;C11BA;High voltage battery initialisation failure;;;-;high;hybrid;;single;10215441
 PORSCHE;C11D1;Rear wheel steering travel blocked;;;-;medium;steering;;single;11017832
+PORSCHE;C1220;High voltage battery deep discharge protection;;;-;high;hybrid;;single;10215441
+PORSCHE;C1251;Roll stabilisation failure indication;;;-;medium;chassis;;single;11005807
+PORSCHE;C129A;Front power electronics initialisation failure;;;-;high;hybrid;;single;10215441
+PORSCHE;C12AE;Front peripheral camera video wiring signal;;fault;-;medium;body;;single;11022911
+PORSCHE;C12AF;Rear peripheral camera video wiring signal;;fault;-;medium;body;;single;11022911
+PORSCHE;C12B0;Left peripheral camera video wiring signal;;fault;-;medium;body;;single;11022911
+PORSCHE;C12B1;Right peripheral camera video wiring signal;;fault;-;medium;body;;single;11022911
 PORSCHE;C12B3;Front camera;;;-;low;chassis;;confirmed;11025129,11032436
 PORSCHE;C12BE;Control unit electronics;;;-;medium;chassis;;single;11037800
 PORSCHE;C12D5;Driver assistance control module;;;-;low;chassis;;confirmed;11016723,11026409
+PORSCHE;C12D8;Speed assist vehicle function feedback;;fault;-;low;chassis;;single;11008696
+PORSCHE;C12E2;Right park brake motor;;;-;medium;brakes;;single;11033623
 PORSCHE;C12EF;Newly installed control unit detected;;;-;low;chassis;;single;11016730,11017933
+PORSCHE;C130B;Rear left body acceleration sensor;;fault;-;medium;chassis;;single;10215416
 PORSCHE;C1337;Stability control forced on;;;-;low;chassis;;single;11037800
 PORSCHE;C1365;Front axle lift height measurement;;fault;-;low;chassis;;single;10242104
+PORSCHE;C13B6;Stability control intervention forced by damper control;;;-;medium;chassis;;single;11008623
+PORSCHE;C13C4;Level control deactivated;;;-;medium;chassis;;single;11008623
+PORSCHE;C13F0;Active damper control function restricted;;;-;medium;chassis;;single;11008623
+PORSCHE;C13F7;Brake bedding-in function active;;;-;info;brakes;;confirmed;11008696,11024024,11033371,11034567
 PORSCHE;C140D;Vehicle protection active (normal after a workshop diagnosis);;;-;info;chassis;;confirmed;11028504,11018060,11024024
 PORSCHE;C1445;Rear wheel steering motor;;;-;medium;steering;;confirmed;11017832,11037856
+PORSCHE;C1475;Oil pump control;;internal fault;-;medium;transmission;;single;11034569,11034567,11034568
 PORSCHE;P1023;Fuel rail pressure;;;-;medium;fuel;fuel_pressure;single;10116407
 PORSCHE;P1026;Fuel rail pressure;;;-;medium;fuel;fuel_pressure;single;10116407
 PORSCHE;P1031;Fuel rail pressure;;;-;medium;fuel;fuel_pressure;single;10116407
+PORSCHE;P103A;Engine oil fuel content;;too high;-;medium;lubrication;;confirmed;10233960,11033433
 PORSCHE;P1074;Air flow;;;-;medium;intake;maf;single;10116407
+PORSCHE;P10EF;Radiator fan failure, function restricted;;;-;medium;cooling;;single;10198928
 PORSCHE;P119A;Fuel rail pressure sensor bank %1;1;fault;-;medium;fuel;fuel_pressure;single;11021359
 PORSCHE;P1388;Engine control module;;internal fault;-;medium;engine;ecu_internal;single;10172031
 PORSCHE;P1486;EVAP system leak detection pump;;;-;low;evap;evap_valve;single;10033004,10033005
@@ -4502,31 +4727,53 @@ PORSCHE;P18B5;Transmission control module software monitoring;;internal fault;-;
 PORSCHE;P18CA;Parking lock button;;circuit;-;medium;transmission;trans_general;confirmed;11032272,10219455,11033369
 PORSCHE;P18CB;Parking lock button;;implausible signal;-;medium;transmission;trans_general;confirmed;11032272,10219455,11033369
 PORSCHE;P18D0;Clutch data file;;not plausible;-;medium;transmission;trans_general;single;10120619
+PORSCHE;P191B;Radiator fan %1;1;implausible signal;-;low;cooling;;single;10198928
 PORSCHE;P1B02;%1 volt battery monitoring;12;;-;medium;charging;;confirmed;10186492,11021659
 PORSCHE;P1BF6;Engine compartment fan %1;1;implausible signal;-;low;cooling;fan;confirmed;10227352,10203093
 PORSCHE;P1BF7;Engine compartment fan %1;2;implausible signal;-;low;cooling;fan;confirmed;10227352,10203093
+PORSCHE;P1BFC;Left radiator shutter position;;implausible signal;-;low;cooling;;single;10189709
+PORSCHE;P1BFD;Right radiator shutter position;;implausible signal;-;low;cooling;;single;10189709
 PORSCHE;P1C5E;Refrigerant pressure and temperature sensor %1;3;implausible signal;-;low;climate;ac;single;11018049
 PORSCHE;P1C95;Transmission electric actuator;;;-;high;transmission;trans_general;single;10180484,10180485
 PORSCHE;P1C98;Transmission electric actuator;;stuck;-;high;transmission;trans_general;single;10176855,10177949
 PORSCHE;P1D2E;Dog clutch;;stuck;-;medium;transmission;trans_general;single;10251167,11005793
 PORSCHE;P1D41;Drive motor speed control not available;;;-;high;hybrid;hybrid_system;single;11040798
 PORSCHE;P1D6C;Battery sensor;;fault;-;medium;charging;battery_low;confirmed;11024142,11030882
+PORSCHE;P1DBD;Rear axle oil pump speed deviation;;;-;medium;transmission;;single;11034569,11034567,11034568
 PORSCHE;P301B;Exhaust flap actuator position sensor bank %1;2;implausible signal;-;low;exhaust;;single;11024069
 PORSCHE;P301E;Exhaust flap actuator bank %1;2;stuck;-;low;exhaust;;single;11024069
 PORSCHE;P310B;Low pressure fuel system pressure;;implausible signal;-;medium;fuel;fuel_pressure;confirmed;10248184,10249870,11005707
 PORSCHE;P31D2;Charge port temperature;;too high;-;medium;hybrid;;single;10207249,10217261
 PORSCHE;P31EF;Battery charger energy difference between the phases;;too high;-;medium;hybrid;;single;11005687,11021623
 PORSCHE;P32B3;High voltage converter current sensor %1;2;overcurrent;-;high;hybrid;hybrid_system;single;11026392
+PORSCHE;P33E8;AC charging socket plug lock;;mechanical fault;-;medium;charging;;single;10199831
+PORSCHE;P33E9;Combined charging socket plug lock;;mechanical fault;-;medium;charging;;single;10199831
+PORSCHE;U10DA;Electrical system connection cable coding invalid;;;-;low;charging;;single;11020425,11025056
 PORSCHE;U1101;Component protection active;;;-;low;network;;confirmed;10183505,11035744
 PORSCHE;U1105;Control unit still in factory or transport mode;;;-;low;network;;single;10119310
 PORSCHE;U1121;Data bus message missing;;;-;low;network;;confirmed;10208625,10208632,11024166
 PORSCHE;U1122;Data bus message implausible;;;-;low;network;;single;11005775,11027135
 PORSCHE;U1123;Data bus reports an error value;;;-;low;network;;confirmed;10194754,11025065
 PORSCHE;U1250;Front blower motor;;Lost communication;:;low;network;;single;11030883
+PORSCHE;U12B6;All wheel drive control module;;Lost communication;:;medium;network;;single;11015197
+PORSCHE;U12EF;Front camera for driver assistance;;implausible signal;-;low;network;;confirmed;11008696,11024024,11033371,11034567
 PORSCHE;U131E;Front axle lift control unit;;Lost communication;:;low;network;;single;11024166
+PORSCHE;U13BE;Private CAN bus to driver assistance front sensors;;Lost communication;:;low;network;;single;11035744
 PORSCHE;U1405;Ignition switch on/start position;;implausible signal;-;low;network;;single;11032414
+PORSCHE;U147C;Emergency call module and communication unit;;implausible signal;-;low;network;;confirmed;11008696,11024024,11033371,11034567
 PORSCHE;U14B7;Driver door control module;;Invalid data received;:;low;network;;single;11030881
+PORSCHE;U14BF;Local data bus;;electrical fault;-;low;network;;single;10183474
+PORSCHE;U153E;Emergency call module cannot register on the mobile network;;;-;medium;network;;single;10209870
+PORSCHE;U15AC;Signal damping log;;fault;-;info;charging;;single;10215441
+PORSCHE;U15AE;DC fast charging station communication;;fault;-;info;charging;;single;10215441
+PORSCHE;U15BF;Intelligent charging function communication;;fault;-;info;charging;;single;10215441
+PORSCHE;U160B;Transport layer security subscriber, non-permitted extensions;;;-;low;network;;single;11008696
 PORSCHE;U17A0;Gateway access protection for diagnosis switched off (normal after a workshop diagnosis);;;-;info;network;;confirmed;11028504,11018060,11024024
+PORSCHE;U194E;Infotainment application server %1;3;implausible signal;-;low;network;;single;11008696
+PORSCHE;U198C;Road graph;;Invalid data received;:;low;network;;confirmed;11008696,11024024,11033371,11034567
+PORSCHE;U19B2;Motor drive flap power supply 2;;Invalid data received;:;low;network;;single;11034569,11034567,11034568
+PORSCHE;U2023;Drive torque longitudinal distribution, recuperation, bedding-in function active;;;-;info;brakes;;single;11008696
+PORSCHE;U2062;Intelligent Park Assist High function restricted;;;-;low;network;;single;11034569,11034567,11034568
 JLR;B1063;Seat motor;;;-;low;body;;confirmed;10101326,10231271
 JLR;B10F3;Left position lamp;;;-;low;body;;single;10162299
 JLR;B10F4;Right position lamp;;;-;low;body;;single;10162299

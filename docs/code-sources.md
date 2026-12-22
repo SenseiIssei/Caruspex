@@ -54,7 +54,7 @@ Date of the last look: 2026-12-14. This page lists every source that was looked 
 
 ## BMW and Mini
 
-BMW does not print P, B, C or U codes in its bulletins, but the six digit numbers of its own fault memory, such as 20A508. Newer cars report exactly these numbers over UDS, so they have a table of their own: [bmw_numbers.csv](../tools/dtc/bmw_numbers.csv), 399 numbers from 218 bulletins at NHTSA, 89 confirmed and 310 from one source. Every number was found in the bulletin it names and read against its wording.
+BMW does not print P, B, C or U codes in its bulletins, but the six digit numbers of its own fault memory, such as 20A508. Newer cars report exactly these numbers over UDS, so they have a table of their own: [bmw_numbers.csv](../tools/dtc/bmw_numbers.csv), 1,144 numbers from 542 bulletins at NHTSA, 170 confirmed and 974 from one source. Every number was found in the bulletin it names and read against its wording. 745 of them came in on 2026-12-22.
 
 - They hold for control units that speak UDS, roughly from the F series on. The units of the older E series on the K-line use other numbers, those are not looked up here.
 - A bulletin for BMW and the same one for Mini count as one source. Six numbers are "single" for that reason.
@@ -76,7 +76,7 @@ Manufacturer codes per family: before 2026-12-10, after the first three imports 
 
 | Family | Before | 0.26.0 | Now | Own | Confirmed in 0.26.0 | Confirmed now | Single now |
 |---|---|---|---|---|---|---|---|
-| VAG (VW, Audi, Seat, Skoda) | 64 | 235 | 497 | 55 | 57 | 114 | 328 |
+| VAG (VW, Audi, Seat, Skoda) | 64 | 235 | 668 | 55 | 57 | 137 | 476 |
 | BMW/Mini | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Mercedes-Benz/Smart | 3 | 59 | 140 | 1 | 12 | 18 | 121 |
 | Ford | 109 | 122 | 140 | 80 | 18 | 20 | 40 |
@@ -94,12 +94,12 @@ Manufacturer codes per family: before 2026-12-10, after the first three imports 
 | Volvo | 0 | 4 | 46 | 0 | 1 | 0 | 46 |
 | Subaru | 16 | 35 | 60 | 8 | 4 | 11 | 41 |
 | Mitsubishi | 7 | 14 | 32 | 5 | 1 | 9 | 18 |
-| Porsche | 0 | 91 | 130 | 0 | 9 | 22 | 108 |
+| Porsche | 0 | 91 | 206 | 0 | 9 | 32 | 174 |
 | Jaguar/Land Rover | 0 | 59 | 60 | 0 | 14 | 21 | 39 |
 | Suzuki | 0 | 0 | 8 | 0 | 0 | 0 | 8 |
 | Saab | 0 | 0 | 101 | 0 | 0 | 0 | 101 |
 | Isuzu | 0 | 0 | 10 | 0 | 0 | 1 | 9 |
-| **Total** | **722** | **2412** | **4999** | **294** | **618** | **867** | **3838** |
+| **Total** | **722** | **2412** | **5246** | **294** | **618** | **900** | **4052** |
 
 ### Marked as unconfirmed
 
@@ -122,6 +122,13 @@ Some makers use one number for different faults, depending on the car or on the 
 - Nissan C258E: in the driver assistance of the Ariya (10246446) and in the radar control unit of the Infiniti QX60 (11033024).
 
 Read again on the way: Jaguar/Land Rover B14AD is the touch screen, as its bulletin (10142161) says, and Hyundai C1604 is filed under the chassis, not under the steering. None of this was tested on a car.
+
+### New codes of the Volkswagen group and Porsche, 2026-12-22
+
+171 codes of VAG and 76 of Porsche, all from bulletins at NHTSA that had only been searched by their summary before. The full text was read for each. Before they went in, every new and old row of BMW, VAG and Porsche whose bulletin was at hand (463 rows) was searched in that text again: 442 are in it letter for letter, the other 21 rest on nine bulletins whose text layer is broken or missing; those were read as pages, and all 21 are in them.
+
+- C1198 is the low beam at VAG and the sensor of its temperature at Porsche. Each brand shows its own, nothing is taken over.
+- The meaning is often short ("Low beam", "Video cable"): the kind of fault is in the failure type byte that Caruspex reads from the car and shows apart.
 
 ### Wrong and inexact meanings of all brands, corrected on 2026-12-22
 

@@ -1,0 +1,3122 @@
+[
+ {
+  "id": "c-dtcbmw50-1",
+  "de": "Nachricht vom Hybrid-Mastersteuergerät",
+  "en": "Message from the hybrid master control module"
+ },
+ {
+  "id": "c-dtcbmw50-2",
+  "de": "Codierdaten",
+  "en": "Coding data"
+ },
+ {
+  "id": "c-dtcbmw50-3",
+  "de": "nicht qualifiziert",
+  "en": "not qualified"
+ },
+ {
+  "id": "c-dtcbmw50-4",
+  "de": "Zertifikate des Motorsteuergeräts (Typ 1)",
+  "en": "Certificates of the engine control unit (type 1)"
+ },
+ {
+  "id": "c-dtcbmw50-5",
+  "de": "nicht bereit",
+  "en": "not ready"
+ },
+ {
+  "id": "c-dtcbmw50-6",
+  "de": "Prüfung des Secure Token (Secure Feature Activation)",
+  "en": "Secure feature activation token check"
+ },
+ {
+  "id": "c-dtcbmw50-7",
+  "de": "läuft noch oder ungeprüft",
+  "en": "still running or unchecked"
+ },
+ {
+  "id": "c-dtcbmw50-8",
+  "de": "Signatur der Codierdaten",
+  "en": "Coding data signature"
+ },
+ {
+  "id": "c-dtcbmw50-9",
+  "de": "nicht freigegeben",
+  "en": "not released"
+ },
+ {
+  "id": "c-dtcbmw50-10",
+  "de": "Sitzpneumatikmodul vorne links",
+  "en": "Seat pneumatics module front left"
+ },
+ {
+  "id": "c-dtcbmw50-11",
+  "de": "nicht für dieses Fahrzeug codiert",
+  "en": "not coded for this vehicle"
+ },
+ {
+  "id": "c-dtcbmw50-12",
+  "de": "Sitzpneumatikmodul vorne rechts",
+  "en": "Seat pneumatics module front right"
+ },
+ {
+  "id": "c-dtcbmw50-13",
+  "de": "Schiebedachantrieb",
+  "en": "Sunroof drive"
+ },
+ {
+  "id": "c-dtcbmw50-14",
+  "de": "Zeitüberschreitung bei der Ansteuerung, keine Blockade erkannt",
+  "en": "activation timeout, no block detected"
+ },
+ {
+  "id": "c-dtcbmw50-15",
+  "de": "Schiebedachposition",
+  "en": "Sunroof position"
+ },
+ {
+  "id": "c-dtcbmw50-16",
+  "de": "Kalibrierung verloren",
+  "en": "calibration lost"
+ },
+ {
+  "id": "c-dtcbmw50-17",
+  "de": "Kennlinie Schiebedach",
+  "en": "Sunroof characteristic curve"
+ },
+ {
+  "id": "c-dtcbmw50-18",
+  "de": "nicht initialisiert",
+  "en": "not initialised"
+ },
+ {
+  "id": "c-dtcbmw50-19",
+  "de": "90-Prozent-Temperaturschwelle des Schiebedachmotors",
+  "en": "Sunroof motor temperature threshold 90 percent"
+ },
+ {
+  "id": "c-dtcbmw50-20",
+  "de": "überschritten",
+  "en": "exceeded"
+ },
+ {
+  "id": "c-dtcbmw50-21",
+  "de": "durch Überhitzung unterbrochen",
+  "en": "interrupted by overheating"
+ },
+ {
+  "id": "c-dtcbmw50-22",
+  "de": "läuft nicht an, Spannung außerhalb des Bereichs",
+  "en": "does not start, voltage out of range"
+ },
+ {
+  "id": "c-dtcbmw50-23",
+  "de": "Codierprüfsumme der Schiebedachsteuerung",
+  "en": "Sunroof control checksum coding"
+ },
+ {
+  "id": "c-dtcbmw50-24",
+  "de": "Initialisierung Schiebedach",
+  "en": "Sunroof initialisation"
+ },
+ {
+  "id": "c-dtcbmw50-25",
+  "de": "wegen der Randbedingungen nicht möglich",
+  "en": "not possible, boundary conditions"
+ },
+ {
+  "id": "c-dtcbmw50-26",
+  "de": "Schiebedach",
+  "en": "Sunroof"
+ },
+ {
+  "id": "c-dtcbmw50-27",
+  "de": "Initialisierung des elektrischen Sonnenschutzrollos",
+  "en": "Electric sunshade initialisation"
+ },
+ {
+  "id": "c-dtcbmw50-28",
+  "de": "Schiebedach oder Sonnenschutzrollo",
+  "en": "Sunroof or sunshade"
+ },
+ {
+  "id": "c-dtcbmw50-29",
+  "de": "Fahreradaption Lenkwinkel",
+  "en": "Steering angle driver adaptation"
+ },
+ {
+  "id": "c-dtcbmw50-30",
+  "de": "Toleranz am Grenzwert",
+  "en": "tolerance at the limit"
+ },
+ {
+  "id": "c-dtcbmw50-31",
+  "de": "Geschwindigkeitsregelung mit Bremsfunktion",
+  "en": "Cruise control with brake function"
+ },
+ {
+  "id": "c-dtcbmw50-32",
+  "de": "nicht verfügbar",
+  "en": "not available"
+ },
+ {
+  "id": "c-dtcbmw50-33",
+  "de": "Aktive Geschwindigkeitsregelung",
+  "en": "Active cruise control"
+ },
+ {
+  "id": "c-dtcbmw50-34",
+  "de": "Höhenstandssensor (einer von vier)",
+  "en": "Ride height sensor (one of four)"
+ },
+ {
+  "id": "c-dtcbmw50-35",
+  "de": "Remote Software Upgrade vorübergehend nicht verfügbar",
+  "en": "Remote software upgrade temporarily not available"
+ },
+ {
+  "id": "c-dtcbmw50-36",
+  "de": "Ladeelektronik %1",
+  "en": "Charging electronics %1"
+ },
+ {
+  "id": "c-dtcbmw50-37",
+  "de": "Überlaststrom auf der AC-Seite",
+  "en": "overload current on the AC side"
+ },
+ {
+  "id": "c-dtcbmw50-38",
+  "de": "keine Entladung der internen Kondensatoren",
+  "en": "no internal capacitor discharge"
+ },
+ {
+  "id": "c-dtcbmw50-39",
+  "de": "Unregelmäßige Verbrennung",
+  "en": "Irregular combustion"
+ },
+ {
+  "id": "c-dtcbmw50-40",
+  "de": "Adaption Gemischregelung Bank %1",
+  "en": "Mixture control adaptation bank %1"
+ },
+ {
+  "id": "c-dtcbmw50-41",
+  "de": "Kaltstart Auslass",
+  "en": "Exhaust cold start"
+ },
+ {
+  "id": "c-dtcbmw50-42",
+  "de": "nicht regelbar",
+  "en": "not controllable"
+ },
+ {
+  "id": "c-dtcbmw50-43",
+  "de": "Schaltbare Schlepphebel Auslass, System",
+  "en": "Exhaust switchable cam follower system"
+ },
+ {
+  "id": "c-dtcbmw50-44",
+  "de": "Schaltfehler",
+  "en": "switching errors"
+ },
+ {
+  "id": "c-dtcbmw50-45",
+  "de": "Kühlung des Wechselrichters",
+  "en": "Inverter cooling"
+ },
+ {
+  "id": "c-dtcbmw50-46",
+  "de": "Ausfall",
+  "en": "failure"
+ },
+ {
+  "id": "c-dtcbmw50-47",
+  "de": "nach zu vielen Schaltfehlern deaktiviert",
+  "en": "deactivated after too many switching errors"
+ },
+ {
+  "id": "c-dtcbmw50-48",
+  "de": "Schaltbarer Schlepphebel Auslass %1",
+  "en": "Exhaust switchable cam follower %1"
+ },
+ {
+  "id": "c-dtcbmw50-49",
+  "de": "Rückleuchtenmodul Seitenwand links am Body-CAN",
+  "en": "Left side panel rear light module on the body CAN"
+ },
+ {
+  "id": "c-dtcbmw50-50",
+  "de": "Rückleuchtenmodul Seitenwand rechts am Body-CAN",
+  "en": "Right side panel rear light module on the body CAN"
+ },
+ {
+  "id": "c-dtcbmw50-51",
+  "de": "Rückleuchtenmodul Heckklappe links am Body-CAN",
+  "en": "Left tailgate rear light module on the body CAN"
+ },
+ {
+  "id": "c-dtcbmw50-52",
+  "de": "Rückleuchtenmodul Heckklappe rechts am Body-CAN",
+  "en": "Right tailgate rear light module on the body CAN"
+ },
+ {
+  "id": "c-dtcbmw50-53",
+  "de": "Kommunikation über Body3-CAN",
+  "en": "Communication via Body3 CAN"
+ },
+ {
+  "id": "c-dtcbmw50-54",
+  "de": "fehlerhaft",
+  "en": "corrupt"
+ },
+ {
+  "id": "c-dtcbmw50-55",
+  "de": "Kühlmitteltemperatursensor der EGS-EME",
+  "en": "Coolant temperature sensor of the EGS-EME"
+ },
+ {
+  "id": "c-dtcbmw50-56",
+  "de": "Übertemperatur",
+  "en": "excess temperature"
+ },
+ {
+  "id": "c-dtcbmw50-57",
+  "de": "Temperatur EGS-EME",
+  "en": "EGS-EME temperature"
+ },
+ {
+  "id": "c-dtcbmw50-58",
+  "de": "Funktion Drosselklappe",
+  "en": "Throttle valve function"
+ },
+ {
+  "id": "c-dtcbmw50-59",
+  "de": "schwergängig",
+  "en": "sluggish"
+ },
+ {
+  "id": "c-dtcbmw50-60",
+  "de": "kurzzeitig geklemmt",
+  "en": "jammed briefly"
+ },
+ {
+  "id": "c-dtcbmw50-61",
+  "de": "Drosselklappenwinkel zu Saugrohrdruck",
+  "en": "Throttle angle against intake manifold pressure"
+ },
+ {
+  "id": "c-dtcbmw50-62",
+  "de": "Luftmasse %1",
+  "en": "Air mass %1"
+ },
+ {
+  "id": "c-dtcbmw50-63",
+  "de": "Motorsteuergerät",
+  "en": "Engine control unit"
+ },
+ {
+  "id": "c-dtcbmw50-64",
+  "de": "Drosselklappenwinkel zu Saugrohrdruck %1",
+  "en": "Throttle angle against intake manifold pressure %1"
+ },
+ {
+  "id": "c-dtcbmw50-65",
+  "de": "Ansteuerung Injektor Zylinder %1, High-Seite",
+  "en": "Injector cylinder %1 control, high voltage side"
+ },
+ {
+  "id": "c-dtcbmw50-66",
+  "de": "Ansteuerung Injektor Zylinder %1, Low-Seite",
+  "en": "Injector cylinder %1 control, low voltage side"
+ },
+ {
+  "id": "c-dtcbmw50-67",
+  "de": "Ansteuerung Injektor Zylinder %1",
+  "en": "Injector cylinder %1 control"
+ },
+ {
+  "id": "c-dtcbmw50-68",
+  "de": "Gemisch-Feinregelung der Lambdasonde vor dem Katalysator",
+  "en": "Fine mixture control of the oxygen sensor before the catalyst"
+ },
+ {
+  "id": "c-dtcbmw50-69",
+  "de": "Abgas nach dem Katalysator zu mager",
+  "en": "exhaust gas after the catalyst too lean"
+ },
+ {
+  "id": "c-dtcbmw50-70",
+  "de": "Information Motorabstellzeit",
+  "en": "Engine off time information"
+ },
+ {
+  "id": "c-dtcbmw50-71",
+  "de": "zu lang im Vergleich zur Abkühlung des Kühlmittels",
+  "en": "too long compared with the coolant cooling"
+ },
+ {
+  "id": "c-dtcbmw50-72",
+  "de": "Adaption elektrisches Wastegate",
+  "en": "Electric wastegate adaptation"
+ },
+ {
+  "id": "c-dtcbmw50-73",
+  "de": "Kaltstart nicht gelernt",
+  "en": "cold start not learned"
+ },
+ {
+  "id": "c-dtcbmw50-74",
+  "de": "Startposition beim Anlernen nicht gefunden",
+  "en": "start position not found while learning"
+ },
+ {
+  "id": "c-dtcbmw50-75",
+  "de": "Ansteuerleitung elektrisches Wastegate %1",
+  "en": "Control line of the electric wastegate %1"
+ },
+ {
+  "id": "c-dtcbmw50-76",
+  "de": "Ansteuerleitung elektrisches Wastegate",
+  "en": "Control line of the electric wastegate"
+ },
+ {
+  "id": "c-dtcbmw50-77",
+  "de": "Umschaltventil der Wassereinspritzung",
+  "en": "Reversible flow valve of the water injection"
+ },
+ {
+  "id": "c-dtcbmw50-78",
+  "de": "kein Druckabbau",
+  "en": "no pressure reduction"
+ },
+ {
+  "id": "c-dtcbmw50-79",
+  "de": "Arbeitsdruck der Wassereinspritzung",
+  "en": "Water injection system working pressure"
+ },
+ {
+  "id": "c-dtcbmw50-80",
+  "de": "Gemisch zu mager, große Abweichung",
+  "en": "mixture too lean, large deviation"
+ },
+ {
+  "id": "c-dtcbmw50-81",
+  "de": "Lambdasonde vor dem Katalysator",
+  "en": "Oxygen sensor before the catalyst"
+ },
+ {
+  "id": "c-dtcbmw50-82",
+  "de": "träge Reaktion",
+  "en": "slow response"
+ },
+ {
+  "id": "c-dtcbmw50-83",
+  "de": "Lambdasonde %1 vor dem Katalysator",
+  "en": "Oxygen sensor %1 before the catalyst"
+ },
+ {
+  "id": "c-dtcbmw50-84",
+  "de": "Heizung der Lambdasonde %1 nach dem Katalysator",
+  "en": "Heater of the oxygen sensor %1 after the catalyst"
+ },
+ {
+  "id": "c-dtcbmw50-85",
+  "de": "VANOS Auslass beim Kaltstart",
+  "en": "VANOS exhaust side at cold start"
+ },
+ {
+  "id": "c-dtcbmw50-86",
+  "de": "nicht verstellbar",
+  "en": "not adjustable"
+ },
+ {
+  "id": "c-dtcbmw50-87",
+  "de": "VANOS Einlass beim Kaltstart",
+  "en": "VANOS intake side at cold start"
+ },
+ {
+  "id": "c-dtcbmw50-88",
+  "de": "Versorgungsspannung Valvetronic %1",
+  "en": "Valvetronic supply voltage %1"
+ },
+ {
+  "id": "c-dtcbmw50-89",
+  "de": "Valvetronic-Exzenterwelle",
+  "en": "Valvetronic eccentric shaft"
+ },
+ {
+  "id": "c-dtcbmw50-90",
+  "de": "Steuerung untere aktive Luftklappe",
+  "en": "Lower active air flap control"
+ },
+ {
+  "id": "c-dtcbmw50-91",
+  "de": "Abweichung bei warmer Umgebung",
+  "en": "deviation when warm"
+ },
+ {
+  "id": "c-dtcbmw50-92",
+  "de": "Abweichung bei allen Temperaturen",
+  "en": "deviation at all temperatures"
+ },
+ {
+  "id": "c-dtcbmw50-93",
+  "de": "blockiert bei warmer Umgebung",
+  "en": "blocked when warm"
+ },
+ {
+  "id": "c-dtcbmw50-94",
+  "de": "Steuerung obere aktive Luftklappe",
+  "en": "Upper active air flap control"
+ },
+ {
+  "id": "c-dtcbmw50-95",
+  "de": "Regelabweichung",
+  "en": "control deviation"
+ },
+ {
+  "id": "c-dtcbmw50-96",
+  "de": "Treiber der oberen aktiven Luftklappensteuerung",
+  "en": "Upper active air flap control driver"
+ },
+ {
+  "id": "c-dtcbmw50-97",
+  "de": "Fehlfunktion",
+  "en": "malfunction"
+ },
+ {
+  "id": "c-dtcbmw50-98",
+  "de": "Positionsabweichung bei warmer Umgebung",
+  "en": "position deviation when warm"
+ },
+ {
+  "id": "c-dtcbmw50-99",
+  "de": "Untere aktive Luftklappe",
+  "en": "Lower active air flap"
+ },
+ {
+  "id": "c-dtcbmw50-100",
+  "de": "unterer Endanschlag nicht erkannt",
+  "en": "bottom end position not detected"
+ },
+ {
+  "id": "c-dtcbmw50-101",
+  "de": "oberer Endanschlag nicht erkannt",
+  "en": "top end position not detected"
+ },
+ {
+  "id": "c-dtcbmw50-102",
+  "de": "Zündwinkelverstellung im Leerlauf beim Kaltstart",
+  "en": "Ignition angle adjustment at cold start idle"
+ },
+ {
+  "id": "c-dtcbmw50-103",
+  "de": "Zündwinkel zu früh",
+  "en": "ignition angle early"
+ },
+ {
+  "id": "c-dtcbmw50-104",
+  "de": "Superklopfen, Einspritzung abgeschaltet",
+  "en": "Super knock, injection cut off"
+ },
+ {
+  "id": "c-dtcbmw50-105",
+  "de": "Kurbelwellensensor",
+  "en": "Crankshaft sensor"
+ },
+ {
+  "id": "c-dtcbmw50-106",
+  "de": "Synchronisation verloren",
+  "en": "loss of synchronism"
+ },
+ {
+  "id": "c-dtcbmw50-107",
+  "de": "Heizung der Kurbelgehäuseentlüftung",
+  "en": "Crankcase ventilation heater"
+ },
+ {
+  "id": "c-dtcbmw50-108",
+  "de": "Einbau Einlassnockenwelle",
+  "en": "Intake camshaft installation"
+ },
+ {
+  "id": "c-dtcbmw50-109",
+  "de": "fehlerhaft",
+  "en": "faulty"
+ },
+ {
+  "id": "c-dtcbmw50-110",
+  "de": "Einbau Auslassnockenwelle",
+  "en": "Exhaust camshaft installation"
+ },
+ {
+  "id": "c-dtcbmw50-111",
+  "de": "Tankentlüftungssystem",
+  "en": "Fuel tank ventilation system"
+ },
+ {
+  "id": "c-dtcbmw50-112",
+  "de": "kleines Leck größer als 0,5 mm",
+  "en": "small leak larger than 0.5 mm"
+ },
+ {
+  "id": "c-dtcbmw50-113",
+  "de": "Rückschlagventil Kraftstofftank",
+  "en": "Fuel tank non return valve"
+ },
+ {
+  "id": "c-dtcbmw50-114",
+  "de": "Plausibilität Tankfüllstand",
+  "en": "Fuel level plausibility"
+ },
+ {
+  "id": "c-dtcbmw50-115",
+  "de": "Verbrauch und Füllstandsänderung passen nicht zusammen",
+  "en": "consumption and level change do not match"
+ },
+ {
+  "id": "c-dtcbmw50-116",
+  "de": "Magnetventil des Tankleckdiagnosemoduls",
+  "en": "Solenoid valve of the tank leak detection module"
+ },
+ {
+  "id": "c-dtcbmw50-117",
+  "de": "eingeschränkter Betrieb",
+  "en": "limited operation"
+ },
+ {
+  "id": "c-dtcbmw50-118",
+  "de": "Betriebsart unplausibel",
+  "en": "operating mode implausible"
+ },
+ {
+  "id": "c-dtcbmw50-119",
+  "de": "Schlechtwegerkennung: Raddrehzahlsignal",
+  "en": "Rough road detection: wheel speed signal"
+ },
+ {
+  "id": "c-dtcbmw50-120",
+  "de": "Geschwindigkeitssignal, Mindestwert unter Last",
+  "en": "Vehicle speed signal, minimum under load"
+ },
+ {
+  "id": "c-dtcbmw50-121",
+  "de": "Geschwindigkeitssignal, Mindestwert im Schubbetrieb",
+  "en": "Vehicle speed signal, minimum in overrun"
+ },
+ {
+  "id": "c-dtcbmw50-122",
+  "de": "Fahrgeschwindigkeitssignal",
+  "en": "Road speed signal"
+ },
+ {
+  "id": "c-dtcbmw50-123",
+  "de": "Raddrehzahlsignal vorne rechts",
+  "en": "Front right wheel speed signal"
+ },
+ {
+  "id": "c-dtcbmw50-124",
+  "de": "Kühlmitteltemperatur des Abluftkatalysator-Sensors",
+  "en": "Coolant temperature of the exhaust air catalyst sensor"
+ },
+ {
+  "id": "c-dtcbmw50-125",
+  "de": "LIN-Kommunikation mit dem Abluftkatalysator-Sensor",
+  "en": "LIN communication with the exhaust air catalyst sensor"
+ },
+ {
+  "id": "c-dtcbmw50-126",
+  "de": "Motorabstellzeit-Zähler im Vergleich zum Kombiinstrument",
+  "en": "Engine off timer against the instrument cluster"
+ },
+ {
+  "id": "c-dtcbmw50-127",
+  "de": "Öldruckregelventil",
+  "en": "Engine oil pressure control valve"
+ },
+ {
+  "id": "c-dtcbmw50-128",
+  "de": "klemmt in voll bestromter Stellung",
+  "en": "stuck fully energized"
+ },
+ {
+  "id": "c-dtcbmw50-129",
+  "de": "Lesen des EEPROM im Motorsteuergerät",
+  "en": "Engine control unit EEPROM read"
+ },
+ {
+  "id": "c-dtcbmw50-130",
+  "de": "Codierung Motorsteuergerät: selbsterkannte Komponenten",
+  "en": "Engine control unit coding: self detection components"
+ },
+ {
+  "id": "c-dtcbmw50-131",
+  "de": "unplausibel",
+  "en": "implausible"
+ },
+ {
+  "id": "c-dtcbmw50-132",
+  "de": "Relais des Mengenregelventils",
+  "en": "Relay of the fuel quantity control valve"
+ },
+ {
+  "id": "c-dtcbmw50-133",
+  "de": "Warnung \"Motor zu heiß\" wurde angezeigt",
+  "en": "Warning engine too hot was shown"
+ },
+ {
+  "id": "c-dtcbmw50-134",
+  "de": "Warnung \"Motoröldruck\" wurde angezeigt",
+  "en": "Warning engine oil pressure was shown"
+ },
+ {
+  "id": "c-dtcbmw50-135",
+  "de": "Sicherheitsfunktion: Signal Drehzahlreduzierung",
+  "en": "Safety function: speed reduction signal"
+ },
+ {
+  "id": "c-dtcbmw50-136",
+  "de": "Schutzfunktion Ladeluftkühlmittelpumpe (Trockenlauf)",
+  "en": "Charge air cooling pump protection (dry running)"
+ },
+ {
+  "id": "c-dtcbmw50-137",
+  "de": "Ladeluftkühlsystem",
+  "en": "Charge air cooling system"
+ },
+ {
+  "id": "c-dtcbmw50-138",
+  "de": "Powermanagement: Überspannung",
+  "en": "Power management: overvoltage"
+ },
+ {
+  "id": "c-dtcbmw50-139",
+  "de": "erkannt",
+  "en": "detected"
+ },
+ {
+  "id": "c-dtcbmw50-140",
+  "de": "Powermanagement: Unterspannung",
+  "en": "Power management: undervoltage"
+ },
+ {
+  "id": "c-dtcbmw50-141",
+  "de": "Adaption Inkrementenrad Kurbelwelle",
+  "en": "Crankshaft increment wheel adaptation"
+ },
+ {
+  "id": "c-dtcbmw50-142",
+  "de": "Verbrennungsregelung: Ventilhub im Leerlauf",
+  "en": "Combustion control: valve lift at idle"
+ },
+ {
+  "id": "c-dtcbmw50-143",
+  "de": "Startsystem: EME",
+  "en": "Start system: EME"
+ },
+ {
+  "id": "c-dtcbmw50-144",
+  "de": "Information zum Tanktaster (von der TFE)",
+  "en": "Refuelling button information (from TFE)"
+ },
+ {
+  "id": "c-dtcbmw50-145",
+  "de": "blockiert bei allen Temperaturen",
+  "en": "blocked at all temperatures"
+ },
+ {
+  "id": "c-dtcbmw50-146",
+  "de": "Interner CAN zwischen SME und Zellüberwachung",
+  "en": "Internal CAN between the SME and the cell monitoring circuits"
+ },
+ {
+  "id": "c-dtcbmw50-147",
+  "de": "keine Kommunikation",
+  "en": "no communication"
+ },
+ {
+  "id": "c-dtcbmw50-148",
+  "de": "unter dem Schwellwert",
+  "en": "below the threshold"
+ },
+ {
+  "id": "c-dtcbmw50-149",
+  "de": "Interner CAN zwischen SME und Spannungs- und Stromsensor",
+  "en": "Internal CAN between the SME and the voltage and current sensor"
+ },
+ {
+  "id": "c-dtcbmw50-150",
+  "de": "Strom der Hochvoltbatterie",
+  "en": "High voltage battery current"
+ },
+ {
+  "id": "c-dtcbmw50-151",
+  "de": "Spannung im Hochvoltsystem",
+  "en": "High voltage system voltage"
+ },
+ {
+  "id": "c-dtcbmw50-152",
+  "de": "unplausibel, kein Ersatzwert",
+  "en": "implausible, no substitute value"
+ },
+ {
+  "id": "c-dtcbmw50-153",
+  "de": "unplausibel, Ersatzwert aktiv",
+  "en": "implausible, substitute value used"
+ },
+ {
+  "id": "c-dtcbmw50-154",
+  "de": "Überwachung des Isolationswiderstands",
+  "en": "Insulation resistance monitoring"
+ },
+ {
+  "id": "c-dtcbmw50-155",
+  "de": "wegen Fehler der Sicherheitsbox abgeschaltet",
+  "en": "switched off because of a safety box fault"
+ },
+ {
+  "id": "c-dtcbmw50-156",
+  "de": "Zellüberwachung der Hochvoltbatterie",
+  "en": "Cell monitoring circuit of the high voltage battery"
+ },
+ {
+  "id": "c-dtcbmw50-157",
+  "de": "Softwarestand nicht kompatibel",
+  "en": "software version not compatible"
+ },
+ {
+  "id": "c-dtcbmw50-158",
+  "de": "Zellblock-Elektronik der Hochvoltbatterie",
+  "en": "Cell block electronics of the high voltage battery"
+ },
+ {
+  "id": "c-dtcbmw50-159",
+  "de": "Zuordnung verloren",
+  "en": "assignment lost"
+ },
+ {
+  "id": "c-dtcbmw50-160",
+  "de": "blockiert, Zeitschwelle 1",
+  "en": "blocked, time threshold 1"
+ },
+ {
+  "id": "c-dtcbmw50-161",
+  "de": "Rotorlagesensor der E-Maschine",
+  "en": "Rotor position sensor of the electric machine"
+ },
+ {
+  "id": "c-dtcbmw50-162",
+  "de": "Abgleich nicht durchgeführt",
+  "en": "adjustment not performed"
+ },
+ {
+  "id": "c-dtcbmw50-163",
+  "de": "Motorlagesensor",
+  "en": "Motor position sensor"
+ },
+ {
+  "id": "c-dtcbmw50-164",
+  "de": "Messwerterfassung oder Verkippungswinkel fehlerhaft",
+  "en": "measurement or tilt angle faulty"
+ },
+ {
+  "id": "c-dtcbmw50-165",
+  "de": "Phasenversatz zwischen Sinus und Cosinus zu groß",
+  "en": "sine to cosine phase difference too high"
+ },
+ {
+  "id": "c-dtcbmw50-166",
+  "de": "Drehzahl über dem Schwellwert",
+  "en": "engine speed above the threshold"
+ },
+ {
+  "id": "c-dtcbmw50-167",
+  "de": "Amplitudenunterschied zu groß",
+  "en": "amplitude difference too high"
+ },
+ {
+  "id": "c-dtcbmw50-168",
+  "de": "Stromschutz des Transformators im DC/DC-Wandler",
+  "en": "DC/DC converter transformer current protection"
+ },
+ {
+  "id": "c-dtcbmw50-169",
+  "de": "Maximalstrom überschritten",
+  "en": "maximum current exceeded"
+ },
+ {
+  "id": "c-dtcbmw50-170",
+  "de": "Wechselrichter der E-Maschine",
+  "en": "Inverter of the electric machine"
+ },
+ {
+  "id": "c-dtcbmw50-171",
+  "de": "Spulen des Motorlagesensors",
+  "en": "Motor position sensor coils"
+ },
+ {
+  "id": "c-dtcbmw50-172",
+  "de": "Überwachung Längsdynamik Ebene 2: Momentengrenzen",
+  "en": "Longitudinal dynamics monitoring level 2: torque limits"
+ },
+ {
+  "id": "c-dtcbmw50-173",
+  "de": "Sammelfehler",
+  "en": "group fault"
+ },
+ {
+  "id": "c-dtcbmw50-174",
+  "de": "Überwachung Längsdynamik Ebene 2: Winkelsensor",
+  "en": "Longitudinal dynamics monitoring level 2: angle sensor"
+ },
+ {
+  "id": "c-dtcbmw50-175",
+  "de": "Powermanagement Hochvolt",
+  "en": "High voltage power management"
+ },
+ {
+  "id": "c-dtcbmw50-176",
+  "de": "Hochvoltsystem zum Schutz der Batterie abgeschaltet",
+  "en": "high voltage system switched off to protect the battery"
+ },
+ {
+  "id": "c-dtcbmw50-177",
+  "de": "Ladeziel",
+  "en": "Charging target"
+ },
+ {
+  "id": "c-dtcbmw50-178",
+  "de": "nicht erreichbar, Ladeleistung zu gering",
+  "en": "not reachable, charger power too low"
+ },
+ {
+  "id": "c-dtcbmw50-179",
+  "de": "erwartete Antwort unplausibel",
+  "en": "expected response implausible"
+ },
+ {
+  "id": "c-dtcbmw50-180",
+  "de": "Sicherheitsüberwachung Parksperre",
+  "en": "Parking lock safety monitoring"
+ },
+ {
+  "id": "c-dtcbmw50-181",
+  "de": "Fehler in Ebene 1 oder 2",
+  "en": "level 1 or 2 fault"
+ },
+ {
+  "id": "c-dtcbmw50-182",
+  "de": "Kühlsystem der Hochvoltbatterie",
+  "en": "Cooling system of the high voltage battery"
+ },
+ {
+  "id": "c-dtcbmw50-183",
+  "de": "Kühlmittelverlust erkannt",
+  "en": "coolant loss detected"
+ },
+ {
+  "id": "c-dtcbmw50-184",
+  "de": "Kühlsystem der Leistungselektronik",
+  "en": "Cooling system of the power electronics"
+ },
+ {
+  "id": "c-dtcbmw50-185",
+  "de": "Kühlmittelpumpe des Niedertemperaturkreislaufs",
+  "en": "Coolant pump of the low temperature circuit"
+ },
+ {
+  "id": "c-dtcbmw50-186",
+  "de": "Elektrischer Zuheizer der Hochvoltbatterie",
+  "en": "Electric auxiliary heater of the high voltage battery"
+ },
+ {
+  "id": "c-dtcbmw50-187",
+  "de": "Unterspannung oder interner Kommunikationsfehler",
+  "en": "undervoltage or internal communication fault"
+ },
+ {
+  "id": "c-dtcbmw50-188",
+  "de": "Fahrpedalsensoren 1 und 2",
+  "en": "Accelerator pedal sensors 1 and 2"
+ },
+ {
+  "id": "c-dtcbmw50-189",
+  "de": "Kühlmittelstandsensor im Ausgleichsbehälter",
+  "en": "Coolant level sensor of the expansion tank"
+ },
+ {
+  "id": "c-dtcbmw50-190",
+  "de": "Kühlmittelstand niedrig oder Fehler im Sensorstromkreis",
+  "en": "coolant level low or sensor circuit fault"
+ },
+ {
+  "id": "c-dtcbmw50-191",
+  "de": "Reset des BDC durch Watchdog",
+  "en": "BDC reset by watchdog"
+ },
+ {
+  "id": "c-dtcbmw50-192",
+  "de": "Nullmengenadaption Injektor Zylinder %1",
+  "en": "Zero quantity adaptation injector cylinder %1"
+ },
+ {
+  "id": "c-dtcbmw50-193",
+  "de": "Korrektur der Ansteuerdauer zu groß",
+  "en": "actuation duration correction too high"
+ },
+ {
+  "id": "c-dtcbmw50-194",
+  "de": "Differenzdrucksensor Partikelfilter",
+  "en": "Particulate filter differential pressure sensor"
+ },
+ {
+  "id": "c-dtcbmw50-195",
+  "de": "Signal der Lambdasonde nach dem Katalysator",
+  "en": "Oxygen sensor signal after the catalyst"
+ },
+ {
+  "id": "c-dtcbmw50-196",
+  "de": "gemessene Luftmasse zu hoch",
+  "en": "measured air mass too high"
+ },
+ {
+  "id": "c-dtcbmw50-197",
+  "de": "Temperaturmessung des Partikelsensors",
+  "en": "Temperature measurement of the particulate sensor"
+ },
+ {
+  "id": "c-dtcbmw50-198",
+  "de": "Shiftlock-Magnet des Wählhebels",
+  "en": "Shift lock solenoid of the selector lever"
+ },
+ {
+  "id": "c-dtcbmw50-199",
+  "de": "in P nicht gesperrt",
+  "en": "not locked out in P"
+ },
+ {
+  "id": "c-dtcbmw50-200",
+  "de": "Raddrehzahl vom DSC im Vergleich zu den Getriebedrehzahlen",
+  "en": "Wheel speed from the DSC against transmission speeds"
+ },
+ {
+  "id": "c-dtcbmw50-201",
+  "de": "unzulässige Abweichung",
+  "en": "deviation not permitted"
+ },
+ {
+  "id": "c-dtcbmw50-202",
+  "de": "Von der DME angeforderte Zwangshochschaltung wegen thermischem Motorschutz",
+  "en": "Forced upshift requested by the DME because of engine thermal protection"
+ },
+ {
+  "id": "c-dtcbmw50-203",
+  "de": "Watchdog Frontlichtmodul links",
+  "en": "Left front light module watchdog"
+ },
+ {
+  "id": "c-dtcbmw50-204",
+  "de": "hat einen Reset ausgelöst",
+  "en": "triggered a reset"
+ },
+ {
+  "id": "c-dtcbmw50-205",
+  "de": "Controller Frontlichtmodul links",
+  "en": "Left front light module controller"
+ },
+ {
+  "id": "c-dtcbmw50-206",
+  "de": "lässt sich nicht abschalten",
+  "en": "cannot be switched off"
+ },
+ {
+  "id": "c-dtcbmw50-207",
+  "de": "Watchdog Frontlichtmodul rechts",
+  "en": "Right front light module watchdog"
+ },
+ {
+  "id": "c-dtcbmw50-208",
+  "de": "Sollmoment des Verteilergetriebes",
+  "en": "Set torque of the transfer case"
+ },
+ {
+  "id": "c-dtcbmw50-209",
+  "de": "außerhalb der Kennlinie",
+  "en": "outside the characteristic curve"
+ },
+ {
+  "id": "c-dtcbmw50-210",
+  "de": "Controller Frontlichtmodul rechts",
+  "en": "Right front light module controller"
+ },
+ {
+  "id": "c-dtcbmw50-211",
+  "de": "Fehlerbild der Gangüberwachung im Getriebe",
+  "en": "Transmission gear monitoring fault pattern"
+ },
+ {
+  "id": "c-dtcbmw50-212",
+  "de": "Überwachung der E-Maschinen-Drehzahl für die Ölversorgung",
+  "en": "Monitoring of the electric machine speed for the oil supply"
+ },
+ {
+  "id": "c-dtcbmw50-213",
+  "de": "Schnittstelle der Geschwindigkeitsregelung zum DSC",
+  "en": "Cruise control interface to the DSC"
+ },
+ {
+  "id": "c-dtcbmw50-214",
+  "de": "Radpositionserkennung der Reifendruckkontrolle",
+  "en": "Tire pressure control wheel position detection"
+ },
+ {
+  "id": "c-dtcbmw50-215",
+  "de": "Kalibrierung nicht möglich",
+  "en": "calibration not possible"
+ },
+ {
+  "id": "c-dtcbmw50-216",
+  "de": "Reifendrucksensor vorne links",
+  "en": "Tire pressure sensor front left"
+ },
+ {
+  "id": "c-dtcbmw50-217",
+  "de": "kein Empfang",
+  "en": "no reception"
+ },
+ {
+  "id": "c-dtcbmw50-218",
+  "de": "Reifendrucksensor vorne rechts",
+  "en": "Tire pressure sensor front right"
+ },
+ {
+  "id": "c-dtcbmw50-219",
+  "de": "Reifendrucksensor hinten links",
+  "en": "Tire pressure sensor rear left"
+ },
+ {
+  "id": "c-dtcbmw50-220",
+  "de": "Reifendrucksensor hinten rechts",
+  "en": "Tire pressure sensor rear right"
+ },
+ {
+  "id": "c-dtcbmw50-221",
+  "de": "Integrierte Bremse: interner Hardwarefehler (ASIC-System)",
+  "en": "Integrated brake: internal hardware fault (ASIC system)"
+ },
+ {
+  "id": "c-dtcbmw50-222",
+  "de": "Integrierte Bremse: interner Hardwarefehler",
+  "en": "Integrated brake: internal hardware fault"
+ },
+ {
+  "id": "c-dtcbmw50-223",
+  "de": "Kurzschluss in der Spannungsversorgung",
+  "en": "supply voltage shorted"
+ },
+ {
+  "id": "c-dtcbmw50-224",
+  "de": "Initialisierung EPS",
+  "en": "EPS initialisation"
+ },
+ {
+  "id": "c-dtcbmw50-225",
+  "de": "Abgleich erforderlich",
+  "en": "adjustment required"
+ },
+ {
+  "id": "c-dtcbmw50-226",
+  "de": "Flash-Speicher des Steuergeräts der integrierten Bremse",
+  "en": "Integrated brake control unit flash memory"
+ },
+ {
+  "id": "c-dtcbmw50-227",
+  "de": "Schnittstelle der elektrischen Lenkung zum Motorsteuergerät",
+  "en": "Engine control unit interface of the electric power steering"
+ },
+ {
+  "id": "c-dtcbmw50-228",
+  "de": "Peripherie- oder Funktionsfehler",
+  "en": "peripheral or functional fault"
+ },
+ {
+  "id": "c-dtcbmw50-229",
+  "de": "Druck im Bremssystem",
+  "en": "Brake system pressure"
+ },
+ {
+  "id": "c-dtcbmw50-230",
+  "de": "unplausibel hoch",
+  "en": "implausibly too high"
+ },
+ {
+  "id": "c-dtcbmw50-231",
+  "de": "Reifendrucksensor, Position unbekannt",
+  "en": "Tire pressure sensor, position unknown"
+ },
+ {
+  "id": "c-dtcbmw50-232",
+  "de": "Reifendruckkontrolle",
+  "en": "Tire pressure monitor"
+ },
+ {
+  "id": "c-dtcbmw50-233",
+  "de": "falsche Variante",
+  "en": "wrong variant"
+ },
+ {
+  "id": "c-dtcbmw50-234",
+  "de": "Signalspitze",
+  "en": "signal spike"
+ },
+ {
+  "id": "c-dtcbmw50-235",
+  "de": "Internes Statusmanagement des Überwachungsumfangs",
+  "en": "Internal status management of the monitoring range"
+ },
+ {
+  "id": "c-dtcbmw50-236",
+  "de": "Radarsensor hinten links",
+  "en": "Radar sensor rear left"
+ },
+ {
+  "id": "c-dtcbmw50-237",
+  "de": "dejustiert",
+  "en": "maladjusted"
+ },
+ {
+  "id": "c-dtcbmw50-238",
+  "de": "Radarsensor hinten rechts",
+  "en": "Radar sensor rear right"
+ },
+ {
+  "id": "c-dtcbmw50-239",
+  "de": "Querverkehrswarnung, Radar Seite links",
+  "en": "Crossing traffic warning, left side radar"
+ },
+ {
+  "id": "c-dtcbmw50-240",
+  "de": "blind (Sicht gestört)",
+  "en": "blinded"
+ },
+ {
+  "id": "c-dtcbmw50-241",
+  "de": "Querverkehrswarnung, Radar hinten links",
+  "en": "Crossing traffic warning, rear left radar"
+ },
+ {
+  "id": "c-dtcbmw50-242",
+  "de": "Querverkehrswarnung, Radar hinten rechts",
+  "en": "Crossing traffic warning, rear right radar"
+ },
+ {
+  "id": "c-dtcbmw50-243",
+  "de": "Querverkehrswarnung, Radar Seite rechts",
+  "en": "Crossing traffic warning, right side radar"
+ },
+ {
+  "id": "c-dtcbmw50-244",
+  "de": "ASIC im Steuergerät Parkmanöverassistent",
+  "en": "Parking manoeuvre assistant control unit ASIC"
+ },
+ {
+  "id": "c-dtcbmw50-245",
+  "de": "Steuergerät Frontradar mittlerer Reichweite",
+  "en": "Front mid range radar control unit"
+ },
+ {
+  "id": "c-dtcbmw50-246",
+  "de": "Versorgungsspannung der elektrischen Lenkung",
+  "en": "Supply voltage of the electric power steering"
+ },
+ {
+  "id": "c-dtcbmw50-247",
+  "de": "Lenkwinkel-Initialisierung der EPS",
+  "en": "Steering angle initialisation of the EPS"
+ },
+ {
+  "id": "c-dtcbmw50-248",
+  "de": "Multiturn-Wert verloren",
+  "en": "multi turn value lost"
+ },
+ {
+  "id": "c-dtcbmw50-249",
+  "de": "EEPROM im Steuergerät der elektrischen Lenkung",
+  "en": "Electric power steering control unit EEPROM"
+ },
+ {
+  "id": "c-dtcbmw50-250",
+  "de": "Reduzierte Lenkunterstützung der elektrischen Lenkung",
+  "en": "Electric power steering reduced assistance"
+ },
+ {
+  "id": "c-dtcbmw50-251",
+  "de": "ICM-Steuergerät",
+  "en": "ICM control unit"
+ },
+ {
+  "id": "c-dtcbmw50-252",
+  "de": "Ablauffehler",
+  "en": "procedure error"
+ },
+ {
+  "id": "c-dtcbmw50-253",
+  "de": "Radbeschleunigungssensor vorne links (Sensor %1)",
+  "en": "Wheel acceleration sensor front left (sensor %1)"
+ },
+ {
+  "id": "c-dtcbmw50-254",
+  "de": "über dem Schwellwert",
+  "en": "above the threshold"
+ },
+ {
+  "id": "c-dtcbmw50-255",
+  "de": "Radbeschleunigungssensor vorne rechts (Sensor %1)",
+  "en": "Wheel acceleration sensor front right (sensor %1)"
+ },
+ {
+  "id": "c-dtcbmw50-256",
+  "de": "Radbeschleunigungssensor hinten links (Sensor %1)",
+  "en": "Wheel acceleration sensor rear left (sensor %1)"
+ },
+ {
+  "id": "c-dtcbmw50-257",
+  "de": "Radbeschleunigungssensor hinten rechts (Sensor %1)",
+  "en": "Wheel acceleration sensor rear right (sensor %1)"
+ },
+ {
+  "id": "c-dtcbmw50-258",
+  "de": "Sicht des Frontradars",
+  "en": "Front radar visibility"
+ },
+ {
+  "id": "c-dtcbmw50-259",
+  "de": "behindert",
+  "en": "obstructed"
+ },
+ {
+  "id": "c-dtcbmw50-260",
+  "de": "Interne Kommunikation des Kamerasystems",
+  "en": "Camera system internal communication"
+ },
+ {
+  "id": "c-dtcbmw50-261",
+  "de": "Kamerasicht durch Witterung gestört",
+  "en": "Camera view disturbed by the weather"
+ },
+ {
+  "id": "c-dtcbmw50-262",
+  "de": "Kamerasteuergerät",
+  "en": "Camera control unit"
+ },
+ {
+  "id": "c-dtcbmw50-263",
+  "de": "Kamerasoftware",
+  "en": "Camera software"
+ },
+ {
+  "id": "c-dtcbmw50-264",
+  "de": "vorübergehender Fehler",
+  "en": "temporary fault"
+ },
+ {
+  "id": "c-dtcbmw50-265",
+  "de": "Bildverarbeitung der Kamera",
+  "en": "Camera image processing"
+ },
+ {
+  "id": "c-dtcbmw50-266",
+  "de": "Sichtfeld der Kamera",
+  "en": "Camera field of view"
+ },
+ {
+  "id": "c-dtcbmw50-267",
+  "de": "Kamera wegen Übertemperatur abgeschaltet",
+  "en": "Camera switched off because of over temperature"
+ },
+ {
+  "id": "c-dtcbmw50-268",
+  "de": "Kamerakalibrierung",
+  "en": "Camera calibration"
+ },
+ {
+  "id": "c-dtcbmw50-269",
+  "de": "fehlgeschlagen",
+  "en": "failed"
+ },
+ {
+  "id": "c-dtcbmw50-270",
+  "de": "dauerhafter Fehler",
+  "en": "permanent fault"
+ },
+ {
+  "id": "c-dtcbmw50-271",
+  "de": "LIN-Bus des Scheinwerfer-Treibermoduls links",
+  "en": "LIN bus of the left headlight driver module"
+ },
+ {
+  "id": "c-dtcbmw50-272",
+  "de": "Stellmotor Belüftungsklappe links",
+  "en": "Ventilation flap motor left"
+ },
+ {
+  "id": "c-dtcbmw50-273",
+  "de": "Stellmotor Schichtungsklappe links",
+  "en": "Stratification flap motor left"
+ },
+ {
+  "id": "c-dtcbmw50-274",
+  "de": "Stellmotor Schichtungsklappe rechts",
+  "en": "Stratification flap motor right"
+ },
+ {
+  "id": "c-dtcbmw50-275",
+  "de": "Temperatursensor %1 der Wärmepumpe nach dem Kompressor",
+  "en": "Temperature sensor %1 of the heat pump after the compressor"
+ },
+ {
+  "id": "c-dtcbmw50-276",
+  "de": "Schrittmotor Luftklappe",
+  "en": "Air flap stepper motor"
+ },
+ {
+  "id": "c-dtcbmw50-277",
+  "de": "unerwarteter Fehler im Fahrzyklus",
+  "en": "unexpected fault in the driving cycle"
+ },
+ {
+  "id": "c-dtcbmw50-278",
+  "de": "Belüftungstemperatursensor links",
+  "en": "Ventilation temperature sensor left"
+ },
+ {
+  "id": "c-dtcbmw50-279",
+  "de": "Mischluftklappe rechts",
+  "en": "Air mix flap right"
+ },
+ {
+  "id": "c-dtcbmw50-280",
+  "de": "Gebläseendstufe",
+  "en": "Blower output stage"
+ },
+ {
+  "id": "c-dtcbmw50-281",
+  "de": "Kurzschluss oder blockiert",
+  "en": "short circuit or blocked"
+ },
+ {
+  "id": "c-dtcbmw50-282",
+  "de": "Gebläseleistung durch Powermanagement reduziert",
+  "en": "Blower output reduced by power management"
+ },
+ {
+  "id": "c-dtcbmw50-283",
+  "de": "Emitter des Luftionisators",
+  "en": "Air ioniser emitter"
+ },
+ {
+  "id": "c-dtcbmw50-284",
+  "de": "nicht angeschlossen",
+  "en": "not connected"
+ },
+ {
+  "id": "c-dtcbmw50-285",
+  "de": "Elektrischer Zuheizer",
+  "en": "Electric auxiliary heater"
+ },
+ {
+  "id": "c-dtcbmw50-286",
+  "de": "12-Volt-Spannungssensor",
+  "en": "12 volt voltage sensor"
+ },
+ {
+  "id": "c-dtcbmw50-287",
+  "de": "Temperatursensor des elektrischen Hochvolt-Zuheizers",
+  "en": "Temperature sensor of the electric high voltage heater"
+ },
+ {
+  "id": "c-dtcbmw50-288",
+  "de": "Kühlmittel unterhalb des Betriebsbereichs",
+  "en": "coolant below operating range"
+ },
+ {
+  "id": "c-dtcbmw50-289",
+  "de": "Software des Klimasteuergeräts",
+  "en": "Climate control unit software"
+ },
+ {
+  "id": "c-dtcbmw50-290",
+  "de": "Laufzeitfehler",
+  "en": "run time error"
+ },
+ {
+  "id": "c-dtcbmw50-291",
+  "de": "Codierung des Steuergeräts",
+  "en": "Control unit coding"
+ },
+ {
+  "id": "c-dtcbmw50-292",
+  "de": "Heckscheiben-Waschpumpe",
+  "en": "Rear window washer pump"
+ },
+ {
+  "id": "c-dtcbmw50-293",
+  "de": "Fahrersitzverstellung eingeschränkt, Kalibrierung",
+  "en": "Driver seat adjustment limited, calibration"
+ },
+ {
+  "id": "c-dtcbmw50-294",
+  "de": "Sitzheizungsfunktionen",
+  "en": "Seat heating functions"
+ },
+ {
+  "id": "c-dtcbmw50-295",
+  "de": "Sitzverstellfunktionen",
+  "en": "Seat adjustment functions"
+ },
+ {
+  "id": "c-dtcbmw50-296",
+  "de": "eingeschränkt",
+  "en": "limited"
+ },
+ {
+  "id": "c-dtcbmw50-297",
+  "de": "Sitzfunktion wegen fehlender Kalibrierung abgeschaltet",
+  "en": "Seat function shut off because of missing calibration"
+ },
+ {
+  "id": "c-dtcbmw50-298",
+  "de": "Sitzverstellung hinten Beifahrerseite durch Motorstartbedingungen gesperrt",
+  "en": "Rear passenger side seat adjustment blocked by engine start conditions"
+ },
+ {
+  "id": "c-dtcbmw50-299",
+  "de": "Beifahrersitzverstellung durch Motorstartbedingungen gesperrt",
+  "en": "Passenger seat adjustment blocked by engine start conditions"
+ },
+ {
+  "id": "c-dtcbmw50-300",
+  "de": "Sitzverstellung hinten Fahrerseite durch Motorstartbedingungen gesperrt",
+  "en": "Rear driver side seat adjustment blocked by engine start conditions"
+ },
+ {
+  "id": "c-dtcbmw50-301",
+  "de": "Fahrersitzverstellung durch Motorstartbedingungen gesperrt",
+  "en": "Driver seat adjustment blocked by engine start conditions"
+ },
+ {
+  "id": "c-dtcbmw50-302",
+  "de": "Ultraschallsensor hinten Seite rechts",
+  "en": "Rear side right ultrasonic sensor"
+ },
+ {
+  "id": "c-dtcbmw50-303",
+  "de": "Softwarefehler",
+  "en": "software fault"
+ },
+ {
+  "id": "c-dtcbmw50-304",
+  "de": "Ultraschallsensor hinten außen rechts",
+  "en": "Rear outer right ultrasonic sensor"
+ },
+ {
+  "id": "c-dtcbmw50-305",
+  "de": "Ultraschallsensor hinten Mitte rechts",
+  "en": "Rear middle right ultrasonic sensor"
+ },
+ {
+  "id": "c-dtcbmw50-306",
+  "de": "Spannungsversorgung der hinteren Ultraschallsensoren",
+  "en": "Supply voltage of the rear ultrasonic sensors"
+ },
+ {
+  "id": "c-dtcbmw50-307",
+  "de": "Ultraschallsensor hinten Seite links",
+  "en": "Rear side left ultrasonic sensor"
+ },
+ {
+  "id": "c-dtcbmw50-308",
+  "de": "Ultraschallsensor hinten Mitte links",
+  "en": "Rear middle left ultrasonic sensor"
+ },
+ {
+  "id": "c-dtcbmw50-309",
+  "de": "Vordere Ultraschallsensoren",
+  "en": "Front ultrasonic sensors"
+ },
+ {
+  "id": "c-dtcbmw50-310",
+  "de": "Störgeräusche",
+  "en": "extraneous noise"
+ },
+ {
+  "id": "c-dtcbmw50-311",
+  "de": "Spannungsversorgung der vorderen Ultraschallsensoren",
+  "en": "Supply voltage of the front ultrasonic sensors"
+ },
+ {
+  "id": "c-dtcbmw50-312",
+  "de": "Spannungsversorgung der Ultraschallsensoren",
+  "en": "Supply voltage of the ultrasonic sensors"
+ },
+ {
+  "id": "c-dtcbmw50-313",
+  "de": "Ultraschallsensorik",
+  "en": "Ultrasonic sensor system"
+ },
+ {
+  "id": "c-dtcbmw50-314",
+  "de": "Blindheit erkannt",
+  "en": "blindness detected"
+ },
+ {
+  "id": "c-dtcbmw50-315",
+  "de": "Ultraschallsensor hinten außen links",
+  "en": "Rear outer left ultrasonic sensor"
+ },
+ {
+  "id": "c-dtcbmw50-316",
+  "de": "Ultraschallsensor hinten Mitte links",
+  "en": "Rear centre left ultrasonic sensor"
+ },
+ {
+  "id": "c-dtcbmw50-317",
+  "de": "Ultraschallsensor hinten Mitte rechts",
+  "en": "Rear centre right ultrasonic sensor"
+ },
+ {
+  "id": "c-dtcbmw50-318",
+  "de": "Ultraschallsensor vorne außen links",
+  "en": "Front outer left ultrasonic sensor"
+ },
+ {
+  "id": "c-dtcbmw50-319",
+  "de": "Ultraschallsensor vorne Mitte links",
+  "en": "Front centre left ultrasonic sensor"
+ },
+ {
+  "id": "c-dtcbmw50-320",
+  "de": "Ultraschallsensor vorne Mitte rechts",
+  "en": "Front centre right ultrasonic sensor"
+ },
+ {
+  "id": "c-dtcbmw50-321",
+  "de": "Ultraschallsensor vorne außen rechts",
+  "en": "Front outer right ultrasonic sensor"
+ },
+ {
+  "id": "c-dtcbmw50-322",
+  "de": "Stromverteiler hinten: Status Relais 30F1",
+  "en": "Rear junction box: relay 30F1 status"
+ },
+ {
+  "id": "c-dtcbmw50-323",
+  "de": "Widerspruch",
+  "en": "contradiction"
+ },
+ {
+  "id": "c-dtcbmw50-324",
+  "de": "Kupplungsschalter gegenüber CAN-Signal",
+  "en": "Clutch switch against the CAN signal"
+ },
+ {
+  "id": "c-dtcbmw50-325",
+  "de": "Motor startet bei Betätigung des Anlassers nicht",
+  "en": "Engine does not start when the starter is operated"
+ },
+ {
+  "id": "c-dtcbmw50-326",
+  "de": "Kontaktschalter Motorhaube",
+  "en": "Engine compartment lid contact switch"
+ },
+ {
+  "id": "c-dtcbmw50-327",
+  "de": "Leitungsfehler oder defekt",
+  "en": "line fault or faulty"
+ },
+ {
+  "id": "c-dtcbmw50-328",
+  "de": "Fernlicht links",
+  "en": "High beam headlight left"
+ },
+ {
+  "id": "c-dtcbmw50-329",
+  "de": "Blinker vorne (Seite nicht angegeben)",
+  "en": "Front turn indicator (side not stated)"
+ },
+ {
+  "id": "c-dtcbmw50-330",
+  "de": "Lichtausgänge: zulässige Anzahl Kurzschlusszyklen",
+  "en": "Light outputs: permitted short circuit cycles"
+ },
+ {
+  "id": "c-dtcbmw50-331",
+  "de": "Adaptives Kurvenlicht",
+  "en": "Adaptive headlight"
+ },
+ {
+  "id": "c-dtcbmw50-332",
+  "de": "Tagfahr- oder Standlicht links (Lichtmodul)",
+  "en": "Daytime running or side light left (light module)"
+ },
+ {
+  "id": "c-dtcbmw50-333",
+  "de": "Scheinwerfer-Treibermodul rechts: adaptives Kurvenlicht",
+  "en": "Right headlight driver module: adaptive headlight"
+ },
+ {
+  "id": "c-dtcbmw50-334",
+  "de": "Scheinwerfer-Treibermodul links: adaptives Kurvenlicht",
+  "en": "Left headlight driver module: adaptive headlight"
+ },
+ {
+  "id": "c-dtcbmw50-335",
+  "de": "Tagfahr- oder Standlicht rechts (Lichtmodul)",
+  "en": "Daytime running or side light right (light module)"
+ },
+ {
+  "id": "c-dtcbmw50-336",
+  "de": "LIN-Slave der Niveauregulierung",
+  "en": "Self levelling suspension LIN slave"
+ },
+ {
+  "id": "c-dtcbmw50-337",
+  "de": "Heizung oder Abblendfunktion Außenspiegel links",
+  "en": "Left exterior mirror heating or electrochrome"
+ },
+ {
+  "id": "c-dtcbmw50-338",
+  "de": "Funkschlüssel-Empfänger vorne",
+  "en": "Front remote key receiver"
+ },
+ {
+  "id": "c-dtcbmw50-339",
+  "de": "Programmierung fehlerhaft",
+  "en": "programming defective"
+ },
+ {
+  "id": "c-dtcbmw50-340",
+  "de": "Funkschlüssel-Empfänger hinten",
+  "en": "Rear remote key receiver"
+ },
+ {
+  "id": "c-dtcbmw50-341",
+  "de": "Funkschlüssel-Empfänger vorne links",
+  "en": "Front left remote key receiver"
+ },
+ {
+  "id": "c-dtcbmw50-342",
+  "de": "Funkschlüssel-Empfänger vorne rechts",
+  "en": "Front right remote key receiver"
+ },
+ {
+  "id": "c-dtcbmw50-343",
+  "de": "Funkschlüssel-Empfänger hinten rechts",
+  "en": "Rear right remote key receiver"
+ },
+ {
+  "id": "c-dtcbmw50-344",
+  "de": "Funkschlüssel-Empfänger hinten links",
+  "en": "Rear left remote key receiver"
+ },
+ {
+  "id": "c-dtcbmw50-345",
+  "de": "Heizung oder Abblendfunktion Außenspiegel rechts",
+  "en": "Right exterior mirror heating or electrochrome"
+ },
+ {
+  "id": "c-dtcbmw50-346",
+  "de": "Versorgungsspannung Außenspiegel",
+  "en": "Exterior mirror supply voltage"
+ },
+ {
+  "id": "c-dtcbmw50-347",
+  "de": "Außenspiegel",
+  "en": "Exterior mirror"
+ },
+ {
+  "id": "c-dtcbmw50-348",
+  "de": "Steuerelektronik Sitzbelüftung Sitzfläche Fahrer (LIN)",
+  "en": "Driver seat cushion ventilation electronics (LIN)"
+ },
+ {
+  "id": "c-dtcbmw50-349",
+  "de": "Steuerelektronik Sitzbelüftung Sitzfläche Beifahrer (LIN)",
+  "en": "Passenger seat cushion ventilation electronics (LIN)"
+ },
+ {
+  "id": "c-dtcbmw50-350",
+  "de": "Schrittmotoren der Luftklappen",
+  "en": "Air flap stepper motors"
+ },
+ {
+  "id": "c-dtcbmw50-351",
+  "de": "Leitung der Hupe",
+  "en": "Horn wiring"
+ },
+ {
+  "id": "c-dtcbmw50-352",
+  "de": "LED-Hauptlichtmodul links: Status Abblendlicht",
+  "en": "Left LED main light module: low beam status"
+ },
+ {
+  "id": "c-dtcbmw50-353",
+  "de": "LED-Hauptlichtmodul rechts: Status Abblendlicht",
+  "en": "Right LED main light module: low beam status"
+ },
+ {
+  "id": "c-dtcbmw50-354",
+  "de": "Software des Heckelektronikmoduls",
+  "en": "Rear electronics module software"
+ },
+ {
+  "id": "c-dtcbmw50-355",
+  "de": "Bremslicht links",
+  "en": "Left brake light"
+ },
+ {
+  "id": "c-dtcbmw50-356",
+  "de": "Bremslicht rechts",
+  "en": "Right brake light"
+ },
+ {
+  "id": "c-dtcbmw50-357",
+  "de": "Blinker hinten links",
+  "en": "Rear left turn indicator"
+ },
+ {
+  "id": "c-dtcbmw50-358",
+  "de": "Blinker hinten rechts",
+  "en": "Rear right turn indicator"
+ },
+ {
+  "id": "c-dtcbmw50-359",
+  "de": "Ambientelicht-Layering (LIN-Slave %1)",
+  "en": "Ambient light layering (LIN slave %1)"
+ },
+ {
+  "id": "c-dtcbmw50-360",
+  "de": "falscher Versionsstand",
+  "en": "version incorrect"
+ },
+ {
+  "id": "c-dtcbmw50-361",
+  "de": "unterbrochen, um eine zu hohe Menge zu prüfen",
+  "en": "interrupted to check a quantity that is too high"
+ },
+ {
+  "id": "c-dtcbmw50-362",
+  "de": "Codierdaten des Equalizers für Active Sound Design",
+  "en": "Coding data of the active sound design equalizer"
+ },
+ {
+  "id": "c-dtcbmw50-363",
+  "de": "Schaltschütz DC-Laden, Pluspol",
+  "en": "DC charging contactor, positive terminal"
+ },
+ {
+  "id": "c-dtcbmw50-364",
+  "de": "Abblendlicht",
+  "en": "Low beam headlight"
+ },
+ {
+  "id": "c-dtcbmw50-365",
+  "de": "Fernlicht",
+  "en": "High beam headlight"
+ },
+ {
+  "id": "c-dtcbmw50-366",
+  "de": "Tagfahr-, Stand- und Parklicht, linkes Modul",
+  "en": "Daytime, side and parking light, left module"
+ },
+ {
+  "id": "c-dtcbmw50-367",
+  "de": "Scheinwerfermodul links: Lüfter %1",
+  "en": "Left headlight module fan %1"
+ },
+ {
+  "id": "c-dtcbmw50-368",
+  "de": "LED-Scheinwerfer links: Lüfter %1",
+  "en": "Left LED headlight fan %1"
+ },
+ {
+  "id": "c-dtcbmw50-369",
+  "de": "Frontlichtmodul links",
+  "en": "Left front light module"
+ },
+ {
+  "id": "c-dtcbmw50-370",
+  "de": "Schrittmotortreiber Leuchtweitenregelung",
+  "en": "Headlight range control stepper motor driver"
+ },
+ {
+  "id": "c-dtcbmw50-371",
+  "de": "Schrittmotortreiber Kurvenlicht",
+  "en": "Adaptive headlight stepper motor driver"
+ },
+ {
+  "id": "c-dtcbmw50-372",
+  "de": "Frontlichtmodul links: Kurzschlussschalter für Selective Beam und Tagfahrlicht",
+  "en": "Left front light module: short-circuit switch for selective beam and daytime light"
+ },
+ {
+  "id": "c-dtcbmw50-373",
+  "de": "defekt oder nicht schaltbar",
+  "en": "faulty or cannot be switched"
+ },
+ {
+  "id": "c-dtcbmw50-374",
+  "de": "Kommunikation mit dem linken Frontlichtmodul",
+  "en": "Communication with the left front light module"
+ },
+ {
+  "id": "c-dtcbmw50-375",
+  "de": "Tagfahr-, Stand- und Parklicht, rechtes Modul",
+  "en": "Daytime, side and parking light, right module"
+ },
+ {
+  "id": "c-dtcbmw50-376",
+  "de": "Scheinwerfermodul rechts: Lüfter %1",
+  "en": "Right headlight module fan %1"
+ },
+ {
+  "id": "c-dtcbmw50-377",
+  "de": "LED-Scheinwerfer rechts: Lüfter %1",
+  "en": "Right LED headlight fan %1"
+ },
+ {
+  "id": "c-dtcbmw50-378",
+  "de": "Frontlichtmodul rechts",
+  "en": "Right front light module"
+ },
+ {
+  "id": "c-dtcbmw50-379",
+  "de": "Frontlichtmodul rechts: Kurzschlussschalter für Selective Beam und Tagfahrlicht",
+  "en": "Right front light module: short-circuit switch for selective beam and daytime light"
+ },
+ {
+  "id": "c-dtcbmw50-380",
+  "de": "Kommunikation mit dem rechten Frontlichtmodul",
+  "en": "Communication with the right front light module"
+ },
+ {
+  "id": "c-dtcbmw50-381",
+  "de": "Tanktaster",
+  "en": "Refuelling button"
+ },
+ {
+  "id": "c-dtcbmw50-382",
+  "de": "Einbauort Sitzpneumatikmodul vorne links",
+  "en": "Installation location of the seat pneumatics module front left"
+ },
+ {
+  "id": "c-dtcbmw50-383",
+  "de": "Einbauort Sitzpneumatikmodul vorne rechts",
+  "en": "Installation location of the seat pneumatics module front right"
+ },
+ {
+  "id": "c-dtcbmw50-384",
+  "de": "Versorgung LED-Treiber Heckleuchtenmodul",
+  "en": "Rear light module LED driver supply"
+ },
+ {
+  "id": "c-dtcbmw50-385",
+  "de": "Kurzschluss oder Überlast gegen Masse",
+  "en": "short circuit or overload to ground"
+ },
+ {
+  "id": "c-dtcbmw50-386",
+  "de": "LED-Treiber",
+  "en": "LED driver"
+ },
+ {
+  "id": "c-dtcbmw50-387",
+  "de": "Steuergerät Heckleuchtenmodul",
+  "en": "Rear light module control unit"
+ },
+ {
+  "id": "c-dtcbmw50-388",
+  "de": "interner Bauteilfehler",
+  "en": "internal component fault"
+ },
+ {
+  "id": "c-dtcbmw50-389",
+  "de": "Fahrerkamera",
+  "en": "Driver camera"
+ },
+ {
+  "id": "c-dtcbmw50-390",
+  "de": "kein Gesicht erkannt",
+  "en": "no face detected"
+ },
+ {
+  "id": "c-dtcbmw50-391",
+  "de": "Batterie des Funkschlüssels",
+  "en": "Remote key battery"
+ },
+ {
+  "id": "c-dtcbmw50-392",
+  "de": "Beifahrerairbag",
+  "en": "Passenger airbag"
+ },
+ {
+  "id": "c-dtcbmw50-393",
+  "de": "CAK Fahrerseite",
+  "en": "CAK, driver side"
+ },
+ {
+  "id": "c-dtcbmw50-394",
+  "de": "Leitungen gekoppelt",
+  "en": "line coupled"
+ },
+ {
+  "id": "c-dtcbmw50-395",
+  "de": "Sicherheits-Batterieklemme %1 oder Sicherheitsabschaltung der EME",
+  "en": "Safety battery terminal %1 or EME safety cutout"
+ },
+ {
+  "id": "c-dtcbmw50-396",
+  "de": "Türairbagsensor vorne links",
+  "en": "Door airbag sensor front left"
+ },
+ {
+  "id": "c-dtcbmw50-397",
+  "de": "Lehnensensor rechts, zweite Sitzreihe",
+  "en": "Backrest sensor right, second seat row"
+ },
+ {
+  "id": "c-dtcbmw50-398",
+  "de": "Airbagsteuergerät",
+  "en": "Airbag control unit"
+ },
+ {
+  "id": "c-dtcbmw50-399",
+  "de": "Kommunikation mit der Bluetooth-Hardware",
+  "en": "Communication with the Bluetooth hardware"
+ },
+ {
+  "id": "c-dtcbmw50-400",
+  "de": "GSM-Antenne",
+  "en": "GSM aerial"
+ },
+ {
+  "id": "c-dtcbmw50-401",
+  "de": "Notruf-Lautsprecher",
+  "en": "Emergency call loudspeaker"
+ },
+ {
+  "id": "c-dtcbmw50-402",
+  "de": "Automatischer Notruf",
+  "en": "Automatic emergency call"
+ },
+ {
+  "id": "c-dtcbmw50-403",
+  "de": "häufig ausgelöst",
+  "en": "triggered frequently"
+ },
+ {
+  "id": "c-dtcbmw50-404",
+  "de": "Notbatterie des Telematiksteuergeräts",
+  "en": "Emergency battery of the telematics control module"
+ },
+ {
+  "id": "c-dtcbmw50-405",
+  "de": "Steuergerät des Audio-Empfängers",
+  "en": "Audio receiver control unit"
+ },
+ {
+  "id": "c-dtcbmw50-406",
+  "de": "Reset",
+  "en": "reset"
+ },
+ {
+  "id": "c-dtcbmw50-407",
+  "de": "Außentemperatursensor am Kombiinstrument",
+  "en": "Instrument cluster outside temperature sensor"
+ },
+ {
+  "id": "c-dtcbmw50-408",
+  "de": "Hintergrundbeleuchtung Head-up-Display",
+  "en": "Head up display backlighting"
+ },
+ {
+  "id": "c-dtcbmw50-409",
+  "de": "Hintergrundbeleuchtung des zentralen Displays wegen Übertemperatur reduziert",
+  "en": "Central display backlight reduced because of over temperature"
+ },
+ {
+  "id": "c-dtcbmw50-410",
+  "de": "Reset der Headunit durch Watchdog",
+  "en": "Head unit reset by watchdog"
+ },
+ {
+  "id": "c-dtcbmw50-411",
+  "de": "Kommunikation zwischen Satellitenradio-Anwendung und -Modul",
+  "en": "Communication between the satellite radio application and module"
+ },
+ {
+  "id": "c-dtcbmw50-412",
+  "de": "nicht möglich",
+  "en": "not possible"
+ },
+ {
+  "id": "c-dtcbmw50-413",
+  "de": "Bluetooth- und WLAN-Funktion",
+  "en": "Bluetooth and Wi-Fi function"
+ },
+ {
+  "id": "c-dtcbmw50-414",
+  "de": "Satellitenradio-Funktion",
+  "en": "Satellite radio function"
+ },
+ {
+  "id": "c-dtcbmw50-415",
+  "de": "Kopierschutz der Headunit (HDCP)",
+  "en": "Head unit copy protection (HDCP)"
+ },
+ {
+  "id": "c-dtcbmw50-416",
+  "de": "Interner Kühlmitteltemperatursensor der CCU",
+  "en": "Internal coolant temperature sensor of the CCU"
+ },
+ {
+  "id": "c-dtcbmw50-417",
+  "de": "Steuergerät CCU (Software-Sammelfehler)",
+  "en": "CCU control unit (software group fault)"
+ },
+ {
+  "id": "c-dtcbmw50-418",
+  "de": "Temperatursensor Kühlmittelkreislauf der EGS-EME",
+  "en": "Coolant circuit temperature sensor of the EGS-EME"
+ },
+ {
+  "id": "c-dtcbmw50-419",
+  "de": "oberer Grenzwert überschritten",
+  "en": "upper threshold exceeded"
+ },
+ {
+  "id": "c-dtcbmw50-420",
+  "de": "Gradient unplausibel",
+  "en": "gradient implausible"
+ },
+ {
+  "id": "c-dtcbmw50-421",
+  "de": "Spannungssensor im Wechselrichter, 5 Volt Hochvolt-Hilfsnetz",
+  "en": "Inverter voltage sensor, 5 volt high voltage auxiliary"
+ },
+ {
+  "id": "c-dtcbmw50-422",
+  "de": "außerhalb des Bereichs oder Unterbrechung",
+  "en": "out of range or open"
+ },
+ {
+  "id": "c-dtcbmw50-423",
+  "de": "Interner synchroner serieller Datenbus",
+  "en": "Internal synchronous serial data bus"
+ },
+ {
+  "id": "c-dtcbmw50-424",
+  "de": "K-CAN2-Kommunikation",
+  "en": "K-CAN2 communication"
+ },
+ {
+  "id": "c-dtcbmw50-425",
+  "de": "Nachricht vom CAS",
+  "en": "Message from the CAS"
+ },
+ {
+  "id": "c-dtcbmw50-426",
+  "de": "Nachricht vom FEM",
+  "en": "Message from the FEM"
+ },
+ {
+  "id": "c-dtcbmw50-427",
+  "de": "Fahrgeschwindigkeitssignal vom ICM",
+  "en": "Driving speed signal from the ICM"
+ },
+ {
+  "id": "c-dtcbmw50-428",
+  "de": "Status Normierung Lehnenverriegelung Fahrersitz",
+  "en": "Driver seat backrest lock standardization status"
+ },
+ {
+  "id": "c-dtcbmw50-429",
+  "de": "erforderlich",
+  "en": "required"
+ },
+ {
+  "id": "c-dtcbmw50-430",
+  "de": "empfohlen",
+  "en": "recommended"
+ },
+ {
+  "id": "c-dtcbmw50-431",
+  "de": "Sitzmodul Fahrer (Lehnenverriegelung)",
+  "en": "Driver seat module (backrest lock)"
+ },
+ {
+  "id": "c-dtcbmw50-432",
+  "de": "Sitzmodul Beifahrer (Lehnenverriegelung)",
+  "en": "Passenger seat module (backrest lock)"
+ },
+ {
+  "id": "c-dtcbmw50-433",
+  "de": "Sitzmemory-Nachricht des Fahrersitzmoduls",
+  "en": "Seat memory message of the driver seat module"
+ },
+ {
+  "id": "c-dtcbmw50-434",
+  "de": "Nachricht der Rundumsichtkamera von PDC/REM",
+  "en": "Message of the all round camera from PDC/REM"
+ },
+ {
+  "id": "c-dtcbmw50-435",
+  "de": "Nachricht von PDC/REM",
+  "en": "Message from PDC/REM"
+ },
+ {
+  "id": "c-dtcbmw50-436",
+  "de": "Außentemperatursignal vom Kombiinstrument",
+  "en": "Outside temperature signal from the instrument cluster"
+ },
+ {
+  "id": "c-dtcbmw50-437",
+  "de": "Body3-CAN",
+  "en": "Body3 CAN"
+ },
+ {
+  "id": "c-dtcbmw50-438",
+  "de": "Steuergerät vom Bus abgeschaltet",
+  "en": "control unit switched off from the bus"
+ },
+ {
+  "id": "c-dtcbmw50-439",
+  "de": "Bedieneinheit Licht (LIN)",
+  "en": "Control unit light (LIN)"
+ },
+ {
+  "id": "c-dtcbmw50-440",
+  "de": "falsche Variante verbaut",
+  "en": "wrong variant installed"
+ },
+ {
+  "id": "c-dtcbmw50-441",
+  "de": "Nachricht vom JBE",
+  "en": "Message from the JBE"
+ },
+ {
+  "id": "c-dtcbmw50-442",
+  "de": "CAN-Nachricht Status Außenlicht hinten links",
+  "en": "CAN message with the rear left exterior light status"
+ },
+ {
+  "id": "c-dtcbmw50-443",
+  "de": "CAN-Nachricht Status Außenlicht hinten rechts",
+  "en": "CAN message with the rear right exterior light status"
+ },
+ {
+  "id": "c-dtcbmw50-444",
+  "de": "Nachricht vom Getriebesteuergerät",
+  "en": "Message from the transmission control unit"
+ },
+ {
+  "id": "c-dtcbmw50-445",
+  "de": "Statusnachricht des Getriebesteuergeräts",
+  "en": "Status message of the transmission control unit"
+ },
+ {
+  "id": "c-dtcbmw50-446",
+  "de": "Momentenanforderung des Getriebesteuergeräts",
+  "en": "Torque request message of the transmission control unit"
+ },
+ {
+  "id": "c-dtcbmw50-447",
+  "de": "Nachricht Anzeige Motordrehzahl vom Getriebesteuergerät",
+  "en": "Engine speed display message from the transmission control unit"
+ },
+ {
+  "id": "c-dtcbmw50-448",
+  "de": "Nachricht OBD-Diagnose Getriebe",
+  "en": "Gearbox OBD diagnosis message"
+ },
+ {
+  "id": "c-dtcbmw50-449",
+  "de": "Anforderung elektrische Leistung der EPS",
+  "en": "Electric power request message of the EPS"
+ },
+ {
+  "id": "c-dtcbmw50-450",
+  "de": "Kommunikation mit dem Getriebesteuergerät über A-CAN und FA-CAN",
+  "en": "Communication with the transmission control unit on the A-CAN and FA-CAN"
+ },
+ {
+  "id": "c-dtcbmw50-451",
+  "de": "Nachricht Anzeige Momentengradient des Getriebesteuergeräts",
+  "en": "Torque gradient display message of the transmission control unit"
+ },
+ {
+  "id": "c-dtcbmw50-452",
+  "de": "Zweite Momentenanforderung des Getriebesteuergeräts",
+  "en": "Second torque request message of the transmission control unit"
+ },
+ {
+  "id": "c-dtcbmw50-453",
+  "de": "Lenkmomentnachricht der EPS",
+  "en": "Steering torque message of the EPS"
+ },
+ {
+  "id": "c-dtcbmw50-454",
+  "de": "Nachricht OBD-Diagnose des SCR-Steuergeräts",
+  "en": "OBD diagnosis message of the SCR control unit"
+ },
+ {
+  "id": "c-dtcbmw50-455",
+  "de": "Füllstandsnachricht des SCR-Steuergeräts",
+  "en": "Fill level message of the SCR control unit"
+ },
+ {
+  "id": "c-dtcbmw50-456",
+  "de": "Statusnachricht des SCR-Steuergeräts",
+  "en": "Status message of the SCR control unit"
+ },
+ {
+  "id": "c-dtcbmw50-457",
+  "de": "Anforderungsnachricht für die Motor-Start-Stopp-Automatik",
+  "en": "Request message for the automatic engine start stop function"
+ },
+ {
+  "id": "c-dtcbmw50-458",
+  "de": "Nachricht zur Momentenverteilung Vorderachse/Hinterachse",
+  "en": "Message on the front to rear torque distribution"
+ },
+ {
+  "id": "c-dtcbmw50-459",
+  "de": "FlexRay-Nachricht zur Momentenverteilung Vorderachse/Hinterachse",
+  "en": "FlexRay message on the front to rear torque distribution"
+ },
+ {
+  "id": "c-dtcbmw50-460",
+  "de": "Nachricht vom integrierten Kraftstoffmodul (TFE)",
+  "en": "Message from the integrated fuel module (TFE)"
+ },
+ {
+  "id": "c-dtcbmw50-461",
+  "de": "FA-CAN-Nachricht Anhängerstatus",
+  "en": "FA-CAN message with the trailer state"
+ },
+ {
+  "id": "c-dtcbmw50-462",
+  "de": "EGS-Nachricht Momentenanforderung an der Kurbelwelle",
+  "en": "EGS message with the torque request to the crankshaft"
+ },
+ {
+  "id": "c-dtcbmw50-463",
+  "de": "EGS-Nachricht Anzeige Motordrehzahl",
+  "en": "EGS message with the engine speed display"
+ },
+ {
+  "id": "c-dtcbmw50-464",
+  "de": "EGS-Nachricht Getriebestatus",
+  "en": "EGS message with the transmission status"
+ },
+ {
+  "id": "c-dtcbmw50-465",
+  "de": "EGS-Nachricht OBD-Diagnose Getriebe",
+  "en": "EGS message with the gearbox OBD diagnosis"
+ },
+ {
+  "id": "c-dtcbmw50-466",
+  "de": "EGS-Nachricht Daten Antriebsstrang",
+  "en": "EGS message with the drivetrain data"
+ },
+ {
+  "id": "c-dtcbmw50-467",
+  "de": "EGS-Nachricht Momentenanforderung",
+  "en": "EGS message with the torque request"
+ },
+ {
+  "id": "c-dtcbmw50-468",
+  "de": "Spannungssignal Hochvoltspeicher von der SME",
+  "en": "High voltage storage voltage signal from the SME"
+ },
+ {
+  "id": "c-dtcbmw50-469",
+  "de": "PT-CAN2-Leitung",
+  "en": "PT-CAN2 line"
+ },
+ {
+  "id": "c-dtcbmw50-470",
+  "de": "DME-Nachricht OBD-Diagnose Motor",
+  "en": "DME message with the engine OBD diagnosis"
+ },
+ {
+  "id": "c-dtcbmw50-471",
+  "de": "DME-Sammelfehlernachricht %1",
+  "en": "DME group fault message %1"
+ },
+ {
+  "id": "c-dtcbmw50-472",
+  "de": "empfangen",
+  "en": "received"
+ },
+ {
+  "id": "c-dtcbmw50-473",
+  "de": "Motormomentsignal von der DME",
+  "en": "Engine torque signal from the DME"
+ },
+ {
+  "id": "c-dtcbmw50-474",
+  "de": "Motordrehzahlsignal von der DME",
+  "en": "Engine speed signal from the DME"
+ },
+ {
+  "id": "c-dtcbmw50-475",
+  "de": "Signal undefiniert",
+  "en": "signal undefined"
+ },
+ {
+  "id": "c-dtcbmw50-476",
+  "de": "Radgeschwindigkeitsnachricht vom DSC",
+  "en": "Wheel speed message from the DSC"
+ },
+ {
+  "id": "c-dtcbmw50-477",
+  "de": "Umgebungstemperatursignal vom Kombiinstrument",
+  "en": "Ambient temperature signal from the instrument panel"
+ },
+ {
+  "id": "c-dtcbmw50-478",
+  "de": "Statusnachricht der elektrischen Lenkung Vorderachse",
+  "en": "Steering status message of the front axle electric steering"
+ },
+ {
+  "id": "c-dtcbmw50-479",
+  "de": "Check-Control-Nachricht der Fahrdynamikanzeige",
+  "en": "Check control message of the driving dynamics display"
+ },
+ {
+  "id": "c-dtcbmw50-480",
+  "de": "Signal Anzahl Radsensorflanken vom DSC",
+  "en": "Wheel sensor edge count signal from the DSC"
+ },
+ {
+  "id": "c-dtcbmw50-481",
+  "de": "Radgeschwindigkeitssignal vom DSC",
+  "en": "Wheel speed signal from the DSC"
+ },
+ {
+  "id": "c-dtcbmw50-482",
+  "de": "Nachricht Fahrerlenkmoment",
+  "en": "Message with the driver steering torque"
+ },
+ {
+  "id": "c-dtcbmw50-483",
+  "de": "Nachricht Ist-Position der EPS",
+  "en": "Message with the actual EPS position"
+ },
+ {
+  "id": "c-dtcbmw50-484",
+  "de": "Nachricht Ist-Zahnstangenkraft",
+  "en": "Message with the actual steering rack force"
+ },
+ {
+  "id": "c-dtcbmw50-485",
+  "de": "Signal Lenkwinkel Vorderachse",
+  "en": "Front axle steering angle signal"
+ },
+ {
+  "id": "c-dtcbmw50-486",
+  "de": "Alive-Zähler fehlerhaft",
+  "en": "alive counter fault"
+ },
+ {
+  "id": "c-dtcbmw50-487",
+  "de": "Lenkmomentnachricht des Fahrer-Lenkstellers",
+  "en": "Steering torque message of the driver actuator"
+ },
+ {
+  "id": "c-dtcbmw50-488",
+  "de": "Nachricht Ist-Position der EPS",
+  "en": "Actual position message of the EPS"
+ },
+ {
+  "id": "c-dtcbmw50-489",
+  "de": "OBD-Diagnosestatusnachricht von ICM oder ACSM",
+  "en": "OBD diagnosis status message of the ICM or ACSM"
+ },
+ {
+  "id": "c-dtcbmw50-490",
+  "de": "OBD-Diagnosestatusnachricht vom LMV",
+  "en": "OBD diagnosis status message of the LMV"
+ },
+ {
+  "id": "c-dtcbmw50-491",
+  "de": "OBD-Diagnosestatusnachricht der EPS",
+  "en": "OBD diagnosis status message of the EPS"
+ },
+ {
+  "id": "c-dtcbmw50-492",
+  "de": "Statussignal Hydraulikfunktion vom DSC",
+  "en": "Hydraulic function status signal from the DSC"
+ },
+ {
+  "id": "c-dtcbmw50-493",
+  "de": "Nachricht von der EME",
+  "en": "Message from the EME"
+ },
+ {
+  "id": "c-dtcbmw50-494",
+  "de": "nicht aktuell",
+  "en": "not up to date"
+ },
+ {
+  "id": "c-dtcbmw50-495",
+  "de": "Kilometerstandsignal vom Kombiinstrument",
+  "en": "Odometer signal from the instrument cluster"
+ },
+ {
+  "id": "c-dtcbmw50-496",
+  "de": "K-CAN2-Leitung",
+  "en": "K-CAN2 line"
+ },
+ {
+  "id": "c-dtcbmw50-497",
+  "de": "LIN-Bus Master B",
+  "en": "LIN bus master B"
+ },
+ {
+  "id": "c-dtcbmw50-498",
+  "de": "LIN-Bus Master C",
+  "en": "LIN bus master C"
+ },
+ {
+  "id": "c-dtcbmw50-499",
+  "de": "Bedienschalterblock (LIN)",
+  "en": "Operating switch block (LIN)"
+ },
+ {
+  "id": "c-dtcbmw50-500",
+  "de": "Außenspiegel links (LIN)",
+  "en": "Left exterior mirror (LIN)"
+ },
+ {
+  "id": "c-dtcbmw50-501",
+  "de": "Außenspiegel rechts (LIN)",
+  "en": "Right exterior mirror (LIN)"
+ },
+ {
+  "id": "c-dtcbmw50-502",
+  "de": "Bedieneinheit Audio (LIN)",
+  "en": "Audio operating unit (LIN)"
+ },
+ {
+  "id": "c-dtcbmw50-503",
+  "de": "Nachricht von der Telematik-Box",
+  "en": "Message from the telematics control box"
+ },
+ {
+  "id": "c-dtcbmw50-504",
+  "de": "CAN-Nachricht Status funktionale Sicherheit",
+  "en": "CAN message on the functional safety status"
+ },
+ {
+  "id": "c-dtcbmw50-505",
+  "de": "Nachricht vom REM",
+  "en": "Message from the REM"
+ },
+ {
+  "id": "c-dtcbmw50-506",
+  "de": "Nachricht von der linken Frontlichtelektronik",
+  "en": "Message from the left front light electronics"
+ },
+ {
+  "id": "c-dtcbmw50-507",
+  "de": "Nachricht vom Sitzmodul Beifahrer",
+  "en": "Message from the passenger seat module"
+ },
+ {
+  "id": "c-dtcbmw50-508",
+  "de": "FlexRay-Nachricht Daten Antriebsstrang 2",
+  "en": "FlexRay message with drivetrain data 2"
+ },
+ {
+  "id": "c-dtcbmw50-509",
+  "de": "Statussignal Bedienung Außenlicht von FRM/FEM/BDC",
+  "en": "Exterior light operation status signal from FRM/FEM/BDC"
+ },
+ {
+  "id": "c-dtcbmw50-510",
+  "de": "Statussignal Zentralverriegelung und Klappen vom CAS",
+  "en": "Central locking and lid status signal from the CAS"
+ },
+ {
+  "id": "c-dtcbmw50-511",
+  "de": "Nachricht vom FEM-ZGM",
+  "en": "Message from the FEM-ZGM"
+ },
+ {
+  "id": "c-dtcbmw50-512",
+  "de": "K-CAN2-Kommunikation (Body-CAN2)",
+  "en": "K-CAN2 communication (body CAN2)"
+ },
+ {
+  "id": "c-dtcbmw50-513",
+  "de": "Statusnachricht Außenlicht von der Frontelektronik links",
+  "en": "Exterior light status message from the left front electronics"
+ },
+ {
+  "id": "c-dtcbmw50-514",
+  "de": "Heizung der dritten Sitzreihe (AC-LIN)",
+  "en": "Third seat row heating (AC-LIN)"
+ },
+ {
+  "id": "c-dtcbmw50-515",
+  "de": "Nachricht Antriebsstrangdaten von der DME",
+  "en": "Powertrain data message from the DME"
+ },
+ {
+  "id": "c-dtcbmw50-516",
+  "de": "Statusnachricht Kältemitteldruck",
+  "en": "Refrigerant pressure status message"
+ },
+ {
+  "id": "c-dtcbmw50-517",
+  "de": "Nachricht Kompressoransteuerung von der EME",
+  "en": "Compressor control message from the EME"
+ },
+ {
+  "id": "c-dtcbmw50-518",
+  "de": "Statusnachricht %1 Hochvoltbatterie von der SME",
+  "en": "High voltage battery status message %1 from the SME"
+ },
+ {
+  "id": "c-dtcbmw50-519",
+  "de": "Statusnachricht Ventil der Batteriekühlung von der EME",
+  "en": "Battery cooling valve status message from the EME"
+ },
+ {
+  "id": "c-dtcbmw50-520",
+  "de": "Nachricht OBD-Diagnose Motor",
+  "en": "Engine OBD diagnosis message"
+ },
+ {
+  "id": "c-dtcbmw50-521",
+  "de": "Nachricht OBD-Diagnose Elektroantrieb",
+  "en": "Electric drive OBD diagnosis message"
+ },
+ {
+  "id": "c-dtcbmw50-522",
+  "de": "Nachricht Leistungsfreigabe der EME für die Klimafunktionen",
+  "en": "Power release message of the EME for the climate functions"
+ },
+ {
+  "id": "c-dtcbmw50-523",
+  "de": "Statussignal Zentralverriegelung vom CAS",
+  "en": "Central locking status signal from the CAS"
+ },
+ {
+  "id": "c-dtcbmw50-524",
+  "de": "Nachricht des elektrischen Kältemittelverdichters (AC-LIN)",
+  "en": "Message of the electric compressor (AC-LIN)"
+ },
+ {
+  "id": "c-dtcbmw50-525",
+  "de": "Nachricht des elektrischen Zuheizers (AC-LIN)",
+  "en": "Message of the electric heater (AC-LIN)"
+ },
+ {
+  "id": "c-dtcbmw50-526",
+  "de": "Energiesparmodus aktiv",
+  "en": "Energy saving mode active"
+ },
+ {
+  "id": "c-dtcbmw50-527",
+  "de": "Fensterhebermotor Fahrertür, Hallsensor %1",
+  "en": "Driver window motor, Hall sensor %1"
+ },
+ {
+  "id": "c-dtcbmw50-528",
+  "de": "Fensterhebermotor Fahrertür",
+  "en": "Driver window motor"
+ },
+ {
+  "id": "c-dtcbmw50-529",
+  "de": "Fensterhebermotor Beifahrertür, Hallsensor %1",
+  "en": "Passenger window motor, Hall sensor %1"
+ },
+ {
+  "id": "c-dtcbmw50-530",
+  "de": "Fensterhebermotor Beifahrertür",
+  "en": "Passenger window motor"
+ },
+ {
+  "id": "c-dtcbmw50-531",
+  "de": "Batteriemanagement der Lithium-Ionen-Batterie",
+  "en": "Lithium-ion battery management"
+ },
+ {
+  "id": "c-dtcbmw50-532",
+  "de": "Überwachung der Masseverbindung der EME",
+  "en": "Ground connection monitoring of the EME"
+ },
+ {
+  "id": "c-dtcbmw50-533",
+  "de": "Schwelle 1 überschritten",
+  "en": "threshold 1 exceeded"
+ },
+ {
+  "id": "c-dtcbmw50-534",
+  "de": "Schwelle 2 überschritten",
+  "en": "threshold 2 exceeded"
+ },
+ {
+  "id": "c-dtcbmw50-535",
+  "de": "Türkontakt der gegenläufigen Tür links",
+  "en": "Left coach door contact"
+ },
+ {
+  "id": "c-dtcbmw50-536",
+  "de": "unplausibel gegenüber dem Vorraste-Sensor",
+  "en": "not plausible against the pre-latch sensor"
+ },
+ {
+  "id": "c-dtcbmw50-537",
+  "de": "Türkontakt der gegenläufigen Tür rechts",
+  "en": "Right coach door contact"
+ },
+ {
+  "id": "c-dtcbmw50-538",
+  "de": "Gemischfeinregelung",
+  "en": "Fine mixture control"
+ },
+ {
+  "id": "c-dtcbmw50-539",
+  "de": "Verbrennungsqualität zu gering",
+  "en": "combustion quality too low"
+ },
+ {
+  "id": "c-dtcbmw50-540",
+  "de": "Lambdasonde nach dem Katalysator, Systemprüfung",
+  "en": "Oxygen sensor after the catalyst, system check"
+ },
+ {
+  "id": "c-dtcbmw50-541",
+  "de": "Signal bleibt auf fett",
+  "en": "signal stuck rich"
+ },
+ {
+  "id": "c-dtcbmw50-542",
+  "de": "Signal bleibt auf mager",
+  "en": "signal stuck lean"
+ },
+ {
+  "id": "c-dtcbmw50-543",
+  "de": "Lambdasonde %1 nach dem Katalysator, Systemprüfung",
+  "en": "Oxygen sensor %1 after the catalyst, system check"
+ },
+ {
+  "id": "c-dtcbmw50-544",
+  "de": "zu langsam von mager nach fett",
+  "en": "too slow from lean to rich"
+ },
+ {
+  "id": "c-dtcbmw50-545",
+  "de": "zu langsam von fett nach mager im Schubbetrieb",
+  "en": "too slow from rich to lean in overrun"
+ },
+ {
+  "id": "c-dtcbmw50-546",
+  "de": "zu langsam von mager nach fett im Schubbetrieb",
+  "en": "too slow from lean to rich in overrun"
+ },
+ {
+  "id": "c-dtcbmw50-547",
+  "de": "Signal bleibt im Schubbetrieb auf mager",
+  "en": "signal stuck lean in overrun"
+ },
+ {
+  "id": "c-dtcbmw50-548",
+  "de": "Signal bleibt im Schubbetrieb auf fett",
+  "en": "signal stuck rich in overrun"
+ },
+ {
+  "id": "c-dtcbmw50-549",
+  "de": "Ansteuerung der Lambdasonde nach dem Katalysator",
+  "en": "Control of the oxygen sensor after the catalyst"
+ },
+ {
+  "id": "c-dtcbmw50-550",
+  "de": "Valvetronic-Endstufe",
+  "en": "Valvetronic output stage"
+ },
+ {
+  "id": "c-dtcbmw50-551",
+  "de": "Überlaststrom",
+  "en": "overload current"
+ },
+ {
+  "id": "c-dtcbmw50-552",
+  "de": "Wirkung von Katalysator %1",
+  "en": "Efficiency of catalyst %1"
+ },
+ {
+  "id": "c-dtcbmw50-553",
+  "de": "wegen Unterspannung abgeschaltet",
+  "en": "switched off because of undervoltage"
+ },
+ {
+  "id": "c-dtcbmw50-554",
+  "de": "Messung nötig",
+  "en": "measurement required"
+ },
+ {
+  "id": "c-dtcbmw50-555",
+  "de": "Ölstandssensor",
+  "en": "Oil level sensor"
+ },
+ {
+  "id": "c-dtcbmw50-556",
+  "de": "Sicherheitsfunktion Antrieb: relative Kraftstoffmasse",
+  "en": "Drive safety function: relative fuel mass"
+ },
+ {
+  "id": "c-dtcbmw50-557",
+  "de": "über der oberen Sicherheitsgrenze",
+  "en": "above the upper safety limit"
+ },
+ {
+  "id": "c-dtcbmw50-558",
+  "de": "Spannungs- und Stromsensor in der Sicherheitsbox der Hochvoltbatterie",
+  "en": "Voltage and current sensor in the safety box of the high voltage battery"
+ },
+ {
+  "id": "c-dtcbmw50-559",
+  "de": "unter der unteren Sicherheitsgrenze",
+  "en": "below the lower safety limit"
+ },
+ {
+  "id": "c-dtcbmw50-560",
+  "de": "eine oder mehrere Spannungen ungültig",
+  "en": "one or more voltages invalid"
+ },
+ {
+  "id": "c-dtcbmw50-561",
+  "de": "Spannungsmessung Zellblock, Überwachung %1",
+  "en": "Cell block voltage measurement, monitoring circuit %1"
+ },
+ {
+  "id": "c-dtcbmw50-562",
+  "de": "Hochvoltbatterie: mindestens eine Zelle ganz entladen",
+  "en": "High voltage battery: at least one cell fully discharged"
+ },
+ {
+  "id": "c-dtcbmw50-563",
+  "de": "Isolationswiderstand des Hochvoltsystems bei geschlossenen Schützen",
+  "en": "High voltage system insulation resistance, contactors closed"
+ },
+ {
+  "id": "c-dtcbmw50-564",
+  "de": "Vorladung der Hochvoltbatterie",
+  "en": "Precharging of the high voltage battery"
+ },
+ {
+  "id": "c-dtcbmw50-565",
+  "de": "Voraussetzung nicht erfüllt",
+  "en": "precondition not met"
+ },
+ {
+  "id": "c-dtcbmw50-566",
+  "de": "wegen Überhitzung vorübergehend gesperrt",
+  "en": "temporarily blocked because of overheating"
+ },
+ {
+  "id": "c-dtcbmw50-567",
+  "de": "nach zu vielen Fehlversuchen gesperrt",
+  "en": "blocked after too many failed attempts"
+ },
+ {
+  "id": "c-dtcbmw50-568",
+  "de": "Abschaltung vom Spannungs- und Stromsensor der Hochvoltbatterie angefordert",
+  "en": "Shutdown requested by the voltage and current sensor of the high voltage battery"
+ },
+ {
+  "id": "c-dtcbmw50-569",
+  "de": "Masseband des DC/DC-Wandlers",
+  "en": "Ground strap of the DC/DC converter"
+ },
+ {
+  "id": "c-dtcbmw50-570",
+  "de": "gealtert",
+  "en": "aged"
+ },
+ {
+  "id": "c-dtcbmw50-571",
+  "de": "Überwachung der Masseverbindung der EME, Sensorsignal",
+  "en": "Ground connection monitoring of the EME, sensor signal"
+ },
+ {
+  "id": "c-dtcbmw50-572",
+  "de": "Nockenwellensensor",
+  "en": "Camshaft sensor"
+ },
+ {
+  "id": "c-dtcbmw50-573",
+  "de": "Druckregelventil C im Getriebe",
+  "en": "Transmission pressure control valve C"
+ },
+ {
+  "id": "c-dtcbmw50-574",
+  "de": "Getriebeöl-Temperatursensor %1",
+  "en": "Transmission oil temperature sensor %1"
+ },
+ {
+  "id": "c-dtcbmw50-575",
+  "de": "Getriebeöl-Druckschalter %1",
+  "en": "Transmission oil pressure switch %1"
+ },
+ {
+  "id": "c-dtcbmw50-576",
+  "de": "Positionssensor Linearaktuator der integrierten Bremse",
+  "en": "Linear actuator position sensor of the integrated brake"
+ },
+ {
+  "id": "c-dtcbmw50-577",
+  "de": "Software der Nachtsichtkamera",
+  "en": "Night vision camera software"
+ },
+ {
+  "id": "c-dtcbmw50-578",
+  "de": "Kühlmittel-Temperatursensor des elektrischen Zuheizers",
+  "en": "Coolant temperature sensor of the electric auxiliary heater"
+ },
+ {
+  "id": "c-dtcbmw50-579",
+  "de": "über dem Messbereich",
+  "en": "above the measuring range"
+ },
+ {
+  "id": "c-dtcbmw50-580",
+  "de": "Aktiver Heckspoiler",
+  "en": "Active rear spoiler"
+ },
+ {
+  "id": "c-dtcbmw50-581",
+  "de": "Zeitüberschreitung beim Aus- oder Einfahren",
+  "en": "timeout while extending or retracting"
+ },
+ {
+  "id": "c-dtcbmw50-582",
+  "de": "OBD-Firewall",
+  "en": "OBD firewall"
+ },
+ {
+  "id": "c-dtcbmw50-583",
+  "de": "nicht eingerichtet",
+  "en": "not initialized"
+ },
+ {
+  "id": "c-dtcbmw50-584",
+  "de": "Sitzposition, Kalibrierung fehlt",
+  "en": "Seat position, calibration missing"
+ },
+ {
+  "id": "c-dtcbmw50-585",
+  "de": "nicht gesendet",
+  "en": "not sent"
+ },
+ {
+  "id": "c-dtcbmw50-586",
+  "de": "Lehnenneigung Fahrersitz",
+  "en": "Driver seat backrest angle adjustment"
+ },
+ {
+  "id": "c-dtcbmw50-587",
+  "de": "Kopfstützenhöhe Fahrersitz",
+  "en": "Driver seat head restraint height adjustment"
+ },
+ {
+  "id": "c-dtcbmw50-588",
+  "de": "Lehnenneigung Beifahrersitz",
+  "en": "Passenger seat backrest angle adjustment"
+ },
+ {
+  "id": "c-dtcbmw50-589",
+  "de": "Vorbeugende Verstellung Beifahrersitz",
+  "en": "Preventive passenger seat adjustment"
+ },
+ {
+  "id": "c-dtcbmw50-590",
+  "de": "nicht möglich, Kalibrierung fehlt",
+  "en": "not possible, calibration missing"
+ },
+ {
+  "id": "c-dtcbmw50-591",
+  "de": "Klemmenspannung der 48-Volt-Batterie",
+  "en": "48 volt battery terminal voltage"
+ },
+ {
+  "id": "c-dtcbmw50-592",
+  "de": "unter dem Messbereich",
+  "en": "below the measuring range"
+ },
+ {
+  "id": "c-dtcbmw50-593",
+  "de": "Trennelement der 48-Volt-Batterie",
+  "en": "Disconnect element of the 48 volt battery"
+ },
+ {
+  "id": "c-dtcbmw50-594",
+  "de": "48-Volt-Batterie: Modulspannung gegen Klemmenspannung",
+  "en": "48 volt battery: module voltage against terminal voltage"
+ },
+ {
+  "id": "c-dtcbmw50-595",
+  "de": "Türkontakt vorne Fahrerseite",
+  "en": "Door contact front driver side"
+ },
+ {
+  "id": "c-dtcbmw50-596",
+  "de": "Türkontakt vorne Beifahrerseite",
+  "en": "Door contact front passenger side"
+ },
+ {
+  "id": "c-dtcbmw50-597",
+  "de": "Türkontakt hinten Fahrerseite",
+  "en": "Door contact rear driver side"
+ },
+ {
+  "id": "c-dtcbmw50-598",
+  "de": "Türkontakt hinten Beifahrerseite",
+  "en": "Door contact rear passenger side"
+ },
+ {
+  "id": "c-dtcbmw50-599",
+  "de": "Spurwechselwarnung im Außenspiegel links (LIN)",
+  "en": "Lane change warning in the left exterior mirror (LIN)"
+ },
+ {
+  "id": "c-dtcbmw50-600",
+  "de": "Spurwechselwarnung im Außenspiegel rechts (LIN)",
+  "en": "Lane change warning in the right exterior mirror (LIN)"
+ },
+ {
+  "id": "c-dtcbmw50-601",
+  "de": "Scheibenwischer (LIN)",
+  "en": "Windshield wiper (LIN)"
+ },
+ {
+  "id": "c-dtcbmw50-602",
+  "de": "Codierung ungültig",
+  "en": "coding invalid"
+ },
+ {
+  "id": "c-dtcbmw50-603",
+  "de": "Bewegungssensor im Funkschlüssel",
+  "en": "Motion sensor of the remote key"
+ },
+ {
+  "id": "c-dtcbmw50-604",
+  "de": "Rückleuchte links",
+  "en": "Left rear light"
+ },
+ {
+  "id": "c-dtcbmw50-605",
+  "de": "Verriegelung Sitz links, zweite Reihe",
+  "en": "Lock of the left second row seat"
+ },
+ {
+  "id": "c-dtcbmw50-606",
+  "de": "Lehnensensor links, zweite Sitzreihe",
+  "en": "Backrest sensor left, second seat row"
+ },
+ {
+  "id": "c-dtcbmw50-607",
+  "de": "Systemzeit des Kombiinstruments",
+  "en": "Instrument cluster system time"
+ },
+ {
+  "id": "c-dtcbmw50-608",
+  "de": "Flash-Speicher des zentralen Displays",
+  "en": "Central display flash memory"
+ },
+ {
+  "id": "c-dtcbmw50-609",
+  "de": "Prüfsumme falsch",
+  "en": "checksum wrong"
+ },
+ {
+  "id": "c-dtcbmw50-610",
+  "de": "Elektrolüfter, Test des Abschaltpfads",
+  "en": "Electric fan, shutdown path test"
+ },
+ {
+  "id": "c-dtcbmw50-611",
+  "de": "Anforderung Drehzahl Hinterachse von der DSC",
+  "en": "Rear axle speed request message from the DSC"
+ },
+ {
+  "id": "c-dtcbmw50-612",
+  "de": "Anforderung Drehzahl Vorderachse von der DSC",
+  "en": "Front axle speed request message from the DSC"
+ },
+ {
+  "id": "c-dtcbmw50-613",
+  "de": "FlexRay-Nachricht zur Anforderung Drehzahl Hinterachse",
+  "en": "FlexRay message on the rear axle speed request"
+ },
+ {
+  "id": "c-dtcbmw50-614",
+  "de": "FlexRay-Nachricht zur Anforderung Drehzahl Vorderachse",
+  "en": "FlexRay message on the front axle speed request"
+ },
+ {
+  "id": "c-dtcbmw50-615",
+  "de": "Nachricht zum Kilometerstand",
+  "en": "Odometer message"
+ },
+ {
+  "id": "c-dtcbmw50-616",
+  "de": "FlexRay",
+  "en": "FlexRay"
+ },
+ {
+  "id": "c-dtcbmw50-617",
+  "de": "Odometriesignal von der DSC",
+  "en": "Odometry signal from the DSC"
+ },
+ {
+  "id": "c-dtcbmw50-618",
+  "de": "Signal Fahrzeugbewegung von der DSC",
+  "en": "Vehicle movement signal from the DSC"
+ },
+ {
+  "id": "c-dtcbmw50-619",
+  "de": "NFC-Leser vorne innen",
+  "en": "NFC reader front inside"
+ },
+ {
+  "id": "c-dtcbmw50-620",
+  "de": "unerwarteter Busteilnehmer",
+  "en": "unexpected bus user"
+ },
+ {
+  "id": "c-dtcbmw50-621",
+  "de": "Lenkwinkelsignal",
+  "en": "Steering angle signal"
+ },
+ {
+  "id": "c-dtcbmw50-622",
+  "de": "Ethernet-Verbindung des Kombiinstruments",
+  "en": "Ethernet connection of the instrument cluster"
+ },
+ {
+  "id": "c-dtcbmw50-623",
+  "de": "schlechte Signalqualität",
+  "en": "poor signal quality"
+ },
+ {
+  "id": "c-dtcbmw50-624",
+  "de": "Signal Fahrbahnneigung von der DSC",
+  "en": "Road gradient signal from the DSC"
+ }
+]

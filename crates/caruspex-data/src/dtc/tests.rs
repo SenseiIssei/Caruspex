@@ -615,8 +615,14 @@ fn porsche_and_jaguar_land_rover_have_their_own_codes() {
     // One bulletin only, and nothing is taken over from or given to VAG.
     assert!(lookup_dtc("P1767", "Porsche").single_source);
     assert!(!lookup_dtc("P1767", "Audi").known);
-    assert!(!lookup_dtc("C1198", "Porsche").known);
-    assert!(lookup_dtc("C1198", "Audi").known);
+    assert!(!lookup_dtc("B1042", "Porsche").known);
+    assert!(lookup_dtc("B1042", "Audi").known);
+    // Both have C1198, each with the meaning of its own bulletin.
+    assert_eq!(lookup_dtc("C1198", "Audi").text, "Low beam");
+    assert_eq!(
+        lookup_dtc("C1198", "Porsche").text,
+        "Low beam temperature sensor"
+    );
 }
 
 #[test]
@@ -1040,5 +1046,62 @@ fn corrected_meanings_of_all_brands() {
     ] {
         let info = lookup_dtc(code, brand);
         assert!(info.text.contains(note), "{brand} {code}: {}", info.text);
+    }
+}
+
+/// Codes of BMW, the Volkswagen group and Porsche that had no meaning before,
+/// one of each kind of wording, read in the bulletin the row names.
+#[test]
+fn new_codes_of_bmw_vag_and_porsche() {
+    let _lang = english();
+    for (code, brand, text) in [
+        (
+            "B1042",
+            "Audi",
+            "Seat belt buckle switch, driver side, second row",
+        ),
+        ("B18E3", "Audi", "Speaker channel 5"),
+        (
+            "B114E",
+            "Audi",
+            "Tiptronic downshift button on the steering wheel",
+        ),
+        (
+            "B1272",
+            "Audi",
+            "Connection between antenna amplifier 1 and antenna",
+        ),
+        ("U1406", "Audi", "Quiescent current too high"),
+        ("U14D9", "Volkswagen", "Gateway - message missing"),
+        ("C1198", "Porsche", "Low beam temperature sensor"),
+        (
+            "C129A",
+            "Porsche",
+            "Front power electronics initialisation failure",
+        ),
+        (
+            "U12B6",
+            "Porsche",
+            "Lost communication: All wheel drive control module",
+        ),
+    ] {
+        let info = lookup_dtc(code, brand);
+        assert!(info.known, "{brand} {code}");
+        assert!(info.text.starts_with(text), "{brand} {code}: {}", info.text);
+    }
+    for (number, text) in [
+        ("805981", "High beam headlight - defective"),
+        ("930A5B", "Door airbag sensor front left - open"),
+        (
+            "8031A8",
+            "Rear side right ultrasonic sensor - software fault",
+        ),
+        (
+            "035BC7",
+            "Left side panel rear light module on the body CAN",
+        ),
+    ] {
+        let info = lookup_dtc(number, "BMW");
+        assert!(info.text.starts_with(text), "BMW {number}: {}", info.text);
     }
 }
