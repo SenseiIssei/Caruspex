@@ -10,7 +10,7 @@ Geschrieben von `tools/coverage.py` aus den Dateien im Repo, nicht von Hand änd
 | Baureihen, die 2024 oder später gebaut werden | 753 |
 | Modelljahre (Baureihe mal Baujahr, bis 2027) | 19.196 |
 | OBDb: Autos mit Werten | 643 |
-| OBDb: Werte | 185.703 |
+| OBDb: Werte | 185.736 |
 
 ## Übersicht
 
@@ -237,7 +237,7 @@ Werte, bei denen sich die Quellen widersprechen oder keine Antwort eines echten 
 | Hyundai und Kia | Kona Electric und Niro EV ab der zweiten Generation: Reifen hinten links und rechts (7A0 22 C00B) | OVMS und evDash nennen nur die erste Generation. Test: an einem Reifen Luft ablassen. |
 | Hyundai und Kia | Avante, Elantra, i30, Kona, Santa Fe Hybrid, Ceed, Optima, Soul, Soul EV, XCeed: Reifen hinten links und rechts | dieselbe Anordnung wie bei Kona Electric und Niro EV vor der Berichtigung, keine zweite Quelle. |
 | Mazda | Tankinhalt 22 61B1 | OBDb nennt ihn je nach Auto in Litern oder Prozent. |
-| MG | ZS EV: Motordrehmoment 7E3 22 B401 | OVMS und OBDb rechnen Rohwert minus 32767 in Nm, ein anderes Projekt teilt dazu durch 10; die aufgezeichneten Antworten eines ZS EV reichen bis 850, was für /10 spricht. |
+| MG | ZS EV und MG5: Motordrehmoment 7E3 22 B401 | OVMS und OBDb rechnen Rohwert minus 32767 in Nm, ein anderes Projekt teilt dazu durch 10; eine aufgezeichnete Antwort eines ZS EV wären 2050 Nm, was für /10 spricht. Bis zu einem Test zeigt Caruspex den Wert nicht. |
 | MG | MG4 und MG5: Ladespannung 7E4 22 B010 | OBDb teilt durch 97, OVMS für diese Modelle durch 93 (4 Prozent Unterschied). Test: an einer Ladesäule mit bekannter Spannung. |
 | MG | MG-ZS und ZS EV: Ladestrom 7E4 22 B001 | OBDb rechnet Rohwert/5 minus 409,6, OVMS beim ZS EV Rohwert/10. |
 | MG | MG-ZS und MG3: 22 B048 "HV battery is charging?" | bei EHS und ZS EV ist B048 ein Zustand (dort entfernt), beim MG3 eine andere Zahl; was das Bit beim MG-ZS heißt, sagt keine Quelle. |
@@ -317,7 +317,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | Geely | 5 | 2009 bis heute |  | 100 % | 0 % | 0 % | 0 % | 0 % | 20 % | 0,1 |
 | Genesis | 8 | 2016 bis heute |  | 47 % | 0 % | 61 % | 100 % | 100 % | 50 % | 1,1 |
 | GMC | 23 | 1988 bis heute |  | 7 % | 0 % | 83 % | 100 % | 100 % | 39 % | 30,7 |
-| Great Wall | 5 | 2019 bis heute |  | 5 % | 0 % | 0 % | 0 % | 0 % | 50 % | 0,0 |
+| Great Wall | 5 | 2019 bis heute |  | 5 % | 0 % | 35 % | 0 % | 0 % | 50 % | 0,0 |
 | Holden | 4 | 2006 bis 2020 |  | 25 % | 0 % | 100 % | 100 % | 100 % | 50 % | 0,0 |
 | Honda | 71 | 1981 bis heute |  | 58 % | 0 % | 80 % | 100 % | 100 % | 47 % | 114,4 |
 | Hongqi | 4 | 2019 bis heute |  | 44 % | 0 % | 0 % | 0 % | 0 % | 50 % | 0,0 |
@@ -1460,8 +1460,8 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 
 | Baureihe | Baujahre | Baureihe aus der VIN | Maße | Motorcodes | OBDb-Werte | Steuergeräte | Herstellercodes | OBD-Buchse |
 |---|---|---|---|---|---|---|---|---|
-| Haval H6 III | ab 2020 |  | teils | nein | nein | nein | nein | teils |
-| Haval Jolion I | ab 2020 |  | nein | nein | nein | nein | nein | teils |
+| Haval H6 III | ab 2020 |  | teils | nein | teils | nein | nein | teils |
+| Haval Jolion I | ab 2020 |  | nein | nein | teils | nein | nein | teils |
 | WEY Coffee 01 I | ab 2021 |  | nein | nein | nein | nein | nein | teils |
 | Tank 300 I | ab 2020 |  | nein | nein | nein | nein | nein | teils |
 | Poer I | ab 2019 |  | nein | nein | nein | nein | nein | teils |
