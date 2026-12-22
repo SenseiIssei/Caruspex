@@ -36,7 +36,6 @@ Not possible, because iOS gives apps no access to them:
 - `.github/workflows/ios.yml` fails when one of these crates gets back into
   the app. It runs for changes to the Rust side only and is not a required
   check.
-
 - `app/src-tauri/gen/apple` is the Xcode project. Change `project.yml`, never
   the `.xcodeproj` by hand, and run `xcodegen generate` in that folder on a
   Mac afterwards.
@@ -49,6 +48,32 @@ Not possible, because iOS gives apps no access to them:
 - The questions for Bluetooth and the local network come in 18 languages from
   `caruspex-app_iOS/*.lproj/InfoPlist.strings`. `PrivacyInfo.xcprivacy` says
   that the app collects nothing.
+
+## TestFlight
+
+A version tag (`v1.2.3`) in this repository also sends the app to TestFlight.
+Two jobs in `.github/workflows/ios.yml` do that: `ios` builds the app without
+a signature and without any secret, `ios-testflight` signs the finished app and
+uploads it. It builds nothing itself, so only Apple's tools run next to the key.
+Without a key it says so and does nothing. Pull requests never reach it.
+
+It needs the GitHub environment `app-store` (repository settings, Environments),
+best limited to tags that match `v*`, with:
+
+| Name | Kind | Value |
+| --- | --- | --- |
+| `APPLE_API_KEY_ID` | secret | ID of a team key from App Store Connect, Users and Access, Integrations |
+| `APPLE_API_ISSUER` | secret | Issuer ID, above the list of keys |
+| `APPLE_API_KEY_P8` | secret | The whole text of the `.p8` file, Apple offers it once |
+| `APPLE_TEAM_ID` | variable | Ten characters, from the membership page of the developer account |
+
+- The key needs the role Admin: the signature is made with a certificate that
+  Apple creates and keeps, so none has to be stored here.
+- The first upload creates that certificate and a profile in the account.
+- The build number is made from the version like on Android, and Apple takes
+  every number only once. A second upload needs a new version.
+- What TestFlight has goes to nobody by itself: testers are added in App
+  Store Connect.
 
 ## Test sheet: iPhone and adapter in five minutes
 
