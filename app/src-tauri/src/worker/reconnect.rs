@@ -5,6 +5,7 @@ use std::sync::atomic::Ordering;
 use std::time::{Duration, Instant};
 
 use caruspex_i18n::l;
+use caruspex_link::elm327::PROTOCOL_ORDER_WITHOUT_CAN;
 use serde_json::json;
 
 use super::{Job, Worker};
@@ -21,7 +22,7 @@ const STEADY_AFTER: Duration = Duration::from_secs(60);
 /// The way back to an adapter that went away.
 pub(super) struct Reconnect {
     route: ConnectRoute,
-    protocol_order: String,
+    pub(super) protocol_order: String,
     /// How many tries were made.
     tries: usize,
 }
@@ -73,7 +74,13 @@ impl Worker {
         }
         Some(Reconnect {
             route,
-            protocol_order: self.protocol_order.clone(),
+            protocol_order: if self.never_over_can {
+                // Its VIN was read over the K-line. A quiet adapter must not
+                // lead to CAN on the way back.
+                PROTOCOL_ORDER_WITHOUT_CAN.to_string()
+            } else {
+                self.protocol_order.clone()
+            },
             tries: 0,
         })
     }

@@ -1,10 +1,13 @@
 // The optional car of the connection page: the catalog search, the year,
 // the note on how it is diagnosed and the way to the BMW page.
+import { CanCaution } from "../../components/CanCaution";
 import { Icon } from "../../components/Icon";
 import { Button, cx } from "../../components/ui";
 import { t, translator } from "../../i18n";
 import { ACCESS } from "../../lib/access";
-import type { Mode } from "./shared";
+import { useGarage } from "../../state/garage";
+import { useSettings } from "../../state/session";
+import { garageWithoutCan, type Mode } from "./shared";
 import type { VehicleChoice } from "./useVehicleChoice";
 
 const tr = translator("caruspex::ConnectPage");
@@ -27,7 +30,10 @@ export function VehiclePicker({ vehicle, mode, setMode }: { vehicle: VehicleChoi
     onVehicleKey,
     activateSuggestion,
     clearVehicle,
+    generation,
   } = vehicle;
+  const canFirst = useSettings().protocolOrder === "can";
+  const keptOffCan = useGarage((s) => garageWithoutCan(s.cars));
   return (
     <>
       <div className="connect-vehicle-title">
@@ -91,6 +97,15 @@ export function VehiclePicker({ vehicle, mode, setMode }: { vehicle: VehicleChoi
         </label>
       </div>
       <div className="hint">{profileNote}</div>
+      {generation ? null : keptOffCan ? (
+        <div className="hint">
+          {tr(
+            "In der Garage steht ein Toyota 4Runner von 2003 oder 2004, darum versucht Caruspex CAN nicht. Für ein anderes Auto bitte das Modell wählen.",
+          )}
+        </div>
+      ) : canFirst || mode === "can" ? (
+        <CanCaution />
+      ) : null}
       {bmwKline && mode !== "bmw" ? (
         <Button variant="ghost" icon="car" className="connect-bmw" onClick={() => setMode("bmw")}>
           {tbmw("Alle Steuergeräte über K+DCAN oder KKL")}

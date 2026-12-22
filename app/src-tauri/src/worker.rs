@@ -92,6 +92,8 @@ pub enum Job {
     OpenCan {
         spec: String,
     },
+    /// The chosen way leads over CAN, but the car must never be asked over it.
+    RefuseCan,
     ScanBle {
         milliseconds: i32,
     },
@@ -329,6 +331,8 @@ pub struct Worker {
     /// The VIN the car sent with the network search (ENET, DoIP), for a car
     /// that answers no OBD.
     network_vin: String,
+    /// The VIN belongs to a car that must never be asked over CAN.
+    never_over_can: bool,
     left_out: Vec<EcuDefinition>,
     custom_poll_keys: Vec<i32>,
     custom_turn: bool,
@@ -421,6 +425,7 @@ impl Worker {
             uds_bus: StnBus::HighSpeed,
             car_family: None,
             network_vin: String::new(),
+            never_over_can: false,
             left_out: Vec::new(),
             custom_poll_keys: Vec::new(),
             custom_turn: false,
@@ -733,6 +738,7 @@ impl Worker {
             Job::OpenDemo => self.open_demo(),
             Job::OpenEnet { host } => self.open_enet(&host),
             Job::OpenCan { spec } => self.open_can(&spec),
+            Job::RefuseCan => self.refuse_can(),
             Job::ScanBle { milliseconds } => self.scan_ble(milliseconds),
             Job::OpenBle {
                 id,
@@ -856,6 +862,8 @@ impl Worker {
     }
 }
 
+#[cfg(test)]
+mod no_can_tests;
 #[cfg(test)]
 mod reconnect_tests;
 #[cfg(test)]

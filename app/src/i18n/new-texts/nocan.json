@@ -1,0 +1,48 @@
+[
+ {
+  "context": "caruspex::ConnectPage",
+  "de": "Toyota 4Runner von 2003 oder 2004: bitte zuerst das Modell wählen. Schon ein Versuch über CAN kann seine Stabilitätskontrolle (VSC) verstellen.",
+  "en": "Toyota 4Runner of 2003 or 2004: please choose the model first. Even an attempt over CAN can upset its stability control (VSC).",
+  "tr": {
+   "es": "Toyota 4Runner de 2003 o 2004: elija primero el modelo. Incluso un intento por CAN puede desajustar su control de estabilidad (VSC).",
+   "fr": "Toyota 4Runner de 2003 ou 2004 : choisissez d'abord le modèle. Une simple tentative par CAN peut dérégler son contrôle de stabilité (VSC).",
+   "pt": "Toyota 4Runner de 2003 ou 2004: escolha primeiro o modelo. Até uma tentativa por CAN pode desajustar o controlo de estabilidade (VSC).",
+   "it": "Toyota 4Runner del 2003 o 2004: scegli prima il modello. Anche solo un tentativo via CAN può alterare il controllo di stabilità (VSC).",
+   "nl": "Toyota 4Runner uit 2003 of 2004: kies eerst het model. Zelfs een poging via CAN kan de stabiliteitsregeling (VSC) ontregelen.",
+   "pl": "Toyota 4Runner z 2003 lub 2004 roku: najpierw wybierz model. Już sama próba przez CAN może rozregulować układ stabilizacji (VSC).",
+   "cs": "Toyota 4Runner z roku 2003 nebo 2004: nejprve vyberte model. Už pouhý pokus přes CAN může rozladit stabilizační systém (VSC).",
+   "ru": "Toyota 4Runner 2003 или 2004 года: сначала выберите модель. Даже попытка связи по CAN может сбить калибровку системы стабилизации (VSC).",
+   "uk": "Toyota 4Runner 2003 або 2004 року: спочатку виберіть модель. Навіть спроба зв'язку через CAN може збити калібрування системи стабілізації (VSC).",
+   "tr": "2003 veya 2004 Toyota 4Runner: lütfen önce modeli seçin. CAN üzerinden tek bir deneme bile denge kontrolünün (VSC) ayarını bozabilir.",
+   "ar": "تويوتا 4Runner لعام 2003 أو 2004: يُرجى اختيار الطراز أولاً. حتى مجرد محاولة عبر CAN قد تُخلّ بضبط نظام التحكم بالثبات (VSC).",
+   "zh": "2003 或 2004 年的丰田 4Runner：请先选择车型。仅仅尝试通过 CAN 连接就可能使其稳定控制系统（VSC）失准。",
+   "ja": "2003年または2004年のトヨタ 4Runner：先に車種を選んでください。CAN での接続を試みるだけで、横滑り防止装置（VSC）の調整が狂うことがあります。",
+   "ko": "2003년 또는 2004년식 토요타 4Runner: 먼저 모델을 선택하세요. CAN으로 연결을 시도하기만 해도 차체 자세 제어 장치(VSC)의 보정이 틀어질 수 있습니다.",
+   "hi": "2003 या 2004 की Toyota 4Runner: कृपया पहले मॉडल चुनें। CAN से केवल एक कोशिश भी इसके स्थिरता नियंत्रण (VSC) को बिगाड़ सकती है।",
+   "id": "Toyota 4Runner tahun 2003 atau 2004: pilih modelnya dulu. Sekadar mencoba lewat CAN pun dapat mengacaukan kontrol stabilitasnya (VSC)."
+  }
+ },
+ {
+  "context": "caruspex::ConnectPage",
+  "de": "In der Garage steht ein Toyota 4Runner von 2003 oder 2004, darum versucht Caruspex CAN nicht. Für ein anderes Auto bitte das Modell wählen.",
+  "en": "There is a Toyota 4Runner of 2003 or 2004 in the garage, so Caruspex does not try CAN. For another car please choose the model.",
+  "tr": {
+   "es": "En el garaje hay un Toyota 4Runner de 2003 o 2004, por eso Caruspex no prueba CAN. Para otro coche, elija el modelo.",
+   "fr": "Le garage contient un Toyota 4Runner de 2003 ou 2004, Caruspex n'essaie donc pas le CAN. Pour une autre voiture, choisissez le modèle.",
+   "pt": "Na garagem há um Toyota 4Runner de 2003 ou 2004, por isso o Caruspex não tenta CAN. Para outro carro, escolha o modelo.",
+   "it": "Nel garage c'è un Toyota 4Runner del 2003 o 2004, quindi Caruspex non prova il CAN. Per un'altra auto scegli il modello.",
+   "nl": "In de garage staat een Toyota 4Runner uit 2003 of 2004, daarom probeert Caruspex CAN niet. Kies voor een andere auto het model.",
+   "pl": "W garażu jest Toyota 4Runner z 2003 lub 2004 roku, dlatego Caruspex nie próbuje CAN. Dla innego auta wybierz model.",
+   "cs": "V garáži je Toyota 4Runner z roku 2003 nebo 2004, proto Caruspex CAN nezkouší. Pro jiné auto vyberte model.",
+   "ru": "В гараже есть Toyota 4Runner 2003 или 2004 года, поэтому Caruspex не пробует CAN. Для другой машины выберите модель.",
+   "uk": "У гаражі є Toyota 4Runner 2003 або 2004 року, тому Caruspex не пробує CAN. Для іншого авто виберіть модель.",
+   "tr": "Garajda 2003 veya 2004 model bir Toyota 4Runner var, bu yüzden Caruspex CAN'ı denemiyor. Başka bir araç için lütfen modeli seçin.",
+   "ar": "يوجد في المرآب تويوتا 4Runner لعام 2003 أو 2004، لذلك لا يجرّب Caruspex ناقل CAN. لسيارة أخرى يُرجى اختيار الطراز.",
+   "zh": "车库中有一辆 2003 或 2004 年的丰田 4Runner，因此 Caruspex 不会尝试 CAN。如果是其他车辆，请选择车型。",
+   "ja": "ガレージに2003年または2004年のトヨタ 4Runner があるため、Caruspex は CAN を試しません。別の車の場合は車種を選んでください。",
+   "ko": "차고에 2003년 또는 2004년식 토요타 4Runner가 있어 Caruspex가 CAN을 시도하지 않습니다. 다른 차라면 모델을 선택하세요.",
+   "hi": "गैराज में 2003 या 2004 की Toyota 4Runner है, इसलिए Caruspex CAN नहीं आज़माता। दूसरी गाड़ी के लिए कृपया मॉडल चुनें।",
+   "id": "Di garasi ada Toyota 4Runner tahun 2003 atau 2004, jadi Caruspex tidak mencoba CAN. Untuk mobil lain, pilih modelnya."
+  }
+ }
+]

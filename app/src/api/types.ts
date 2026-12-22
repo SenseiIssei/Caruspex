@@ -857,6 +857,8 @@ export interface VehicleGenerationInfo {
   displayName: string;
   yearsText: string;
   protocolOrder: string;
+  // Up to this year the car must never be asked over CAN, 0 = no limit.
+  noCanUntil: number;
   note: string;
   usMarket: boolean;
 }

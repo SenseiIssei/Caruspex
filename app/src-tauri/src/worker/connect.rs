@@ -4,6 +4,7 @@
 // closing.
 use caruspex_advice::connect_help::LinkKind;
 use caruspex_i18n::l;
+use caruspex_link::elm327::order_leaves_out_can;
 #[cfg(not(target_os = "android"))]
 use caruspex_link::{SerialTransport, enumerate_ports};
 use caruspex_link::{StnBus, TcpTransport, Transport};
@@ -12,6 +13,7 @@ use caruspex_record::{
     ReplayPacing, ReplayTransport, active_recording, recording_summary, start_recording,
     stop_recording,
 };
+use caruspex_vehicles::catalog::never_over_can_text;
 use serde_json::json;
 
 #[cfg(not(target_os = "android"))]
@@ -81,6 +83,13 @@ impl Worker {
         transport: Box<dyn Transport>,
         protocol_order: &str,
     ) -> Result<(), String> {
+        // An order without CAN is a car that must never be asked over it.
+        let without_can = order_leaves_out_can(protocol_order);
+        self.elm.set_can_allowed(!without_can);
+        self.never_over_can &= self.coming_back;
+        if without_can && !self.coming_back {
+            self.log(never_over_can_text());
+        }
         if let Some(kbit) = self.truck_request {
             return self.try_connect_truck(transport, kbit);
         }
@@ -315,7 +324,8 @@ impl Worker {
                     }
                 }
             }
-            if searching && opened_here {
+            // The SLCAN probe leads to CAN, so not for a car kept off it.
+            if searching && opened_here && !order_leaves_out_can(protocol_order) {
                 // No ELM327 here; perhaps a CAN stick with the SLCAN protocol.
                 let opened = open_serial_port(&self.interrupt, candidate_device, 115200);
                 if self.stop_connecting() {
@@ -602,6 +612,13 @@ impl Worker {
         if ok {
             self.refresh_status_and_faults();
         }
+    }
+
+    /// A way that only leads over CAN, for a car that must never be asked
+    /// over it: nothing is opened.
+    pub(super) fn refuse_can(&mut self) {
+        self.begin_connect(LinkKind::Can);
+        self.connect_failed(never_over_can_text());
     }
 
     pub(super) fn open_can(&mut self, spec: &str) {

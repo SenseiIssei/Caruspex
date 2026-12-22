@@ -460,10 +460,19 @@ function diagnosisText(data: CatalogData, g: GenRecord, year: number): string {
   if (g[9] && y < g[9] && g[8] !== g[7]) {
     out += ` ${L("Ab etwa %d: ", "From about %d: ").replace("%d", String(g[9]))}${connectorName(g[8])}.`;
   }
+  if (y <= noCanUntil(g)) {
+    out += ` ${L(
+      "Toyota 4Runner, Modelljahre 2003 und 2004: Caruspex verbindet sich nur über die K-Leitung, nie über CAN. Laut der kalifornischen Behörde BAR kann schon ein Versuch über CAN die Stabilitätskontrolle (VSC) verstellen.",
+      "Toyota 4Runner, model years 2003 and 2004: Caruspex only connects over the K-line, never over CAN. According to the California Bureau of Automotive Repair (BAR), even an attempt over CAN can upset the calibration of the stability control (VSC).",
+    )}`;
+  }
   const note = L(g[13], g[14]);
   if (note) out += ` ${note}`;
   return out;
 }
+
+// no_can_until of the catalog: Toyota 4Runner of 2003 and 2004.
+const noCanUntil = (g: CatalogData["generations"][number]) => (g[0] === "Toyota" && g[1] === "4Runner" && g[2] === "N210" ? 2004 : 0);
 
 function info(data: CatalogData, id: number): VehicleGenerationInfo {
   const g = data.generations[id]!;
@@ -481,6 +490,7 @@ function info(data: CatalogData, id: number): VehicleGenerationInfo {
     displayName: displayName(g),
     yearsText: yearsText(g),
     protocolOrder: g[11],
+    noCanUntil: noCanUntil(g),
     note: g[13] || g[14] ? L(g[13], g[14]) : "",
     usMarket: g[17],
   };
@@ -957,7 +967,7 @@ export const knowledgeHandlers: PartialHandlers = {
       diagnosisText: diagnosisText(data, g, y),
       kklPossible: kklPossible(data, g, y),
       bmwKlinePossible: bmwKlinePossible(g, y),
-      protocolOrder: g[11],
+      protocolOrder: y <= noCanUntil(g) ? g[11].replace(/[6-9]/g, "") : g[11],
     };
   },
   decode_vin: async ({ vin }) => decodeVin(await loadCatalog(), vin),

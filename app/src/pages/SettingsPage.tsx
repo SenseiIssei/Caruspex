@@ -6,6 +6,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { call } from "../api";
 import type { AppSettings } from "../api";
 import { DEFAULT_SETTINGS } from "../api";
+import { CanCaution } from "../components/CanCaution";
 import { Modal } from "../components/Modal";
 import { Button, Card, Check, NumberInput, Page, PageHeader, Segmented, Select, TextInput } from "../components/ui";
 import { LANGUAGES, translator } from "../i18n";
@@ -285,6 +286,7 @@ export default function SettingsPage() {
         <Row label={tr("Reihenfolge der Protokolle")}>
           <Select value={pick(orderOptions, values.protocolOrder)} options={orderOptions} onChange={(v) => change({ protocolOrder: v })} />
         </Row>
+        {values.protocolOrder === "can" ? <CanCaution /> : null}
         <Row label={tr("Geduld mit dem Adapter")}>
           <SettingNumber
             value={values.timeoutPercent}

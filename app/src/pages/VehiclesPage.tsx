@@ -14,6 +14,7 @@ import { useAppEvent } from "../lib/hooks";
 import { emitApp } from "../lib/store";
 import { bodyStyleFor, identifyGeneration } from "../lib/vehicleIdentity";
 import { navigate } from "../shell/nav";
+import { startYear } from "./connect/shared";
 import { setProMode, useSession } from "../state/session";
 import "./VehiclesPage.css";
 
@@ -109,9 +110,10 @@ export default function VehiclesPage() {
       setCurrent(g);
       let y = wantedYear ?? 0;
       if (!y) {
-        // A newly picked generation starts at its last year; the year stays
+        // A newly picked generation starts at its last year (a car kept off
+        // CAN in its first years at the last of those); the year stays
         // when the same one is shown again.
-        y = changed ? (g.yearTo > 0 ? g.yearTo : new Date().getFullYear()) : yearRef.current;
+        y = changed ? startYear(g, g.yearTo > 0 ? g.yearTo : new Date().getFullYear()) : yearRef.current;
       }
       yearRef.current = y;
       setYear(y);

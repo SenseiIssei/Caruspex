@@ -64,6 +64,8 @@ pub struct Options {
     pub demo: bool,
     pub json: bool,
     pub fast_timing: bool,
+    /// The car must never be asked over CAN.
+    pub no_can: bool,
     pub uds_ids: String,
     /// `uds --did E54D,2540`: data identifiers to read (service 22).
     pub dids: String,
@@ -111,6 +113,7 @@ impl Options {
             demo: false,
             json: false,
             fast_timing: false,
+            no_can: false,
             uds_ids: String::new(),
             dids: String::new(),
             record_path: String::new(),
@@ -196,6 +199,7 @@ impl Options {
                     o.replay_path = argv[i].clone();
                 }
                 "--fast-timing" => o.fast_timing = true,
+                "--no-can" => o.no_can = true,
                 "--pack" if has_value => {
                     i += 1;
                     o.pack = argv[i].clone();

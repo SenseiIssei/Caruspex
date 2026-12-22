@@ -526,3 +526,80 @@ fn wrapping_the_transport_keeps_the_session() {
     elm.wrap_transport(|_| None);
     assert!(!elm.connected());
 }
+
+// --- A car that must never be asked over CAN ---------------------------------
+
+/// What would reach a CAN bus: the choice of a CAN protocol, automatic
+/// search, the user protocols of J1939 and TP 2.0, and listening.
+fn leads_to_can(command: &str) -> bool {
+    let chosen = command
+        .strip_prefix("ATSP")
+        .or_else(|| command.strip_prefix("ATTP"));
+    chosen.is_some_and(|p| !matches!(p, "1" | "2" | "3" | "4" | "5"))
+        || command.starts_with("STP")
+        || command.starts_with("ATMA")
+        || command.starts_with("22")
+}
+
+/// An ELM327 in a car that stays silent on every protocol.
+fn silent_car(sent: Log) -> impl Transport {
+    let rule = move |c: &str| {
+        sent.lock().unwrap().push(c.to_string());
+        Some(answer(&[match c {
+            "ATZ" => "ELM327 v1.5",
+            c if c.starts_with("AT") => "OK",
+            c if c.starts_with("ST") => "?",
+            _ => "UNABLE TO CONNECT",
+        }]))
+    };
+    InterceptTransport::new(Box::new(SettingsTransport::default()), rule)
+}
+
+#[test]
+fn a_car_kept_off_can_is_only_asked_on_the_k_line_and_j1850() {
+    let _english = language(Language::English);
+    for order in ["54312678", "67891543", "6543789", "6", ""] {
+        let sent = Log::default();
+        let mut elm = Elm327::new();
+        elm.set_can_allowed(false);
+        assert!(
+            elm.connect(Box::new(silent_car(sent.clone())), order)
+                .is_err()
+        );
+        let sent = sent.lock().unwrap();
+        let bad: Vec<_> = sent.iter().filter(|c| leads_to_can(c)).collect();
+        assert!(bad.is_empty(), "{order}: {bad:?}");
+        assert!(!elm.is_can());
+    }
+}
+
+#[test]
+fn an_adapter_that_picks_the_protocol_itself_is_not_used_for_it() {
+    let _english = language(Language::English);
+    let sent = Log::default();
+    let mut elm = Elm327::new();
+    elm.set_can_allowed(false);
+    let error = elm
+        .connect(Box::new(agv4000b(true, sent.clone())), "54312")
+        .unwrap_err();
+    assert!(error.contains("searches the protocol by itself"), "{error}");
+    // The first request would start its search.
+    assert!(!sent.lock().unwrap().iter().any(|c| c == "0100"));
+    // The next car may use CAN again.
+    elm.set_can_allowed(true);
+    elm.connect(Box::new(agv4000b(true, Log::default())), "54312678")
+        .expect("connects");
+    assert!(elm.is_can());
+}
+
+#[test]
+fn j1939_is_refused_for_it_before_anything_is_sent() {
+    let sent = Log::default();
+    let mut elm = Elm327::new();
+    elm.set_can_allowed(false);
+    assert!(
+        elm.connect_j1939(Box::new(silent_car(sent.clone())), &[250, 500])
+            .is_err()
+    );
+    assert!(sent.lock().unwrap().is_empty());
+}

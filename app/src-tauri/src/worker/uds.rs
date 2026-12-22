@@ -11,6 +11,7 @@ use caruspex_link::StnBus;
 use caruspex_protocols::{
     Uds, UdsEcu, bmw_survey, find_present_ecus, scan_ecus, scan_ecus_after_survey,
 };
+use caruspex_vehicles::catalog::vin_never_over_can;
 use caruspex_vehicles::vin::decode_vin;
 use serde_json::json;
 
@@ -66,6 +67,7 @@ impl Worker {
         }
         if !vin.trim().is_empty() {
             self.car_family = Some(brand_family(&decode_vin(&vin, 0).brand));
+            self.never_over_can |= vin_never_over_can(&vin);
         }
         vin
     }
