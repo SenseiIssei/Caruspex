@@ -674,7 +674,7 @@ const isDigit = (c: string | undefined) => !!c && c >= "0" && c <= "9";
 
 function decodeVin(data: CatalogData, input: string, currentYearArg = 0): VinInfo {
   const info: VinInfo = {
-    valid: false, vin: "", wmi: "", manufacturer: "", brand: "", brandCandidates: [], country: "", region: "",
+    valid: false, vin: "", wmi: "", manufacturer: "", brand: "", brandCandidates: [], codeBrand: "", country: "", region: "",
     northAmerica: false, modelYears: [], modelYear: 0, modelYearCertain: false, yearCode: "", checkDigitApplies: false,
     checkDigitOk: false, checkDigit: "", expectedCheckDigit: "", plant: "", serial: "", modelCode: "", problems: [], notes: [],
   };
@@ -960,7 +960,16 @@ export const knowledgeHandlers: PartialHandlers = {
       protocolOrder: g[11],
     };
   },
-  decode_vin: async ({ vin }) => decodeVin(await loadCatalog(), vin),
+  decode_vin: async ({ vin }) => {
+    const info = decodeVin(await loadCatalog(), vin);
+    // brand_for_codes in crates/caruspex-data/src/dtc/mod.rs.
+    const family = (families: FamilyRecord[], brand: string) =>
+      families.find((f) => f[3].split("|").includes(fold(brand).replace(/[^a-z0-9]/g, "")))?.[0];
+    const families = await loadFamilies();
+    const own = new Set(info.brandCandidates.map((b) => family(families, b)));
+    info.codeBrand = info.brand || (own.size === 1 && !own.has(undefined) ? info.brandCandidates[0]! : "");
+    return info;
+  },
   match_vin: async ({ vin }) => {
     const data = await loadCatalog();
     return matchVin(data, decodeVin(data, vin));

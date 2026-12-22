@@ -132,6 +132,19 @@ fn brand_families_are_found_from_plain_brand_names() {
     assert!(brand_family("Tesla").is_empty());
     assert!(brand_family("").is_empty());
     assert_eq!(brand_family_label("HYUNDAI"), "Hyundai/Kia");
+    // Several brands behind one maker code (VF1, ZFB).
+    let brands = |list: &[&str]| list.iter().map(|b| b.to_string()).collect::<Vec<_>>();
+    assert_eq!(
+        brand_for_codes("", &brands(&["Renault", "Dacia", "Alpine"])),
+        "Renault"
+    );
+    assert_eq!(
+        brand_for_codes("Dacia", &brands(&["Renault", "Dacia"])),
+        "Dacia"
+    );
+    assert_eq!(brand_for_codes("", &brands(&["Fiat", "Ram"])), "");
+    assert_eq!(brand_for_codes("", &brands(&["Rover", "Austin"])), "");
+    assert_eq!(brand_for_codes("", &[]), "");
     assert!(brand_families().len() >= 15);
 }
 

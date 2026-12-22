@@ -644,6 +644,25 @@ pub fn brand_family(brand: &str) -> String {
         .unwrap_or_default()
 }
 
+/// The brand whose code texts and control units fit a VIN. Some maker codes
+/// stand for several brands (VF1: Renault, Dacia or Alpine), so the brand
+/// stays open, but when all of them belong to one family the first one finds
+/// the same tables as the others would. Empty when they do not.
+pub fn brand_for_codes<'a>(brand: &'a str, candidates: &'a [String]) -> &'a str {
+    if !brand.is_empty() {
+        return brand;
+    }
+    let Some(first) = candidates.first() else {
+        return "";
+    };
+    let family = brand_family(first);
+    if !family.is_empty() && candidates.iter().all(|c| brand_family(c) == family) {
+        first
+    } else {
+        ""
+    }
+}
+
 /// Display label of a family key, for example "Hyundai/Kia". Empty for an
 /// unknown key; "SAE/ISO" style label for the empty key.
 pub fn brand_family_label(family: &str) -> String {

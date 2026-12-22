@@ -347,7 +347,7 @@ async function onVin(vin: string): Promise<void> {
   const car = await identifyVin(vin);
   if (session.get().vin !== vin) return;
   session.set({ identity: car });
-  void sayAlarmNotice(car.brand);
+  void sayAlarmNotice(car.codeBrand);
   if (car.known) toast(t(MW, "Erkannt: %1", car.title), "success");
   touchCar(vin, car.title, car.subtitle, car.body);
   rememberConnection(vin, session.get().route, session.get().adapter);

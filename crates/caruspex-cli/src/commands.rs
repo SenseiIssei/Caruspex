@@ -1,7 +1,7 @@
 //! The commands of caruspex_cli. Every text and every JSON field is the one
 //! of the C++ version.
 
-use caruspex_data::dtc::lookup_dtc;
+use caruspex_data::dtc::{brand_for_codes, lookup_dtc};
 use caruspex_data::severity::severity_label;
 use caruspex_link::Elm327;
 use caruspex_protocols::{Fault, LiveValue, Obd2, VehicleStatus};
@@ -87,6 +87,8 @@ pub(crate) struct VinContext {
     pub info: VinInfo,
     pub matched: CatalogMatch,
     pub brand: String,
+    /// The brand to look codes up with, see [`brand_for_codes`].
+    pub code_brand: String,
 }
 
 /// The VIN the car sent with the network search (BMW ENET, DoIP), set once
@@ -137,6 +139,7 @@ pub(crate) fn read_vin_context(obd: &mut Obd2) -> VinContext {
     } else {
         c.matched.brand.clone()
     };
+    c.code_brand = brand_for_codes(&c.brand, &c.info.brand_candidates).to_string();
     c
 }
 
