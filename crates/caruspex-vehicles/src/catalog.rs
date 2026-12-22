@@ -449,6 +449,10 @@ fn add_unique(v: &mut Vec<String>, s: String) {
     }
 }
 
+/// Other names a brand is sold under, only for the search: the catalog keeps
+/// one brand per car. Folded like the search words.
+const BRAND_NAMES: &[(&str, &str)] = &[("Opel", "vauxhall")];
+
 fn build_keys(g: &VehicleGeneration) -> SearchKeys {
     let mut k = SearchKeys::default();
     let brand = fold(g.brand);
@@ -456,6 +460,9 @@ fn build_keys(g: &VehicleGeneration) -> SearchKeys {
         add_unique(&mut k.brand, w);
     }
     add_unique(&mut k.brand, joined(&brand));
+    for (_, name) in BRAND_NAMES.iter().filter(|(b, _)| *b == g.brand) {
+        add_unique(&mut k.brand, (*name).to_string());
+    }
 
     let model = fold(g.model);
     k.model_words = words(&model);
@@ -539,6 +546,14 @@ fn split_letters_digits(w: &str) -> Vec<String> {
 fn all_keys() -> &'static [SearchKeys] {
     static KEYS: OnceLock<Vec<SearchKeys>> = OnceLock::new();
     KEYS.get_or_init(|| GENERATIONS.iter().map(build_keys).collect())
+}
+
+/// Place of a model code in the list of a generation, the main code first.
+fn code_rank(g: &VehicleGeneration, code: &str) -> usize {
+    g.vin_model_codes
+        .split(' ')
+        .position(|c| c == code)
+        .unwrap_or(usize::MAX)
 }
 
 fn has_code(g: &VehicleGeneration, code: &str) -> bool {
@@ -643,7 +658,14 @@ pub fn find_generation(brand: &str, model: &str, year: i32) -> Option<&'static V
 /// between 1950 and 2049 counts as a year. Best hits first. The usual
 /// `limit` is 20.
 pub fn search(query: &str, limit: usize) -> Vec<&'static VehicleGeneration> {
-    let tokens = words(&fold(query));
+    let folded = fold(query);
+    let tokens = words(&folded);
+    // The parts as typed: "corsa-e" is one name, not a Corsa of generation E.
+    let names: Vec<String> = folded
+        .split(|&c| c == b' ')
+        .filter(|part| words(part).len() > 1)
+        .map(joined)
+        .collect();
     let mut out = Vec::new();
     if tokens.is_empty() {
         return out;
@@ -717,6 +739,12 @@ pub fn search(query: &str, limit: usize) -> Vec<&'static VehicleGeneration> {
         if covered {
             score += 3;
         }
+        if names
+            .iter()
+            .any(|n| k.alias.contains(n) || k.model.contains(n))
+        {
+            score += 4;
+        }
         hits.push(Hit { index: i, score });
     }
 
@@ -776,10 +804,15 @@ pub fn match_vin(vin: &VinInfo) -> CatalogMatch {
 
     // 1. The model code from the VIN, checked against the year candidates.
     if !vin.model_code.is_empty() {
-        let by_code: Vec<&'static VehicleGeneration> = t
+        let mut by_code: Vec<&'static VehicleGeneration> = t
             .iter()
             .filter(|g| brand_fits(g) && has_code(g, &vin.model_code))
             .collect();
+        // The model the code stands for first of all, before models that only
+        // share it. Mexico builds the Jetta, Germany the Golf under the same
+        // codes.
+        let jetta = vin.wmi == "3VW" && matches!(vin.model_code.as_str(), "1K" | "AJ");
+        by_code.sort_by_key(|g| (jetta && g.model != "Jetta", code_rank(g, &vin.model_code)));
         if !by_code.is_empty() {
             // Try the most likely year first, then the alternatives.
             for (yi, &year) in vin.model_years.iter().enumerate() {
@@ -792,7 +825,7 @@ pub fn match_vin(vin: &VinInfo) -> CatalogMatch {
                     continue;
                 }
                 // Several models can share a code (Golf IV and Bora are both
-                // 1J); they keep the catalog order. Within one model the
+                // 1J); they keep the order from above. Within one model the
                 // newer generation wins in the change-over years.
                 let mut ordered: Vec<&'static VehicleGeneration> = Vec::new();
                 for g in fit {
@@ -831,6 +864,32 @@ pub fn match_vin(vin: &VinInfo) -> CatalogMatch {
                 }
                 .to_string();
                 return m;
+            }
+            // The maker kept the code for a later generation the catalog does
+            // not list it for: same model, generation by the model year.
+            for &year in &vin.model_years {
+                let same_model: Vec<&'static VehicleGeneration> = t
+                    .iter()
+                    .filter(|g| {
+                        covers(g, year)
+                            && by_code
+                                .iter()
+                                .any(|c| c.brand == g.brand && c.model == g.model)
+                    })
+                    .collect();
+                if let Some(&g) = same_model.last() {
+                    m.generation = Some(g);
+                    m.alternatives = same_model[..same_model.len() - 1].to_vec();
+                    m.year = year;
+                    m.brand = g.brand.to_string();
+                    m.confidence = 55;
+                    m.reason = l(
+                        "Der Modellcode gehört zu diesem Modell, die Generation ergibt sich aus dem Baujahr.",
+                        "The model code belongs to this model, the generation follows from the model year.",
+                    )
+                    .to_string();
+                    return m;
+                }
             }
             // No usable year: the code alone.
             m.generation = Some(by_code[0]);
