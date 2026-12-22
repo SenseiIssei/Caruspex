@@ -1,0 +1,4 @@
+{
+ "tesla-plug-1": "Do nasłuchu magistrali CAN służy kabel przejściowy z tyłu konsoli środkowej, dane nie są znormalizowane. Własne złącze diagnostyczne Tesli przy nogach kierowcy działa przez Ethernet, także to 16-pinowe w nowszych samochodach.",
+ "tesla-plug-2": "16-pinowe gniazdo przy nogach kierowcy działa przez Ethernet zamiast OBD-II, dane nie są znormalizowane."
+}

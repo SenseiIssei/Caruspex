@@ -803,6 +803,8 @@ fn model_codes_name_the_right_generation() {
         ("WP0AA2A70DL000001", "Panamera", "970"),
         ("5YJRE1A10A1000001", "Roadster", "I"),
         ("7G2CEHED0RA000001", "Cybertruck", "I"),
+        ("7G2TBEEB0SN000001", "Semi", "I"),
+        ("5YJAJEEU0TA000001", "Cybercab", "I"),
         // Land Rover and Jaguar by position 4 (NHTSA vPIC).
         ("SADHA2B10K1000001", "I-Pace", "X590"),
         ("SADCA2B10H1000001", "F-Pace", "X761"),
