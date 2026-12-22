@@ -20,9 +20,13 @@ What it writes, per language <l>:
                                 driving, causes, checks, cost, read it yourself
     dtc-data/<l>.json           the whole database of the language (download)
     dtc-data/<l>/<block>.json   small pieces for Caruspex Web
-    sitemap-<l>.xml             documentation and code pages of the language
+    sitemap-<l>.xml.gz          code pages of the language, with hreflang
+                                alternates, gzipped (split into
+                                sitemap-<l>-1.xml.gz ... if it outgrows the
+                                limits of one file)
 and once:
-    sitemap.xml                 index of the language sitemaps
+    sitemap.xml                 index of sitemap-docs.xml (build.py) and the
+                                language sitemaps
     dtc.css                     the few rules the code pages add to style.css
     web/                        Caruspex Web (docs/site/web plus the wasm core)
 
@@ -34,10 +38,12 @@ J2012 / ISO 15031-6 codes with the project's own texts, nothing else.
 
 from __future__ import annotations
 
+import glob
 import html
 import json
 import math
 import os
+import re
 import shutil
 import sys
 
@@ -46,7 +52,19 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
-from build import BASE_URL, LONG_DASHES, PAGES, REPO, RTL  # noqa: E402
+from build import (  # noqa: E402
+    BASE_URL,
+    DESCRIPTION_WIDTH,
+    LONG_DASHES,
+    REPO,
+    RTL,
+    clip,
+    social,
+    sitemap_entry,
+    text_width,
+    write_sitemap_index,
+    write_sitemaps,
+)
 from readme_languages import LANGUAGES  # noqa: E402
 
 STRINGS = os.path.join(HERE, "dtc", "strings.json")
@@ -95,14 +113,25 @@ def block_of(code: str) -> str:
     return code[:3]
 
 
-def description(code: str, text: str, urgency: str, level: str, advice: str) -> str:
-    """Meta description: code, meaning, urgency, then as much advice as fits in about 155 characters."""
-    head = f"{code}: {text}. {urgency}: {level}."
-    rest = 155 - len(head) - 1
+def description(code: str, text: str, causes_label: str, causes: list[str], urgency: str, level: str,
+                advice: str) -> str:
+    """Meta description: code and meaning, as many causes as fit, the
+    urgency, then advice, all in about DESCRIPTION_WIDTH columns."""
+    out = f"{code}: {text.rstrip('.')}."
+    picked: list[str] = []
+    for cause in causes:
+        trial = f"{out} {causes_label}: {'; '.join(picked + [cause.rstrip('.')])}."
+        if text_width(trial) > DESCRIPTION_WIDTH:
+            break
+        picked.append(cause.rstrip("."))
+    if picked:
+        out = f"{out} {causes_label}: {'; '.join(picked)}."
+    if text_width(f"{out} {urgency}: {level}.") <= DESCRIPTION_WIDTH:
+        out = f"{out} {urgency}: {level}."
+    rest = DESCRIPTION_WIDTH - text_width(out) - 1
     if rest > 20 and advice:
-        cut = advice if len(advice) <= rest else advice[: rest - 1].rsplit(" ", 1)[0] + "…"
-        head = f"{head} {cut}"
-    return head
+        out = f"{out} {clip(advice, rest)}"
+    return clip(out, DESCRIPTION_WIDTH)
 
 
 class Lang:
@@ -139,12 +168,13 @@ def head(lang: Lang, title: str, desc: str, path: str, depth: str, langs: list[s
     )
     if "en" in langs:
         alternates += f'<link rel="alternate" hreflang="x-default" href="{BASE_URL}en/{path}">'
+    url = f"{BASE_URL}{lang.code}/{path}"
     return (
         f'<!doctype html><html lang="{lang.code}" dir="{lang.dir}"><head><meta charset="utf-8">'
         f'<meta name="viewport" content="width=device-width, initial-scale=1">'
         f"<title>{esc(title)}</title>"
         f'<meta name="description" content="{esc(desc)}">'
-        f'<link rel="canonical" href="{BASE_URL}{lang.code}/{path}">{alternates}'
+        f'<link rel="canonical" href="{url}">{alternates}{social(lang.code, title, desc, url)}'
         f'<link rel="icon" href="{depth}img/logo.png">'
         f'<link rel="stylesheet" href="{depth}style.css"><link rel="stylesheet" href="{depth}dtc.css">'
         f"{extra}</head><body>"
@@ -230,7 +260,7 @@ def code_page(lang: Lang, row: dict, prev: dict | None, nxt: dict | None, langs:
     level = lang.severity[row["sev"]]
     # The words people search with: "P0420 code", "Fehlercode P0420", ...
     title = fill(s["code_title"], code=code, text=text)
-    desc = description(code, text, s["urgency"], level, row["advice"])
+    desc = description(code, text, s["causes"], row["causes"], s["urgency"], level, row["advice"])
     ld = json.dumps({
         "@context": "https://schema.org", "@type": "DefinedTerm", "name": code, "description": text,
         "inDefinedTermSet": f"{BASE_URL}{lang.code}/dtc/index.html", "inLanguage": lang.code,
@@ -365,9 +395,22 @@ def write(path: str, text: str) -> int:
     return len(data)
 
 
-def sitemap(urls: list[str]) -> str:
-    body = "".join(f"<url><loc>{esc(u)}</loc></url>" for u in urls)
-    return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{body}</urlset>\n'
+def alternates_of(path: str, langs: list[str]) -> list[tuple[str, str]]:
+    """hreflang -> URL of a code page in every built language, x-default English (as in head())."""
+    pairs = [(c, f"{BASE_URL}{c}/{path}") for c in langs]
+    if "en" in langs:
+        pairs.append(("x-default", f"{BASE_URL}en/{path}"))
+    return pairs
+
+
+def web_head(index: str) -> str:
+    """Canonical URL and Open Graph tags for Caruspex Web (one page, its
+    language comes from ?lang=, so English is the canonical one)."""
+    url = f"{BASE_URL}web/index.html"
+    title = "Caruspex Web"
+    found = re.search(r'<meta name="description" content="([^"]*)">', index)
+    desc = html.unescape(found.group(1)) if found else title
+    return index.replace("</head>", f'<link rel="canonical" href="{url}">{social("en", title, desc, url)}\n</head>', 1)
 
 
 def web_app(out: str, problems: Problems, strings: dict, langs: list[str], labels: dict) -> int:
@@ -376,6 +419,8 @@ def web_app(out: str, problems: Problems, strings: dict, langs: list[str], label
     if os.path.isdir(target):
         shutil.rmtree(target)
     shutil.copytree(WEB, target)
+    index = os.path.join(target, "index.html")
+    write(index, web_head(open(index, encoding="utf-8").read()))
     if os.path.isfile(WASM):
         shutil.copyfile(WASM, os.path.join(target, "caruspex_web.wasm"))
     else:
@@ -398,6 +443,7 @@ def build(out: str, json_dir: str, only_confirmed: bool, wanted: list[str] | Non
     langs = [c for c, _ in LANGUAGES if wanted is None or c in wanted]
     stats = {"pages": 0, "bytes": 0, "codes": 0, "shard_bytes": 0, "db_bytes": 0}
     labels_by_lang = {}
+    sitemaps: list[str] = []
     for code in langs:
         missing = [k for k in KEYS if not strings.get(code, {}).get(k)]
         if missing:
@@ -462,17 +508,19 @@ def build(out: str, json_dir: str, only_confirmed: bool, wanted: list[str] | Non
         stats["pages"] += len(rows) + len(blocks) + 1
         stats["db_bytes"] += os.path.getsize(path)
         shutil.copyfile(path, os.path.join(out, "dtc-data", f"{code}.json"))
-        urls = [f"{BASE_URL}{code}/{p}.html" for p in PAGES]
-        urls.append(f"{BASE_URL}{code}/dtc/index.html")
-        urls += [f"{BASE_URL}{code}/dtc/{b}.html" for b in blocks]
-        urls += [f'{BASE_URL}{code}/dtc/{r["code"]}.html' for r in rows]
-        if len(urls) > 50000:
-            problems.add(f"sitemap-{code}.xml", f"{len(urls)} URLs, a sitemap holds at most 50000")
-        write(os.path.join(out, f"sitemap-{code}.xml"), sitemap(urls))
+        # The documentation pages are in sitemap-docs.xml (build.py).
+        paths = ["dtc/index.html"] + [f"dtc/{b}.html" for b in blocks] + [f'dtc/{r["code"]}.html' for r in rows]
+        entries = [sitemap_entry(f"{BASE_URL}{code}/{p}", alternates_of(p, langs)) for p in paths]
+        if code == "en":
+            entries.append(sitemap_entry(f"{BASE_URL}web/index.html", []))
+        for name in glob.glob(os.path.join(out, f"sitemap-{code}.xml*")) + glob.glob(os.path.join(out, f"sitemap-{code}-*.xml*")):
+            os.remove(name)
+        sitemaps += write_sitemaps(out, f"sitemap-{code}", entries, packed=True)
 
-    index = "".join(f"<sitemap><loc>{BASE_URL}sitemap-{c}.xml</loc></sitemap>" for c in langs)
-    write(os.path.join(out, "sitemap.xml"),
-          f'<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{index}</sitemapindex>\n')
+    docs = sorted(os.path.basename(p) for p in glob.glob(os.path.join(out, "sitemap-docs*.xml")))
+    if not docs:
+        problems.add("sitemap-docs.xml", "missing, run docs/site/build.py first")
+    write_sitemap_index(out, docs + sitemaps)
     shutil.copyfile(CSS, os.path.join(out, "dtc.css"))
     stats["web_files"] = web_app(out, problems, strings, langs, labels_by_lang)
     return problems, stats

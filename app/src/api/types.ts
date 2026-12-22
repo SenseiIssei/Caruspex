@@ -336,6 +336,24 @@ export interface OxygenRow {
   unit: string;
 }
 
+// One readiness monitor on the current drive (PID 41), named like its
+// StatusRow entry.
+export interface CycleMonitorRow {
+  name: string;
+  enabled: boolean;
+  complete: boolean;
+}
+
+// What goes with the readiness: this drive (empty when the car does not tell)
+// and how to finish the open monitors, with the general conditions and the
+// maker note (both empty when nothing is open).
+export interface ReadinessDetail {
+  cycle: CycleMonitorRow[];
+  guides: MonitorGuideRow[];
+  basics: string;
+  note: string;
+}
+
 export interface StatusRow {
   valid: boolean;
   mil: boolean;

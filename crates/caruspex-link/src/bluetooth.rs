@@ -6,7 +6,7 @@
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct BleDevice {
     /// Address on Windows, the BlueZ path (LE) or the address (classic) on
-    /// Linux, a UUID on macOS.
+    /// Linux, a UUID (LE) or the serial port (classic) on macOS.
     pub id: String,
     pub name: String,
     pub rssi: i32,
@@ -92,6 +92,21 @@ pub fn merge_classic(found: &mut Vec<BleDevice>, classic: Vec<BleDevice>) {
     }
 }
 
+/// The classic devices in range worth pairing with: the ones with the name
+/// of an OBD adapter that are not in the list yet. The phones, televisions
+/// and headphones of the neighbours stay out, nobody should send them a
+/// pairing request by mistake.
+pub fn unpaired_adapters(known: &[BleDevice], nearby: Vec<BleDevice>) -> Vec<BleDevice> {
+    nearby
+        .into_iter()
+        .filter(|d| d.score >= 3)
+        .filter(|d| {
+            let address = parse_address(&d.id);
+            address.is_some() && !known.iter().any(|k| parse_address(&k.id) == address)
+        })
+        .collect()
+}
+
 /// Scans for Bluetooth devices for the given time and returns them, OBD
 /// adapters first: Bluetooth LE and, at the same time, classic devices
 /// (paired or visible). The error is the reason when the system has no
@@ -158,6 +173,30 @@ mod tests {
         sort_devices(&mut list);
         let names: Vec<&str> = list.iter().map(|d| d.name.as_str()).collect();
         assert_eq!(names, ["OBDII", "BLE x", "Lamp", ""]);
+    }
+
+    #[test]
+    fn only_adapters_are_offered_for_pairing() {
+        let classic = |id: &str, name: &str, score: i32| BleDevice {
+            id: id.into(),
+            low_energy: false,
+            classic: true,
+            ..dev(name, score, -60)
+        };
+        let known = [classic("00:1D:A5:68:98:8B", "OBDII", 3)];
+        let nearby = vec![
+            // Seen already, written differently.
+            classic("00:1d:a5:68:98:8b", "OBDII", 3),
+            classic("AA:BB:CC:00:00:01", "OBDLink MX+", 3),
+            classic("AA:BB:CC:00:00:02", "Living room TV", 0),
+            classic("AA:BB:CC:00:00:03", "", 0),
+            classic("AA:BB:CC:00:00:04", "Car audio", 1),
+        ];
+        let names: Vec<String> = unpaired_adapters(&known, nearby)
+            .into_iter()
+            .map(|d| d.name)
+            .collect();
+        assert_eq!(names, ["OBDLink MX+"]);
     }
 
     #[test]
