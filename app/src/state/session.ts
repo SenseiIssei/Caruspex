@@ -371,7 +371,7 @@ export function startSession(): void {
   on("log_line", ({ line }) => showLog(line));
   on("busy", ({ active }) => session.set({ busy: active }));
 
-  on("connected", ({ adapter, transport, protocol, rawCan, stnBuses, route, j1939 }) => {
+  on("connected", ({ adapter, transport, protocol, rawCan, stnBuses, route, j1939, again }) => {
     session.set({
       ...resetVehicle(),
       connected: true,
@@ -387,9 +387,10 @@ export function startSession(): void {
       linkText: t(MW, "Verbunden · %1", protocol),
     });
     toast(t(MW, "Verbunden über %1. Protokoll: %2", transport, protocol), "success");
-    // After connecting the start page is the natural place to go. The VIN
-    // comes right after, so the garage recognises the car.
-    emitApp("navigate", "start");
+    // After connecting the start page is the natural place to go; whoever
+    // lost the link for a moment stays where they are. The VIN comes right
+    // after, so the garage recognises the car.
+    if (!again) emitApp("navigate", "start");
     setTimeout(() => void call("read_details"), 0);
   });
 

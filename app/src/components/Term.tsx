@@ -6,7 +6,7 @@ import { useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { t } from "../i18n";
 import { glossaryEntry, type TermId } from "../lib/glossary";
-import { emitApp } from "../lib/store";
+import { emitApp, emitAppWhenHeard } from "../lib/store";
 
 // A line of words under a page header ("Begriffe: DTC, MIL, ..."), each
 // with its hint, for pages whose own texts come from the car.
@@ -49,7 +49,8 @@ export function Term({ id, children }: { id: TermId; children?: ReactNode }) {
   const open = () => {
     hide();
     emitApp("navigate", "glossary");
-    emitApp("glossary:show", id);
+    // Opened for the first time, the page listens only in a moment.
+    emitAppWhenHeard("glossary:show", id);
   };
 
   return (

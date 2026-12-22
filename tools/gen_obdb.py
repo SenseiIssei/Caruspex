@@ -103,7 +103,9 @@ covers (its generations.yaml and the years of its test cases) are cut into
 ranges in which the same commands apply, and every range becomes a pack
 "obdb-<repo>-<from>-<to>" (x = open). Of commands with the same address and
 request that apply in the same year, the last one in the file wins, as in
-OBDb.
+OBDb. Three kinds of years are not taken over (repo_years): years before the
+OBD-II socket, recorded answers filed under a year before the model existed,
+and years to come.
 
 Matching: the OBDb make and model are mapped to the brand and model of the
 vehicle catalog (data/vehicles/): by name, by a search alias of the catalog,
@@ -1405,15 +1407,38 @@ def command_key(cmd: dict) -> tuple:
 # were GM cars). Their recorded answers before 2020 are standard values at
 # 7E0 only, of the GM cars. Without this the packs would be offered for a
 # Corsa D or a Mokka X.
-FIRST_YEAR = {"VauxhallOpel-Corsa-e": 2020, "VauxhallOpel-Mokka": 2020}
+#
+# The Acura ZDX has one recorded car, an electric one of 2024; its values are
+# those of the battery. generations.yaml lists only the petrol car of 2010.
+FIRST_YEAR = {"VauxhallOpel-Corsa-e": 2020, "VauxhallOpel-Mokka": 2020, "Acura-ZDX": 2024}
+
+# The OBD-II socket is required in the USA from model year 1996 on. OBDb lists
+# all generations of a model, the Fiat 500 from 1957 on.
+SOCKET_YEAR = 1996
+# The newest model year on sale. Filters of OBDb name later years ("from 2028")
+# to say "not checked yet", and one is a typing error (20232, Lexus RX).
+LAST_YEAR = 2027
+
+
+def repo_years(repo: dict) -> dict:
+    """The repository with the years that can be true."""
+    first = max(SOCKET_YEAR, FIRST_YEAR.get(repo["name"], 0))
+    gens = repo["generations"]
+    # An answer from more than one year before the first generation is filed
+    # under a wrong year or comes from another car: a Mustang Mach-E of 2007.
+    # One year is left for cars that came earlier in another country.
+    known = min((a for a, _ in gens if a), default=0) - 1
+    if repo["name"] in FIRST_YEAR:
+        known = first
+    return {**repo,
+            "test_years": [y for y in repo["test_years"] if max(first, known) <= y <= LAST_YEAR],
+            "generations": [(max(a, first) if a else a, b) for a, b in gens
+                            if b is None or b >= first]}
 
 
 def year_segments(repo: dict) -> tuple[list[tuple[int, int, tuple]], set]:
     """[(from, to, commands)], 0 = open end; commands are (path, index) in file order."""
-    first = FIRST_YEAR.get(repo["name"])
-    if first:
-        repo = {**repo, "test_years": [y for y in repo["test_years"] if y >= first],
-                "generations": [(a, b) for a, b in repo["generations"] if b is None or b >= first]}
+    repo = repo_years(repo)
     sets = repo["sets"]
     default = "signalsets/v3/default.json"
     special = {p: signalset_years(p) for p in sets if p != default}
@@ -1436,7 +1461,7 @@ def year_segments(repo: dict) -> tuple[list[tuple[int, int, tuple]], set]:
     else:
         lo = hi = 0
         open_low = True
-    top = max([hi] + [b + 1 for b in bounds]) if open_high else hi
+    top = min(max([hi] + [b + 1 for b in bounds]), LAST_YEAR) if open_high else hi
 
     def commands_for(year: int) -> tuple:
         path = default if default in sets else sorted(sets)[0]
@@ -1616,7 +1641,8 @@ def convert(stats: collections.Counter, unmatched: list, check: bool = True,
             raise SystemExit(f"error: too many packs for the flags: {name}")
         # A pack without any recorded answer of a car in its years is shown
         # as unconfirmed.
-        unrecorded = [not any((a == 0 or y >= a) and (b == 0 or y <= b) for y in repo["test_years"])
+        test_years = repo_years(repo)["test_years"]
+        unrecorded = [not any((a == 0 or y >= a) and (b == 0 or y <= b) for y in test_years)
                       for a, b, _ in packs]
         stats["packs without a recorded answer"] += sum(unrecorded)
         flags = (1 if ev else 0) | sum(1 << (i + 1) for i, u in enumerate(unrecorded) if u)

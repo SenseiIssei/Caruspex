@@ -110,6 +110,16 @@ impl Worker {
         self.came_back = None;
     }
 
+    /// After a panic, perhaps in the middle of a quiet try: what it set for
+    /// itself would swallow every later error and cut every later job short.
+    pub(super) fn abandon_try(&mut self) {
+        self.forget_reconnect();
+        self.quiet = None;
+        self.coming_back = false;
+        self.prefer_protocol.clear();
+        self.set_trying(false);
+    }
+
     /// One try. Quiet: the interface already knows that the connection is
     /// lost, a failed try only goes into the log.
     pub(super) fn reconnect_tick(&mut self) {

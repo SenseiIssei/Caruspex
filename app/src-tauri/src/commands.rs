@@ -1605,8 +1605,41 @@ struct Geometry {
     maximized: bool,
 }
 
+impl Geometry {
+    /// Whether the middle of the title bar is on one of the screens (x, y,
+    /// width, height). Not the corner: Windows puts the one of a maximized
+    /// window a few pixels outside the screen.
+    #[cfg_attr(not(desktop), allow(dead_code))]
+    fn on_a_screen(&self, screens: &[(i32, i32, u32, u32)]) -> bool {
+        let x = i64::from(self.x) + i64::from(self.width / 2);
+        let y = i64::from(self.y) + 16;
+        screens.iter().any(|&(left, top, width, height)| {
+            let (left, top) = (i64::from(left), i64::from(top));
+            (left..left + i64::from(width)).contains(&x)
+                && (top..top + i64::from(height)).contains(&y)
+        })
+    }
+
+    /// What to store on closing: a maximized window keeps the place and size
+    /// it had before, so it still has them when it is made smaller again.
+    fn stored_after(self, before: Option<Geometry>) -> Geometry {
+        match before {
+            Some(before) if self.maximized => Geometry {
+                maximized: true,
+                ..before
+            },
+            _ => self,
+        }
+    }
+}
+
 fn geometry_path(config_dir: &Path) -> PathBuf {
     config_dir.join("window.json")
+}
+
+fn stored_geometry(config_dir: &Path) -> Option<Geometry> {
+    let text = std::fs::read_to_string(geometry_path(config_dir)).ok()?;
+    serde_json::from_str(&text).ok()
 }
 
 /// The desktop window only; on a phone the app fills the screen.
@@ -1624,23 +1657,20 @@ pub fn restore_geometry(
     if !values.remember_geometry {
         return;
     }
-    let Some(g) = std::fs::read_to_string(geometry_path(config_dir))
-        .ok()
-        .and_then(|t| serde_json::from_str::<Geometry>(&t).ok())
-    else {
+    let Some(g) = stored_geometry(config_dir) else {
         return;
     };
     // Only where a screen still is: a monitor may have gone since.
-    let visible = window
+    let screens: Vec<_> = window
         .available_monitors()
         .unwrap_or_default()
         .iter()
-        .any(|m| {
-            let p = m.position();
-            let s = m.size();
-            g.x >= p.x && g.y >= p.y && g.x < p.x + s.width as i32 && g.y < p.y + s.height as i32
-        });
-    if !visible {
+        .map(|m| {
+            let (p, s) = (m.position(), m.size());
+            (p.x, p.y, s.width, s.height)
+        })
+        .collect();
+    if !g.on_a_screen(&screens) {
         return;
     }
     let _ = window.set_position(PhysicalPosition::new(g.x, g.y));
@@ -1663,6 +1693,10 @@ pub fn save_geometry(window: &Window) {
     if !remember || state.cli.size.is_some() || state.cli.window_pos.is_some() {
         return;
     }
+    if window.is_minimized().unwrap_or(false) {
+        // Windows parks it far outside every screen: the last place stays.
+        return;
+    }
     let maximized = window.is_maximized().unwrap_or(false);
     let (Ok(position), Ok(size)) = (window.outer_position(), window.inner_size()) else {
         return;
@@ -1673,10 +1707,52 @@ pub fn save_geometry(window: &Window) {
         width: size.width,
         height: size.height,
         maximized,
-    };
+    }
+    .stored_after(stored_geometry(&state.config_dir));
     if let Ok(text) = serde_json::to_string(&g) {
         let _ = std::fs::create_dir_all(&state.config_dir);
         let _ = std::fs::write(geometry_path(&state.config_dir), text);
+    }
+}
+
+#[cfg(test)]
+mod geometry_tests {
+    use super::Geometry;
+
+    fn at(x: i32, y: i32, width: u32, height: u32, maximized: bool) -> Geometry {
+        Geometry {
+            x,
+            y,
+            width,
+            height,
+            maximized,
+        }
+    }
+
+    #[test]
+    fn a_maximized_window_is_on_its_screen() {
+        // Windows reports the corner of a maximized window at -8, -8.
+        let screens = [(0, 0, 1920, 1080), (-1920, 0, 1920, 1080)];
+        assert!(at(-8, -8, 1920, 1040, true).on_a_screen(&screens));
+        assert!(at(-1928, -8, 1920, 1040, true).on_a_screen(&screens));
+        assert!(at(560, 236, 1440, 920, false).on_a_screen(&screens));
+        // A screen that is gone, and where a minimized window is parked.
+        assert!(!at(2500, 100, 1440, 920, false).on_a_screen(&screens));
+        assert!(!at(-32000, -32000, 160, 28, false).on_a_screen(&screens));
+        assert!(!at(i32::MAX, i32::MAX, u32::MAX, 1, false).on_a_screen(&screens));
+    }
+
+    #[test]
+    fn a_maximized_window_keeps_the_place_it_had_before() {
+        let before = at(560, 236, 1440, 920, false);
+        let stored = at(-8, -8, 2560, 1400, true).stored_after(Some(before));
+        assert_eq!((stored.x, stored.y), (560, 236));
+        assert_eq!((stored.width, stored.height), (1440, 920));
+        assert!(stored.maximized);
+        // Without an earlier place, and for a normal window: as it is.
+        assert_eq!(at(-8, -8, 2560, 1400, true).stored_after(None).x, -8);
+        let before = at(560, 236, 1440, 920, true);
+        assert_eq!(at(10, 20, 800, 600, false).stored_after(Some(before)).x, 10);
     }
 }
 

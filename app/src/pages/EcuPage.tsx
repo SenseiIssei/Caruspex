@@ -14,7 +14,10 @@ import { Button, Card, Page, PageHeader, Progress, Select, cx, type Option } fro
 import { translator } from "../i18n";
 import { useAppEvent, useBackendEvent } from "../lib/hooks";
 import { navigate } from "../shell/nav";
+import { findCar } from "../state/garage";
+import { addScan, compareScans, scanUnit } from "../state/scans";
 import { session, useSession } from "../state/session";
+import { shortDateTime } from "./garage/shared";
 import "./EcuPage.css";
 
 const tr = translator("caruspex::EcuPage");
@@ -107,6 +110,8 @@ export default function EcuPage() {
   const [selected, setSelected] = useState<string | null>(null);
   const [infos, setInfos] = useState<Record<string, DtcInfo>>({});
   const asked = useRef(new Set<string>());
+  // The units of the scan that runs, for the garage.
+  const found = useRef(new Map<string, UdsEcuRow>());
 
   useEffect(() => {
     void call("ecu_families").then(setFamilies, () => setFamilies([]));
@@ -172,6 +177,7 @@ export default function EcuPage() {
 
   useBackendEvent("uds_scan_started", ({ total, generic }) => {
     setRunning(true);
+    found.current.clear();
     setRows([]);
     setSelected(null);
     setEmptyText(tr("Suche läuft ..."));
@@ -185,6 +191,7 @@ export default function EcuPage() {
   });
 
   useBackendEvent("uds_ecu_result", ({ row }) => {
+    found.current.set(unitKey(row), row);
     setRows((list) => {
       const at = list.findIndex((r) => unitKey(r) === unitKey(row));
       if (at < 0) return [...list, row];
@@ -214,6 +221,17 @@ export default function EcuPage() {
     }
     // The count alone would read as if every unit had been asked.
     for (const u of session.get().udsLeftOut) text += ` ${tr("Nicht abgefragt: %1 (%2)", u.name, hexId(u.request, false))}.`;
+    if (!cancelled) {
+      const units = [...found.current.values()].map(scanUnit);
+      const last = findCar(vin)?.scans?.at(-1);
+      if (last && units.length > 0) {
+        const changes = compareScans(last, { when: "", units });
+        const count = (of: "added" | "gone") => changes.reduce((sum, c) => sum + c[of].length, 0);
+        text += ` ${tr("Seit dem Suchlauf vom %1: %2 Fehlercodes neu, %3 weg. Der Vergleich steht in der Garage.", shortDateTime(last.when), count("added"), count("gone"))}`;
+      }
+      addScan(vin, units);
+    }
+    found.current.clear();
     setStatus(text);
     toast(text, withFaults > 0 ? "warning" : "success");
   });

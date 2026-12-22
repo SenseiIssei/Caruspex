@@ -4,8 +4,8 @@
 //! toolchain; PROPTEST_CASES raises the number of cases for a longer hunt.
 
 use caruspex_link::{
-    Elm327, HeaderFormat, Transport, decode_messages, hex_to_bytes, split_batch_answer,
-    split_messages,
+    Elm327, HeaderFormat, Transport, decode_messages, hex_to_bytes, reply_lines,
+    split_batch_answer, split_messages,
 };
 use proptest::prelude::*;
 
@@ -107,6 +107,15 @@ proptest! {
     }
 
     #[test]
+    fn reply_lines_are_plain_ascii(reply in prop::collection::vec(any::<u8>(), 0..64)) {
+        // A byte of line noise must not turn into a character of several
+        // bytes: the parsers cut the lines at byte positions.
+        for line in reply_lines(&reply, "0100") {
+            prop_assert!(line.is_ascii(), "{:?}", line);
+        }
+    }
+
+    #[test]
     fn batch_answers_never_panic(lines in prop::collection::vec(adapter_line(), 0..10)) {
         let _ = split_batch_answer(&lines);
     }
@@ -138,6 +147,38 @@ proptest! {
         let _ = elm.request("0902", 0x09, 50);
         let _ = elm.request_many(&["010C".to_string(), "010D".to_string()], 0x01, 50);
         let _ = elm.monitor_lines(20, 4);
+        let _ = elm.capture_frames(0x405, 20, 4);
         let _ = elm.version();
     }
+}
+
+/// A monitor line with a byte of line noise in the CAN id, with headers on
+/// as the recorder has them: the id was cut off at byte 3, inside the
+/// replacement character of the noise byte.
+#[test]
+fn capture_frames_survives_line_noise_in_the_id() {
+    let mut elm = Elm327::new();
+    let _ = elm.connect(
+        Box::new(Scripted {
+            replies: vec![Reply::Lines(vec!["ELM327 v1.5".into(), "OK".into()])],
+            next: 0,
+            pending: Vec::new(),
+        }),
+        "",
+    );
+    assert!(elm.set_headers(true));
+    elm.wrap_transport(|_| {
+        Some(Box::new(Scripted {
+            replies: vec![
+                Reply::Lines(vec!["OK".into()]),
+                Reply::Lines(vec!["OK".into()]),
+                Reply::Bytes(b"7\xFF8 01 02 03\r405 11 22".to_vec()),
+                Reply::Lines(vec!["OK".into()]),
+            ],
+            next: 0,
+            pending: Vec::new(),
+        }))
+    });
+    let frames = elm.capture_frames(0x405, 50, 4);
+    assert_eq!(frames, vec![vec![0x11, 0x22]]);
 }
