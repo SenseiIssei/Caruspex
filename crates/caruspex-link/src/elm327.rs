@@ -201,6 +201,10 @@ fn is_error_line(line: &str, err: &str) -> bool {
             line.as_bytes().get(err.len()),
             None | Some(b' ') | Some(b':')
         )
+        // ERR94 and the like: the number follows at once.
+        || err == "ERR"
+            && starts_with_upper(line, err)
+            && line.as_bytes().get(err.len()).is_some_and(u8::is_ascii_digit)
 }
 
 /// True if the adapter confirmed a setting with a line that says "OK".
@@ -339,6 +343,28 @@ pub fn header_format_for(protocol_id: char) -> HeaderFormat {
     }
 }
 
+/// What to do with the next frame of a long answer.
+enum Next {
+    /// The one that was due.
+    Take,
+    /// The last one once more.
+    Again,
+    /// One or more got lost in between.
+    Gap,
+}
+
+/// Checks the running number (four bits) of a frame; `taken` frames of the
+/// message, the first one included, are there already.
+fn next_frame(number: usize, taken: usize) -> Next {
+    if number == taken % 16 {
+        Next::Take
+    } else if taken > 0 && number == (taken - 1) % 16 {
+        Next::Again
+    } else {
+        Next::Gap
+    }
+}
+
 fn is_indexed_line(line: &str) -> bool {
     let b = line.as_bytes();
     b.len() > 2 && b[1] == b':' && b[0].is_ascii_hexdigit()
@@ -351,13 +377,17 @@ fn is_indexed_line(line: &str) -> bool {
 // nothing may be cut off. A new length line, or a "0:" once the announced
 // length is complete, starts the next message: that is how the responses of
 // two control units are kept apart. The index wraps from F to 0 on long
-// messages, which is why "0:" alone is not enough.
+// messages, which is why "0:" alone is not enough. After a lost line the
+// message ends: its later bytes would stand in the wrong place.
 fn split_without_headers<S: AsRef<str>>(lines: &[S]) -> Vec<ElmMessage> {
     struct State {
         out: Vec<ElmMessage>,
         collected: Vec<u8>,
         announced: i64,
         collecting: bool,
+        /// Numbered lines taken, and whether one of them got lost.
+        taken: usize,
+        broken: bool,
     }
     impl State {
         fn flush(&mut self) {
@@ -373,6 +403,8 @@ fn split_without_headers<S: AsRef<str>>(lines: &[S]) -> Vec<ElmMessage> {
             self.collected.clear();
             self.collecting = false;
             self.announced = -1;
+            self.taken = 0;
+            self.broken = false;
         }
     }
     let mut st = State {
@@ -380,19 +412,32 @@ fn split_without_headers<S: AsRef<str>>(lines: &[S]) -> Vec<ElmMessage> {
         collected: Vec::new(),
         announced: -1,
         collecting: false,
+        taken: 0,
+        broken: false,
     };
 
     for line in lines {
         let line = line.as_ref();
         if is_indexed_line(line) {
-            let first = line.as_bytes()[0] == b'0';
+            let number = char::from(line.as_bytes()[0]).to_digit(16).unwrap_or(0) as usize;
+            let first = number == 0;
             let complete = st.announced > 0 && st.collected.len() as i64 >= st.announced;
             if first && st.collecting && !st.collected.is_empty() && (st.announced < 0 || complete)
             {
                 st.flush();
             }
             st.collecting = true;
-            st.collected.extend(hex_to_bytes(&line[2..]));
+            if st.broken {
+                continue;
+            }
+            match next_frame(number, st.taken) {
+                Next::Take => {
+                    st.taken += 1;
+                    st.collected.extend(hex_to_bytes(&line[2..]));
+                }
+                Next::Again => {}
+                Next::Gap => st.broken = true,
+            }
         } else if is_hex_line(line) {
             let digits = strip_spaces(line);
             // Exactly three digits: a real message always has whole bytes.
@@ -424,6 +469,10 @@ fn split_with_headers<S: AsRef<str>>(lines: &[S], format: HeaderFormat) -> Vec<E
         source: String,
         total: usize,
         data: Vec<u8>,
+        /// Frames taken, and whether one of them got lost. The message ends
+        /// there: its later bytes would stand in the wrong place.
+        taken: usize,
+        broken: bool,
     }
     let mut out: Vec<ElmMessage> = Vec::new();
     let mut pending: Vec<Pending> = Vec::new();
@@ -484,6 +533,8 @@ fn split_with_headers<S: AsRef<str>>(lines: &[S], format: HeaderFormat) -> Vec<E
                     source: source.clone(),
                     total,
                     data: frame[2..].to_vec(),
+                    taken: 1,
+                    broken: false,
                 });
                 if pending.last().is_some_and(|p| p.data.len() >= p.total) {
                     finish(&mut pending, &mut out, &source);
@@ -493,6 +544,17 @@ fn split_with_headers<S: AsRef<str>>(lines: &[S], format: HeaderFormat) -> Vec<E
                 let Some(p) = pending.iter_mut().find(|p| p.source == source) else {
                     continue;
                 };
+                if p.broken {
+                    continue;
+                }
+                match next_frame(usize::from(frame[0] & 0x0F), p.taken) {
+                    Next::Take => p.taken += 1,
+                    Next::Again => continue,
+                    Next::Gap => {
+                        p.broken = true;
+                        continue;
+                    }
+                }
                 p.data.extend_from_slice(&frame[1..]);
                 if p.data.len() >= p.total {
                     finish(&mut pending, &mut out, &source);

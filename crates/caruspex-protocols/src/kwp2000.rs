@@ -61,6 +61,9 @@ const INTER_BYTE_GAP_MS: u64 = 5;
 /// chip, and some margin. The unit has then also given up on a request that
 /// broke off (P4max = 20 ms).
 const QUIET_MS: u64 = 80;
+/// How long the answer may take after 7F xx 78 (response pending): P2*max
+/// of ISO 14230-2.
+const PENDING_MS: u64 = 5000;
 /// More messages to one request than any unit is expected to send.
 const MORE_MESSAGES: usize = 16;
 /// Bytes to discard at most while waiting for a quiet line: about a second
@@ -507,7 +510,7 @@ fn more_faults(message: &[u8], ecu_address: u8) -> Vec<Kwp1281Fault> {
 
 /// Whether `reply` is the positive response to `request`. A measuring group
 /// names its number, so a late message of another group is told apart.
-fn answers(request: &[u8], reply: &[u8]) -> bool {
+pub(crate) fn answers(request: &[u8], reply: &[u8]) -> bool {
     let (Some(&sid), Some(&reply_sid)) = (request.first(), reply.first()) else {
         return false;
     };
@@ -679,8 +682,9 @@ impl<S: ByteStream> Kwp2000<S> {
         Ok(())
     }
 
-    fn receive_message(&mut self) -> Result<Vec<u8>, String> {
-        let message = read_kwp_message(&mut self.stream, BYTE_TIMEOUT_MS, BYTE_TIMEOUT_MS);
+    /// One message; its first byte may take `first_ms`.
+    fn receive_message(&mut self, first_ms: u64) -> Result<Vec<u8>, String> {
+        let message = read_kwp_message(&mut self.stream, first_ms, BYTE_TIMEOUT_MS);
         self.unsettled |= message.is_err();
         let (_, _, payload) = message?;
         self.log_bytes("   <- ", &payload);
@@ -724,15 +728,16 @@ impl<S: ByteStream> Kwp2000<S> {
         mut first: Option<Vec<u8>>,
     ) -> Result<Vec<u8>, String> {
         // The control unit may ask for a delay with 0x7F ... 0x78. The actual
-        // response then follows shortly afterwards.
+        // response then follows, after up to 5 s.
+        let mut wait = BYTE_TIMEOUT_MS;
         for _ in 0..6 {
             let reply = match first.take() {
                 Some(reply) => reply,
-                None => self.receive_message()?,
+                None => self.receive_message(wait)?,
             };
             if reply.len() >= 3 && reply[0] == service::NEGATIVE {
                 if reply[2] == 0x78 {
-                    sleep_ms(120);
+                    wait = PENDING_MS;
                     continue; // control unit still working
                 }
                 return Err(negative_response_text(reply[2]));
@@ -823,7 +828,7 @@ impl<S: ByteStream> Kwp2000<S> {
             return;
         }
         let _ = self.send_message(&[service::STOP_COMMUNICATION]);
-        let _ = self.receive_message();
+        let _ = self.receive_message(BYTE_TIMEOUT_MS);
         self.started = false;
     }
 

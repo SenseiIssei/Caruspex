@@ -30,16 +30,14 @@ export function TitleBar({
   logOpen,
   onToggleLog,
   onToggleSidebar,
-  menuOpen,
 }: {
   version: string;
   update: UpdateInfo | null;
   onOpenUpdate: () => void;
   logOpen: boolean;
   onToggleLog: () => void;
-  onToggleSidebar: () => void;
-  // Phone width: the sidebar is a menu and this button opens it.
-  menuOpen?: boolean;
+  // Not at phone width: the bar at the bottom opens the pages there.
+  onToggleSidebar?: () => void;
 }) {
   const link = useSession((s) => s.link);
   const linkText = useSession((s) => s.linkText);
@@ -65,16 +63,17 @@ export function TitleBar({
 
   return (
     <header className="titlebar" data-tauri-drag-region>
-      <button
-        type="button"
-        className={`tool-button sidebar-toggle${menuOpen ? " on" : ""}`}
-        title={t(TB, "Seitenleiste ein- oder ausklappen")}
-        aria-label={t(TB, "Seitenleiste ein- oder ausklappen")}
-        aria-expanded={menuOpen}
-        onClick={onToggleSidebar}
-      >
-        <Icon name="sidebar" size={18} />
-      </button>
+      {onToggleSidebar ? (
+        <button
+          type="button"
+          className="tool-button sidebar-toggle"
+          title={t(TB, "Seitenleiste ein- oder ausklappen")}
+          aria-label={t(TB, "Seitenleiste ein- oder ausklappen")}
+          onClick={onToggleSidebar}
+        >
+          <Icon name="sidebar" size={18} />
+        </button>
+      ) : null}
       <div className="logo-mark" data-tauri-drag-region>
         <Icon name="car" size={18} stroke={2} />
       </div>

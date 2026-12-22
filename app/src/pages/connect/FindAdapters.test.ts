@@ -1,0 +1,26 @@
+import { expect, test } from "vitest";
+import { foundRows } from "./FindAdapters";
+
+const port = (device: string, description: string, likelyAdapter: boolean, chipGuess = "") => ({ device, description, likelyAdapter, chipGuess });
+const device = (id: string, name: string, adapter?: boolean, rssi = 0) => ({ id, name, kinds: 1, label: name, adapter, rssi });
+
+test("one list of USB, paired and Bluetooth adapters, Wi-Fi last", () => {
+  const rows = foundRows(
+    [port("COM3", "USB-SERIAL CH340", true, "CH340"), port("COM5", "Standard Serial over Bluetooth link", true)],
+    [device("", "auto"), device("D2:5C", "IOS-Vlink", true, -58)],
+    "192.168.0.10:35000",
+  );
+  expect(rows.map((r) => [r.icon, r.name, r.choice])).toEqual([
+    ["usb", "COM3", { mode: "cable", port: "COM3" }],
+    ["bluetooth", "COM5", { mode: "cable", port: "COM5" }],
+    ["bluetooth", "IOS-Vlink", { mode: "ble", bleId: "D2:5C" }],
+    ["wifi", rows[3]!.name, { mode: "wifi" }],
+  ]);
+  expect(rows[0]!.about).toContain("CH340");
+  expect(rows[3]!.about).toContain("192.168.0.10:35000");
+});
+
+test("a lamp or a printer port is not offered for a click", () => {
+  const rows = foundRows([port("COM1", "Communications Port", false)], [device("AA", "Govee_H6008", false, -40), device("BB", "")], "x");
+  expect(rows.map((r) => r.key)).toEqual(["wifi"]);
+});

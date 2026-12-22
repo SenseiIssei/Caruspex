@@ -9,7 +9,7 @@ import { navigate } from "../../shell/nav";
 import type { PageId } from "../../shell/pages";
 import { appendLog } from "../../state/session";
 import type { SetupChoice } from "../../shell/SetupAssistant";
-import type { ConnectLatest, Mode, StartConnect } from "./shared";
+import { takeFoundPort, type ConnectLatest, type Mode, type StartConnect } from "./shared";
 
 const MW = "caruspex::MainWindow";
 
@@ -39,9 +39,10 @@ export function useConnectHandovers({
     void (async () => {
       const list = await refreshPorts();
       if (list.some((p) => p.device === lastPort)) {
+        setMode("cable");
         setPort(lastPort);
         appendLog(t(MW, "Verbinde selbsttätig mit %1, so eingestellt.", lastPort));
-        setTimeout(() => startConnect({ port: lastPort }), 0);
+        setTimeout(() => startConnect({ mode: "cable", port: lastPort }), 0);
       } else {
         appendLog(t(MW, "Selbsttätiges Verbinden: Anschluss %1 ist nicht da.", lastPort));
       }
@@ -56,9 +57,7 @@ export function useConnectHandovers({
 
   // The automatic search found the adapter on this port.
   useAppEvent<string>("connect:port-found", (device) => {
-    void refreshPorts().then((list) => {
-      if (list.some((p) => p.device === device)) setPort(device);
-    });
+    void refreshPorts().then((list) => takeFoundPort(list, device, { mode: setMode, port: setPort }));
   });
 
   // A car chosen on the vehicles page.
