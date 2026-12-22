@@ -10,7 +10,8 @@ import { Icon } from "../components/Icon";
 import { StatTile } from "../components/Tiles";
 import { Button, Card, Page, PageHeader } from "../components/ui";
 import { localeNumber, translator } from "../i18n";
-import { useBackendEvent, useInterval } from "../lib/hooks";
+import { useBackendEvent, useInterval, usePageActive } from "../lib/hooks";
+import { betterRun, spentSamples } from "../lib/speedRuns";
 import { startLive, stopLive, useLiveRun } from "../state/liveRun";
 import { useLiveValues } from "../state/liveView";
 import { useSession } from "../state/session";
@@ -54,6 +55,7 @@ type RunKey = "zeroTo100" | "eightyTo120" | "zeroTo60mph" | "quarterMile" | "bra
 
 export default function PerformancePage() {
   const connected = useSession((s) => s.connected);
+  const active = usePageActive();
   // The speed on screen; the timing below takes every reading.
   const speedNow = useLiveValues(SPEED_PID)[0];
   const speed = speedNow !== undefined ? speedNow.toFixed(0) : "--";
@@ -61,23 +63,38 @@ export default function PerformancePage() {
   const [accuracy, setAccuracy] = useState("");
   const [runs, setRuns] = useState<Partial<Record<RunKey, Shown>>>({});
   const samples = useRef<SpeedSample[]>([]);
+  // The best runs of this measurement; their readings may be gone already.
+  const best = useRef<Partial<Record<RunKey, TimedRun>>>({});
+  const analysed = useRef(0);
   const runningRef = useRef(false);
 
   const evaluate = async () => {
-    if (samples.current.length < 3) return;
-    const report: PerformanceReport = await call("analyze_performance", { samples: samples.current });
+    const list = samples.current;
+    const newest = list[list.length - 1]?.t ?? 0;
+    // Nothing new since the last look: the answer would be the same.
+    if (list.length < 3 || newest === analysed.current) return;
+    analysed.current = newest;
+    const keepFrom = list[spentSamples(list)]!.t;
+    const report: PerformanceReport = await call("analyze_performance", { samples: list });
+    // A new measurement started meanwhile: this answer is not about it.
+    if (samples.current !== list) return;
+    // By time, not by count: two answers may cross.
+    while (list.length > 0 && list[0]!.t < keepFrom) list.shift();
+    const find = (key: RunKey, distance: boolean) => (best.current[key] = betterRun(best.current[key], report[key], distance));
+    const found = {
+      zeroTo100: find("zeroTo100", false),
+      eightyTo120: find("eightyTo120", false),
+      zeroTo60mph: find("zeroTo60mph", false),
+      quarterMile: find("quarterMile", false),
+      brake100To0: find("brake100To0", true),
+    };
     // A run that was found stays on its tile until the next measurement.
     setRuns((prev) => {
       const next = { ...prev };
-      const put = (key: RunKey, distance: boolean) => {
-        const shown = showRun(report[key], distance);
+      for (const key of Object.keys(found) as RunKey[]) {
+        const shown = showRun(found[key], key === "brake100To0");
         if (shown) next[key] = shown;
-      };
-      put("zeroTo100", false);
-      put("eightyTo120", false);
-      put("zeroTo60mph", false);
-      put("quarterMile", false);
-      put("brake100To0", true);
+      }
       return next;
     });
     setAccuracy(
@@ -102,6 +119,8 @@ export default function PerformancePage() {
     if (!running) {
       runningRef.current = true;
       samples.current = [];
+      best.current = {};
+      analysed.current = 0;
       setRuns({});
       setState(tr("Misst. Aus dem Stand losfahren oder bei 80 km/h durchbeschleunigen."));
       // Nothing else is read meanwhile: every other value costs accuracy.
@@ -112,7 +131,7 @@ export default function PerformancePage() {
     }
   };
 
-  useInterval(() => void evaluate(), running ? 700 : null);
+  useInterval(() => void evaluate(), running ? (active ? 700 : 5000) : null);
 
   useBackendEvent("live_values", ({ rows }) => {
     if (!runningRef.current) return;

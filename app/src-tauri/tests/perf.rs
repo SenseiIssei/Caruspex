@@ -22,10 +22,11 @@ use std::time::{Duration, Instant};
 
 use alloc::{Counting, Snapshot, Uncounted, paused, snapshot};
 use caruspex_app_lib::bench::{
-    AppSettings, Job, LiveEvent, LiveRow, Sink, Worker, init_english_names,
+    AppSettings, Job, LiveEvent, LiveRow, Sink, Worker, dtc_lexicon, live_name, w,
 };
 use caruspex_data::pids::default_live_pids;
 use caruspex_demo::{DemoOptions, DemoTransport, LineStats, LineTiming, SimulatedSerial};
+use caruspex_i18n::{Language, translate_core_owned, with_language};
 use caruspex_link::Transport;
 use serde_json::Value;
 
@@ -92,7 +93,10 @@ impl Sink for Probe {
 impl Probe {
     fn record(&self, event: &str, text: String, values: u64) {
         let now = Instant::now();
-        let prompt = self.stats.as_ref().and_then(|s| s.get().last_prompt);
+        // From the moment the driver got the prompt: the simulated line
+        // sleeps until its answer is due, and how late that thread wakes
+        // is the machine's, not the worker's.
+        let prompt = self.stats.as_ref().and_then(|s| s.get().prompt_read);
         paused(|| {
             let mut s = self.state.lock().unwrap();
             s.json_bytes += text.len() as u64;
@@ -342,10 +346,13 @@ fn the_live_loop_keeps_to_the_poll_interval_and_allocates_little() {
 #[test]
 fn an_answer_reaches_the_sink_quickly() {
     let _one = SERIAL.lock().unwrap_or_else(|e| e.into_inner());
-    // Under 1 ms on a desktop. The shared macOS runners of the CI wake
-    // threads much later when a neighbour is busy (15 ms and once 50 ms
-    // seen), so the best of three runs counts: a real regression such as a
-    // sleep in the path is slow in every run, a noisy neighbour is not.
+    // Under 1 ms on a desktop. Measured from the moment the driver got the
+    // adapter's prompt: from the moment the prompt was due, the late wake-up
+    // of the simulated line's own thread counted too, and on a busy shared
+    // macOS runner that put the median at 50 to 90 ms in all three runs
+    // (December 2026). The best of three runs still counts: a real
+    // regression such as a sleep in the path is slow in every run, a noisy
+    // neighbour is not.
     let mut medians = Vec::new();
     for _ in 0..3 {
         let (transport, stats) = serial(LineTiming::elm327_115200());
@@ -365,6 +372,39 @@ fn an_answer_reaches_the_sink_quickly() {
     panic!("median latency in every run at least 50 ms: {medians:?}");
 }
 
+/// What the tables behind the interface cost on their first use: allocations
+/// and the heap they keep. In Spanish, because German and English stand in
+/// the code.
+fn texts_and_lexicon() {
+    let measure = |name: &str, job: &dyn Fn()| {
+        let before = snapshot();
+        let t0 = Instant::now();
+        job();
+        let took = t0.elapsed();
+        let used = snapshot().since(before);
+        println!(
+            "| {name} | {:.2} ms, {} allocations, {} KiB in all, {} KiB kept |",
+            ms(took),
+            used.allocs,
+            used.bytes / 1024,
+            used.live / 1024
+        );
+    };
+    let spanish = |job: &dyn Fn()| with_language(Language::Spanish, job);
+    // The core catalog first, it is not what is measured here.
+    spanish(&|| drop(translate_core_owned(Language::Spanish, "Engine speed")));
+    measure("first text of the worker, Spanish", &|| {
+        spanish(&|| assert_ne!(w("Messung gestoppt.", "Measurement stopped."), ""));
+    });
+    measure("first name of a live value, Spanish", &|| {
+        spanish(&|| assert_ne!(live_name(0x0C, "Motordrehzahl"), ""));
+    });
+    measure("fault code lexicon as JSON", &|| {
+        let text = serde_json::to_string(&dtc_lexicon()).unwrap();
+        assert!(text.len() > 1_000_000);
+    });
+}
+
 // --- Report and soak ----------------------------------------------------------
 
 #[test]
@@ -374,18 +414,7 @@ fn report() {
     println!();
     println!("| measurement | value |");
     println!("|---|---|");
-    // What the app builds at start before the window opens: the English
-    // names of the PID table and the built-in packs.
-    let before = snapshot();
-    let t0 = Instant::now();
-    init_english_names();
-    let took = t0.elapsed();
-    let used = snapshot().since(before);
-    println!(
-        "| start: English names of PIDs and packs | {:.2} ms, {} KiB heap |",
-        ms(took),
-        used.live / 1024
-    );
+    texts_and_lexicon();
     let window = Duration::from_secs(5);
     let r = run(instant_demo(), None, six(), window, settings());
     print("demo at once, 6 PIDs", &r);
@@ -440,4 +469,11 @@ fn soak() {
     );
     print("soak, demo at once, 12 PIDs", &r);
     assert!(r.heap_growth < 1024 * 1024, "{}", r.heap_growth);
+}
+
+#[test]
+#[ignore = "prints numbers"]
+fn report_texts_and_lexicon() {
+    let _one = SERIAL.lock().unwrap_or_else(|e| e.into_inner());
+    texts_and_lexicon();
 }

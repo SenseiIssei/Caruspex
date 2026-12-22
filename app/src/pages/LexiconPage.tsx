@@ -102,7 +102,13 @@ export default function LexiconPage() {
       try {
         const [list, fams] = await Promise.all([call("dtc_lexicon"), call("brand_families")]);
         if (cancelled) return;
-        setEntries(list.map((e) => ({ ...e, systemName: e.systemName ?? "", severityLabel: e.severityLabel ?? "" })));
+        // Filled in place: a copy of every line would double the largest
+        // answer of the backend.
+        for (const e of list) {
+          e.systemName ??= "";
+          e.severityLabel ??= "";
+        }
+        setEntries(list as Entry[]);
         setFamilies(fams);
       } catch {
         if (!cancelled) setEntries([]);
