@@ -1126,10 +1126,16 @@ fn opendbc_packs_listen_for_their_cars() {
     let coolant = value("opendbc-vw-mqb", "Coolant");
     assert_eq!(coolant.request, "CAN640");
     assert!(approx(decode(&coolant, &[0, 0, 0, 0xB4, 0, 0, 0, 0]), 87.0));
-    // BYD Atto 3 WHEELSPEED_CLEAN (0x1F0): Intel, 16 bits from bit 0, 0.1 km/h.
+    // BYD Atto 3 WHEELSPEED_CLEAN (0x1F0): Intel, 16 bits from bit 0. 1450 steps
+    // are 99.7 km/h; opendbc's own 0.1 would make 145 of them.
     let byd = value("opendbc-byd-atto3", "Speed");
     assert_eq!(byd.request, "CAN1F0");
-    assert!(approx(decode(&byd, &[0xE8, 0x03, 0, 0, 0, 0, 0, 0]), 100.0));
+    let speed = decode(&byd, &[0xAA, 0x05, 0, 0, 0, 0, 0, 0]);
+    assert!(approx(speed, 99.6875), "{speed}");
+    // Bit 62 of the wheel at the rear right is a flag and no speed.
+    let wheel = value("opendbc-byd-atto3", "Wheel RR");
+    let speed = decode(&wheel, &[0x19, 0, 0x16, 0, 0x19, 0, 0x15, 0x40]);
+    assert!(speed < 2.0, "{speed}");
     // Its brake bit (DRIVE_STATE 0x242, bit 37) and steering angle (0x11F, signed).
     let brake = value("opendbc-byd-atto3", "Brake");
     assert_eq!(decode(&brake, &[0, 0, 0, 0, 0x20, 0, 0, 0]), 1.0);

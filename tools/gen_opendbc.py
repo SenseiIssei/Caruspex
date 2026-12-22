@@ -307,6 +307,8 @@ PACKS = [
         "id": "opendbc-byd-atto3", "dbc": "byd_atto3", "cars": ["byd_atto3"],
         "title_de": "BYD Atto 3 (opendbc, Mithören)",
         "title_en": "BYD Atto 3 (opendbc, listening)",
+        "note": "Speed and wheel speeds: 0.06875 instead of opendbc's 0.1 km/h per step, rear right 14 bits "
+                "(CORRECTIONS in tools/gen_opendbc.py).",
         # The signals opendbc/car/byd/carstate.py reads with a plain meaning.
         # Left out: PEDAL.GAS_PEDAL (0 to 2.55 without a unit, carstate uses
         # RAW_THROTTLE only as "pressed"), the doors (which one is the
@@ -320,6 +322,17 @@ PACKS = [
         ],
     },
 ]
+
+# Signals opendbc scales wrongly: (pack, value) -> (opendbc's factor, the
+# factor to use, the length in bits). BYD Atto 3, messages 1F0 and 122:
+# 0.1 km/h per step makes 139 km/h of 97. A recorded drive against GPS gives
+# 0.0690 and 0.0693 (github.com/commaai/opendbc/issues/3890), the brake unit
+# asked for the same wheel speeds 0.068725 with recorded answers up to
+# 137 km/h (OBDb/BYD-Atto-3 at 5077bcb2945e), VoltaChill 0.06875. The wheel
+# at the rear right has 14 bits, bit 62 says whether it is valid. All of it
+# comes from others, no car was at hand.
+CORRECTIONS = {("opendbc-byd-atto3", key): (0.1, 0.06875, 14 if key == "wheel_rr" else 16)
+               for key in ("speed", "wheel_fl", "wheel_fr", "wheel_rl", "wheel_rr")}
 
 # Range checks of the chosen signals: a signal whose 0/1 meaning is turned
 # around in opendbc would be a "pressed" that reads 1 when released. Each
@@ -560,6 +573,8 @@ def write_pack(pack: dict, cars: list, rows: list[list[str]]) -> str:
     ]
     for brand, model, a, z in cars:
         lines.append(f"#@ match: {brand}|{model}|{a}-{z}")
+    if "note" in pack:
+        lines.append(f"# {pack['note']}")
     lines.append(",".join(HEADER))
     lines.append(f"# Source: opendbc {pack['dbc'].split('/')[-1]}.dbc (MIT licence, comma.ai)")
     buf = io.StringIO()
@@ -598,6 +613,11 @@ def convert() -> int:
                 raise DataError(f"{pack['id']}: {msg}.{sig_name} is not in %")
             if kind in BOOLEAN_KINDS and sig["length"] != 1:
                 raise DataError(f"{pack['id']}: {msg}.{sig_name} is not a single bit")
+            fix = CORRECTIONS.get((pack["id"], kind))
+            if fix:
+                if sig["factor"] != fix[0]:
+                    raise DataError(f"{pack['id']}: {msg}.{sig_name} changed in opendbc, check CORRECTIONS")
+                sig = {**sig, "factor": fix[1], "length": fix[2]}
             en, de, short_en, short_de, unit, low, high = KINDS[kind]
             rows.append([en, short_en, f"CAN{ident:03X}", equation(sig, scale), str(low), str(high), unit,
                          "", "", de, short_de])
