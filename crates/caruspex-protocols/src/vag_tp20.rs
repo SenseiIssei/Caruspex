@@ -10,8 +10,8 @@ use caruspex_link::MessageLink;
 
 use crate::kwp1281::{Ecu, KLineLog, Kwp1281Fault, MeasuringValue, ecu_name};
 use crate::kwp2000::{
-    KLineProtocol, faults_from_reply, identification_text, negative_response_text, service,
-    session, values_from_reply,
+    KLineProtocol, answers, faults_from_reply, identification_text, negative_response_text,
+    service, session, values_from_reply,
 };
 use crate::vag_kline::VagDiagnosis;
 
@@ -87,14 +87,18 @@ impl<L: MessageLink> VagTp20<L> {
                 let text: String = reply.iter().map(|&b| hex2(b) + " ").collect();
                 self.log(&format!("   <- {text}"));
             }
-            if reply.len() >= 3 && reply[0] == service::NEGATIVE {
+            // A refusal names the service it refuses: one of another
+            // service is left over from a request that timed out.
+            if reply.len() >= 3 && reply[0] == service::NEGATIVE && reply[1] == payload[0] {
                 if reply[2] == 0x78 {
                     timeout = PENDING_MS; // control unit still working
                     continue;
                 }
                 return Err(negative_response_text(reply[2]));
             }
-            if reply.first().map(|&b| u32::from(b)) == Some(u32::from(payload[0]) + 0x40) {
+            // A measuring group names its number, so a late answer of
+            // another group is told apart, as on the K-line.
+            if answers(payload, &reply) {
                 return Ok(reply);
             }
             // Something unexpected: listen once more.
