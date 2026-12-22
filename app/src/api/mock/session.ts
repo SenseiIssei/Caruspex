@@ -3,7 +3,8 @@
 // Real hardware is not reachable from a browser, so every other way of
 // connecting answers the way the Worker does when nothing is found.
 import { t } from "../../i18n";
-import type { FaultRow, FreezeFrameRow, LiveRow, StatusRow } from "../types";
+import type { CycleMonitorRow, FaultRow, FreezeFrameRow, LiveRow, StatusRow } from "../types";
+import { driveCycleHelp } from "./areas/diagnose";
 import {
   ADAPTER_VERSION,
   DEMO_VIN,
@@ -23,22 +24,41 @@ function engineEcu(): string {
   return L("Motor (7E8)", "Engine (7E8)");
 }
 
+const MONITORS_B = [
+  { mask: 0x01, de: "Verbrennungsaussetzer", en: "Misfire" },
+  { mask: 0x02, de: "Kraftstoffsystem", en: "Fuel system" },
+  { mask: 0x04, de: "Bauteilüberwachung", en: "Comprehensive components" },
+];
+const MONITORS_C = [
+  { mask: 0x01, de: "Katalysator", en: "Catalyst" },
+  { mask: 0x02, de: "Katalysatorheizung", en: "Heated catalyst" },
+  { mask: 0x04, de: "Tankentlüftung", en: "Evaporative system" },
+  { mask: 0x08, de: "Sekundärluft", en: "Secondary air system" },
+  { mask: 0x10, de: "Klimaanlage", en: "A/C refrigerant" },
+  { mask: 0x20, de: "Lambdasonde", en: "Oxygen sensor" },
+  { mask: 0x40, de: "Lambdasondenheizung", en: "Oxygen sensor heater" },
+  { mask: 0x80, de: "Abgasrückführung", en: "EGR system" },
+];
+
+// PID 41 of the demo engine (DemoTransport engine_pid 0x41): the same
+// monitors counted from engine start, EVAP switched off on every drive.
+function cycleRows(): CycleMonitorRow[] {
+  const s = simulate(car.now());
+  const byteC = 0xe1;
+  let byteD = s.phase === "off" || s.phase === "crank" ? 0xe1 : car.incompleteMonitors(s.runTime) & 0xe1;
+  // Before the first clearing EGR/VVT never finishes, on this drive neither.
+  if (!car.cleared) byteD |= 0x80;
+  const out: CycleMonitorRow[] = [];
+  for (const m of MONITORS_B) out.push({ name: L(m.de, m.en), enabled: true, complete: true });
+  for (const m of MONITORS_C) {
+    if (0xe5 & m.mask) out.push({ name: L(m.de, m.en), enabled: (byteC & m.mask) !== 0, complete: (byteC & m.mask) !== 0 && (byteD & m.mask) === 0 });
+  }
+  return out;
+}
+
 function readiness(): { names: string[]; ready: boolean[] } {
-  const b = [
-    { mask: 0x01, de: "Verbrennungsaussetzer", en: "Misfire" },
-    { mask: 0x02, de: "Kraftstoffsystem", en: "Fuel system" },
-    { mask: 0x04, de: "Bauteilüberwachung", en: "Comprehensive components" },
-  ];
-  const c = [
-    { mask: 0x01, de: "Katalysator", en: "Catalyst" },
-    { mask: 0x02, de: "Katalysatorheizung", en: "Heated catalyst" },
-    { mask: 0x04, de: "Tankentlüftung", en: "Evaporative system" },
-    { mask: 0x08, de: "Sekundärluft", en: "Secondary air system" },
-    { mask: 0x10, de: "Klimaanlage", en: "A/C refrigerant" },
-    { mask: 0x20, de: "Lambdasonde", en: "Oxygen sensor" },
-    { mask: 0x40, de: "Lambdasondenheizung", en: "Oxygen sensor heater" },
-    { mask: 0x80, de: "Abgasrückführung", en: "EGR system" },
-  ];
+  const b = MONITORS_B;
+  const c = MONITORS_C;
   const byteB = 0x07;
   const byteC = 0xe5;
   const byteD = car.readinessD();
@@ -124,6 +144,7 @@ export function refreshStatusAndFaults(): void {
   emit("faults", { rows });
   log(rows.length === 0 ? t(W, "Fehlerspeicher gelesen: kein Eintrag.") : t(W, "Fehlerspeicher gelesen: %1 Einträge.", rows.length));
   emit("supported_pids", { pids: SUPPORTED_PIDS });
+  emit("readiness_detail", { cycle: SUPPORTED_PIDS.includes(0x41) ? cycleRows() : [], ...driveCycleHelp() });
   emit("busy", { active: false });
 }
 

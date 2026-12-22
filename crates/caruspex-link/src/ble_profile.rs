@@ -26,7 +26,7 @@ pub struct BleChannel {
     pub notify_characteristic: Option<usize>,
     pub write_characteristic: Option<usize>,
     pub write_without_response: bool,
-    /// "FFF0", "FFE0", "vLinker", ... or "generic"
+    /// "FFF0", "FFE0", "18F0", ... or "generic"
     pub profile: String,
 }
 
@@ -57,7 +57,9 @@ struct KnownProfile {
     write: String,
 }
 
-// Collected from adapters on the market and the apps that talk to them.
+// Collected from adapters on the market and the apps that talk to them; the
+// source stands with each entry. None of these services belongs to OBD
+// adapters alone, see is_obd_adapter.
 fn known_profiles() -> Vec<KnownProfile> {
     let p = |name, service: String, notify: String, write: String| KnownProfile {
         name,
@@ -66,28 +68,36 @@ fn known_profiles() -> Vec<KnownProfile> {
         write,
     };
     vec![
-        // Most ELM327 BLE clones, Vgate iCar Pro BLE, Veepeak OBDCheck BLE
+        // OBDLink CX: FFF1 notifies, FFF2 takes the commands (OBDLink's
+        // support page "OBDLink CX Adapter Notes"). Also Veepeak and Carista
+        // (OpenCarMind, docs/ADAPTERS.md, MIT) and many ELM327 BLE clones
+        // (LTSupportAutomotive, MIT). Lamps use the same module.
         p(
             "FFF0",
             short_uuid("fff0"),
             short_uuid("fff1"),
             short_uuid("fff2"),
         ),
-        // Vgate vLinker MC+, FS and BM+ in BLE mode
+        // Vgate iCar Pro BLE, "IOS-Vlink" (OpenCarMind, docs/ADAPTERS.md,
+        // MIT). Bluetooth receipt printers use the same service
+        // (WebBluetoothCG/demos, bluetooth-printer).
         p(
-            "vLinker",
+            "18F0",
             short_uuid("18f0"),
             short_uuid("2af0"),
             short_uuid("2af1"),
         ),
-        // HM-10 style modules, one characteristic for both directions
+        // HM-10 style modules, one characteristic for both directions, and
+        // LELink (OpenCarMind, docs/ADAPTERS.md, MIT)
         p(
             "FFE0",
             short_uuid("ffe0"),
             short_uuid("ffe1"),
             short_uuid("ffe1"),
         ),
-        // OBDLink CX, LELink and others with this vendor service
+        // vLinker MC+, FS and MS in BLE mode (OpenCarMind, docs/ADAPTERS.md,
+        // MIT) and others (LTSupportAutomotive, MIT). NIIMBOT label printers
+        // use the same service (MultiMote/niimbluelib, MIT).
         p(
             "E781",
             "e7810a71-73ae-499d-8c15-faa9aef0c3f2".into(),
@@ -228,6 +238,17 @@ pub(crate) fn choose_ble_channel(services: &[BleServiceDesc]) -> BleChannel {
     BleChannel::default()
 }
 
+/// `word` at the start of the name or after anything but a letter or digit:
+/// "iCar Pro" and "V-iCar", not "MiniCar".
+fn starts_a_word(name: &str, word: &str) -> bool {
+    name.match_indices(word).any(|(at, _)| {
+        !name[..at]
+            .chars()
+            .next_back()
+            .is_some_and(char::is_alphanumeric)
+    })
+}
+
 /// How much a device name looks like an OBD adapter, 0 = not at all. Used to
 /// sort the scan list and to pick the device when searching automatically.
 pub fn obd_adapter_name_score(name: &str) -> i32 {
@@ -236,14 +257,13 @@ pub fn obd_adapter_name_score(name: &str) -> i32 {
         return 0;
     }
     // Strong hints first: names that only OBD adapters use.
-    const STRONG: [&str; 16] = [
+    const STRONG: [&str; 15] = [
         "obd",
         "elm327",
         "elm 327",
         "vlink",
         "v-link",
         "vgate",
-        "icar",
         "obdlink",
         "veepeak",
         "konnwei",
@@ -254,7 +274,7 @@ pub fn obd_adapter_name_score(name: &str) -> i32 {
         "scan tool",
         "obdii",
     ];
-    if STRONG.iter().any(|s| n.contains(s)) {
+    if STRONG.iter().any(|s| n.contains(s)) || starts_a_word(&n, "icar") {
         return 3;
     }
     const WEAK: [&str; 6] = ["elm", "car", "diag", "can", "ble", "spp"];
@@ -264,7 +284,7 @@ pub fn obd_adapter_name_score(name: &str) -> i32 {
     0
 }
 
-/// The known adapter profile ("FFF0", "vLinker", ...) whose service a device
+/// The known adapter profile ("FFF0", "18F0", ...) whose service a device
 /// names in its advertisement, if any. Only a hint for the scan list: many
 /// adapters advertise no service at all, and whether a device may be
 /// written to is decided after connecting, by [`is_obd_adapter`].
@@ -279,31 +299,26 @@ pub fn advertised_profile<S: AsRef<str>>(service_uuids: &[S]) -> Option<&'static
         .map(|p| p.name)
 }
 
-/// The score of a device in the scan list: its name, and an advertised
-/// service that only OBD adapters use (vLinker, OBDLink/LELink) counts like
-/// an adapter name. The common serial modules (FFF0, FFE0, Nordic UART) are
-/// also in lamps and toys, so they only lift a device above a stranger.
+/// The score of a device in the scan list: its name. A known serial service
+/// in the advertisement only lifts it above a stranger, because lamps, toys
+/// and printers use every one of these services too.
 pub fn scan_score(name: &str, profile: Option<&str>) -> i32 {
     let by_name = obd_adapter_name_score(name);
     match profile {
-        Some("vLinker" | "E781") => by_name.max(3),
         Some(_) => by_name.max(1),
         None => by_name,
     }
 }
 
-/// Whether a device may be written to at all. A serial channel alone proves
+/// Whether a device may be written to at all. A serial channel proves
 /// nothing: lamps, sensors and toys use the same FFF0, FFE0 or Nordic UART
-/// modules as cheap adapters, and an ATZ sent to them may switch or
-/// reconfigure them. So the device has to look like an OBD adapter by its
-/// name, or offer one of the vendor services only OBD adapters use (vLinker,
-/// OBDLink/LELink). Nothing, not even switching on notifications, goes to
-/// any other device.
+/// modules as cheap adapters, receipt printers the 18F0 service of the Vgate
+/// adapters and label printers the E781 service, and an ATZ sent to them may
+/// switch, reconfigure or print something. So the device has to look like an
+/// OBD adapter by its name. Nothing, not even switching on notifications,
+/// goes to any other device.
 pub(crate) fn is_obd_adapter(name: &str, channel: &BleChannel) -> bool {
-    channel.valid()
-        && (obd_adapter_name_score(name) >= 3
-            || channel.profile == "vLinker"
-            || channel.profile == "E781")
+    channel.valid() && obd_adapter_name_score(name) >= 3
 }
 
 #[cfg(test)]
@@ -381,17 +396,17 @@ mod tests {
     }
 
     #[test]
-    fn vlinker_and_hm10_style_adapters_are_recognised() {
-        let vlinker = vec![svc(
+    fn vgate_and_hm10_style_adapters_are_recognised() {
+        let vgate = vec![svc(
             "18f0",
             vec![
                 chr("2af1", false, true, false),
                 chr("2af0", true, false, false),
             ],
         )];
-        let ch = choose_ble_channel(&vlinker);
+        let ch = choose_ble_channel(&vgate);
         assert!(ch.valid());
-        assert_eq!(ch.profile, "vLinker");
+        assert_eq!(ch.profile, "18F0");
         assert_eq!(ch.notify_characteristic, Some(1));
         assert_eq!(ch.write_characteristic, Some(0));
         assert!(!ch.write_without_response);
@@ -471,6 +486,9 @@ mod tests {
         assert_eq!(obd_adapter_name_score("Android-Vlink"), 3);
         assert_eq!(obd_adapter_name_score("V-LINK"), 3);
         assert_eq!(obd_adapter_name_score("Veepeak"), 3);
+        assert_eq!(obd_adapter_name_score("iCar Pro BLE 4.0"), 3);
+        assert_eq!(obd_adapter_name_score("V-iCar"), 3);
+        assert_eq!(obd_adapter_name_score("MiniCar 42"), 1);
         assert_eq!(obd_adapter_name_score("BLE Device"), 1);
         assert_eq!(obd_adapter_name_score("Meine Kopfhörer"), 0);
         assert_eq!(obd_adapter_name_score(""), 0);
@@ -501,15 +519,31 @@ mod tests {
         )]);
         assert_eq!(govee.profile, "generic");
         assert!(!is_obd_adapter("Govee_H6008_1A2B", &govee));
-        // Services only OBD adapters use count even without a name.
-        let vlinker = choose_ble_channel(&[svc(
+        // The services of Vgate and vLinker adapters are in printers too:
+        // without an adapter's name nothing is printed.
+        let vgate = choose_ble_channel(&[svc(
             "18f0",
             vec![
                 chr("2af1", false, true, false),
                 chr("2af0", true, false, false),
             ],
         )]);
-        assert!(is_obd_adapter("", &vlinker));
+        let e781 = choose_ble_channel(&[svc(
+            "e7810a71-73ae-499d-8c15-faa9aef0c3f2",
+            vec![chr(
+                "bef8d6c9-9c21-4c9e-b632-bd58c1009f9f",
+                true,
+                false,
+                true,
+            )],
+        )]);
+        assert_eq!(e781.profile, "E781");
+        assert!(is_obd_adapter("IOS-Vlink", &vgate));
+        assert!(!is_obd_adapter("MPT-II", &vgate));
+        assert!(!is_obd_adapter("", &vgate));
+        assert!(is_obd_adapter("vLinker MC-IOS", &e781));
+        assert!(!is_obd_adapter("D110-E814021234", &e781));
+        assert!(!is_obd_adapter("", &e781));
         // Without a channel nothing is an adapter.
         assert!(!is_obd_adapter("OBDII", &BleChannel::default()));
     }
@@ -520,7 +554,7 @@ mod tests {
             advertised_profile(&["0000FFF0-0000-1000-8000-00805F9B34FB"]),
             Some("FFF0")
         );
-        assert_eq!(advertised_profile(&["180a", "18f0"]), Some("vLinker"));
+        assert_eq!(advertised_profile(&["180a", "18f0"]), Some("18F0"));
         assert_eq!(
             advertised_profile(&["E7810A71-73AE-499D-8C15-FAA9AEF0C3F2"]),
             Some("E781")
@@ -530,9 +564,10 @@ mod tests {
     }
 
     #[test]
-    fn the_scan_score_trusts_only_adapter_services() {
-        assert_eq!(scan_score("", Some("vLinker")), 3);
-        assert_eq!(scan_score("", Some("E781")), 3);
+    fn the_scan_score_trusts_the_name_not_the_service() {
+        assert_eq!(scan_score("", Some("18F0")), 1);
+        assert_eq!(scan_score("D110-E814021234", Some("E781")), 1);
+        assert_eq!(scan_score("vLinker MC-IOS", Some("E781")), 3);
         // A lamp with an FFF0 module is lifted above strangers, not more.
         assert_eq!(scan_score("Govee_H6008_1A2B", Some("FFF0")), 1);
         assert_eq!(scan_score("OBDII", Some("FFF0")), 3);
