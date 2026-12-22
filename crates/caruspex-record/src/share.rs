@@ -11,7 +11,7 @@
 //! [`share_recording`] returns the new file and a preview of what is in it,
 //! so the user sees it before the file is saved or attached anywhere.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
 
 use caruspex_i18n::l;
 use caruspex_link::{HeaderFormat, split_messages};
@@ -166,18 +166,33 @@ fn line_digits(buffer: &[u8]) -> Vec<Vec<(usize, u8)>> {
 const MAX_PREFIX: usize = 16;
 /// A checksum byte at the end of a K-line or J1850 line.
 const MAX_SUFFIX: usize = 2;
+/// Lines in a row that add nothing to the VIN but may stand inside it: a
+/// second unit answering a functional 09 02 between the frames of the first.
+const MAX_IDLE_LINES: usize = 4;
+
+/// What [`match_from`] tried in vain: (line, digit, nibbles left, idle
+/// lines before).
+type Tried = HashSet<(usize, usize, usize, usize)>;
 
 /// Matches `target` (nibbles) from line `li`, digit `at` on; returns the
-/// buffer positions of the matched nibbles.
+/// buffer positions of the matched nibbles. `idle` counts the lines just
+/// before that added nothing. `failed` holds what was tried in vain from
+/// the same start, so no way is walked twice.
 fn match_from(
     lines: &[Vec<(usize, u8)>],
     li: usize,
     at: usize,
     target: &[u8],
+    idle: usize,
     out: &mut Vec<usize>,
+    failed: &mut Tried,
 ) -> bool {
     if target.is_empty() {
         return true;
+    }
+    let key = (li, at, target.len(), idle);
+    if failed.contains(&key) {
+        return false;
     }
     let line = &lines[li];
     let mut k = 0;
@@ -189,18 +204,23 @@ fn match_from(
         return true;
     }
     // Only a whole byte may continue on the next line, and only once this
-    // line is used up (apart from a checksum).
+    // line is used up (apart from a checksum). A short line may add nothing
+    // (another unit answering in between), but only a few in a row: without
+    // a limit a failed match went on over every short poll after it, three
+    // ways each, and never ended on a long recording.
     let rest = line.len() - (at + k);
-    if k % 2 == 0 && rest <= MAX_SUFFIX && li + 1 < lines.len() {
+    let idle = if k > 0 { 0 } else { idle + 1 };
+    if k % 2 == 0 && rest <= MAX_SUFFIX && idle <= MAX_IDLE_LINES && li + 1 < lines.len() {
         for skip in 0..=MAX_PREFIX.min(lines[li + 1].len()) {
             let before = out.len();
-            if match_from(lines, li + 1, skip, &target[k..], out) {
+            if match_from(lines, li + 1, skip, &target[k..], idle, out, failed) {
                 return true;
             }
             out.truncate(before);
         }
     }
     out.truncate(out.len() - k);
+    failed.insert(key);
     false
 }
 
@@ -212,11 +232,18 @@ fn mask_hex(buffer: &mut [u8], vin: &[u8]) -> usize {
     let lines = line_digits(buffer);
     let mut hidden = std::collections::BTreeSet::new();
     let mut places = 0;
+    // At most MAX_IDLE_LINES lines in a row add nothing to the VIN, so one
+    // start reaches a bounded number of lines and this stays small.
+    let mut failed = Tried::new();
+    let mut positions = Vec::new();
     for li in 0..lines.len() {
         for at in 0..lines[li].len() {
-            let mut positions = Vec::new();
-            if lines[li][at].1 != target[0] || !match_from(&lines, li, at, &target, &mut positions)
-            {
+            if lines[li][at].1 != target[0] {
+                continue;
+            }
+            failed.clear();
+            positions.clear();
+            if !match_from(&lines, li, at, &target, 0, &mut positions, &mut failed) {
                 continue;
             }
             // A place counts once, however many ways lead to it.

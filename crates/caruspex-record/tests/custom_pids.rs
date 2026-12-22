@@ -1252,3 +1252,19 @@ fn a_row_can_count_up_the_request() {
         144
     );
 }
+
+#[test]
+fn a_long_chain_of_operators_is_refused_instead_of_overflowing_the_stack() {
+    // No parenthesis at all, but every operator adds a level to the tree
+    // that evaluation walks down recursively.
+    for op in ["+", "*", "<", "-", "/"] {
+        let text = vec!["A"; 5000].join(op);
+        let eq = TorqueEquation::new(&text);
+        assert!(!eq.ok(), "{op}");
+        assert!(eq.evaluate(&[1]).is_err(), "{op}");
+    }
+    // A long but sensible sum still works.
+    let eq = TorqueEquation::new(&vec!["A"; 60].join("+"));
+    assert!(eq.ok(), "{}", eq.error());
+    assert_eq!(eq.evaluate(&[2]), Ok(120.0));
+}
