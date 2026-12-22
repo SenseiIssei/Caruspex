@@ -66,6 +66,15 @@ sources below were added.
   684ff5e: honda/eny1.json (`honda-eny1.csv`). Licence:
   `LICENSE-Apache-2.0`. Changes made: rewritten as Torque equations with our
   own names in German and English.
+- Esco EV OBD Scanner car files by Esa Pelttari,
+  https://github.com/EsaHub/EscoEvObdScanner at commit 722f12c203:
+  EscoEvObdScanner/cars/stellantis-ecmp.json (`stellantis-ecmp.csv`), and
+  Audi e-tron GT OBD reference by Andreas Öhman,
+  https://github.com/anohman77-hub/etron-gt-obd-reference at commit 42d95bb:
+  FINDINGS.md (`audi-e-tron-gt.csv`). Both CC BY 4.0,
+  https://creativecommons.org/licenses/by/4.0/, text: `LICENSE-CC-BY-4.0`.
+  Changes made: a selection of the values, rewritten as Torque equations with
+  our own names in German and English.
 
 ## Removed in 2026-11
 
