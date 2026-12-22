@@ -218,6 +218,10 @@ fn run(argv: &[String]) -> i32 {
             return 1;
         }
     };
+    if opt.help {
+        say(USAGE);
+        return 0;
+    }
     let as_json = opt.json;
     // Only `report` takes a file name and `enet` an address; elsewhere it
     // stays an unknown option.

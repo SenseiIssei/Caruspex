@@ -188,6 +188,16 @@ pub struct MonitorGuideRow {
     pub cold_start: bool,
 }
 
+/// One readiness monitor on the current drive (PID 41), by the name of its
+/// PID 01 entry.
+#[derive(Clone, Debug, Default, Serialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct CycleMonitorRow {
+    pub name: String,
+    pub enabled: bool,
+    pub complete: bool,
+}
+
 #[derive(Clone, Debug, Default, Serialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct AdapterCheckRow {
@@ -304,7 +314,7 @@ pub struct BleDeviceRow {
     pub kinds: i32,
     /// Signal strength in dBm, 0 when unknown (paired classic devices).
     pub rssi: i32,
-    /// The known adapter profile the device advertised ("FFF0", "vLinker"),
+    /// The known adapter profile the device advertised ("FFF0", "18F0"),
     /// empty if none.
     pub profile: String,
 }

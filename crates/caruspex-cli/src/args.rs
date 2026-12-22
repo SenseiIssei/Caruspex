@@ -77,6 +77,8 @@ pub struct Options {
     pub rate: i32,
     /// j1939: clear the faults after reading them.
     pub clear: bool,
+    /// `--help` after a command: print the usage text and do nothing else.
+    pub help: bool,
     /// kkl: scan all known control units.
     pub scan: bool,
     /// kkl: one control unit, hex address, -1 for none.
@@ -115,6 +117,7 @@ impl Options {
             rate: 0,
             clear: false,
             scan: false,
+            help: false,
             address: -1,
             groups: Vec::new(),
             lang: String::new(),
@@ -215,6 +218,7 @@ impl Options {
                 "--demo" => o.demo = true,
                 "--json" => o.json = true,
                 "-v" => o.verbose = true,
+                "--help" | "-h" => o.help = true,
                 // The output file of `report`; main refuses it for the
                 // other commands with the usual message.
                 _ if o.output.is_empty() && !arg.is_empty() && !arg.starts_with('-') => {
@@ -270,6 +274,18 @@ mod tests {
         assert_eq!(o.seconds, 0);
         assert_eq!(o.port, "COM3");
         assert_eq!(o.baud, 38400);
+    }
+
+    #[test]
+    fn help_works_after_a_command() {
+        for word in ["--help", "-h"] {
+            assert!(Options::parse(&args(&["cli", "kkl", word])).unwrap().help);
+        }
+        assert!(
+            !Options::parse(&args(&["cli", "kkl", "--scan"]))
+                .unwrap()
+                .help
+        );
     }
 
     #[test]
