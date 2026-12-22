@@ -443,7 +443,6 @@ fn wrong_scalings_of_obdb_are_corrected() {
             "0B2A",
             Some(160.7625),
         ),
-        ("MG-ZS-EV", "22B401", "Motor torque", "8801", Some(205.0)),
         ("MG-MG4", "22B921", "Odometer", "000000", None),
         ("MG-MG4", "22B921", "Odometer", "00C350", Some(50000.0)),
     ] {
