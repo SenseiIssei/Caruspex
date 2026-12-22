@@ -70,6 +70,24 @@ impl Adapter {
     }
 }
 
+/// Connected and everything read: the last event of that is the end of
+/// "busy", after the supported PIDs.
+fn everything_read(sink: &Collect) -> bool {
+    let until = Instant::now() + PATIENCE;
+    while Instant::now() < until {
+        let done = {
+            let events = sink.0.lock().unwrap();
+            let after = events.iter().position(|(e, _)| e == "supported_pids");
+            after.is_some_and(|i| events[i..].iter().any(|(e, _)| e == "busy"))
+        };
+        if done {
+            return true;
+        }
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    false
+}
+
 fn worker_with_pauses(pauses: &[u64]) -> (Worker, Arc<Collect>) {
     let sink = Arc::new(Collect::default());
     let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
@@ -128,7 +146,7 @@ fn an_adapter_that_stays_away_is_given_up() {
     let (worker, sink) = worker_with_pauses(&[20, 40]);
     let handle = start(worker);
     handle.send(over_wifi(adapter.port));
-    assert!(wait_for(&sink, "supported_pids", 1, PATIENCE));
+    assert!(everything_read(&sink));
     sink.take();
     adapter.leaves();
     // The loss, and the end of the tries.
