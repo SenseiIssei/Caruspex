@@ -81,7 +81,7 @@ Manufacturer codes per family: before 2026-12-10, after the first three imports 
 | Mercedes-Benz/Smart | 3 | 59 | 140 | 1 | 12 | 18 | 121 |
 | Ford | 109 | 122 | 140 | 80 | 18 | 20 | 40 |
 | Mazda | 4 | 37 | 66 | 1 | 22 | 26 | 39 |
-| GM | 39 | 904 | 2371 | 39 | 11 | 19 | 2313 |
+| GM | 39 | 904 | 2849 | 39 | 11 | 41 | 2769 |
 | Opel/Vauxhall | 0 | 0 | 2 | 0 | 0 | 0 | 2 |
 | Toyota/Lexus | 38 | 95 | 143 | 28 | 33 | 39 | 76 |
 | Honda/Acura | 58 | 68 | 79 | 26 | 17 | 25 | 28 |
@@ -99,7 +99,7 @@ Manufacturer codes per family: before 2026-12-10, after the first three imports 
 | Suzuki | 0 | 0 | 8 | 0 | 0 | 0 | 8 |
 | Saab | 0 | 0 | 101 | 0 | 0 | 0 | 101 |
 | Isuzu | 0 | 0 | 10 | 0 | 0 | 1 | 9 |
-| **Total** | **722** | **2412** | **5246** | **294** | **618** | **900** | **4052** |
+| **Total** | **722** | **2412** | **5724** | **294** | **618** | **922** | **4508** |
 
 ### Marked as unconfirmed
 
@@ -122,6 +122,14 @@ Some makers use one number for different faults, depending on the car or on the 
 - Nissan C258E: in the driver assistance of the Ariya (10246446) and in the radar control unit of the Infiniti QX60 (11033024).
 
 Read again on the way: Jaguar/Land Rover B14AD is the touch screen, as its bulletin (10142161) says, and Hyundai C1604 is filed under the chassis, not under the steering. None of this was tested on a car.
+
+### New codes of GM, 2026-12-22
+
+478 codes, most of them from 35 more of GM's public OBD documents (hybrids and starter generators of 2007 to 2013, gasoline and diesel engines up to 2025), some from bulletins at NHTSA. Every row was read in its document; the text of the documents at hand was searched again for 247 of them, and all are there. 22 older codes are confirmed by a second source now.
+
+- P09E0 to P09EF say that a single cylinder runs lean or rich compared with the others. They do not name the cylinder, because the document does not say which number belongs to which.
+- Left out: P1431 to P1433, P1791 and U2103 mean different things depending on the car, and about 25 codes of which only the number is known.
+- Nothing is carried over to Opel.
 
 ### New codes of the Volkswagen group and Porsche, 2026-12-22
 

@@ -2234,27 +2234,38 @@ VOLVO;U2107;Collision avoidance message implausible;;;-;low;network;;single;1019
 VOLVO;U2109;Emergency call backup battery;;;-;medium;body;;single;10231938,10234791,10249363
 VOLVO;U2300;Control unit configuration;;;-;low;network;;single;10234752
 VOLVO;U2400;Control unit software missing or faulty;;;-;low;network;;single;10161773
+GM;B017F;Gear position display in the selector unit;;fault;-;low;transmission;;single;GM-18OBDG03A
+GM;B0205;Left front camera;;over temperature;-;medium;body;;single;GM-24OBDG03B,GM-23OBDG04B
+GM;B0206;Right front camera;;over temperature;-;medium;body;;single;GM-24OBDG03B,GM-23OBDG04B
+GM;B071F;Remote gear position display;;internal fault;-;medium;transmission;ecu_internal;single;GM-18OBDG03A
+GM;B0979;Auxiliary power outlet indicator lamp;;circuit;-;low;body;;single;GM-07GRP16PHTHCM
 GM;B1008;Front camera calibration;;not learned;-;medium;body;;single;GM-20OBDG07
 GM;B1010;Convertible top position sensors;;implausible signal;-;medium;body;;single;10163264
+GM;B1011;Information stored: driver assistance disabled;;;-;low;body;;single;GM-20OBDG07
 GM;B1015;VIN not programmed or incompatible;;;-;medium;body;;single;GM-20OBDG03B
 GM;B101D;Control unit electronics;;internal fault;-;medium;body;ecu_internal;single;GM-24OBDG03D
 GM;B101E;Control unit software missing or faulty;;;-;medium;body;ecu_internal;single;GM-24OBDG03D
 GM;B1265;Entertainment system remote enable;;circuit;-;low;body;;single;10190305
 GM;B1296;Convertible top header latched cylinder switch;;;-;medium;body;;single;10163264
 GM;B1307;Convertible top bell crank switch;;;-;medium;body;;single;10163264
+GM;B1325;Control unit supply voltage;;outside the valid range;-;medium;charging;battery_low;single;GM-20OBDG07,GM-23OBDG03D
 GM;B13AA;Combined mobile network and GPS antenna;;fault;-;low;body;;single;GM-23OBDG04B
 GM;B1422;Ignition switch;;implausible signal;-;medium;hybrid;;single;GM-2006FILE11HCM
+GM;B1452;Auxiliary power outlet relay;;circuit;-;low;body;;single;GM-07GRP16PHTHCM
 GM;B14DC;Driver front seat inboard airbag;;;-;high;airbag;airbag;single;10185715
 GM;B1517;Battery voltage;;too low;-;medium;body;battery_low;single;GM-20OBDG07
 GM;B1594;Surround view camera rear video line;;fault;-;low;body;;single;GM-24OBDG04B
 GM;B1595;Surround view camera front video line;;fault;-;low;body;;single;GM-24OBDG04B
 GM;B1597;Surround view camera right video line;;fault;-;low;body;;single;GM-24OBDG04B
 GM;B1598;Surround view camera left video line;;fault;-;low;body;;single;GM-24OBDG04B
+GM;B172E;Driver seat cushion haptic alert left rear;;;-;low;body;;single;10154540
 GM;B1837;LED backlight dimming control;;;-;low;body;;single;11009481
 GM;B19F2;Steering wheel touch sensor;;fault;-;medium;steering;;single;11011193
 GM;B1A01;Front camera and long range radar detect different objects;;;-;medium;body;;single;GM-24OBDG03D
 GM;B1A04;Front camera;;implausible signal;-;medium;body;;single;GM-20OBDG03E
 GM;B1A09;Ethernet data bus;;fault;-;medium;network;can_bus;single;GM-23OBDG03D
+GM;B1A0B;Ethernet data bus branch %1;12;fault;-;medium;network;;single;GM-23OBDG03B,GM-24OBDG04B
+GM;B1A37;Steering wheel control switch;;circuit;-;low;steering;;single;10239640
 GM;B1A62;Surround view camera rear;;fault;-;low;body;;single;GM-24OBDG04B
 GM;B1A68;Surround view camera front;;fault;-;low;body;;single;GM-24OBDG04B
 GM;B1A69;Surround view camera left;;fault;-;low;body;;single;GM-24OBDG04B
@@ -2266,6 +2277,8 @@ GM;B1B3B;Left rear short range radar sensor;;implausible signal;-;medium;body;;s
 GM;B1B3C;Right rear short range radar sensor;;implausible signal;-;medium;body;;single;GM-20OBDG03E
 GM;B1B44;GPS signal;;implausible signal;-;low;body;;single;GM-24OBDG04B
 GM;B1B46;GPS speed and vehicle speed do not agree;;;-;low;body;;single;GM-24OBDG04B
+GM;B1BA5;Navigation map data corrupted;;;-;low;body;;single;GM-23OBDG03B,GM-24OBDG04B
+GM;B1DBE;Rear air distribution actuator right;;;-;low;climate;;single;11013348
 GM;B269A;Heater coolant pump;;open;-;low;climate;;single;GM-16OBDG03
 GM;B269C;Heater coolant pump;;circuit low;-;low;climate;;single;GM-16OBDG03
 GM;B269D;Heater coolant pump;;circuit high;-;low;climate;;single;GM-16OBDG03
@@ -2374,7 +2387,14 @@ GM;B2BC3;Blower motor speed signal;;overspeed;-;low;climate;;single;GM-24OBDG03D
 GM;B2BC4;Blower motor speed signal;;underspeed;-;low;climate;;single;GM-24OBDG03D
 GM;B2BCC;Vehicle cockpit unit;;internal fault;-;low;body;ecu_internal;single;GM-24OBDG03D
 GM;B2BCD;Integrated display module;;internal fault;-;low;body;ecu_internal;single;GM-24OBDG03D
+GM;B3006;Engine hood switch;;outside the valid range;-;low;body;;single;GM-07GRP16PHTHCM
+GM;B3008;Engine hood switch;;signal too low;-;low;body;;single;GM-07GRP16PHTHCM
+GM;B3009;Engine hood switch;;signal too high;-;low;body;;single;GM-07GRP16PHTHCM
 GM;B3602;Convertible top button;;;-;medium;body;;single;10163264
+GM;B3623;Distance buttons of the adaptive cruise control on the steering wheel;;circuit;-;low;body;;single;GM-23OBDG03A,GM-23OBDG03D
+GM;B3654;Auxiliary power outlet switch;;outside the valid range;-;low;body;;single;GM-07GRP16PHTHCM
+GM;B3655;Auxiliary power outlet switch;;signal too low;-;low;body;;single;GM-07GRP16PHTHCM
+GM;B3656;Auxiliary power outlet switch;;signal too high;-;low;body;;single;GM-07GRP16PHTHCM
 GM;B3669;Convertible top rear lid cylinder extended sensor;;;-;medium;body;;single;10163264
 GM;B366A;Convertible top front left unlatched switch (RCL);;;-;medium;body;;single;10163264
 GM;B366B;Convertible top front left latched switch (RCL);;;-;medium;body;;single;10163264
@@ -2388,9 +2408,42 @@ GM;B3683;Convertible top header dowel pin switch;;;-;medium;body;;single;1016326
 GM;B3685;Convertible top header latch switch;;;-;medium;body;;single;10163264
 GM;B3840;Parking lamp signal;;circuit low;-;low;body;;single;10018553
 GM;B3841;Parking lamp signal;;circuit high;-;low;body;;single;10018553
+GM;B3844;Auxiliary coolant pump;;control circuit;-;medium;cooling;;single;GM-07GRP16PHTHCM
+GM;B390A;Short range radar sensor;;fault;-;medium;body;;single;GM-20OBDG07
+GM;B390F;Front camera;;signal invalid;-;medium;body;;single;GM-20OBDG07
+GM;B395A;Rear view camera;;signal invalid;-;low;body;;single;GM-20OBDG07
+GM;B395B;Side view camera left;;signal invalid;-;low;body;;single;GM-20OBDG07
+GM;B395C;Side view camera right;;signal invalid;-;low;body;;single;GM-20OBDG07
+GM;B395D;Driver assistance camera;;misaligned;-;medium;body;;single;GM-23OBDG03A,GM-23OBDG03D
+GM;B399A;Front camera supply;;short to ground;-;medium;body;;single;GM-20OBDG07
+GM;B399B;Rear view camera supply;;short to ground;-;low;body;;single;GM-20OBDG07
+GM;B399C;Side view camera left supply;;short to ground;-;low;body;;single;GM-20OBDG07
+GM;B399D;Side view camera right supply;;short to ground;-;low;body;;single;GM-20OBDG07
+GM;C0040;Wheel speed sensor;;circuit;-;medium;brakes;wheel_speed;single;GM-12OBDG07
+GM;C0045;Wheel speed sensor;;circuit;-;medium;brakes;wheel_speed;single;GM-12OBDG07
+GM;C0057;Right front wheel speed sensor;;direction of rotation not plausible;-;medium;brakes;wheel_speed;single;GM-23OBDG03A,GM-24OBDG03A
+GM;C0058;Left rear wheel speed sensor;;direction of rotation not plausible;-;medium;brakes;wheel_speed;single;GM-23OBDG03A,GM-25OBDG07
+GM;C0059;Right rear wheel speed sensor;;direction of rotation not plausible;-;medium;brakes;wheel_speed;single;GM-23OBDG03A,GM-24OBDG03A
+GM;C0131;Brake pressure sensor supply;;outside the valid range;-;medium;brakes;;single;GM-12OBDG07
+GM;C0278;Brake pedal position sensor;;not learned;-;medium;brakes;;single;GM-07GRP16PHTEHPS
+GM;C027E;Longitudinal acceleration sensor %1;2;fault;-;medium;brakes;;single;GM-20OBDG03B
+GM;C0282;Brake pedal position sensor;;circuit range/performance;-;medium;brakes;;single;GM-07GRP16PHTEHPS
+GM;C0283;Brake pedal position sensor;;circuit low;-;medium;brakes;;single;GM-07GRP16PHTEHPS
+GM;C0284;Brake pedal position sensor;;circuit high;-;medium;brakes;;single;GM-07GRP16PHTEHPS
+GM;C0294;Brake switch/brake pedal position sensor correlation;;;-;medium;brakes;brake_switch;single;GM-07GRP16PHTEHPS
 GM;C0378;Front axle switch circuit;;signal invalid;-;medium;transmission;;single;10022472
 GM;C0398;Transfer case actuator position and range position do not agree;;;-;medium;transmission;;confirmed;10123492,10190925
+GM;C0460;Steering wheel angle sensor;;fault;-;medium;steering;;single;GM-23OBDG03D
+GM;C0676;Brake fluid level switch;;circuit;-;medium;brakes;;single;GM-23OBDG03A,GM-24OBDG03A
+GM;C0677;Brake fluid level switch;;circuit;-;medium;brakes;;single;GM-23OBDG03A,GM-24OBDG03A
+GM;C0678;Brake fluid level switch;;fault;-;medium;brakes;;single;GM-24OBDG03A
+GM;C0697;Lateral acceleration sensor;;signal too low;-;medium;brakes;;single;GM-23OBDG07,GM-25OBDG07
+GM;C0698;Lateral acceleration sensor;;signal too high;-;medium;brakes;;single;GM-23OBDG07,GM-25OBDG07
+GM;C0699;Lateral acceleration sensor;;signal stuck;-;medium;brakes;;single;GM-23OBDG07,GM-25OBDG07
+GM;C0899;Control unit supply voltage;;too low;-;medium;charging;battery_low;single;GM-12OBDG07
+GM;C0900;Control unit supply voltage;;too high;-;medium;charging;;single;GM-12OBDG07
 GM;C102A;Reverse gear signal;;circuit;-;medium;steering;;single;GM-20OBDG03C
+GM;C103C;Left front strut position sensor;;implausible signal;-;medium;chassis;;single;10242237
 GM;C106A;ABS pump motor relay;;circuit low;-;high;brakes;abs_unit;single;GM-16OBDG02,GM-19OBDG02
 GM;C106B;ABS pump motor relay;;circuit high;-;high;brakes;abs_unit;single;GM-16OBDG02,GM-19OBDG02
 GM;C106D;ABS valve relay;;circuit;-;high;brakes;abs_unit;single;GM-19OBDG02
@@ -2400,7 +2453,14 @@ GM;C1070;ABS valve relay;;circuit high;-;high;brakes;abs_unit;single;GM-19OBDG02
 GM;C10EA;Engine torque message;;implausible signal;-;medium;brakes;invalid_data;single;GM-18OBDG02
 GM;C10EE;Wheel speed sensor frequency mismatch;;;-;medium;brakes;wheel_speed;single;GM-24OBDG03A
 GM;C1100;Brake booster vacuum sensor;;circuit;-;high;brakes;;single;GM-12OBDG07
+GM;C1101;Brake pressure sensor;;performance;-;medium;brakes;;single;GM-07GRP11BASECM,GM-08GRP08AEBCM
+GM;C1102;Brake pressure sensor;;circuit low;-;medium;brakes;;single;GM-07GRP11BASECM,GM-08GRP08AEBCM
+GM;C1103;Brake pressure sensor;;circuit high;-;medium;brakes;;single;GM-07GRP11BASECM,GM-08GRP08AEBCM
 GM;C1119;Electric power steering torque sensor;;fault;-;high;steering;;single;GM-24OBDG03B
+GM;C1146;Steering motor position sensor;;implausible signal;-;high;steering;;single;GM-24OBDG03A
+GM;C1194;Air suspension reservoir pressure;;too low;-;medium;chassis;;single;11039947
+GM;C11A6;Steering rack moves faster than allowed;;;-;high;steering;;single;GM-24OBDG03A
+GM;C11D2;Electric power steering motor position sensor;;fault;-;medium;steering;;single;GM-23OBDG03A,GM-25OBDG03
 GM;C1201;Transmission range message;;message counter incorrect;-;high;transmission;trans_sensor;single;GM-18OBDG04
 GM;C1206;Brake pedal initial travel message;;message counter incorrect;-;medium;brakes;invalid_data;single;GM-20OBDG07
 GM;C1207;Left front wheel speed sensor;;circuit high;-;medium;brakes;wheel_speed;single;GM-13OBDG06
@@ -2413,6 +2473,7 @@ GM;C120E;Traction control valve supply;;shorted;-;medium;brakes;abs_unit;single;
 GM;C120F;Brake pedal position sensor;;supply voltage circuit low;-;high;brakes;;single;GM-15OBDG01
 GM;C1210;Right rear wheel speed sensor;;circuit high;-;medium;brakes;wheel_speed;single;GM-13OBDG06
 GM;C1211;Steering wheel angle sensor;;message counter incorrect;-;medium;steering;;single;GM-21OBDG03,GM-25OBDG03
+GM;C121A;Regenerative axle brake pressure;;performance;-;high;brakes;abs_unit;single;GM-08GRP11HYBRIDEBCM
 GM;C121C;ABS control unit internal fault;;;-;high;brakes;abs_unit;single;GM-12OBDG06
 GM;C121D;ABS control unit internal fault;;;-;high;brakes;abs_unit;single;GM-13OBDG06
 GM;C121E;ABS control unit internal fault;;;-;high;brakes;abs_unit;single;GM-13OBDG06
@@ -2436,6 +2497,8 @@ GM;C123C;ABS control unit internal fault;;;-;high;brakes;abs_unit;single;GM-13OB
 GM;C123D;ABS control unit internal fault;;;-;high;brakes;abs_unit;single;GM-13OBDG06
 GM;C123E;ABS control unit internal fault;;;-;high;brakes;abs_unit;single;GM-13OBDG06
 GM;C123F;ABS control unit internal fault;;;-;high;brakes;abs_unit;single;GM-13OBDG06
+GM;C1240;Brake system control module ignition signal;;circuit low;-;medium;brakes;ecu_power;single;GM-11OBDG01,GM-14OBDG01,GM-16OBDG01
+GM;C1241;Brake system control module ignition signal;;circuit high;-;medium;brakes;ecu_power;single;GM-11OBDG01,GM-14OBDG01,GM-16OBDG01
 GM;C1242;Control module wake-up circuit;;circuit low;-;medium;brakes;ecu_power;single;GM-12OBDG01B
 GM;C124F;Lateral acceleration sensor;;circuit low;-;medium;brakes;;single;GM-18OBDG04,GM-21OBDG03
 GM;C1250;Lateral acceleration sensor;;circuit high;-;medium;brakes;;single;GM-18OBDG04,GM-21OBDG03
@@ -2493,6 +2556,8 @@ GM;C12BD;Brake booster pressure sensor;;circuit high;-;high;brakes;;single;GM-15
 GM;C12BE;Brake booster pressure sensor;;intermittent or erratic;-;high;brakes;;single;GM-13OBDG06
 GM;C12C2;Left front ABS inlet solenoid;;shorted;-;high;brakes;abs_unit;single;GM-12OBDG06
 GM;C12C5;Right front ABS inlet solenoid;;shorted;-;high;brakes;abs_unit;single;GM-12OBDG06
+GM;C12C6;Left rear ABS isolation solenoid;;circuit;-;high;brakes;abs_unit;single;GM-08GRP11HYBRIDEBCM
+GM;C12C8;Right rear ABS isolation solenoid;;circuit;-;high;brakes;abs_unit;single;GM-08GRP11HYBRIDEBCM
 GM;C12CC;Left front ABS outlet solenoid;;shorted;-;high;brakes;abs_unit;single;GM-12OBDG06
 GM;C12CF;Right front ABS outlet solenoid;;shorted;-;high;brakes;abs_unit;single;GM-12OBDG06
 GM;C12D0;Left rear ABS outlet solenoid;;open;-;high;brakes;abs_unit;single;GM-12OBDG06
@@ -2507,7 +2572,9 @@ GM;C12D8;Base brake open solenoid;;shorted;-;high;brakes;abs_unit;single;GM-12OB
 GM;C12D9;Base brake closed solenoid;;open;-;high;brakes;abs_unit;single;GM-15OBDG01
 GM;C12DA;Base brake closed solenoid;;shorted;-;high;brakes;abs_unit;single;GM-12OBDG06
 GM;C12DB;Base brake closed solenoid;;shorted;-;high;brakes;abs_unit;single;GM-12OBDG06
+GM;C12DC;ABS boost valve solenoid;;circuit;-;high;brakes;abs_unit;single;GM-08GRP11HYBRIDEBCM
 GM;C12DD;Brake booster solenoid;;shorted;-;high;brakes;abs_unit;single;GM-15OBDG01
+GM;C12DE;Brake proportioning valve;;circuit;-;high;brakes;abs_unit;single;GM-08GRP11HYBRIDEBCM
 GM;C12DF;Brake proportioning valve;;shorted;-;high;brakes;abs_unit;single;GM-12OBDG06
 GM;C12E0;ABS pump motor;;performance;-;high;brakes;abs_unit;single;GM-13OBDG06
 GM;C12E1;ABS control unit supply voltage;;voltage low;-;high;brakes;abs_unit;single;GM-12OBDG01B
@@ -2515,6 +2582,7 @@ GM;C12E2;ABS control unit supply voltage;;voltage high;-;high;brakes;abs_unit;si
 GM;C12E3;ABS control unit internal fault;;;-;high;brakes;abs_unit;single;GM-13OBDG06
 GM;C12E4;Wheel speed sensors supply;;circuit;-;high;brakes;ref_voltage;single;GM-15OBDG01
 GM;C12E5;Brake pedal position sensor;;circuit;-;high;brakes;;single;GM-12OBDG06
+GM;C12E6;ABS power switch;;circuit/open;-;high;brakes;abs_unit;single;GM-11OBDG01,GM-09OBDG13,GM-10OBDG10,GM-14OBDG01
 GM;C12E7;ABS valve relay;;shorted;-;high;brakes;abs_unit;single;GM-15OBDG01
 GM;C12E8;ABS pump motor;;stuck;-;high;brakes;abs_unit;single;GM-13OBDG06
 GM;C12E9;ABS pump motor;;stuck on;-;high;brakes;abs_unit;single;GM-13OBDG06
@@ -2528,6 +2596,8 @@ GM;C12F8;Brake pedal position sensor %1;3;circuit range/performance;-;high;brake
 GM;C12F9;Brake hydraulic circuit blocked;;;-;critical;brakes;;single;GM-23OBDG04A
 GM;C12FE;Brake boost pressure;;too low;-;critical;brakes;;single;GM-15OBDG01
 GM;C12FF;ABS control unit internal fault;;;-;high;brakes;abs_unit;single;GM-13OBDG06
+GM;C1437;Electric power steering control unit;;internal fault;-;high;steering;ecu_internal;single;GM-23OBDG03A,GM-25OBDG03
+GM;C1449;Control unit configuration;;fault;-;medium;brakes;ecu_internal;single;GM-17OBDG01,GM-19OBDG01
 GM;C144A;Control unit electronics;;internal fault;-;medium;body;ecu_internal;single;GM-24OBDG03A
 GM;C158F;Traction control front prime valve;;circuit;-;medium;brakes;abs_unit;single;GM-18OBDG02
 GM;C1590;Traction control front isolation valve;;circuit;-;medium;brakes;abs_unit;single;GM-18OBDG02
@@ -2537,6 +2607,7 @@ GM;C15A3;Parking assist control module %1;A;implausible signal;-;low;body;;singl
 GM;C15C6;Vehicle hold message;;implausible signal;-;medium;brakes;invalid_data;single;GM-20OBDG03C
 GM;C15C7;Brake bleeding not completed;;;-;high;brakes;;single;GM-25OBDG03,GM-25OBDG07
 GM;C15D5;ABS active too long;;;-;medium;brakes;abs_unit;single;GM-24OBDG03A
+GM;C1FFF;ABS control unit internal fault;;;-;high;brakes;abs_unit;single;GM-08GRP08AEBCM
 GM;C2A01;Left front wheel speed sensor reports the wrong direction of rotation;;;-;medium;brakes;wheel_speed;single;GM-20OBDG03C
 GM;C2A02;Right front wheel speed sensor reports the wrong direction of rotation;;;-;medium;brakes;wheel_speed;single;GM-20OBDG03C
 GM;C2A03;Left rear wheel speed sensor reports the wrong direction of rotation;;;-;medium;brakes;wheel_speed;single;GM-20OBDG03C
@@ -2549,12 +2620,41 @@ GM;C2A14;Brake master cylinder piston position sensor %1;2;no signal;-;high;brak
 GM;C2A15;Brake master cylinder pressure sensor;;no signal;-;high;brakes;;single;GM-24OBDG07
 GM;C2A16;Brake master cylinder pressure sensor;;no signal;-;high;brakes;;single;GM-24OBDG03A
 GM;C2A17;Brake hydraulic circuit too soft (air or leak) - level %1;1;;-;critical;brakes;;single;GM-20OBDG03C
+GM;C2A18;Limited slip differential clutch pressure;;too high;-;medium;transmission;;single;GM-23OBDG07,GM-25OBDG07
+GM;C2A19;Limited slip differential clutch pressure;;too low;-;medium;transmission;;single;GM-23OBDG07,GM-25OBDG07
 GM;C2A1C;Brake booster motor %1 position sensor;A;not learned;-;high;brakes;;single;GM-24OBDG03D
 GM;C2A1D;Parking brake in service mode;;;-;medium;brakes;;single;GM-20OBDG03C
 GM;C2A1F;Vehicle reference speed in the brake system;;implausible signal;-;medium;brakes;wheel_speed;single;GM-20OBDG03C
 GM;C2A20;Brake hydraulic circuit too soft (air or leak) - level %1;2;;-;critical;brakes;;single;GM-24OBDG07
 GM;C2A22;Brake hydraulic circuit %1 leak;1;;-;critical;brakes;;single;GM-20OBDG03C
 GM;C2A23;Wheel speed sensor signals swapped;;;-;medium;brakes;wheel_speed;single;GM-23OBDG04A
+GM;C2A3B;Brake hydraulic shutdown test not run;;;-;medium;brakes;;single;10181688
+GM;P034F;Cold start EGR %1 control;A;range/performance;-;medium;egr;egr;single;GM-25OBDG04,GM-24OBDG04B,GM-24OBDG06C
+GM;P08FF;Injector opening and closing time control, all cylinders;;fault;-;medium;injection;;single;GM-23OBDG07
+GM;P09E0;Single cylinder compared with the other cylinders;;mixture too lean;-;high;fuel;;single;GM-23OBDG07,GM-24OBDG07
+GM;P09E1;Single cylinder compared with the other cylinders;;mixture too lean;-;high;fuel;;single;GM-23OBDG07,GM-24OBDG07
+GM;P09E2;Single cylinder compared with the other cylinders;;mixture too lean;-;high;fuel;;single;GM-23OBDG07,GM-24OBDG07
+GM;P09E3;Single cylinder compared with the other cylinders;;mixture too lean;-;high;fuel;;single;GM-23OBDG07,GM-24OBDG07
+GM;P09E4;Single cylinder compared with the other cylinders;;mixture too lean;-;high;fuel;;single;GM-23OBDG07,GM-24OBDG07
+GM;P09E5;Single cylinder compared with the other cylinders;;mixture too lean;-;high;fuel;;single;GM-23OBDG07,GM-24OBDG07
+GM;P09E6;Single cylinder compared with the other cylinders;;mixture too lean;-;high;fuel;;single;GM-23OBDG07,GM-24OBDG07
+GM;P09E7;Single cylinder compared with the other cylinders;;mixture too lean;-;high;fuel;;single;GM-23OBDG07,GM-24OBDG07
+GM;P09E8;Single cylinder compared with the other cylinders;;mixture too rich;-;high;fuel;;single;GM-23OBDG07,GM-24OBDG07
+GM;P09E9;Single cylinder compared with the other cylinders;;mixture too rich;-;high;fuel;;single;GM-23OBDG07,GM-24OBDG07
+GM;P09EA;Single cylinder compared with the other cylinders;;mixture too rich;-;high;fuel;;single;GM-23OBDG07,GM-24OBDG07
+GM;P09EB;Single cylinder compared with the other cylinders;;mixture too rich;-;high;fuel;;single;GM-23OBDG07,GM-24OBDG07
+GM;P09EC;Single cylinder compared with the other cylinders;;mixture too rich;-;high;fuel;;single;GM-23OBDG07,GM-24OBDG07
+GM;P09ED;Single cylinder compared with the other cylinders;;mixture too rich;-;high;fuel;;single;GM-23OBDG07,GM-24OBDG07
+GM;P09EE;Single cylinder compared with the other cylinders;;mixture too rich;-;high;fuel;;single;GM-23OBDG07,GM-24OBDG07
+GM;P09EF;Single cylinder compared with the other cylinders;;mixture too rich;-;high;fuel;;single;GM-23OBDG07,GM-24OBDG07
+GM;P0F34;Fuel tank isolation valve;;circuit;-;medium;evap;;single;GM-23OBDG03A
+GM;P0F35;Fuel tank isolation valve;;circuit low;-;medium;evap;;single;GM-23OBDG03A
+GM;P0F36;Fuel tank isolation valve;;circuit high;-;medium;evap;;single;GM-23OBDG03A
+GM;P0F37;Fuel tank isolation valve;;stuck open;-;medium;evap;;single;GM-23OBDG03A
+GM;P0F51;Mass air flow sensor low side switch bank %1;1;fault;-;medium;intake;;single;GM-23OBDG07,GM-25OBDG07
+GM;P0F53;Mass air flow sensor low side switch bank %1;1;short to battery;-;medium;intake;;single;GM-23OBDG07
+GM;P0F54;Mass air flow sensor low side switch bank %1;2;fault;-;medium;intake;;single;GM-23OBDG07
+GM;P0F56;Mass air flow sensor low side switch bank %1;2;short to battery;-;medium;intake;;single;GM-23OBDG07
 GM;P1000;Fuel pump control module;;message counter incorrect;-;high;fuel;fuel_pump;single;GM-21OBDG03,GM-23OBDG06,GM-25OBDG03
 GM;P1001;EVAP system message;;message counter incorrect;-;low;evap;invalid_data;single;GM-24OBDG06B
 GM;P1002;Fuel pump control module system voltage;;fault;-;high;fuel;fuel_pump;single;GM-23OBDG06,GM-25OBDG04
@@ -2562,6 +2662,7 @@ GM;P1003;Fuel system message;;message counter incorrect;-;medium;fuel;invalid_da
 GM;P1005;Fuel pump control module;;fault;-;high;fuel;fuel_pump;single;GM-23OBDG06,GM-25OBDG03,GM-25OBDG04
 GM;P1006;Engine coolant flow control valve;;shorted;-;high;cooling;overheat;single;GM-24OBDG04B
 GM;P1007;Fuel pump control module ignition signal;;circuit high;-;high;fuel;fuel_pump;single;GM-23OBDG06,GM-25OBDG04
+GM;P1008;Engine coolant bypass valve %1 command message;A;message counter incorrect;-;medium;cooling;invalid_data;single;GM-19OBDG01
 GM;P1009;Fuel pump control module message;;message counter incorrect;-;medium;fuel;fuel_pump;single;GM-L5D23HDOBDL5D
 GM;P100A;Boost control message;;message counter incorrect;-;medium;turbo;invalid_data;single;GM-L5D23HDOBDL5D
 GM;P100B;Turbocharger vane actuator;;exceeded learning limit;-;high;turbo;;single;GM-24OBDG06C
@@ -2571,16 +2672,21 @@ GM;P100E;Accelerator pedal position message;;message counter incorrect;-;medium;
 GM;P100F;Engine coolant flow control valve motor;;over temperature;-;high;cooling;overheat;single;GM-24OBDG04B
 GM;P1010;Engine coolant flow control valve position sensor;;exceeded learning limit;-;high;cooling;overheat;single;GM-24OBDG04B
 GM;P1011;Intake camshaft actuator park lock bank %1;1;fault;-;medium;timing;;single;GM-20OBDG07
+GM;P1012;Exhaust camshaft actuator park lock bank %1;1;fault;-;medium;timing;;single;GM-20OBDG07
 GM;P1013;Intake camshaft actuator park lock bank %1;2;fault;-;medium;timing;;single;GM-20OBDG07
+GM;P1014;Exhaust camshaft actuator park lock bank %1;2;fault;-;medium;timing;;single;GM-20OBDG07
 GM;P1015;Reductant control module sensor communication;;circuit low;-;medium;diesel;adblue_dosing;single;GM-L5D23HDOBDL5D
 GM;P1016;Reductant control module sensor communication;;circuit high;-;medium;diesel;adblue_dosing;single;GM-L5D23HDOBDL5D
+GM;P1017;Reductant control module sensor communication;;performance;-;medium;exhaust;;single;GM-18OBDG04
 GM;P1018;Reductant control module sensor reference voltage %1;1;voltage low;-;medium;diesel;ref_voltage;single;GM-25OBDG04
 GM;P1019;Reductant control module sensor reference voltage %1;1;voltage high;-;medium;diesel;ref_voltage;single;GM-25OBDG04
 GM;P101A;Reductant quality sensor;;short to battery;-;medium;diesel;adblue_dosing;single;GM-L5D23HDOBDL5D
 GM;P101B;Glow plug control module temperature sensor;;circuit low;-;medium;diesel;;single;GM-18OBDG04
+GM;P101C;Glow plug control module temperature sensor;;circuit high;-;medium;diesel;;single;GM-18OBDG04
 GM;P101D;Glow plug control module temperature sensor;;circuit low;-;medium;diesel;;single;GM-18OBDG04
 GM;P101E;Glow plug control module temperature sensor;;circuit high;-;medium;diesel;;single;GM-18OBDG04
 GM;P101F;Glow plug control module temperature sensor;;implausible signal;-;medium;diesel;;single;GM-18OBDG04
+GM;P1020;Injector driver module inputs;;circuit;-;high;injection;injector_circuit;single;GM-2006FILE17
 GM;P1021;Cylinder %1 alternative fuel injector;1;control circuit;-;high;injection;injector_circuit;single;GM-2006FILE17
 GM;P1022;Cylinder %1 alternative fuel injector;2;control circuit;-;high;injection;injector_circuit;single;GM-2006FILE17
 GM;P1023;Cylinder %1 alternative fuel injector;3;control circuit;-;high;injection;injector_circuit;single;GM-2006FILE17
@@ -2599,6 +2705,7 @@ GM;P102F;Glow plug control module temperature sensor;;implausible signal;-;mediu
 GM;P1031;O2 sensor heater;;control circuit;-;medium;exhaust;;single;GM-2002FILE5
 GM;P1032;O2 sensor heater;;control circuit;-;medium;exhaust;;single;GM-2002FILE5
 GM;P1037;Injection quantity monitoring;;fault;-;medium;injection;injector_balance;single;GM-L5D23HDOBDL5D
+GM;P1038;Turbocharger/supercharger wastegate %1;A;undervoltage;-;medium;turbo;;single;GM-20OBDG07
 GM;P103A;Turbocharger/supercharger wastegate %1;A;shorted;-;medium;turbo;;single;GM-24OBDG03D
 GM;P103B;O2 sensor heater;;supply voltage circuit;-;medium;exhaust;;single;GM-20OBDG03E
 GM;P103C;O2 sensor heater;;supply voltage circuit low;-;medium;exhaust;;single;GM-20OBDG03E
@@ -2689,8 +2796,11 @@ GM;P10B2;Cylinder %1 injection pulse;8;performance;-;medium;injection;injector_b
 GM;P10B3;Engine compartment temperature sensor;;circuit low;-;low;engine;;single;GM-20OBDG03E
 GM;P10B4;Engine compartment temperature sensor;;circuit high;-;low;engine;;single;GM-20OBDG03E
 GM;P10B5;Engine compartment temperature sensor;;circuit range/performance;-;low;engine;;single;GM-20OBDG03E
-GM;P10BA;Charge air cooler coolant pump;;performance;-;medium;cooling;;single;GM-24OBDG04B
+GM;P10BA;Charge air cooler coolant pump;;performance;-;medium;cooling;;confirmed;GM-24OBDG04B,11013450
 GM;P10BC;Barometric pressure sensor %1 correlation;AC;;-;medium;intake;;single;GM-23OBDG03D
+GM;P10BD;Turbocharger/supercharger wastegate %1;B;undervoltage;-;medium;turbo;;single;GM-20OBDG07
+GM;P10BE;Turbocharger/supercharger wastegate %1;B;shorted;-;medium;turbo;;single;GM-20OBDG07
+GM;P10BF;Engine coolant bypass valve %1 secondary command message;A;message counter incorrect;-;medium;cooling;invalid_data;single;GM-19OBDG01
 GM;P10C0;Exhaust pressure control valve %1;A;shorted;-;medium;exhaust;;single;GM-24OBDG04B
 GM;P10C1;Intake manifold runner bank %1;1;shorted;-;medium;intake;;single;GM-24OBDG04B
 GM;P10C6;Engine diagnostic status message;;message counter incorrect;-;medium;engine;invalid_data;single;GM-24OBDG04B
@@ -2710,6 +2820,7 @@ GM;P10D9;Reductant heater %1 control circuit;1;shorted;-;medium;diesel;adblue_do
 GM;P10DA;Reductant control module ignition signal;;circuit high;-;medium;diesel;adblue_dosing;single;GM-25OBDG04
 GM;P10DB;Reductant control module ignition signal;;circuit low;-;medium;diesel;adblue_dosing;single;GM-25OBDG04
 GM;P10DC;Reductant heater driver;;supply voltage circuit low;-;medium;diesel;adblue_dosing;single;GM-24OBDG04B
+GM;P10DD;Reductant heater driver;;supply voltage circuit high;-;medium;exhaust;;single;GM-23OBDG04B,GM-24OBDG04B
 GM;P10E1;Ignition run/start supply relay;;control circuit/open;-;high;engine;ecu_power;single;GM-18OBDG03A
 GM;P10E2;Ignition run/start supply relay;;control circuit low;-;high;engine;ecu_power;single;GM-18OBDG03A
 GM;P10E3;Ignition run/start supply relay;;control circuit high;-;high;engine;ecu_power;single;GM-18OBDG03A
@@ -2729,8 +2840,10 @@ GM;P1100;Fuel level sensor %1;2;message counter incorrect;-;low;fuel;fuel_level;
 GM;P1101;Intake air flow system;;performance;-;medium;intake;maf;single;GM-16OBDG03,GM-19OBDG02,GM-23OBDG06
 GM;P1103;Water in fuel message;;message counter incorrect;-;high;fuel;invalid_data;single;GM-20OBDG04
 GM;P1106;Manifold absolute pressure sensor signal intermittently too high;;;-;medium;intake;map;single;GM-2002TRANS2,GM-2003FILE6
+GM;P1107;Manifold absolute pressure sensor signal intermittently too low;;;-;medium;intake;map;single;GM-2003FILE6
 GM;P111C;Charge air cooler temperature sensor bank %1;1;performance;-;medium;intake;iat;single;GM-12OBDG09
-GM;P111E;Engine coolant temperature sensor %1;1;implausible signal;-;medium;cooling;overheat;single;GM-23OBDG04A
+GM;P111D;Intake air temperature and fuel temperature do not agree;;;-;medium;intake;;single;GM-12OBDG09
+GM;P111E;Engine coolant temperature sensor %1;1;implausible signal;-;medium;cooling;overheat;confirmed;GM-23OBDG04A,10154292
 GM;P111F;Fuel rail temperature sensor %1;A;performance;-;medium;fuel;fuel_pressure;single;GM-24OBDG03D
 GM;P1126;Engine coolant temperature/intake air temperature correlation;;;-;medium;cooling;overheat;single;GM-2006FILE8
 GM;P112A;Intake air temperature/fuel temperature correlation;;;-;medium;intake;iat;single;GM-12OBDG09
@@ -2758,6 +2871,7 @@ GM;P116C;NOx sensor %1 oxygen signal;1;circuit high;-;medium;exhaust;nox_sensor;
 GM;P116D;NOx sensor %1 oxygen pump current;1;circuit;-;medium;exhaust;nox_sensor;single;GM-25OBDG04
 GM;P116E;NOx sensor %1 oxygen pump current;1;circuit low;-;medium;exhaust;nox_sensor;single;GM-25OBDG04
 GM;P116F;NOx sensor %1 oxygen pump current;1;circuit high;-;medium;exhaust;nox_sensor;single;GM-25OBDG04
+GM;P1172;Secondary fuel tank transfer pump;;fault;-;medium;fuel;fuel_pump;single;GM-2001FILE7
 GM;P1174;Bank %1 air-fuel ratio imbalance;1;;-;medium;fuel;injector_balance;single;GM-2006FILE13
 GM;P1175;Bank %1 air-fuel ratio imbalance;2;;-;medium;fuel;injector_balance;single;GM-2006FILE13
 GM;P1176;Fuel pump control module reference voltage %1;1;circuit;-;high;fuel;ref_voltage;single;GM-21OBDG03,GM-23OBDG06,GM-25OBDG03
@@ -2789,6 +2903,7 @@ GM;P119F;NOx sensor %1;2;circuit high;-;medium;exhaust;nox_sensor;single;GM-25OB
 GM;P11A6;O2 sensor signal too high under moderate load bank %1 sensor %2;1|1;;-;medium;exhaust;;single;GM-15OBDG12
 GM;P11A9;O2 sensor signal too low under moderate load bank %1 sensor %2;1|1;;-;medium;exhaust;;single;GM-15OBDG04
 GM;P11AF;O2 sensor signal too high under moderate load bank %1 sensor %2;1|2;;-;medium;exhaust;;single;GM-15OBDG12
+GM;P11B2;O2 sensor signal too low under moderate load bank %1 sensor %2;1|2;;-;medium;exhaust;;single;GM-12OBDG09,GM-15OBDG09,GM-15OBDG12
 GM;P11B3;O2 sensor out of range during deceleration bank %1 sensor %2;1|2;;-;medium;exhaust;;single;GM-20OBDG04
 GM;P11B4;O2 sensor pumping current bank %1 sensor %2;1|1;performance;-;medium;exhaust;o2_up;single;GM-15OBDG12
 GM;P11B5;O2 sensor pumping current bank %1 sensor %2;1|2;performance;-;medium;exhaust;o2_up;single;GM-15OBDG12
@@ -2816,7 +2931,7 @@ GM;P11D8;NOx sensor %1 oxygen pump current;2;circuit;-;medium;exhaust;nox_sensor
 GM;P11D9;NOx sensor %1 oxygen pump current;2;circuit low;-;medium;exhaust;nox_sensor;single;GM-25OBDG04
 GM;P11DA;NOx sensor %1 oxygen pump current;2;circuit high;-;medium;exhaust;nox_sensor;single;GM-25OBDG04
 GM;P11DB;NOx sensor bank %1 sensor %2;1|1;range/performance;-;medium;exhaust;nox_sensor;single;GM-20OBDG04
-GM;P11DC;NOx sensor bank %1 sensor %2;1|2;range/performance;-;medium;exhaust;nox_sensor;single;GM-20OBDG04
+GM;P11DC;NOx sensor bank %1 sensor %2;1|2;range/performance;-;medium;exhaust;nox_sensor;confirmed;GM-20OBDG04,10154292
 GM;P11FC;NOx sensor %1 oxygen reference ground;2;circuit;-;medium;exhaust;nox_sensor;single;GM-25OBDG04
 GM;P11FD;NOx sensor %1 oxygen reference ground;2;circuit low;-;medium;exhaust;nox_sensor;single;GM-25OBDG04
 GM;P11FE;NOx sensor %1 oxygen reference ground;2;circuit high;-;medium;exhaust;nox_sensor;single;GM-25OBDG04
@@ -2825,22 +2940,31 @@ GM;P1200;Fuel level sensor %1;1;message counter incorrect;-;low;fuel;fuel_level;
 GM;P1204;Engine cranks too long on alternative fuel;;;-;medium;fuel;;single;GM-2006FILE17
 GM;P1207;Injector driver module;;feedback circuit;-;high;injection;injector_circuit;single;GM-2006FILE17
 GM;P1209;Injector driver module;;feedback circuit;-;high;injection;injector_circuit;single;GM-2006FILE17
+GM;P1214;Injection pump timing offset;;fault;-;high;injection;;single;GM-99T65FHDYE,GM-2000FILE18
+GM;P1218;Fuel pump calibration resistor;;fault;-;medium;injection;;single;GM-99T65FHDYE,GM-2000FILE18
 GM;P121A;Mass air flow sensor supply voltage;;circuit;-;medium;intake;maf;single;GM-16OBDG03
 GM;P121B;Mass air flow sensor supply voltage;;circuit low;-;medium;intake;maf;single;GM-16OBDG03
 GM;P121C;Mass air flow sensor supply voltage;;circuit high;-;medium;intake;maf;single;GM-16OBDG03
+GM;P1223;Cylinder %1 injector;1;control circuit;-;high;injection;injector_circuit;single;GM-2004FILE9,GM-2003FILE9
 GM;P1224;Cylinder %1 injector;1;shorted;-;high;injection;injector_circuit;single;GM-15OBDG12
+GM;P1226;Cylinder %1 injector;2;control circuit;-;high;injection;injector_circuit;single;GM-2004FILE9,GM-2003FILE9
 GM;P1227;Cylinder %1 injector;2;shorted;-;high;injection;injector_circuit;single;GM-15OBDG12
+GM;P1229;Cylinder %1 injector;3;control circuit;-;high;injection;injector_circuit;single;GM-2004FILE9,GM-2003FILE9
 GM;P122A;Cylinder %1 injector;3;shorted;-;high;injection;injector_circuit;single;GM-15OBDG12
 GM;P122B;Diesel intake air flow %1;A;supply voltage circuit;-;medium;intake;;single;GM-L5D23HDOBDL5D
 GM;P122C;Diesel intake air flow %1;A;shorted;-;medium;intake;;single;GM-L5D23HDOBDL5D
-GM;P122D;Diesel intake air flow %1 position sensor;A;exceeded learning limit;-;medium;intake;;single;GM-15OBDG12
+GM;P122D;Diesel intake air flow %1 position sensor;A;exceeded learning limit;-;medium;intake;;confirmed;GM-15OBDG12,10154292
 GM;P122E;Diesel intake air flow %1 control;B;voltage low;-;medium;intake;;single;GM-15OBDG12
 GM;P122F;Diesel intake air flow %1 control;B;voltage high;-;medium;intake;;single;GM-15OBDG12
+GM;P1232;Cylinder %1 injector;4;control circuit;-;high;injection;injector_circuit;single;GM-2004FILE9,GM-2003FILE9
 GM;P1233;Cylinder %1 injector;4;shorted;-;high;injection;injector_circuit;single;GM-15OBDG12
+GM;P1235;Cylinder %1 injector;5;control circuit;-;high;injection;injector_circuit;single;GM-2004FILE9,GM-2003FILE9
 GM;P1236;Cylinder %1 injector;5;shorted;-;high;injection;injector_circuit;single;GM-15OBDG12
 GM;P1238;Cylinder %1 injector;6;control circuit;-;high;injection;injector_circuit;single;GM-2006FILE9,GM-2003FILE9,GM-2004FILE9
 GM;P1239;Cylinder %1 injector;6;shorted;-;high;injection;injector_circuit;single;GM-15OBDG12
+GM;P1241;Cylinder %1 injector;7;control circuit;-;high;injection;injector_circuit;single;GM-2004FILE9,GM-2003FILE9
 GM;P1242;Cylinder %1 injector;7;shorted;-;high;injection;injector_circuit;single;GM-09OBDG01,GM-12OBDG09
+GM;P1244;Cylinder %1 injector;8;control circuit;-;high;injection;injector_circuit;single;GM-2004FILE9,GM-2003FILE9
 GM;P1245;Intake manifold tuning (IMT) valve bank %1;1;control circuit;-;medium;intake;;single;GM-2002FILE3
 GM;P1247;Cylinder %1 injector;8;shorted;-;high;injection;injector_circuit;single;GM-15OBDG12
 GM;P1248;Cylinder %1 injector low side shorted to high side;1;;-;high;injection;injector_circuit;single;GM-21OBDG03,GM-23OBDG06,GM-25OBDG03
@@ -2854,13 +2978,19 @@ GM;P124F;Cylinder %1 injector low side shorted to high side;8;;-;high;injection;
 GM;P1255;Fuel pump control module;;over temperature;-;high;fuel;fuel_pump;single;GM-23OBDG06,GM-25OBDG03,GM-25OBDG04
 GM;P125A;Fuel pressure regulator %1;2;control circuit low;-;high;fuel;fuel_pressure;single;GM-15OBDG12
 GM;P125B;Fuel pressure regulator %1;2;control circuit high;-;high;fuel;fuel_pressure;single;GM-15OBDG12
+GM;P1261;Fuel injector group %1 supply;1;circuit;-;high;injection;injector_circuit;single;GM-2003FILE9
+GM;P1262;Fuel injector group %1 supply;2;circuit;-;high;injection;injector_circuit;single;GM-2003FILE9
 GM;P126E;Fuel rail temperature sensor %1;1;fault;-;medium;fuel;fuel_pressure;single;GM-19OBDG02,GM-21OBDG03,GM-25OBDG03
 GM;P126F;Fuel rail temperature sensor %1;2;fault;-;medium;fuel;fuel_pressure;single;GM-19OBDG02,GM-21OBDG03,GM-25OBDG03
 GM;P1271;Accelerator pedal position sensor;;implausible signal;-;high;throttle;;single;GM-2002FILE2
 GM;P1276;Accelerator pedal position sensor %1;1;implausible signal;-;high;throttle;;single;GM-2002FILE6
+GM;P1277;Accelerator pedal position sensor %1;1;fault;-;high;throttle;throttle;single;GM-2002FILE3
+GM;P1278;Accelerator pedal position sensor %1;1;fault;-;high;throttle;throttle;single;GM-2002FILE3
 GM;P127C;Fuel rail pressure sensor %1;2;performance;-;high;fuel;fuel_pressure;single;GM-21OBDG03,GM-23OBDG06,GM-25OBDG03
 GM;P127D;Fuel rail pressure sensor %1;B;circuit high;-;high;fuel;fuel_pressure;single;GM-L5D23HDOBDL5D
 GM;P1281;Accelerator pedal position sensor %1;2;implausible signal;-;high;throttle;;single;GM-2002FILE6
+GM;P1282;Accelerator pedal position sensor %1;2;fault;-;high;throttle;throttle;single;GM-2002FILE3
+GM;P1285;Accelerator pedal position sensor %1;3;circuit;-;high;throttle;pedal;single;GM-2001FILE7,GM-2003FILE7
 GM;P1286;Accelerator pedal position sensor %1;3;implausible signal;-;high;throttle;;single;GM-2002FILE6
 GM;P128A;Fuel rail pressure sensor %1;1;performance;-;high;fuel;fuel_pressure;single;GM-21OBDG03,GM-23OBDG06,GM-25OBDG03
 GM;P128B;Fuel rail pressure sensor %1;2;performance;-;high;fuel;fuel_pressure;single;GM-21OBDG03,GM-23OBDG06,GM-25OBDG03
@@ -2877,6 +3007,11 @@ GM;P129C;Fuel pump control module system voltage;;voltage high;-;high;fuel;fuel_
 GM;P129D;Fuel pump control module ignition signal;;circuit low;-;high;fuel;fuel_pump;single;GM-16OBDG02,GM-16OBDG03
 GM;P129E;Fuel pump control module;;message counter incorrect;-;high;fuel;fuel_pump;single;GM-16OBDG02,GM-16OBDG03
 GM;P129F;Fuel pump speed signal;;implausible signal;-;high;fuel;fuel_pump;single;GM-L5D23HDOBDL5D
+GM;P12A0;Fuel pump control module activation signal;;duty cycle too low;-;high;fuel;fuel_pressure;single;GM-12OBDG07
+GM;P12A1;Fuel pump control module activation signal;;duty cycle too high;-;high;fuel;fuel_pressure;single;GM-12OBDG07
+GM;P12A2;Fuel pump control module activation signal;;implausible signal;-;high;fuel;fuel_pressure;single;GM-12OBDG07
+GM;P12A4;Fuel pump control module enable signal;;circuit low;-;high;fuel;fuel_pressure;single;GM-12OBDG07
+GM;P12A5;Fuel pump control module enable signal;;circuit high;-;high;fuel;fuel_pressure;single;GM-12OBDG07
 GM;P12A6;Fuel pump control module enable signal;;circuit range/performance;-;high;fuel;fuel_pump;single;GM-L5D23HDOBDL5D
 GM;P12A7;Fuel pump phase U-V-W;;circuit;-;high;fuel;fuel_pump;single;GM-12OBDG07
 GM;P12A8;Fuel pump control module message;;message counter incorrect;-;medium;fuel;fuel_pump;single;GM-L5D23HDOBDL5D
@@ -2903,24 +3038,24 @@ GM;P12E4;Cylinder deactivation exhaust flow valve bank %1;1;circuit low;-;medium
 GM;P12E5;Cylinder deactivation exhaust flow valve bank %1;1;circuit high;-;medium;exhaust;;single;GM-20OBDG03E
 GM;P12E7;Cylinder deactivation exhaust flow valve position signal bank %1;1;duty cycle too low;-;medium;exhaust;;single;GM-20OBDG03E
 GM;P12E8;Cylinder deactivation exhaust flow valve position signal bank %1;1;duty cycle too high;-;medium;exhaust;;single;GM-20OBDG03E
-GM;P12E9;Cylinder deactivation exhaust flow valve bank %1;1;open position not reached;-;medium;exhaust;;single;GM-20OBDG03E
-GM;P12EA;Cylinder deactivation exhaust flow valve bank %1;1;closed position not reached;-;medium;exhaust;;single;GM-20OBDG03E
+GM;P12E9;Cylinder deactivation exhaust flow valve bank %1;1;open position not reached;-;medium;exhaust;;confirmed;GM-20OBDG03E,10245561
+GM;P12EA;Cylinder deactivation exhaust flow valve bank %1;1;closed position not reached;-;medium;exhaust;;confirmed;GM-20OBDG03E,10245561
 GM;P12EB;Cylinder deactivation exhaust flow valve position signal bank %1;1;frequency too low;-;medium;exhaust;;single;GM-20OBDG03E
 GM;P12EC;Cylinder deactivation exhaust flow valve position signal bank %1;1;frequency too high;-;medium;exhaust;;single;GM-20OBDG03E
 GM;P12ED;Cylinder deactivation exhaust flow valve position signal bank %1;1;frequency implausible;-;medium;exhaust;;single;GM-20OBDG03E
-GM;P12EF;Cylinder deactivation exhaust flow valve bank %1;1;stuck closed;-;medium;exhaust;;single;GM-20OBDG03E
-GM;P12F0;Cylinder deactivation exhaust flow valve bank %1;1;stuck open;-;medium;exhaust;;single;GM-20OBDG03E
+GM;P12EF;Cylinder deactivation exhaust flow valve bank %1;1;stuck closed;-;medium;exhaust;;confirmed;GM-20OBDG03E,10245561
+GM;P12F0;Cylinder deactivation exhaust flow valve bank %1;1;stuck open;-;medium;exhaust;;confirmed;GM-20OBDG03E,10245561
 GM;P12F1;Cylinder deactivation exhaust flow valve bank %1;1;not learned;-;medium;exhaust;;single;GM-15OBDG08B
 GM;P12F2;Cylinder deactivation exhaust flow valve bank %1;1;performance;-;medium;exhaust;;single;GM-20OBDG03E
 GM;P12F4;Cylinder deactivation exhaust flow valve position signal bank %1;2;duty cycle too low;-;medium;exhaust;;single;GM-20OBDG03E
 GM;P12F5;Cylinder deactivation exhaust flow valve position signal bank %1;2;duty cycle too high;-;medium;exhaust;;single;GM-20OBDG03E
-GM;P12F6;Cylinder deactivation exhaust flow valve bank %1;2;open position not reached;-;medium;exhaust;;single;GM-20OBDG03E
-GM;P12F7;Cylinder deactivation exhaust flow valve bank %1;2;closed position not reached;-;medium;exhaust;;single;GM-20OBDG03E
+GM;P12F6;Cylinder deactivation exhaust flow valve bank %1;2;open position not reached;-;medium;exhaust;;confirmed;GM-20OBDG03E,10245561
+GM;P12F7;Cylinder deactivation exhaust flow valve bank %1;2;closed position not reached;-;medium;exhaust;;confirmed;GM-20OBDG03E,10245561
 GM;P12F8;Cylinder deactivation exhaust flow valve position signal bank %1;2;frequency too low;-;medium;exhaust;;single;GM-20OBDG03E
 GM;P12F9;Cylinder deactivation exhaust flow valve position signal bank %1;2;frequency too high;-;medium;exhaust;;single;GM-20OBDG03E
 GM;P12FA;Cylinder deactivation exhaust flow valve position signal bank %1;2;frequency implausible;-;medium;exhaust;;single;GM-20OBDG03E
-GM;P12FC;Cylinder deactivation exhaust flow valve bank %1;2;stuck closed;-;medium;exhaust;;single;GM-20OBDG03E
-GM;P12FD;Cylinder deactivation exhaust flow valve bank %1;2;stuck open;-;medium;exhaust;;single;GM-20OBDG03E
+GM;P12FC;Cylinder deactivation exhaust flow valve bank %1;2;stuck closed;-;medium;exhaust;;confirmed;GM-20OBDG03E,10245561
+GM;P12FD;Cylinder deactivation exhaust flow valve bank %1;2;stuck open;-;medium;exhaust;;confirmed;GM-20OBDG03E,10245561
 GM;P12FE;Cylinder deactivation exhaust flow valve bank %1;2;not learned;-;medium;exhaust;;single;GM-20OBDG03E
 GM;P12FF;Cylinder deactivation exhaust flow valve bank %1;2;performance;-;medium;exhaust;;single;GM-20OBDG03E
 GM;P1307;Cylinder %1 glow plug;1;implausible signal;-;medium;diesel;;single;GM-18OBDG04
@@ -2932,6 +3067,8 @@ GM;P131B;Reductant control module sensor reference voltage %1;3;voltage low;-;me
 GM;P131C;Reductant control module sensor reference voltage %1;3;voltage high;-;medium;diesel;ref_voltage;single;GM-25OBDG04
 GM;P131D;Exhaust pressure at the control limit;;;-;medium;exhaust;;single;GM-23OBDG04B
 GM;P131E;Exhaust pressure at the control limit;;;-;medium;exhaust;;single;GM-24OBDG04B
+GM;P131F;EGR flow;;too high;-;medium;egr;egr;single;GM-23OBDG04B
+GM;P1337;Glow plug control module could not measure the glow plugs;;;-;medium;diesel;;single;GM-18OBDG04
 GM;P1338;Cylinder %1 glow plug;1;performance;-;medium;diesel;;single;GM-18OBDG04
 GM;P1339;Cylinder %1 glow plug;2;performance;-;medium;diesel;;single;GM-18OBDG04
 GM;P133A;Cylinder %1 glow plug;3;performance;-;medium;diesel;;single;GM-18OBDG04
@@ -2943,6 +3080,8 @@ GM;P133F;Cylinder %1 glow plug;8;performance;-;medium;diesel;;single;GM-18OBDG04
 GM;P134B;NOx catalyst efficiency too low during particulate filter regeneration;;;-;medium;diesel;;single;GM-24OBDG04B
 GM;P134C;Control unit torque calculation;;performance;-;high;engine;ecu_internal;single;GM-24OBDG03D
 GM;P134D;Engine compartment temperature sensor;;intermittent or erratic;-;low;engine;;single;GM-20OBDG03E
+GM;P1350;Ignition control bypass line;;circuit;-;high;ignition;;single;GM-2006FILE4
+GM;P1352;Ignition timing control signal;;shorted;-;high;ignition;;single;GM-2000FILE8,GM-2001FILE4
 GM;P1353;Ignition %1 control signal;C;circuit/open;-;high;ignition;coil;single;GM-2002FILE4
 GM;P1354;Ignition %1 control signal;D;circuit/open;-;high;ignition;coil;single;GM-2002FILE4
 GM;P1355;Ignition %1 control signal;E;circuit/open;-;high;ignition;coil;single;GM-2002FILE4
@@ -2957,15 +3096,25 @@ GM;P1363;Ignition %1 control signal;C;shorted;-;high;ignition;coil;single;GM-200
 GM;P1364;Ignition %1 control signal;D;shorted;-;high;ignition;coil;single;GM-2002FILE4
 GM;P1365;Ignition %1 control signal;E;shorted;-;high;ignition;coil;single;GM-2002FILE4
 GM;P1366;Ignition %1 control signal;F;shorted;-;high;ignition;coil;single;GM-2002FILE4
+GM;P1369;Drive motor %1 control module monitoring processor;A;performance;-;high;hybrid;ecu_internal;single;GM-19OBDG01
+GM;P136A;Drive motor %1 control module monitoring processor;B;performance;-;high;hybrid;ecu_internal;single;GM-19OBDG01
+GM;P136B;Drive motor %1 control module processor;A;performance;-;high;hybrid;ecu_internal;single;GM-19OBDG01
+GM;P136C;Drive motor %1 control module processor;B;performance;-;high;hybrid;ecu_internal;single;GM-19OBDG01
 GM;P1372;Crankshaft position sensors do not agree;;;-;high;engine;crank;single;GM-2002FILE5
 GM;P1387;Engine block coolant valve;;performance;-;high;cooling;overheat;confirmed;GM-24OBDG03D,11004390
 GM;P1388;NOx sensor %1;3;circuit;-;medium;exhaust;nox_sensor;single;GM-24OBDG04B
 GM;P1389;NOx sensor %1;3;circuit low;-;medium;exhaust;nox_sensor;single;GM-24OBDG04B
 GM;P138A;NOx sensor %1;3;circuit high;-;medium;exhaust;nox_sensor;single;GM-24OBDG04B
+GM;P138B;Brake pedal position sensor %1;A;exceeded learning limit;-;medium;brakes;brake_switch;single;GM-20OBDG07
+GM;P138C;Oxidation catalyst warm-up, test with warm engine;;performance;-;medium;exhaust;;single;GM-25OBDG04
 GM;P138D;Reductant injection valve bank %1 unit %2;1|2;supply voltage circuit low;-;medium;diesel;adblue_dosing;single;GM-24OBDG04B
 GM;P138E;Reductant injection valve bank %1 unit %2;1|2;supply voltage circuit high;-;medium;diesel;adblue_dosing;single;GM-24OBDG04B
+GM;P138F;Oxidation catalyst warm-up, test with cold engine;;performance;-;medium;exhaust;;single;GM-25OBDG04
 GM;P1391;Rough road sensor;;implausible signal;-;low;engine;;single;GM-2006FILEAVEOMT
 GM;P1392;Rough road sensor;;circuit low;-;low;engine;;single;GM-2006FILEAVEOAT
+GM;P1393;Rough road sensor;;circuit high;-;low;engine;;single;GM-2006FILEAVEOAT,GM-2006FILEAVEOMT
+GM;P1396;Wheel speed signal for rough road detection;;implausible signal;-;low;engine;;single;GM-2006FILEAVEOAT,GM-2006FILEAVEOMT
+GM;P1397;Wheel speed signal for rough road detection;;communication fault;-;low;engine;;single;GM-2006FILEAVEOAT,GM-2006FILEAVEOMT
 GM;P139A;Glow plug control module message;;message counter incorrect;-;medium;diesel;;single;GM-L5D23HDOBDL5D
 GM;P139B;Glow plug control module message;;message counter incorrect;-;medium;diesel;;single;GM-L5D23HDOBDL5D
 GM;P139C;Fuel pump control module supply voltage;;circuit low;-;high;fuel;fuel_pump;single;GM-24OBDG04A
@@ -2976,7 +3125,7 @@ GM;P13F6;Engine coolant bypass valve %1 position sensor;E;performance;-;high;coo
 GM;P13F7;Cold start engine coolant bypass valve %1;E;performance;-;medium;cooling;;single;GM-24OBDG03A
 GM;P13FC;Cold start engine coolant bypass valve %1;D;performance;-;medium;cooling;;single;GM-24OBDG03A
 GM;P13FE;Gear shift control module;;internal fault;-;high;transmission;ecu_internal;single;GM-24OBDG03D
-GM;P1400;Emission reduction at cold start;;fault;-;medium;exhaust;;single;GM-2006FILE13
+GM;P1400;Emission reduction at cold start;;fault;-;medium;exhaust;;confirmed;GM-2006FILE13,10023636
 GM;P1402;EGR %1;A;supply voltage circuit;-;medium;egr;egr;single;GM-L5D23HDOBDL5D
 GM;P1403;EGR %1 control;A;circuit;-;medium;egr;egr;single;GM-2002FILE3
 GM;P1405;EGR %1 control;A;circuit;-;medium;egr;egr;single;GM-2002FILE3
@@ -3039,7 +3188,7 @@ GM;P146B;EVAP system purge pump;;performance;-;low;evap;evap_valve;single;GM-21O
 GM;P146C;EVAP system purge pump;;fault;-;low;evap;evap_valve;single;GM-21OBDG03,GM-25OBDG03
 GM;P146D;EVAP purge pump pressure sensor;;circuit low;-;low;evap;evap_valve;single;GM-21OBDG03,GM-25OBDG03
 GM;P146E;EVAP purge pump pressure sensor;;circuit high;-;low;evap;evap_valve;single;GM-21OBDG03,GM-25OBDG03
-GM;P146F;EVAP purge pump pressure sensor;;performance;-;low;evap;evap_valve;single;GM-21OBDG03,GM-25OBDG03
+GM;P146F;EVAP purge pump pressure sensor;;performance;-;low;evap;evap_valve;confirmed;GM-21OBDG03,GM-25OBDG03,10193432
 GM;P1472;Particulate matter sensor message;;message counter incorrect;-;medium;exhaust;dpf_sensor;single;GM-15OBDG04
 GM;P1473;Particulate matter sensor supply;;circuit high;-;medium;exhaust;dpf_sensor;single;GM-25OBDG04
 GM;P1474;Particulate matter sensor supply;;open;-;medium;exhaust;dpf_sensor;single;GM-L5D23HDOBDL5D
@@ -3050,11 +3199,13 @@ GM;P1478;Particulate matter sensor temperature;;circuit high;-;medium;exhaust;dp
 GM;P1479;Particulate matter sensor;;performance;-;medium;exhaust;dpf_sensor;single;GM-23OBDG04B
 GM;P147B;Particulate matter sensor;;current high;-;medium;exhaust;dpf_sensor;single;GM-L5D23HDOBDL5D
 GM;P147F;Particulate matter sensor;;missing calibration;-;medium;exhaust;dpf_sensor;single;GM-15OBDG04
+GM;P1481;Cooling fan speed signal;;circuit;-;medium;cooling;fan;single;GM-2002FILE2
 GM;P1482;Cooling fan %1;EV;control circuit;-;high;cooling;fan;single;GM-2002FILE2
+GM;P1484;Cooling fan speed;;performance;-;medium;cooling;fan;single;GM-2002FILE2
 GM;P1485;Cooling fan %1;1;circuit;-;high;cooling;fan;single;GM-16OBDG02
 GM;P1486;Cooling fan %1;1;circuit low;-;high;cooling;fan;single;GM-16OBDG02,GM-19OBDG02
 GM;P1487;Cooling fan %1;1;circuit high;-;high;cooling;fan;single;GM-16OBDG02,GM-19OBDG02
-GM;P1488;Particulate matter sensor protection tube;;performance;-;medium;exhaust;dpf_sensor;single;GM-20OBDG04
+GM;P1488;Particulate matter sensor protection tube;;performance;-;medium;exhaust;dpf_sensor;confirmed;GM-20OBDG04,10154292
 GM;P148A;Cooling fan %1;1;circuit range/performance;-;high;cooling;fan;single;GM-18OBDG01
 GM;P148B;Cooling fan %1;1;circuit low;-;high;cooling;fan;single;GM-18OBDG01
 GM;P148C;Cooling fan %1;1;circuit high;-;high;cooling;fan;single;GM-18OBDG01
@@ -3100,29 +3251,46 @@ GM;P14CE;Fuel pump control module message;;message counter incorrect;-;medium;fu
 GM;P14D4;Fuel pump control module message;;message counter incorrect;-;medium;fuel;fuel_pump;single;GM-24OBDG03C
 GM;P14D5;Fuel pump control module message;;message counter incorrect;-;medium;fuel;fuel_pump;single;GM-24OBDG03C
 GM;P14D6;Fuel pump control module message;;message counter incorrect;-;medium;fuel;fuel_pump;single;GM-24OBDG04A
+GM;P14D7;Cooling fan %1 speed;3;too low;-;high;cooling;fan;single;GM-23OBDG07
+GM;P14D8;Cooling fan %1 speed;3;too high;-;high;cooling;fan;single;GM-23OBDG07
 GM;P14D9;NOx sensor bank %1 sensor %2 zero offset;1|3;exceeded learning limit;-;medium;exhaust;nox_sensor;single;GM-24OBDG04B
+GM;P14DB;Cooling fan %1 speed;4;too low;-;high;cooling;fan;single;GM-23OBDG07
+GM;P14DC;Cooling fan %1 speed;4;too high;-;high;cooling;fan;single;GM-23OBDG07
+GM;P14DD;Cooling fan %1 speed;4;signal too low;-;high;cooling;fan;single;GM-23OBDG07
+GM;P14DE;Cooling fan %1 speed;4;signal too high;-;high;cooling;fan;single;GM-23OBDG07
+GM;P14DF;Cooling fan %1 speed;3;signal too low;-;high;cooling;fan;single;GM-23OBDG07
+GM;P14E0;Cooling fan %1 speed;3;signal too high;-;high;cooling;fan;single;GM-23OBDG07
 GM;P150A;Output shaft speed signal;;no signal;-;medium;transmission;trans_sensor;single;GM-15OBDG10
 GM;P150B;Output shaft speed signal;;intermittent;-;medium;transmission;trans_sensor;single;GM-12OBDG08
 GM;P150C;Engine speed request from the transmission;;circuit;-;medium;transmission;invalid_data;single;GM-L5D23HDOBDL5D
 GM;P150D;Internal control module supply voltage %1;2;voltage low;-;high;engine;ref_voltage;single;GM-18OBDG02
 GM;P150E;Internal control module supply voltage %1;1;voltage low;-;high;engine;ref_voltage;single;GM-18OBDG02
+GM;P1510;Throttle actuator %1 control;A;range/performance;-;high;throttle;throttle;single;GM-2002FILE3
+GM;P1511;Throttle valve limp-home position;;fault;-;high;throttle;throttle;single;GM-2002FILE3
 GM;P1512;Throttle position sensor minimum position;;not learned;-;high;throttle;throttle;single;GM-2002FILE2
+GM;P1514;Mass air flow - throttle position correlation;;implausible signal;-;high;throttle;throttle;single;GM-2001FILE7,GM-2003FILE7,GM-97C57GYYE,GM-2002FILE2
 GM;P1515;Throttle actuator %1 control system;A;performance;-;high;throttle;;single;GM-2002FILE2
 GM;P1516;Throttle actuator %1 control system;A;performance;-;high;throttle;;single;GM-2002FILE3
 GM;P1517;Throttle actuator control module;;internal fault;-;high;throttle;ecu_internal;single;GM-2002FILE6
 GM;P1518;Throttle actuator control module;;Lost communication;:;high;throttle;lost_comm;single;GM-2002FILE6
+GM;P1519;Throttle actuator output stage switched off;;;-;high;throttle;throttle;single;GM-2002FILE3
 GM;P151C;A/C refrigerant pressure sensor %1;B;implausible signal;-;low;climate;ac;single;GM-18OBDG01
 GM;P151E;Active radiator air flow control module %1;A;no signal;-;low;cooling;;single;GM-24OBDG03A
 GM;P151F;Active radiator air flow control module %1;B;no signal;-;low;cooling;;single;GM-23OBDG04A
+GM;P1523;Throttle return spring;;fault;-;high;throttle;throttle;single;GM-2002FILE3
+GM;P1526;Throttle valve lower mechanical stop;;outside the valid range;-;high;throttle;throttle;single;GM-2002FILE3
 GM;P152A;Regenerative braking switch;;circuit/open;-;low;hybrid;hybrid_system;single;GM-18OBDG01
 GM;P152C;Regenerative braking switch;;message counter incorrect;-;low;hybrid;hybrid_system;single;GM-18OBDG01
 GM;P152D;Regenerative braking switch;;circuit;-;low;hybrid;hybrid_system;single;GM-18OBDG01
+GM;P1530;Throttle position signal amplifier adjustment;;fault;-;high;throttle;throttle;single;GM-2002FILE3
 GM;P153B;HVAC evaporator temperature sensor;;implausible signal;-;low;climate;ac;single;GM-24OBDG04B
 GM;P154A;Intake air heater %1;1;circuit;-;medium;intake;;single;GM-15OBDG12
 GM;P154B;Intake air heater voltage signal;;circuit;-;medium;intake;;single;GM-12OBDG09
 GM;P154C;Intake air heater current signal;;circuit;-;medium;intake;;single;GM-15OBDG12
 GM;P154D;Intake air heater temperature signal;;circuit;-;medium;intake;;single;GM-15OBDG12
 GM;P154F;A/C compressor current with the high voltage contactor open;;;-;high;hybrid;hybrid_system;single;GM-18OBDG01
+GM;P1550;Fuel injector control module system voltage;;fault;-;high;injection;ecu_power;single;GM-2003FILE9
+GM;P1551;Throttle limp-home position;;outside the valid range;-;high;throttle;throttle;single;GM-09OBDG13
 GM;P1553;Cruise control switch on the steering wheel;;circuit;-;low;chassis;cruise;single;GM-16OBDG03,GM-21OBDG03,GM-25OBDG03
 GM;P155A;Cruise control switch on the steering wheel;;implausible signal;-;low;chassis;cruise;single;GM-24OBDG03D
 GM;P155B;Cruise control switch on the steering wheel;;circuit;-;low;chassis;cruise;single;GM-16OBDG03,GM-21OBDG03
@@ -3141,9 +3309,9 @@ GM;P158B;Lane centering message;;message counter incorrect;-;low;chassis;cruise;
 GM;P1591;PTO message;;Invalid data received;-;medium;engine;invalid_data;single;GM-15OBDG12
 GM;P1598;PTO message;;message counter incorrect;-;medium;engine;invalid_data;single;GM-12OBDG09
 GM;P159C;PTO engine shutdown switch;;circuit;-;medium;engine;;single;GM-20OBDG04
-GM;P159F;Drive mode switch;;circuit low;-;low;transmission;;single;GM-16OBDG03
+GM;P159F;Drive mode switch;;circuit low;-;low;transmission;;confirmed;GM-16OBDG03,10181691
 GM;P15A0;Drive mode switch;;circuit high;-;low;transmission;;single;GM-16OBDG03
-GM;P15A1;Drive mode switch;;performance;-;low;transmission;;single;GM-16OBDG03
+GM;P15A1;Drive mode switch;;performance;-;low;transmission;;confirmed;GM-16OBDG03,10181691
 GM;P15A3;Stop-start mode switch;;circuit;-;low;engine;;single;GM-20OBDG03B
 GM;P15B9;A/C compressor ignition signal;;circuit low;-;low;climate;ac;single;GM-18OBDG01
 GM;P15BA;A/C compressor ignition signal;;circuit high;-;low;climate;ac;single;GM-18OBDG01
@@ -3165,6 +3333,7 @@ GM;P15F0;Engine torque message;;message counter incorrect;-;medium;hybrid;invali
 GM;P15F1;Axle torque message;;message counter incorrect;-;medium;hybrid;invalid_data;single;GM-12OBDG01B
 GM;P15F2;Hybrid torque request message;;circuit;-;high;hybrid;invalid_data;single;GM-18OBDG03A
 GM;P15F4;Drive motor torque message;;circuit;-;high;hybrid;invalid_data;single;GM-18OBDG03A
+GM;P15F5;Engine torque message;;message counter incorrect;-;medium;hybrid;invalid_data;single;GM-13OBDG05C
 GM;P15F6;Torque request of the automatic brake;;message counter incorrect;-;medium;brakes;invalid_data;single;GM-23OBDG03D
 GM;P15F8;Torque request of the automatic brake;;fault;-;medium;brakes;invalid_data;single;GM-24OBDG03A
 GM;P15F9;Hybrid engine speed request message;;circuit;-;high;hybrid;invalid_data;single;GM-15OBDG05
@@ -3175,12 +3344,16 @@ GM;P15FE;Secondary transmission range selector message;;message counter incorrec
 GM;P15FF;Battery monitor module;;message counter incorrect;-;medium;charging;battery_low;confirmed;GM-25OBDG03,GM-25OBDG04,10225711
 GM;P160C;Glow plug control module;;not programmed;-;medium;diesel;;single;GM-15OBDG12
 GM;P161A;Glow plug control module;;not programmed;-;medium;diesel;;single;GM-18OBDG04
+GM;P161B;Engine torque control;;implausible signal;-;high;engine;;single;GM-2006FILEAVEOAT,GM-2006FILEAVEOMT
 GM;P161E;Glow plug;;circuit;-;medium;diesel;;single;GM-24OBDG04B
 GM;P1621;Control unit electronics;;internal fault;-;high;transmission;ecu_internal;confirmed;GM-2006TRANS14,10013463
+GM;P1624;Internal control module random access memory (RAM);;fault;-;high;engine;ecu_internal;single;GM-97C57GYYE
+GM;P1627;Control unit analogue/digital converter;;fault;-;high;engine;ecu_internal;single;GM-99T65FHDYE,GM-2000FILE18
 GM;P162B;Remote speed limit signal;;circuit;-;low;chassis;;single;GM-12OBDG1B
 GM;P162C;Speed limiter switch;;circuit;-;low;chassis;cruise;single;GM-24OBDG03D
 GM;P162D;EVAP system wake-up signal;;no signal;-;low;evap;;single;GM-18OBDG01
 GM;P1630;Immobiliser signal;;implausible signal;-;medium;security;;single;GM-2002FILE3
+GM;P1637;Generator L terminal;;control circuit;-;medium;charging;;single;GM-2002FILE3
 GM;P163A;High pressure fuel pump;;fault;-;high;fuel;fuel_pressure;single;GM-24OBDG06B
 GM;P163B;Fuel pressure regulator %1;2;performance;-;high;fuel;fuel_pressure;single;GM-L5D23HDOBDL5D
 GM;P163C;Glow plug control module;;circuit;-;medium;diesel;;single;GM-18OBDG04
@@ -3191,10 +3364,13 @@ GM;P164B;Fuel pump control module;;internal fault;-;high;fuel;fuel_pump;single;G
 GM;P164C;Fuel pump control module;;internal fault;-;high;fuel;fuel_pump;single;GM-12OBDG07
 GM;P1653;Exhaust pressure control valve %1;A;control circuit;-;medium;exhaust;;single;GM-2002FILE7
 GM;P1656;Turbocharger/supercharger wastegate %1;A;control circuit;-;medium;turbo;;single;GM-2002FILE7
+GM;P1658;Fuel injector control module driver;;performance;-;high;injection;ecu_internal;single;GM-2003FILE9
 GM;P165C;Sensor reference voltage message;;message counter incorrect;-;medium;engine;invalid_data;single;GM-L5D23HDOBDL5D
 GM;P166B;Intake air heater %1;A;over temperature;-;medium;intake;;single;GM-09OBDG01
 GM;P166C;Intake air heater %1;A;fault;-;medium;intake;;single;GM-09OBDG01
 GM;P167A;Internal control module O2 sensor processor bank %1;1;performance;-;medium;engine;ecu_internal;single;GM-2006FILE3B
+GM;P167B;Internal control module O2 sensor processor bank %1;2;performance;-;medium;engine;ecu_internal;single;GM-2006FILE3B
+GM;P167D;Internal control module ignition coil control;;communication fault;-;high;ignition;ecu_internal;single;GM-09OBDG13
 GM;P167F;Battery voltage message;;message counter incorrect;-;medium;charging;invalid_data;single;GM-L5D23HDOBDL5D
 GM;P1680;Accelerator pedal position sensor;;implausible signal;-;high;throttle;;single;GM-2002FILE2
 GM;P1681;Engine control unit throttle monitoring;;fault;-;high;throttle;;single;GM-2002FILE2
@@ -3204,6 +3380,7 @@ GM;P1687;Injector driver module;;stuck on;-;high;injection;injector_circuit;sing
 GM;P1688;Engine torque signal;;implausible signal;-;medium;transmission;;single;GM-2002TRANS10
 GM;P168A;Boost pressure builds up or drops too slowly;;;-;medium;turbo;;single;GM-L5D23HDOBDL5D
 GM;P168B;Boost pressure builds up or drops too slowly;;;-;medium;turbo;;single;GM-L5D23HDOBDL5D
+GM;P168C;Turbocharger vanes move too slowly, position decreasing;;;-;medium;turbo;;single;GM-12OBDG09
 GM;P168D;Turbocharger vanes move too slowly;;;-;medium;turbo;;single;GM-12OBDG09
 GM;P169D;Fuel door switch;;circuit range/performance;-;low;fuel;;single;GM-18OBDG01
 GM;P169E;Turbocharger vane actuator;;supply voltage circuit;-;high;turbo;;single;GM-23OBDG04B
@@ -3212,6 +3389,7 @@ GM;P16A0;Throttle position sensor data line;;circuit low;-;high;throttle;;single
 GM;P16A1;Throttle position sensor data line;;circuit high;-;high;throttle;;single;GM-20OBDG06
 GM;P16A2;Throttle position sensor data line;;circuit range/performance;-;high;throttle;;single;GM-20OBDG06
 GM;P16A7;Ignition voltage differs between two inputs;;;-;high;engine;ecu_power;single;GM-23OBDG06,GM-25OBDG03,GM-25OBDG04
+GM;P16A8;Glow plug control module temperature sensor;;implausible signal;-;medium;diesel;;single;GM-15OBDG04,GM-15OBDG09
 GM;P16AA;Intake air heater temperature signal;;circuit low;-;medium;intake;;single;GM-15OBDG09
 GM;P16AB;Intake air heater temperature signal;;circuit high;-;medium;intake;;single;GM-15OBDG12
 GM;P16AD;Glow plug control module temperature sensor;;circuit low;-;medium;diesel;;single;GM-15OBDG04
@@ -3261,6 +3439,7 @@ GM;P16F4;Internal control module transmission range control;;performance;-;high;
 GM;P16F5;Control unit electronics;;internal fault;-;high;engine;ecu_internal;single;GM-12OBDG06
 GM;P16F6;Internal control module transmission range select;;fault;-;high;transmission;ecu_internal;single;GM-15OBDG01
 GM;P16F7;Clutch pressures do not match the selected gear;;;-;high;transmission;trans_general;single;GM-12OBDG01B
+GM;P16F8;Transmission clutch command incorrect;;;-;high;transmission;;single;GM-12OBDG06,GM-13OBDG06,GM-18OBDG01
 GM;P16F9;Control unit internal shut-off test;;performance;-;high;engine;ecu_internal;single;GM-12OBDG06
 GM;P16FA;Turbocharger vane actuator;;current out of range;-;high;turbo;;single;GM-24OBDG04B
 GM;P16FB;Control unit evaluation of the transmission speed signal;;performance;-;high;engine;ecu_internal;single;GM-23OBDG03D,GM-20OBDG03C
@@ -3271,11 +3450,13 @@ GM;P170B;Pressure control solenoid %1;C;performance;-;high;transmission;trans_so
 GM;P170C;Pressure control solenoid %1;D;performance;-;high;transmission;trans_solenoid;single;GM-15OBDG06
 GM;P170D;Pressure control solenoid %1;E;performance;-;high;transmission;trans_solenoid;single;GM-15OBDG06
 GM;P170E;Pressure control solenoid %1;F;performance;-;high;transmission;trans_solenoid;single;GM-15OBDG06
+GM;P1719;Transmission shifts incorrectly;;;-;high;transmission;trans_general;single;GM-2002TRANS6
 GM;P171A;Transmission surge accumulator;;open;-;high;transmission;trans_solenoid;single;GM-16OBDG03
 GM;P171B;Transmission surge accumulator;;circuit low;-;high;transmission;trans_solenoid;single;GM-16OBDG03
 GM;P171C;Transmission surge accumulator;;circuit high;-;high;transmission;trans_solenoid;single;GM-16OBDG03
 GM;P171D;Transmission surge accumulator;;performance;-;high;transmission;trans_solenoid;single;GM-16OBDG03,GM-18OBDG04
 GM;P172A;Output speed sensor direction of rotation;;fault;-;high;transmission;trans_sensor;single;GM-24OBDG06A
+GM;P1750;Transmission 1-2 shift valve;;performance;-;high;transmission;;single;GM-2006TRANS4T65E
 GM;P1756;Transmission range sensor %1;A;implausible signal;-;high;transmission;trans_sensor;single;GM-2002TRANS4
 GM;P1758;Transmission range sensor %1;A;implausible signal;-;high;transmission;trans_sensor;single;GM-2002TRANS4
 GM;P175E;Gear shifts limited by the transmission control;;;-;medium;transmission;trans_general;single;GM-24OBDG06A
@@ -3306,12 +3487,17 @@ GM;P178C;Automatic park function;;performance;-;high;transmission;trans_general;
 GM;P178D;Automatic park function;;performance;-;high;transmission;trans_general;single;GM-18OBDG04
 GM;P178E;Automatic park function;;performance;-;high;transmission;trans_general;single;GM-18OBDG04
 GM;P178F;Intermediate speed sensor %1 direction of rotation;1;circuit range/performance;-;high;transmission;trans_sensor;single;GM-24OBDG06A
+GM;P1792;Engine coolant temperature message;;signal invalid;-;medium;transmission;invalid_data;single;GM-2002TRANS5,GM-2002TRANS6
+GM;P1793;Wheel speed message;;signal invalid;-;medium;transmission;invalid_data;single;GM-2006TRANS13C
+GM;P1795;Throttle actuator control system message;;signal invalid;-;medium;transmission;invalid_data;single;GM-2002TRANS5
 GM;P179A;Electric/auxiliary transmission fluid pump %1;A;overspeed;-;high;transmission;trans_general;single;GM-16OBDG02
+GM;P179B;Transmission range message;;message counter incorrect;-;medium;hybrid;invalid_data;single;GM-11OBDG01,GM-09OBDG13,GM-10OBDG10,GM-14OBDG01
 GM;P179C;Transmission clutch %1 slip adaptation;1;fault;-;medium;transmission;trans_general;single;GM-16OBDG02,GM-19OBDG02
 GM;P179D;Transmission clutch %1 slip adaptation;2;fault;-;medium;transmission;trans_general;single;GM-16OBDG02,GM-19OBDG02
 GM;P179E;Transmission clutch %1 slip adaptation;3;fault;-;medium;transmission;trans_general;single;GM-18OBDG01
 GM;P179F;Transmission clutch %1 slip adaptation;4;fault;-;medium;transmission;trans_general;single;GM-18OBDG01
 GM;P17A0;Transmission clutch %1 slip adaptation;5;fault;-;medium;transmission;trans_general;single;GM-18OBDG01
+GM;P17A2;Transmission clutch slips;;;-;high;transmission;trans_ratio;single;10180313
 GM;P17A3;Transmission range selector enable switch %1;A;circuit low;-;medium;transmission;trans_sensor;single;GM-24OBDG04B
 GM;P17A4;Transmission range selector enable switch %1;A;circuit high;-;medium;transmission;trans_sensor;single;GM-24OBDG04B
 GM;P17A5;Transmission range selector enable switch %1;A;circuit range/performance;-;medium;transmission;trans_sensor;single;GM-24OBDG04B
@@ -3370,6 +3556,8 @@ GM;P1803;Transmission range selector switch %1;G;circuit high;-;medium;transmiss
 GM;P1805;Transmission range selector switch %1;G;circuit low;-;medium;transmission;trans_sensor;single;GM-23OBDG03B
 GM;P1806;Transmission range selector switch %1;G;circuit range/performance;-;medium;transmission;trans_sensor;single;GM-23OBDG03B
 GM;P1807;Transmission range selector switch %1;H;circuit high;-;medium;transmission;trans_sensor;single;GM-23OBDG03B
+GM;P1808;Transmission fluid pressure position switch;;stuck off;-;medium;transmission;trans_sensor;single;GM-07GRP11BASECM,GM-08GRP08ASGCM
+GM;P1809;Transmission fluid pressure position switch;;stuck on;-;medium;transmission;trans_sensor;single;GM-07GRP11BASECM,GM-08GRP08ASGCM
 GM;P180C;Transmission range selector switch %1;H;circuit low;-;medium;transmission;trans_sensor;single;GM-23OBDG03B
 GM;P180D;Transmission range selector switch %1;H;circuit range/performance;-;medium;transmission;trans_sensor;single;GM-23OBDG03B
 GM;P180E;Transmission range selector switch %1;J;circuit high;-;medium;transmission;trans_sensor;single;GM-23OBDG03B
@@ -3396,6 +3584,10 @@ GM;P182C;Transmission internal mode switch signal %1;B;circuit high;-;high;trans
 GM;P182D;Transmission internal mode switch signal %1;P;circuit low;-;high;transmission;trans_sensor;single;GM-13OBDG06,GM-16OBDG02,GM-19OBDG02
 GM;P182E;Transmission internal mode switch reports an invalid position;;;-;high;transmission;trans_sensor;single;GM-16OBDG02,GM-19OBDG02
 GM;P182F;Transmission internal mode switch signal %1;C;circuit high;-;high;transmission;trans_sensor;single;GM-13OBDG06,GM-16OBDG02,GM-19OBDG02
+GM;P1831;Transmission high side driver %1;1;short to ground;-;high;transmission;trans_solenoid;single;GM-2002TRANS5,GM-2006TRANS13C
+GM;P1832;Transmission high side driver %1;1;short to battery;-;high;transmission;trans_solenoid;single;GM-2006TRANS13C
+GM;P1833;Transmission high side driver %1;2;short to ground;-;high;transmission;trans_solenoid;single;GM-2002TRANS5,GM-2006TRANS3B,GM-2006TRANS13C
+GM;P1834;Transmission high side driver %1;2;short to battery;-;high;transmission;trans_solenoid;single;GM-2006TRANS3B,GM-2006TRANS13C
 GM;P1838;Transmission internal mode switch signal %1;A;circuit high;-;high;transmission;trans_sensor;single;GM-13OBDG06,GM-16OBDG02,GM-19OBDG02
 GM;P1839;Transmission internal mode switch signal %1;C;circuit low;-;high;transmission;trans_sensor;single;GM-13OBDG06,GM-16OBDG02,GM-19OBDG02
 GM;P183A;Transmission internal mode switch 2 signal %1;D1;circuit low;-;high;transmission;trans_sensor;single;GM-18OBDG01
@@ -3406,15 +3598,21 @@ GM;P183E;Transmission internal mode switch 2 reports an invalid position;;;-;hig
 GM;P183F;Transmission internal mode switch 1 and 2 do not agree;;;-;high;transmission;trans_sensor;single;GM-18OBDG01
 GM;P1840;Transmission internal mode switch signal %1;S;circuit low;-;high;transmission;trans_sensor;single;GM-16OBDG02,GM-19OBDG02
 GM;P1841;Transmission internal mode switch signal %1;S;circuit high;-;high;transmission;trans_sensor;single;GM-16OBDG02,GM-19OBDG02
+GM;P1842;Shift solenoid %1;A;control circuit low;-;high;transmission;trans_solenoid;single;GM-2002TRANS5,GM-2002FILE5
+GM;P1843;Shift solenoid %1;A;control circuit high;-;high;transmission;trans_solenoid;single;GM-2002TRANS5,GM-2002FILE5
+GM;P1845;Shift solenoid %1;B;control circuit low;-;high;transmission;trans_solenoid;single;GM-2002TRANS5,GM-2002FILE5
 GM;P1847;Shift solenoid %1;B;control circuit high;-;high;transmission;trans_solenoid;single;GM-2002FILE5
 GM;P184A;Transmission internal mode switch 2 signal %1;S;circuit low;-;high;transmission;trans_sensor;single;GM-13OBDG06
 GM;P184B;Transmission internal mode switch 2 signal %1;S;circuit high;-;high;transmission;trans_sensor;single;GM-13OBDG06
 GM;P184C;Transmission cooling fan;;control circuit low;-;medium;transmission;trans_general;single;GM-15OBDG08B
 GM;P184F;Transmission cooling fan;;performance;-;medium;transmission;trans_general;single;GM-18OBDG03A
 GM;P185F;Transfer case range change not completed;;;-;medium;transmission;;single;GM-24OBDG03D
+GM;P1866;Torque converter clutch pressure control solenoid;;circuit;-;high;transmission;trans_solenoid;single;GM-2006TRANS13C
+GM;P1868;Transmission fluid life remaining;;too low;-;low;transmission;;single;GM-2006TRANS13C
 GM;P186B;Transmission range selector switch %1;L;circuit high;-;medium;transmission;trans_sensor;single;GM-23OBDG03B
 GM;P186C;Transmission range selector switch %1;L;circuit low;-;medium;transmission;trans_sensor;single;GM-23OBDG03B
 GM;P186D;Transmission range selector switch %1;L;circuit range/performance;-;medium;transmission;trans_sensor;single;GM-23OBDG03B
+GM;P1871;Incorrect gear ratio;;;-;high;transmission;trans_ratio;single;GM-2002TRANS7
 GM;P1875;Four wheel drive (4WD) low switch;;circuit range/performance;-;medium;transmission;;single;GM-2002TRANS11
 GM;P1876;Up and down shift switch;;performance;-;low;transmission;;single;GM-18OBDG04,GM-21OBDG03
 GM;P187D;Transmission park valve;;stuck on;-;high;transmission;trans_solenoid;single;GM-18OBDG04
@@ -3440,6 +3638,7 @@ GM;P18A2;Transmission park inhibit solenoid;;circuit low;-;high;transmission;tra
 GM;P18A3;Transmission park inhibit solenoid;;control circuit;-;high;transmission;trans_solenoid;single;GM-24OBDG04B
 GM;P18A4;Transmission park inhibit solenoid;;circuit high;-;high;transmission;trans_solenoid;single;GM-18OBDG04
 GM;P18A8;Transmission park inhibit solenoid;;stuck off;-;high;transmission;trans_solenoid;single;GM-18OBDG04
+GM;P18A9;Parking lock hold solenoid;;stuck off;-;high;transmission;;single;GM-23OBDG07,GM-25OBDG07
 GM;P18AA;Transmission range control %1 position sensor/switch;A;stuck on;-;high;transmission;trans_sensor;single;GM-18OBDG04
 GM;P18AB;Transmission range control %1 position sensor/switch;A;stuck off;-;high;transmission;trans_sensor;single;GM-24OBDG04B
 GM;P18AC;Transmission range control %1 position sensor/switch;B;stuck on;-;high;transmission;trans_sensor;single;GM-18OBDG04
@@ -3507,9 +3706,11 @@ GM;P190E;Drive motor %1 inverter phase %2 temperature sensor;B|V;intermittent or
 GM;P190F;Drive motor %1 inverter phase %2 temperature sensor;B|W;intermittent or erratic;-;high;hybrid;hybrid_system;single;GM-16OBDG02,GM-19OBDG02
 GM;P1911;Transmission range message;;implausible signal;-;high;transmission;trans_sensor;single;GM-23OBDG03A
 GM;P1915;Transmission internal mode switch reports an invalid position;;;-;high;transmission;trans_sensor;single;GM-2006TRANS1A
+GM;P1919;Transmission neutral locked turbine message;;message counter incorrect;-;medium;transmission;invalid_data;single;GM-23OBDG03A
 GM;P191C;Park pawl position sensor %1;A;no signal;-;high;transmission;trans_sensor;single;GM-23OBDG07
 GM;P193C;Camshaft position signal from the camshaft actuator;;fault;-;medium;timing;;single;GM-24OBDG03A
 GM;P193D;Crankshaft position signal from the camshaft actuator;;fault;-;medium;timing;;single;GM-24OBDG03A
+GM;P1945;Electric camshaft actuator home position;;not learned;-;medium;timing;vvt;single;GM-24OBDG03A
 GM;P1946;Gear %1 engagement;1;performance;-;high;transmission;trans_ratio;single;GM-25OBDG07
 GM;P1947;Gear %1 engagement;2;performance;-;high;transmission;trans_ratio;single;GM-25OBDG07
 GM;P1948;Gear %1 engagement;3;performance;-;high;transmission;trans_ratio;single;GM-25OBDG07
@@ -3519,31 +3720,76 @@ GM;P194B;Gear %1 engagement;6;performance;-;high;transmission;trans_ratio;single
 GM;P194C;Gear %1 engagement;7;performance;-;high;transmission;trans_ratio;single;GM-25OBDG07
 GM;P194D;Gear %1 engagement;8;performance;-;high;transmission;trans_ratio;single;GM-25OBDG07
 GM;P194E;Gear %1 engagement;R;performance;-;high;transmission;trans_ratio;single;GM-25OBDG07
+GM;P194F;Unintended shift rod movement, selector valve hydraulically off;;;-;high;transmission;;single;GM-23OBDG07,GM-25OBDG07
+GM;P1950;Unintended shift rod movement, selector valve hydraulically on;;;-;high;transmission;;single;GM-23OBDG07,GM-25OBDG07
+GM;P1955;Transmission system pressure relief valve;;stuck;-;high;transmission;;single;GM-23OBDG07,GM-25OBDG07
+GM;P1956;Transmission selector valve %1 hydraulics;1;stuck on;-;high;transmission;;single;GM-23OBDG07,GM-25OBDG07
+GM;P1957;Transmission selector valve %1 hydraulics;1;stuck off;-;high;transmission;;single;GM-23OBDG07,GM-25OBDG07
+GM;P1958;Transmission selector valve %1 hydraulics;2;stuck on;-;high;transmission;;single;GM-23OBDG07,GM-25OBDG07
+GM;P1959;Transmission selector valve %1 hydraulics;2;stuck off;-;high;transmission;;single;GM-23OBDG07,GM-25OBDG07
 GM;P1960;Clutch torque too high for the driver request (odd gears);;;-;high;transmission;trans_general;single;GM-23OBDG07
 GM;P1961;Clutch torque too high for the driver request (even gears);;;-;high;transmission;trans_general;single;GM-23OBDG07
 GM;P1962;Clutch torque too high for the driver request (odd gears);;;-;high;transmission;trans_general;single;GM-23OBDG07
 GM;P1963;Clutch torque too high for the driver request (even gears);;;-;high;transmission;trans_general;single;GM-23OBDG07
+GM;P1964;Parking lock safety monitoring %1;1;performance;-;high;transmission;;single;GM-23OBDG07,GM-25OBDG07
+GM;P1965;Parking lock safety monitoring %1;2;performance;-;high;transmission;;single;GM-23OBDG07,GM-25OBDG07
+GM;P1966;Electronic limited slip differential safety monitoring;;performance;-;high;transmission;;single;GM-23OBDG07,GM-25OBDG07
 GM;P1967;Data bus message implausible;;;-;medium;transmission;invalid_data;single;GM-23OBDG07
 GM;P1968;Data bus message implausible;;;-;medium;transmission;invalid_data;single;GM-23OBDG07
 GM;P1981;Particulate matter sensor tampering detected;;;-;medium;exhaust;dpf_sensor;single;GM-25OBDG04
+GM;P1982;Knock sensor %1 reference signal;1;implausible signal;-;medium;ignition;;single;GM-23OBDG07
+GM;P1983;Knock sensor %1 reference signal;2;implausible signal;-;medium;ignition;;single;GM-23OBDG07
+GM;P1984;Knock sensor %1 reference signal;3;implausible signal;-;medium;ignition;;single;GM-23OBDG07
+GM;P1985;Knock sensor %1 reference signal;4;implausible signal;-;medium;ignition;;single;GM-23OBDG07
+GM;P1986;Remote start: engine turns although the starter was not activated;;;-;medium;engine;;single;GM-23OBDG07
 GM;P19FA;Hybrid/EV electronics coolant pump %1;A;feedback circuit high;-;high;hybrid;hybrid_system;single;GM-16OBDG02,GM-19OBDG02
 GM;P19FB;Hybrid/EV electronics coolant pump %1;A;feedback circuit low;-;high;hybrid;hybrid_system;single;GM-16OBDG02,GM-19OBDG02
 GM;P19FC;Hybrid/EV electronics coolant pump %1;A;feedback circuit;-;high;hybrid;hybrid_system;single;GM-16OBDG02,GM-19OBDG02
 GM;P19FD;Hybrid/EV battery pack coolant pump %1;A;feedback circuit high;-;high;hybrid;hybrid_battery;single;GM-18OBDG01
 GM;P19FE;Hybrid/EV battery pack coolant pump %1;A;feedback circuit low;-;high;hybrid;hybrid_battery;single;GM-18OBDG01
 GM;P19FF;Hybrid/EV battery pack coolant pump %1;A;feedback circuit;-;high;hybrid;hybrid_battery;single;GM-18OBDG01
+GM;P1A01;Battery energy control module long term memory;;performance;-;high;hybrid;ecu_internal;single;GM-13OBDG05C,GM-16OBDG01,GM-09OBDG13,GM-10OBDG10
+GM;P1A04;Internal control module EEPROM error;;;-;high;hybrid;ecu_internal;single;GM-2006FILE11ESCMBECM,GM-07GRP16PHTESCM,GM-07GRP11BASESCM,GM-08GRP08AESCM
 GM;P1A05;Battery energy control module %1;A;internal fault;-;high;hybrid;hybrid_battery;single;GM-15OBDG01
 GM;P1A06;Battery energy control module %1;A;internal fault;-;high;hybrid;hybrid_battery;single;GM-18OBDG01
+GM;P1A07;Battery energy control module reference voltage;;circuit;-;high;hybrid;ref_voltage;single;GM-2006FILE11ESCMBECM,GM-07GRP16PHTESCM,GM-08GRP08AESCM,GM-13OBDG05C
+GM;P1A08;Control unit stack overflow;;;-;high;hybrid;ecu_internal;single;GM-08GRP08AESCM,GM-07GRP11BASESCM
+GM;P1A0B;Battery energy control module;;not programmed;-;high;hybrid;ecu_internal;single;GM-2006FILE11ESCMBECM,GM-07GRP16PHTESCM
 GM;P1A0C;Battery energy control module system voltage;;voltage low;-;high;hybrid;hybrid_battery;single;GM-18OBDG01
 GM;P1A0D;Battery energy control module system voltage;;voltage high;-;high;hybrid;hybrid_battery;single;GM-18OBDG01
+GM;P1A0E;Hybrid/EV battery voltage sensor;;circuit low;-;high;hybrid;hybrid_battery;single;GM-09OBDG13,GM-07GRP11BASESCM,GM-08GRP08AESCM
+GM;P1A0F;Hybrid/EV battery voltage sensor;;circuit high;-;high;hybrid;hybrid_battery;single;GM-09OBDG13,GM-07GRP11BASESCM,GM-08GRP08AESCM
+GM;P1A19;Hybrid/EV battery temperature sensor %1;3A;circuit range/performance;-;high;hybrid;hybrid_battery;single;GM-07GRP11BASECM
+GM;P1A1A;Hybrid/EV battery temperature sensor %1;3A;circuit low;-;high;hybrid;hybrid_battery;single;GM-07GRP11BASESCM,GM-08GRP08AESCM
+GM;P1A1B;Hybrid/EV battery temperature sensor %1;3A;circuit high;-;high;hybrid;hybrid_battery;single;GM-08GRP08AESCM,GM-07GRP11BASESCM
+GM;P1A1C;Hybrid/EV battery temperature sensor %1;3B;circuit range/performance;-;high;hybrid;hybrid_battery;single;GM-07GRP11BASECM,GM-08GRP08AESCM
+GM;P1A1D;Hybrid/EV battery temperature sensor %1;3B;circuit low;-;high;hybrid;hybrid_battery;single;GM-08GRP08AESCM,GM-07GRP11BASESCM
+GM;P1A1E;Hybrid/EV battery temperature sensor %1;3B;circuit high;-;high;hybrid;hybrid_battery;single;GM-08GRP08AESCM,GM-07GRP11BASESCM
+GM;P1A1F;Hybrid/EV battery module voltage;;too low;-;high;hybrid;hybrid_battery;single;GM-09OBDG13,GM-08GRP11HYBRIDBPCM,GM-10OBDG10
+GM;P1A20;Hybrid/EV battery system precharge time too long;;;-;high;hybrid;hybrid_battery;single;GM-08GRP11HYBRIDBPCM
 GM;P1A21;High voltage battery contactors switched in the wrong order;;;-;high;hybrid;hybrid_system;single;GM-13OBDG06
 GM;P1A22;Hybrid/EV battery pack %1;1;circuit low;-;high;hybrid;hybrid_battery;single;GM-2006FILE11ESCMBECM
 GM;P1A23;Hybrid/EV battery pack %1;1;circuit high;-;high;hybrid;hybrid_battery;single;GM-2006FILE11ESCMBECM
+GM;P1A24;Hybrid/EV battery pack voltage sense %1;1;implausible signal;-;high;hybrid;hybrid_battery;single;GM-2006FILE11ESCMBECM,GM-07GRP16PHTESCM
+GM;P1A25;Hybrid/EV battery pack voltage sense %1;1;circuit range/performance;-;high;hybrid;hybrid_battery;single;GM-07GRP11BASECM,GM-08GRP08AESCM
+GM;P1A26;Hybrid/EV battery pack %1;1;voltage low;-;high;hybrid;hybrid_battery;single;GM-08GRP08AESCM
+GM;P1A28;Hybrid/EV battery pack %1;1;voltage high;-;high;hybrid;hybrid_battery;single;GM-2006FILE11ESCMBECM,GM-07GRP16PHTESCM
 GM;P1A29;Hybrid/EV battery pack %1;2;circuit low;-;high;hybrid;hybrid_battery;single;GM-2006FILE11ESCMBECM,GM-07GRP11BASESCM,GM-08GRP08AESCM
+GM;P1A2A;Hybrid/EV battery pack %1;2;circuit high;-;high;hybrid;hybrid_battery;single;GM-2006FILE11ESCMBECM,GM-07GRP16PHTESCM,GM-07GRP11BASESCM,GM-08GRP08AESCM
 GM;P1A2B;Hybrid/EV battery pack voltage sense %1;2;implausible signal;-;high;hybrid;hybrid_battery;single;GM-2006FILE11ESCMBECM
+GM;P1A2C;Hybrid/EV battery pack voltage sense %1;2;circuit range/performance;-;high;hybrid;hybrid_battery;single;GM-07GRP11BASECM,GM-08GRP08AESCM
+GM;P1A2F;Hybrid/EV battery pack %1;2;voltage high;-;high;hybrid;hybrid_battery;single;GM-2006FILE11ESCMBECM,GM-07GRP16PHTESCM
 GM;P1A30;Hybrid/EV battery pack %1;3;circuit low;-;high;hybrid;hybrid_battery;single;GM-2006FILE11ESCMBECM,GM-07GRP11BASESCM,GM-08GRP08AESCM
+GM;P1A31;Hybrid/EV battery pack %1;3;circuit high;-;high;hybrid;hybrid_battery;single;GM-2006FILE11ESCMBECM,GM-07GRP16PHTESCM,GM-07GRP11BASESCM,GM-08GRP08AESCM
 GM;P1A32;Hybrid/EV battery pack voltage sense %1;3;implausible signal;-;high;hybrid;hybrid_battery;single;GM-2006FILE11ESCMBECM
+GM;P1A33;Hybrid/EV battery pack voltage sense %1;3;circuit range/performance;-;high;hybrid;hybrid_battery;single;GM-07GRP11BASECM,GM-08GRP08AESCM
+GM;P1A36;Hybrid/EV battery pack %1;3;voltage high;-;high;hybrid;hybrid_battery;single;GM-2006FILE11ESCMBECM,GM-07GRP16PHTESCM
+GM;P1A47;Hybrid/EV battery voltage sensor;;performance;-;high;hybrid;hybrid_battery;single;GM-09OBDG13,GM-08GRP08AESCM,GM-07GRP11BASESCM
+GM;P1A48;Hybrid/EV battery pack current sensor %1;2;circuit low;-;high;hybrid;hybrid_battery;single;GM-07GRP11BASESCM,GM-08GRP08AESCM
+GM;P1A49;Hybrid/EV battery pack current sensor %1;2;circuit high;-;high;hybrid;hybrid_battery;single;GM-07GRP11BASESCM,GM-08GRP08AESCM
+GM;P1A4C;Hybrid/EV battery pack current sensor %1;A;current low;-;high;hybrid;hybrid_battery;single;GM-2006FILE11ESCMBECM,GM-07GRP16PHTESCM
 GM;P1A4D;Hybrid/EV battery pack current sensor %1;A;current high;-;high;hybrid;hybrid_battery;single;GM-2006FILE11ESCMBECM
+GM;P1A4E;Hybrid/EV battery module voltage;;too high;-;high;hybrid;hybrid_battery;single;GM-09OBDG13,GM-08GRP11HYBRIDBPCM,GM-10OBDG10
 GM;P1A4F;Drive motor %1 control module;A;not programmed;-;high;hybrid;hybrid_system;single;GM-16OBDG02,GM-19OBDG02
 GM;P1A50;Drive motor %1 control module memory;A;fault;-;high;hybrid;ecu_internal;single;GM-13OBDG06,GM-16OBDG02,GM-19OBDG02
 GM;P1A51;Drive motor %1 control module memory;A;fault;-;high;hybrid;ecu_internal;single;GM-13OBDG06,GM-16OBDG02,GM-19OBDG02
@@ -3551,16 +3797,84 @@ GM;P1A52;Drive motor %1 control module;B;not programmed;-;high;hybrid;hybrid_sys
 GM;P1A53;Drive motor %1 control module memory;B;fault;-;high;hybrid;ecu_internal;single;GM-16OBDG02,GM-19OBDG02
 GM;P1A54;Drive motor %1 control module memory;B;fault;-;high;hybrid;ecu_internal;single;GM-13OBDG06,GM-16OBDG02,GM-19OBDG02
 GM;P1A56;Hybrid/EV battery system discharge circuit;;circuit/open;-;high;hybrid;hybrid_system;single;GM-12OBDG01B
+GM;P1A59;Hybrid/EV battery pack voltage variation exceeded limit;;;-;high;hybrid;hybrid_battery;single;GM-07GRP11BASECM,GM-08GRP08AESCM
+GM;P1A5A;Hybrid/EV battery pack temperature variation exceeded limit;;;-;high;hybrid;hybrid_battery;single;GM-07GRP11BASECM,GM-08GRP08AESCM
+GM;P1A5C;Battery energy control module processor;;performance;-;high;hybrid;ecu_internal;single;GM-13OBDG05C
+GM;P1A5D;Battery energy control module reference voltage %1;2;circuit;-;high;hybrid;ref_voltage;single;GM-13OBDG05C
 GM;P1A5E;Battery energy control module ignition signal;;circuit low;-;high;hybrid;hybrid_battery;single;GM-18OBDG01
 GM;P1A5F;Battery energy control module ignition signal;;circuit high;-;high;hybrid;hybrid_battery;single;GM-18OBDG01
 GM;P1A60;Battery energy control module ignition signal;;circuit low;-;high;hybrid;hybrid_battery;single;GM-18OBDG01
+GM;P1A62;Starter/generator torque;;performance;-;high;hybrid;hybrid_system;single;GM-08GRP08ASGCM,GM-07GRP11BASSGCM
+GM;P1A63;Starter/generator control module internal driver;;fault;-;high;hybrid;ecu_internal;single;GM-08GRP08ASGCM,GM-07GRP11BASSGCM
+GM;P1A69;Starter/generator control module random access memory (RAM);;fault;-;high;hybrid;ecu_internal;single;GM-08GRP08ASGCM,GM-07GRP11BASSGCM
+GM;P1A6A;Starter/generator control module read only memory (ROM);;fault;-;high;hybrid;ecu_internal;single;GM-08GRP08ASGCM,GM-07GRP11BASSGCM
+GM;P1A6B;Starter/generator control module 5 volt reference;;circuit;-;high;hybrid;ref_voltage;single;GM-08GRP08ASGCM,GM-07GRP11BASSGCM
 GM;P1A6C;Starter/generator control module;;not programmed;-;high;hybrid;hybrid_system;single;GM-2006FILE11SGCM
+GM;P1A6D;Starter/generator control module system voltage;;voltage low;-;high;hybrid;ecu_power;single;GM-08GRP08ASGCM,GM-07GRP11BASSGCM
+GM;P1A6E;Starter/generator control module system voltage;;voltage high;-;high;hybrid;ecu_power;single;GM-08GRP08ASGCM,GM-07GRP11BASSGCM
+GM;P1A6F;Engine restart;;fault;-;medium;hybrid;hybrid_system;single;GM-13OBDG05C,GM-07GRP11BASECM,GM-08GRP08ASGCM
+GM;P1A70;Starter/generator control module system voltage;;performance;-;high;hybrid;ecu_power;single;GM-08GRP08ASGCM,GM-07GRP11BASSGCM
+GM;P1A71;%1 volt power module temperature sensor %2;14|2;performance;-;medium;hybrid;hybrid_system;single;GM-13OBDG05C
+GM;P1A72;%1 volt power module temperature sensor %2;14|2;circuit low;-;medium;hybrid;hybrid_system;single;GM-13OBDG05C
+GM;P1A73;%1 volt power module temperature sensor %2;14|2;circuit high;-;medium;hybrid;hybrid_system;single;GM-13OBDG05C
+GM;P1A75;Starter/generator control module coolant temperature sensor %1;2;performance;-;medium;hybrid;hybrid_system;single;GM-07GRP16PHTSGCM
+GM;P1A76;Starter/generator control module coolant temperature sensor %1;2;circuit low;-;medium;hybrid;hybrid_system;single;GM-07GRP16PHTSGCM
+GM;P1A77;Starter/generator control module coolant temperature sensor %1;2;circuit high;-;medium;hybrid;hybrid_system;single;GM-07GRP16PHTSGCM
+GM;P1A78;Starter/generator control module coolant temperature sensor %1;3;performance;-;medium;hybrid;hybrid_system;single;GM-07GRP16PHTSGCM
+GM;P1A79;Starter/generator control module coolant temperature sensor %1;3;circuit low;-;medium;hybrid;hybrid_system;single;GM-07GRP16PHTSGCM
+GM;P1A7A;Starter/generator control module coolant temperature sensor %1;3;circuit high;-;medium;hybrid;hybrid_system;single;GM-07GRP16PHTSGCM
+GM;P1A7B;Starter/generator control module temperature sensor;;performance;-;medium;hybrid;hybrid_system;single;GM-08GRP08ASGCM,GM-07GRP11BASSGCM
+GM;P1A7C;Starter/generator control module temperature sensor;;circuit low;-;medium;hybrid;hybrid_system;single;GM-08GRP08ASGCM,GM-07GRP11BASSGCM
+GM;P1A7D;Starter/generator control module temperature sensor;;circuit high;-;medium;hybrid;hybrid_system;single;GM-08GRP08ASGCM,GM-07GRP11BASSGCM
+GM;P1A7E;Starter/generator control module temperature;;too high;-;high;hybrid;hybrid_system;single;GM-07GRP16PHTSGCM
+GM;P1A7F;Starter/generator control module coolant level sensor %1;1;circuit low;-;medium;hybrid;hybrid_system;single;GM-07GRP16PHTSGCM
+GM;P1A80;Starter/generator control module coolant level sensor %1;1;circuit high;-;medium;hybrid;hybrid_system;single;GM-07GRP16PHTSGCM
+GM;P1A81;Starter/generator control module coolant level sensor %1;2;circuit low;-;medium;hybrid;hybrid_system;single;GM-07GRP16PHTSGCM
+GM;P1A82;Starter/generator control module coolant level sensor %1;2;circuit high;-;medium;hybrid;hybrid_system;single;GM-07GRP16PHTSGCM
+GM;P1A83;Starter/generator control module coolant level sensor %1;3;circuit low;-;medium;hybrid;hybrid_system;single;GM-07GRP16PHTSGCM
+GM;P1A84;Starter/generator control module coolant level sensor %1;3;circuit high;-;medium;hybrid;hybrid_system;single;GM-07GRP16PHTSGCM
+GM;P1A85;Starter/generator control module coolant level sensor %1;4;circuit low;-;medium;hybrid;hybrid_system;single;GM-07GRP16PHTSGCM
+GM;P1A86;Starter/generator control module coolant level sensor %1;4;circuit high;-;medium;hybrid;hybrid_system;single;GM-07GRP16PHTSGCM
+GM;P1A8D;%1 volt power module voltage sensor;14;circuit low;-;medium;hybrid;hybrid_system;single;GM-08GRP08ASGCM,GM-07GRP11BASSGCM
+GM;P1A8E;%1 volt power module voltage sensor;14;circuit high;-;medium;hybrid;hybrid_system;single;GM-08GRP08ASGCM,GM-07GRP11BASSGCM
+GM;P1A8F;%1 volt power module system;14;overcurrent;-;medium;hybrid;hybrid_system;single;GM-08GRP08ASGCM,GM-07GRP11BASSGCM
+GM;P1A90;%1 volt power module temperature sensor %2;14|1;performance;-;medium;hybrid;hybrid_system;single;GM-13OBDG05C,GM-08GRP08ASGCM,GM-07GRP11BASSGCM
+GM;P1A91;%1 volt power module temperature sensor %2;14|1;circuit low;-;medium;hybrid;hybrid_system;single;GM-13OBDG05C,GM-08GRP08ASGCM
+GM;P1A92;%1 volt power module temperature sensor %2;14|1;circuit high;-;medium;hybrid;hybrid_system;single;GM-13OBDG05C,GM-08GRP08ASGCM
+GM;P1A93;%1 volt power module system;14;stuck off;-;medium;hybrid;hybrid_system;single;GM-08GRP08ASGCM,GM-07GRP11BASSGCM
+GM;P1A94;%1 volt power module system;14;stuck on;-;medium;hybrid;hybrid_system;single;GM-08GRP08ASGCM,GM-07GRP11BASSGCM
+GM;P1A95;DC/DC converter direction %1 to %2 volt;14|42;stuck;-;medium;hybrid;hybrid_system;single;GM-07GRP11BASSGCM
+GM;P1A96;DC/DC converter direction %1 to %2 volt;42|14;stuck;-;medium;hybrid;hybrid_system;single;GM-08GRP08ASGCM,GM-07GRP11BASSGCM
+GM;P1A97;Starter/generator control module hybrid battery voltage sense;;circuit low;-;high;hybrid;hybrid_battery;single;GM-08GRP08ASGCM,GM-07GRP11BASSGCM
+GM;P1A98;Starter/generator control module hybrid battery voltage sense;;circuit high;-;high;hybrid;hybrid_battery;single;GM-08GRP08ASGCM,GM-07GRP11BASSGCM
+GM;P1A9B;Starter/generator inverter phase %1 temperature sensor;U;performance;-;medium;hybrid;hybrid_system;single;GM-08GRP08ASGCM,GM-07GRP11BASSGCM
+GM;P1A9C;Starter/generator inverter phase %1 temperature sensor;U;circuit low;-;medium;hybrid;hybrid_system;single;GM-08GRP08ASGCM,GM-07GRP11BASSGCM
+GM;P1A9D;Starter/generator inverter phase %1 temperature sensor;U;circuit high;-;medium;hybrid;hybrid_system;single;GM-08GRP08ASGCM,GM-07GRP11BASSGCM
+GM;P1AA0;Starter/generator inverter phase %1 temperature sensor;V;circuit low;-;medium;hybrid;hybrid_system;single;GM-08GRP08ASGCM,GM-07GRP11BASSGCM
+GM;P1AA1;Starter/generator inverter phase %1 temperature sensor;V;circuit high;-;medium;hybrid;hybrid_system;single;GM-08GRP08ASGCM,GM-07GRP11BASSGCM
+GM;P1AA7;Starter/generator field coil;;circuit;-;high;hybrid;hybrid_system;single;GM-07GRP11BASSGCM
+GM;P1AA8;Starter/generator field coil;;circuit;-;high;hybrid;hybrid_system;single;GM-08GRP08ASGCM
+GM;P1AA9;Starter/generator phase %1 current sensor;U;performance;-;high;hybrid;hybrid_system;single;GM-07GRP16PHTSGCM
 GM;P1AAA;Starter/generator phase %1 current sensor;W;performance;-;high;hybrid;hybrid_system;single;GM-2006FILE11SGCM
 GM;P1AAE;Starter/generator phases draw uneven current;;;-;high;hybrid;hybrid_system;single;GM-2006FILE11SGCM
+GM;P1AAF;Starter/generator phases U, V and W;;circuit;-;high;hybrid;hybrid_system;single;GM-08GRP08ASGCM,GM-07GRP11BASSGCM
+GM;P1AB0;Hybrid/EV battery pack current;;too high;-;high;hybrid;hybrid_battery;single;GM-07GRP11BASECM,GM-08GRP08AESCM
+GM;P1AB1;Starter/generator phases U, V and W;;overcurrent;-;high;hybrid;hybrid_system;single;GM-08GRP08ASGCM,GM-07GRP11BASSGCM
 GM;P1AB2;42 volt system power does not match the consumers;;;-;high;hybrid;hybrid_system;single;GM-2006FILE11SGCM
+GM;P1AB3;Starter/generator phase %1 current sensor;U;circuit low;-;high;hybrid;hybrid_system;single;GM-08GRP08ASGCM,GM-07GRP11BASSGCM
+GM;P1AB4;Starter/generator phase %1 current sensor;U;circuit high;-;high;hybrid;hybrid_system;single;GM-08GRP08ASGCM,GM-07GRP11BASSGCM
+GM;P1AB5;Starter/generator phase %1 current sensor;V;circuit low;-;high;hybrid;hybrid_system;single;GM-08GRP08ASGCM,GM-07GRP11BASSGCM
+GM;P1AB6;Starter/generator phase %1 current sensor;V;circuit high;-;high;hybrid;hybrid_system;single;GM-08GRP08ASGCM,GM-07GRP11BASSGCM
+GM;P1AB7;Starter/generator phase %1 current sensor;W;circuit low;-;high;hybrid;hybrid_system;single;GM-08GRP08ASGCM,GM-07GRP11BASSGCM
+GM;P1AB8;Starter/generator phase %1 current sensor;W;circuit high;-;high;hybrid;hybrid_system;single;GM-08GRP08ASGCM,GM-07GRP11BASSGCM
+GM;P1AB9;Starter/generator field coil current sensor;;circuit low;-;high;hybrid;hybrid_system;single;GM-08GRP08ASGCM
+GM;P1ABA;Starter/generator field coil current sensor;;circuit high;-;high;hybrid;hybrid_system;single;GM-08GRP08ASGCM
+GM;P1ABB;Starter/generator field coil current sensor;;overcurrent;-;high;hybrid;hybrid_system;single;GM-08GRP08ASGCM
 GM;P1ABE;Hybrid/EV battery pack temperature;;too high;-;high;hybrid;hybrid_battery;single;GM-12OBDG06
 GM;P1AC6;Drive motor %1 control module crankshaft position sensor signal;A;circuit;-;medium;hybrid;crank;single;GM-12OBDG06
 GM;P1AC7;Drive motor %1 control module crankshaft position sensor signal;A;performance;-;high;hybrid;hybrid_system;single;GM-12OBDG06
+GM;P1AC8;Control unit 5 volt supply;;fault;-;high;hybrid;ecu_internal;single;GM-07GRP16PHTHCM
+GM;P1AC9;Control unit contains a service calibration;;;-;medium;hybrid;ecu_internal;single;GM-07GRP16PHTHCM
 GM;P1ADC;Drive motor %1 control module memory;A;fault;-;high;hybrid;ecu_internal;single;GM-13OBDG06,GM-16OBDG02,GM-19OBDG02
 GM;P1ADD;Drive motor %1 control module memory;B;fault;-;high;hybrid;ecu_internal;single;GM-13OBDG06,GM-16OBDG02,GM-19OBDG02
 GM;P1ADE;Drive motor %1 control module system voltage;A;voltage low;-;high;hybrid;ecu_power;single;GM-16OBDG02,GM-19OBDG02
@@ -3570,7 +3884,9 @@ GM;P1AE1;Drive motor %1 control module system voltage;B;voltage high;-;high;hybr
 GM;P1AE2;High voltage interlock circuit;;open;-;critical;hybrid;hv_isolation;single;GM-13OBDG06
 GM;P1AE3;High voltage interlock circuit;;circuit low;-;critical;hybrid;hv_isolation;single;GM-13OBDG06
 GM;P1AE4;High voltage interlock circuit;;circuit high;-;critical;hybrid;hv_isolation;single;GM-13OBDG06
+GM;P1AE5;Hybrid/EV battery contactor command input;;outside the valid range;-;high;hybrid;hybrid_system;single;GM-08GRP11HYBRIDBPCM
 GM;P1AE6;Hybrid/EV battery voltage isolation sensor;;circuit;-;high;hybrid;hv_isolation;single;GM-18OBDG01
+GM;P1AE7;High voltage system isolation fault;;;-;critical;hybrid;hv_isolation;single;GM-08GRP11HYBRIDBPCM
 GM;P1AE8;Drive motor %1 control module hybrid battery voltage measurement;A;circuit low;-;high;hybrid;hybrid_system;single;GM-13OBDG06
 GM;P1AE9;Drive motor %1 control module hybrid battery voltage measurement;A;circuit high;-;high;hybrid;hybrid_system;single;GM-13OBDG06
 GM;P1AEA;Drive motor %1 control module hybrid battery voltage measurement;B;circuit low;-;high;hybrid;hybrid_system;single;GM-13OBDG06
@@ -3592,17 +3908,23 @@ GM;P1AFC;Drive motor %1 control module internal fault;A;;-;high;hybrid;ecu_inter
 GM;P1AFD;Drive motor %1 control module internal fault;A;;-;high;hybrid;ecu_internal;single;GM-13OBDG06
 GM;P1AFE;Drive motor %1 control module shutdown;B;performance;-;medium;hybrid;ecu_internal;single;GM-13OBDG06
 GM;P1B01;Drive motor %1 control module internal fault;B;;-;high;hybrid;ecu_internal;single;GM-13OBDG06
-GM;P1B03;Drive motor %1 position sensor;A;fault;-;high;hybrid;hybrid_system;single;GM-13OBDG06,GM-16OBDG02,GM-19OBDG02
-GM;P1B04;Drive motor %1 position sensor;B;fault;-;high;hybrid;hybrid_system;single;GM-13OBDG06,GM-16OBDG02,GM-19OBDG02
+GM;P1B02;Drive motor %1 control module internal SPI bus;B;communication fault;-;high;hybrid;ecu_internal;single;GM-09OBDG13,GM-10OBDG10,GM-08GRP11HYBRIDMCPB
+GM;P1B03;Drive motor %1 position sensor;A;fault;-;high;hybrid;hybrid_system;confirmed;GM-13OBDG06,GM-16OBDG02,GM-19OBDG02,10166648
+GM;P1B04;Drive motor %1 position sensor;B;fault;-;high;hybrid;hybrid_system;confirmed;GM-13OBDG06,GM-16OBDG02,GM-19OBDG02,10166634
 GM;P1B05;Drive motor %1 high voltage interlock;A;open;-;critical;hybrid;hv_isolation;single;GM-13OBDG06
 GM;P1B06;Drive motor %1 high voltage interlock;B;open;-;critical;hybrid;hv_isolation;single;GM-13OBDG06
+GM;P1B09;Drive motor %1 control module system voltage;A;intermittent;-;high;hybrid;ecu_power;single;GM-08GRP11HYBRIDMCPA
+GM;P1B0A;Drive motor %1 control module system voltage;B;intermittent;-;high;hybrid;ecu_power;single;GM-08GRP11HYBRIDMCPB
 GM;P1B0B;Drive motor %1 control module high voltage isolation measurement;A;circuit low;-;high;hybrid;hv_isolation;single;GM-16OBDG02,GM-19OBDG02
 GM;P1B0C;Drive motor %1 control module high voltage isolation measurement;A;circuit high;-;high;hybrid;hv_isolation;single;GM-16OBDG02,GM-19OBDG02
 GM;P1B0D;Drive motor %1 position sensor;A;overspeed;-;high;hybrid;hybrid_system;confirmed;GM-16OBDG02,GM-19OBDG02,10168198
 GM;P1B0E;Drive motor %1 position sensor;B;overspeed;-;high;hybrid;hybrid_system;single;GM-13OBDG06,GM-16OBDG02,GM-19OBDG02
 GM;P1B0F;Drive motor %1 position sensor;A;not learned;-;high;hybrid;hybrid_system;confirmed;GM-16OBDG02,10111943
 GM;P1B10;Drive motor %1 position sensor;B;not learned;-;high;hybrid;hybrid_system;confirmed;GM-16OBDG02,10111943
+GM;P1B11;Drive motor %1 control module detects isolation fault in the high voltage system;A;;-;critical;hybrid;hv_isolation;single;GM-13OBDG05C
 GM;P1B12;Brake torque request message;;fault;-;high;brakes;invalid_data;single;GM-18OBDG02
+GM;P1B13;Drive motor %1 control module programmable logic device;A;performance;-;high;hybrid;ecu_internal;single;GM-08GRP11HYBRIDMCPA
+GM;P1B14;Drive motor %1 control module programmable logic device;B;performance;-;high;hybrid;ecu_internal;single;GM-08GRP11HYBRIDMCPB
 GM;P1B15;Regenerative braking torque message;;message counter incorrect;-;medium;brakes;invalid_data;single;GM-18OBDG02
 GM;P1B16;Hybrid/EV battery voltage sense %1;AA;circuit range/performance;-;high;hybrid;hybrid_battery;single;GM-16OBDG02,GM-19OBDG02
 GM;P1B17;Hybrid/EV battery voltage sense %1;AA;circuit low;-;high;hybrid;hybrid_battery;single;GM-16OBDG02,GM-19OBDG02
@@ -3628,6 +3950,19 @@ GM;P1B2A;Hybrid/EV battery voltage sense %1;AC;circuit;-;high;hybrid;hybrid_batt
 GM;P1B2B;Hybrid/EV battery voltage sense %1;AD;circuit;-;high;hybrid;hybrid_battery;single;GM-16OBDG02,GM-19OBDG02
 GM;P1B2C;Hybrid/EV battery voltage sense %1;AE;circuit;-;high;hybrid;hybrid_battery;single;GM-16OBDG02,GM-19OBDG02
 GM;P1B2D;Hybrid/EV battery voltage sense %1;AF;circuit;-;high;hybrid;hybrid_battery;single;GM-16OBDG02,GM-19OBDG02
+GM;P1B2E;Hybrid/EV battery pack current sensor;;implausible signal;-;high;hybrid;hybrid_battery;single;GM-10OBDG10
+GM;P1B30;Hybrid/EV battery pack temperature measurement;;signal stuck;-;medium;hybrid;hybrid_battery;single;GM-10OBDG10
+GM;P1B33;Hybrid/EV battery cell balancing;;circuit;-;high;hybrid;hybrid_battery;single;GM-13OBDG05C
+GM;P1B34;Hybrid/EV battery cell balancing processor %1;A;performance;-;high;hybrid;hybrid_battery;single;GM-13OBDG05C
+GM;P1B35;Hybrid/EV battery cell balancing processor %1;B;performance;-;high;hybrid;hybrid_battery;single;GM-13OBDG05C
+GM;P1B36;Hybrid/EV battery cell balancing processor %1;C;performance;-;high;hybrid;hybrid_battery;single;GM-13OBDG05C
+GM;P1B37;Hybrid/EV battery cell balancing processor %1;D;performance;-;high;hybrid;hybrid_battery;single;GM-13OBDG05C
+GM;P1B38;Hybrid/EV battery cell balancing processor %1;E;performance;-;high;hybrid;hybrid_battery;single;GM-13OBDG05C
+GM;P1B39;Hybrid/EV battery cell balancing processor %1;F;performance;-;high;hybrid;hybrid_battery;single;GM-13OBDG05C
+GM;P1B3D;Hybrid/EV battery voltage sense low reference %1;A;circuit;-;high;hybrid;hybrid_battery;single;GM-13OBDG05C
+GM;P1B3E;Hybrid/EV battery voltage sense low reference %1;B;circuit;-;high;hybrid;hybrid_battery;single;GM-13OBDG05C
+GM;P1B3F;High voltage system interlock circuit %1;2;circuit low;-;high;hybrid;hybrid_system;single;GM-13OBDG05C
+GM;P1B40;High voltage system interlock circuit %1;2;circuit high;-;high;hybrid;hybrid_system;single;GM-13OBDG05C
 GM;P1B41;Drive motor %1 control module high voltage isolation measurement;A;performance;-;high;hybrid;hv_isolation;single;GM-16OBDG02,GM-19OBDG02
 GM;P1B42;Drive motor %1 control module high voltage isolation measurement;B;performance;-;high;hybrid;hv_isolation;single;GM-16OBDG02,GM-19OBDG02
 GM;P1B43;Drive motor %1 control module high voltage isolation measurement;B;circuit low;-;high;hybrid;hv_isolation;single;GM-16OBDG02,GM-19OBDG02
@@ -3819,6 +4154,7 @@ GM;P1BFC;Hybrid/EV battery voltage sense %1;CP;circuit range/performance;-;high;
 GM;P1BFD;Hybrid/EV battery voltage sense %1;CP;circuit low;-;high;hybrid;hybrid_battery;single;GM-12OBDG01B
 GM;P1BFE;Hybrid/EV battery voltage sense %1;CP;circuit high;-;high;hybrid;hybrid_battery;single;GM-12OBDG01B
 GM;P1BFF;Electric/auxiliary transmission fluid pump motor control module;;not programmed;-;high;transmission;trans_general;single;GM-12OBDG01B
+GM;P1C26;A/C refrigerant high side pressure sensor %1;2;implausible signal;-;medium;climate;ac;single;11016983
 GM;P1C30;Reductant injector temperature and exhaust gas temperature do not agree;;;-;medium;diesel;adblue_dosing;single;GM-24OBDG04B
 GM;P1E00;Hybrid/EV powertrain control module requested MIL illumination;;;-;medium;hybrid;hybrid_system;single;GM-18OBDG03A
 GM;P1E01;Hybrid/EV battery voltage sense %1;CQ;circuit range/performance;-;high;hybrid;hybrid_battery;single;GM-18OBDG01
@@ -3833,6 +4169,12 @@ GM;P1E0A;Drive motor %1 torque calculation;A;performance;-;high;hybrid;hybrid_sy
 GM;P1E0B;Drive motor %1 torque calculation;B;performance;-;high;hybrid;hybrid_system;single;GM-16OBDG02,GM-19OBDG02
 GM;P1E0C;Hybrid/EV battery voltage isolation sensor;;circuit low;-;high;hybrid;hv_isolation;single;GM-16OBDG02,GM-19OBDG02
 GM;P1E0D;Hybrid/EV battery voltage isolation sensor;;circuit high;-;high;hybrid;hv_isolation;single;GM-16OBDG02,GM-19OBDG02
+GM;P1E0F;Hybrid/EV battery voltage isolation sensing circuit %1;1;voltage low;-;high;hybrid;hv_isolation;single;GM-13OBDG05C
+GM;P1E10;Hybrid/EV battery voltage isolation sensing circuit %1;1;voltage high;-;high;hybrid;hv_isolation;single;GM-13OBDG05C
+GM;P1E11;Hybrid/EV battery voltage isolation sensing circuit %1;1;performance;-;high;hybrid;hv_isolation;single;GM-13OBDG05C
+GM;P1E12;Hybrid/EV battery voltage isolation sensing circuit %1;2;voltage low;-;high;hybrid;hv_isolation;single;GM-13OBDG05C
+GM;P1E13;Hybrid/EV battery voltage isolation sensing circuit %1;2;voltage high;-;high;hybrid;hv_isolation;single;GM-13OBDG05C
+GM;P1E14;Hybrid/EV battery voltage isolation sensing circuit %1;2;performance;-;high;hybrid;hv_isolation;single;GM-13OBDG05C
 GM;P1E19;Electric/auxiliary transmission fluid pump control module supply voltage;;voltage low;-;high;transmission;trans_general;single;GM-12OBDG01B
 GM;P1E1A;Electric/auxiliary transmission fluid pump control module supply voltage;;voltage high;-;high;transmission;trans_general;single;GM-12OBDG01B
 GM;P1E1B;Electric transmission fluid pump high voltage isolation measurement;;performance;-;high;hybrid;hv_isolation;single;GM-16OBDG02,GM-19OBDG02
@@ -3866,6 +4208,7 @@ GM;P1E37;Electric transmission fluid pump inverter;;over temperature;-;high;tran
 GM;P1E38;Electric/auxiliary transmission fluid pump %1 motor;A;circuit/open;-;high;transmission;trans_general;single;GM-16OBDG02,GM-19OBDG02
 GM;P1E39;Electric transmission fluid pump inverter;;performance;-;high;transmission;trans_general;single;GM-18OBDG02
 GM;P1E3A;Electric/auxiliary transmission fluid pump %1 motor;A;performance;-;high;transmission;trans_general;single;GM-16OBDG02
+GM;P1E3C;Control unit calculation of the hybrid/EV battery voltage;;performance;-;high;hybrid;ecu_internal;single;GM-13OBDG05C
 GM;P1E3D;Hybrid torque calculation;;performance;-;high;hybrid;hybrid_system;single;GM-12OBDG01B
 GM;P1E4A;Drive motor %1 speed sensor signal in the control module;A;circuit;-;high;hybrid;hybrid_system;single;GM-16OBDG02,GM-19OBDG02
 GM;P1E4B;Drive motor %1 speed sensor signal in the control module;B;circuit;-;high;hybrid;hybrid_system;single;GM-16OBDG02,GM-19OBDG02
@@ -3959,6 +4302,9 @@ GM;P1EA2;Hybrid/EV battery interface control module %1;D;internal fault;-;high;h
 GM;P1EA3;Hybrid/EV battery interface control module %1;D;internal fault;-;high;hybrid;hybrid_battery;single;GM-18OBDG01
 GM;P1EA4;Hybrid/EV battery interface control module %1 cell balancing;D;circuit;-;high;hybrid;hybrid_battery;single;GM-16OBDG02,GM-19OBDG02
 GM;P1EA5;Hybrid/EV battery interface control module %1 reference voltage;D;fault;-;high;hybrid;hybrid_battery;single;GM-16OBDG02,GM-19OBDG02
+GM;P1EA6;%1 volt power module cooling fan control;14;circuit/open;-;medium;hybrid;fan;single;GM-11OBDG01
+GM;P1EA7;%1 volt power module cooling fan enable;14;circuit;-;medium;hybrid;fan;single;GM-11OBDG01
+GM;P1EAA;Hybrid/EV battery cell balancing multiplexer;;performance;-;high;hybrid;hybrid_battery;single;GM-13OBDG05C
 GM;P1EAB;Hybrid/EV battery cell voltage;;too high;-;critical;hybrid;hybrid_battery;single;GM-18OBDG02
 GM;P1EAC;Hybrid/EV battery cell voltage;;range/performance;-;critical;hybrid;hybrid_battery;single;GM-18OBDG02
 GM;P1EAD;Hybrid/EV battery interface control module %1 cell voltage;A;too high;-;critical;hybrid;hybrid_battery;single;GM-19OBDG02
@@ -4009,7 +4355,9 @@ GM;P1EDE;Battery charger %1 input voltage sensor %2;1|B;circuit range/performanc
 GM;P1EDF;Battery charger input stage temperature sensor;;circuit low;-;high;hybrid;hybrid_battery;single;GM-12OBDG01B
 GM;P1EE0;Battery charger input stage temperature sensor;;circuit high;-;high;hybrid;hybrid_battery;single;GM-12OBDG01A
 GM;P1EE1;Battery charger input stage temperature sensor;;circuit range/performance;-;high;hybrid;hybrid_battery;single;GM-12OBDG01B
+GM;P1EE2;Battery charger high voltage converter %1 input current sensor;A;circuit low;-;medium;hybrid;hybrid_system;single;GM-11OBDG01
 GM;P1EE3;Battery charger %1 input current sensor;A;circuit high;-;high;hybrid;hybrid_battery;single;GM-15OBDG01
+GM;P1EE4;Battery charger high voltage converter %1 input current sensor;B;circuit low;-;medium;hybrid;hybrid_system;single;GM-11OBDG01
 GM;P1EE5;Battery charger %1 input current sensor;B;circuit high;-;high;hybrid;hybrid_battery;single;GM-15OBDG01
 GM;P1EE6;AC charging voltage not detected;;;-;low;hybrid;hybrid_battery;single;GM-12OBDG01B
 GM;P1EE7;Battery charger control module reference voltage %1;A;circuit low;-;high;hybrid;hybrid_battery;single;GM-12OBDG01B
@@ -4019,6 +4367,7 @@ GM;P1EEA;Battery charger control module reference voltage %1;B;circuit high;-;hi
 GM;P1EEB;Battery charger control module reference voltage %1;C;circuit low;-;high;hybrid;hybrid_battery;single;GM-15OBDG01
 GM;P1EEC;Battery charger control module reference voltage %1;C;circuit high;-;high;hybrid;hybrid_battery;single;GM-12OBDG01B
 GM;P1EED;Battery charger %1 volt output voltage sensor;14;implausible signal;-;medium;hybrid;hybrid_battery;single;GM-15OBDG01
+GM;P1EEE;Battery charger %1 volt output voltage;14;performance;-;medium;hybrid;hybrid_system;single;GM-11OBDG01
 GM;P1EEF;Battery charger %1 volt output power;14;performance;-;medium;hybrid;hybrid_battery;single;GM-15OBDG01
 GM;P1EF0;Battery charger high voltage converter %1;A;performance;-;high;hybrid;hybrid_battery;single;GM-15OBDG01
 GM;P1EF1;Battery charger high voltage converter %1;B;performance;-;high;hybrid;hybrid_battery;single;GM-15OBDG01
@@ -4028,6 +4377,9 @@ GM;P1EF5;Battery charger input stage temperature sensor;;too high;-;medium;hybri
 GM;P1EF6;Battery charger control module ignition signal;;circuit low;-;medium;hybrid;hybrid_battery;single;GM-12OBDG01B
 GM;P1EF7;Battery charger control module ignition signal;;circuit high;-;medium;hybrid;hybrid_battery;single;GM-12OBDG01B
 GM;P1EF8;High voltage system wake-up line;;circuit low;-;high;hybrid;hybrid_system;single;GM-15OBDG01
+GM;P1EF9;Battery charger high voltage energy management bus enable signal;;circuit high;-;medium;hybrid;hybrid_system;single;GM-11OBDG01
+GM;P1EFA;Battery charger high voltage converter %1 input current;A;too high;-;medium;hybrid;hybrid_system;single;GM-11OBDG01
+GM;P1EFB;Battery charger high voltage converter %1 input current;B;too high;-;medium;hybrid;hybrid_system;single;GM-11OBDG01
 GM;P1EFC;Battery charger %1 module supply voltage;A;voltage low;-;medium;hybrid;hybrid_battery;single;GM-15OBDG01
 GM;P1EFD;Battery charger efficiency too low;;;-;medium;hybrid;hybrid_battery;single;GM-12OBDG01A
 GM;P1EFE;Battery charger reverse polarity protection;;fault;-;medium;hybrid;hybrid_battery;single;GM-12OBDG01A
@@ -4036,6 +4388,8 @@ GM;P1F00;Electric transmission fluid pump inverter temperature sensor;;intermitt
 GM;P1F01;Battery charger %1 module supply;A;circuit low;-;medium;hybrid;hybrid_battery;single;GM-15OBDG01
 GM;P1F02;Battery charger %1 module supply;A;circuit high;-;medium;hybrid;hybrid_battery;single;GM-15OBDG01
 GM;P1F03;Battery charger %1 module supply;A;circuit range/performance;-;medium;hybrid;hybrid_battery;single;GM-15OBDG01
+GM;P1F04;Battery charger input voltage conditioner enable;;circuit range/performance;-;medium;hybrid;hybrid_system;single;GM-11OBDG01
+GM;P1F05;Battery charger high voltage converter input voltage;;performance;-;medium;hybrid;hybrid_system;single;GM-11OBDG01
 GM;P1F06;Hybrid/EV battery interface control module %1;A;internal fault;-;high;hybrid;hybrid_battery;single;GM-18OBDG01
 GM;P1F07;Hybrid/EV battery interface control module %1;B;internal fault;-;high;hybrid;hybrid_battery;single;GM-18OBDG01
 GM;P1F08;Hybrid/EV battery interface control module %1;C;internal fault;-;high;hybrid;hybrid_battery;single;GM-18OBDG01
@@ -4140,6 +4494,21 @@ GM;P1FFC;Hybrid/EV battery coolant level sensor;;circuit low;-;high;hybrid;hybri
 GM;P1FFD;Hybrid/EV battery coolant level sensor;;circuit high;-;high;hybrid;hybrid_battery;single;GM-18OBDG01
 GM;P1FFE;Hybrid/EV battery coolant level too low;;;-;high;hybrid;hybrid_battery;single;GM-15OBDG01
 GM;P1FFF;High voltage charging blocked after an isolation or coolant level fault;;;-;critical;hybrid;hv_isolation;single;GM-18OBDG01
+GM;P2957;Cold start diesel intake air flow %1 control;A;performance;-;medium;intake;;single;GM-24OBDG04A,GM-24OBDG04B,GM-24OBDG06C
+GM;P2958;Cold start variable turbocharger geometry %1;A;performance;-;medium;turbo;;single;GM-24OBDG04A,GM-24OBDG04B,GM-24OBDG06C
+GM;P2959;Cold start EGR cooler bypass valve;;performance;-;medium;egr;egr;single;GM-23OBDG04A,GM-24OBDG04A
+GM;P295A;Cold start intake manifold runner control;;performance;-;medium;intake;;single;GM-24OBDG04B
+GM;P295C;Cold start exhaust pressure control valve %1;A;range/performance;-;medium;exhaust;;single;GM-24OBDG04B
+GM;P2963;O2 sensor reference resistance out of range bank %1 sensor %2;1|2;;-;medium;exhaust;;single;GM-24OBDG03A
+GM;P29FA;Engine coolant bypass valve %1 position sensor;D;circuit low;-;high;cooling;overheat;single;GM-23OBDG04B,GM-24OBDG03A
+GM;P29FB;Engine coolant bypass valve %1 position sensor;D;circuit high;-;high;cooling;overheat;single;GM-23OBDG04B,GM-24OBDG03A
+GM;P29FC;Engine coolant bypass valve %1 position sensor;E;circuit low;-;high;cooling;overheat;single;GM-24OBDG03A
+GM;P29FD;Engine coolant bypass valve %1 position sensor;E;circuit high;-;high;cooling;overheat;single;GM-24OBDG03A
+GM;P29FE;Engine coolant bypass valve %1;E;current high;-;high;cooling;overheat;single;GM-24OBDG03A
+GM;P2C06;%1 camshaft profile actuator position sensor %2 bank %3;A|A|1;range/performance;-;medium;timing;vvt;single;GM-23OBDG03D,GM-24OBDG03D
+GM;P2FD1;Engine speed signal at the transmission control unit;;implausible signal;-;high;transmission;;single;GM-25OBDG07
+GM;P3014;Hybrid/EV battery DC charging port lock;;stuck closed;-;medium;hybrid;;single;10217635
+GM;P302D;Charge port lock actuator position sensor;;circuit range/performance;-;medium;hybrid;;single;10217635
 GM;P3030;Hybrid/EV battery interface control module %1;K;not programmed;-;high;hybrid;hybrid_battery;single;GM-18OBDG01
 GM;P3031;Hybrid/EV battery interface control module %1;K;internal fault;-;high;hybrid;hybrid_battery;single;GM-18OBDG01
 GM;P3032;Hybrid/EV battery interface control module %1;K;internal fault;-;high;hybrid;hybrid_battery;single;GM-18OBDG01
@@ -4214,10 +4583,26 @@ GM;P309B;Exhaust camshaft profile actuator %1;4;circuit high;-;medium;timing;;si
 GM;P309C;Exhaust camshaft profile actuator %1;4;performance;-;medium;timing;;single;GM-24OBDG03D
 GM;P30AE;Charge air cooler coolant pump;;current high;-;medium;cooling;;single;GM-24OBDG04B
 GM;P30AF;Charge air cooler coolant pump;;current low;-;medium;cooling;;single;GM-24OBDG04B
+GM;P30B0;%1 camshaft profile actuator position sensor %2 bank %3;A|D|1;circuit;-;medium;timing;vvt;single;GM-23OBDG03D,GM-24OBDG03D
+GM;P30B1;%1 camshaft profile actuator position sensor %2 bank %3;A|D|1;range/performance;-;medium;timing;vvt;single;GM-23OBDG03D,GM-24OBDG03D
+GM;P30B2;%1 camshaft profile actuator position sensor %2 bank %3;A|D|1;circuit low;-;medium;timing;vvt;single;GM-23OBDG03D,GM-24OBDG03D
+GM;P30B3;%1 camshaft profile actuator position sensor %2 bank %3;A|D|1;circuit high;-;medium;timing;vvt;single;GM-23OBDG03D,GM-24OBDG03D
 GM;P30B4;NOx sensor bank %1 sensor %2;1|1;message counter incorrect;-;medium;exhaust;nox_sensor;single;GM-L5D23HDOBDL5D
 GM;P30B5;NOx sensor bank %1 sensor %2;1|2;message counter incorrect;-;medium;exhaust;nox_sensor;single;GM-L5D23HDOBDL5D
 GM;P30BC;Particulate matter sensor message;;message counter incorrect;-;medium;exhaust;dpf_sensor;single;GM-L5D23HDOBDL5D
 GM;P30BD;Stall prevention message;;message counter incorrect;-;medium;engine;invalid_data;single;GM-24OBDG06A
+GM;P30BE;%1 camshaft profile sleeve position sensor %2 bank %3;A|A|1;circuit;-;medium;timing;vvt;single;GM-23OBDG03D,GM-24OBDG03D
+GM;P30BF;%1 camshaft profile sleeve position sensor %2 bank %3;A|A|1;range/performance;-;medium;timing;vvt;single;GM-23OBDG03D,GM-24OBDG03D
+GM;P30C2;%1 camshaft profile sleeve position sensor %2 bank %3;A|B|1;circuit;-;medium;timing;vvt;single;GM-23OBDG03D,GM-24OBDG03D
+GM;P30C3;%1 camshaft profile sleeve position sensor %2 bank %3;A|B|1;range/performance;-;medium;timing;vvt;single;GM-23OBDG03D,GM-24OBDG03D
+GM;P30C6;%1 camshaft profile sleeve position sensor %2 bank %3;B|A|1;circuit;-;medium;timing;vvt;single;GM-23OBDG03D,GM-24OBDG03D
+GM;P30C7;%1 camshaft profile sleeve position sensor %2 bank %3;B|A|1;range/performance;-;medium;timing;vvt;single;GM-23OBDG03D,GM-24OBDG03D
+GM;P30CA;%1 camshaft profile sleeve position sensor %2 bank %3;B|B|1;circuit;-;medium;timing;vvt;single;GM-23OBDG03D,GM-24OBDG03D
+GM;P30CB;%1 camshaft profile sleeve position sensor %2 bank %3;B|B|1;range/performance;-;medium;timing;vvt;single;GM-23OBDG03D,GM-24OBDG03D
+GM;P30CE;%1 camshaft profile sleeve %2;A|A;misaligned;-;high;timing;vvt;single;GM-23OBDG03D,GM-24OBDG03D
+GM;P30CF;%1 camshaft profile sleeve %2;A|B;misaligned;-;high;timing;vvt;single;GM-23OBDG03D,GM-24OBDG03D
+GM;P30D0;%1 camshaft profile sleeve %2;B|A;misaligned;-;high;timing;vvt;single;GM-23OBDG03D,GM-24OBDG03D
+GM;P30D1;%1 camshaft profile sleeve %2;B|B;misaligned;-;high;timing;vvt;single;GM-23OBDG03D,GM-24OBDG03D
 GM;P30D4;Injectors;;circuit range/performance;-;high;injection;injector_circuit;single;GM-24OBDG06A
 GM;P30D6;Internal data bus (SPI) %1 of the control unit;1;fault;-;high;engine;ecu_internal;single;GM-23OBDG06,GM-25OBDG03,GM-25OBDG04
 GM;P30D7;Internal data bus (SPI) %1 of the control unit;2;fault;-;high;engine;ecu_internal;single;GM-23OBDG06,GM-25OBDG03,GM-25OBDG04
@@ -4228,7 +4613,14 @@ GM;P30DB;Internal data bus (SPI) %1 of the control unit;6;fault;-;high;engine;ec
 GM;P30DC;Internal data bus (SPI) %1 of the control unit;7;fault;-;high;engine;ecu_internal;single;GM-23OBDG06,GM-25OBDG03,GM-25OBDG04
 GM;P30DD;Internal data bus (SPI) %1 of the control unit;8;fault;-;high;engine;ecu_internal;single;GM-23OBDG06,GM-25OBDG03,GM-25OBDG04
 GM;P30DE;Fuel rail pressure sensor %1;2;message counter incorrect;-;high;fuel;fuel_pressure;single;GM-25OBDG04
+GM;P30E3;Throttle position learned at the lower mechanical stop bank %1;1;too high;-;high;throttle;throttle;single;GM-20OBDG07
+GM;P30E4;Throttle position learned at the lower mechanical stop bank %1;1;too low;-;high;throttle;throttle;single;GM-20OBDG07
+GM;P30E5;Throttle position learned at the lower mechanical stop bank %1;2;too high;-;high;throttle;throttle;single;GM-20OBDG07
+GM;P30E6;Throttle position learned at the lower mechanical stop bank %1;2;too low;-;high;throttle;throttle;single;GM-20OBDG07
+GM;P30E7;Throttle valve limp-home position bank %1;2;outside the tolerance;-;high;throttle;throttle;single;GM-20OBDG07
+GM;P30E8;Turbocharger wastegate actuator output 2 bank %1;1;circuit low;-;medium;turbo;;single;GM-20OBDG07
 GM;P30E9;Turbocharger wastegate actuator output 2 bank %1;1;control circuit high;-;medium;turbo;;single;GM-20OBDG07
+GM;P30EA;Turbocharger wastegate actuator output 2 bank %1;2;circuit low;-;medium;turbo;;single;GM-20OBDG07
 GM;P30EB;Turbocharger wastegate actuator output 2 bank %1;2;control circuit high;-;medium;turbo;;single;GM-20OBDG07
 GM;P30EE;Cooling fan %1 speed;1;fault;-;high;cooling;fan;single;GM-21OBDG03,GM-25OBDG03
 GM;P30EF;Cooling fan %1 speed;1;fault;-;high;cooling;fan;single;GM-21OBDG03,GM-25OBDG03
@@ -4254,7 +4646,21 @@ GM;P3117;Cylinder %1 deactivation/intake valve;7;supply voltage circuit low;-;me
 GM;P3118;Cylinder %1 deactivation/intake valve;7;supply voltage circuit high;-;medium;engine;;single;GM-23OBDG03B
 GM;P311A;Cylinder %1 deactivation/intake valve;8;supply voltage circuit low;-;medium;engine;;single;GM-23OBDG03B
 GM;P311B;Cylinder %1 deactivation/intake valve;8;supply voltage circuit high;-;medium;engine;;single;GM-23OBDG03B
+GM;P312B;Fuel rail pressure sensor bank %1;2;internal fault;-;high;fuel;fuel_pressure;single;11009469
+GM;P312C;Fuel rail pressure sensor bank %1 sensor %2;2|2;internal fault;-;high;fuel;fuel_pressure;single;11009469
+GM;P3138;Fuel quantity control valve;;short to ground;-;high;fuel;fuel_pressure;single;GM-20OBDG07
+GM;P3139;Fuel quantity control valve;;short to battery;-;high;fuel;fuel_pressure;single;GM-20OBDG07
 GM;P313A;Fuel pressure regulator %1;A;control circuit;-;high;fuel;fuel_pressure;single;GM-20OBDG07
+GM;P313C;Intake manifold tuning valve bank %1 position sensor;2;signal too low;-;medium;intake;;single;GM-23OBDG07
+GM;P313D;Intake manifold tuning valve bank %1 position sensor;2;signal too high;-;medium;intake;;single;GM-23OBDG07
+GM;P313E;Intake manifold tuning valve bank %1 position sensor;2;fault;-;medium;intake;;single;GM-23OBDG07
+GM;P3140;Intake manifold tuning valve bank %1;1;overload;-;medium;intake;;single;GM-23OBDG07
+GM;P3141;Intake manifold tuning valve bank %1;2;circuit;-;medium;intake;;single;GM-23OBDG07
+GM;P3142;Intake manifold tuning valve bank %1 output %2;2|1;short to ground;-;medium;intake;;single;GM-23OBDG07
+GM;P3143;Intake manifold tuning valve bank %1 output %2;2|1;short to battery;-;medium;intake;;single;GM-23OBDG07
+GM;P3144;Intake manifold tuning valve bank %1;2;overload;-;medium;intake;;single;GM-23OBDG07
+GM;P3145;Intake manifold tuning valve bank %1;2;stuck closed;-;medium;intake;;single;GM-23OBDG07
+GM;P3146;Intake manifold tuning valve bank %1;2;stuck open;-;medium;intake;;single;GM-23OBDG07
 GM;P314F;Speed limit request of the brake system;;message counter incorrect;-;medium;brakes;invalid_data;single;GM-24OBDG03A
 GM;P316E;Variable exhaust valve position signal bank %1;1;duty cycle too low;-;medium;exhaust;;single;GM-23OBDG03C
 GM;P316F;Variable exhaust valve position signal bank %1;1;duty cycle too high;-;medium;exhaust;;single;GM-23OBDG03C
@@ -4273,6 +4679,7 @@ GM;P317C;Variable exhaust valve position signal bank %1;2;duty cycle too high;-;
 GM;P317D;Variable exhaust valve position signal bank %1;2;frequency too low;-;medium;exhaust;;single;GM-23OBDG03C
 GM;P317E;Variable exhaust valve position signal bank %1;2;frequency too high;-;medium;exhaust;;single;GM-23OBDG03C
 GM;P317F;Variable exhaust valve bank %1;2;too low;-;medium;exhaust;;single;GM-23OBDG03C
+GM;P3180;Variable exhaust valve bank %1;2;too high;-;medium;exhaust;;single;GM-23OBDG07
 GM;P3181;Variable exhaust valve bank %1;2;not learned;-;medium;exhaust;;single;GM-23OBDG03C
 GM;P3182;Variable exhaust valve bank %1;2;performance;-;medium;exhaust;;confirmed;GM-23OBDG03C,11013303
 GM;P3183;Variable exhaust valve position signal bank %1;2;frequency implausible;-;medium;exhaust;;single;GM-23OBDG03C
@@ -4291,6 +4698,14 @@ GM;P3190;Cylinder %1 does not let exhaust out (pressure trapped);8;;-;high;engin
 GM;P3196;Low temperature circuit coolant pump;;performance;-;medium;cooling;;single;GM-25OBDG04
 GM;P3198;Low temperature circuit coolant pump;;overcurrent;-;medium;cooling;;single;GM-25OBDG04
 GM;P3199;Low temperature circuit coolant pump;;too low;-;medium;cooling;;single;GM-25OBDG04
+GM;P31AC;Intake manifold tuning valve bank %1 output %2;1|2;short to ground;-;medium;intake;;single;GM-23OBDG07
+GM;P31AD;Intake manifold tuning valve bank %1 output %2;1|2;short to battery;-;medium;intake;;single;GM-23OBDG07
+GM;P31AE;Intake manifold tuning valve bank %1 output %2;2|2;short to ground;-;medium;intake;;single;GM-23OBDG07
+GM;P31AF;Intake manifold tuning valve bank %1 output %2;2|2;short to battery;-;medium;intake;;single;GM-23OBDG07
+GM;P31B0;Intake manifold tuning valve bank %1;1;undervoltage;-;medium;intake;;single;GM-23OBDG07
+GM;P31B1;Intake manifold tuning valve bank %1;2;undervoltage;-;medium;intake;;single;GM-23OBDG07
+GM;P31B2;Intake manifold tuning valve bank %1 closed position;2;exceeded learning limit;-;medium;intake;;single;GM-23OBDG07
+GM;P31B3;Intake manifold tuning valve bank %1;2;overcurrent;-;medium;intake;;single;GM-23OBDG07
 GM;P31C2;Propulsion system;;performance;-;high;hybrid;hybrid_system;single;GM-24OBDG04B
 GM;P31C3;Stop-start system;;performance;-;medium;engine;;single;GM-24OBDG03D
 GM;P3240;Hybrid/EV battery interface control module %1 cell voltage;A;too high;-;critical;hybrid;hybrid_battery;single;GM-19OBDG02
@@ -4314,16 +4729,27 @@ GM;P3251;Hybrid/EV battery interface control module %1 cell voltage;K;range/perf
 GM;P3252;Hybrid/EV battery interface control module %1 cell voltage;L;too high;-;critical;hybrid;hybrid_battery;single;GM-18OBDG01
 GM;P3253;Hybrid/EV battery interface control module %1 cell voltage;L;range/performance;-;critical;hybrid;hybrid_battery;single;GM-18OBDG01
 GM;P3260;Drive motor control module;;internal fault;-;high;hybrid;hybrid_system;single;GM-18OBDG02
+GM;U00A1;Engine coolant bypass valve %1;E;Lost communication;:;medium;network;lost_comm;single;GM-24OBDG03A
+GM;U00BB;Electric/auxiliary transmission fluid pump control module;;Lost communication;:;high;network;lost_comm;single;GM-25OBDG07
+GM;U01D2;Exhaust gas temperature sensor bank %1 sensor %2;1|3;Lost communication;:;medium;network;lost_comm;single;GM-24OBDG04A,GM-24OBDG06C
+GM;U03BC;Electric/auxiliary transmission fluid pump control module;;Invalid data received;:;high;network;invalid_data;single;GM-25OBDG07
+GM;U056B;Front camera;;Invalid data received;:;medium;network;invalid_data;single;GM-20OBDG07
+GM;U06B4;Particulate filter pressure sensor temperature signal;;Lost communication;:;medium;network;lost_comm;single;GM-24OBDG04A,GM-24OBDG06C
+GM;U06B6;Downstream exhaust pressure sensor temperature signal;;Lost communication;:;medium;network;lost_comm;single;GM-24OBDG04A,GM-24OBDG06C
 GM;U1002;Control module communication bus %1 off;1;;-;high;network;can_bus;single;GM-25OBDG04
 GM;U1004;Control module communication bus %1 off;3;;-;high;network;can_bus;single;GM-25OBDG04
 GM;U1005;Gateway CAN bus off;;;-;high;network;can_bus;single;GM-20OBDG03E
 GM;U1006;Control module communication bus %1 off;5;;-;high;network;can_bus;single;GM-25OBDG04
 GM;U1009;Reductant control module CAN bus off;;;-;medium;network;can_bus;single;GM-24OBDG04B
 GM;U100B;Control module wake-up circuit;;circuit low;-;medium;network;can_bus;single;GM-20OBDG03E
+GM;U1019;Intake manifold tuning valve bank %1;2;communication fault;-;medium;network;lost_comm;single;GM-23OBDG07
 GM;U101A;Fuel pump control module;;not programmed;-;medium;network;fuel_pump;single;GM-20OBDG03D
 GM;U101B;Fuel rail pressure sensor %1;2;Lost communication;:;medium;network;lost_comm;single;GM-21OBDG03
+GM;U101C;Fuel rail pressure sensor bank %1 sensor %2;2|2;Lost communication;:;medium;network;lost_comm;single;11009469
+GM;U101D;Intake manifold tuning valve bank %1;1;communication fault;-;medium;network;lost_comm;single;GM-23OBDG07
 GM;U1032;Vehicle dynamics sensor %1;1;Lost communication;:;medium;network;lost_comm;single;GM-20OBDG07
 GM;U1033;Vehicle dynamics sensor %1;2;Lost communication;:;medium;network;lost_comm;single;GM-20OBDG07
+GM;U1040;ABS control module;;Lost communication;:;medium;network;lost_comm;single;GM-12OBDG07
 GM;U1041;ABS control module;;Lost communication;:;medium;network;lost_comm;single;GM-12OBDG07
 GM;U1067;Digital map control module;;Lost communication;:;medium;network;lost_comm;single;GM-20OBDG07
 GM;U111A;Engine coolant bypass valve %1;D;Lost communication;:;medium;network;lost_comm;single;GM-23OBDG03D
@@ -4332,6 +4758,8 @@ GM;U1122;Electric parking brake switch;;Invalid data received;:;medium;network;i
 GM;U1124;Rear drive control module;;Lost communication;:;medium;network;lost_comm;single;GM-20OBDG03E
 GM;U1126;Left rear short range radar sensor;;Lost communication;:;medium;network;lost_comm;single;GM-24OBDG04B
 GM;U1127;Right rear short range radar sensor;;Lost communication;:;medium;network;lost_comm;single;GM-24OBDG04B
+GM;U112A;Cooling fan %1;3;Lost communication;:;high;network;lost_comm;single;GM-23OBDG07
+GM;U112B;Cooling fan %1;4;Lost communication;:;high;network;lost_comm;single;GM-23OBDG07
 GM;U1150;Left rear short range radar sensor;;Lost communication;:;medium;network;lost_comm;single;GM-24OBDG04B
 GM;U1151;Right rear short range radar sensor;;Lost communication;:;medium;network;lost_comm;single;GM-24OBDG04B
 GM;U1153;HVAC control panel;;Lost communication;:;medium;network;lost_comm;single;GM-2006FILE11PCM
@@ -4340,6 +4768,7 @@ GM;U1194;Transmission range position sensor %1;2;Lost communication;:;medium;net
 GM;U1195;Park switch %1;1;Lost communication;:;medium;network;lost_comm;single;GM-24OBDG03A
 GM;U1196;Park switch %1;2;Lost communication;:;medium;network;lost_comm;single;GM-24OBDG03A
 GM;U11E2;Intake camshaft actuator;;Lost communication;:;medium;network;lost_comm;single;GM-24OBDG03A
+GM;U11FD;Radio processor %1;2;Lost communication;:;low;network;lost_comm;single;11014064
 GM;U1300;Class 2 data bus;;short to ground;-;high;network;can_bus;single;GM-2006FILE11PCM
 GM;U1301;Class 2 data bus;;short to battery;-;high;network;can_bus;single;GM-2006FILE11PCM
 GM;U130F;Left front short range radar sensor;;Invalid data received;:;medium;network;invalid_data;single;GM-24OBDG04B
@@ -4357,15 +4786,23 @@ GM;U1346;LIN bus %1;2;fault;-;medium;network;can_bus;single;GM-23OBDG06,GM-25OBD
 GM;U1347;LIN bus %1;3;fault;-;medium;network;can_bus;single;GM-16OBDG03
 GM;U1348;LIN bus %1;4;fault;-;medium;network;can_bus;single;GM-21OBDG03,GM-25OBDG03
 GM;U1349;LIN bus %1;5;fault;-;medium;network;can_bus;single;GM-20OBDG07
-GM;U135A;Park lock/pawl actuator;;Lost communication;:;medium;network;lost_comm;single;GM-18OBDG04
+GM;U135A;Park lock/pawl actuator;;Lost communication;:;medium;network;lost_comm;confirmed;GM-18OBDG04,10217118
 GM;U135C;Stop/start capacitor control module;;Lost communication;:;medium;network;lost_comm;single;GM-16OBDG03
 GM;U135E;Transmission control module;;Lost communication;:;medium;network;lost_comm;single;GM-23OBDG03A
 GM;U1366;Left rear short range radar sensor;;Invalid data received;:;medium;network;invalid_data;single;GM-24OBDG04B
 GM;U1367;Right rear short range radar sensor;;Invalid data received;:;medium;network;invalid_data;single;GM-24OBDG04B
 GM;U1368;Serial data gateway module %1;A;Invalid data received;:;medium;network;invalid_data;single;GM-24OBDG04B
 GM;U1369;Body control module;;Invalid data received;:;medium;network;invalid_data;single;GM-25OBDG04
+GM;U136C;Throttle position sensor %1 bank %2;1|1;Invalid data received;:;medium;network;invalid_data;single;GM-20OBDG07,GM-23OBDG07
+GM;U136D;Throttle position sensor %1 bank %2;2|1;Invalid data received;:;medium;network;invalid_data;single;GM-20OBDG07,GM-23OBDG07
+GM;U136E;Throttle position sensor %1 bank %2;1|2;Invalid data received;:;medium;network;invalid_data;single;GM-20OBDG07,GM-23OBDG07
+GM;U136F;Throttle position sensor %1 bank %2;2|2;Invalid data received;:;medium;network;invalid_data;single;GM-20OBDG07,GM-23OBDG07
 GM;U1370;Intake air temperature sensor %1 bank %2;1|1;Invalid data received;:;medium;network;invalid_data;single;GM-20OBDG07
 GM;U1371;Mass or volume air flow sensor %1;A;message counter incorrect;-;medium;network;invalid_data;single;GM-20OBDG07
+GM;U1372;Mass air flow sensor bank %1 temperature and humidity message;2;message counter incorrect;-;medium;network;invalid_data;single;GM-20OBDG07
+GM;U1373;Mass or volume air flow sensor %1;B;message counter incorrect;-;medium;network;invalid_data;single;GM-20OBDG07
+GM;U1374;Fuel rail pressure sensor %1;1;Invalid data received;:;medium;network;invalid_data;single;GM-20OBDG07
+GM;U1375;Fuel rail pressure sensor;;communication fault;-;high;network;invalid_data;single;GM-20OBDG07
 GM;U1378;Low temperature circuit coolant pump;;Invalid data received;:;medium;network;invalid_data;single;GM-25OBDG04
 GM;U1379;Engine block coolant valve;;Invalid data received;:;medium;network;invalid_data;single;GM-24OBDG03D
 GM;U137A;EVAP system purge pump;;Invalid data received;:;medium;network;invalid_data;single;GM-24OBDG03D
@@ -4374,12 +4811,20 @@ GM;U137C;Serial data gateway module %1;A;Invalid data received;:;medium;network;
 GM;U137D;Engine control module;;Invalid data received;:;medium;network;invalid_data;single;GM-24OBDG04B
 GM;U137E;Auxiliary coolant pump;;Invalid data received;:;medium;network;invalid_data;single;GM-24OBDG03B
 GM;U137F;Body control module;;Invalid data received;:;medium;network;invalid_data;single;GM-25OBDG04
+GM;U1384;Cooling fan %1;3;communication fault;-;high;network;lost_comm;single;GM-23OBDG07
+GM;U1385;Cooling fan %1;4;communication fault;-;high;network;lost_comm;single;GM-23OBDG07
+GM;U1386;Intake manifold tuning valve bank %1;2;Invalid data received;:;medium;network;invalid_data;single;GM-23OBDG07
+GM;U1387;Intake manifold tuning valve bank %1;1;Invalid data received;:;medium;network;invalid_data;single;GM-23OBDG07
+GM;U13CE;Fuel tank zone control module;;Invalid data received;:;medium;network;invalid_data;single;GM-23OBDG07
+GM;U13D2;Fuel rail pressure sensor bank %1;2;Invalid data received;:;high;network;invalid_data;single;GM-23OBDG07
+GM;U13D3;Fuel rail pressure sensor bank %1;2;no signal;-;high;network;lost_comm;single;GM-23OBDG07
 GM;U13E0;Transmission range position sensor %1;1;Invalid data received;:;medium;network;invalid_data;single;GM-24OBDG03A
 GM;U13E1;Transmission range position sensor %1;2;Invalid data received;:;medium;network;invalid_data;single;GM-24OBDG03A
 GM;U13E2;Park switch %1;1;Invalid data received;:;medium;network;invalid_data;single;GM-24OBDG03A
 GM;U13E3;Park switch %1;2;Invalid data received;:;medium;network;invalid_data;single;GM-24OBDG03A
 GM;U13F9;Integrated display module;;Invalid data received;:;medium;network;invalid_data;single;GM-24OBDG03D
 GM;U13FA;Integrated display module;;Invalid data received;:;medium;network;invalid_data;single;GM-24OBDG03A
+GM;U13FF;Electric camshaft actuator;;communication fault;-;medium;network;lost_comm;single;GM-24OBDG03A
 GM;U1403;Intake camshaft actuator;;Invalid data received;:;medium;network;invalid_data;single;GM-24OBDG03A
 GM;U140F;HVAC air mix door %1;1;Invalid data received;:;low;network;invalid_data;single;GM-24OBDG03A
 GM;U1410;HVAC air mix door %1;2;Invalid data received;:;low;network;invalid_data;single;GM-24OBDG03A
@@ -4387,7 +4832,7 @@ GM;U1501;LIN bus %1;1;fault;-;medium;network;can_bus;single;GM-16OBDG02,GM-16OBD
 GM;U1510;Active radiator air flow control module %1;1;Lost communication;:;medium;network;lost_comm;single;GM-18OBDG03A
 GM;U1511;Active radiator air flow control module %1;2;Lost communication;:;medium;network;lost_comm;single;GM-18OBDG03A
 GM;U152A;LIN bus %1;6;fault;-;medium;network;can_bus;single;GM-24OBDG04B
-GM;U152D;LIN bus %1;9;fault;-;medium;network;can_bus;single;GM-24OBDG07
+GM;U152D;LIN bus %1;9;fault;-;medium;network;can_bus;confirmed;GM-24OBDG07,10225711
 GM;U154B;LIN bus %1;1;fault;-;medium;network;can_bus;single;GM-24OBDG03A
 GM;U154C;LIN bus %1;2;fault;-;medium;network;can_bus;single;GM-24OBDG03A
 GM;U154D;LIN bus %1;3;fault;-;medium;network;can_bus;single;GM-24OBDG03A
@@ -4398,10 +4843,12 @@ GM;U1608;Serial data gateway module %1;A;Lost communication;:;medium;network;los
 GM;U1609;Serial data gateway module %1;A;Lost communication;:;medium;network;lost_comm;single;GM-25OBDG04,GM-25OBDG07
 GM;U160B;Parking assist control module %1;A;Lost communication;:;medium;network;lost_comm;single;GM-20OBDG03E
 GM;U160C;Parking assist control module %1;A;Lost communication;:;medium;network;lost_comm;single;GM-24OBDG03D
+GM;U160D;Vehicle integration control module;;Lost communication;:;medium;network;lost_comm;single;GM-25OBDG07
 GM;U160F;Brake system control module %1;1;Lost communication;:;medium;network;lost_comm;single;GM-25OBDG04
 GM;U1610;Brake system control module %1;1;Lost communication;:;medium;network;lost_comm;single;GM-25OBDG04,GM-25OBDG07
 GM;U1611;Engine control module;;Lost communication;:;medium;network;lost_comm;single;GM-25OBDG04,GM-25OBDG07
 GM;U1612;Hybrid/EV powertrain control module;;Lost communication;:;medium;network;lost_comm;single;GM-23OBDG07
+GM;U1614;External object calculation module;;Lost communication;:;medium;network;lost_comm;single;GM-23OBDG03B,GM-24OBDG04B
 GM;U1615;External object calculation module;;Lost communication;:;medium;network;lost_comm;single;GM-23OBDG04B
 GM;U1616;External object calculation module;;Lost communication;:;medium;network;lost_comm;single;GM-24OBDG04B
 GM;U1617;Drive motor control module;;Lost communication;:;medium;network;lost_comm;single;GM-25OBDG07
@@ -4412,26 +4859,37 @@ GM;U1625;External object calculation module;;Lost communication;:;medium;network
 GM;U1627;Serial data gateway module %1;A;Lost communication;:;medium;network;lost_comm;single;GM-25OBDG07
 GM;U1639;ABS control module;;Lost communication;:;medium;network;lost_comm;single;GM-24OBDG03D
 GM;U163C;Shifter interface module;;Lost communication;:;medium;network;lost_comm;single;GM-24OBDG03D
+GM;U163D;External object calculation module;;Lost communication;:;medium;network;lost_comm;single;GM-24OBDG03A
 GM;U1643;Transmission control module;;Lost communication;:;medium;network;lost_comm;single;GM-25OBDG04,GM-25OBDG07
 GM;U164E;Vehicle cockpit unit;;Lost communication;:;medium;network;lost_comm;single;GM-24OBDG03D
+GM;U1659;Vehicle integration control module;;Lost communication;:;medium;network;lost_comm;single;GM-25OBDG07
 GM;U1668;Drive motor control module;;Lost communication;:;medium;network;lost_comm;single;GM-25OBDG07
+GM;U166A;Special purpose vehicle control module;;Lost communication;:;medium;network;lost_comm;single;10251683
 GM;U179A;Hybrid/EV powertrain control module %1;B;Lost communication;:;medium;network;lost_comm;single;GM-16OBDG02,GM-19OBDG02
 GM;U179C;Hybrid/EV battery interface control modules;;Lost communication;:;high;network;lost_comm;single;GM-18OBDG02
 GM;U179D;Brake system control module %1;B;Lost communication;:;medium;network;lost_comm;single;GM-16OBDG02,GM-19OBDG02
+GM;U1800;Fuel injector control module;;Lost communication;:;high;network;lost_comm;single;GM-2003FILE9
 GM;U1802;Control module communication bus %1 off;A;;-;high;network;can_bus;single;GM-12OBDG07
 GM;U1806;Control module communication bus %1 off;H;;-;high;network;can_bus;single;GM-18OBDG01
 GM;U1807;Control module communication bus %1 off;H;;-;high;network;can_bus;single;GM-15OBDG01
+GM;U180A;Control module communication bus %1 off;A;;-;high;network;can_bus;single;GM-11OBDG01
 GM;U180B;Control module communication bus %1 off;A;;-;high;network;can_bus;single;GM-18OBDG01
+GM;U180C;Control module communication bus %1 off;A;;-;high;network;can_bus;single;GM-11OBDG01
 GM;U180D;Control module communication bus %1 off;E;;-;high;network;can_bus;single;GM-15OBDG01
 GM;U180F;Control module communication bus %1 off;B;;-;high;network;can_bus;single;GM-12OBDG06
+GM;U1811;Control module communication bus %1 off;B;;-;high;network;can_bus;single;GM-13OBDG05C
+GM;U1812;Hybrid/EV accessory mode signal;;signal too low;-;medium;hybrid;;single;GM-08GRP11HYBRIDBPCM
+GM;U1813;Hybrid/EV accessory mode signal;;signal too high;-;medium;hybrid;;single;GM-08GRP11HYBRIDBPCM
 GM;U1815;Drive motor control module;;Lost communication;:;medium;network;lost_comm;single;GM-25OBDG07
 GM;U1817;Hybrid/EV powertrain control module;;Lost communication;:;medium;network;lost_comm;single;GM-16OBDG02,GM-16OBDG03,GM-19OBDG02
 GM;U1818;Engine control module;;Lost communication;:;medium;network;lost_comm;single;GM-16OBDG02,GM-19OBDG02,GM-25OBDG07
 GM;U1820;Brake system control module;;Lost communication;:;medium;network;lost_comm;single;GM-13OBDG06
 GM;U1829;Serial data gateway module %1;A;Lost communication;:;medium;network;lost_comm;single;GM-12OBDG06
+GM;U182A;Battery energy control module;;Lost communication;:;medium;network;lost_comm;single;GM-13OBDG05C
 GM;U182D;Hybrid/EV powertrain control module %1;B;Lost communication;:;medium;network;lost_comm;single;GM-16OBDG02,GM-19OBDG02
 GM;U182E;Hybrid/EV powertrain control module %1;B;Lost communication;:;medium;network;lost_comm;single;GM-16OBDG02,GM-19OBDG02
 GM;U182F;Hybrid/EV powertrain control module %1;B;Lost communication;:;medium;network;lost_comm;single;GM-16OBDG02,GM-19OBDG02
+GM;U1831;Hybrid/EV powertrain control module;;Lost communication;:;medium;network;lost_comm;single;GM-13OBDG05C
 GM;U1833;Brake system control module;;Lost communication;:;medium;network;lost_comm;single;GM-16OBDG02,GM-19OBDG02
 GM;U1838;Battery charger control module %1;A;Lost communication;:;medium;network;lost_comm;single;GM-12OBDG01B
 GM;U1839;Engine control module;;Lost communication;:;medium;network;lost_comm;single;GM-15OBDG01
@@ -4439,8 +4897,10 @@ GM;U183B;Transmission control module;;Lost communication;:;medium;network;lost_c
 GM;U183C;Hybrid/EV powertrain control module;;Lost communication;:;medium;network;lost_comm;single;GM-12OBDG01B
 GM;U1842;Engine control module;;Lost communication;:;medium;network;lost_comm;single;GM-13OBDG06
 GM;U1843;Hybrid/EV powertrain control module;;Lost communication;:;medium;network;lost_comm;single;GM-13OBDG06
+GM;U1844;Hybrid/EV powertrain control module;;Lost communication;:;medium;network;lost_comm;single;GM-13OBDG05C
 GM;U1845;Hybrid/EV powertrain control module;;Lost communication;:;medium;network;lost_comm;single;GM-16OBDG02,GM-19OBDG02
 GM;U1846;Hybrid/EV powertrain control module;;Lost communication;:;medium;network;lost_comm;single;GM-16OBDG02,GM-19OBDG02
+GM;U1847;Battery energy control module;;Lost communication;:;medium;network;lost_comm;single;GM-13OBDG05C
 GM;U1849;Transmission control module;;Lost communication;:;medium;network;lost_comm;single;GM-15OBDG01
 GM;U184A;Body control module;;Lost communication;:;medium;network;lost_comm;confirmed;GM-20OBDG07,10078421
 GM;U1850;Transmission control module;;Lost communication;:;medium;network;lost_comm;single;GM-15OBDG01
@@ -4450,17 +4910,28 @@ GM;U185B;Hybrid/EV powertrain control module %1;B;Lost communication;:;medium;ne
 GM;U185C;Hybrid/EV powertrain control module;;Lost communication;:;medium;network;lost_comm;single;GM-15OBDG01
 GM;U1860;Hybrid/EV powertrain control module %1;B;Lost communication;:;medium;network;lost_comm;single;GM-18OBDG01
 GM;U1861;Engine control module;;Lost communication;:;medium;network;lost_comm;single;GM-15OBDG01
+GM;U1862;Central gateway module;;Lost communication;:;medium;network;lost_comm;single;GM-19OBDG01,GM-09OBDG13,GM-08GRP11HYBRIDBPCM,GM-10OBDG10
+GM;U1866;Body control module;;Lost communication;:;medium;network;lost_comm;single;GM-08GRP11HYBRIDBPCM
 GM;U186A;Engine control module;;Lost communication;:;medium;network;lost_comm;single;GM-13OBDG06
 GM;U186B;Transmission control module;;Lost communication;:;medium;network;lost_comm;single;GM-13OBDG06
+GM;U1875;Battery energy control module;;Lost communication;:;medium;network;lost_comm;single;GM-09OBDG13,GM-08GRP11HYBRIDMCPA,GM-10OBDG10
 GM;U1876;Engine control module;;Lost communication;:;medium;network;lost_comm;single;GM-16OBDG02,GM-19OBDG02
+GM;U1878;Battery energy control module;;Lost communication;:;medium;network;lost_comm;single;GM-09OBDG13,GM-10OBDG10,GM-08GRP11HYBRIDMCPB
 GM;U1879;Engine control module;;Lost communication;:;medium;network;lost_comm;single;GM-16OBDG02,GM-19OBDG02
 GM;U1885;Hybrid/EV powertrain control module;;Lost communication;:;medium;network;lost_comm;single;GM-18OBDG01
+GM;U1886;Engine control module;;Lost communication;:;medium;network;lost_comm;single;GM-13OBDG05C,GM-09OBDG13,GM-19OBDG01,GM-08GRP11HYBRIDBPCM
 GM;U1887;Starter/generator control module;;Lost communication;:;medium;network;lost_comm;single;GM-2006FILE11ESCMBECM
 GM;U1888;Battery energy control module %1;A;Lost communication;:;medium;network;lost_comm;single;GM-13OBDG06
+GM;U1889;Body control module;;Lost communication;:;medium;network;lost_comm;single;GM-07GRP16PHTHCM
+GM;U1890;HVAC control module;;Lost communication;:;medium;network;lost_comm;single;GM-07GRP16PHTHCM
 GM;U1891;Instrument cluster display;;Lost communication;:;medium;network;lost_comm;single;GM-2006FILE11HCM
 GM;U1892;Power steering control module;;Lost communication;:;medium;network;lost_comm;single;GM-2006FILE11HCM
+GM;U1893;Engine control module;;Lost communication;:;medium;network;lost_comm;single;GM-07GRP16PHTHCM
+GM;U1894;Starter/generator control module;;Lost communication;:;medium;network;lost_comm;single;GM-07GRP16PHTHCM
 GM;U1895;Engine control module;;Lost communication;:;medium;network;lost_comm;single;GM-2006FILE11EHPS
+GM;U1897;Battery energy control module;;Lost communication;:;medium;network;lost_comm;single;GM-08GRP08ASGCM,GM-07GRP11BASSGCM
 GM;U1898;Hybrid/EV powertrain control module;;Lost communication;:;medium;network;lost_comm;single;GM-2006FILE11SGCM
+GM;U1899;Engine control module;;Lost communication;:;medium;network;lost_comm;single;GM-08GRP08ASGCM,GM-07GRP11BASSGCM
 GM;U18A2;Fuel pump control module;;Lost communication;:;medium;network;lost_comm;single;GM-23OBDG06,GM-25OBDG03,GM-25OBDG04
 GM;U18A7;DC/DC converter control module %1;A;Lost communication;:;medium;network;lost_comm;single;GM-16OBDG03,GM-21OBDG03,GM-25OBDG03
 GM;U18B4;Radio on the Ethernet data bus;;Lost communication;:;medium;network;lost_comm;single;10137424
@@ -4484,6 +4955,7 @@ GM;U18D3;Transmission range selector control module;;Lost communication;:;medium
 GM;U18D5;Engine control module;;Lost communication;:;medium;network;lost_comm;single;GM-21OBDG03,GM-25OBDG03
 GM;U18D6;Hybrid/EV powertrain control module;;Lost communication;:;medium;network;lost_comm;single;GM-19OBDG02
 GM;U18D7;Transmission control module;;Lost communication;:;medium;network;lost_comm;single;GM-21OBDG03,GM-25OBDG03
+GM;U18DB;Hybrid/EV powertrain control module %1;2;Lost communication;:;medium;network;lost_comm;single;GM-19OBDG01
 GM;U18DC;Brake system control module %1;1;Lost communication;:;medium;network;lost_comm;single;GM-19OBDG02,GM-21OBDG03,GM-25OBDG03
 GM;U18DD;Brake system control module %1;B;Lost communication;:;medium;network;lost_comm;single;GM-19OBDG02
 GM;U18DE;Glow plug control module;;Lost communication;:;medium;network;lost_comm;single;GM-23OBDG04A
@@ -4499,10 +4971,15 @@ GM;U197B;Gateway has not learned the control units;;;-;medium;network;;single;GM
 GM;U197C;Gateway control unit list;;fault;-;medium;network;ecu_internal;single;GM-24OBDG04A
 GM;U197D;Gateway has learned the control units of another car (VIN);;;-;medium;network;;single;GM-24OBDG04A
 GM;U1982;Gateway security check of data bus messages;;fault;-;medium;network;can_bus;single;GM-24OBDG04B
-GM;U1983;Gateway security check of data bus messages;;fault;-;medium;network;can_bus;single;GM-24OBDG04B
+GM;U1983;Gateway security check of data bus messages;;fault;-;medium;network;can_bus;confirmed;GM-24OBDG04B,10191205
 GM;U1984;Data bus message could not be authenticated;;;-;medium;network;can_bus;single;GM-24OBDG04B
+GM;U209D;High speed data bus enable signal;;circuit high;-;medium;network;can_bus;single;GM-08GRP11HYBRIDBPCM
+GM;U2100;CAN data bus;;fault;-;high;network;can_bus;single;GM-2002FILE3
+GM;U2104;CAN data bus restart counter overrun;;;-;high;network;can_bus;single;GM-2003FILE9
 GM;U2105;Engine control module;;Lost communication;:;medium;network;lost_comm;single;GM-2002TRANS4
 GM;U2106;Transmission control module;;Lost communication;:;medium;network;lost_comm;single;GM-2002FILE3
+GM;U2107;Body control module;;Lost communication;:;medium;network;lost_comm;single;GM-2002FILE3,GM-2002TRANS6
+GM;U2108;ABS control module;;Lost communication;:;medium;network;lost_comm;single;GM-2002TRANS6
 GM;U2142;Yaw rate sensor;;Lost communication;:;medium;network;lost_comm;single;GM-12OBDG07
 GM;U216A;Front object detection control module;;Lost communication;:;medium;network;lost_comm;single;GM-23OBDG03A
 GM;U2200;Fuel level sensor %1;1;Lost communication;:;medium;network;lost_comm;single;GM-23OBDG04B
@@ -4537,6 +5014,7 @@ GM;U241D;Engine control module;;Lost communication;:;medium;network;lost_comm;si
 GM;U2421;Serial data gateway module %1;A;Lost communication;:;medium;network;lost_comm;single;GM-24OBDG03D
 GM;U250D;Transmission control module;;Invalid data received;:;medium;network;invalid_data;single;GM-24OBDG03B
 GM;U250E;Vehicle dynamics sensor %1;1;Invalid data received;:;medium;network;invalid_data;single;GM-20OBDG07
+GM;U250F;Vehicle dynamics sensor %1;1;Invalid data received;:;medium;network;invalid_data;single;GM-20OBDG07
 GM;U2511;Digital map control module;;Invalid data received;:;medium;network;invalid_data;single;GM-20OBDG07
 GM;U2512;Video processing control module;;Invalid data received;:;medium;network;invalid_data;single;GM-20OBDG07
 GM;U2602;Hybrid/EV powertrain control module %1;B;Lost communication;:;medium;network;lost_comm;single;GM-18OBDG01

@@ -1105,3 +1105,35 @@ fn new_codes_of_bmw_vag_and_porsche() {
         assert!(info.text.starts_with(text), "BMW {number}: {}", info.text);
     }
 }
+
+/// Codes of GM that had no meaning before, read in the OBD document or the
+/// bulletin the row names. None of them reaches Opel.
+#[test]
+fn new_codes_of_gm() {
+    let _lang = english();
+    for (code, text) in [
+        (
+            "P1A9D",
+            "Starter/generator inverter phase U temperature sensor - circuit high",
+        ),
+        (
+            "P1A85",
+            "Starter/generator control module coolant level sensor 4 - circuit low",
+        ),
+        (
+            "U1844",
+            "Lost communication: Hybrid/EV powertrain control module",
+        ),
+        ("B3009", "Engine hood switch - signal too high"),
+        ("P312B", "Fuel rail pressure sensor bank 2 - internal fault"),
+        (
+            "P1808",
+            "Transmission fluid pressure position switch - stuck off",
+        ),
+    ] {
+        let info = lookup_dtc(code, "Chevrolet");
+        assert!(info.known, "{code}");
+        assert!(info.text.starts_with(text), "{code}: {}", info.text);
+        assert!(!lookup_dtc(code, "Opel").known, "{code} reached Opel");
+    }
+}

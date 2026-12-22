@@ -1,0 +1,847 @@
+[
+ {
+  "id": "c-dtcgm50-1",
+  "de": "Lüftersteuerung des %1-Volt-Leistungsmoduls",
+  "en": "%1 volt power module cooling fan control"
+ },
+ {
+  "id": "c-dtcgm50-2",
+  "de": "Freigabe des Lüfters am %1-Volt-Leistungsmodul",
+  "en": "%1 volt power module cooling fan enable"
+ },
+ {
+  "id": "c-dtcgm50-3",
+  "de": "%1-Volt-Leistungsmodul Temperatursensor %2",
+  "en": "%1 volt power module temperature sensor %2"
+ },
+ {
+  "id": "c-dtcgm50-4",
+  "de": "%1-Volt-Leistungsmodul Spannungssensor",
+  "en": "%1 volt power module voltage sensor"
+ },
+ {
+  "id": "c-dtcgm50-5",
+  "de": "Kältemittel-Drucksensor %1 der Hochdruckseite",
+  "en": "A/C refrigerant high side pressure sensor %1"
+ },
+ {
+  "id": "c-dtcgm50-6",
+  "de": "Magnetventil für den Bremsdruckaufbau im ABS",
+  "en": "ABS boost valve solenoid"
+ },
+ {
+  "id": "c-dtcgm50-7",
+  "de": "Stromschalter im ABS-Steuergerät",
+  "en": "ABS power switch"
+ },
+ {
+  "id": "c-dtcgm50-8",
+  "de": "Druck im Luftspeicher der Luftfederung",
+  "en": "Air suspension reservoir pressure"
+ },
+ {
+  "id": "c-dtcgm50-9",
+  "de": "Kontrollleuchte der Zusatzsteckdose",
+  "en": "Auxiliary power outlet indicator lamp"
+ },
+ {
+  "id": "c-dtcgm50-10",
+  "de": "Relais der Zusatzsteckdose",
+  "en": "Auxiliary power outlet relay"
+ },
+ {
+  "id": "c-dtcgm50-11",
+  "de": "Schalter der Zusatzsteckdose",
+  "en": "Auxiliary power outlet switch"
+ },
+ {
+  "id": "c-dtcgm50-12",
+  "de": "%1-Volt-Ausgangsspannung des Ladegeräts",
+  "en": "Battery charger %1 volt output voltage"
+ },
+ {
+  "id": "c-dtcgm50-13",
+  "de": "Eingangsstromsensor des Hochvolt-Wandlers %1 im Ladegerät",
+  "en": "Battery charger high voltage converter %1 input current sensor"
+ },
+ {
+  "id": "c-dtcgm50-14",
+  "de": "Eingangsstrom des Hochvolt-Wandlers %1 im Ladegerät",
+  "en": "Battery charger high voltage converter %1 input current"
+ },
+ {
+  "id": "c-dtcgm50-15",
+  "de": "Eingangsspannung des Hochvolt-Wandlers im Ladegerät",
+  "en": "Battery charger high voltage converter input voltage"
+ },
+ {
+  "id": "c-dtcgm50-16",
+  "de": "Freigabesignal des Datenbusses für das Hochvolt-Energiemanagement im Ladegerät",
+  "en": "Battery charger high voltage energy management bus enable signal"
+ },
+ {
+  "id": "c-dtcgm50-17",
+  "de": "Freigabe der Eingangsspannungs-Aufbereitung im Ladegerät",
+  "en": "Battery charger input voltage conditioner enable"
+ },
+ {
+  "id": "c-dtcgm50-18",
+  "de": "Dauerspeicher des Batteriesteuergeräts",
+  "en": "Battery energy control module long term memory"
+ },
+ {
+  "id": "c-dtcgm50-19",
+  "de": "Prozessor des Batteriesteuergeräts",
+  "en": "Battery energy control module processor"
+ },
+ {
+  "id": "c-dtcgm50-20",
+  "de": "Referenzspannung %1 des Batteriesteuergeräts",
+  "en": "Battery energy control module reference voltage %1"
+ },
+ {
+  "id": "c-dtcgm50-21",
+  "de": "Referenzspannung des Batteriesteuergeräts",
+  "en": "Battery energy control module reference voltage"
+ },
+ {
+  "id": "c-dtcgm50-22",
+  "de": "Batteriesteuergerät",
+  "en": "Battery energy control module"
+ },
+ {
+  "id": "c-dtcgm50-23",
+  "de": "Abschalttest der Bremshydraulik nicht durchgeführt",
+  "en": "Brake hydraulic shutdown test not run"
+ },
+ {
+  "id": "c-dtcgm50-24",
+  "de": "Bremsschalter und Bremspedalsensor passen nicht zusammen",
+  "en": "Brake switch/brake pedal position sensor correlation"
+ },
+ {
+  "id": "c-dtcgm50-25",
+  "de": "Zündungssignal am Bremsen-Steuergerät",
+  "en": "Brake system control module ignition signal"
+ },
+ {
+  "id": "c-dtcgm50-26",
+  "de": "Zu viele Neustarts des CAN-Busses",
+  "en": "CAN data bus restart counter overrun"
+ },
+ {
+  "id": "c-dtcgm50-27",
+  "de": "Zentrales Gateway-Steuergerät",
+  "en": "Central gateway module"
+ },
+ {
+  "id": "c-dtcgm50-28",
+  "de": "Stellungssensor der Ladeanschluss-Verriegelung",
+  "en": "Charge port lock actuator position sensor"
+ },
+ {
+  "id": "c-dtcgm50-29",
+  "de": "5-Volt-Versorgung im Steuergerät",
+  "en": "Control unit 5 volt supply"
+ },
+ {
+  "id": "c-dtcgm50-30",
+  "de": "Analog-Digital-Wandler im Steuergerät",
+  "en": "Control unit analogue/digital converter"
+ },
+ {
+  "id": "c-dtcgm50-31",
+  "de": "Berechnung der Hybridbatterie-Spannung im Steuergerät",
+  "en": "Control unit calculation of the hybrid/EV battery voltage"
+ },
+ {
+  "id": "c-dtcgm50-32",
+  "de": "Steuergerät enthält eine Service-Kalibrierung",
+  "en": "Control unit contains a service calibration"
+ },
+ {
+  "id": "c-dtcgm50-33",
+  "de": "Stapelspeicher-Überlauf im Steuergerät",
+  "en": "Control unit stack overflow"
+ },
+ {
+  "id": "c-dtcgm50-34",
+  "de": "Drehzahlsignal des Kühlerlüfters",
+  "en": "Cooling fan speed signal"
+ },
+ {
+  "id": "c-dtcgm50-35",
+  "de": "Drehzahl des Kühlerlüfters",
+  "en": "Cooling fan speed"
+ },
+ {
+  "id": "c-dtcgm50-36",
+  "de": "Gleichspannungswandler Richtung %1 auf %2 Volt",
+  "en": "DC/DC converter direction %1 to %2 volt"
+ },
+ {
+  "id": "c-dtcgm50-37",
+  "de": "Interner SPI-Bus im Fahrmotor-Steuergerät %1",
+  "en": "Drive motor %1 control module internal SPI bus"
+ },
+ {
+  "id": "c-dtcgm50-38",
+  "de": "Überwachungsprozessor im Fahrmotor-Steuergerät %1",
+  "en": "Drive motor %1 control module monitoring processor"
+ },
+ {
+  "id": "c-dtcgm50-39",
+  "de": "Prozessor im Fahrmotor-Steuergerät %1",
+  "en": "Drive motor %1 control module processor"
+ },
+ {
+  "id": "c-dtcgm50-40",
+  "de": "Programmierbarer Logikbaustein im Fahrmotor-Steuergerät %1",
+  "en": "Drive motor %1 control module programmable logic device"
+ },
+ {
+  "id": "c-dtcgm50-41",
+  "de": "Vibrationswarnung im Fahrersitz hinten links",
+  "en": "Driver seat cushion haptic alert left rear"
+ },
+ {
+  "id": "c-dtcgm50-42",
+  "de": "Stellbotschaft für das Kühlmittel-Bypassventil %1",
+  "en": "Engine coolant bypass valve %1 command message"
+ },
+ {
+  "id": "c-dtcgm50-43",
+  "de": "Zweite Stellbotschaft für das Kühlmittel-Bypassventil %1",
+  "en": "Engine coolant bypass valve %1 secondary command message"
+ },
+ {
+  "id": "c-dtcgm50-44",
+  "de": "Endstufe im Einspritz-Steuergerät",
+  "en": "Fuel injector control module driver"
+ },
+ {
+  "id": "c-dtcgm50-45",
+  "de": "Versorgungsspannung des Einspritz-Steuergeräts",
+  "en": "Fuel injector control module system voltage"
+ },
+ {
+  "id": "c-dtcgm50-46",
+  "de": "Abgleichwiderstand der Kraftstoffpumpe",
+  "en": "Fuel pump calibration resistor"
+ },
+ {
+  "id": "c-dtcgm50-47",
+  "de": "Raildrucksensor Bank %1, Sensor %2",
+  "en": "Fuel rail pressure sensor bank %1 sensor %2"
+ },
+ {
+  "id": "c-dtcgm50-48",
+  "de": "Freigabesignal des schnellen CAN-Busses",
+  "en": "High speed data bus enable signal"
+ },
+ {
+  "id": "c-dtcgm50-49",
+  "de": "Zubehör-Signal des Hybridsystems",
+  "en": "Hybrid/EV accessory mode signal"
+ },
+ {
+  "id": "c-dtcgm50-50",
+  "de": "Verriegelung des Gleichstrom-Ladeanschlusses",
+  "en": "Hybrid/EV battery DC charging port lock"
+ },
+ {
+  "id": "c-dtcgm50-51",
+  "de": "Umschalter für den Zellausgleich der Hybridbatterie",
+  "en": "Hybrid/EV battery cell balancing multiplexer"
+ },
+ {
+  "id": "c-dtcgm50-52",
+  "de": "Prozessor %1 für den Zellausgleich der Hybridbatterie",
+  "en": "Hybrid/EV battery cell balancing processor %1"
+ },
+ {
+  "id": "c-dtcgm50-53",
+  "de": "Eingang für die Ansteuerung der Hochvolt-Schütze",
+  "en": "Hybrid/EV battery contactor command input"
+ },
+ {
+  "id": "c-dtcgm50-54",
+  "de": "Spannung eines Moduls der Hybridbatterie",
+  "en": "Hybrid/EV battery module voltage"
+ },
+ {
+  "id": "c-dtcgm50-55",
+  "de": "Hybridbatterie Stromsensor",
+  "en": "Hybrid/EV battery pack current sensor"
+ },
+ {
+  "id": "c-dtcgm50-56",
+  "de": "Strom der Hybridbatterie",
+  "en": "Hybrid/EV battery pack current"
+ },
+ {
+  "id": "c-dtcgm50-57",
+  "de": "Temperaturmessung der Hybridbatterie",
+  "en": "Hybrid/EV battery pack temperature measurement"
+ },
+ {
+  "id": "c-dtcgm50-58",
+  "de": "Temperaturunterschied in der Hybridbatterie zu groß",
+  "en": "Hybrid/EV battery pack temperature variation exceeded limit"
+ },
+ {
+  "id": "c-dtcgm50-59",
+  "de": "Messkreis %1 der Isolationsüberwachung der Hybridbatterie",
+  "en": "Hybrid/EV battery voltage isolation sensing circuit %1"
+ },
+ {
+  "id": "c-dtcgm50-60",
+  "de": "Bezugsmasse %1 der Spannungsmessung der Hybridbatterie",
+  "en": "Hybrid/EV battery voltage sense low reference %1"
+ },
+ {
+  "id": "c-dtcgm50-61",
+  "de": "Spannungssensor der Hybridbatterie",
+  "en": "Hybrid/EV battery voltage sensor"
+ },
+ {
+  "id": "c-dtcgm50-62",
+  "de": "Steuersignal für den Zündzeitpunkt",
+  "en": "Ignition timing control signal"
+ },
+ {
+  "id": "c-dtcgm50-63",
+  "de": "Arbeitsspeicher (RAM) im Steuergerät",
+  "en": "Internal control module random access memory (RAM)"
+ },
+ {
+  "id": "c-dtcgm50-64",
+  "de": "Wegsensor am Federbein vorne links",
+  "en": "Left front strut position sensor"
+ },
+ {
+  "id": "c-dtcgm50-65",
+  "de": "ABS-Trennventil hinten links",
+  "en": "Left rear ABS isolation solenoid"
+ },
+ {
+  "id": "c-dtcgm50-66",
+  "de": "Saugrohrdrucksensor - Signal zeitweise zu niedrig",
+  "en": "Manifold absolute pressure sensor signal intermittently too low"
+ },
+ {
+  "id": "c-dtcgm50-67",
+  "de": "Luftmasse und Drosselklappenstellung passen nicht zusammen",
+  "en": "Mass air flow - throttle position correlation"
+ },
+ {
+  "id": "c-dtcgm50-68",
+  "de": "Radio, Prozessor %1",
+  "en": "Radio processor %1"
+ },
+ {
+  "id": "c-dtcgm50-69",
+  "de": "Stellmotor der hinteren Luftverteilung rechts",
+  "en": "Rear air distribution actuator right"
+ },
+ {
+  "id": "c-dtcgm50-70",
+  "de": "Bremsdruck an der Achse mit Rekuperation",
+  "en": "Regenerative axle brake pressure"
+ },
+ {
+  "id": "c-dtcgm50-71",
+  "de": "ABS-Trennventil hinten rechts",
+  "en": "Right rear ABS isolation solenoid"
+ },
+ {
+  "id": "c-dtcgm50-72",
+  "de": "Umfüllpumpe des zweiten Kraftstofftanks",
+  "en": "Secondary fuel tank transfer pump"
+ },
+ {
+  "id": "c-dtcgm50-73",
+  "de": "Steuergerät für Sonderfahrzeuge",
+  "en": "Special purpose vehicle control module"
+ },
+ {
+  "id": "c-dtcgm50-74",
+  "de": "5-Volt-Referenz im Startergenerator-Steuergerät",
+  "en": "Starter/generator control module 5 volt reference"
+ },
+ {
+  "id": "c-dtcgm50-75",
+  "de": "Startergenerator-Steuergerät Kühlmittelstandsensor %1",
+  "en": "Starter/generator control module coolant level sensor %1"
+ },
+ {
+  "id": "c-dtcgm50-76",
+  "de": "Startergenerator-Steuergerät Kühlmitteltemperatursensor %1",
+  "en": "Starter/generator control module coolant temperature sensor %1"
+ },
+ {
+  "id": "c-dtcgm50-77",
+  "de": "Messung der Batteriespannung im Startergenerator-Steuergerät",
+  "en": "Starter/generator control module hybrid battery voltage sense"
+ },
+ {
+  "id": "c-dtcgm50-78",
+  "de": "Interne Endstufe im Startergenerator-Steuergerät",
+  "en": "Starter/generator control module internal driver"
+ },
+ {
+  "id": "c-dtcgm50-79",
+  "de": "Arbeitsspeicher (RAM) im Startergenerator-Steuergerät",
+  "en": "Starter/generator control module random access memory (RAM)"
+ },
+ {
+  "id": "c-dtcgm50-80",
+  "de": "Festwertspeicher (ROM) im Startergenerator-Steuergerät",
+  "en": "Starter/generator control module read only memory (ROM)"
+ },
+ {
+  "id": "c-dtcgm50-81",
+  "de": "Versorgungsspannung des Startergenerator-Steuergeräts",
+  "en": "Starter/generator control module system voltage"
+ },
+ {
+  "id": "c-dtcgm50-82",
+  "de": "Temperatursensor im Startergenerator-Steuergerät",
+  "en": "Starter/generator control module temperature sensor"
+ },
+ {
+  "id": "c-dtcgm50-83",
+  "de": "Temperatur des Startergenerator-Steuergeräts",
+  "en": "Starter/generator control module temperature"
+ },
+ {
+  "id": "c-dtcgm50-84",
+  "de": "Startergenerator Stromsensor der Erregerspule",
+  "en": "Starter/generator field coil current sensor"
+ },
+ {
+  "id": "c-dtcgm50-85",
+  "de": "Startergenerator Erregerspule",
+  "en": "Starter/generator field coil"
+ },
+ {
+  "id": "c-dtcgm50-86",
+  "de": "Startergenerator Temperatursensor Umrichter Phase %1",
+  "en": "Starter/generator inverter phase %1 temperature sensor"
+ },
+ {
+  "id": "c-dtcgm50-87",
+  "de": "Startergenerator Phasen U, V und W",
+  "en": "Starter/generator phases U, V and W"
+ },
+ {
+  "id": "c-dtcgm50-88",
+  "de": "Drehmoment des Startergenerators",
+  "en": "Starter/generator torque"
+ },
+ {
+  "id": "c-dtcgm50-89",
+  "de": "Bedientaste am Lenkrad",
+  "en": "Steering wheel control switch"
+ },
+ {
+  "id": "c-dtcgm50-90",
+  "de": "Getriebekupplung rutscht",
+  "en": "Transmission clutch slips"
+ },
+ {
+  "id": "c-dtcgm50-91",
+  "de": "Öldruckschalter der Wählhebelstellung im Getriebe",
+  "en": "Transmission fluid pressure position switch"
+ },
+ {
+  "id": "c-dtcgm50-92",
+  "de": "Kamera vorn links",
+  "en": "Left front camera"
+ },
+ {
+  "id": "c-dtcgm50-93",
+  "de": "Kamera vorn rechts",
+  "en": "Right front camera"
+ },
+ {
+  "id": "c-dtcgm50-94",
+  "de": "Information gespeichert: Fahrassistenz abgeschaltet",
+  "en": "Information stored: driver assistance disabled"
+ },
+ {
+  "id": "c-dtcgm50-95",
+  "de": "Versorgungsspannung des Steuergeräts",
+  "en": "Control unit supply voltage"
+ },
+ {
+  "id": "c-dtcgm50-96",
+  "de": "Navigationskartendaten beschädigt",
+  "en": "Navigation map data corrupted"
+ },
+ {
+  "id": "c-dtcgm50-97",
+  "de": "Abstandstasten des Abstandstempomats am Lenkrad",
+  "en": "Distance buttons of the adaptive cruise control on the steering wheel"
+ },
+ {
+  "id": "c-dtcgm50-98",
+  "de": "Nahbereichsradar-Sensor",
+  "en": "Short range radar sensor"
+ },
+ {
+  "id": "c-dtcgm50-99",
+  "de": "Rückfahrkamera",
+  "en": "Rear view camera"
+ },
+ {
+  "id": "c-dtcgm50-100",
+  "de": "Seitenkamera links",
+  "en": "Side view camera left"
+ },
+ {
+  "id": "c-dtcgm50-101",
+  "de": "Seitenkamera rechts",
+  "en": "Side view camera right"
+ },
+ {
+  "id": "c-dtcgm50-102",
+  "de": "Kamera der Fahrassistenz",
+  "en": "Driver assistance camera"
+ },
+ {
+  "id": "c-dtcgm50-103",
+  "de": "Versorgung der Frontkamera",
+  "en": "Front camera supply"
+ },
+ {
+  "id": "c-dtcgm50-104",
+  "de": "Versorgung der Rückfahrkamera",
+  "en": "Rear view camera supply"
+ },
+ {
+  "id": "c-dtcgm50-105",
+  "de": "Versorgung der Seitenkamera links",
+  "en": "Side view camera left supply"
+ },
+ {
+  "id": "c-dtcgm50-106",
+  "de": "Versorgung der Seitenkamera rechts",
+  "en": "Side view camera right supply"
+ },
+ {
+  "id": "c-dtcgm50-107",
+  "de": "Steuergerät der elektrischen Servolenkung",
+  "en": "Electric power steering control unit"
+ },
+ {
+  "id": "c-dtcgm50-108",
+  "de": "Kupplungsdruck der Differenzialsperre",
+  "en": "Limited slip differential clutch pressure"
+ },
+ {
+  "id": "c-dtcgm50-109",
+  "de": "Kaltstart: Regelung der Abgasrückführung %1",
+  "en": "Cold start EGR %1 control"
+ },
+ {
+  "id": "c-dtcgm50-110",
+  "de": "Luftmassenmesser: masseseitiger Schalter Bank %1",
+  "en": "Mass air flow sensor low side switch bank %1"
+ },
+ {
+  "id": "c-dtcgm50-111",
+  "de": "Eingänge des Einspritzdüsen-Treibermoduls",
+  "en": "Injector driver module inputs"
+ },
+ {
+  "id": "c-dtcgm50-112",
+  "de": "Ansauglufttemperatur und Kraftstofftemperatur passen nicht zusammen",
+  "en": "Intake air temperature and fuel temperature do not agree"
+ },
+ {
+  "id": "c-dtcgm50-113",
+  "de": "Ansteuersignal des Kraftstoffpumpen-Steuergeräts",
+  "en": "Fuel pump control module activation signal"
+ },
+ {
+  "id": "c-dtcgm50-114",
+  "de": "Glühzeitsteuergerät konnte die Glühkerzen nicht vermessen",
+  "en": "Glow plug control module could not measure the glow plugs"
+ },
+ {
+  "id": "c-dtcgm50-115",
+  "de": "Raddrehzahlsignal für die Schlechtwegerkennung",
+  "en": "Wheel speed signal for rough road detection"
+ },
+ {
+  "id": "c-dtcgm50-116",
+  "de": "Notlaufstellung der Drosselklappe",
+  "en": "Throttle valve limp-home position"
+ },
+ {
+  "id": "c-dtcgm50-117",
+  "de": "Endstufe des Drosselklappenstellers abgeschaltet",
+  "en": "Throttle actuator output stage switched off"
+ },
+ {
+  "id": "c-dtcgm50-118",
+  "de": "Unterer mechanischer Anschlag der Drosselklappe",
+  "en": "Throttle valve lower mechanical stop"
+ },
+ {
+  "id": "c-dtcgm50-119",
+  "de": "Verstärkerabgleich des Drosselklappen-Positionssignals",
+  "en": "Throttle position signal amplifier adjustment"
+ },
+ {
+  "id": "c-dtcgm50-120",
+  "de": "Drehmomentregelung des Motors",
+  "en": "Engine torque control"
+ },
+ {
+  "id": "c-dtcgm50-121",
+  "de": "Klemme L des Generators",
+  "en": "Generator L terminal"
+ },
+ {
+  "id": "c-dtcgm50-122",
+  "de": "Leitschaufeln des Turboladers bewegen sich zu langsam, Stellung abnehmend",
+  "en": "Turbocharger vanes move too slowly, position decreasing"
+ },
+ {
+  "id": "c-dtcgm50-123",
+  "de": "Ansteuerung einer Getriebekupplung falsch",
+  "en": "Transmission clutch command incorrect"
+ },
+ {
+  "id": "c-dtcgm50-124",
+  "de": "Getriebe schaltet falsch",
+  "en": "Transmission shifts incorrectly"
+ },
+ {
+  "id": "c-dtcgm50-125",
+  "de": "Botschaft Kühlmitteltemperatur",
+  "en": "Engine coolant temperature message"
+ },
+ {
+  "id": "c-dtcgm50-126",
+  "de": "Botschaft des Drosselklappen-Stellsystems",
+  "en": "Throttle actuator control system message"
+ },
+ {
+  "id": "c-dtcgm50-127",
+  "de": "Getriebe: plusseitige Endstufe %1",
+  "en": "Transmission high side driver %1"
+ },
+ {
+  "id": "c-dtcgm50-128",
+  "de": "Falsche Gangübersetzung",
+  "en": "Incorrect gear ratio"
+ },
+ {
+  "id": "c-dtcgm50-129",
+  "de": "Haltemagnet der Parksperre",
+  "en": "Parking lock hold solenoid"
+ },
+ {
+  "id": "c-dtcgm50-130",
+  "de": "Botschaft Getriebe in Neutral mit gesperrter Turbine",
+  "en": "Transmission neutral locked turbine message"
+ },
+ {
+  "id": "c-dtcgm50-131",
+  "de": "Grundstellung des elektrischen Nockenwellenverstellers",
+  "en": "Electric camshaft actuator home position"
+ },
+ {
+  "id": "c-dtcgm50-132",
+  "de": "Ungewollte Bewegung der Schaltstange, Wählventil hydraulisch aus",
+  "en": "Unintended shift rod movement, selector valve hydraulically off"
+ },
+ {
+  "id": "c-dtcgm50-133",
+  "de": "Ungewollte Bewegung der Schaltstange, Wählventil hydraulisch ein",
+  "en": "Unintended shift rod movement, selector valve hydraulically on"
+ },
+ {
+  "id": "c-dtcgm50-134",
+  "de": "Getriebe: Überdruckventil des Systemdrucks",
+  "en": "Transmission system pressure relief valve"
+ },
+ {
+  "id": "c-dtcgm50-135",
+  "de": "Getriebe: Hydraulik des Wählventils %1",
+  "en": "Transmission selector valve %1 hydraulics"
+ },
+ {
+  "id": "c-dtcgm50-136",
+  "de": "Sicherheitsüberwachung der Parksperre %1",
+  "en": "Parking lock safety monitoring %1"
+ },
+ {
+  "id": "c-dtcgm50-137",
+  "de": "Sicherheitsüberwachung der elektronischen Differenzialsperre",
+  "en": "Electronic limited slip differential safety monitoring"
+ },
+ {
+  "id": "c-dtcgm50-138",
+  "de": "Kaltstart: Regelung der Ansaugluftmenge %1 (Diesel)",
+  "en": "Cold start diesel intake air flow %1 control"
+ },
+ {
+  "id": "c-dtcgm50-139",
+  "de": "Kaltstart: verstellbare Turbolader-Geometrie %1",
+  "en": "Cold start variable turbocharger geometry %1"
+ },
+ {
+  "id": "c-dtcgm50-140",
+  "de": "Kaltstart: Bypassventil des AGR-Kühlers",
+  "en": "Cold start EGR cooler bypass valve"
+ },
+ {
+  "id": "c-dtcgm50-141",
+  "de": "Kaltstart: Steuerung der Saugrohrklappen",
+  "en": "Cold start intake manifold runner control"
+ },
+ {
+  "id": "c-dtcgm50-142",
+  "de": "Kaltstart: Abgasdruck-Regelventil %1",
+  "en": "Cold start exhaust pressure control valve %1"
+ },
+ {
+  "id": "c-dtcgm50-143",
+  "de": "Lambdasonde Bank %1 Sensor %2 Referenzwiderstand außerhalb des Bereichs",
+  "en": "O2 sensor reference resistance out of range bank %1 sensor %2"
+ },
+ {
+  "id": "c-dtcgm50-144",
+  "de": "Motordrehzahlsignal am Getriebesteuergerät",
+  "en": "Engine speed signal at the transmission control unit"
+ },
+ {
+  "id": "c-dtcgm50-145",
+  "de": "Nockenwelle %1 Profilumschaltung Schiebemuffe Positionssensor %2 Bank %3",
+  "en": "%1 camshaft profile sleeve position sensor %2 bank %3"
+ },
+ {
+  "id": "c-dtcgm50-146",
+  "de": "Nockenwelle %1 Profilumschaltung Schiebemuffe %2",
+  "en": "%1 camshaft profile sleeve %2"
+ },
+ {
+  "id": "c-dtcgm50-147",
+  "de": "Drosselklappen-Positionssensor %1 Bank %2",
+  "en": "Throttle position sensor %1 bank %2"
+ },
+ {
+  "id": "c-dtcgm50-148",
+  "de": "Elektrischer Nockenwellenversteller",
+  "en": "Electric camshaft actuator"
+ },
+ {
+  "id": "c-dtcgm50-149",
+  "de": "Steuergerät für Fahrzeugintegration",
+  "en": "Vehicle integration control module"
+ },
+ {
+  "id": "c-dtcgm50-150",
+  "de": "Ganganzeige in der Wähleinheit",
+  "en": "Gear position display in the selector unit"
+ },
+ {
+  "id": "c-dtcgm50-151",
+  "de": "Längsbeschleunigungssensor %1",
+  "en": "Longitudinal acceleration sensor %1"
+ },
+ {
+  "id": "c-dtcgm50-152",
+  "de": "Zahnstange der Lenkung bewegt sich schneller als erlaubt",
+  "en": "Steering rack moves faster than allowed"
+ },
+ {
+  "id": "c-dtcgm50-153",
+  "de": "Regelung der Öffnungs- und Schließzeit der Einspritzdüsen, alle Zylinder",
+  "en": "Injector opening and closing time control, all cylinders"
+ },
+ {
+  "id": "c-dtcgm50-154",
+  "de": "Absperrventil des Kraftstofftanks",
+  "en": "Fuel tank isolation valve"
+ },
+ {
+  "id": "c-dtcgm50-155",
+  "de": "Bypass-Leitung der Zündungssteuerung",
+  "en": "Ignition control bypass line"
+ },
+ {
+  "id": "c-dtcgm50-156",
+  "de": "Getriebe-Schaltventil 1-2",
+  "en": "Transmission 1-2 shift valve"
+ },
+ {
+  "id": "c-dtcgm50-157",
+  "de": "Restlebensdauer des Getriebeöls",
+  "en": "Transmission fluid life remaining"
+ },
+ {
+  "id": "c-dtcgm50-158",
+  "de": "Klopfsensor %1 Referenzsignal",
+  "en": "Knock sensor %1 reference signal"
+ },
+ {
+  "id": "c-dtcgm50-159",
+  "de": "Fernstart: Motor dreht, obwohl der Anlasser nicht angesteuert wurde",
+  "en": "Remote start: engine turns although the starter was not activated"
+ },
+ {
+  "id": "c-dtcgm50-160",
+  "de": "Gelernte Drosselklappenstellung am unteren Anschlag Bank %1",
+  "en": "Throttle position learned at the lower mechanical stop bank %1"
+ },
+ {
+  "id": "c-dtcgm50-161",
+  "de": "Notlaufstellung der Drosselklappe Bank %1",
+  "en": "Throttle valve limp-home position bank %1"
+ },
+ {
+  "id": "c-dtcgm50-162",
+  "de": "Saugrohrumschaltventil Bank %1 Positionssensor",
+  "en": "Intake manifold tuning valve bank %1 position sensor"
+ },
+ {
+  "id": "c-dtcgm50-163",
+  "de": "Saugrohrumschaltventil Bank %1 Ausgang %2",
+  "en": "Intake manifold tuning valve bank %1 output %2"
+ },
+ {
+  "id": "c-dtcgm50-164",
+  "de": "Saugrohrumschaltventil Bank %1 geschlossene Stellung",
+  "en": "Intake manifold tuning valve bank %1 closed position"
+ },
+ {
+  "id": "c-dtcgm50-165",
+  "de": "Luftmassenmesser Bank %1: Botschaft Temperatur und Feuchte",
+  "en": "Mass air flow sensor bank %1 temperature and humidity message"
+ },
+ {
+  "id": "c-dtcgm50-166",
+  "de": "Zonen-Steuergerät am Kraftstofftank",
+  "en": "Fuel tank zone control module"
+ },
+ {
+  "id": "c-dtcgm50-167",
+  "de": "Einzelner Zylinder im Vergleich zu den anderen Zylindern",
+  "en": "Single cylinder compared with the other cylinders"
+ },
+ {
+  "id": "c-dtcgm50-168",
+  "de": "Aufheizen des Oxidationskatalysators, Prüfung bei warmem Motor",
+  "en": "Oxidation catalyst warm-up, test with warm engine"
+ },
+ {
+  "id": "c-dtcgm50-169",
+  "de": "Aufheizen des Oxidationskatalysators, Prüfung bei kaltem Motor",
+  "en": "Oxidation catalyst warm-up, test with cold engine"
+ }
+]
