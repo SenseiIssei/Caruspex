@@ -1,0 +1,65 @@
+# Caruspex on iPhone and iPad
+
+The iOS app is the same Tauri app as on the desktop: the Rust core in
+`app/src-tauri` built as a library, and the same web interface in the
+system's web view. Nothing of it has been tested with an iPhone in a car yet.
+
+## What works, and what iOS does not allow
+
+- **Bluetooth LE adapters** (Vgate iCar Pro BLE, vLinker with LE, OBDLink CX,
+  Veepeak BLE and other FFF0, 18F0 and FFE0 dongles) through btleplug, which
+  uses Apple's CoreBluetooth. No pairing except for the OBDLink CX. iOS asks
+  once whether Caruspex may use Bluetooth.
+- **Wi-Fi adapters** (ELM327 WiFi) over TCP like on the desktop. Join the
+  adapter's Wi-Fi in the settings first. iOS asks once whether Caruspex may
+  reach devices in the local network; without that yes the connection fails.
+- **Demo car and recordings**, like on the desktop.
+- **Files**: reports (as an HTML page), logs and recordings go into the app's
+  own folder. The Files app shows it under "On My iPhone > Caruspex", from
+  where they can be shared.
+- **Updates** come from the App Store or TestFlight. The app itself never
+  looks for one and makes no connection to the internet.
+
+Not possible, because iOS gives apps no access to them:
+
+- **Classic Bluetooth** (the cheap ELM327 dongles with a PIN, OBDLink LX and
+  MX+), also not after pairing in the settings. A maker has to be in Apple's
+  MFi programme for that, and the app has to be registered for the adapter.
+- **USB cables**: ELM327 with USB, KKL and K+DCAN cables, CAN interfaces.
+
+## How it is built
+
+- `crates/caruspex-link/src/no_serial.rs` takes the place of the `serialport`
+  crate, which would link IOKit. That is not allowed in the App Store.
+- `ureq` (HTTPS) is left out, only the updater uses it. So the app has no
+  encryption of its own to declare.
+- The `iOS` job of `.github/workflows/build.yml` fails when one of these
+  crates gets back into the app. It is not a required check.
+
+## Test sheet: iPhone and adapter in five minutes
+
+Needed: the car, a Bluetooth LE or Wi-Fi adapter, the iPhone. Park, switch the
+ignition on, leave the engine off. The steps only read; do not clear fault
+codes for this test.
+
+1. Write down iPhone model, iOS version, Caruspex version, and the name
+   printed on the adapter.
+2. Open Caruspex and start the demo car. Values move? Then close it again.
+3. Plug in the adapter and switch the ignition on. With Bluetooth start the
+   search; with Wi-Fi join the adapter's Wi-Fi first.
+4. Does iOS ask for Bluetooth or for the local network? Allow it, and write
+   down what was asked. Is the adapter in the list, and after how many
+   seconds?
+5. Connected? Write down adapter version, protocol and voltage from the page,
+   or the exact error message.
+6. Read the fault codes. Did it finish, and how many control units answered?
+7. Show four live values for a minute without touching the phone. Do they
+   keep moving, and does the screen stay on?
+8. Pull the adapter out for ten seconds and put it back. What does Caruspex
+   say, and how do you get connected again?
+9. Go to the home screen, wait ten seconds, open Caruspex again. Is it still
+   connected?
+10. Save the log file and open an issue at
+    <https://github.com/SenseiIssei/Caruspex/issues> with the notes of steps 1
+    to 9. The log can contain the VIN of the car: look through it and remove
+    what you do not want to be public.

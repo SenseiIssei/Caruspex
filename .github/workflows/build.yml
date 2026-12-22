@@ -539,9 +539,10 @@ jobs:
           echo '<!doctype html>' > app/dist/index.html
           cargo check --locked -p caruspex-app --lib --target aarch64-apple-ios
           cargo check --locked -p caruspex-app --lib --target aarch64-apple-ios-sim
-          # IOKit is not allowed in the App Store; serialport would link it.
-          if cargo tree -p caruspex-app --target aarch64-apple-ios -e normal | grep -E 'serialport|io-kit'; then
-            echo "::error::A serial port crate got into the iOS app." >&2
+          # IOKit is not allowed in the App Store, serialport would link it.
+          # Without a TLS crate the app has no encryption to declare there.
+          if cargo tree --locked -p caruspex-app --target aarch64-apple-ios -e normal | grep -E ' (serialport|io-kit-sys|ureq|rustls|ring) v'; then
+            echo "::error::A crate that has no place in the iOS app got into it." >&2
             exit 1
           fi
 
