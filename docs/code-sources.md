@@ -95,13 +95,13 @@ Manufacturer codes per family: before 2026-12-10, after the first three imports 
 | Chrysler/Dodge/Jeep/Ram | 239 | 425 | 665 | 0 | 335 | 407 | 258 |
 | Volvo | 0 | 4 | 84 | 0 | 1 | 0 | 84 |
 | Subaru | 16 | 35 | 87 | 8 | 4 | 11 | 68 |
-| Mitsubishi | 7 | 14 | 32 | 5 | 1 | 14 | 13 |
+| Mitsubishi | 7 | 14 | 522 | 5 | 1 | 18 | 499 |
 | Porsche | 0 | 91 | 206 | 0 | 9 | 32 | 174 |
 | Jaguar/Land Rover | 0 | 59 | 66 | 0 | 14 | 21 | 45 |
 | Suzuki | 0 | 0 | 8 | 0 | 0 | 0 | 8 |
 | Saab | 0 | 0 | 101 | 0 | 0 | 0 | 101 |
 | Isuzu | 0 | 0 | 10 | 0 | 0 | 1 | 9 |
-| **Total** | **722** | **2412** | **6019** | **294** | **618** | **970** | **4755** |
+| **Total** | **722** | **2412** | **6509** | **294** | **618** | **974** | **5241** |
 
 ### Marked as unconfirmed
 
@@ -128,6 +128,16 @@ Some makers use one number for different faults, depending on the car or on the 
 **Codes read for some cars only.** Where the sources of a family name only a few model lines, the app adds them behind the text: "documented for: Verona 2005". The list is [scopes.csv](../tools/dtc/scopes.csv), so far for Suzuki and Mitsubishi. Models and years come from the entries of the cited bulletins in NHTSA's data set, so they carry their US names: the Mirage is the Space Star in Europe, the Outlander Sport the ASX. On another car of the brand the code may well mean the same; nobody has read it there.
 
 Read again on the way: Jaguar/Land Rover B14AD is the touch screen, as its bulletin (10142161) says, and Hyundai C1604 is filed under the chassis, not under the steering. None of this was tested on a car.
+
+### New codes of Mitsubishi, 2026-12-22
+
+490 codes from 17 bulletins at NHTSA, so the family has 522 codes. Nearly every one was read for one or two cars only, and the text names them: about 180 for the i-MiEV, about 125 for the airbags of the Mirage, the rest for the Outlander and Outlander PHEV from 2022, the Eclipse Cross, the Lancer and the Outlander Sport.
+
+- 14 numbers mean one thing on the i-MiEV and another on the Outlander PHEV of 2023 (P1A26, P1A40 to P1A44, P1A46, P1A48, P1A4B, P1A53, P1A56, P1A5F to P1A61). The text gives both.
+- 10109104, 10123338 and 10154707 correct the same table of the Mirage manual as 10154717, so together they count as one source.
+- 10154717 marks 26 rows of the airbag table with "Deleted". Struck out is only the footnote (which code can be erased), the codes and their meanings stay, so they are in the table.
+- Left out: U1100 and C1071, which mean different things in different bulletins, and codes that a bulletin only mentions by number.
+- EBA, MIU and CCM are abbreviations the bulletins do not explain. The text says so instead of guessing.
 
 ### New codes of Nissan, Jaguar Land Rover and Fiat, 2026-12-22
 

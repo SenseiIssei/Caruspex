@@ -2439,6 +2439,496 @@ MITSUBISHI;P1A26;Discharge command for the motor control unit capacitor not with
 MITSUBISHI;P1AF2;Feedback on the discharge command for the motor control unit capacitor;;fault;-;high;hybrid;hybrid_system;confirmed;10170685,10158408
 MITSUBISHI;U214E;Instrument panel control module;;Lost communication;:;low;network;lost_comm;confirmed;11010054,10234027
 MITSUBISHI;U215B;Power distribution module (IPDM);;Lost communication;:;low;network;lost_comm;single;11010054
+MITSUBISHI;C1040;Emergency braking system;;;-;high;brakes;;single;10234027,10234008
+MITSUBISHI;C1041;Configuration of the brake control unit;;;-;medium;brakes;;single;10234027,10234008
+MITSUBISHI;C1042;Brake cut valve %1;1;;-;medium;brakes;;single;10234027,10234008
+MITSUBISHI;C1043;Brake cut valve %1;2;;-;medium;brakes;;single;10234027,10234008
+MITSUBISHI;C1046;Brake suction valve %1;1;;-;medium;brakes;;single;10234027,10234008
+MITSUBISHI;C1047;Brake suction valve %1;2;;-;medium;brakes;;single;10234027,10234008
+MITSUBISHI;C1048;Relay of the brake valves;;;-;medium;brakes;;single;10234027,10234008
+MITSUBISHI;C1049;Left front ABS inlet solenoid;;;-;medium;brakes;;single;10234027,10234008
+MITSUBISHI;C104A;Left front ABS outlet solenoid;;;-;medium;brakes;;single;10234027,10234008
+MITSUBISHI;C104B;Right front ABS inlet solenoid;;;-;medium;brakes;;single;10234027,10234008
+MITSUBISHI;C104C;Right front ABS outlet solenoid;;;-;medium;brakes;;single;10234027,10234008
+MITSUBISHI;C104D;Left rear ABS inlet solenoid;;;-;medium;brakes;;single;10234027,10234008
+MITSUBISHI;C104E;Left rear ABS outlet solenoid;;;-;medium;brakes;;single;10234027,10234008
+MITSUBISHI;C104F;Right rear ABS inlet solenoid;;;-;medium;brakes;;single;10234027,10234008
+MITSUBISHI;C1050;Right rear ABS outlet solenoid;;;-;medium;brakes;;single;10234027,10234008
+MITSUBISHI;C1051;ABS pump motor;;;-;medium;brakes;abs_unit;single;10234027,10234008
+MITSUBISHI;C1054;Brake system control module;;;-;medium;brakes;abs_unit;single;10234027,10234008
+MITSUBISHI;C1055;CAN communication of the brake control unit;;;-;medium;brakes;;single;10234008
+MITSUBISHI;C1056;Battery supply of the brake control unit;;;-;medium;brakes;;single;10234027,10234008
+MITSUBISHI;C1058;Brake system control module;;;-;medium;brakes;abs_unit;single;10234027,10234008
+MITSUBISHI;C105A;Brake system control module;;;-;medium;brakes;abs_unit;single;10234027,10234008
+MITSUBISHI;C105B;Brake system not ready for the hybrid control unit;;;-;medium;brakes;;single;10234008
+MITSUBISHI;C105D;Brake fluid level;;too low;-;high;brakes;;single;10234027
+MITSUBISHI;C105F;Brake system control module;;;-;medium;brakes;abs_unit;single;10234027
+MITSUBISHI;C1061;Left front wheel speed sensor;;;-;medium;brakes;wheel_speed;single;10234027
+MITSUBISHI;C1063;Right front wheel speed sensor;;;-;medium;brakes;wheel_speed;single;10234027
+MITSUBISHI;C1065;Left rear wheel speed sensor;;;-;medium;brakes;wheel_speed;single;10234027
+MITSUBISHI;C1067;Right rear wheel speed sensor;;;-;medium;brakes;wheel_speed;single;10234027
+MITSUBISHI;C1068;Front wheel speed sensor;;;-;medium;brakes;wheel_speed;single;10234027
+MITSUBISHI;C1069;Rear wheel speed sensor;;;-;medium;brakes;wheel_speed;single;10234027
+MITSUBISHI;C106A;Wheel speed sensor;;;-;medium;brakes;wheel_speed;single;10234027
+MITSUBISHI;C106B;Stop lamp switch;;;-;medium;brakes;brake_switch;single;10234027,10234008
+MITSUBISHI;C106C;Brake pressure sensor;;;-;medium;brakes;;single;10234027,10234008
+MITSUBISHI;C106D;Brake booster;;;-;medium;brakes;;single;10234027
+MITSUBISHI;C106E;Steering angle sensor module;;;-;medium;steering;;single;10234027,10234008
+MITSUBISHI;C106F;Steering angle sensor module;;;-;medium;steering;;single;10234027,10234008
+MITSUBISHI;C1070;Lateral acceleration sensor;;;-;medium;brakes;;single;10234027,10234008
+MITSUBISHI;C1072;Yaw rate sensor;;;-;medium;brakes;;single;10234027,10234008
+MITSUBISHI;C1073;Brake vacuum sensor;;;-;medium;brakes;;single;10234027
+MITSUBISHI;C1076;Configuration of the brake control unit;;not completed;-;medium;brakes;;single;10234027,10234008
+MITSUBISHI;C1077;Transmission control module;;;-;medium;brakes;;single;10234027,10234008
+MITSUBISHI;C1078;Configuration of the brake control unit;;not completed;-;medium;brakes;;single;10234027,10234008
+MITSUBISHI;C1079;Configuration of the brake control unit;;not completed;-;medium;brakes;;single;10234027
+MITSUBISHI;C107A;Configuration of the brake control unit;;not completed;-;medium;brakes;;single;10234027,10234008
+MITSUBISHI;C107B;Stability control function;;;-;medium;brakes;;single;10234027,10234008
+MITSUBISHI;C107C;Configuration of the brake control unit;;not completed;-;medium;brakes;;single;10234027,10234008
+MITSUBISHI;C1082;Transmission control module;;Lost communication;:;medium;network;lost_comm;single;10234027
+MITSUBISHI;C1086;Body control module;;Lost communication;:;medium;network;lost_comm;single;10234027
+MITSUBISHI;C10AA;ABS pump motor;;;-;medium;brakes;abs_unit;single;10234027,10234008
+MITSUBISHI;C10AC;Sensor calibration in the brake control unit;;not completed;-;medium;brakes;;single;10234027,10234008
+MITSUBISHI;C10AF;Brake pressure sensor;;;-;medium;brakes;;single;10234027,10234008
+MITSUBISHI;C10B0;Right parking brake actuator;;;-;medium;brakes;;single;10234027,10234008
+MITSUBISHI;C10B1;Left parking brake actuator;;;-;medium;brakes;;single;10234027,10234008
+MITSUBISHI;C10B2;Electric parking brake switch;;;-;medium;brakes;;single;10234027
+MITSUBISHI;C10B3;Electric parking brake control unit;;;-;medium;brakes;;single;10234027,10234008
+MITSUBISHI;C10B4;Parking brake actuator;;over temperature;-;medium;brakes;;single;10234027,10234008
+MITSUBISHI;C10B5;Assembly check of the electric parking brake;;;-;medium;brakes;;single;10234027,10234008
+MITSUBISHI;C10B6;Electric parking brake;;;-;medium;brakes;;single;10234027,10234008
+MITSUBISHI;C10B7;Power supply of the electric parking brake;;;-;medium;brakes;;single;10234027,10234008
+MITSUBISHI;C10B8;Electric parking brake;;;-;medium;brakes;;single;10234027,10234008
+MITSUBISHI;C10B9;Electric parking brake;;;-;medium;brakes;;single;10234027,10234008
+MITSUBISHI;U2112;%1 control unit (the maker's abbreviation);EBA;Lost communication;:;low;network;lost_comm;single;11010053
+MITSUBISHI;U2117;Telematic control module;;Lost communication;:;low;network;lost_comm;single;11010053
+MITSUBISHI;U2140;Engine control module;;Lost communication;:;medium;network;lost_comm;confirmed;10234027,11010053
+MITSUBISHI;U2141;Transmission control module;;Lost communication;:;low;network;lost_comm;single;11010053
+MITSUBISHI;U2143;Hybrid/EV powertrain control module;;Lost communication;:;low;network;lost_comm;single;11010053
+MITSUBISHI;U2148;Brake system control module;;Lost communication;:;low;network;lost_comm;single;11010053
+MITSUBISHI;U214F;Body control module;;Lost communication;:;low;network;lost_comm;confirmed;10234027,11010053
+MITSUBISHI;U2152;Driver assistance control module;;Lost communication;:;low;network;lost_comm;confirmed;10234027,11010053
+MITSUBISHI;U2154;%1 control unit (the maker's abbreviation);MIU;Lost communication;:;low;network;lost_comm;single;11010053
+MITSUBISHI;U2156;Steering angle sensor module;;Lost communication;:;low;network;lost_comm;single;10234027
+MITSUBISHI;U2159;Power steering control unit;;Lost communication;:;low;network;lost_comm;single;11010053
+MITSUBISHI;U215F;Distance sensor (laser or radar);;Lost communication;:;low;network;lost_comm;single;11010053
+MITSUBISHI;U2165;Parking sensor control unit;;Lost communication;:;low;network;lost_comm;single;11010053
+MITSUBISHI;U216E;Side radar sensor;;Lost communication;:;low;network;lost_comm;single;11010053
+MITSUBISHI;U2175;Surround view system;;Lost communication;:;low;network;lost_comm;single;11010053
+MITSUBISHI;U2176;CCM control unit or steering angle sensor;;Lost communication;:;low;network;lost_comm;single;11010053
+MITSUBISHI;U2240;Engine control module;;Lost communication;:;medium;network;lost_comm;single;10234027
+MITSUBISHI;U2241;Transmission control module;;Lost communication;:;medium;network;lost_comm;single;10234027
+MITSUBISHI;U224A;All wheel drive control module;;Lost communication;:;low;network;lost_comm;single;10234027
+MITSUBISHI;U224E;Instrument panel control module;;Lost communication;:;low;network;lost_comm;single;10234027
+MITSUBISHI;U2252;Driver assistance control module;;Lost communication;:;low;network;lost_comm;single;10234027
+MITSUBISHI;U225B;Power distribution module (IPDM);;Lost communication;:;low;network;lost_comm;single;10234027
+MITSUBISHI;U2275;Surround view system;;Lost communication;:;low;network;lost_comm;single;10234027
+MITSUBISHI;U2276;%1 control unit (the maker's abbreviation);CCM;Lost communication;:;low;network;lost_comm;single;10234027
+MITSUBISHI;B1106;Input voltage of the electric A/C compressor;;too low;-;medium;climate;ac;single;10158413
+MITSUBISHI;B1130;Keyless system, ignition supply;;;-;low;body;;single;10161376
+MITSUBISHI;B1131;Keyless system, starter enable circuit;;fault;-;low;body;;single;10161376
+MITSUBISHI;B1132;Keyless system, starter circuit;;fault;-;low;body;;single;10161376
+MITSUBISHI;B1133;Keyless system, IG1 circuit;;fault;-;low;body;;single;10161376
+MITSUBISHI;B1134;Keyless system, supply of the control unit;;;-;low;body;;single;10161376
+MITSUBISHI;B1135;Keyless system, start button;;;-;low;body;;single;10161376
+MITSUBISHI;B1136;Stop lamp switch;;;-;low;body;;confirmed;10161376,10191960
+MITSUBISHI;B1138;Keyless system, speed data;;fault;-;low;body;;single;10161376
+MITSUBISHI;B1139;Keyless system, authentication;;time-out;-;medium;security;immobilizer;single;10191960
+MITSUBISHI;B1156;Keyless system, supply voltage;;too low;-;low;body;;single;10161376
+MITSUBISHI;B1157;Keyless system, memory;;fault;-;low;body;;single;10161376
+MITSUBISHI;B1158;Keyless system, control unit;;internal fault;-;low;body;;single;10161376
+MITSUBISHI;B1160;Keyless system, key code;;not programmed;-;low;body;;single;10161376
+MITSUBISHI;B1161;Keyless system, vehicle identification number;;does not match;-;low;body;;single;10161376
+MITSUBISHI;B1163;Keyless system, coding;;does not match;-;low;body;;single;10161376
+MITSUBISHI;B1166;Keyless system in special mode;;;-;low;body;;single;10161376
+MITSUBISHI;B1168;Keyless system, ACC circuit;;fault;-;low;body;;single;10161376
+MITSUBISHI;B1169;Keyless system, IG2 circuit;;fault;-;low;body;;single;10161376
+MITSUBISHI;B1400;Driver airbag stage %1 circuit;1;shorted;-;high;airbag;airbag;single;10154717,10109104
+MITSUBISHI;B1401;Driver airbag stage %1 circuit;1;open;-;high;airbag;airbag;single;10154717,10109104
+MITSUBISHI;B1402;Driver airbag stage %1 circuit;1;short to ground;-;high;airbag;airbag;single;10154717,10109104
+MITSUBISHI;B1403;Driver airbag stage %1 circuit;1;short to battery;-;high;airbag;airbag;single;10154717,10109104
+MITSUBISHI;B1406;Right front crash sensor;;fault;-;high;airbag;airbag;single;10154717
+MITSUBISHI;B1407;Right front crash sensor;;voltage fault;-;high;airbag;airbag;single;10154717,10109104
+MITSUBISHI;B1408;Right front crash sensor;;communication fault;-;high;airbag;airbag;single;10154717,10109104
+MITSUBISHI;B1409;Right front crash sensor;;no communication;-;high;airbag;airbag;single;10154717,10109104
+MITSUBISHI;B1410;Passenger airbag stage %1 circuit;1;shorted;-;high;airbag;airbag;single;10154717,10109104
+MITSUBISHI;B1411;Passenger airbag stage %1 circuit;1;open;-;high;airbag;airbag;single;10154717,10109104
+MITSUBISHI;B1412;Passenger airbag stage %1 circuit;1;short to ground;-;high;airbag;airbag;single;10154717,10109104
+MITSUBISHI;B1413;Passenger airbag stage %1 circuit;1;short to battery;-;high;airbag;airbag;single;10154717,10109104
+MITSUBISHI;B1416;Left front crash sensor;;fault;-;high;airbag;airbag;single;10154717
+MITSUBISHI;B1417;Left front crash sensor;;voltage fault;-;high;airbag;airbag;single;10154717,10109104
+MITSUBISHI;B1418;Left front crash sensor;;communication fault;-;high;airbag;airbag;single;10154717,10109104
+MITSUBISHI;B1419;Left front crash sensor;;no communication;-;high;airbag;airbag;single;10154717,10109104
+MITSUBISHI;B1420;Right side airbag circuit;;shorted;-;high;airbag;airbag;single;10154717,10109104
+MITSUBISHI;B1421;Right side airbag circuit;;open;-;high;airbag;airbag;single;10154717,10109104
+MITSUBISHI;B1422;Right side airbag circuit;;short to ground;-;high;airbag;airbag;single;10154717,10109104
+MITSUBISHI;B1423;Right side airbag circuit;;short to battery;-;high;airbag;airbag;single;10154717,10109104
+MITSUBISHI;B1426;Right side crash sensor;;fault;-;high;airbag;airbag;single;10154717
+MITSUBISHI;B1427;Right side crash sensor;;voltage fault;-;high;airbag;airbag;single;10154717,10109104
+MITSUBISHI;B1428;Right side crash sensor;;communication fault;-;high;airbag;airbag;single;10154717,10109104
+MITSUBISHI;B1429;Right side crash sensor;;no communication;-;high;airbag;airbag;single;10154717,10109104
+MITSUBISHI;B1430;Left side airbag circuit;;shorted;-;high;airbag;airbag;single;10154717,10109104
+MITSUBISHI;B1431;Left side airbag circuit;;open;-;high;airbag;airbag;single;10154717,10109104
+MITSUBISHI;B1432;Left side airbag circuit;;short to ground;-;high;airbag;airbag;single;10154717,10109104
+MITSUBISHI;B1433;Left side airbag circuit;;short to battery;-;high;airbag;airbag;single;10154717,10109104
+MITSUBISHI;B1436;Left side crash sensor;;fault;-;high;airbag;airbag;single;10154717
+MITSUBISHI;B1437;Left side crash sensor;;voltage fault;-;high;airbag;airbag;single;10154717,10109104
+MITSUBISHI;B1438;Left side crash sensor;;communication fault;-;high;airbag;airbag;single;10154717,10109104
+MITSUBISHI;B1439;Left side crash sensor;;no communication;-;high;airbag;airbag;single;10154717,10109104
+MITSUBISHI;B1440;Right curtain airbag circuit;;shorted;-;high;airbag;airbag;single;10154717,10109104
+MITSUBISHI;B1441;Right curtain airbag circuit;;open;-;high;airbag;airbag;single;10154717,10109104
+MITSUBISHI;B1442;Right curtain airbag circuit;;short to ground;-;high;airbag;airbag;single;10154717,10109104
+MITSUBISHI;B1443;Right curtain airbag circuit;;short to battery;-;high;airbag;airbag;single;10154717,10109104
+MITSUBISHI;B1446;Right rear side crash sensor;;fault;-;high;airbag;airbag;single;10154717
+MITSUBISHI;B1447;Right rear side crash sensor;;voltage fault;-;high;airbag;airbag;single;10154717
+MITSUBISHI;B1448;Right rear side crash sensor;;communication fault;-;high;airbag;airbag;single;10154717
+MITSUBISHI;B1449;Right rear side crash sensor;;no communication;-;high;airbag;airbag;single;10154717
+MITSUBISHI;B1450;Left curtain airbag circuit;;shorted;-;high;airbag;airbag;single;10154717,10109104
+MITSUBISHI;B1451;Left curtain airbag circuit;;open;-;high;airbag;airbag;single;10154717,10109104
+MITSUBISHI;B1452;Left curtain airbag circuit;;short to ground;-;high;airbag;airbag;single;10154717,10109104
+MITSUBISHI;B1453;Left curtain airbag circuit;;short to battery;-;high;airbag;airbag;single;10154717,10109104
+MITSUBISHI;B1456;Left rear side crash sensor;;fault;-;high;airbag;airbag;single;10154717
+MITSUBISHI;B1458;Left rear side crash sensor;;communication fault;-;high;airbag;airbag;single;10154717
+MITSUBISHI;B1459;Left rear side crash sensor;;no communication;-;high;airbag;airbag;single;10154717
+MITSUBISHI;B1466;Acceleration sensor in the airbag control unit;;fault;-;high;airbag;airbag;single;10154717,10109104
+MITSUBISHI;B1476;Airbag supply through fuse %1;15;open;-;high;airbag;airbag;single;10154717,10109104
+MITSUBISHI;B1477;Airbag supply through fuse %1;21;open;-;high;airbag;airbag;single;10154717
+MITSUBISHI;B1480;Driver airbag stage %1 circuit;2;shorted;-;high;airbag;airbag;single;10154717,10109104
+MITSUBISHI;B1481;Driver airbag stage %1 circuit;2;open;-;high;airbag;airbag;single;10154717,10109104
+MITSUBISHI;B1482;Driver airbag stage %1 circuit;2;short to ground;-;high;airbag;airbag;single;10154717,10109104
+MITSUBISHI;B1483;Driver airbag stage %1 circuit;2;short to battery;-;high;airbag;airbag;single;10154717
+MITSUBISHI;B1488;Passenger airbag off indicator lamp;;shorted;-;medium;airbag;airbag;single;10154717
+MITSUBISHI;B1489;Passenger airbag off indicator lamp;;open;-;medium;airbag;airbag;single;10154717
+MITSUBISHI;B1490;Passenger airbag stage %1 circuit;2;shorted;-;high;airbag;airbag;single;10154717
+MITSUBISHI;B1491;Passenger airbag stage %1 circuit;2;open;-;high;airbag;airbag;single;10154717
+MITSUBISHI;B1492;Passenger airbag stage %1 circuit;2;short to ground;-;high;airbag;airbag;single;10154717
+MITSUBISHI;B1493;Passenger airbag stage %1 circuit;2;short to battery;-;high;airbag;airbag;single;10154717
+MITSUBISHI;B1496;Memory of the airbag control unit;;fault;-;high;airbag;airbag;single;10154717,10154707
+MITSUBISHI;B1499;Airbag control unit has recorded a deployment;;;-;high;airbag;airbag;single;10154717,10123338
+MITSUBISHI;B1506;Seat position sensor;;open;-;medium;airbag;airbag;single;10154717,10123338
+MITSUBISHI;B1507;Seat position sensor;;short to ground;-;medium;airbag;airbag;single;10154717,10123338
+MITSUBISHI;B1508;Seat position sensor;;short to battery;-;medium;airbag;airbag;single;10154717,10123338
+MITSUBISHI;B1509;Airbag control unit installed incorrectly;;;-;medium;airbag;airbag;single;10154717,10123338
+MITSUBISHI;B1519;Connector lock of the airbag control unit;;fault;-;medium;airbag;airbag;single;10154717,10123338
+MITSUBISHI;B1520;Driver seat belt buckle switch;;fault;-;high;airbag;airbag;single;10154717,10123338
+MITSUBISHI;B1529;Driver seat belt buckle switch;;short to battery;-;high;airbag;airbag;single;10154717,10123338
+MITSUBISHI;B1530;Passenger seat belt buckle switch;;fault;-;high;airbag;airbag;single;10154717,10123338
+MITSUBISHI;B1537;Passenger seat belt buckle switch;;open;-;high;airbag;airbag;single;10154717,10123338
+MITSUBISHI;B1538;Passenger seat belt buckle switch;;shorted;-;high;airbag;airbag;single;10154717,10123338
+MITSUBISHI;B1539;Passenger seat belt buckle switch;;short to battery;-;high;airbag;airbag;single;10154717,10123338
+MITSUBISHI;B1603;Driver seat belt pretensioner circuit;;shorted;-;high;airbag;airbag;single;10154717,10123338
+MITSUBISHI;B1604;Driver seat belt pretensioner circuit;;open;-;high;airbag;airbag;single;10154717,10123338
+MITSUBISHI;B1605;Driver seat belt pretensioner circuit;;short to ground;-;high;airbag;airbag;single;10154717,10123338
+MITSUBISHI;B1606;Driver seat belt pretensioner circuit;;short to battery;-;high;airbag;airbag;single;10154717,10123338,10154707
+MITSUBISHI;B1609;Passenger seat belt pretensioner circuit;;shorted;-;high;airbag;airbag;single;10154717,10123338
+MITSUBISHI;B1610;Passenger seat belt pretensioner circuit;;open;-;high;airbag;airbag;single;10154717
+MITSUBISHI;B1611;Passenger seat belt pretensioner circuit;;short to ground;-;high;airbag;airbag;single;10154717,10123338
+MITSUBISHI;B1612;Passenger seat belt pretensioner circuit;;short to battery;-;high;airbag;airbag;single;10154717,10123338
+MITSUBISHI;B1618;Safing sensor in the airbag control unit;;fault;-;high;airbag;airbag;single;10154717
+MITSUBISHI;B1632;Driver knee airbag squib circuit;;open;-;high;airbag;airbag;single;10154717,10123338
+MITSUBISHI;B1633;Driver knee airbag squib circuit;;short to ground;-;high;airbag;airbag;single;10154717,10123338,10154707
+MITSUBISHI;B1634;Driver knee airbag squib circuit;;short to battery;-;high;airbag;airbag;single;10154717,10123338
+MITSUBISHI;B1646;Coding of the airbag control unit;;does not match;-;medium;airbag;airbag;single;10154717,10154707
+MITSUBISHI;B1697;Emergency call through the airbag control unit;;;-;medium;airbag;airbag;single;10154717
+MITSUBISHI;B1699;Airbag control unit, joint deployment;;;-;high;airbag;airbag;single;10154717,10154707
+MITSUBISHI;B16A0;Right tail light circuit;;open;-;low;body;;single;10158957
+MITSUBISHI;B16A7;Right tail light circuit;;shorted;-;low;body;;single;10158957
+MITSUBISHI;B16A8;Left tail light circuit;;shorted;-;low;body;;single;10158957
+MITSUBISHI;B1731;Keyless system, authentication by the engine control unit;;time-out;-;low;body;;single;10161376
+MITSUBISHI;B1A08;Keyless key %1;1;fault;-;low;body;;single;10217128,10161376
+MITSUBISHI;B1A09;Keyless key %1;2;fault;-;low;body;;single;10217128,10161376
+MITSUBISHI;B1A0A;Keyless key %1;3;fault;-;low;body;;single;10217128,10161376
+MITSUBISHI;B1A0B;Keyless key %1;4;fault;-;low;body;;single;10217128,10161376
+MITSUBISHI;B1A10;Battery of keyless key %1;1;low;-;low;body;;single;10161376
+MITSUBISHI;B1A11;Battery of keyless key %1;2;low;-;low;body;;single;10161376
+MITSUBISHI;B1A12;Battery of keyless key %1;3;low;-;low;body;;single;10161376
+MITSUBISHI;B1A13;Battery of keyless key %1;4;low;-;low;body;;single;10161376
+MITSUBISHI;B1A24;Transponder ID;;not registered;-;low;body;;single;10161376
+MITSUBISHI;B1A25;Transponder ID;;does not match;-;low;body;;single;10161376
+MITSUBISHI;B1A28;Keyless system, authentication by the engine control unit;;fault;-;low;body;;single;10161376
+MITSUBISHI;B1C27;Left side airbag output stage, ground side;;shorted;-;high;airbag;airbag;single;10175780
+MITSUBISHI;B1C28;Left side airbag output stage, supply side;;shorted;-;high;airbag;airbag;single;10175780
+MITSUBISHI;B1C29;Left side airbag circuit;;open;-;high;airbag;airbag;single;10175780
+MITSUBISHI;B1C2A;Left side airbag circuit;;shorted;-;high;airbag;airbag;single;10175780
+MITSUBISHI;B1C2B;Right side airbag output stage, ground side;;shorted;-;high;airbag;airbag;single;10175780
+MITSUBISHI;B1C2C;Right side airbag output stage, supply side;;shorted;-;high;airbag;airbag;single;10175780
+MITSUBISHI;B1C2D;Right side airbag circuit;;open;-;high;airbag;airbag;single;10175780
+MITSUBISHI;B1C2E;Right side airbag circuit;;shorted;-;high;airbag;airbag;single;10175780
+MITSUBISHI;B2352;Keyless system, antenna;;fault;-;low;body;;single;10161376
+MITSUBISHI;B2400;Registration of the keyless keys;;fault;-;low;body;;single;10161376
+MITSUBISHI;B2401;ID of the keyless key;;not registered;-;low;body;;single;10161376
+MITSUBISHI;B240A;Outer key antenna, driver side;;open;-;low;body;;single;10161376
+MITSUBISHI;B240B;Outer key antenna, passenger side;;open;-;low;body;;single;10161376
+MITSUBISHI;B240C;Outer key antenna, tailgate;;open;-;low;body;;single;10161376
+MITSUBISHI;B240D;Front interior key antenna;;open;-;low;body;;single;10161376
+MITSUBISHI;B240E;Rear interior key antenna;;open;-;low;body;;single;10161376
+MITSUBISHI;B2417;Start button system, authentication;;fault;-;medium;security;immobilizer;single;10191960
+MITSUBISHI;C100A;Left front wheel speed sensor;;circuit;-;medium;brakes;wheel_speed;single;10231414
+MITSUBISHI;C1011;Left front wheel speed sensor;;signal fault;-;medium;brakes;wheel_speed;single;10231414
+MITSUBISHI;C1015;Right front wheel speed sensor;;circuit;-;medium;brakes;wheel_speed;single;10231414
+MITSUBISHI;C101C;Right front wheel speed sensor;;signal fault;-;medium;brakes;wheel_speed;single;10231414
+MITSUBISHI;C1020;Left rear wheel speed sensor;;circuit;-;medium;brakes;wheel_speed;single;10231414
+MITSUBISHI;C1027;Left rear wheel speed sensor;;signal fault;-;medium;brakes;wheel_speed;single;10231414
+MITSUBISHI;C102B;Right rear wheel speed sensor;;circuit;-;medium;brakes;wheel_speed;single;10231414
+MITSUBISHI;C1032;Right rear wheel speed sensor;;signal fault;-;medium;brakes;wheel_speed;single;10231414
+MITSUBISHI;U1102;Anti-lock brake system (ABS) control module;;Lost communication;:;low;network;lost_comm;single;10154717,10154707
+MITSUBISHI;U1104;Steering angle sensor module;;Lost communication;:;low;network;lost_comm;single;10154717,10154707
+MITSUBISHI;U1108;Instrument panel control module;;Lost communication;:;low;network;lost_comm;single;10154717,10154707
+MITSUBISHI;U1109;ETACS body control unit;;Lost communication;:;low;network;lost_comm;single;10154717,10154707
+MITSUBISHI;U1190;Fault detection signal;;no signal;-;low;network;;single;10154717,10154707
+MITSUBISHI;U1195;Coding of the airbag control unit;;not completed;-;medium;airbag;airbag;single;10154717,10154707
+MITSUBISHI;U1199;Stored vehicle identification number;;not programmed;-;medium;airbag;airbag;single;10154717,10154707
+MITSUBISHI;U119A;Stored vehicle identification number;;does not match;-;medium;airbag;airbag;single;10154717
+MITSUBISHI;B102A;Right front seat belt pretensioner;;;-;high;airbag;airbag;single;11010053
+MITSUBISHI;B1036;Ignition voltage;;;-;medium;airbag;airbag;single;11010053
+MITSUBISHI;B1040;Vehicle speed;;;-;low;airbag;airbag;single;11010053
+MITSUBISHI;B1041;Vehicle speed signal;;;-;low;airbag;airbag;single;11010053
+MITSUBISHI;B107B;Setting of the airbag control unit;;;-;medium;airbag;airbag;single;11010053
+MITSUBISHI;B12B5;Frontal collision detected;;;-;high;airbag;airbag;single;11010053
+MITSUBISHI;B12B6;Side collision detected;;;-;high;airbag;airbag;single;11010053
+MITSUBISHI;B12B7;Rollover detected;;;-;high;airbag;airbag;single;11010053
+MITSUBISHI;B12B9;Rear collision detected;;;-;high;airbag;airbag;single;11010053
+MITSUBISHI;B12BA;Airbags deployed for disposal;;;-;high;airbag;airbag;single;11010053
+MITSUBISHI;B1500;Crash sensor in the door;;;-;medium;airbag;airbag;single;11010053
+MITSUBISHI;P1A40;Hybrid/EV battery pack current sensor;;too high;-;high;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A41;Hybrid/EV battery pack current sensor;;too low;-;high;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A42;Supply of the high voltage battery current sensor;;fault;-;high;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A43;Measuring circuit of the high voltage battery current sensor;;fault;-;high;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A44;High voltage battery isolation fault;;;-;high;hybrid;hv_isolation;single;10158408
+MITSUBISHI;P1A46;Isolation monitoring of the high voltage battery;;fault;-;high;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A48;Hybrid/EV battery pack cooling fan;;control circuit;-;medium;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A4B;Hybrid/EV battery cell voltage;;fault;-;high;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A52;Cell voltage in battery module %1;1;too low;-;high;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A53;Cell voltage in battery module %1;2;too low;-;high;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A54;Cell voltage in battery module %1;3;too low;-;high;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A55;Cell voltage in battery module %1;4;too low;-;high;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A56;Cell voltage in battery module %1;5;too low;-;high;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A57;Cell voltage in battery module %1;6;too low;-;high;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A58;Cell voltage in battery module %1;7;too low;-;high;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A59;Cell voltage in battery module %1;8;too low;-;high;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A5A;Cell voltage in battery module %1;9;too low;-;high;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A5B;Cell voltage in battery module %1;10;too low;-;high;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A5C;Cell voltage in battery module %1;11;too low;-;high;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A5D;Cell voltage in battery module %1;12;too low;-;high;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A5E;Cell voltage in battery module %1;1;too high;-;high;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A5F;Cell voltage in battery module %1;2;too high;-;high;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A60;Cell voltage in battery module %1;3;too high;-;high;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A61;Cell voltage in battery module %1;4;too high;-;high;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A62;Cell voltage in battery module %1;5;too high;-;high;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A63;Cell voltage in battery module %1;6;too high;-;high;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A64;Cell voltage in battery module %1;7;too high;-;high;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A65;Cell voltage in battery module %1;8;too high;-;high;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A66;Cell voltage in battery module %1;9;too high;-;high;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A67;Cell voltage in battery module %1;10;too high;-;high;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A68;Cell voltage in battery module %1;11;too high;-;high;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A69;Cell voltage in battery module %1;12;too high;-;high;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A6A;Temperature sensor in battery module %1;1;too high;-;medium;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A6B;Temperature sensor in battery module %1;2;too high;-;medium;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A6C;Temperature sensor in battery module %1;3;too high;-;medium;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A6D;Temperature sensor in battery module %1;4;too high;-;medium;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A6E;Temperature sensor in battery module %1;5;too high;-;medium;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A6F;Temperature sensor in battery module %1;6;too high;-;medium;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A70;Temperature sensor in battery module %1;7;too high;-;medium;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A71;Temperature sensor in battery module %1;8;too high;-;medium;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A72;Temperature sensor in battery module %1;9;too high;-;medium;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A73;Temperature sensor in battery module %1;10;too high;-;medium;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A74;Temperature sensor in battery module %1;11;too high;-;medium;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A75;Temperature sensor in battery module %1;12;too high;-;medium;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A76;Cell voltage measurement in battery module %1;1;fault;-;medium;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A77;Cell voltage measurement in battery module %1;2;fault;-;medium;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A78;Cell voltage measurement in battery module %1;3;fault;-;medium;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A79;Cell voltage measurement in battery module %1;4;fault;-;medium;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A7A;Cell voltage measurement in battery module %1;5;fault;-;medium;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A7B;Cell voltage measurement in battery module %1;6;fault;-;medium;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A7C;Cell voltage measurement in battery module %1;7;fault;-;medium;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A7D;Cell voltage measurement in battery module %1;8;fault;-;medium;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A7E;Cell voltage measurement in battery module %1;9;fault;-;medium;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A7F;Cell voltage measurement in battery module %1;10;fault;-;medium;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A80;Cell voltage measurement in battery module %1;11;fault;-;medium;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A81;Cell voltage measurement in battery module %1;12;fault;-;medium;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A82;Temperature sensor in battery module %1;1;fault;-;medium;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A83;Temperature sensor in battery module %1;2;fault;-;medium;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A84;Temperature sensor in battery module %1;3;fault;-;medium;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A85;Temperature sensor in battery module %1;4;fault;-;medium;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A86;Temperature sensor in battery module %1;5;fault;-;medium;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A87;Temperature sensor in battery module %1;6;fault;-;medium;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A88;Temperature sensor in battery module %1;7;fault;-;medium;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A89;Temperature sensor in battery module %1;8;fault;-;medium;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A8A;Temperature sensor in battery module %1;9;fault;-;medium;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A8B;Temperature sensor in battery module %1;10;fault;-;medium;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A8C;Temperature sensor in battery module %1;11;fault;-;medium;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A8D;Temperature sensor in battery module %1;12;fault;-;medium;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A8E;Cell balancing in battery module %1;1;fault;-;medium;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A8F;Cell balancing in battery module %1;2;fault;-;medium;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A90;Cell balancing in battery module %1;3;fault;-;medium;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A91;Cell balancing in battery module %1;4;fault;-;medium;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A92;Cell balancing in battery module %1;5;fault;-;medium;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A93;Cell balancing in battery module %1;6;fault;-;medium;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A94;Cell balancing in battery module %1;7;fault;-;medium;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A95;Cell balancing in battery module %1;8;fault;-;medium;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A96;Cell balancing in battery module %1;9;fault;-;medium;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A97;Cell balancing in battery module %1;10;fault;-;medium;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A98;Cell balancing in battery module %1;11;fault;-;medium;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A99;Cell balancing in battery module %1;12;fault;-;medium;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A9A;Automatic numbering of the battery modules;;fault;-;medium;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A9B;Number of battery module %1 changed;1;;-;low;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A9C;Number of battery module %1 changed;2;;-;low;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A9D;Number of battery module %1 changed;3;;-;low;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A9E;Number of battery module %1 changed;4;;-;low;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1A9F;Number of battery module %1 changed;5;;-;low;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1AA0;Number of battery module %1 changed;6;;-;low;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1AA1;Number of battery module %1 changed;7;;-;low;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1AA2;Number of battery module %1 changed;8;;-;low;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1AA3;Number of battery module %1 changed;9;;-;low;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1AA4;Number of battery module %1 changed;10;;-;low;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1AA5;Number of battery module %1 changed;11;;-;low;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1AA6;Number of battery module %1 changed;12;;-;low;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1AA8;Internal CAN bus of the high voltage battery;;time-out;-;medium;network;can_bus;single;10158408
+MITSUBISHI;P1AA9;Number of battery cells;;does not match;-;medium;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1AAB;Number of battery cells;;fault;-;medium;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1AB5;Temperature sensor in battery module %1;1;too low;-;medium;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1AB6;Temperature sensor in battery module %1;2;too low;-;medium;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1AB7;Temperature sensor in battery module %1;3;too low;-;medium;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1AB8;Temperature sensor in battery module %1;4;too low;-;medium;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1AB9;Temperature sensor in battery module %1;5;too low;-;medium;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1ABA;Temperature sensor in battery module %1;6;too low;-;medium;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1ABB;Temperature sensor in battery module %1;7;too low;-;medium;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1ABC;Temperature sensor in battery module %1;8;too low;-;medium;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1ABD;Temperature sensor in battery module %1;9;too low;-;medium;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1ABE;Temperature sensor in battery module %1;10;too low;-;medium;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1ABF;Temperature sensor in battery module %1;11;too low;-;medium;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1AC0;Temperature sensor in battery module %1;12;too low;-;medium;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1AC1;Hybrid/EV battery pack cooling fan;;fault;-;medium;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1AC2;Hybrid/EV battery pack cooling fan;;short to battery;-;medium;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1AC3;Hybrid/EV battery pack cooling fan;;not running;-;medium;hybrid;hybrid_battery;single;10158408
+MITSUBISHI;P1AFA;DC quick charging, charger ready;;time-out;-;low;hybrid;hybrid_system;single;10158408
+MITSUBISHI;P1AFB;DC quick charging, charging time exceeded;;;-;low;hybrid;hybrid_system;single;10158408
+MITSUBISHI;P1AFC;DC quick charging, charging current;;fault;-;medium;hybrid;hybrid_system;single;10158408
+MITSUBISHI;P1AFD;DC quick charging, charging voltage;;fault;-;medium;hybrid;hybrid_system;single;10158408
+MITSUBISHI;P1AFE;DC quick charger;;fault;-;low;hybrid;hybrid_system;single;10158408
+MITSUBISHI;P1AFF;Hybrid/EV battery DC charging port lock;;fault;-;low;hybrid;hybrid_system;single;10158408
+MITSUBISHI;P1B00;DC quick charging, charger and battery do not match;;;-;low;hybrid;hybrid_system;single;10158408
+MITSUBISHI;P1B01;DC quick charging, fault in the car;;;-;low;hybrid;hybrid_system;single;10158408
+MITSUBISHI;P1B04;Highest cell voltage while charging;;fault;-;high;hybrid;hybrid_system;single;10158408
+MITSUBISHI;P1B05;Lowest cell voltage while charging;;fault;-;high;hybrid;hybrid_system;single;10158408
+MITSUBISHI;P1B06;Highest cell temperature while charging;;fault;-;high;hybrid;hybrid_system;single;10158408
+MITSUBISHI;P1B07;High voltage battery total voltage while charging;;fault;-;high;hybrid;hybrid_system;single;10158408
+MITSUBISHI;P1B0C;Charging current of the on-board charger;;overcurrent;-;medium;hybrid;hybrid_system;single;10158408
+MITSUBISHI;P1B0D;DC quick charging, charging current;;overcurrent;-;medium;hybrid;hybrid_system;single;10158408
+MITSUBISHI;P1B21;On-board charger output current;;fault;-;medium;hybrid;hybrid_system;single;10158408
+MITSUBISHI;P1C00;DC/DC converter input voltage;;fault;-;medium;hybrid;hybrid_system;single;10175779
+MITSUBISHI;P1C02;DC/DC converter output voltage;;fault;-;medium;hybrid;hybrid_system;single;10175779
+MITSUBISHI;P1C04;DC/DC converter output voltage;;too low;-;medium;hybrid;hybrid_system;single;10175779
+MITSUBISHI;P1C06;DC/DC converter ignition signal;;fault;-;medium;hybrid;hybrid_system;single;10175779
+MITSUBISHI;P1C08;DC/DC converter, rectifier temperature;;fault;-;medium;hybrid;hybrid_system;single;10175779
+MITSUBISHI;P1C09;DC/DC converter, internal temperature;;fault;-;medium;hybrid;hybrid_system;single;10175779
+MITSUBISHI;P1C13;DC/DC converter, A/D converter;;fault;-;medium;hybrid;hybrid_system;single;10175779
+MITSUBISHI;P1C19;DC/DC converter, temperature;;too low;-;low;hybrid;hybrid_system;single;10175779
+MITSUBISHI;P1C21;DC/DC converter, second input voltage;;fault;-;medium;hybrid;hybrid_system;single;10175779
+MITSUBISHI;P1C22;DC/DC converter, second output voltage;;fault;-;medium;hybrid;hybrid_system;single;10175779
+MITSUBISHI;P1C23;DC/DC converter, measured battery voltage;;fault;-;medium;hybrid;hybrid_system;single;10175779
+MITSUBISHI;P1D00;On-board charger AC input voltage;;too low;-;medium;hybrid;hybrid_system;single;10175779
+MITSUBISHI;P1D01;On-board charger AC input voltage;;too high;-;medium;hybrid;hybrid_system;single;10175779
+MITSUBISHI;P1D02;On-board charger AC input voltage;;overvoltage;-;medium;hybrid;hybrid_system;single;10175779
+MITSUBISHI;P1D03;On-board charger AC input current;;too high;-;medium;hybrid;hybrid_system;single;10175779
+MITSUBISHI;P1D06;On-board charger output voltage;;too high;-;medium;hybrid;hybrid_system;single;10175779
+MITSUBISHI;P1D07;On-board charger output voltage;;overvoltage;-;medium;hybrid;hybrid_system;single;10175779
+MITSUBISHI;P1D08;On-board charger, connection to the battery;;fault;-;medium;hybrid;hybrid_system;single;10175779
+MITSUBISHI;P1D09;On-board charger output current;;too high;-;medium;hybrid;hybrid_system;single;10175779
+MITSUBISHI;P1D10;On-board charger output current control;;fault;-;medium;hybrid;hybrid_system;single;10175779
+MITSUBISHI;P1D11;On-board charger output current;;overcurrent;-;medium;hybrid;hybrid_system;single;10175779
+MITSUBISHI;P1D13;On-board charger, supply of the control electronics;;fault;-;medium;hybrid;hybrid_system;single;10175779
+MITSUBISHI;P1D14;On-board charger, voltage request;;fault;-;medium;hybrid;hybrid_system;single;10175779
+MITSUBISHI;P1D15;On-board charger, current request;;fault;-;medium;hybrid;hybrid_system;single;10175779
+MITSUBISHI;P1D16;Pilot signal of the charging station does not allow charging;;;-;low;hybrid;hybrid_system;single;10175779
+MITSUBISHI;P1D23;On-board charger, precharging of the power circuit;;fault;-;medium;hybrid;hybrid_system;single;10175779
+MITSUBISHI;P1D25;On-board charger, inverter output current;;fault;-;medium;hybrid;hybrid_system;single;10175779
+MITSUBISHI;P1D26;On-board charger, internal temperature;;fault;-;medium;hybrid;hybrid_system;single;10175779
+MITSUBISHI;P1D27;On-board charger, temperature of the power factor correction;;fault;-;medium;hybrid;hybrid_system;single;10175779
+MITSUBISHI;P1D31;On-board charger, program and working memory;;fault;-;medium;hybrid;hybrid_system;single;10175779
+MITSUBISHI;P1D32;On-board charger, permanent memory;;fault;-;medium;hybrid;hybrid_system;single;10175779
+MITSUBISHI;P1D33;On-board charger, A/D converter;;fault;-;medium;hybrid;hybrid_system;single;10175779
+MITSUBISHI;P1D34;On-board charger, input current sensor;;fault;-;medium;hybrid;hybrid_system;single;10175779
+MITSUBISHI;P1D35;On-board charger, output current sensor;;fault;-;medium;hybrid;hybrid_system;single;10175779
+MITSUBISHI;P1D40;On-board charger, temperature of the rectifier coil;;fault;-;medium;hybrid;hybrid_system;single;10175779
+MITSUBISHI;P1D41;On-board charger, temperature of the input diode;;fault;-;medium;hybrid;hybrid_system;single;10175779
+MITSUBISHI;P1D42;On-board charger, temperature sensor;;fault;-;medium;hybrid;hybrid_system;single;10175779
+MITSUBISHI;P1D45;On-board charger, fault detection circuit;;fault;-;medium;hybrid;hybrid_system;single;10175779
+MITSUBISHI;U1082;Internal CAN bus of the high voltage battery;;bus switched off;-;medium;network;can_bus;single;10158408
+MITSUBISHI;U11A0;Battery module %1;1;Lost communication;:;medium;network;lost_comm;single;10158408
+MITSUBISHI;U11A1;Battery module %1;2;Lost communication;:;medium;network;lost_comm;single;10158408
+MITSUBISHI;U11A2;Battery module %1;3;Lost communication;:;medium;network;lost_comm;single;10158408
+MITSUBISHI;U11A3;Battery module %1;4;Lost communication;:;medium;network;lost_comm;single;10158408
+MITSUBISHI;U11A4;Battery module %1;5;Lost communication;:;medium;network;lost_comm;single;10158408
+MITSUBISHI;U11A5;Battery module %1;6;Lost communication;:;medium;network;lost_comm;single;10158408
+MITSUBISHI;U11A6;Battery module %1;7;Lost communication;:;medium;network;lost_comm;single;10158408
+MITSUBISHI;U11A7;Battery module %1;8;Lost communication;:;medium;network;lost_comm;single;10158408
+MITSUBISHI;U11A8;Battery module %1;9;Lost communication;:;medium;network;lost_comm;single;10158408
+MITSUBISHI;U11A9;Battery module %1;10;Lost communication;:;medium;network;lost_comm;single;10158408
+MITSUBISHI;U11AA;Battery module %1;11;Lost communication;:;medium;network;lost_comm;single;10158408
+MITSUBISHI;U11AB;Battery module %1;12;Lost communication;:;medium;network;lost_comm;single;10158408
+MITSUBISHI;U1925;Reception of the battery module numbers;;fault;-;medium;network;;single;10158408
+MITSUBISHI;B20A2;LIN communication with the right headlamp;;no signal;-;low;body;;single;10246272
+MITSUBISHI;B20A4;LIN communication with the left headlamp;;no signal;-;low;body;;single;10246272
+MITSUBISHI;B20E2;Right LED headlamp;;fault;-;low;body;;single;10246272
+MITSUBISHI;P1572;Brake pedal switch for the cruise control;;;-;low;brakes;brake_switch;single;10246272
+MITSUBISHI;P1574;Speed signal for the cruise control;;;-;low;brakes;wheel_speed;single;10246272
+MITSUBISHI;P1805;Brake pedal switch;;fault;-;medium;brakes;brake_switch;single;10246272
+MITSUBISHI;P1A22;Speed of the combustion engine or generator in the hybrid system;;too low;-;medium;hybrid;hybrid_system;single;10246272
+MITSUBISHI;P1A23;Speed of the combustion engine or generator in the hybrid system;;too high;-;medium;hybrid;hybrid_system;single;10246272
+MITSUBISHI;P1A25;Hybrid system, crash detection;;;-;high;hybrid;hybrid_system;single;10246272
+MITSUBISHI;P1A29;A/D converter of the plug-in hybrid control unit;;fault;-;medium;engine;ecu_internal;single;10246272
+MITSUBISHI;P1A2A;Permanent memory of the plug-in hybrid control unit;;fault;-;medium;engine;ecu_internal;single;10246272
+MITSUBISHI;P1A2B;Cooling fan control module %1;1;stuck;-;medium;cooling;;single;10246272
+MITSUBISHI;P1A2C;Cooling fan control module %1;2;stuck;-;medium;cooling;;single;10246272
+MITSUBISHI;P1A2D;Clutch solenoid valve;;low;-;medium;hybrid;hybrid_system;single;10246272
+MITSUBISHI;P1A2E;Clutch solenoid valve;;circuit high or open;-;medium;hybrid;hybrid_system;single;10246272
+MITSUBISHI;P1A2F;DC/DC converter;;fault;-;medium;hybrid;hybrid_system;single;10246272
+MITSUBISHI;P1A30;Battery charger coupler lock;;fault;-;low;hybrid;hybrid_system;single;10246272
+MITSUBISHI;P1A31;Cooling fan control module %1;1;fault;-;medium;cooling;;single;10246272
+MITSUBISHI;P1A32;Cooling fan control module %1;2;fault;-;medium;cooling;;single;10246272
+MITSUBISHI;P1A33;12 V relay of the charging and discharging connector;;circuit;-;low;hybrid;hybrid_system;single;10246272
+MITSUBISHI;P1A35;Drive torque calculated for the adaptive cruise control;;implausible signal;-;medium;hybrid;hybrid_system;single;10246272
+MITSUBISHI;P1A36;Combustion engine of the hybrid system;;fault;-;medium;hybrid;hybrid_system;single;10246272
+MITSUBISHI;P1A37;Gear lever position sensor %1;1;circuit high;-;high;transmission;;single;10246272
+MITSUBISHI;P1A38;Gear lever position sensor %1;1;circuit low;-;high;transmission;;single;10246272
+MITSUBISHI;P1A39;Gear lever position sensor %1;2;circuit high;-;high;transmission;;single;10246272
+MITSUBISHI;P1A3A;Gear lever position sensor %1;2;circuit low;-;high;transmission;;single;10246272
+MITSUBISHI;P1A3B;Gear lever position sensor %1;3;circuit high;-;high;transmission;;single;10246272
+MITSUBISHI;P1A3C;Gear lever position sensor %1;3;circuit low;-;high;transmission;;single;10246272
+MITSUBISHI;P1A3D;Gear lever position sensor %1;4;circuit high;-;high;transmission;;single;10246272
+MITSUBISHI;P1A3E;Gear lever position sensor %1;4;circuit low;-;high;transmission;;single;10246272
+MITSUBISHI;P1A3F;Gear lever position sensor %1;5;circuit high;-;high;transmission;;single;10246272
+MITSUBISHI;P1A45;Gear lever position sensor %1;8;circuit high;-;high;transmission;;single;10246272
+MITSUBISHI;P1A49;Park switch (main circuit);;circuit;-;high;transmission;;single;10246272
+MITSUBISHI;P1A4D;Park switch;;stuck;-;high;transmission;;single;10246272
+MITSUBISHI;P1A4F;Wake-up circuit of the on-board charger;;stuck on;-;low;hybrid;hybrid_system;single;10246272
+MITSUBISHI;P1A51;Wake-up circuit of the battery control unit;;stuck on;-;low;hybrid;hybrid_system;single;10246272
+MITSUBISHI;B1404;Activation of the driver airbag, stage %1;1;shorted;-;high;airbag;airbag;single;10154717
+MITSUBISHI;B1405;Activation of the driver airbag, stage %1;1;open;-;high;airbag;airbag;single;10154717
+MITSUBISHI;B1414;Activation of the passenger airbag, stage %1;1;shorted;-;high;airbag;airbag;single;10154717
+MITSUBISHI;B1415;Activation of the passenger airbag, stage %1;1;open;-;high;airbag;airbag;single;10154717
+MITSUBISHI;B1424;Activation of the right side airbag;;shorted;-;high;airbag;airbag;single;10154717
+MITSUBISHI;B1425;Activation of the right side airbag;;open;-;high;airbag;airbag;single;10154717
+MITSUBISHI;B1434;Activation of the left side airbag;;shorted;-;high;airbag;airbag;single;10154717
+MITSUBISHI;B1435;Activation of the left side airbag;;open;-;high;airbag;airbag;single;10154717
+MITSUBISHI;B1444;Activation of the right curtain airbag;;shorted;-;high;airbag;airbag;single;10154717
+MITSUBISHI;B1445;Activation of the right curtain airbag;;open;-;high;airbag;airbag;single;10154717
+MITSUBISHI;B1454;Activation of the left curtain airbag;;shorted;-;high;airbag;airbag;single;10154717
+MITSUBISHI;B1455;Activation of the left curtain airbag;;open;-;high;airbag;airbag;single;10154717
+MITSUBISHI;B1478;Airbag control unit backup capacitor voltage;;too high;-;high;airbag;airbag;single;10154717
+MITSUBISHI;B1484;Activation of the driver airbag, stage %1;2;shorted;-;high;airbag;airbag;single;10154717
+MITSUBISHI;B1485;Activation of the driver airbag, stage %1;2;open;-;high;airbag;airbag;single;10154717
+MITSUBISHI;B1494;Activation of the passenger airbag, stage %1;2;shorted;-;high;airbag;airbag;single;10154717
+MITSUBISHI;B1495;Activation of the passenger airbag, stage %1;2;open;-;high;airbag;airbag;single;10154717
+MITSUBISHI;B1498;ROM or RAM of the airbag control unit;;fault;-;high;airbag;airbag;single;10154717
+MITSUBISHI;B1557;Integrated circuit in the airbag control unit;;fault;-;high;airbag;airbag;single;10154717
+MITSUBISHI;B1607;Activation of the driver seat belt pretensioner;;shorted;-;high;airbag;airbag;single;10154717
+MITSUBISHI;B1608;Activation of the driver seat belt pretensioner;;open;-;high;airbag;airbag;single;10154717
+MITSUBISHI;B1613;Activation of the passenger seat belt pretensioner;;shorted;-;high;airbag;airbag;single;10154717
+MITSUBISHI;B1614;Activation of the passenger seat belt pretensioner;;open;-;high;airbag;airbag;single;10154717
+MITSUBISHI;B1635;Activation of the driver knee airbag;;shorted;-;high;airbag;airbag;single;10154717
+MITSUBISHI;B1636;Activation of the driver knee airbag;;open;-;high;airbag;airbag;single;10154717
 VOLVO;B109A;Alarm siren;;;-;low;body;;single;11020539,11020569
 VOLVO;B1247;Left rear turn signal;;;-;low;body;;single;11006566,11014119
 VOLVO;B1248;Left rear turn signal;;;-;low;body;;single;11006566,11014119

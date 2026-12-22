@@ -1283,3 +1283,50 @@ fn codes_name_the_cars_they_are_documented_for() {
         .find(|e| e.family == "SUZUKI" && e.code == "P1382");
     assert_eq!(entry.unwrap().text, text("P1382", "Suzuki"));
 }
+
+/// The i-MiEV and the Outlander PHEV use some numbers for different faults.
+#[test]
+fn mitsubishi_codes_name_their_car() {
+    let _lang = english();
+    for (code, text) in [
+        (
+            "P1A43",
+            "Measuring circuit of the high voltage battery current sensor - fault \
+             (so on the i-MiEV 2012, on the Outlander PHEV 2023 it means: \
+             Gear lever position sensor 7, circuit high)",
+        ),
+        (
+            "P1A5D",
+            "Cell voltage in battery module 12 - too low (documented for: i-MiEV 2012)",
+        ),
+        (
+            "P1A3F",
+            "Gear lever position sensor 5 - circuit high (documented for: Outlander PHEV 2023)",
+        ),
+        (
+            "P1D07",
+            "On-board charger output voltage - overvoltage (documented for: i-MiEV 2012-2013)",
+        ),
+        (
+            "B1435",
+            "Activation of the left side airbag - open \
+             (documented for: Mirage 2014-2018, Mirage G4 2017-2018)",
+        ),
+        (
+            "B1433",
+            "Left side airbag circuit - short to battery \
+             (documented for: Mirage 2014-2018, Mirage G4 2017-2018)",
+        ),
+        (
+            "U2112",
+            "Lost communication: EBA control unit (the maker's abbreviation) \
+             (documented for: Outlander PHEV 2025)",
+        ),
+    ] {
+        let info = lookup_dtc(code, "Mitsubishi");
+        assert_eq!(info.text, text, "{code}");
+        assert!(info.single_source, "{code}");
+    }
+    // Two bulletins about different cars.
+    assert!(!lookup_dtc("U2140", "Mitsubishi").single_source);
+}

@@ -208,6 +208,9 @@ macOS, Android). This is a technical review against the licence texts and source
    same NHTSA server. Five rest on papers of recalls and one investigation there (US government site, public);
    as before only the fact is taken, in Caruspex's own phrases (areas dtcwva50 to dtcwvd50 of the translations).
    Nothing was checked on a car.
+   **Tenth import (2026-12-22).** 490 codes of Mitsubishi from the same server, so the table has 6,215 codes, 974
+   confirmed and 5,216 from one source (areas dtclines50 and dtcmi50 of the translations). `scopes.csv` names the
+   cars such a code was read for; models and years are facts from the entries of the bulletins.
    **OBD socket spots (2026-11-21).** The 209 car rows of `data/obd_sockets.csv` from before stay an own
    compilation; no free source was found to check them (Wikidata has no property for it, OBDb no location
    data). Eight Ford and Lincoln generations were added with a source: Ford's special service messages SSM
