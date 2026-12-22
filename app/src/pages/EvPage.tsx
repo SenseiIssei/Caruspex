@@ -13,6 +13,7 @@ import { Button, Card, Page, PageHeader, Select } from "../components/ui";
 import { localeNumber, translator } from "../i18n";
 import { useAppEvent, useBackendEvent } from "../lib/hooks";
 import { navigate } from "../shell/nav";
+import { liveRunning, startLive, stopLive, useLiveRun } from "../state/liveRun";
 import { useSession } from "../state/session";
 import "./EvPage.css";
 
@@ -32,7 +33,7 @@ export default function EvPage() {
   const connected = useSession((s) => s.connected);
   const identity = useSession((s) => s.identity);
   const [packId, setPackId] = useState("");
-  const [running, setRunning] = useState(false);
+  const running = useLiveRun("ev");
   const [status, setStatus] = useState(
     tr(
       "Für Hyundai Kona und Ioniq, Kia e-Niro, Renault Zoe, Nissan Leaf und Tesla Model 3 und Y (per Mithören, mit Adapterkabel an der Diagnosebuchse). Andere E-Autos lassen sich über eigene Werte auf der Seite Live-Werte ergänzen.",
@@ -42,7 +43,6 @@ export default function EvPage() {
   const [values, setValues] = useState<Map<string, number>>(new Map());
   const [cells, setCells] = useState<Map<number, string>>(new Map());
   const [refreshed, setRefreshed] = useState(false);
-  const runningRef = useRef(false);
   const connectedRef = useRef(connected);
   connectedRef.current = connected;
 
@@ -117,16 +117,13 @@ export default function EvPage() {
     setValues(new Map());
     setCells(new Map());
     setRefreshed(true);
-    if (runningRef.current) {
+    if (liveRunning("ev")) {
       const next = packs.find((p) => p.id === id);
       void startPoll(quietKeys(next));
     }
   };
 
-  const startPoll = async (keys: number[]) => {
-    await call("start_live", { pids: [] });
-    await call("start_custom_poll", { keys });
-  };
+  const startPoll = (keys: number[]) => startLive("ev", [], { custom: keys });
 
   const readNow = () => {
     setStatus(tr("Lese ..."));
@@ -134,18 +131,9 @@ export default function EvPage() {
   };
 
   const toggleLive = () => {
-    const next = !runningRef.current;
-    runningRef.current = next;
-    setRunning(next);
-    if (next) void startPoll(packKeys());
-    else void call("stop_live");
+    if (liveRunning("ev")) void stopLive("ev");
+    else void startPoll(packKeys());
   };
-
-  useEffect(() => {
-    if (connected) return;
-    runningRef.current = false;
-    setRunning(false);
-  }, [connected]);
 
   useAppEvent<string>("dev:page", (name) => {
     if (name !== "ev-run") return;

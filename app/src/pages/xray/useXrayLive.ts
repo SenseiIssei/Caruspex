@@ -1,8 +1,8 @@
 // The live values that hang on their part in the X-ray view.
-import { useEffect, useRef, useState } from "react";
-import { call } from "../../api";
+import { useEffect, useState } from "react";
 import type { LiveRow } from "../../api";
 import { useInterval } from "../../lib/hooks";
+import { startLive, stopLive, useLiveRun } from "../../state/liveRun";
 import { live } from "../../state/session";
 import { LIVE_KEYS } from "./names";
 
@@ -18,25 +18,17 @@ export function useXrayLive({ active, connected, supported }: { active: boolean;
   useEffect(() => {
     if (!connected) setLiveRows([]);
   }, [connected]);
-  const [liveOn, setLiveOn] = useState(false);
-  const startedLive = useRef(false);
+  const liveOn = useLiveRun("xray");
   const toggleLive = () => {
     if (liveOn) {
-      void call("stop_live");
-      startedLive.current = false;
-      setLiveOn(false);
+      void stopLive("xray");
       return;
     }
     const pids = LIVE_KEYS.map((k) => k.pid).filter((p) => supported.length === 0 || supported.includes(p));
-    void call("start_live", { pids });
-    startedLive.current = true;
-    setLiveOn(true);
+    void startLive("xray", pids);
   };
   useEffect(() => {
-    if ((active && connected) || !startedLive.current) return;
-    startedLive.current = false;
-    setLiveOn(false);
-    if (connected) void call("stop_live");
+    if (!active || !connected) void stopLive("xray");
   }, [active, connected]);
 
   return { liveRows, liveOn, toggleLive };

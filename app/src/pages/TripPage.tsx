@@ -14,6 +14,7 @@ import { localeNumber, t, translator } from "../i18n";
 import { useBackendEvent, useInterval } from "../lib/hooks";
 import { TripLog } from "../lib/tripLog";
 import { addTrip } from "../state/garage";
+import { liveRunning, startLive, stopLive, useLiveRun } from "../state/liveRun";
 import { useSession } from "../state/session";
 import "./TripPage.css";
 
@@ -68,13 +69,11 @@ export default function TripPage() {
   const connected = useSession((s) => s.connected);
   const vin = useSession((s) => s.vin);
   const [setup, setSetup] = useState<Setup>(loadSetup);
-  const [running, setRunning] = useState(false);
   const [label, setLabel] = useState<StartLabel>("start");
   const [locked, setLocked] = useState(false);
   const [summary, setSummary] = useState<TripSummary | null>(null);
   const [eco, setEco] = useState<{ score: number; caption: string; text: string } | null>(null);
 
-  const runningRef = useRef(false);
   const supported = useRef(new Set<number>());
   const wasConnected = useRef(false);
   const setupRef = useRef(setup);
@@ -112,6 +111,13 @@ export default function TripPage() {
 
   const refresh = async () => show(await call("trip_summary"));
 
+  // Also when a scan has ended the measurement: the trip can go on after it.
+  const pause = async () => {
+    setLabel("continue");
+    show(await call("trip_stop"));
+  };
+  const running = useLiveRun("trip", () => void pause());
+
   // A trip worth keeping has ended (reset or disconnect): into the garage.
   const handOverTrip = async (goesOn: boolean) => {
     if (await log.finish(goesOn)) toast(t("caruspex::MainWindow", "Fahrt in der Garage gespeichert."), "success");
@@ -122,12 +128,7 @@ export default function TripPage() {
     if (!connected && wasConnected.current) {
       void handOverTrip(false);
       setLocked(false);
-      if (runningRef.current) {
-        runningRef.current = false;
-        setRunning(false);
-        setLabel("start");
-        void call("trip_stop");
-      }
+      setLabel("start");
     }
     wasConnected.current = connected;
   }, [connected]);
@@ -135,27 +136,23 @@ export default function TripPage() {
   useInterval(() => void refresh(), running ? 500 : null);
 
   const toggle = async () => {
-    const next = !runningRef.current;
-    runningRef.current = next;
-    setRunning(next);
-    if (next) {
+    if (!running) {
       log.begin();
       const pids = TRIP_PIDS.filter((pid) => supported.current.size === 0 || supported.current.has(pid));
       await call("trip_start");
-      await call("start_live", { pids });
+      await startLive("trip", pids);
       setLabel("pause");
       setLocked(true);
     } else {
-      await call("stop_live");
-      show(await call("trip_stop"));
-      setLabel("continue");
+      await stopLive("trip");
+      await pause();
     }
   };
 
   const resetTrip = async () => {
-    await handOverTrip(runningRef.current);
+    await handOverTrip(liveRunning("trip"));
     setLocked(false);
-    if (!runningRef.current) setLabel("start");
+    if (!liveRunning("trip")) setLabel("start");
     setSummary(null);
     setEco(null);
   };
@@ -165,7 +162,7 @@ export default function TripPage() {
     setupRef.current = next;
     setSetup(next);
     saveSetup(next);
-    if (!runningRef.current) void rebuildComputer();
+    if (!liveRunning("trip")) void rebuildComputer();
   };
 
   const s = summary;
