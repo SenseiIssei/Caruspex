@@ -44,6 +44,8 @@ from dtc.generic import T as GENERIC  # noqa: E402
 from dtc.model import COSTS, SEVERITIES, SYSTEMS, Table, is_manufacturer  # noqa: E402
 from dtc.phrases import FAULTS, PARTS  # noqa: E402
 from dtc.unconfirmed import UNCONFIRMED  # noqa: E402
+from dtc.scopes import SCOPES  # noqa: E402
+from dtc.variants import VARIANTS  # noqa: E402
 from dtc.ranges import RANGES, fine_rules  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -217,8 +219,18 @@ def write_all_rust(parts: dict[str, Table]) -> None:
         body += [f"static {rust_family_const(fam.key)}: &[Record] = &["]
         body += rust_record_lines(fam.table, BRAND_EXT.get(fam.key))
         body += ["];", ""]
+        if fam.key in VARIANTS:
+            body += [f"static {rust_family_const(fam.key)}_VARIANTS: &[Variant] = &["]
+            body += [f"    Variant {{ code: {quote(code)}, note: {rtext(de, en)} }},"
+                     for code, (de, en) in sorted(VARIANTS[fam.key].items())]
+            body += ["];", ""]
+        if fam.key in SCOPES:
+            body += [f"static {rust_family_const(fam.key)}_SCOPES: &[Scope] = &["]
+            body += [f"    Scope {{ first: {quote(first)}, last: {quote(last)}, cars: {quote(cars)} }},"
+                     for first, last, cars in SCOPES[fam.key]]
+            body += ["];", ""]
     uses = record_uses(body)
-    uses[1] = uses[1].replace("{", "{Family, ", 1)
+    uses[1] = uses[1].replace("{", "{Family, Scope, Variant, ", 1)
     # The source statements of brands.py and brand_ext.py go into the head of the file.
     lines = rust_header(f"{brand_total + brand_ext} manufacturer-specific codes in {len(FAMILIES)} brand families "
                         f"({brand_total} written out, {brand_ext} composed).\n// "
@@ -230,8 +242,10 @@ def write_all_rust(parts: dict[str, Table]) -> None:
         brands = "|".join(dict.fromkeys(normalize_brand(b) for b in fam.brands))
         has = fam.table.codes or BRAND_EXT.get(fam.key)
         records = rust_family_const(fam.key) if has else "&[]"
+        variants = rust_family_const(fam.key) + "_VARIANTS" if fam.key in VARIANTS else "&[]"
+        scopes = rust_family_const(fam.key) + "_SCOPES" if fam.key in SCOPES else "&[]"
         lines.append(f"    Family {{ key: {quote(fam.key)}, label: {rtext(*fam.label)}, "
-                     f"brands: {quote(brands)}, records: {records} }},")
+                     f"brands: {quote(brands)}, records: {records}, variants: {variants}, scopes: {scopes} }},")
     lines += ["];"]
     write_rust("dtc_brands.rs", lines)
 

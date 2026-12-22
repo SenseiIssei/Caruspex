@@ -24,7 +24,7 @@ family,kind,request,response,bits,name_de,name_en,note
 PSA,engine,7E0,7E8,11,Motorsteuerung,Engine control,OBD address; ISO; OBDb
 PSA,body,752,652,11,Bordnetzrechner (BSI),Body computer (BSI),BSI; OBDb
 PSA,engine,6A8,688,11,Motorsteuerung (PSA-Adresse),Engine control (PSA address),OBDb 2019 to 2024
-PSA,gearbox,6A9,689,11,Getriebesteuerung,Transmission control,OBDb 2019 to 2024
+PSA,gearbox,6A9,689,11,Getriebesteuerung (PSA-Adresse),Transmission control (PSA address),OBDb 2019 to 2024
 PSA,gearbox,74D,64D,11,Elektronischer Wählhebel,Electronic shift module,308; OBDb 2024
 PSA,steering,6B5,695,11,Lenkhilfe (EPS),Power steering (EPS),308; OBDb 2022 to 2024
 PSA,battery,6B4,694,11,Hochvoltbatterie,High voltage battery,evDash; OBDb 2020 to 2024
@@ -35,4 +35,4 @@ PSA,brakes,6AD,68D,11,Bremsen und ABS,Brakes and ABS,opendbc
 PSA,other,6B6,696,11,Frontradar,Front radar,opendbc
 PSA,brakes,7B0,7B8,11,Bremsen und ABS (Toyota-Technik),Brakes and ABS (Toyota technology),"107, 108 and C1; OBDb without a recorded answer"
 PSA,instruments,7C0,7C8,11,Kombiinstrument (Toyota-Technik),Instrument cluster (Toyota technology),"107, 108 and C1; OBDb without a recorded answer"
-PSA,gearbox,7E1,7E9,11,Getriebesteuerung (Toyota-Technik),Transmission control (Toyota technology),"107, 108 and C1; OBDb without a recorded answer"
+PSA,gearbox,7E1,7E9,11,Getriebesteuerung,Transmission control,"107, 108 and C1; OBDb without a recorded answer"

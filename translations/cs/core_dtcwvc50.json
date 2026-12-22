@@ -1,0 +1,17 @@
+{
+ "c-dtcwvc50-1": "Horní alternátor",
+ "c-dtcwvc50-2": "Řídicí tlak vstřikování nižší než požadovaný",
+ "c-dtcwvc50-3": "Datová sběrnice sdruženého snímače stáčivé rychlosti a zrychlení",
+ "c-dtcwvc50-4": "Signál lambda sondy",
+ "c-dtcwvc50-5": "Výkonová elektronika (hybrid)",
+ "c-dtcwvc50-6": "Sběrnice CAN karoserie (B-CAN) vypnuta",
+ "c-dtcwvc50-7": "Teplota oleje zadního diferenciálu",
+ "c-dtcwvc50-8": "Zjištěno roztočení vozidla ve smyku",
+ "c-dtcwvc50-9": "Řídicí jednotka VSA s hydraulickou jednotkou",
+ "c-dtcwvc50-10": "Rozpoznání polohy pneumatik",
+ "c-dtcwvc50-11": "Napájecí napětí předních parkovacích snímačů",
+ "c-dtcwvc50-12": "Napájecí napětí zadních parkovacích snímačů",
+ "c-dtcwvc50-13": "Boční parkovací snímač vzadu vpravo",
+ "c-dtcwvc50-14": "Boční parkovací snímač vzadu vlevo",
+ "c-dtcwvc50-15": "Mikrofon"
+}

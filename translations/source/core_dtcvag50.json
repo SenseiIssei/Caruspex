@@ -1,0 +1,682 @@
+[
+ {
+  "id": "c-dtcvag50-1",
+  "de": "Niederdruck-Kraftstoffsystem",
+  "en": "Low pressure fuel system"
+ },
+ {
+  "id": "c-dtcvag50-2",
+  "de": "Nockenwellensteller %1 Zylinder %2",
+  "en": "Cam actuator %1 cylinder %2"
+ },
+ {
+  "id": "c-dtcvag50-3",
+  "de": "Codierung oder Versionen der Steuergeräte im Antrieb prüfen",
+  "en": "Coding or versions of the powertrain control units to be checked"
+ },
+ {
+  "id": "c-dtcvag50-4",
+  "de": "Umkehrbare Crash-Abschaltung wurde ausgelöst",
+  "en": "Reversible crash shut-off was triggered"
+ },
+ {
+  "id": "c-dtcvag50-5",
+  "de": "Kupplung %1",
+  "en": "Clutch %1"
+ },
+ {
+  "id": "c-dtcvag50-6",
+  "de": "Hydraulikpumpe des Getriebes lässt sich nicht anpassen",
+  "en": "Hydraulic pump of the gearbox cannot be adapted"
+ },
+ {
+  "id": "c-dtcvag50-7",
+  "de": "Gangsteller %1",
+  "en": "Gear actuator %1"
+ },
+ {
+  "id": "c-dtcvag50-8",
+  "de": "Warnung Zwischenkreisspannung",
+  "en": "Intermediate circuit voltage warning"
+ },
+ {
+  "id": "c-dtcvag50-9",
+  "de": "Überwachung des Crash-Signals",
+  "en": "Crash signal monitoring"
+ },
+ {
+  "id": "c-dtcvag50-10",
+  "de": "Zellsteuergerät der Hochvoltbatterie",
+  "en": "Cell controller of the high voltage battery"
+ },
+ {
+  "id": "c-dtcvag50-11",
+  "de": "Diagnose mit 12-V-Prüfimpuls nicht möglich",
+  "en": "12 V test pulse diagnosis not possible"
+ },
+ {
+  "id": "c-dtcvag50-12",
+  "de": "Erweiterte Ladefunktionen, Ablaufsteuerung",
+  "en": "Extended charging functions, sequence control"
+ },
+ {
+  "id": "c-dtcvag50-13",
+  "de": "Erweiterte Ladefunktionen, Ladeanforderung",
+  "en": "Extended charging functions, charging request"
+ },
+ {
+  "id": "c-dtcvag50-14",
+  "de": "Plug and Charge, Einspielen des Fahrzeugzertifikats",
+  "en": "Plug and Charge, installation of the vehicle certificate"
+ },
+ {
+  "id": "c-dtcvag50-15",
+  "de": "Ladesäule oder Wallbox",
+  "en": "Charging station or wall box"
+ },
+ {
+  "id": "c-dtcvag50-16",
+  "de": "Ladesäule oder Wallbox nicht bereit für Ladebuchse %1",
+  "en": "Charging station or wall box not ready for charge port %1"
+ },
+ {
+  "id": "c-dtcvag50-17",
+  "de": "Ladebuchse %1, Notladefunktion aktiv",
+  "en": "Charge port %1, emergency charging function active"
+ },
+ {
+  "id": "c-dtcvag50-18",
+  "de": "Ladebuchse %1, Temperatur für die Notladefunktion aktiv",
+  "en": "Charge port %1, temperature for the emergency charging function active"
+ },
+ {
+  "id": "c-dtcvag50-19",
+  "de": "Ladebuchse %1, Zustand der Steckerverriegelung",
+  "en": "Charge port %1, status of the connector lock"
+ },
+ {
+  "id": "c-dtcvag50-20",
+  "de": "Ladebuchse %1, Ansteuerung der Steckerverriegelung",
+  "en": "Charge port %1, control of the connector lock"
+ },
+ {
+  "id": "c-dtcvag50-21",
+  "de": "Schlechte Kraftstoffqualität",
+  "en": "Fuel quality poor"
+ },
+ {
+  "id": "c-dtcvag50-22",
+  "de": "Stützung des 12-V-Netzes aus der Hochvoltbatterie im Stand nicht möglich, Ladestand",
+  "en": "Support of the 12 V system from the high voltage battery at standstill not possible, state of charge"
+ },
+ {
+  "id": "c-dtcvag50-23",
+  "de": "Ladeklappe %1, Erkennung der Verriegelung",
+  "en": "Charge port door %1, detection of the lock"
+ },
+ {
+  "id": "c-dtcvag50-24",
+  "de": "AC-Ladekabel",
+  "en": "AC charging cable"
+ },
+ {
+  "id": "c-dtcvag50-25",
+  "de": "Ladebuchse %1",
+  "en": "Charge port %1"
+ },
+ {
+  "id": "c-dtcvag50-26",
+  "de": "Batteriemanagement, dortigen Fehlerspeicher prüfen",
+  "en": "Battery management system, check its fault memory"
+ },
+ {
+  "id": "c-dtcvag50-27",
+  "de": "Gurtschlossschalter Fahrerseite, zweite Reihe",
+  "en": "Seat belt buckle switch, driver side, second row"
+ },
+ {
+  "id": "c-dtcvag50-28",
+  "de": "Gurtschlossschalter Mitte, zweite Reihe",
+  "en": "Seat belt buckle switch, centre, second row"
+ },
+ {
+  "id": "c-dtcvag50-29",
+  "de": "Gurtschlossschalter Beifahrerseite, zweite Reihe",
+  "en": "Seat belt buckle switch, passenger side, second row"
+ },
+ {
+  "id": "c-dtcvag50-30",
+  "de": "Gurtschlossschalter Fahrerseite, dritte Reihe",
+  "en": "Seat belt buckle switch, driver side, third row"
+ },
+ {
+  "id": "c-dtcvag50-31",
+  "de": "Gurtschlossschalter Mitte, dritte Reihe",
+  "en": "Seat belt buckle switch, centre, third row"
+ },
+ {
+  "id": "c-dtcvag50-32",
+  "de": "Gurtschlossschalter Beifahrerseite, dritte Reihe",
+  "en": "Seat belt buckle switch, passenger side, third row"
+ },
+ {
+  "id": "c-dtcvag50-33",
+  "de": "Sensor Einparkhilfe hinten links seitlich",
+  "en": "Parking aid sensor rear left side"
+ },
+ {
+  "id": "c-dtcvag50-34",
+  "de": "Sensor Einparkhilfe hinten rechts seitlich",
+  "en": "Parking aid sensor rear right side"
+ },
+ {
+  "id": "c-dtcvag50-35",
+  "de": "Funktion durch Energiemanagement eingeschränkt",
+  "en": "Function limited by energy management"
+ },
+ {
+  "id": "c-dtcvag50-36",
+  "de": "Steuergerät Multifunktionslenkrad",
+  "en": "Multifunction steering wheel control module"
+ },
+ {
+  "id": "c-dtcvag50-37",
+  "de": "Tiptronic-Taste zum Herunterschalten am Lenkrad",
+  "en": "Tiptronic downshift button on the steering wheel"
+ },
+ {
+  "id": "c-dtcvag50-38",
+  "de": "Tiptronic-Taste zum Hochschalten am Lenkrad",
+  "en": "Tiptronic upshift button on the steering wheel"
+ },
+ {
+  "id": "c-dtcvag50-39",
+  "de": "Klemme S",
+  "en": "Terminal S"
+ },
+ {
+  "id": "c-dtcvag50-40",
+  "de": "Elektrische Lenkungsverriegelung, Klemmenfreigabe",
+  "en": "Electrical steering column lock, terminal release"
+ },
+ {
+  "id": "c-dtcvag50-41",
+  "de": "Videoleitung",
+  "en": "Video cable"
+ },
+ {
+  "id": "c-dtcvag50-42",
+  "de": "Verbindung zwischen Antennenverstärker 1 und Antenne",
+  "en": "Connection between antenna amplifier 1 and antenna"
+ },
+ {
+  "id": "c-dtcvag50-43",
+  "de": "Videoleitung der Frontkamera",
+  "en": "Video line of the front camera"
+ },
+ {
+  "id": "c-dtcvag50-44",
+  "de": "Videoleitung der Heckkamera",
+  "en": "Video line of the rear camera"
+ },
+ {
+  "id": "c-dtcvag50-45",
+  "de": "Videoleitung der linken Kamera",
+  "en": "Video line of the left camera"
+ },
+ {
+  "id": "c-dtcvag50-46",
+  "de": "Videoleitung der rechten Kamera",
+  "en": "Video line of the right camera"
+ },
+ {
+  "id": "c-dtcvag50-47",
+  "de": "Glühlampe Schlusslicht links",
+  "en": "Left tail lamp bulb"
+ },
+ {
+  "id": "c-dtcvag50-48",
+  "de": "Glühlampe Schlusslicht rechts",
+  "en": "Right tail lamp bulb"
+ },
+ {
+  "id": "c-dtcvag50-49",
+  "de": "Klemme 15, Leitung %1",
+  "en": "Terminal 15 line %1"
+ },
+ {
+  "id": "c-dtcvag50-50",
+  "de": "Bremslichtsignal",
+  "en": "Brake light signal"
+ },
+ {
+  "id": "c-dtcvag50-51",
+  "de": "Glühlampe Brems- und Schlusslicht links",
+  "en": "Left brake and tail lamp bulb"
+ },
+ {
+  "id": "c-dtcvag50-52",
+  "de": "Glühlampe Brems- und Schlusslicht rechts",
+  "en": "Right brake and tail lamp bulb"
+ },
+ {
+  "id": "c-dtcvag50-53",
+  "de": "Ein-/Aus-Taste der Infotainment-Bedienung",
+  "en": "On/off switch of the infotainment control unit"
+ },
+ {
+  "id": "c-dtcvag50-54",
+  "de": "Klimakompressor, Überlastschutz aktiv",
+  "en": "A/C compressor, overload protection active"
+ },
+ {
+  "id": "c-dtcvag50-55",
+  "de": "Lüfter %1 im linken Sitzpolster",
+  "en": "Fan %1 of the left seat cushion"
+ },
+ {
+  "id": "c-dtcvag50-56",
+  "de": "Lüfter %1 im rechten Sitzpolster",
+  "en": "Fan %1 of the right seat cushion"
+ },
+ {
+  "id": "c-dtcvag50-57",
+  "de": "Vorausschauende Streckendaten",
+  "en": "Predictive route data"
+ },
+ {
+  "id": "c-dtcvag50-58",
+  "de": "Verriegelung des Ladesteckers",
+  "en": "Lock of the charging connector"
+ },
+ {
+  "id": "c-dtcvag50-59",
+  "de": "12-V-Energiemanagement, Alarm ausgelöst",
+  "en": "12 V energy management, alarm triggered"
+ },
+ {
+  "id": "c-dtcvag50-60",
+  "de": "Spannungsversorgung der Heckkamera",
+  "en": "Power supply of the rear camera"
+ },
+ {
+  "id": "c-dtcvag50-61",
+  "de": "Spannungsversorgung der Frontkamera",
+  "en": "Power supply of the front camera"
+ },
+ {
+  "id": "c-dtcvag50-62",
+  "de": "Spannungsversorgung der linken Kamera",
+  "en": "Power supply of the left camera"
+ },
+ {
+  "id": "c-dtcvag50-63",
+  "de": "Spannungsversorgung der rechten Kamera",
+  "en": "Power supply of the right camera"
+ },
+ {
+  "id": "c-dtcvag50-64",
+  "de": "Notlaufpfad",
+  "en": "Emergency operation path"
+ },
+ {
+  "id": "c-dtcvag50-65",
+  "de": "Antenne für die Kommunikation im Fahrzeug",
+  "en": "Antenna for communication inside the car"
+ },
+ {
+  "id": "c-dtcvag50-66",
+  "de": "Antenne %1 für die Kommunikation im Fahrzeug",
+  "en": "Antenna %1 for communication inside the car"
+ },
+ {
+  "id": "c-dtcvag50-67",
+  "de": "LED im Tastenmodul",
+  "en": "LED in the button module"
+ },
+ {
+  "id": "c-dtcvag50-68",
+  "de": "Ladeklappe, Kommunikation",
+  "en": "Charge port door, communication"
+ },
+ {
+  "id": "c-dtcvag50-69",
+  "de": "Spannungssensor im Zwischenkreis",
+  "en": "DC link voltage sensor"
+ },
+ {
+  "id": "c-dtcvag50-70",
+  "de": "Taste %1 der Ladeklappe",
+  "en": "Button %1 of the charge port door"
+ },
+ {
+  "id": "c-dtcvag50-71",
+  "de": "Ladestation, Erkennung",
+  "en": "Charging station, detection"
+ },
+ {
+  "id": "c-dtcvag50-72",
+  "de": "Hochvolt-Koordinator, Laden nicht eingeleitet",
+  "en": "High voltage coordinator, charging not started"
+ },
+ {
+  "id": "c-dtcvag50-73",
+  "de": "Steuergerät Einparkhilfe",
+  "en": "Parking aid control module"
+ },
+ {
+  "id": "c-dtcvag50-74",
+  "de": "Spannungssensor %1 im Zwischenkreis",
+  "en": "DC link voltage sensor %1"
+ },
+ {
+  "id": "c-dtcvag50-75",
+  "de": "Keine Grundeinstellung",
+  "en": "No basic setting"
+ },
+ {
+  "id": "c-dtcvag50-76",
+  "de": "Entwicklungscode 1",
+  "en": "Development code 1"
+ },
+ {
+  "id": "c-dtcvag50-77",
+  "de": "Raddrehzahlsensor (einer von vier, Lage nicht genannt)",
+  "en": "Wheel speed sensor (one of four, position not named)"
+ },
+ {
+  "id": "c-dtcvag50-78",
+  "de": "Gateway, keine Geschwindigkeitsinformation",
+  "en": "Gateway, no speed information"
+ },
+ {
+  "id": "c-dtcvag50-79",
+  "de": "Sicherheitssperre der Aktivlenkung",
+  "en": "Safety lock of the active steering"
+ },
+ {
+  "id": "c-dtcvag50-80",
+  "de": "Softwarefehler erkannt",
+  "en": "Software fault detected"
+ },
+ {
+  "id": "c-dtcvag50-81",
+  "de": "Funktion durch unplausibles Signal eingeschränkt",
+  "en": "Function limited by implausible signal"
+ },
+ {
+  "id": "c-dtcvag50-82",
+  "de": "Funktion durch Sicherheitsfunktionen des Lademanagements eingeschränkt",
+  "en": "Function limited by safety functions of the charging management"
+ },
+ {
+  "id": "c-dtcvag50-83",
+  "de": "Zentralsteuergerät Komfortsystem, Bremslichtsignal",
+  "en": "Comfort system central module, brake light signal"
+ },
+ {
+  "id": "c-dtcvag50-84",
+  "de": "Funktion durch Fehler der aktiven Wankstabilisierung eingeschränkt",
+  "en": "Function limited by a fault in the active roll stabilisation"
+ },
+ {
+  "id": "c-dtcvag50-85",
+  "de": "LED-Kanal %1",
+  "en": "LED channel %1"
+ },
+ {
+  "id": "c-dtcvag50-86",
+  "de": "Videoleitung zum Bildschirm",
+  "en": "Video signal line to the display"
+ },
+ {
+  "id": "c-dtcvag50-87",
+  "de": "Steuergerät Rückfahrkamera",
+  "en": "Rear view camera control module"
+ },
+ {
+  "id": "c-dtcvag50-88",
+  "de": "Steuergerät Mikrofone",
+  "en": "Microphone control module"
+ },
+ {
+  "id": "c-dtcvag50-89",
+  "de": "Funktion oder Teilfunktion nicht ausführbar",
+  "en": "Function or part of a function cannot be performed"
+ },
+ {
+  "id": "c-dtcvag50-90",
+  "de": "Lademanagement der Hochvoltbatterie",
+  "en": "High voltage battery charging management"
+ },
+ {
+  "id": "c-dtcvag50-91",
+  "de": "Frontkamera für Fahrerassistenz",
+  "en": "Front camera for driver assistance"
+ },
+ {
+  "id": "c-dtcvag50-92",
+  "de": "Uhrzeitabgleich",
+  "en": "Clock synchronisation"
+ },
+ {
+  "id": "c-dtcvag50-93",
+  "de": "Steuergerät für aktiven Parkassistenten",
+  "en": "Active parking system control module"
+ },
+ {
+  "id": "c-dtcvag50-94",
+  "de": "Funktion durch zu hohe Spannung eingeschränkt",
+  "en": "Function limited by excessive voltage"
+ },
+ {
+  "id": "c-dtcvag50-95",
+  "de": "Ruhestrom zu hoch",
+  "en": "Quiescent current too high"
+ },
+ {
+  "id": "c-dtcvag50-96",
+  "de": "Batterieklemmen-Erkennung",
+  "en": "Battery terminal detection"
+ },
+ {
+  "id": "c-dtcvag50-97",
+  "de": "Gesicherte Bordkommunikation, Zeitserver nicht verfügbar",
+  "en": "Secure onboard communication, time server not available"
+ },
+ {
+  "id": "c-dtcvag50-98",
+  "de": "Gesicherte Bordkommunikation, Signaturprüfung",
+  "en": "Secure onboard communication, signature check"
+ },
+ {
+  "id": "c-dtcvag50-99",
+  "de": "Gesicherte Bordkommunikation, Signaturerstellung",
+  "en": "Secure onboard communication, signature creation"
+ },
+ {
+  "id": "c-dtcvag50-100",
+  "de": "Aktualisierung des Car2X-Zertifikats fehlgeschlagen, Datenübertragung",
+  "en": "Update of the Car2X certificate failed, data transmission"
+ },
+ {
+  "id": "c-dtcvag50-101",
+  "de": "Botschaft des Notrufmoduls auf dem Ethernet-Datenbus",
+  "en": "Message of the emergency call module on the Ethernet data bus"
+ },
+ {
+  "id": "c-dtcvag50-102",
+  "de": "Intelligente Ladefunktion",
+  "en": "Intelligent charging function"
+ },
+ {
+  "id": "c-dtcvag50-103",
+  "de": "DC-Schnellladen, Kommunikation",
+  "en": "DC fast charging, communication"
+ },
+ {
+  "id": "c-dtcvag50-104",
+  "de": "Signaldämpfungsprotokoll der Ladekommunikation",
+  "en": "Signal attenuation protocol of the charging communication"
+ },
+ {
+  "id": "c-dtcvag50-105",
+  "de": "Echtzeituhr, fehlerhafter Speicherzugriff",
+  "en": "Real time clock, incorrect memory access"
+ },
+ {
+  "id": "c-dtcvag50-106",
+  "de": "Erweiterte Ladefunktionen, Ladeplan",
+  "en": "Extended charging functions, charging plan"
+ },
+ {
+  "id": "c-dtcvag50-107",
+  "de": "Erweiterte Ladefunktionen, Energiebedarf, Zählerfehler des Batteriemanagements",
+  "en": "Extended charging functions, energy demand calculation, counter fault of the battery management"
+ },
+ {
+  "id": "c-dtcvag50-108",
+  "de": "Eingangsdaten des EgoMaster",
+  "en": "EgoMaster input data"
+ },
+ {
+  "id": "c-dtcvag50-109",
+  "de": "Steuergerät Batterieüberwachung",
+  "en": "Battery monitoring control module"
+ },
+ {
+  "id": "c-dtcvag50-110",
+  "de": "Heizungsregelung, gespeicherte Daten des Energiemanagements unplausibel",
+  "en": "Heater control, stored energy management data implausible"
+ },
+ {
+  "id": "c-dtcvag50-111",
+  "de": "Powerline-Kommunikation, Verbindung",
+  "en": "Powerline communication, connection"
+ },
+ {
+  "id": "c-dtcvag50-112",
+  "de": "Steuergerät Abstandsregelung (Ethernet)",
+  "en": "Adaptive cruise control module (Ethernet)"
+ },
+ {
+  "id": "c-dtcvag50-113",
+  "de": "Steuergerät digitales Soundsystem (Ethernet)",
+  "en": "Digital sound system module (Ethernet)"
+ },
+ {
+  "id": "c-dtcvag50-114",
+  "de": "Infotainment-Steuergerät %1 (Ethernet)",
+  "en": "Infotainment control unit %1 (Ethernet)"
+ },
+ {
+  "id": "c-dtcvag50-115",
+  "de": "Antennenmodul (Ethernet)",
+  "en": "Antenna module (Ethernet)"
+ },
+ {
+  "id": "c-dtcvag50-116",
+  "de": "Frontkamera für Fahrerassistenz (Ethernet)",
+  "en": "Front camera for driver assistance (Ethernet)"
+ },
+ {
+  "id": "c-dtcvag50-117",
+  "de": "Applikationsserver %1 für Infotainment-System %2 (Ethernet)",
+  "en": "Application server %1 for infotainment system %2 (Ethernet)"
+ },
+ {
+  "id": "c-dtcvag50-118",
+  "de": "Berechnung des Kilometerstands",
+  "en": "Mileage calculation"
+ },
+ {
+  "id": "c-dtcvag50-119",
+  "de": "Rückfahrkamera, Ethernet-Datenbus",
+  "en": "Rear view camera, Ethernet data bus"
+ },
+ {
+  "id": "c-dtcvag50-120",
+  "de": "Softwarefehler, Wiederherstellung per Grundeinstellung nötig",
+  "en": "Software fault, recovery update by basic setting needed"
+ },
+ {
+  "id": "c-dtcvag50-121",
+  "de": "Applikationsserver %1, System %2 Java",
+  "en": "Application server %1, system %2 Java"
+ },
+ {
+  "id": "c-dtcvag50-122",
+  "de": "Online-Update",
+  "en": "Online remote update"
+ },
+ {
+  "id": "c-dtcvag50-123",
+  "de": "Innenraumklimatisierung",
+  "en": "Cabin climate control"
+ },
+ {
+  "id": "c-dtcvag50-124",
+  "de": "Zentrale Hochvoltbox",
+  "en": "Central high voltage box"
+ },
+ {
+  "id": "c-dtcvag50-125",
+  "de": "Lichtsteuergerät, sicherer Zustand eingenommen",
+  "en": "Lighting control module, safe state set"
+ },
+ {
+  "id": "c-dtcvag50-126",
+  "de": "Augmented-Reality-Head-up-Display",
+  "en": "Augmented reality head-up display"
+ },
+ {
+  "id": "c-dtcvag50-127",
+  "de": "Phase L%1 am Hochvolt-Ladegerät",
+  "en": "Phase L%1 of the high voltage charger"
+ },
+ {
+  "id": "c-dtcvag50-128",
+  "de": "Druck außerhalb des Bereichs",
+  "en": "pressure out of range"
+ },
+ {
+  "id": "c-dtcvag50-129",
+  "de": "Schlupf zu hoch",
+  "en": "slip too high"
+ },
+ {
+  "id": "c-dtcvag50-130",
+  "de": "Funktion eingeschränkt",
+  "en": "function restricted"
+ },
+ {
+  "id": "c-dtcvag50-131",
+  "de": "unplausible Botschaft",
+  "en": "implausible message"
+ },
+ {
+  "id": "c-dtcvag50-132",
+  "de": "Warnung aktiv",
+  "en": "warning active"
+ },
+ {
+  "id": "c-dtcvag50-133",
+  "de": "Untergrenze unterschritten",
+  "en": "below the lower limit"
+ },
+ {
+  "id": "c-dtcvag50-134",
+  "de": "Magnetfeld zu schwach",
+  "en": "magnetic field too weak"
+ },
+ {
+  "id": "c-dtcvag50-135",
+  "de": "Einlegen nicht erfolgreich",
+  "en": "engagement not successful"
+ },
+ {
+  "id": "c-dtcvag50-136",
+  "de": "Lautsprecherkanal %1",
+  "en": "Speaker channel %1"
+ }
+]

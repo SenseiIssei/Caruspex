@@ -123,5 +123,22 @@
  "c3583": "weerstand te laag",
  "c3584": "Onbevestigd: OBDb heeft geen opgenomen antwoord van een auto uit deze modeljaren",
  "c3585": "Onbevestigd: geen bron gevonden",
- "c3586": "adres onbevestigd"
+ "c3586": "adres onbevestigd",
+ "c3587": "Touchscreen",
+ "c3588": "zo bij de Macan 95B; bij de Panamera 970 van modeljaar 2010 tot 2016 betekent het hydraulische versnellingskeuze, systeemfout",
+ "c3589": "zo bij de Camry en RAV4 vanaf 2021; bij de Chevrolet Prizm en Pontiac Vibe (Toyota-techniek) betekent het sensor van de tweede gasklep",
+ "c3590": "zo bij de Tundra en Sequoia 2012 tot 2015 en de Camry 2018; bij de Chevrolet Prizm en Pontiac Vibe (Toyota-techniek) betekent het klopregelmodule",
+ "c3591": "zo bij hybrides van Toyota vanaf 2016 en Lexus vanaf 2018; bij de Prius 2010 tot 2014 en Prius v 2012 tot 2014 betekent het een fout in de vermogensmodule van de omvormer",
+ "c3592": "zo in de rijhulpsystemen van de Ariya; in de radarregeleenheid (afstandssensor) van de Infiniti QX60 2023 tot 2025 verwijst het naar het ABS",
+ "c3593": "zo in de OBD-documenten van GM; bij de Chevrolet Prizm en Pontiac Vibe (Toyota-techniek) betekent het sensor van de tweede gasklep",
+ "c3594": "Signaal van de verbrandingsdetectie (ionenstroom), cilinders %1 en %2",
+ "c3595": "Interne transmissiestandschakelaar 2 meldt een ongeldige stand",
+ "c3596": "Isolatiefout in het hoogspanningssysteem, gebied van de transmissie",
+ "c3597": "Controlelampje passagiersairbag aan/uit",
+ "c3598": "Wegrijbeveiliging zonder het antennecircuit",
+ "c3599": "Valvetronic-stelmotor %1, fase %2",
+ "c3600": "Hoogspanningsuitschakelleiding naar EME, laadelektronica en extra accu",
+ "c3601": "Hoogspanningsuitschakelleiding naar REME en accubeheer",
+ "c3602": "fout bij het uitschakelen, gemeld bij het opstarten",
+ "c3603": "Transmissieregeling (PSA-adres)"
 }

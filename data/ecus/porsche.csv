@@ -28,3 +28,4 @@ PORSCHE,battery,7E5,7ED,11,Hochvoltbatterie,High voltage battery,Taycan; OBDb 20
 PORSCHE,charger,744,7AE,11,Ladegerät,Charger,Taycan; OBDb 2020 to 2025
 PORSCHE,other,70B,775,11,Reifendruckkontrolle,Tyre pressure monitoring,OBDb 2015 to 2026
 PORSCHE,other,767,7D1,11,Notruf und Telematik (eCall),Emergency call and telematics (eCall),911 and Panamera and Macan Electric and Taycan; OBDb
+PORSCHE,parking,70A,774,11,Einparkhilfe,Park assist,"names itself ParkAssistant (22 F197) in the recorded scan of a Panamera 970 of 2010; github.com/brstic/owis f67827f2 (MIT)"

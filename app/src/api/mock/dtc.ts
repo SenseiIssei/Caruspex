@@ -188,6 +188,16 @@ export function zoneName(zone: CarZone): string {
   return L(n[0], n[1]);
 }
 
+// The zones of each area in the order of DtcSystem, as zones_of_system in
+// dtc_location.rs: the usual one first.
+const Z = CarZone;
+const SYSTEM_ZONES: CarZone[][] = [
+  [], [Z.Injection, Z.FuelTank, Z.Intake], [Z.Intake], [Z.Throttle], [Z.Ignition, Z.Cylinders], [Z.Cylinders, Z.Ignition],
+  [Z.Injection], [Z.Turbo], [Z.Cooling], [Z.Cylinders], [Z.Exhaust], [Z.Exhaust], [Z.FuelTank], [Z.Exhaust], [Z.Electrics],
+  [Z.Ecu, Z.Throttle, Z.Wheels, Z.Electrics], [Z.Gearbox], [Z.Electrics], [Z.Network], [Z.Wheels], [Z.Wheels], [Z.Wheels],
+  [Z.Cabin], [Z.Cabin], [Z.Cabin], [Z.Cabin, Z.Cooling],
+];
+
 export function locateDtc(codeText: string): ZoneInfo {
   const code = codeText.trim().toUpperCase();
   const letter = code[0] ?? "P";
@@ -203,7 +213,9 @@ export function locateDtc(codeText: string): ZoneInfo {
   } else if (letter === "U") {
     zone = CarZone.Network;
     hint = L("Datenbus zwischen den Steuergeräten, oft nur ein Steckerproblem", "Data bus between the control units, often just a connector problem");
-  } else if (!Number.isNaN(number)) {
+  } else if (!Number.isNaN(number) && !(number >= 0x1000 && number < 0x1700)) {
+    // P1000 to P16FF mean something else at every brand; the demo has no
+    // manufacturer tables.
     for (const [lo, hi, z, de, en] of data.zoneRanges) {
       if (number >= lo && number <= hi) {
         zone = z as CarZone;
@@ -211,6 +223,14 @@ export function locateDtc(codeText: string): ZoneInfo {
         break;
       }
     }
+  }
+  // The area of the code decides, the number only narrows it down.
+  const { system, systemName } = lookupDtc(code);
+  const zones = SYSTEM_ZONES[system] ?? [];
+  const hintFits = letter === "C" ? system === 19 : letter === "B" ? system === 22 || system === 23 : true;
+  if (zones.length > 0 && !(zones.includes(zone) && hintFits)) {
+    zone = zones[0]!;
+    hint = systemName;
   }
   return { zone, name: zoneName(zone), hint };
 }

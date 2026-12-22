@@ -62,6 +62,10 @@ impl Worker {
         } else {
             self.with_obd(|o| o.read_vin())
         };
+        // A question the user or a lost link cut short was not answered.
+        if !self.interrupted() {
+            self.vin_asked = true;
+        }
         if vin.trim().is_empty() {
             vin = self.network_vin.clone();
         }

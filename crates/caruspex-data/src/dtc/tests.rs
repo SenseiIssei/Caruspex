@@ -142,6 +142,10 @@ fn brand_families_are_found_from_plain_brand_names() {
         brand_for_codes("Dacia", &brands(&["Renault", "Dacia"])),
         "Dacia"
     );
+    // GM: four brands, one table.
+    let gm = brands(&["Chevrolet", "GMC", "Buick", "Cadillac"]);
+    assert_eq!(brand_family(brand_for_codes("", &gm)), "GM");
+    assert_eq!(brand_for_codes("", &brands(&["Chevrolet", "Unknown"])), "");
     assert_eq!(brand_for_codes("", &brands(&["Fiat", "Ram"])), "");
     assert_eq!(brand_for_codes("", &brands(&["Rover", "Austin"])), "");
     assert_eq!(brand_for_codes("", &[]), "");
@@ -628,8 +632,14 @@ fn porsche_and_jaguar_land_rover_have_their_own_codes() {
     // One bulletin only, and nothing is taken over from or given to VAG.
     assert!(lookup_dtc("P1767", "Porsche").single_source);
     assert!(!lookup_dtc("P1767", "Audi").known);
-    assert!(!lookup_dtc("C1198", "Porsche").known);
-    assert!(lookup_dtc("C1198", "Audi").known);
+    assert!(!lookup_dtc("B1042", "Porsche").known);
+    assert!(lookup_dtc("B1042", "Audi").known);
+    // Both have C1198, each with the meaning of its own bulletin.
+    assert_eq!(lookup_dtc("C1198", "Audi").text, "Low beam");
+    assert_eq!(
+        lookup_dtc("C1198", "Porsche").text,
+        "Low beam temperature sensor"
+    );
 }
 
 #[test]
@@ -655,11 +665,15 @@ fn codes_of_the_seventh_import() {
     assert_eq!(pump.system, DtcSystem::Transmission);
     assert_eq!(lookup_dtc("P1C7E", "Subaru").system, DtcSystem::Hybrid);
     let welded = lookup_dtc("P101B", "Mitsubishi");
-    assert_eq!(welded.text, "DC quick charging contactor positive - welded");
+    assert_eq!(
+        welded.text,
+        "DC quick charging contactor positive - welded (documented for: i-MiEV 2016)"
+    );
     let lost = lookup_dtc("U215B", "Mitsubishi");
     assert_eq!(
         lost.text,
-        "Lost communication: Power distribution module (IPDM)"
+        "Lost communication: Power distribution module (IPDM) \
+         (documented for: Outlander PHEV 2023-2025)"
     );
     assert_eq!(
         lookup_dtc("P1701", "Saab").text,
@@ -678,7 +692,8 @@ fn suzuki_saab_and_isuzu_have_their_own_codes() {
     let airbag = lookup_dtc("B1378", "Suzuki");
     assert_eq!(
         airbag.text,
-        "Driver side airbag circuit resistance - too high"
+        "Driver side airbag circuit resistance - too high \
+         (documented for: Forenza 2005-2006, Reno 2005-2006)"
     );
     assert!(airbag.single_source);
     // Two bulletins, but one text filed twice: one source.
@@ -738,7 +753,7 @@ fn manufacturer_codes_from_bulletins_are_composed_and_tiered() {
     assert!(open.known && open.unconfirmed && !open.single_source);
     assert_eq!(open.source_note(), "Unconfirmed: no source found");
     let marked = dtc_lexicon().iter().filter(|e| e.unconfirmed).count();
-    assert_eq!(marked, 161);
+    assert_eq!(marked, 154);
     lang.set(Language::German);
     assert_eq!(
         lookup_dtc("P1046", "Alfa Romeo").text,
@@ -849,4 +864,471 @@ fn corrected_and_open_codes_say_what_is_documented() {
             .contains("AIR system control valve")
     );
     assert!(lookup_dtc("P1B0F", "OPEL").known);
+}
+
+/// Bulletins and UDS tools write the failure type behind the code, and BMW's
+/// numbers with 0x in front.
+#[test]
+fn codes_with_a_failure_byte_or_0x_are_found() {
+    let _lang = english();
+    let plain = lookup_dtc("P1127", "TOYOTA");
+    for code in ["P1127-13", "p1127:1A", "P112749", "P1127 00"] {
+        let info = lookup_dtc(code, "TOYOTA");
+        assert_eq!(
+            (info.code, info.text),
+            (plain.code.clone(), plain.text.clone())
+        );
+    }
+    for code in ["P1127-1", "P1127-GG", "P11271", "P1127-1234"] {
+        assert!(!lookup_dtc(code, "TOYOTA").known, "{code}");
+    }
+    assert_eq!(
+        lookup_dtc("0x102001", "BMW").text,
+        lookup_dtc("102001", "BMW").text
+    );
+}
+
+/// Where a code means something else on another model line, the text keeps
+/// its own meaning and names the other one in brackets, in the lookup and in
+/// the lexicon alike.
+#[test]
+fn codes_that_depend_on_the_model_line_say_so() {
+    let _lang = english();
+    let porsche = lookup_dtc("P17D0", "Porsche");
+    assert!(
+        porsche.text.starts_with("Excessive clutch 2 slippage ("),
+        "{}",
+        porsche.text
+    );
+    assert!(porsche.text.contains("Panamera 970"), "{}", porsche.text);
+    assert!(porsche.single_source);
+    let gm = lookup_dtc("P1400", "Pontiac");
+    assert!(
+        gm.text.contains("sub throttle position sensor"),
+        "{}",
+        gm.text
+    );
+    // The note belongs to the family: Ford's P1400 has none.
+    assert!(!lookup_dtc("P1400", "Ford").text.contains("Prizm"));
+    let lexicon = dtc_lexicon();
+    let entry = lexicon
+        .iter()
+        .find(|e| e.family == "NISSAN" && e.code == "C258E")
+        .unwrap();
+    assert!(entry.text.contains("QX60"), "{}", entry.text);
+}
+
+/// Rows the brand checks of 2026-12 found wrong, read again in their sources.
+#[test]
+fn corrected_rows_say_what_their_sources_say() {
+    let _lang = english();
+    for (code, brand, text) in [
+        (
+            "P183E",
+            "Chevrolet",
+            "Transmission internal mode switch 2 reports an invalid position",
+        ),
+        (
+            "P1334",
+            "Saab",
+            "Combustion detection signal (ion current), cylinders 3 and 4 - no signal",
+        ),
+        (
+            "P1623",
+            "Saab",
+            "Lost communication: Transmission control module",
+        ),
+        ("P1625", "Saab", "Lost communication: ABS control module"),
+        (
+            "2223A8",
+            "BMW",
+            "Inverter in the electric machine electronics - internal fault",
+        ),
+        ("135B11", "BMW", "Valvetronic servomotor 2, phase V - open"),
+    ] {
+        let info = lookup_dtc(code, brand);
+        assert!(info.text.starts_with(text), "{brand} {code}: {}", info.text);
+    }
+    // The area decides which help is shown and where to look on the car.
+    for (code, brand, system) in [
+        ("P1441", "Nissan", DtcSystem::Evap),
+        ("P1B01", "Nissan", DtcSystem::Hybrid),
+        ("P1B68", "Infiniti", DtcSystem::Hybrid),
+        ("P1C70", "Ram", DtcSystem::DieselAftertreatment),
+        ("P112C", "Jeep", DtcSystem::Exhaust),
+    ] {
+        assert_eq!(lookup_dtc(code, brand).system, system, "{brand} {code}");
+    }
+}
+
+/// Meanings the checks per brand found wrong in their second round, one or
+/// more for every family: the part, the side or the kind of fault was another.
+#[test]
+fn corrected_meanings_of_all_brands() {
+    let _lang = english();
+    for (code, brand, text) in [
+        (
+            "B1994",
+            "Ford",
+            "Driver side airbag circuit resistance - too high",
+        ),
+        (
+            "B1998",
+            "Ford",
+            "Passenger side airbag circuit resistance - too high",
+        ),
+        (
+            "P1211",
+            "Ford",
+            "Injection control pressure higher than expected",
+        ),
+        ("B1A56", "Jaguar", "Telephone antenna"),
+        (
+            "C1417",
+            "Alfa Romeo",
+            "Adaptive cruise control sensor misaligned horizontally",
+        ),
+        (
+            "C1418",
+            "Jeep",
+            "Adaptive cruise control sensor misaligned vertically",
+        ),
+        (
+            "U1281",
+            "Honda",
+            "Lost communication: Body control module (MICU)",
+        ),
+        ("C1611", "Acura", "Rear wheel steering actuator left"),
+        ("C1621", "Honda", "Rear wheel steering actuator right"),
+        ("P1120", "Hyundai", "Fuel inlet metering valve - fault"),
+        ("P1327", "Kia", "Engine piston noise detected"),
+        ("C2005", "Mazda", "Right park brake actuator"),
+        ("C2006", "Mazda", "Left park brake actuator"),
+        (
+            "B1963",
+            "Mercedes-Benz",
+            "Soft top bow 1 actuator motor right",
+        ),
+        (
+            "U118A",
+            "Mercedes-Benz",
+            "Lost communication: Left headlamp leveling control module",
+        ),
+        (
+            "P1F6E",
+            "Toyota",
+            "Fuel cell air pressure regulating valve - stuck",
+        ),
+        ("P3004", "Lexus", "High voltage system - fault"),
+        ("B12C2", "Volkswagen", "Left brake lamp"),
+        ("U1013", "Audi", "Control unit - not coded"),
+        ("U1014", "Audi", "Control unit - incorrectly coded"),
+        ("P1386", "Volkswagen", "Control unit - faulty"),
+        ("P1B02", "Porsche", "12 volt battery monitoring"),
+        (
+            "B1538",
+            "Volvo",
+            "High voltage battery disconnect line from the airbag control unit",
+        ),
+        (
+            "P1512",
+            "Chevrolet",
+            "Throttle position sensor minimum position - not learned",
+        ),
+        (
+            "P1411",
+            "GMC",
+            "EGR cooler bypass valve - control circuit low",
+        ),
+        ("P1135", "Saab", "HO2S heater bank 1 sensor 1 - circuit low"),
+    ] {
+        let info = lookup_dtc(code, brand);
+        assert!(info.text.starts_with(text), "{brand} {code}: {}", info.text);
+    }
+    // One number, two meanings: the text names the cars it is read for.
+    for (code, brand, note) in [
+        ("P3005", "Mercedes-Benz", "OM642"),
+        ("U1412", "Fiat", "Tonale"),
+        ("C1850", "Honda", "Ridgeline"),
+    ] {
+        let info = lookup_dtc(code, brand);
+        assert!(info.text.contains(note), "{brand} {code}: {}", info.text);
+    }
+}
+
+/// Codes of BMW, the Volkswagen group and Porsche that had no meaning before,
+/// one of each kind of wording, read in the bulletin the row names.
+#[test]
+fn new_codes_of_bmw_vag_and_porsche() {
+    let _lang = english();
+    for (code, brand, text) in [
+        (
+            "B1042",
+            "Audi",
+            "Seat belt buckle switch, driver side, second row",
+        ),
+        ("B18E3", "Audi", "Speaker channel 5"),
+        (
+            "B114E",
+            "Audi",
+            "Tiptronic downshift button on the steering wheel",
+        ),
+        (
+            "B1272",
+            "Audi",
+            "Connection between antenna amplifier 1 and antenna",
+        ),
+        ("U1406", "Audi", "Quiescent current too high"),
+        ("U14D9", "Volkswagen", "Gateway - message missing"),
+        ("C1198", "Porsche", "Low beam temperature sensor"),
+        (
+            "C129A",
+            "Porsche",
+            "Front power electronics initialisation failure",
+        ),
+        (
+            "U12B6",
+            "Porsche",
+            "Lost communication: All wheel drive control module",
+        ),
+    ] {
+        let info = lookup_dtc(code, brand);
+        assert!(info.known, "{brand} {code}");
+        assert!(info.text.starts_with(text), "{brand} {code}: {}", info.text);
+    }
+    for (number, text) in [
+        ("805981", "High beam headlight - defective"),
+        ("930A5B", "Door airbag sensor front left - open"),
+        (
+            "8031A8",
+            "Rear side right ultrasonic sensor - software fault",
+        ),
+        (
+            "035BC7",
+            "Left side panel rear light module on the body CAN",
+        ),
+    ] {
+        let info = lookup_dtc(number, "BMW");
+        assert!(info.text.starts_with(text), "BMW {number}: {}", info.text);
+    }
+}
+
+/// Codes of GM that had no meaning before, read in the OBD document or the
+/// bulletin the row names. None of them reaches Opel.
+#[test]
+fn new_codes_of_gm() {
+    let _lang = english();
+    for (code, text) in [
+        (
+            "P1A9D",
+            "Starter/generator inverter phase U temperature sensor - circuit high",
+        ),
+        (
+            "P1A85",
+            "Starter/generator control module coolant level sensor 4 - circuit low",
+        ),
+        (
+            "U1844",
+            "Lost communication: Hybrid/EV powertrain control module",
+        ),
+        ("B3009", "Engine hood switch - signal too high"),
+        ("P312B", "Fuel rail pressure sensor bank 2 - internal fault"),
+        (
+            "P1808",
+            "Transmission fluid pressure position switch - stuck off",
+        ),
+    ] {
+        let info = lookup_dtc(code, "Chevrolet");
+        assert!(info.known, "{code}");
+        assert!(info.text.starts_with(text), "{code}: {}", info.text);
+        assert!(!lookup_dtc(code, "Opel").known, "{code} reached Opel");
+    }
+}
+
+#[test]
+fn new_codes_of_hyundai_volvo_and_subaru() {
+    let _lang = english();
+    for (code, brand, text) in [
+        ("C1290", "Kia", "Electric power steering torque sensor"),
+        (
+            "P1E0C",
+            "Hyundai",
+            "On-board charger input relay - stuck closed",
+        ),
+        (
+            "B1487",
+            "Kia",
+            "Passenger airbag, stage 2 - short to ground",
+        ),
+        ("U14D5", "Volvo", "Front camera calibration"),
+        (
+            "C2922",
+            "Subaru",
+            "Front left damper control acceleration sensor - circuit high",
+        ),
+        (
+            "P1C46",
+            "Subaru",
+            "Hybrid battery cell block voltages uneven",
+        ),
+    ] {
+        let info = lookup_dtc(code, brand);
+        assert!(info.known, "{brand} {code}");
+        assert!(info.text.starts_with(text), "{brand} {code}: {}", info.text);
+    }
+}
+
+#[test]
+fn new_codes_of_mercedes_toyota_and_chrysler() {
+    let _lang = english();
+    for (code, brand, text) in [
+        (
+            "P13BB",
+            "Mercedes-Benz",
+            "Diesel injector zero quantity calibration",
+        ),
+        (
+            "P2F1D",
+            "Mercedes-Benz",
+            "Turbocharger control unit switched off improperly",
+        ),
+        ("P11EC", "Lexus", "Bank 1 air-fuel ratio imbalance"),
+        ("C1252", "Toyota", "Brake booster pump motor runs too long"),
+        (
+            "C15C2",
+            "Jeep",
+            "Damping valve solenoid front left (compression stage)",
+        ),
+        ("P1731", "Dodge", "Incorrect gear engaged"),
+    ] {
+        let info = lookup_dtc(code, brand);
+        assert!(info.known, "{brand} {code}");
+        assert!(info.text.starts_with(text), "{brand} {code}: {}", info.text);
+    }
+}
+
+#[test]
+fn new_codes_of_honda_mazda_and_ford() {
+    let _lang = english();
+    for (code, brand, text) in [
+        ("C1861", "Acura", "Vehicle spin detected"),
+        ("C1644", "Honda", "Air suspension height sensor front left"),
+        ("B1B5A", "Mazda", "Right rear side parking sensor"),
+        ("P1C12", "Mazda", "Fuel tank pressure sensor - stuck"),
+        (
+            "P1212",
+            "Ford",
+            "Injection control pressure lower than requested",
+        ),
+        ("P1105", "Lincoln", "Upper generator - fault"),
+    ] {
+        let info = lookup_dtc(code, brand);
+        assert!(info.known, "{brand} {code}");
+        assert!(info.text.starts_with(text), "{brand} {code}: {}", info.text);
+    }
+}
+
+#[test]
+fn new_codes_of_nissan_jaguar_and_fiat() {
+    let _lang = english();
+    for (code, brand, text) in [
+        ("B1018", "Nissan", "Occupant classification system"),
+        (
+            "P3102",
+            "Infiniti",
+            "High voltage battery not registered in the car",
+        ),
+        ("P1B48", "Jaguar", "High voltage battery voltage deviation"),
+        ("B1064", "Land Rover", "Seat motor"),
+        ("B23AE", "Fiat", "Power inverter module"),
+        (
+            "U11F6",
+            "Fiat",
+            "Lost communication: Telematic control module",
+        ),
+    ] {
+        let info = lookup_dtc(code, brand);
+        assert!(info.known, "{brand} {code}");
+        assert!(info.text.starts_with(text), "{brand} {code}: {}", info.text);
+    }
+}
+
+/// Where the sources name only some cars of a family, the text says which.
+#[test]
+fn codes_name_the_cars_they_are_documented_for() {
+    let _lang = english();
+    let text = |code: &str, brand: &str| lookup_dtc(code, brand).text;
+    assert_eq!(
+        text("P1382", "Suzuki"),
+        "Wheel speed sensor - fault (documented for: Verona 2005)"
+    );
+    // Runs of codes, first, middle and last, and nothing outside of them.
+    for code in ["B1527", "B1556", "B1558"] {
+        assert!(
+            text(code, "Mitsubishi")
+                .ends_with("(documented for: Mirage 2014-2015, Outlander Sport 2013-2015)"),
+            "{code}"
+        );
+    }
+    assert!(!text("P1400", "Mitsubishi").contains("documented for"));
+    assert!(!text("P0301", "Suzuki").contains("documented for"));
+    // A note about another meaning names its cars itself.
+    assert!(
+        lookup_dtc("C2210", "Jeep")
+            .text
+            .contains("Jeep Renegade 2015 to 2017")
+    );
+    assert!(!lookup_dtc("C2210", "Jeep").text.contains("documented for"));
+    // The lexicon says the same.
+    let entry = dtc_lexicon()
+        .into_iter()
+        .find(|e| e.family == "SUZUKI" && e.code == "P1382");
+    assert_eq!(entry.unwrap().text, text("P1382", "Suzuki"));
+}
+
+/// The i-MiEV and the Outlander PHEV use some numbers for different faults.
+#[test]
+fn mitsubishi_codes_name_their_car() {
+    let _lang = english();
+    for (code, text) in [
+        (
+            "P1A43",
+            "Measuring circuit of the high voltage battery current sensor - fault \
+             (so on the i-MiEV 2012, on the Outlander PHEV 2023 it means: \
+             Gear lever position sensor 7, circuit high)",
+        ),
+        (
+            "P1A5D",
+            "Cell voltage in battery module 12 - too low (documented for: i-MiEV 2012)",
+        ),
+        (
+            "P1A3F",
+            "Gear lever position sensor 5 - circuit high (documented for: Outlander PHEV 2023)",
+        ),
+        (
+            "P1D07",
+            "On-board charger output voltage - overvoltage (documented for: i-MiEV 2012-2013)",
+        ),
+        (
+            "B1435",
+            "Activation of the left side airbag - open \
+             (documented for: Mirage 2014-2018, Mirage G4 2017-2018)",
+        ),
+        (
+            "B1433",
+            "Left side airbag circuit - short to battery \
+             (documented for: Mirage 2014-2018, Mirage G4 2017-2018)",
+        ),
+        (
+            "U2112",
+            "Lost communication: EBA control unit (the maker's abbreviation) \
+             (documented for: Outlander PHEV 2025)",
+        ),
+    ] {
+        let info = lookup_dtc(code, "Mitsubishi");
+        assert_eq!(info.text, text, "{code}");
+        assert!(info.single_source, "{code}");
+    }
+    // Two bulletins about different cars.
+    assert!(!lookup_dtc("U2140", "Mitsubishi").single_source);
 }

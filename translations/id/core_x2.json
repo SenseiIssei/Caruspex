@@ -123,5 +123,22 @@
  "c3583": "hambatan terlalu rendah",
  "c3584": "Belum dikonfirmasi: OBDb tidak punya jawaban terekam dari mobil tahun model ini",
  "c3585": "Belum dikonfirmasi: tidak ada sumber ditemukan",
- "c3586": "alamat belum dikonfirmasi"
+ "c3586": "alamat belum dikonfirmasi",
+ "c3587": "Layar sentuh",
+ "c3588": "begitu pada Macan 95B; pada Panamera 970 tahun model 2010 sampai 2016 berarti pemilihan gigi hidraulis, gangguan sistem",
+ "c3589": "begitu pada Camry dan RAV4 sejak 2021; pada Chevrolet Prizm dan Pontiac Vibe (teknik Toyota) berarti sensor katup gas kedua",
+ "c3590": "begitu pada Tundra dan Sequoia 2012 sampai 2015 serta Camry 2018; pada Chevrolet Prizm dan Pontiac Vibe (teknik Toyota) berarti modul pengendali ketukan",
+ "c3591": "begitu pada hibrida Toyota sejak 2016 dan Lexus sejak 2018; pada Prius 2010 sampai 2014 dan Prius v 2012 sampai 2014 berarti gangguan pada modul daya inverter",
+ "c3592": "begitu pada bantuan pengemudi Ariya; pada unit kontrol radar (sensor jarak) Infiniti QX60 2023 sampai 2025 merujuk ke ABS",
+ "c3593": "begitu dalam dokumen OBD GM; pada Chevrolet Prizm dan Pontiac Vibe (teknik Toyota) berarti sensor katup gas kedua",
+ "c3594": "Sinyal deteksi pembakaran (arus ion), silinder %1 dan %2",
+ "c3595": "Saklar mode internal transmisi 2 melaporkan posisi tidak valid",
+ "c3596": "Kesalahan isolasi sistem tegangan tinggi, area transmisi",
+ "c3597": "Lampu indikator airbag penumpang aktif/nonaktif",
+ "c3598": "Sistem immobilizer kecuali sirkuit antena",
+ "c3599": "Motor servo Valvetronic %1, fase %2",
+ "c3600": "Jalur pemutus tegangan tinggi ke EME, elektronik pengisian, dan baterai tambahan",
+ "c3601": "Jalur pemutus tegangan tinggi ke REME dan manajemen baterai",
+ "c3602": "kesalahan saat mematikan, dilaporkan saat menyalakan",
+ "c3603": "Kontrol transmisi (alamat PSA)"
 }

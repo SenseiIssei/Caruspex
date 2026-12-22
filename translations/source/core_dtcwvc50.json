@@ -1,0 +1,77 @@
+[
+ {
+  "id": "c-dtcwvc50-1",
+  "de": "Oberer Generator",
+  "en": "Upper generator"
+ },
+ {
+  "id": "c-dtcwvc50-2",
+  "de": "Einspritzsteuerdruck niedriger als angefordert",
+  "en": "Injection control pressure lower than requested"
+ },
+ {
+  "id": "c-dtcwvc50-3",
+  "de": "Datenbus des Gierraten- und Beschleunigungssensors",
+  "en": "Yaw and acceleration sensor cluster data bus"
+ },
+ {
+  "id": "c-dtcwvc50-4",
+  "de": "Signal der Lambdasonde",
+  "en": "Oxygen sensor signal"
+ },
+ {
+  "id": "c-dtcwvc50-5",
+  "de": "Leistungselektronik (Hybrid)",
+  "en": "Power control unit (hybrid)"
+ },
+ {
+  "id": "c-dtcwvc50-6",
+  "de": "Karosserie-CAN (B-CAN) abgeschaltet",
+  "en": "Body CAN bus (B-CAN) switched off"
+ },
+ {
+  "id": "c-dtcwvc50-7",
+  "de": "Temperatur des Hinterachsdifferenzial-Öls",
+  "en": "Rear differential fluid temperature"
+ },
+ {
+  "id": "c-dtcwvc50-8",
+  "de": "Schleudern des Fahrzeugs erkannt",
+  "en": "Vehicle spin detected"
+ },
+ {
+  "id": "c-dtcwvc50-9",
+  "de": "VSA-Steuergerät mit Hydraulikeinheit",
+  "en": "VSA modulator-control unit"
+ },
+ {
+  "id": "c-dtcwvc50-10",
+  "de": "Erkennung der Reifenpositionen",
+  "en": "Tyre position detection"
+ },
+ {
+  "id": "c-dtcwvc50-11",
+  "de": "Versorgungsspannung der vorderen Parksensoren",
+  "en": "Front parking sensor supply voltage"
+ },
+ {
+  "id": "c-dtcwvc50-12",
+  "de": "Versorgungsspannung der hinteren Parksensoren",
+  "en": "Rear parking sensor supply voltage"
+ },
+ {
+  "id": "c-dtcwvc50-13",
+  "de": "Parksensor hinten rechts seitlich",
+  "en": "Right rear side parking sensor"
+ },
+ {
+  "id": "c-dtcwvc50-14",
+  "de": "Parksensor hinten links seitlich",
+  "en": "Left rear side parking sensor"
+ },
+ {
+  "id": "c-dtcwvc50-15",
+  "de": "Mikrofon",
+  "en": "Microphone"
+ }
+]

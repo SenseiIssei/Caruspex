@@ -1,0 +1,182 @@
+[
+ {
+  "id": "c-ecunames12-1",
+  "de": "Abstandsradar",
+  "en": "Adaptive cruise radar"
+ },
+ {
+  "id": "c-ecunames12-2",
+  "de": "Zentralelektronik 2",
+  "en": "Body control module 2"
+ },
+ {
+  "id": "c-ecunames12-3",
+  "de": "Bremsen und ABS (Yaris iA)",
+  "en": "Brakes and ABS (Yaris iA)"
+ },
+ {
+  "id": "c-ecunames12-4",
+  "de": "Fahrwerksregelung und Luftfederung",
+  "en": "Chassis control and air suspension"
+ },
+ {
+  "id": "c-ecunames12-5",
+  "de": "Gleichspannungswandler (J1)",
+  "en": "DC/DC converter (J1)"
+ },
+ {
+  "id": "c-ecunames12-6",
+  "de": "Antriebsmotor (DMCM)",
+  "en": "Drive motor control (DMCM)"
+ },
+ {
+  "id": "c-ecunames12-7",
+  "de": "Leistungselektronik Antrieb 1",
+  "en": "Drive unit 1 power electronics"
+ },
+ {
+  "id": "c-ecunames12-8",
+  "de": "Leistungselektronik Antrieb 2",
+  "en": "Drive unit 2 power electronics"
+ },
+ {
+  "id": "c-ecunames12-9",
+  "de": "Türsteuergerät Fahrer",
+  "en": "Driver door control"
+ },
+ {
+  "id": "c-ecunames12-10",
+  "de": "Sitzmemory Fahrer",
+  "en": "Driver seat memory"
+ },
+ {
+  "id": "c-ecunames12-11",
+  "de": "Radio (EHU)",
+  "en": "Entertainment head unit (EHU)"
+ },
+ {
+  "id": "c-ecunames12-12",
+  "de": "Fahrgeräuschgenerator",
+  "en": "Exterior sound generator"
+ },
+ {
+  "id": "c-ecunames12-13",
+  "de": "Frontkamera (Solterra)",
+  "en": "Front camera (Solterra)"
+ },
+ {
+  "id": "c-ecunames12-14",
+  "de": "Eckradar vorn links",
+  "en": "Front corner radar left"
+ },
+ {
+  "id": "c-ecunames12-15",
+  "de": "Eckradar vorn rechts",
+  "en": "Front corner radar right"
+ },
+ {
+  "id": "c-ecunames12-16",
+  "de": "Antriebsmotor-Wechselrichter vorn",
+  "en": "Front motor inverter"
+ },
+ {
+  "id": "c-ecunames12-17",
+  "de": "Scheinwerfermodul links",
+  "en": "Headlight module left"
+ },
+ {
+  "id": "c-ecunames12-18",
+  "de": "Scheinwerfermodul rechts",
+  "en": "Headlight module right"
+ },
+ {
+  "id": "c-ecunames12-19",
+  "de": "Hochvolt-Lademanagement",
+  "en": "High voltage charge management"
+ },
+ {
+  "id": "c-ecunames12-20",
+  "de": "Hochvolt-Ladebooster",
+  "en": "High voltage charging booster"
+ },
+ {
+  "id": "c-ecunames12-21",
+  "de": "Infotainmentmodul (ICM3)",
+  "en": "Infotainment control module (ICM3)"
+ },
+ {
+  "id": "c-ecunames12-22",
+  "de": "Kombiinstrument (Yaris iA)",
+  "en": "Instrument cluster (Yaris iA)"
+ },
+ {
+  "id": "c-ecunames12-23",
+  "de": "Innengeräuschaktuator",
+  "en": "Interior sound actuator"
+ },
+ {
+  "id": "c-ecunames12-24",
+  "de": "Navigation und Multimedia",
+  "en": "Navigation and multimedia"
+ },
+ {
+  "id": "c-ecunames12-25",
+  "de": "Einparkhilfe",
+  "en": "Park assist"
+ },
+ {
+  "id": "c-ecunames12-26",
+  "de": "Einparkhilfe (PDC)",
+  "en": "Park distance control (PDC)"
+ },
+ {
+  "id": "c-ecunames12-27",
+  "de": "Türsteuergerät Beifahrer",
+  "en": "Passenger door control"
+ },
+ {
+  "id": "c-ecunames12-28",
+  "de": "Sitzmemory Beifahrer",
+  "en": "Passenger seat memory"
+ },
+ {
+  "id": "c-ecunames12-29",
+  "de": "Lenkhilfe (Solterra)",
+  "en": "Power steering (Solterra)"
+ },
+ {
+  "id": "c-ecunames12-30",
+  "de": "Antriebsmotor-Wechselrichter hinten",
+  "en": "Rear motor inverter"
+ },
+ {
+  "id": "c-ecunames12-31",
+  "de": "Heckradar links",
+  "en": "Rear radar left"
+ },
+ {
+  "id": "c-ecunames12-32",
+  "de": "Heckradar rechts",
+  "en": "Rear radar right"
+ },
+ {
+  "id": "c-ecunames12-33",
+  "de": "Dachantenne",
+  "en": "Roof antenna"
+ },
+ {
+  "id": "c-ecunames12-34",
+  "de": "Sitzmodul (SM)",
+  "en": "Seat module (SM)"
+ },
+ {
+  "id": "c-ecunames12-35",
+  "de": "Zweite Motorsteuerung (DME 2)",
+  "en": "Second engine control (DME 2)"
+ },
+ {
+  "id": "c-ecunames12-36",
+  "de": "Kabelloses Ladefach",
+  "en": "Wireless phone charger"
+ }
+]

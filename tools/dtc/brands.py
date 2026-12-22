@@ -142,13 +142,9 @@ vag("P1296", "Kühlsystem - Fehlfunktion (Thermostat oder Kühlmitteltemperatur)
 for cyl in range(1, 5):
     vag(f"P{1324 + cyl}", f"Klopfregelung Zylinder {cyl} - Regelgrenze erreicht",
         f"Knock control cylinder {cyl} - control limit attained", "medium", "ignition", "knock")
-vag("P1336", "Motormomentenüberwachung - Adaption an der Grenze",
-    "Engine torque monitoring - adaptation at limit", "medium", "engine")
 vag("P1340", "Kurbel- und Nockenwellengeber zueinander unplausibel",
     "Crankshaft and camshaft position sensors implausible relative to each other", "high", "timing",
     "cam_crank_corr")
-vag("P1386", "Steuergerät - interner Klopfsensortest fehlerhaft",
-    "Control unit - internal knock sensor test failed", "medium", "engine", "ecu_internal")
 vag("P1410", "Tankentlüftungsventil - Kurzschluss nach Plus", "EVAP purge valve - short to positive",
     "low", "evap", "evap_valve")
 vag("P1425", "Tankentlüftungsventil - Kurzschluss nach Masse", "EVAP purge valve - short to ground",
@@ -572,8 +568,6 @@ for code, de, en, sev, sys, detail in [
      "low", "charging", ""),
     ("P1298", "Lastsensor Bordnetz (ELD) - Spannung zu hoch", "Electrical load detector circuit high voltage",
      "low", "charging", ""),
-    ("P1361", "OT-Geber - Signal setzt zeitweise aus", "TDC sensor intermittent interruption", "high", "ignition",
-     "crank"),
     ("P1362", "OT-Geber - kein Signal", "TDC sensor no signal", "high", "ignition", "crank"),
     ("P1381", "Zylinderpositionsgeber - Signal setzt zeitweise aus", "Cylinder position sensor intermittent interruption",
      "medium", "timing", "cam_sensor"),
@@ -583,7 +577,6 @@ for code, de, en, sev, sys, detail in [
      "evap", "evap_small"),
     ("P1457", "Tankentlüftung - Leck im Bereich des Aktivkohlefilters",
      "EVAP control system leakage (EVAP canister system)", "low", "evap", "evap_small"),
-    ("P1491", "AGR-Ventil - Hub zu gering", "EGR valve lift insufficient detected", "medium", "egr", "egr"),
     ("P1498", "AGR-Ventil Hubsensor - Spannung zu hoch", "EGR valve lift sensor high voltage", "medium", "egr", "egr"),
     ("P1508", "Leerlaufsteller - Stromkreis", "Idle air control valve circuit failure", "low", "engine", "idle"),
     ("P1607", "Motorsteuergerät - interner Schaltkreis A fehlerhaft", "ECM/PCM internal circuit malfunction A",

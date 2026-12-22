@@ -23,6 +23,22 @@ use caruspex_i18n::{Language, Text, language, with_language};
 use crate::severity::Severity;
 use tables::{Detail, Family, NO_DETAIL, RangeRule, Record};
 
+/// The text with the family's note about model lines, if the code has one:
+/// what it means on other cars, or the only cars its meaning was read for.
+fn with_model_lines(text: String, family: &Family, code: &str) -> String {
+    if let Some(v) = family.variants.iter().find(|v| v.code == code) {
+        return format!("{text} ({})", v.note.get());
+    }
+    match family
+        .scopes
+        .iter()
+        .find(|s| s.first <= code && code <= s.last)
+    {
+        Some(s) => format!("{text} ({}: {})", l("belegt für", "documented for"), s.cars),
+        None => text,
+    }
+}
+
 /// The area of the car a code belongs to.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Default)]
 pub enum DtcSystem {
@@ -327,10 +343,16 @@ fn find_record(table: &'static [Record], code: &str) -> Option<&'static Record> 
 }
 
 fn normalize_code(raw: &str) -> String {
-    raw.chars()
+    let code: String = raw
+        .chars()
         .filter(|c| !matches!(c, ' ' | '\t'..='\r'))
         .map(|c| c.to_ascii_uppercase())
-        .collect()
+        .collect();
+    // BMW's six digit numbers are often written "0x480A10".
+    match code.strip_prefix("0X") {
+        Some(number) => number.to_string(),
+        None => code,
+    }
 }
 
 fn is_valid_code(code: &str) -> bool {
@@ -494,6 +516,12 @@ fn lookup(raw: &str, family: Option<&'static Family>, label_family: bool) -> Dtc
     {
         return lookup_bmw_number(info, family);
     }
+    // A code typed with its failure type byte, the way bulletins and UDS
+    // tools write it ("P1B0F-00", "P1B0F:1A", "C160449"): the meaning
+    // belongs to the five characters in front.
+    if let Some(short) = without_failure_byte(&info.code) {
+        info.code = short;
+    }
     if !is_valid_code(&info.code) {
         info.text = l("unbekannter Code", "unknown code").to_string();
         info.advice = l(
@@ -525,6 +553,11 @@ fn lookup(raw: &str, family: Option<&'static Family>, label_family: bool) -> Dtc
         info.single_source = record.single_source;
         info.unconfirmed = record.unconfirmed;
         info.text = record.text();
+        if let Some(family) = family
+            && !info.family.is_empty()
+        {
+            info.text = with_model_lines(info.text, family, &info.code);
+        }
         info.severity = record.severity;
         info.system = record.system;
         info.throttle_related = record.throttle;
@@ -629,6 +662,14 @@ fn for_each_legacy_record(mut f: impl FnMut(&'static Record)) {
 /// control units ("480A10") work as well.
 pub fn lookup_dtc(code: &str, brand: &str) -> DtcInfo {
     lookup(code, family_for_brand(brand), true)
+}
+
+/// The code without a failure type byte behind it, if it has one.
+fn without_failure_byte(code: &str) -> Option<String> {
+    let (head, tail) = code.split_at_checked(5)?;
+    let tail = tail.strip_prefix(['-', ':']).unwrap_or(tail);
+    (is_valid_code(head) && tail.len() == 2 && tail.bytes().all(|c| c.is_ascii_hexdigit()))
+        .then(|| head.to_string())
 }
 
 /// Brand family key for a brand name ("Skoda" -> "VAG", "Lexus" ->
@@ -797,11 +838,11 @@ pub(crate) fn dtc_descriptions() -> &'static HashMap<&'static str, &'static str>
 pub fn dtc_lexicon() -> Vec<DtcLexiconEntry> {
     let mut out = Vec::new();
     let generic_label = brand_family_label("");
-    let entry = |r: &Record, family: &str, label: &str| DtcLexiconEntry {
+    let entry = |r: &Record, family: &str, label: &str, text: String| DtcLexiconEntry {
         code: r.code.to_string(),
         family: family.to_string(),
         family_label: label.to_string(),
-        text: r.text(),
+        text,
         severity: r.severity,
         system: r.system,
         single_source: r.single_source,
@@ -809,13 +850,18 @@ pub fn dtc_lexicon() -> Vec<DtcLexiconEntry> {
     };
     for letter in SYSTEM_LETTERS {
         for r in generic_for(letter) {
-            out.push(entry(r, "", &generic_label));
+            out.push(entry(r, "", &generic_label, r.text()));
         }
     }
     for f in tables::families() {
         let label = f.label.get();
         for r in f.records.iter().chain(own_numbers(f.key)) {
-            out.push(entry(r, f.key, label));
+            out.push(entry(
+                r,
+                f.key,
+                label,
+                with_model_lines(r.text(), f, r.code),
+            ));
         }
     }
     out

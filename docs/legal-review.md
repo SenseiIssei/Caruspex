@@ -203,6 +203,21 @@ macOS, Android). This is a technical review against the licence texts and source
    2), so `brand_codes.csv` has 4,674 codes in 20 families, 786 confirmed and 3,888 from one source. Only the
    fact is taken, the code and what it stands for, in Caruspex's own phrases (area dtcmfr7 of the
    translations). Nothing was checked on a car.
+   **Eighth import (2026-12-22).** No new kind of source: more full bulletins of the NHTSA server. 247 more codes
+   (Volkswagen group 171, Porsche 76), and 478 of GM from 35 more of its public OBD documents (same server and
+   same terms as before) and from bulletins, so `brand_codes.csv` has 5,430 codes in 20 families, 922 confirmed
+   and 4,508 from one source, and 745 more fault numbers of BMW, now 1,144 from 542 bulletins. Only the fact is taken,
+   the code and what it stands for, in Caruspex's own phrases (areas dtcbmw50, dtcvag50, dtcpor50 and dtcgm50 of the
+   translations). Nothing was checked on a car.
+   **Ninth import (2026-12-22).** 295 more codes of twelve families (Hyundai 115, Volvo 38, Subaru 27, Mercedes 26,
+   Toyota 23, Chrysler 13, Honda 12, Mazda 12, Ford 10, Nissan 10, Jaguar Land Rover 6, Fiat 3), so `brand_codes.csv`
+   has 5,725 codes in 20 families, 965 confirmed and 4,760 from one source. Nearly all come from bulletins of the
+   same NHTSA server. Five rest on papers of recalls and one investigation there (US government site, public);
+   as before only the fact is taken, in Caruspex's own phrases (areas dtcwva50 to dtcwvd50 of the translations).
+   Nothing was checked on a car.
+   **Tenth import (2026-12-22).** 490 codes of Mitsubishi from the same server, so the table has 6,215 codes, 974
+   confirmed and 5,216 from one source (areas dtclines50 and dtcmi50 of the translations). `scopes.csv` names the
+   cars such a code was read for; models and years are facts from the entries of the bulletins.
    **OBD socket spots (2026-11-21).** The 209 car rows of `data/obd_sockets.csv` from before stay an own
    compilation; no free source was found to check them (Wikidata has no property for it, OBDb no location
    data). Eight Ford and Lincoln generations were added with a source: Ford's special service messages SSM
@@ -314,3 +329,8 @@ macOS, Android). This is a technical review against the licence texts and source
     4.0 like the other packs of that kind. The 571 signals of OBDb that are asked at the broadcast address stay in
     `data/obdb/` with its licence. Where Caruspex differs from OBDb on purpose, `data/obdb/ATTRIBUTION.md` names
     the signals, as CC BY-SA asks for changes.
+16. **Control unit addresses (2026-12-22).** 42 more addresses. As before only the address and the name of the unit
+    are taken, as facts, not the layout or the wording. New sources: etron-gt-obd-reference
+    (github.com/anohman77-hub/etron-gt-obd-reference, CC BY 4.0), garagediag, idrive7_dpf_app, owis, hacs_gm_ultium
+    and saab-j2534-sniffer (all MIT). `docs/code-sources.md` names them with their commit. A list for BMW without a
+    licence that GitHub recognises (bmwGxx) was looked at and not used. No values were taken from these sources.

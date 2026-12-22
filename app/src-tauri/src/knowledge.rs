@@ -146,8 +146,8 @@ pub fn lookup_dtc(code: &str, brand: &str) -> Value {
     })
 }
 
-pub fn locate_dtc(code: &str) -> Value {
-    let z = locate(code);
+pub fn locate_dtc(code: &str, brand: &str) -> Value {
+    let z = locate(code, brand);
     json!({ "zone": z.zone as i32, "name": z.name, "hint": z.hint })
 }
 

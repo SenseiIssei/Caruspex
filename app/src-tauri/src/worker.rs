@@ -336,6 +336,9 @@ pub struct Worker {
     /// The brand family of the connected car once its VIN was read, and what
     /// the last scan did not ask because it can set off that car's alarm.
     car_family: Option<String>,
+    /// The car was asked for its VIN on this connection. One that has none
+    /// to give (older cars) is not asked again with every read of its codes.
+    vin_asked: bool,
     /// The VIN the car sent with the network search (ENET, DoIP), for a car
     /// that answers no OBD.
     network_vin: String,
@@ -435,6 +438,7 @@ impl Worker {
             watch: watch::FaultWatch::default(),
             uds_bus: StnBus::HighSpeed,
             car_family: None,
+            vin_asked: false,
             network_vin: String::new(),
             never_over_can: false,
             left_out: Vec::new(),
