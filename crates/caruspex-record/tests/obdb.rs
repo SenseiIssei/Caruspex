@@ -342,6 +342,167 @@ fn psa_values_match_the_recorded_answers() {
     }
 }
 
+/// The value of the English name in the packs of a repository that ask for
+/// `request`, from an answer: None where no pack has it, Some(None) where the
+/// car says "no value".
+fn named_value(repo: &str, request: &str, name: &str, data: &str) -> Option<Option<f64>> {
+    let _lang = language(Language::English);
+    let mut found = None;
+    for pack in obdb_packs().iter().filter(|p| p.repo == repo) {
+        for p in obdb_pack_pids(&pack.id) {
+            if p.request != request || p.name != name {
+                continue;
+            }
+            let value = TorqueEquation::new(&p.equation)
+                .evaluate(&hex(data))
+                .unwrap_or_else(|e| panic!("{repo} {request} {}: {e}", p.equation));
+            found = Some((!p.no_value.covers(value)).then_some(value));
+        }
+    }
+    found
+}
+
+#[test]
+fn wrong_scalings_of_obdb_are_corrected() {
+    // REPO_FIXES and mg_fix in tools/gen_obdb.py, with the proof there.
+    for (repo, request, name, data, expected) in [
+        (
+            "Audi-e-tron-GT",
+            "221E33",
+            "HV battery cell voltage, maximum",
+            "9C40",
+            Some(4.0),
+        ),
+        (
+            "Audi-RS-e-tron",
+            "221E34",
+            "HV battery cell voltage, minimum",
+            "9088",
+            Some(3.7),
+        ),
+        (
+            "Audi-e-tron-GT",
+            "222AB2",
+            "HV battery, max energy",
+            "0690",
+            Some(84.0),
+        ),
+        (
+            "BMW-3-Series",
+            "224436",
+            "Absolute oil pressure",
+            "0FA0",
+            Some(400.0),
+        ),
+        (
+            "Aiways-U5",
+            "221000",
+            "Minimum cell voltage",
+            "0EF9",
+            Some(3.833),
+        ),
+        (
+            "Aiways-U5",
+            "221001",
+            "Maximum cell voltage",
+            "0F06",
+            Some(3.846),
+        ),
+        (
+            "Haval-Jolion-HEV",
+            "221110",
+            "Motor speed, GMCU",
+            "7FFF",
+            Some(-1.0),
+        ),
+        (
+            "Haval-Jolion-HEV",
+            "222110",
+            "Motor speed",
+            "91D9",
+            Some(4569.0),
+        ),
+        (
+            "Polestar-2",
+            "229861",
+            "High voltage system current",
+            "0FC7",
+            Some(403.9),
+        ),
+        (
+            "Polestar-2",
+            "2249D4",
+            "Electric front axle drive torque",
+            "000003FE",
+            Some(-0.2),
+        ),
+        (
+            "Subaru-Crosstrek",
+            "221024",
+            "Front right wheel speed",
+            "0B2A",
+            Some(160.7625),
+        ),
+        ("MG-ZS-EV", "22B401", "Motor torque", "8801", Some(205.0)),
+        ("MG-MG4", "22B921", "Odometer", "000000", None),
+        ("MG-MG4", "22B921", "Odometer", "00C350", Some(50000.0)),
+    ] {
+        let value = named_value(repo, request, name, data);
+        let Some(value) = value else {
+            panic!("{repo} has no {request} {name}");
+        };
+        match (value, expected) {
+            (Some(v), Some(e)) => assert!((v - e).abs() < 1e-6, "{repo} {name}: {v}, not {e}"),
+            (v, e) => assert_eq!(v, e, "{repo} {request} {name}"),
+        }
+    }
+    // Every wheel of the Solterra is a sensor whose place is not known.
+    assert!(
+        named_value(
+            "Subaru-Solterra",
+            "221005",
+            "Tire sensor 1 pressure",
+            "0000000000000000"
+        )
+        .is_some()
+    );
+    assert!(
+        named_value(
+            "Subaru-Solterra",
+            "221004",
+            "Tire sensor 4 temperature",
+            "00000000"
+        )
+        .is_some()
+    );
+
+    // Left out, because nothing shows what the numbers mean.
+    let asks = |repo: &str, header: &str, request: &str| {
+        obdb_packs()
+            .iter()
+            .filter(|p| p.repo == repo)
+            .flat_map(|p| obdb_pack_pids(&p.id))
+            .any(|p| p.request == request && p.header.ends_with(header))
+    };
+    assert!(!asks("Fiat-500X", "18DA10F1", "222005") && !asks("FIAT-500X", "18DA10F1", "222005"));
+    assert!(!asks("Ram-1500", "7E0", "22A0A3") && asks("Ram-2500", "7E0", "22A0A3"));
+    assert!(!asks("BYD-Sealion-6", "7E0", "220107") && asks("BYD-Sealion-6", "7E0", "22010F"));
+    assert!(!asks("MG-MG3", "7DF", "22B061") && asks("MG-MG4", "7DF", "22B061"));
+
+    // FFFE and the byte FE of an MG are "no value", in every cell module.
+    let mut modules = 0;
+    for pack in obdb_packs().iter().filter(|p| p.repo.starts_with("MG-")) {
+        for p in obdb_pack_pids(&pack.id) {
+            if p.response == "7ED" && p.unit == "V" && p.equation.contains("/2000+1") {
+                let raw = TorqueEquation::new(&p.equation).evaluate(&[0xFF, 0xFE, 0xFF, 0xFE]);
+                assert!(p.no_value.covers(raw.unwrap()), "{} {}", pack.id, p.name);
+                modules += 1;
+            }
+        }
+    }
+    assert!(modules > 100, "{modules}");
+}
+
 #[test]
 fn packs_have_titles_categories_and_a_search() {
     let pack = obdb_packs()
