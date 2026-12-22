@@ -10,6 +10,7 @@ La page **Valeurs en direct** (mode expert) montre ce que mesurent les capteurs 
 - Kilométrage, rapport engagé, température d'huile, consommation, couple, pression de suralimentation, températures d'échappement, filtre à particules, AdBlue, NOx et batterie hybride, dans la mesure où la voiture les transmet.
 - Une courbe défilante pour plusieurs valeurs à la fois. Sur de longues fenêtres (jusqu'à une heure), la courbe éclaircit les anciens points mais garde chaque pic et chaque creux.
 - Enregistrement en CSV.
+- Valeur minimale, moyenne et maximale de chaque mesure, et **vos propres seuils d'alerte** : quand une valeur passe au-dessus ou en dessous de votre seuil, un message apparaît sur toutes les pages, avec un son si vous le souhaitez.
 
 ## Valeurs constructeur et valeurs personnelles
 

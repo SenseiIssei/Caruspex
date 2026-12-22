@@ -10,6 +10,7 @@ De pagina **Live-waarden** (expertmodus) toont wat de sensoren op dit moment met
 - Kilometerstand, versnelling, olietemperatuur, brandstofverbruik, koppel, turbodruk, uitlaatgastemperaturen, roetfilter, AdBlue, NOx en hybride-accu, voor zover de auto ze meldt.
 - Een doorlopende grafiek voor meerdere waarden tegelijk. Over lange vensters (tot een uur) dunt de grafiek oude punten uit, maar houdt elke piek en elk dal.
 - Opnemen naar CSV.
+- Laagste, gemiddelde en hoogste waarde van elke meting, en **je eigen waarschuwingsgrenzen**: komt een waarde boven of onder je grens, dan verschijnt op elke pagina een melding, desgewenst met een toon.
 
 ## Fabrieks- en eigen waarden
 
