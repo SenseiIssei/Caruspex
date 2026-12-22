@@ -8,9 +8,10 @@ import { toast } from "../components/Toast";
 import { Button, Card, EmptyState, Page, PageHeader, Tabs } from "../components/ui";
 import { VehicleDiagram } from "../components/VehicleDiagram";
 import { translator } from "../i18n";
-import { useAppEvent, useBackendEvent } from "../lib/hooks";
+import { useAppEvent } from "../lib/hooks";
 import { navigate, openGarageReport, openReport } from "../shell/nav";
 import { importGarage, isoDate, latestOdometer, removeCar, serialiseGarage, useGarage } from "../state/garage";
+import { useLiveValues } from "../state/liveView";
 import { useSession } from "../state/session";
 import { CarCard } from "./garage/CarCard";
 import { FuelTab } from "./garage/FuelTab";
@@ -22,6 +23,7 @@ import { cancelText, shortDate } from "./garage/shared";
 import "./GaragePage.css";
 
 const tr = translator("caruspex::GaragePage");
+const ODOMETER = [0xa6];
 
 // --- Page -------------------------------------------------------------------------------------------
 
@@ -31,7 +33,6 @@ export default function GaragePage() {
   const identity = useSession((s) => s.identity);
   const [selected, setSelected] = useState("");
   const [current, setCurrent] = useState("");
-  const [currentKm, setCurrentKm] = useState(-1);
   const [tab, setTab] = useState(0);
 
   // The connected car is marked and picked once it is recognised and in the
@@ -47,9 +48,7 @@ export default function GaragePage() {
   }, [sessionVin, identity]);
 
   // Odometer of the connected car, for the service plan.
-  useBackendEvent("live_values", ({ rows }) => {
-    for (const row of rows) if (row.pid === 0xa6) setCurrentKm(row.value);
-  });
+  const currentKm = useLiveValues(ODOMETER)[0] ?? -1;
 
   useAppEvent<string>("dev:page", (name) => {
     if (!name.startsWith("garage:")) return;

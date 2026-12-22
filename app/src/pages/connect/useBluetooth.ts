@@ -4,12 +4,14 @@ import { useEffect, useState } from "react";
 import { call, type BleDeviceRow, type BluetoothAccess } from "../../api";
 import { translator } from "../../i18n";
 import { useBackendEvent } from "../../lib/hooks";
-import { isAndroid } from "../../lib/platform";
+import { isAndroid, isIos } from "../../lib/platform";
 import { BLE_KEYS, autoBle, initialBle, writeStored, type BleChoice, type Mode } from "./shared";
 
 const tr = translator("caruspex::ConnectPage");
 // Texts that came with Bluetooth LE on Android.
 const tb = translator("caruspex::Bluetooth");
+// Texts of the iPhone and iPad app.
+const ti = translator("caruspex::Iphone");
 
 export function useBluetooth(mode: Mode) {
   const [ble, setBle] = useState(initialBle);
@@ -17,12 +19,16 @@ export function useBluetooth(mode: Mode) {
   // The same on the phone: Bluetooth LE through Android's own GATT, classic
   // adapters once paired in the settings.
   const [bleNote, setBleNote] = useState(() =>
-    tr(
-      "Adapter mit Bluetooth LE (Vgate iCar Pro BLE, vLinker, OBDLink CX, " +
-        "Veepeak BLE) findet Caruspex direkt, ohne Koppeln. Klassische " +
-        "Bluetooth-Adapter einmal in den Systemeinstellungen koppeln, die PIN " +
-        "ist meist 1234 oder 0000, danach stehen sie hier in der Liste.",
-    ),
+    isIos
+      ? ti(
+          "iPhone und iPad lassen Apps nur mit Bluetooth-LE- und WLAN-Adaptern sprechen. Adapter mit klassischem Bluetooth oder USB-Kabel gehen hier nicht, auch nicht nach dem Koppeln in den Einstellungen.",
+        )
+      : tr(
+          "Adapter mit Bluetooth LE (Vgate iCar Pro BLE, vLinker, OBDLink CX, " +
+            "Veepeak BLE) findet Caruspex direkt, ohne Koppeln. Klassische " +
+            "Bluetooth-Adapter einmal in den Systemeinstellungen koppeln, die PIN " +
+            "ist meist 1234 oder 0000, danach stehen sie hier in der Liste.",
+        ),
   );
   // Android: may the app use Bluetooth, and whether the user was asked.
   const [btAccess, setBtAccess] = useState<BluetoothAccess | null>(null);
@@ -43,7 +49,7 @@ export function useBluetooth(mode: Mode) {
       // A known serial service is a hint only: lamps use the same modules.
       else if (d.profile) label += `  ·  ${tb("Serieller Dienst %1", d.profile)}`;
       if (d.rssi) label += `  ·  ${d.rssi} dBm`;
-      items.push({ id: d.id, name: d.name, kinds: kind, label });
+      items.push({ id: d.id, name: d.name, kinds: kind, label, adapter, rssi: d.rssi });
     }
     setBle((before) => {
       const keep = before.selected && items.some((i) => i.id === before.selected) ? before.selected : null;
@@ -75,7 +81,7 @@ export function useBluetooth(mode: Mode) {
     writeStored(BLE_KEYS.name, name);
     writeStored(BLE_KEYS.kinds, String(kinds));
     setBle((before) => {
-      const items = before.items.some((i) => i.id === id) ? before.items : [...before.items, { id, name, kinds, label: name || id }];
+      const items = before.items.some((i) => i.id === id) ? before.items : [...before.items, { id, name, kinds, label: name || id, adapter: true }];
       return { items, selected: id };
     });
   });

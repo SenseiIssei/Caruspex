@@ -112,6 +112,13 @@
 .sidebar-bottom { display: flex; flex-direction: column; gap: 1px; flex: none; }
 .nav-group { display: flex; flex-direction: column; gap: 1px; }
 .nav-section {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  border: 0;
+  background: none;
+  text-align: start;
   color: var(--text-faint);
   font-size: 11px;
   font-weight: 600;
@@ -120,10 +127,23 @@
   padding: 6px 12px 1px;
   white-space: nowrap;
   overflow: hidden;
+  cursor: pointer;
+  border-radius: 8px;
   transition: max-height 240ms var(--ease), padding 240ms var(--ease);
   max-height: 40px;
 }
-.sidebar.compact .nav-section { max-height: 10px; padding: 4px 0 0; }
+.nav-section:hover { color: var(--text-muted); }
+.nav-section-text { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* The arrow shows on the pointer, and always on a folded group. */
+.nav-section-arrow { flex: none; opacity: 0; transition: opacity 140ms var(--ease), transform 180ms var(--ease); }
+.nav-section:hover .nav-section-arrow, .nav-section:focus-visible .nav-section-arrow { opacity: 1; }
+.nav-group.closed .nav-section-arrow { opacity: 1; transform: rotate(-90deg); }
+:root[dir="rtl"] .nav-group.closed .nav-section-arrow { transform: rotate(90deg); }
+/* Folded: only the page on screen stays. */
+.nav-group.closed .nav-button:not(.active) { display: none; }
+/* Icons only: no headings, so nothing is folded. */
+.sidebar.compact .nav-section { max-height: 10px; padding: 4px 0 0; visibility: hidden; }
+.sidebar.compact .nav-group.closed .nav-button { display: flex; }
 
 .nav-button {
   position: relative;
@@ -306,7 +326,8 @@
   .sidebar { width: 68px; }
   .sidebar .nav-text { opacity: 0; width: 0; flex: 0 0 0; }
   .sidebar .nav-button { justify-content: center; padding: 0; gap: 0; }
-  .sidebar .nav-section { max-height: 10px; padding: 4px 0 0; font-size: 0; }
+  .sidebar .nav-section { max-height: 10px; padding: 4px 0 0; font-size: 0; visibility: hidden; }
+  .sidebar .nav-group.closed .nav-button { display: flex; }
   .sidebar .nav-badge { position: absolute; top: 2px; inset-inline-end: 2px; min-width: 16px; height: 16px; font-size: 10px; padding: 0 4px; }
   .page-inner { padding: 20px 18px 24px; }
   .version, .brand { display: none; }
@@ -317,18 +338,57 @@
   .window-button { width: 38px; }
 }
 
-/* --- Phones (Android app, or a desktop window this narrow) ------------------------------- */
+/* --- Phones (Android and iOS app, or a desktop window this narrow) ----------------------- */
 
 /* The phone has no window frame. */
-:root.android .window-buttons { display: none; }
-:root.android .titlebar { padding-inline-end: 6px; }
+:root.mobile .window-buttons { display: none; }
+:root.mobile .titlebar { padding-inline-end: 6px; }
+
+.bottom-bar { flex: none; display: flex; height: var(--bottom-bar); background: var(--sidebar); border-top: 1px solid var(--border); }
+.bottom-entry {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+.bottom-entry.active { color: var(--accent-hover); font-weight: 600; }
+/* A line at the top edge as well, so the page is not told by colour alone. */
+.bottom-entry.active::before { content: ""; position: absolute; top: -1px; width: 32px; height: 3px; border-radius: 0 0 3px 3px; background: var(--accent); }
+.bottom-text { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bottom-badge {
+  position: absolute;
+  top: 5px;
+  inset-inline-start: calc(50% + 6px);
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  font-size: 10.5px;
+  font-weight: 700;
+  background: color-mix(in srgb, var(--tone) 22%, var(--sidebar));
+  color: color-mix(in srgb, var(--tone) 85%, var(--text));
+}
+.bottom-badge.dot { min-width: 8px; width: 8px; height: 8px; padding: 0; background: var(--tone); }
 
 @media (max-width: 640px) {
+  :root { --bottom-bar: 58px; }
   /* The sidebar becomes a menu that slides in over the page. */
   .sidebar {
     position: fixed;
     top: 46px;
-    bottom: 0;
+    bottom: var(--bottom-bar);
     inset-inline-start: 0;
     z-index: 30;
     width: min(300px, 86vw);
@@ -343,11 +403,13 @@
   /* Full entries again (the 900 px rules above make them icons). */
   .sidebar .nav-text { opacity: 1; width: auto; flex: 1 1 auto; }
   .sidebar .nav-button { justify-content: flex-start; height: 44px; padding: 0 10px 0 12px; gap: 12px; }
-  .sidebar .nav-section { max-height: 40px; padding: 10px 12px 2px; font-size: 11px; }
+  .sidebar .nav-section { max-height: 44px; min-height: 40px; padding: 10px 12px 2px; font-size: 11px; visibility: inherit; }
+  .sidebar .nav-section-arrow { opacity: 1; }
+  .sidebar .nav-group.closed .nav-button:not(.active) { display: none; }
   .sidebar .nav-badge { position: static; min-width: 20px; height: 20px; font-size: 11px; padding: 0 6px; }
   .menu-backdrop {
     position: fixed;
-    inset: 46px 0 0 0;
+    inset: 46px 0 var(--bottom-bar) 0;
     z-index: 29;
     background: color-mix(in srgb, var(--bg) 60%, transparent);
     animation: fade-up 160ms var(--ease) both;
@@ -355,6 +417,8 @@
 
   .titlebar { gap: 4px; padding-inline-start: 6px; }
   .titlebar .logo-mark { display: none; }
+  /* As wide as the log button on the other side, so the state is centred. */
+  :root.mobile .titlebar-centre { padding-inline-start: 44px; }
   .titlebar .capsule { padding: 4px 10px; gap: 6px; }
   .titlebar .capsule-text { max-width: 42vw; }
   .update-button { padding: 0 10px; }
@@ -368,17 +432,27 @@
   .modal-head, .modal-foot { padding: 12px 14px; }
   .modal-body { padding: 14px; }
 
-  .toaster { inset-inline: 12px; bottom: 12px; align-items: stretch; }
+  .toaster { inset-inline: 12px; bottom: calc(var(--bottom-bar) + 12px); align-items: stretch; }
   .toast { max-width: none; }
   .log-inner { padding: 8px 10px 12px; }
 }
 
-/* Fingers: controls at least about 40 px high. */
+/* With the keyboard open the little height left is for the page. */
+@media (max-width: 640px) and (max-height: 420px) {
+  :root { --bottom-bar: 0px; }
+  .bottom-bar { display: none; }
+}
+
+/* Fingers: controls at least 44 px high. */
 @media (pointer: coarse) {
-  .btn { min-height: 42px; }
-  .btn.small { min-height: 36px; }
-  .chip { min-height: 36px; padding-inline: 14px; }
-  .input, .select { min-height: 42px; }
-  .tool-button { width: 40px; height: 40px; }
+  .btn, .btn.small { min-height: 44px; }
+  .btn.icon-only { min-width: 44px; }
+  .chip { min-height: 44px; padding-inline: 14px; }
+  .input, .select { min-height: 44px; }
+  .tool-button { width: 44px; height: 44px; }
+  .check { min-height: 44px; }
+  /* The title bar stays low; the state in it answers above and below. */
+  .capsule { position: relative; }
+  .capsule::after { content: ""; position: absolute; inset: -8px 0; }
   .tab { padding: 12px 14px; }
 }

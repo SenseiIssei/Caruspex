@@ -7,17 +7,19 @@ import { call, on, type CrashReport, type UpdateInfo } from "../api";
 import { confirm } from "../components/Modal";
 import { Toaster } from "../components/Toast";
 import { t, tn } from "../i18n";
+import { useBack } from "../lib/back";
 import { PageActiveContext } from "../lib/hooks";
 import { emitApp, onApp, useStore } from "../lib/store";
 import { ReportPreview } from "../report/ReportPreview";
 import { setFontScale, setHighContrast } from "../lib/access";
-import { isAndroid, usePhoneLayout } from "../lib/platform";
+import { isIos, isMobileApp, usePhoneLayout } from "../lib/platform";
 import { appendLog, applySettings, settingsStore } from "../state/session";
 import { openSetup, setupStore } from "../state/setup";
 import { SetupAssistant } from "./SetupAssistant";
 import { LogDrawer } from "./LogDrawer";
-import { markPagesMounted, navigate, navStore, pagesMounted, useCurrentPage } from "./nav";
+import { markEveryPageMounted, markPagesMounted, navigate, navStore, onEveryPage, openDevPage, pagesMounted, useCurrentPage } from "./nav";
 import { PAGES, isPageId, type PageId } from "./pages";
+import { BottomBar } from "./BottomBar";
 import { Sidebar } from "./Sidebar";
 import { TitleBar } from "./TitleBar";
 import { UpdateDialog } from "./UpdateDialog";
@@ -47,22 +49,25 @@ const PageSlot = memo(function PageSlot({ id, active, Component }: { id: PageId;
 function PageHost() {
   const current = useCurrentPage();
   const scroller = useRef<HTMLDivElement>(null);
-  // The page on screen first, so the window shows it before the other 28
-  // pages are built (they were more than half of the work before the first
-  // picture). The rest follows right after in a transition, which React
-  // builds in small slices; once they are mounted, pagesMounted() resolves
-  // and the start-up (app_info, the command line tasks, auto-connect) goes
-  // on, so every page listens before anything is connected.
-  const [all, setAll] = useState(false);
+  // The page on screen first, so the window shows it before any other is
+  // built. The pages that listen while hidden follow right after in a
+  // transition, which React builds in small slices; once they are mounted,
+  // pagesMounted() resolves and the start-up (app_info, the command line
+  // tasks, auto-connect) goes on, so they listen before anything is
+  // connected. The rest (`onDemand`) is built when it is opened.
+  const [built, setBuilt] = useState<"first" | "listening" | "every">("first");
   const [seen] = useState(() => new Set<PageId>());
   seen.add(current);
   useEffect(() => {
-    if (!all) startTransition(() => setAll(true));
-    else markPagesMounted();
-  }, [all]);
+    if (built === "first") startTransition(() => setBuilt("listening"));
+    else if (built === "listening") {
+      onEveryPage(() => setBuilt("every"));
+      markPagesMounted();
+    } else markEveryPageMounted();
+  }, [built]);
   return (
     <div className="pages" ref={scroller}>
-      {PAGES.filter(({ id }) => all || seen.has(id)).map(({ id, component }) => (
+      {PAGES.filter(({ id, onDemand }) => seen.has(id) || built === "every" || (built === "listening" && !onDemand)).map(({ id, component }) => (
         <PageSlot key={id} id={id} active={id === current} Component={component} />
       ))}
     </div>
@@ -75,6 +80,16 @@ export function App({ startPage }: { startPage: string | null }) {
   const phone = usePhoneLayout();
   const [menuOpen, setMenuOpen] = useState(false);
   const [logOpen, setLogOpen] = useState(false);
+  // Going back closes them on a phone, the menu on Escape as well: the focus
+  // is still on the button that opened it, outside the menu.
+  useBack(phone && menuOpen, () => setMenuOpen(false));
+  useBack(phone && logOpen, () => setLogOpen(false));
+  useEffect(() => {
+    if (!phone || !menuOpen) return;
+    const key = (e: KeyboardEvent) => e.key === "Escape" && setMenuOpen(false);
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [phone, menuOpen]);
   const [version, setVersion] = useState("");
   const [update, setUpdate] = useState<UpdateInfo | null>(null);
   // The dialog, and whether it installs without asking (only the one
@@ -163,7 +178,7 @@ export function App({ startPage }: { startPage: string | null }) {
       }
       // A phone has no COM ports; its USB adapters are listed on the
       // connection page.
-      if (!isAndroid) {
+      if (!isMobileApp) {
         try {
           const ports = await call("list_serial_ports");
           appendLog(
@@ -180,9 +195,10 @@ export function App({ startPage }: { startPage: string | null }) {
       if (settings.autoConnect && settings.lastPort) emitApp("connect:auto", settings.lastPort);
       // Asked once, on every installation, also after an update from a
       // version without the question: nothing goes to GitHub before a yes.
-      // Runs from the command line (a page, the demo car) are not asked.
+      // Runs from the command line (a page, the demo car) are not asked, and
+      // on iOS the App Store brings the updates.
       const automated = startPage !== null || new URLSearchParams(location.search).has("demo");
-      if (!settings.updateChoiceMade && !automated && !cancelled) {
+      if (!settings.updateChoiceMade && !automated && !isIos && !cancelled) {
         // On a first start the assistant comes first; the question follows
         // once it is closed, so two dialogs never sit on top of each other.
         await new Promise<void>((resolve) => {
@@ -222,7 +238,7 @@ export function App({ startPage }: { startPage: string | null }) {
       }
       if (startPage) {
         if (isPageId(startPage)) navigate(startPage);
-        else emitApp("dev:page", startPage);
+        else void openDevPage(startPage);
         if (startPage === "log") setLogOpen(true);
       }
     })();
@@ -239,8 +255,7 @@ export function App({ startPage }: { startPage: string | null }) {
         onOpenUpdate={() => setUpdateDialog({ autoStart: false })}
         logOpen={logOpen}
         onToggleLog={() => setLogOpen((v) => !v)}
-        onToggleSidebar={() => (phone ? setMenuOpen((v) => !v) : setCompact((v) => !v))}
-        menuOpen={phone && menuOpen}
+        onToggleSidebar={phone ? undefined : () => setCompact((v) => !v)}
       />
       <div className="window-body">
         <Sidebar compact={compact && !phone} menuOpen={phone && menuOpen} onNavigate={() => setMenuOpen(false)} />
@@ -250,6 +265,9 @@ export function App({ startPage }: { startPage: string | null }) {
           <LogDrawer open={logOpen} onClose={() => setLogOpen(false)} />
         </main>
       </div>
+      {phone ? (
+        <BottomBar menuOpen={menuOpen} onToggleMenu={() => setMenuOpen((v) => !v)} onNavigate={() => setMenuOpen(false)} />
+      ) : null}
       <Toaster />
       {update && updateDialog ? (
         <UpdateDialog update={update} autoStart={updateDialog.autoStart} onClose={() => setUpdateDialog(null)} />

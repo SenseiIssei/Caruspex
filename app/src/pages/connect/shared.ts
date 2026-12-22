@@ -20,6 +20,10 @@ export interface BleChoice {
   name: string;
   kinds: number;
   label: string;
+  // Recognised as an OBD adapter by the scan, or connected before; its
+  // signal in dBm.
+  adapter?: boolean;
+  rssi?: number;
 }
 
 export interface CanChoice {
@@ -50,6 +54,27 @@ export function writeStored(key: string, value: string): void {
   }
 }
 
+// The ways that lead to a real car. The one that worked last is chosen at
+// the next start; the demo car and a recording are not.
+const REAL_MODES: readonly Mode[] = ["cable", "ble", "wifi", "enet", "can"];
+const ANDROID_MODES: readonly Mode[] = ["cable", "ble", "wifi"];
+// iOS gives apps no USB.
+const IOS_MODES: readonly Mode[] = ["ble", "wifi"];
+const MODE_KEY = "caruspex.connect.mode";
+
+export function rememberMode(mode: Mode): void {
+  if (REAL_MODES.includes(mode)) writeStored(MODE_KEY, mode);
+}
+
+// Without a remembered way: the cable, on a phone Bluetooth, which most
+// adapters for phones have.
+export function initialMode(system: "desktop" | "android" | "ios"): Mode {
+  const last = readStored(MODE_KEY) as Mode;
+  const modes = { desktop: REAL_MODES, android: ANDROID_MODES, ios: IOS_MODES }[system];
+  if (modes.includes(last)) return last;
+  return system === "desktop" ? "cable" : "ble";
+}
+
 export function autoBle(): BleChoice {
   return { id: "", name: "", kinds: 0, label: tr("Automatisch suchen") };
 }
@@ -60,7 +85,7 @@ export function initialBle(): { items: BleChoice[]; selected: string } {
   if (!lastId) return { items, selected: "" };
   const lastName = readStored(BLE_KEYS.name);
   const kinds = Number(readStored(BLE_KEYS.kinds) || "1") || 1;
-  items.push({ id: lastId, name: lastName, kinds, label: lastName || lastId });
+  items.push({ id: lastId, name: lastName, kinds, label: lastName || lastId, adapter: true });
   return { items, selected: lastId };
 }
 
@@ -81,9 +106,16 @@ export const defaultSocketHint = () =>
       "unter dem Lenkrad oder hinter einer kleinen Klappe.",
   );
 
+// What was set in the same moment and is not in the state yet.
+export interface ConnectOverride {
+  mode?: Mode;
+  port?: string;
+  bleId?: string;
+}
+
 // startConnect of the page: connects with the current choice, or with
-// another mode or port that was just set.
-export type StartConnect = (override?: { mode?: Mode; port?: string }) => void;
+// another way that was just set.
+export type StartConnect = (override?: ConnectOverride) => void;
 
 // The values the handlers read when they run outside a render (app events
 // that connect right after changing the mode or the port).

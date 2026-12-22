@@ -2,7 +2,7 @@
 // settings of the chosen one and the truck option.
 import { Button, Check, Select, TextInput } from "../../components/ui";
 import { translator } from "../../i18n";
-import { isAndroid } from "../../lib/platform";
+import { isAndroid, isIos, isMobileApp } from "../../lib/platform";
 import { BluetoothPermission, ModeChip, RefreshButton } from "./parts";
 import { CAN_RATES, canFdPossible, portLabel, type StartConnect } from "./shared";
 import type { AdapterChoice } from "./useAdapterChoice";
@@ -58,6 +58,7 @@ export function AdapterOptions({ adapter, bt, startConnect }: { adapter: Adapter
     { value: 250, label: tk("250 kbit/s (schwarze Buchse, Typ 1)") },
     { value: 500, label: tk("500 kbit/s (grüne Buchse, Typ 2)") },
   ];
+  const bleChip = hasBle ? <ModeChip mode="ble" current={mode} icon="bluetooth" label={tr("Bluetooth")} onPick={setMode} /> : null;
   const truckPossible = mode !== "enet" && mode !== "replay" && mode !== "bmw";
 
   return (
@@ -65,24 +66,27 @@ export function AdapterOptions({ adapter, bt, startConnect }: { adapter: Adapter
       {/* Two rows, so the card keeps its width in every language: the
           cables first, then the ways without one. */}
       <div className="connect-chips">
-        <ModeChip
-          mode="cable"
-          current={mode}
-          icon="usb"
-          label={isAndroid ? ta("USB-Kabel (OTG)") : tr("USB oder COM-Port")}
-          onPick={setMode}
-        />
-        {hasBle ? <ModeChip mode="ble" current={mode} icon="bluetooth" label={tr("Bluetooth")} onPick={setMode} /> : null}
+        {isMobileApp ? bleChip : null}
+        {isIos ? null : (
+          <ModeChip
+            mode="cable"
+            current={mode}
+            icon="usb"
+            label={isAndroid ? ta("USB-Kabel (OTG)") : tr("USB oder COM-Port")}
+            onPick={setMode}
+          />
+        )}
+        {isMobileApp ? null : bleChip}
         <ModeChip mode="wifi" current={mode} icon="wifi" label={tr("WLAN")} onPick={setMode} />
         {/* A phone has neither a network cable nor CAN interfaces. */}
-        {isAndroid ? null : <ModeChip mode="enet" current={mode} icon="ethernet" label={tr("Netzwerkkabel")} onPick={setMode} />}
+        {isMobileApp ? null : <ModeChip mode="enet" current={mode} icon="ethernet" label={tr("Netzwerkkabel")} onPick={setMode} />}
       </div>
       <div className="connect-chips">
-        {isAndroid ? null : <ModeChip mode="can" current={mode} icon="cpu" label={tr("CAN-Interface")} onPick={setMode} />}
+        {isMobileApp ? null : <ModeChip mode="can" current={mode} icon="cpu" label={tr("CAN-Interface")} onPick={setMode} />}
         <ModeChip mode="demo" current={mode} icon="sparkles" label={tr("Demo-Auto")} onPick={setMode} />
         <ModeChip mode="replay" current={mode} icon="play" label={tr("Aufnahme")} onPick={setMode} />
         {/* The K-line cables need a COM port, which a phone does not have. */}
-        {isAndroid ? null : <ModeChip mode="bmw" current={mode} icon="car" label={tbmw("BMW E-Reihe")} onPick={setMode} />}
+        {isMobileApp ? null : <ModeChip mode="bmw" current={mode} icon="car" label={tbmw("BMW E-Reihe")} onPick={setMode} />}
       </div>
 
       <div className="connect-mode fade-in" key={mode}>

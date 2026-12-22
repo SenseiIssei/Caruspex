@@ -8,10 +8,11 @@ import { createRoot } from "react-dom/client";
 import { call, DEFAULT_SETTINGS } from "./api";
 import { effectiveLanguage, setLanguage, t } from "./i18n";
 import { setFontScale, setHighContrast } from "./lib/access";
-import { isAndroid } from "./lib/platform";
+import { isMobileApp } from "./lib/platform";
 import { setAppearance, type Appearance } from "./lib/theme";
 import { emitApp, emitAppWhenHeard } from "./lib/store";
 import { App } from "./shell/App";
+import { openDevPage } from "./shell/nav";
 import { isPageId } from "./shell/pages";
 import { loadGarage } from "./state/garage";
 import { startLiveLimits } from "./state/liveLimits";
@@ -24,7 +25,7 @@ import "./styles/widgets.css";
 async function boot(): Promise<void> {
   const params = new URLSearchParams(location.search);
   // No window frame on a phone: the window buttons go (shell.css).
-  document.documentElement.classList.toggle("android", isAndroid);
+  document.documentElement.classList.toggle("mobile", isMobileApp);
   const settings = await call("load_settings").catch(() => settingsStore.get().values);
   // ?mode=beginner or ?mode=pro (--mode) for this run, the setting stays.
   const mode = params.get("mode");
@@ -57,7 +58,7 @@ async function boot(): Promise<void> {
     // The connection jumps to the start page; ?page follows once it has
     // settled, the way --page does in the app.
     const page = params.get("page");
-    if (page) setTimeout(() => (isPageId(page) ? emitApp("navigate", page) : emitApp("dev:page", page)), 2500);
+    if (page) setTimeout(() => (isPageId(page) ? emitApp("navigate", page) : void openDevPage(page)), 2500);
   }
 }
 
