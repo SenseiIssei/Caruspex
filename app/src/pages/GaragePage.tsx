@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { call } from "../api";
 import { confirm } from "../components/Modal";
 import { toast } from "../components/Toast";
-import { Button, Card, EmptyState, Page, PageHeader, Tabs } from "../components/ui";
+import { Button, Card, EmptyState, Note, Page, PageHeader, Tabs } from "../components/ui";
 import { VehicleDiagram } from "../components/VehicleDiagram";
 import { translator } from "../i18n";
 import { useAppEvent, useBackendEvent } from "../lib/hooks";
@@ -27,6 +27,7 @@ const tr = translator("caruspex::GaragePage");
 
 export default function GaragePage() {
   const cars = useGarage((s) => s.cars);
+  const locked = useGarage((s) => s.locked);
   const sessionVin = useSession((s) => s.vin);
   const identity = useSession((s) => s.identity);
   const [selected, setSelected] = useState("");
@@ -136,6 +137,14 @@ export default function GaragePage() {
           </>
         }
       />
+
+      {locked ? (
+        <Note icon="alert" tone="var(--warn)" title={tr("Die gespeicherte Garage lässt sich gerade nicht öffnen")}>
+          {tr(
+            "Vielleicht hält ein anderes Programm die Datei fest, etwa eine Datensicherung. Es geht nichts verloren: Caruspex versucht es wieder und trägt dann nach, was in dieser Sitzung dazukommt.",
+          )}
+        </Note>
+      ) : null}
 
       {car ? (
         <div className="garage-columns">

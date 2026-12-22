@@ -1,0 +1,48 @@
+[
+ {
+  "context": "caruspex::GaragePage",
+  "de": "Die gespeicherte Garage lässt sich gerade nicht öffnen",
+  "en": "The saved garage cannot be opened right now",
+  "tr": {
+   "es": "El garaje guardado no se puede abrir en este momento",
+   "fr": "Le garage enregistré ne peut pas être ouvert pour le moment",
+   "pt": "A garagem guardada não pode ser aberta neste momento",
+   "it": "Il garage salvato al momento non si può aprire",
+   "nl": "De opgeslagen garage kan nu niet worden geopend",
+   "pl": "Zapisanego garażu nie można teraz otworzyć",
+   "cs": "Uloženou garáž teď nelze otevřít",
+   "ru": "Сохранённый гараж сейчас не открывается",
+   "uk": "Збережений гараж зараз не відкривається",
+   "tr": "Kayıtlı garaj şu anda açılamıyor",
+   "ar": "يتعذّر فتح المرآب المحفوظ حالياً",
+   "zh": "目前无法打开已保存的车库",
+   "ja": "保存されたガレージを今は開けません",
+   "ko": "저장된 차고를 지금 열 수 없습니다",
+   "hi": "सहेजा गया गैराज अभी नहीं खुल रहा है",
+   "id": "Garasi yang tersimpan sedang tidak bisa dibuka"
+  }
+ },
+ {
+  "context": "caruspex::GaragePage",
+  "de": "Vielleicht hält ein anderes Programm die Datei fest, etwa eine Datensicherung. Es geht nichts verloren: Caruspex versucht es wieder und trägt dann nach, was in dieser Sitzung dazukommt.",
+  "en": "Perhaps another program is holding the file, a backup for example. Nothing is lost: Caruspex tries again and then adds what this session has noted.",
+  "tr": {
+   "es": "Quizá otro programa tenga el archivo ocupado, por ejemplo una copia de seguridad. No se pierde nada: Caruspex lo intenta de nuevo y después añade lo anotado en esta sesión.",
+   "fr": "Un autre programme occupe peut-être le fichier, une sauvegarde par exemple. Rien n'est perdu : Caruspex réessaie, puis ajoute ce que cette session a noté.",
+   "pt": "Talvez outro programa esteja a usar o ficheiro, por exemplo uma cópia de segurança. Nada se perde: o Caruspex tenta de novo e depois acrescenta o que esta sessão anotou.",
+   "it": "Forse un altro programma tiene occupato il file, per esempio un backup. Non si perde nulla: Caruspex riprova e poi aggiunge quanto annotato in questa sessione.",
+   "nl": "Misschien houdt een ander programma het bestand vast, bijvoorbeeld een back-up. Er gaat niets verloren: Caruspex probeert het opnieuw en voegt dan toe wat deze sessie heeft genoteerd.",
+   "pl": "Być może plik jest zajęty przez inny program, na przykład kopię zapasową. Nic nie zginie: Caruspex spróbuje ponownie i dopisze to, co zanotowano w tej sesji.",
+   "cs": "Soubor možná drží jiný program, například záloha. Nic se neztratí: Caruspex to zkusí znovu a pak doplní, co si tato relace poznamenala.",
+   "ru": "Возможно, файл занят другой программой, например резервным копированием. Ничего не потеряется: Caruspex попробует снова и добавит всё, что записано за этот сеанс.",
+   "uk": "Можливо, файл зайнятий іншою програмою, наприклад резервним копіюванням. Нічого не загубиться: Caruspex спробує знову й додасть усе, що записано за цей сеанс.",
+   "tr": "Dosyayı başka bir program tutuyor olabilir, örneğin bir yedekleme. Hiçbir şey kaybolmaz: Caruspex yeniden dener ve bu oturumda not edilenleri ekler.",
+   "ar": "ربما يحتجز برنامج آخر الملف، كبرنامج نسخ احتياطي مثلاً. لن يضيع شيء: سيحاول Caruspex مجدداً ثم يضيف ما سُجّل في هذه الجلسة.",
+   "zh": "可能有其他程序正在占用该文件，例如备份程序。不会丢失任何内容：Caruspex 会再次尝试，然后补上本次会话记录的内容。",
+   "ja": "バックアップなど、別のプログラムがファイルを使用している可能性があります。失われるものはありません。Caruspex は再試行し、このセッションの記録を後から追加します。",
+   "ko": "백업 같은 다른 프로그램이 파일을 사용 중일 수 있습니다. 잃어버리는 것은 없습니다. Caruspex가 다시 시도한 뒤 이번 세션에서 기록한 내용을 추가합니다.",
+   "hi": "शायद कोई दूसरा प्रोग्राम फ़ाइल को रोके हुए है, जैसे बैकअप। कुछ नहीं खोता: Caruspex फिर कोशिश करता है और इस सत्र में दर्ज बातें जोड़ देता है।",
+   "id": "Mungkin program lain sedang memakai berkas itu, misalnya pencadangan. Tidak ada yang hilang: Caruspex mencoba lagi lalu menambahkan catatan dari sesi ini."
+  }
+ }
+]

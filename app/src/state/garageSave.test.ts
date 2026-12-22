@@ -1,4 +1,5 @@
-// A garage file that cannot be opened is never saved over.
+// A garage file that cannot be opened is never saved over, and it is opened
+// again later.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { GarageCar } from "../api";
 
@@ -8,27 +9,71 @@ vi.mock("../api", () => ({
   on: () => () => undefined,
 }));
 
-const { garageStore, loadGarage, removeCar } = await import("./garage");
+const { garageStore, loadGarage, removeCar, setNote, touchCar } = await import("./garage");
 
-beforeEach(() => {
+const car = (vin: string, more: Partial<GarageCar> = {}): GarageCar => ({
+  vin,
+  name: vin,
+  description: "",
+  bodyStyle: 0,
+  note: "",
+  firstSeen: "2025-01-01T00:00:00",
+  lastSeen: "2025-01-01T00:00:00",
+  checks: [],
+  trips: [],
+  fuel: [],
+  services: [],
+  ...more,
+});
+
+beforeEach(async () => {
   vi.useFakeTimers();
   calls.load.mockReset();
   calls.save.mockReset();
+  // An open garage without cars to start from.
+  calls.load.mockResolvedValueOnce([]);
+  await loadGarage();
+  await vi.advanceTimersByTimeAsync(1000);
+  calls.save.mockReset();
+  calls.load.mockRejectedValue("Access is denied");
 });
 
-describe("saving the garage", () => {
-  it("writes nothing while the file cannot be opened, and again once it can", async () => {
-    calls.load.mockRejectedValueOnce("Access is denied");
+describe("a garage file that cannot be opened", () => {
+  it("is not written, and the page can say so", async () => {
     await loadGarage();
-    expect(garageStore.get().loaded).toBe(true);
+    expect(garageStore.get()).toMatchObject({ loaded: true, locked: true });
+    touchCar("A", "Golf", "", 0);
     removeCar("A");
-    vi.advanceTimersByTime(1000);
+    await vi.advanceTimersByTimeAsync(3_600_000);
+    expect(calls.save).not.toHaveBeenCalled();
+  });
+
+  it("is tried again a few times, then only when something changes", async () => {
+    await loadGarage();
+    await vi.advanceTimersByTimeAsync(3_600_000);
+    const tries = calls.load.mock.calls.length;
+    await vi.advanceTimersByTimeAsync(3_600_000);
+    expect(calls.load.mock.calls.length).toBe(tries);
+    touchCar("A", "Golf", "", 0);
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(calls.load.mock.calls.length).toBe(tries + 1);
+  });
+
+  it("gets what the session noted once it opens", async () => {
+    await loadGarage();
+    touchCar("A", "Golf", "", 0);
+    setNote("A", "new tyres");
+    touchCar("C", "Polo", "", 0);
+    await vi.advanceTimersByTimeAsync(1000);
     expect(calls.save).not.toHaveBeenCalled();
 
-    calls.load.mockResolvedValueOnce([{ vin: "A" } as GarageCar, { vin: "B" } as GarageCar]);
-    await loadGarage();
-    removeCar("A");
-    vi.advanceTimersByTime(1000);
+    const check = { when: "2025-02-02T10:00:00" } as GarageCar["checks"][number];
+    calls.load.mockResolvedValue([car("A", { checks: [check] }), car("B")]);
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(garageStore.get().locked).toBe(false);
     expect(calls.save).toHaveBeenCalledTimes(1);
+    const saved = (calls.save.mock.calls[0]![0] as { cars: GarageCar[] }).cars;
+    expect(saved.map((c) => c.vin)).toEqual(["A", "B", "C"]);
+    expect(saved[0]).toMatchObject({ name: "Golf", note: "new tyres", firstSeen: "2025-01-01T00:00:00", checks: [check] });
   });
 });

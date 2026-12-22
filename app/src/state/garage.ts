@@ -8,9 +8,17 @@ import { createStore, useStore } from "../lib/store";
 
 const G = "caruspex::Garage";
 
-export const garageStore = createStore<{ cars: GarageCar[]; loaded: boolean }>({ cars: [], loaded: false });
+// locked: there is a garage file, but it could not be opened. Saving then
+// would replace every car in it with the few of this session.
+interface GarageState {
+  cars: GarageCar[];
+  loaded: boolean;
+  locked: boolean;
+}
 
-export function useGarage<S>(selector: (s: { cars: GarageCar[]; loaded: boolean }) => S): S {
+export const garageStore = createStore<GarageState>({ cars: [], loaded: false, locked: false });
+
+export function useGarage<S>(selector: (s: GarageState) => S): S {
   return useStore(garageStore, selector);
 }
 
@@ -37,18 +45,15 @@ function uuid(): string {
 }
 
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
-// There is a garage file, but it could not be opened: saving now would
-// replace every car in it with the few of this session.
-let unreadable = false;
 
 function commit(cars: GarageCar[]): void {
   garageStore.set({ cars });
   // Bundles quick successive changes into one write.
   if (saveTimer) clearTimeout(saveTimer);
-  if (unreadable) return;
   saveTimer = setTimeout(() => {
     saveTimer = null;
-    void call("garage_save", { cars: garageStore.get().cars });
+    if (garageStore.get().locked) void loadGarage();
+    else void call("garage_save", { cars: garageStore.get().cars });
   }, 150);
 }
 
@@ -63,15 +68,57 @@ function update(vin: string, change: (car: GarageCar) => GarageCar | null): void
   commit(copy);
 }
 
+// A backup or a virus scanner holds the file for seconds, seldom longer.
+// After these tries only the next change of the garage tries again.
+const RETRY_MS = [5_000, 30_000, 120_000, 600_000];
+let retryTimer: ReturnType<typeof setTimeout> | null = null;
+let retries = 0;
+
 export async function loadGarage(): Promise<void> {
+  let stored: GarageCar[];
   try {
-    const cars = (await call("garage_load")) ?? [];
-    unreadable = false;
-    garageStore.set({ cars: cars.filter((c) => c.vin), loaded: true });
+    stored = ((await call("garage_load")) ?? []).filter((c) => c.vin);
   } catch {
-    unreadable = true;
-    garageStore.set({ cars: [], loaded: true });
+    garageStore.set({ loaded: true, locked: true });
+    // A try that a change set off leaves the planned one as it is.
+    if (!retryTimer && retries < RETRY_MS.length) {
+      retryTimer = setTimeout(() => {
+        retryTimer = null;
+        void loadGarage();
+      }, RETRY_MS[retries++]);
+    }
+    return;
   }
+  if (retryTimer) clearTimeout(retryTimer);
+  retryTimer = null;
+  retries = 0;
+  const { cars, locked } = garageStore.get();
+  garageStore.set({ cars: stored, loaded: true, locked: false });
+  // What this session noted while the file was locked goes into it now.
+  if (locked && cars.length > 0) commit(addSession(stored, cars));
+}
+
+// The cars of the file with what a session without it has noted.
+function addSession(stored: GarageCar[], session: GarageCar[]): GarageCar[] {
+  const cars = [...stored];
+  for (const now of session) {
+    const i = cars.findIndex((c) => c.vin === now.vin);
+    if (i < 0) {
+      cars.push(now);
+      continue;
+    }
+    const before = cars[i]!;
+    // Every list of the session goes behind the stored one. The service
+    // plan of a car that looked new is only the usual start.
+    const joined = { ...before, ...now, firstSeen: before.firstSeen, name: now.name || before.name, note: now.note || before.note };
+    joined.description = now.description || before.description;
+    joined.checks = [...before.checks, ...now.checks];
+    joined.trips = [...before.trips, ...now.trips];
+    joined.fuel = [...before.fuel, ...now.fuel];
+    joined.services = [...before.services, ...now.services.filter((s) => !before.services.some((b) => b.title === s.title))];
+    cars[i] = joined;
+  }
+  return cars;
 }
 
 export function findCar(vin: string): GarageCar | undefined {
