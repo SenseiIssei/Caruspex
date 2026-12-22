@@ -1021,7 +1021,7 @@ export interface BleDeviceRow {
   kinds: number;
   // Signal strength in dBm, 0 when unknown (paired classic devices).
   rssi: number;
-  // The known adapter profile the device advertised ("FFF0", "vLinker"), empty if none.
+  // The known adapter profile the device advertised ("FFF0", "18F0"), empty if none.
   profile: string;
 }
 
