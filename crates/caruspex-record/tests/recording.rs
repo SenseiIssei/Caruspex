@@ -250,8 +250,18 @@ fn recording_keeps_every_byte_and_the_header_text() {
         "\",\"transport\":\"Scripted \u{e4}\",\"adapter\":\"Adapter \u{e4}\u{f6}\u{fc}\"}"
     ));
     let first = lines.next().unwrap();
-    assert!(first.starts_with("{\"t\":0."));
-    assert!(first.ends_with(",\"dir\":\"tx\",\"data\":\"01 0c\\r\"}"));
+    // Seconds with three decimals. How many went by is up to the computer.
+    let (time, rest) = first
+        .strip_prefix("{\"t\":")
+        .and_then(|l| l.split_once(','))
+        .unwrap();
+    let (seconds, decimals) = time.split_once('.').unwrap();
+    assert!(seconds.parse::<u32>().is_ok(), "{first}");
+    assert!(
+        decimals.len() == 3 && decimals.parse::<u32>().is_ok(),
+        "{first}"
+    );
+    assert_eq!(rest, "\"dir\":\"tx\",\"data\":\"01 0c\\r\"}");
     let second = lines.next().unwrap();
     assert!(second.contains(",\"dir\":\"rx\",\"data\":\"\\u0000\\u0001"));
     assert!(second.contains("\\u007f\\u0080\\u0081"));
