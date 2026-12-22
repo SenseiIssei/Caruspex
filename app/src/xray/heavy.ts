@@ -70,6 +70,7 @@ export const HEAVY_ROWS: HeavyRow[] = [
   { brand: "Peterbilt", model: "579", kind: "tractor", axles: 3 },
   { brand: "International", model: "LT", kind: "tractor", axles: 3 },
   { brand: "Mack", model: "Anthem", kind: "tractor", axles: 3 },
+  { brand: "Tesla", model: "Semi", kind: "tractor", axles: 3 },
 ];
 
 const US_MAKERS = ["Peterbilt", "Kenworth", "Freightliner", "Mack", "International", "Western Star"];

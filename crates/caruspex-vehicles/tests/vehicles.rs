@@ -522,6 +522,340 @@ fn new_brands_are_recognised_from_the_vin_and_found_in_the_catalog() {
     }
 }
 
+// Every code of the second round (2026-12-22), one row each: vPIC DecodeWMI,
+// the last seven from the Wikibooks list.
+#[test]
+#[rustfmt::skip]
+fn the_codes_of_the_second_round_name_their_brand() {
+    let _g = lock();
+    let codes = [
+        ("WV3", "Volkswagen"),
+        ("WB5", "BMW"),
+        ("5UM", "BMW"),
+        ("WMZ", "Mini"),
+        ("W1X", "Mercedes-Benz"),
+        ("W1Y", "Mercedes-Benz"),
+        ("W1Z", "Mercedes-Benz"),
+        ("WD3", "Mercedes-Benz"),
+        ("WDA", "Mercedes-Benz"),
+        ("WDZ", "Mercedes-Benz"),
+        ("8BN", "Mercedes-Benz"),
+        ("WD4", "Mercedes-Benz|Freightliner"),
+        ("WDP", "Freightliner"),
+        ("WDR", "Freightliner"),
+        ("WDY", "Freightliner"),
+        ("WD0", "Dodge"),
+        ("WD8", "Dodge"),
+        ("WDX", "Dodge"),
+        ("WD2", "Dodge|Freightliner"),
+        ("WD5", "Dodge|Freightliner"),
+        ("W04", "Buick"),
+        ("W06", "Cadillac|Opel"),
+        ("W08", "Saturn|Opel"),
+        ("ZN6", "Maserati"),
+        ("ZFB", "Fiat|Ram"),
+        ("7JD", "Volvo"),
+        ("7SY", "Polestar"),
+        ("5S3", "Saab"),
+        ("JT6", "Lexus"),
+        ("JT8", "Lexus"),
+        ("JH1", "Honda"),
+        ("JC1", "Fiat|Mazda"),
+        ("JB3", "Dodge"),
+        ("JF3", "Subaru"),
+        ("JF4", "Saab"),
+        ("1HF", "Honda"),
+        ("LPR", "Yamaha"),
+        ("MH3", "Yamaha"),
+        ("RKR", "Yamaha"),
+        ("ML5", "Kawasaki"),
+        ("ML0", "Ducati"),
+        ("JAL", "Isuzu|Chevrolet"),
+        ("KL5", "Suzuki"),
+        ("LRB", "Buick|Cadillac"),
+        ("ML3", "Mitsubishi"),
+        ("1GA", "Chevrolet"),
+        ("1GG", "Isuzu"),
+        ("1GH", "Oldsmobile|Holden"),
+        ("1GJ", "GMC"),
+        ("1G5", "GMC|Pontiac"),
+        ("1G7", "Pontiac"),
+        ("4KB", "Chevrolet"),
+        ("4KL", "Isuzu"),
+        ("54D", "Isuzu|Chevrolet|GMC"),
+        ("1HA", "Chevrolet|International"),
+        ("2GA", "Chevrolet"),
+        ("2GB", "Chevrolet"),
+        ("2GC", "Chevrolet"),
+        ("2GD", "GMC"),
+        ("2GE", "Cadillac"),
+        ("2GH", "GMC"),
+        ("2GJ", "GMC"),
+        ("2GT", "GMC"),
+        ("2G0", "GMC"),
+        ("2G3", "Oldsmobile"),
+        ("2G5", "Chevrolet"),
+        ("2G6", "Cadillac"),
+        ("2G7", "Pontiac"),
+        ("2G8", "Chevrolet"),
+        ("2C1", "Chevrolet"),
+        ("2CK", "Pontiac|GMC"),
+        ("2CT", "GMC"),
+        ("3GB", "Chevrolet"),
+        ("3GC", "Chevrolet"),
+        ("3GD", "GMC|Saab"),
+        ("3GG", "Cadillac"),
+        ("3GK", "GMC"),
+        ("3GM", "Chevrolet"),
+        ("3GP", "Honda"),
+        ("3GT", "GMC"),
+        ("3GY", "Cadillac"),
+        ("3G3", "Oldsmobile"),
+        ("3G4", "Buick"),
+        ("3G5", "Buick"),
+        ("1Y1", "Chevrolet"),
+        ("6G3", "Chevrolet"),
+        ("KL2", "Pontiac"),
+        ("1F6", "Ford"),
+        ("3AL", "Freightliner"),
+        ("4UZ", "Freightliner"),
+        ("3FN", "Ford"),
+        ("3FR", "Ford"),
+        ("2LN", "Lincoln"),
+        ("3LN", "Lincoln"),
+        ("1ZW", "Mercury"),
+        ("2MH", "Mercury"),
+        ("2MR", "Mercury"),
+        ("3ME", "Mercury"),
+        ("1C6", "Ram|Dodge|Jeep"),
+        ("1A4", "Chrysler"),
+        ("1A8", "Chrysler"),
+        ("4C3", "Chrysler"),
+        ("1B6", "Dodge"),
+        ("1B8", "Dodge"),
+        ("4B3", "Dodge"),
+        ("1D8", "Dodge"),
+        ("2J4", "Jeep"),
+        ("2B5", "Dodge"),
+        ("2B6", "Dodge"),
+        ("2B7", "Dodge"),
+        ("2B8", "Dodge"),
+        ("2D7", "Dodge"),
+        ("2D4", "Dodge"),
+        ("2D8", "Dodge"),
+        ("2V4", "Volkswagen"),
+        ("2V8", "Volkswagen"),
+        ("2C4", "Chrysler|Dodge|Volkswagen"),
+        ("2A8", "Chrysler"),
+        ("2C8", "Chrysler"),
+        ("3A4", "Chrysler"),
+        ("3A8", "Chrysler"),
+        ("3C8", "Chrysler"),
+        ("3C6", "Ram|Dodge"),
+        ("3C7", "Ram|Dodge"),
+        ("3B6", "Dodge"),
+        ("3B7", "Dodge"),
+        ("3D3", "Dodge"),
+        ("3D4", "Dodge"),
+        ("3D6", "Dodge|Ram"),
+        ("2HJ", "Honda"),
+        ("2HH", "Acura"),
+        ("2HU", "Acura"),
+        ("3CZ", "Honda"),
+        ("3DH", "Honda"),
+        ("3HD", "Honda|Acura"),
+        ("5FP", "Honda"),
+        ("5J7", "Honda"),
+        ("5KB", "Honda"),
+        ("4S6", "Honda"),
+        ("19V", "Acura"),
+        ("5FR", "Acura"),
+        ("5FS", "Acura"),
+        ("5KC", "Acura"),
+        ("4W5", "Acura"),
+        ("4TA", "Toyota"),
+        ("5TE", "Toyota"),
+        ("7SV", "Toyota"),
+        ("3TY", "Toyota"),
+        ("3MY", "Toyota|Scion"),
+        ("5BZ", "Nissan"),
+        ("4N2", "Nissan"),
+        ("5N3", "Infiniti"),
+        ("3N6", "Nissan|Chevrolet"),
+        ("3N8", "Nissan"),
+        ("1Z7", "Mitsubishi"),
+        ("4S2", "Isuzu"),
+        ("4NU", "Isuzu"),
+        ("5Z6", "Suzuki"),
+        ("5NT", "Hyundai"),
+        ("7YA", "Hyundai|Kia"),
+        ("3KM", "Hyundai|Kia"),
+        ("7FC", "Rivian"),
+        ("7UU", "Lucid"),
+        ("2S2", "Suzuki"),
+        ("JG1", "Chevrolet"),
+        ("JG7", "Suzuki"),
+        ("JGC", "Suzuki"),
+        ("JS4", "Suzuki"),
+        ("VSA", "Mercedes-Benz"),
+        ("WMX", "Mercedes-Benz"),
+        ("MBR", "Mercedes-Benz"),
+        ("HES", "Smart"),
+        ("MNA", "Ford"),
+        ("988", "Jeep|Ram|Fiat"),
+        ("MCA", "Fiat|Jeep"),
+    ];
+    for (wmi, brands) in codes {
+        let v = decode_vin(wmi, 2026);
+        assert_eq!(v.brand_candidates.join("|"), brands, "{wmi}");
+        for brand in brands.split('|') {
+            assert!(!catalog::models(brand).is_empty(), "{wmi} {brand}");
+        }
+        let entries = wmi_table().iter().filter(|e| e.wmi == wmi).count();
+        assert_eq!(entries, 1, "{wmi}");
+    }
+}
+
+// Patterns from NHTSA vPIC and the NHTSA complaints; serial numbers made up.
+#[test]
+fn position_4_tells_the_brands_of_a_shared_code_apart() {
+    let _g = lock();
+    for (vin, brand) in [
+        ("1C4RJFAG0DC000001", "Jeep"),
+        ("1C4RDHAG0DC000001", "Dodge"),
+        ("1C6HJTAG0LL000001", "Jeep"),
+        ("1C6RR7FT0GS000001", "Ram"),
+        ("2C3CDXBG0HH000001", "Dodge"),
+        ("2C3CCAAG0HH000001", "Chrysler"),
+        ("5N1AL0MM0EC000001", "Infiniti"),
+        ("5N1AT2MV0HC000001", "Nissan"),
+        ("5XYZU3LB0EG000001", "Hyundai"),
+        ("5XYKT3A60EG000001", "Kia"),
+        ("JTMABABA0PA000001", "Subaru"),
+        ("JTMBGAHC0TA000001", "Subaru"),
+        ("JTMABACA0PA000001", "Toyota"),
+        ("JTMRFREV0GJ000001", "Toyota"),
+    ] {
+        assert_eq!(
+            decode_vin(&with_check_digit(vin), 2026).brand,
+            brand,
+            "{vin}"
+        );
+    }
+    // Without a North American number the code stays open.
+    assert_eq!(decode_vin("KNMAZZZZZZZ000001", 2026).brand, "");
+}
+
+#[test]
+fn position_7_dates_cars_only() {
+    let _g = lock();
+    let years = |vin: &str| decode_vin(&with_check_digit(vin), 2026).model_years;
+    // A Harley and a Kenworth of 2013 with a digit at position 7.
+    assert_eq!(years("1HD1KB410DB000001"), [2013, 1983]);
+    assert_eq!(years("1XKAD49X0DJ000001"), [2013, 1983]);
+    // A car keeps the rule, also a letter there before 2010 (no 2031).
+    assert_eq!(years("1FMCU0GD0HUA00001"), [2017]);
+    assert_eq!(years("1HGCM826034000001"), [2003]);
+    assert_eq!(years("3C8FY4BB01T000001"), [2001]);
+    // The Tesla Roadster has a digit there in 2008 and in 2010.
+    assert_eq!(years("5YJRE11B081000001"), [2008]);
+    assert_eq!(years("5YJRE1A10A1000001"), [2010]);
+}
+
+// RDW "type" of the approvals (Europe) and NHTSA complaints (US codes).
+#[test]
+fn model_codes_name_the_right_generation() {
+    let _g = lock();
+    for (vin, model, generation) in [
+        ("WVWZZZ3CZFE000001", "Passat", "B8"),
+        ("WVWZZZ3CZ7E000001", "Passat", "B6"),
+        ("WVWZZZCJZSE000001", "Passat", "B9"),
+        ("WVWZZZ1KZAW000001", "Golf", "VI"),
+        ("WVGZZZCTZSW000001", "Tiguan", "III"),
+        ("WVWZZZEDZRE000001", "ID.7", "I"),
+        ("WAUZZZF20KN000001", "A6", "C8"),
+        ("WAUZZZGY0MA000001", "A3", "8Y"),
+        ("WAUZZZB85HA000001", "A4", "B9"),
+        ("TMBZZZNY0NF000001", "Enyaq", "I"),
+        ("TMBZZZ3T0JF000001", "Superb", "III"),
+        ("WP1ZZZ92ZDLA00001", "Cayenne", "92A"),
+        ("WP1ZZZXAZSL000001", "Macan Electric", "XAB"),
+        ("WP0ZZZYAZSL000001", "Panamera", "972"),
+    ] {
+        let g = catalog::match_vin(&decode_vin(vin, 2026))
+            .generation
+            .unwrap();
+        assert_eq!((g.model, g.generation), (model, generation), "{vin}");
+    }
+    for (vin, model, generation) in [
+        ("3VWDP7AJ0DM000001", "Jetta", "VI"),
+        ("WVWHD7AJ0DW000001", "Golf", "VI"),
+        ("WVWMP7AN0DE000001", "Passat CC", "I"),
+        ("WVGAV7AX0DW000001", "Tiguan", "I"),
+        ("WVGEP9BP0DD000001", "Touareg", "II"),
+        ("WAUFFAFL0DN000001", "A4", "B8"),
+        ("WAUFGAFC0DN000001", "A6", "C7"),
+        ("WA1LFAFP0DA000001", "Q5", "8R"),
+        ("WP1AA2A20DLA00001", "Cayenne", "92A"),
+        ("WP1AA2AY0KDA00001", "Cayenne", "9Y0"),
+        ("WP1AB2A50FLB00001", "Macan", "95B"),
+        ("WP0AB2A90DS100001", "911", "991"),
+        ("WP0AA2A70DL000001", "Panamera", "970"),
+        ("5YJRE1A10A1000001", "Roadster", "I"),
+        ("7G2CEHED0RA000001", "Cybertruck", "I"),
+        ("7G2TBEEB0SN000001", "Semi", "I"),
+        ("5YJAJEEU0TA000001", "Cybercab", "I"),
+        // Land Rover and Jaguar by position 4 (NHTSA vPIC).
+        ("SADHA2B10K1000001", "I-Pace", "X590"),
+        ("SADCA2B10H1000001", "F-Pace", "X761"),
+        ("SADFA2B10K1000001", "E-Pace", "X540"),
+        ("SALAA2B10BA000001", "Discovery", "4"),
+        ("SALAA2B106A000001", "Discovery", "3"),
+        ("SALCA2B10KA000001", "Discovery Sport", "L550"),
+        ("SALEA2B10LA000001", "Defender", "L663"),
+        ("SALFA2B10BA000001", "Freelander", "L359"),
+        ("SALGA2B10HA000001", "Range Rover", "L405"),
+        ("SALKA2B10PA000001", "Range Rover", "L460"),
+        ("SALMA2B108A000001", "Range Rover", "L322"),
+        ("SALRA2B10KA000001", "Discovery", "5"),
+        ("SALSA2B109A000001", "Range Rover Sport", "L320"),
+        ("SALWA2B10KA000001", "Range Rover Sport", "L494"),
+        ("SALVA2B10GA000001", "Range Rover Evoque", "L538"),
+        ("SALZA2B10MA000001", "Range Rover Evoque", "L551"),
+        ("SALYA2B10KA000001", "Range Rover Velar", "L560"),
+    ] {
+        let v = decode_vin(&with_check_digit(vin), 2026);
+        let g = catalog::match_vin(&v).generation.unwrap();
+        assert_eq!((g.model, g.generation), (model, generation), "{vin}");
+    }
+}
+
+#[test]
+fn a_year_outside_the_listed_generation_takes_the_one_of_that_year() {
+    let _g = lock();
+    // 5E is listed for the Octavia III (to 2020) only.
+    let m = catalog::match_vin(&decode_vin("TMBZZZ5E0PA000001", 2026));
+    assert_eq!(m.year, 2023);
+    let g = m.generation.unwrap();
+    assert_eq!((g.model, g.generation), ("Octavia", "IV"));
+    assert_eq!(m.confidence, 55);
+}
+
+#[test]
+fn names_people_type_are_found() {
+    let _g = lock();
+    let first = |q: &str| search_catalog(q, 5)[0];
+    assert_eq!(first("vauxhall astra").brand, "Opel");
+    assert_eq!(first("vauxhall corsa 2015").model, "Corsa");
+    let e = first("corsa-e");
+    assert!(
+        e.aliases.contains("Corsa-e") || e.generation == "F",
+        "{}",
+        catalog::display_name(e)
+    );
+    assert_eq!(first("corsa e").generation, "E");
+}
+
 #[test]
 fn every_catalog_brand_can_be_recognised_from_the_vin() {
     let _g = lock();

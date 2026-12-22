@@ -1,0 +1,4 @@
+{
+ "tesla-plug-1": "Para escuchar el bus CAN se usa un cable adaptador en la parte trasera de la consola central; los datos no están normalizados. El conector de diagnóstico propio de Tesla, en la zona de los pies del conductor, funciona con Ethernet, también el de 16 pines de los coches más recientes.",
+ "tesla-plug-2": "La toma de 16 pines en la zona de los pies del conductor usa Ethernet en lugar de OBD-II; los datos no están normalizados."
+}

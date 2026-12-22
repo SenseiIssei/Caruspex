@@ -5,10 +5,10 @@ Geschrieben von `tools/coverage.py` aus den Dateien im Repo, nicht von Hand änd
 | Stand | Anzahl |
 |---|---:|
 | Marken im Katalog (Pkw und Transporter) | 113 |
-| Modelle | 1.424 |
-| Baureihen | 2.394 |
-| Baureihen, die 2024 oder später gebaut werden | 751 |
-| Modelljahre (Baureihe mal Baujahr, bis 2027) | 19.193 |
+| Modelle | 1.425 |
+| Baureihen | 2.396 |
+| Baureihen, die 2024 oder später gebaut werden | 753 |
+| Modelljahre (Baureihe mal Baujahr, bis 2027) | 19.196 |
 | OBDb: Autos mit Werten | 643 |
 | OBDb: Werte | 185.703 |
 
@@ -18,13 +18,13 @@ Anteil der Baureihen, für die etwas da ist. "Gewichtet" zählt jede Baureihe so
 
 | Was | alle Baureihen | gebaut ab 2024 | gewichtet Europa | gewichtet USA | zählt für |
 |---|---:|---:|---:|---:|---:|
-| Baureihe aus der VIN | 80 % | 58 % | 90 % | 97 % | 341 |
-| Maße | 61 % | 74 % | 87 % | 43 % | 2394 |
-| Motorcodes | 2 % | 1 % | 17 % | 3 % | 2186 |
-| OBDb-Werte | 51 % | 53 % | 76 % | 94 % | 2120 |
-| Steuergeräte | 84 % | 75 % | 97 % | 100 % | 1636 |
-| Herstellercodes | 75 % | 66 % | 76 % | 100 % | 2120 |
-| OBD-Buchse | 36 % | 37 % | 66 % | 58 % | 2120 |
+| Baureihe aus der VIN | 92 % | 92 % | 100 % | 99 % | 342 |
+| Maße | 61 % | 73 % | 87 % | 43 % | 2396 |
+| Motorcodes | 2 % | 1 % | 17 % | 3 % | 2187 |
+| OBDb-Werte | 51 % | 53 % | 76 % | 94 % | 2121 |
+| Steuergeräte | 84 % | 75 % | 97 % | 100 % | 1637 |
+| Herstellercodes | 75 % | 66 % | 76 % | 100 % | 2121 |
+| OBD-Buchse | 36 % | 37 % | 66 % | 58 % | 2121 |
 
 Der Katalog selbst kennt 97,8 % der gezählten Autos in Europa und 98,7 % in den USA (Baujahre ab 1990).
 
@@ -288,7 +288,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | Alpina | 4 | 2013 bis 2025 |  | 25 % | 0 % | 25 % | 0 % | 0 % | 50 % | 0,0 |
 | Alpine | 4 | 1991 bis heute |  | 100 % | 0 % | 0 % | 100 % | 0 % | 0 % | 0,1 |
 | Aston Martin | 13 | 1972 bis heute |  | 88 % | 0 % | 0 % | 0 % | 0 % | 0 % | 0,2 |
-| Audi | 59 | 1978 bis heute | 83 % | 75 % | 8 % | 80 % | 100 % | 100 % | 49 % | 52,0 |
+| Audi | 59 | 1978 bis heute | 98 % | 75 % | 8 % | 80 % | 100 % | 100 % | 49 % | 52,0 |
 | Austin | 3 | 1980 bis 1994 |  | 100 % | 0 % |  |  |  |  | 0,0 |
 | Avatr | 3 | 2022 bis heute |  | 67 % | 0 % | 0 % | 0 % | 0 % | 50 % | 0,0 |
 | Bentley | 8 | 1980 bis heute |  | 84 % | 0 % | 14 % | 0 % | 0 % | 0 % | 0,4 |
@@ -301,7 +301,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | Chevrolet | 90 | 1976 bis heute |  | 34 % | 0 % | 72 % | 100 % | 100 % | 46 % | 129,1 |
 | Chrysler | 19 | 1987 bis heute |  | 41 % | 0 % | 35 % | 100 % | 100 % | 50 % | 15,2 |
 | Citroën | 48 | 1948 bis heute |  | 79 % | 0 % | 2 % | 100 % | 0 % | 17 % | 29,9 |
-| Cupra | 7 | 2018 bis heute | 29 % | 100 % | 0 % | 71 % | 100 % | 100 % | 43 % | 3,1 |
+| Cupra | 7 | 2018 bis heute | 100 % | 100 % | 0 % | 71 % | 100 % | 100 % | 43 % | 3,1 |
 | Dacia | 15 | 1969 bis heute |  | 97 % | 7 % | 57 % | 100 % | 0 % | 0 % | 7,9 |
 | Daewoo | 11 | 1990 bis 2008 |  | 98 % | 0 % | 0 % | 0 % | 0 % | 0 % | 0,2 |
 | Daihatsu | 19 | 1983 bis 2017 |  | 62 % | 0 % | 1 % | 0 % | 0 % | 19 % | 1,8 |
@@ -363,7 +363,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | Plymouth | 7 | 1978 bis 2002 |  | 61 % | 0 % | 0 % |  | 0 % | 50 % | 0,1 |
 | Polestar | 5 | 2019 bis heute |  | 100 % | 0 % | 40 % | 0 % | 0 % | 0 % | 1,4 |
 | Pontiac | 18 | 1982 bis 2010 |  | 36 % | 0 % | 0 % | 100 % | 100 % | 43 % | 3,5 |
-| Porsche | 29 | 1973 bis heute | 66 % | 66 % | 0 % | 72 % | 100 % | 100 % | 35 % | 6,3 |
+| Porsche | 30 | 1973 bis heute | 77 % | 63 % | 0 % | 74 % | 100 % | 100 % | 35 % | 6,3 |
 | Proton | 5 | 2016 bis heute |  | 65 % | 0 % | 0 % | 0 % | 0 % | 50 % | 0,0 |
 | Ram | 5 | 2009 bis heute |  | 40 % | 0 % | 100 % | 100 % | 100 % | 50 % | 19,6 |
 | Renault | 68 | 1961 bis heute |  | 77 % | 3 % | 49 % | 100 % | 0 % | 4 % | 49,0 |
@@ -373,19 +373,19 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | Saab | 10 | 1968 bis 2014 |  | 72 % | 0 % | 0 % | 0 % | 100 % | 0 % | 1,8 |
 | Saturn | 9 | 1991 bis 2010 |  | 36 % | 0 % | 0 % | 100 % | 100 % | 44 % | 2,1 |
 | Scion | 10 | 2003 bis 2016 |  | 30 % | 0 % | 52 % | 100 % | 100 % | 50 % | 3,0 |
-| SEAT | 28 | 1982 bis heute | 79 % | 83 % | 4 % | 58 % | 100 % | 100 % | 42 % | 18,4 |
-| Škoda | 28 | 1976 bis heute | 71 % | 96 % | 12 % | 24 % | 100 % | 100 % | 63 % | 26,7 |
+| SEAT | 28 | 1982 bis heute | 86 % | 83 % | 4 % | 58 % | 100 % | 100 % | 42 % | 18,4 |
+| Škoda | 28 | 1976 bis heute | 93 % | 96 % | 12 % | 24 % | 100 % | 100 % | 63 % | 26,7 |
 | Smart | 9 | 1998 bis heute | 67 % | 83 % | 0 % | 33 % | 100 % | 100 % | 33 % | 2,0 |
 | SsangYong | 13 | 1993 bis heute |  | 60 % | 0 % | 0 % | 0 % | 0 % | 35 % | 0,5 |
 | Subaru | 43 | 1984 bis heute |  | 54 % | 0 % | 83 % | 100 % | 100 % | 42 % | 20,5 |
 | Suzuki | 35 | 1981 bis heute |  | 63 % | 0 % | 40 % | 0 % | 100 % | 30 % | 18,5 |
 | Talbot | 3 | 1977 bis 1987 |  | 75 % | 0 % |  |  |  |  | 0,0 |
 | Tata | 6 | 2016 bis heute |  | 67 % | 0 % | 0 % | 0 % | 0 % | 50 % | 0,0 |
-| Tesla | 6 | 2008 bis heute |  | 100 % |  |  |  |  |  | 17,1 |
+| Tesla | 7 | 2008 bis heute |  | 86 % |  |  |  |  |  | 17,1 |
 | Toyota | 123 | 1979 bis heute |  | 45 % | 3 % | 76 % | 100 % | 100 % | 46 % | 194,2 |
 | Trabant | 2 | 1964 bis 1991 |  | 62 % | 0 % |  |  |  |  | 0,0 |
 | VinFast | 9 | 2019 bis heute |  | 33 % | 0 % | 0 % | 0 % | 0 % | 44 % | 0,0 |
-| Volkswagen | 96 | 1938 bis heute | 77 % | 76 % | 19 % | 72 % | 100 % | 100 % | 51 % | 127,0 |
+| Volkswagen | 96 | 1938 bis heute | 95 % | 76 % | 19 % | 72 % | 100 % | 100 % | 51 % | 127,0 |
 | Volvo | 31 | 1974 bis heute |  | 83 % | 0 % | 50 % | 100 % | 100 % | 22 % | 32,4 |
 | Voyah | 3 | 2021 bis heute |  | 83 % | 0 % | 0 % | 0 % | 0 % | 50 % | 0,0 |
 | Wartburg | 2 | 1966 bis 1991 |  | 88 % | 0 % |  |  |  |  | 0,0 |
@@ -550,8 +550,8 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | A6 C6 | 2004 bis 2011 | ja | teils | ja | ja | ja | ja | ja |
 | A6 C7 | 2011 bis 2018 | ja | ja | nein | ja | ja | ja | ja |
 | A6 C8 | 2018 bis 2025 | ja | ja | nein | ja | ja | ja | ja |
-| A6 C9 | ab 2025 | nein | nein | nein | ja | ja | ja | nein |
-| A6 e-tron C9 | ab 2024 | nein | ja |  | nein | ja | ja | teils |
+| A6 C9 | ab 2025 | ja | nein | nein | ja | ja | ja | nein |
+| A6 e-tron C9 | ab 2024 | ja | ja |  | nein | ja | ja | teils |
 | A7 4G | 2010 bis 2018 | ja | ja | nein | ja | ja | ja | teils |
 | A7 4K | ab 2018 | ja | ja | nein | ja | ja | ja | teils |
 | A8 D2 | 1994 bis 2002 | ja | teils | nein | nein |  | ja | nein |
@@ -565,7 +565,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | A4 B9 | 2015 bis 2024 | ja | ja | nein | ja | ja | ja | ja |
 | A5 B8 | 2007 bis 2016 | ja | teils | nein | ja | ja | ja | teils |
 | A5 F5 | 2016 bis 2024 | ja | ja | nein | ja | ja | ja | teils |
-| A5 B10 | ab 2024 | nein | ja | nein | ja | ja | ja | teils |
+| A5 B10 | ab 2024 | ja | ja | nein | ja | ja | ja | teils |
 | A3 8L | 1996 bis 2003 | ja | teils | nein | ja |  | ja | nein |
 | A3 8P | 2003 bis 2013 | ja | teils | ja | ja | ja | ja | ja |
 | A3 8V | 2012 bis 2020 | ja | ja | ja | ja | ja | ja | ja |
@@ -579,20 +579,20 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | Q2 GA | ab 2016 | ja | ja | nein | ja | ja | ja | ja |
 | Q3 8U | 2011 bis 2018 | ja | ja | nein | ja | ja | ja | ja |
 | Q3 F3 | 2018 bis 2025 | ja | ja | nein | ja | ja | ja | ja |
-| Q3 III | ab 2025 | nein | nein | nein | ja | ja | ja | nein |
+| Q3 III | ab 2025 | ja | nein | nein | ja | ja | ja | nein |
 | Q5 8R | 2008 bis 2017 | ja | ja | nein | ja | ja | ja | ja |
 | Q5 FY | 2017 bis 2024 | ja | ja | nein | ja | ja | ja | ja |
-| Q5 GU | ab 2024 | nein | ja | nein | ja | ja | ja | teils |
+| Q5 GU | ab 2024 | ja | ja | nein | ja | ja | ja | teils |
 | Q7 4L | 2005 bis 2015 | ja | teils | nein | teils | ja | ja | teils |
 | Q7 4M | ab 2015 | ja | ja | nein | ja | ja | ja | teils |
 | Q8 4M | ab 2018 | ja | ja | nein | ja | ja | ja | teils |
 | e-tron GE | 2018 bis 2025 | ja | ja |  | ja | ja | ja | teils |
-| Q4 e-tron F4 | ab 2021 | nein | ja |  | ja | ja | ja | teils |
-| Q6 e-tron GF | ab 2024 | nein | ja |  | ja | ja | ja | teils |
-| e-tron GT F8 | ab 2021 | nein | ja |  | ja | ja | ja | teils |
+| Q4 e-tron F4 | ab 2021 | ja | ja |  | ja | ja | ja | teils |
+| Q6 e-tron GF | ab 2024 | ja | ja |  | ja | ja | ja | teils |
+| e-tron GT F8 | ab 2021 | ja | ja |  | ja | ja | ja | teils |
 | R8 42 | 2006 bis 2015 | ja | teils | nein | nein | ja | ja | nein |
 | R8 4S | 2015 bis 2024 | ja | ja | nein | nein | ja | ja | teils |
-| A2 e-tron I | ab 2026 | nein | ja |  | nein | ja | ja | nein |
+| A2 e-tron I | ab 2026 | ja | ja |  | nein | ja | ja | nein |
 | Q9 I | ab 2027 | nein | nein | nein | nein | ja | ja | nein |
 
 </details>
@@ -1005,13 +1005,13 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 
 | Baureihe | Baujahre | Baureihe aus der VIN | Maße | Motorcodes | OBDb-Werte | Steuergeräte | Herstellercodes | OBD-Buchse |
 |---|---|---|---|---|---|---|---|---|
-| Ateca I | 2018 bis 2024 | nein | ja | nein | nein | ja | ja | teils |
+| Ateca I | 2018 bis 2024 | ja | ja | nein | nein | ja | ja | teils |
 | Leon IV | ab 2020 | ja | ja | nein | ja | ja | ja | teils |
 | Formentor I | ab 2020 | ja | ja | nein | ja | ja | ja | teils |
-| Born I | ab 2021 | nein | ja |  | ja | ja | ja | teils |
-| Tavascan I | ab 2024 | nein | ja |  | ja | ja | ja | teils |
-| Terramar I | ab 2024 | nein | ja | nein | ja | ja | ja | teils |
-| Raval I | ab 2026 | nein | ja |  | nein | ja | ja | nein |
+| Born I | ab 2021 | ja | ja |  | ja | ja | ja | teils |
+| Tavascan I | ab 2024 | ja | ja |  | ja | ja | ja | teils |
+| Terramar I | ab 2024 | ja | ja | nein | ja | ja | ja | teils |
+| Raval I | ab 2026 | ja | ja |  | nein | ja | ja | nein |
 
 </details>
 
@@ -2754,7 +2754,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 
 </details>
 
-<details><summary>Porsche (29)</summary>
+<details><summary>Porsche (30)</summary>
 
 | Baureihe | Baujahre | Baureihe aus der VIN | Maße | Motorcodes | OBDb-Werte | Steuergeräte | Herstellercodes | OBD-Buchse |
 |---|---|---|---|---|---|---|---|---|
@@ -2777,16 +2777,17 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | Cayman 981c | 2013 bis 2016 | ja | nein | nein | ja | ja | ja | teils |
 | 718 Cayman 982c | ab 2016 | ja | ja | nein | ja | ja | ja | teils |
 | Cayenne 9PA | 2002 bis 2010 | ja | nein | nein | teils | ja | ja | nein |
-| Cayenne 92A | 2010 bis 2017 | nein | nein | nein | ja | ja | ja | teils |
+| Cayenne 92A | 2010 bis 2017 | ja | nein | nein | ja | ja | ja | teils |
 | Cayenne 9Y0 | ab 2017 | ja | nein | nein | ja | ja | ja | teils |
 | Panamera 970 | 2009 bis 2016 | ja | ja | nein | ja | ja | ja | teils |
-| Panamera 971 | ab 2016 | ja | ja | nein | ja | ja | ja | teils |
+| Panamera 971 | 2016 bis 2024 | ja | ja | nein | ja | ja | ja | teils |
+| Panamera 972 | ab 2024 | ja | nein | nein | ja | ja | ja | teils |
 | Macan 95B | 2014 bis 2024 | ja | ja | nein | ja | ja | ja | teils |
-| Macan Electric XAB | ab 2024 | nein | ja |  | ja | ja | ja | teils |
+| Macan Electric XAB | ab 2024 | ja | ja |  | ja | ja | ja | teils |
 | Taycan J1 | ab 2019 | ja | ja |  | teils | ja | ja | teils |
 | Carrera GT 980 | 2003 bis 2006 | nein | ja | nein | nein |  | ja | nein |
 | 918 Spyder 918 | 2013 bis 2015 | nein | ja | nein | nein | ja | ja | nein |
-| Cayenne Electric I | ab 2026 | nein | nein |  | nein | ja | ja | nein |
+| Cayenne Electric I | ab 2026 | ja | nein |  | nein | ja | ja | nein |
 
 </details>
 
@@ -3011,10 +3012,10 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | Mii I | 2011 bis 2021 | ja | ja | nein | ja | ja | ja | teils |
 | Toledo IV | 2012 bis 2019 | ja | ja | nein | nein | ja | ja | teils |
 | Leon III | 2012 bis 2020 | ja | teils | ja | ja | ja | ja | ja |
-| Ateca I | ab 2016 | nein | ja | nein | ja | ja | ja | ja |
+| Ateca I | ab 2016 | ja | ja | nein | ja | ja | ja | ja |
 | Ibiza V | ab 2017 | ja | ja | nein | ja | ja | ja | ja |
 | Arona I | ab 2017 | ja | ja | nein | ja | ja | ja | ja |
-| Tarraco I | 2018 bis 2024 | nein | ja | nein | ja | ja | ja | teils |
+| Tarraco I | 2018 bis 2024 | ja | ja | nein | ja | ja | ja | teils |
 | Leon IV | ab 2020 | ja | ja | nein | ja | ja | ja | ja |
 
 </details>
@@ -3038,19 +3039,19 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | Superb I | 2001 bis 2008 | ja | ja | nein | nein | ja | ja | nein |
 | Superb II | 2008 bis 2015 | ja | teils | nein | nein | ja | ja | ja |
 | Superb III | 2015 bis 2023 | ja | ja | nein | nein | ja | ja | ja |
-| Superb IV | ab 2023 | nein | ja | nein | nein | ja | ja | ja |
+| Superb IV | ab 2023 | ja | ja | nein | nein | ja | ja | ja |
 | Yeti I | 2009 bis 2017 | ja | ja | nein | nein | ja | ja | teils |
 | Rapid NH | 2012 bis 2019 | ja | ja | nein | nein | ja | ja | teils |
 | Citigo I | 2011 bis 2020 | ja | ja | nein | teils | ja | ja | teils |
 | Kodiaq I | 2016 bis 2024 | ja | ja | nein | nein | ja | ja | ja |
-| Kodiaq II | ab 2024 | nein | ja | nein | nein | ja | ja | teils |
+| Kodiaq II | ab 2024 | ja | ja | nein | nein | ja | ja | teils |
 | Karoq I | ab 2017 | ja | ja | nein | ja | ja | ja | ja |
 | Kamiq I | ab 2019 | ja | ja | nein | nein | ja | ja | ja |
 | Scala I | ab 2019 | ja | ja | nein | nein | ja | ja | ja |
-| Enyaq I | ab 2020 | nein | ja |  | ja | ja | ja | teils |
-| Elroq I | ab 2024 | nein | ja |  | nein | ja | ja | teils |
-| Epiq I | ab 2026 | nein | ja |  | nein | ja | ja | nein |
-| Peaq I | ab 2026 | nein | ja |  | nein | ja | ja | nein |
+| Enyaq I | ab 2020 | ja | ja |  | ja | ja | ja | teils |
+| Elroq I | ab 2024 | ja | ja |  | nein | ja | ja | teils |
+| Epiq I | ab 2026 | ja | ja |  | nein | ja | ja | nein |
+| Peaq I | ab 2026 | ja | ja |  | nein | ja | ja | nein |
 
 </details>
 
@@ -3205,7 +3206,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 
 </details>
 
-<details><summary>Tesla (6)</summary>
+<details><summary>Tesla (7)</summary>
 
 | Baureihe | Baujahre | Baureihe aus der VIN | Maße | Motorcodes | OBDb-Werte | Steuergeräte | Herstellercodes | OBD-Buchse |
 |---|---|---|---|---|---|---|---|---|
@@ -3215,6 +3216,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | Model 3 I | ab 2017 |  | ja |  |  |  |  |  |
 | Model Y I | ab 2020 |  | ja |  |  |  |  |  |
 | Cybertruck I | ab 2023 |  | ja |  |  |  |  |  |
+| Cybercab I | ab 2026 |  | nein |  |  |  |  |  |
 
 </details>
 
@@ -3414,12 +3416,12 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | Passat B6 | 2005 bis 2010 | ja | teils | ja | ja | ja | ja | ja |
 | Passat B7 | 2010 bis 2015 | ja | teils | ja | ja | ja | ja | ja |
 | Passat B8 | 2014 bis 2023 | ja | ja | ja | ja | ja | ja | ja |
-| Passat B9 | ab 2023 | nein | ja | nein | ja | ja | ja | ja |
+| Passat B9 | ab 2023 | ja | ja | nein | ja | ja | ja | ja |
 | Passat NMS I | 2011 bis 2022 | ja | teils | nein | nein | ja | ja | teils |
 | Atlas I | ab 2017 | ja | ja | nein | ja | ja | ja | teils |
 | Atlas Cross Sport I | ab 2019 | ja | nein | nein | nein | ja | ja | teils |
 | Routan I | 2008 bis 2014 | nein | ja | nein | nein | ja | ja | nein |
-| Taos I | ab 2022 | nein | teils | nein | ja | ja | ja | nein |
+| Taos I | ab 2022 | ja | teils | nein | ja | ja | ja | nein |
 | Passat CC I | 2008 bis 2016 | ja | teils | nein | ja | ja | ja | teils |
 | Arteon I | ab 2017 | ja | ja | nein | teils | ja | ja | ja |
 | Phaeton I | 2002 bis 2016 | ja | teils | nein | nein | ja | ja | nein |
@@ -3443,36 +3445,36 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | Touareg III | ab 2018 | ja | ja | nein | ja | ja | ja | teils |
 | Tiguan I | 2007 bis 2016 | ja | ja | ja | ja | ja | ja | ja |
 | Tiguan II | 2016 bis 2024 | ja | ja | ja | ja | ja | ja | ja |
-| Tiguan III | ab 2024 | nein | ja | nein | ja | ja | ja | ja |
-| Tayron I | ab 2024 | nein | ja | nein | ja | ja | ja | teils |
+| Tiguan III | ab 2024 | ja | ja | nein | ja | ja | ja | ja |
+| Tayron I | ab 2024 | ja | ja | nein | ja | ja | ja | teils |
 | T-Roc I | 2017 bis 2025 | ja | ja | nein | ja | ja | ja | ja |
-| T-Roc II | ab 2025 | nein | nein | nein | ja | ja | ja | nein |
-| T-Cross I | ab 2018 | nein | ja | nein | ja | ja | ja | ja |
-| Taigo I | ab 2021 | nein | ja | nein | ja | ja | ja | teils |
+| T-Roc II | ab 2025 | ja | nein | nein | ja | ja | ja | nein |
+| T-Cross I | ab 2018 | ja | ja | nein | ja | ja | ja | ja |
+| Taigo I | ab 2021 | ja | ja | nein | ja | ja | ja | teils |
 | ID.3 I | ab 2019 | ja | ja |  | teils | ja | ja | teils |
 | ID.4 I | ab 2020 | ja | ja |  | ja | ja | ja | teils |
-| ID.5 I | ab 2021 | nein | ja |  | teils | ja | ja | teils |
-| ID.7 I | ab 2023 | nein | ja |  | teils | ja | ja | teils |
-| ID. Buzz I | ab 2022 | nein | ja |  | ja | ja | ja | teils |
+| ID.5 I | ab 2021 | ja | ja |  | teils | ja | ja | teils |
+| ID.7 I | ab 2023 | ja | ja |  | teils | ja | ja | teils |
+| ID. Buzz I | ab 2022 | ja | ja |  | ja | ja | ja | teils |
 | Caddy I | 1979 bis 1992 | ja | nein | nein |  |  |  |  |
 | Caddy II | 1995 bis 2004 | ja | nein | nein | teils |  | ja | nein |
 | Caddy III | 2003 bis 2020 | ja | ja | ja | ja | ja | ja | ja |
-| Caddy V | ab 2020 | nein | ja | nein | ja | ja | ja | ja |
+| Caddy V | ab 2020 | ja | ja | nein | ja | ja | ja | ja |
 | Transporter T3 | 1979 bis 1992 | ja | teils | nein |  |  |  |  |
 | Transporter T4 | 1990 bis 2003 | ja | teils | nein | ja |  | ja | nein |
 | Transporter T5 | 2003 bis 2015 | ja | ja | ja | ja | ja | ja | ja |
-| Transporter T6 | 2015 bis 2019 | nein | ja | nein | ja | ja | ja | ja |
-| Transporter T6.1 | 2019 bis 2024 | nein | ja | nein | ja | ja | ja | ja |
-| Transporter VII | ab 2024 | nein | ja | nein | ja | ja | ja | nein |
-| Multivan T7 | ab 2021 | nein | ja | nein | ja | ja | ja | teils |
+| Transporter T6 | 2015 bis 2019 | ja | ja | nein | ja | ja | ja | ja |
+| Transporter T6.1 | 2019 bis 2024 | ja | ja | nein | ja | ja | ja | ja |
+| Transporter VII | ab 2024 | ja | ja | nein | ja | ja | ja | nein |
+| Multivan T7 | ab 2021 | ja | ja | nein | ja | ja | ja | teils |
 | LT I | 1975 bis 1996 | nein | nein | nein |  |  |  |  |
 | LT II | 1996 bis 2006 | ja | nein | nein | nein |  | ja | nein |
 | Crafter I | 2006 bis 2016 | ja | ja | nein | ja | ja | ja | teils |
 | Crafter II | ab 2016 | ja | ja | nein | ja | ja | ja | teils |
 | Amarok I | 2010 bis 2020 | ja | ja | nein | ja | ja | ja | teils |
 | Amarok II | ab 2022 | nein | ja | nein | ja | ja | ja | teils |
-| ID. Polo I | ab 2026 | nein | ja |  | nein | ja | ja | nein |
-| ID. Cross I | ab 2026 | nein | ja |  | nein | ja | ja | nein |
+| ID. Polo I | ab 2026 | ja | ja |  | nein | ja | ja | nein |
+| ID. Cross I | ab 2026 | ja | ja |  | nein | ja | ja | nein |
 
 </details>
 

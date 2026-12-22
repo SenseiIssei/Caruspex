@@ -92,7 +92,7 @@ function isUnit(r: UdsEcuRow, selected: string | null): boolean {
 
 export default function EcuPage() {
   const connected = useSession((s) => s.connected);
-  const brand = useSession((s) => s.identity?.brand ?? "");
+  const brand = useSession((s) => s.identity?.codeBrand ?? "");
   const vin = useSession((s) => s.vin);
   const stnBuses = useSession((s) => s.stnBuses);
   const leftOut = useSession((s) => s.udsLeftOut);

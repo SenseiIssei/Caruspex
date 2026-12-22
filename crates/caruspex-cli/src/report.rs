@@ -281,7 +281,7 @@ pub fn collect(obd: &mut Obd2, seconds: i32, progress: &dyn Fn(&str)) -> ReportD
         faults: faults
             .iter()
             .map(|f| {
-                let info = lookup_dtc(&f.code, &vin.brand);
+                let info = lookup_dtc(&f.code, &vin.code_brand);
                 // A meaning that only one source defines says so.
                 let text = match info.source_note() {
                     "" => info.text.clone(),

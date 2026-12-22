@@ -1,0 +1,4 @@
+{
+ "tesla-plug-1": "Per ascoltare il bus CAN serve un cavo adattatore sul retro della console centrale; i dati non sono standardizzati. La presa di diagnosi di Tesla, nel vano piedi del conducente, funziona con Ethernet, anche quella a 16 poli delle auto più recenti.",
+ "tesla-plug-2": "La presa a 16 poli nel vano piedi del conducente usa Ethernet invece di OBD-II, i dati non sono standardizzati."
+}

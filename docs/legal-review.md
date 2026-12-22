@@ -84,6 +84,13 @@ macOS, Android). This is a technical review against the licence texts and source
    `data/wmi/wmi.csv` under CC BY-SA 4.0 with `LICENSE` and `ATTRIBUTION.md` (revision 4682957); `tools/gen_wmi.py`
    writes them into a generated file that `vin.rs` includes. Dropped: TMC (vPIC assigns it to another maker),
    JHG and MRX (in no source). The Wikibooks attribution stays, now pointing at `data/wmi`.
+   **Second round (2026-12-22).** 132 more codes confirmed by vPIC DecodeWMI and 7 only on Wikibooks (revision
+   4686143, in `data/wmi/wmi.csv`). New kind of evidence: the consumer complaints of NHTSA
+   (https://static.nhtsa.gov/odi/ffdd/cmpl/, US government work, public domain). Only counts were taken from
+   them: how often make, model, model year and the VIN positions 1 to 8 and 10 occur together. No complaint
+   text, place or serial number is kept. They back the brand by position 4, the exception to the position 7
+   rule and the US model codes of Volkswagen, Audi and Porsche; the European ones follow the "type" of the
+   approvals in the RDW register (CC0).
 4. **Manufacturer fault code texts: resolved as own compilation (2026-11-20).** No freely licensed data set of
    manufacturer codes exists (OBDb and Wikidata hold none; the open source scan tools with code lists are GPL).
    All 298 codes are kept as Caruspex's own compilation of facts (code number and meaning) in its own words;

@@ -39,8 +39,12 @@ pub enum VinModelCodeRule {
     Mercedes456,
     /// Porsche: positions 7 and 8 (99 = 911, Y1 = Taycan).
     Porsche78,
-    /// Tesla: position 4 is the model (S, X, 3, Y).
+    /// Tesla: position 4 is the model (S, X, 3, Y, C = Cybertruck, R = Roadster).
     Tesla4,
+    /// Land Rover and the SUVs of Jaguar: position 4 is the model (E =
+    /// Defender, H = I-Pace). Older Land Rovers for Europe have L there and
+    /// the model one place later, for which no free source was found.
+    LandRover4,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -119,6 +123,7 @@ const VAG: VinModelCodeRule = VinModelCodeRule::Vag78;
 const MB: VinModelCodeRule = VinModelCodeRule::Mercedes456;
 const POR: VinModelCodeRule = VinModelCodeRule::Porsche78;
 const TESLA: VinModelCodeRule = VinModelCodeRule::Tesla4;
+const JLR: VinModelCodeRule = VinModelCodeRule::LandRover4;
 
 // Plant countries that differ from the ISO range of the code.
 const IN_AUSTRIA: Text = Text::new("Österreich", "Austria");
@@ -157,6 +162,10 @@ const fn w(
 // lists and the year and model code rules are Caruspex's own. Where a code is
 // shared by several brands of one group, all of them are listed and the
 // catalog decides by the model code or leaves it open.
+// Second round on 2026-12-22: vPIC DecodeWMI again for the codes owners name
+// in the NHTSA complaints (public domain) and for the GM codes, which vPIC
+// gives one brand each. Where vPIC lists a whole group, only the brands the
+// complaints show are taken. vPIC has Lexus under JT6 and JT8.
 //
 // Codes these sources do not have (mostly makers that do not sell in the
 // USA) follow the WMI list on Wikibooks, which is under CC BY-SA 4.0; they
@@ -172,6 +181,7 @@ static WMI: &[WmiEntry] = &[
     w("WVG", "Volkswagen AG (SUV)", "Volkswagen", STD, VAG, NO_COUNTRY),
     w("WV1", "Volkswagen Nutzfahrzeuge", "Volkswagen", STD, VAG, NO_COUNTRY),
     w("WV2", "Volkswagen Nutzfahrzeuge", "Volkswagen", STD, VAG, NO_COUNTRY),
+    w("WV3", "Volkswagen Nutzfahrzeuge (Fahrgestell)", "Volkswagen", STD, VAG, NO_COUNTRY),
     w("1VW", "Volkswagen of America", "Volkswagen", STD, VAG, NO_COUNTRY),
     w("1V1", "Volkswagen of America", "Volkswagen", STD, VAG, NO_COUNTRY),
     w("1V2", "Volkswagen of America (SUV)", "Volkswagen", STD, VAG, NO_COUNTRY),
@@ -184,11 +194,14 @@ static WMI: &[WmiEntry] = &[
     w("WBS", "BMW M GmbH", "BMW", UNK, NO_CODE, NO_COUNTRY),
     w("WBX", "BMW AG (SUV)", "BMW", UNK, NO_CODE, NO_COUNTRY),
     w("WBY", "BMW AG (BMW i)", "BMW", UNK, NO_CODE, NO_COUNTRY),
+    w("WB5", "BMW AG (BMW i, SUV)", "BMW", UNK, NO_CODE, NO_COUNTRY),
     w("4US", "BMW Manufacturing USA", "BMW", STD, NO_CODE, NO_COUNTRY),
     w("5UX", "BMW Manufacturing USA (SUV)", "BMW", STD, NO_CODE, NO_COUNTRY),
     w("5YM", "BMW Manufacturing USA (M SUV)", "BMW", STD, NO_CODE, NO_COUNTRY),
     w("3MW", "BMW de México", "BMW", STD, NO_CODE, NO_COUNTRY),
+    w("5UM", "BMW Manufacturing USA (M)", "BMW", STD, NO_CODE, NO_COUNTRY),
     w("WMW", "BMW AG (MINI)", "Mini", UNK, NO_CODE, NO_COUNTRY),
+    w("WMZ", "BMW AG (MINI, SUV)", "Mini", UNK, NO_CODE, NO_COUNTRY),
     w("WAP", "Alpina", "Alpina", UNK, NO_CODE, NO_COUNTRY),
     w("WDB", "Mercedes-Benz", "Mercedes-Benz|Maybach", UNK, MB, NO_COUNTRY),
     w("WDD", "Mercedes-Benz (Pkw)", "Mercedes-Benz", UNK, MB, NO_COUNTRY),
@@ -196,6 +209,22 @@ static WMI: &[WmiEntry] = &[
     w("W1K", "Mercedes-Benz (Pkw)", "Mercedes-Benz", UNK, MB, NO_COUNTRY),
     w("W1N", "Mercedes-Benz (SUV)", "Mercedes-Benz", UNK, MB, NO_COUNTRY),
     w("W1W", "Mercedes-Benz (Transporter, Nordamerika)", "Mercedes-Benz", STD, NO_CODE, NO_COUNTRY),
+    w("W1X", "Mercedes-Benz (Transporter, Nordamerika)", "Mercedes-Benz", STD, NO_CODE, NO_COUNTRY),
+    w("W1Y", "Mercedes-Benz (Transporter, Nordamerika)", "Mercedes-Benz", STD, NO_CODE, NO_COUNTRY),
+    w("W1Z", "Mercedes-Benz (Transporter, Nordamerika)", "Mercedes-Benz", STD, NO_CODE, NO_COUNTRY),
+    w("WD3", "Mercedes-Benz (Transporter, Nordamerika)", "Mercedes-Benz", STD, NO_CODE, NO_COUNTRY),
+    w("WDA", "Mercedes-Benz (Transporter, Nordamerika)", "Mercedes-Benz", STD, NO_CODE, NO_COUNTRY),
+    w("WDZ", "Mercedes-Benz (Transporter, Nordamerika)", "Mercedes-Benz", STD, NO_CODE, NO_COUNTRY),
+    w("8BN", "Mercedes-Benz (Sprinter, Argentinien)", "Mercedes-Benz", STD, NO_CODE, NO_COUNTRY),
+    w("WD4", "Mercedes-Benz (Sprinter, Nordamerika)", "Mercedes-Benz|Freightliner", STD, NO_CODE, NO_COUNTRY),
+    w("WDP", "Sprinter (Freightliner)", "Freightliner", STD, NO_CODE, NO_COUNTRY),
+    w("WDR", "Sprinter (Freightliner)", "Freightliner", STD, NO_CODE, NO_COUNTRY),
+    w("WDY", "Sprinter (Freightliner)", "Freightliner", STD, NO_CODE, NO_COUNTRY),
+    w("WD0", "Sprinter (Dodge)", "Dodge", STD, NO_CODE, NO_COUNTRY),
+    w("WD8", "Sprinter (Dodge)", "Dodge", STD, NO_CODE, NO_COUNTRY),
+    w("WDX", "Sprinter (Dodge)", "Dodge", STD, NO_CODE, NO_COUNTRY),
+    w("WD2", "Sprinter (Dodge, Freightliner)", "Dodge|Freightliner", STD, NO_CODE, NO_COUNTRY),
+    w("WD5", "Sprinter (Dodge, Freightliner)", "Dodge|Freightliner", STD, NO_CODE, NO_COUNTRY),
     w("4JG", "Mercedes-Benz U.S. International (SUV)", "Mercedes-Benz", STD, NO_CODE, NO_COUNTRY),
     w("55S", "Mercedes-Benz U.S. International", "Mercedes-Benz", STD, NO_CODE, NO_COUNTRY),
     w("LE4", "Beijing Benz", "Mercedes-Benz", STD, NO_CODE, NO_COUNTRY),
@@ -203,6 +232,9 @@ static WMI: &[WmiEntry] = &[
     w("W1A", "smart", "Smart", UNK, NO_CODE, NO_COUNTRY),
     w("W0L", "Adam Opel AG", "Opel", STD, NO_CODE, NO_COUNTRY),
     w("W0V", "Opel Automobile GmbH", "Opel", STD, NO_CODE, NO_COUNTRY),
+    w("W04", "Adam Opel AG (Buick)", "Buick", STD, NO_CODE, NO_COUNTRY),
+    w("W06", "Adam Opel AG (Cadillac Catera)", "Cadillac|Opel", STD, NO_CODE, NO_COUNTRY),
+    w("W08", "Adam Opel AG (Saturn Astra)", "Saturn|Opel", STD, NO_CODE, NO_COUNTRY),
     w("WF0", "Ford-Werke (Ford of Europe)", "Ford", UNK, NO_CODE, NO_COUNTRY),
     w("WF1", "Ford-Werke (Merkur)", "Merkur", STD, NO_CODE, NO_COUNTRY),
     w("WMA", "MAN Truck & Bus", "MAN", UNK, NO_CODE, NO_COUNTRY),
@@ -223,14 +255,16 @@ static WMI: &[WmiEntry] = &[
     w("ZHW", "Lamborghini", "Lamborghini", UNK, NO_CODE, NO_COUNTRY),
     w("ZPB", "Lamborghini (SUV)", "Lamborghini", UNK, NO_CODE, NO_COUNTRY),
     w("ZAM", "Maserati", "Maserati", UNK, NO_CODE, NO_COUNTRY),
+    w("ZN6", "Maserati (SUV)", "Maserati", UNK, NO_CODE, NO_COUNTRY),
     w("ZAC", "FCA Italy (Jeep, Dodge)", "Jeep|Dodge", UNK, NO_CODE, NO_COUNTRY),
+    w("ZFB", "Fiat (Van, SUV)", "Fiat|Ram", UNK, NO_CODE, NO_COUNTRY),
     w("ZCF", "Iveco", "Iveco", UNK, NO_CODE, NO_COUNTRY),
     w("3C3", "FCA México", "Fiat|Chrysler", STD, NO_CODE, NO_COUNTRY),
 
     // --- United Kingdom --------------------------------------------------
     w("SAJ", "Jaguar Cars", "Jaguar", STD, NO_CODE, NO_COUNTRY),
-    w("SAD", "Jaguar Land Rover (Jaguar SUV)", "Jaguar", STD, NO_CODE, NO_COUNTRY),
-    w("SAL", "Land Rover", "Land Rover", STD, NO_CODE, NO_COUNTRY),
+    w("SAD", "Jaguar Land Rover (Jaguar SUV)", "Jaguar", STD, JLR, NO_COUNTRY),
+    w("SAL", "Land Rover", "Land Rover", STD, JLR, NO_COUNTRY),
     w("SC6", "INEOS Automotive (SUV)", "INEOS", STD, NO_CODE, NO_COUNTRY),
     w("SH7", "INEOS Automotive (pick-up)", "INEOS", STD, NO_CODE, NO_COUNTRY),
     w("SAX", "Austin Rover Group", "Austin|Rover", UNK, NO_CODE, NO_COUNTRY),
@@ -250,14 +284,17 @@ static WMI: &[WmiEntry] = &[
     w("YV1", "Volvo Cars", "Volvo", STD, NO_CODE, NO_COUNTRY),
     w("YV4", "Volvo Cars (SUV)", "Volvo", STD, NO_CODE, NO_COUNTRY),
     w("7JR", "Volvo Car USA", "Volvo", STD, NO_CODE, NO_COUNTRY),
+    w("7JD", "Volvo Car USA (SUV)", "Volvo", STD, NO_CODE, NO_COUNTRY),
     w("LVY", "Volvo Cars Daqing", "Volvo", STD, NO_CODE, NO_COUNTRY),
     w("LYV", "Volvo Cars Chengdu / Luqiao", "Volvo|Polestar", STD, NO_CODE, NO_COUNTRY),
     w("LPS", "Polestar", "Polestar", STD, NO_CODE, NO_COUNTRY),
     w("YSM", "Polestar", "Polestar", STD, NO_CODE, NO_COUNTRY),
     w("YSR", "Polestar (SUV)", "Polestar", STD, NO_CODE, NO_COUNTRY),
+    w("7SY", "Polestar (USA)", "Polestar", STD, NO_CODE, NO_COUNTRY),
     w("YS3", "Saab Automobile", "Saab", STD, NO_CODE, NO_COUNTRY),
     w("YK1", "Saab, gebaut von Valmet Automotive", "Saab", STD, NO_CODE, NO_COUNTRY),
     w("3G0", "Saab 9-4X (GM México)", "Saab", STD, NO_CODE, NO_COUNTRY),
+    w("5S3", "Saab 9-7X (General Motors)", "Saab", STD, NO_CODE, NO_COUNTRY),
     w("YH4", "Fisker Automotive (Karma), gebaut von Valmet", "Fisker", STD, NO_CODE, NO_COUNTRY),
     w("YV2", "Volvo Trucks", "Volvo Trucks", UNK, NO_CODE, NO_COUNTRY),
     w("YS2", "Scania (Lkw)", "Scania", UNK, NO_CODE, NO_COUNTRY),
@@ -273,11 +310,14 @@ static WMI: &[WmiEntry] = &[
     w("JT", "Toyota Motor Corporation", "Toyota", UNK, NO_CODE, NO_COUNTRY),
     w("JTH", "Toyota Motor Corporation (Lexus)", "Lexus", UNK, NO_CODE, NO_COUNTRY),
     w("JTJ", "Toyota Motor Corporation (Lexus SUV)", "Lexus", UNK, NO_CODE, NO_COUNTRY),
+    w("JT6", "Toyota Motor Corporation (Lexus SUV, bis 2002)", "Lexus", UNK, NO_CODE, NO_COUNTRY),
+    w("JT8", "Toyota Motor Corporation (Lexus, bis 2002)", "Lexus", UNK, NO_CODE, NO_COUNTRY),
     w("JTK", "Toyota Motor Corporation (Scion)", "Scion", STD, NO_CODE, NO_COUNTRY),
     w("JTL", "Toyota Motor Corporation (Scion)", "Scion", STD, NO_CODE, NO_COUNTRY),
     w("JHM", "Honda Motor Co.", "Honda", UNK, NO_CODE, NO_COUNTRY),
     w("JHL", "Honda Motor Co. (SUV)", "Honda", UNK, NO_CODE, NO_COUNTRY),
     w("JH4", "Honda Motor Co. (Acura)", "Acura", STD, NO_CODE, NO_COUNTRY),
+    w("JH1", "Honda Motor Co. (Pick-up)", "Honda", UNK, NO_CODE, NO_COUNTRY),
     w("JNT", "Nissan Motor Co.", "Nissan", UNK, NO_CODE, NO_COUNTRY),
     w("JNX", "Nissan Motor Co.", "Nissan", UNK, NO_CODE, NO_COUNTRY),
     w("JN1", "Nissan Motor Co.", "Nissan", UNK, NO_CODE, NO_COUNTRY),
@@ -288,20 +328,34 @@ static WMI: &[WmiEntry] = &[
     w("JNR", "Nissan Motor Co. (Infiniti SUV)", "Infiniti", UNK, NO_CODE, NO_COUNTRY),
     w("JM1", "Mazda Motor Corporation", "Mazda", UNK, NO_CODE, NO_COUNTRY),
     w("JM3", "Mazda Motor Corporation (SUV)", "Mazda", UNK, NO_CODE, NO_COUNTRY),
+    w("JC1", "Mazda Motor Corporation (Fiat 124 Spider)", "Fiat|Mazda", STD, NO_CODE, NO_COUNTRY),
     w("JA3", "Mitsubishi Motors", "Mitsubishi", UNK, NO_CODE, NO_COUNTRY),
     w("JA4", "Mitsubishi Motors (SUV)", "Mitsubishi", UNK, NO_CODE, NO_COUNTRY),
+    w("JB3", "Mitsubishi Motors (Dodge)", "Dodge", STD, NO_CODE, NO_COUNTRY),
     w("JF1", "Subaru (Fuji Heavy Industries)", "Subaru", UNK, NO_CODE, NO_COUNTRY),
     w("JF2", "Subaru (Fuji Heavy Industries, SUV)", "Subaru", UNK, NO_CODE, NO_COUNTRY),
+    w("JF3", "Subaru (Fuji Heavy Industries, SUV)", "Subaru", UNK, NO_CODE, NO_COUNTRY),
+    w("JF4", "Saab 9-2X, gebaut von Subaru", "Saab", STD, NO_CODE, NO_COUNTRY),
     w("JS2", "Suzuki Motor Corporation", "Suzuki", UNK, NO_CODE, NO_COUNTRY),
     w("JS3", "Suzuki Motor Corporation (SUV)", "Suzuki", UNK, NO_CODE, NO_COUNTRY),
     w("JSA", "Suzuki Motor Corporation (Europa)", "Suzuki", UNK, NO_CODE, NO_COUNTRY),
+    w("JS4", "Suzuki Motor Corporation (SUV)", "Suzuki", UNK, NO_CODE, NO_COUNTRY),
+    w("JG7", "Suzuki (Swift, General Motors)", "Suzuki", UNK, NO_CODE, NO_COUNTRY),
+    w("JGC", "Suzuki (SUV, General Motors)", "Suzuki", UNK, NO_CODE, NO_COUNTRY),
+    w("JG1", "Suzuki (Chevrolet)", "Chevrolet", UNK, NO_CODE, NO_COUNTRY),
     // Motorcycles.
     w("JH2", "Honda Motor Co. (Motorrad)", "Honda", UNK, NO_CODE, NO_COUNTRY),
+    w("1HF", "Honda (Motorrad, ATV, USA)", "Honda", UNK, NO_CODE, NO_COUNTRY),
     w("JS1", "Suzuki Motor Corporation (Motorrad)", "Suzuki", UNK, NO_CODE, NO_COUNTRY),
     w("JYA", "Yamaha Motor Co. (Motorrad)", "Yamaha", UNK, NO_CODE, NO_COUNTRY),
+    w("LPR", "Yamaha (Motorrad, China)", "Yamaha", UNK, NO_CODE, NO_COUNTRY),
+    w("MH3", "Yamaha (Motorrad, Indonesien)", "Yamaha", UNK, NO_CODE, NO_COUNTRY),
+    w("RKR", "Yamaha Motor Taiwan (Motorrad)", "Yamaha", UNK, NO_CODE, NO_COUNTRY),
     w("JKA", "Kawasaki Motors (Motorrad)", "Kawasaki", UNK, NO_CODE, NO_COUNTRY),
+    w("ML5", "Kawasaki Motors (Motorrad, Thailand)", "Kawasaki", UNK, NO_CODE, NO_COUNTRY),
     w("VBK", "KTM", "KTM|Husqvarna|GasGas", UNK, NO_CODE, NO_COUNTRY),
     w("ZDM", "Ducati Motor Holding", "Ducati", UNK, NO_CODE, NO_COUNTRY),
+    w("ML0", "Ducati (Thailand)", "Ducati", UNK, NO_CODE, NO_COUNTRY),
     w("SMT", "Triumph Motorcycles", "Triumph", UNK, NO_CODE, NO_COUNTRY),
     w("1HD", "Harley-Davidson", "Harley-Davidson", UNK, NO_CODE, NO_COUNTRY),
     w("WB1", "BMW Motorrad", "BMW", UNK, NO_CODE, NO_COUNTRY),
@@ -317,6 +371,7 @@ static WMI: &[WmiEntry] = &[
     w("RLH", "Honda Vietnam (Motorrad)", "Honda", UNK, NO_CODE, NO_COUNTRY),
     w("JAA", "Isuzu Motors", "Isuzu", UNK, NO_CODE, NO_COUNTRY),
     w("JAC", "Isuzu Motors (SUV)", "Isuzu", UNK, NO_CODE, NO_COUNTRY),
+    w("JAL", "Isuzu Motors (Lkw)", "Isuzu|Chevrolet", UNK, NO_CODE, NO_COUNTRY),
 
     // --- Korea -----------------------------------------------------------
     w("KMH", "Hyundai Motor Company", "Hyundai", STD, NO_CODE, NO_COUNTRY),
@@ -332,9 +387,11 @@ static WMI: &[WmiEntry] = &[
     w("KL7", "GM Korea (Chevrolet)", "Chevrolet", STD, NO_CODE, NO_COUNTRY),
     w("KL8", "GM Korea (Chevrolet)", "Chevrolet", STD, NO_CODE, NO_COUNTRY),
     w("KNM", "Renault Samsung Motors", "Renault|Nissan", STD, NO_CODE, NO_COUNTRY),
+    w("KL5", "GM Daewoo (Suzuki)", "Suzuki", STD, NO_CODE, NO_COUNTRY),
 
     // --- China, Vietnam, India, South East Asia -------------------------
     w("LSG", "SAIC-GM", "Buick|Chevrolet|Cadillac", STD, NO_CODE, NO_COUNTRY),
+    w("LRB", "SAIC-GM (Export)", "Buick|Cadillac", STD, NO_CODE, NO_COUNTRY),
     w("LGX", "BYD Auto", "BYD", STD, NO_CODE, NO_COUNTRY),
     w("LC0", "BYD Auto", "BYD", STD, NO_CODE, NO_COUNTRY),
     w("LPE", "BYD Auto", "BYD", STD, NO_CODE, NO_COUNTRY),
@@ -343,16 +400,17 @@ static WMI: &[WmiEntry] = &[
     w("LFP", "FAW Car (Hongqi, Bestune)", "Hongqi", STD, NO_CODE, NO_COUNTRY),
     w("RLL", "VinFast", "VinFast", STD, NO_CODE, NO_COUNTRY),
     w("MAJ", "Ford India", "Ford", UNK, NO_CODE, NO_COUNTRY),
+    w("ML3", "Mitsubishi Motors (Thailand)", "Mitsubishi", UNK, NO_CODE, NO_COUNTRY),
 
     // --- USA: General Motors --------------------------------------------
-    w("1GA", "General Motors USA", "Chevrolet|GMC|Buick|Cadillac|Pontiac|Oldsmobile|Saturn", STD, NO_CODE, NO_COUNTRY),
+    w("1GA", "General Motors (Chevrolet Van)", "Chevrolet", STD, NO_CODE, NO_COUNTRY),
     w("1GE", "General Motors USA", "Chevrolet|GMC|Buick|Cadillac|Pontiac|Oldsmobile|Saturn", STD, NO_CODE, NO_COUNTRY),
-    w("1GG", "General Motors USA", "Chevrolet|GMC|Buick|Cadillac|Pontiac|Oldsmobile|Saturn", STD, NO_CODE, NO_COUNTRY),
-    w("1GH", "General Motors USA", "Chevrolet|GMC|Buick|Cadillac|Pontiac|Oldsmobile|Saturn", STD, NO_CODE, NO_COUNTRY),
-    w("1GJ", "General Motors USA", "Chevrolet|GMC|Buick|Cadillac|Pontiac|Oldsmobile|Saturn", STD, NO_CODE, NO_COUNTRY),
+    w("1GG", "General Motors (Isuzu)", "Isuzu", STD, NO_CODE, NO_COUNTRY),
+    w("1GH", "General Motors (Oldsmobile)", "Oldsmobile|Holden", STD, NO_CODE, NO_COUNTRY),
+    w("1GJ", "General Motors (GMC Van)", "GMC", STD, NO_CODE, NO_COUNTRY),
     w("1G0", "General Motors USA", "Chevrolet|GMC|Buick|Cadillac|Pontiac|Oldsmobile|Saturn", STD, NO_CODE, NO_COUNTRY),
-    w("1G5", "General Motors USA", "Chevrolet|GMC|Buick|Cadillac|Pontiac|Oldsmobile|Saturn", STD, NO_CODE, NO_COUNTRY),
-    w("1G7", "General Motors USA", "Chevrolet|GMC|Buick|Cadillac|Pontiac|Oldsmobile|Saturn", STD, NO_CODE, NO_COUNTRY),
+    w("1G5", "General Motors (GMC, Pontiac)", "GMC|Pontiac", STD, NO_CODE, NO_COUNTRY),
+    w("1G7", "General Motors (Pontiac)", "Pontiac", STD, NO_CODE, NO_COUNTRY),
     w("1G1", "General Motors (Chevrolet)", "Chevrolet", STD, NO_CODE, NO_COUNTRY),
     w("1GC", "General Motors (Chevrolet Truck)", "Chevrolet", STD, NO_CODE, NO_COUNTRY),
     w("1GN", "General Motors (Chevrolet SUV)", "Chevrolet", STD, NO_CODE, NO_COUNTRY),
@@ -367,38 +425,45 @@ static WMI: &[WmiEntry] = &[
     w("1GT", "General Motors (GMC Truck)", "GMC", STD, NO_CODE, NO_COUNTRY),
     w("1GK", "General Motors (GMC SUV)", "GMC", STD, NO_CODE, NO_COUNTRY),
     w("1GD", "General Motors (GMC Nutzfahrzeug)", "GMC", STD, NO_CODE, NO_COUNTRY),
-    w("2GA", "General Motors of Canada", "Chevrolet|Pontiac|Buick|GMC", STD, NO_CODE, NO_COUNTRY),
-    w("2GB", "General Motors of Canada", "Chevrolet|Pontiac|Buick|GMC", STD, NO_CODE, NO_COUNTRY),
-    w("2GC", "General Motors of Canada", "Chevrolet|Pontiac|Buick|GMC", STD, NO_CODE, NO_COUNTRY),
-    w("2GD", "General Motors of Canada", "Chevrolet|Pontiac|Buick|GMC", STD, NO_CODE, NO_COUNTRY),
-    w("2GE", "General Motors of Canada", "Chevrolet|Pontiac|Buick|GMC", STD, NO_CODE, NO_COUNTRY),
-    w("2GH", "General Motors of Canada", "Chevrolet|Pontiac|Buick|GMC", STD, NO_CODE, NO_COUNTRY),
-    w("2GJ", "General Motors of Canada", "Chevrolet|Pontiac|Buick|GMC", STD, NO_CODE, NO_COUNTRY),
-    w("2GT", "General Motors of Canada", "Chevrolet|Pontiac|Buick|GMC", STD, NO_CODE, NO_COUNTRY),
-    w("2G0", "General Motors of Canada", "Chevrolet|Pontiac|Buick|GMC", STD, NO_CODE, NO_COUNTRY),
-    w("2G3", "General Motors of Canada", "Chevrolet|Pontiac|Buick|GMC", STD, NO_CODE, NO_COUNTRY),
-    w("2G5", "General Motors of Canada", "Chevrolet|Pontiac|Buick|GMC", STD, NO_CODE, NO_COUNTRY),
-    w("2G6", "General Motors of Canada", "Chevrolet|Pontiac|Buick|GMC", STD, NO_CODE, NO_COUNTRY),
-    w("2G7", "General Motors of Canada", "Chevrolet|Pontiac|Buick|GMC", STD, NO_CODE, NO_COUNTRY),
-    w("2G8", "General Motors of Canada", "Chevrolet|Pontiac|Buick|GMC", STD, NO_CODE, NO_COUNTRY),
+    w("4KB", "General Motors (Chevrolet Lkw)", "Chevrolet", STD, NO_CODE, NO_COUNTRY),
+    w("4KL", "General Motors (Isuzu Lkw)", "Isuzu", STD, NO_CODE, NO_COUNTRY),
+    w("54D", "Isuzu Lkw (USA)", "Isuzu|Chevrolet|GMC", STD, NO_CODE, NO_COUNTRY),
+    w("1HA", "Navistar (Chevrolet Fahrgestell)", "Chevrolet|International", STD, NO_CODE, NO_COUNTRY),
+    w("2GA", "General Motors of Canada (Chevrolet)", "Chevrolet", STD, NO_CODE, NO_COUNTRY),
+    w("2GB", "General Motors of Canada (Chevrolet)", "Chevrolet", STD, NO_CODE, NO_COUNTRY),
+    w("2GC", "General Motors of Canada (Chevrolet)", "Chevrolet", STD, NO_CODE, NO_COUNTRY),
+    w("2GD", "General Motors of Canada (GMC)", "GMC", STD, NO_CODE, NO_COUNTRY),
+    w("2GE", "General Motors of Canada (Cadillac)", "Cadillac", STD, NO_CODE, NO_COUNTRY),
+    w("2GH", "General Motors of Canada (GMC)", "GMC", STD, NO_CODE, NO_COUNTRY),
+    w("2GJ", "General Motors of Canada (GMC)", "GMC", STD, NO_CODE, NO_COUNTRY),
+    w("2GT", "General Motors of Canada (GMC)", "GMC", STD, NO_CODE, NO_COUNTRY),
+    w("2G0", "General Motors of Canada (GMC)", "GMC", STD, NO_CODE, NO_COUNTRY),
+    w("2G3", "General Motors of Canada (Oldsmobile)", "Oldsmobile", STD, NO_CODE, NO_COUNTRY),
+    w("2G5", "General Motors of Canada (Chevrolet)", "Chevrolet", STD, NO_CODE, NO_COUNTRY),
+    w("2G6", "General Motors of Canada (Cadillac)", "Cadillac", STD, NO_CODE, NO_COUNTRY),
+    w("2G7", "General Motors of Canada (Pontiac)", "Pontiac", STD, NO_CODE, NO_COUNTRY),
+    w("2G8", "General Motors of Canada (Chevrolet)", "Chevrolet", STD, NO_CODE, NO_COUNTRY),
     w("2G1", "General Motors of Canada (Chevrolet)", "Chevrolet", STD, NO_CODE, NO_COUNTRY),
     w("2G2", "General Motors of Canada (Pontiac)", "Pontiac", STD, NO_CODE, NO_COUNTRY),
     w("2G4", "General Motors of Canada (Buick)", "Buick", STD, NO_CODE, NO_COUNTRY),
     w("2GN", "General Motors of Canada (Chevrolet SUV)", "Chevrolet", STD, NO_CODE, NO_COUNTRY),
     w("2GK", "General Motors of Canada (GMC SUV)", "GMC", STD, NO_CODE, NO_COUNTRY),
     w("2CN", "CAMI Automotive (Chevrolet)", "Chevrolet", STD, NO_CODE, NO_COUNTRY),
-    w("3GB", "General Motors de México", "Chevrolet|GMC|Buick|Cadillac|Pontiac", STD, NO_CODE, NO_COUNTRY),
-    w("3GC", "General Motors de México", "Chevrolet|GMC|Buick|Cadillac|Pontiac", STD, NO_CODE, NO_COUNTRY),
-    w("3GD", "General Motors de México", "Chevrolet|GMC|Buick|Cadillac|Pontiac", STD, NO_CODE, NO_COUNTRY),
-    w("3GG", "General Motors de México", "Chevrolet|GMC|Buick|Cadillac|Pontiac", STD, NO_CODE, NO_COUNTRY),
-    w("3GK", "General Motors de México", "Chevrolet|GMC|Buick|Cadillac|Pontiac", STD, NO_CODE, NO_COUNTRY),
-    w("3GM", "General Motors de México", "Chevrolet|GMC|Buick|Cadillac|Pontiac", STD, NO_CODE, NO_COUNTRY),
-    w("3GP", "General Motors de México", "Chevrolet|GMC|Buick|Cadillac|Pontiac", STD, NO_CODE, NO_COUNTRY),
-    w("3GT", "General Motors de México", "Chevrolet|GMC|Buick|Cadillac|Pontiac", STD, NO_CODE, NO_COUNTRY),
-    w("3GY", "General Motors de México", "Chevrolet|GMC|Buick|Cadillac|Pontiac", STD, NO_CODE, NO_COUNTRY),
-    w("3G3", "General Motors de México", "Chevrolet|GMC|Buick|Cadillac|Pontiac", STD, NO_CODE, NO_COUNTRY),
-    w("3G4", "General Motors de México", "Chevrolet|GMC|Buick|Cadillac|Pontiac", STD, NO_CODE, NO_COUNTRY),
-    w("3G5", "General Motors de México", "Chevrolet|GMC|Buick|Cadillac|Pontiac", STD, NO_CODE, NO_COUNTRY),
+    w("2C1", "CAMI Automotive (Chevrolet)", "Chevrolet", STD, NO_CODE, NO_COUNTRY),
+    w("2CK", "CAMI Automotive (Pontiac)", "Pontiac|GMC", STD, NO_CODE, NO_COUNTRY),
+    w("2CT", "CAMI Automotive (GMC)", "GMC", STD, NO_CODE, NO_COUNTRY),
+    w("3GB", "General Motors de México (Chevrolet)", "Chevrolet", STD, NO_CODE, NO_COUNTRY),
+    w("3GC", "General Motors de México (Chevrolet)", "Chevrolet", STD, NO_CODE, NO_COUNTRY),
+    w("3GD", "General Motors de México (GMC, Saab)", "GMC|Saab", STD, NO_CODE, NO_COUNTRY),
+    w("3GG", "General Motors de México (Cadillac)", "Cadillac", STD, NO_CODE, NO_COUNTRY),
+    w("3GK", "General Motors de México (GMC)", "GMC", STD, NO_CODE, NO_COUNTRY),
+    w("3GM", "General Motors de México (Chevrolet)", "Chevrolet", STD, NO_CODE, NO_COUNTRY),
+    w("3GP", "Honda Prologue, gebaut von General Motors de México", "Honda", STD, NO_CODE, NO_COUNTRY),
+    w("3GT", "General Motors de México (GMC)", "GMC", STD, NO_CODE, NO_COUNTRY),
+    w("3GY", "General Motors de México (Cadillac)", "Cadillac", STD, NO_CODE, NO_COUNTRY),
+    w("3G3", "General Motors de México (Oldsmobile)", "Oldsmobile", STD, NO_CODE, NO_COUNTRY),
+    w("3G4", "General Motors de México (Buick)", "Buick", STD, NO_CODE, NO_COUNTRY),
+    w("3G5", "General Motors de México (Buick)", "Buick", STD, NO_CODE, NO_COUNTRY),
     w("3G1", "General Motors de México (Chevrolet)", "Chevrolet", STD, NO_CODE, NO_COUNTRY),
     w("3GN", "General Motors de México (Chevrolet SUV)", "Chevrolet", STD, NO_CODE, NO_COUNTRY),
     w("3G2", "General Motors de México (Pontiac)", "Pontiac", STD, NO_CODE, NO_COUNTRY),
@@ -410,10 +475,12 @@ static WMI: &[WmiEntry] = &[
     w("5GN", "General Motors (Hummer H3T)", "Hummer", STD, NO_CODE, NO_COUNTRY),
     w("5GZ", "General Motors (Saturn SUV)", "Saturn", STD, NO_CODE, NO_COUNTRY),
     w("5Y2", "NUMMI (Pontiac Vibe)", "Pontiac", STD, NO_CODE, NO_COUNTRY),
+    w("1Y1", "NUMMI (Chevrolet)", "Chevrolet", STD, NO_CODE, NO_COUNTRY),
     w("137", "AM General (Hummer H1)", "Hummer", STD, NO_CODE, NO_COUNTRY),
     w("6G1", "General Motors-Holden", "Holden|Chevrolet", STD, NO_CODE, NO_COUNTRY),
     w("6G2", "General Motors-Holden (Pontiac)", "Pontiac", STD, NO_CODE, NO_COUNTRY),
-    w("KL2", "GM Daewoo / GM Korea", "Chevrolet|Daewoo", STD, NO_CODE, NO_COUNTRY),
+    w("6G3", "General Motors-Holden (Chevrolet)", "Chevrolet", STD, NO_CODE, NO_COUNTRY),
+    w("KL2", "GM Daewoo (Pontiac)", "Pontiac", STD, NO_CODE, NO_COUNTRY),
 
     // --- USA: Ford --------------------------------------------------------
     w("1FB", "Ford Motor Company", "Ford", STD, NO_CODE, NO_COUNTRY),
@@ -421,12 +488,15 @@ static WMI: &[WmiEntry] = &[
     w("1FL", "Ford Motor Company", "Ford", STD, NO_CODE, NO_COUNTRY),
     w("1F1", "Ford Motor Company", "Ford", STD, NO_CODE, NO_COUNTRY),
     w("1F7", "Ford Motor Company", "Ford", STD, NO_CODE, NO_COUNTRY),
+    w("1F6", "Ford (Fahrgestell für Wohnmobile)", "Ford", STD, NO_CODE, NO_COUNTRY),
     w("1FA", "Ford Motor Company (Pkw)", "Ford", STD, NO_CODE, NO_COUNTRY),
     w("1FM", "Ford Motor Company (SUV, MPV)", "Ford", STD, NO_CODE, NO_COUNTRY),
     w("1FT", "Ford Motor Company (Truck)", "Ford", STD, NO_CODE, NO_COUNTRY),
     w("1FD", "Ford Motor Company (Nutzfahrzeug)", "Ford", STD, NO_CODE, NO_COUNTRY),
     w("1FU", "Freightliner", "Freightliner", STD, NO_CODE, NO_COUNTRY),
     w("1FV", "Freightliner", "Freightliner", STD, NO_CODE, NO_COUNTRY),
+    w("3AL", "Freightliner Trucks (México)", "Freightliner", STD, NO_CODE, NO_COUNTRY),
+    w("4UZ", "Freightliner Custom Chassis", "Freightliner", STD, NO_CODE, NO_COUNTRY),
     w("1ZV", "AutoAlliance International (Ford)", "Ford", STD, NO_CODE, NO_COUNTRY),
     w("2FA", "Ford Motor Company of Canada", "Ford", STD, NO_CODE, NO_COUNTRY),
     w("2FB", "Ford Motor Company of Canada", "Ford", STD, NO_CODE, NO_COUNTRY),
@@ -441,6 +511,8 @@ static WMI: &[WmiEntry] = &[
     w("3FE", "Ford de México", "Ford", STD, NO_CODE, NO_COUNTRY),
     w("3FM", "Ford de México", "Ford", STD, NO_CODE, NO_COUNTRY),
     w("3FT", "Ford de México", "Ford", STD, NO_CODE, NO_COUNTRY),
+    w("3FN", "Blue Diamond Truck (Ford)", "Ford", STD, NO_CODE, NO_COUNTRY),
+    w("3FR", "Blue Diamond Truck (Ford)", "Ford", STD, NO_CODE, NO_COUNTRY),
     w("1LJ", "Ford Motor Company (Lincoln)", "Lincoln", STD, NO_CODE, NO_COUNTRY),
     w("1LN", "Ford Motor Company (Lincoln)", "Lincoln", STD, NO_CODE, NO_COUNTRY),
     w("1L1", "Ford Motor Company (Lincoln)", "Lincoln", STD, NO_CODE, NO_COUNTRY),
@@ -449,35 +521,69 @@ static WMI: &[WmiEntry] = &[
     w("5LT", "Ford Motor Company (Lincoln SUV)", "Lincoln", STD, NO_CODE, NO_COUNTRY),
     w("5L1", "Ford Motor Company (Lincoln SUV)", "Lincoln", STD, NO_CODE, NO_COUNTRY),
     w("2LM", "Ford Motor Company of Canada (Lincoln)", "Lincoln", STD, NO_CODE, NO_COUNTRY),
+    w("2LN", "Ford Motor Company of Canada (Lincoln)", "Lincoln", STD, NO_CODE, NO_COUNTRY),
+    w("3LN", "Ford de México (Lincoln)", "Lincoln", STD, NO_CODE, NO_COUNTRY),
     w("1ME", "Ford Motor Company (Mercury)", "Mercury", STD, NO_CODE, NO_COUNTRY),
     w("2ME", "Ford Motor Company of Canada (Mercury)", "Mercury", STD, NO_CODE, NO_COUNTRY),
     w("4M2", "Ford Motor Company (Mercury SUV)", "Mercury", STD, NO_CODE, NO_COUNTRY),
+    w("1ZW", "AutoAlliance International (Mercury)", "Mercury", STD, NO_CODE, NO_COUNTRY),
+    w("2MH", "Ford Motor Company of Canada (Mercury)", "Mercury", STD, NO_CODE, NO_COUNTRY),
+    w("2MR", "Ford Motor Company of Canada (Mercury MPV)", "Mercury", STD, NO_CODE, NO_COUNTRY),
+    w("3ME", "Ford de México (Mercury)", "Mercury", STD, NO_CODE, NO_COUNTRY),
     w("9BF", "Ford do Brasil", "Ford", STD, NO_CODE, NO_COUNTRY),
 
     // --- USA: Chrysler, Dodge, Jeep, Plymouth, Ram ----------------------
     w("1C3", "Chrysler (Pkw)", "Chrysler|Dodge", STD, NO_CODE, NO_COUNTRY),
     w("1C4", "Chrysler (MPV, SUV)", "Jeep|Chrysler|Dodge", STD, NO_CODE, NO_COUNTRY),
-    w("1C6", "Chrysler (Ram Truck)", "Ram|Dodge", STD, NO_CODE, NO_COUNTRY),
+    w("1C6", "Chrysler (Ram Truck)", "Ram|Dodge|Jeep", STD, NO_CODE, NO_COUNTRY),
     w("1C8", "Chrysler (MPV)", "Chrysler", STD, NO_CODE, NO_COUNTRY),
+    w("1A4", "Chrysler (MPV)", "Chrysler", STD, NO_CODE, NO_COUNTRY),
+    w("1A8", "Chrysler (SUV)", "Chrysler", STD, NO_CODE, NO_COUNTRY),
+    w("4C3", "Chrysler, gebaut von Mitsubishi", "Chrysler", STD, NO_CODE, NO_COUNTRY),
     w("1B3", "Dodge (Pkw)", "Dodge", STD, NO_CODE, NO_COUNTRY),
     w("1B4", "Dodge (MPV)", "Dodge", STD, NO_CODE, NO_COUNTRY),
     w("1B7", "Dodge (Truck)", "Dodge", STD, NO_CODE, NO_COUNTRY),
+    w("1B6", "Chrysler (Dodge Fahrgestell)", "Dodge", STD, NO_CODE, NO_COUNTRY),
+    w("1B8", "Chrysler (Dodge SUV)", "Dodge", STD, NO_CODE, NO_COUNTRY),
+    w("4B3", "Chrysler (Dodge), gebaut von Mitsubishi", "Dodge", STD, NO_CODE, NO_COUNTRY),
     w("1D3", "Dodge (Ram Truck)", "Dodge|Ram", STD, NO_CODE, NO_COUNTRY),
     w("1D4", "Dodge (SUV)", "Dodge", STD, NO_CODE, NO_COUNTRY),
     w("1D7", "Dodge (Ram Truck)", "Dodge|Ram", STD, NO_CODE, NO_COUNTRY),
+    w("1D8", "Dodge (SUV)", "Dodge", STD, NO_CODE, NO_COUNTRY),
     w("1J4", "Jeep (SUV)", "Jeep", STD, NO_CODE, NO_COUNTRY),
     w("1J8", "Jeep (SUV)", "Jeep", STD, NO_CODE, NO_COUNTRY),
+    w("2J4", "Chrysler Canada (Jeep)", "Jeep", STD, NO_CODE, NO_COUNTRY),
     w("1P3", "Plymouth (Pkw)", "Plymouth", STD, NO_CODE, NO_COUNTRY),
     w("1P4", "Plymouth (MPV)", "Plymouth", STD, NO_CODE, NO_COUNTRY),
     w("2B3", "Chrysler Canada (Dodge)", "Dodge", STD, NO_CODE, NO_COUNTRY),
     w("2B4", "Chrysler Canada (Dodge MPV)", "Dodge", STD, NO_CODE, NO_COUNTRY),
+    w("2B5", "Chrysler Canada (Dodge Van)", "Dodge", STD, NO_CODE, NO_COUNTRY),
+    w("2B6", "Chrysler Canada (Dodge Van)", "Dodge", STD, NO_CODE, NO_COUNTRY),
+    w("2B7", "Chrysler Canada (Dodge Van)", "Dodge", STD, NO_CODE, NO_COUNTRY),
+    w("2B8", "Chrysler Canada (Dodge Van)", "Dodge", STD, NO_CODE, NO_COUNTRY),
+    w("2D7", "Chrysler Canada (Dodge Van)", "Dodge", STD, NO_CODE, NO_COUNTRY),
+    w("2D4", "Chrysler Canada (Dodge MPV)", "Dodge", STD, NO_CODE, NO_COUNTRY),
+    w("2D8", "Chrysler Canada (Dodge MPV)", "Dodge", STD, NO_CODE, NO_COUNTRY),
+    w("2V4", "Chrysler Canada (Volkswagen Routan)", "Volkswagen", STD, NO_CODE, NO_COUNTRY),
+    w("2V8", "Chrysler Canada (Volkswagen Routan)", "Volkswagen", STD, NO_CODE, NO_COUNTRY),
     w("2C3", "Chrysler Canada (Pkw)", "Chrysler|Dodge", STD, NO_CODE, NO_COUNTRY),
-    w("2C4", "Chrysler Canada (MPV)", "Chrysler|Dodge", STD, NO_CODE, NO_COUNTRY),
+    w("2C4", "Chrysler Canada (MPV)", "Chrysler|Dodge|Volkswagen", STD, NO_CODE, NO_COUNTRY),
     w("2P4", "Chrysler Canada (Plymouth MPV)", "Plymouth", STD, NO_CODE, NO_COUNTRY),
     w("2A4", "Chrysler Canada (MPV)", "Chrysler", STD, NO_CODE, NO_COUNTRY),
+    w("2A8", "Chrysler Canada (MPV)", "Chrysler", STD, NO_CODE, NO_COUNTRY),
+    w("2C8", "Chrysler Canada (MPV)", "Chrysler", STD, NO_CODE, NO_COUNTRY),
     w("3C4", "Chrysler de México (MPV)", "Chrysler|Dodge|Jeep", STD, NO_CODE, NO_COUNTRY),
-    w("3C6", "Chrysler de México (Ram)", "Ram", STD, NO_CODE, NO_COUNTRY),
+    w("3A4", "Chrysler de México (MPV)", "Chrysler", STD, NO_CODE, NO_COUNTRY),
+    w("3A8", "Chrysler de México (MPV)", "Chrysler", STD, NO_CODE, NO_COUNTRY),
+    w("3C8", "Chrysler de México (MPV)", "Chrysler", STD, NO_CODE, NO_COUNTRY),
+    w("3C6", "Chrysler de México (Ram)", "Ram|Dodge", STD, NO_CODE, NO_COUNTRY),
+    w("3C7", "Chrysler de México (Ram Fahrgestell)", "Ram|Dodge", STD, NO_CODE, NO_COUNTRY),
     w("3D7", "Chrysler de México (Ram)", "Dodge|Ram", STD, NO_CODE, NO_COUNTRY),
+    w("3B6", "Chrysler de México (Dodge Truck)", "Dodge", STD, NO_CODE, NO_COUNTRY),
+    w("3B7", "Chrysler de México (Dodge Truck)", "Dodge", STD, NO_CODE, NO_COUNTRY),
+    w("3D3", "Chrysler de México (Dodge Truck)", "Dodge", STD, NO_CODE, NO_COUNTRY),
+    w("3D4", "Chrysler de México (Dodge SUV)", "Dodge", STD, NO_CODE, NO_COUNTRY),
+    w("3D6", "Chrysler de México (Ram Fahrgestell)", "Dodge|Ram", STD, NO_CODE, NO_COUNTRY),
 
     // --- USA, Canada, Mexico: other makers ------------------------------
     w("1HG", "Honda of America", "Honda", STD, NO_CODE, NO_COUNTRY),
@@ -485,11 +591,26 @@ static WMI: &[WmiEntry] = &[
     w("19U", "Honda of America (Acura)", "Acura", STD, NO_CODE, NO_COUNTRY),
     w("2HG", "Honda of Canada", "Honda", STD, NO_CODE, NO_COUNTRY),
     w("2HK", "Honda of Canada (SUV)", "Honda", STD, NO_CODE, NO_COUNTRY),
+    w("2HJ", "Honda of Canada (Pick-up)", "Honda", STD, NO_CODE, NO_COUNTRY),
     w("2HN", "Honda of Canada (Acura SUV)", "Acura", STD, NO_CODE, NO_COUNTRY),
+    w("2HH", "Honda of Canada (Acura)", "Acura", STD, NO_CODE, NO_COUNTRY),
+    w("2HU", "Honda of Canada (Acura)", "Acura", STD, NO_CODE, NO_COUNTRY),
     w("3HG", "Honda de México", "Honda", STD, NO_CODE, NO_COUNTRY),
+    w("3CZ", "Honda de México (SUV)", "Honda", STD, NO_CODE, NO_COUNTRY),
+    w("3DH", "Honda de México", "Honda", STD, NO_CODE, NO_COUNTRY),
+    w("3HD", "Honda de México (Acura)", "Honda|Acura", STD, NO_CODE, NO_COUNTRY),
     w("5FN", "Honda Manufacturing of Alabama", "Honda", STD, NO_CODE, NO_COUNTRY),
+    w("5FP", "Honda Manufacturing of Alabama (Pick-up)", "Honda", STD, NO_CODE, NO_COUNTRY),
     w("5J6", "Honda of America (SUV)", "Honda", STD, NO_CODE, NO_COUNTRY),
+    w("5J7", "Honda of America (SUV)", "Honda", STD, NO_CODE, NO_COUNTRY),
+    w("5KB", "Honda of America", "Honda", STD, NO_CODE, NO_COUNTRY),
+    w("4S6", "Honda Passport, gebaut von Isuzu", "Honda", STD, NO_CODE, NO_COUNTRY),
     w("5J8", "Honda of America (Acura SUV)", "Acura", STD, NO_CODE, NO_COUNTRY),
+    w("19V", "Honda Manufacturing of Indiana (Acura)", "Acura", STD, NO_CODE, NO_COUNTRY),
+    w("5FR", "Honda Manufacturing of Alabama (Acura SUV)", "Acura", STD, NO_CODE, NO_COUNTRY),
+    w("5FS", "Honda Manufacturing of Alabama (Acura)", "Acura", STD, NO_CODE, NO_COUNTRY),
+    w("5KC", "Honda of America (Acura)", "Acura", STD, NO_CODE, NO_COUNTRY),
+    w("4W5", "Acura ZDX, gebaut von General Motors", "Acura", STD, NO_CODE, NO_COUNTRY),
     w("7FA", "Honda Manufacturing of Indiana (SUV)", "Honda", STD, NO_CODE, NO_COUNTRY),
     w("4T1", "Toyota Motor Manufacturing Kentucky", "Toyota", STD, NO_CODE, NO_COUNTRY),
     w("4T3", "Toyota Motor Manufacturing (SUV)", "Toyota", STD, NO_CODE, NO_COUNTRY),
@@ -497,12 +618,17 @@ static WMI: &[WmiEntry] = &[
     w("5TD", "Toyota Motor Manufacturing Indiana", "Toyota", STD, NO_CODE, NO_COUNTRY),
     w("5TF", "Toyota Motor Manufacturing Texas", "Toyota", STD, NO_CODE, NO_COUNTRY),
     w("5TB", "Toyota Motor Manufacturing (Truck)", "Toyota", STD, NO_CODE, NO_COUNTRY),
+    w("4TA", "NUMMI (Toyota Truck)", "Toyota", STD, NO_CODE, NO_COUNTRY),
+    w("5TE", "NUMMI (Toyota Tacoma)", "Toyota", STD, NO_CODE, NO_COUNTRY),
+    w("7SV", "Toyota Motor Manufacturing Texas (SUV)", "Toyota", STD, NO_CODE, NO_COUNTRY),
     w("5YF", "Toyota Motor Manufacturing Mississippi", "Toyota", STD, NO_CODE, NO_COUNTRY),
     w("1NX", "NUMMI (Toyota)", "Toyota", STD, NO_CODE, NO_COUNTRY),
     w("2T1", "Toyota Motor Manufacturing Canada", "Toyota", STD, NO_CODE, NO_COUNTRY),
     w("2T2", "Toyota Motor Manufacturing Canada (Lexus)", "Lexus", STD, NO_CODE, NO_COUNTRY),
     w("2T3", "Toyota Motor Manufacturing Canada (SUV)", "Toyota", STD, NO_CODE, NO_COUNTRY),
     w("3TM", "Toyota Motor Manufacturing de Baja California", "Toyota", STD, NO_CODE, NO_COUNTRY),
+    w("3TY", "Toyota Motor Manufacturing de Guanajuato", "Toyota", STD, NO_CODE, NO_COUNTRY),
+    w("3MY", "Mazda de México (Toyota, Scion)", "Toyota|Scion", STD, NO_CODE, NO_COUNTRY),
     w("58A", "Toyota Motor Manufacturing Kentucky (Lexus)", "Lexus", STD, NO_CODE, NO_COUNTRY),
     w("7MU", "Mazda Toyota Manufacturing (Toyota)", "Toyota", STD, NO_CODE, NO_COUNTRY),
     w("7MM", "Mazda Toyota Manufacturing (Mazda)", "Mazda", STD, NO_CODE, NO_COUNTRY),
@@ -514,24 +640,39 @@ static WMI: &[WmiEntry] = &[
     w("3MV", "Mazda de México (SUV)", "Mazda", STD, NO_CODE, NO_COUNTRY),
     w("1N4", "Nissan North America (Pkw)", "Nissan", STD, NO_CODE, NO_COUNTRY),
     w("1N6", "Nissan North America (Truck)", "Nissan", STD, NO_CODE, NO_COUNTRY),
+    w("5BZ", "Nissan North America (Van)", "Nissan", STD, NO_CODE, NO_COUNTRY),
+    w("4N2", "Nissan Quest, gebaut von Ford", "Nissan", STD, NO_CODE, NO_COUNTRY),
     w("5N1", "Nissan North America (SUV)", "Nissan|Infiniti", STD, NO_CODE, NO_COUNTRY),
+    w("5N3", "Nissan North America (Infiniti SUV)", "Infiniti", STD, NO_CODE, NO_COUNTRY),
     w("3N1", "Nissan Mexicana", "Nissan", STD, NO_CODE, NO_COUNTRY),
+    w("3N6", "Nissan Mexicana (Truck, Van)", "Nissan|Chevrolet", STD, NO_CODE, NO_COUNTRY),
+    w("3N8", "Nissan Mexicana (SUV)", "Nissan", STD, NO_CODE, NO_COUNTRY),
     w("3PC", "Nissan Mexicana (Infiniti)", "Infiniti", STD, NO_CODE, NO_COUNTRY),
     w("4A3", "Mitsubishi Motors North America", "Mitsubishi", STD, NO_CODE, NO_COUNTRY),
     w("4A4", "Mitsubishi Motors North America (SUV)", "Mitsubishi", STD, NO_CODE, NO_COUNTRY),
+    w("1Z7", "Mitsubishi Raider, gebaut von Chrysler", "Mitsubishi", STD, NO_CODE, NO_COUNTRY),
     w("4S3", "Subaru of Indiana", "Subaru", STD, NO_CODE, NO_COUNTRY),
     w("4S4", "Subaru of Indiana (SUV)", "Subaru", STD, NO_CODE, NO_COUNTRY),
+    w("4S2", "Subaru-Isuzu Automotive (Isuzu)", "Isuzu", STD, NO_CODE, NO_COUNTRY),
+    w("4NU", "Isuzu Ascender, gebaut von General Motors", "Isuzu", STD, NO_CODE, NO_COUNTRY),
     w("2S3", "CAMI Automotive (Suzuki)", "Suzuki", STD, NO_CODE, NO_COUNTRY),
+    w("2S2", "CAMI Automotive (Suzuki Pkw)", "Suzuki", STD, NO_CODE, NO_COUNTRY),
+    w("5Z6", "Suzuki Equator, gebaut von Nissan", "Suzuki", STD, NO_CODE, NO_COUNTRY),
     w("5NP", "Hyundai Motor Manufacturing Alabama", "Hyundai", STD, NO_CODE, NO_COUNTRY),
     w("5NM", "Hyundai Motor Manufacturing Alabama (SUV)", "Hyundai", STD, NO_CODE, NO_COUNTRY),
+    w("5NT", "Hyundai Motor Manufacturing Alabama (Pick-up)", "Hyundai", STD, NO_CODE, NO_COUNTRY),
+    w("7YA", "Hyundai Motor Group Metaplant America", "Hyundai|Kia", STD, NO_CODE, NO_COUNTRY),
     w("5XX", "Kia Motors Manufacturing Georgia", "Kia", STD, NO_CODE, NO_COUNTRY),
     w("5XY", "Kia Motors Manufacturing Georgia (SUV)", "Kia", STD, NO_CODE, NO_COUNTRY),
     w("3KP", "Kia Motors México", "Kia", STD, NO_CODE, NO_COUNTRY),
+    w("3KM", "Kia México (SUV)", "Hyundai|Kia", STD, NO_CODE, NO_COUNTRY),
     w("5YJ", "Tesla", "Tesla", STD, TESLA, NO_COUNTRY),
     w("7SA", "Tesla", "Tesla", STD, TESLA, NO_COUNTRY),
-    w("7G2", "Tesla (Cybertruck, Semi)", "Tesla", STD, NO_CODE, NO_COUNTRY),
+    w("7G2", "Tesla (Cybertruck, Semi)", "Tesla", STD, TESLA, NO_COUNTRY),
     w("7PD", "Rivian Automotive", "Rivian", STD, NO_CODE, NO_COUNTRY),
+    w("7FC", "Rivian Automotive (Pick-up)", "Rivian", STD, NO_CODE, NO_COUNTRY),
     w("50E", "Lucid Motors", "Lucid", STD, NO_CODE, NO_COUNTRY),
+    w("7UU", "Lucid Motors (SUV)", "Lucid", STD, NO_CODE, NO_COUNTRY),
     w("1M8", "Motor Coach Industries", "MCI", STD, NO_CODE, NO_COUNTRY),
     // Heavy trucks: complete and incomplete vehicles.
     w("3AK", "Freightliner Trucks (México)", "Freightliner", STD, NO_CODE, NO_COUNTRY),
@@ -842,6 +983,74 @@ pub fn vin_check_digit(vin: &str) -> char {
     }
 }
 
+/// The US rule for position 7 (a letter from model year 2010) covers cars and
+/// light trucks only (49 CFR 565.15). Motorcycles and heavy vehicles keep a
+/// digit or a letter there in both cycles, so these codes do not follow it.
+const NO_POSITION_7_RULE: &[&str] = &[
+    // Motorcycles.
+    "1HD", "5HD", "1HF", "JH2", "MLH", "RLH", "VTT", "JS1", "JYA", "LPR", "MH3", "RKR", "JKA",
+    "JKB", "ML5", "MH4", "VBK", "MD2", "ZDM", "ML0", "SMT", "WB1", "WB3",
+    // Heavy trucks, buses and chassis.
+    "1FU", "1FV", "3AK", "3AL", "4UZ", "4V4", "4V5", "1XK", "1NK", "2XK", "2NK", "1XP", "1NP",
+    "2NP", "1HT", "1HS", "3HS", "1M1", "1M2", "1F6", "3FN", "3FR", "4KB", "4KL", "54D", "JAL",
+    "1HA", "W1X",
+];
+
+/// Subaru's electric cars from Toyota's plant share the WMI JTM with Toyota;
+/// positions 4 to 8 tell them apart (NHTSA vPIC, 2026-12-22): Solterra,
+/// Uncharted and Trailseeker.
+const SUBARU_JTM: &[&str] = &["ABABA", "BDAFC", "BEAGC", "AAAAE", "BGAHC"];
+
+/// Brands that share a WMI in North America, told apart by position 4 or by 4
+/// and 5: (WMI, brand, what the position reads). From the makes owners name in
+/// the NHTSA complaints (at least 18 reports, 98.5 % of them the same make);
+/// each row checked with vPIC DecodeVinValues on 2026-12-22 (both public
+/// domain). What is not listed stays open.
+#[rustfmt::skip]
+static BRAND_BY_POSITION_4: &[(&str, &str, &str)] = &[
+    ("1C3", "Chrysler", "AN B CC E L X"),
+    ("1C3", "Dodge", "CD"),
+    ("1C4", "Chrysler", "GH GP GT"),
+    ("1C4", "Dodge", "RD SD"),
+    ("1C4", "Jeep", "A B H J N P RJ SJ"),
+    ("1C6", "Jeep", "H J"),
+    ("1C6", "Ram", "RR S"),
+    ("2C3", "Chrysler", "A CA CC CK HC HD HE J K L"),
+    ("2C3", "Dodge", "CD"),
+    ("2C4", "Chrysler", "G RC"),
+    ("2C4", "Dodge", "RD"),
+    ("2C4", "Volkswagen", "RV"),
+    ("3C3", "Chrysler", "A E J"),
+    ("3C3", "Fiat", "C"),
+    ("3C4", "Chrysler", "F"),
+    ("3C4", "Dodge", "P"),
+    ("3C4", "Jeep", "N R"),
+    ("3KM", "Hyundai", "J"),
+    ("3KP", "Hyundai", "C"),
+    ("3N6", "Chevrolet", "3"),
+    ("3N6", "Nissan", "C"),
+    ("5N1", "Infiniti", "AL CL DL"),
+    ("5N1", "Nissan", "AA AN AR AT AZ B CR DR E"),
+    ("5NM", "Genesis", "M"),
+    ("5XY", "Hyundai", "Z"),
+    ("7YA", "Hyundai", "K M"),
+    ("JC1", "Fiat", "N"),
+    ("JF1", "Scion|Toyota", "ZN"),
+    ("JN1", "Infiniti", "AJ AV BV BY CV DV EV F"),
+    ("JN8", "Infiniti", "CS"),
+    ("KL1", "Chevrolet", "T"),
+    ("KMH", "Genesis", "G3 G5"),
+    ("KMH", "Hyundai|Genesis", "GN"),
+    ("KNM", "Nissan", "A"),
+    ("LRB", "Buick", "A F"),
+    ("W06", "Cadillac", "V"),
+    ("W08", "Saturn", "A"),
+    ("ZAC", "Dodge", "ND P"),
+    ("ZAC", "Jeep", "C NJ"),
+    ("ZFB", "Fiat", "C"),
+    ("ZFB", "Ram", "E"),
+];
+
 /// Decodes a VIN. `current_year` limits the model year guess (a car cannot be
 /// newer than next year's model); 0 takes the system clock.
 pub fn decode_vin(input: &str, current_year: i32) -> VinInfo {
@@ -997,6 +1206,25 @@ pub fn decode_vin(input: &str, current_year: i32) -> VinInfo {
     info.plant = char::from(vb[10]);
     info.serial = substr(&v, 11, usize::MAX);
 
+    if info.wmi == "JTM" && SUBARU_JTM.contains(&substr(&v, 3, 5).as_str()) {
+        info.manufacturer = "Subaru, gebaut von Toyota".to_string();
+        info.brand = "Subaru".to_string();
+        info.brand_candidates = vec![info.brand.clone()];
+    }
+
+    if us_rules {
+        let hit = BRAND_BY_POSITION_4.iter().find(|(w, _, reads)| {
+            info.wmi == *w && reads.split(' ').any(|r| v[3..].starts_with(r))
+        });
+        if let Some((_, brands, _)) = hit {
+            info.brand_candidates = split_brands(brands);
+            info.brand = match info.brand_candidates.as_slice() {
+                [one] => one.clone(),
+                _ => String::new(),
+            };
+        }
+    }
+
     // Maker specific model codes.
     if let Some(wmi) = wmi {
         match wmi.code_rule {
@@ -1006,6 +1234,11 @@ pub fn decode_vin(input: &str, current_year: i32) -> VinInfo {
                 }
             }
             VinModelCodeRule::Tesla4 => info.model_code = substr(&v, 3, 1),
+            VinModelCodeRule::LandRover4 => {
+                if vb[3] != b'L' {
+                    info.model_code = substr(&v, 3, 1);
+                }
+            }
             VinModelCodeRule::Mercedes456 => {
                 // European layout: three digits of the model series. North
                 // American VINs use letter codes there, which we leave alone.
@@ -1062,10 +1295,13 @@ pub fn decode_vin(input: &str, current_year: i32) -> VinInfo {
     }
 
     let max_year = current_year + 1;
-    if us_rules {
+    if us_rules && !NO_POSITION_7_RULE.contains(&info.wmi.as_str()) {
         // US rule since model year 2010: a letter at position 7 marks the
-        // second cycle (2010-2039), a digit the first one (1980-2009).
-        let second_cycle = !is_digit(vb[6]);
+        // second cycle (2010-2039), a digit the first one (1980-2009). Some
+        // makers wrote letters there before 2010 too, and Tesla (founded
+        // 2003) wrote a digit into the Roadster of 2010.
+        let tesla = wmi.is_some_and(|w| w.code_rule == TESLA);
+        let second_cycle = (!is_digit(vb[6]) && base + 30 <= max_year) || (tesla && base < 2008);
         info.model_years
             .push(if second_cycle { base + 30 } else { base });
         info.model_year_certain = true;
