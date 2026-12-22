@@ -110,6 +110,15 @@ impl FaultWatch {
         std::mem::take(&mut self.unread)
     }
 
+    /// Nothing known, no start: for another car or connection.
+    pub(super) fn start_over(&mut self) {
+        *self = Self {
+            allowed: self.allowed,
+            every: self.every,
+            ..Self::default()
+        };
+    }
+
     /// A lost connection came back by itself: what is known stays if
     /// it is the same car (`car_is`).
     pub(super) fn came_back(&mut self) {
@@ -132,11 +141,7 @@ impl FaultWatch {
             vin.is_empty() || self.vin.is_empty() || vin == self.vin
         };
         if !same {
-            *self = Self {
-                allowed: self.allowed,
-                every: self.every,
-                ..Self::default()
-            };
+            self.start_over();
         }
         if !vin.is_empty() {
             self.vin = vin.to_string();

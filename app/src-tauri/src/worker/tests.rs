@@ -1814,7 +1814,7 @@ fn a_panic_in_a_scan_still_ends_the_scan() {
 /// the test moves. `pending` answers mode 07 in its place while it is set,
 /// `vin` the VIN.
 #[derive(Clone)]
-struct KeptCar {
+pub struct KeptCar {
     car: Arc<Mutex<DemoTransport>>,
     pending: Arc<Mutex<Option<&'static str>>>,
     vin: Arc<Mutex<Option<&'static str>>>,
@@ -1822,7 +1822,7 @@ struct KeptCar {
 }
 
 impl KeptCar {
-    fn new(clock: &caruspex_demo::DemoClock) -> Self {
+    pub fn new(clock: &caruspex_demo::DemoClock) -> Self {
         Self {
             car: Arc::new(Mutex::new(DemoTransport::new(DemoOptions::with_clock(
                 clock,
@@ -1833,7 +1833,7 @@ impl KeptCar {
         }
     }
 
-    fn answers_07(&self, line: Option<&'static str>) {
+    pub fn answers_07(&self, line: Option<&'static str>) {
         *self.pending.lock().unwrap() = line;
     }
 
@@ -1891,7 +1891,7 @@ fn watching(clock: &caruspex_demo::DemoClock) -> (Worker, Arc<Collect>, KeptCar)
     (worker, sink, car)
 }
 
-fn new_codes(events: &[(String, Value)]) -> Vec<String> {
+pub fn new_codes(events: &[(String, Value)]) -> Vec<String> {
     Collect::named(events, "new_faults")
         .iter()
         .filter(|v| v["before"] != true)

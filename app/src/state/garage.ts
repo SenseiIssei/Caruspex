@@ -369,8 +369,6 @@ export function serialiseGarage(cars: GarageCar[] = garageStore.get().cars): str
   return JSON.stringify({ version: 2, cars }, null, 4);
 }
 
-// Merges by VIN; for a car that exists already, entries are added, nothing
-// is removed. Returns the number of cars, or throws with the parse error.
 // A car keeps its last ten scans of all control units.
 export const MAX_SCANS = 10;
 
@@ -383,6 +381,9 @@ function joinScans(mine: GarageScan[], more: GarageScan[]): GarageScan[] {
     .slice(-MAX_SCANS);
 }
 
+// Merges by VIN; for a car that exists already, entries are added, nothing
+// is removed but scans past the last ten. Returns the number of cars, or
+// throws with the parse error.
 export function importGarage(text: string): number {
   const doc = JSON.parse(text) as { cars?: Partial<GarageCar>[] };
   const incoming: GarageCar[] = (doc.cars ?? [])
