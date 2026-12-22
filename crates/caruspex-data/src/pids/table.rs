@@ -2453,7 +2453,8 @@ pub(super) fn build_table(english: bool) -> Vec<PidSpec> {
                 "V",
                 scaled(2, 2, 1.0, 64.0),
             )
-            .bit(1)
+            // A Megane E-Tech answers 0 V and 1023.98 V while it has no value.
+            .available(|d| d[0] & 2 != 0 && !matches!((d[2], d[3]), (0, 0) | (0xFF, 0xFF)))
             .range(0.0, 1000.0),
             // Signed, 0.1 A per bit. The sign shows charging or discharging.
             v(
@@ -2461,7 +2462,8 @@ pub(super) fn build_table(english: bool) -> Vec<PidSpec> {
                 "A",
                 scaled_with(4, 2, 1.0, 10.0, 0.0, true),
             )
-            .bit(2)
+            // The same car answers 3276.7 A, the highest number there is.
+            .available(|d| d[0] & 4 != 0 && (d[4], d[5]) != (0x7F, 0xFF))
             .range(-400.0, 400.0),
         ],
     );
