@@ -153,6 +153,7 @@ import collections
 import concurrent.futures
 import csv
 import decimal
+import fnmatch
 import io
 import json
 import math
@@ -545,6 +546,168 @@ for _cell in range(120):
                          {**_at, "len": 16, "max": 65.53, "div": 1000, "nullmin": 0, "unit": "volts"}, {}))
 FIELD_FIXES = {(header, request, json.dumps(was, sort_keys=True)): (now, changes)
                for header, request, was, now, changes in _FIELD_FIXES}
+
+
+# The same for fields that are wrong only in some repositories: pattern of the
+# repository names, request, "was", "now" and other changes. The first entry
+# that fits counts. "bix" stands in "was" like everywhere.
+_VOLTS_1E33 = {"len": 16, "max": 15.997, "mul": 2441, "div": 10000, "unit": "volts"}
+_TRANS_T = {"len": 16, "max": 921, "mul": 9, "div": 640, "unit": "fahrenheit"}
+_EGR_T = {"bix": 16, "len": 16, "max": 921, "mul": 9, "div": 640, "unit": "percent"}
+_BYD_BOOST = {"len": 16, "max": 5119, "mul": 5, "div": 64, "unit": "unknown"}
+_AIWAYS_CELL = {"len": 16, "max": 5, "div": 1000, "add": 1, "unit": "volts"}
+_HAVAL_RPM = {"len": 16, "max": 32767, "sign": True, "unit": "rpm"}
+_POLESTAR_A = {"len": 16, "max": 3316, "min": -3236, "div": 10, "add": 40, "sign": True, "unit": "amps"}
+REPO_FIXES: list[tuple[str, str, dict, dict | None, dict]] = [
+    # Highest and lowest cell voltage at 17FC007B. Every real answer ends at
+    # the limit of 15.997 V. The same signal sets divide the same identifier
+    # by 10000 at 7E5 for the e-tron GT and the RS e-tron, and
+    # etron-gt-obd-reference (CC BY 4.0, commit 42d95bb) checked that on a
+    # car of 2022. For the A3 e-tron and the Q5 nothing shows the scaling.
+    *((repo, request, _VOLTS_1E33, now, {})
+      for request in ("221E33", "221E34")
+      for repo, now in (("Audi-e-tron-GT", {"len": 16, "max": 6.5535, "div": 10000, "unit": "volts"}),
+                        ("Audi-RS-e-tron", {"len": 16, "max": 6.5535, "div": 10000, "unit": "volts"}),
+                        ("*", None))),
+    # Energy content of the traction battery (710): value * 50 is Wh, not W.
+    # 17 other signal sets read it as value * 50 / 1000 kWh.
+    ("*", "222AB2", {"len": 16, "max": 3276750, "mul": 50, "unit": "watts"},
+     {"len": 16, "max": 3276.75, "mul": 50, "div": 1000, "unit": "kilowattHours"}, {}),
+    # "Max RPM reached" of Fiat and its sisters is given in C. That it is
+    # rpm is likely, but nothing proves it.
+    ("*", "222005", {"len": 8, "max": 5080, "min": -5120, "mul": 40, "sign": True, "unit": "celsius"}, None, {}),
+    # Chrysler, Dodge, Jeep and Ram, 7E0. The Ram 2500 (answers recorded in
+    # 2014 and 2016) sends C times 128: the oil temperature lacks the 32 of
+    # Fahrenheit, and the exhaust gas temperature is given in percent. No
+    # other model has a recorded answer, and nothing shows the scaling of the
+    # converter and of the DEF temperature.
+    ("Ram-2500", "22A0A3", _TRANS_T,
+     {"len": 16, "max": 953.58, "min": 32, "mul": 9, "div": 640, "add": 32, "unit": "fahrenheit"}, {}),
+    ("Ram-2500", "22A0DC", _EGR_T, {"bix": 16, "len": 16, "max": 511.99, "div": 128, "unit": "celsius"}, {}),
+    ("*", "22A0A3", _TRANS_T, None, {}),
+    ("*", "22A0DC", _EGR_T, None, {}),
+    ("*", "22A0A4", {"len": 16, "max": 1843, "mul": 9, "div": 320, "unit": "fahrenheit"}, None, {}),
+    ("*", "22A004", {"bix": 24, "len": 8, "max": 127, "min": -128, "sign": True, "unit": "percent"}, None, {}),
+    # Oil pressure of BMW and Mini (unit 12): the raw number without a unit.
+    # OBDb itself has kPa, value / 10, since commit 661ef73f6d of the 1 Series.
+    ("*", "224436", {"len": 16, "max": 65535, "nullmin": 0, "unit": "scalar"},
+     {"len": 16, "max": 6553.5, "div": 10, "nullmin": 0, "unit": "kilopascal"}, {}),
+    # Cell voltages of the Aiways U5: 0EF9 is 3.833 V. The pack had 367.5 to
+    # 384.8 V in the same recordings, and with 1 V more that is 76 cells,
+    # while cell numbers up to 85 were recorded.
+    ("*", "221000", _AIWAYS_CELL, {"len": 16, "max": 5, "div": 1000, "unit": "volts"}, {}),
+    ("*", "221001", _AIWAYS_CELL, {"len": 16, "max": 5, "div": 1000, "unit": "volts"}, {}),
+    # Motor speeds of the Haval Jolion HEV count from 8000, as OBDb reads them
+    # for the H6 HEV. Recorded standing still: 7FF7, 7FFF, 8000.
+    *(("*", request, _HAVAL_RPM, {"len": 16, "max": 32767, "min": -32768, "add": -32768, "unit": "rpm"}, {})
+      for request in ("221110", "222110")),
+    # BYD Sealion 6, no recorded answer. The Haval H6 HEV and Jolion have the
+    # same identifiers at the same unit: boost pressure is value / 128 kPa.
+    # As written the oil is always at -273 C, the fuel flow never above 0.039
+    # and one misfire 0.078.
+    *(("BYD*", request, _BYD_BOOST, {"len": 16, "max": 511.99, "div": 128, "unit": "kilopascal"}, {})
+      for request in ("22010F", "220112")),
+    *(("BYD*", request, _BYD_BOOST, None, {}) for request in ("220180", "220181", "220182", "220183")),
+    ("BYD*", "220107", {"len": 16, "max": -273, "min": -273, "mul": 3, "div": 1280000, "add": -273.15,
+                        "unit": "celsius"}, None, {}),
+    ("BYD*", "220111", {"len": 16, "max": 0.039, "mul": 149, "div": 250000000, "unit": "unknown"}, None, {}),
+    # Motor inverters of the Polestar 2: 0FC7 is 403.9 A, not 443.9, and
+    # 000003FE is -0.2 Nm, not -2. From one car of 2022
+    # (github.com/martti/polestar-diag, commit 3d8bfb049883): the two drives
+    # together 809 A at a battery current of 822 A, -0.1 A standing still.
+    ("*", "229861", _POLESTAR_A,
+     {"len": 16, "max": 3276, "min": -3276, "div": 10, "sign": True, "unit": "amps"}, {}),
+    ("*", "2249D4", {"len": 32, "max": 2147482623, "min": -2147484672, "add": -1024, "sign": True,
+                     "unit": "newtonMeters"},
+     {"len": 32, "max": 214748262.3, "min": -214748467.2, "div": 10, "add": -102.4, "sign": True,
+      "unit": "newtonMeters"}, {}),
+    # Wheel speeds of the Crosstrek without the factor OBDb has for the other
+    # Subaru; the recorded raw values reach 2858 there and 2875 here.
+    *(("Subaru-Crosstrek", request, {"len": 16, "max": 65535, "unit": "scalar"},
+       {"len": 16, "max": 3686.34, "mul": 0.05625, "unit": "kilometersPerHour"}, {})
+      for request in ("221024", "221025", "221026", "221027")),
+]
+# "Transmission fluid temperature" of the Mitsubishi with a CVT is none: the
+# byte of 21 03 jumps between -52 and 198 C on one car and follows the input
+# torque (correlation 0.81 to 0.92 per car), the one of 21 02 lies at 133 to
+# 137 C (recorded answers of ASX, Lancer and Outlander Sport). The Montero
+# Sport and Triton with their other gearbox read 48 and 76 C there.
+REPO_FIXES.append(("Mitsubishi*", "2103", {"bix": 72, "len": 8, "max": 200, "min": -55, "add": -55,
+                                           "unit": "celsius"}, None, {}))
+# Their fuel level is the byte minus 16: below that the tank is empty, not negative.
+REPO_FIXES.append(("Mitsubishi*", "21A3", {"bix": 16, "len": 8, "max": 100, "add": -16, "unit": "percent"},
+                   {"bix": 16, "len": 8, "max": 100, "min": 0, "add": -16, "unit": "percent"}, {}))
+REPO_FIXES += [(_repo, "2102", {"bix": 40, "len": 8, "max": 215, "min": -40, "add": -40, "unit": "celsius"},
+                None, {})
+               for _repo in ("Mitsubishi-ASX", "Mitsubishi-Eclipse-Cross", "Mitsubishi-Lancer",
+                             "Mitsubishi-Outlander", "Mitsubishi-Outlander-Sport", "Mitsubishi-RVR")]
+# Tires of the Solterra, bZ4X and RZ (750, unit 2A). The four places are
+# sensors and no wheels: which wheel a sensor sits on stands in 22 2021 and
+# changes when the sensors are taught in (github.com/kezarjg/etnga-obd,
+# ecus/tpms.md, commit 817da3e, CC BY 4.0). OBDb names the same places other
+# wheels for the pressure than for the temperature.
+for _repo in ("Subaru-Solterra", "Toyota-bZ4X", "Lexus-RZ-450e"):
+    for _place in range(4):
+        _was = {"bix": 8 + 16 * _place, "len": 8, "max": 56.1212, "div": 4.125, "add": -5.6969697,
+                "nullmin": 0, "unit": "psi"}
+        REPO_FIXES.append((_repo, "221005", _was, _was,
+                           {"name": f"Tire sensor {_place + 1} pressure", "suggestedMetric": ""}))
+        _was = {**({"bix": 8 * _place} if _place else {}), "len": 8, "max": 100, "min": -30, "add": -40,
+                "nullmin": -30, "unit": "celsius"}
+        REPO_FIXES.append((_repo, "221004", _was, _was,
+                           {"name": f"Tire sensor {_place + 1} temperature", "suggestedMetric": ""}))
+
+
+def mg_fix(repo: str, request: str, response: str, fmt: dict):
+    """Fields of the MG that say "no value" with FFFE or FFFF (a ZS EV of
+    2024 and MG4 of 2022 to 2024 did in OBDb's recordings) or 000000, and
+    what else is wrong there: the new fmt, None to leave the field out, or
+    the fmt itself."""
+    size, unit, top = fmt.get("len"), fmt.get("unit"), fmt.get("max")
+    if repo == "MG-MG3" and response == "7ED" and request in ("22B001", "22B043", "22B045", "22B048", "22B056",
+                                                               "22B061"):
+        # The MG3 Hybrid answers these with other lengths, or with two bytes
+        # between 33250 and 39500 whose meaning no source gives.
+        return None
+    if response in ("789", "7ED"):
+        if size == 16 and unit == "volts" and top == 10:
+            return {**fmt, "nullmax": 10}  # a cell never has 10 V
+        if size == 8 and unit == "celsius" and top == 87.5:
+            return {**fmt, "nullmax": 87}  # FE
+        if request == "22B041" and unit == "volts":
+            # Above 1000 V the bus is off (OVMS, vehicle_mgev, mg_poll_bms.cpp, MIT, commit 6fbb011).
+            return {**fmt, "max": 1023.75, "nullmax": 1023.5}
+        if request == "22B043" and unit in ("amps", "milliamps"):
+            # Amperes (the same file); 432 A were recorded on an MG5.
+            return {**fmt, "max": 638.375, "unit": "amps"}
+        if request == "22B045" and top == 32767.5:
+            return {**fmt, "max": 8191.5, "nullmax": 8191}  # 3FFE, 3FFF and FFFE
+        if request == "010C":
+            return {**fmt, "nullmax": 16383.75}
+    if response == "7EC" and request == "22B010" and unit == "volts":
+        return {**fmt, "nullmax": 675.6}
+    if response == "7EB" and request == "22BB05" and unit == "celsius" and "nullmin" not in fmt:
+        return {**fmt, "nullmin": -40}  # 00 in two of nine answers, 7 to 43 C in the others
+    if response == "7EB" and request == "22B401" and fmt.get("add") == -32767:
+        # 8801, recorded on a ZS EV, would be 2050 Nm. One project divides by
+        # ten (github.com/peternixon/MG-EV-OBD-PID), OVMS does not.
+        return None
+    if request in ("22B921", "22E101") and size == 24 and unit == "kilometers":
+        return {**fmt, "nullmin": 0}  # 000000 between real mileages
+    return fmt
+
+
+def repo_fix(repo: str, address: tuple, fmt: dict, seen: set):
+    """(fmt or None, other changes) of a field REPO_FIXES or mg_fix changes, or None."""
+    for index, (pattern, request, was, now, changes) in enumerate(REPO_FIXES):
+        if request == address[0] and fmt == was and fnmatch.fnmatchcase(repo, pattern):
+            seen.add(index)
+            return now, changes
+    if repo == "MG" or repo.startswith("MG-"):
+        now = mg_fix(repo, address[0], address[2], fmt)
+        if now != fmt:
+            return now, {}
+    return None
 
 
 # Models that take the make fallback, with the check that allows it.
@@ -1079,6 +1242,17 @@ def command_session(repo: str, cmd: dict) -> str:
             and service == "22" and "eax" not in cmd):
         return "03"
     raise Skip("session")
+
+
+def known_responses(commands: list[dict]) -> dict[tuple, str]:
+    """Volvo, Polestar and Lotus answer on ids that do not follow from the
+    request (1DD01630 on 1EC60E80). A command that names none gets the one the
+    other commands of the same control unit name, when they agree."""
+    known = collections.defaultdict(set)
+    for cmd in commands:
+        if str(cmd.get("pri", "")).upper() == "1D" and cmd.get("rax"):
+            known[cmd["pri"], cmd["hdr"], cmd.get("tst")].add(cmd["rax"])
+    return {unit: next(iter(ids)) for unit, ids in known.items() if len(ids) == 1}
 
 
 def extended_address(cmd: dict) -> tuple[str, str]:
@@ -1623,6 +1797,7 @@ def convert(stats: collections.Counter, unmatched: list, check: bool = True,
     aliases = load_aliases()
     makes = {entry["name"].lower(): entry["name"] for entry in repos if is_make_repo(entry["name"])}
     seen_fixes: set[tuple[str, str, str]] = set()
+    seen_repo_fixes: set[int] = set()
     lines: list[str] = []
     for entry in repos:
         name = entry["name"]
@@ -1645,6 +1820,7 @@ def convert(stats: collections.Counter, unmatched: list, check: bool = True,
         # Every signal once: converted, or the reason it is not.
         converted: dict[tuple, tuple] = {}
         for path, data in repo["sets"].items():
+            responses = known_responses(data.get("commands", []))
             for index, cmd in enumerate(data.get("commands", [])):
                 signals = cmd.get("signals", [])
                 cases = None
@@ -1660,7 +1836,8 @@ def convert(stats: collections.Counter, unmatched: list, check: bool = True,
                     continue
                 try:
                     session = command_session(name, cmd)
-                    address = command_address(cmd)
+                    response = cmd.get("rax") or responses.get((cmd.get("pri"), cmd["hdr"], cmd.get("tst")))
+                    address = command_address({**cmd, "rax": response} if response else cmd)
                 except Skip as s:
                     stats["skip: " + s.reason] += len(signals)
                     continue
@@ -1683,9 +1860,13 @@ def convert(stats: collections.Counter, unmatched: list, check: bool = True,
                             signal["name"] = fix["name"]
                         stats["corrected"] += 1
                     field = (address[1], address[0], json.dumps(signal.get("fmt", {}), sort_keys=True))
-                    if field in FIELD_FIXES:
-                        now, changes = FIELD_FIXES[field]
+                    found = FIELD_FIXES.get(field)
+                    if found:
                         seen_fixes.add(field)
+                    else:
+                        found = repo_fix(name, address, signal.get("fmt", {}), seen_repo_fixes)
+                    if found:
+                        now, changes = found
                         if now is None:
                             stats["skip: unproven"] += 1
                             continue
@@ -1779,8 +1960,9 @@ def convert(stats: collections.Counter, unmatched: list, check: bool = True,
                     cells += [v["nullmin"], v["nullmax"]]
                 lines.append(tsv(*cells))
     stale = sorted(set(FIELD_FIXES) - seen_fixes)
+    stale += [REPO_FIXES[i][:2] for i in range(len(REPO_FIXES)) if i not in seen_repo_fixes]
     if stale:
-        raise SystemExit(f"error: {len(stale)} entries of FIELD_FIXES match nothing in OBDb any more: {stale[:3]}")
+        raise SystemExit(f"error: {len(stale)} entries of FIELD_FIXES or REPO_FIXES match nothing in OBDb any more: {stale[:3]}")
     return lines
 
 
@@ -1932,7 +2114,7 @@ def do_convert() -> int:
           f"{stats['signals']} signals: {stats['imported']} imported, {skipped} skipped")
     for key in sorted(k for k in stats if k.startswith("skip: ")):
         print(f"  {key[6:]}: {stats[key]}")
-    print(f"{stats['corrected']} signals differ from OBDb on purpose (CORRECTIONS, FIELD_FIXES, STANDARD_DIDS)")
+    print(f"{stats['corrected']} signals differ from OBDb on purpose (CORRECTIONS, FIELD_FIXES, REPO_FIXES, STANDARD_DIDS)")
     print(f"{stats['in the extended session']} imported signals are read in the extended session, "
           f"{stats['with extended addressing']} with extended addressing, "
           f"{stats['with a null bound']} can say \"no value\"")
@@ -1945,6 +2127,12 @@ def do_convert() -> int:
 
 FIXED_FIELDS = ", ".join(sorted({f"22 {request[2:]}" for (_, request, _), (now, _) in FIELD_FIXES.items() if now}))
 DROPPED_FIELDS = ", ".join(sorted({f"22 {request[2:]}" for (_, request, _), (now, _) in FIELD_FIXES.items() if not now}))
+
+
+def repo_fixes_text() -> str:
+    def requests(kept: bool) -> str:
+        return ", ".join(sorted({f"22 {r[1][2:]}" for r in REPO_FIXES if (r[3] is not None) == kept}))
+    return f"changed: {requests(True)}; left out for some or all models: {requests(False)}"
 
 
 def corrections_text() -> str:
@@ -1976,7 +2164,9 @@ out ({reasons}).
 Some signals differ from OBDb on purpose, see tools/gen_obdb.py for the
 reasons. CORRECTIONS: {corrections_text()}. FIELD_FIXES: at the units 6A2, 6A6, 6A8
 and 6B4 of the cars on the technology of Peugeot and Citroen, the scaling of {FIXED_FIELDS} was
-corrected and that of {DROPPED_FIELDS} left out. STANDARD_DIDS: where a signal set
+corrected and that of {DROPPED_FIELDS} left out. REPO_FIXES: {repo_fixes_text()}.
+The values of the MG that mean "no value" and their battery current were
+corrected as well, their motor torque left out (mg_fix). STANDARD_DIDS: where a signal set
 scales the identifiers 22 F42C, F45E, F423 or F40A otherwise than the
 standard OBD value they repeat, the standard scaling is taken. formula_min:
 where a signal names no lower bound, OBDb's decoder stops at 0; where the

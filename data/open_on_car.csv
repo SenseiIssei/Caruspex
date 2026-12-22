@@ -9,7 +9,7 @@ GM;Volt und Ampera: Ladeenergie gesamt 7E4 22 4389;OVMS nennt Wh bis 2018 und kW
 Hyundai und Kia;Kona Electric und Niro EV ab der zweiten Generation: Reifen hinten links und rechts (7A0 22 C00B);OVMS und evDash nennen nur die erste Generation. Test: an einem Reifen Luft ablassen.
 Hyundai und Kia;Avante, Elantra, i30, Kona, Santa Fe Hybrid, Ceed, Optima, Soul, Soul EV, XCeed: Reifen hinten links und rechts;dieselbe Anordnung wie bei Kona Electric und Niro EV vor der Berichtigung, keine zweite Quelle.
 Mazda;Tankinhalt 22 61B1;OBDb nennt ihn je nach Auto in Litern oder Prozent.
-MG;ZS EV: Motordrehmoment 7E3 22 B401;OVMS und OBDb rechnen Rohwert minus 32767 in Nm, ein anderes Projekt teilt dazu durch 10; die aufgezeichneten Antworten eines ZS EV reichen bis 850, was für /10 spricht.
+MG;ZS EV und MG5: Motordrehmoment 7E3 22 B401;OVMS und OBDb rechnen Rohwert minus 32767 in Nm, ein anderes Projekt teilt dazu durch 10; eine aufgezeichnete Antwort eines ZS EV wären 2050 Nm, was für /10 spricht. Bis zu einem Test zeigt Caruspex den Wert nicht.
 MG;MG4 und MG5: Ladespannung 7E4 22 B010;OBDb teilt durch 97, OVMS für diese Modelle durch 93 (4 Prozent Unterschied). Test: an einer Ladesäule mit bekannter Spannung.
 MG;MG-ZS und ZS EV: Ladestrom 7E4 22 B001;OBDb rechnet Rohwert/5 minus 409,6, OVMS beim ZS EV Rohwert/10.
 MG;MG-ZS und MG3: 22 B048 "HV battery is charging?";bei EHS und ZS EV ist B048 ein Zustand (dort entfernt), beim MG3 eine andere Zahl; was das Bit beim MG-ZS heißt, sagt keine Quelle.
