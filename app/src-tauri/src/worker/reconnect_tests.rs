@@ -1,8 +1,10 @@
 // A Wi-Fi adapter that goes away and comes back, played by the demo car
 // behind a TCP port of this computer.
-use std::io::{ErrorKind, Read, Write};
+use std::io::Write;
 use std::net::TcpListener;
 use std::thread::JoinHandle;
+
+use caruspex_link::socket_read::{nothing_yet, read_within};
 
 use super::tests::{Collect, KeptCar, new_codes, quick_demo, wait_for};
 use super::*;
@@ -39,19 +41,15 @@ impl Adapter {
                     continue;
                 };
                 socket.set_nonblocking(false).unwrap();
-                socket
-                    .set_read_timeout(Some(Duration::from_millis(5)))
-                    .unwrap();
                 let mut car = plug();
                 let mut buffer = [0u8; 256];
                 while !gone.load(Ordering::SeqCst) {
-                    match socket.read(&mut buffer) {
+                    match read_within(&mut socket, &mut buffer, 5) {
                         Ok(0) => break,
                         Ok(n) => {
                             car.write(&buffer[..n]);
                         }
-                        Err(e)
-                            if matches!(e.kind(), ErrorKind::WouldBlock | ErrorKind::TimedOut) => {}
+                        Err(e) if nothing_yet(&e) => {}
                         Err(_) => break,
                     }
                     let answer = car.read(1);
