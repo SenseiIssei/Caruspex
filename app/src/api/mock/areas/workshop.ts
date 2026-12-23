@@ -401,7 +401,7 @@ const FAMILY_LABELS: Record<string, [string, string]> = {
   HONDA: ["Honda/Acura", "Honda/Acura"],
   FIAT: ["Fiat/Alfa Romeo/Lancia", "Fiat/Alfa Romeo/Lancia"],
   CHRYSLER: ["Chrysler/Dodge/Jeep/Ram", "Chrysler/Dodge/Jeep/Ram"],
-  VOLVO: ["Volvo", "Volvo"],
+  VOLVO: ["Volvo/Polestar", "Volvo/Polestar"],
   SUBARU: ["Subaru", "Subaru"],
   MITSUBISHI: ["Mitsubishi", "Mitsubishi"],
   PORSCHE: ["Porsche", "Porsche"],

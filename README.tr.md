@@ -31,13 +31,13 @@ Henüz adaptörünüz yok mu? Yerleşik demo araç her şeyi adaptörsüz de gö
 
 **2. İndirin, ücretsiz ve hesapsız**
 
-[Windows](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-windows-x64-setup.exe) · [macOS (Apple Silicon)](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) · [Linux AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) · [Debian, Ubuntu](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) · [tüm dosyalar](https://github.com/SenseiIssei/Caruspex/releases/latest)
+[Windows](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-windows-x64-setup.exe) · [macOS (Apple Silicon)](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) · [Linux AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) · [Debian, Ubuntu](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) · [Android](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) · [tüm dosyalar](https://github.com/SenseiIssei/Caruspex/releases/latest)
 
-Paketler henüz imzalı değil, bu yüzden sistem bir kez sorar. Windows: "Ek bilgi", ardından "Yine de çalıştır". macOS: ilk denemeden sonra Sistem Ayarları, Gizlilik ve Güvenlik, "Yine de Aç".
+Paketler henüz imzalı değil, bu yüzden sistem bir kez sorar. Windows: "Ek bilgi", ardından "Yine de çalıştır". macOS: ilk denemeden sonra Sistem Ayarları, Gizlilik ve Güvenlik, "Yine de Aç". Android: dosyayı açın ve tarayıcıya bir kez bilinmeyen uygulamaları yükleme izni verin. Uygulama Play Store'dan gelmediği için Android bunu sorar.
 
 **3. Takın, kontağı açın, "Adaptörleri ara"**
 
-Caruspex ne bulduğunu gösterir, tek tıklama bağlanır. Okur; arızaları silmeyi veya bir parçayı hareket ettirmeyi yalnızca size sorduktan sonra yapar. iPhone ve Android uygulaması hazırlanıyor. Şimdiye kadar yalnızca birkaç gerçek araçta denendi, bu yüzden bir [test raporu](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) herkese yardımcı olur.
+Caruspex ne bulduğunu gösterir, tek tıklama bağlanır. Okur; arızaları silmeyi veya bir parçayı hareket ettirmeyi yalnızca size sorduktan sonra yapar. iPhone uygulaması TestFlight üzerinden test ediliyor ve henüz App Store'da değil. Şimdiye kadar yalnızca birkaç gerçek araçta denendi, bu yüzden bir [test raporu](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) herkese yardımcı olur.
 <!-- /start -->
 
 <!-- docs -->
@@ -327,6 +327,7 @@ Hazır paketler [sürümler sayfasında](https://github.com/SenseiIssei/Caruspex
 | macOS 13 ve üzeri, Apple Silicon | `Caruspex-<version>-macos.dmg` | Uygulamayı Uygulamalar'a sürükleyin |
 | Linux, x86_64 | `Caruspex-<version>-linux-x86_64.AppImage` | `chmod +x` yapıp başlatın |
 | Debian ve Ubuntu, 64 bit | `Caruspex-<version>-linux-amd64.deb` | `sudo apt install ./Caruspex-<version>-linux-amd64.deb` ile kurun |
+| Android 7 ve sonrası (ARM, 64-bit) | `Caruspex-<version>-android-arm64.apk` | Dosyayı açın ve tarayıcıya bir kez bilinmeyen uygulamaları yükleme izni verin. Uygulama Play Store'dan gelmediği için Android bunu sorar. |
 | Yalnızca komut satırı aracı | `caruspex_cli-<version>-windows-x64.zip`, `caruspex_cli-<version>-linux-x86_64.tar.gz`, `caruspex_cli-<version>-macos.tar.gz` | Betikler ve sunucular için, arayüz yok |
 
 Paketler henüz imzalı değil, bu yüzden sistem bir kez sorar. Windows: "Ek bilgi", ardından "Yine de çalıştır". macOS: ilk denemeden sonra Sistem Ayarları, Gizlilik ve Güvenlik, "Yine de Aç".

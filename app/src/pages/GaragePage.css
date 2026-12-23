@@ -21,7 +21,7 @@
   padding-inline: 10px 14px;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: var(--radius-flat);
   cursor: pointer;
   transition: border-color 160ms var(--ease), background 160ms var(--ease), transform 160ms var(--ease);
 }
@@ -33,12 +33,12 @@
 .garage-car .garage-car-picture { width: 132px; height: 58px; min-width: 0; min-height: 0; flex: none; pointer-events: none; }
 .garage-car-texts { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .garage-car-name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.garage-car-vin { font-size: 12px; overflow-wrap: anywhere; }
-.garage-car-state { font-weight: 500; font-size: 13px; }
-.garage-car .pill { align-self: flex-start; font-size: 11px; }
+.garage-car-vin { font-size: var(--text-small); overflow-wrap: anywhere; }
+.garage-car-state { font-weight: 500; font-size: var(--text-note); }
+.garage-car .pill { align-self: flex-start; font-size: var(--text-tiny); }
 
 .garage-detail { padding: 24px; min-height: 480px; }
-.garage-head { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; }
+.garage-head { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
 .garage-head .garage-picture { width: 300px; max-width: 100%; height: 126px; min-width: 0; min-height: 0; flex: none; }
 .garage-head-text { flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .garage-actions { margin-top: 6px; }
@@ -51,7 +51,7 @@
 .garage-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; align-items: start; }
 .garage-tiles-action { display: flex; align-items: flex-start; }
 
-.garage-note { min-height: 260px; width: 100%; font-family: var(--font-sans); font-size: 14px; line-height: 1.5; }
+.garage-note { min-height: 260px; width: 100%; font-family: var(--font-sans); font-size: var(--text-body); line-height: 1.5; }
 
 .garage-trend {
   position: relative;
