@@ -553,7 +553,7 @@ U5Y;4;FF HB;Kia;Cee'd;ED;;;
 U5Y;4;HC HE;Kia;Cee'd;ED;;;1
 U5Y;4;HM;Kia;Cee'd;JD;;;1
 U5Y;4;HN HP;Kia;Cee'd;JD;;;
-U5Y;4;H[1-7];Kia;Ceed;CD;;;
+U5Y;4;H[1234567];Kia;Ceed;CD;;;
 KNA;4;FE;Kia;Cerato;LD;;2016;
 KNE;4;FE;Kia;Cerato;LD;;;
 KNA;4;FH;Kia;Cerato;TD;;;1
@@ -672,7 +672,7 @@ KNC;4;SE;Kia;Tasman;;2018;;1
 5XY;4;P2 P3 P5 P6;Kia;Telluride;ON;;;1
 TMA;4;EH;Kia;Venga;YN;;;1
 U5Y;4;EH EK;Kia;Venga;YN;;;1
-U5Y;4;H[1-7]F;Kia;XCeed;CD;;;1
+U5Y;4;H[1234567]F;Kia;XCeed;CD;;;1
 # Mercedes-Benz, Smart, Maybach
 WDB;4;VF VG;Maybach;57/62;W240;;;
 WDB;4;DA;Mercedes-Benz;190;W201;;;
@@ -1011,7 +1011,7 @@ W0L;4;0Z;Opel;Vectra;C;;;
 W0L;4;F7B;Opel;Vivaro;A;;;
 W0L;4;J7B J7C;Opel;Vivaro;A;;;1
 W0L;4;J7[DEFH];Opel;Vivaro;B;;;1
-W0L;4;[1-4][FJ]7;Opel;Vivaro;B;;;
+W0L;4;[1234][FJ]7;Opel;Vivaro;B;;;
 W0V;4;J7;Opel;Vivaro;B;;;1
 VXE;4;V;Opel;Vivaro;C;;;1
 VXE VXK;4;V1 V9 VA VB VE VF VJ VL VP VS VT VZ;Opel;Vivaro;C;;;
@@ -1187,7 +1187,7 @@ VF1;4;CN;Renault;Twingo;II;;;
 VF1;4;AH;Renault;Twingo;III;;;
 VF1;4;AG;Renault;Zoe;I;;;
 # Volvo, Polestar (North America)
-7JD 7JR LVY LYV YV1 YV4;4;[pos 5 bis 8: E0YL, D0YL]Y;Polestar;Polestar 1;;2021;2021;u
+LPS;5;[DE]0YL;Polestar;Polestar 1;;;;u
 7JD 7JR LVY LYV YV1 YV4;4;[pos 6 bis 8: 3KA]K;Polestar;Polestar 2;;2021;2021;u
 7JD 7JR LVY LYV YV1 YV4;4;[pos 6 bis 8: 3KA]K;Polestar;Polestar 2;;2025;2026;u
 7JD 7JR LVY LYV YV1 YV4;4;[pos 8 = B]Y;Polestar;Polestar 3;;2025;2026;u

@@ -178,6 +178,11 @@ mod tests {
                 assert_eq!(code.matches('[').count(), code.matches(']').count());
                 let plain = code.trim_matches(['[', ']']);
                 assert!(!plain.is_empty(), "{name}: empty code");
+                assert!(
+                    code.bytes()
+                        .all(|c| matches!(c, b'A'..=b'Z' | b'0'..=b'9' | b'[' | b']')),
+                    "{name}: {code}"
+                );
             }
             for w in r.wmi.split(' ').filter(|w| !w.is_empty()) {
                 assert_eq!(w.len(), 3, "{name}");
