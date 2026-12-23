@@ -29,6 +29,7 @@ use std::time::Duration;
 
 use caruspex_i18n::l;
 use caruspex_link::Transport;
+use caruspex_link::socket_read::{nothing_yet, read_within, receive_within};
 use caruspex_link::timing::now_ms;
 
 use crate::elm_front::{self, ElmBackend, ElmFront};
@@ -1298,26 +1299,12 @@ impl NetStream for TcpStream {
             }
             r
         } else {
-            if self
-                .0
-                .set_read_timeout(Some(Duration::from_millis(timeout_ms)))
-                .is_err()
-            {
-                return None;
-            }
-            self.0.read(buffer)
+            read_within(&mut self.0, buffer, timeout_ms)
         };
         match result {
             Ok(0) => None,
             Ok(got) => Some(got),
-            Err(e)
-                if matches!(
-                    e.kind(),
-                    ErrorKind::WouldBlock | ErrorKind::TimedOut | ErrorKind::Interrupted
-                ) =>
-            {
-                Some(0)
-            }
+            Err(e) if nothing_yet(&e) => Some(0),
             Err(e) => {
                 self.1 |= e.kind() == ErrorKind::ConnectionReset;
                 None
@@ -1369,21 +1356,15 @@ fn broadcast_search(
         let round = deadline.min(now_ms() + timeout_ms / 3 + 1);
         while now_ms() < round {
             let wait = round.saturating_sub(now_ms()).max(1);
-            if socket
-                .set_read_timeout(Some(Duration::from_millis(wait)))
-                .is_err()
-            {
-                break;
-            }
             let mut buffer = [0u8; 512];
-            match socket.recv_from(&mut buffer) {
+            match receive_within(socket, &mut buffer, wait) {
                 Ok((0, _)) => continue,
                 Ok((got, from)) => {
                     if take(&buffer[..got], from.ip().to_string()) {
                         found = true;
                     }
                 }
-                Err(e) if matches!(e.kind(), ErrorKind::WouldBlock | ErrorKind::TimedOut) => break,
+                Err(e) if nothing_yet(&e) => break,
                 Err(_) => continue,
             }
         }

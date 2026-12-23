@@ -294,11 +294,14 @@ KKL 线缆把 K-Line 原样透传，所以 Caruspex 可以自己说这个协议�
 
 如实列出到目前为止真正用 Caruspex 试过的东西。其余一切都按标准编写，并用模拟控制单元、假网关和假驱动测试过，但还没有在真车上测试。
 
-| 接口 | 车辆 | 结果 |
-|---|---|---|
-| 带 FTDI FT232R 的 KKL 线（VAG 409.1） | Audi A6 C5 Avant, 2001, 1.8T (AWT) | 发动机、ABS 和安全气囊有应答，读取了标识和故障存储器（[#69](https://github.com/SenseiIssei/Caruspex/issues/69)）；搜索全部控制单元在 0.24.0 中什么都没找到，已在 0.25.0 中修复，但尚未在车上确认 |
-| 带 STN2232 芯片的 OBDLink | 无，未接车的适配器测试 | 芯片、固件和命令识别正确 |
-| 其他所有适配器和接口 | | 尚未在真车上测试 |
+| 车辆 | 接口 | 可用 | 尚待解决 | 版本和报告 |
+| --- | --- | --- | --- | --- |
+| Audi A4 B8, 2010, 2.0 TDI (CAHB) | OBD-Diag AGV4000B v1.3 | 通过 OBD 读取车架号、就绪状态和故障 | 逐个控制单元 | 0.29.0、[#137](https://github.com/SenseiIssei/Caruspex/issues/137) |
+| Audi A6 C5 Avant, 2001, 1.8T (AWT) | KKL 线、VAG 409.1, FTDI FT232R | • 已读取故障：发动机、ABS、安全气囊、仪表盘<br>• 有应答：防盗系统<br>• 测量数据块 | • 未找到：空调<br>• 已在 0.30.0 中修改，尚未在车上确认 | 0.29.0、[#69](https://github.com/SenseiIssei/Caruspex/issues/69) |
+| Audi TT 8N, 1.8T (BAM) | KKL 线、FTDI FT232R | • 已读取故障：发动机、ABS、安全气囊、仪表盘<br>• 有应答：防盗系统<br>• 测量数据块 | • 只是偶尔应答：ABS<br>• 未找到：空调<br>• 已在 0.30.0 中修改，尚未在车上确认 | 0.29.0 ([a2aaf94d](https://github.com/SenseiIssei/Caruspex/commit/a2aaf94d))、[#72](https://github.com/SenseiIssei/Caruspex/issues/72)、[#110](https://github.com/SenseiIssei/Caruspex/issues/110)、[#133](https://github.com/SenseiIssei/Caruspex/issues/133)、附日志 |
+| BMW i4 G26 | ENET 网线 | • 28 个控制单元及其故障<br>• 高压电池和里程表 | 通过这根线读取 OBD 数值 | 0.28.0 ([84e3c5b5](https://github.com/SenseiIssei/Caruspex/commit/84e3c5b5))、[#117](https://github.com/SenseiIssei/Caruspex/issues/117)、[#119](https://github.com/SenseiIssei/Caruspex/issues/119)、附日志 |
+| 无，未接车的适配器测试 | 带 STN2232 芯片的 OBDLink | 芯片、固件和命令识别正确 |  |  |
+|  | 其他所有适配器和接口 |  | 尚未在真车上测试 |  |
 
 在自己的车上试过 Caruspex？请发送一份[测试报告](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml)：每份报告都会按品牌和接口加入这个列表。
 <!-- /tested -->

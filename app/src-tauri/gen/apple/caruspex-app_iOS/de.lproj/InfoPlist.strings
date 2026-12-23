@@ -1,3 +1,3 @@
 "NSBluetoothAlwaysUsageDescription" = "Caruspex spricht mit Bluetooth-LE-Adaptern in der Diagnosebuchse des Autos. Es verbindet sich nur mit dem Adapter, den du auswählst.";
-"NSLocalNetworkUsageDescription" = "Caruspex spricht mit WLAN-Adaptern in der Diagnosebuchse des Autos. Es schickt nichts ins Internet.";
+"NSLocalNetworkUsageDescription" = "Caruspex spricht mit WLAN-Adaptern in der Diagnosebuchse des Autos.";
 "NSPhotoLibraryUsageDescription" = "Caruspex bekommt nur ein Bild, das du selbst auswählst. Es sieht deine Fotos nie durch.";

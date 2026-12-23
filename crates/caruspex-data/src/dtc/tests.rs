@@ -768,7 +768,12 @@ fn manufacturer_codes_from_bulletins_are_composed_and_tiered() {
     assert!(open.known && open.unconfirmed && !open.single_source);
     assert_eq!(open.source_note(), "Unconfirmed: no source found");
     let marked = dtc_lexicon().iter().filter(|e| e.unconfirmed).count();
-    assert_eq!(marked, 154);
+    assert_eq!(marked, 109);
+    // Found in Ford's own list (NHTSA PE13-003): a source now, and still a
+    // code of the throttle, although its text is put together from phrases.
+    let ford = lookup_dtc("P1120", "Ford");
+    assert!(ford.known && ford.single_source && !ford.unconfirmed);
+    assert!(ford.throttle_related);
     lang.set(Language::German);
     assert_eq!(
         lookup_dtc("P1046", "Alfa Romeo").text,
@@ -995,7 +1000,7 @@ fn corrected_meanings_of_all_brands() {
         (
             "P1211",
             "Ford",
-            "Injection control pressure higher than expected",
+            "Injector control pressure - control deviation",
         ),
         ("B1A56", "Jaguar", "Telephone antenna"),
         (

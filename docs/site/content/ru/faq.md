@@ -14,7 +14,7 @@
 
 ## Его проверяли на моей машине?
 
-Честно: пока нет. Caruspex проверяется на имитированных блоках управления. На реальном оборудовании пока проверены: OBDLink с чипом STN2232, без автомобиля, и кабель KKL на Audi A6 C5 (2001), где ответили двигатель, ABS и подушки безопасности. Пожалуйста, помогите [отчётом о тесте](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml).
+Caruspex проверяется на имитированных блоках управления. {{tested-cars}} Пожалуйста, помогите [отчётом о тесте](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml).
 
 ## Может ли Caruspex сломать мою машину?
 

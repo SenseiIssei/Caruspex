@@ -31,4 +31,4 @@ Caruspex, otomobiller ve motosikletler için ücretsiz bir arıza teşhis progra
 
 ## Dürüst durum
 
-Caruspex, şartnamelere göre geliştirilmiş ve simüle edilmiş kontrol ünitelerine, sahte ağ geçitlerine ve sahte sürücülere karşı test edilmiştir. Gerçek donanımda şimdiye kadar kontrol edilenler: araç olmadan STN2232 çipli bir OBDLink ve bir Audi A6 C5'te (2001) bir KKL kablosu; motor, ABS ve hava yastığı yanıt verdi. Caruspex'i aracınızda denerseniz lütfen bir [test raporu](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) gönderin: her rapor test edilmiş araçlar listesini uzatır.
+Caruspex, şartnamelere göre geliştirilmiş ve simüle edilmiş kontrol ünitelerine, sahte ağ geçitlerine ve sahte sürücülere karşı test edilmiştir. {{tested-cars}} Caruspex'i aracınızda denerseniz lütfen bir [test raporu](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) gönderin: her rapor test edilmiş araçlar listesini uzatır.
