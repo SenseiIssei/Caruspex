@@ -2585,6 +2585,338 @@ pub(super) fn build_table(english: bool) -> Vec<PidSpec> {
         )
         .range(0.0, 100.0),
     );
+    add_ev_battery(&mut t);
 
     t.table
+}
+
+/// The battery of electric and plug-in cars, PIDs 0xB3 to 0xD2. Two free
+/// lists agree on every layout (OBDb/SAEJ1979 and JiapengLi/dbc; for 0xD2 the
+/// second one is eigger/espcomponents, and Regulation (EU) 2025/1707 gives the
+/// same resolution). No recorded answer of a car was found. 0xB5 (current)
+/// stays out: the lists differ by 1600 A.
+///
+/// Where byte A announces values per battery pack, only the value of the
+/// whole battery is read. It has no bit of its own, so numbers that can only
+/// mean "no value" are left out instead.
+fn add_ev_battery(t: &mut TableBuilder) {
+    use PidCategory as C;
+    t.single(
+        0xB3,
+        19,
+        C::HybridEv,
+        v(
+            Text::new(
+                "Ladeleistung der Antriebsbatterie",
+                "Hybrid/EV battery charging power",
+            ),
+            "kW",
+            scaled(1, 2, 1.0, 20.0),
+        )
+        .available(|d| filled(d, 1, 2))
+        .range(0.0, 300.0),
+    );
+    t.single(
+        0xB4,
+        10,
+        C::HybridEv,
+        v(
+            Text::new(
+                "Temperatur Antriebsbatterie",
+                "Hybrid/EV battery temperature",
+            ),
+            "°C",
+            temp8(1),
+        )
+        .available(|d| d[1] != 0 && filled(d, 1, 1))
+        .range(-40.0, 80.0),
+    );
+    t.single(
+        0xB6,
+        19,
+        C::HybridEv,
+        v(
+            Text::new(
+                "Gesamtspannung Antriebsbatterie",
+                "Hybrid/EV battery total voltage",
+            ),
+            "V",
+            scaled(1, 2, 1.0, 20.0),
+        )
+        .available(|d| (d[1], d[2]) != (0, 0) && filled(d, 1, 2))
+        .range(0.0, 1000.0),
+    );
+    t.add(
+        0xB7,
+        7,
+        C::HybridEv,
+        Some(Text::new("Zelltemperaturen", "Cell temperatures")),
+        vec![
+            v(Text::new("Kälteste Zelle", "Coldest cell"), "°C", temp8(1))
+                .bit(0)
+                .range(-40.0, 80.0),
+            v(Text::new("Wärmste Zelle", "Warmest cell"), "°C", temp8(2))
+                .bit(1)
+                .range(-40.0, 80.0),
+            v(
+                Text::new("Zelltemperatur im Mittel", "Average cell temperature"),
+                "°C",
+                temp8(3),
+            )
+            .bit(2)
+            .range(-40.0, 80.0),
+            v(
+                Text::new("Temperatur der Stromschiene", "Bus bar temperature"),
+                "°C",
+                temp8(4),
+            )
+            .bit(3)
+            .range(-40.0, 80.0),
+            v(
+                Text::new(
+                    "Kühlmittel der Antriebsbatterie",
+                    "Hybrid/EV battery coolant temperature",
+                ),
+                "°C",
+                temp8(5),
+            )
+            .bit(4)
+            .range(-40.0, 80.0),
+            v(
+                Text::new(
+                    "Temperierung der Antriebsbatterie",
+                    "Hybrid/EV battery thermal management",
+                ),
+                "",
+                raw8(6),
+            )
+            .bit(5)
+            .range(0.0, 4.0)
+            .text(battery_thermal_text),
+        ],
+    );
+    t.single(
+        0xB8,
+        2,
+        C::HybridEv,
+        v(
+            Text::new(
+                "Zeit seit dem letzten Zellausgleich",
+                "Time since the last cell balancing",
+            ),
+            "min",
+            raw16(0),
+        )
+        .available(|d| filled(d, 0, 2))
+        .range(0.0, 65535.0),
+    );
+    t.add(
+        0xB9,
+        4,
+        C::HybridEv,
+        Some(Text::new("Zellspannungen", "Cell voltages")),
+        vec![
+            v(
+                Text::new("Kleinste Zellspannung", "Lowest cell voltage"),
+                "V",
+                scaled(0, 2, 1.0, 1000.0),
+            )
+            .available(|d| cell_voltage(d, 0))
+            .range(2.0, 4.5),
+            v(
+                Text::new("Größte Zellspannung", "Highest cell voltage"),
+                "V",
+                scaled(2, 2, 1.0, 1000.0),
+            )
+            .available(|d| cell_voltage(d, 2))
+            .range(2.0, 4.5),
+            v(
+                Text::new("Unterschied der Zellspannungen", "Cell voltage difference"),
+                "mV",
+                Field {
+                    need: 4,
+                    calc: Arc::new(|d| {
+                        f64::from(raw_unsigned(d, 2, 2)) - f64::from(raw_unsigned(d, 0, 2))
+                    }),
+                },
+            )
+            .available(|d| {
+                cell_voltage(d, 0)
+                    && cell_voltage(d, 2)
+                    && raw_unsigned(d, 2, 2) >= raw_unsigned(d, 0, 2)
+            })
+            .range(0.0, 300.0),
+        ],
+    );
+    t.add(
+        0xBA,
+        5,
+        C::HybridEv,
+        Some(Text::new(
+            "Grenzen der Antriebsbatterie",
+            "Hybrid/EV battery limits",
+        )),
+        vec![
+            v(
+                Text::new("Verfügbare Batterieleistung", "Battery power available"),
+                "%",
+                percent(0),
+            )
+            .range(0.0, 100.0),
+            v(
+                Text::new("Stromgrenze beim Laden", "Charging current limit"),
+                "A",
+                scaled_with(1, 2, 1.0, 10.0, 0.0, true),
+            )
+            .available(|d| (d[1], d[2]) != (0x7F, 0xFF))
+            .range(-600.0, 600.0),
+            v(
+                Text::new("Stromgrenze beim Entladen", "Discharging current limit"),
+                "A",
+                scaled_with(3, 2, 1.0, 10.0, 0.0, true),
+            )
+            .available(|d| (d[3], d[4]) != (0x7F, 0xFF))
+            .range(-600.0, 600.0),
+        ],
+    );
+    t.single(
+        0xBB,
+        37,
+        C::HybridEv,
+        v(
+            Text::new(
+                "Energie in die Batterie, gesamt",
+                "Energy into the battery, total",
+            ),
+            "kWh",
+            scaled(1, 4, 1.0, 1.0),
+        )
+        .available(|d| raw_unsigned(d, 1, 4) != 0 && filled(d, 1, 4))
+        .range(0.0, 100_000.0),
+    );
+    t.single(
+        0xBC,
+        37,
+        C::HybridEv,
+        v(
+            Text::new(
+                "Energie aus der Batterie, gesamt",
+                "Energy out of the battery, total",
+            ),
+            "kWh",
+            scaled(1, 4, 1.0, 1.0),
+        )
+        .available(|d| raw_unsigned(d, 1, 4) != 0 && filled(d, 1, 4))
+        .range(0.0, 100_000.0),
+    );
+    t.single(
+        0xBD,
+        37,
+        C::HybridEv,
+        v(
+            Text::new("Energiedurchsatz, gesamt", "Energy throughput, total"),
+            "kWh",
+            scaled(1, 4, 1.0, 10.0),
+        )
+        .available(|d| raw_unsigned(d, 1, 4) != 0 && filled(d, 1, 4))
+        .range(0.0, 100_000.0),
+    );
+    t.single(
+        0xBE,
+        10,
+        C::HybridEv,
+        v(
+            Text::new(
+                "Akkugesundheit (SOH), Gesamtbatterie",
+                "State of health, whole battery",
+            ),
+            "%",
+            scaled(1, 1, 2.0, 5.0),
+        )
+        .available(|d| d[1] != 0 && filled(d, 1, 1))
+        .range(0.0, 100.0),
+    );
+    t.single(
+        0xBF,
+        19,
+        C::HybridEv,
+        v(
+            Text::new(
+                "Empfohlener kleinster Ladestand",
+                "Recommended lowest state of charge",
+            ),
+            "%",
+            scaled(1, 2, 1.0, 640.0),
+        )
+        .available(|d| raw_unsigned(d, 1, 2) <= 64_000)
+        .range(0.0, 100.0),
+    );
+    t.single(
+        0xC1,
+        19,
+        C::HybridEv,
+        v(
+            Text::new(
+                "Empfohlener größter Ladestand",
+                "Recommended highest state of charge",
+            ),
+            "%",
+            scaled(1, 2, 1.0, 640.0),
+        )
+        .available(|d| (1..=64_000).contains(&raw_unsigned(d, 1, 2)))
+        .range(0.0, 100.0),
+    );
+    t.single(
+        0xC2,
+        28,
+        C::HybridEv,
+        v(
+            Text::new("Entnehmbare Energie", "Energy that can be drawn"),
+            "kWh",
+            scaled(1, 3, 1.0, 1000.0),
+        )
+        .available(|d| raw_unsigned(d, 1, 3) != 0 && filled(d, 1, 3))
+        .range(0.0, 150.0),
+    );
+    t.add(
+        0xD2,
+        3,
+        C::HybridEv,
+        Some(Text::new(
+            "Zertifizierter Batteriezustand",
+            "Certified battery state",
+        )),
+        vec![
+            v(
+                Text::new(
+                    "Zertifizierte Energie (SOCE)",
+                    "State of certified energy (SOCE)",
+                ),
+                "%",
+                percent(1),
+            )
+            .bit(0)
+            .range(0.0, 100.0),
+            v(
+                Text::new(
+                    "Zertifizierte Reichweite (SOCR)",
+                    "State of certified range (SOCR)",
+                ),
+                "%",
+                percent(2),
+            )
+            .bit(1)
+            .range(0.0, 100.0),
+        ],
+    );
+}
+
+/// Not all ones, the usual way to say "no value".
+fn filled(d: &[i32], offset: usize, length: usize) -> bool {
+    d[offset..offset + length].iter().any(|&b| b & 0xFF != 0xFF)
+}
+
+/// A lithium cell that is not dead lies between 1 and 5 V.
+fn cell_voltage(d: &[i32], offset: usize) -> bool {
+    (1000..=5000).contains(&raw_unsigned(d, offset, 2))
 }

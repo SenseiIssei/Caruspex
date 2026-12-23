@@ -50,6 +50,10 @@ Caruspex ukáže, co našel, jedno kliknutí připojí. Jen čte; závady maže 
 **Přispívání:** kód, překlady a zprávy o testech jsou vítány, viz [CONTRIBUTING.md](CONTRIBUTING.md) (anglicky).
 <!-- /contrib -->
 
+<!-- ask -->
+**Otázka nebo problém?** Napište e-mail na [dev@senseiissei.dev](mailto:dev@senseiissei.dev) nebo pište na [GitHub](https://github.com/SenseiIssei/Caruspex/issues/new/choose), obojí je v pořádku. Na GitHubu to může číst každý. Neposílejte VIN ani jiné soukromé údaje, pokud je nechcete sdílet.
+<!-- /ask -->
+
 Jméno pochází od *haruspika*, římského věštce, který četl znamení z vnitřností. Caruspex čte ta z auta.
 
 Aplikace mluví 18 jazyky, rozhraní i každý text chybového kódu: anglicky, německy, španělsky,

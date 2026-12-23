@@ -1,0 +1,25 @@
+[
+ {
+  "context": "caruspex::FaultsPage",
+  "de": "Löschen wirkt hier meist nur auf Motor und Getriebe. Die Einträge anderer Steuergeräte bleiben stehen.",
+  "en": "Clearing here mostly reaches the engine and the gearbox only. The entries of other control units stay.",
+  "tr": {
+   "es": "Aquí el borrado suele afectar solo al motor y al cambio. Las entradas de otras centralitas se quedan.",
+   "fr": "Ici, l'effacement ne concerne en général que le moteur et la boîte de vitesses. Les entrées des autres calculateurs restent.",
+   "pt": "Aqui, apagar afeta em geral só o motor e a caixa de velocidades. Os registos de outras centralinas ficam.",
+   "it": "Qui la cancellazione riguarda di solito solo motore e cambio. Le voci delle altre centraline restano.",
+   "nl": "Wissen werkt hier meestal alleen op motor en versnellingsbak. De meldingen van andere regeleenheden blijven staan.",
+   "pl": "Kasowanie działa tu zwykle tylko na silnik i skrzynię biegów. Wpisy innych sterowników pozostają.",
+   "cs": "Mazání zde většinou platí jen pro motor a převodovku. Záznamy ostatních řídicích jednotek zůstanou.",
+   "ru": "Удаление здесь обычно действует только на двигатель и коробку передач. Записи других блоков управления остаются.",
+   "uk": "Стирання тут зазвичай діє лише на двигун і коробку передач. Записи інших блоків керування залишаються.",
+   "tr": "Silme burada genelde yalnızca motoru ve şanzımanı etkiler. Diğer kontrol ünitelerinin kayıtları kalır.",
+   "ar": "المسح هنا يشمل عادةً المحرك وناقل الحركة فقط. تبقى سجلات وحدات التحكم الأخرى.",
+   "hi": "यहाँ मिटाने का असर आम तौर पर केवल इंजन और गियरबॉक्स पर होता है। अन्य कंट्रोल यूनिट की प्रविष्टियाँ बनी रहती हैं।",
+   "zh": "此处清除通常只对发动机和变速箱有效。其他控制单元的记录会保留。",
+   "ja": "ここでの消去は通常、エンジンとトランスミッションだけが対象です。ほかのコントロールユニットの記録は残ります。",
+   "ko": "여기서 삭제는 보통 엔진과 변속기에만 적용됩니다. 다른 제어 장치의 기록은 남습니다.",
+   "id": "Penghapusan di sini biasanya hanya berlaku untuk mesin dan transmisi. Catatan unit kontrol lain tetap ada."
+  }
+ }
+]

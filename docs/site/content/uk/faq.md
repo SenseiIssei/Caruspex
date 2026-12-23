@@ -41,3 +41,7 @@ Caruspex здебільшого читає. Записує він лише пі�
 Надішліть звіт про тест зі свого авто, поділіться записом, повідомляйте про помилки або покращте переклад: посібник лежить у [TRANSLATING.md](https://github.com/SenseiIssei/Caruspex/blob/main/translations/TRANSLATING.md), а кнопка **Покращити переклад** у налаштуваннях відкриває його.
 
 Код теж вітається: [CONTRIBUTING.md](https://github.com/SenseiIssei/Caruspex/blob/main/CONTRIBUTING.md) пояснює (англійською), як зібрати Caruspex і що потрібно для pull request.
+
+## Питання чи проблема? {#contact}
+
+Напишіть листа на [dev@senseiissei.dev](mailto:dev@senseiissei.dev) або повідомлення на [GitHub](https://github.com/SenseiIssei/Caruspex/issues/new/choose), підійде і те, і те. На GitHub це може прочитати кожен. Не вказуйте VIN та інші особисті дані, якщо не хочете ними ділитися.

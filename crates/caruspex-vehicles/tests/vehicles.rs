@@ -249,10 +249,12 @@ fn mercedes_model_series_come_from_positions_4_to_6() {
     assert_eq!(w204.generation.unwrap().generation, "W204");
 
     // Coupes, convertibles and the Arocs have a series of their own.
+    // None of these numbers has a check digit that matches by chance: then
+    // position 10, here the side of the steering wheel, is read as a year.
     for (vin, model, generation) in [
         ("WDD2073021F000001", "E-Klasse", "W212"),
         ("WDD2383141F000001", "E-Klasse", "W213"),
-        ("WDC2923241A000001", "M-Klasse", "W166"),
+        ("WDC2923231A000001", "M-Klasse", "W166"),
         ("W1K2363141F000001", "CLE", "C236"),
         ("WDD2173821A000001", "S-Klasse", "W222"),
         ("W1N5403421F000001", "GLC Electric", "I"),
@@ -798,6 +800,13 @@ fn model_codes_name_the_right_generation() {
         ("WAUZZZB85HA000001", "A4", "B9"),
         ("TMBZZZNY0NF000001", "Enyaq", "I"),
         ("TMBZZZ3T0JF000001", "Superb", "III"),
+        // Most of the Octavia III and Superb III carry NE and NP, not the
+        // 5E and 3V of the type approval.
+        ("TMBJJ7NE8H0000001", "Octavia", "III"),
+        ("TMBAG7NE0L0000001", "Octavia", "III"),
+        ("TMBJJ7NP8H0000001", "Superb", "III"),
+        ("TMBEFF653Y0000001", "Felicia", "6U"),
+        ("WVWZZZ80ZNW000001", "Polo", "II"),
         ("WP1ZZZ92ZDLA00001", "Cayenne", "92A"),
         ("WP1ZZZXAZSL000001", "Macan Electric", "XAB"),
         ("WP0ZZZYAZSL000001", "Panamera", "972"),
