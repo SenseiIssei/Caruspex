@@ -372,6 +372,13 @@ fn diagnosis_is_described_honestly() {
     assert_eq!(catalog::support_for(golf2, 1985, 0), ObdSupport::None);
     assert_eq!(catalog::support_for(golf2, 1991, 0), ObdSupport::Kkl);
     assert!(catalog::protocol_order_for(golf2, 1985).is_empty());
+    // "Not known" and "nothing to read out" are told apart.
+    let ended = |year_to| {
+        let car = VehicleGeneration { year_to, ..*golf2 };
+        catalog::diagnosis_text(&car, 1970)
+    };
+    assert!(ended(1991).contains("bekannt"));
+    assert!(!ended(1976).contains("bekannt"));
 
     let golf3 = find("Volkswagen", "Golf", 1993);
     assert_eq!(catalog::connector_for(golf3, 1993), Connector::Vag2x2);

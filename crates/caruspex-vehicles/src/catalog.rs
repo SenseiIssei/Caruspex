@@ -1143,6 +1143,15 @@ pub fn diagnosis_text(g: &VehicleGeneration, year: i32) -> String {
     let bmw_kline = bmw_kline_possible(g, year);
     let mut out: String;
     match support_for(g, year, 0) {
+        // Not known is not the same as not there: only what ended before 1977,
+        // before the first car that could be read out, has nothing for sure.
+        ObdSupport::None if g.year_to == 0 || g.year_to >= 1977 => {
+            out = l(
+                "Für dieses Auto ist kein Diagnosestecker bekannt. Fehler zeigt es vielleicht nur als Blinkcode.",
+                "No diagnostic plug is known for this car. It may show faults as blink codes only.",
+            )
+            .to_string();
+        }
         ObdSupport::None => {
             out = l(
                 "Dieses Auto hat noch keine Diagnose, die ein Adapter auslesen kann. Fehler zeigen sich \

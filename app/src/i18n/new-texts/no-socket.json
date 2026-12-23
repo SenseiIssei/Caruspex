@@ -47,6 +47,52 @@
  },
  {
   "context": "caruspex::ConnectPage",
+  "de": "Für dieses Auto ist keine Diagnosebuchse bekannt",
+  "en": "No diagnostic socket is known for this car",
+  "tr": {
+   "es": "No se conoce ninguna toma de diagnóstico para este coche",
+   "fr": "Aucune prise de diagnostic connue pour cette voiture",
+   "pt": "Não se conhece nenhuma tomada de diagnóstico para este carro",
+   "it": "Per questa auto non è nota alcuna presa di diagnosi",
+   "nl": "Voor deze auto is geen diagnosestekker bekend",
+   "pl": "Dla tego samochodu nie jest znane żadne gniazdo diagnostyczne",
+   "cs": "Pro toto auto není známa žádná diagnostická zásuvka",
+   "ru": "Для этой машины диагностический разъём неизвестен",
+   "uk": "Для цього авто діагностичний роз'єм невідомий",
+   "tr": "Bu araç için bilinen bir arıza tespit soketi yok",
+   "ar": "لا يُعرف مقبس تشخيص لهذه السيارة",
+   "hi": "इस कार के लिए कोई डायग्नोस्टिक सॉकेट ज्ञात नहीं है",
+   "zh": "目前不知道这辆车有诊断接口",
+   "ja": "この車の診断コネクタは確認されていません",
+   "ko": "이 차의 진단 단자는 알려져 있지 않습니다",
+   "id": "Tidak diketahui adanya soket diagnostik untuk mobil ini"
+  }
+ },
+ {
+  "context": "caruspex::ConnectPage",
+  "de": "Vielleicht lässt es sich nicht auslesen. Findest du eine Buchse, in die dein Adapter passt, versuch es.",
+  "en": "It may not be possible to read it. If you find a socket your adapter fits, give it a try.",
+  "tr": {
+   "es": "Quizá no se pueda leer. Si encuentras una toma en la que encaje tu adaptador, inténtalo.",
+   "fr": "Elle ne peut peut-être pas être lue. Si tu trouves une prise où ton adaptateur s'adapte, essaie.",
+   "pt": "Talvez não seja possível lê-lo. Se encontrares uma tomada onde o teu adaptador encaixe, tenta.",
+   "it": "Forse non si può leggere. Se trovi una presa in cui entra il tuo adattatore, prova.",
+   "nl": "Misschien is hij niet uit te lezen. Vind je een stekker waar je adapter in past, probeer het dan.",
+   "pl": "Być może nie da się go odczytać. Jeśli znajdziesz gniazdo, do którego pasuje twój adapter, spróbuj.",
+   "cs": "Možná se nedá přečíst. Pokud najdeš zásuvku, do které tvůj adaptér pasuje, zkus to.",
+   "ru": "Возможно, её нельзя прочитать. Если найдёшь разъём, к которому подходит твой адаптер, попробуй.",
+   "uk": "Можливо, його не можна зчитати. Якщо знайдеш роз'єм, до якого підходить твій адаптер, спробуй.",
+   "tr": "Belki okunamaz. Adaptörünün uyduğu bir soket bulursan dene.",
+   "ar": "ربما لا يمكن قراءتها. إذا وجدت مقبسًا يناسب محوّلك فجرّب.",
+   "hi": "शायद इसे पढ़ा न जा सके। अगर ऐसा सॉकेट मिले जिसमें आपका एडाप्टर लगे, तो कोशिश करें।",
+   "zh": "它可能无法读取。如果找到适合你的适配器的接口，可以试一试。",
+   "ja": "読み取れないかもしれません。アダプターが合うコネクタが見つかったら、試してください。",
+   "ko": "읽을 수 없을지도 모릅니다. 어댑터가 맞는 단자를 찾으면 시도해 보세요.",
+   "id": "Mungkin tidak bisa dibaca. Jika kamu menemukan soket yang cocok dengan adaptermu, cobalah."
+  }
+ },
+ {
+  "context": "caruspex::ConnectPage",
   "de": "Trotzdem verbinden",
   "en": "Connect anyway",
   "tr": {

@@ -66,9 +66,9 @@ export default function ConnectPage() {
     if (phone && error !== null) errorBox.current?.scrollIntoView({ block: "nearest" });
   }, [phone, error]);
 
-  // A car without a diagnostic socket: the note above the button says so, and
-  // the button stays for whoever chose the wrong car.
-  const anyway = noSocket && !connected && mode !== "demo" && mode !== "replay";
+  // No diagnostic socket known for this car: the note above the button says
+  // so, and the button stays for whoever chose the wrong car or found one.
+  const anyway = !connected && mode !== "demo" && mode !== "replay" ? noSocket : null;
 
   const action = (
     <>
@@ -127,7 +127,7 @@ export default function ConnectPage() {
           {phone ? null : (
             <>
               <hr className="divider" />
-              {anyway && !connecting ? <NoSocketNote phone={phone} /> : null}
+              {anyway && !connecting ? <NoSocketNote gap={anyway} phone={phone} /> : null}
               {action}
             </>
           )}
@@ -156,7 +156,7 @@ export default function ConnectPage() {
             </Button>
           ) : null}
           {error !== null && help ? <ConnectChecklist help={help} /> : null}
-          {phone && anyway && !connecting ? <NoSocketNote phone={phone} /> : null}
+          {phone && anyway && !connecting ? <NoSocketNote gap={anyway} phone={phone} /> : null}
         </Card>
       </div>
       {phone ? <div className="connect-bar">{action}</div> : null}

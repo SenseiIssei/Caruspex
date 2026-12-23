@@ -5,6 +5,7 @@ import { translator } from "../../i18n";
 import { isIos } from "../../lib/platform";
 import { noSocketTitle } from "./NoSocketNote";
 import { Step } from "./parts";
+import type { SocketGap } from "./shared";
 
 const tr = translator("caruspex::ConnectPage");
 // Texts of the truck option (SAE J1939).
@@ -20,14 +21,14 @@ export function StepsCard({
   children,
 }: {
   socketHint: string;
-  noSocket: boolean;
+  noSocket: SocketGap | null;
   truck: boolean;
   motoSteps: string[];
   children?: ReactNode;
 }) {
   return (
     <Card className="connect-steps" title={tr("So geht's")}>
-      <Step n={1} icon="map-pin" title={tr("Buchse finden")} text={noSocket ? noSocketTitle() : socketHint} />
+      <Step n={1} icon="map-pin" title={tr("Buchse finden")} text={noSocket ? noSocketTitle(noSocket) : socketHint} />
       {truck ? (
         <div className="connect-moto">
           <div className="connect-step-head">{tk("Beim Lkw")}</div>

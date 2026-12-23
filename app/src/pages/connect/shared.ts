@@ -144,14 +144,24 @@ export function portLabel(p: SerialPortInfo): string {
 }
 
 // Connector::None of the catalog (crates/caruspex-vehicles/src/catalog.rs).
-export const NO_SOCKET = 0;
+const NO_SOCKET = 0;
 
-// Whether the catalog says that this car has no diagnostic socket. A failed
+// "none": the series ended before 1977, before the first car that could be
+// read out. "unknown": the catalog knows of no socket, which does not mean
+// that there is none. The same line as in diagnosis_text (catalog.rs).
+export type SocketGap = "none" | "unknown";
+
+export function socketGap(generation: VehicleGenerationInfo, connector: number): SocketGap | null {
+  if (connector !== NO_SOCKET) return null;
+  return generation.yearTo > 0 && generation.yearTo < 1977 ? "none" : "unknown";
+}
+
+// Whether the catalog knows of no diagnostic socket for this car. A failed
 // question is no answer: then the way to the adapter stays as it is.
 export async function hasNoSocket(generation: VehicleGenerationInfo | null, year: number): Promise<boolean> {
   if (!generation) return false;
   return call("catalog_diagnosis", { generationId: generation.id, year }).then(
-    (info) => info?.connector === NO_SOCKET,
+    (info) => info != null && socketGap(generation, info.connector) !== null,
     () => false,
   );
 }

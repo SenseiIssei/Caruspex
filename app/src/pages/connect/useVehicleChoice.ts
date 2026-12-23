@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { BodyType, call, type VehicleGenerationInfo } from "../../api";
 import { translator } from "../../i18n";
-import { NO_SOCKET, currentYear, defaultSocketHint, startYear } from "./shared";
+import { currentYear, defaultSocketHint, socketGap, startYear, type SocketGap } from "./shared";
 
 const tr = translator("caruspex::ConnectPage");
 
@@ -21,8 +21,8 @@ export function useVehicleChoice(setTruck: (on: boolean) => void) {
   // The chosen car is an E-series BMW on the K-line (catalog).
   const [bmwKline, setBmwKline] = useState(false);
   const [socketHint, setSocketHint] = useState(defaultSocketHint);
-  // The catalog knows the car and says that it has no diagnostic socket.
-  const [noSocket, setNoSocket] = useState(false);
+  // The catalog knows the car, but no diagnostic socket.
+  const [noSocket, setNoSocket] = useState<SocketGap | null>(null);
 
   // Motorcycles: cable, kill switch and Euro 5, from the core.
   const [motoSteps, setMotoSteps] = useState<string[]>([]);
@@ -59,7 +59,7 @@ export function useVehicleChoice(setTruck: (on: boolean) => void) {
       setSocketHint(defaultSocketHint());
       setMotoSteps([]);
       setBmwKline(false);
-      setNoSocket(false);
+      setNoSocket(null);
       return;
     }
     let cancelled = false;
@@ -70,7 +70,7 @@ export function useVehicleChoice(setTruck: (on: boolean) => void) {
         setBmwKline(info.bmwKlinePossible ?? false);
         setSocketHint(tr("Bei diesem Auto: %1", info.locationText));
         setMotoSteps(info.connectSteps ?? []);
-        setNoSocket(info.connector === NO_SOCKET);
+        setNoSocket(socketGap(generation, info.connector));
       })
       .catch(() => undefined);
     return () => {
