@@ -1002,7 +1002,10 @@ fn every_catalog_brand_can_be_recognised_from_the_vin() {
         .collect();
     let brands = catalog::brands();
     for brand in &by_hand {
-        assert!(brands.iter().any(|b| b == brand), "{brand}: not in the catalog");
+        assert!(
+            brands.iter().any(|b| b == brand),
+            "{brand}: not in the catalog"
+        );
     }
     for brand in brands {
         assert_ne!(
