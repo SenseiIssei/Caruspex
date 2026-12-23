@@ -26,7 +26,7 @@ use caruspex_record::{
 use caruspex_vehicles::anatomy;
 use caruspex_vehicles::catalog::{self, BodyType, VehicleGeneration};
 use caruspex_vehicles::vin::VinInfo;
-use caruspex_vehicles::{engines, moto, recalls};
+use caruspex_vehicles::{engines, moto, recalls, shapes};
 use serde::Serialize;
 use serde_json::{Value, json};
 
@@ -633,6 +633,7 @@ pub fn vehicle_anatomy(
             anatomy::DimensionSource::Wikidata => "wikidata",
             anatomy::DimensionSource::Manufacturer => "manufacturer",
             anatomy::DimensionSource::Register => "register",
+            anatomy::DimensionSource::Estimate => "estimate",
             anatomy::DimensionSource::Typical => "typical",
         },
         "dimensionDocument": document,
@@ -646,7 +647,7 @@ pub fn vehicle_anatomy(
         "wheelbaseMm": dims.wheelbase,
         "trackMm": dims.track,
         "wheelMm": dims.wheel,
-        "measured": source != anatomy::DimensionSource::Typical,
+        "measured": !matches!(source, anatomy::DimensionSource::Typical | anatomy::DimensionSource::Estimate),
         "dimensionsText": anatomy::dimension_source_text(source),
         "powertrain": variant,
         "powertrainChoices": variants
@@ -672,7 +673,29 @@ pub fn vehicle_anatomy(
         },
         "socketLocation": socket_location,
         "socketSpot": socket_spot,
+        "shapes": generation.map_or_else(Vec::new, body_shapes),
     })
+}
+
+/// The shape rows of one car (`data/shapes/`), its own body first: only the
+/// values a row sets, the interface knows the defaults.
+fn body_shapes(g: &catalog::VehicleGeneration) -> Vec<Value> {
+    shapes::shapes_for(g)
+        .into_iter()
+        .map(|row| {
+            let values: serde_json::Map<String, Value> = row
+                .values()
+                .map(|(name, value)| {
+                    let value = match value {
+                        shapes::Value::Number(n) => json!(n),
+                        shapes::Value::Word(w) => json!(w),
+                    };
+                    (name.to_owned(), value)
+                })
+                .collect();
+            json!({ "body": row.body as i32, "values": values })
+        })
+        .collect()
 }
 
 fn char_text(c: char) -> String {

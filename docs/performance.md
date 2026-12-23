@@ -607,6 +607,21 @@ The other kinds of vehicle, same bench, before this step (cars already detailed)
   times steeper than a distance; with the former 1.35 single cells were skipped by mistake (6 open edges on a Golf VII,
   288 on a Corvette). It costs about 13 % more evaluations. `body.test.ts` counts the open edges.
 
+### A shape for every car (23 December 2026)
+
+The shapes of the X-ray view moved from the interface into `data/shapes/*.csv` and from there into the program, one
+byte per value (`caruspex_vehicles::shapes`). The interface gets the row of the car it shows and no other. Same
+catalog of 8,454 generations, release builds:
+
+| | Before (90 rows in the interface) | After (8,900 rows, every generation) |
+|---|---|---|
+| Program | 29,643,776 bytes | 30,047,744 bytes (+ 404 KB) |
+| Interface, all files | 7,239,247 bytes | 7,210,214 bytes (- 29 KB) |
+| Entry chunk (loaded at the start) | 892,439 bytes | 865,865 bytes (- 27 KB) |
+| Row of a car looked up | in the interface | below 0.1 to 41 µs, once per car shown |
+
+The table is constant data of the program file. Nothing of it is copied or unpacked at the start.
+
 ### Still open
 
 - `PageSlot` renders the whole page again on every switch, because `<Component />` is a new element each

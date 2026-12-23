@@ -967,6 +967,14 @@ export enum TractionBattery {
   Floor,
 }
 
+// The shape of one body of a generation (data/shapes/): only the values its
+// row sets, by their names there ("cowl", "headlight.width"); yes and no are
+// words. What they mean stands at ShapeSpec in src/xray/shape.ts.
+export interface BodyShape {
+  body: BodyType;
+  values: Record<string, number | string>;
+}
+
 // Shape of a car for the X-ray view: outer dimensions in millimetres and
 // where engine, motors and batteries sit.
 export interface VehicleAnatomy {
@@ -984,7 +992,7 @@ export interface VehicleAnatomy {
   wheelMm: number;
   // True when length or wheelbase come from Wikidata (CC0).
   measured: boolean;
-  dimensionSource: "wikidata" | "manufacturer" | "register" | "typical";
+  dimensionSource: "wikidata" | "manufacturer" | "register" | "estimate" | "typical";
   // The maker's document the values come from (name and year) or the register
   // that filled in values, "" without.
   dimensionDocument: string;
@@ -1012,6 +1020,8 @@ export interface VehicleAnatomy {
   // VehicleDiagnosisInfo), 0 when not known.
   socketLocation: number;
   socketSpot: number;
+  // The body of the generation first, then its variants; empty without a row.
+  shapes: BodyShape[];
 }
 
 // One recall of the Dutch (RDW) or the US (NHTSA) authority that concerns

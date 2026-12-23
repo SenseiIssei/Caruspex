@@ -1,0 +1,28 @@
+# Shapes of the model generations for the X-ray view. Format and rules: tools/gen_shapes.py.
+# Own work from published dimensions and well known traits. No drawing, photo, scan or 3D model was traced;
+# sizes are rounded estimates.
+brand,model,generation,body,like,shape,note
+MAN,TGX,I,,,size=6/2.5/3.86/3.6 wheel=1.015,"Cab-over long-haul tractor with a high sleeper cab, V-shaped slats in the grille. 4x2, 315/70 R22.5."
+MAN,TGX,II,,,size=6.02/2.5/3.91/3.6 wheel=1.015,"Cab-over tractor, new cab with corner air vanes, flat dark grille. 4x2, 315/70 R22.5."
+MAN,TGS,I,,,size=8.9/2.5/3.6/4.2 wheel=1.075,"Rigid with three axles for building sites and distribution, narrower lower cab. 315/80 R22.5."
+MAN,TGS,II,,,size=9/2.5/3.65/4.5 wheel=1.075,"Three-axle rigid with the new cab in its narrow form, high steel bumper. 315/80 R22.5."
+Scania,R,PGR,,,size=5.95/2.5/3.85/3.7 wheel=1.015,"Cab-over tractor with a tall rounded cab and body-coloured bars across a deep grille. 4x2, 315/70 R22.5."
+Scania,R,NTG,,,size=5.98/2.5/3.9/3.75 wheel=1.015,"New cab with the driver further forward, tighter lines and a low engine tunnel. 4x2, 315/70 R22.5."
+Scania,S,NTG,,,size=6/2.5/4/3.75 wheel=1.015,"The highest Scania cab: flat floor above the engine, four steps up. 4x2, 315/70 R22.5."
+Volvo Trucks,FH,FH4,,,size=5.95/2.5/3.95/3.7 wheel=1.015,"Cab-over tractor with an upright windscreen, V-shaped lights and tall sleeper roof. 4x2, 315/70 R22.5."
+Volvo Trucks,FH,FH5,,,size=5.96/2.5/3.95/3.7 wheel=1.015,"The FH4 cab with a larger lower grille and V-shaped adaptive lamps. 4x2, 315/70 R22.5."
+DAF,XF,XF105,,,size=6/2.5/3.87/3.8 wheel=1.015,"Cab-over tractor with the tall Super Space cab, straight sides, deep slatted front. 4x2, 315/70 R22.5."
+DAF,XF,Euro 6,,,size=6/2.5/3.9/3.8 wheel=1.015,"The same tall cab with a new grille framed in metal and larger cooling openings. 4x2, 315/70 R22.5."
+DAF,XF,NGD,,,size=6.15/2.5/3.95/3.9 wheel=1.015,"New cab lengthened at the nose, curved windscreen, kerb window, low window line. 4x2, 315/70 R22.5."
+Mercedes-Benz,Actros,MP4,,,size=5.87/2.5/3.9/3.7 wheel=1.015,"Cab-over tractor with a V-shaped perforated grille and wide high sleeper cab. 4x2, 315/70 R22.5."
+Mercedes-Benz,Actros,MP5,,,size=5.87/2.5/3.95/3.7 wheel=1.015,"The MP4 cab with small camera arms instead of mirrors. 4x2, 315/70 R22.5."
+Mercedes-Benz,Arocs,Arocs,,,size=8.9/2.5/3.6/4.2 wheel=1.075,"Construction truck with three axles: the Actros cab in a narrower form, grille slats like excavator teeth, steel bumper. 315/80 R22.5."
+Iveco,Stralis,AS,,,size=6.1/2.5/3.85/3.8 wheel=1.015,"Cab-over tractor with the wide Active Space cab, rounded corners, high roof. 4x2, 315/70 R22.5."
+Iveco,S-Way,I,,,size=6.1/2.5/3.95/3.8 wheel=1.015,"Successor of the Stralis: closed corners, longer doors over the steps, one wide grille. 4x2, 315/70 R22.5."
+Renault Trucks,T,I,,,size=6/2.5/3.95/3.8 wheel=1.015,"Cab-over tractor whose cab narrows to the front, strongly raked windscreen, C-shaped lamps. 4x2, 315/70 R22.5."
+Freightliner,Cascadia,I,,,size=8.2/2.59/3.95/5.2 wheel=1.015,"US conventional with a sloping bonnet and raised-roof sleeper, tandem rear axles. 295/75 R22.5."
+Freightliner,Cascadia,II,,,size=8.3/2.59/4/5.3 wheel=1.015,"Smoother second Cascadia: closed bumper, side skirts, integrated sleeper roof, tandem axles. 295/75 R22.5."
+Kenworth,T680,I,,,size=8.35/2.59/4/5.3 wheel=1.015,"Streamlined US conventional with a wide cab, swept bonnet and tall sleeper, tandem axles. 295/75 R22.5."
+Peterbilt,579,I,,,size=8.35/2.59/3.98/5.3 wheel=1.015,"Streamlined US conventional with an upright bright-framed grille and tall sleeper, tandem axles. 295/75 R22.5."
+International,LT,I,,,size=8.3/2.59/3.95/5.25 wheel=1.015,"US long-haul conventional with a short sloping bonnet and high sleeper, tandem axles. 295/75 R22.5."
+Mack,Anthem,I,,,size=8.2/2.59/3.95/5.15 wheel=1.015,"US conventional with a bold upright square grille, blunt bonnet and stand-up sleeper, tandem axles. 295/75 R22.5."

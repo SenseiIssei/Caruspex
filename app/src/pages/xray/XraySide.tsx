@@ -91,7 +91,9 @@ export function XrayCarCard({
           ? tr("Maße aus Wikidata, Form nachempfunden")
           : anatomy?.dimensionSource === "register"
             ? tr("Maße aus dem Fahrzeugregister, Form nachempfunden")
-            : tr("Typische Maße für Aufbau und Baujahr");
+            : anatomy?.dimensionSource === "estimate"
+              ? tr("Maße geschätzt, Form nachempfunden")
+              : tr("Typische Maße für Aufbau und Baujahr");
   const variantOptions: Option<number>[] = variants.map((b) => ({ value: b, label: anatomy?.bodyNames[b] ?? String(b) }));
   const powertrainOptions: Option<number>[] = (anatomy?.powertrainChoices ?? []).map((c) => ({ value: c.flag, label: c.name }));
 
@@ -104,7 +106,7 @@ export function XrayCarCard({
           <div className="subtle">{[generation?.bodyName, facts].filter(Boolean).join(" · ")}</div>
           <div className="xray-reason">{anatomy.reason}</div>
           <div className="xray-source" data-source={modelState?.state === "shown" ? "model" : anatomy.dimensionSource}>
-            <Icon name={modelState?.state === "shown" ? "cube" : anatomy.dimensionSource !== "typical" ? "check-circle" : "info"} size={14} />
+            <Icon name={modelState?.state === "shown" ? "cube" : anatomy.dimensionSource !== "typical" && anatomy.dimensionSource !== "estimate" ? "check-circle" : "info"} size={14} />
             <span>{source}</span>
           </div>
           <div className="hint">

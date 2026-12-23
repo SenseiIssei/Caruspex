@@ -82,6 +82,8 @@ step_generators() {
         $python_bin tools/gen_dimensions.py &&
         $python_bin tools/gen_dimensions.py --fixtures &&
         $python_bin tools/coverage.py --selftest &&
+        $python_bin tools/gen_shapes.py --selftest &&
+        $python_bin tools/gen_shapes.py &&
         $python_bin tools/gen_recalls.py --selftest &&
         $python_bin app/scripts/extract-catalog.py || return 1
     after=$(generated_state)
