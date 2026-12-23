@@ -399,6 +399,19 @@ impl Text {
         }
     }
 
+    /// What an earlier pass has put in stays as it is, also when a car is
+    /// called "hex".
+    fn mark_replaced(&mut self) {
+        for mark in [Mark::Vin, Mark::Hex, Mark::Address, Mark::Removed] {
+            let sign: Vec<char> = mark.text().chars().collect();
+            for at in 0..self.chars.len() {
+                if self.chars[at..].starts_with(&sign) {
+                    self.mark(at..at + sign.len(), mark);
+                }
+            }
+        }
+    }
+
     fn mark_known(&mut self, known: &Known<'_>) {
         if known.home.len() > 3 {
             mark_name(self, known.home, Mark::Home);
@@ -426,7 +439,21 @@ pub fn holds_known(text: &str, known: &Known<'_>) -> bool {
 /// The text without VINs, serial numbers, bytes of the traffic, addresses,
 /// folders of users and everything in `known`.
 pub fn clean_text(text: &str, known: &Known<'_>) -> String {
+    let mut text = clean_once(text, known);
+    // With a word gone, what is left can look like an address or a name that
+    // it was not before. Every pass leaves less, so this ends.
+    loop {
+        let again = clean_once(&text, known);
+        if again == text {
+            return text;
+        }
+        text = again;
+    }
+}
+
+fn clean_once(text: &str, known: &Known<'_>) -> String {
     let mut text = Text::new(text);
+    text.mark_replaced();
     let words = text.runs(|c| c.is_ascii_alphanumeric());
     text.mark_known(known);
     mark_user_folders(&mut text);
