@@ -179,7 +179,7 @@
     w("Y7W", "KrASZ (Ukraine)", "Geely|SsangYong", STD, NO_CODE, NO_COUNTRY),
     w("XWB", "UzDaewoo / GM Uzbekistan", "Daewoo|Ravon|Chevrolet", STD, NO_CODE, NO_COUNTRY),
     w("KPB", "SsangYong Motor", "SsangYong", STD, NO_CODE, NO_COUNTRY),
-    w("KPD", "SsangYong Motor (Bus)", "SsangYong", STD, NO_CODE, NO_COUNTRY),
+    w("KPD", "SsangYong Motor (Istana, Mercedes-Benz MB 100 and MB 140)", "SsangYong|Mercedes-Benz", STD, NO_CODE, NO_COUNTRY),
     w("KMJ", "Hyundai Motor Company (Bus)", "Hyundai", STD, NO_CODE, NO_COUNTRY),
     w("KMX", "Hyundai Precision (Galloper)", "Hyundai|Kia", STD, NO_CODE, NO_COUNTRY),
     w("KMC", "Hyundai Motor Company (Lkw)", "Hyundai", STD, NO_CODE, NO_COUNTRY),

@@ -193,7 +193,7 @@ Y7C,KrASZ (Ukraine),Lada|Geely|SsangYong|GAZ|FAW|Great Wall|UAZ|Changan,STD,NO_C
 Y7W,KrASZ (Ukraine),Geely|SsangYong,STD,NO_CODE,NO_COUNTRY
 XWB,UzDaewoo / GM Uzbekistan,Daewoo|Ravon|Chevrolet,STD,NO_CODE,NO_COUNTRY
 KPB,SsangYong Motor,SsangYong,STD,NO_CODE,NO_COUNTRY
-KPD,SsangYong Motor (Bus),SsangYong,STD,NO_CODE,NO_COUNTRY
+KPD,"SsangYong Motor (Istana, Mercedes-Benz MB 100 and MB 140)",SsangYong|Mercedes-Benz,STD,NO_CODE,NO_COUNTRY
 KMJ,Hyundai Motor Company (Bus),Hyundai,STD,NO_CODE,NO_COUNTRY
 KMX,Hyundai Precision (Galloper),Hyundai|Kia,STD,NO_CODE,NO_COUNTRY
 KMC,Hyundai Motor Company (Lkw),Hyundai,STD,NO_CODE,NO_COUNTRY

@@ -949,6 +949,7 @@ fn maker_codes_from_the_rest_of_the_world() {
         ("WD1", "Dodge|Freightliner"),
         ("WEB", "Mercedes-Benz"),
         ("LB1", "Mercedes-Benz"),
+        ("KPD", "SsangYong|Mercedes-Benz"),
     ] {
         let v = decode_vin(wmi, 2026);
         assert_eq!(v.brand_candidates.join("|"), brands, "{wmi}");
