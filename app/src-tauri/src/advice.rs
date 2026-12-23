@@ -16,6 +16,7 @@ pub struct AdviceFaultArg {
     pub code: String,
     pub kind: String,
     pub stored: bool,
+    pub pending: bool,
     pub ecu: String,
     pub text: String,
 }
@@ -104,6 +105,7 @@ pub fn input(arg: &AdviceInputArg) -> AdviceInput {
             .faults
             .iter()
             .map(|f| FaultInput {
+                pending: f.pending,
                 code: f.code.clone(),
                 kind: f.kind.clone(),
                 stored: f.stored,
