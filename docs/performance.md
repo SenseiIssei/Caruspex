@@ -576,6 +576,30 @@ Golf VII, every layer on, measured in Chromium with `tools/xray_bench.py`:
 - **Fewer on phones.** A touch screen up to 900 px gets coarser parts and a coarser body, about 440,000 instead
   of 672,000 triangles in memory.
 - A change of the theme or of the layers computes nothing again, and at rest the view still draws no frame.
+- **Given back when left.** Half a minute after another page was opened, the scene goes, with its WebGL context;
+  coming back builds it again with the same view of the car. The saving is small. In Chrome with the demo car, on a
+  Direct3D 11 card, the browser stood 86 MB of private bytes above its start value 40 seconds after the change to
+  the garage instead of 104 MB (one run each). Most of the rest is in the graphics process and stays in both cases;
+  a change of page without the X-ray view already adds about 30 MB there.
+- **The built app**, one run before the scene was given back: start page 295 MB private bytes over all processes,
+  X-ray view at rest 333 MB and 1.1 % of one core, start page 20 seconds after leaving the view 436 MB. Where most of
+  that last rise comes from is not known yet.
+
+The other kinds of vehicle, same bench, before this step (cars already detailed) and after it:
+
+| | Triangles before | Triangles after | Draw calls after |
+|---|---|---|---|
+| Tractor unit | 893,665 | 1,054,955 | 94 |
+| City bus | 849,817 | 1,185,733 | 107 |
+| Conventional truck | 1,145,237 | 1,441,481 | 105 |
+| Coach | 863,109 | 1,213,657 | 125 |
+| Pickup | 1,397,891 | 1,490,779 | 126 |
+| Motorcycle | 144,360 | 432,050 | 91 |
+| Car with an air cooled flat four | 1,282,681 | 1,202,735 | 74 |
+
+- **No holes.** `meshField` skips blocks of cells that are far from the surface. The field of a body may be up to 2.1
+  times steeper than a distance; with the former 1.35 single cells were skipped by mistake (6 open edges on a Golf VII,
+  288 on a Corvette). It costs about 13 % more evaluations. `body.test.ts` counts the open edges.
 
 ### Still open
 

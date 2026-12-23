@@ -6,7 +6,7 @@ import type { FrameStats, SectionAxis, XrayScene, XrayView } from "../../xray/sc
 import { readPalette } from "./support";
 
 // Left for this long, the scene gives its memory back. Coming back builds
-// it again beside the page.
+// it again beside the page. Figures: docs/performance.md.
 const KEEP_MS = 10_000;
 
 export function useXrayScene({
