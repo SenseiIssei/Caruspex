@@ -804,7 +804,51 @@ pub fn match_vin(vin: &VinInfo) -> CatalogMatch {
     let t = GENERATIONS;
     let brand_fits = |g: &VehicleGeneration| brand_list.iter().any(|b| same(g.brand, b));
 
-    // 1. The model code from the VIN, checked against the year candidates.
+    // 1. The table of the models behind the positions after the maker code.
+    let crate::vin_models::Found {
+        models: found,
+        single,
+    } = crate::vin_models::find(vin);
+    if let Some(&g) = found.first() {
+        let year_fits =
+            |g: &VehicleGeneration| vin.model_years.iter().copied().find(|&y| covers(g, y));
+        m.brand = if found.iter().all(|o| o.brand == g.brand) {
+            g.brand.to_string()
+        } else {
+            String::new()
+        };
+        if found.len() == 1 {
+            m.generation = Some(g);
+            m.confidence = if vin.model_year_certain && !single {
+                95
+            } else {
+                85
+            };
+            if !vin.model_year_certain {
+                m.year = year_fits(g).unwrap_or(0);
+            }
+            m.reason = l(
+                "Das Modell steht in der Fahrgestellnummer.",
+                "The model is in the VIN.",
+            )
+            .to_string();
+        } else {
+            m.narrowed = true;
+            m.confidence = 45;
+            if !vin.model_year_certain {
+                m.year = found.iter().find_map(|g| year_fits(g)).unwrap_or(0);
+            }
+            m.alternatives = found;
+            m.reason = l(
+                "Die Fahrgestellnummer grenzt das Modell nur ein. Bitte aus der Liste wählen.",
+                "The VIN only narrows the model down. Please pick it from the list.",
+            )
+            .to_string();
+        }
+        return m;
+    }
+
+    // 2. The model code from the VIN, checked against the year candidates.
     if !vin.model_code.is_empty() {
         let mut by_code: Vec<&'static VehicleGeneration> = t
             .iter()
@@ -915,43 +959,6 @@ pub fn match_vin(vin: &VinInfo) -> CatalogMatch {
             }
             return m;
         }
-    }
-
-    // 2. The models behind the other positions (Ford, Nissan, PSA).
-    let found = crate::vin_models::find(vin);
-    if let Some(&g) = found.first() {
-        let year_fits =
-            |g: &VehicleGeneration| vin.model_years.iter().copied().find(|&y| covers(g, y));
-        m.brand = if found.iter().all(|o| o.brand == g.brand) {
-            g.brand.to_string()
-        } else {
-            String::new()
-        };
-        if found.len() == 1 {
-            m.generation = Some(g);
-            m.confidence = if vin.model_year_certain { 95 } else { 85 };
-            if !vin.model_year_certain {
-                m.year = year_fits(g).unwrap_or(0);
-            }
-            m.reason = l(
-                "Das Modell steht in der Fahrgestellnummer.",
-                "The model is in the VIN.",
-            )
-            .to_string();
-        } else {
-            m.narrowed = true;
-            m.confidence = 45;
-            if !vin.model_year_certain {
-                m.year = found.iter().find_map(|g| year_fits(g)).unwrap_or(0);
-            }
-            m.alternatives = found;
-            m.reason = l(
-                "Die Fahrgestellnummer grenzt das Modell nur ein. Bitte aus der Liste wählen.",
-                "The VIN only narrows the model down. Please pick it from the list.",
-            )
-            .to_string();
-        }
-        return m;
     }
 
     // 3. Brand and year only: everything of that brand built in that year.

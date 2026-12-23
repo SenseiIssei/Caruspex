@@ -295,6 +295,9 @@ Hyundai,HB20,II,2019,0,hatch,P,,,,HB20S|HB20X,,,,,OBDb Hyundai-HB20
 Hyundai,Verna,RB,2010,2019,sedan,PD,,,,Solaris|Accent,,,,,OBDb Hyundai-Verna
 Hyundai,Verna,HC,2017,2023,sedan,PD,,,,Accent,,,,,OBDb Hyundai-Verna
 Hyundai,Verna,BN7,2023,0,sedan,P,,,,Accent,,,,,OBDb Hyundai-Verna
+Hyundai,Entourage,I,2006,2009,mpv,P,,,,,,,,
 Kia,Sonet,QY,2020,0,suv,PD,,,,,,,,,OBDb Kia-Sonet
 Kia,Tasman,TK,2025,0,pickup,PD,,,,,,,,,OBDb Kia-Tasman
+Kia,Borrego,I,2008,2011,suv,P,,,,Mohave,,,,
+Kia,K900,I,2014,2018,sedan,P,,,,K9|Quoris,,,,
 GAC,Aion V,II,2024,0,suv,E,,,,Aion,,,,,OBDb GAC-Aion-V

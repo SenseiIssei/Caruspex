@@ -190,24 +190,24 @@ static WMI: &[WmiEntry] = &[
     w("9BW", "Volkswagen do Brasil", "Volkswagen", STD, VAG, NO_COUNTRY),
     w("WP0", "Porsche AG", "Porsche", STD, POR, NO_COUNTRY),
     w("WP1", "Porsche AG (SUV)", "Porsche", STD, POR, NO_COUNTRY),
-    w("WBA", "BMW AG", "BMW", UNK, NO_CODE, NO_COUNTRY),
-    w("WBS", "BMW M GmbH", "BMW", UNK, NO_CODE, NO_COUNTRY),
+    w("WBA", "BMW AG", "BMW", STD, NO_CODE, NO_COUNTRY),
+    w("WBS", "BMW M GmbH", "BMW", STD, NO_CODE, NO_COUNTRY),
     w("WBX", "BMW AG (SUV)", "BMW", UNK, NO_CODE, NO_COUNTRY),
-    w("WBY", "BMW AG (BMW i)", "BMW", UNK, NO_CODE, NO_COUNTRY),
+    w("WBY", "BMW AG (BMW i)", "BMW", STD, NO_CODE, NO_COUNTRY),
     w("WB5", "BMW AG (BMW i, SUV)", "BMW", UNK, NO_CODE, NO_COUNTRY),
     w("4US", "BMW Manufacturing USA", "BMW", STD, NO_CODE, NO_COUNTRY),
     w("5UX", "BMW Manufacturing USA (SUV)", "BMW", STD, NO_CODE, NO_COUNTRY),
     w("5YM", "BMW Manufacturing USA (M SUV)", "BMW", STD, NO_CODE, NO_COUNTRY),
     w("3MW", "BMW de México", "BMW", STD, NO_CODE, NO_COUNTRY),
     w("5UM", "BMW Manufacturing USA (M)", "BMW", STD, NO_CODE, NO_COUNTRY),
-    w("WMW", "BMW AG (MINI)", "Mini", UNK, NO_CODE, NO_COUNTRY),
+    w("WMW", "BMW AG (MINI)", "Mini", STD, NO_CODE, NO_COUNTRY),
     w("WMZ", "BMW AG (MINI, SUV)", "Mini", UNK, NO_CODE, NO_COUNTRY),
     w("WAP", "Alpina", "Alpina", UNK, NO_CODE, NO_COUNTRY),
     w("WDB", "Mercedes-Benz", "Mercedes-Benz|Maybach", UNK, MB, NO_COUNTRY),
     w("WDD", "Mercedes-Benz (Pkw)", "Mercedes-Benz", UNK, MB, NO_COUNTRY),
     w("WDC", "Mercedes-Benz (SUV)", "Mercedes-Benz", UNK, MB, NO_COUNTRY),
-    w("W1K", "Mercedes-Benz (Pkw)", "Mercedes-Benz", UNK, MB, NO_COUNTRY),
-    w("W1N", "Mercedes-Benz (SUV)", "Mercedes-Benz", UNK, MB, NO_COUNTRY),
+    w("W1K", "Mercedes-Benz (Pkw)", "Mercedes-Benz", STD, MB, NO_COUNTRY),
+    w("W1N", "Mercedes-Benz (SUV)", "Mercedes-Benz", STD, MB, NO_COUNTRY),
     w("W1W", "Mercedes-Benz (Transporter, Nordamerika)", "Mercedes-Benz", STD, NO_CODE, NO_COUNTRY),
     w("W1X", "Mercedes-Benz (Transporter, Nordamerika)", "Mercedes-Benz", STD, NO_CODE, NO_COUNTRY),
     w("W1Y", "Mercedes-Benz (Transporter, Nordamerika)", "Mercedes-Benz", STD, NO_CODE, NO_COUNTRY),
@@ -405,7 +405,13 @@ static WMI: &[WmiEntry] = &[
     w("MDH", "Nissan Motor India", "Nissan", NO_YEAR, NO_CODE, NO_COUNTRY),
     w("MHB", "Nissan Motor Indonesia", "Nissan", NO_YEAR, NO_CODE, NO_COUNTRY),
     w("MNT", "Nissan Motor Thailand", "Nissan", NO_YEAR, NO_CODE, NO_COUNTRY),
+    w("VWA", "Nissan (Cabstar)", "Nissan", NO_YEAR, NO_CODE, NO_COUNTRY),
+    w("KNC", "Kia Corporation", "Kia", STD, NO_CODE, NO_COUNTRY),
+    w("NLJ", "Hyundai Assan", "Hyundai", STD, NO_CODE, NO_COUNTRY),
+    w("LJD", "Yueda Kia", "Kia", STD, NO_CODE, NO_COUNTRY),
+    w("3MF", "BMW M (Mexico)", "BMW", STD, NO_CODE, NO_COUNTRY),
     w("VNV", "Nissan (Renault)", "Nissan", NO_YEAR, NO_CODE, IN_FRANCE),
+    w("VYS", "Renault (Ampere)", "Renault", NO_YEAR, NO_CODE, NO_COUNTRY),
     w("ML3", "Mitsubishi Motors (Thailand)", "Mitsubishi", UNK, NO_CODE, NO_COUNTRY),
 
     // --- USA: General Motors --------------------------------------------
@@ -1049,12 +1055,50 @@ static BRAND_BY_POSITION_4: &[(&str, &str, &str)] = &[
     ("KMH", "Hyundai|Genesis", "GN"),
     ("KNM", "Nissan", "A"),
     ("LRB", "Buick", "A F"),
+    ("TMA", "Kia", "EH"),
+    ("U5Y", "Hyundai", "ZT ZU"),
     ("W06", "Cadillac", "V"),
     ("W08", "Saturn", "A"),
     ("ZAC", "Dodge", "ND P"),
     ("ZAC", "Jeep", "C NJ"),
     ("ZFB", "Fiat", "C"),
     ("ZFB", "Ram", "E"),
+];
+
+/// Fords from Europe, Thailand and India carry the model year at position 11
+/// when positions 5 and 6 are XX. Not so the Transit Connect III (SK); the
+/// Transit Courier II (NB, NC) does it without XX. Counted in the open vehicle
+/// registers of New Zealand and Finland.
+fn ford_year_at_11(vin: &str) -> bool {
+    let at =
+        |from: usize, codes: &[&str]| vin.get(from..from + 2).is_some_and(|c| codes.contains(&c));
+    match vin.get(..3) {
+        Some("WF0") => (at(4, &["XX"]) && !at(6, &["SK"])) || at(4, &["NB", "NC"]),
+        Some("MPB" | "MAJ" | "6FP") => at(4, &["XX"]),
+        _ => false,
+    }
+}
+
+/// The model years a maker code was used for, where that decides between the
+/// two cycles of 30 years. The first start that fits counts. After the open
+/// vehicle registers of Finland and New Zealand: an Astra of 1996 is not one
+/// of 2026.
+const YEARS_OF: &[(&str, i32, i32)] = &[
+    ("W0L0000", 1980, 1999),
+    ("W0L", 1980, 2018),
+    ("VSX", 1980, 1999),
+    ("W0V", 2017, 2099),
+    ("VXK", 2017, 2099),
+    ("VXE", 2017, 2099),
+    ("W1K", 2018, 2099),
+    ("W1N", 2018, 2099),
+    ("W1V", 2018, 2099),
+    ("HES", 2020, 2099),
+    ("WMW", 2001, 2099),
+    ("WBY", 2013, 2099),
+    ("TMA", 2008, 2099),
+    ("U5Y", 2006, 2099),
+    ("U6Y", 2006, 2099),
 ];
 
 /// Decodes a VIN. `current_year` limits the model year guess (a car cannot be
@@ -1166,6 +1210,18 @@ pub fn decode_vin(input: &str, current_year: i32) -> VinInfo {
         return info;
     }
 
+    let ford_europe = ford_year_at_11(&v);
+    let years = YEARS_OF
+        .iter()
+        .find(|(start, ..)| v.starts_with(start))
+        .map(|&(_, from, to)| from..=to);
+    // Here the check digit decides nothing: the number is a European one, or
+    // the maker code alone settles the year.
+    let european = ford_europe
+        || years.is_some()
+        || wmi.is_some_and(|w| w.year_rule == NO_YEAR)
+        || wmi.is_some_and(|w| w.code_rule == MB) && vb[3..6].iter().all(|&c| is_digit(c));
+
     // Check digit. Mandatory in North America and China, optional elsewhere.
     info.check_digit = char::from(vb[8]);
     info.expected_check_digit = vin_check_digit(&v);
@@ -1182,7 +1238,7 @@ pub fn decode_vin(input: &str, current_year: i32) -> VinInfo {
             )
             .to_string(),
         );
-    } else if !info.check_digit_applies && info.valid {
+    } else if !info.check_digit_applies && info.valid && !(european && info.check_digit_ok) {
         if info.check_digit_ok {
             info.notes.push(
                 l(
@@ -1205,11 +1261,11 @@ pub fn decode_vin(input: &str, current_year: i32) -> VinInfo {
             );
         }
     }
-    // A matching check digit outside North America almost always means a
-    // car built to US rules, including the position 7 rule below.
-    let us_rules = info.north_america || (!chinese && info.check_digit_ok);
+    // A matching check digit outside North America mostly means a car built
+    // to US rules, including the position 7 rule below. But one in eleven
+    // European numbers matches by chance.
+    let us_rules = info.north_america || (!chinese && info.check_digit_ok && !european);
 
-    let ford_europe = crate::vin_models::ford_year_at_11(&v);
     info.plant = char::from(vb[if ford_europe { 6 } else { 10 }]);
     info.serial = substr(&v, 11, usize::MAX);
 
@@ -1219,7 +1275,8 @@ pub fn decode_vin(input: &str, current_year: i32) -> VinInfo {
         info.brand_candidates = vec![info.brand.clone()];
     }
 
-    if us_rules {
+    // Kia builds Hyundais in Slovakia and Hyundai builds the Venga.
+    if us_rules || matches!(info.wmi.as_str(), "TMA" | "U5Y") {
         let hit = BRAND_BY_POSITION_4.iter().find(|(w, _, reads)| {
             info.wmi == *w && reads.split(' ').any(|r| v[3..].starts_with(r))
         });
@@ -1275,12 +1332,18 @@ pub fn decode_vin(input: &str, current_year: i32) -> VinInfo {
         rule = NO_YEAR;
     }
 
-    // Until about 2009 Peugeot and Citroën wrote a fixed digit per model there.
-    let psa_digit = matches!(info.wmi.as_str(), "VF3" | "VF7") && is_digit(vb[9]);
-    let base = if psa_digit {
-        0
-    } else {
-        vin_base_year(info.year_code)
+    let max_year = current_year + 1;
+    let years = years.unwrap_or(0..=max_year);
+    let possible = |year: &i32| *year <= max_year && years.contains(year);
+    // Until about 2009 Peugeot and Citroën wrote a fixed digit per model
+    // there, and the Movano C often has a 1.
+    let no_year =
+        matches!(info.wmi.as_str(), "VF3" | "VF7") && is_digit(vb[9]) || v.starts_with("VXEYC");
+    let base = match vin_base_year(info.year_code) {
+        _ if no_year => 0,
+        // A letter for years that have not come yet is not read as an old one.
+        base if !possible(&base) && !possible(&(base + 30)) => 0,
+        base => base,
     };
     if rule == NO_YEAR {
         info.notes.push(
@@ -1307,8 +1370,7 @@ pub fn decode_vin(input: &str, current_year: i32) -> VinInfo {
         return info;
     }
 
-    let max_year = current_year + 1;
-    if us_rules && !ford_europe && !NO_POSITION_7_RULE.contains(&info.wmi.as_str()) {
+    if us_rules && !NO_POSITION_7_RULE.contains(&info.wmi.as_str()) {
         // US rule since model year 2010: a letter at position 7 marks the
         // second cycle (2010-2039), a digit the first one (1980-2009). Some
         // makers wrote letters there before 2010 too, and Tesla (founded
@@ -1317,12 +1379,16 @@ pub fn decode_vin(input: &str, current_year: i32) -> VinInfo {
         let second_cycle = (!is_digit(vb[6]) && base + 30 <= max_year) || (tesla && base < 2008);
         info.model_years
             .push(if second_cycle { base + 30 } else { base });
-        info.model_year_certain = true;
-    } else {
-        if base + 30 <= max_year {
-            info.model_years.push(base + 30);
+        // Outside North America the check digit may match by chance.
+        if !info.north_america {
+            info.model_years
+                .extend((!second_cycle && base + 30 <= max_year).then_some(base + 30));
+            info.model_years.extend(second_cycle.then_some(base));
         }
-        info.model_years.push(base);
+        info.model_year_certain = info.model_years.len() == 1;
+    } else {
+        info.model_years
+            .extend([base + 30, base].into_iter().filter(possible));
         info.model_year_certain = rule == STD && info.model_years.len() == 1;
         if rule == UNK {
             info.notes.push(

@@ -23,12 +23,12 @@ TMB,Škoda Auto,Škoda,STD,VAG,NO_COUNTRY
 VSS,SEAT,SEAT|Cupra,STD,VAG,NO_COUNTRY
 LBV,BMW Brilliance,BMW,STD,NO_CODE,NO_COUNTRY
 WDF,Mercedes-Benz (Transporter),Mercedes-Benz,UNK,MB,NO_COUNTRY
-W1V,Mercedes-Benz (Transporter),Mercedes-Benz,UNK,MB,NO_COUNTRY
+W1V,Mercedes-Benz (Transporter),Mercedes-Benz,STD,MB,NO_COUNTRY
 W1T,Mercedes-Benz (Lkw),Mercedes-Benz,UNK,MB,NO_COUNTRY
 9BM,Mercedes-Benz do Brasil,Mercedes-Benz,STD,NO_CODE,NO_COUNTRY
 TCC,Micro Compact Car,Smart,UNK,MB,NO_COUNTRY
-VXK,Opel Automobile GmbH (Stellantis),Opel,UNK,NO_CODE,IN_FRANCE
-VXE,"Opel Automobile GmbH (Stellantis, Transporter)",Opel,UNK,NO_CODE,IN_FRANCE
+VXK,Opel Automobile GmbH (Stellantis),Opel,STD,NO_CODE,IN_FRANCE
+VXE,"Opel Automobile GmbH (Stellantis, Transporter)",Opel,STD,NO_CODE,IN_FRANCE
 VSX,Opel España,Opel,STD,NO_CODE,NO_COUNTRY
 XP7,Tesla Gigafactory Berlin-Brandenburg,Tesla,STD,TESLA,IN_GERMANY
 VF2,Renault,Renault,UNK,NO_CODE,NO_COUNTRY
