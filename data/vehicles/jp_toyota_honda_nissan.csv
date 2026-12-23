@@ -300,10 +300,6 @@ Nissan,Primera,P11,1996,2002,sedan,PD,,,,,,,,
 Nissan,Primera,P12,2002,2008,sedan,PD,,,dashleft,,,,,
 Nissan,Tiida,C11,2004,2012,hatch,PD,,,dashleft,Versa,,,,
 Nissan,Pulsar,C13,2014,2018,hatch,PD,,,dashleft,,,,,
-Nissan,Pulsar,C12,2012,2017,hatch,P,,,,Tiida,,,,
-Nissan,200SX,S13,1988,1994,coupe,P,,,,Silvia|180SX,,,,
-Nissan,200SX,S14,1993,2000,coupe,P,,,,Silvia,,,,
-Nissan,100NX,B13,1990,1996,coupe,P,,,,NX Coupe,,,,
 Nissan,Note,E11,2005,2013,mpv,PD,,,dashleft,,,,,
 Nissan,Note,E12,2013,2020,mpv,PDH,,,dashleft,,,,,
 Nissan,Cube,Z12,2009,2014,mpv,P,,,dashleft,,,,,
@@ -364,8 +360,6 @@ Nissan,Maxima,A33,2000,2003,sedan,P,,,dashleft,,,,,
 Nissan,Maxima,A34,2004,2008,sedan,P,,,dashleft,,,,,
 Nissan,Maxima,A35,2009,2015,sedan,P,,,dashleft,,,,,
 Nissan,Maxima,A36,2016,2023,sedan,P,,,dashleft,,,,,
-Nissan,Maxima,J31,2003,2008,sedan,P,,,,Teana,,,,
-Nissan,Maxima,J32,2008,2013,sedan,P,,,,Teana,,,,
 Nissan,Sentra,B15,2000,2006,sedan,P,,,dashleft,,,,,
 Nissan,Sentra,B16,2007,2012,sedan,P,,,dashleft,,,,,
 Nissan,Sentra,B17,2013,2019,sedan,P,,,dashleft,,,,,
@@ -398,7 +392,7 @@ Infiniti,G20,P10,1991,1996,sedan,P,,,,,,,,
 Infiniti,I30,A32,1996,1999,sedan,P,,,dashleft,,,,,
 Infiniti,I30,A33,2000,2001,sedan,P,,,,,,,,,NHTSA complaints 2000 to 2001
 Infiniti,I35,A33,2002,2004,sedan,P,,,,,,,,,NHTSA complaints 2002 to 2004
-Infiniti,QX4,I,1997,2003,suv,P,,,,,,,,,NHTSA complaints 1997 to 2003
+Infiniti,QX4,R50,1997,2003,suv,P,,,,,,,,,NHTSA complaints 1997 to 2003
 Infiniti,G35,V35,2003,2007,sedan,P,,,dashleft,,,,,
 Infiniti,G37,V36,2008,2013,sedan,P,,,dashleft,G25|Q40,,,,
 Infiniti,M,Y50,2003,2010,sedan,P,,,dashleft,M35|M45,,,,
@@ -422,17 +416,9 @@ Lexus,TZ,I,2027,0,suv,E,,,,,,,,,EPA 2027
 # Cars that are not sold in Europe or the USA but that OBDb has values for. The
 # years are those of the generation, checked with the list in the OBDb repository.
 #@ market=eu
-Toyota,Fortuner,AN50,2005,2015,suv,PD,,,,,,,,,OBDb Toyota-Fortuner
-Toyota,Fortuner,AN150,2015,0,suv,PD,,,,,,,,,OBDb Toyota-Fortuner
-Toyota,Hiace,H200,2004,2019,van,PD,,,,HiAce|Commuter,,,,,OBDb Toyota-Hiace
-Toyota,Hiace,H300,2019,0,van,PD,,,,HiAce|Commuter|Granvia,,,,,OBDb Toyota-Hiace
-Toyota,Vios,XP90,2007,2013,sedan,P,,,,,,,,,OBDb Toyota-Vios
-Toyota,Vios,XP150,2013,2023,sedan,P,,,,,,,,,OBDb Toyota-Vios
 Toyota,Veloz,W100,2021,0,mpv,P,,,,,,,,,OBDb Toyota-Veloz
 Toyota,Allion,T240,2001,2007,sedan,P,,,,,,,,,OBDb Toyota-Allion
 Toyota,Allion,T260,2007,2021,sedan,P,,,,,,,,,OBDb Toyota-Allion
-Toyota,Aqua,P10,2011,2021,hatch,H,,,,,,,,,OBDb Toyota-Aqua
-Toyota,Aqua,XP210,2021,0,hatch,H,,,,,,,,,OBDb Toyota-Aqua
 Honda,City,GD,2002,2008,sedan,P,,,,,,,,,OBDb Honda-City
 Honda,City,GM2,2008,2013,sedan,P,,,,,,,,,OBDb Honda-City
 Honda,City,GM6,2013,2023,sedan,PD,,,,,,,,,OBDb Honda-City

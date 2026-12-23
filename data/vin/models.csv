@@ -429,8 +429,8 @@ MNC;5;XXMAWA;Ford;Everest;;;;1
 4M2;5;N8B N8H N9B N9H U29 U39 U56 U57 U81 U87 U91 U97 U98;Mercury;Mariner;;;;
 4M2;5;N2K;Mercury;Mariner;I;;;
 3ME;5;M01 M02 M07 M08 M0C M0H M0J M0L;Mercury;Milan;;;;
-1ME;5;M40 M41 M42 M43;Mercury;Montego;I;;2007;
-2MR;5;A20 A21 A22 A23;Mercury;Monterey;I;;;
+1ME;5;M40 M41 M42 M43;Mercury;Montego;III;;2007;
+2MR;5;A20 A21 A22 A23;Mercury;Monterey;Van;;;
 4M2;5;N4J U37 U38 U47 U48 U52 U55 U66 U86;Mercury;Mountaineer;;;;
 4M2;5;U54;Mercury;Mountaineer;I;;;
 4M2;5;N4H;Mercury;Mountaineer;II;;;
@@ -883,7 +883,7 @@ JNK;5;F0;Infiniti;Q45;F50;;;
 JN1;5;V7;Infiniti;Q50;V37;;;
 JN1;7;V37;Infiniti;Q50;V37;;;
 JN1;5;V7;Infiniti;Q60;CV37;2017;;
-JNR;5;R0;Infiniti;QX4;I;;;
+JNR;5;R0;Infiniti;QX4;R50;;;
 3PC;5;J5;Infiniti;QX50;J55;;;
 3PC;5;J5;Infiniti;QX55;I;;;
 5N3;5;A0;Infiniti;QX56;JA60;;;
@@ -892,9 +892,6 @@ JNR;5;R0;Infiniti;QX4;I;;;
 JN1;7;Z62;Infiniti;QX80;Z62;;;
 JN8;5;Z2;Infiniti;QX80;Z62;;;
 JN8;5;Z3;Infiniti;QX80;Z63;;;
-JN1;7;B13;Nissan;100NX;B13;;;
-JN1;7;S13;Nissan;200SX;S13;;;
-JN1;7;S14;Nissan;200SX;S14;;;
 JN1;7;Z31;Nissan;300ZX;Z31;;;
 JN1;7;Z32;Nissan;300ZX;Z32;;;
 JN1;5;Z3;Nissan;350Z;Z33;;;
@@ -941,8 +938,6 @@ JN1;7;A33;Nissan;Maxima;A33;;;
 1N4;5;A4;Nissan;Maxima;A34;;;
 1N4;5;A5;Nissan;Maxima;A35;;;
 1N4;5;A6;Nissan;Maxima;A36;;;
-JN1;7;J31;Nissan;Maxima;J31;;;
-JN1 MNT;7;J32;Nissan;Maxima;J32;;;
 JN1;7;K10;Nissan;Micra;K10;;;
 SJN;7;K11;Nissan;Micra;K11;;;
 JN1 SJN;7;K12;Nissan;Micra;K12;;;
@@ -983,9 +978,7 @@ VNV;4;J40;Nissan;Primastar;II;;;
 SJN;7;P10;Nissan;Primera;P10;;;
 JN1 SJN;7;P11;Nissan;Primera;P11;;;
 JN1 SJN;7;P12;Nissan;Primera;P12;;;
-MNT;7;C12;Nissan;Pulsar;C12;;;
 VSK;7;C13;Nissan;Pulsar;C13;;;
-MNT;4;BAAB FAAC;Nissan;Pulsar;;;;1
 JN1 SJN;7;J10;Nissan;Qashqai;J10;;;
 JN1;5;J1;Nissan;Qashqai;J11;;;
 SJN;7;J11;Nissan;Qashqai;J11;;;
@@ -1034,7 +1027,6 @@ W0V;4;BD BE;Opel;Astra;K;;;1
 W0V;4;BF;Opel;Astra;K;;;
 VXK;4;F3 F4 FB FC FM FN FP FR;Opel;Astra;L;;;
 W0L;4;000085[TVW];Opel;Calibra;A;;;
-W0L;4;WT;Opel;Cascada;I;;;
 W0L;4;0SBF25;Opel;Combo;B;;;1
 W0L;4;0XCF06;Opel;Combo;C;;;
 W0L;4;0XCF25 VXCF25;Opel;Combo;C;;;1

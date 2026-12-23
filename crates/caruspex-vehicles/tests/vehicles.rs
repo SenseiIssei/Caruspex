@@ -1189,7 +1189,7 @@ fn ford_and_nissan_for_north_america_name_the_model() {
         ("5N1AT2MV0LC700001", "Nissan Rogue T32"),
         ("5N1DL0MN0KC500001", "Infiniti QX60 L50"),
         ("JNKCA31A01T000001", "Infiniti I30 A33"),
-        ("JNRDR09Y02W200001", "Infiniti QX4 I"),
+        ("JNRDR09Y02W200001", "Infiniti QX4 R50"),
     ] {
         let vin = with_check_digit(vin);
         assert_eq!(models_of(&vin), (want.to_string(), false), "{vin}");
