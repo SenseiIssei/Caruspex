@@ -523,6 +523,9 @@ static WMI: &[WmiEntry] = &[
     w("1Y1", "NUMMI (Chevrolet)", "Chevrolet", STD, NO_CODE, NO_COUNTRY),
     w("137", "AM General (Hummer H1)", "Hummer", STD, NO_CODE, NO_COUNTRY),
     w("6G1", "General Motors-Holden", "Holden|Chevrolet", STD, NO_CODE, NO_COUNTRY),
+    w("KL3", "GM Korea (Holden)", "Holden", STD, NO_CODE, NO_COUNTRY),
+    w("MMU", "General Motors Thailand", "Holden|Chevrolet", STD, NO_CODE, NO_COUNTRY),
+    w("MMM", "General Motors Thailand", "Holden|Chevrolet", STD, NO_CODE, NO_COUNTRY),
     w("6G2", "General Motors-Holden (Pontiac)", "Pontiac", STD, NO_CODE, NO_COUNTRY),
     w("6G3", "General Motors-Holden (Chevrolet)", "Chevrolet", STD, NO_CODE, NO_COUNTRY),
     w("KL2", "GM Daewoo (Pontiac)", "Pontiac", STD, NO_CODE, NO_COUNTRY),
@@ -1159,7 +1162,7 @@ const YEAR_RULES: &[(&str, Year)] = &[
     ("NLA MRH LUC", In(1997, 2099)),
     ("JHM JHL", Always),
     // Chevrolet from Korea, Cadillac BLS.
-    ("KL1", In(2003, 2099)),
+    ("KL1 KL3 MMU MMM", In(2003, 2099)),
     ("YSC", In(2005, 2012)),
     // Jeep Renegade for Europe: always a 0 at position 7.
     ("1C4BU", In(2014, 2099)),

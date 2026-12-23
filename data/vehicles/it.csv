@@ -150,3 +150,12 @@ Maserati,GranTurismo,II,2023,0,coupe,PE,,,,GranCabrio|Folgore,,,,
 # years are those of the generation, checked with the list in the OBDb repository.
 #@ market=
 Fiat,Fastback,I,2022,0,suv,P,,,,,,,,,OBDb FIAT-Fastback
+# Found with the VIN tables (data/vin/models.csv): sold there, but missing here so far.
+#@ market=
+Fiat,Linea,I,2007,2015,sedan,PD,,,,,,,,,Traficom 2026 first registrations 2008 to 2010
+Fiat,Albea,I,2002,2012,sedan,PD,,,,,,,,,Traficom 2026 first registrations 2007 to 2008
+Lancia,Voyager,I,2011,2015,mpv,PD,,,,Chrysler Voyager,,,,,Traficom 2026 first registrations 2012 to 2015
+Lancia,Thema,II,2011,2014,sedan,PD,,,,Chrysler 300C,,,,,Traficom 2026 first registrations 2012
+# Found with the VIN tables (data/vin/models.csv): sold there, but missing here so far.
+#@ market=na
+Fiat,500e,I,2013,2019,hatch,E,,,,500 Elektro,,,,,NHTSA complaints model years 2014 to 2017

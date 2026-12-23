@@ -440,3 +440,19 @@ Honda,City,GN,2019,0,sedan,PDH,,,,,,,,,OBDb Honda-City
 Honda,Shuttle,GK8,2015,2022,estate,PH,,,,Fit Shuttle,,,,,OBDb Honda-Shuttle
 #@ market=na
 Acura,CSX,I,2006,2011,sedan,P,,,,,,,,,OBDb Acura-CSX
+# Found with the VIN tables (data/vin/models.csv): sold there, but missing here so far.
+#@ market=
+Toyota,Hiace,H100,1989,2004,van,PD,,,,HiAce,,,,,NZTA MVR 2026-03 model years 1996 to 2005
+Toyota,Hiace,XH10,1995,2012,van,PD,,,,HiAce,,,,,Traficom 2026 first registrations 1996 to 2011
+Toyota,Previa,XR50,2006,2019,mpv,PH,,,,Estima|Tarago,,,,,NZTA MVR 2026-03 model years 2006 to 2018
+Toyota,Avensis Verso,M20,2001,2009,mpv,PD,,,,Picnic|Ipsum,,,,,Traficom 2026 first registrations 2001 to 2008
+Toyota,Aurion,XV40,2006,2012,sedan,P,,,,,,,,,NZTA MVR 2026-03 model years 2006 to 2012
+Toyota,Prius c,NHP10,2011,2021,hatch,H,,,,Aqua,,,,,NZTA MVR 2026-03 model years 2012 to 2020
+# The same for North America.
+#@ market=na
+Toyota,T100,I,1993,1998,pickup,P,,,,,,,,,NHTSA complaints model years 1996 to 1998
+Toyota,Avalon,XX10,1995,1999,sedan,P,,,,,,,,,NHTSA complaints model years 1996 to 1999
+Toyota,Avalon,XX40,2013,2018,sedan,PH,,,,,,,,,NHTSA complaints model years 2013 to 2018
+Toyota,Camry Solara,I,1999,2003,coupe,P,,,,,,,,,NHTSA complaints model years 1999 to 2003
+Toyota,Camry Solara,II,2004,2008,coupe,P,,,,,,,,,NHTSA complaints model years 2004 to 2008
+Lexus,HS,I,2010,2012,sedan,H,,,,HS 250h,,,,,NHTSA complaints model years 2010 to 2011

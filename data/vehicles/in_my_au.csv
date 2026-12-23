@@ -30,3 +30,19 @@ Alpina,B5,G30,2017,2024,sedan,P,,,dashleft,D5|G31,,,,
 Alpina,XB7,G07,2020,2025,suv,P,,,dashleft,,,,,
 INEOS,Grenadier,I,2022,0,suv,PD,,,dashleft,,,,,
 INEOS,Grenadier Quartermaster,I,2023,0,pickup,PD,,,dashleft,Quartermaster,,,,
+# Found with the VIN tables (data/vin/models.csv): sold there, but missing here so far.
+#@ market=
+Holden,Captiva,CG,2006,2018,suv,PD,,,,Chevrolet Captiva,,,,,NZTA MVR 2026-03 model years 2006 to 2018
+Holden,Barina,TK,2005,2012,hatch,P,,,,Chevrolet Aveo,,,,,NZTA MVR 2026-03 model years 2005 to 2012
+Holden,Barina,TM,2011,2019,hatch,P,,,,Chevrolet Aveo,,,,,NZTA MVR 2026-03 model years 2011 to 2019
+Holden,Barina Spark,MJ,2010,2016,micro,P,,,,Chevrolet Spark,,,,,NZTA MVR 2026-03 model years 2010 to 2016
+Holden,Spark,MP,2016,2020,micro,P,,,,Chevrolet Spark,,,,,NZTA MVR 2026-03 model years 2016 to 2020
+Holden,Trax,TJ,2013,2020,suv,P,,,,Chevrolet Trax,,,,,NZTA MVR 2026-03 model years 2014 to 2020
+Holden,Astra,BL,2017,2019,sedan,P,,,,Chevrolet Cruze,,,,,NZTA MVR 2026-03 model years 2017 to 2018
+Holden,Malibu,I,2012,2017,sedan,PD,,,,Chevrolet Malibu,,,,,NZTA MVR 2026-03 model years 2012 to 2017
+Holden,Epica,I,2007,2012,sedan,PD,,,,Chevrolet Epica,,,,,NZTA MVR 2026-03 model years 2007 to 2012
+Holden,Viva,I,2005,2010,hatch,P,,,,Chevrolet Lacetti,,,,,NZTA MVR 2026-03 model years 2005 to 2010
+Holden,Statesman,WM,2006,2013,sedan,P,,,,Caprice,,,,,NZTA MVR 2026-03 model years 2006 to 2013
+Holden,Colorado,RC,2008,2012,pickup,PD,,,,Isuzu D-Max,,,,,NZTA MVR 2026-03 model years 2008 to 2012
+Holden,Equinox,I,2017,2021,suv,PD,,,,Chevrolet Equinox,,,,,NZTA MVR 2026-03 model years 2017 to 2021
+Holden,Acadia,I,2018,2021,suv,P,,,,GMC Acadia,,,,,NZTA MVR 2026-03 model years 2018 to 2021

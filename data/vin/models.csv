@@ -168,9 +168,16 @@ wmi;at;codes;brand;model;generation;from;to;flags
 2C3;4;CA4 CA5 CA6 CK6;Chrysler;300C;II;2011;;
 1C3;4;AEB HEB;Chrysler;300M;I;;;1
 2C3;4;AE6 AE7 HE6 HE7;Chrysler;300M;I;;;
-2C3;4;AD5 HD3 HD4 HD5;Chrysler;Concorde;II;;;
+1A8;4;HW5 HX5 JW1;Chrysler;Aspen;I;;;
+1C3;4;EJ4 EJ5;Chrysler;Cirrus;I;;;
+2C3;4;AD5 HD3 HD4;Chrysler;Concorde;II;;;
+2C3;4;HD5;Chrysler;Concorde;II;;1999;
+2C3;4;HD5;Chrysler;Concorde;II;2000;;
 1C3;4;AN5 AN6 AN7 LN5 LN6;Chrysler;Crossfire;I;;;
 1C3;4;ANC ANE APC APE;Chrysler;Crossfire;I;;;1
+2C3;4;HC5;Chrysler;LHS;;;;
+1C3;4;ESA ESM;Chrysler;Neon;I;;1998;
+1C3;4;ESN;Chrysler;Neon;I;;1999;1
 1C3;4;ASB ESB EVA;Chrysler;Neon;II;;;1
 1C3;4;ESA ESM;Chrysler;Neon;II;1999;;1
 1C3;4;ESN;Chrysler;Neon;II;2000;;1
@@ -190,8 +197,6 @@ wmi;at;codes;brand;model;generation;from;to;flags
 2C4;4;RC1A RC1B RC1G RC1H;Chrysler;Pacifica;II;2017;;
 2C4;4;RC1C;Chrysler;Pacifica;II;2017;2019;
 2C4;4;RC1C;Chrysler;Pacifica;II;2020;;
-1C3;4;ELB ELN;Chrysler;Sebring;;;2000;1
-1C3;4;EMB EMN;Chrysler;Sebring;;;;1
 3C3;4;EL4 EL5;Chrysler;Sebring;I;;;
 4C3;4;AU4 AU5;Chrysler;Sebring;I;;;
 1C3;4;AL5 AL6 EL3 EL4 EL5 EL6 EL7;Chrysler;Sebring;II;;;
@@ -201,6 +206,8 @@ wmi;at;codes;brand;model;generation;from;to;flags
 1C3;4;A4B A4F ACB ACC ACF ACN;Chrysler;Sebring;III;;;1
 1C3;4;BC4;Chrysler;Sebring;III;;2010;
 1C3;4;BC5 BC6 CC4 CC5 LC4 LC5 LC6 LD6;Chrysler;Sebring;III;;;
+1C3;4;ELB ELN;Chrysler;Stratus;I;;2000;1
+1C3;4;EMB EMN;Chrysler;Stratus;I;;;1
 1C4;4;GCB GHB GYB GYN;Chrysler;Voyager;III;;;1
 1C4;4;GJ4;Chrysler;Voyager;III;;2000;
 1C4;4;GP4;Chrysler;Voyager;III;;2001;
@@ -223,6 +230,7 @@ wmi;at;codes;brand;model;generation;from;to;flags
 2C4;4;PLA RLA;Chrysler;Voyager;V;;;1
 2C4;4;RC1 RC1A RC1B RC1C RC1G RC1H;Chrysler;Voyager;V;;2016;
 2C4;4;RC1J;Chrysler;Voyager;V;;;
+4B3;4;AU5;Dodge;Avenger;;;;
 1B3;4;A4B A4F ACB ACC ACF ACN;Dodge;Avenger;II;;;1
 1B3;4;BD1 BD2 BD4 CC1 CC4 CC5 LC4 LC5 LC7 LD7;Dodge;Avenger;II;;;
 1C3;4;CDZ DDZ;Dodge;Avenger;II;;;
@@ -266,7 +274,10 @@ wmi;at;codes;brand;model;generation;from;to;flags
 2D4;4;CN1 HN1 JN1 RN1 RN3 RN4 RN5 RN6 RN7;Dodge;Grand Caravan;V;;;
 2D8;4;HN4 HN5 MN4;Dodge;Grand Caravan;V;;;
 ZAC;4;NDF PDF;Dodge;Hornet;I;;;
-2B3;4;HD4 HD5;Dodge;Intrepid;II;;;
+1B3;4;HD4;Dodge;Intrepid;;;;
+2B3;4;HD5;Dodge;Intrepid;;;1997;
+2B3;4;HD4;Dodge;Intrepid;II;;;
+2B3;4;HD5;Dodge;Intrepid;II;1998;;
 3C4;4;PDC PDD;Dodge;Journey;I;;;
 3D4;4;G5H GGH GGN P55 P56;Dodge;Journey;I;;;1
 3D4;4;GG4 GG5 GG6 GGC GH5 GH6 PG1 PG3 PG4 PG5 PG6 PG9 PH1 PH3 PH5 PH6 PH9;Dodge;Journey;I;;;
@@ -290,7 +301,18 @@ ZAC;4;NDF PDF;Dodge;Hornet;I;;;
 3D6;4;WH4;Dodge;Ram;III;;2008;
 3D6;4;WH4;Dodge;Ram;III;2009;2009;
 3D7;4;HA1 HU1 KA2 KR1 KR2 KS1 KS2 KS3 KU2 LA3 LL3 LS3 LU3 LX3 MA4 ML4 MR4 MS4 MU4 MX3 MX4;Dodge;Ram;III;;;
-1B3;4;EJ4 EJ5;Dodge;Stratus;I;;;
+2B4 2B6;4;HB1;Dodge;Ram Van;III;;;
+2B5;4;WB3;Dodge;Ram Van;III;;;
+2B7 2D7;4;JB2;Dodge;Ram Van;III;;;
+WD0;4;PD5 PD6 PD7 PE7 PE8 PF1 PF4;Dodge;Sprinter;;;;
+WD2;4;PD1 PD6 PD7 YD7;Dodge;Sprinter;;;;
+WD5;4;PD6 WD6;Dodge;Sprinter;;;;
+WD8;4;PD6 PE7;Dodge;Sprinter;;;;
+WDX;4;PD9 PF4;Dodge;Sprinter;;;;
+1B3;4;AJ4 AL4 AL5 EL3 EL4 EL5 EL7;Dodge;Stratus;;;;
+1B3;4;EJ4 EJ5;Dodge;Stratus;;2001;;
+4B3;4;AG4 AG5;Dodge;Stratus;;;;
+1B3;4;EJ4 EJ5;Dodge;Stratus;I;;2000;
 1B3;4;BR6 ER6;Dodge;Viper;I;;;1
 1B3;4;AZ6 JR6;Dodge;Viper;III;;;1
 1B3;4;JZ6;Dodge;Viper;III;;;
@@ -348,6 +370,7 @@ ZAC;4;PJF;Jeep;Compass;MP;;;
 1C4;4;NJC;Jeep;Renegade;BU;;;1
 ZAC;4;CJA CJB NJA NJB NJC NJD;Jeep;Renegade;BU;;;
 1C4;4;SJR SJSA SJSB SJSD SJSE SJSF SJSG SJU SJVA SJVB SJVD SJVE SJVF SJVG;Jeep;Wagoneer;WS;;;
+3C4;4;RJN;Jeep;Wagoneer S;I;;;
 1C4;4;8JW AJW BJW GJW HJW;Jeep;Wrangler;JK;;;
 1J4;4;AA2 AA5 AA7 BA3 BA5 BA6 BAC BB3 BB5 BZ3 FZ2 GA2 GA3 GA5 GA6 GB3 GB5 GZ3 HA3 HA5 HA6 HA7;Jeep;Wrangler;JK;;;
 1J4;4;BE2 BE3 BE6 FE2 FE5 FE6 GAB GAE GE2 GE3 GE5 GE6 GEC HE2 HE3 HE5 HE6;Jeep;Wrangler;JK;;;1
@@ -360,7 +383,7 @@ ZAC;4;CJA CJB NJA NJB NJC NJD;Jeep;Renegade;BU;;;
 1J4;4;F45 F4A F4N FAA FAB FAC FAN;Jeep;Wrangler;TJ;;;1
 1J4;4;FA2;Jeep;Wrangler;TJ;;2006;
 1J4;4;FA5;Jeep;Wrangler;TJ;;2005;
-2C3;4;CLA;Lancia;Thema;I;;;1
+2C3;4;CLA;Lancia;Thema;;;;1
 1P3;4;EJ4;Plymouth;Breeze;I;;;
 1P3;4;ES2 ES4;Plymouth;Neon;I;;;
 1P3;4;EW6;Plymouth;Prowler;I;;;
@@ -384,8 +407,10 @@ ZAC;4;CJA CJB NJA NJB NJC NJD;Jeep;Renegade;BU;;;
 3C6;4;3R3 3RP 3RR MR5 TR5 UR4 UR5;Ram;2500;V;2019;;
 3C7;4;WR9;Ram;2500;V;;;
 3C7;4;WRK WRL WRM WRN WRS WRT;Ram;2500;V;2019;;
+2C4;4;JDG JRG RRG;Ram;Cargo Van;I;;;
 3C6;4;ERV FRV LRVA LRVB LRVC LRVD LRVN LRVP LRVV MRV TRVA TRVB TRVC TRVD TRVN TRVP URV;Ram;ProMaster;I;;;
 3C7;4;WRV;Ram;ProMaster;I;;;
+ZFB;4;ERF HRF;Ram;ProMaster City;I;;;
 # Fiat, Alfa Romeo, Lancia, Abarth
 JC0;4;NF;Abarth;124 Spider;II;;;1
 ZFA;4;NF6;Abarth;124 Spider;II;;;1
@@ -422,9 +447,11 @@ ZFA;4;199;Fiat;500L;I;;;
 ZFB;4;CFA;Fiat;500L;I;;;1
 ZFA;4;334;Fiat;500X;I;;;
 ZFB;4;CF[XY] NF;Fiat;500X;I;;;1
+3C3;4;CFFGE;Fiat;500e;I;;;
 ZFA;4;EFA@;Fiat;500e;II;;;
 ZFA;4;FFA;Fiat;500e;II;;;1
 ZFA;4;5FB NFB;Fiat;600;II;;;1
+ZFA;4;178;Fiat;Albea;I;;;1
 ZFA;4;183;Fiat;Barchetta;I;;;
 ZFA;4;182;Fiat;Bravo;I;;;
 ZFA;4;198;Fiat;Bravo;II;;;
@@ -440,6 +467,7 @@ ZFA;4;KV;Fiat;Fullback;I;;;1
 ZFA;4;199;Fiat;Grande Punto;III;;;
 ZFA;4;199????[1P];Fiat;Grande Punto;III;;;1
 ZFA;4;350;Fiat;Idea;I;;;
+ZFA;4;323;Fiat;Linea;I;;;1
 ZFA;4;185;Fiat;Marea;I;;;
 ZFA;4;186;Fiat;Multipla;I;;;
 ZFA;4;141;Fiat;Panda;I;;;1
@@ -462,7 +490,9 @@ ZLA;4;838;Lancia;Kappa;I;;;1
 ZLA;4;839;Lancia;Lybra;I;;;1
 ZLA;4;350;Lancia;Musa;I;;;1
 ZLA;4;179;Lancia;Phedra;I;;;1
+2C3;4;CLA;Lancia;Thema;II;;;1
 ZLA;4;841;Lancia;Thesis;I;;;1
+2C4;4;[PR]LA;Lancia;Voyager;I;;;1
 ZLA;4;843;Lancia;Ypsilon;II;;;1
 ZLA;4;312;Lancia;Ypsilon;III;;;1
 # Ford, Lincoln, Mercury
@@ -686,6 +716,7 @@ WF0;5;XXTA0 XXTA1 XXTA2 XXTA3 XXTA4 XXTA5 XXTA6 XXTA7 XXTA8 XXTA9 XXTAX;Ford;Tra
 1ME;5;M42;Mercury;Sable;;2008;2009;
 4M2;5;V11;Mercury;Villager;;;;
 # General Motors, Daewoo, Holden
+W04;4;WH WJ WT;Buick;Cascada;I;;;
 1G4;4;AG;Buick;Century;VI;;;
 2G4;4;WS WY;Buick;Century;VI;;;
 5GA;4;ER EV;Buick;Enclave;I;;2013;
@@ -697,9 +728,11 @@ KL4;4;AM MM;Buick;Encore GX;I;;;
 LRB;4;FX;Buick;Envision;I;;;
 LRB;4;AZ FZ;Buick;Envision;II;;;
 KL4;4;7L;Buick;Envista;I;;;
+2G4;4;WJ;Buick;LaCrosse;;;;
 2G4;4;WC WE WN WT;Buick;LaCrosse;I;;;
 2G4;4;WD;Buick;LaCrosse;I;2001;;
-1G4;4;G4 G5 G9 GA GB GC GD GE GF GG GH GJ GL;Buick;LaCrosse;II;;;
+1G4;4;G4 G5 G9 GA GB GC GE GF GG GH GJ GL;Buick;LaCrosse;II;;;
+1G4;4;GD;Buick;LaCrosse;II;2005;;
 1G4;4;ZP ZR ZS ZU ZV ZW;Buick;LaCrosse;III;;;
 1G4;4;HP HR;Buick;LeSabre;VII;;1999;
 1G4;4;8P;Buick;LeSabre;VIII;;2004;
@@ -722,6 +755,8 @@ W04;4;GN GP GR GS GU GV GW;Buick;Regal;V;;2014;
 W04;4;GL GM;Buick;Regal;VI;;;
 W04;4;GN GP GR GS GU GV GW;Buick;Regal;VI;2015;;
 3G5;4;BA DA DB;Buick;Rendezvous;I;;;
+1G4;4;GD;Buick;Riviera;VIII;;2004;
+5GA;4;DV DX;Buick;Terraza;I;;;
 1G4;4;P5 PN PP PR PS PT PW;Buick;Verano;I;;;
 1G6;4;A9 AA AB AC AE AF AG AH AJ AK AL AM AN;Cadillac;ATS;I;;;
 YSC;4;F;Cadillac;BLS;I;;;1
@@ -831,6 +866,8 @@ KL1;4;T;Chevrolet;Aveo;T300;2012;;
 1G1;4;F9 FA FB FC FE FF FG FH FJ FK GH;Chevrolet;Camaro;VI;;;
 1G1;4;FD;Chevrolet;Camaro;VI;2014;;
 1G1;4;BL;Chevrolet;Caprice;IV;;;
+6G1;4;MK;Chevrolet;Caprice PPV;I;;;
+6G3;4;NS;Chevrolet;Caprice PPV;I;;;
 3GN;4;A1 AL AL1 AL2 AL3 AL4 AT F1;Chevrolet;Captiva;C100;;;
 3GN;4;FL;Chevrolet;Captiva;C100;;2013;
 KL1;4;C;Chevrolet;Captiva;C100;;;
@@ -838,6 +875,7 @@ KL1;4;FC;Chevrolet;Captiva;C100;;;1
 1G1;4;JC JF JG JH;Chevrolet;Cavalier;II;;2008;
 1G1;4;JL;Chevrolet;Cavalier;II;;;
 3G1;4;JC JF JH;Chevrolet;Cavalier;II;;;
+3N6;4;3M;Chevrolet;City Express;I;;;
 1G1;4;A1 AA AB AC AD AE AF AH AJ AK AL AM AN AP AR AS AT AW AZ;Chevrolet;Cobalt;I;;;
 1G1;4;AG;Chevrolet;Cobalt;I;2009;;
 1GA;4;K5;Chevrolet;Cobalt;I;;;
@@ -962,10 +1000,12 @@ KL1;4;0M K;Chevrolet;Matiz;M200;;;1
 2G1;4;WL;Chevrolet;Monte Carlo;VI;2004;;
 2G1;4;WK;Chevrolet;Monte Carlo;VI;2006;;
 KL1;4;Y;Chevrolet;Orlando;J309;;;1
+1Y1;4;SK;Chevrolet;Prizm;II;;;
 KL1;4;U;Chevrolet;Rezzo;U100;;;1
 1GC;4;C5;Chevrolet;S-10;II;;2004;
 1GC;4;CS DT;Chevrolet;S-10;II;;2003;
 1GC;4;CT DT13X EL;Chevrolet;S-10;II;;;
+6G3;4;F1 F2;Chevrolet;SS;I;;;
 1GC;4;ES;Chevrolet;SSR;I;;2007;
 1GB;4;GC JC34J JKS;Chevrolet;Silverado;;;;
 1GB;4;KC;Chevrolet;Silverado;;1998;;
@@ -1186,6 +1226,7 @@ KL8;4;CF;Chevrolet;Spark;M400;2017;;
 1GB;4;SK;Chevrolet;Tahoe;T1XX;2018;;
 1GN;4;S5M S5N S5R S5S S5T S6N S6P S6R S6S S6T SCL SCM SCN SCR SCS SCT SKL SKM SKN SKP SKR SKS SKT;Chevrolet;Tahoe;T1XX;;;
 1GN;4;SK8;Chevrolet;Tahoe;T1XX;2018;;
+2CN;4;BE BJ;Chevrolet;Tracker;;;;
 1GN;4;65 DC DD DS DT135 DT13S E1;Chevrolet;TrailBlazer;GMT360;;;
 1GN;4;ES;Chevrolet;TrailBlazer;GMT360;;2016;
 1GN;4;ET;Chevrolet;TrailBlazer;GMT360;;2015;
@@ -1231,8 +1272,9 @@ KLA;4;U;Daewoo;Tacuma;U100;;;1
 1GK;4;KN;GMC;Acadia;II;;;
 1GK;4;KR KV;GMC;Acadia;II;2017;;
 1GK;4;EN;GMC;Acadia;III;;;
-1GT;4;CS D5 DS DT E5 ES J6 JT KT;GMC;Canyon;I;;;
+1GT;4;D5 DS E5 ES J6 JT KT;GMC;Canyon;I;;;
 1GT;4;H5 H6;GMC;Canyon;I;;2013;
+1GT;4;CS DT;GMC;Canyon;I;2004;;
 1GT;4;G5 G6 GS;GMC;Canyon;II;;;
 1GT;4;P6;GMC;Canyon;II;;2021;
 1GT;4;H5 H6;GMC;Canyon;II;2014;;
@@ -1247,6 +1289,7 @@ KLA;4;U;Daewoo;Tacuma;U100;;;1
 1GT;4;40B 40D;GMC;Hummer EV;I;;;
 1GK;4;CS CT;GMC;Jimmy;II;;;
 1GK;4;DT;GMC;Jimmy;II;;2001;
+1GK;4;DM EL;GMC;Safari;II;;;
 1GD;4;07 37 67 9G FG GG HG JG S7 S8 UH;GMC;Savana;I;;;
 1GJ;4;GG HG;GMC;Savana;I;;;
 1GK;4;FG FH HG S7;GMC;Savana;I;;;
@@ -1374,6 +1417,10 @@ KLA;4;U;Daewoo;Tacuma;U100;;;1
 1GT;4;10;GMC;Sierra;T1XX;2025;;
 2GT;4;R1 V2;GMC;Sierra;T1XX;2019;;
 3GT;4;N8 N9 NU P8 P9 PH PU U8 U9 UU;GMC;Sierra;T1XX;;;
+1GT;4;CS DT;GMC;Sonoma;II;;2003;
+1GT;4;CT;GMC;Sonoma;II;;;
+1GK;4;FK;GMC;Suburban;GMT400;;1999;
+3GK;4;EC FK GK;GMC;Suburban;GMT400;;1999;
 2CT;4;A1 AL FL SL;GMC;Terrain;I;;;
 2GJ;4;AK AL;GMC;Terrain;I;;;
 2GK;4;A1 AL F1 FK FL GL;GMC;Terrain;I;;;
@@ -1383,11 +1430,11 @@ KLA;4;U;Daewoo;Tacuma;U100;;;1
 1GK;4;EK;GMC;Yukon;GMT400;;1999;
 3GK;4;EK;GMC;Yukon;GMT400;;;
 1GK;4;E3;GMC;Yukon;GMT800;;;
-1GK;4;FK;GMC;Yukon;GMT800;;2006;
 1GK;4;GK;GMC;Yukon;GMT800;;2005;
 1GK;4;EC;GMC;Yukon;GMT800;1999;2006;
-1GK;4;EK;GMC;Yukon;GMT800;2000;2006;
-3GK;4;EC FK GC GK;GMC;Yukon;GMT800;;;
+1GK;4;EK FK;GMC;Yukon;GMT800;2000;2006;
+3GK;4;GC;GMC;Yukon;GMT800;;;
+3GK;4;EC FK GK;GMC;Yukon;GMT800;2000;;
 1GK;4;51;GMC;Yukon;GMT900;;2012;
 1GK;4;52 FC MC UC UK UV W2 ZK;GMC;Yukon;GMT900;;;
 1GK;4;F2;GMC;Yukon;GMT900;;2013;
@@ -1399,14 +1446,31 @@ KLA;4;U;Daewoo;Tacuma;U100;;;1
 1GK;4;F2;GMC;Yukon;K2XX;2014;;
 1GK;4;S1 S2;GMC;Yukon;K2XX;2015;2020;
 1GK;4;S1 S2;GMC;Yukon;T1XX;2021;;
+1GH;4;F;Holden;Acadia;I;;;1
+KL3;4;B?5;Holden;Astra;BL;;;1
+KL3;4;S T;Holden;Barina;;;;1
+KL3;4;M;Holden;Barina Spark;MJ;;;1
+KL3;4;C D;Holden;Captiva;CG;;;1
+MMM;4;T;Holden;Colorado;;;;1
+MMU;4;1;Holden;Colorado;RG;;;1
 6G1;4;E;Holden;Commodore;VE;;;1
 6G1;4;F;Holden;Commodore;VF;;;1
 6G1;4;P;Holden;Cruze;;;;1
+KL3;4;J;Holden;Cruze;;;;1
+KL3;4;L;Holden;Epica;I;;;1
+3G0;4;A;Holden;Equinox;I;;;1
+KL3;4;G;Holden;Malibu;I;;;1
+KL3;4;D;Holden;Spark;MP;;;1
+6G1;4;M;Holden;Statesman;WM;;;1
+KL3;4;B?7;Holden;Trax;TJ;;;1
+KL3;4;N;Holden;Viva;I;;;1
 5GR;4;GN;Hummer;H2;I;;;
 5GN;4;EN;Hummer;H3;I;;;
 5GT;4;DN EN MN;Hummer;H3;I;;;
+1G3;4;NL;Oldsmobile;Achieva;I;;1998;
 1G1;4;NL;Oldsmobile;Alero;I;;;1
-1G3;4;NF NK NL UL;Oldsmobile;Alero;I;;;
+1G3;4;NF NK UL;Oldsmobile;Alero;I;;;
+1G3;4;NL;Oldsmobile;Alero;I;1999;;
 1G3;4;GR;Oldsmobile;Aurora;I;;1999;
 1G3;4;GS;Oldsmobile;Aurora;II;;;
 1G3;4;GR;Oldsmobile;Aurora;II;2000;;
@@ -1415,7 +1479,9 @@ KLA;4;U;Daewoo;Tacuma;U100;;;1
 1GH;4;DT;Oldsmobile;Bravada;III;2002;;
 1G3;4;AJ;Oldsmobile;Cutlass Ciera;I;;;
 1G3;4;WH;Oldsmobile;Cutlass Supreme;V;;1997;
-1G3;4;HN HY;Oldsmobile;Eighty-Eight;VIII;;;
+1G3;4;HN;Oldsmobile;Eighty-Eight;VIII;;;
+1G3;4;HY;Oldsmobile;Eighty-Eight;VIII;;1995;
+1G3;4;HY;Oldsmobile;Eighty-Eight;VIII;1996;;
 1G3;4;WS WX;Oldsmobile;Intrigue;I;;;
 1G3;4;WH;Oldsmobile;Intrigue;I;1998;;
 1GH;4;DU;Oldsmobile;Silhouette;II;;1996;
@@ -1430,6 +1496,8 @@ KLA;4;U;Daewoo;Tacuma;U100;;;1
 1G2;4;HZ;Pontiac;Bonneville;IX;1999;;
 1G2;4;HX;Pontiac;Bonneville;IX;2000;;
 2G2;4;FS FV;Pontiac;Firebird;IV;;;
+KL2;4;TD;Pontiac;G3;I;;;
+1G2;4;AJ AL AN AS AT;Pontiac;G5;I;;;
 1G2;4;2A 2F 7F 7G 7H XF Z0 Z6 Z8 Z9 ZA ZF ZG ZH ZJ ZK ZL ZM ZT;Pontiac;G6;I;;;
 6G2;4;EC EP ER;Pontiac;G8;I;;;
 6G2;4;VX;Pontiac;GTO;V;;;
@@ -1440,10 +1508,15 @@ KLA;4;U;Daewoo;Tacuma;U100;;;1
 1G2;4;W5 WK WP WR;Pontiac;Grand Prix;VI;;;
 1G2;4;WJ;Pontiac;Grand Prix;VI;1997;;
 2G2;4;WC WP WR WS;Pontiac;Grand Prix;VII;;;
+1GM;4;DV;Pontiac;Montana;I;;;
+1GM;4;DU;Pontiac;Montana;I;1997;;
+1GM;4;DX;Pontiac;Montana;I;1999;;
 1G2;4;M8 MB MC MF MG MN MT;Pontiac;Solstice;I;;;
 1G2;4;JB JD;Pontiac;Sunfire;I;;;
 3G2;4;JB;Pontiac;Sunfire;I;;;
-1GM;4;DU DX;Pontiac;Trans Sport;II;;;
+2CK;4;DL;Pontiac;Torrent;I;;;
+1GM;4;DU;Pontiac;Trans Sport;II;;1996;
+1GM;4;DX;Pontiac;Trans Sport;II;;1998;
 5Y2;4;5M S1;Pontiac;Vibe;I;;;
 5Y2;4;SL;Pontiac;Vibe;I;;2008;
 5Y2;4;SM;Pontiac;Vibe;I;;2007;
@@ -1458,6 +1531,7 @@ W08;4;AR AT;Saturn;Astra;I;;;
 1G8;4;A1 A2 A3 AB AF AG AJ AK AL AM AN AV AW AY AZ;Saturn;Ion;I;;;
 1G8;4;JC JD JL JR JS JT JU JW;Saturn;L-Series;I;;;
 5GZ;4;5V ER ET EV LR LV VE WE;Saturn;Outlook;I;;;
+5GZ;4;DV;Saturn;Relay;I;;;
 1G8;4;ZE ZF ZG ZH ZJ ZK ZN ZP ZY;Saturn;S-Series;I;;;
 1G8;4;ZR ZS;Saturn;S-Series;I;;2004;
 1G8;4;MB MC MF MG MH MJ MN MP MT MV;Saturn;Sky;I;;;
@@ -1944,21 +2018,26 @@ SAL;4;W;Land Rover;Range Rover Sport;L494;;;
 SAL;4;Y;Land Rover;Range Rover Velar;L560;;;
 # MG, Rover, Maxus
 LSJ;4;WN506;MG;Cyberster;I;;;
+LSJ;4;A24[UW]9??S;MG;GS;I;;;1
 LSJ;4;A2439;MG;HS;I;;;
 LSJ;4;A24[UW]9??N;MG;HS;I;;;1
 LSJ;4;W9439;MG;HS;II;;;
 LSJ;4;W94U9;MG;HS;II;;;1
+LSJ;4;WR409;MG;IM6;I;;;1
 LSJ;4;Z14[EU]9;MG;MG3;I;;;1
 LSJ;4;WP439;MG;MG3;II;;;
 LSJ;4;WP4U9;MG;MG3;II;;;1
 LSJ;4;WH409;MG;MG4;I;;;
 LSJ;4;EB409;MG;MG4 EV Urban;I;;;1
 LSJ;4;E2409;MG;MG5;I;;;
+LSJ;4;W2[46]G9;MG;MG6;I;;;1
 SAR;4;RD[LMW]???2 RD[LMW]???[1AWXY];MG;MGF;I;;;
 LSJ;4;E2409;MG;Marvel R;I;;;
+LSJ;4;WC4W9;MG;QS;I;;;1
 LSJ;4;WS409;MG;S5;I;;;
 LSJ;4;WX409;MG;S6;I;;;
 SAR;4;RD[LMW]???2 RD[LMW]???[345];MG;TF;I;;;
+LSF;4;JM11C;MG;U9;I;;;1
 SAR;4;RF[LX]???[12345];MG;ZR;I;;;
 SAR;4;RTL???[12345];MG;ZS;I;;;
 LSJ;4;W7409;MG;ZS;II;;;
@@ -1966,14 +2045,23 @@ LSJ;4;W74[CU]9;MG;ZS;II;;;1
 LSJ;4;WS439;MG;ZS;III;;;
 LSJ;4;WS4U9;MG;ZS;III;;;1
 SAR;4;RJW RJ[LX] RX[GX];MG;ZT;I;;;
+LSF;4;A431[BCJ];Maxus;D90;I;;;1
+LSH;4;14J7C??V;Maxus;Deliver 7;I;;;1
 LSF;4;AL11[AB];Maxus;Deliver 9;I;;;1
 LSH;4;14J7C??A;Maxus;Deliver 9;I;;;1
+LSF;4;AL110?[JKL];Maxus;EV80;I;;;1
+LSH;4;14J4C?[JKL]A;Maxus;EV80;I;;;1
 LSK;4;G48C1;Maxus;Mifa 9;I;;;1
 LSF;4;AM11C AM11[AB];Maxus;T60;I;;;1
+LSF;4;AM120;Maxus;T90 EV;I;;;1
+LSF;4;AL11C AM11C;Maxus;Terron 9;I;;;1
+LSH;4;14JTC;Maxus;V80;I;;;1
 LSF;4;AM110;Maxus;eDeliver 3;I;;;1
 LSH;4;14C4C;Maxus;eDeliver 3;I;;;1
 LSF;4;AL110?[MNPRST];Maxus;eDeliver 9;I;;;1
 LSH;4;14J4C?[MNPRST]A;Maxus;eDeliver 9;I;;;
+LSK;4;G47C1;Maxus;eUniq 5;I;;;1
+LSK;4;G47C1;Maxus;eUniq 6;I;;;1
 SAR;4;RF[MWYZ]???[AWX];Rover;200;III;;;
 SAR;4;RF[MWYZ]???[12345Y];Rover;25;I;;;
 SAR;4;RT[CLSZ]???[AWX];Rover;400;II;;;
@@ -2184,6 +2272,7 @@ MMT;6;CK;Mitsubishi;Colt;CJ0;;;
 VF1;4;RJA;Mitsubishi;Colt;VII;;;
 JMA JMF JMY;6;Z2;Mitsubishi;Colt;Z30;;;
 XMC XNC;6;Z3;Mitsubishi;Colt;Z30;;;
+6MM;5;P37 P47 P57 P67 P87;Mitsubishi;Diamante;II;;;
 4A3;5;K34 K44;Mitsubishi;Eclipse;D30;;2002;
 4A3;5;K54 L54 X35 X55;Mitsubishi;Eclipse;D30;;;
 4A3;5;C34 C44 C54 C74 C84 E35 E45 E55 E75 E85;Mitsubishi;Eclipse;D50;;;
@@ -2195,6 +2284,7 @@ JA4;5;S3A T3A T5A;Mitsubishi;Eclipse Cross;GK;2016;;
 JMB JMF;6;GK GL;Mitsubishi;Eclipse Cross;GK;;;
 VF1;4;RCB;Mitsubishi;Eclipse Cross;II;;;
 4A4;5;M21 M2A M31 M3A M41 N21 N2A N31 N3A N41;Mitsubishi;Endeavor;I;;;
+JMF;6;L0;Mitsubishi;Express;I;;;
 4A3;5;B26 B2F B36 B3F B46 B56 B76;Mitsubishi;Galant;DJ;;;
 4A3;5;A36 A46 A56 J46 J56;Mitsubishi;Galant;EA0;;;
 JMA;6;EA EC;Mitsubishi;Galant;EA0;;;
@@ -2206,6 +2296,9 @@ MMA MMB;6;KA KB;Mitsubishi;L200;KB;;;
 MMC MMT;6;KB;Mitsubishi;L200;KB;;;
 MMA;6;KK KL;Mitsubishi;L200;KL;;;
 MMC;6;KL;Mitsubishi;L200;KL;;;
+MMA;6;LB LC;Mitsubishi;L200;LC;;;
+JMA;6;P0 P1 P2;Mitsubishi;L300;P0;;;
+JMF;6;P0;Mitsubishi;L300;P0;;;
 JA3;5;D29 D69 J26 J36 J66 J86 JH6;Mitsubishi;Lancer;CS;;;
 JMB JMF;6;CS;Mitsubishi;Lancer;CS;;;
 JA3;5;U16 U1F U26 U2F U86 U8F UH6 V16 V2F V66 V6F X2H X8H Y6H;Mitsubishi;Lancer;CY;;;
@@ -2243,6 +2336,9 @@ JMA;6;V9;Mitsubishi;Pajero;V80;;;
 JMB JMF JMY;6;V8 V9;Mitsubishi;Pajero;V80;;;
 JMF;6;H7;Mitsubishi;Pajero Pinin;H60;;;
 JMP;6;H6 H7;Mitsubishi;Pajero Pinin;H60;;;
+MMA;6;KH;Mitsubishi;Pajero Sport;II;;;
+MMA;6;KS;Mitsubishi;Pajero Sport;III;;;
+1Z7;5;C22 C28 C32 C38 T28 T32 T38;Mitsubishi;Raider;I;;;
 ML3;5;A3H A48 A4H A5H AUH AWH F3F F4F FUF FVF;Mitsubishi;Space Star;A00;;;
 MMA MMC;6;A0;Mitsubishi;Space Star;A00;;;
 XMC XMD;6;DG;Mitsubishi;Space Star;DG0;;;
@@ -2652,6 +2748,7 @@ YS3;4;C;Saab;9000;I;;;
 4S4;4;WM;Subaru;Ascent;WM;;;1
 JF1;4;ZC;Subaru;BRZ;ZC6;;;
 JF1;4;ZD;Subaru;BRZ;ZD8;;;
+4S4;4;BT;Subaru;Baja;I;2003;2006;1
 4S4 JF2;4;GU;Subaru;Crosstrek;GU;;;1
 JF1;4;GU7;Subaru;Crosstrek;GU;;;1
 JF1;4;GUE;Subaru;Crosstrek;GU;;;
@@ -2706,6 +2803,7 @@ JF2;4;BR;Subaru;Outback;BR;;;1
 4S4 JF1 JF2;4;BS;Subaru;Outback;BS;;;1
 4S4;4;BT;Subaru;Outback;BT;2019;;1
 JF1 JF2;4;BT;Subaru;Outback;BT;;;1
+JF2;4;BU;Subaru;Outback;BU;;;
 JF1;4;CX;Subaru;SVX;CXW;;;
 JF2;4;CX;Subaru;SVX;CXW;;;1
 JF1;4;AABAA;Subaru;Solterra;I;;;
@@ -2722,6 +2820,7 @@ JF2;4;GP;Subaru;XV;GP;;;1
 JF1;4;GTE GT[37];Subaru;XV;GT;;;
 JF2;4;GT;Subaru;XV;GT;;;1
 # Suzuki
+MHY;4;GD;Suzuki;APV;I;;;1
 JST;4;GB;Suzuki;Across;AXAP54;;;1
 MA3;4;GF;Suzuki;Alto;GF;;;
 JSA;4;EH;Suzuki;Alto;HA11;;;1
@@ -2731,7 +2830,12 @@ JSA;4;ECA ECB OSS;Suzuki;Alto;SS80;;;1
 JS2;4;GB;Suzuki;Baleno;EG;;;
 JSA;4;EG;Suzuki;Baleno;EG;;;
 MA3 MBH;4;EW;Suzuki;Baleno;EW;;;1
+JSA;4;FD;Suzuki;Carry;FD;;;1
 MMS;4;LF;Suzuki;Celerio;LF;;;1
+5Z6;4;1D;Suzuki;Equator;I;;;
+5Z6;4;2D AD BD;Suzuki;Equator;I;;;1
+KL5;4;JD5 JD8 JJ5 JJ8;Suzuki;Forenza;I;;;
+MBH;4;KW;Suzuki;Fronx;I;;;1
 JS3;4;TD TE;Suzuki;Grand Vitara;FT;;2004;
 JS3;4;TX TY;Suzuki;Grand Vitara;FT;;;
 JSA;4;FT HT;Suzuki;Grand Vitara;FT;;;
@@ -2749,16 +2853,17 @@ JSA;4;FR;Suzuki;Kizashi;RE;;;1
 JS2;4;RA RB RC;Suzuki;Liana;ER;;;
 JS2;4;RD;Suzuki;Liana;ER;;;1
 JSA;4;ER;Suzuki;Liana;ER;;;
-TSM;4;JYAD JYBD;Suzuki;S-Cross;JY2;;;
-TSM;4;JYBH YB;Suzuki;S-Cross;JY2;;;1
+KL5;4;JD6 JJ6;Suzuki;Reno;I;;;
+TSM;4;JYAA JYBH YB;Suzuki;S-Cross;JY2;;;1
+TSM;4;JYAD JYBA JYBD;Suzuki;S-Cross;JY2;;;
 JSA;4;0SJ;Suzuki;SJ;SJ410;;;
 JSA;4;OSJ;Suzuki;SJ;SJ410;;;1
 VSE;4;0SJ;Suzuki;SJ;SJ410;;;1
 JS2;4;YA YB YC;Suzuki;SX4;EY;;;
 JSA;4;GY;Suzuki;SX4;EY;;;
 TSM;4;EY;Suzuki;SX4;EY;;;1
-TSM;4;JYA2 JYB2;Suzuki;SX4 S-Cross;JY;;;
-TSM;4;JYB0 JYB8;Suzuki;SX4 S-Cross;JY;;;1
+TSM;4;JYA2 JYB2 JYBA;Suzuki;SX4 S-Cross;JY;;;
+TSM;4;JYAA JYB0 JYB8;Suzuki;SX4 S-Cross;JY;;;1
 TSM;4;EX;Suzuki;Splash;EX;;;
 TSM;4;Z9 ZB;Suzuki;Swace;ZWE211;;;1
 JS2;4;AC;Suzuki;Swift;AA;;;1
@@ -2772,6 +2877,7 @@ TSM;4;NZ;Suzuki;Swift;FZ;;;
 JSA;4;EZ;Suzuki;Swift;RS;;;
 TSM;4;MZ;Suzuki;Swift;RS;;;
 JSA;4;0A OA;Suzuki;Swift;SA;;;1
+KL5;4;VJ VM;Suzuki;Verona;I;;;
 2S3;4;TA;Suzuki;Vitara;ET;;;1
 JSA;4;ET;Suzuki;Vitara;ET;;;
 VSE;4;ET;Suzuki;Vitara;ET;;;1
@@ -2780,11 +2886,13 @@ TSM;4;YE;Suzuki;Vitara;LY;;;1
 JSA;4;ECT EM;Suzuki;Wagon R+;MM;;;1
 TSM;4;MM;Suzuki;Wagon R+;MM;;;1
 JSA;4;EL;Suzuki;X-90;LB;;;1
+2S3;4;DA DB;Suzuki;XL7;II;;;
 MBH;4;PA;Suzuki;e Vitara;I;;;1
 MBH;4;PB;Suzuki;e Vitara;I;;;
 # Toyota, Lexus, Scion
 JTH;4;K?5BH;Lexus;CT;A10;;;n
 JTH;6;5BH;Lexus;CT;A10;;;y
+JT8;6;12G;Lexus;ES;;;;y
 JTH;6;BA1 BD1;Lexus;ES;VIII;;;n
 JT8;6;22G 28G;Lexus;ES;XV20;;;y
 JTH;6;30G;Lexus;ES;XV30;;;
@@ -2802,6 +2910,7 @@ JTH;6;96S;Lexus;GS;S190;;;
 JTJ;6;20X;Lexus;GX;J120;;;y
 JTJ;6;7BX 7FX;Lexus;GX;J150;;;y
 JTJ;6;CDX;Lexus;GX;J250;;;y
+JTH;6;1BA;Lexus;HS;I;;;y
 JTD;6;182 192;Lexus;IS;XE10;;;n1
 JTH;6;182 192;Lexus;IS;XE10;;;y
 JTH;6;252;Lexus;IS;XE20;;;n
@@ -2871,11 +2980,13 @@ JT3;6;84R 86R 87R;Toyota;4Runner;N180;;;y
 JTE;6;14R 17R;Toyota;4Runner;N210;;;y
 JTE;6;5JR;Toyota;4Runner;N280;;;y
 JTE;6;5AR 5BR;Toyota;4Runner;N500;;;y
+6T1;6;KK4;Toyota;Aurion;XV40;;;n1
 JTN;4;K?56E;Toyota;Auris;E150;;;n
 NMT;6;56E;Toyota;Auris;E150;;;n1
 SB1;6;56E;Toyota;Auris;E150;;;n
 JTN;4;K?3JE;Toyota;Auris;E180;;;n1
 SB1;6;3JE;Toyota;Auris;E180;;;n1
+4T1;6;12B 18B 1EB;Toyota;Avalon;;;;y
 4T1;6;28B;Toyota;Avalon;XX20;;;y
 6T1;6;XH1;Toyota;Avalon;XX20;;;n1
 4T1;6;36B 3DB;Toyota;Avalon;XX30;;;y
@@ -2883,6 +2994,8 @@ SB1;6;3JE;Toyota;Auris;E180;;;n1
 SB1;6;ABN BBN CBN DBN SBN ZBN;Toyota;Avensis;T220;;;n1
 SB1;6;56L;Toyota;Avensis;T250;;;n
 SB1;6;76L;Toyota;Avensis;T270;;;n
+JTE;6;22B;Toyota;Avensis Verso;M20;;;n
+JTE;6;23B;Toyota;Avensis Verso;M20;;;n1
 JTD;6;10C 18C;Toyota;Aygo;AB10;;;n1
 JTD;6;NEC;Toyota;Aygo;AB40;;;n1
 JTD;6;NAC NBC;Toyota;Aygo X;AB70;;;n1
@@ -2910,6 +3023,8 @@ JTN;6;1HK;Toyota;Camry;XV70;;;y
 JTN;6;3HK;Toyota;Camry;XV70;;;n
 4T1;6;ACK ADK;Toyota;Camry;XV80;;;y
 JTN;6;ACK;Toyota;Camry;XV80;;;n
+2T1;6;22P 28P;Toyota;Camry Solara;;;;y
+4T1;6;30P 38P;Toyota;Camry Solara;;;;y
 SB1;6;ABK CBK SBK;Toyota;Carina;E;;;n1
 JT1;6;ATL STL;Toyota;Celica;T200;;;n1
 JT5;6;02T;Toyota;Celica;T200;;;y
@@ -2927,7 +3042,7 @@ SB1;6;AEB EEB ZEB;Toyota;Corolla;E110;;;n1
 1NX;6;30E 32E 38E;Toyota;Corolla;E120;;;y
 2T1;4;B?30E B?32E B?38E;Toyota;Corolla;E120;;;y
 AHT;6;ZEC;Toyota;Corolla;E120;;;n1
-JTD;4;B?28E;Toyota;Corolla;E120;;;n1
+JTD;4;B?28E E?28E;Toyota;Corolla;E120;;;n1
 JTD;4;K?28E;Toyota;Corolla;E120;;;n
 JTD;6;20E 22E;Toyota;Corolla;E120;;;n1
 JTD;6;32E 38E;Toyota;Corolla;E120;;;y
@@ -2956,6 +3071,7 @@ JTN;6;ABB;Toyota;Corolla;E210;;;n
 NMT;6;3BE;Toyota;Corolla;E210;;;n1
 SB1;6;3AE 3BE 3CE;Toyota;Corolla;E210;;;n1
 7MU;6;AAG ABG;Toyota;Corolla Cross;I;;;y
+JTD;4;E?28E;Toyota;Corolla Verso;AR10;;;n1
 NMT;6;16R;Toyota;Corolla Verso;AR10;;;n
 JTD;6;AAF;Toyota;Crown;XVI;;;y
 JTD;6;AAJ;Toyota;Crown Signia;I;;;y
@@ -2967,8 +3083,10 @@ JF1;6;BB1 BC1 BE1 BF1;Toyota;GR86;ZN8;;;y
 JF1;6;6K7 6K8 6L7 6L8;Toyota;GT86;ZN6;;;1
 JF1;6;AE1;Toyota;GT86;ZN6;;;y
 5TD;6;AA5 AB5;Toyota;Grand Highlander;I;;;y
+JT7;6;LHA LHB LHC LHG LHH LHJ UHA UHB UHC UK2;Toyota;Hiace;H100;;;n1
 JTF;6;02P 22P;Toyota;Hiace;H200;;;n1
 JTF;6;3AP 3AW 3CP 3CW 8AP 8CP AAP AAW ACP ACW BAP;Toyota;Hiace;H300;;;n1
+JT1;6;JK1 JK2 LK1 LK2;Toyota;Hiace;XH10;;;n1
 JTE;6;21A;Toyota;Highlander;XU20;;;
 5TD;6;3EH;Toyota;Highlander;XU40;;;y
 JTE;6;3EH 43A 44A;Toyota;Highlander;XU40;;;y
@@ -2976,6 +3094,7 @@ JTE;6;41A 42A;Toyota;Highlander;XU40;;;
 5TD;6;RFH ZFH;Toyota;Highlander;XU50;;;y
 5TD;6;3CH;Toyota;Highlander;XU70;;;n1
 5TD;6;RAH RBH RCH;Toyota;Highlander;XU70;;;y
+JT7;6;LNB;Toyota;Hilux;;;;n1
 AHT;6;22G 29G;Toyota;Hilux;AN10;;;n
 MR0;6;12G 19G 22G 29G;Toyota;Hilux;AN10;;;n1
 MR0;6;3CB 3CC 3CD 3DB 3DC 3DD;Toyota;Hilux;AN120;;;n1
@@ -2983,7 +3102,7 @@ MR0;6;AAR BAU BAV BEV BHV BJV;Toyota;Hilux;IX;;;n1
 JT7;6;GNG LNE LNF LNG LNH UNE UNF UNG UNH;Toyota;Hilux;N140;;;n1
 JTF;6;426 496 526 626 696 726;Toyota;Hilux;N140;;;n1
 MR0;6;LNG UNE;Toyota;Hilux;N140;;;n1
-JT7;6;RN9;Toyota;Hilux;N80;;;n1
+JT7;6;LND RN9;Toyota;Hilux;N80;;;n1
 JT1;6;TJA;Toyota;Land Cruiser;J100;;;n
 JT3;6;05J;Toyota;Land Cruiser;J100;;;y
 JT7;6;PJA UJA;Toyota;Land Cruiser;J100;;;n1
@@ -3019,6 +3138,7 @@ JT1;6;SM1;Toyota;Picnic;XM10;;;n
 JT1 JT7;6;AC1;Toyota;Previa;XR10;;;n1
 JTE;6;32M;Toyota;Previa;XR30;;;n
 JTE;6;34M;Toyota;Previa;XR30;;;n1
+JTE;6;52M 54M;Toyota;Previa;XR50;;;n1
 JT2;6;12U 18U;Toyota;Prius;XW10;;;y
 JTD;6;20U 22U;Toyota;Prius;XW20;;;
 JTD;6;29U;Toyota;Prius;XW20;;;y
@@ -3029,6 +3149,8 @@ JTD;6;3FP 3FU;Toyota;Prius;XW50;;;n
 JTD;6;MFP MFU RFP RFU;Toyota;Prius;XW50;;;y
 JTD;6;AAU ABU ACU;Toyota;Prius;XW60;;;y
 JTD;6;CCU;Toyota;Prius;XW60;;;n1
+JTD;6;3B3;Toyota;Prius c;NHP10;;;n1
+JTD;6;TB3;Toyota;Prius c;NHP10;;;y
 JTD;6;3EU;Toyota;Prius+;ZVW40;;;
 YAR;6;AHZ RHH;Toyota;Proace;I;;;1
 YAR;4;E?ZKU E?ZKX V?ZKU V?ZKX;Toyota;Proace;II;;;1
@@ -3059,6 +3181,7 @@ JT1 JT7;6;EP9;Toyota;Starlet;P90;;;n1
 WZ1;6;020 060 420;Toyota;Supra;A90;;;n1
 WZ1;6;0C0 0G0 2C0 4C0;Toyota;Supra;A90;;;y
 YBC;6;210 410;Toyota;Supra;A90;;;1
+JT4;6;11D 12D 14D 22D 24D;Toyota;T100;I;;;y
 4TA;6;42N 52N 62N 72N 74N 92N;Toyota;Tacoma;N140;;;y
 5TE;6;42N 52N 62N 72N;Toyota;Tacoma;N140;;2004;y
 5TE;6;92N;Toyota;Tacoma;N140;;;y
@@ -3081,6 +3204,7 @@ JTK;6;164;Toyota;Urban Cruiser;XP110;;;n1
 JTE;6;AAH;Toyota;Venza;II;;;y
 NMT;6;26R;Toyota;Verso;AR20;;;n1
 JTD;6;3C3;Toyota;Verso-S;I;;;n1
+JTD;6;123;Toyota;Yaris;;;;y
 JTD;6;123;Toyota;Yaris;XP10;;;n
 JTD;6;133 183 223 233 283;Toyota;Yaris;XP10;;;n1
 VNK;6;123 183;Toyota;Yaris;XP10;;;n1

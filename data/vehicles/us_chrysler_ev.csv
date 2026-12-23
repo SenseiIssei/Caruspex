@@ -100,3 +100,22 @@ Lucid,Air,I,2021,0,sedan,E,,,,,,,,
 Lucid,Gravity,I,2024,0,suv,E,,,,,,,,
 Fisker,Karma,I,2011,2012,sedan,X,,,dashleft,,,,,
 Fisker,Ocean,I,2022,2024,suv,E,,,,,,,,
+# Found with the VIN tables (data/vin/models.csv): sold there, but missing here so far.
+#@ market=na
+Chrysler,Aspen,I,2007,2009,suv,PH,,,,,,,,,NHTSA complaints model years 2007 to 2009
+Chrysler,Cirrus,I,1995,2000,sedan,P,,,,,,,,,NHTSA complaints model years 1996 to 2000
+Chrysler,LHS,I,1994,1997,sedan,P,,,,,,,,,NHTSA complaints model years 1996 to 2001
+Chrysler,LHS,II,1999,2001,sedan,P,,,,,,,,,NHTSA complaints model years 1996 to 2001
+Dodge,Stratus,II,2001,2006,sedan,P,,,,,,,,,NHTSA complaints model years 2001 to 2006
+Dodge,Avenger,I,1995,2000,coupe,P,,,,,,,,,NHTSA complaints model years 1998 to 1999
+Dodge,Intrepid,I,1993,1997,sedan,P,,,,,,,,,NHTSA complaints model years 1996 to 1997
+Dodge,Ram Van,III,1994,2003,van,P,,,,Ram Wagon,,,,,NHTSA complaints model years 1996 to 2003
+Dodge,Sprinter,T1N,2003,2006,van,D,,,,Mercedes Sprinter|Freightliner Sprinter,,,kline,,NHTSA complaints model years 2003 to 2006
+Dodge,Sprinter,NCV3,2007,2009,van,PD,,,,Mercedes Sprinter|Freightliner Sprinter,,,can,,NHTSA complaints model years 2007 to 2009
+Jeep,Wagoneer S,I,2024,0,suv,E,,,,,,,,,NHTSA complaints model years 2024 to 2025
+Ram,ProMaster City,I,2015,2022,van,P,,,,Fiat Doblò,,,,,NHTSA complaints model years 2015 to 2022
+Ram,Cargo Van,I,2012,2015,van,P,,,,C/V,,,,,NHTSA complaints model years 2012 to 2015
+# Found with the VIN tables (data/vin/models.csv): sold there, but missing here so far.
+#@ market=eu
+Chrysler,Stratus,I,1995,2000,sedan,PD,,,,,,,,,Traficom 2026 first registrations 1996 to 2000
+Chrysler,Neon,I,1995,1999,sedan,P,,,,,,,,,NZTA MVR 2026-03 model years 1996 to 1998

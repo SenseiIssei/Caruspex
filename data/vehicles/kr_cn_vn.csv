@@ -301,3 +301,12 @@ Kia,Tasman,TK,2025,0,pickup,PD,,,,,,,,,OBDb Kia-Tasman
 Kia,Borrego,I,2008,2011,suv,P,,,,Mohave,,,,
 Kia,K900,I,2014,2018,sedan,P,,,,K9|Quoris,,,,
 GAC,Aion V,II,2024,0,suv,E,,,,Aion,,,,,OBDb GAC-Aion-V
+# Found with the VIN tables (data/vin/models.csv): sold there, but missing here so far.
+#@ market=
+Maxus,Deliver 7,I,2024,0,van,D,,,,,,,,,NZTA MVR 2026-03 model years 2024 to 2026
+Maxus,EV80,I,2017,2020,van,E,,,,LDV EV80,,,,,NZTA MVR 2026-03 model years 2018 to 2020
+Maxus,V80,I,2011,2022,van,D,,,,LDV V80,,,,,NZTA MVR 2026-03 model years 2013 to 2022
+Maxus,D90,I,2017,0,suv,PD,,,,LDV D90,,,,,NZTA MVR 2026-03 model years 2017 to 2026
+Maxus,Terron 9,I,2025,0,pickup,D,,,,,,,,,NZTA MVR 2026-03 model years 2025 to 2026
+Maxus,eUniq 5,I,2020,2023,mpv,E,,,,Euniq 5,,,,,Traficom 2026 first registrations 2020 to 2023
+Maxus,eUniq 6,I,2020,2023,suv,E,,,,Euniq 6,,,,,Traficom 2026 first registrations 2020 to 2023
