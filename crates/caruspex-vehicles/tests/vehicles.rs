@@ -133,6 +133,23 @@ fn european_model_years_keep_the_alternative() {
     assert_eq!(no_year.model_year, 0);
 }
 
+// That a letter at position 7 means 2010 or later holds for light vehicles only.
+#[test]
+fn heavy_trucks_do_not_follow_the_position_7_rule() {
+    let _g = lock();
+    for (start, year) in [("2FUJA6CKX7L", 2007), ("2FZHAZASXXA", 1999)] {
+        let v = decode_vin(&with_check_digit(&format!("{start}123456")), 2026);
+        assert_eq!(
+            (v.model_year, v.model_year_certain),
+            (year, true),
+            "{start}"
+        );
+    }
+    // The old Mercedes from South Africa name their series as those from
+    // Germany do.
+    assert_eq!(decode_vin("ADB1240226F123456", 2026).model_code, "124");
+}
+
 #[test]
 fn wmi_lookups_cover_old_and_new_makers() {
     let _g = lock();
@@ -925,6 +942,13 @@ fn maker_codes_from_the_rest_of_the_world() {
         ("NLN", "Karsan|Peugeot"),
         // Scooters: no car of the brand is offered.
         ("VGA", "Peugeot Motocycles"),
+        ("2FU", "Freightliner"),
+        ("2FZ", "Sterling"),
+        ("5KJ", "Western Star"),
+        ("3BH", "Freightliner|Western Star"),
+        ("WD1", "Dodge|Freightliner"),
+        ("WEB", "Mercedes-Benz"),
+        ("LB1", "Mercedes-Benz"),
     ] {
         let v = decode_vin(wmi, 2026);
         assert_eq!(v.brand_candidates.join("|"), brands, "{wmi}");
