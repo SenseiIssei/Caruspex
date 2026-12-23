@@ -90,8 +90,15 @@ export default function TripPage() {
   // The car the trip belongs to; kept over the disconnect that ends it.
   if (vin) log.vin = vin;
 
-  useBackendEvent("connected", () => {
+  useBackendEvent("connected", ({ again }) => {
     log.vin = "";
+    if (!again) void log.drop();
+  });
+  // Whether the link was lost, and what the trip did then; read by the
+  // effect below, which comes after it.
+  const lostWhile = useRef<{ running: boolean } | null>(null);
+  useBackendEvent("closed", ({ lost }) => {
+    lostWhile.current = lost ? { running: label === "pause" } : null;
   });
   useBackendEvent("supported_pids", ({ pids }) => {
     supported.current = new Set(pids);
@@ -120,29 +127,51 @@ export default function TripPage() {
 
   // A trip worth keeping has ended (reset or disconnect): into the garage.
   const handOverTrip = async (goesOn: boolean) => {
-    if (await log.finish(goesOn)) toast(t("caruspex::MainWindow", "Fahrt in der Garage gespeichert."), "success");
+    saved(await log.finish(goesOn));
+  };
+  const saved = (stored: boolean) => {
+    if (stored) toast(t("caruspex::MainWindow", "Fahrt in der Garage gespeichert."), "success");
   };
 
-  // setConnected: a disconnect ends the trip and stops the computer.
+  // setConnected: a disconnect ends the trip and stops the computer. A lost
+  // connection may come back by itself, then the trip goes on (below).
   useEffect(() => {
     if (!connected && wasConnected.current) {
-      void handOverTrip(false);
+      const lost = lostWhile.current;
+      if (lost) void log.breakOff(lost.running).then(saved);
+      else void handOverTrip(false);
       setLocked(false);
       setLabel("start");
     }
     wasConnected.current = connected;
   }, [connected]);
 
+  // The VIN after a break: the same car drives on, without a hand on the
+  // screen.
+  useEffect(() => {
+    if (!vin) return;
+    void log.takeUp(vin).then(async (before) => {
+      if (!before) return;
+      setLocked(true);
+      if (before === "running") await run();
+      else setLabel("continue");
+    });
+  }, [vin]);
+
   useInterval(() => void refresh(), running ? 500 : null);
+
+  const run = async () => {
+    const pids = TRIP_PIDS.filter((pid) => supported.current.size === 0 || supported.current.has(pid));
+    await call("trip_start");
+    await startLive("trip", pids);
+    setLabel("pause");
+    setLocked(true);
+  };
 
   const toggle = async () => {
     if (!running) {
-      log.begin();
-      const pids = TRIP_PIDS.filter((pid) => supported.current.size === 0 || supported.current.has(pid));
-      await call("trip_start");
-      await startLive("trip", pids);
-      setLabel("pause");
-      setLocked(true);
+      await log.begin();
+      await run();
     } else {
       await stopLive("trip");
       await pause();
@@ -162,7 +191,9 @@ export default function TripPage() {
     setupRef.current = next;
     setSetup(next);
     saveSetup(next);
-    if (!liveRunning("trip")) void rebuildComputer();
+    // Not under a trip that is paused or waits for the car: its kilometres
+    // would be gone. The new price counts from the next one.
+    if (!liveRunning("trip") && !log.open) void rebuildComputer();
   };
 
   const s = summary;
