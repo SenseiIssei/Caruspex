@@ -6750,7 +6750,7 @@ pub static FAMILIES: &[Family] = &[
     Family { key: "PSA", label: Text::new("PSA/Stellantis (Peugeot, Citroën, DS)", "PSA/Stellantis (Peugeot, Citroën, DS)"), brands: "peugeot|citroen|ds|dsautomobiles|stellantis", records: &[], variants: &[], scopes: &[] },
     Family { key: "FIAT", label: Text::new("Fiat/Alfa Romeo/Lancia", "Fiat/Alfa Romeo/Lancia"), brands: "fiat|alfaromeo|alfa|lancia|abarth", records: FAMILY_FIAT, variants: FAMILY_FIAT_VARIANTS, scopes: &[] },
     Family { key: "CHRYSLER", label: Text::new("Chrysler/Dodge/Jeep/Ram", "Chrysler/Dodge/Jeep/Ram"), brands: "chrysler|dodge|jeep|ram|srt", records: FAMILY_CHRYSLER, variants: FAMILY_CHRYSLER_VARIANTS, scopes: &[] },
-    Family { key: "VOLVO", label: Text::new("Volvo", "Volvo"), brands: "volvo", records: FAMILY_VOLVO, variants: &[], scopes: &[] },
+    Family { key: "VOLVO", label: Text::new("Volvo/Polestar", "Volvo/Polestar"), brands: "volvo|polestar", records: FAMILY_VOLVO, variants: &[], scopes: &[] },
     Family { key: "SUBARU", label: Text::new("Subaru", "Subaru"), brands: "subaru", records: FAMILY_SUBARU, variants: &[], scopes: &[] },
     Family { key: "MITSUBISHI", label: Text::new("Mitsubishi", "Mitsubishi"), brands: "mitsubishi", records: FAMILY_MITSUBISHI, variants: FAMILY_MITSUBISHI_VARIANTS, scopes: FAMILY_MITSUBISHI_SCOPES },
     Family { key: "PORSCHE", label: Text::new("Porsche", "Porsche"), brands: "porsche", records: FAMILY_PORSCHE, variants: FAMILY_PORSCHE_VARIANTS, scopes: &[] },
