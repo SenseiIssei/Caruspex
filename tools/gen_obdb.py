@@ -1871,7 +1871,8 @@ def command_key(cmd: dict) -> tuple:
 #
 # The Acura ZDX has one recorded car, an electric one of 2024; its values are
 # those of the battery. generations.yaml lists only the petrol car of 2010.
-FIRST_YEAR = {"VauxhallOpel-Corsa-e": 2020, "VauxhallOpel-Mokka": 2020, "Acura-ZDX": 2024}
+FIRST_YEAR = {"VauxhallOpel-Corsa-e": 2020, "VauxhallOpel-Mokka": 2020, "Acura-ZDX": 2024,
+              "Toyota-GR-Supra": 2019}
 
 # The OBD-II socket is required in the USA from model year 1996 on. OBDb lists
 # all generations of a model, the Fiat 500 from 1957 on.

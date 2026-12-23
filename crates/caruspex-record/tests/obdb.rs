@@ -229,6 +229,8 @@ fn packs_cover_only_years_that_can_be_true() {
     assert_eq!(first("Ford-Mustang-Mach-E"), 2021);
     assert_eq!(first("Ford-F-150-Lightning"), 2022);
     assert_eq!(first("Acura-ZDX"), 2024);
+    // A Supra of 1998 is no GR Supra with the electronics of BMW.
+    assert_eq!(first("Toyota-GR-Supra"), 2019);
 }
 
 #[test]
