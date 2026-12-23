@@ -16,6 +16,7 @@ import { TripLog } from "../lib/tripLog";
 import { addTrip } from "../state/garage";
 import { liveRunning, startLive, stopLive, useLiveRun } from "../state/liveRun";
 import { useSession } from "../state/session";
+import { LifetimeCard } from "./LifetimeCard";
 import "./TripPage.css";
 
 const tr = translator("caruspex::TripPage");
@@ -293,6 +294,8 @@ export default function TripPage() {
           note={s && s.idleLitresPerHour > 0 ? tr("%1 l/h im Stand", num(s.idleLitresPerHour, 2)) : undefined}
         />
       </div>
+
+      <LifetimeCard />
     </Page>
   );
 }

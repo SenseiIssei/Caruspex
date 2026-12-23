@@ -20,6 +20,7 @@ mod kkl;
 mod lifetime;
 mod live;
 mod log;
+mod pids;
 mod read;
 mod uds;
 
@@ -32,6 +33,7 @@ pub use kkl::{kkl, kkl_check, tp20};
 pub use lifetime::lifetime;
 pub use live::{clear, live};
 pub use log::{LogPids, log, parse_log_pids};
+pub use pids::pids;
 pub use read::{freeze, read, vin};
 pub(crate) use uds::say_alarm_notice;
 pub use uds::{parse_uds_ids, uds};

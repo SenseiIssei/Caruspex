@@ -42,6 +42,10 @@ Caruspex zeigt, was es gefunden hat, ein Klick verbindet. Es liest; Fehler lösc
 **Mitmachen:** Code, Übersetzungen und Testberichte sind willkommen, siehe [CONTRIBUTING.md](CONTRIBUTING.md) (auf Englisch, mit einem kurzen deutschen Teil).
 <!-- /contrib -->
 
+<!-- ask -->
+**Frage oder Problem?** Schreib eine Mail an [dev@senseiissei.dev](mailto:dev@senseiissei.dev) oder melde dich auf [GitHub](https://github.com/SenseiIssei/Caruspex/issues/new/choose), beides geht. Auf GitHub kann jeder mitlesen. Schick keine Fahrgestellnummer und keine anderen privaten Daten mit, wenn du das nicht möchtest.
+<!-- /ask -->
+
 Der Name kommt vom Haruspex, dem antiken Deuter, der aus den Innereien las. Hier eben aus denen des Autos.
 
 ## Was es kann
@@ -291,6 +295,7 @@ Das Konsolenwerkzeug spricht Englisch. Verbunden wird mit `--demo` (das eingebau
 | `uds` | UDS über CAN: Kennung und Fehlerspeicher jedes Steuergeräts (`--ids A,B,...` für eigene Adressen) |
 | `custom` | Hersteller- und eigene Werte aus einem eingebauten Paket (`--pack NAME`) oder einer Torque-CSV (`--csv DATEI`), einmal |
 | `log` | Live-Werte als CSV, Zeile für Zeile in eine Datei oder an die Standardausgabe (`--pids 0C,0D`, `--every MS`, `--seconds N`), mit gleich wenig Speicher nach einer Minute wie nach einem Tag |
+| `pids` | Die Live-Werte, die das Auto anbietet (Modus 01), als CSV oder mit `--json` als JSON. In der CSV steht keine FIN |
 | `live`, `info`, `clear`, `ecus`, `ports`, `kklcheck` | Live-Werte, VIN und erster Freeze Frame, Löschen, alles je Steuergerät, serielle Ports, Selbsttest des KKL-Kabels |
 | `enet`, `interfaces` | Sucht BMW, Mini und DoIP-Autos im Netzwerk; listet die CAN-Schnittstellen dieses Rechners (J2534-Treiber, SocketCAN) |
 | `version`, `help` | Version des Programms, die vollständige Liste der Befehle und Optionen |

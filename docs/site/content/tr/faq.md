@@ -41,3 +41,7 @@ Hayır. Yalnızca güncelleme kontrolü GitHub'a en yeni sürümü sorar, o da a
 Aracınızdan bir test raporu gönderin, bir kayıt paylaşın, hataları bildirin ya da bir çeviriyi iyileştirin: rehber [TRANSLATING.md](https://github.com/SenseiIssei/Caruspex/blob/main/translations/TRANSLATING.md) dosyasıdır ve ayarlardaki **Çeviriyi iyileştir** düğmesi onu açar.
 
 Kod da memnuniyetle karşılanır: [CONTRIBUTING.md](https://github.com/SenseiIssei/Caruspex/blob/main/CONTRIBUTING.md), Caruspex'in nasıl derleneceğini ve bir pull request için nelerin gerektiğini (İngilizce) anlatır.
+
+## Bir soru veya sorun mu var? {#contact}
+
+[dev@senseiissei.dev](mailto:dev@senseiissei.dev) adresine e-posta yazın ya da [GitHub](https://github.com/SenseiIssei/Caruspex/issues/new/choose) üzerinden yazın, ikisi de olur. GitHub'da yazılanları herkes okuyabilir. Paylaşmak istemiyorsanız şasi numarasını ve diğer özel verileri yazmayın.

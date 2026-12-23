@@ -172,6 +172,12 @@ jobs:
           path: ${{ runner.temp }}/ios-archive.tgz
           retention-days: 7
 
+  # As in build.yml: no upload while a known vulnerability is open. Linux.
+  audit:
+    name: Audit
+    if: startsWith(github.ref, 'refs/tags/v')
+    uses: ./.github/workflows/audit.yml
+
   # Only for version tags in this repository: signs the app from the job above
   # and sends it to TestFlight. Checks nothing out and builds nothing, so only
   # Apple's own tools run next to the key. Without the key it does nothing.
@@ -179,7 +185,7 @@ jobs:
   ios-testflight:
     name: iOS TestFlight
     if: startsWith(github.ref, 'refs/tags/v') && !github.event.repository.fork
-    needs: ios
+    needs: [ios, audit]
     # Xcode 26, as above.
     runs-on: macos-26
     timeout-minutes: 30

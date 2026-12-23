@@ -41,3 +41,7 @@ No. Only the update check asks GitHub for the newest version, and only after you
 Send a test report from your car, share a recording, report bugs, or improve a translation: the guide is [TRANSLATING.md](https://github.com/SenseiIssei/Caruspex/blob/main/translations/TRANSLATING.md), and the button **Improve translation** in the settings opens it.
 
 Code is welcome too: [CONTRIBUTING.md](https://github.com/SenseiIssei/Caruspex/blob/main/CONTRIBUTING.md) explains how to build Caruspex and what a pull request needs.
+
+## A question or a problem? {#contact}
+
+Write a mail to [dev@senseiissei.dev](mailto:dev@senseiissei.dev) or post on [GitHub](https://github.com/SenseiIssei/Caruspex/issues/new/choose), both are fine. On GitHub everyone can read it. Leave out the VIN and other private data if you do not want to share them.

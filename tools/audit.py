@@ -1,12 +1,17 @@
 """Known vulnerabilities in the dependencies (the Audit workflow).
 
-    py -I tools/audit.py                  RustSec for Cargo.lock and npm for app/
+    py -I tools/audit.py                  RustSec, npm and OSV
     py -I tools/audit.py --rust-json F --npm-json F   read saved reports instead
+    py -I tools/audit.py --osv-only       only the Python and Android packages
 
 Runs `cargo audit --json` (RustSec advisory database, every crate of
 Cargo.lock) and `npm audit --omit=dev --package-lock-only --json` (only the
-packages that end up in the interface) and fails when either reports a
-vulnerability that is not accepted in tools/audit_exceptions.toml.
+packages that end up in the interface). The Python packages of every
+requirements file and the libraries and plugins named in the Gradle files are
+looked up at osv.dev, which knows PyPI and Maven. What those libraries pull in
+themselves is not looked up: Gradle keeps no lock file here. The run fails
+when one of the three reports a vulnerability that is not accepted in
+tools/audit_exceptions.toml.
 
 RustSec warnings (unmaintained, unsound, yanked) are printed but do not fail
 the run: they need a decision, not an emergency. Once the decision is made
@@ -30,11 +35,14 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 import tomllib
+import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EXCEPTIONS = os.path.join(ROOT, "tools", "audit_exceptions.toml")
 GITHUB = os.environ.get("GITHUB_ACTIONS") == "true"
+OSV = "https://api.osv.dev/v1/"
 
 
 def note(kind: str, text: str) -> None:
@@ -122,16 +130,78 @@ def npm_findings(report: dict) -> list[dict]:
     return findings
 
 
+def osv_packages() -> list[tuple[str, str, str, str]]:
+    """(ecosystem, name, version, file) of every pinned Python and Gradle package."""
+    listed = subprocess.run(["git", "ls-files", "*requirements*.txt", "*.gradle", "*.gradle.kts"], cwd=ROOT,
+                            capture_output=True, text=True, encoding="utf-8", check=True).stdout.splitlines()
+    packages = []
+    for path in listed:
+        text = open(os.path.join(ROOT, path), encoding="utf-8").read()
+        if path.endswith(".txt"):
+            found = [("PyPI", name, version) for name, version in
+                     re.findall(r"^([A-Za-z0-9._-]+)==([^\s;\\]+)", text, re.M)]
+        else:
+            found = [("Maven", name, version) for name, version in
+                     re.findall(r"""^[^/\n]*["']([\w.-]+:[\w.-]+):([\w.-]+)["']""", text, re.M)]
+        packages += [(*package, path) for package in found]
+    return packages
+
+
+def osv_request(path: str, body: dict | None = None) -> dict:
+    data = json.dumps(body).encode() if body is not None else None
+    for wait in (5, 20, None):
+        try:
+            request = urllib.request.Request(OSV + path, data, {"Content-Type": "application/json"})
+            with urllib.request.urlopen(request, timeout=30) as answer:
+                return json.load(answer)
+        except (OSError, json.JSONDecodeError) as error:
+            if wait is None:
+                raise SystemExit(f"osv.dev gave no answer: {error}")
+            time.sleep(wait)
+    raise AssertionError
+
+
+def osv_findings(packages: list[tuple[str, str, str, str]]) -> list[dict]:
+    if not packages:
+        return []
+    queries = [{"package": {"ecosystem": e, "name": n}, "version": v} for e, n, v, _ in packages]
+    results = osv_request("querybatch", {"queries": queries}).get("results", [])
+    if len(results) != len(packages):
+        raise SystemExit("osv.dev answered for a different number of packages")
+    findings, seen = [], set()
+    for (_, name, version, path), result in zip(packages, results):
+        for entry in result.get("vulns", []):
+            advisory = osv_request(f"vulns/{entry['id']}")
+            ids = {advisory["id"], *advisory.get("aliases", [])}
+            # PyPI's own database repeats the entries of GitHub's.
+            if any((i, name) in seen for i in ids):
+                continue
+            seen |= {(i, name) for i in ids}
+            findings.append({
+                "ids": ids,
+                "package": name,
+                "text": f"{advisory['id']} in {name} {version} ({path}): {advisory.get('summary', 'no summary')}"
+                        f" https://osv.dev/vulnerability/{advisory['id']}",
+            })
+    return findings
+
+
 def main() -> int:
     arguments = sys.argv[1:]
     today = datetime.date.today()
     exceptions, problems = load_exceptions(today)
 
-    if "--rust-json" in arguments:
+    osv_only = "--osv-only" in arguments
+    packages = osv_packages()
+    if osv_only:
+        rust = npm = {"vulnerabilities": {}}
+    elif "--rust-json" in arguments:
         rust = json.load(open(arguments[arguments.index("--rust-json") + 1], encoding="utf-8"))
     else:
         rust = run_json(["cargo", "audit", "--json"], ROOT)
-    if "--npm-json" in arguments:
+    if osv_only:
+        pass
+    elif "--npm-json" in arguments:
         npm = json.load(open(arguments[arguments.index("--npm-json") + 1], encoding="utf-8"))
     else:
         npm = run_json(["npm", "audit", "--omit=dev", "--package-lock-only", "--json"], os.path.join(ROOT, "app"))
@@ -141,6 +211,7 @@ def main() -> int:
 
     found, warnings = rust_findings(rust)
     found += npm_findings(npm)
+    found += osv_findings(packages)
     used: set[int] = set()
     failing = []
     for finding in found:
@@ -159,13 +230,14 @@ def main() -> int:
             used.add(match)
             print(f"accepted until {exceptions[match]['expires']}: RustSec {warning['text']}")
     for i, entry in enumerate(exceptions):
-        if i not in used:
+        if i not in used and not osv_only:
             note("notice", f"exception {entry['id']} ({entry['package']}) matches nothing any more, remove it")
 
     db = rust.get("database", {})
     print(f"RustSec database {db.get('last-commit', '?')[:12]} ({db.get('advisory-count', '?')} advisories), "
           f"{rust.get('lockfile', {}).get('dependency-count', '?')} crates; "
-          f"npm production packages: {npm.get('metadata', {}).get('dependencies', {}).get('prod', '?')}")
+          f"npm production packages: {npm.get('metadata', {}).get('dependencies', {}).get('prod', '?')}; "
+          f"Python and Gradle packages: {len(packages)}")
     for text in problems + failing:
         note("error", text)
     if failing:
