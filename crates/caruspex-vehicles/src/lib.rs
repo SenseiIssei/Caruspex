@@ -5,6 +5,7 @@
 pub mod anatomy;
 pub mod catalog;
 pub mod engines;
+mod frames;
 pub mod moto;
 pub mod truck;
 #[rustfmt::skip]

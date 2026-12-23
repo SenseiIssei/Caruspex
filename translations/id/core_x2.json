@@ -140,5 +140,7 @@
  "c3600": "Jalur pemutus tegangan tinggi ke EME, elektronik pengisian, dan baterai tambahan",
  "c3601": "Jalur pemutus tegangan tinggi ke REME dan manajemen baterai",
  "c3602": "kesalahan saat mematikan, dilaporkan saat menyalakan",
- "c3603": "Kontrol transmisi (alamat PSA)"
+ "c3603": "Kontrol transmisi (alamat PSA)",
+ "c3604": "Nomor rangka mobil yang dibuat untuk Jepang. Bagian sebelum tanda hubung menunjukkan model: %1. Tahun model tidak tercantum di dalamnya.",
+ "c3605": "Katalog belum memiliki model untuk nomor rangka ini."
 }

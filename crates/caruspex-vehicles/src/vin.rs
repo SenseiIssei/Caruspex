@@ -15,6 +15,7 @@
 //! Texts in `VinInfo` (country, region, problems, notes) come out in the
 //! language that is active at decode time (see `caruspex_i18n`).
 
+use crate::frames;
 use caruspex_i18n::{Text, l};
 
 /// How a maker uses position 10.
@@ -63,8 +64,11 @@ pub struct WmiEntry {
 
 #[derive(Clone, Debug, Default)]
 pub struct VinInfo {
-    /// 17 characters, none of them forbidden.
+    /// 17 characters, none of them forbidden; or a known frame number.
     pub valid: bool,
+    /// The frame number of a car built for Japan (NHP10-1234567), no VIN.
+    /// `model_code` is the part before the dash.
+    pub frame: bool,
     /// Normalised: upper case, no spaces or dashes.
     pub vin: String,
     /// Positions 1-3.
@@ -1051,6 +1055,44 @@ static BRAND_BY_POSITION_4: &[(&str, &str, &str)] = &[
     ("ZFB", "Ram", "E"),
 ];
 
+/// A frame number whose code the table has.
+fn decode_frame(code: String, serial: String) -> VinInfo {
+    let series = frames::series(&code);
+    let mut brands: Vec<String> = Vec::new();
+    for brand in series.iter().flat_map(|s| s.brand.split('|')) {
+        if !brands.iter().any(|b| b == brand) {
+            brands.push(brand.to_string());
+        }
+    }
+    let names: Vec<String> = series.iter().map(frames::Series::name).collect();
+    VinInfo {
+        valid: true,
+        frame: true,
+        vin: format!("{code}-{serial}"),
+        manufacturer: brands.join(" / "),
+        brand: if brands.len() == 1 {
+            brands[0].clone()
+        } else {
+            String::new()
+        },
+        brand_candidates: brands,
+        country: vin_country("JA"),
+        region: vin_region("JA"),
+        notes: vec![
+            l(
+                "Rahmennummer eines Autos für Japan. Der Teil vor dem Strich nennt das Modell: %1. \
+                 Ein Baujahr steht nicht darin.",
+                "Frame number of a car built for Japan. The part before the dash names the model: %1. \
+                 It holds no model year.",
+            )
+            .replace("%1", &names.join(", ")),
+        ],
+        model_code: code,
+        serial,
+        ..VinInfo::default()
+    }
+}
+
 /// Decodes a VIN. `current_year` limits the model year guess (a car cannot be
 /// newer than next year's model); 0 takes the system clock.
 pub fn decode_vin(input: &str, current_year: i32) -> VinInfo {
@@ -1081,6 +1123,11 @@ pub fn decode_vin(input: &str, current_year: i32) -> VinInfo {
     let v = info.vin.clone();
     let vb = v.as_bytes();
 
+    if v.len() != 17
+        && let Some((code, serial)) = frames::split(input)
+    {
+        return decode_frame(code, serial);
+    }
     if v.is_empty() {
         info.problems
             .push(l("Keine Fahrgestellnummer angegeben.", "No VIN given.").to_string());

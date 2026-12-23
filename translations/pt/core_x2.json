@@ -140,5 +140,7 @@
  "c3600": "Linha de desligamento de alta tensão para EME, eletrônica de carga e bateria auxiliar",
  "c3601": "Linha de desligamento de alta tensão para REME e gerenciamento da bateria",
  "c3602": "erro ao desligar, informado ao ligar",
- "c3603": "Controle da transmissão (endereço PSA)"
+ "c3603": "Controle da transmissão (endereço PSA)",
+ "c3604": "Número de chassi de um carro fabricado para o Japão. A parte antes do hífen indica o modelo: %1. Não contém o ano do modelo.",
+ "c3605": "O catálogo ainda não tem o modelo deste número de chassi."
 }

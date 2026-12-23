@@ -140,5 +140,7 @@
  "c3600": "Hoogspanningsuitschakelleiding naar EME, laadelektronica en extra accu",
  "c3601": "Hoogspanningsuitschakelleiding naar REME en accubeheer",
  "c3602": "fout bij het uitschakelen, gemeld bij het opstarten",
- "c3603": "Transmissieregeling (PSA-adres)"
+ "c3603": "Transmissieregeling (PSA-adres)",
+ "c3604": "Framenummer van een auto die voor Japan is gebouwd. Het deel vóór het streepje noemt het model: %1. Er staat geen modeljaar in.",
+ "c3605": "De catalogus heeft het model bij dit framenummer nog niet."
 }
