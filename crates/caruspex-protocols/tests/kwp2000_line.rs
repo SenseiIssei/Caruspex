@@ -53,6 +53,8 @@ struct Wire {
     handshake: bool,
     /// Breaks the n-th byte that is read from now on.
     break_byte: Option<usize>,
+    /// And then the n-th byte after that one.
+    break_next: Option<usize>,
 }
 
 impl Wire {
@@ -64,6 +66,7 @@ impl Wire {
             last_write_us: 0,
             handshake: false,
             break_byte: None,
+            break_next: None,
         }
     }
 
@@ -129,7 +132,7 @@ impl ByteStream for Wire {
         sleep_ms(at.saturating_sub(now).div_ceil(1000));
         match &mut self.break_byte {
             Some(0) => {
-                self.break_byte = None;
+                self.break_byte = self.break_next.take();
                 byte ^= 0x10;
             }
             Some(left) => *left -= 1,
@@ -208,6 +211,26 @@ fn faults_in_two_messages_are_all_read() {
         .collect();
     assert_eq!(codes, [0x4066, 0x0231, 0x011D]);
     assert_eq!(line.read_group(1).expect("group").len(), 4);
+}
+
+#[test]
+fn a_fault_list_with_a_damaged_second_message_is_not_the_whole_one() {
+    let _lang = german();
+    let _clock = VirtualClock::start();
+    let sid = service::READ_DTC_BY_STATUS;
+    let mut unit = mk60();
+    unit.more_messages
+        .push((sid, vec![sid + 0x40, 1, 0x01, 0x1D, 0x60]));
+    let mut line = connected(Wire::new(unit, 25));
+    // Eight echoes, twelve bytes of the first message, then the second one.
+    line.stream_mut().break_byte = Some(25);
+    assert_eq!(line.read_faults().expect("asked again").len(), 3);
+    line.stream_mut().break_byte = Some(25);
+    line.stream_mut().break_next = Some(3 + 25);
+    let error = line.read_faults().expect_err("damaged twice");
+    assert!(error.contains("16486, 00561"), "{error}");
+    // The line is in order again.
+    assert_eq!(line.read_faults().expect("whole").len(), 3);
 }
 
 #[test]

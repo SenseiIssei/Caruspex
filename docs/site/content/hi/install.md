@@ -15,7 +15,7 @@ USB एडैप्टरों को उनकी USB चिप के लि�
 
 ## macOS 13 और नया (Apple Silicon)
 
-`Caruspex-<version>-macos.dmg` डाउनलोड करें, उसे खोलें और Caruspex को Applications में खींचें। क्योंकि ऐप अभी नोटराइज़ नहीं हुआ है, पहली बार इसे राइट क्लिक और "Open" से खोलें।
+`Caruspex-<version>-macos.dmg` डाउनलोड करें, उसे खोलें और Caruspex को Applications में खींचें। ऐप अभी नोटराइज़ नहीं हुआ है, इसलिए macOS पहली बार इसे खोलने से मना करता है। तब System Settings, Privacy & Security खोलें और नीचे "Open Anyway" पर क्लिक करें। यह केवल एक बार ज़रूरी है।
 
 ## Linux (x86_64)
 
@@ -29,6 +29,14 @@ USB एडैप्टरों को उनकी USB चिप के लि�
 ```
 sudo usermod -aG dialout $USER
 ```
+
+## Android 7 और नया
+
+`Caruspex-<version>-android-arm64.apk`: 64-बिट ARM प्रोसेसर वाले फ़ोन और टैबलेट के लिए, यानी लगभग सभी के लिए। फ़ाइल खोलें और ब्राउज़र को एक बार अनजान ऐप इंस्टॉल करने की अनुमति दें। Android इसलिए पूछता है क्योंकि ऐप Play Store से नहीं आता।
+
+## iPhone और iPad
+
+iPhone ऐप TestFlight से जाँचा जा रहा है और अभी App Store में नहीं है।
 
 ## सिर्फ़ कमांड-लाइन टूल
 

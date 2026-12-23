@@ -3,6 +3,7 @@
 // While something is read the arc turns into a spinner and the halo turns
 // slowly; at rest nothing moves.
 import { useEffect, useId, useRef, useState } from "react";
+import { Value } from "./ui";
 import { healthColor, lighter, toCss, useThemeVersion } from "../lib/theme";
 
 export function ScoreRing({
@@ -131,7 +132,7 @@ export function ScoreRing({
       </svg>
       <div className="score-text">
         <div className="score-number" style={{ fontSize: Math.max(30, size * 0.22), backgroundImage: `linear-gradient(180deg, var(--number-top), ${known ? toneLight : "var(--text-muted)"})` }}>
-          {known ? Math.round(shown) : "--"}
+          {known ? Math.round(shown) : <Value />}
         </div>
         <div className="score-caption" style={{ fontSize: Math.max(13, size * 0.058) }}>
           {caption}

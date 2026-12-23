@@ -17,4 +17,5 @@ export const knowledgeHandlers: PartialHandlers = {
   default_live_pids: () => DEFAULT_LIVE_PIDS,
   pid_packs: () => [],
   obdb_packs: () => [],
+  packs_for_car: () => [],
 };

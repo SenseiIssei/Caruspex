@@ -4,6 +4,8 @@ Caruspex, otomobiller ve motosikletler için ücretsiz bir arıza teşhis progra
 
 ![Canlı göstergelerle genel bakış](screenshot-overview.png)
 
+{{start}}
+
 ## Neler yapar
 
 - Arıza kodlarını okur ve siler, bunları sade bir dille açıklar ve yola devam edip edemeyeceğinizi söyler.

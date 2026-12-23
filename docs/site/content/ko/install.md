@@ -15,7 +15,7 @@ USB 어댑터에는 USB 칩용 드라이버가 필요해요. Windows 10과 11은
 
 ## macOS 13 이상 (Apple Silicon)
 
-`Caruspex-<version>-macos.dmg`를 내려받아 열고, Caruspex를 응용 프로그램으로 끌어다 놓으세요. 앱이 아직 공증을 받지 않았기 때문에, 처음에는 오른쪽 클릭 후 "열기"로 여세요.
+`Caruspex-<version>-macos.dmg`를 내려받아 열고, Caruspex를 응용 프로그램으로 끌어다 놓으세요. 앱이 아직 공증을 받지 않아 macOS가 첫 실행을 거부합니다. 그러면 시스템 설정의 개인정보 보호 및 보안을 열고 아래쪽에서 "그래도 열기"를 누르세요. 한 번만 하면 됩니다.
 
 ## Linux (x86_64)
 
@@ -29,6 +29,14 @@ USB 어댑터에는 USB 칩용 드라이버가 필요해요. Windows 10과 11은
 ```
 sudo usermod -aG dialout $USER
 ```
+
+## Android 7 이상
+
+`Caruspex-<version>-android-arm64.apk`: 64비트 ARM 프로세서를 쓰는 휴대폰과 태블릿용이며, 거의 모든 기기가 해당합니다. 파일을 열고 브라우저가 알 수 없는 앱을 설치하도록 한 번 허용하세요. Play 스토어에서 받은 앱이 아니어서 Android가 묻습니다.
+
+## iPhone 및 iPad
+
+iPhone 앱은 TestFlight로 시험 중이며 아직 App Store에는 없습니다.
 
 ## 명령줄 도구만 쓰기
 

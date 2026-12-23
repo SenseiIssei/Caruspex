@@ -4,16 +4,6 @@
 [English](README.md) · [Deutsch](README.de.md) · [Español](README.es.md) · [Français](README.fr.md) · [Português](README.pt.md) · [Italiano](README.it.md) · [Nederlands](README.nl.md) · [Polski](README.pl.md) · [Čeština](README.cs.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · [Türkçe](README.tr.md) · [العربية](README.ar.md) · [中文](README.zh.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [हिन्दी](README.hi.md) · **Bahasa Indonesia**
 <!-- /languages -->
 
-<!-- docs -->
-**Dokumentasi:** [pemasangan, langkah pertama, setiap adaptor dan antarmuka, privasi, pertanyaan umum](https://senseiissei.github.io/Caruspex/id/index.html), dalam ke-18 bahasa.
-
-**Tanpa memasang:** [Caruspex Web](https://senseiissei.github.io/Caruspex/web/index.html?lang=id) membaca dan menghapus kode kerusakan di Chrome atau Edge (prototipe), dan [basis data kode kerusakan](https://senseiissei.github.io/Caruspex/id/dtc/index.html) menjelaskan lebih dari 3.400 kode umum, masing-masing di halamannya sendiri.
-<!-- /docs -->
-
-<!-- contrib -->
-**Berkontribusi:** kode, terjemahan, dan laporan uji sangat diterima, lihat [CONTRIBUTING.md](CONTRIBUTING.md) (dalam bahasa Inggris).
-<!-- /contrib -->
-
 [![Build](https://github.com/SenseiIssei/Caruspex/actions/workflows/build.yml/badge.svg)](https://github.com/SenseiIssei/Caruspex/actions/workflows/build.yml)
 ![Rust](https://img.shields.io/badge/Rust-2024-orange)
 ![Tauri 2](https://img.shields.io/badge/Tauri-2-24c8db)
@@ -24,6 +14,42 @@ Diagnostik kendaraan sumber terbuka untuk Windows, Linux, dan macOS, ditulis den
 Satu kabel atau dongle, satu aplikasi: membaca dan menghapus kode kesalahan, melihat data sensor langsung,
 memeriksa kesiapan uji emisi, dan berkomunikasi dengan unit kontrol VW/Audi pada tingkat byte lewat kabel K-Line.
 
+![Ikhtisar dengan pengukur langsung](docs/screenshot-overview.png)
+
+<!-- start -->
+## Mulai dalam tiga langkah
+
+**1. Adaptor untuk soket diagnostik**
+
+| Mobil Anda | Yang cocok |
+|---|---|
+| Hampir semua mobil: bensin sejak 2001, diesel sejak 2004, di AS sejak 1996 | [Adaptor ELM327](https://senseiissei.github.io/Caruspex/id/elm327-bluetooth.html) lewat USB, Bluetooth, atau Wi-Fi, atau [OBDLink](https://senseiissei.github.io/Caruspex/id/obdlink-stn.html) |
+| VW, Audi, Seat, dan Skoda dari sekitar 1990 sampai 2004 | [Kabel KKL](https://senseiissei.github.io/Caruspex/id/kkl.html) (VAG 409.1), sebaiknya dengan chip FTDI: menjangkau semua unit kontrol |
+| BMW dan Mini mulai seri F | Adaptor ELM327 atau [kabel ENET](https://senseiissei.github.io/Caruspex/id/enet.html) |
+
+Belum punya adaptor? Mobil demo bawaan menunjukkan semuanya tanpa adaptor. Semua kabel lain ada di [adaptor dan antarmuka](https://senseiissei.github.io/Caruspex/id/interfaces.html).
+
+**2. Unduh, gratis dan tanpa akun**
+
+[Windows](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-windows-x64-setup.exe) · [macOS (Apple Silicon)](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) · [Linux AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) · [Debian, Ubuntu](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) · [Android](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) · [semua berkas](https://github.com/SenseiIssei/Caruspex/releases/latest)
+
+Paket belum ditandatangani, jadi sistem bertanya sekali. Windows: "Info selengkapnya", lalu "Tetap jalankan". macOS: setelah percobaan pertama, Pengaturan Sistem, Privasi & Keamanan, "Tetap Buka". Android: buka berkas dan izinkan peramban sekali untuk memasang aplikasi tidak dikenal. Android bertanya karena aplikasi ini tidak berasal dari Play Store.
+
+**3. Pasang, nyalakan kontak, "Cari adaptor"**
+
+Caruspex menampilkan yang ditemukan, satu klik menghubungkan. Aplikasi ini membaca; menghapus kode kesalahan atau menggerakkan komponen hanya setelah bertanya kepada Anda. Aplikasi iPhone sedang diuji lewat TestFlight dan belum ada di App Store. Sejauh ini baru dicoba pada sedikit mobil sungguhan, jadi [laporan uji](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) membantu semua orang.
+<!-- /start -->
+
+<!-- docs -->
+**Dokumentasi:** [pemasangan, langkah pertama, setiap adaptor dan antarmuka, privasi, pertanyaan umum](https://senseiissei.github.io/Caruspex/id/index.html), dalam ke-18 bahasa.
+
+**Tanpa memasang:** [Caruspex Web](https://senseiissei.github.io/Caruspex/web/index.html?lang=id) membaca dan menghapus kode kerusakan di Chrome atau Edge (prototipe), dan [basis data kode kerusakan](https://senseiissei.github.io/Caruspex/id/dtc/index.html) menjelaskan lebih dari 3.400 kode umum, masing-masing di halamannya sendiri.
+<!-- /docs -->
+
+<!-- contrib -->
+**Berkontribusi:** kode, terjemahan, dan laporan uji sangat diterima, lihat [CONTRIBUTING.md](CONTRIBUTING.md) (dalam bahasa Inggris).
+<!-- /contrib -->
+
 Namanya berasal dari *haruspex*, peramal Romawi yang membaca pertanda dari isi perut hewan. Caruspex membaca isi perut mobil.
 
 Aplikasi ini berbicara dalam 18 bahasa, baik antarmuka maupun setiap teks kode kesalahan: Inggris, Jerman, Spanyol,
@@ -31,34 +57,6 @@ Prancis, Portugis, Italia, Belanda, Polandia, Ceko, Rusia, Ukraina, Turki, Arab 
 Jepang, Korea, Hindi, dan Indonesia. Aplikasi mengikuti bahasa sistem, bisa diganti di pengaturan, atau
 dipaksa untuk satu kali jalan dengan `--language fr` dan seterusnya. Cara terjemahan dibuat dan diperiksa ada di
 [translations/TRANSLATING.md](translations/TRANSLATING.md).
-
-![Ikhtisar dengan pengukur langsung](docs/screenshot-overview.png)
-
-## Keunggulan
-
-- **Dua tumpukan diagnostik lengkap**: OBD-II/EOBD standar lewat adaptor ELM327 apa pun, dan diagnostik pabrikan
-  VW/Audi (KWP1281 dan KWP2000) lewat kabel KKL K-Line mentah.
-- **Protokol dibuat dari nol**: KWP1281 mengonfirmasi setiap byte dengan komplemen satunya,
-  sesuatu yang tidak bisa dilakukan firmware ELM327. Caruspex menggerakkan K-Line sendiri, termasuk alamat
-  bangun 5 baud yang dikirim bit demi bit dengan mengalihkan sinyal break serial, dengan pewaktuan berbasis tenggat, sehingga
-  jitter penjadwalan sistem operasi tidak menumpuk sepanjang kesepuluh bit itu.
-- **Deteksi protokol otomatis**: setelah bangun, dua byte kunci dari ECU menunjukkan apakah ia berbicara
-  KWP1281 atau KWP2000 (ISO 14230); Caruspex beralih sesuai hasilnya.
-- **Workspace Rust modular**: satu crate untuk tiap bidang (tautan adaptor, protokol, jaringan dan CAN, kendaraan, data,
-  rekaman, analisis, mobil demo, alat baris perintah), dan aplikasi Tauri di atasnya. Inti tidak tahu apa-apa
-  tentang antarmuka, jadi aplikasi dan alat baris perintah berjalan dengan kode yang persis sama.
-- **Diuji tanpa mobil**: ECU simulasi (`crates/caruspex-protocols/tests/common/`) mereproduksi
-  jabat tangan byte demi byte, gateway palsu menggantikan ENET dan DoIP, driver J2534 palsu mencakup jalur PassThru,
-  dan simulator ELM327 berbasis Python memungkinkan aplikasi dijalankan dari ujung ke ujung.
-- **Satu set terjemahan**: inti dan antarmuka memakai berkas terjemahan yang sama di
-  `translations/<code>/`, dalam 18 bahasa. Inti mencari teksnya berdasarkan teks bahasa Inggris, antarmuka membangun
-  katalognya dari berkas yang sama.
-- **Mengenali setiap mobil**: pengurai VIN dengan 365 kode pabrikan dan katalog lebih dari 2.100
-  generasi model sejak 1980 memberi tahu mobil mana yang terhubung dan apa saja yang bisa dilakukan dengannya.
-- **Mobil demo bawaan**: ELM327 di dalam proses dengan mesin dan transmisi di CAN, sehingga semuanya bisa dicoba
-  tanpa perangkat keras.
-- **Data dihasilkan, bukan diketik tangan**: sekitar 9.700 kode kesalahan, banyak di antaranya dihitung dari keluarga kode yang teratur
-  (per silinder, per bank, per sensor oksigen) oleh `tools/gen_dtc.py`.
 
 ## Fitur
 
@@ -228,7 +226,7 @@ Antarmuka berhak milik seperti Delphi DS150E, Autocom, atau VAS 5054A tidak didu
 |---|---|---|
 | Membaca dan menghapus kesalahan mesin | ya | ya |
 | Data langsung, freeze frame, kesiapan | ya | ya |
-| ABS, airbag, panel instrumen, kenyamanan | **tidak** | ya |
+| ABS, airbag, panel instrumen, kenyamanan | lewat CAN, sejak sekitar 2008 | ya |
 | Blok pengukuran pabrikan | **tidak** | ya |
 | **Adaptasi throttle body** | **tidak** | ya |
 
@@ -247,6 +245,32 @@ Kanal adaptasi dan tes output saat ini diimplementasikan di jalur KWP1281; di KW
 aplikasi mengatakannya terus terang, bukan gagal diam-diam.
 
 VW, Audi, Seat, dan Skoda dari sekitar 2004 hingga 2012 memakai VW TP 2.0 lewat CAN. Aplikasi menjangkau semua unit kontrol di sana lewat antarmuka CAN mentah (J2534, SLCAN, SocketCAN, PCAN, Kvaser). Program baris perintah (`caruspex_cli tp20`) juga bisa melakukannya dengan adaptor ELM327 atau STN, hanya membaca. Sejauh ini hal itu diuji dengan unit kontrol tiruan, bukan pada mobil.
+
+## Keunggulan
+
+- **Dua tumpukan diagnostik lengkap**: OBD-II/EOBD standar lewat adaptor ELM327 apa pun, dan diagnostik pabrikan
+  VW/Audi (KWP1281 dan KWP2000) lewat kabel KKL K-Line mentah.
+- **Protokol dibuat dari nol**: KWP1281 mengonfirmasi setiap byte dengan komplemen satunya,
+  sesuatu yang tidak bisa dilakukan firmware ELM327. Caruspex menggerakkan K-Line sendiri, termasuk alamat
+  bangun 5 baud yang dikirim bit demi bit dengan mengalihkan sinyal break serial, dengan pewaktuan berbasis tenggat, sehingga
+  jitter penjadwalan sistem operasi tidak menumpuk sepanjang kesepuluh bit itu.
+- **Deteksi protokol otomatis**: setelah bangun, dua byte kunci dari ECU menunjukkan apakah ia berbicara
+  KWP1281 atau KWP2000 (ISO 14230); Caruspex beralih sesuai hasilnya.
+- **Workspace Rust modular**: satu crate untuk tiap bidang (tautan adaptor, protokol, jaringan dan CAN, kendaraan, data,
+  rekaman, analisis, mobil demo, alat baris perintah), dan aplikasi Tauri di atasnya. Inti tidak tahu apa-apa
+  tentang antarmuka, jadi aplikasi dan alat baris perintah berjalan dengan kode yang persis sama.
+- **Diuji tanpa mobil**: ECU simulasi (`crates/caruspex-protocols/tests/common/`) mereproduksi
+  jabat tangan byte demi byte, gateway palsu menggantikan ENET dan DoIP, driver J2534 palsu mencakup jalur PassThru,
+  dan simulator ELM327 berbasis Python memungkinkan aplikasi dijalankan dari ujung ke ujung.
+- **Satu set terjemahan**: inti dan antarmuka memakai berkas terjemahan yang sama di
+  `translations/<code>/`, dalam 18 bahasa. Inti mencari teksnya berdasarkan teks bahasa Inggris, antarmuka membangun
+  katalognya dari berkas yang sama.
+- **Mengenali setiap mobil**: pengurai VIN dengan 365 kode pabrikan dan katalog lebih dari 2.100
+  generasi model sejak 1980 memberi tahu mobil mana yang terhubung dan apa saja yang bisa dilakukan dengannya.
+- **Mobil demo bawaan**: ELM327 di dalam proses dengan mesin dan transmisi di CAN, sehingga semuanya bisa dicoba
+  tanpa perangkat keras.
+- **Data dihasilkan, bukan diketik tangan**: sekitar 9.700 kode kesalahan, banyak di antaranya dihitung dari keluarga kode yang teratur
+  (per silinder, per bank, per sensor oksigen) oleh `tools/gen_dtc.py`.
 
 ## Teknologi
 
@@ -303,10 +327,10 @@ Paket siap pakai ada di [halaman rilis](https://github.com/SenseiIssei/Caruspex/
 | macOS 13 ke atas, Apple Silicon | `Caruspex-<version>-macos.dmg` | Seret aplikasi ke Applications |
 | Linux, x86_64 | `Caruspex-<version>-linux-x86_64.AppImage` | `chmod +x` lalu jalankan |
 | Debian dan Ubuntu, 64-bit | `Caruspex-<version>-linux-amd64.deb` | Pasang dengan `sudo apt install ./Caruspex-<version>-linux-amd64.deb` |
+| Android 7 dan yang lebih baru (ARM, 64-bit) | `Caruspex-<version>-android-arm64.apk` | Buka berkas dan izinkan peramban sekali untuk memasang aplikasi tidak dikenal. Android bertanya karena aplikasi ini tidak berasal dari Play Store. |
 | Hanya alat baris perintah | `caruspex_cli-<version>-windows-x64.zip`, `caruspex_cli-<version>-linux-x86_64.tar.gz`, `caruspex_cli-<version>-macos.tar.gz` | Untuk skrip dan server, tanpa antarmuka |
 
-Paket belum ditandatangani. Windows SmartScreen akan bertanya saat pertama kali dijalankan ("Informasi lebih lanjut", "Tetap jalankan"); di macOS
-buka aplikasi pertama kali dengan klik kanan dan "Buka".
+Paket belum ditandatangani, jadi sistem bertanya sekali. Windows: "Info selengkapnya", lalu "Tetap jalankan". macOS: setelah percobaan pertama, Pengaturan Sistem, Privasi & Keamanan, "Tetap Buka".
 
 ## Membangun
 

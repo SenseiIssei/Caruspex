@@ -15,7 +15,7 @@ Adaptor USB butuh driver untuk chip USB-nya. Windows 10 dan 11 biasanya menemuka
 
 ## macOS 13 dan yang lebih baru (Apple Silicon)
 
-Unduh `Caruspex-<version>-macos.dmg`, buka, lalu seret Caruspex ke Applications. Karena aplikasinya belum dinotarisasi, buka pertama kali dengan klik kanan lalu "Open".
+Unduh `Caruspex-<version>-macos.dmg`, buka, lalu seret Caruspex ke Applications. Aplikasi belum dinotarisasi, jadi macOS menolak pembukaan pertama. Buka Pengaturan Sistem, Privasi & Keamanan, lalu klik "Tetap Buka" di bagian bawah. Ini hanya perlu sekali.
 
 ## Linux (x86_64)
 
@@ -29,6 +29,14 @@ Untuk memakai adaptor serial tanpa `sudo`, tambahkan dirimu ke grup `dialout` se
 ```
 sudo usermod -aG dialout $USER
 ```
+
+## Android 7 dan yang lebih baru
+
+`Caruspex-<version>-android-arm64.apk`: Untuk ponsel dan tablet dengan prosesor ARM 64-bit, yaitu hampir semuanya. Buka berkas dan izinkan peramban sekali untuk memasang aplikasi tidak dikenal. Android bertanya karena aplikasi ini tidak berasal dari Play Store.
+
+## iPhone dan iPad
+
+Aplikasi iPhone sedang diuji lewat TestFlight dan belum ada di App Store.
 
 ## Hanya alat baris perintah
 

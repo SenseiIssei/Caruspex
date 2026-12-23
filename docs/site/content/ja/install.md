@@ -15,7 +15,7 @@ USB アダプターには、その USB チップ用のドライバーが必要�
 
 ## macOS 13 以降（Apple Silicon）
 
-`Caruspex-<version>-macos.dmg` をダウンロードして開き、Caruspex を「アプリケーション」にドラッグします。アプリはまだ公証されていないので、初回は右クリックして「開く」で開いてください。
+`Caruspex-<version>-macos.dmg` をダウンロードして開き、Caruspex を「アプリケーション」にドラッグします。アプリはまだ公証されていないため、macOS は最初の起動を拒否します。その後、システム設定の「プライバシーとセキュリティ」を開き、下のほうにある「このまま開く」をクリックしてください。必要なのは一度だけです。
 
 ## Linux（x86_64）
 
@@ -29,6 +29,14 @@ USB アダプターには、その USB チップ用のドライバーが必要�
 ```
 sudo usermod -aG dialout $USER
 ```
+
+## Android 7 以降
+
+`Caruspex-<version>-android-arm64.apk`: 64 ビット ARM プロセッサーのスマートフォンとタブレット用で、ほとんどの機種が当てはまります。 ファイルを開き、ブラウザーに不明なアプリのインストールを一度許可します。Play ストアのアプリではないため、Android が確認してきます。
+
+## iPhone と iPad
+
+iPhone アプリは TestFlight でテスト中で、App Store にはまだありません。
 
 ## コマンドラインツールだけ
 

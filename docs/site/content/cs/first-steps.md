@@ -35,3 +35,5 @@ Po připojení Caruspex přečte VIN a řekne, o jaké auto jde. Dobrá místa, 
 Každé auto se pozná podle VIN a dostane vlastní záznam v garáži, s historií kontrol a stavů tachometru. Zprávu z kontroly lze uložit jako PDF pro servis.
 
 Garáž si pamatuje i skeny všech řídicích jednotek a ukáže, co se mezi dvěma z nich změnilo: nové a zmizelé chybové kódy, jiný software, jiná řídicí jednotka. Hodí se před návštěvou servisu i po ní.
+
+Garáž si pamatuje i výsledky testů součástí (režim 06), tedy autotestů katalyzátoru, lambda sond a dalších. Od třetího výsledku je vidět, zda hodnota míří ke své mezi, dávno předtím, než se rozsvítí kontrolka.

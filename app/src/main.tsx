@@ -9,6 +9,7 @@ import { call, DEFAULT_SETTINGS } from "./api";
 import { effectiveLanguage, setLanguage, t } from "./i18n";
 import { setFontScale, setHighContrast } from "./lib/access";
 import { isMobileApp } from "./lib/platform";
+import { startSystemBars } from "./lib/systemBars";
 import { setAppearance, type Appearance } from "./lib/theme";
 import { emitApp, emitAppWhenHeard } from "./lib/store";
 import { App } from "./shell/App";
@@ -16,6 +17,7 @@ import { openDevPage } from "./shell/nav";
 import { isPageId } from "./shell/pages";
 import { loadGarage } from "./state/garage";
 import { startLiveLimits } from "./state/liveLimits";
+import { startReadAll } from "./state/readAll";
 import { session, settingsStore, startSession } from "./state/session";
 import "./styles/theme.css";
 import "./styles/base.css";
@@ -37,10 +39,12 @@ async function boot(): Promise<void> {
   await call("set_language", { code: language }).catch(() => undefined);
   setAppearance((params.get("theme") ?? settings.appearance) as Appearance);
   setHighContrast(params.get("contrast") === "high" || !!settings.highContrast);
+  startSystemBars();
   setFontScale(settings.fontScale ?? 100);
 
   session.set({ linkText: t("caruspex::MainWindow", "Nicht verbunden") });
   startSession();
+  startReadAll();
   startLiveLimits();
   await loadGarage();
 

@@ -15,7 +15,7 @@ Adaptéry USB potřebují ovladač pro svůj čip USB. Windows 10 a 11 ho obvykl
 
 ## macOS 13 a novější (Apple Silicon)
 
-Stáhněte `Caruspex-<version>-macos.dmg`, otevřete ho a přetáhněte Caruspex do Aplikací. Protože aplikace zatím není notarizovaná, otevřete ji poprvé pravým tlačítkem a volbou "Otevřít".
+Stáhněte `Caruspex-<version>-macos.dmg`, otevřete ho a přetáhněte Caruspex do Aplikací. Aplikace zatím není notarizovaná, proto macOS první spuštění odmítne. Pak otevřete Nastavení systému, Soukromí a zabezpečení, a dole klikněte na "Přesto otevřít". Stačí to jednou.
 
 ## Linux (x86_64)
 
@@ -29,6 +29,14 @@ Abyste mohli používat sériové adaptéry bez `sudo`, přidejte se jednou do s
 ```
 sudo usermod -aG dialout $USER
 ```
+
+## Android 7 a novější
+
+`Caruspex-<version>-android-arm64.apk`: Pro telefony a tablety s 64bitovým procesorem ARM, tedy téměř všechny. Otevřete soubor a jednou povolte prohlížeči instalovat neznámé aplikace. Android se ptá, protože aplikace nepochází z Obchodu Play.
+
+## iPhone a iPad
+
+Aplikace pro iPhone se testuje přes TestFlight a v App Storu zatím není.
 
 ## Jen nástroj pro příkazový řádek
 

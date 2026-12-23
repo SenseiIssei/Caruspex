@@ -149,6 +149,50 @@ pub fn set_zoom(app: AppHandle, scale: f64) -> Result<()> {
     }
 }
 
+/// The strips above and below the page on a phone follow the look of the
+/// app: `appearance` is the setting (auto, light, dark), `light` what came
+/// out of it, `color` that of the title bar. Does nothing on a desktop.
+#[tauri::command]
+pub async fn set_system_bars(appearance: String, light: bool, color: String) {
+    #[cfg(target_os = "android")]
+    let _ = tauri::async_runtime::spawn_blocking(move || {
+        crate::android::set_system_bars(light, &color)
+    })
+    .await;
+    #[cfg(target_os = "ios")]
+    crate::ios::set_appearance(&appearance);
+    // Each system needs only a part of it.
+    let _ = (&appearance, light);
+    #[cfg(not(target_os = "android"))]
+    let _ = color;
+}
+
+/// Android: reads a text aloud, because its WebView cannot. False when there
+/// is no voice for the language that works without the internet. An empty
+/// text only gets the speech output ready. The other systems speak from the
+/// page.
+#[tauri::command]
+pub async fn speak(language: String, text: String) -> bool {
+    #[cfg(target_os = "android")]
+    let spoken =
+        tauri::async_runtime::spawn_blocking(move || crate::android::speak(&language, &text))
+            .await
+            .unwrap_or(false);
+    #[cfg(not(target_os = "android"))]
+    let spoken = {
+        let _ = (language, text);
+        false
+    };
+    spoken
+}
+
+/// Android: silence, and the speech output is given back.
+#[tauri::command]
+pub async fn stop_speaking() {
+    #[cfg(target_os = "android")]
+    let _ = tauri::async_runtime::spawn_blocking(crate::android::stop_speaking).await;
+}
+
 #[tauri::command]
 pub async fn check_for_update(state: State<'_, AppState>) -> Result<Value> {
     let allowed = state
@@ -259,6 +303,34 @@ pub fn open_url(app: AppHandle, url: String) -> Result<()> {
     app.opener()
         .open_url(url, None::<&str>)
         .map_err(|e| e.to_string())
+}
+
+/// The page of the system settings for pairing an adapter or joining its
+/// Wi-Fi. Only these fixed addresses, never one from the interface.
+#[tauri::command]
+pub fn open_system_settings(app: AppHandle, page: String) -> Result<()> {
+    let address = settings_page(&page).ok_or(page)?;
+    app.opener()
+        .open_url(address, None::<&str>)
+        .map_err(|e| e.to_string())
+}
+
+fn settings_page(page: &str) -> Option<&'static str> {
+    if cfg!(target_os = "windows") {
+        match page {
+            "bluetooth" => Some("ms-settings:bluetooth"),
+            "wifi" => Some("ms-settings:network-wifi"),
+            _ => None,
+        }
+    } else if cfg!(target_os = "macos") {
+        match page {
+            "bluetooth" => Some("x-apple.systempreferences:com.apple.BluetoothSettings"),
+            "wifi" => Some("x-apple.systempreferences:com.apple.wifi-settings-extension"),
+            _ => None,
+        }
+    } else {
+        None
+    }
 }
 
 // --- Settings ----------------------------------------------------------------------------
@@ -1143,6 +1215,12 @@ pub fn read_custom(state: State<'_, AppState>, keys: Vec<i32>) {
     job(&state, Job::ReadCustom(keys));
 }
 
+/// Every value known for the car, one control unit after the other.
+#[tauri::command]
+pub fn read_car_values(state: State<'_, AppState>, keys: Vec<i32>) {
+    job(&state, Job::ReadCarValues(keys));
+}
+
 #[tauri::command]
 pub fn start_custom_poll(state: State<'_, AppState>, keys: Vec<i32>) {
     job(&state, Job::StartCustomPoll(keys));
@@ -1434,6 +1512,12 @@ pub fn pid_packs() -> Value {
 #[tauri::command]
 pub fn obdb_packs(generation_id: Option<usize>, year: i32) -> Value {
     knowledge::obdb_packs(generation_id, year)
+}
+
+/// The ids of the built-in packs made for the detected car, best first.
+#[tauri::command]
+pub fn packs_for_car(generation_id: Option<usize>) -> Vec<&'static str> {
+    knowledge::packs_for_car(generation_id)
 }
 
 #[tauri::command]
@@ -1791,8 +1875,9 @@ pub fn save_geometry(window: &Window) {
     if !remember || state.cli.size.is_some() || state.cli.window_pos.is_some() {
         return;
     }
-    if window.is_minimized().unwrap_or(false) {
-        // Windows parks it far outside every screen: the last place stays.
+    if window.is_minimized().unwrap_or(false) || window.is_fullscreen().unwrap_or(false) {
+        // Windows parks a minimized one far outside every screen, and the
+        // driving mode fills the screen only for a while: the last place stays.
         return;
     }
     let maximized = window.is_maximized().unwrap_or(false);
@@ -1815,7 +1900,7 @@ pub fn save_geometry(window: &Window) {
 
 #[cfg(test)]
 mod geometry_tests {
-    use super::Geometry;
+    use super::{Geometry, settings_page};
 
     fn at(x: i32, y: i32, width: u32, height: u32, maximized: bool) -> Geometry {
         Geometry {
@@ -1825,6 +1910,16 @@ mod geometry_tests {
             height,
             maximized,
         }
+    }
+
+    #[test]
+    fn only_the_two_settings_pages_open() {
+        for page in ["", "update", "ms-settings:about", "https://example.com"] {
+            assert_eq!(settings_page(page), None);
+        }
+        let there = cfg!(any(target_os = "windows", target_os = "macos"));
+        assert_eq!(settings_page("bluetooth").is_some(), there);
+        assert_eq!(settings_page("wifi").is_some(), there);
     }
 
     #[test]

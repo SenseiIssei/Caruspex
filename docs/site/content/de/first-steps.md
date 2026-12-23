@@ -35,3 +35,5 @@ Nach dem Verbinden liest Caruspex die VIN und sagt, welches Auto es ist. Gute St
 Jedes Auto wird an seiner VIN erkannt und bekommt einen eigenen Eintrag in der Garage, mit dem Verlauf seiner Prüfungen und Kilometerstände. Der Prüfbericht lässt sich als PDF für die Werkstatt speichern.
 
 Die Garage merkt sich auch die Suchläufe aller Steuergeräte und zeigt, was sich zwischen zweien geändert hat: neue und verschwundene Fehlercodes, andere Software, ein anderes Steuergerät. Praktisch vor und nach einem Werkstattbesuch.
+
+Außerdem merkt sich die Garage die Ergebnisse der Bauteilprüfungen (Modus 06), also der Selbsttests von Katalysator, Lambdasonden und anderen. Ab dem dritten Ergebnis siehst du, ob ein Wert auf seine Grenze zuläuft, lange bevor die Warnlampe angeht.

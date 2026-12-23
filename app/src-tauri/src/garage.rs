@@ -119,6 +119,29 @@ pub struct GarageScan {
     pub units: Vec<GarageScanUnit>,
 }
 
+/// One component test (mode 06) over the stored readings: its limits and a
+/// value per time, none where it had no result (state/limitHistory.ts).
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct GarageLimitTest {
+    pub id: String,
+    pub component: String,
+    pub name: String,
+    pub unit: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub min: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub max: Option<f64>,
+    pub values: Vec<Option<f64>>,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct GarageLimits {
+    pub times: Vec<String>,
+    pub tests: Vec<GarageLimitTest>,
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct GarageCar {
@@ -146,6 +169,12 @@ pub struct GarageCar {
     pub services: Vec<GarageService>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub scans: Vec<GarageScan>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub limits: Option<GarageLimits>,
+    /// The model the owner picked where the VIN fits several
+    /// ("brand|model|generation").
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub model: String,
     /// A 3D model of this car the owner loaded for the X-ray view (path of
     /// a .glb or .gltf), and whether it had to be turned around.
     #[serde(default, skip_serializing_if = "String::is_empty")]
@@ -330,7 +359,9 @@ mod tests {
         assert!(serialise(&cars).contains("\n    \"cars\""));
         // The X-ray model is only written when there is one.
         assert!(!serialise(&cars).contains("xrayModel"));
+        assert!(!serialise(&cars).contains("\"model\""));
         let mut with_model = cars.clone();
+        with_model[0].model = "VW|Golf|IV".into();
         with_model[0].xray_model = "C:/models/golf.glb".into();
         with_model[0].xray_model_turned = true;
         let text = serialise(&with_model);
@@ -367,6 +398,20 @@ mod tests {
         let text = serialise(&with_model);
         assert!(text.contains("\"partNumber\": \"03L906018\""));
         assert!(!text.contains("\"old\""));
+        assert_eq!(parse(&text).0, with_model);
+        // And the component tests, with a gap where one had no result.
+        assert!(!text.contains("limits"));
+        with_model[0].limits = Some(GarageLimits {
+            times: vec!["2026-12-22T10:00:00".into(), "2026-12-23T10:00:00".into()],
+            tests: vec![GarageLimitTest {
+                id: "21:80".into(),
+                max: Some(0.6),
+                values: vec![None, Some(0.21)],
+                ..Default::default()
+            }],
+        });
+        let text = serialise(&with_model);
+        assert!(!text.contains("\"min\""));
         assert_eq!(parse(&text).0, with_model);
     }
 

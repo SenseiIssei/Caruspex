@@ -46,7 +46,7 @@ export function AdapterOptions({ adapter, bt, startConnect }: { adapter: Adapter
     refreshCanDevices,
     pickReplay,
   } = adapter;
-  const { ble, setBle, bleScanning, bleNote, btAsked, scanBle, askBluetooth, btBlocked, locationNeeded } = bt;
+  const { ble, setBle, bleScanning, bleNote, pinHint, btAsked, scanBle, askBluetooth, btBlocked, locationNeeded } = bt;
 
   const portOptions = [{ value: "", label: tr("Automatisch suchen") }, ...ports.map((p) => ({ value: p.device, label: portLabel(p) }))];
   const bleOptions = ble.items.map((i) => ({ value: i.id, label: i.label }));
@@ -175,6 +175,7 @@ export function AdapterOptions({ adapter, bt, startConnect }: { adapter: Adapter
               <RefreshButton title={tr("Nach Bluetooth-Geräten suchen")} onClick={scanBle} disabled={bleScanning} />
             </div>
             <div className="hint">{bleNote}</div>
+            {pinHint ? <div className="hint">{pinHint}</div> : null}
           </>
         ) : null}
 

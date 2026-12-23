@@ -10,7 +10,7 @@
   align-items: center;
   gap: 10px;
   font-family: var(--font-display);
-  font-size: 24px;
+  font-size: var(--text-number);
   font-weight: 700;
   color: var(--text);
 }
@@ -43,12 +43,12 @@
   gap: 20px;
   align-items: start;
 }
-.todo-tier { padding: 18px; border-top: 3px solid var(--tone); display: flex; flex-direction: column; gap: 14px; }
+.todo-tier { padding: 18px; border-top: 3px solid var(--tone); display: flex; flex-direction: column; gap: 12px; }
 .todo-tier-head { display: flex; align-items: flex-start; gap: 12px; }
 .todo-tier-icon {
   width: 36px;
   height: 36px;
-  border-radius: 12px;
+  border-radius: var(--radius-flat);
   flex: none;
   display: grid;
   place-items: center;
@@ -57,7 +57,7 @@
 }
 .todo-tier-count {
   font-family: var(--font-display);
-  font-size: 22px;
+  font-size: var(--text-number);
   font-weight: 700;
   color: var(--tone);
   min-width: 28px;
@@ -82,7 +82,7 @@
 .todo-item-cost { display: flex; align-items: flex-start; gap: 6px; }
 .todo-item-evidence svg,
 .todo-item-cost svg { flex: none; margin-top: 3px; color: var(--text-muted); }
-.todo-item-cost { color: var(--text-muted); font-size: 13px; }
+.todo-item-cost { color: var(--text-muted); font-size: var(--text-note); }
 .todo-item-actions { display: flex; justify-content: flex-end; }
 
 .todo-workshop {
@@ -94,8 +94,8 @@
   background: var(--surface-high);
   border: 1px dashed var(--border-bright);
 }
-.todo-workshop-head { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--text-muted); }
-.todo-workshop-text { font-size: 13px; overflow-wrap: anywhere; }
+.todo-workshop-head { display: flex; align-items: center; gap: 6px; font-size: var(--text-small); font-weight: 700; color: var(--text-muted); }
+.todo-workshop-text { font-size: var(--text-note); overflow-wrap: anywhere; }
 
 .todo-footnote { max-width: 900px; }
 
@@ -110,12 +110,12 @@
   align-items: center;
   gap: 8px;
   padding: 6px 12px;
-  border-radius: 999px;
+  border-radius: var(--radius-round);
   background: color-mix(in srgb, var(--tone) 12%, transparent);
   border: 1px solid color-mix(in srgb, var(--tone) 35%, transparent);
-  font-size: 13px;
+  font-size: var(--text-note);
 }
-.dash-todo-count strong { color: var(--tone); font-size: 15px; }
+.dash-todo-count strong { color: var(--tone); font-size: var(--text-body); }
 .dash-todo-first { overflow-wrap: anywhere; }
 
 /* --- Hint for beginners ---------------------------------------------------------------- */
@@ -129,7 +129,7 @@
   border-radius: var(--radius-flat);
   background: color-mix(in srgb, var(--accent) 8%, transparent);
   border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
-  font-size: 13px;
+  font-size: var(--text-note);
 }
 .pro-hint .grow { flex: 1 1 200px; min-width: 0; }
 .pro-hint-icon { color: var(--accent); flex: none; }

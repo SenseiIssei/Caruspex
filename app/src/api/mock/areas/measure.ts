@@ -21,7 +21,7 @@ import type {
 import { ENGINE_START_SECONDS, simulate } from "../car";
 import { L } from "../core";
 import packData from "../data/pid-packs.json";
-import { readLive, sessionHandlers, setCustomTick, startLoop } from "../session";
+import { readLive, sessionHandlers, setCustomTick, startLoop, stopLiveLoop } from "../session";
 import { appSeconds, busy, car, emit, link, subscribe, wait, type PartialHandlers } from "../runtime";
 
 const W = "caruspex::Worker";
@@ -136,6 +136,19 @@ class TripComputer {
     if (this.config.maxGapSeconds <= 0) this.config.maxGapSeconds = 5;
     if (this.config.liveWindowSeconds <= 0) this.config.liveWindowSeconds = 5;
     if (this.config.volumetricEfficiency <= 0) this.config.volumetricEfficiency = 0.85;
+  }
+
+  // On after a pause: the totals stay, nothing is added for the time between.
+  takeUp(): void {
+    this.held.clear();
+    this.window = [];
+    this.liveRate = 0;
+    this.started = false;
+    this.anchorValid = false;
+    this.lastSpeedValid = false;
+    this.pendingJumpValid = false;
+    this.inHarshAccel = false;
+    this.inHarshBrake = false;
   }
 
   private diesel(): boolean {
@@ -1295,6 +1308,38 @@ export const measureHandlers: PartialHandlers = {
     });
   },
 
+  // One control unit after the other, like Worker::read_car_values.
+  read_car_values: async ({ keys }) => {
+    if (!link.connected) {
+      emit("car_values_finished", { cancelled: true });
+      return;
+    }
+    stopLiveLoop();
+    link.cancel = false;
+    await busy(async () => {
+      const units: number[][] = [];
+      const byHeader = new Map<string, number[]>();
+      for (const key of keys) {
+        const header = known.get(key)?.value.header ?? "";
+        const unit = byHeader.get(header);
+        if (unit) unit.push(key);
+        else units.push(byHeader.set(header, [key]).get(header)!);
+      }
+      for (const [index, unit] of units.entries()) {
+        if (link.cancel || !link.connected) break;
+        emit("car_values_progress", { name: "", index, total: units.length });
+        await wait(120 + unit.length * 25);
+        const read = unit.filter((key) => readCustomNow([key]).ok > 0);
+        emit("car_values_unit", {
+          answer: read.length > 0 ? "yes" : "silent",
+          read,
+          missing: unit.filter((key) => !read.includes(key)),
+        });
+      }
+      emit("car_values_finished", { cancelled: link.cancel || !link.connected });
+    });
+  },
+
   start_custom_poll: ({ keys }) => {
     if (!link.connected) return;
     link.customKeys = keys;
@@ -1346,6 +1391,7 @@ export const measureHandlers: PartialHandlers = {
     trip.computer = new TripComputer(config);
   },
   trip_start: () => {
+    if (!trip.running) trip.computer.takeUp();
     trip.running = true;
   },
   trip_stop: () => {

@@ -15,7 +15,7 @@ USB 适配器需要对应其 USB 芯片的驱动。Windows 10 和 11 通常会�
 
 ## macOS 13 及更新版本（Apple Silicon）
 
-下载 `Caruspex-<version>-macos.dmg`，打开后把 Caruspex 拖到“应用程序”中。因为这个应用还没有经过公证，第一次请用右键点击并选择“打开”。
+下载 `Caruspex-<version>-macos.dmg`，打开后把 Caruspex 拖到“应用程序”中。这个应用还没有经过公证，所以 macOS 会拒绝第一次启动。此时打开系统设置、隐私与安全性，在底部点"仍要打开"。只需要做一次。
 
 ## Linux（x86_64）
 
@@ -29,6 +29,14 @@ USB 适配器需要对应其 USB 芯片的驱动。Windows 10 和 11 通常会�
 ```
 sudo usermod -aG dialout $USER
 ```
+
+## Android 7 及更新版本
+
+`Caruspex-<version>-android-arm64.apk`: 适用于采用 64 位 ARM 处理器的手机和平板，几乎所有设备都是。 打开文件，并允许浏览器安装未知应用一次。Android 会询问，因为该应用不是来自 Play 商店。
+
+## iPhone 和 iPad
+
+iPhone 应用正在通过 TestFlight 测试，尚未上架 App Store。
 
 ## 只用命令行工具
 

@@ -1,10 +1,11 @@
 /* Statistics: six key figures, the table with a trend per row, and the
    spread of the chosen row. */
 
-.stats-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
-.stats-card { padding: 12px 16px; gap: 2px; }
-.stats-card-value { color: var(--accent); font-family: var(--font-display); font-size: 22px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.stats-card-caption { font-size: 13px; }
+
+.stats-cards { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+.stats-cards .stat-tile { min-width: 0; }
+@media (max-width: 1250px) { .stats-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .stats-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 .stats-table { max-height: 560px; min-height: 160px; }
 .stats-row { cursor: pointer; }

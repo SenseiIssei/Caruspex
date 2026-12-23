@@ -13,7 +13,7 @@
   width: min(860px, 100%);
   height: 100%;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius-control);
   background: #ffffff;
   box-shadow: var(--shadow-soft);
 }

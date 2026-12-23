@@ -15,7 +15,7 @@ USB-Adapter brauchen einen Treiber für ihren USB-Chip. Windows 10 und 11 finden
 
 ## macOS 13 und neuer (Apple Silicon)
 
-`Caruspex-<version>-macos.dmg` herunterladen, öffnen und Caruspex in den Ordner Programme ziehen. Weil die App noch nicht notarisiert ist, beim ersten Mal mit Rechtsklick und "Öffnen" starten.
+`Caruspex-<version>-macos.dmg` herunterladen, öffnen und Caruspex in den Ordner Programme ziehen. Die App ist noch nicht notarisiert, deshalb verweigert macOS den ersten Start. Dann in den Systemeinstellungen unter Datenschutz & Sicherheit ganz unten auf "Dennoch öffnen" klicken. Das ist nur einmal nötig.
 
 ## Linux (x86_64)
 
@@ -29,6 +29,14 @@ Damit serielle Adapter ohne `sudo` gehen, sich einmal zur Gruppe `dialout` hinzu
 ```
 sudo usermod -aG dialout $USER
 ```
+
+## Android 7 und neuer
+
+`Caruspex-<version>-android-arm64.apk`: Für Handys und Tablets mit 64-Bit-ARM-Prozessor, das sind fast alle. Die Datei öffnen und dem Browser einmal erlauben, unbekannte Apps zu installieren. Android fragt, weil die App nicht aus dem Play Store kommt.
+
+## iPhone und iPad
+
+Die iPhone-App ist über TestFlight im Test und noch nicht im App Store.
 
 ## Nur das Kommandozeilenwerkzeug
 

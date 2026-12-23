@@ -2,11 +2,12 @@
    the tiles. */
 
 .trip-hero { padding: 26px; }
-.trip-hero-row { display: flex; flex-wrap: wrap; gap: 28px; align-items: center; }
+.trip-hero-row { display: flex; flex-wrap: wrap; gap: 24px; align-items: center; }
 .trip-live { flex: 3 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .trip-value-row { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
 .trip-value { font-family: var(--font-display); font-size: 64px; font-weight: 800; line-height: 1.05; letter-spacing: -1px; }
-.trip-unit { color: var(--text-muted); font-size: 18px; font-weight: 600; }
+.trip-value .no-value { vertical-align: 0.08em; }
+.trip-unit { color: var(--text-muted); font-size: var(--text-lead); font-weight: 600; }
 .trip-note { max-width: 620px; }
 .trip-controls { margin-top: 10px; }
 .trip-controls .btn { min-height: 44px; }
@@ -16,4 +17,7 @@
 .trip-eco { flex: 2 1 240px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .trip-eco-text { max-width: 320px; text-align: center; }
 
-.trip-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+/* Eight tiles: four, or two, in a line, so none is left over. */
+.trip-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.trip-tiles .stat-tile { min-width: 0; }
+@media (max-width: 1000px) { .trip-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

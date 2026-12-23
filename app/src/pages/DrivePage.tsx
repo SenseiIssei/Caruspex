@@ -2,12 +2,18 @@
 // dashboard (speed, engine speed, coolant, battery voltage) and the
 // warnings that matter while driving. Nothing to press while the car moves;
 // the page says so at the top. It reads the values only while it is on
-// screen and stops again when left.
-import { useEffect, useMemo, type CSSProperties } from "react";
+// screen and stops again when left. In full screen only the values and the
+// warnings are left, each as large as its part of the screen allows, also on
+// a phone held sideways.
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { Icon, type IconName } from "../components/Icon";
 import { Button, Check, EmptyState, Page } from "../components/ui";
 import { localeNumber, t, translator } from "../i18n";
+import { useBack } from "../lib/back";
+import { fillScreen } from "../lib/fullScreen";
 import { usePageActive } from "../lib/hooks";
+import { say, useSpeech } from "../lib/speech";
+import { WarningTalk, type Spoken } from "../lib/warningTalk";
 import { navigate } from "../shell/nav";
 import { startLive, stopLive } from "../state/liveRun";
 import { useLiveRows } from "../state/liveView";
@@ -44,6 +50,26 @@ export function driveWarnings(values: Map<number, Reading>, mil: boolean, faults
   return out;
 }
 
+// The ones a driver has to know without looking. A lamp and stored faults
+// are on the dashboard anyway, "a value is unusual" helps nobody at the wheel.
+export function spokenWarnings(values: Map<number, Reading>, mil: boolean, fresh: readonly { code: string; text: string }[]): Spoken[] {
+  const out: Spoken[] = [];
+  const coolant = values.get(0x05);
+  if (coolant && coolant.value >= 110) out.push({ key: "hot", text: tu("Motor zu heiß, anhalten und abkühlen lassen"), measured: true, repeat: true });
+  // With the engine off the battery is alone, that is no fault. Cars without
+  // an engine speed (electric ones) always count as running.
+  const speed = values.get(0x0c);
+  const volts = values.get(0x42);
+  if (volts && (!speed || speed.value >= 400)) {
+    if (volts.value > 0 && volts.value < 12) out.push({ key: "low", text: tu("Spannung zu niedrig, die Lichtmaschine lädt nicht"), measured: true });
+    if (volts.value > 15) out.push({ key: "high", text: tu("Spannung zu hoch, der Regler überlädt"), measured: true });
+  }
+  if (mil) out.push({ key: "mil", text: tu("Motorkontrollleuchte an") });
+  // The code letter by letter, or P0300 becomes "p three hundred".
+  for (const f of fresh) out.push({ key: f.code, text: t("caruspex::MainWindow", "Neuer Fehlercode: %1", `${[...f.code].join(" ")}, ${f.text}`) });
+  return out;
+}
+
 function Big({ caption, reading, decimals, icon }: { caption: string; reading?: Reading; decimals: number; icon: IconName }) {
   const text = reading ? localeNumber(reading.value, decimals) : "--";
   return (
@@ -63,21 +89,23 @@ function Big({ caption, reading, decimals, icon }: { caption: string; reading?: 
 export default function DrivePage() {
   const active = usePageActive();
   const connected = useSession((s) => s.connected);
+  const linkText = useSession((s) => s.linkText);
   const mil = useSession((s) => s.status?.mil ?? false);
   const faults = useSession((s) => s.faults.filter((f) => f.stored).length);
   const fresh = useSession((s) => s.newFaults);
   const unread = useSession((s) => s.watchUnread);
   const settings = useSettings();
   // The newest reading of each of the four, while the page is on screen.
+  // Without a car none: an old speed would look like the one of now.
   const rows = useLiveRows(DRIVE_PIDS);
   const values = useMemo(() => {
     const m = new Map<number, Reading>();
     DRIVE_PIDS.forEach((pid, i) => {
       const row = rows[i];
-      if (row) m.set(pid, { value: row.value, unit: row.unit, warn: row.warn });
+      if (row && connected) m.set(pid, { value: row.value, unit: row.unit, warn: row.warn });
     });
     return m;
-  }, [rows]);
+  }, [rows, connected]);
 
   // Reads the four values while the page is on screen.
   useEffect(() => {
@@ -86,20 +114,58 @@ export default function DrivePage() {
     return () => void stopLive("drive");
   }, [active, connected]);
 
+  // Stays while a lost connection is looked for again: nobody has a hand free
+  // to switch it on a second time.
+  const [full, setFull] = useState(false);
+  const leave = useCallback(() => setFull(false), []);
+  useBack(full, leave);
+  useEffect(() => (full ? fillScreen(leave) : undefined), [full, leave]);
+  useEffect(() => {
+    if (!active) setFull(false);
+  }, [active]);
+
+  // Warnings read aloud, while the page is on screen.
+  const link = useSession((s) => s.link);
+  const speaking = active && settings.speakWarnings;
+  const hasVoice = useSpeech(speaking);
+  const talk = useRef<WarningTalk | null>(null);
+  const wasConnected = useRef(false);
+  useEffect(() => {
+    if (!speaking) {
+      talk.current = null;
+      wasConnected.current = false;
+      return;
+    }
+    if (connected) {
+      talk.current ??= new WarningTalk();
+      for (const text of talk.current.next(spokenWarnings(values, mil, fresh), Date.now())) say(text);
+    } else if (wasConnected.current && link === "error") {
+      say(linkText);
+    }
+    wasConnected.current = connected;
+  }, [speaking, connected, link, linkText, values, mil, fresh]);
+
   const warnings = driveWarnings(values, mil, faults, unread && settings.watchFaults);
 
   return (
-    <Page className="drive-page" wide>
-      <div className="drive-safety" role="note">
-        <Icon name="alert" size={22} />
-        <span>
-          {tu(
-            "Nicht während der Fahrt bedienen. Den Rechner sicher befestigen, so dass er nichts verdeckt; den Blick auf der Straße lassen. Bedienen darf nur der Beifahrer oder wer steht.",
-          )}
-        </span>
+    <Page className={full ? "drive-page drive-full" : "drive-page"} wide>
+      <div className="drive-top">
+        <div className="drive-safety" role="note">
+          <Icon name="alert" size={22} />
+          <span>
+            {tu(
+              "Nicht während der Fahrt bedienen. Den Rechner sicher befestigen, so dass er nichts verdeckt; den Blick auf der Straße lassen. Bedienen darf nur der Beifahrer oder wer steht.",
+            )}
+          </span>
+        </div>
+        {connected && !full ? (
+          <Button className="drive-enter" icon="maximise" onClick={() => setFull(true)}>
+            {tu("Vollbild")}
+          </Button>
+        ) : null}
       </div>
 
-      {!connected ? (
+      {!connected && !full ? (
         <EmptyState icon="steering" title={tu("Fahrmodus")} text={tu("Erst verbinden, dann zeigt der Fahrmodus Tempo, Drehzahl, Temperatur und Spannung in großer Schrift.")}>
           <Button variant="primary" icon="plug" onClick={() => navigate("connect")}>
             {t("caruspex::MainWindow", "Verbinden")}
@@ -122,9 +188,19 @@ export default function DrivePage() {
             <Big caption={tu("Drehzahl")} icon="activity" reading={values.get(0x0c)} decimals={0} />
             <Big caption={tu("Kühlmittel")} icon="thermometer" reading={values.get(0x05)} decimals={0} />
             <Big caption={tu("Bordspannung")} icon="battery" reading={values.get(0x42)} decimals={1} />
+            {full ? (
+              <button type="button" className="drive-leave" title={tu("Vollbild beenden")} aria-label={tu("Vollbild beenden")} onClick={leave}>
+                <Icon name="x" size={28} />
+              </button>
+            ) : null}
           </div>
           <div className="drive-warnings" aria-live="polite">
-            {warnings.length === 0 && fresh.length === 0 ? (
+            {!connected ? (
+              <div className="drive-warning" style={{ "--tone": "var(--bad)" } as CSSProperties}>
+                <Icon name="unplug" size={26} />
+                <span>{linkText || t("caruspex::TitleBar", "Nicht verbunden")}</span>
+              </div>
+            ) : warnings.length === 0 && fresh.length === 0 ? (
               <div className="drive-warning ok" style={{ "--tone": "var(--good)" } as CSSProperties}>
                 <Icon name="check-circle" size={26} />
                 <span>{tu("Keine Warnung")}</span>
@@ -141,6 +217,19 @@ export default function DrivePage() {
           <Check checked={settings.watchFaults} onChange={(watchFaults) => void applySettings({ ...settings, watchFaults })}>
             {t("caruspex::SettingsPage", "Während der Messung auf neue Fehlercodes achten")}
           </Check>
+          <Check
+            checked={settings.speakWarnings}
+            onChange={(speakWarnings) => {
+              void applySettings({ ...settings, speakWarnings });
+              // Lets one hear at once whether it works and how loud it is.
+              if (speakWarnings) say(tu("Warnungen vorlesen"));
+            }}
+          >
+            {tu("Warnungen vorlesen")}
+          </Check>
+          {speaking && hasVoice === false ? (
+            <div className="hint">{tu("Auf diesem Gerät ist keine Stimme für diese Sprache installiert, die ohne Internet auskommt.")}</div>
+          ) : null}
         </>
       )}
     </Page>
