@@ -69,6 +69,7 @@ forced per run with `--language fr` and so on. How translations are made and che
 - For every generation: which diagnostic connector, where it sits, which protocol, and whether OBD-II, a KKL cable or only the maker's own tools will work.
 - A VIN checker for any VIN: manufacturer, country, model year, check digit, model code.
 - A garage that recognises every car by its VIN and keeps the history of its checks and odometer readings.
+- Component tests (mode 06) over time: the garage shows whether a value is heading for its limit, long before the warning lamp.
 - Scans of all control units kept per car, with a comparison of two of them: new and gone fault codes, other software, another unit.
 
 ![Vehicles](docs/screenshot-vehicles.png)
@@ -490,6 +491,7 @@ target/release/caruspex_cli read --tcp 127.0.0.1:35000
 | `read` | Warning lamp, readiness (since clearing and on this drive) and fault codes, with the meaning for the make when the VIN gives it away |
 | `vin` | VIN, what it says (maker, country, model year, check digit) and the matching car from the catalog |
 | `freeze` | Every freeze frame, one per stored fault |
+| `lifetime` | Distance, fuel and engine run time since the car was new, as new cars in the EU have to give them out since 2021. Unconfirmed: the layout of the answer was checked on one car only |
 | `health` | Health check: faults, readiness, mode 06 and a live series (`--seconds N`, 15 by default) |
 | `probe` | Adapter test: what the ELM327 really is, which commands it knows, round trip times |
 | `uds` | UDS on CAN: identification and fault memory of every control unit (`--ids A,B,...` for your own addresses) |

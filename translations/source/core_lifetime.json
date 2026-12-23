@@ -1,0 +1,27 @@
+[
+ {
+  "id": "c-lifetime-1",
+  "de": "Durchschnittsverbrauch",
+  "en": "Average consumption"
+ },
+ {
+  "id": "c-lifetime-2",
+  "de": "Durchschnittstempo",
+  "en": "Average speed"
+ },
+ {
+  "id": "c-lifetime-3",
+  "de": "Strecke und Kraftstoff sind unbestätigt: Der Aufbau dieser Antwort ist bisher nur an einem Auto nachgeprüft. Mit Tacho und Bordcomputer vergleichen.",
+  "en": "Distance and fuel are unconfirmed: the layout of this answer has only been checked on one car so far. Compare them with the odometer and the trip computer."
+ },
+ {
+  "id": "c-lifetime-4",
+  "de": "Verbrauch zuletzt",
+  "en": "Recent consumption"
+ },
+ {
+  "id": "c-lifetime-5",
+  "de": "Seit Neuwagen",
+  "en": "Since the car was new"
+ }
+]

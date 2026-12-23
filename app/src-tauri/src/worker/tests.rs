@@ -293,6 +293,25 @@ fn health_check_reports_a_score() {
     assert!(result["checksRun"].as_i64().unwrap() > 0);
     let progress = Collect::named(&events, "health_progress");
     assert_eq!(progress.last().unwrap()["percent"], 100);
+    // The component tests go out as well, for the history of the garage.
+    let tests = Collect::named(&events, "monitor_results");
+    assert_eq!(tests.len(), 1);
+    let rows = tests[0]["rows"].as_array().unwrap();
+    assert!(rows.iter().any(|r| r["id"] == "21:80"), "{rows:?}");
+}
+
+#[test]
+fn the_same_test_of_two_units_keeps_two_ids() {
+    let test = |test_id, ecu: &str| caruspex_protocols::MonitorResult {
+        component_id: 0x21,
+        test_id,
+        ecu_source: ecu.into(),
+        ..Default::default()
+    };
+    let rows =
+        super::convert::monitor_rows(&[test(0x80, "7E8"), test(0x80, "7E9"), test(0x81, "7E8")]);
+    let ids: Vec<&str> = rows.iter().map(|r| r.id.as_str()).collect();
+    assert_eq!(ids, ["21:80:7E8", "21:80:7E9", "21:81"]);
 }
 
 /// The adapter and the bus work, but the car answers no question.
@@ -383,6 +402,9 @@ fn used_car_check_on_the_demo_car() {
     ] {
         assert!(ids.iter().any(|i| i == id), "{id} missing in {ids:?}");
     }
+    assert!(ids.iter().any(|i| i == "lifetime_fits_odometer"), "{ids:?}");
+    assert_eq!(row["lifetime"]["confirmed"], false);
+    assert!(row["lifetime"]["distanceKm"].as_f64().unwrap() > 48_000.0);
     // Stored faults and open monitors, but nothing hidden: yellow.
     assert_eq!(row["light"], 1, "{ids:?}");
     assert_eq!(row["storedFaults"], 2);
@@ -392,6 +414,32 @@ fn used_car_check_on_the_demo_car() {
     assert!(!row["questions"].as_array().unwrap().is_empty());
     let progress = Collect::named(&events, "used_car_progress");
     assert_eq!(progress.last().unwrap()["percent"], 100);
+}
+
+#[test]
+fn lifetime_values_of_the_demo_car() {
+    let (mut worker, sink) = demo_worker();
+    sink.take();
+    worker.handle(Job::ReadLifetime);
+    let events = sink.take();
+    let row = &Collect::named(&events, "lifetime")[0]["row"];
+    let near = |key: &str, value: f64, margin: f64| {
+        let got = row[key].as_f64().unwrap();
+        assert!((got - value).abs() < margin, "{key}: {got}");
+    };
+    near("consumption", 7.2, 0.1);
+    near("recentConsumption", 6.8, 0.2);
+    near("engineHours", 1148.0, 1.0);
+    near("averageSpeed", 42.0, 0.5);
+}
+
+#[test]
+fn lifetime_values_without_a_car_are_null() {
+    let sink = Arc::new(Collect::default());
+    let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
+    worker.handle(Job::ReadLifetime);
+    let events = sink.take();
+    assert!(Collect::named(&events, "lifetime")[0]["row"].is_null());
 }
 
 #[test]

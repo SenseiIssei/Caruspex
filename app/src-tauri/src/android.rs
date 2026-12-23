@@ -77,6 +77,18 @@ pub fn set_system_bars(light: bool, color: &str) {
     let _ = call::<Value>("systemBars", json!({ "light": light, "color": color }));
 }
 
+// --- Speech --------------------------------------------------------------------------------
+
+/// Reads a text aloud; false without a voice for the language.
+pub fn speak(language: &str, text: &str) -> bool {
+    call::<Value>("speak", json!({ "language": language, "text": text }))
+        .is_ok_and(|v| v["ok"].as_bool() == Some(true))
+}
+
+pub fn stop_speaking() {
+    let _ = call::<Value>("stopSpeaking", json!({}));
+}
+
 // --- WLAN ----------------------------------------------------------------------------------
 
 /// A WLAN adapter has no internet, so Android would send the sockets out

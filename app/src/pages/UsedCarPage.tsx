@@ -20,6 +20,7 @@ import { DEMO_VIN } from "../lib/vehicleIdentity";
 import { USED_CAR_SECTIONS, usedCarLevelLabel, usedCarSectionTitle } from "../report/report";
 import { navigate, openUsedCarReport } from "../shell/nav";
 import { useSession } from "../state/session";
+import { lifetimeFacts, lifetimeNeedsNote, lifetimeTitle, lifetimeUnconfirmed } from "../state/lifetime";
 import { usedCarStore } from "../state/usedCar";
 import { levelColour, levelIcon } from "./HealthPage";
 import "./UsedCarPage.css";
@@ -303,6 +304,21 @@ export default function UsedCarPage() {
                     ))}
                   </tbody>
                 </table>
+              </Card>
+            ) : null}
+            {result.lifetime ? (
+              <Card className="fade-in" icon="car" title={lifetimeTitle()}>
+                <table className="table uc-mileage">
+                  <tbody>
+                    {lifetimeFacts(result.lifetime).map(([name, value]) => (
+                      <tr key={name}>
+                        <td>{name}</td>
+                        <td className="num">{value}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                {lifetimeNeedsNote(result.lifetime) ? <div className="hint">{lifetimeUnconfirmed()}</div> : null}
               </Card>
             ) : null}
             {result.vin && !result.truck ? <RecallsOfVin vin={result.vin} year={result.modelYear} /> : null}

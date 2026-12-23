@@ -7,14 +7,15 @@
 //! written in English with a one-line note on stderr, instead of a page
 //! full of question marks. A test checks the eight against their catalogs.
 
-use caruspex_analysis::common::Level;
+use caruspex_analysis::common::{Level, format_number};
 use caruspex_data::dtc::lookup_dtc;
 use caruspex_data::dtc_location::locate_dtc;
 use caruspex_data::severity::{Severity, severity_label};
-use caruspex_i18n::{Language, l, language_info, languages};
+use caruspex_i18n::{Language, l, language, language_info, languages};
 use caruspex_link::Elm327;
 use caruspex_pdf::{A4_HEIGHT, A4_WIDTH, Cell, Color, Document, Flow, Font, Margins, Style, Table};
-use caruspex_protocols::{MonitorResult, Obd2};
+use caruspex_protocols::lifetime::LAYOUT_CONFIRMED;
+use caruspex_protocols::{LifetimeValues, MonitorResult, Obd2};
 use caruspex_record::JsonWriter;
 use caruspex_vehicles::catalog;
 
@@ -137,6 +138,7 @@ pub struct ReportData {
     pub ecu_name: String,
     pub calibration: String,
     pub odometer_km: Option<f64>,
+    pub lifetime: LifetimeValues,
     pub adapter: String,
     pub connection: String,
     pub protocol: String,
@@ -210,11 +212,13 @@ pub fn collect(obd: &mut Obd2, seconds: i32, progress: &dyn Fn(&str)) -> ReportD
 
     progress("Reading identification, odometer and freeze frame ...");
     let identity = obd.read_identity();
-    let odometer_km = if obd.supported_pids().contains(&0xA6) {
+    let supported = obd.supported_pids();
+    let odometer_km = if supported.contains(&0xA6) {
         obd.read_live(0xA6).map(|v| v.value)
     } else {
         None
     };
+    let lifetime = obd.read_lifetime(&supported, false);
     let (frame, freeze_code) = obd.read_freeze_frame();
 
     let elm = obd.elm();
@@ -255,6 +259,7 @@ pub fn collect(obd: &mut Obd2, seconds: i32, progress: &dyn Fn(&str)) -> ReportD
         ecu_name: identity.ecu_name.clone(),
         calibration: identity.calibration_id.clone(),
         odometer_km,
+        lifetime,
         adapter: elm.version().to_string(),
         connection: elm.transport_name(),
         protocol: elm.protocol_text().to_string(),
@@ -375,6 +380,72 @@ fn section_with_table(flow: &mut Flow, title: &str, t: &Table) {
     flow.table(t);
 }
 
+/// What the car has counted since it was new; nothing for a car that does not.
+fn lifetime_section(flow: &mut Flow, v: &LifetimeValues) {
+    let mut cells = Vec::new();
+    let mut row = |name: &str, value: Option<f64>, digits: i32, unit: &str| {
+        if let Some(value) = value {
+            let number = format_number(value, digits, language() == Language::German);
+            cells.push(Cell::new(muted(BODY), name));
+            cells.push(Cell::new(BODY, &format!("{number} {unit}")));
+        }
+    };
+    row(l("Strecke", "Distance"), v.distance_km.lifetime, 0, "km");
+    row(l("Kraftstoff", "Fuel"), v.fuel_litres.lifetime, 0, "l");
+    row(
+        l("Durchschnittsverbrauch", "Average consumption"),
+        v.consumption(),
+        1,
+        "l/100 km",
+    );
+    row(
+        l("Verbrauch zuletzt", "Recent consumption"),
+        v.recent_consumption(),
+        1,
+        "l/100 km",
+    );
+    row(
+        l("Motorlaufzeit gesamt", "Total engine run time"),
+        v.engine_hours,
+        0,
+        "h",
+    );
+    row(
+        l("Durchschnittstempo", "Average speed"),
+        v.average_speed(),
+        0,
+        "km/h",
+    );
+    if cells.is_empty() {
+        return;
+    }
+    // Two values side by side: half the height on the page.
+    if cells.len() % 4 != 0 {
+        cells.push(Cell::new(BODY, ""));
+        cells.push(Cell::new(BODY, ""));
+    }
+    let mut rows = Vec::new();
+    while !cells.is_empty() {
+        let rest = cells.split_off(4);
+        rows.push(std::mem::replace(&mut cells, rest));
+    }
+    section_with_table(
+        flow,
+        l("Seit Neuwagen", "Since the car was new"),
+        &table(&[0.29, 0.21, 0.29, 0.21], &[], rows),
+    );
+    if !LAYOUT_CONFIRMED && v.has_counters() {
+        flow.space(4.0);
+        flow.paragraph(
+            l(
+                "Strecke und Kraftstoff sind unbestätigt: Der Aufbau dieser Antwort ist bisher nur an einem Auto nachgeprüft. Mit Tacho und Bordcomputer vergleichen.",
+                "Distance and fuel are unconfirmed: the layout of this answer has only been checked on one car so far. Compare them with the odometer and the trip computer.",
+            ),
+            SMALL,
+        );
+    }
+}
+
 /// Lays out the report in the active language.
 pub fn build(data: &ReportData) -> Document {
     let title = l("Prüfbericht", "Diagnostic report");
@@ -451,6 +522,8 @@ pub fn build(data: &ReportData) -> Document {
         l("Fahrzeug", "Vehicle"),
         &table(&[0.32, 0.68], &[], rows),
     );
+
+    lifetime_section(&mut flow, &data.lifetime);
 
     // Findings of the health check, with its summary.
     if !data.summary.is_empty() || !data.findings.is_empty() {

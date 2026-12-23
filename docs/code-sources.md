@@ -34,6 +34,7 @@ Date of the last look: 2026-12-14. This page lists every source that was looked 
 | [Esco EV OBD Scanner](https://github.com/EsaHub/EscoEvObdScanner) | Car files CC BY 4.0, program MIT | Battery, motor and charger of an Opel Mokka-e of 2023, measured by the author | Value pack |
 | [Audi e-tron GT OBD reference](https://github.com/anohman77-hub/etron-gt-obd-reference) | CC BY 4.0 | Battery and suspension of an Audi e-tron GT of 2022, measured by the author | Value pack |
 | A user's measurement on one car, [Caruspex issue 119](https://github.com/SenseiIssei/Caruspex/issues/119) | Facts measured by the reporter on their own car and given to the project in the issue | A BMW i4 G26 on 2026-12-13: values of the high voltage battery (E54D, E5C7, E545, E553, E554, DDC0, AC93, A860) and the odometer (2540 of the KOMBI), checked against what the car showed. Not confirmed on any other car. E5CE (not the state of charge the car shows) and E561 (scale unclear) are left out | Value pack bmw-gen5-i4 |
+| [obfcm](https://github.com/Anush-aj/obfcm) (3f1ab87), [telemetry-obd](https://github.com/thatlarrypearson/telemetry-obd) (450671b) and [Subaru bulletin 09-79-21](https://static.nhtsa.gov/odi/tsbs/2021/MC-10201791-0001.pdf) | MIT, MIT, facts only | Service 09 InfoType 17, distance and fuel since the car was new: a recording of a 2020 Ford E-350 with what the scan tool showed, a second decoder with the same order and width, the scaling. The number of items in front was added to the recording by the author of obfcm, so both forms are read. The values obfcm copied from a forum are not used | Lifetime values, shown as unconfirmed: one car, not from the EU |
 
 ## Usable, not used yet
 
@@ -45,6 +46,7 @@ Date of the last look: 2026-12-14. This page lists every source that was looked 
 | Values of the Nissan Ariya in open-ariya | CC BY-SA 4.0 | 88 values that OBDb does not have, with scale and how sure the author is | How many bytes a value has. The source gives that for a handful only, and a formula on a guessed length is worse than none |
 | Values of the Toyota bZ4X in OVMS and etnga-obd | MIT, CC BY 4.0 | 10 values OBDb does not have: 8 states (shift position, drive mode, charging) and 2 temperatures | Packs that can show a state as text |
 | [NHTSA complaints](https://static.nhtsa.gov/odi/ffdd/cmpl/) | US government data, public domain | What owners report: make, model, year, component, free text | Planned as PLAN 24.1. Counting only, no text, place or VIN is taken over |
+| Subaru bulletin 09-79-21, service 09 InfoTypes 16, 18 and 19 | Facts only | What they hold: ignition cycles and run times, energy, driving times | Where each value stands in the answer. A recording next to what a scan tool shows would settle it; `caruspex_cli lifetime` prints the bytes. For the values of plug-in hybrids (electric distance, grid energy) no free source even gives the InfoType |
 
 ## Not usable
 
@@ -274,6 +276,24 @@ OBDb gives 185,731 values for 643 cars, the packs of `data/pids` 547 more (9 of 
 - **Alarm at MG**: the OVMS manual (vehicle_mgev/docs/index.rst) names two cases. On the ZS EV for the UK and Europe the horn can go off when the body control unit (740) is polled. On MG4 and MG5 it can go off when the car is polled at all while it is locked and charging. So every MG gets one notice per connection (unlock it, ignition on, do not read it while it is locked and charging), and nothing asks 740 by itself: the unit is marked in the `alarm` column of `data/ecus/mg.csv`, every scan leaves it out and names it, the report too, and the values of OBDb that ask it (also the one at 7DF that takes only its answer) run only when they are picked. Our own packs ask nothing at 740. When the VIN cannot be read and nobody picks MG, Caruspex cannot know the car and the search over all usual addresses asks 740 as well.
 - **Left out**: the Maxus eUniq 5 and 6 (not in the vehicle catalog), values whose scale or unit OVMS itself does not know (named in the head of each file), and everything that can only be heard on the car's own buses.
 
+## Resetting the service reminder
+
+The page "Service" explains how the owner resets the reminder with the car's own buttons; it sends nothing to the
+car. The entries are in `app/src/pages/service/guides.ts`, each with the documents it rests on, and the page links
+them. The rules:
+
+- The source is the owner's manual on the maker's own site or a service sheet the maker filed with NHTSA. Forums,
+  reset collections and workshop manuals do not count.
+- An entry needs every step up to the end. Where the manual leaves the last key press out (Nissan Qashqai with a
+  petrol engine, Juke, Micra; Citroën C3 of 2024) there is no entry.
+- The years are the ones the document names, nothing in between. For another year of the same generation the page
+  says that the car may differ, and it names the market of the source.
+- Where the maker sends the owner to the workshop, the page says that instead (`WORKSHOP_ONLY`).
+- Hiding a message is not a reset (Mercedes, smart), so it is not offered as one.
+
+Nobody from the project has tried the steps on a car, and the page says so. No allowed source was found for BMW,
+MINI, Skoda, Volvo, Toyota, Lexus, Tesla, Suzuki and Subaru.
+
 ## Control unit addresses
 
 `data/ecus` holds 556 addresses in 25 families (74 in 10 before 2026-12-10, 303 and then 396 in 21 on 2026-12-11, 496 on 2026-12-22). An address is only taken when the source says which unit it is: by its name in opendbc, OVMS, evDash, open-ariya, etnga-obd or id3esp32obd2, or by signals in OBDb that belong to one unit only. 186 rows rest on OBDb alone. Nothing here was tried on a real car by Caruspex. The sources with commit and date are in the head of every file, the source of each row in its `note` column, with the models and years it was seen on.
@@ -320,5 +340,16 @@ A scan asks only the list of the car's own brand. The times are calculated for a
 - **Ford Mustang Mach-E**: 24 of the 28 names are only the short names of the source (SCCM, SODL and so on), which does not say what they stand for.
 - Not taken on 2026-12-22: ten Porsche addresses whose unit is unknown, eight of BMW's DS2 and UDS units with a doubtful source, the BMW addresses of the Toyota GR Supra (a Toyota list cannot ask them yet). Not taken on 2026-12-23: a unit of the Fiat Ducato the source does not name, 793 of Volvo ("CVM"), and one address of a BYD Atto 3 for which the source has no answer id.
 - The scan only reads (3E 00, 22 and 19, at a Saab also 1A).
+
+### Fault list of the Saab 9-3
+
+The Saab 9-3 from 2003 on refuses service 19 (7F 19 11). After that refusal the scan asks for the fault list with GM's older service A9 81, but only when the VIN begins with YS3F and only at four units that a recording shows on the fast bus: engine (7E0), gearbox (7E1), infotainment module (247) and radio (251). The convertible (YK1), the other Saabs and the other makes of GM are not asked.
+
+- Two independent sources describe the request, the answer and its end: [gocan](https://github.com/roffe/gocan) (e0a004e, MIT, Copyright (c) 2026 Joakim Karlsson; the engine only) and [openLAN93ng](https://github.com/jbsanderson92/openLAN93ng) (8d74b22, MIT, Copyright (c) 2026 John Sanderson). Neither shows a recording, and it was not tested on a car. The result says so.
+- Every fault is a CAN frame of its own, and a frame with an empty code ends the list. When that end is missing, the scan says that the memory was not read completely and names the codes it got. It never says that there are no faults.
+- The engine is asked for current and stored faults, the other units for stored ones, as both sources do.
+- The failure type has other numbers than in UDS (02 is a short to ground). Fourteen of them mean the same as one of UDS and get its text, the others only show the code.
+- It needs an ELM327 or an STN chip. Raw CAN interfaces let only one id through, so there the note says that the adapter cannot receive the answers.
+- Nothing else of service A9 is ever sent, and nothing is cleared or changed.
 
 Size: the command line program grows by 26 KB (9,990,144 to 10,016,256 bytes), its private memory in use stays at about 1 MB; the lists are constant tables.

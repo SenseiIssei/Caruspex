@@ -167,6 +167,32 @@ pub async fn set_system_bars(appearance: String, light: bool, color: String) {
     let _ = color;
 }
 
+/// Android: reads a text aloud, because its WebView cannot. False when there
+/// is no voice for the language that works without the internet. An empty
+/// text only gets the speech output ready. The other systems speak from the
+/// page.
+#[tauri::command]
+pub async fn speak(language: String, text: String) -> bool {
+    #[cfg(target_os = "android")]
+    let spoken =
+        tauri::async_runtime::spawn_blocking(move || crate::android::speak(&language, &text))
+            .await
+            .unwrap_or(false);
+    #[cfg(not(target_os = "android"))]
+    let spoken = {
+        let _ = (language, text);
+        false
+    };
+    spoken
+}
+
+/// Android: silence, and the speech output is given back.
+#[tauri::command]
+pub async fn stop_speaking() {
+    #[cfg(target_os = "android")]
+    let _ = tauri::async_runtime::spawn_blocking(crate::android::stop_speaking).await;
+}
+
 #[tauri::command]
 pub async fn check_for_update(state: State<'_, AppState>) -> Result<Value> {
     let allowed = state
@@ -1147,6 +1173,11 @@ pub fn read_monitors(state: State<'_, AppState>) {
 }
 
 #[tauri::command]
+pub fn read_lifetime(state: State<'_, AppState>) {
+    job(&state, Job::ReadLifetime);
+}
+
+#[tauri::command]
 pub fn run_health_check(state: State<'_, AppState>, seconds: i32) {
     job(&state, Job::HealthCheck(seconds));
 }
@@ -1486,6 +1517,12 @@ pub fn pid_packs() -> Value {
 #[tauri::command]
 pub fn obdb_packs(generation_id: Option<usize>, year: i32) -> Value {
     knowledge::obdb_packs(generation_id, year)
+}
+
+/// The ids of the built-in packs made for the detected car, best first.
+#[tauri::command]
+pub fn packs_for_car(generation_id: Option<usize>) -> Vec<&'static str> {
+    knowledge::packs_for_car(generation_id)
 }
 
 #[tauri::command]

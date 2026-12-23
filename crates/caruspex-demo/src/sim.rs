@@ -163,6 +163,13 @@ impl Default for Sample {
     }
 }
 
+impl Sample {
+    /// Fuel burned since ignition on.
+    pub fn litres_used(&self) -> f64 {
+        (FUEL_START - self.fuel_level) / 100.0 * TANK_LITRES
+    }
+}
+
 pub(crate) fn engine_run_time(t: f64, start: f64) -> f64 {
     (t - start - CRANK_SECONDS).max(0.0)
 }
