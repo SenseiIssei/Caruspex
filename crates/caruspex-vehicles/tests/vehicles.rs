@@ -1130,6 +1130,8 @@ fn cars_sold_elsewhere_are_found_after_those_sold_here() {
     for (query, want) in [
         ("toyota alphard 2010", "Toyota Alphard AH20"),
         ("toyota avanza 2015", "Toyota Avanza F650"),
+        ("toyota aqua 2015", "Toyota Aqua NHP10"),
+        ("toyota hiace 2015", "Toyota Hiace H200"),
         ("daihatsu tanto 2015", "Daihatsu Tanto LA600"),
         ("hilux surf 2005", "Toyota 4Runner N210"),
         ("toyota crown 2005", "Toyota Crown S180"),
