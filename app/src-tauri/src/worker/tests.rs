@@ -1641,13 +1641,27 @@ fn a_car_that_only_broadcasts_is_no_failed_fault_memory() {
 #[derive(Default)]
 struct PicksItself {
     pending: Vec<u8>,
+    /// The engine answers UDS at its own address.
+    engine: bool,
+    address: String,
+    headers: bool,
 }
 
 impl Transport for PicksItself {
     fn write(&mut self, data: &[u8]) -> bool {
         let command = String::from_utf8_lossy(data).trim().replace(' ', "");
+        if let Some(address) = command.strip_prefix("ATSH") {
+            self.address = address.into();
+        }
+        if let Some(on) = command.strip_prefix("ATH") {
+            self.headers = on == "1";
+        }
         let line = match command.as_str() {
             "ATZ" => "OBD-Diag AGV4000B v1.3",
+            "3E00" if self.engine && self.address == "7E0" => {
+                assert!(self.headers, "nobody could tell who answers");
+                "7E8 02 7E 00"
+            }
             "ATDP" => "ISO 15765-4, CAN (11/500)",
             "0100" => "41 00 98 3B A0 11",
             c if c.starts_with("ATCRA") => "? WRONG HEXCHAR COUNT",
@@ -1694,6 +1708,29 @@ fn a_scan_blames_the_adapter_and_not_the_car() {
     assert_eq!(finished["present"], 0);
     let note = finished["note"].as_str().unwrap();
     assert!(note.contains("ATSH/ATCRA"), "{note}");
+}
+
+#[test]
+fn a_scan_says_how_many_units_the_adapter_could_not_ask() {
+    let sink = Arc::new(Collect::default());
+    let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
+    worker.apply_settings(AppSettings::default());
+    worker.handle(Job::OpenTransport {
+        transport: Box::new(PicksItself {
+            engine: true,
+            ..PicksItself::default()
+        }),
+        protocol_order: "6".into(),
+    });
+    sink.take();
+    worker.handle(Job::ScanUds("VAG".into()));
+    let events = sink.take();
+    let finished = &Collect::named(&events, "uds_scan_finished")[0];
+    assert_eq!(finished["present"], 1, "{finished}");
+    assert_eq!(finished["note"], "");
+    assert!(finished["notAsked"].as_u64().unwrap() > 5, "{finished}");
+    let reason = finished["reason"].as_str().unwrap();
+    assert!(reason.contains("ATSH/ATCRA"), "{reason}");
 }
 
 /// A car for the KKL scan of all units: the units fitted, the ones that stay
