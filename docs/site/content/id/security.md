@@ -65,7 +65,9 @@ checksum untuk dibandingkan dengan barisnya di `SHA256SUMS`.
 1. Copot pemasangan program: di Windows lewat Pengaturan, Aplikasi; di macOS seret Caruspex keluar dari Aplikasi;
    di Linux hapus AppImage atau jalankan `sudo apt remove caruspex`.
 2. Hapus data Anda: tombol **Buka lokasi penyimpanan** di pengaturan menunjukkan folder berisi pengaturan, garasi,
-   dan laporan crash. Hapus folder itu. Rekaman dan laporan yang Anda simpan sendiri ada di tempat Anda menyimpannya.
+   dan laporan crash. Hapus folder itu. Rekaman dan laporan yang Anda simpan sendiri ada di tempat Anda
+   menyimpannya. Versi setelah 0.31 juga punya tombol **Hapus semua data** di pengaturan; tekan sebelum mencopot
+   pemasangan.
 3. Di ponsel, hapus aplikasinya. Datanya ikut terhapus. Cadangan ponsel mungkin masih berisi salinannya.
 
 ## Untuk pengembang dan perusahaan {#integrators}

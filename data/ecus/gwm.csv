@@ -1,0 +1,27 @@
+# Great Wall (GWM), known from Haval models. 11 bit. Outside the OBD addresses the
+# answer comes at request plus 40, which the generic sweep does not listen to.
+#
+# Sources (checked 2026-12-23), named per row in the note column:
+# OBDb    github.com/OBDb, CC BY-SA 4.0, with recorded answers of a real car in
+#         the test cases there. Only the address is taken, as a fact:
+#         Haval-H6-HEV at 087f2618a7e9, Haval-Jolion at 522e9d9ef33c and
+#         Haval-Jolion-HEV at b4dc96e7943d
+# GWM-CAN-Tools  github.com/DymOK93/GWM-CAN-Tools at fc18670c756f (MIT): both ids
+#         in the source, no recorded answer, car not named
+# gwm-eng-menu   github.com/bndrv/gwm-eng-menu at 26312d60737e (MIT)
+# The names of the OBDb rows come from their signals.
+# A short list: the scan asks these units first and then the usual range of
+# addresses, so nothing that answers is missed (PARTIAL_LISTS in
+# crates/caruspex-data/src/ecu_addresses.rs).
+# Caruspex has not tried any of these on a car.
+family,kind,request,response,bits,name_de,name_en,note
+GWM,engine,7E0,7E8,11,Motorsteuerung,Engine control,Haval H6 HEV and Jolion; OBDb 2024 and 2025
+GWM,gearbox,7E1,7E9,11,Getriebesteuerung,Transmission control,Haval Jolion; OBDb names both ids but has no recorded answer
+GWM,brakes,782,7C2,11,Bremsen und ESC,Brakes and ESC,Haval H6 HEV and Jolion; OBDb 2024 and 2025
+GWM,instruments,766,7A6,11,Kombiinstrument,Instrument cluster,GWM-CAN-Tools
+GWM,instruments,777,7B7,11,Head-up-Display,Head up display,GWM-CAN-Tools
+GWM,climate,763,7A3,11,Klimaanlage,Climate control,Haval H6 HEV and Jolion HEV; OBDb 2024 and 2025
+GWM,infotainment,773,7B3,11,Radio und Bildschirm,Radio and screen,Haval H9 2024; gwm-eng-menu; GWM-CAN-Tools
+GWM,battery,78B,7CB,11,Hochvoltbatterie,High voltage battery,Haval H6 HEV and Jolion HEV; OBDb 2024 and 2025
+GWM,hybrid,787,7C7,11,Antriebsmotor und Generator,Drive motor and generator,Haval H6 HEV and Jolion HEV; OBDb 2024 and 2025
+GWM,other,76C,7AC,11,Reifendruckkontrolle,Tyre pressure monitoring,Haval H6 HEV; OBDb 2025; GWM-CAN-Tools

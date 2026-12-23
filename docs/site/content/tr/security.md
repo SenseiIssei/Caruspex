@@ -66,6 +66,7 @@ içindeki satırla karşılaştırılacak toplamı gösterir.
    sürükleyerek; Linux'ta AppImage dosyasını silerek ya da `sudo apt remove caruspex` ile.
 2. Verilerinizi silin: ayarlardaki **Depolama konumunu aç** düğmesi ayarların, garajın ve çökme raporlarının
    bulunduğu klasörleri gösterir. Onları silin. Kendi kaydettiğiniz kayıtlar ve raporlar, kaydettiğiniz yerdedir.
+   0.31 sonrası sürümlerde ayarlarda **Tüm verileri sil** düğmesi de vardır; programı kaldırmadan önce ona basın.
 3. Telefonda uygulamayı silin. Verileri de onunla birlikte silinir. Telefonun yedeğinde bir kopya kalmış olabilir.
 
 ## Geliştiriciler ve şirketler için {#integrators}

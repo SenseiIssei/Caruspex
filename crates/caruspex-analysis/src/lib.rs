@@ -16,6 +16,7 @@ pub mod message;
 pub mod performance_timer;
 pub mod readiness;
 mod series;
+pub mod trip_compare;
 pub mod trip_computer;
 pub mod truck_health;
 pub mod truck_used;

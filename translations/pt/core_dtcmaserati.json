@@ -1,0 +1,18 @@
+{
+ "c-dtcmaserati-1": "Luzes de posição laterais dianteiras",
+ "c-dtcmaserati-2": "Interruptor interno de abertura da porta",
+ "c-dtcmaserati-3": "Circuito de controle da lanterna e luz de freio %1 esquerda",
+ "c-dtcmaserati-4": "Circuito de controle da lanterna e luz de freio %1 direita",
+ "c-dtcmaserati-5": "Módulo de controle ainda em modo de fábrica",
+ "c-dtcmaserati-6": "Falha recuperável detectada pelo monitoramento de segurança",
+ "c-dtcmaserati-7": "Sinal interno do módulo de controle da suspensão ativa",
+ "c-dtcmaserati-8": "Fusível do módulo de corrente iônica banco %1",
+ "c-dtcmaserati-9": "Módulo da fechadura da porta do passageiro",
+ "c-dtcmaserati-10": "Pressão do diferencial de deslizamento limitado",
+ "c-dtcmaserati-11": "Falha de ignição, sem faísca na pré-câmara",
+ "c-dtcmaserati-12": "Falha de ignição, sem faísca na vela lateral",
+ "c-dtcmaserati-13": "Módulo %1 da bateria híbrida/VE",
+ "c-dtcmaserati-14": "Válvula solenoide do levantamento variável das válvulas (MultiAir)",
+ "c-dtcmaserati-15": "Válvula ativa do escapamento",
+ "c-dtcmaserati-16": "queimado"
+}

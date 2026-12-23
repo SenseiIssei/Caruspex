@@ -107,6 +107,7 @@ Der Name kommt vom Haruspex, dem antiken Deuter, der aus den Innereien las. Hier
 
 **Messen**
 - Bordcomputer: Verbrauch live und im Schnitt, Kosten, CO₂, Strecke und eine sanfte Bewertung des Fahrstils, auch bei Autos ohne eigenen Bordcomputer
+- Fahrten vergleichen: zwei gespeicherte Fahrten nach Drehzahl, Tempo oder Last übereinander, zum Beispiel vor und nach einer Reparatur, deutliche Unterschiede zuerst
 - Leistung: 0 bis 100, 80 bis 120, Viertelmeile und Bremsweg aus dem Tachosignal (nur auf abgesperrter Strecke)
 - Batterie und Lichtmaschine: Ruhespannung, Einbruch beim Anlassen, Ladespannung mit und ohne Last, geführt in vier Schritten
 

@@ -1,0 +1,18 @@
+{
+ "c-dtcmaserati-1": "Ön yan işaret lambaları",
+ "c-dtcmaserati-2": "İç kapı açma anahtarı",
+ "c-dtcmaserati-3": "Sol arka lamba ve fren lambası %1 kontrol devresi",
+ "c-dtcmaserati-4": "Sağ arka lamba ve fren lambası %1 kontrol devresi",
+ "c-dtcmaserati-5": "Kontrol ünitesi hâlâ fabrika modunda",
+ "c-dtcmaserati-6": "Güvenlik izlemesi tarafından algılanan giderilebilir arıza",
+ "c-dtcmaserati-7": "Aktif süspansiyon kontrol ünitesi dahili sinyali",
+ "c-dtcmaserati-8": "İyon akımı modülü sigortası sıra %1",
+ "c-dtcmaserati-9": "Yolcu kapısı kilit modülü",
+ "c-dtcmaserati-10": "Sınırlı kaymalı diferansiyel basıncı",
+ "c-dtcmaserati-11": "Ateşleme sorunu, ön yanma odasında kıvılcım yok",
+ "c-dtcmaserati-12": "Ateşleme sorunu, yan bujide kıvılcım yok",
+ "c-dtcmaserati-13": "Hibrit/EV aküsü modülü %1",
+ "c-dtcmaserati-14": "Değişken supap kalkışı solenoid valfi (MultiAir)",
+ "c-dtcmaserati-15": "Aktif egzoz klapesi",
+ "c-dtcmaserati-16": "yanmış"
+}

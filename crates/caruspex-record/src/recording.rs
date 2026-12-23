@@ -31,6 +31,7 @@
 //! program crashed, the disk was full) still plays back.
 
 use caruspex_i18n::l;
+use std::io::{BufRead, Read as _};
 
 // The JSON Lines format, writing a recording and playing one back.
 mod json;
@@ -252,39 +253,34 @@ pub(crate) fn normalize_command(command: &[u8]) -> Vec<u8> {
         .collect()
 }
 
-/// Reads a recording from text. Fails with an error text if the content is
-/// not a Caruspex recording at all; single unreadable lines are only counted
-/// in `skipped_lines`.
-pub fn parse_recording(text: impl AsRef<[u8]>) -> Result<Recording, String> {
-    let text = text.as_ref();
-    let mut out = Recording::default();
-    let mut have_header = false;
-    let mut start = 0;
-    while start < text.len() {
-        let (end, last_without_newline) = match text[start..].iter().position(|&c| c == b'\n') {
-            Some(p) => (start + p, false),
-            None => (text.len(), true),
-        };
-        let mut line = &text[start..end];
-        start = end + 1;
+/// Reads a recording line by line; the caller keeps what it needs of the
+/// events, so a long drive does not have to fit into the memory.
+#[derive(Default)]
+struct LineReader {
+    /// Everything but the events.
+    head: Recording,
+    have_header: bool,
+}
+
+impl LineReader {
+    /// The event of a line, if it holds one. `last` is the last line of a
+    /// file that does not end with a line break.
+    fn line(&mut self, mut line: &[u8], last: bool) -> Result<Option<RecordedEvent>, String> {
         if line.last() == Some(&b'\r') {
             line = &line[..line.len() - 1];
         }
         if line.iter().all(|&c| c == b' ' || c == b'\t') {
-            continue;
+            return Ok(None);
         }
 
         let fields = FlatJsonParser::new(line).parse();
 
-        if !have_header {
+        if !self.have_header {
+            let out = &mut self.head;
             let Some(fields) =
                 fields.filter(|f| text_field(f, "format") == RECORDING_FORMAT.as_bytes())
             else {
-                return Err(l(
-                    "Die Datei ist keine Caruspex-Aufnahme.",
-                    "The file is not a Caruspex recording.",
-                )
-                .to_string());
+                return Err(not_a_recording());
             };
             out.version = match fields.get(&b"version"[..]) {
                 Some(JsonValue::Number(n)) => *n as i32,
@@ -303,8 +299,8 @@ pub fn parse_recording(text: impl AsRef<[u8]>) -> Result<Recording, String> {
             out.protocol = string_field(&fields, "protocol");
             out.protocol_id = string_field(&fields, "protocolId");
             out.network = string_field(&fields, "route") == ROUTE_NETWORK;
-            have_header = true;
-            continue;
+            self.have_header = true;
+            return Ok(None);
         }
 
         let event = fields.and_then(|fields| {
@@ -325,17 +321,115 @@ pub fn parse_recording(text: impl AsRef<[u8]>) -> Result<Recording, String> {
             Some(RecordedEvent { t, direction, data })
         });
         match event {
-            Some(event) => out.events.push(event),
-            // A broken last line without a line end is what a crash while
+            Some(event) => return Ok(Some(event)),
+            // A last line without its line break is what a crash while
             // writing leaves behind. Anything else broken is counted.
-            None if last_without_newline => out.truncated = true,
-            None => out.skipped_lines += 1,
+            None if last => self.head.truncated = true,
+            None => self.head.skipped_lines += 1,
+        }
+        Ok(None)
+    }
+
+    fn finish(self) -> Result<Recording, String> {
+        if !self.have_header {
+            return Err(l("Die Aufnahme ist leer.", "The recording is empty.").to_string());
+        }
+        Ok(self.head)
+    }
+}
+
+fn not_a_recording() -> String {
+    l(
+        "Die Datei ist keine Caruspex-Aufnahme.",
+        "The file is not a Caruspex recording.",
+    )
+    .to_string()
+}
+
+/// Reads a recording from text. Fails with an error text if the content is
+/// not a Caruspex recording at all; single unreadable lines are only counted
+/// in `skipped_lines`.
+pub fn parse_recording(text: impl AsRef<[u8]>) -> Result<Recording, String> {
+    let mut events = Vec::new();
+    let mut reader = LineReader::default();
+    for line in text.as_ref().split_inclusive(|&c| c == b'\n') {
+        let body = line.strip_suffix(b"\n");
+        events.extend(reader.line(body.unwrap_or(line), body.is_none())?);
+    }
+    let mut out = reader.finish()?;
+    out.events = events;
+    Ok(out)
+}
+
+/// Like [`parse_recording`], but hands every event on as it is read and
+/// keeps none: the result carries only what the file says about itself.
+/// `take` also gets that head, for the protocol.
+pub(crate) fn stream_recording(
+    lines: &mut Lines<impl BufRead>,
+    mut take: impl FnMut(&Recording, RecordedEvent),
+) -> Result<Recording, String> {
+    let mut reader = LineReader::default();
+    while let Some((line, last)) = lines.next()? {
+        if let Some(event) = reader.line(line, last)? {
+            take(&reader.head, event);
         }
     }
-    if !have_header {
-        return Err(l("Die Aufnahme ist leer.", "The recording is empty.").to_string());
+    reader.finish()
+}
+
+/// The lines of a file, one at a time in the same buffer.
+pub(crate) struct Lines<R> {
+    source: R,
+    buffer: Vec<u8>,
+    /// The line in the buffer has not been handed out yet.
+    waiting: bool,
+}
+
+impl<R: BufRead> Lines<R> {
+    /// No line of ours comes near this; a file without line breaks is
+    /// something else and must not fill the memory.
+    const LONGEST: u64 = 1 << 20;
+
+    pub(crate) fn new(source: R) -> Self {
+        Lines {
+            source,
+            buffer: Vec::new(),
+            waiting: false,
+        }
     }
-    Ok(out)
+
+    fn fill(&mut self) -> Result<(), String> {
+        if !self.waiting {
+            self.buffer.clear();
+            (&mut self.source)
+                .take(Self::LONGEST)
+                .read_until(b'\n', &mut self.buffer)
+                .map_err(|e| e.to_string())?;
+            if self.buffer.len() as u64 == Self::LONGEST && self.buffer.last() != Some(&b'\n') {
+                return Err(not_a_recording());
+            }
+        }
+        Ok(())
+    }
+
+    /// The next line without taking it, to see what kind of file this is.
+    pub(crate) fn peek(&mut self) -> Result<&[u8], String> {
+        self.fill()?;
+        self.waiting = true;
+        Ok(&self.buffer)
+    }
+
+    /// The next line without its line break, and whether the break was
+    /// missing.
+    pub(crate) fn next(&mut self) -> Result<Option<(&[u8], bool)>, String> {
+        self.fill()?;
+        self.waiting = false;
+        if self.buffer.is_empty() {
+            return Ok(None);
+        }
+        let body = self.buffer.strip_suffix(b"\n");
+        Ok(Some((body.unwrap_or(&self.buffer), body.is_none())))
+    }
 }
 
 /// A recording as the file the recording transport writes, header first.

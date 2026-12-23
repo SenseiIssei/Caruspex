@@ -11,6 +11,7 @@ mod advice;
 mod android;
 mod cli;
 mod commands;
+mod compare;
 mod crash;
 mod garage;
 #[cfg(target_os = "ios")]
@@ -31,6 +32,7 @@ mod webview_gtk;
 mod webview_mac;
 #[cfg(windows)]
 mod webview_win;
+mod wipe;
 mod worker;
 
 /// The worker as tests/perf.rs measures it (docs/performance.md). Not an
@@ -423,6 +425,9 @@ pub fn run() {
             commands::read_model_file,
             commands::garage_load,
             commands::garage_save,
+            commands::garage_damaged,
+            commands::garage_damaged_seen,
+            commands::delete_all_data,
             commands::list_serial_ports,
             commands::list_j2534_devices,
             commands::list_socketcan_interfaces,
@@ -477,6 +482,7 @@ pub fn run() {
             commands::tune_simulate,
             commands::tune_compare_log,
             commands::tune_compare_example,
+            commands::compare_drives,
             commands::ecu_families,
             commands::scan_uds,
             commands::ask_left_out_unit,

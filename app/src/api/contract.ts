@@ -69,7 +69,7 @@ import type {
 } from "./types";
 // Types of the measure pages (trip computer, performance, battery test).
 import type { BatteryInput, BatteryReport, BatteryStepInfo, PerformanceReport, SpeedSample, TripConfig, TripSummary } from "./types";
-import type { TuneComparison, TuneInput, TuneResult } from "./types";
+import type { DriveAxis, DriveComparison, TuneComparison, TuneInput, TuneResult } from "./types";
 
 type Cmd<A, R> = { args: A; result: R };
 type None = Record<never, never>;
@@ -145,6 +145,13 @@ export interface Commands {
   // in the user's data folder, same format as the Qt version.
   garage_load: Cmd<None, GarageCar[]>;
   garage_save: Cmd<{ cars: GarageCar[] }, void>;
+  // The copy of a garage file that was damaged when it was loaded; null when
+  // there is none or the user has read about it (garage_damaged_seen).
+  garage_damaged: Cmd<None, string | null>;
+  garage_damaged_seen: Cmd<None, void>;
+  // Garage, settings, crash and test reports. Returns the files that could not
+  // be deleted. Only through deleteAllData (state/deleteData.ts).
+  delete_all_data: Cmd<None, string[]>;
 
   // --- Connecting (Worker slots) ---------------------------------------------
   list_serial_ports: Cmd<None, SerialPortInfo[]>;
@@ -239,6 +246,10 @@ export interface Commands {
   tune_compare_log: Cmd<{ path: string; input: TuneInput }, TuneComparison>;
   // The same with an invented full-load pull, to see how the table reads.
   tune_compare_example: Cmd<{ input: TuneInput }, TuneComparison>;
+
+  // --- Two saved drives. Reads files only, never reaches the car ----------------
+  // Recordings, the CSV of the live values or of `caruspex_cli log`.
+  compare_drives: Cmd<{ a: string; b: string; axis: DriveAxis }, DriveComparison>;
 
   // --- UDS -----------------------------------------------------------------------
   // Empty family: generic sweep over the usual address range.

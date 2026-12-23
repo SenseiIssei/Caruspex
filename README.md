@@ -131,6 +131,7 @@ forced per run with `--language fr` and so on. How translations are made and che
 
 ### Measuring
 - Trip computer: consumption live and on average, cost, CO2, distance and a gentle driving style score, even for cars without a trip computer of their own.
+- Compare drives: two saved drives on top of each other by engine speed, road speed or load, for example before and after a repair, with clear differences first.
 - Performance: 0 to 100 km/h, 80 to 120, quarter mile and braking distance from the speed signal (closed roads only).
 - Battery and alternator: resting voltage, cranking dip, charging voltage with and without load, guided in four steps.
 

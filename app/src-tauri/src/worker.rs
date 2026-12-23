@@ -343,6 +343,8 @@ pub struct Worker {
     /// The brand family of the connected car once its VIN was read, and what
     /// the last scan did not ask because it can set off that car's alarm.
     car_family: Option<String>,
+    /// The VIN belongs to a car another maker builds for the brand.
+    built_by_another: bool,
     /// The VIN of the car, as far as it was read.
     car_vin: String,
     /// The car was asked for its VIN on this connection. One that has none
@@ -455,6 +457,7 @@ impl Worker {
             watch: watch::FaultWatch::default(),
             uds_bus: StnBus::HighSpeed,
             car_family: None,
+            built_by_another: false,
             car_vin: String::new(),
             vin_asked: false,
             network_vin: String::new(),

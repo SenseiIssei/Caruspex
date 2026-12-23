@@ -210,12 +210,18 @@ impl PidSpec {
 /// decides which one is handed out, so names and units follow it.
 pub fn pid_table() -> &'static [PidSpec] {
     static GERMAN: OnceLock<Vec<PidSpec>> = OnceLock::new();
-    static ENGLISH: OnceLock<Vec<PidSpec>> = OnceLock::new();
     if language() == Language::English {
-        ENGLISH.get_or_init(|| table::build_table(true))
+        english_pid_table()
     } else {
         GERMAN.get_or_init(|| table::build_table(false))
     }
+}
+
+/// The table with the English names, whatever the active language: files that
+/// the command line writes name their columns after it.
+pub fn english_pid_table() -> &'static [PidSpec] {
+    static ENGLISH: OnceLock<Vec<PidSpec>> = OnceLock::new();
+    ENGLISH.get_or_init(|| table::build_table(true))
 }
 
 pub fn find_pid(pid: i32) -> Option<&'static PidSpec> {

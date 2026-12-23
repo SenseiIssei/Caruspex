@@ -13,7 +13,7 @@ use caruspex_link::StnBus;
 use caruspex_protocols::{
     Uds, UdsEcu, bmw_survey, find_present_ecus, scan_ecus, scan_ecus_after_survey,
 };
-use caruspex_vehicles::catalog::vin_never_over_can;
+use caruspex_vehicles::catalog::{code_brand, match_vin, vin_never_over_can};
 use caruspex_vehicles::vin::decode_vin;
 use serde_json::json;
 
@@ -80,10 +80,22 @@ impl Worker {
             let info = decode_vin(&vin, 0);
             let brand = brand_for_codes(&info.brand, &info.brand_candidates);
             self.car_family = Some(brand_family(brand));
+            self.built_by_another = match_vin(&info)
+                .generation
+                .is_some_and(|g| code_brand(g).is_empty());
             self.never_over_can |= vin_never_over_can(&vin);
             self.car_vin.clone_from(&vin);
         }
         vin
+    }
+
+    /// The family whose code texts fit the car. Empty for a car another
+    /// maker builds, while what can set off the alarm still goes by the badge.
+    pub(super) fn code_family(&self) -> &str {
+        match &self.car_family {
+            Some(family) if !self.built_by_another => family,
+            _ => "",
+        }
     }
 
     /// Takes the units out of the list that can set off the alarm, of the

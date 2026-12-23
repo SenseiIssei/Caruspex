@@ -81,10 +81,13 @@ pub(crate) fn starts_with(text: &str, code: &str) -> Option<usize> {
         let have = text.next()?;
         let fits = match c {
             // Read to the end of the class in any case.
-            b'[' => code
-                .by_ref()
-                .take_while(|&c| c != b']')
-                .fold(false, |fits, c| fits || c == have),
+            b'[' => {
+                code.by_ref()
+                    .take_while(|&c| c != b']')
+                    .filter(|&c| c == have)
+                    .count()
+                    > 0
+            }
             b'#' => have.is_ascii_digit(),
             b'@' => have.is_ascii_alphabetic(),
             b'?' => continue,

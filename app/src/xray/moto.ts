@@ -212,7 +212,7 @@ export function motoSpec(brand: string, model: string, chosen?: MotoStyle): Moto
 
 // --- The numbers per kind --------------------------------------------------------
 
-interface StyleSpec {
+export interface StyleSpec {
   // Outer diameter and width of the tyres in metres.
   frontWheel: number;
   rearWheel: number;
@@ -260,13 +260,13 @@ const STYLES: Record<MotoStyle, StyleSpec> = {
   },
   enduro: {
     frontWheel: 0.72, rearWheel: 0.69, frontTyre: 0.09, rearTyre: 0.15, rake: 27, seat: 0.87, head: 1.06, bar: 1.18, barHalf: 0.43,
-    clipOns: false, fairing: "beak", screen: 1.4, cases: false, spokes: "wire", frontDiscs: 2, exhaust: "high", pivot: 0.41, engineY: 0.42,
+    clipOns: false, fairing: "beak", screen: 1.38, cases: false, spokes: "wire", frontDiscs: 2, exhaust: "high", pivot: 0.41, engineY: 0.42,
     tank: [0.52, 0.27, 0.42],
   },
   cruiser: {
     frontWheel: 0.66, rearWheel: 0.64, frontTyre: 0.13, rearTyre: 0.19, rake: 30, seat: 0.7, head: 0.92, bar: 1.0, barHalf: 0.43,
     clipOns: false, fairing: "none", screen: 0, cases: false, spokes: "cast", frontDiscs: 1, exhaust: "twin", pivot: 0.33, engineY: 0.36,
-    tank: [0.46, 0.22, 0.3],
+    tank: [0.52, 0.22, 0.31],
   },
   scooter: {
     frontWheel: 0.52, rearWheel: 0.5, frontTyre: 0.11, rearTyre: 0.13, rake: 27, seat: 0.78, head: 0.98, bar: 1.06, barHalf: 0.37,
@@ -294,6 +294,109 @@ const ENGINES: Record<MotoEngine, EngineSpec> = {
   v4: { width: 0.34, bore: 0.08, banks: [{ tilt: -1.05, z: [-0.05, 0.05] }, { tilt: 0.5, z: [-0.05, 0.05] }] },
   boxer: { width: 0.28, bore: 0.12, banks: [] },
 };
+
+// --- The marks ----------------------------------------------------------------------
+
+// The points everything on a bike is placed by, shared with the builders of
+// its parts (parts/moto.ts, parts/bodywork.ts).
+export interface MotoMarks {
+  style: MotoStyle;
+  st: StyleSpec;
+  scooter: boolean;
+  boxer: boolean;
+  // Radius and width of the tyres, the axles.
+  rf: number;
+  rr: number;
+  ft: number;
+  rt: number;
+  fx: number;
+  rx: number;
+  // The rear end of the bodywork.
+  tail: number;
+  // The steering axis: its direction upwards, the way across it to the
+  // front, top and bottom of the steering head.
+  theta: number;
+  up: [number, number];
+  ahead: [number, number];
+  HT: Vec3;
+  HB: Vec3;
+  // Across: fork legs, swingarm, chain, the brake discs.
+  forkZ: number;
+  armZ: number;
+  chainZ: number;
+  discF: number;
+  discR: number;
+  driveSide: 1 | -1;
+  // The swingarm's pivot, the crankcase.
+  px: number;
+  py: number;
+  ex: number;
+  ey: number;
+  engineWidth: number;
+  seat: number;
+  tankFront: number;
+  tankRear: number;
+  bar: Vec3;
+  lamp: Vec3;
+}
+
+export function motoMarks(spec: MotoSpec, at: { length: number; width: number; frontAxle: number; rearAxle: number; rearTyre: number }): MotoMarks {
+  const st = STYLES[spec.style];
+  const scooter = spec.style === "scooter";
+  const boxer = spec.engine === "boxer";
+  const rf = st.frontWheel / 2;
+  const rr = st.rearWheel / 2;
+  const rt = at.rearTyre;
+  const { frontAxle: fx, rearAxle: rx } = at;
+  const theta = (st.rake * Math.PI) / 180;
+  const up: [number, number] = [-Math.sin(theta), Math.cos(theta)];
+  // The legs stand a little ahead of the axis they turn about.
+  const HT: Vec3 = [fx - (st.head - rf) * Math.tan(theta) - FORK_OFFSET / Math.cos(theta), st.head, 0];
+  const px = rx + st.pivot * (fx - rx);
+  const tankFront = HT[0] - 0.045;
+  const { style } = spec;
+  return {
+    style, st, scooter, boxer, rf, rr, ft: st.frontTyre, rt, fx, rx, theta, up, HT,
+    tail: Math.max(-at.length / 2 + 0.05, rx - rr * { naked: 0.6, sport: 0.62, touring: 0.98, enduro: 0.98, cruiser: 1.2, scooter: 1.2 }[style]),
+    ahead: [Math.cos(theta), Math.sin(theta)],
+    HB: [HT[0] - up[0] * 0.17, HT[1] - up[1] * 0.17, 0],
+    forkZ: st.frontTyre / 2 + (scooter ? 0.036 : 0.044),
+    armZ: rt / 2 + 0.05,
+    chainZ: rt / 2 + 0.02,
+    discF: st.frontTyre / 2 + 0.006,
+    discR: rt / 2 - 0.008,
+    driveSide: 1,
+    px,
+    py: rr + (scooter ? 0.02 : 0.1),
+    ex: scooter ? px + 0.06 : px + 0.27,
+    ey: st.engineY,
+    engineWidth: boxer ? 0.28 : ENGINES[spec.engine].width,
+    seat: st.seat,
+    tankFront,
+    tankRear: tankFront - st.tank[0],
+    bar: [HT[0] - (st.clipOns ? 0.1 : style === "cruiser" ? 0.2 : 0.09), st.bar, Math.min(st.barHalf, at.width / 2 - 0.04)],
+    lamp: style === "sport" ? [HT[0] + 0.3, HT[1] - 0.09, 0]
+      : style === "touring" ? [HT[0] + 0.27, HT[1] - 0.1, 0]
+      : style === "enduro" ? [HT[0] + 0.22, HT[1] - 0.07, 0]
+      : scooter ? [HT[0] + 0.18, HT[1] - 0.13, 0]
+      : style === "cruiser" ? [HT[0] + 0.17, HT[1] - 0.05, 0]
+      : [HT[0] + 0.15, HT[1] - 0.07, 0],
+  };
+}
+
+const FORK_OFFSET = 0.032;
+
+// The middle line of the windscreen from its lower edge to the top, and half
+// its width.
+export function screenOf(m: MotoMarks): { bottom: Vec3; top: Vec3; half: number } | null {
+  if (m.st.screen <= 0) return null;
+  const [h, lean, half] = { sport: [0.24, 0.95, 0.155], touring: [0.4, 0.55, 0.215], enduro: [0.3, 0.5, 0.2], scooter: [0.25, 0.4, 0.17], naked: [0, 0, 0], cruiser: [0, 0, 0] }[m.style] as Vec3;
+  const bottom: Vec3 = [m.HT[0] + (m.style === "sport" ? 0.18 : m.scooter ? 0.12 : 0.17), m.st.screen - h * Math.cos(lean), 0];
+  return { bottom, top: [bottom[0] - h * Math.sin(lean), m.st.screen, 0], half };
+}
+
+export const marksOf = (layout: Pick<CarLayout, "moto" | "hull" | "frontAxle" | "rearAxle" | "wheels">): MotoMarks =>
+  motoMarks(layout.moto!, { length: layout.hull.length, width: layout.hull.width, frontAxle: layout.frontAxle, rearAxle: layout.rearAxle, rearTyre: layout.wheels[1]!.width });
 
 // --- The envelope -------------------------------------------------------------------
 
@@ -379,32 +482,25 @@ export function buildMotoLayout(input: XrayInput): CarLayout {
   const st = STYLES[spec.style];
   const eng = ENGINES[spec.engine];
   const rf = st.frontWheel / 2;
-  const rr = st.rearWheel / 2;
+  // The row of the bike knows its rear tyre.
+  const shape = shapeFor(a, BodyType.Motorcycle);
+  const rr = (shape.source === "profile" ? Math.min(0.72, Math.max(0.45, shape.wheel)) : st.rearWheel) / 2;
   const ft = st.frontTyre;
-  const rt = spec.style === "scooter" || spec.style === "enduro" ? st.rearTyre : Math.min(0.24, Math.max(0.14, a.trackMm / 1000));
+  // Only a real tyre width counts (bit 16): the typical one grows with the
+  // width of the bike, and that is the handlebar's.
+  const rt = a.measuredFields & 16 ? Math.min(0.24, Math.max(0.1, a.trackMm / 1000)) : st.rearTyre;
   const WB = Math.min(1.85, Math.max(1.2, a.wheelbaseMm / 1000));
   const L = Math.max(a.lengthMm / 1000, WB + rf + rr + 0.16);
   const frontAxle = L / 2 - rf - 0.04;
   const rearAxle = frontAxle - WB;
-  const tail = -L / 2 + 0.05;
-  const theta = (st.rake * Math.PI) / 180;
-  const forkDir: [number, number] = [-Math.sin(theta), Math.cos(theta)];
-  const HT: Vec3 = [frontAxle - (st.head - rf) * Math.tan(theta), st.head, 0];
-  const HB: Vec3 = [HT[0] - forkDir[0] * 0.17, HT[1] - forkDir[1] * 0.17, 0];
-  const scooter = spec.style === "scooter";
-  const px = rearAxle + st.pivot * WB;
-  const py = rr + 0.1;
-  const ex = scooter ? px + 0.06 : px + 0.27;
-  const ey = st.engineY;
-  const seat = st.seat;
-  const boxer = spec.engine === "boxer";
-  const engineWidth = boxer ? 0.28 : eng.width;
+  const W0 = Math.max(a.widthMm / 1000, st.barHalf * 2 + 0.06, spec.engine === "boxer" ? 0.98 : 0, st.cases ? rt + 0.88 : 0);
+  const m = motoMarks(spec, { length: L, width: W0, frontAxle, rearAxle, rearTyre: rt });
+  const { scooter, boxer, engineWidth, tail, up, HT, HB, forkZ, armZ, px, py, ex, ey, seat, driveSide } = m;
 
   // The envelope: wide enough for the handlebar, the cases and a boxer's
   // cylinders, high enough for the windscreen.
-  const W = Math.max(a.widthMm / 1000, st.barHalf * 2 + 0.06, boxer ? 0.98 : 0, st.cases ? rt + 0.88 : 0);
+  const W = W0;
   const H = Math.max(a.heightMm / 1000, st.screen + 0.05, st.bar + 0.06, HT[1] + 0.22);
-  const shape = shapeFor(a, BodyType.Motorcycle);
   const profile = bodyGeometry(L, H, WB, rf, shape).profile;
   const hull = envelope(L, W, H, profile);
 
@@ -413,8 +509,7 @@ export function buildMotoLayout(input: XrayInput): CarLayout {
   const anchors: Record<string, Vec3> = {};
 
   // --- Wheels with their brake discs.
-  const discR = scooter ? 0.11 : spec.style === "enduro" ? 0.14 : 0.155;
-  const driveSide = spec.drive === "belt" && !scooter ? -1 : 1;
+  const discR = scooter ? 0.12 : spec.style === "enduro" ? 0.15 : spec.style === "sport" ? 0.16 : 0.155;
   const wheels: Wheel[] = [
     {
       center: [frontAxle, rf, 0],
@@ -430,29 +525,29 @@ export function buildMotoLayout(input: XrayInput): CarLayout {
       width: rt,
       front: false,
       driven: true,
-      moto: { discs: [{ side: -driveSide, radius: scooter ? 0.1 : 0.11 }], spokes: st.spokes },
+      moto: { discs: [{ side: -driveSide, radius: scooter ? 0.11 : 0.115 }], spokes: st.spokes },
     },
   ];
 
-  // --- Fork, steering head, triple clamps.
-  const forkZ = ft / 2 + 0.045;
-  const axle: Vec3 = [frontAxle, rf, 0];
+  // --- Fork, steering head, triple clamps. The legs run from the axle past
+  // both clamps; which half is the thick one differs by kind (parts/moto.ts).
+  const leg = (t: number, z: number): Vec3 => [frontAxle + up[0] * t, rf + up[1] * t, z];
+  const legTop = (HT[1] + 0.035 - rf) / up[1];
   for (const side of [1, -1]) {
-    parts.push(rod(`fork-${side}`, "body", "metal", [axle[0], axle[1], side * forkZ], [HT[0] - forkDir[0] * 0.02, HT[1], side * forkZ], 0.05));
-    const slider: Vec3 = [axle[0] - forkDir[0] * 0.34, axle[1] + forkDir[1] * 0.34, side * forkZ];
-    parts.push(rod(`fork-slider-${side}`, "body", "metal", [axle[0], axle[1] - 0.02, side * forkZ], slider, 0.066));
+    parts.push(rod(`fork-${side}`, "body", "metal", leg(0.28, side * forkZ), leg(legTop, side * forkZ), 0.056));
+    parts.push(rod(`fork-slider-${side}`, "body", "metal", leg(-0.04, side * forkZ), leg(0.34, side * forkZ), 0.062));
   }
   for (const [id, at] of [["clamp-top", HT], ["clamp-bottom", HB]] as const) {
-    parts.push({ ...box(id, "body", "metal", at, [0.09, 0.035, 2 * forkZ + 0.08]), tilt: theta });
+    parts.push({ ...box(id, "body", "metal", [at[0] + m.ahead[0] * 0.016, at[1] + m.ahead[1] * 0.016, 0], [0.1, 0.035, 2 * forkZ + 0.07]), tilt: m.theta });
   }
-  parts.push(rod("steering-head", "body", "metal", add(HB, [forkDir[0] * -0.03, -forkDir[1] * 0.03, 0]), add(HT, [forkDir[0] * 0.03, forkDir[1] * 0.03, 0]), 0.07));
+  parts.push(rod("steering-head", "body", "metal", add(HB, [up[0] * 0.02, up[1] * 0.02, 0]), add(HT, [up[0] * -0.02, up[1] * -0.02, 0]), 0.06));
 
   // --- Frame (one mesh), swingarm, shocks.
   const strands: Vec3[][] = [];
   for (const s of [1, -1]) {
     if (spec.style === "cruiser") {
       strands.push([HB, [HB[0] + 0.02, ey - 0.12, s * 0.1], [px + 0.05, ey - 0.14, s * 0.11], [px, py + 0.06, s * 0.11]]);
-      strands.push([[px, seat - 0.06, s * 0.12], [tail + 0.08, seat + 0.02, s * 0.09]]);
+      strands.push([[px, seat - 0.06, s * 0.12], [rearAxle + 0.26, seat - 0.066, s * (armZ + 0.008)], [rearAxle + 0.17, seat - 0.072, s * (armZ + 0.008)]]);
       strands.push([[px - 0.02, py + 0.06, s * 0.11], [px, seat - 0.06, s * 0.12]]);
     } else if (scooter) {
       strands.push([HB, [HB[0] - 0.1, 0.3, s * 0.1], [px + 0.2, 0.28, s * 0.12], [px - 0.05, seat - 0.14, s * 0.12], [tail + 0.1, seat - 0.06, s * 0.1]]);
@@ -469,17 +564,17 @@ export function buildMotoLayout(input: XrayInput): CarLayout {
   if (spec.style === "cruiser") strands.push([HT, [HT[0] - 0.3, seat + 0.04, 0], [px + 0.05, seat - 0.06, 0]]);
   tubes.push({ id: "frame", layer: "body", points: strands[0]!, branches: strands.slice(1), radius: spec.style === "cruiser" ? 0.026 : 0.02, material: "metal", zones: [] });
 
-  const armZ = rt / 2 + 0.045;
   if (!scooter) {
-    for (const s of [1, -1]) parts.push(rod(`swingarm-${s}`, "body", "metal", [px, py, s * armZ], [rearAxle, rr, s * armZ], 0.055));
+    // With a shaft its tube is the arm on that side.
+    for (const s of spec.drive === "shaft" ? [-driveSide] : [1, -1]) parts.push(rod(`swingarm-${s}`, "body", "metal", [px, py, s * armZ], [rearAxle, rr, s * armZ], 0.055));
   }
   if (spec.style === "cruiser" || scooter) {
     for (const s of scooter ? [-1] : [1, -1]) {
-      parts.push(rod(`shock-${s}`, "body", "metal", [rearAxle + 0.03, rr + 0.04, s * (armZ + 0.03)], [rearAxle + 0.16, seat - 0.08, s * (armZ + 0.03)], 0.05));
+      const z = s * (armZ + (scooter ? 0.02 : 0.045));
+      parts.push(rod(`shock-${s}`, "body", "metal", [rearAxle + 0.05, rr + 0.045, z], [rearAxle + 0.2, seat - (scooter ? 0.2 : 0.07), z], 0.06));
     }
   } else {
-    const low: Vec3 = [px + (rearAxle - px) * 0.3, py + (rr - py) * 0.3 + 0.03, 0];
-    parts.push(rod("shock", "body", "metal", low, [px + 0.02, seat - 0.13, 0], 0.06));
+    parts.push(rod("shock", "body", "metal", [px - 0.085, py - 0.1, 0], [px - 0.045, seat - 0.2, 0], 0.075));
   }
 
   // --- Engine: crankcase, gearbox behind it, the cylinders with their heads,
@@ -489,7 +584,7 @@ export function buildMotoLayout(input: XrayInput): CarLayout {
   // A scooter's belt case runs beside the rear tyre, not through it.
   const gearbox: Vec3 = scooter ? [(px + rearAxle) / 2, rr + 0.04, Math.max(0.1, rt / 2 + 0.065)] : [ex - 0.25, ey - 0.01, 0];
   parts.push({
-    ...box("gearbox", "drivetrain", "gearbox", gearbox, scooter ? [px - rearAxle + 0.05, 0.15, 0.11] : [0.18, 0.21, engineWidth * 0.86], [CarZone.Gearbox]),
+    ...box("gearbox", "drivetrain", "gearbox", gearbox, scooter ? [px - rearAxle + 0.05, 0.15, 0.11] : [0.18, 0.21, Math.min(engineWidth * 0.86, 2 * m.chainZ - 0.03)], [CarZone.Gearbox]),
     explode: scooter ? [0, 0, 0.4] : [-0.25, 0, -0.5],
   });
   anchors.gearbox = [gearbox[0], gearbox[1] + 0.13, gearbox[2]];
@@ -539,7 +634,7 @@ export function buildMotoLayout(input: XrayInput): CarLayout {
   parts.push({ ...cylinder("throttle", "drivetrain", "metal", "z", throttle, Math.max(0.08, engineWidth * 0.7), 0.05, [CarZone.Throttle]), explode: [0, 0.5, -0.5] });
   const rail: Vec3 = [throttle[0] + 0.03, throttle[1] + 0.04, throttle[2]];
   parts.push({ ...cylinder("fuel-rail", "drivetrain", "fuel", "z", rail, Math.max(0.06, engineWidth * 0.55), 0.02, [CarZone.Injection]), explode: [0, 0.55, -0.5] });
-  const airbox: Vec3 = scooter ? [px + 0.1, seat - 0.2, 0.12] : [ex - 0.14, Math.min(seat + 0.02, ey + 0.4), 0];
+  const airbox: Vec3 = scooter ? [px + 0.06, seat - 0.2, 0.1] : [ex - 0.14, Math.min(seat - 0.055, ey + 0.4), 0];
   parts.push({ ...box("airbox", "drivetrain", "metal", airbox, [0.22, 0.1, 0.22], [CarZone.Intake]), explode: [0, 0.65, -0.5] });
   tubes.push({ id: "intake-pipe", layer: "drivetrain", points: [airbox, [throttle[0], airbox[1] - 0.02, throttle[2]], throttle], radius: 0.03, material: "metal", zones: [CarZone.Intake], explode: [0, 0.55, -0.5] });
   anchors.engine = [ex, ey + 0.2, 0];
@@ -549,8 +644,8 @@ export function buildMotoLayout(input: XrayInput): CarLayout {
   anchors.ignition = coils[0] ?? anchors.engine;
 
   // --- Final drive: chain or belt round the sprockets, or the shaft.
-  const sprocket: Vec3 = scooter ? [px + 0.02, rr + 0.04, 0.12] : [ex - 0.3, ey - 0.03, driveSide * armZ];
-  const rearHub: Vec3 = [rearAxle, rr, scooter ? 0.12 : driveSide * armZ];
+  const sprocket: Vec3 = scooter ? [px + 0.02, rr + 0.04, 0.12] : [ex - 0.3, ey - 0.03, driveSide * (spec.drive === "shaft" ? armZ : m.chainZ)];
+  const rearHub: Vec3 = [rearAxle, rr, scooter ? 0.12 : sprocket[2]];
   if (spec.drive === "shaft") {
     parts.push({ ...rod("shaft", "drivetrain", "metal", sprocket, rearHub, 0.05, [CarZone.Gearbox]), explode: [0, 0, 0.35] });
     parts.push({ ...box("final-drive", "drivetrain", "gearbox", rearHub, [0.13, 0.13, 0.09], [CarZone.Gearbox]), explode: [0, 0, 0.35] });
@@ -567,22 +662,22 @@ export function buildMotoLayout(input: XrayInput): CarLayout {
   // the catalytic converter, the silencer.
   const collector: Vec3 = scooter ? [ex - 0.02, 0.2, -0.08] : [ex + 0.06, ey - 0.16, -0.04];
   const catalyst: Vec3 = scooter ? [ex - 0.16, 0.22, -0.12] : [ex - 0.1, ey - 0.17, -0.05];
-  const headers = ports.map((port): Vec3[] => [port, [port[0] + (port[0] > ex ? 0.07 : -0.05), Math.max(0.22, port[1] - 0.2), port[2] * 0.7 - 0.04], collector]);
+  const headers = ports.map((port): Vec3[] => boxer ? [port, [port[0] + 0.07, port[1] - 0.06, port[2] * 0.96], [port[0] + 0.05, ey - 0.13, port[2] * 0.5], collector] : [port, [port[0] + (port[0] > ex ? 0.07 : -0.05), Math.max(0.22, port[1] - 0.2), port[2] * 0.7 - 0.04], collector]);
   let silencer: [Vec3, Vec3];
   let second: [Vec3, Vec3] | null = null;
   switch (st.exhaust) {
     case "high":
-      silencer = [[px - 0.12, seat - 0.24, -0.17], [Math.max(tail + 0.22, px - 0.52), seat - 0.08, -0.17]];
+      silencer = [[px - 0.12, seat - 0.25, -0.19], [Math.max(tail + 0.22, px - 0.52), seat - 0.1, -0.2]];
       break;
     case "twin":
-      silencer = [[px - 0.05, 0.27, -0.19], [rearAxle - 0.12, 0.3, -0.19]];
-      second = [[px - 0.05, 0.38, -0.2], [rearAxle - 0.08, 0.41, -0.2]];
+      silencer = [[px - 0.05, 0.25, -0.215], [rearAxle - 0.14, 0.27, -0.225]];
+      second = [[px - 0.05, 0.36, -0.225], [rearAxle - 0.1, 0.385, -0.235]];
       break;
     case "scooter":
-      silencer = [[rearAxle + 0.12, 0.3, -0.15], [rearAxle - 0.26, 0.38, -0.15]];
+      silencer = [[rearAxle + 0.12, 0.28, -0.17], [rearAxle - 0.24, 0.36, -0.175]];
       break;
     default:
-      silencer = [[px - 0.04, ey - 0.06, -0.16], [px - 0.42, seat - 0.3, -0.18]];
+      silencer = [[px - 0.04, ey - 0.03, -0.2], [px - 0.4, seat - 0.27, -0.215]];
   }
   const exhaustOut: Vec3 = [0, 0, -0.85];
   tubes.push({
@@ -602,111 +697,104 @@ export function buildMotoLayout(input: XrayInput): CarLayout {
 
   // --- Cooling: the radiator in front of the engine (an oil cooler on an
   // air-cooled one), the hoses.
-  const radiator: Vec3 = scooter ? [HT[0] - 0.12, 0.42, 0] : [Math.min(ex + 0.31, frontAxle - rf * 0.55), ey + 0.27, 0];
-  const radSize: Vec3 = spec.liquid ? [0.05, scooter ? 0.2 : 0.3, scooter ? 0.26 : Math.max(0.3, engineWidth + 0.04)] : [0.04, 0.1, 0.22];
+  // Its lower edge clears the front tyre.
+  const low = ey + 0.12;
+  const free = frontAxle - Math.sqrt(Math.max(0, rf * rf - (low - rf) ** 2)) - 0.08;
+  const radiator: Vec3 = scooter ? [HT[0] + 0.1, 0.47, 0] : [Math.min(ex + 0.31, free), ey + 0.27, 0];
+  const radSize: Vec3 = spec.liquid ? [0.05, scooter ? 0.2 : 0.3, scooter ? 0.26 : Math.min(0.36, Math.max(0.3, engineWidth + 0.04))] : [0.04, 0.1, 0.22];
   parts.push({ ...box("radiator", "cooling", "cooling", radiator, radSize, [CarZone.Cooling]), tilt: 0.25 });
   anchors.cooling = [radiator[0], radiator[1] + radSize[1] / 2, 0];
   if (spec.liquid) {
-    tubes.push({ id: "hose-upper", layer: "cooling", points: [[radiator[0] - 0.03, radiator[1] + 0.1, 0.08], [radiator[0] - 0.1, radiator[1] + 0.06, 0.1], [ex + 0.1, ey + 0.2, 0.08]], radius: 0.014, material: "cooling", zones: [CarZone.Cooling] });
-    tubes.push({ id: "hose-lower", layer: "cooling", points: [[radiator[0] - 0.02, radiator[1] - 0.12, -0.08], [ex + 0.18, ey - 0.02, -0.1], [ex + 0.12, ey - 0.06, -0.08]], radius: 0.014, material: "cooling", zones: [CarZone.Cooling] });
+    tubes.push({ id: "hose-upper", layer: "cooling", points: scooter ? [[radiator[0] - 0.03, radiator[1] + 0.07, 0.08], [HT[0] - 0.02, 0.3, 0.09], [ex + 0.24, 0.285, 0.09], [ex + 0.1, ey + 0.1, 0.06]] : [[radiator[0] - 0.03, radiator[1] + 0.1, 0.08], [radiator[0] - 0.1, radiator[1] + 0.06, 0.1], [ex + 0.1, ey + 0.2, 0.08]], radius: 0.014, material: "cooling", zones: [CarZone.Cooling] });
+    tubes.push({ id: "hose-lower", layer: "cooling", points: scooter ? [[radiator[0] - 0.02, radiator[1] - 0.07, -0.08], [HT[0] - 0.02, 0.285, -0.09], [ex + 0.24, 0.27, -0.09], [ex + 0.12, ey - 0.04, -0.06]] : [[radiator[0] - 0.02, radiator[1] - 0.12, -0.08], [ex + 0.18, ey - 0.02, -0.1], [ex + 0.12, ey - 0.06, -0.08]], radius: 0.014, material: "cooling", zones: [CarZone.Cooling] });
   }
 
   // --- Tank (in front of the seat, under the seat on a scooter) and the
-  // seat; the bodywork in glass.
+  // seat; the bodywork as clear panels (parts/bodywork.ts).
   const [tankLen, tankH, tankW] = st.tank;
-  const tankFront = HT[0] - 0.05;
-  const tank: Vec3 = scooter ? [px + 0.1, seat - 0.27, 0] : [tankFront - tankLen / 2, seat + (spec.style === "cruiser" ? 0.14 : 0.09), 0];
-  parts.push({ ...box("fuel-tank", "energy", "fuel", tank, [tankLen, tankH, tankW], [CarZone.FuelTank]), shape: scooter ? "box" : "ellipsoid", tilt: scooter ? 0 : -0.06 });
+  const { style } = spec;
+  const tank: Vec3 = scooter ? [px + 0.1, seat - 0.27, 0] : [m.tankFront - tankLen / 2, seat + 0.085, 0];
+  // The tank itself, well inside its cover.
+  const inner: Vec3 = scooter ? tank : [m.tankFront - tankLen * 0.4, tank[1] + (style === "cruiser" ? -0.005 : 0.005), 0];
+  parts.push({ ...box("fuel-tank", "energy", "fuel", inner, scooter ? [tankLen, tankH, tankW] : [tankLen * 0.68, tankH - 0.09, tankW - 0.1], [CarZone.FuelTank]), shape: scooter ? "box" : "ellipsoid", tilt: scooter ? 0 : style === "cruiser" ? 0.1 : 0.12 });
   anchors.fuel = [tank[0], tank[1] + tankH / 2, 0];
-  if (!scooter) parts.push(shell("tank-cover", tank, [tankLen + 0.06, tankH + 0.05, tankW + 0.05], -0.06));
-  const seatFront = scooter ? HT[0] - 0.5 : tankFront - tankLen + 0.05;
-  const seatRear = spec.style === "cruiser" ? px - 0.2 : tail + 0.12;
-  parts.push({ ...box("seat", "body", "seat", [(seatFront + seatRear) / 2, seat - 0.03, 0], [seatFront - seatRear, 0.09, spec.style === "sport" ? 0.24 : 0.3], [CarZone.Cabin]), round: 0.45 });
-  if (spec.style === "cruiser") parts.push({ ...box("pillion", "body", "seat", [px - 0.42, seat + 0.03, 0], [0.26, 0.06, 0.22], [CarZone.Cabin]), round: 0.45 });
+  if (!scooter) parts.push(shell("tank-cover", tank, [tankLen + 0.02, tankH + 0.03, tankW]));
+  const seatFront = scooter ? HT[0] - 0.46 : m.tankRear + 0.06;
+  const seatRear = style === "cruiser" ? px - 0.2 : tail + (scooter ? 0.1 : 0.13);
+  parts.push({ ...box("seat", "body", "seat", [(seatFront + seatRear) / 2, seat - 0.02, 0], [seatFront - seatRear, 0.09, style === "sport" ? 0.26 : 0.32], [CarZone.Cabin]), round: 0.45 });
+  if (style === "cruiser") parts.push({ ...box("pillion", "body", "seat", [px - 0.35, seat + 0.03, 0], [0.26, 0.06, 0.22], [CarZone.Cabin]), round: 0.45 });
   anchors.cabin = [(seatFront + seatRear) / 2, seat + 0.03, 0];
   if (!scooter) {
-    // From ahead of the pivot back to the rear tyre, no further: under the
-    // low seat of a cruiser they reached into the wheel.
     const coverFront = px + 0.07;
     const coverRear = Math.min(coverFront - 0.2, Math.max(px - 0.35, rearAxle + rr * 0.8));
-    parts.push(shell("side-covers", [(coverFront + coverRear) / 2, seat - 0.15, 0], [coverFront - coverRear, 0.17, 0.3], 0, "box", 0.35));
-    parts.push(shell("tail", [tail + 0.2, seat - 0.01, 0], [0.38, 0.12, 0.2], 0.08));
+    parts.push(shell("side-covers", [(coverFront + coverRear) / 2, seat - 0.15, 0], [coverFront - coverRear, 0.17, 0.3]));
+    // The tail, on a cruiser the mudguard over the rear wheel.
+    if (style === "cruiser") parts.push(shell("tail", [rearAxle, 2 * rr + 0.02, 0], [2 * rr, 0.05, rt + 0.05]));
+    else parts.push(shell("tail", [tail + 0.22, seat, 0], [0.44, 0.12, 0.2]));
   }
-  parts.push({ ...box("number-plate", "body", "cabin", [tail + 0.04, seat - 0.24, 0], [0.015, 0.14, 0.2]), tilt: 0.3 });
-  const fender: Vec3 = spec.style === "enduro" ? [HB[0] + 0.06, HB[1] - 0.06, 0] : [frontAxle - 0.03, 2 * rf + 0.035, 0];
-  parts.push(shell("front-fender", fender, [0.46, 0.04, ft + 0.07], spec.style === "enduro" ? 0.15 : 0.12, "box", 0.5));
+  if (style !== "cruiser") parts.push(shell("rear-hugger", [rearAxle + rr * 0.3, 2 * rr + 0.015, 0], [rr * 0.8, 0.03, rt + 0.03]));
+  parts.push(shell("front-fender", style === "enduro" ? [HB[0] + 0.2, HB[1] - 0.07, 0] : [frontAxle - 0.03, 2 * rf + 0.035, 0], [0.46, 0.04, ft + 0.05]));
 
   // The fairings and the windscreen of each kind.
-  const screen = (h: number, lean: number): void => {
-    if (st.screen <= 0) return;
-    const bottom: Vec3 = [HT[0] + 0.16, st.screen - h * Math.cos(lean), 0];
-    const top: Vec3 = [bottom[0] - h * Math.sin(lean), st.screen, 0];
-    parts.push({ ...box("windscreen", "body", "screen", [(bottom[0] + top[0]) / 2, (bottom[1] + top[1]) / 2, 0], [0.012, h, spec.style === "touring" ? 0.42 : 0.32]), tilt: lean, round: 0.4 });
-  };
+  const glass = screenOf(m);
+  if (glass) parts.push(box("windscreen", "body", "screen", [(glass.bottom[0] + glass.top[0]) / 2, (glass.bottom[1] + glass.top[1]) / 2, 0], [0.1, glass.top[1] - glass.bottom[1], 2 * glass.half]));
   switch (st.fairing) {
     case "full":
-      parts.push(shell("fairing", [HT[0] + 0.15, HT[1] - 0.07, 0], [0.42, 0.34, 0.46], -0.3));
-      parts.push(shell("fairing-lower", [ex + 0.1, ey + 0.13, 0], [0.86, 0.46, 0.5], 0.08));
-      screen(0.24, 0.95);
+      parts.push(shell("fairing", [HT[0] + 0.15, HT[1] - 0.07, 0], [0.42, 0.34, 0.46]));
+      parts.push(shell("fairing-lower", [ex + 0.1, ey + 0.13, 0], [0.86, 0.46, 0.5]));
       break;
     case "touring":
-      parts.push(shell("fairing", [HT[0] + 0.12, HT[1] - 0.03, 0], [0.45, 0.48, 0.62], -0.15));
-      parts.push(shell("fairing-lower", [ex + 0.16, ey + 0.22, 0], [0.56, 0.3, 0.48], 0.1));
-      screen(0.42, 0.55);
-      for (const s of [1, -1]) {
-        parts.push({ ...shell(`case-${s}`, [rearAxle + 0.04, seat - 0.3, s * (rt / 2 + 0.24)], [0.46, 0.36, 0.2], 0, "box", 0.3) });
-      }
+      parts.push(shell("fairing", [HT[0] + 0.12, HT[1] - 0.03, 0], [0.45, 0.48, 0.62]));
+      parts.push(shell("fairing-lower", [ex + 0.16, ey + 0.22, 0], [0.56, 0.3, 0.48]));
+      for (const s of [1, -1]) parts.push(shell(`case-${s}`, [rearAxle + 0.02, seat - 0.24, s * (rt / 2 + 0.25)], [0.44, 0.35, 0.2]));
       break;
     case "beak":
-      parts.push(shell("fairing", [HT[0] + 0.1, HT[1] - 0.05, 0], [0.32, 0.3, 0.4], -0.2));
-      parts.push(shell("tank-shrouds", [HT[0] - 0.2, seat + 0.02, 0], [0.5, 0.34, tankW + 0.1], 0.1));
-      parts.push({ ...box("bash-plate", "body", "metal", [ex + 0.02, ey - 0.17, 0], [0.42, 0.02, 0.24]), round: 0.3 });
-      screen(0.34, 0.45);
+      parts.push(shell("fairing", [HT[0] + 0.1, HT[1] - 0.05, 0], [0.32, 0.3, 0.4]));
+      parts.push(shell("tank-shrouds", [HT[0] - 0.1, seat + 0.02, 0], [0.5, 0.34, tankW + 0.1]));
+      parts.push({ ...box("bash-plate", "body", "metal", [ex + 0.02, ey - 0.225, 0], [0.42, 0.05, 0.26]), round: 0.3 });
       break;
-    case "scooter": {
-      parts.push(shell("leg-shield", [HT[0] - 0.06, (0.3 + HT[1]) / 2, 0], [0.1, HT[1] - 0.26, 0.52], theta, "box", 0.45));
-      const floorFront = HT[0] - 0.16;
-      const floorRear = px + 0.14;
-      parts.push(shell("floor", [(floorFront + floorRear) / 2, 0.31, 0], [Math.max(0.1, floorFront - floorRear), 0.04, 0.38], 0, "box", 0.5));
-      parts.push(shell("rear-body", [rearAxle + 0.24, seat - 0.17, 0], [0.96, 0.42, 0.42], 0.04));
-      parts.push(shell("handlebar-cover", [HT[0] - 0.02, HT[1] + 0.07, 0], [0.28, 0.14, 0.5], 0.1));
-      screen(0.24, 0.4);
+    case "scooter":
+      parts.push(shell("leg-shield", [HT[0] - 0.02, (0.3 + HT[1]) / 2, 0], [0.24, HT[1] - 0.26, 0.52]));
+      parts.push(shell("floor", [(HT[0] - 0.16 + px + 0.14) / 2, 0.31, 0], [Math.max(0.1, HT[0] - 0.3 - px), 0.04, 0.38]));
+      parts.push(shell("rear-body", [rearAxle + 0.24, seat - 0.17, 0], [0.96, 0.42, 0.42]));
+      parts.push(shell("handlebar-cover", [HT[0] - 0.02, HT[1] + 0.05, 0], [0.28, 0.14, 0.5]));
       break;
-    }
+    default:
+      if (style === "naked") parts.push(shell("tank-shrouds", [HT[0] - 0.02, seat + 0.0, 0], [0.4, 0.24, tankW + 0.06]));
   }
 
   // --- Lights, instruments, handlebar, footrests.
-  const lamp: Vec3 = spec.style === "sport" ? [HT[0] + 0.32, HT[1] - 0.16, 0] : scooter ? [HT[0] + 0.12, HT[1] + 0.04, 0] : [HT[0] + 0.13, HT[1] - 0.12, 0];
-  parts.push(cylinder("headlight", "body", "lamp", "x", lamp, 0.08, spec.style === "sport" ? 0.1 : 0.17, [CarZone.Electrics]));
-  const tailLamp: Vec3 = [tail + 0.02, seat + 0.01, 0];
-  parts.push(box("tail-light", "body", "rearlamp", tailLamp, [0.04, 0.05, 0.14], [CarZone.Electrics]));
-  const dash: Vec3 = [HT[0] - 0.02, HT[1] + 0.11, 0];
-  parts.push({ ...box("dash", "body", "cabin", dash, [0.05, 0.1, 0.18], [CarZone.Cabin]), tilt: 0.6 });
-  const bar = st.bar;
-  const half = Math.min(st.barHalf, W / 2 - 0.04);
-  if (st.clipOns) {
-    tubes.push({
-      id: "handlebar",
-      layer: "body",
-      points: [[HT[0] + 0.01, HT[1] - 0.02, forkZ], [HT[0] - 0.12, bar, half]],
-      branches: [[[HT[0] + 0.01, HT[1] - 0.02, -forkZ], [HT[0] - 0.12, bar, -half]]],
-      radius: 0.012,
-      material: "metal",
-      zones: [],
-    });
-  } else {
-    tubes.push({
-      id: "handlebar",
-      layer: "body",
-      points: [[HT[0] - 0.12, bar, half], [HT[0] - 0.04, bar - 0.04, 0.15], [HT[0], HT[1] + 0.05, 0], [HT[0] - 0.04, bar - 0.04, -0.15], [HT[0] - 0.12, bar, -half]],
-      radius: 0.012,
-      material: "metal",
-      zones: [],
-    });
+  const lamp = m.lamp;
+  const lampD = style === "sport" || style === "enduro" ? 0.12 : style === "touring" ? 0.13 : 0.17;
+  parts.push(cylinder("headlight", "body", "lamp", "x", lamp, 0.09, lampD, [CarZone.Electrics]));
+  const tailLamp: Vec3 = style === "cruiser" ? [rearAxle - 0.262, rr + 0.262, 0] : [tail + 0.024, seat + { naked: 0.035, sport: 0.092, touring: 0.024, enduro: 0.008, scooter: -0.087 }[style], 0];
+  parts.push({ ...box("tail-light", "body", "rearlamp", tailLamp, [0.05, 0.05, 0.15], [CarZone.Electrics]), tilt: style === "cruiser" ? -0.6 : 0 });
+  // The plate clears the tyre with its lower edge.
+  const plateY = style === "cruiser" ? rr + 0.12 : seat - (scooter ? 0.27 : 0.2);
+  const clearX = rearAxle - Math.sqrt(Math.max(0, rr * rr - Math.max(0, plateY - 0.1 - rr) ** 2)) - 0.06;
+  const plate: Vec3 = [Math.max(-L / 2 + 0.035, style === "cruiser" ? rearAxle - rr - 0.07 : Math.min(tail + 0.015, clearX)), plateY, 0];
+  parts.push({ ...box("number-plate", "body", "metal", plate, [0.05, 0.2, 0.2]), tilt: -0.25 });
+  const blink: Vec3 = style === "sport" ? [HT[0] + 0.13, HT[1] - 0.12, 0.235] : style === "touring" ? [HT[0] + 0.12, HT[1] - 0.13, 0.27] : style === "enduro" ? [HT[0] + 0.1, HT[1] - 0.09, 0.22] : scooter ? [HT[0] + 0.02, HT[1] + 0.06, 0.24] : [HT[0] + 0.05, HT[1] - 0.075, 0.18];
+  for (const s of [1, -1]) {
+    parts.push(box(`headlight-indicator-${s}`, "body", "lamp", [blink[0], blink[1], s * blink[2]], [0.06, 0.035, 0.09], [CarZone.Electrics]));
+    parts.push(box(`tail-light-indicator-${s}`, "body", "rearlamp", [plate[0] + 0.03, plate[1] + 0.105, s * 0.135], [0.06, 0.035, 0.09], [CarZone.Electrics]));
   }
-  for (const s of [1, -1]) parts.push(cylinder(`grip-${s}`, "body", "seat", "z", [HT[0] - 0.12, bar, s * (half - 0.05)], 0.11, 0.035));
+  const dash: Vec3 = [HT[0] + (st.clipOns ? 0.08 : 0.03), HT[1] + (style === "enduro" ? 0.15 : style === "sport" ? 0.07 : 0.11), 0];
+  parts.push({ ...box("dash", "body", "cabin", dash, [0.04, 0.11, 0.18], [CarZone.Cabin]), tilt: -0.75 });
+  const [barX, bar, half] = m.bar;
+  tubes.push({
+    id: "handlebar",
+    layer: "body",
+    ...(st.clipOns
+      ? { points: [[HT[0] + 0.02, HT[1] - 0.03, forkZ], [barX, bar, half]] as Vec3[], branches: [[[HT[0] + 0.02, HT[1] - 0.03, -forkZ], [barX, bar, -half]]] as Vec3[][] }
+      : { points: [[barX, bar, half], [HT[0] - 0.02, bar - 0.02, 0.16], [HT[0] + 0.01, HT[1] + 0.06, 0.05], [HT[0] + 0.01, HT[1] + 0.06, -0.05], [HT[0] - 0.02, bar - 0.02, -0.16], [barX, bar, -half]] as Vec3[] }),
+    radius: 0.012,
+    material: "metal",
+    zones: [],
+  });
+  for (const s of [1, -1]) parts.push(cylinder(`grip-${s}`, "body", "seat", "z", [barX, bar, s * (half - 0.05)], 0.12, 0.036));
   if (!scooter) {
-    const peg: Vec3 = spec.style === "cruiser" ? [ex + 0.3, ey - 0.02, 0.24] : [px + 0.04, py - 0.06, 0.17];
+    const peg: Vec3 = style === "cruiser" ? [ex + 0.32, ey - 0.02, 0.25] : [px + 0.0, py - 0.02, 0.21];
     for (const s of [1, -1]) parts.push(cylinder(`footrest-${s}`, "body", "metal", "z", [peg[0], peg[1], s * peg[2]], 0.09, 0.025));
   }
 
@@ -714,27 +802,30 @@ export function buildMotoLayout(input: XrayInput): CarLayout {
   // starter relay, the ground strap to the engine, alternator and starter,
   // the main harness along the frame to the head (lamps, switches,
   // instruments) and to the tail light, the engine harness.
-  const battery: Vec3 = scooter ? [px + 0.36, 0.38, 0] : [px - 0.1, seat - 0.21, 0];
+  const battery: Vec3 = scooter ? [px + 0.36, 0.38, 0] : style === "cruiser" ? [px - 0.02, seat - 0.16, 0] : [px - 0.15, seat - 0.135, 0];
   parts.push(box("battery12", "electrics", "electric", battery, [0.15, 0.13, 0.09], [CarZone.Electrics]));
   anchors.battery = [battery[0], battery[1] + 0.09, 0];
   const mainFuse: Vec3 = [battery[0] + 0.1, battery[1] + 0.03, 0.05];
   parts.push(box("main-fuses", "electrics", "electric", mainFuse, [0.05, 0.04, 0.04], [CarZone.Electrics]));
-  // Ahead of the rear tyre: under the low seat of a cruiser the spot behind
-  // the pivot was inside the wheel.
-  const fuseBox: Vec3 = scooter ? [px - 0.05, seat - 0.12, 0.08] : [Math.max(px - 0.32, rearAxle + rr + 0.09), seat - 0.13, 0.04];
+  // Behind the battery; under the low seat of a cruiser ahead of the
+  // mudguard, not in it.
+  const fuseBox: Vec3 = scooter ? [px - 0.05, seat - 0.12, 0.08] : style === "cruiser" ? [px - 0.13, seat - 0.09, 0.05] : [px - 0.29, seat - 0.085, 0.03];
   parts.push(box("fuse-box", "electrics", "electric", fuseBox, [0.11, 0.03, 0.07], [CarZone.Electrics]));
-  const alternator: Vec3 = boxer ? [ex + 0.22, ey + 0.06, 0] : [ex + 0.02, ey - 0.01, engineWidth / 2 + 0.03];
+  const alternator: Vec3 = boxer ? [ex + 0.22, ey + 0.06, 0] : [ex + 0.02, ey - 0.01, engineWidth / 2 + 0.018];
   parts.push(cylinder("alternator", "electrics", "electric", boxer ? "x" : "z", alternator, 0.06, 0.18, [CarZone.Electrics]));
   const starter: Vec3 = [ex - 0.1, ey + 0.14, -0.06];
   parts.push(cylinder("starter", "electrics", "electric", "z", starter, 0.13, 0.065, [CarZone.Electrics]));
   tubes.push({ id: "ground", layer: "electrics", points: [[battery[0] - 0.05, battery[1] + 0.07, -0.03], [battery[0] + 0.05, ey + 0.2, -0.08], [ex - 0.12, ey + 0.1, -engineWidth / 2]], radius: 0.008, material: "metal", zones: [CarZone.Electrics] });
   tubes.push({ id: "starter-cable", layer: "electrics", points: [mainFuse, [mainFuse[0] + 0.05, starter[1] + 0.05, -0.02], starter], radius: 0.009, material: "electric", zones: [CarZone.Electrics] });
   const spineY = Math.min(seat - 0.09, HT[1] - 0.12);
-  const front: Vec3 = [HT[0] - 0.22, Math.max(spineY, HT[1] - 0.14), 0.05];
+  // A scooter has nothing between seat and head: there the way is under
+  // the floor.
+  const under = (z: number): Vec3[] => [[px + 0.2, 0.36, z], [px + 0.24, 0.285, z], [HB[0] - 0.13, 0.285, z], [HB[0] - 0.06, 0.4, z]];
+  const front: Vec3 = scooter ? [HB[0] - 0.02, HB[1] - 0.06, 0.05] : [HT[0] - 0.22, Math.max(spineY, HT[1] - 0.14), 0.05];
   tubes.push({
     id: "harness",
     layer: "electrics",
-    points: [fuseBox, [battery[0], seat - 0.11, 0.05], [px + 0.08, spineY, 0.05], front, [HT[0] + 0.02, HT[1] - 0.06, 0.04], lamp],
+    points: [fuseBox, ...(scooter ? under(0.06) : [[battery[0], seat - 0.11, 0.05], [px + 0.08, spineY, 0.05]] as Vec3[]), front, [HT[0] + 0.02, HT[1] - 0.06, 0.04], lamp],
     branches: [[front, [HT[0] - 0.05, HT[1] + 0.03, 0.06], dash], [fuseBox, [tail + 0.18, seat - 0.07, 0.03], tailLamp], [fuseBox, mainFuse]],
     radius: 0.011,
     material: "electric",
@@ -744,10 +835,10 @@ export function buildMotoLayout(input: XrayInput): CarLayout {
   // --- The maker's diagnostic plug under the seat (data/obd_sockets.csv),
   // the adapter cable out to the 16-pin socket and the adapter in it.
   const spot = socketSpotOf(a.socketLocation ?? 0, a.socketSpot ?? SocketSpot.UnderSeat) === SocketSpot.EngineBay ? SocketSpot.EngineBay : SocketSpot.UnderSeat;
-  const obd: Vec3 = spot === SocketSpot.EngineBay ? [ex + 0.15, ey + 0.32, -0.12] : [px - 0.22, seat - 0.13, -0.09];
-  // The cable comes out under the seat on the right; the socket with the
-  // adapter hangs beside the side cover.
-  const side = -Math.min(W / 2 - 0.07, 0.24);
+  const obd: Vec3 = spot === SocketSpot.EngineBay ? [ex + 0.15, ey + 0.32, -0.12] : [px - 0.22, seat - 0.13, 0.09];
+  // The cable comes out under the seat on the left, away from the hot
+  // silencer; the socket with the adapter hangs beside the side cover.
+  const side = Math.min(W / 2 - 0.07, 0.24);
   const socket: Vec3 = [px - 0.36, seat - 0.2, side];
   const cable: Vec3[] = [obd, [obd[0] - 0.05, seat - 0.1, side * 0.7], [socket[0] + 0.04, seat - 0.1, side], [socket[0], socket[1] + 0.05, side], socket];
   anchors.obd = obd;
@@ -780,6 +871,7 @@ export function buildMotoLayout(input: XrayInput): CarLayout {
     clamp: (q) => clampInside(hull, q, 0.05),
     route: (from, to, bus) => {
       const z = lane[bus];
+      if (scooter && Math.min(from[0], to[0]) < px + 0.2 && Math.max(from[0], to[0]) > HB[0] - 0.13) return dedupe([from, ...(from[0] < to[0] ? under(z) : under(z).reverse()), to]);
       return dedupe([from, [from[0], spineY - 0.03, z], [to[0], spineY - 0.03, z], to]);
     },
   });

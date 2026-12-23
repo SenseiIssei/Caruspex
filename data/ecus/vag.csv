@@ -35,6 +35,8 @@
 # Added 2026-12-22: 26 units, most from the list of github.com/anohman77-hub/etron-gt-obd-reference
 #   at 42d95bb (CC BY 4.0), whose author read their names from one Audi e-tron GT (J1, 2022);
 #   765 from OVMS and evDash (MIT). Units only that car proves are only named (scan no).
+# Added 2026-12-23: 71E of the electric Audis. OBDb names the unit DIFF and records its answers;
+#   only named (scan no).
 family,kind,request,response,bits,name_de,name_en,note,scan
 VAG,engine,7E0,7E8,11,Motorsteuerung,Engine control,address 01; opendbc; OBDb; seen on Audi A8 D4 2011 (#80),
 VAG,gearbox,7E1,7E9,11,Getriebesteuerung,Gearbox control,address 02; opendbc; OBDb; seen on Audi A8 D4 2011 (#80),
@@ -87,3 +89,4 @@ VAG,other,17FC00A5,17FE00A5,29,Kabelloses Ladefach,Wireless phone charger,etron-
 VAG,charger,17FC00B7,17FE00B7,29,Gleichspannungswandler (J1),DC/DC converter (J1),etron-gt-obd-reference @42d95bb (CC BY 4.0) on an Audi e-tron GT J1 2022 only,no
 VAG,infotainment,17FC00BA,17FE00BA,29,Dachantenne,Roof antenna,etron-gt-obd-reference @42d95bb (CC BY 4.0) on an Audi e-tron GT J1 2022 only,no
 VAG,charger,17FC00C7,17FE00C7,29,Hochvolt-Ladebooster,High voltage charging booster,etron-gt-obd-reference @42d95bb (CC BY 4.0) on an Audi e-tron GT J1 2022 only,no
+VAG,gearbox,71E,788,11,Differenzial,Differential,Audi e-tron GT and RS e-tron GT and e-tron; OBDb 2022,no

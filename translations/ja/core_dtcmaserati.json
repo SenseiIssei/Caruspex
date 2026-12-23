@@ -1,0 +1,18 @@
+{
+ "c-dtcmaserati-1": "フロントサイドマーカーランプ",
+ "c-dtcmaserati-2": "車内側ドア開スイッチ",
+ "c-dtcmaserati-3": "左テール/ブレーキランプ %1 制御回路",
+ "c-dtcmaserati-4": "右テール/ブレーキランプ %1 制御回路",
+ "c-dtcmaserati-5": "コントロールユニットが工場モードのまま",
+ "c-dtcmaserati-6": "安全監視が検出した回復可能な故障",
+ "c-dtcmaserati-7": "アクティブサスペンションコントロールユニット内部信号",
+ "c-dtcmaserati-8": "イオン電流モジュールのヒューズ バンク %1",
+ "c-dtcmaserati-9": "助手席ドアラッチモジュール",
+ "c-dtcmaserati-10": "リミテッドスリップデファレンシャルの圧力",
+ "c-dtcmaserati-11": "ミスファイア、副室で火花なし",
+ "c-dtcmaserati-12": "ミスファイア、サイドスパークプラグで火花なし",
+ "c-dtcmaserati-13": "ハイブリッド/EV バッテリーモジュール %1",
+ "c-dtcmaserati-14": "可変バルブリフトのソレノイドバルブ (MultiAir)",
+ "c-dtcmaserati-15": "アクティブ排気バルブ",
+ "c-dtcmaserati-16": "溶断"
+}

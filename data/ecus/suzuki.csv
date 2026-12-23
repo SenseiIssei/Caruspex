@@ -15,4 +15,4 @@
 # Caruspex has not tried any of these on a car.
 family,kind,request,response,bits,name_de,name_en,note
 SUZUKI,engine,7E0,7E8,11,Motorsteuerung,Engine control,ISO; OBDb 2007 to 2025
-SUZUKI,other,7E1,7E9,11,Zweites OBD-Steuergerät,Second OBD unit,mostly the gearbox but the source does not name it; ISO; OBDb 2010 to 2025
+SUZUKI,other,7E1,7E9,11,Zweites OBD-Steuergerät,Second OBD unit,the source does not name it; ISO; OBDb 2010 to 2025

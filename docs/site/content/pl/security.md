@@ -65,7 +65,8 @@ porównania z wierszem w `SHA256SUMS`.
 1. Odinstaluj program: w Windows w Ustawieniach, Aplikacje; w macOS przeciągnij Caruspex z folderu Aplikacje; w
    Linuksie usuń AppImage albo użyj `sudo apt remove caruspex`.
 2. Usuń dane: przycisk **Otwórz miejsce przechowywania** w ustawieniach pokazuje foldery z ustawieniami, garażem i
-   raportami awarii. Usuń je. Nagrania i raporty zapisane samodzielnie są tam, gdzie je zapisano.
+   raportami awarii. Usuń je. Nagrania i raporty zapisane samodzielnie są tam, gdzie je zapisano. Wersje nowsze niż
+   0.31 mają też w ustawieniach przycisk **Usuń wszystkie dane**; użyj go przed odinstalowaniem.
 3. Na telefonie usuń aplikację. Razem z nią znikają jej dane. Kopia zapasowa telefonu może jeszcze je zawierać.
 
 ## Dla programistów i firm {#integrators}

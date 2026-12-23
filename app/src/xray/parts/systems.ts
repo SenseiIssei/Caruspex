@@ -1,11 +1,12 @@
 // Cooling, fuel, traction battery, electrics.
 // Own work from general knowledge of how such parts are built; no drawing,
 // scan or model of a maker went into it.
-import { clampInside, type CarLayout, type Part, type Tube, type Vec3 } from "../layout";
+import { clampInside, crossways, headsOf, type CarLayout, type Part, type Tube, type Vec3 } from "../layout";
 import { add, aim, along, band, beside, cut, grown, hoseClamp, lengthOf, oval, partOf, rib, skin, smooth, spread, springClamp, sweep, tubeOf } from "./driveline";
 import { circle, F, type Finish, type Kit, type P2 } from "./kit";
 
 const clamp = (x: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, x));
+const mid = (a: Vec3, b: Vec3): Vec3 => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
 const inside = (layout: CarLayout, r: number) => (p: Vec3): Vec3 => clampInside(layout.hull, p, r + 0.012);
 
 // Rows of an outline across an axis, each [place on the axis, growth].
@@ -366,9 +367,11 @@ function coolantHose(k: Kit, tube: Tube, layout: CarLayout): void {
     if (far) {
       // An engine at the back: the pipes run under the floor.
       const y = layout.hull.profile.clearance + 0.045;
-      const z = (upper ? 1 : -1) * Math.min(0.53, (layout.wheels[0]?.center[2] ?? 0.7) - 0.2);
+      // Round to its free end: both on the left, the exhaust is on the right.
+      const round = near.d[0] < -0.5 && start[0] > near.p[0];
+      const z = round ? (upper ? 0.5 : 0.44) : (upper ? 1 : -1) * Math.min(0.53, (layout.wheels[0]?.center[2] ?? 0.7) - 0.2);
       const x0 = start[0] - 0.12;
-      const back = near.p[0] + (start[0] > near.p[0] ? 0.16 : -0.16);
+      const back = near.p[0] + (start[0] > near.p[0] && !round ? 0.16 : -0.16);
       const path = smooth(([start, out, [x0, y + 0.1, start[2]], [layout.frontAxle - 0.42, y, z], [back + 0.1, y, z], [back, near.p[1] - 0.02, z * 0.55], tip, lead] as Vec3[]).map((p, i) => (i < 2 || i > 5 ? p : safe(p))), 0.09, k.quality);
       hose(k, cut(path, 0, 0.42), r);
       const L = lengthOf(path);
@@ -1250,7 +1253,7 @@ function bayOf(layout: CarLayout): Bay {
   const engine = partOf(layout, "engine");
   const battery = partOf(layout, "battery12");
   return {
-    wide: !!engine && engine.size[2] > engine.size[0],
+    wide: !!engine && crossways(engine),
     rearBattery: !!battery && battery.center[0] < layout.rearAxle + 0.4,
     low: layout.hull.profile.clearance + 0.1,
     sill: Math.abs(layout.wheels.find((w) => !w.front)?.center[2] ?? 0.7) - (layout.wheels.find((w) => !w.front)?.width ?? 0.2) / 2 - 0.06,
@@ -1336,12 +1339,17 @@ function wiring(k: Kit, tube: Tube, layout: CarLayout): boolean {
       if (layout.vehicle === "moto" || coils.length === 0 || tube.points.length < 4) break;
       const [a, z] = [tube.points[tube.points.length - 2]!, last];
       bundle(k, fix(tube.points), r, [true, false], 0.05, false);
+      // The other bank of a V or flat engine has a strand of its own.
+      const bank = headsOf(layout).length > 1 ? branches[2] : undefined;
+      if (bank) bundle(k, fix(bank), r * 0.8, [false, true]);
+      const reach = (c: Part, p: Vec3) => (c.center[0] - p[0]) ** 2 + (c.center[1] - p[1]) ** 2 + (c.center[2] - p[2]) ** 2;
       // A drop to every coil.
-      const l = add(z, a, -1);
-      const ll = l[0] ** 2 + l[1] ** 2 + l[2] ** 2 || 1;
       for (const c of coils) {
-        const t = clamp(((c.center[0] - a[0]) * l[0] + (c.center[2] - a[2]) * l[2]) / ll, 0, 1);
-        const p = add(a, l, t);
+        const [a0, z0] = bank && reach(c, mid(bank[1]!, bank[2]!)) < reach(c, mid(a, z)) ? [bank[1]!, bank[2]!] : [a, z];
+        const l = add(z0, a0, -1);
+        const ll = l[0] ** 2 + l[1] ** 2 + l[2] ** 2 || 1;
+        const t = clamp(((c.center[0] - a0[0]) * l[0] + (c.center[2] - a0[2]) * l[2]) / ll, 0, 1);
+        const p = add(a0, l, t);
         const h = c.size[0] / 2;
         const top: Vec3 = [c.center[0], c.center[1] + h * 0.62, c.center[2]];
         const flat: Vec3 = [p[0] - top[0], 0, p[2] - top[2]];
@@ -1354,7 +1362,7 @@ function wiring(k: Kit, tube: Tube, layout: CarLayout): boolean {
       const alternator = partOf(layout, "alternator");
       const starter = partOf(layout, "starter");
       if (car && alternator && starter && partOf(layout, "engine")) {
-        const head = partOf(layout, "cylinder-head")!;
+        const head = headsOf(layout)[0]!;
         const e = partOf(layout, "engine")!;
         const at = alternator.center;
         const ra = r * 0.62;

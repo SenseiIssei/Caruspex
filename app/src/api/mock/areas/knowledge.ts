@@ -414,8 +414,11 @@ function diagnosisText(data: CatalogData, g: GenRecord, year: number): string {
   let out = "";
   switch (supportFor(g, y)) {
     case Support.None:
-      out = L("Dieses Auto hat noch keine Diagnose, die ein Adapter auslesen kann. Fehler zeigen sich höchstens als Blinkcode.",
-        "This car has no diagnosis yet that an adapter could read. Faults show up as blink codes at most.");
+      out = g[4] === 0 || g[4] >= 1977
+        ? L("Für dieses Auto ist kein Diagnosestecker bekannt. Fehler zeigt es vielleicht nur als Blinkcode.",
+          "No diagnostic plug is known for this car. It may show faults as blink codes only.")
+        : L("Dieses Auto hat noch keine Diagnose, die ein Adapter auslesen kann. Fehler zeigen sich höchstens als Blinkcode.",
+          "This car has no diagnosis yet that an adapter could read. Faults show up as blink codes at most.");
       break;
     case Support.Kkl:
       out = L("VAG-Rundstecker (2x2 Pole). Mit einem KKL-Kabel liest Caruspex Fehlerspeicher und Messwerte über KWP1281.",
@@ -486,6 +489,7 @@ function info(data: CatalogData, id: number): VehicleGenerationInfo {
   return {
     id,
     brand: g[0],
+    codeBrand: g[0],
     model: g[1],
     generation: g[2],
     yearFrom: g[3],

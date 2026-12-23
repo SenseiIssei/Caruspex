@@ -1,9 +1,12 @@
 // The body panels alone, opaque, as a clay model: shows faults of the form
 // that glass hides.
 import * as THREE from "three";
+import catalog from "../src/api/mock/data/catalog.json";
 import { layoutOf } from "./car";
+import type { ShapeOverride } from "../src/xray/shape";
 import { bodyInput } from "../src/xray/body/input";
-import { buildBody } from "../src/xray/body/panels";
+import { buildHeavy } from "../src/xray/body/heavy";
+import { buildBody, FINISHES, type BodyPanel } from "../src/xray/body/panels";
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 document.body.appendChild(renderer.domElement);
@@ -33,26 +36,60 @@ const looks: Record<string, THREE.Material> = {
   taillamp: new THREE.MeshStandardMaterial({ color: "#a31318", roughness: 0.15 }),
   opening: new THREE.MeshStandardMaterial({ color: "#0c0e10", roughness: 0.8 }),
 };
+// The surfaces of the kit (parts/kit.ts), roughly.
+const kit = ["#8a94a3", "#cfd4da", "#9aa0a8", "#aab0b8", "#4c5057", "#1b1d21", "#141518", "#b06a3a", "#b8963f", "#e6eaf0", "#7a5b45", "#ff8a1a", "#e8e8e2", "#c22a22", "#333740", "#3a2f2a"];
+// A fitting with the colour of its surface at every point.
+function fitting(geo: THREE.BufferGeometry, colors: string[]): THREE.Mesh {
+  const finish = geo.getAttribute("aFinish");
+  const c = new THREE.Color();
+  const rgb = new Float32Array(finish.count * 3);
+  for (let i = 0; i < finish.count; i++) c.set(colors[Math.round(finish.getX(i))] ?? "#f0f").toArray(rgb, i * 3);
+  geo.setAttribute("color", new THREE.BufferAttribute(rgb, 3));
+  return new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.4, metalness: 0.2 }));
+}
 const group = new THREE.Group();
 scene.add(group);
 let last = "";
-async function show(o: { car: string; az?: number; el?: number; dist?: number; at?: [number, number, number]; cell?: number }) {
+async function show(o: { car: string; az?: number; el?: number; dist?: number; at?: [number, number, number]; cell?: number; size?: [number, number, number]; shape?: ShapeOverride }) {
   let ms = 0;
   let tris = 0;
-  if (o.car !== last) {
-    last = o.car;
+  const key = `${o.car} ${o.size} ${o.cell} ${JSON.stringify(o.shape)}`;
+  if (key !== last) {
+    last = key;
+    // Length, width and height in mm for a size the catalog does not have.
+    const { generations, measured } = catalog as unknown as { generations: unknown[][]; measured: Record<string, unknown> };
+    const id = generations.findIndex((g) => g.slice(0, 3).join("|") === o.car.split("|").slice(0, 3).join("|"));
+    const kept = measured[id];
+    if (o.size) measured[id] = [...o.size, 0, 0, 0, "", ""];
     const layout = layoutOf(o);
+    if (kept) measured[id] = kept;
+    else delete measured[id];
     const t = performance.now();
-    const model3 = buildBody(bodyInput(layout), o.cell);
+    const input = bodyInput(layout);
+    const heavy = input.heavy ? buildHeavy(input, o.cell) : null;
+    const panels: [BodyPanel[], number[]][] = heavy ? [[heavy.panels, [1, -1]], [heavy.left, [1]], [heavy.right, [-1]]] : [[buildBody(input, o.cell).panels, [1, -1]]];
     ms = performance.now() - t;
     group.clear();
-    for (const q of model3.panels) {
+    if (heavy) {
+      const { clear, solid, head, tail, onlyClear, onlySolid } = heavy.fit;
+      const body = FINISHES.map((f) => `#${(looks[f] as THREE.MeshStandardMaterial).color.getHexString()}`);
+      for (const [k, colors, sides] of [[clear, body, [1, -1]], [solid, kit, [1, -1]], [head, kit.map(() => "#ffffff"), [1, -1]], [tail, kit.map(() => "#ff3020"), [1, -1]], [onlyClear, body, [1]], [onlySolid, kit, [1]]] as const) {
+        if (!k.triangles) continue;
+        tris += k.triangles;
+        for (const side of sides) {
+          const mesh = fitting(k.build(), colors as string[]);
+          mesh.scale.z = side;
+          group.add(mesh);
+        }
+      }
+    }
+    for (const [list, sides] of panels) for (const q of list) {
       const geo = new THREE.BufferGeometry();
       geo.setAttribute("position", new THREE.BufferAttribute(q.position, 3));
       geo.setAttribute("normal", new THREE.BufferAttribute(q.normal, 3));
       geo.setIndex(new THREE.BufferAttribute(q.index, 1));
       tris += q.index.length / 3;
-      for (const side of [1, -1]) {
+      for (const side of sides) {
         const mesh = new THREE.Mesh(geo, looks[q.finish]);
         mesh.scale.z = side;
         group.add(mesh);

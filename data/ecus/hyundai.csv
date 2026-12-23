@@ -22,6 +22,13 @@
 # Added 2026-12-23: 7C4 and 7D0 (fwdCamera and fwdRadar in opendbc, FR_CMR and FR_RADAR in the
 #   EV9 list of evDash). Only named (scan no): 7B1, 7B7 and 730 of newer models (opendbc and
 #   evDash), 794 and 7C5 of the first Soul EV (OVMS, vehicle_kiasoulev). 7E6 stays out.
+# Added 2026-12-23, second part: 13 units of an Ioniq Electric of 2017 from canair, a
+#   recording of one car (github.com/philipkocanda/canair at 60667d7, car profiles CC BY 4.0,
+#   credit: The canair contributors). The units gave their own names or part numbers. 7D2 also
+#   answers on a Kia Rio of 2012 (github.com/angroyer/dtc-utils at 958e51c, MIT); 7A5, 733, 796
+#   and 725 also on a Kona EV (github.com/projectgus/kona-ev-dbc at 0b569b9, MIT, the pairs
+#   without a name). What only the Ioniq proves is only named (scan no). 7E6 stays out: it is
+#   the air flap there and nothing says what it is on other models.
 family,kind,request,response,bits,name_de,name_en,note,scan
 HYUNDAI,engine,7E0,7E8,11,Motorsteuerung,Engine control,ISO; OBDb,
 HYUNDAI,gearbox,7E1,7E9,11,Getriebesteuerung,Transmission control,ISO; opendbc,
@@ -45,3 +52,16 @@ HYUNDAI,other,7B7,7BF,11,Eckradar,Corner radar,newer models; opendbc; evDash,no
 HYUNDAI,other,730,738,11,Fahrassistenz-Rechner,Driver assistance computer,newer models; opendbc; evDash,no
 HYUNDAI,charger,794,79C,11,Ladegerät,Charger,Soul EV first generation; OVMS,no
 HYUNDAI,charger,7C5,7CD,11,Gleichspannungswandler,DC/DC converter,Soul EV first generation; OVMS,no
+HYUNDAI,airbag,7D2,7DA,11,Airbag,Airbag,Ioniq Electric 2017 and Kia Rio 2012; canair; dtc-utils,
+HYUNDAI,body,7A5,7AD,11,Smart-Key-Steuergerät,Smart key unit,Ioniq Electric 2017 and Kona EV; canair; kona-ev-dbc,
+HYUNDAI,charger,733,73B,11,Ladekommunikation (CCS),Charge communication (CCS),Ioniq Electric 2017 and Kona EV; canair; kona-ev-dbc,
+HYUNDAI,parking,796,79E,11,Rückfahrkamera,Rear view camera,Ioniq Electric 2017 and Kona EV; canair; kona-ev-dbc,
+HYUNDAI,infotainment,725,72D,11,Kabelloses Ladefach,Wireless phone charger,Ioniq Electric 2017 and Kona EV; canair; kona-ev-dbc,
+HYUNDAI,gearbox,7B6,7BE,11,Elektronischer Wählhebel,Electronic shift module,Ioniq Electric 2017; canair,no
+HYUNDAI,doors,7A1,7A9,11,Fahrertür,Driver door,Ioniq Electric 2017; canair,no
+HYUNDAI,doors,7A2,7AA,11,Beifahrertür,Passenger door,Ioniq Electric 2017; canair,no
+HYUNDAI,seats,7A3,7AB,11,Sitzverstellung,Power seat module,Ioniq Electric 2017; canair,no
+HYUNDAI,infotainment,780,788,11,Radio und Navigation,Audio and navigation,Ioniq Electric 2017; canair,no
+HYUNDAI,infotainment,783,78B,11,Audioverstärker,Audio amplifier,Ioniq Electric 2017; canair,no
+HYUNDAI,other,736,73E,11,Warnton für Fußgänger (VESS),Pedestrian warning sound (VESS),Ioniq Electric 2017; canair,no
+HYUNDAI,other,755,75D,11,Totwinkelradar rechts,Blind spot radar right,Ioniq Electric 2017; canair,no

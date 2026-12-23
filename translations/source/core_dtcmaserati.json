@@ -1,0 +1,82 @@
+[
+ {
+  "id": "c-dtcmaserati-1",
+  "de": "Seitenmarkierungsleuchten vorn",
+  "en": "Front side marker lights"
+ },
+ {
+  "id": "c-dtcmaserati-2",
+  "de": "Schalter der Türöffnung innen",
+  "en": "Inside door release switch"
+ },
+ {
+  "id": "c-dtcmaserati-3",
+  "de": "Steuerkreis Schluss- und Bremsleuchte %1 links",
+  "en": "Left tail and brake light %1 control circuit"
+ },
+ {
+  "id": "c-dtcmaserati-4",
+  "de": "Steuerkreis Schluss- und Bremsleuchte %1 rechts",
+  "en": "Right tail and brake light %1 control circuit"
+ },
+ {
+  "id": "c-dtcmaserati-5",
+  "de": "Steuergerät noch im Werksmodus",
+  "en": "Control unit still in plant mode"
+ },
+ {
+  "id": "c-dtcmaserati-6",
+  "de": "Behebbarer Fehler, erkannt von der Sicherheitsüberwachung",
+  "en": "Recoverable fault detected by the safety monitoring module"
+ },
+ {
+  "id": "c-dtcmaserati-7",
+  "de": "Internes Signal im Steuergerät des aktiven Fahrwerks",
+  "en": "Active suspension control unit internal signal"
+ },
+ {
+  "id": "c-dtcmaserati-8",
+  "de": "Sicherung des Ionenstrommoduls Bank %1",
+  "en": "Ion current module fuse bank %1"
+ },
+ {
+  "id": "c-dtcmaserati-9",
+  "de": "Türschlossmodul Beifahrertür",
+  "en": "Passenger door latch module"
+ },
+ {
+  "id": "c-dtcmaserati-10",
+  "de": "Druck in der Differenzialsperre",
+  "en": "Limited slip differential pressure"
+ },
+ {
+  "id": "c-dtcmaserati-11",
+  "de": "Verbrennungsaussetzer, kein Zündfunke in der Vorkammer",
+  "en": "Misfire, no spark in the prechamber"
+ },
+ {
+  "id": "c-dtcmaserati-12",
+  "de": "Verbrennungsaussetzer, kein Zündfunke an der seitlichen Zündkerze",
+  "en": "Misfire, no spark at the side spark plug"
+ },
+ {
+  "id": "c-dtcmaserati-13",
+  "de": "Hybrid-/EV-Batterie Modul %1",
+  "en": "Hybrid/EV battery module %1"
+ },
+ {
+  "id": "c-dtcmaserati-14",
+  "de": "Magnetventil des variablen Ventilhubs (MultiAir)",
+  "en": "Solenoid valve of the variable valve lift (MultiAir)"
+ },
+ {
+  "id": "c-dtcmaserati-15",
+  "de": "Abgasklappe",
+  "en": "Active exhaust valve"
+ },
+ {
+  "id": "c-dtcmaserati-16",
+  "de": "durchgebrannt",
+  "en": "blown"
+ }
+]

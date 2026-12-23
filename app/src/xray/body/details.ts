@@ -246,7 +246,7 @@ function across(face: ReturnType<typeof faceOf>, to: number, y: number, off: num
 }
 
 // A rounded shell (superellipsoid): half extents and how boxy it is.
-function shell(a: number, b: number, c: number, quality: number, power = 2.7): THREE.BufferGeometry {
+export function shell(a: number, b: number, c: number, quality: number, power = 2.7): THREE.BufferGeometry {
   const n = Math.round(28 * quality);
   const geo = new THREE.SphereGeometry(1, n, Math.round(n * 0.7));
   const p = geo.getAttribute("position");
@@ -265,7 +265,7 @@ function shell(a: number, b: number, c: number, quality: number, power = 2.7): T
   return geo;
 }
 
-function rounded(a: number, b: number, r: number): P2[] {
+export function rounded(a: number, b: number, r: number): P2[] {
   const out: P2[] = [];
   for (const [cx, cy, q] of [[a - r, b - r, 0], [r - a, b - r, 1], [r - a, r - b, 2], [a - r, r - b, 3]] as const) {
     for (let i = 0; i <= 5; i++) {

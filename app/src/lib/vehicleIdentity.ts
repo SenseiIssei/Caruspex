@@ -80,7 +80,7 @@ export async function identifyGeneration(g: VehicleGenerationInfo, year: number)
     title: g.displayName,
     subtitle: parts.join(" · "),
     brand: g.brand,
-    codeBrand: g.brand,
+    codeBrand: g.codeBrand,
     year,
     confidence: 100,
     body: bodyStyleFor(g.body),
