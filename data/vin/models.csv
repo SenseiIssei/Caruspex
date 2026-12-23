@@ -13,8 +13,10 @@
 #
 # Counts only, no VIN is kept. Sources: NHTSA complaints and vPIC (public
 # domain), RDW open data (CC0), Motor Vehicle Register by NZTA Waka Kotahi and
-# Ajoneuvojen avoin data by Traficom (both CC BY 4.0). Nothing was tested on a
-# car.
+# Ajoneuvojen avoin data by Traficom (both CC BY 4.0); for Peugeot, Citroën and
+# DS also the vehicle register of Ukraine (Ministry of Internal Affairs,
+# data.gov.ua, CC BY) and that of Spain (Origen de los datos: Dirección General
+# de Tráfico, MATRABA, CC BY 4.0). Nothing was tested on a car.
 wmi;at;codes;brand;model;generation;from;to;flags
 # BMW, Mini, Rolls-Royce
 ;4;UA7 UB1 UB3 UB5 UB7 UB9 UC1 UC3 UC7 UC9 UD1 UD5 UD7 UD9 UE1 UE3 UE5 UE7 UF1 UF3 UF5 UF9 UG3 UG5 UH1 UH3 UH5 UK1 UK3 UK5 UL7 UL9 UM1 UM5 UM7 UM9 UN1 UN7 UN9 UP1 UP7 UP9 UR1 UR3 UR5 UR9;BMW;1er;E87;;;
@@ -961,7 +963,7 @@ W0L;4;BD BF;Opel;Astra;K;;;
 W0L;4;BE;Opel;Astra;K;;;1
 W0V;4;BD BE;Opel;Astra;K;;;1
 W0V;4;BF;Opel;Astra;K;;;
-VXE VXK;4;F3 F4 FB FC FM FN FP FR;Opel;Astra;L;;;
+VXK;4;F3 F4 FB FC FM FN FP FR;Opel;Astra;L;;;
 W0L;4;000085[TVW];Opel;Calibra;A;;;
 W0L;4;WT;Opel;Cascada;I;;;
 W0L;4;0SBF25;Opel;Combo;B;;;1
@@ -975,15 +977,15 @@ W0L;4;0XCF08 0XCF6;Opel;Corsa;C;;;
 W0L;4;0SD;Opel;Corsa;D;;;
 W0L;4;0XE;Opel;Corsa;E;;;1
 W0V;4;0X;Opel;Corsa;E;;;1
-VXE VXK;4;UB UH UP;Opel;Corsa;F;;;
+VXK;4;UB UH UP;Opel;Corsa;F;;;
 W0L W0V;4;7D 7H;Opel;Crossland;I;;;1
 W0L;4;06;Opel;Frontera;B;;;1
-VXE VXK;4;CM CS;Opel;Frontera;I;;;
+VXK;4;CM CS;Opel;Frontera;I;;;
 VXE VXK;4;Z4 ZC ZJ ZR;Opel;Grandland;I;;;
 W0L;4;ZC ZR;Opel;Grandland;I;;;1
 W0V;4;Z4 ZR;Opel;Grandland;I;;;
 W0V;4;ZC ZJ;Opel;Grandland;I;;;1
-VXE VXK;4;KA KB KC;Opel;Grandland;II;;;
+VXK;4;KA KB KC;Opel;Grandland;II;;;
 W0L;4;GB GT;Opel;Insignia;A;;;1
 W0L;4;GM GS GX;Opel;Insignia;A;;;
 W0L;4;ZM;Opel;Insignia;B;;;
@@ -995,11 +997,11 @@ W0L;4;0XCE;Opel;Meriva;A;;;
 W0L;4;SD;Opel;Meriva;B;;;1
 W0L;4;JC JD;Opel;Mokka;A;;;
 W0V;4;JC JD;Opel;Mokka;A;;;1
-VXE VXK;4;UD UK US;Opel;Mokka;B;;;
+VXK;4;UD UK US;Opel;Mokka;B;;;
 W0L;4;MR;Opel;Movano;B;;;
 W0L;4;MW;Opel;Movano;B;;;1
 W0V;4;MR MW;Opel;Movano;B;;;1
-VXE VXK;4;YA YB YC YD YE;Opel;Movano;C;;;
+VXE;4;YA YB YC YD YE;Opel;Movano;C;;;
 W0L;4;000021[TVW] 000022[TVW] 000023[TVW] 000025[TVW] 000026[TVW] 000027[TVW];Opel;Omega;B;;;1
 W0L;4;0V;Opel;Omega;B;;;
 W0L;4;000075[TVW];Opel;Tigra;A;;;
@@ -1014,122 +1016,148 @@ W0L;4;J7[DEFH];Opel;Vivaro;B;;;1
 W0L;4;[1234][FJ]7;Opel;Vivaro;B;;;
 W0V;4;J7;Opel;Vivaro;B;;;1
 VXE;4;V;Opel;Vivaro;C;;;1
-VXE VXK;4;V1 V9 VA VB VE VF VJ VL VP VS VT VZ;Opel;Vivaro;C;;;
+VXE;4;V1 V9 VA VB VE VF VJ VL VP VS VT VZ;Opel;Vivaro;C;;;
 W0L;4;0TGF7;Opel;Zafira;A;;;
 W0L;4;0AHM;Opel;Zafira;B;;;
 VXE;4;V;Opel;Zafira Life;I;;;1
-VXE VXK;4;VA VE VS VZ;Opel;Zafira Life;I;;;
+VXE;4;VA VE VS VZ;Opel;Zafira Life;I;;;
 W0L;4;PC9 PE9;Opel;Zafira Tourer;C;;;1
 W0L;4;PD9;Opel;Zafira Tourer;C;;;
 W0V;4;PD PE;Opel;Zafira Tourer;C;;;1
 # Peugeot, Citroën, DS
 VF7;4;AZ;Citroën;2CV;I;;;
 VF7;4;ZA;Citroën;AX;I;;;
+VR7;4;9A;Citroën;Ami;I;;;
 VF7;4;XB;Citroën;BX;I;;;
-VF7 VR7;4;GB GC GJ M4 MF;Citroën;Berlingo;I;;;
-VF7 VR7;4;7A 7B 7C 7D 7E 7F 7J 7L 7R 7S B9;Citroën;Berlingo;II;;;
+VF7;4;GB GC GJ M4 MB MF;Citroën;Berlingo;I;;;
+VF7;4;7A 7B 7C 7D 7E 7F 7J 7L 7M 7N 7R 7S B9;Citroën;Berlingo;II;;;
 VF7;4;EC ED EF EH EM EN ER EU EZ;Citroën;Berlingo;III;;;
-VR7;4;EA EC ED EF EH EM EN ER EU EZ;Citroën;Berlingo;III;;;
-VF7 VR7;4;VU VV;Citroën;C-Crosser;I;;;
-VF7 VR7;4;DD;Citroën;C-Elysée;I;;;
-VF7 VR7;4;1N;Citroën;C-Zero;I;;;
-VF7 VR7;4;PM PN;Citroën;C1;I;;;
-VF7 VR7;4;PA PS;Citroën;C1;II;;;
-VF7 VR7;4;JM;Citroën;C2;I;;;
-VF7 VR7;4;FC FL;Citroën;C3;I;;;
-VF7 VR7;4;SC;Citroën;C3;II;;;
-VF7 VR7;4;SW SX;Citroën;C3;III;;;
-VF7 VR7;4;CB CC CJ;Citroën;C3;IV;;;
-VF7 VR7;4;2C 2R;Citroën;C3 Aircross;I;;;
-VF7 VR7;4;CG CP;Citroën;C3 Aircross;II;;;
-VF7 VR7;4;SH;Citroën;C3 Picasso;I;;;
-VF7 VR7;4;HB;Citroën;C3 Pluriel;I;;;
-VF7 VR7;4;LA LC;Citroën;C4;I;;;
+VR7;4;EA EB EC ED EF EH EM EN ER EU EZ;Citroën;Berlingo;III;;;
+VF7;4;MC;Citroën;Berlingo;I;;;1
+VF7;4;7H 7K;Citroën;Berlingo;II;;;1
+VF7;4;VU VV;Citroën;C-Crosser;I;;;
+VF7;4;DD;Citroën;C-Elysée;I;;;
+VF7;4;1N;Citroën;C-Zero;I;;;
+VF7;4;PM PN;Citroën;C1;I;;;
+VF7;4;PA PS;Citroën;C1;II;;;
+VF7;4;JM;Citroën;C2;I;;;
+VF7;4;FC FL;Citroën;C3;I;;;
+VF7;4;SC;Citroën;C3;II;;;
+VF7;4;SW SX SY;Citroën;C3;III;;;
+VR7;4;CB CC CJ;Citroën;C3;IV;;;
+VF7;4;2C 2R;Citroën;C3 Aircross;I;;;
+VR7;4;CG CP;Citroën;C3 Aircross;II;;;
+VF7;4;SH;Citroën;C3 Picasso;I;;;
+VF7;4;HB;Citroën;C3 Pluriel;I;;;
+VF7;4;LA LC LD;Citroën;C4;I;;;
 VF7;4;NC;Citroën;C4;II;;;
-VF7 VR7;4;BA BB BC BD;Citroën;C4;III;;;
-VF7 VR7;4;BU;Citroën;C4 Aircross;I;;;
-VF7 VR7;4;0B 0P;Citroën;C4 Cactus;I;;;
-VF7 VR7;4;UA UD UE;Citroën;C4 Picasso;I;;;
-VF7 VR7;4;3A 3D 3E;Citroën;C4 Picasso;II;;;
-VF7 VR7;4;BD BF;Citroën;C4 X;I;;;
-VF7 VR7;4;DC DE RC RE;Citroën;C5;I;;;
-VF7 VR7;4;RD RW;Citroën;C5;II;;;
+VR7;4;BA BB BC BD;Citroën;C4;III;;;
+VF7;4;NN NR;Citroën;C4;II;;;1
+VF7;4;BU;Citroën;C4 Aircross;I;;;
+VF7;4;0B 0P;Citroën;C4 Cactus;I;;;
+VF7;4;UA UD UE;Citroën;C4 Picasso;I;;;
+VF7;4;3A 3D 3E;Citroën;C4 Picasso;II;;;
+VR7;4;BD BE BF;Citroën;C4 X;I;;;
+VF7;4;DC DE RC RE;Citroën;C5;I;;;
+VF7;4;RD RW;Citroën;C5;II;;;
 VF7;4;A4 AC AR;Citroën;C5 Aircross;I;;;
 VR7;4;A4 AC AJ AR;Citroën;C5 Aircross;I;;;
-VF7 VR7;4;KA KB KC;Citroën;C5 Aircross;II;;;
+VR7;4;KA KB KC;Citroën;C5 Aircross;II;;;
 VR7;4;NC ND;Citroën;C5 X;I;;;
-VF7 VR7;4;TD;Citroën;C6;I;;;
+VF7;4;TD;Citroën;C6;I;;;
 VF7;4;EA EB;Citroën;C8;I;;;
 VF7;4;MA;Citroën;CX;I;;;
-VF7;4;ZA ZC;Citroën;Jumper;I;;;
-VF7 VR7;4;YA YB YC YD YF;Citroën;Jumper;II;;;
-VF7 VR7;4;G9 XC XD XS XT XU XV;Citroën;Jumpy;II;;;
-VF7 VR7;4;XB;Citroën;Jumpy;II;2010;2015;
-VF7 VR7;4;V1 VA VB VE VF VJ VL VP VS VT VZ;Citroën;Jumpy;III;;;
+VF7;4;U6;Citroën;Evasion;I;;;
+VF7;4;23 ZA ZB ZC;Citroën;Jumper;I;;;
+VF7;4;YA YB YC YD YE YF;Citroën;Jumper;II;;;
+VF7;4;ZD;Citroën;Jumper;I;;;1
+VF7;4;G9 XA XC XD XS XT XU XV;Citroën;Jumpy;II;;;
+VF7;4;XB;Citroën;Jumpy;II;2010;2015;
+VF7;4;V1 VA VB VE VF VJ VK VL VP VS VT VZ;Citroën;Jumpy;III;;;
+VF7;4;BD BE BY BZ U6;Citroën;Jumpy;I;;;
+VF7;4;BS BT BX;Citroën;Jumpy;I;;;1
 VF7;4;AA AJ;Citroën;Nemo;I;;;
-VF7 VR7;4;S0 S1 S6;Citroën;Saxo;I;;;
+VF7;4;AB;Citroën;Nemo;I;;;1
+VF7;4;S0 S1 S6;Citroën;Saxo;I;;;
 VF7;4;Y3 Y4;Citroën;XM;I;;;
-VF7 VR7;4;X1 X2 X7;Citroën;Xantia;I;;;
-VF7 VR7;4;N0 N1 N2 N6;Citroën;Xsara;I;;;
-VF7 VR7;4;CH;Citroën;Xsara Picasso;I;;;
+VF7;4;X1 X2 X7;Citroën;Xantia;I;;;
+VF7;4;N0 N1 N2 N6;Citroën;Xsara;I;;;
+VF7;4;CH;Citroën;Xsara Picasso;I;;;
 VF7;4;N2;Citroën;ZX;I;;;
-VF7 VR1;4;SA SB;DS;DS 3;I;;;
-VF7 VR1;4;UC UJ UR;DS;DS 3 Crossback;I;;;
-VF7 VR1;4;NX;DS;DS 4;I;;;
-VF7 VR1;4;F4 FR;DS;DS 4;II;;;
-VF7 VR1;4;KF;DS;DS 5;I;;;
-VF7 VR1;4;J4 JC JJ JR;DS;DS 7;I;;;
+VF7;4;SA SB;DS;DS 3;I;;;
+VR1;4;UC UJ UR;DS;DS 3 Crossback;I;;;
+VF7;4;NX;DS;DS 4;I;;;
+VR1;4;F4 FC FR;DS;DS 4;II;;;
+VF7;4;KF;DS;DS 5;I;;;
+VR1;4;J4 JC JJ JR;DS;DS 7;I;;;
 VR1;4;X2;DS;DS 9;I;;;
+VR1;4;KF;DS;N°7;I;;;1
 VR1;4;KD;DS;N°8;I;;;
-VF3 VR3;4;KM;Peugeot;1007;I;;;
-VF3 VR3;4;1A 1C;Peugeot;106;I;;;
-VF3 VR3;4;PM PN;Peugeot;107;I;;;
-VF3 VR3;4;PA PS;Peugeot;108;I;;;
-VF3 VR3;4;CU;Peugeot;2008;I;;;
-VF3 VR3;4;UD UK US;Peugeot;2008;II;;;
+VF3;4;KM;Peugeot;1007;I;;;
+VF3;4;1A 1C;Peugeot;106;I;;;
+VF3;4;1S;Peugeot;106;I;;;1
+VF3;4;PM PN;Peugeot;107;I;;;
+VF3;4;PA PS;Peugeot;108;I;;;
+VF3;4;CU;Peugeot;2008;I;;;
+VR3;4;UD UK US;Peugeot;2008;II;;;
+LDC;4;A4;Peugeot;2008;II;;;1
 VF3;4;20 74;Peugeot;205;I;;;
-VF3 VR3;4;2A 2C 2D 2E 2H 2J 2K 2L 2M;Peugeot;206;I;;;
-VF3 VR3;4;WA WB WC WE WM WU;Peugeot;207;I;;;
-VF3 VR3;4;CA CC;Peugeot;208;I;;;
-VF3 VR3;4;UB UH UP;Peugeot;208;II;;;
-VF3 VR3;4;0U HU;Peugeot;3008;I;;;
-VF3 VR3;4;M4 MC MJ MR;Peugeot;3008;II;;;
-VF3 VR3;4;KA KB KC;Peugeot;3008;III;;;
-VF3 VR3;4;DD;Peugeot;301;I;;;
+VF3;4;2A 2C 2D 2E 2H 2J 2K 2L 2M;Peugeot;206;I;;;
+VF3;4;2B 2S;Peugeot;206;I;;;1
+NAA;4;P2 P3;Peugeot;206;I;;;1
+VF3;4;WA WB WC WE WG WM WU;Peugeot;207;I;;;
+VF3;4;CA CC CR;Peugeot;208;I;;;
+VR3;4;UB UH UP;Peugeot;208;II;;;
+VF3;4;0U HU;Peugeot;3008;I;;;
+VF3;4;M4 MC MJ MR;Peugeot;3008;II;;;
+VR3;4;KA KB KC;Peugeot;3008;III;;;
+VF3;4;DD;Peugeot;301;I;;;
 VF3;4;58;Peugeot;305;I;;;
-VF3 VR3;4;7A 7B 7C 7D 7E;Peugeot;306;I;;;
-VF3 VR3;4;3A 3B 3C 3E 3H;Peugeot;307;I;;;
-VF3 VR3;4;4A 4B 4C 4E 4H;Peugeot;308;I;;;
-VF3 VR3;4;L3 L4 L9 LB LC LH LJ LP LR;Peugeot;308;II;;;
-VF3 VR3;4;F3 F4 FB FC FM FN FP FR;Peugeot;308;III;;;
-VF3;4;10;Peugeot;309;I;;;
-VF3 VR3;4;VU VV;Peugeot;4007;I;;;
+VF3;4;7A 7B 7C 7D 7E;Peugeot;306;I;;;
+VF3;4;7H;Peugeot;306;I;;;1
+VF3;4;3A 3B 3C 3E 3H;Peugeot;307;I;;;
+VF3;4;4A 4B 4C 4E 4H;Peugeot;308;I;;;
+VF3;4;L3 L4 L9 LB LC LH LJ LP LR;Peugeot;308;II;;;
+VR3;4;F3 F4 FB FC FM FN FP FR;Peugeot;308;III;;;
+VF3;4;LW;Peugeot;308;II;;;1
+Z8T;4;4C;Peugeot;308;I;;;1
+VF3;4;10 3A 3C;Peugeot;309;I;;;
+SDB;4;10;Peugeot;309;I;;;1
+VF3;4;VU VV;Peugeot;4007;I;;;
 VF3;4;BU;Peugeot;4008;I;;;
-VF3;4;15;Peugeot;405;I;;;
-VF3 VR3;4;8B 8C 8E 8F;Peugeot;406;I;;;
-VF3 VR3;4;6D 6E 6J;Peugeot;407;I;;;
-VF3 VR3;4;F3 FM FP;Peugeot;408;I;;;
-VF3 VR3;4;0A 0E;Peugeot;5008;I;;;
-VF3 VR3;4;M4 MC MJ MR;Peugeot;5008;II;;;
-VF3 VR3;4;KA KB KC;Peugeot;5008;III;;;
+VF3;4;15 4B 4E;Peugeot;405;I;;;
+SDB;4;15;Peugeot;405;I;;;1
+VF3;4;8B 8C 8E 8F;Peugeot;406;I;;;
+VF3;4;6D 6E 6J;Peugeot;407;I;;;
+VR3;4;F3 FM FP;Peugeot;408;I;;;
+VF3;4;0A 0E;Peugeot;5008;I;;;
+VF3;4;M4 MC MJ MR;Peugeot;5008;II;;;
+VR3;4;KA KB KC;Peugeot;5008;III;;;
 VF3;4;55;Peugeot;505;I;;;
-VF3 VR3;4;8D 8E 8U;Peugeot;508;I;2010;;
-VF3 VR3;4;F3 F4 FB FC FH FJ FP FR;Peugeot;508;II;;;
+VF3;4;8D 8E 8U;Peugeot;508;I;2010;;
+VR3;4;F3 F4 FB FC FH FJ FP FR;Peugeot;508;II;;;
 VF3;4;6B;Peugeot;605;I;;;
-VF3 VR3;4;9D 9U;Peugeot;607;I;;;
+VF3;4;9D 9U;Peugeot;607;I;;;
+VF3;4;22 AF;Peugeot;806;I;;;
 VF3;4;EA EB;Peugeot;807;I;;;
-VF3 VR3;4;AA AJ;Peugeot;Bipper;I;;;
+VF3;4;AA AJ;Peugeot;Bipper;I;;;
+VF3;4;AB;Peugeot;Bipper;I;;;1
 VF3;4;23 ZA ZB ZC;Peugeot;Boxer;I;;;
-VF3 VR3;4;YA YB YC YD YE YF;Peugeot;Boxer;II;;;
-VF3 VR3;4;G9 XB XC XD XS XT XU XV;Peugeot;Expert;II;;;
-VF3 VR3;4;V1 VA VB VE VF VJ VL VP VS VT VZ;Peugeot;Expert;III;;;
-VF3 VR3;4;5F GB GJ;Peugeot;Partner;I;;;
-VF3 VR3;4;7F 7J 7L 7R 7S B9;Peugeot;Partner;II;;;
-VF3 VR3;4;7A 7B 7C 7D 7E;Peugeot;Partner;II;2010;;
+VF3;4;YA YB YC YD YE YF;Peugeot;Boxer;II;;;
+VF3;4;ZD;Peugeot;Boxer;I;;;1
+VF3;4;G9 XA XB XC XD XS XT XU XV;Peugeot;Expert;II;;;
+VF3;4;V1 VA VB VE VF VJ VK VL VP VS VT VZ;Peugeot;Expert;III;;;
+VF3;4;22 BA BB BD BS BY BZ;Peugeot;Expert;I;;;
+VF3;4;BT;Peugeot;Expert;I;;;1
+VF3;4;5C 5F GB GC GJ;Peugeot;Partner;I;;;
+VF3;4;7F 7J 7L 7M 7N 7R 7S B9;Peugeot;Partner;II;;;
+VF3;4;7A 7B 7C 7D 7E;Peugeot;Partner;II;2010;;
 VF3;4;EC ED EF EH EM EN ER EU EZ;Peugeot;Partner;III;;;
-VR3;4;EA EC ED EF EH EM EN ER EU EZ;Peugeot;Partner;III;;;
-VF3 VR3;4;4J;Peugeot;RCZ;I;;;
-VF3 VR3;4;1N;Peugeot;iOn;I;;;
+VR3;4;EA EB EC ED EF EH EM EN ER EU EZ;Peugeot;Partner;III;;;
+VF3;4;5B GA;Peugeot;Partner;I;;;1
+VF3;4;7H 7K;Peugeot;Partner;II;;;1
+VF3;4;4J;Peugeot;RCZ;I;;;
+VF3;4;1N;Peugeot;iOn;I;;;
 # Renault, Dacia
 VFA;4;AE;Alpine;A110;II;;;
 UU1;4;DJF01;Dacia;Bigster;I;;;

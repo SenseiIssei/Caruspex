@@ -1253,6 +1253,22 @@ fn psa_names_the_model_or_the_few_that_share_the_code() {
     assert_eq!(models_of("VF38ERHRHBL000001").0, "Peugeot 508 I");
     let v = decode_vin("VF38ERHRH81000001", 2026);
     assert!(v.model_years.is_empty() && !v.notes.is_empty());
+    // Codes that stood for another car before: a car without a year in its VIN
+    // is offered both, a letter from 2010 on settles it.
+    for (vin, want) in [
+        ("VF34B5FT000000001", "308|405"),
+        ("VF34EHRH000000001", "308|405"),
+        ("VF33ANFU000000001", "307|309"),
+        ("VF33CNFU000000001", "307|309"),
+        ("VF37HRHY000000001", "306|Partner"),
+    ] {
+        assert_eq!(models_of(vin), (want.to_string(), true), "{vin}");
+    }
+    assert_eq!(models_of("VF34B5FT0BS000001").0, "Peugeot 308 I");
+    // The first Jumpy had the letters of the C4 of today under the older VF7.
+    assert_eq!(models_of("VF7BDRHZ000000001").0, "Citroën Jumpy I");
+    assert_eq!(models_of("VR7BAHNS0ME000001").0, "Citroën C4 III");
+    assert_eq!(models_of("VF7KFRHC0CS000001").0, "DS DS 5 I");
     // The Citroën and the DS of one code: the brand stays with the car.
     let m = catalog::match_vin(&decode_vin("VF7NXRHE8CY000001", 2026));
     assert_eq!(m.brand, "DS");
