@@ -4,11 +4,12 @@
 // lists what is there, nothing is sent to any device. The card next to it
 // keeps every single way for those who know theirs.
 import { useEffect, useRef, useState } from "react";
-import type { SerialPortInfo } from "../../api";
+import { call, type SerialPortInfo } from "../../api";
 import { Icon, type IconName } from "../../components/Icon";
 import { Button, Spinner } from "../../components/ui";
 import { translator } from "../../i18n";
-import { isIos } from "../../lib/platform";
+import { useAppEvent } from "../../lib/hooks";
+import { hasSettingsPages, isIos } from "../../lib/platform";
 import type { AdapterChoice } from "./useAdapterChoice";
 import type { Bluetooth } from "./useBluetooth";
 import type { BleChoice, ConnectOverride, Mode, StartConnect } from "./shared";
@@ -89,10 +90,37 @@ export function FindAdapters({
     if (hasBle && !bleScanning) bt.scanBle();
   };
 
-  // The list grows below the steps; in a low window it comes into view.
+  // From the assistant and from a failed attempt.
+  useAppEvent("connect:search", () => {
+    if (!searching && !disabled) search();
+  });
+
+  // Pairing and joining the Wi-Fi happen in the settings of the system. Back
+  // in the window the search runs again by itself, once.
+  const [away, setAway] = useState(false);
+  const latestSearch = useRef(search);
+  latestSearch.current = search;
+  useEffect(() => {
+    if (!away) return;
+    const back = () => {
+      setAway(false);
+      latestSearch.current();
+    };
+    window.addEventListener("focus", back);
+    return () => window.removeEventListener("focus", back);
+  }, [away]);
+  const openSettings = (page: "bluetooth" | "wifi") => {
+    void call("open_system_settings", { page }).then(
+      () => setAway(true),
+      () => undefined,
+    );
+  };
+
+  // The list grows below the steps; in a low window it comes into view, and
+  // at the start already when the search was asked for elsewhere on the page.
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (searched && !searching) box.current?.scrollIntoView({ block: "nearest" });
+    if (searched) box.current?.scrollIntoView({ block: "nearest" });
   }, [searched, searching]);
 
   const rows = foundRows(ports, ble.items, address);
@@ -142,6 +170,27 @@ export function FindAdapters({
               </li>
             ))}
           </ul>
+          {!searching && found === 0 && !isIos ? (
+            <div className="find-next">
+              <div className="subtle">
+                {tf(
+                  "Stecker ohne Kabel: einen Bluetooth-Adapter einmal koppeln (PIN meist 1234 oder 0000) oder den Rechner mit dem WLAN des Adapters verbinden. Dann noch einmal suchen.",
+                )}
+              </div>
+              {hasSettingsPages ? (
+                <div className="row wrap-row">
+                  {hasBle ? (
+                    <Button small icon="bluetooth" onClick={() => openSettings("bluetooth")}>
+                      {tf("Bluetooth-Einstellungen öffnen")}
+                    </Button>
+                  ) : null}
+                  <Button small icon="wifi" onClick={() => openSettings("wifi")}>
+                    {tf("WLAN-Einstellungen öffnen")}
+                  </Button>
+                </div>
+              ) : null}
+            </div>
+          ) : null}
           {!searching && others > 0 ? (
             <div className="hint">{tf("Andere Bluetooth-Geräte in der Nähe: %1. Ist der Adapter darunter, rechts unter Bluetooth wählen.", others)}</div>
           ) : null}
