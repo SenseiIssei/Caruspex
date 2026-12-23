@@ -18,9 +18,9 @@ use caruspex_i18n::Language;
 use caruspex_link::Elm327;
 use caruspex_net::can_bus::{CanElm, CanFrame, CanLink};
 use caruspex_record::{
-    AddressBytes, CustomPid, CustomPidReader, CustomReading, NoValue, OBDB_KEY_BASE,
-    TorqueEquation, USER_KEY_BASE, obdb_pack, obdb_pack_pids, obdb_packs, obdb_packs_for, obdb_pid,
-    obdb_search, obdb_stats, pack_category, pack_pids, pack_title,
+    AddressBytes, BatteryValue, CustomPid, CustomPidReader, CustomReading, NoValue, OBDB_KEY_BASE,
+    TorqueEquation, USER_KEY_BASE, obdb_battery_values, obdb_pack, obdb_pack_pids, obdb_packs,
+    obdb_packs_for, obdb_pid, obdb_search, obdb_stats, pack_category, pack_pids, pack_title,
 };
 use caruspex_vehicles::catalog;
 use serde_json::Value;
@@ -1338,4 +1338,66 @@ fn volvo_and_polestar_units_answer_on_the_id_obdb_names() {
         }
     }
     assert!(seen >= 4, "{seen}");
+}
+
+// The used car check judges the battery by these values, so they come from
+// recorded answers only, and never from the 48 V battery or a cell number.
+#[test]
+fn the_battery_state_comes_from_recorded_answers_of_the_model_year() {
+    let _lang = german();
+    let of = |brand: &str, model: &str, year: i32| -> Vec<(BatteryValue, String, String)> {
+        let packs = obdb_packs_for(brand, model, year);
+        assert_eq!(packs.len(), 1, "{brand} {model} {year}");
+        obdb_battery_values(packs[0])
+            .into_iter()
+            .map(|(kind, pid)| (kind, pid.request, pid.equation))
+            .collect()
+    };
+    for (model, year) in [("EV3", 2025), ("EV6", 2022), ("EV9", 2024)] {
+        let values = of("Kia", model, year);
+        let request = |kind| {
+            let found = values.iter().find(|(k, _, _)| *k == kind);
+            found.map(|(_, request, _)| request.as_str())
+        };
+        assert_eq!(request(BatteryValue::Health), Some("220105"), "{model}");
+        assert_eq!(
+            request(BatteryValue::HighestCell),
+            Some("220101"),
+            "{model}"
+        );
+        assert_eq!(request(BatteryValue::LowestCell), Some("220101"), "{model}");
+    }
+    let gv60 = of("Genesis", "GV60", 2023);
+    assert_eq!(gv60.len(), 4, "{gv60:?}");
+    // OBDb has no recorded answer of a GV60 of 2024.
+    assert!(of("Genesis", "GV60", 2024).is_empty());
+    // Every pack: percent for the state, volts for the cells, both or none.
+    for pack in obdb_packs() {
+        let values = obdb_battery_values(pack);
+        let unit = |kind| {
+            values
+                .iter()
+                .find(|(k, _)| *k == kind)
+                .map(|(_, p)| &p.unit)
+        };
+        for kind in [BatteryValue::Health, BatteryValue::Charge] {
+            assert!(unit(kind).is_none_or(|u| u == "%"), "{}", pack.id);
+        }
+        assert_eq!(
+            unit(BatteryValue::HighestCell),
+            unit(BatteryValue::LowestCell),
+            "{}",
+            pack.id
+        );
+        assert!(
+            unit(BatteryValue::HighestCell).is_none_or(|u| u == "V" || u == "mV"),
+            "{}",
+            pack.id
+        );
+        assert!(
+            pack.recorded || values.is_empty(),
+            "{} has no recorded answer",
+            pack.id
+        );
+    }
 }

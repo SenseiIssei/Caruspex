@@ -16,8 +16,8 @@ use caruspex_demo::DemoTransport;
 use caruspex_i18n::l;
 use caruspex_link::timing::{now_ms, pace, sleep_ms};
 use caruspex_record::{
-    CustomPid, CustomPidReader, car_packs_for, odometer_values, pack_category, pack_title,
-    pack_values_en, packs_for_model,
+    BatteryValue, CustomPid, CustomPidReader, ObdbPack, car_packs_for, obdb_battery_values,
+    obdb_packs_for, odometer_values, pack_category, pack_title, pack_values_en, packs_for_model,
 };
 use caruspex_vehicles::catalog;
 use caruspex_vehicles::vin::{decode_vin, system_year};
@@ -29,12 +29,22 @@ use super::{Worker, app_seconds};
 use crate::rows::*;
 use crate::texts::{args, w};
 
-/// What the VIN says about the car, the packs of manufacturer values that
-/// fit it and the drive the catalog knows for sure.
-fn used_car_identity(vin: &str) -> (Option<VinFacts>, Vec<&'static str>, Drive) {
+/// What the VIN says about the car.
+#[derive(Default)]
+pub(super) struct Identity {
+    pub(super) facts: Option<VinFacts>,
+    /// The built-in packs of manufacturer values that fit the car.
+    pub(super) packs: Vec<&'static str>,
+    /// The OBDb packs of the car for its model year.
+    pub(super) obdb: Vec<&'static ObdbPack>,
+    /// The drive, where the catalog knows it for sure.
+    pub(super) drive: Drive,
+}
+
+pub(super) fn used_car_identity(vin: &str) -> Identity {
     let vin = vin.trim();
     if vin.is_empty() {
-        return (None, Vec::new(), Drive::Unknown);
+        return Identity::default();
     }
     let info = decode_vin(vin, 0);
     let mut facts = VinFacts {
@@ -57,8 +67,7 @@ fn used_car_identity(vin: &str) -> (Option<VinFacts>, Vec<&'static str>, Drive) 
     if facts.brand.is_empty() {
         facts.brand = found.brand.clone();
     }
-    let mut packs = Vec::new();
-    let mut drive = Drive::Unknown;
+    let mut identity = Identity::default();
     if let Some(g) = found.generation {
         facts.vehicle = catalog::display_name(g);
         facts.year_from = g.year_from;
@@ -66,13 +75,89 @@ fn used_car_identity(vin: &str) -> (Option<VinFacts>, Vec<&'static str>, Drive) 
         if found.year > 0 {
             facts.model_year = found.year;
         }
-        packs = packs_for_model(g.brand, g.model);
-        packs.extend(car_packs_for(g.brand, g.model, facts.model_year));
+        identity.packs = packs_for_model(g.brand, g.model);
+        identity
+            .packs
+            .extend(car_packs_for(g.brand, g.model, facts.model_year));
+        // Without the year nobody can say which of its packs counts.
+        if facts.model_year > 0 {
+            identity.obdb = obdb_packs_for(g.brand, g.model, facts.model_year);
+        }
         if g.powertrains == catalog::PT_ELECTRIC {
-            drive = Drive::Electric;
+            identity.drive = Drive::Electric;
         }
     }
-    (Some(facts), packs, drive)
+    identity.facts = Some(facts);
+    identity
+}
+
+/// The names `read_battery` knows the values of a pack by.
+const BATTERY_NAMES: [&str; 11] = [
+    "SOH",
+    "SOH LBC",
+    "Full kWh",
+    "BOL kWh",
+    "SOC display",
+    "SOC",
+    "SOC BMS",
+    "SOC LBC",
+    "Cell V max",
+    "Cell V min",
+    "Cell V diff",
+];
+
+type BatteryPack = (String, Vec<(&'static str, CustomPid)>);
+
+/// The battery values of the car's packs, each with the title of the pack:
+/// the built-in packs first, then the OBDb packs.
+pub(super) fn battery_values(
+    packs: &[&'static str],
+    obdb: &[&'static ObdbPack],
+) -> Vec<BatteryPack> {
+    let built_in = packs
+        .iter()
+        .filter(|p| pack_category(p) == PidCategory::HybridEv)
+        .map(|p| {
+            let values = pack_values_en(p).into_iter().filter_map(|v| {
+                let name = BATTERY_NAMES.iter().find(|n| **n == v.short_en)?;
+                Some((*name, v.pid))
+            });
+            (pack_title(p), values.collect::<Vec<_>>())
+        });
+    let from_obdb = obdb.iter().map(|pack| {
+        let values = obdb_battery_values(pack).into_iter().map(|(kind, pid)| {
+            let name = match kind {
+                BatteryValue::Health => "SOH",
+                BatteryValue::Charge => "SOC",
+                BatteryValue::HighestCell => "Cell V max",
+                BatteryValue::LowestCell => "Cell V min",
+            };
+            (name, pid)
+        });
+        (pack.title(), values.collect::<Vec<_>>())
+    });
+    built_in
+        .chain(from_obdb)
+        .filter(|(_, values)| !values.is_empty())
+        .collect()
+}
+
+/// What two packs say about the same battery: the first one that answered
+/// counts, the other fills the gaps.
+pub(super) fn both(first: BatteryFacts, next: BatteryFacts) -> BatteryFacts {
+    if !next.read {
+        return first;
+    }
+    if !first.read {
+        return next;
+    }
+    BatteryFacts {
+        pack: format!("{}, {}", first.pack, next.pack),
+        soh: first.soh.or(next.soh),
+        soc: first.soc.or(next.soc),
+        cell_spread_v: first.cell_spread_v.or(next.cell_spread_v),
+        ..first
+    }
 }
 
 /// Seconds of live values for the health check inside the used car check.
@@ -207,9 +292,14 @@ impl Worker {
             4,
         );
         let vin = self.read_car_vin();
-        let (facts, packs, catalog_drive) = used_car_identity(&vin);
+        let Identity {
+            facts,
+            packs,
+            obdb,
+            drive,
+        } = used_car_identity(&vin);
         input.car_vin = facts;
-        input.drive = catalog_drive;
+        input.drive = drive;
 
         progress(
             self,
@@ -329,15 +419,21 @@ impl Worker {
             }
         }
 
-        // The traction battery, from the first pack with battery values.
+        // The traction battery, pack by pack until one gives its health: a
+        // model can have changed its battery control unit over the years (Zoe).
         if input.drive.electric() {
-            let battery_pack = packs
-                .iter()
-                .find(|p| pack_category(p) == PidCategory::HybridEv)
-                .copied();
-            if let Some(pack) = battery_pack {
+            for (pack, values) in battery_values(&packs, &obdb) {
                 progress(self, l("Akku", "Battery").to_string(), 36);
-                input.battery = Some(self.read_battery(pack));
+                let next = self.read_battery(pack, &values);
+                let battery = match input.battery.take() {
+                    Some(first) => both(first, next),
+                    None => next,
+                };
+                let done = battery.soh.is_some();
+                input.battery = Some(battery);
+                if done {
+                    break;
+                }
             }
         }
 
@@ -443,39 +539,24 @@ impl Worker {
         self.emit("lifetime", json!({ "row": row }));
     }
 
-    /// Health, charge and cell spread of the traction battery from a pack.
-    fn read_battery(&mut self, pack: &str) -> BatteryFacts {
-        const WANTED: [&str; 11] = [
-            "SOH",
-            "SOH LBC",
-            "Full kWh",
-            "BOL kWh",
-            "SOC display",
-            "SOC",
-            "SOC BMS",
-            "SOC LBC",
-            "Cell V max",
-            "Cell V min",
-            "Cell V diff",
-        ];
-        let values: Vec<_> = pack_values_en(pack)
-            .into_iter()
-            .filter(|v| WANTED.contains(&v.short_en.as_str()))
-            .collect();
-        let pids: Vec<CustomPid> = values.iter().map(|v| v.pid.clone()).collect();
+    /// Health, charge and cell spread of the traction battery: the values
+    /// of [`battery_values`], from the pack with this title.
+    fn read_battery(&mut self, pack: String, values: &[(&'static str, CustomPid)]) -> BatteryFacts {
+        let pids: Vec<CustomPid> = values.iter().map(|(_, pid)| pid.clone()).collect();
         let readings = {
             let mut reader = CustomPidReader::new(&mut self.elm);
             reader.read_all(&pids)
         };
         let mut facts = BatteryFacts {
-            pack: pack_title(pack),
+            pack,
             ..BatteryFacts::default()
         };
         let mut got = std::collections::HashMap::new();
-        for (v, reading) in values.iter().zip(readings) {
+        for ((name, pid), reading) in values.iter().zip(readings) {
             if reading.ok {
                 self.emit_live(&[to_row(&reading.value)]);
-                got.insert(v.short_en.as_str(), reading.value.value);
+                let scale = if pid.unit == "mV" { 0.001 } else { 1.0 };
+                got.insert(*name, reading.value.value * scale);
             } else if facts.error.is_empty() {
                 facts.error = reading.error;
             }

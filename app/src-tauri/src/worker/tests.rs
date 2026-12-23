@@ -566,6 +566,52 @@ fn used_car_check_after_clearing_is_red() {
     assert_eq!(row["notChecked"].as_array().unwrap().len(), 1);
 }
 
+/// The electric cars whose battery values are only in OBDb get them too.
+#[test]
+fn the_used_car_check_knows_the_battery_of_obdb_cars() {
+    use super::used_car::{battery_values, both};
+    use caruspex_record::{obdb_packs_for, packs_for_model};
+    for (brand, model, year, request) in [
+        ("Kia", "EV3", 2025, "220105"),
+        ("Kia", "EV6", 2022, "220105"),
+        ("Kia", "EV9", 2024, "220105"),
+        ("Genesis", "GV60", 2023, "220105"),
+        ("Renault", "Zoe", 2021, "229003"),
+    ] {
+        let packs = packs_for_model(brand, model);
+        let found = battery_values(&packs, &obdb_packs_for(brand, model, year));
+        let health = found
+            .iter()
+            .flat_map(|(_, values)| values)
+            .any(|(name, pid)| *name == "SOH" && pid.request == request);
+        assert!(health, "{brand} {model} {year}: {found:?}");
+    }
+    // The first pack that answered counts, the next one fills the gaps.
+    let facts = |pack: &str, read, soh, soc| caruspex_analysis::used_car::BatteryFacts {
+        pack: pack.into(),
+        read,
+        soh,
+        soc,
+        ..Default::default()
+    };
+    let all = both(
+        facts("A", true, None, Some(60.0)),
+        facts("B", true, Some(91.0), Some(55.0)),
+    );
+    assert_eq!(
+        (all.pack.as_str(), all.soh, all.soc),
+        ("A, B", Some(91.0), Some(60.0))
+    );
+    let silent = facts("A", false, None, None);
+    assert_eq!(
+        both(silent.clone(), facts("B", true, Some(91.0), None)).pack,
+        "B"
+    );
+    assert_eq!(both(silent, facts("B", false, None, None)).pack, "A");
+    // A combustion car has none.
+    assert!(battery_values(&[], &obdb_packs_for("Kia", "Picanto", 2020)).is_empty());
+}
+
 #[test]
 fn used_car_check_needs_a_connection() {
     let sink = Arc::new(Collect::default());
