@@ -310,6 +310,17 @@ function checkHeavy(layout: CarLayout, label: string): void {
   expect(p.pillars.length, label).toBeLessThanOrEqual(16);
   // A truck's cab is the hull, the frame behind it is open; a bus is closed.
   expect(p.open > 0, `${label}: open frame`).toBe(truck);
+  // On the right of the frame one box hangs behind the other, clear of the wheels.
+  if (truck) {
+    const row = layout.parts
+      .filter((q) => ["fuel-tank-2", "hv-battery-1", "battery12", "catalyst"].includes(q.id))
+      .map((q) => ({ id: q.id, from: q.center[0] - q.size[0] / 2, to: q.center[0] + q.size[0] / 2 }))
+      .sort((x, y) => x.from - y.from);
+    const r = layout.wheels[0]!.radius;
+    expect(row[0]!.from, `${label}: ${row[0]!.id} at the rear wheel`).toBeGreaterThan(layout.rearAxle + r);
+    expect(row.at(-1)!.to, `${label}: ${row.at(-1)!.id} at the front wheel`).toBeLessThan(layout.frontAxle - r);
+    for (let i = 1; i < row.length; i++) expect(row[i]!.from, `${label}: ${row[i - 1]!.id} in ${row[i]!.id}`).toBeGreaterThan(row[i - 1]!.to - 1e-6);
+  }
   const cabBack = hull.xAt(p.open);
   const wrong: string[] = [];
   for (const part of layout.parts) {

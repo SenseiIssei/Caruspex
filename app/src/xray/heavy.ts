@@ -603,9 +603,11 @@ export function buildHeavyLayout(input: XrayInput): CarLayout {
   const tankY = truck ? p.frameTop - 0.32 : bus ? 0.62 : 0.6;
   const besideRail = frameHalf + 0.38;
   const behindFront = frontAxle - r - 0.12;
+  // Behind a bonnet the right side holds, from the front wheel back, the
+  // second tank, the batteries and the exhaust box, one behind the other.
   let catalyst: Vec3;
   if (bus) catalyst = [xR + 0.9, engine[1] + 0.85, -0.65];
-  else if (conventional) catalyst = [behindFront - 1.95, tankY + 0.02, -besideRail];
+  else if (conventional) catalyst = [Math.max(behindFront - 2.35, rear0 + r + 0.5), tankY + 0.02, -besideRail];
   else catalyst = [behindFront - 0.55, tankY + 0.04, -besideRail];
   if (combustion) {
     const turbo = anchors.turbo!;
@@ -633,13 +635,17 @@ export function buildHeavyLayout(input: XrayInput): CarLayout {
   // tractor), the AdBlue tank behind it; a bus's tanks behind the front
   // axle; an electric truck's packs along the frame.
   let fuel: Vec3 | null = null;
+  // In an electric truck behind the drive battery.
+  const batteryX = !combustion ? behindFront - 1.9 : conventional ? Math.max(behindFront - 1.55, catalyst[0] + 0.8) : behindFront - 1.55;
   if (a.fuelTank) {
     if (bus) fuel = spec.kind === "coach" ? [frontAxle - r - 0.55, 0.75, 0] : [frontAxle - r - 0.45, 0.62, -0.85];
     else fuel = [behindFront - (conventional ? 0.8 : 0.66), tankY, besideRail];
     const tankSize: [number, number, number] = bus ? (spec.kind === "coach" ? [0.6, 0.55, 1.2] : [0.6, 0.55, 0.45]) : [conventional ? 1.55 : 1.3, 0.62, 0.62];
     if (bus) parts.push(box("fuel-tank", "energy", "fuel", fuel, tankSize, [CarZone.FuelTank]));
     else parts.push({ ...cylinder("fuel-tank", "energy", "fuel", "x", fuel, tankSize[0], tankSize[1], [CarZone.FuelTank]), round: 0.3 });
-    if (conventional) parts.push(cylinder("fuel-tank-2", "energy", "fuel", "x", [behindFront - 0.6, tankY, -besideRail], 1.15, 0.62, [CarZone.FuelTank]));
+    // The second tank gets what is left, and is left out on a short truck.
+    const second = Math.min(1.15, behindFront - 0.025 - (batteryX + 0.375));
+    if (conventional && second >= 0.5) parts.push(cylinder("fuel-tank-2", "energy", "fuel", "x", [behindFront - 0.025 - second / 2, tankY, -besideRail], second, 0.62, [CarZone.FuelTank]));
     anchors.fuel = [fuel[0], fuel[1] + 0.35, fuel[2]];
     if (combustion) {
       tubes.push({ id: "fuel-line", layer: "energy", points: [fuel, [fuel[0], tankY - 0.1, frameHalf - 0.05], [engine[0], tankY - 0.1, frameHalf - 0.05], [engine[0] - engineFront * 0.3, engine[1], block[2] / 2 + 0.05]], radius: 0.012, material: "fuel", zones: [CarZone.FuelTank, CarZone.Injection] });
@@ -658,7 +664,7 @@ export function buildHeavyLayout(input: XrayInput): CarLayout {
   // --- Electrics: two 12 V batteries in their box (24 V), the main fuses
   // and the battery switch on it, the strand to the central electrics in
   // the cab, the socket's feed, and along the frame to the rear lamps.
-  const battery: Vec3 = bus ? [frontAxle - r - 0.45, 0.55, 0.85] : conventional ? [behindFront - 1.55, tankY, -besideRail] : [behindFront - 1.55, tankY + 0.02, -besideRail];
+  const battery: Vec3 = bus ? [frontAxle - r - 0.45, 0.55, 0.85] : [batteryX, conventional ? tankY : tankY + 0.02, -besideRail];
   parts.push(box("battery12", "electrics", "electric", battery, [0.55, 0.5, 0.6], [CarZone.Electrics]));
   anchors.battery = [battery[0], battery[1] + 0.32, battery[2]];
   const mainFuses: Vec3 = [battery[0], battery[1] + 0.3, battery[2] + Math.sign(battery[2]) * -0.15];
