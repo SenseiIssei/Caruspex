@@ -84,7 +84,6 @@ BMW,X2,U10,2023,0,suv,PDE,,,dashleft,iX2,,,,
 BMW,X3,E83,2003,2010,suv,PD,,,dashleft,,,,,
 BMW,X3,F25,2010,2017,suv,PD,,,dashleft,,,,,
 BMW,X3,G01,2017,2024,suv,PDX,,,dashleft,F97|X3 M,,,,,
-BMW,iX3,G08,2020,2025,suv,E,,,dashleft,iX3 M Sport,,,,,DfT VEH0124: 19254 cars built 2021 to 2025
 BMW,X3,G45,2024,0,suv,PDX,,,dashleft,,,,,
 BMW,X4,F26,2014,2018,suv,PD,,,dashleft,,,,,
 BMW,X4,G02,2018,0,suv,PD,,,dashleft,F98|X4 M,,,,,
@@ -284,6 +283,7 @@ Trabant,1.1,P1.1,1989,1991,sedan,P,,none,,,,,,
 Wartburg,353,353,1966,1988,sedan,P,,none,,,,,,
 Wartburg,1.3,1.3,1988,1991,sedan,P,,none,,,,,,
 MAN,TGE,I,2017,0,van,DE,,,,eTGE,Technik vom VW Crafter II.,VW Crafter II technology.,,,RDW e1*2007/46*1626 2017-06
+BMW,iX3,G08,2020,2025,suv,E,,,dashleft,iX3 M Sport,,,,,DfT VEH0124: 19254 cars built 2021 to 2025
 BMW,2er Gran Coupé,F74,2024,0,sedan,PDH,,,,2 Series,,,,
 BMW,5er Gran Turismo,F07,2009,2017,hatch,PDH,,,dashleft,5 Series GT,,,,
 Opel,Signum,C,2003,2008,hatch,PD,,,,,,,,,Traficom 2026 and the register of Ukraine: 1136 cars of 2002 to 2008

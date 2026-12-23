@@ -104,7 +104,6 @@ Rolls-Royce,Phantom,VIII,2017,0,sedan,P,,,,,,,,
 Rolls-Royce,Cullinan,I,2018,0,suv,P,,,,,,,,
 Rolls-Royce,Ghost,II,2020,0,sedan,P,,,,,,,,
 Rolls-Royce,Spectre,I,2023,0,coupe,E,,,,,,,,
-Rolls-Royce,Dawn,I,2015,2023,cabrio,P,,,,RR6,,,,,DfT VEH0124: 496 cars built 2015 to 2024
 Lotus,Esprit,I,1976,2004,coupe,P,,,,,,,,
 Lotus,Elan,M100,1989,1995,roadster,P,,,,,,,,
 Lotus,Elise,S1,1996,2001,roadster,P,,,,,,,,
@@ -183,6 +182,7 @@ MG,S5,I,2025,0,suv,E,,,dashleft,S5 EV,,,,
 MG,MG4 EV Urban,I,2026,0,hatch,E,,,,MG4 Urban,,,,,RDW e4*2018/858*00271 2026-04
 MG,S6,I,2026,0,suv,E,,,,S6 EV,,,,,RDW e9*2018/858*11692 2026-01
 MG,S9,I,2026,0,suv,X,,,,S9 PHEV,,,,,RDW e9*2018/858*11740 2026-04
+Rolls-Royce,Dawn,I,2015,2023,cabrio,P,,,,RR6,,,,,DfT VEH0124: 496 cars built 2015 to 2024
 MG,GT,I,2015,2019,sedan,P,,,,MG GT,,,,,OBDb MG-MG-GT
 MG,GT,II,2020,0,sedan,P,,,,MG GT,,,,,OBDb MG-MG-GT
 MG,MG7,I,2007,2013,sedan,P,,,,,,,,,OBDb MG-MG7
