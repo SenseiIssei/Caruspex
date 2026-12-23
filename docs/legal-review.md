@@ -219,6 +219,15 @@ macOS, Android). This is a technical review against the licence texts and source
    **Tenth import (2026-12-22).** 490 codes of Mitsubishi from the same server, so the table has 6,215 codes, 974
    confirmed and 5,216 from one source (areas dtclines50 and dtcmi50 of the translations). `scopes.csv` names the
    cars such a code was read for; models and years are facts from the entries of the bulletins.
+   **Eleventh import (2026-12-23).** 190 more codes of Ford, and 45 codes that had no source so far (Ford 43,
+   VAG 2), so `brand_codes.csv` has 6,452 codes with the two of Toyota from the airbag correction, 991
+   confirmed and 5,461 from one source. New is what kind of
+   paper most of them rest on: lists of codes that Ford itself gave to NHTSA in investigations (PE13-003, EA10-001,
+   PE12-017, PE24-002 and a paper of recall 19V-904), published by the authority on the same server as the
+   bulletins. The papers are Ford's work, so the rule is the same as for bulletins: only the fact is taken, the
+   code and what it stands for, in Caruspex's own phrases (area dtcford62 of the translations). The lists are not
+   copied: codes that were left out are the ones whose meaning is unclear or that the generic tables already
+   have. Ford's own server refuses automated downloads and was left alone. Nothing was checked on a car.
    **OBD socket spots (2026-11-21).** The 209 car rows of `data/obd_sockets.csv` from before stay an own
    compilation; no free source was found to check them (Wikidata has no property for it, OBDb no location
    data). Eight Ford and Lincoln generations were added with a source: Ford's special service messages SSM

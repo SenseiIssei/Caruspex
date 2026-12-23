@@ -36,7 +36,7 @@ import unicodedata
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from dtc.bmw_numbers import BMW_NUMBERS, SOURCES as BMW_SOURCES  # noqa: E402
-from dtc.brand_ext import BRAND_EXT, SOURCES as BRAND_EXT_SOURCES  # noqa: E402
+from dtc.brand_ext import BRAND_EXT, SOURCES as BRAND_EXT_SOURCES, THROTTLE as BRAND_THROTTLE  # noqa: E402
 from dtc.brands import FAMILIES, SOURCES  # noqa: E402
 from dtc.details import DETAILS  # noqa: E402
 from dtc.extended import EXT, SOURCES as EXT_SOURCES  # noqa: E402
@@ -124,10 +124,13 @@ def rust_record_lines(table: Table, extended: dict | None = None) -> list[str]:
         if code in extended:
             e = extended[code]
             how = str(PHRASE_INDEX[e.fault]) if e.fault else "NO_PHRASE"
-            lines.append(f"    q({quote(code)}, {PHRASE_INDEX[e.part]}, {quote(e.args)}, {how}, "
-                         f"{'true' if e.lead else 'false'}, {'true' if e.single else 'false'}, "
-                         f"Severity::{SEVERITIES[e.sev]}, "
-                         f"DtcSystem::{SYSTEMS[e.sys]}, {rust_detail(e.detail)}),")
+            record = (f"q({quote(code)}, {PHRASE_INDEX[e.part]}, {quote(e.args)}, {how}, "
+                      f"{'true' if e.lead else 'false'}, {'true' if e.single else 'false'}, "
+                      f"Severity::{SEVERITIES[e.sev]}, "
+                      f"DtcSystem::{SYSTEMS[e.sys]}, {rust_detail(e.detail)})")
+            if (table.name, code) in BRAND_THROTTLE:
+                record = f"throttle({record})"
+            lines.append(f"    {record},")
             continue
         r = table.codes[code]
         # A code without any source for its meaning is marked (unconfirmed.csv).
@@ -149,6 +152,8 @@ def record_uses(lines: list[str]) -> list[str]:
         names.append("q")
     if "    r(" in body:
         names.append("r")
+    if "    throttle(" in body:
+        names.append("throttle")
     if "    u(" in body:
         names.append("u")
     return ["use crate::dtc::DtcSystem;",
