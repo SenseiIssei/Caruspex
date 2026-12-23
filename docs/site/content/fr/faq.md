@@ -14,7 +14,7 @@ Toute voiture avec OBD-II ou EOBD fonctionne pour le moteur : en Europe, les voi
 
 ## A-t-il été testé sur ma voiture ?
 
-Pour être honnête : pas encore. Caruspex est testé avec des calculateurs simulés. Vérifié jusqu'ici sur du vrai matériel : un OBDLink avec la puce STN2232, sans voiture, et un câble KKL sur une Audi A6 C5 (2001), où le moteur, l'ABS et l'airbag ont répondu. Aidez-nous avec un [rapport de test](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml).
+Caruspex est testé avec des calculateurs simulés. {{tested-cars}} Aidez-nous avec un [rapport de test](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml).
 
 ## Caruspex peut-il abîmer ma voiture ?
 

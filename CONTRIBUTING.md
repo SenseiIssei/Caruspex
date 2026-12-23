@@ -370,6 +370,10 @@ Use the [test report form](https://github.com/SenseiIssei/Caruspex/issues/new?te
 which adapter and which car, tick what worked, and attach a shared recording if you can. Every report goes into
 the "Tested with" list of the README.
 
+The list is made from `data/tested.json` (the fields are explained in `tools/tested.py`). A car gets in only with an
+issue that says what Caruspex itself did on it, and what did not work is listed too. After a change run
+`python tools/readme_languages.py`, which writes the table into every README; the website takes it from the same file.
+
 ## Pull requests
 
 - Fork the repository, make a branch, commit, open the pull request against `main`. The template lists the
