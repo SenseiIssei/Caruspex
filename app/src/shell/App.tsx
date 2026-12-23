@@ -14,7 +14,7 @@ import { ReportPreview } from "../report/ReportPreview";
 import { setFontScale, setHighContrast } from "../lib/access";
 import { isIos, isMobileApp, usePhoneLayout } from "../lib/platform";
 import { appendLog, applySettings, settingsStore } from "../state/session";
-import { reportProblem, startProblems } from "../state/problem";
+import { reportAction, reportProblem, startProblems } from "../state/problem";
 import { openSetup, setupStore } from "../state/setup";
 import { SetupAssistant } from "./SetupAssistant";
 import { LogDrawer } from "./LogDrawer";
@@ -269,7 +269,7 @@ export function App({ startPage }: { startPage: string | null }) {
         <BottomBar menuOpen={menuOpen} onToggleMenu={() => setMenuOpen((v) => !v)} onNavigate={() => setMenuOpen(false)} />
       ) : null}
       {searching ? <PageSearch onClose={() => setSearching(false)} /> : null}
-      <Toaster />
+      <Toaster onError={reportAction} />
       {update && updateDialog ? (
         <UpdateDialog update={update} autoStart={updateDialog.autoStart} onClose={() => setUpdateDialog(null)} />
       ) : null}

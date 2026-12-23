@@ -2,7 +2,7 @@
 // after a failure appears, and what goes into the report. The backend
 // (problem.rs) cleans it, adds the last exchanges with the car and sends it.
 import { call, on, type CrashReport, type ProblemInput } from "../api";
-import { toast } from "../components/Toast";
+import { toast, type ToastAction } from "../components/Toast";
 import { language, translator } from "../i18n";
 import { onApp, createStore } from "../lib/store";
 import { navStore } from "../shell/nav";
@@ -131,6 +131,11 @@ export function crashTitle(live: boolean): string {
 
 function retry(): void {
   if (problemStore.get().receiver) void call("problem_retry").catch(() => undefined);
+}
+
+// The button at any other error message; none on the road.
+export function reportAction(error: string): ToastAction | undefined {
+  return driving() ? undefined : { label: tr("Problem melden"), run: () => reportProblem({ kind: "error", error }) };
 }
 
 // Once, with the window. Returns how to stop.

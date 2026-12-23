@@ -51,7 +51,8 @@ const LOOK: Record<ToastKind, { icon: IconName; tone: string }> = {
   error: { icon: "x-circle", tone: "var(--bad)" },
 };
 
-export function Toaster() {
+// onError: the button of an error message that brings none of its own.
+export function Toaster({ onError }: { onError?: (text: string) => ToastAction | undefined }) {
   const list = useSyncExternalStore(
     (fn) => {
       listeners.add(fn);
@@ -61,25 +62,28 @@ export function Toaster() {
   );
   return (
     <div className="toaster" aria-live="polite">
-      {list.map((t) => (
-        <div
-          key={t.id}
-          className={`toast${t.leaving ? " leaving" : ""}`}
-          style={{ "--tone": LOOK[t.kind].tone } as CSSProperties}
-          onClick={() => {
-            items = items.filter((x) => x.id !== t.id);
-            notify();
-          }}
-        >
-          <Icon name={LOOK[t.kind].icon} size={18} className="toast-icon" />
-          <span className="toast-text">{t.text}</span>
-          {t.action ? (
-            <button type="button" className="toast-action" onClick={t.action.run}>
-              {t.action.label}
-            </button>
-          ) : null}
-        </div>
-      ))}
+      {list.map((t) => {
+        const action = t.action ?? (t.kind === "error" ? onError?.(t.text) : undefined);
+        return (
+          <div
+            key={t.id}
+            className={`toast${t.leaving ? " leaving" : ""}`}
+            style={{ "--tone": LOOK[t.kind].tone } as CSSProperties}
+            onClick={() => {
+              items = items.filter((x) => x.id !== t.id);
+              notify();
+            }}
+          >
+            <Icon name={LOOK[t.kind].icon} size={18} className="toast-icon" />
+            <span className="toast-text">{t.text}</span>
+            {action ? (
+              <button type="button" className="toast-action" onClick={action.run}>
+                {action.label}
+              </button>
+            ) : null}
+          </div>
+        );
+      })}
     </div>
   );
 }
