@@ -649,10 +649,11 @@ def home(lang: str, site: dict[str, str], titles: dict[str, str], body: str, pro
 
     panels = []
     for number, title, text in zip(steps[1::3], steps[2::3], steps[3::3]):
-        text = re.sub(
-            r"<p>((?:<a [^>]*/releases/latest[^>]*>[^<]*</a>(?: \u00b7 )?)+)</p>",
-            lambda m: '<p class="downloads">' + m.group(1).replace(" \u00b7 ", " ") + "</p>",
-            text,
+        # The paragraph that is nothing but downloads becomes buttons.
+        text = "\n".join(
+            '<p class="downloads">' + line[3:].replace(" \u00b7 ", " ")
+            if line.startswith("<p><a ") and "/releases/latest" in line and " \u00b7 " in line else line
+            for line in text.split("\n")
         )
         panels.append(f'<div class="panel"><h3><span>{number}</span>{title}</h3>{text}</div>')
 
