@@ -1923,7 +1923,7 @@ fn a_subaru_that_another_maker_built_is_a_subaru() {
         assert_eq!(models_of(vin), (want.to_string(), false), "{vin}");
     }
     // The Sirion has the same numbers but for the last letter of its type.
-    assert_eq!(brand_of("JDAM301S001000001"), "");
+    assert_eq!(decode_vin("JDAM301S001000001", 2026).brand, "");
     // The Trezia and the Verso-S cannot be told apart.
     let twins = decode_vin("JTDKC3C3001000001", 2026);
     assert_eq!(twins.brand, "");
