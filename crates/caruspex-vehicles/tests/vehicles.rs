@@ -175,7 +175,7 @@ fn a_year_is_read_where_the_maker_writes_it() {
         // Opel: an Astra F of 1996, a Corsa from Spain, cars of today.
         ("W0L000051T5123456", 1996, true),
         ("VSX000078S4123456", 1995, true),
-        ("W0L0AHL48A2123456", 2010, false),
+        ("W0L0AHL48A2123456", 2010, true),
         ("VXKUPHNKSN4123456", 2022, true),
         ("VXEYCBMFC12123456", 0, false),
         ("TMAH281AANJ123456", 2022, true),
@@ -758,7 +758,7 @@ fn new_brands_are_recognised_from_the_vin_and_found_in_the_catalog() {
     }
     // A code shared by several brands of one group lists all of them.
     for (vin, brands) in [
-        ("LVVDB21B5PD000001", &["Jaecoo"][..]),
+        ("LVVDB21B5SC000001", &["Jaecoo", "Chery"][..]),
         ("LDP95H961PE000001", &["Voyah", "Dongfeng"]),
         ("LJ1EEAUU6P0000001", &["NIO", "JAC"]),
         ("LM8F7G1A5PA000001", &["Aito", "Seres"]),
