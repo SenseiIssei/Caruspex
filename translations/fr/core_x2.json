@@ -140,5 +140,7 @@
  "c3600": "Ligne de coupure haute tension vers l'EME, l'électronique de charge et la batterie auxiliaire",
  "c3601": "Ligne de coupure haute tension vers le REME et la gestion de la batterie",
  "c3602": "erreur lors de la coupure, signalée au démarrage",
- "c3603": "Commande de la boîte de vitesses (adresse PSA)"
+ "c3603": "Commande de la boîte de vitesses (adresse PSA)",
+ "c3604": "Numéro de châssis d'une voiture construite pour le Japon. La partie avant le tiret indique le modèle : %1. Il ne contient pas l'année modèle.",
+ "c3605": "Le catalogue n'a pas encore le modèle de ce numéro de châssis."
 }

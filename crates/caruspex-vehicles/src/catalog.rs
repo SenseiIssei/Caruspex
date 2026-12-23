@@ -939,6 +939,37 @@ pub fn search_catalog(query: &str, limit: usize) -> Vec<&'static VehicleGenerati
     search(query, limit)
 }
 
+/// The generations a frame number from Japan stands for. No year in it.
+fn match_frame(code: &str, mut m: CatalogMatch) -> CatalogMatch {
+    let mut fit: Vec<&'static VehicleGeneration> = Vec::new();
+    for series in crate::frames::series(code) {
+        for g in series.generations() {
+            if !fit.iter().any(|f| std::ptr::eq(*f, g)) {
+                fit.push(g);
+            }
+        }
+    }
+    if fit.is_empty() {
+        m.confidence = 30;
+        m.reason = l(
+            "Das Modell zu dieser Rahmennummer hat der Katalog noch nicht.",
+            "The catalog does not have the model of this frame number yet.",
+        )
+        .to_string();
+        return m;
+    }
+    m.confidence = if fit.len() == 1 { 90 } else { 55 };
+    m.brand = fit[0].brand.to_string();
+    m.generation = Some(fit.remove(0));
+    m.alternatives = fit;
+    m.reason = l(
+        "Der Modellcode passt, ein Baujahr steht nicht in der Fahrgestellnummer.",
+        "The model code matches, the VIN carries no model year.",
+    )
+    .to_string();
+    m
+}
+
 /// Best catalog guess for a decoded VIN.
 pub fn match_vin(vin: &VinInfo) -> CatalogMatch {
     let mut m = CatalogMatch::default();
@@ -958,6 +989,9 @@ pub fn match_vin(vin: &VinInfo) -> CatalogMatch {
     }
     if brand_list.len() == 1 {
         m.brand = brand_list[0].clone();
+    }
+    if vin.frame {
+        return match_frame(&vin.model_code, m);
     }
 
     let t = GENERATIONS;

@@ -268,6 +268,47 @@ fn nissan_and_ud_write_a_year_only_in_some_plants() {
     }
 }
 
+// Cars built for Japan have a frame number instead of a VIN.
+#[test]
+fn a_frame_number_from_japan_names_the_model() {
+    let _g = lock();
+    let found = |number: &str| {
+        let v = decode_vin(number, 2026);
+        assert!(v.valid && v.problems.is_empty(), "{number}");
+        assert_eq!(v.country, "Japan");
+        assert!(v.model_years.is_empty() && !v.check_digit_applies);
+        let m = catalog::match_vin(&v);
+        let names: Vec<String> = m
+            .generation
+            .into_iter()
+            .chain(m.alternatives)
+            .map(|g| format!("{} {} {}", g.brand, g.model, g.generation))
+            .collect();
+        (v, names)
+    };
+    let (v, names) = found("NZE121-1234567");
+    assert_eq!(
+        (v.brand.as_str(), v.model_code.as_str()),
+        ("Toyota", "NZE121")
+    );
+    assert_eq!(v.serial, "1234567");
+    assert_eq!(names, ["Toyota Corolla E120"]);
+    assert_eq!(found("he12012345").1, ["Nissan Note E12"]);
+    assert_eq!(found("CL9-1234567").1, ["Honda Accord VII"]);
+    // Two makers used the same code for different cars.
+    let (v, names) = found("ZE1-012345");
+    assert_eq!(v.brand_candidates, ["Nissan", "Honda"]);
+    assert_eq!(names, ["Nissan Leaf ZE1", "Honda Insight ZE1"]);
+    // Sister models of two makers.
+    let (v, _) = found("VM20-012345");
+    assert!(v.brand.is_empty());
+    assert_eq!(v.brand_candidates, ["Nissan", "Mitsubishi"]);
+    assert_eq!(found("DE3FS-123456").1, ["Mazda 2 DE"]);
+    assert_eq!(found("BP5-123456").1, ["Subaru Legacy BL"]);
+    // A code no register shows is no frame number.
+    assert!(!decode_vin("ZZZ99-1234567", 2026).valid);
+}
+
 #[test]
 fn wmi_lookups_cover_old_and_new_makers() {
     let _g = lock();
