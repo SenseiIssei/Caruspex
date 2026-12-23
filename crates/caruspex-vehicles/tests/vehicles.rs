@@ -1378,6 +1378,13 @@ fn one_table_names_the_models_of_all_makers() {
         ("TSMLYE21S00000001", "Suzuki Vitara LY"),
         ("JMBXDGG2WHZ000001", "Mitsubishi Outlander GF"),
         ("YS3FB45S041000001", "Saab 9-3 II"),
+        ("KL3CD26RJ9B000001", "Holden Captiva CG"),
+        ("3G0AXXEV5KL000001", "Holden Equinox I"),
+        ("MMU147DK0EH000001", "Holden Colorado RG"),
+        ("2CKDL63F076000001", "Pontiac Torrent I"),
+        ("1B3EL46R05N000001", "Dodge Stratus II"),
+        ("JTFHX02P100000001", "Toyota Hiace H200"),
+        ("ZFA32300000000001", "Fiat Linea I"),
     ] {
         assert_eq!(models_of(vin), (want.to_string(), false), "{vin}");
     }
@@ -1386,6 +1393,7 @@ fn one_table_names_the_models_of_all_makers() {
         ("3C4PFABB0CT000001", "Fiat"),
         ("JF1ZN6L70H1000001", "Toyota"),
         ("KL1MF48D9BC100007", "Chevrolet"),
+        ("3G0AXXEV5KL000001", "Holden"),
     ] {
         assert_eq!(decode_vin(vin, 2026).brand, brand, "{vin}");
     }
