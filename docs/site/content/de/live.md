@@ -13,6 +13,8 @@ Die Seite **Live-Werte** (Profimodus) zeigt, was die Sensoren gerade messen. Im 
 - Die Liste der Werte, die dieses Auto anbietet, als CSV mit **Werteliste speichern** oder mit `caruspex_cli pids`.
 - Kleinster, mittlerer und größter Wert für jeden Messwert und **eigene Warnschwellen**: Geht ein Wert über oder unter deine Grenze, erscheint auf jeder Seite eine Meldung, auf Wunsch mit Ton.
 - **Neue Fehlercodes sofort**: Solange Werte laufen, fragt Caruspex alle 30 Sekunden nach vorläufigen Fehlern. Kommt ein neuer Code dazu, erscheint auf jeder Seite eine Meldung mit Ton, oft schon bevor die Motorkontrollleuchte angeht. Ab Werk ist das aus; einschalten lässt es sich im **Fahrmodus** oder in den Einstellungen unter **Messwerte**.
+- **Anzeigetafeln**: eigene Tafeln mit den Werten, die dich interessieren, jeder als Zahl, Rundanzeige, Balken oder Verlauf der letzten Minute. Sie werden je Auto gespeichert. Abgefragt wird nur, was gerade zu sehen ist.
+- **Scheibenanzeige** im Fahrmodus: ein gespiegeltes Bild auf schwarzem Grund, das in der Windschutzscheibe richtig herum steht, wenn das Gerät flach auf dem Armaturenbrett liegt.
 
 ## Hersteller- und eigene Werte
 

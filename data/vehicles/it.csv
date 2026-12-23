@@ -1,4 +1,5 @@
-# Italian brands: Fiat, Abarth, Alfa Romeo, Lancia, Ferrari, Lamborghini, Maserati.
+# Italian brands: Fiat, Abarth, Alfa Romeo, Lancia, Ferrari, Lamborghini, Maserati and the
+# Iveco Daily (the heavy Ivecos are in trucks.csv).
 # source: the open register that shows the model. "from" is then the year of the first
 # registrations (RDW, the Dutch register) or the first model year (EPA), not always the start of production.
 brand,model,generation,from,to,body,power,vin,connector,location,aliases,note_de,note_en,bus,protocols,source
@@ -49,8 +50,16 @@ Fiat,Fiorino,III,2007,0,van,PDG,,,,Qubo,,,,
 Fiat,Scudo,I,1995,2007,van,PD,,,,,,,,
 Fiat,Scudo,II,2007,2016,van,D,,,,,,,,
 Fiat,Scudo,III,2022,0,van,DE,,,,E-Scudo,,,,,RDW e2*2007/46*0533 2022-03
-Fiat,Ducato,II,1994,2006,van,PD,,,,,,,,
+Fiat,Ducato,I,1982,1994,van,PD,,,,280|290,,,,,"RDW FIAT 280 1982 to 1991, 290 1990 to 1995"
+Fiat,Ducato,II,1994,2006,van,PD,,,,230,,,,
 Fiat,Ducato,III,2006,0,van,DGE,,,,e-Ducato,,,,
+Iveco,Daily,I,1978,1990,van,D,,,,,,,,,RDW Iveco Daily 1982 to 2026; Wikidata Q740862 (1978)
+Iveco,Daily,II,1990,1999,van,D,,other,,TurboDaily,,,,,RDW Iveco Daily 1982 to 2026; Wikidata Q110184223 (successor 1999)
+Iveco,Daily,III,1999,2006,van,D,,,,,,,,,RDW Iveco Daily 1982 to 2026; Wikidata Q110184223 (1999)
+Iveco,Daily,IV,2006,2011,van,DG,,,,,,,,,RDW Iveco Daily 1982 to 2026; Wikidata Q110184224 (2006)
+Iveco,Daily,V,2011,2014,van,DG,,,,,,,,,RDW Iveco Daily 1982 to 2026; Wikidata Q110184225 (2011)
+Iveco,Daily,VI,2014,2019,van,DG,,,,,,,,,RDW Iveco Daily 1982 to 2026; Wikidata Q110184227 (2014)
+Iveco,Daily,VII,2019,0,van,DGE,,,,eDaily,,,,,RDW Iveco Daily 1982 to 2026; Wikidata Q110184230 (2019)
 Fiat,Talento,I,2016,2021,van,D,,,,,Technik vom Renault Trafic.,Renault Trafic technology.,,
 Abarth,500,I,2008,2024,hatch,P,,,,595|695,,,,
 Abarth,500e,II,2023,0,hatch,E,,,,,,,,

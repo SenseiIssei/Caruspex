@@ -22,7 +22,7 @@ Caruspex is a free diagnostics program for cars and motorcycles. It runs on Wind
 3. Look up your adapter under [adapters and interfaces](interfaces.md).
 4. Read what Caruspex stores and sends under [privacy](privacy.md). In short: nothing leaves your computer unless you share it yourself.
 
-> Caruspex mostly reads. It writes only after asking you: clearing fault codes and, over the VAG KKL cable, the output test and the throttle basic setting. It never codes control units, never changes the mileage and never touches the immobiliser.
+> Caruspex mostly reads. It writes only after asking you: clearing fault codes and, over the VAG KKL cable, the output test and the throttle basic setting (only over KWP1281). It never codes control units, never changes the mileage and never touches the immobiliser.
 
 ## Without installing
 
@@ -31,4 +31,4 @@ Caruspex is a free diagnostics program for cars and motorcycles. It runs on Wind
 
 ## Honest state
 
-Caruspex is built after the specifications and tested against simulated control units, fake gateways and fake drivers. Checked on real hardware so far: an OBDLink with the STN2232 chip, without a car, and a KKL cable on an Audi A6 C5 (2001), where engine, ABS and airbag answered. If you try Caruspex on your car, please send a [test report](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml): every report makes the list of tested cars longer.
+Caruspex is built after the specifications and tested against simulated control units, fake gateways and fake drivers. {{tested-cars}} If you try Caruspex on your car, please send a [test report](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml): every report makes the list of tested cars longer.

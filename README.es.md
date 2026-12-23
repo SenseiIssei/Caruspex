@@ -169,7 +169,7 @@ BMW, escucha de valores de difusión (Tesla), grabación y reproducción.
 ![Todas las unidades de control](docs/screenshot-ecus.png)
 
 ### VW y Audi con un cable KKL (KWP1281 y KWP2000)
-- Adaptación de la mariposa: el ajuste básico real en el bloque de medición 060 o 098.
+- Adaptación de la mariposa: el ajuste básico real en el bloque de medición 060 o 098 (solo por KWP1281; por KWP2000 y TP 2.0 está bloqueado por ahora, porque no hay un método seguro documentado).
 - Escaneo de todas las unidades de control, incluidos ABS, airbag, cuadro de instrumentos y confort, con un informe imprimible.
 - Canales de adaptación y pruebas de salidas, de solo lectura a propósito.
 
@@ -243,7 +243,7 @@ Un cable KKL transmite la K-Line en bruto, así que Caruspex puede hablar el pro
 | Protocolo | Típico de | Ajustes básicos |
 |---|---|---|
 | KWP1281 (protocolo de bloques) | motores 1.4 MPI | comando propio (bloque 0x28) |
-| KWP2000 (ISO 14230) | 1.6 FSI con Bosch MED | sesión de diagnóstico propia y después lectura de bloque |
+| KWP2000 (ISO 14230) | 1.6 FSI con Bosch MED | bloqueado por ahora, sin método seguro documentado |
 
 Los canales de adaptación y las pruebas de salidas están implementados por ahora en la ruta KWP1281; en KWP2000 la
 aplicación lo indica en lugar de fallar en silencio.
@@ -294,11 +294,14 @@ VW, Audi, Seat y Skoda de aproximadamente 2004 a 2012 usan VW TP 2.0 por CAN. La
 
 Lo que de verdad se ha probado con Caruspex hasta ahora, contado con honestidad. Todo lo demás está hecho según las normas y probado con unidades de control simuladas, pasarelas falsas y controladores falsos, pero todavía no en un coche real.
 
-| Interfaz | Coche | Resultado |
-|---|---|---|
-| Cable KKL (VAG 409.1) con FTDI FT232R | Audi A6 C5 Avant, 2001, 1.8T (AWT) | motor, ABS y airbag respondieron, identificación y memoria de averías leídas ([#69](https://github.com/SenseiIssei/Caruspex/issues/69)); la búsqueda de todas las unidades de control no encontró nada en 0.24.0, corregido en 0.25.0 pero aún sin confirmar en el coche |
-| OBDLink con el chip STN2232 | ninguno, prueba del adaptador sin coche | chip, firmware y comandos reconocidos |
-| todos los demás adaptadores e interfaces | | todavía no probados en un coche real |
+| Coche | Interfaz | Funciona | Pendiente | Versión, informe |
+| --- | --- | --- | --- | --- |
+| Audi A4 B8, 2010, 2.0 TDI (CAHB) | OBD-Diag AGV4000B v1.3 | VIN, monitores de preparación y averías por OBD | unidades de control por separado | 0.29.0, [#137](https://github.com/SenseiIssei/Caruspex/issues/137) |
+| Audi A6 C5 Avant, 2001, 1.8T (AWT) | Cable KKL, VAG 409.1, FTDI FT232R | • averías leídas: motor, ABS, airbag, cuadro de instrumentos<br>• responde: inmovilizador<br>• bloques de medición | • no encontrado: climatizador<br>• cambiado en 0.30.0, aún sin confirmar en el coche | 0.29.0, [#69](https://github.com/SenseiIssei/Caruspex/issues/69) |
+| Audi TT 8N, 1.8T (BAM) | Cable KKL, FTDI FT232R | • averías leídas: motor, ABS, airbag, cuadro de instrumentos<br>• responde: inmovilizador<br>• bloques de medición | • solo responde a veces: ABS<br>• no encontrado: climatizador<br>• cambiado en 0.30.0, aún sin confirmar en el coche | 0.29.0 ([a2aaf94d](https://github.com/SenseiIssei/Caruspex/commit/a2aaf94d)), [#72](https://github.com/SenseiIssei/Caruspex/issues/72), [#110](https://github.com/SenseiIssei/Caruspex/issues/110), [#133](https://github.com/SenseiIssei/Caruspex/issues/133), con registro |
+| BMW i4 G26 | Cable de red ENET | • 28 unidades de control con sus averías<br>• batería de alto voltaje y cuentakilómetros | valores OBD por este cable | 0.28.0 ([84e3c5b5](https://github.com/SenseiIssei/Caruspex/commit/84e3c5b5)), [#117](https://github.com/SenseiIssei/Caruspex/issues/117), [#119](https://github.com/SenseiIssei/Caruspex/issues/119), con registro |
+| ninguno, prueba del adaptador sin coche | OBDLink con el chip STN2232 | chip, firmware y comandos reconocidos |  |  |
+|  | todos los demás adaptadores e interfaces |  | todavía no probados en un coche real |  |
 
 ¿Has probado Caruspex en tu coche? Envía un [informe de prueba](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml): cada informe entra en esta lista, por marca e interfaz.
 <!-- /tested -->

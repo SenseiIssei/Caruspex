@@ -22,7 +22,7 @@ Caruspex to darmowy program diagnostyczny do samochodów i motocykli. Działa na
 3. Znajdź swój adapter w dziale [adaptery i interfejsy](interfaces.md).
 4. Przeczytaj w dziale [prywatność](privacy.md), co Caruspex zapisuje i wysyła. W skrócie: nic nie opuszcza twojego komputera, chyba że sam to udostępnisz.
 
-> Caruspex głównie odczytuje. Zapisuje tylko po zapytaniu cię o zgodę: kasowanie kodów błędów oraz, przez kabel VAG KKL, test elementów wykonawczych i podstawowe ustawienie przepustnicy. Nigdy nie koduje sterowników, nigdy nie zmienia przebiegu i nigdy nie rusza immobilizera.
+> Caruspex głównie odczytuje. Zapisuje tylko po zapytaniu cię o zgodę: kasowanie kodów błędów oraz, przez kabel VAG KKL, test elementów wykonawczych i podstawowe ustawienie przepustnicy (tylko przez KWP1281). Nigdy nie koduje sterowników, nigdy nie zmienia przebiegu i nigdy nie rusza immobilizera.
 
 ## Bez instalacji
 
@@ -31,4 +31,4 @@ Caruspex to darmowy program diagnostyczny do samochodów i motocykli. Działa na
 
 ## Uczciwy stan
 
-Caruspex jest zbudowany według specyfikacji i testowany na symulowanych sterownikach, udawanych bramkach i udawanych sterownikach urządzeń. Na prawdziwym sprzęcie sprawdzono do tej pory: OBDLink z układem STN2232, bez samochodu, oraz kabel KKL w Audi A6 C5 (2001), w którym odpowiedziały silnik, ABS i poduszki powietrzne. Jeśli wypróbujesz Caruspex na swoim aucie, wyślij proszę [raport z testu](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml): każdy raport wydłuża listę przetestowanych aut.
+Caruspex jest zbudowany według specyfikacji i testowany na symulowanych sterownikach, udawanych bramkach i udawanych sterownikach urządzeń. {{tested-cars}} Jeśli wypróbujesz Caruspex na swoim aucie, wyślij proszę [raport z testu](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml): każdy raport wydłuża listę przetestowanych aut.

@@ -549,6 +549,34 @@ What changed:
 - **A minimised window gives memory back** (`shrink_while_minimized` in `webview_win.rs`, WebView2's own
   `MemoryUsageTargetLevel`). The page goes on running, so a recording misses nothing.
 
+### The detailed X-ray view (23 December 2026)
+
+The X-ray view now draws a body out of cut panels and parts with a real form (`app/src/xray/body`, `parts`). That
+is thirteen times as many triangles, so the work moved off the page and the memory goes back as soon as possible.
+Golf VII, every layer on, measured in Chromium with `tools/xray_bench.py`:
+
+| | Before | After |
+|---|---|---|
+| Triangles drawn per frame | 99,412 | 1,293,285 (the body counts twice, see below) |
+| Draw calls, geometries, textures | 75, 75, 4 | 83, 67, 4 |
+| Main thread busy when a car is built | 58 to 72 ms | 7 to 17 ms |
+| Wait until the car is complete | none | parts about 1 s, body about 1.2 s, both in a worker |
+| Vertex and index data on the graphics card | not measured | about 15 MB (parts 11.3, body 3.6), phones about 10 MB |
+| Page opened again and again | no leak | no leak (68 geometries, 4 textures before and after) |
+| Entry chunk | 781 KB | 781 KB |
+| Scene chunk, whole build | 651 KB, 5331 KB | 726 KB, 6077 KB |
+
+- **Workers that end.** Body and parts are computed in one worker each (`aside.ts`). A worker stops after its
+  answer, which gives its heap back, and the arrays on the page are dropped once they are on the graphics card.
+- **Packed vertices.** A vertex has 16 bytes: the position, and four bytes for the normal and the number of the
+  surface it is made of. One shader program draws every part, the surface number picks its color and gloss.
+- **Half a body, two wheels.** Only the left half of the body is computed and drawn a second time mirrored; the
+  wheels of an axle share their geometry. The body is drawn twice (depth, then color), so only its nearest surface
+  shows and no triangles need sorting.
+- **Fewer on phones.** A touch screen up to 900 px gets coarser parts and a coarser body, about 440,000 instead
+  of 672,000 triangles in memory.
+- A change of the theme or of the layers computes nothing again, and at rest the view still draws no frame.
+
 ### Still open
 
 - `PageSlot` renders the whole page again on every switch, because `<Component />` is a new element each

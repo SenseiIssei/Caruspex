@@ -169,7 +169,7 @@ BMW, poslech vysílaných hodnot (Tesla), záznam a přehrávání.
 ![Všechny řídicí jednotky](docs/screenshot-ecus.png)
 
 ### VW a Audi přes kabel KKL (KWP1281 a KWP2000)
-- Adaptace škrticí klapky: skutečné základní nastavení v měřicím bloku 060 nebo 098.
+- Adaptace škrticí klapky: skutečné základní nastavení v měřicím bloku 060 nebo 098 (jen přes KWP1281; přes KWP2000 a TP 2.0 zatím zablokováno, protože žádný bezpečný postup není doložen).
 - Prohledání všech řídicích jednotek včetně ABS, airbagu, přístrojového panelu a komfortu, s tisknutelnou zprávou.
 - Adaptační kanály a testy akčních členů, záměrně jen pro čtení.
 
@@ -243,7 +243,7 @@ Kabel KKL propouští K-Line surově, takže protokolem může mluvit Caruspex s
 | Protokol | Typický pro | Základní nastavení |
 |---|---|---|
 | KWP1281 (blokový protokol) | motory 1.4 MPI | vlastní příkaz (blok 0x28) |
-| KWP2000 (ISO 14230) | 1.6 FSI s Bosch MED | vlastní diagnostická relace, pak čtení bloku |
+| KWP2000 (ISO 14230) | 1.6 FSI s Bosch MED | zatím zablokováno, bezpečný postup není doložen |
 
 Adaptační kanály a testy akčních členů jsou zatím implementovány na cestě KWP1281; u KWP2000
 to aplikace oznámí, místo aby mlčky selhala.
@@ -294,11 +294,14 @@ VW, Audi, Seat a Škoda zhruba z let 2004 až 2012 používají VW TP 2.0 přes 
 
 Co se s Caruspexem zatím opravdu vyzkoušelo, poctivě vypsáno. Vše ostatní je postavené podle norem a testované proti simulovaným řídicím jednotkám, falešným bránám a falešným ovladačům, ale zatím ne na skutečném autě.
 
-| Rozhraní | Auto | Výsledek |
-|---|---|---|
-| Kabel KKL (VAG 409.1) s FTDI FT232R | Audi A6 C5 Avant, 2001, 1.8T (AWT) | motor, ABS a airbag odpověděly, identifikace a paměť závad přečteny ([#69](https://github.com/SenseiIssei/Caruspex/issues/69)); hledání všech řídicích jednotek v 0.24.0 nic nenašlo, opraveno v 0.25.0, ale na autě zatím nepotvrzeno |
-| OBDLink s čipem STN2232 | žádné, test adaptéru bez auta | čip, firmware a příkazy rozpoznány |
-| všechny ostatní adaptéry a rozhraní | | zatím nevyzkoušeno na skutečném autě |
+| Auto | Rozhraní | Funguje | Zatím otevřené | Verze, zpráva |
+| --- | --- | --- | --- | --- |
+| Audi A4 B8, 2010, 2.0 TDI (CAHB) | OBD-Diag AGV4000B v1.3 | VIN, připravenost a závady přes OBD | jednotlivé řídicí jednotky | 0.29.0, [#137](https://github.com/SenseiIssei/Caruspex/issues/137) |
+| Audi A6 C5 Avant, 2001, 1.8T (AWT) | Kabel KKL, VAG 409.1, FTDI FT232R | • přečtené závady: motor, ABS, airbag, přístrojová deska<br>• odpovídá: imobilizér<br>• bloky měřených hodnot | • nenalezeno: klimatizace<br>• změněno ve verzi 0.30.0, na autě zatím nepotvrzeno | 0.29.0, [#69](https://github.com/SenseiIssei/Caruspex/issues/69) |
+| Audi TT 8N, 1.8T (BAM) | Kabel KKL, FTDI FT232R | • přečtené závady: motor, ABS, airbag, přístrojová deska<br>• odpovídá: imobilizér<br>• bloky měřených hodnot | • odpovídá jen někdy: ABS<br>• nenalezeno: klimatizace<br>• změněno ve verzi 0.30.0, na autě zatím nepotvrzeno | 0.29.0 ([a2aaf94d](https://github.com/SenseiIssei/Caruspex/commit/a2aaf94d)), [#72](https://github.com/SenseiIssei/Caruspex/issues/72), [#110](https://github.com/SenseiIssei/Caruspex/issues/110), [#133](https://github.com/SenseiIssei/Caruspex/issues/133), se záznamem |
+| BMW i4 G26 | Síťový kabel ENET | • řídicí jednotky s jejich závadami: 28<br>• vysokonapěťová baterie a stav kilometrů | hodnoty OBD přes tento kabel | 0.28.0 ([84e3c5b5](https://github.com/SenseiIssei/Caruspex/commit/84e3c5b5)), [#117](https://github.com/SenseiIssei/Caruspex/issues/117), [#119](https://github.com/SenseiIssei/Caruspex/issues/119), se záznamem |
+| žádné, test adaptéru bez auta | OBDLink s čipem STN2232 | čip, firmware a příkazy rozpoznány |  |  |
+|  | všechny ostatní adaptéry a rozhraní |  | zatím nevyzkoušeno na skutečném autě |  |
 
 Vyzkoušeli jste Caruspex na svém autě? Pošlete prosím [zprávu o testu](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml): každá zpráva přijde do tohoto seznamu, podle značky a rozhraní.
 <!-- /tested -->

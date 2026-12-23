@@ -235,12 +235,6 @@ export default function SettingsPage() {
     { value: 0x46, label: tr("46  Komfortsystem") },
     { value: 0x56, label: tr("56  Radio") },
   ];
-  const sessionOptions = [
-    { value: 0x85, label: tr("0x85  Grundeinstellung (üblich)") },
-    { value: 0x86, label: tr("0x86  Anpassung") },
-    { value: 0x87, label: tr("0x87  Erweiterte Diagnose") },
-    { value: 0x89, label: tr("0x89  Werkseinstellung") },
-  ];
   // Every language under its own name, so anyone finds theirs.
   const languageOptions = [
     { value: "auto", label: tr("Wie das System") },
@@ -432,18 +426,6 @@ export default function SettingsPage() {
           <Row label={tr("Voreingestelltes Steuergerät")}>
             <Select value={pick(ecuOptions, values.kklEcuAddress)} options={ecuOptions} onChange={(v) => change({ kklEcuAddress: v })} />
           </Row>
-          <Row label={tr("Sitzungsart bei KWP2000")}>
-            <Select
-              value={pick(sessionOptions, values.basicSettingSession)}
-              options={sessionOptions}
-              onChange={(v) => change({ basicSettingSession: v })}
-            />
-          </Row>
-          <Hint>
-            {tr(
-              "Welche Sitzungsart der 1.6 FSI für die Grundeinstellung verlangt, ist nicht öffentlich dokumentiert. Deshalb steht sie hier zur Wahl. Lehnt das Steuergerät ab, ist die nächste einen Versuch wert. Nur den KWP1281-Weg betrifft das nicht, dort gibt es diese Wahl nicht.",
-            )}
-          </Hint>
           <Row label={tr("Nachfragetakt in der Grundeinstellung")}>
             <SettingNumber
               value={values.basicSettingIntervalMs}

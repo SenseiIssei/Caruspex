@@ -4,6 +4,7 @@ import { Card } from "../../components/ui";
 import { translator } from "../../i18n";
 import { isIos } from "../../lib/platform";
 import { Step } from "./parts";
+import type { KklNeed } from "./useVehicleChoice";
 
 const tr = translator("caruspex::ConnectPage");
 // Texts of the truck option (SAE J1939).
@@ -15,13 +16,32 @@ export function StepsCard({
   socketHint,
   truck,
   motoSteps,
+  pro,
+  kkl,
   children,
 }: {
   socketHint: string;
   truck: boolean;
   motoSteps: string[];
+  pro: boolean;
+  kkl: KklNeed;
   children?: ReactNode;
 }) {
+  const usual = isIos
+    ? ti("Einen ELM327-Adapter mit Bluetooth LE oder WLAN in die Buchse stecken.")
+    : pro
+      ? tr(
+          "ELM327 per USB, Bluetooth oder WLAN. Für Airbag, ABS und " +
+            "Grundeinstellungen bei VAG bis etwa 2004 ein KKL-Kabel.",
+        )
+      : tr("Fest in die Buchse stecken. Gebraucht wird ein ELM327-Adapter mit USB, Bluetooth oder WLAN.");
+  // What the chosen car needs is said in every mode, not only to pros.
+  const adapterText =
+    kkl === "only"
+      ? tr("Dieses Auto braucht ein KKL-Kabel. Ein ELM327-Adapter passt hier nicht.")
+      : kkl === "also" && (isIos || !pro)
+        ? `${usual} ${tr("Bei diesem Auto braucht es für Airbag, ABS und weitere Steuergeräte ein KKL-Kabel.")}`
+        : usual;
   return (
     <Card className="connect-steps" title={tr("So geht's")}>
       <Step n={1} icon="map-pin" title={tr("Buchse finden")} text={socketHint} />
@@ -58,14 +78,7 @@ export function StepsCard({
         n={2}
         icon="cable"
         title={tr("Adapter einstecken")}
-        text={
-          isIos
-            ? ti("Einen ELM327-Adapter mit Bluetooth LE oder WLAN in die Buchse stecken.")
-            : tr(
-                "ELM327 per USB, Bluetooth oder WLAN. Für Airbag, ABS und " +
-                  "Grundeinstellungen bei VAG bis etwa 2004 ein KKL-Kabel.",
-              )
-        }
+        text={adapterText}
       />
       <Step
         n={3}
@@ -79,10 +92,7 @@ export function StepsCard({
         n={4}
         icon="plug"
         title={tr("Verbinden")}
-        text={tr(
-          "Auf Verbinden drücken. Beim ersten Mal dauert es ein " +
-            "paar Sekunden, bis das Protokoll gefunden ist.",
-        )}
+        text={tr("Auf Verbinden drücken. Beim ersten Mal dauert es ein paar Sekunden.")}
       />
       {children}
     </Card>

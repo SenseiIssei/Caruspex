@@ -113,7 +113,7 @@ export interface Commands {
 
   // --- Settings (Settings.h) -------------------------------------------------
   load_settings: Cmd<None, AppSettings>;
-  // Saves and applies: poll interval, timeouts, raw log, log file, session type.
+  // Saves and applies: poll interval, timeouts, raw log, log file.
   save_settings: Cmd<{ values: AppSettings }, void>;
   // Opens the folder that holds the settings file (SettingsPage "Ablageort öffnen").
   open_config_location: Cmd<None, void>;
@@ -196,8 +196,8 @@ export interface Commands {
   // An empty list keeps the loop idle (only manufacturer values, if any).
   // timing: for a time measurement, nothing else gets a tick (no look for
   // new fault codes).
-  start_live: Cmd<{ pids: number[]; timing?: boolean }, void>;
-  stop_live: Cmd<None, void>;
+  start_live: Cmd<{ pids: number[]; timing?: boolean; run?: number }, void>;
+  stop_live: Cmd<{ run?: number }, void>;
   send_raw: Cmd<{ command: string }, void>;
   read_monitors: Cmd<None, void>;
   // Answers with lifetime.
@@ -264,7 +264,6 @@ export interface Commands {
   // Only reads the measuring block, over and over, until stop_basic_setting.
   watch_measuring_group: Cmd<{ group: number }, void>;
   stop_basic_setting: Cmd<None, void>;
-  set_basic_setting_session: Cmd<{ mode: number }, void>;
   // clearAttempts > 0: clear everywhere and verify.
   scan_all_ecus: Cmd<{ device: string; clearAttempts: number }, void>;
   read_adaptation_channel: Cmd<{ channel: number }, void>;
@@ -386,7 +385,8 @@ export interface Events {
   live_values: { rows: LiveRow[] };
   // The live loop was started or has ended, also by a scan, a check or a
   // disconnect (state/liveRun.ts).
-  live_state: { running: boolean };
+  // run: the number of the start or stop this is about, 0 without one.
+  live_state: { running: boolean; run: number };
   vehicle_info: { vin: string; freezeCode: string; freezeRows: LiveRow[] };
   supported_pids: { pids: number[] };
   // After supported_pids when the status was valid: PID 41 and the drive

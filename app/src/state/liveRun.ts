@@ -7,7 +7,7 @@ import { useEffect, useRef } from "react";
 import { call, on } from "../api";
 import { createStore, useStore } from "../lib/store";
 
-export type LiveUser = "live" | "gauges" | "drive" | "ev" | "trip" | "performance" | "xray" | "j1939";
+export type LiveUser = "live" | "gauges" | "board" | "drive" | "ev" | "trip" | "performance" | "xray" | "j1939";
 
 interface Want {
   pids: readonly number[];
@@ -24,9 +24,9 @@ interface Want {
 const GO_ON: readonly LiveUser[] = ["live", "gauges", "ev", "xray", "j1939"];
 
 const wants = createStore<Partial<Record<LiveUser, Want>>>({});
-// The backend has said that the loop of the last start runs. A stop that is
-// reported before belongs to an older loop.
-let confirmed = false;
+// Counts every start and stop. A busy backend reports an older one long after
+// the next was asked for, and that says nothing about who reads now.
+let run = 0;
 let wired = false;
 // What was read when the link was lost, until it is back.
 let waiting: Partial<Record<LiveUser, Want>> = {};
@@ -35,7 +35,6 @@ const ended = new Set<(users: LiveUser[]) => void>();
 const users = () => (Object.keys(wants.get()) as LiveUser[]).filter((u) => wants.get()[u]);
 
 function endAll(): void {
-  confirmed = false;
   const all = users();
   if (all.length === 0) return;
   wants.set(Object.fromEntries(all.map((u) => [u, undefined])));
@@ -57,19 +56,18 @@ function wire(): void {
     wants.set(back);
     void apply();
   });
-  on("live_state", ({ running }) => {
+  on("live_state", (state) => {
     // Ended without a page asking: a scan or a check needed the adapter.
-    if (running) confirmed = true;
-    else if (confirmed) endAll();
+    if (!state.running && state.run === run) endAll();
   });
 }
 
 async function apply(): Promise<void> {
   wire();
-  confirmed = false;
+  run++;
   const all = users().map((u) => wants.get()[u]!);
   if (all.length === 0) {
-    await call("stop_live");
+    await call("stop_live", { run });
     return;
   }
   const alone = all.filter((w) => w.alone);
@@ -77,7 +75,7 @@ async function apply(): Promise<void> {
   const custom = [...new Set(read.flatMap((w) => w.custom))];
   const pids = [...new Set(read.flatMap((w) => w.pids))];
   // Beside a timed run the backend does not look for new fault codes either.
-  const start = call("start_live", { pids, timing: alone.length > 0 });
+  const start = call("start_live", { pids, timing: alone.length > 0, run });
   // Always sent: an empty list ends the values of a page that stopped.
   const more = call("start_custom_poll", { keys: custom });
   await Promise.all([start, more]);

@@ -366,9 +366,14 @@ open an issue first.
 
 ### Report a test on a real car
 
-Use the [test report form](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml). Say
+In the app, **Read everything** on the start page ends with **Make a test report**: it shows the finished report
+and opens the form with it filled in, or a mail. Without the app, use the [test report form](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml). Say
 which adapter and which car, tick what worked, and attach a shared recording if you can. Every report goes into
 the "Tested with" list of the README.
+
+The list is made from `data/tested.json` (the fields are explained in `tools/tested.py`). A car gets in only with an
+issue that says what Caruspex itself did on it, and what did not work is listed too. After a change run
+`python tools/readme_languages.py`, which writes the table into every README; the website takes it from the same file.
 
 ## Pull requests
 

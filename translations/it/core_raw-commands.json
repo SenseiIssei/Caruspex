@@ -1,0 +1,8 @@
+{
+ "c-raw-commands-1": "Non inviato: su questo protocollo non si può verificare se una richiesta legge soltanto.",
+ "c-raw-commands-2": "Non inviato: il servizio %1 non è nell'elenco delle richieste di sola lettura. A mano, Caruspex non invia nulla che possa cambiare qualcosa nell'auto.",
+ "c-raw-commands-3": "Non inviato: questo comando dell'adattatore qui non è ammesso. Potrebbe salvare qualcosa in modo permanente nell'adattatore, inviare byte propri all'auto o aggirare il controllo, oppure Caruspex non lo conosce.",
+ "c-raw-commands-4": "Non inviato: questo non è un singolo comando. È ammessa una riga come ATI o 0100.",
+ "c-raw-commands-5": "Non inviato: questo cancellerebbe la memoria errori. Per questo c'è la pagina \"Memoria errori\", che prima chiede conferma.",
+ "c-raw-commands-6": "Non inviato: l'intestazione è solo per CAN, ma è attivo un altro protocollo. Lì una centralina potrebbe leggerla come un comando. Scegli di nuovo il protocollo CAN o ricollegati."
+}

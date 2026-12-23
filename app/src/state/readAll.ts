@@ -22,9 +22,11 @@ export interface ReadAllState {
   unit: { name: string; index: number; total: number } | null;
   // Why the control units could not be asked, in the words of the backend.
   unitsNote: string;
+  // How long each finished step took.
+  seconds: Partial<Record<StepId, number>>;
 }
 
-const initial: ReadAllState = { steps: null, running: false, stopping: false, unit: null, unitsNote: "" };
+const initial: ReadAllState = { steps: null, running: false, stopping: false, unit: null, unitsNote: "", seconds: {} };
 
 export const readAllStore = createStore<ReadAllState>(initial);
 
@@ -122,8 +124,10 @@ export async function readEverything(): Promise<void> {
       continue;
     }
     show(id, "running");
+    const from = Date.now();
     const state = await READ[id]();
     if (mine !== run) return;
+    readAllStore.set({ seconds: { ...readAllStore.get().seconds, [id]: Math.round((Date.now() - from) / 1000) } });
     show(id, state);
   }
   readAllStore.set({ running: false, stopping: false, unit: null });

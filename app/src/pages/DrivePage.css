@@ -79,8 +79,9 @@
 .drive-warning > span { min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
 .drive-more { font-size: 24px; font-weight: 700; color: var(--bad); }
 
-/* A phone held sideways: the unit below, or it cuts off the engine speed. */
-@media (max-width: 900px) {
+/* A phone held sideways or a small window beside the menu: the unit below, or
+   it cuts off the engine speed. */
+@media (max-width: 1200px) {
   .drive-unit { display: block; margin: 4px 0 0; font-size: 18px; line-height: 1.2; }
 }
 
@@ -148,3 +149,34 @@
   background: var(--surface-high);
   color: var(--text-muted);
 }
+
+.drive-enter { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* For the reflection in the windscreen: upside down, white on black in both
+   themes, because the glass only shows what shines. */
+.drive-glass {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4vmin;
+  width: 100%;
+  padding: 4vmin;
+  overflow: hidden;
+  border: 0;
+  background: #000;
+  color: #fff;
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 1;
+  transform: scaleY(-1);
+}
+.drive-glass small { margin-inline-start: 0.2em; font-size: 0.3em; font-weight: 600; }
+.drive-glass-speed { font-size: min(58vh, 34vw); }
+.drive-glass-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.3em 1em; font-size: min(13vh, 8vw); font-weight: 700; }
+.drive-glass-row small { font-size: 0.45em; }
+.drive-glass .warn, .drive-glass-warning { color: #ffc233; }
+.drive-glass-warning { font-size: min(8vh, 5vw); font-weight: 700; line-height: 1.2; text-align: center; }

@@ -2,7 +2,7 @@
 // VIN, with the history of its checks, its trips, a fuel log and its service
 // plan. The backend only stores the file; the rules live here.
 import { call } from "../api";
-import type { ConnectRoute, GarageCar, GarageCheck, GarageFuel, GarageScan, GarageService, GarageTrip, MonitorRow } from "../api";
+import type { ConnectRoute, GarageBoard, GarageCar, GarageCheck, GarageFuel, GarageScan, GarageService, GarageTrip, MonitorRow } from "../api";
 import { t, tn } from "../i18n";
 import { createStore, useStore } from "../lib/store";
 import { joinLimits, withReading } from "./limitHistory";
@@ -254,6 +254,14 @@ export function setXrayModel(vin: string, path: string, turned: boolean): void {
   });
 }
 
+// The owner's boards of live values (state/boards.ts); none removes them.
+export function setBoards(vin: string, boards: GarageBoard[]): void {
+  changeCar(vin, (car) => {
+    const { boards: _boards, ...rest } = car;
+    return boards.length > 0 ? { ...rest, boards } : rest;
+  });
+}
+
 // The kinds of connection worth remembering; the demo car and recordings
 // need no search.
 export const REMEMBERED_KINDS = ["serial", "tcp", "ble", "can", "enet"];
@@ -495,6 +503,7 @@ export function importGarage(text: string): number {
       fuel: c.fuel ?? [],
       services: (c.services ?? []).map((s) => ({ ...s, id: s.id || uuid() })),
       ...(c.scans?.length ? { scans: joinScans([], c.scans) } : {}),
+      ...(Array.isArray(c.boards) && c.boards.length ? { boards: c.boards } : {}),
       ...(c.limits?.times?.length ? { limits: joinLimits({ times: [], tests: [] }, c.limits) } : {}),
     }));
   const cars = structuredClone(garageStore.get().cars);
@@ -514,6 +523,7 @@ export function importGarage(text: string): number {
     for (const s of car.services) if (!mine.services.some((m) => m.id === s.id)) mine.services.push(s);
     if (car.scans) mine.scans = joinScans(mine.scans ?? [], car.scans);
     if (car.limits) mine.limits = joinLimits(mine.limits, car.limits);
+    if (car.boards) mine.boards ??= car.boards;
     count++;
   }
   commit(cars);

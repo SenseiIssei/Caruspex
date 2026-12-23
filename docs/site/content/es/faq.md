@@ -14,11 +14,11 @@ Cualquier coche con OBD-II o EOBD funciona para el motor: en Europa los de gasol
 
 ## ¿Se ha probado en mi coche?
 
-Sinceramente: todavía no. Caruspex se prueba contra unidades de control simuladas. Comprobado hasta ahora en hardware real: un OBDLink con el chip STN2232, sin coche, y un cable KKL en un Audi A6 C5 (2001), en el que respondieron motor, ABS y airbag. Ayúdanos con un [informe de prueba](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml).
+Caruspex se prueba contra unidades de control simuladas. {{tested-cars}} Ayúdanos con un [informe de prueba](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml).
 
 ## ¿Puede Caruspex estropear mi coche?
 
-Caruspex casi siempre solo lee. Solo escribe después de preguntarte: el borrado de códigos de avería y, con el cable KKL de VAG, el test de actuadores y el ajuste básico de la mariposa. Nunca codifica, nunca programa y nunca cambia valores de adaptación. No lo uses mientras conduces.
+Caruspex casi siempre solo lee. Solo escribe después de preguntarte: el borrado de códigos de avería y, con el cable KKL de VAG, el test de actuadores y el ajuste básico de la mariposa (solo por KWP1281). Nunca codifica, nunca programa y nunca cambia valores de adaptación. No lo uses mientras conduces.
 
 ## ¿Puede cambiar el kilometraje, el inmovilizador o codificar funciones?
 

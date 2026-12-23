@@ -24,6 +24,10 @@
 //    pillars, the door seams and the top edges of the front and rear faces
 //    the lamps hang from, all in metres for one car.
 //
+// The detailed surface (body/) and the parts under it (parts/) are built from
+// these numbers by code of this project alone: no third-party 3D model, scan,
+// drawing or photo is a template for them.
+//
 // Coordinates as in layout.ts: x along the car (front is +x, 0 the middle),
 // y up from the road, stations u from 0 (rear end) to 1 (front end). No
 // logos, badges or brand graphics are drawn, only the body.

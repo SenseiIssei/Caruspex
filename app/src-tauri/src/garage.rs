@@ -142,6 +142,23 @@ pub struct GarageLimits {
     pub tests: Vec<GarageLimitTest>,
 }
 
+/// One value on a board of the owner: which, in which form and size
+/// (state/boards.ts knows the words).
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct GarageBoardTile {
+    pub value: String,
+    pub form: String,
+    pub size: String,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct GarageBoard {
+    pub name: String,
+    pub tiles: Vec<GarageBoardTile>,
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct GarageCar {
@@ -181,6 +198,9 @@ pub struct GarageCar {
     pub xray_model: String,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub xray_model_turned: bool,
+    /// The owner's own boards of live values.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub boards: Vec<GarageBoard>,
     /// The last way the connection to this car worked (adapter, port, baud,
     /// protocol, bit rate); the next connect tries it first.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -431,6 +451,19 @@ mod tests {
         });
         let text = serialise(&with_model);
         assert!(!text.contains("\"min\""));
+        assert_eq!(parse(&text).0, with_model);
+        // And the owner's boards.
+        assert!(!text.contains("boards"));
+        with_model[0].boards = vec![GarageBoard {
+            name: "Motorway".into(),
+            tiles: vec![GarageBoardTile {
+                value: "pid:13".into(),
+                form: "round".into(),
+                size: "large".into(),
+            }],
+        }];
+        let text = serialise(&with_model);
+        assert!(text.contains("\"value\": \"pid:13\""));
         assert_eq!(parse(&text).0, with_model);
     }
 
