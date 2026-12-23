@@ -907,6 +907,9 @@ fn maker_codes_from_the_rest_of_the_world() {
         ("NL1", "Togg"),
         ("VLG", "Aixam|Mega|Minauto"),
         ("XTH", "GAZ|Volga"),
+        ("UA8", "Ebro"),
+        ("Y6U", "Škoda|Volkswagen"),
+        ("JLF", "Fuso"),
     ] {
         let v = decode_vin(wmi, 2026);
         assert_eq!(v.brand_candidates.join("|"), brands, "{wmi}");

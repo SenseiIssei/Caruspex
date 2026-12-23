@@ -467,3 +467,48 @@ ZJN,Innocenti,Innocenti,UNK,NO_CODE,NO_COUNTRY
 ZP6,XEV,XEV,UNK,NO_CODE,NO_COUNTRY
 ZR1,Microlino,Microlino,UNK,NO_CODE,NO_COUNTRY
 ZX1,TAM,TAM,UNK,NO_CODE,NO_COUNTRY
+Y6U,Eurocar (Ukraine),Škoda|Volkswagen,UNK,NO_CODE,NO_COUNTRY
+XUF,General Motors Russia,Chevrolet|Opel,UNK,NO_CODE,NO_COUNTRY
+XWF,Avtotor (Russia),Chevrolet|Cadillac|Hummer|Opel,UNK,NO_CODE,NO_COUNTRY
+ADM,General Motors South Africa,Hummer|Chevrolet|Isuzu|Opel,UNK,NO_CODE,NO_COUNTRY
+SED,IBC Vehicles (Luton),Opel|Isuzu,UNK,NO_CODE,NO_COUNTRY
+J8D,Isuzu (GMC trucks),GMC,STD,NO_CODE,NO_COUNTRY
+5G8,General Motors (Holden Volt),Holden,STD,NO_CODE,NO_COUNTRY
+7GZ,Navistar (GMC Savana),GMC,STD,NO_CODE,NO_COUNTRY
+8Z1,General Motors Venezolana,Chevrolet,UNK,NO_CODE,NO_COUNTRY
+8GG,GM Chile,Chevrolet,UNK,NO_CODE,NO_COUNTRY
+9GA,GM Colmotores (Colombia),Chevrolet,UNK,NO_CODE,NO_COUNTRY
+8LD,General Motors OBB (Ecuador),Chevrolet,UNK,NO_CODE,NO_COUNTRY
+93C,GM do Brasil (for Mexico),Chevrolet,UNK,NO_CODE,NO_COUNTRY
+MA6,GM India,Chevrolet,UNK,NO_CODE,NO_COUNTRY
+MCB,GM India,Chevrolet,UNK,NO_CODE,NO_COUNTRY
+MJB,GM Indonesia,Chevrolet,UNK,NO_CODE,NO_COUNTRY
+KL6,GM Daewoo (GMC),GMC,UNK,NO_CODE,NO_COUNTRY
+JG2,Suzuki (Pontiac),Pontiac,STD,NO_CODE,NO_COUNTRY
+JGT,"Suzuki (GMC, Canada)",GMC,STD,NO_CODE,NO_COUNTRY
+J8Z,Isuzu (Chevrolet LUV),Chevrolet,STD,NO_CODE,NO_COUNTRY
+J8B,Isuzu (Chevrolet trucks),Chevrolet,STD,NO_CODE,NO_COUNTRY
+J8C,Isuzu (Chevrolet trucks),Chevrolet,STD,NO_CODE,NO_COUNTRY
+J8T,Isuzu (GMC trucks),GMC,STD,NO_CODE,NO_COUNTRY
+2C7,CAMI Automotive (Pontiac),Pontiac,STD,NO_CODE,NO_COUNTRY
+4G1,Genasys (Chevrolet Cavalier),Chevrolet,STD,NO_CODE,NO_COUNTRY
+4G2,Genasys (Pontiac Sunfire),Pontiac,STD,NO_CODE,NO_COUNTRY
+4W1,GM Defense (Suburban HD),Chevrolet,STD,NO_CODE,NO_COUNTRY
+XNB,"NedCar (Mitsubishi, Pininfarina)",Mitsubishi,UNK,NO_CODE,NO_COUNTRY
+MMD,Mitsubishi Motors Thailand,Mitsubishi,UNK,NO_CODE,NO_COUNTRY
+MA7,Hindustan Motors,Hindustan|Mitsubishi|Isuzu,UNK,NO_CODE,NO_COUNTRY
+Z8T,PCMA Rus,Peugeot|Citroën|Mitsubishi,UNK,NO_CODE,NO_COUNTRY
+JL5,Mitsubishi Fuso (bus),Fuso,UNK,NO_CODE,NO_COUNTRY
+JLB,Mitsubishi Fuso,Fuso,UNK,NO_CODE,NO_COUNTRY
+JLF,Mitsubishi Fuso,Fuso,UNK,NO_CODE,NO_COUNTRY
+TYA,Mitsubishi Fuso Truck Europe (Portugal),Fuso,UNK,NO_CODE,NO_COUNTRY
+TYB,Mitsubishi Fuso Truck Europe (Portugal),Fuso,UNK,NO_CODE,NO_COUNTRY
+NLT,Temsa,Temsa|Fuso,UNK,NO_CODE,NO_COUNTRY
+
+# Spanish vehicle register (DGT, MATRABA, CC BY 4.0), not in the Wikibooks
+# list. All cars registered under the code carry this brand.
+UA8,Ebro (Barcelona),Ebro,STD,NO_CODE,NO_COUNTRY
+ZSN,Cirelli Motor Company,Cirelli,UNK,NO_CODE,NO_COUNTRY
+LX4,Zhidou,Zhidou,UNK,NO_CODE,NO_COUNTRY
+VGP,JDM,JDM,UNK,NO_CODE,NO_COUNTRY
+ZD6,Grecav,Grecav,UNK,NO_CODE,NO_COUNTRY

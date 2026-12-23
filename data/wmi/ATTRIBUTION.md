@@ -23,6 +23,19 @@ register of Ukraine (Ministry of Internal Affairs of Ukraine, data set
 Attribution). Only counts per code, brand and year were taken, no VIN. A brand
 is listed when it has at least about one percent of the cars of its code.
 
+The rows under "Spanish vehicle register" (UA8, ZSN, LX4, VGP, ZD6) come from
+the MATRABA microdata of new registrations and changes of owner. Origen de los
+datos: Dirección General de Tráfico (DGT), Ministerio del Interior, files of
+March 2025 to October 2026,
+[new registrations](https://datos.gob.es/es/catalogo/e00003801-microdatos-de-matriculaciones-de-vehiculos-mensual)
+and
+[changes of owner](https://datos.gob.es/es/catalogo/e00003801-microdatos-de-transferencias-de-vehiculos-mensual),
+under the
+[Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/)
+licence. Changes made: the cars were counted per code and brand, only which
+brand belongs to a code was taken. The DGT does not take part in Caruspex and
+does not endorse it.
+
 Only codes that neither NHTSA vPIC (public domain) nor Wikidata (CC0) have,
 or whose brands they do not settle, are in this file. The table in `crates/caruspex-vehicles/src/vin.rs` holds
 the codes those sources confirm and is under the MIT licence of the code.
