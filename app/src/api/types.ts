@@ -385,6 +385,8 @@ export interface AppSettings {
   extendedSessionValues: boolean;
   // Ask for new fault codes every 30 seconds while values are read.
   watchFaults: boolean;
+  // The driving mode reads new warnings aloud.
+  speakWarnings: boolean;
   // Clearing.
   clearAttempts: number;
   confirmClear: boolean;
@@ -430,6 +432,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   chartWindowSeconds: 60,
   extendedSessionValues: true,
   watchFaults: false,
+  speakWarnings: true,
   clearAttempts: 5,
   confirmClear: true,
   basicSettingSession: 0x85,

@@ -395,6 +395,8 @@ pub fn run() {
             commands::set_language,
             commands::set_zoom,
             commands::set_system_bars,
+            commands::speak,
+            commands::stop_speaking,
             commands::check_for_update,
             commands::install_update,
             commands::open_url,

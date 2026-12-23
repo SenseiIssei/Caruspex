@@ -80,6 +80,10 @@ export interface Commands {
   set_zoom: Cmd<{ scale: number }, void>;
   // The strips above and below the page on a phone follow the look.
   set_system_bars: Cmd<{ appearance: string; light: boolean; color: string }, void>;
+  // Android only; says whether there is a voice for the language. Without a
+  // text it only gets the speech output ready.
+  speak: Cmd<{ language: string; text: string }, boolean>;
+  stop_speaking: Cmd<void, void>;
   // Asks GitHub for latest.json of the newest release once; null when up
   // to date or offline.
   check_for_update: Cmd<None, UpdateInfo | null>;
