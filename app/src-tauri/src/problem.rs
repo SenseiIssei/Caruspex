@@ -372,10 +372,10 @@ mod tests {
         let known = Known::default();
         let failed = p.exchanges(true, &known);
         assert_eq!(failed.len(), 1);
-        assert!(failed[0].contains("0100"), "{failed:?}");
+        assert!(failed[0].contains("01 00"), "{failed:?}");
         let latest = p.exchanges(false, &known);
         assert_eq!(latest.len(), 1);
-        assert!(latest[0].contains("010C"), "{latest:?}");
+        assert!(latest[0].contains("01 0C"), "{latest:?}");
     }
 
     #[test]
