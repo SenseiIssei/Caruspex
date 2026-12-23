@@ -66,7 +66,8 @@ die Prüfsumme zum Vergleich mit der Zeile in `SHA256SUMS`.
    Programmen ziehen; unter Linux das AppImage löschen oder `sudo apt remove caruspex`.
 2. Die Daten löschen: Der Knopf **Ablageort öffnen** in den Einstellungen zeigt die Ordner mit den Einstellungen,
    der Garage und den Absturzberichten. Diese löschen. Selbst gespeicherte Aufnahmen und Berichte liegen dort, wo
-   man sie gespeichert hat.
+   man sie gespeichert hat. Versionen nach 0.31 haben in den Einstellungen auch
+   den Knopf **Alle Daten löschen**; ihn vor dem Deinstallieren drücken.
 3. Auf dem Handy die App löschen. Damit sind auch ihre Daten gelöscht. Eine Sicherung des Handys kann noch eine
    Kopie enthalten.
 

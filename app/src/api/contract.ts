@@ -129,6 +129,13 @@ export interface Commands {
   // in the user's data folder, same format as the Qt version.
   garage_load: Cmd<None, GarageCar[]>;
   garage_save: Cmd<{ cars: GarageCar[] }, void>;
+  // The copy of a garage file that was damaged when it was loaded; null when
+  // there is none or the user has read about it (garage_damaged_seen).
+  garage_damaged: Cmd<None, string | null>;
+  garage_damaged_seen: Cmd<None, void>;
+  // Garage, settings, crash and test reports. Returns the files that could not
+  // be deleted. Only through deleteAllData (state/deleteData.ts).
+  delete_all_data: Cmd<None, string[]>;
 
   // --- Connecting (Worker slots) ---------------------------------------------
   list_serial_ports: Cmd<None, SerialPortInfo[]>;

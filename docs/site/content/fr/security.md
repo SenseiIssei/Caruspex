@@ -69,7 +69,8 @@ somme à comparer avec la ligne de `SHA256SUMS`.
    dossier Applications ; sous Linux en supprimant l'AppImage ou avec `sudo apt remove caruspex`.
 2. Supprimez vos données : le bouton **Ouvrir l'emplacement de stockage** des réglages montre les dossiers des
    réglages, du garage et des rapports de plantage. Supprimez-les. Les enregistrements et rapports que vous avez
-   sauvegardés vous-même se trouvent là où vous les avez mis.
+   sauvegardés vous-même se trouvent là où vous les avez mis. Les versions après la 0.31 ont aussi le bouton
+   **Supprimer toutes les données** dans les réglages ; utilisez-le avant de désinstaller.
 3. Sur le téléphone, supprimez l'application. Ses données sont supprimées avec elle. Une sauvegarde du téléphone peut
    encore en contenir une copie.
 

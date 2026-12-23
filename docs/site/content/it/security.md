@@ -67,7 +67,8 @@ checksum da confrontare con la riga di `SHA256SUMS`.
    su Linux cancellate l'AppImage oppure usate `sudo apt remove caruspex`.
 2. Cancellate i dati: il pulsante **Apri la cartella di salvataggio** nelle impostazioni mostra le cartelle con le
    impostazioni, il garage e i rapporti di arresto anomalo. Cancellatele. Registrazioni e rapporti salvati da voi
-   restano dove li avete salvati.
+   restano dove li avete salvati. Le versioni successive alla 0.31 hanno anche il pulsante **Elimina tutti i dati**
+   nelle impostazioni; usatelo prima di disinstallare.
 3. Sul telefono eliminate l'app. Così si cancellano anche i suoi dati. Un backup del telefono può contenerne ancora
    una copia.
 

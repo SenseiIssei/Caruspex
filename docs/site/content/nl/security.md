@@ -66,7 +66,8 @@ de controlesom om te vergelijken met de regel in `SHA256SUMS`.
    verwijder je de AppImage of gebruik je `sudo apt remove caruspex`.
 2. Verwijder je gegevens: de knop **Opslaglocatie openen** in de instellingen toont de mappen met de instellingen,
    de garage en de crashrapporten. Verwijder ze. Opnames en rapporten die je zelf hebt opgeslagen, staan waar je ze
-   hebt opgeslagen.
+   hebt opgeslagen. Versies na 0.31 hebben in de instellingen ook de knop **Alle gegevens verwijderen**; gebruik die
+   vóór het verwijderen van het programma.
 3. Verwijder op de telefoon de app. Daarmee zijn ook de gegevens weg. Een reservekopie van de telefoon kan nog een
    kopie bevatten.
 
