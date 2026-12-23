@@ -276,6 +276,24 @@ OBDb gives 185,731 values for 643 cars, the packs of `data/pids` 547 more (9 of 
 - **Alarm at MG**: the OVMS manual (vehicle_mgev/docs/index.rst) names two cases. On the ZS EV for the UK and Europe the horn can go off when the body control unit (740) is polled. On MG4 and MG5 it can go off when the car is polled at all while it is locked and charging. So every MG gets one notice per connection (unlock it, ignition on, do not read it while it is locked and charging), and nothing asks 740 by itself: the unit is marked in the `alarm` column of `data/ecus/mg.csv`, every scan leaves it out and names it, the report too, and the values of OBDb that ask it (also the one at 7DF that takes only its answer) run only when they are picked. Our own packs ask nothing at 740. When the VIN cannot be read and nobody picks MG, Caruspex cannot know the car and the search over all usual addresses asks 740 as well.
 - **Left out**: the Maxus eUniq 5 and 6 (not in the vehicle catalog), values whose scale or unit OVMS itself does not know (named in the head of each file), and everything that can only be heard on the car's own buses.
 
+## Resetting the service reminder
+
+The page "Service" explains how the owner resets the reminder with the car's own buttons; it sends nothing to the
+car. The entries are in `app/src/pages/service/guides.ts`, each with the documents it rests on, and the page links
+them. The rules:
+
+- The source is the owner's manual on the maker's own site or a service sheet the maker filed with NHTSA. Forums,
+  reset collections and workshop manuals do not count.
+- An entry needs every step up to the end. Where the manual leaves the last key press out (Nissan Qashqai with a
+  petrol engine, Juke, Micra; Citroën C3 of 2024) there is no entry.
+- The years are the ones the document names, nothing in between. For another year of the same generation the page
+  says that the car may differ, and it names the market of the source.
+- Where the maker sends the owner to the workshop, the page says that instead (`WORKSHOP_ONLY`).
+- Hiding a message is not a reset (Mercedes, smart), so it is not offered as one.
+
+Nobody from the project has tried the steps on a car, and the page says so. No allowed source was found for BMW,
+MINI, Skoda, Volvo, Toyota, Lexus, Tesla, Suzuki and Subaru.
+
 ## Control unit addresses
 
 `data/ecus` holds 556 addresses in 25 families (74 in 10 before 2026-12-10, 303 and then 396 in 21 on 2026-12-11, 496 on 2026-12-22). An address is only taken when the source says which unit it is: by its name in opendbc, OVMS, evDash, open-ariya, etnga-obd or id3esp32obd2, or by signals in OBDb that belong to one unit only. 186 rows rest on OBDb alone. Nothing here was tried on a real car by Caruspex. The sources with commit and date are in the head of every file, the source of each row in its `note` column, with the models and years it was seen on.
