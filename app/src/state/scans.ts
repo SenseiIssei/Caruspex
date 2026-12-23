@@ -2,16 +2,17 @@
 // between two of them. Only what a comparison needs is stored: a scan of
 // thirty units takes a few kilobytes, and a car keeps the last ten.
 import type { GarageScan, GarageScanUnit, UdsEcuRow } from "../api";
+import { isActive, unitName } from "../lib/unitFaults";
 import { MAX_SCANS, changeCar, isoNow, parseIso } from "./garage";
 
 export function scanUnit(row: UdsEcuRow): GarageScanUnit {
-  const active = row.dtcs.filter((d) => d.testFailed || d.confirmed || d.pending);
+  const active = row.dtcs.filter(isActive);
   const old = row.dtcs.filter((d) => !active.includes(d)).map((d) => d.code);
   return {
     // The BMW units share one request id, so the answer id belongs to it;
     // the same ids on another bus are another unit.
     id: `${row.request}:${row.response}${row.bus && row.bus !== "hs" ? `:${row.bus}` : ""}`,
-    name: row.systemName && row.name !== row.systemName && row.kind === 17 ? row.systemName : row.name,
+    name: unitName(row),
     partNumber: row.partNumber,
     software: row.softwareVersion,
     read: row.dtcsRead,

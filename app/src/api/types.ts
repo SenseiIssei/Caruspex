@@ -1134,7 +1134,8 @@ export interface AdviceInput {
   brand: string;
   // The fault memory has been read; tells "no faults" from "not read".
   faultsRead: boolean;
-  faults: { code: string; kind: string; stored: boolean; ecu: string; text: string }[];
+  // pending says it apart from the wording of kind, which is translated.
+  faults: { code: string; kind: string; stored: boolean; pending?: boolean; ecu: string; text: string }[];
   // null when PID 01 has not been read.
   milOn: boolean | null;
   readiness: { name: string; ready: boolean }[];

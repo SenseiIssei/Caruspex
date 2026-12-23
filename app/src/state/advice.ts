@@ -6,6 +6,7 @@ import { call } from "../api";
 import type { AdviceInput, AdviceReport } from "../api";
 import { usePageActive } from "../lib/hooks";
 import { live, readiness, session, useSession } from "./session";
+import { allFaults, useAllFaults } from "./allFaults";
 
 // What the driver sees on the dashboard; OBD cannot tell.
 export interface Observations {
@@ -23,7 +24,14 @@ export function adviceInput(observations: Observations): AdviceInput {
   return {
     brand: s.identity?.codeBrand ?? "",
     faultsRead: s.haveFaults,
-    faults: s.faults.map((f) => ({ code: f.code, kind: f.kind, stored: f.stored, ecu: f.ecu, text: f.text })),
+    faults: allFaults(s).map((f) => ({
+      code: f.code,
+      kind: f.kind,
+      stored: f.stored,
+      pending: !f.stored && !f.permanent,
+      ecu: f.ecu,
+      text: f.text,
+    })),
     milOn: s.status ? s.status.mil : null,
     readiness: readiness(s.status),
     findings: s.healthFindings.map((f) => ({ id: f.id, level: f.level, title: f.title, explanation: f.explanation })),
@@ -37,7 +45,7 @@ export function adviceInput(observations: Observations): AdviceInput {
 export function useAdvice(observations: Observations = NO_OBSERVATIONS): AdviceReport | null {
   const active = usePageActive();
   const connected = useSession((s) => s.connected);
-  const faults = useSession((s) => s.faults);
+  const faults = useAllFaults();
   const haveFaults = useSession((s) => s.haveFaults);
   const status = useSession((s) => s.status);
   const findings = useSession((s) => s.healthFindings);

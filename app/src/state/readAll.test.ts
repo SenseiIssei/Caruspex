@@ -3,6 +3,7 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { call, on } from "../api";
 import { emit } from "../api/mock/runtime";
+import { NO_OBSERVATIONS, adviceInput } from "./advice";
 import { readAllStore, readEverything, startReadAll, stopReading } from "./readAll";
 import { session, startSession } from "./session";
 
@@ -44,6 +45,9 @@ describe("reading everything", () => {
     expect(session.get().identity).not.toBeNull();
     expect(session.get().haveFaults).toBe(true);
     expect(session.get().udsEcus.length).toBeGreaterThan(1);
+    // Airbag and ABS reach "what to do", not only the engine.
+    const advice = await call("what_to_do", { input: adviceInput(NO_OBSERVATIONS) });
+    expect(advice.items.map((i) => i.code)).toEqual(expect.arrayContaining(["P0171", "C0035", "B0001"]));
   });
 
   it("stops between two units and keeps what was read", async () => {

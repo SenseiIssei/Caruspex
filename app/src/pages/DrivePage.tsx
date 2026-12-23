@@ -15,6 +15,7 @@ import { usePageActive } from "../lib/hooks";
 import { navigate } from "../shell/nav";
 import { startLive, stopLive } from "../state/liveRun";
 import { useLiveRows } from "../state/liveView";
+import { useAllFaults } from "../state/allFaults";
 import { applySettings, useSession, useSettings } from "../state/session";
 import "./DrivePage.css";
 
@@ -69,7 +70,7 @@ export default function DrivePage() {
   const connected = useSession((s) => s.connected);
   const linkText = useSession((s) => s.linkText);
   const mil = useSession((s) => s.status?.mil ?? false);
-  const faults = useSession((s) => s.faults.filter((f) => f.stored).length);
+  const faults = useAllFaults().filter((f) => f.stored).length;
   const fresh = useSession((s) => s.newFaults);
   const unread = useSession((s) => s.watchUnread);
   const settings = useSettings();
