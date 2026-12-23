@@ -31,4 +31,4 @@ Caruspex is een gratis diagnoseprogramma voor auto's en motoren. Het draait op W
 
 ## Eerlijke stand
 
-Caruspex is gebouwd volgens de specificaties en getest tegen gesimuleerde regeleenheden, nagebootste gateways en nagebootste drivers. Tot nu toe gecontroleerd op echte hardware: een OBDLink met de STN2232-chip, zonder auto, en een KKL-kabel op een Audi A6 C5 (2001), waarbij motor, ABS en airbag antwoordden. Probeer je Caruspex op je auto, stuur dan alsjeblieft een [testrapport](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml): elk rapport maakt de lijst met geteste auto's langer.
+Caruspex is gebouwd volgens de specificaties en getest tegen gesimuleerde regeleenheden, nagebootste gateways en nagebootste drivers. {{tested-cars}} Probeer je Caruspex op je auto, stuur dan alsjeblieft een [testrapport](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml): elk rapport maakt de lijst met geteste auto's langer.

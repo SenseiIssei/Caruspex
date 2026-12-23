@@ -290,11 +290,14 @@ VW, Audi, Seat, dan Skoda dari sekitar 2004 hingga 2012 memakai VW TP 2.0 lewat 
 
 Apa yang sungguh sudah dicoba dengan Caruspex sejauh ini, dicatat dengan jujur. Selebihnya dibuat menurut standar dan diuji dengan unit kontrol tiruan, gateway palsu, dan driver palsu, tetapi belum di mobil sungguhan.
 
-| Antarmuka | Mobil | Hasil |
-|---|---|---|
-| Kabel KKL (VAG 409.1) dengan FTDI FT232R | Audi A6 C5 Avant, 2001, 1.8T (AWT) | mesin, ABS, dan airbag menjawab, identifikasi dan memori kesalahan terbaca ([#69](https://github.com/SenseiIssei/Caruspex/issues/69)); pencarian semua unit kontrol tidak menemukan apa pun di 0.24.0, diperbaiki di 0.25.0 tetapi belum dikonfirmasi di mobil |
-| OBDLink dengan chip STN2232 | tidak ada, tes adaptor tanpa mobil | chip, firmware, dan perintah dikenali |
-| semua adaptor dan antarmuka lain | | belum diuji di mobil sungguhan |
+| Mobil | Antarmuka | Berfungsi | Masih terbuka | Versi, laporan |
+| --- | --- | --- | --- | --- |
+| Audi A4 B8, 2010, 2.0 TDI (CAHB) | OBD-Diag AGV4000B v1.3 | VIN, kesiapan, dan gangguan lewat OBD | unit kontrol satu per satu | 0.29.0, [#137](https://github.com/SenseiIssei/Caruspex/issues/137) |
+| Audi A6 C5 Avant, 2001, 1.8T (AWT) | Kabel KKL, VAG 409.1, FTDI FT232R | • gangguan terbaca: mesin, ABS, airbag, panel instrumen<br>• menjawab: imobilizer<br>• blok pengukuran | • tidak ditemukan: AC<br>• diubah di 0.30.0, belum dipastikan di mobil | 0.29.0, [#69](https://github.com/SenseiIssei/Caruspex/issues/69) |
+| Audi TT 8N, 1.8T (BAM) | Kabel KKL, FTDI FT232R | • gangguan terbaca: mesin, ABS, airbag, panel instrumen<br>• menjawab: imobilizer<br>• blok pengukuran | • hanya kadang menjawab: ABS<br>• tidak ditemukan: AC<br>• diubah di 0.30.0, belum dipastikan di mobil | 0.29.0 ([a2aaf94d](https://github.com/SenseiIssei/Caruspex/commit/a2aaf94d)), [#72](https://github.com/SenseiIssei/Caruspex/issues/72), [#110](https://github.com/SenseiIssei/Caruspex/issues/110), [#133](https://github.com/SenseiIssei/Caruspex/issues/133), dengan log |
+| BMW i4 G26 | Kabel jaringan ENET | • 28 unit kontrol beserta gangguannya<br>• baterai tegangan tinggi dan odometer | nilai OBD lewat kabel ini | 0.28.0 ([84e3c5b5](https://github.com/SenseiIssei/Caruspex/commit/84e3c5b5)), [#117](https://github.com/SenseiIssei/Caruspex/issues/117), [#119](https://github.com/SenseiIssei/Caruspex/issues/119), dengan log |
+| tidak ada, tes adaptor tanpa mobil | OBDLink dengan chip STN2232 | chip, firmware, dan perintah dikenali |  |  |
+|  | semua adaptor dan antarmuka lain |  | belum diuji di mobil sungguhan |  |
 
 Sudah mencoba Caruspex di mobil Anda? Kirimkan [laporan uji](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml): setiap laporan masuk ke daftar ini, per merek dan antarmuka.
 <!-- /tested -->

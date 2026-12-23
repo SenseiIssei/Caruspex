@@ -299,11 +299,14 @@ VW, Audi, Seat and Skoda from about 2004 to 2012 use VW TP 2.0 over CAN. The app
 
 What has really been tried with Caruspex so far, listed honestly. Everything else is built after the specifications and tested against simulated control units, fake gateways and fake drivers, but not yet on a real car.
 
-| Interface | Car | Result |
-|---|---|---|
-| KKL cable (VAG 409.1) with FTDI FT232R | Audi A6 C5 Avant, 2001, 1.8T (AWT) | engine, ABS and airbag answered, identification and fault memory read ([#69](https://github.com/SenseiIssei/Caruspex/issues/69)); the search over all control units found nothing in 0.24.0, fixed in 0.25.0 but not yet confirmed on the car |
-| OBDLink with the STN2232 chip | none, adapter test without a car | chip, firmware and commands recognised |
-| every other adapter and interface | | not yet tested on a real car |
+| Car | Interface | Works | Still open | Version, report |
+| --- | --- | --- | --- | --- |
+| Audi A4 B8, 2010, 2.0 TDI (CAHB) | OBD-Diag AGV4000B v1.3 | VIN, readiness and faults over OBD | single control units | 0.29.0, [#137](https://github.com/SenseiIssei/Caruspex/issues/137) |
+| Audi A6 C5 Avant, 2001, 1.8T (AWT) | KKL cable, VAG 409.1, FTDI FT232R | • faults read: engine, ABS, airbag, instrument cluster<br>• answers: immobiliser<br>• measuring blocks | • not found: climate control<br>• changed in 0.30.0, not yet confirmed on the car | 0.29.0, [#69](https://github.com/SenseiIssei/Caruspex/issues/69) |
+| Audi TT 8N, 1.8T (BAM) | KKL cable, FTDI FT232R | • faults read: engine, ABS, airbag, instrument cluster<br>• answers: immobiliser<br>• measuring blocks | • answers only sometimes: ABS<br>• not found: climate control<br>• changed in 0.30.0, not yet confirmed on the car | 0.29.0 ([a2aaf94d](https://github.com/SenseiIssei/Caruspex/commit/a2aaf94d)), [#72](https://github.com/SenseiIssei/Caruspex/issues/72), [#110](https://github.com/SenseiIssei/Caruspex/issues/110), [#133](https://github.com/SenseiIssei/Caruspex/issues/133), with log |
+| BMW i4 G26 | ENET network cable | • 28 control units with their faults<br>• high-voltage battery and odometer | OBD values over this cable | 0.28.0 ([84e3c5b5](https://github.com/SenseiIssei/Caruspex/commit/84e3c5b5)), [#117](https://github.com/SenseiIssei/Caruspex/issues/117), [#119](https://github.com/SenseiIssei/Caruspex/issues/119), with log |
+| none, adapter test without a car | OBDLink with the STN2232 chip | chip, firmware and commands recognised |  |  |
+|  | every other adapter and interface |  | not yet tested on a real car |  |
 
 Tried Caruspex on your car? Please send a [test report](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml): every report goes into this list, per brand and interface.
 <!-- /tested -->

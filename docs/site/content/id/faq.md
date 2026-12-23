@@ -14,7 +14,7 @@ Mobil apa pun dengan OBD-II atau EOBD bisa untuk mesinnya: di Eropa mobil bensin
 
 ## Apakah sudah diuji di mobil saya?
 
-Jujur saja: belum. Caruspex diuji dengan unit kontrol simulasi. Yang sudah dicek di perangkat keras sungguhan sejauh ini: satu OBDLink dengan chip STN2232, tanpa mobil, dan satu kabel KKL di Audi A6 C5 (2001), dengan mesin, ABS, dan airbag yang menjawab. Tolong bantu dengan [laporan uji](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml).
+Caruspex diuji dengan unit kontrol simulasi. {{tested-cars}} Tolong bantu dengan [laporan uji](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml).
 
 ## Apakah Caruspex bisa merusak mobil saya?
 

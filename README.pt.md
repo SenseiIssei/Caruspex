@@ -290,11 +290,14 @@ VW, Audi, Seat e Skoda de cerca de 2004 a 2012 usam VW TP 2.0 por CAN. O aplicat
 
 O que realmente foi experimentado com o Caruspex até agora, listado com honestidade. Todo o resto foi feito segundo as normas e testado com centrais simuladas, gateways falsos e drivers falsos, mas ainda não num carro real.
 
-| Interface | Carro | Resultado |
-|---|---|---|
-| Cabo KKL (VAG 409.1) com FTDI FT232R | Audi A6 C5 Avant, 2001, 1.8T (AWT) | motor, ABS e airbag responderam, identificação e memória de falhas lidas ([#69](https://github.com/SenseiIssei/Caruspex/issues/69)); a busca por todas as centrais não encontrou nada na 0.24.0, corrigido na 0.25.0, mas ainda não confirmado no carro |
-| OBDLink com o chip STN2232 | nenhum, teste do adaptador sem carro | chip, firmware e comandos reconhecidos |
-| todos os outros adaptadores e interfaces | | ainda não testados num carro real |
+| Carro | Interface | Funciona | Em aberto | Versão, relatório |
+| --- | --- | --- | --- | --- |
+| Audi A4 B8, 2010, 2.0 TDI (CAHB) | OBD-Diag AGV4000B v1.3 | VIN, prontidão e falhas por OBD | centrais individuais | 0.29.0, [#137](https://github.com/SenseiIssei/Caruspex/issues/137) |
+| Audi A6 C5 Avant, 2001, 1.8T (AWT) | Cabo KKL, VAG 409.1, FTDI FT232R | • falhas lidas: motor, ABS, airbag, painel de instrumentos<br>• responde: imobilizador<br>• blocos de medição | • não encontrado: ar-condicionado<br>• alterado na 0.30.0, ainda não confirmado no carro | 0.29.0, [#69](https://github.com/SenseiIssei/Caruspex/issues/69) |
+| Audi TT 8N, 1.8T (BAM) | Cabo KKL, FTDI FT232R | • falhas lidas: motor, ABS, airbag, painel de instrumentos<br>• responde: imobilizador<br>• blocos de medição | • só responde às vezes: ABS<br>• não encontrado: ar-condicionado<br>• alterado na 0.30.0, ainda não confirmado no carro | 0.29.0 ([a2aaf94d](https://github.com/SenseiIssei/Caruspex/commit/a2aaf94d)), [#72](https://github.com/SenseiIssei/Caruspex/issues/72), [#110](https://github.com/SenseiIssei/Caruspex/issues/110), [#133](https://github.com/SenseiIssei/Caruspex/issues/133), com registro |
+| BMW i4 G26 | Cabo de rede ENET | • 28 centrais com suas falhas<br>• bateria de alta tensão e hodômetro | valores OBD por este cabo | 0.28.0 ([84e3c5b5](https://github.com/SenseiIssei/Caruspex/commit/84e3c5b5)), [#117](https://github.com/SenseiIssei/Caruspex/issues/117), [#119](https://github.com/SenseiIssei/Caruspex/issues/119), com registro |
+| nenhum, teste do adaptador sem carro | OBDLink com o chip STN2232 | chip, firmware e comandos reconhecidos |  |  |
+|  | todos os outros adaptadores e interfaces |  | ainda não testados num carro real |  |
 
 Experimentou o Caruspex no seu carro? Envie um [relatório de teste](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml): cada relatório entra nesta lista, por marca e interface.
 <!-- /tested -->
