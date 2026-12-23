@@ -1291,10 +1291,21 @@ fn a_european_ford_has_year_and_model_elsewhere() {
         ("WF0TK3SU0MMA12345", "Ford Mustang Mach-E I"),
         ("WF0HXXTTGHHA12345", "Ford Transit Mk8"),
         ("WF03XXTTGHLA12345", "Ford Transit Custom I"),
+        ("WF0RXXTTPU5A12345", "Ford Transit Connect I"),
+        ("WF0AXXGCBMDA12345", "Ford Focus Mk3"),
+        ("WF0FXXGBBFSA12345", "Ford Mondeo Mk1"),
+        ("WF0FXXGCAFLA12345", "Ford Orion I"),
+        ("WF0AXXGCAFVA12345", "Ford Escort Mk6"),
+        ("MAJPXXMTKTKA12345", "Ford Ka+ III"),
         ("MPBCMFF60NX123456", "Ford Ranger P703"),
     ] {
         assert_eq!(models_of(vin), (want.to_string(), false), "{vin}");
     }
+    // Position 4 is open: the Transit and the Transit Custom are both offered.
+    assert_eq!(
+        models_of("WF0AXXTTGHKA12345"),
+        ("Transit|Transit Custom".to_string(), true)
+    );
     // The Transit Connect III keeps its year at position 10.
     assert_eq!(decode_vin("WF0EXXSK1PR123456", 2026).model_year, 2023);
     // A code no register shows: nothing is claimed.
