@@ -28,7 +28,7 @@ use caruspex_record::{
     values_by_unit, write_torque_csv,
 };
 
-use common::{DemoRig, ScriptCar, approx, german, language};
+use common::{DemoRig, ScriptCar, approx, german, language, sent_commands};
 
 fn eval(equation: &str, data: &[u8]) -> f64 {
     let eq = TorqueEquation::new(equation);
@@ -685,8 +685,8 @@ fn a_silent_unit_costs_one_value_and_not_every_one() {
     assert_eq!(answer, UnitAnswer::Silent);
     assert_eq!(readings.len(), 3);
     assert!(readings.iter().all(|r| !r.ok && !r.error.is_empty()));
-    let asked: Vec<String> = rig.sent.lock().unwrap().clone();
-    let count = |what: &str| asked.iter().filter(|c| c.trim() == what).count();
+    let asked = sent_commands(&rig.sent.lock().unwrap());
+    let count = |what: &str| asked.iter().filter(|c| *c == what).count();
     assert_eq!((count("221001"), count("3E00")), (1, 1), "{asked:?}");
     assert_eq!((count("221002"), count("221003")), (0, 0), "{asked:?}");
 
@@ -704,8 +704,8 @@ fn a_silent_unit_costs_one_value_and_not_every_one() {
     drop(reader);
     rig.sent.lock().unwrap().clear();
     CustomPidReader::new(&mut rig.elm).read_all(&units[0]);
-    let asked = rig.sent.lock().unwrap().clone();
-    assert!(asked.iter().any(|c| c.trim() == "221003"), "{asked:?}");
+    let asked = sent_commands(&rig.sent.lock().unwrap());
+    assert!(asked.iter().any(|c| c == "221003"), "{asked:?}");
 }
 
 #[test]
