@@ -146,6 +146,10 @@ pub struct GarageCar {
     pub services: Vec<GarageService>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub scans: Vec<GarageScan>,
+    /// The model the owner picked where the VIN fits several
+    /// ("brand|model|generation").
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub model: String,
     /// A 3D model of this car the owner loaded for the X-ray view (path of
     /// a .glb or .gltf), and whether it had to be turned around.
     #[serde(default, skip_serializing_if = "String::is_empty")]
@@ -330,7 +334,9 @@ mod tests {
         assert!(serialise(&cars).contains("\n    \"cars\""));
         // The X-ray model is only written when there is one.
         assert!(!serialise(&cars).contains("xrayModel"));
+        assert!(!serialise(&cars).contains("\"model\""));
         let mut with_model = cars.clone();
+        with_model[0].model = "VW|Golf|IV".into();
         with_model[0].xray_model = "C:/models/golf.glb".into();
         with_model[0].xray_model_turned = true;
         let text = serialise(&with_model);

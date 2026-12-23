@@ -51,6 +51,8 @@ export interface BleChoice {
   // signal in dBm.
   adapter?: boolean;
   rssi?: number;
+  // Android asks for the PIN when it connects.
+  unpaired?: boolean;
 }
 
 export interface CanChoice {

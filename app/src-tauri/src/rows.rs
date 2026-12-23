@@ -230,6 +230,7 @@ pub struct AdapterRow {
 #[derive(Clone, Debug, Serialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct HealthRow {
+    /// -1 when not a single check could be made, the grade as well.
     pub score: i32,
     pub grade: i32,
     pub summary: String,
@@ -248,7 +249,7 @@ impl Default for HealthRow {
     fn default() -> Self {
         Self {
             score: -1,
-            grade: 0,
+            grade: -1,
             summary: String::new(),
             findings: Vec::new(),
             not_checked: Vec::new(),
@@ -317,6 +318,8 @@ pub struct BleDeviceRow {
     /// The known adapter profile the device advertised ("FFF0", "18F0"),
     /// empty if none.
     pub profile: String,
+    /// Has to be paired first: Android asks for the PIN when it connects.
+    pub unpaired: bool,
 }
 
 impl From<&caruspex_link::bluetooth::BleDevice> for BleDeviceRow {
@@ -328,6 +331,7 @@ impl From<&caruspex_link::bluetooth::BleDevice> for BleDeviceRow {
             kinds: caruspex_link::bluetooth::bluetooth_kinds(d),
             rssi: d.rssi,
             profile: d.profile.clone(),
+            unpaired: false,
         }
     }
 }

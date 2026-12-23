@@ -1,6 +1,6 @@
 /* The glossary under Wissen. */
 
-.glossary-page .page-inner { gap: 18px; }
+.glossary-page .page-inner { gap: 16px; }
 
 .glossary-search {
   display: flex;
@@ -12,7 +12,7 @@
 .glossary-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
-  gap: 14px;
+  gap: 12px;
 }
 
 .glossary-entry { padding: 18px 20px; transition: border-color 200ms, box-shadow 200ms; }
@@ -21,4 +21,4 @@
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
 }
 .glossary-short { margin: 8px 0 0; font-weight: 500; }
-.glossary-long { margin: 6px 0 0; font-size: 13px; line-height: 1.55; }
+.glossary-long { margin: 6px 0 0; font-size: var(--text-note); line-height: 1.55; }

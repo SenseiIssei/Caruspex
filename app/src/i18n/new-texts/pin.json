@@ -1,0 +1,48 @@
+[
+ {
+  "context": "caruspex::Bluetooth",
+  "de": "Android fragt beim ersten Verbinden nach der PIN, meist 1234 oder 0000.",
+  "en": "Android asks for the PIN on the first connect, usually 1234 or 0000.",
+  "tr": {
+   "es": "Android pide el PIN al conectar por primera vez, normalmente 1234 o 0000.",
+   "fr": "Android demande le code PIN à la première connexion, en général 1234 ou 0000.",
+   "pt": "O Android pede o PIN na primeira ligação, normalmente 1234 ou 0000.",
+   "it": "Android chiede il PIN alla prima connessione, di solito 1234 o 0000.",
+   "nl": "Android vraagt bij de eerste verbinding om de pincode, meestal 1234 of 0000.",
+   "pl": "Android zapyta o PIN przy pierwszym połączeniu, zwykle 1234 lub 0000.",
+   "cs": "Android se při prvním připojení zeptá na PIN, většinou 1234 nebo 0000.",
+   "ru": "При первом подключении Android спросит PIN, обычно 1234 или 0000.",
+   "uk": "Під час першого підключення Android запитає PIN, зазвичай 1234 або 0000.",
+   "tr": "Android ilk bağlantıda PIN'i sorar, genellikle 1234 veya 0000.",
+   "ar": "يطلب Android رمز PIN عند الاتصال الأول، وهو عادةً 1234 أو 0000.",
+   "zh": "首次连接时 Android 会询问 PIN 码，通常是 1234 或 0000。",
+   "ja": "初めて接続するとき、Android が PIN を尋ねます。多くの場合 1234 か 0000 です。",
+   "ko": "처음 연결할 때 Android가 PIN을 묻습니다. 보통 1234 또는 0000입니다.",
+   "hi": "पहली बार कनेक्ट करने पर Android पिन पूछता है, आमतौर पर 1234 या 0000।",
+   "id": "Android menanyakan PIN saat pertama kali terhubung, biasanya 1234 atau 0000."
+  }
+ },
+ {
+  "context": "caruspex::Bluetooth",
+  "de": "Den Adapter einfach suchen und wählen, vorher koppeln ist nicht nötig. Will er gekoppelt werden, fragt Android beim ersten Verbinden nach der PIN, meist 1234 oder 0000.",
+  "en": "Just search for the adapter and choose it, no need to pair it before. If it has to be paired, Android asks for the PIN on the first connect, usually 1234 or 0000.",
+  "tr": {
+   "es": "Solo hay que buscar el adaptador y elegirlo, no hace falta emparejarlo antes. Si necesita emparejarse, Android pide el PIN al conectar por primera vez, normalmente 1234 o 0000.",
+   "fr": "Il suffit de chercher l'adaptateur et de le choisir, sans l'appairer avant. S'il doit être appairé, Android demande le code PIN à la première connexion, en général 1234 ou 0000.",
+   "pt": "Basta procurar o adaptador e escolhê-lo, não é preciso emparelhar antes. Se ele tiver de ser emparelhado, o Android pede o PIN na primeira ligação, normalmente 1234 ou 0000.",
+   "it": "Basta cercare l'adattatore e sceglierlo, non serve associarlo prima. Se deve essere associato, Android chiede il PIN alla prima connessione, di solito 1234 o 0000.",
+   "nl": "Zoek de adapter gewoon en kies hem, vooraf koppelen is niet nodig. Moet hij gekoppeld worden, dan vraagt Android bij de eerste verbinding om de pincode, meestal 1234 of 0000.",
+   "pl": "Wystarczy wyszukać adapter i go wybrać, wcześniejsze parowanie nie jest potrzebne. Jeśli wymaga parowania, Android zapyta o PIN przy pierwszym połączeniu, zwykle 1234 lub 0000.",
+   "cs": "Adaptér stačí vyhledat a vybrat, předem párovat není nutné. Pokud párování vyžaduje, Android se při prvním připojení zeptá na PIN, většinou 1234 nebo 0000.",
+   "ru": "Просто найдите адаптер и выберите его, заранее создавать пару не нужно. Если сопряжение требуется, при первом подключении Android спросит PIN, обычно 1234 или 0000.",
+   "uk": "Просто знайдіть адаптер і виберіть його, заздалегідь створювати пару не потрібно. Якщо сполучення потрібне, під час першого підключення Android запитає PIN, зазвичай 1234 або 0000.",
+   "tr": "Adaptörü arayıp seçmeniz yeterli, önceden eşleştirmek gerekmez. Eşleştirme gerekiyorsa Android ilk bağlantıda PIN'i sorar, genellikle 1234 veya 0000.",
+   "ar": "يكفي البحث عن المحول واختياره، ولا حاجة إلى إقرانه مسبقًا. وإذا كان يحتاج إلى الإقران، يطلب Android رمز PIN عند الاتصال الأول، وهو عادةً 1234 أو 0000.",
+   "zh": "只需搜索并选择适配器，无需事先配对。如果需要配对，Android 会在首次连接时询问 PIN 码，通常是 1234 或 0000。",
+   "ja": "アダプターを検索して選ぶだけです。事前のペアリングは不要です。ペアリングが必要な場合は、初めて接続するときに Android が PIN を尋ねます。多くの場合 1234 か 0000 です。",
+   "ko": "어댑터를 검색해서 선택하기만 하면 되며, 미리 페어링할 필요가 없습니다. 페어링이 필요하면 처음 연결할 때 Android가 PIN을 묻습니다. 보통 1234 또는 0000입니다.",
+   "hi": "बस अडैप्टर खोजें और चुनें, पहले से पेयर करना ज़रूरी नहीं है। अगर उसे पेयर करना हो, तो पहली बार कनेक्ट करने पर Android पिन पूछता है, आमतौर पर 1234 या 0000।",
+   "id": "Cukup cari adaptor dan pilih, tidak perlu memasangkannya dulu. Jika harus dipasangkan, Android menanyakan PIN saat pertama kali terhubung, biasanya 1234 atau 0000."
+  }
+ }
+]

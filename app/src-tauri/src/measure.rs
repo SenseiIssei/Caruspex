@@ -65,6 +65,9 @@ impl Trip {
         });
     }
     pub fn start(&mut self) {
+        if !self.running {
+            self.computer.take_up();
+        }
         self.running = true;
     }
     pub fn stop(&mut self) -> Value {
@@ -253,6 +256,31 @@ mod tests {
         let s = trip.stop();
         assert!(s["distanceKm"].as_f64().unwrap() > 0.1, "{s}");
         assert!(battery_test_steps().as_array().unwrap().len() >= 3);
+    }
+
+    #[test]
+    fn a_trip_adds_nothing_for_the_time_it_stood_still() {
+        let row = |time: f64| LiveRow {
+            pid: 0x0D,
+            value: 90.0,
+            time,
+            ..LiveRow::default()
+        };
+        let drive = |trip: &mut Trip, from: f64| {
+            trip.start();
+            for i in 0..=40 {
+                trip.feed(&row(from + f64::from(i)));
+            }
+            trip.stop()["distanceKm"].as_f64().unwrap()
+        };
+        // 40 s at 90 km/h are one kilometre. The clock after the break goes
+        // on a little later, a long time later, or from the start again.
+        for from in [43.0, 500.0, 0.0, 38.0] {
+            let mut trip = Trip::default();
+            assert!((drive(&mut trip, 0.0) - 1.0).abs() < 1e-6);
+            let both = drive(&mut trip, from);
+            assert!((both - 2.0).abs() < 1e-6, "{both} km from {from} s");
+        }
     }
 
     #[test]

@@ -1,0 +1,45 @@
+{"format":"caruspex-recording","version":1,"created":"2026-12-23T12:00:00Z","transport":"Made up: a car that answers nothing"}
+{"t":0.0,"dir":"tx","data":"ATZ\r"}
+{"t":0.02,"dir":"rx","data":"ELM327 v1.5\r\r>"}
+{"t":0.03,"dir":"tx","data":"ATI\r"}
+{"t":0.05,"dir":"rx","data":"ELM327 v1.5\r\r>"}
+{"t":0.06,"dir":"tx","data":"ATE0\r"}
+{"t":0.08,"dir":"rx","data":"OK\r\r>"}
+{"t":0.09,"dir":"tx","data":"ATL0\r"}
+{"t":0.11,"dir":"rx","data":"OK\r\r>"}
+{"t":0.12,"dir":"tx","data":"ATS0\r"}
+{"t":0.14,"dir":"rx","data":"OK\r\r>"}
+{"t":0.15,"dir":"tx","data":"ATH0\r"}
+{"t":0.17,"dir":"rx","data":"OK\r\r>"}
+{"t":0.18,"dir":"tx","data":"ATH1\r"}
+{"t":0.2,"dir":"rx","data":"OK\r\r>"}
+{"t":0.21,"dir":"tx","data":"ATAT1\r"}
+{"t":0.23,"dir":"rx","data":"OK\r\r>"}
+{"t":0.24,"dir":"tx","data":"ATST64\r"}
+{"t":0.26,"dir":"rx","data":"OK\r\r>"}
+{"t":0.27,"dir":"tx","data":"ATSP6\r"}
+{"t":0.29,"dir":"rx","data":"OK\r\r>"}
+{"t":0.3,"dir":"tx","data":"0100\r"}
+{"t":0.32,"dir":"rx","data":"410000000000\r\r>"}
+{"t":0.33,"dir":"tx","data":"ATDP\r"}
+{"t":0.35,"dir":"rx","data":"ISO 15765-4 (CAN 11/500)\r\r>"}
+{"t":0.36,"dir":"tx","data":"ATDPN\r"}
+{"t":0.38,"dir":"rx","data":"6\r\r>"}
+{"t":0.39,"dir":"tx","data":"0101\r"}
+{"t":0.41,"dir":"rx","data":"NO DATA\r\r>"}
+{"t":0.42,"dir":"tx","data":"03\r"}
+{"t":0.44,"dir":"rx","data":"NO DATA\r\r>"}
+{"t":0.45,"dir":"tx","data":"07\r"}
+{"t":0.47,"dir":"rx","data":"NO DATA\r\r>"}
+{"t":0.48,"dir":"tx","data":"0A\r"}
+{"t":0.5,"dir":"rx","data":"NO DATA\r\r>"}
+{"t":0.51,"dir":"tx","data":"0100\r"}
+{"t":0.53,"dir":"rx","data":"NO DATA\r\r>"}
+{"t":0.54,"dir":"tx","data":"0902\r"}
+{"t":0.56,"dir":"rx","data":"NO DATA\r\r>"}
+{"t":0.57,"dir":"tx","data":"0600\r"}
+{"t":0.59,"dir":"rx","data":"NO DATA\r\r>"}
+{"t":0.6,"dir":"tx","data":"0151\r"}
+{"t":0.62,"dir":"rx","data":"NO DATA\r\r>"}
+{"t":0.63,"dir":"tx","data":"020200\r"}
+{"t":0.65,"dir":"rx","data":"NO DATA\r\r>"}

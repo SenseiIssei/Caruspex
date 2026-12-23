@@ -31,6 +31,15 @@ media?.addEventListener("change", () => {
   if (current === "auto") apply();
 });
 
+// The setting itself, "auto" follows the system.
+export function appearance(): Appearance {
+  return current;
+}
+
+export function onThemeChange(fn: () => void): void {
+  subscribers.add(fn);
+}
+
 export function isLight(): boolean {
   return document.documentElement.dataset.theme === "light";
 }

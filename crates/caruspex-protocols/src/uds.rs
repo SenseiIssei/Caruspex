@@ -674,8 +674,9 @@ pub struct Uds<'a> {
     both_widths: bool,
     /// The width of the OBD connection while the other one is set.
     home_29bit: Option<bool>,
-    /// Asked at the OBD broadcast address, but only this unit's answer is
-    /// meant: its id as the adapter prints it ("7ED").
+    /// Asked at the OBD broadcast address or without a receive filter, but
+    /// only this unit's answer is meant: its id as the adapter prints it
+    /// ("7ED").
     only_from: Option<String>,
     /// Headers were switched on for that and go off again.
     headers_added: bool,
@@ -693,6 +694,13 @@ fn broadcast_unit(ecu: &EcuDefinition) -> Option<(u32, String)> {
     }
     (ecu.request == 0x7DF && (0x7E8..=0x7EF).contains(&ecu.response))
         .then(|| (ecu.response - 8, hex_id(ecu.response, 3)))
+}
+
+/// Whether an adapter hears this unit without a receive filter: the answers
+/// 7E8 to 7EF of OBD come through on their own. Engine and gearbox of most
+/// cars are among them.
+fn heard_without_filter(ecu: &EcuDefinition) -> bool {
+    !ecu.extended29 && (0x7E0..=0x7E7).contains(&ecu.request) && ecu.response == ecu.request + 8
 }
 
 impl<'a> Uds<'a> {
@@ -794,6 +802,7 @@ impl<'a> Uds<'a> {
             self.extended = Some(((ecu.extended_address & 0xFF) as u8, ecu.extended_tester));
             return Ok(());
         }
+        let mut filtered = true;
         let ok = if ecu.extended29 {
             // ATSH takes the lower three bytes, ATCP the priority byte on top.
             at_ok(
@@ -807,11 +816,14 @@ impl<'a> Uds<'a> {
                 &format!("ATCRA{}", hex_id(ecu.response & 0x1FFF_FFFF, 8)),
             )
         } else {
-            at_ok(self.elm, &format!("ATSH{}", hex_id(ecu.request & 0x7FF, 3)))
-                && at_ok(
+            at_ok(self.elm, &format!("ATSH{}", hex_id(ecu.request & 0x7FF, 3))) && {
+                filtered = at_ok(
                     self.elm,
                     &format!("ATCRA{}", hex_id(ecu.response & 0x7FF, 3)),
-                )
+                );
+                // An OBD-Diag AGV4000B has no receive filter (issue 137).
+                filtered || heard_without_filter(ecu)
+            }
         };
         if !ok {
             self.restore_default();
@@ -823,9 +835,11 @@ impl<'a> Uds<'a> {
         }
         // After a request to the broadcast address any unit may answer. The
         // receive filter keeps the others out, but some clones say OK to it
-        // and filter nothing, so the sender is checked here as well.
+        // and filter nothing, so the sender is checked here as well. The same
+        // for an adapter without the filter.
         let mut flow = ecu.request;
-        if let Some((unit, answer_id)) = broadcast_unit(ecu) {
+        let unfiltered = (!filtered).then(|| (ecu.request, hex_id(ecu.response, 3)));
+        if let Some((unit, answer_id)) = broadcast_unit(ecu).or(unfiltered) {
             if !self.elm.headers_on() {
                 if !self.elm.set_headers(true) {
                     self.restore_default();
