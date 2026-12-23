@@ -1,0 +1,27 @@
+[
+ {
+  "id": "c-vin-models-1",
+  "de": "Technik vom Mitsubishi ASX.",
+  "en": "Mitsubishi ASX technology."
+ },
+ {
+  "id": "c-vin-models-2",
+  "de": "Technik vom Suzuki Ignis.",
+  "en": "Suzuki Ignis technology."
+ },
+ {
+  "id": "c-vin-models-3",
+  "de": "Technik vom Ford Ranger der USA.",
+  "en": "Technology of the US Ford Ranger."
+ },
+ {
+  "id": "c-vin-models-4",
+  "de": "Die Fahrgestellnummer grenzt das Modell nur ein. Bitte aus der Liste wählen.",
+  "en": "The VIN only narrows the model down. Please pick it from the list."
+ },
+ {
+  "id": "c-vin-models-5",
+  "de": "Das Modell steht in der Fahrgestellnummer.",
+  "en": "The model is in the VIN."
+ }
+]

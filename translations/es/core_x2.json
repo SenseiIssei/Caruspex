@@ -140,5 +140,7 @@
  "c3600": "Línea de desconexión de alta tensión hacia EME, electrónica de carga y batería auxiliar",
  "c3601": "Línea de desconexión de alta tensión hacia REME y gestión de la batería",
  "c3602": "error al desconectar, notificado al arrancar",
- "c3603": "Control de la transmisión (dirección PSA)"
+ "c3603": "Control de la transmisión (dirección PSA)",
+ "c3604": "Número de bastidor de un coche fabricado para Japón. La parte anterior al guion indica el modelo: %1. No contiene el año del modelo.",
+ "c3605": "El catálogo aún no tiene el modelo de este número de bastidor."
 }

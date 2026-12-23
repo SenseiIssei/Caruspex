@@ -240,3 +240,18 @@ Isuzu,Ascender,I,2003,2008,suv,P,,,dashleft,,,,,
 Subaru,Baja,I,2003,2006,pickup,P,,,,,,,,,"NHTSA vPIC (US government work), model years 2003 to 2006"
 #@ market=
 Subaru,Outback,BU,2025,0,suv,P,,,,,,,,,"NHTSA vPIC (US government work), model year 2026; NZTA Motor Vehicle Register, March 2026 (CC BY 4.0)"
+Mazda,B-Serie,UN,1998,2006,pickup,PD,,,,B-Series|B2500|Bravo,,,,,OBDb Mazda-B-Series-Pickup
+Mitsubishi,L200,LC,2023,0,pickup,D,,,,Triton,,,,,NZTA MVR 2026-03 model years 2024 to 2026
+Mitsubishi,Pajero Sport,KH,2008,2015,suv,PD,,,,Challenger|Montero Sport,,,,,NZTA MVR 2026-03 model years 2010 to 2015
+Mitsubishi,Pajero Sport,KS,2015,0,suv,PD,,,,Montero Sport,,,,,NZTA MVR 2026-03 model years 2016 to 2026
+Mitsubishi,L300,P00,1986,2015,van,PD,,,,Express|Delica,,,,,NZTA MVR 2026-03 model years 1998 to 2015
+Mitsubishi,Express,X82,2020,2022,van,D,,,,Renault Trafic,,,,,NZTA MVR 2026-03 model years 2020 to 2022
+Suzuki,Fronx,I,2023,0,suv,PH,,,,,,,,,NZTA MVR 2026-03 model years 2025 to 2026
+Suzuki,APV,GD,2004,2015,van,P,,,,,,,,,NZTA MVR 2026-03 model years 2005 to 2015
+Mitsubishi,Raider,I,2006,2009,pickup,P,,,,,,,,,NHTSA complaints model years 2006 to 2009
+Mitsubishi,Diamante,F30,1997,2004,sedan,P,,,,,,,,,NHTSA complaints model years 1999 to 2004
+Suzuki,Forenza,JD5,2004,2008,sedan,P,,,,,,,,,NHTSA complaints model years 2004 to 2008
+Suzuki,Reno,JD6,2005,2008,hatch,P,,,,,,,,,NHTSA complaints model years 2005 to 2008
+Suzuki,Verona,VJ,2004,2006,sedan,P,,,,,,,,,NHTSA complaints model years 2004 to 2006
+Suzuki,XL7,DA,2007,2009,suv,P,,,,,,,,,NHTSA complaints model years 2007 to 2009
+Suzuki,Equator,AD,2009,2012,pickup,P,,,,Nissan Frontier,,,,,NHTSA complaints model years 2009 to 2012

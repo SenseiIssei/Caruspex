@@ -238,6 +238,14 @@ export default function VehiclesPage() {
         }
         const match = await call("match_vin", { vin: text });
         setVinResult({ info, match });
+        if (match.narrowed) {
+          searchTurn.current++;
+          setBrand("");
+          setModel("");
+          setModelList([]);
+          setResults(match.alternatives);
+          setCountText(tr("Treffer zur Fahrgestellnummer"));
+        }
         if (match.generation) {
           // Show the match and its alternatives, without running a text search.
           searchTurn.current++;
