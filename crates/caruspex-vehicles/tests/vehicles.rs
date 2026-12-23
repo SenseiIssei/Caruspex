@@ -433,7 +433,7 @@ fn the_search_is_tolerant() {
     assert_eq!(first("e46"), "BMW 3er E46 (1998 to 2006)");
     assert_eq!(first("w203"), "Mercedes-Benz C-Klasse W203 (2000 to 2007)");
     assert_eq!(first("octavia 2008"), "Škoda Octavia II (2004 to 2013)");
-    assert_eq!(first("model 3"), "Tesla Model 3 I (since 2017)");
+    assert_eq!(first("model 3"), "Tesla Model 3 I (2017 to 2023)");
     assert!(first("peugeot 2008").starts_with("Peugeot 2008"));
     assert_eq!(first("citroen c3 2010"), "Citroën C3 II (2009 to 2016)");
     assert_eq!(first("mx5 nb"), "Mazda MX-5 NB (1998 to 2005)");
@@ -986,6 +986,21 @@ fn names_people_type_are_found() {
         catalog::display_name(e)
     );
     assert_eq!(first("corsa e").generation, "E");
+    // The parts of a code or a name also stand in the names of rare cars.
+    for (query, brand, generation) in [
+        ("1J", "Volkswagen", "IV"),
+        ("a1 2011", "Audi", "8X"),
+        ("8L", "Audi", "8L"),
+        ("500x 2015", "Fiat", "I"),
+        ("230E", "Mercedes-Benz", "W124"),
+        ("3 series 2008", "BMW", "E90"),
+        ("1 Series 2015", "BMW", "F20"),
+        ("2008 2014", "Peugeot", "I"),
+        ("acura mdx 2003", "Acura", "I"),
+    ] {
+        let g = first(query);
+        assert_eq!((g.brand, g.generation), (brand, generation), "{query}");
+    }
 }
 
 #[test]

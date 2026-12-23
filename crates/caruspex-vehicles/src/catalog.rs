@@ -796,6 +796,15 @@ pub fn search(query: &str, limit: usize) -> Vec<&'static VehicleGeneration> {
         .max_by_key(|p| p.len())
         .map_or("", String::as_str);
 
+    // Several words that are one name: "3 Series" is the BMW, not a car named
+    // Series of the third generation.
+    let name_words: Vec<&str> = tokens
+        .iter()
+        .filter(|w| w.year == 0)
+        .map(|w| w.word)
+        .collect();
+    let whole = (name_words.len() > 1).then(|| name_words.concat());
+
     let mut year_query = false;
     let mut query_year = 0;
     struct Hit {
@@ -813,6 +822,11 @@ pub fn search(query: &str, limit: usize) -> Vec<&'static VehicleGeneration> {
             let s = score_word(&k, w.word);
             if s > 0 {
                 score += s;
+                // "1J" is the code of the Golf IV: the word as a whole beats
+                // its parts "1" and "J" in the name of another car.
+                if s > 2 && w.parts.len() > 1 {
+                    score += 6 * w.parts.len() as i32;
+                }
                 matched.push(w.word);
                 continue;
             }
@@ -864,6 +878,13 @@ pub fn search(query: &str, limit: usize) -> Vec<&'static VehicleGeneration> {
         {
             score += 4;
         }
+        if !covered
+            && whole
+                .as_deref()
+                .is_some_and(|n| has_word(k.alias, n) || has_word(k.model, n))
+        {
+            score += 8;
+        }
         hits.push(Hit { index: i, score });
     }
 
@@ -872,16 +893,16 @@ pub fn search(query: &str, limit: usize) -> Vec<&'static VehicleGeneration> {
             return b.score.cmp(&a.score);
         }
         if year_query {
+            let (ea, eb) = (t[a.index].sold_elsewhere, t[b.index].sold_elsewhere);
+            if ea != eb {
+                return ea.cmp(&eb);
+            }
             // Among equal hits the generation that had just started that year
             // is more likely than one at the end of its life.
             let ca = covers(&t[a.index], query_year);
             let cb = covers(&t[b.index], query_year);
             if ca != cb {
                 return cb.cmp(&ca);
-            }
-            let (ea, eb) = (t[a.index].sold_elsewhere, t[b.index].sold_elsewhere);
-            if ea != eb {
-                return ea.cmp(&eb);
             }
             return t[b.index].year_from.cmp(&t[a.index].year_from);
         }
