@@ -770,7 +770,8 @@ mod tests {
                     g.year_from + 1
                 };
                 g.brand == e.brand
-                    && exception(g.brand, g.model, year).is_some_and(|x| std::ptr::eq(x, e))
+                    && exception(g.brand, g.model, year)
+                        .is_some_and(|x| (x.model, x.from, x.to) == (e.model, e.from, e.to))
             });
             assert!(used, "Subaru {} {} to {}", e.model, e.from, e.to);
         }

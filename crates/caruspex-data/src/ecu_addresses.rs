@@ -499,7 +499,18 @@ mod tests {
         for family in ecu_families() {
             if !matches!(
                 family.as_str(),
-                "BMW" | "VAG" | "SUBARU" | "TOYOTA" | "FORD" | "HYUNDAI" | "MAZDA" | "JLR"
+                "BMW"
+                    | "VAG"
+                    | "SUBARU"
+                    | "TOYOTA"
+                    | "FORD"
+                    | "HYUNDAI"
+                    | "MAZDA"
+                    | "JLR"
+                    | "GM"
+                    | "MERCEDES"
+                    | "MG"
+                    | "PORSCHE"
             ) {
                 assert_eq!(
                     ecu_names(&family).len(),
@@ -1056,8 +1067,11 @@ mod tests {
 
         let gm = gm_single_wire_ecus();
         assert_eq!(gm.len(), 16);
-        assert_eq!((gm[0].request, gm[0].response), (0x241, 0x641));
-        assert!(gm[0].name.contains("BCM"));
+        // The known units come first, in the order of their kinds.
+        assert_eq!((gm[0].request, gm[0].response), (0x243, 0x643));
+        assert!(gm[0].name.contains("EBCM"));
+        assert_eq!((gm[1].request, gm[1].response), (0x241, 0x641));
+        assert!(gm[1].name.contains("BCM"));
         assert!(gm.iter().all(|d| d.response == d.request + 0x400));
         assert!(gm.iter().any(|d| d.name == "Control unit 0x24F"));
     }

@@ -1219,13 +1219,11 @@ fn the_battery_current_of_toyota_hybrids_has_a_sign() {
         ("Toyota", "Prius", "Toyota-Prius"),
         ("Toyota", "Camry", "Toyota-Camry-Hybrid"),
     ] {
-        let pack = (2016..=2025)
+        // Not every range of years has it, the Prius only from 2017.
+        let current = (2016..=2025)
             .flat_map(|year| obdb_packs_for(brand, model, year))
-            .find(|p| p.repo == repo)
-            .unwrap_or_else(|| panic!("{repo}"));
-        let pids = obdb_pack_pids(&pack.id);
-        let current = pids
-            .iter()
+            .filter(|p| p.repo == repo)
+            .flat_map(|p| obdb_pack_pids(&p.id))
             .find(|p| p.header == "747" && p.request == "221F9A" && p.unit == "A")
             .unwrap_or_else(|| panic!("{repo}"));
         let equation = TorqueEquation::new(&current.equation);
