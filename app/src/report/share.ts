@@ -3,6 +3,7 @@
 // account, no server: everything is in the code itself.
 import type { GarageCar } from "../api";
 import { localeDate, t } from "../i18n";
+import { allFaults } from "../state/allFaults";
 import { session } from "../state/session";
 
 const US = "caruspex::Usability";
@@ -43,7 +44,7 @@ export function sessionFacts(): ShareFacts {
   return {
     car: s.identity?.title ?? "",
     vin: s.vin,
-    codes: s.haveFaults ? s.faults.map((f) => f.code) : null,
+    codes: s.haveFaults ? allFaults(s).map((f) => f.code) : null,
     score: s.score,
     date: new Date(),
   };

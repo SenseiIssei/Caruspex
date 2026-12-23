@@ -8,6 +8,8 @@ updates work and how to remove it. It follows the user information that the EU C
 
 - **Name**: Caruspex, the app `caruspex` and the command-line tool `caruspex_cli`, for Windows, Linux and macOS.
   The version is in the name of every download and in the change list of each release.
+- **On the phone**: the Android app is a file (APK) on the releases page. The app for iPhone and iPad is in test
+  through TestFlight.
 - **Published by**: the Caruspex project on [GitHub](https://github.com/SenseiIssei/Caruspex), as free software
   under the MIT licence. Questions and bugs go to the [issues](https://github.com/SenseiIssei/Caruspex/issues).
 - **Purpose**: reading and explaining the diagnostic data of cars, motorcycles and trucks through an adapter you
@@ -61,6 +63,7 @@ checksum to compare with the line in `SHA256SUMS`.
    delete the AppImage or run `sudo apt remove caruspex`.
 2. Delete your data: the button **Open storage location** in the settings shows the folders with the settings,
    the garage and the crash reports. Delete them. Recordings and reports you saved yourself are where you saved them.
+3. On the phone, delete the app. This deletes its data too. A backup of the phone may still contain a copy.
 
 ## For developers and companies {#integrators}
 

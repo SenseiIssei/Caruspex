@@ -8,6 +8,8 @@ Cyber Resilience Act vraagt (bijlage II), voor zover die geldt voor een vrij, ni
 
 - **Naam**: Caruspex, de app `caruspex` en het opdrachtregelprogramma `caruspex_cli`, voor Windows, Linux en macOS.
   De versie staat in de naam van elke download en in de wijzigingslijst van elke release.
+- **Op de telefoon**: de Android-app is een bestand (APK) op de releasepagina. De app voor iPhone en iPad wordt getest
+  via TestFlight.
 - **Uitgegeven door**: het Caruspex-project op [GitHub](https://github.com/SenseiIssei/Caruspex), als vrije software
   onder de MIT-licentie. Vragen en fouten horen in de [issues](https://github.com/SenseiIssei/Caruspex/issues).
 - **Doel**: diagnosegegevens van auto's, motoren en vrachtwagens lezen en uitleggen via je eigen adapter, op je eigen
@@ -65,6 +67,8 @@ de controlesom om te vergelijken met de regel in `SHA256SUMS`.
 2. Verwijder je gegevens: de knop **Opslaglocatie openen** in de instellingen toont de mappen met de instellingen,
    de garage en de crashrapporten. Verwijder ze. Opnames en rapporten die je zelf hebt opgeslagen, staan waar je ze
    hebt opgeslagen.
+3. Verwijder op de telefoon de app. Daarmee zijn ook de gegevens weg. Een reservekopie van de telefoon kan nog een
+   kopie bevatten.
 
 ## Voor ontwikkelaars en bedrijven {#integrators}
 

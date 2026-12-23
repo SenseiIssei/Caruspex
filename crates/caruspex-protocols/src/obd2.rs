@@ -556,6 +556,11 @@ pub fn batchable_pid(pid: i32) -> bool {
     if pid == 0x68 {
         return false;
     }
+    // No car's answer to the battery values after 0xB2 is known yet, only
+    // their length on paper. Asked alone, a different length does no harm.
+    if pid > 0xB2 {
+        return false;
+    }
     find_pid(pid).is_some_and(|spec| spec.bytes >= 1)
 }
 

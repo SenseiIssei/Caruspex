@@ -14,11 +14,11 @@ updates:
       actions:
         patterns: ["*"]
 
-  # The Python packages of the release job (tools/requirements-release.txt,
-  # exact versions with hashes); the checks themselves need only the
-  # standard library.
+  # The Python packages of the release job (tools/requirements-release.txt)
+  # and of the website (docs/site/requirements.txt), exact versions with
+  # hashes; the checks themselves need only the standard library.
   - package-ecosystem: pip
-    directory: /tools
+    directories: [/tools, /docs/site]
     schedule:
       interval: monthly
     commit-message:

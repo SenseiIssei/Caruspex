@@ -50,6 +50,10 @@ Caruspex가 찾은 것을 보여 주고, 한 번 누르면 연결됩니다. 읽�
 **기여하기:** 코드, 번역, 테스트 보고서를 환영합니다. [CONTRIBUTING.md](CONTRIBUTING.md)(영어)를 참고하세요.
 <!-- /contrib -->
 
+<!-- ask -->
+**질문이나 문제가 있나요?** [dev@senseiissei.dev](mailto:dev@senseiissei.dev)로 메일을 보내거나 [GitHub](https://github.com/SenseiIssei/Caruspex/issues/new/choose)에 글을 남겨 주세요. 둘 다 괜찮아요. GitHub의 글은 누구나 읽을 수 있어요. 공유하고 싶지 않다면 차대번호나 다른 개인 정보는 적지 마세요.
+<!-- /ask -->
+
 이름은 *haruspex*에서 왔습니다. 동물의 내장을 보고 징조를 읽던 고대 로마의 점술가입니다. Caruspex는 자동차의 내장을 읽습니다.
 
 앱은 18개 언어를 지원합니다. 화면과 모든 고장 코드 문구가 똑같이 번역되어 있습니다. 영어, 독일어, 스페인어,

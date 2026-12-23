@@ -1,0 +1,11 @@
+{
+ "c-lifetime-check-1": "Il contatore da nuova corrisponde al chilometraggio",
+ "c-lifetime-check-2": "Distanza da quando l'auto era nuova: %1 km",
+ "c-lifetime-check-3": "La centralina motore ha contato meno chilometri",
+ "c-lifetime-check-4": "La centralina motore ha contato più chilometri",
+ "c-lifetime-check-5": "Da quando l'auto era nuova la centralina motore ha contato %1 km, il chilometraggio indica %2 km. È un indizio di contachilometri alterato o di centralina usata, ma non una prova: il valore contato non è confermato.",
+ "c-lifetime-check-6": "Da quando l'auto era nuova la centralina motore ha contato %1 km, il chilometraggio indica %2 km. Di solito la centralina è stata sostituita o il suo contatore azzerato durante una riparazione. Il valore contato non è confermato.",
+ "c-lifetime-check-7": "La centralina motore ha contato %1 km, il chilometraggio indica %2 km. Il contatore è separato dal contachilometri. Questo depone a favore del chilometraggio, ma non lo dimostra.",
+ "c-lifetime-check-8": "Questo è quanto ha contato la centralina motore (valore non confermato). Confrontarlo con il cruscotto: se indica chiaramente meno, chiedere perché.",
+ "c-lifetime-check-9": "Perché la centralina motore ha contato più chilometri del contachilometri? Uno dei due è stato sostituito?"
+}

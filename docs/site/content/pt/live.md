@@ -10,6 +10,7 @@ A página **Valores ao vivo** (modo profissional) mostra o que os sensores estã
 - Hodômetro, marcha, temperatura do óleo, consumo de combustível, torque, pressão do turbo, temperaturas do escapamento, filtro de partículas, AdBlue, NOx e bateria híbrida, até onde o carro informa.
 - Um gráfico contínuo para vários valores ao mesmo tempo. Em janelas longas (até uma hora), o gráfico reduz os pontos antigos, mas mantém cada pico e cada vale.
 - Gravação em CSV.
+- A lista de valores que este carro oferece, em CSV com **Salvar lista de valores** ou com `caruspex_cli pids`.
 - Valor mínimo, médio e máximo de cada leitura, e **os seus próprios limites de aviso**: quando um valor fica acima ou abaixo do seu limite, aparece uma mensagem em todas as páginas, com um som se quiser.
 - **Novos códigos de falha na hora**: enquanto os valores são lidos, o Caruspex pergunta por falhas pendentes a cada 30 segundos. Se surgir um código novo, aparece uma mensagem com som em todas as páginas, muitas vezes antes de a luz do motor acender. Vem desativado; ativa-se em **Modo direção** ou nas configurações, em **Valores ao vivo**.
 

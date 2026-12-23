@@ -8,6 +8,8 @@ cyberodporności (Cyber Resilience Act, załącznik II), w zakresie, w jakim dot
 
 - **Nazwa**: Caruspex, aplikacja `caruspex` i narzędzie wiersza poleceń `caruspex_cli`, dla Windows, Linuksa i
   macOS. Wersja jest w nazwie każdego pobrania i na liście zmian każdego wydania.
+- **Na telefonie**: aplikacja na Androida to plik (APK) na stronie wydań. Aplikacja na iPhone'a i iPada jest testowana
+  przez TestFlight.
 - **Wydawca**: projekt Caruspex na [GitHubie](https://github.com/SenseiIssei/Caruspex), jako wolne oprogramowanie na
   licencji MIT. Pytania i błędy trafiają do [issues](https://github.com/SenseiIssei/Caruspex/issues).
 - **Przeznaczenie**: odczyt i objaśnianie danych diagnostycznych samochodów, motocykli i ciężarówek przez własny
@@ -64,6 +66,7 @@ porównania z wierszem w `SHA256SUMS`.
    Linuksie usuń AppImage albo użyj `sudo apt remove caruspex`.
 2. Usuń dane: przycisk **Otwórz miejsce przechowywania** w ustawieniach pokazuje foldery z ustawieniami, garażem i
    raportami awarii. Usuń je. Nagrania i raporty zapisane samodzielnie są tam, gdzie je zapisano.
+3. Na telefonie usuń aplikację. Razem z nią znikają jej dane. Kopia zapasowa telefonu może jeszcze je zawierać.
 
 ## Dla programistów i firm {#integrators}
 
