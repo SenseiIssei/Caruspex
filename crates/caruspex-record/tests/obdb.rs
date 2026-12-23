@@ -1046,6 +1046,53 @@ fn byd_atto_3_and_seal_u_get_their_battery_values() {
 // Volkswagen group diesels: soot mass, regeneration and oil level come from
 // each model's own OBDb set, read here from answers recorded on those cars.
 #[test]
+fn the_speed_at_the_steering_of_the_atto_3_is_not_ten_times_too_high() {
+    let pack = &obdb_packs_for("BYD", "Atto 3", 2023)[0];
+    let pids = obdb_pack_pids(&pack.id);
+    let speed = |request: &str, answer: &[u8]| {
+        let pid = pids.iter().find(|p| p.request == request).unwrap();
+        TorqueEquation::new(&pid.equation).evaluate(answer).unwrap()
+    };
+    // Recorded by OBDb on a car of 2023, next to the speed of the unit at 782.
+    for (steering, other) in [
+        ([0x03, 0xB4], [0x03, 0xB6]),
+        ([0x02, 0x4C], [0x02, 0x4B]),
+        ([0x00, 0x42], [0x00, 0x46]),
+    ] {
+        let (a, b) = (speed("22FD07", &steering), speed("22FD00", &other));
+        assert!((a - b).abs() < 0.5, "{a} and {b}");
+    }
+    // The battery has ten groups of cells, the car refuses 11 to 13.
+    assert!(pids.iter().any(|p| p.request == "2201BB"));
+    assert!(
+        !pids
+            .iter()
+            .any(|p| ("2201BC"..="2201D3").contains(&p.request.as_str()))
+    );
+}
+
+#[test]
+fn the_battery_current_of_the_bz4x_goes_below_zero() {
+    let pack = &obdb_packs_for("Toyota", "bZ4X", 2024)[0];
+    let pids = obdb_pack_pids(&pack.id);
+    let current = pids
+        .iter()
+        .find(|p| p.header == "747" && p.request == "221F9A" && p.unit == "A")
+        .unwrap();
+    let equation = TorqueEquation::new(&current.equation);
+    // Recorded by OBDb on cars of 2023 and 2024.
+    for (high, low, amps) in [
+        (0x06, 0x3A, 159.4),
+        (0x00, 0x07, 0.7),
+        (0xFF, 0xFF, -0.1),
+        (0xFF, 0x3B, -19.7),
+    ] {
+        let answer = [0x06, 0x00, 0x58, 0x14, high, low, 0, 0, 0, 0];
+        assert!(approx(equation.evaluate(&answer).unwrap(), amps), "{amps}");
+    }
+}
+
+#[test]
 fn vag_diesel_particulate_filter_and_oil_level_values() {
     let _lang = german();
     assert!(
