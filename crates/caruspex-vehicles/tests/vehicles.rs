@@ -875,6 +875,38 @@ fn every_catalog_brand_can_be_recognised_from_the_vin() {
     }
 }
 
+// Factories outside Europe, Japan and the USA; many build for several makers.
+#[test]
+fn maker_codes_from_the_rest_of_the_world() {
+    let _g = lock();
+    for (wmi, brands) in [
+        ("PM2", "Perodua"),
+        ("JHD", "Hino"),
+        ("5PV", "Hino"),
+        ("JD1", "Daihatsu"),
+        ("MHK", "Daihatsu|Toyota"),
+        ("MHF", "Toyota"),
+        ("LVG", "Toyota"),
+        ("KN2", "Asia Motors"),
+        ("KPB", "SsangYong"),
+        ("KMJ", "Hyundai"),
+        ("KLY", "Daewoo|Chevrolet"),
+        ("XWB", "Daewoo|Ravon|Chevrolet"),
+        ("Y6D", "ZAZ|Daewoo|Chevrolet|Lada|Opel|Chery|Kia"),
+        ("LVA", "Foton"),
+        ("LMG", "GAC|Dodge"),
+        ("LS4", "Changan"),
+        ("LXW", "Ford"),
+        ("99L", "BYD"),
+    ] {
+        let v = decode_vin(wmi, 2026);
+        assert_eq!(v.brand_candidates.join("|"), brands, "{wmi}");
+        // One brand is named, several are only offered.
+        assert_eq!(v.brand.is_empty(), brands.contains('|'), "{wmi}");
+        assert_eq!(wmi_table().iter().filter(|e| e.wmi == wmi).count(), 1);
+    }
+}
+
 // data/obd_sockets.csv: the exact spot for the common generations.
 #[test]
 fn common_generations_know_the_exact_socket_spot() {

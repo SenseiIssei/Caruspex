@@ -381,7 +381,7 @@ static WMI: &[WmiEntry] = &[
     w("KMU", "Genesis Motor (SUV)", "Genesis", STD, NO_CODE, NO_COUNTRY),
     w("KNA", "Kia Corporation", "Kia", STD, NO_CODE, NO_COUNTRY),
     w("KND", "Kia Corporation (SUV)", "Kia", STD, NO_CODE, NO_COUNTRY),
-    w("KLA", "Daewoo Motor", "Daewoo", UNK, NO_CODE, NO_COUNTRY),
+    w("KLA", "Daewoo Motor", "Daewoo", STD, NO_CODE, NO_COUNTRY),
     w("KL1", "GM Daewoo / GM Korea", "Chevrolet|Daewoo", STD, NO_CODE, NO_COUNTRY),
     w("KL4", "GM Korea (Buick)", "Buick", STD, NO_CODE, NO_COUNTRY),
     w("KL7", "GM Korea (Chevrolet)", "Chevrolet", STD, NO_CODE, NO_COUNTRY),
