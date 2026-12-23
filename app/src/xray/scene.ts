@@ -4,6 +4,7 @@
 // should not wait for it). The page owns the data and the texts; this module
 // only draws what layout.ts computed and reports what the mouse points at.
 import * as THREE from "three";
+import { leader, placeAround, silhouette, type Dock, type LabelBox } from "./labels";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
@@ -11,7 +12,17 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { CarZone } from "../api/types";
 import type { BusKind, CarLayout, EcuNode, Layer, Material, Part, Tube, Vec3, Wheel } from "./layout";
 import { BUSES, LAYERS, faceLine, lampOutlines } from "./layout";
+import { bodyDetails } from "./body/details";
+import { bodyInput } from "./body/input";
+import { bodyMaterials } from "./body/look";
+import type { PackedBody } from "./body/panels";
+import { requestBody } from "./body/request";
+import type { Aside } from "./aside";
 import { disposeTree } from "./dispose";
+import type { PackedPart } from "./parts";
+import { partsInput, wheelKey } from "./parts/input";
+import { requestDetails } from "./parts/request";
+import { finishTable, partMaterial, type FinishTable } from "./parts/look";
 import { contactAxles, fitShell, looksLikeGlass, looksLikeWheel, orientation, type Bounds, type ShellFit } from "./shell";
 
 export interface XrayPalette {
@@ -25,6 +36,33 @@ export interface XrayPalette {
   text: string;
   muted: string;
   bus: Record<BusKind, string>;
+}
+
+const SVG = "http://www.w3.org/2000/svg";
+
+interface LabelEntry {
+  el: HTMLDivElement;
+  line: SVGPathElement;
+  data: XrayLabel;
+  // Its size, measured once per text.
+  w?: number;
+  h?: number;
+  dock?: Dock;
+  at?: { x: number; y: number };
+}
+
+// Only the panes along the edges count, not what floats in the middle.
+function freeRoom(container: HTMLElement): { top: number; bottom: number } {
+  const box = container.getBoundingClientRect();
+  let top = 14;
+  let bottom = 14;
+  for (const el of container.querySelectorAll<HTMLElement>(":scope > .xray-layers, :scope > .xray-legend, :scope > .xray-tools, :scope > .xray-help")) {
+    const r = el.getBoundingClientRect();
+    if (r.height === 0) continue;
+    if (r.top - box.top < box.height / 2) top = Math.max(top, r.bottom - box.top + 10);
+    else bottom = Math.max(bottom, box.bottom - r.top + 10);
+  }
+  return { top, bottom };
 }
 
 export interface XrayLabel {
@@ -386,7 +424,7 @@ export class XrayScene {
   private packetGroup = new THREE.Group();
   private glass: THREE.ShaderMaterial[] = [];
   private partMeshes = new Map<string, THREE.Mesh>();
-  private partInfo = new Map<string, { zones: CarZone[]; baseOpacity: number; color: THREE.Color }>();
+  private partInfo = new Map<string, { zones: CarZone[]; baseOpacity: number; color: THREE.Color; glow: number }>();
   private ecuMeshes = new Map<string, THREE.Mesh>();
   private ecuNodes = new Map<string, EcuNode>();
   private routes = new Map<string, { curve: THREE.CatmullRomCurve3; bus: BusKind }>();
@@ -404,7 +442,12 @@ export class XrayScene {
   private flashes = new Map<string, number>();
   // The labels with their measured size (measured once per text, so placing
   // them every frame does not make the page lay itself out again).
-  private labels = new Map<string, { el: HTMLDivElement; data: XrayLabel; w?: number; h?: number }>();
+  private labels = new Map<string, LabelEntry>();
+  private lines!: SVGSVGElement;
+  // A label is still on its way to its place.
+  private settling = false;
+  // What the buttons and the legend over the view leave free, in pixels.
+  private room: { top: number; bottom: number } | null = null;
   private highlight: Highlight = { zones: [], focusZone: null, focusEcu: null, selectedEcu: null };
   private visible: Record<Layer, boolean> = { body: true, drivetrain: true, cooling: true, energy: true, electrics: true, network: true };
   private layout: CarLayout | null = null;
@@ -423,9 +466,24 @@ export class XrayScene {
   private resize: ResizeObserver;
   private disposed = false;
   private home = { position: new THREE.Vector3(), target: new THREE.Vector3() };
-  private shell: { outer: THREE.Group; inner: THREE.Object3D; turned: boolean; fit: ShellFit | null } | null = null;
+  private shell: { outer: THREE.Group; inner: THREE.Object3D; turned: boolean; fit: ShellFit | null; dressed?: XrayPalette } | null = null;
   // The bodywork of a motorcycle in glass (not picked, not highlighted).
   private shells: THREE.Mesh[] = [];
+  // The body mesh of the current car, and the one being computed.
+  private skin: { key: string; mesh: THREE.BufferGeometry; edges: THREE.BufferGeometry; creases: THREE.BufferGeometry } | null = null;
+  private bodyKey = "";
+  private bodyRequest: Aside<PackedBody> | null = null;
+  private bodyReady: Promise<void> = Promise.resolve();
+  // The table of surfaces of the detailed parts, one per theme.
+  private finishes: FinishTable | null = null;
+  // The detailed parts of the car by their key (parts/index.ts), kept over a
+  // change of the theme, and the ones on their way.
+  private details: { key: string; geometry: Map<string, THREE.BufferGeometry> } | null = null;
+  private detailsRequest: Aside<PackedPart[]> | null = null;
+  private detailsKey = "";
+  private detailsReady: Promise<void> = Promise.resolve();
+  // How finely round things are cut: less on a phone.
+  private quality = typeof matchMedia !== "undefined" && matchMedia("(pointer: coarse) and (max-width: 900px)").matches ? 0.55 : 1;
   // The exploded view: every part of the drivetrain with its place and the
   // way it moves out; the share it has moved and where it is heading.
   private explodeMeshes: { mesh: THREE.Object3D; home: THREE.Vector3; offset: THREE.Vector3 }[] = [];
@@ -466,10 +524,24 @@ export class XrayScene {
     const canvas = this.renderer.domElement;
     canvas.className = "xray-canvas";
     container.appendChild(canvas);
+    // The driver restarted: the body's arrays are gone, it is built again.
+    canvas.addEventListener("webglcontextrestored", this.onRestored);
 
     this.overlay = document.createElement("div");
     this.overlay.className = "xray-labels";
     container.appendChild(this.overlay);
+    this.lines = document.createElementNS(SVG, "svg");
+    this.lines.setAttribute("class", "xray-lines");
+    this.lines.setAttribute("aria-hidden", "true");
+    // The dot at the end of a line, in the colour of the line.
+    const marker = document.createElementNS(SVG, "marker");
+    marker.id = "xray-dot";
+    for (const [k, q] of Object.entries({ viewBox: "0 0 6 6", refX: "3", refY: "3", markerWidth: "5", markerHeight: "5" })) marker.setAttribute(k, q);
+    const dot = document.createElementNS(SVG, "circle");
+    for (const [k, q] of Object.entries({ cx: "3", cy: "3", r: "2.6", fill: "context-stroke" })) dot.setAttribute(k, q);
+    marker.appendChild(dot);
+    this.lines.appendChild(marker);
+    this.overlay.appendChild(this.lines);
 
     this.camera = new THREE.PerspectiveCamera(34, 1, 0.05, 80);
     this.controls = new OrbitControls(this.camera, canvas);
@@ -551,15 +623,21 @@ export class XrayScene {
     this.partInfo.clear();
     this.glass = [];
     this.shells = [];
+    this.finishes = null;
     this.explodeMeshes = [];
 
     // A motorcycle has no closed body: its bodywork comes as glass parts.
-    if (layout.vehicle === "car") this.buildHull(layout);
-    this.buildWheels(layout);
+    if (!panelled(layout)) {
+      this.bodyRequest?.cancel();
+      this.bodyRequest = null;
+    }
+    if (layout.vehicle === "car") {
+      if (panelled(layout)) this.requestSkin(layout);
+      else this.buildHull(layout);
+    }
     this.wheelGroup.visible = true;
     this.buildFloor(layout);
-    for (const part of layout.parts) this.addPart(part);
-    for (const tube of layout.tubes) this.addTube(tube);
+    this.requestParts(layout);
     this.setNetwork(layout);
     if (this.shell) {
       this.shell.outer.parent?.remove(this.shell.outer);
@@ -575,15 +653,13 @@ export class XrayScene {
     const H = layout.hull.height;
     this.controls.minDistance = Math.max(0.8, L * 0.2);
     this.controls.maxDistance = L * 3.2;
-    // Three quarters from the front left, far enough for the whole car, also
-    // when the stage is narrow (the near front corner comes out large).
-    const vfov = THREE.MathUtils.degToRad(this.camera.fov);
-    const hfov = 2 * Math.atan(Math.tan(vfov / 2) * Math.max(0.5, this.camera.aspect));
-    this.home.target.set(0, H * 0.38, 0);
-    const homeDir = new THREE.Vector3(0.62, 0.55, 0.62).normalize();
-    // A truck or bus is far from a car's proportions (a tall short tractor,
-    // a long thin bus): fit its box into the view instead.
-    const distance = layout.heavy ? this.fitDistance(homeDir, this.home.target, 1.1) : ((L * 0.5) / Math.tan(Math.min(vfov, hfov) / 2)) * 1.12;
+    // Three quarters from the front left and a little from above, the whole
+    // car in the view with some room for the labels round it.
+    this.home.target.set(0, H * 0.42, 0);
+    const homeDir = new THREE.Vector3(0.66, 0.34, 0.66).normalize();
+    const distance = this.fitDistance(homeDir, this.home.target, layout.heavy ? 1.1 : this.camera.aspect < 0.8 ? 1 : 1.16);
+    // On a phone held upright the whole car needs more distance.
+    this.controls.maxDistance = Math.max(this.controls.maxDistance, distance * 1.3);
     this.home.position.copy(homeDir.multiplyScalar(distance).add(this.home.target));
     if (!keepView) {
       this.camera.position.copy(this.home.position);
@@ -591,6 +667,123 @@ export class XrayScene {
       this.controls.update();
     }
     this.invalidate();
+  }
+
+  // The wheels, parts and tubes: their forms are computed beside the page
+  // like the body, and kept with it.
+  private requestParts(layout: CarLayout): void {
+    const input = partsInput(layout);
+    const key = JSON.stringify(input);
+    if (this.details?.key === key) {
+      this.showParts(layout);
+      return;
+    }
+    if (this.detailsRequest && this.detailsKey === key) return;
+    this.detailsRequest?.cancel();
+    this.dropDetails();
+    this.detailsKey = key;
+    const request = requestDetails(input, this.quality);
+    this.detailsRequest = request;
+    this.detailsReady = request.result.then((parts) => {
+      if (this.disposed || this.detailsRequest !== request) return;
+      this.detailsRequest = null;
+      this.details = { key, geometry: new Map(parts.map((p) => [p.key, partGeometry(p)])) };
+      this.showParts(this.layout!);
+      this.applyHighlight();
+      this.applyLayers();
+      this.applyExplode();
+      this.applyClipping();
+    });
+  }
+
+  private showParts(layout: CarLayout): void {
+    this.buildWheels(layout);
+    for (const part of layout.parts) this.addPart(part);
+    for (const tube of layout.tubes) this.addTube(tube);
+    this.invalidate();
+  }
+
+  private dropDetails(): void {
+    for (const g of this.details?.geometry.values() ?? []) g.dispose();
+    this.details = null;
+  }
+
+  // The body out of its panels: computed beside the page, it appears when it
+  // is ready. The mesh of the last car is kept, so a change of the theme
+  // does not compute it again.
+  private requestSkin(layout: CarLayout): void {
+    const input = bodyInput(layout);
+    const key = JSON.stringify(input);
+    if (this.skin?.key === key) {
+      this.showSkin(this.skin);
+      return;
+    }
+    // Asked for already (the page draws a new car twice, for the theme and
+    // for itself): it is on its way.
+    if (this.bodyRequest && this.bodyKey === key) return;
+    this.bodyRequest?.cancel();
+    this.dropSkin();
+    this.bodyKey = key;
+    const request = requestBody(input, this.quality < 1 ? 0.022 : 0.0135);
+    this.bodyRequest = request;
+    this.bodyReady = request.result.then((body) => {
+      if (this.disposed || this.bodyRequest !== request) return;
+      this.bodyRequest = null;
+      this.skin = { key, ...skinGeometry(body) };
+      if (this.shell) return;
+      this.showSkin(this.skin);
+      this.applyHighlight();
+      this.applyClipping();
+    });
+  }
+
+  private showSkin(skin: { mesh: THREE.BufferGeometry; edges: THREE.BufferGeometry; creases: THREE.BufferGeometry }): void {
+    const pal = this.palette;
+    const { depth, color } = bodyMaterials(pal);
+    this.glass.push(color);
+    const ink = pal.light ? new THREE.Color("#2b3d63") : new THREE.Color(pal.sky).lerp(new THREE.Color("#ffffff"), 0.4);
+    const line = (opacity: number) => new THREE.LineBasicMaterial({ color: ink, transparent: true, opacity, depthWrite: false, toneMapped: false });
+    const joints = line(pal.light ? 0.62 : 0.6);
+    const pressed = line(pal.light ? 0.3 : 0.28);
+    const body = this.layerGroups.get("body")!;
+    const details = bodyDetails(this.layout!, this.quality);
+    const solid = this.detailMaterial("metal");
+    solid.transparent = false;
+    const headLight = new THREE.MeshBasicMaterial({ color: pal.light ? "#ffffff" : "#eaf2ff", toneMapped: false });
+    const tailLight = new THREE.MeshBasicMaterial({ color: pal.light ? "#e02a26" : "#ff4a42", toneMapped: false });
+    // The left half and its mirror image.
+    for (const side of [1, -1]) {
+      const add = (o: THREE.Object3D, name: string, order: number) => {
+        o.scale.z = side;
+        o.name = name;
+        o.renderOrder = order;
+        // The geometry belongs to the scene, not to this drawing of it.
+        o.userData.keepGeometry = name !== "lamps";
+        body.add(o);
+      };
+      add(new THREE.Mesh(skin.mesh, depth), "hull", 10);
+      add(new THREE.Mesh(skin.mesh, color), "hull", 11);
+      add(new THREE.LineSegments(skin.edges, joints), "outline", 12);
+      add(new THREE.LineSegments(skin.creases, pressed), "outline", 12);
+      add(new THREE.Mesh(details.clear, depth), "lamps", 10);
+      add(new THREE.Mesh(details.clear, color), "lamps", 11);
+      add(new THREE.Mesh(details.solid, solid), "lamps", 0);
+      add(new THREE.Mesh(details.head, headLight), "lamps", 0);
+      add(new THREE.Mesh(details.tail, tailLight), "lamps", 0);
+    }
+    this.invalidate();
+  }
+
+  private dropSkin(): void {
+    this.skin?.mesh.dispose();
+    this.skin?.edges.dispose();
+    this.skin?.creases.dispose();
+    this.skin = null;
+  }
+
+  // For the pictures of tools/xray_bench.py: body and parts have arrived.
+  whenReady(): Promise<void> {
+    return Promise.all([this.bodyReady, this.detailsReady]).then(() => undefined);
   }
 
   private buildHull(layout: CarLayout): void {
@@ -769,6 +962,20 @@ export class XrayScene {
 
   private carWheel(w: Wheel, tyreMat: THREE.Material, rimMat: THREE.Material, discMat: THREE.MeshStandardMaterial, caliperMat: THREE.MeshStandardMaterial): THREE.Group {
     const g = new THREE.Group();
+    const detail = (piece: string) => this.details?.geometry.get(`wheel:${wheelKey(w)}:${piece}`);
+    if (detail("wheel")) {
+      const mirror = w.center[2] < 0 ? -1 : 1;
+      for (const key of ["wheel", "brake", "corner"]) {
+        const geo = detail(key);
+        if (!geo) continue;
+        const mesh = new THREE.Mesh(geo, this.detailMaterial(key === "wheel" ? "tyre" : "metal"));
+        mesh.scale.z = mirror;
+        mesh.userData.glow = key === "brake";
+        mesh.userData.keepGeometry = true;
+        g.add(mesh);
+      }
+      return g;
+    }
     const R = w.radius;
     // A truck's 22.5-inch rim is small for its tyre.
     const heavy = R > 0.44;
@@ -885,8 +1092,12 @@ export class XrayScene {
     this.floorGroup.add(ring);
   }
 
-  private materialColor(m: Material): { color: THREE.Color; metal: number; rough: number; opacity: number } {
-    const p = this.palette;
+  // The colour that tells which group a part belongs to.
+  static colour(palette: XrayPalette, m: Material): THREE.Color {
+    return XrayScene.materialLook(palette, m).color;
+  }
+
+  private static materialLook(p: XrayPalette, m: Material): { color: THREE.Color; metal: number; rough: number; opacity: number } {
     const c = (hex: string) => new THREE.Color(hex);
     switch (m) {
       case "engine": return { color: c(p.light ? "#5b6476" : "#7d8799"), metal: 0.65, rough: 0.42, opacity: 1 };
@@ -911,7 +1122,7 @@ export class XrayScene {
   }
 
   private makeMaterial(m: Material): THREE.MeshStandardMaterial {
-    const s = this.materialColor(m);
+    const s = XrayScene.materialLook(this.palette, m);
     const lamp = m === "lamp" || m === "rearlamp";
     return new THREE.MeshStandardMaterial({
       color: s.color,
@@ -986,6 +1197,30 @@ export class XrayScene {
     return geo;
   }
 
+  // A detailed part in the colour of its group.
+  private detailMaterial(m: Material): THREE.MeshStandardMaterial {
+    this.finishes ??= finishTable(this.palette.light);
+    const color = XrayScene.colour(this.palette, m);
+    const mat = partMaterial(color, this.finishes);
+    mat.emissive.copy(color);
+    mat.emissiveIntensity = 0.02;
+    mat.transparent = true;
+    return mat;
+  }
+
+  // The mouse finds a detailed part by the plain body it stands for: a
+  // handful of triangles instead of thousands, and no gaps to miss it in.
+  private pickAs(mesh: THREE.Mesh, plain: THREE.BufferGeometry): void {
+    const proxy = new THREE.Mesh(plain);
+    proxy.matrixAutoUpdate = false;
+    mesh.raycast = (raycaster, hits) => {
+      proxy.matrixWorld = mesh.matrixWorld;
+      const own: THREE.Intersection[] = [];
+      proxy.raycast(raycaster, own);
+      for (const h of own) hits.push({ ...h, object: mesh });
+    };
+  }
+
   private addPart(part: Part): void {
     const geo = this.partGeometry(part);
     if (part.material === "shell" || part.material === "screen") {
@@ -1000,14 +1235,17 @@ export class XrayScene {
       this.shells.push(mesh);
       return;
     }
-    const mat = this.makeMaterial(part.material);
-    const mesh = new THREE.Mesh(geo, mat);
+    const detail = this.details?.geometry.get(`part:${part.id}`);
+    const mat = detail ? this.detailMaterial(part.material) : this.makeMaterial(part.material);
+    const mesh = new THREE.Mesh(detail ?? geo, mat);
+    mesh.userData.keepGeometry = !!detail;
+    if (detail) this.pickAs(mesh, geo);
     mesh.position.set(...part.center);
     mesh.name = part.id;
     mesh.userData.pick = part.id;
     this.layerGroups.get(part.layer)!.add(mesh);
     this.partMeshes.set(part.id, mesh);
-    this.partInfo.set(part.id, { zones: part.zones, baseOpacity: mat.opacity, color: mat.color.clone() });
+    this.partInfo.set(part.id, { zones: part.zones, baseOpacity: mat.opacity, color: mat.color.clone(), glow: detail ? 0.02 : this.palette.light ? 0.05 : 0.16 });
     if (part.explode) this.explodeMeshes.push({ mesh, home: mesh.position.clone(), offset: v3(part.explode) });
   }
 
@@ -1019,13 +1257,17 @@ export class XrayScene {
       return new THREE.TubeGeometry(curve, Math.max(12, Math.round(curve.getLength() * 50)), tube.radius, 8, false);
     });
     if (!geos.length) return;
-    const mat = this.makeMaterial(tube.material);
-    const mesh = new THREE.Mesh(merged(geos), mat);
+    const detail = this.details?.geometry.get(`tube:${tube.id}`);
+    const mat = detail ? this.detailMaterial(tube.material) : this.makeMaterial(tube.material);
+    const plain = merged(geos);
+    const mesh = new THREE.Mesh(detail ?? plain, mat);
+    mesh.userData.keepGeometry = !!detail;
+    if (detail) this.pickAs(mesh, plain);
     mesh.name = tube.id;
     mesh.userData.pick = tube.id;
     this.layerGroups.get(tube.layer)!.add(mesh);
     this.partMeshes.set(tube.id, mesh);
-    this.partInfo.set(tube.id, { zones: tube.zones, baseOpacity: mat.opacity, color: mat.color.clone() });
+    this.partInfo.set(tube.id, { zones: tube.zones, baseOpacity: mat.opacity, color: mat.color.clone(), glow: detail ? 0.02 : this.palette.light ? 0.05 : 0.16 });
     if (tube.explode) this.explodeMeshes.push({ mesh, home: new THREE.Vector3(), offset: v3(tube.explode) });
   }
 
@@ -1142,7 +1384,8 @@ export class XrayScene {
     const glow = new THREE.Sprite(look.glow);
     glow.scale.setScalar(0.13);
     mesh.add(glow);
-    mesh.renderOrder = 20;
+    // Before the body, which would hide it.
+    mesh.renderOrder = 5;
     this.packetGroup.add(mesh);
     this.packets.push({ curve, length: curve.getLength(), t: 0, mesh, glow, target: ecuKey });
     this.invalidate();
@@ -1180,7 +1423,7 @@ export class XrayScene {
       mat.depthWrite = mat.opacity >= 1;
       if (!affected) {
         mat.emissive.copy(info.color);
-        mat.emissiveIntensity = this.palette.light ? 0.05 : 0.16;
+        mat.emissiveIntensity = info.glow;
       }
     }
     for (const g of this.wheelGroup.children) g.userData.affected = hit.has(CarZone.Wheels);
@@ -1198,10 +1441,12 @@ export class XrayScene {
   }
 
   setLabels(labels: XrayLabel[]): void {
+    this.room = null;
     const keep = new Set(labels.map((l) => l.id));
     for (const [id, entry] of this.labels) {
       if (!keep.has(id)) {
         entry.el.remove();
+        entry.line.remove();
         this.labels.delete(id);
       }
     }
@@ -1211,13 +1456,19 @@ export class XrayScene {
         const el = document.createElement("div");
         el.className = "xray-label";
         this.overlay.appendChild(el);
-        entry = { el, data: l };
+        const line = document.createElementNS(SVG, "path");
+        line.setAttribute("class", "xray-line");
+        line.setAttribute("marker-end", "url(#xray-dot)");
+        this.lines.appendChild(line);
+        entry = { el, line, data: l };
         this.labels.set(l.id, entry);
       }
       entry.data = l;
-      entry.el.dataset.tone = l.tone ?? "";
-      if (l.bus) entry.el.style.setProperty("--tone", `var(--bus-${l.bus})`);
-      else entry.el.style.removeProperty("--tone");
+      for (const el of [entry.el, entry.line]) {
+        el.dataset.tone = l.tone ?? "";
+        if (l.bus) el.style.setProperty("--tone", `var(--bus-${l.bus})`);
+        else el.style.removeProperty("--tone");
+      }
       const title = l.title;
       const value = l.value ?? "";
       if (entry.el.dataset.title !== title || entry.el.dataset.value !== value) {
@@ -1259,6 +1510,12 @@ export class XrayScene {
     const { geometries, textures } = this.renderer.info.memory;
     return { geometries, textures, programs: this.renderer.info.programs?.length ?? 0 };
   }
+
+  private onRestored = () => {
+    this.dropSkin();
+    this.dropDetails();
+    if (this.layout) this.setCar(this.layout, true);
+  };
 
   private onVisibility = () => {
     this.hidden = document.visibilityState === "hidden";
@@ -1400,7 +1657,15 @@ export class XrayScene {
       root.traverse((o) => {
         const mat = (o as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined;
         if (!mat) return;
-        for (const m of Array.isArray(mat) ? mat : [mat]) m.clippingPlanes = this.clip;
+        for (const m of Array.isArray(mat) ? mat : [mat]) {
+          m.clippingPlanes = this.clip;
+          // The detailed parts show their cut faces (parts/look.ts).
+          const side = this.clip.length > 0 ? THREE.DoubleSide : THREE.FrontSide;
+          if (m.userData.part && m.side !== side) {
+            m.side = side;
+            m.needsUpdate = true;
+          }
+        }
       });
     }
     this.invalidate();
@@ -1521,7 +1786,7 @@ export class XrayScene {
       }
     }
     const vfov = THREE.MathUtils.degToRad(this.camera.fov) / 2;
-    const hfov = Math.atan(Math.tan(vfov) * Math.max(0.5, this.camera.aspect));
+    const hfov = Math.atan(Math.tan(vfov) * Math.max(0.3, this.camera.aspect));
     return Math.max(across / Math.tan(hfov), high / Math.tan(vfov)) * margin + depth;
   }
 
@@ -1568,11 +1833,11 @@ export class XrayScene {
         break;
       case "+":
       case "=":
-        this.controls.dollyIn(1.15);
+        this.controls.dollyOut(1.15);
         break;
       case "-":
       case "_":
-        this.controls.dollyOut(1.15);
+        this.controls.dollyIn(1.15);
         break;
       case "0":
       case "Home":
@@ -1767,7 +2032,9 @@ export class XrayScene {
     this.dirty = false;
     const before = performance.now();
     this.renderer.render(this.scene, this.camera);
+    this.settling = false;
     this.placeLabels();
+    if (this.settling) this.invalidate();
     if (this.statsOn) this.countFrame(now, performance.now() - before);
   };
 
@@ -1792,44 +2059,68 @@ export class XrayScene {
   }
 
   private placeLabels(): void {
+    if (this.labels.size === 0) return;
     const w = this.container.clientWidth;
     const h = this.container.clientHeight;
+    if (!this.room) this.room = freeRoom(this.container);
     const v = new THREE.Vector3();
-    const shown: { entry: { el: HTMLDivElement; w?: number; h?: number }; x: number; y: number }[] = [];
+    const px = (p: THREE.Vector3) => [(p.x * 0.5 + 0.5) * w, (-p.y * 0.5 + 0.5) * h] as const;
+    const shown: (LabelBox & { entry: LabelEntry })[] = [];
     // First every write of the visibility, then the reads of the sizes that
     // are not known yet, then the positions: one layout pass at most.
-    for (const [, entry] of this.labels) {
+    for (const [id, entry] of this.labels) {
       v.set(...entry.data.anchor).project(this.camera);
       const visible = v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1;
       const display = visible ? "" : "none";
-      if (entry.el.style.display !== display) entry.el.style.display = display;
-      if (visible) shown.push({ entry, x: (v.x * 0.5 + 0.5) * w, y: (-v.y * 0.5 + 0.5) * h });
+      if (entry.el.style.display !== display) {
+        entry.el.style.display = display;
+        entry.line.style.display = display;
+        entry.at = undefined;
+      }
+      const [ax, ay] = px(v);
+      if (visible) shown.push({ id, entry, ax, ay, w: 0, h: 0, dock: entry.dock });
     }
     for (const s of shown) {
-      if (s.entry.w === undefined) {
-        s.entry.w = s.entry.el.offsetWidth;
-        s.entry.h = s.entry.el.offsetHeight;
+      s.w = s.entry.w ??= s.entry.el.offsetWidth;
+      s.h = s.entry.h ??= s.entry.el.offsetHeight;
+    }
+    // The outline of the car on the screen: points along its roof line and
+    // round its foot.
+    const points: [number, number][] = [];
+    const hull = this.layout?.hull;
+    if (hull) {
+      const add = (x: number, y: number, z: number) => {
+        const [sx, sy] = px(v.set(x, y, z).project(this.camera));
+        points.push([sx, sy]);
+      };
+      const half = hull.width / 2;
+      for (const side of [1, -1]) {
+        for (const [u, y] of hull.profile.top) add(hull.rear + u * hull.length, y * hull.height, side * half * (y * hull.height > hull.belt + 0.05 ? 0.72 : 0.9));
+        for (const x of [hull.rear + 0.1, hull.front - 0.1]) for (const y of [0.1, hull.belt * 0.7]) add(x, y, side * half * 0.92);
       }
     }
-    const placed = shown.map((s) => ({ el: s.entry.el, x: s.x, y: s.y, w: s.entry.w ?? 0, h: s.entry.h ?? 0 }));
-    // Labels that would cover each other move up, the lower one first.
-    placed.sort((a, b) => b.y - a.y);
-    for (let i = 0; i < placed.length; i++) {
-      const a = placed[i]!;
-      for (let pass = 0; pass < 3; pass++) {
-        let moved = false;
-        for (let j = 0; j < i; j++) {
-          const b = placed[j]!;
-          const overlapX = Math.abs(a.x - b.x) < (a.w + b.w) / 2 + 4;
-          const overlapY = a.y > b.y - b.h - 4 && a.y - a.h < b.y + 4;
-          if (overlapX && overlapY) {
-            a.y = b.y - b.h - 6;
-            moved = true;
-          }
-        }
-        if (!moved) break;
-      }
-      a.el.style.transform = `translate(${a.x.toFixed(1)}px, ${a.y.toFixed(1)}px)`;
+    const car = silhouette(points);
+    // The label of the part under the pointer stays at the part, the others
+    // stand beside the car.
+    const beside = shown.filter((s) => s.entry.data.id !== "pointed");
+    const spots = new Map(placeAround(beside, car, { x0: 14, y0: this.room.top, x1: w - 14, y1: h - this.room.bottom }).map((p) => [p.id, p]));
+    for (const s of shown) {
+      const { entry } = s;
+      const spot = spots.get(s.id);
+      const to = spot ?? { x: Math.max(4, Math.min(w - s.w - 4, s.ax - s.w / 2)), y: Math.max(4, s.ay - s.h - 10) };
+      // They glide to a new place while the car turns.
+      const at = entry.at;
+      if (at && spot && !this.reducedMotion && Math.hypot(to.x - at.x, to.y - at.y) > 1) {
+        at.x += (to.x - at.x) * 0.28;
+        at.y += (to.y - at.y) * 0.28;
+        this.settling = true;
+      } else entry.at = { x: to.x, y: to.y };
+      const { x, y } = entry.at!;
+      entry.dock = spot?.dock;
+      const dock = spot?.dock ?? "part";
+      if (entry.el.dataset.dock !== dock) entry.el.dataset.dock = dock;
+      entry.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+      entry.line.setAttribute("d", spot ? leader({ dock: spot.dock, x, y }, s.w, s.h, s.ax, s.ay) : "");
     }
   }
 
@@ -1951,23 +2242,14 @@ export class XrayScene {
     if (!shell.outer.parent) body.add(shell.outer);
     this.wheelGroup.visible = !ownWheels;
     this.invalidate();
-    const front = this.glass.find((m) => m.side === THREE.FrontSide);
     // Already dressed (turned around): the materials stay.
-    if (!front) return;
-    // The hull's two materials go with the hull; the model gets its own.
+    if (shell.dressed === this.palette) return;
+    shell.dressed = this.palette;
+    // The hull's materials went with the hull; the model gets its own.
     this.glass = [];
-    const glassFor = (window: boolean) => {
-      const m = front.clone();
-      m.side = THREE.DoubleSide;
-      m.uniforms.uGraphic!.value = 0;
-      m.uniforms.uWindowAll!.value = window ? 1 : 0;
-      m.uniforms.uOpacity!.value = this.palette.light ? 0.06 : 0.045;
-      this.glass.push(m);
-      return m;
-    };
-    const plain = glassFor(false);
-    const windows = glassFor(true);
-    front.dispose();
+    const plain = this.glassMaterial(false);
+    const windows = this.glassMaterial(true);
+    for (const m of [plain, windows]) m.uniforms.uOpacity!.value = this.palette.light ? 0.06 : 0.045;
     const tyre = new THREE.MeshStandardMaterial({ color: this.palette.light ? 0x2a2d34 : 0x15171c, roughness: 0.85, metalness: 0.05 });
     shell.inner.traverse((o) => {
       const mesh = o as THREE.Mesh;
@@ -1994,6 +2276,7 @@ export class XrayScene {
     cancelAnimationFrame(this.raf);
     this.resize.disconnect();
     const canvas = this.renderer.domElement;
+    canvas.removeEventListener("webglcontextrestored", this.onRestored);
     canvas.removeEventListener("pointermove", this.onPointerMove);
     canvas.removeEventListener("pointerleave", this.onPointerLeave);
     canvas.removeEventListener("pointerdown", this.onPointerDown);
@@ -2005,6 +2288,10 @@ export class XrayScene {
     canvas.removeEventListener("pointerup", this.onSectionUp);
     this.controls.dispose();
     disposeTree(this.scene);
+    this.bodyRequest?.cancel();
+    this.detailsRequest?.cancel();
+    this.dropDetails();
+    this.dropSkin();
     this.packetBall.dispose();
     for (const look of this.packetLooks.values()) {
       look.ball.dispose();
@@ -2016,6 +2303,58 @@ export class XrayScene {
     canvas.remove();
     this.overlay.remove();
   }
+}
+
+// Bodies the panels of body/ can draw; the others keep the smooth hull.
+function panelled(layout: CarLayout): boolean {
+  return !layout.heavy;
+}
+
+// The arrays go to the graphics card and are then let go.
+function skinGeometry(body: PackedBody): { mesh: THREE.BufferGeometry; edges: THREE.BufferGeometry; creases: THREE.BufferGeometry } {
+  const free = function (this: THREE.BufferAttribute | THREE.InterleavedBuffer) {
+    (this as { array: unknown }).array = new Float32Array(0);
+  };
+  const mesh = new THREE.BufferGeometry();
+  const position = new THREE.BufferAttribute(body.position, 3);
+  const look = new THREE.InterleavedBuffer(body.look, 4);
+  mesh.setAttribute("position", position);
+  mesh.setAttribute("normal", new THREE.InterleavedBufferAttribute(look, 3, 0, true));
+  mesh.setAttribute("aFinish", new THREE.InterleavedBufferAttribute(look, 1, 3, false));
+  mesh.setIndex(new THREE.BufferAttribute(body.index, 1));
+  const lines = (points: Float32Array) => {
+    const g = new THREE.BufferGeometry();
+    const at = new THREE.BufferAttribute(points, 3);
+    g.setAttribute("position", at);
+    g.computeBoundingSphere();
+    at.onUpload(free);
+    return g;
+  };
+  mesh.computeBoundingSphere();
+  position.onUpload(free);
+  look.onUpload(free);
+  mesh.index!.onUpload(free);
+  return { mesh, edges: lines(body.edges), creases: lines(body.creases) };
+}
+
+// A part from the worker. Its arrays go once the graphics card has them.
+function partGeometry(p: PackedPart): THREE.BufferGeometry {
+  const g = new THREE.BufferGeometry();
+  const free = function (this: { array: ArrayLike<number> }) {
+    this.array = new (this.array.constructor as new (n: number) => Float32Array)(0);
+  };
+  const position = new THREE.BufferAttribute(p.position, 3);
+  const look = new THREE.InterleavedBuffer(p.look, 4);
+  const index = new THREE.BufferAttribute(p.index, 1);
+  g.setAttribute("position", position);
+  g.setAttribute("normal", new THREE.InterleavedBufferAttribute(look, 3, 0, true));
+  g.setAttribute("aFinish", new THREE.InterleavedBufferAttribute(look, 1, 3, false));
+  g.setIndex(index);
+  g.boundingSphere = new THREE.Sphere(new THREE.Vector3(p.ball[0], p.ball[1], p.ball[2]), p.ball[3]);
+  position.onUpload(free);
+  look.onUpload(free);
+  index.onUpload(free);
+  return g;
 }
 
 // Several geometries as one mesh (fewer draw calls on a weak graphics
