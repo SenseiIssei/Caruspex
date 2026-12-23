@@ -38,6 +38,9 @@
 }
 .dash-hero-car:hover .dash-hero-xray, .dash-hero-car:focus-visible .dash-hero-xray { opacity: 1; }
 
+.dash-model { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.dash-model > :last-child { max-width: 100%; }
+
 .dash-state { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
 .dash-state-dot {
   width: 8px;
