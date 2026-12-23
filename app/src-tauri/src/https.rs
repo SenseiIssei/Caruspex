@@ -4,6 +4,7 @@
 // clippy.toml keeps the shortcuts ureq::get and the like out of the app.
 use std::sync::Arc;
 
+use rustls::crypto::CryptoProvider;
 use ureq::Agent;
 use ureq::tls::{RootCerts, TlsConfig};
 
@@ -13,10 +14,18 @@ pub fn agent() -> Agent {
     agent_that_trusts(RootCerts::WebPki)
 }
 
+/// rustls marks ring as deprecated because it has no key exchange that would
+/// hold against a quantum computer. The other choice, aws-lc-rs, is a large C
+/// library in every build. What goes over these connections needs no secrecy
+/// for decades, and a package is only taken with its own signature.
+#[expect(deprecated)]
+fn ring() -> Arc<CryptoProvider> {
+    Arc::new(rustls::crypto::ring::default_provider())
+}
+
 fn agent_that_trusts(roots: RootCerts) -> Agent {
-    let ring = Arc::new(rustls::crypto::ring::default_provider());
     let tls = TlsConfig::builder()
-        .unversioned_rustls_crypto_provider(ring)
+        .unversioned_rustls_crypto_provider(ring())
         .root_certs(roots)
         .build();
     Agent::config_builder().tls_config(tls).build().new_agent()
@@ -42,8 +51,7 @@ mod tests {
     /// An https server for one request. The thread returns whether the
     /// request arrived.
     fn server() -> (String, JoinHandle<bool>) {
-        let ring = Arc::new(rustls::crypto::ring::default_provider());
-        let config = ServerConfig::builder_with_provider(ring)
+        let config = ServerConfig::builder_with_provider(ring())
             .with_safe_default_protocol_versions()
             .unwrap()
             .with_no_client_auth()
