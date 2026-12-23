@@ -39,9 +39,9 @@ VR3,Peugeot (Stellantis),Peugeot,UNK,NO_CODE,NO_COUNTRY
 VF7,Citroën,Citroën|DS,UNK,NO_CODE,NO_COUNTRY
 VR7,Citroën (Stellantis),Citroën,UNK,NO_CODE,NO_COUNTRY
 VS7,Citroën España,Citroën,UNK,NO_CODE,NO_COUNTRY
-VR1,DS Automobiles,DS,UNK,NO_CODE,NO_COUNTRY
-VF8,Matra Automobile,Matra,UNK,NO_CODE,NO_COUNTRY
-9BD,Fiat Automóveis (Brasilien),Fiat,STD,NO_CODE,NO_COUNTRY
+VR1,DS Automobiles,DS|Citroën,UNK,NO_CODE,NO_COUNTRY
+VF8,Matra Automobile,Matra|Renault,UNK,NO_CODE,NO_COUNTRY
+9BD,Fiat Automóveis (Brasilien),Fiat|Dodge|Ram,STD,NO_CODE,NO_COUNTRY
 8AP,Fiat Auto Argentina,Fiat,STD,NO_CODE,NO_COUNTRY
 SUF,Fiat Auto Poland,Fiat,UNK,NO_CODE,NO_COUNTRY
 NM4,Tofaş,Fiat,UNK,NO_CODE,NO_COUNTRY
@@ -50,45 +50,45 @@ SAR,Rover Group / MG Rover,Rover|MG,UNK,NO_CODE,NO_COUNTRY
 SFA,Ford Motor Company UK,Ford,UNK,NO_CODE,NO_COUNTRY
 SJN,Nissan Motor Manufacturing UK,Nissan,UNK,NO_CODE,NO_COUNTRY
 XMC,NedCar (Mitsubishi),Mitsubishi,UNK,NO_CODE,NO_COUNTRY
-XLR,DAF Trucks,DAF,UNK,NO_CODE,NO_COUNTRY
+XLR,DAF Trucks,DAF,NO_YEAR,NO_CODE,NO_COUNTRY
 YAR,Toyota Motor Europe,Toyota,UNK,NO_CODE,NO_COUNTRY
 TMA,Hyundai Motor Manufacturing Czech,Hyundai,STD,NO_CODE,NO_COUNTRY
-TSM,Magyar Suzuki,Suzuki,UNK,NO_CODE,NO_COUNTRY
+TSM,Magyar Suzuki,Suzuki|Subaru,UNK,NO_CODE,NO_COUNTRY
 TW1,Toyota Caetano Portugal,Toyota,UNK,NO_CODE,NO_COUNTRY
 U6Y,Kia Slovakia (SUV),Kia,STD,NO_CODE,NO_COUNTRY
 UU1,Dacia,Dacia,NO_YEAR,NO_CODE,NO_COUNTRY
 UU6,Daewoo Automobile Romania,Daewoo,STD,NO_CODE,NO_COUNTRY
 VSK,Nissan Motor Ibérica,Nissan|Ford,NO_YEAR,NO_CODE,NO_COUNTRY
-VSE,Santana Motor (Suzuki),Suzuki,UNK,NO_CODE,NO_COUNTRY
+VSE,Santana Motor (Suzuki),Suzuki|Santana,UNK,NO_CODE,NO_COUNTRY
 VS6,Ford España,Ford,UNK,NO_CODE,NO_COUNTRY
-SUP,FSO / Daewoo-FSO,Daewoo|FSO,STD,NO_CODE,NO_COUNTRY
+SUP,FSO / Daewoo-FSO,Daewoo|FSO|Polski Fiat|Polonez,STD,NO_CODE,NO_COUNTRY
 XTA,AvtoVAZ,Lada,UNK,NO_CODE,NO_COUNTRY
 XTT,UAZ,UAZ,UNK,NO_CODE,NO_COUNTRY
-X9L,GM-AvtoVAZ,Chevrolet,UNK,NO_CODE,NO_COUNTRY
+X9L,GM-AvtoVAZ,Chevrolet|Lada,UNK,NO_CODE,NO_COUNTRY
 X7L,Renault Russia,Renault,UNK,NO_CODE,NO_COUNTRY
 Z9C,TagAZ,TagAZ,UNK,NO_CODE,NO_COUNTRY
 NLH,Hyundai Assan,Hyundai,STD,NO_CODE,NO_COUNTRY
 JMZ,Mazda Motor Corporation (Europa),Mazda,UNK,NO_CODE,NO_COUNTRY
 JMB,Mitsubishi Motors (Europa),Mitsubishi,UNK,NO_CODE,NO_COUNTRY
 JMY,Mitsubishi Motors,Mitsubishi,UNK,NO_CODE,NO_COUNTRY
-JDA,Daihatsu Motor Co.,Daihatsu,UNK,NO_CODE,NO_COUNTRY
+JDA,Daihatsu Motor Co.,Daihatsu|Subaru,UNK,NO_CODE,NO_COUNTRY
 KNE,Kia Corporation (Europa),Kia,STD,NO_CODE,NO_COUNTRY
 KPT,SsangYong Motor,SsangYong,STD,NO_CODE,NO_COUNTRY
-KPA,SsangYong Motor (Pick-up),SsangYong,STD,NO_CODE,NO_COUNTRY
+KPA,SsangYong Motor (Pick-up),SsangYong|Mercedes-Benz,STD,NO_CODE,NO_COUNTRY
 LRW,Tesla Gigafactory Shanghai,Tesla,STD,TESLA,NO_COUNTRY
-LSJ,"SAIC Motor (MG, Roewe)",MG,STD,NO_CODE,NO_COUNTRY
+LSJ,"SAIC Motor (MG, Roewe)",MG|Roewe|IM|Rising,STD,NO_CODE,NO_COUNTRY
 LB3,Geely Automobile,Geely,STD,NO_CODE,NO_COUNTRY
 HJN,NIO,NIO,STD,NO_CODE,NO_COUNTRY
 LGW,"Great Wall Motor (GWM, Haval, ORA, Tank, WEY)",Great Wall|ORA,STD,NO_CODE,NO_COUNTRY
 LVV,"Chery Automobile (Omoda, Jaecoo)",Chery|Omoda|Jaecoo,STD,NO_CODE,NO_COUNTRY
 PRB,Chery (Jaecoo),Jaecoo,STD,NO_CODE,NO_COUNTRY
-LVX,Aiways Automobiles,Aiways,STD,NO_CODE,NO_COUNTRY
+LVX,Aiways Automobiles,Aiways|Landwind,STD,NO_CODE,NO_COUNTRY
 SDB,Peugeot UK (formerly Talbot),Peugeot|Talbot,UNK,NO_CODE,NO_COUNTRY
 VF4,Talbot,Talbot,UNK,NO_CODE,NO_COUNTRY
 VSC,Peugeot / Talbot (Spain),Peugeot|Talbot,UNK,NO_CODE,NO_COUNTRY
 SNT,Trabant (VEB Sachsenring),Trabant,UNK,NO_CODE,NO_COUNTRY
 SNE,Wartburg (Automobilwerk Eisenach),Wartburg,UNK,NO_CODE,NO_COUNTRY
-LNN,"Chery Automobile (Omoda, Jaecoo)",Chery|Omoda|Jaecoo,STD,NO_CODE,NO_COUNTRY
+LNN,"Chery Automobile (Omoda, Jaecoo)",Chery|Omoda|Jaecoo|Jetour|Luxeed,STD,NO_CODE,NO_COUNTRY
 LVU,"Chery Automobile (Jetour, Omoda, Jaecoo)",Chery|Omoda|Jaecoo,STD,NO_CODE,NO_COUNTRY
 L1N,XPeng Motors,Xpeng,STD,NO_CODE,NO_COUNTRY
 LMV,"XPeng Motors (G3, made by Haima)",Xpeng,STD,NO_CODE,NO_COUNTRY
@@ -97,19 +97,19 @@ HLX,Li Auto,Li Auto,STD,NO_CODE,NO_COUNTRY
 LW4,Li Auto,Li Auto,STD,NO_CODE,NO_COUNTRY
 HXM,Xiaomi Auto,Xiaomi,STD,NO_CODE,NO_COUNTRY
 LFZ,Leapmotor,Leapmotor,STD,NO_CODE,NO_COUNTRY
-LFB,"FAW Group (Hongqi, Bestune)",Hongqi,STD,NO_CODE,NO_COUNTRY
-LSF,SAIC Maxus,Maxus,STD,NO_CODE,NO_COUNTRY
+LFB,"FAW Group (Hongqi, Bestune)",Hongqi|FAW|Mazda,STD,NO_CODE,NO_COUNTRY
+LSF,SAIC Maxus,Maxus|MG,STD,NO_CODE,NO_COUNTRY
 LSH,SAIC Maxus,Maxus,STD,NO_CODE,NO_COUNTRY
 LSK,SAIC Maxus,Maxus,STD,NO_CODE,NO_COUNTRY
-LM8,Seres (AITO),Aito,STD,NO_CODE,NO_COUNTRY
-LDP,"Dongfeng (Voyah, Aeolus)",Voyah|Dongfeng,STD,NO_CODE,NO_COUNTRY
-LS6,"Changan (Deepal, Avatr)",Avatr|Deepal,STD,NO_CODE,NO_COUNTRY
-LK6,SAIC-GM-Wuling,Wuling,STD,NO_CODE,NO_COUNTRY
+LM8,Seres (AITO),Aito|Seres,STD,NO_CODE,NO_COUNTRY
+LDP,"Dongfeng (Voyah, Aeolus)",Voyah|Dongfeng|Renault,STD,NO_CODE,NO_COUNTRY
+LS6,"Changan (Deepal, Avatr)",Avatr|Deepal|Changan,STD,NO_CODE,NO_COUNTRY
+LK6,SAIC-GM-Wuling,Wuling|Baojun,STD,NO_CODE,NO_COUNTRY
 LPA,Changan PSA (DS),DS,STD,NO_CODE,NO_COUNTRY
 LBE,Beijing Hyundai,Hyundai,STD,NO_CODE,NO_COUNTRY
 LFM,FAW Toyota,Toyota,STD,NO_CODE,NO_COUNTRY
-LHG,GAC Honda,Honda,STD,NO_CODE,NO_COUNTRY
-LVH,Dongfeng Honda,Honda,STD,NO_CODE,NO_COUNTRY
+LHG,GAC Honda,Honda|Everus|Acura,STD,NO_CODE,NO_COUNTRY
+LVH,Dongfeng Honda,Honda|Ciimo,STD,NO_CODE,NO_COUNTRY
 LDC,Dongfeng Peugeot Citroën,Peugeot|Citroën,STD,NO_CODE,NO_COUNTRY
 LGB,Dongfeng Nissan,Nissan|Infiniti|Venucia,STD,NO_CODE,NO_COUNTRY
 LZW,SAIC-GM-Wuling,Wuling,STD,NO_CODE,NO_COUNTRY
@@ -120,8 +120,8 @@ MAT,Tata Motors,Tata,UNK,NO_CODE,NO_COUNTRY
 MAL,Hyundai Motor India,Hyundai,STD,NO_CODE,NO_COUNTRY
 MR0,Toyota Motor Thailand,Toyota,UNK,NO_CODE,NO_COUNTRY
 MMB,Mitsubishi Motors Thailand,Mitsubishi,UNK,NO_CODE,NO_COUNTRY
-MPA,Isuzu Motors Thailand,Isuzu,UNK,NO_CODE,NO_COUNTRY
-PL1,Proton,Proton,UNK,NO_CODE,NO_COUNTRY
+MPA,Isuzu Motors Thailand,Isuzu,STD,NO_CODE,NO_COUNTRY
+PL1,Proton,Proton|Mitsubishi,UNK,NO_CODE,NO_COUNTRY
 3HJ,Hino Motors Manufacturing Mexico,Hino,STD,NO_CODE,NO_COUNTRY
 PLH,Hino Malaysia,Hino,UNK,NO_CODE,NO_COUNTRY
 PM7,Mitsubishi Motors Malaysia,Mitsubishi,UNK,NO_CODE,NO_COUNTRY
@@ -187,7 +187,7 @@ JHF,Hino Motors,Hino,UNK,NO_CODE,NO_COUNTRY
 MNK,Hino Motors Manufacturing Thailand,Hino,UNK,NO_CODE,NO_COUNTRY
 AHH,Hino South Africa,Hino,UNK,NO_CODE,NO_COUNTRY
 Y6D,ZAZ (Ukraine),ZAZ|Daewoo|Chevrolet|Lada|Opel|Chery|Kia,STD,NO_CODE,NO_COUNTRY
-Y6L,Bogdan (Ukraine),Hyundai|Lada|Kia|Bogdan|Isuzu|Great Wall|JAC|Foton,STD,NO_CODE,NO_COUNTRY
+Y6L,Bogdan (Ukraine),Hyundai|Lada|Kia|Bogdan|Isuzu|Great Wall|JAC|Foton|Opel,STD,NO_CODE,NO_COUNTRY
 Y6J,Bogdan (Ukraine),Foton|Bogdan,STD,NO_CODE,NO_COUNTRY
 Y7C,KrASZ (Ukraine),Lada|Geely|SsangYong|GAZ|FAW|Great Wall|UAZ|Changan,STD,NO_CODE,NO_COUNTRY
 Y7W,KrASZ (Ukraine),Geely|SsangYong,STD,NO_CODE,NO_COUNTRY
@@ -378,9 +378,9 @@ AFZ,Fiat Auto South Africa,Fiat,UNK,NO_CODE,NO_COUNTRY
 AHM,Mercedes-Benz South Africa (Honda Ballade),Honda,UNK,NO_CODE,NO_COUNTRY
 BR1,Mercedes-Benz Algeria,Mercedes-Benz,UNK,NO_CODE,NO_COUNTRY
 BRY,Fiat Algeria,Fiat,UNK,NO_CODE,NO_COUNTRY
-JAB,Isuzu Motors,Isuzu,UNK,NO_CODE,NO_COUNTRY
+JAB,Isuzu Motors,Isuzu,STD,NO_CODE,NO_COUNTRY
 JKM,Mitsuoka Motor,Mitsuoka,UNK,NO_CODE,NO_COUNTRY
-JM2,Mazda Motor,Mazda,UNK,NO_CODE,NO_COUNTRY
+JM2,Mazda Motor,Mazda,STD,NO_CODE,NO_COUNTRY
 JM7,Mazda Motor,Mazda,UNK,NO_CODE,NO_COUNTRY
 JMR,Mitsubishi Motors,Mitsubishi,UNK,NO_CODE,NO_COUNTRY
 KF6,Automotive Industries Ltd.,AIL,UNK,NO_CODE,NO_COUNTRY
@@ -468,10 +468,10 @@ ZP6,XEV,XEV,UNK,NO_CODE,NO_COUNTRY
 ZR1,Microlino,Microlino,UNK,NO_CODE,NO_COUNTRY
 ZX1,TAM,TAM,UNK,NO_CODE,NO_COUNTRY
 Y6U,Eurocar (Ukraine),Škoda|Volkswagen|SEAT,UNK,NO_CODE,NO_COUNTRY
-XUF,General Motors Russia,Chevrolet|Opel,UNK,NO_CODE,NO_COUNTRY
-XWF,Avtotor (Russia),Chevrolet|Cadillac|Hummer|Opel,UNK,NO_CODE,NO_COUNTRY
+XUF,General Motors Russia,Chevrolet|Opel,STD,NO_CODE,NO_COUNTRY
+XWF,Avtotor (Russia),Chevrolet|Cadillac|Hummer|Opel,STD,NO_CODE,NO_COUNTRY
 ADM,General Motors South Africa,Hummer|Chevrolet|Isuzu|Opel,UNK,NO_CODE,NO_COUNTRY
-SED,IBC Vehicles (Luton),Opel|Isuzu,UNK,NO_CODE,NO_COUNTRY
+SED,IBC Vehicles (Luton),Opel|Isuzu,STD,NO_CODE,NO_COUNTRY
 J8D,Isuzu (GMC trucks),GMC,STD,NO_CODE,NO_COUNTRY
 5G8,General Motors (Holden Volt),Holden,STD,NO_CODE,NO_COUNTRY
 7GZ,Navistar (GMC Savana),GMC,STD,NO_CODE,NO_COUNTRY
@@ -557,3 +557,96 @@ MNT,Nissan Motor Thailand,Nissan,NO_YEAR,NO_CODE,NO_COUNTRY
 MHB,Nissan Motor Indonesia,Nissan,NO_YEAR,NO_CODE,NO_COUNTRY
 MBH,Maruti Suzuki India,Suzuki|Nissan,NO_YEAR,NO_CODE,NO_COUNTRY
 MMA,Mitsubishi Motors Thailand,Mitsubishi,STD,NO_CODE,NO_COUNTRY
+
+# Further codes of round 6 (2026-12-23), after revision 4687782 of the Wikibooks
+# list and the open vehicle registers: Ukraine (Ministry of Internal Affairs,
+# data.gov.ua, CC BY), New Zealand (NZTA Waka Kotahi, CC BY 4.0), Finland
+# (Traficom, CC BY 4.0) and Spain (DGT, CC BY 4.0). Where the name of a factory
+# is not known, the row says so.
+VYE,Stellantis (Jeep Compass),Jeep,STD,NO_CODE,NO_COUNTRY
+1JC,American Motors / Chrysler (USA),Jeep,STD,NO_CODE,NO_COUNTRY
+1JF,American Motors (USA),Jeep,STD,NO_CODE,NO_COUNTRY
+1JE,Chrysler (USA),Jeep,STD,NO_CODE,NO_COUNTRY
+1JT,American Motors / Chrysler (USA),Jeep,STD,NO_CODE,NO_COUNTRY
+1J7,Chrysler (USA),Jeep,STD,NO_CODE,NO_COUNTRY
+4J4,Chrysler (USA),Jeep,STD,NO_CODE,NO_COUNTRY
+2BC,American Motors (Canada),Jeep,STD,NO_CODE,NO_COUNTRY
+LE2,Beijing Jeep,Jeep,STD,NO_CODE,NO_COUNTRY
+JP3,Mitsubishi Motors (Plymouth),Plymouth,STD,NO_CODE,NO_COUNTRY
+JP4,Mitsubishi Motors (Plymouth),Plymouth,STD,NO_CODE,NO_COUNTRY
+JB4,Mitsubishi Motors (Dodge),Dodge,STD,NO_CODE,NO_COUNTRY
+JB7,Mitsubishi Motors (Dodge),Dodge,STD,NO_CODE,NO_COUNTRY
+JJ3,Mitsubishi Motors (Chrysler),Chrysler,STD,NO_CODE,NO_COUNTRY
+ZC2,Maserati (Chrysler TC),Chrysler,STD,NO_CODE,NO_COUNTRY
+1C7,Chrysler (USA),Dodge|Ram,STD,NO_CODE,NO_COUNTRY
+2D6,Chrysler (Canada),Dodge,STD,NO_CODE,NO_COUNTRY
+1B5,Chrysler (USA),Dodge,STD,NO_CODE,NO_COUNTRY
+2B2,Chrysler (Canada),Dodge,STD,NO_CODE,NO_COUNTRY
+2D3,Chrysler (Canada),Dodge,STD,NO_CODE,NO_COUNTRY
+2E4,Chrysler (Canada),Dodge|Eagle,STD,NO_CODE,NO_COUNTRY
+WJM,Iveco (Germany),Iveco,UNK,NO_CODE,NO_COUNTRY
+6F2,Iveco (Australia),Iveco,STD,NO_CODE,NO_COUNTRY
+Y6B,Iveco (Ukraine),Iveco,UNK,NO_CODE,NO_COUNTRY
+VNE,Iveco Bus (France),Iveco,UNK,NO_CODE,NO_COUNTRY
+ZGA,Iveco Bus (Italy),Iveco,UNK,NO_CODE,NO_COUNTRY
+LNV,Naveco (China),Iveco,STD,NO_CODE,NO_COUNTRY
+ZN3,Iveco (Daily),Iveco,UNK,NO_CODE,NO_COUNTRY
+ZCN,Astra (Italy),Iveco,UNK,NO_CODE,NO_COUNTRY
+UA2,Iveco (Massif),Iveco,UNK,NO_CODE,NO_COUNTRY
+VF5,Unic (France),Iveco,UNK,NO_CODE,NO_COUNTRY
+VYF,Stellantis (Fiat),Fiat,STD,NO_CODE,NO_COUNTRY
+ZFC,Fiat (vans),Fiat|Iveco,UNK,NO_CODE,NO_COUNTRY
+LCN,Lifan,Lifan,STD,NO_CODE,NO_COUNTRY
+Y6V,JAC (Ukraine),JAC,STD,NO_CODE,NO_COUNTRY
+Y8C,Geely (Ukraine),Geely,UNK,NO_CODE,NO_COUNTRY
+LGH,Dongfeng,Dongfeng,STD,NO_CODE,NO_COUNTRY
+LGK,Dongfeng,Dongfeng,STD,NO_CODE,NO_COUNTRY
+LXU,Dongfeng,Dongfeng,STD,NO_CODE,NO_COUNTRY
+8ZN,General Motors Venezuela,Chevrolet,UNK,NO_CODE,NO_COUNTRY
+4GD,General Motors (Opel Sintra),Opel,STD,NO_CODE,NO_COUNTRY
+VN1,Renault SOVAB (Opel Movano),Opel,UNK,NO_CODE,NO_COUNTRY
+W0S,Opel,Opel,STD,NO_CODE,NO_COUNTRY
+SKF,Bedford Vehicles,Bedford,UNK,NO_CODE,NO_COUNTRY
+ULV,UzDaewoo (Uzbekistan),Daewoo,STD,NO_CODE,NO_COUNTRY
+KNH,Kia (buses and vans),Kia,STD,NO_CODE,NO_COUNTRY
+Y7B,Bogdan (Ukraine),Bogdan|Isuzu,STD,NO_CODE,NO_COUNTRY
+4GT,General Motors (Isuzu trucks),Isuzu,STD,NO_CODE,NO_COUNTRY
+JAM,Isuzu Motors (trucks),Isuzu,UNK,NO_CODE,NO_COUNTRY
+JM8,Mazda Motor,Mazda,UNK,NO_CODE,NO_COUNTRY
+MM7,AutoAlliance Thailand,Mazda,STD,NO_CODE,NO_COUNTRY
+RUM,Mazda Sollers (Russia),Mazda,STD,NO_CODE,NO_COUNTRY
+1YZ,AutoAlliance International (USA),Mazda,NO_YEAR,NO_CODE,NO_COUNTRY
+SDP,MG Motor UK,MG,STD,NO_CODE,NO_COUNTRY
+SDL,TVR,TVR,STD,NO_CODE,NO_COUNTRY
+SDK,Caterham Cars,Caterham,STD,NO_CODE,NO_COUNTRY
+SAT,Triumph (cars),Triumph,UNK,NO_CODE,NO_COUNTRY
+JTB,Toyota Motor (buses),Toyota,UNK,NO_CODE,NO_COUNTRY
+JTG,Toyota Motor (buses),Toyota,UNK,NO_CODE,NO_COUNTRY
+JLA,Mitsubishi Fuso (New Zealand),Fuso,UNK,NO_CODE,NO_COUNTRY
+TY1,Mitsubishi Fuso (Portugal),Fuso,UNK,NO_CODE,NO_COUNTRY
+YV5,Volvo Trucks,Volvo Trucks,STD,NO_CODE,NO_COUNTRY
+YB1,Volvo Trucks (Belgium),Volvo Trucks,STD,NO_CODE,NO_COUNTRY
+SCV,Volvo Trucks (Scotland),Volvo Trucks,STD,NO_CODE,NO_COUNTRY
+YV3,Volvo Buses,Volvo Trucks,STD,NO_CODE,NO_COUNTRY
+PNV,Volvo Car Manufacturing Malaysia,Volvo,UNK,NO_CODE,NO_COUNTRY
+X96,GAZ,GAZ,STD,NO_CODE,NO_COUNTRY
+XTE,ZAZ,ZAZ,STD,NO_CODE,NO_COUNTRY
+XTK,Izhmash,Izh|Lada|Moskvich,STD,NO_CODE,NO_COUNTRY
+XWK,IzhAvto,Lada|Izh,STD,NO_CODE,NO_COUNTRY
+XTB,AZLK,Moskvich,STD,NO_CODE,NO_COUNTRY
+XTC,KamAZ (Oka),Lada,STD,NO_CODE,NO_COUNTRY
+XTJ,SeAZ (Oka),Lada,STD,NO_CODE,NO_COUNTRY
+X3E,GAZ-SAZ,GAZ,STD,NO_CODE,NO_COUNTRY
+Y9Z,Assembly plant (Ukraine),Lada,STD,NO_CODE,NO_COUNTRY
+Y9L,Assembly plant (Ukraine),Lada|UAZ,STD,NO_CODE,NO_COUNTRY
+Y7D,Assembly plant (Ukraine),GAZ,STD,NO_CODE,NO_COUNTRY
+Y6C,Assembly plant (Ukraine),GAZ|UAZ|Lada,STD,NO_CODE,NO_COUNTRY
+Y6F,Assembly plant (Ukraine),GAZ,STD,NO_CODE,NO_COUNTRY
+Y6R,Assembly plant (Ukraine),Lada,STD,NO_CODE,NO_COUNTRY
+Y6H,Assembly plant (Ukraine),GAZ|UAZ|Izh|Bogdan,STD,NO_CODE,NO_COUNTRY
+Y69,Assembly plant (Ukraine),Bogdan|GAZ|UAZ|Lada,STD,NO_CODE,NO_COUNTRY
+Y79,Assembly plant (Ukraine),Bogdan|GAZ,STD,NO_CODE,NO_COUNTRY
+Y7F,Assembly plant (Ukraine),GAZ,STD,NO_CODE,NO_COUNTRY
+Y8X,Assembly plant (Ukraine),GAZ|UAZ,STD,NO_CODE,NO_COUNTRY
+Y6S,Assembly plant (Ukraine),GAZ,STD,NO_CODE,NO_COUNTRY
+Y9C,Assembly plant (Ukraine),Izh|Moskvich,STD,NO_CODE,NO_COUNTRY
