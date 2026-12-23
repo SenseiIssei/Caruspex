@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { navGroups, readFolded, toggleFolded } from "./navGroups";
+import { leaveOut, navGroups, readFolded, toggleFolded } from "./navGroups";
 import type { PageEntry } from "./pages";
 
 const entry = (id: string, more: Partial<PageEntry> = {}) => ({ id, icon: "home", label: () => id, component: () => null, ...more }) as unknown as PageEntry;
@@ -20,6 +20,16 @@ test("a heading stays when the entry that carries it is hidden, an empty group g
     ["live", "Measure", ["drive"]],
   ]);
   expect(navGroups(pages, () => true).map((g) => g.key)).toEqual(["", "live", "ecus"]);
+});
+
+test("a page that is left out hands its heading to the next one of the group", () => {
+  const kept = leaveOut(pages, (p) => p.id === "live" || p.id === "ecus");
+  expect(kept.map((p) => [p.id, p.section?.()])).toEqual([
+    ["start", undefined],
+    ["drive", "Measure"],
+    ["garage", undefined],
+  ]);
+  expect(leaveOut(pages, () => false)).toEqual(pages);
 });
 
 test("folded groups are remembered", () => {

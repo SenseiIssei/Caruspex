@@ -6,6 +6,7 @@ pub mod anatomy;
 pub mod catalog;
 pub mod engines;
 pub mod moto;
+pub mod recalls;
 pub mod truck;
 #[rustfmt::skip]
 mod generated {

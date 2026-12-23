@@ -987,6 +987,10 @@ export const knowledgeHandlers: PartialHandlers = {
       protocolOrder: y <= noCanUntil(g) ? g[11].replace(/[6-9]/g, "") : g[11],
     };
   },
+  // The table is in the backend only; an empty list would claim there are none.
+  vehicle_recalls: async () => {
+    throw new Error("no recalls in the demo");
+  },
   decode_vin: async ({ vin }) => {
     const info = decodeVin(await loadCatalog(), vin);
     // brand_for_codes in crates/caruspex-data/src/dtc/mod.rs.

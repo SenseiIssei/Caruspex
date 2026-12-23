@@ -80,7 +80,7 @@ export function StepsCard({
         icon="plug"
         title={tr("Verbinden")}
         text={tr(
-          "Rechts auf Verbinden drücken. Beim ersten Mal dauert es ein " +
+          "Auf Verbinden drücken. Beim ersten Mal dauert es ein " +
             "paar Sekunden, bis das Protokoll gefunden ist.",
         )}
       />

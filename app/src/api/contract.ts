@@ -59,6 +59,7 @@ import type {
   UsedCarRow,
   VendorCanRow,
   VehicleDiagnosisInfo,
+  VehicleRecalls,
   VehicleAnatomy,
   VehicleGenerationInfo,
   VinInfo,
@@ -299,6 +300,8 @@ export interface Commands {
   catalog_size: Cmd<None, number>;
   // Support, connector, socket and the plain sentence for one generation and year.
   catalog_diagnosis: Cmd<{ generationId: number; year: number }, VehicleDiagnosisInfo>;
+  // Recalls that may concern a generation built in that year (0 = any year).
+  vehicle_recalls: Cmd<{ generationId: number; year: number }, VehicleRecalls>;
   // Dimensions and drivetrain for the X-ray view (vehicles::anatomy). A
   // generation (generationId >= 0) brings its own body and brand; otherwise
   // body, brand and model are used, as for the demo car. powertrain is one

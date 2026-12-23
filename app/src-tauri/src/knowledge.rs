@@ -26,7 +26,7 @@ use caruspex_record::{
 use caruspex_vehicles::anatomy;
 use caruspex_vehicles::catalog::{self, BodyType, VehicleGeneration};
 use caruspex_vehicles::vin::VinInfo;
-use caruspex_vehicles::{engines, moto};
+use caruspex_vehicles::{engines, moto, recalls};
 use serde::Serialize;
 use serde_json::{Value, json};
 
@@ -504,6 +504,39 @@ pub fn catalog_diagnosis(generation_id: usize, year: i32) -> Result<Value, Strin
         // An E-series BMW on the K-line: the BMW page with a K+DCAN cable.
         "bmwKlinePossible": catalog::bmw_kline_possible(g, y),
         "protocolOrder": catalog::protocol_order_for(g, y),
+    }))
+}
+
+/// The recalls that may concern a generation built in `year` (0 = any year),
+/// with the day the data was fetched.
+pub fn vehicle_recalls(generation_id: usize, year: i32) -> Result<Value, String> {
+    let g = catalog::all()
+        .get(generation_id)
+        .ok_or_else(|| format!("no generation {generation_id}"))?;
+    let list: Vec<Value> = recalls::recalls_for(g, year)
+        .into_iter()
+        .map(|r| {
+            json!({
+                "country": r.country.key(),
+                "countryName": r.country.name(),
+                "language": r.country.language(),
+                "date": r.date,
+                "part": r.parts_text(),
+                "risk": r.risk_text(),
+                "doNotDrive": r.do_not_drive,
+                "parkOutside": r.park_outside,
+                "yearFrom": r.year_from,
+                "yearTo": r.year_to,
+                "url": r.url(),
+                "number": r.number,
+                "text": r.text,
+            })
+        })
+        .collect();
+    Ok(json!({
+        "day": recalls::data_day(),
+        "market": recalls::market_of(g).key(),
+        "recalls": list,
     }))
 }
 
