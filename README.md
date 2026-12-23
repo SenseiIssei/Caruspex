@@ -34,13 +34,13 @@ No adapter yet? The built-in demo car shows you everything without one. All othe
 
 **2. Download, free and without an account**
 
-[Windows](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-windows-x64-setup.exe) · [macOS (Apple Silicon)](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) · [Linux AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) · [Debian, Ubuntu](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) · [all files](https://github.com/SenseiIssei/Caruspex/releases/latest)
+[Windows](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-windows-x64-setup.exe) · [macOS (Apple Silicon)](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) · [Linux AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) · [Debian, Ubuntu](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) · [Android](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) · [all files](https://github.com/SenseiIssei/Caruspex/releases/latest)
 
-The packages are not signed yet, so the system asks once. Windows: "More info", then "Run anyway". macOS: after the first try, System Settings, Privacy & Security, "Open Anyway".
+The packages are not signed yet, so the system asks once. Windows: "More info", then "Run anyway". macOS: after the first try, System Settings, Privacy & Security, "Open Anyway". Android: open the file and allow your browser once to install unknown apps. Android asks because the app does not come from the Play Store.
 
 **3. Plug in, ignition on, "Find adapters"**
 
-Caruspex lists what it found, one click connects. It reads; it only clears fault codes or moves a part after asking you. An app for iPhone and Android is being prepared. Only a few real cars have been tried so far, so a [test report](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) helps everyone.
+Caruspex lists what it found, one click connects. It reads; it only clears fault codes or moves a part after asking you. The iPhone app is in test through TestFlight and not in the App Store yet. Only a few real cars have been tried so far, so a [test report](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) helps everyone.
 <!-- /start -->
 
 <!-- docs -->
@@ -336,6 +336,7 @@ Ready-made packages are on the [releases page](https://github.com/SenseiIssei/Ca
 | macOS 13 and newer, Apple Silicon | `Caruspex-<version>-macos.dmg` | Drag the app to Applications |
 | Linux, x86_64 | `Caruspex-<version>-linux-x86_64.AppImage` | `chmod +x` and start it |
 | Debian and Ubuntu, 64-bit | `Caruspex-<version>-linux-amd64.deb` | Install with `sudo apt install ./Caruspex-<version>-linux-amd64.deb` |
+| Android 7 and newer (ARM, 64-bit) | `Caruspex-<version>-android-arm64.apk` | Open the file and allow your browser once to install unknown apps. Android asks because the app does not come from the Play Store. |
 | Command-line tool only | `caruspex_cli-<version>-windows-x64.zip`, `caruspex_cli-<version>-linux-x86_64.tar.gz`, `caruspex_cli-<version>-macos.tar.gz` | For scripts and servers, no interface |
 
 The packages are not signed yet, so the system asks once. Windows: "More info", then "Run anyway". macOS: after the first try, System Settings, Privacy & Security, "Open Anyway".

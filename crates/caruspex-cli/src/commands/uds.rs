@@ -532,6 +532,22 @@ mod tests {
         assert_eq!(addresses(&unknown.list), addresses(&default_uds_list()));
     }
 
+    /// Polestar, and LYV, which stands for a Volvo or a Polestar built in
+    /// China: both are asked the Volvo list, not the six usual units.
+    #[test]
+    fn a_polestar_and_a_volvo_from_china_get_the_volvo_list() {
+        for start in ["LPS", "YSM", "YSR", "7SY", "LYV"] {
+            let scan = default_scan(&format!("{start}ED3KL5PL000001"));
+            assert_eq!(scan.family, "VOLVO", "{start}");
+            assert!(scan.by_brand, "{start}");
+            assert_eq!(
+                addresses(&scan.list),
+                addresses(&ecu_definitions("VOLVO")),
+                "{start}"
+            );
+        }
+    }
+
     /// P1127 is a throttle actuator fault at Toyota and a fuel trim limit at
     /// VAG: the scan's text follows the brand of the VIN, not VAG's tables.
     #[test]
