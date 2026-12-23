@@ -16,6 +16,8 @@ struct Listener {
     sent: Arc<Mutex<Vec<String>>>,
     /// The protocol in use, as ATDPN says it; ATSP changes it.
     protocol: String,
+    /// What a reset brings back.
+    stored: Arc<Mutex<String>>,
     pending: Vec<u8>,
 }
 
@@ -23,7 +25,14 @@ impl Transport for Listener {
     fn write(&mut self, data: &[u8]) -> bool {
         let command = normalize(data);
         self.pending = match command.as_str() {
-            "ATZ" => answer(&["ELM327 v1.5"]),
+            "ATZ" | "ATWS" | "ATD" => {
+                self.protocol = self.stored.lock().unwrap().clone();
+                answer(&[if command == "ATD" {
+                    "OK"
+                } else {
+                    "ELM327 v1.5"
+                }])
+            }
             "ATDPN" => answer(&[&self.protocol]),
             c if c.starts_with("AT") => {
                 if let Some(protocol) = c.strip_prefix("ATSP").or(c.strip_prefix("ATTP")) {
@@ -55,7 +64,14 @@ impl Transport for Listener {
 }
 
 fn connected() -> (Elm327, Arc<Mutex<Vec<String>>>) {
-    let transport = Listener::default();
+    connected_with_stored("6")
+}
+
+fn connected_with_stored(protocol: &str) -> (Elm327, Arc<Mutex<Vec<String>>>) {
+    let transport = Listener {
+        stored: Arc::new(Mutex::new(protocol.into())),
+        ..Listener::default()
+    };
     let sent = transport.sent.clone();
     let mut elm = Elm327::new();
     elm.connect(Box::new(transport), "6").expect("connects");
@@ -106,7 +122,7 @@ fn a_can_header_only_goes_out_on_can() {
         assert_eq!(request(&mut elm, &format!("ATSH{header}")), None);
         assert_eq!(request(&mut elm, "22F190"), None, "{header} on CAN");
         // The protocol changes afterwards: the header is still set.
-        for protocol in ["5", "4", "A3", "0", "1"] {
+        for protocol in ["5", "4", "A3", "0", "1", "A6"] {
             assert_eq!(request(&mut elm, &format!("ATSP{protocol}")), None);
             sent.lock().unwrap().clear();
             for command in ["22F190", "STPX D:22F190"] {
@@ -165,10 +181,41 @@ fn the_driver_follows_a_protocol_chosen_by_hand() {
         assert_eq!(elm.protocol_id(), id, "{command}");
         assert_eq!(elm.is_can(), matches!(id, '6' | '7'), "{command}");
     }
+    // With the search behind it, it may leave CAN by itself.
+    elm.send_by_hand("ATSPA6", 100).unwrap();
+    assert_eq!(elm.protocol_id(), '0');
     // A search ends on some protocol; the next command shows which.
     elm.send("ATSP8", 100);
     elm.send_by_hand("0100", 100).unwrap();
     assert_eq!(elm.protocol_id(), '8');
+}
+
+/// A reset brings back the protocol stored in the adapter, which need not be
+/// the one the program chose.
+#[test]
+fn the_driver_follows_a_reset_by_hand() {
+    for reset in ["ATZ", "at ws", "ATD"] {
+        for (stored, id) in [("5", '5'), ("A5", '5'), ("0", '0'), ("A6", '0'), ("6", '6')] {
+            let (mut elm, _) = connected_with_stored(stored);
+            assert!(elm.is_can() && !elm.left_can_by_hand());
+            elm.send_by_hand(reset, 100).unwrap();
+            assert_eq!(elm.protocol_id(), id, "{reset}, {stored} stored");
+            assert_eq!(elm.left_can_by_hand(), id != '6', "{reset}, {stored}");
+        }
+    }
+    // Closing the protocol does not change which one is set.
+    let (mut elm, sent) = connected_with_stored("5");
+    elm.send_by_hand("ATPC", 100).unwrap();
+    assert!(elm.is_can());
+    // Asleep, nobody knows what it wakes up with. Asking right away would
+    // still show the old protocol, so nothing is asked.
+    sent.lock().unwrap().clear();
+    elm.send_by_hand("ATLP", 100).unwrap();
+    elm.send_by_hand("ATRV", 100).unwrap();
+    assert_eq!(*sent.lock().unwrap(), ["ATLP", "ATRV"]);
+    assert!(elm.left_can_by_hand());
+    elm.send_by_hand("ATSP6", 100).unwrap();
+    assert!(elm.is_can());
 }
 
 proptest! {

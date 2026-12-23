@@ -1,3 +1,4 @@
 {
- "c-custom-values-1": "Tidak diizinkan: layanan %1 tidak ada dalam daftar permintaan yang hanya membaca. Sebuah nilai tidak boleh mengubah apa pun di mobil."
+ "c-custom-values-1": "Tidak diizinkan: layanan %1 tidak ada dalam daftar permintaan yang hanya membaca. Sebuah nilai tidak boleh mengubah apa pun di mobil.",
+ "c-custom-values-2": "Tidak dikirim: perintah adaptor yang diketik manual mengubah protokol. Tidak pasti lagi adaptor tetap di CAN. Silakan sambungkan ulang."
 }

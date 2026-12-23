@@ -281,9 +281,15 @@ fn at_allowed(c: &str) -> bool {
 /// Whether the protocol number an adapter reports (`ATDPN`: "6", "A6" with
 /// the automatic search on) is a CAN protocol; `None` when requests cannot be
 /// checked on it (J1939, the free protocols) or the answer says nothing. "0"
-/// is the search, which goes through 1 to 9 with its own headers.
+/// is the search, which goes through 1 to 9 with its own headers. "A6" may
+/// end there too: when the car does not answer on 6, the adapter searches,
+/// and the request then goes out with the header set before (ELM327 data
+/// sheet, AT SH). So it does not count as CAN.
 pub(crate) fn runs_on_can(number: &str) -> Option<bool> {
     let number = number.trim();
+    if searches(number) {
+        return Some(false);
+    }
     match number.strip_prefix('A').unwrap_or(number) {
         "0" | "1" | "2" | "3" | "4" | "5" => Some(false),
         "6" | "7" | "8" | "9" => Some(true),
@@ -291,7 +297,13 @@ pub(crate) fn runs_on_can(number: &str) -> Option<bool> {
     }
 }
 
-/// The same for the number of an STN chip (`STPR`).
+/// Whether the adapter may change from a CAN protocol to another one by
+/// itself ("A6" to "A9").
+pub(crate) fn searches(number: &str) -> bool {
+    matches!(number.trim(), "A6" | "A7" | "A8" | "A9")
+}
+
+/// The same as [`runs_on_can`] for the number of an STN chip (`STPR`).
 pub(crate) fn preset_runs_on_can(number: &str) -> Option<bool> {
     let number = number.trim();
     ST_PRESETS
@@ -572,10 +584,10 @@ mod tests {
 
     #[test]
     fn protocols() {
-        for can in ["6", "A6", "9"] {
+        for can in ["6", "7", "9"] {
             assert_eq!(runs_on_can(can), Some(true), "{can}");
         }
-        for other in ["0", "A0", "A5", "3"] {
+        for other in ["0", "A0", "A5", "3", "A6", "A9"] {
             assert_eq!(runs_on_can(other), Some(false), "{other}");
         }
         for unknown in ["A", "B", "C", "AB", "?", "", "66", "OK"] {

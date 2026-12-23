@@ -1,3 +1,4 @@
 {
- "c-custom-values-1": "Non consentito: il servizio %1 non è nell'elenco delle richieste che leggono soltanto. Un valore non deve modificare nulla nell'auto."
+ "c-custom-values-1": "Non consentito: il servizio %1 non è nell'elenco delle richieste che leggono soltanto. Un valore non deve modificare nulla nell'auto.",
+ "c-custom-values-2": "Non inviato: un comando dell'adattatore scritto a mano ha cambiato il protocollo. Non è più certo che l'adattatore resti su CAN. Ricollegati."
 }

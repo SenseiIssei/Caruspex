@@ -1,3 +1,4 @@
 {
- "c-custom-values-1": "No permitido: el servicio %1 no está en la lista de peticiones que solo leen. Un valor no debe cambiar nada en el coche."
+ "c-custom-values-1": "No permitido: el servicio %1 no está en la lista de peticiones que solo leen. Un valor no debe cambiar nada en el coche.",
+ "c-custom-values-2": "No enviado: una orden escrita a mano para el adaptador ha cambiado el protocolo. Ya no es seguro que el adaptador siga en CAN. Vuelve a conectar."
 }

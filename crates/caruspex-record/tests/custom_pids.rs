@@ -12,8 +12,10 @@
 mod common;
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::{Arc, Mutex};
 
 use caruspex_data::pids::{PidCategory, live_key, pid_categories, pid_category_name};
+use caruspex_demo::{DemoOptions, DemoTransport};
 use caruspex_i18n::{Language, set_language};
 use caruspex_link::Elm327;
 use caruspex_net::can_signals::{
@@ -28,7 +30,9 @@ use caruspex_record::{
     values_by_unit, write_torque_csv,
 };
 
-use common::{DemoRig, ScriptCar, approx, german, language, sent_commands};
+use common::{
+    DemoRig, InterceptTransport, ScriptCar, answer, approx, german, language, sent_commands,
+};
 
 fn eval(equation: &str, data: &[u8]) -> f64 {
     let eq = TorqueEquation::new(equation);
@@ -527,6 +531,60 @@ fn an_address_out_of_a_list_only_goes_out_on_can() {
             .any(|c| c.contains("52E") || c.contains("220101")),
         "{sent:?}"
     );
+}
+
+/// The adapter has protocol 5 stored and is on 6. A reset by hand brings 5
+/// back, and nothing for a unit on CAN may go out there.
+#[test]
+fn after_a_reset_by_hand_no_address_goes_out() {
+    let _lang = language(Language::English);
+    for (reset, stored) in [("ATZ", "5"), ("ATWS", "5"), ("ATD", "5"), ("ATZ", "A0")] {
+        let sent = Arc::new(Mutex::new(Vec::<String>::new()));
+        let seen = sent.clone();
+        let mut protocol = stored.to_string();
+        let transport = InterceptTransport::new(
+            Box::new(DemoTransport::new(DemoOptions::default())),
+            move |command| {
+                seen.lock().unwrap().push(command.to_string());
+                if let Some(chosen) = command.strip_prefix("ATSP") {
+                    protocol = chosen.to_string();
+                }
+                Some(match command {
+                    "ATZ" | "ATWS" | "ATD" => {
+                        protocol = stored.to_string();
+                        answer(&["ELM327 v1.5"])
+                    }
+                    "ATDPN" => answer(&[&protocol]),
+                    "0100" => answer(&["41 00 BE 1F A8 13"]),
+                    c if c.starts_with("AT") => answer(&["OK"]),
+                    _ => answer(&["NO DATA"]),
+                })
+            },
+        );
+        let mut elm = Elm327::new();
+        elm.connect(Box::new(transport), "6").expect("connects");
+        let pid = CustomPid {
+            request: "220101".into(),
+            header: "52E".into(),
+            equation: "A".into(),
+            ..CustomPid::default()
+        };
+        let asked = |sent: &Mutex<Vec<String>>| {
+            sent.lock()
+                .unwrap()
+                .iter()
+                .any(|c| c.contains("52E") || c.contains("220101"))
+        };
+        // On CAN the same value is asked for.
+        let _ = CustomPidReader::new(&mut elm).read(&pid);
+        assert!(asked(&sent));
+
+        elm.send_by_hand(reset, 1000).unwrap();
+        sent.lock().unwrap().clear();
+        let error = CustomPidReader::new(&mut elm).read(&pid).unwrap_err();
+        assert!(!asked(&sent), "{reset}: {:?}", sent.lock().unwrap());
+        assert!(error.contains("Please reconnect"), "{error}");
+    }
 }
 
 #[test]

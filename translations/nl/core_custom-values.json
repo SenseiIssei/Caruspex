@@ -1,3 +1,4 @@
 {
- "c-custom-values-1": "Niet toegestaan: dienst %1 staat niet op de lijst van verzoeken die alleen lezen. Een waarde mag niets in de auto veranderen."
+ "c-custom-values-1": "Niet toegestaan: dienst %1 staat niet op de lijst van verzoeken die alleen lezen. Een waarde mag niets in de auto veranderen.",
+ "c-custom-values-2": "Niet verzonden: een met de hand getypte adapteropdracht heeft het protocol veranderd. Het is niet meer zeker dat de adapter op CAN blijft. Maak opnieuw verbinding."
 }

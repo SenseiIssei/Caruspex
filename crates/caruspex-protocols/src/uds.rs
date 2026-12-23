@@ -742,6 +742,13 @@ impl<'a> Uds<'a> {
         if !self.elm.connected() {
             return Err(l("Kein Adapter verbunden.", "No adapter connected.").to_string());
         }
+        if self.elm.left_can_by_hand() {
+            return Err(l(
+                "Nicht gesendet: Ein Adapterbefehl von Hand hat das Protokoll verstellt. Der Adapter bleibt nicht mehr sicher auf CAN. Bitte neu verbinden.",
+                "Not sent: an adapter command typed by hand changed the protocol. The adapter no longer stays on CAN for certain. Please reconnect.",
+            )
+            .to_string());
+        }
         if !self.elm.is_can() {
             return Err(l(
                 "UDS geht über den ELM327 nur auf CAN; dieses Auto spricht ein anderes Protokoll.",
