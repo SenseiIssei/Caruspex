@@ -114,6 +114,10 @@ macOS, Android). This is a technical review against the licence texts and source
    complaints and vPIC, the RDW register (type and variant of the approvals, CC0) and the two registers above. Again
    only patterns and counts were taken, no VIN; rows counted in one source only are marked. The Wikibooks list only
    confirmed Mercedes codes, no row rests on it.
+   **Fifth round (2026-12-23).** The same table for all other makers. Two registers of the rounds above are used for
+   models as well: that of Ukraine (data.gov.ua, Creative Commons Attribution) and that of Spain (MATRABA through
+   datos.gob.es, CC BY 4.0, the VIN is blacked out from position 11 on). Again only counts of patterns, no VIN, no row
+   of a single car. Both are named in the head of `data/vin/models.csv` and in the notices.
 4. **Manufacturer fault code texts: resolved as own compilation (2026-11-20).** No freely licensed data set of
    manufacturer codes exists (OBDb and Wikidata hold none; the open source scan tools with code lists are GPL).
    All 298 codes are kept as Caruspex's own compilation of facts (code number and meaning) in its own words;

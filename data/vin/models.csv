@@ -14,8 +14,8 @@
 #
 # Counts only, no VIN is kept. Sources: NHTSA complaints and vPIC (public
 # domain), RDW open data (CC0), Motor Vehicle Register by NZTA Waka Kotahi and
-# Ajoneuvojen avoin data by Traficom (both CC BY 4.0); for Peugeot, Citroën and
-# DS also the vehicle register of Ukraine (Ministry of Internal Affairs,
+# Ajoneuvojen avoin data by Traficom (both CC BY 4.0), the vehicle register of
+# Ukraine (Ministry of Internal Affairs,
 # data.gov.ua, CC BY) and that of Spain (Origen de los datos: Dirección General
 # de Tráfico, MATRABA, CC BY 4.0). Nothing was tested on a car.
 wmi;at;codes;brand;model;generation;from;to;flags
