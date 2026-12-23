@@ -23,5 +23,10 @@
   "id": "c-raw-commands-5",
   "de": "Nicht gesendet: Damit würdest du den Fehlerspeicher löschen. Dafür gibt es die Seite \"Fehlerspeicher\", die vorher nachfragt.",
   "en": "Not sent: this would clear the fault memory. The page \"Fault memory\" does that and asks first."
+ },
+ {
+  "id": "c-raw-commands-6",
+  "de": "Nicht gesendet: Der Kopf ist nur für CAN, jetzt läuft aber ein anderes Protokoll. Ein Steuergerät könnte ihn dort als Befehl lesen. Wähle wieder das CAN-Protokoll oder verbinde neu.",
+  "en": "Not sent: the header is only for CAN, but another protocol is running. A control unit could read it as a command there. Choose the CAN protocol again or reconnect."
  }
 ]

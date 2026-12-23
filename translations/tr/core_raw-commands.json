@@ -3,5 +3,6 @@
  "c-raw-commands-2": "Gönderilmedi: %1 hizmeti yalnızca okuyan istekler listesinde yok. Caruspex elle, araçta bir şeyi değiştirebilecek hiçbir şey göndermez.",
  "c-raw-commands-3": "Gönderilmedi: bu adaptör komutuna burada izin verilmiyor. Adaptöre kalıcı bir şey kaydedebilir, araca kendi baytlarını gönderebilir veya denetimi atlatabilir ya da Caruspex onu tanımıyor.",
  "c-raw-commands-4": "Gönderilmedi: bu tek bir komut değil. ATI veya 0100 gibi tek bir satıra izin verilir.",
- "c-raw-commands-5": "Gönderilmedi: bu, arıza belleğini silerdi. Bunun için önce soran \"Arıza belleği\" sayfası var."
+ "c-raw-commands-5": "Gönderilmedi: bu, arıza belleğini silerdi. Bunun için önce soran \"Arıza belleği\" sayfası var.",
+ "c-raw-commands-6": "Gönderilmedi: başlık yalnızca CAN içindir, ancak şu anda başka bir protokol çalışıyor. Bir kontrol ünitesi onu orada komut olarak okuyabilir. CAN protokolünü yeniden seç veya yeniden bağlan."
 }

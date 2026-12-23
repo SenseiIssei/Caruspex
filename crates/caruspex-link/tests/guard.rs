@@ -14,6 +14,8 @@ use proptest::prelude::*;
 #[derive(Default)]
 struct Listener {
     sent: Arc<Mutex<Vec<String>>>,
+    /// The protocol in use, as ATDPN says it; ATSP changes it.
+    protocol: String,
     pending: Vec<u8>,
 }
 
@@ -22,7 +24,13 @@ impl Transport for Listener {
         let command = normalize(data);
         self.pending = match command.as_str() {
             "ATZ" => answer(&["ELM327 v1.5"]),
-            c if c.starts_with("AT") => answer(&["OK"]),
+            "ATDPN" => answer(&[&self.protocol]),
+            c if c.starts_with("AT") => {
+                if let Some(protocol) = c.strip_prefix("ATSP") {
+                    self.protocol = protocol.to_string();
+                }
+                answer(&["OK"])
+            }
             "0100" => answer(&["41 00 BE 1F A8 13"]),
             _ => answer(&["NO DATA"]),
         };
@@ -81,10 +89,63 @@ fn a_request_goes_out_with_the_length_added_by_the_adapter() {
     let (mut elm, sent) = connected();
     let reply = elm.send_by_hand("01 00", 100).expect("allowed");
     assert_eq!(reply.lines, ["41 00 BE 1F A8 13"]);
-    assert_eq!(*sent.lock().unwrap(), ["ATCAF1", "0100"]);
+    assert_eq!(*sent.lock().unwrap(), ["ATDPN", "ATCAF1", "0100"]);
     sent.lock().unwrap().clear();
     elm.send_by_hand("atrv", 100).expect("allowed");
     assert_eq!(*sent.lock().unwrap(), ["ATRV"]);
+}
+
+/// `ATSH 52E` becomes 00 05 2E, which KWP2000 reads as five bytes with the
+/// service 2E in front; 714 brings 14 and 400 brings 04 the same way. On CAN
+/// they are plain ids.
+#[test]
+fn a_can_header_only_goes_out_on_can() {
+    let request = |elm: &mut Elm327, command: &str| elm.send_by_hand(command, 100).err();
+    for header in ["400", "52E", "714", "002EF1", "18DA10F1"] {
+        let (mut elm, sent) = connected();
+        assert_eq!(request(&mut elm, &format!("ATSH{header}")), None);
+        assert_eq!(request(&mut elm, "22F190"), None, "{header} on CAN");
+        // The protocol changes afterwards: the header is still set.
+        for protocol in ["5", "4", "A3", "0", "1"] {
+            assert_eq!(request(&mut elm, &format!("ATSP{protocol}")), None);
+            sent.lock().unwrap().clear();
+            for command in ["22F190", "STPX D:22F190"] {
+                let refusal = request(&mut elm, command);
+                assert_eq!(refusal, Some(Refusal::CanHeader), "{header} on {protocol}");
+            }
+            assert!(
+                !sent
+                    .lock()
+                    .unwrap()
+                    .iter()
+                    .any(|line| line.contains("22F190"))
+            );
+        }
+        // A header with an address, or a reset, and it works again.
+        assert_eq!(request(&mut elm, "ATSP5"), None);
+        assert_eq!(request(&mut elm, "ATSHC133F1"), None);
+        assert_eq!(request(&mut elm, "0100"), None);
+        let with_header = format!("STPX H:{header}, D:22F190");
+        assert_eq!(request(&mut elm, &with_header), Some(Refusal::CanHeader));
+        assert_eq!(request(&mut elm, "ATSP6"), None);
+        assert_eq!(request(&mut elm, &with_header), None);
+    }
+    let (mut elm, _) = connected();
+    assert_eq!(request(&mut elm, "ATSHC00"), Some(Refusal::AdapterCommand));
+}
+
+/// The driver itself sets such headers for single units.
+#[test]
+fn a_can_header_of_the_program_counts_as_well() {
+    let (mut elm, _) = connected();
+    elm.send("ATSH714", 100);
+    elm.send("ATSP5", 100);
+    assert_eq!(
+        elm.send_by_hand("0100", 100).err(),
+        Some(Refusal::CanHeader)
+    );
+    elm.send("ATZ", 100);
+    assert_eq!(elm.send_by_hand("0100", 100).err(), None);
 }
 
 proptest! {
@@ -108,7 +169,13 @@ proptest! {
             sent.lock().unwrap().clear();
             let allowed = elm.send_by_hand(&typed, 100).is_ok();
             let lines = sent.lock().unwrap().clone();
-            prop_assert_eq!(allowed, !lines.is_empty());
+            // Which protocol runs is asked first; refused, nothing follows.
+            if allowed {
+                let compact = typed.replace(' ', "").to_uppercase();
+                prop_assert_eq!(lines.last(), Some(&compact));
+            } else {
+                prop_assert!(lines.iter().all(|line| line == "ATDPN"), "{:?}", lines);
+            }
             for line in lines {
                 let request = match line.strip_prefix("STPX") {
                     Some(rest) => rest.split("D:").nth(1).unwrap_or("").split(',').next().unwrap_or(""),

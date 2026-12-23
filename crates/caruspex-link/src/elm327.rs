@@ -5,7 +5,9 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use caruspex_i18n::l;
 
-use crate::guard::{Refusal, check_by_hand};
+use crate::guard::{
+    Allowed, Refusal, check_by_hand, is_can_header, preset_runs_on_can, runs_on_can,
+};
 use crate::timing::{now_ms, sleep_ms};
 use crate::transport::{IsoTpBatch, LogFn, Transport};
 
@@ -857,6 +859,8 @@ pub struct Elm327 {
     protocol_id: char,
     headers: bool,
     connected: bool,
+    /// The header set last is only safe on CAN ([`crate::guard`]).
+    can_header: bool,
     /// SAE J1939 bit rate in kbit/s while in protocol A or B, else 0.
     j1939_kbit: u32,
     /// The 29-bit id the adapter sends with right now (ATCP and ATSH).
@@ -953,6 +957,7 @@ impl Elm327 {
             protocol_id: '0',
             headers: false,
             connected: false,
+            can_header: false,
             j1939_kbit: 0,
             j1939_header: None,
             count_hint_enabled: true,
@@ -1282,6 +1287,15 @@ impl Elm327 {
         if self.lost {
             return Self::lost_result();
         }
+        // Whoever sets it: a header for CAN stays in the adapter when the
+        // protocol changes, until it takes another one or is reset. An answer
+        // that got lost changes nothing about that.
+        if compact_upper(command)
+            .strip_prefix("ATSH")
+            .is_some_and(is_can_header)
+        {
+            self.can_header = true;
+        }
         t.flush_input();
         let mut line = command.as_bytes().to_vec();
         line.push(b'\r');
@@ -1346,6 +1360,17 @@ impl Elm327 {
         }
         if sent == "ATH0" || sent == "ATZ" || sent == "ATD" || sent == "ATWS" {
             self.headers = false;
+            // Without an answer nobody knows whether the reset happened.
+            if !result.lines.is_empty() {
+                self.can_header = false;
+            }
+        }
+        if sent
+            .strip_prefix("ATSH")
+            .is_some_and(|header| !is_can_header(header))
+            && answered_ok(&result)
+        {
+            self.can_header = false;
         }
         // "Nobody there" may mean that the interface itself is gone: a raw
         // CAN interface answers through the front end in the program, which
@@ -1379,18 +1404,55 @@ impl Elm327 {
         result
     }
 
+    /// Whether a CAN protocol is in use, as the adapter says; `None` when it
+    /// is one whose requests cannot be checked, or the adapter does not tell.
+    /// The error is the result of an adapter that does not answer.
+    fn protocol_runs_on_can(&mut self) -> Result<Option<bool>, ElmResult> {
+        if self.stn {
+            // An STN chip has presets that ATDPN has no number for.
+            let preset = self.send("STPR", DEFAULT_SEND_TIMEOUT_MS);
+            if let Some(number) = preset.lines.first().map(|line| trim(line))
+                && number != "0"
+                && number.bytes().all(|b| b.is_ascii_digit())
+            {
+                return Ok(preset_runs_on_can(number));
+            }
+        }
+        let number = self.at("DPN", DEFAULT_SEND_TIMEOUT_MS);
+        if number.status == ElmStatus::AdapterError {
+            return Err(number);
+        }
+        if !refused(&number) {
+            return Ok(number.lines.first().and_then(|line| runs_on_can(line)));
+        }
+        let text = self.at("DP", DEFAULT_SEND_TIMEOUT_MS);
+        Ok(text
+            .lines
+            .first()
+            .and_then(|line| protocol_from_text(line))
+            .map(is_can_protocol))
+    }
+
     /// Sends a command somebody typed. Only what reads or sets up the adapter
     /// gets out ([`crate::guard`]); for anything else nothing is written to
     /// the adapter at all.
     pub fn send_by_hand(&mut self, command: &str, timeout_ms: u64) -> Result<ElmResult, Refusal> {
-        if check_by_hand(command)? {
-            // Raw frames and J1939: the first byte is no service there.
-            if self.j1939_kbit != 0 || matches!(self.protocol_id, 'A'..='C') {
+        if let Allowed::Request { can_header } = check_by_hand(command)? {
+            // Asked from the adapter, not remembered: a protocol chosen by
+            // hand or a reset may have changed it.
+            let can = match self.protocol_runs_on_can() {
+                Ok(can) => can,
+                Err(no_answer) => return Ok(no_answer),
+            };
+            if can.is_none() {
                 return Err(Refusal::Unchecked);
+            }
+            if can == Some(false) && (can_header || self.can_header) {
+                return Err(Refusal::CanHeader);
             }
             // Raw frames may still be on after a request to a unit with
             // extended addressing, when the adapter missed the way back.
-            if self.is_can() {
+            if can == Some(true) {
                 self.at("CAF1", DEFAULT_SEND_TIMEOUT_MS);
             }
         }

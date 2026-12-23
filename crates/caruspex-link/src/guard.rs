@@ -14,7 +14,11 @@
 //!   presets for plain CAN and for K-line without a header) and J1939: there
 //!   the first byte is a length or data and no service;
 //! - header bytes that a control unit on the K-line would read as the
-//!   service, and an extended address that would be read as a length;
+//!   service: `ATSH 52E` is kept as 00 05 2E, and KWP2000 takes that for no
+//!   address, five bytes, service 2E. Such headers belong to CAN, so a
+//!   request goes out with one only while the adapter says that a CAN
+//!   protocol is in use ([`Elm327::send_by_hand`]);
+//! - an extended address that would be read as a length;
 //! - frames the adapter sends by itself with bytes of the user's choice: the
 //!   flow control (`ATFCSD`, only 30 to 32 pass) and the wake-up message
 //!   (`ATWM`, not allowed).
@@ -22,6 +26,8 @@
 //! Commands that store something in the adapter for good are not on the list
 //! (`ATPP` except the overview `ATPPS`, `AT@3`, `ATSD`, `ATCV`, the STN
 //! commands for its memory).
+//!
+//! [`Elm327::send_by_hand`]: crate::Elm327::send_by_hand
 //!
 //! The commands are those of the ELM327 data sheet (ELM Electronics) and of
 //! the OBDLink Family Reference and Programming Manual (OBD Solutions).
@@ -39,9 +45,11 @@ pub enum Refusal {
     Service(u8),
     /// An AT or ST command that is not on the list.
     AdapterCommand,
-    /// The protocol in use carries no diagnostic services that could be
-    /// checked (J1939, raw frames).
+    /// It would go out on a protocol whose requests cannot be checked
+    /// (J1939, raw frames).
     Unchecked,
+    /// The header in use belongs to CAN and another protocol runs.
+    CanHeader,
 }
 
 impl Refusal {
@@ -71,6 +79,11 @@ impl Refusal {
             Refusal::Unchecked => l(
                 "Nicht gesendet: Auf diesem Protokoll lässt sich nicht prüfen, ob eine Anfrage nur liest.",
                 "Not sent: on this protocol it cannot be checked whether a request only reads.",
+            )
+            .to_string(),
+            Refusal::CanHeader => l(
+                "Nicht gesendet: Der Kopf ist nur für CAN, jetzt läuft aber ein anderes Protokoll. Ein Steuergerät könnte ihn dort als Befehl lesen. Wähle wieder das CAN-Protokoll oder verbinde neu.",
+                "Not sent: the header is only for CAN, but another protocol is running. A control unit could read it as a command there. Choose the CAN protocol again or reconnect.",
             )
             .to_string(),
         }
@@ -110,9 +123,18 @@ pub fn only_reads(request: &[u8]) -> bool {
     }
 }
 
-/// Checks one command typed by hand. `Ok(true)` when it goes to the car,
-/// `Ok(false)` when it only concerns the adapter.
-pub fn check_by_hand(command: &str) -> Result<bool, Refusal> {
+/// A command that may be sent.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Allowed {
+    /// It only concerns the adapter.
+    Adapter,
+    /// It goes to the car, `can_header` when it brings a header of its own
+    /// that is only safe on CAN.
+    Request { can_header: bool },
+}
+
+/// Checks one command typed by hand.
+pub fn check_by_hand(command: &str) -> Result<Allowed, Refusal> {
     // The adapter skips control characters, so they could hide something;
     // a carriage return would start a second command.
     let plain = |c: char| c.is_ascii_alphanumeric() || matches!(c, ' ' | '@' | ',' | ':');
@@ -129,15 +151,15 @@ pub fn check_by_hand(command: &str) -> Result<bool, Refusal> {
     }
     if let Some(at) = c.strip_prefix("AT") {
         return at_allowed(at)
-            .then_some(false)
+            .then_some(Allowed::Adapter)
             .ok_or(Refusal::AdapterCommand);
     }
     if let Some(parameters) = c.strip_prefix("STPX") {
-        return check_stpx(parameters).map(|()| true);
+        return check_stpx(parameters);
     }
     if let Some(st) = c.strip_prefix("ST") {
         return st_allowed(st)
-            .then_some(false)
+            .then_some(Allowed::Adapter)
             .ok_or(Refusal::AdapterCommand);
     }
     // One digit more than whole bytes is the number of answers to wait for.
@@ -145,7 +167,7 @@ pub fn check_by_hand(command: &str) -> Result<bool, Refusal> {
     if !is_hex(&c) {
         return Err(Refusal::NotACommand);
     }
-    Ok(true)
+    Ok(Allowed::Request { can_header: false })
 }
 
 fn check_request(hex: &str) -> Result<(), Refusal> {
@@ -169,20 +191,25 @@ fn hex_of(s: &str, lengths: &[usize]) -> bool {
     is_hex(s) && lengths.contains(&s.len())
 }
 
-/// A header by its length: a CAN id of 11 bits, three header bytes, or a CAN
-/// id of 29 bits. On the K-line (KWP2000) a first byte with the two top bits
-/// clear says that no address follows, and the unit takes the next byte for
-/// the service. Such headers do not pass; of the four byte form only ids
-/// whose second byte is no request (18DA.., 18DB.., 17FC..).
+/// A header: a CAN id of 11 bits (three digits), three header bytes, or a CAN
+/// id of 29 bits (eight digits).
 fn header_allowed(s: &str) -> bool {
-    let byte = |i: usize| u8::from_str_radix(&s[i..i + 2], 16).unwrap_or(0);
     is_hex(s)
         && match s.len() {
-            3 => true,
-            6 => byte(0) >= 0x40,
-            8 => byte(0) <= 0x1F && byte(2) >= 0xC0,
+            3 => s.as_bytes()[0] <= b'7',
+            6 => true,
+            8 => matches!(s.as_bytes()[0], b'0' | b'1'),
             _ => false,
         }
+}
+
+/// Whether a header is only safe on CAN. On the K-line (KWP2000) a first byte
+/// with the two top bits clear says that no address follows, and the unit
+/// takes one of the next bytes for the service. The adapter fills up three
+/// digits with zeros in front (ELM327 data sheet, `SH xyz`), so all of those
+/// are of this kind.
+pub(crate) fn is_can_header(header: &str) -> bool {
+    header.len() != 6 || header.as_bytes()[0] < b'4'
 }
 
 /// AT commands without a parameter.
@@ -251,6 +278,27 @@ fn at_allowed(c: &str) -> bool {
     })
 }
 
+/// Whether the protocol number an adapter reports (`ATDPN`: "6", "A6" with
+/// the automatic search on) is a CAN protocol; `None` when requests cannot be
+/// checked on it (J1939, the free protocols) or the answer says nothing. "0"
+/// is the search, which goes through 1 to 9 with its own headers.
+pub(crate) fn runs_on_can(number: &str) -> Option<bool> {
+    let number = number.trim();
+    match number.strip_prefix('A').unwrap_or(number) {
+        "0" | "1" | "2" | "3" | "4" | "5" => Some(false),
+        "6" | "7" | "8" | "9" => Some(true),
+        _ => None,
+    }
+}
+
+/// The same for the number of an STN chip (`STPR`).
+pub(crate) fn preset_runs_on_can(number: &str) -> Option<bool> {
+    let number = number.trim();
+    ST_PRESETS
+        .contains(&number)
+        .then(|| number.as_bytes()[0] >= b'3')
+}
+
 /// ST commands (without the "ST") without a parameter.
 const ST_PLAIN: &[&str] = &[
     "I", "IX", "DI", "DIX", "MFR", "SN", "VR", "PR", "PRS", "PBRR", "PO", "PC", "M", "MA", "FAC",
@@ -285,8 +333,9 @@ fn st_allowed(c: &str) -> bool {
 /// answers in one command. Its data go through the same check. Other
 /// parameters do not pass, `L` for one lets the data follow in a line of
 /// their own.
-fn check_stpx(parameters: &str) -> Result<(), Refusal> {
+fn check_stpx(parameters: &str) -> Result<Allowed, Refusal> {
     let mut data = false;
+    let mut can_header = false;
     for parameter in parameters.split(',') {
         let Some((key, value)) = parameter.split_once(':') else {
             return Err(Refusal::AdapterCommand);
@@ -297,17 +346,20 @@ fn check_stpx(parameters: &str) -> Result<(), Refusal> {
                 check_request(value)?;
                 data = true;
             }
-            "H" if header_allowed(value) => {}
+            "H" if header_allowed(value) => can_header |= is_can_header(value),
             "T" | "R" if number => {}
             _ => return Err(Refusal::AdapterCommand),
         }
     }
-    data.then_some(()).ok_or(Refusal::AdapterCommand)
+    data.then_some(Allowed::Request { can_header })
+        .ok_or(Refusal::AdapterCommand)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    const REQUEST: Result<Allowed, Refusal> = Ok(Allowed::Request { can_header: false });
 
     /// Every first byte, written out: a change of the list has to be made
     /// here as well.
@@ -322,8 +374,8 @@ mod tests {
             match service {
                 0x04 | 0x14 => assert_eq!(sent, Err(Refusal::Clears)),
                 // 10 01 is the default session.
-                0x10 => assert_eq!(sent, Ok(true)),
-                _ if passes.contains(&service) => assert_eq!(sent, Ok(true), "{service:02X}"),
+                0x10 => assert_eq!(sent, REQUEST),
+                _ if passes.contains(&service) => assert_eq!(sent, REQUEST, "{service:02X}"),
                 _ => assert_eq!(sent, Err(Refusal::Service(service))),
             }
         }
@@ -338,7 +390,7 @@ mod tests {
     #[test]
     fn requests_as_people_type_them() {
         for ok in ["0100", "01 0c", " 03 ", "01001", "22 F1 90", "1902FF"] {
-            assert_eq!(check_by_hand(ok), Ok(true), "{ok}");
+            assert_eq!(check_by_hand(ok), REQUEST, "{ok}");
         }
         for clears in ["04", "0 4", "041", "14FFFFFF"] {
             assert_eq!(check_by_hand(clears), Err(Refusal::Clears), "{clears}");
@@ -409,7 +461,7 @@ mod tests {
             "STFAP 700,700",
             "STCAFCP 7E0,7E8",
         ] {
-            assert_eq!(check_by_hand(ok), Ok(false), "{ok}");
+            assert_eq!(check_by_hand(ok), Ok(Allowed::Adapter), "{ok}");
         }
     }
 
@@ -453,11 +505,6 @@ mod tests {
             "ATFCSD042EF19001",
             "ATFCSD042EF1",
             "ATRTR",
-            // A header the unit takes for the service.
-            "ATSH002EF1",
-            "ATSH0014FF",
-            "ATSH002EF190",
-            "ATSH1814FFFF",
             // 01 04 01 00: a request of one byte, 04.
             "ATCEA01",
             "ATCEA07",
@@ -477,13 +524,17 @@ mod tests {
 
     #[test]
     fn a_frame_of_an_stn_chip_goes_through_the_same_check() {
-        assert_eq!(check_by_hand("STPX H:7E0, D:22F190, R:1, T:200"), Ok(true));
-        assert_eq!(check_by_hand("STPX D:0100"), Ok(true));
+        let on_can = Ok(Allowed::Request { can_header: true });
+        for h in ["7E0", "400", "0007E0", "002EF1", "18DA10F1"] {
+            let command = format!("STPX H:{h}, D:22F190, R:1, T:200");
+            assert_eq!(check_by_hand(&command), on_can, "{h}");
+        }
+        assert_eq!(check_by_hand("STPX H:686AF1, D:0100"), REQUEST);
+        assert_eq!(check_by_hand("STPX D:0100"), REQUEST);
         for (no, why) in [
             ("STPX H:7E0, D:2EF19001", Refusal::Service(0x2E)),
             ("STPX D:0100, D:3101FF00", Refusal::Service(0x31)),
             ("STPX H:7E0, D:04", Refusal::Clears),
-            ("STPX H:002EF1, D:22F190", Refusal::AdapterCommand),
             // The data would come in the next line.
             ("STPX H:7E0, L:4", Refusal::AdapterCommand),
             ("STPX H:7E0", Refusal::AdapterCommand),
@@ -492,5 +543,46 @@ mod tests {
         ] {
             assert_eq!(check_by_hand(no), Err(why), "{no}");
         }
+    }
+
+    #[test]
+    fn headers() {
+        for ok in [
+            "ATSH7DF",
+            "ATSH400",
+            "ATSH0007DF",
+            "ATSHC133F1",
+            "ATSH18DB33F1",
+        ] {
+            assert_eq!(check_by_hand(ok), Ok(Allowed::Adapter), "{ok}");
+        }
+        // More than the 11 or 29 bits of an id: the adapter would cut it.
+        for no in ["ATSHC00", "ATSH800", "ATSH38DA10F1"] {
+            assert_eq!(check_by_hand(no), Err(Refusal::AdapterCommand), "{no}");
+        }
+        for can in [
+            "7E0", "400", "52E", "0007E0", "002EF1", "3FFFFF", "18DA10F1",
+        ] {
+            assert!(is_can_header(can), "{can}");
+        }
+        for any in ["C133F1", "686AF1", "8110F1", "DA10F1"] {
+            assert!(!is_can_header(any), "{any}");
+        }
+    }
+
+    #[test]
+    fn protocols() {
+        for can in ["6", "A6", "9"] {
+            assert_eq!(runs_on_can(can), Some(true), "{can}");
+        }
+        for other in ["0", "A0", "A5", "3"] {
+            assert_eq!(runs_on_can(other), Some(false), "{other}");
+        }
+        for unknown in ["A", "B", "C", "AB", "?", "", "66", "OK"] {
+            assert_eq!(runs_on_can(unknown), None, "{unknown:?}");
+        }
+        assert_eq!(preset_runs_on_can("53"), Some(true));
+        assert_eq!(preset_runs_on_can("24"), Some(false));
+        assert_eq!(preset_runs_on_can("31"), None);
     }
 }

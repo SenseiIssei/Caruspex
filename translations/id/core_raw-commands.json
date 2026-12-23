@@ -3,5 +3,6 @@
  "c-raw-commands-2": "Tidak dikirim: layanan %1 tidak ada dalam daftar permintaan yang hanya membaca. Secara manual, Caruspex tidak mengirim apa pun yang dapat mengubah sesuatu di mobil.",
  "c-raw-commands-3": "Tidak dikirim: perintah adaptor ini tidak diizinkan di sini. Perintah ini bisa menyimpan sesuatu secara permanen di adaptor, mengirim byte sendiri ke mobil atau melewati pemeriksaan, atau Caruspex tidak mengenalnya.",
  "c-raw-commands-4": "Tidak dikirim: ini bukan satu perintah tunggal. Yang diizinkan satu baris seperti ATI atau 0100.",
- "c-raw-commands-5": "Tidak dikirim: ini akan menghapus memori kesalahan. Untuk itu ada halaman \"Memori kesalahan\", yang bertanya lebih dulu."
+ "c-raw-commands-5": "Tidak dikirim: ini akan menghapus memori kesalahan. Untuk itu ada halaman \"Memori kesalahan\", yang bertanya lebih dulu.",
+ "c-raw-commands-6": "Tidak dikirim: header ini hanya untuk CAN, tetapi protokol lain sedang berjalan. Di sana unit kontrol dapat membacanya sebagai perintah. Pilih lagi protokol CAN atau sambungkan ulang."
 }
