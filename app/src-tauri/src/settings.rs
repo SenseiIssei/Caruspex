@@ -48,9 +48,6 @@ pub struct AppSettings {
     pub confirm_clear: bool,
 
     // --- K-Line --------------------------------------------------------------
-    /// Session type for basic settings on KWP2000. Not publicly documented,
-    /// hence selectable.
-    pub basic_setting_session: i32,
     pub basic_setting_interval_ms: i32,
     pub kkl_ecu_address: i32,
 
@@ -121,7 +118,6 @@ impl Default for AppSettings {
             speak_warnings: true,
             clear_attempts: 5,
             confirm_clear: true,
-            basic_setting_session: 0x85,
             basic_setting_interval_ms: 180,
             kkl_ecu_address: 0x01,
             log_raw: true,
@@ -264,7 +260,6 @@ pub mod legacy {
         v.clear_attempts = int("loeschen", "versuche", v.clear_attempts);
         v.confirm_clear = flag("loeschen", "nachfragen", v.confirm_clear);
 
-        v.basic_setting_session = int("kline", "sitzungsart", v.basic_setting_session);
         v.basic_setting_interval_ms = int("kline", "takt", v.basic_setting_interval_ms);
         v.kkl_ecu_address = int("kline", "steuergeraet", v.kkl_ecu_address);
 
@@ -454,12 +449,13 @@ mod tests {
     fn defaults_match_the_interface() {
         let v = serde_json::to_value(AppSettings::default()).unwrap();
         assert_eq!(v["protocolOrder"], "kline");
-        assert_eq!(v["basicSettingSession"], 0x85);
         assert_eq!(v["pollIntervalMs"], 20);
         assert_eq!(v["checkUpdates"], true);
         assert_eq!(v["autoInstallUpdates"], false);
         // Missing fields take their default.
-        let partial: AppSettings = serde_json::from_str(r#"{"pollIntervalMs": 50}"#).unwrap();
+        // One that is gone, from an older version, does not get in the way.
+        let partial: AppSettings =
+            serde_json::from_str(r#"{"basicSettingSession": 133, "pollIntervalMs": 50}"#).unwrap();
         assert_eq!(partial.poll_interval_ms, 50);
         assert_eq!(partial.clear_attempts, 5);
     }
@@ -562,7 +558,6 @@ mod tests {
         assert_eq!(v.last_port, "/dev/cu.usbserial-110");
         assert_eq!(v.poll_interval_ms, 50);
         assert!(!v.confirm_clear);
-        assert_eq!(v.basic_setting_session, 0x89);
         assert_eq!(v.log_path, "/Users/fahrer/caruspex.log");
         assert!(!v.check_updates);
         // Not in the file: the defaults.

@@ -18,7 +18,7 @@ Szczerze: jeszcze nie. Caruspex jest testowany na symulowanych sterownikach. Na 
 
 ## Czy Caruspex może zepsuć mi auto?
 
-Caruspex głównie odczytuje. Zapisuje tylko po zapytaniu cię o zgodę: kasowanie kodów błędów oraz, przez kabel VAG KKL, test elementów wykonawczych i podstawowe ustawienie przepustnicy. Nigdy nie koduje, nigdy nie programuje i nigdy nie zmienia wartości adaptacji. Nie używaj go podczas jazdy.
+Caruspex głównie odczytuje. Zapisuje tylko po zapytaniu cię o zgodę: kasowanie kodów błędów oraz, przez kabel VAG KKL, test elementów wykonawczych i podstawowe ustawienie przepustnicy (tylko przez KWP1281). Nigdy nie koduje, nigdy nie programuje i nigdy nie zmienia wartości adaptacji. Nie używaj go podczas jazdy.
 
 ## Czy może zmienić przebieg, immobilizer albo dokodować funkcje?
 

@@ -165,7 +165,7 @@ BMW, poslech vysílaných hodnot (Tesla), záznam a přehrávání.
 ![Všechny řídicí jednotky](docs/screenshot-ecus.png)
 
 ### VW a Audi přes kabel KKL (KWP1281 a KWP2000)
-- Adaptace škrticí klapky: skutečné základní nastavení v měřicím bloku 060 nebo 098.
+- Adaptace škrticí klapky: skutečné základní nastavení v měřicím bloku 060 nebo 098 (jen přes KWP1281; přes KWP2000 a TP 2.0 zatím zablokováno, protože žádný bezpečný postup není doložen).
 - Prohledání všech řídicích jednotek včetně ABS, airbagu, přístrojového panelu a komfortu, s tisknutelnou zprávou.
 - Adaptační kanály a testy akčních členů, záměrně jen pro čtení.
 
@@ -239,7 +239,7 @@ Kabel KKL propouští K-Line surově, takže protokolem může mluvit Caruspex s
 | Protokol | Typický pro | Základní nastavení |
 |---|---|---|
 | KWP1281 (blokový protokol) | motory 1.4 MPI | vlastní příkaz (blok 0x28) |
-| KWP2000 (ISO 14230) | 1.6 FSI s Bosch MED | vlastní diagnostická relace, pak čtení bloku |
+| KWP2000 (ISO 14230) | 1.6 FSI s Bosch MED | zatím zablokováno, bezpečný postup není doložen |
 
 Adaptační kanály a testy akčních členů jsou zatím implementovány na cestě KWP1281; u KWP2000
 to aplikace oznámí, místo aby mlčky selhala.

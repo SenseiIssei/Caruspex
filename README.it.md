@@ -165,7 +165,7 @@ BMW, ascolto dei valori in broadcast (Tesla), registrazione e riproduzione.
 ![Tutte le centraline](docs/screenshot-ecus.png)
 
 ### VW e Audi tramite un cavo KKL (KWP1281 e KWP2000)
-- Adattamento del corpo farfallato: la vera regolazione di base nel blocco di misura 060 o 098.
+- Adattamento del corpo farfallato: la vera regolazione di base nel blocco di misura 060 o 098 (solo via KWP1281; via KWP2000 e TP 2.0 per ora è bloccata, perché non è documentato un metodo sicuro).
 - Scansione di tutte le centraline, compresi ABS, airbag, quadro strumenti e comfort, con un rapporto stampabile.
 - Canali di adattamento e test delle uscite, volutamente di sola lettura.
 
@@ -239,7 +239,7 @@ Un cavo KKL fa passare la K-Line grezza, quindi Caruspex può parlare il protoco
 | Protocollo | Tipico di | Impostazioni di base |
 |---|---|---|
 | KWP1281 (protocollo a blocchi) | motori 1.4 MPI | comando dedicato (blocco 0x28) |
-| KWP2000 (ISO 14230) | 1.6 FSI con Bosch MED | sessione di diagnosi dedicata, poi lettura del blocco |
+| KWP2000 (ISO 14230) | 1.6 FSI con Bosch MED | per ora bloccata, nessun metodo sicuro documentato |
 
 I canali di adattamento e i test delle uscite sono per ora implementati sul percorso KWP1281; su KWP2000 l'
 applicazione lo segnala invece di fallire in silenzio.

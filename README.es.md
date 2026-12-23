@@ -165,7 +165,7 @@ BMW, escucha de valores de difusión (Tesla), grabación y reproducción.
 ![Todas las unidades de control](docs/screenshot-ecus.png)
 
 ### VW y Audi con un cable KKL (KWP1281 y KWP2000)
-- Adaptación de la mariposa: el ajuste básico real en el bloque de medición 060 o 098.
+- Adaptación de la mariposa: el ajuste básico real en el bloque de medición 060 o 098 (solo por KWP1281; por KWP2000 y TP 2.0 está bloqueado por ahora, porque no hay un método seguro documentado).
 - Escaneo de todas las unidades de control, incluidos ABS, airbag, cuadro de instrumentos y confort, con un informe imprimible.
 - Canales de adaptación y pruebas de salidas, de solo lectura a propósito.
 
@@ -239,7 +239,7 @@ Un cable KKL transmite la K-Line en bruto, así que Caruspex puede hablar el pro
 | Protocolo | Típico de | Ajustes básicos |
 |---|---|---|
 | KWP1281 (protocolo de bloques) | motores 1.4 MPI | comando propio (bloque 0x28) |
-| KWP2000 (ISO 14230) | 1.6 FSI con Bosch MED | sesión de diagnóstico propia y después lectura de bloque |
+| KWP2000 (ISO 14230) | 1.6 FSI con Bosch MED | bloqueado por ahora, sin método seguro documentado |
 
 Los canales de adaptación y las pruebas de salidas están implementados por ahora en la ruta KWP1281; en KWP2000 la
 aplicación lo indica en lugar de fallar en silencio.

@@ -73,8 +73,6 @@
 .throttle-gauges .gauge { flex: none; }
 .throttle-steps { margin: 0; padding-inline-start: 20px; color: var(--text-muted); display: flex; flex-direction: column; gap: 4px; }
 .throttle-steps li::marker { color: var(--accent); font-weight: 700; }
-.throttle-session { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-.throttle-session .select { min-width: 240px; }
 
 /* --- Adaptation and actuators ------------------------------------------------------------ */
 

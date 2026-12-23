@@ -22,7 +22,7 @@ Caruspex adalah program diagnosis gratis untuk mobil dan sepeda motor. Ia berjal
 3. Cari adaptormu di [adaptor dan antarmuka](interfaces.md).
 4. Baca apa yang disimpan dan dikirim Caruspex di [privasi](privacy.md). Singkatnya: tidak ada yang keluar dari komputermu kecuali kamu sendiri yang membagikannya.
 
-> Caruspex sebagian besar hanya membaca. Ia menulis hanya setelah bertanya kepada Anda: penghapusan kode kesalahan dan, lewat kabel VAG KKL, uji aktuator serta setelan dasar throttle. Ia tidak pernah melakukan coding unit kontrol, tidak pernah mengubah jarak tempuh, dan tidak pernah menyentuh immobilizer.
+> Caruspex sebagian besar hanya membaca. Ia menulis hanya setelah bertanya kepada Anda: penghapusan kode kesalahan dan, lewat kabel VAG KKL, uji aktuator serta setelan dasar throttle (hanya lewat KWP1281). Ia tidak pernah melakukan coding unit kontrol, tidak pernah mengubah jarak tempuh, dan tidak pernah menyentuh immobilizer.
 
 ## Tanpa memasang
 

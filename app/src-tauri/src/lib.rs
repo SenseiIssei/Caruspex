@@ -473,7 +473,6 @@ pub fn run() {
             commands::start_basic_setting,
             commands::watch_measuring_group,
             commands::stop_basic_setting,
-            commands::set_basic_setting_session,
             commands::scan_all_ecus,
             commands::scan_bmw,
             commands::clear_bmw_unit,

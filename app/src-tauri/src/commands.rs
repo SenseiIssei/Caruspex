@@ -1376,11 +1376,6 @@ pub fn stop_basic_setting(state: State<'_, AppState>) {
 }
 
 #[tauri::command]
-pub fn set_basic_setting_session(state: State<'_, AppState>, mode: i32) {
-    job(&state, Job::SetBasicSettingSession(mode));
-}
-
-#[tauri::command]
 pub fn scan_all_ecus(state: State<'_, AppState>, device: String, clear_attempts: i32) {
     job(
         &state,

@@ -165,7 +165,7 @@ adreslemesi, yayın değerlerini dinleme (Tesla), kayıt ve tekrar oynatma.
 ![Tüm kontrol üniteleri](docs/screenshot-ecus.png)
 
 ### KKL kablosuyla VW ve Audi (KWP1281 ve KWP2000)
-- Gaz kelebeği gövdesi adaptasyonu: 060 veya 098 ölçüm bloğundaki gerçek temel ayar.
+- Gaz kelebeği gövdesi adaptasyonu: 060 veya 098 ölçüm bloğundaki gerçek temel ayar (yalnızca KWP1281 ile; KWP2000 ve TP 2.0 ile şimdilik kapalı, çünkü belgelenmiş güvenli bir yol yok).
 - ABS, hava yastığı, gösterge paneli ve konfor dahil tüm kontrol ünitelerini tarama, yazdırılabilir raporla.
 - Adaptasyon kanalları ve çıkış testleri, bilerek salt okunur.
 
@@ -239,7 +239,7 @@ KKL kablosu K-Line'ı ham olarak geçirir, böylece Caruspex protokolü kendisi 
 | Protokol | Tipik olduğu yer | Temel ayarlar |
 |---|---|---|
 | KWP1281 (blok protokolü) | 1.4 MPI motorlar | ayrı komut (blok 0x28) |
-| KWP2000 (ISO 14230) | Bosch MED'li 1.6 FSI | ayrı teşhis oturumu, sonra blok okuma |
+| KWP2000 (ISO 14230) | Bosch MED'li 1.6 FSI | şimdilik kapalı, belgelenmiş güvenli bir yol yok |
 
 Adaptasyon kanalları ve çıkış testleri şu anda KWP1281 yolunda uygulanmıştır; KWP2000'de
 uygulama sessizce başarısız olmak yerine bunu söyler.

@@ -436,6 +436,39 @@ fn torque_csv_bad_lines_are_skipped_and_named() {
     assert!(pids.is_empty() && errors.is_empty());
 }
 
+/// Outside the diagnostic addresses the bytes would be a message of the
+/// running car.
+#[test]
+fn a_list_only_asks_diagnostic_addresses() {
+    let _lang = language(Language::English);
+    let read = |header: &str| {
+        parse_torque_csv(
+            &format!("Name,ModeAndPID,Equation,Header\nValue,2101,A,{header}\n"),
+            USER_KEY_BASE,
+        )
+    };
+    for header in [
+        "241", "258", "590", "600", "6F1", "7DF", "7E0", "7E7", "14DA10F1", "17FC007B", "DA10F1",
+        "18DB33F1", "18FC0001", "1DD00001",
+    ] {
+        let (pids, errors) = read(header);
+        assert_eq!(pids.len(), 1, "{header}: {errors:?}");
+    }
+    for header in [
+        "0", "1A0", "240", "259", "58F", "591", "5FF", "7E8", "7FF", "18FEF100", "18EA00F9",
+        "0CF00400", "1FFFFFFF",
+    ] {
+        let (pids, errors) = read(header);
+        assert!(pids.is_empty(), "{header}");
+        assert_eq!(errors.len(), 1, "{header}");
+        assert!(
+            errors[0].starts_with("Line 2: ") && errors[0].contains("diagnostic address"),
+            "{}",
+            errors[0]
+        );
+    }
+}
+
 /// A list can come from anybody: a line that writes, clears, unlocks or
 /// controls is named and left out, the others stay.
 #[test]
