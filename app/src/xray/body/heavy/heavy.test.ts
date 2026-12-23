@@ -27,7 +27,7 @@ const data = catalog as unknown as { generations: (string | number)[][]; measure
 
 // A truck of a size the catalog does not have.
 function sized(car: string, size: [number, number, number]): CarLayout {
-  const id = String(data.generations.findIndex((g) => g.slice(0, 3).join("|") === car.split("|").slice(0, 3).join("|")));
+  const id = car.split("|").slice(0, 3).join("|");
   const before = data.measured[id];
   data.measured[id] = [...size, 0, 0, 0, "", ""];
   try {
