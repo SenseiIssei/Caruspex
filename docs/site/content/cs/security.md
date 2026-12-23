@@ -15,8 +15,8 @@ kybernetické odolnosti (Cyber Resilience Act, příloha II), pokud se týkají 
 - **Účel**: čtení a vysvětlení diagnostických dat aut, motocyklů a nákladních vozidel přes vlastní adaptér na
   vlastním počítači. Bez účtu, bez cloudu a bez sledování ([Soukromí](privacy.md)).
 - **Bezpečnostní vlastnosti**: čtení v autě nikdy nic nemění a vše, co auto přiměje něco udělat, se nejdřív zeptá.
-  Aktualizace se nainstaluje jen tehdy, když její podpis odpovídá klíči zabudovanému v aplikaci. Caruspex neotevírá
-  žádný síťový port a nespouští kód ze souborů ani z internetu.
+  Aktualizace se nainstaluje jen tehdy, když její podpis odpovídá jednomu ze dvou klíčů zabudovaných v aplikaci.
+  Caruspex neotevírá žádný síťový port a nespouští kód ze souborů ani z internetu.
 
 ## Nahlášení zranitelnosti {#report}
 
@@ -64,7 +64,7 @@ kontrolní součet k porovnání s řádkem v `SHA256SUMS`.
 1. Odinstalujte program: ve Windows v Nastavení, Aplikace; v macOS přetáhněte Caruspex ze složky Aplikace; v Linuxu
    smažte AppImage nebo použijte `sudo apt remove caruspex`.
 2. Smažte data: tlačítko **Otevřít umístění úložiště** v nastavení ukáže složky s nastavením, garáží a hlášeními o
-   pádech. Smažte je. Záznamy a zprávy uložené vámi jsou tam, kam jste je uložili. Verze po 0.31 mají v nastavení
+   pádech. Smažte je. Záznamy a zprávy uložené vámi jsou tam, kam jste je uložili. Od verze 0.32 je v nastavení
    také tlačítko **Smazat všechna data**; použijte ho před odinstalováním.
 3. V telefonu aplikaci smažte. Tím se smažou i její data. Záloha telefonu může ještě obsahovat kopii.
 

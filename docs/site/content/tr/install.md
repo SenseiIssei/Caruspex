@@ -60,7 +60,7 @@ caruspex_cli log --demo --pids 0C,0D,05 --every 500 --seconds 60
 
 ## Güncellemeler
 
-Caruspex her kurulumda bir kez güncelleme aranıp aranmayacağını sorar. Yalnızca evet yanıtından sonra GitHub'a daha yeni bir sürüm olup olmadığını sorar, başka hiçbir şey sormaz. Yeni bir sürüm yalnızca imzası uygulamaya gömülü anahtarla eşleşirse kurulur. Kontrol ve otomatik kurulum ayarlardan istediğiniz zaman değiştirilebilir.
+Caruspex her kurulumda bir kez güncelleme aranıp aranmayacağını sorar. Yalnızca evet yanıtından sonra GitHub'a daha yeni bir sürüm olup olmadığını sorar, başka hiçbir şey sormaz. Yeni bir sürüm yalnızca imzası uygulamaya gömülü iki anahtardan biriyle eşleşirse kurulur. Kontrol ve otomatik kurulum ayarlardan istediğiniz zaman değiştirilebilir.
 
 ## Paket yöneticileri
 

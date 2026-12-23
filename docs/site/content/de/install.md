@@ -60,7 +60,7 @@ caruspex_cli log --demo --pids 0C,0D,05 --every 500 --seconds 60
 
 ## Updates
 
-Caruspex fragt bei jeder Installation einmal, ob es nach Updates suchen soll. Erst nach einem Ja fragt es bei GitHub nach, ob es eine neuere Version gibt, und sonst nichts. Eine neue Version wird nur installiert, wenn ihre Signatur zum eingebauten Schlüssel passt. Die Suche und die automatische Installation lassen sich jederzeit in den Einstellungen ändern.
+Caruspex fragt bei jeder Installation einmal, ob es nach Updates suchen soll. Erst nach einem Ja fragt es bei GitHub nach, ob es eine neuere Version gibt, und sonst nichts. Eine neue Version wird nur installiert, wenn ihre Signatur zu einem der beiden eingebauten Schlüssel passt. Die Suche und die automatische Installation lassen sich jederzeit in den Einstellungen ändern.
 
 ## Paketverwaltungen
 

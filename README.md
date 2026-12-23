@@ -202,9 +202,9 @@ addressing, listening to broadcast values (Tesla), recording and replay.
 - Beginner and pro mode: beginners see the everyday pages, the workshop tools (KKL, adaptation, raw commands, addresses) appear in pro mode.
 - 18 languages; settings apply immediately.
 - Updates itself: at start it asks GitHub for the newest release and nothing else (no data about you or the car).
-  A newer version is downloaded from the GitHub releases, installed only if its signature matches the key built into
-  the app, and Caruspex restarts; it asks first unless "Install updates automatically" is on. Both can be switched off
-  in the settings.
+  A newer version is downloaded from the GitHub releases, installed only if its signature matches one of the two
+  keys built into the app, and Caruspex restarts; it asks first unless "Install updates automatically" is on. Both
+  can be switched off in the settings.
 
 ## Supported vehicles
 

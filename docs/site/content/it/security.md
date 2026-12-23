@@ -16,8 +16,8 @@ commerciale.
 - **Scopo**: leggere e spiegare i dati di diagnosi di auto, moto e camion con il proprio adattatore, sul proprio
   computer. Nessun account, nessun cloud, nessun tracciamento ([Privacy](privacy.md)).
 - **Proprietà di sicurezza**: leggere non cambia mai nulla nell'auto, e tutto ciò che fa agire l'auto chiede prima
-  conferma. Un aggiornamento viene installato solo se la sua firma corrisponde alla chiave integrata nell'app.
-  Caruspex non apre porte di rete e non esegue codice da file o da internet.
+  conferma. Un aggiornamento viene installato solo se la sua firma corrisponde a una delle due chiavi integrate
+  nell'app. Caruspex non apre porte di rete e non esegue codice da file o da internet.
 
 ## Segnalare una vulnerabilità {#report}
 
@@ -67,7 +67,7 @@ checksum da confrontare con la riga di `SHA256SUMS`.
    su Linux cancellate l'AppImage oppure usate `sudo apt remove caruspex`.
 2. Cancellate i dati: il pulsante **Apri la cartella di salvataggio** nelle impostazioni mostra le cartelle con le
    impostazioni, il garage e i rapporti di arresto anomalo. Cancellatele. Registrazioni e rapporti salvati da voi
-   restano dove li avete salvati. Le versioni successive alla 0.31 hanno anche il pulsante **Elimina tutti i dati**
+   restano dove li avete salvati. Dalla versione 0.32 c'è anche il pulsante **Elimina tutti i dati**
    nelle impostazioni; usatelo prima di disinstallare.
 3. Sul telefono eliminate l'app. Così si cancellano anche i suoi dati. Un backup del telefono può contenerne ancora
    una copia.

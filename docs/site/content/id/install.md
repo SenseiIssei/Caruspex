@@ -60,7 +60,7 @@ caruspex_cli log --demo --pids 0C,0D,05 --every 500 --seconds 60
 
 ## Pembaruan
 
-Pada setiap pemasangan, Caruspex bertanya satu kali apakah perlu mencari pembaruan. Hanya setelah dijawab ya, Caruspex bertanya ke GitHub apakah ada versi yang lebih baru, dan tidak lebih dari itu. Versi baru hanya dipasang kalau tanda tangannya cocok dengan kunci yang tertanam di aplikasi. Pemeriksaan dan pemasangan otomatis bisa diubah kapan saja di pengaturan.
+Pada setiap pemasangan, Caruspex bertanya satu kali apakah perlu mencari pembaruan. Hanya setelah dijawab ya, Caruspex bertanya ke GitHub apakah ada versi yang lebih baru, dan tidak lebih dari itu. Versi baru hanya dipasang kalau tanda tangannya cocok dengan salah satu dari dua kunci yang tertanam di aplikasi. Pemeriksaan dan pemasangan otomatis bisa diubah kapan saja di pengaturan.
 
 ## Pengelola paket
 

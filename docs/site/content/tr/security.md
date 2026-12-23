@@ -15,8 +15,8 @@ Resilience Act, Ek II) kullanıcılar için istediği bilgileri, özgür ve tica
 - **Amaç**: otomobillerin, motosikletlerin ve kamyonların arıza teşhis verilerini kendi adaptörünüzle, kendi
   bilgisayarınızda okumak ve açıklamak. Hesap yok, bulut yok, izleme yok ([Gizlilik](privacy.md)).
 - **Güvenlik özellikleri**: okumak araçta hiçbir şeyi değiştirmez; aracın bir şey yapmasına yol açan her işlem önce
-  sorar. Bir güncelleme yalnızca imzası uygulamaya gömülü anahtarla eşleşirse kurulur. Caruspex ağ portu açmaz,
-  dosyalardan ya da internetten gelen kodu çalıştırmaz.
+  sorar. Bir güncelleme yalnızca imzası uygulamaya gömülü iki anahtardan biriyle eşleşirse kurulur. Caruspex ağ portu
+  açmaz, dosyalardan ya da internetten gelen kodu çalıştırmaz.
 
 ## Güvenlik açığı bildirmek {#report}
 
@@ -66,7 +66,7 @@ içindeki satırla karşılaştırılacak toplamı gösterir.
    sürükleyerek; Linux'ta AppImage dosyasını silerek ya da `sudo apt remove caruspex` ile.
 2. Verilerinizi silin: ayarlardaki **Depolama konumunu aç** düğmesi ayarların, garajın ve çökme raporlarının
    bulunduğu klasörleri gösterir. Onları silin. Kendi kaydettiğiniz kayıtlar ve raporlar, kaydettiğiniz yerdedir.
-   0.31 sonrası sürümlerde ayarlarda **Tüm verileri sil** düğmesi de vardır; programı kaldırmadan önce ona basın.
+   0.32 sürümünden itibaren ayarlarda **Tüm verileri sil** düğmesi de vardır; programı kaldırmadan önce ona basın.
 3. Telefonda uygulamayı silin. Verileri de onunla birlikte silinir. Telefonun yedeğinde bir kopya kalmış olabilir.
 
 ## Geliştiriciler ve şirketler için {#integrators}
