@@ -1370,11 +1370,8 @@ export class XrayScene {
 
   // Starts the frames again once the page is shown and the window visible.
   private resume(): void {
-    if (this.active && !this.hidden && !this.raf && !this.disposed) {
-      this.invalidate();
-      this.last = 0;
-      this.raf = requestAnimationFrame(this.loop);
-    }
+    // Nothing more: a second request would run two loops side by side.
+    this.invalidate();
   }
 
   private tint(css: string): THREE.Color {
@@ -1665,6 +1662,8 @@ export class XrayScene {
       start: performance.now(),
       duration: 1000,
     };
+    // At rest there is no frame that would start it.
+    this.invalidate();
   }
 
   // --- Input -------------------------------------------------------------------------------
