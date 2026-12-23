@@ -1,0 +1,7 @@
+{
+ "c-raw-commands-1": "Neodesláno: u tohoto protokolu nelze ověřit, zda dotaz jen čte.",
+ "c-raw-commands-2": "Neodesláno: služba %1 není na seznamu dotazů, které jen čtou. Ručně Caruspex neposílá nic, co by mohlo v autě něco změnit.",
+ "c-raw-commands-3": "Neodesláno: tento příkaz adaptéru tu není povolen. Mohl by něco trvale uložit do adaptéru, poslat do auta vlastní bajty nebo obejít kontrolu, nebo ho Caruspex nezná.",
+ "c-raw-commands-4": "Neodesláno: toto není jeden příkaz. Povolen je jeden řádek jako ATI nebo 0100.",
+ "c-raw-commands-5": "Neodesláno: tím by se smazala paměť závad. K tomu slouží stránka \"Paměť závad\", která se nejdřív zeptá."
+}

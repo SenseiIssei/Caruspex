@@ -1,0 +1,7 @@
+{
+ "c-raw-commands-1": "No enviado: en este protocolo no se puede comprobar si una consulta solo lee.",
+ "c-raw-commands-2": "No enviado: el servicio %1 no está en la lista de consultas que solo leen. A mano, Caruspex no envía nada que pueda cambiar algo en el coche.",
+ "c-raw-commands-3": "No enviado: este comando del adaptador no está permitido aquí. Podría guardar algo de forma permanente en el adaptador, enviar bytes propios al coche o eludir la comprobación, o Caruspex no lo conoce.",
+ "c-raw-commands-4": "No enviado: esto no es un solo comando. Se permite una línea como ATI o 0100.",
+ "c-raw-commands-5": "No enviado: esto borraría la memoria de averías. Para eso está la página \"Memoria de averías\", que pregunta antes."
+}

@@ -19,6 +19,7 @@ pub mod bluetooth;
 #[cfg(feature = "bt-classic")]
 pub mod bt_classic;
 pub mod elm327;
+pub mod guard;
 pub mod kkl_cable;
 pub mod kline_stream;
 pub mod kline_timed;

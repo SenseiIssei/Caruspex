@@ -1,0 +1,496 @@
+//! What may be sent to the adapter by hand. The field for raw commands is
+//! for reading and for setting up the adapter; nothing typed there may change
+//! anything in the car. Clearing codes has its own button, which asks first.
+//!
+//! Everything here is a list of what is allowed. A service or a command that
+//! is not on it stays unsent, also one nobody thought of. What counts are the
+//! bytes that reach the bus, so the settings that would let bytes slip past
+//! the check are not on the list either:
+//!
+//! - an empty line, with which an ELM327 repeats its last command, whatever
+//!   that was, and line breaks or `|`, which put a second command behind the
+//!   first;
+//! - raw frames (`ATCAF0`, the user protocols B and C with `ATPB`, the STN
+//!   presets for plain CAN and for K-line without a header) and J1939: there
+//!   the first byte is a length or data and no service;
+//! - header bytes that a control unit on the K-line would read as the
+//!   service, and an extended address that would be read as a length;
+//! - frames the adapter sends by itself with bytes of the user's choice: the
+//!   flow control (`ATFCSD`, only 30 to 32 pass) and the wake-up message
+//!   (`ATWM`, not allowed).
+//!
+//! Commands that store something in the adapter for good are not on the list
+//! (`ATPP` except the overview `ATPPS`, `AT@3`, `ATSD`, `ATCV`, the STN
+//! commands for its memory).
+//!
+//! The commands are those of the ELM327 data sheet (ELM Electronics) and of
+//! the OBDLink Family Reference and Programming Manual (OBD Solutions).
+
+use caruspex_i18n::l;
+
+/// Why a command typed by hand is not sent.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Refusal {
+    /// Empty, or with characters no single command has.
+    NotACommand,
+    /// Clears the fault memory (04, 14).
+    Clears,
+    /// A service that is not known to only read.
+    Service(u8),
+    /// An AT or ST command that is not on the list.
+    AdapterCommand,
+    /// The protocol in use carries no diagnostic services that could be
+    /// checked (J1939, raw frames).
+    Unchecked,
+}
+
+impl Refusal {
+    /// The reason in the active language.
+    pub fn text(&self) -> String {
+        match self {
+            Refusal::NotACommand => l(
+                "Nicht gesendet: Das ist kein einzelner Befehl. Erlaubt ist eine Zeile wie ATI oder 0100.",
+                "Not sent: this is not a single command. One line such as ATI or 0100 is allowed.",
+            )
+            .to_string(),
+            Refusal::Clears => l(
+                "Nicht gesendet: Damit würdest du den Fehlerspeicher löschen. Dafür gibt es die Seite \"Fehlerspeicher\", die vorher nachfragt.",
+                "Not sent: this would clear the fault memory. The page \"Fault memory\" does that and asks first.",
+            )
+            .to_string(),
+            Refusal::Service(service) => l(
+                "Nicht gesendet: Der Dienst %1 steht nicht auf der Liste der Anfragen, die nur lesen. Von Hand sendet Caruspex nichts, was im Auto etwas ändern kann.",
+                "Not sent: service %1 is not on the list of requests that only read. By hand, Caruspex sends nothing that can change something in the car.",
+            )
+            .replace("%1", &format!("{service:02X}")),
+            Refusal::AdapterCommand => l(
+                "Nicht gesendet: Dieser Adapterbefehl ist hier nicht erlaubt. Er könnte etwas dauerhaft im Adapter speichern, eigene Bytes ins Auto schicken oder die Prüfung umgehen, oder Caruspex kennt ihn nicht.",
+                "Not sent: this adapter command is not allowed here. It could store something in the adapter for good, send bytes of its own to the car or get around the check, or Caruspex does not know it.",
+            )
+            .to_string(),
+            Refusal::Unchecked => l(
+                "Nicht gesendet: Auf diesem Protokoll lässt sich nicht prüfen, ob eine Anfrage nur liest.",
+                "Not sent: on this protocol it cannot be checked whether a request only reads.",
+            )
+            .to_string(),
+        }
+    }
+}
+
+/// Whether a diagnostic request (service byte first) only reads: the OBD
+/// services except clearing (04) and control (08), and from UDS and KWP2000
+/// the fault lists (12, 13, 17, 18, 19), identification (1A), data (21, 22),
+/// tester present (3E) and the default and extended session (10 01, 10 03).
+///
+/// Reading memory by address (23) is left out on purpose: it can bring out
+/// what belongs to the immobiliser.
+pub fn only_reads(request: &[u8]) -> bool {
+    match request {
+        [0x10, rest @ ..] => matches!(rest, [0x01] | [0x03]),
+        [service, ..] => matches!(
+            service,
+            0x01 | 0x02
+                | 0x03
+                | 0x05
+                | 0x06
+                | 0x07
+                | 0x09
+                | 0x0A
+                | 0x12
+                | 0x13
+                | 0x17
+                | 0x18
+                | 0x19
+                | 0x1A
+                | 0x21
+                | 0x22
+                | 0x3E
+        ),
+        [] => false,
+    }
+}
+
+/// Checks one command typed by hand. `Ok(true)` when it goes to the car,
+/// `Ok(false)` when it only concerns the adapter.
+pub fn check_by_hand(command: &str) -> Result<bool, Refusal> {
+    // The adapter skips control characters, so they could hide something;
+    // a carriage return would start a second command.
+    let plain = |c: char| c.is_ascii_alphanumeric() || matches!(c, ' ' | '@' | ',' | ':');
+    if !command.chars().all(plain) {
+        return Err(Refusal::NotACommand);
+    }
+    let c: String = command
+        .chars()
+        .filter(|c| *c != ' ')
+        .map(|c| c.to_ascii_uppercase())
+        .collect();
+    if c.is_empty() {
+        return Err(Refusal::NotACommand);
+    }
+    if let Some(at) = c.strip_prefix("AT") {
+        return at_allowed(at)
+            .then_some(false)
+            .ok_or(Refusal::AdapterCommand);
+    }
+    if let Some(parameters) = c.strip_prefix("STPX") {
+        return check_stpx(parameters).map(|()| true);
+    }
+    if let Some(st) = c.strip_prefix("ST") {
+        return st_allowed(st)
+            .then_some(false)
+            .ok_or(Refusal::AdapterCommand);
+    }
+    // One digit more than whole bytes is the number of answers to wait for.
+    check_request(&c[..c.len() & !1])?;
+    if !is_hex(&c) {
+        return Err(Refusal::NotACommand);
+    }
+    Ok(true)
+}
+
+fn check_request(hex: &str) -> Result<(), Refusal> {
+    if hex.is_empty() || !is_hex(hex) {
+        return Err(Refusal::NotACommand);
+    }
+    let bytes = crate::hex_to_bytes(hex);
+    match bytes[0] {
+        0x04 | 0x14 => Err(Refusal::Clears),
+        _ if only_reads(&bytes) => Ok(()),
+        service => Err(Refusal::Service(service)),
+    }
+}
+
+fn is_hex(s: &str) -> bool {
+    s.bytes().all(|b| b.is_ascii_hexdigit())
+}
+
+/// Hex digits, as many as one of `lengths` says.
+fn hex_of(s: &str, lengths: &[usize]) -> bool {
+    is_hex(s) && lengths.contains(&s.len())
+}
+
+/// A header by its length: a CAN id of 11 bits, three header bytes, or a CAN
+/// id of 29 bits. On the K-line (KWP2000) a first byte with the two top bits
+/// clear says that no address follows, and the unit takes the next byte for
+/// the service. Such headers do not pass; of the four byte form only ids
+/// whose second byte is no request (18DA.., 18DB.., 17FC..).
+fn header_allowed(s: &str) -> bool {
+    let byte = |i: usize| u8::from_str_radix(&s[i..i + 2], 16).unwrap_or(0);
+    is_hex(s)
+        && match s.len() {
+            3 => true,
+            6 => byte(0) >= 0x40,
+            8 => byte(0) <= 0x1F && byte(2) >= 0xC0,
+            _ => false,
+        }
+}
+
+/// AT commands without a parameter.
+const AT_PLAIN: &[&str] = &[
+    "@1", "@2", "AL", "AMC", "AR", "AT0", "AT1", "AT2", "BD", "BI", "CAF1", "CEA", "CFC0", "CFC1",
+    "CRA", "CS", "CSM0", "CSM1", "CTM1", "CTM5", "D", "D0", "D1", "DP", "DPN", "E0", "E1", "FCSM0",
+    "FCSM1", "FCSM2", "FE", "FI", "H0", "H1", "I", "IB10", "IB12", "IB15", "IB48", "IB96", "IGN",
+    "KW", "KW0", "KW1", "L0", "L1", "LP", "M0", "M1", "MA", "NL", "PC", "PPS", "R0", "R1", "RD",
+    "RV", "S0", "S1", "SI", "SS", "V0", "V1", "WS", "Z",
+];
+
+/// AT commands followed by hex digits, with how many there may be.
+const AT_HEX: &[(&str, &[usize])] = &[
+    ("AMT", &[2]),
+    ("BRD", &[2]),
+    ("BRT", &[2]),
+    ("CP", &[2]),
+    ("CF", &[3, 8]),
+    ("CM", &[3, 8]),
+    ("IIA", &[2]),
+    ("MR", &[2]),
+    ("MT", &[2]),
+    ("RA", &[2]),
+    ("SR", &[2]),
+    ("ST", &[2]),
+    ("SW", &[2]),
+    ("TA", &[2]),
+];
+
+/// An AT command (without the "AT") that only asks the adapter or sets it up
+/// for now.
+fn at_allowed(c: &str) -> bool {
+    if AT_PLAIN.contains(&c) {
+        return true;
+    }
+    if let Some(header) = c.strip_prefix("FCSH").or_else(|| c.strip_prefix("SH")) {
+        return header_allowed(header);
+    }
+    // The adapter answers a long message with these bytes: a flow control
+    // frame starts with 3, anything else would be a request of its own.
+    if let Some(data) = c.strip_prefix("FCSD") {
+        return hex_of(data, &[2, 4, 6]) && matches!(&data[..2], "30" | "31" | "32");
+    }
+    // A unit without extended addressing takes this byte for the length of a
+    // request (00 to 07), and the length after it for the service.
+    if let Some(address) = c.strip_prefix("CEA") {
+        return hex_of(address, &[2]) && u8::from_str_radix(address, 16).is_ok_and(|a| a >= 0x08);
+    }
+    // X stands for any digit in the receive filter.
+    if let Some(filter) = c.strip_prefix("CRA") {
+        return [3, 8].contains(&filter.len())
+            && filter.bytes().all(|b| b == b'X' || b.is_ascii_hexdigit());
+    }
+    // Protocols 0 to 9, also with the search (A6). Not A (J1939), B and C
+    // (free formats).
+    if let Some(protocol) = c.strip_prefix("SP").or_else(|| c.strip_prefix("TP")) {
+        let number = match protocol.len() {
+            2 => protocol.strip_prefix('A').unwrap_or(protocol),
+            _ => protocol,
+        };
+        return number.len() == 1 && number.as_bytes()[0].is_ascii_digit();
+    }
+    AT_HEX.iter().any(|(name, lengths)| {
+        c.strip_prefix(name)
+            .is_some_and(|rest| hex_of(rest, lengths))
+    })
+}
+
+/// ST commands (without the "ST") without a parameter.
+const ST_PLAIN: &[&str] = &[
+    "I", "IX", "DI", "DIX", "MFR", "SN", "VR", "PR", "PRS", "PBRR", "PO", "PC", "M", "MA", "FAC",
+];
+
+/// Protocol presets with a header and with ISO 15765 on CAN. The others (21,
+/// 23, 31, 32, 41, 42, 51, 52, 61, 62) send the typed bytes as they are, or
+/// speak J1939.
+const ST_PRESETS: &[&str] = &[
+    "11", "12", "22", "24", "25", "33", "34", "35", "36", "53", "54", "63", "64",
+];
+
+fn st_allowed(c: &str) -> bool {
+    if ST_PLAIN.contains(&c) {
+        return true;
+    }
+    // Filters and pairs of addresses: two ids or patterns.
+    for name in ["FPA", "FAP", "FBA", "FAB", "FFCA", "FAFC", "CAFCP"] {
+        if let Some((a, b)) = c.strip_prefix(name).and_then(|rest| rest.split_once(',')) {
+            return a.len() == b.len() && (1..=8).contains(&a.len()) && is_hex(a) && is_hex(b);
+        }
+    }
+    if let Some(preset) = c.strip_prefix('P') {
+        return ST_PRESETS.contains(&preset);
+    }
+    c.strip_prefix("MA")
+        .or_else(|| c.strip_prefix('M'))
+        .is_some_and(|n| n.len() <= 5 && n.bytes().all(|b| b.is_ascii_digit()))
+}
+
+/// `STPX H:7E0, D:22F190, T:200, R:1`: header, data, time and number of
+/// answers in one command. Its data go through the same check. Other
+/// parameters do not pass, `L` for one lets the data follow in a line of
+/// their own.
+fn check_stpx(parameters: &str) -> Result<(), Refusal> {
+    let mut data = false;
+    for parameter in parameters.split(',') {
+        let Some((key, value)) = parameter.split_once(':') else {
+            return Err(Refusal::AdapterCommand);
+        };
+        let number = !value.is_empty() && value.bytes().all(|b| b.is_ascii_digit());
+        match key {
+            "D" if value.len() % 2 == 0 => {
+                check_request(value)?;
+                data = true;
+            }
+            "H" if header_allowed(value) => {}
+            "T" | "R" if number => {}
+            _ => return Err(Refusal::AdapterCommand),
+        }
+    }
+    data.then_some(()).ok_or(Refusal::AdapterCommand)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Every first byte, written out: a change of the list has to be made
+    /// here as well.
+    #[test]
+    fn services_that_pass() {
+        let passes = [
+            0x01, 0x02, 0x03, 0x05, 0x06, 0x07, 0x09, 0x0A, 0x12, 0x13, 0x17, 0x18, 0x19, 0x1A,
+            0x21, 0x22, 0x3E,
+        ];
+        for service in 0..=0xFFu8 {
+            let sent = check_by_hand(&format!("{service:02X}01"));
+            match service {
+                0x04 | 0x14 => assert_eq!(sent, Err(Refusal::Clears)),
+                // 10 01 is the default session.
+                0x10 => assert_eq!(sent, Ok(true)),
+                _ if passes.contains(&service) => assert_eq!(sent, Ok(true), "{service:02X}"),
+                _ => assert_eq!(sent, Err(Refusal::Service(service))),
+            }
+        }
+        for session in 0..=0xFFu8 {
+            let sent = check_by_hand(&format!("10{session:02X}"));
+            assert_eq!(sent.is_ok(), matches!(session, 1 | 3), "10 {session:02X}");
+        }
+        assert_eq!(check_by_hand("100301"), Err(Refusal::Service(0x10)));
+        assert_eq!(check_by_hand("10"), Err(Refusal::Service(0x10)));
+    }
+
+    #[test]
+    fn requests_as_people_type_them() {
+        for ok in ["0100", "01 0c", " 03 ", "01001", "22 F1 90", "1902FF"] {
+            assert_eq!(check_by_hand(ok), Ok(true), "{ok}");
+        }
+        for clears in ["04", "0 4", "041", "14FFFFFF"] {
+            assert_eq!(check_by_hand(clears), Err(Refusal::Clears), "{clears}");
+        }
+        assert_eq!(check_by_hand("2e f1 90 01"), Err(Refusal::Service(0x2E)));
+        for no_command in ["", "  ", "1", "hello", "0100G", "VTI"] {
+            assert_eq!(
+                check_by_hand(no_command),
+                Err(Refusal::NotACommand),
+                "{no_command:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_second_command_does_not_hide_behind_the_first() {
+        for two in [
+            "0100\r2EF19001",
+            "0100\n04",
+            "ATI\r04",
+            "0100|04",
+            "\0",
+            "01\t00",
+            "0100>04",
+        ] {
+            assert_eq!(check_by_hand(two), Err(Refusal::NotACommand), "{two:?}");
+        }
+    }
+
+    #[test]
+    fn adapter_commands_that_pass() {
+        for ok in [
+            "ATI",
+            "at rv",
+            "AT@1",
+            "ATDPN",
+            "ATPPS",
+            "ATZ",
+            "ATH1",
+            "ATSP6",
+            "ATSPA6",
+            "ATTP0",
+            "ATSH7E0",
+            "ATSH DA 10 F1",
+            "ATSH18DA10F1",
+            "ATSH686AF1",
+            "ATCP18",
+            "ATCRA7E8",
+            "ATCRA7EX",
+            "ATCRA",
+            "ATST64",
+            "ATFCSH7E0",
+            "ATFCSD300000",
+            "ATFCSM1",
+            "ATCEA40",
+            "ATCEA",
+            "ATMA",
+            "ATMR10",
+            "ATIIA01",
+            "ATSI",
+            "ATCAF1",
+            "STI",
+            "STDI",
+            "STP33",
+            "STP 53",
+            "STPRS",
+            "STMA 100",
+            "STFAP 700,700",
+            "STCAFCP 7E0,7E8",
+        ] {
+            assert_eq!(check_by_hand(ok), Ok(false), "{ok}");
+        }
+    }
+
+    #[test]
+    fn adapter_commands_that_store_something() {
+        for no in [
+            "ATPP2CSV81",
+            "ATPP2CON",
+            "ATPPFFON",
+            "AT@3CARUSPEX1234",
+            "ATSD55",
+            "ATCV1200",
+            "STSATI",
+            "STWBR115200",
+            "STBR115200",
+            "STRSTNVM",
+            "STSLXP1,0",
+            "STUVDL",
+        ] {
+            assert_eq!(check_by_hand(no), Err(Refusal::AdapterCommand), "{no}");
+        }
+    }
+
+    #[test]
+    fn settings_that_would_carry_bytes_past_the_check() {
+        for no in [
+            // The first typed byte would be a length.
+            "ATCAF0",
+            "ATPBC001",
+            "ATSPB",
+            "ATSPAB",
+            "ATTPC",
+            "ATSPA",
+            "STP31",
+            "STP21",
+            "STP42",
+            "STPBR500000",
+            "STBC1",
+            // Bytes the adapter sends by itself.
+            "ATWM8110F13E",
+            "ATFCSD042EF19001",
+            "ATFCSD042EF1",
+            "ATRTR",
+            // A header the unit takes for the service.
+            "ATSH002EF1",
+            "ATSH0014FF",
+            "ATSH002EF190",
+            "ATSH1814FFFF",
+            // 01 04 01 00: a request of one byte, 04.
+            "ATCEA01",
+            "ATCEA07",
+            // Half commands and anything unknown.
+            "AT",
+            "ST",
+            "ATSH",
+            "ATSH7E",
+            "ATFCSD",
+            "ATXY",
+            "STXY",
+            "STPX",
+        ] {
+            assert_eq!(check_by_hand(no), Err(Refusal::AdapterCommand), "{no}");
+        }
+    }
+
+    #[test]
+    fn a_frame_of_an_stn_chip_goes_through_the_same_check() {
+        assert_eq!(check_by_hand("STPX H:7E0, D:22F190, R:1, T:200"), Ok(true));
+        assert_eq!(check_by_hand("STPX D:0100"), Ok(true));
+        for (no, why) in [
+            ("STPX H:7E0, D:2EF19001", Refusal::Service(0x2E)),
+            ("STPX D:0100, D:3101FF00", Refusal::Service(0x31)),
+            ("STPX H:7E0, D:04", Refusal::Clears),
+            ("STPX H:002EF1, D:22F190", Refusal::AdapterCommand),
+            // The data would come in the next line.
+            ("STPX H:7E0, L:4", Refusal::AdapterCommand),
+            ("STPX H:7E0", Refusal::AdapterCommand),
+            ("STPX D:010", Refusal::AdapterCommand),
+            ("STPX D:0100, X:1", Refusal::AdapterCommand),
+        ] {
+            assert_eq!(check_by_hand(no), Err(why), "{no}");
+        }
+    }
+}

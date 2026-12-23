@@ -1,0 +1,7 @@
+{
+ "c-raw-commands-1": "Não enviado: neste protocolo não é possível verificar se um pedido só lê.",
+ "c-raw-commands-2": "Não enviado: o serviço %1 não está na lista de pedidos que só leem. À mão, o Caruspex não envia nada que possa mudar algo no carro.",
+ "c-raw-commands-3": "Não enviado: este comando do adaptador não é permitido aqui. Poderia guardar algo de forma permanente no adaptador, enviar bytes próprios para o carro ou contornar a verificação, ou o Caruspex não o conhece.",
+ "c-raw-commands-4": "Não enviado: isto não é um único comando. É permitida uma linha como ATI ou 0100.",
+ "c-raw-commands-5": "Não enviado: isto apagaria a memória de falhas. Para isso há a página \"Memória de falhas\", que pergunta antes."
+}

@@ -679,6 +679,28 @@ fn adapter_probe_and_raw_command() {
     assert!(reply.as_str().unwrap().contains("ELM327"), "{reply}");
 }
 
+// The field for raw commands reads. What writes, clears or hides something
+// gets the reason as its answer, and the codes of the car stay.
+#[test]
+fn raw_commands_only_read() {
+    let (mut worker, sink) = demo_worker();
+    let mut ask = |command: &str| {
+        sink.take();
+        worker.handle(Job::SendRaw(command.into()));
+        let events = sink.take();
+        let replies = Collect::named(&events, "raw_reply");
+        assert_eq!(replies.len(), 1, "{command:?}");
+        replies[0]["reply"].as_str().unwrap().to_string()
+    };
+    let before = ask("03");
+    assert!(before.starts_with("43"), "{before}");
+    for refused in ["04", "0100\r04", "2EF19001", "3101FF00", "ATCAF0", ""] {
+        let reply = ask(refused);
+        assert!(reply.starts_with("Nicht gesendet"), "{refused:?}: {reply}");
+    }
+    assert_eq!(ask("03"), before);
+}
+
 #[test]
 fn custom_values_of_the_demo_pack() {
     let (mut worker, sink) = demo_worker();

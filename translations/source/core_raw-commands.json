@@ -1,0 +1,27 @@
+[
+ {
+  "id": "c-raw-commands-1",
+  "de": "Nicht gesendet: Auf diesem Protokoll lässt sich nicht prüfen, ob eine Anfrage nur liest.",
+  "en": "Not sent: on this protocol it cannot be checked whether a request only reads."
+ },
+ {
+  "id": "c-raw-commands-2",
+  "de": "Nicht gesendet: Der Dienst %1 steht nicht auf der Liste der Anfragen, die nur lesen. Von Hand sendet Caruspex nichts, was im Auto etwas ändern kann.",
+  "en": "Not sent: service %1 is not on the list of requests that only read. By hand, Caruspex sends nothing that can change something in the car."
+ },
+ {
+  "id": "c-raw-commands-3",
+  "de": "Nicht gesendet: Dieser Adapterbefehl ist hier nicht erlaubt. Er könnte etwas dauerhaft im Adapter speichern, eigene Bytes ins Auto schicken oder die Prüfung umgehen, oder Caruspex kennt ihn nicht.",
+  "en": "Not sent: this adapter command is not allowed here. It could store something in the adapter for good, send bytes of its own to the car or get around the check, or Caruspex does not know it."
+ },
+ {
+  "id": "c-raw-commands-4",
+  "de": "Nicht gesendet: Das ist kein einzelner Befehl. Erlaubt ist eine Zeile wie ATI oder 0100.",
+  "en": "Not sent: this is not a single command. One line such as ATI or 0100 is allowed."
+ },
+ {
+  "id": "c-raw-commands-5",
+  "de": "Nicht gesendet: Damit würdest du den Fehlerspeicher löschen. Dafür gibt es die Seite \"Fehlerspeicher\", die vorher nachfragt.",
+  "en": "Not sent: this would clear the fault memory. The page \"Fault memory\" does that and asks first."
+ }
+]

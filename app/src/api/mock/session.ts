@@ -297,7 +297,23 @@ function rawReply(command: string): string {
   if (c === "ATRV") return `${s.battery.toFixed(1)}V`;
   if (c === "ATDP") return PROTOCOL_TEXT;
   if (c === "ATDPN") return "A6";
+  // The program itself has the whole list (caruspex_link::guard).
+  if (c === "ATCAF0" || c.startsWith("ATPP2") || c.startsWith("ATWM"))
+    return L(
+      "Nicht gesendet: Dieser Adapterbefehl ist hier nicht erlaubt.",
+      "Not sent: this adapter command is not allowed here.",
+    );
   if (c.startsWith("AT")) return "OK";
+  if (/^(04|14)/.test(c))
+    return L(
+      "Nicht gesendet: Damit würdest du den Fehlerspeicher löschen. Dafür gibt es die Seite \"Fehlerspeicher\", die vorher nachfragt.",
+      "Not sent: this would clear the fault memory. The page \"Fault memory\" does that and asks first.",
+    );
+  if (/^[0-9A-F]{2,}$/.test(c) && !/^(0[1-35-79A]|1[237-9A]|2[12]|3E|100[13]$)/.test(c))
+    return L(
+      `Nicht gesendet: Der Dienst ${c.slice(0, 2)} steht nicht auf der Liste der Anfragen, die nur lesen.`,
+      `Not sent: service ${c.slice(0, 2)} is not on the list of requests that only read.`,
+    );
   if (c === "0100") return "41 00 BE 3F A8 13";
   if (c === "0105") return `41 05 ${hex(s.coolant + 40)}`;
   if (c === "010C") return `41 0C ${pair(s.rpm * 4)}`;

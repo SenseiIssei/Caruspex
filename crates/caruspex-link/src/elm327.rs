@@ -5,6 +5,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use caruspex_i18n::l;
 
+use crate::guard::{Refusal, check_by_hand};
 use crate::timing::{now_ms, sleep_ms};
 use crate::transport::{IsoTpBatch, LogFn, Transport};
 
@@ -1376,6 +1377,24 @@ impl Elm327 {
             self.log(&line);
         }
         result
+    }
+
+    /// Sends a command somebody typed. Only what reads or sets up the adapter
+    /// gets out ([`crate::guard`]); for anything else nothing is written to
+    /// the adapter at all.
+    pub fn send_by_hand(&mut self, command: &str, timeout_ms: u64) -> Result<ElmResult, Refusal> {
+        if check_by_hand(command)? {
+            // Raw frames and J1939: the first byte is no service there.
+            if self.j1939_kbit != 0 || matches!(self.protocol_id, 'A'..='C') {
+                return Err(Refusal::Unchecked);
+            }
+            // Raw frames may still be on after a request to a unit with
+            // extended addressing, when the adapter missed the way back.
+            if self.is_can() {
+                self.at("CAF1", DEFAULT_SEND_TIMEOUT_MS);
+            }
+        }
+        Ok(self.send(command, timeout_ms))
     }
 
     fn at(&mut self, command: &str, timeout_ms: u64) -> ElmResult {
