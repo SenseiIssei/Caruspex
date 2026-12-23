@@ -1,3 +1,3 @@
 "NSBluetoothAlwaysUsageDescription" = "يتواصل Caruspex مع محولات Bluetooth LE في مقبس التشخيص بالسيارة. ولا يتصل إلا بالمحول الذي تختاره.";
-"NSLocalNetworkUsageDescription" = "يتواصل Caruspex مع محولات Wi-Fi في مقبس التشخيص بالسيارة. ولا يرسل أي شيء إلى الإنترنت.";
+"NSLocalNetworkUsageDescription" = "يتواصل Caruspex مع محولات Wi-Fi في مقبس التشخيص بالسيارة.";
 "NSPhotoLibraryUsageDescription" = "لا يحصل Caruspex إلا على صورة تختارها بنفسك. ولا يتصفح صورك أبدًا.";
