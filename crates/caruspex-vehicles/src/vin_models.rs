@@ -13,6 +13,9 @@ const TABLE: &str = include_str!("../../../data/vin/models.csv");
 const HONDA_CARS: &str = "JHM JHL JH4 SHH SHS 1HG 19X 19U 19V 2HG 2HK 2HJ 2HN 3HG 3CZ 3HD \
                           3GP 5FN 5FP 5FR 5J6 5J8 5KB 7FA 4W5 MRH NLA LUC LVH LHG";
 
+/// BMW motorcycles and scooters use the same positions for other models.
+const BMW_MOTORCYCLES: [&str; 3] = ["WB1", "WB3", "WB4"];
+
 struct Row {
     /// Maker codes, space separated. Empty: any one of the brand.
     wmi: &'static str,
@@ -109,6 +112,7 @@ pub(crate) fn find(vin: &VinInfo) -> Found {
         let maker_fits = if row.wmi.is_empty() {
             vin.brand_candidates.iter().any(|b| b == row.brand)
                 && (!matches!(row.brand, "Honda" | "Acura") || HONDA_CARS.contains(&vin.wmi))
+                && !(row.brand == "BMW" && BMW_MOTORCYCLES.contains(&vin.wmi.as_str()))
         } else {
             row.wmi.split(' ').any(|w| w == vin.wmi)
         };

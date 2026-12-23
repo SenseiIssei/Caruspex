@@ -1386,6 +1386,41 @@ fn a_european_ford_has_year_and_model_elsewhere() {
 }
 
 #[test]
+fn a_bmw_key_used_twice_offers_both_series() {
+    let _g = lock();
+    // Cars for Europe carry no year, so both stay possible.
+    for (key, want) in [
+        ("AE4", ["3er", "8er"]),
+        ("EA7", ["6er", "6er"]),
+        ("FE8", ["7er", "X5"]),
+        ("FH8", ["7er", "X6"]),
+    ] {
+        let vin = format!("WBA{key}1000A000001");
+        let m = catalog::match_vin(&decode_vin(&vin, 2026));
+        let mut models: Vec<_> = m.alternatives.iter().map(|g| g.model).collect();
+        models.sort_unstable();
+        assert_eq!(models, want, "{vin}");
+        assert!(m.generation.is_none(), "{vin}");
+    }
+    // An old key ends with its series: the E30 was built until 1994.
+    let new = decode_vin("WBAAE4C00LA000001", 2026);
+    assert_eq!(new.model_year, 2020);
+    assert_eq!(
+        catalog::match_vin(&new).generation.unwrap().generation,
+        "G15"
+    );
+    // Motorcycles read alike at positions 4 to 7 and are no cars.
+    for wmi in ["WB1", "WB3", "WB4"] {
+        let vin = format!("{wmi}41DU010S000001");
+        assert_eq!(decode_vin(&vin, 2026).brand_candidates, ["BMW"], "{vin}");
+        assert_eq!(models_of(&vin).0, "", "{vin}");
+    }
+    let brands = |vin: &str| decode_vin(vin, 2026).brand_candidates;
+    assert_eq!(brands("SLATV4C00RU000001"), ["Rolls-Royce"]);
+    assert_eq!(brands("X4XKS494X00000001"), ["BMW"]);
+}
+
+#[test]
 fn a_honda_shows_its_year_and_its_motorcycles_are_no_cars() {
     let _g = lock();
     let years = |vin: &str| {
@@ -1416,6 +1451,12 @@ fn one_table_names_the_models_of_all_makers() {
         ("WBA11DW0509A00001", "BMW 5er G30"),
         ("WBA41HD0X0FA00001", "BMW i4 G26"),
         ("WMW21BS0X02A00001", "Mini Countryman F60"),
+        // Built in China: an iX3 of its own, no X3.
+        ("WBY7X4100N0000001", "BMW iX3 G08"),
+        ("WBY41DU010S000001", "BMW iX3 G08"),
+        ("WBY42DU010S000001", "BMW iX3 G08"),
+        ("SCAXZ8C00KU000001", "Rolls-Royce Dawn I"),
+        ("SCA666D00HU000001", "Rolls-Royce Dawn I"),
         // Mercedes: letters as in the USA, and digits that position 7 divides.
         ("W1NKM8HB4PF000001", "Mercedes-Benz GLC X254"),
         ("W1KMJ4HB5RF000001", "Mercedes-Benz CLE C236"),

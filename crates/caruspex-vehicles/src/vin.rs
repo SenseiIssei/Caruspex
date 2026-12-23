@@ -270,6 +270,7 @@ static WMI: &[WmiEntry] = &[
     w("SH7", "INEOS Automotive (pick-up)", "INEOS", STD, NO_CODE, NO_COUNTRY),
     w("SAX", "Austin Rover Group", "Austin|Rover", UNK, NO_CODE, NO_COUNTRY),
     w("SCA", "Rolls-Royce", "Rolls-Royce", STD, NO_CODE, NO_COUNTRY),
+    w("SLA", "Rolls-Royce (SUV)", "Rolls-Royce", STD, NO_CODE, NO_COUNTRY),
     w("SCB", "Bentley", "Bentley", STD, NO_CODE, NO_COUNTRY),
     w("SJA", "Bentley (SUV)", "Bentley", STD, NO_CODE, NO_COUNTRY),
     w("SCC", "Lotus Cars", "Lotus", STD, NO_CODE, NO_COUNTRY),
@@ -460,6 +461,7 @@ static WMI: &[WmiEntry] = &[
     w("VTT", "Suzuki (Motorrad, Spanien)", "Suzuki", UNK, NO_CODE, NO_COUNTRY),
     w("5HD", "Harley-Davidson (USA)", "Harley-Davidson", UNK, NO_CODE, NO_COUNTRY),
     w("WB3", "BMW Motorrad (Indien)", "BMW", UNK, NO_CODE, NO_COUNTRY),
+    w("WB4", "BMW Motorrad (Roller)", "BMW", STD, NO_CODE, NO_COUNTRY),
     w("JKB", "Kawasaki Motors (Motorrad)", "Kawasaki", UNK, NO_CODE, NO_COUNTRY),
     w("RLH", "Honda Vietnam", "Honda", UNK, NO_CODE, NO_COUNTRY),
     w("JAA", "Isuzu Motors", "Isuzu", UNK, NO_CODE, NO_COUNTRY),
@@ -1093,7 +1095,7 @@ pub fn vin_check_digit(vin: &str) -> char {
 const NO_POSITION_7_RULE: &[&str] = &[
     // Motorcycles.
     "1HD", "5HD", "1HF", "JH2", "MLH", "RLH", "VTT", "JS1", "JYA", "LPR", "MH3", "RKR", "JKA",
-    "JKB", "ML5", "MH4", "VBK", "MD2", "ZDM", "ML0", "SMT", "WB1", "WB3",
+    "JKB", "ML5", "MH4", "VBK", "MD2", "ZDM", "ML0", "SMT", "WB1", "WB3", "WB4",
     // Heavy trucks, buses and chassis.
     "1FU", "1FV", "3AK", "3AL", "4UZ", "4V4", "4V5", "1XK", "1NK", "2XK", "2NK", "1XP", "1NP",
     "2NP", "1HT", "1HS", "3HS", "1M1", "1M2", "1F6", "3FN", "3FR", "4KB", "4KL", "54D", "JAL",
