@@ -2124,7 +2124,7 @@ fn a_code_that_appears_while_measuring_is_reported_once() {
 
 #[test]
 fn a_new_code_has_the_meaning_of_the_brand() {
-    use caruspex_data::lookup_dtc;
+    use caruspex_data::dtc::lookup_dtc;
     let clock = caruspex_demo::DemoClock::new(20.0);
     let (mut worker, sink, car) = watching(&clock);
     // P1127 is another fault for each maker.
