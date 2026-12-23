@@ -13,6 +13,8 @@ mod cli;
 mod commands;
 mod crash;
 mod garage;
+#[cfg(target_os = "ios")]
+mod ios;
 mod kkl_report;
 mod knowledge;
 mod measure;
@@ -290,6 +292,8 @@ pub fn run() {
         .register_uri_scheme_protocol(pdf::SCHEME, pdf::serve)
         .setup(move |app| {
             let handle = app.handle().clone();
+            #[cfg(target_os = "ios")]
+            ios::set_app(handle.clone());
             let (config_dir, data_dir) = match profile_dir() {
                 Some(dir) => (dir.join("config"), dir.join("data")),
                 None => (app.path().app_config_dir()?, app.path().data_dir()?),
@@ -390,6 +394,7 @@ pub fn run() {
             commands::app_info,
             commands::set_language,
             commands::set_zoom,
+            commands::set_system_bars,
             commands::check_for_update,
             commands::install_update,
             commands::open_url,

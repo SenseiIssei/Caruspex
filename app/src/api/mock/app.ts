@@ -83,6 +83,8 @@ export const appHandlers: PartialHandlers = {
     const root = document.getElementById("root");
     if (root) root.style.zoom = scale === 1 ? "" : String(scale);
   },
+  // A browser has no such strips.
+  set_system_bars: () => undefined,
   // ?update=1 in the address shows the update button and dialog.
   check_for_update: () =>
     new URLSearchParams(location.search).has("update")

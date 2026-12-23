@@ -17,6 +17,10 @@ system's web view. Nothing of it has been tested with an iPhone in a car yet.
 - **Files**: reports (as an HTML page), logs and recordings go into the app's
   own folder. The Files app shows it under "On My iPhone > Caruspex", from
   where they can be shared.
+- **Screen**: it stays on while values are read (live values, driving mode,
+  basic settings, the long checks), otherwise the phone's own timeout applies.
+  The interface reaches behind the status bar and the home bar, in the light
+  look too, and keeps its controls out of them.
 - **Updates** come from the App Store or TestFlight. The app itself never
   looks for one and makes no connection to the internet.
 
