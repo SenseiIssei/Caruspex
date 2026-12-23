@@ -92,8 +92,13 @@ fn core_texts_follow_the_active_language() {
 fn obd_on_uds_detected_at_connect_classic_results_from_uds_answers() {
     let _lang = language(Language::English);
     for headers in [false, true] {
-        let car = scripted_uds_car();
+        let mut car = scripted_uds_car();
         let sent = car.sent.clone();
+        // The codes are gone when they are read again after the clearing.
+        car.replies.get_mut("19423308FF").unwrap().push(reply(
+            &["59 42 33 FF E0 04"],
+            &["7E8 06 59 42 33 FF E0 04 AA"],
+        ));
         let mut elm = Elm327::new();
         elm.connect(Box::new(car), "6").expect("connects");
         assert!(elm.obd_on_uds(), "headers {headers}");
@@ -130,6 +135,18 @@ fn obd_on_uds_detected_at_connect_classic_results_from_uds_answers() {
         assert_eq!(count_sent(&sent, "0300"), 0);
         assert_eq!(count_sent(&sent, "03"), 0);
     }
+}
+
+// Seen on a Mercedes Sprinter (CzarofAK/sprinter-wwh-obd, MIT): 54, and the
+// codes are still there.
+#[test]
+fn a_confirmed_clearing_that_clears_nothing_is_not_a_success() {
+    let _lang = language(Language::English);
+    let mut elm = Elm327::new();
+    elm.connect(Box::new(scripted_uds_car()), "6")
+        .expect("connects");
+    let error = Obd2::new(&mut elm).clear_faults().unwrap_err();
+    assert!(error.contains("still stored: P0171, P0420"), "{error}");
 }
 
 // Hand made after the layout in zeloscloud/zelos-extension-obd (MIT); no

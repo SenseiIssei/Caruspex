@@ -117,6 +117,25 @@ impl Obd2<'_> {
         Ok(out)
     }
 
+    /// A Mercedes Sprinter confirms the clearing and keeps the codes of the
+    /// engine (CzarofAK/sprinter-wwh-obd, MIT), so they are read once more.
+    /// Permanent codes do not count, no tester can clear those.
+    pub(super) fn uds_codes_are_gone(&mut self) -> Result<(), String> {
+        let left = self.uds_codes("19423308FF")?;
+        if left.is_empty() {
+            return Ok(());
+        }
+        let codes: Vec<String> = left.iter().map(Code::text).collect();
+        Err(format!(
+            "{} {}",
+            l(
+                "Das Auto hat das Löschen bestätigt, diese Codes stehen aber noch im Speicher:",
+                "The car confirmed the clearing, but these codes are still stored:",
+            ),
+            codes.join(", ")
+        ))
+    }
+
     /// The first and the latest freeze frame of each confirmed code. If a
     /// fault came up once only, both are the same and the second is left out.
     pub(super) fn uds_freeze_frames(

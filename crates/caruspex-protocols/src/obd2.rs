@@ -1092,6 +1092,9 @@ impl<'a> Obd2<'a> {
     /// with an empty text if some are still there.
     pub fn clear_faults(&mut self) -> Result<(), String> {
         let result = self.elm.request("04", 0x04, 8000);
+        if result.ok() && self.elm.obd_on_uds() {
+            return self.uds_codes_are_gone();
+        }
         if result.ok() {
             return Ok(());
         }
