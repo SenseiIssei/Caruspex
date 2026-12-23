@@ -136,7 +136,7 @@ export default function GaragePage() {
         eyebrow={tr("Garage")}
         title={tr("Deine Fahrzeuge")}
         subtitle={tr(
-          "Jedes Auto, das Caruspex einmal gesehen hat, erkannt an seiner Fahrgestellnummer. Mit allen Prüfungen und Kilometerständen. Bleibt auf diesem Rechner.",
+          "Jedes Auto, das Caruspex einmal gesehen hat, erkannt an seiner Fahrgestellnummer. Mit allen Prüfungen und Kilometerständen. Bleibt auf diesem Gerät.",
         )}
         actions={
           <>

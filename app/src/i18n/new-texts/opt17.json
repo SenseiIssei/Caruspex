@@ -576,29 +576,6 @@
  },
  {
   "context": "caruspex::Crash",
-  "de": "Nicht melden",
-  "en": "Don't report",
-  "tr": {
-   "es": "No informar",
-   "fr": "Ne pas signaler",
-   "pt": "Não relatar",
-   "it": "Non segnalare",
-   "nl": "Niet melden",
-   "pl": "Nie zgłaszaj",
-   "cs": "Nehlásit",
-   "ru": "Не сообщать",
-   "uk": "Не повідомляти",
-   "tr": "Bildirme",
-   "ar": "عدم الإبلاغ",
-   "zh": "不报告",
-   "ja": "報告しない",
-   "ko": "보고하지 않음",
-   "hi": "रिपोर्ट न करें",
-   "id": "Jangan laporkan"
-  }
- },
- {
-  "context": "caruspex::Crash",
   "de": "Auf GitHub melden",
   "en": "Report on GitHub",
   "tr": {
@@ -618,29 +595,6 @@
    "ko": "GitHub에 보고",
    "hi": "GitHub पर रिपोर्ट करें",
    "id": "Laporkan di GitHub"
-  }
- },
- {
-  "context": "caruspex::Crash",
-  "de": "Ein Bericht liegt auf diesem Rechner. Er enthält Version, System und die Stelle im Programm, aber keine Fahrzeugdaten: VIN, Werte und Bytes der Verbindung sind herausgenommen. Verschickt wird nichts; mit dem Knopf öffnet sich ein vorausgefülltes Issue, das du vor dem Absenden lesen und ändern kannst.",
-  "en": "A report is on this computer. It holds the version, the system and the place in the program, but no vehicle data: VINs, values and bytes of the connection are taken out. Nothing is sent; the button opens a prefilled issue that you can read and change before posting it.",
-  "tr": {
-   "es": "Hay un informe en este ordenador. Contiene la versión, el sistema y el lugar del programa, pero ningún dato del vehículo: se han quitado los VIN, los valores y los bytes de la conexión. No se envía nada; el botón abre un issue ya rellenado que puedes leer y cambiar antes de publicarlo.",
-   "fr": "Un rapport se trouve sur cet ordinateur. Il contient la version, le système et l'endroit dans le programme, mais aucune donnée du véhicule : VIN, valeurs et octets de la connexion sont retirés. Rien n'est envoyé ; le bouton ouvre un issue prérempli que vous pouvez lire et modifier avant de le publier.",
-   "pt": "Há um relatório neste computador. Ele contém a versão, o sistema e o ponto do programa, mas nenhum dado do veículo: VIN, valores e bytes da conexão foram retirados. Nada é enviado; o botão abre um issue pré-preenchido que você pode ler e alterar antes de publicar.",
-   "it": "Su questo computer c'è un rapporto. Contiene versione, sistema e punto del programma, ma nessun dato del veicolo: VIN, valori e byte della connessione sono stati tolti. Non viene inviato nulla; il pulsante apre un issue precompilato che puoi leggere e modificare prima di pubblicarlo.",
-   "nl": "Er staat een rapport op deze computer. Het bevat de versie, het systeem en de plek in het programma, maar geen voertuiggegevens: VIN's, waarden en bytes van de verbinding zijn eruit gehaald. Er wordt niets verstuurd; de knop opent een vooraf ingevuld issue dat je kunt lezen en aanpassen voordat je het plaatst.",
-   "pl": "Na tym komputerze jest raport. Zawiera wersję, system i miejsce w programie, ale żadnych danych pojazdu: VIN, wartości i bajty połączenia zostały usunięte. Nic nie jest wysyłane; przycisk otwiera wstępnie wypełnione zgłoszenie, które możesz przeczytać i zmienić przed wysłaniem.",
-   "cs": "Na tomto počítači je hlášení. Obsahuje verzi, systém a místo v programu, ale žádné údaje o vozidle: VIN, hodnoty a bajty spojení jsou odstraněny. Nic se neodesílá; tlačítko otevře předvyplněné issue, které si před odesláním můžete přečíst a upravit.",
-   "ru": "На этом компьютере есть отчёт. В нём версия, система и место в программе, но нет данных автомобиля: VIN, значения и байты соединения удалены. Ничего не отправляется; кнопка открывает заполненный issue, который вы можете прочитать и изменить перед отправкой.",
-   "uk": "На цьому комп'ютері є звіт. У ньому версія, система й місце в програмі, але немає даних автомобіля: VIN, значення та байти з'єднання вилучено. Нічого не надсилається; кнопка відкриває заповнений issue, який ви можете прочитати й змінити перед надсиланням.",
-   "tr": "Bu bilgisayarda bir rapor var. Sürümü, sistemi ve programdaki yeri içerir ama araç verisi içermez: VIN, değerler ve bağlantı baytları çıkarıldı. Hiçbir şey gönderilmez; düğme, göndermeden önce okuyup değiştirebileceğin önceden doldurulmuş bir issue açar.",
-   "ar": "يوجد تقرير على هذا الحاسوب. يحتوي على الإصدار والنظام والموضع في البرنامج، لكن بدون بيانات المركبة: أُزيلت أرقام VIN والقيم وبايتات الاتصال. لا يُرسل شيء؛ الزر يفتح issue معبأ مسبقاً يمكنك قراءته وتعديله قبل نشره.",
-   "zh": "这台电脑上有一份报告。它包含版本、系统和程序中的位置，但不含车辆数据：VIN、数值和连接字节都已去掉。不会发送任何内容；按钮会打开一个预填好的 issue，你可以在提交前阅读和修改。",
-   "ja": "このコンピューターにレポートがあります。バージョン、システム、プログラム内の場所が含まれますが、車両データは含まれません: VIN、値、接続のバイトは取り除いてあります。何も送信されません。ボタンを押すと、投稿前に読んで変更できる記入済みの issue が開きます。",
-   "ko": "이 컴퓨터에 보고서가 있습니다. 버전, 시스템, 프로그램 안의 위치가 들어 있지만 차량 데이터는 없습니다: VIN, 값, 연결 바이트는 빼냈습니다. 아무것도 보내지 않습니다. 버튼을 누르면 올리기 전에 읽고 고칠 수 있는 미리 채운 issue가 열립니다.",
-   "hi": "इस कंप्यूटर पर एक रिपोर्ट है। इसमें संस्करण, सिस्टम और प्रोग्राम में जगह है, पर वाहन का कोई डेटा नहीं: VIN, मान और कनेक्शन के बाइट हटा दिए गए हैं। कुछ भी नहीं भेजा जाता; बटन पहले से भरा issue खोलता है जिसे आप भेजने से पहले पढ़ और बदल सकते हैं।",
-   "id": "Ada laporan di komputer ini. Isinya versi, sistem, dan tempat di program, tetapi tanpa data kendaraan: VIN, nilai, dan byte koneksi sudah dihapus. Tidak ada yang dikirim; tombol membuka issue yang sudah terisi yang bisa kamu baca dan ubah sebelum dikirim."
   }
  },
  {

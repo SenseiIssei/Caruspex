@@ -3,13 +3,15 @@
 // saved as PDF by the backend or printed. The garage file of one car is the
 // second document of this kind.
 import { call } from "../api";
-import type { FaultRow, GarageCar, LifetimeRow, LiveRow, MonitorRow, ReportExtras, UsedCarRow, UsedCarSection } from "../api";
+import type { FaultRow, GarageCar, LifetimeRow, LiveRow, MonitorRow, ReportExtras, UsedCarRow, UsedCarSection, VehicleRecalls } from "../api";
 import { localeNumber, locale, t } from "../i18n";
 import { fuelLogConsumption, odometerJumps, parseIso, serviceStatus } from "../state/garage";
 import { lifetimeFacts, lifetimeNeedsNote, lifetimeStore, lifetimeTitle, lifetimeUnconfirmed } from "../state/lifetime";
+import { byMarket, recallDanger, recallDate, recallsNotice, recallsSource } from "../state/recalls";
 import { live, readiness, reportFindings, session, type ReadinessRow } from "../state/session";
 
 const R = "caruspex::Report";
+const rc = (de: string, ...args: unknown[]) => t("caruspex::Recalls", de, ...args);
 const tr = (de: string, ...args: unknown[]) => t(R, de, ...args);
 
 // What reportHtml needs to know about the connected car (VehicleState).
@@ -419,9 +421,32 @@ export function usedCarLevelLabel(level: number): string {
 const LIGHT_COLOURS = ["#12875a", "#b97a06", "#c93636"];
 const LEVEL_COLOURS = ["#12875a", "#3b6fd8", "#b97a06", "#c93636"];
 
+// So many recalls fit on the page before the list gets longer than the rest.
+const RECALLS_PRINTED = 15;
+
+// The recalls of the generation in its own market, newest first, with what
+// they cannot say.
+function recallsHtml(data: VehicleRecalls): string {
+  const recalls = byMarket(data).own;
+  let h = `<h2>${esc(rc("Rückrufe dieser Baureihe"))}</h2><p class='muted'>${esc(recallsNotice(recalls.length))}</p>`;
+  if (recalls.length > 0) {
+    h += `<table><tr><th>${esc(tr("Datum"))}</th><th>${esc(rc("Bauteil"))}</th><th>${esc(rc("Nummer"))}</th></tr>`;
+    for (const r of recalls.slice(0, RECALLS_PRINTED)) {
+      h +=
+        `<tr><td style='width:16%'>${esc(recallDate(r))}</td>` +
+        `<td><b>${esc(r.part)}</b><br/><span class='muted'>${esc(recallDanger(r))}</span></td>` +
+        `<td style='width:26%'>${esc(r.number)}<br/><span class='muted'>${esc(r.countryName)}</span></td></tr>`;
+    }
+    h += "</table>";
+  }
+  const left = data.recalls.length - Math.min(recalls.length, RECALLS_PRINTED);
+  if (left > 0) h += `<p class='muted'>${esc(rc("%1 weitere zeigt Caruspex auf der Fahrzeugseite.", left))}</p>`;
+  return h + `<p class='muted' style='font-size:8.5pt'>${esc(recallsSource(data.day))}</p>`;
+}
+
 // The document for the purchase: what the car said at the viewing, the
 // questions for the seller and room for both signatures.
-export function usedCarHtml(row: UsedCarRow, when: Date): string {
+export function usedCarHtml(row: UsedCarRow, when: Date, recalls: VehicleRecalls | null = null): string {
   let h =
     "<html><head><meta charset='utf-8'><style>" +
     STYLE +
@@ -501,6 +526,8 @@ export function usedCarHtml(row: UsedCarRow, when: Date): string {
     }
   }
   h += "</table>";
+
+  if (recalls) h += recallsHtml(recalls);
 
   if (row.notChecked.length > 0) {
     h += `<h2>${esc(t(HP, "Nicht geprüft"))}</h2>`;

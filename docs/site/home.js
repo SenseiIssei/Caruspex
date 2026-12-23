@@ -27,9 +27,9 @@
     });
   }
 
-  // The download for this computer stands out; a phone gets none of them.
+  // The download for this system stands out. There is none for the iPhone yet.
   const system = navigator.userAgent;
-  const mine = /Android|iPhone|iPad/.test(system) ? null
+  const mine = /iPhone|iPad/.test(system) ? null : /Android/.test(system) ? ".apk"
     : /Windows/.test(system) ? "-setup.exe" : /Mac OS/.test(system) ? ".dmg" : /Linux/.test(system) ? ".AppImage" : null;
   if (mine) document.querySelector(`.downloads a[href$="${mine}"]`)?.classList.add("mine");
 

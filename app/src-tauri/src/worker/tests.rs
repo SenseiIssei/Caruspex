@@ -2097,6 +2097,21 @@ fn a_panic_in_a_job_ends_the_job_but_not_the_worker() {
 }
 
 #[test]
+fn a_panic_with_an_open_kline_session_ends_it_for_the_pages_too() {
+    let (mut worker, sink) = demo_worker();
+    worker.kwp = Some(Box::new(GroupUnit(Arc::default())));
+    worker.kkl_keep_alive_timer.start();
+    sink.take();
+    worker.guarded(|_| panic!("a decoder bug on a malformed reply"));
+    let events = sink.take();
+    let told = Collect::named(&events, "kkl_connected");
+    assert_eq!(told.len(), 1, "{events:?}");
+    assert_eq!(told[0]["connected"], false);
+    assert!(!worker.kkl_connected());
+    assert!(!worker.kkl_keep_alive_timer.active);
+}
+
+#[test]
 fn a_panic_in_a_scan_still_ends_the_scan() {
     let (mut worker, sink) = demo_worker();
     sink.take();

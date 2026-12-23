@@ -86,7 +86,18 @@ const RETRY_MS = [5_000, 30_000, 120_000, 600_000];
 let retryTimer: ReturnType<typeof setTimeout> | null = null;
 let retries = 0;
 
-export async function loadGarage(): Promise<void> {
+// One reading at a time: of two that overlap, the later one would put the
+// file in place of what the first has just added to it.
+let loading: Promise<void> | null = null;
+
+export function loadGarage(): Promise<void> {
+  loading ??= readGarage().finally(() => {
+    loading = null;
+  });
+  return loading;
+}
+
+async function readGarage(): Promise<void> {
   let stored: GarageCar[];
   try {
     stored = ((await call("garage_load")) ?? []).filter((c) => c.vin);
@@ -201,14 +212,15 @@ export function touchCar(vin: string, name: string, description: string, bodySty
 }
 
 // Adds a check. A second check within fifteen minutes replaces the first, so
-// reading the faults three times in a row stays one entry.
+// reading the faults three times in a row stays one entry. One that has no
+// rating yet (the link was lost and came back) leaves the one that was there.
 export function addCheck(vin: string, check: GarageCheck): void {
   changeCar(vin, (car) => {
     const last = car.checks[car.checks.length - 1];
     const lastWhen = last ? parseIso(last.when) : null;
     const when = parseIso(check.when);
     if (last && lastWhen && when && (when.getTime() - lastWhen.getTime()) / 1000 < 15 * 60) {
-      car.checks[car.checks.length - 1] = check;
+      car.checks[car.checks.length - 1] = check.score < 0 ? { ...check, score: last.score } : check;
     } else {
       car.checks.push(check);
     }

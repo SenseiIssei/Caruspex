@@ -13,6 +13,7 @@ Semuanya tetap di komputermu:
 | Rekaman dan file CSV | hanya kalau kamu memulainya | tempat kamu menyimpannya |
 | File log | hanya kalau kamu menyalakannya di pengaturan | jalur yang kamu pilih |
 | Laporan crash | hanya kalau Caruspex crash | folder `crash-reports` di sebelah garasi |
+| Laporan masalah | hanya kalau laporan harus menunggu internet, dan nomor laporan yang sudah dikirim | folder `problem-reports` di sebelah garasi |
 | Laporan uji KKL pertama | hanya saat Anda menyimpannya | folder `test-reports` di folder pengaturan; VIN dan nomor imobilizer dipendekkan kecuali Anda mencentang kotaknya |
 
 Kamu bisa menghapus file-file ini kapan saja.
@@ -31,9 +32,11 @@ Caruspex meminta izin Bluetooth untuk menjangkau adaptor Bluetooth LE dan izin j
 
 Hingga Android 11, sistem hanya membiarkan aplikasi menemukan adaptor Bluetooth LE dengan izin lokasi. Caruspex memintanya hanya karena alasan itu dan tidak pernah membaca lokasi Anda. Mulai Android 12, Caruspex meminta izin Bluetooth sebagai gantinya, yang dinyatakan tidak pernah dipakai untuk lokasi.
 
-## Laporan crash hanya kalau kamu mau
+## Laporan masalah hanya kalau kamu mau
 
-Kalau Caruspex crash, ia menulis laporan singkat di komputermu: versi, sistem, lokasi di kode, dan rantai panggilannya. VIN, byte lalu lintas data mobil, dan folder rumahmu dibuang. Tidak ada yang dikirim. Caruspex menunjukkan laporannya dan menawarkan dua tombol: **Laporkan di GitHub** membuka issue yang sudah terisi di browser, yang bisa kamu baca dan ubah sebelum kamu kirim, **Jangan laporkan** menyingkirkannya.
+Kalau ada yang tidak berfungsi atau Caruspex crash, **Laporkan masalah** membuat laporan di komputermu: versi, sistem, bahasa, halaman yang terbuka, kesalahan, jenis adaptor, protokol, merek, model, dan tahun mobil, serta permintaan terakhir ke mobil beserta jawabannya. Enam karakter terakhir VIN, nomor seri, nomor imobiliser, alamat, nama adaptor, catatan garasimu, dan folder rumahmu dibuang. **Apa yang dikirim?** menunjukkan persis teks itu. Kamu bisa menyalinnya, menyimpannya, atau melaporkannya di GitHub, tempat laporan itu bersifat publik.
+
+Caruspex belum bisa mengirim laporan sendiri, karena servernya belum ada. Setelah ada, jendela itu juga menampilkan **Kirim secara anonim**. Sebelum itu, halaman ini akan menyebutkan siapa yang mengelola server, di mana letaknya, dan berapa lama laporan disimpan.
 
 ## Membagikan rekaman tanpa data pribadi
 

@@ -70,6 +70,11 @@ pub struct AppSettings {
     /// Install a newer version found at start without asking first (the
     /// signature is checked either way).
     pub auto_install_updates: bool,
+    /// Send a report by itself when something fails (problem.rs). Off until
+    /// somebody wants it.
+    pub auto_report: bool,
+    /// The offer to switch that on was made, after the first sent report.
+    pub auto_report_asked: bool,
 
     // --- Language ------------------------------------------------------------
     /// "auto" follows the system language, otherwise a language code.
@@ -131,6 +136,8 @@ impl Default for AppSettings {
             check_updates: true,
             update_choice_made: false,
             auto_install_updates: false,
+            auto_report: false,
+            auto_report_asked: false,
             language: "auto".into(),
             appearance: "auto".into(),
             pro_mode: false,
@@ -458,6 +465,7 @@ mod tests {
         assert_eq!(v["pollIntervalMs"], 20);
         assert_eq!(v["checkUpdates"], true);
         assert_eq!(v["autoInstallUpdates"], false);
+        assert_eq!(v["autoReport"], false);
         // Missing fields take their default.
         let partial: AppSettings = serde_json::from_str(r#"{"pollIntervalMs": 50}"#).unwrap();
         assert_eq!(partial.poll_interval_ms, 50);

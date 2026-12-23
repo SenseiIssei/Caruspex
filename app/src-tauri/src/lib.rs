@@ -19,6 +19,7 @@ mod kkl_report;
 mod knowledge;
 mod measure;
 mod pdf;
+mod problem;
 mod rows;
 mod settings;
 mod texts;
@@ -76,6 +77,8 @@ pub struct AppState {
     /// The newer release check_for_update found, for install_update.
     pub update: Mutex<Option<update::Found>>,
     pub installing: AtomicBool,
+    /// The last exchanges and the problem reports (problem.rs).
+    pub problems: Arc<problem::Problems>,
 }
 
 /// The worker's events into the window, the live values into the trip
@@ -84,6 +87,7 @@ struct TauriSink {
     app: AppHandle,
     trip: Arc<TripState>,
     log_file: Arc<Mutex<Option<(PathBuf, File)>>>,
+    problems: Arc<problem::Problems>,
 }
 
 /// One line into the log file, if one is open, stamped like
@@ -109,6 +113,7 @@ impl Sink for TauriSink {
         {
             write_log_line(&self.log_file, line);
         }
+        self.problems.on_event(event, &payload);
         commands::on_worker_event(&self.app, event, &payload);
         let _ = self.app.emit(event, payload);
     }
@@ -312,10 +317,12 @@ pub fn run() {
 
             let trip: Arc<TripState> = Arc::new(Mutex::new(Trip::default()));
             let log_file = Arc::new(Mutex::new(None));
+            let problems = Arc::new(problem::Problems::new(problem::reports_dir(&data_dir)));
             let sink = Arc::new(TauriSink {
                 app: handle.clone(),
                 trip: trip.clone(),
                 log_file: log_file.clone(),
+                problems: problems.clone(),
             });
             let worker = worker::spawn(sink, values.clone());
             app.manage(AppState {
@@ -330,6 +337,7 @@ pub fn run() {
                 report_stage: std::sync::atomic::AtomicU8::new(0),
                 update: Mutex::new(None),
                 installing: AtomicBool::new(false),
+                problems,
             });
             commands::open_log_file(&handle, &values);
 
@@ -439,6 +447,11 @@ pub fn run() {
             commands::share_recording,
             commands::crash_report_pending,
             commands::crash_report_done,
+            problem::problem_draft,
+            problem::problem_send,
+            problem::problem_retry,
+            problem::problem_reports,
+            problem::problem_forget,
             commands::read_faults,
             commands::clear_faults,
             commands::read_details,
@@ -506,6 +519,7 @@ pub fn run() {
             commands::catalog_search,
             commands::catalog_size,
             commands::catalog_diagnosis,
+            commands::vehicle_recalls,
             commands::vehicle_anatomy,
             commands::decode_vin,
             commands::match_vin,

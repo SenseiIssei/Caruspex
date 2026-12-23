@@ -286,7 +286,9 @@
 }
 .toast.leaving { animation: toast-out 260ms var(--ease) both; }
 .toast-icon { color: var(--tone); flex: none; margin-top: 1px; }
-.toast-text { padding: 0 4px; overflow-wrap: anywhere; }
+.toast-text { padding: 0 4px; overflow-wrap: anywhere; white-space: pre-line; }
+.toast-action { flex: none; align-self: center; min-height: 32px; padding: 0 12px; border: 1px solid var(--border-bright); border-radius: var(--radius-control); background: var(--surface); color: var(--text); cursor: pointer; }
+.toast-action:hover { border-color: var(--hover-line); }
 @keyframes toast-in { from { opacity: 0; transform: translateY(16px) scale(0.98); } to { opacity: 1; transform: none; } }
 @keyframes toast-out { to { opacity: 0; transform: translateY(6px); } }
 
@@ -334,7 +336,23 @@
 .page-search-group { color: var(--text-faint); font-size: var(--text-small); }
 .page-search-none { padding: 28px 12px; text-align: center; color: var(--text-muted); }
 
-/* --- Mitschnitt teilen and the crash report ------------------------------------------------ */
+/* --- Problem melden -------------------------------------------------------------------------- */
+
+.problem-body { display: flex; flex-direction: column; gap: 12px; }
+.problem-body p { margin: 0; }
+.problem-field { display: flex; flex-direction: column; gap: 6px; }
+.problem-words { font-family: inherit; font-size: inherit; }
+.problem-more summary { cursor: pointer; min-height: 32px; align-content: center; }
+.problem-more .share-sample { white-space: pre-wrap; overflow-wrap: anywhere; }
+.problem-more[open] { display: flex; flex-direction: column; gap: 8px; }
+.problem-link { align-self: flex-start; padding: 0; border: 0; background: none; color: var(--text-muted); font-size: var(--text-small); text-align: start; text-decoration: underline; cursor: pointer; }
+.problem-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.report-button { align-self: flex-start; }
+.problem-list ul { list-style: none; margin: 6px 0; padding: 0; }
+.problem-list li { display: flex; align-items: center; gap: 12px; min-height: 32px; font-size: var(--text-note); }
+.problem-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-muted); }
+
+/* --- Mitschnitt teilen ------------------------------------------------------------------------ */
 
 .share-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin: 14px 0; }
 .share-list { margin: 6px 0 0; padding-inline-start: 18px; font-size: var(--text-note); line-height: 1.6; color: var(--text-muted); }
@@ -437,8 +455,8 @@
 
   .titlebar { gap: 4px; padding-inline-start: 6px; }
   .titlebar .logo-mark { display: none; }
-  /* As wide as the log button on the other side, so the state is centred. */
-  :root.mobile .titlebar-centre { padding-inline-start: 44px; }
+  /* As wide as the two buttons on the other side, so the state is centred. */
+  :root.mobile .titlebar-centre { padding-inline-start: 92px; }
   .titlebar .capsule { padding: 4px 10px; gap: 6px; }
   .titlebar .capsule-text { max-width: 42vw; }
   .update-button { padding: 0 10px; }
@@ -467,6 +485,7 @@
 @media (pointer: coarse) {
   .btn, .btn.small { min-height: 44px; }
   .btn.icon-only { min-width: 44px; }
+  .toast-action, .problem-link, .problem-more summary { min-height: 44px; }
   .chip { min-height: 44px; padding-inline: 14px; }
   .input, .select { min-height: 44px; }
   .tool-button { width: 44px; height: 44px; }
@@ -475,6 +494,7 @@
   .capsule { position: relative; }
   .capsule::after { content: ""; position: absolute; inset: -8px 0; }
   .tab { padding: 12px 14px; }
+  .segment { min-height: 44px; }
 }
 
 /* --- One page alone on the screen (lib/fullScreen.ts) ------------------------------------- */
