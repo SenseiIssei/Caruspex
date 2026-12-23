@@ -217,6 +217,25 @@ fn heavy_trucks_do_not_follow_the_position_7_rule() {
     assert_eq!(decode_vin("ADB1240226F123456", 2026).model_code, "124");
 }
 
+// Counted in the register of New Zealand: position 10 is always 0 with Maruti
+// and the older UD trucks, and a letter that is no year with Nissan of Spain,
+// Thailand and India.
+#[test]
+fn nissan_and_ud_write_a_year_only_in_some_plants() {
+    let _g = lock();
+    for (vin, year) in [
+        ("JNBMK211A0AA12345", 0),
+        ("JNCMK25E07A123456", 2007),
+        ("VSKCTND40U0123456", 0),
+        ("MNTCB2D23A0012345", 0),
+        ("7A7222BD2V5123456", 0),
+        ("MBHZF63S00G123456", 0),
+        ("VWASHTF2475123456", 2007),
+    ] {
+        assert_eq!(decode_vin(vin, 2026).model_year, year, "{vin}");
+    }
+}
+
 #[test]
 fn wmi_lookups_cover_old_and_new_makers() {
     let _g = lock();
@@ -1091,6 +1110,7 @@ fn maker_codes_from_the_rest_of_the_world() {
         ("NLN", "Karsan|Peugeot"),
         // Scooters: no car of the brand is offered.
         ("VGA", "Peugeot Motocycles"),
+<<<<<<< HEAD
         ("2FU", "Freightliner"),
         ("2FZ", "Sterling"),
         ("5KJ", "Western Star"),
@@ -1099,6 +1119,16 @@ fn maker_codes_from_the_rest_of_the_world() {
         ("WEB", "Mercedes-Benz"),
         ("LB1", "Mercedes-Benz"),
         ("KPD", "SsangYong|Mercedes-Benz"),
+=======
+        ("JNB", "UD Trucks"),
+        ("JNE", "UD Trucks"),
+        ("VNV", "Nissan"),
+        ("MNT", "Nissan"),
+        ("MDH", "Nissan|Datsun"),
+        ("MBH", "Suzuki|Nissan"),
+        ("MMA", "Mitsubishi"),
+        ("LGB", "Nissan|Infiniti|Venucia"),
+>>>>>>> nissan-maker-codes
     ] {
         let v = decode_vin(wmi, 2026);
         assert_eq!(v.brand_candidates.join("|"), brands, "{wmi}");
