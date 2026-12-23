@@ -574,7 +574,7 @@ Caruspex는 자유로운 취미 프로젝트이며 [MIT 라이선스](LICENSE)�
 - CAN 신호 정의는 [opendbc](https://github.com/commaai/opendbc)(comma.ai)와 [model3dbc](https://github.com/joshwardell/model3dbc)에서, MIT 라이선스([data/opendbc](data/opendbc), [data/tesla](data/tesla)).
 - 현대 아이오닉과 코나, 기아 e-니로, 닛산 리프, 르노 조에의 배터리 값은 OBDb(CC BY-SA 4.0, 이 팩들도 같음), [Open Vehicle Monitoring System](https://github.com/openvehicles/Open-Vehicle-Monitoring-System-3), [evDash](https://github.com/nickn17/evDash)(둘 다 MIT)를 따릅니다: [data/pids](data/pids) ([ATTRIBUTION.md](data/pids/ATTRIBUTION.md)).
 - 엔진 코드는 위키백과 문서에서, CC BY-SA 4.0([data/engines](data/engines), 각 행에 문서와 판 표시).
-- VIN 제조사 코드는 [NHTSA vPIC](https://vpic.nhtsa.dot.gov)(퍼블릭 도메인)와 [Wikidata](https://www.wikidata.org)(CC0)에서 확인했습니다. [위키책의 WMI 목록](https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_%28VIN_codes%29/World_Manufacturer_Identifier_%28WMI%29)에만 있는 코드는 CC BY-SA 4.0이며 [data/wmi](data/wmi)에 따로 둡니다.
+- VIN 제조사 코드는 [NHTSA vPIC](https://vpic.nhtsa.dot.gov)(퍼블릭 도메인)와 [Wikidata](https://www.wikidata.org)(CC0)에서 확인했습니다. [위키책의 WMI 목록](https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_%28VIN_codes%29/World_Manufacturer_Identifier_%28WMI%29)에만 있는 코드는 CC BY-SA 4.0이며 [data/wmi](data/wmi)에 따로 둡니다. 유럽 포드, 닛산, PSA 차량의 모델은 뉴질랜드(NZTA Waka Kotahi)와 핀란드(Traficom)의 공개 차량 등록 데이터 집계에서, CC BY 4.0.
 - 차량 치수는 [위키데이터](https://www.wikidata.org) / [RDW Open Data](https://opendata.rdw.nl)에서, CC0.
 - SIL Open Font License 1.1 글꼴: JetBrains Mono ([OFL.txt](resources/fonts/OFL.txt)), Inter ([OFL-Inter.txt](resources/fonts/OFL-Inter.txt)), Plus Jakarta Sans ([OFL-PlusJakartaSans.txt](resources/fonts/OFL-PlusJakartaSans.txt)).
 <!-- /legal -->
