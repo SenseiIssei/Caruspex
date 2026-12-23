@@ -191,8 +191,9 @@ mod tests {
                     "{name}: {w} is no known maker"
                 );
             }
-            assert_ne!(name.clone() + r.codes + &r.from.to_string(), last);
-            last = name + r.codes + &r.from.to_string();
+            let row = format!("{name} {} {} {}", r.at, r.codes, r.from);
+            assert_ne!(row, last);
+            last = row;
         }
     }
 
