@@ -13,6 +13,9 @@ export async function deleteAllData(): Promise<string[]> {
   // No report is sent by itself any more, and a waiting one is not tried again.
   problemStore.set({ open: null, receiver: false });
   await call("close_adapter").catch(() => undefined);
+  // The session over the KKL cable is one of its own: a basic setting of the
+  // throttle would go on moving it, with nothing left on screen to end it.
+  await call("close_kkl").catch(() => undefined);
   const left = await call("delete_all_data");
   localStorage.clear();
   return left;

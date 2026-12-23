@@ -5,15 +5,21 @@
 import { call } from "../api";
 import type { VehicleRecall, VehicleRecalls } from "../api";
 import { locale, translator } from "../i18n";
+import { RENAMED, identifyVin, modelKey } from "../lib/vehicleIdentity";
+import { findCar } from "./garage";
 
 const tr = translator("caruspex::Recalls");
 
 // The recalls of the car a VIN stands for, null when it fits no generation.
+// When it fits several, those of the model the owner picked: the recalls of a
+// guess would be those of another car. Without an answer there are none.
 export async function recallsOfVin(vin: string, modelYear: number): Promise<VehicleRecalls | null> {
   if (!vin) return null;
-  const match = await call("match_vin", { vin });
-  if (!match.generation) return null;
-  return call("vehicle_recalls", { generationId: match.generation.id, year: modelYear > 0 ? modelYear : match.year });
+  const saved = findCar(vin)?.model ?? "";
+  const { generation, choices, year } = await identifyVin(vin, saved);
+  if (!generation) return null;
+  if (choices.length > 0 && modelKey(generation) !== (RENAMED[saved] ?? saved)) return null;
+  return call("vehicle_recalls", { generationId: generation.id, year: modelYear > 0 ? modelYear : year });
 }
 
 // The recalls of the car's own market and those of the other country.

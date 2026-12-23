@@ -21,6 +21,7 @@ use serde_json::Value;
 use tauri::{AppHandle, Manager, State};
 
 use crate::AppState;
+use crate::worker::Job;
 use queue::{Queue, Sent, Waiting};
 use send::Outcome;
 
@@ -42,6 +43,9 @@ pub struct Problems {
     /// The report as the window shows it. Only this text can be sent.
     draft: Mutex<String>,
     queue: Queue,
+    /// Names of the adapters and files tried last. An error names them, also
+    /// when it never came to a connection the garage would know.
+    tried: Mutex<Vec<String>>,
     /// One report at a time on its way.
     sending: Mutex<()>,
     /// How often everything was deleted. Held while a file is written, so
@@ -64,8 +68,23 @@ impl Problems {
             failure: Mutex::new(Failure::default()),
             draft: Mutex::new(String::new()),
             queue: Queue::new(dir),
+            tried: Mutex::new(Vec::new()),
             sending: Mutex::new(()),
             wiped: Mutex::new(0),
+        }
+    }
+
+    /// Every job for the worker comes by here.
+    pub fn on_job(&self, job: &Job) {
+        let names = names_of(job);
+        if names.is_empty() {
+            return;
+        }
+        if let Ok(mut tried) = self.tried.lock() {
+            tried.retain(|n| !names.contains(n));
+            tried.extend(names);
+            let extra = tried.len().saturating_sub(TRIED);
+            tried.drain(..extra);
         }
     }
 
@@ -137,6 +156,9 @@ impl Problems {
         }
         if let Ok(mut trace) = self.trace.lock() {
             *trace = Trace::new();
+        }
+        if let Ok(mut tried) = self.tried.lock() {
+            tried.clear();
         }
         if let Ok(mut failure) = self.failure.lock() {
             *failure = Failure::default();
@@ -256,9 +278,33 @@ pub struct ProblemInput {
     vin: String,
 }
 
+/// So many names of adapters and files are kept.
+const TRIED: usize = 40;
+
+/// What an error about this job may name: the adapter, or the file with its
+/// folders.
+fn names_of(job: &Job) -> Vec<String> {
+    match job {
+        Job::OpenRemembered { route, then } => {
+            let mut names = vec![route.device.clone(), route.name.clone()];
+            names.extend(names_of(then));
+            names
+        }
+        Job::OpenBle { id, name, .. } => vec![id.clone(), name.clone()],
+        Job::OpenTcp { host, .. } | Job::OpenEnet { host } => vec![host.clone()],
+        // In one piece: a folder called "CAN" is no reason to cut that word
+        // out of the whole report.
+        Job::OpenReplay { path, .. } | Job::StartRecording(path) | Job::ImportCustomCsv(path) => {
+            vec![Path::new(path).with_extension("").display().to_string()]
+        }
+        _ => Vec::new(),
+    }
+}
+
 /// The names this computer knows that must not get into a report.
-fn names_in(cars: &[crate::garage::GarageCar], last_port: &str) -> Vec<String> {
+fn names_in(cars: &[crate::garage::GarageCar], last_port: &str, tried: &[String]) -> Vec<String> {
     let mut names = vec![last_port.to_string()];
+    names.extend_from_slice(tried);
     for car in cars {
         names.extend(car.note.lines().map(str::to_string));
         if let Some(way) = &car.connection {
@@ -283,7 +329,8 @@ pub async fn problem_draft(app: AppHandle, input: ProblemInput) -> Result<String
             .lock()
             .map(|s| s.last_port.clone())
             .unwrap_or_default();
-        let names = names_in(&cars, &last_port);
+        let tried = state.problems.tried.lock().map(|t| t.clone());
+        let names = names_in(&cars, &last_port, &tried.unwrap_or_default());
         let names: Vec<&str> = names.iter().map(String::as_str).collect();
         let mut vins: Vec<&str> = cars.iter().map(|c| c.vin.as_str()).collect();
         vins.push(&input.vin);
@@ -408,6 +455,41 @@ mod tests {
 
     fn line(problems: &Problems, text: &str) {
         problems.on_event("log_line", &json!({ "line": text }));
+    }
+
+    #[test]
+    fn an_adapter_or_a_file_that_would_not_open_is_not_named() {
+        let p = problems("tried");
+        p.on_job(&Job::OpenBle {
+            id: "id-1".into(),
+            name: "Jakobs OBD".into(),
+            kinds: 0,
+            protocol_order: String::new(),
+        });
+        let path: PathBuf = ["Kunden", "Meier GmbH", "golf.rec"].iter().collect();
+        p.on_job(&Job::OpenReplay {
+            path: path.display().to_string(),
+            real_time: false,
+            protocol_order: String::new(),
+        });
+        let names = names_in(&[], "", &p.tried.lock().unwrap());
+        let names: Vec<&str> = names.iter().map(String::as_str).collect();
+        let known = Known {
+            names: &names,
+            ..Known::default()
+        };
+        let clean = |text: &str| caruspex_record::clean_text(text, &known);
+        assert_eq!(
+            clean("Could not connect to Jakobs OBD: timeout"),
+            "Could not connect to <removed>: timeout"
+        );
+        let file = clean(&format!("{}: damaged", path.display()));
+        assert_eq!(file, "<removed>.rec: damaged");
+        // Only the newest ones are kept.
+        for n in 0..100 {
+            p.on_job(&Job::StartRecording(format!("file-{n}.rec")));
+        }
+        assert_eq!(p.tried.lock().unwrap().len(), TRIED);
     }
 
     #[test]

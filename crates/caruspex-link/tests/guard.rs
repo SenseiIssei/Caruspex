@@ -190,6 +190,20 @@ fn the_driver_follows_a_protocol_chosen_by_hand() {
     assert_eq!(elm.protocol_id(), '8');
 }
 
+/// While the adapter searches, the length of the headers is unknown: they go
+/// off, or no answer could be read any more.
+#[test]
+fn headers_go_off_with_a_protocol_nobody_knows() {
+    let (mut elm, sent) = connected();
+    assert!(elm.set_headers(true));
+    elm.send_by_hand("ATSP7", 100).unwrap();
+    assert!(elm.headers_on());
+    elm.send_by_hand("ATSP0", 100).unwrap();
+    assert!(!elm.headers_on());
+    assert_eq!(sent.lock().unwrap().last().unwrap(), "ATH0");
+    assert!(elm.request("0100", 0x41, 100).ok());
+}
+
 /// A reset brings back the protocol stored in the adapter, which need not be
 /// the one the program chose.
 #[test]
