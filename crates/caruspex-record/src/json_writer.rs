@@ -56,6 +56,18 @@ impl<T: ToJson + ?Sized> ToJson for &T {
     }
 }
 
+/// `None` is `null`.
+impl<T: ToJson> ToJson for Option<T> {
+    fn write_json(&self, json: &mut JsonWriter) {
+        match self {
+            Some(value) => value.write_json(json),
+            None => {
+                json.null();
+            }
+        }
+    }
+}
+
 /// `printf("%.10g")` for a finite number.
 fn format_g10(d: f64) -> String {
     if d == 0.0 {

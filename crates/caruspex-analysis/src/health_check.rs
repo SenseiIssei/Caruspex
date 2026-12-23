@@ -167,30 +167,18 @@ impl HealthInput {
     }
 }
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct HealthReport {
-    /// 0..100.
-    pub score: i32,
-    pub grade: TrafficLight,
+    /// 0..100; `None` when not a single check could be made: points and a
+    /// colour would look like a verdict then.
+    pub score: Option<i32>,
+    pub grade: Option<TrafficLight>,
     /// One or two sentences for the top.
     pub summary: Phrase,
     /// Worst first.
     pub findings: Vec<Finding>,
     pub not_checked: Vec<SkippedCheck>,
     pub checks_run: i32,
-}
-
-impl Default for HealthReport {
-    fn default() -> Self {
-        Self {
-            score: 100,
-            grade: TrafficLight::Green,
-            summary: Phrase::default(),
-            findings: Vec::new(),
-            not_checked: Vec::new(),
-            checks_run: 0,
-        }
-    }
 }
 
 impl HealthReport {
@@ -391,6 +379,16 @@ fn none() -> Phrase {
 // --- Score -----------------------------------------------------------------
 
 fn score(r: &mut HealthReport) {
+    if r.checks_run == 0 {
+        r.summary = format(
+            "Das Fahrzeug hat keine der Prüfungen beantwortet, deshalb gibt es keine \
+             Bewertung. Über seinen Zustand sagt das nichts.",
+            "The vehicle answered none of the checks, so there is no rating. That says \
+             nothing about its condition.",
+            &[],
+        );
+        return;
+    }
     let mut penalty = 0;
     let mut worst = Level::Good;
     let mut warnings = 0;
@@ -417,14 +415,15 @@ fn score(r: &mut HealthReport) {
     } else if worst == Level::Warning {
         s = s.min(84);
     }
-    r.score = s;
-    r.grade = match worst {
+    let grade = match worst {
         Level::Critical => TrafficLight::Red,
         Level::Warning => TrafficLight::Yellow,
         _ => TrafficLight::Green,
     };
+    r.score = Some(s);
+    r.grade = Some(grade);
 
-    match r.grade {
+    match grade {
         TrafficLight::Green => {
             r.summary = format(
                 "Alles im grünen Bereich. {} Prüfungen gemacht, nichts, was \
