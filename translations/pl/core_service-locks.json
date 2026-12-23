@@ -1,0 +1,7 @@
+{
+ "c-service-locks-1": "Caruspex nie może jeszcze zaadaptować przepustnicy w tym aucie. Sterownik używa KWP2000, a dla niego nie ma udokumentowanego bezpiecznego sposobu.",
+ "c-service-locks-2": "Nagłówek nie jest zwykłym adresem diagnostycznym: ",
+ "c-service-locks-3": "Nie wysłano: Caruspex nie otwiera tej sesji diagnostycznej.",
+ "c-service-locks-4": "Nie wysłano: ustawienia podstawowe są dostępne tylko dla sterownika silnika i tylko z blokami pomiarowymi 060 i 098.",
+ "c-service-locks-5": "Test wyjść jest dostępny tylko dla silnika (01), klimatyzacji (08) i centralnej elektryki (09). Uruchamia prawdziwe części, dlatego jest zablokowany dla wszystkich innych sterowników."
+}

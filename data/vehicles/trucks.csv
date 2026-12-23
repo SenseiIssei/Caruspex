@@ -7,8 +7,8 @@
 # Vans and light commercial vehicles (Mercedes Sprinter, Ford Transit,
 # VW Crafter, Iveco Daily, Fiat Ducato, Renault Master) are not here: they
 # speak normal OBD-II and are listed with the cars.
-# Mercedes VIN codes are the model series at positions 4 to 6 (963 tractor,
-# 964 rigid of the Actros since 2011).
+# Mercedes VIN codes are the model series at positions 4 to 6: 963 is the Actros
+# since 2011, 964 the Arocs (first registered 2013-09 in the RDW register).
 brand,model,generation,from,to,body,power,vin,connector,location,aliases,note_de,note_en,bus,protocols
 MAN,TGX,I,2007,2020,truck,D,,obd2,,,,,,
 MAN,TGX,II,2020,0,truck,D,,obd2,,,,,,
@@ -22,8 +22,9 @@ Volvo Trucks,FH,FH5,2020,0,truck,DE,,obd2,,Volvo FH|FH Electric,,,,
 DAF,XF,XF105,2006,2013,truck,D,,obd2,,,,,,
 DAF,XF,Euro 6,2013,2021,truck,D,,obd2,,XF106,,,,
 DAF,XF,NGD,2021,0,truck,D,,obd2,,New Generation,,,,
-Mercedes-Benz,Actros,MP4,2011,2019,truck,D,963 964,obd2,,Lkw|truck,,,,
-Mercedes-Benz,Actros,MP5,2019,0,truck,D,963 964,obd2,,Lkw|truck,,,,
+Mercedes-Benz,Actros,MP4,2011,2019,truck,D,963,obd2,,Lkw|truck,,,,
+Mercedes-Benz,Actros,MP5,2019,0,truck,D,963,obd2,,Lkw|truck,,,,
+Mercedes-Benz,Arocs,Arocs,2013,0,truck,D,964,obd2,,Lkw|truck,,,,
 Iveco,Stralis,AS,2002,2019,truck,DG,,obd2,,,,,,
 Iveco,S-Way,I,2019,0,truck,DG,,obd2,,,,,,
 Renault Trucks,T,I,2013,0,truck,D,,obd2,,Renault T,,,,

@@ -13,6 +13,8 @@ Halaman **Nilai langsung** (mode profesional) menampilkan apa yang diukur sensor
 - Daftar nilai yang disediakan mobil ini, sebagai CSV dengan **Simpan daftar nilai** atau dengan `caruspex_cli pids`.
 - Nilai terkecil, rata-rata, dan terbesar dari setiap pembacaan, serta **batas peringatan Anda sendiri**: saat suatu nilai naik di atas atau turun di bawah batas Anda, sebuah pesan muncul di setiap halaman, dengan nada jika diinginkan.
 - **Kode kerusakan baru langsung diberitahukan**: selama nilai dibaca, Caruspex menanyakan kerusakan tertunda setiap 30 detik. Jika muncul kode baru, pesan dengan nada muncul di setiap halaman, sering kali sebelum lampu check engine menyala. Awalnya ini mati; dapat dinyalakan di **Mode berkendara** atau di pengaturan pada **Nilai langsung**.
+- **Papan**: papan Anda sendiri dengan nilai yang Anda perlukan, masing-masing sebagai angka, meter bulat, batang, atau garis menit terakhir. Disimpan per mobil. Hanya yang tampak di layar yang dibaca.
+- **Tampilan kaca depan** dalam mode mengemudi: gambar cermin di atas latar hitam yang tampak benar di kaca depan saat perangkat diletakkan mendatar di dasbor.
 
 ## Nilai pabrikan dan nilai sendiri
 

@@ -201,10 +201,15 @@ fn the_pages_hear_when_the_measurement_ends() {
             .collect()
     };
     sink.take();
+    worker.handle(Job::LiveRun(7));
     worker.handle(Job::StartLive(vec![0x0C]));
-    assert_eq!(states(&sink.take()), [true]);
+    let events = sink.take();
+    assert_eq!(states(&events), [true]);
+    assert_eq!(Collect::named(&events, "live_state")[0]["run"], 7);
     worker.handle(Job::HealthCheck(0));
-    assert_eq!(states(&sink.take()), [false]);
+    let events = sink.take();
+    assert_eq!(states(&events), [false]);
+    assert_eq!(Collect::named(&events, "live_state")[0]["run"], 7);
     // Nothing runs any more, so nothing ends.
     worker.handle(Job::StopLive);
     assert!(states(&sink.take()).is_empty());
@@ -489,6 +494,29 @@ fn uds_scan_finds_the_demo_units() {
     assert_eq!(finished["cancelled"], false);
 }
 
+/// The page cannot name an address of its own: only what the last scan found
+/// is cleared.
+#[test]
+fn only_a_unit_of_the_last_scan_is_cleared() {
+    let (mut worker, sink) = demo_worker();
+    sink.take();
+    let clear = |worker: &mut Worker, request: u32, response: u32| {
+        worker.handle(Job::ClearUdsEcu {
+            request,
+            response,
+            extended29: false,
+            name: "Engine".into(),
+        });
+        Collect::named(&sink.take(), "uds_clear_result")[0]["ok"] == true
+    };
+    assert!(!clear(&mut worker, 0x7E0, 0x7E8), "before any scan");
+    worker.handle(Job::ScanUds("".into()));
+    sink.take();
+    assert!(!clear(&mut worker, 0x123, 0x12B));
+    assert!(!clear(&mut worker, 0x7E0, 0x123));
+    assert!(clear(&mut worker, 0x7E0, 0x7E8));
+}
+
 /// The unit that can set off the alarm of an MG is not asked by any scan, the
 /// page learns that it was left out, and it is asked when the user picks it.
 #[test]
@@ -706,6 +734,29 @@ fn adapter_probe_and_raw_command() {
     assert!(!report["verdict"].as_str().unwrap().is_empty());
     let reply = &Collect::named(&events, "raw_reply")[0]["reply"];
     assert!(reply.as_str().unwrap().contains("ELM327"), "{reply}");
+}
+
+// The field for raw commands reads. What writes, clears or hides something
+// gets the reason as its answer, and the codes of the car stay.
+#[test]
+fn raw_commands_only_read() {
+    let (mut worker, sink) = demo_worker();
+    let mut ask = |command: &str| {
+        sink.take();
+        worker.handle(Job::SendRaw(command.into()));
+        let events = sink.take();
+        let replies = Collect::named(&events, "raw_reply");
+        assert_eq!(replies.len(), 1, "{command:?}");
+        replies[0]["reply"].as_str().unwrap().to_string()
+    };
+    let before = ask("03");
+    // The adapter shows headers here: 7E8, the length, then the service.
+    assert!(before.contains("7E80643"), "{before}");
+    for refused in ["04", "0100\r04", "2EF19001", "3101FF00", "ATCAF0", ""] {
+        let reply = ask(refused);
+        assert!(reply.starts_with("Nicht gesendet"), "{refused:?}: {reply}");
+    }
+    assert_eq!(ask("03"), before);
 }
 
 #[test]
@@ -1103,8 +1154,10 @@ fn kkl_pages_use_tp20_on_the_can_interface() {
     worker.handle(Job::StartBasicSetting(1));
     worker.basic_setting_tick();
     let events = sink.take();
-    let values = &Collect::named(&events, "basic_setting_values")[0]["values"];
-    assert_eq!(values.as_array().unwrap().len(), 1);
+    // Closed over KWP2000: nothing starts, and the page learns why.
+    assert!(!worker.basic_setting_timer.active);
+    assert!(Collect::named(&events, "basic_setting_values").is_empty());
+    assert_eq!(Collect::named(&events, "kkl_message")[0]["isError"], true);
     worker.handle(Job::CloseKkl);
     assert!(!worker.kkl_connected());
 
@@ -1960,7 +2013,6 @@ impl caruspex_protocols::VagDiagnosis for ScanCar {
     fn actuator_test(&mut self) -> Result<String, String> {
         Err("no".into())
     }
-    fn set_basic_setting_session(&mut self, _: u8) {}
     fn try_first_at(&mut self, ecu: caruspex_protocols::Ecu, baud: u32) -> bool {
         if self.kline {
             assert_eq!(baud, 10400);
@@ -2177,7 +2229,6 @@ impl caruspex_protocols::VagDiagnosis for GroupUnit {
     fn actuator_test(&mut self) -> Result<String, String> {
         Err("no".into())
     }
-    fn set_basic_setting_session(&mut self, _: u8) {}
 }
 
 #[test]
@@ -2414,6 +2465,7 @@ fn a_code_that_comes_back_after_one_unit_was_cleared_is_news() {
     car.answers_07(Some("7E80447010300"));
     worker.poll_tick();
     assert_eq!(new_codes(&sink.take()), ["P0300"]);
+    worker.found_units = vec![(0x7E0, 0x7E8, false)];
     worker.handle(Job::ClearUdsEcu {
         request: 0x7E0,
         response: 0x7E8,

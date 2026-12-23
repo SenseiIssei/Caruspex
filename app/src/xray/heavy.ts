@@ -52,8 +52,8 @@ export interface HeavyRow {
 
 // The trucks of the catalog (data/vehicles/, body type Truck): what the
 // makers sell them as first. The heavy ranges are tractors for long haul;
-// the TGS is MAN's construction and distribution range, mostly rigid with
-// three axles. The American tractors run on a tandem (6x4).
+// the TGS and the Arocs are construction and distribution ranges, mostly
+// rigid with three axles. The American tractors run on a tandem (6x4).
 export const HEAVY_ROWS: HeavyRow[] = [
   { brand: "MAN", model: "TGX", kind: "tractor" },
   { brand: "MAN", model: "TGS", kind: "rigid", axles: 3 },
@@ -62,6 +62,7 @@ export const HEAVY_ROWS: HeavyRow[] = [
   { brand: "Volvo Trucks", model: "FH", kind: "tractor" },
   { brand: "DAF", model: "XF", kind: "tractor" },
   { brand: "Mercedes-Benz", model: "Actros", kind: "tractor" },
+  { brand: "Mercedes-Benz", model: "Arocs", kind: "rigid", axles: 3 },
   { brand: "Iveco", model: "Stralis", kind: "tractor" },
   { brand: "Iveco", model: "S-Way", kind: "tractor" },
   { brand: "Renault Trucks", model: "T", kind: "tractor" },

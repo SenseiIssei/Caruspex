@@ -1,0 +1,8 @@
+{
+ "c-raw-commands-1": "Niet verzonden: op dit protocol is niet te controleren of een verzoek alleen leest.",
+ "c-raw-commands-2": "Niet verzonden: dienst %1 staat niet op de lijst van verzoeken die alleen lezen. Met de hand verstuurt Caruspex niets dat in de auto iets kan veranderen.",
+ "c-raw-commands-3": "Niet verzonden: dit adaptercommando is hier niet toegestaan. Het zou iets blijvend in de adapter kunnen opslaan, eigen bytes naar de auto kunnen sturen of de controle kunnen omzeilen, of Caruspex kent het niet.",
+ "c-raw-commands-4": "Niet verzonden: dit is geen enkel commando. Toegestaan is één regel zoals ATI of 0100.",
+ "c-raw-commands-5": "Niet verzonden: dit zou het foutgeheugen wissen. Daarvoor is de pagina \"Foutgeheugen\", die het eerst vraagt.",
+ "c-raw-commands-6": "Niet verzonden: de header is alleen voor CAN, maar er draait een ander protocol. Een regeleenheid zou hem daar als opdracht kunnen lezen. Kies weer het CAN-protocol of maak opnieuw verbinding."
+}

@@ -1,0 +1,4 @@
+{
+ "c-custom-values-1": "Non autorisé : le service %1 n'est pas dans la liste des requêtes qui ne font que lire. Une valeur ne doit rien modifier dans la voiture.",
+ "c-custom-values-2": "Non envoyé : une commande d'adaptateur saisie à la main a changé le protocole. Il n'est plus certain que l'adaptateur reste sur le CAN. Reconnecte-toi."
+}

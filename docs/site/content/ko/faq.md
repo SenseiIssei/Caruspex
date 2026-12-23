@@ -14,11 +14,11 @@ OBD-II나 EOBD가 있는 차라면 엔진은 다 돼요: 유럽에서는 2001년
 
 ## 제 차에서 테스트해 봤나요?
 
-솔직히 말하면 아직이에요. Caruspex는 시뮬레이션한 제어 장치로 테스트하고 있어요. 지금까지 실제 하드웨어로 확인한 것: 차 없이 시험한 STN2232 칩의 OBDLink와, Audi A6 C5(2001)에 연결한 KKL 케이블이에요. 이 차에서는 엔진, ABS, 에어백이 응답했어요. [테스트 보고서](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml)로 도와주세요.
+Caruspex는 시뮬레이션한 제어 장치로 테스트하고 있어요. {{tested-cars}} [테스트 보고서](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml)로 도와주세요.
 
 ## Caruspex 때문에 차가 고장 날 수 있나요?
 
-Caruspex는 주로 읽기만 해요. 쓰기는 먼저 물어본 뒤에만 해요. 고장 코드 삭제, 그리고 VAG KKL 케이블에서는 액추에이터 테스트와 스로틀 기본 설정이에요. 코딩도, 플래싱도, 적응값 변경도 절대 하지 않아요. 운전 중에는 쓰지 마세요.
+Caruspex는 주로 읽기만 해요. 쓰기는 먼저 물어본 뒤에만 해요. 고장 코드 삭제, 그리고 VAG KKL 케이블에서는 액추에이터 테스트와 스로틀 기본 설정(KWP1281에서만)이에요. 코딩도, 플래싱도, 적응값 변경도 절대 하지 않아요. 운전 중에는 쓰지 마세요.
 
 ## 주행 거리나 이모빌라이저를 바꾸거나 기능을 코딩할 수 있나요?
 

@@ -18,7 +18,7 @@ use caruspex_data::pids::{
 };
 use caruspex_data::severity::severity_label;
 use caruspex_i18n::{Language, l, language, translate_core_owned, with_language};
-use caruspex_protocols::kwp1281::{ecu_name, known_ecus};
+use caruspex_protocols::kwp1281::{ecu_name, known_ecus, output_test_allowed};
 use caruspex_record::{
     car_packs_for, listen_packs_for, obdb_pack_pids, obdb_packs_for, pack_category, pack_listens,
     pack_names, pack_names_cars, pack_title, pack_title_en, pack_values_en, packs_for_model,
@@ -408,7 +408,13 @@ pub fn kkl_ecus() -> Value {
     Value::Array(
         known_ecus()
             .iter()
-            .map(|&e| json!({ "address": e.address(), "name": ecu_name(e) }))
+            .map(|&e| {
+                json!({
+                    "address": e.address(),
+                    "name": ecu_name(e),
+                    "outputTest": output_test_allowed(e),
+                })
+            })
             .collect(),
     )
 }

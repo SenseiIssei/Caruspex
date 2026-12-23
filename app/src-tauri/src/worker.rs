@@ -127,6 +127,8 @@ pub enum Job {
     ReadFaults,
     ClearFaults,
     ReadDetails,
+    /// The number of the start or stop that follows, for `live_state`.
+    LiveRun(u32),
     StartLive(Vec<i32>),
     /// Live values for a time measurement: nothing else gets a tick, not
     /// even the look for new fault codes.
@@ -165,7 +167,6 @@ pub enum Job {
     /// Only reads the measuring block, over and over.
     WatchGroup(i32),
     StopBasicSetting,
-    SetBasicSettingSession(i32),
     ScanAllEcus {
         device: String,
         clear_attempts: i32,
@@ -332,6 +333,8 @@ pub struct Worker {
     poll_timer: Timer,
     poll_pids: Vec<i32>,
     poll_index: usize,
+    /// The number the interface gave the last start or stop it asked for.
+    live_run: u32,
     /// New fault codes while values are read (worker/watch.rs).
     watch: watch::FaultWatch,
     /// The bus of the last control unit scan, so clearing a unit found on
@@ -351,6 +354,9 @@ pub struct Worker {
     /// The VIN belongs to a car that must never be asked over CAN.
     never_over_can: bool,
     left_out: Vec<EcuDefinition>,
+    /// Request, response and 29-bit flag of the units the last scan found; only these
+    /// are cleared one by one.
+    found_units: Vec<(u32, u32, bool)>,
     custom_poll_keys: Vec<i32>,
     custom_turn: bool,
     user_pids: Vec<CustomPid>,
@@ -445,6 +451,7 @@ impl Worker {
             poll_timer: Timer::default(),
             poll_pids: Vec::new(),
             poll_index: 0,
+            live_run: 0,
             watch: watch::FaultWatch::default(),
             uds_bus: StnBus::HighSpeed,
             car_family: None,
@@ -453,6 +460,7 @@ impl Worker {
             network_vin: String::new(),
             never_over_can: false,
             left_out: Vec::new(),
+            found_units: Vec::new(),
             custom_poll_keys: Vec::new(),
             custom_turn: false,
             user_pids: Vec::new(),
@@ -828,6 +836,7 @@ impl Worker {
             Job::ReadFaults => self.refresh_status_and_faults(),
             Job::ClearFaults => self.clear_faults(),
             Job::ReadDetails => self.read_details(),
+            Job::LiveRun(run) => self.live_run = run,
             Job::StartLive(pids) => {
                 self.watch.allowed = true;
                 self.start_live(pids);
@@ -866,7 +875,6 @@ impl Worker {
             Job::StartBasicSetting(group) => self.start_basic_setting(group),
             Job::WatchGroup(group) => self.watch_group(group),
             Job::StopBasicSetting => self.stop_basic_setting(),
-            Job::SetBasicSettingSession(mode) => self.set_basic_setting_session(mode),
             Job::ScanAllEcus {
                 device,
                 clear_attempts,
@@ -913,9 +921,6 @@ impl Worker {
                 _ => AdaptiveTiming::Standard,
             });
         self.elm.set_verbose(self.settings.log_raw);
-        if let Some(kwp) = self.kwp.as_mut() {
-            kwp.set_basic_setting_session(self.settings.basic_setting_session.clamp(0, 255) as u8);
-        }
         self.apply_session_setting();
     }
 

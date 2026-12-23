@@ -999,6 +999,29 @@ fn a_forbidden_service_is_refused_before_it_reaches_the_adapter() {
     );
 }
 
+/// The lock sits below every path, not only the one for sessions: a
+/// programming session never leaves, on a unit with its own address either.
+#[test]
+fn only_the_default_and_the_extended_session_are_opened() {
+    let _lang = german();
+    let mut rig = DemoRig::new(600.0);
+    assert!(rig.connected, "{}", rig.error);
+    let log = rig.sent.clone();
+    let mut uds = Uds::new(&mut rig.elm);
+    for (request, response) in [(0x7E0, 0x7E8), (0x6F1, 0x612)] {
+        if uds.select(&ecu(request, response, "Unit")).is_err() {
+            continue;
+        }
+        let before = log.lock().unwrap().len();
+        for mode in (0..=0xFF).filter(|mode| ![1, 3].contains(mode)) {
+            assert!(uds.request(&[0x10, mode], 500).is_err(), "{mode:02X}");
+        }
+        assert!(uds.request(&[0x10], 500).is_err());
+        assert!(uds.request(&[0x10, 0x03, 0x02], 500).is_err());
+        assert_eq!(log.lock().unwrap().len(), before);
+    }
+}
+
 #[test]
 fn the_demo_engine_gives_its_filter_values_only_in_the_extended_session() {
     let _lang = german();

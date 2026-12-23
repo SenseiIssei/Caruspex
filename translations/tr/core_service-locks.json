@@ -1,0 +1,7 @@
+{
+ "c-service-locks-1": "Caruspex bu aracın gaz kelebeği gövdesini henüz adapte edemez. Kontrol ünitesi KWP2000 konuşuyor ve bunun için belgelenmiş güvenli bir yol yok.",
+ "c-service-locks-2": "Başlık alışılmış bir teşhis adresi değil: ",
+ "c-service-locks-3": "Gönderilmedi: Caruspex bu teşhis oturumunu açmaz.",
+ "c-service-locks-4": "Gönderilmedi: Temel ayarlar yalnızca motor kontrol ünitesinde ve yalnızca 060 ve 098 ölçüm bloklarıyla kullanılabilir.",
+ "c-service-locks-5": "Çıkış testi yalnızca motor (01), klima (08) ve merkezi elektrik (09) için kullanılabilir. Gerçek parçaları çalıştırır, bu yüzden diğer tüm kontrol ünitelerinde kapalıdır."
+}

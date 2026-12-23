@@ -32,7 +32,8 @@ brand_codes.csv, separated by ';', lines starting with '#' are comments:
     source    up to four sources, comma separated, so a row can be checked
               again: the NHTSA id of a bulletin, "GM-" and the number of the OBD
               document (GM_DOCS below), or the number of a paper in a recall or
-              an investigation of NHTSA ("RCRIT-14V235-2640", "PE22011-13888").
+              an investigation of NHTSA ("RCRIT-14V235-2640", "PE22011-13888",
+              which is INRD-PE22011-13888P.pdf there).
               All papers of one recall or investigation count as one source
 
 A code that brands.py already lists for the family stays there; this table
@@ -111,7 +112,11 @@ SAAB_DOCS = {
 TOYOTA_DOCS = {"Toyota_Prizm_Vibe"}
 
 # A paper of a recall (kind, campaign, number) or of an investigation at NHTSA.
-_CASE = re.compile(r"^(?:RC[A-Z]+-|RMISC-)?(\d{2}V\d{3}|PE\d{5})-\d{4,5}$")
+_CASE = re.compile(r"^(?:RC[A-Z]+-|RMISC-)?(\d{2}V\d{3}|(?:PE|EA)\d{5})-\d{4,5}$")
+
+# Codes of the throttle itself. The throttle page looks for them, like for those
+# that brands.py marks.
+THROTTLE = {("FORD", code) for code in ("P1120", "P1121", "P1124", "P1125")}
 
 _ARG = re.compile(r"^[A-Z0-9]{1,3}$")
 

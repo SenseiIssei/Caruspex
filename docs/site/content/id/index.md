@@ -22,7 +22,7 @@ Caruspex adalah program diagnosis gratis untuk mobil dan sepeda motor. Ia berjal
 3. Cari adaptormu di [adaptor dan antarmuka](interfaces.md).
 4. Baca apa yang disimpan dan dikirim Caruspex di [privasi](privacy.md). Singkatnya: tidak ada yang keluar dari komputermu kecuali kamu sendiri yang membagikannya.
 
-> Caruspex sebagian besar hanya membaca. Ia menulis hanya setelah bertanya kepada Anda: penghapusan kode kesalahan dan, lewat kabel VAG KKL, uji aktuator serta setelan dasar throttle. Ia tidak pernah melakukan coding unit kontrol, tidak pernah mengubah jarak tempuh, dan tidak pernah menyentuh immobilizer.
+> Caruspex sebagian besar hanya membaca. Ia menulis hanya setelah bertanya kepada Anda: penghapusan kode kesalahan dan, lewat kabel VAG KKL, uji aktuator serta setelan dasar throttle (hanya lewat KWP1281). Ia tidak pernah melakukan coding unit kontrol, tidak pernah mengubah jarak tempuh, dan tidak pernah menyentuh immobilizer.
 
 ## Tanpa memasang
 
@@ -31,4 +31,4 @@ Caruspex adalah program diagnosis gratis untuk mobil dan sepeda motor. Ia berjal
 
 ## Kondisi sejujurnya
 
-Caruspex dibuat mengikuti spesifikasi dan diuji dengan unit kontrol simulasi, gateway palsu, dan driver palsu. Yang sudah dicek di perangkat keras sungguhan sejauh ini: satu OBDLink dengan chip STN2232, tanpa mobil, dan satu kabel KKL di Audi A6 C5 (2001), dengan mesin, ABS, dan airbag yang menjawab. Kalau kamu mencoba Caruspex di mobilmu, tolong kirim [laporan uji](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml): setiap laporan membuat daftar mobil yang sudah diuji jadi lebih panjang.
+Caruspex dibuat mengikuti spesifikasi dan diuji dengan unit kontrol simulasi, gateway palsu, dan driver palsu. {{tested-cars}} Kalau kamu mencoba Caruspex di mobilmu, tolong kirim [laporan uji](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml): setiap laporan membuat daftar mobil yang sudah diuji jadi lebih panjang.

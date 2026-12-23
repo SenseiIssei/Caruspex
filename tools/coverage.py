@@ -32,7 +32,10 @@ domain) and the last year with first registrations in the Netherlands.
 
 status says how a line fits the catalog: "ok" a generation of the catalog,
 "year" a model of the catalog, but cars of years no generation covers, "name"
-a car whose name fits no model of the catalog (model is then the source's name).
+a car whose name fits no model of the catalog (model is then the source's name),
+"other" a name that is no single model, with its reason in data/popularity_names.csv
+(the converter of a motorhome, a collective name of the register). That file also
+says which model a name of the registers stands for.
 """
 
 from __future__ import annotations
@@ -54,6 +57,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CACHE = os.path.join(os.environ.get("CARUSPEX_CACHE") or os.path.join(ROOT, ".cache"), "popularity")
 DATA = os.path.join(ROOT, "data")
 POPULARITY = os.path.join(DATA, "popularity.csv")
+NAMES = os.path.join(DATA, "popularity_names.csv")
 REPORT = os.path.join(ROOT, "docs", "coverage.md")
 COLUMNS = ["brand", "model", "generation", "status", "nl", "uk", "us", "nl_last", "epa_last"]
 
@@ -84,6 +88,10 @@ def tool(name: str):
 # ---------------------------------------------------------------------------
 # Catalog and names
 # ---------------------------------------------------------------------------
+
+# What the sources write when they know no name.
+NO_NAME = {"unknown", "na", "missing", "modelmissing", "onbekend", ""}
+
 
 class Gen:
     """One generation of the catalog."""
@@ -134,7 +142,7 @@ MAKES = {
     "jaguar cars": "Jaguar", "ds automobiles": "DS", "quattro": "Audi", "audi sport": "Audi",
     "ssangyong": "SsangYong", "kgm": "SsangYong", "kgmobility": "SsangYong", "kg mobility": "SsangYong",
     "mini bmw": "Mini", "ford cng technik": "Ford", "dodge ram": "Ram", "gmc": "GMC", "byd": "BYD", "mg": "MG",
-    "ldv": "Maxus", "mg motor uk": "MG", "saic": "MG",
+    "ldv": "Maxus", "fuso": "Mitsubishi", "isuzu trucks": "Isuzu", "m a n": "MAN", "mg motor uk": "MG", "saic": "MG",
 }
 
 
@@ -169,6 +177,8 @@ def rewrite(brand: str, name: str) -> list[str]:
                 body = " gran turismo"
             out = [base + body, base]
     elif brand == "Mercedes-Benz":
+        text = re.sub(r"^amg (?!gt|one|class)", "", text)
+        out = [text]
         m = re.match(r"^(?:amg )?([abcegrsvx]|ml|m)(?: ?class|-klasse| klasse| ?\d{2,3}| )", text + " ")
         if m:
             letter = {"ml": "m"}.get(m.group(1), m.group(1))
@@ -198,8 +208,16 @@ def rewrite(brand: str, name: str) -> list[str]:
         out = ["ds " + text, text]
     elif brand == "Volkswagen" and re.match(r"^(?:kombi|shuttle)", text):
         out = ["transporter"]
-    elif brand == "Renault" and "scenic" in text and "e tech" not in text:
+    elif brand == "Renault" and "scenic" in text and not re.search(r"e tech|\bev$", text):
         out = ["scenic"]
+    elif brand == "Renault" and re.match(r"^(?:4|5|megane|scenic) .*\bev$", text):
+        # "5 ICONIC E-TECH EV", "MEGANE TECHNO COMFORT RANGE EV"
+        out = [text.split()[0] + " e tech", text]
+    elif brand == "Maxus" and re.match(r"^t90 .*\bev$", text):
+        out = ["t90 ev"]
+    elif brand == "Iveco" and re.match(r"^\d\d ?(?:s|c)(?:\d|$| )", text):
+        # The Dutch register writes the version of the Daily: "35S14", "40C/35".
+        out = ["daily"]
     elif brand == "Citroën" and text.startswith("e c"):
         out = [text[2:]]
     elif brand == "Ram" or brand == "Dodge":
@@ -339,7 +357,7 @@ def read_uk():
                     continue
                 # The BMW families need the body from the version name.
                 name = r[2] + " " + r[3] if r[1] == "BMW" and r[2][:5] in ("BMW 2", "BMW 4", "BMW 6") else r[2]
-                yield r[1], name, int(year), float(r[7])
+                yield r[1], name, int(year), float(r[7]), r[3]
     read_uk.newest = newest
 
 
@@ -384,6 +402,12 @@ def split_make(make: str, name: str, makes: dict[str, str]) -> tuple[str, str]:
         if front and re.match(re.escape(plain(front)) + r"(?: |\d)", plain(out)) and len(out) > len(front) + 1:
             out = out[len(front):].strip()
             break
+    if brand == "Rover" and re.match(r"(?i)mini(?: |$)", out) and "mini" in makes:
+        return "Mini", out
+    if brand == "MG" and re.match(r"(?i)mg [a-z]", out):
+        out = out[3:]  # "MG MG S5 SE EV"
+    if brand == "Mitsubishi" and plain(out).startswith("fuso "):
+        out = out[5:]
     if brand == "Toyota" and re.match(r"(?i)scion ", out) and "scion" in makes:
         return "Scion", out[6:]
     if brand == "Citroën" and re.match(r"(?i)ds ?\d", out):
@@ -397,8 +421,74 @@ def split_make(make: str, name: str, makes: dict[str, str]) -> tuple[str, str]:
     return brand, out
 
 
+def load_names() -> dict[str, list[tuple[str, str, str]]]:
+    """data/popularity_names.csv: brand -> (name, model, reason), the longest name first."""
+    with io.open(NAMES, encoding="utf-8", newline="") as f:
+        rows = list(csv.DictReader(line for line in f if not line.startswith("#")))
+    out = collections.defaultdict(list)
+    for r in rows:
+        if not r["reason"]:
+            raise SystemExit(f"error: {NAMES}: {r['brand']} {r['name']} has no reason")
+        out[r["brand"]].append((r["name"], r["model"], r["reason"]))
+    for names in out.values():
+        names.sort(key=lambda t: -len(t[0]))
+    return out
+
+
+def known_name(brand: str, name: str, names: dict) -> tuple[str, str, str] | None:
+    """The line of data/popularity_names.csv for this name."""
+    text = " ".join(plain(name).split())
+    for line in names.get(brand, ()):
+        front = plain(line[0])
+        if front == "*" or text == front or text.startswith(front) and not text[len(front)].isalnum():
+            return line
+    return None
+
+
+def by_version(brand: str, version: str, hits: list, by_brand: dict) -> list[tuple[Gen, bool]]:
+    """What the version says where the name in the British table is a family:
+    "AYGO" also holds the Aygo X, "C5" the C5 Aircross, "AMG CLASS" every AMG
+    car. The caller keeps it only for years the model was built in: "AYGO
+    X-PLAY" of 2016 is a version of the Aygo, "ZAFIRA LIFE" of 2010 one of the Zafira."""
+    if not brand or not version or compact(version) in NO_NAME:
+        return []
+    # Worth a look only if the brand has names that go on from this one.
+    family = {k for g, _ in hits for k in g.keys}
+    if hits and not any(k.startswith(f) and k != f for g in by_brand[brand] for k in g.keys for f in family):
+        return []
+    found = find(brand, version, by_brand)
+    if hits:
+        # The longer name must be the one the version carries: "FOCUS ZETEC" is
+        # no "Focus Electric", so it says nothing about the generation.
+        texts = [(compact(t), boundaries(t)) for t in rewrite(brand, version)]
+        found = [(g, a) for g, a in found if any(
+            k.startswith(f) and k != f and any(t.startswith(k) and len(k) in ends for t, ends in texts)
+            for k in g.keys for f in family)]
+    return found
+
+
+def in_year(hits: list[tuple[Gen, bool]], year: int) -> list[tuple[Gen, bool]]:
+    return hits if any(g.start <= year <= g.last for g, _ in hits) else []
+
+
+def ram(make: str, name: str, year: int) -> tuple[str, str]:
+    """The Dodge Ram is a brand of its own since 2009. "Ram Van" stays a Dodge."""
+    m = re.match(r"(?i)(?:dodge )?ram(?: (?!van|wagon)|$)", name)
+    return ("Ram", name[m.end():] or "1500") if m and compact(make) == "dodge" and year >= 2009 else (make, name)
+
+
+def look_up(make: str, name: str, makes: dict, names: dict, by_brand: dict) -> tuple:
+    """(brand, name without the make, hits, line of popularity_names.csv or None)."""
+    brand, rest = split_make(make, name, makes)
+    line = known_name(brand or make.title(), rest, names)
+    if not brand or line and not line[1]:
+        return brand, rest, [], line
+    return brand, rest, find(brand, line[1] if line else rest, by_brand), line
+
+
 def count(catalog: list[Gen]) -> list[list]:
     makes = brand_names(catalog)
+    names = load_names()
     by_brand, by_model = collections.defaultdict(list), collections.defaultdict(list)
     for g in catalog:
         by_brand[g.brand].append(g)
@@ -407,23 +497,26 @@ def count(catalog: list[Gen]) -> list[list]:
     last = collections.defaultdict(dict)
     fresh = collections.defaultdict(lambda: collections.Counter())
     totals = collections.Counter()
-    cache = {}
+    cache, versions = {}, {}
     for source, reader, us in (("nl", read_rdw, False), ("uk", read_uk, False), ("us", read_crss, True),
                                ("epa", read_epa, True)):
-        for make, name, year, n in reader():
-            if compact(name) in ("unknown", "na", "missing", "modelmissing", "onbekend", ""):
+        for make, name, year, n, *version in reader():
+            if compact(name) in NO_NAME or compact(name).endswith("modelmissing"):
                 continue
-            if source == "us" and compact(make) == "dodge" and compact(name).startswith("ram") and year >= 2009:
-                make, name = "Ram", re.sub(r"(?i)^ram ?", "", name) or "1500"  # a brand of its own since then
+            make, name = ram(make, name, year)
             totals[source] += n
             if (make, name) not in cache:
-                brand, rest = split_make(make, name, makes)
-                cache[(make, name)] = (brand, rest, find(brand, rest, by_brand) if brand else [])
-            brand, rest, hits = cache[(make, name)]
+                cache[(make, name)] = look_up(make, name, makes, names, by_brand)
+            brand, rest, hits, line = cache[(make, name)]
+            if version and not line:
+                key = (make, name, version[0])
+                if key not in versions:
+                    versions[key] = by_version(brand, version[0], hits, by_brand)
+                hits = in_year(versions[key], year) or hits
             if not hits:
                 rest = split_make(make, read_epa.base[(make, name)], makes)[1] if source == "epa" else rest
                 rest = re.sub(r"\s+\d+ ?KW\b.*", "", rest.upper())
-                keys = [(brand or make.title(), rest, "", "name")]
+                keys = [(brand or make.title(), line[0] if line else rest, "", "other" if line else "name")]
             else:
                 rows = place(hits, year, us, by_model)
                 keys = [(*g.key, "ok") for g in rows] if rows else \
@@ -459,7 +552,8 @@ def do_popularity(catalog: list[Gen]) -> None:
         writer.writerow(COLUMNS)
         writer.writerows(rows)
     by = collections.Counter(r[3] for r in rows)
-    print(f"{POPULARITY}: {by['ok']} generations, {by['year']} models with uncovered years, {by['name']} other names")
+    print(f"{POPULARITY}: {by['ok']} generations, {by['year']} models with uncovered years, {by['name']} other names, "
+          f"{by['other']} that are no single model")
 
 
 def load_popularity() -> tuple[dict, list[dict]]:
@@ -635,6 +729,8 @@ def table(lines: list[str], head: list[str], rows: list[list]) -> None:
 def report(catalog: list[Gen]) -> str:
     have, info = measure(catalog)
     shares, rest = load_popularity()
+    other_names = [r for r in rest if r["status"] == "other"]
+    rest = [r for r in rest if r["status"] != "other"]
     share = lambda g: shares.get(g.key, (0.0, 0.0))
     weight = lambda g: sum(share(g))
     new = [g for g in catalog if g.last >= NEW_FROM]
@@ -696,6 +792,16 @@ def report(catalog: list[Gen]) -> str:
             other[r["brand"]] += r["eu_share"] + r["us_share"]
     lines += ["Marken ohne Katalogeintrag (viele sind Wohnmobil-Ausbauten): "
               + ", ".join(b for b, _ in other.most_common(20)) + ".", ""]
+
+    names = load_names()
+    reasons = collections.defaultdict(lambda: [[], 0])
+    for r in other_names:
+        cell = reasons[known_name(r["brand"], r["model"], names)[2]]
+        cell[0].append(r["brand"] if r["model"] == "*" else f"{r['brand']} {r['model']}")
+        cell[1] += sum(int(r[s]) for s in ("nl", "uk", "us"))
+    lines += ["Namen, die kein einzelnes Modell sind, mit Grund (`data/popularity_names.csv`):", ""]
+    table(lines, ["Grund", ">Autos", "Namen im Register"],
+          [[why, thousands(n), ", ".join(cars)] for why, (cars, n) in sorted(reasons.items(), key=lambda t: -t[1][1])])
 
     lines += ["### Lücken bei bekannten Baureihen", "",
               "Nutzen = Anteil auf der Straße (Europa plus USA, je 1.000) mal Gewicht der fehlenden Angaben "
@@ -805,7 +911,54 @@ CASES = [
     ("Ford", "F-250", 2019, True, "F-250 Super Duty III"), ("Chrysler", "Town and Country", 2012, True, "Voyager V"),
     ("MG", "MG4 ELECTRIC", 2023, False, "MG4 I"), ("VOLKSWAGEN", "ID. POLO 155KW", 2026, False, "ID. Polo I"),
     ("AUDI", "A6 AV E-TRON", 2025, False, "A6 e-tron C9"), ("Scion", "tC", 2012, True, "tC AGT20"),
+    ("IVECO", "IVECO DAILY", 2018, False, "Daily VI"), ("IVECO", "35S14", 2021, False, "Daily VII"),
+    ("IVECO", "40C/35", 2008, False, "Daily IV"), ("MAN", "TGE", 2022, False, "TGE I"),
+    ("FORD", "TRANSIT/TOURNEO", 2010, False, "Transit Mk7"), ("FORD", "TOURNEO", 2008, False, "Transit Mk7"),
+    ("SUZUKI", "SX4", 2018, False, "SX4 S-Cross JY"), ("SUZUKI", "SX4", 2010, False, "SX4 EY"),
+    ("Chevrolet", "GMT-400", 1996, True, "Silverado GMT400"),
+    ("ISUZU TRUCKS", "ISUZU TRUCKS GRAFTER", 2020, False, "Grafter N35"),
+    ("MERCEDES", "MERCEDES CLC CLASS", 2009, False, "CLC CL203"),
+    ("RENAULT", "RENAULT 5 ICONIC E-TECH EV", 2025, False, "5 E-Tech I"), ("RENAULT", "RENAULT 5", 1992, False, "5 II"),
+    ("HYUNDAI", "HYUNDAI I800", 2017, False, "H-1 TQ"), ("KIA", "KIA PRO CEED", 2010, False, "Cee'd ED"),
+    ("KIA", "KIA CEED", 2023, False, "Ceed CD"), ("MG", "MG MG S5 SE EV", 2025, False, "S5 I"),
+    ("FUSO", "CANTER", 2020, False, "Canter III"), ("MITSUBISHI FUSO", "MITSUBISHI FUSO CANTER", 2008, False, "Canter II"),
+    ("DODGE", "DODGE RAM 1500", 2015, False, "1500 IV"), ("SUBARU", "JUSTY", 2009, False, "Justy IV"),
+    ("SUBARU", "SUBARU C-TREK TORING EBXR SYM AWD CVT", 2024, False, "Crosstrek GU"),
+    ("FIAT", "290", 1992, False, "Ducato I"), ("FIAT", "230", 1999, False, "Ducato II"),
+    ("OPEL", "ASTRA+", 2018, False, "Astra K"), ("SMART", "SMART", 2001, False, "Fortwo 450"),
+    ("ROVER", "ROVER MINI", 1995, False, "Mini Classic"), ("AUDI", "A6 ALLROAD 270KW TFSI E", 2026, False, "A6 C9"),
+    ("JAGUAR", "JAGUAR FP RD", 2024, False, "F-Pace X761"), ("FIAT", "AUTO TRAIL", 2018, False, ""),
     ("KIA", "KADJAR", 2019, False, ""), ("RENAULT", "KADJAR", 2019, False, "Kadjar I"),
+]
+
+
+# The British table: make, collective name, version, year -> model and generation
+VERSION_CASES = [
+    ("TOYOTA", "TOYOTA AYGO", "AYGO X EDGE VVT-I", 2024, "Aygo X AB70"),
+    ("TOYOTA", "TOYOTA AYGO", "AYGO X-PLAY VVT-I", 2018, "Aygo AB40"),
+    ("CITROEN", "CITROEN C5", "C5 AIRCROSS FLAIR PURETECH S/S", 2020, "C5 Aircross I"),
+    ("CITROEN", "CITROEN C5", "C5 VTR+ HDI", 2010, "C5 II"),
+    ("VAUXHALL", "VAUXHALL ZAFIRA", "ZAFIRA TOURER SRI TURBO", 2016, "Zafira Tourer C"),
+    ("VAUXHALL", "VAUXHALL ZAFIRA", "ZAFIRA LIFE", 2008, "Zafira B"),
+    ("MITSUBISHI", "MITSUBISHI ECLIPSE", "ECLIPSE CROSS 3 4X2", 2019, "Eclipse Cross GK"),
+    ("HYUNDAI", "HYUNDAI IONIQ", "IONIQ 5 PREMIUM EV", 2023, "Ioniq 5 NE"),
+    ("HYUNDAI", "HYUNDAI IONIQ", "IONIQ PREMIUM EV", 2019, "Ioniq AE"),
+    ("PORSCHE", "PORSCHE 718", "718 CAYMAN GTS S-A", 2020, "718 Cayman 982c"),
+    ("PORSCHE", "PORSCHE 718", "718 BOXSTER S-A", 2020, "718 Boxster 982"),
+    ("MERCEDES", "MERCEDES AMG CLASS", "AMG A 35 4MATIC PREMIUM + AUTO", 2020, "A-Klasse W177"),
+    ("MERCEDES", "MERCEDES AMG CLASS", "AMG GLC 43 PREMIUM + 4MATIC A", 2018, "GLC X253"),
+    ("FORD", "FORD TOURNEO", "TOURNEO CUSTOM 310 T-NIUM TDCI", 2018, "Transit Custom I"),
+    ("FORD", "FORD TOURNEO", "TOURNEO CONNECT ZETEC TDCI", 2016, "Transit Connect II"),
+    ("SUZUKI", "SUZUKI SX4", "SX4 S-CROSS SZ-T", 2016, "SX4 S-Cross JY"),
+    ("SUZUKI", "SUZUKI SX4", "SX4 S-CROSS MOTION B-JET MHEV", 2023, "S-Cross JY2"),
+    ("RENAULT", "RENAULT MEGANE", "MEGANE TECHNO COMFORT RANGE EV", 2024, "Mégane E-Tech I"),
+    ("MAXUS", "MAXUS T90", "T90 ELITE EV", 2023, "T90 EV I"),
+    ("FORD", "FORD FOCUS", "FOCUS ZETEC 100", 2010, "Focus Mk2 / Focus Mk3"),
+    ("FORD", "FORD FOCUS", "FOCUS C-MAX ZETEC", 2005, "C-Max I"),
+    ("RENAULT", "RENAULT CLIO", "CLIO EXTREME", 2008, "Clio II / Clio III"),
+    ("RENAULT", "RENAULT CLIO", "CLIO CAMPUS 8V", 2008, "Clio II"),
+    ("VAUXHALL", "VAUXHALL CORSA", "CORSA ELITE NAV PREMIUM", 2019, "Corsa E / Corsa F"),
+    ("VAUXHALL", "VAUXHALL CORSA", "CORSA ENERGY", 2019, "Corsa E / Corsa F"),
 ]
 
 
@@ -815,15 +968,19 @@ def selftest(catalog: list[Gen]) -> int:
     for g in catalog:
         by_brand[g.brand].append(g)
         by_model[(g.brand, g.model)].append(g)
-    bad = 0
-    for make, name, year, us, want in CASES:
-        brand, rest = split_make(make, name, makes)
-        hits = find(brand, rest, by_brand)
+    names, bad = load_names(), 0
+    cases = [(m, n, "", y, us, want) for m, n, y, us, want in CASES]
+    cases += [(m, n, v, y, False, want) for m, n, v, y, want in VERSION_CASES]
+    for make, name, version, year, us, want in cases:
+        make, name = ram(make, name, year)
+        brand, rest, hits, line = look_up(make, name, makes, names, by_brand)
+        if version and not line:
+            hits = in_year(by_version(brand, version, hits, by_brand), year) or hits
         got = " / ".join(f"{g.model} {g.generation}" for g in place(hits, year, us, by_model)) if hits else ""
         if got != want:
             bad += 1
-            print(f"{make} {name} {year}: expected '{want}', got '{got}'", file=sys.stderr)
-    print(f"{len(CASES) - bad} of {len(CASES)} names matched as expected")
+            print(f"{make} {name} {version} {year}: expected '{want}', got '{got}'", file=sys.stderr)
+    print(f"{len(cases) - bad} of {len(cases)} names matched as expected")
     return 1 if bad else 0
 
 

@@ -5,6 +5,9 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use caruspex_i18n::l;
 
+use crate::guard::{
+    Allowed, Refusal, check_by_hand, is_can_header, preset_runs_on_can, runs_on_can, searches,
+};
 use crate::timing::{now_ms, sleep_ms};
 use crate::transport::{IsoTpBatch, LogFn, Transport};
 
@@ -306,6 +309,20 @@ fn protocol_from_number(text: &str) -> Option<char> {
     let mut digits = text.strip_prefix('A').unwrap_or(text).chars();
     let id = digits.next().filter(|c| ('1'..='9').contains(c))?;
     digits.next().is_none().then_some(id)
+}
+
+/// Whether another protocol may be set after a command: ATSP, ATTP, or STP
+/// with the number of a preset (STPX, STPR and others do not), and a reset.
+/// ATZ, ATWS and ATD bring back the protocol stored in the adapter (ELM327
+/// data sheet). ATPC only closes the one that is set.
+fn chooses_protocol(command: &str) -> bool {
+    let command = compact_upper(command);
+    matches!(command.as_str(), "ATZ" | "ATWS" | "ATD")
+        || command.starts_with("ATSP")
+        || command.starts_with("ATTP")
+        || command
+            .strip_prefix("STP")
+            .is_some_and(|rest| rest.starts_with(|c: char| c.is_ascii_digit()))
 }
 
 fn is_hex_line(s: &str) -> bool {
@@ -856,6 +873,14 @@ pub struct Elm327 {
     protocol_id: char,
     headers: bool,
     connected: bool,
+    /// The header set last is only safe on CAN ([`crate::guard`]).
+    can_header: bool,
+    /// Somebody typed a command that may change the protocol, so what
+    /// [`Self::connect`] found out may no longer be true.
+    protocol_by_hand: bool,
+    /// Somebody typed ATLP. The adapter falls asleep a second later, and one
+    /// older than v2.0 wakes up with its stored protocol.
+    asleep: bool,
     /// SAE J1939 bit rate in kbit/s while in protocol A or B, else 0.
     j1939_kbit: u32,
     /// The 29-bit id the adapter sends with right now (ATCP and ATSH).
@@ -952,6 +977,9 @@ impl Elm327 {
             protocol_id: '0',
             headers: false,
             connected: false,
+            can_header: false,
+            protocol_by_hand: false,
+            asleep: false,
             j1939_kbit: 0,
             j1939_header: None,
             count_hint_enabled: true,
@@ -1187,6 +1215,11 @@ impl Elm327 {
     pub fn is_can(&self) -> bool {
         is_can_protocol(self.protocol_id)
     }
+    /// Whether a command typed by hand took the adapter off CAN, or nobody
+    /// knows any more: only a new connection makes sure of it.
+    pub fn left_can_by_hand(&self) -> bool {
+        self.protocol_by_hand && !self.is_can()
+    }
     /// Whether the open CAN protocol uses 29-bit addresses.
     pub fn can_29bit(&self) -> bool {
         matches!(self.protocol_id, '7' | '9')
@@ -1281,6 +1314,15 @@ impl Elm327 {
         if self.lost {
             return Self::lost_result();
         }
+        // Whoever sets it: a header for CAN stays in the adapter when the
+        // protocol changes, until it takes another one or is reset. An answer
+        // that got lost changes nothing about that.
+        if compact_upper(command)
+            .strip_prefix("ATSH")
+            .is_some_and(is_can_header)
+        {
+            self.can_header = true;
+        }
         t.flush_input();
         let mut line = command.as_bytes().to_vec();
         line.push(b'\r');
@@ -1345,6 +1387,17 @@ impl Elm327 {
         }
         if sent == "ATH0" || sent == "ATZ" || sent == "ATD" || sent == "ATWS" {
             self.headers = false;
+            // Without an answer nobody knows whether the reset happened.
+            if !result.lines.is_empty() {
+                self.can_header = false;
+            }
+        }
+        if sent
+            .strip_prefix("ATSH")
+            .is_some_and(|header| !is_can_header(header))
+            && answered_ok(&result)
+        {
+            self.can_header = false;
         }
         // "Nobody there" may mean that the interface itself is gone: a raw
         // CAN interface answers through the front end in the program, which
@@ -1376,6 +1429,98 @@ impl Elm327 {
             self.log(&line);
         }
         result
+    }
+
+    /// Whether a CAN protocol is in use, as the adapter says; `None` when it
+    /// is one whose requests cannot be checked, or the adapter does not tell.
+    /// The error is the result of an adapter that does not answer.
+    fn protocol_runs_on_can(&mut self) -> Result<Option<bool>, ElmResult> {
+        if self.stn {
+            // An STN chip has presets that ATDPN has no number for.
+            let preset = self.send("STPR", DEFAULT_SEND_TIMEOUT_MS);
+            if let Some(number) = preset.lines.first().map(|line| trim(line))
+                && number != "0"
+                && number.bytes().all(|b| b.is_ascii_digit())
+            {
+                let can = preset_runs_on_can(number);
+                let automatic = can == Some(true)
+                    && self
+                        .at("DPN", DEFAULT_SEND_TIMEOUT_MS)
+                        .lines
+                        .first()
+                        .is_some_and(|line| searches(line));
+                return Ok(can.map(|can| can && !automatic));
+            }
+        }
+        let number = self.at("DPN", DEFAULT_SEND_TIMEOUT_MS);
+        if number.status == ElmStatus::AdapterError {
+            return Err(number);
+        }
+        if !refused(&number) {
+            return Ok(number.lines.first().and_then(|line| runs_on_can(line)));
+        }
+        let text = self.at("DP", DEFAULT_SEND_TIMEOUT_MS);
+        Ok(text
+            .lines
+            .first()
+            .and_then(|line| protocol_from_text(line))
+            .map(is_can_protocol))
+    }
+
+    /// Sends a command somebody typed. Only what reads or sets up the adapter
+    /// gets out ([`crate::guard`]); for anything else nothing is written to
+    /// the adapter at all.
+    pub fn send_by_hand(&mut self, command: &str, timeout_ms: u64) -> Result<ElmResult, Refusal> {
+        if let Allowed::Request { can_header } = check_by_hand(command)? {
+            // Asked from the adapter, not remembered: a protocol chosen by
+            // hand or a reset may have changed it.
+            let can = match self.protocol_runs_on_can() {
+                Ok(can) => can,
+                Err(no_answer) => return Ok(no_answer),
+            };
+            if can.is_none() {
+                return Err(Refusal::Unchecked);
+            }
+            if can == Some(false) && (can_header || self.can_header) {
+                return Err(Refusal::CanHeader);
+            }
+            // Raw frames may still be on after a request to a unit with
+            // extended addressing, when the adapter missed the way back. A
+            // search can end on CAN too.
+            self.at("CAF1", DEFAULT_SEND_TIMEOUT_MS);
+        }
+        let result = self.send(command, timeout_ms);
+        if chooses_protocol(command) {
+            self.protocol_by_hand = true;
+            self.asleep = false;
+        } else if compact_upper(command) == "ATLP" {
+            self.protocol_by_hand = true;
+            self.asleep = true;
+            self.protocol_id = '0';
+        }
+        // Asked before it sleeps, the adapter would name the old protocol.
+        if self.protocol_by_hand && !self.asleep {
+            self.follow_protocol();
+        }
+        Ok(result)
+    }
+
+    /// Takes over the protocol the adapter is on now. The rest of the program
+    /// relies on it: requests to single control units go out on CAN only, and
+    /// their address would be read as a service elsewhere.
+    fn follow_protocol(&mut self) {
+        let on_can = matches!(self.protocol_runs_on_can(), Ok(Some(true)));
+        let number = self
+            .at("DPN", DEFAULT_SEND_TIMEOUT_MS)
+            .lines
+            .first()
+            .and_then(|line| protocol_from_number(line));
+        self.protocol_id = match number {
+            Some(id) if is_can_protocol(id) == on_can => id,
+            // A preset of an STN chip, which has no number there.
+            _ if on_can && self.is_can() => self.protocol_id,
+            _ => '0',
+        };
     }
 
     fn at(&mut self, command: &str, timeout_ms: u64) -> ElmResult {
@@ -1922,6 +2067,8 @@ impl Elm327 {
         self.silent = false;
         self.lost = false;
         self.connected = false;
+        self.protocol_by_hand = false;
+        self.asleep = false;
         self.j1939_kbit = 0;
         self.j1939_header = None;
         self.stn = false;
