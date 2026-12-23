@@ -10,6 +10,7 @@
 - Kilometre sayacı, vites, yağ sıcaklığı, yakıt tüketimi, tork, turbo basıncı, egzoz gazı sıcaklıkları, partikül filtresi, AdBlue, NOx ve hibrit akü, araç bunları bildirdiği ölçüde.
 - Aynı anda birkaç değer için kayan bir grafik. Uzun zaman aralıklarında (bir saate kadar) grafik eski noktaları seyreltir ama her tepeyi ve her çukuru korur.
 - CSV'ye kayıt.
+- Bu aracın sunduğu değerlerin listesi, **Değer listesini kaydet** ile veya `caruspex_cli pids` ile CSV olarak.
 - Her değer için en küçük, ortalama ve en büyük ölçüm ve **kendi uyarı sınırların**: bir değer sınırının üstüne çıkar ya da altına düşerse her sayfada bir mesaj görünür, istersen sesli uyarıyla.
 - **Yeni arıza kodları anında**: Değerler okunduğu sürece Caruspex her 30 saniyede bir bekleyen arızaları sorar. Yeni bir kod çıkarsa her sayfada sesli bir mesaj görünür, çoğu zaman motor arıza lambası yanmadan önce. Başlangıçta kapalıdır; **Sürüş modu** içinde veya ayarlarda **Canlı değerler** altında açılabilir.
 

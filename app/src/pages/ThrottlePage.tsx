@@ -11,6 +11,7 @@ import { confirm } from "../components/Modal";
 import { Button, Card, NumberInput, Page, PageHeader, Progress, Select } from "../components/ui";
 import { fixed, translator } from "../i18n";
 import { useBackendEvent } from "../lib/hooks";
+import { isIos } from "../lib/platform";
 import { useLiveValues } from "../state/liveView";
 import { useSession, useSettings } from "../state/session";
 import { KklMessage, KklState, PortChoice, noWay, useMessageBox, usePorts } from "./WorkshopShared";
@@ -151,19 +152,21 @@ export default function ThrottlePage() {
         </div>
       </Card>
 
-      <Card title={tr("KKL-Kabel verbinden")} icon="cable">
-        <div className="ws-bar">
-          <PortChoice caption={tr("Anschluss:")} options={ports.options} value={ports.port} onChange={ports.setPort} />
-          <Button icon="refresh" onClick={() => void ports.refresh()}>
-            {tr("Suchen")}
-          </Button>
-          <Button variant={kklConnected ? "default" : "primary"} icon={kklConnected ? "unplug" : "plug"} onClick={connectOrClose}>
-            {kklConnected ? tr("Trennen") : tr("Verbinden")}
-          </Button>
-        </div>
-        <KklState connected={kklConnected} text={kklConnected ? tr("verbunden mit dem Motorsteuergerät") : tr("nicht verbunden")} />
-        <div className="ws-ident">{shownIdentification}</div>
-      </Card>
+      {isIos ? null : (
+        <Card title={tr("KKL-Kabel verbinden")} icon="cable">
+          <div className="ws-bar">
+            <PortChoice caption={tr("Anschluss:")} options={ports.options} value={ports.port} onChange={ports.setPort} />
+            <Button icon="refresh" onClick={() => void ports.refresh()}>
+              {tr("Suchen")}
+            </Button>
+            <Button variant={kklConnected ? "default" : "primary"} icon={kklConnected ? "unplug" : "plug"} onClick={connectOrClose}>
+              {kklConnected ? tr("Trennen") : tr("Verbinden")}
+            </Button>
+          </div>
+          <KklState connected={kklConnected} text={kklConnected ? tr("verbunden mit dem Motorsteuergerät") : tr("nicht verbunden")} />
+          <div className="ws-ident">{shownIdentification}</div>
+        </Card>
+      )}
 
       <Card title={tr("Vorher prüfen")} icon="check-circle">
         <div className="ws-explain">
