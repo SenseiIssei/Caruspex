@@ -20,18 +20,22 @@
 # Caruspex has not tried any of these on a car.
 # Added 2026-12-23: the two units of the Sprinter W907 (EU, diesel) that answer WWH-OBD on 29
 #   bit, from github.com/CzarofAK/sprinter-wwh-obd at 0973dd783121 (MIT).
-family,kind,request,response,bits,name_de,name_en,note
-MERCEDES,engine,7E0,7E8,11,Motorsteuerung,Engine control,ISO; OBDb 2002 to 2022
-MERCEDES,gearbox,7E1,7E9,11,Getriebesteuerung,Transmission control,OBDb 2012 to 2022
-MERCEDES,brakes,7E2,7EA,11,Bremsen und ABS,Brakes and ABS,yaw rate and brake pressure; OBDb 2002 to 2026
-MERCEDES,instruments,743,763,11,Kombiinstrument,Instrument cluster,smart EQ; OVMS; OBDb
-MERCEDES,body,745,765,11,Zentralelektronik,Central electronics,door locks and tyre pressure; smart EQ; OVMS; OBDb
-MERCEDES,battery,79B,7BB,11,Hochvoltbatterie,High voltage battery,smart EQ; OVMS; OBDb
-MERCEDES,battery,7E7,7EF,11,Hochvoltbatterie,High voltage battery,smart electric drive; OVMS; OBDb
-MERCEDES,charger,792,793,11,Ladegerät,Charger,smart EQ; OVMS; OBDb
-MERCEDES,charger,61A,483,11,Ladegerät,Charger,smart electric drive; OVMS; OBDb
-MERCEDES,hybrid,7E4,7EC,11,Fahrzeugsteuerung (EVC),Vehicle control (EVC),smart EQ; OVMS; OBDb
-MERCEDES,hybrid,662,5E2,11,Antriebsmotor 1,Drive motor 1,N129/1; EQA and EQB; OBDb
-MERCEDES,hybrid,624,5A4,11,Antriebsmotor 2,Drive motor 2,EQB; OBDb
-MERCEDES,engine,18DA58F1,18DAF158,29,Motorsteuerung,Engine control,Sprinter W907 EU diesel; sprinter-wwh-obd
-MERCEDES,other,18DA5DF1,18DAF15D,29,AdBlue-Steuerung (SCR),AdBlue control (SCR),Sprinter W907 EU diesel; sprinter-wwh-obd
+# Added 2026-12-23: 7A2 of the smart electric drive (OVMS vehicle_smarted at 6fbb011, MIT, with
+#   the answer in a comment). 7E5 stays out: a cooling unit on that smart, battery values on
+#   other electric cars.
+family,kind,request,response,bits,name_de,name_en,note,scan
+MERCEDES,engine,7E0,7E8,11,Motorsteuerung,Engine control,ISO; OBDb 2002 to 2022,
+MERCEDES,gearbox,7E1,7E9,11,Getriebesteuerung,Transmission control,OBDb 2012 to 2022,
+MERCEDES,brakes,7E2,7EA,11,Bremsen und ABS,Brakes and ABS,yaw rate and brake pressure; OBDb 2002 to 2026,
+MERCEDES,instruments,743,763,11,Kombiinstrument,Instrument cluster,smart EQ; OVMS; OBDb,
+MERCEDES,body,745,765,11,Zentralelektronik,Central electronics,door locks and tyre pressure; smart EQ; OVMS; OBDb,
+MERCEDES,battery,79B,7BB,11,Hochvoltbatterie,High voltage battery,smart EQ; OVMS; OBDb,
+MERCEDES,battery,7E7,7EF,11,Hochvoltbatterie,High voltage battery,smart electric drive; OVMS; OBDb,
+MERCEDES,charger,792,793,11,Ladegerät,Charger,smart EQ; OVMS; OBDb,
+MERCEDES,charger,61A,483,11,Ladegerät,Charger,smart electric drive; OVMS; OBDb,
+MERCEDES,hybrid,7E4,7EC,11,Fahrzeugsteuerung (EVC),Vehicle control (EVC),smart EQ; OVMS; OBDb,
+MERCEDES,hybrid,662,5E2,11,Antriebsmotor 1,Drive motor 1,N129/1; EQA and EQB; OBDb,
+MERCEDES,hybrid,624,5A4,11,Antriebsmotor 2,Drive motor 2,EQB; OBDb,
+MERCEDES,engine,18DA58F1,18DAF158,29,Motorsteuerung,Engine control,Sprinter W907 EU diesel; sprinter-wwh-obd,
+MERCEDES,other,18DA5DF1,18DAF15D,29,AdBlue-Steuerung (SCR),AdBlue control (SCR),Sprinter W907 EU diesel; sprinter-wwh-obd,
+MERCEDES,climate,7A2,7A3,11,Klimaanlage,Climate control,smart electric drive; cabin temperature; OVMS,no

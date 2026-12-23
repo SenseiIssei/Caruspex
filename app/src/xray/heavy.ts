@@ -48,6 +48,12 @@ export interface HeavyRow {
   model: string;
   kind: HeavyKind;
   axles?: 2 | 3;
+  // Where it differs from the maker's other trucks.
+  cab?: CabStyle;
+}
+
+function rows(brand: string, kind: HeavyKind, axles: 2 | 3, models: string[], cab?: CabStyle): HeavyRow[] {
+  return models.map((model) => ({ brand, model, kind, axles, cab }));
 }
 
 // The trucks of the catalog (data/vehicles/, body type Truck): what the
@@ -72,6 +78,91 @@ export const HEAVY_ROWS: HeavyRow[] = [
   { brand: "International", model: "LT", kind: "tractor", axles: 3 },
   { brand: "Mack", model: "Anthem", kind: "tractor", axles: 3 },
   { brand: "Tesla", model: "Semi", kind: "tractor", axles: 3 },
+  // Light and medium trucks of Japan carry a body on two axles.
+  { brand: "Toyota", model: "Dyna", kind: "rigid", axles: 2 },
+  { brand: "Daihatsu", model: "Delta", kind: "rigid", axles: 2 },
+  { brand: "Hino", model: "300", kind: "rigid", axles: 2 },
+  { brand: "Hino", model: "500", kind: "rigid", axles: 2 },
+  { brand: "Hino", model: "700", kind: "rigid", axles: 3 },
+  // Hino's American ranges have a bonnet.
+  { brand: "Hino", model: "600", kind: "rigid", axles: 2, cab: "conventional" },
+  { brand: "Hino", model: "L Series", kind: "rigid", axles: 2, cab: "conventional" },
+  { brand: "Hino", model: "XL Series", kind: "rigid", axles: 3, cab: "conventional" },
+  { brand: "Hino", model: "Liesse", kind: "citybus" },
+  { brand: "Hino", model: "Liesse II", kind: "citybus" },
+  { brand: "Hino", model: "Poncho", kind: "citybus" },
+  { brand: "Hino", model: "Rainbow", kind: "citybus" },
+  { brand: "Hino", model: "Blue Ribbon", kind: "citybus" },
+  { brand: "Hino", model: "Melpha", kind: "coach" },
+  { brand: "Hino", model: "S'elega", kind: "coach" },
+  // Historic and foreign trucks, by maker: what they were mostly built as.
+  ...rows("ACMAT", "rigid", 2, ["VLA"]),
+  ...rows("AM General", "rigid", 2, ["Humvee"], "conventional"),
+  ...rows("Avia", "rigid", 2, ["A15 / A20 / A30", "A21 / A31", "A60 to A80", "D-Reihe"]),
+  ...rows("Chevrolet", "rigid", 2, ["Kodiak"], "conventional"),
+  ...rows("Citroën", "rigid", 2, ["Belphégor"]),
+  ...rows("Citroën", "rigid", 2, ["U23", "Typ 45", "Typ 55"], "conventional"),
+  ...rows("DAF", "rigid", 2, ["F1600 to F2700", "80", "45/55", "65/75/85", "CF", "LF", "XB", "XD"]),
+  ...rows("DAF", "rigid", 2, ["YA 126"], "conventional"),
+  ...rows("DAF", "rigid", 3, ["YA 328"], "conventional"),
+  ...rows("DAF", "tractor", 2, ["2800/3300/3600", "95", "XG"]),
+  ...rows("Datsun", "rigid", 2, ["Truck"], "conventional"),
+  ...rows("Ford", "rigid", 2, ["Trader", "Cargo", "D-Series", "Thames Trader"]),
+  ...rows("Ford", "rigid", 2, ["F-650"], "conventional"),
+  ...rows("Ford", "tractor", 2, ["F-MAX", "Transcontinental"]),
+  ...rows("Ford", "tractor", 3, ["Louisville"], "conventional"),
+  ...rows("Freightliner", "rigid", 2, ["Cargo"], "cabover"),
+  ...rows("Freightliner", "rigid", 2, ["Business Class", "M2"], "conventional"),
+  ...rows("Freightliner", "rigid", 3, ["Condor", "EconicSD"], "cabover"),
+  ...rows("Freightliner", "rigid", 3, ["SD"], "conventional"),
+  ...rows("Freightliner", "tractor", 3, ["FLA/FLB", "Argosy"], "cabover"),
+  ...rows("Freightliner", "tractor", 3, ["FLT/FLC", "FLD/Classic", "Century Class", "Coronado"], "conventional"),
+  ...rows("Fuso", "rigid", 2, ["Canter", "eCanter", "Fighter"]),
+  ...rows("Fuso", "rigid", 3, ["The Great", "Super Great"]),
+  ...rows("Fuso", "coach", 2, ["Aero Bus", "Aero Ace", "Aero King", "Aero Midi"]),
+  { brand: "Fuso", model: "Aero Star", kind: "citybus" },
+  ...rows("Hanomag", "rigid", 2, ["F-Reihe", "Kurier / Garant / Markant"]),
+  ...rows("Hanomag", "rigid", 2, ["L 28"], "conventional"),
+  ...rows("IFA", "rigid", 2, ["H 3 A", "H 6"], "conventional"),
+  ...rows("Inokom", "rigid", 2, ["Lorimas"]),
+  ...rows("Isuzu", "rigid", 2, ["Reach", "Elf", "Elf Mio", "Elf 100", "Forward"]),
+  ...rows("Isuzu", "rigid", 2, ["H-Series"], "conventional"),
+  ...rows("Isuzu", "rigid", 3, ["810", "Giga"]),
+  ...rows("Iveco", "rigid", 2, ["eMoovy", "Zeta", "EuroCargo"]),
+  ...rows("Iveco", "rigid", 3, ["T-Serie", "EuroTrakker", "Trakker", "X-Way", "T-Way", "ACCO"]),
+  ...rows("Iveco", "tractor", 2, ["TurboStar", "EuroTech", "EuroStar"]),
+  ...rows("Iveco", "tractor", 3, ["PowerStar"], "conventional"),
+  ...rows("Lublin", "rigid", 2, ["51"], "conventional"),
+  ...rows("Mazda", "rigid", 2, ["E2000", "Titan"]),
+  ...rows("Mercedes-Benz", "rigid", 2, ["LP (light)", "LK", "Atego", "Antos", "Accelo (Brazil)"]),
+  ...rows("Mercedes-Benz", "rigid", 2, ["Kurzhauber (heavy)", "Kurzhauber (medium)", "Unimog"], "conventional"),
+  ...rows("Mercedes-Benz", "rigid", 3, ["Econic", "eActros"]),
+  ...rows("Mercedes-Benz", "rigid", 3, ["Zetros", "Atron (Brazil)"], "conventional"),
+  ...rows("Mercedes-Benz", "tractor", 2, ["NG", "SK", "Axor"]),
+  ...rows("Multicar", "rigid", 2, ["M21", "M22", "M24", "M25"]),
+  ...rows("Nissan", "rigid", 2, ["Atlas", "Atleon", "C80", "Caball", "Cabstar", "L-Series"]),
+  ...rows("Nissan", "rigid", 2, ["Junior"], "conventional"),
+  ...rows("Pegaso", "rigid", 2, ["Z-207"]),
+  ...rows("Peugeot", "rigid", 2, ["DMA"]),
+  ...rows("Peugeot", "rigid", 2, ["Q3A"], "conventional"),
+  ...rows("Prince", "rigid", 2, ["Clipper", "Homer", "Miler"]),
+  ...rows("Robur", "rigid", 2, ["LO / LD"]),
+  ...rows("Saviem", "rigid", 2, ["J"]),
+  ...rows("Sterling", "rigid", 2, ["Acterra", "Bullet"], "conventional"),
+  ...rows("Sterling", "tractor", 3, ["L-Line/A-Line"], "conventional"),
+  ...rows("TAM", "rigid", 2, ["110 T7", "150 T11"]),
+  ...rows("Tatra", "rigid", 3, ["810", "813", "815", "Phoenix"]),
+  ...rows("Tatra", "rigid", 3, ["111", "138", "148"], "conventional"),
+  ...rows("UD Trucks", "rigid", 2, ["Condor", "Croner", "Kuzer"]),
+  ...rows("UD Trucks", "rigid", 3, ["Big Thumb", "C-Series", "Quester", "Quon"]),
+  ...rows("Volvo Trucks", "rigid", 2, ["Snabbe/Trygge", "F84/F85/F86", "FL7/FL10/FL12", "FL", "FE", "FM"]),
+  ...rows("Volvo Trucks", "rigid", 2, ["LV66", "LV71", "LV76", "LV80/LV90", "Longnose", "Sharpnose", "Roundnose", "L340", "Titan", "Viking", "Brage/Starke/Raske"], "conventional"),
+  ...rows("Volvo Trucks", "rigid", 3, ["FMX"]),
+  ...rows("Volvo Trucks", "rigid", 3, ["N7/N10/N12"], "conventional"),
+  ...rows("Volvo Trucks", "tractor", 2, ["F88/F89", "F10/F12/F16"]),
+  ...rows("Volvo Trucks", "tractor", 3, ["VN (USA)", "VNL (USA)"], "conventional"),
+  ...rows("Western Star", "tractor", 3, ["Constellation", "5700XE", "X-Serie"], "conventional"),
+  ...rows("Zastava", "rigid", 2, ["620B"]),
 ];
 
 const US_MAKERS = ["Peterbilt", "Kenworth", "Freightliner", "Mack", "International", "Western Star"];
@@ -107,7 +198,7 @@ export function heavySpec(brand: string, model: string, chosen?: HeavyKind): Hea
   const us = US_MAKERS.includes(brand);
   const bus = kind === "citybus" || kind === "coach";
   const axles: 2 | 3 = row && row.kind === kind ? (row.axles ?? 2) : kind === "rigid" || (us && kind === "tractor") ? 3 : 2;
-  return { kind, cab: bus || !us ? "cabover" : "conventional", axles, source: chosen ? "chosen" : row ? "table" : "name" };
+  return { kind, cab: bus ? "cabover" : (row?.cab ?? (us ? "conventional" : "cabover")), axles, source: chosen ? "chosen" : row ? "table" : "name" };
 }
 
 // --- Dimensions ---------------------------------------------------------------------

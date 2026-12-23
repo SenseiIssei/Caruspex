@@ -1,0 +1,23 @@
+{
+ "c-world-cars-1": "Marché japonais : la lecture normalisée n'y est obligatoire que pour les nouveaux modèles depuis octobre 2008. Les voitures plus anciennes ne répondront peut-être pas.",
+ "c-world-cars-2": "Camion léger ou bus : la prise et le protocole ne sont pas documentés.",
+ "c-world-cars-3": "Pour ce marché, aucune date d'obligation de la lecture normalisée n'est documentée. La voiture ne répondra peut-être pas.",
+ "c-world-cars-4": "Une prise OBD à 16 broches est probable, mais non documentée. Un essai vaut la peine.",
+ "c-world-cars-5": "Voiture 100 % électrique : la loi n'exige aucune valeur normalisée. Une prise normalisée n'est pas documentée.",
+ "c-world-cars-6": "Petite série : l'UE ne lui a longtemps pas imposé l'OBD complet. Une prise normalisée n'est pas documentée.",
+ "c-world-cars-7": "Véhicule léger : lors de sa construction, l'OBD n'était pas obligatoire ou seulement en partie. Une prise normalisée n'est pas documentée.",
+ "c-world-cars-8": "Aucune prise normalisée n'est documentée pour ce camion. Il ne répondra peut-être pas.",
+ "c-world-cars-9": "La prise n'est pas confirmée pour les premières années.",
+ "c-world-cars-10": "Prise non confirmée avant 2006. Si la voiture a une prise à 16 broches, un essai vaut la peine.",
+ "c-world-cars-11": "En Chine, l'OBD-II n'est obligatoire que depuis 2008, et pour toutes les voitures à essence vendues depuis mi-2009. Les voitures plus anciennes ne répondront peut-être pas.",
+ "c-world-cars-12": "En Inde, la prise OBD normalisée n'est obligatoire que depuis avril 2013. Des voitures plus anciennes peuvent déjà l'avoir, mais ce n'est pas prouvé.",
+ "c-world-cars-13": "Prise reprise de la BMW de la même série, non vérifiée sur une Alpina.",
+ "c-world-cars-14": "Prise du constructeur seulement à partir de l'année-modèle 1981.",
+ "c-world-cars-15": "Motorisation reprise du modèle de base, non confirmée pour ce modèle.",
+ "c-world-cars-16": "Transformation basée sur une autre voiture.",
+ "c-world-cars-17": "Voiture en kit : le moteur et la prise dépendent de chaque montage.",
+ "c-world-cars-18": "Kenya",
+ "c-world-cars-19": "Serbie",
+ "c-world-cars-20": "Émirats arabes unis",
+ "c-world-cars-21": "Ouzbékistan"
+}

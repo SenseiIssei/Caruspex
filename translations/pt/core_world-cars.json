@@ -1,0 +1,23 @@
+{
+ "c-world-cars-1": "Mercado japonês: a leitura normalizada só é obrigatória lá para modelos novos a partir de outubro de 2008. Os carros mais antigos podem não responder.",
+ "c-world-cars-2": "Camião ligeiro ou autocarro: a tomada e o protocolo não estão documentados.",
+ "c-world-cars-3": "Para este mercado não está documentada uma data de obrigatoriedade da leitura normalizada. O carro pode não responder.",
+ "c-world-cars-4": "É provável que haja uma tomada OBD de 16 pinos, mas não está documentada. Vale a pena tentar.",
+ "c-world-cars-5": "Elétrico puro: a lei não exige valores normalizados. Não há registo de uma tomada normalizada.",
+ "c-world-cars-6": "Pequena série: durante muito tempo a UE não lhe exigiu o OBD completo. Não há registo de uma tomada normalizada.",
+ "c-world-cars-7": "Veículo ligeiro: quando foi construído, o OBD não era obrigatório ou só em parte. Não há registo de uma tomada normalizada.",
+ "c-world-cars-8": "Não há registo de uma tomada normalizada neste camião. Pode não responder.",
+ "c-world-cars-9": "A tomada não está confirmada nos primeiros anos.",
+ "c-world-cars-10": "Tomada não confirmada antes de 2006. Se o carro tiver 16 pinos, vale a pena tentar.",
+ "c-world-cars-11": "Na China o OBD-II só é obrigatório desde 2008, para todos os carros a gasolina vendidos desde meados de 2009. Os carros mais antigos podem não responder.",
+ "c-world-cars-12": "Na Índia a tomada OBD normalizada só é obrigatória desde abril de 2013. Os carros mais antigos já a podem ter, mas não está provado.",
+ "c-world-cars-13": "Tomada retirada do BMW da mesma série, não verificada num Alpina.",
+ "c-world-cars-14": "Tomada do fabricante só a partir do ano modelo 1981.",
+ "c-world-cars-15": "Motorização retirada do modelo base, não confirmada neste modelo.",
+ "c-world-cars-16": "Transformação com base noutro carro.",
+ "c-world-cars-17": "Carro em kit: o motor e a tomada dependem de cada montagem.",
+ "c-world-cars-18": "Quénia",
+ "c-world-cars-19": "Sérvia",
+ "c-world-cars-20": "Emirados Árabes Unidos",
+ "c-world-cars-21": "Usbequistão"
+}

@@ -914,6 +914,8 @@ describe("utility vehicles", () => {
     expect(heavySpec("MAN", "TGX")).toMatchObject({ kind: "tractor", cab: "cabover", axles: 2 });
     expect(heavySpec("Peterbilt", "579")).toMatchObject({ kind: "tractor", cab: "conventional", axles: 3 });
     expect(heavySpec("Western Star", "49X").cab).toBe("conventional");
+    expect(heavySpec("Hino", "XL Series")).toMatchObject({ kind: "rigid", cab: "conventional", axles: 3 });
+    expect(heavySpec("Hino", "300")).toMatchObject({ kind: "rigid", cab: "cabover", axles: 2 });
     expect(heavySpec("MAN", "TGS")).toMatchObject({ kind: "rigid", axles: 3 });
     expect(heavySpec("Mercedes-Benz", "Citaro").kind).toBe("citybus");
     expect(heavySpec("Mercedes-Benz", "Tourismo").kind).toBe("coach");

@@ -432,6 +432,8 @@ pub fn generation_info(g: &VehicleGeneration) -> Value {
     json!({
         "id": index_of(g),
         "brand": g.brand,
+        // Empty when another maker builds the car.
+        "codeBrand": catalog::code_brand(g),
         "model": g.model,
         "generation": g.generation,
         "yearFrom": g.year_from,

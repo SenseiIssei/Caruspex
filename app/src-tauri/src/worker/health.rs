@@ -153,7 +153,7 @@ impl Worker {
             self.emit("faults", json!({ "rows": rows }));
             self.report_new_faults(&new);
         }
-        let family = self.car_family.clone().unwrap_or_default();
+        let family = self.code_family().to_string();
         input.fault_level = Some(Arc::new(move |f: &ai::Fault| {
             dtc_level(&f.code, &family, is_stored_kind(&f.kind))
         }));

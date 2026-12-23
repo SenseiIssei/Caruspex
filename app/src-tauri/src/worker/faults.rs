@@ -49,7 +49,7 @@ impl Worker {
         if !faults.is_empty() && self.car_family.is_none() && !self.vin_asked {
             self.read_car_vin();
         }
-        with_brand_texts(&mut faults, self.car_family.as_deref().unwrap_or_default());
+        with_brand_texts(&mut faults, self.code_family());
         Ok(faults)
     }
 

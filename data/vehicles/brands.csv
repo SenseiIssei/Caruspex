@@ -2,132 +2,571 @@
 # older cars and the US protocols, market the default rules (eu or na).
 name,country_de,country_en,group,market
 Abarth,Italien,Italy,,eu
+Acadian,Kanada,Canada,,na
+ACMAT,Frankreich,France,,eu
 Acura,Japan,Japan,,na
+Adam,Pakistan,Pakistan,,eu
+Adamo,Brasilien,Brazil,,eu
+Addax,Belgien,Belgium,,eu
+Agrale,Brasilien,Brazil,,eu
+AIL,Israel,Israel,,eu
+Aishang,China,China,,eu
+Aistaland,China,China,,eu
 Aito,China,China,,eu
 Aiways,China,China,,eu
+Aixam,Frankreich,France,,eu
 Alfa Romeo,Italien,Italy,,eu
+Alkè,Italien,Italy,,eu
 Alpina,Deutschland,Germany,bmw,eu
 Alpine,Frankreich,France,,eu
+AM General,USA,USA,,na
+AMC,USA,USA,,na
+Amphicar,Deutschland,Germany,,eu
+Anadol,Türkei,Turkey,,eu
+Apollo,Deutschland,Germany,,eu
+Arcimoto,USA,USA,,na
+ARO,Rumänien,Romania,,eu
+Arola,Frankreich,France,,eu
+Artega,Deutschland,Germany,,eu
+Asia Motors,Südkorea,South Korea,,eu
+Aspark,Japan,Japan,,eu
 Aston Martin,Vereinigtes Königreich,United Kingdom,,eu
+Asüna,Kanada,Canada,,na
 Audi,Deutschland,Germany,vag,eu
 Austin,Vereinigtes Königreich,United Kingdom,,eu
+Austin-Healey,Vereinigtes Königreich,United Kingdom,,eu
+Auto Union,Deutschland,Germany,,eu
+Autobianchi,Italien,Italy,,eu
+Autozam,Japan,Japan,,eu
+Auverland,Frankreich,France,,eu
+Avanti,USA,USA,,na
 Avatr,China,China,,eu
+Avia,Tschechien,Czech Republic,,eu
+Azure Dynamics,USA,USA,,na
+BAIC,China,China,,eu
+Baojun,China,China,,eu
+Baolong,China,China,,eu
+Barkas,Deutschland,Germany,,eu
+BAW,China,China,,eu
+Beaumont,Kanada,Canada,gm,na
+Bedford,Vereinigtes Königreich,United Kingdom,,eu
+Bellier,Frankreich,France,,eu
 Bentley,Vereinigtes Königreich,United Kingdom,,eu
+Bertone,Italien,Italy,,eu
+Binz,Deutschland,Germany,,eu
+Birba,Italien,Italy,,eu
+Birkin,Südafrika,South Africa,,eu
+Bitter,Deutschland,Germany,,eu
+Bizzarrini,Italien,Italy,,eu
 BMW,Deutschland,Germany,bmw,eu
+Bolloré,Frankreich,France,,eu
+Bolwell,Australien,Australia,,eu
+Borgward,Deutschland,Germany,,eu
+Brabham,Australien,Australia,,eu
+Brabus,Deutschland,Germany,,eu
+Brasinca,Brasilien,Brazil,,eu
+Bricklin,Kanada,Canada,,na
+Brilliance,China,China,,eu
+Buddy,Norwegen,Norway,,eu
+Bufori,Malaysia,Malaysia,,eu
 Bugatti,Frankreich,France,,eu
 Buick,USA,USA,gm,na
+Burton,Niederlande,Netherlands,,eu
 BYD,China,China,,eu
 Cadillac,USA,USA,gm,na
+Callaway,USA,USA,,na
+Campagna,Kanada,Canada,,na
+Canoo,USA,USA,,na
+Carice,Niederlande,Netherlands,,eu
+Carlsson,Deutschland,Germany,,eu
+Carver,Niederlande,Netherlands,,eu
+Casalini,Italien,Italy,,eu
+Caterham,Vereinigtes Königreich,United Kingdom,,eu
+CBT,Brasilien,Brazil,,eu
+Champion,Deutschland,Germany,,eu
+Changan,China,China,,eu
+Changhe,China,China,,eu
+Chatenet,Frankreich,France,,eu
+Checker,USA,USA,,na
 Chery,China,China,,eu
 Chevrolet,USA,USA,gm,na
+Chrysler Australia,Australien,Australia,,eu
 Chrysler,USA,USA,chrysler,na
+Ciimo,China,China,,eu
 Citroën,Frankreich,France,,eu
+CityEL,Deutschland,Germany,,eu
+Cizeta,Italien,Italy,,eu
+Clenet,USA,USA,,na
+CMC,Taiwan,Taiwan,,eu
+Coda,USA,USA,,na
+Commuter Vehicles,USA,USA,,na
+Consulier,USA,USA,,na
+Cony,Japan,Japan,,eu
+Corbin,USA,USA,,na
+Covini,Italien,Italy,,eu
+Cowin,China,China,,eu
 Cupra,Spanien,Spain,vag,eu
-DAF,Niederlande,Netherlands,,eu
+Czinger,USA,USA,,na
 Dacia,Rumänien,Romania,,eu
+Dacon,Brasilien,Brazil,,eu
+Dadi,China,China,,eu
 Daewoo,Südkorea,South Korea,,eu
+DAF,Niederlande,Netherlands,,eu
 Daihatsu,Japan,Japan,,eu
+Dallara,Italien,Italy,,eu
+Dangel,Frankreich,France,,eu
+Datsun,Japan,Japan,,eu
+Dayun,China,China,,eu
+De La Chapelle,Frankreich,France,,eu
+De Tomaso,Italien,Italy,,eu
+Dearcc,China,China,,eu
 Deepal,China,China,,eu
 DeLorean,Vereinigtes Königreich,United Kingdom,,na
+Denza,China,China,,eu
+DeSoto,USA,USA,,na
+Devaux,Australien,Australia,,eu
+Devrim,Türkei,Turkey,,eu
+DFSK,China,China,,eu
+DKW,Deutschland,Germany,,eu
 Dodge,USA,USA,chrysler,na
 Dongfeng,China,China,,eu
+Donkervoort,Niederlande,Netherlands,,eu
+Dorcen,China,China,,eu
+DR,Italien,Italy,,eu
+Drako,USA,USA,,na
 DS,Frankreich,France,,eu
 Ducati,Italien,Italy,,eu
+Due,Frankreich,France,,eu
+e.GO,Deutschland,Germany,,eu
+Eagle,USA,USA,,na
+Ebro,Spanien,Spain,,eu
+Edsel,USA,USA,,na
+Effa,Uruguay,Uruguay,,eu
+Efini,Japan,Japan,,eu
+Elcat,Finnland,Finland,,eu
+Electra Meccanica,Kanada,Canada,,na
+Elfin,Australien,Australia,,eu
+Eli,USA,USA,,na
+Enovate,China,China,,eu
+Enranger,China,China,,eu
+Epicland,China,China,,eu
+Erad,Frankreich,France,,eu
+Esagono,Italien,Italy,,eu
+Esemka,Indonesien,Indonesia,,eu
+Estrima,Italien,Italy,,eu
+Eunos,Japan,Japan,,eu
+Everus,China,China,,eu
+EVO,Italien,Italy,,eu
+Evum,Deutschland,Germany,,eu
+Excalibur,USA,USA,,na
+Exeed,China,China,,eu
+Facel Vega,Frankreich,France,,eu
+Fang Cheng Bao,China,China,,eu
+Faraday Future,USA,USA,,na
+Farizon,China,China,,eu
+Farus,Brasilien,Brazil,,eu
+FAW,China,China,,eu
 Ferrari,Italien,Italy,,eu
 Fiat,Italien,Italy,,eu
+Fiberfab,USA,USA,,na
 Fisker,USA,USA,,na
+FNM,Brasilien,Brazil,,eu
+Foday,China,China,,eu
+Force,Indien,India,,eu
 Ford,USA,USA,ford,na
+Foton,China,China,,eu
+Foxtron,Taiwan,Taiwan,,eu
+FPV,Australien,Australia,ford,eu
+Framo,Deutschland,Germany,,eu
+Freight Rover,Vereinigtes Königreich,United Kingdom,,eu
 Freightliner,USA,USA,,na
+Frisian Motors,Niederlande,Netherlands,,eu
+Frontenac,Kanada,Canada,ford,na
+FSM,Polen,Poland,,eu
+FSO,Polen,Poland,,eu
+Fuldamobil,Deutschland,Germany,,eu
+Fuso,Japan,Japan,,eu
+GAC,China,China,,eu
+Garia,Dänemark,Denmark,,eu
 Geely,China,China,,eu
+GEM,USA,USA,,na
 Genesis,Südkorea,South Korea,,eu
+Geo,USA,USA,,na
+Ginetta,Vereinigtes Königreich,United Kingdom,,eu
+Giocattolo,Australien,Australia,,eu
+Glas,Deutschland,Germany,,eu
+Glickenhaus,USA,USA,,na
+GLM,Japan,Japan,,eu
 GMC,USA,USA,gm,na
+Goggomobil,Deutschland,Germany,,eu
+Goliath,Deutschland,Germany,,eu
+Gonow,China,China,,eu
+Goupil,Frankreich,France,,eu
 Great Wall,China,China,,eu
+Grecav,Italien,Italy,,eu
+GSM,Südafrika,South Africa,,eu
+GTA Spano,Spanien,Spain,,eu
+Gumpert,Deutschland,Germany,,eu
+Gurgel,Brasilien,Brazil,,eu
+Gutbrod,Deutschland,Germany,,eu
+Hafei,China,China,,eu
+Haima,China,China,,eu
+Hanomag,Deutschland,Germany,,eu
+Hanteng,China,China,,eu
 Harley-Davidson,USA,USA,,eu
+Hawtai,China,China,,eu
+Heinkel,Deutschland,Germany,,eu
+Hengchi,China,China,,eu
+Hennessey,USA,USA,,na
+Higer,China,China,,eu
+Hillman,Vereinigtes Königreich,United Kingdom,,eu
+Hindustan,Indien,India,,eu
+Hino,Japan,Japan,,eu
+HiPhi,China,China,,eu
+Hispano Suiza,Spanien,Spain,,eu
+Hofstetter,Brasilien,Brazil,,eu
 Holden,Australien,Australia,,eu
+Hommell,Frankreich,France,,eu
 Honda,Japan,Japan,,eu
 Hongqi,China,China,,eu
+Hotchkiss,Frankreich,France,,eu
+HSV,Australien,Australia,,eu
+Huajing,China,China,,eu
+Huali,China,China,,eu
+Huanghai,China,China,,eu
+Hudson,USA,USA,,na
+Humber,Vereinigtes Königreich,United Kingdom,,eu
 Hummer,USA,USA,gm,na
+Hurtan,Spanien,Spain,,eu
 Hyundai,Südkorea,South Korea,,eu
+ICH-X,Italien,Italy,,eu
+IES,Argentinien,Argentina,,eu
+IFA,Deutschland,Germany,,eu
+IKA,Argentinien,Argentina,,eu
+IM,China,China,,eu
+Imperial,USA,USA,,na
+IMV,Slowenien,Slovenia,,eu
 INEOS,Vereinigtes Königreich,United Kingdom,,eu
 Infiniti,Japan,Japan,,na
+Innocenti,Italien,Italy,,eu
+Inokom,Malaysia,Malaysia,,eu
+Intermeccanica,Italien,Italy,,eu
 International,USA,USA,,na
+Isdera,Deutschland,Germany,,eu
+Iso,Italien,Italy,,eu
 Isuzu,Japan,Japan,,eu
+Italdesign,Italien,Italy,,eu
 Iveco,Italien,Italy,,eu
+JAC,China,China,,eu
 Jaecoo,China,China,,eu
 Jaguar,Vereinigtes Königreich,United Kingdom,,eu
+JDM,Frankreich,France,,eu
 Jeep,USA,USA,chrysler,na
+Jetour,China,China,,eu
+Jetta,China,China,vag,eu
+Ji Yue,China,China,,eu
+JMC,China,China,,eu
+JMEV,China,China,,eu
+Joylong,China,China,,eu
+JPX,Brasilien,Brazil,,eu
+Kaipan,Deutschland,Germany,,eu
+Kaiser,USA,USA,,na
+Kaiyi,China,China,,eu
+Kama,China,China,,eu
+Kandi,China,China,,eu
+Karma,USA,USA,,na
+Karsan,Türkei,Turkey,,eu
 Kawasaki,Japan,Japan,,eu
+Kawei,China,China,,eu
 Kenworth,USA,USA,,na
+Kewet,Dänemark,Denmark,,eu
 Kia,Südkorea,South Korea,,eu
+King Long,China,China,,eu
+Kleinschnittger,Deutschland,Germany,,eu
+Koenigsegg,Schweden,Sweden,,eu
 KTM,Österreich,Austria,,eu
+Kyburz,Schweiz,Switzerland,,eu
+L'Automobile,Brasilien,Brazil,,eu
 Lada,Russland,Russia,,eu
+Laforza,USA,USA,,na
 Lamborghini,Italien,Italy,,eu
 Lancia,Italien,Italy,,eu
 Land Rover,Vereinigtes Königreich,United Kingdom,,eu
+Landwind,China,China,,eu
+LDV,Vereinigtes Königreich,United Kingdom,,eu
 Leapmotor,China,China,,eu
+Leopaard,China,China,,eu
+Lepas,China,China,,eu
+Letin,China,China,,eu
+LEVC,Vereinigtes Königreich,United Kingdom,,eu
 Lexus,Japan,Japan,,eu
+Leyland Australia,Australien,Australia,,eu
 Li Auto,China,China,,eu
+Lifan,China,China,,eu
+Lightyear,Niederlande,Netherlands,,eu
+Ligier,Frankreich,France,,eu
 Lincoln,USA,USA,ford,na
+Lingxi,China,China,,eu
+Livan,China,China,,eu
+Lloyd,Deutschland,Germany,,eu
+Lobini,Brasilien,Brazil,,eu
+Local Motors,USA,USA,,na
+Lordstown,USA,USA,,na
 Lotus,Vereinigtes Königreich,United Kingdom,,eu
+Lublin,Polen,Poland,,eu
 Lucid,USA,USA,,na
+Luxeed,China,China,,eu
+Luxgen,Taiwan,Taiwan,,eu
 Lynk & Co,China,China,,eu
-MAN,Deutschland,Germany,,eu
+M-Hero,China,China,,eu
 Mack,USA,USA,,na
+Maextro,China,China,,eu
 Mahindra,Indien,India,,eu
+Maico,Deutschland,Germany,,eu
+MAN,Deutschland,Germany,,eu
+Marcos,Vereinigtes Königreich,United Kingdom,,eu
 Maserati,Italien,Italy,,eu
+Mastretta,Mexiko,Mexico,,eu
 Matra,Frankreich,France,,eu
 Maxus,China,China,,eu
 Maybach,Deutschland,Germany,mb,eu
 Mazda,Japan,Japan,,eu
 McLaren,Vereinigtes Königreich,United Kingdom,,eu
+Mega,Frankreich,France,,eu
+Mekong,Vietnam,Vietnam,,eu
+Melex,Polen,Poland,,eu
+Melkus,Deutschland,Germany,,eu
 Mercedes-Benz,Deutschland,Germany,mb,eu
 Mercury,USA,USA,ford,na
+Merkur,USA,USA,ford,na
+Messerschmitt,Deutschland,Germany,,eu
 MG,Vereinigtes Königreich und China,United Kingdom and China,,eu
+Mia,Frankreich,France,,eu
+Micro,Sri Lanka,Sri Lanka,,eu
+Microcar,Frankreich,France,,eu
+Microlino,Schweiz,Switzerland,,eu
+Mikrus,Polen,Poland,,eu
+Miles Electric,USA,USA,,na
+Minauto,Spanien,Spain,,eu
 Mini,Vereinigtes Königreich,United Kingdom,,eu
 Mitsubishi,Japan,Japan,,eu
+Mitsuoka,Japan,Japan,,eu
+Miura,Brasilien,Brazil,,eu
+Mobius,Kenia,Kenya,,eu
+Moke,Vereinigtes Königreich,United Kingdom,,eu
+Monteverdi,Schweiz,Switzerland,,eu
+Moretti,Italien,Italy,,eu
+Morgan,Vereinigtes Königreich,United Kingdom,,eu
+Mosler,USA,USA,,na
+MP Lafer,Brasilien,Brazil,,eu
+Multicar,Deutschland,Germany,,eu
+Myers,USA,USA,,na
+Namco,Griechenland,Greece,,eu
+Nash,USA,USA,,na
+Nasr,Ägypten,Egypt,,eu
+Naza,Malaysia,Malaysia,,eu
+Neckar,Deutschland,Germany,,eu
+Neta,China,China,,eu
 NIO,China,China,,eu
 Nissan,Japan,Japan,,eu
+Niutron,China,China,,eu
+Noble,Vereinigtes Königreich,United Kingdom,,eu
+NSU,Deutschland,Germany,,eu
+Nysa,Polen,Poland,,eu
 Oldsmobile,USA,USA,gm,na
 Omoda,China,China,,eu
+Onvo,China,China,,eu
 Opel,Deutschland,Germany,,eu
 ORA,China,China,,eu
+OSCA,Italien,Italy,,eu
+Otosan,Türkei,Turkey,,eu
+Oullim,Südkorea,South Korea,,eu
+Packard,USA,USA,,na
+Pagani,Italien,Italy,,eu
+Panhard,Frankreich,France,,eu
+Panoz,USA,USA,,na
+Panther,Vereinigtes Königreich,United Kingdom,,eu
+Passport,Kanada,Canada,,na
+Paxster,Norwegen,Norway,,eu
+Pegaso,Spanien,Spain,,eu
+Perodua,Malaysia,Malaysia,,eu
 Peterbilt,USA,USA,,na
 Peugeot,Frankreich,France,,eu
+PGO,Frankreich,France,,eu
+Piaggio,Italien,Italy,,eu
+Pilgrim,Vereinigtes Königreich,United Kingdom,,eu
+Pininfarina,Italien,Italy,,eu
+Pinzgauer,Österreich,Austria,,eu
 Plymouth,USA,USA,chrysler,na
+Polaris,USA,USA,,na
+Polarsun,China,China,,eu
 Polestar,Schweden und China,Sweden and China,,eu
+Polonez,Polen,Poland,,eu
+Polski Fiat,Polen,Poland,,eu
 Pontiac,USA,USA,gm,na
 Porsche,Deutschland,Germany,,eu
+Portaro,Portugal,Portugal,,eu
+Praga,Tschechien,Czech Republic,,eu
+Prince,Japan,Japan,,eu
+Protea,Südafrika,South Africa,,eu
 Proton,Malaysia,Malaysia,,eu
+Puma,Brasilien,Brazil,,eu
+Purvis,Australien,Australia,,eu
+Qiantu,China,China,,eu
+Qingling,China,China,,eu
+Qoros,China,China,,eu
+Qvale,Italien,Italy,,eu
+Radar,China,China,,eu
 Ram,USA,USA,chrysler,na
-Renault,Frankreich,France,,eu
+Rambler,USA,USA,,na
+Rastrojero,Argentinien,Argentina,,eu
+Ravon,Usbekistan,Uzbekistan,,eu
+Rayton Fissore,Italien,Italy,,eu
 Renault Trucks,Frankreich,France,,eu
+Renault,Frankreich,France,,eu
+Reva,Indien,India,,eu
+Rimac,Kroatien,Croatia,,eu
+Rising,China,China,,eu
 Rivian,USA,USA,,na
+Robur,Deutschland,Germany,,eu
+Roding,Deutschland,Germany,,eu
+Roewe,China,China,,eu
 Rolls-Royce,Vereinigtes Königreich,United Kingdom,,eu
+Rossion,USA,USA,,na
 Rover,Vereinigtes Königreich,United Kingdom,,eu
+Rox,China,China,,eu
+Ruf,Deutschland,Germany,,eu
+Ruichi,China,China,,eu
+Ruixiang,China,China,,eu
 Saab,Schweden,Sweden,,eu
+Sabra,Israel,Israel,,eu
+Saipa,Iran,Iran,,eu
+Saleen,USA,USA,,na
+Santa Matilde,Brasilien,Brazil,,eu
+Santana,Spanien,Spain,,eu
+Sao Penza,Südafrika,South Africa,,eu
 Saturn,USA,USA,gm,na
+Saviem,Frankreich,France,,eu
 Scania,Schweden,Sweden,,eu
 Scion,Japan,Japan,,na
 SEAT,Spanien,Spain,vag,eu
+Sebring-Vanguard,USA,USA,,na
+Secma,Frankreich,France,,eu
+Seres,China,China,,eu
+Share NGO,Italien,Italy,,eu
+Shelby,USA,USA,,na
+Shineray,China,China,,eu
+Shuanghuan,China,China,,eu
+Siam Di Tella,Argentinien,Argentina,,eu
+Siata,Italien,Italy,,eu
+Silence,Spanien,Spain,,eu
+Simca do Brasil,Brasilien,Brazil,,eu
+Simca,Frankreich,France,,eu
+Singer,Vereinigtes Königreich,United Kingdom,,eu
+Sinogold,China,China,,eu
+Sinotruk,China,China,,eu
+SiTech,China,China,,eu
+Skywell,China,China,,eu
 Smart,Deutschland,Germany,mb,eu
+Solectria,USA,USA,,na
+Soueast,China,China,,eu
+Sportequipe,Italien,Italy,,eu
+Spyker,Niederlande,Netherlands,,eu
 SsangYong,Südkorea,South Korea,,eu
+SSC,USA,USA,,na
+Sterling,USA,USA,,na
+Steyr-Puch,Österreich,Austria,,eu
+Stint,Vereinigtes Königreich,United Kingdom,,eu
+StreetScooter,Deutschland,Germany,,eu
+Studebaker,USA,USA,,na
+Stutz,USA,USA,,na
 Subaru,Japan,Japan,,eu
+Sunbeam,Vereinigtes Königreich,United Kingdom,,eu
+Superformance,USA,USA,,na
+Sussita,Israel,Israel,,eu
 Suzuki,Japan,Japan,,eu
+SWM,China,China,,eu
+TAC,Brasilien,Brazil,,eu
 Talbot,Frankreich,France,,eu
+TAM,Slowenien,Slovenia,,eu
+Tarpan,Polen,Poland,,eu
 Tata,Indien,India,,eu
+Tatra,Tschechien,Czech Republic,,eu
+Tazzari,Italien,Italy,,eu
+TD Cars,Malaysia,Malaysia,,eu
+Teilhol,Frankreich,France,,eu
+Tempo,Deutschland,Germany,,eu
 Tesla,USA,USA,,na
+Thai Rung,Thailand,Thailand,,eu
+Think,Norwegen,Norway,,eu
+Tiger,Italien,Italy,,eu
+Timor,Indonesien,Indonesia,,eu
+Tofaş,Türkei,Turkey,,eu
+Togg,Türkei,Turkey,,eu
+Tommykaira,Japan,Japan,,eu
 Toyota,Japan,Japan,,eu
 Trabant,Deutschland (DDR),Germany (GDR),,eu
+Tramontana,Spanien,Spain,,eu
+Trekka,Neuseeland,New Zealand,,eu
 Triumph,Vereinigtes Königreich,United Kingdom,,eu
+Troller,Brasilien,Brazil,,eu
+Tucker,USA,USA,,na
+TVR,Vereinigtes Königreich,United Kingdom,,eu
+Twike,Deutschland,Germany,,eu
+UD Trucks,Japan,Japan,,eu
+UMM,Portugal,Portugal,,eu
+Unilli,Spanien,Spain,,eu
+VAM,Mexiko,Mexico,,eu
+Vanderhall,USA,USA,,na
+Vauxhall,Vereinigtes Königreich,United Kingdom,,eu
+Vector,USA,USA,,na
+Vemag,Brasilien,Brazil,,eu
+Vencer,Niederlande,Netherlands,,eu
+Venturi,Frankreich,France,,eu
+Venucia,China,China,,eu
+Vespa,Frankreich,France,,eu
 VinFast,Vietnam,Vietnam,,eu
+Volga,Russland,Russia,,eu
 Volkswagen,Deutschland,Germany,vag,eu
-Volvo,Schweden,Sweden,,eu
 Volvo Trucks,Schweden,Sweden,,eu
+Volvo,Schweden,Sweden,,eu
 Voyah,China,China,,eu
+VPG,USA,USA,,na
+VUHL,Mexiko,Mexico,,na
+W Motors,VAE,UAE,,eu
+Wallyscar,Tunesien,Tunisia,,eu
 Wartburg,Deutschland (DDR),Germany (GDR),,eu
+Weltmeister,China,China,,eu
+Western Star,USA,USA,,na
+Wheego,USA,USA,,na
+Wiesmann,Deutschland,Germany,,eu
+Willys,Brasilien,Brazil,,eu
 Wuling,China,China,,eu
+XEV,Italien,Italy,,eu
 Xiaomi,China,China,,eu
 Xpeng,China,China,,eu
 Yamaha,Japan,Japan,,eu
+Yangwang,China,China,,eu
+Yema,China,China,,eu
+YES!,Deutschland,Germany,,eu
+Youngman,China,China,,eu
+Yuanhang,China,China,,eu
+Yudo,China,China,,eu
+Yugo,Serbien,Serbia,,eu
+Yulon,Taiwan,Taiwan,,eu
+Yutong,China,China,,eu
+Zacua,Mexiko,Mexico,,eu
+Zap,USA,USA,,na
+Zastava,Serbien,Serbia,,eu
+Zedriv,China,China,,eu
 Zeekr,China,China,,eu
+ZENN,Kanada,Canada,,na
+Zenvo,Dänemark,Denmark,,eu
+Zhidou,China,China,,eu
+Zimmer,USA,USA,,na
+Zinoro,China,China,,eu
+Zotye,China,China,,eu
+ZX Auto,China,China,,eu
+Zündapp,Deutschland,Germany,,eu
 Škoda,Tschechien,Czech Republic,vag,eu
+Żuk,Polen,Poland,,eu

@@ -32,3 +32,5 @@ Cuántos valores por segundo llegan depende del coche y del adaptador. Los coche
 ## Grabar y reproducir
 
 Una sesión entera con el coche se puede grabar en un archivo y reproducir más tarde sin el coche, muy útil para buscar averías. Con **Compartir grabación** se puede preparar una grabación para el proyecto sin datos personales, consulta [privacidad](privacy.md).
+
+En la página **Comparar trayectos** se pueden superponer dos trayectos guardados del mismo coche, por ejemplo antes y después de una reparación. Cada valor se compara donde ambos tenían el mismo régimen, velocidad o carga, y las diferencias claras aparecen primero. Sirven las grabaciones, el CSV de los valores en vivo y el CSV de `caruspex_cli log`. Los archivos se quedan en tu ordenador.

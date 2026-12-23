@@ -51,9 +51,9 @@ def catalog():
     gen_re = re.compile(
         r"^\s*VehicleGeneration \{ brand: " + STR + r", model: " + STR + r", generation: " + STR
         + r", year_from: (\d+), year_to: (\d+), body: B::(\w+), powertrains: ([\w |]+), connector: C::(\w+), "
-        r"late_connector: C::(\w+), connector_change: (\d+), bus: K::(\w+), protocol_order: " + STR
+        r"late_connector: C::(\w+), connector_change: (\d+), assumed_until: (\d+), bus: K::(\w+), protocol_order: " + STR
         + r", location: L::(\w+), spot: S::(\w+), spot_cover: (true|false), note: Text::new\(" + STR + r", " + STR + r"\), vin_model_codes: " + STR
-        + r", aliases: " + STR + r", us_market: (true|false) \},\s*$")
+        + r", aliases: " + STR + r", us_market: (true|false), sold_elsewhere: (true|false) \},\s*$")
     brands, gens = [], []
     for line in text.splitlines():
         m = gen_re.match(line)
@@ -62,13 +62,16 @@ def catalog():
             pt = 0
             for flag in g[6].split("|"):
                 pt |= POWERTRAIN[flag.strip()]
-            # The exact spot and its cover go last, so the older indices stay.
+            # The exact spot with its cover, an assumed socket and cars sold
+            # elsewhere go last, so the older indices stay.
+            assumed, elsewhere = int(g[10]), g[21] == "true"
+            g = g[:10] + g[11:21]
             spot, cover = SPOT.index(g[13]), g[14] == "true"
             g = g[:13] + g[15:]
             gens.append([unescape(g[0]), unescape(g[1]), unescape(g[2]), int(g[3]), int(g[4]), BODY.index(g[5]), pt,
                          CONNECTOR.index(g[7]), CONNECTOR.index(g[8]), int(g[9]), BUS.index(g[10]), g[11],
                          LOCATION.index(g[12]), unescape(g[13]), unescape(g[14]), unescape(g[15]), unescape(g[16]),
-                         g[17] == "true", spot, cover])
+                         g[17] == "true", spot, cover, assumed, elsewhere])
             continue
         m = brand_re.match(line)
         if m:

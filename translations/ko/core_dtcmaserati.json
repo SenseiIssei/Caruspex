@@ -1,0 +1,18 @@
+{
+ "c-dtcmaserati-1": "앞쪽 사이드 마커 램프",
+ "c-dtcmaserati-2": "실내 도어 열림 스위치",
+ "c-dtcmaserati-3": "왼쪽 후미등/브레이크등 %1 제어 회로",
+ "c-dtcmaserati-4": "오른쪽 후미등/브레이크등 %1 제어 회로",
+ "c-dtcmaserati-5": "제어 장치가 아직 공장 모드임",
+ "c-dtcmaserati-6": "안전 모니터링이 감지한 복구 가능한 고장",
+ "c-dtcmaserati-7": "액티브 서스펜션 제어 장치 내부 신호",
+ "c-dtcmaserati-8": "이온 전류 모듈 퓨즈 뱅크 %1",
+ "c-dtcmaserati-9": "동승석 도어 래치 모듈",
+ "c-dtcmaserati-10": "차동 제한 디퍼렌셜 압력",
+ "c-dtcmaserati-11": "실화, 예연소실에 점화 불꽃 없음",
+ "c-dtcmaserati-12": "실화, 측면 점화 플러그에 불꽃 없음",
+ "c-dtcmaserati-13": "하이브리드/EV 배터리 모듈 %1",
+ "c-dtcmaserati-14": "가변 밸브 리프트 솔레노이드 밸브(MultiAir)",
+ "c-dtcmaserati-15": "액티브 배기 밸브",
+ "c-dtcmaserati-16": "끊어짐"
+}

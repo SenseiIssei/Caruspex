@@ -23,7 +23,7 @@ that says more.
 | `caruspex-protocols` | The diagnosis protocols: OBD-II, UDS with the control unit scan, KWP1281, KWP2000, the VAG K-line, KWP2000 over VAG TP 2.0, BMW on the K-line, SAE J1939 for trucks. |
 | `caruspex-net` | BMW ENET (HSFZ), DoIP and raw CAN interfaces (SLCAN, SocketCAN, J2534, PCAN, Kvaser) with their own ISO-TP, each ending in something that answers like an ELM327. Also VAG TP 2.0, J1939 on raw CAN and CAN signals for listening. |
 | `caruspex-record` | Recordings and replay, "Share recording", custom PIDs with Torque equations, the built-in PID packs, JSON output. |
-| `caruspex-analysis` | Health check, battery test, readiness, drive cycles, trip computer, performance timer. |
+| `caruspex-analysis` | Health check, battery test, readiness, drive cycles, trip computer, performance timer, comparison of two drives. |
 | `caruspex-advice` | "What should I do now?" from faults, readiness, health check and live values, and the checklist of the connection assistant. |
 | `caruspex-demo` | The built-in demo car and demo truck behind a simulated ELM327 or OBDLink. |
 | `caruspex-tune` | The tuning simulator: a full-load model of the BMW N55 with its limits and the comparison with a recording. Simulation only, it has no way to a car and writes no maps. |

@@ -129,7 +129,10 @@ fn brand_families_are_found_from_plain_brand_names() {
     assert_eq!(brand_family("PSA"), "PSA");
     assert_eq!(brand_family("MG"), "MG");
     assert_eq!(brand_family("MG Motor"), "MG");
-    assert!(brand_family("Tesla").is_empty());
+    assert_eq!(brand_family("Tesla"), "TESLA");
+    assert!(brand_family("Lada").is_empty());
+    // Lynk & Co has no source that ties it to Volvo or Geely.
+    assert!(brand_family("Lynk & Co").is_empty());
     assert!(brand_family("").is_empty());
     assert_eq!(brand_family_label("HYUNDAI"), "Hyundai/Kia");
     // Several brands behind one maker code (VF1, ZFB).
@@ -142,6 +145,11 @@ fn brand_families_are_found_from_plain_brand_names() {
         brand_for_codes("Dacia", &brands(&["Renault", "Dacia"])),
         "Dacia"
     );
+    // The maker codes of Great Wall (LGW) and Chery (LVV).
+    let gwm = brands(&["Great Wall", "ORA"]);
+    assert_eq!(brand_family(brand_for_codes("", &gwm)), "GWM");
+    let chery = brands(&["Chery", "Omoda", "Jaecoo"]);
+    assert_eq!(brand_family(brand_for_codes("", &chery)), "CHERY");
     // GM: four brands, one table.
     let gm = brands(&["Chevrolet", "GMC", "Buick", "Cadillac"]);
     assert_eq!(brand_family(brand_for_codes("", &gm)), "GM");
@@ -1397,5 +1405,68 @@ fn airbag_codes_never_sound_harmless() {
         assert!(info.known, "{code}");
         assert_eq!(info.system, DtcSystem::Body, "{code}");
         assert!(!info.has_details, "{code}");
+    }
+}
+
+/// Maserati has its own list. Two of its codes differ from Chrysler, and two
+/// from the general meaning.
+#[test]
+fn maserati_has_its_own_codes() {
+    let _lang = english();
+    assert_eq!(brand_family("Maserati"), "MASERATI");
+    for (code, text, system) in [
+        (
+            "B0100",
+            "Airbag control unit internal fault",
+            DtcSystem::Airbag,
+        ),
+        (
+            "B0114",
+            "Left curtain airbag circuit - resistance too high",
+            DtcSystem::Airbag,
+        ),
+        (
+            "B0115",
+            "Right curtain airbag circuit - resistance too high",
+            DtcSystem::Airbag,
+        ),
+        (
+            "P2A18",
+            "Limited slip differential pressure - too high",
+            DtcSystem::Transmission,
+        ),
+        (
+            "C10D0",
+            "Electric parking brake control unit",
+            DtcSystem::Brakes,
+        ),
+        (
+            "P13D1",
+            "Ion current module fuse bank 1 - blown",
+            DtcSystem::Ignition,
+        ),
+    ] {
+        let info = lookup_dtc(code, "Maserati");
+        assert!(info.known && info.single_source, "{code}");
+        assert_eq!(info.text, text);
+        assert_eq!(info.system, system, "{code}");
+    }
+    assert_eq!(lookup_dtc("B0114", "Maserati").severity, Severity::High);
+    assert!(!lookup_dtc("C2212", "Maserati").single_source);
+    // Other makes keep their meaning.
+    assert_ne!(
+        lookup_dtc("C10D0", "Jeep").text,
+        lookup_dtc("C10D0", "Maserati").text
+    );
+    assert!(!lookup_dtc("P2A18", "").text.contains("differential"));
+}
+
+#[test]
+fn the_sister_brands_of_mazda_and_chrysler_find_their_codes() {
+    for brand in ["Autozam", "Eunos", "Efini", "Sao Penza"] {
+        assert_eq!(brand_family(brand), "MAZDA", "{brand}");
+    }
+    for brand in ["Plymouth", "Eagle", "DeSoto"] {
+        assert_eq!(brand_family(brand), "CHRYSLER", "{brand}");
     }
 }

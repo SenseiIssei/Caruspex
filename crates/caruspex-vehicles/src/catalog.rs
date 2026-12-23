@@ -266,6 +266,10 @@ pub struct VehicleGeneration {
     pub late_connector: Connector,
     /// 0 = the connector never changed.
     pub connector_change: i32,
+    /// Before this year the OBD-II socket is likely but not documented: no rule
+    /// asked for the standard readout where and when this car was sold.
+    /// 0 = documented from the start, see [`socket_assumed`].
+    pub assumed_until: i32,
     pub bus: BusKind,
     /// ELM327 protocol numbers, empty = no OBD-II protocol.
     pub protocol_order: &'static str,
@@ -282,6 +286,9 @@ pub struct VehicleGeneration {
     pub aliases: &'static str,
     /// Built for North America (OBD-II from 1996).
     pub us_market: bool,
+    /// Sold outside Europe and North America only (data/vehicles/world_*.csv).
+    /// Between two generations that fit equally well, the one sold here wins.
+    pub sold_elsewhere: bool,
 }
 
 #[derive(Clone, Debug)]
@@ -430,7 +437,8 @@ fn ordinal(folded_generation: &str) -> i32 {
     0
 }
 
-/// Search words of one generation, grouped by how much a hit counts.
+/// Search words of one generation while they are collected, grouped by how
+/// much a hit counts.
 #[derive(Default)]
 struct SearchKeys {
     brand: Vec<String>,
@@ -441,6 +449,84 @@ struct SearchKeys {
     /// Name, ordinal, VIN codes.
     generation: Vec<String>,
     alias: Vec<String>,
+}
+
+/// The same words as they are kept: five groups of words separated by spaces
+/// (no word holds one).
+struct Keys<'a> {
+    brand: &'a str,
+    model: &'a str,
+    model_words: &'a str,
+    generation: &'a str,
+    alias: &'a str,
+}
+
+/// The search words of the whole catalog in one text. As single strings they
+/// took more than ten times the memory.
+struct AllKeys {
+    text: Box<str>,
+    /// Length of the five groups of every generation, in catalog order.
+    lengths: Box<[[u16; 5]]>,
+}
+
+impl AllKeys {
+    fn build() -> Self {
+        let mut text = String::new();
+        let mut lengths = Vec::with_capacity(GENERATIONS.len());
+        for g in GENERATIONS {
+            let k = build_keys(g);
+            let groups = [k.brand, k.model, k.model_words, k.generation, k.alias];
+            lengths.push(groups.map(|group| {
+                let start = text.len();
+                for (i, word) in group.iter().enumerate() {
+                    if i > 0 {
+                        text.push(' ');
+                    }
+                    text.push_str(word);
+                }
+                u16::try_from(text.len() - start).expect("search words of one car under 64 KiB")
+            }));
+        }
+        AllKeys {
+            text: text.into_boxed_str(),
+            lengths: lengths.into_boxed_slice(),
+        }
+    }
+
+    /// The generations whose words hold this text somewhere, in catalog order,
+    /// all of them for an empty one. One run over the whole text: looking at
+    /// every generation on its own took ten times as long.
+    fn holding<'a>(&'a self, part: &'a str) -> impl Iterator<Item = (usize, Keys<'a>)> {
+        let mut end = 0;
+        let mut found = self.text.find(part);
+        self.lengths
+            .iter()
+            .enumerate()
+            .filter_map(move |(index, lengths)| {
+                let start = end;
+                end += lengths.iter().map(|&l| usize::from(l)).sum::<usize>();
+                if found? < start {
+                    found = self.text[start..].find(part).map(|at| start + at);
+                }
+                if found? >= end {
+                    return None;
+                }
+                let mut rest = &self.text[start..end];
+                let mut next = |i: usize| {
+                    let (group, after) = rest.split_at(usize::from(lengths[i]));
+                    rest = after;
+                    group
+                };
+                let keys = Keys {
+                    brand: next(0),
+                    model: next(1),
+                    model_words: next(2),
+                    generation: next(3),
+                    alias: next(4),
+                };
+                Some((index, keys))
+            })
+    }
 }
 
 fn add_unique(v: &mut Vec<String>, s: String) {
@@ -496,29 +582,46 @@ fn build_keys(g: &VehicleGeneration) -> SearchKeys {
     k
 }
 
-fn prefix_of(v: &[String], s: &str) -> bool {
+/// Whether one of the words of a group is this one.
+fn has_word(group: &str, w: &str) -> bool {
+    group.split(' ').any(|x| x == w)
+}
+
+fn prefix_of(group: &str, s: &str) -> bool {
     if s.len() < 3 {
         return false;
     }
-    v.iter().any(|w| w.len() > s.len() && w.starts_with(s))
+    group
+        .split(' ')
+        .any(|w| w.len() > s.len() && w.starts_with(s))
+}
+
+/// Whether these joined words are the model, alone or after its brand:
+/// "xtrail", "toyotahiace".
+fn is_name(k: &Keys, n: &str) -> bool {
+    // The joined name is the last word of its group.
+    let model = k.model.rsplit(' ').next().unwrap_or_default();
+    n.strip_suffix(model)
+        .is_some_and(|brand| brand.is_empty() || has_word(k.brand, brand))
 }
 
 /// Points for one query word; 0 = no hit.
-fn score_word(k: &SearchKeys, w: &str) -> i32 {
-    let has = |v: &[String]| v.iter().any(|x| x == w);
-    if has(&k.generation) {
+fn score_word(k: &Keys, w: &str) -> i32 {
+    if has_word(k.generation, w) {
         return 6;
     }
-    if has(&k.model) {
+    if has_word(k.model, w) {
         return 5;
     }
-    if has(&k.alias) {
+    // Above the other names: a Chevrolet built as an Opel elsewhere is also
+    // called "Opel Zafira", but the Opel is meant.
+    if has_word(k.brand, w) {
+        return 5;
+    }
+    if has_word(k.alias, w) {
         return 4;
     }
-    if has(&k.brand) {
-        return 3;
-    }
-    if prefix_of(&k.model, w) || prefix_of(&k.brand, w) || prefix_of(&k.alias, w) {
+    if prefix_of(k.model, w) || prefix_of(k.brand, w) || prefix_of(k.alias, w) {
         return 2;
     }
     0
@@ -543,9 +646,9 @@ fn split_letters_digits(w: &str) -> Vec<String> {
     out
 }
 
-fn all_keys() -> &'static [SearchKeys] {
-    static KEYS: OnceLock<Vec<SearchKeys>> = OnceLock::new();
-    KEYS.get_or_init(|| GENERATIONS.iter().map(build_keys).collect())
+fn all_keys() -> &'static AllKeys {
+    static KEYS: OnceLock<AllKeys> = OnceLock::new();
+    KEYS.get_or_init(AllKeys::build)
 }
 
 /// Place of a model code in the list of a generation, the main code first.
@@ -627,17 +730,18 @@ pub fn find_generation(brand: &str, model: &str, year: i32) -> Option<&'static V
     if year <= 0 {
         return list.last().copied();
     }
-    // Generations overlap in their change-over years; the newer one wins.
-    let mut best = None;
-    for g in &list {
-        if covers(g, year) {
-            best = Some(*g);
-        }
-    }
+    // Generations overlap in their change-over years; the newer one wins, but
+    // never one that was only sold elsewhere over one sold here.
+    let best = list
+        .iter()
+        .copied()
+        .filter(|g| covers(g, year))
+        .max_by_key(|g| !g.sold_elsewhere);
     if best.is_some() {
         return best;
     }
     // Outside every range: the closest one.
+    let mut best = None;
     let mut best_distance = 1 << 30;
     for g in &list {
         let d = if year < g.year_from {
@@ -672,7 +776,45 @@ pub fn search(query: &str, limit: usize) -> Vec<&'static VehicleGeneration> {
     }
 
     let t = GENERATIONS;
-    let keys = all_keys();
+    struct Token<'a> {
+        word: &'a str,
+        /// "golf4" -> "golf", "4"; one part when there is nothing to split.
+        parts: Vec<String>,
+        /// A number that can be a year of construction, otherwise 0.
+        year: i32,
+    }
+    let tokens: Vec<Token> = tokens
+        .iter()
+        .map(|w| Token {
+            word: w,
+            parts: split_letters_digits(w),
+            year: if w.len() == 4 && is_digits(w) {
+                w.parse()
+                    .ok()
+                    .filter(|y| (1950..=2049).contains(y))
+                    .unwrap_or(0)
+            } else {
+                0
+            },
+        })
+        .collect();
+    // Every hit holds all the parts, except years. The longest one is the
+    // rarest and leaves the fewest generations to look at.
+    let rarest = tokens
+        .iter()
+        .filter(|w| w.year == 0)
+        .flat_map(|w| &w.parts)
+        .max_by_key(|p| p.len())
+        .map_or("", String::as_str);
+
+    // Several words that are one name: "3 Series" is the BMW, not a car named
+    // Series of the third generation.
+    let name_words: Vec<&str> = tokens
+        .iter()
+        .filter(|w| w.year == 0)
+        .map(|w| w.word)
+        .collect();
+    let whole = (name_words.len() > 1).then(|| name_words.concat());
 
     let mut year_query = false;
     let mut query_year = 0;
@@ -681,45 +823,47 @@ pub fn search(query: &str, limit: usize) -> Vec<&'static VehicleGeneration> {
         score: i32,
     }
     let mut hits: Vec<Hit> = Vec::new();
+    let mut matched: Vec<&str> = Vec::new();
 
-    for (i, k) in keys.iter().enumerate() {
+    for (i, k) in all_keys().holding(rarest) {
         let mut score = 0;
         let mut ok = true;
-        let mut matched: Vec<String> = Vec::new();
+        matched.clear();
         for w in &tokens {
-            let s = score_word(k, w);
+            let s = score_word(&k, w.word);
             if s > 0 {
                 score += s;
-                matched.push(w.clone());
+                // "1J" is the code of the Golf IV: the word as a whole beats
+                // its parts "1" and "J" in the name of another car.
+                if s > 2 && w.parts.len() > 1 {
+                    score += 6 * w.parts.len() as i32;
+                }
+                matched.push(w.word);
                 continue;
             }
             // A year: filters the generations instead of matching text.
-            if w.len() == 4 && is_digits(w) {
-                let year: i32 = w.parse().unwrap_or(0);
-                if (1950..=2049).contains(&year) {
-                    year_query = true;
-                    query_year = year;
-                    if covers(&t[i], year) {
-                        score += 2;
-                        continue;
-                    }
-                    ok = false;
-                    break;
+            if w.year != 0 {
+                year_query = true;
+                query_year = w.year;
+                if covers(&t[i], w.year) {
+                    score += 2;
+                    continue;
                 }
+                ok = false;
+                break;
             }
             // "golf4" or "e46i": try the parts on their own.
-            let parts = split_letters_digits(w);
-            if parts.len() > 1 {
+            if w.parts.len() > 1 {
                 let mut part_score = 0;
                 let mut all_parts = true;
-                for p in &parts {
-                    let ps = score_word(k, p);
+                for p in &w.parts {
+                    let ps = score_word(&k, p);
                     if ps == 0 {
                         all_parts = false;
                         break;
                     }
                     part_score += ps;
-                    matched.push(p.clone());
+                    matched.push(p);
                 }
                 if all_parts {
                     score += part_score;
@@ -735,15 +879,25 @@ pub fn search(query: &str, limit: usize) -> Vec<&'static VehicleGeneration> {
         // Bonus when the query names the whole model, so "golf 4" prefers
         // the Golf over the Golf Cabriolet.
         let covered =
-            !k.model_words.is_empty() && k.model_words.iter().all(|mw| matched.contains(mw));
+            !k.model_words.is_empty() && k.model_words.split(' ').all(|mw| matched.contains(&mw));
         if covered {
             score += 3;
         }
         if names
             .iter()
-            .any(|n| k.alias.contains(n) || k.model.contains(n))
+            .any(|n| has_word(k.alias, n) || has_word(k.model, n))
         {
             score += 4;
+        }
+        if t[i].sold_elsewhere {
+            // The name of a car that was never sold here is less likely than
+            // another name of one that was: "Samurai" is the Suzuki.
+            score -= 4;
+        } else if whole
+            .as_deref()
+            .is_some_and(|n| is_name(&k, n) || (!covered && has_word(k.alias, n)))
+        {
+            score += 8;
         }
         hits.push(Hit { index: i, score });
     }
@@ -751,6 +905,10 @@ pub fn search(query: &str, limit: usize) -> Vec<&'static VehicleGeneration> {
     hits.sort_by(|a, b| {
         if a.score != b.score {
             return b.score.cmp(&a.score);
+        }
+        let (ea, eb) = (t[a.index].sold_elsewhere, t[b.index].sold_elsewhere);
+        if ea != eb {
+            return ea.cmp(&eb);
         }
         if year_query {
             // Among equal hits the generation that had just started that year
@@ -877,9 +1035,14 @@ pub fn match_vin(vin: &VinInfo) -> CatalogMatch {
                                 .any(|c| c.brand == g.brand && c.model == g.model)
                     })
                     .collect();
-                if let Some(&g) = same_model.last() {
+                // The newest one, before those only sold elsewhere.
+                if let Some(at) =
+                    (0..same_model.len()).max_by_key(|&i| !same_model[i].sold_elsewhere)
+                {
+                    let mut same_model = same_model;
+                    let g = same_model.remove(at);
                     m.generation = Some(g);
-                    m.alternatives = same_model[..same_model.len() - 1].to_vec();
+                    m.alternatives = same_model;
                     m.year = year;
                     m.brand = g.brand.to_string();
                     m.confidence = 55;
@@ -966,6 +1129,81 @@ pub fn protocol_order_for(g: &VehicleGeneration, year: i32) -> String {
 /// The last model year of this generation that must never be asked over CAN,
 /// 0 for every car that may be.
 ///
+/// Cars another maker builds for the brand on the badge: brand, model and the
+/// first year of the generations meant, 0 for all. Longer names count as well
+/// ("Flair Wagon", "Justy (Japan)"). From the origin of the cars; no source
+/// says which codes they store.
+const BUILT_BY_OTHERS: &[(&str, &str, i32)] = &[
+    // Daihatsu, the older Justy Suzuki
+    ("Subaru", "Justy", 1995),
+    ("Subaru", "Rex", 2020),
+    ("Subaru", "Stella", 2011),
+    ("Subaru", "Pleo", 2010),
+    ("Subaru", "Lucra", 0),
+    ("Subaru", "Chiffon", 0),
+    ("Subaru", "Dex", 0),
+    ("Subaru", "Sambar", 2012),
+    // Toyota, Opel, Isuzu, Nissan
+    ("Subaru", "Trezia", 0),
+    ("Subaru", "Traviq", 0),
+    ("Subaru", "Bighorn", 0),
+    ("Subaru", "Leone Van", 0),
+    // Suzuki
+    ("Mazda", "Carol", 1989),
+    ("Mazda", "Flair", 0),
+    ("Mazda", "Scrum", 0),
+    ("Mazda", "AZ-Wagon", 0),
+    ("Autozam", "Carol", 0),
+    ("Autozam", "Scrum", 0),
+    ("Autozam", "AZ-Wagon", 0),
+    // Nissan, later Toyota; Isuzu
+    ("Mazda", "Familia Van", 0),
+    ("Mazda", "Titan", 2004),
+    // Wuling and Baojun
+    ("MG", "Hector", 0),
+    ("MG", "Comet", 0),
+    ("MG", "Windsor", 0),
+    // Hyundai, Mitsubishi, GAC, Fiat; the Journey and Neon before are its own
+    ("Dodge", "Attitude", 0),
+    ("Dodge", "Brisa", 0),
+    ("Dodge", "i10", 0),
+    ("Dodge", "Journey", 2021),
+    ("Dodge", "Neon", 2016),
+    ("Dodge", "Vision", 0),
+    // Lancia
+    ("Chrysler", "Delta", 0),
+    ("Chrysler", "Ypsilon", 0),
+    // Fiat, Mitsubishi, Peugeot; the Dakota before is its own
+    ("Ram", "700", 0),
+    ("Ram", "1000", 0),
+    ("Ram", "1200", 0),
+    ("Ram", "Dakota", 2025),
+    ("Ram", "ProMaster Rapid", 0),
+    ("Ram", "V700 City", 0),
+];
+
+/// Whether another maker builds this car, see [`code_brand`].
+pub fn built_by_another(brand: &str, model: &str, year_from: i32) -> bool {
+    BUILT_BY_OTHERS.iter().any(|&(b, m, from)| {
+        b == brand
+            && year_from >= from
+            && model
+                .strip_prefix(m)
+                .is_some_and(|rest| rest.is_empty() || rest.starts_with(' '))
+    })
+}
+
+/// The brand to look up the codes and control units of a car with. Empty for
+/// a car another maker builds: only the standard meanings are safe there,
+/// neither those of the badge nor those of the builder are proven.
+pub fn code_brand(g: &VehicleGeneration) -> &'static str {
+    if built_by_another(g.brand, g.model, g.year_from) {
+        ""
+    } else {
+        g.brand
+    }
+}
+
 /// Toyota 4Runner 2003 and 2004: a mere CAN attempt of a scan tool can make
 /// the stability control lose its calibration, which then has to be set
 /// again by the service procedure. California's own inspection system does
@@ -1053,6 +1291,13 @@ pub fn bmw_kline_possible(g: &VehicleGeneration, year: i32) -> bool {
         || (BMW_KLINE_UNTIL_2007.contains(&g.generation) && year <= 2007)
 }
 
+/// True when the car probably has the 16-pin socket in that year (0 = first
+/// year), but no source says so.
+pub fn socket_assumed(g: &VehicleGeneration, year: i32) -> bool {
+    let year = if year <= 0 { g.year_from } else { year };
+    connector_for(g, year) == Connector::Obd2 && year < g.assumed_until
+}
+
 /// What diagnosis is possible for this generation in a given year
 /// (0 = first year) and with which engine (0 = as listed).
 pub fn support_for(g: &VehicleGeneration, year: i32, powertrain: u32) -> ObdSupport {
@@ -1076,7 +1321,7 @@ pub fn support_for(g: &VehicleGeneration, year: i32, powertrain: u32) -> ObdSupp
         }
         Connector::Obd2 => {}
     }
-    if only_electric(pt) {
+    if only_electric(pt) || socket_assumed(g, year) {
         return ObdSupport::Partial;
     }
     if g.us_market {
@@ -1143,6 +1388,15 @@ pub fn diagnosis_text(g: &VehicleGeneration, year: i32) -> String {
     let bmw_kline = bmw_kline_possible(g, year);
     let mut out: String;
     match support_for(g, year, 0) {
+        // Not known is not the same as not there: only what ended before 1977,
+        // before the first car that could be read out, has nothing for sure.
+        ObdSupport::None if g.year_to == 0 || g.year_to >= 1977 => {
+            out = l(
+                "Für dieses Auto ist kein Diagnosestecker bekannt. Fehler zeigt es vielleicht nur als Blinkcode.",
+                "No diagnostic plug is known for this car. It may show faults as blink codes only.",
+            )
+            .to_string();
+        }
         ObdSupport::None => {
             out = l(
                 "Dieses Auto hat noch keine Diagnose, die ein Adapter auslesen kann. Fehler zeigen sich \
@@ -1206,6 +1460,11 @@ pub fn diagnosis_text(g: &VehicleGeneration, year: i32) -> String {
                      OBD-Messwerte und kaum Fehlercodes.",
                     "Pure electric car: there are no emissions to report, so often only a few OBD \
                      values and hardly any trouble codes answer.",
+                )
+            } else if socket_assumed(g, year) {
+                l(
+                    "Eine 16-polige OBD-Buchse ist wahrscheinlich, aber nicht belegt. Ein Versuch lohnt sich.",
+                    "A 16-pin OBD socket is likely, but not documented. It is worth a try.",
                 )
             } else {
                 l(
@@ -1514,5 +1773,25 @@ pub fn support_name(support: ObdSupport) -> &'static str {
         ObdSupport::Kkl => l("KKL-Kabel (KWP1281)", "KKL cable (KWP1281)"),
         ObdSupport::Partial => l("OBD-II teilweise", "OBD-II in part"),
         ObdSupport::Full => l("OBD-II vollständig", "full OBD-II"),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A renamed model would silently get the codes of its badge again.
+    #[test]
+    fn every_car_built_by_another_maker_is_in_the_catalog() {
+        for &(brand, model, from) in BUILT_BY_OTHERS {
+            assert!(
+                GENERATIONS.iter().any(|g| g.brand == brand
+                    && g.year_from >= from
+                    && g.model
+                        .strip_prefix(model)
+                        .is_some_and(|rest| rest.is_empty() || rest.starts_with(' '))),
+                "{brand} {model} from {from}"
+            );
+        }
     }
 }

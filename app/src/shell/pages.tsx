@@ -20,6 +20,7 @@ import LivePage from "../pages/LivePage";
 import TripPage from "../pages/TripPage";
 import PerformancePage from "../pages/PerformancePage";
 import TunePage from "../pages/TunePage";
+import ComparePage from "../pages/ComparePage";
 import BatteryPage from "../pages/BatteryPage";
 import EvPage from "../pages/EvPage";
 import StatsPage from "../pages/StatsPage";
@@ -57,6 +58,7 @@ export type PageId =
   | "trip"
   | "performance"
   | "tune"
+  | "compare"
   | "battery"
   | "ev"
   | "stats"
@@ -108,6 +110,7 @@ const ALL_PAGES: PageEntry[] = [
   { id: "trip", icon: "fuel", label: () => t(MW, "Bordcomputer"), component: TripPage, pro: true },
   { id: "performance", icon: "timer", label: () => t(MW, "Leistung"), component: PerformancePage, onDemand: true, pro: true },
   { id: "tune", icon: "gauge", label: () => t(MW, "Tuning-Simulator"), component: TunePage, onDemand: true, pro: true },
+  { id: "compare", icon: "route", label: () => t(MW, "Fahrten vergleichen"), component: ComparePage, onDemand: true, pro: true },
   { id: "battery", icon: "battery", label: () => t(MW, "Batterie"), component: BatteryPage, onDemand: true },
   { id: "ev", icon: "bolt-circle", label: () => t(MW, "E-Auto-Akku"), component: EvPage, onDemand: true },
   { id: "stats", icon: "chart", label: () => t(MW, "Statistik"), component: StatsPage, pro: true },

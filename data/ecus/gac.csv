@@ -1,0 +1,16 @@
+# GAC Aion electric cars, known from the Aion V. 11 bit; the tyre pressure unit
+# answers at request plus 80, where the generic sweep does not listen.
+#
+# Source (checked 2026-12-23), named per row in the note column:
+# OBDb    github.com/OBDb, CC BY-SA 4.0, with recorded answers of a real car in
+#         the test cases there. Only the address is taken, as a fact:
+#         GAC-Aion-V at abb4790e3203
+# A short list: the scan asks these units first and then the usual range of
+# addresses, so nothing that answers is missed (PARTIAL_LISTS in
+# crates/caruspex-data/src/ecu_addresses.rs).
+# Caruspex has not tried any of these on a car.
+family,kind,request,response,bits,name_de,name_en,note
+GAC,battery,7E2,7EA,11,Hochvoltbatterie,High voltage battery,Aion V; OBDb 2026
+GAC,hybrid,7E3,7EB,11,Fahrzeugsteuerung (VCU),Vehicle control (VCU),Aion V; OBDb 2026
+GAC,hybrid,7E4,7EC,11,Antriebsmotor,Drive motor,Aion V; OBDb 2026
+GAC,other,720,7A0,11,Reifendruckkontrolle,Tyre pressure monitoring,Aion V; by its signals; OBDb 2026

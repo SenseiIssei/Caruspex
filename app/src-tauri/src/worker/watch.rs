@@ -184,7 +184,7 @@ impl Worker {
         // Silence, a refusal and half an answer are not "no faults": what is
         // known stays, and the interface says that nothing could be read.
         let (mut pending, whole) = answer.unwrap_or_default();
-        with_brand_texts(&mut pending, self.car_family.as_deref().unwrap_or_default());
+        with_brand_texts(&mut pending, self.code_family());
         self.tell_unread(!whole);
         if self.watch.started {
             // The codes in front of a gap are right, so they count.

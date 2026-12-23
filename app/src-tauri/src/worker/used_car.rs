@@ -230,7 +230,7 @@ impl Worker {
 
         progress(self, w("Fehlerspeicher", "Fault memory"), 16);
         let read = self.read_brand_faults();
-        let family = self.car_family.clone().unwrap_or_default();
+        let family = self.code_family().to_string();
         input.faults_read = read.is_ok();
         let faults = read.unwrap_or_default();
         if input.faults_read {

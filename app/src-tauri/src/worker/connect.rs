@@ -128,6 +128,7 @@ impl Worker {
         }
         self.uds_bus = StnBus::HighSpeed;
         self.car_family = None;
+        self.built_by_another = false;
         self.car_vin.clear();
         self.vin_asked = false;
         self.left_out.clear();

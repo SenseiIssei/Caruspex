@@ -11,7 +11,7 @@ import type { PageId } from "../../shell/pages";
 import { startLive } from "../../state/liveRun";
 import { appendLog } from "../../state/session";
 import type { SetupChoice } from "../../shell/SetupAssistant";
-import { takeFoundPort, type ConnectLatest, type Mode, type StartConnect } from "./shared";
+import { hasNoSocket, takeFoundPort, type ConnectLatest, type Mode, type StartConnect } from "./shared";
 
 const MW = "caruspex::MainWindow";
 
@@ -71,13 +71,25 @@ export function useConnectHandovers({
   // the wish to connect right away.
   useAppEvent<SetupChoice>("connect:setup", (choice) => {
     if (choice.generation) setGeneration(choice.generation, choice.year);
-    if (choice.search) {
-      emitApp("connect:search");
+    const go = () => {
+      if (choice.search) {
+        emitApp("connect:search");
+        return;
+      }
+      setMode(choice.mode);
+      // After the render, so the connection uses the new choice.
+      if (choice.connect) setTimeout(() => startConnect({ mode: choice.mode }), 60);
+    };
+    if (choice.mode === "demo" || !choice.generation) {
+      go();
       return;
     }
-    setMode(choice.mode);
-    // After the render, so the connection uses the new choice.
-    if (choice.connect) setTimeout(() => startConnect({ mode: choice.mode }), 60);
+    // Nothing starts by itself on a car without a diagnostic socket; the page
+    // says why and leaves the buttons to press.
+    void hasNoSocket(choice.generation, choice.year).then((none) => {
+      if (!none) go();
+      else if (!choice.search) setMode(choice.mode);
+    });
   });
 
   // --page connect-help: a Wi-Fi attempt to a closed port of this computer,

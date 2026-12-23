@@ -32,3 +32,5 @@ Le nombre de valeurs par seconde dépend de la voiture et de l'adaptateur. Les v
 ## Enregistrement et relecture
 
 Une session entière avec la voiture peut être enregistrée dans un fichier et relue plus tard sans la voiture, pratique pour chercher une panne. Avec **Partager l'enregistrement**, un enregistrement peut être préparé pour le projet sans données personnelles, voir [confidentialité](privacy.md).
+
+La page **Comparer des trajets** superpose deux trajets enregistrés de la même voiture, par exemple avant et après une réparation. Chaque valeur est comparée là où les deux avaient le même régime, la même vitesse ou la même charge, et les différences nettes viennent en premier. Les enregistrements, le CSV des valeurs en direct et le CSV de `caruspex_cli log` conviennent. Les fichiers restent sur votre ordinateur.

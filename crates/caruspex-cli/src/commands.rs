@@ -147,7 +147,11 @@ pub(crate) fn read_vin_context(obd: &mut Obd2) -> VinContext {
     } else {
         c.matched.brand.clone()
     };
-    c.code_brand = brand_for_codes(&c.brand, &c.info.brand_candidates).to_string();
+    c.code_brand = match c.matched.generation {
+        Some(g) => catalog::code_brand(g),
+        None => brand_for_codes(&c.brand, &c.info.brand_candidates),
+    }
+    .to_string();
     c
 }
 

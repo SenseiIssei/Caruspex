@@ -1,6 +1,6 @@
 // What the connection page and its parts share: the kinds of adapter, the
 // remembered Bluetooth adapter and a few small helpers.
-import type { SerialPortInfo, VehicleGenerationInfo } from "../../api";
+import { call, type SerialPortInfo, type VehicleGenerationInfo } from "../../api";
 import { translator } from "../../i18n";
 
 const tr = translator("caruspex::ConnectPage");
@@ -141,6 +141,29 @@ export function portLabel(p: SerialPortInfo): string {
   if (p.description) label += `  ·  ${p.description}`;
   if (p.chipGuess) label += `  [${p.chipGuess}]`;
   return label;
+}
+
+// Connector::None of the catalog (crates/caruspex-vehicles/src/catalog.rs).
+const NO_SOCKET = 0;
+
+// "none": the series ended before 1977, before the first car that could be
+// read out. "unknown": the catalog knows of no socket, which does not mean
+// that there is none. The same line as in diagnosis_text (catalog.rs).
+export type SocketGap = "none" | "unknown";
+
+export function socketGap(generation: VehicleGenerationInfo, connector: number): SocketGap | null {
+  if (connector !== NO_SOCKET) return null;
+  return generation.yearTo > 0 && generation.yearTo < 1977 ? "none" : "unknown";
+}
+
+// Whether the catalog knows of no diagnostic socket for this car. A failed
+// question is no answer: then the way to the adapter stays as it is.
+export async function hasNoSocket(generation: VehicleGenerationInfo | null, year: number): Promise<boolean> {
+  if (!generation) return false;
+  return call("catalog_diagnosis", { generationId: generation.id, year }).then(
+    (info) => info != null && socketGap(generation, info.connector) !== null,
+    () => false,
+  );
 }
 
 export const defaultSocketHint = () =>

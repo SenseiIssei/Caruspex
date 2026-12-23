@@ -1,0 +1,23 @@
+{
+ "c-world-cars-1": "Rynek japoński: znormalizowany odczyt jest tam obowiązkowy dopiero dla nowych modeli od października 2008. Starsze auta mogą nie odpowiadać.",
+ "c-world-cars-2": "Lekka ciężarówka lub autobus: gniazdo i protokół nie są udokumentowane.",
+ "c-world-cars-3": "Dla tego rynku nie udokumentowano daty obowiązkowego odczytu znormalizowanego. Auto może nie odpowiedzieć.",
+ "c-world-cars-4": "16-pinowe gniazdo OBD jest prawdopodobne, ale nieudokumentowane. Warto spróbować.",
+ "c-world-cars-5": "Auto w pełni elektryczne: prawo nie wymaga znormalizowanych wartości. Znormalizowane gniazdo nie jest udokumentowane.",
+ "c-world-cars-6": "Mała seria: w UE długo nie obowiązywał jej pełny OBD. Znormalizowane gniazdo nie jest udokumentowane.",
+ "c-world-cars-7": "Lekki pojazd: w czasie produkcji OBD nie był wymagany lub tylko częściowo. Znormalizowane gniazdo nie jest udokumentowane.",
+ "c-world-cars-8": "Dla tej ciężarówki nie udokumentowano znormalizowanego gniazda. Może nie odpowiadać.",
+ "c-world-cars-9": "Dla pierwszych roczników gniazdo nie jest potwierdzone.",
+ "c-world-cars-10": "Gniazdo przed 2006 rokiem niepotwierdzone. Jeśli auto ma 16 pinów, warto spróbować.",
+ "c-world-cars-11": "W Chinach OBD-II jest obowiązkowy dopiero od 2008 roku, dla wszystkich sprzedawanych aut benzynowych od połowy 2009. Starsze auta mogą nie odpowiadać.",
+ "c-world-cars-12": "W Indiach znormalizowane gniazdo OBD jest obowiązkowe dopiero od kwietnia 2013. Starsze auta mogą je już mieć, ale nie jest to potwierdzone.",
+ "c-world-cars-13": "Gniazdo przejęte z BMW tej samej serii, niesprawdzone w Alpinie.",
+ "c-world-cars-14": "Gniazdo producenta dopiero od rocznika modelowego 1981.",
+ "c-world-cars-15": "Rodzaj napędu przejęty z modelu bazowego, niepotwierdzony dla tego modelu.",
+ "c-world-cars-16": "Przebudowa na bazie innego auta.",
+ "c-world-cars-17": "Auto do samodzielnego montażu: silnik i gniazdo zależą od danego egzemplarza.",
+ "c-world-cars-18": "Kenia",
+ "c-world-cars-19": "Serbia",
+ "c-world-cars-20": "Zjednoczone Emiraty Arabskie",
+ "c-world-cars-21": "Uzbekistan"
+}

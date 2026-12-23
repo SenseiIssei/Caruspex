@@ -85,6 +85,18 @@ macOS, Android). This is a technical review against the licence texts and source
    `data/wmi/wmi.csv` under CC BY-SA 4.0 with `LICENSE` and `ATTRIBUTION.md` (revision 4682957); `tools/gen_wmi.py`
    writes them into a generated file that `vin.rs` includes. Dropped: TMC (vPIC assigns it to another maker),
    JHG and MRX (in no source). The Wikibooks attribution stays, now pointing at `data/wmi`.
+   **Rest of the world (2026-12-23).** 351 more codes after revisions 4686143 and 4687782 (and 91 that vPIC confirms, in `vin.rs`), for factories in Asia, Eastern Europe,
+   South America and Africa. Which brands a factory builds was checked against the vehicle register of Ukraine
+   (data.gov.ua, Creative Commons Attribution); only counts per code, brand and year were taken, no VIN.
+   **Spanish vehicle register (looked up 2026-12-23): allowed.** Five codes (UA8, ZSN, LX4, VGP, ZD6) and the second brand of VSC come from the
+   MATRABA microdata of the Dirección General de Tráfico (DGT). The entries of both data sets in the national
+   catalogue name CC BY 4.0 as the terms of use: https://datos.gob.es/es/catalogo/e00003801-microdatos-de-matriculaciones-de-vehiculos-mensual
+   and https://datos.gob.es/es/catalogo/e00003801-microdatos-de-transferencias-de-vehiculos-mensual. The law behind it,
+   Ley 37/2007 (https://www.boe.es/buscar/act.php?id=BOE-A-2007-19814), allows commercial reuse; its article 8 lets
+   the authority ask to name the source and the last update, not to distort the meaning and not to undo the
+   anonymisation. Named as "Origen de los datos: Dirección General de Tráfico (DGT)" in `data/wmi/ATTRIBUTION.md` and
+   the notices. The register blacks out the VIN from position 11 on. Only which brand belongs to a code was taken,
+   no row of a single car. Nothing was read from dgt.es for this review.
    **Second round (2026-12-22).** 132 more codes confirmed by vPIC DecodeWMI and 7 only on Wikibooks (revision
    4686143, in `data/wmi/wmi.csv`). New kind of evidence: the consumer complaints of NHTSA
    (https://static.nhtsa.gov/odi/ffdd/cmpl/, US government work, public domain). Only counts were taken from
@@ -355,6 +367,13 @@ macOS, Android). This is a technical review against the licence texts and source
     that. Nine of them were used, each LICENSE file was read at the commit named in `docs/code-sources.md`. Also
     mme-record and sprinter-wwh-obd (MIT), x290-body-can (map and recording CC BY 4.0) and the car files of the
     Esco EV OBD Scanner by Esa Pelttari (CC BY 4.0, named in `data/ecus/opel.csv` and `docs/code-sources.md`).
+    Later the same day 29 more for ten new makes. Again only the address and the name of the unit are taken. New
+    sources: GWM-CAN-Tools, gwm-eng-menu, geely-ex5-obd-mqtt-gateway and jaecoo-j5-wican (all MIT); OBDb, opendbc
+    and ev-obd-pids were used before. The commits are in the head of each file in `data/ecus`.
+    And 40 more for makes that had a list. New sources: canair (github.com/philipkocanda/canair, code MIT, car
+    profiles CC BY 4.0, credit "The canair contributors", named in `data/ecus/hyundai.csv`), dtc-utils and
+    kona-ev-dbc (MIT), Rosenberger and others, World Electr. Veh. J. 2025, 16, 296 (CC BY 4.0, named in
+    `data/ecus/porsche.csv`), and two unit addresses GM names in its public OBD documents, taken as facts only.
 18. **Recalls per model generation (2026-12-23).** `data/recalls` rests on two official sources. RDW, the Dutch vehicle
     authority: five data sets, all named as CC0 1.0 on data.overheid.nl. NHTSA: the flat files of all recalls; the
     same data is published as "Recalls Data" on data.transportation.gov with the licence "Public Domain U.S.

@@ -101,6 +101,7 @@ class Gen:
         self.key = (self.brand, self.model, self.generation)
         self.start, self.end = row["from"], row["to"]
         self.us = row["us"] == "true"
+        self.world = row["world"]
         self.body, self.power, self.vin = row["body"], row["power"], row["vin"]
         self.obd2 = "Obd2" in (row["early"], row["late"])
         self.obd_from = max(self.start, row["switch"] if row["early"] != "Obd2" else self.start)
@@ -297,7 +298,9 @@ def place(hits: list[tuple[Gen, bool]], year: int, us: bool, by_model: dict) -> 
             return []
         low = min(d for d, _ in near)
         fits = [(g, False) for d, g in near if d == low]
-    # The rows for this market, then those named by their model.
+    # The rows for this market, then those named by their model. The registers
+    # are European and American: a car sold elsewhere only when no other fits.
+    fits = [f for f in fits if not f[0].world] or fits
     fits = [f for f in fits if f[0].us == us] or fits
     fits = [f for f in fits if not f[1]] or fits
     return [g for g, _ in fits]

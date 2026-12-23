@@ -433,7 +433,7 @@ fn the_search_is_tolerant() {
     assert_eq!(first("e46"), "BMW 3er E46 (1998 to 2006)");
     assert_eq!(first("w203"), "Mercedes-Benz C-Klasse W203 (2000 to 2007)");
     assert_eq!(first("octavia 2008"), "Škoda Octavia II (2004 to 2013)");
-    assert_eq!(first("model 3"), "Tesla Model 3 I (since 2017)");
+    assert_eq!(first("model 3"), "Tesla Model 3 I (2017 to 2023)");
     assert!(first("peugeot 2008").starts_with("Peugeot 2008"));
     assert_eq!(first("citroen c3 2010"), "Citroën C3 II (2009 to 2016)");
     assert_eq!(first("mx5 nb"), "Mazda MX-5 NB (1998 to 2005)");
@@ -497,6 +497,13 @@ fn diagnosis_is_described_honestly() {
     assert_eq!(catalog::support_for(golf2, 1985, 0), ObdSupport::None);
     assert_eq!(catalog::support_for(golf2, 1991, 0), ObdSupport::Kkl);
     assert!(catalog::protocol_order_for(golf2, 1985).is_empty());
+    // "Not known" and "nothing to read out" are told apart.
+    let ended = |year_to| {
+        let car = VehicleGeneration { year_to, ..*golf2 };
+        catalog::diagnosis_text(&car, 1970)
+    };
+    assert!(ended(1991).contains("bekannt"));
+    assert!(!ended(1976).contains("bekannt"));
 
     let golf3 = find("Volkswagen", "Golf", 1993);
     assert_eq!(catalog::connector_for(golf3, 1993), Connector::Vag2x2);
@@ -986,6 +993,31 @@ fn names_people_type_are_found() {
         catalog::display_name(e)
     );
     assert_eq!(first("corsa e").generation, "E");
+    // The parts of a code or a name also stand in the names of rare cars.
+    for (query, brand, generation) in [
+        ("1J", "Volkswagen", "IV"),
+        ("a1 2011", "Audi", "8X"),
+        ("8L", "Audi", "8L"),
+        ("500x 2015", "Fiat", "I"),
+        ("230E", "Mercedes-Benz", "W124"),
+        ("3 series 2008", "BMW", "E90"),
+        ("1 Series 2015", "BMW", "F20"),
+        ("2008 2014", "Peugeot", "I"),
+        ("acura mdx 2003", "Acura", "I"),
+        // Built under another brand elsewhere, with the first brand as a name.
+        ("opel zafira", "Opel", "A"),
+        ("hyundai i10", "Hyundai", "PA"),
+        ("kia sorento", "Kia", "BL"),
+        ("samurai", "Suzuki", "SJ410"),
+        // The name of the model itself comes before the same name on a sister.
+        ("x-trail 2014", "Nissan", "T32"),
+        ("fiat ducato", "Fiat", "I"),
+        ("toyota hiace 2015", "Toyota", "H200"),
+        ("e-tron 2019", "Audi", "GE"),
+    ] {
+        let g = first(query);
+        assert_eq!((g.brand, g.generation), (brand, generation), "{query}");
+    }
 }
 
 #[test]
@@ -995,8 +1027,24 @@ fn every_catalog_brand_can_be_recognised_from_the_vin() {
     for e in wmi_table() {
         known.extend(e.brands.split('|'));
     }
-    for brand in catalog::brands() {
-        assert!(known.contains(brand.as_str()), "{brand}");
+    // Makers without a known code: older than the VIN, or too small for one in
+    // the open lists. Their cars are chosen by hand.
+    let by_hand: BTreeSet<&str> = include_str!("fixtures/brands_without_wmi.txt")
+        .lines()
+        .collect();
+    let brands = catalog::brands();
+    for brand in &by_hand {
+        assert!(
+            brands.iter().any(|b| b == brand),
+            "{brand}: not in the catalog"
+        );
+    }
+    for brand in brands {
+        assert_ne!(
+            known.contains(brand.as_str()),
+            by_hand.contains(brand.as_str()),
+            "{brand}"
+        );
         // Every generation has sensible years.
         for model in catalog::models(&brand) {
             for g in catalog::generations(&brand, &model) {
@@ -1004,6 +1052,65 @@ fn every_catalog_brand_can_be_recognised_from_the_vin() {
                 assert!(g.year_to == 0 || g.year_to >= g.year_from);
             }
         }
+    }
+}
+
+// Factories outside Europe, Japan and the USA; many build for several makers.
+#[test]
+fn maker_codes_from_the_rest_of_the_world() {
+    let _g = lock();
+    for (wmi, brands) in [
+        ("PM2", "Perodua"),
+        ("JHD", "Hino"),
+        ("5PV", "Hino"),
+        ("JD1", "Daihatsu"),
+        ("MHK", "Daihatsu|Toyota"),
+        ("MHF", "Toyota"),
+        ("LVG", "Toyota"),
+        ("KN2", "Asia Motors"),
+        ("KPB", "SsangYong"),
+        ("KMJ", "Hyundai"),
+        ("KLY", "Daewoo|Chevrolet"),
+        ("XWB", "Daewoo|Ravon|Chevrolet"),
+        ("Y6D", "ZAZ|Daewoo|Chevrolet|Lada|Opel|Chery|Kia"),
+        ("LVA", "Foton"),
+        ("LMG", "GAC|Dodge"),
+        ("LS4", "Changan"),
+        ("LXW", "Ford"),
+        ("99L", "BYD"),
+        ("LVT", "Chery|Jetour|Exeed"),
+        ("LZZ", "Sinotruk"),
+        ("ZPY", "DR"),
+        ("J81", "Geo|Chevrolet"),
+        ("1AC", "AMC"),
+        ("JE3", "Eagle"),
+        ("NL1", "Togg"),
+        ("VLG", "Aixam|Mega|Minauto"),
+        ("XTH", "GAZ|Volga"),
+        ("UA8", "Ebro"),
+        ("Y6U", "Škoda|Volkswagen|SEAT"),
+        ("SJA", "Bentley"),
+        ("WU1", "Audi"),
+        ("WV4", "Volkswagen"),
+        ("WV5", "Volkswagen"),
+        ("HVW", "Volkswagen"),
+        ("LSV", "Volkswagen|Škoda|Audi"),
+        ("LFV", "Volkswagen|Audi|Jetta"),
+        ("JLF", "Fuso"),
+        // Peugeot built on in the works of Talbot.
+        ("SDB", "Peugeot|Talbot"),
+        ("VSC", "Peugeot|Talbot"),
+        ("VF4", "Talbot"),
+        ("VS8", "Peugeot"),
+        ("NLN", "Karsan|Peugeot"),
+        // Scooters: no car of the brand is offered.
+        ("VGA", "Peugeot Motocycles"),
+    ] {
+        let v = decode_vin(wmi, 2026);
+        assert_eq!(v.brand_candidates.join("|"), brands, "{wmi}");
+        // One brand is named, several are only offered.
+        assert_eq!(v.brand.is_empty(), brands.contains('|'), "{wmi}");
+        assert_eq!(wmi_table().iter().filter(|e| e.wmi == wmi).count(), 1);
     }
 }
 
@@ -1154,7 +1261,25 @@ fn trucks_speak_j1939_and_vans_stay_cars() {
         .filter(|g| g.body == BodyType::Truck)
         .collect();
     assert!(trucks.len() >= 20);
-    for g in &trucks {
+    // Old trucks and those without a documented socket claim no J1939.
+    let hino = |m: &str, y: i32| catalog::find_generation("Hino", m, y).unwrap();
+    assert_eq!(
+        catalog::support_for(hino("500", 1970), 0, 0),
+        ObdSupport::None
+    );
+    for (g, year) in [(hino("500", 1970), 1970), (hino("600", 2010), 2010)] {
+        assert!(!caruspex_vehicles::truck::speaks_j1939(g, year));
+        assert!(!catalog::diagnosis_text(g, year).contains("J1939:"));
+    }
+    assert!(caruspex_vehicles::truck::speaks_j1939(
+        hino("600", 2015),
+        2015
+    ));
+    let documented = |c| matches!(c, Connector::J1939 | Connector::Obd2);
+    for g in trucks
+        .iter()
+        .filter(|g| documented(catalog::connector_for(g, 0)))
+    {
         assert!(caruspex_vehicles::truck::speaks_j1939(g, 0));
         assert!(g.protocol_order.is_empty());
         assert!(catalog::diagnosis_text(g, 0).contains("J1939"));
@@ -1230,4 +1355,122 @@ fn the_vin_of_a_4runner_of_2003_or_2004_is_known() {
     ] {
         assert!(!catalog::vin_never_over_can(other), "{other}");
     }
+}
+
+/// Cars sold outside Europe and North America (data/vehicles/world_*.csv):
+/// found by name, but never before the car of the same name sold here.
+#[test]
+fn cars_sold_elsewhere_are_found_after_those_sold_here() {
+    let _guard = lock();
+    let first = |q: &str| {
+        let g = catalog::search(q, 5)[0];
+        format!("{} {} {}", g.brand, g.model, g.generation)
+    };
+    for (query, want) in [
+        ("toyota alphard 2010", "Toyota Alphard AH20"),
+        ("toyota avanza 2015", "Toyota Avanza F650"),
+        ("toyota aqua 2015", "Toyota Aqua NHP10"),
+        ("toyota hiace 2015", "Toyota Hiace H200"),
+        ("daihatsu tanto 2015", "Daihatsu Tanto LA600"),
+        ("hilux surf 2005", "Toyota 4Runner N210"),
+        ("toyota crown 2005", "Toyota Crown S180"),
+        // The Yaris Cross of Asia is another car and began later.
+        ("toyota yaris cross 2024", "Toyota Yaris Cross XP210"),
+        ("toyota yaris cross", "Toyota Yaris Cross XP210"),
+        ("toyota yaris 2015", "Toyota Yaris XP130"),
+    ] {
+        assert_eq!(first(query), want, "{query}");
+    }
+    for (query, want) in [
+        ("volkswagen gol 2010", "Volkswagen Gol G5 to G8"),
+        ("tvr griffith", "TVR Griffith"),
+    ] {
+        assert!(first(query).starts_with(want), "{query}: {}", first(query));
+    }
+    // One of the same name that is another car stands under its country.
+    let taunus = catalog::find_generation("Ford", "Taunus (Turkey)", 1990).unwrap();
+    assert!(taunus.sold_elsewhere);
+    // Older than the rest of the catalog, but sold here.
+    let old = catalog::find_generation("Volkswagen", "Schwimmwagen", 1943).unwrap();
+    assert!(!old.sold_elsewhere);
+    assert_eq!(catalog::support_for(old, 1943, 0), ObdSupport::None);
+    let yaris = catalog::find_generation("Toyota", "Yaris Cross", 2025).unwrap();
+    assert_eq!(yaris.generation, "XP210");
+    // Nothing else fits: then the one sold elsewhere.
+    let hilux = catalog::find_generation("Toyota", "Hilux", 1970).unwrap();
+    assert_eq!(hilux.generation, "N10");
+    assert!(hilux.sold_elsewhere);
+}
+
+/// What nobody documents is not promised: a Crown of 2005 has a socket, but
+/// Japan only asked for the standard readout from October 2008.
+#[test]
+fn an_assumed_socket_promises_no_full_diagnosis() {
+    let _guard = lock();
+    let crown = catalog::find_generation("Toyota", "Crown", 2004).unwrap();
+    assert!(catalog::socket_assumed(crown, 2004));
+    assert_eq!(catalog::support_for(crown, 2004, 0), ObdSupport::Partial);
+    let text = catalog::diagnosis_text(crown, 2004);
+    assert!(text.contains("nicht belegt"), "{text}");
+    assert!(!text.contains("EU: Benziner"), "{text}");
+    // Assumed only until a rule came: the years after it are certain.
+    let mut later = crown.clone();
+    later.assumed_until = 2006;
+    assert_eq!(catalog::support_for(&later, 2005, 0), ObdSupport::Partial);
+    assert_eq!(catalog::support_for(&later, 2006, 0), ObdSupport::Full);
+    // Before 1987 there is nothing to read at all.
+    let hijet = catalog::find_generation("Daihatsu", "Hijet", 1975).unwrap();
+    assert_eq!(catalog::support_for(hijet, 1975, 0), ObdSupport::None);
+    // A documented one stays a full one.
+    let yaris = catalog::find_generation("Toyota", "Yaris", 2015).unwrap();
+    assert_eq!(catalog::support_for(yaris, 2015, 0), ObdSupport::Full);
+}
+
+#[test]
+fn cars_of_another_maker_do_not_get_the_codes_of_the_badge() {
+    for (brand, model, year, other) in [
+        // The own Justy, Rex, Stella, Pleo and Sambar before, the others after.
+        ("Subaru", "Justy", 1984, false),
+        ("Subaru", "Justy", 2003, true),
+        ("Subaru", "Justy (Japan)", 2016, true),
+        ("Subaru", "Rex", 1986, false),
+        ("Subaru", "Rex", 2022, true),
+        ("Subaru", "Stella", 2006, false),
+        ("Subaru", "Stella", 2011, true),
+        ("Subaru", "Pleo", 1998, false),
+        ("Subaru", "Pleo Plus", 2012, true),
+        ("Subaru", "Sambar", 1999, false),
+        ("Subaru", "Sambar Van", 2022, true),
+        ("Subaru", "Leone", 1984, false),
+        ("Subaru", "Leone Van", 1994, true),
+        ("Subaru", "Impreza", 2011, false),
+        ("Mazda", "Carol", 1962, false),
+        ("Mazda", "Carol", 2009, true),
+        ("Mazda", "Flair Wagon", 2017, true),
+        ("Mazda", "Familia", 1973, false),
+        ("Mazda", "Familia Van", 2018, true),
+        ("Mazda", "Titan", 2000, false),
+        ("Mazda", "Titan", 2007, true),
+        ("Suzuki", "Carol", 2009, false),
+        ("MG", "Comet EV", 2023, true),
+        ("MG", "ZS", 2019, false),
+        ("Dodge", "Attitude (Mexico)", 2015, true),
+        ("Dodge", "Journey", 2008, false),
+        ("Dodge", "Journey (Mexico)", 2022, true),
+        ("Dodge", "Neon", 2000, false),
+        ("Dodge", "Neon (Mexico)", 2017, true),
+        ("Chrysler", "Ypsilon", 2011, true),
+        ("Chrysler", "Delta", 2011, true),
+        ("Lancia", "Delta", 2008, false),
+        ("Ram", "700", 2020, true),
+        ("Ram", "1500", 2019, false),
+        ("Plymouth", "Neon", 1994, false),
+    ] {
+        let found = catalog::built_by_another(brand, model, year);
+        assert_eq!(found, other, "{brand} {model} {year}");
+    }
+    let brand_of =
+        |model, year| catalog::code_brand(catalog::find_generation("Subaru", model, year).unwrap());
+    assert_eq!(brand_of("Trezia", 2012), "");
+    assert_eq!(brand_of("Justy", 1990), "Subaru");
 }

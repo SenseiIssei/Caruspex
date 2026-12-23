@@ -14,6 +14,7 @@ import { useProMode } from "../state/session";
 import { openSetup } from "../state/setup";
 import { AdapterOptions } from "./connect/AdapterOptions";
 import { FindAdapters } from "./connect/FindAdapters";
+import { NoSocketNote } from "./connect/NoSocketNote";
 import { ConnectChecklist, adapterAnswered } from "./connect/parts";
 import type { ConnectLatest } from "./connect/shared";
 import { StepsCard } from "./connect/StepsCard";
@@ -40,7 +41,7 @@ export default function ConnectPage() {
   const bt = useBluetooth(mode);
   const { ble } = bt;
   const vehicle = useVehicleChoice(adapter.setTruck);
-  const { generation, year } = vehicle;
+  const { generation, year, noSocket } = vehicle;
   const { connected, connecting, cancelling, lost, stateTone, details, error, help, startConnect, cancelConnect } = useConnection(latest);
   latest.current = { mode, port, address, replayPath, replayRealTime, ble, enetHost, canDevices, canIndex, canRate, canFd, truck, truckRate, generation, year, connected, connecting };
 
@@ -68,6 +69,10 @@ export default function ConnectPage() {
     if (phone && error !== null) errorBox.current?.scrollIntoView({ block: "start" });
   }, [phone, error]);
 
+  // No diagnostic socket known for this car: the note above the button says
+  // so, and the button stays for whoever chose the wrong car or found one.
+  const anyway = !connected && mode !== "demo" && mode !== "replay" ? noSocket : null;
+
   const action = (
     <>
       {connecting ? (
@@ -76,12 +81,12 @@ export default function ConnectPage() {
         </Button>
       ) : (
         <Button
-          variant={connected ? "danger" : "primary"}
+          variant={connected ? "danger" : anyway ? "default" : "primary"}
           icon={connected ? "unplug" : "plug"}
-          className={cx("connect-button", !connected && "pulse")}
+          className={cx("connect-button", !connected && !anyway && "pulse")}
           onClick={() => startConnect()}
         >
-          {connected ? tr("Trennen") : mode === "bmw" ? tbmw("Zur BMW-Seite") : tr("Verbinden")}
+          {connected ? tr("Trennen") : mode === "bmw" ? tbmw("Zur BMW-Seite") : anyway ? tr("Trotzdem verbinden") : tr("Verbinden")}
         </Button>
       )}
 
@@ -110,7 +115,7 @@ export default function ConnectPage() {
       {pro ? <TermStrip ids={["obd", "elm327", "kkl", "can", "vin"]} /> : null}
 
       <div className="connect-columns">
-        <StepsCard socketHint={vehicle.socketHint} truck={truck} motoSteps={vehicle.motoSteps} pro={pro} kkl={vehicle.kkl}>
+        <StepsCard socketHint={vehicle.socketHint} noSocket={noSocket} truck={truck} motoSteps={vehicle.motoSteps} pro={pro} kkl={vehicle.kkl}>
           {phone ? null : <FindAdapters adapter={adapter} bt={bt} startConnect={startConnect} disabled={connecting || connected} />}
         </StepsCard>
 
@@ -124,6 +129,7 @@ export default function ConnectPage() {
           {phone ? null : (
             <>
               <hr className="divider" />
+              {anyway && !connecting ? <NoSocketNote gap={anyway} phone={phone} /> : null}
               {action}
             </>
           )}
@@ -153,6 +159,7 @@ export default function ConnectPage() {
           ) : null}
           {error !== null && help ? <ConnectChecklist help={help} /> : null}
           {error !== null ? <ReportButton kind={lost ? "lost" : "connect"} error={error} failed /> : null}
+          {phone && anyway && !connecting ? <NoSocketNote gap={anyway} phone={phone} /> : null}
         </Card>
       </div>
       {phone ? <div className="connect-bar">{action}</div> : null}
