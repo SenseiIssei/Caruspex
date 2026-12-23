@@ -1,3 +1,3 @@
 "NSBluetoothAlwaysUsageDescription" = "Caruspex は車の診断コネクターに挿した Bluetooth LE アダプターと通信します。接続するのは選んだアダプターだけです。";
-"NSLocalNetworkUsageDescription" = "Caruspex は車の診断コネクターに挿した Wi-Fi アダプターと通信します。インターネットには何も送信しません。";
+"NSLocalNetworkUsageDescription" = "Caruspex は車の診断コネクターに挿した Wi-Fi アダプターと通信します。";
 "NSPhotoLibraryUsageDescription" = "Caruspex が受け取るのは、ご自身で選んだ画像だけです。写真を勝手に調べることはありません。";

@@ -23,3 +23,5 @@
 .trip-tiles .stat-tile-caption { overflow-wrap: anywhere; }
 @media (max-width: 1000px) { .trip-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .trip-lifetime-note { margin-top: 12px; }
+
+@media (max-width: 640px) { .trip-tiles { gap: 10px; } }

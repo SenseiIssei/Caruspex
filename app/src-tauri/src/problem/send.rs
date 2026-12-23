@@ -1,0 +1,252 @@
+// One report over HTTPS to the receiver, one connection per report, closed
+// right after. The address is part of the program; there is no key, no
+// cookie and no redirect to anywhere else. What the receiver answers is
+// foreign input: a few bytes are read and only a short number is taken.
+use serde_json::Value;
+
+/// Where reports go. Empty: there is no receiver yet, and the interface
+/// does not offer to send anything.
+const RECEIVER: &str = "";
+
+/// For tests only: a receiver on this very computer.
+const TEST_URL_ENV: &str = "CARUSPEX_REPORT_URL";
+
+/// The most that is read of an answer.
+const ANSWER_BYTES: u64 = 4 * 1024;
+
+/// What became of a report.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Outcome {
+    /// Taken, with the number the receiver gave it.
+    Taken(String),
+    /// The receiver does not want this one; it would not want it later.
+    Refused,
+    /// There is no receiver any more.
+    Gone,
+    /// No internet, or the receiver is busy: try again another time.
+    Later,
+}
+
+/// The address of the receiver, None if there is none.
+pub fn receiver() -> Option<String> {
+    std::env::var(TEST_URL_ENV)
+        .ok()
+        .filter(|url| on_this_computer(url))
+        .or_else(|| (!RECEIVER.is_empty()).then(|| RECEIVER.to_string()))
+}
+
+fn on_this_computer(url: &str) -> bool {
+    url.strip_prefix("http://127.0.0.1:")
+        .and_then(|rest| rest.split('/').next())
+        .is_some_and(|port| port.parse::<u16>().is_ok())
+}
+
+/// The number in an answer like {"number":"K7M4-2QX9"}.
+fn number(answer: &str) -> Option<String> {
+    let answer: Value = serde_json::from_str(answer).ok()?;
+    let number = answer["number"].as_str()?;
+    let fine = (4..=16).contains(&number.len())
+        && number
+            .chars()
+            .all(|c| c.is_ascii_uppercase() || c.is_ascii_digit() || c == '-');
+    fine.then(|| number.to_string())
+}
+
+fn outcome(status: u16, answer: &str) -> Outcome {
+    match status {
+        // Without a number it was not the receiver that answered.
+        200 | 201 => number(answer).map_or(Outcome::Later, Outcome::Taken),
+        410 => Outcome::Gone,
+        400 | 413 | 415 | 422 => Outcome::Refused,
+        _ => Outcome::Later,
+    }
+}
+
+/// Sends one report. Blocks for up to 20 seconds.
+pub fn send(url: &str, body: &str) -> Outcome {
+    post(url, body).map_or(Outcome::Later, |(status, answer)| outcome(status, &answer))
+}
+
+/// The status and the start of the answer, None without a connection.
+#[cfg(not(target_os = "ios"))]
+fn post(url: &str, body: &str) -> Option<(u16, String)> {
+    use std::io::Read;
+    use std::time::Duration;
+
+    let response = ureq::post(url)
+        .header("Content-Type", "application/json")
+        .header("User-Agent", "Caruspex")
+        .header("Connection", "close")
+        .config()
+        .https_only(!on_this_computer(url))
+        .http_status_as_error(false)
+        .max_redirects(0)
+        .timeout_connect(Some(Duration::from_secs(10)))
+        .timeout_global(Some(Duration::from_secs(20)))
+        .build()
+        .send(body)
+        .ok()?;
+    let status = response.status().as_u16();
+    let mut answer = Vec::new();
+    response
+        .into_body()
+        .into_reader()
+        .take(ANSWER_BYTES)
+        .read_to_end(&mut answer)
+        .ok()?;
+    Some((status, String::from_utf8_lossy(&answer).into_owned()))
+}
+
+/// iOS sends with the system's own URLSession, so the app brings no
+/// encryption along (docs/ios.md).
+#[cfg(target_os = "ios")]
+fn post(url: &str, body: &str) -> Option<(u16, String)> {
+    super::url_session::post(url, body, ANSWER_BYTES as usize)
+}
+
+#[cfg(test)]
+mod tests {
+    use std::io::{Read, Write};
+    use std::net::TcpListener;
+    use std::sync::mpsc;
+
+    use super::*;
+
+    /// A receiver for one request: gives `answer`, returns what came.
+    fn once(answer: &'static str) -> (String, mpsc::Receiver<String>) {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}/r", listener.local_addr().unwrap());
+        let (tx, rx) = mpsc::channel();
+        std::thread::spawn(move || {
+            let (mut stream, _) = listener.accept().unwrap();
+            let mut got = Vec::new();
+            let mut buffer = [0u8; 4096];
+            loop {
+                let n = stream.read(&mut buffer).unwrap_or(0);
+                got.extend_from_slice(&buffer[..n]);
+                let text = String::from_utf8_lossy(&got).into_owned();
+                let whole = text.split_once("\r\n\r\n").is_some_and(|(head, body)| {
+                    let length = head
+                        .lines()
+                        .filter_map(|l| l.split_once(':'))
+                        .find(|(name, _)| name.eq_ignore_ascii_case("content-length"))
+                        .and_then(|(_, v)| v.trim().parse::<usize>().ok());
+                    body.len() >= length.unwrap_or(0)
+                });
+                if n == 0 || whole {
+                    break;
+                }
+            }
+            let _ = stream.write_all(answer.as_bytes());
+            let _ = tx.send(String::from_utf8_lossy(&got).into_owned());
+        });
+        (url, rx)
+    }
+
+    // With an address the app sends something for the first time. Then the
+    // privacy page and Apple's privacy file must say so (docs/problem-reports.md).
+    #[test]
+    fn an_address_needs_the_privacy_texts() {
+        if RECEIVER.is_empty() {
+            return;
+        }
+        assert!(RECEIVER.starts_with("https://"));
+        let read = |path: &str| {
+            std::fs::read_to_string(format!("{}/{path}", env!("CARGO_MANIFEST_DIR"))).unwrap()
+        };
+        let page = read("../../docs/site/content/en/privacy.md");
+        assert!(!page.contains("cannot send reports itself yet"));
+        let apple = read("gen/apple/caruspex-app_iOS/PrivacyInfo.xcprivacy");
+        assert!(apple.contains("NSPrivacyCollectedDataTypeOtherDiagnosticData"));
+    }
+
+    #[test]
+    fn sends_the_text_as_it_is() {
+        let (url, got) = once(
+            "HTTP/1.1 200 OK\r\nContent-Length: 22\r\nConnection: close\r\n\r\n{\"number\":\"K7M4-2QX9\"}",
+        );
+        let body = "{\n  \"format\": \"caruspex-report\",\n  \"error\": \"Zündung 点火\"\n}";
+        assert_eq!(send(&url, body), Outcome::Taken("K7M4-2QX9".into()));
+        let request = got.recv().unwrap();
+        let (head, sent) = request.split_once("\r\n\r\n").unwrap();
+        assert_eq!(sent, body);
+        // Nothing in the header tells one installation from another.
+        assert!(head.starts_with("POST /r HTTP/1.1\r\n"), "{head}");
+        for line in head.lines().skip(1) {
+            let name = line.split(':').next().unwrap().to_ascii_lowercase();
+            assert!(
+                [
+                    "host",
+                    "content-type",
+                    "content-length",
+                    "user-agent",
+                    "connection",
+                    "accept",
+                    "accept-encoding"
+                ]
+                .contains(&name.as_str()),
+                "{line}"
+            );
+        }
+        assert!(head.contains("Caruspex\r\n") && !head.contains("Caruspex/"));
+    }
+
+    #[test]
+    fn follows_no_redirect() {
+        let (elsewhere, got) = once("HTTP/1.1 200 OK\r\nContent-Length: 0\r\n\r\n");
+        let answer = format!(
+            "HTTP/1.1 307 Temporary Redirect\r\nLocation: {elsewhere}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+        );
+        let (url, _) = once(Box::leak(answer.into_boxed_str()));
+        assert_eq!(send(&url, "{}"), Outcome::Later);
+        assert!(got.try_recv().is_err());
+    }
+
+    #[test]
+    fn nobody_there() {
+        let port = {
+            let free = TcpListener::bind("127.0.0.1:0").unwrap();
+            free.local_addr().unwrap().port()
+        };
+        assert_eq!(
+            send(&format!("http://127.0.0.1:{port}/"), "{}"),
+            Outcome::Later
+        );
+    }
+
+    #[test]
+    fn answers() {
+        let number = |n: &str| outcome(200, &format!("{{\"number\":\"{n}\"}}"));
+        assert_eq!(number("AB12"), Outcome::Taken("AB12".into()));
+        for wrong in [
+            "",
+            "abc1",
+            "AB1",
+            "<b>AB12</b>",
+            "ABCDEFGHIJKLMNOPQ",
+            "AB 12",
+        ] {
+            assert_eq!(number(wrong), Outcome::Later, "{wrong}");
+        }
+        assert_eq!(outcome(200, "<html>Log in to this Wi-Fi"), Outcome::Later);
+        assert_eq!(outcome(410, ""), Outcome::Gone);
+        assert_eq!(outcome(413, ""), Outcome::Refused);
+        assert_eq!(outcome(429, ""), Outcome::Later);
+        assert_eq!(outcome(503, ""), Outcome::Later);
+        assert_eq!(outcome(302, ""), Outcome::Later);
+    }
+
+    #[test]
+    fn a_test_receiver_is_on_this_computer() {
+        assert!(on_this_computer("http://127.0.0.1:8099/report"));
+        for other in [
+            "http://127.0.0.1.example.com/",
+            "http://127.0.0.1:80@example.com/",
+            "http://192.168.0.10:8099/",
+            "https://example.com/",
+            "",
+        ] {
+            assert!(!on_this_computer(other), "{other}");
+        }
+    }
+}

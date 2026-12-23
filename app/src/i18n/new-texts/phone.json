@@ -1,0 +1,163 @@
+[
+ {
+  "context": "caruspex::ConnectPage",
+  "de": "Auf Verbinden drücken. Beim ersten Mal dauert es ein paar Sekunden, bis das Protokoll gefunden ist.",
+  "en": "Press Connect. The first time, it takes a few seconds to find the protocol.",
+  "tr": {
+   "es": "Pulsa Conectar. La primera vez tarda unos segundos en encontrar el protocolo.",
+   "fr": "Appuyez sur Connecter. La première fois, il faut quelques secondes pour trouver le protocole.",
+   "pt": "Toque em Conectar. Na primeira vez leva alguns segundos para achar o protocolo.",
+   "it": "Premi Collega. La prima volta ci vogliono alcuni secondi per trovare il protocollo.",
+   "nl": "Druk op Verbinden. De eerste keer duurt het een paar seconden om het protocol te vinden.",
+   "pl": "Naciśnij Połącz. Za pierwszym razem znalezienie protokołu zajmuje kilka sekund.",
+   "cs": "Stiskněte Připojit. Poprvé to trvá pár sekund, než se najde protokol.",
+   "ru": "Нажмите «Подключиться». В первый раз поиск протокола занимает несколько секунд.",
+   "uk": "Натисніть «Підключитися». Вперше пошук протоколу займає кілька секунд.",
+   "tr": "Bağlan düğmesine basın. İlk seferde protokolü bulmak birkaç saniye sürer.",
+   "ar": "اضغط على اتصال. في المرة الأولى يستغرق العثور على البروتوكول بضع ثوانٍ.",
+   "zh": "点击连接。第一次需要几秒钟来查找协议。",
+   "ja": "「接続」を押してください。初回はプロトコルを見つけるまで数秒かかります。",
+   "ko": "연결을 누르세요. 처음에는 프로토콜을 찾느라 몇 초 걸립니다.",
+   "hi": "\"जुड़ें\" दबाएँ। पहली बार प्रोटोकॉल ढूँढने में कुछ सेकंड लगते हैं।",
+   "id": "Tekan Sambungkan. Pertama kali butuh beberapa detik untuk menemukan protokolnya."
+  }
+ },
+ {
+  "context": "caruspex::FaultsPage",
+  "de": "Jeder Eintrag mit Dringlichkeit: was er bedeutet, ob das Auto noch fahren darf und wo man nachsehen kann.",
+  "en": "Every entry with its urgency: what it means, whether the car is still safe to drive and where to look.",
+  "tr": {
+   "es": "Cada entrada con su urgencia: qué significa, si el coche todavía es seguro para conducir y dónde mirar.",
+   "fr": "Chaque entrée avec son degré d'urgence : ce qu'elle signifie, si la voiture peut encore rouler sans danger et où chercher.",
+   "pt": "Cada entrada com sua urgência: o que significa, se o carro ainda é seguro para dirigir e onde procurar.",
+   "it": "Ogni voce con la sua urgenza: cosa significa, se l'auto si può ancora guidare in sicurezza e dove cercare.",
+   "nl": "Elke vermelding met zijn urgentie: wat het betekent, of de auto nog veilig te rijden is en waar je moet zoeken.",
+   "pl": "Każdy wpis z pilnością: co oznacza, czy samochód jest nadal bezpieczny do jazdy i gdzie szukać.",
+   "cs": "Každý záznam s udáním naléhavosti: co znamená, jestli s autem můžete ještě jet a kde se podívat.",
+   "ru": "Каждая запись с указанием срочности: что это значит, можно ли ещё безопасно ехать и где искать.",
+   "uk": "Кожен запис з указанням терміновості: що це означає, чи можна ще безпечно їхати і де шукати.",
+   "tr": "Her kayıt aciliyetiyle birlikte: ne anlama geldiği, aracın hâlâ güvenle sürülüp sürülemeyeceği ve nereye bakılacağı.",
+   "ar": "كل إدخال مع درجة استعجاله: ما يعنيه، وهل ما زالت القيادة آمنة، وأين تبحث.",
+   "zh": "每条记录及其紧急程度：它是什么意思、车辆是否还能安全行驶，以及该去哪里查。",
+   "ja": "各項目を緊急度つきで表示します。その意味、まだ安全に走れるか、どこを見ればよいかが出ます。",
+   "ko": "모든 항목을 긴급도와 함께 보여 줍니다. 의미, 계속 주행해도 안전한지, 어디를 봐야 하는지가 나옵니다.",
+   "hi": "हर एंट्री अपनी तात्कालिकता के साथ: इसका मतलब क्या है, गाड़ी अब भी चलाने लायक है या नहीं और कहाँ देखना है।",
+   "id": "Setiap entri dengan tingkat urgensinya: artinya, apakah mobil masih aman dikendarai, dan ke mana harus melihat."
+  }
+ },
+ {
+  "context": "caruspex::LivePage",
+  "de": "Alles, was das Steuergerät laufend misst, nach Bereichen sortiert. Messwerte ankreuzen, dann die Messung starten.",
+  "en": "Everything the control unit measures continuously, sorted by area. Tick the values, then start the measurement.",
+  "tr": {
+   "es": "Todo lo que la unidad de control mide de forma continua, ordenado por zonas. Marca los valores y luego inicia la medición.",
+   "fr": "Tout ce que le calculateur mesure en continu, trié par domaine. Cochez les valeurs, puis démarrez la mesure.",
+   "pt": "Tudo o que a central mede continuamente, organizado por área. Marque os valores e depois inicie a medição.",
+   "it": "Tutto ciò che la centralina misura in continuo, ordinato per zona. Spunta i valori, poi avvia la misura.",
+   "nl": "Alles wat de regeleenheid continu meet, gesorteerd op gebied. Vink de waarden aan en start dan de meting.",
+   "pl": "Wszystko, co sterownik mierzy na bieżąco, posortowane według obszaru. Zaznacz wartości, a potem uruchom pomiar.",
+   "cs": "Vše, co řídicí jednotka průběžně měří, seřazeno podle oblastí. Zaškrtněte hodnoty a pak spusťte měření.",
+   "ru": "Всё, что блок управления постоянно измеряет, по областям. Отметьте значения, затем запустите измерение.",
+   "uk": "Усе, що блок керування вимірює безперервно, відсортовано за областями. Позначте значення, потім запустіть вимірювання.",
+   "tr": "Kontrol ünitesinin sürekli ölçtüğü her şey, alana göre sıralı. Değerleri işaretleyin, sonra ölçümü başlatın.",
+   "ar": "كل ما تقيسه وحدة التحكم باستمرار، مرتباً بحسب المجال. ضع علامة على القيم، ثم ابدأ القياس.",
+   "zh": "控制单元持续测量的所有内容，按范围分类。勾选数值，然后开始测量。",
+   "ja": "コントロールユニットが継続的に測定しているすべての値を、分野別に並べています。値にチェックを入れてから、測定を開始してください。",
+   "ko": "제어 장치가 계속 측정하는 모든 값을 영역별로 정리했습니다. 값을 체크한 다음 측정을 시작하세요.",
+   "hi": "वह सब जो कंट्रोल यूनिट लगातार नापती है, क्षेत्र के हिसाब से छाँटा हुआ। मानों पर टिक करें, फिर माप शुरू करें।",
+   "id": "Semua yang diukur unit kontrol secara terus-menerus, diurutkan menurut area. Centang nilainya, lalu mulai pengukuran."
+  }
+ },
+ {
+  "context": "caruspex::LivePage",
+  "de": "Mindestens einen Messwert ankreuzen.",
+  "en": "Tick at least one value.",
+  "tr": {
+   "es": "Marca al menos un valor.",
+   "fr": "Cochez au moins une valeur.",
+   "pt": "Marque pelo menos um valor.",
+   "it": "Spunta almeno un valore.",
+   "nl": "Vink minstens één waarde aan.",
+   "pl": "Zaznacz co najmniej jedną wartość.",
+   "cs": "Zaškrtněte alespoň jednu hodnotu.",
+   "ru": "Отметьте хотя бы одно значение.",
+   "uk": "Позначте принаймні одне значення.",
+   "tr": "En az bir değeri işaretleyin.",
+   "ar": "ضع علامة على قيمة واحدة على الأقل.",
+   "zh": "请至少勾选一个数值。",
+   "ja": "値を少なくとも 1 つチェックしてください。",
+   "ko": "값을 하나 이상 체크하세요.",
+   "hi": "कम से कम एक मान पर टिक करें।",
+   "id": "Centang minimal satu nilai."
+  }
+ },
+ {
+  "context": "caruspex::PerformancePage",
+  "de": "Nur auf abgesperrter Strecke oder Rennstrecke messen, nie im Straßenverkehr. Das Gerät bedient der Beifahrer, nicht wer fährt.",
+  "en": "Only measure on a closed-off course or a race track, never on public roads. The passenger operates the device, not the driver.",
+  "tr": {
+   "es": "Mide solo en un circuito cerrado o en una pista, nunca en vías públicas. Quien maneja el dispositivo es el acompañante, no el conductor.",
+   "fr": "Ne mesurez que sur un terrain fermé ou un circuit, jamais sur la voie publique. Le passager utilise l'appareil, pas le conducteur.",
+   "pt": "Meça só num circuito fechado ou numa pista, nunca em vias públicas. O passageiro opera o aparelho, não o motorista.",
+   "it": "Misura solo su un percorso chiuso o in pista, mai su strade pubbliche. Il dispositivo lo usa il passeggero, non il conducente.",
+   "nl": "Meet alleen op een afgesloten terrein of circuit, nooit op de openbare weg. De bijrijder bedient het apparaat, niet de bestuurder.",
+   "pl": "Mierz tylko na zamkniętym terenie lub torze wyścigowym, nigdy na drogach publicznych. Urządzenie obsługuje pasażer, nie kierowca.",
+   "cs": "Měřte jen na uzavřeném úseku nebo závodním okruhu, nikdy v silničním provozu. Zařízení obsluhuje spolujezdec, ne ten, kdo řídí.",
+   "ru": "Измеряйте только на закрытой площадке или гоночной трассе, никогда на дорогах общего пользования. Устройством управляет пассажир, а не водитель.",
+   "uk": "Вимірюйте лише на закритій ділянці або на гоночному треку, ніколи на дорогах загального користування. Пристроєм керує пасажир, а не водій.",
+   "tr": "Yalnızca kapalı bir parkurda veya yarış pistinde ölçün, asla genel yollarda değil. Cihazı sürücü değil, yolcu kullanır.",
+   "ar": "قِس فقط على مضمار مغلق أو حلبة سباق، وليس على الطرق العامة أبداً. الراكب هو من يشغّل الجهاز، وليس السائق.",
+   "zh": "只能在封闭场地或赛道上测量，绝不要在公共道路上进行。由乘客操作设备，而不是驾驶员。",
+   "ja": "測定は、閉鎖されたコースかサーキットだけで行い、公道では絶対に行わないでください。端末は、運転者ではなく同乗者が操作してください。",
+   "ko": "통제된 코스나 서킷에서만 측정하고 일반 도로에서는 절대 하지 마세요. 기기는 운전자가 아니라 동승자가 조작합니다.",
+   "hi": "सिर्फ़ बंद किए गए रास्ते या रेस ट्रैक पर नापें, कभी सार्वजनिक सड़क पर नहीं। डिवाइस साथ बैठा सवारी चलाए, ड्राइवर नहीं।",
+   "id": "Ukur hanya di lintasan tertutup atau sirkuit balap, jangan pernah di jalan umum. Penumpang yang mengoperasikan perangkat, bukan pengemudi."
+  }
+ },
+ {
+  "context": "caruspex::Usability",
+  "de": "Nicht während der Fahrt bedienen. Das Gerät sicher befestigen, so dass es nichts verdeckt; den Blick auf der Straße lassen. Bedienen darf nur der Beifahrer oder wer steht.",
+  "en": "Do not operate while driving. Mount the device securely so it blocks nothing; keep your eyes on the road. Only the passenger, or someone standing still, may operate it.",
+  "tr": {
+   "es": "No lo manejes mientras conduces. Sujeta bien el dispositivo para que no tape nada; mantén la vista en la carretera. Solo puede manejarlo el acompañante o alguien que esté parado.",
+   "fr": "Ne pas utiliser en conduisant. Fixez solidement l'appareil pour qu'il ne masque rien ; gardez les yeux sur la route. Seul le passager, ou quelqu'un à l'arrêt, peut l'utiliser.",
+   "pt": "Não mexa enquanto dirige. Fixe bem o aparelho para que não tampe nada; mantenha os olhos na estrada. Só o passageiro, ou alguém parado, pode mexer nele.",
+   "it": "Non usarlo durante la guida. Fissa bene il dispositivo in modo che non copra nulla; tieni gli occhi sulla strada. Può usarlo solo il passeggero o chi è fermo.",
+   "nl": "Niet bedienen tijdens het rijden. Zet het apparaat stevig vast, zodat het niets afdekt; houd je ogen op de weg. Alleen de passagier mag het bedienen, of de bestuurder als de auto stilstaat.",
+   "pl": "Nie obsługuj podczas jazdy. Zamocuj urządzenie pewnie, tak aby niczego nie zasłaniało; patrz na drogę. Obsługiwać może tylko pasażer albo kierowca, gdy auto stoi.",
+   "cs": "Neovládej za jízdy. Zařízení pevně upevni, aby nic nezakrývalo; dívej se na silnici. Ovládat ho smí jen spolujezdec, nebo řidič, když auto stojí.",
+   "ru": "Не пользуйтесь во время движения. Надёжно закрепите устройство, чтобы оно ничего не закрывало; не отводите взгляд от дороги. Пользоваться может только пассажир или тот, кто уже остановился.",
+   "uk": "Не користуйтеся під час руху. Надійно закріпіть пристрій, щоб він нічого не закривав; не відводьте погляду від дороги. Користуватися може лише пасажир або той, хто вже зупинився.",
+   "tr": "Sürüş sırasında kullanma. Cihazı hiçbir şeyi kapatmayacak şekilde sağlam sabitle; gözünü yoldan ayırma. Sadece yolcu ya da araç dururken sürücü kullanabilir.",
+   "ar": "لا تستخدمه أثناء القيادة. ثبّت الجهاز جيدًا بحيث لا يحجب شيئًا؛ وأبقِ عينيك على الطريق. لا يستخدمه إلا الراكب أو من توقّف بسيارته.",
+   "zh": "行驶中请勿操作。请将设备牢固固定，不要遮挡任何东西；视线始终保持在路面上。只能由副驾驶操作，或在停车时操作。",
+   "ja": "運転中は操作しないでください。端末は何もさえぎらないようにしっかり固定し、視線は道路から離さないでください。操作してよいのは助手席の人か、停車中だけです。",
+   "ko": "주행 중에는 조작하지 마세요. 기기는 아무것도 가리지 않도록 단단히 고정하고, 시선은 도로에 두세요. 조작은 동승자가 하거나 정차했을 때만 하세요.",
+   "hi": "चलाते समय इस्तेमाल न करें। डिवाइस को मज़बूती से लगाएँ ताकि वह कुछ न ढके; नज़र सड़क पर रखें। इसे सिर्फ़ साथ बैठा यात्री या रुका हुआ व्यक्ति ही चलाए।",
+   "id": "Jangan dioperasikan saat mengemudi. Pasang perangkat dengan kokoh agar tidak menghalangi apa pun; tetap fokus ke jalan. Hanya penumpang, atau orang yang sedang berhenti, yang boleh mengoperasikannya."
+  }
+ },
+ {
+  "context": "caruspex::GaragePage",
+  "de": "Jedes Auto, das Caruspex einmal gesehen hat, erkannt an seiner Fahrgestellnummer. Mit allen Prüfungen und Kilometerständen. Bleibt auf diesem Gerät.",
+  "en": "Every car Caruspex has ever seen, recognised by its VIN. With all checks and mileage readings. Stays on this device.",
+  "tr": {
+   "es": "Todos los coches que Caruspex ha visto alguna vez, reconocidos por su VIN. Con todas las revisiones y lecturas del kilometraje. Se queda en este dispositivo.",
+   "fr": "Chaque voiture que Caruspex a déjà vue, reconnue grâce à son VIN. Avec tous les contrôles et relevés de kilométrage. Reste sur cet appareil.",
+   "pt": "Todos os carros que o Caruspex já viu, reconhecidos pelo VIN. Com todas as verificações e leituras de quilometragem. Fica neste aparelho.",
+   "it": "Ogni auto che Caruspex ha mai visto, riconosciuta dal VIN. Con tutti i controlli e le letture del chilometraggio. Resta su questo dispositivo.",
+   "nl": "Elke auto die Caruspex ooit heeft gezien, herkend aan zijn VIN. Met alle controles en kilometerstanden. Blijft op dit apparaat.",
+   "pl": "Każdy samochód, który Caruspex kiedykolwiek widział, rozpoznany po numerze VIN. Ze wszystkimi kontrolami i odczytami przebiegu. Zostaje na tym urządzeniu.",
+   "cs": "Každé auto, které Caruspex někdy viděl, poznané podle VIN. Se všemi kontrolami a stavy tachometru. Zůstává v tomto zařízení.",
+   "ru": "Каждый автомобиль, который когда-либо видел Caruspex, узнаётся по VIN. Со всеми проверками и показаниями пробега. Остаётся на этом устройстве.",
+   "uk": "Кожен автомобіль, який Caruspex коли-небудь бачив, розпізнаний за VIN. З усіма перевірками та показаннями пробігу. Залишається на цьому пристрої.",
+   "tr": "Caruspex'in gördüğü her araç, VIN'iyle tanınarak. Tüm kontroller ve kilometre okumalarıyla birlikte. Bu cihazda kalır.",
+   "ar": "كل سيارة رآها Caruspex يوماً، معروفة برقم VIN. مع كل الفحوصات وقراءات عدّاد المسافة. تبقى على هذا الجهاز.",
+   "zh": "Caruspex 见过的每一辆车，通过 VIN 识别。包含所有检查和里程读数。数据只保存在这台设备上。",
+   "ja": "Caruspex がこれまでに見たすべての車を、VIN で見分けて表示します。すべてのチェックと走行距離の記録つきです。データはこの端末にだけ保存されます。",
+   "ko": "Caruspex가 지금까지 본 모든 차를 VIN으로 인식해 보관합니다. 모든 점검과 주행 거리 기록이 들어 있으며 이 기기에만 저장됩니다.",
+   "hi": "हर गाड़ी जो Caruspex ने कभी देखी, VIN से पहचानी गई। सभी जाँचों और माइलेज रीडिंग के साथ। इसी डिवाइस पर रहती है।",
+   "id": "Setiap mobil yang pernah dilihat Caruspex, dikenali dari VIN-nya. Dengan semua pemeriksaan dan pembacaan jarak tempuh. Tetap berada di perangkat ini."
+  }
+ }
+]
