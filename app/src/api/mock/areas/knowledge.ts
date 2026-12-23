@@ -14,8 +14,8 @@ type BrandRecord = [string, string, string, string];
 //  lateConnector, connectorChange, bus, protocolOrder, location, note de,
 //  note en, vinModelCodes, aliases, usMarket]
 // The last four: SocketSpot of data/obd_sockets.csv, whether a cover hides it,
-// whether the socket is only assumed, whether the car was only sold elsewhere.
-type GenRecord = [string, string, string, number, number, number, number, number, number, number, number, string, number, string, string, string, string, boolean, number, boolean, boolean, boolean];
+// the year up to which the socket is only assumed (0 = never), whether the car was only sold elsewhere.
+type GenRecord = [string, string, string, number, number, number, number, number, number, number, number, string, number, string, string, string, string, boolean, number, boolean, number, boolean];
 // [wmi, manufacturer, brands, yearRule, codeRule, country override]
 type WmiRecord = [string, string, string, number, number, [string, string] | null];
 // [first, from, to, de, en]
@@ -373,7 +373,7 @@ function supportFor(g: GenRecord, year: number, powertrain = 0): number {
     // A motorcycle plug: standard OBD from Euro 5 (crates/caruspex-vehicles/src/moto.rs).
     case 6: return y >= 2021 || (y >= 2020 && g[3] >= 2020) ? Support.Full : Support.Partial;
   }
-  if (onlyElectric(pt) || g[20]) return Support.Partial;
+  if (onlyElectric(pt) || y < g[20]) return Support.Partial;
   if (g[17]) return y >= 1996 ? Support.Full : Support.Partial;
   // EU: petrol cars (and hybrids, gas cars) from 2001, diesels from 2004.
   const petrolLike = (pt & (PtPetrol | PtHybrid | PtPlugIn | PtGas)) !== 0;
@@ -444,7 +444,7 @@ function diagnosisText(data: CatalogData, g: GenRecord, year: number): string {
       if (onlyElectric(g[6])) {
         out = L("Reines Elektroauto: Abgaswerte gibt es nicht, daher antworten oft nur wenige OBD-Messwerte und kaum Fehlercodes.",
           "Pure electric car: there are no emissions to report, so often only a few OBD values and hardly any trouble codes answer.");
-      } else if (g[20]) {
+      } else if (y < g[20]) {
         out = L("Eine 16-polige OBD-Buchse ist wahrscheinlich, aber nicht belegt. Ein Versuch lohnt sich.",
           "A 16-pin OBD socket is likely, but not documented. It is worth a try.");
       } else {

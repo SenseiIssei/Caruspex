@@ -1154,11 +1154,16 @@ fn cars_sold_elsewhere_are_found_after_those_sold_here() {
 fn an_assumed_socket_promises_no_full_diagnosis() {
     let _guard = lock();
     let crown = catalog::find_generation("Toyota", "Crown", 2004).unwrap();
-    assert!(crown.connector_assumed);
+    assert!(catalog::socket_assumed(crown, 2004));
     assert_eq!(catalog::support_for(crown, 2004, 0), ObdSupport::Partial);
     let text = catalog::diagnosis_text(crown, 2004);
     assert!(text.contains("nicht belegt"), "{text}");
     assert!(!text.contains("EU: Benziner"), "{text}");
+    // Assumed only until a rule came: the years after it are certain.
+    let mut later = crown.clone();
+    later.assumed_until = 2006;
+    assert_eq!(catalog::support_for(&later, 2005, 0), ObdSupport::Partial);
+    assert_eq!(catalog::support_for(&later, 2006, 0), ObdSupport::Full);
     // Before 1987 there is nothing to read at all.
     let hijet = catalog::find_generation("Daihatsu", "Hijet", 1975).unwrap();
     assert_eq!(catalog::support_for(hijet, 1975, 0), ObdSupport::None);

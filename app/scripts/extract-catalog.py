@@ -51,7 +51,7 @@ def catalog():
     gen_re = re.compile(
         r"^\s*VehicleGeneration \{ brand: " + STR + r", model: " + STR + r", generation: " + STR
         + r", year_from: (\d+), year_to: (\d+), body: B::(\w+), powertrains: ([\w |]+), connector: C::(\w+), "
-        r"late_connector: C::(\w+), connector_change: (\d+), connector_assumed: (true|false), bus: K::(\w+), protocol_order: " + STR
+        r"late_connector: C::(\w+), connector_change: (\d+), assumed_until: (\d+), bus: K::(\w+), protocol_order: " + STR
         + r", location: L::(\w+), spot: S::(\w+), spot_cover: (true|false), note: Text::new\(" + STR + r", " + STR + r"\), vin_model_codes: " + STR
         + r", aliases: " + STR + r", us_market: (true|false), sold_elsewhere: (true|false) \},\s*$")
     brands, gens = [], []
@@ -64,7 +64,7 @@ def catalog():
                 pt |= POWERTRAIN[flag.strip()]
             # The exact spot with its cover, an assumed socket and cars sold
             # elsewhere go last, so the older indices stay.
-            assumed, elsewhere = g[10] == "true", g[21] == "true"
+            assumed, elsewhere = int(g[10]), g[21] == "true"
             g = g[:10] + g[11:21]
             spot, cover = SPOT.index(g[13]), g[14] == "true"
             g = g[:13] + g[15:]

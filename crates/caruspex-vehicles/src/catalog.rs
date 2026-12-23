@@ -266,9 +266,10 @@ pub struct VehicleGeneration {
     pub late_connector: Connector,
     /// 0 = the connector never changed.
     pub connector_change: i32,
-    /// The OBD-II socket is likely but not documented: no rule asked for the
-    /// standard readout where and when this car was sold.
-    pub connector_assumed: bool,
+    /// Before this year the OBD-II socket is likely but not documented: no rule
+    /// asked for the standard readout where and when this car was sold.
+    /// 0 = documented from the start, see [`socket_assumed`].
+    pub assumed_until: i32,
     pub bus: BusKind,
     /// ELM327 protocol numbers, empty = no OBD-II protocol.
     pub protocol_order: &'static str,
@@ -1069,6 +1070,13 @@ pub fn bmw_kline_possible(g: &VehicleGeneration, year: i32) -> bool {
         || (BMW_KLINE_UNTIL_2007.contains(&g.generation) && year <= 2007)
 }
 
+/// True when the car probably has the 16-pin socket in that year (0 = first
+/// year), but no source says so.
+pub fn socket_assumed(g: &VehicleGeneration, year: i32) -> bool {
+    let year = if year <= 0 { g.year_from } else { year };
+    connector_for(g, year) == Connector::Obd2 && year < g.assumed_until
+}
+
 /// What diagnosis is possible for this generation in a given year
 /// (0 = first year) and with which engine (0 = as listed).
 pub fn support_for(g: &VehicleGeneration, year: i32, powertrain: u32) -> ObdSupport {
@@ -1092,7 +1100,7 @@ pub fn support_for(g: &VehicleGeneration, year: i32, powertrain: u32) -> ObdSupp
         }
         Connector::Obd2 => {}
     }
-    if only_electric(pt) || g.connector_assumed {
+    if only_electric(pt) || socket_assumed(g, year) {
         return ObdSupport::Partial;
     }
     if g.us_market {
@@ -1223,7 +1231,7 @@ pub fn diagnosis_text(g: &VehicleGeneration, year: i32) -> String {
                     "Pure electric car: there are no emissions to report, so often only a few OBD \
                      values and hardly any trouble codes answer.",
                 )
-            } else if g.connector_assumed {
+            } else if socket_assumed(g, year) {
                 l(
                     "Eine 16-polige OBD-Buchse ist wahrscheinlich, aber nicht belegt. Ein Versuch lohnt sich.",
                     "A 16-pin OBD socket is likely, but not documented. It is worth a try.",

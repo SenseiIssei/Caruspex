@@ -24,7 +24,8 @@ apply. Fill them in by hand only where a model differs from the rule.
     connector    none obd2 vag2x2 bmw20 mb38 other moto j1939, optionally with a later
                  connector: "vag2x2>obd2@1996" means round plugs, from about
                  1996 the 16-pin socket. "obd2?" is a socket nobody documents:
-                 no rule asked for the standard readout where the car was sold
+                 no rule asked for the standard readout where the car was sold.
+                 It may stand on either side: "none>obd2?@2001", "obd2?>obd2@2017"
     location     dashleft (driver side under the dashboard, near the steering
                  column), column, footwell, fusebox, console, ashtray,
                  passenger, engine, rear, seat (motorcycles); empty if not known
@@ -185,16 +186,27 @@ def default_order(group: str, market: str, bus: str) -> str:
     return ORDER[bus]
 
 
-def parse_connector(text: str) -> tuple[str, str, int]:
-    if ">" not in text:
-        if text not in CONNECTOR:
-            raise DataError(f"unknown connector '{text}'")
-        return text, text, 0
-    early, rest = text.split(">", 1)
+# Later than any model year: no year of the generation has a documented socket.
+ASSUMED_ALWAYS = 9999
+
+
+def parse_connector(text: str) -> tuple[str, str, int, int]:
+    """Early and late connector, the year of the change (0 = none) and the year
+    up to which an OBD-II socket is only assumed (0 = never, ASSUMED_ALWAYS)."""
+    early, arrow, rest = text.partition(">")
     late, _, year = rest.partition("@")
-    if early not in CONNECTOR or late not in CONNECTOR or not year.isdigit():
+    if not arrow:
+        late, year = early, "0"
+    name_early, name_late = early.removesuffix("?"), late.removesuffix("?")
+    if name_early not in CONNECTOR or name_late not in CONNECTOR or not year.isdigit() or (arrow and year == "0"):
         raise DataError(f"bad connector '{text}', expected like vag2x2>obd2@1996")
-    return early, late, int(year)
+    for name in (early, late):
+        if name.endswith("?") and name != "obd2?":
+            raise DataError(f"'{name}': only obd2 can be assumed")
+    if (early, late) == ("obd2", "obd2?"):
+        raise DataError("a documented socket does not become an assumed one")
+    until = ASSUMED_ALWAYS if late == "obd2?" else int(year) if early == "obd2?" else 0
+    return name_early, name_late, int(year), until
 
 
 def check_text(text: str, where: str) -> None:
@@ -249,7 +261,7 @@ def write_rust(brands: dict, rows: list[dict]) -> None:
             f"generation: {rust(r['generation'])}, year_from: {r['from']}, year_to: {r['to']}, "
             f"body: B::{r['body']}, powertrains: {rust_power(r['power'])}, "
             f"connector: C::{r['early']}, late_connector: C::{r['late']}, connector_change: {r['switch']}, "
-            f"connector_assumed: {r['assumed']}, "
+            f"assumed_until: {r['assumed_until']}, "
             f"bus: K::{r['bus']}, protocol_order: {rust(r['order'])}, location: L::{r['location']}, "
             f"spot: S::{r['spot']}, spot_cover: {r['cover']}, "
             f"note: Text::new({rust(r['note_de'])}, {rust(r['note_en'])}), "
@@ -351,8 +363,7 @@ def build_row(r: dict, brands: dict, market_override: str, where: str) -> dict:
 
     connector = r["connector"] or default_connector(group, market, y0, y1eff)
     # "obd2?": the car probably has the socket, but no source says so.
-    assumed = connector == "obd2?"
-    early, late, switch = parse_connector(connector.removesuffix("?") if assumed else connector)
+    early, late, switch, assumed_until = parse_connector(connector)
     if switch and not (y0 < switch <= y1eff):
         raise DataError(f"connector change {switch} outside {y0}-{y1eff}")
 
@@ -402,7 +413,7 @@ def build_row(r: dict, brands: dict, market_override: str, where: str) -> dict:
         "brand": brand, "model": r["model"], "generation": r["generation"],
         "from": y0, "to": y1, "body": BODY[r["body"]],
         "power": " | ".join(POWER[c] for c in "PDHXEG" if c in power),
-        "assumed": "true" if assumed else "false",
+        "assumed_until": assumed_until,
         "early": CONNECTOR[early], "late": CONNECTOR[late], "switch": switch,
         "bus": BUS[bus], "order": order, "location": LOCATION[location],
         "note_de": r["note_de"], "note_en": r["note_en"],
