@@ -7,7 +7,7 @@ import { useEffect, useRef } from "react";
 import { call, on } from "../api";
 import { createStore, useStore } from "../lib/store";
 
-export type LiveUser = "live" | "gauges" | "drive" | "ev" | "trip" | "performance" | "xray" | "j1939";
+export type LiveUser = "live" | "gauges" | "board" | "drive" | "ev" | "trip" | "performance" | "xray" | "j1939";
 
 interface Want {
   pids: readonly number[];

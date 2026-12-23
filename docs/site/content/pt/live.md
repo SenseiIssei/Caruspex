@@ -12,6 +12,8 @@ A página **Valores ao vivo** (modo profissional) mostra o que os sensores estã
 - Gravação em CSV.
 - Valor mínimo, médio e máximo de cada leitura, e **os seus próprios limites de aviso**: quando um valor fica acima ou abaixo do seu limite, aparece uma mensagem em todas as páginas, com um som se quiser.
 - **Novos códigos de falha na hora**: enquanto os valores são lidos, o Caruspex pergunta por falhas pendentes a cada 30 segundos. Se surgir um código novo, aparece uma mensagem com som em todas as páginas, muitas vezes antes de a luz do motor acender. Vem desativado; ativa-se em **Modo direção** ou nas configurações, em **Valores ao vivo**.
+- **Painéis**: os seus próprios painéis com os valores que lhe interessam, cada um como número, mostrador redondo, barra ou linha do último minuto. São guardados por carro. Só é lido o que está no ecrã.
+- **Vista para para-brisas** no modo de condução: uma imagem espelhada sobre preto que aparece direita no para-brisas quando o dispositivo está deitado no tablier.
 
 ## Valores do fabricante e valores próprios
 

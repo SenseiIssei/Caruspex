@@ -12,6 +12,8 @@ Stránka **Živé hodnoty** (profesionální režim) ukazuje, co snímače práv
 - Nahrávání do CSV.
 - Nejmenší, průměrná a největší hodnota každého měření a **vlastní meze varování**: když hodnota překročí tvou mez nahoru nebo dolů, objeví se na každé stránce hlášení, na přání s tónem.
 - **Nové chybové kódy hned**: dokud se hodnoty čtou, ptá se Caruspex každých 30 sekund na předběžné závady. Když přibude nový kód, objeví se na každé stránce hlášení s tónem, často ještě než se rozsvítí kontrolka motoru. Ve výchozím stavu je to vypnuté; zapnout se to dá v **Režim jízdy** nebo v nastavení v části **Měřené hodnoty**.
+- **Panely**: vlastní panely s hodnotami, které vás zajímají, každá jako číslo, kruhový ukazatel, sloupec nebo křivka za poslední minutu. Ukládají se pro každé auto. Čte se jen to, co je na obrazovce.
+- **Zobrazení na sklo** v režimu jízdy: zrcadlený obraz na černém pozadí, který se na čelním skle zobrazí správně, když zařízení leží naplocho na palubní desce.
 
 ## Hodnoty výrobce a vlastní hodnoty
 

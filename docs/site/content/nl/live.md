@@ -12,6 +12,8 @@ De pagina **Live-waarden** (expertmodus) toont wat de sensoren op dit moment met
 - Opnemen naar CSV.
 - Laagste, gemiddelde en hoogste waarde van elke meting, en **je eigen waarschuwingsgrenzen**: komt een waarde boven of onder je grens, dan verschijnt op elke pagina een melding, desgewenst met een toon.
 - **Nieuwe foutcodes meteen**: zolang er waarden lopen, vraagt Caruspex elke 30 seconden naar voorlopige fouten. Komt er een nieuwe code bij, dan verschijnt op elke pagina een melding met een toon, vaak al voordat het motorstoringslampje aangaat. Standaard staat dit uit; inschakelen kan in **Rijmodus** of in de instellingen onder **Live-waarden**.
+- **Borden**: je eigen borden met de waarden die je interesseren, elk als getal, ronde meter, balk of lijn van de laatste minuut. Ze worden per auto opgeslagen. Alleen wat op het scherm staat wordt uitgelezen.
+- **Voorruitweergave** in de rijmodus: een gespiegeld beeld op zwart dat in de voorruit goed staat als het apparaat plat op het dashboard ligt.
 
 ## Fabrieks- en eigen waarden
 
