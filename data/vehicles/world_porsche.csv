@@ -1,0 +1,15 @@
+# Mostly after Wikipedia, CC BY-SA 4.0: the source is in every row, see ATTRIBUTION.md in this folder.
+brand,model,generation,from,to,body,power,vin,connector,location,aliases,note_de,note_en,bus,protocols,source
+#@ sold=here
+Porsche,356,Vor-A,1948,1955,coupe,P,,none,,356 pre-A|356 1100|356 1300|356 1500|356 Speedster,,,,,"Wikipedia en: Porsche 356, rev 1387246287 (CC BY-SA 4.0)"
+Porsche,356,A,1955,1959,coupe,P,,none,,356A|356 A 1600|356 A Speedster,,,,,"Wikipedia en: Porsche 356, rev 1387246287 (CC BY-SA 4.0)"
+Porsche,356,B,1959,1963,coupe,P,,none,,356B|356 B Roadster|356 B Super 90,,,,,"Wikipedia en: Porsche 356, rev 1387246287 (CC BY-SA 4.0)"
+Porsche,356,C,1963,1965,coupe,P,,none,,356C|356 SC,,,,,"Wikipedia en: Porsche 356, rev 1387246287 (CC BY-SA 4.0) ; letzte Autos laut Artikel 1965/66"
+Porsche,550 Spyder,I,1953,1956,roadster,P,,none,,550,,,,,"Wikipedia en: Porsche 550, rev 1392666182 (CC BY-SA 4.0) ; laut de bis 1957"
+Porsche,904,I,1964,1965,coupe,P,,none,,904 GTS|904 Carrera GTS,,,,,"Wikipedia en: Porsche 904, rev 1391837298 (CC BY-SA 4.0) ; laut de ab 1963"
+Porsche,911,Urmodell,1964,1973,coupe,P,,none,,901|F-Modell|911 T|911 E|911 S|911 L|Carrera RS 2.7,,,,,"Wikipedia en: Porsche 911 (classic), rev 1390234275 (CC BY-SA 4.0) ; bis 1973: de Porsche 911 (1963), rev 265988389"
+Porsche,912,I,1965,1969,coupe,P,,none,,,,,,,"Wikipedia en: Porsche 912, rev 1391182789 (CC BY-SA 4.0)"
+Porsche,912,E,1975,1976,coupe,P,,none,,912E,,,,,"Wikipedia en: Porsche 912, rev 1391182789 (CC BY-SA 4.0) ; nur USA"
+Porsche,914,I,1969,1976,roadster,P,,none,,914/4|914/6|914-6|VW-Porsche 914,,,,,"Wikipedia en: Porsche 914, rev 1392554082 (CC BY-SA 4.0) ; Dachteil herausnehmbar"
+Porsche,959,I,1986,1993,coupe,P,,other,,,,,,,"Wikipedia en: Porsche 959, rev 1385897822 (CC BY-SA 4.0) ; laut de Serie bis 1988, dazu acht Autos 1992"
+Porsche,911 GT1,Straßenversion,1996,1999,coupe,P,,other,,911 GT1 Strassenversion,Kleinserie: In der EU galt lange keine volle OBD-Pflicht. Eine genormte Buchse ist nicht belegt.,Small series: for a long time the EU had no full OBD duty for it. A standard socket is not documented.,,,"Wikipedia en: Porsche 911 GT1, rev 1392456071 (CC BY-SA 4.0) ; 25 Stück"

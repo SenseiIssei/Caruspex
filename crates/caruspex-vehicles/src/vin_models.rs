@@ -245,6 +245,11 @@ pub(crate) fn find(vin: &VinInfo) -> Found {
                 || (years_off(g, hit.year) <= 2 && !built.contains(&g.model))
         });
     }
+    // The maker the code belongs to first of all comes first.
+    hit.models.sort_by_key(|g| {
+        let at = vin.brand_candidates.iter().position(|b| b == g.brand);
+        at.unwrap_or(usize::MAX)
+    });
     Found {
         models: hit.models,
         single: hit.single,

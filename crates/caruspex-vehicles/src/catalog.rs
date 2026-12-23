@@ -495,23 +495,39 @@ impl AllKeys {
         }
     }
 
-    /// The words of every generation, in catalog order.
-    fn iter(&self) -> impl Iterator<Item = Keys<'_>> {
-        let mut rest: &str = &self.text;
-        self.lengths.iter().map(move |lengths| {
-            let mut next = |i: usize| {
-                let (group, after) = rest.split_at(usize::from(lengths[i]));
-                rest = after;
-                group
-            };
-            Keys {
-                brand: next(0),
-                model: next(1),
-                model_words: next(2),
-                generation: next(3),
-                alias: next(4),
-            }
-        })
+    /// The generations whose words hold this text somewhere, in catalog order,
+    /// all of them for an empty one. One run over the whole text: looking at
+    /// every generation on its own took ten times as long.
+    fn holding<'a>(&'a self, part: &'a str) -> impl Iterator<Item = (usize, Keys<'a>)> {
+        let mut end = 0;
+        let mut found = self.text.find(part);
+        self.lengths
+            .iter()
+            .enumerate()
+            .filter_map(move |(index, lengths)| {
+                let start = end;
+                end += lengths.iter().map(|&l| usize::from(l)).sum::<usize>();
+                if found? < start {
+                    found = self.text[start..].find(part).map(|at| start + at);
+                }
+                if found? >= end {
+                    return None;
+                }
+                let mut rest = &self.text[start..end];
+                let mut next = |i: usize| {
+                    let (group, after) = rest.split_at(usize::from(lengths[i]));
+                    rest = after;
+                    group
+                };
+                let keys = Keys {
+                    brand: next(0),
+                    model: next(1),
+                    model_words: next(2),
+                    generation: next(3),
+                    alias: next(4),
+                };
+                Some((index, keys))
+            })
     }
 }
 
@@ -590,11 +606,13 @@ fn score_word(k: &Keys, w: &str) -> i32 {
     if has_word(k.model, w) {
         return 5;
     }
+    // Above the other names: a Chevrolet built as an Opel elsewhere is also
+    // called "Opel Zafira", but the Opel is meant.
+    if has_word(k.brand, w) {
+        return 5;
+    }
     if has_word(k.alias, w) {
         return 4;
-    }
-    if has_word(k.brand, w) {
-        return 3;
     }
     if prefix_of(k.model, w) || prefix_of(k.brand, w) || prefix_of(k.alias, w) {
         return 2;
@@ -751,7 +769,45 @@ pub fn search(query: &str, limit: usize) -> Vec<&'static VehicleGeneration> {
     }
 
     let t = GENERATIONS;
-    let keys = all_keys();
+    struct Token<'a> {
+        word: &'a str,
+        /// "golf4" -> "golf", "4"; one part when there is nothing to split.
+        parts: Vec<String>,
+        /// A number that can be a year of construction, otherwise 0.
+        year: i32,
+    }
+    let tokens: Vec<Token> = tokens
+        .iter()
+        .map(|w| Token {
+            word: w,
+            parts: split_letters_digits(w),
+            year: if w.len() == 4 && is_digits(w) {
+                w.parse()
+                    .ok()
+                    .filter(|y| (1950..=2049).contains(y))
+                    .unwrap_or(0)
+            } else {
+                0
+            },
+        })
+        .collect();
+    // Every hit holds all the parts, except years. The longest one is the
+    // rarest and leaves the fewest generations to look at.
+    let rarest = tokens
+        .iter()
+        .filter(|w| w.year == 0)
+        .flat_map(|w| &w.parts)
+        .max_by_key(|p| p.len())
+        .map_or("", String::as_str);
+
+    // Several words that are one name: "3 Series" is the BMW, not a car named
+    // Series of the third generation.
+    let name_words: Vec<&str> = tokens
+        .iter()
+        .filter(|w| w.year == 0)
+        .map(|w| w.word)
+        .collect();
+    let whole = (name_words.len() > 1).then(|| name_words.concat());
 
     let mut year_query = false;
     let mut query_year = 0;
@@ -760,45 +816,47 @@ pub fn search(query: &str, limit: usize) -> Vec<&'static VehicleGeneration> {
         score: i32,
     }
     let mut hits: Vec<Hit> = Vec::new();
+    let mut matched: Vec<&str> = Vec::new();
 
-    for (i, k) in keys.iter().enumerate() {
+    for (i, k) in all_keys().holding(rarest) {
         let mut score = 0;
         let mut ok = true;
-        let mut matched: Vec<String> = Vec::new();
+        matched.clear();
         for w in &tokens {
-            let s = score_word(&k, w);
+            let s = score_word(&k, w.word);
             if s > 0 {
                 score += s;
-                matched.push(w.clone());
+                // "1J" is the code of the Golf IV: the word as a whole beats
+                // its parts "1" and "J" in the name of another car.
+                if s > 2 && w.parts.len() > 1 {
+                    score += 6 * w.parts.len() as i32;
+                }
+                matched.push(w.word);
                 continue;
             }
             // A year: filters the generations instead of matching text.
-            if w.len() == 4 && is_digits(w) {
-                let year: i32 = w.parse().unwrap_or(0);
-                if (1950..=2049).contains(&year) {
-                    year_query = true;
-                    query_year = year;
-                    if covers(&t[i], year) {
-                        score += 2;
-                        continue;
-                    }
-                    ok = false;
-                    break;
+            if w.year != 0 {
+                year_query = true;
+                query_year = w.year;
+                if covers(&t[i], w.year) {
+                    score += 2;
+                    continue;
                 }
+                ok = false;
+                break;
             }
             // "golf4" or "e46i": try the parts on their own.
-            let parts = split_letters_digits(w);
-            if parts.len() > 1 {
+            if w.parts.len() > 1 {
                 let mut part_score = 0;
                 let mut all_parts = true;
-                for p in &parts {
+                for p in &w.parts {
                     let ps = score_word(&k, p);
                     if ps == 0 {
                         all_parts = false;
                         break;
                     }
                     part_score += ps;
-                    matched.push(p.clone());
+                    matched.push(p);
                 }
                 if all_parts {
                     score += part_score;
@@ -813,10 +871,8 @@ pub fn search(query: &str, limit: usize) -> Vec<&'static VehicleGeneration> {
         }
         // Bonus when the query names the whole model, so "golf 4" prefers
         // the Golf over the Golf Cabriolet.
-        let covered = !k.model_words.is_empty()
-            && k.model_words
-                .split(' ')
-                .all(|mw| matched.iter().any(|m| m == mw));
+        let covered =
+            !k.model_words.is_empty() && k.model_words.split(' ').all(|mw| matched.contains(&mw));
         if covered {
             score += 3;
         }
@@ -826,12 +882,28 @@ pub fn search(query: &str, limit: usize) -> Vec<&'static VehicleGeneration> {
         {
             score += 4;
         }
+        if !covered
+            && whole
+                .as_deref()
+                .is_some_and(|n| has_word(k.alias, n) || has_word(k.model, n))
+        {
+            score += 8;
+        }
+        // The name of a car that was never sold here is less likely than
+        // another name of one that was: "Samurai" is the Suzuki.
+        if t[i].sold_elsewhere {
+            score -= 4;
+        }
         hits.push(Hit { index: i, score });
     }
 
     hits.sort_by(|a, b| {
         if a.score != b.score {
             return b.score.cmp(&a.score);
+        }
+        let (ea, eb) = (t[a.index].sold_elsewhere, t[b.index].sold_elsewhere);
+        if ea != eb {
+            return ea.cmp(&eb);
         }
         if year_query {
             // Among equal hits the generation that had just started that year
@@ -840,10 +912,6 @@ pub fn search(query: &str, limit: usize) -> Vec<&'static VehicleGeneration> {
             let cb = covers(&t[b.index], query_year);
             if ca != cb {
                 return cb.cmp(&ca);
-            }
-            let (ea, eb) = (t[a.index].sold_elsewhere, t[b.index].sold_elsewhere);
-            if ea != eb {
-                return ea.cmp(&eb);
             }
             return t[b.index].year_from.cmp(&t[a.index].year_from);
         }

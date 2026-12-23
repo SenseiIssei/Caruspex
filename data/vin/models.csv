@@ -531,6 +531,94 @@ Y6D;4;G2E;Jeep;Grand Cherokee;WK;2005;2010;1
 1P4;4;[6G]P4;Plymouth;Voyager;III;1996;2000;
 2P4;4;[AF]P2 GT4;Plymouth;Voyager;III;1996;2000;
 1D7;4;HU1;Ram;1500;IV;2009;0;1
+1C3;4;HD5;Chrysler;Concorde;I;1993;1997;
+2C3;4;[EH]L5;Chrysler;Concorde;I;1993;1997;
+2C3;4;HD5;Chrysler;Concorde;I;1996;1997;
+2C3;4;HD5;Chrysler;Concorde;I;1996;1996;
+JJ3;4;CC5;Chrysler;Conquest;I;1987;1989;
+1C3;4;BF6 TM6;Chrysler;Fifth Avenue;II;1982;1989;
+1C3;4;XV5 XY5;Chrysler;Imperial;VII;1990;1993;
+1C3;4;BC5;Chrysler;LeBaron;II;1983;1986;
+1C3;4;BH4;Chrysler;LeBaron;II;1985;1986;
+1C3;4;BH5;Chrysler;LeBaron;II;1986;1986;
+1C3;4;BT5;Chrysler;New Yorker;XII;1983;1988;
+1C3;4;BC[46] BU[46] [XY]Y6 XC6 XV6;Chrysler;New Yorker;XIII;1988;1993;
+2C3;4;[8EFH]D4 DP4 HC4;Chrysler;New Yorker;XIV;1994;1996;
+1C3;4;BA[47] XA[BN];Chrysler;Saratoga (Europe);VI;1989;1995;
+ZC2;4;FP1 FS1;Chrysler;TC by Maserati;I;1989;1991;
+1C3;4;[EH]EB;Chrysler;Vision;I;1993;1997;
+1C4;4;FK453;Chrysler;Voyager;I;1988;1990;1
+1C4;4;[6G]Y5 FK5;Chrysler;Voyager;I;1988;1990;
+1B3;4;BV5;Dodge;600;I;1983;1988;
+1B3;4;BD[24] BK4;Dodge;Aries;K;1981;1989;
+3B3;4;BD3;Dodge;Aries;K;1981;1989;
+1B4;4;FK[45] GK[45];Dodge;Caravan;I;1984;1990;
+1B6;4;GK1;Dodge;Caravan;I;1984;1990;
+1B7;4;GK1;Dodge;Caravan;I;1984;1990;
+2B4;4;FK[245] EK5;Dodge;Caravan;I;1984;1990;
+1B4;4;6H[45] GD[45] GH[245] GK[45] G84 H54 UH5;Dodge;Caravan;II;1991;1995;
+1B7;4;GH1;Dodge;Caravan;II;1991;1995;
+2B4;4;6H[45] GD[45] GH[245] GK[245] FH2 FK2;Dodge;Caravan;II;1991;1995;
+2B6;4;GH1;Dodge;Caravan;II;1991;1995;
+2B7;4;GH1;Dodge;Caravan;II;1991;1995;
+1B3;4;BZ6;Dodge;Charger;V;1982;1987;
+JB3;4;BA[234];Dodge;Colt;V;1985;1988;
+JB3;4;CU[12];Dodge;Colt;VI;1989;1992;
+JB4;4;EV3;Dodge;Colt;VI;1989;1992;
+JB3;4;CA[1234] DA3 EA2;Dodge;Colt;VII;1993;1995;
+1B7;4;FL[1269] GL[267] [6BES]L2 [FG]N1 GG2 GR1;Dodge;Dakota;I;1987;1996;
+3B7;4;HG1;Dodge;Dakota;I;1987;1996;
+1B3;4;XG[2467] XW[246] BA6 CA4;Dodge;Daytona;I;1984;1993;
+1B3;4;BC[45] XC[45] BU5;Dodge;Dynasty;I;1988;1993;
+1B3;4;BX[46];Dodge;Lancer;II;1985;1989;
+2B3;4;BX6;Dodge;Mirada;I;1980;1983;1
+2B3;4;CB[56];Dodge;Monaco;V;1990;1992;
+1B3;4;BL1 BZ1;Dodge;Omni;I;1978;1990;
+JB7;4;FJ4;Dodge;Raider;I;1987;1989;
+1B7;4;FD[01] HM[01] KM[23] [GH]D1 GE1 HW1 JW2 KD2 KE2;Dodge;Ram;I (D and W);1981;1993;
+2B4;4;HB2;Dodge;Ram;I (D and W);1981;1986;1
+3B7;4;KE2 KM2 ME3 MM3;Dodge;Ram;I (D and W);1981;1993;
+JB7;4;FL2;Dodge;Ram 50;II;1987;1993;
+1B4;4;GB5;Dodge;Ram Van;II;1979;1997;
+2B4;4;FB2 HB1;Dodge;Ram Van;II;1979;1997;
+2B6;4;HB21[4XZ];Dodge;Ram Van;II;1979;1997;
+2B6;4;KB3;Dodge;Ram Van;II;1979;1997;
+2B7;4;HB1 KB3;Dodge;Ram Van;II;1979;1997;
+2B7;4;HB21X;Dodge;Ram Van;II;1979;1997;
+2B7;4;GB1;Dodge;Ram Van;II;1984;1995;
+2B5;4;WB3;Dodge;Ram Van;II;1986;1996;
+2B4;4;HB2;Dodge;Ram Van;II;1989;1995;
+2B5;4;WB3;Dodge;Ram Van;II;1996;1997;
+1B4;4;GD1;Dodge;Ramcharger;II;1981;1993;1
+1B4;4;GW1;Dodge;Ramcharger;II;1981;1983;
+3B4;4;GD1 GM1;Dodge;Ramcharger;II;1981;1993;
+1B3;4;AP[26] XP[246] [BC]P4 BS4;Dodge;Shadow;I;1987;1994;
+3B3;4;XP[46];Dodge;Shadow;I;1987;1994;
+1B3;4;BA[457] XA[457] AA4;Dodge;Spirit;I;1989;1995;
+3B3;4;XA[456] AA4;Dodge;Spirit;I;1989;1995;
+JB3;4;AM[458] BM[45] XD[456] [AB]N7 XE7;Dodge;Stealth;I;1991;1996;
+1JC;4;BM8;Jeep;CJ-7;I;1976;1986;1
+1JC;4;CM87;Jeep;CJ-7;I;1976;1986;1
+1JF;4;FM8;Jeep;CJ-8;Scrambler;1984;1984;1
+1JE;4;CM1;Jeep;Cherokee;SJ;1974;1983;1
+1J7;4;FT[36] FJ2;Jeep;Comanche;MJ;1986;1992;
+1JT;4;MW6;Jeep;Comanche;MJ;1986;1992;
+1J4;4;GZ8;Jeep;Grand Wagoneer;ZJ;1993;1993;
+1J4;4;FN7;Jeep;Wagoneer;XJ;1984;1990;
+JP3;4;BE2;Plymouth;Champ;I;1979;1982;
+JP3;4;BA2;Plymouth;Colt;V;1985;1988;
+JP3;4;CU[12] CW[45] CV2;Plymouth;Colt;VI;1989;1992;
+JP3;4;CA[1234] CB5 CC5 EA3;Plymouth;Colt;VII;1993;1995;
+JP3;4;CB20C;Plymouth;Colt;VII;1993;1993;
+JP3;4;BC5;Plymouth;Conquest;I;1984;1986;
+4P3;4;CF[34] CS[34] CT4;Plymouth;Laser;I;1990;1994;
+1P3;4;AP[26] XP[246] [BC]S4 CP4;Plymouth;Sundance;I;1987;1994;
+3P3;4;CS4 XP6;Plymouth;Sundance;I;1987;1994;
+1P3;4;BP4;Plymouth;Sundance;I;1989;1989;
+1P4;4;FH[45] GH[45] SH5;Plymouth;Voyager;I;1984;1990;
+2P4;4;FH[245];Plymouth;Voyager;I;1984;1990;
+1P4;4;6H[45] GH[245] GK[45] GP[45] 3H5 6P5;Plymouth;Voyager;II;1991;1995;
+2P4;4;GH[245] GK[45] GP[45] [6F]H2;Plymouth;Voyager;II;1991;1995;
 # DAF
 XLR;6;85 75;DAF;CF;CF65/75/85;;;
 XLR;6;M4;DAF;CF;Euro 6;;;
@@ -785,7 +873,7 @@ WF0;4;FM;Ford;Kuga;III;;;
 WF0;5;XXWPMG;Ford;Kuga;;;;1
 3FT;5;W8A W8B W8E W8F W8G W8H W8J W8M W8S;Ford;Maverick;;;;
 3FT;5;W8C W8R;Ford;Maverick;I;;;
-WF0;5;XXGBBA XXGBBF XXGBBN;Ford;Mondeo;;1993;;
+WF0;5;XXGBBA XXGBBF XXGBBN;Ford;Mondeo;;1993;2003;
 WF0;5;XXGBB4 XXGBB5 XXGBBW;Ford;Mondeo;Mk3;;;
 WF0;5;XXGBBD XXGBBE XXGBBG;Ford;Mondeo;Mk4;;;
 WF0;5;XXWPCD XXWPCE XXWPCF;Ford;Mondeo;Mk5;;;
@@ -889,7 +977,7 @@ MNC;5;XXMAWA;Ford;Everest;;;;1
 3LN;5;L2G L2J L2L L5A L5C L5D L5E L5F L5M M26 M28;Lincoln;MKZ;;;;
 3LN;5;L5B L5H L5K;Lincoln;MKZ;II;;;
 3LN;5;L5L;Lincoln;MKZ;;;;1
-2LM;5;J6J J6K J6L J8J J8K J8L J9J;Lincoln;Nautilus;;;;
+2LM;5;J6J J6K J6L J8J J8K J8L J9J;Lincoln;Nautilus;;2019;;
 2LM;5;J6K J6L J8K J8L J9J;Lincoln;MKX;;;2018;
 5LM;5;J8J J8K J9J;Lincoln;Nautilus;;;;
 5LM;5;J2H J2J J2K J2L J2N J2T J3H J3J J3L J3T U27 U28;Lincoln;Navigator;;;;
@@ -2313,6 +2401,28 @@ JAA JAC;4;UBS;Isuzu;Trooper;UBS1;;1991;
 JAA JAC;4;UBS;Isuzu;Trooper;UBS2;1992;;
 JAA;4;WFR;Isuzu;Fargo;I;;;1
 JAB;4;JR1;Isuzu;Piazza;JR;;;1
+JAA;4;UES;Isuzu;MU;II;;;1
+JAC;4;CN;Isuzu;VehiCROSS;I;;;1
+JAA;4;NPR5[89];Isuzu;Elf;IV;;;1
+JAA;4;NPR6[56] NPR7[01] NKR66 NKR77 N1R70 NPS72;Isuzu;Elf;V;;;1
+JAA;4;NLR8[578] NMR85 NNR85;Isuzu;Elf;VI;;;
+JAA;4;NPR75 N1R75 NPS75;Isuzu;Elf;V;;;1
+JAA;4;NPR75 N1R75 NPS75;Isuzu;Elf;VI;;;1
+JAA;4;N;Isuzu;Elf;IV;;;1
+JAA;4;N;Isuzu;Elf;V;;;1
+JAA;4;N;Isuzu;Elf;VI;;;1
+JAL;4;F?R33 F?S33 FVR23 FVZ23 FXZ23 FVY23;Isuzu;Forward;IV;;;1
+JAL;4;F??34 F??90 FXZ77 FYH77;Isuzu;Forward;V;;;1
+JAL;4;F;Isuzu;Forward;III;;;1
+JAL;4;F;Isuzu;Forward;IV;;;1
+JAL;4;F;Isuzu;Forward;V;;;1
+JAL;4;F;Isuzu;Forward;VI;;;1
+JAL;4;[CE];Isuzu;810;I;;;1
+JAL;4;[CE];Isuzu;Giga;I;;;1
+JAL;4;[CE];Isuzu;Giga;II;;;1
+JAL;4;[CE];Isuzu;Giga;III;;;1
+4KL 54D JAL;4;[BC]4[BW] E5[BW];Isuzu;Elf;V;;2007;1
+4KL 54D JAL;4;[BC]4[BW] E5[BW];Isuzu;Elf;VI;2008;;1
 # Jaguar, Land Rover, Aston Martin
 SAD;4;F;Jaguar;E-Pace;X540;;;
 SAD;4;C;Jaguar;F-Pace;X761;;;
@@ -2607,7 +2717,6 @@ LSJ;4;Z14[EU]9;MG;MG3;I;;;1
 LSJ;4;WP4U9 WP439;MG;MG3;II;;;
 LSJ;4;WN506;MG;Cyberster;I;;;
 LSJ;4;WC4W9 WC439;MG;S9;I;;;1
-LSJ;4;WC4W9;MG;QS;I;;;1
 LSJ;4;W2[46]G9;MG;MG6;I;;;1
 LSJ;4;WR409;MG;IM6;I;;;1
 LSF;4;JM11C;MG;U9;I;;;1
@@ -2635,6 +2744,10 @@ LSK;4;G47C1;Maxus;Euniq 5;I;;;1
 LSK;4;G47C1;Maxus;eUniq 6;I;;;1
 LSK;4;G47C1;Maxus;Dana V1;I;;;1
 LSK;4;G48C1;Maxus;Mifa 9;I;;;1
+LSJ;4;A36U9;MG;MG5;Sedan;;;1
+SAR;4;RAWBM;MG;RV8;I;;;1
+SAX;4;XF[WX]N XFYWD;MG;Metro;I;;;1
+SAX;4;XE[YWSB];MG;Montego;I;;;1
 # Mitsubishi
 JA3;5;M44 N74;Mitsubishi;3000GT;Z16;;;
 JMA JMB;6;Z1;Mitsubishi;3000GT;Z16;;;
@@ -3323,6 +3436,7 @@ YS3;4;D;Saab;900;II;;1998;
 YS3;4;C;Saab;9000;I;;;
 YS3 YK1;4;A;Saab;900;I;;;
 YS3 YK1;4;B;Saab;99;I;;1983;y
+YS3;4;B;Saab;90;I;1984;;y
 # Subaru
 JF1;4;AABAA;Subaru;Solterra;I;;;
 JF1;4;ADDFC;Subaru;Solterra;I;;;1
@@ -4043,6 +4157,7 @@ WP1;7;9Y AY;Porsche;Cayenne;9Y0;;;
 WP1;7;X1;Porsche;Cayenne Electric;I;;;
 WP1;7;95 A5;Porsche;Macan;95B;;;
 WP1;7;XA;Porsche;Macan Electric;XAB;;;
+WP0;7;95Z[FGHJKLMN]S9;Porsche;959;I;;;1
 # BYD, Great Wall, Chery, Geely and other makers
 LC0;4;C74C4?T4 CE4CB?S4 CE4CB?T4;BYD;Atto 2;I;;;1
 LGX;4;CE4CB?S2 CE4CB?SG CE4CB?T2 CE4CB?TG;BYD;Atto 2;I;;;1
@@ -4113,3 +4228,23 @@ SFZ;4;R;Tesla;Roadster;I;;;1
 7FC;4;T;Rivian;R1T;I;;;
 7PD;4;S;Rivian;R1S;I;;;
 50E;4;A;Lucid;Air;I;;;1
+SAX;4;XFYWD;Austin;Metro;I;;;1
+SAX;4;XE[YWSB];Austin;Montego;I;;;1
+5YJ LRW;4;3;Tesla;Model 3;I;;2023;
+5YJ LRW;4;3;Tesla;Model 3;Highland;2024;;
+5YJ;4;S???[1234];Tesla;Model S;I;;2021;
+5YJ;4;S???[56];Tesla;Model S;2021;2021;;
+5YJ;4;S;Tesla;Model S;I;;2020;
+5YJ;4;S;Tesla;Model S;2021;2022;;
+5YJ 7SA;4;X???[1234];Tesla;Model X;I;;2021;
+5YJ 7SA;4;X???[56];Tesla;Model X;2021;2021;;
+5YJ 7SA;4;X;Tesla;Model X;I;;2020;
+5YJ 7SA;4;X;Tesla;Model X;2021;2022;;
+5YJ 7SA LRW XP7;4;Y;Tesla;Model Y;I;;2025;
+7SA LRW XP7;4;Y;Tesla;Model Y;Juniper;2025;;
+LRW;4;Y???J;Tesla;Model Y;Juniper;2025;;1
+LRW;4;YHCE[KU];Tesla;Model Y;Juniper;2025;;1
+LRW;4;YHCE[KU];Tesla;Model Y L;I;2025;;1
+LRW;4;YHCE[KU];Tesla;Model Y;I;;2025;1
+5YJ;4;R;Tesla;Roadster;I;;;1
+7G2;4;C;Tesla;Cybertruck;I;;;1

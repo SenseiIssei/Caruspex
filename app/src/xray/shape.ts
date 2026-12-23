@@ -709,12 +709,12 @@ export const SHAPES: ShapeRow[] = [
   },
   // --- Electric cars.
   {
-    brand: "Tesla", model: "Model 3", generations: ["I"],
+    brand: "Tesla", model: "Model 3", generations: ["I", "Highland"],
     shape: { ...EV_CLOSED, style: "fastback", frontShare: 0.46, cowl: 0.25, windscreen: 22, rearWindow: 20, deck: 0.28, roofCrown: 0.06, roofPeak: 0.55, belt: 0.66, beltRise: 0.04, nose: 0.42, tail: 0.7, frameless: true, quarterWindow: true, lastPillar: 0.14, wheel: 0.67 },
     note: "Saloon with a short boot lid behind one long sweep of glass from the windscreen over the roof, short low bonnet, frameless door windows. Overhangs 838/981 mm (4694, 2875), 235/45 R18.",
   },
   {
-    brand: "Tesla", model: "Model Y", generations: ["I"],
+    brand: "Tesla", model: "Model Y", generations: ["I", "Juniper"],
     shape: { ...EV_CLOSED, roofDrop: 0.08, style: "suv", frontShare: 0.46, cowl: 0.25, windscreen: 23, rearWindow: 30, roofCrown: 0.05, roofPeak: 0.6, belt: 0.64, beltRise: 0.04, nose: 0.43, frameless: true, quarterWindow: true, lastPillar: 0.18, rideHeight: 0.17, wheel: 0.7 },
     note: "Crossover with the Model 3's front and a sloping fastback tailgate. 255/45 R19.",
   },

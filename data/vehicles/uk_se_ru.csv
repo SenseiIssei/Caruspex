@@ -23,18 +23,18 @@ Rover,25,I,1999,2005,hatch,PD,,obd2,,,,,kline,,
 Rover,45,I,1999,2005,hatch,PD,,obd2,,,,,kline,
 MG,MGF,I,1995,2002,roadster,P,,,,MG F,,,,
 MG,TF,I,2002,2011,roadster,P,,obd2,,MG TF,,,kline,
-MG,ZR,I,2001,2005,hatch,PD,,obd2,,,,,kline,
+MG,ZR,I,2001,2005,hatch,PD,,obd2,,MG Express,,,kline,,
 MG,ZS,I,2001,2005,sedan,PD,,obd2,,,,,kline,
 MG,ZT,I,2001,2005,sedan,PD,,obd2,,ZT-T,,,kline,
 MG,MG3,I,2013,2024,hatch,P,,,,,,,,
-MG,MG3,II,2024,0,hatch,H,,,,,,,,
-MG,ZS,II,2017,2024,suv,PE,,,,ZS EV,,,,
-MG,ZS,III,2024,0,suv,H,,,,ZS Hybrid+,,,,,RDW e4*2018/858*00220 2024-10
-MG,HS,I,2018,2024,suv,PX,,,,EHS,,,,
-MG,HS,II,2024,0,suv,HX,,,,HS PHEV|EHS,,,,,RDW e4*2018/858*00201 2024-10
-MG,MG5,I,2020,0,estate,E,,,,,,,,
-MG,MG4,I,2022,0,hatch,E,,,,Mulan,,,,
-MG,Marvel R,I,2021,2024,suv,E,,,,,,,,
+MG,MG3,II,2024,0,hatch,PH,,,,MG3 Hybrid+,,,,,
+MG,ZS,II,2017,2024,suv,PE,,,,ZS EV|ZST|ZX|Astor|EZS,,,,,
+MG,ZS,III,2024,0,suv,PH,,,,ZS Hybrid+|ZS Pro,,,,,RDW e4*2018/858*00220 2024-10
+MG,HS,I,2018,2024,suv,PX,,,,EHS|RX6,,,,,
+MG,HS,II,2024,0,suv,HX,,,,HS PHEV|EHS|HS Hybrid+|HS Super Hybrid,,,,,RDW e4*2018/858*00201 2024-10
+MG,MG5,I,2020,0,estate,E,,,,MG5 EV|MG EP|MG ES|MG5 SW,,,,,
+MG,MG4,I,2022,0,hatch,E,,,,Mulan|MG4 EV|MG4 Electric|XPower,,,,,
+MG,Marvel R,I,2021,2026,suv,E,,,,,,,,,
 MG,Cyberster,I,2024,0,roadster,E,,,,,,,,
 Land Rover,Range Rover,Classic,1970,1996,suv,PD,,,,,,,,
 Land Rover,Range Rover,P38A,1994,2002,suv,PD,P,,,,,,,
@@ -152,13 +152,13 @@ Volvo,S60,III,2018,0,sedan,PHX,,,,,,,,,
 Volvo,XC40,I,2017,0,suv,PHXE,,,,,,,,,
 Volvo,EX30,I,2023,0,suv,E,,,,EX30 Cross Country,,,,,
 Volvo,EX90,I,2024,0,suv,E,,,,,,,,
-Saab,900,I,1978,1993,hatch,P,,,,Classic,,,,
+Saab,900,I,1978,1993,hatch,P,,,,Classic|Cabrio|Turbo 16|T16,,,,,
 Saab,99,I,1968,1984,sedan,P,,none,,,,,,
 Saab,9000,I,1984,1998,hatch,P,,,,,,,,
 Saab,900,II,1993,1998,hatch,P,,,,NG900,,,,
-Saab,9-3,I,1998,2002,hatch,PD,,obd2,,,,,kline,
+Saab,9-3,I,1998,2003,hatch,PD,,obd2,,Cabrio|Viggen,,,kline,,
 Saab,9-5,I,1997,2010,sedan,PD,,obd2,,,,,,
-Saab,9-3,II,2002,2014,sedan,PDG,,,,Sport Combi|Cabrio,,,,
+Saab,9-3,II,2002,2014,sedan,PDG,,,,Sport Combi|Cabrio|9-3X|Turbo X|YS3F,,,,,
 Saab,9-7X,I,2005,2009,suv,P,,,,,,,,
 Saab,9-5,II,2010,2012,sedan,PD,,,,,,,,
 Saab,9-4X,I,2011,2012,suv,P,,,,,,,,
@@ -178,19 +178,17 @@ Lada,Vesta,I,2015,0,sedan,PG,,,,,,,,
 Lada,Largus,I,2012,0,estate,P,,,,,Technik vom Dacia Logan MCV.,Dacia Logan MCV technology.,,
 Volvo,ES90,I,2025,0,sedan,E,,,dashleft,,,,,
 Volvo,EX60,I,2026,0,suv,E,,,,,,,,,RDW e4*2018/858*00336 2026-06; EPA 2027
-MG,S5,I,2025,0,suv,E,,,dashleft,S5 EV,,,,
+MG,S5,I,2025,0,suv,E,,,dashleft,S5 EV|ES5|MGS5 EV,,,,,
 MG,MG4 EV Urban,I,2026,0,hatch,E,,,,MG4 Urban,,,,,RDW e4*2018/858*00271 2026-04
-MG,S6,I,2026,0,suv,E,,,,S6 EV,,,,,RDW e9*2018/858*11692 2026-01
-MG,S9,I,2026,0,suv,X,,,,S9 PHEV,,,,,RDW e9*2018/858*11740 2026-04
+MG,S6,I,2025,0,suv,E,,,,S6 EV|MGS6 EV,,,,,RDW e9*2018/858*11692 2026-01
+MG,S9,I,2026,0,suv,PX,,,,S9 PHEV|QS|RX9|MGS9 PHEV,,,,,RDW e9*2018/858*11740 2026-04
 Rolls-Royce,Dawn,I,2015,2023,cabrio,P,,,,RR6,,,,,DfT VEH0124: 496 cars built 2015 to 2024
-MG,GT,I,2015,2019,sedan,P,,,,MG GT,,,,,OBDb MG-MG-GT
-MG,GT,II,2020,0,sedan,P,,,,MG GT,,,,,OBDb MG-MG-GT
 MG,MG7,I,2007,2013,sedan,P,,,,,,,,,OBDb MG-MG7
 MG,MG7,II,2023,0,sedan,P,,,,,,,,,OBDb MG-MG7
 MG,One,I,2021,0,suv,P,,,,MG One,,,,,OBDb MG-One
-MG,RX9,I,2023,0,suv,P,,,,,,,,,OBDb MG-RX9
 MG,GS,I,2015,2019,suv,P,,,,,,,,,Traficom 2026 first registrations 2017 to 2019
-MG,QS,I,2025,0,suv,P,,,,,,,,,NZTA MVR 2026-03 model years 2025 to 2026
 MG,MG6,I,2010,2017,hatch,PD,,,,,,,,,NZTA MVR 2026-03 model years 2011 to 2017
 MG,IM6,I,2025,0,suv,E,,,,,,,,,NZTA MVR 2026-03 model years 2025 to 2026
 MG,U9,I,2025,0,pickup,D,,,,Maxus Terron 9,,,,,NZTA MVR 2026-03 model years 2025 to 2026
+MG,GT,I,2015,2019,sedan,P,,,,MG GT,,,,,OBDb MG-MG-GT
+MG,GT,II,2020,0,sedan,P,,,,MG GT,,,,,OBDb MG-MG-GT
