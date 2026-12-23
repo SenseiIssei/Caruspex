@@ -3,7 +3,7 @@
 # tools/release_assets.py, with everything it needs. Exact versions and the
 # sha256 of every file on PyPI; the job installs with --require-hashes and
 # --only-binary :all:, so nothing else and nothing built from source gets in.
-# Dependabot (pip, directory /tools) raises the versions and the hashes.
+# Dependabot (pip) raises the versions and the hashes.
 # To install the same locally: pip install --require-hashes --only-binary :all: -r tools/requirements-release.txt
 cryptography==50.0.2 \
     --hash=sha256:0ddc924c04591c2811ca024d62ecad4f7f6f08af8939c211438f48a16bd23602 \

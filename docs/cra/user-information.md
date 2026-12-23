@@ -22,7 +22,7 @@ outside the scope of the CRA ([scope.md](scope.md)); the information is publishe
 | 8(d) Secure decommissioning, removal of user data | security page, "Removing Caruspex and your data"; [privacy page](../site/content/en/privacy.md) | Computers and phones. |
 | 8(e) How to turn off automatic installation of security updates | security page, "Updates and support": the switches under **Window and language** in the settings | Automatic installation is off by default today; the check asks first since 0.18 and only runs after a yes. |
 | 8(f) Information for integrators | security page, "For developers and companies"; this folder; the SBOMs | |
-| 9 Where the SBOM can be found | security page, "For developers and companies"; SECURITY.md, "Checking a download" | `Caruspex-<version>-sbom-<platform>.cdx.json` on every release, none for the iPhone app yet. |
+| 9 Where the SBOM can be found | security page, "For developers and companies"; SECURITY.md, "Checking a download" | `Caruspex-<version>-sbom-<platform>.cdx.json` on every release, for the iPhone app too. |
 
 The information must be kept available for at least 10 years or the support period, whichever is longer (Article
 13(18)); the website and this folder are part of the repository and its history.

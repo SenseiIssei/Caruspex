@@ -65,7 +65,8 @@ public key (`PUBLIC_KEY` in `app/src-tauri/src/update.rs`), so:
 
 1. Leaked: delete the four secrets. A stranger could sign an APK that phones accept as an update, but has to get
    users to install it. Warn them: only from the releases page.
-2. Make a new keystore ([android.md](../android.md)) and change the fingerprint in SECURITY.md.
+2. Make a new keystore ([android.md](../android.md)) and change the fingerprint in SECURITY.md and in
+   `.github/workflows/build.yml` (`APK_CERTIFICATE`).
 3. Phones refuse the new APK over the old app. Users have to **save a backup of the garage, uninstall, install
    again, restore it**. Say this in the release before anything else, uninstalling deletes the data.
 4. If the old key still exists, `apksigner rotate` can prove the change to Android 9 and newer. This has not been

@@ -78,12 +78,13 @@ where I have one.
 Every release has, next to the packages:
 
 - `SHA256SUMS`: the SHA-256 checksum of every file of the release,
-- `Caruspex-<version>-provenance.sigstore.json`: GitHub's signed build provenance (Sigstore) for those files,
+- `Caruspex-<version>-provenance.sigstore.json`: GitHub's signed build provenance (Sigstore) for those files; from the
+  release after 0.31 on the APK has its own, `Caruspex-<version>-provenance-android.sigstore.json`,
 - `Caruspex-<version>-sbom-<platform>.cdx.json`: the software bill of materials (CycloneDX) of each platform,
 - `*.sig`: the minisign signatures that the built-in updater checks.
 
-The APK is not in the provenance bundle; for it use the first of the two `gh` commands below. The iPhone app comes
-from Apple and has none of these files.
+For the APK of 0.31.0 only the first of the two `gh` commands below works, its bundle is missing. The iPhone app comes
+from Apple; only its bill of materials is here.
 
 With the downloaded files in one folder:
 
@@ -118,16 +119,17 @@ f7774789aeefa7ee8c827cbb050f4111583653a527d667c339ed7f4df0579570
 
 ## Dependencies
 
-- `.github/workflows/audit.yml` runs `tools/audit.py` on every change of the dependencies and once a week: the
-  RustSec advisory database for every crate in `Cargo.lock`, and `npm audit` for the packages of the interface.
-  It fails on any known vulnerability.
+- `.github/workflows/audit.yml` runs `tools/audit.py` on every change of the dependencies, once a week and for every
+  version tag: the RustSec advisory database for every crate in `Cargo.lock`, `npm audit` for the packages of the
+  interface, and osv.dev for the Python packages and the Android libraries. It fails on any known vulnerability,
+  and nothing is published while it fails.
 - A finding that does not affect Caruspex (the vulnerable function is not used, the platform is not built) is
   accepted in `tools/audit_exceptions.toml` with the advisory id, the package, the reason and an expiry date at
   most one year ahead. An expired entry fails the audit until it is checked again. Unmaintained and unsound
   crates are shown as warnings; when one cannot be replaced yet, that decision is recorded the same way, with a
   reason and an expiry, so it is looked at again.
 - Dependabot (`.github/dependabot.yml`) proposes updates for Cargo, npm, the GitHub Actions and the Python
-  packages of the release job every month, and security updates for these and for the Gradle files of the
+  packages every month, and security updates for these and for the Gradle files of the
   Android app.
 - Every GitHub Action in the workflows is pinned by commit SHA, and the release job installs its Python packages
   in exact versions with their hashes (`tools/requirements-release.txt`), so a moved tag or a replaced package

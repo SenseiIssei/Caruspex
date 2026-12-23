@@ -7,8 +7,9 @@ stay true. The CI does most of it; this list is what remains for a person.
 
 1. **main is green**: Build, Audit and iOS on the commit that gets the tag.
    `gh run list --branch main --limit 10`
-2. **Audit of today**, not of last week: `gh workflow run audit.yml`, then look at the result. Exceptions that end
-   soon are in `tools/audit_exceptions.toml`.
+2. **Audit of today**, not of last week: `gh workflow run audit.yml`, then look at the result. The tag runs it again
+   and publishes nothing when it fails; by then a fix needs a new version. Exceptions that end soon are in
+   `tools/audit_exceptions.toml`.
 3. **Open alerts**: the Security tab shows no open finding of Dependabot or CodeQL without a decision.
 4. **New in this version?** A new way to an adapter, file format, network request, permission, stored data, or
    anything that makes a car do something: is it in [risk-assessment.md](risk-assessment.md)? Do the
@@ -23,13 +24,14 @@ stay true. The CI does most of it; this list is what remains for a person.
 ## After the tag
 
 1. Build and iOS of the tag are green, also **Android release** and **iOS TestFlight**.
-2. The release has the packages, `latest.json`, three `.sig` files, `SHA256SUMS`, the provenance and one SBOM per
-   platform.
+2. The release has the packages, `latest.json`, three `.sig` files, `SHA256SUMS`, both provenance bundles and
+   one SBOM per platform (five).
 3. One download checked like a user would do it ([SECURITY.md](../../SECURITY.md#checking-a-download)).
 4. An older installation finds the update and installs it.
 
 ## Twice a year
 
+- A newer nightly for the sanitizers in `.github/workflows/build.yml`, with a green run.
 - The backup of the updater key and of the Android key exists outside GitHub and can be opened.
 - The settings [SECURITY.md](../../SECURITY.md#for-the-maintainer) relies on are still on.
 - [scope.md](scope.md) against the current text of the Commission's guidance and FAQ.
