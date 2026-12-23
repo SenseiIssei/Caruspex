@@ -191,6 +191,11 @@ fn rows(family: &str, named_only_too: bool) -> Vec<EcuDefinition> {
 /// are, but not what else the car has.
 const PARTIAL_LISTS: [&str; 4] = ["SUZUKI", "SAAB", "BYD", "MAXUS"];
 
+/// Ids inside the sweep on which control units of the Saab 9-3 send
+/// themselves (openLAN93ng, sections 3.3 and 4). A request there would mix
+/// with their messages, so the sweep behind the Saab list leaves them out.
+const SAAB_OWN_IDS: [u32; 4] = [0x740, 0x741, 0x742, 0x745];
+
 /// Whether the list of a family is only a start, see [`ecu_scan_list`].
 pub fn is_partial_list(family: &str) -> bool {
     PARTIAL_LISTS.contains(&family)
@@ -204,12 +209,31 @@ pub fn ecu_scan_list(family: &str) -> Vec<EcuDefinition> {
     if is_partial_list(family) {
         let mut sweep = generic_ecu_sweep();
         sweep.retain(|d| {
-            !out.iter()
-                .any(|k| k.request == d.request || k.response == d.request)
+            !(family == "SAAB" && SAAB_OWN_IDS.contains(&d.request))
+                && !out
+                    .iter()
+                    .any(|k| k.request == d.request || k.response == d.request)
         });
         out.append(&mut sweep);
     }
     out
+}
+
+/// Gives the entries of the generic sweep the names of the car's family, the
+/// units that are only named included. The order stays; only at a Saab the
+/// ids are left out on which its own control units send.
+pub fn name_swept_units(list: &mut Vec<EcuDefinition>, family: &str) {
+    if family == "SAAB" {
+        list.retain(|d| !SAAB_OWN_IDS.contains(&d.request));
+    }
+    let known = ecu_names(family);
+    for unit in list.iter_mut().filter(|d| d.family.is_empty()) {
+        if let Some(named) = known.iter().find(|k| {
+            (k.request, k.response, k.extended29) == (unit.request, unit.response, unit.extended29)
+        }) {
+            unit.clone_from(named);
+        }
+    }
 }
 
 /// The units of a family that can set off the car's alarm when they are asked
@@ -440,7 +464,10 @@ mod tests {
         assert_eq!(airbag.kind, EcuKind::Airbag);
         // Only these families have such units so far.
         for family in ecu_families() {
-            if !matches!(family.as_str(), "BMW" | "VAG" | "SUBARU" | "TOYOTA") {
+            if !matches!(
+                family.as_str(),
+                "BMW" | "VAG" | "SUBARU" | "TOYOTA" | "FORD" | "HYUNDAI" | "MAZDA" | "JLR"
+            ) {
                 assert_eq!(
                     ecu_names(&family).len(),
                     ecu_definitions(&family).len(),
@@ -448,6 +475,37 @@ mod tests {
                 );
             }
         }
+    }
+
+    /// The sweep over all usual addresses names what the car's family knows,
+    /// and asks the same addresses in the same order as before.
+    #[test]
+    fn the_sweep_takes_the_names_of_the_cars_family() {
+        let _lang = english();
+        let ids = |list: &[EcuDefinition]| -> Vec<(u32, u32)> {
+            list.iter().map(|d| (d.request, d.response)).collect()
+        };
+        let plain = generic_ecu_sweep();
+        let mut list = plain.clone();
+        name_swept_units(&mut list, "FORD");
+        assert_eq!(ids(&list), ids(&plain));
+        let name = |request: u32| {
+            let unit = list.iter().find(|d| d.request == request).unwrap();
+            (unit.kind, unit.name.as_str())
+        };
+        assert_eq!(name(0x716), (EcuKind::Gateway, "Gateway"));
+        assert_eq!(name(0x7C4), (EcuKind::Other, "SODL"));
+        assert_eq!(name(0x701), (EcuKind::Other, "Control unit 0x701"));
+        // At VAG the answer comes on another id than the sweep listens to:
+        // the unit there is not the one the list means.
+        let mut list = plain.clone();
+        name_swept_units(&mut list, "VAG");
+        let unit = list.iter().find(|d| d.request == 0x715).unwrap();
+        assert_eq!(unit.name, "Control unit 0x715");
+        // Without a known car nothing changes.
+        let mut list = plain.clone();
+        name_swept_units(&mut list, "");
+        assert_eq!(list, plain);
     }
 
     #[test]
@@ -625,7 +683,7 @@ mod tests {
             let scan = ecu_scan_list(&family);
             // A partial list is short, a full one has at least the main units.
             if is_partial_list(&family) {
-                assert!(known.len() < 10, "{family}");
+                assert!(known.len() < 12, "{family}");
             } else {
                 assert!(known.len() >= 6, "{family}");
             }
@@ -644,8 +702,8 @@ mod tests {
                 known.iter().all(|k| !requests.contains(&k.response)),
                 "{family}"
             );
-            // Two units of the Saab 9-3 lie below the sweep.
-            assert!(scan.len() <= sweep + 2, "{family} {}", scan.len());
+            // Eight units of the Saab 9-3 lie below the sweep.
+            assert!(scan.len() <= sweep + 8, "{family} {}", scan.len());
         }
         // The tyre pressure unit of Maxus answers where the sweep does not listen.
         assert!(
@@ -779,6 +837,55 @@ mod tests {
         // Proven on one e-tron GT only: named, but no car is asked for it.
         assert!(name("VAG", 0x71C).starts_with("Interior sound actuator"));
         assert!(!ecu_scan_list("VAG").iter().any(|e| e.request == 0x71C));
+    }
+
+    /// Released on 2026-12-23: the 9-3 on the fast bus and one unit per other
+    /// brand. What only firmware backs says so in its name.
+    #[test]
+    fn the_units_of_the_saab_9_3_and_eight_other_brands_are_in_place() {
+        let _lang = english();
+        let scanned = |family: &str, request: u32| {
+            ecu_scan_list(family)
+                .into_iter()
+                .find(|e| e.request == request)
+                .map(|e| (e.response, e.name))
+                .unwrap_or_default()
+        };
+        let saab = |request: u32| scanned("SAAB", request).1;
+        assert_eq!(saab(0x7E1), "Transmission control (TCM)");
+        assert_eq!(saab(0x245), "Steering column module (CIM)");
+        for request in [0x243, 0x244, 0x249, 0x24F, 0x7E3] {
+            assert!(
+                saab(request).ends_with("(address unconfirmed)"),
+                "{request:X}"
+            );
+        }
+        assert_eq!(scanned("OPEL", 0x590), (0x58F, "Charger".to_string()));
+        assert_eq!(scanned("PSA", 0x74A), (0x64A, "Front camera".to_string()));
+        assert!(scanned("PSA", 0x18DA_10F1).1.starts_with("Engine control"));
+        assert!(
+            scanned("RENAULT", 0x18DA_18F1)
+                .1
+                .starts_with("Transmission")
+        );
+        assert_eq!(scanned("HYUNDAI", 0x7D0).1, "Front radar");
+        assert!(scanned("FIAT", 0x18DA_60F1).1.starts_with("Instrument"));
+        assert_eq!(scanned("MERCEDES", 0x18DA_5DF1).1, "AdBlue control (SCR)");
+        assert_eq!(scanned("MAZDA", 0x733).1, "Climate control");
+        assert_eq!(scanned("FORD", 0x716), (0, String::new()));
+    }
+
+    /// Four ids of the 9-3 that control units send on themselves: nothing
+    /// is sent there, neither from the list nor from the sweep behind it.
+    #[test]
+    fn a_saab_is_not_asked_where_its_own_units_send() {
+        for request in [0x740, 0x741, 0x742, 0x745] {
+            assert!(!ecu_scan_list("SAAB").iter().any(|d| d.request == request));
+            let mut sweep = generic_ecu_sweep();
+            assert!(sweep.iter().any(|d| d.request == request));
+            name_swept_units(&mut sweep, "SAAB");
+            assert!(!sweep.iter().any(|d| d.request == request));
+        }
     }
 
     #[test]
