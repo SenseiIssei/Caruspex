@@ -1211,6 +1211,33 @@ fn the_battery_current_of_the_bz4x_goes_below_zero() {
 }
 
 #[test]
+fn the_battery_current_of_toyota_hybrids_has_a_sign() {
+    for (brand, model, repo) in [
+        ("Lexus", "UX", "Lexus-UX"),
+        ("Toyota", "C-HR", "Toyota-C-HR"),
+        ("Toyota", "Corolla", "Toyota-Corolla"),
+        ("Toyota", "Prius", "Toyota-Prius"),
+        ("Toyota", "Camry", "Toyota-Camry-Hybrid"),
+    ] {
+        let pack = (2016..=2025)
+            .flat_map(|year| obdb_packs_for(brand, model, year))
+            .find(|p| p.repo == repo)
+            .unwrap_or_else(|| panic!("{repo}"));
+        let pids = obdb_pack_pids(&pack.id);
+        let current = pids
+            .iter()
+            .find(|p| p.header == "747" && p.request == "221F9A" && p.unit == "A")
+            .unwrap_or_else(|| panic!("{repo}"));
+        let equation = TorqueEquation::new(&current.equation);
+        for (high, low, amps) in [(0x06, 0x3A, 159.4), (0xFF, 0x3B, -19.7)] {
+            let answer = [0x06, 0x00, 0x58, 0x14, high, low, 0, 0, 0, 0];
+            let read = equation.evaluate(&answer).unwrap();
+            assert!(approx(read, amps), "{repo}: {read}");
+        }
+    }
+}
+
+#[test]
 fn vag_diesel_particulate_filter_and_oil_level_values() {
     let _lang = german();
     assert!(
