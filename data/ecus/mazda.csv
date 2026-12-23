@@ -11,20 +11,27 @@
 # Added 2026-12-10: 706 and 764 (opendbc at commit
 #   3846073c45e548167ffb62d1a85b8f4932c5966a) and the rows below them (OBDb). The
 #   years are those with recorded answers of a real car in the test cases there.
-#   Left out, because it is not clear which unit it is: 723, 733, 793, 7B3, 7C0,
+#   Left out, because it is not clear which unit it is: 723, 793, 7B3, 7C0,
 #   7E3 and 7E6, and 7B0 and 600 to 621, which no recording backs.
-family,kind,request,response,bits,name_de,name_en,note
-MAZDA,engine,7E0,7E8,11,Motorsteuerung (PCM),Powertrain control (PCM),opendbc; OBDb
-MAZDA,gearbox,7E1,7E9,11,Getriebesteuerung (TCM),Transmission control (TCM),opendbc; OBDb
-MAZDA,brakes,760,768,11,Bremsen und ABS,Brakes and ABS,ABS/DSC; opendbc; OBDb
-MAZDA,airbag,737,73F,11,Airbag (RCM),Airbag (RCM),RCM; OBDb
-MAZDA,steering,730,738,11,Lenkhilfe (EPS),Power steering (EPS),EPS; opendbc; OBDb
-MAZDA,instruments,720,728,11,Kombiinstrument,Instrument cluster,IC; OBDb
-MAZDA,other,706,70E,11,Frontkamera,Front camera,opendbc
-MAZDA,other,764,76C,11,Frontradar,Front radar,opendbc
-MAZDA,gearbox,761,769,11,Allradantrieb,All-wheel drive,OBDb 2016 to 2025
-MAZDA,body,726,72E,11,Bordnetzsteuergerät (BCM),Body control (BCM),"doors, brake switch and 12 V battery; OBDb 2007 to 2026"
-MAZDA,doors,775,77D,11,Heckklappe,Tailgate,CX-60 and CX-90; OBDb 2022
-MAZDA,battery,747,74F,11,Hochvoltbatterie,High voltage battery,CX-50 Hybrid; OBDb
-MAZDA,hybrid,725,72D,11,Antriebsmotor,Drive motor,MX-30; OBDb 2022
-MAZDA,hybrid,7D2,7DA,11,Hybridsteuerung,Hybrid control,CX-50 Hybrid; OBDb 2025 to 2026
+# Added 2026-12-23: 733, named by the signals of the OBDb make set (seat heaters and air flaps),
+#   with recorded answers. Only named (scan no): three units of the Mazda 6e from
+#   github.com/Iternio-Planning-AB/ev-obd-pids at 1cb4f34b (Apache 2.0, the address as a fact).
+family,kind,request,response,bits,name_de,name_en,note,scan
+MAZDA,engine,7E0,7E8,11,Motorsteuerung (PCM),Powertrain control (PCM),opendbc; OBDb,
+MAZDA,gearbox,7E1,7E9,11,Getriebesteuerung (TCM),Transmission control (TCM),opendbc; OBDb,
+MAZDA,brakes,760,768,11,Bremsen und ABS,Brakes and ABS,ABS/DSC; opendbc; OBDb,
+MAZDA,airbag,737,73F,11,Airbag (RCM),Airbag (RCM),RCM; OBDb,
+MAZDA,steering,730,738,11,Lenkhilfe (EPS),Power steering (EPS),EPS; opendbc; OBDb,
+MAZDA,instruments,720,728,11,Kombiinstrument,Instrument cluster,IC; OBDb,
+MAZDA,other,706,70E,11,Frontkamera,Front camera,opendbc,
+MAZDA,other,764,76C,11,Frontradar,Front radar,opendbc,
+MAZDA,gearbox,761,769,11,Allradantrieb,All-wheel drive,OBDb 2016 to 2025,
+MAZDA,body,726,72E,11,Bordnetzsteuergerät (BCM),Body control (BCM),"doors, brake switch and 12 V battery; OBDb 2007 to 2026",
+MAZDA,doors,775,77D,11,Heckklappe,Tailgate,CX-60 and CX-90; OBDb 2022,
+MAZDA,battery,747,74F,11,Hochvoltbatterie,High voltage battery,CX-50 Hybrid; OBDb,
+MAZDA,hybrid,725,72D,11,Antriebsmotor,Drive motor,MX-30; OBDb 2022,
+MAZDA,hybrid,7D2,7DA,11,Hybridsteuerung,Hybrid control,CX-50 Hybrid; OBDb 2025 to 2026,
+MAZDA,climate,733,73B,11,Klimaanlage,Climate control,by its signals; OBDb 2012 to 2025,
+MAZDA,battery,7A1,7A9,11,Batteriemanagement (BMS),Battery management (BMS),6e; ev-obd-pids,no
+MAZDA,hybrid,7E2,7EA,11,HPCM,HPCM,6e; powertrain control; ev-obd-pids,no
+MAZDA,other,754,75C,11,Fahrzeugsteuerung (VCU),Vehicle control (VCU),6e; ev-obd-pids,no

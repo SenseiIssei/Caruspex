@@ -681,6 +681,62 @@ fn custom_values_of_the_demo_pack() {
     );
 }
 
+// Everything known for a car: each control unit reports once, what it gave
+// comes as live values, and the end comes also after a cancel.
+#[test]
+fn car_values_come_unit_by_unit() {
+    let (mut worker, sink) = demo_worker();
+    sink.take();
+    let demo: Vec<i32> = built_in_packs()
+        .iter()
+        .filter(|p| p.pack == "caruspex-demo")
+        .map(|p| p.key)
+        .collect();
+    // A battery unit the demo car does not have.
+    let leaf: Vec<i32> = built_in_packs()
+        .iter()
+        .filter(|p| p.pack == "nissan-leaf-ze0-aze0")
+        .map(|p| p.key)
+        .collect();
+    assert!(leaf.len() > 1);
+    let keys: Vec<i32> = leaf.iter().chain(&demo).copied().collect();
+    worker.handle(Job::ReadCarValues(keys.clone()));
+    let events = sink.take();
+    let units = Collect::named(&events, "car_values_unit");
+    let count = |field: &str| -> usize {
+        units
+            .iter()
+            .map(|u| u[field].as_array().unwrap().len())
+            .sum()
+    };
+    assert_eq!(count("read") + count("missing"), keys.len());
+    assert!(units.iter().any(|u| u["answer"] == "silent"), "{units:?}");
+    assert!(units.iter().any(|u| u["answer"] == "yes"), "{units:?}");
+    assert_eq!(
+        Collect::live_rows(&events)
+            .iter()
+            .filter(|r| r["text"] == "")
+            .count(),
+        count("read")
+    );
+    assert_eq!(
+        Collect::named(&events, "car_values_finished"),
+        [json!({ "cancelled": false })]
+    );
+    let busy = Collect::named(&events, "busy");
+    assert_eq!(busy.last().unwrap()["active"], false);
+
+    // Without a connection the page still gets its end.
+    worker.handle(Job::Close);
+    sink.take();
+    worker.handle(Job::ReadCarValues(keys));
+    let events = sink.take();
+    assert_eq!(
+        Collect::named(&events, "car_values_finished"),
+        [json!({ "cancelled": true })]
+    );
+}
+
 // The tire unit of a Toyota behind extended addressing: four pressures, and
 // a spare wheel without one. That is neither a number nor a failure, the row
 // says so with the reason.

@@ -17,8 +17,8 @@ pub mod share;
 
 pub use custom_pids::{
     AddressBytes, CustomPid, CustomPidReader, CustomReading, NoValue, PACK_KEY_BASE,
-    TorqueEquation, USER_KEY_BASE, is_custom_key, parse_request_hex, parse_torque_csv, read_custom,
-    write_torque_csv,
+    TorqueEquation, USER_KEY_BASE, UnitAnswer, is_custom_key, parse_request_hex, parse_torque_csv,
+    read_custom, values_by_unit, write_torque_csv,
 };
 pub use json_writer::{JsonWriter, ToJson};
 pub use live_log::{LiveFrame, live_frames};

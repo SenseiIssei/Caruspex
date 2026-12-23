@@ -10,7 +10,7 @@ Geschrieben von `tools/coverage.py` aus den Dateien im Repo, nicht von Hand änd
 | Baureihen, die 2024 oder später gebaut werden | 757 |
 | Modelljahre (Baureihe mal Baujahr, bis 2027) | 19.351 |
 | OBDb: Autos mit Werten | 643 |
-| OBDb: Werte | 185.736 |
+| OBDb: Werte | 185.712 |
 
 ## Übersicht
 
@@ -202,15 +202,15 @@ Steuergeräte-Adressen und Herstellercodes gelten für eine ganze Familie. Marke
 
 | Marke | Familie | Steuergeräte | Herstellercodes | Anteil je 1.000 |
 |---|---|---:|---:|---:|
-| Opel | OPEL | 6 | fehlt | 70,1 |
-| Peugeot | PSA | 15 | fehlt | 52,2 |
-| Renault | RENAULT | 16 | fehlt | 49,3 |
-| Citroën | PSA | 15 | fehlt | 30,4 |
+| Opel | OPEL | 10 | fehlt | 70,1 |
+| Peugeot | PSA | 20 | fehlt | 52,2 |
+| Renault | RENAULT | 17 | fehlt | 49,3 |
+| Citroën | PSA | 20 | fehlt | 30,4 |
 | Suzuki | SUZUKI | fehlt | 8 | 19,4 |
 | Tesla | keine | fehlt | fehlt | 17,1 |
-| Dacia | RENAULT | 16 | fehlt | 7,9 |
+| Dacia | RENAULT | 17 | fehlt | 7,9 |
 | MG | MG | 14 | fehlt | 5,9 |
-| DS | PSA | 15 | fehlt | 2,6 |
+| DS | PSA | 20 | fehlt | 2,6 |
 | Saab | SAAB | fehlt | 101 | 1,8 |
 | Daihatsu | keine | fehlt | fehlt | 1,8 |
 | Iveco | keine | fehlt | fehlt | 1,7 |

@@ -414,6 +414,35 @@ CORRECTIONS[("MG-ZS", "ZS_PTC_T")] = {
     "now": {"len": 16, "max": 6513.5, "min": -40, "div": 10, "add": -40, "unit": "celsius"},
 }
 
+# Speed at the steering of the BYD Atto 3 (783, 22 FD07). OBDb multiplies by
+# 11 / 16. The answers it recorded on a car of 2023 (commit 44fa8e9e9647),
+# 03B4 and 024C, are 651.75 and 404.25 km/h that way, while 22 FD00 at 782
+# gives 65.3 and 40.3 km/h (03B6, 024B). So the factor is 11 / 160.
+CORRECTIONS[("BYD-Atto-3", "ATTO3_VSS_783")] = {
+    "was": {"len": 16, "max": 45055, "mul": 11, "div": 16, "unit": "kilometersPerHour"},
+    "now": {"len": 16, "max": 4505, "mul": 11, "div": 160, "unit": "kilometersPerHour"},
+}
+# Cell groups 11 to 13 of its battery (7E7, 22 01BC to 01D3). The same car
+# answers for the groups 1 to 10 and refuses these, and OBDb has no answer of
+# them from any year. Asking would only cost time.
+for _group in (11, 12, 13):
+    for _end in ("MIN", "MAX"):
+        for _kind, _fmt in (
+                ("V_CELL", {"len": 8, "max": 256, "add": 1, "unit": "scalar"}),
+                ("V", {"len": 16, "blsb": True, "max": 65.53, "div": 1000, "unit": "volts"}),
+                ("T_CELL", {"len": 8, "max": 256, "add": 1, "unit": "scalar"}),
+                ("T", {"len": 8, "max": 215, "min": -40, "add": -40, "unit": "celsius"})):
+            CORRECTIONS[("BYD-Atto-3", f"ATTO3_PACK{_group}_{_end}_{_kind}")] = {"was": _fmt, "now": None}
+
+# Battery current of the Toyota bZ4X at 747, 22 1F9A. OBDb reads it without a
+# sign there and with one at 7D2, the same identifier. It recorded FFFF, FFEE
+# and FF3B at 747 on cars of 2023 and 2024: -0.1, -1.8 and -19.7 A, not 6553,
+# 6551.8 and 6533.9 A.
+CORRECTIONS[("Toyota-bZ4X", "BZ4X_HYBRID_BAT_CURRENT")] = {
+    "was": {"bix": 32, "len": 16, "max": 6553, "div": 10, "unit": "amps"},
+    "now": {"bix": 32, "len": 16, "max": 3276.7, "min": -3276.8, "div": 10, "sign": True, "unit": "amps"},
+}
+
 # Cell flags of the Ariya at 18DADBF1, 22 9256: bit 176 is cell 80, 179 is
 # cell 77, and OBDb names bit 177 "Cell 78" and leaves 178 out. In 22 927A of
 # the same signal set the same bits are cells 80, 79, 78, 77 in order, so bit

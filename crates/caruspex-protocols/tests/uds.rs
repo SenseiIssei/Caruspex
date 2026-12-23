@@ -362,6 +362,80 @@ fn uds_answers_in_single_and_multi_frames_with_and_without_headers() {
     }
 }
 
+/// A control unit of the Saab 9-3: 22 and 19 are refused with 7F .. 11, the
+/// identification comes over 1A. Bytes worked out from the layout in
+/// openLAN93ng, the VIN and the numbers are made up.
+#[test]
+fn a_saab_unit_that_refuses_22_is_read_with_the_older_service() {
+    let _lang = language(Language::English);
+    let unit = |family: &str| EcuDefinition {
+        family: family.to_string(),
+        ..ecu_of(0x247, 0x647, "ICM3", EcuKind::Infotainment, false)
+    };
+    let script_unit = |script: &Script| {
+        let mut s = script.lock().unwrap();
+        s.set("3E00", reply(&["7E"], &["647 01 7E 00 00 00 00 00 00"]));
+        s.set(
+            "22F187",
+            reply(&["7F 22 11"], &["647 03 7F 22 11 00 00 00 00"]),
+        );
+        s.set(
+            "1902FF",
+            reply(&["7F 19 11"], &["647 03 7F 19 11 00 00 00 00"]),
+        );
+        s.set(
+            "1A90",
+            reply(
+                &[
+                    "013",
+                    "0: 5A 90 59 53 33 46",
+                    "1: 58 34 36 53 30 34 31",
+                    "2: 30 30 30 30 30 31 00",
+                ],
+                &[
+                    "647 10 13 5A 90 59 53 33 46",
+                    "647 21 58 34 36 53 30 34 31",
+                    "647 22 30 30 30 30 30 31 00",
+                ],
+            ),
+        );
+        // 12782531 as four bytes, and a number that was never written.
+        s.set(
+            "1ACB",
+            reply(&["5A CB 00 C3 0B C3"], &["647 06 5A CB 00 C3 0B C3 00"]),
+        );
+        s.set(
+            "1AC1",
+            reply(&["5A C1 FF FF FF FF"], &["647 06 5A C1 FF FF FF FF 00"]),
+        );
+    };
+
+    let (mut elm, script) = script_rig("6");
+    script_unit(&script);
+    let found = scan(&mut elm, &[unit("SAAB")]);
+    let ecu = find_ecu(&found, 0x247);
+    assert!(ecu.present);
+    assert_eq!(ecu.info.vin, "YS3FX46S041000001");
+    assert_eq!(ecu.info.part_number, "12782531");
+    assert!(ecu.info.hardware_version.is_empty());
+    assert!(ecu.info.software_version.is_empty());
+    // The fault memory was not read, and the note says so.
+    assert!(!ecu.dtcs_read);
+    assert!(
+        ecu.note.starts_with("Fault memory not readable."),
+        "{}",
+        ecu.note
+    );
+    assert!(ecu.note.contains("older service 1A"), "{}", ecu.note);
+
+    // The same unit under another brand is never asked with 1A.
+    let (mut elm, script) = script_rig("6");
+    script_unit(&script);
+    let found = scan(&mut elm, &[unit("GM")]);
+    assert!(find_ecu(&found, 0x247).info.vin.is_empty());
+    assert!(!sent(&script).iter().any(|c| c.starts_with("1A")));
+}
+
 #[test]
 fn response_pending_in_the_same_answer_and_after_asking_again() {
     let _lang = german();
