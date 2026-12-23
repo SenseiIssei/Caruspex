@@ -82,6 +82,9 @@ Every release has, next to the packages:
 - `Caruspex-<version>-sbom-<platform>.cdx.json`: the software bill of materials (CycloneDX) of each platform,
 - `*.sig`: the minisign signatures that the built-in updater checks.
 
+The APK is not in the provenance bundle; for it use the first of the two `gh` commands below. The iPhone app comes
+from Apple and has none of these files.
+
 With the downloaded files in one folder:
 
 ```bash
@@ -104,6 +107,13 @@ base64 -d < <file>.sig > <file>.minisig
 # PUBLIC_KEY is the string of the same name in app/src-tauri/src/update.rs
 echo "$PUBLIC_KEY" | base64 -d > caruspex-updater.pub
 minisign -V -p caruspex-updater.pub -m <file> -x <file>.minisig
+```
+
+The Android app is signed with a key of its own. `apksigner verify --print-certs <file>.apk` (Android SDK) has to
+show this SHA-256 of the certificate, in every version:
+
+```
+f7774789aeefa7ee8c827cbb050f4111583653a527d667c339ed7f4df0579570
 ```
 
 ## Dependencies
@@ -131,8 +141,11 @@ reporting on, Dependabot alerts and Dependabot security updates on.
 **Checklist for an actively exploited vulnerability or a severe incident.** Caruspex is free software that is not
 monetised and therefore not placed on the market in the sense of the EU Cyber Resilience Act (Regulation (EU)
 2024/2847); the reporting duty of its Article 14 does not apply to it today ([docs/cra/scope.md](docs/cra/scope.md)).
-Voluntary reports are possible (Article 15). If Caruspex is ever monetised, or a severe incident hits the release
-chain, follow these steps:
+Voluntary reports are possible (Article 15); until ENISA's platform takes them they go to the national team
+directly, for Germany [CERT-Bund](https://www.bsi.bund.de/CERT-Bund/). What to do step by step, also when a signing
+key is lost, is in [docs/cra/incident.md](docs/cra/incident.md); what to check for every release in
+[docs/cra/release-checklist.md](docs/cra/release-checklist.md). If Caruspex is ever placed on the market, these
+deadlines are mandatory:
 
 1. Write down when you became aware: the deadlines run from that moment (Article 14(2) and (4)).
    - An **actively exploited vulnerability** is one with reliable evidence that a malicious actor used it

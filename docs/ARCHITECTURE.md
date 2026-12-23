@@ -154,5 +154,7 @@ The X-ray page (`app/src/pages/XrayPage.tsx`) shows the connected car, or any ge
 
 [docs/cra/](cra/scope.md) holds the scope assessment for the EU Cyber Resilience Act, the risk assessment of
 Caruspex, the mapping of the essential requirements to the code ([requirements.md](cra/requirements.md)), the user
-information and the support statement. Keep [risk-assessment.md](cra/risk-assessment.md) current when a change
-adds a new way to an adapter, a new file format, a network request or a step in the release workflow.
+information, the support statement, the [checklist for a release](cra/release-checklist.md) and the
+[steps for an emergency](cra/incident.md). Keep [risk-assessment.md](cra/risk-assessment.md) current when a change
+adds a new way to an adapter, a new file format, a network request, something written to a car or a step in the
+release workflow.

@@ -8,6 +8,8 @@ EU Cyber Resilience Act verlangt (Anhang II), soweit sie für ein freies, nicht 
 
 - **Name**: Caruspex, die App `caruspex` und das Kommandozeilenwerkzeug `caruspex_cli`, für Windows, Linux und
   macOS. Die Version steht im Namen jedes Downloads und in der Änderungsliste jedes Release.
+- **Auf dem Handy**: Die Android-App ist eine Datei (APK) auf der Release-Seite. Die App für iPhone und iPad ist im
+  Test über TestFlight.
 - **Herausgegeben von**: dem Caruspex-Projekt auf [GitHub](https://github.com/SenseiIssei/Caruspex), als freie
   Software unter der MIT-Lizenz. Fragen und Fehler gehören in die [Issues](https://github.com/SenseiIssei/Caruspex/issues).
 - **Zweck**: Diagnosedaten von Autos, Motorrädern und Lkw über einen eigenen Adapter am eigenen Rechner lesen und
@@ -65,6 +67,8 @@ die Prüfsumme zum Vergleich mit der Zeile in `SHA256SUMS`.
 2. Die Daten löschen: Der Knopf **Ablageort öffnen** in den Einstellungen zeigt die Ordner mit den Einstellungen,
    der Garage und den Absturzberichten. Diese löschen. Selbst gespeicherte Aufnahmen und Berichte liegen dort, wo
    man sie gespeichert hat.
+3. Auf dem Handy die App löschen. Damit sind auch ihre Daten gelöscht. Eine Sicherung des Handys kann noch eine
+   Kopie enthalten.
 
 ## Für Entwickler und Firmen {#integrators}
 
