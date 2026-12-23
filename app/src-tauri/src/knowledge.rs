@@ -747,6 +747,7 @@ pub fn match_vin(vin: &str) -> Value {
         "year": m.year,
         "confidence": m.confidence,
         "alternatives": m.alternatives.into_iter().map(generation_info).collect::<Vec<_>>(),
+        "narrowed": m.narrowed,
         "reason": m.reason,
     })
 }

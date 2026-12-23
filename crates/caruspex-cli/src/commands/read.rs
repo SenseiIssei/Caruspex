@@ -206,7 +206,10 @@ pub fn vin(elm: &mut Elm327, as_json: bool) -> i32 {
         for g in &matched.alternatives {
             json.value(&catalog::display_name(g));
         }
-        json.end_array().end_object().end_object();
+        json.end_array()
+            .field("narrowed", &matched.narrowed)
+            .end_object()
+            .end_object();
         say(&json.text());
         return 0;
     }
@@ -290,8 +293,13 @@ pub fn vin(elm: &mut Elm327, as_json: bool) -> i32 {
             "Catalog      : {}, model not recognised\n",
             matched.brand
         ));
-    } else {
+    } else if !matched.narrowed {
         say("Catalog      : no match\n");
+    }
+    if matched.narrowed {
+        for g in &matched.alternatives {
+            say(&format!("Possible     : {}\n", catalog::display_name(g)));
+        }
     }
     0
 }

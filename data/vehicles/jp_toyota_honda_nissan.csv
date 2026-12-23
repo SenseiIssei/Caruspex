@@ -226,7 +226,7 @@ Honda,Prelude,V,1996,2001,coupe,P,,obd2,,,,,,
 Honda,Prelude,VI,2025,0,coupe,H,,,dashleft,,,,,
 Honda,Integra,DC2,1993,2001,coupe,P,,,,Type R,,,,
 Honda,S2000,AP1,1999,2009,roadster,P,,obd2,dashleft,AP2,,,,
-Honda,NSX,NA1,1990,2005,coupe,P,,,,NA2,,,,,
+Honda,NSX,NA1,1990,2005,coupe,P,,,,,,,,,
 Honda,NSX,NC1,2016,2022,coupe,H,,,dashleft,,,,,,
 Honda,Legend,KA9,1996,2004,sedan,P,,obd2,,,,,,
 Honda,Legend,KB1,2004,2012,sedan,P,,,dashleft,,,,,
@@ -387,7 +387,7 @@ Infiniti,Q45,G50,1990,1996,sedan,P,,,,,,,,
 Infiniti,Q45,Y33,1997,2001,sedan,P,,,dashleft,,,,,
 Infiniti,Q45,F50,2002,2006,sedan,P,,,dashleft,,,,,
 Infiniti,G20,P10,1991,1996,sedan,P,,,,,,,,
-Infiniti,I30,A32,1996,1999,sedan,P,,,dashleft,I35,,,,
+Infiniti,I30,A32,1996,1999,sedan,P,,,dashleft,,,,,
 Infiniti,G35,V35,2003,2007,sedan,P,,,dashleft,,,,,
 Infiniti,G37,V36,2008,2013,sedan,P,,,dashleft,G25|Q40,,,,
 Infiniti,M,Y50,2003,2010,sedan,P,,,dashleft,M35|M45,,,,
@@ -408,3 +408,20 @@ Infiniti,QX55,I,2022,2025,suv,P,,,,,,,,,EPA 2022 to 2025
 Infiniti,QX65,I,2027,0,suv,P,,,,,,,,,EPA 2027
 Lexus,TX,I,2024,0,suv,PHX,,,,,,,,,EPA 2024
 Lexus,TZ,I,2027,0,suv,E,,,,,,,,,EPA 2027
+Nissan,NV,F80,2012,2021,van,P,,,,NV1500|NV2500|NV3500|NV Cargo|NV Passenger,,,,,NHTSA complaints 2012 to 2021
+Infiniti,I30,A33,2000,2001,sedan,P,,,,,,,,,NHTSA complaints 2000 to 2001
+Infiniti,I35,A33,2002,2004,sedan,P,,,,,,,,,NHTSA complaints 2002 to 2004
+Infiniti,QX4,R50,1997,2003,suv,P,,,,,,,,,NHTSA complaints 1997 to 2003
+Honda,City,GD,2002,2008,sedan,P,,,,,,,,,OBDb Honda-City
+Honda,City,GM2,2008,2013,sedan,P,,,,,,,,,OBDb Honda-City
+Honda,City,GM6,2013,2023,sedan,PD,,,,,,,,,OBDb Honda-City
+Honda,City,GN,2019,0,sedan,PDH,,,,,,,,,OBDb Honda-City
+Honda,Shuttle,GK8,2015,2022,estate,PH,,,,Fit Shuttle,,,,,OBDb Honda-Shuttle
+Acura,CSX,I,2006,2011,sedan,P,,,,,,,,,OBDb Acura-CSX
+Toyota,Avensis Verso,XM20,2001,2009,mpv,PD,,,,Picnic|Ipsum,,,,,Traficom 2026 first registrations 2001 to 2008
+Toyota,T100,I,1993,1998,pickup,P,,,,,,,,,NHTSA complaints model years 1996 to 1998
+Toyota,Avalon,XX10,1995,1999,sedan,P,,,,,,,,,NHTSA complaints model years 1996 to 1999
+Toyota,Avalon,XX40,2013,2018,sedan,PH,,,,,,,,,NHTSA complaints model years 2013 to 2018
+Toyota,Camry Solara,I,1999,2003,coupe,P,,,,,,,,,NHTSA complaints model years 1999 to 2003
+Toyota,Camry Solara,II,2004,2008,coupe,P,,,,,,,,,NHTSA complaints model years 2004 to 2008
+Lexus,HS,ANF10,2010,2012,sedan,H,,,,HS 250h,,,,,NHTSA complaints model years 2010 to 2011

@@ -99,7 +99,7 @@ Rolls-Royce,Silver Spirit,I,1980,1998,sedan,P,,,,Silver Spur|Silver Spur II|Silv
 Rolls-Royce,Silver Seraph,I,1998,2002,sedan,P,,obd2,,,,,,
 Rolls-Royce,Phantom,VII,2003,2017,sedan,P,,,,RR1|RR2|RR3|Drophead Coupé|Phantom Coupé,,,,,
 Rolls-Royce,Ghost,I,2009,2020,sedan,P,,,,RR4,,,,,
-Rolls-Royce,Wraith,I,2013,2023,coupe,P,,,,Dawn|RR5,,,,,
+Rolls-Royce,Wraith,I,2013,2023,coupe,P,,,,RR5,,,,,
 Rolls-Royce,Phantom,VIII,2017,0,sedan,P,,,,,,,,
 Rolls-Royce,Cullinan,I,2018,0,suv,P,,,,,,,,
 Rolls-Royce,Ghost,II,2020,0,sedan,P,,,,,,,,
@@ -149,7 +149,7 @@ Volvo,S60,II,2010,2018,sedan,PDX,,,,S60L|S60 Cross Country|S60 Inscription,,,,,
 Volvo,V40,II,2012,2019,hatch,PD,,,,V40 Cross Country,,,,
 Volvo,S90,II,2016,0,sedan,PDX,,,,S90L,,,,,
 Volvo,S60,III,2018,0,sedan,PHX,,,,,,,,,
-Volvo,XC40,I,2017,0,suv,PHXE,,,,EX40,,,,,
+Volvo,XC40,I,2017,0,suv,PHXE,,,,,,,,,
 Volvo,EX30,I,2023,0,suv,E,,,,EX30 Cross Country,,,,,
 Volvo,EX90,I,2024,0,suv,E,,,,,,,,
 Saab,900,I,1978,1993,hatch,P,,,,Classic|Cabrio|Turbo 16|T16,,,,,
@@ -182,3 +182,13 @@ MG,S5,I,2025,0,suv,E,,,dashleft,S5 EV|ES5|MGS5 EV,,,,,
 MG,MG4 EV Urban,I,2026,0,hatch,E,,,,MG4 Urban,,,,,RDW e4*2018/858*00271 2026-04
 MG,S6,I,2025,0,suv,E,,,,S6 EV|MGS6 EV,,,,,RDW e9*2018/858*11692 2026-01
 MG,S9,I,2026,0,suv,PX,,,,S9 PHEV|QS|RX9|MGS9 PHEV,,,,,RDW e9*2018/858*11740 2026-04
+Rolls-Royce,Dawn,I,2015,2023,cabrio,P,,,,RR6,,,,,DfT VEH0124: 496 cars built 2015 to 2024
+MG,MG7,I,2007,2013,sedan,P,,,,,,,,,OBDb MG-MG7
+MG,MG7,II,2023,0,sedan,P,,,,,,,,,OBDb MG-MG7
+MG,One,I,2021,0,suv,P,,,,MG One,,,,,OBDb MG-One
+MG,GS,I,2015,2019,suv,P,,,,,,,,,Traficom 2026 first registrations 2017 to 2019
+MG,MG6,I,2010,2017,hatch,PD,,,,,,,,,NZTA MVR 2026-03 model years 2011 to 2017
+MG,IM6,I,2025,0,suv,E,,,,,,,,,NZTA MVR 2026-03 model years 2025 to 2026
+MG,U9,I,2025,0,pickup,D,,,,Maxus Terron 9,,,,,NZTA MVR 2026-03 model years 2025 to 2026
+MG,GT,I,2015,2019,sedan,P,,,,MG GT,,,,,OBDb MG-MG-GT
+MG,GT,II,2020,0,sedan,P,,,,MG GT,,,,,OBDb MG-MG-GT

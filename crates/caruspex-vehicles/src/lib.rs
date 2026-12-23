@@ -5,6 +5,7 @@
 pub mod anatomy;
 pub mod catalog;
 pub mod engines;
+mod frames;
 pub mod moto;
 pub mod recalls;
 pub mod shapes;
@@ -18,3 +19,4 @@ mod generated {
 }
 pub mod vehicles;
 pub mod vin;
+mod vin_models;

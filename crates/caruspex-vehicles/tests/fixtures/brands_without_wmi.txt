@@ -16,11 +16,9 @@ Auto Union
 Autobianchi
 Autozam
 Auverland
-Baojun
 Baolong
 Barkas
 Beaumont
-Bedford
 Bellier
 Binz
 Birba
@@ -41,10 +39,8 @@ Campagna
 Carice
 Carlsson
 Carver
-Caterham
 Champion
 Chrysler Australia
-Ciimo
 CityEL
 Cizeta
 Commuter Vehicles
@@ -60,7 +56,6 @@ Dangel
 De La Chapelle
 DeSoto
 Dearcc
-Denza
 Devaux
 Devrim
 Donkervoort
@@ -81,13 +76,11 @@ Esagono
 Esemka
 Estrima
 Eunos
-Everus
 Evum
 FNM
 FPV
 FSM
 Facel Vega
-Fang Cheng Bao
 Farus
 Fiberfab
 Foday
@@ -127,7 +120,6 @@ ICH-X
 IES
 IFA
 IKA
-IM
 IMV
 Intermeccanica
 Isdera
@@ -153,7 +145,6 @@ Lingxi
 Lloyd
 Lobini
 Local Motors
-Luxeed
 M-Hero
 MP Lafer
 Maextro
@@ -195,8 +186,6 @@ Passport
 Paxster
 Pilgrim
 Polarsun
-Polonez
-Polski Fiat
 Portaro
 Praga
 Prince
@@ -205,10 +194,8 @@ Purvis
 Rambler
 Rastrojero
 Rimac
-Rising
 Robur
 Roding
-Roewe
 Rossion
 Rox
 Ruf
@@ -239,7 +226,6 @@ Superformance
 Sussita
 TAC
 TD Cars
-TVR
 Tarpan
 Teilhol
 Tempo
@@ -254,20 +240,16 @@ Tucker
 Unilli
 VAM
 VUHL
-Vauxhall
 Vector
 Vemag
 Vencer
-Venucia
 Vespa
 W Motors
 Wallyscar
-Western Star
 Wheego
 Wiesmann
 Willys
 YES!
-Yangwang
 Yema
 Yuanhang
 Zacua

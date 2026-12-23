@@ -131,6 +131,12 @@ fn european_model_years_keep_the_alternative() {
     let no_year = decode_vin("WBAAA11000C123456", 2026);
     assert!(no_year.model_years.is_empty());
     assert_eq!(no_year.model_year, 0);
+
+    // Renault and Dacia: 5 at position 10 is not 2005. In the Finnish register
+    // it is the year of 147 of 52,735 cars built from 2005 on.
+    for vin in ["UU1DJF00550123456", "VF1RFA00550123456"] {
+        assert_eq!(decode_vin(vin, 2026).model_year, 0, "{vin}");
+    }
 }
 
 /// Year and certainty of each number; 0 where the VIN holds no year.
@@ -144,7 +150,18 @@ fn a_year_is_read_where_the_maker_writes_it() {
         ("VF1RFA00550123456", 0, false),
         ("VYSP01005S1234567", 0, false),
         // Ford of Europe: position 11, F = 2015; position 10 is the plant's.
-        ("WF0EXXGCBEFY12345", 2015, false),
+        ("WF0EXXGCBEFY12345", 2015, true),
+        // The same outside Europe, the Falcon with AAA at 4 to 6. A Ranger
+        // from the same plant has the year at position 10.
+        ("6FPAAAJGSW8A12345", 2008, true),
+        ("JC0AAASGWB4A12345", 2004, true),
+        ("AFAXXXMJ2XCA12345", 2012, false),
+        ("MNAUXXMAWUJA12345", 2018, false),
+        ("MNBJXXARJBDA12345", 2013, false),
+        ("MNAUMAF50HW123456", 2017, false),
+        // Ford's plant in Turkey: neither position is the year reliably.
+        ("NM0GKXTP6GKG12345", 0, false),
+        ("NM0EXXTTREKG12345", 0, false),
         // Peugeot: a digit there belongs to the model, a letter is the year.
         ("VF38BRHRJ81234567", 0, false),
         ("VF3LBBHZHGS123456", 2016, false),
@@ -158,13 +175,45 @@ fn a_year_is_read_where_the_maker_writes_it() {
         // Opel: an Astra F of 1996, a Corsa from Spain, cars of today.
         ("W0L000051T5123456", 1996, true),
         ("VSX000078S4123456", 1995, true),
-        ("W0L0AHL48A2123456", 2010, false),
+        ("W0L0AHL48A2123456", 2010, true),
         ("VXKUPHNKSN4123456", 2022, true),
         ("VXEYCBMFC12123456", 0, false),
         ("TMAH281AANJ123456", 2022, true),
         ("U5YPH81ACLL123456", 2020, true),
         ("WBA8E51000K123456", 0, false),
         ("WMWXM5107E3123456", 2014, true),
+        // Honda: the cycle in which the model was built, also where the check
+        // digit matches by chance; the HR-V for Europe comes from Mexico.
+        ("SHSRE5870GU000009", 2016, true),
+        ("JHMGK3850HX000009", 2017, true),
+        ("SHHFK6860JU000002", 2018, true),
+        ("JHMRW2840KX000002", 2019, true),
+        ("3HGRU1850GM000001", 2016, true),
+        ("JHMCC75500C000001", 0, false),
+        // Chevrolet from Korea, no check digit.
+        ("KL1MF48D9BC100007", 2011, true),
+        // Mazda for Europe: only 2001 to 2009, and only if it was built then.
+        ("3MZBM646611123456", 0, false),
+        ("3MDDJ6HK611123456", 0, false),
+        ("JMZDK6W7A11123456", 0, false),
+        ("JMZGG128261123456", 2006, true),
+        // Fiat: none behind a type number, except in the Ducato from 2024 on.
+        ("ZFA27000064123456", 0, false),
+        ("ZFA25000002R12345", 0, false),
+        ("ZFA250000R2R12345", 2024, true),
+        // Jeep Renegade for Europe.
+        ("1C4BU0000HP000000", 2017, true),
+        // Mitsubishi, Subaru, Rover.
+        ("JMBXDGG2WHZ000001", 2017, true),
+        ("JMBXTGL3WMZ000001", 0, false),
+        ("JF1GP3LC5FG000001", 2015, true),
+        ("SARRDWBGMAD000001", 0, false),
+        ("SARRDWBGM1D000001", 2001, true),
+        // Land Rover had letters of its own until 1995, the old Jaguars none.
+        ("SALLPAMJ3VA000001", 1997, true),
+        ("SALLDHAB7FA000001", 0, false),
+        ("SALLDWBP7FA000001", 2015, true),
+        ("SAJJHALD3BJ000001", 0, false),
     ] {
         let v = decode_vin(vin, 2026);
         assert_eq!(
@@ -181,6 +230,83 @@ fn a_year_is_read_where_the_maker_writes_it() {
             assert!(v.check_digit_ok && v.model_years.is_empty(), "{vin}");
         }
     }
+}
+
+// That a letter at position 7 means 2010 or later holds for light vehicles only.
+#[test]
+fn heavy_trucks_do_not_follow_the_position_7_rule() {
+    let _g = lock();
+    for (start, year) in [("2FUJA6CKX7L", 2007), ("2FZHAZASXXA", 1999)] {
+        let v = decode_vin(&with_check_digit(&format!("{start}123456")), 2026);
+        assert_eq!(
+            (v.model_year, v.model_year_certain),
+            (year, true),
+            "{start}"
+        );
+    }
+    // The old Mercedes from South Africa name their series as those from
+    // Germany do.
+    assert_eq!(decode_vin("ADB1240226F123456", 2026).model_code, "124");
+}
+
+// Counted in the register of New Zealand: position 10 is always 0 with Maruti
+// and the older UD trucks, and a letter that is no year with Nissan of Spain,
+// Thailand and India.
+#[test]
+fn nissan_and_ud_write_a_year_only_in_some_plants() {
+    let _g = lock();
+    for (vin, year) in [
+        ("JNBMK211A0AA12345", 0),
+        ("JNCMK25E07A123456", 2007),
+        ("VSKCTND40U0123456", 0),
+        ("MNTCB2D23A0012345", 0),
+        ("7A7222BD2V5123456", 0),
+        ("MBHZF63S00G123456", 0),
+        ("VWASHTF2475123456", 2007),
+    ] {
+        assert_eq!(decode_vin(vin, 2026).model_year, year, "{vin}");
+    }
+}
+
+// Cars built for Japan have a frame number instead of a VIN.
+#[test]
+fn a_frame_number_from_japan_names_the_model() {
+    let _g = lock();
+    let found = |number: &str| {
+        let v = decode_vin(number, 2026);
+        assert!(v.valid && v.problems.is_empty(), "{number}");
+        assert_eq!(v.country, "Japan");
+        assert!(v.model_years.is_empty() && !v.check_digit_applies);
+        let m = catalog::match_vin(&v);
+        let names: Vec<String> = m
+            .generation
+            .into_iter()
+            .chain(m.alternatives)
+            .map(|g| format!("{} {} {}", g.brand, g.model, g.generation))
+            .collect();
+        (v, names)
+    };
+    let (v, names) = found("NZE121-1234567");
+    assert_eq!(
+        (v.brand.as_str(), v.model_code.as_str()),
+        ("Toyota", "NZE121")
+    );
+    assert_eq!(v.serial, "1234567");
+    assert_eq!(names, ["Toyota Corolla E120"]);
+    assert_eq!(found("he12012345").1, ["Nissan Note E12"]);
+    assert_eq!(found("CL9-1234567").1, ["Honda Accord VII"]);
+    // Two makers used the same code for different cars.
+    let (v, names) = found("ZE1-012345");
+    assert_eq!(v.brand_candidates, ["Nissan", "Honda"]);
+    assert_eq!(names, ["Nissan Leaf ZE1", "Honda Insight ZE1"]);
+    // Sister models of two makers.
+    let (v, _) = found("VM20-012345");
+    assert!(v.brand.is_empty());
+    assert_eq!(v.brand_candidates, ["Nissan", "Mitsubishi"]);
+    assert_eq!(found("DE3FS-123456").1, ["Mazda 2 DE"]);
+    assert_eq!(found("BP5-123456").1, ["Subaru Legacy BL"]);
+    // A code no register shows is no frame number.
+    assert!(!decode_vin("ZZZ99-1234567", 2026).valid);
 }
 
 #[test]
@@ -200,22 +326,22 @@ fn wmi_lookups_cover_old_and_new_makers() {
     assert_eq!(brand_of("5GR"), "Hummer");
     assert_eq!(brand_of("ZLA"), "Lancia");
     assert_eq!(brand_of("XTA"), "Lada");
-    assert_eq!(brand_of("KLA"), "Daewoo");
+    assert_eq!(brand_of("KLA"), "Daewoo|Chevrolet");
     assert_eq!(brand_of("5YJ"), "Tesla");
     assert_eq!(brand_of("XP7"), "Tesla");
     assert_eq!(brand_of("LPS"), "Polestar");
-    assert_eq!(brand_of("LGX"), "BYD");
+    assert_eq!(brand_of("LGX"), "BYD|Fang Cheng Bao");
     assert_eq!(brand_of("HJN"), "NIO");
     assert_eq!(brand_of("KMT"), "Genesis");
     assert_eq!(brand_of("7PD"), "Rivian");
     assert_eq!(brand_of("50E"), "Lucid");
     assert_eq!(brand_of("RLL"), "VinFast");
-    assert_eq!(brand_of("LSJ"), "MG");
+    assert_eq!(brand_of("LSJ"), "MG|Roewe|IM|Rising");
     assert_eq!(brand_of("VSS"), "SEAT|Cupra");
     // Two character entries catch the rest of a range.
     assert_eq!(brand_of("JTD"), "Toyota");
     assert_eq!(brand_of("JTH"), "Lexus");
-    assert_eq!(brand_of("JN1"), "Nissan");
+    assert_eq!(brand_of("JN1"), "Nissan|Infiniti");
     assert!(find_wmi("QQQ").is_none());
 
     assert!(wmi_table().len() > 250);
@@ -345,7 +471,7 @@ fn tesla_writes_the_model_into_position_4() {
 #[test]
 fn without_a_model_code_the_brand_is_still_known() {
     let _g = lock();
-    let m = catalog::match_vin(&decode_vin("VF7AAAAAAAA000001", 2026));
+    let m = catalog::match_vin(&decode_vin("VF7ZZZZZZAA000001", 2026));
     assert!(m.confidence <= 30);
     assert!(!m.reason.is_empty());
 
@@ -626,14 +752,11 @@ fn new_brands_are_recognised_from_the_vin_and_found_in_the_catalog() {
     let cases = [
         ("HXMAA1234R0000001", "Xiaomi"),
         ("L1NSPGHB5PA000001", "Xpeng"),
-        ("LJ1EEAUU6P0000001", "NIO"),
         ("LW433B1A0P0000001", "Li Auto"),
         ("LFZ63AL55RD000001", "Leapmotor"),
-        ("LM8F7G1A5PA000001", "Aito"),
         ("SC6GM1CA5PE000001", "INEOS"),
         ("YSMYKEAE5PB000001", "Polestar"),
         ("LSH14J7C5PA000001", "Maxus"),
-        ("LFPH4ACP5P1000001", "Hongqi"),
     ];
     for (vin, brand) in cases {
         let v = decode_vin(vin, 2026);
@@ -642,8 +765,11 @@ fn new_brands_are_recognised_from_the_vin_and_found_in_the_catalog() {
     }
     // A code shared by several brands of one group lists all of them.
     for (vin, brands) in [
-        ("LVVDB21B5PD000001", &["Jaecoo"][..]),
+        ("LVVDB21B5SC000001", &["Jaecoo", "Chery"][..]),
         ("LDP95H961PE000001", &["Voyah", "Dongfeng"]),
+        ("LJ1EEAUU6P0000001", &["NIO", "JAC"]),
+        ("LM8F7G1A5PA000001", &["Aito", "Seres"]),
+        ("LFPH4ACP5P1000001", &["Hongqi", "Mazda"]),
         ("LS6A3E0A5PB000001", &["Avatr", "Deepal"]),
     ] {
         let v = decode_vin(vin, 2026);
@@ -702,7 +828,7 @@ fn the_codes_of_the_second_round_name_their_brand() {
         ("RKR", "Yamaha"),
         ("ML5", "Kawasaki"),
         ("ML0", "Ducati"),
-        ("JAL", "Isuzu|Chevrolet"),
+        ("JAL", "Isuzu|Chevrolet|Hino"),
         ("KL5", "Suzuki"),
         ("LRB", "Buick|Cadillac"),
         ("ML3", "Mitsubishi"),
@@ -730,7 +856,7 @@ fn the_codes_of_the_second_round_name_their_brand() {
         ("2G6", "Cadillac"),
         ("2G7", "Pontiac"),
         ("2G8", "Chevrolet"),
-        ("2C1", "Chevrolet"),
+        ("2C1", "Chevrolet|Geo"),
         ("2CK", "Pontiac|GMC"),
         ("2CT", "GMC"),
         ("3GB", "Chevrolet"),
@@ -745,7 +871,7 @@ fn the_codes_of_the_second_round_name_their_brand() {
         ("3G3", "Oldsmobile"),
         ("3G4", "Buick"),
         ("3G5", "Buick"),
-        ("1Y1", "Chevrolet"),
+        ("1Y1", "Chevrolet|Geo"),
         ("6G3", "Chevrolet"),
         ("KL2", "Pontiac"),
         ("1F6", "Ford"),
@@ -777,7 +903,7 @@ fn the_codes_of_the_second_round_name_their_brand() {
         ("2D8", "Dodge"),
         ("2V4", "Volkswagen"),
         ("2V8", "Volkswagen"),
-        ("2C4", "Chrysler|Dodge|Volkswagen"),
+        ("2C4", "Chrysler|Dodge|Volkswagen|Lancia"),
         ("2A8", "Chrysler"),
         ("2C8", "Chrysler"),
         ("3A4", "Chrysler"),
@@ -825,9 +951,9 @@ fn the_codes_of_the_second_round_name_their_brand() {
         ("7FC", "Rivian"),
         ("7UU", "Lucid"),
         ("2S2", "Suzuki"),
-        ("JG1", "Chevrolet"),
+        ("JG1", "Chevrolet|Geo"),
         ("JG7", "Suzuki"),
-        ("JGC", "Suzuki"),
+        ("JGC", "Suzuki|Geo"),
         ("JS4", "Suzuki"),
         ("VSA", "Mercedes-Benz"),
         ("WMX", "Mercedes-Benz"),
@@ -1105,6 +1231,22 @@ fn maker_codes_from_the_rest_of_the_world() {
         ("NLN", "Karsan|Peugeot"),
         // Scooters: no car of the brand is offered.
         ("VGA", "Peugeot Motocycles"),
+        ("2FU", "Freightliner"),
+        ("2FZ", "Sterling"),
+        ("5KJ", "Western Star"),
+        ("3BH", "Freightliner|Western Star"),
+        ("WD1", "Dodge|Freightliner|Mercedes-Benz"),
+        ("WEB", "Mercedes-Benz"),
+        ("LB1", "Mercedes-Benz"),
+        ("KPD", "SsangYong|Mercedes-Benz"),
+        ("JNB", "UD Trucks"),
+        ("JNE", "UD Trucks"),
+        ("VNV", "Nissan"),
+        ("MNT", "Nissan"),
+        ("MDH", "Nissan|Datsun"),
+        ("MBH", "Suzuki|Nissan"),
+        ("MMA", "Mitsubishi"),
+        ("LGB", "Nissan|Infiniti|Venucia"),
     ] {
         let v = decode_vin(wmi, 2026);
         assert_eq!(v.brand_candidates.join("|"), brands, "{wmi}");
@@ -1357,6 +1499,390 @@ fn the_vin_of_a_4runner_of_2003_or_2004_is_known() {
     }
 }
 
+/// Model of the pick, or the models that stay open.
+fn models_of(vin: &str) -> (String, bool) {
+    let m = catalog::match_vin(&decode_vin(vin, 2026));
+    match m.generation {
+        Some(g) => (format!("{} {} {}", g.brand, g.model, g.generation), false),
+        None if m.narrowed => {
+            let l: Vec<_> = m.alternatives.iter().map(|g| g.model).collect();
+            (l.join("|"), true)
+        }
+        None => (String::new(), false),
+    }
+}
+
+#[test]
+fn ford_and_nissan_for_north_america_name_the_model() {
+    let _g = lock();
+    for (vin, want) in [
+        ("1FTFW1E50MKA00001", "Ford F-150 XIV"),
+        ("1FT6W1EV0NWA00001", "Ford F-150 Lightning I"),
+        ("1FT8W2BT0GEA00001", "Ford F-250 Super Duty II"),
+        ("1FMCU9G90EUA00001", "Ford Escape III"),
+        ("3FA6P0H70DRA00001", "Ford Fusion II"),
+        ("1FA6P8CF0PF100001", "Ford Mustang S550"),
+        ("3FMTK3SU0MMA00001", "Ford Mustang Mach-E I"),
+        ("2LMDJ8JK0CBL00001", "Lincoln MKX I"),
+        ("2LMPJ8LP0JBL00001", "Lincoln MKX II"),
+        ("4M2CN8B70AKJ00001", "Mercury Mariner I"),
+        ("1N4AL3AP0FC100001", "Nissan Altima L33"),
+        ("1N4AZ0CP0DC400001", "Nissan Leaf ZE0"),
+        ("JN8AZ08W03W200001", "Nissan Murano Z50"),
+        ("5N1AT2MV0LC700001", "Nissan Rogue T32"),
+        ("5N1DL0MN0KC500001", "Infiniti QX60 L50"),
+        ("JNKCA31A01T000001", "Infiniti I30 A33"),
+        ("JNRDR09Y02W200001", "Infiniti QX4 R50"),
+    ] {
+        let vin = with_check_digit(vin);
+        assert_eq!(models_of(&vin), (want.to_string(), false), "{vin}");
+    }
+    // The code of the Taurus was that of the Five Hundred before.
+    let taurus = |vin: &str| models_of(&with_check_digit(vin)).0;
+    assert_eq!(taurus("1FAHP24W08G100001"), "Ford Taurus V");
+    assert_eq!(taurus("1FAFP24105G100001"), "Ford Five Hundred I");
+    // The same code for the MKC and, from 2020, the Corsair.
+    assert_eq!(taurus("5LMCJ1C90HUL00001"), "Lincoln MKC I");
+    assert_eq!(taurus("5LMCJ1C90LUL00001"), "Lincoln Corsair I");
+    // A code nobody counted: nothing is claimed.
+    let m = catalog::match_vin(&decode_vin(&with_check_digit("5LMCZ9Z90HUL00001"), 2026));
+    assert!(m.generation.is_none() && !m.narrowed);
+}
+
+#[test]
+fn nissan_for_europe_writes_the_generation_into_the_vin() {
+    let _g = lock();
+    for (vin, want) in [
+        ("SJNFAAJ10U1234567", "Nissan Qashqai J10"),
+        ("SJNFBNJ11U1234567", "Nissan Qashqai J11"),
+        ("SJNFAAZE1U0012345", "Nissan Leaf ZE1"),
+        ("SJNFAAF15U1234567", "Nissan Juke F15"),
+        ("JN1TBNT32U0012345", "Nissan X-Trail T32"),
+        ("JN1T33TA5U0012345", "Nissan X-Trail T33"),
+        ("VNVK14G0012345678", "Nissan Micra K14"),
+        ("MDHFBUK13U0012345", "Nissan Micra K13"),
+        ("VSKCVND40U0012345", "Nissan Navara D40"),
+        ("VSKHAAME0U0012345", "Nissan NV200 M20"),
+    ] {
+        assert_eq!(models_of(vin), (want.to_string(), false), "{vin}");
+    }
+}
+
+#[test]
+fn psa_names_the_model_or_the_few_that_share_the_code() {
+    let _g = lock();
+    for (vin, want) in [
+        ("VF3CCHMZ6ET000001", "Peugeot 208 I"),
+        ("VF3CUHNZTFY000001", "Peugeot 2008 I"),
+        ("VR3UPHNKXLT000001", "Peugeot 208 II"),
+        ("VF32AKFWA44000001", "Peugeot 206 I"),
+        ("VF7SXHMZ6JT000001", "Citroën C3 III"),
+        ("VF7SA5FS0BW000001", "DS DS 3 I"),
+        ("VR1URHNKKL1000001", "DS DS 3 Crossback I"),
+        ("VF7PNCFB489000001", "Citroën C1 I"),
+        ("VXKUPHNKKL4000001", "Opel Corsa F"),
+        ("VXKUSHNKKM1000001", "Opel Mokka B"),
+        ("VF7SHHMZ0CT000001", "Citroën C3 Picasso I"),
+        ("VF3DDHMZ6EJ000001", "Peugeot 301 I"),
+    ] {
+        assert_eq!(models_of(vin), (want.to_string(), false), "{vin}");
+    }
+    assert_eq!(
+        models_of("VF3MRHNYHHS000001"),
+        ("3008|5008".to_string(), true)
+    );
+    // A code used again: the year decides. The digit of an old car is none.
+    assert_eq!(models_of("VF38ERHRH81000001").0, "406|508");
+    assert_eq!(models_of("VF38ERHRHBL000001").0, "Peugeot 508 I");
+    let v = decode_vin("VF38ERHRH81000001", 2026);
+    assert!(v.model_years.is_empty() && !v.notes.is_empty());
+    // Codes that stood for another car before: a car without a year in its VIN
+    // is offered both, a letter from 2010 on settles it.
+    for (vin, want) in [
+        ("VF34B5FT000000001", "308|405"),
+        ("VF34EHRH000000001", "308|405"),
+        ("VF33ANFU000000001", "307|309"),
+        ("VF33CNFU000000001", "307|309"),
+        ("VF37HRHY000000001", "306|Partner"),
+    ] {
+        assert_eq!(models_of(vin), (want.to_string(), true), "{vin}");
+    }
+    assert_eq!(models_of("VF34B5FT0BS000001").0, "Peugeot 308 I");
+    // The first Jumpy had the letters of the C4 of today under the older VF7.
+    assert_eq!(models_of("VF7BDRHZ000000001").0, "Citroën Jumpy I");
+    assert_eq!(models_of("VR7BAHNS0ME000001").0, "Citroën C4 III");
+    assert_eq!(models_of("VF7KFRHC0CS000001").0, "DS DS 5 I");
+    // The Citroën and the DS of one code: the brand stays with the car.
+    let m = catalog::match_vin(&decode_vin("VF7NXRHE8CY000001", 2026));
+    assert_eq!(m.brand, "DS");
+}
+
+#[test]
+fn a_european_ford_has_year_and_model_elsewhere() {
+    let _g = lock();
+    // Positions 7 to 10 are plant and model, 11 is the year.
+    let v = decode_vin("WF0DXXGAKDFA12345", 2026);
+    assert_eq!((v.year_code, v.model_year), ('F', 2015));
+    for (vin, want) in [
+        ("WF0DXXGAKDFA12345", "Ford Fiesta Mk6"),
+        ("WF0AXXWPMAFA12345", "Ford Kuga II"),
+        ("WF02XXERK2MA12345", "Ford Puma II"),
+        ("WF01XXERK1JA12345", "Ford EcoSport B515"),
+        ("WF02XXERK1SA12345", "Ford Puma II"),
+        ("WF0FXXGBBFVA12345", "Ford Mondeo Mk2"),
+        ("WF0FXXGBBFMA12345", "Ford Sierra I"),
+        ("WF0TK3SU0MMA12345", "Ford Mustang Mach-E I"),
+        ("WF0HXXTTGHHA12345", "Ford Transit Mk8"),
+        ("WF03XXTTGHLA12345", "Ford Transit Custom I"),
+        ("WF0RXXTTPU5A12345", "Ford Transit Connect I"),
+        ("WF0AXXGCBMDA12345", "Ford Focus Mk3"),
+        ("WF0FXXGBBFSA12345", "Ford Mondeo Mk1"),
+        ("WF0FXXGCAFLA12345", "Ford Orion I"),
+        ("WF0AXXGCAFVA12345", "Ford Escort Mk6"),
+        ("MAJPXXMTKTKA12345", "Ford Ka+ III"),
+        ("SFAEXXBDVEYB12345", "Ford Transit Mk6"),
+        ("WF0AXXTACWKB12345", "Ford Transit Courier I"),
+        ("MPBCMFF60NX123456", "Ford Ranger P703"),
+    ] {
+        assert_eq!(models_of(vin), (want.to_string(), false), "{vin}");
+    }
+    // Position 4 is open: the Transit and the Transit Custom are both offered.
+    assert_eq!(
+        models_of("WF0AXXTTGHKA12345"),
+        ("Transit|Transit Custom".to_string(), true)
+    );
+    // The Transit Connect III keeps its year at position 10.
+    assert_eq!(decode_vin("WF0EXXSK1PR123456", 2026).model_year, 2023);
+    // A code no register shows: nothing is claimed.
+    let m = catalog::match_vin(&decode_vin("WF0AXXQQQQSA12345", 2026));
+    assert!(m.generation.is_none() && !m.narrowed);
+    // The Focus RS for the USA follows the American layout.
+    let us = with_check_digit("WF0DP3TH0H4100001");
+    assert_eq!(decode_vin(&us, 2026).model_year, 2017);
+    assert_eq!(models_of(&us).0, "Ford Focus Mk3");
+}
+
+#[test]
+fn a_bmw_key_used_twice_offers_both_series() {
+    let _g = lock();
+    // Cars for Europe carry no year, so both stay possible.
+    for (key, want) in [
+        ("AE4", ["3er", "8er"]),
+        ("EA7", ["6er", "6er"]),
+        ("FE8", ["7er", "X5"]),
+        ("FH8", ["7er", "X6"]),
+    ] {
+        let vin = format!("WBA{key}1000A000001");
+        let m = catalog::match_vin(&decode_vin(&vin, 2026));
+        let mut models: Vec<_> = m.alternatives.iter().map(|g| g.model).collect();
+        models.sort_unstable();
+        assert_eq!(models, want, "{vin}");
+        assert!(m.generation.is_none(), "{vin}");
+    }
+    // An old key ends with its series: the E30 was built until 1994.
+    let new = decode_vin("WBAAE4C00LA000001", 2026);
+    assert_eq!(new.model_year, 2020);
+    assert_eq!(
+        catalog::match_vin(&new).generation.unwrap().generation,
+        "G15"
+    );
+    // Motorcycles read alike at positions 4 to 7 and are no cars.
+    for wmi in ["WB1", "WB3", "WB4"] {
+        let vin = format!("{wmi}41DU010S000001");
+        assert_eq!(decode_vin(&vin, 2026).brand_candidates, ["BMW"], "{vin}");
+        assert_eq!(models_of(&vin).0, "", "{vin}");
+    }
+    let brands = |vin: &str| decode_vin(vin, 2026).brand_candidates;
+    assert_eq!(brands("SLATV4C00RU000001"), ["Rolls-Royce"]);
+    assert_eq!(brands("X4XKS494X00000001"), ["BMW"]);
+}
+
+#[test]
+fn a_honda_shows_its_year_and_its_motorcycles_are_no_cars() {
+    let _g = lock();
+    let years = |vin: &str| {
+        let v = decode_vin(vin, 2026);
+        (v.model_years, v.model_year_certain)
+    };
+    assert_eq!(years("SHHFK28809U000001"), (vec![2009], true));
+    assert_eq!(years("3HGGK5850GM000001"), (vec![2016], true));
+    assert_eq!(years("NLAFC6640HW000001"), (vec![2017], true));
+    // Europe until about 1998: no year.
+    assert_eq!(years("SHHCE77300U000001"), (vec![], false));
+    // From Japan the letters stand for two years, the model decides.
+    assert_eq!(years("JHMGR3860MX000001"), (vec![2021], true));
+    let year = |vin: &str| catalog::match_vin(&decode_vin(vin, 2026)).year;
+    assert_eq!(year("JHMGR3860MX000001"), 2021);
+    assert_eq!(year("JHMEG8640PS000001"), 1993);
+    // NC1 is the NSX of the car plant and an NC750 of the motorcycle plant.
+    assert_eq!(models_of("19UNC1B09JY000001").0, "Acura NSX NC1");
+    let bike = catalog::match_vin(&decode_vin("JH2NC1000JK000001", 2026));
+    assert!(bike.generation.is_none_or(|g| g.model != "NSX"));
+}
+
+/// Made up numbers after the patterns of each maker.
+#[test]
+fn one_table_names_the_models_of_all_makers() {
+    let _g = lock();
+    for (vin, want) in [
+        ("WBA11DW0509A00001", "BMW 5er G30"),
+        ("WBA41HD0X0FA00001", "BMW i4 G26"),
+        ("WMW21BS0X02A00001", "Mini Countryman F60"),
+        // Built in China: an iX3 of its own, no X3.
+        ("WBY7X4100N0000001", "BMW iX3 G08"),
+        ("WBY41DU010S000001", "BMW iX3 G08"),
+        ("WBY42DU010S000001", "BMW iX3 G08"),
+        ("SCAXZ8C00KU000001", "Rolls-Royce Dawn I"),
+        ("SCA666D00HU000001", "Rolls-Royce Dawn I"),
+        // Mercedes: letters as in the USA, and digits that position 7 divides.
+        ("W1NKM8HB4PF000001", "Mercedes-Benz GLC X254"),
+        ("W1KMJ4HB5RF000001", "Mercedes-Benz CLE C236"),
+        ("W1KMK4HB5RF000001", "Mercedes-Benz CLE C236"),
+        ("W1KFJ4HB5TF000001", "Mercedes-Benz CLA C178"),
+        ("W1KFM4HB5TF000001", "Mercedes-Benz CLA C178"),
+        ("W1N2M4HB5TF000001", "Mercedes-Benz GLC Electric I"),
+        ("W1N2476871J000001", "Mercedes-Benz GLB X247"),
+        ("WDC2049021F000001", "Mercedes-Benz GLK X204"),
+        ("WDD2040021A100005", "Mercedes-Benz C-Klasse W204"),
+        ("HESXR1C4XPS000001", "Smart #1 HX11"),
+        ("W0L000051T5123456", "Opel Astra F"),
+        ("W0LPE6EC4B1000001", "Opel Astra J"),
+        // Honda: positions 4 to 6, the same code with another plant or year.
+        ("SHHFK28809U000001", "Honda Civic VIII"),
+        ("SHHFK2760EU000001", "Honda Civic IX"),
+        ("SHSRE58507U000001", "Honda CR-V III"),
+        ("SHSRE5870DU000001", "Honda CR-V IV"),
+        ("JHMCL95805C000001", "Honda Accord VII"),
+        ("JH4CL96805C000001", "Acura TSX I"),
+        ("JHMGK5850GX000001", "Honda Jazz GK"),
+        // Longer codes than those of the Adam, Zafira Tourer, Corsa and Vectra.
+        ("W0L0MFF19Y5000001", "Opel Astra F"),
+        ("W0L0MAP08C6000001", "Opel Adam I"),
+        ("W0VPD5E10J8000001", "Opel Astra J"),
+        ("W0VPD9E10J1000001", "Opel Zafira Tourer C"),
+        ("W0L0SBF25Y4000001", "Opel Combo B"),
+        ("W0L0SBF08Y4000001", "Opel Corsa B"),
+        ("W0L0ZCF4841000001", "Opel Signum C"),
+        ("W0L0ZCF6941000001", "Opel Vectra C"),
+        ("1G0R86E40CU100001", "Opel Ampera I"),
+        ("VF15RBF0A50000001", "Renault Clio IV"),
+        ("VYSP0100000000001", "Renault 5 E-Tech I"),
+        ("UU15SDAG550000001", "Dacia Sandero II"),
+        ("KNAFC81BGR6000001", "Kia EV3 SV1"),
+        // A Kia of a Hyundai plant and a Hyundai of a Kia plant.
+        ("TMAEHB1CP9J000001", "Kia Venga YN"),
+        ("U5YZU81BABL000001", "Hyundai ix35 LM"),
+        ("NLHBM81CGMZ000001", "Hyundai Bayon BC3"),
+    ] {
+        assert_eq!(models_of(vin), (want.to_string(), false), "{vin}");
+    }
+    for (vin, want) in [
+        ("UU1DJF00550000001", "Jogger|Sandero"),
+        ("UU1DJF01550000001", "Bigster|Duster"),
+        ("VF1RHN00X70000001", "Austral|Espace|Rafale"),
+        // Renault builds the Colt.
+        ("VF1RJA00565000001", "Clio|Colt"),
+    ] {
+        assert_eq!(models_of(vin), (want.to_string(), true), "{vin}");
+    }
+    for (vin, want) in [
+        ("SHSRE5870GU000009", "Honda CR-V IV"),
+        ("SHSRE587070000009", "Honda CR-V III"),
+        ("3MZBM646611123456", "Mazda 3 BM"),
+        ("JMZNB18P201123456", "Mazda MX-5 NB"),
+        // The Mazda 2 DY for Europe reads like an MX-5 at positions 4 and 5.
+        ("JMZNB1WPJN1123456", "Mazda 2 DY"),
+        ("SB1K93BE00E000001", "Toyota Corolla E210"),
+        ("JF1ZN6L70H1000001", "Toyota GT86 ZN6"),
+        ("3C4PFABB0CT000001", "Fiat Freemont I"),
+        ("ZFA31200003000001", "Fiat Panda III"),
+        ("ZAR94000007000001", "Alfa Romeo Giulietta 940"),
+        ("KL1MF48D9BC100007", "Chevrolet Spark M300"),
+        ("SALVA2BG8KH000001", "Land Rover Range Rover Evoque L538"),
+        ("SALGA2EF1NA000001", "Land Rover Range Rover L405"),
+        ("LSJW74090LZ000001", "MG ZS II"),
+        ("TSMLYE21S00000001", "Suzuki Vitara LY"),
+        ("JMBXDGG2WHZ000001", "Mitsubishi Outlander GF"),
+        ("YS3FB45S041000001", "Saab 9-3 II"),
+        // Position 10 and 11, year and plant, tell the cars of BYD apart.
+        ("LGXCE4CB5P2000001", "BYD Atto 3 I"),
+        ("L1NNSGHA0S0000001", "Xpeng G6 I"),
+        ("KL3CD26RJ9B000001", "Holden Captiva CG"),
+        ("3G0AXXEV5KL000001", "Holden Equinox EQ"),
+        ("MMU147DK0EH000001", "Holden Colorado RG"),
+        ("2CKDL63F076000001", "Pontiac Torrent I"),
+        ("1B3EL46R05N000001", "Dodge Stratus II"),
+        ("JTFHX02P100000001", "Toyota Hiace H200"),
+        ("ZFA32300000000001", "Fiat Linea I"),
+    ] {
+        assert_eq!(models_of(vin), (want.to_string(), false), "{vin}");
+    }
+    // The maker code says Dodge and Subaru, the model does not.
+    for (vin, brand) in [
+        ("3C4PFABB0CT000001", "Fiat"),
+        ("JF1ZN6L70H1000001", "Toyota"),
+        ("KL1MF48D9BC100007", "Chevrolet"),
+        ("3G0AXXEV5KL000001", "Holden"),
+        // Has the maker code of Maxus.
+        ("LSFJM11C0SA000001", "MG"),
+    ] {
+        assert_eq!(decode_vin(vin, 2026).brand, brand, "{vin}");
+    }
+    // Volvo: only where the check digit fits, per model year.
+    let volvo = with_check_digit("YV4EH0KA0S1000001");
+    assert_eq!(models_of(&volvo), ("Volvo EX90 I".to_string(), false));
+}
+
+#[test]
+fn a_volvo_for_europe_names_its_model_at_positions_4_and_5() {
+    let _g = lock();
+    for (vin, want) in [
+        ("YV1XZ16K1S2000001", "Volvo XC40 I"),
+        ("YV1UZ25V0K1000001", "Volvo XC60 II"),
+        ("LYVUZ25V0N1000001", "Volvo XC60 II"),
+        ("YV1BW84F0C1000001", "Volvo V70 III"),
+        // Two series each: the year decides.
+        ("YV1LS5502V2000001", "Volvo 850 I"),
+        ("YV1LS5502W2000001", "Volvo S70 I"),
+        ("YV1LW5502T2000001", "Volvo 850 I"),
+        ("YV1LW5502X2000001", "Volvo V70 I"),
+        // The same two letters: a Volvo and a Polestar.
+        ("YV1VS1550X2000001", "Volvo S40 I"),
+        ("LPSVSEDEEML000001", "Polestar Polestar 2 I"),
+        ("YSMVSEDE0PL000001", "Polestar Polestar 2 I"),
+        // Built in the Netherlands.
+        ("XLBKC1550PC000001", "Volvo 440 I"),
+    ] {
+        assert_eq!(models_of(vin), (want.to_string(), false), "{vin}");
+    }
+    // 70 stands for the 740 and the 760.
+    assert_eq!(
+        models_of("YV1704850G1000001"),
+        ("740|760".to_string(), true)
+    );
+    // MV was the V40 until 2019. In North America the letters mean something
+    // else from 2010 on, which only counts with a check digit that fits.
+    assert_eq!(models_of("YV1MV3600E2000001").0, "Volvo V40 II");
+    assert_eq!(models_of("YV1MV36K0S2000001").0, "");
+}
+
+#[test]
+fn trucks_of_volvo_and_daf_name_their_model() {
+    let _g = lock();
+    assert_eq!(models_of("YV2RT40A0KB000001").0, "Volvo Trucks FH FH4");
+    assert_eq!(models_of("YV5RT40A0PA000001").0, "Volvo Trucks FH FH5");
+    // FM and FMX carry the same letters.
+    assert_eq!(models_of("YV2XG30G0HA000001"), ("FM|FMX".to_string(), true));
+    // A DAF carries no year, and its letters stand further back.
+    let daf = decode_vin("XLRTEH4300G000001", 2026);
+    assert_eq!((daf.brand.as_str(), daf.model_year), ("DAF", 0));
+    assert_eq!(models_of("XLRTEH4300G000001").0, "DAF XF Euro 6");
+    assert_eq!(
+        models_of("XLRTEF5300G000001"),
+        ("XF|XG|XD".to_string(), true)
+    );
+}
+
 /// Cars sold outside Europe and North America (data/vehicles/world_*.csv):
 /// found by name, but never before the car of the same name sold here.
 #[test]
@@ -1424,6 +1950,156 @@ fn an_assumed_socket_promises_no_full_diagnosis() {
     // A documented one stays a full one.
     let yaris = catalog::find_generation("Toyota", "Yaris", 2015).unwrap();
     assert_eq!(catalog::support_for(yaris, 2015, 0), ObdSupport::Full);
+}
+
+#[test]
+fn an_old_porsche_is_not_taken_for_a_new_one() {
+    let _g = lock();
+    // The same keys at positions 7 and 8 came back after 30 years. The plant
+    // and the characters behind it tell the cars apart.
+    for (vin, want, year) in [
+        ("WP0ZZZ92ZEN400001", "Porsche 924 I", 1984),
+        ("WP0ZZZ92ZES840001", "Porsche 928 I", 1984),
+        ("WP0ZZZ95ZGN140001", "Porsche 944 I", 1986),
+        ("WP0ZZZ91ZES100001", "Porsche 911 G-Modell", 1984),
+        ("WP0ZZZ99ZTS310001", "Porsche 911 993", 1996),
+        ("WP0ZZZ99ZTS210001", "Porsche 911 992", 2026),
+        ("WP0ZZZ96ZNS800001", "Porsche 968 I", 1992),
+        ("WP0ZZZ96ZNS400001", "Porsche 911 964", 1992),
+        ("WP0ZZZ98Z8U720001", "Porsche Boxster 987", 2008),
+        ("WP0ZZZ98Z8U750001", "Porsche Cayman 987c", 2008),
+        ("WP1ZZZ92ZEL400001", "Porsche Cayenne 92A", 2014),
+    ] {
+        assert_eq!(models_of(vin), (want.to_string(), false), "{vin}");
+        assert_eq!(decode_vin(vin, 2026).model_year, year, "{vin}");
+    }
+    // Many papers have the letter O instead of the zero.
+    let typed = decode_vin("WPOZZZ99ZTS310001", 2026);
+    assert!(typed.valid, "{:?}", typed.problems);
+    assert_eq!(typed.vin, "WP0ZZZ99ZTS310001");
+    // Any other O is still pointed out.
+    assert!(!decode_vin("WPOZZZ99ZTS31OOO1", 2026).valid);
+}
+
+#[test]
+fn a_subaru_that_another_maker_built_is_a_subaru() {
+    let _g = lock();
+    for (vin, want) in [
+        ("JDAM300F001000001", "Subaru Justy IV"),
+        ("TSMNHY21S00500001", "Subaru Justy III"),
+        ("JF1BC5LJ3SB000001", "Subaru Legacy BC"),
+        ("JF1BCBBE0TG000001", "Subaru Uncharted I"),
+        ("JF1AC4AY0AB000001", "Subaru Leone III"),
+        ("JF1AGDHC0TG000001", "Subaru E-Outback I"),
+        ("JF1GRFKH3AG000001", "Subaru Impreza WRX GR"),
+    ] {
+        assert_eq!(models_of(vin), (want.to_string(), false), "{vin}");
+    }
+    // The Sirion has the same numbers but for the last letter of its type.
+    assert_eq!(decode_vin("JDAM301S001000001", 2026).brand, "");
+    // The Trezia and the Verso-S cannot be told apart.
+    let twins = decode_vin("JTDKC3C3001000001", 2026);
+    assert_eq!(twins.brand, "");
+    assert_eq!(twins.brand_candidates.len(), 2);
+    assert_eq!(
+        models_of("JTDKC3C3001000001"),
+        ("Verso-S|Trezia".to_string(), true)
+    );
+    // Before 1995 position 10 mostly holds something else.
+    assert_eq!(decode_vin("JF1GC5LJ3PB000001", 2026).model_year, 0);
+}
+
+#[test]
+fn isuzu_writes_the_type_into_the_vin() {
+    let _g = lock();
+    assert_eq!(models_of("MPATFS85JFT000001").0, "Isuzu D-Max II");
+    assert_eq!(models_of("MPATFS86J8T000001").0, "Isuzu D-Max I");
+    assert_eq!(models_of("MPATFS40JLT000001").0, "Isuzu D-Max III");
+    // 87 stands for the second until 2020 and for the third after that.
+    assert_eq!(models_of("MPATFS87JKT000001").0, "Isuzu D-Max II");
+    assert_eq!(models_of("MPATFS87JPT000001").0, "Isuzu D-Max III");
+    assert_eq!(models_of("MPAUCS85GHT000001").0, "Isuzu MU-X RF");
+    // Trucks: position 10 is no model year, but it is in those for the USA.
+    assert_eq!(decode_vin("JAANLR85HF7100001", 2026).model_year, 0);
+    assert_eq!(decode_vin("JALFRR90HF7000001", 2026).model_year, 0);
+    assert_eq!(
+        decode_vin(&with_check_digit("JALB4B14027000001"), 2026).model_year,
+        2002
+    );
+}
+
+#[test]
+fn mg_saab_mazda_and_the_young_makers_name_their_models() {
+    let _g = lock();
+    for (vin, want) in [
+        ("SDPRDWBZ88D000001", "MG TF I"),
+        ("YS3AL35L5R7000001", "Saab 900 I"),
+        ("YS3DD35B5V2000001", "Saab 900 II"),
+        ("YS3DD35B5X2000001", "Saab 9-3 I"),
+        ("YS3FB49S431000001", "Saab 9-3 II"),
+        ("LVRHDAEDXMN000001", "Mazda CX-30 EV (China) DM"),
+        ("JM7GG34F761000001", "Mazda 6 GG"),
+        ("SFZRE11B3B3000001", "Tesla Roadster I"),
+    ] {
+        assert_eq!(models_of(vin).0, want, "{vin}");
+    }
+    assert_eq!(decode_vin("JM7GG34F761000001", 2026).model_year, 2006);
+    // A Metro of the eighties has no year at position 10.
+    let metro = decode_vin("SAXXFWNA1AD000001", 2026);
+    assert_eq!(metro.model_year, 0);
+    assert!(metro.brand_candidates.iter().any(|b| b == "MG"));
+    // Tesla exists since 2008, so the letter stands for one year only.
+    assert_eq!(decode_vin("LRW3E7EK0NC000001", 2026).model_years, [2022]);
+    for (start, want) in [
+        ("7FCTGAAA0PN000001", "Rivian R1T I"),
+        ("7PDSGABA0PN000001", "Rivian R1S I"),
+    ] {
+        assert_eq!(models_of(&with_check_digit(start)).0, want);
+    }
+}
+
+#[test]
+fn a_tesla_names_its_generation() {
+    let _g = lock();
+    for (vin, want) in [
+        // Position 10 up to P the first Model 3, from R on the Highland.
+        ("LRW3F7FA0PC000001", "Tesla Model 3 I"),
+        ("LRW3F7FA0RC000001", "Tesla Model 3 Highland"),
+        // Position 8 tells the Model S and X of 2021 apart.
+        ("5YJSA7E20MF000001", "Tesla Model S I"),
+        ("5YJSA7E50MF000001", "Tesla Model S 2021"),
+        ("7SAXCDE50PF000001", "Tesla Model X 2021"),
+        ("XP7YGCES0RB000001", "Tesla Model Y I"),
+        ("XP7YGCES0TB000001", "Tesla Model Y Juniper"),
+        ("LRWYGCFJ0SC000001", "Tesla Model Y Juniper"),
+        // The change came in the middle of model year 2025.
+        ("XP7YGCES0SB000001", "Model Y|Model Y"),
+        // The long one has the same characters as the normal one.
+        ("LRWYHCEK0TC000001", "Model Y|Model Y L"),
+    ] {
+        assert_eq!(models_of(vin).0, want, "{vin}");
+    }
+}
+
+#[test]
+fn trucks_of_isuzu_and_cars_of_austin_rover_name_their_model() {
+    let _g = lock();
+    assert_eq!(models_of("JAANPR66PV7100001").0, "Isuzu Elf V");
+    assert_eq!(models_of("JAANLR85EE7100001").0, "Isuzu Elf VI");
+    assert_eq!(models_of("JALFRR34L77000001").0, "Isuzu Forward V");
+    assert_eq!(models_of("SAXXFWND7AB100001").0, "MG Metro I");
+    // Austin and MG have the same number.
+    assert_eq!(models_of("SAXXFYWD7AB100001").0, "Metro|Metro");
+}
+
+#[test]
+fn the_factories_of_stellantis_that_started_late_have_one_year_only() {
+    let _g = lock();
+    // A digit at position 7 does not mean "before 2010" in these.
+    assert_eq!(decode_vin("1C4BU0000HP000000", 2026).model_years, [2017]);
+    assert_eq!(decode_vin("VYENJ5E40T5000001", 2026).model_years, [2026]);
+    assert_eq!(models_of("VYENJ5E40T5000001").0, "Jeep Compass III");
+    assert_eq!(models_of("VYCUPHNE5S4000001").0, "Lancia Ypsilon IV");
 }
 
 #[test]

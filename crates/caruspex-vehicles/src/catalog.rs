@@ -311,6 +311,8 @@ pub struct CatalogMatch {
     pub confidence: i32,
     /// Other generations that fit.
     pub alternatives: Vec<&'static VehicleGeneration>,
+    /// Without a generation: the VIN leaves only these few models open.
+    pub narrowed: bool,
     /// How the guess came about.
     pub reason: String,
 }
@@ -322,7 +324,7 @@ fn end_year(g: &VehicleGeneration) -> i32 {
     if g.year_to != 0 { g.year_to } else { OPEN_END }
 }
 
-fn covers(g: &VehicleGeneration, year: i32) -> bool {
+pub(crate) fn covers(g: &VehicleGeneration, year: i32) -> bool {
     year >= g.year_from && year <= end_year(g)
 }
 
@@ -936,6 +938,37 @@ pub fn search_catalog(query: &str, limit: usize) -> Vec<&'static VehicleGenerati
     search(query, limit)
 }
 
+/// The generations a frame number from Japan stands for. No year in it.
+fn match_frame(code: &str, mut m: CatalogMatch) -> CatalogMatch {
+    let mut fit: Vec<&'static VehicleGeneration> = Vec::new();
+    for series in crate::frames::series(code) {
+        for g in series.generations() {
+            if !fit.iter().any(|f| std::ptr::eq(*f, g)) {
+                fit.push(g);
+            }
+        }
+    }
+    if fit.is_empty() {
+        m.confidence = 30;
+        m.reason = l(
+            "Das Modell zu dieser Rahmennummer hat der Katalog noch nicht.",
+            "The catalog does not have the model of this frame number yet.",
+        )
+        .to_string();
+        return m;
+    }
+    m.confidence = if fit.len() == 1 { 90 } else { 55 };
+    m.brand = fit[0].brand.to_string();
+    m.generation = Some(fit.remove(0));
+    m.alternatives = fit;
+    m.reason = l(
+        "Der Modellcode passt, ein Baujahr steht nicht in der Fahrgestellnummer.",
+        "The model code matches, the VIN carries no model year.",
+    )
+    .to_string();
+    m
+}
+
 /// Best catalog guess for a decoded VIN.
 pub fn match_vin(vin: &VinInfo) -> CatalogMatch {
     let mut m = CatalogMatch::default();
@@ -956,11 +989,63 @@ pub fn match_vin(vin: &VinInfo) -> CatalogMatch {
     if brand_list.len() == 1 {
         m.brand = brand_list[0].clone();
     }
+    if vin.frame {
+        return match_frame(&vin.model_code, m);
+    }
 
     let t = GENERATIONS;
     let brand_fits = |g: &VehicleGeneration| brand_list.iter().any(|b| same(g.brand, b));
 
-    // 1. The model code from the VIN, checked against the year candidates.
+    // 1. The table of the models behind the positions after the maker code.
+    let crate::vin_models::Found {
+        models: found,
+        single,
+        years_off,
+        ..
+    } = crate::vin_models::find(vin);
+    if let Some(&g) = found
+        .first()
+        .filter(|_| years_off <= crate::vin_models::TOLERANCE)
+    {
+        let year_fits =
+            |g: &VehicleGeneration| vin.model_years.iter().copied().find(|&y| covers(g, y));
+        m.brand = if found.iter().all(|o| o.brand == g.brand) {
+            g.brand.to_string()
+        } else {
+            String::new()
+        };
+        if found.len() == 1 {
+            m.generation = Some(g);
+            m.confidence = if vin.model_year_certain && !single {
+                95
+            } else {
+                85
+            };
+            if !vin.model_year_certain {
+                m.year = year_fits(g).unwrap_or(0);
+            }
+            m.reason = l(
+                "Das Modell steht in der Fahrgestellnummer.",
+                "The model is in the VIN.",
+            )
+            .to_string();
+        } else {
+            m.narrowed = true;
+            m.confidence = 45;
+            if !vin.model_year_certain {
+                m.year = found.iter().find_map(|g| year_fits(g)).unwrap_or(0);
+            }
+            m.alternatives = found;
+            m.reason = l(
+                "Die Fahrgestellnummer grenzt das Modell nur ein. Bitte aus der Liste wählen.",
+                "The VIN only narrows the model down. Please pick it from the list.",
+            )
+            .to_string();
+        }
+        return m;
+    }
+
+    // 2. The model code from the VIN, checked against the year candidates.
     if !vin.model_code.is_empty() {
         let mut by_code: Vec<&'static VehicleGeneration> = t
             .iter()
@@ -1078,7 +1163,7 @@ pub fn match_vin(vin: &VinInfo) -> CatalogMatch {
         }
     }
 
-    // 2. Brand and year only: everything of that brand built in that year.
+    // 3. Brand and year only: everything of that brand built in that year.
     for &year in &vin.model_years {
         for g in t {
             if brand_fits(g) && covers(g, year) {

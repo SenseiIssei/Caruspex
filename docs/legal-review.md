@@ -108,6 +108,16 @@ macOS, Android). This is a technical review against the licence texts and source
    Register) and Finland (Traficom, Ajoneuvojen avoin data), both CC BY 4.0 with the source named, show per maker
    whether and where the VIN holds the model year. They have the first 10 or 11 characters of the VIN with make,
    model and year, never a whole VIN; only counts and the rule were taken.
+   **Fourth round (2026-12-23).** `data/vin/models.csv` names the model behind the positions after the maker code
+   for Ford, Lincoln, Mercury, Nissan, Infiniti, Peugeot, Citroën, DS, Opel, Renault, Dacia, BMW, Mini, Rolls-Royce,
+   Mercedes-Benz, Smart, Hyundai, Kia, Genesis and, for North America, Volvo and Polestar. The sources are the NHTSA
+   complaints and vPIC, the RDW register (type and variant of the approvals, CC0) and the two registers above. Again
+   only patterns and counts were taken, no VIN; rows counted in one source only are marked. The Wikibooks list only
+   confirmed Mercedes codes, no row rests on it.
+   **Fifth round (2026-12-23).** The same table for all other makers. Two registers of the rounds above are used for
+   models as well: that of Ukraine (data.gov.ua, Creative Commons Attribution) and that of Spain (MATRABA through
+   datos.gob.es, CC BY 4.0, the VIN is blacked out from position 11 on). Again only counts of patterns, no VIN, no row
+   of a single car. Both are named in the head of `data/vin/models.csv` and in the notices.
 4. **Manufacturer fault code texts: resolved as own compilation (2026-11-20).** No freely licensed data set of
    manufacturer codes exists (OBDb and Wikidata hold none; the open source scan tools with code lists are GPL).
    All 298 codes are kept as Caruspex's own compilation of facts (code number and meaning) in its own words;
@@ -331,6 +341,13 @@ macOS, Android). This is a technical review against the licence texts and source
     government data in the public domain. Only sums per model generation are kept, no number plates, no single cars
     and no crash records. Not used: the EU agency's CO2 data (CC BY 4.0), because its servers were down that day,
     and the statistics of the German KBA, for which no free licence was found.
+    **Frame numbers of cars built for Japan (looked up 2026-12-23): allowed.** 70 codes of Honda and
+    some of Subaru and Mazda in `data/vin/frames.csv` come from the fuel economy lists of the Ministry of Land, Infrastructure, Transport and
+    Tourism (https://www.mlit.go.jp/jidosha/). Its terms (https://www.mlit.go.jp/link.html) are the Public Data
+    License 1.0 (https://www.digital.go.jp/resources/open_data/public_data_license_v1.0): commercial use is allowed,
+    the source must be named, and that the content was edited; the licence calls itself compatible with CC BY 4.0
+    and says that plain numbers are free anyway. Source and note stand in the head of the file and in the notices.
+    All other codes were counted in the register of New Zealand (CC BY 4.0).
 13. **OBDb values with extended addressing and null bounds (2026-12-10).** No new source: the same signal sets of
     OBDb (github.com/OBDb, CC BY-SA 4.0), 855 repositories at the commits named in `data/obdb/ATTRIBUTION.md`. New
     are the values behind an address byte (BMW, Mini, the Toyota GR Supra and the tire units of Toyota, Lexus,

@@ -119,7 +119,7 @@ Ford,Taurus,I,1986,1991,sedan,P,,,,,,,,
 Ford,Taurus,II,1992,1995,sedan,P,,,,,,,,
 Ford,Taurus,III,1996,1999,sedan,P,,,dashleft,,,,,
 Ford,Taurus,IV,2000,2007,sedan,P,,,dashleft,,,,,
-Ford,Taurus,V,2008,2009,sedan,P,,,dashleft,Five Hundred,,,,
+Ford,Taurus,V,2008,2009,sedan,P,,,dashleft,,,,,
 Ford,Taurus,VI,2010,2019,sedan,P,,,dashleft,,,,,
 Ford,Fusion,I,2006,2012,sedan,PH,,,dashleft,,,,,
 Ford,Fusion,II,2013,2020,sedan,PHX,,,dashleft,Mondeo,,,,
@@ -155,7 +155,7 @@ Lincoln,MKX,I,2007,2015,suv,P,,,dashleft,,,,,
 Lincoln,Nautilus,I,2016,2023,suv,P,,,dashleft,,,,,,
 Lincoln,Nautilus,II,2024,0,suv,PH,,,,,,,,,EPA 2024
 Lincoln,Aviator,II,2020,0,suv,PX,,,dashleft,,,,,
-Lincoln,Corsair,I,2020,0,suv,PX,,,dashleft,MKC,,,,
+Lincoln,Corsair,I,2020,0,suv,PX,,,dashleft,,,,,
 Mercury,Grand Marquis,III,1992,1997,sedan,P,,,,,,,,
 Mercury,Grand Marquis,IV,1998,2011,sedan,P,,,dashleft,,,,,
 Mercury,Sable,III,1996,1999,sedan,P,,,dashleft,,,,,
@@ -378,3 +378,39 @@ Hummer,H3,I,2006,2010,suv,P,,,dashleft,H3T,,,,
 #@ market=
 # The European one, on the platform of the Escape
 Ford,Maverick,II,2001,2007,suv,P,,,,,,,,,RDW 2001-02 to 2008-10
+Ford,Five Hundred,I,2005,2007,sedan,P,,,,,,,,,NHTSA complaints 2005 to 2007
+Ford,Freestyle,I,2005,2007,suv,P,,,,,,,,,NHTSA complaints 2005 to 2007
+Ford,Contour,I,1995,2000,sedan,P,,,,,,,,,NHTSA complaints 1995 to 2000
+Lincoln,MKC,I,2015,2019,suv,P,,,,,,,,,NHTSA complaints 2015 to 2019
+Lincoln,MKS,I,2009,2016,sedan,P,,,,,,,,,NHTSA complaints 2009 to 2016
+Lincoln,MKT,I,2010,2019,suv,P,,,,,,,,,NHTSA complaints 2010 to 2019
+Mercury,Montego,III,2005,2007,sedan,P,,,,,,,,,NHTSA complaints 2005 to 2007
+Mercury,Monterey,Van,2004,2007,mpv,P,,,,,,,,,NHTSA complaints 2004 to 2007
+Ford,Everest,U268,2003,2015,suv,PD,,,,,,,,,OBDb Ford-Everest
+Ford,Everest,U375,2015,2022,suv,PD,,,,,,,,,OBDb Ford-Everest
+Ford,Everest,U704,2022,0,suv,PD,,,,,,,,,OBDb Ford-Everest
+Ford,Territory (Australia),SX/SY,2004,2011,suv,P,,,,,,,,,OBDb Ford-Territory
+Ford,Territory (Australia),SZ,2011,2016,suv,PD,,,,,,,,,OBDb Ford-Territory
+Ford,Territory,CX743,2018,0,suv,PH,,,,Equator Sport,,,,,OBDb Ford-Territory
+Chevrolet,Onix,I,2012,2019,hatch,P,,,,,,,,,OBDb Chevrolet-Onix
+Chevrolet,Onix,II,2019,0,hatch,P,,,,Onix Plus,,,,,OBDb Chevrolet-Onix
+Chevrolet,Sail,II,2010,2015,sedan,P,,,,,,,,,OBDb Chevrolet-Sail
+Chevrolet,Sail,III,2015,0,sedan,P,,,,,,,,,OBDb Chevrolet-Sail
+Chevrolet,Spin,I,2012,0,mpv,P,,,,,,,,,OBDb Chevrolet-Spin
+Pontiac,Torrent,I,2006,2009,suv,P,,,,,,,,,NHTSA complaints model years 2006 to 2009
+Pontiac,G3,I,2009,2009,hatch,P,,,,,,,,,NHTSA complaints model years 2009
+Pontiac,G5,I,2007,2009,coupe,P,,,,,,,,,NHTSA complaints model years 2007 to 2009
+Pontiac,Montana,I,1999,2005,mpv,P,,,,,,,,,NHTSA complaints model years 1999 to 2006
+Pontiac,Montana SV6,II,2005,2009,mpv,P,,,,,,,,,NHTSA complaints model years 2005 to 2008
+Buick,Terraza,I,2005,2007,mpv,P,,,,,,,,,NHTSA complaints model years 2005 to 2007
+Buick,Riviera,VIII,1995,1999,coupe,P,,,,,,,,,NHTSA complaints model years 1995 to 1999
+Buick,Cascada,I,2016,2019,cabrio,P,,,,Opel Cascada,,,,,NHTSA complaints model years 2016 to 2019
+Saturn,Relay,I,2005,2007,mpv,P,,,,,,,,,NHTSA complaints model years 2005 to 2007
+Chevrolet,Prizm,I,1998,2002,sedan,P,,,,Geo Prizm,,,,,NHTSA complaints model years 1999 to 2002
+Chevrolet,SS,VF,2014,2017,sedan,P,,,,Holden Commodore VF,,,,,NHTSA complaints model years 2014 to 2017
+Chevrolet,Caprice PPV,VI,2011,2017,sedan,P,,,,Caprice Police Vehicle,,,,,NHTSA complaints model years 2011 to 2014
+Chevrolet,City Express,I,2015,2018,van,P,,,,Nissan NV200,,,,,NHTSA complaints model years 2015 to 2018
+GMC,Sonoma,II,1994,2004,pickup,P,,,,,,,,,NHTSA complaints model years 1994 to 2003
+GMC,Safari,II,1995,2005,van,P,,,,,,,,,NHTSA complaints model years 1995 to 2004
+GMC,Suburban,GMT400,1992,1999,suv,PD,,,,,,,,,NHTSA complaints model years 1994 to 1999
+Oldsmobile,Achieva,I,1992,1998,sedan,P,,,,,,,,,NHTSA complaints model years 1995 to 1998
