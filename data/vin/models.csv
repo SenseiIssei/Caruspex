@@ -1011,23 +1011,25 @@ JN1;4;T33;Nissan;X-Trail;T33;;;
 5N1;5;N0;Nissan;Xterra;N50;;;
 5N1;5;D2;Nissan;Xterra;WD22;;;
 # Opel
-W0L W0V;4;0M;Opel;Adam;I;;;1
+W0L W0V;4;0MA;Opel;Adam;I;;;1
 W0L;4;0H;Opel;Agila;A;;;1
 1G0;4;R8;Opel;Ampera;I;;;
 1G0 W0V;4;F8;Opel;Ampera-e;I;;;1
 W0L;4;LA;Opel;Antara;I;;;1
 W0L;4;000051[TVW] 000053[TVW] 000056[TVW] 000057[TVW] 000058[TVW] 0TF;Opel;Astra;F;;;
+W0L;4;0MFF;Opel;Astra;F;;;1
 W0L;4;0TGF0 0TGF3 0TGF4 0TGF6;Opel;Astra;G;;;
 W0L;4;0AHL;Opel;Astra;H;;;
 W0L;4;PC5 PC6 PC8 PD2 PD5 PD8 PE5 PE6 PE8;Opel;Astra;J;;;1
 W0L;4;PD6 PF;Opel;Astra;J;;;
+W0V;4;PD5;Opel;Astra;J;;;1
 W0L;4;BD BF;Opel;Astra;K;;;
 W0L;4;BE;Opel;Astra;K;;;1
 W0V;4;BD BE;Opel;Astra;K;;;1
 W0V;4;BF;Opel;Astra;K;;;
 VXK;4;F3 F4 FB FC FM FN FP FR;Opel;Astra;L;;;
 W0L;4;000085[TVW];Opel;Calibra;A;;;
-W0L;4;0SBF25;Opel;Combo;B;;;1
+W0L;4;0SBF2;Opel;Combo;B;;;
 W0L;4;0XCF06;Opel;Combo;C;;;
 W0L;4;0XCF25 VXCF25;Opel;Combo;C;;;1
 W0L;4;6A;Opel;Combo;D;;;1
@@ -1065,6 +1067,7 @@ W0V;4;MR MW;Opel;Movano;B;;;1
 VXE;4;YA YB YC YD YE;Opel;Movano;C;;;
 W0L;4;000021[TVW] 000022[TVW] 000023[TVW] 000025[TVW] 000026[TVW] 000027[TVW];Opel;Omega;B;;;1
 W0L;4;0V;Opel;Omega;B;;;
+W0L;4;0ZCF48;Opel;Signum;C;;;
 W0L;4;000075[TVW];Opel;Tigra;A;;;
 W0L;4;0SA;Opel;Tigra;A;;;1
 W0L;4;0XCR;Opel;Tigra TwinTop;B;;;
