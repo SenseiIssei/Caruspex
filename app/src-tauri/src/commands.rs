@@ -1791,8 +1791,9 @@ pub fn save_geometry(window: &Window) {
     if !remember || state.cli.size.is_some() || state.cli.window_pos.is_some() {
         return;
     }
-    if window.is_minimized().unwrap_or(false) {
-        // Windows parks it far outside every screen: the last place stays.
+    if window.is_minimized().unwrap_or(false) || window.is_fullscreen().unwrap_or(false) {
+        // Windows parks a minimized one far outside every screen, and the
+        // driving mode fills the screen only for a while: the last place stays.
         return;
     }
     let maximized = window.is_maximized().unwrap_or(false);

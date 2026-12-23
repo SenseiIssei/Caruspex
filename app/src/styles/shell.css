@@ -456,3 +456,9 @@
   .capsule::after { content: ""; position: absolute; inset: -8px 0; }
   .tab { padding: 12px 14px; }
 }
+
+/* --- One page alone on the screen (lib/fullScreen.ts) ------------------------------------- */
+
+:root.full-screen :is(.titlebar, .sidebar, .menu-backdrop, .bottom-bar, .log-drawer) { display: none; }
+:root.full-screen { --bottom-bar: 0px; }
+:root.full-screen .modal-backdrop { inset: 0; }
