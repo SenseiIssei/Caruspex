@@ -11,7 +11,7 @@ Legend: **met**, **partly**, **open**, **n/a** (not applicable, with the reason 
 | Point | Requirement (short) | Status | How, where |
 |---|---|---|---|
 | 1 | Appropriate level of cybersecurity based on the risks | partly | Risk assessment in [risk-assessment.md](risk-assessment.md); its gaps are listed there. |
-| 2(a) | No known exploitable vulnerabilities when made available | partly | `tools/audit.py` (RustSec, npm audit) in `.github/workflows/audit.yml` on dependency changes and weekly. A release does not wait for it yet. Accepted findings need a reason and an expiry (`tools/audit_exceptions.toml`); so do unmaintained or unsound crates that cannot be replaced yet (since 0.18). |
+| 2(a) | No known exploitable vulnerabilities when made available | met | `tools/audit.py` (RustSec, npm audit, osv.dev for Python and Android) in `.github/workflows/audit.yml` on dependency changes and weekly; a version tag runs it again, and neither the release nor the upload to TestFlight starts while it fails. Accepted findings need a reason and an expiry (`tools/audit_exceptions.toml`); so do unmaintained or unsound crates that cannot be replaced yet (since 0.18). |
 | 2(b) | Secure by default configuration, reset to the original state | met | Read only by default, every action on the car behind a confirmation (`CONTRIBUTING.md`, safety rules); no network service is opened; the update check runs only after the user said yes once (since 0.18), the signature check always. Reset: delete the settings file (the button **Open storage location** in the settings shows it). |
 | 2(c) | Security updates, automatic by default with opt-out, notification, postponing | partly | Signed updater (`app/src-tauri/src/update.rs`): the check asks once and only runs after a yes (since 0.18), then at start and every six hours, and shows the new version; installing is one click, "Install updates automatically" is **off** by default (`app/src-tauri/src/settings.rs`); both can be switched off; the user can postpone by not installing. A manufacturer would have to switch automatic installation of security updates on by default. No updater on Android and for .deb installs (they get the release page); the iPhone app is updated by Apple. |
 | 2(d) | Protection from unauthorised access | n/a | No users, no remote access, no listening service; runs in the user's account. To be looked at again with a receiver for problem reports. |
@@ -21,7 +21,7 @@ Legend: **met**, **partly**, **open**, **n/a** (not applicable, with the reason 
 | 2(h) | Availability of essential functions, resilience | met | Parsers must not panic (property tests in `crates/*/tests/fuzz.rs`); one worker thread owns the connection and runs the jobs one after another, so a stop request always gets through (`docs/ARCHITECTURE.md`); crash reports on panic (`app/src-tauri/src/crash.rs`). A lost link to the adapter is noticed and set up again (since 0.30). |
 | 2(i) | Minimise impact on other devices and networks | met | Timeouts and pauses that real control units need (`caruspex_link::timing`); no bus flooding; the ENET discovery is one broadcast. |
 | 2(j) | Limit attack surfaces | met | No open ports, no remote code, strict content security policy, minimal Tauri capabilities (`app/src-tauri/capabilities/`), the bridge pipe takes one local client. |
-| 2(k) | Exploitation mitigation | partly | Rust (memory safe), `unsafe` only in the modules that need the operating system and tested under AddressSanitizer and Rust's undefined behaviour checks (`sanitizers` job in `.github/workflows/build.yml`, which can fail without anybody being stopped); release builds with the platform defaults (ASLR, DEP/NX). |
+| 2(k) | Exploitation mitigation | met | Rust (memory safe), `unsafe` only in the modules that need the operating system and tested under AddressSanitizer and Rust's undefined behaviour checks (`sanitizers` job in `.github/workflows/build.yml`; a release waits for it); release builds with the platform defaults (ASLR, DEP/NX). |
 | 2(l) | Recording of security-relevant activity, with opt-out | n/a | No security-relevant internal activity apart from updates, which are reported in the interface. Optional log file of the adapter traffic. Writing to the car (planned) needs a record of its own. |
 | 2(m) | Secure removal of all data and settings, secure transfer | partly | All data is in the settings folder and the Caruspex data folder (privacy page); uninstalling and deleting that folder removes everything ([user-information.md](user-information.md)). There is no "delete all my data" button. Garage export and import are plain files. |
 
@@ -29,12 +29,12 @@ Legend: **met**, **partly**, **open**, **n/a** (not applicable, with the reason 
 
 | Point | Requirement (short) | Status | How, where |
 |---|---|---|---|
-| 1 | Identify components; SBOM in a common machine-readable format, at least top-level dependencies | partly | CycloneDX 1.6 JSON per platform, every crate and npm package with version, purl, licence and hash, plus fonts and data sets (`tools/sbom.py`), attached to every release as `Caruspex-<version>-sbom-<platform>.cdx.json`. The file of a platform covers the app and the command-line tool. Missing: the iPhone app, and the Android libraries of the APK. |
+| 1 | Identify components; SBOM in a common machine-readable format, at least top-level dependencies | met | CycloneDX 1.6 JSON per platform, every crate and npm package with version, purl, licence and hash, plus fonts and data sets (`tools/sbom.py`), attached to every release as `Caruspex-<version>-sbom-<platform>.cdx.json`. The files of the desktop systems cover the app and the command-line tool. The one for Android names the libraries of the Gradle file, not what those pull in themselves; there is one for the iPhone app too. |
 | 2 | Remediate without delay, security updates separate from functionality updates where feasible | partly | Fixes go into a new release, delivered by the updater. There is no separate security-only update channel; a security fix can be released as a patch version on its own ([SECURITY.md](../../SECURITY.md)). |
 | 3 | Effective and regular security tests and reviews | partly | Tests, clippy with `-D warnings`, property tests of the parsers, sanitizers, audit job, CodeQL on every pull request and weekly (set up in the repository settings; not for Kotlin and Swift). No external review or penetration test. |
 | 4 | Publish fixed vulnerabilities with description, affected versions, impact, severity, remediation | met | GitHub security advisories with CVE ids, published with the fix ([SECURITY.md](../../SECURITY.md)). |
 | 5 | Coordinated vulnerability disclosure policy | met | [SECURITY.md](../../SECURITY.md): private reporting, response targets, disclosure timeline. |
-| 6 | Facilitate sharing of vulnerability information, contact address | partly | GitHub private vulnerability reporting (on, checked on 23 December 2026). The website build writes a `security.txt`, but it does not reach the website: the upload leaves out hidden folders. A manufacturer would also need a contact that is not only an automated form (Article 13(17)). |
+| 6 | Facilitate sharing of vulnerability information, contact address | partly | GitHub private vulnerability reporting (on, checked on 23 December 2026). `security.txt` on the documentation website; `.github/workflows/pages.yml` fails without it. A manufacturer would also need a contact that is not only an automated form (Article 13(17)). |
 | 7 | Secure distribution of updates, automatic for security updates where applicable | met | Signed packages, HTTPS, fixed download prefix, SHA256SUMS and build provenance for manual downloads. Automatic installation is opt-in (see part I 2(c)). |
 | 8 | Disseminate security updates without delay, free of charge, with advisory messages | met | Free releases; the update dialog shows the change list; the advisory says what to do. |
 
@@ -47,7 +47,7 @@ Every release on GitHub carries, next to the packages, `latest.json` and the `.s
 | `Caruspex-<version>-sbom-windows-x64.cdx.json`, `-linux-x86_64`, `-macos` | SBOM of the packages of that platform | `sbom` job, `tools/sbom.py` |
 | `Caruspex-<version>-sbom-android-arm64.cdx.json` | SBOM of the APK (only when the APK is attached) | `sbom` job, attached by `android-release` |
 | `SHA256SUMS` | SHA-256 of every file of the release (the APK lines are added when it is attached) | `release` job, `sha256sum` |
-| `Caruspex-<version>-provenance.sigstore.json` | Sigstore bundle of the GitHub build provenance for the files of the `release` job. The APK has its provenance on GitHub, the bundle does not contain it | `actions/attest-build-provenance` (pinned by commit SHA) |
+| `Caruspex-<version>-provenance.sigstore.json` | Sigstore bundle of the GitHub build provenance for the files of the `release` job; the APK has a bundle of its own, `Caruspex-<version>-provenance-android.sigstore.json` | `actions/attest-build-provenance` (pinned by commit SHA) |
 
 These steps add files with new names only, run after the signing and after `latest.json` is written, and run
 before `gh release create`, so a failure leaves no release instead of one without `latest.json`. Every action of
@@ -100,28 +100,29 @@ What to do before and after every release: [release-checklist.md](release-checkl
 
 ## Open points, by importance
 
+`tools/check_cra.py` keeps this page honest: it runs in the CI on every pull request and fails when a document here
+is missing or was last read more than ten minor versions ago, or when a check named above is gone, switched off or
+may fail unnoticed.
+
 1. **A second updater key.** The app knows one public key. If the private half is lost, no installation can be
    updated any more ([incident.md](incident.md)). A second key in the app, kept offline, would close this.
-2. **The audit does not hold up a release.** A version can be published while a known vulnerability is open.
-3. **SBOM of the iPhone app and the Android libraries.** Part II point 1 asks for the top-level dependencies at least.
-4. **`security.txt` does not reach the website.**
-5. **The Android fingerprint is printed, not compared.** A wrong key would only be noticed by the users' phones.
-6. **Sanitizers cannot fail**, and nobody looks up the Python and Android packages except Dependabot.
-7. **Nothing notices when a check or a document here disappears or grows old.**
-8. **Data on the phone**: the system's backup can contain the garage. Either exclude it or say so on the
+2. **What the Android libraries pull in themselves** is neither in the SBOM nor in the audit: Gradle keeps no lock file
+   here. Part II point 1 only asks for the top-level dependencies.
+3. **Data on the phone**: the system's backup can contain the garage. Either exclude it or say so on the
    privacy page.
-9. **Repository settings** that only the owner can change: a protection rule for version tags, and the updater and
+4. **Repository settings** that only the owner can change: a protection rule for version tags, and the updater and
    Android keys in an environment limited to them, like the Apple key.
-10. **A damaged garage or settings file** is kept or replaced without a word to the user, and there is no button
-    that deletes all data.
-11. If Caruspex is ever monetised: automatic security updates on by default, a non-automated contact, the
-    manufacturer's name and address, EU declaration of conformity and CE marking on the download page, a support
-    period with an end date and a notice in the app (Article 13(19)), keeping security updates available for 10
-    years (Article 13(9)).
+5. **A damaged garage or settings file** is kept or replaced without a word to the user, and there is no button
+   that deletes all data.
+6. If Caruspex is ever monetised: automatic security updates on by default, a non-automated contact, the
+   manufacturer's name and address, EU declaration of conformity and CE marking on the download page, a support
+   period with an end date and a notice in the app (Article 13(19)), keeping security updates available for 10
+   years (Article 13(9)).
 
 Decided: there is **no support period**. Caruspex is maintained on a best effort basis by one person in spare time,
 without any promise; if maintenance stops, the repository will be archived and say so ([support.md](support.md)).
 
 Done since the first version of this page: private vulnerability reporting and Dependabot security updates are on;
 rollback protection in the updater, actions pinned by commit SHA and the unmaintained crates followed up (0.18);
-gtk and glib renewed with tauri 2.13 (0.26).
+gtk and glib renewed with tauri 2.13 (0.26). After 0.31: a release waits for the audit and the sanitizers, the build
+compares the fingerprint of the Android key, SBOM of the iPhone app, `security.txt` reaches the website.

@@ -144,7 +144,8 @@ The X-ray page (`app/src/pages/XrayPage.tsx`) shows the connected car, or any ge
   `latest.json`, downloads only from this repository's releases and installs a package only when its signature
   matches the public key in the app. Both the check and the installation can be switched off in the settings.
 - Next to the packages every release carries `SHA256SUMS`, a Sigstore bundle of GitHub's build provenance for
-  every file (`actions/attest-build-provenance`) and one SBOM per platform (`tools/sbom.py`, CycloneDX). These
+  every file (`actions/attest-build-provenance`) and one SBOM per platform (`tools/sbom.py`, CycloneDX). The job
+  waits for the audit of the dependencies and the sanitizers as well. These
   files have their own names and are added before the release is created, so `latest.json` and the update
   packages stay exactly as the updater expects them. How to check a download is in
   [SECURITY.md](../SECURITY.md#checking-a-download).

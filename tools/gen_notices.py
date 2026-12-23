@@ -389,16 +389,23 @@ def data(notices: Notices) -> None:
         notices.add("data", label, "", "MIT", rel, [(rel, text)])
 
 
-def android(notices: Notices) -> None:
+def android_libraries() -> list[tuple[str, str, str, str]]:
+    """(group:artifact, version, licence, source) of the APK's libraries; tools/sbom.py uses it too."""
     text = open(GRADLE, encoding="utf-8").read()
-    apache = standard_text("Apache-2.0", "")
+    libraries = []
     for coordinate in re.findall(r'^\s*implementation\("([^"]+)"\)', text, re.M):
         group, artifact, version = coordinate.split(":")
         key = f"{group}:{artifact}"
         entry = ANDROID.get(key) or next((v for k, v in ANDROID.items() if k.endswith(".") and group.startswith(k)), None)
         if not entry:
             raise Failure(f"Android library {key}: check its licence and add it to ANDROID in tools/gen_notices.py")
-        licence, source = entry
+        libraries.append((key, version, *entry))
+    return libraries
+
+
+def android(notices: Notices) -> None:
+    apache = standard_text("Apache-2.0", "")
+    for key, version, licence, source in android_libraries():
         if licence == "Apache-2.0":
             texts = [("LICENSE", apache)]
         else:
