@@ -578,7 +578,7 @@ function CarLivePage() {
       <PageHeader
         eyebrow={tr("Messen")}
         title={tr("Live-Werte")}
-        subtitle={tr("Alles, was das Steuergerät laufend misst, nach Bereichen sortiert. Links ankreuzen, oben starten.")}
+        subtitle={tr("Alles, was das Steuergerät laufend misst, nach Bereichen sortiert. Messwerte ankreuzen, dann die Messung starten.")}
       />
       <TermStrip ids={["pid", "ecu", "stft", "ltft"]} />
 
@@ -650,7 +650,7 @@ function CarLivePage() {
             </Button>
           }
         >
-          {tr("Links mindestens einen Messwert ankreuzen.")}
+          {tr("Mindestens einen Messwert ankreuzen.")}
         </Modal>
       ) : null}
     </Page>

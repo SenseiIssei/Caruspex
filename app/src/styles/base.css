@@ -289,3 +289,40 @@ table.table { width: 100%; border-collapse: collapse; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
 }
+
+/* --- Wide tables on a phone --------------------------------------------------------------- */
+
+@property --table-fade { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@keyframes table-fade { from { --table-fade: 36px; } 85% { --table-fade: 36px; } to { --table-fade: 0px; } }
+
+@media (max-width: 640px) {
+  /* The first column names the row, so it stays while the others scroll. */
+  .table-wrap .table { border-collapse: separate; border-spacing: 0; }
+  .table-wrap :is(th, td):first-child:not([colspan]) {
+    position: sticky;
+    inset-inline-start: 0;
+    max-width: 46vw;
+    background-color: var(--surface);
+    overflow-wrap: break-word;
+    hyphens: auto;
+  }
+  .table-wrap tr:nth-child(even) td:first-child:not([colspan]) { background-color: var(--alternate); }
+  .table-wrap tbody tr.selected td:first-child:not([colspan]) {
+    background: linear-gradient(color-mix(in srgb, var(--accent) 14%, transparent), color-mix(in srgb, var(--accent) 14%, transparent)) var(--surface);
+  }
+  /* Names of values: Japanese and Arabic would wrap after every word. */
+  :is(.live-table, .ev-table, .stats-table) td:first-child:not([colspan]) { min-width: 34vw; }
+  .table-wrap td:first-child:not([colspan]) { z-index: 1; }
+  .table-wrap th:first-child { z-index: 2; }
+  /* The far edge fades as long as there is more to the side. The browser ties
+     it to the scrolling itself; one that cannot shows the table as before. */
+  @supports (animation-timeline: scroll(self inline)) {
+    .table-wrap {
+      --to-end: right;
+      mask-image: linear-gradient(to var(--to-end), #000 calc(100% - var(--table-fade)), transparent);
+      animation: table-fade linear both;
+      animation-timeline: scroll(self inline);
+    }
+    :root[dir="rtl"] .table-wrap { --to-end: left; }
+  }
+}

@@ -157,7 +157,7 @@ export default function PerformancePage() {
       <div className="performance-warning">
         <Icon name="alert" size={20} />
         <span>
-          {tr("Nur auf abgesperrter Strecke oder Rennstrecke messen, nie im Straßenverkehr. Den Laptop bedient der Beifahrer, nicht wer fährt.")}
+          {tr("Nur auf abgesperrter Strecke oder Rennstrecke messen, nie im Straßenverkehr. Das Gerät bedient der Beifahrer, nicht wer fährt.")}
         </span>
       </div>
 

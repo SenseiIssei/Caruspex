@@ -23,3 +23,10 @@
 .service-only { margin: 0; line-height: 1.5; }
 .service-sources { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: auto; }
 .service-garage { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+
+/* On a phone the brands are one line to swipe: over seven lines of them the
+   instructions would come up below the screen. */
+@media (max-width: 640px) {
+  .service-brands { flex-wrap: nowrap; overflow-x: auto; margin-inline: -12px; padding-inline: 12px; scrollbar-width: none; }
+  .service-brands > * { flex: none; }
+}
