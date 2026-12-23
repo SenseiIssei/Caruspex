@@ -4,6 +4,8 @@ Caruspex is a free diagnostics program for cars and motorcycles. It runs on Wind
 
 ![The overview with live gauges](screenshot-overview.png)
 
+{{start}}
+
 ## What it does
 
 - Reads and clears fault codes, explains them in plain words and says whether you may keep driving.

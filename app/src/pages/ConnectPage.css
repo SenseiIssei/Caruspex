@@ -58,6 +58,8 @@
 .find-go { flex: none; }
 :root[dir="rtl"] .find-go { transform: scaleX(-1); }
 
+.find-next { display: flex; flex-direction: column; gap: 10px; }
+
 /* --- Adapter --------------------------------------------------------------- */
 
 .connect-chips { display: flex; flex-wrap: wrap; gap: 8px; }

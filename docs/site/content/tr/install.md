@@ -15,7 +15,7 @@ USB adaptörler, USB çipleri için bir sürücüye ihtiyaç duyar. Windows 10 v
 
 ## macOS 13 ve sonrası (Apple Silicon)
 
-`Caruspex-<version>-macos.dmg` dosyasını indirin, açın ve Caruspex'i Uygulamalar klasörüne sürükleyin. Uygulama henüz noter onaylı olmadığından, ilk seferde sağ tıklayıp "Aç" ile açın.
+`Caruspex-<version>-macos.dmg` dosyasını indirin, açın ve Caruspex'i Uygulamalar klasörüne sürükleyin. Uygulama henüz noter onaylı olmadığından macOS ilk açılışı reddeder. Ardından Sistem Ayarları, Gizlilik ve Güvenlik bölümünü açın ve en altta "Yine de Aç"a tıklayın. Bu yalnızca bir kez gerekir.
 
 ## Linux (x86_64)
 

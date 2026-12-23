@@ -15,7 +15,7 @@ USB 어댑터에는 USB 칩용 드라이버가 필요해요. Windows 10과 11은
 
 ## macOS 13 이상 (Apple Silicon)
 
-`Caruspex-<version>-macos.dmg`를 내려받아 열고, Caruspex를 응용 프로그램으로 끌어다 놓으세요. 앱이 아직 공증을 받지 않았기 때문에, 처음에는 오른쪽 클릭 후 "열기"로 여세요.
+`Caruspex-<version>-macos.dmg`를 내려받아 열고, Caruspex를 응용 프로그램으로 끌어다 놓으세요. 앱이 아직 공증을 받지 않아 macOS가 첫 실행을 거부합니다. 그러면 시스템 설정의 개인정보 보호 및 보안을 열고 아래쪽에서 "그래도 열기"를 누르세요. 한 번만 하면 됩니다.
 
 ## Linux (x86_64)
 

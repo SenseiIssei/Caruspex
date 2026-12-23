@@ -462,3 +462,14 @@
   .capsule::after { content: ""; position: absolute; inset: -8px 0; }
   .tab { padding: 12px 14px; }
 }
+
+/* --- One page alone on the screen (lib/fullScreen.ts) ------------------------------------- */
+
+:root.full-screen :is(.titlebar, .sidebar, .menu-backdrop, .bottom-bar, .log-drawer) { display: none; }
+:root.full-screen { --bottom-bar: 0px; }
+/* The hidden bars kept the page out of the notch, the status bar and the home
+   bar of a phone; now the window does. */
+:root.full-screen .window {
+  padding: var(--safe-top, 0px) var(--safe-right, 0px) var(--safe-bottom, 0px) var(--safe-left, 0px);
+}
+:root.full-screen .modal-backdrop { inset: 0; padding-top: calc(var(--gap, 24px) + var(--safe-top, 0px)); }

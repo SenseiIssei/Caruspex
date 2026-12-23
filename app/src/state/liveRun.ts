@@ -17,7 +17,8 @@ interface Want {
   alone: boolean;
 }
 
-// These go on after a break. Not the trip, which the disconnect ends, and not
+// These go on after a break. Not the trip, which waits until the VIN says that
+// it is the same car (TripPage.tsx), and not
 // the timed run: with a gap it has no time worth showing. The driving mode
 // starts by itself as soon as a car is there.
 const GO_ON: readonly LiveUser[] = ["live", "gauges", "ev", "xray", "j1939"];

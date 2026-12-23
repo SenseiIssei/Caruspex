@@ -15,7 +15,7 @@ Gli adattatori USB hanno bisogno di un driver per il loro chip USB. Windows 10 e
 
 ## macOS 13 e successivi (Apple Silicon)
 
-Scarica `Caruspex-<version>-macos.dmg`, aprilo e trascina Caruspex in Applicazioni. Poiché l'app non è ancora notarizzata, la prima volta aprila con il clic destro e "Apri".
+Scarica `Caruspex-<version>-macos.dmg`, aprilo e trascina Caruspex in Applicazioni. L'app non è ancora notarizzata, perciò macOS rifiuta il primo avvio. Apri allora Impostazioni di Sistema, Privacy e sicurezza, e in basso clicca su "Apri comunque". Serve una volta sola.
 
 ## Linux (x86_64)
 

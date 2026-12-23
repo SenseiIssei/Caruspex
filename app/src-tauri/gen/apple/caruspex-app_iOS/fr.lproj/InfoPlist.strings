@@ -1,2 +1,3 @@
 "NSBluetoothAlwaysUsageDescription" = "Caruspex communique avec les adaptateurs Bluetooth LE branchés sur la prise de diagnostic de la voiture. Il ne se connecte qu'à l'adaptateur choisi.";
 "NSLocalNetworkUsageDescription" = "Caruspex communique avec les adaptateurs Wi-Fi branchés sur la prise de diagnostic de la voiture. Il n'envoie rien sur Internet.";
+"NSPhotoLibraryUsageDescription" = "Caruspex ne reçoit qu'une image choisie par vous. Il ne parcourt jamais vos photos.";
