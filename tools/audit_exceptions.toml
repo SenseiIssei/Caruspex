@@ -18,12 +18,6 @@
 # Checked on 20 November 2026 for Caruspex 0.18.
 
 [[exception]]
-id = "RUSTSEC-2026-0543"
-package = "chrono"
-reason = "Not compiled into any Caruspex program since 0.18: the app and the CLI use jiff for local time. chrono is only left in Cargo.lock as an optional dependency of serde_with (through tauri-utils) that no feature switches on; Cargo keeps such entries (rust-lang/cargo#10801). `cargo tree -i chrono -e all --target all` prints nothing."
-expires = 2027-05-20
-
-[[exception]]
 id = "RUSTSEC-2026-0370"
 package = "zvariant"
 reason = "Linux only, through zbus 5 of tauri-plugin-opener 2.7.3 and tauri-plugin-single-instance 2.5.5 (the newest 2.x, and their 3.0 alphas still need zbus 5). Unmaintained as a separate crate because it moved into zbus 6, no known vulnerability; used for the D-Bus calls of 'show in folder' and the single instance check on the user's own session bus."

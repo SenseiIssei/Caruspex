@@ -1,0 +1,12 @@
+# ureq has no cryptography library of its own here (Cargo.toml): these would
+# panic at the first https request. crate::https::agent() brings one along.
+disallowed-methods = [
+    { path = "ureq::agent", reason = "use crate::https::agent()", allow-invalid = true },
+    { path = "ureq::delete", reason = "use crate::https::agent()", allow-invalid = true },
+    { path = "ureq::get", reason = "use crate::https::agent()", allow-invalid = true },
+    { path = "ureq::head", reason = "use crate::https::agent()", allow-invalid = true },
+    { path = "ureq::patch", reason = "use crate::https::agent()", allow-invalid = true },
+    { path = "ureq::post", reason = "use crate::https::agent()", allow-invalid = true },
+    { path = "ureq::put", reason = "use crate::https::agent()", allow-invalid = true },
+    { path = "ureq::Agent::new_with_defaults", reason = "use crate::https::agent()", allow-invalid = true },
+]
