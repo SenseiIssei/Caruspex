@@ -95,15 +95,17 @@ fn counters(record: &[u8]) -> Option<(i32, i32)> {
 }
 
 impl Obd2<'_> {
-    /// All codes of an answer, each unit's code once. `Err` if the adapter or
-    /// the bus failed.
-    fn uds_codes(&mut self, request: &str) -> Result<Vec<Code>, String> {
+    /// All codes of an answer, each unit's code once. `None` if no unit sent a
+    /// list, which is not an empty one. `Err` if the adapter or the bus failed.
+    fn uds_codes(&mut self, request: &str) -> Result<Option<Vec<Code>>, String> {
         let answer = self.elm.uds_request(request, TIMEOUT_MS);
         if matches!(answer.status, ElmStatus::AdapterError | ElmStatus::BusError) {
             return Err(answer.message);
         }
         let mut out: Vec<Code> = Vec::new();
+        let mut listed = false;
         for (i, message) in answer.messages.iter().enumerate() {
+            listed |= matches!(message.first(), Some(0x42 | 0x1A));
             let source = source_at(&answer, i);
             for bytes in codes(message) {
                 if !out.iter().any(|c| c.bytes == bytes && c.source == source) {
@@ -114,14 +116,18 @@ impl Obd2<'_> {
                 }
             }
         }
-        Ok(out)
+        Ok(listed.then_some(out))
     }
 
     /// A Mercedes Sprinter confirms the clearing and keeps the codes of the
     /// engine (CzarofAK/sprinter-wwh-obd, MIT), so they are read once more.
     /// Permanent codes do not count, no tester can clear those.
     pub(super) fn uds_codes_are_gone(&mut self) -> Result<(), String> {
-        let left = self.uds_codes("19423308FF")?;
+        // A memory that cannot be read back is not a cleared one.
+        let Some(left) = self.uds_codes("19423308FF")? else {
+            self.still_answers()?;
+            return Err(no_fault_memory());
+        };
         if left.is_empty() {
             return Ok(());
         }
@@ -142,10 +148,10 @@ impl Obd2<'_> {
         &mut self,
         max_frames: usize,
     ) -> Result<Vec<FreezeFrame>, String> {
-        let codes = self.uds_codes("19423308FF")?;
-        if codes.is_empty() {
+        let Some(codes) = self.uds_codes("19423308FF")? else {
             self.still_answers()?;
-        }
+            return Ok(Vec::new());
+        };
         let mut out: Vec<FreezeFrame> = Vec::new();
         for code in &codes {
             let mut first: Option<Vec<LiveValue>> = None;
@@ -197,9 +203,15 @@ impl Obd2<'_> {
     pub(super) fn uds_test_counters(&mut self) -> Vec<(String, Vec<InUseCounter>)> {
         let mut codes = self
             .uds_codes(&format!("191A{COUNTER_RECORD:02X}"))
+            .ok()
+            .flatten()
             .unwrap_or_default();
         if codes.is_empty() {
-            codes = self.uds_codes("19423308FF").unwrap_or_default();
+            codes = self
+                .uds_codes("19423308FF")
+                .ok()
+                .flatten()
+                .unwrap_or_default();
         }
         let mut out: Vec<(String, Vec<InUseCounter>)> = Vec::new();
         for code in codes.iter().take(MAX_COUNTED_CODES) {

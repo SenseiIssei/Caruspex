@@ -283,6 +283,14 @@ fn source_at(result: &ElmResult, index: usize) -> String {
     result.sources.get(index).cloned().unwrap_or_default()
 }
 
+fn no_fault_memory() -> String {
+    l(
+        "Das Auto antwortet, aber nicht auf die Frage nach dem Fehlerspeicher.",
+        "The car answers, but not the question about its fault memory.",
+    )
+    .to_string()
+}
+
 /// The data bytes as the PID table reads them.
 fn ints(data: &[u8]) -> Vec<i32> {
     data.iter().map(|&b| i32::from(b)).collect()
@@ -1038,11 +1046,7 @@ impl<'a> Obd2<'a> {
             // On CAN a unit without codes says so. Only on the K-line and
             // J1850 it may stay silent, and a refusal (7F 03) is not silence.
             if refused || self.elm.is_can() {
-                return Err(l(
-                    "Das Auto antwortet, aber nicht auf die Frage nach dem Fehlerspeicher.",
-                    "The car answers, but not the question about its fault memory.",
-                )
-                .to_string());
+                return Err(no_fault_memory());
             }
         }
         Ok(all)

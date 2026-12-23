@@ -149,6 +149,23 @@ fn a_confirmed_clearing_that_clears_nothing_is_not_a_success() {
     assert!(error.contains("still stored: P0171, P0420"), "{error}");
 }
 
+#[test]
+fn a_clearing_that_cannot_be_read_back_is_not_a_success() {
+    let _lang = language(Language::English);
+    let mut car = scripted_uds_car();
+    car.replies.insert(
+        "19423308FF".into(),
+        vec![reply(&["7F 19 22"], &["7E8 03 7F 19 22 AA AA AA AA"])],
+    );
+    let mut elm = Elm327::new();
+    elm.connect(Box::new(car), "6").expect("connects");
+    let error = Obd2::new(&mut elm).clear_faults().unwrap_err();
+    assert!(
+        error.contains("not the question about its fault"),
+        "{error}"
+    );
+}
+
 // Hand made after the layout in zeloscloud/zelos-extension-obd (MIT); no
 // recorded answer of a car was found.
 #[test]
