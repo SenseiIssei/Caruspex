@@ -1,4 +1,6 @@
 import { expect, test } from "vitest";
+import { leaveOut } from "./navGroups";
+import type { PageEntry } from "./pages";
 import list from "./pages.tsx?raw";
 
 const sources = import.meta.glob<string>("../pages/*Page.tsx", { query: "?raw", import: "default", eager: true });
@@ -27,8 +29,16 @@ test("pages built on demand hear only what they started themselves", () => {
   }
 });
 
-test("no page that iOS leaves out carries a section heading", () => {
-  const cable = list.split("\n").filter((line) => /cable: true/.test(line));
-  expect(cable.map((line) => /id: "([^"]+)"/.exec(line)?.[1])).toEqual(["scan", "first-test", "kkl", "bmw"]);
-  expect(cable.filter((line) => line.includes("section:"))).toEqual([]);
+test("iOS leaves out the pages that need a cable, and no group loses its heading", () => {
+  const lines = list.split("\n").filter((line) => /^  \{ id: "/.test(line));
+  const id = (line: string) => /id: "([^"]+)"/.exec(line)![1]!;
+  expect(lines.filter((line) => /cable: true/.test(line)).map(id)).toEqual(["scan", "first-test", "kkl", "bmw"]);
+  const all = lines.map((line) => ({ id: id(line), cable: /cable: true/.test(line), bottom: /bottom: true/.test(line), section: /section: /.test(line) ? () => id(line) : undefined }) as unknown as PageEntry);
+  expect(leaveOut(all, (p) => p.cable === true).filter((p) => p.section).map((p) => [p.id, p.section!()])).toEqual([
+    ["todo", "todo"],
+    ["live", "live"],
+    ["ecus", "ecus"],
+    ["throttle", "scan"],
+    ["vehicles", "vehicles"],
+  ]);
 });

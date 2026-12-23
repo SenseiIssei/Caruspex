@@ -208,6 +208,11 @@ export function setNote(vin: string, note: string): void {
   changeCar(vin, (car) => ({ ...car, note }));
 }
 
+// The model the owner picked, see modelKey() in lib/vehicleIdentity.ts.
+export function setModel(vin: string, model: string): void {
+  changeCar(vin, (car) => ({ ...car, model }));
+}
+
 // The owner's 3D model for the X-ray view; an empty path removes it.
 export function setXrayModel(vin: string, path: string, turned: boolean): void {
   changeCar(vin, (car) => {

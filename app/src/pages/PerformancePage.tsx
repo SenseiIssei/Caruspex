@@ -8,7 +8,7 @@ import { call } from "../api";
 import type { PerformanceReport, SpeedSample, TimedRun } from "../api";
 import { Icon } from "../components/Icon";
 import { StatTile } from "../components/Tiles";
-import { Button, Card, Page, PageHeader } from "../components/ui";
+import { Button, Card, Page, PageHeader, Value } from "../components/ui";
 import { localeNumber, translator } from "../i18n";
 import { useBackendEvent, useInterval, usePageActive } from "../lib/hooks";
 import { betterRun, spentSamples } from "../lib/speedRuns";
@@ -164,7 +164,7 @@ export default function PerformancePage() {
       <Card className="performance-hero">
         <div className="eyebrow">{tr("TEMPO")}</div>
         <div className="performance-speed-row">
-          <span className={`performance-speed num ltr${running ? " live" : ""}`}>{speed}</span>
+          <span className={`performance-speed num ltr${running ? " live" : ""}`}><Value text={speed} /></span>
           <span className="performance-unit ltr">km/h</span>
         </div>
         <div className="subtle">{state}</div>

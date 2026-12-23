@@ -8,11 +8,11 @@
   align-items: stretch;
 }
 .connect-steps { flex: 5 1 320px; }
-.connect-adapter { flex: 6 1 380px; gap: 14px; }
+.connect-adapter { flex: 6 1 380px; gap: 12px; }
 
 /* --- Steps ----------------------------------------------------------------- */
 
-.connect-step { display: flex; gap: 14px; padding: 6px 0; align-items: flex-start; }
+.connect-step { display: flex; gap: 12px; padding: 6px 0; align-items: flex-start; }
 .connect-step-number {
   flex: none;
   width: 30px;
@@ -24,15 +24,15 @@
   color: var(--accent-hover);
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: 14px;
+  font-size: var(--text-body);
 }
-.connect-step-texts { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.connect-step-head { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 15px; }
+.connect-step-texts { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.connect-step-head { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: var(--text-body); }
 
 /* --- Find adapters ---------------------------------------------------------- */
 
 .find-adapters { scroll-margin: 16px; display: flex; flex-direction: column; gap: 10px; margin-top: auto; padding-top: 10px; }
-.find-button { min-height: 48px; width: 100%; font-size: 15px; }
+.find-button { min-height: 48px; width: 100%; font-size: var(--text-body); }
 .find-state { display: flex; align-items: center; gap: 8px; font-weight: 600; }
 .find-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
 .find-row {
@@ -54,7 +54,7 @@
 .find-icon { flex: none; color: var(--accent-hover); }
 .find-texts { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
 .find-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.find-about { font-size: 12.5px; color: var(--text-muted); overflow-wrap: anywhere; }
+.find-about { font-size: var(--text-small); color: var(--text-muted); overflow-wrap: anywhere; }
 .find-go { flex: none; }
 :root[dir="rtl"] .find-go { transform: scaleX(-1); }
 
@@ -119,7 +119,7 @@
   display: flex;
   gap: 8px;
   padding: 7px 10px;
-  border-radius: 8px;
+  border-radius: var(--radius-small);
   cursor: pointer;
 }
 .connect-suggestions li.on { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--text); }
@@ -145,7 +145,7 @@
 
 /* --- Connect button and state ---------------------------------------------- */
 
-.connect-button { min-height: 48px; width: 100%; font-size: 15px; }
+.connect-button { min-height: 48px; width: 100%; font-size: var(--text-body); }
 .connect-bmw { align-self: flex-start; max-width: 100%; }
 /* Draws the eye a few times, then rests. */
 .connect-button.pulse:not(:disabled) { animation: connect-glow 2.4s ease-in-out 4; }
@@ -167,7 +167,7 @@
   flex-direction: column;
   gap: 6px;
   padding: 12px 14px;
-  border-radius: 12px;
+  border-radius: var(--radius-flat);
   background: color-mix(in srgb, var(--bad) 8%, transparent);
   border: 1px solid color-mix(in srgb, var(--bad) 35%, transparent);
 }
@@ -176,7 +176,7 @@
 /* --- The connection assistant ------------------------------------------------------- */
 
 .connect-help { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
-.connect-help-head { font-weight: 700; font-size: 13px; color: var(--text-muted); }
+.connect-help-head { font-weight: 700; font-size: var(--text-note); color: var(--text-muted); }
 .connect-help-found ul { margin: 4px 0 4px; padding-inline-start: 20px; display: flex; flex-direction: column; gap: 2px; }
 .connect-help-list { display: flex; flex-direction: column; gap: 6px; }
 .connect-check {
@@ -234,7 +234,7 @@
   align-items: flex-start;
   gap: 10px;
   padding: 14px 16px;
-  border-radius: 12px;
+  border-radius: var(--radius-flat);
   background: color-mix(in srgb, var(--accent) 8%, transparent);
   border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
 }

@@ -18,6 +18,7 @@ import { ShareDialog } from "../report/ShareDialog";
 import { sessionFacts, shareText } from "../report/share";
 import { useHealthRating } from "./dashboard/useHealthRating";
 import { WhatToDoCard } from "./dashboard/WhatToDoCard";
+import { ModelChoice } from "./dashboard/ModelChoice";
 import { LiveTiles } from "./dashboard/LiveTiles";
 import { GaugeCard } from "./dashboard/GaugeCard";
 import "./DashboardPage.css";
@@ -84,6 +85,7 @@ export default function DashboardPage() {
             <div className="eyebrow">{connected ? tr("DEIN FAHRZEUG") : tr("WILLKOMMEN")}</div>
             <h1 className="headline">{connected ? identity?.title || tr("Verbundenes Fahrzeug") : tr("Noch kein Auto verbunden")}</h1>
             {subtitle ? <div className="subtle">{subtitle}</div> : null}
+            {connected ? <ModelChoice /> : null}
             {connected ? (
               <div className="dash-state fade-in" key={stateText}>
                 <span className="dash-state-dot" style={{ background: stateTone }} />

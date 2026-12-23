@@ -5,7 +5,7 @@ import { Fragment, useEffect, useRef, useState } from "react";
 import { call } from "../api";
 import type { EcuScanRow } from "../api";
 import { confirm } from "../components/Modal";
-import { Button, Page, PageHeader, Progress } from "../components/ui";
+import { Button, EmptyState, Page, PageHeader, Progress } from "../components/ui";
 import { translator } from "../i18n";
 import { useBackendEvent } from "../lib/hooks";
 import { useSettings } from "../state/session";
@@ -207,7 +207,7 @@ export default function ScanPage() {
       </div>
 
       {progress ? <Progress value={progress.total > 0 ? (100 * Math.max(0, progress.value)) / progress.total : 0} /> : null}
-      <div className="subtle wrap">{status}</div>
+      {results.length > 0 || running ? <div className="subtle wrap">{status}</div> : null}
 
       {clearLog !== null ? (
         <div className="ws-log fade-in" ref={logRef} style={{ maxHeight: 130, minHeight: 60 }}>
@@ -215,49 +215,53 @@ export default function ScanPage() {
         </div>
       ) : null}
 
-      <div className="table-wrap">
-        <table className="table scan-table">
-          <thead>
-            <tr>
-              <th>{tr("Steuergerät")}</th>
-              <th>{tr("Zustand")}</th>
-              <th>{tr("Kennung")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {results.map((row) => {
-              if (!row.present) {
-                return (
-                  <tr key={row.address} className="absent fade-in">
-                    <td>{row.name}</td>
-                    <td className="state">{tr("nicht verbaut")}</td>
-                    <td className="ident">{row.identification}</td>
-                  </tr>
-                );
-              }
-              const count = row.faults.length;
-              return (
-                <Fragment key={row.address}>
-                  <tr className="unit fade-in">
-                    <td>{row.name}</td>
-                    <td className={count === 0 ? "state ok" : "state bad"}>
-                      {count === 0 ? tr("in Ordnung") : count === 1 ? tr("1 Fehler") : tr("%1 Fehler", count)}
-                    </td>
-                    <td className="ident ltr">{row.identification}</td>
-                  </tr>
-                  {row.faults.map((fault, i) => (
-                    <tr key={`${row.address}-${fault.code}-${i}`} className="fault fade-in">
-                      <td className="ltr">{fault.code}</td>
-                      <td className="state">{fault.kind}</td>
-                      <td>{fault.text}</td>
+      {results.length === 0 && !running ? (
+        <EmptyState card icon="cable" title={status} />
+      ) : (
+        <div className="table-wrap">
+          <table className="table scan-table">
+            <thead>
+              <tr>
+                <th>{tr("Steuergerät")}</th>
+                <th>{tr("Zustand")}</th>
+                <th>{tr("Kennung")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {results.map((row) => {
+                if (!row.present) {
+                  return (
+                    <tr key={row.address} className="absent fade-in">
+                      <td>{row.name}</td>
+                      <td className="state">{tr("nicht verbaut")}</td>
+                      <td className="ident">{row.identification}</td>
                     </tr>
-                  ))}
-                </Fragment>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+                  );
+                }
+                const count = row.faults.length;
+                return (
+                  <Fragment key={row.address}>
+                    <tr className="unit fade-in">
+                      <td>{row.name}</td>
+                      <td className={count === 0 ? "state ok" : "state bad"}>
+                        {count === 0 ? tr("in Ordnung") : count === 1 ? tr("1 Fehler") : tr("%1 Fehler", count)}
+                      </td>
+                      <td className="ident ltr">{row.identification}</td>
+                    </tr>
+                    {row.faults.map((fault, i) => (
+                      <tr key={`${row.address}-${fault.code}-${i}`} className="fault fade-in">
+                        <td className="ltr">{fault.code}</td>
+                        <td className="state">{fault.kind}</td>
+                        <td>{fault.text}</td>
+                      </tr>
+                    ))}
+                  </Fragment>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
       {messageBox}
     </Page>
   );

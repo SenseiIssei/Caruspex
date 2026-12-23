@@ -16,7 +16,7 @@
 .ws-state.on { color: var(--good); }
 .ws-state.on .ws-state-dot { background: var(--good); box-shadow: 0 0 0 3px color-mix(in srgb, var(--good) 22%, transparent); }
 
-.ws-ident { color: var(--text-faint); font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+.ws-ident { color: var(--text-faint); font-size: var(--text-small); white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
 .ws-ident:empty { display: none; }
 
 .ws-message { color: var(--text-muted); white-space: pre-wrap; }
@@ -27,7 +27,7 @@
 /* A plain text log (QPlainTextEdit, read only). */
 .ws-log {
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: var(--text-small);
   background: var(--input);
   border: 1px solid var(--border);
   border-radius: var(--radius-flat);
@@ -38,7 +38,7 @@
   color: var(--text-muted);
 }
 
-.ws-big { font-family: var(--font-display); font-size: 19px; font-weight: 700; }
+.ws-big { font-family: var(--font-display); font-size: var(--text-large); font-weight: 700; }
 .ws-big.accent { color: var(--accent); }
 
 .ws-values td.value { font-variant-numeric: tabular-nums; font-family: var(--font-mono); text-align: end; }
@@ -65,11 +65,11 @@
 .bmw-table td.bmw-action { width: 1%; white-space: nowrap; text-align: end; }
 .bmw-table td.bmw-protocol { white-space: nowrap; }
 .bmw-table td.bmw-action .btn { min-height: 30px; }
-.bmw-address, .bmw-detail { font-family: var(--font-mono); font-size: 12px; font-weight: 400; }
+.bmw-address, .bmw-detail { font-family: var(--font-mono); font-size: var(--text-small); font-weight: 400; }
 
 /* --- Throttle -------------------------------------------------------------------------- */
 
-.throttle-gauges { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; }
+.throttle-gauges { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
 .throttle-gauges .gauge { flex: none; }
 .throttle-steps { margin: 0; padding-inline-start: 20px; color: var(--text-muted); display: flex; flex-direction: column; gap: 4px; }
 .throttle-steps li::marker { color: var(--accent); font-weight: 700; }

@@ -21,11 +21,28 @@ export function navGroups(pages: PageEntry[], shown: (p: PageEntry) => boolean):
   return groups.filter((g) => g.entries.length > 0);
 }
 
+// The pages without some of them. The heading of a page that goes moves to the
+// next one of its group, so nothing slips into the group above.
+export function leaveOut(pages: PageEntry[], out: (p: PageEntry) => boolean): PageEntry[] {
+  const kept: PageEntry[] = [];
+  let heading: PageEntry["section"];
+  for (const page of pages) {
+    if (page.section || page.bottom) heading = page.section;
+    if (out(page)) continue;
+    kept.push(heading && !page.section ? { ...page, section: heading } : page);
+    heading = undefined;
+  }
+  return kept;
+}
+
 const KEY = "caruspex.nav.folded";
+// Until somebody folds or opens a group: the pages for K-Line cables stay
+// folded, most cars never need them.
+const AT_FIRST = "scan";
 
 export function readFolded(): string[] {
   try {
-    return (localStorage.getItem(KEY) ?? "").split(",").filter(Boolean);
+    return (localStorage.getItem(KEY) ?? AT_FIRST).split(",").filter(Boolean);
   } catch {
     return [];
   }
