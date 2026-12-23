@@ -457,6 +457,36 @@ for _repo, _id in (
         ("Toyota-RAV4-Hybrid", "RAV4HYBRID"), ("Toyota-Tacoma", "TACOMA"), ("Toyota-Venza", "VENZA")):
     CORRECTIONS[(_repo, f"{_id}_HYBRID_BAT_CURRENT")] = CORRECTIONS[("Toyota-bZ4X", "BZ4X_HYBRID_BAT_CURRENT")]
 
+# Jeep Cherokee, steering angle. OBDb recorded 0000, 0055, 00FF, FE6D, FF00 and
+# FFD5 among others: as written 0000 is -720 degrees and all from 3840 on is the
+# limit of 720. It looks like a signed number, but no source says so.
+CORRECTIONS[("Jeep-Cherokee", "CHEROKEE_STEER_ANGLE")] = {
+    "was": {"len": 16, "max": 720, "min": -720, "div": 10, "add": -720, "unit": "degrees"},
+    "now": None,
+}
+# Ram 2500, recordings of 2023. These cannot be: 0000 and 0001 as -40 and
+# -39.9 bar, 3E00 as 7936 F, and three fields that start in the middle of a
+# word (000D 0012 read as 0D00, 1C35 1C35 as 351C).
+for _id, _fmt in (
+    ("MAIN_CYL_P", {"len": 16, "max": 6513, "min": -40, "div": 10, "add": -40, "unit": "bars"}),
+    ("FUEL_P", {"bix": 200, "len": 16, "max": 6553, "div": 10, "unit": "kilopascal"}),
+    ("EXH_GAS_T_1_7E0", {"bix": 112, "len": 16, "max": 32767, "div": 2, "unit": "fahrenheit"}),
+    ("EXH_GAS_T_2_7E0", {"bix": 288, "len": 16, "max": 32767, "div": 2, "unit": "fahrenheit"}),
+    ("SOOT_LOAD", {"bix": 8, "len": 16, "max": 511, "div": 128, "unit": "gravity"}),
+    ("BOOST_P_ESTIMATE", {"bix": 32, "len": 16, "max": 148, "div": 441, "unit": "psi"}),
+):
+    CORRECTIONS[("Ram-2500", f"RAM2500_{_id}")] = {"was": _fmt, "now": None}
+# Only FFFF is recorded of these four, and as written it shows as the upper
+# limit: it is no value. The bound lies half a step below it.
+for _id, _fmt in (
+    ("REGEN_CNT", {"bix": 152, "len": 16, "max": 65535, "unit": "scalar"}),
+    ("CRANKCASE_P", {"bix": 96, "len": 16, "max": 37.21, "div": 1761, "unit": "psi"}),
+    ("CHG_T", {"bix": 144, "len": 16, "max": 953, "mul": 10, "div": 711, "add": 32, "unit": "fahrenheit"}),
+    ("CHG_P", {"bix": 160, "len": 16, "max": 296, "div": 221, "unit": "psi"}),
+):
+    _top, _null = (round(_raw * _fmt.get("mul", 1) / _fmt.get("div", 1) + _fmt.get("add", 0), 4)
+                   for _raw in (65535.4, 65534.5))
+    CORRECTIONS[("Ram-2500", f"RAM2500_{_id}")] = {"was": _fmt, "now": {**_fmt, "max": _top, "nullmax": _null}}
 # Cell flags of the Ariya at 18DADBF1, 22 9256: bit 176 is cell 80, 179 is
 # cell 77, and OBDb names bit 177 "Cell 78" and leaves 178 out. In 22 927A of
 # the same signal set the same bits are cells 80, 79, 78, 77 in order, so bit
@@ -701,6 +731,43 @@ for _repo in ("Subaru-Solterra", "Toyota-bZ4X", "Lexus-RZ-450e"):
                 "nullmin": -30, "unit": "celsius"}
         REPO_FIXES.append((_repo, "221004", _was, _was,
                            {"name": f"Tire sensor {_place + 1} temperature", "suggestedMetric": ""}))
+
+# Porsche Taycan. The current at 22 1802 has three bytes (value / 100 - 1500 A;
+# Rosenberger et al., World Electr. Veh. J. 2025, 16, 296, table A2, CC BY
+# 4.0); OBDb reads the upper two of them, in steps of 2.56 A.
+REPO_FIXES.append(("Porsche-Taycan", "221802",
+                   {"len": 16, "max": 166269, "min": -1500, "mul": 2.56, "add": -1500, "nullmin": -1500,
+                    "unit": "amps"},
+                   {"len": 24, "max": 166272.15, "min": -1500, "div": 100, "add": -1500, "nullmin": -1500,
+                    "unit": "amps"}, {}))
+# The efficiency of the charger is a percentage, 89.1 to 100.4 in OBDb's
+# recordings, not a current.
+REPO_FIXES.append(("Porsche-Taycan", "2215D6",
+                   {"len": 8, "max": 100.5, "min": 75, "div": 10, "add": 75, "unit": "amps"},
+                   {"len": 8, "max": 100.5, "min": 75, "div": 10, "add": 75, "unit": "percent"}, {}))
+# FE at the charge the charger shows (127 of 100 %) is no value. Neither is
+# the energy total of 146771532 kWh in one of 16 recordings.
+REPO_FIXES.append(("Porsche-Taycan", "221DD0", {"len": 8, "max": 100, "div": 2, "unit": "percent"},
+                   {"len": 8, "max": 127.5, "div": 2, "nullmax": 100.5, "unit": "percent"}, {}))
+REPO_FIXES.append(("Porsche-Taycan", "2215EF", {"len": 32, "max": 4294967295, "unit": "kilowattHours"},
+                   {"len": 32, "max": 4294967295, "nullmax": 10000000, "unit": "kilowattHours"}, {}))
+REPO_FIXES.append(("Porsche-Taycan", "22192B", {"len": 8, "max": 127.5, "div": 2, "unit": "percent"},
+                   {"len": 8, "max": 127.5, "div": 2, "unit": "percent"}, {"name": "Cooling pump power set point"}))
+# Recorded answers of the charger that cannot be: -511 to -120 A and 631 to
+# 2155 V on the low side of the booster, always 511 A commanded, 0 to 2 V at
+# the output, and a plug voltage that fits no contact.
+_AMPS_744 = {"len": 16, "max": 15871.75, "min": -512, "div": 4, "add": -512, "unit": "amps"}
+for _request, _was in (("221529", {"len": 16, "max": 65535, "unit": "millivolts"}), ("221557", _AMPS_744),
+                       ("221558", {"len": 16, "max": 16383.75, "div": 4, "unit": "volts"}),
+                       ("22155A", _AMPS_744), ("221DA7", {"len": 8, "max": 255, "unit": "volts"})):
+    REPO_FIXES.append(("Porsche-Taycan", _request, _was, None, {}))
+# FFFF in the cell voltages of a module (22 1850 to 186F) is no value; as
+# written it reads 6.5 V.
+for _module in range(32):
+    for _cell in range(6):
+        _was = {"bix": 8 + 56 * _cell, "len": 16, "max": 6.5, "div": 10000, "unit": "volts"}
+        REPO_FIXES.append(("Porsche-Taycan", f"22{0x1850 + _module:04X}", _was,
+                           {**_was, "max": 6.5535, "nullmax": 6.5535}, {}))
 
 
 def _nulls(repos: tuple, request: str, was: dict, **bounds) -> None:
@@ -1448,18 +1515,25 @@ SESSION_MAKES = ("Audi", "Volkswagen", "VW", "Seat", "SEAT", "Skoda", "Cupra", "
 # every one of them untested.
 SESSION_FIATS = ("FIAT-500", "FIAT-500X", "FIAT-Panda", "FIAT-Fastback")
 
+# Three units of the Porsche Taycan: battery management, charger and the
+# rear axle lock. Current, coolant and module temperatures and the highest and
+# lowest cell come from there only in that session. The climate control (746)
+# has one such value too, without a recorded answer: left out.
+SESSION_UNITS = {"Porsche-Taycan": {("7E5", "7ED"), ("744", "7AE"), ("71E", "788")}}
+
 
 def command_session(repo: str, cmd: dict) -> str:
     """The diagnostic session a command needs: "" for the default one,
-    "03" for the extended session of a Volkswagen group or Fiat engine, or
-    Skip."""
+    "03" for the extended session of a Volkswagen group or Fiat engine or
+    of the units of SESSION_UNITS, or Skip."""
     if "din" not in cmd and "dout" not in cmd:
         return ""
     make, _ = split_repo(repo)
     service = next(iter(cmd["cmd"]), "")
     unit = cmd["hdr"].upper(), cmd.get("rax", "").upper()
     engine = (make in SESSION_MAKES and unit in (("7E0", ""), ("7E0", "7E8"))
-              or repo in SESSION_FIATS and unit == ("DA10", "10"))
+              or repo in SESSION_FIATS and unit == ("DA10", "10")
+              or unit in SESSION_UNITS.get(repo, ()))
     if (engine and str(cmd.get("din", "")).upper() == "03" and "dout" not in cmd
             and service == "22" and "eax" not in cmd):
         return "03"
@@ -2436,7 +2510,8 @@ line names the make repository and its commit after the model's own.
 
 Totals: {stats['repos']} repositories read, {vehicles} with values, {stats['packs']} packs,
 {stats['imported']} signals imported, {skipped} skipped. Of the imported signals
-{stats['in the extended session']} are engine values of Volkswagen group cars and four Fiats that OBDb reads in
+{stats['in the extended session']} are engine values of Volkswagen group cars and four Fiats, and values of the
+battery, the charger and the rear axle lock of the Porsche Taycan, that OBDb reads in
 the extended diagnostic session (din 03); their commands carry that session.
 {stats['with extended addressing']} are read with extended addressing (eax), {stats['with a null bound']} carry the bound
 on which OBDb says there is no value (nullmin, nullmax).

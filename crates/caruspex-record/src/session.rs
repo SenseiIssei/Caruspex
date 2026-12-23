@@ -4,7 +4,7 @@
 //! session of ISO 14229 (10 03): OBDb reads the measured soot mass and the
 //! distance and time since the last regeneration of the Volkswagen group
 //! diesels that way, and most values of the engine of a Fiat 500, 500X or
-//! Panda. [`ExtendedSessions`] keeps that session per control
+//! Panda and of the battery of a Porsche Taycan. [`ExtendedSessions`] keeps that session per control
 //! unit across the ticks of the live view and gives it back:
 //!
 //! - It is entered (10 03) only for a unit whose value is being read, and

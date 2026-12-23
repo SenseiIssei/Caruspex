@@ -495,6 +495,35 @@ fn wrong_scalings_of_obdb_are_corrected() {
     assert!(!asks("Fiat-500X", "18DA10F1", "222005") && !asks("FIAT-500X", "18DA10F1", "222005"));
     assert!(!asks("Ram-1500", "7E0", "22A0A3") && asks("Ram-2500", "7E0", "22A0A3"));
     assert!(!asks("BYD-Sealion-6", "7E0", "220107") && asks("BYD-Sealion-6", "7E0", "22010F"));
+    // Fields that a recording shows to be cut wrong, and a steering angle of
+    // -720 degrees at 0000.
+    assert!(!asks("Ram-2500", "7E0", "21B7") && !asks("Ram-2500", "7E1", "225034"));
+    assert!(!asks("Jeep-Cherokee", "18DA30F1", "220885"));
+    // FFFF, all that is recorded of these four, is no value; the next lower
+    // answer is one.
+    for name in [
+        "Regeneration counter",
+        "Crankcase pressure",
+        "Charge temperature",
+        "Charge pressure",
+    ] {
+        let pid = obdb_packs()
+            .iter()
+            .filter(|p| p.repo == "Ram-2500")
+            .flat_map(|p| obdb_pack_pids(&p.id))
+            .find(|p| p.name == name && p.no_value.from_above.is_some())
+            .unwrap_or_else(|| panic!("{name}"));
+        let read = |low: u8| {
+            let answer: Vec<u8> = (0..40)
+                .map(|i| if i % 2 == 0 { 0xFF } else { low })
+                .collect();
+            let shifted: Vec<u8> = answer.iter().skip(1).copied().collect();
+            let full = [answer, shifted].map(|a| TorqueEquation::new(&pid.equation).evaluate(&a));
+            full.map(|v| v.unwrap() >= pid.no_value.from_above.unwrap())
+        };
+        assert_eq!(read(0xFF), [true, true], "{name}");
+        assert!(read(0xFE).contains(&false), "{name}");
+    }
     // The engine unit of the MG3 answers the same request, the battery counts.
     let battery_health = |repo: &str| {
         obdb_packs()
@@ -1259,12 +1288,13 @@ fn vag_diesel_particulate_filter_and_oil_level_values() {
 
 // Engine values that OBDb reads in the extended diagnostic session come with
 // that session, and only for the engine of the Volkswagen group cars and of
-// four Fiats.
+// four Fiats, and for three units of the Porsche Taycan.
 #[test]
-fn extended_session_values_are_vag_and_fiat_engine_values_only() {
+fn extended_session_values_are_of_the_units_meant_for_it_only() {
     let _lang = german();
     let mut seen = 0;
     let mut fiat = BTreeSet::new();
+    let mut taycan = BTreeMap::new();
     for pack in obdb_packs() {
         for p in obdb_pack_pids(&pack.id) {
             if p.session == 0 {
@@ -1278,8 +1308,12 @@ fn extended_session_values_are_vag_and_fiat_engine_values_only() {
                 fiat.insert(p.request);
                 continue;
             }
-            assert_eq!(p.header, "7E0", "{} {}", pack.id, p.name);
             assert!(p.request.starts_with("22"), "{} {}", pack.id, p.request);
+            if pack.repo == "Porsche-Taycan" && p.header != "7E0" {
+                taycan.insert((p.header.clone(), p.request.clone(), p.name.clone()), p);
+                continue;
+            }
+            assert_eq!(p.header, "7E0", "{} {}", pack.id, p.name);
             let make = pack.repo.split('-').next().unwrap();
             assert!(
                 [
@@ -1301,6 +1335,23 @@ fn extended_session_values_are_vag_and_fiat_engine_values_only() {
     // Particulate filter, turbocharger, injection: 41 identifiers.
     assert_eq!(fiat.len(), 41);
     assert!(fiat.contains("223807") && fiat.contains("2218E4"));
+    // The Taycan: battery management, charger, rear axle lock.
+    let units: BTreeSet<&str> = taycan.keys().map(|(header, ..)| &**header).collect();
+    assert_eq!(units, BTreeSet::from(["71E", "744", "7E5"]));
+    assert_eq!(taycan.len(), 167);
+    let read = |request: &str, bytes: &str| {
+        let pid = taycan.values().find(|p| p.request == request);
+        let pid = pid.unwrap_or_else(|| panic!("no {request}"));
+        TorqueEquation::new(&pid.equation).evaluate(&hex(bytes))
+    };
+    // 8.63 A into the battery, with the third byte; 41 C; 4.204 V.
+    assert!(approx(read("221802", "024D4F").unwrap(), 8.63));
+    assert!(approx(read("221E0E", "8D01").unwrap(), 41.0));
+    assert!(approx(read("221E33", "A4385E").unwrap(), 4.204));
+    // What the recordings show to be impossible is not there.
+    for request in ["221529", "221557", "221558", "22155A", "221DA7"] {
+        assert!(!taycan.keys().any(|(_, r, _)| r == request), "{request}");
+    }
     // The measured soot mass of a 2009 Audi A5, with OBDb's recorded answer.
     let entry = cases()
         .into_iter()
