@@ -89,7 +89,7 @@ Ford,F-150,XIV,2021,0,pickup,PH,,,dashleft,,,,,
 Ford,F-150 Lightning,I,2022,0,pickup,E,,,dashleft,,,,,
 Ford,F-250 Super Duty,I,1999,2007,pickup,PD,,,dashleft,F-350|Super Duty|F-250|F-450|F-550,,,,,
 Ford,F-250 Super Duty,II,2008,2016,pickup,PD,,,dashleft,F-350|Super Duty|F-250|F-450|F-550,,,,,
-Ford,F-250 Super Duty,III,2017,0,pickup,PD,,,dashleft,F-350|Super Duty|F-250|F-450|F-550,,,,,
+Ford,F-250 Super Duty,III,2017,2022,pickup,PD,,,dashleft,F-350|Super Duty|F-250|F-450|F-550,,,,,
 Ford,Ranger,I,1983,1992,pickup,P,,,,,,,,
 Ford,Ranger,II,1993,1997,pickup,P,,,,,,,,
 Ford,Ranger,III,1998,2012,pickup,P,,,dashleft,,,,,
@@ -120,9 +120,6 @@ Ford,Taurus,II,1992,1995,sedan,P,,,,,,,,
 Ford,Taurus,III,1996,1999,sedan,P,,,dashleft,,,,,
 Ford,Taurus,IV,2000,2007,sedan,P,,,dashleft,,,,,
 Ford,Taurus,V,2008,2009,sedan,P,,,dashleft,,,,,
-Ford,Five Hundred,I,2005,2007,sedan,P,,,,,,,,,NHTSA complaints 2005 to 2007
-Ford,Freestyle,I,2005,2007,suv,P,,,,,,,,,NHTSA complaints 2005 to 2007
-Ford,Contour,I,1995,2000,sedan,P,,,,,,,,,NHTSA complaints 1995 to 2000
 Ford,Taurus,VI,2010,2019,sedan,P,,,dashleft,,,,,
 Ford,Fusion,I,2006,2012,sedan,PH,,,dashleft,,,,,
 Ford,Fusion,II,2013,2020,sedan,PHX,,,dashleft,Mondeo,,,,
@@ -159,17 +156,12 @@ Lincoln,Nautilus,I,2016,2023,suv,P,,,dashleft,,,,,,
 Lincoln,Nautilus,II,2024,0,suv,PH,,,,,,,,,EPA 2024
 Lincoln,Aviator,II,2020,0,suv,PX,,,dashleft,,,,,
 Lincoln,Corsair,I,2020,0,suv,PX,,,dashleft,,,,,
-Lincoln,MKC,I,2015,2019,suv,P,,,,,,,,,NHTSA complaints 2015 to 2019
-Lincoln,MKS,I,2009,2016,sedan,P,,,,,,,,,NHTSA complaints 2009 to 2016
-Lincoln,MKT,I,2010,2019,suv,P,,,,,,,,,NHTSA complaints 2010 to 2019
 Mercury,Grand Marquis,III,1992,1997,sedan,P,,,,,,,,
 Mercury,Grand Marquis,IV,1998,2011,sedan,P,,,dashleft,,,,,
 Mercury,Sable,III,1996,1999,sedan,P,,,dashleft,,,,,
 Mercury,Sable,IV,2000,2005,sedan,P,,,dashleft,,,,,
 Mercury,Mountaineer,I,1997,2001,suv,P,,,dashleft,,,,,
 Mercury,Mountaineer,II,2002,2010,suv,P,,,dashleft,,,,,
-Mercury,Montego,III,2005,2007,sedan,P,,,,,,,,,NHTSA complaints 2005 to 2007
-Mercury,Monterey,Van,2004,2007,mpv,P,,,,,,,,,NHTSA complaints 2004 to 2007
 Mercury,Milan,I,2006,2011,sedan,PH,,,dashleft,,,,,
 Mercury,Mariner,I,2005,2011,suv,PH,,,dashleft,,,,,
 Mercury,Villager,I,1993,2002,mpv,P,,,,,,,,
@@ -386,9 +378,14 @@ Hummer,H3,I,2006,2010,suv,P,,,dashleft,H3T,,,,
 #@ market=
 # The European one, on the platform of the Escape
 Ford,Maverick,II,2001,2007,suv,P,,,,,,,,,RDW 2001-02 to 2008-10
-# Cars that are not sold in Europe or the USA but that OBDb has values for. The
-# years are those of the generation, checked with the list in the OBDb repository.
-#@ market=eu
+Ford,Five Hundred,I,2005,2007,sedan,P,,,,,,,,,NHTSA complaints 2005 to 2007
+Ford,Freestyle,I,2005,2007,suv,P,,,,,,,,,NHTSA complaints 2005 to 2007
+Ford,Contour,I,1995,2000,sedan,P,,,,,,,,,NHTSA complaints 1995 to 2000
+Lincoln,MKC,I,2015,2019,suv,P,,,,,,,,,NHTSA complaints 2015 to 2019
+Lincoln,MKS,I,2009,2016,sedan,P,,,,,,,,,NHTSA complaints 2009 to 2016
+Lincoln,MKT,I,2010,2019,suv,P,,,,,,,,,NHTSA complaints 2010 to 2019
+Mercury,Montego,III,2005,2007,sedan,P,,,,,,,,,NHTSA complaints 2005 to 2007
+Mercury,Monterey,Van,2004,2007,mpv,P,,,,,,,,,NHTSA complaints 2004 to 2007
 Ford,Everest,U268,2003,2015,suv,PD,,,,,,,,,OBDb Ford-Everest
 Ford,Everest,U375,2015,2022,suv,PD,,,,,,,,,OBDb Ford-Everest
 Ford,Everest,U704,2022,0,suv,PD,,,,,,,,,OBDb Ford-Everest
@@ -400,8 +397,6 @@ Chevrolet,Onix,II,2019,0,hatch,P,,,,Onix Plus,,,,,OBDb Chevrolet-Onix
 Chevrolet,Sail,II,2010,2015,sedan,P,,,,,,,,,OBDb Chevrolet-Sail
 Chevrolet,Sail,III,2015,0,sedan,P,,,,,,,,,OBDb Chevrolet-Sail
 Chevrolet,Spin,I,2012,0,mpv,P,,,,,,,,,OBDb Chevrolet-Spin
-# Found with the VIN tables (data/vin/models.csv): sold there, but missing here so far.
-#@ market=na
 Pontiac,Torrent,I,2006,2009,suv,P,,,,,,,,,NHTSA complaints model years 2006 to 2009
 Pontiac,G3,I,2009,2009,hatch,P,,,,,,,,,NHTSA complaints model years 2009
 Pontiac,G5,I,2007,2009,coupe,P,,,,,,,,,NHTSA complaints model years 2007 to 2009

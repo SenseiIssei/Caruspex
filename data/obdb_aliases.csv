@@ -21,7 +21,9 @@ Audi-SQ7,Audi,Q7
 Audi-SQ8,Audi,Q8
 Audi-TTS,Audi,TT
 Audi-RS-e-tron,Audi,e-tron GT
+BMW-iX1,BMW,X1
 Ford-F-250,Ford,F-250 Super Duty
+Ford-F-350,Ford,F-250 Super Duty
 Ford-Focus-RS,Ford,Focus
 Ford-Focus-ST,Ford,Focus
 GMC-Yukon-XL,GMC,Yukon
@@ -84,3 +86,6 @@ Ford-Territory,Ford,Territory
 Ford-Territory,Ford,Territory (Australia)
 Mazda-B-Series-Pickup,Mazda,B-Serie
 MG-MG-GT,MG,GT
+Mitsubishi-Outlander-Sport,Mitsubishi,ASX
+Mitsubishi-RVR,Mitsubishi,ASX
+Suzuki-XL7,Suzuki,Grand Vitara

@@ -230,7 +230,4 @@ Cupra,Terramar,I,2024,0,suv,PHX,KP,,dashleft,,,,,
 Cupra,Raval,I,2026,0,hatch,E,KS,,,,,,,,RDW e9*2018/858*11812 2026-06
 #@ market=na
 Audi,Q9,I,2027,0,suv,P,,,,SQ9,,,,,EPA 2027
-# Cars that are not sold in Europe or the USA but that OBDb has values for. The
-# years are those of the generation, checked with the list in the OBDb repository.
-#@ market=
 Volkswagen,Virtus,I,2018,0,sedan,P,,,,,,,,,OBDb Volkswagen-Virtus

@@ -1,6 +1,6 @@
 # Brands from India, Malaysia and Australia, the BMW tuner Alpina and the
 # INEOS off-roaders. Added 10.11.2026.
-brand,model,generation,from,to,body,power,vin,connector,location,aliases,note_de,note_en,bus,protocols,source
+brand,model,generation,from,to,body,power,vin,connector,location,aliases,note_de,note_en,bus,protocols
 Mahindra,Thar,II,2020,0,suv,PD,,,dashleft,,,,,
 Mahindra,XUV700,I,2021,0,suv,PD,,,dashleft,,,,,
 Mahindra,Scorpio-N,I,2022,0,suv,PD,,,dashleft,,,,,,
@@ -22,16 +22,14 @@ Holden,Commodore,VE,2006,2013,sedan,P,,,dashleft,Berlina|Calais,,,,,
 Holden,Commodore,VF,2013,2017,sedan,P,,,dashleft,Calais,,,,,
 Holden,Commodore,ZB,2018,2020,sedan,PD,,,dashleft,,,,,
 Holden,Colorado,RG,2012,2020,pickup,D,,,dashleft,,,,,
-Holden,Cruze,YG,2002,2006,suv,P,,,,,Technik vom Suzuki Ignis.,Suzuki Ignis technology.,,,OBDb Holden-Cruze
-Holden,Cruze,JG/JH,2009,2016,sedan,PD,,,,,,,,,OBDb Holden-Cruze
 Alpina,B3,F30,2013,2019,sedan,P,,,dashleft,D3|F31,,,,
 Alpina,B3,G20,2019,2025,sedan,P,,,dashleft,D3|G21,,,,
 Alpina,B5,G30,2017,2024,sedan,P,,,dashleft,D5|G31,,,,
 Alpina,XB7,G07,2020,2025,suv,P,,,dashleft,,,,,
 INEOS,Grenadier,I,2022,0,suv,PD,,,dashleft,,,,,
 INEOS,Grenadier Quartermaster,I,2023,0,pickup,PD,,,dashleft,Quartermaster,,,,
-# Found with the VIN tables (data/vin/models.csv): sold there, but missing here so far.
-#@ market=
+Holden,Cruze,YG,2002,2006,suv,P,,,,,Technik vom Suzuki Ignis.,Suzuki Ignis technology.,,,OBDb Holden-Cruze
+Holden,Cruze,JG/JH,2009,2016,sedan,PD,,,,,,,,,OBDb Holden-Cruze
 Holden,Captiva,CG,2006,2018,suv,PD,,,,Chevrolet Captiva,,,,,NZTA MVR 2026-03 model years 2006 to 2018
 Holden,Barina,TK,2005,2012,hatch,P,,,,Chevrolet Aveo,,,,,NZTA MVR 2026-03 model years 2005 to 2012
 Holden,Barina,TM,2011,2019,hatch,P,,,,Chevrolet Aveo,,,,,NZTA MVR 2026-03 model years 2011 to 2019

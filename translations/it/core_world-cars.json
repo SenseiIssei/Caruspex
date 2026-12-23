@@ -2,5 +2,22 @@
  "c-world-cars-1": "Mercato giapponese: lì la lettura standard è obbligatoria solo per i nuovi modelli da ottobre 2008. Le auto più vecchie potrebbero non rispondere.",
  "c-world-cars-2": "Autocarro leggero o autobus: presa e protocollo non sono documentati.",
  "c-world-cars-3": "Per questo mercato non è documentata una data di obbligo della lettura standard. L'auto potrebbe non rispondere.",
- "c-world-cars-4": "Una presa OBD a 16 poli è probabile, ma non documentata. Vale la pena provare."
+ "c-world-cars-4": "Una presa OBD a 16 poli è probabile, ma non documentata. Vale la pena provare.",
+ "c-world-cars-5": "Elettrica pura: la legge non richiede valori standard. Una presa standard non è documentata.",
+ "c-world-cars-6": "Piccola serie: per molto tempo l'UE non le ha imposto l'OBD completo. Una presa standard non è documentata.",
+ "c-world-cars-7": "Veicolo leggero: quando è stato costruito l'OBD non era obbligatorio o lo era solo in parte. Una presa standard non è documentata.",
+ "c-world-cars-8": "Per questo camion non è documentata una presa standard. Potrebbe non rispondere.",
+ "c-world-cars-9": "Per i primi anni la presa non è confermata.",
+ "c-world-cars-10": "Presa non confermata prima del 2006. Se l'auto ha 16 pin, vale la pena provare.",
+ "c-world-cars-11": "In Cina l'OBD-II è obbligatorio solo dal 2008, per tutte le auto a benzina vendute da metà 2009. Le auto più vecchie potrebbero non rispondere.",
+ "c-world-cars-12": "In India la presa OBD standard è obbligatoria solo da aprile 2013. Le auto più vecchie possono già averla, ma non è dimostrato.",
+ "c-world-cars-13": "Presa ripresa dalla BMW della stessa serie, non verificata su un'Alpina.",
+ "c-world-cars-14": "Presa del costruttore solo dall'anno modello 1981.",
+ "c-world-cars-15": "Alimentazione ripresa dal modello base, non confermata per questo modello.",
+ "c-world-cars-16": "Trasformazione basata su un'altra auto.",
+ "c-world-cars-17": "Auto in kit: motore e presa dipendono dal singolo montaggio.",
+ "c-world-cars-18": "Kenya",
+ "c-world-cars-19": "Serbia",
+ "c-world-cars-20": "Emirati Arabi Uniti",
+ "c-world-cars-21": "Uzbekistan"
 }

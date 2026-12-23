@@ -2,10 +2,10 @@
 brand,model,generation,from,to,body,power,vin,connector,location,aliases,note_de,note_en,bus,protocols,source
 #@ sold=here
 Peugeot,504,I,1968,1983,sedan,PD,,other,,504 Berline|504 Break|504 Familiale|504 Coupé|504 Cabriolet,,,,,"Wikipedia en, Peugeot 504, rev 1390897603 (CC BY-SA, nur Fakten); RDW Erstzulassungen 1969 bis 1983 n=1221 (CC0)"
-Peugeot,504,Pick-up,1979,1993,pickup,PD,,other,,504 Pick Up,,,,,"Wikipedia en, Peugeot 504, rev 1390897603 (CC BY-SA, nur Fakten)"
+Peugeot,504 Pick-up,I,1979,1993,pickup,PD,,other,,504 Pick Up,,,,,"Wikipedia en, Peugeot 504, rev 1390897603 (CC BY-SA, nur Fakten)"
 Peugeot,J5,I,1981,1993,van,PD,,none>other@1990,,280|290|280 L|290 L,,,,,"Wikipedia en, Fiat Ducato, rev 1392351754 (CC BY-SA, nur Fakten); RDW Erstzulassungen 1984 bis 1994 n=2425 (CC0); DNRPA Argentinien, Übertragungen 2025, Modelljahre 1992 bis 1992 n=2 (CC BY 4.0)"
 Peugeot,404,I,1960,1975,sedan,PD,,none,,404 Break|404 Familiale|404 Coupé|404 Cabriolet,,,,,"Wikipedia en, Peugeot 404, rev 1391808576 (CC BY-SA, nur Fakten); RDW Erstzulassungen 1961 bis 1977 n=1152 (CC0); DNRPA Argentinien, Übertragungen 2025, Modelljahre 1965 bis 1978 n=229 (CC BY 4.0)"
-Peugeot,404,Pick-up,1967,1988,pickup,PD,,other,,404 Camionnette|404 U8|404 U10,,,,,"Wikipedia en, Peugeot 404, rev 1391808576 (CC BY-SA, nur Fakten); DNRPA Argentinien, Übertragungen 2025, Modelljahre 1973 bis 1981 n=49 (CC BY 4.0)"
+Peugeot,404 Pick-up,I,1967,1988,pickup,PD,,other,,404 Camionnette|404 U8|404 U10,,,,,"Wikipedia en, Peugeot 404, rev 1391808576 (CC BY-SA, nur Fakten); DNRPA Argentinien, Übertragungen 2025, Modelljahre 1973 bis 1981 n=49 (CC BY 4.0)"
 Peugeot,304,I,1969,1980,sedan,PD,,other,,304 Break|304 Coupé|304 Cabriolet|304 S,,,,,"Wikipedia en, Peugeot 304, rev 1361385283 (CC BY-SA, nur Fakten); RDW Erstzulassungen 1970 bis 1978 n=430 (CC0)"
 Peugeot,203,I,1948,1960,sedan,P,,none,,203 A|203 C,,,,,"Wikipedia en, Peugeot 203, rev 1372716657 (CC BY-SA, nur Fakten); RDW Erstzulassungen 1950 bis 1959 n=443 (CC0)"
 Peugeot,403,I,1955,1966,sedan,PD,,none,,403 B7|403 B8|403 Sept|403 Break|403 Cabriolet,,,,,"Wikipedia en, Peugeot 403, rev 1375297145 (CC BY-SA, nur Fakten); RDW Erstzulassungen 1956 bis 1966 n=308 (CC0); DNRPA Argentinien, Übertragungen 2025, Modelljahre 1956 bis 1965 n=14 (CC BY 4.0)"
@@ -40,7 +40,7 @@ Citroën,Ami 8,I,1969,1978,sedan,P,,other,,Ami|Ami 8 Break|Ami Super,,,,,"Wikipe
 Citroën,GS,I,1970,1979,sedan,P,,other,,GS Break|GS Club|GS Pallas|GS X|GSX,,,,,"Wikipedia en, Citroën GS, rev 1390970131 (CC BY-SA, nur Fakten); RDW Erstzulassungen 1971 bis 1980 n=145 (CC0); DNRPA Argentinien, Übertragungen 2025, Modelljahre 1979 bis 1981 n=4 (CC BY 4.0)"
 Citroën,GS Birotor,I,1973,1975,sedan,P,,none,,Birotor|GZ,,,,,"Wikipedia fr, Citroën GS Birotor, rev 233722184 (CC BY-SA, nur Fakten)"
 Citroën,SM,I,1970,1975,coupe,P,,none,,SM Maserati,,,,,"Wikipedia en, Citroën SM, rev 1391623973 (CC BY-SA, nur Fakten); RDW Erstzulassungen 1970 bis 1975 n=231 (CC0)"
-Citroën,2CV,van,1951,1981,van,P,,other,,2CV Fourgonnette|AZU|AZU 250|AK|AK 350|AK 400|AKS|Truckette,,,,,"Wikipedia en, Citroën 2CV, rev 1389208279 (CC BY-SA, nur Fakten); Wikipedia en, Citroën 2CV, rev 1389208279 (CC BY-SA, nur Fakten)"
+Citroën,2CV Fourgonnette,I,1951,1981,van,P,,other,,2CV Fourgonnette|AZU|AZU 250|AK|AK 350|AK 400|AKS|Truckette,,,,,"Wikipedia en, Citroën 2CV, rev 1389208279 (CC BY-SA, nur Fakten); Wikipedia en, Citroën 2CV, rev 1389208279 (CC BY-SA, nur Fakten)"
 Citroën,C35,I,1974,1992,van,PD,,none>other@1990,,C 35,,,,,"Wikipedia en, Fiat 242, rev 1360994815 (CC BY-SA, nur Fakten); RDW Erstzulassungen 1976 bis 1990 n=84 (CC0)"
 Citroën,LNA,I,1976,1986,hatch,P,,other,,LN,,,,,"Wikipedia en, Citroën LNA, rev 1380399490 (CC BY-SA, nur Fakten); RDW Erstzulassungen 1977 bis 1985 n=48 (CC0)"
 Citroën,Axel,I,1984,1990,hatch,P,,other,,Axel 11|Axel 12|Oltcit Club,,,,,"Wikipedia en, Oltcit Club, rev 1388339328 (CC BY-SA, nur Fakten); RDW Erstzulassungen 1985 bis 1989 n=41 (CC0)"

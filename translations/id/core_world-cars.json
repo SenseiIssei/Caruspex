@@ -2,5 +2,22 @@
  "c-world-cars-1": "Pasar Jepang: pembacaan standar di sana baru wajib untuk model baru sejak Oktober 2008. Mobil yang lebih lama mungkin tidak menjawab.",
  "c-world-cars-2": "Truk ringan atau bus: soket dan protokol tidak terdokumentasi.",
  "c-world-cars-3": "Untuk pasar ini tidak ada tanggal wajib pembacaan standar yang terdokumentasi. Mobil mungkin tidak menjawab.",
- "c-world-cars-4": "Soket OBD 16 pin kemungkinan ada, tetapi tidak terdokumentasi. Patut dicoba."
+ "c-world-cars-4": "Soket OBD 16 pin kemungkinan ada, tetapi tidak terdokumentasi. Patut dicoba.",
+ "c-world-cars-5": "Mobil listrik murni: undang-undang tidak mewajibkan nilai standar. Soket standar tidak terdokumentasi.",
+ "c-world-cars-6": "Seri kecil: lama sekali UE tidak mewajibkan OBD penuh untuknya. Soket standar tidak terdokumentasi.",
+ "c-world-cars-7": "Kendaraan ringan: saat dibuat, OBD tidak wajib atau hanya sebagian. Soket standar tidak terdokumentasi.",
+ "c-world-cars-8": "Untuk truk ini tidak ada soket standar yang terdokumentasi. Truk mungkin tidak menjawab.",
+ "c-world-cars-9": "Soket belum dipastikan untuk tahun-tahun awal.",
+ "c-world-cars-10": "Soket sebelum 2006 belum dipastikan. Jika mobil punya 16 pin, patut dicoba.",
+ "c-world-cars-11": "Di Tiongkok OBD-II baru wajib sejak 2008, untuk semua mobil bensin yang dijual sejak pertengahan 2009. Mobil yang lebih tua mungkin tidak menjawab.",
+ "c-world-cars-12": "Di India soket OBD standar baru wajib sejak April 2013. Mobil yang lebih tua mungkin sudah memilikinya, tetapi belum terbukti.",
+ "c-world-cars-13": "Soket diambil dari BMW seri yang sama, belum diperiksa pada Alpina.",
+ "c-world-cars-14": "Soket pabrikan baru ada sejak tahun model 1981.",
+ "c-world-cars-15": "Jenis penggerak diambil dari model dasar, belum dipastikan untuk model ini.",
+ "c-world-cars-16": "Modifikasi berdasarkan mobil lain.",
+ "c-world-cars-17": "Mobil rakitan: mesin dan soket tergantung pada tiap rakitan.",
+ "c-world-cars-18": "Kenya",
+ "c-world-cars-19": "Serbia",
+ "c-world-cars-20": "UEA",
+ "c-world-cars-21": "Uzbekistan"
 }

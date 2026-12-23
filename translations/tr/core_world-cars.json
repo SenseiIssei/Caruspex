@@ -2,5 +2,22 @@
  "c-world-cars-1": "Japonya pazarı: standart okuma orada yalnızca Ekim 2008'den itibaren yeni modeller için zorunludur. Daha eski araçlar yanıt vermeyebilir.",
  "c-world-cars-2": "Hafif kamyon veya otobüs: soket ve protokol belgelenmemiştir.",
  "c-world-cars-3": "Bu pazar için standart okumanın zorunlu olduğu tarih belgelenmemiştir. Araç yanıt vermeyebilir.",
- "c-world-cars-4": "16 pinli bir OBD soketi muhtemeldir ama belgelenmemiştir. Denemeye değer."
+ "c-world-cars-4": "16 pinli bir OBD soketi muhtemeldir ama belgelenmemiştir. Denemeye değer.",
+ "c-world-cars-5": "Tam elektrikli: yasa standart değer istemiyor. Standart bir soket belgelenmemiş.",
+ "c-world-cars-6": "Küçük seri: AB uzun süre bunun için tam OBD zorunluluğu koymadı. Standart bir soket belgelenmemiş.",
+ "c-world-cars-7": "Hafif araç: üretildiğinde OBD zorunluluğu yoktu ya da yalnızca kısmen vardı. Standart bir soket belgelenmemiş.",
+ "c-world-cars-8": "Bu kamyon için standart bir soket belgelenmemiş. Yanıt vermeyebilir.",
+ "c-world-cars-9": "İlk model yılları için soket doğrulanmadı.",
+ "c-world-cars-10": "2006 öncesi soket doğrulanmadı. Araçta 16 pin varsa denemeye değer.",
+ "c-world-cars-11": "Çin'de OBD-II ancak 2008'den beri, satılan tüm benzinli araçlar için 2009 ortasından beri zorunlu. Daha eski araçlar yanıt vermeyebilir.",
+ "c-world-cars-12": "Hindistan'da standart OBD soketi ancak Nisan 2013'ten beri zorunlu. Daha eski araçlarda bulunabilir, ancak bu kanıtlanmadı.",
+ "c-world-cars-13": "Soket aynı serideki BMW'den alındı, bir Alpina'da denenmedi.",
+ "c-world-cars-14": "Üretici soketi ancak 1981 model yılından itibaren.",
+ "c-world-cars-15": "Motor tipi temel modelden alındı, bu model için doğrulanmadı.",
+ "c-world-cars-16": "Başka bir araç temel alınarak yapılan dönüşüm.",
+ "c-world-cars-17": "Kit araç: motor ve soket her araca göre değişir.",
+ "c-world-cars-18": "Kenya",
+ "c-world-cars-19": "Sırbistan",
+ "c-world-cars-20": "BAE",
+ "c-world-cars-21": "Özbekistan"
 }
