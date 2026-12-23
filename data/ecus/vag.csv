@@ -2,8 +2,9 @@
 # platforms. These cars speak UDS on 11-bit CAN; the response id is the
 # request id plus 0x6A, except for the two OBD addresses. The bulk is from
 # about 2012 on; a 2011 Audi A8 D4 (MLB) already uses the same +0x6A scheme.
-# Older PQ35/PQ46 cars (about 2004 to 2012) use TP 2.0 for everything except
-# the engine and gearbox, so on those only the first two entries answer.
+# Older PQ35/PQ46 cars (about 2004 to 2012) use TP 2.0 for most units besides
+# the engine and gearbox. Late ones (a Yeti of 2009) already answer UDS on the
+# airbag, the instrument cluster and the climate control.
 # The note holds the VAG address (the two digit unit number) of the unit.
 #
 # Sources (checked 2026-11-20), named per row in the note column:

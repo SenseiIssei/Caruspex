@@ -926,6 +926,8 @@ MAZDA;B1B5C;Left rear side parking sensor;;;-;low;body;;confirmed;10240408,10241
 MAZDA;P1C0E;EVAP system small leak detected - fuel tank side;;;-;medium;evap;;single;11037005
 MAZDA;P1C12;Fuel tank pressure sensor;;stuck;-;medium;evap;;single;11037005
 MAZDA;U2142;Microphone;;Lost communication;:;low;network;lost_comm;single;10248394,11008568,10248299
+TOYOTA;B0111;Side airbag deployment loop;;open;-;high;airbag;airbag;confirmed;10024292,10024642,10033625
+TOYOTA;B0116;Side airbag deployment loop;;open;-;high;airbag;airbag;confirmed;10024292,10024642,10033625
 TOYOTA;B1000;Centre airbag sensor assembly;;fault;-;high;airbag;airbag;single;10132448,10150018
 TOYOTA;B1153;Seat position sensor;;;-;low;body;;single;10019646
 TOYOTA;B1423;A/C refrigerant pressure sensor;;circuit;-;low;climate;;single;10185762

@@ -1,0 +1,11 @@
+{
+ "c-lifetime-check-1": "Le compteur depuis neuf correspond au kilométrage",
+ "c-lifetime-check-2": "Distance depuis que la voiture est neuve : %1 km",
+ "c-lifetime-check-3": "Le calculateur moteur a compté moins de kilomètres",
+ "c-lifetime-check-4": "Le calculateur moteur a compté plus de kilomètres",
+ "c-lifetime-check-5": "Depuis que la voiture est neuve, le calculateur moteur a compté %1 km, le kilométrage indique %2 km. C'est l'indice d'un compteur modifié ou d'un calculateur d'occasion, mais pas une preuve : la valeur comptée n'est pas confirmée.",
+ "c-lifetime-check-6": "Depuis que la voiture est neuve, le calculateur moteur a compté %1 km, le kilométrage indique %2 km. Le plus souvent, le calculateur a été remplacé ou son compteur remis à zéro lors d'une réparation. La valeur comptée n'est pas confirmée.",
+ "c-lifetime-check-7": "Le calculateur moteur a compté %1 km, le kilométrage indique %2 km. Ce compteur fonctionne séparément du compteur kilométrique. Cela plaide pour le kilométrage, mais ne le prouve pas.",
+ "c-lifetime-check-8": "Voilà ce que le calculateur moteur a compté (valeur non confirmée). À comparer avec le tableau de bord : s'il affiche nettement moins, demandez pourquoi.",
+ "c-lifetime-check-9": "Pourquoi le calculateur moteur a-t-il compté plus de kilomètres que le compteur ? L'un des deux a-t-il été remplacé ?"
+}

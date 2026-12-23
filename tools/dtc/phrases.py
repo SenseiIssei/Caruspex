@@ -1844,6 +1844,7 @@ PARTS: dict[str, str] = {
     "Shift time too long": "Schaltzeit zu lang",
     "Shift time too short": "Schaltzeit zu kurz",
     "Shift timing solenoid %1": "Schaltzeit-Magnetventil %1",
+    "Side airbag deployment loop": "Zündkreis Seitenairbag",
     "Side obstacle detection control module %1": "Totwinkelassistent-Steuergerät %1",
     "Side restraints control module - left": "Seitenairbag-Steuergerät links",
     "Side restraints control module - right": "Seitenairbag-Steuergerät rechts",

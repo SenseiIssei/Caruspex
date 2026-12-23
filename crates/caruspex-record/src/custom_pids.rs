@@ -60,7 +60,7 @@ mod reader;
 
 pub use csv::{parse_request_hex, parse_torque_csv, write_torque_csv};
 pub use equation::TorqueEquation;
-pub use reader::{CustomPidReader, CustomReading, read_custom};
+pub use reader::{CustomPidReader, CustomReading, UnitAnswer, read_custom, values_by_unit};
 
 /// Keys of custom values in `LiveValue::key`. OBD keys are pid | (sub << 8)
 /// and stay far below these ranges, so both can share one series map.

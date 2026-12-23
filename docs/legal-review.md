@@ -12,6 +12,7 @@ macOS, Android). This is a technical review against the licence texts and source
 | Android libraries | `app/src-tauri/gen/android/app/build.gradle.kts`, POM files in the Gradle cache | AndroidX, Material Components, Kotlin and kotlinx: Apache-2.0. usb-serial-for-android: MIT. |
 | Native libraries | `-sys` crates | Linked against the system's GTK, WebKitGTK, D-Bus, udev (Linux), WebView2 (Windows), WebKit (macOS); none of them is shipped in the packages. The Windows installer carries Microsoft's WebView2 bootstrapper. |
 | Data in `data/` | Header comments, `tools/gen_*.py`, upstream licences (checked with the GitHub API on 2026-11-20) | See the findings below. OBDb and engine codes (CC BY-SA 4.0) have their licence files; opendbc and model3dbc (MIT) too; Wikidata is CC0. Added on 2026-12-10: the open data of the Dutch vehicle register (RDW, data sets m9d7-ebf2 and 8ys7-d773, CC0 by their metadata) for dimensions and first registrations, where only counts are asked for and no number plate is kept, and the model years in the fuel economy data of the US EPA (US government work). |
+| Instructions for the service reminder (added 2026-12-23) | Every entry of `app/src/pages/service/guides.ts` against the document it names | Owner's manuals on the makers' own sites and service sheets filed with NHTSA. These documents are copyrighted. Taken were only facts: the button, the order, the time, the menu names as printed, and the years. No sentence, table or picture was copied. No workshop manuals, forums or reset collections. Sites that refuse automated access (Toyota, Tesla) were left out. |
 | Fonts, icons, images | `resources/`, `app/public`, `docs/*.png`, git history of image files | Fonts: JetBrains Mono, Inter, Plus Jakarta Sans under OFL 1.1, licence files present and shipped next to the fonts in the app. Icons: own line drawings. Images: screenshots of the app and renders of its own procedural 3D view. No car photos, brand logos, map tiles or third party 3D models or textures. |
 | Code provenance | Search of the tree and the full history for "ported from", "taken from", "copied", "based on", GPL project names | No copied code found. EdiabasLib (GPL) is named as protocol knowledge in `bmw_kline.rs` and `enet.rs`, with no tables taken over; "ported from" refers to the project's own earlier C++ version. |
 | Trademarks | README, docs, app, packaging | Makes, adapters and programs are named only to say what works with what. No logos. No wording that suggests endorsement. |
@@ -219,7 +220,8 @@ macOS, Android). This is a technical review against the licence texts and source
    confirmed and 5,216 from one source (areas dtclines50 and dtcmi50 of the translations). `scopes.csv` names the
    cars such a code was read for; models and years are facts from the entries of the bulletins.
    **Eleventh import (2026-12-23).** 190 more codes of Ford, and 45 codes that had no source so far (Ford 43,
-   VAG 2), so `brand_codes.csv` has 6,450 codes, 989 confirmed and 5,461 from one source. New is what kind of
+   VAG 2), so `brand_codes.csv` has 6,452 codes with the two of Toyota from the airbag correction, 991
+   confirmed and 5,461 from one source. New is what kind of
    paper most of them rest on: lists of codes that Ford itself gave to NHTSA in investigations (PE13-003, EA10-001,
    PE12-017, PE24-002 and a paper of recall 19V-904), published by the authority on the same server as the
    bulletins. The papers are Ford's work, so the rule is the same as for bulletins: only the fact is taken, the
@@ -342,3 +344,10 @@ macOS, Android). This is a technical review against the licence texts and source
     (github.com/anohman77-hub/etron-gt-obd-reference, CC BY 4.0), garagediag, idrive7_dpf_app, owis, hacs_gm_ultium
     and saab-j2534-sniffer (all MIT). `docs/code-sources.md` names them with their commit. A list for BMW without a
     licence that GitHub recognises (bmwGxx) was looked at and not used. No values were taken from these sources.
+17. **Control unit addresses (2026-12-23).** 60 more addresses. As before only the address and the name of the unit
+    are taken, not the layout or the wording; for the Saab 9-3 also which identifier of service 1A holds which
+    entry. New sources: 27 repositories on the Saab 9-3 by John Sanderson (github.com/jbsanderson92), which had no
+    licence at first and are under MIT since 2026-12-22, after we asked in an issue there; nothing was taken before
+    that. Nine of them were used, each LICENSE file was read at the commit named in `docs/code-sources.md`. Also
+    mme-record and sprinter-wwh-obd (MIT), x290-body-can (map and recording CC BY 4.0) and the car files of the
+    Esco EV OBD Scanner by Esa Pelttari (CC BY 4.0, named in `data/ecus/opel.csv` and `docs/code-sources.md`).
