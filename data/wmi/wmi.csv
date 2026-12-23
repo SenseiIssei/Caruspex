@@ -58,7 +58,7 @@ TW1,Toyota Caetano Portugal,Toyota,UNK,NO_CODE,NO_COUNTRY
 U6Y,Kia Slovakia (SUV),Kia,STD,NO_CODE,NO_COUNTRY
 UU1,Dacia,Dacia,NO_YEAR,NO_CODE,NO_COUNTRY
 UU6,Daewoo Automobile Romania,Daewoo,STD,NO_CODE,NO_COUNTRY
-VSK,Nissan Motor Ibérica,Nissan|Ford,UNK,NO_CODE,NO_COUNTRY
+VSK,Nissan Motor Ibérica,Nissan|Ford,NO_YEAR,NO_CODE,NO_COUNTRY
 VSE,Santana Motor (Suzuki),Suzuki,UNK,NO_CODE,NO_COUNTRY
 VS6,Ford España,Ford,UNK,NO_CODE,NO_COUNTRY
 SUP,FSO / Daewoo-FSO,Daewoo|FSO,STD,NO_CODE,NO_COUNTRY

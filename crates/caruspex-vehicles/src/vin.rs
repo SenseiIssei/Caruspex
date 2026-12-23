@@ -531,14 +531,9 @@ static WMI: &[WmiEntry] = &[
     w("MAJ", "Ford India", "Ford", UNK, NO_CODE, NO_COUNTRY),
     // The next ones after the vehicle registers of Finland and New Zealand.
     w("MPB", "Ford Thailand", "Ford", UNK, NO_CODE, NO_COUNTRY),
-    w("MDH", "Nissan Motor India", "Nissan", NO_YEAR, NO_CODE, NO_COUNTRY),
-    w("MHB", "Nissan Motor Indonesia", "Nissan", NO_YEAR, NO_CODE, NO_COUNTRY),
-    w("MNT", "Nissan Motor Thailand", "Nissan", NO_YEAR, NO_CODE, NO_COUNTRY),
-    w("VWA", "Nissan (Cabstar)", "Nissan", NO_YEAR, NO_CODE, NO_COUNTRY),
     w("KNC", "Kia Corporation", "Kia", STD, NO_CODE, NO_COUNTRY),
     w("NLJ", "Hyundai Assan", "Hyundai", STD, NO_CODE, NO_COUNTRY),
     w("3MF", "BMW M (Mexico)", "BMW", STD, NO_CODE, NO_COUNTRY),
-    w("VNV", "Nissan (Renault)", "Nissan", NO_YEAR, NO_CODE, IN_FRANCE),
     w("VYS", "Renault (Ampere)", "Renault", NO_YEAR, NO_CODE, NO_COUNTRY),
     w("ML3", "Mitsubishi Motors (Thailand)", "Mitsubishi", UNK, NO_CODE, NO_COUNTRY),
 
