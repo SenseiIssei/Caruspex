@@ -295,3 +295,25 @@ Hyundai,Entourage,I,2006,2009,mpv,P,,,,,,,,
 Kia,Sonet,QY,2020,0,suv,PD,,,,,,,,,OBDb Kia-Sonet
 Kia,Tasman,TK,2025,0,pickup,PD,,,,,,,,,OBDb Kia-Tasman
 GAC,Aion V,II,2024,0,suv,E,,,,Aion,,,,,OBDb GAC-Aion-V
+# Found with the VIN tables (data/vin/models.csv): sold there, but missing here so far.
+#@ market=
+Maxus,Deliver 7,I,2024,0,van,D,,,,,,,,,NZTA MVR 2026-03 model years 2024 to 2026
+Maxus,EV80,I,2017,2020,van,E,,,,LDV EV80,,,,,NZTA MVR 2026-03 model years 2018 to 2020
+Maxus,V80,I,2011,2022,van,D,,,,LDV V80,,,,,NZTA MVR 2026-03 model years 2013 to 2022
+Maxus,D90,I,2017,0,suv,PD,,,,LDV D90,,,,,NZTA MVR 2026-03 model years 2017 to 2026
+Maxus,Terron 9,I,2025,0,pickup,D,,,,,,,,,NZTA MVR 2026-03 model years 2025 to 2026
+Maxus,Euniq 5,I,2020,2023,mpv,E,,,,,,,,,Traficom 2026 first registrations 2020 to 2023
+Maxus,eUniq 6,I,2020,2023,suv,E,,,,Euniq 6,,,,,Traficom 2026 first registrations 2020 to 2023
+# Found with the VIN tables, too: China.
+#@ market=
+BYD,Shark 6,I,2024,0,pickup,X,,,,,,,,,NZTA MVR 2026-03 VIN LPE19W2A
+BYD,Sealion 5,I,2025,0,suv,X,,,,,,,,,NZTA MVR 2026-03 VIN LC0C74C4
+BYD,Sealion 8,I,2025,0,suv,X,,,,,,,,,NZTA MVR 2026-03 VIN LGXCD4C4
+Great Wall,Haval H2,I,2014,2021,suv,P,,,,Haval|GWM,,,,,NZTA MVR 2026-03 VIN LGWEE4A4
+Great Wall,Haval H9,I,2014,0,suv,PD,,,,Haval|GWM,,,,,NZTA MVR 2026-03 VIN LGWFF8A6
+Great Wall,Tank 500,I,2021,0,suv,PH,,,,GWM,,,,,NZTA MVR 2026-03 VIN LGWFGSA6
+Great Wall,Cannon Alpha,I,2024,0,pickup,DHX,,,,GWM,,,,,NZTA MVR 2026-03 VIN LGWDCS19
+Dongfeng,007,I,2024,0,sedan,EX,,,,,,,,,NZTA MVR 2026-03 VIN LDP41B96
+Dongfeng,Vigo,I,2024,0,suv,E,,,,,,,,,NZTA MVR 2026-03 VIN LDP45B96
+JAC,E30X,I,2024,0,hatch,E,,,,,,,,,Traficom 2026 first registrations 2025 to 2026
+JAC,E-JS4,I,2022,0,suv,E,,,,,,,,,Traficom 2026 first registrations 2023 to 2024

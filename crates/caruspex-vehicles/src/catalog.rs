@@ -820,8 +820,13 @@ pub fn match_vin(vin: &VinInfo) -> CatalogMatch {
     let crate::vin_models::Found {
         models: found,
         single,
+        years_off,
+        ..
     } = crate::vin_models::find(vin);
-    if let Some(&g) = found.first() {
+    if let Some(&g) = found
+        .first()
+        .filter(|_| years_off <= crate::vin_models::TOLERANCE)
+    {
         let year_fits =
             |g: &VehicleGeneration| vin.model_years.iter().copied().find(|&y| covers(g, y));
         m.brand = if found.iter().all(|o| o.brand == g.brand) {

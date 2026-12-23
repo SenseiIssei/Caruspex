@@ -192,3 +192,10 @@ MG,MG7,I,2007,2013,sedan,P,,,,,,,,,OBDb MG-MG7
 MG,MG7,II,2023,0,sedan,P,,,,,,,,,OBDb MG-MG7
 MG,One,I,2021,0,suv,P,,,,MG One,,,,,OBDb MG-One
 MG,RX9,I,2023,0,suv,P,,,,,,,,,OBDb MG-RX9
+# Found with the VIN tables (data/vin/models.csv): sold there, but missing here so far.
+#@ market=
+MG,GS,I,2015,2019,suv,P,,,,,,,,,Traficom 2026 first registrations 2017 to 2019
+MG,QS,I,2025,0,suv,P,,,,,,,,,NZTA MVR 2026-03 model years 2025 to 2026
+MG,MG6,I,2010,2017,hatch,PD,,,,,,,,,NZTA MVR 2026-03 model years 2011 to 2017
+MG,IM6,I,2025,0,suv,E,,,,,,,,,NZTA MVR 2026-03 model years 2025 to 2026
+MG,U9,I,2025,0,pickup,D,,,,Maxus Terron 9,,,,,NZTA MVR 2026-03 model years 2025 to 2026

@@ -415,6 +415,7 @@ Lexus,TZ,I,2027,0,suv,E,,,,,,,,,EPA 2027
 # Cars that are not sold in Europe or the USA but that OBDb has values for. The
 # years are those of the generation, checked with the list in the OBDb repository.
 #@ market=eu
+
 Honda,City,GD,2002,2008,sedan,P,,,,,,,,,OBDb Honda-City
 Honda,City,GM2,2008,2013,sedan,P,,,,,,,,,OBDb Honda-City
 Honda,City,GM6,2013,2023,sedan,PD,,,,,,,,,OBDb Honda-City
@@ -422,3 +423,14 @@ Honda,City,GN,2019,0,sedan,PDH,,,,,,,,,OBDb Honda-City
 Honda,Shuttle,GK8,2015,2022,estate,PH,,,,Fit Shuttle,,,,,OBDb Honda-Shuttle
 #@ market=na
 Acura,CSX,I,2006,2011,sedan,P,,,,,,,,,OBDb Acura-CSX
+# Found with the VIN tables (data/vin/models.csv): sold there, but missing here so far.
+#@ market=
+Toyota,Avensis Verso,XM20,2001,2009,mpv,PD,,,,Picnic|Ipsum,,,,,Traficom 2026 first registrations 2001 to 2008
+# The same for North America.
+#@ market=na
+Toyota,T100,I,1993,1998,pickup,P,,,,,,,,,NHTSA complaints model years 1996 to 1998
+Toyota,Avalon,XX10,1995,1999,sedan,P,,,,,,,,,NHTSA complaints model years 1996 to 1999
+Toyota,Avalon,XX40,2013,2018,sedan,PH,,,,,,,,,NHTSA complaints model years 2013 to 2018
+Toyota,Camry Solara,I,1999,2003,coupe,P,,,,,,,,,NHTSA complaints model years 1999 to 2003
+Toyota,Camry Solara,II,2004,2008,coupe,P,,,,,,,,,NHTSA complaints model years 2004 to 2008
+Lexus,HS,ANF10,2010,2012,sedan,H,,,,HS 250h,,,,,NHTSA complaints model years 2010 to 2011
