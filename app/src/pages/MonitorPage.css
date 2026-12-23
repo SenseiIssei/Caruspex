@@ -18,3 +18,7 @@
 :root[dir="rtl"] .monitor-chevron { transform: scaleX(-1); }
 .monitor-child td:first-child { padding-inline-start: 30px; }
 .monitor-verdict { font-weight: 600; white-space: nowrap; }
+
+@media (pointer: coarse) {
+  .monitor-button { min-height: 44px; }
+}

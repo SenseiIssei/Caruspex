@@ -66,7 +66,7 @@ targets:
         LSSupportsOpeningDocumentsInPlace: true
         # In the other languages: caruspex-app_iOS/*.lproj/InfoPlist.strings.
         NSBluetoothAlwaysUsageDescription: "Caruspex talks to Bluetooth LE adapters in the car's diagnostic socket. It only connects to the adapter you choose."
-        NSLocalNetworkUsageDescription: "Caruspex talks to Wi-Fi adapters in the car's diagnostic socket. It sends nothing to the internet."
+        NSLocalNetworkUsageDescription: "Caruspex talks to Wi-Fi adapters in the car's diagnostic socket."
         # The file chooser of Tauri can open the photo picker. Caruspex never
         # asks for it, but Apple refuses an app that knows it without a text.
         NSPhotoLibraryUsageDescription: "Caruspex only gets a picture you choose yourself. It never looks through your photos."

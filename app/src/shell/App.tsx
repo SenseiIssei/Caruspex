@@ -3,7 +3,7 @@
 // stay mounted, the way the Qt stack kept its widgets, so every page keeps
 // listening to the backend while another one is on screen.
 import { memo, startTransition, useEffect, useRef, useState, type ComponentType } from "react";
-import { call, on, type CrashReport, type UpdateInfo } from "../api";
+import { call, type UpdateInfo } from "../api";
 import { confirm } from "../components/Modal";
 import { Toaster } from "../components/Toast";
 import { t, tn } from "../i18n";
@@ -14,6 +14,7 @@ import { ReportPreview } from "../report/ReportPreview";
 import { setFontScale, setHighContrast } from "../lib/access";
 import { isIos, isMobileApp, usePhoneLayout } from "../lib/platform";
 import { appendLog, applySettings, settingsStore } from "../state/session";
+import { reportAction, reportProblem, startProblems } from "../state/problem";
 import { openSetup, setupStore } from "../state/setup";
 import { SetupAssistant } from "./SetupAssistant";
 import { LogDrawer } from "./LogDrawer";
@@ -24,7 +25,7 @@ import { PageSearch } from "./PageSearch";
 import { Sidebar } from "./Sidebar";
 import { TitleBar } from "./TitleBar";
 import { UpdateDialog } from "./UpdateDialog";
-import { CrashDialog } from "./CrashDialog";
+import { ProblemHost } from "./ProblemDialog";
 
 const tu = (de: string) => t("caruspex::UpdateConsent", de);
 const MW = "caruspex::MainWindow";
@@ -107,17 +108,9 @@ export function App({ startPage }: { startPage: string | null }) {
   // The dialog, and whether it installs without asking (only the one
   // opened at start with "Updates automatisch installieren").
   const [updateDialog, setUpdateDialog] = useState<{ autoStart: boolean } | null>(null);
-  // A crash report to offer: from the last run, or live from the worker.
-  const [crash, setCrash] = useState<{ report: CrashReport; live: boolean } | null>(null);
 
-  useEffect(() => {
-    void call("crash_report_pending")
-      .then((report) => {
-        if (report) setCrash((current) => current ?? { report, live: false });
-      })
-      .catch(() => undefined);
-    return on("crash_report", (report) => setCrash({ report, live: true }));
-  }, []);
+  // Failures and crashes: the hint, the window to report them, the queue.
+  useEffect(startProblems, []);
   const reportOpen = useStore(navStore, (s) => s.reportOpen);
 
   useEffect(() => onApp<PageId>("navigate", (page) => navigate(page)), []);
@@ -260,6 +253,7 @@ export function App({ startPage }: { startPage: string | null }) {
         onOpenUpdate={() => setUpdateDialog({ autoStart: false })}
         logOpen={logOpen}
         onToggleLog={() => setLogOpen((v) => !v)}
+        onReport={() => reportProblem()}
         onSearch={phone ? undefined : () => setSearching(true)}
         onToggleSidebar={phone ? undefined : () => setCompact((v) => !v)}
       />
@@ -275,12 +269,12 @@ export function App({ startPage }: { startPage: string | null }) {
         <BottomBar menuOpen={menuOpen} onToggleMenu={() => setMenuOpen((v) => !v)} onNavigate={() => setMenuOpen(false)} />
       ) : null}
       {searching ? <PageSearch onClose={() => setSearching(false)} /> : null}
-      <Toaster />
+      <Toaster onError={reportAction} />
       {update && updateDialog ? (
         <UpdateDialog update={update} autoStart={updateDialog.autoStart} onClose={() => setUpdateDialog(null)} />
       ) : null}
       {reportOpen ? <ReportPreview /> : null}
-      {crash ? <CrashDialog report={crash.report} live={crash.live} onClose={() => setCrash(null)} /> : null}
+      <ProblemHost />
       <SetupAssistant />
     </div>
   );

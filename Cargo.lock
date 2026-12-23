@@ -637,6 +637,7 @@ name = "caruspex-vehicles"
 version = "0.31.0"
 dependencies = [
  "caruspex-i18n",
+ "miniz_oxide 0.9.1",
 ]
 
 [[package]]

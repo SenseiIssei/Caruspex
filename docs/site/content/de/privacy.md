@@ -13,6 +13,7 @@ Alles bleibt auf dem eigenen Rechner:
 | Aufnahmen und CSV-Dateien | nur, wenn man sie startet | wo man sie speichert |
 | Protokolldatei | nur, wenn man sie in den Einstellungen einschaltet | am gewählten Pfad |
 | Absturzberichte | nur, wenn Caruspex abstürzt | im Ordner `crash-reports` neben der Garage |
+| Problemberichte | nur, wenn eine Meldung auf Internet warten muss, dazu die Nummern der gesendeten Meldungen | im Ordner `problem-reports` neben der Garage |
 | Testberichte des ersten KKL-Tests | nur, wenn man einen speichert | im Ordner `test-reports` im Einstellungsordner; FIN und Wegfahrsperrennummer werden gekürzt, außer man setzt das Häkchen |
 
 Jede dieser Dateien lässt sich jederzeit löschen.
@@ -31,9 +32,11 @@ Caruspex fragt nach Bluetooth, um einen Bluetooth-LE-Adapter zu erreichen, und n
 
 Bis Android 11 lässt das System eine App Bluetooth-LE-Adapter nur mit der Standortberechtigung finden. Caruspex fragt nur deshalb danach und liest den Standort nie. Ab Android 12 fragt es stattdessen nach der Bluetooth-Berechtigung, die als nie für den Standort genutzt gekennzeichnet ist.
 
-## Absturzberichte nur auf Wunsch
+## Problemberichte nur auf Wunsch
 
-Stürzt Caruspex ab, schreibt es einen kurzen Bericht auf den Rechner: Version, System, die Stelle im Code und die Aufrufkette. VINs, die Bytes des Verkehrs mit dem Auto und der Heimordner werden herausgenommen. Verschickt wird nichts. Caruspex zeigt den Bericht und bietet zwei Knöpfe: **Auf GitHub melden** öffnet im Browser ein vorausgefülltes Issue, das man vor dem Absenden liest und ändert, **Nicht melden** legt ihn ab.
+Klappt etwas nicht oder stürzt Caruspex ab, macht **Problem melden** einen Bericht auf dem eigenen Rechner: Version, System, Sprache, die offene Seite, der Fehler, die Art des Adapters, das Protokoll, Marke, Modell und Baujahr des Autos und die letzten Anfragen ans Auto mit den Antworten. Herausgenommen werden die letzten sechs Stellen der VIN, Seriennummern, die Wegfahrsperrennummer, Adressen, der Name des Adapters, die Notizen aus der Garage und der Heimordner. **Was wird gesendet?** zeigt genau diesen Text. Man kann ihn kopieren, speichern oder auf GitHub melden, dort ist er öffentlich.
+
+Selbst senden kann Caruspex Berichte noch nicht, denn es gibt noch keinen Server dafür. Sobald es einen gibt, steht im Fenster auch **Anonym senden**. Vorher nennt diese Seite, wer den Server betreibt, wo er steht und wie lange Berichte aufbewahrt werden.
 
 ## Mitschnitte ohne persönliche Daten teilen
 

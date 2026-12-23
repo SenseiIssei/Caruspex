@@ -1,6 +1,6 @@
 // App level commands for the browser preview: settings and the garage live
 // in localStorage, files go through the browser's download and file picker.
-import type { AppSettings, FileFilter, GarageCar, OpenedTextFile } from "../types";
+import type { AppSettings, FileFilter, GarageCar, OpenedTextFile, ProblemReports } from "../types";
 import { DEFAULT_SETTINGS } from "../types";
 import { setCoreLanguage } from "./core";
 import { applyPollInterval } from "./session";
@@ -73,6 +73,8 @@ function printHtml(html: string): void {
   }, 250);
 }
 
+const sentReports: ProblemReports["sent"] = [];
+
 export const appHandlers: PartialHandlers = {
   app_info: () => ({ version: "0.9.0", hasBle: true, platform: "browser", documentsDir: "~/Dokumente" }),
   set_language: async ({ code }) => {
@@ -112,6 +114,31 @@ export const appHandlers: PartialHandlers = {
   },
   // A web page cannot open the settings of the system.
   open_system_settings: () => undefined,
+  // ?receiver in the address: with somebody to send to.
+  problem_draft: ({ input }) => {
+    const { vin: _vin, failed: _failed, details, ...rest } = input;
+    const known = Object.entries(rest).filter(([, value]) => value !== "" && value !== 0);
+    const report = {
+      format: "caruspex-report",
+      version: 1,
+      app: "0.9.0",
+      system: "browser",
+      ...Object.fromEntries(known),
+      ...(details ? { details: details.split("\n") } : {}),
+      trace: ["  > ATRV   ->   12.4V | ", "  > 0100   ->   SEARCHING... | UNABLE TO CONNECT | "],
+    };
+    return JSON.stringify(report, null, 2);
+  },
+  problem_send: async () => {
+    await new Promise((r) => setTimeout(r, 600));
+    sentReports.unshift({ number: "K7M4-2QX9", when: Math.floor(Date.now() / 1000), title: "The adapter does not answer." });
+    return { state: "sent" as const, number: "K7M4-2QX9" };
+  },
+  problem_retry: () => undefined,
+  problem_reports: () => ({ receiver: new URLSearchParams(location.search).has("receiver"), waiting: [], sent: [...sentReports] }),
+  problem_forget: () => {
+    sentReports.length = 0;
+  },
   // ?crash in the address shows the crash dialog with a sample report.
   crash_report_pending: () =>
     new URLSearchParams(window.location.search).has("crash")

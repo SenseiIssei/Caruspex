@@ -1,0 +1,140 @@
+[
+ {
+  "context": "caruspex::LivePage",
+  "de": "Liste der angebotenen Werte speichern",
+  "en": "Save the list of offered values",
+  "tr": {
+   "es": "Guardar la lista de valores ofrecidos",
+   "fr": "Enregistrer la liste des valeurs proposées",
+   "pt": "Salvar a lista de valores oferecidos",
+   "it": "Salva l'elenco dei valori offerti",
+   "nl": "Lijst met aangeboden waarden opslaan",
+   "pl": "Zapisz listę oferowanych wartości",
+   "cs": "Uložit seznam nabízených hodnot",
+   "ru": "Сохранить список доступных значений",
+   "uk": "Зберегти список доступних значень",
+   "tr": "Sunulan değerlerin listesini kaydet",
+   "ar": "حفظ قائمة القيم المتاحة",
+   "hi": "उपलब्ध मानों की सूची सहेजें",
+   "zh": "保存可提供数值的列表",
+   "ja": "提供される値の一覧を保存",
+   "ko": "제공되는 값 목록 저장",
+   "id": "Simpan daftar nilai yang tersedia"
+  }
+ },
+ {
+  "context": "caruspex::LivePage",
+  "de": "angebotene_werte_%1.csv",
+  "en": "offered_values_%1.csv",
+  "tr": {
+   "es": "valores_ofrecidos_%1.csv",
+   "fr": "valeurs_proposees_%1.csv",
+   "pt": "valores_oferecidos_%1.csv",
+   "it": "valori_offerti_%1.csv",
+   "nl": "aangeboden_waarden_%1.csv",
+   "pl": "oferowane_wartosci_%1.csv",
+   "cs": "nabizene_hodnoty_%1.csv",
+   "ru": "dostupnye_znacheniya_%1.csv",
+   "uk": "dostupni_znachennya_%1.csv",
+   "tr": "sunulan_degerler_%1.csv",
+   "ar": "offered_values_%1.csv",
+   "hi": "offered_values_%1.csv",
+   "zh": "offered_values_%1.csv",
+   "ja": "offered_values_%1.csv",
+   "ko": "offered_values_%1.csv",
+   "id": "nilai_tersedia_%1.csv"
+  }
+ },
+ {
+  "context": "caruspex::LivePage",
+  "de": "PID;Bereich;Messwert;Einheit",
+  "en": "PID;Area;Value;Unit",
+  "tr": {
+   "es": "PID;Área;Valor;Unidad",
+   "fr": "PID;Domaine;Mesure;Unité",
+   "pt": "PID;Área;Valor;Unidade",
+   "it": "PID;Area;Valore;Unità",
+   "nl": "PID;Gebied;Meetwaarde;Eenheid",
+   "pl": "PID;Obszar;Wartość;Jednostka",
+   "cs": "PID;Oblast;Hodnota;Jednotka",
+   "ru": "PID;Область;Значение;Единица",
+   "uk": "PID;Область;Значення;Одиниця",
+   "tr": "PID;Alan;Değer;Birim",
+   "ar": "PID;المجال;القيمة;الوحدة",
+   "hi": "PID;क्षेत्र;मान;इकाई",
+   "zh": "PID;类别;数值;单位",
+   "ja": "PID;分野;値;単位",
+   "ko": "PID;영역;값;단위",
+   "id": "PID;Bidang;Nilai;Satuan"
+  }
+ },
+ {
+  "context": "caruspex::LivePage",
+  "de": "Unbekannter Wert",
+  "en": "Unknown value",
+  "tr": {
+   "es": "Valor desconocido",
+   "fr": "Valeur inconnue",
+   "pt": "Valor desconhecido",
+   "it": "Valore sconosciuto",
+   "nl": "Onbekende waarde",
+   "pl": "Nieznana wartość",
+   "cs": "Neznámá hodnota",
+   "ru": "Неизвестное значение",
+   "uk": "Невідоме значення",
+   "tr": "Bilinmeyen değer",
+   "ar": "قيمة غير معروفة",
+   "hi": "अज्ञात मान",
+   "zh": "未知数值",
+   "ja": "不明な値",
+   "ko": "알 수 없는 값",
+   "id": "Nilai tidak dikenal"
+  }
+ },
+ {
+  "context": "caruspex::LivePage",
+  "de": "Alle Werte, die dieses Auto über OBD anbietet, als CSV-Liste. Ohne Fahrgestellnummer.",
+  "en": "Every value this car offers over OBD, as a CSV list. Without the VIN.",
+  "tr": {
+   "es": "Todos los valores que este coche ofrece por OBD, como lista CSV. Sin el número de bastidor.",
+   "fr": "Toutes les valeurs que cette voiture propose par OBD, en liste CSV. Sans le VIN.",
+   "pt": "Todos os valores que este carro oferece por OBD, em lista CSV. Sem o número do chassi.",
+   "it": "Tutti i valori che quest'auto offre via OBD, come elenco CSV. Senza il numero di telaio.",
+   "nl": "Alle waarden die deze auto via OBD aanbiedt, als CSV-lijst. Zonder chassisnummer.",
+   "pl": "Wszystkie wartości, które to auto oferuje przez OBD, jako lista CSV. Bez numeru VIN.",
+   "cs": "Všechny hodnoty, které toto auto nabízí přes OBD, jako seznam CSV. Bez VIN.",
+   "ru": "Все значения, которые этот автомобиль отдаёт по OBD, списком CSV. Без VIN.",
+   "uk": "Усі значення, які це авто віддає через OBD, списком CSV. Без VIN.",
+   "tr": "Bu aracın OBD üzerinden sunduğu tüm değerler, CSV listesi olarak. Şasi numarası olmadan.",
+   "ar": "كل القيم التي توفرها هذه السيارة عبر OBD كقائمة CSV. بدون رقم الهيكل.",
+   "hi": "यह गाड़ी OBD पर जो भी मान देती है, सब CSV सूची में। VIN के बिना।",
+   "zh": "这辆车通过 OBD 提供的全部数值，保存为 CSV 列表。不含 VIN。",
+   "ja": "この車が OBD で提供するすべての値を CSV の一覧にします。VIN は含みません。",
+   "ko": "이 차가 OBD로 제공하는 모든 값을 CSV 목록으로. 차대번호는 빠져요.",
+   "id": "Semua nilai yang disediakan mobil ini lewat OBD, sebagai daftar CSV. Tanpa VIN."
+  }
+ },
+ {
+  "context": "caruspex::LivePage",
+  "de": "Werteliste speichern",
+  "en": "Save value list",
+  "tr": {
+   "es": "Guardar lista de valores",
+   "fr": "Enregistrer la liste",
+   "pt": "Salvar lista de valores",
+   "it": "Salva elenco valori",
+   "nl": "Waardenlijst opslaan",
+   "pl": "Zapisz listę wartości",
+   "cs": "Uložit seznam hodnot",
+   "ru": "Сохранить список значений",
+   "uk": "Зберегти список значень",
+   "tr": "Değer listesini kaydet",
+   "ar": "حفظ قائمة القيم",
+   "hi": "मानों की सूची सहेजें",
+   "zh": "保存数值列表",
+   "ja": "値の一覧を保存",
+   "ko": "값 목록 저장",
+   "id": "Simpan daftar nilai"
+  }
+ }
+]

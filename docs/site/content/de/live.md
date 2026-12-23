@@ -10,6 +10,7 @@ Die Seite **Live-Werte** (Profimodus) zeigt, was die Sensoren gerade messen. Im 
 - Kilometerstand, Gang, Öltemperatur, Kraftstoffverbrauch, Drehmoment, Ladedruck, Abgastemperaturen, Partikelfilter, AdBlue, NOx und Hybridbatterie, soweit das Auto sie meldet.
 - Eine laufende Kurve für mehrere Werte zugleich. Bei langen Zeitfenstern (bis zu einer Stunde) dünnt die Kurve alte Punkte aus, behält aber jede Spitze und jedes Tal.
 - Aufzeichnen als CSV.
+- Die Liste der Werte, die dieses Auto anbietet, als CSV mit **Werteliste speichern** oder mit `caruspex_cli pids`.
 - Kleinster, mittlerer und größter Wert für jeden Messwert und **eigene Warnschwellen**: Geht ein Wert über oder unter deine Grenze, erscheint auf jeder Seite eine Meldung, auf Wunsch mit Ton.
 - **Neue Fehlercodes sofort**: Solange Werte laufen, fragt Caruspex alle 30 Sekunden nach vorläufigen Fehlern. Kommt ein neuer Code dazu, erscheint auf jeder Seite eine Meldung mit Ton, oft schon bevor die Motorkontrollleuchte angeht. Ab Werk ist das aus; einschalten lässt es sich im **Fahrmodus** oder in den Einstellungen unter **Messwerte**.
 

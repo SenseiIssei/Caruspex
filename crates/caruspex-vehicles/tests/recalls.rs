@@ -1,0 +1,155 @@
+//! The recall table against the catalog: every entry belongs to a generation
+//! and its years, and well-known recalls come up for the right cars.
+use std::collections::HashSet;
+
+use caruspex_vehicles::catalog::{self, VehicleGeneration};
+use caruspex_vehicles::recalls::{Recall, RecallCountry, data_day, market_of, recalls_for};
+
+fn generation(brand: &str, model: &str, name: &str) -> &'static VehicleGeneration {
+    catalog::all()
+        .iter()
+        .find(|g| g.brand == brand && g.model == model && g.generation == name)
+        .unwrap_or_else(|| panic!("{brand} {model} {name} is not in the catalog"))
+}
+
+fn numbers(list: &[Recall]) -> HashSet<&str> {
+    list.iter().map(|r| r.number.as_str()).collect()
+}
+
+/// The rows of the table, unpacked the way the generator wrote them.
+fn blocks() -> Vec<(String, String)> {
+    let file: &[u8] = include_bytes!("../../../data/recalls/recalls.z");
+    let unpack = |bytes: &[u8]| {
+        String::from_utf8(miniz_oxide::inflate::decompress_to_vec_zlib(bytes).unwrap()).unwrap()
+    };
+    let length = u32::from_le_bytes(file[5..9].try_into().unwrap()) as usize;
+    let body = &file[9 + length..];
+    unpack(&file[9..9 + length])
+        .lines()
+        .skip(1)
+        .map(|line| {
+            let p: Vec<&str> = line.split('\t').collect();
+            let (at, len): (usize, usize) = (p[1].parse().unwrap(), p[2].parse().unwrap());
+            (p[0].to_string(), unpack(&body[at..at + len]))
+        })
+        .collect()
+}
+
+#[test]
+fn every_entry_belongs_to_a_generation_of_the_catalog() {
+    let known: HashSet<(&str, &str, &str)> = catalog::all()
+        .iter()
+        .map(|g| (g.brand, g.model, g.generation))
+        .collect();
+    let mut generations = 0;
+    for (brand, text) in blocks() {
+        let recalls = text.lines().filter(|l| l.starts_with("R\t")).count();
+        for line in text.lines().filter_map(|l| l.strip_prefix("G\t")) {
+            let p: Vec<&str> = line.split('\t').collect();
+            assert!(
+                known.contains(&(brand.as_str(), p[0], p[1])),
+                "{brand} {} {} is not in the catalog, run tools/gen_recalls.py",
+                p[0],
+                p[1]
+            );
+            generations += 1;
+            for entry in p[2].split(' ') {
+                let index: usize = entry.split(':').next().unwrap().parse().unwrap();
+                assert!(index < recalls, "{brand} {line}");
+            }
+        }
+    }
+    assert!(generations > 900, "{generations}");
+}
+
+#[test]
+fn every_recall_can_be_read_and_fits_the_years_of_its_generation() {
+    let mut seen = HashSet::new();
+    for g in catalog::all() {
+        let last = if g.year_to > 0 { g.year_to } else { 2028 };
+        let list = recalls_for(g, 0);
+        for r in &list {
+            let what = format!("{} {} {}: {r:?}", g.brand, g.model, g.generation);
+            assert!(!r.text.is_empty(), "{what}");
+            assert!(!r.parts_text().is_empty(), "{what}");
+            assert!(r.date.is_empty() || r.date.len() == 10, "{what}");
+            // Registered up to two years after the last car was built, model
+            // years up to two before the first year of the catalog.
+            assert!(r.year_from >= g.year_from - 2, "{what}");
+            assert!(r.year_to <= last + 2, "{what}");
+            assert!(r.year_from <= r.year_to, "{what}");
+            // Nothing in it can be a number plate, only the number of the recall.
+            match r.country {
+                RecallCountry::Netherlands => assert!(r.number.starts_with("MGP"), "{what}"),
+                RecallCountry::UnitedStates => assert_eq!(r.number.len(), 9, "{what}"),
+            }
+            seen.insert(r.number.clone());
+        }
+        assert_eq!(numbers(&list).len(), list.len(), "a recall twice");
+    }
+    assert!(seen.len() > 8000, "{}", seen.len());
+    assert_eq!(data_day().len(), 10);
+}
+
+/// Recalls the press wrote about, checked by hand on the pages of the two
+/// authorities: they come up for the cars concerned and not for the next
+/// generation.
+#[test]
+fn well_known_recalls_come_up_for_the_right_cars() {
+    let cases = [
+        // Child lock pin, built 2015 and 2016.
+        ("MGP160235", ("Volkswagen", "Golf", "VII"), 2016, "o"),
+        ("MGP160235", ("Volkswagen", "Polo", "V"), 2015, "o"),
+        // Steering knuckles without the right heat treatment.
+        ("MGP150154", ("Volkswagen", "Golf", "VII"), 2015, "w"),
+        // Bolts of the steering column.
+        ("MGP120393", ("Peugeot", "308", "I"), 2012, "s"),
+        // Plug of the side airbag under the seat.
+        ("MGP080098", ("Suzuki", "Swift", "RS"), 2007, "a"),
+        // Clock spring of the driver airbag, US cars.
+        ("15V483000", ("Volkswagen", "Golf", "VI"), 2012, "a"),
+    ];
+    for (number, (brand, model, name), year, part) in cases {
+        let g = generation(brand, model, name);
+        let list = recalls_for(g, year);
+        let recall = list
+            .iter()
+            .find(|r| r.number == number)
+            .unwrap_or_else(|| panic!("{number} is missing for {brand} {model} {name} {year}"));
+        assert!(recall.parts.contains(part), "{recall:?}");
+        assert!(recall.url().ends_with(number));
+    }
+    let next = recalls_for(generation("Volkswagen", "Golf", "VIII"), 0);
+    let next = numbers(&next);
+    assert!(!next.contains("MGP160235") && !next.contains("MGP150154"));
+}
+
+#[test]
+fn the_year_narrows_and_the_own_market_comes_first() {
+    let golf = generation("Volkswagen", "Golf", "VII");
+    let all = recalls_for(golf, 0);
+    let late = recalls_for(golf, 2019);
+    assert!(numbers(&all).contains("MGP150154"));
+    assert!(!numbers(&late).contains("MGP150154"));
+    assert!(late.len() < all.len());
+
+    assert_eq!(market_of(golf), RecallCountry::Netherlands);
+    let first_abroad = all
+        .iter()
+        .position(|r| r.country == RecallCountry::UnitedStates)
+        .expect("the Golf VII was sold in the USA too");
+    assert!(first_abroad > 0);
+    let (own, abroad) = all.split_at(first_abroad);
+    assert!(own.iter().all(|r| r.country == RecallCountry::Netherlands));
+    assert!(
+        abroad
+            .iter()
+            .all(|r| r.country == RecallCountry::UnitedStates)
+    );
+    for part in [own, abroad] {
+        assert!(
+            part.windows(2).all(|w| w[0].date >= w[1].date),
+            "newest first"
+        );
+    }
+}
