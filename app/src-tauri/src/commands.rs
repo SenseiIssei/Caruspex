@@ -1519,6 +1519,11 @@ pub fn catalog_diagnosis(generation_id: usize, year: i32) -> Result<Value> {
 }
 
 #[tauri::command]
+pub fn vehicle_recalls(generation_id: usize, year: i32) -> Result<Value> {
+    knowledge::vehicle_recalls(generation_id, year)
+}
+
+#[tauri::command]
 pub fn vehicle_anatomy(
     generation_id: i64,
     year: i32,

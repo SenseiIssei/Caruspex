@@ -334,3 +334,12 @@ macOS, Android). This is a technical review against the licence texts and source
     (github.com/anohman77-hub/etron-gt-obd-reference, CC BY 4.0), garagediag, idrive7_dpf_app, owis, hacs_gm_ultium
     and saab-j2534-sniffer (all MIT). `docs/code-sources.md` names them with their commit. A list for BMW without a
     licence that GitHub recognises (bmwGxx) was looked at and not used. No values were taken from these sources.
+17. **Recalls per model generation (2026-12-23).** `data/recalls` rests on two official sources. RDW, the Dutch vehicle
+    authority: five data sets, all named as CC0 1.0 on data.overheid.nl. NHTSA: the flat files of all recalls; the
+    same data is published as "Recalls Data" on data.transportation.gov with the licence "Public Domain U.S.
+    Government", its fields include the summary of the defect, of which the app shows an excerpt. Naming the source
+    is not asked for, the app does it anyway. To find the years of a Dutch recall, the generator asks the register
+    for make, trade name and year of a sample of the cars concerned. The number plates stay in the memory of the
+    generator while it runs; only counts are written, and neither they nor any plate are in the repository. Not used:
+    the recall pages of the German KBA, of the EU (Safety Gate) and of the British DVSA, for which no free licence
+    for the data was found, and NHTSA's complaints for this purpose.
