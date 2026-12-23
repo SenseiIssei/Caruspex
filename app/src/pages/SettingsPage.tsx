@@ -508,6 +508,20 @@ export default function SettingsPage() {
         </Hint>
       </Group>
 
+      <Group title={tr("Caruspex unterstützen")}>
+        <Hint>
+          {tr(
+            "Caruspex ist kostenlos und bleibt es. Ich entwickle es in meiner Freizeit. Wenn es dir einen Gang in die Werkstatt erspart hat, kannst du mir auf Ko-fi einen Kaffee spendieren.",
+          )}
+        </Hint>
+        <Full>
+          <Button icon="coffee" onClick={() => void call("open_url", { url: KOFI_URL })}>
+            {tr("Auf Ko-fi unterstützen")}
+          </Button>
+        </Full>
+        <Hint>{tr("Öffnet ko-fi.com/senseiissei im Browser.")}</Hint>
+      </Group>
+
       <Group title={tr("Frage oder Problem?")}>
         <Hint>
           {tr(
@@ -524,20 +538,6 @@ export default function SettingsPage() {
             </Button>
           </div>
         </Full>
-      </Group>
-
-      <Group title={tr("Caruspex unterstützen")}>
-        <Hint>
-          {tr(
-            "Caruspex ist kostenlos und bleibt es. Ich entwickle es in meiner Freizeit. Wenn es dir einen Gang in die Werkstatt erspart hat, kannst du mir auf Ko-fi einen Kaffee spendieren.",
-          )}
-        </Hint>
-        <Full>
-          <Button icon="coffee" onClick={() => void call("open_url", { url: KOFI_URL })}>
-            {tr("Auf Ko-fi unterstützen")}
-          </Button>
-        </Full>
-        <Hint>{tr("Öffnet ko-fi.com/senseiissei im Browser.")}</Hint>
       </Group>
 
       <Group title={tr("Lizenzen und Datenquellen")}>
