@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { call } from "../api";
 import type { KklEcuInfo, LiveRow } from "../api";
 import { confirm } from "../components/Modal";
-import { Button, Card, NumberInput, Page, PageHeader, Select } from "../components/ui";
+import { Button, Card, NumberInput, Page, PageHeader, Select, Value } from "../components/ui";
 import { fixed, translator } from "../i18n";
 import { useBackendEvent } from "../lib/hooks";
 import { KklMessage, KklState, PortChoice, noWay, useMessageBox, usePorts } from "./WorkshopShared";
@@ -18,8 +18,9 @@ const unavailable = () =>
   tr("Beides sind herstellereigene Dienste. Über einen ELM327-Adapter sind sie nicht erreichbar, dafür wird das KKL-Kabel gebraucht.");
 
 function ValueTable({ rows }: { rows: LiveRow[] }) {
+  if (rows.length === 0) return null;
   return (
-    <div className="table-wrap" style={{ minHeight: 160 }}>
+    <div className="table-wrap">
       <table className="table ws-values">
         <thead>
           <tr>
@@ -187,12 +188,14 @@ export default function KklToolsPage() {
             {tr("Nächstes Stellglied")}
           </Button>
           <span className="ws-big accent grow fade-in" key={actuator}>
-            {actuator}
+            <Value text={actuator} />
           </span>
         </div>
-        <div className="ws-log" ref={logRef} style={{ minHeight: 130, maxHeight: 220 }}>
-          {actuatorLog.join("\n")}
-        </div>
+        {actuatorLog.length > 0 ? (
+          <div className="ws-log" ref={logRef} style={{ maxHeight: 220 }}>
+            {actuatorLog.join("\n")}
+          </div>
+        ) : null}
       </Card>
 
       <KklMessage text={message.text} error={message.error} />

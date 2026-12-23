@@ -197,9 +197,10 @@ export interface AdapterRow {
 }
 
 export interface HealthRow {
+  // -1 when not a single check could be made, the grade as well.
   score: number;
   // analysis::TrafficLight: 0 green, 1 yellow, 2 red.
-  grade: 0 | 1 | 2;
+  grade: -1 | 0 | 1 | 2;
   summary: string;
   findings: HealthFindingRow[];
   // "title: reason"
@@ -253,7 +254,8 @@ export interface UsedCarMileageRow {
 // Numbers are -1 where the car said nothing.
 export interface UsedCarRow {
   // 0 green, 1 yellow, 2 red.
-  light: 0 | 1 | 2;
+  // -1 when nothing about the state of the car could be read.
+  light: -1 | 0 | 1 | 2;
   headline: string;
   summary: string;
   vin: string;
@@ -527,6 +529,9 @@ export interface GarageCar {
   services: GarageService[];
   // The last scans of all control units, oldest first; absent without any.
   scans?: GarageScan[];
+  // The model the owner picked where the VIN fits several ("brand|model|
+  // generation"); absent without a choice.
+  model?: string;
   // The owner's 3D model for the X-ray view (path of a .glb or .gltf) and
   // whether it had to be turned around; absent without one.
   xrayModel?: string;

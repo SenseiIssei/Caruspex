@@ -582,9 +582,16 @@ fn source_text(digits: &[u8]) -> String {
         .collect()
 }
 
+/// An answer of the car that arrived damaged: it begins with two bytes, but
+/// something else is in it (noise, or the mark "<DATA ERROR" of an ELM327).
+fn is_damaged(line: &str) -> bool {
+    let mut rest = line.bytes().filter(|&c| c != b' ').map(hex_value);
+    rest.by_ref().take(4).flatten().count() == 4 && rest.any(|digit| digit.is_none())
+}
+
 /// Splits the lines into messages, putting multi-frame CAN answers back
-/// together per sender. False if frames of such an answer are missing; the
-/// answer is left out then.
+/// together per sender. False if a line arrived damaged or frames of such an
+/// answer are missing; the answer is left out then.
 fn parse(lines: &[String], hint: ProtocolHint) -> (Vec<Message>, bool) {
     // (source, expected length, bytes, number of the next frame) of CAN
     // messages being assembled
@@ -593,6 +600,7 @@ fn parse(lines: &[String], hint: ProtocolHint) -> (Vec<Message>, bool) {
     let mut out: Vec<Message> = Vec::new();
     for line in lines {
         let Some(digits) = hex_digits(line) else {
+            whole &= !is_damaged(line);
             continue;
         };
         // An 11 bit identifier is three digits and leaves an odd count; a
@@ -665,6 +673,10 @@ fn parse(lines: &[String], hint: ProtocolHint) -> (Vec<Message>, bool) {
                         data.truncate(len);
                         out.push(Message { source, data });
                     }
+                } else if !out.iter().any(|m| m.source == source) {
+                    // The first frame got lost. After a whole message it is
+                    // only the last frame once more.
+                    whole = false;
                 }
             }
             _ => {}

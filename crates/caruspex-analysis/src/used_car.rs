@@ -138,8 +138,9 @@ pub struct BatteryFacts {
 /// The result of the short health check that runs along.
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct HealthSummary {
-    pub score: i32,
-    pub grade: TrafficLight,
+    /// `None` when not a single check could be made.
+    pub score: Option<i32>,
+    pub grade: Option<TrafficLight>,
     /// In the active language.
     pub summary: String,
 }
@@ -245,7 +246,8 @@ pub struct NotChecked {
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct UsedCarReport {
-    pub light: TrafficLight,
+    /// `None` when nothing about the state of the car could be read.
+    pub light: Option<TrafficLight>,
     pub headline: Message,
     pub summary: Message,
     /// In the order of [`Section`].
@@ -331,6 +333,28 @@ impl Ctx {
     }
 }
 
+/// Whether anything about the state of the car was read. The number and the
+/// mileage alone do not make a car unremarkable.
+pub(crate) fn state_known(items: &[Item]) -> bool {
+    items.iter().any(|i| match i.section {
+        Section::Clearing | Section::Readiness | Section::Faults | Section::Health => true,
+        Section::Battery => i.level == Level::Good,
+        _ => false,
+    })
+}
+
+/// Light, headline and summary of a used vehicle nothing is known about.
+pub(crate) fn no_verdict() -> (Option<TrafficLight>, Message, Message) {
+    (
+        None,
+        text("Keine Bewertung möglich", "No rating possible"),
+        text(
+            "Das Fahrzeug hat keine der Prüfungen beantwortet, deshalb gibt es keine Bewertung. Über seinen Zustand sagt das nichts.",
+            "The vehicle answered none of the checks, so there is no rating. That says nothing about its condition.",
+        ),
+    )
+}
+
 /// Upper case without the separators people type along.
 pub fn normalise_vin(input: &str) -> String {
     input
@@ -384,7 +408,7 @@ pub fn evaluate_used_car(input: &UsedCarInput) -> UsedCarReport {
     let warnings = count(Level::Warning);
     let (light, headline, summary) = if critical > 0.0 {
         (
-            TrafficLight::Red,
+            Some(TrafficLight::Red),
             text(
                 "Vorsicht: vor dem Kauf klären",
                 "Careful: clear up before buying",
@@ -397,7 +421,7 @@ pub fn evaluate_used_car(input: &UsedCarInput) -> UsedCarReport {
         )
     } else if warnings > 0.0 {
         (
-            TrafficLight::Yellow,
+            Some(TrafficLight::Yellow),
             text("Mit Fragen kaufen", "Buy with questions"),
             text(
                 "Punkte, die Sie mit dem Verkäufer besprechen sollten: %1. Nichts davon schließt einen Kauf aus, aber es gehört in den Preis oder in den Kaufvertrag.",
@@ -405,9 +429,11 @@ pub fn evaluate_used_car(input: &UsedCarInput) -> UsedCarReport {
             )
             .num(warnings, 0),
         )
+    } else if !state_known(&c.items) {
+        no_verdict()
     } else {
         (
-            TrafficLight::Green,
+            Some(TrafficLight::Green),
             text("Unauffällig", "Nothing unusual"),
             text(
                 "Die Steuergeräte zeigen nichts, was gegen das Auto spricht. Eine Probefahrt und ein Blick in die Wartungsnachweise ersetzt das nicht.",

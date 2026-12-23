@@ -18,13 +18,13 @@
 .lexicon-table tbody tr { cursor: pointer; }
 .lexicon-table td { white-space: nowrap; }
 .lexicon-table td.lexicon-text { white-space: normal; min-width: 240px; }
-.lexicon-table td.mono { font-size: 13px; }
+.lexicon-table td.mono { font-size: var(--text-note); }
 .lexicon-nowrap { white-space: nowrap; }
 
 .lexicon-detail { position: sticky; top: 0; gap: 10px; }
-.lexicon-code { font-size: 26px; font-weight: 700; }
+.lexicon-code { font-size: var(--text-title); font-weight: 700; }
 .lexicon-advice {
-  border-radius: 12px;
+  border-radius: var(--radius-flat);
   padding: 10px 14px;
   background: color-mix(in srgb, var(--tone) 8%, transparent);
   border: 1px solid color-mix(in srgb, var(--tone) 35%, transparent);

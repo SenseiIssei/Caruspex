@@ -8,7 +8,7 @@ import { call } from "../api";
 import type { TuneBand, TuneComparison, TuneCurve, TuneInput, TunePair, TuneResult, TuneWarning } from "../api";
 import { Icon } from "../components/Icon";
 import { Button, Card, NumberInput, Page, PageHeader, Pill, Segmented } from "../components/ui";
-import { localeNumber, translator } from "../i18n";
+import { localeNumber, t, translator } from "../i18n";
 import { useAppEvent, usePageActive } from "../lib/hooks";
 import { navigate } from "../shell/nav";
 import { settingsStore } from "../state/session";
@@ -300,7 +300,7 @@ export default function TunePage() {
   return (
     <Page className="tune-page">
       <PageHeader
-        eyebrow={tr("WERKSTATT")}
+        eyebrow={t("caruspex::MainWindow", "Messen")}
         title={tr("Tuning-Simulator")}
         subtitle={tr(
           "Ein virtueller BMW N55 (435i, 306 PS, 400 Nm) mit veröffentlichten Daten. Verändere Ladedruck, Zündung und Lambda je Drehzahlband und sieh, was der Motor dazu sagt, bevor irgendetwas das Auto berührt.",
