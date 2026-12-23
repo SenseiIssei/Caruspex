@@ -31,13 +31,13 @@ Nog geen adapter? De ingebouwde demo-auto laat alles ook zonder zien. Alle ander
 
 **2. Downloaden, gratis en zonder account**
 
-[Windows](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-windows-x64-setup.exe) · [macOS (Apple Silicon)](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) · [Linux AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) · [Debian, Ubuntu](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) · [alle bestanden](https://github.com/SenseiIssei/Caruspex/releases/latest)
+[Windows](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-windows-x64-setup.exe) · [macOS (Apple Silicon)](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) · [Linux AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) · [Debian, Ubuntu](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) · [Android](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) · [alle bestanden](https://github.com/SenseiIssei/Caruspex/releases/latest)
 
-De pakketten zijn nog niet ondertekend, daarom vraagt het systeem één keer om bevestiging. Windows: "Meer informatie", dan "Toch uitvoeren". macOS: na de eerste poging Systeeminstellingen, Privacy en beveiliging, "Open toch".
+De pakketten zijn nog niet ondertekend, daarom vraagt het systeem één keer om bevestiging. Windows: "Meer informatie", dan "Toch uitvoeren". macOS: na de eerste poging Systeeminstellingen, Privacy en beveiliging, "Open toch". Android: open het bestand en sta de browser één keer toe onbekende apps te installeren. Android vraagt dat omdat de app niet uit de Play Store komt.
 
 **3. Insteken, contact aan, "Adapters zoeken"**
 
-Caruspex laat zien wat het vond, één klik verbindt. Het leest; fouten wissen of een onderdeel bewegen doet het pas nadat het je dat heeft gevraagd. Een app voor iPhone en Android is in voorbereiding. Tot nu toe is het op maar weinig echte auto's geprobeerd, dus een [testverslag](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) helpt iedereen.
+Caruspex laat zien wat het vond, één klik verbindt. Het leest; fouten wissen of een onderdeel bewegen doet het pas nadat het je dat heeft gevraagd. De iPhone-app wordt getest via TestFlight en staat nog niet in de App Store. Tot nu toe is het op maar weinig echte auto's geprobeerd, dus een [testverslag](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) helpt iedereen.
 <!-- /start -->
 
 <!-- docs -->
@@ -327,6 +327,7 @@ Kant-en-klare pakketten staan op de [releasepagina](https://github.com/SenseiIss
 | macOS 13 en nieuwer, Apple Silicon | `Caruspex-<version>-macos.dmg` | Sleep de app naar Programma's |
 | Linux, x86_64 | `Caruspex-<version>-linux-x86_64.AppImage` | `chmod +x` en starten |
 | Debian en Ubuntu, 64-bit | `Caruspex-<version>-linux-amd64.deb` | Installeren met `sudo apt install ./Caruspex-<version>-linux-amd64.deb` |
+| Android 7 en nieuwer (ARM, 64-bit) | `Caruspex-<version>-android-arm64.apk` | Open het bestand en sta de browser één keer toe onbekende apps te installeren. Android vraagt dat omdat de app niet uit de Play Store komt. |
 | Alleen opdrachtregelprogramma | `caruspex_cli-<version>-windows-x64.zip`, `caruspex_cli-<version>-linux-x86_64.tar.gz`, `caruspex_cli-<version>-macos.tar.gz` | Voor scripts en servers, zonder interface |
 
 De pakketten zijn nog niet ondertekend, daarom vraagt het systeem één keer om bevestiging. Windows: "Meer informatie", dan "Toch uitvoeren". macOS: na de eerste poging Systeeminstellingen, Privacy en beveiliging, "Open toch".

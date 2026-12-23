@@ -31,13 +31,13 @@
 
 **2. 下载，免费且无需账号**
 
-[Windows](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-windows-x64-setup.exe) · [macOS (Apple Silicon)](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) · [Linux AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) · [Debian, Ubuntu](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) · [全部文件](https://github.com/SenseiIssei/Caruspex/releases/latest)
+[Windows](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-windows-x64-setup.exe) · [macOS (Apple Silicon)](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) · [Linux AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) · [Debian, Ubuntu](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) · [Android](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) · [全部文件](https://github.com/SenseiIssei/Caruspex/releases/latest)
 
-安装包还没有签名，所以系统会询问一次。Windows："更多信息"，然后"仍要运行"。macOS：第一次尝试打开后，进入系统设置、隐私与安全性，点"仍要打开"。
+安装包还没有签名，所以系统会询问一次。Windows："更多信息"，然后"仍要运行"。macOS：第一次尝试打开后，进入系统设置、隐私与安全性，点"仍要打开"。Android：打开文件，并允许浏览器安装未知应用一次。Android 会询问，因为该应用不是来自 Play 商店。
 
 **3. 插上适配器，打开点火开关，点"查找适配器"**
 
-Caruspex 会列出找到的设备，点一下即可连接。它只读取；清除故障码或驱动部件之前一定会先问您。iPhone 和 Android 应用正在准备中。目前只在少数真实车辆上试过，所以一份[测试报告](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml)对大家都有帮助。
+Caruspex 会列出找到的设备，点一下即可连接。它只读取；清除故障码或驱动部件之前一定会先问您。iPhone 应用正在通过 TestFlight 测试，尚未上架 App Store。目前只在少数真实车辆上试过，所以一份[测试报告](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml)对大家都有帮助。
 <!-- /start -->
 
 <!-- docs -->
@@ -327,6 +327,7 @@ Caruspex 是我利用业余时间开发的个人爱好项目。有些事情我�
 | macOS 13 及更新，Apple Silicon | `Caruspex-<version>-macos.dmg` | 把应用拖到“应用程序” |
 | Linux，x86_64 | `Caruspex-<version>-linux-x86_64.AppImage` | `chmod +x` 后启动 |
 | Debian 和 Ubuntu，64 位 | `Caruspex-<version>-linux-amd64.deb` | 用 `sudo apt install ./Caruspex-<version>-linux-amd64.deb` 安装 |
+| Android 7 及更新版本 (ARM, 64-bit) | `Caruspex-<version>-android-arm64.apk` | 打开文件，并允许浏览器安装未知应用一次。Android 会询问，因为该应用不是来自 Play 商店。 |
 | 仅命令行工具 | `caruspex_cli-<version>-windows-x64.zip`、`caruspex_cli-<version>-linux-x86_64.tar.gz`、`caruspex_cli-<version>-macos.tar.gz` | 用于脚本和服务器，没有界面 |
 
 安装包还没有签名，所以系统会询问一次。Windows："更多信息"，然后"仍要运行"。macOS：第一次尝试打开后，进入系统设置、隐私与安全性，点"仍要打开"。

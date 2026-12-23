@@ -31,13 +31,13 @@ Windows, Linux, macOS용 오픈 소스 차량 진단 프로그램입니다. Rust
 
 **2. 다운로드, 무료이며 계정 불필요**
 
-[Windows](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-windows-x64-setup.exe) · [macOS (Apple Silicon)](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) · [Linux AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) · [Debian, Ubuntu](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) · [모든 파일](https://github.com/SenseiIssei/Caruspex/releases/latest)
+[Windows](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-windows-x64-setup.exe) · [macOS (Apple Silicon)](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) · [Linux AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) · [Debian, Ubuntu](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) · [Android](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) · [모든 파일](https://github.com/SenseiIssei/Caruspex/releases/latest)
 
-패키지는 아직 서명되어 있지 않아 시스템이 한 번 물어봅니다. Windows: "추가 정보", 그다음 "실행". macOS: 처음 열어 본 뒤 시스템 설정, 개인정보 보호 및 보안, "그래도 열기".
+패키지는 아직 서명되어 있지 않아 시스템이 한 번 물어봅니다. Windows: "추가 정보", 그다음 "실행". macOS: 처음 열어 본 뒤 시스템 설정, 개인정보 보호 및 보안, "그래도 열기". Android: 파일을 열고 브라우저가 알 수 없는 앱을 설치하도록 한 번 허용하세요. Play 스토어에서 받은 앱이 아니어서 Android가 묻습니다.
 
 **3. 꽂고, 시동 스위치를 켜고, "어댑터 찾기"**
 
-Caruspex가 찾은 것을 보여 주고, 한 번 누르면 연결됩니다. 읽기만 하며, 고장 코드 삭제나 부품 작동은 반드시 물어본 뒤에만 합니다. iPhone과 Android용 앱을 준비하고 있습니다. 지금까지 실제 차 몇 대에서만 시험했으므로 [시험 보고서](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml)가 모두에게 도움이 됩니다.
+Caruspex가 찾은 것을 보여 주고, 한 번 누르면 연결됩니다. 읽기만 하며, 고장 코드 삭제나 부품 작동은 반드시 물어본 뒤에만 합니다. iPhone 앱은 TestFlight로 시험 중이며 아직 App Store에는 없습니다. 지금까지 실제 차 몇 대에서만 시험했으므로 [시험 보고서](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml)가 모두에게 도움이 됩니다.
 <!-- /start -->
 
 <!-- docs -->
@@ -327,6 +327,7 @@ Caruspex는 제가 여가 시간에 만드는 취미 프로젝트입니다. 혼�
 | macOS 13 이상, Apple Silicon | `Caruspex-<version>-macos.dmg` | 앱을 응용 프로그램으로 끌어다 놓기 |
 | Linux, x86_64 | `Caruspex-<version>-linux-x86_64.AppImage` | `chmod +x` 후 실행 |
 | Debian과 Ubuntu, 64비트 | `Caruspex-<version>-linux-amd64.deb` | `sudo apt install ./Caruspex-<version>-linux-amd64.deb`로 설치 |
+| Android 7 이상 (ARM, 64-bit) | `Caruspex-<version>-android-arm64.apk` | 파일을 열고 브라우저가 알 수 없는 앱을 설치하도록 한 번 허용하세요. Play 스토어에서 받은 앱이 아니어서 Android가 묻습니다. |
 | 명령줄 도구만 | `caruspex_cli-<version>-windows-x64.zip`, `caruspex_cli-<version>-linux-x86_64.tar.gz`, `caruspex_cli-<version>-macos.tar.gz` | 스크립트와 서버용, 화면 없음 |
 
 패키지는 아직 서명되어 있지 않아 시스템이 한 번 물어봅니다. Windows: "추가 정보", 그다음 "실행". macOS: 처음 열어 본 뒤 시스템 설정, 개인정보 보호 및 보안, "그래도 열기".
