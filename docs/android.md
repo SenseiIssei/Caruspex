@@ -41,7 +41,8 @@ kept in git, as Tauri recommends.
   (live values, driving mode, basic settings, the long checks), otherwise the
   phone's own timeout applies. The back gesture on the first page puts the app
   into the background and keeps the connection; Android may still end an app
-  it does not show.
+  it does not show. The strips behind the system bars have the colour of the
+  interface, light or dark.
 - **Files**: exports and backups go through the system file dialog; the
   report is saved as an HTML page (a phone has no hidden window to print a
   PDF from), which every browser there shows and prints. Log and recording

@@ -15,7 +15,7 @@ USB 适配器需要对应其 USB 芯片的驱动。Windows 10 和 11 通常会�
 
 ## macOS 13 及更新版本（Apple Silicon）
 
-下载 `Caruspex-<version>-macos.dmg`，打开后把 Caruspex 拖到“应用程序”中。因为这个应用还没有经过公证，第一次请用右键点击并选择“打开”。
+下载 `Caruspex-<version>-macos.dmg`，打开后把 Caruspex 拖到“应用程序”中。这个应用还没有经过公证，所以 macOS 会拒绝第一次启动。此时打开系统设置、隐私与安全性，在底部点"仍要打开"。只需要做一次。
 
 ## Linux（x86_64）
 

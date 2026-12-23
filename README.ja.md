@@ -4,16 +4,6 @@
 [English](README.md) · [Deutsch](README.de.md) · [Español](README.es.md) · [Français](README.fr.md) · [Português](README.pt.md) · [Italiano](README.it.md) · [Nederlands](README.nl.md) · [Polski](README.pl.md) · [Čeština](README.cs.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · [Türkçe](README.tr.md) · [العربية](README.ar.md) · [中文](README.zh.md) · **日本語** · [한국어](README.ko.md) · [हिन्दी](README.hi.md) · [Bahasa Indonesia](README.id.md)
 <!-- /languages -->
 
-<!-- docs -->
-**ドキュメント：** [インストール、はじめに、各アダプターとインターフェース、プライバシー、よくある質問](https://senseiissei.github.io/Caruspex/ja/index.html)、18 言語すべてで。
-
-**インストール不要：** [Caruspex Web](https://senseiissei.github.io/Caruspex/web/index.html?lang=ja) は Chrome または Edge で故障コードを読み取り、消去します（試作版）。[故障コードデータベース](https://senseiissei.github.io/Caruspex/ja/dtc/index.html) は 3400 以上の汎用コードをそれぞれ専用のページで説明します。
-<!-- /docs -->
-
-<!-- contrib -->
-**貢献：** コード、翻訳、テストレポートを歓迎します。[CONTRIBUTING.md](CONTRIBUTING.md)（英語）をご覧ください。
-<!-- /contrib -->
-
 [![Build](https://github.com/SenseiIssei/Caruspex/actions/workflows/build.yml/badge.svg)](https://github.com/SenseiIssei/Caruspex/actions/workflows/build.yml)
 ![Rust](https://img.shields.io/badge/Rust-2024-orange)
 ![Tauri 2](https://img.shields.io/badge/Tauri-2-24c8db)
@@ -24,6 +14,42 @@ Windows、Linux、macOS で使えるオープンソースの車両診断ソフ�
 ケーブルかドングルが 1 つ、アプリも 1 つ。故障コードの読み取りと消去、センサーのライブデータの確認、
 排出ガス検査の準備状況のチェックに加えて、K-Line ケーブル経由で VW/Audi のコントロールユニットとバイト単位で通信できます。
 
+![ライブゲージ付きの概要](docs/screenshot-overview.png)
+
+<!-- start -->
+## 3 ステップで始める
+
+**1. 診断ソケット用のアダプター**
+
+| お使いの車 | 合うもの |
+|---|---|
+| ほぼすべての車：ガソリン車は 2001 年以降、ディーゼル車は 2004 年以降、米国では 1996 年以降 | USB、Bluetooth、Wi-Fi の [ELM327 アダプター](https://senseiissei.github.io/Caruspex/ja/elm327-bluetooth.html)、または [OBDLink](https://senseiissei.github.io/Caruspex/ja/obdlink-stn.html) |
+| 1990 年頃から 2004 年頃の VW、Audi、Seat、Skoda | [KKL ケーブル](https://senseiissei.github.io/Caruspex/ja/kkl.html)（VAG 409.1）、できれば FTDI チップ搭載品：すべてのコントロールユニットに届きます |
+| F シリーズ以降の BMW と Mini | ELM327 アダプター、または [ENET ケーブル](https://senseiissei.github.io/Caruspex/ja/enet.html) |
+
+アダプターがまだない場合は、内蔵のデモカーですべてを試せます。その他のケーブルは[アダプターとインターフェース](https://senseiissei.github.io/Caruspex/ja/interfaces.html)にあります。
+
+**2. ダウンロード、無料でアカウント不要**
+
+[Windows](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-windows-x64-setup.exe) · [macOS (Apple Silicon)](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) · [Linux AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) · [Debian, Ubuntu](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) · [すべてのファイル](https://github.com/SenseiIssei/Caruspex/releases/latest)
+
+パッケージにはまだ署名がないため、システムが一度だけ確認してきます。Windows："詳細情報"、次に"実行"。macOS：一度開こうとした後、システム設定、プライバシーとセキュリティ、"このまま開く"。
+
+**3. 差し込み、イグニッションをオン、"アダプターを探す"**
+
+見つかったものが一覧に出て、クリックするだけで接続します。Caruspex は読み取るだけで、故障コードの消去や部品の作動は必ず確認してから行います。iPhone と Android のアプリは準備中です。実車で試したのはまだ数台だけなので、[テスト報告](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml)は皆の助けになります。
+<!-- /start -->
+
+<!-- docs -->
+**ドキュメント：** [インストール、はじめに、各アダプターとインターフェース、プライバシー、よくある質問](https://senseiissei.github.io/Caruspex/ja/index.html)、18 言語すべてで。
+
+**インストール不要：** [Caruspex Web](https://senseiissei.github.io/Caruspex/web/index.html?lang=ja) は Chrome または Edge で故障コードを読み取り、消去します（試作版）。[故障コードデータベース](https://senseiissei.github.io/Caruspex/ja/dtc/index.html) は 3400 以上の汎用コードをそれぞれ専用のページで説明します。
+<!-- /docs -->
+
+<!-- contrib -->
+**貢献：** コード、翻訳、テストレポートを歓迎します。[CONTRIBUTING.md](CONTRIBUTING.md)（英語）をご覧ください。
+<!-- /contrib -->
+
 名前は *haruspex* に由来します。内臓から前兆を読み取った古代ローマの占い師です。Caruspex は車の内臓を読みます。
 
 アプリは 18 の言語に対応しています。画面も、すべての故障コードの文章も同じです。英語、ドイツ語、スペイン語、
@@ -31,34 +57,6 @@ Windows、Linux、macOS で使えるオープンソースの車両診断ソフ�
 日本語、韓国語、ヒンディー語、インドネシア語。システムの言語に合わせて表示され、設定で切り替えられます。
 `--language fr` のように、起動のたびに指定することもできます。翻訳の作り方と確認の方法は
 [translations/TRANSLATING.md](translations/TRANSLATING.md) にあります。
-
-![ライブゲージ付きの概要](docs/screenshot-overview.png)
-
-## 特長
-
-- **完全な診断スタックが 2 つ**：任意の ELM327 アダプター経由の標準 OBD-II/EOBD と、素の KKL K-Line ケーブル経由の VW/Audi
-  メーカー診断（KWP1281 と KWP2000）。
-- **プロトコルをすべてゼロから実装**：KWP1281 は 1 バイトごとにその補数で応答します。
-  これは ELM327 のファームウェアにはできないことです。Caruspex は K-Line を自分で駆動します。5 ボーの起動
-  アドレスも、シリアルのブレーク信号を切り替えて 1 ビットずつ送り、期限ベースのタイミングで制御するので、OS の
-  スケジューリングのゆらぎが 10 ビットの間に積み重なりません。
-- **プロトコルの自動検出**：起動のあと、ECU が返す 2 つのキーバイトから
-  KWP1281 か KWP2000（ISO 14230）かが分かり、Caruspex はそれに合わせて切り替えます。
-- **モジュール式の Rust ワークスペース**：分野ごとに 1 つの crate（アダプター接続、プロトコル、ネットワークと CAN、車両、データ、
-  記録、分析、デモカー、コマンドラインツール）があり、その上に Tauri アプリが載ります。コアは画面のことを何も知らないので、
-  アプリとコマンドラインツールはまったく同じコードで動きます。
-- **車なしでテスト**：模擬 ECU（`crates/caruspex-protocols/tests/common/`）が
-  バイト単位のハンドシェイクを再現し、偽のゲートウェイが ENET と DoIP の代わりをし、偽の J2534 ドライバーが PassThru の経路をカバーし、
-  Python の ELM327 シミュレーターでアプリのエンドツーエンドの実行ができます。
-- **翻訳は 1 セット**：コアと画面は `translations/<code>/` にある同じ翻訳ファイルを共有します。
-  18 言語分です。コアは英語の文章をキーに文章を探し、画面は
-  同じファイルから自分のカタログを作ります。
-- **どんな車も認識**：365 のメーカーコードを持つ VIN デコーダーと、1980 年以降の
-  2,100 を超えるモデル世代のカタログが、どの車がつながっているか、何が使えるかを教えてくれます。
-- **内蔵のデモカー**：プロセス内の ELM327 で、CAN 上にエンジンとギアボックスがあり、
-  ハードウェアなしですべてを試せます。
-- **手入力ではなく生成されたデータ**：約 9,700 の故障コード。その多くは `tools/gen_dtc.py` が規則的なコード群
-  （シリンダーごと、バンクごと、酸素センサーごと）から計算して作ります。
 
 ## 機能
 
@@ -228,7 +226,7 @@ Delphi DS150E、Autocom、VAS 5054A などの独自仕様のインターフェ�
 |---|---|---|
 | エンジンの故障の読み取りと消去 | はい | はい |
 | ライブデータ、フリーズフレーム、レディネス | はい | はい |
-| ABS、エアバッグ、メーターパネル、コンフォート | **いいえ** | はい |
+| ABS、エアバッグ、メーターパネル、コンフォート | CAN 経由、2008 年頃から | はい |
 | メーカーの測定ブロック | **いいえ** | はい |
 | **スロットルボディの適応** | **いいえ** | はい |
 
@@ -247,6 +245,32 @@ KKL ケーブルは K-Line をそのまま通すので、Caruspex 自身がプ�
 アプリは黙って失敗せず、その旨を伝えます。
 
 2004 年頃から 2012 年頃の VW、Audi、Seat、Skoda は CAN 上で VW TP 2.0 を使います。アプリは生の CAN インターフェース（J2534、SLCAN、SocketCAN、PCAN、Kvaser）を通じて、これらの車両のすべてのコントロールユニットにアクセスします。コマンドラインプログラム（`caruspex_cli tp20`）は ELM327 または STN アダプターでも可能で、読み取り専用です。これまでのテストは模擬したコントロールユニットによるもので、実車では試していません。
+
+## 特長
+
+- **完全な診断スタックが 2 つ**：任意の ELM327 アダプター経由の標準 OBD-II/EOBD と、素の KKL K-Line ケーブル経由の VW/Audi
+  メーカー診断（KWP1281 と KWP2000）。
+- **プロトコルをすべてゼロから実装**：KWP1281 は 1 バイトごとにその補数で応答します。
+  これは ELM327 のファームウェアにはできないことです。Caruspex は K-Line を自分で駆動します。5 ボーの起動
+  アドレスも、シリアルのブレーク信号を切り替えて 1 ビットずつ送り、期限ベースのタイミングで制御するので、OS の
+  スケジューリングのゆらぎが 10 ビットの間に積み重なりません。
+- **プロトコルの自動検出**：起動のあと、ECU が返す 2 つのキーバイトから
+  KWP1281 か KWP2000（ISO 14230）かが分かり、Caruspex はそれに合わせて切り替えます。
+- **モジュール式の Rust ワークスペース**：分野ごとに 1 つの crate（アダプター接続、プロトコル、ネットワークと CAN、車両、データ、
+  記録、分析、デモカー、コマンドラインツール）があり、その上に Tauri アプリが載ります。コアは画面のことを何も知らないので、
+  アプリとコマンドラインツールはまったく同じコードで動きます。
+- **車なしでテスト**：模擬 ECU（`crates/caruspex-protocols/tests/common/`）が
+  バイト単位のハンドシェイクを再現し、偽のゲートウェイが ENET と DoIP の代わりをし、偽の J2534 ドライバーが PassThru の経路をカバーし、
+  Python の ELM327 シミュレーターでアプリのエンドツーエンドの実行ができます。
+- **翻訳は 1 セット**：コアと画面は `translations/<code>/` にある同じ翻訳ファイルを共有します。
+  18 言語分です。コアは英語の文章をキーに文章を探し、画面は
+  同じファイルから自分のカタログを作ります。
+- **どんな車も認識**：365 のメーカーコードを持つ VIN デコーダーと、1980 年以降の
+  2,100 を超えるモデル世代のカタログが、どの車がつながっているか、何が使えるかを教えてくれます。
+- **内蔵のデモカー**：プロセス内の ELM327 で、CAN 上にエンジンとギアボックスがあり、
+  ハードウェアなしですべてを試せます。
+- **手入力ではなく生成されたデータ**：約 9,700 の故障コード。その多くは `tools/gen_dtc.py` が規則的なコード群
+  （シリンダーごと、バンクごと、酸素センサーごと）から計算して作ります。
 
 ## 技術スタック
 
@@ -305,8 +329,7 @@ Caruspex は、私が空き時間に取り組んでいる趣味のプロジェ�
 | Debian と Ubuntu、64 ビット | `Caruspex-<version>-linux-amd64.deb` | `sudo apt install ./Caruspex-<version>-linux-amd64.deb` でインストール |
 | コマンドラインツールのみ | `caruspex_cli-<version>-windows-x64.zip`、`caruspex_cli-<version>-linux-x86_64.tar.gz`、`caruspex_cli-<version>-macos.tar.gz` | スクリプトとサーバー用。画面なし |
 
-パッケージにはまだ署名がありません。Windows SmartScreen は最初の起動時に確認してきます（「詳細情報」、「実行」）。macOS では
-初回のみ、右クリックして「開く」を選んでアプリを開いてください。
+パッケージにはまだ署名がないため、システムが一度だけ確認してきます。Windows："詳細情報"、次に"実行"。macOS：一度開こうとした後、システム設定、プライバシーとセキュリティ、"このまま開く"。
 
 ## ビルド
 

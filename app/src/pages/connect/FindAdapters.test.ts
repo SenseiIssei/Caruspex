@@ -20,6 +20,12 @@ test("one list of USB, paired and Bluetooth adapters, Wi-Fi last", () => {
   expect(rows[3]!.about).toContain("192.168.0.10:35000");
 });
 
+test("an adapter that is not paired yet says that Android will ask for its PIN", () => {
+  const [obd, paired] = foundRows([], [{ ...device("AA", "OBDII", true, -60), unpaired: true }, device("BB", "V-LINK", true)], "x");
+  expect(obd!.about).toMatch(/-60 dBm · .*1234.*0000/);
+  expect(paired!.about).toBe("Bluetooth");
+});
+
 test("a lamp or a printer port is not offered for a click", () => {
   const rows = foundRows([port("COM1", "Communications Port", false)], [device("AA", "Govee_H6008", false, -40), device("BB", "")], "x");
   expect(rows.map((r) => r.key)).toEqual(["wifi"]);

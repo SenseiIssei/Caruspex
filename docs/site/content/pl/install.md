@@ -15,7 +15,7 @@ Adaptery USB potrzebują sterownika do swojego układu USB. Windows 10 i 11 zwyk
 
 ## macOS 13 i nowszy (Apple Silicon)
 
-Pobierz `Caruspex-<version>-macos.dmg`, otwórz go i przeciągnij Caruspex do Aplikacji. Ponieważ aplikacja nie jest jeszcze notaryzowana, za pierwszym razem otwórz ją prawym przyciskiem myszy i "Otwórz".
+Pobierz `Caruspex-<version>-macos.dmg`, otwórz go i przeciągnij Caruspex do Aplikacji. Aplikacja nie jest jeszcze notaryzowana, dlatego macOS odmawia pierwszego uruchomienia. Otwórz wtedy Ustawienia systemowe, Prywatność i ochrona, i kliknij na dole "Otwórz mimo to". Wystarczy raz.
 
 ## Linux (x86_64)
 

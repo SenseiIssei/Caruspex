@@ -13,22 +13,28 @@ const tb = translator("caruspex::Bluetooth");
 // Texts of the iPhone and iPad app.
 const ti = translator("caruspex::Iphone");
 
+export const androidAsksForPin = () => tb("Android fragt beim ersten Verbinden nach der PIN, meist 1234 oder 0000.");
+
 export function useBluetooth(mode: Mode) {
   const [ble, setBle] = useState(initialBle);
   const [bleScanning, setBleScanning] = useState(false);
-  // The same on the phone: Bluetooth LE through Android's own GATT, classic
-  // adapters once paired in the settings.
+  // Android pairs a classic adapter by itself when Caruspex connects, only
+  // the desktop needs it paired in the settings before.
   const [bleNote, setBleNote] = useState(() =>
     isIos
       ? ti(
           "iPhone und iPad lassen Apps nur mit Bluetooth-LE- und WLAN-Adaptern sprechen. Adapter mit klassischem Bluetooth oder USB-Kabel gehen hier nicht, auch nicht nach dem Koppeln in den Einstellungen.",
         )
-      : tr(
-          "Adapter mit Bluetooth LE (Vgate iCar Pro BLE, vLinker, OBDLink CX, " +
-            "Veepeak BLE) findet Caruspex direkt, ohne Koppeln. Klassische " +
-            "Bluetooth-Adapter einmal in den Systemeinstellungen koppeln, die PIN " +
-            "ist meist 1234 oder 0000, danach stehen sie hier in der Liste.",
-        ),
+      : isAndroid
+        ? tb(
+            "Den Adapter einfach suchen und wählen, vorher koppeln ist nicht nötig. Will er gekoppelt werden, fragt Android beim ersten Verbinden nach der PIN, meist 1234 oder 0000.",
+          )
+        : tr(
+            "Adapter mit Bluetooth LE (Vgate iCar Pro BLE, vLinker, OBDLink CX, " +
+              "Veepeak BLE) findet Caruspex direkt, ohne Koppeln. Klassische " +
+              "Bluetooth-Adapter einmal in den Systemeinstellungen koppeln, die PIN " +
+              "ist meist 1234 oder 0000, danach stehen sie hier in der Liste.",
+          ),
   );
   // Android: may the app use Bluetooth, and whether the user was asked.
   const [btAccess, setBtAccess] = useState<BluetoothAccess | null>(null);
@@ -49,7 +55,7 @@ export function useBluetooth(mode: Mode) {
       // A known serial service is a hint only: lamps use the same modules.
       else if (d.profile) label += `  ·  ${tb("Serieller Dienst %1", d.profile)}`;
       if (d.rssi) label += `  ·  ${d.rssi} dBm`;
-      items.push({ id: d.id, name: d.name, kinds: kind, label, adapter, rssi: d.rssi });
+      items.push({ id: d.id, name: d.name, kinds: kind, label, adapter, rssi: d.rssi, unpaired: d.unpaired });
     }
     setBle((before) => {
       const keep = before.selected && items.some((i) => i.id === before.selected) ? before.selected : null;
@@ -109,7 +115,10 @@ export function useBluetooth(mode: Mode) {
   const btBlocked = isAndroid && !!btAccess && btAccess.needsPermission && !btAccess.granted;
   const locationNeeded = isAndroid && !btBlocked && !!btAccess?.locationNeeded;
 
-  return { ble, setBle, bleScanning, bleNote, btAsked, scanBle, askBluetooth, btBlocked, locationNeeded };
+  // The chosen adapter is not paired yet: say what Android will ask for.
+  const pinHint = ble.items.some((i) => i.unpaired && i.id === ble.selected) ? androidAsksForPin() : "";
+
+  return { ble, setBle, pinHint, bleScanning, bleNote, btAsked, scanBle, askBluetooth, btBlocked, locationNeeded };
 }
 
 export type Bluetooth = ReturnType<typeof useBluetooth>;

@@ -4,16 +4,6 @@
 [English](README.md) · [Deutsch](README.de.md) · [Español](README.es.md) · [Français](README.fr.md) · [Português](README.pt.md) · [Italiano](README.it.md) · [Nederlands](README.nl.md) · [Polski](README.pl.md) · [Čeština](README.cs.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · [Türkçe](README.tr.md) · [العربية](README.ar.md) · **中文** · [日本語](README.ja.md) · [한국어](README.ko.md) · [हिन्दी](README.hi.md) · [Bahasa Indonesia](README.id.md)
 <!-- /languages -->
 
-<!-- docs -->
-**文档：** [安装、入门、每种适配器和接口、隐私、常见问题](https://senseiissei.github.io/Caruspex/zh/index.html)，提供全部 18 种语言。
-
-**无需安装：** [Caruspex Web](https://senseiissei.github.io/Caruspex/web/index.html?lang=zh) 在 Chrome 或 Edge 中读取和清除故障码（原型），[故障码数据库](https://senseiissei.github.io/Caruspex/zh/dtc/index.html) 解释了 3400 多个通用故障码，每个都有单独的页面。
-<!-- /docs -->
-
-<!-- contrib -->
-**参与贡献：** 欢迎提交代码、翻译和测试报告，见 [CONTRIBUTING.md](CONTRIBUTING.md)（英文）。
-<!-- /contrib -->
-
 [![Build](https://github.com/SenseiIssei/Caruspex/actions/workflows/build.yml/badge.svg)](https://github.com/SenseiIssei/Caruspex/actions/workflows/build.yml)
 ![Rust](https://img.shields.io/badge/Rust-2024-orange)
 ![Tauri 2](https://img.shields.io/badge/Tauri-2-24c8db)
@@ -24,6 +14,42 @@
 一根线缆或一个适配器，一个应用：读取和清除故障码，查看实时传感器数据，
 检查排放就绪状态，还能通过 K-Line 线缆在字节层面与大众/奥迪的控制单元通信。
 
+![带实时仪表的总览](docs/screenshot-overview.png)
+
+<!-- start -->
+## 三步开始
+
+**1. 用于诊断接口的适配器**
+
+| 您的车 | 适用的适配器 |
+|---|---|
+| 几乎所有汽车：汽油车 2001 年起，柴油车 2004 年起，美国 1996 年起 | USB、蓝牙或 Wi-Fi 的 [ELM327 适配器](https://senseiissei.github.io/Caruspex/zh/elm327-bluetooth.html)，或 [OBDLink](https://senseiissei.github.io/Caruspex/zh/obdlink-stn.html) |
+| 约 1990 至 2004 年的大众、奥迪、西雅特和斯柯达 | [KKL 线](https://senseiissei.github.io/Caruspex/zh/kkl.html)（VAG 409.1），最好带 FTDI 芯片：可访问所有控制单元 |
+| F 系列起的宝马和 Mini | ELM327 适配器，或 [ENET 线](https://senseiissei.github.io/Caruspex/zh/enet.html) |
+
+还没有适配器？内置的演示车无需适配器即可展示全部功能。其他线缆见[适配器和接口](https://senseiissei.github.io/Caruspex/zh/interfaces.html)。
+
+**2. 下载，免费且无需账号**
+
+[Windows](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-windows-x64-setup.exe) · [macOS (Apple Silicon)](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) · [Linux AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) · [Debian, Ubuntu](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) · [全部文件](https://github.com/SenseiIssei/Caruspex/releases/latest)
+
+安装包还没有签名，所以系统会询问一次。Windows："更多信息"，然后"仍要运行"。macOS：第一次尝试打开后，进入系统设置、隐私与安全性，点"仍要打开"。
+
+**3. 插上适配器，打开点火开关，点"查找适配器"**
+
+Caruspex 会列出找到的设备，点一下即可连接。它只读取；清除故障码或驱动部件之前一定会先问您。iPhone 和 Android 应用正在准备中。目前只在少数真实车辆上试过，所以一份[测试报告](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml)对大家都有帮助。
+<!-- /start -->
+
+<!-- docs -->
+**文档：** [安装、入门、每种适配器和接口、隐私、常见问题](https://senseiissei.github.io/Caruspex/zh/index.html)，提供全部 18 种语言。
+
+**无需安装：** [Caruspex Web](https://senseiissei.github.io/Caruspex/web/index.html?lang=zh) 在 Chrome 或 Edge 中读取和清除故障码（原型），[故障码数据库](https://senseiissei.github.io/Caruspex/zh/dtc/index.html) 解释了 3400 多个通用故障码，每个都有单独的页面。
+<!-- /docs -->
+
+<!-- contrib -->
+**参与贡献：** 欢迎提交代码、翻译和测试报告，见 [CONTRIBUTING.md](CONTRIBUTING.md)（英文）。
+<!-- /contrib -->
+
 名字来自 *haruspex*，即古罗马通过动物内脏解读预兆的占卜师。Caruspex 读的是汽车的内脏。
 
 应用支持 18 种语言，界面和每一条故障码文本都是如此：英语、德语、西班牙语、
@@ -31,34 +57,6 @@
 日语、韩语、印地语和印度尼西亚语。应用会跟随系统语言，也可以在设置中切换，
 或者用 `--language fr` 之类的参数在单次运行时指定。翻译如何制作和检查，请看
 [translations/TRANSLATING.md](translations/TRANSLATING.md)。
-
-![带实时仪表的总览](docs/screenshot-overview.png)
-
-## 亮点
-
-- **两套完整的诊断体系**：通过任意 ELM327 适配器进行标准 OBD-II/EOBD 诊断，以及通过原始 KKL K-Line 线缆进行大众/奥迪
-  厂家诊断（KWP1281 和 KWP2000）。
-- **协议全部从零实现**：KWP1281 要用每个字节的反码来应答每一个字节，
-  这是 ELM327 固件做不到的。Caruspex 自己驱动 K-Line，包括 5 波特的唤醒
-  地址：通过切换串口 break 信号来逐位发送，并采用基于截止时间的计时，这样操作系统
-  的调度抖动就不会在这十个位上累积。
-- **自动识别协议**：唤醒之后，ECU 的两个密钥字节会说明它使用
-  KWP1281 还是 KWP2000（ISO 14230），Caruspex 随之自动切换。
-- **模块化的 Rust 工作区**：每个领域一个 crate（适配器连接、协议、网络和 CAN、车辆、数据、
-  记录、分析、演示车辆、命令行工具），其上是 Tauri 应用。核心对界面一无所知，
-  所以应用和命令行工具运行的是完全相同的代码。
-- **无需真车即可测试**：模拟的 ECU（`crates/caruspex-protocols/tests/common/`）重现
-  逐字节握手，假网关替代 ENET 和 DoIP，假的 J2534 驱动覆盖 PassThru 路径，
-  还有一个 Python 的 ELM327 模拟器，可以对应用做端到端运行。
-- **一套翻译**：核心和界面共用 `translations/<code>/` 中的同一批翻译文件，
-  共 18 种语言。核心按英文文本查找文本，界面
-  用同样的文件生成自己的词库。
-- **认得每一辆车**：包含 365 个厂家代码的 VIN 解码器，以及 1980 年以来
-  超过 2,100 个车型世代的目录，能告诉你连接的是哪辆车、哪些功能可用。
-- **内置演示车辆**：进程内的 ELM327，带有 CAN 上的发动机和变速箱，
-  无需硬件就能试用所有功能。
-- **数据是生成的，不是手敲的**：约 9,700 个故障码，其中很多由 `tools/gen_dtc.py` 根据规则化的代码族
-  （每缸、每排、每个氧传感器）计算得出。
 
 ## 功能
 
@@ -228,7 +226,7 @@ Delphi DS150E、Autocom 或 VAS 5054A 等专有接口不受支持，它们不说
 |---|---|---|
 | 读取和清除发动机故障 | 是 | 是 |
 | 实时数据、冻结帧、就绪状态 | 是 | 是 |
-| ABS、安全气囊、组合仪表、舒适系统 | **否** | 是 |
+| ABS、安全气囊、组合仪表、舒适系统 | 通过 CAN，约 2008 年起 | 是 |
 | 厂家测量数据块 | **否** | 是 |
 | **节气门体适配** | **否** | 是 |
 
@@ -247,6 +245,32 @@ KKL 线缆把 K-Line 原样透传，所以 Caruspex 可以自己说这个协议�
 应用会明说这一点，而不是悄悄失败。
 
 2004 年前后至 2012 年前后的 VW、Audi、Seat 和 Skoda 通过 CAN 使用 VW TP 2.0。应用可经原始 CAN 接口（J2534、SLCAN、SocketCAN、PCAN、Kvaser）访问这些车辆的所有控制单元。命令行程序（`caruspex_cli tp20`）也可以使用 ELM327 或 STN 适配器，仅限读取。目前只用模拟控制单元测试过，尚未在实车上测试。
+
+## 亮点
+
+- **两套完整的诊断体系**：通过任意 ELM327 适配器进行标准 OBD-II/EOBD 诊断，以及通过原始 KKL K-Line 线缆进行大众/奥迪
+  厂家诊断（KWP1281 和 KWP2000）。
+- **协议全部从零实现**：KWP1281 要用每个字节的反码来应答每一个字节，
+  这是 ELM327 固件做不到的。Caruspex 自己驱动 K-Line，包括 5 波特的唤醒
+  地址：通过切换串口 break 信号来逐位发送，并采用基于截止时间的计时，这样操作系统
+  的调度抖动就不会在这十个位上累积。
+- **自动识别协议**：唤醒之后，ECU 的两个密钥字节会说明它使用
+  KWP1281 还是 KWP2000（ISO 14230），Caruspex 随之自动切换。
+- **模块化的 Rust 工作区**：每个领域一个 crate（适配器连接、协议、网络和 CAN、车辆、数据、
+  记录、分析、演示车辆、命令行工具），其上是 Tauri 应用。核心对界面一无所知，
+  所以应用和命令行工具运行的是完全相同的代码。
+- **无需真车即可测试**：模拟的 ECU（`crates/caruspex-protocols/tests/common/`）重现
+  逐字节握手，假网关替代 ENET 和 DoIP，假的 J2534 驱动覆盖 PassThru 路径，
+  还有一个 Python 的 ELM327 模拟器，可以对应用做端到端运行。
+- **一套翻译**：核心和界面共用 `translations/<code>/` 中的同一批翻译文件，
+  共 18 种语言。核心按英文文本查找文本，界面
+  用同样的文件生成自己的词库。
+- **认得每一辆车**：包含 365 个厂家代码的 VIN 解码器，以及 1980 年以来
+  超过 2,100 个车型世代的目录，能告诉你连接的是哪辆车、哪些功能可用。
+- **内置演示车辆**：进程内的 ELM327，带有 CAN 上的发动机和变速箱，
+  无需硬件就能试用所有功能。
+- **数据是生成的，不是手敲的**：约 9,700 个故障码，其中很多由 `tools/gen_dtc.py` 根据规则化的代码族
+  （每缸、每排、每个氧传感器）计算得出。
 
 ## 技术栈
 
@@ -305,8 +329,7 @@ Caruspex 是我利用业余时间开发的个人爱好项目。有些事情我�
 | Debian 和 Ubuntu，64 位 | `Caruspex-<version>-linux-amd64.deb` | 用 `sudo apt install ./Caruspex-<version>-linux-amd64.deb` 安装 |
 | 仅命令行工具 | `caruspex_cli-<version>-windows-x64.zip`、`caruspex_cli-<version>-linux-x86_64.tar.gz`、`caruspex_cli-<version>-macos.tar.gz` | 用于脚本和服务器，没有界面 |
 
-这些安装包还没有签名。Windows SmartScreen 在第一次启动时会询问（“更多信息”，“仍要运行”）；在 macOS 上
-第一次请右键点击应用并选择“打开”。
+安装包还没有签名，所以系统会询问一次。Windows："更多信息"，然后"仍要运行"。macOS：第一次尝试打开后，进入系统设置、隐私与安全性，点"仍要打开"。
 
 ## 构建
 

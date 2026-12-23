@@ -1056,6 +1056,8 @@ export interface BleDeviceRow {
   rssi: number;
   // The known adapter profile the device advertised ("FFF0", "18F0"), empty if none.
   profile: string;
+  // Has to be paired first: Android asks for the PIN when it connects.
+  unpaired?: boolean;
 }
 
 export interface J2534DeviceRow {

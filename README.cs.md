@@ -4,16 +4,6 @@
 [English](README.md) · [Deutsch](README.de.md) · [Español](README.es.md) · [Français](README.fr.md) · [Português](README.pt.md) · [Italiano](README.it.md) · [Nederlands](README.nl.md) · [Polski](README.pl.md) · **Čeština** · [Русский](README.ru.md) · [Українська](README.uk.md) · [Türkçe](README.tr.md) · [العربية](README.ar.md) · [中文](README.zh.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [हिन्दी](README.hi.md) · [Bahasa Indonesia](README.id.md)
 <!-- /languages -->
 
-<!-- docs -->
-**Dokumentace:** [instalace, první kroky, každý adaptér a rozhraní, soukromí, časté otázky](https://senseiissei.github.io/Caruspex/cs/index.html), ve všech 18 jazycích.
-
-**Bez instalace:** [Caruspex Web](https://senseiissei.github.io/Caruspex/web/index.html?lang=cs) čte a maže chybové kódy v Chrome nebo Edge (prototyp) a [databáze chybových kódů](https://senseiissei.github.io/Caruspex/cs/dtc/index.html) vysvětluje přes 3 400 obecných kódů, každý na vlastní stránce.
-<!-- /docs -->
-
-<!-- contrib -->
-**Přispívání:** kód, překlady a zprávy o testech jsou vítány, viz [CONTRIBUTING.md](CONTRIBUTING.md) (anglicky).
-<!-- /contrib -->
-
 [![Build](https://github.com/SenseiIssei/Caruspex/actions/workflows/build.yml/badge.svg)](https://github.com/SenseiIssei/Caruspex/actions/workflows/build.yml)
 ![Rust](https://img.shields.io/badge/Rust-2024-orange)
 ![Tauri 2](https://img.shields.io/badge/Tauri-2-24c8db)
@@ -24,6 +14,42 @@ Open-source diagnostika vozidel pro Windows, Linux a macOS, napsaná v Rustu s r
 Jeden kabel nebo adaptér, jedna aplikace: čtení a mazání chybových kódů, sledování živých dat ze senzorů,
 kontrola připravenosti na emisní test a komunikace s řídicími jednotkami VW/Audi na úrovni jednotlivých bajtů přes kabel K-Line.
 
+![Přehled s živými ukazateli](docs/screenshot-overview.png)
+
+<!-- start -->
+## Začněte ve třech krocích
+
+**1. Adaptér do diagnostické zásuvky**
+
+| Vaše auto | Co se hodí |
+|---|---|
+| Téměř každé auto: benzin od 2001, diesel od 2004, v USA od 1996 | [Adaptér ELM327](https://senseiissei.github.io/Caruspex/cs/elm327-bluetooth.html) přes USB, Bluetooth nebo Wi-Fi, případně [OBDLink](https://senseiissei.github.io/Caruspex/cs/obdlink-stn.html) |
+| VW, Audi, Seat a Škoda přibližně od 1990 do 2004 | [Kabel KKL](https://senseiissei.github.io/Caruspex/cs/kkl.html) (VAG 409.1), nejlépe s čipem FTDI: dosáhne na všechny řídicí jednotky |
+| BMW a Mini od řady F | Adaptér ELM327 nebo [kabel ENET](https://senseiissei.github.io/Caruspex/cs/enet.html) |
+
+Ještě nemáte adaptér? Vestavěné demo auto ukáže vše i bez něj. Všechny ostatní kabely jsou v části [adaptéry a rozhraní](https://senseiissei.github.io/Caruspex/cs/interfaces.html).
+
+**2. Stažení, zdarma a bez účtu**
+
+[Windows](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-windows-x64-setup.exe) · [macOS (Apple Silicon)](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) · [Linux AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) · [Debian, Ubuntu](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) · [všechny soubory](https://github.com/SenseiIssei/Caruspex/releases/latest)
+
+Balíčky zatím nejsou podepsané, proto se systém jednou zeptá. Windows: "Další informace", pak "Přesto spustit". macOS: po prvním pokusu Nastavení systému, Soukromí a zabezpečení, "Přesto otevřít".
+
+**3. Zapojit, zapnout zapalování, "Hledat adaptéry"**
+
+Caruspex ukáže, co našel, jedno kliknutí připojí. Jen čte; závady maže nebo pohne dílem až poté, co se vás zeptá. Aplikace pro iPhone a Android se připravuje. Zatím je vyzkoušený jen na několika skutečných autech, proto [zpráva o testu](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) pomůže všem.
+<!-- /start -->
+
+<!-- docs -->
+**Dokumentace:** [instalace, první kroky, každý adaptér a rozhraní, soukromí, časté otázky](https://senseiissei.github.io/Caruspex/cs/index.html), ve všech 18 jazycích.
+
+**Bez instalace:** [Caruspex Web](https://senseiissei.github.io/Caruspex/web/index.html?lang=cs) čte a maže chybové kódy v Chrome nebo Edge (prototyp) a [databáze chybových kódů](https://senseiissei.github.io/Caruspex/cs/dtc/index.html) vysvětluje přes 3 400 obecných kódů, každý na vlastní stránce.
+<!-- /docs -->
+
+<!-- contrib -->
+**Přispívání:** kód, překlady a zprávy o testech jsou vítány, viz [CONTRIBUTING.md](CONTRIBUTING.md) (anglicky).
+<!-- /contrib -->
+
 Jméno pochází od *haruspika*, římského věštce, který četl znamení z vnitřností. Caruspex čte ta z auta.
 
 Aplikace mluví 18 jazyky, rozhraní i každý text chybového kódu: anglicky, německy, španělsky,
@@ -31,34 +57,6 @@ francouzsky, portugalsky, italsky, nizozemsky, polsky, česky, rusky, ukrajinsky
 japonsky, korejsky, hindsky a indonésky. Řídí se jazykem systému, v nastavení ho lze přepnout nebo
 vynutit pro jedno spuštění přes `--language fr` a podobně. Jak se překlady vytvářejí a kontrolují, popisuje
 [translations/TRANSLATING.md](translations/TRANSLATING.md).
-
-![Přehled s živými ukazateli](docs/screenshot-overview.png)
-
-## Hlavní přednosti
-
-- **Dva kompletní diagnostické zásobníky**: standardní OBD-II/EOBD přes jakýkoli adaptér ELM327 a diagnostika
-  výrobce VW/Audi (KWP1281 a KWP2000) přes surový kabel KKL K-Line.
-- **Protokoly napsané od nuly**: KWP1281 potvrzuje každý jednotlivý bajt jeho doplňkem do jedné,
-  což firmware ELM327 neumí. Caruspex ovládá K-Line sám, včetně probouzecí adresy o 5 baudech,
-  odesílané bit po bitu přepínáním signálu break sériového portu s časováním podle termínů, takže
-  kolísání plánovače operačního systému se v průběhu deseti bitů nesčítá.
-- **Automatické rozpoznání protokolu**: po probuzení dva klíčové bajty jednotky prozradí, zda mluví
-  KWP1281, nebo KWP2000 (ISO 14230); Caruspex se podle toho přepne.
-- **Modulární workspace v Rustu**: jeden crate na oblast (spojení s adaptéry, protokoly, síť a CAN, vozidla, data,
-  záznamy, analýza, demo auto, nástroj příkazového řádku) a nad tím aplikace Tauri. Jádro o rozhraní nic neví,
-  takže aplikace i nástroj příkazového řádku běží na úplně stejném kódu.
-- **Testováno bez auta**: simulované řídicí jednotky (`crates/caruspex-protocols/tests/common/`) napodobují
-  navazování spojení bajt po bajtu, falešné brány zastupují ENET a DoIP, falešný ovladač J2534 pokrývá cestu PassThru
-  a simulátor ELM327 v Pythonu umožňuje spuštění aplikace od začátku do konce.
-- **Jedna sada překladů**: jádro a rozhraní sdílejí stejné soubory překladů v
-  `translations/<code>/`, v 18 jazycích. Jádro hledá své texty podle anglického textu, rozhraní z týchž souborů
-  sestavuje své katalogy.
-- **Pozná každé auto**: dekodér VIN s 365 kódy výrobců a katalog více než 2 100
-  generací modelů od roku 1980 ukazují, které auto je připojeno a co s ním funguje.
-- **Vestavěné demo auto**: ELM327 ve stejném procesu s motorem a převodovkou na CAN, takže vše
-  lze vyzkoušet bez hardwaru.
-- **Generovaná data, ne psaná ručně**: asi 9 700 chybových kódů, mnoho z nich vypočtených z pravidelných rodin kódů
-  (na válec, na řadu válců, na lambda sondu) skriptem `tools/gen_dtc.py`.
 
 ## Funkce
 
@@ -228,7 +226,7 @@ Proprietární rozhraní jako Delphi DS150E, Autocom nebo VAS 5054A nejsou podpo
 |---|---|---|
 | Čtení a mazání závad motoru | ano | ano |
 | Živé hodnoty, zmrazený rámec, připravenost | ano | ano |
-| ABS, airbag, přístrojový panel, komfort | **ne** | ano |
+| ABS, airbag, přístrojový panel, komfort | přes CAN, přibližně od 2008 | ano |
 | Měřicí bloky výrobce | **ne** | ano |
 | **Adaptace škrticí klapky** | **ne** | ano |
 
@@ -247,6 +245,32 @@ Adaptační kanály a testy akčních členů jsou zatím implementovány na ces
 to aplikace oznámí, místo aby mlčky selhala.
 
 VW, Audi, Seat a Škoda zhruba z let 2004 až 2012 používají VW TP 2.0 přes CAN. Aplikace se tam dostane ke všem řídicím jednotkám přes přímé rozhraní CAN (J2534, SLCAN, SocketCAN, PCAN, Kvaser). Program pro příkazový řádek (`caruspex_cli tp20`) to umí i s adaptérem ELM327 nebo STN, jen pro čtení. Zatím je to ověřeno na simulovaných řídicích jednotkách, ne na autě.
+
+## Hlavní přednosti
+
+- **Dva kompletní diagnostické zásobníky**: standardní OBD-II/EOBD přes jakýkoli adaptér ELM327 a diagnostika
+  výrobce VW/Audi (KWP1281 a KWP2000) přes surový kabel KKL K-Line.
+- **Protokoly napsané od nuly**: KWP1281 potvrzuje každý jednotlivý bajt jeho doplňkem do jedné,
+  což firmware ELM327 neumí. Caruspex ovládá K-Line sám, včetně probouzecí adresy o 5 baudech,
+  odesílané bit po bitu přepínáním signálu break sériového portu s časováním podle termínů, takže
+  kolísání plánovače operačního systému se v průběhu deseti bitů nesčítá.
+- **Automatické rozpoznání protokolu**: po probuzení dva klíčové bajty jednotky prozradí, zda mluví
+  KWP1281, nebo KWP2000 (ISO 14230); Caruspex se podle toho přepne.
+- **Modulární workspace v Rustu**: jeden crate na oblast (spojení s adaptéry, protokoly, síť a CAN, vozidla, data,
+  záznamy, analýza, demo auto, nástroj příkazového řádku) a nad tím aplikace Tauri. Jádro o rozhraní nic neví,
+  takže aplikace i nástroj příkazového řádku běží na úplně stejném kódu.
+- **Testováno bez auta**: simulované řídicí jednotky (`crates/caruspex-protocols/tests/common/`) napodobují
+  navazování spojení bajt po bajtu, falešné brány zastupují ENET a DoIP, falešný ovladač J2534 pokrývá cestu PassThru
+  a simulátor ELM327 v Pythonu umožňuje spuštění aplikace od začátku do konce.
+- **Jedna sada překladů**: jádro a rozhraní sdílejí stejné soubory překladů v
+  `translations/<code>/`, v 18 jazycích. Jádro hledá své texty podle anglického textu, rozhraní z týchž souborů
+  sestavuje své katalogy.
+- **Pozná každé auto**: dekodér VIN s 365 kódy výrobců a katalog více než 2 100
+  generací modelů od roku 1980 ukazují, které auto je připojeno a co s ním funguje.
+- **Vestavěné demo auto**: ELM327 ve stejném procesu s motorem a převodovkou na CAN, takže vše
+  lze vyzkoušet bez hardwaru.
+- **Generovaná data, ne psaná ručně**: asi 9 700 chybových kódů, mnoho z nich vypočtených z pravidelných rodin kódů
+  (na válec, na řadu válců, na lambda sondu) skriptem `tools/gen_dtc.py`.
 
 ## Technologie
 
@@ -305,8 +329,7 @@ Hotové balíčky jsou na [stránce vydání](https://github.com/SenseiIssei/Car
 | Debian a Ubuntu, 64bitový | `Caruspex-<version>-linux-amd64.deb` | Instalace přes `sudo apt install ./Caruspex-<version>-linux-amd64.deb` |
 | Jen nástroj příkazového řádku | `caruspex_cli-<version>-windows-x64.zip`, `caruspex_cli-<version>-linux-x86_64.tar.gz`, `caruspex_cli-<version>-macos.tar.gz` | Pro skripty a servery, bez rozhraní |
 
-Balíčky zatím nejsou podepsané. Windows SmartScreen se při prvním spuštění zeptá ("Další informace", "Přesto spustit"); v macOS
-otevřete aplikaci poprvé pravým kliknutím a "Otevřít".
+Balíčky zatím nejsou podepsané, proto se systém jednou zeptá. Windows: "Další informace", pak "Přesto spustit". macOS: po prvním pokusu Nastavení systému, Soukromí a zabezpečení, "Přesto otevřít".
 
 ## Sestavení
 

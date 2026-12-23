@@ -198,18 +198,11 @@ export function App({ startPage }: { startPage: string | null }) {
       // Runs from the command line (a page, the demo car) are not asked, and
       // on iOS the App Store brings the updates.
       const automated = startPage !== null || new URLSearchParams(location.search).has("demo");
-      if (!settings.updateChoiceMade && !automated && !isIos && !cancelled) {
-        // On a first start the assistant comes first; the question follows
-        // once it is closed, so two dialogs never sit on top of each other.
-        await new Promise<void>((resolve) => {
-          if (!setupStore.get().open) return resolve();
-          const stop = setupStore.subscribe(() => {
-            if (!setupStore.get().open) {
-              stop();
-              resolve();
-            }
-          });
-        });
+      // Not on the first start either: there the assistant leads to the
+      // adapter, and the question would lie over the search for it. Until it
+      // is answered at the next start, nothing is looked up.
+      const firstStart = setupStore.get().open;
+      if (!settings.updateChoiceMade && !automated && !isIos && !cancelled && !firstStart) {
         const yes = await confirm({
           title: tu("Nach Updates suchen?"),
           text: tu(

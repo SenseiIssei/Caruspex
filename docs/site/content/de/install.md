@@ -15,7 +15,7 @@ USB-Adapter brauchen einen Treiber für ihren USB-Chip. Windows 10 und 11 finden
 
 ## macOS 13 und neuer (Apple Silicon)
 
-`Caruspex-<version>-macos.dmg` herunterladen, öffnen und Caruspex in den Ordner Programme ziehen. Weil die App noch nicht notarisiert ist, beim ersten Mal mit Rechtsklick und "Öffnen" starten.
+`Caruspex-<version>-macos.dmg` herunterladen, öffnen und Caruspex in den Ordner Programme ziehen. Die App ist noch nicht notarisiert, deshalb verweigert macOS den ersten Start. Dann in den Systemeinstellungen unter Datenschutz & Sicherheit ganz unten auf "Dennoch öffnen" klicken. Das ist nur einmal nötig.
 
 ## Linux (x86_64)
 

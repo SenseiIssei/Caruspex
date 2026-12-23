@@ -2,6 +2,7 @@
 
 .window {
   height: 100%;
+  padding: 0 var(--safe-right) 0 var(--safe-left);
   display: flex;
   flex-direction: column;
   background:
@@ -9,10 +10,14 @@
     var(--bg);
 }
 
+/* The bottom bar keeps out of the home bar itself. */
+.window:not(:has(> .bottom-bar)) { padding-bottom: var(--safe-bottom); }
+
 /* --- Title bar ------------------------------------------------------------------- */
 
 .titlebar {
-  height: 46px;
+  height: var(--titlebar);
+  padding-top: var(--safe-top);
   flex: none;
   display: flex;
   align-items: center;
@@ -255,8 +260,8 @@
 
 .toaster {
   position: fixed;
-  inset-inline-end: 20px;
-  bottom: 20px;
+  inset-inline-end: calc(20px + max(var(--safe-left), var(--safe-right)));
+  bottom: calc(20px + var(--safe-bottom));
   z-index: 50;
   display: flex;
   flex-direction: column;
@@ -289,13 +294,14 @@
 
 .modal-backdrop {
   position: fixed;
-  inset: 46px 0 0 0;
+  inset: var(--titlebar) 0 0 0;
   z-index: 40;
   background: color-mix(in srgb, var(--bg) 70%, transparent);
   backdrop-filter: blur(6px);
   display: grid;
   place-items: center;
-  padding: 24px;
+  --gap: 24px;
+  padding: var(--gap) calc(var(--gap) + var(--safe-right)) calc(var(--gap) + var(--safe-bottom)) calc(var(--gap) + var(--safe-left));
   animation: fade-up 200ms var(--ease) both;
 }
 .modal {
@@ -344,7 +350,7 @@
 :root.mobile .window-buttons { display: none; }
 :root.mobile .titlebar { padding-inline-end: 6px; }
 
-.bottom-bar { flex: none; display: flex; height: var(--bottom-bar); background: var(--sidebar); border-top: 1px solid var(--border); }
+.bottom-bar { flex: none; display: flex; height: var(--bottom-bar); padding-bottom: var(--safe-bottom); background: var(--sidebar); border-top: 1px solid var(--border); }
 .bottom-entry {
   position: relative;
   flex: 1 1 0;
@@ -383,11 +389,11 @@
 .bottom-badge.dot { min-width: 8px; width: 8px; height: 8px; padding: 0; background: var(--tone); }
 
 @media (max-width: 640px) {
-  :root { --bottom-bar: 58px; }
+  :root { --bottom-bar: calc(58px + var(--safe-bottom)); }
   /* The sidebar becomes a menu that slides in over the page. */
   .sidebar {
     position: fixed;
-    top: 46px;
+    top: var(--titlebar);
     bottom: var(--bottom-bar);
     inset-inline-start: 0;
     z-index: 30;
@@ -409,7 +415,7 @@
   .sidebar .nav-badge { position: static; min-width: 20px; height: 20px; font-size: 11px; padding: 0 6px; }
   .menu-backdrop {
     position: fixed;
-    inset: 46px 0 var(--bottom-bar) 0;
+    inset: var(--titlebar) 0 var(--bottom-bar) 0;
     z-index: 29;
     background: color-mix(in srgb, var(--bg) 60%, transparent);
     animation: fade-up 160ms var(--ease) both;
@@ -428,7 +434,7 @@
   .page-header-text { flex-basis: 100%; }
   .page-header-actions { width: 100%; }
 
-  .modal-backdrop { padding: 8px; }
+  .modal-backdrop { --gap: 8px; }
   .modal-head, .modal-foot { padding: 12px 14px; }
   .modal-body { padding: 14px; }
 
