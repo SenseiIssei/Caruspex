@@ -9,6 +9,8 @@ comercial.
 
 - **Nome**: Caruspex, a aplicação `caruspex` e a ferramenta de linha de comandos `caruspex_cli`, para Windows, Linux
   e macOS. A versão está no nome de cada download e na lista de alterações de cada versão.
+- **No telemóvel**: a aplicação para Android é um ficheiro (APK) na página das versões. A aplicação para iPhone e iPad
+  está em teste através do TestFlight.
 - **Publicado por**: o projeto Caruspex no [GitHub](https://github.com/SenseiIssei/Caruspex), como software livre sob
   a licença MIT. Perguntas e erros vão para as [issues](https://github.com/SenseiIssei/Caruspex/issues).
 - **Finalidade**: ler e explicar os dados de diagnóstico de carros, motos e camiões com o seu próprio adaptador, no
@@ -65,6 +67,8 @@ mostra a soma para comparar com a linha de `SHA256SUMS`.
    Aplicações; no Linux apague o AppImage ou use `sudo apt remove caruspex`.
 2. Apague os seus dados: o botão **Abrir local de armazenamento** nas definições mostra as pastas com as definições,
    a garagem e os relatórios de falhas. Apague-as. Gravações e relatórios que guardou estão onde os guardou.
+3. No telemóvel, elimine a aplicação. Os dados dela são apagados também. Uma cópia de segurança do telemóvel ainda
+   pode conter uma cópia.
 
 ## Para programadores e empresas {#integrators}
 
