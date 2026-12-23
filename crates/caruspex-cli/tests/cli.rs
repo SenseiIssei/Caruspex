@@ -648,20 +648,20 @@ fn report_of_the_demo_car_is_a_pdf_with_its_faults() {
     assert_eq!(r.code, 0, "{}{}", r.out, r.err);
     assert!(r.err.is_empty(), "{}", r.err);
     assert!(r.out.contains("Report     : "), "{}", r.out);
-    assert!(r.out.trim_end().ends_with("(3 pages)"), "{}", r.out);
+    assert!(r.out.trim_end().ends_with("(4 pages)"), "{}", r.out);
 
     let bytes = file.bytes();
     assert!(bytes.starts_with(b"%PDF-"));
     assert!(bytes.ends_with(b"%%EOF\n"));
     let pdf = String::from_utf8_lossy(&bytes);
-    assert_eq!(page_count(&pdf), 3);
-    assert_eq!(pdf.matches("/Type /Page /Parent").count(), 3);
+    assert_eq!(page_count(&pdf), 4);
+    assert_eq!(pdf.matches("/Type /Page /Parent").count(), 4);
     for code in ["P0171", "P0420", "P0300"] {
         assert!(pdf.contains(&format!("({code}) Tj")), "{code}");
     }
     assert!(pdf.contains("(YCXDE15C7MC048217) Tj"));
     assert!(pdf.contains("(Diagnostic report) Tj"));
-    assert!(pdf.contains("(Page 3 of 3) Tj"));
+    assert!(pdf.contains("(Page 4 of 4) Tj"));
     assert!(pdf.contains("(Freeze frame data) Tj"));
     assert!(pdf.contains("(Since the car was new) Tj"));
 
@@ -669,7 +669,7 @@ fn report_of_the_demo_car_is_a_pdf_with_its_faults() {
     if let Some(text) = pdftotext(&file.0) {
         assert!(text.contains("P0420"), "{text}");
         assert!(text.contains("Catalyst system efficiency below threshold"));
-        assert!(text.contains("Page 1 of 3"));
+        assert!(text.contains("Page 1 of 4"));
     }
 }
 
@@ -717,7 +717,7 @@ fn report_falls_back_to_english_for_other_scripts() {
     );
     let v: serde_json::Value = serde_json::from_str(&r.out).unwrap();
     assert_eq!(v["language"], "en");
-    assert_eq!(v["pages"], 3);
+    assert_eq!(v["pages"], 4);
     assert_eq!(v["faults"], 3);
     assert!(String::from_utf8_lossy(&file.bytes()).contains("(Diagnostic report) Tj"));
 }
