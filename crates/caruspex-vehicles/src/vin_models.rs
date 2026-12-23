@@ -230,7 +230,7 @@ pub(crate) fn find(vin: &VinInfo) -> Found {
     else {
         return Found::default();
     };
-    let years_off = if hit.year > 0 { off(&hit) } else { 0 };
+    let nearest = if hit.year > 0 { off(&hit) } else { 0 };
     // Of several models those built in that year. The time in the catalog may
     // be a little off, so another model that ended just before stays as well.
     let built: Vec<_> = hit
@@ -249,7 +249,7 @@ pub(crate) fn find(vin: &VinInfo) -> Found {
         models: hit.models,
         single: hit.single,
         year: if near == 1 { hit.year } else { 0 },
-        years_off,
+        years_off: nearest,
     }
 }
 
