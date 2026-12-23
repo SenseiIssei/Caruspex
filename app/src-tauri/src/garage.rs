@@ -330,6 +330,25 @@ pub fn damaged_copy(path: &Path) -> PathBuf {
     PathBuf::from(name)
 }
 
+/// A damaged copy the user has been told about.
+pub fn seen_copy(damaged: &Path) -> PathBuf {
+    let mut name = damaged.as_os_str().to_owned();
+    name.push(".seen");
+    PathBuf::from(name)
+}
+
+/// The damaged copy the garage page has to tell about.
+pub fn damaged_notice(path: &Path) -> Option<PathBuf> {
+    Some(damaged_copy(path)).filter(|copy| copy.is_file())
+}
+
+/// The user has read the notice: the copy stays, under a name that is not
+/// asked for again.
+pub fn damaged_seen(path: &Path) -> Result<(), String> {
+    let copy = damaged_copy(path);
+    std::fs::rename(&copy, seen_copy(&copy)).map_err(|e| e.to_string())
+}
+
 pub fn save(path: &Path, cars: &[GarageCar]) -> Result<(), String> {
     if let Some(dir) = path.parent() {
         std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
@@ -474,12 +493,18 @@ mod tests {
         std::fs::write(&path, QT_FILE).unwrap();
         assert!(!load(&path).unwrap().is_empty());
         assert!(!copy.exists());
+        assert_eq!(damaged_notice(&path), None);
 
         // Cut off JSON and bytes that are no text: kept as they were.
         let cut = &QT_FILE[..QT_FILE.len() / 2];
         std::fs::write(&path, cut).unwrap();
         assert!(load(&path).unwrap().is_empty());
         assert_eq!(std::fs::read_to_string(&copy).unwrap(), cut);
+        // The page tells about it once, the copy stays.
+        assert_eq!(damaged_notice(&path), Some(copy.clone()));
+        damaged_seen(&path).unwrap();
+        assert_eq!(damaged_notice(&path), None);
+        assert_eq!(std::fs::read_to_string(seen_copy(&copy)).unwrap(), cut);
         std::fs::write(&path, [0xff, 0xfe, b'{']).unwrap();
         assert!(load(&path).unwrap().is_empty());
         assert_eq!(std::fs::read(&copy).unwrap(), [0xff, 0xfe, b'{']);

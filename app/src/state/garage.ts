@@ -46,9 +46,20 @@ function uuid(): string {
 }
 
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
+let closed = false;
+
+// All data is being deleted: nothing of this session is written any more,
+// until the interface has loaded itself anew.
+export function closeGarage(): void {
+  closed = true;
+  if (saveTimer) clearTimeout(saveTimer);
+  if (retryTimer) clearTimeout(retryTimer);
+  saveTimer = retryTimer = null;
+}
 
 function commit(cars: GarageCar[]): void {
   garageStore.set({ cars });
+  if (closed) return;
   // Bundles quick successive changes into one write.
   if (saveTimer) clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {

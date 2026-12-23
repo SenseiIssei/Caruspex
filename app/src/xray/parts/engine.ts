@@ -9,7 +9,7 @@
 // cylinders and the banks off the parts of the layout, so the block, the
 // head, the coils and the manifold agree about where a cylinder is.
 import * as THREE from "three";
-import type { CarLayout, Part, Tube, Vec3 } from "../layout";
+import { crossways, cylindersAlong, type CarLayout, type Part, type Tube, type Vec3 } from "../layout";
 import { belt, circle, F, gear, type Axis, type Finish, type Kit, type P2 } from "./kit";
 
 // Builds a part round the origin (its centre), within its size. False for a
@@ -68,6 +68,8 @@ interface Engine {
   free: number;
   intake: number;
   heavy: boolean;
+  // Cooled by a fan: finned cylinders, no water.
+  air: boolean;
   banks: Bank[];
   // Height of the crankshaft, and where along it the belt runs.
   crank: number;
@@ -80,10 +82,7 @@ function engineOf(layout: CarLayout): Engine | null {
   const part = layout.parts.find((p) => p.id === "engine");
   if (!part) return null;
   const heavy = layout.heavy !== null;
-  // The alternator turns about the same direction as the crankshaft; the
-  // block alone does not tell, a flat six is wider than long.
-  const turning = layout.parts.find((p) => p.id === "alternator")?.axis;
-  const axis = turning === "x" || turning === "z" ? turning : part.size[2] > part.size[0] ? "z" : "x";
+  const axis = crossways(part) ? "z" : "x";
   const along = axis === "x" ? 0 : 2;
   const cross = axis === "x" ? 2 : 0;
   const find = (id: string) => layout.parts.find((p) => p.id === id);
@@ -101,6 +100,7 @@ function engineOf(layout: CarLayout): Engine | null {
     free,
     intake: Math.sign(off("intake-manifold", cross)) || 1,
     heavy,
+    air: part.engine?.air ?? false,
     banks: [],
     crank: -part.size[1] * 0.25,
     belt: part.size[along]! / 2 - 0.012,
@@ -130,6 +130,10 @@ function engineOf(layout: CarLayout): Engine | null {
     });
   }
   if (e.banks.length === 0) e.banks.push({ lean: 0, deck: e.H / 2 - e.crank, half: e.B * 0.4, xs: [] });
+  // Without coils on the heads the kind of engine tells the cylinders.
+  if (part.engine && coils.length === 0) heads.forEach((h, i) => {
+    e.banks[i]!.xs = cylindersAlong(layout, h).map((x) => (x - part.center[along]!) * free).sort((p, q) => p - q);
+  });
   for (const b of e.banks) if (b.xs.length === 0) b.xs = [-1.5, -0.5, 0.5, 1.5].map((q) => q * e.A * 0.2);
   return e;
 }
@@ -466,6 +470,7 @@ function isFlat(e: Engine): boolean {
 }
 
 function block(k: Kit, e: Engine, layout: CarLayout): void {
+  if (e.air) return airBlock(k, e, layout);
   const { A, B, s } = e;
   const yc = e.crank;
   const metal: Finish = e.heavy ? F.Iron : F.Cast;
@@ -941,7 +946,122 @@ function mounts(k: Kit, e: Engine, metal: Finish, hb: number, D: number): void {
   }
 }
 
+// A flat engine cooled by air: a narrow case, a finned barrel per cylinder
+// under sheet metal, the fan round the alternator that turns it.
+function airBlock(k: Kit, e: Engine, layout: CarLayout): void {
+  const { A, H, s } = e;
+  const yc = e.crank;
+  const rear = -A / 2 + 0.013 * s;
+  const front = e.belt - 0.024 * s;
+  const D = e.banks[0]!.deck;
+  const half = e.banks[0]!.half;
+  const hb = D * 0.5;
+  const low = Math.max(-H / 2 + 0.012 * s, yc - 0.085 * s);
+  // The case with its seam, webs over the bearings, the ribbed sump.
+  const line = fillet([[-hb * 0.8, low], [hb * 0.8, low], [hb, yc - 0.03 * s], [hb, yc + 0.055 * s], [hb * 0.62, yc + 0.1 * s], [-hb * 0.62, yc + 0.1 * s], [-hb, yc + 0.055 * s], [-hb, yc - 0.03 * s]], 0.022 * s);
+  k.finish(F.Cast);
+  cast(k, "x", rear, front, line, 0.005 * s);
+  cast(k, "x", rear, front, rect(0.022 * s, 0.018 * s, 0.003 * s, 0, yc + 0.103 * s, 2), 0.002);
+  const bolted: Vec3[] = [];
+  for (let x = rear + 0.03 * s; x < front - 0.01; x += 0.052 * s) bolted.push([x, yc + 0.112 * s, 0]);
+  bolts(k, bolted, [0, 1, 0], 0.0048 * s);
+  k.finish(F.Cast);
+  for (let i = -3; i <= 3; i++) k.with([(rear + front) / 2, low - 0.004 * s, i * hb * 0.19], () => k.box((front - rear) * 0.86, 0.014 * s, 0.005 * s, 0.001));
+  for (const b of e.banks) {
+    const pitch = b.xs.length > 1 ? (b.xs[b.xs.length - 1]! - b.xs[0]!) / (b.xs.length - 1) : 0.1;
+    const r = Math.min(pitch * 0.485, half * 0.62);
+    k.with([0, yc, 0], () => {
+      for (const x of b.xs) k.with([x, 0, 0], () => {
+        // One profile for the barrel and its fins.
+        const [y0, y1] = [hb * 0.94, D];
+        const n = Math.max(6, Math.round((y1 - y0) / (0.0105 * s)));
+        const fins: P2[] = [[y0 - 0.01, 0], [y0 - 0.01, r * 0.86]];
+        for (let i = 0; i < n; i++) {
+          const y = y0 + ((y1 - y0) * (i + 0.25)) / n;
+          fins.push([y, r * 0.8], [y + 0.0006, r], [y + 0.0032 * s, r], [y + 0.0038 * s, r * 0.8]);
+        }
+        k.finish(F.Iron).turn([...fins, [y1, r * 0.8], [y1, 0]], "y");
+      });
+      // The tubes of the pushrods or the oil on the lower side.
+      const under = b.lean > 0 ? 1 : -1;
+      for (const x of b.xs) for (const q of [-0.2, 0.2]) k.finish(F.Steel).with([x + q * pitch, (hb + D) / 2, under * (r + 0.012 * s)], () => k.cyl(0.0085 * s, D - hb + 0.01, "y"));
+      // Sheet metal over the barrels, its edge turned down.
+      const [xa, xb] = [b.xs[0]! - pitch * 0.56, b.xs[b.xs.length - 1]! + pitch * 0.56];
+      k.finish(F.Black).with([(xa + xb) / 2, (hb + D) / 2 + 0.004, -under * (r + 0.006 * s)], () => k.box(xb - xa, D - hb + 0.01, 0.0026, 0.001));
+      for (const x of [xa, xb]) k.with([x, (hb + D) / 2 + 0.004, -under * (r - 0.012 * s)], () => k.box(0.0026, D - hb + 0.01, 0.038 * s, 0.001));
+    }, [b.lean, 0, 0]);
+  }
+  coolantNecks(k, e, layout, hb, hb);
+  bellFlange(k, e, F.Cast);
+
+  // The fan round the alternator, a duct down to each bank.
+  const alt = layout.parts.find((p) => p.id === "alternator");
+  const at: Vec3 = alt ? local(e, alt.center) : [A / 2 + 0.05, 0.16, 0];
+  const Ra = alt ? alt.size[1] / 2 : 0.065;
+  const R = Ra * 1.72;
+  const from = e.belt + 0.014 * s;
+  const x = from + 0.032 * s;
+  k.with([x, at[1], at[2]], () => {
+    k.finish(F.Black).turn([[-0.032 * s, R * 0.99], [-0.032 * s, R * 1.03], [0.026 * s, R * 1.03], [0.034 * s, R * 1.09], [0.036 * s, R * 1.08], [0.03 * s, R], [-0.032 * s, R * 0.99]], "x", k.seg(R));
+    k.finish(F.Alu).ring(Ra * 1.12, Ra * 1.02, 0.03 * s, "x");
+    k.round(11, "x", () => k.with([0, (R + Ra) * 0.515, 0], () => k.finish(F.Alu).box(0.034 * s, R - Ra * 1.06, 0.0034 * s, 0.001), [0, 0.7, 0]));
+    // Guide vanes hold the ring.
+    k.round(5, "x", () => k.with([-0.026 * s, (R + Ra) * 0.515, 0], () => k.finish(F.Black).box(0.008 * s, R - Ra * 1.02, 0.012 * s, 0.001)), 0.3);
+  });
+  for (const b of e.banks) {
+    const z = Math.sign(b.lean) || 1;
+    const end = b.xs[b.xs.length - 1]!;
+    const top = yc + half * 0.62 + 0.03 * s;
+    k.finish(F.Black).tube([[x, at[1] - R * 0.35, at[2] + z * R * 0.93], [x, at[1] - R * 0.7, at[2] + z * R * 1.35], [x - 0.01, top + 0.008, z * (hb + D) * 0.5], [end + 0.02, top - 0.006, z * (hb + D) * 0.5]], 0.03 * s, 0.05);
+  }
+  // Two pulleys and a V-belt.
+  const width = 0.014 * s;
+  const rc = Math.min(0.066 * s, yc + H / 2 - 0.004);
+  const ra = Ra * 0.62;
+  const ring = (g: number) => belt([[0, yc, rc + g], [at[2], at[1], ra + g]], 32);
+  k.finish(F.Rubber).with([e.belt, 0, 0], () => k.plate(ring(0.003), width * 0.8, "x", 0.0008, [ring(-0.006)]));
+  for (const [y, z, r] of [[yc, 0, rc], [at[1], at[2], ra]] as const) k.with([e.belt, y, z], () => {
+    const h = width / 2;
+    k.finish(F.Steel).turn([[-h * 1.4, 0], [-h * 1.4, r + 0.004], [-h, r + 0.004], [-h * 0.3, r - 0.008], [h * 0.3, r - 0.008], [h, r + 0.004], [h * 1.4, r + 0.004], [h * 1.4, r * 0.8], [h * 0.4, r * 0.7], [h * 0.4, r * 0.3], [h * 1.2, r * 0.26], [h * 1.2, 0]], "x");
+    k.with([h * 1.2, 0, 0], () => k.bolt(0.01 * s, "x"));
+  });
+}
+
 // --- The cylinder head --------------------------------------------------------------
+
+// The head of an air-cooled bank: fins between the ports, a pressed valve
+// cover held by a wire, the plugs with their leads. Ports as in headBody.
+function airHead(k: Kit, A: number, h: number, w: number, xs: number[], s: number): void {
+  const y0 = -h / 2;
+  const at = (f: number) => y0 + h * f;
+  k.finish(F.Alu).with([0, at(0.32), 0], () => k.box(A - 0.03 * s, h * 0.62, w * 0.76, 0.006 * s));
+  const n = 7;
+  for (let i = 0; i < n; i++) k.with([0, at(0.03 + (0.56 * i) / (n - 1)), 0], () => k.box(A - 0.006, 0.0036 * s, w * 0.93, 0.0012));
+  const pitch = xs.length > 1 ? (xs[xs.length - 1]! - xs[0]!) / (xs.length - 1) : A * 0.7;
+  const pw = Math.min(pitch * 0.4, 0.046 * s);
+  for (const x of xs) for (const z of [1, -1]) {
+    const port = rect(pw * 0.82, 0.029 * s, 0.012 * s, x, at(0.38), 4);
+    k.finish(F.Cast).with([0, 0, z * w * 0.44], () => k.plate(rect(pw * 1.5, 0.05 * s, 0.01 * s, x, at(0.38), 3), w * 0.12, "z", 0.002, [port]));
+    k.finish(F.Black).with([0, 0, z * w * 0.44], () => k.plate(port, 0.003, "z", 0));
+  }
+  // The cover with its rim, the wire over it.
+  const c = w * 0.74;
+  k.finish(F.Alu).with([0, at(0.645), 0], () => k.plate(rect(A * 0.95, c * 1.06, 0.02 * s), h * 0.05, "y", 0.0015));
+  k.finish(F.Black);
+  const lid = (g: number, y: number): [number, P2[]] => [y, rect(A * 0.93 - g, c - g, 0.022 * s, 0, 0, 5)];
+  loft(k, "y", [lid(0, at(0.67)), lid(0.002, at(0.82)), lid(0.008 * s, at(0.93)), lid(0.022 * s, at(0.985)), lid(0.05 * s, at(1))], 0.9);
+  for (const q of [-0.5, 0.5]) k.with([q * A * 0.3, at(1), 0], () => k.box(A * 0.22, 0.004 * s, c * 0.4, 0.002));
+  k.finish(F.Steel).tube([[-A * 0.2, at(0.6), c * 0.55], [-A * 0.17, at(1.02), c * 0.3], [0, at(1.03), 0], [-A * 0.17, at(1.02), -c * 0.3], [-A * 0.2, at(0.6), -c * 0.55]], 0.0024 * s, 0.02);
+  // Spark plugs between the intake ports, a cap and a lead on each.
+  for (const x of xs) {
+    const from: Vec3 = [x + pitch * 0.34, at(0.3), w * 0.47];
+    aim(k, from, [0, 0.25, 1], () => {
+      k.finish(F.Cast).cyl(0.012 * s, 0.02 * s, "x");
+      k.finish(F.Rubber).turn([[0.006 * s, 0], [0.006 * s, 0.0115 * s], [0.026 * s, 0.0105 * s], [0.03 * s, 0.0075 * s], [0.04 * s, 0.007 * s], [0.04 * s, 0]], "x");
+    });
+    k.finish(F.Black).tube([[from[0], from[1] + 0.009 * s, from[2] + 0.036 * s], [from[0], from[1] - 0.02 * s, from[2] + 0.075 * s], [xs[0]! + 0.02 * s, at(-0.35), from[2] + 0.07 * s], [xs[0]! + 0.02 * s, at(-0.9), from[2] + 0.05 * s]], 0.0036 * s, 0.03);
+  }
+}
 
 function head(k: Kit, e: Engine, part: Part): void {
   const b = bankOf(e, part);
@@ -951,7 +1071,7 @@ function head(k: Kit, e: Engine, part: Part): void {
   const s = Math.min(1.5, h / 0.14);
   // The outer side of a leaning bank is the exhaust side.
   const flip = b.lean > 0.12 ? -1 : 1;
-  k.with([0, 0, 0], () => k.with([0, 0, 0], () => headBody(k, A, h, w, xs, s, e.heavy, Math.abs(b.lean) < 1.2), [0, 0, 0], [1, 1, flip]), [b.lean, 0, 0]);
+  k.with([0, 0, 0], () => k.with([0, 0, 0], () => (e.air ? airHead(k, A, h, w, xs, s) : headBody(k, A, h, w, xs, s, e.heavy, Math.abs(b.lean) < 1.2)), [0, 0, 0], [1, 1, flip]), [b.lean, 0, 0]);
 }
 
 function headBody(k: Kit, A: number, h: number, w: number, xs: number[], s: number, heavy: boolean, upright: boolean): void {
@@ -1286,7 +1406,7 @@ function fuelRail(k: Kit, e: Engine, part: Part, layout: CarLayout): void {
   const r = d * 0.36;
   const away = (p: Part) => Math.hypot(local(e, p.center)[1] - c[1], local(e, p.center)[2] - c[2]);
   const at = layout.parts.filter((p) => p.id === "cylinder-head" || p.id.startsWith("cylinder-head-")).sort((p, q) => away(p) - away(q))[0];
-  const xs = (e.banks[0]!.xs.map((x) => x - c[0])).filter((x) => Math.abs(x) < len / 2 + 0.002);
+  const xs = ((at ? bankOf(e, at) : e.banks[0]!).xs.map((x) => x - c[0])).filter((x) => Math.abs(x) < len / 2 + 0.002);
   k.finish(F.Steel).turn([[-len / 2, 0], [-len / 2, r * 0.7], [-len / 2 + 0.003, r], [len / 2 - 0.003, r], [len / 2, r * 0.7], [len / 2, 0]], "x");
   // End plug, pressure sensor, inlet.
   for (const q of [1, -1]) k.with([q * (len / 2 - 0.012), 0, 0], () => k.finish(F.Alu).cyl(r * 1.22, 0.02, "x"));
@@ -1313,7 +1433,11 @@ function fuelRail(k: Kit, e: Engine, part: Part, layout: CarLayout): void {
   const h = local(e, at.center);
   const hs = sizeIn(e, at);
   // In a truck the pipes run on up to the injectors in the cover.
-  const to: Vec3 = e.heavy ? [0, h[1] + hs[1] * 0.02 - c[1], h[2] + hs[2] * 0.47 - c[2]] : [0, h[1] - hs[1] * 0.4 - c[1], h[2] + hs[2] * 0.46 - c[2]];
+  // On a leaning bank the intake side is the one towards the other bank.
+  const lean = leanOf(e, at);
+  const [m, n] = [Math.cos(lean), Math.sin(lean)];
+  const [down, over] = [-hs[1] * 0.4, (lean > 0 ? -1 : 1) * hs[2] * 0.46];
+  const to: Vec3 = e.heavy ? [0, h[1] + hs[1] * 0.02 - c[1], h[2] + hs[2] * 0.47 - c[2]] : lean ? [0, h[1] + down * m - over * n - c[1], h[2] + down * n + over * m - c[2]] : [0, h[1] - hs[1] * 0.4 - c[1], h[2] + hs[2] * 0.46 - c[2]];
   const l = Math.hypot(to[1], to[2]);
   for (const x of xs) {
     if (e.heavy) {
@@ -1418,7 +1542,7 @@ function airbox(k: Kit, part: Part, layout: CarLayout): void {
   // side towards it, or down and out below on an engine along the car.
   const block = layout.parts.find((p) => p.id === "engine");
   const turbo = layout.parts.find((p) => p.id === "turbo");
-  const across = !!block && block.size[2] > block.size[0];
+  const across = !!block && crossways(block);
   const e = turbo && block ? Math.sign(turbo.center[0] - block.center[0]) || 1 : 1;
   const below = !!turbo && !across;
   const out = turbo && across ? { at: [(e * X) / 2, 0, 0] as Vec3, dir: [e, 0, 0] as Vec3, r: 0.031 } : exitOf(part, layout, [X / 2, Y / 2, Z / 2]);

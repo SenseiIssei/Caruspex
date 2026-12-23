@@ -7,12 +7,13 @@ import { call } from "../api";
 import type { AppSettings } from "../api";
 import { DEFAULT_SETTINGS } from "../api";
 import { CanCaution } from "../components/CanCaution";
-import { Modal } from "../components/Modal";
+import { confirm, Modal } from "../components/Modal";
 import { Button, Card, Check, NumberInput, Page, PageHeader, Segmented, Select, TextInput } from "../components/ui";
-import { LANGUAGES, translator } from "../i18n";
+import { LANGUAGES, t, translator } from "../i18n";
 import { FONT_SCALES, setFontScale, setHighContrast } from "../lib/access";
 import { isIos, isMobileApp } from "../lib/platform";
 import { setAppearance, type Appearance } from "../lib/theme";
+import { deleteAllData, restart } from "../state/deleteData";
 import { useStore } from "../lib/store";
 import { MyReports } from "../shell/ProblemDialog";
 import { problemStore, reportProblem } from "../state/problem";
@@ -23,6 +24,7 @@ import "./SettingsPage.css";
 const tr = translator("caruspex::SettingsPage");
 // Texts that are new with the assistant and the accessibility settings.
 const tu = translator("caruspex::Usability");
+const td = translator("caruspex::DeleteData");
 const tp = translator("caruspex::Problem");
 
 // "Übersetzung verbessern": the guide for translators in the repository.
@@ -155,6 +157,33 @@ export default function SettingsPage() {
     setHighContrast(defaults.highContrast);
     setFontScale(defaults.fontScale);
     void applySettings(defaults);
+  };
+
+  const deleteData = async () => {
+    const ok = await confirm({
+      title: td("Alle Daten löschen"),
+      text: (
+        <>
+          <p>{td("Das löscht auf diesem Gerät die Garage mit allen Autos und ihrem Verlauf, die Einstellungen und die Problem-, Absturz- und Testberichte. Das lässt sich nicht rückgängig machen.")}</p>
+          <p>{td("Am Auto ändert sich nichts.")}</p>
+          <p>{td("Willst du die Garage behalten, sichere sie vorher auf der Seite Garage. Dateien, die du selbst gespeichert hast, bleiben: Berichte, Aufnahmen, Protokolle und Sicherungen.")}</p>
+        </>
+      ),
+      confirm: td("Endgültig löschen"),
+      cancel: t("caruspex::FaultsPage", "Abbrechen"),
+      danger: true,
+    });
+    if (!ok) return;
+    const left = await deleteAllData().catch((error: unknown) => [String(error)]);
+    if (left.length > 0) {
+      await confirm({
+        title: td("Nicht alles ließ sich löschen"),
+        text: <pre className="mono selectable ltr">{left.join("\n")}</pre>,
+        confirm: td("Verstanden"),
+        icon: "alert",
+      });
+    }
+    restart();
   };
 
   const fontOptions = FONT_SCALES.map((p) => ({ value: p, label: p === 100 ? tu("Normal (100 %)") : `${p} %` }));
@@ -604,6 +633,9 @@ export default function SettingsPage() {
         </Button>
         <Button icon="file" onClick={() => void call("open_config_location")}>
           {tr("Ablageort öffnen")}
+        </Button>
+        <Button variant="danger" onClick={() => void deleteData()}>
+          {td("Alle Daten löschen")}
         </Button>
       </div>
     </Page>

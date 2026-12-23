@@ -73,7 +73,7 @@ export default function XrayPage() {
   const carKey = anatomy ? `${JSON.stringify(anatomy)}|${body}|${drawn}|${motoStyle}|${heavyKind}|${turbo}|${themeVersion}` : "";
 
   // --- The scene -----------------------------------------------------------------------
-  const { host, sceneRef, mode, hovered, selected, setSelected, pickRef, section, setSection, stats } = useXrayScene({
+  const { host, sceneRef, showZone, mode, hovered, selected, setSelected, pickRef, section, setSection, stats } = useXrayScene({
     active,
     reduced,
     layout,
@@ -171,9 +171,8 @@ export default function XrayPage() {
 
   // Entries from other pages and the switches of the command line.
   useXrayEntries({
-    layout,
     setTour,
-    sceneRef,
+    showZone,
     devFlags,
     setDevFlags,
     connected,

@@ -61,8 +61,9 @@ checksum to compare with the line in `SHA256SUMS`.
 
 1. Uninstall the program: on Windows under Settings, Apps; on macOS drag Caruspex out of Applications; on Linux
    delete the AppImage or run `sudo apt remove caruspex`.
-2. Delete your data: the button **Open storage location** in the settings shows the folders with the settings,
-   the garage and the crash reports. Delete them. Recordings and reports you saved yourself are where you saved them.
+2. Delete your data: the button **Open storage location** in the settings shows the folders with the settings, the
+   garage and the crash reports. Delete them. Recordings and reports you saved yourself are where you saved them.
+   Versions after 0.31 also have the button **Delete all data** in the settings; press it before you uninstall.
 3. On the phone, delete the app. This deletes its data too. A backup of the phone may still contain a copy.
 
 ## For developers and companies {#integrators}

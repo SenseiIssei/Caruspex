@@ -129,11 +129,15 @@ The X-ray page (`app/src/pages/XrayPage.tsx`) shows the connected car, or any ge
 - `app/src/xray/body/` computes the body: `surface.ts` describes it as one mathematical surface, `mesh.ts` meshes
   that surface and cuts it along the joints, `panels.ts` says where the doors, windows and flaps are, `face.ts` and
   `details.ts` add lamps, grille, mirrors and handles. Only the left half is computed, the right one is its mirror
-  image. Trucks, buses and motorcycles do not use it yet.
+  image. `body/heavy/` does the same for truck cabs, box bodies and buses. A motorcycle has no closed body; its
+  fairing, tank and mudguards are thin sheets in `parts/bodywork.ts`, like the double walls of a pickup's bed.
 - `app/src/xray/parts/` gives the parts their form: `kit.ts` is the box of building blocks (turned, pressed, bent and
   bolted pieces), the other files build engines, gearboxes, axles, wheels, seats and so on from the box that
   `layout.ts` gave the part. A part without a detailed form is drawn as the plain body of the layout, and the plain
   body also stands in for the mouse.
+- `app/src/xray/engines.ts` knows the kind of engine of a model line: in line, V or flat, how many cylinders, cooled
+  by water or air. It is the typical engine of the line, not the one of the individual car; without an entry it is a
+  four in line.
 - Both run in a web worker that ends when it is done (`aside.ts`), so the page stays responsive while a car is built;
   the arrays are freed once the graphics card has them. A change of the theme keeps the geometry. Phones get a
   coarser version.

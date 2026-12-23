@@ -576,6 +576,36 @@ Golf VII, every layer on, measured in Chromium with `tools/xray_bench.py`:
 - **Fewer on phones.** A touch screen up to 900 px gets coarser parts and a coarser body, about 440,000 instead
   of 672,000 triangles in memory.
 - A change of the theme or of the layers computes nothing again, and at rest the view still draws no frame.
+- **Given back when left.** Ten seconds after another page was opened, the scene goes, with its WebGL context;
+  coming back builds it again with the same view of the car.
+- **The built app**: Windows builds of the CI, demo car, three runs each, median of the private bytes of all processes:
+
+| | Before the detailed car | Detailed car, scene kept | Detailed car, scene given back |
+|---|---|---|---|
+| Start page | 255 MB | 257 MB | 271 MB |
+| X-ray view at rest | 294 MB | 340 MB | 340 MB |
+| Start page 20 s after leaving the view | 403 MB | 442 MB | 432 MB |
+| Start page 90 s after leaving the view | 390 MB | 431 MB | 379 MB |
+
+The start page differs by up to 57 MB between runs of one build, before the view was ever opened. The rise after
+leaving the view is in the graphics process and was there before the detailed car. 90 seconds after leaving, the app
+uses less than 1 % of one core.
+
+The other kinds of vehicle, same bench, before this step (cars already detailed) and after it:
+
+| | Triangles before | Triangles after | Draw calls after |
+|---|---|---|---|
+| Tractor unit | 893,665 | 1,054,955 | 94 |
+| City bus | 849,817 | 1,185,733 | 107 |
+| Conventional truck | 1,145,237 | 1,441,481 | 105 |
+| Coach | 863,109 | 1,213,657 | 125 |
+| Pickup | 1,397,891 | 1,490,779 | 126 |
+| Motorcycle | 144,360 | 432,050 | 91 |
+| Car with an air cooled flat four | 1,282,681 | 1,202,735 | 74 |
+
+- **No holes.** `meshField` skips blocks of cells that are far from the surface. The field of a body may be up to 2.1
+  times steeper than a distance; with the former 1.35 single cells were skipped by mistake (6 open edges on a Golf VII,
+  288 on a Corvette). It costs about 13 % more evaluations. `body.test.ts` counts the open edges.
 
 ### Still open
 
