@@ -8,6 +8,7 @@ import { useProMode } from "../state/session";
 import { findPages } from "./findPages";
 import { navigate } from "./nav";
 import { PAGES, type PageEntry } from "./pages";
+import { searchKey } from "./searchKey";
 
 const PS = "caruspex::PageSearch";
 
@@ -56,12 +57,12 @@ export function PageSearch({ onClose }: { onClose: () => void }) {
     navigate(page.id);
   };
   const onKey = (e: KeyboardEvent) => {
-    if (e.key === "Escape") onClose();
-    else if (e.key === "Enter") open(hits[chosen]);
-    else if (e.key === "ArrowDown") setAt(hits.length ? (chosen + 1) % hits.length : 0);
-    else if (e.key === "ArrowUp") setAt(hits.length ? (chosen - 1 + hits.length) % hits.length : 0);
-    // The list is reached with the arrows, so Tab has nowhere to go.
-    else if (e.key !== "Tab") return;
+    const does = searchKey(e.nativeEvent);
+    if (!does) return;
+    if (does === "close") onClose();
+    else if (does === "open") open(hits[chosen]);
+    else if (does === "down") setAt(hits.length ? (chosen + 1) % hits.length : 0);
+    else if (does === "up") setAt(hits.length ? (chosen - 1 + hits.length) % hits.length : 0);
     e.preventDefault();
     e.stopPropagation();
   };
