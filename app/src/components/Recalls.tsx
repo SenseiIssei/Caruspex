@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { call } from "../api";
 import type { VehicleRecall, VehicleRecalls } from "../api";
 import { translator } from "../i18n";
+import { useGarage } from "../state/garage";
 import { byMarket, recallDanger, recallDate, recallsNotice, recallsOfVin, recallsSource } from "../state/recalls";
 import { FindingRow } from "./Tiles";
 import { Button, Card } from "./ui";
@@ -30,6 +31,8 @@ export function Recalls({ generationId, year }: { generationId: number; year: nu
 
 export function RecallsOfVin({ vin, year }: { vin: string; year: number }) {
   const [data, setData] = useState<VehicleRecalls | null>(null);
+  // Which model it is may be answered while this is open.
+  const model = useGarage((s) => s.cars.find((c) => c.vin === vin)?.model ?? "");
   useEffect(() => {
     let cancelled = false;
     recallsOfVin(vin, year)
@@ -38,8 +41,8 @@ export function RecallsOfVin({ vin, year }: { vin: string; year: number }) {
     return () => {
       cancelled = true;
     };
-  }, [vin, year]);
-  return data ? <RecallsCard data={data} key={`${vin}/${year}`} /> : null;
+  }, [vin, year, model]);
+  return data ? <RecallsCard data={data} key={`${vin}/${year}/${model}`} /> : null;
 }
 
 function RecallsCard({ data }: { data: VehicleRecalls }) {
