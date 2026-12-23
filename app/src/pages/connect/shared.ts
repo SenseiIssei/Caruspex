@@ -1,6 +1,6 @@
 // What the connection page and its parts share: the kinds of adapter, the
 // remembered Bluetooth adapter and a few small helpers.
-import type { SerialPortInfo, VehicleGenerationInfo } from "../../api";
+import { call, type SerialPortInfo, type VehicleGenerationInfo } from "../../api";
 import { translator } from "../../i18n";
 
 const tr = translator("caruspex::ConnectPage");
@@ -141,6 +141,19 @@ export function portLabel(p: SerialPortInfo): string {
   if (p.description) label += `  ·  ${p.description}`;
   if (p.chipGuess) label += `  [${p.chipGuess}]`;
   return label;
+}
+
+// Connector::None of the catalog (crates/caruspex-vehicles/src/catalog.rs).
+export const NO_SOCKET = 0;
+
+// Whether the catalog says that this car has no diagnostic socket. A failed
+// question is no answer: then the way to the adapter stays as it is.
+export async function hasNoSocket(generation: VehicleGenerationInfo | null, year: number): Promise<boolean> {
+  if (!generation) return false;
+  return call("catalog_diagnosis", { generationId: generation.id, year }).then(
+    (info) => info?.connector === NO_SOCKET,
+    () => false,
+  );
 }
 
 export const defaultSocketHint = () =>

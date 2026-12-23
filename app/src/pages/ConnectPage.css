@@ -215,7 +215,7 @@
   .connect-bar .connect-button { min-height: 50px; }
   .connect-bar .connect-button.pulse { animation: none; }
   /* The error stops above the bar when it is scrolled into view. */
-  .connect-error { scroll-margin-bottom: 110px; }
+  .connect-error, .connect-no-socket { scroll-margin-bottom: 110px; }
 }
 
 /* Fingers: the choices as high as the other controls (shell.css). */

@@ -1,0 +1,71 @@
+[
+ {
+  "context": "caruspex::ConnectPage",
+  "de": "Dieses Auto hat keine Diagnosebuchse",
+  "en": "This car has no diagnostic socket",
+  "tr": {
+   "es": "Este coche no tiene toma de diagnóstico",
+   "fr": "Cette voiture n'a pas de prise de diagnostic",
+   "pt": "Este carro não tem tomada de diagnóstico",
+   "it": "Questa auto non ha una presa di diagnosi",
+   "nl": "Deze auto heeft geen diagnosestekker",
+   "pl": "Ten samochód nie ma gniazda diagnostycznego",
+   "cs": "Toto auto nemá diagnostickou zásuvku",
+   "ru": "У этой машины нет диагностического разъёма",
+   "uk": "У цього авто немає діагностичного роз'єму",
+   "tr": "Bu araçta arıza tespit soketi yok",
+   "ar": "لا يوجد في هذه السيارة مقبس تشخيص",
+   "hi": "इस कार में डायग्नोस्टिक सॉकेट नहीं है",
+   "zh": "这辆车没有诊断接口",
+   "ja": "この車には診断コネクタがありません",
+   "ko": "이 차에는 진단 단자가 없습니다",
+   "id": "Mobil ini tidak punya soket diagnostik"
+  }
+ },
+ {
+  "context": "caruspex::ConnectPage",
+  "de": "Caruspex kann es deshalb nicht auslesen. Ist es ein anderes Auto, wähle es oben neu.",
+  "en": "That is why Caruspex cannot read it. If it is another car, choose it again above.",
+  "tr": {
+   "es": "Por eso Caruspex no puede leerlo. Si es otro coche, vuelve a elegirlo arriba.",
+   "fr": "Caruspex ne peut donc pas la lire. Si c'est une autre voiture, choisissez-la à nouveau ci-dessus.",
+   "pt": "Por isso, o Caruspex não consegue lê-lo. Se for outro carro, escolha-o de novo acima.",
+   "it": "Per questo Caruspex non può leggerla. Se è un'altra auto, sceglila di nuovo sopra.",
+   "nl": "Daarom kan Caruspex hem niet uitlezen. Is het een andere auto, kies hem dan hierboven opnieuw.",
+   "pl": "Dlatego Caruspex nie może go odczytać. Jeśli to inny samochód, wybierz go ponownie powyżej.",
+   "cs": "Caruspex ho proto nemůže načíst. Pokud jde o jiné auto, vyberte ho nahoře znovu.",
+   "ru": "Поэтому Caruspex не может её прочитать. Если это другая машина, выберите её выше заново.",
+   "uk": "Тому Caruspex не може його зчитати. Якщо це інше авто, виберіть його вище ще раз.",
+   "tr": "Bu yüzden Caruspex onu okuyamaz. Başka bir araçsa yukarıdan yeniden seçin.",
+   "ar": "لذلك لا يستطيع Caruspex قراءتها. إذا كانت سيارة أخرى فاخترها من جديد في الأعلى.",
+   "hi": "इसलिए Caruspex इसे पढ़ नहीं सकता। अगर यह कोई दूसरी कार है, तो ऊपर फिर से चुनें।",
+   "zh": "因此 Caruspex 无法读取它。如果是另一辆车，请在上方重新选择。",
+   "ja": "そのため Caruspex では読み取れません。別の車の場合は、上で選び直してください。",
+   "ko": "그래서 Caruspex가 읽을 수 없습니다. 다른 차라면 위에서 다시 선택하세요.",
+   "id": "Karena itu Caruspex tidak bisa membacanya. Jika ini mobil lain, pilih lagi di atas."
+  }
+ },
+ {
+  "context": "caruspex::ConnectPage",
+  "de": "Trotzdem verbinden",
+  "en": "Connect anyway",
+  "tr": {
+   "es": "Conectar de todos modos",
+   "fr": "Connecter quand même",
+   "pt": "Ligar mesmo assim",
+   "it": "Collega comunque",
+   "nl": "Toch verbinden",
+   "pl": "Połącz mimo to",
+   "cs": "Přesto připojit",
+   "ru": "Всё равно подключиться",
+   "uk": "Усе одно підключитися",
+   "tr": "Yine de bağlan",
+   "ar": "الاتصال على أي حال",
+   "hi": "फिर भी कनेक्ट करें",
+   "zh": "仍然连接",
+   "ja": "それでも接続",
+   "ko": "그래도 연결",
+   "id": "Tetap hubungkan"
+  }
+ }
+]
