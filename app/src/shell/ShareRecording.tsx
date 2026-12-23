@@ -14,6 +14,17 @@ import { session } from "../state/session";
 const tr = translator("caruspex::Share");
 
 export const ISSUE_PAGE = "https://github.com/SenseiIssei/Caruspex/issues/new";
+export const PRIVATE_PAGE = "https://github.com/SenseiIssei/Caruspex/security/advisories/new";
+
+// Wherever the way leads to a public issue: a hole in the program belongs on
+// the private page.
+export function SecurityLink() {
+  return (
+    <button type="button" className="problem-link" onClick={() => void call("open_url", { url: PRIVATE_PAGE })}>
+      {translator("caruspex::Problem")("Sicherheitslücke gefunden? Bitte hier privat melden.")}
+    </button>
+  );
+}
 
 // Picks the recording (the last one of this run, else asks) and prepares it.
 export async function prepareShare(): Promise<{ path: string; shared: SharedRecording } | null> {
@@ -148,6 +159,7 @@ export function ShareDialog({
       </div>
       <h3 className="section-title">{tr("Anfang der Datei (%1 kB)", Math.max(1, Math.round(p.bytes / 1024)))}</h3>
       <pre className="share-sample mono selectable ltr">{p.sample.join("\n")}</pre>
+      <SecurityLink />
     </Modal>
   );
 }

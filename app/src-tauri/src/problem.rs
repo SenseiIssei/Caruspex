@@ -145,7 +145,7 @@ impl Problems {
                 Outcome::Refused => self.queue.remove(&id),
                 // The receiver was closed for good: nothing is kept for it.
                 Outcome::Gone => self.queue.clear(false),
-                Outcome::Later => {}
+                Outcome::Busy | Outcome::Later => {}
             }
             let go_on = matches!(outcome, Outcome::Taken(_) | Outcome::Refused);
             if Some(id.as_str()) == first {
@@ -270,7 +270,7 @@ pub async fn problem_draft(app: AppHandle, input: ProblemInput) -> Result<String
 
 #[derive(Debug, Serialize)]
 pub struct Delivery {
-    /// "sent", "waiting" or "refused".
+    /// "sent", "waiting" (no internet), "busy" (it waits too) or "refused".
     state: &'static str,
     number: String,
 }
@@ -293,7 +293,8 @@ pub async fn problem_send(app: AppHandle, text: String, automatic: bool) -> Resu
         let (state, number) = match problems.deliver(&url, Some(&id)) {
             Some(Outcome::Taken(number)) => ("sent", number),
             Some(Outcome::Refused | Outcome::Gone) => ("refused", String::new()),
-            _ => ("waiting", String::new()),
+            Some(Outcome::Busy) => ("busy", String::new()),
+            Some(Outcome::Later) | None => ("waiting", String::new()),
         };
         Ok(Delivery { state, number })
     })

@@ -622,25 +622,25 @@
  },
  {
   "context": "caruspex::Problem",
-  "de": "Wartet auf Internet",
-  "en": "Waiting for internet",
+  "de": "Wird später gesendet",
+  "en": "Will be sent later",
   "tr": {
-   "es": "Esperando conexión a internet",
-   "fr": "En attente d'internet",
-   "pt": "À espera de internet",
-   "it": "In attesa di internet",
-   "nl": "Wacht op internet",
-   "pl": "Czeka na internet",
-   "cs": "Čeká na internet",
-   "ru": "Ждёт интернета",
-   "uk": "Чекає на інтернет",
-   "tr": "İnternet bekleniyor",
-   "ar": "بانتظار الإنترنت",
-   "zh": "等待网络",
-   "ja": "インターネット接続待ち",
-   "ko": "인터넷 연결 대기 중",
-   "hi": "इंटरनेट का इंतज़ार",
-   "id": "Menunggu internet"
+   "es": "Se enviará más tarde",
+   "fr": "Sera envoyé plus tard",
+   "pt": "Será enviado mais tarde",
+   "it": "Verrà inviata più tardi",
+   "nl": "Wordt later verzonden",
+   "pl": "Zostanie wysłane później",
+   "cs": "Odešle se později",
+   "ru": "Будет отправлено позже",
+   "uk": "Буде надіслано пізніше",
+   "tr": "Daha sonra gönderilecek",
+   "ar": "سيُرسَل لاحقًا",
+   "zh": "稍后发送",
+   "ja": "後で送信されます",
+   "ko": "나중에 전송됩니다",
+   "hi": "बाद में भेजा जाएगा",
+   "id": "Akan dikirim nanti"
   }
  },
  {
@@ -710,6 +710,98 @@
    "ko": "목록 비우기",
    "hi": "सूची खाली करें",
    "id": "Kosongkan daftar"
+  }
+ },
+ {
+  "context": "caruspex::Problem",
+  "de": "Der Server nimmt gerade keine Meldungen an. Caruspex versucht es später von selbst noch einmal.",
+  "en": "The server is not taking any reports right now. Caruspex will try again later by itself.",
+  "tr": {
+   "es": "El servidor no acepta informes en este momento. Caruspex lo volverá a intentar más tarde por sí solo.",
+   "fr": "Le serveur n'accepte pas de signalements pour le moment. Caruspex réessaiera plus tard de lui-même.",
+   "pt": "O servidor não está a aceitar relatórios neste momento. O Caruspex volta a tentar mais tarde sozinho.",
+   "it": "Il server al momento non accetta segnalazioni. Caruspex riproverà più tardi da solo.",
+   "nl": "De server neemt nu geen meldingen aan. Caruspex probeert het later vanzelf opnieuw.",
+   "pl": "Serwer nie przyjmuje teraz zgłoszeń. Caruspex sam spróbuje ponownie później.",
+   "cs": "Server teď nepřijímá hlášení. Caruspex to později sám zkusí znovu.",
+   "ru": "Сервер сейчас не принимает сообщения. Caruspex позже сам попробует ещё раз.",
+   "uk": "Сервер зараз не приймає повідомлення. Caruspex пізніше сам спробує ще раз.",
+   "tr": "Sunucu şu anda bildirim almıyor. Caruspex daha sonra kendiliğinden yeniden deneyecek.",
+   "ar": "لا يستقبل الخادم بلاغات في الوقت الحالي. سيحاول Caruspex مرة أخرى لاحقًا من تلقاء نفسه.",
+   "zh": "服务器目前不接收报告。Caruspex 稍后会自动重试。",
+   "ja": "サーバーは現在、報告を受け付けていません。Caruspex が後で自動的に再試行します。",
+   "ko": "서버가 지금은 보고를 받지 않습니다. Caruspex가 나중에 자동으로 다시 시도합니다.",
+   "hi": "सर्वर अभी रिपोर्ट नहीं ले रहा है। Caruspex बाद में खुद फिर कोशिश करेगा।",
+   "id": "Server sedang tidak menerima laporan. Caruspex akan mencoba lagi nanti dengan sendirinya."
+  }
+ },
+ {
+  "context": "caruspex::Problem",
+  "de": "Per E-Mail schicken",
+  "en": "Send by email",
+  "tr": {
+   "es": "Enviar por correo",
+   "fr": "Envoyer par e-mail",
+   "pt": "Enviar por e-mail",
+   "it": "Invia per e-mail",
+   "nl": "Per e-mail sturen",
+   "pl": "Wyślij e-mailem",
+   "cs": "Poslat e-mailem",
+   "ru": "Отправить по почте",
+   "uk": "Надіслати поштою",
+   "tr": "E-posta ile gönder",
+   "ar": "إرسال بالبريد الإلكتروني",
+   "zh": "通过电子邮件发送",
+   "ja": "メールで送る",
+   "ko": "이메일로 보내기",
+   "hi": "ईमेल से भेजें",
+   "id": "Kirim lewat email"
+  }
+ },
+ {
+  "context": "caruspex::Problem",
+  "de": "Per E-Mail ist die Meldung nicht anonym: Wir sehen dann deine Mailadresse.",
+  "en": "By email the report is not anonymous: we then see your email address.",
+  "tr": {
+   "es": "Por correo el informe no es anónimo: veremos tu dirección de correo.",
+   "fr": "Par e-mail, le signalement n'est pas anonyme : nous voyons alors votre adresse e-mail.",
+   "pt": "Por e-mail o relatório não é anónimo: ficamos a ver o seu endereço de e-mail.",
+   "it": "Per e-mail la segnalazione non è anonima: vedremo il tuo indirizzo e-mail.",
+   "nl": "Per e-mail is de melding niet anoniem: we zien dan je e-mailadres.",
+   "pl": "Zgłoszenie e-mailem nie jest anonimowe: zobaczymy wtedy Twój adres e-mail.",
+   "cs": "E-mailem není hlášení anonymní: uvidíme vaši e-mailovou adresu.",
+   "ru": "По почте сообщение не анонимно: мы увидим ваш адрес электронной почты.",
+   "uk": "Поштою повідомлення не анонімне: ми побачимо вашу електронну адресу.",
+   "tr": "E-posta ile gönderilen bildirim anonim değildir: e-posta adresini görürüz.",
+   "ar": "البلاغ عبر البريد الإلكتروني ليس مجهول الهوية: سنرى عنوان بريدك الإلكتروني.",
+   "zh": "通过电子邮件发送的报告不是匿名的：我们会看到你的邮箱地址。",
+   "ja": "メールで送ると匿名にはなりません。あなたのメールアドレスが私たちに見えます。",
+   "ko": "이메일로 보내면 익명이 아닙니다. 이메일 주소가 저희에게 보입니다.",
+   "hi": "ईमेल से भेजी गई रिपोर्ट गुमनाम नहीं है: तब हमें आपका ईमेल पता दिखता है।",
+   "id": "Lewat email, laporan tidak anonim: kami akan melihat alamat email Anda."
+  }
+ },
+ {
+  "context": "caruspex::Problem",
+  "de": "Der ganze Bericht ist kopiert. Bitte füge ihn in die Mail ein.",
+  "en": "The whole report is copied. Please paste it into the email.",
+  "tr": {
+   "es": "El informe completo está copiado. Pégalo en el correo.",
+   "fr": "Le rapport complet est copié. Veuillez le coller dans l'e-mail.",
+   "pt": "O relatório completo foi copiado. Cole-o no e-mail.",
+   "it": "Il rapporto completo è stato copiato. Incollalo nell'e-mail.",
+   "nl": "Het hele rapport is gekopieerd. Plak het in de e-mail.",
+   "pl": "Cały raport został skopiowany. Wklej go do e-maila.",
+   "cs": "Celá zpráva je zkopírovaná. Vložte ji prosím do e-mailu.",
+   "ru": "Весь отчёт скопирован. Вставьте его в письмо.",
+   "uk": "Увесь звіт скопійовано. Вставте його в лист.",
+   "tr": "Raporun tamamı kopyalandı. Lütfen e-postaya yapıştır.",
+   "ar": "تم نسخ التقرير كاملًا. يُرجى لصقه في الرسالة.",
+   "zh": "完整报告已复制。请粘贴到邮件中。",
+   "ja": "レポート全体をコピーしました。メールに貼り付けてください。",
+   "ko": "전체 보고서를 복사했습니다. 이메일에 붙여 넣어 주세요.",
+   "hi": "पूरी रिपोर्ट कॉपी हो गई है। कृपया इसे ईमेल में चिपकाएँ।",
+   "id": "Seluruh laporan sudah disalin. Tempelkan ke dalam email."
   }
  }
 ]

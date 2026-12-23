@@ -24,19 +24,31 @@ Rules that must stay true:
 - At most 10 reports wait, 64 KB each, for at most 30 days. Turning the switch off drops the ones it had put there.
 - Only HTTPS to the address in the program, no redirects, no identification of the device or installation.
 - The answer of the server is foreign input: only a number in the fixed format is taken from it.
+- A server that is full or away is no lost report: it stays in the queue, and the window says "later" and not
+  "no internet".
+- A mail shows the address of the sender, and the window says so next to the button. Windows takes about 2000
+  characters for a new mail; a longer report is copied and pasted by the user.
+- Wherever the way leads to a public issue (this window, a crash, sharing a recording) stands the link to the private
+  page for security holes. An anonymous report has no such choice: nobody could ask back.
 
 ## Trying it
 
 `CARUSPEX_REPORT_URL=http://127.0.0.1:<port>` sends to a receiver on the own computer; any other address is
 ignored. In the browser preview `?receiver` shows the window with sending, `?crash` with a crash.
 
+## The receiver
+
+`tools/report-receiver` is a small program for a server of our own, behind nginx; its README says how to set it up.
+It is not running anywhere yet. Never copy a report into a public issue unread: a crash can show a security hole.
+
 ## Switching it on
 
 `RECEIVER` in `send.rs` is empty, so the button "Send anonymously" and the switch do not appear. Before an address goes in there, in the same pull request:
 
 1. Privacy page in all 18 languages: replace the paragraph that says that reports cannot be sent yet. Name who
-   runs the server, where it stands, the company that hosts it and how long reports are kept. Say that the server
-   sees the IP address during the transfer and does not store it. Correct "Apart from that Caruspex does not
+   runs the server, where it stands, the company that hosts it, the company behind the mailbox the reports end up in
+   and how long reports are kept there. Say that the server sees the IP address during the transfer, keeps it in
+   memory for a few minutes to stop floods, and does not store it. Correct "Apart from that Caruspex does not
    connect to the internet" and the same promise in the iPhone section.
 2. `PrivacyInfo.xcprivacy`: add `NSPrivacyCollectedDataTypeOtherDiagnosticData` and
    `NSPrivacyCollectedDataTypeCrashData`, not linked, no tracking, purpose app functionality. A test in `send.rs` fails otherwise.

@@ -7,17 +7,18 @@ import { Modal } from "../components/Modal";
 import { toast } from "../components/Toast";
 import { Button, Note, Spinner, TextInput } from "../components/ui";
 import { translator } from "../i18n";
+import { isMobileApp } from "../lib/platform";
 import { useStore } from "../lib/store";
 import { shortDateTime } from "../pages/garage/shared";
 import { closeProblem, crashTitle, problemInput, problemStore, reportProblem, type Problem } from "../state/problem";
 import { applySettings, settingsStore, useSettings } from "../state/session";
-import { ISSUE_PAGE } from "./ShareRecording";
+import { ISSUE_PAGE, SecurityLink } from "./ShareRecording";
 
 const tr = translator("caruspex::Problem");
 const tc = translator("caruspex::Crash");
 const ts = translator("caruspex::Share");
 
-const PRIVATE_PAGE = "https://github.com/SenseiIssei/Caruspex/security/advisories/new";
+const MAIL = "dev@senseiissei.dev";
 
 // GitHub takes about 8000 characters in the address of a new issue. The
 // start says what it is about, the end has the last exchanges.
@@ -26,13 +27,31 @@ const END = 3000;
 
 // The title comes from the cleaned report too: the error on screen may name a
 // port or an address.
-export function problemIssueUrl(text: string): string {
+function reportTitle(text: string): string {
   const { kind, error = "" } = JSON.parse(text) as { kind?: string; error?: string };
-  const report = text.length > START + END ? `${text.slice(0, START)}\n...\n${text.slice(-END)}` : text;
   const first = error.split("\n")[0]!.slice(0, 80);
-  const title = `${kind === "crash" ? "Crash" : "Problem"}: ${first}`.replace(/: $/, "");
+  return `${kind === "crash" ? "Crash" : "Problem"}: ${first}`.replace(/: $/, "");
+}
+
+export function problemIssueUrl(text: string): string {
+  const report = text.length > START + END ? `${text.slice(0, START)}\n...\n${text.slice(-END)}` : text;
   const body = ["What I was doing:", "", "", "Report (without vehicle data):", "", "```json", report, "```"].join("\n");
-  return `${ISSUE_PAGE}?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+  return `${ISSUE_PAGE}?title=${encodeURIComponent(reportTitle(text))}&body=${encodeURIComponent(body)}`;
+}
+
+// Windows hands about 2000 characters of an address to the mail program and
+// cuts off the rest without a word; phones take much more.
+const MAIL_LIMIT = isMobileApp ? 30_000 : 1900;
+
+// A mail with the whole report, or, when that is too long, one with a place
+// to paste it.
+export function problemMail(text: string, limit = MAIL_LIMIT): { url: string; whole: boolean } {
+  const make = (report: string) => {
+    const body = `What I was doing:\n\n\nReport (without vehicle data):\n\n${report}\n`.replace(/\n/g, "\r\n");
+    return `mailto:${MAIL}?subject=${encodeURIComponent(`Caruspex: ${reportTitle(text)}`)}&body=${encodeURIComponent(body)}`;
+  };
+  const url = make(text);
+  return url.length <= limit ? { url, whole: true } : { url: make("[Please paste the report here]"), whole: false };
 }
 
 // The small button at an error message.
@@ -49,7 +68,7 @@ export function ProblemHost() {
   return open ? <ProblemDialog problem={open} /> : null;
 }
 
-type Sent = { state: "sent" | "waiting" | "refused"; number: string };
+type Sent = { state: "sent" | "waiting" | "busy" | "refused"; number: string };
 
 function ProblemDialog({ problem }: { problem: Problem }) {
   const receiver = useStore(problemStore, (s) => s.receiver);
@@ -118,6 +137,21 @@ function ProblemDialog({ problem }: { problem: Problem }) {
     if (text !== null) void call("open_url", { url: problemIssueUrl(text) });
   };
 
+  const email = async () => {
+    if (text === null) return;
+    const { url, whole } = problemMail(text);
+    if (!whole) {
+      try {
+        await navigator.clipboard.writeText(text);
+        toast(tr("Der ganze Bericht ist kopiert. Bitte füge ihn in die Mail ein."), "info", 12000);
+      } catch (e) {
+        toast(String(e), "warning");
+        return;
+      }
+    }
+    void call("open_url", { url }).catch((e: unknown) => toast(String(e), "warning"));
+  };
+
   if (sent && sent.state !== "refused") return <Thanks sent={sent} />;
 
   return (
@@ -183,9 +217,11 @@ function ProblemDialog({ problem }: { problem: Problem }) {
             <p className="muted small">{tr("Die Adresse steht dann im Bericht. Er ist damit nicht mehr anonym.")}</p>
           </details>
         ) : null}
-        <button type="button" className="problem-link" onClick={() => void call("open_url", { url: PRIVATE_PAGE })}>
-          {tr("Sicherheitslücke gefunden? Bitte hier privat melden.")}
+        <p className="muted small">{tr("Per E-Mail ist die Meldung nicht anonym: Wir sehen dann deine Mailadresse.")}</p>
+        <button type="button" className="problem-link" disabled={!ready} onClick={() => void email()}>
+          {tr("Per E-Mail schicken")}
         </button>
+        <SecurityLink />
       </div>
     </Modal>
   );
@@ -226,7 +262,11 @@ function Thanks({ sent }: { sent: Sent }) {
             {tr("Nummer deiner Meldung:")} <strong className="mono selectable ltr">{sent.number}</strong>
           </p>
         ) : (
-          <p>{tr("Gerade kein Internet. Caruspex sendet die Meldung, sobald es wieder geht.")}</p>
+          <p>
+            {sent.state === "busy"
+              ? tr("Der Server nimmt gerade keine Meldungen an. Caruspex versucht es später von selbst noch einmal.")
+              : tr("Gerade kein Internet. Caruspex sendet die Meldung, sobald es wieder geht.")}
+          </p>
         )}
         {offer ? (
           <>
@@ -258,7 +298,7 @@ export function MyReports() {
         {reports.waiting.map((r) => (
           <li key={r.id}>
             <span className="muted">{when(r.when)}</span>
-            <span className="grow">{tr("Wartet auf Internet")}</span>
+            <span className="grow">{tr("Wird später gesendet")}</span>
             <Button small variant="ghost" icon="trash" title={tr("Löschen")} onClick={() => forget(r.id)} />
           </li>
         ))}
