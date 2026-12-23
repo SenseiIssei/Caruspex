@@ -175,6 +175,37 @@ fn demo_ecus_lists_every_unit() {
 }
 
 #[test]
+fn demo_lifetime_values() {
+    let r = run(&["lifetime", "--demo"]);
+    assert_eq!(r.code, 0, "{}", r.out);
+    assert!(r.out.contains("Since the car was new:\n"));
+    assert!(r.out.contains(" 7.2 l/100 km\n"), "{}", r.out);
+    assert!(r.out.contains(" 42 km/h\n"), "{}", r.out);
+    assert!(r.out.contains("unconfirmed"));
+    // The bytes for a test report, with the number of items in front.
+    assert!(r.out.contains("  17  7E8      01 00 00 "), "{}", r.out);
+
+    let json = run(&["lifetime", "--demo", "--json"]);
+    let v: serde_json::Value = serde_json::from_str(&json.out).unwrap();
+    assert_eq!(v["layoutConfirmed"], false);
+    assert_eq!(v["ecuSource"], "7E8");
+    let km = v["distanceKm"]["lifetime"].as_f64().unwrap();
+    assert!((48_207.0..48_400.0).contains(&km), "{km}");
+    assert_eq!(v["raw"][0]["infoType"], "17");
+}
+
+#[test]
+fn a_car_without_lifetime_values_says_so() {
+    let r = run(&["lifetime", "--replay", DEMO_REC]);
+    assert_eq!(r.code, 4, "{}", r.out);
+    assert!(
+        r.out.contains("does not give out lifetime values"),
+        "{}",
+        r.out
+    );
+}
+
+#[test]
 fn demo_probe() {
     let r = run(&["probe", "--demo"]);
     assert_eq!(r.code, 0);
@@ -632,6 +663,7 @@ fn report_of_the_demo_car_is_a_pdf_with_its_faults() {
     assert!(pdf.contains("(Diagnostic report) Tj"));
     assert!(pdf.contains("(Page 3 of 3) Tj"));
     assert!(pdf.contains("(Freeze frame data) Tj"));
+    assert!(pdf.contains("(Since the car was new) Tj"));
 
     // A real reader, where one is installed, sees the same.
     if let Some(text) = pdftotext(&file.0) {

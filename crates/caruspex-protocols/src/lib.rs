@@ -15,6 +15,7 @@ pub mod ecu_address;
 pub mod j1939;
 pub mod kwp1281;
 pub mod kwp2000;
+pub mod lifetime;
 pub mod obd2;
 pub mod uds;
 pub mod vag_kline;
@@ -30,6 +31,7 @@ pub use kwp2000::{
     KLineProtocol, Kwp2000, WakeFailure, header_addresses, key_word, negative_response_text,
     protocol_from_key_bytes, protocol_label, wake_up_kline, wake_up_kline_detailed,
 };
+pub use lifetime::LifetimeValues;
 pub use obd2::{
     CycleMonitor, EcuInfo, Fault, FreezeFrame, InUseCounter, InUsePerformance, LiveValue,
     MisfireCount, MonitorResult, Obd2, OxygenSensorTest, ReadinessItem, VehicleIdentity,
