@@ -606,6 +606,22 @@ fn a_cut_leaves_no_half_vin() {
     }
 }
 
+#[test]
+fn what_is_left_of_a_text_is_cleaned_too() {
+    // Found by the test with any text below.
+    for text in ["aA@A'aßA漢A A.ß 漢漢", "=@aäA A:A\nA#.AA"] {
+        let once = plain(text);
+        assert_eq!(plain(&once), once, "{text}");
+        assert!(!once.contains('@'), "{once}");
+    }
+    // A name like one of the signs that stand for something else.
+    let known = Known {
+        names: &["hex", "removed"],
+        ..Known::default()
+    };
+    assert_eq!(clean_text("Hex 49 02 01 57", &known), "<removed> <hex>");
+}
+
 // --- Any VIN, any text ------------------------------------------------------
 
 proptest! {
