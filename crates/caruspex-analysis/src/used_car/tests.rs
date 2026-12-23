@@ -70,8 +70,8 @@ fn demo() -> UsedCarInput {
         ],
         faults_read: true,
         health: Some(HealthSummary {
-            score: 58,
-            grade: TrafficLight::Yellow,
+            score: Some(58),
+            grade: Some(TrafficLight::Yellow),
             summary: "Needs care".into(),
         }),
         drive: Drive::Combustion,
@@ -87,7 +87,12 @@ fn ids(report: &UsedCarReport) -> Vec<&'static str> {
 #[test]
 fn the_demo_car_needs_questions_but_nothing_is_hidden() {
     let report = evaluate_used_car(&demo());
-    assert_eq!(report.light, TrafficLight::Yellow, "{:?}", ids(&report));
+    assert_eq!(
+        report.light,
+        Some(TrafficLight::Yellow),
+        "{:?}",
+        ids(&report)
+    );
     assert_eq!(report.find("vehicle").unwrap().level, Level::Good);
     assert_eq!(
         report.find("mileage_consistent").unwrap().level,
@@ -165,7 +170,7 @@ fn a_fresh_clearing_is_a_warning_and_permanent_codes_make_it_red() {
     let open = report.find("readiness_open").unwrap();
     assert_eq!(open.level, Level::Warning);
     assert_eq!(open.title.args[0], Arg::Number(5.0, 0));
-    assert_eq!(report.light, TrafficLight::Red);
+    assert_eq!(report.light, Some(TrafficLight::Red));
     // The critical question comes first.
     let first = report.questions()[0];
     assert_eq!(first, &report.find("cleared_but_permanent").unwrap().ask);
@@ -196,7 +201,7 @@ fn mileage_that_does_not_match_is_red() {
     let item = report.find("mileage_mismatch").unwrap();
     assert_eq!(item.level, Level::Critical);
     assert!(!item.ask.is_empty());
-    assert_eq!(report.light, TrafficLight::Red);
+    assert_eq!(report.light, Some(TrafficLight::Red));
 
     // A few kilometres apart is normal: units store at different times.
     let mut close = demo();
@@ -279,7 +284,7 @@ fn vin_against_the_papers() {
         report.find("vin_differs_from_papers").unwrap().level,
         Level::Critical
     );
-    assert_eq!(report.light, TrafficLight::Red);
+    assert_eq!(report.light, Some(TrafficLight::Red));
 
     let mut typo = demo();
     typo.papers_vin = "YCXDE15C7MC04821".into();
@@ -341,6 +346,26 @@ fn no_readiness_and_unread_parts() {
     assert!(report.find("health").is_none());
     assert!(report.find("no_faults").is_none());
 
+    // Only the number and the mileage: that is no "nothing unusual".
+    unread.faults.clear();
+    unread.mil_on = None;
+    unread.mil_distance_km = None;
+    unread.health = Some(HealthSummary {
+        score: None,
+        grade: None,
+        summary: "no rating".into(),
+    });
+    let report = evaluate_used_car(&unread);
+    assert_eq!(report.light, None, "{:?}", ids(&report));
+    assert_eq!(report.headline.en, "No rating possible");
+    assert!(report.find("health").is_none());
+    assert!(
+        report
+            .not_checked
+            .iter()
+            .any(|n| n.section == Section::Health)
+    );
+
     let mut complete = demo();
     for m in &mut complete.readiness {
         m.complete = true;
@@ -349,14 +374,14 @@ fn no_readiness_and_unread_parts() {
     complete.mil_on = Some(false);
     complete.mil_distance_km = Some(0.0);
     complete.health = Some(HealthSummary {
-        score: 96,
-        grade: TrafficLight::Green,
+        score: Some(96),
+        grade: Some(TrafficLight::Green),
         summary: String::new(),
     });
     let report = evaluate_used_car(&complete);
     assert!(report.find("readiness_complete").is_some());
     assert!(report.find("no_faults").is_some());
-    assert_eq!(report.light, TrafficLight::Green);
+    assert_eq!(report.light, Some(TrafficLight::Green));
 }
 
 #[test]
@@ -382,7 +407,7 @@ fn electric_cars_get_the_battery_checked() {
         Level::Good
     );
     assert_eq!(report.find("battery_good").unwrap().level, Level::Good);
-    assert_eq!(report.light, TrafficLight::Green);
+    assert_eq!(report.light, Some(TrafficLight::Green));
 
     let mut worn = ev.clone();
     if let Some(b) = worn.battery.as_mut() {
@@ -392,13 +417,13 @@ fn electric_cars_get_the_battery_checked() {
     let report = evaluate_used_car(&worn);
     assert_eq!(report.find("battery_worn").unwrap().level, Level::Warning);
     assert!(report.find("battery_cells_uneven").is_some());
-    assert_eq!(report.light, TrafficLight::Yellow);
+    assert_eq!(report.light, Some(TrafficLight::Yellow));
 
     let mut dead = ev.clone();
     if let Some(b) = dead.battery.as_mut() {
         b.soh = Some(64.0);
     }
-    assert_eq!(evaluate_used_car(&dead).light, TrafficLight::Red);
+    assert_eq!(evaluate_used_car(&dead).light, Some(TrafficLight::Red));
 
     let mut silent = ev.clone();
     silent.battery = Some(BatteryFacts {

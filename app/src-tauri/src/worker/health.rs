@@ -15,7 +15,7 @@ use caruspex_vehicles::vin::{decode_vin, system_year};
 use caruspex_vehicles::{catalog, engines};
 use serde_json::json;
 
-use super::convert::{fault_row, is_stored_kind, status_row, to_row};
+use super::convert::{fault_row, is_stored_kind, light, status_row, to_row};
 use super::{Worker, app_seconds};
 use crate::rows::*;
 use crate::texts::{args, w};
@@ -148,8 +148,10 @@ impl Worker {
         let faults = read.unwrap_or_default();
         input.faults = faults.iter().map(analysis_fault).collect();
         if input.faults_read {
+            let new = self.faults_shown(&faults);
             let rows: Vec<FaultRow> = faults.iter().map(fault_row).collect();
             self.emit("faults", json!({ "rows": rows }));
+            self.report_new_faults(&new);
         }
         let family = self.car_family.clone().unwrap_or_default();
         input.fault_level = Some(Arc::new(move |f: &ai::Fault| {
@@ -164,13 +166,14 @@ impl Worker {
             ),
             18,
         );
-        input.monitor_results = self
-            .with_obd(|o| o.read_monitor_results())
+        let monitors = self.with_obd(|o| o.read_monitor_results());
+        // An error is not "all tests passed".
+        input.monitor_results_read = monitors.is_ok();
+        input.monitor_results = monitors
             .unwrap_or_default()
             .iter()
             .map(analysis_monitor)
             .collect();
-        input.monitor_results_read = true;
 
         if let Some(fuel) = self.with_obd(|o| o.read_live(0x51)) {
             input.fuel = health_check::fuel_type_from_obd(fuel.value as i32);
@@ -228,8 +231,8 @@ impl Worker {
         }
         let report = health_check::run_health_check(&input);
         let mut row = HealthRow {
-            score: report.score,
-            grade: report.grade as i32,
+            score: report.score.unwrap_or(-1),
+            grade: light(report.grade),
             summary: report.summary.text(),
             checks_run: report.checks_run,
             diesel: input.fuel == FuelType::Diesel,

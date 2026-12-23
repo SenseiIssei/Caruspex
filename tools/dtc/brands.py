@@ -64,7 +64,7 @@ FAMILIES: list[Family] = [
     # a Fiat or Alfa Romeo model.
     Family("CHRYSLER", ("Chrysler/Dodge/Jeep/Ram", "Chrysler/Dodge/Jeep/Ram"),
            ["Chrysler", "Dodge", "Jeep", "Ram", "SRT"]),
-    Family("VOLVO", ("Volvo", "Volvo"), ["Volvo"]),
+    Family("VOLVO", ("Volvo/Polestar", "Volvo/Polestar"), ["Volvo", "Polestar"]),
     Family("SUBARU", ("Subaru", "Subaru"), ["Subaru"]),
     Family("MITSUBISHI", ("Mitsubishi", "Mitsubishi"), ["Mitsubishi"]),
     # Porsche shares many control units with Audi and Volkswagen, but not all:

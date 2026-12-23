@@ -295,6 +295,56 @@ fn health_check_reports_a_score() {
     assert_eq!(progress.last().unwrap()["percent"], 100);
 }
 
+/// The adapter and the bus work, but the car answers no question.
+struct Unanswered(Vec<u8>);
+
+impl Transport for Unanswered {
+    fn write(&mut self, data: &[u8]) -> bool {
+        let answer = match String::from_utf8_lossy(data).trim() {
+            "ATZ" | "ATI" => "ELM327 v1.5",
+            "ATDPN" => "6",
+            "ATDP" => "ISO 15765-4 (CAN 11/500)",
+            "0100" => "410000000000",
+            line if line.starts_with("AT") => "OK",
+            _ => "NO DATA",
+        };
+        self.0 = format!("{answer}\r\r>").into_bytes();
+        true
+    }
+    fn read(&mut self, _timeout_ms: u64) -> Vec<u8> {
+        std::mem::take(&mut self.0)
+    }
+    fn flush_input(&mut self) {}
+    fn name(&self) -> String {
+        "unanswered".into()
+    }
+}
+
+#[test]
+fn a_car_that_answers_nothing_gets_no_points_and_no_colour() {
+    let sink = Arc::new(Collect::default());
+    let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
+    worker.apply_settings(AppSettings::default());
+    worker.used_car_live_seconds = 1;
+    worker.handle(Job::OpenTransport {
+        transport: Box::new(Unanswered(Vec::new())),
+        protocol_order: "6".into(),
+    });
+    sink.take();
+    worker.handle(Job::HealthCheck(1));
+    let events = sink.take();
+    let row = &Collect::named(&events, "health_result")[0]["row"];
+    assert_eq!(row["score"], -1, "{row}");
+    assert_eq!(row["grade"], -1, "{row}");
+    assert_eq!(row["checksRun"], 0, "{row}");
+    assert!(row["findings"].as_array().unwrap().is_empty(), "{row}");
+    worker.handle(Job::UsedCarCheck(String::new()));
+    let events = sink.take();
+    let row = &Collect::named(&events, "used_car_result")[0]["row"];
+    assert_eq!(row["healthScore"], -1, "{row}");
+    assert_eq!(row["light"], -1, "{row}");
+}
+
 fn items(row: &Value) -> Vec<String> {
     row["items"]
         .as_array()
@@ -1641,13 +1691,27 @@ fn a_car_that_only_broadcasts_is_no_failed_fault_memory() {
 #[derive(Default)]
 struct PicksItself {
     pending: Vec<u8>,
+    /// The engine answers UDS at its own address.
+    engine: bool,
+    address: String,
+    headers: bool,
 }
 
 impl Transport for PicksItself {
     fn write(&mut self, data: &[u8]) -> bool {
         let command = String::from_utf8_lossy(data).trim().replace(' ', "");
+        if let Some(address) = command.strip_prefix("ATSH") {
+            self.address = address.into();
+        }
+        if let Some(on) = command.strip_prefix("ATH") {
+            self.headers = on == "1";
+        }
         let line = match command.as_str() {
             "ATZ" => "OBD-Diag AGV4000B v1.3",
+            "3E00" if self.engine && self.address == "7E0" => {
+                assert!(self.headers, "nobody could tell who answers");
+                "7E8 02 7E 00"
+            }
             "ATDP" => "ISO 15765-4, CAN (11/500)",
             "0100" => "41 00 98 3B A0 11",
             c if c.starts_with("ATCRA") => "? WRONG HEXCHAR COUNT",
@@ -1694,6 +1758,29 @@ fn a_scan_blames_the_adapter_and_not_the_car() {
     assert_eq!(finished["present"], 0);
     let note = finished["note"].as_str().unwrap();
     assert!(note.contains("ATSH/ATCRA"), "{note}");
+}
+
+#[test]
+fn a_scan_says_how_many_units_the_adapter_could_not_ask() {
+    let sink = Arc::new(Collect::default());
+    let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
+    worker.apply_settings(AppSettings::default());
+    worker.handle(Job::OpenTransport {
+        transport: Box::new(PicksItself {
+            engine: true,
+            ..PicksItself::default()
+        }),
+        protocol_order: "6".into(),
+    });
+    sink.take();
+    worker.handle(Job::ScanUds("VAG".into()));
+    let events = sink.take();
+    let finished = &Collect::named(&events, "uds_scan_finished")[0];
+    assert_eq!(finished["present"], 1, "{finished}");
+    assert_eq!(finished["note"], "");
+    assert!(finished["notAsked"].as_u64().unwrap() > 5, "{finished}");
+    let reason = finished["reason"].as_str().unwrap();
+    assert!(reason.contains("ATSH/ATCRA"), "{reason}");
 }
 
 /// A car for the KKL scan of all units: the units fitted, the ones that stay
@@ -2120,6 +2207,110 @@ fn a_code_that_appears_while_measuring_is_reported_once() {
     worker.handle(Job::ReadFaults);
     worker.poll_tick();
     assert!(new_codes(&sink.take()).is_empty(), "said once");
+}
+
+#[test]
+fn a_new_code_has_the_meaning_of_the_brand() {
+    use caruspex_data::dtc::lookup_dtc;
+    let clock = caruspex_demo::DemoClock::new(20.0);
+    let (mut worker, sink, car) = watching(&clock);
+    // P1127 is another fault for each maker.
+    worker.car_family = Some("TOYOTA".into());
+    sink.take();
+    car.answers_07(Some("7E80447011127"));
+    worker.poll_tick();
+    let events = sink.take();
+    assert_eq!(new_codes(&events), ["P1127"]);
+    let text = &Collect::named(&events, "new_faults")[0]["rows"][0]["text"];
+    assert_eq!(*text, lookup_dtc("P1127", "TOYOTA").text);
+    assert_ne!(*text, lookup_dtc("P1127", "").text);
+}
+
+#[test]
+fn a_car_without_obd_is_not_asked_for_new_codes() {
+    /// BMW ENET without OBD: the adapter side answers, no unit does.
+    struct NoObd(Vec<u8>);
+    impl Transport for NoObd {
+        fn write(&mut self, data: &[u8]) -> bool {
+            let answer = match String::from_utf8_lossy(data).trim() {
+                "ATZ" | "ATI" => "ELM327 v1.5",
+                "ATDPN" => "6",
+                l if l.starts_with("AT") => "OK",
+                _ => "NO DATA",
+            };
+            self.0 = format!("{answer}\r\r>").into_bytes();
+            true
+        }
+        fn read(&mut self, _timeout_ms: u64) -> Vec<u8> {
+            std::mem::take(&mut self.0)
+        }
+        fn flush_input(&mut self) {}
+        fn name(&self) -> String {
+            "no obd".into()
+        }
+        fn reaches_units_without_obd(&self) -> bool {
+            true
+        }
+    }
+    let sink = Arc::new(Collect::default());
+    let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
+    worker.apply_settings(AppSettings {
+        watch_faults: true,
+        ..AppSettings::default()
+    });
+    worker.handle(Job::OpenTransport {
+        transport: Box::new(NoObd(Vec::new())),
+        protocol_order: "6".into(),
+    });
+    assert!(worker.elm.without_obd());
+    worker.watch.every = Duration::ZERO;
+    worker.watch.allowed = true;
+    sink.take();
+    assert!(!worker.look_for_new_faults());
+    assert_eq!(asked_07(&sink), 0);
+}
+
+#[test]
+fn a_code_a_check_has_shown_is_not_news() {
+    for job in [Job::HealthCheck(0), Job::UsedCarCheck(String::new())] {
+        let clock = caruspex_demo::DemoClock::new(20.0);
+        let (mut worker, sink, _car) = watching(&clock);
+        worker.used_car_live_seconds = 0;
+        clock.advance(200.0);
+        worker.handle(job);
+        let events = sink.take();
+        let shown = Collect::named(&events, "faults")[0].to_string();
+        assert!(shown.contains("P0300"), "{shown}");
+        worker.handle(Job::StartLive(vec![0x0C]));
+        worker.poll_tick();
+        let events = sink.take();
+        assert!(new_codes(&events).is_empty(), "{events:?}");
+    }
+}
+
+#[test]
+fn a_code_that_comes_back_after_one_unit_was_cleared_is_news() {
+    let clock = caruspex_demo::DemoClock::new(20.0);
+    let (mut worker, sink, car) = watching(&clock);
+    car.answers_07(Some("7E80447010300"));
+    worker.poll_tick();
+    assert_eq!(new_codes(&sink.take()), ["P0300"]);
+    worker.handle(Job::ClearUdsEcu {
+        request: 0x7E0,
+        response: 0x7E8,
+        extended29: false,
+        name: "Engine".into(),
+    });
+    let events = sink.take();
+    assert_eq!(Collect::named(&events, "uds_clear_result")[0]["ok"], true);
+    // Another unit still has a code: that is none of the news.
+    car.answers_07(Some("7E90447010700"));
+    worker.handle(Job::StartLive(vec![0x0C]));
+    worker.poll_tick();
+    assert!(new_codes(&sink.take()).is_empty());
+    car.answers_07(Some("7E80647020300 0700"));
+    worker.poll_tick();
+    assert_eq!(new_codes(&sink.take()), ["P0300"]);
 }
 
 #[test]

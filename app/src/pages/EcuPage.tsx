@@ -203,7 +203,7 @@ export default function EcuPage() {
     setSelected((current) => (current === null ? unitKey(row) : current));
   });
 
-  useBackendEvent("uds_scan_finished", ({ present, withFaults, cancelled, note }) => {
+  useBackendEvent("uds_scan_finished", ({ present, withFaults, cancelled, note, notAsked, reason }) => {
     setRunning(false);
     setProgress(null);
     if (note) {
@@ -220,6 +220,7 @@ export default function EcuPage() {
       setEmptyText(text);
     }
     // The count alone would read as if every unit had been asked.
+    if (notAsked) text += ` ${tr("Nicht gefragte Steuergeräte: %1. %2", notAsked, reason ?? "")}`;
     for (const u of session.get().udsLeftOut) text += ` ${tr("Nicht abgefragt: %1 (%2)", u.name, hexId(u.request, false))}.`;
     if (!cancelled) {
       const units = [...found.current.values()].map(scanUnit);
