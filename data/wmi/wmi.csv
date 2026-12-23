@@ -111,7 +111,7 @@ LFM,FAW Toyota,Toyota,STD,NO_CODE,NO_COUNTRY
 LHG,GAC Honda,Honda,STD,NO_CODE,NO_COUNTRY
 LVH,Dongfeng Honda,Honda,STD,NO_CODE,NO_COUNTRY
 LDC,Dongfeng Peugeot Citroën,Peugeot|Citroën,STD,NO_CODE,NO_COUNTRY
-LGB,Dongfeng Nissan,Nissan,STD,NO_CODE,NO_COUNTRY
+LGB,Dongfeng Nissan,Nissan|Infiniti|Venucia,STD,NO_CODE,NO_COUNTRY
 LZW,SAIC-GM-Wuling,Wuling,STD,NO_CODE,NO_COUNTRY
 RLN,VinFast,VinFast,STD,NO_CODE,NO_COUNTRY
 MA1,Mahindra & Mahindra,Mahindra,UNK,NO_CODE,NO_COUNTRY
@@ -525,3 +525,15 @@ ZSN,Cirelli Motor Company,Cirelli,UNK,NO_CODE,NO_COUNTRY
 LX4,Zhidou,Zhidou,UNK,NO_CODE,NO_COUNTRY
 VGP,JDM,JDM,UNK,NO_CODE,NO_COUNTRY
 ZD6,Grecav,Grecav,UNK,NO_CODE,NO_COUNTRY
+JNC,UD Trucks (Nissan Diesel),UD Trucks,UNK,NO_CODE,NO_COUNTRY
+JPC,UD Trucks (Nissan Diesel),UD Trucks,UNK,NO_CODE,NO_COUNTRY
+ADD,UD Trucks Southern Africa,UD Trucks,UNK,NO_CODE,NO_COUNTRY
+LUD,Dongfeng Nissan Diesel,UD Trucks,STD,NO_CODE,NO_COUNTRY
+7B2,Nissan Diesel (New Zealand),UD Trucks,UNK,NO_CODE,NO_COUNTRY
+VNV,Nissan (Renault),Nissan,NO_YEAR,NO_CODE,IN_FRANCE
+VWA,Nissan Vehículos Industriales,Nissan,NO_YEAR,NO_CODE,NO_COUNTRY
+MDH,Nissan Motor India,Nissan|Datsun,NO_YEAR,NO_CODE,NO_COUNTRY
+MNT,Nissan Motor Thailand,Nissan,NO_YEAR,NO_CODE,NO_COUNTRY
+MHB,Nissan Motor Indonesia,Nissan,NO_YEAR,NO_CODE,NO_COUNTRY
+MBH,Maruti Suzuki India,Suzuki|Nissan,UNK,NO_CODE,NO_COUNTRY
+MMA,Mitsubishi Motors Thailand,Mitsubishi,STD,NO_CODE,NO_COUNTRY

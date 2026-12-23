@@ -925,6 +925,14 @@ fn maker_codes_from_the_rest_of_the_world() {
         ("NLN", "Karsan|Peugeot"),
         // Scooters: no car of the brand is offered.
         ("VGA", "Peugeot Motocycles"),
+        ("JNB", "UD Trucks"),
+        ("JNE", "UD Trucks"),
+        ("VNV", "Nissan"),
+        ("MNT", "Nissan"),
+        ("MDH", "Nissan|Datsun"),
+        ("MBH", "Suzuki|Nissan"),
+        ("MMA", "Mitsubishi"),
+        ("LGB", "Nissan|Infiniti|Venucia"),
     ] {
         let v = decode_vin(wmi, 2026);
         assert_eq!(v.brand_candidates.join("|"), brands, "{wmi}");
