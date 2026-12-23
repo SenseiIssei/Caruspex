@@ -26,7 +26,7 @@ impl Transport for Listener {
             "ATZ" => answer(&["ELM327 v1.5"]),
             "ATDPN" => answer(&[&self.protocol]),
             c if c.starts_with("AT") => {
-                if let Some(protocol) = c.strip_prefix("ATSP") {
+                if let Some(protocol) = c.strip_prefix("ATSP").or(c.strip_prefix("ATTP")) {
                     self.protocol = protocol.to_string();
                 }
                 answer(&["OK"])
@@ -148,6 +148,29 @@ fn a_can_header_of_the_program_counts_as_well() {
     assert_eq!(elm.send_by_hand("0100", 100).err(), None);
 }
 
+/// What the program asks single control units goes by the protocol too, so a
+/// change by hand must not leave it believing in CAN.
+#[test]
+fn the_driver_follows_a_protocol_chosen_by_hand() {
+    let (mut elm, _) = connected();
+    assert!(elm.is_can());
+    for (command, id) in [
+        ("ATSP5", '5'),
+        ("at tp 6", '6'),
+        ("ATSPA3", '3'),
+        ("ATSP7", '7'),
+        ("ATSP0", '0'),
+    ] {
+        elm.send_by_hand(command, 100).unwrap();
+        assert_eq!(elm.protocol_id(), id, "{command}");
+        assert_eq!(elm.is_can(), matches!(id, '6' | '7'), "{command}");
+    }
+    // A search ends on some protocol; the next command shows which.
+    elm.send("ATSP8", 100);
+    elm.send_by_hand("0100", 100).unwrap();
+    assert_eq!(elm.protocol_id(), '8');
+}
+
 proptest! {
     /// Whatever is typed: every line that arrives is a command of the
     /// adapter or a request that only reads.
@@ -169,10 +192,11 @@ proptest! {
             sent.lock().unwrap().clear();
             let allowed = elm.send_by_hand(&typed, 100).is_ok();
             let lines = sent.lock().unwrap().clone();
-            // Which protocol runs is asked first; refused, nothing follows.
+            // Which protocol runs is asked first, and again after a change of
+            // the protocol; refused, nothing else follows.
             if allowed {
                 let compact = typed.replace(' ', "").to_uppercase();
-                prop_assert_eq!(lines.last(), Some(&compact));
+                prop_assert!(lines.contains(&compact), "{:?}", lines);
             } else {
                 prop_assert!(lines.iter().all(|line| line == "ATDPN"), "{:?}", lines);
             }

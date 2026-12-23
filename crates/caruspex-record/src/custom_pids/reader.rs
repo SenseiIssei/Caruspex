@@ -12,8 +12,8 @@ use caruspex_net::can_signals::{
 };
 use caruspex_protocols::{LiveValue, Uds, UdsRefusal, ecu_display_name};
 
-use super::CustomPid;
 use super::csv::default_response;
+use super::{CustomPid, refused_request};
 use crate::session::ExtendedSessions;
 
 const REQUEST_TIMEOUT_MS: u64 = 2000;
@@ -224,6 +224,10 @@ impl<'a> CustomPidReader<'a> {
             Some(r) if r.len() >= 2 => r,
             _ => return Err(l("Ungültige Anfrage.", "Invalid request.").to_string()),
         };
+        // Wherever the definition comes from, also from a list read earlier.
+        if let Some(why) = refused_request(&request) {
+            return Err(why);
+        }
         match self.unit {
             Some(UnitAnswer::Silent) if asked_directly(pid) => {
                 return Err(l(

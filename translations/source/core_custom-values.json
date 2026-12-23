@@ -1,0 +1,7 @@
+[
+ {
+  "id": "c-custom-values-1",
+  "de": "Nicht erlaubt: Der Dienst %1 steht nicht auf der Liste der Anfragen, die nur lesen. Ein Messwert darf im Auto nichts ändern.",
+  "en": "Not allowed: service %1 is not on the list of requests that only read. A value must not change anything in the car."
+ }
+]

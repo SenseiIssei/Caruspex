@@ -311,6 +311,17 @@ fn protocol_from_number(text: &str) -> Option<char> {
     digits.next().is_none().then_some(id)
 }
 
+/// Whether a command chooses the protocol: ATSP, ATTP, or STP with the number
+/// of a preset (STPX, STPR and others do not).
+fn chooses_protocol(command: &str) -> bool {
+    let command = compact_upper(command);
+    command.starts_with("ATSP")
+        || command.starts_with("ATTP")
+        || command
+            .strip_prefix("STP")
+            .is_some_and(|rest| rest.starts_with(|c: char| c.is_ascii_digit()))
+}
+
 fn is_hex_line(s: &str) -> bool {
     !s.is_empty() && s.chars().all(|c| c.is_ascii_hexdigit() || is_c_space(c))
 }
@@ -861,6 +872,9 @@ pub struct Elm327 {
     connected: bool,
     /// The header set last is only safe on CAN ([`crate::guard`]).
     can_header: bool,
+    /// Somebody typed a command that chooses the protocol, so what
+    /// [`Self::connect`] found out may no longer be true.
+    protocol_by_hand: bool,
     /// SAE J1939 bit rate in kbit/s while in protocol A or B, else 0.
     j1939_kbit: u32,
     /// The 29-bit id the adapter sends with right now (ATCP and ATSH).
@@ -958,6 +972,7 @@ impl Elm327 {
             headers: false,
             connected: false,
             can_header: false,
+            protocol_by_hand: false,
             j1939_kbit: 0,
             j1939_header: None,
             count_hint_enabled: true,
@@ -1456,7 +1471,30 @@ impl Elm327 {
                 self.at("CAF1", DEFAULT_SEND_TIMEOUT_MS);
             }
         }
-        Ok(self.send(command, timeout_ms))
+        let result = self.send(command, timeout_ms);
+        self.protocol_by_hand |= chooses_protocol(command);
+        if self.protocol_by_hand {
+            self.follow_protocol();
+        }
+        Ok(result)
+    }
+
+    /// Takes over the protocol the adapter is on now. The rest of the program
+    /// relies on it: requests to single control units go out on CAN only, and
+    /// their address would be read as a service elsewhere.
+    fn follow_protocol(&mut self) {
+        let on_can = matches!(self.protocol_runs_on_can(), Ok(Some(true)));
+        let number = self
+            .at("DPN", DEFAULT_SEND_TIMEOUT_MS)
+            .lines
+            .first()
+            .and_then(|line| protocol_from_number(line));
+        self.protocol_id = match number {
+            Some(id) if is_can_protocol(id) == on_can => id,
+            // A preset of an STN chip, which has no number there.
+            _ if on_can && self.is_can() => self.protocol_id,
+            _ => '0',
+        };
     }
 
     fn at(&mut self, command: &str, timeout_ms: u64) -> ElmResult {
@@ -2001,6 +2039,7 @@ impl Elm327 {
         self.silent = false;
         self.lost = false;
         self.connected = false;
+        self.protocol_by_hand = false;
         self.j1939_kbit = 0;
         self.j1939_header = None;
         self.stn = false;

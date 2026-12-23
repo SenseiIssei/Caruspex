@@ -432,6 +432,103 @@ fn torque_csv_bad_lines_are_skipped_and_named() {
     assert!(pids.is_empty() && errors.is_empty());
 }
 
+/// A list can come from anybody: a line that writes, clears, unlocks or
+/// controls is named and left out, the others stay.
+#[test]
+fn torque_csv_takes_only_requests_that_read() {
+    let _lang = language(Language::English);
+    let text = "Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header\n\
+        Good,G,220101,A,0,1,,7E4\n\
+        Clear,C,14FFFF,A,0,1,,7E0\n\
+        Clear OBD,C,0400,A,0,1,,\n\
+        Reset,R,1101,A,0,1,,7E0\n\
+        Write,W,0x2E 01 01 00,A,0,1,,7E4\n\
+        Unlock,U,2701,A,0,1,,7E0\n\
+        Actuator,A,2F010103,A,0,1,,7E0\n\
+        Routine,R,3101FF00,A,0,1,,7E0\n\
+        Session,S,1003,A,0,1,,7E0\n\
+        Present,P,3E00,A,0,1,,7E0\n\
+        Good too,G2,2101,B,0,1,,\n";
+    let (pids, errors) = parse_torque_csv(text, USER_KEY_BASE);
+    let names: Vec<&str> = pids.iter().map(|p| p.name.as_str()).collect();
+    assert_eq!(names, ["Good", "Good too"]);
+    let services = ["14", "04", "11", "2E", "27", "2F", "31", "10", "3E"];
+    assert_eq!(errors.len(), services.len());
+    for (i, (error, service)) in errors.iter().zip(services).enumerate() {
+        let start = format!("Line {}: Not allowed: service {service} ", i + 3);
+        assert!(error.starts_with(&start), "{error}");
+    }
+}
+
+/// The same once more before sending, for definitions that never went through
+/// the import: every service, at a unit and to all.
+#[test]
+fn only_requests_that_read_reach_the_car() {
+    let _lang = german();
+    let mut rig = DemoRig::new(600.0);
+    for service in 0..=0xFF_u8 {
+        for header in ["7E0", ""] {
+            let request = format!("{service:02X}01");
+            let pid = CustomPid {
+                request: request.clone(),
+                header: header.into(),
+                equation: "A".into(),
+                ..CustomPid::default()
+            };
+            rig.clear_sent();
+            let result = CustomPidReader::new(&mut rig.elm).read(&pid);
+            let sent = sent_commands(&rig.sent());
+            let asked = sent.iter().any(|c| c.starts_with(&request));
+            let reads = matches!(
+                service,
+                0x01 | 0x02
+                    | 0x03
+                    | 0x05
+                    | 0x06
+                    | 0x07
+                    | 0x09
+                    | 0x0A
+                    | 0x12
+                    | 0x13
+                    | 0x17
+                    | 0x18
+                    | 0x19
+                    | 0x1A
+                    | 0x21
+                    | 0x22
+            );
+            assert_eq!(asked, reads, "{request} at {header:?}");
+            if !reads {
+                assert!(sent.is_empty(), "{request}: {sent:?}");
+                assert!(result.unwrap_err().starts_with("Nicht erlaubt"));
+            }
+        }
+    }
+}
+
+/// An address such as 52E brings the service 2E along on the K-line.
+#[test]
+fn an_address_out_of_a_list_only_goes_out_on_can() {
+    let _lang = german();
+    let mut rig = DemoRig::new(600.0);
+    let pid = CustomPid {
+        request: "220101".into(),
+        header: "52E".into(),
+        equation: "A".into(),
+        ..CustomPid::default()
+    };
+    rig.elm.send_by_hand("ATSP5", 1000).unwrap();
+    rig.clear_sent();
+    assert!(CustomPidReader::new(&mut rig.elm).read(&pid).is_err());
+    let sent = sent_commands(&rig.sent());
+    assert!(
+        !sent
+            .iter()
+            .any(|c| c.contains("52E") || c.contains("220101")),
+        "{sent:?}"
+    );
+}
+
 #[test]
 fn torque_csv_writing_and_reading_back() {
     let _lang = german();

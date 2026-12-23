@@ -5,7 +5,8 @@ use caruspex_i18n::l;
 use caruspex_net::can_signals::{parse_can_signals, parse_monitor_request};
 
 use super::{
-    CustomPid, format_number, is_hex_text, line_text, parse_number, strip_hex_prefix, trim,
+    CustomPid, format_number, is_hex_text, line_text, parse_number, refused_request,
+    strip_hex_prefix, trim,
 };
 
 /// The request as bytes: "0x220101" -> 22 01 01. `None` if it is not 1 to 7
@@ -308,6 +309,10 @@ pub fn parse_torque_csv(text: &str, key_base: i32) -> (Vec<CustomPid>, Vec<Strin
                 )
                 .to_string(),
             );
+            continue;
+        }
+        if let Some(why) = refused_request(&bytes) {
+            reject(why);
             continue;
         }
         pid.request = bytes.iter().map(|b| format!("{b:02X}")).collect();
