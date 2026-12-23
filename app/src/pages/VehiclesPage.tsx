@@ -11,6 +11,7 @@ import { Button, Card, NumberInput, Page, PageHeader, Pill, Select, TextInput, c
 import { VehicleDiagram } from "../components/VehicleDiagram";
 import { t, translator } from "../i18n";
 import { useAppEvent } from "../lib/hooks";
+import { isIos } from "../lib/platform";
 import { emitApp } from "../lib/store";
 import { bodyStyleFor, identifyGeneration } from "../lib/vehicleIdentity";
 import { navigate } from "../shell/nav";
@@ -469,7 +470,7 @@ export default function VehiclesPage() {
               >
                 {tr("Mit diesem Auto verbinden")}
               </Button>
-              {detail.diagnosis.bmwKlinePossible ? (
+              {detail.diagnosis.bmwKlinePossible && !isIos ? (
                 <Button
                   icon="cable"
                   className="vehicles-bmw"

@@ -3,6 +3,7 @@
 import type { ComponentType } from "react";
 import type { IconName } from "../components/Icon";
 import { t } from "../i18n";
+import { isIos } from "../lib/platform";
 import DashboardPage from "../pages/DashboardPage";
 import ConnectPage from "../pages/ConnectPage";
 import HealthPage from "../pages/HealthPage";
@@ -82,10 +83,13 @@ export interface PageEntry {
   // stores or from what it started itself. All others are built at start,
   // because they collect while nobody looks at them.
   onDemand?: boolean;
+  // Talks over a KKL cable or K+DCAN. iOS lets no app near a USB cable, so
+  // the page could never do anything there.
+  cable?: boolean;
   component: ComponentType;
 }
 
-export const PAGES: PageEntry[] = [
+const ALL_PAGES: PageEntry[] = [
   { id: "start", icon: "home", label: () => t(MW, "Start"), component: DashboardPage },
   { id: "connect", icon: "plug", label: () => t(MW, "Verbinden"), component: ConnectPage },
   { id: "todo", icon: "lightbulb", label: () => t(MW, "Was tun?"), section: () => t(MW, "Diagnose"), component: WhatToDoPage, onDemand: true },
@@ -104,11 +108,11 @@ export const PAGES: PageEntry[] = [
   { id: "ev", icon: "bolt-circle", label: () => t(MW, "E-Auto-Akku"), component: EvPage, onDemand: true },
   { id: "stats", icon: "chart", label: () => t(MW, "Statistik"), component: StatsPage, pro: true },
   { id: "ecus", icon: "cpu", label: () => t(MW, "Alle Steuergeräte"), section: () => t(MW, "Werkstatt"), component: EcuPage, pro: true },
-  { id: "scan", icon: "cable", label: () => t(MW, "Steuergeräte über KKL"), component: ScanPage, pro: true },
-  { id: "first-test", icon: "check-circle", label: () => t(MW, "Erster Test am Auto"), component: KklFirstTestPage, onDemand: true, pro: true },
+  { id: "scan", icon: "cable", label: () => t(MW, "Steuergeräte über KKL"), component: ScanPage, pro: true, cable: true },
+  { id: "first-test", icon: "check-circle", label: () => t(MW, "Erster Test am Auto"), component: KklFirstTestPage, onDemand: true, pro: true, cable: true },
   { id: "throttle", icon: "throttle", label: () => t(MW, "Drosselklappe"), component: ThrottlePage, pro: true },
-  { id: "kkl", icon: "sliders", label: () => t(MW, "Anpassung und Stellglieder"), component: KklToolsPage, pro: true },
-  { id: "bmw", icon: "car", label: () => t(MW, "BMW über K-Line"), component: BmwPage, onDemand: true, pro: true },
+  { id: "kkl", icon: "sliders", label: () => t(MW, "Anpassung und Stellglieder"), component: KklToolsPage, pro: true, cable: true },
+  { id: "bmw", icon: "car", label: () => t(MW, "BMW über K-Line"), component: BmwPage, onDemand: true, pro: true, cable: true },
   { id: "vehicles", icon: "car", label: () => t(MW, "Fahrzeuge"), section: () => t(MW, "Wissen"), component: VehiclesPage, onDemand: true, pro: true },
   { id: "lexicon", icon: "book", label: () => t(MW, "Fehlercode-Lexikon"), component: LexiconPage, onDemand: true, pro: true },
   { id: "glossary", icon: "help", label: () => t(US, "Glossar"), component: GlossaryPage, onDemand: true },
@@ -116,6 +120,8 @@ export const PAGES: PageEntry[] = [
   { id: "adapter", icon: "cable", label: () => t(MW, "Adapter"), bottom: true, component: AdapterPage, onDemand: true, pro: true },
   { id: "settings", icon: "settings", label: () => t(MW, "Einstellungen"), bottom: true, component: SettingsPage, onDemand: true },
 ];
+
+export const PAGES: PageEntry[] = isIos ? ALL_PAGES.filter((p) => !p.cable) : ALL_PAGES;
 
 export function isPageId(name: string): name is PageId {
   return PAGES.some((p) => p.id === name);

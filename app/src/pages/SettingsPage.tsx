@@ -11,7 +11,7 @@ import { Modal } from "../components/Modal";
 import { Button, Card, Check, NumberInput, Page, PageHeader, Segmented, Select, TextInput } from "../components/ui";
 import { LANGUAGES, translator } from "../i18n";
 import { FONT_SCALES, setFontScale, setHighContrast } from "../lib/access";
-import { isIos } from "../lib/platform";
+import { isIos, isMobileApp } from "../lib/platform";
 import { setAppearance, type Appearance } from "../lib/theme";
 import { openSetup } from "../state/setup";
 import { applySettings, setProMode, useProMode, useSettings } from "../state/session";
@@ -281,9 +281,12 @@ export default function SettingsPage() {
       </Group>
 
       <Group title={tr("Verbindung")}>
-        <Row label={tr("Baudrate des Adapters")}>
-          <Select value={pick(baudOptions, values.baudOverride)} options={baudOptions} onChange={(v) => change({ baudOverride: v })} />
-        </Row>
+        {/* A baud rate belongs to a COM port, and iOS has none. */}
+        {isIos ? null : (
+          <Row label={tr("Baudrate des Adapters")}>
+            <Select value={pick(baudOptions, values.baudOverride)} options={baudOptions} onChange={(v) => change({ baudOverride: v })} />
+          </Row>
+        )}
         <Row label={tr("Reihenfolge der Protokolle")}>
           <Select value={pick(orderOptions, values.protocolOrder)} options={orderOptions} onChange={(v) => change({ protocolOrder: v })} />
         </Row>
@@ -387,7 +390,7 @@ export default function SettingsPage() {
         </Full>
       </Group>
 
-      {pro ? (
+      {pro && !isIos ? (
         <Group title={tr("K-Line und KKL-Kabel")}>
           <Row label={tr("Voreingestelltes Steuergerät")}>
             <Select value={pick(ecuOptions, values.kklEcuAddress)} options={ecuOptions} onChange={(v) => change({ kklEcuAddress: v })} />
@@ -453,11 +456,14 @@ export default function SettingsPage() {
       </Group>
 
       <Group title={tr("Fenster und Sprache")}>
-        <Full>
-          <Check checked={values.rememberGeometry} onChange={(v) => change({ rememberGeometry: v })}>
-            {tr("Größe und Position beim Beenden merken")}
-          </Check>
-        </Full>
+        {/* A phone has no window to move. */}
+        {isMobileApp ? null : (
+          <Full>
+            <Check checked={values.rememberGeometry} onChange={(v) => change({ rememberGeometry: v })}>
+              {tr("Größe und Position beim Beenden merken")}
+            </Check>
+          </Full>
+        )}
         {/* On iOS the App Store brings the updates. */}
         {isIos ? null : (
           <>

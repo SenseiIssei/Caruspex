@@ -61,6 +61,8 @@
 }
 
 .vd-chip-text {
+  /* x is the left edge of the text, also in Arabic. */
+  direction: ltr;
   fill: var(--text);
   font-family: var(--font-sans);
   font-size: 13px;

@@ -271,7 +271,7 @@ export default function FaultsPage() {
         eyebrow={tr("Diagnose")}
         title={tr("Fehlerspeicher")}
         subtitle={tr(
-          "Jeder Eintrag mit Dringlichkeit. Rechts steht, was er bedeutet, ob das Auto noch fahren darf und wo man nachsehen kann.",
+          "Jeder Eintrag mit Dringlichkeit: was er bedeutet, ob das Auto noch fahren darf und wo man nachsehen kann.",
         )}
       />
       <TermStrip ids={["dtc", "dtc-stored", "dtc-pending", "dtc-permanent", "mil", "freeze-frame"]} />

@@ -21,3 +21,10 @@
 .ev-alarm .hint { flex: 1 1 320px; }
 .ev-alarm-icon { display: inline-block; color: var(--warn); margin-inline-end: 6px; vertical-align: -2px; }
 .ev-source { font-size: 12px; }
+
+@media (max-width: 640px) {
+  .ev-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+}
+@media (pointer: coarse) {
+  .ev-bar .btn, .ev-pack { min-height: 44px; }
+}

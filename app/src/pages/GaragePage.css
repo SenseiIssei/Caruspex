@@ -85,3 +85,7 @@
 @media (max-width: 640px) {
   .garage-car .garage-car-picture { width: 92px; height: 42px; }
 }
+
+@media (max-width: 640px) {
+  .garage-car-name { white-space: normal; }
+}

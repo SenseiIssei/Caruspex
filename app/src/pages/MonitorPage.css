@@ -20,3 +20,7 @@
 .monitor-child td:first-child { padding-inline-start: 30px; }
 .monitor-verdict { font-weight: 600; white-space: nowrap; }
 .monitor-empty { height: 180px; }
+
+@media (pointer: coarse) {
+  .monitor-button { min-height: 44px; }
+}

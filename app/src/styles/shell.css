@@ -461,6 +461,7 @@
   .capsule { position: relative; }
   .capsule::after { content: ""; position: absolute; inset: -8px 0; }
   .tab { padding: 12px 14px; }
+  .segment { min-height: 44px; }
 }
 
 /* --- One page alone on the screen (lib/fullScreen.ts) ------------------------------------- */

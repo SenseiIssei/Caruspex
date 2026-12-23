@@ -22,3 +22,8 @@
 .adapter-checks th, .adapter-checks td { white-space: nowrap; }
 .adapter-checks td:last-child, .adapter-checks th:last-child { white-space: normal; width: 100%; }
 .adapter-command { font-size: 13px; font-weight: 600; }
+
+@media (max-width: 640px) {
+  .adapter-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .adapter-checks { min-height: 0; }
+}

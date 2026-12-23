@@ -26,3 +26,9 @@ test("pages built on demand hear only what they started themselves", () => {
     expect(heard.filter((e) => !(OWN[id!] ?? []).includes(e)), id).toEqual([]);
   }
 });
+
+test("no page that iOS leaves out carries a section heading", () => {
+  const cable = list.split("\n").filter((line) => /cable: true/.test(line));
+  expect(cable.map((line) => /id: "([^"]+)"/.exec(line)?.[1])).toEqual(["scan", "first-test", "kkl", "bmw"]);
+  expect(cable.filter((line) => line.includes("section:"))).toEqual([]);
+});
