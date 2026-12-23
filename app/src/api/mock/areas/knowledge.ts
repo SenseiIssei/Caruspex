@@ -42,7 +42,7 @@ interface CatalogData {
   generations: GenRecord[];
   wmi: WmiRecord[];
   countries: CountryRecord[];
-  // Dimensions from the makers and Wikidata by generation index
+  // Dimensions from the makers and Wikidata by "brand|model|generation"
   // (generated/dimensions.rs).
   measured: Record<string, MeasuredRecord>;
 }
@@ -96,7 +96,7 @@ export async function catalogGeneration(id: number): Promise<{
         body: g[5],
         powertrains: g[6],
         yearFrom: g[3],
-        measured: data.measured[String(id)] ?? null,
+        measured: data.measured[`${g[0]}|${g[1]}|${g[2]}`] ?? null,
         // catalog::location_for: the BMW and Mercedes round plugs are in the engine bay.
         location: g[12] || (g[7] === Connector.Bmw20 || g[7] === Connector.Mb38 ? Location.EngineBay : Location.Unknown),
         spot: g[18],
