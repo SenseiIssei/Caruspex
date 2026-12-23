@@ -1102,3 +1102,35 @@ fn the_fault_list_of_a_saab_9_3_comes_over_the_older_service() {
     assert!(!ecu.dtcs_read);
     assert_eq!(count(&script, ASK), 0);
 }
+
+/// An adapter without a receive filter (issue 137) still knows the mask. It
+/// must not stay, or every unit asked later would seem silent.
+#[test]
+fn the_mask_of_a_saab_fault_list_goes_off_without_a_receive_filter() {
+    let _lang = language(Language::English);
+    let end = "5E8 81 00 00 00 7E 00 00 00";
+    let (mut elm, script) = script_rig("6");
+    {
+        let mut s = script.lock().unwrap();
+        s.refused = BTreeSet::from(["ATCRA7E8".into(), "ATCRA".into()]);
+        s.set("3E00", reply(&["7E"], &["7E8 01 7E 00 00 00 00 00 00"]));
+        s.set(
+            "1902FF",
+            reply(&["7F 19 11"], &["7E8 03 7F 19 11 00 00 00 00"]),
+        );
+        s.set("03A9811200000000", reply(&[end], &[end]));
+    }
+    let engine = EcuDefinition {
+        gm_fault_list: true,
+        ..ecu_of(0x7E0, 0x7E8, "Engine", EcuKind::Engine, false)
+    };
+    let ecu = scan(&mut elm, &[engine]).remove(0);
+    assert!(ecu.dtcs_read && ecu.dtcs.is_empty(), "{}", ecu.note);
+    let commands = sent(&script);
+    let mask = commands.iter().position(|c| c == "ATCM5FF").expect("mask");
+    assert!(
+        commands[mask..]
+            .windows(2)
+            .any(|pair| pair == ["ATCRA7E8", "ATAR"])
+    );
+}
