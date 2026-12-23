@@ -151,6 +151,17 @@ fn a_year_is_read_where_the_maker_writes_it() {
         ("VYSP01005S1234567", 0, false),
         // Ford of Europe: position 11, F = 2015; position 10 is the plant's.
         ("WF0EXXGCBEFY12345", 2015, false),
+        // The same outside Europe, the Falcon with AAA at 4 to 6. A Ranger
+        // from the same plant has the year at position 10.
+        ("6FPAAAJGSW8A12345", 2008, true),
+        ("JC0AAASGWB4A12345", 2004, true),
+        ("AFAXXXMJ2XCA12345", 2012, false),
+        ("MNAUXXMAWUJA12345", 2018, false),
+        ("MNBJXXARJBDA12345", 2013, false),
+        ("MNAUMAF50HW123456", 2017, false),
+        // Ford's plant in Turkey: neither position is the year reliably.
+        ("NM0GKXTP6GKG12345", 0, false),
+        ("NM0EXXTTREKG12345", 0, false),
         // Peugeot: a digit there belongs to the model, a letter is the year.
         ("VF38BRHRJ81234567", 0, false),
         ("VF3LBBHZHGS123456", 2016, false),
