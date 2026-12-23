@@ -203,7 +203,7 @@ impl<L: MessageLink> VagDiagnosis for VagTp20<L> {
         self.request(&[service::TESTER_PRESENT, 0x01]).map(|_| ())
     }
 
-    fn read_adaptation(&mut self, _channel: u8) -> Result<(i32, Vec<MeasuringValue>), String> {
+    fn read_adaptation(&mut self, _channel: u8) -> Result<i32, String> {
         Err(l(
             "Anpassungskanäle lesen ist bisher nur für KWP1281 umgesetzt. Dieses Steuergerät spricht KWP2000.",
             "Reading adaptation channels is only implemented for KWP1281 so far. This control unit speaks KWP2000.",

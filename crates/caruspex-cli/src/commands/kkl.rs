@@ -437,7 +437,7 @@ mod tests {
         fn keep_alive(&mut self) -> Result<(), String> {
             Ok(())
         }
-        fn read_adaptation(&mut self, _channel: u8) -> Result<(i32, Vec<MeasuringValue>), String> {
+        fn read_adaptation(&mut self, _channel: u8) -> Result<i32, String> {
             Err("read only".to_string())
         }
         fn actuator_test(&mut self) -> Result<String, String> {
