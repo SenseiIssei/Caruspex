@@ -33,9 +33,9 @@ export default function EvPage() {
   const connected = useSession((s) => s.connected);
   const identity = useSession((s) => s.identity);
   const vin = useSession((s) => s.vin);
-  // The pack picked by hand for the car with this VIN: when the link was lost
+  // The pack picked by hand, and for which car: when the link was lost
   // and is back, the car is recognised again, but the choice stays.
-  const byHand = useRef({ vin: "", pack: "" });
+  const byHand = useRef({ car: "", pack: "" });
   const [packId, setPackId] = useState("");
   const running = useLiveRun("ev");
   const [status, setStatus] = useState(
@@ -66,6 +66,9 @@ export default function EvPage() {
 
   const generationId = identity?.generation?.id ?? null;
   const year = identity?.year ?? 0;
+  // Without a readable VIN the model has to do: another model never inherits
+  // the choice, nor does a car nothing is known about.
+  const car = vin || (generationId === null ? "" : `generation ${generationId}`);
   useEffect(() => {
     setForCar([]);
     if (generationId === null) {
@@ -100,7 +103,7 @@ export default function EvPage() {
   // alone is not enough: the values of a Kona are wrong in an i30.
   useEffect(() => {
     if (!identity || packs.length === 0) return;
-    if (byHand.current.pack && byHand.current.vin === vin) {
+    if (car && byHand.current.pack && byHand.current.car === car) {
       // An OBDb pack comes a moment after the car.
       if (packs.some((p) => p.id === byHand.current.pack)) choosePack(byHand.current.pack);
       return;
@@ -240,7 +243,7 @@ export default function EvPage() {
           value={packId}
           options={packs.map((p) => ({ value: p.id, label: p.title }))}
           onChange={(id: string) => {
-            byHand.current = { vin, pack: id };
+            byHand.current = { car, pack: id };
             choosePack(id);
           }}
         />
