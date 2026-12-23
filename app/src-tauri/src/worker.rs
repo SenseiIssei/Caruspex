@@ -77,6 +77,10 @@ pub trait Sink: Send + Sync + 'static {
     fn live_values(&self, rows: &[LiveRow]) {
         self.emit("live_values", json!(LiveEvent { rows }));
     }
+    /// While on, the log lines may wait for `send_lines`: they come from
+    /// the live loop, one for every request.
+    fn hold_lines(&self, _on: bool) {}
+    fn send_lines(&self) {}
 }
 
 pub enum Job {
@@ -600,6 +604,10 @@ impl Worker {
             self.sink.live(row);
         }
         self.live_waiting.append(&mut rows);
+    }
+    /// After every tick of the live loop: sends what came in, or keeps it
+    /// for the next tick.
+    fn end_tick(&mut self) {
         // Held back only when the next tick comes within the gap, so a slow
         // adapter or a long interval never waits for another round.
         let next = Duration::from_millis(self.poll_timer.interval_ms);
@@ -613,6 +621,7 @@ impl Worker {
     }
     /// Sends what the live loop still holds back.
     fn send_waiting(&mut self) {
+        self.sink.send_lines();
         if self.live_waiting.is_empty() {
             return;
         }

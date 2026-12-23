@@ -267,9 +267,9 @@ memory of the whole process:
 
 ### Looked at and left as it is
 
-- **The raw log** (on by default) sends one `log_line` per request, which is about one event per live tick.
-  It is part of what users and test reports rely on, so it is not thinned; with it off the worker sends
-  only the live values.
+- **The raw log** (on by default) writes one line per request, which is about one per live tick. It is part of
+  what users and test reports rely on, so it is not thinned. The log file gets every line at once; the window
+  gets the lines of the live loop together with the values, ten times a second at most (`line_hold.rs`).
 - **The answer count in STN batch lines.** The FRPM does not say how the digit behaves inside a `STBC`
   batch, so batched lines go without it.
 - **Large tables.** Fault codes, the vehicle table, dimensions, control unit addresses and engine codes are

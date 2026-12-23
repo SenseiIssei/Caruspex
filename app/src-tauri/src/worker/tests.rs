@@ -296,6 +296,60 @@ fn the_live_loop_sends_ten_events_a_second_and_loses_nothing() {
     assert_eq!(sent, 12);
 }
 
+/// The window's way of the log lines: held while the live loop reads.
+#[derive(Default)]
+struct HoldingSink {
+    lines: crate::line_hold::LineHold,
+    shown: Mutex<Vec<usize>>,
+}
+
+impl Sink for HoldingSink {
+    fn emit(&self, event: &str, payload: Value) {
+        if event == "log_line" {
+            self.show(self.lines.add(payload["line"].as_str().unwrap()));
+        }
+    }
+    fn hold_lines(&self, on: bool) {
+        self.lines.set(on);
+    }
+    fn send_lines(&self) {
+        self.show(self.lines.release());
+    }
+}
+
+impl HoldingSink {
+    fn show(&self, lines: Vec<String>) {
+        if !lines.is_empty() {
+            self.shown.lock().unwrap().push(lines.len());
+        }
+    }
+    fn take(&self) -> Vec<usize> {
+        std::mem::take(&mut *self.shown.lock().unwrap())
+    }
+}
+
+/// The raw log writes a line for every request: those of the live loop
+/// reach the window together, and none stays back.
+#[test]
+fn the_log_lines_of_the_live_loop_come_together() {
+    let sink = Arc::new(HoldingSink::default());
+    let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
+    worker.apply_settings(AppSettings::default());
+    worker.handle(Job::OpenTransport {
+        transport: quick_demo(),
+        protocol_order: "6".into(),
+    });
+    worker.handle(Job::StartLive(vec![0x0C, 0x0D]));
+    worker.poll_tick();
+    assert_eq!(sink.take().last(), Some(&1), "the first tick goes at once");
+    worker.poll_tick();
+    worker.poll_tick();
+    assert!(sink.take().is_empty());
+    worker.handle(Job::StopLive);
+    // Both ticks, then the line that the measurement stopped.
+    assert_eq!(sink.take(), [2, 1]);
+}
+
 /// The battery page keeps asking for the voltage and the EV page for its
 /// values until somebody stops them: a new measurement ends both, so every
 /// round of the adapter is its own.

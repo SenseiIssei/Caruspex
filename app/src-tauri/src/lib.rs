@@ -20,6 +20,7 @@ mod https;
 mod ios;
 mod kkl_report;
 mod knowledge;
+mod line_hold;
 mod measure;
 mod pdf;
 mod problem;
@@ -59,7 +60,7 @@ use tauri::{AppHandle, Emitter, Manager, WebviewWindowBuilder};
 
 use crate::cli::Cli;
 use crate::measure::{Trip, TripState};
-use crate::rows::{LiveEvent, LiveRow};
+use crate::rows::{LiveEvent, LiveRow, LogLines};
 use crate::settings::AppSettings;
 use crate::worker::{Sink, WorkerHandle};
 
@@ -91,6 +92,7 @@ struct TauriSink {
     trip: Arc<TripState>,
     log_file: Arc<Mutex<Option<(PathBuf, File)>>>,
     problems: Arc<problem::Problems>,
+    lines: line_hold::LineHold,
 }
 
 /// One line into the log file, if one is open, stamped like
@@ -109,12 +111,23 @@ pub fn write_log_line(log_file: &Mutex<Option<(PathBuf, File)>>, line: &str) {
     }
 }
 
+impl TauriSink {
+    fn show_lines(&self, lines: Vec<String>) {
+        if !lines.is_empty() {
+            let _ = self.app.emit("log_lines", LogLines { lines });
+        }
+    }
+}
+
 impl Sink for TauriSink {
     fn emit(&self, event: &str, payload: Value) {
         if event == "log_line"
             && let Some(line) = payload["line"].as_str()
         {
             write_log_line(&self.log_file, line);
+            self.problems.on_event(event, &payload);
+            self.show_lines(self.lines.add(line));
+            return;
         }
         self.problems.on_event(event, &payload);
         commands::on_worker_event(&self.app, event, &payload);
@@ -132,6 +145,14 @@ impl Sink for TauriSink {
     // on_worker_event looks at live values.
     fn live_values(&self, rows: &[LiveRow]) {
         let _ = self.app.emit("live_values", LiveEvent { rows });
+    }
+
+    fn hold_lines(&self, on: bool) {
+        self.lines.set(on);
+    }
+
+    fn send_lines(&self) {
+        self.show_lines(self.lines.release());
     }
 }
 
@@ -326,6 +347,7 @@ pub fn run() {
                 trip: trip.clone(),
                 log_file: log_file.clone(),
                 problems: problems.clone(),
+                lines: line_hold::LineHold::default(),
             });
             let worker = worker::spawn(sink, values.clone());
             app.manage(AppState {
