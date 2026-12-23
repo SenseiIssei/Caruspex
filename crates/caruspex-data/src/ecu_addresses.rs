@@ -368,12 +368,13 @@ pub fn ford_ms_can_ecus() -> Vec<EcuDefinition> {
 
 /// What to ask on GM's single wire CAN (pin 1, GMLAN low speed): the body
 /// range of the GM list, request 0x240 to 0x24F with the answer on 0x640 to
-/// 0x64F, the known units by name and first.
+/// 0x64F, the known units by name and first, the BCM (241) in front.
 pub fn gm_single_wire_ecus() -> Vec<EcuDefinition> {
-    let known: Vec<EcuDefinition> = ecu_definitions("GM")
+    let mut known: Vec<EcuDefinition> = ecu_definitions("GM")
         .into_iter()
         .filter(|d| (0x240..=0x24F).contains(&d.request))
         .collect();
+    known.sort_by_key(|d| d.request);
     let mut out = known.clone();
     for request in 0x240..=0x24Fu32 {
         if known.iter().any(|d| d.request == request) {
@@ -1067,11 +1068,10 @@ mod tests {
 
         let gm = gm_single_wire_ecus();
         assert_eq!(gm.len(), 16);
-        // The known units come first, in the order of their kinds.
-        assert_eq!((gm[0].request, gm[0].response), (0x243, 0x643));
-        assert!(gm[0].name.contains("EBCM"));
-        assert_eq!((gm[1].request, gm[1].response), (0x241, 0x641));
-        assert!(gm[1].name.contains("BCM"));
+        assert_eq!((gm[0].request, gm[0].response), (0x241, 0x641));
+        assert!(gm[0].name.contains("BCM"));
+        assert_eq!((gm[1].request, gm[1].response), (0x243, 0x643));
+        assert!(gm[1].name.contains("EBCM"));
         assert!(gm.iter().all(|d| d.response == d.request + 0x400));
         assert!(gm.iter().any(|d| d.name == "Control unit 0x24F"));
     }
