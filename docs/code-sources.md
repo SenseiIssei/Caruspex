@@ -316,4 +316,15 @@ A scan asks only the list of the car's own brand. The times are calculated for a
 - Not taken on 2026-12-22: ten Porsche addresses whose unit is unknown, eight of BMW's DS2 and UDS units with a doubtful source, the BMW addresses of the Toyota GR Supra (a Toyota list cannot ask them yet) and the Saab column module, which answers only on pin 1.
 - The scan only reads (3E 00, 22 and 19).
 
+### Fault list of the Saab 9-3
+
+The Saab 9-3 from 2003 on refuses service 19 (7F 19 11). After that refusal the scan asks for the fault list with GM's older service A9 81, but only when the VIN begins with YS3F and only at four units that a recording shows on the fast bus: engine (7E0), gearbox (7E1), infotainment module (247) and radio (251). The convertible (YK1), the other Saabs and the other makes of GM are not asked.
+
+- Two independent sources describe the request, the answer and its end: [gocan](https://github.com/roffe/gocan) (e0a004e, MIT, Copyright (c) 2026 Joakim Karlsson; the engine only) and [openLAN93ng](https://github.com/jbsanderson92/openLAN93ng) (8d74b22, MIT, Copyright (c) 2026 John Sanderson). Neither shows a recording, and it was not tested on a car. The result says so.
+- Every fault is a CAN frame of its own, and a frame with an empty code ends the list. When that end is missing, the scan says that the memory was not read completely and names the codes it got. It never says that there are no faults.
+- The engine is asked for current and stored faults, the other units for stored ones, as both sources do.
+- The failure type has other numbers than in UDS (02 is a short to ground). Fourteen of them mean the same as one of UDS and get its text, the others only show the code.
+- It needs an ELM327 or an STN chip. Raw CAN interfaces let only one id through, so there the note says that the adapter cannot receive the answers.
+- Nothing else of service A9 is ever sent, and nothing is cleared or changed.
+
 Size: the command line program grows by 26 KB (9,990,144 to 10,016,256 bytes), its private memory in use stays at about 1 MB; the lists are constant tables.

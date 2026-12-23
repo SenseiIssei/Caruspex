@@ -12,6 +12,7 @@
 
 pub mod bmw_kline;
 pub mod ecu_address;
+mod gmlan;
 pub mod j1939;
 pub mod kwp1281;
 pub mod kwp2000;
