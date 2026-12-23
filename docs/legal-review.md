@@ -92,6 +92,10 @@ macOS, Android). This is a technical review against the licence texts and source
    text, place or serial number is kept. They back the brand by position 4, the exception to the position 7
    rule and the US model codes of Volkswagen, Audi and Porsche; the European ones follow the "type" of the
    approvals in the RDW register (CC0).
+   **Third round (2026-12-23).** The open vehicle registers of New Zealand (NZTA Waka Kotahi, Motor Vehicle
+   Register) and Finland (Traficom, Ajoneuvojen avoin data), both CC BY 4.0 with the source named, show per maker
+   whether and where the VIN holds the model year. They have the first 10 or 11 characters of the VIN with make,
+   model and year, never a whole VIN; only counts and the rule were taken.
 4. **Manufacturer fault code texts: resolved as own compilation (2026-11-20).** No freely licensed data set of
    manufacturer codes exists (OBDb and Wikidata hold none; the open source scan tools with code lists are GPL).
    All 298 codes are kept as Caruspex's own compilation of facts (code number and meaning) in its own words;

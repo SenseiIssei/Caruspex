@@ -19,6 +19,7 @@ import type { TermId } from "../lib/glossary";
 import { emitApp } from "../lib/store";
 import { navigate } from "../shell/nav";
 import { useBackendEvent } from "../lib/hooks";
+import { useAllFaults } from "../state/allFaults";
 import type { DashboardFinding } from "../state/session";
 import { useSession, useSettings } from "../state/session";
 import "./FaultsPage.css";
@@ -95,7 +96,10 @@ function pad(n: number): string {
 
 export default function FaultsPage() {
   const connected = useSession((s) => s.connected);
-  const faults = useSession((s) => s.faults);
+  // With those of the airbag, the ABS ... once the units were scanned.
+  const faults = useAllFaults();
+  const obd = useSession((s) => s.faults.length);
+  const scanned = useSession((s) => s.udsEcus.length > 0);
   const haveFaults = useSession((s) => s.haveFaults);
   const frames = useSession((s) => s.freezeFrames);
   const brand = useSession((s) => s.identity?.codeBrand ?? "");
@@ -111,8 +115,9 @@ export default function FaultsPage() {
   const logRef = useRef<HTMLPreElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
 
-  // onFaults: every code with the meaning for this brand. A new list (or a
-  // new brand) selects the first entry again.
+  // onFaults: every code with the meaning for this brand. A new list keeps
+  // the selected code if it still has it, else the first entry is selected.
+  const selectedCode = useRef("");
   useEffect(() => {
     if (faults.length === 0) {
       setEntries([]);
@@ -123,7 +128,7 @@ export default function FaultsPage() {
     void Promise.all(faults.map((f) => describeFault(f.code, brand))).then((found) => {
       if (cancelled) return;
       setEntries(faults.map((fault, i) => ({ fault, info: found[i]!.info, where: found[i]!.where })));
-      setSelected(0);
+      setSelected(Math.max(0, faults.findIndex((f) => f.code === selectedCode.current)));
     });
     return () => {
       cancelled = true;
@@ -159,6 +164,7 @@ export default function FaultsPage() {
     return [...set];
   }, [entries]);
   const current = selected >= 0 && selected < entries.length ? entries[selected]! : null;
+  selectedCode.current = current?.fault.code ?? "";
   const clearAttempts = settings.clearAttempts > 0 ? settings.clearAttempts : 1;
 
   const askAndClear = async () => {
@@ -299,6 +305,12 @@ export default function FaultsPage() {
         ) : null}
       </div>
 
+      {connected && faults.length > obd ? (
+        <div className="hint">
+          {tr("Löschen wirkt hier meist nur auf Motor und Getriebe. Die Einträge anderer Steuergeräte bleiben stehen.")}
+        </div>
+      ) : null}
+
       {connected && truck ? <J1939UnitsCard /> : null}
 
       {connected && throttle ? (
@@ -367,10 +379,12 @@ export default function FaultsPage() {
         )}
       </div>
 
-      <ProHint
-        text={tw("Hier steht der Fehlerspeicher des Motors. Airbag, ABS, Getriebe und alle anderen Steuergeräte liest der Profimodus.")}
-        page="ecus"
-      />
+      {scanned ? null : (
+        <ProHint
+          text={tw("Hier steht der Fehlerspeicher des Motors. Airbag, ABS, Getriebe und alle anderen Steuergeräte liest der Profimodus.")}
+          page="ecus"
+        />
+      )}
 
       <div className="hint faults-footer">
         {tr(

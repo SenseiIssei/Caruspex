@@ -100,6 +100,9 @@ Mitsubishi,Pajero Pinin,H60,1998,2007,suv,P,,obd2,,,,,,
 Mitsubishi,L200,K74,1996,2006,pickup,D,,,,Triton|Strada,,,,
 Mitsubishi,L200,KB,2005,2015,pickup,D,,,dashleft,Triton,,,,
 Mitsubishi,L200,KL,2015,0,pickup,D,,,dashleft,Triton,,,,
+Mitsubishi,Canter,I,1996,2005,van,D,,other,,Fuso Canter,,,,,RDW 1996 to 2005
+Mitsubishi,Canter,II,2005,2012,van,D,,,,Fuso Canter|3C13|3C15,,,,,RDW nl*2001/116*0053 2005 to 2013
+Mitsubishi,Canter,III,2012,0,van,D,,,,Fuso Canter|3C13|3C15,"Als Fuso verkauft. Seit Euro VI meist als schweres Nutzfahrzeug zugelassen, dann ist auch J1939 statt OBD-II möglich.","Sold as Fuso. Since Euro VI mostly approved as a heavy vehicle, so J1939 instead of OBD-II is possible.",,,RDW make FUSO 2012-01; emission class EURO VI
 Mitsubishi,Outlander,CU,2001,2006,suv,P,,obd2,dashleft,Airtrek,,,,
 Mitsubishi,Outlander,CW,2006,2012,suv,PD,,,dashleft,,,,,
 Mitsubishi,Outlander,GF,2012,2021,suv,PDX,,,dashleft,Outlander PHEV,,,,
@@ -121,6 +124,9 @@ Mitsubishi,Montero Sport,I,1997,2004,suv,P,,,,,,,,,EPA 1997 to 2004
 #@ market=
 Subaru,Leone,III,1984,1994,sedan,P,,,,,,,,
 Subaru,Justy,KAD,1984,1994,hatch,P,,,,,,,,
+Subaru,Justy,II,1996,2003,hatch,P,,,,,,,,,RDW e6*93/81*0028 1997 to 2003; DfT VEH0124 1996
+Subaru,Justy,III,2003,2007,hatch,P,,,,G3X,,,,,RDW e4*2001/116*0071 2003 to 2007
+Subaru,Justy,IV,2007,2011,hatch,P,,,,,Baugleich mit dem Daihatsu Sirion.,Built alongside the Daihatsu Sirion.,,,RDW e13*2001/116*0147 2007-09 (the approval of the Sirion)
 Subaru,SVX,CXW,1991,1997,coupe,P,,,,,,,,
 Subaru,Legacy,BC,1989,1994,sedan,P,,,,,,,,
 Subaru,Legacy,BD,1994,1999,sedan,P,,,,BG,,,,
@@ -191,8 +197,8 @@ Suzuki,Ignis,MF,2016,0,hatch,PH,,,dashleft,,,,,
 Suzuki,Wagon R+,MM,1997,2008,micro,PD,,,,Wagon R,,,,
 Suzuki,Splash,EX,2008,2014,hatch,PD,,,dashleft,,,,,
 Suzuki,SX4,EY,2006,2014,hatch,PD,,,dashleft,,,,,
-Suzuki,SX4 S-Cross,JY,2013,2021,suv,PDH,,,dashleft,S-Cross,,,,
-Suzuki,S-Cross,JY2,2021,0,suv,H,,,dashleft,,,,,
+Suzuki,SX4 S-Cross,JY,2013,2021,suv,PDH,,,dashleft,S-Cross|SX4,,,,
+Suzuki,S-Cross,JY2,2021,0,suv,H,,,dashleft,SX4 S-Cross|SX4,,,,
 Suzuki,Celerio,LF,2014,2020,hatch,P,,,dashleft,,,,,
 Suzuki,Kizashi,RE,2009,2016,sedan,P,,,dashleft,,,,,
 Suzuki,Cappuccino,EA11R,1991,1998,roadster,P,,,,,,,,
@@ -226,6 +232,7 @@ Isuzu,Pick-up,TF,1988,2002,pickup,PD,,,,Rodeo|Campo|Faster,,,,
 Isuzu,D-Max,I,2002,2012,pickup,D,,,,Rodeo,,,,
 Isuzu,D-Max,II,2012,2020,pickup,D,,,dashleft,,,,,
 Isuzu,D-Max,III,2020,0,pickup,DE,,,dashleft,,,,,
+Isuzu,Grafter,N35,2009,0,van,D,,,,N35|N-Serie|N-Series,,,,,DfT VEH0124 2009 to 2025
 #@ market=na
 Isuzu,Rodeo,UE,1998,2004,suv,P,,,dashleft,,,,,
 Isuzu,Ascender,I,2003,2008,suv,P,,,dashleft,,,,,

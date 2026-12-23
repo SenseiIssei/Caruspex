@@ -105,6 +105,8 @@ jobs:
           python tools/gen_dimensions.py --fixtures
           # How the sizes of the Dutch vehicle register are chosen (offline).
           python tools/gen_rdw.py --selftest
+          # Which catalog model a name of the registers means (offline).
+          python tools/coverage.py --selftest
           # The copy of the catalog for the browser preview and the X-ray
           # tests: it fell behind once when the trucks came (ids shifted).
           python app/scripts/extract-catalog.py

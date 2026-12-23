@@ -133,6 +133,56 @@ fn european_model_years_keep_the_alternative() {
     assert_eq!(no_year.model_year, 0);
 }
 
+/// Year and certainty of each number; 0 where the VIN holds no year.
+#[test]
+fn a_year_is_read_where_the_maker_writes_it() {
+    let _g = lock();
+    for (vin, year, certain) in [
+        // Renault and Dacia: 5 at position 10 is not 2005. In the Finnish
+        // register it is the year of 147 of 52,735 cars built from 2005 on.
+        ("UU1DJF00550123456", 0, false),
+        ("VF1RFA00550123456", 0, false),
+        ("VYSP01005S1234567", 0, false),
+        // Ford of Europe: position 11, F = 2015; position 10 is the plant's.
+        ("WF0EXXGCBEFY12345", 2015, false),
+        // Peugeot: a digit there belongs to the model, a letter is the year.
+        ("VF38BRHRJ81234567", 0, false),
+        ("VF3LBBHZHGS123456", 2016, false),
+        // Mercedes for Europe: 1 and 2 at position 10 are the steering side,
+        // also where the check digit happens to match.
+        ("WDD2040021A100005", 0, false),
+        ("WDD2050142A100006", 0, false),
+        ("W1N2477471J000001", 0, false),
+        ("W1KAF4GB3PR000001", 2023, true),
+        ("W1KAF4GB3WR000001", 0, false),
+        // Opel: an Astra F of 1996, a Corsa from Spain, cars of today.
+        ("W0L000051T5123456", 1996, true),
+        ("VSX000078S4123456", 1995, true),
+        ("W0L0AHL48A2123456", 2010, false),
+        ("VXKUPHNKSN4123456", 2022, true),
+        ("VXEYCBMFC12123456", 0, false),
+        ("TMAH281AANJ123456", 2022, true),
+        ("U5YPH81ACLL123456", 2020, true),
+        ("WBA8E51000K123456", 0, false),
+        ("WMWXM5107E3123456", 2014, true),
+    ] {
+        let v = decode_vin(vin, 2026);
+        assert_eq!(
+            (v.model_year, v.model_year_certain),
+            (year, certain),
+            "{vin}"
+        );
+    }
+    // No year from a check digit that matches by chance, with any serial number.
+    for serial in 100_000..100_200 {
+        for start in ["WDD20400X1A", "W1N24774X1J", "UU1DJF00X5V"] {
+            let vin = with_check_digit(&format!("{start}{serial}"));
+            let v = decode_vin(&vin, 2026);
+            assert!(v.check_digit_ok && v.model_years.is_empty(), "{vin}");
+        }
+    }
+}
+
 #[test]
 fn wmi_lookups_cover_old_and_new_makers() {
     let _g = lock();
@@ -241,12 +291,44 @@ fn mercedes_model_series_come_from_positions_4_to_6() {
     assert_eq!(w203.model_code_rule, VinModelCodeRule::Mercedes456);
     // European Mercedes VINs carry no model year.
     assert!(w203.model_years.is_empty());
+    // The CLC kept the series 203 and the VIN has no year to part them: both
+    // are offered, the C-Class first, and the start page asks.
     let m = catalog::match_vin(&w203);
     assert_eq!(m.generation.unwrap().generation, "W203");
-    assert!(m.confidence >= 70);
+    assert_eq!(m.alternatives.len(), 1);
+    assert_eq!(m.alternatives[0].model, "CLC");
+    assert_eq!(m.confidence, 55);
+    // A series of one model is certain enough without asking.
+    let w211 = catalog::match_vin(&decode_vin("WDB2110061A123456", 2026));
+    assert_eq!(w211.generation.unwrap().generation, "W211");
+    assert!(w211.alternatives.is_empty());
+    assert!(w211.confidence >= 70);
 
     let w204 = catalog::match_vin(&decode_vin("WDD2040081A123456", 2026));
     assert_eq!(w204.generation.unwrap().generation, "W204");
+
+    // Coupes, convertibles and the Arocs have a series of their own.
+    for (vin, model, generation) in [
+        ("WDD2073021F000001", "E-Klasse", "W212"),
+        ("WDD2383141F000001", "E-Klasse", "W213"),
+        ("WDC2923231A000001", "M-Klasse", "W166"),
+        // Its check digit matches by chance. Position 10 is still the side
+        // of the steering wheel, not the year 2001 of the first M-Class.
+        ("WDC2923241A000001", "M-Klasse", "W166"),
+        ("W1K2363141F000001", "CLE", "C236"),
+        ("WDD2173821A000001", "S-Klasse", "W222"),
+        ("W1N5403421F000001", "GLC Electric", "I"),
+        ("W1K1783461N000001", "CLA", "C178"),
+        ("WDB9642301L000001", "Arocs", "Arocs"),
+    ] {
+        let g = catalog::match_vin(&decode_vin(vin, 2026))
+            .generation
+            .unwrap();
+        assert_eq!((g.model, g.generation), (model, generation), "{vin}");
+    }
+    // Both generations of the Actros share 963.
+    let actros = catalog::match_vin(&decode_vin("W1T9634031C000001", 2026));
+    assert_eq!(actros.generation.unwrap().model, "Actros");
 }
 
 #[test]
@@ -359,6 +441,49 @@ fn the_search_is_tolerant() {
     assert!(search_catalog("", 20).is_empty());
     set_language(Language::German);
     assert_eq!(first("golf 4"), "Volkswagen Golf IV (1997 bis 2006)");
+}
+
+// Common cars under the names their owners and the registers use
+// (data/popularity.csv counts them, tools/coverage.py --selftest checks the counting).
+#[test]
+fn common_cars_are_found_under_their_usual_names() {
+    let _g = lock();
+    set_language(Language::English);
+    for (query, want) in [
+        ("iveco daily 2018", "Iveco Daily VI (2014 to 2019)"),
+        ("iveco daily 2023", "Iveco Daily VII (since 2019)"),
+        ("man tge", "MAN TGE I (since 2017)"),
+        (
+            "ford tourneo custom 2018",
+            "Ford Transit Custom I (2012 to 2023)",
+        ),
+        ("ford tourneo 2008", "Ford Transit Mk7 (2006 to 2014)"),
+        ("hyundai i800", "Hyundai H-1 TQ (2007 to 2021)"),
+        ("isuzu grafter", "Isuzu Grafter N35 (since 2009)"),
+        ("fuso canter 2020", "Mitsubishi Canter III (since 2012)"),
+        ("mercedes clc", "Mercedes-Benz CLC CL203 (2008 to 2011)"),
+        ("suzuki sx4 2010", "Suzuki SX4 EY (2006 to 2014)"),
+        ("suzuki sx4 2018", "Suzuki SX4 S-Cross JY (2013 to 2021)"),
+        ("subaru justy 2009", "Subaru Justy IV (2007 to 2011)"),
+        ("fiat ducato 1992", "Fiat Ducato I (1982 to 1994)"),
+        ("audi a6 allroad 2015", "Audi A6 C7 (2011 to 2018)"),
+        ("kia ceed 2010", "Kia Cee'd ED (2006 to 2012)"),
+        ("toyota aygo 2018", "Toyota Aygo AB40 (2014 to 2022)"),
+        ("toyota aygo x", "Toyota Aygo X AB70 (since 2022)"),
+        ("citroen c5 2010", "Citroën C5 II (2008 to 2017)"),
+        ("porsche 718 cayman", "Porsche 718 Cayman 982c (since 2016)"),
+        (
+            "mitsubishi eclipse cross 2020",
+            "Mitsubishi Eclipse Cross GK (since 2017)",
+        ),
+        ("hyundai ioniq 2019", "Hyundai Ioniq AE (2016 to 2022)"),
+        ("opel zafira 2010", "Opel Zafira B (2005 to 2014)"),
+    ] {
+        let found = search_catalog(query, 5);
+        let first = found.first().map(|g| catalog::display_name(g));
+        assert_eq!(first.as_deref(), Some(want), "{query}");
+    }
+    set_language(Language::German);
 }
 
 #[test]
@@ -778,6 +903,13 @@ fn model_codes_name_the_right_generation() {
         ("WAUZZZB85HA000001", "A4", "B9"),
         ("TMBZZZNY0NF000001", "Enyaq", "I"),
         ("TMBZZZ3T0JF000001", "Superb", "III"),
+        // Most of the Octavia III and Superb III carry NE and NP, not the
+        // 5E and 3V of the type approval.
+        ("TMBJJ7NE8H0000001", "Octavia", "III"),
+        ("TMBAG7NE0L0000001", "Octavia", "III"),
+        ("TMBJJ7NP8H0000001", "Superb", "III"),
+        ("TMBEFF653Y0000001", "Felicia", "6U"),
+        ("WVWZZZ80ZNW000001", "Polo", "II"),
         ("WP1ZZZ92ZDLA00001", "Cayenne", "92A"),
         ("WP1ZZZXAZSL000001", "Macan Electric", "XAB"),
         ("WP0ZZZYAZSL000001", "Panamera", "972"),

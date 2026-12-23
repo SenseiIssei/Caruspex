@@ -76,9 +76,9 @@ def catalog():
         m = brand_re.match(line)
         if m:
             brands.append([unescape(x) for x in m.groups()])
-    header = re.search(r"(\d+) brands, (\d+) model generations", text)
-    if not header or int(header.group(1)) != len(brands) or int(header.group(2)) != len(gens):
-        sys.exit(f"catalog parse mismatch: {len(brands)} brands, {len(gens)} generations, header {header and header.groups()}")
+    rows = (text.count("BrandInfo { name:"), text.count("VehicleGeneration { brand:"))
+    if not gens or rows != (len(brands), len(gens)):
+        sys.exit(f"catalog parse mismatch: {len(brands)} brands, {len(gens)} generations, the table has {rows}")
     return brands, gens
 
 
@@ -193,26 +193,40 @@ def brand_dtcs():
 
 def measured(gens):
     """The dimensions of generated/dimensions.rs (makers' data and Wikidata)
-    by generation index: {index: [length, width, height, wheelbase, track,
-    mass, item, doc]}."""
+    by "brand|model|generation": [length, width, height, wheelbase, track,
+    mass, item, doc]. By name, not by index: a new model changes no other line."""
     text = (VEHICLES / "generated" / "dimensions.rs").read_text(encoding="utf-8")
     row_re = re.compile(r"^\s*M \{ brand: " + STR + r", model: " + STR + r", generation: " + STR
                         + r", length: (\d+), width: (\d+), height: (\d+), wheelbase: (\d+), track: (\d+), mass: (\d+), item: "
                         + STR + r", doc: " + STR + r" \},\s*$")
-    index = {(g[0], g[1], g[2]): i for i, g in enumerate(gens)}
+    known = {(g[0], g[1], g[2]) for g in gens}
     out = {}
     for line in text.splitlines():
         m = row_re.match(line)
         if m:
             g = m.groups()
             key = (unescape(g[0]), unescape(g[1]), unescape(g[2]))
-            if key not in index:
+            if key not in known:
                 sys.exit(f"dimensions: {key} is not in the catalog")
-            out[str(index[key])] = [int(v) for v in g[3:9]] + [g[9], unescape(g[10])]
-    header = re.search(r"Dimensions: (\d+) of", text)
-    if not header or int(header.group(1)) != len(out):
+            out["|".join(key)] = [int(v) for v in g[3:9]] + [g[9], unescape(g[10])]
+    if not out or text.count("M { brand:") != len(out):
         sys.exit(f"dimensions parse mismatch: {len(out)} rows")
     return out
+
+
+def write_lines(path, tables):
+    """JSON with one line per row, so two branches that add different models
+    can be merged."""
+    def dump(v):
+        return json.dumps(v, ensure_ascii=False, separators=(",", ":"))
+    parts = []
+    for name, rows in tables.items():
+        if isinstance(rows, dict):
+            parts.append(f"{dump(name)}:{{\n" + ",\n".join(f"{dump(k)}:{dump(v)}" for k, v in rows.items()) + "\n}")
+        else:
+            parts.append(f"{dump(name)}:[\n" + ",\n".join(dump(r) for r in rows) + "\n]")
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("{\n" + ",\n".join(parts) + "\n}\n")
 
 
 def main():
@@ -220,9 +234,8 @@ def main():
     wmi, countries = vin_tables()
     dims = measured(gens)
     OUT.mkdir(parents=True, exist_ok=True)
-    with open(OUT / "catalog.json", "w", encoding="utf-8") as f:
-        json.dump({"brands": brands, "generations": gens, "wmi": wmi, "countries": countries, "measured": dims}, f,
-                  ensure_ascii=False, separators=(",", ":"))
+    write_lines(OUT / "catalog.json",
+                {"brands": brands, "generations": gens, "wmi": wmi, "countries": countries, "measured": dims})
     families = brand_dtcs()
     with open(OUT / "dtc-brands.json", "w", encoding="utf-8") as f:
         json.dump({"families": families}, f, ensure_ascii=False, separators=(",", ":"))
