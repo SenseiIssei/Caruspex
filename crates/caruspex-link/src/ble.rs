@@ -293,6 +293,11 @@ async fn connect_and_discover(device: BleDevice) -> Result<Connected, String> {
     })
 }
 
+/// What waits for the next read at most, as in [`crate::tcp`]. An answer is
+/// far shorter; without a limit an adapter that keeps sending while nobody
+/// reads would fill the memory.
+const WAITING_LIMIT: usize = 64 * 1024;
+
 struct Shared {
     buffer: Mutex<Vec<u8>>,
     ready: Condvar,
@@ -302,7 +307,8 @@ struct Shared {
 impl Shared {
     fn push(&self, data: &[u8]) {
         if let Ok(mut b) = self.buffer.lock() {
-            b.extend_from_slice(data);
+            let room = WAITING_LIMIT.saturating_sub(b.len());
+            b.extend_from_slice(&data[..data.len().min(room)]);
         }
         self.ready.notify_all();
     }
@@ -542,6 +548,22 @@ mod tests {
         assert!(outcome.is_err());
         assert!(started.elapsed() < Duration::from_secs(5));
         assert_eq!(run(Duration::from_millis(1000), async { 7 }), Ok(7));
+    }
+
+    #[test]
+    fn what_nobody_reads_does_not_grow_without_end() {
+        let shared = Shared {
+            buffer: Mutex::new(Vec::new()),
+            ready: Condvar::new(),
+            disconnected: AtomicBool::new(false),
+        };
+        shared.push(b"41 0C 1A F8\r");
+        for _ in 0..10_000 {
+            shared.push(&[b'x'; 20]);
+        }
+        let waiting = shared.buffer.lock().unwrap();
+        assert_eq!(waiting.len(), WAITING_LIMIT);
+        assert!(waiting.starts_with(b"41 0C 1A F8\r"));
     }
 
     #[test]

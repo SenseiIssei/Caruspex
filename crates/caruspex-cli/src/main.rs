@@ -265,9 +265,9 @@ fn run(argv: &[String]) -> i32 {
         "j1939" => return j1939::command(&opt),
         _ => {}
     }
-    const KNOWN: [&str; 14] = [
+    const KNOWN: [&str; 15] = [
         "read", "clear", "live", "info", "vin", "freeze", "health", "probe", "ecus", "uds",
-        "custom", "report", "log", "lifetime",
+        "custom", "report", "log", "lifetime", "pids",
     ];
     if !KNOWN.contains(&command.as_str()) {
         say(&format!("Unknown command: {command}\n\n{USAGE}"));
@@ -298,7 +298,7 @@ fn run(argv: &[String]) -> i32 {
     }
 
     // The CSV on the standard output stays free of every other text.
-    let csv_only = command == "log" && opt.output.is_empty();
+    let csv_only = command == "log" && opt.output.is_empty() || command == "pids" && !as_json;
     let quiet = as_json || csv_only;
     let fail = |message: &str, code: i32| {
         if csv_only {
@@ -487,8 +487,8 @@ fn run(argv: &[String]) -> i32 {
     commands::set_network_vin(&network_vin);
     // Nothing to read over OBD on this car: say so instead of an empty
     // answer, a wrong "no faults" or a long wait for nothing.
-    const OBD_ONLY: [&str; 9] = [
-        "read", "clear", "live", "log", "freeze", "ecus", "health", "report", "lifetime",
+    const OBD_ONLY: [&str; 10] = [
+        "read", "clear", "live", "log", "pids", "freeze", "ecus", "health", "report", "lifetime",
     ];
     if elm.without_obd() && OBD_ONLY.contains(&command.as_str()) {
         let text = commands::no_obd_text(&command);
@@ -546,6 +546,7 @@ fn run(argv: &[String]) -> i32 {
                 }
             }
         }
+        "pids" => commands::pids(&mut elm, as_json),
         "info" => commands::info(&mut elm),
         "uds" if !dids.is_empty() => {
             commands::uds_did(&mut elm, &uds_list, &dids, &opt.pack, as_json)

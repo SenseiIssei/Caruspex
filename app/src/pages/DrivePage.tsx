@@ -155,7 +155,7 @@ export default function DrivePage() {
           <Icon name="alert" size={22} />
           <span>
             {tu(
-              "Nicht während der Fahrt bedienen. Den Rechner sicher befestigen, so dass er nichts verdeckt; den Blick auf der Straße lassen. Bedienen darf nur der Beifahrer oder wer steht.",
+              "Nicht während der Fahrt bedienen. Das Gerät sicher befestigen, so dass es nichts verdeckt; den Blick auf der Straße lassen. Bedienen darf nur der Beifahrer oder wer steht.",
             )}
           </span>
         </div>

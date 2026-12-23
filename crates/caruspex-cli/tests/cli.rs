@@ -790,7 +790,9 @@ const ENET_NO_OBD_REC: &str = "tests/data/enet-no-obd.jsonl";
 
 #[test]
 fn obd_commands_on_a_car_without_obd_say_that_uds_is_the_way() {
-    for command in ["read", "live", "log", "freeze", "ecus", "health", "clear"] {
+    for command in [
+        "read", "live", "log", "pids", "freeze", "ecus", "health", "clear",
+    ] {
         let r = run(&[command, "--replay", ENET_NO_OBD_REC]);
         assert_eq!(r.code, 4, "{command}: {}{}", r.out, r.err);
         let text = format!("{}{}", r.out, r.err);
@@ -871,6 +873,17 @@ fn log_writes_a_file_and_never_over_an_old_one() {
     assert_eq!(again.code, 1);
     assert!(again.out.contains("already exists"), "{}", again.out);
     assert_eq!(kept, text);
+}
+
+#[test]
+fn pids_lists_what_the_car_offers() {
+    let r = run(&["pids", "--demo"]);
+    assert_eq!(r.code, 0, "{}", r.err);
+    assert!(r.out.starts_with("pid,name,unit\n"), "{}", r.out);
+    assert!(r.out.contains("\n0C,Engine speed,1/min\n"), "{}", r.out);
+    let json = run(&["pids", "--demo", "--json"]);
+    assert_eq!(json.code, 0, "{}", json.err);
+    assert!(json.out.contains("\"Engine speed\""), "{}", json.out);
 }
 
 #[test]
