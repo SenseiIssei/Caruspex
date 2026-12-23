@@ -252,8 +252,13 @@ function heavyDims(a: VehicleAnatomy, spec: HeavySpec, shape: Shape): Dims {
   const bit = (b: number) => estimate || (a.measuredFields & b) !== 0;
   if (bit(1)) d.L = Math.max(5, a.lengthMm / 1000);
   if (bit(2)) d.W = Math.min(2.6, Math.max(2.2, a.widthMm / 1000));
-  if (bit(4)) d.H = Math.max(2.6, a.heightMm / 1000);
+  // The glass of a cab sits at a fixed height: a lower cab, as the estimates
+  // of light trucks give it, would be squeezed.
+  const lowest = spec.kind === "citybus" || spec.kind === "coach" ? 2.6 : spec.cab === "conventional" ? 3.35 : spec.kind === "rigid" ? 3.45 : 3.05;
+  if (bit(4)) d.H = Math.max(lowest, a.heightMm / 1000);
   if (bit(8)) d.wb = a.wheelbaseMm / 1000;
+  // An estimate may not leave room for the rear lamps behind the last axle.
+  if (estimate && spec.kind !== "citybus" && spec.kind !== "coach") d.wb = Math.min(d.wb, Math.max(2.2, d.L - d.tandem - d.wheel - 0.7));
   return d;
 }
 
@@ -300,9 +305,10 @@ function plan(a: VehicleAnatomy, spec: HeavySpec, shape: Shape): { p: Plan; d: D
   const bus = spec.kind === "citybus" || spec.kind === "coach";
   const conventional = spec.cab === "conventional" && !bus;
   // Front overhang of the kind, kept so the last axle clears the rear end.
-  const wanted = spec.kind === "citybus" ? 2.7 : spec.kind === "coach" ? 2.65 : conventional ? 0.95 : 1.45;
+  // A small bus has the shorter overhang that goes with its length.
+  const wanted = bus ? (spec.kind === "citybus" ? 2.7 : 2.65) * Math.min(1, L / 11.5) : conventional ? 0.95 : 1.45;
   const span = d.wb + d.tandem;
-  const fo = Math.max(r + 0.2, Math.min(wanted, L - span - r - 0.15));
+  const fo = Math.max(r + 0.2, Math.min(wanted, L - span - (bus ? 1.1 : r + 0.35)));
   const frontAxle = xF - fo;
   const rearAxles = [frontAxle - d.wb];
   if (d.tandem > 0) rearAxles.push(frontAxle - d.wb - d.tandem);
@@ -318,7 +324,8 @@ function plan(a: VehicleAnatomy, spec: HeavySpec, shape: Shape): { p: Plan; d: D
         ...base,
         clearance: 0.22, cabBack: xR, cabHeight: H, floor: 0.34, frameTop: 0.34, chassisTop: H,
         cowlX: xF + 0.04, shieldTop: H - 0.3, glassTop: H - 0.3, belt: 0.95, beltRear: 1.15,
-        doors: [[xF - 1.55, xF - 0.32], [mid - 0.62, mid + 0.62], [rearAxle - r - 1.45, rearAxle - r - 0.2]],
+        // No room ahead of the front wheels of a small bus: its one door is behind them.
+        doors: fo - r < 1.7 ? [[frontAxle - r - 1.2, frontAxle - r - 0.25]] : [[xF - 1.55, xF - 0.32], [mid - 0.62, mid + 0.62], [rearAxle - r - 1.45, rearAxle - r - 0.2]],
       },
     };
   }
@@ -674,17 +681,19 @@ export function buildHeavyLayout(input: XrayInput): CarLayout {
     anchors.engine = anchors.motor;
     anchors.gearbox = anchors.motor;
   }
-  // Axles: the front beam, the rear axle housings with their differentials.
+  // Axles: the front beam, the rear axle housings with their differentials,
+  // beside the middle on a bus but clear of the twin tyres of a narrow one.
+  const diffZ = bus ? Math.min(0.3, W / 2 - 0.95) : 0;
   tubes.push({ id: "front-axle", layer: "drivetrain", points: [[frontAxle, r - 0.05, frontTrack / 2 - 0.2], [frontAxle, r - 0.05, -frontTrack / 2 + 0.2]], radius: 0.06, material: "metal", zones: [CarZone.Wheels] });
   rearAxles.forEach((x, i) => {
     const driven = wheels.some((w) => !w.front && w.center[0] === x && w.driven);
     tubes.push({ id: `rear-axle-${i}`, layer: "drivetrain", points: [[x, r, rearTrack / 2 - 0.25], [x, r, -rearTrack / 2 + 0.25]], radius: 0.075, material: "metal", zones: [CarZone.Gearbox], explode: [0, 0.05, 0] });
-    if (driven) parts.push(box(`rear-diff-${i}`, "drivetrain", "gearbox", [x, r, bus ? 0.3 : 0], [0.4, 0.4, 0.42], [CarZone.Gearbox]));
+    if (driven) parts.push(box(`rear-diff-${i}`, "drivetrain", "gearbox", [x, r, diffZ], [0.4, 0.4, 0.42], [CarZone.Gearbox]));
   });
   const drivenAxles = rearAxles.filter((x) => wheels.some((w) => !w.front && w.center[0] === x && w.driven));
   if (combustion) {
     const start: Vec3 = [gearbox[0] - engineFront * 0.45, gearbox[1], gearbox[2]];
-    const prop = [start, ...drivenAxles.map((x): Vec3 => [x + (bus ? -0.2 : 0.2), r + 0.02, bus ? 0.3 : 0])];
+    const prop = [start, ...drivenAxles.map((x): Vec3 => [x + (bus ? -0.2 : 0.2), r + 0.02, diffZ])];
     tubes.push({ id: "prop-shaft", layer: "drivetrain", points: dedupe(prop), radius: 0.05, material: "metal", zones: [CarZone.Gearbox] });
   }
 
@@ -696,16 +705,22 @@ export function buildHeavyLayout(input: XrayInput): CarLayout {
   const behindFront = frontAxle - r - 0.12;
   // Behind a bonnet the right side holds, from the front wheel back, the
   // second tank, the batteries and the exhaust box, one behind the other.
+  // Where the wheels stand close together the boxes are shorter.
+  const room = behindFront - rear0 - r;
+  const fit = truck ? Math.min(1, Math.max(0.3, (room - 0.1) / 1.55)) : 1;
+  const catalystLength = 0.95 * fit;
+  const batteryLength = 0.55 * fit;
+  const packLength = Math.min(1.5, Math.max(0.5, room - 0.7));
   let catalyst: Vec3;
   if (bus) catalyst = [xR + 0.9, engine[1] + 0.85, -0.65];
-  else if (conventional) catalyst = [Math.max(behindFront - 2.35, rear0 + r + 0.5), tankY + 0.02, -besideRail];
-  else catalyst = [behindFront - 0.55, tankY + 0.04, -besideRail];
+  else if (conventional) catalyst = [Math.max(behindFront - 2.35, rear0 + r + 0.025 + catalystLength / 2), tankY + 0.02, -besideRail];
+  else catalyst = [behindFront - 0.075 - catalystLength / 2, tankY + 0.04, -besideRail];
   if (combustion) {
     const turbo = anchors.turbo!;
     const down: Vec3 = bus ? [turbo[0], turbo[1] + 0.3, turbo[2] - 0.1] : [turbo[0] - 0.1, tankY + 0.3, turbo[2] - 0.1];
-    const tail: Vec3 = bus ? [xR + 0.25, catalyst[1] + 0.25, -0.95] : [catalyst[0] - 0.65, tankY - 0.25, -besideRail - 0.1];
-    tubes.push({ id: "exhaust", layer: "drivetrain", points: [turbo, down, [catalyst[0] + 0.55, catalyst[1], catalyst[2] + 0.2], catalyst, [catalyst[0] - 0.5, catalyst[1] - 0.05, catalyst[2]], tail], radius: 0.05, material: "exhaust", zones: [CarZone.Exhaust] });
-    parts.push(box("catalyst", "drivetrain", "exhaust", catalyst, [0.95, 0.55, 0.55], [CarZone.Exhaust]));
+    const tail: Vec3 = bus ? [xR + 0.25, catalyst[1] + 0.25, -0.95] : [catalyst[0] - catalystLength / 2 - 0.175, tankY - 0.25, -besideRail - 0.1];
+    tubes.push({ id: "exhaust", layer: "drivetrain", points: [turbo, down, [catalyst[0] + catalystLength / 2 + 0.075, catalyst[1], catalyst[2] + 0.2], catalyst, [catalyst[0] - catalystLength / 2 - 0.025, catalyst[1] - 0.05, catalyst[2]], tail], radius: 0.05, material: "exhaust", zones: [CarZone.Exhaust] });
+    parts.push(box("catalyst", "drivetrain", "exhaust", catalyst, [catalystLength, 0.55, 0.55], [CarZone.Exhaust]));
     anchors.exhaust = catalyst;
   }
 
@@ -727,27 +742,32 @@ export function buildHeavyLayout(input: XrayInput): CarLayout {
   // axle; an electric truck's packs along the frame.
   let fuel: Vec3 | null = null;
   // In an electric truck behind the drive battery.
-  const batteryX = !combustion ? behindFront - 1.9 : conventional ? Math.max(behindFront - 1.55, catalyst[0] + 0.8) : behindFront - 1.55;
+  const batteryX = !combustion
+    ? behindFront - 0.125 - packLength - batteryLength / 2
+    : Math.max(behindFront - 1.55, (conventional ? catalyst[0] + catalystLength / 2 + 0.05 : rear0 + r + 0.025) + batteryLength / 2);
   if (a.fuelTank) {
+    // Shorter where the wheels stand close together, with the AdBlue tank behind it.
+    const tankLength = Math.min(conventional ? 1.55 : 1.3, Math.max(0.6, room - 0.55));
     if (bus) fuel = spec.kind === "coach" ? [frontAxle - r - 0.55, 0.75, 0] : [frontAxle - r - 0.45, 0.62, -0.85];
-    else fuel = [behindFront - (conventional ? 0.8 : 0.66), tankY, besideRail];
-    const tankSize: [number, number, number] = bus ? (spec.kind === "coach" ? [0.6, 0.55, 1.2] : [0.6, 0.55, 0.45]) : [conventional ? 1.55 : 1.3, 0.62, 0.62];
+    else fuel = [behindFront - tankLength / 2 - (conventional ? 0.025 : 0.01), tankY, besideRail];
+    const tankSize: [number, number, number] = bus ? (spec.kind === "coach" ? [0.6, 0.55, 1.2] : [0.6, 0.55, 0.45]) : [tankLength, 0.62, 0.62];
     if (bus) parts.push(box("fuel-tank", "energy", "fuel", fuel, tankSize, [CarZone.FuelTank]));
     else parts.push({ ...cylinder("fuel-tank", "energy", "fuel", "x", fuel, tankSize[0], tankSize[1], [CarZone.FuelTank]), round: 0.3 });
     // The second tank gets what is left, and is left out on a short truck.
-    const second = Math.min(1.15, behindFront - 0.025 - (batteryX + 0.375));
+    const second = Math.min(1.15, behindFront - 0.025 - (batteryX + batteryLength / 2 + 0.1));
     if (conventional && second >= 0.5) parts.push(cylinder("fuel-tank-2", "energy", "fuel", "x", [behindFront - 0.025 - second / 2, tankY, -besideRail], second, 0.62, [CarZone.FuelTank]));
     anchors.fuel = [fuel[0], fuel[1] + 0.35, fuel[2]];
     if (combustion) {
       tubes.push({ id: "fuel-line", layer: "energy", points: [fuel, [fuel[0], tankY - 0.1, frameHalf - 0.05], [engine[0], tankY - 0.1, frameHalf - 0.05], [engine[0] - engineFront * 0.3, engine[1], block[2] / 2 + 0.05]], radius: 0.012, material: "fuel", zones: [CarZone.FuelTank, CarZone.Injection] });
-      const adblue: Vec3 = bus ? [xR + 2.0, 0.7, -0.85] : [fuel[0] - tankSize[0] / 2 - 0.35, tankY + 0.02, besideRail - 0.02];
+      // Clear of the rear wheels on a short bus or truck too.
+      const adblue: Vec3 = bus ? [Math.min(xR + 2.0, rear0 - r - 0.3), 0.7, -0.85] : [Math.max(fuel[0] - tankSize[0] / 2 - 0.35, rear0 + r + 0.25), tankY + 0.02, besideRail - 0.02];
       parts.push(box("adblue-tank", "energy", "fuel", adblue, [0.45, 0.5, 0.42], [CarZone.Exhaust]));
       tubes.push({ id: "adblue-line", layer: "energy", points: [adblue, [adblue[0], adblue[1] - 0.2, 0], [catalyst[0], catalyst[1] - 0.2, 0], catalyst], radius: 0.01, material: "fuel", zones: [CarZone.Exhaust] });
     }
   }
   if (!combustion) {
-    const packs: Vec3[] = bus ? [[0, p.H - 0.2, 0.5], [0, p.H - 0.2, -0.5]] : [[behindFront - 0.8, tankY, besideRail], [behindFront - 0.8, tankY, -besideRail]];
-    packs.forEach((q, i) => parts.push(box(i ? `hv-battery-${i}` : "hv-battery", "energy", "battery", q, bus ? [5, 0.3, 0.8] : [1.5, 0.62, 0.6], [CarZone.Electrics])));
+    const packs: Vec3[] = bus ? [[0, p.H - 0.2, 0.5], [0, p.H - 0.2, -0.5]] : [[behindFront - 0.05 - packLength / 2, tankY, besideRail], [behindFront - 0.05 - packLength / 2, tankY, -besideRail]];
+    packs.forEach((q, i) => parts.push(box(i ? `hv-battery-${i}` : "hv-battery", "energy", "battery", q, bus ? [5, 0.3, 0.8] : [packLength, 0.62, 0.6], [CarZone.Electrics])));
     anchors.hv = [packs[0]![0], packs[0]![1] + 0.35, packs[0]![2]];
     tubes.push({ id: "hv-cable-0", layer: "energy", points: [packs[0]!, [packs[0]![0], tankY, 0.2], [anchors.motor![0], tankY, 0.2], anchors.motor!], radius: 0.02, material: "hv", zones: [CarZone.Electrics] });
   }
@@ -756,7 +776,7 @@ export function buildHeavyLayout(input: XrayInput): CarLayout {
   // and the battery switch on it, the strand to the central electrics in
   // the cab, the socket's feed, and along the frame to the rear lamps.
   const battery: Vec3 = bus ? [frontAxle - r - 0.45, 0.55, 0.85] : [batteryX, conventional ? tankY : tankY + 0.02, -besideRail];
-  parts.push(box("battery12", "electrics", "electric", battery, [0.55, 0.5, 0.6], [CarZone.Electrics]));
+  parts.push(box("battery12", "electrics", "electric", battery, [batteryLength, 0.5, 0.6], [CarZone.Electrics]));
   anchors.battery = [battery[0], battery[1] + 0.32, battery[2]];
   const mainFuses: Vec3 = [battery[0], battery[1] + 0.3, battery[2] + Math.sign(battery[2]) * -0.15];
   parts.push(box("main-fuses", "electrics", "electric", mainFuses, [0.16, 0.08, 0.12], [CarZone.Electrics]));
