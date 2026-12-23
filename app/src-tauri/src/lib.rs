@@ -448,6 +448,7 @@ pub fn run() {
             commands::start_voltage_poll,
             commands::stop_voltage_poll,
             commands::read_custom,
+            commands::read_car_values,
             commands::start_custom_poll,
             commands::import_custom_csv,
             commands::trip_reset,

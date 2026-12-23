@@ -3,7 +3,8 @@
 use caruspex_data::ecu_addresses::alarm_units;
 use caruspex_i18n::l;
 use caruspex_record::{
-    CustomPid, CustomPidReader, USER_KEY_BASE, built_in_pid, obdb_pid, parse_torque_csv,
+    CustomPid, CustomPidReader, CustomReading, USER_KEY_BASE, built_in_pid, obdb_pid,
+    parse_torque_csv,
 };
 use serde_json::json;
 
@@ -126,7 +127,7 @@ impl Worker {
 
     // --- Manufacturer and user values (CustomPids) ------------------------------
 
-    fn find_custom(&self, key: i32) -> Option<CustomPid> {
+    pub(super) fn find_custom(&self, key: i32) -> Option<CustomPid> {
         built_in_pid(key)
             .or_else(|| self.user_pids.iter().find(|p| p.key == key).cloned())
             .or_else(|| obdb_pid(key))
@@ -163,10 +164,6 @@ impl Worker {
     /// Reads custom values and emits them; returns (ok, failed, first error).
     fn read_custom_now(&mut self, keys: &[i32]) -> (usize, usize, String) {
         let list: Vec<CustomPid> = keys.iter().filter_map(|&k| self.find_custom(k)).collect();
-        let mut ok = 0;
-        let mut bad = 0;
-        let mut first_error = String::new();
-        let mut rows = Vec::new();
         let readings = {
             // The reader restores the normal OBD addressing when it goes out
             // of scope, so the next OBD request works as before. The
@@ -176,6 +173,20 @@ impl Worker {
             let mut reader = CustomPidReader::new(&mut self.elm);
             reader.read_all_with(&list, Some(sessions))
         };
+        self.emit_readings(&list, readings)
+    }
+
+    /// Emits what was read of these values, in the same order; returns
+    /// (ok, failed, first error).
+    pub(super) fn emit_readings(
+        &self,
+        list: &[CustomPid],
+        readings: Vec<CustomReading>,
+    ) -> (usize, usize, String) {
+        let mut ok = 0;
+        let mut bad = 0;
+        let mut first_error = String::new();
+        let mut rows = Vec::new();
         for (pid, r) in list.iter().zip(readings) {
             if r.ok {
                 ok += 1;
