@@ -5,21 +5,26 @@ stay true. The CI does most of it; this list is what remains for a person.
 
 ## Before the tag
 
-1. **main is green**: Build, Audit and iOS on the commit that gets the tag.
+1. **Everything for this version is merged**: `gh pr list --state open` shows nothing that was not put off on purpose.
+   Fixes for security come first; what is not public yet is on the maintainer's own list, not here.
+2. **main is green**: Build, Audit and iOS on the commit that gets the tag.
    `gh run list --branch main --limit 10`
-2. **Audit of today**, not of last week: `gh workflow run audit.yml`, then look at the result. The tag runs it again
+3. **Audit of today**, not of last week: `gh workflow run audit.yml`, then look at the result. The tag runs it again
    and publishes nothing when it fails; by then a fix needs a new version. Exceptions that end soon are in
    `tools/audit_exceptions.toml`.
-3. **Open alerts**: the Security tab shows no open finding of Dependabot or CodeQL without a decision.
-4. **New in this version?** A new way to an adapter, file format, network request, permission, stored data, or
+4. **Open alerts**: the Security tab shows no open finding of Dependabot or CodeQL without a decision.
+5. **New in this version?** A new way to an adapter, file format, network request, permission, stored data, or
    anything that makes a car do something: is it in [risk-assessment.md](risk-assessment.md)? Do the
    [security page](../site/content/en/security.md) and the [privacy page](../site/content/en/privacy.md) still
    tell the truth?
-5. **Still free of money?** No price, no advantage for donors, no advertising, no data as a condition for use.
+6. **No release while this is not true**: "Read-only by default" in the row about the car link in
+   [risk-assessment.md](risk-assessment.md). Go through every way from the interface and the command line to the
+   car: each one only reads, asks before it acts, or is named there with what limits it.
+7. **Still free of money?** No price, no advantage for donors, no advertising, no data as a condition for use.
    Otherwise read [scope.md](scope.md) first.
-6. **Security fix in it?** The advisory is ready, the change list names it, and the advisory goes public together
+8. **Security fix in it?** The advisory is ready, the change list names it, and the advisory goes public together
    with the release.
-7. **The status lines** in this folder name a recent version, after reading the documents again.
+9. **The status lines** in this folder name a recent version, after reading the documents again.
 
 ## After the tag
 
