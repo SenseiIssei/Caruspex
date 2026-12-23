@@ -1825,6 +1825,9 @@ W08;4;AR AT;Saturn;Astra;I;;;
 1G8;4;MB MC MF MG MH MJ MN MP MT MV;Saturn;Sky;I;;;
 5GZ;4;C2 C7 CG CZ;Saturn;Vue;I;;;
 3GS;4;AL C1 CL D1 DC DL FL;Saturn;Vue;II;;;
+JAA;4;TF[SR];Holden;Rodeo;TF;;;
+JAA JAC;4;UBS;Holden;Jackaroo;UBS I;;1991;
+JAA JAC;4;UBS;Holden;Jackaroo;UBS II;1992;;
 # Honda, Acura
 ;4;SA2;Acura;ADX;I;;;1
 ;4;DE2 DE1 DE3;Acura;ILX;I;;;1
@@ -2298,6 +2301,17 @@ U5Y;4;H[1234567]F;Kia;XCeed;CD;;;1
 4NU;4;?;Isuzu;Ascender;I;;;
 4S2 JAC;5;K M;Isuzu;Rodeo;UE;;;
 4S2 JAC;5;J S;Isuzu;Trooper;;;;
+MPA;4;TF[SR];Isuzu;D-Max;I;;2012;
+MPA;4;TF[SR];Isuzu;D-Max;II;2012;2020;
+MPA;4;TF[SR]40 TFS41;Isuzu;D-Max;III;;;
+MPA;4;TF[SR]87;Isuzu;D-Max;III;2021;;
+MPA;4;UC[SR]85;Isuzu;MU-X;RF;;;1
+MPA;4;UC[SR]40;Isuzu;MU-X;RJ;;;1
+JAA;4;TF[SR];Isuzu;Pick-up;TF;;;
+JAA JAC;4;UBS;Isuzu;Trooper;UBS1;;1991;
+JAA JAC;4;UBS;Isuzu;Trooper;UBS2;1992;;
+JAA;4;WFR;Isuzu;Fargo;I;;;1
+JAB;4;JR1;Isuzu;Piazza;JR;;;1
 # Jaguar, Land Rover, Aston Martin
 SAD;4;F;Jaguar;E-Pace;X540;;;
 SAD;4;C;Jaguar;F-Pace;X761;;;
@@ -2566,57 +2580,60 @@ WME;4;EJ EK;Smart;Fortwo;451;;;1
 WME;4;FJ;Smart;Fortwo;453;;;
 WME;4;FK;Smart;Fortwo;453;;;1
 # MG, Rover, Maxus
-LSJ;4;WN506;MG;Cyberster;I;;;
-LSJ;4;A24[UW]9??S;MG;GS;I;;;1
-LSJ;4;A2439;MG;HS;I;;;
-LSJ;4;A24[UW]9??N;MG;HS;I;;;1
-LSJ;4;W9439;MG;HS;II;;;
-LSJ;4;W94U9;MG;HS;II;;;1
-LSJ;4;WR409;MG;IM6;I;;;1
-LSJ;4;Z14[EU]9;MG;MG3;I;;;1
-LSJ;4;WP439;MG;MG3;II;;;
-LSJ;4;WP4U9;MG;MG3;II;;;1
-LSJ;4;WH409;MG;MG4;I;;;
-LSJ;4;EB409;MG;MG4 EV Urban;I;;;1
-LSJ;4;E2409;MG;MG5;I;;;
-LSJ;4;W2[46]G9;MG;MG6;I;;;1
 SAR;4;RD[LMW]???2 RD[LMW]???[1AWXY];MG;MGF;I;;;
-LSJ;4;E2409;MG;Marvel R;I;;;
-LSJ;4;WC4W9;MG;QS;I;;;1
-LSJ;4;WS409;MG;S5;I;;;
-LSJ;4;WX409;MG;S6;I;;;
 SAR;4;RD[LMW]???2 RD[LMW]???[345];MG;TF;I;;;
-LSF;4;JM11C;MG;U9;I;;;1
 SAR;4;RF[LX]???[12345];MG;ZR;I;;;
 SAR;4;RTL???[12345];MG;ZS;I;;;
-LSJ;4;W7409;MG;ZS;II;;;
-LSJ;4;W74[CU]9;MG;ZS;II;;;1
-LSJ;4;WS439;MG;ZS;III;;;
-LSJ;4;WS4U9;MG;ZS;III;;;1
 SAR;4;RJW RJ[LX] RX[GX];MG;ZT;I;;;
-LSF;4;A431[BCJ];Maxus;D90;I;;;1
-LSH;4;14J7C??V;Maxus;Deliver 7;I;;;1
-LSF;4;AL11[AB];Maxus;Deliver 9;I;;;1
-LSH;4;14J7C??A;Maxus;Deliver 9;I;;;1
-LSF;4;AL110?[JKL];Maxus;EV80;I;;;1
-LSH;4;14J4C?[JKL]A;Maxus;EV80;I;;;1
-LSK;4;G48C1;Maxus;Mifa 9;I;;;1
-LSF;4;AM11C AM11[AB];Maxus;T60;I;;;1
-LSF;4;AM120;Maxus;T90 EV;I;;;1
-LSF;4;AL11C AM11C;Maxus;Terron 9;I;;;1
-LSH;4;14JTC;Maxus;V80;I;;;1
-LSF;4;AM110;Maxus;eDeliver 3;I;;;1
-LSH;4;14C4C;Maxus;eDeliver 3;I;;;1
-LSF;4;AL110?[MNPRST];Maxus;eDeliver 9;I;;;1
-LSH;4;14J4C?[MNPRST]A;Maxus;eDeliver 9;I;;;
-LSK;4;G47C1;Maxus;Euniq 5;I;;;1
-LSK;4;G47C1;Maxus;eUniq 6;I;;;1
 SAR;4;RF[MWYZ]???[AWX];Rover;200;III;;;
 SAR;4;RF[MWYZ]???[12345Y];Rover;25;I;;;
 SAR;4;RT[CLSZ]???[AWX];Rover;400;II;;;
 SAR;4;RT[CSZ]???[12345Y];Rover;45;I;;;
 SAR;4;RJ[3HSZ];Rover;75;I;;;
 SAR;4;RXC;Rover;75;I;;;1
+LSJ;4;W74[CU]9 W7409;MG;ZS;II;;;
+LSJ;4;WS4U9 WS439;MG;ZS;III;;;
+LSJ;4;WS409;MG;S5;I;;;
+LSJ;4;WX409;MG;S6;I;;;
+LSJ;4;A24[UW]9??N A2439;MG;HS;I;;;
+LSJ;4;A24[UW]9??S;MG;GS;I;;;1
+LSJ;4;W94U9 W9439;MG;HS;II;;;
+LSJ;4;WH409;MG;MG4;I;;;
+LSJ;4;EB409;MG;MG4 EV Urban;I;;;
+LSJ;4;E2409;MG;MG5;I;;;
+LSJ;4;E2409;MG;Marvel R;I;;;
+LSJ;4;Z14[EU]9;MG;MG3;I;;;1
+LSJ;4;WP4U9 WP439;MG;MG3;II;;;
+LSJ;4;WN506;MG;Cyberster;I;;;
+LSJ;4;WC4W9 WC439;MG;S9;I;;;1
+LSJ;4;WC4W9;MG;QS;I;;;1
+LSJ;4;W2[46]G9;MG;MG6;I;;;1
+LSJ;4;WR409;MG;IM6;I;;;1
+LSF;4;JM11C;MG;U9;I;;;1
+SDP;4;RD;MG;TF;I;;;1
+SDP;4;Z1;MG;MG3;I;;;1
+SDP;4;W7;MG;ZS;II;;;1
+LSH;4;14J7C??A;Maxus;Deliver 9;I;;;
+LSH;4;14J7C??V;Maxus;Deliver 7;I;;;1
+LSF;4;AL11[AB];Maxus;Deliver 9;I;;;
+LSH;4;14J4C?[MNPRST]A;Maxus;eDeliver 9;I;;;
+LSH;4;14J4C?[HJKL]A;Maxus;EV80;I;;;1
+LSH;4;14J4C?[RST]D 14K4C;Maxus;Dana V1;I;;;1
+LSF;4;AL110?[MNPRST];Maxus;eDeliver 9;I;;;1
+LSF;4;AL110?[JKL];Maxus;EV80;I;;;1
+LSH;4;14C[34]C;Maxus;eDeliver 3;I;;;
+LSF;4;AM110;Maxus;eDeliver 3;I;;;
+LSH;4;14JTC;Maxus;V80;I;;;1
+LSF;4;AM11[AB];Maxus;T60;I;;;1
+LSF;4;AM11C;Maxus;T60;I;;;
+LSF;4;AM11C;Maxus;Terron 9;I;;;
+LSF;4;AL11C AL160;Maxus;Terron 9;I;;;1
+LSF;4;AM120;Maxus;T90 EV;I;;;
+LSF;4;A431[BCJ];Maxus;D90;I;;;1
+LSK;4;G47C1;Maxus;Euniq 5;I;;;1
+LSK;4;G47C1;Maxus;eUniq 6;I;;;1
+LSK;4;G47C1;Maxus;Dana V1;I;;;1
+LSK;4;G48C1;Maxus;Mifa 9;I;;;1
 # Mitsubishi
 JA3;5;M44 N74;Mitsubishi;3000GT;Z16;;;
 JMA JMB;6;Z1;Mitsubishi;3000GT;Z16;;;
@@ -3092,6 +3109,8 @@ W0L;4;000088[CDEF];Opel;Ascona;C;;;
 W0L;4;000089[CDEFGH];Opel;Ascona;C;;;
 W0L;4;000089[KLMNPRS];Opel;Vectra;A;;;
 W0L;4;WT;Opel;Cascada;I;;;
+JAA;4;TF[SR];Opel;Campo;TF;;;
+JAA JAC;4;UBS;Opel;Monterey;I;1992;;
 # Peugeot, Citroën, DS
 VF7;4;AZ;Citroën;2CV;I;;;
 VF7;4;ZA;Citroën;AX;I;;;
@@ -3301,81 +3320,107 @@ YS3;4;G;Saab;9-5;II;;;
 5S3;4;?;Saab;9-7X;I;;;
 YS3;4;D;Saab;900;II;;1998;
 YS3;4;C;Saab;9000;I;;;
+YS3 YK1;4;A;Saab;900;I;;;
+YS3 YK1;4;B;Saab;99;I;;1983;y
 # Subaru
-4S4;4;WM;Subaru;Ascent;WM;;;1
-JF1;4;ZC;Subaru;BRZ;ZC6;;;
-JF1;4;ZD;Subaru;BRZ;ZD8;;;
-4S4;4;BT;Subaru;Baja;I;2003;2006;1
-4S4 JF2;4;GU;Subaru;Crosstrek;GU;;;1
-JF1;4;GU7;Subaru;Crosstrek;GU;;;1
-JF1;4;GUE;Subaru;Crosstrek;GU;;;
+JF1;4;AABAA;Subaru;Solterra;I;;;
+JF1;4;ADDFC;Subaru;Solterra;I;;;1
 JF1;4;AGDHC;Subaru;E-Outback;I;;;
-JTM;4;BGAHC;Subaru;E-Outback;I;;;
+JF1;4;BABAE BBBBE BCBBE;Subaru;Uncharted;I;;;1
+JTM;4;ABABA;Subaru;Solterra;I;;;
+JTM;4;BDAFC BEAGC;Subaru;Solterra;I;;;1
+JTM;4;AAAAE;Subaru;Uncharted;I;;;1
+JTM;4;BGAHC;Subaru;E-Outback;I;;;1
+JF1;4;BC BF BJ;Subaru;Legacy;BC;;;
+JF1;4;BD BG;Subaru;Legacy;BD;;;
+JF1 4S3;4;BG;Subaru;Outback;BG;;;
+JF1;4;BE BH;Subaru;Legacy;BE;;;
+JF1 4S3;4;BH;Subaru;Outback;BH;;;
+JF2;4;BH;Subaru;Outback;BH;;;1
+JF1;4;BL BP;Subaru;Legacy;BL;;;
+JF1 4S4;4;BP;Subaru;Outback;BP;;;
+JF2;4;BP;Subaru;Outback;BP;;;1
+JF1;4;BM BR;Subaru;Legacy;BM;;;
+JF1 4S4;4;BR;Subaru;Outback;BR;;;
+JF2;4;BR;Subaru;Outback;BR;;;1
+JF1;4;BN;Subaru;Legacy;BN;;;1
+JF1 4S4;4;BS;Subaru;Outback;BS;;;
+JF2;4;BS;Subaru;Outback;BS;;;1
+JF1;4;BT;Subaru;Outback;BT;;;
+JF2;4;BT;Subaru;Outback;BT;;;1
+4S3;4;BD BK;Subaru;Legacy;BD;;;1
+4S3;4;BG;Subaru;Legacy;BD;;;
+4S3;4;BK;Subaru;Outback;BG;;;1
+4S3;4;BE;Subaru;Legacy;BE;;;1
+4S3;4;BE;Subaru;Outback;BH;;;1
+4S3;4;BH;Subaru;Legacy;BE;;;
+4S3;4;BL;Subaru;Legacy;BL;;;
+4S3;4;BP;Subaru;Legacy;BL;;;1
+4S4;4;BL;Subaru;Legacy;BL;;;1
+4S4;4;BL;Subaru;Outback;BP;;;1
+4S3;4;BM;Subaru;Legacy;BM;;;
+4S3;4;BN;Subaru;Legacy;BN;;;
+4S3;4;BW;Subaru;Legacy;BW;;;
+4S4;4;BT;Subaru;Baja;I;2003;2006;
+4S4;4;BT;Subaru;Outback;BT;2019;;
+JF2;4;BU;Subaru;Outback;BU;;;
+JF1;4;GC GF;Subaru;Impreza;GC;;;
+JF1;4;GM;Subaru;Impreza;GC;;;1
+JF1;4;GD GG;Subaru;Impreza;GD;;;
+JF1;4;GE GH;Subaru;Impreza;GE;;;
+JF1;4;GR GV;Subaru;Impreza WRX;GR;;;
+JF1;4;GJ GP[37] GPA;Subaru;Impreza;GJ;;;
+4S3;4;GK GT;Subaru;Impreza;GK;;;
+JF1;4;GPD GP[37];Subaru;XV;GP;;;
+JF2;4;GP;Subaru;XV;GP;;;
+JF1;4;GTE GT[37];Subaru;XV;GT;;;
+JF1;4;GT[37];Subaru;Impreza;GK;;;
+JF2;4;GT;Subaru;XV;GT;;;
+JF1;4;GUE GU7;Subaru;Crosstrek;GU;;;
+JF1;4;GU7 GU[AH];Subaru;Impreza;GU;;;
+JF2 4S4;4;GU;Subaru;Crosstrek;GU;;;
 JF1;4;SF;Subaru;Forester;SF;;;
 JF2;4;SF;Subaru;Forester;SF;;;1
 JF1;4;SG;Subaru;Forester;SG;;;
 JF2;4;SG;Subaru;Forester;SG;;;1
 JF1 JF2;4;SH;Subaru;Forester;SH;;;
 JF1 JF2;4;SJ;Subaru;Forester;SJ;;;
-JF1;4;SK;Subaru;Forester;SK;;;1
-JF2;4;SK;Subaru;Forester;SK;;;
-4S4 JF1;4;SL;Subaru;Forester;SL;;;1
-JF2;4;SL;Subaru;Forester;SL;;;
-JF1;4;GC GF;Subaru;Impreza;GC;;;
-JF1;4;GM;Subaru;Impreza;GC;;;1
-JF1;4;GD GG;Subaru;Impreza;GD;;;
-JF1;4;GE GH GR GV;Subaru;Impreza;GE;;;
-JF1;4;GJ GP[37];Subaru;Impreza;GJ;;;
-JF1;4;GPA;Subaru;Impreza;GJ;;;1
-4S3;4;GK GT;Subaru;Impreza;GK;;;1
-JF1;4;GT[37];Subaru;Impreza;GK;;;
-JF1;4;GU7 GU[AH];Subaru;Impreza;GU;;;1
-JF1;4;KA;Subaru;Justy;KAD;;;1
-JF1;4;KD;Subaru;Justy;KAD;;;
-JF1;4;BC BF BJ;Subaru;Legacy;BC;;;
-4S3;4;BD BG BK;Subaru;Legacy;BD;;;1
-JF1;4;BD BG;Subaru;Legacy;BD;;;
-4S3;4;BE;Subaru;Legacy;BE;;;1
-4S3;4;BH;Subaru;Legacy;BE;;;
-JF1;4;BE BH;Subaru;Legacy;BE;;;
-4S3;4;BL BP;Subaru;Legacy;BL;;;1
-4S4;4;BL;Subaru;Legacy;BL;;;1
-JF1;4;BL BP;Subaru;Legacy;BL;;;
-4S3;4;BM;Subaru;Legacy;BM;;;1
-JF1;4;BM BR;Subaru;Legacy;BM;;;
-4S3 JF1;4;BN;Subaru;Legacy;BN;;;1
-4S3;4;BW;Subaru;Legacy;BW;;;1
-JF1;4;VM;Subaru;Levorg;VM;;;
-JF1;4;VN;Subaru;Levorg;VN;;;1
-4S3;4;BG BK;Subaru;Outback;BG;;;1
-JF1;4;BG;Subaru;Outback;BG;;;
-4S3;4;BE;Subaru;Outback;BH;;;1
-4S3 JF1;4;BH;Subaru;Outback;BH;;;
-JF2;4;BH;Subaru;Outback;BH;;;1
-4S4;4;BL;Subaru;Outback;BP;;;1
-4S4 JF1;4;BP;Subaru;Outback;BP;;;
-JF2;4;BP;Subaru;Outback;BP;;;1
-4S4 JF1;4;BR;Subaru;Outback;BR;;;
-JF2;4;BR;Subaru;Outback;BR;;;1
-4S4 JF1 JF2;4;BS;Subaru;Outback;BS;;;1
-4S4;4;BT;Subaru;Outback;BT;2019;;1
-JF1 JF2;4;BT;Subaru;Outback;BT;;;1
-JF2;4;BU;Subaru;Outback;BU;;;
-JF1;4;CX;Subaru;SVX;CXW;;;
-JF2;4;CX;Subaru;SVX;CXW;;;1
-JF1;4;AABAA;Subaru;Solterra;I;;;
-JF1;4;ADDFC;Subaru;Solterra;I;;;1
-JTM;4;ABABA BDAFC BEAGC;Subaru;Solterra;I;;;
-4S4;4;WX;Subaru;Tribeca;WX;;;
-JF1;4;BABAE BBBBE BCBBE;Subaru;Uncharted;I;;;1
-JTM;4;AAAAE;Subaru;Uncharted;I;;;
+JF1 JF2;4;SK;Subaru;Forester;SK;;;
+JF1 JF2;4;SL;Subaru;Forester;SL;;;
+4S4;4;SL;Subaru;Forester;SL;;;1
 JF1;4;VA;Subaru;WRX;VA;;;
 JF1;4;VB;Subaru;WRX;VB;;;
-JF1;4;GPD;Subaru;XV;GP;;;1
-JF1;4;GP[37];Subaru;XV;GP;;;
-JF2;4;GP;Subaru;XV;GP;;;1
-JF1;4;GTE GT[37];Subaru;XV;GT;;;
-JF2;4;GT;Subaru;XV;GT;;;1
+JF1;4;VM;Subaru;Levorg;VM;;;
+JF1;4;VN;Subaru;Levorg;VN;;;1
+JF1;4;ZC;Subaru;BRZ;ZC6;;;
+JF1;4;ZD;Subaru;BRZ;ZD8;;;
+4S4;4;WX;Subaru;Tribeca;WX;;;
+4S4;4;WM;Subaru;Ascent;WM;;;
+JF1;4;CX;Subaru;SVX;CXW;;;
+JF2;4;CX;Subaru;SVX;CXW;;;1
+JF1;4;KA KD;Subaru;Justy;KAD;;;
+JDA;4;M3[01]0F;Subaru;Justy;IV;;;
+JF1;4;AC AG AK AN;Subaru;Leone;III;;;
+JF1;4;AB AF AJ AM AW;Subaru;Leone;II;;;1
+JF1;4;AX;Subaru;XT;I;;;1
+JF2;4;AC AK AN;Subaru;Leone;III;;;1
+JF2;4;AM;Subaru;Leone;II;;;1
+JF2;4;AT;Subaru;BRAT;II;;;1
+JF3;4;AU AV;Subaru;BRAT;II;;;1
+JF1;4;BU;Subaru;Outback;BU;;;1
+JF2;4;BG;Subaru;Legacy;BD;;;1
+JF2;4;BG;Subaru;Outback;BG;;;1
+JF1;4;GK;Subaru;Impreza;GK;;;1
+JF1;4;KJ;Subaru;Libero;I;;;
+JF3;4;KJ;Subaru;Libero;I;;;1
+JF3;4;FA;Subaru;Libero;II;;;1
+JF1;4;KK;Subaru;Vivio;I;;;1
+JF3;4;KN;Subaru;Rex;II;;;1
+JF3;4;KP;Subaru;Rex;III;;;1
+JF2;4;KA;Subaru;Justy;KAD;;;1
+JF1;4;YA;Subaru;Exiga;YA;;;1
+TSM;4;NH;Subaru;Justy;III;;;1
+JTD;4;K[CJ]3C3;Subaru;Trezia;P120;;;n1
 # Suzuki
 MHY;4;GD;Suzuki;APV;GD;;;1
 JST;4;GB;Suzuki;Across;AXAP54;;;1
@@ -3785,6 +3830,7 @@ JTM;6;BAA BBA DEB DFB;Toyota;bZ4X;EA10;;;n
 JTM;6;DHB;Toyota;bZ4X Touring;I;;;n
 JTM;6;DJB;Toyota;bZ4X Touring;I;;;n1
 JTN;6;110;Toyota;iQ;AJ10;;;n1
+JTD;4;K[CJ]3C3;Toyota;Verso-S;I;;;n1
 # Volvo, Polestar
 LPS;5;[DE]0YL;Polestar;Polestar 1;I;;;u
 LPS YSM;6;3KA;Polestar;Polestar 2;I;;;u
@@ -3945,6 +3991,57 @@ YV2 YV5;4;V0 VB VH VZ;Volvo Trucks;FE;;2006;;
 YV2 YV5;4;F2 F4;Volvo Trucks;FL7/FL10/FL12;FL (heavy);;1999;
 YV2 YV5;4;H2 H3;Volvo Trucks;F10/F12/F16;F;;1995;
 YV2 YV5;4;N2;Volvo Trucks;N7/N10/N12;N;;1991;1
+# Volkswagen, Audi, Porsche, SEAT, Škoda, Bentley
+WP0;7;91[Z0123456789X][BCDEFGHJK]S 93[Z0123456789X][BCDEFGHJK]S;Porsche;911;G-Modell;;;
+WP0;7;96[Z0123456789X][KLM]S;Porsche;911;964;;;
+WP0;7;96Z[NPR]S4;Porsche;911;964;;;1
+WP0;4;A[BC]296[0123456789X][NPR]S BB296[0123456789X][NPR]S CB296[0123456789X][NPR]S;Porsche;911;964;;;1
+WP0;7;[9A]9[Z0123456789X][XY1234]S;Porsche;911;996;;;
+WP0;7;[9A]9[Z0123456789X][789AB]S;Porsche;911;997;;;
+WP0;7;[9A]9[Z0123456789X][DEFGHJK]S;Porsche;911;991;;;
+WP0;7;[9A]9[Z0123456789X][LMNP]S;Porsche;911;992;;;
+WP0;7;99[Z0123456789X][RSTVW]S3;Porsche;911;993;;;1
+WP0;7;[9A]9[Z0123456789X][RSTVW]S2;Porsche;911;992;;;1
+WP0;7;99[Z0123456789X][W56]S6;Porsche;911;996;;;1
+WP0;7;[9A]9[Z0123456789X][56C]S7;Porsche;911;997;;;1
+WP0;7;[9A]9[Z0123456789X]CS1;Porsche;911;991;;;1
+WP0;7;92[Z0123456789X][BCDEFGHJ]N 93[Z0123456789X][BCDEF]N;Porsche;924;I;;;
+WP0;7;94[Z0123456789X][CDEFGHJKLM][NS] 95[Z0123456789X][GHJKLM]N;Porsche;944;I;;;
+WP0;7;92[Z0123456789X][BCDEFGHJKLMNPRS]S;Porsche;928;I;;;
+WP0;7;96Z[NPRS]S8;Porsche;968;I;;;1
+WP0;4;AA296[0123456789X][NPRS]S CA296[0123456789X][NPRS]S;Porsche;968;I;;;1
+WP0;4;C[ABCDEFGH][0123456789ABCDEFGH][9A]8[0123456789X][VWXY1234][SUK];Porsche;Boxster;986;;;
+WP0;4;C[ABCDEFGH][0123456789ABCDEFGH][9A]8[0123456789X][56789ABC][SUK];Porsche;Boxster;987;;;
+WP0;4;C[ABCDEFGH][0123456789ABCDEFGH][9A]8[0123456789X][DEFG][SUK];Porsche;Boxster;981;;;
+WP0;4;C[ABCDEFGH][0123456789ABCDEFGH][9A]8[0123456789X][HJKLMNPRST][SUK];Porsche;718 Boxster;982;;;
+WP0;4;A[ABCDEFGH][0123456789ABCDEFGH][9A]8[0123456789X][6789ABC][SUK];Porsche;Cayman;987c;;;
+WP0;4;A[ABCDEFGH][0123456789ABCDEFGH][9A]8[0123456789X][EFG][SUK];Porsche;Cayman;981c;;;
+WP0;4;A[ABCDEFGH][0123456789ABCDEFGH][9A]8[0123456789X][HJKLMNPRST][SUK];Porsche;718 Cayman;982c;;;
+WP0;7;98Z[VWXY1234][SU];Porsche;Boxster;986;;;
+WP0;7;98[Z0123456789X][56789ABC][SUK];Porsche;Boxster;987;;;
+WP0;7;98[Z0123456789X][6789ABC][SUK];Porsche;Cayman;987c;;;
+WP0;7;98[Z0123456789X][DEFG][SUK];Porsche;Boxster;981;;;
+WP0;7;98[Z0123456789X][EFG][SUK];Porsche;Cayman;981c;;;
+WP0;7;98[Z0123456789X][HJKLMNPRST][SUK];Porsche;718 Boxster;982;;;
+WP0;7;98[Z0123456789X][HJKLMNPRST][SUK];Porsche;718 Cayman;982c;;;
+WP0;7;98[Z0123456789X][56789ABC][SUK]7[02];Porsche;Boxster;987;;;1
+WP0;7;98[Z0123456789X][6789ABC][SUK]7[57];Porsche;Cayman;987c;;;1
+WP0;7;98[Z0123456789X][DEFG][SUK]1[0123];Porsche;Boxster;981;;;1
+WP0;7;98[Z0123456789X][EFG][SUK]1[68];Porsche;Cayman;981c;;;1
+WP0;7;98[Z0123456789X][HJKLMNPRST][SUK]2[0123];Porsche;718 Boxster;982;;;1
+WP0;7;98[Z0123456789X][HJKLMNPRST][SUK]2[5678];Porsche;718 Cayman;982c;;;1
+WP0;7;98[Z0123456789X][456]L;Porsche;Carrera GT;980;;;
+WP0;7;91Z[EF]S8 A1[0123456789X][EF]S;Porsche;918 Spyder;918;;;1
+WP0;7;[9A]7[Z0123456789X][ABCDEFG][LNSD];Porsche;Panamera;970;;;
+WP0;7;[9A]7[Z0123456789X][HJKLMNPR][LNSD];Porsche;Panamera;971;;;
+WP0;7;YA;Porsche;Panamera;972;;;
+WP0;7;Y1;Porsche;Taycan;J1;;;
+WP1;7;9P AP;Porsche;Cayenne;9PA;;;
+WP1;7;92 A2;Porsche;Cayenne;92A;;;
+WP1;7;9Y AY;Porsche;Cayenne;9Y0;;;
+WP1;7;X1;Porsche;Cayenne Electric;I;;;
+WP1;7;95 A5;Porsche;Macan;95B;;;
+WP1;7;XA;Porsche;Macan Electric;XAB;;;
 # BYD, Great Wall, Chery, Geely and other makers
 LC0;4;C74C4?T4 CE4CB?S4 CE4CB?T4;BYD;Atto 2;I;;;1
 LGX;4;CE4CB?S2 CE4CB?SG CE4CB?T2 CE4CB?TG;BYD;Atto 2;I;;;1
@@ -4011,3 +4108,7 @@ L6T;4;DC202;Zeekr;001;I;;;1
 L6T;4;EF604;Zeekr;009;I;;;1
 L6T;4;ZA1S4 ZA1S5;Zeekr;7X;I;;;1
 L6T;4;BX201 BX203 BX2SC BX2SD;Zeekr;X;I;;;1
+SFZ;4;R;Tesla;Roadster;I;;;1
+7FC;4;T;Rivian;R1T;I;;;
+7PD;4;S;Rivian;R1S;I;;;
+50E;4;A;Lucid;Air;I;;;1

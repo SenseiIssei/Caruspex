@@ -298,7 +298,7 @@ static WMI: &[WmiEntry] = &[
     w("SAL", "Land Rover", "Land Rover", STD, JLR, NO_COUNTRY),
     w("SC6", "INEOS Automotive (SUV)", "INEOS", STD, NO_CODE, NO_COUNTRY),
     w("SH7", "INEOS Automotive (pick-up)", "INEOS", STD, NO_CODE, NO_COUNTRY),
-    w("SAX", "Austin Rover Group", "Austin|Rover", UNK, NO_CODE, NO_COUNTRY),
+    w("SAX", "Austin Rover Group", "Austin|Rover|MG|Mini|Triumph", UNK, NO_CODE, NO_COUNTRY),
     w("SCA", "Rolls-Royce", "Rolls-Royce", STD, NO_CODE, NO_COUNTRY),
     w("SLA", "Rolls-Royce (SUV)", "Rolls-Royce", STD, NO_CODE, NO_COUNTRY),
     w("SCB", "Bentley", "Bentley", STD, NO_CODE, NO_COUNTRY),
@@ -1301,8 +1301,10 @@ const YEAR_RULES: &[(&str, Year)] = &[
     ("ZAC", Guess(2010, 2099)),
     // Mazda.
     ("JM1 JM3", Always),
-    ("3MZ 3MV JM6 JM7", Letter),
-    ("JMZ JM0", IfBuilt(2001, 2009)),
+    ("3MZ 3MV JM6", Letter),
+    ("JM7", In(1995, 2099)),
+    ("JMZ", IfBuilt(2001, 2009)),
+    ("JM0", IfBuilt(2001, 2099)),
     ("3MD JM4 YCM MM0 MP2", Never),
     // Toyota and Lexus: a 0 outside North America, letters of its own in vans.
     ("YAR", Never),
@@ -1317,12 +1319,24 @@ const YEAR_RULES: &[(&str, Year)] = &[
     ("JMB JMF XMC XMD", In(1995, 2099)),
     ("MMA MMB MMC", In(1995, 2099)),
     ("JA3 JA4", Always),
-    // Subaru.
+    // Subaru: none in the old series, but the electric cars use their letters
+    // again. None in the cars Daihatsu, Suzuki and Toyota built.
+    ("JF1AABAA JF1ADDFC JF1AGDHC JF1BABAE JF1BBBBE JF1BCBBE", In(2022, 2099)),
+    ("JF1A JF1B[CFJ] JF1K JF2A JF2K JF1CX JF2CX", Never),
+    ("JDAM3[01]0F TSMNH JTDK[CJ]3C3", Never),
     ("JF1 JF2", In(1995, 2099)),
+    // Porsche: the Cayenne was the first with this code.
+    ("WP1", In(2002, 2099)),
+    // Isuzu trucks outside North America; those for the USA have a digit at
+    // position 5.
+    ("JAAN JAL@@", Never),
+    // Tesla from China, Germany and England.
+    ("LRW XP7 SFZ", In(2008, 2099)),
     // Suzuki for North America, elsewhere a 0.
     ("JS2 JS3", Always),
     // Rover and MG: other letters until 1998.
     ("SAR", In(1998, 2005)),
+    ("SAX", Never),
     // Jaguar with the old layout has none, Land Rover had letters of its own
     // until 1995.
     ("SAJJ SAJDD SAJDK SALLH", Never),
@@ -1362,7 +1376,16 @@ fn name_brand(info: &mut VinInfo) -> crate::vin_models::Found {
         return found;
     }
     if let [first, rest @ ..] = found.models.as_slice() {
-        if first.brand != info.brand && rest.iter().all(|g| g.brand == first.brand) {
+        if rest.iter().any(|g| g.brand != first.brand) {
+            // The same car under two names: a Toyota Verso-S, a Subaru Trezia.
+            info.brand.clear();
+            info.brand_candidates.clear();
+            for g in &found.models {
+                if !info.brand_candidates.iter().any(|b| b == g.brand) {
+                    info.brand_candidates.push(g.brand.to_string());
+                }
+            }
+        } else if first.brand != info.brand {
             info.brand = first.brand.to_string();
             info.brand_candidates = vec![info.brand.clone()];
         }
@@ -1397,6 +1420,11 @@ pub fn decode_vin(input: &str, current_year: i32) -> VinInfo {
         normalised.push(c);
     }
     info.vin = normalised;
+    // A Porsche with the letter O instead of the zero, as in many papers.
+    if info.vin.starts_with("WPO") {
+        info.vin.replace_range(2..3, "0");
+        ioq = info.vin.contains(['I', 'O', 'Q']);
+    }
     let v = info.vin.clone();
     let vb = v.as_bytes();
 
@@ -1679,6 +1707,7 @@ pub fn decode_vin(input: &str, current_year: i32) -> VinInfo {
         info.model_years = vec![found.year];
     } else if match year_rule {
         Some(IfBuilt(..)) => found.years_off > 1,
+        Some(In(..)) => found.years_off > crate::vin_models::TOLERANCE,
         _ => rule == UNK && found.years_off > crate::vin_models::TOLERANCE,
     } {
         info.model_years.clear();

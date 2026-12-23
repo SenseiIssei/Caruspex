@@ -1878,3 +1878,109 @@ fn an_assumed_socket_promises_no_full_diagnosis() {
     let yaris = catalog::find_generation("Toyota", "Yaris", 2015).unwrap();
     assert_eq!(catalog::support_for(yaris, 2015, 0), ObdSupport::Full);
 }
+
+#[test]
+fn an_old_porsche_is_not_taken_for_a_new_one() {
+    let _g = lock();
+    // The same keys at positions 7 and 8 came back after 30 years. The plant
+    // and the characters behind it tell the cars apart.
+    for (vin, want, year) in [
+        ("WP0ZZZ92ZEN400001", "Porsche 924 I", 1984),
+        ("WP0ZZZ92ZES840001", "Porsche 928 I", 1984),
+        ("WP0ZZZ95ZGN140001", "Porsche 944 I", 1986),
+        ("WP0ZZZ91ZES100001", "Porsche 911 G-Modell", 1984),
+        ("WP0ZZZ99ZTS310001", "Porsche 911 993", 1996),
+        ("WP0ZZZ99ZTS210001", "Porsche 911 992", 2026),
+        ("WP0ZZZ96ZNS800001", "Porsche 968 I", 1992),
+        ("WP0ZZZ96ZNS400001", "Porsche 911 964", 1992),
+        ("WP0ZZZ98Z8U720001", "Porsche Boxster 987", 2008),
+        ("WP0ZZZ98Z8U750001", "Porsche Cayman 987c", 2008),
+        ("WP1ZZZ92ZEL400001", "Porsche Cayenne 92A", 2014),
+    ] {
+        assert_eq!(models_of(vin), (want.to_string(), false), "{vin}");
+        assert_eq!(decode_vin(vin, 2026).model_year, year, "{vin}");
+    }
+    // Many papers have the letter O instead of the zero.
+    let typed = decode_vin("WPOZZZ99ZTS310001", 2026);
+    assert!(typed.valid, "{:?}", typed.problems);
+    assert_eq!(typed.vin, "WP0ZZZ99ZTS310001");
+    // Any other O is still pointed out.
+    assert!(!decode_vin("WPOZZZ99ZTS31OOO1", 2026).valid);
+}
+
+#[test]
+fn a_subaru_that_another_maker_built_is_a_subaru() {
+    let _g = lock();
+    for (vin, want) in [
+        ("JDAM300F001000001", "Subaru Justy IV"),
+        ("TSMNHY21S00500001", "Subaru Justy III"),
+        ("JF1BC5LJ3SB000001", "Subaru Legacy BC"),
+        ("JF1BCBBE0TG000001", "Subaru Uncharted I"),
+        ("JF1AC4AY0AB000001", "Subaru Leone III"),
+        ("JF1AGDHC0TG000001", "Subaru E-Outback I"),
+        ("JF1GRFKH3AG000001", "Subaru Impreza WRX GR"),
+    ] {
+        assert_eq!(models_of(vin), (want.to_string(), false), "{vin}");
+    }
+    // The Sirion has the same numbers but for the last letter of its type.
+    assert_eq!(brand_of("JDAM301S001000001"), "");
+    // The Trezia and the Verso-S cannot be told apart.
+    let twins = decode_vin("JTDKC3C3001000001", 2026);
+    assert_eq!(twins.brand, "");
+    assert_eq!(twins.brand_candidates.len(), 2);
+    assert_eq!(
+        models_of("JTDKC3C3001000001"),
+        ("Trezia|Verso-S".to_string(), true)
+    );
+    // Before 1995 position 10 mostly holds something else.
+    assert_eq!(decode_vin("JF1GC5LJ3PB000001", 2026).model_year, 0);
+}
+
+#[test]
+fn isuzu_writes_the_type_into_the_vin() {
+    let _g = lock();
+    assert_eq!(models_of("MPATFS85JFT000001").0, "Isuzu D-Max II");
+    assert_eq!(models_of("MPATFS86J8T000001").0, "Isuzu D-Max I");
+    assert_eq!(models_of("MPATFS40JLT000001").0, "Isuzu D-Max III");
+    // 87 stands for the second until 2020 and for the third after that.
+    assert_eq!(models_of("MPATFS87JKT000001").0, "Isuzu D-Max II");
+    assert_eq!(models_of("MPATFS87JPT000001").0, "Isuzu D-Max III");
+    assert_eq!(models_of("MPAUCS85GHT000001").0, "Isuzu MU-X RF");
+    // Trucks: position 10 is no model year, but it is in those for the USA.
+    assert_eq!(decode_vin("JAANLR85HF7100001", 2026).model_year, 0);
+    assert_eq!(decode_vin("JALFRR90HF7000001", 2026).model_year, 0);
+    assert_eq!(
+        decode_vin(&with_check_digit("JALB4B14027000001"), 2026).model_year,
+        2002
+    );
+}
+
+#[test]
+fn mg_saab_mazda_and_the_young_makers_name_their_models() {
+    let _g = lock();
+    for (vin, want) in [
+        ("SDPRDWBZ88D000001", "MG TF I"),
+        ("YS3AL35L5R7000001", "Saab 900 I"),
+        ("YS3DD35B5V2000001", "Saab 900 II"),
+        ("YS3DD35B5X2000001", "Saab 9-3 I"),
+        ("YS3FB49S431000001", "Saab 9-3 II"),
+        ("LVRHDAEDXMN000001", "Mazda CX-30 EV (China) DM"),
+        ("JM7GG34F761000001", "Mazda 6 GG"),
+        ("SFZRE11B3B3000001", "Tesla Roadster I"),
+    ] {
+        assert_eq!(models_of(vin).0, want, "{vin}");
+    }
+    assert_eq!(decode_vin("JM7GG34F761000001", 2026).model_year, 2006);
+    // A Metro of the eighties has no year at position 10.
+    let metro = decode_vin("SAXXFWNA1AD000001", 2026);
+    assert_eq!(metro.model_year, 0);
+    assert!(metro.brand_candidates.iter().any(|b| b == "MG"));
+    // Tesla exists since 2008, so the letter stands for one year only.
+    assert_eq!(decode_vin("LRW3E7EK0NC000001", 2026).model_years, [2022]);
+    for (start, want) in [
+        ("7FCTGAAA0PN000001", "Rivian R1T I"),
+        ("7PDSGABA0PN000001", "Rivian R1S I"),
+    ] {
+        assert_eq!(models_of(&with_check_digit(start)).0, want);
+    }
+}
