@@ -9,7 +9,7 @@ Alles blijft op je computer:
 | Wat | Wanneer | Waar |
 |---|---|---|
 | Instellingen | altijd | de instellingenmap van je systeem (de knop **Opslaglocatie openen** in de instellingen laat die zien) |
-| Garage: VIN, auto, controles, kilometerstanden, de laatste tien scans van alle regelapparaten (onderdeelnummers, softwareversies, foutcodes), de laatste werkende verbinding | na het verbinden van een auto | naast de instellingen, in de gegevensmap van Caruspex |
+| Garage: VIN, auto, controles, kilometerstanden, de laatste tien scans van alle regelapparaten (onderdeelnummers, softwareversies, foutcodes), de laatste twintig resultaten van de componenttests (modus 06), de laatste werkende verbinding | na het verbinden van een auto | naast de instellingen, in de gegevensmap van Caruspex |
 | Opnames en CSV-bestanden | alleen als je ze start | waar je ze opslaat |
 | Logbestand | alleen als je het in de instellingen aanzet | het pad dat je kiest |
 | Crashrapporten | alleen als Caruspex crasht | de map `crash-reports` naast de garage |
@@ -22,6 +22,10 @@ Je kunt elk van deze bestanden op elk moment verwijderen.
 Bij elke installatie, ook na een update vanaf een oudere versie, vraagt Caruspex één keer of het naar updates moet zoeken. Pas na een ja vraagt het aan GitHub of er een nieuwere versie is, bij het starten en daarna elke zes uur zolang het draait. Daarbij wordt niets over jou of de auto meegestuurd. Zonder ja gaat er geen verzoek naar GitHub. Je kunt dit altijd wijzigen in de instellingen, onder **Venster en taal**. Verder maakt Caruspex geen verbinding met internet. Het contact met een wifi-adapter, een ENET-kabel of een DoIP-auto blijft in je lokale netwerk.
 
 Alleen de op GitHub gepubliceerde releases zoeken naar updates; een kopie die je zelf bouwt doet dat nooit. Zoekt Caruspex naar een update of downloadt het er een, dan ziet GitHub, zoals bij elke download, het IP-adres van de computer en de versie van Caruspex; Caruspex zelf verstuurt en bewaart verder niets, en niemand anders, het project inbegrepen, ziet het. Daarvoor geldt de privacyverklaring van GitHub. Updates komen alleen uit de releases van de Caruspex-repository. Knoppen als **Melden op GitHub** openen alleen je browser; wat je daar plaatst, bepaal je zelf.
+
+## iPhone en iPad
+
+Caruspex vraagt om Bluetooth om een Bluetooth LE-adapter te bereiken en om het lokale netwerk om een wifi-adapter te bereiken. Het vraagt nooit om je locatie. De app zoekt niet naar updates en maakt geen verbinding met internet; nieuwe versies komen via Apple. Installeer je een testversie via TestFlight, dan geeft Apple crashrapporten, gebruikscijfers en de feedback die je stuurt door aan het project. Daarvoor geldt het privacybeleid van Apple.
 
 ## Android
 

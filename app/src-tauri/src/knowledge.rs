@@ -21,7 +21,7 @@ use caruspex_i18n::{Language, l, language, translate_core_owned, with_language};
 use caruspex_protocols::kwp1281::{ecu_name, known_ecus};
 use caruspex_record::{
     car_packs_for, listen_packs_for, obdb_pack_pids, obdb_packs_for, pack_category, pack_listens,
-    pack_names, pack_names_cars, pack_title, pack_title_en, pack_values_en,
+    pack_names, pack_names_cars, pack_title, pack_title_en, pack_values_en, packs_for_model,
 };
 use caruspex_vehicles::anatomy;
 use caruspex_vehicles::catalog::{self, BodyType, VehicleGeneration};
@@ -314,6 +314,15 @@ fn built_in_pack_json(id: &'static str, alarm: &[EcuDefinition]) -> Value {
             "listen": listen,
         })
     }
+}
+
+/// The built-in packs with the battery of the detected car. The used car
+/// check asks the same table.
+pub fn packs_for_car(generation_id: Option<usize>) -> Vec<&'static str> {
+    generation_id
+        .and_then(|id| catalog::all().get(id))
+        .map(|g| packs_for_model(g.brand, g.model))
+        .unwrap_or_default()
 }
 
 /// The OBDb packs for a car of the catalog (generation id and model year,
@@ -761,6 +770,22 @@ mod tests {
         // No car, a car without OBDb data, a year outside the packs.
         assert!(obdb_packs(None, 2023).as_array().unwrap().is_empty());
         assert!(obdb_packs(Some(id), 1990).as_array().unwrap().is_empty());
+    }
+
+    #[test]
+    fn the_battery_page_gets_the_pack_of_the_car() {
+        let first = |search: &str| {
+            let hit = catalog_search(search, 5);
+            let id = hit[0]["id"].as_u64().unwrap() as usize;
+            packs_for_car(Some(id)).first().copied()
+        };
+        assert_eq!(first("tesla model 3"), Some("tesla-model3-y"));
+        assert_eq!(first("tesla model y"), Some("tesla-model3-y"));
+        assert_eq!(first("hyundai kona"), Some("hyundai-kona-niro-ev"));
+        // Another car than the Ioniq of the pack, and one without a pack.
+        assert_eq!(first("ioniq 5"), None);
+        assert_eq!(first("tesla model s"), None);
+        assert!(packs_for_car(None).is_empty());
     }
 
     #[test]

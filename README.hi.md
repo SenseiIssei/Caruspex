@@ -31,13 +31,13 @@ Windows, Linux और macOS के लिए ओपन-सोर्स वाह
 
 **2. डाउनलोड, मुफ़्त और बिना खाते के**
 
-[Windows](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-windows-x64-setup.exe) · [macOS (Apple Silicon)](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) · [Linux AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) · [Debian, Ubuntu](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) · [सभी फ़ाइलें](https://github.com/SenseiIssei/Caruspex/releases/latest)
+[Windows](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-windows-x64-setup.exe) · [macOS (Apple Silicon)](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) · [Linux AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) · [Debian, Ubuntu](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) · [Android](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) · [सभी फ़ाइलें](https://github.com/SenseiIssei/Caruspex/releases/latest)
 
-पैकेज अभी साइन नहीं किए गए हैं, इसलिए सिस्टम एक बार पूछता है। Windows: "More info", फिर "Run anyway"। macOS: पहली कोशिश के बाद System Settings, Privacy & Security, "Open Anyway"।
+पैकेज अभी साइन नहीं किए गए हैं, इसलिए सिस्टम एक बार पूछता है। Windows: "More info", फिर "Run anyway"। macOS: पहली कोशिश के बाद System Settings, Privacy & Security, "Open Anyway"। Android: फ़ाइल खोलें और ब्राउज़र को एक बार अनजान ऐप इंस्टॉल करने की अनुमति दें। Android इसलिए पूछता है क्योंकि ऐप Play Store से नहीं आता।
 
 **3. लगाएँ, इग्निशन चालू करें, "अडैप्टर खोजें"**
 
-Caruspex दिखाता है कि उसे क्या मिला, एक क्लिक से कनेक्ट होता है। यह केवल पढ़ता है; फ़ॉल्ट मिटाना या कोई पुर्ज़ा चलाना आपसे पूछने के बाद ही करता है। iPhone और Android के लिए ऐप तैयार हो रहा है। अब तक इसे कुछ ही असली कारों पर आज़माया गया है, इसलिए [टेस्ट रिपोर्ट](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) सबकी मदद करती है।
+Caruspex दिखाता है कि उसे क्या मिला, एक क्लिक से कनेक्ट होता है। यह केवल पढ़ता है; फ़ॉल्ट मिटाना या कोई पुर्ज़ा चलाना आपसे पूछने के बाद ही करता है। iPhone ऐप TestFlight से जाँचा जा रहा है और अभी App Store में नहीं है। अब तक इसे कुछ ही असली कारों पर आज़माया गया है, इसलिए [टेस्ट रिपोर्ट](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) सबकी मदद करती है।
 <!-- /start -->
 
 <!-- docs -->
@@ -327,6 +327,7 @@ Caruspex एक शौकिया प्रोजेक्ट है, जिस
 | macOS 13 और नया, Apple Silicon | `Caruspex-<version>-macos.dmg` | ऐप को Applications में खींचें |
 | Linux, x86_64 | `Caruspex-<version>-linux-x86_64.AppImage` | `chmod +x` करें और चलाएँ |
 | Debian और Ubuntu, 64-बिट | `Caruspex-<version>-linux-amd64.deb` | `sudo apt install ./Caruspex-<version>-linux-amd64.deb` से इंस्टॉल करें |
+| Android 7 और नया (ARM, 64-bit) | `Caruspex-<version>-android-arm64.apk` | फ़ाइल खोलें और ब्राउज़र को एक बार अनजान ऐप इंस्टॉल करने की अनुमति दें। Android इसलिए पूछता है क्योंकि ऐप Play Store से नहीं आता। |
 | सिर्फ़ कमांड-लाइन टूल | `caruspex_cli-<version>-windows-x64.zip`, `caruspex_cli-<version>-linux-x86_64.tar.gz`, `caruspex_cli-<version>-macos.tar.gz` | स्क्रिप्ट और सर्वर के लिए, बिना इंटरफ़ेस |
 
 पैकेज अभी साइन नहीं किए गए हैं, इसलिए सिस्टम एक बार पूछता है। Windows: "More info", फिर "Run anyway"। macOS: पहली कोशिश के बाद System Settings, Privacy & Security, "Open Anyway"।

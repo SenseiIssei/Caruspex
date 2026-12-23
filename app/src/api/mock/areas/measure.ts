@@ -21,7 +21,7 @@ import type {
 import { ENGINE_START_SECONDS, simulate } from "../car";
 import { L } from "../core";
 import packData from "../data/pid-packs.json";
-import { readLive, sessionHandlers, setCustomTick, startLoop } from "../session";
+import { readLive, sessionHandlers, setCustomTick, startLoop, stopLiveLoop } from "../session";
 import { appSeconds, busy, car, emit, link, subscribe, wait, type PartialHandlers } from "../runtime";
 
 const W = "caruspex::Worker";
@@ -1305,6 +1305,38 @@ export const measureHandlers: PartialHandlers = {
       // Every value is one request; the silent ones wait for the timeout.
       await wait(Math.min(2500, 60 + keys.length * 45));
       emit("custom_read", readCustomNow(keys));
+    });
+  },
+
+  // One control unit after the other, like Worker::read_car_values.
+  read_car_values: async ({ keys }) => {
+    if (!link.connected) {
+      emit("car_values_finished", { cancelled: true });
+      return;
+    }
+    stopLiveLoop();
+    link.cancel = false;
+    await busy(async () => {
+      const units: number[][] = [];
+      const byHeader = new Map<string, number[]>();
+      for (const key of keys) {
+        const header = known.get(key)?.value.header ?? "";
+        const unit = byHeader.get(header);
+        if (unit) unit.push(key);
+        else units.push(byHeader.set(header, [key]).get(header)!);
+      }
+      for (const [index, unit] of units.entries()) {
+        if (link.cancel || !link.connected) break;
+        emit("car_values_progress", { name: "", index, total: units.length });
+        await wait(120 + unit.length * 25);
+        const read = unit.filter((key) => readCustomNow([key]).ok > 0);
+        emit("car_values_unit", {
+          answer: read.length > 0 ? "yes" : "silent",
+          read,
+          missing: unit.filter((key) => !read.includes(key)),
+        });
+      }
+      emit("car_values_finished", { cancelled: link.cancel || !link.connected });
     });
   },
 
