@@ -85,13 +85,34 @@ const PCAN_ERROR_ILLHW: u32 = 0x1400;
 const PCAN_ERROR_ILLPARAMVAL: u32 = 0x8000;
 const PCAN_ERROR_INITIALIZE: u32 = 0x4000000;
 
+#[link(name = "kernel32")]
+unsafe extern "system" {
+    fn SetEvent(handle: *mut c_void) -> i32;
+}
+
 struct Pcan {
+    /// The receive event, 0 without one.
+    event: isize,
+    /// How often CAN_Read was called.
+    reads: u32,
     open: Option<u16>,
     inbox: VecDeque<TPCANMsg>,
     engine: Engine,
 }
 
+impl Pcan {
+    /// A frame comes in, and the driver signals the event.
+    fn arrive(&mut self, m: TPCANMsg) {
+        self.inbox.push_back(m);
+        if self.event != 0 {
+            unsafe { SetEvent(self.event as *mut c_void) };
+        }
+    }
+}
+
 static PCAN: Mutex<Pcan> = Mutex::new(Pcan {
+    event: 0,
+    reads: 0,
     open: None,
     inbox: VecDeque::new(),
     engine: Engine { held: Vec::new() },
@@ -152,6 +173,7 @@ pub unsafe extern "system" fn CAN_Read(
     _time: *mut TPCANTimestamp,
 ) -> u32 {
     let mut s = pcan();
+    s.reads += 1;
     if s.open != Some(channel) {
         return PCAN_ERROR_INITIALIZE;
     }
@@ -174,12 +196,11 @@ pub unsafe extern "system" fn CAN_Write(channel: u16, message: *mut TPCANMsg) ->
     }
     let m = unsafe { *message };
     // Our own frame back as an echo.
-    s.inbox
-        .push_back(pcan_message(m.id, m.msg_type | 0x20, &m.data[..m.len as usize]));
+    s.arrive(pcan_message(m.id, m.msg_type | 0x20, &m.data[..m.len as usize]));
     if m.msg_type & 0x02 == 0 {
         let answers = s.engine.frame(m.id, &m.data[..m.len as usize]);
         for a in answers {
-            s.inbox.push_back(pcan_message(0x7E8, 0, &a));
+            s.arrive(pcan_message(0x7E8, 0, &a));
         }
     }
     0
@@ -205,6 +226,48 @@ pub unsafe extern "system" fn CAN_GetValue(
     };
     unsafe { *buffer.cast::<u32>() = condition };
     0
+}
+
+/// # Safety
+/// `buffer` must hold `length` bytes.
+#[unsafe(no_mangle)]
+pub unsafe extern "system" fn CAN_SetValue(
+    channel: u16,
+    parameter: u8,
+    buffer: *mut c_void,
+    length: u32,
+) -> u32 {
+    let mut s = pcan();
+    if s.open != Some(channel) {
+        return PCAN_ERROR_INITIALIZE;
+    }
+    // PCAN_RECEIVE_EVENT takes one HANDLE.
+    if parameter != 0x03 || length as usize != size_of::<isize>() {
+        return PCAN_ERROR_ILLPARAMVAL;
+    }
+    s.event = unsafe { *buffer.cast::<isize>() };
+    0
+}
+
+/// For the tests: how often CAN_Read was called.
+#[unsafe(no_mangle)]
+pub extern "system" fn fake_pcan_reads() -> u32 {
+    pcan().reads
+}
+
+/// For the tests: whether an event is named.
+#[unsafe(no_mangle)]
+pub extern "system" fn fake_pcan_has_event() -> bool {
+    pcan().event != 0
+}
+
+/// For the tests: a frame of the car after `millis`, unasked.
+#[unsafe(no_mangle)]
+pub extern "system" fn fake_pcan_frame_after(millis: u32) {
+    std::thread::spawn(move || {
+        std::thread::sleep(std::time::Duration::from_millis(millis.into()));
+        pcan().arrive(pcan_message(0x123, 0, &[1, 2, 3]));
+    });
 }
 
 /// # Safety

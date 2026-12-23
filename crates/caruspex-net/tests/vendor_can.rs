@@ -9,6 +9,7 @@ mod common;
 
 use std::path::PathBuf;
 use std::process::Command;
+use std::time::Instant;
 
 use caruspex_net::can_bus::{
     CanElm, CanVendor, VendorChannel, open_vendor_can, vendor_channels_in,
@@ -43,6 +44,40 @@ fn vin_through(link: Box<dyn caruspex_net::CanLink>) -> String {
     elm.read_vin()
 }
 
+/// Waiting for a frame costs next to nothing, and the frame is there at once.
+fn pcan_waits_for_the_event(path: &str) {
+    // SAFETY: the library was built from fake-can-vendors/, the types are
+    // those of its functions.
+    let library = unsafe { libloading::Library::new(path) }.unwrap();
+    let reads: extern "system" fn() -> u32 = unsafe { *library.get(b"fake_pcan_reads\0").unwrap() };
+    let has_event: extern "system" fn() -> bool =
+        unsafe { *library.get(b"fake_pcan_has_event\0").unwrap() };
+    let frame_after: extern "system" fn(u32) =
+        unsafe { *library.get(b"fake_pcan_frame_after\0").unwrap() };
+
+    let mut link = open_vendor_can(CanVendor::Pcan, path, "USB1", 500000).unwrap();
+    assert!(has_event());
+    let before = reads();
+    assert!(link.receive(500).is_none());
+    let idle = reads() - before;
+    assert!(idle <= 10, "{idle} reads in half a second without a frame");
+
+    // Faster than the look that comes without the event; the best of five,
+    // the computer may be busy.
+    let fastest = (0..5)
+        .map(|_| {
+            frame_after(5);
+            let start = Instant::now();
+            assert_eq!(link.receive(5000).unwrap().id, 0x123);
+            start.elapsed().as_millis()
+        })
+        .min()
+        .unwrap();
+    assert!(fastest < 80, "{fastest} ms");
+    drop(link);
+    assert!(!has_event(), "the driver keeps no closed handle");
+}
+
 #[test]
 fn pcan_basic_and_kvaser_canlib_carry_obd_on_can() {
     let library = fake_library();
@@ -59,6 +94,7 @@ fn pcan_basic_and_kvaser_canlib_carry_obd_on_can() {
     let link = open_vendor_can(CanVendor::Pcan, library, "usb1", 500000).unwrap();
     assert_eq!(link.name(), "PCAN USB1");
     assert_eq!(vin_through(link), "WAUZZZ8V5LA012345");
+    pcan_waits_for_the_event(library);
     let error = open_vendor_can(CanVendor::Pcan, library, "USB1", 250000)
         .err()
         .unwrap();

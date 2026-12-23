@@ -56,6 +56,17 @@ pub(crate) fn wait_out(started: Instant, timeout_ms: u64) {
     }
 }
 
+/// Waits until `millis` have gone since `started` ([`now_ms`]), and not at
+/// all when they have: the pace of a series that is read round after round.
+/// A car is slower than that by itself, but a recording answers at once, and
+/// every round would only be one more copy of the same values.
+pub fn pace(started: u64, millis: u64) {
+    let left = (started + millis).saturating_sub(now_ms());
+    if left > 0 {
+        sleep_ms(left);
+    }
+}
+
 pub fn sleep_ms(milliseconds: u64) {
     if virtual_now_us().is_some() {
         advance_virtual_us(milliseconds * 1000);

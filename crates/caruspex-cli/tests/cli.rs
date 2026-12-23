@@ -175,6 +175,39 @@ fn demo_ecus_lists_every_unit() {
 }
 
 #[test]
+fn clear_live_info_and_ecus_give_json_too() {
+    let json = |args: &[&str]| -> (serde_json::Value, i32) {
+        let r = run(args);
+        let v = serde_json::from_str(&r.out).unwrap_or_else(|e| panic!("{args:?}: {e}\n{}", r.out));
+        (v, r.code)
+    };
+    let (v, code) = json(&["clear", "--demo", "--json"]);
+    assert_eq!((&v["cleared"], code), (&true.into(), 0));
+    let (v, code) = json(&["clear", "--replay", DEMO_REC, "--json"]);
+    assert_eq!((&v["cleared"], code), (&false.into(), 4));
+    assert!(!v["error"].as_str().unwrap().is_empty());
+
+    let (v, code) = json(&["live", "--demo", "--json"]);
+    assert_eq!(code, 0);
+    let values = v["values"].as_array().unwrap();
+    assert_eq!(values.len(), 12);
+    assert!(values.iter().any(|v| v["name"] == "Engine speed"));
+
+    let (v, code) = json(&["info", "--demo", "--json"]);
+    assert_eq!((&v["vin"], code), (&"YCXDE15C7MC048217".into(), 0));
+    assert_eq!(v["freezeFrame"]["dtc"], "P0171");
+    assert_eq!(v["freezeFrame"]["values"].as_array().unwrap().len(), 9);
+
+    let (v, code) = json(&["ecus", "--demo", "--json"]);
+    assert_eq!(code, 0);
+    assert!(v["status"].as_array().unwrap().len() > 1);
+    assert!(!v["faults"].as_array().unwrap().is_empty());
+    let units = v["units"].as_array().unwrap();
+    assert!(!units[0]["calibrationIds"].as_array().unwrap().is_empty());
+    assert!(!v["values"].as_array().unwrap().is_empty());
+}
+
+#[test]
 fn demo_lifetime_values() {
     let r = run(&["lifetime", "--demo"]);
     assert_eq!(r.code, 0, "{}", r.out);
@@ -720,6 +753,14 @@ fn report_falls_back_to_english_for_other_scripts() {
     assert_eq!(v["pages"], 4);
     assert_eq!(v["faults"], 3);
     assert!(String::from_utf8_lossy(&file.bytes()).contains("(Diagnostic report) Tj"));
+}
+
+#[test]
+fn a_recording_is_not_read_faster_than_a_car_answers() {
+    let r = run(&["health", "--replay", DEMO_REC, "--seconds", "1", "--json"]);
+    let v: serde_json::Value = serde_json::from_str(&r.out).unwrap();
+    let taken = v["liveSeries"]["snapshots"].as_i64().unwrap();
+    assert!((1..=21).contains(&taken), "{taken} rounds in a second");
 }
 
 #[test]

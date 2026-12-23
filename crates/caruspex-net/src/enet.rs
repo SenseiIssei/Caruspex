@@ -32,7 +32,7 @@ use caruspex_link::Transport;
 use caruspex_link::socket_read::{nothing_yet, read_within, receive_within};
 use caruspex_link::timing::now_ms;
 
-use crate::elm_front::{self, ElmBackend, ElmFront};
+use crate::elm_front::{self, ElmBackend, ElmFront, first_frame_pci, length_line};
 use crate::text::is_hex;
 
 pub mod hsfz {
@@ -1067,13 +1067,16 @@ impl EnetElm {
                 }
                 continue;
             }
-            // Multi frame: first frame with six bytes, then seven each.
+            // Multi frame: first frame with six bytes (two when the length
+            // needs more than twelve bits), then seven each.
+            let pci = first_frame_pci(d.len());
+            let first_part = 8 - pci.len();
             if self.front.headers {
-                let mut first = vec![0x10 | ((d.len() >> 8) & 0x0F) as u8, (d.len() & 0xFF) as u8];
-                first.extend_from_slice(&d[..6]);
+                let mut first = pci;
+                first.extend_from_slice(&d[..first_part]);
                 lines.push(self.id_text(id) + &self.hex(&first));
                 let mut index = 1usize;
-                let mut at = 6;
+                let mut at = first_part;
                 while at < d.len() {
                     let mut cf = vec![0x20 | (index & 0x0F) as u8];
                     cf.extend_from_slice(&d[at..(at + 7).min(d.len())]);
@@ -1083,15 +1086,15 @@ impl EnetElm {
                     index += 1;
                 }
             } else {
-                lines.push(format!("{:03X}", d.len()));
+                lines.push(length_line(d.len()));
                 let mut index = 0usize;
                 let mut at = 0;
                 while at < d.len() {
-                    let take = if at == 0 { 6 } else { 7 };
+                    let take = if at == 0 { first_part } else { 7 };
                     let part = &d[at..(at + take).min(d.len())];
                     lines.push(format!(
-                        "{}{}{}",
-                        index % 10,
+                        "{:X}{}{}",
+                        index % 16,
                         if self.front.spaces { ": " } else { ":" },
                         self.hex(part)
                     ));
@@ -1167,9 +1170,8 @@ impl EnetElm {
                     frame.push(d.len() as u8);
                     frame.extend_from_slice(d);
                 } else {
-                    frame.push(0x10 | ((d.len() >> 8) & 0x0F) as u8);
-                    frame.push((d.len() & 0xFF) as u8);
-                    frame.extend_from_slice(&d[..5]);
+                    frame.extend(first_frame_pci(d.len()));
+                    frame.extend_from_slice(&d[..8 - frame.len()]);
                 }
                 frame.resize(8, 0x00);
                 lines.push(
@@ -1193,15 +1195,12 @@ impl EnetElm {
             return vec![line(self, &frame)];
         }
         // First frame now, the consecutive frames after the flow control.
-        let mut first = vec![
-            tester,
-            0x10 | ((d.len() >> 8) & 0x0F) as u8,
-            (d.len() & 0xFF) as u8,
-        ];
-        first.extend_from_slice(&d[..5]);
+        let mut first = vec![tester];
+        first.extend(first_frame_pci(d.len()));
+        let mut at = 8 - first.len();
+        first.extend_from_slice(&d[..at]);
         self.raw_pending.clear();
         let mut index = 1usize;
-        let mut at = 5;
         while at < d.len() {
             let mut cf = vec![tester, 0x20 | (index & 0x0F) as u8];
             cf.extend_from_slice(&d[at..(at + 6).min(d.len())]);
