@@ -19,7 +19,7 @@
 use crate::common::{Level, TrafficLight};
 use crate::message::{Message, text};
 use crate::truck_health::TruckUnit;
-use crate::used_car::{Ctx, HealthSummary, MileageReading, UsedCarReport};
+use crate::used_car::{Ctx, HealthSummary, MileageReading, UsedCarReport, no_verdict, state_known};
 
 // The rules, one module per topic of the report.
 mod faults;
@@ -180,7 +180,7 @@ pub fn evaluate_used_truck(input: &TruckUsedInput) -> TruckUsedReport {
     let warnings = count(Level::Warning);
     let (light, headline, summary) = if critical > 0.0 {
         (
-            TrafficLight::Red,
+            Some(TrafficLight::Red),
             text(
                 "Vorsicht: vor dem Kauf klären",
                 "Careful: clear up before buying",
@@ -193,7 +193,7 @@ pub fn evaluate_used_truck(input: &TruckUsedInput) -> TruckUsedReport {
         )
     } else if warnings > 0.0 {
         (
-            TrafficLight::Yellow,
+            Some(TrafficLight::Yellow),
             text("Mit Fragen kaufen", "Buy with questions"),
             text(
                 "Punkte, die Sie mit dem Verkäufer besprechen sollten: %1. Nichts davon schließt einen Kauf aus, aber es gehört in den Preis oder in den Kaufvertrag.",
@@ -201,9 +201,11 @@ pub fn evaluate_used_truck(input: &TruckUsedInput) -> TruckUsedReport {
             )
             .num(warnings, 0),
         )
+    } else if !state_known(&c.items) {
+        no_verdict()
     } else {
         (
-            TrafficLight::Green,
+            Some(TrafficLight::Green),
             text("Unauffällig", "Nothing unusual"),
             text(
                 "Die Steuergeräte zeigen nichts, was gegen das Fahrzeug spricht. Probefahrt, Wartungsnachweise und ein Blick unter das Fahrzeug ersetzt das nicht.",

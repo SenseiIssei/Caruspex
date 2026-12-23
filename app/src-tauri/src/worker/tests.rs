@@ -295,6 +295,56 @@ fn health_check_reports_a_score() {
     assert_eq!(progress.last().unwrap()["percent"], 100);
 }
 
+/// The adapter and the bus work, but the car answers no question.
+struct Unanswered(Vec<u8>);
+
+impl Transport for Unanswered {
+    fn write(&mut self, data: &[u8]) -> bool {
+        let answer = match String::from_utf8_lossy(data).trim() {
+            "ATZ" | "ATI" => "ELM327 v1.5",
+            "ATDPN" => "6",
+            "ATDP" => "ISO 15765-4 (CAN 11/500)",
+            "0100" => "410000000000",
+            line if line.starts_with("AT") => "OK",
+            _ => "NO DATA",
+        };
+        self.0 = format!("{answer}\r\r>").into_bytes();
+        true
+    }
+    fn read(&mut self, _timeout_ms: u64) -> Vec<u8> {
+        std::mem::take(&mut self.0)
+    }
+    fn flush_input(&mut self) {}
+    fn name(&self) -> String {
+        "unanswered".into()
+    }
+}
+
+#[test]
+fn a_car_that_answers_nothing_gets_no_points_and_no_colour() {
+    let sink = Arc::new(Collect::default());
+    let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
+    worker.apply_settings(AppSettings::default());
+    worker.used_car_live_seconds = 1;
+    worker.handle(Job::OpenTransport {
+        transport: Box::new(Unanswered(Vec::new())),
+        protocol_order: "6".into(),
+    });
+    sink.take();
+    worker.handle(Job::HealthCheck(1));
+    let events = sink.take();
+    let row = &Collect::named(&events, "health_result")[0]["row"];
+    assert_eq!(row["score"], -1, "{row}");
+    assert_eq!(row["grade"], -1, "{row}");
+    assert_eq!(row["checksRun"], 0, "{row}");
+    assert!(row["findings"].as_array().unwrap().is_empty(), "{row}");
+    worker.handle(Job::UsedCarCheck(String::new()));
+    let events = sink.take();
+    let row = &Collect::named(&events, "used_car_result")[0]["row"];
+    assert_eq!(row["healthScore"], -1, "{row}");
+    assert_eq!(row["light"], -1, "{row}");
+}
+
 fn items(row: &Value) -> Vec<String> {
     row["items"]
         .as_array()

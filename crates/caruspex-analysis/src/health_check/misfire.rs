@@ -48,7 +48,6 @@ pub(super) fn check_mode06(c: &mut Ctx) {
         );
         return;
     }
-    c.ran();
     let mut evaluated = 0;
     let mut problems = 0;
     for r in &input.monitor_results {
@@ -138,6 +137,20 @@ pub(super) fn check_mode06(c: &mut Ctx) {
             );
         }
     }
+    if evaluated == 0 {
+        // An answer without one finished test says nothing about the car.
+        c.skip(
+            "mode06",
+            title,
+            format(
+                "Das Steuergerät hat noch keine Prüfung abgeschlossen.",
+                "The control unit has not completed any test yet.",
+                &[],
+            ),
+        );
+        return;
+    }
+    c.ran();
     if problems == 0 {
         c.add(
             "mode06",
@@ -148,19 +161,11 @@ pub(super) fn check_mode06(c: &mut Ctx) {
                 "Component tests well within limits",
                 &[],
             ),
-            if evaluated > 0 {
-                format(
-                    "Alle {} Prüfungen liegen mit Abstand innerhalb ihrer Grenzen.",
-                    "All {} tests are comfortably within their limits.",
-                    &[number(f64::from(evaluated), 0)],
-                )
-            } else {
-                format(
-                    "Das Steuergerät hat noch keine Prüfung abgeschlossen.",
-                    "The control unit has not completed any test yet.",
-                    &[],
-                )
-            },
+            format(
+                "Alle {} Prüfungen liegen mit Abstand innerhalb ihrer Grenzen.",
+                "All {} tests are comfortably within their limits.",
+                &[number(f64::from(evaluated), 0)],
+            ),
             none(),
         );
     }

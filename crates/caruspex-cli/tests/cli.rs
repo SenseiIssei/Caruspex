@@ -700,6 +700,33 @@ fn report_from_a_recording() {
 }
 
 #[test]
+fn a_car_that_answers_nothing_gets_no_score() {
+    let replay = ["--replay", "tests/data/no-answers.jsonl", "--seconds", "1"];
+    let r = run(&[&["health"], &replay[..]].concat());
+    assert!(
+        r.out.contains("No score, no check could be made"),
+        "{}",
+        r.out
+    );
+    assert!(!r.out.contains("/100"), "{}", r.out);
+    assert!(!r.out.contains("green"), "{}", r.out);
+    assert_eq!(r.code, 4);
+
+    let r = run(&[&["health", "--json"], &replay[..]].concat());
+    let v: serde_json::Value = serde_json::from_str(&r.out).unwrap();
+    assert!(v["score"].is_null(), "{}", r.out);
+    assert!(v["grade"].is_null(), "{}", r.out);
+    assert_eq!(v["checksRun"], 0);
+    assert_eq!(r.code, 4);
+
+    let file = TempPdf::new("no-answers");
+    run(&[&["report"], &replay[..], &[file.arg()]].concat());
+    let pdf = String::from_utf8_lossy(&file.bytes()).into_owned();
+    assert!(pdf.contains("there is no rating"));
+    assert!(!pdf.contains("(100) Tj"));
+}
+
+#[test]
 fn report_errors() {
     let r = run(&["report", "--demo"]);
     assert_eq!(r.code, 1);
