@@ -36,7 +36,6 @@ use caruspex_net::{
     can_vendor_channels, discover_doip_at, discover_enet_at, j2534_devices, open_can_interface,
     open_network_car, socket_can_interfaces,
 };
-use caruspex_protocols::Obd2;
 use caruspex_record::{
     RecordingMeta, RecordingTransport, ReplayPacing, ReplayTransport, recording_summary,
 };
@@ -503,31 +502,8 @@ fn run(argv: &[String]) -> i32 {
         "health" => commands::health(&mut elm, as_json, opt.seconds),
         "probe" => commands::probe(&mut elm, as_json),
         "lifetime" => commands::lifetime(&mut elm, as_json),
-        "clear" => {
-            let mut obd = Obd2::new(&mut elm);
-            match obd.clear_faults() {
-                Ok(()) => {
-                    say("Fault memory cleared.\n");
-                    0
-                }
-                Err(err) => {
-                    say("Clearing failed.\n");
-                    if !err.is_empty() {
-                        say(&format!("{err}\n"));
-                    }
-                    // Like the other commands the car could not serve, so
-                    // a script sees that nothing was cleared.
-                    4
-                }
-            }
-        }
-        "live" => {
-            let mut obd = Obd2::new(&mut elm);
-            for v in obd.read_live_values(caruspex_data::pids::default_live_pids()) {
-                commands::print_value(&v);
-            }
-            0
-        }
+        "clear" => commands::clear(&mut elm, as_json),
+        "live" => commands::live(&mut elm, as_json),
         "log" => {
             let seconds = opt.seconds_given.then_some(opt.seconds);
             let every = std::time::Duration::from_millis(opt.every as u64);
@@ -547,7 +523,7 @@ fn run(argv: &[String]) -> i32 {
             }
         }
         "pids" => commands::pids(&mut elm, as_json),
-        "info" => commands::info(&mut elm),
+        "info" => commands::info(&mut elm, as_json),
         "uds" if !dids.is_empty() => {
             commands::uds_did(&mut elm, &uds_list, &dids, &opt.pack, as_json)
         }
@@ -556,7 +532,7 @@ fn run(argv: &[String]) -> i32 {
             let (pids, title, warnings, left_out) = custom.unwrap_or_default();
             commands::custom(&mut elm, &pids, &title, &warnings, &left_out, as_json)
         }
-        "ecus" => commands::ecus(&mut elm),
+        "ecus" => commands::ecus(&mut elm, as_json),
         "report" => {
             // A short live series by default: the report is about the
             // stored state, the series only feeds the health check.
