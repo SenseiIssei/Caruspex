@@ -973,7 +973,7 @@ export function buildLayout(input: XrayInput): CarLayout {
     parts.push(cylinder("fuel-rail", "drivetrain", "fuel", wide ? "z" : "x", rail, (wide ? blockSize[2] : blockSize[0]) * 0.75, 0.03, [CarZone.Injection]));
     const throttle: Vec3 = wide ? [manifold[0], manifold[1] + 0.02, manifold[2] + blockSize[2] * 0.45] : [manifold[0] + blockSize[0] * 0.45, manifold[1] + 0.02, manifold[2]];
     parts.push(cylinder("throttle", "drivetrain", "metal", wide ? "z" : "x", throttle, 0.09, 0.09, [CarZone.Throttle]));
-    let airbox: Vec3 = a.engine === EngineLayout.FrontTransverse ? [engineCenter[0] + 0.05, headY + 0.08, 0.38] : [engineCenter[0] + 0.1, headY + 0.08, -0.38];
+    let airbox: Vec3 = a.engine === EngineLayout.FrontTransverse ? [engineCenter[0] + 0.08, headY + 0.08, 0.38] : [engineCenter[0] + 0.1, headY + 0.08, -0.38];
     airbox = inboard(clampInside(hull, airbox, 0.12), [0.15, 0.07, 0.1]);
     parts.push(box("airbox", "drivetrain", "metal", airbox, [0.3, 0.14, 0.2], [CarZone.Intake]));
     tubes.push({ id: "intake-pipe", layer: "drivetrain", points: [airbox, [throttle[0], airbox[1], airbox[2] * 0.6], throttle], radius: 0.035, material: "metal", zones: [CarZone.Intake] });
@@ -1005,7 +1005,8 @@ export function buildLayout(input: XrayInput): CarLayout {
       const down: Vec3 = [exManifold[0] - 0.05, underY + 0.12, exManifold[2] * 0.5];
       catalyst = [frontAxle - 0.45, underY + 0.03, 0.02];
       middle = [rearAxle + 0.7, underY + 0.02, 0.02];
-      exhaust = [exManifold, down, [catalyst[0] + 0.25, underY + 0.03, 0.02], catalyst, middle, [rearAxle + 0.25, underY + 0.02, -0.05], [rearAxle - 0.1, clear + 0.2, -0.1], rearMuffler, tail];
+      // Low under the engine: the steering rack passes above.
+      exhaust = [exManifold, down, [frontAxle - 0.02, underY - 0.01, 0.02], [catalyst[0] + 0.24, underY - 0.005, 0.02], catalyst, middle, [rearAxle + 0.25, underY + 0.02, -0.05], [rearAxle - 0.1, clear + 0.2, -0.1], rearMuffler, tail];
     } else {
       catalyst = [engineCenter[0] - 0.3, underY + 0.08, -0.15];
       middle = rearMuffler;
@@ -1123,7 +1124,7 @@ export function buildLayout(input: XrayInput): CarLayout {
   const battery12 = inboard(
     clampInside(
       hull,
-      batteryAtBack ? [rearAxle - 0.45, clear + 0.32, -0.45] : combustion && a.engine !== EngineLayout.FrontTransverse ? [frontAxle + 0.15, clear + 0.5, 0.42] : [frontAxle + 0.05, clear + 0.5, 0.44],
+      batteryAtBack ? [rearAxle - 0.45, clear + 0.32, -0.45] : combustion && a.engine !== EngineLayout.FrontTransverse ? [frontAxle + 0.15, clear + 0.5, 0.42] : [frontAxle, clear + 0.5, 0.44],
       0.12,
     ),
     [0.13, 0.095, 0.085],

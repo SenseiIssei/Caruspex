@@ -891,16 +891,15 @@ pub fn search(query: &str, limit: usize) -> Vec<&'static VehicleGeneration> {
         {
             score += 4;
         }
-        if whole
+        if t[i].sold_elsewhere {
+            // The name of a car that was never sold here is less likely than
+            // another name of one that was: "Samurai" is the Suzuki.
+            score -= 4;
+        } else if whole
             .as_deref()
             .is_some_and(|n| is_name(&k, n) || (!covered && has_word(k.alias, n)))
         {
             score += 8;
-        }
-        // The name of a car that was never sold here is less likely than
-        // another name of one that was: "Samurai" is the Suzuki.
-        if t[i].sold_elsewhere {
-            score -= 4;
         }
         hits.push(Hit { index: i, score });
     }

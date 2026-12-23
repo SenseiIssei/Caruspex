@@ -7,6 +7,9 @@ import { currentYear, defaultSocketHint, startYear } from "./shared";
 
 const tr = translator("caruspex::ConnectPage");
 
+// "only": the round VAG plug, which takes no ELM327 (ObdSupport 2).
+export type KklNeed = "also" | "only" | null;
+
 // setTruck: a truck from the catalog switches the J1939 option on.
 export function useVehicleChoice(setTruck: (on: boolean) => void) {
   // Vehicle
@@ -20,6 +23,8 @@ export function useVehicleChoice(setTruck: (on: boolean) => void) {
   const [profileNote, setProfileNote] = useState("");
   // The chosen car is an E-series BMW on the K-line (catalog).
   const [bmwKline, setBmwKline] = useState(false);
+  // The chosen car needs a KKL cable: for some units, or for everything.
+  const [kkl, setKkl] = useState<KklNeed>(null);
   const [socketHint, setSocketHint] = useState(defaultSocketHint);
 
   // Motorcycles: cable, kill switch and Euro 5, from the core.
@@ -57,6 +62,7 @@ export function useVehicleChoice(setTruck: (on: boolean) => void) {
       setSocketHint(defaultSocketHint());
       setMotoSteps([]);
       setBmwKline(false);
+      setKkl(null);
       return;
     }
     let cancelled = false;
@@ -65,6 +71,7 @@ export function useVehicleChoice(setTruck: (on: boolean) => void) {
         if (cancelled || !info) return;
         setProfileNote(info.diagnosisText);
         setBmwKline(info.bmwKlinePossible ?? false);
+        setKkl(info.support === 2 ? "only" : info.kklPossible ? "also" : null);
         setSocketHint(tr("Bei diesem Auto: %1", info.locationText));
         setMotoSteps(info.connectSteps ?? []);
       })
@@ -137,6 +144,7 @@ export function useVehicleChoice(setTruck: (on: boolean) => void) {
     yearRange,
     profileNote,
     bmwKline,
+    kkl,
     socketHint,
     motoSteps,
     setGeneration,
