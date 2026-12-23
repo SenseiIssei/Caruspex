@@ -34,13 +34,13 @@ No adapter yet? The built-in demo car shows you everything without one. All othe
 
 **2. Download, free and without an account**
 
-[Windows](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-windows-x64-setup.exe) · [macOS (Apple Silicon)](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) · [Linux AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) · [Debian, Ubuntu](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) · [all files](https://github.com/SenseiIssei/Caruspex/releases/latest)
+[Windows](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-windows-x64-setup.exe) · [macOS (Apple Silicon)](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) · [Linux AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) · [Debian, Ubuntu](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) · [Android](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) · [all files](https://github.com/SenseiIssei/Caruspex/releases/latest)
 
-The packages are not signed yet, so the system asks once. Windows: "More info", then "Run anyway". macOS: after the first try, System Settings, Privacy & Security, "Open Anyway".
+The packages are not signed yet, so the system asks once. Windows: "More info", then "Run anyway". macOS: after the first try, System Settings, Privacy & Security, "Open Anyway". Android: open the file and allow your browser once to install unknown apps. Android asks because the app does not come from the Play Store.
 
 **3. Plug in, ignition on, "Find adapters"**
 
-Caruspex lists what it found, one click connects. It reads; it only clears fault codes or moves a part after asking you. An app for iPhone and Android is being prepared. Only a few real cars have been tried so far, so a [test report](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) helps everyone.
+Caruspex lists what it found, one click connects. It reads; it only clears fault codes or moves a part after asking you. The iPhone app is in test through TestFlight and not in the App Store yet. Only a few real cars have been tried so far, so a [test report](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) helps everyone.
 <!-- /start -->
 
 <!-- docs -->
@@ -52,6 +52,10 @@ Caruspex lists what it found, one click connects. It reads; it only clears fault
 <!-- contrib -->
 **Contributing:** code, translations and test reports are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
 <!-- /contrib -->
+
+<!-- ask -->
+**A question or a problem?** Write a mail to [dev@senseiissei.dev](mailto:dev@senseiissei.dev) or post on [GitHub](https://github.com/SenseiIssei/Caruspex/issues/new/choose), both are fine. On GitHub everyone can read it. Leave out the VIN and other private data if you do not want to share them.
+<!-- /ask -->
 
 The name comes from the *haruspex*, the Roman seer who read omens from the entrails. Caruspex reads the car's.
 
@@ -69,6 +73,7 @@ forced per run with `--language fr` and so on. How translations are made and che
 - For every generation: which diagnostic connector, where it sits, which protocol, and whether OBD-II, a KKL cable or only the maker's own tools will work.
 - A VIN checker for any VIN: manufacturer, country, model year, check digit, model code.
 - A garage that recognises every car by its VIN and keeps the history of its checks and odometer readings.
+- Component tests (mode 06) over time: the garage shows whether a value is heading for its limit, long before the warning lamp.
 - Scans of all control units kept per car, with a comparison of two of them: new and gone fault codes, other software, another unit.
 
 ![Vehicles](docs/screenshot-vehicles.png)
@@ -116,7 +121,7 @@ forced per run with `--language fr` and so on. How translations are made and che
 ![Cars and motorcycles of the catalog in the X-ray view](docs/xray-cars.png)
 
 ### Live data
-- Every mode 01 value of SAE J1979 up to PID C4: 145 PIDs with more than 300 readings, grouped and searchable.
+- Every mode 01 value of SAE J1979 up to PID C4: 145 PIDs with more than 300 readings, grouped and searchable. Plus 15 for the battery of electric cars, up to PID D2: charging power, cell voltages and temperatures, energy, limits, certified energy and range.
 - Odometer, gear, oil temperature, fuel rate, torque, boost, exhaust temperatures, particulate filter, AdBlue, NOx and hybrid battery, as far as the car reports them.
 - Rolling chart and CSV recording.
 - Smallest, average and largest reading for every value, and your own warning limits with a message on every page and an optional tone.
@@ -336,6 +341,7 @@ Ready-made packages are on the [releases page](https://github.com/SenseiIssei/Ca
 | macOS 13 and newer, Apple Silicon | `Caruspex-<version>-macos.dmg` | Drag the app to Applications |
 | Linux, x86_64 | `Caruspex-<version>-linux-x86_64.AppImage` | `chmod +x` and start it |
 | Debian and Ubuntu, 64-bit | `Caruspex-<version>-linux-amd64.deb` | Install with `sudo apt install ./Caruspex-<version>-linux-amd64.deb` |
+| Android 7 and newer (ARM, 64-bit) | `Caruspex-<version>-android-arm64.apk` | Open the file and allow your browser once to install unknown apps. Android asks because the app does not come from the Play Store. |
 | Command-line tool only | `caruspex_cli-<version>-windows-x64.zip`, `caruspex_cli-<version>-linux-x86_64.tar.gz`, `caruspex_cli-<version>-macos.tar.gz` | For scripts and servers, no interface |
 
 The packages are not signed yet, so the system asks once. Windows: "More info", then "Run anyway". macOS: after the first try, System Settings, Privacy & Security, "Open Anyway".
@@ -489,6 +495,7 @@ target/release/caruspex_cli read --tcp 127.0.0.1:35000
 | `read` | Warning lamp, readiness (since clearing and on this drive) and fault codes, with the meaning for the make when the VIN gives it away |
 | `vin` | VIN, what it says (maker, country, model year, check digit) and the matching car from the catalog |
 | `freeze` | Every freeze frame, one per stored fault |
+| `lifetime` | Distance, fuel and engine run time since the car was new, as new cars in the EU have to give them out since 2021. Unconfirmed: the layout of the answer was checked on one car only |
 | `health` | Health check: faults, readiness, mode 06 and a live series (`--seconds N`, 15 by default) |
 | `probe` | Adapter test: what the ELM327 really is, which commands it knows, round trip times |
 | `uds` | UDS on CAN: identification and fault memory of every control unit (`--ids A,B,...` for your own addresses) |
@@ -580,7 +587,7 @@ The code is under the MIT licence, see [LICENSE](LICENSE). The libraries in the 
 - CAN signal definitions from [opendbc](https://github.com/commaai/opendbc) (comma.ai) and [model3dbc](https://github.com/joshwardell/model3dbc), MIT licence ([data/opendbc](data/opendbc), [data/tesla](data/tesla)).
 - Battery values for the Hyundai Ioniq and Kona, the Kia e-Niro, the Nissan Leaf and the Renault Zoe after OBDb (CC BY-SA 4.0, like these packs), the [Open Vehicle Monitoring System](https://github.com/openvehicles/Open-Vehicle-Monitoring-System-3) and [evDash](https://github.com/nickn17/evDash) (both MIT): [data/pids](data/pids) ([ATTRIBUTION.md](data/pids/ATTRIBUTION.md)).
 - Engine codes from Wikipedia articles, CC BY-SA 4.0 ([data/engines](data/engines), with article and revision in every row).
-- VIN manufacturer codes checked against [NHTSA vPIC](https://vpic.nhtsa.dot.gov) (public domain) and [Wikidata](https://www.wikidata.org) (CC0), model codes and shared codes against counts from the [NHTSA complaints](https://www.nhtsa.gov/nhtsa-datasets-and-apis) (public domain) and the Dutch vehicle register RDW (CC0); the codes that only the [WMI list on Wikibooks](https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_%28VIN_codes%29/World_Manufacturer_Identifier_%28WMI%29) has are under CC BY-SA 4.0 and kept apart in [data/wmi](data/wmi). Models of European Ford, Nissan and PSA cars from counts in the open vehicle registers of New Zealand (NZTA Waka Kotahi) and Finland (Traficom), CC BY 4.0.
+- VIN manufacturer codes checked against [NHTSA vPIC](https://vpic.nhtsa.dot.gov) (public domain) and [Wikidata](https://www.wikidata.org) (CC0), model codes and shared codes against counts from the [NHTSA complaints](https://www.nhtsa.gov/nhtsa-datasets-and-apis) (public domain) and the Dutch vehicle register RDW (CC0); the codes that only the [WMI list on Wikibooks](https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_%28VIN_codes%29/World_Manufacturer_Identifier_%28WMI%29) has are under CC BY-SA 4.0 and kept apart in [data/wmi](data/wmi).
 - Vehicle dimensions from [Wikidata](https://www.wikidata.org) / [RDW Open Data](https://opendata.rdw.nl), CC0.
 - Fonts under the SIL Open Font License 1.1: JetBrains Mono ([OFL.txt](resources/fonts/OFL.txt)), Inter ([OFL-Inter.txt](resources/fonts/OFL-Inter.txt)), Plus Jakarta Sans ([OFL-PlusJakartaSans.txt](resources/fonts/OFL-PlusJakartaSans.txt)).
 <!-- /legal -->

@@ -16,16 +16,16 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
+  font-size: var(--text-small);
   color: var(--text-muted);
   padding: 2px 8px;
-  border-radius: 999px;
+  border-radius: var(--radius-round);
   border: 1px solid var(--border);
 }
 .j1939-lamp-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--border); }
 .j1939-lamp.on { color: var(--text); border-color: var(--tone); }
 .j1939-lamp.on .j1939-lamp-dot { background: var(--tone); box-shadow: 0 0 6px var(--tone); }
-.j1939-id { font-size: 12px; }
+.j1939-id { font-size: var(--text-small); }
 .j1939-units .hint { margin-top: 10px; }
 
 .j1939-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
@@ -36,7 +36,7 @@
 .j1939-value { text-align: end; white-space: nowrap; font-weight: 600; }
 .j1939-value.bad { color: var(--bad); font-weight: 500; white-space: normal; }
 /* The SPN sits under the name, so the card never gets wider than its column. */
-.j1939-spn { display: block; white-space: nowrap; font-size: 11px; }
+.j1939-spn { display: block; white-space: nowrap; font-size: var(--text-tiny); }
 
 .connect-truck { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
 .connect-truck .connect-line { align-items: center; }

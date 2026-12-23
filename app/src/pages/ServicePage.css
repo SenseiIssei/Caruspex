@@ -1,0 +1,25 @@
+/* Resetting the service reminder with the car's own buttons. */
+
+.service-page .page-inner { gap: 20px; }
+.service-loading { display: grid; place-items: center; min-height: 120px; }
+
+.service-section { display: flex; flex-direction: column; gap: 12px; }
+.service-search { display: flex; align-items: center; gap: 10px; max-width: 520px; }
+.service-brands { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.service-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr));
+  gap: 12px;
+  align-items: start;
+}
+.service-guide { padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; }
+.service-guide-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.service-guide-name { margin: 0; flex: 1 1 100%; font-size: var(--text-lead); font-weight: 700; }
+.service-look { font-size: var(--text-note); font-weight: 600; color: var(--text-muted); }
+.service-steps { margin: 0; padding-inline-start: 22px; display: flex; flex-direction: column; gap: 6px; line-height: 1.5; overflow-wrap: anywhere; }
+.service-steps li::marker { color: var(--accent); font-weight: 700; }
+.service-hints { margin: 0; padding-inline-start: 18px; display: flex; flex-direction: column; gap: 4px; font-size: var(--text-note); line-height: 1.5; color: var(--text-muted); }
+.service-only { margin: 0; line-height: 1.5; }
+.service-sources { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: auto; }
+.service-garage { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }

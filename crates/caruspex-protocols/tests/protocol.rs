@@ -176,6 +176,10 @@ impl caruspex_link::Transport for Scripted {
 const ALIVE: (&str, &str) = ("0100", "41 00 BE 1F A8 13");
 
 fn scripted(answers: &[(&'static str, &'static str)]) -> Elm327 {
+    scripted_on("6", answers)
+}
+
+fn scripted_on(protocol: &str, answers: &[(&'static str, &'static str)]) -> Elm327 {
     let mut elm = Elm327::new();
     // The first 0100 belongs to connecting.
     let mut list = vec![ALIVE];
@@ -185,7 +189,7 @@ fn scripted(answers: &[(&'static str, &'static str)]) -> Elm327 {
             answers: list,
             pending: Vec::new(),
         }),
-        "6",
+        protocol,
     )
     .expect("connects");
     elm
@@ -193,12 +197,29 @@ fn scripted(answers: &[(&'static str, &'static str)]) -> Elm327 {
 
 #[test]
 fn a_car_without_codes_that_still_answers_has_no_faults() {
-    let mut elm = scripted(&[ALIVE]);
+    let mut elm = scripted_on("3", &[ALIVE]);
     // Mode 03, 07 and 0A: NO DATA, which a K-line unit may say for "none".
+    assert_eq!(Obd2::new(&mut elm).read_faults(), Ok(Vec::new()));
+    // On CAN it has to answer one of them.
+    let mut elm = scripted(&[ALIVE]);
+    assert!(Obd2::new(&mut elm).read_faults().is_err());
+    let mut elm = scripted(&[ALIVE, ("07", "47 00")]);
     assert_eq!(Obd2::new(&mut elm).read_faults(), Ok(Vec::new()));
     let mut elm = scripted(&[("03", "43 00")]);
     // An answer with no codes needs no second look (0100 would be NO DATA).
     assert_eq!(Obd2::new(&mut elm).read_faults(), Ok(Vec::new()));
+}
+
+#[test]
+fn a_refused_fault_list_is_not_an_empty_one() {
+    for protocol in ["3", "6"] {
+        for pending in ["NO DATA", "47 00"] {
+            let answers = [ALIVE, ("03", "7F 03 11"), ("07", pending)];
+            let mut elm = scripted_on(protocol, &answers);
+            let read = Obd2::new(&mut elm).read_faults();
+            assert!(read.is_err(), "{protocol} {pending}: {read:?}");
+        }
+    }
 }
 
 #[test]

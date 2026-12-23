@@ -33,13 +33,13 @@
 
 **2. التنزيل، مجانًا وبلا حساب**
 
-[Windows](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-windows-x64-setup.exe) · [macOS (Apple Silicon)](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) · [Linux AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) · [Debian, Ubuntu](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) · [كل الملفات](https://github.com/SenseiIssei/Caruspex/releases/latest)
+[Windows](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-windows-x64-setup.exe) · [macOS (Apple Silicon)](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) · [Linux AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) · [Debian, Ubuntu](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) · [Android](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) · [كل الملفات](https://github.com/SenseiIssei/Caruspex/releases/latest)
 
-الحزم غير موقّعة بعد، لذلك يسأل النظام مرة واحدة. Windows: "مزيد من المعلومات" ثم "التشغيل على أي حال". macOS: بعد المحاولة الأولى، إعدادات النظام، الخصوصية والأمن، "فتح على أي حال".
+الحزم غير موقّعة بعد، لذلك يسأل النظام مرة واحدة. Windows: "مزيد من المعلومات" ثم "التشغيل على أي حال". macOS: بعد المحاولة الأولى، إعدادات النظام، الخصوصية والأمن، "فتح على أي حال". Android: افتح الملف واسمح للمتصفح مرة واحدة بتثبيت التطبيقات غير المعروفة. يسأل أندرويد لأن التطبيق لا يأتي من متجر Play.
 
 **3. وصّل المحوّل، شغّل الإشعال، "البحث عن المحوّلات"**
 
-يعرض Caruspex ما وجده، ونقرة واحدة تصل. إنه يقرأ فقط؛ ولا يمسح الأعطال أو يحرّك قطعة إلا بعد أن يسألك. تطبيق لأجهزة iPhone وAndroid قيد الإعداد. جُرِّب حتى الآن على عدد قليل من السيارات الحقيقية، لذلك يفيد [تقرير الاختبار](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) الجميع.
+يعرض Caruspex ما وجده، ونقرة واحدة تصل. إنه يقرأ فقط؛ ولا يمسح الأعطال أو يحرّك قطعة إلا بعد أن يسألك. تطبيق iPhone قيد الاختبار عبر TestFlight، وليس في App Store بعد. جُرِّب حتى الآن على عدد قليل من السيارات الحقيقية، لذلك يفيد [تقرير الاختبار](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) الجميع.
 <!-- /start -->
 
 <!-- docs -->
@@ -51,6 +51,10 @@
 <!-- contrib -->
 **المساهمة:** نرحّب بالشيفرة والترجمات وتقارير الاختبار، راجع [CONTRIBUTING.md](CONTRIBUTING.md) (بالإنجليزية).
 <!-- /contrib -->
+
+<!-- ask -->
+**سؤال أو مشكلة؟** اكتب رسالة إلى [dev@senseiissei.dev](mailto:dev@senseiissei.dev) أو اكتب على [GitHub](https://github.com/SenseiIssei/Caruspex/issues/new/choose)، كلاهما مناسب. على GitHub يستطيع الجميع القراءة. لا ترسل رقم الهيكل ولا بيانات خاصة أخرى إذا كنت لا تريد مشاركتها.
+<!-- /ask -->
 
 جاء الاسم من *الهاروسبيكس*، العرّاف الروماني الذي كان يقرأ الفأل من أحشاء الحيوانات. أما Caruspex فيقرأ أحشاء السيارة.
 
@@ -329,6 +333,7 @@ Caruspex مشروع هواية أعمل عليه في وقت فراغي. هنا�
 | macOS 13 فما فوق، Apple Silicon | `Caruspex-<version>-macos.dmg` | اسحب التطبيق إلى Applications |
 | Linux، x86_64 | `Caruspex-<version>-linux-x86_64.AppImage` | `chmod +x` ثم شغّله |
 | Debian وUbuntu، 64 بت | `Caruspex-<version>-linux-amd64.deb` | ثبّته بالأمر `sudo apt install ./Caruspex-<version>-linux-amd64.deb` |
+| أندرويد 7 وما بعده (ARM, 64-bit) | `Caruspex-<version>-android-arm64.apk` | افتح الملف واسمح للمتصفح مرة واحدة بتثبيت التطبيقات غير المعروفة. يسأل أندرويد لأن التطبيق لا يأتي من متجر Play. |
 | أداة سطر الأوامر فقط | `caruspex_cli-<version>-windows-x64.zip` و`caruspex_cli-<version>-linux-x86_64.tar.gz` و`caruspex_cli-<version>-macos.tar.gz` | للنصوص البرمجية والخوادم، بلا واجهة |
 
 الحزم غير موقّعة بعد، لذلك يسأل النظام مرة واحدة. Windows: "مزيد من المعلومات" ثم "التشغيل على أي حال". macOS: بعد المحاولة الأولى، إعدادات النظام، الخصوصية والأمن، "فتح على أي حال".
@@ -571,7 +576,7 @@ Caruspex مشروع هواية حر ويُقدَّم بلا أي ضمان، كم
 - تعريفات إشارات CAN من [opendbc](https://github.com/commaai/opendbc) (comma.ai) و[model3dbc](https://github.com/joshwardell/model3dbc)، بترخيص MIT ([data/opendbc](data/opendbc)، [data/tesla](data/tesla)).
 - قيم البطارية لسيارات Hyundai Ioniq وKona وKia e-Niro وNissan Leaf وRenault Zoe وفق OBDb (بترخيص CC BY-SA 4.0 مثل هذه الحزم) و[Open Vehicle Monitoring System](https://github.com/openvehicles/Open-Vehicle-Monitoring-System-3) و[evDash](https://github.com/nickn17/evDash) (كلاهما بترخيص MIT): [data/pids](data/pids) ([ATTRIBUTION.md](data/pids/ATTRIBUTION.md)).
 - رموز المحركات من مقالات ويكيبيديا، CC BY-SA 4.0 ([data/engines](data/engines)، مع المقالة والمراجعة في كل سطر).
-- رموز الشركات المصنّعة في رقم VIN مُتحقَّق منها في [NHTSA vPIC](https://vpic.nhtsa.dot.gov) (ملكية عامة) و[Wikidata](https://www.wikidata.org) (CC0)؛ أما الرموز التي لا توجد إلا في [قائمة WMI في ويكي الكتب](https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_%28VIN_codes%29/World_Manufacturer_Identifier_%28WMI%29) فهي بترخيص CC BY-SA 4.0 ومحفوظة على حدة في [data/wmi](data/wmi). طرازات سيارات فورد ونيسان وPSA الأوروبية من إحصاءات في سجلات المركبات المفتوحة في نيوزيلندا (NZTA Waka Kotahi) وفنلندا (Traficom)، CC BY 4.0.
+- رموز الشركات المصنّعة في رقم VIN مُتحقَّق منها في [NHTSA vPIC](https://vpic.nhtsa.dot.gov) (ملكية عامة) و[Wikidata](https://www.wikidata.org) (CC0)؛ أما الرموز التي لا توجد إلا في [قائمة WMI في ويكي الكتب](https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_%28VIN_codes%29/World_Manufacturer_Identifier_%28WMI%29) فهي بترخيص CC BY-SA 4.0 ومحفوظة على حدة في [data/wmi](data/wmi).
 - أبعاد المركبات من [ويكي بيانات](https://www.wikidata.org) / [RDW Open Data](https://opendata.rdw.nl)، CC0.
 - خطوط مرخّصة بموجب SIL Open Font License 1.1: JetBrains Mono ([OFL.txt](resources/fonts/OFL.txt)), Inter ([OFL-Inter.txt](resources/fonts/OFL-Inter.txt)), Plus Jakarta Sans ([OFL-PlusJakartaSans.txt](resources/fonts/OFL-PlusJakartaSans.txt)).
 <!-- /legal -->

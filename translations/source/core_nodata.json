@@ -1,0 +1,12 @@
+[
+ {
+  "id": "c-nodata-1",
+  "de": "Das Fahrzeug hat keine der Prüfungen beantwortet, deshalb gibt es keine Bewertung. Über seinen Zustand sagt das nichts.",
+  "en": "The vehicle answered none of the checks, so there is no rating. That says nothing about its condition."
+ },
+ {
+  "id": "c-nodata-2",
+  "de": "Keine Bewertung möglich",
+  "en": "No rating possible"
+ }
+]

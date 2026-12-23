@@ -31,13 +31,13 @@ Windows, Linux, macOS용 오픈 소스 차량 진단 프로그램입니다. Rust
 
 **2. 다운로드, 무료이며 계정 불필요**
 
-[Windows](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-windows-x64-setup.exe) · [macOS (Apple Silicon)](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) · [Linux AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) · [Debian, Ubuntu](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) · [모든 파일](https://github.com/SenseiIssei/Caruspex/releases/latest)
+[Windows](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-windows-x64-setup.exe) · [macOS (Apple Silicon)](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) · [Linux AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) · [Debian, Ubuntu](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) · [Android](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) · [모든 파일](https://github.com/SenseiIssei/Caruspex/releases/latest)
 
-패키지는 아직 서명되어 있지 않아 시스템이 한 번 물어봅니다. Windows: "추가 정보", 그다음 "실행". macOS: 처음 열어 본 뒤 시스템 설정, 개인정보 보호 및 보안, "그래도 열기".
+패키지는 아직 서명되어 있지 않아 시스템이 한 번 물어봅니다. Windows: "추가 정보", 그다음 "실행". macOS: 처음 열어 본 뒤 시스템 설정, 개인정보 보호 및 보안, "그래도 열기". Android: 파일을 열고 브라우저가 알 수 없는 앱을 설치하도록 한 번 허용하세요. Play 스토어에서 받은 앱이 아니어서 Android가 묻습니다.
 
 **3. 꽂고, 시동 스위치를 켜고, "어댑터 찾기"**
 
-Caruspex가 찾은 것을 보여 주고, 한 번 누르면 연결됩니다. 읽기만 하며, 고장 코드 삭제나 부품 작동은 반드시 물어본 뒤에만 합니다. iPhone과 Android용 앱을 준비하고 있습니다. 지금까지 실제 차 몇 대에서만 시험했으므로 [시험 보고서](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml)가 모두에게 도움이 됩니다.
+Caruspex가 찾은 것을 보여 주고, 한 번 누르면 연결됩니다. 읽기만 하며, 고장 코드 삭제나 부품 작동은 반드시 물어본 뒤에만 합니다. iPhone 앱은 TestFlight로 시험 중이며 아직 App Store에는 없습니다. 지금까지 실제 차 몇 대에서만 시험했으므로 [시험 보고서](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml)가 모두에게 도움이 됩니다.
 <!-- /start -->
 
 <!-- docs -->
@@ -49,6 +49,10 @@ Caruspex가 찾은 것을 보여 주고, 한 번 누르면 연결됩니다. 읽�
 <!-- contrib -->
 **기여하기:** 코드, 번역, 테스트 보고서를 환영합니다. [CONTRIBUTING.md](CONTRIBUTING.md)(영어)를 참고하세요.
 <!-- /contrib -->
+
+<!-- ask -->
+**질문이나 문제가 있나요?** [dev@senseiissei.dev](mailto:dev@senseiissei.dev)로 메일을 보내거나 [GitHub](https://github.com/SenseiIssei/Caruspex/issues/new/choose)에 글을 남겨 주세요. 둘 다 괜찮아요. GitHub의 글은 누구나 읽을 수 있어요. 공유하고 싶지 않다면 차대번호나 다른 개인 정보는 적지 마세요.
+<!-- /ask -->
 
 이름은 *haruspex*에서 왔습니다. 동물의 내장을 보고 징조를 읽던 고대 로마의 점술가입니다. Caruspex는 자동차의 내장을 읽습니다.
 
@@ -327,6 +331,7 @@ Caruspex는 제가 여가 시간에 만드는 취미 프로젝트입니다. 혼�
 | macOS 13 이상, Apple Silicon | `Caruspex-<version>-macos.dmg` | 앱을 응용 프로그램으로 끌어다 놓기 |
 | Linux, x86_64 | `Caruspex-<version>-linux-x86_64.AppImage` | `chmod +x` 후 실행 |
 | Debian과 Ubuntu, 64비트 | `Caruspex-<version>-linux-amd64.deb` | `sudo apt install ./Caruspex-<version>-linux-amd64.deb`로 설치 |
+| Android 7 이상 (ARM, 64-bit) | `Caruspex-<version>-android-arm64.apk` | 파일을 열고 브라우저가 알 수 없는 앱을 설치하도록 한 번 허용하세요. Play 스토어에서 받은 앱이 아니어서 Android가 묻습니다. |
 | 명령줄 도구만 | `caruspex_cli-<version>-windows-x64.zip`, `caruspex_cli-<version>-linux-x86_64.tar.gz`, `caruspex_cli-<version>-macos.tar.gz` | 스크립트와 서버용, 화면 없음 |
 
 패키지는 아직 서명되어 있지 않아 시스템이 한 번 물어봅니다. Windows: "추가 정보", 그다음 "실행". macOS: 처음 열어 본 뒤 시스템 설정, 개인정보 보호 및 보안, "그래도 열기".
@@ -569,7 +574,7 @@ Caruspex는 자유로운 취미 프로젝트이며 [MIT 라이선스](LICENSE)�
 - CAN 신호 정의는 [opendbc](https://github.com/commaai/opendbc)(comma.ai)와 [model3dbc](https://github.com/joshwardell/model3dbc)에서, MIT 라이선스([data/opendbc](data/opendbc), [data/tesla](data/tesla)).
 - 현대 아이오닉과 코나, 기아 e-니로, 닛산 리프, 르노 조에의 배터리 값은 OBDb(CC BY-SA 4.0, 이 팩들도 같음), [Open Vehicle Monitoring System](https://github.com/openvehicles/Open-Vehicle-Monitoring-System-3), [evDash](https://github.com/nickn17/evDash)(둘 다 MIT)를 따릅니다: [data/pids](data/pids) ([ATTRIBUTION.md](data/pids/ATTRIBUTION.md)).
 - 엔진 코드는 위키백과 문서에서, CC BY-SA 4.0([data/engines](data/engines), 각 행에 문서와 판 표시).
-- VIN 제조사 코드는 [NHTSA vPIC](https://vpic.nhtsa.dot.gov)(퍼블릭 도메인)와 [Wikidata](https://www.wikidata.org)(CC0)에서 확인했습니다. [위키책의 WMI 목록](https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_%28VIN_codes%29/World_Manufacturer_Identifier_%28WMI%29)에만 있는 코드는 CC BY-SA 4.0이며 [data/wmi](data/wmi)에 따로 둡니다. 유럽 포드, 닛산, PSA 차량의 모델은 뉴질랜드(NZTA Waka Kotahi)와 핀란드(Traficom)의 공개 차량 등록 데이터 집계에서, CC BY 4.0.
+- VIN 제조사 코드는 [NHTSA vPIC](https://vpic.nhtsa.dot.gov)(퍼블릭 도메인)와 [Wikidata](https://www.wikidata.org)(CC0)에서 확인했습니다. [위키책의 WMI 목록](https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_%28VIN_codes%29/World_Manufacturer_Identifier_%28WMI%29)에만 있는 코드는 CC BY-SA 4.0이며 [data/wmi](data/wmi)에 따로 둡니다.
 - 차량 치수는 [위키데이터](https://www.wikidata.org) / [RDW Open Data](https://opendata.rdw.nl)에서, CC0.
 - SIL Open Font License 1.1 글꼴: JetBrains Mono ([OFL.txt](resources/fonts/OFL.txt)), Inter ([OFL-Inter.txt](resources/fonts/OFL-Inter.txt)), Plus Jakarta Sans ([OFL-PlusJakartaSans.txt](resources/fonts/OFL-PlusJakartaSans.txt)).
 <!-- /legal -->

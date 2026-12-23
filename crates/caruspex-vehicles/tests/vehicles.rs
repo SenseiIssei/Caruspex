@@ -834,6 +834,13 @@ fn model_codes_name_the_right_generation() {
         ("WAUZZZB85HA000001", "A4", "B9"),
         ("TMBZZZNY0NF000001", "Enyaq", "I"),
         ("TMBZZZ3T0JF000001", "Superb", "III"),
+        // Most of the Octavia III and Superb III carry NE and NP, not the
+        // 5E and 3V of the type approval.
+        ("TMBJJ7NE8H0000001", "Octavia", "III"),
+        ("TMBAG7NE0L0000001", "Octavia", "III"),
+        ("TMBJJ7NP8H0000001", "Superb", "III"),
+        ("TMBEFF653Y0000001", "Felicia", "6U"),
+        ("WVWZZZ80ZNW000001", "Polo", "II"),
         ("WP1ZZZ92ZDLA00001", "Cayenne", "92A"),
         ("WP1ZZZXAZSL000001", "Macan Electric", "XAB"),
         ("WP0ZZZYAZSL000001", "Panamera", "972"),
@@ -928,6 +935,65 @@ fn every_catalog_brand_can_be_recognised_from_the_vin() {
                 assert!(g.year_to == 0 || g.year_to >= g.year_from);
             }
         }
+    }
+}
+
+// Factories outside Europe, Japan and the USA; many build for several makers.
+#[test]
+fn maker_codes_from_the_rest_of_the_world() {
+    let _g = lock();
+    for (wmi, brands) in [
+        ("PM2", "Perodua"),
+        ("JHD", "Hino"),
+        ("5PV", "Hino"),
+        ("JD1", "Daihatsu"),
+        ("MHK", "Daihatsu|Toyota"),
+        ("MHF", "Toyota"),
+        ("LVG", "Toyota"),
+        ("KN2", "Asia Motors"),
+        ("KPB", "SsangYong"),
+        ("KMJ", "Hyundai"),
+        ("KLY", "Daewoo|Chevrolet"),
+        ("XWB", "Daewoo|Ravon|Chevrolet"),
+        ("Y6D", "ZAZ|Daewoo|Chevrolet|Lada|Opel|Chery|Kia"),
+        ("LVA", "Foton"),
+        ("LMG", "GAC|Dodge"),
+        ("LS4", "Changan"),
+        ("LXW", "Ford"),
+        ("99L", "BYD"),
+        ("LVT", "Chery|Jetour|Exeed"),
+        ("LZZ", "Sinotruk"),
+        ("ZPY", "DR"),
+        ("J81", "Geo|Chevrolet"),
+        ("1AC", "AMC"),
+        ("JE3", "Eagle"),
+        ("NL1", "Togg"),
+        ("VLG", "Aixam|Mega|Minauto"),
+        ("XTH", "GAZ|Volga"),
+        ("UA8", "Ebro"),
+        ("Y6U", "Škoda|Volkswagen|SEAT"),
+        ("SJA", "Bentley"),
+        ("WU1", "Audi"),
+        ("WV4", "Volkswagen"),
+        ("WV5", "Volkswagen"),
+        ("HVW", "Volkswagen"),
+        ("LSV", "Volkswagen|Škoda|Audi"),
+        ("LFV", "Volkswagen|Audi|Jetta"),
+        ("JLF", "Fuso"),
+        // Peugeot built on in the works of Talbot.
+        ("SDB", "Peugeot|Talbot"),
+        ("VSC", "Peugeot|Talbot"),
+        ("VF4", "Talbot"),
+        ("VS8", "Peugeot"),
+        ("NLN", "Karsan|Peugeot"),
+        // Scooters: no car of the brand is offered.
+        ("VGA", "Peugeot Motocycles"),
+    ] {
+        let v = decode_vin(wmi, 2026);
+        assert_eq!(v.brand_candidates.join("|"), brands, "{wmi}");
+        // One brand is named, several are only offered.
+        assert_eq!(v.brand.is_empty(), brands.contains('|'), "{wmi}");
+        assert_eq!(wmi_table().iter().filter(|e| e.wmi == wmi).count(), 1);
     }
 }
 
@@ -1319,6 +1385,29 @@ fn a_european_ford_has_year_and_model_elsewhere() {
     assert_eq!(models_of(&us).0, "Ford Focus Mk3");
 }
 
+#[test]
+fn a_honda_shows_its_year_and_its_motorcycles_are_no_cars() {
+    let _g = lock();
+    let years = |vin: &str| {
+        let v = decode_vin(vin, 2026);
+        (v.model_years, v.model_year_certain)
+    };
+    assert_eq!(years("SHHFK28809U000001"), (vec![2009], true));
+    assert_eq!(years("3HGGK5850GM000001"), (vec![2016], true));
+    assert_eq!(years("NLAFC6640HW000001"), (vec![2017], true));
+    // Europe until about 1998: no year.
+    assert_eq!(years("SHHCE77300U000001"), (vec![], false));
+    // From Japan the letters stand for two years, the model decides.
+    assert_eq!(years("JHMGR3860MX000001"), (vec![2021, 1991], false));
+    let year = |vin: &str| catalog::match_vin(&decode_vin(vin, 2026)).year;
+    assert_eq!(year("JHMGR3860MX000001"), 2021);
+    assert_eq!(year("JHMEG8640PS000001"), 1993);
+    // NC1 is the NSX of the car plant and an NC750 of the motorcycle plant.
+    assert_eq!(models_of("19UNC1B09JY000001").0, "");
+    let bike = catalog::match_vin(&decode_vin("JH2NC1000JK000001", 2026));
+    assert!(bike.generation.is_none_or(|g| g.model != "NSX"));
+}
+
 /// Made up numbers after the patterns of each maker.
 #[test]
 fn one_table_names_the_models_of_all_makers() {
@@ -1340,6 +1429,14 @@ fn one_table_names_the_models_of_all_makers() {
         ("HESXR1C4XPS000001", "Smart #1 HX11"),
         ("W0L000051T5123456", "Opel Astra F"),
         ("W0LPE6EC4B1000001", "Opel Astra J"),
+        // Honda: positions 4 to 6, the same code with another plant or year.
+        ("SHHFK28809U000001", "Honda Civic VIII"),
+        ("SHHFK2760EU000001", "Honda Civic IX"),
+        ("SHSRE58507U000001", "Honda CR-V III"),
+        ("SHSRE5870DU000001", "Honda CR-V IV"),
+        ("JHMCL95805C000001", "Honda Accord VII"),
+        ("JH4CL96805C000001", "Acura TSX I"),
+        ("JHMGK5850GX000001", "Honda Jazz GK"),
         // Longer codes than those of the Adam, Zafira Tourer, Corsa and Vectra.
         ("W0L0MFF19Y5000001", "Opel Astra F"),
         ("W0L0MAP08C6000001", "Opel Adam I"),

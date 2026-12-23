@@ -77,6 +77,9 @@ pub struct FaultInput {
     pub kind: String,
     /// Confirmed (mode 03).
     pub stored: bool,
+    /// Seen, not confirmed, for a caller that knows it apart from the
+    /// wording of `kind`.
+    pub pending: bool,
     /// The control unit that reported it, may be empty.
     pub ecu: String,
     /// Description as read, used when the database does not know the code.
@@ -210,7 +213,8 @@ fn is_misfire_code(code: &str) -> bool {
 /// confirmed, they stay until the monitor has passed again.
 fn is_pending(fault: &FaultInput) -> bool {
     !fault.stored
-        && (fault.kind == l("sporadisch", "intermittent")
+        && (fault.pending
+            || fault.kind == l("sporadisch", "intermittent")
             || fault.kind == "sporadisch"
             || fault.kind == "intermittent")
 }

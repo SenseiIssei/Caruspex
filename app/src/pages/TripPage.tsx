@@ -9,13 +9,14 @@ import type { FuelType, TripConfig, TripSummary } from "../api";
 import { ScoreRing } from "../components/ScoreRing";
 import { StatTile } from "../components/Tiles";
 import { toast } from "../components/Toast";
-import { Button, Card, NumberInput, Page, PageHeader, Select } from "../components/ui";
+import { Button, Card, NumberInput, Page, PageHeader, Select, Value } from "../components/ui";
 import { localeNumber, t, translator } from "../i18n";
 import { useBackendEvent, useInterval } from "../lib/hooks";
 import { TripLog } from "../lib/tripLog";
 import { addTrip } from "../state/garage";
 import { liveRunning, startLive, stopLive, useLiveRun } from "../state/liveRun";
 import { useSession } from "../state/session";
+import { LifetimeCard } from "./LifetimeCard";
 import "./TripPage.css";
 
 const tr = translator("caruspex::TripPage");
@@ -216,7 +217,7 @@ export default function TripPage() {
           <div className="trip-live">
             <div className="eyebrow">{standing ? tr("VERBRAUCH IM STAND") : tr("VERBRAUCH JETZT")}</div>
             <div className="trip-value-row">
-              <span className="trip-value num ltr">{liveText}</span>
+              <span className="trip-value num ltr"><Value text={liveText} /></span>
               <span className="trip-unit ltr">{standing ? "l/h" : "l/100 km"}</span>
             </div>
             {s?.fuelNote ? <div className="hint trip-note">{s.fuelNote}</div> : null}
@@ -293,6 +294,8 @@ export default function TripPage() {
           note={s && s.idleLitresPerHour > 0 ? tr("%1 l/h im Stand", num(s.idleLitresPerHour, 2)) : undefined}
         />
       </div>
+
+      <LifetimeCard />
     </Page>
   );
 }

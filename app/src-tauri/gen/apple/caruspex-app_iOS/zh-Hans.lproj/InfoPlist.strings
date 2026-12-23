@@ -1,2 +1,3 @@
 "NSBluetoothAlwaysUsageDescription" = "Caruspex 与汽车诊断接口上的蓝牙 LE 适配器通信，只连接您选择的适配器。";
 "NSLocalNetworkUsageDescription" = "Caruspex 与汽车诊断接口上的 Wi-Fi 适配器通信，不会向互联网发送任何内容。";
+"NSPhotoLibraryUsageDescription" = "Caruspex 只会获得您自己选择的图片，绝不会浏览您的照片。";

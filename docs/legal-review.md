@@ -12,6 +12,7 @@ macOS, Android). This is a technical review against the licence texts and source
 | Android libraries | `app/src-tauri/gen/android/app/build.gradle.kts`, POM files in the Gradle cache | AndroidX, Material Components, Kotlin and kotlinx: Apache-2.0. usb-serial-for-android: MIT. |
 | Native libraries | `-sys` crates | Linked against the system's GTK, WebKitGTK, D-Bus, udev (Linux), WebView2 (Windows), WebKit (macOS); none of them is shipped in the packages. The Windows installer carries Microsoft's WebView2 bootstrapper. |
 | Data in `data/` | Header comments, `tools/gen_*.py`, upstream licences (checked with the GitHub API on 2026-11-20) | See the findings below. OBDb and engine codes (CC BY-SA 4.0) have their licence files; opendbc and model3dbc (MIT) too; Wikidata is CC0. Added on 2026-12-10: the open data of the Dutch vehicle register (RDW, data sets m9d7-ebf2 and 8ys7-d773, CC0 by their metadata) for dimensions and first registrations, where only counts are asked for and no number plate is kept, and the model years in the fuel economy data of the US EPA (US government work). |
+| Instructions for the service reminder (added 2026-12-23) | Every entry of `app/src/pages/service/guides.ts` against the document it names | Owner's manuals on the makers' own sites and service sheets filed with NHTSA. These documents are copyrighted. Taken were only facts: the button, the order, the time, the menu names as printed, and the years. No sentence, table or picture was copied. No workshop manuals, forums or reset collections. Sites that refuse automated access (Toyota, Tesla) were left out. |
 | Fonts, icons, images | `resources/`, `app/public`, `docs/*.png`, git history of image files | Fonts: JetBrains Mono, Inter, Plus Jakarta Sans under OFL 1.1, licence files present and shipped next to the fonts in the app. Icons: own line drawings. Images: screenshots of the app and renders of its own procedural 3D view. No car photos, brand logos, map tiles or third party 3D models or textures. |
 | Code provenance | Search of the tree and the full history for "ported from", "taken from", "copied", "based on", GPL project names | No copied code found. EdiabasLib (GPL) is named as protocol knowledge in `bmw_kline.rs` and `enet.rs`, with no tables taken over; "ported from" refers to the project's own earlier C++ version. |
 | Trademarks | README, docs, app, packaging | Makes, adapters and programs are named only to say what works with what. No logos. No wording that suggests endorsement. |
@@ -84,6 +85,18 @@ macOS, Android). This is a technical review against the licence texts and source
    `data/wmi/wmi.csv` under CC BY-SA 4.0 with `LICENSE` and `ATTRIBUTION.md` (revision 4682957); `tools/gen_wmi.py`
    writes them into a generated file that `vin.rs` includes. Dropped: TMC (vPIC assigns it to another maker),
    JHG and MRX (in no source). The Wikibooks attribution stays, now pointing at `data/wmi`.
+   **Rest of the world (2026-12-23).** 351 more codes after revisions 4686143 and 4687782 (and 91 that vPIC confirms, in `vin.rs`), for factories in Asia, Eastern Europe,
+   South America and Africa. Which brands a factory builds was checked against the vehicle register of Ukraine
+   (data.gov.ua, Creative Commons Attribution); only counts per code, brand and year were taken, no VIN.
+   **Spanish vehicle register (looked up 2026-12-23): allowed.** Five codes (UA8, ZSN, LX4, VGP, ZD6) and the second brand of VSC come from the
+   MATRABA microdata of the Dirección General de Tráfico (DGT). The entries of both data sets in the national
+   catalogue name CC BY 4.0 as the terms of use: https://datos.gob.es/es/catalogo/e00003801-microdatos-de-matriculaciones-de-vehiculos-mensual
+   and https://datos.gob.es/es/catalogo/e00003801-microdatos-de-transferencias-de-vehiculos-mensual. The law behind it,
+   Ley 37/2007 (https://www.boe.es/buscar/act.php?id=BOE-A-2007-19814), allows commercial reuse; its article 8 lets
+   the authority ask to name the source and the last update, not to distort the meaning and not to undo the
+   anonymisation. Named as "Origen de los datos: Dirección General de Tráfico (DGT)" in `data/wmi/ATTRIBUTION.md` and
+   the notices. The register blacks out the VIN from position 11 on. Only which brand belongs to a code was taken,
+   no row of a single car. Nothing was read from dgt.es for this review.
    **Second round (2026-12-22).** 132 more codes confirmed by vPIC DecodeWMI and 7 only on Wikibooks (revision
    4686143, in `data/wmi/wmi.csv`). New kind of evidence: the consumer complaints of NHTSA
    (https://static.nhtsa.gov/odi/ffdd/cmpl/, US government work, public domain). Only counts were taken from
@@ -344,3 +357,10 @@ macOS, Android). This is a technical review against the licence texts and source
     (github.com/anohman77-hub/etron-gt-obd-reference, CC BY 4.0), garagediag, idrive7_dpf_app, owis, hacs_gm_ultium
     and saab-j2534-sniffer (all MIT). `docs/code-sources.md` names them with their commit. A list for BMW without a
     licence that GitHub recognises (bmwGxx) was looked at and not used. No values were taken from these sources.
+17. **Control unit addresses (2026-12-23).** 60 more addresses. As before only the address and the name of the unit
+    are taken, not the layout or the wording; for the Saab 9-3 also which identifier of service 1A holds which
+    entry. New sources: 27 repositories on the Saab 9-3 by John Sanderson (github.com/jbsanderson92), which had no
+    licence at first and are under MIT since 2026-12-22, after we asked in an issue there; nothing was taken before
+    that. Nine of them were used, each LICENSE file was read at the commit named in `docs/code-sources.md`. Also
+    mme-record and sprinter-wwh-obd (MIT), x290-body-can (map and recording CC BY 4.0) and the car files of the
+    Esco EV OBD Scanner by Esa Pelttari (CC BY 4.0, named in `data/ecus/opel.csv` and `docs/code-sources.md`).

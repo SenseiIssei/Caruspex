@@ -9,7 +9,7 @@ Her şey bilgisayarınızda kalır:
 | Ne | Ne zaman | Nerede |
 |---|---|---|
 | Ayarlar | her zaman | sisteminizin ayarlar klasörü (ayarlardaki **Depolama konumunu aç** düğmesi bunu gösterir) |
-| Garaj: VIN, araç, kontroller, kilometre okumaları, tüm kontrol ünitelerinin son on taraması (parça numaraları, yazılım sürümleri, arıza kodları), son çalışan bağlantı | bir araç bağlandıktan sonra | ayarların yanında, Caruspex veri klasöründe |
+| Garaj: VIN, araç, kontroller, kilometre okumaları, tüm kontrol ünitelerinin son on taraması (parça numaraları, yazılım sürümleri, arıza kodları), parça testlerinin son yirmi sonucu (mod 06), son çalışan bağlantı | bir araç bağlandıktan sonra | ayarların yanında, Caruspex veri klasöründe |
 | Kayıtlar ve CSV dosyaları | yalnızca siz başlattığınızda | onları kaydettiğiniz yerde |
 | Günlük dosyası | yalnızca ayarlarda açarsanız | seçtiğiniz yol |
 | Çökme raporları | yalnızca Caruspex çökerse | garajın yanındaki `crash-reports` klasörü |
@@ -22,6 +22,10 @@ Bu dosyalardan herhangi birini istediğiniz zaman silebilirsiniz.
 Caruspex her kurulumda, daha eski bir sürümden güncelleme yapıldığında da, bir kez güncelleme aranıp aranmayacağını sorar. Yalnızca evet yanıtından sonra GitHub'a daha yeni bir sürüm olup olmadığını sorar; açılışta ve çalıştığı sürece her altı saatte bir. Bu sırada sizinle veya aracınızla ilgili hiçbir şey gönderilmez. Evet demezseniz GitHub'a hiçbir istek gitmez. Bunu ayarlarda **Pencere ve dil** altından istediğiniz zaman değiştirebilirsiniz. Bunun dışında Caruspex internete bağlanmaz. Bir Wi-Fi adaptörü, ENET kablosu veya DoIP araçla iletişim yerel ağınızda kalır.
 
 Yalnızca GitHub'da yayımlanan sürümler güncelleme arar; kendi derlediğiniz bir kopya bunu asla yapmaz. Caruspex bir güncelleme aradığında veya indirdiğinde, GitHub her indirmede olduğu gibi bilgisayarın IP adresini ve Caruspex sürümünü görür; Caruspex bunun dışında hiçbir şey göndermez veya saklamaz, proje dahil kimse de bunu görmez. Bunun için GitHub'ın gizlilik bildirimi geçerlidir. Güncellemeler yalnızca Caruspex deposunun sürümlerinden indirilir. **GitHub'da bildir** gibi düğmeler yalnızca tarayıcınızı açar; orada ne paylaşacağınıza siz karar verirsiniz.
+
+## iPhone ve iPad
+
+Caruspex, bir Bluetooth LE adaptörüne ulaşmak için Bluetooth iznini, bir Wi-Fi adaptörüne ulaşmak için yerel ağ iznini ister. Konumunuzu asla istemez. Uygulama güncelleme aramaz ve internete bağlanmaz; yeni sürümler Apple üzerinden gelir. TestFlight ile bir test sürümü kurarsanız Apple, çökme raporlarını, kullanım verilerini ve gönderdiğiniz geri bildirimi projeye iletir. Bunun için Apple'ın gizlilik politikası geçerlidir.
 
 ## Android
 

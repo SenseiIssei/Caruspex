@@ -34,7 +34,7 @@ use battery::check_battery;
 use faults::{check_faults, check_health};
 use history::{check_clearing, check_readiness};
 use identity::check_identity;
-use mileage::check_mileage;
+use mileage::{check_lifetime, check_mileage};
 
 // --- Input -------------------------------------------------------------------
 
@@ -138,8 +138,9 @@ pub struct BatteryFacts {
 /// The result of the short health check that runs along.
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct HealthSummary {
-    pub score: i32,
-    pub grade: TrafficLight,
+    /// `None` when not a single check could be made.
+    pub score: Option<i32>,
+    pub grade: Option<TrafficLight>,
     /// In the active language.
     pub summary: String,
 }
@@ -154,6 +155,9 @@ pub struct UsedCarInput {
     pub odometer_km: Option<f64>,
     /// The odometer of other control units (documented identifiers only).
     pub other_mileage: Vec<MileageReading>,
+    /// The distance the engine control unit has counted since the car was
+    /// new (service 09, InfoType 17), next to the odometer.
+    pub lifetime_km: Option<f64>,
     /// PID 30.
     pub warm_ups: Option<f64>,
     /// PID 31.
@@ -245,7 +249,8 @@ pub struct NotChecked {
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct UsedCarReport {
-    pub light: TrafficLight,
+    /// `None` when nothing about the state of the car could be read.
+    pub light: Option<TrafficLight>,
     pub headline: Message,
     pub summary: Message,
     /// In the order of [`Section`].
@@ -281,6 +286,11 @@ pub mod limits {
     pub(crate) const MILEAGE_TOLERANCE_KM: f64 = 100.0;
     /// Or this share of the reading, whichever is larger.
     pub(crate) const MILEAGE_TOLERANCE_SHARE: f64 = 0.01;
+    /// The lifetime counter of the engine against the odometer: the law sets
+    /// no limit for the distance (5 % for the fuel), and the counter may have
+    /// started some kilometres after the odometer.
+    pub(crate) const LIFETIME_TOLERANCE_KM: f64 = 200.0;
+    pub(crate) const LIFETIME_TOLERANCE_SHARE: f64 = 0.05;
     /// Below this per year (cars of three years and more): remarkably little.
     pub(crate) const LOW_KM_PER_YEAR: f64 = 3000.0;
     /// Above this per year: a lot.
@@ -331,6 +341,28 @@ impl Ctx {
     }
 }
 
+/// Whether anything about the state of the car was read. The number and the
+/// mileage alone do not make a car unremarkable.
+pub(crate) fn state_known(items: &[Item]) -> bool {
+    items.iter().any(|i| match i.section {
+        Section::Clearing | Section::Readiness | Section::Faults | Section::Health => true,
+        Section::Battery => i.level == Level::Good,
+        _ => false,
+    })
+}
+
+/// Light, headline and summary of a used vehicle nothing is known about.
+pub(crate) fn no_verdict() -> (Option<TrafficLight>, Message, Message) {
+    (
+        None,
+        text("Keine Bewertung möglich", "No rating possible"),
+        text(
+            "Das Fahrzeug hat keine der Prüfungen beantwortet, deshalb gibt es keine Bewertung. Über seinen Zustand sagt das nichts.",
+            "The vehicle answered none of the checks, so there is no rating. That says nothing about its condition.",
+        ),
+    )
+}
+
 /// Upper case without the separators people type along.
 pub fn normalise_vin(input: &str) -> String {
     input
@@ -371,6 +403,7 @@ pub fn evaluate_used_car(input: &UsedCarInput) -> UsedCarReport {
     let readings = mileage_readings(input);
     check_identity(&mut c, input);
     check_mileage(&mut c, input, &readings);
+    check_lifetime(&mut c, input, &readings);
     check_clearing(&mut c, input);
     check_readiness(&mut c, input);
     check_faults(&mut c, input);
@@ -384,7 +417,7 @@ pub fn evaluate_used_car(input: &UsedCarInput) -> UsedCarReport {
     let warnings = count(Level::Warning);
     let (light, headline, summary) = if critical > 0.0 {
         (
-            TrafficLight::Red,
+            Some(TrafficLight::Red),
             text(
                 "Vorsicht: vor dem Kauf klären",
                 "Careful: clear up before buying",
@@ -397,7 +430,7 @@ pub fn evaluate_used_car(input: &UsedCarInput) -> UsedCarReport {
         )
     } else if warnings > 0.0 {
         (
-            TrafficLight::Yellow,
+            Some(TrafficLight::Yellow),
             text("Mit Fragen kaufen", "Buy with questions"),
             text(
                 "Punkte, die Sie mit dem Verkäufer besprechen sollten: %1. Nichts davon schließt einen Kauf aus, aber es gehört in den Preis oder in den Kaufvertrag.",
@@ -405,9 +438,11 @@ pub fn evaluate_used_car(input: &UsedCarInput) -> UsedCarReport {
             )
             .num(warnings, 0),
         )
+    } else if !state_known(&c.items) {
+        no_verdict()
     } else {
         (
-            TrafficLight::Green,
+            Some(TrafficLight::Green),
             text("Unauffällig", "Nothing unusual"),
             text(
                 "Die Steuergeräte zeigen nichts, was gegen das Auto spricht. Eine Probefahrt und ein Blick in die Wartungsnachweise ersetzt das nicht.",

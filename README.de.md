@@ -23,13 +23,13 @@ Noch kein Adapter? Das eingebaute Demo-Auto zeigt alles auch ohne. Alle anderen 
 
 **2. Herunterladen, kostenlos und ohne Konto**
 
-[Windows](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-windows-x64-setup.exe) · [macOS (Apple Silicon)](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) · [Linux AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) · [Debian, Ubuntu](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) · [alle Dateien](https://github.com/SenseiIssei/Caruspex/releases/latest)
+[Windows](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-windows-x64-setup.exe) · [macOS (Apple Silicon)](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) · [Linux AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) · [Debian, Ubuntu](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) · [Android](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) · [alle Dateien](https://github.com/SenseiIssei/Caruspex/releases/latest)
 
-Die Pakete sind noch nicht signiert, darum fragt das System einmal nach. Windows: "Weitere Informationen", dann "Trotzdem ausführen". macOS: nach dem ersten Versuch Systemeinstellungen, Datenschutz & Sicherheit, "Dennoch öffnen".
+Die Pakete sind noch nicht signiert, darum fragt das System einmal nach. Windows: "Weitere Informationen", dann "Trotzdem ausführen". macOS: nach dem ersten Versuch Systemeinstellungen, Datenschutz & Sicherheit, "Dennoch öffnen". Android: die Datei öffnen und dem Browser einmal erlauben, unbekannte Apps zu installieren. Android fragt, weil die App nicht aus dem Play Store kommt.
 
 **3. Einstecken, Zündung an, "Adapter suchen"**
 
-Caruspex zeigt, was es gefunden hat, ein Klick verbindet. Es liest; Fehler löschen oder ein Teil bewegen tut es nur, nachdem es dich gefragt hat. Eine App für iPhone und Android ist in Vorbereitung. Ausprobiert ist es bisher nur an wenigen echten Autos, ein [Testbericht](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) hilft deshalb allen.
+Caruspex zeigt, was es gefunden hat, ein Klick verbindet. Es liest; Fehler löschen oder ein Teil bewegen tut es nur, nachdem es dich gefragt hat. Die iPhone-App ist über TestFlight im Test und noch nicht im App Store. Ausprobiert ist es bisher nur an wenigen echten Autos, ein [Testbericht](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) hilft deshalb allen.
 <!-- /start -->
 
 <!-- docs -->
@@ -42,6 +42,10 @@ Caruspex zeigt, was es gefunden hat, ein Klick verbindet. Es liest; Fehler lösc
 **Mitmachen:** Code, Übersetzungen und Testberichte sind willkommen, siehe [CONTRIBUTING.md](CONTRIBUTING.md) (auf Englisch, mit einem kurzen deutschen Teil).
 <!-- /contrib -->
 
+<!-- ask -->
+**Frage oder Problem?** Schreib eine Mail an [dev@senseiissei.dev](mailto:dev@senseiissei.dev) oder melde dich auf [GitHub](https://github.com/SenseiIssei/Caruspex/issues/new/choose), beides geht. Auf GitHub kann jeder mitlesen. Schick keine Fahrgestellnummer und keine anderen privaten Daten mit, wenn du das nicht möchtest.
+<!-- /ask -->
+
 Der Name kommt vom Haruspex, dem antiken Deuter, der aus den Innereien las. Hier eben aus denen des Autos.
 
 ## Was es kann
@@ -52,6 +56,7 @@ Der Name kommt vom Haruspex, dem antiken Deuter, der aus den Innereien las. Hier
 - Zu jeder Generation: welcher Diagnosestecker, wo er sitzt, welches Protokoll, und ob OBD-II, KKL oder nur die Herstellerdiagnose geht
 - VIN-Prüfer für jede Fahrgestellnummer: Hersteller, Land, Modelljahr, Prüfziffer, Modellcode
 - Garage: jedes Auto wird an seiner VIN wiedererkannt, mit Verlauf aller Prüfungen und Kilometerstände
+- Bauteilprüfungen (Modus 06) im Verlauf: die Garage zeigt, ob ein Wert auf seine Grenze zuläuft, lange vor der Warnlampe
 - Suchläufe aller Steuergeräte je Auto gemerkt, mit Vergleich zweier Suchläufe: neue und verschwundene Fehlercodes, andere Software, anderes Steuergerät
 ![Fahrzeuge](docs/de/screenshot-vehicles.png)
 
@@ -264,6 +269,7 @@ Fertige Pakete liegen auf der [Release-Seite](https://github.com/SenseiIssei/Car
 | macOS ab 13, Apple Silicon | `Caruspex-<version>-macos.dmg` | App in den Programme-Ordner ziehen |
 | Linux, x86_64 | `Caruspex-<version>-linux-x86_64.AppImage` | `chmod +x` und starten |
 | Debian und Ubuntu, 64 Bit | `Caruspex-<version>-linux-amd64.deb` | Installieren mit `sudo apt install ./Caruspex-<version>-linux-amd64.deb` |
+| Android 7 und neuer (ARM, 64-bit) | `Caruspex-<version>-android-arm64.apk` | Die Datei öffnen und dem Browser einmal erlauben, unbekannte Apps zu installieren. Android fragt, weil die App nicht aus dem Play Store kommt. |
 | Nur das Konsolenwerkzeug | `caruspex_cli-<version>-windows-x64.zip`, `caruspex_cli-<version>-linux-x86_64.tar.gz`, `caruspex_cli-<version>-macos.tar.gz` | Für Skripte und Server, ohne Oberfläche |
 
 Die Pakete sind noch nicht signiert, darum fragt das System einmal nach. Windows: "Weitere Informationen", dann "Trotzdem ausführen". macOS: nach dem ersten Versuch Systemeinstellungen, Datenschutz & Sicherheit, "Dennoch öffnen".
@@ -471,7 +477,7 @@ Der Code steht unter der MIT-Lizenz, siehe [LICENSE](LICENSE). Die Bibliotheken 
 - CAN-Signale aus [opendbc](https://github.com/commaai/opendbc) (comma.ai) und [model3dbc](https://github.com/joshwardell/model3dbc), MIT-Lizenz ([data/opendbc](data/opendbc), [data/tesla](data/tesla)).
 - Akkuwerte für Hyundai Ioniq und Kona, Kia e-Niro, Nissan Leaf und Renault Zoe nach OBDb (CC BY-SA 4.0, wie diese Pakete), dem [Open Vehicle Monitoring System](https://github.com/openvehicles/Open-Vehicle-Monitoring-System-3) und [evDash](https://github.com/nickn17/evDash) (beide MIT): [data/pids](data/pids) ([ATTRIBUTION.md](data/pids/ATTRIBUTION.md)).
 - Motorkennbuchstaben aus Wikipedia-Artikeln, CC BY-SA 4.0 ([data/engines](data/engines), mit Artikel und Version in jeder Zeile).
-- Herstellerkennungen der FIN, geprüft an [NHTSA vPIC](https://vpic.nhtsa.dot.gov) (gemeinfrei) und [Wikidata](https://www.wikidata.org) (CC0); die Kennungen, die nur die [WMI-Liste auf Wikibooks](https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_%28VIN_codes%29/World_Manufacturer_Identifier_%28WMI%29) hat, stehen unter CC BY-SA 4.0 und liegen getrennt in [data/wmi](data/wmi). Modelle europäischer Ford, Nissan und PSA aus Zählungen in den offenen Fahrzeugregistern von Neuseeland (NZTA Waka Kotahi) und Finnland (Traficom), CC BY 4.0.
+- Herstellerkennungen der FIN, geprüft an [NHTSA vPIC](https://vpic.nhtsa.dot.gov) (gemeinfrei) und [Wikidata](https://www.wikidata.org) (CC0); die Kennungen, die nur die [WMI-Liste auf Wikibooks](https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_%28VIN_codes%29/World_Manufacturer_Identifier_%28WMI%29) hat, stehen unter CC BY-SA 4.0 und liegen getrennt in [data/wmi](data/wmi).
 - Fahrzeugmaße aus [Wikidata](https://www.wikidata.org) / [RDW Open Data](https://opendata.rdw.nl), CC0.
 - Schriften unter der SIL Open Font License 1.1: JetBrains Mono ([OFL.txt](resources/fonts/OFL.txt)), Inter ([OFL-Inter.txt](resources/fonts/OFL-Inter.txt)), Plus Jakarta Sans ([OFL-PlusJakartaSans.txt](resources/fonts/OFL-PlusJakartaSans.txt)).
 <!-- /legal -->

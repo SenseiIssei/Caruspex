@@ -243,6 +243,7 @@ function monitorRecords(time = car.now()): MonitorRecord[] {
 
 function toMonitorRow(r: MonitorRecord): MonitorRow {
   return {
+    id: `${hex2(r.componentId)}:${hex2(r.testId)}`,
     name: r.name,
     component: r.component,
     value: r.value,

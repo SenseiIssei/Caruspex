@@ -31,13 +31,13 @@ Windows, Linux और macOS के लिए ओपन-सोर्स वाह
 
 **2. डाउनलोड, मुफ़्त और बिना खाते के**
 
-[Windows](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-windows-x64-setup.exe) · [macOS (Apple Silicon)](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) · [Linux AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) · [Debian, Ubuntu](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) · [सभी फ़ाइलें](https://github.com/SenseiIssei/Caruspex/releases/latest)
+[Windows](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-windows-x64-setup.exe) · [macOS (Apple Silicon)](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) · [Linux AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) · [Debian, Ubuntu](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) · [Android](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) · [सभी फ़ाइलें](https://github.com/SenseiIssei/Caruspex/releases/latest)
 
-पैकेज अभी साइन नहीं किए गए हैं, इसलिए सिस्टम एक बार पूछता है। Windows: "More info", फिर "Run anyway"। macOS: पहली कोशिश के बाद System Settings, Privacy & Security, "Open Anyway"।
+पैकेज अभी साइन नहीं किए गए हैं, इसलिए सिस्टम एक बार पूछता है। Windows: "More info", फिर "Run anyway"। macOS: पहली कोशिश के बाद System Settings, Privacy & Security, "Open Anyway"। Android: फ़ाइल खोलें और ब्राउज़र को एक बार अनजान ऐप इंस्टॉल करने की अनुमति दें। Android इसलिए पूछता है क्योंकि ऐप Play Store से नहीं आता।
 
 **3. लगाएँ, इग्निशन चालू करें, "अडैप्टर खोजें"**
 
-Caruspex दिखाता है कि उसे क्या मिला, एक क्लिक से कनेक्ट होता है। यह केवल पढ़ता है; फ़ॉल्ट मिटाना या कोई पुर्ज़ा चलाना आपसे पूछने के बाद ही करता है। iPhone और Android के लिए ऐप तैयार हो रहा है। अब तक इसे कुछ ही असली कारों पर आज़माया गया है, इसलिए [टेस्ट रिपोर्ट](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) सबकी मदद करती है।
+Caruspex दिखाता है कि उसे क्या मिला, एक क्लिक से कनेक्ट होता है। यह केवल पढ़ता है; फ़ॉल्ट मिटाना या कोई पुर्ज़ा चलाना आपसे पूछने के बाद ही करता है। iPhone ऐप TestFlight से जाँचा जा रहा है और अभी App Store में नहीं है। अब तक इसे कुछ ही असली कारों पर आज़माया गया है, इसलिए [टेस्ट रिपोर्ट](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) सबकी मदद करती है।
 <!-- /start -->
 
 <!-- docs -->
@@ -49,6 +49,10 @@ Caruspex दिखाता है कि उसे क्या मिला, �
 <!-- contrib -->
 **योगदान:** कोड, अनुवाद और टेस्ट रिपोर्ट का स्वागत है, देखें [CONTRIBUTING.md](CONTRIBUTING.md) (अंग्रेज़ी में)।
 <!-- /contrib -->
+
+<!-- ask -->
+**कोई सवाल या समस्या?** [dev@senseiissei.dev](mailto:dev@senseiissei.dev) पर मेल लिखें या [GitHub](https://github.com/SenseiIssei/Caruspex/issues/new/choose) पर लिखें, दोनों ठीक हैं। GitHub पर इसे कोई भी पढ़ सकता है। अगर आप साझा नहीं करना चाहते, तो VIN और दूसरा निजी डेटा न भेजें।
+<!-- /ask -->
 
 नाम *हारुस्पेक्स* से आया है, वह रोमन भविष्यवक्ता जो अंतड़ियों से शकुन पढ़ता था। Caruspex गाड़ी की अंतड़ियाँ पढ़ता है।
 
@@ -327,6 +331,7 @@ Caruspex एक शौकिया प्रोजेक्ट है, जिस
 | macOS 13 और नया, Apple Silicon | `Caruspex-<version>-macos.dmg` | ऐप को Applications में खींचें |
 | Linux, x86_64 | `Caruspex-<version>-linux-x86_64.AppImage` | `chmod +x` करें और चलाएँ |
 | Debian और Ubuntu, 64-बिट | `Caruspex-<version>-linux-amd64.deb` | `sudo apt install ./Caruspex-<version>-linux-amd64.deb` से इंस्टॉल करें |
+| Android 7 और नया (ARM, 64-bit) | `Caruspex-<version>-android-arm64.apk` | फ़ाइल खोलें और ब्राउज़र को एक बार अनजान ऐप इंस्टॉल करने की अनुमति दें। Android इसलिए पूछता है क्योंकि ऐप Play Store से नहीं आता। |
 | सिर्फ़ कमांड-लाइन टूल | `caruspex_cli-<version>-windows-x64.zip`, `caruspex_cli-<version>-linux-x86_64.tar.gz`, `caruspex_cli-<version>-macos.tar.gz` | स्क्रिप्ट और सर्वर के लिए, बिना इंटरफ़ेस |
 
 पैकेज अभी साइन नहीं किए गए हैं, इसलिए सिस्टम एक बार पूछता है। Windows: "More info", फिर "Run anyway"। macOS: पहली कोशिश के बाद System Settings, Privacy & Security, "Open Anyway"।
@@ -569,7 +574,7 @@ Caruspex एक मुफ़्त शौकिया परियोजना �
 - CAN सिग्नल की परिभाषाएँ [opendbc](https://github.com/commaai/opendbc) (comma.ai) और [model3dbc](https://github.com/joshwardell/model3dbc) से, MIT लाइसेंस ([data/opendbc](data/opendbc), [data/tesla](data/tesla))।
 - Hyundai Ioniq और Kona, Kia e-Niro, Nissan Leaf और Renault Zoe के बैटरी मान OBDb (CC BY-SA 4.0, इन पैक की तरह), [Open Vehicle Monitoring System](https://github.com/openvehicles/Open-Vehicle-Monitoring-System-3) और [evDash](https://github.com/nickn17/evDash) (दोनों MIT) के अनुसार: [data/pids](data/pids) ([ATTRIBUTION.md](data/pids/ATTRIBUTION.md))।
 - इंजन कोड विकिपीडिया लेखों से, CC BY-SA 4.0 ([data/engines](data/engines), हर पंक्ति में लेख और संस्करण के साथ)।
-- VIN के निर्माता कोड [NHTSA vPIC](https://vpic.nhtsa.dot.gov) (सार्वजनिक डोमेन) और [Wikidata](https://www.wikidata.org) (CC0) से जाँचे गए हैं; जो कोड केवल [विकिपुस्तक की WMI सूची](https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_%28VIN_codes%29/World_Manufacturer_Identifier_%28WMI%29) में हैं, वे CC BY-SA 4.0 के तहत हैं और अलग से [data/wmi](data/wmi) में रखे गए हैं। यूरोपीय Ford, Nissan और PSA कारों के मॉडल न्यूज़ीलैंड (NZTA Waka Kotahi) और फ़िनलैंड (Traficom) के खुले वाहन रजिस्टरों की गिनती से, CC BY 4.0।
+- VIN के निर्माता कोड [NHTSA vPIC](https://vpic.nhtsa.dot.gov) (सार्वजनिक डोमेन) और [Wikidata](https://www.wikidata.org) (CC0) से जाँचे गए हैं; जो कोड केवल [विकिपुस्तक की WMI सूची](https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_%28VIN_codes%29/World_Manufacturer_Identifier_%28WMI%29) में हैं, वे CC BY-SA 4.0 के तहत हैं और अलग से [data/wmi](data/wmi) में रखे गए हैं।
 - वाहनों के माप [विकिडेटा](https://www.wikidata.org) / [RDW Open Data](https://opendata.rdw.nl) से, CC0।
 - SIL Open Font License 1.1 के तहत फ़ॉन्ट: JetBrains Mono ([OFL.txt](resources/fonts/OFL.txt)), Inter ([OFL-Inter.txt](resources/fonts/OFL-Inter.txt)), Plus Jakarta Sans ([OFL-PlusJakartaSans.txt](resources/fonts/OFL-PlusJakartaSans.txt))।
 <!-- /legal -->

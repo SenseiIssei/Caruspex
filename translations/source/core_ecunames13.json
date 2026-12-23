@@ -1,0 +1,192 @@
+[
+ {
+  "id": "c-ecunames13-1",
+  "de": "Lenksäulenmodul (CIM)",
+  "en": "Steering column module (CIM)"
+ },
+ {
+  "id": "c-ecunames13-2",
+  "de": "CD-Spieler",
+  "en": "CD player"
+ },
+ {
+  "id": "c-ecunames13-3",
+  "de": "Bremsen und ABS (Adresse unbestätigt)",
+  "en": "Brakes and ABS (address unconfirmed)"
+ },
+ {
+  "id": "c-ecunames13-4",
+  "de": "Lenkhilfe (Adresse unbestätigt)",
+  "en": "Power steering (address unconfirmed)"
+ },
+ {
+  "id": "c-ecunames13-5",
+  "de": "Leuchtweitenregelung (Adresse unbestätigt)",
+  "en": "Headlamp levelling (address unconfirmed)"
+ },
+ {
+  "id": "c-ecunames13-6",
+  "de": "Hinterachsdifferenzial (Adresse unbestätigt)",
+  "en": "Rear differential (address unconfirmed)"
+ },
+ {
+  "id": "c-ecunames13-7",
+  "de": "Allradsteuerung (Adresse unbestätigt)",
+  "en": "All-wheel drive control (address unconfirmed)"
+ },
+ {
+  "id": "c-ecunames13-8",
+  "de": "Hochvoltbatterie, zweites Steuergerät",
+  "en": "High voltage battery, second module"
+ },
+ {
+  "id": "c-ecunames13-9",
+  "de": "Eckradar",
+  "en": "Corner radar"
+ },
+ {
+  "id": "c-ecunames13-10",
+  "de": "Fahrassistenz-Rechner",
+  "en": "Driver assistance computer"
+ },
+ {
+  "id": "c-ecunames13-11",
+  "de": "AdBlue-Steuerung (SCR)",
+  "en": "AdBlue control (SCR)"
+ },
+ {
+  "id": "c-ecunames13-12",
+  "de": "Scheinwerfer, zweites Steuergerät",
+  "en": "Headlamps, second module"
+ },
+ {
+  "id": "c-ecunames13-13",
+  "de": "Die Kennungen kamen über den älteren GM-Dienst 1A. Was Systemname und Teilenummer bedeuten, sagt nur eine Quelle.",
+  "en": "The identification came over GM's older service 1A. Only one source says what system name and part number mean."
+ },
+ {
+  "id": "c-ecunames13-14",
+  "de": "ACM",
+  "en": "ACM"
+ },
+ {
+  "id": "c-ecunames13-15",
+  "de": "CMR",
+  "en": "CMR"
+ },
+ {
+  "id": "c-ecunames13-16",
+  "de": "DCME",
+  "en": "DCME"
+ },
+ {
+  "id": "c-ecunames13-17",
+  "de": "DCMG",
+  "en": "DCMG"
+ },
+ {
+  "id": "c-ecunames13-18",
+  "de": "DCMH",
+  "en": "DCMH"
+ },
+ {
+  "id": "c-ecunames13-19",
+  "de": "DDM",
+  "en": "DDM"
+ },
+ {
+  "id": "c-ecunames13-20",
+  "de": "DSM",
+  "en": "DSM"
+ },
+ {
+  "id": "c-ecunames13-21",
+  "de": "DSP",
+  "en": "DSP"
+ },
+ {
+  "id": "c-ecunames13-22",
+  "de": "GFM",
+  "en": "GFM"
+ },
+ {
+  "id": "c-ecunames13-23",
+  "de": "HCM",
+  "en": "HCM"
+ },
+ {
+  "id": "c-ecunames13-24",
+  "de": "HPCM",
+  "en": "HPCM"
+ },
+ {
+  "id": "c-ecunames13-25",
+  "de": "OCS",
+  "en": "OCS"
+ },
+ {
+  "id": "c-ecunames13-26",
+  "de": "PACM",
+  "en": "PACM"
+ },
+ {
+  "id": "c-ecunames13-27",
+  "de": "PDM",
+  "en": "PDM"
+ },
+ {
+  "id": "c-ecunames13-28",
+  "de": "RFA",
+  "en": "RFA"
+ },
+ {
+  "id": "c-ecunames13-29",
+  "de": "RGTM",
+  "en": "RGTM"
+ },
+ {
+  "id": "c-ecunames13-30",
+  "de": "SCCM",
+  "en": "SCCM"
+ },
+ {
+  "id": "c-ecunames13-31",
+  "de": "SCMF",
+  "en": "SCMF"
+ },
+ {
+  "id": "c-ecunames13-32",
+  "de": "SODL",
+  "en": "SODL"
+ },
+ {
+  "id": "c-ecunames13-33",
+  "de": "SODR",
+  "en": "SODR"
+ },
+ {
+  "id": "c-ecunames13-34",
+  "de": "TCU",
+  "en": "TCU"
+ },
+ {
+  "id": "c-ecunames13-35",
+  "de": "WACM",
+  "en": "WACM"
+ },
+ {
+  "id": "c-ecunames13-36",
+  "de": "BCMC",
+  "en": "BCMC"
+ },
+ {
+  "id": "c-ecunames13-37",
+  "de": "SODCMC",
+  "en": "SODCMC"
+ },
+ {
+  "id": "c-ecunames13-38",
+  "de": "SODCMD",
+  "en": "SODCMD"
+ }
+]

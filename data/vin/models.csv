@@ -438,6 +438,147 @@ MNC;5;XXMAWA;Ford;Everest;;;;1
 1ME;5;M40 M43;Mercury;Sable;;2008;2008;
 1ME;5;M42;Mercury;Sable;;2008;2009;
 4M2;5;V11;Mercury;Villager;;;;
+# Honda, Acura
+;4;SA2;Acura;ADX;I;;;1
+;4;DE2 DE1 DE3;Acura;ILX;I;;;1
+;4;DA9;Acura;Integra;II;;;1
+;4;DC4 DB7;Acura;Integra;III;;;1
+;4;DE4 DE5;Acura;Integra;V;;;1
+;4;KA4;Acura;Legend;I;;;1
+;4;KA7;Acura;Legend;II;;;
+;4;YD1;Acura;MDX;I;;;
+;4;YD2;Acura;MDX;II;;;1
+;4;YD4 YD3 YD7;Acura;MDX;III;;;1
+;4;YE1 YD8 YD9;Acura;MDX;IV;;;1
+;4;TB1;Acura;RDX;I;;;
+;4;TB2;Acura;RDX;I;;;1
+;4;TB4;Acura;RDX;II;;;
+;4;TB3;Acura;RDX;II;;;1
+;4;TC2 TC1;Acura;RDX;III;;;1
+;4;KA9;Acura;RL;I;;;1
+;4;KB1 KB2;Acura;RL;II;;;1
+;4;DC5;Acura;RSX;I;;;
+;4;UA3;Acura;TL;I;;;1
+;4;UA5;Acura;TL;II;;;1
+;4;UA6 UA7;Acura;TL;III;;;1
+;4;UA8 UA9;Acura;TL;IV;;;1
+;4;UB2 UB3 UB1;Acura;TLX;I;;;1
+;4;UB7 UB6 UB5;Acura;TLX;II;;;1
+;4;CL9;Acura;TSX;I;;;1
+;4;CU2 CW2;Acura;TSX;II;;;1
+;4;YB1;Acura;ZDX;I;;;1
+;4;KHN KHM XHP;Acura;ZDX;II;;;1
+;4;ASY;Honda;Accord;II;;;1
+;4;CA5 CA4;Honda;Accord;III;;;1
+;4;CB7;Honda;Accord;IV;;;
+;4;CB3;Honda;Accord;IV;;;1
+;4;CR2 CR3 CR6;Honda;Accord;IX;;;
+;4;CT2 CT1 CR5;Honda;Accord;IX;;;1
+;4;CD5 CE1 CD7;Honda;Accord;V;;;
+;4;CE7 CC7 CE8 CE6 CE2 CE9;Honda;Accord;V;;;1
+;4;CH6 CH5 CH1;Honda;Accord;VI;;;
+;4;CG8 CG9 CL3 CH7;Honda;Accord;VI;;;1
+;4;CL9 CL7 CM1 CM2 CN2 CN1;Honda;Accord;VII;;;
+;4;CU2 CW2;Honda;Accord;VIII;;;
+;4;CU1 CW1 CW3 CU3;Honda;Accord;VIII;;;1
+;4;CV1 CV3;Honda;Accord;X;;;
+;4;CV2;Honda;Accord;X;;;1
+;4;CY2;Honda;Accord;XI;;;
+;4;CY1;Honda;Accord;XI;;;1
+;4;RD1 RD2;Honda;CR-V;I;;;
+;4;RD3;Honda;CR-V;I;;;1
+;4;RD8 RD7 RD9 RD6;Honda;CR-V;II;;;
+;4;RD5;Honda;CR-V;II;;;1
+;4;RE4 RE3 RE7;Honda;CR-V;III;;;
+;4;RE5 RE6;Honda;CR-V;III;;2012;
+;4;RM4;Honda;CR-V;IV;;;
+;4;RM1 RM3;Honda;CR-V;IV;;;1
+;4;RE6 RE5;Honda;CR-V;IV;2013;;
+;4;RW2 RW1 RT6;Honda;CR-V;V;;;
+;4;RW3 RT5 RW5 RW6;Honda;CR-V;V;;;1
+;4;RS6 RS4 RS5 RS3;Honda;CR-V;VI;;;
+;4;RS8;Honda;CR-V;VI;;;1
+;4;ZF1;Honda;CR-Z;I;;;
+;4;AAF;Honda;CRX;I;;;1
+;4;ED9;Honda;CRX;II;;;
+;4;EE8;Honda;CRX;II;;;1
+;4;EG2 EH6;Honda;CRX;III;;;
+;4;GM2;Honda;City;GM2;;;1
+;4;GM6;Honda;City;GM6;;;1
+;4;AAG AAM;Honda;Civic;III;;;1
+;4;ED3;Honda;Civic;IV;;;
+;4;ED6 EC8 ED1 EC9 ED2 ED7;Honda;Civic;IV;;;1
+;4;FB2 FB3 FB4;Honda;Civic;IX;;;
+;4;FB8 FG3 FB6 FG4 FB5;Honda;Civic;IX;;;1
+;4;FK2 FK1 FK3;Honda;Civic;IX;2012;;
+;4;EG8 EG4 EJ2 EH9 EJ1;Honda;Civic;V;;;
+;4;EG3;Honda;Civic;V;;;1
+;4;EK1 EJ8 EJ6 EK3 EK4 EJ7;Honda;Civic;VI;;;
+;4;EJ9 MA8 MB2 MB8 MB3 MB9 MB1 EM1;Honda;Civic;VI;;;1
+;4;ES1 EM2 ES2 ES9 EP3;Honda;Civic;VII;;;
+;4;EU3 EU8 ES5 ES8 ES4 EU7 EP2 EP1 EN2;Honda;Civic;VII;;;1
+;4;FD1 FA1 FG1 FD3 FN2 FA5 FN1;Honda;Civic;VIII;;;
+;4;FD2 FD7 FA3 FG2 FA4;Honda;Civic;VIII;;;1
+;4;FK2 FK1;Honda;Civic;VIII;;2011;
+;4;FK3;Honda;Civic;VIII;;2011;1
+;4;FC1 FC2 FK7 FK8;Honda;Civic;X;;;
+;4;FK6 FK4 FK5 FC6 FC3 FC4;Honda;Civic;X;;;1
+;4;FE2 FL4 FL1 FL5;Honda;Civic;XI;;;
+;4;FE1 FL2 FE4;Honda;Civic;XI;;;1
+;4;ZC5;Honda;Clarity;I;;;
+;4;ZC6;Honda;Clarity;I;;;1
+;4;TF2;Honda;Crosstour;I;;;
+;4;TF1 TF3;Honda;Crosstour;I;;;1
+;4;YH2;Honda;Element;I;;;
+;4;YH1;Honda;Element;I;;;1
+;4;BE1 BE3 BE5;Honda;FR-V;BE;;;1
+;4;GH4 GH2 GH1;Honda;HR-V;I;;;
+;4;RU5;Honda;HR-V;II;;;
+;4;RU1 RU6 RU8 RU2;Honda;HR-V;II;;;1
+;4;RV5;Honda;HR-V;III;;;
+;4;ZE1;Honda;Insight;ZE1;;;
+;4;ZE2;Honda;Insight;ZE2;;;
+;4;DC2;Honda;Integra;DC2;;;
+;4;DC4;Honda;Integra;DC2;;;1
+;4;GD1 GD3 GE3 GD5;Honda;Jazz;GD;;;
+;4;GE8 GE6 GP1;Honda;Jazz;GE;;;
+;4;GG3 GG6 GG2 GG1;Honda;Jazz;GE;;;1
+;4;GK5 GK3;Honda;Jazz;GK;;;
+;4;GR3;Honda;Jazz;GR;;;
+;4;GS5 GS4 GR6;Honda;Jazz;GR;;;1
+;4;KA9;Honda;Legend;KA9;;;
+;4;KB1;Honda;Legend;KB1;;;
+;4;KB2;Honda;Legend;KB1;;;1
+;4;GA3;Honda;Logo;GA3;;;1
+;4;NA1;Honda;NSX;NA1;;;
+;4;RL1;Honda;Odyssey;RL1;;;
+;4;RL3;Honda;Odyssey;RL3;;;
+;4;RL5;Honda;Odyssey;RL5;;;
+;4;RL6;Honda;Odyssey;RL6;;;
+;4;YF8 YF7;Honda;Passport;III;;;1
+;4;YF9;Honda;Passport;IV;;;1
+;4;YF1 YF2;Honda;Pilot;I;;;
+;4;YF4;Honda;Pilot;II;;;
+;4;YF3;Honda;Pilot;II;;;1
+;4;YF6 YF5;Honda;Pilot;III;;;1
+;4;YG1 YG2;Honda;Pilot;IV;;;1
+;4;AAB;Honda;Prelude;II;;;1
+;4;BA4;Honda;Prelude;III;;;
+;4;BB2 BB1 BA8;Honda;Prelude;IV;;;
+;4;BB3;Honda;Prelude;IV;;;1
+;4;BB6;Honda;Prelude;V;;;
+;4;BB9 BB5;Honda;Prelude;V;;;1
+;4;BF1;Honda;Prelude;VI;;;
+;4;KHX KHZ KHW KHV KHU;Honda;Prologue;I;;;1
+;4;YK1;Honda;Ridgeline;I;;;
+;4;YK3 YK2;Honda;Ridgeline;II;;;1
+;4;AP1;Honda;S2000;AP1;;;
+;4;AP2;Honda;S2000;AP1;;;1
+;4;RN3 RN1;Honda;Stream;RN;;;
+;4;RZ4;Honda;ZR-V;I;;;
+;4;RZ3;Honda;ZR-V;I;;;1
+;4;ZC7;Honda;e;ZC7;;;
+;4;RS1;Honda;e:Ny1;I;;;1
 # Hyundai, Kia, Genesis
 KMT;4;G2 G4 G6 G7;Genesis;G70;IK;;;1
 KMT;4;G3 G5;Genesis;G70;IK;;;

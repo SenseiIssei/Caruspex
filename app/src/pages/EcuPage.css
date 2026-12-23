@@ -23,6 +23,8 @@
 }
 
 .ecu-list-card { padding: 12px; min-height: 320px; max-height: calc(100vh - 330px); overflow-y: auto; }
+/* Nothing found yet: only the hint, across the page. */
+.ecu-list-card:has(> .ecu-list-empty) { display: none; }
 .ecu-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .ecu-list li + li { border-top: 1px solid var(--row-line); }
 .ecu-item {
@@ -32,7 +34,7 @@
   gap: 12px;
   padding: 10px 10px;
   border: 1px solid transparent;
-  border-radius: 10px;
+  border-radius: var(--radius-control);
   background: transparent;
   text-align: start;
   transition: background 160ms var(--ease), border-color 160ms var(--ease);
@@ -45,21 +47,21 @@
 .ecu-item-icon { flex: none; display: grid; place-items: center; width: 22px; }
 .ecu-item-text { display: flex; flex-direction: column; min-width: 0; }
 .ecu-item-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ecu-item-sub { color: var(--text-muted); font-size: 13px; white-space: pre; }
+.ecu-item-sub { color: var(--text-muted); font-size: var(--text-note); white-space: pre; }
 
-.ecu-detail { padding: 24px; gap: 14px; }
+.ecu-detail { padding: 24px; gap: 12px; }
 .ecu-name { overflow-wrap: anywhere; }
 .ecu-facts {
   display: grid;
   grid-template-columns: minmax(110px, 130px) minmax(0, 1fr);
-  gap: 3px 14px;
+  gap: 4px 12px;
   align-items: baseline;
 }
 .ecu-facts:empty { display: none; }
-.ecu-fact-value { font-size: 13px; font-weight: 500; overflow-wrap: anywhere; user-select: text; }
+.ecu-fact-value { font-size: var(--text-note); font-weight: 500; overflow-wrap: anywhere; user-select: text; }
 .ecu-faults { display: flex; flex-direction: column; }
 .ecu-clear { max-width: 320px; }
 
-.ecu-empty { min-height: 320px; justify-content: center; }
+.ecu-empty { grid-column: 1 / -1; border-style: dashed; border-color: var(--border-bright); background: none; box-shadow: none; min-height: 240px; justify-content: center; }
 .ecu-empty-inner { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; padding: 32px; }
 .ecu-empty-inner .subtle { max-width: 420px; }

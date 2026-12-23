@@ -31,13 +31,13 @@
 
 **2. Скачать, бесплатно и без учётной записи**
 
-[Windows](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-windows-x64-setup.exe) · [macOS (Apple Silicon)](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) · [Linux AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) · [Debian, Ubuntu](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) · [все файлы](https://github.com/SenseiIssei/Caruspex/releases/latest)
+[Windows](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-windows-x64-setup.exe) · [macOS (Apple Silicon)](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) · [Linux AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) · [Debian, Ubuntu](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) · [Android](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) · [все файлы](https://github.com/SenseiIssei/Caruspex/releases/latest)
 
-Пакеты пока не подписаны, поэтому система один раз спросит. Windows: "Подробнее", затем "Выполнить в любом случае". macOS: после первой попытки Системные настройки, Конфиденциальность и безопасность, "Все равно открыть".
+Пакеты пока не подписаны, поэтому система один раз спросит. Windows: "Подробнее", затем "Выполнить в любом случае". macOS: после первой попытки Системные настройки, Конфиденциальность и безопасность, "Все равно открыть". Android: откройте файл и один раз разрешите браузеру устанавливать неизвестные приложения. Android спрашивает, потому что приложение не из Google Play.
 
 **3. Подключить, включить зажигание, "Найти адаптеры"**
 
-Caruspex покажет, что нашёл, одно нажатие соединяет. Он читает; стирает ошибки или приводит деталь в движение только после вашего согласия. Приложение для iPhone и Android готовится. Пока он опробован лишь на немногих настоящих автомобилях, поэтому [отчёт о проверке](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) поможет всем.
+Caruspex покажет, что нашёл, одно нажатие соединяет. Он читает; стирает ошибки или приводит деталь в движение только после вашего согласия. Приложение для iPhone проходит проверку через TestFlight, в App Store его пока нет. Пока он опробован лишь на немногих настоящих автомобилях, поэтому [отчёт о проверке](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) поможет всем.
 <!-- /start -->
 
 <!-- docs -->
@@ -49,6 +49,10 @@ Caruspex покажет, что нашёл, одно нажатие соедин
 <!-- contrib -->
 **Участие:** код, переводы и отчёты о тестах приветствуются, см. [CONTRIBUTING.md](CONTRIBUTING.md) (на английском).
 <!-- /contrib -->
+
+<!-- ask -->
+**Вопрос или проблема?** Напишите письмо на [dev@senseiissei.dev](mailto:dev@senseiissei.dev) или сообщение на [GitHub](https://github.com/SenseiIssei/Caruspex/issues/new/choose), подойдёт и то и другое. На GitHub это может прочитать каждый. Не указывайте VIN и другие личные данные, если не хотите ими делиться.
+<!-- /ask -->
 
 Название происходит от слова *гаруспик*: так звали римского прорицателя, который читал знамения по внутренностям. Caruspex читает их у автомобиля.
 
@@ -327,6 +331,7 @@ Caruspex создаётся как хобби-проект: я работаю н
 | macOS 13 и новее, Apple Silicon | `Caruspex-<version>-macos.dmg` | Перетащите приложение в «Программы» |
 | Linux, x86_64 | `Caruspex-<version>-linux-x86_64.AppImage` | `chmod +x` и запустить |
 | Debian и Ubuntu, 64-бит | `Caruspex-<version>-linux-amd64.deb` | Установка: `sudo apt install ./Caruspex-<version>-linux-amd64.deb` |
+| Android 7 и новее (ARM, 64-bit) | `Caruspex-<version>-android-arm64.apk` | Откройте файл и один раз разрешите браузеру устанавливать неизвестные приложения. Android спрашивает, потому что приложение не из Google Play. |
 | Только консольная утилита | `caruspex_cli-<version>-windows-x64.zip`, `caruspex_cli-<version>-linux-x86_64.tar.gz`, `caruspex_cli-<version>-macos.tar.gz` | Для скриптов и серверов, без интерфейса |
 
 Пакеты пока не подписаны, поэтому система один раз спросит. Windows: "Подробнее", затем "Выполнить в любом случае". macOS: после первой попытки Системные настройки, Конфиденциальность и безопасность, "Все равно открыть".
@@ -569,7 +574,7 @@ Caruspex является свободным любительским проек
 - Описания сигналов CAN из [opendbc](https://github.com/commaai/opendbc) (comma.ai) и [model3dbc](https://github.com/joshwardell/model3dbc), лицензия MIT ([data/opendbc](data/opendbc), [data/tesla](data/tesla)).
 - Значения батареи для Hyundai Ioniq и Kona, Kia e-Niro, Nissan Leaf и Renault Zoe по OBDb (CC BY-SA 4.0, как и эти пакеты), [Open Vehicle Monitoring System](https://github.com/openvehicles/Open-Vehicle-Monitoring-System-3) и [evDash](https://github.com/nickn17/evDash) (оба MIT): [data/pids](data/pids) ([ATTRIBUTION.md](data/pids/ATTRIBUTION.md)).
 - Коды двигателей из статей Википедии, CC BY-SA 4.0 ([data/engines](data/engines), со статьёй и версией в каждой строке).
-- Коды производителей VIN сверены с [NHTSA vPIC](https://vpic.nhtsa.dot.gov) (общественное достояние) и [Wikidata](https://www.wikidata.org) (CC0); коды, которые есть только в [списке WMI в Викиучебнике](https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_%28VIN_codes%29/World_Manufacturer_Identifier_%28WMI%29), распространяются по CC BY-SA 4.0 и хранятся отдельно в [data/wmi](data/wmi). Модели европейских Ford, Nissan и PSA по подсчётам в открытых реестрах транспортных средств Новой Зеландии (NZTA Waka Kotahi) и Финляндии (Traficom), CC BY 4.0.
+- Коды производителей VIN сверены с [NHTSA vPIC](https://vpic.nhtsa.dot.gov) (общественное достояние) и [Wikidata](https://www.wikidata.org) (CC0); коды, которые есть только в [списке WMI в Викиучебнике](https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_%28VIN_codes%29/World_Manufacturer_Identifier_%28WMI%29), распространяются по CC BY-SA 4.0 и хранятся отдельно в [data/wmi](data/wmi).
 - Размеры автомобилей из [Викиданных](https://www.wikidata.org) / [RDW Open Data](https://opendata.rdw.nl), CC0.
 - Шрифты по лицензии SIL Open Font License 1.1: JetBrains Mono ([OFL.txt](resources/fonts/OFL.txt)), Inter ([OFL-Inter.txt](resources/fonts/OFL-Inter.txt)), Plus Jakarta Sans ([OFL-PlusJakartaSans.txt](resources/fonts/OFL-PlusJakartaSans.txt)).
 <!-- /legal -->

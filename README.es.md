@@ -31,13 +31,13 @@ comprobar la disponibilidad para las emisiones y hablar con las unidades de cont
 
 **2. Descargar, gratis y sin cuenta**
 
-[Windows](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-windows-x64-setup.exe) · [macOS (Apple Silicon)](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) · [Linux AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) · [Debian, Ubuntu](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) · [todos los archivos](https://github.com/SenseiIssei/Caruspex/releases/latest)
+[Windows](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-windows-x64-setup.exe) · [macOS (Apple Silicon)](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) · [Linux AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) · [Debian, Ubuntu](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) · [Android](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) · [todos los archivos](https://github.com/SenseiIssei/Caruspex/releases/latest)
 
-Los paquetes todavía no están firmados, por eso el sistema pregunta una vez. Windows: "Más información" y luego "Ejecutar de todas formas". macOS: tras el primer intento, Ajustes del Sistema, Privacidad y seguridad, "Abrir igualmente".
+Los paquetes todavía no están firmados, por eso el sistema pregunta una vez. Windows: "Más información" y luego "Ejecutar de todas formas". macOS: tras el primer intento, Ajustes del Sistema, Privacidad y seguridad, "Abrir igualmente". Android: abre el archivo y permite una vez que el navegador instale aplicaciones desconocidas. Android pregunta porque la app no viene de Play Store.
 
 **3. Conectar, dar el contacto, "Buscar adaptadores"**
 
-Caruspex muestra lo que ha encontrado y un clic conecta. Solo lee; borra averías o mueve una pieza únicamente después de preguntarte. Se está preparando una app para iPhone y Android. Hasta ahora se ha probado en pocos coches reales, así que un [informe de prueba](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) ayuda a todos.
+Caruspex muestra lo que ha encontrado y un clic conecta. Solo lee; borra averías o mueve una pieza únicamente después de preguntarte. La app para iPhone está en pruebas con TestFlight y todavía no está en el App Store. Hasta ahora se ha probado en pocos coches reales, así que un [informe de prueba](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) ayuda a todos.
 <!-- /start -->
 
 <!-- docs -->
@@ -49,6 +49,10 @@ Caruspex muestra lo que ha encontrado y un clic conecta. Solo lee; borra avería
 <!-- contrib -->
 **Contribuir:** el código, las traducciones y los informes de prueba son bienvenidos, consulta [CONTRIBUTING.md](CONTRIBUTING.md) (en inglés).
 <!-- /contrib -->
+
+<!-- ask -->
+**¿Una pregunta o un problema?** Escribe un correo a [dev@senseiissei.dev](mailto:dev@senseiissei.dev) o publícalo en [GitHub](https://github.com/SenseiIssei/Caruspex/issues/new/choose), las dos vías valen. En GitHub puede leerlo todo el mundo. No incluyas el número de bastidor ni otros datos privados si no quieres compartirlos.
+<!-- /ask -->
 
 El nombre viene del *haruspex*, el adivino romano que leía los presagios en las entrañas. Caruspex lee las del coche.
 
@@ -327,6 +331,7 @@ Los paquetes listos están en la [página de versiones](https://github.com/Sense
 | macOS 13 y posterior, Apple Silicon | `Caruspex-<version>-macos.dmg` | Arrastra la aplicación a Aplicaciones |
 | Linux, x86_64 | `Caruspex-<version>-linux-x86_64.AppImage` | `chmod +x` y arranca |
 | Debian y Ubuntu, 64 bits | `Caruspex-<version>-linux-amd64.deb` | Instala con `sudo apt install ./Caruspex-<version>-linux-amd64.deb` |
+| Android 7 y posteriores (ARM, 64-bit) | `Caruspex-<version>-android-arm64.apk` | Abre el archivo y permite una vez que el navegador instale aplicaciones desconocidas. Android pregunta porque la app no viene de Play Store. |
 | Solo la herramienta de línea de comandos | `caruspex_cli-<version>-windows-x64.zip`, `caruspex_cli-<version>-linux-x86_64.tar.gz`, `caruspex_cli-<version>-macos.tar.gz` | Para scripts y servidores, sin interfaz |
 
 Los paquetes todavía no están firmados, por eso el sistema pregunta una vez. Windows: "Más información" y luego "Ejecutar de todas formas". macOS: tras el primer intento, Ajustes del Sistema, Privacidad y seguridad, "Abrir igualmente".
@@ -569,7 +574,7 @@ El código está bajo la licencia MIT, ver [LICENSE](LICENSE). Las bibliotecas d
 - Definiciones de señales CAN de [opendbc](https://github.com/commaai/opendbc) (comma.ai) y [model3dbc](https://github.com/joshwardell/model3dbc), licencia MIT ([data/opendbc](data/opendbc), [data/tesla](data/tesla)).
 - Valores de batería del Hyundai Ioniq y Kona, el Kia e-Niro, el Nissan Leaf y el Renault Zoe según OBDb (CC BY-SA 4.0, como estos paquetes), el [Open Vehicle Monitoring System](https://github.com/openvehicles/Open-Vehicle-Monitoring-System-3) y [evDash](https://github.com/nickn17/evDash) (ambos MIT): [data/pids](data/pids) ([ATTRIBUTION.md](data/pids/ATTRIBUTION.md)).
 - Códigos de motor de artículos de Wikipedia, CC BY-SA 4.0 ([data/engines](data/engines), con artículo y revisión en cada fila).
-- Códigos de fabricante del VIN comprobados con [NHTSA vPIC](https://vpic.nhtsa.dot.gov) (dominio público) y [Wikidata](https://www.wikidata.org) (CC0); los códigos que solo tiene la [lista WMI de Wikibooks](https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_%28VIN_codes%29/World_Manufacturer_Identifier_%28WMI%29) están bajo CC BY-SA 4.0 y se guardan aparte en [data/wmi](data/wmi). Modelos europeos de Ford, Nissan y PSA a partir de recuentos en los registros abiertos de vehículos de Nueva Zelanda (NZTA Waka Kotahi) y Finlandia (Traficom), CC BY 4.0.
+- Códigos de fabricante del VIN comprobados con [NHTSA vPIC](https://vpic.nhtsa.dot.gov) (dominio público) y [Wikidata](https://www.wikidata.org) (CC0); los códigos que solo tiene la [lista WMI de Wikibooks](https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_%28VIN_codes%29/World_Manufacturer_Identifier_%28WMI%29) están bajo CC BY-SA 4.0 y se guardan aparte en [data/wmi](data/wmi).
 - Dimensiones de los vehículos de [Wikidata](https://www.wikidata.org) / [RDW Open Data](https://opendata.rdw.nl), CC0.
 - Fuentes bajo la SIL Open Font License 1.1: JetBrains Mono ([OFL.txt](resources/fonts/OFL.txt)), Inter ([OFL-Inter.txt](resources/fonts/OFL-Inter.txt)), Plus Jakarta Sans ([OFL-PlusJakartaSans.txt](resources/fonts/OFL-PlusJakartaSans.txt)).
 <!-- /legal -->

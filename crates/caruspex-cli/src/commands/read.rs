@@ -61,7 +61,7 @@ pub fn read(elm: &mut Elm327, as_json: bool) -> i32 {
         }
         json.end_object();
         say(&json.text());
-        return 0;
+        return if err.is_empty() { 0 } else { 4 };
     }
 
     if !vin.vin.is_empty() {
@@ -102,6 +102,11 @@ pub fn read(elm: &mut Elm327, as_json: bool) -> i32 {
         }
     }
     say("\n");
+    if !err.is_empty() {
+        // "Not read" must not look like "no codes", to a script neither.
+        say(&format!("Fault memory not read: {err}\n"));
+        return 4;
+    }
     if faults.is_empty() {
         say("No faults stored.\n");
     } else {
@@ -116,9 +121,6 @@ pub fn read(elm: &mut Elm327, as_json: bool) -> i32 {
                 fault_text(&f.code, &vin.code_brand)
             ));
         }
-    }
-    if !err.is_empty() {
-        say(&format!("{err}\n"));
     }
     0
 }
@@ -304,7 +306,10 @@ pub fn vin(elm: &mut Elm327, as_json: bool) -> i32 {
 
 pub fn freeze(elm: &mut Elm327, as_json: bool) -> i32 {
     let mut obd = Obd2::new(elm);
-    let frames = obd.read_freeze_frames(caruspex_protocols::obd2::DEFAULT_FREEZE_FRAMES);
+    let frames = match obd.read_freeze_frames(caruspex_protocols::obd2::DEFAULT_FREEZE_FRAMES) {
+        Ok(frames) => frames,
+        Err(error) => return super::fail(as_json, &format!("Freeze frame not read: {error}"), 4),
+    };
     let brand = if frames.is_empty() {
         String::new()
     } else {

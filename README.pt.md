@@ -31,13 +31,13 @@ Ainda sem adaptador? O carro de demonstração embutido mostra tudo sem ele. Tod
 
 **2. Baixar, grátis e sem conta**
 
-[Windows](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-windows-x64-setup.exe) · [macOS (Apple Silicon)](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) · [Linux AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) · [Debian, Ubuntu](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) · [todos os arquivos](https://github.com/SenseiIssei/Caruspex/releases/latest)
+[Windows](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-windows-x64-setup.exe) · [macOS (Apple Silicon)](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) · [Linux AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) · [Debian, Ubuntu](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) · [Android](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) · [todos os arquivos](https://github.com/SenseiIssei/Caruspex/releases/latest)
 
-Os pacotes ainda não são assinados, por isso o sistema pergunta uma vez. Windows: "Mais informações" e depois "Executar assim mesmo". macOS: após a primeira tentativa, Ajustes do Sistema, Privacidade e Segurança, "Abrir Mesmo Assim".
+Os pacotes ainda não são assinados, por isso o sistema pergunta uma vez. Windows: "Mais informações" e depois "Executar assim mesmo". macOS: após a primeira tentativa, Ajustes do Sistema, Privacidade e Segurança, "Abrir Mesmo Assim". Android: abra o arquivo e permita uma vez que o navegador instale apps desconhecidos. O Android pergunta porque o aplicativo não vem da Play Store.
 
 **3. Conectar, ligar a ignição, "Procurar adaptadores"**
 
-O Caruspex mostra o que encontrou e um clique conecta. Ele lê; só apaga falhas ou move uma peça depois de perguntar a você. Um aplicativo para iPhone e Android está em preparação. Até agora ele foi testado em poucos carros reais, por isso um [relato de teste](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) ajuda a todos.
+O Caruspex mostra o que encontrou e um clique conecta. Ele lê; só apaga falhas ou move uma peça depois de perguntar a você. O aplicativo para iPhone está em teste pelo TestFlight e ainda não está na App Store. Até agora ele foi testado em poucos carros reais, por isso um [relato de teste](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) ajuda a todos.
 <!-- /start -->
 
 <!-- docs -->
@@ -49,6 +49,10 @@ O Caruspex mostra o que encontrou e um clique conecta. Ele lê; só apaga falhas
 <!-- contrib -->
 **Contribuir:** código, traduções e relatórios de teste são bem-vindos, veja [CONTRIBUTING.md](CONTRIBUTING.md) (em inglês).
 <!-- /contrib -->
+
+<!-- ask -->
+**Uma pergunta ou um problema?** Escreva um e-mail para [dev@senseiissei.dev](mailto:dev@senseiissei.dev) ou publique no [GitHub](https://github.com/SenseiIssei/Caruspex/issues/new/choose), os dois servem. No GitHub todos podem ler. Não inclua o número do chassi nem outros dados privados se não quiser compartilhá-los.
+<!-- /ask -->
 
 O nome vem do *haruspex*, o adivinho romano que lia presságios nas entranhas. O Caruspex lê as do carro.
 
@@ -327,6 +331,7 @@ Pacotes prontos estão na [página de versões](https://github.com/SenseiIssei/C
 | macOS 13 e mais novo, Apple Silicon | `Caruspex-<version>-macos.dmg` | Arraste o aplicativo para Aplicativos |
 | Linux, x86_64 | `Caruspex-<version>-linux-x86_64.AppImage` | `chmod +x` e inicie |
 | Debian e Ubuntu, 64 bits | `Caruspex-<version>-linux-amd64.deb` | Instale com `sudo apt install ./Caruspex-<version>-linux-amd64.deb` |
+| Android 7 e mais novo (ARM, 64-bit) | `Caruspex-<version>-android-arm64.apk` | Abra o arquivo e permita uma vez que o navegador instale apps desconhecidos. O Android pergunta porque o aplicativo não vem da Play Store. |
 | Somente a ferramenta de linha de comando | `caruspex_cli-<version>-windows-x64.zip`, `caruspex_cli-<version>-linux-x86_64.tar.gz`, `caruspex_cli-<version>-macos.tar.gz` | Para scripts e servidores, sem interface |
 
 Os pacotes ainda não são assinados, por isso o sistema pergunta uma vez. Windows: "Mais informações" e depois "Executar assim mesmo". macOS: após a primeira tentativa, Ajustes do Sistema, Privacidade e Segurança, "Abrir Mesmo Assim".
@@ -569,7 +574,7 @@ O código está sob a licença MIT, veja [LICENSE](LICENSE). As bibliotecas dos 
 - Definições de sinais CAN do [opendbc](https://github.com/commaai/opendbc) (comma.ai) e do [model3dbc](https://github.com/joshwardell/model3dbc), licença MIT ([data/opendbc](data/opendbc), [data/tesla](data/tesla)).
 - Valores de bateria do Hyundai Ioniq e Kona, do Kia e-Niro, do Nissan Leaf e do Renault Zoe segundo o OBDb (CC BY-SA 4.0, como estes pacotes), o [Open Vehicle Monitoring System](https://github.com/openvehicles/Open-Vehicle-Monitoring-System-3) e o [evDash](https://github.com/nickn17/evDash) (ambos MIT): [data/pids](data/pids) ([ATTRIBUTION.md](data/pids/ATTRIBUTION.md)).
 - Códigos de motor de artigos da Wikipédia, CC BY-SA 4.0 ([data/engines](data/engines), com artigo e revisão em cada linha).
-- Códigos de fabricante do VIN verificados no [NHTSA vPIC](https://vpic.nhtsa.dot.gov) (domínio público) e no [Wikidata](https://www.wikidata.org) (CC0); os códigos que só a [lista WMI do Wikibooks](https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_%28VIN_codes%29/World_Manufacturer_Identifier_%28WMI%29) tem estão sob CC BY-SA 4.0 e ficam à parte em [data/wmi](data/wmi). Modelos europeus da Ford, Nissan e PSA a partir de contagens nos registos abertos de veículos da Nova Zelândia (NZTA Waka Kotahi) e da Finlândia (Traficom), CC BY 4.0.
+- Códigos de fabricante do VIN verificados no [NHTSA vPIC](https://vpic.nhtsa.dot.gov) (domínio público) e no [Wikidata](https://www.wikidata.org) (CC0); os códigos que só a [lista WMI do Wikibooks](https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_%28VIN_codes%29/World_Manufacturer_Identifier_%28WMI%29) tem estão sob CC BY-SA 4.0 e ficam à parte em [data/wmi](data/wmi).
 - Dimensões dos veículos do [Wikidata](https://www.wikidata.org) / [RDW Open Data](https://opendata.rdw.nl), CC0.
 - Fontes sob a SIL Open Font License 1.1: JetBrains Mono ([OFL.txt](resources/fonts/OFL.txt)), Inter ([OFL-Inter.txt](resources/fonts/OFL-Inter.txt)), Plus Jakarta Sans ([OFL-PlusJakartaSans.txt](resources/fonts/OFL-PlusJakartaSans.txt)).
 <!-- /legal -->

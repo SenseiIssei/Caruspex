@@ -246,7 +246,15 @@ pub(super) fn check_health(c: &mut Ctx, input: &TruckUsedInput) {
     let Some(health) = &input.health else {
         return;
     };
-    let level = match health.grade {
+    let (Some(score), Some(grade)) = (health.score, health.grade) else {
+        c.skip(
+            Section::Health,
+            text("Gesundheitscheck", "Health check"),
+            raw(health.summary.clone()),
+        );
+        return;
+    };
+    let level = match grade {
         TrafficLight::Green => Level::Good,
         TrafficLight::Yellow => Level::Info,
         TrafficLight::Red => Level::Warning,
@@ -259,7 +267,7 @@ pub(super) fn check_health(c: &mut Ctx, input: &TruckUsedInput) {
             "Gesundheitscheck: %1 von 100 Punkten",
             "Health check: %1 of 100 points",
         )
-        .num(f64::from(health.score), 0),
+        .num(f64::from(score), 0),
         raw(health.summary.clone()),
         none(),
     );

@@ -31,13 +31,13 @@
 
 **2. 下载，免费且无需账号**
 
-[Windows](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-windows-x64-setup.exe) · [macOS (Apple Silicon)](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) · [Linux AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) · [Debian, Ubuntu](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) · [全部文件](https://github.com/SenseiIssei/Caruspex/releases/latest)
+[Windows](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-windows-x64-setup.exe) · [macOS (Apple Silicon)](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) · [Linux AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) · [Debian, Ubuntu](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) · [Android](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) · [全部文件](https://github.com/SenseiIssei/Caruspex/releases/latest)
 
-安装包还没有签名，所以系统会询问一次。Windows："更多信息"，然后"仍要运行"。macOS：第一次尝试打开后，进入系统设置、隐私与安全性，点"仍要打开"。
+安装包还没有签名，所以系统会询问一次。Windows："更多信息"，然后"仍要运行"。macOS：第一次尝试打开后，进入系统设置、隐私与安全性，点"仍要打开"。Android：打开文件，并允许浏览器安装未知应用一次。Android 会询问，因为该应用不是来自 Play 商店。
 
 **3. 插上适配器，打开点火开关，点"查找适配器"**
 
-Caruspex 会列出找到的设备，点一下即可连接。它只读取；清除故障码或驱动部件之前一定会先问您。iPhone 和 Android 应用正在准备中。目前只在少数真实车辆上试过，所以一份[测试报告](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml)对大家都有帮助。
+Caruspex 会列出找到的设备，点一下即可连接。它只读取；清除故障码或驱动部件之前一定会先问您。iPhone 应用正在通过 TestFlight 测试，尚未上架 App Store。目前只在少数真实车辆上试过，所以一份[测试报告](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml)对大家都有帮助。
 <!-- /start -->
 
 <!-- docs -->
@@ -49,6 +49,10 @@ Caruspex 会列出找到的设备，点一下即可连接。它只读取；清�
 <!-- contrib -->
 **参与贡献：** 欢迎提交代码、翻译和测试报告，见 [CONTRIBUTING.md](CONTRIBUTING.md)（英文）。
 <!-- /contrib -->
+
+<!-- ask -->
+**有疑问或问题？** 写邮件到 [dev@senseiissei.dev](mailto:dev@senseiissei.dev)，或者在 [GitHub](https://github.com/SenseiIssei/Caruspex/issues/new/choose) 上留言，两种方式都可以。GitHub 上的内容所有人都能看到。如果不想公开车架号和其他私人数据，请不要写进去。
+<!-- /ask -->
 
 名字来自 *haruspex*，即古罗马通过动物内脏解读预兆的占卜师。Caruspex 读的是汽车的内脏。
 
@@ -327,6 +331,7 @@ Caruspex 是我利用业余时间开发的个人爱好项目。有些事情我�
 | macOS 13 及更新，Apple Silicon | `Caruspex-<version>-macos.dmg` | 把应用拖到“应用程序” |
 | Linux，x86_64 | `Caruspex-<version>-linux-x86_64.AppImage` | `chmod +x` 后启动 |
 | Debian 和 Ubuntu，64 位 | `Caruspex-<version>-linux-amd64.deb` | 用 `sudo apt install ./Caruspex-<version>-linux-amd64.deb` 安装 |
+| Android 7 及更新版本 (ARM, 64-bit) | `Caruspex-<version>-android-arm64.apk` | 打开文件，并允许浏览器安装未知应用一次。Android 会询问，因为该应用不是来自 Play 商店。 |
 | 仅命令行工具 | `caruspex_cli-<version>-windows-x64.zip`、`caruspex_cli-<version>-linux-x86_64.tar.gz`、`caruspex_cli-<version>-macos.tar.gz` | 用于脚本和服务器，没有界面 |
 
 安装包还没有签名，所以系统会询问一次。Windows："更多信息"，然后"仍要运行"。macOS：第一次尝试打开后，进入系统设置、隐私与安全性，点"仍要打开"。
@@ -569,7 +574,7 @@ Caruspex 是一个自由的业余项目，正如 [MIT 许可证](LICENSE) 所述
 - CAN 信号定义来自 [opendbc](https://github.com/commaai/opendbc)（comma.ai）和 [model3dbc](https://github.com/joshwardell/model3dbc)，MIT 许可证（[data/opendbc](data/opendbc)、[data/tesla](data/tesla)）。
 - 现代 Ioniq 和 Kona、起亚 e-Niro、日产 Leaf 及雷诺 Zoe 的电池数值依据 OBDb（CC BY-SA 4.0，这些数据包也采用此许可）、[Open Vehicle Monitoring System](https://github.com/openvehicles/Open-Vehicle-Monitoring-System-3) 和 [evDash](https://github.com/nickn17/evDash)（均为 MIT）：[data/pids](data/pids) ([ATTRIBUTION.md](data/pids/ATTRIBUTION.md))。
 - 发动机代码来自维基百科条目，CC BY-SA 4.0（[data/engines](data/engines)，每行都注明条目和版本）。
-- VIN 制造商代码已对照 [NHTSA vPIC](https://vpic.nhtsa.dot.gov)（公有领域）和 [Wikidata](https://www.wikidata.org)（CC0）核实；只有 [维基教科书上的 WMI 列表](https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_%28VIN_codes%29/World_Manufacturer_Identifier_%28WMI%29) 才有的代码采用 CC BY-SA 4.0，单独存放在 [data/wmi](data/wmi)。欧洲福特、日产和 PSA 车型来自新西兰（NZTA Waka Kotahi）和芬兰（Traficom）公开车辆登记数据的统计，CC BY 4.0。
+- VIN 制造商代码已对照 [NHTSA vPIC](https://vpic.nhtsa.dot.gov)（公有领域）和 [Wikidata](https://www.wikidata.org)（CC0）核实；只有 [维基教科书上的 WMI 列表](https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_%28VIN_codes%29/World_Manufacturer_Identifier_%28WMI%29) 才有的代码采用 CC BY-SA 4.0，单独存放在 [data/wmi](data/wmi)。
 - 车辆尺寸来自 [维基数据](https://www.wikidata.org) / [RDW Open Data](https://opendata.rdw.nl)，CC0。
 - 采用 SIL Open Font License 1.1 的字体：JetBrains Mono ([OFL.txt](resources/fonts/OFL.txt)), Inter ([OFL-Inter.txt](resources/fonts/OFL-Inter.txt)), Plus Jakarta Sans ([OFL-PlusJakartaSans.txt](resources/fonts/OFL-PlusJakartaSans.txt))。
 <!-- /legal -->

@@ -76,6 +76,10 @@ best limited to tags that match `v*`, with:
 - The first upload creates that certificate and a profile in the account.
 - The build number is the version, and Apple takes every number only once. A
   second upload needs a new version.
+- After the upload Apple reads the app and answers by mail. The build checks
+  what is known to be refused: a protected part of the phone without a text
+  for it (the file chooser of Tauri can open the photo picker, Caruspex never
+  does), or the old UIWebView.
 - What TestFlight has goes to nobody by itself: testers are added in App
   Store Connect.
 
@@ -100,6 +104,8 @@ codes for this test.
    keep moving, and does the screen stay on?
 8. Pull the adapter out for ten seconds and put it back. What does Caruspex
    say, and how do you get connected again?
+   Do this in the driving mode with music playing: does a voice say in your
+   language that the connection is lost, and can you hear it?
 9. Go to the home screen, wait ten seconds, open Caruspex again. Is it still
    connected?
 10. Save the log file and open an issue at

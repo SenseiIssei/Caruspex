@@ -5,12 +5,12 @@
 .share-qr {
   width: min(300px, 100%);
   height: auto;
-  border-radius: 10px;
+  border-radius: var(--radius-control);
   background: #ffffff;
   box-shadow: 0 0 0 1px var(--border-bright);
 }
 .share-side { display: flex; flex-direction: column; gap: 10px; width: 100%; }
-.share-hint { margin: 0; font-size: 13px; line-height: 1.5; }
+.share-hint { margin: 0; font-size: var(--text-note); line-height: 1.5; }
 .share-text {
   margin: 0;
   padding: 10px 12px;
@@ -18,7 +18,7 @@
   background: var(--input);
   border: 1px solid var(--border);
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: var(--text-small);
   white-space: pre-wrap;
   word-break: break-word;
 }

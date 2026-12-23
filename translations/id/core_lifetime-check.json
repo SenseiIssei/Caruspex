@@ -1,0 +1,11 @@
+{
+ "c-lifetime-check-1": "Penghitung sejak baru cocok dengan jarak tempuh",
+ "c-lifetime-check-2": "Jarak sejak mobil masih baru: %1 km",
+ "c-lifetime-check-3": "Unit kontrol mesin menghitung lebih sedikit kilometer",
+ "c-lifetime-check-4": "Unit kontrol mesin menghitung lebih banyak kilometer",
+ "c-lifetime-check-5": "Sejak mobil masih baru, unit kontrol mesin menghitung %1 km, sedangkan jarak tempuh menunjukkan %2 km. Ini petunjuk odometer yang diubah atau unit kontrol bekas, tetapi bukan bukti: nilai yang dihitung belum dikonfirmasi.",
+ "c-lifetime-check-6": "Sejak mobil masih baru, unit kontrol mesin menghitung %1 km, sedangkan jarak tempuh menunjukkan %2 km. Biasanya unit kontrol diganti atau penghitungnya diatur ulang saat perbaikan. Nilai yang dihitung belum dikonfirmasi.",
+ "c-lifetime-check-7": "Unit kontrol mesin menghitung %1 km, jarak tempuh menunjukkan %2 km. Penghitung ini berjalan terpisah dari odometer. Ini mendukung jarak tempuh, tetapi tidak membuktikannya.",
+ "c-lifetime-check-8": "Sebanyak ini yang dihitung unit kontrol mesin (nilai belum dikonfirmasi). Bandingkan dengan panel instrumen: jika jelas lebih sedikit, tanyakan alasannya.",
+ "c-lifetime-check-9": "Mengapa unit kontrol mesin menghitung lebih banyak kilometer daripada odometer? Apakah salah satunya pernah diganti?"
+}
