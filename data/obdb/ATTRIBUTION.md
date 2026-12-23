@@ -7,11 +7,11 @@ contributors. OBDb and this adaptation are licensed under the
 licence, see `LICENSE` next to this file. This folder is not covered by the
 MIT licence of the Caruspex code.
 
-Changes made: `tools/gen_obdb.py` converted the signal sets as of 2026-12-10
+Changes made: `tools/gen_obdb.py` converted the signal sets as of 2026-12-22
 into packs of custom values for Caruspex. Every signal became a Torque
 equation that gives the same value as OBDb's own decoder; commands were split
 into packs by model year. Signals that cannot be expressed that way were left
-out (enumeration 1390, inexact 1, k-line 20, no model year or replaced 101, no value 2, session 5463, too long 26, unproven 231).
+out (enumeration 1396, extended 1, inexact 1, k-line 20, no model year or replaced 101, no value 2, session 5463, too long 26, unproven 231).
 
 Some signals differ from OBDb on purpose, see tools/gen_obdb.py for the
 reasons. CORRECTIONS: changed: BYD-Atto-3 ATTO3_VSS_783, Dacia DACIA_OPEN_CIRCUIT_V, Hyundai-Kona-Electric KONAEV_TP_RL, Hyundai-Kona-Electric KONAEV_TP_RR, Hyundai-Kona-Electric KONAEV_TT_RL, Hyundai-Kona-Electric KONAEV_TT_RR, Jaguar-I-PACE IPACE_HVB_CURR, Kia-Niro-EV NIROEV_TP_RL, Kia-Niro-EV NIROEV_TP_RR, Kia-Niro-EV NIROEV_TT_RL, Kia-Niro-EV NIROEV_TT_RR, Lexus-UX UX_HYBRID_BAT_CURRENT, MG MG_FL_FACE_OUTLET_T, MG-ZS ZS_FL_FACE_OUTLET_T, MG-ZS ZS_PTC_T, Mitsubishi MITSUBISHI_CROSS_AC_VSS, Mitsubishi-Eclipse-Cross ECLIPSE_CROSS_AC_VSS, Mitsubishi-Montero-Sport MONTERO_AC_VSS, Mitsubishi-Outlander OUTLANDER_AC_VSS, Mitsubishi-Outlander-PHEV OPHEV_AC_VSS, Mitsubishi-Outlander-Sport OSPORT_AC_VSS, Mitsubishi-RVR RVR_AC_VSS, Mitsubishi-Triton TRITON_AC_VSS, Nissan-ARIYA ARIYA_CELL_NUMBER_78, Renault RENAULT_OPEN_CIRCUIT_V, Renault-Captur CAPTUR_OPEN_CIRCUIT_V, Renault-Clio CLIO_OPEN_CIRCUIT_V, Renault-R-5-E-Tech R5_OPEN_CIRCUIT_V, Renault-Symbioz SYMBIOZ_OPEN_CIRCUIT_V, Toyota-C-HR CHR_HYBRID_BAT_CURRENT, Toyota-Camry-Hybrid CAMRYH_HYBRID_BAT_CURRENT, Toyota-Corolla COROLLA_HYBRID_BAT_CURRENT, Toyota-Corolla-Hybrid COROLLAHYBRID_HYBRID_BAT_CURRENT, Toyota-GR-Corolla GRCOROLLA_HYBRID_BAT_CURRENT, Toyota-Prius PRIUS_HYBRID_BAT_CURRENT, Toyota-Prius-Prime PRIUSPRIME_HYBRID_BAT_CURRENT, Toyota-Prius-v PRIUSV_HYBRID_BAT_CURRENT, Toyota-RAV4-Hybrid RAV4HYBRID_HYBRID_BAT_CURRENT, Toyota-Tacoma TACOMA_HYBRID_BAT_CURRENT, Toyota-Venza VENZA_HYBRID_BAT_CURRENT, Toyota-bZ4X BZ4X_HYBRID_BAT_CURRENT; left out: BYD-Atto-3 ATTO3_PACK11_MAX_T, BYD-Atto-3 ATTO3_PACK11_MAX_T_CELL, BYD-Atto-3 ATTO3_PACK11_MAX_V, BYD-Atto-3 ATTO3_PACK11_MAX_V_CELL, BYD-Atto-3 ATTO3_PACK11_MIN_T, BYD-Atto-3 ATTO3_PACK11_MIN_T_CELL, BYD-Atto-3 ATTO3_PACK11_MIN_V, BYD-Atto-3 ATTO3_PACK11_MIN_V_CELL, BYD-Atto-3 ATTO3_PACK12_MAX_T, BYD-Atto-3 ATTO3_PACK12_MAX_T_CELL, BYD-Atto-3 ATTO3_PACK12_MAX_V, BYD-Atto-3 ATTO3_PACK12_MAX_V_CELL, BYD-Atto-3 ATTO3_PACK12_MIN_T, BYD-Atto-3 ATTO3_PACK12_MIN_T_CELL, BYD-Atto-3 ATTO3_PACK12_MIN_V, BYD-Atto-3 ATTO3_PACK12_MIN_V_CELL, BYD-Atto-3 ATTO3_PACK13_MAX_T, BYD-Atto-3 ATTO3_PACK13_MAX_T_CELL, BYD-Atto-3 ATTO3_PACK13_MAX_V, BYD-Atto-3 ATTO3_PACK13_MAX_V_CELL, BYD-Atto-3 ATTO3_PACK13_MIN_T, BYD-Atto-3 ATTO3_PACK13_MIN_T_CELL, BYD-Atto-3 ATTO3_PACK13_MIN_V, BYD-Atto-3 ATTO3_PACK13_MIN_V_CELL, Dacia DACIA_AVG_V_CELLS, Dacia-Spring SPRING_AVG_V_CELLS, Jaguar-E-PACE EPACE_HVB_CURR, Jaguar-F-PACE FPACE_HVB_CURR, Land-Rover-Defender DEFENDER_HVB_CURR, Land-Rover-Discovery DISCO_HVB_CURR, Land-Rover-Range-Rover-Evoque EVOQUE_HVB_CURR, Land-Rover-Range-Rover-Velar VELAR_HVB_CURR, MG MG_HVBAT_CHARGING_V2, MG MG_IS_CHARGING, MG MG_IS_DCFC, MG-EHS EHS_HVBAT_CHARGING, MG-HS HS_IS_CHARGING, MG-HS HS_IS_DCFC, MG-MG5 MG5_HVBAT_CMU01_MAXTEMP, MG-MG5 MG5_HVBAT_CMU01_MAXVOLT, MG-MG5 MG5_HVBAT_CMU01_MINTEMP, MG-MG5 MG5_HVBAT_CMU01_MINVOLT, MG-ZS-EV ZSEV_HVBAT_CHARGING, MG-ZS-EV ZSEV_IS_CHARGING, MG-ZS-EV ZSEV_IS_DCFC, Renault RENAULT_AVG_V_CELLS, Renault-Captur CAPTUR_AVG_V_CELLS, Renault-Clio CLIO_AVG_V_CELLS, Renault-R-5-E-Tech R5_AVG_V_CELLS, Renault-Scenic SCENIC_AVG_V_CELLS, Renault-Symbioz SYMBIOZ_AVG_V_CELLS. FIELD_FIXES: at the units 6A2, 6A6, 6A8
@@ -31,10 +31,10 @@ answers of that model in its repository (tests/test_cases) confirm; such a
 line names the make repository and its commit after the model's own.
 
 Totals: 855 repositories read, 643 with values, 1255 packs,
-185633 signals imported, 7234 skipped. Of the imported signals
+185652 signals imported, 7241 skipped. Of the imported signals
 2200 are engine values of Volkswagen group cars and four Fiats that OBDb reads in
 the extended diagnostic session (din 03); their commands carry that session.
-11186 are read with extended addressing (eax), 10299 carry the bound
+11186 are read with extended addressing (eax), 10303 carry the bound
 on which OBDb says there is no value (nullmin, nullmax).
 
 Repositories used, each at github.com/OBDb/<name>, with the commit read:
@@ -514,7 +514,7 @@ Repositories used, each at github.com/OBDb/<name>, with the commit read:
 - Peugeot-207 e6a19c85fe9458e6cedb27d0e1e0765d010ed0d4
 - Peugeot-208 3413cc263c83510640f5849572a201e715a45944
 - Peugeot-3008 f464c1ee91a941057d69e1530880008d48bbf411
-- Peugeot-308 0a638950de62f5ba15f94212cd59cae3d4911bd6
+- Peugeot-308 61898a7f94a2137eba53a248f57e0120f4560672
 - Peugeot-408 9c77cd84f99f5e6a6f32573ecda9ddc12b871eec
 - Peugeot-5008 560a4b3f20c8d33c1177320bb4548df9ba3788ef
 - Peugeot-508 f785b853d07e531324e4b5fd0af1a07b60ae7b69
@@ -524,7 +524,7 @@ Repositories used, each at github.com/OBDb/<name>, with the commit read:
 - Polestar-2 deee33f735e26e1f26d716d1cbebdec62690ecb4
 - Polestar-4 c66c4ff5bf09e11fa205494ecf9f2d54ceb89316
 - Porsche-718 1efb72bef7af93bee4411ef60531660f26f82411
-- Porsche-911 a0d6127ae730d603e97f0e94fb84324adc27cd31
+- Porsche-911 dce5ec90d060200a452ab0b7dd4db79f5762cb6e
 - Porsche-Cayenne d24033c4a35598f7abfb498a1d51fe3832f31f3c
 - Porsche-Cayman 4de82410d684d7bddd74c6356fe3b92eb42250ef
 - Porsche-Macan 97ccef8a78b5326f02f74d8a15ed9f61e503af15
