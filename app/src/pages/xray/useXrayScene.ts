@@ -1,13 +1,17 @@
 // The three.js scene of the X-ray view: loaded on the first visit, then fed
 // with the car, the network and the packets.
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import type { CarZone } from "../../api";
 import type { CarLayout } from "../../xray/layout";
 import type { FrameStats, SectionAxis, XrayScene, XrayView } from "../../xray/scene";
+import { Arrival } from "./arrival";
 import { readPalette } from "./support";
 
 // Left for this long, the scene gives its memory back. Coming back builds
-// it again beside the page.
+// it again beside the page. Figures: docs/performance.md.
 const KEEP_MS = 10_000;
+// The page slides in first.
+const FLY_AFTER_MS = 350;
 
 export function useXrayScene({
   active,
@@ -102,6 +106,22 @@ export function useXrayScene({
     return () => clearTimeout(timer);
   }, [active, mode]);
 
+  const [arrival] = useState(() => new Arrival());
+  useEffect(() => (active ? () => arrival.forget() : undefined), [active, arrival]);
+  // Where the car already stands the view flies there, else as soon as it does.
+  const shownCar = useRef({ layout, carKey });
+  shownCar.current = { layout, carKey };
+  const showZone = useCallback(
+    (zone: CarZone) => {
+      arrival.want(zone);
+      setTimeout(() => {
+        const { layout, carKey } = shownCar.current;
+        if (sceneRef.current && layout && lastCar.current === carKey) arrival.look(sceneRef.current, layout);
+      }, FLY_AFTER_MS);
+    },
+    [arrival],
+  );
+
   useEffect(() => {
     const scene = sceneRef.current;
     if (!scene || !layout || mode !== "3d") return;
@@ -110,7 +130,7 @@ export function useXrayScene({
       if (sameCar) scene.setPalette(readPalette());
       scene.setCar(layout, sameCar);
       lastCar.current = carKey;
-      if (kept.current?.carKey === carKey) scene.lookFrom(kept.current.view);
+      arrival.look(scene, layout, kept.current?.carKey === carKey ? kept.current.view : undefined);
       kept.current = null;
     } else {
       scene.setNetwork(layout);
@@ -130,5 +150,5 @@ export function useXrayScene({
     return () => timers.forEach(clearTimeout);
   }, [devView, carKey, mode]);
 
-  return { host, sceneRef, mode, hovered, selected, setSelected, pickRef, section, setSection, stats };
+  return { host, sceneRef, showZone, mode, hovered, selected, setSelected, pickRef, section, setSection, stats };
 }

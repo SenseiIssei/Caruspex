@@ -36,6 +36,10 @@ export interface CarSurface {
   cab: boolean;
   // Height of the windscreen over the bonnet at an x in the middle.
   screen: (x: number) => number;
+  // The foot of the rear window of a car with a boot lid.
+  paneFoot: number;
+  // How far in the opening for the wheel of an axle reaches.
+  wellFrom: (axle: number) => number;
   // Key points of the side view in metres.
   at: { front: number; rear: number; roofFront: number; roofRear: number; roofRearY: number; roofFrontY: number; tail: number; noseTop: number; tailTop: number };
 }
@@ -61,6 +65,12 @@ export function carSurface(layout: BodyInput): CarSurface {
   const { noseTop, tailTop } = p;
   const gate = shape.style === "hatchback" || shape.style === "estate" || shape.style === "suv" || shape.style === "van";
   // Only a windscreen and no roof; the cab of a pickup, which ends in a wall.
+  // 0 a car, 1 a box with flat sides and tight edges (an off-roader), below
+  // 0 a rounder one.
+  const box = Math.min(1.2, Math.max(-0.6, (shape.section - 5) / 2.5));
+  // How far the ends run back towards the corners, 1 for a usual car.
+  const noseBow = Math.min(1.45, Math.max(0.4, 4.5 / shape.noseRound));
+  const tailBow = Math.min(1.45, Math.max(0.4, 7 / shape.tailRound));
   const roofless = shape.style === "roadster";
   const cab = shape.style === "pickup";
 
@@ -84,7 +94,8 @@ export function carSurface(layout: BodyInput): CarSurface {
   // Both meet at the light line and leave no step there or at the window line.
   const lowerEnd = lower(1);
   const upperEnd = upper(0);
-  const ledgeFoot = upper(1) - upperEnd;
+  const flat = 1 - 0.55 * box;
+  const ledgeFoot = (upper(1) - upperEnd) * flat;
   const lean = (shape.tumblehome * half) / Math.max(0.25, H - hull.belt - 0.05);
   // The glass house grows narrower towards the windscreen and the tail.
   const cabin = cowl - 0.75 - roofRear;
@@ -96,15 +107,15 @@ export function carSurface(layout: BodyInput): CarSurface {
     const t = light(x);
     const b = belt(x);
     let inset: number;
-    if (y <= t) inset = lower((y - sill) / (t - sill)) - lowerEnd;
-    else if (y <= b) inset = upper((y - t) / (b - t)) - upperEnd;
+    if (y <= t) inset = (lower((y - sill) / (t - sill)) - lowerEnd) * flat;
+    else if (y <= b) inset = (upper((y - t) / (b - t)) - upperEnd) * flat;
     else {
       const up = y - b;
       // The panes stand back from the shoulder; behind the last one the
       // pillar grows out of it without a step.
       const ledge = 0.014 + 0.012 * step01(lastPane - 0.25, lastPane + 0.1, x);
       const k = step01(0, 0.03, up);
-      inset = ledgeFoot + up * (0.55 - 0.55 * k) + ledge * k + up * lean + 0.05 * up * up + house(x) * step01(-0.02, 0.4, up);
+      inset = ledgeFoot + up * (0.55 - 0.55 * k) + ledge * k + up * lean + 0.05 * up * up + house(x) * (1 - 0.6 * box) * step01(-0.02, 0.4, up);
     }
     // The lips round the wheels stand out a little and run out softly.
     let flare = 0;
@@ -139,19 +150,19 @@ export function carSurface(layout: BodyInput): CarSurface {
   // towards the pillars.
   const rake = (roofFrontY - cowlY) / (cowl - roofFront);
   const rakeLength = Math.hypot(1, rake);
-  const screenSweep = (z: number) => 0.24 * z * z + 0.1 * z ** 4;
+  const screenSweep = (z: number) => (1 - 0.65 * box) * (0.24 * z * z + 0.1 * z ** 4);
 
   // --- The ends -------------------------------------------------------------------
   // Short overhangs leave less room for it before the wheel.
   const sweepRoom = (over: number, full: number) => Math.min(1, Math.max(0.2, (over - arch - 0.03) / full));
   const atSide = half - 0.06;
-  const frontRoom = sweepRoom(front - frontAxle, 0.13 * atSide ** 2 + 0.46 * atSide ** 6 + 0.05);
+  const frontRoom = sweepRoom(front - frontAxle, noseBow * (0.13 * atSide ** 2 + 0.46 * atSide ** 6) + 0.05);
   const ny = (share: number) => sill + (noseTop - sill) * share;
   const nose = stroke(
     [[ny(-0.1), -0.165 * frontRoom], [ny(0.0), -0.11 * frontRoom], [ny(0.09), -0.068 * frontRoom], [ny(0.2), -0.04 * frontRoom], [ny(0.45), -0.014], [ny(0.64), 0], [ny(0.76), -0.004], [ny(0.86), -0.026], [ny(1.0), -0.055], [ny(1.12), -0.12], [ny(1.12) + 0.5, -0.42]],
     0.07,
   );
-  const noseSweep = (z: number) => frontRoom * (0.13 * z * z + 0.46 * z ** 6);
+  const noseSweep = (z: number) => frontRoom * noseBow * (0.13 * z * z + 0.46 * z ** 6);
   const ty = (share: number) => sill + (tailTop - sill) * share;
   const glassFoot = tailX - rear;
   const glassHead = roofRear - rear;
@@ -169,16 +180,33 @@ export function carSurface(layout: BodyInput): CarSurface {
       : [[ty(-0.1), 0.26], [ty(0.02), 0.12], [ty(0.12), 0.045], [ty(0.3), 0.012], [ty(0.5), 0.0], [ty(0.58), 0.02], [ty(0.8), 0.035], [ty(0.98), 0.03], [ty(1.2), 0.08]],
     0.06,
   );
-  const tailSweep = cab ? (z: number) => 0.03 * z * z : (z: number) => 0.075 * z * z + 0.34 * z ** 6;
+  const tailSweep = cab ? (z: number) => 0.03 * z * z : (z: number) => tailBow * (0.075 * z * z + 0.34 * z ** 6);
   // The rear window of a car with a boot lid: a second slope from the roof.
   const backRake = (roofRearY - tailTop) / Math.max(0.05, roofRear - tailX);
   const backLength = Math.hypot(1, backRake);
+  // A back that runs out far below the window line is round, not straight.
+  const drop = gate || cab || roofless ? 0 : Math.max(0, belt(tailX) - 0.09 - tailTop);
+  const backBow = Math.min(0.13, 0.4 * drop);
+  // Where it reaches the window line: the foot of the rear window.
+  const paneFoot = tailX + drop / backRake;
+  // The wings over the wheels where the bonnet lies lower than the tyre: a
+  // dome of sheet metal over each, along the outer third of the car.
+  const wingTop = 2 * R + 0.075;
+  const wing = (x: number, axle: number, y: number, z: number): number => {
+    const dx = x - axle;
+    const dome = wingTop - 0.5 * dx * dx;
+    if (dome < y - 0.09) return y;
+    return y + (smax(y, dome, 0.09) - y) * step01(half - 0.64, half - 0.37, z);
+  };
+  const winged = (sheet: number) => wingTop > sheet - 0.09;
   // The boot lid; it runs on under the rear window and then dives, in an
   // open car it goes on to the windscreen at the height of the doors.
   const deck = roofless
     ? stroke([[rear - 0.2, tailTop - 0.03], [rear + 0.08, tailTop + 0.035], [tailX, tailTop + 0.05], [tailX + 0.35, belt(tailX) + 0.03], [cowl - 0.3, belt(cowl) + 0.035], [cowl + 0.3, belt(cowl) - 0.12]], 0.14)
     : stroke([[rear - 0.2, tailTop - 0.03], [rear + 0.08, tailTop + 0.035], [tailX, tailTop + 0.055], [tailX + 0.25, tailTop + 0.03], [tailX + 1.2, tailTop - 0.6]], 0.12);
 
+  const crown = 1 - 0.6 * box;
+  const edge = 1 - 0.45 * box;
   const f: Field = (x, y, zz) => {
     const z = Math.abs(zz);
     const z2 = z * z;
@@ -186,18 +214,22 @@ export function carSurface(layout: BodyInput): CarSurface {
     // Bonnet with its two folds running to the lamps.
     const foldAt = 0.5 + 0.12 * step01(front, cowl, x);
     const fold = 0.0075 * step01(foldAt - 0.03, foldAt + 0.045, z);
-    const bonnet = (y - (hood(x) - 0.075 * z2 - 0.05 * z2 * z2 + fold)) * 0.965;
+    const bonnet = (y - wing(x, frontAxle, hood(x) - crown * (0.075 * z2 + 0.05 * z2 * z2) + fold, z)) * 0.965;
     // Windscreen, roof.
     const sx = x + screenSweep(z);
     const screen = (y - cowlY - (cowl - sx) * rake) / rakeLength - 0.012 * Math.max(0, 1 - ((2 * (sx - (cowl + roofFront) / 2)) / (cowl - roofFront)) ** 2);
-    const top = y - ((roofless ? H - 0.012 : roof(x)) - 0.09 * z2 - 0.12 * z2 * z2);
+    const top = y - ((roofless ? H - 0.012 : roof(x)) - crown * (0.09 * z2 + 0.12 * z2 * z2));
     let house_ = smax(screen, top, roofless ? 0.03 : 0.11);
     if (roofless) house_ = smax(house_, ((cowl - 0.15 - sx) * rake - (y - cowlY)) / rakeLength, 0.03);
-    else if (!gate && !cab) house_ = smax(house_, (y - tailTop - 0.05 - (x - tailX - 0.2 * z2) * backRake) / backLength, 0.12);
+    else if (!gate && !cab) {
+      const run = (x - tailX) / Math.max(0.05, roofRear - tailX);
+      const bow = backBow > 0 && run > 0 && run < 1 ? backBow * 4 * run * (1 - run) : 0;
+      house_ = smax(house_, (y - tailTop - 0.05 - (x - tailX - 0.2 * z2) * backRake) / backLength - bow, 0.12);
+    }
     let upperBody = smin(bonnet, house_, 0.012);
-    if (!gate && !cab) upperBody = smin(upperBody, (y - (deck(x) - 0.06 * z2)) * 0.84, 0.03);
-    let d = smax(a, upperBody, 0.1 - 0.035 * step01(cowl + 0.1, cowl - 0.2, x));
-    d = smax(d, x - front - nose(y) + noseSweep(z), 0.11);
+    if (!gate && !cab) upperBody = smin(upperBody, (y - wing(x, rearAxle, deck(x) - 0.06 * z2, z)) * 0.84, 0.03);
+    let d = smax(a, upperBody, (0.1 - 0.035 * step01(cowl + 0.1, cowl - 0.2, x)) * edge);
+    d = smax(d, x - front - nose(y) + noseSweep(z), 0.11 * edge);
     // The rear edge is tighter: the air leaves the body there.
     d = smax(d, rear + tail(y) + tailSweep(z) - x, 0.055);
     return smax(d, sill - 0.045 - y, 0.03);
@@ -205,6 +237,9 @@ export function carSurface(layout: BodyInput): CarSurface {
   return {
     f, side, belt, light, roof, hood, nose, tail, noseSweep, tailSweep, cowl, screenSweep, arch, sill, gate, roofless, cab,
     screen: (x) => cowlY + (cowl - x) * rake,
+    paneFoot,
+    // Under a dome the opening for the wheel stays under it too.
+    wellFrom: (x) => ((x === frontAxle && winged(hood(x) - 0.06)) || (x === rearAxle && !gate && !cab && winged(deck(x) - 0.06)) ? half - 0.35 : 0.35),
     at: { front, rear, roofFront, roofRear, roofRearY, roofFrontY, tail: tailX, noseTop, tailTop },
   };
 }

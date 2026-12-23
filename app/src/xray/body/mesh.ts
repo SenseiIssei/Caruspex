@@ -26,6 +26,9 @@ export class Skin {
   // Vertices of a crease come in pairs at one place, one per side with its
   // own normal: the pair shares a root, and no later cut may move it.
   root = new Map<number, number>();
+  // Where the triangles are large (heavy/skin.ts): vertices of earlier cuts,
+  // which no later one may slide away. The small ones of a car need none.
+  fixed: Set<number> | null = null;
   readonly f: Field;
 
   constructor(f: Field) {
@@ -97,8 +100,10 @@ export class Skin {
 
 // Surface nets: one vertex in every cell the skin passes through, one square
 // for every edge of the grid that crosses it. Blocks of cells far from the
-// skin are skipped whole.
-export function meshField(f: Field, bounds: Bounds3, cell: number): Skin {
+// skin are skipped whole; slack is how much steeper than a distance the field
+// may be without losing cells to that. Under the windows of a flat car it is
+// about twice as steep: at 1.35 a Corvette had 288 open edges there.
+export function meshField(f: Field, bounds: Bounds3, cell: number, slack = 2.1): Skin {
   const skin = new Skin(f);
   const [x0, y0] = bounds.min;
   const nx = Math.ceil((bounds.max[0] - x0) / cell) + 1;
@@ -127,7 +132,7 @@ export function meshField(f: Field, bounds: Bounds3, cell: number): Skin {
     }
     const half = (size * cell) / 2;
     const v = f(x0 + i * cell + half, y0 + j * cell + half, z0 + k * cell + half);
-    if (Math.abs(v) > half * 1.732 * 1.35 + 0.004) return;
+    if (Math.abs(v) > half * 1.732 * slack + 0.004) return;
     const s = size / 2;
     for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) for (let c = 0; c < 2; c++) visit(i + a * s, j + b * s, k + c * s, s);
   };
@@ -279,7 +284,7 @@ export function cut(skin: Skin, c: Cut): void {
       if (ga === 0 || gb === 0 || ga < 0 === gb < 0) continue;
       const [s, x, y, z] = crossing(a, b);
       const v = s < 0.3 ? a : s > 0.7 ? b : -1;
-      if (v < 0 || touched[v] === 3 || skin.root.has(v)) continue;
+      if (v < 0 || touched[v] === 3 || skin.root.has(v) || skin.fixed?.has(v)) continue;
       if ((pos[3 * v + 2] === 0) !== (z === 0)) continue;
       const d = Math.hypot(x - pos[3 * v]!, y - pos[3 * v + 1]!, z - pos[3 * v + 2]!);
       const old = nearest.get(v);
@@ -400,6 +405,7 @@ export function cut(skin: Skin, c: Cut): void {
       if (w === undefined) {
         w = skin.clone(v);
         twin.set(v, w);
+        skin.fixed?.add(v).add(w);
         const base = root.get(v);
         if (base !== undefined) root.set(w, base);
         else if (c.crease) {

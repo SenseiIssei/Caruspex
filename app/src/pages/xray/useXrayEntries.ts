@@ -2,17 +2,14 @@
 // of the screenshot option and of --page (xray-generation, xray-scan, ...),
 // which the command line and the picture tools use.
 import { useEffect, useRef, type Dispatch, type RefObject, type SetStateAction } from "react";
-import { CarZone } from "../../api";
+import type { CarZone } from "../../api";
 import { useAppEvent } from "../../lib/hooks";
 import { onApp } from "../../lib/store";
 import { navigate } from "../../shell/nav";
-import { zoneAnchor, type CarLayout } from "../../xray/layout";
-import type { XrayScene } from "../../xray/scene";
 
 export function useXrayEntries({
-  layout,
   setTour,
-  sceneRef,
+  showZone,
   devFlags,
   setDevFlags,
   connected,
@@ -25,9 +22,8 @@ export function useXrayEntries({
   liveOn,
   toggleLive,
 }: {
-  layout: CarLayout | null;
   setTour: Dispatch<SetStateAction<number | null>>;
-  sceneRef: RefObject<XrayScene | null>;
+  showZone: (zone: CarZone) => void;
   devFlags: string[];
   setDevFlags: Dispatch<SetStateAction<string[]>>;
   connected: boolean;
@@ -44,11 +40,10 @@ export function useXrayEntries({
   useEffect(
     () =>
       onApp<CarZone>("xray:zone", (zone) => {
-        if (!layout) return;
         setTour(null);
-        setTimeout(() => sceneRef.current?.flyTo(zoneAnchor(layout, zone)), 350);
+        showZone(zone);
       }),
-    [layout],
+    [setTour, showZone],
   );
 
   // The switches "scan" and "scan-all" of xray-generation: the units of the

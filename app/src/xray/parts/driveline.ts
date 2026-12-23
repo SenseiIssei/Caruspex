@@ -2,7 +2,7 @@
 // Own work from general knowledge of how such parts are built; no drawing,
 // scan or model of a maker went into it.
 import * as THREE from "three";
-import { clampInside, type CarLayout, type Part, type Tube, type Vec3 } from "../layout";
+import { clampInside, crossways, cylindersAlong, headOn, headsOf, type CarLayout, type Part, type Tube, type Vec3 } from "../layout";
 import { F, gear, type Kit, type P2 } from "./kit";
 
 // --- Shapes both files use (systems.ts too) -----------------------------------
@@ -375,7 +375,7 @@ function mountOf(layout: CarLayout): Mount | null {
   const engine = partOf(layout, "engine");
   const exhaust = tubeOf(layout, "exhaust");
   if (!engine || !exhaust || layout.vehicle === "moto") return null;
-  const wide = engine.size[2] > engine.size[0];
+  const wide = crossways(engine);
   const p = exhaust.points[0]!;
   return { engine, wide, side: wide ? [Math.sign(p[0] - engine.center[0]) || 1, 0, 0] : [0, 0, Math.sign(p[2] - engine.center[2]) || -1], turbo: partOf(layout, "turbo") ?? null };
 }
@@ -971,6 +971,54 @@ function turbo(k: Kit, m: Mount): void {
 
 // --- Exhaust ----------------------------------------------------------------------------
 
+// The exhaust ports of a leaning head: on its outer side, which looks down
+// as far as the bank leans. d: the way out of them.
+function portsOfBank(layout: CarLayout, m: Mount): { ports: Vec3[]; d: Vec3; lean: number } {
+  const head = headOn(layout, m.side)!;
+  const [along, out] = m.wide ? [2, 0] : [0, 2];
+  const lean = Math.atan2(Math.abs(head.center[out]! - m.engine.center[out]!), head.center[1] - m.engine.center[1] + m.engine.size[1] * 0.25);
+  const [cos, sin] = [Math.cos(lean), Math.sin(lean)];
+  const d: Vec3 = [m.side[0] * cos, -sin, m.side[2] * cos];
+  const n: Vec3 = [m.side[0] * sin, cos, m.side[2] * sin];
+  const c = add(add(head.center, d, head.size[out]! / 2), n, -head.size[1] * 0.12);
+  const ports = cylindersAlong(layout, head).map((x) => {
+    const p: Vec3 = [...c];
+    p[along] = x;
+    return p;
+  });
+  return { ports, d, lean };
+}
+
+// The manifold of a flat engine: the ports look at the road, short pipes run
+// into one along the bank to the gearbox end and on to a turbine at `to`.
+// Returns where it ends and the way it looks.
+function lowManifold(k: Kit, layout: CarLayout, m: Mount, to: Vec3 | null, r: number): { p: Vec3; d: Vec3 } {
+  const { ports } = portsOfBank(layout, m);
+  const x0 = partOf(layout, "gearbox")!.center[0];
+  const ex = Math.sign(x0 - m.engine.center[0]) || -1;
+  const line = [...ports].sort((a, b) => (a[0] - b[0]) * ex);
+  const y = Math.max(line[0]![1] - r * 2.4, layout.hull.profile.clearance + r + 0.02);
+  const pitch = Math.abs(line[1]![0] - line[0]![0]);
+  line.forEach((p, i) => {
+    aim(k, add(p, [0, -1, 0], r * 0.2), [0, -1, 0], () => {
+      const g = Math.min(pitch * 0.4, r * 1.55);
+      k.finish(F.Iron).plate(band([[0, 0, r * 1.35], [g, r * 1.2, r * 0.42], [-g, -r * 1.2, r * 0.42]], 32), r * 0.42, "x", 0.001);
+      for (const s of [1, -1]) k.with([r * 0.2, s * r * 1.2, s * g], () => k.finish(F.Copper).bolt(r * 0.24, "x"));
+    }, [0, 0, 1]);
+    k.finish(F.Heat);
+    if (i) sweep(k, [add(p, [0, -1, 0], r * 0.3), [p[0], y, p[2]]], r * 0.96);
+  });
+  const [far, near] = [line[0]!, line[line.length - 1]!];
+  const end: Vec3 = [near[0] + ex * 0.045, y, near[2]];
+  const run: Vec3[] = [add(far, [0, -1, 0], r * 0.3), [far[0] + ex * r * 0.4, y, far[2]], end];
+  if (to) {
+    const z = to[2] - m.side[2] * 0.045;
+    run.push([to[0], y + 0.01, z], [to[0], to[1] + 0.045, z], [to[0], to[1] + 0.05, to[2]], to);
+  }
+  sweep(k, smooth(run, r * 1.9, k.quality), r * 1.08);
+  return { p: end, d: [ex, 0, 0] };
+}
+
 // The exhaust ports in the side of the cylinder head: one per coil.
 function portsOf(layout: CarLayout, m: Mount): Vec3[] {
   const head = partOf(layout, "cylinder-head");
@@ -986,29 +1034,31 @@ function portsOf(layout: CarLayout, m: Mount): Vec3[] {
 }
 
 function manifold(k: Kit, layout: CarLayout, m: Mount, to: Vec3, r: number): void {
-  const ports = portsOf(layout, m);
+  const bank = headsOf(layout).length > 1 ? portsOfBank(layout, m) : null;
+  const ports = bank ? bank.ports : portsOf(layout, m);
   if (ports.length < 2) return;
+  const way = bank ? bank.d : m.side;
   const axis: Vec3 = m.wide ? [0, 0, 1] : [1, 0, 0];
   const ai = m.wide ? 2 : 0;
-  const reach = Math.max(0, m.engine.size[m.wide ? 0 : 2] / 2 - Math.abs(ports[0]![m.wide ? 0 : 2] - m.engine.center[m.wide ? 0 : 2])) + r * 1.75;
+  const reach = bank ? r * 2.2 : Math.max(0, m.engine.size[m.wide ? 0 : 2] / 2 - Math.abs(ports[0]![m.wide ? 0 : 2] - m.engine.center[m.wide ? 0 : 2])) + r * 1.75;
   const pitch = Math.abs(ports[1]![ai] - ports[0]![ai]);
   const zc = to[ai];
   ports.forEach((p, i) => {
     // The flange: an eye round each port, two studs, a bar to the next.
-    aim(k, add(p, m.side, r * 0.2), m.side, () => {
+    aim(k, add(p, way, r * 0.2), way, () => {
       const g = Math.min(pitch * 0.4, r * 1.55);
       k.finish(F.Iron).plate(band([[0, 0, r * 1.35], [g, r * 1.2, r * 0.42], [-g, -r * 1.2, r * 0.42]], 32), r * 0.42, "x", 0.001);
       for (const s of [1, -1]) k.with([r * 0.2, s * r * 1.2, s * g], () => k.finish(F.Copper).bolt(r * 0.24, "x"));
     });
-    if (i) aim(k, add(mix(ports[i - 1]!, p, 0.5), m.side, r * 0.2), m.side, () => k.finish(F.Iron).box(r * 0.36, r * 0.9, pitch * 0.5, 0.001));
+    if (i) aim(k, add(mix(ports[i - 1]!, p, 0.5), way, r * 0.2), way, () => k.finish(F.Iron).box(r * 0.36, r * 0.9, pitch * 0.5, 0.001));
     // The runner: out, down and in to the collector. The outer ones lie
     // over the inner ones, which keeps all four apart until they meet.
     const off = (p[ai] - zc) / (pitch * ports.length);
     const end = add(add(to, axis, clamp(off * 1.6, -0.55, 0.55) * r * 1.5), [0, r * 1.5, 0]);
-    const out = add(p, m.side, reach);
+    const out = add(p, way, reach);
     const low: Vec3 = add(add(end, axis, off * r * 3.2), [0, Math.max(r * 1.6, (p[1] - end[1]) * (0.3 + 0.3 * Math.abs(off))), 0]);
     k.finish(F.Heat);
-    sweep(k, smooth([add(p, m.side, r * 0.3), out, low, end], r * 2.1, k.quality), r * 0.96);
+    sweep(k, smooth([add(p, way, r * 0.3), out, low, end], r * 2.1, k.quality), r * 0.96);
   });
   // The collector, a cone on the flange.
   aim(k, to, [0, 1, 0], () => {
@@ -1074,13 +1124,22 @@ function carExhaust(k: Kit, tube: Tube, layout: CarLayout, m: Mount): void {
   const pr = r * 0.66;
   const floor = m.engine.center[1] - m.engine.size[1] / 2;
   const underneath = Math.min(cat.center[1], floor - r - 0.012);
+  // Two banks: the other one has a manifold of its own.
+  const second = tube.branches?.[0]?.[0];
+  const low = !!second && portsOfBank(layout, m).lean > 1.2;
   if (f) {
     const t = turbineIn();
-    manifold(k, layout, m, f.at(t.p), pr);
+    if (low) lowManifold(k, layout, m, f.at(t.p), pr);
+    else manifold(k, layout, m, f.at(t.p), pr);
     start = f.at([TURBINE.x - 0.046, 0, 0]);
     const away = f.way([-1, 0, 0]);
     aim(k, f.at([TURBINE.x - 0.0435, 0, 0]), away, () => vBand(k, 0.029 * f.q));
     lead = [start, add(start, away, r * 2.6)];
+  } else if (low) {
+    const { p, d } = lowManifold(k, layout, m, null, pr);
+    start = p;
+    lead = [start, add(start, d, 0.05)];
+    aim(k, add(start, d, 0.01), d, () => pipeFlange(k, r, 3));
   } else {
     const p = tube.points[0]!;
     start = [p[0], p[1] - 0.02, p[2]];
@@ -1099,6 +1158,28 @@ function carExhaust(k: Kit, tube: Tube, layout: CarLayout, m: Mount): void {
   const straight = Math.max(0, front.length > 1 ? v(front[front.length - 1]!).distanceTo(v(front[front.length - 2]!)) : 0);
   if (straight > 0.17) aim(k, along(front, -Math.min(straight * 0.5, 0.13)).p, [1, 0, 0], () => flexible(k, r, Math.min(0.1, straight * 0.5)));
   aim(k, along(front, -0.022).p, along(front, -0.022).d, () => pipeFlange(k, r, 3, 0.5));
+  if (second) {
+    // Its pipe crosses under the engine and joins the first ahead of the
+    // catalyst.
+    const other: Mount = { ...m, side: [-e[0], 0, -e[2]], turbo: null };
+    const join = along(front, -Math.min(0.12, lengthOf(front) * 0.3)).p;
+    let from: Vec3;
+    let out: Vec3;
+    if (low) {
+      const { p, d } = lowManifold(k, layout, other, null, pr);
+      from = p;
+      out = add(p, d, 0.05);
+      aim(k, add(p, d, 0.01), d, () => pipeFlange(k, r, 3));
+    } else {
+      from = [second[0], second[1] - 0.02, second[2]];
+      out = add(from, [0, -0.07, 0]);
+      manifold(k, layout, other, from, pr);
+      aim(k, add(from, [0, -0.02, 0]), [0, -1, 0], () => pipeFlange(k, r, 3));
+    }
+    const y = Math.min(underneath, join[1]);
+    const x = clamp(out[0], join[0] - 0.2, join[0] + 0.1);
+    pipe([from, out, inside([out[0], y, out[2]]), inside([(out[0] + x) / 2, y, out[2] * 0.6 + join[2] * 0.4]), join], r * 2);
+  }
   // Catalyst to the rear silencer, past the middle one.
   const s = silencerShift(layout, rear);
   const box = add(rear.center, [s, 0, 0]);
@@ -1757,7 +1838,7 @@ function intakePipe(k: Kit, tube: Tube, layout: CarLayout): void {
   const bend = r * 2.1;
   // The way round the end of the head on its gearbox side (transverse) or
   // across its front (longitudinal).
-  const head = partOf(layout, "cylinder-head")!;
+  const head = headOn(layout, m.side)!;
   const end = head.center[ti] + away[ti]! * (head.size[ti] / 2);
   if (!f) {
     const lift = Math.max(c[1], mouth[1]);

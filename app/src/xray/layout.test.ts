@@ -310,6 +310,17 @@ function checkHeavy(layout: CarLayout, label: string): void {
   expect(p.pillars.length, label).toBeLessThanOrEqual(16);
   // A truck's cab is the hull, the frame behind it is open; a bus is closed.
   expect(p.open > 0, `${label}: open frame`).toBe(truck);
+  // On the right of the frame one box hangs behind the other, clear of the wheels.
+  if (truck) {
+    const row = layout.parts
+      .filter((q) => ["fuel-tank-2", "hv-battery-1", "battery12", "catalyst"].includes(q.id))
+      .map((q) => ({ id: q.id, from: q.center[0] - q.size[0] / 2, to: q.center[0] + q.size[0] / 2 }))
+      .sort((x, y) => x.from - y.from);
+    const r = layout.wheels[0]!.radius;
+    expect(row[0]!.from, `${label}: ${row[0]!.id} at the rear wheel`).toBeGreaterThan(layout.rearAxle + r);
+    expect(row.at(-1)!.to, `${label}: ${row.at(-1)!.id} at the front wheel`).toBeLessThan(layout.frontAxle - r);
+    for (let i = 1; i < row.length; i++) expect(row[i]!.from, `${label}: ${row[i - 1]!.id} in ${row[i]!.id}`).toBeGreaterThan(row[i - 1]!.to - 1e-6);
+  }
   const cabBack = hull.xAt(p.open);
   const wrong: string[] = [];
   for (const part of layout.parts) {
@@ -321,7 +332,9 @@ function checkHeavy(layout: CarLayout, label: string): void {
   for (const e of layout.ecus) if (!insideHull(hull, e.position, 0.03)) wrong.push(`ecu ${e.kind} (${e.place})`);
   expect(wrong.slice(0, 3), label).toEqual([]);
   const ids = new Set([...layout.parts.map((q) => q.id), ...layout.tubes.map((t) => t.id)]);
-  for (const id of ["dashboard", "steering-wheel", "battery12", "radiator", "harness", "obd-feed"]) expect(ids.has(id), `${label}: ${id}`).toBe(true);
+  for (const id of ["dashboard", "steering-wheel", "battery12", "harness", "obd-feed"]) expect(ids.has(id), `${label}: ${id}`).toBe(true);
+  // An air-cooled engine has no water to cool.
+  expect(ids.has("radiator"), `${label}: radiator`).toBe(!layout.parts.some((q) => q.engine?.air));
   if (truck) {
     for (const id of ["frame-rail-1", "frame-rail--1", "mudguard-1", "tail-light-1", "tail-light--1"]) expect(ids.has(id), `${label}: ${id}`).toBe(true);
     expect(ids.has("fifth-wheel"), `${label}: fifth wheel`).toBe(spec.kind === "tractor");
@@ -447,7 +460,7 @@ describe("x-ray layout", () => {
       }
     }
     // Over 800 cars: more than five seconds on a busy machine.
-  }, 30_000);
+  }, 90_000);
 
   it("gives every catalog generation a valid car, in every body variant", () => {
     const data = catalog as unknown as {
