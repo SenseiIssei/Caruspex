@@ -15,7 +15,7 @@ Adaptor USB butuh driver untuk chip USB-nya. Windows 10 dan 11 biasanya menemuka
 
 ## macOS 13 dan yang lebih baru (Apple Silicon)
 
-Unduh `Caruspex-<version>-macos.dmg`, buka, lalu seret Caruspex ke Applications. Karena aplikasinya belum dinotarisasi, buka pertama kali dengan klik kanan lalu "Open".
+Unduh `Caruspex-<version>-macos.dmg`, buka, lalu seret Caruspex ke Applications. Aplikasi belum dinotarisasi, jadi macOS menolak pembukaan pertama. Buka Pengaturan Sistem, Privasi & Keamanan, lalu klik "Tetap Buka" di bagian bawah. Ini hanya perlu sekali.
 
 ## Linux (x86_64)
 

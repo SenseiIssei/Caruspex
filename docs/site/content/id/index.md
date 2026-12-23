@@ -4,6 +4,8 @@ Caruspex adalah program diagnosis gratis untuk mobil dan sepeda motor. Ia berjal
 
 ![Ikhtisar dengan pengukur langsung](screenshot-overview.png)
 
+{{start}}
+
 ## Apa yang dilakukannya
 
 - Membaca dan menghapus kode kesalahan, menjelaskannya dengan kata-kata sederhana, dan memberi tahu apakah kamu masih boleh jalan terus.

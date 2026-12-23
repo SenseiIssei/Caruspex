@@ -20,7 +20,11 @@
    everything from the heading `legal_from` (the old disclaimer or licence
    section) to the end of the file.
 
-The texts of 2 to 6 are in tools/readme_blocks.json, one entry per language.
+7. The three steps for a new visitor (adapter, download, connect), between
+   <!-- start --> and <!-- /start --> below the first picture. The front page
+   of the website shows the same text (docs/site/build.py).
+
+The texts of 2 to 7 are in tools/readme_blocks.json, one entry per language.
 The English README.md is the reference, the other files are translations of it.
 """
 
@@ -55,7 +59,8 @@ LANGUAGES = [
     ("id", "Bahasa Indonesia"),
 ]
 BAR = re.compile(r"<!-- languages -->.*?<!-- /languages -->\n?", re.S)
-DOCS_URL = "https://senseiissei.github.io/Caruspex/{code}/index.html"
+SITE_URL = "https://senseiissei.github.io/Caruspex/{code}"
+DOCS_URL = SITE_URL + "/index.html"
 FORM_URL = "https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml"
 # Caruspex Web and the fault code database (docs/site/dtc_build.py), in the reader's language.
 WEB_URL = "https://senseiissei.github.io/Caruspex/web/index.html?lang={code}"
@@ -123,6 +128,8 @@ def main() -> int:
         texts = blocks[code]
         if chr(0x2014) in str(texts) or chr(0x2013) in str(texts):
             raise SystemExit(f"tools/readme_blocks.json ({code}) contains a long dash")
+        start = texts["start"].replace("{site}", SITE_URL.format(code=code))
+        new = set_block(new, "start", start, before="<!-- docs -->")
         docs = (
             texts["docs"]
             .replace("{docs}", DOCS_URL.format(code=code))
