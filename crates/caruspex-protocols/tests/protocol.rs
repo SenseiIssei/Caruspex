@@ -132,6 +132,87 @@ fn obd_on_uds_detected_at_connect_classic_results_from_uds_answers() {
     }
 }
 
+// Hand made after the layout in zeloscloud/zelos-extension-obd (MIT); no
+// recorded answer of a car was found.
+#[test]
+fn obd_on_uds_freeze_frames_and_test_counters() {
+    let _lang = language(Language::English);
+    for headers in [false, true] {
+        let mut car = scripted_uds_car();
+        let sent = car.sent.clone();
+        let r = &mut car.replies;
+        // P0171: 800 rpm the first time, 2000 rpm the latest time.
+        r.insert(
+            "190401710000".into(),
+            vec![reply(
+                &["00C", "0: 59 04 01 71 00 08", "1: 00 01 F4 0C 0C 80 AA"],
+                &["7E8 10 0C 59 04 01 71 00 08", "7E8 21 00 01 F4 0C 0C 80 AA"],
+            )],
+        );
+        r.insert(
+            "1904017100F0".into(),
+            vec![reply(
+                &["00C", "0: 59 04 01 71 00 08", "1: F0 01 F4 0C 1F 40 AA"],
+                &["7E8 10 0C 59 04 01 71 00 08", "7E8 21 F0 01 F4 0C 1F 40 AA"],
+            )],
+        );
+        // P0420: the same both times.
+        for (record, byte) in [("00", "00"), ("F0", "F0")] {
+            let second = format!("{byte} 01 F4 0C 0C 80 AA");
+            r.insert(
+                format!("1904042000{record}"),
+                vec![reply(
+                    &["00C", "0: 59 04 04 20 00 08", &format!("1: {second}")],
+                    &["7E8 10 0C 59 04 04 20 00 08", &format!("7E8 21 {second}")],
+                )],
+            );
+        }
+        // No answer to 19 1A: the confirmed codes are tried. 21 of 288 trips.
+        r.insert(
+            "190604200091".into(),
+            vec![reply(
+                &["00B", "0: 59 06 04 20 00 08", "1: 91 00 15 01 20 AA AA"],
+                &["7E8 10 0B 59 06 04 20 00 08", "7E8 21 91 00 15 01 20 AA AA"],
+            )],
+        );
+
+        let mut elm = Elm327::new();
+        elm.connect(Box::new(car), "6").expect("connects");
+        if headers {
+            assert!(elm.set_headers(true));
+        }
+        let mut obd = Obd2::new(&mut elm);
+        let frames = obd.read_freeze_frames(10).expect("read");
+        let seen: Vec<(i32, &str, f64)> = frames
+            .iter()
+            .map(|f| (f.frame, f.dtc.as_str(), f.values[0].value))
+            .collect();
+        assert_eq!(
+            seen,
+            [
+                (0, "P0171", 800.0),
+                (1, "P0171", 2000.0),
+                (0, "P0420", 800.0)
+            ],
+            "headers {headers}"
+        );
+        assert_eq!(obd.read_freeze_frames(1).expect("read").len(), 1);
+
+        let ecus = obd.read_ecu_info();
+        let counters: Vec<_> = ecus.iter().flat_map(|e| &e.in_use.monitors).collect();
+        assert_eq!(counters.len(), 1, "headers {headers}");
+        assert_eq!(counters[0].name, "P0420");
+        assert_eq!((counters[0].completed, counters[0].conditions), (21, 288));
+        // Nothing but reading: no clear, no session, no classic service 02.
+        let sent = sent.lock().unwrap();
+        assert!(
+            !sent
+                .iter()
+                .any(|s| s.starts_with("14") || s.starts_with("10") || s.starts_with("0202"))
+        );
+    }
+}
+
 // --- "Not read" is not "no faults" ------------------------------------------
 
 /// A car with scripted answers per request; anything else is NO DATA.

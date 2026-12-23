@@ -24,6 +24,8 @@ use caruspex_link::{Elm327, ElmResult, ElmStatus};
 use crate::ecu_address::{EcuRole, ecu_display_name, ecu_role};
 use crate::uds::cut_list_error;
 
+mod on_uds;
+
 /// How many freeze frames `Obd2::read_freeze_frames` asks for by default.
 pub const DEFAULT_FREEZE_FRAMES: usize = 4;
 
@@ -725,6 +727,43 @@ const COMPRESSION_MONITORS: [Text; 8] = [
     Text::new("Kraftstoffsystem", "Fuel system"),
 ];
 
+fn in_use_counter(name: String, completed: i32, conditions: i32) -> InUseCounter {
+    let has_ratio = conditions > 0;
+    let ratio = if has_ratio {
+        f64::from(completed) / f64::from(conditions)
+    } else {
+        0.0
+    };
+    let text = if !has_ratio {
+        if completed == 0 {
+            l(
+                "noch keine passende Fahrt erkannt",
+                "no suitable trip recorded yet",
+            )
+            .to_string()
+        } else {
+            format!("{}{}", completed, l(" Mal geprüft", " times checked"))
+        }
+    } else {
+        format!(
+            "{}{}{}{}{}",
+            completed,
+            l(" Mal geprüft bei ", " times checked in "),
+            conditions,
+            l(" passenden Fahrten, Quote ", " suitable trips, ratio "),
+            decimal(ratio, 2)
+        )
+    };
+    InUseCounter {
+        name,
+        completed,
+        conditions,
+        ratio,
+        has_ratio,
+        text,
+    }
+}
+
 pub fn info_in_use_performance(info_type: i32, payload: &[u8]) -> InUsePerformance {
     let mut perf = InUsePerformance {
         spark_ignition: info_type != 0x0B,
@@ -757,40 +796,8 @@ pub fn info_in_use_performance(info_type: i32, payload: &[u8]) -> InUsePerforman
         };
         let completed = counters[2 + 2 * pair];
         let conditions = counters[2 + 2 * pair + 1];
-        let has_ratio = conditions > 0;
-        let ratio = if has_ratio {
-            f64::from(completed) / f64::from(conditions)
-        } else {
-            0.0
-        };
-        let text = if !has_ratio {
-            if completed == 0 {
-                l(
-                    "noch keine passende Fahrt erkannt",
-                    "no suitable trip recorded yet",
-                )
-                .to_string()
-            } else {
-                format!("{}{}", completed, l(" Mal geprüft", " times checked"))
-            }
-        } else {
-            format!(
-                "{}{}{}{}{}",
-                completed,
-                l(" Mal geprüft bei ", " times checked in "),
-                conditions,
-                l(" passenden Fahrten, Quote ", " suitable trips, ratio "),
-                decimal(ratio, 2)
-            )
-        };
-        perf.monitors.push(InUseCounter {
-            name,
-            completed,
-            conditions,
-            ratio,
-            has_ratio,
-            text,
-        });
+        perf.monitors
+            .push(in_use_counter(name, completed, conditions));
         pair += 1;
     }
     perf
@@ -1561,6 +1568,9 @@ impl<'a> Obd2<'a> {
     /// `Err` when the adapter or the bus failed before the first frame, or the
     /// car no longer answers anything: that is not "no freeze frame stored".
     pub fn read_freeze_frames(&mut self, max_frames: usize) -> Result<Vec<FreezeFrame>, String> {
+        if self.elm.obd_on_uds() {
+            return self.uds_freeze_frames(max_frames);
+        }
         let mut out = Vec::new();
         let mut frame: i32 = 0;
         while (frame as usize) < max_frames && frame <= 0xFF {
@@ -1749,6 +1759,13 @@ impl<'a> Obd2<'a> {
                         _ => {}
                     }
                 }
+            }
+        }
+        if self.elm.obd_on_uds() {
+            for (source, monitors) in self.uds_test_counters() {
+                let index = entry(&mut ecus, &source);
+                ecus[index].in_use.valid = true;
+                ecus[index].in_use.monitors.extend(monitors);
             }
         }
         ecus
