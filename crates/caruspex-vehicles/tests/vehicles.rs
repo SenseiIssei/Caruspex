@@ -1605,6 +1605,7 @@ fn one_table_names_the_models_of_all_makers() {
     assert_eq!(models_of(&volvo), ("Volvo EX90 I".to_string(), false));
     let europe = catalog::match_vin(&decode_vin("YV1XZ16K1S2000001", 2026));
     assert!(europe.generation.is_none());
+}
 
 /// Cars sold outside Europe and North America (data/vehicles/world_*.csv):
 /// found by name, but never before the car of the same name sold here.
