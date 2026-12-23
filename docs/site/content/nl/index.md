@@ -22,7 +22,7 @@ Caruspex is een gratis diagnoseprogramma voor auto's en motoren. Het draait op W
 3. Zoek je adapter op onder [adapters en interfaces](interfaces.md).
 4. Lees onder [privacy](privacy.md) wat Caruspex opslaat en verstuurt. Kort gezegd: er verlaat niets je computer, tenzij je het zelf deelt.
 
-> Caruspex leest vooral. Het schrijft alleen nadat het je dat gevraagd heeft: het wissen van foutcodes en, via de VAG-KKL-kabel, de actuatortest en de basisinstelling van de gasklep. Het codeert nooit regeleenheden, verandert nooit de kilometerstand en komt nooit aan de startonderbreker.
+> Caruspex leest vooral. Het schrijft alleen nadat het je dat gevraagd heeft: het wissen van foutcodes en, via de VAG-KKL-kabel, de actuatortest en de basisinstelling van de gasklep (alleen via KWP1281). Het codeert nooit regeleenheden, verandert nooit de kilometerstand en komt nooit aan de startonderbreker.
 
 ## Zonder installatie
 
@@ -31,4 +31,4 @@ Caruspex is een gratis diagnoseprogramma voor auto's en motoren. Het draait op W
 
 ## Eerlijke stand
 
-Caruspex is gebouwd volgens de specificaties en getest tegen gesimuleerde regeleenheden, nagebootste gateways en nagebootste drivers. Tot nu toe gecontroleerd op echte hardware: een OBDLink met de STN2232-chip, zonder auto, en een KKL-kabel op een Audi A6 C5 (2001), waarbij motor, ABS en airbag antwoordden. Probeer je Caruspex op je auto, stuur dan alsjeblieft een [testrapport](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml): elk rapport maakt de lijst met geteste auto's langer.
+Caruspex is gebouwd volgens de specificaties en getest tegen gesimuleerde regeleenheden, nagebootste gateways en nagebootste drivers. {{tested-cars}} Probeer je Caruspex op je auto, stuur dan alsjeblieft een [testrapport](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml): elk rapport maakt de lijst met geteste auto's langer.

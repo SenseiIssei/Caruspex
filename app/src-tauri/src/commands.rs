@@ -1149,7 +1149,15 @@ pub fn read_details(state: State<'_, AppState>) {
 }
 
 #[tauri::command]
-pub fn start_live(state: State<'_, AppState>, pids: Vec<i32>, timing: Option<bool>) {
+pub fn start_live(
+    state: State<'_, AppState>,
+    pids: Vec<i32>,
+    timing: Option<bool>,
+    run: Option<u32>,
+) {
+    if let Some(run) = run {
+        job(&state, Job::LiveRun(run));
+    }
     job(
         &state,
         if timing == Some(true) {
@@ -1161,7 +1169,10 @@ pub fn start_live(state: State<'_, AppState>, pids: Vec<i32>, timing: Option<boo
 }
 
 #[tauri::command]
-pub fn stop_live(state: State<'_, AppState>) {
+pub fn stop_live(state: State<'_, AppState>, run: Option<u32>) {
+    if let Some(run) = run {
+        job(&state, Job::LiveRun(run));
+    }
     job(&state, Job::StopLive);
 }
 
@@ -1381,11 +1392,6 @@ pub fn watch_measuring_group(state: State<'_, AppState>, group: i32) {
 #[tauri::command]
 pub fn stop_basic_setting(state: State<'_, AppState>) {
     job(&state, Job::StopBasicSetting);
-}
-
-#[tauri::command]
-pub fn set_basic_setting_session(state: State<'_, AppState>, mode: i32) {
-    job(&state, Job::SetBasicSettingSession(mode));
 }
 
 #[tauri::command]

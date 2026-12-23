@@ -1,0 +1,22 @@
+[
+ {
+  "id": "c-common-cars-1",
+  "de": "Technik vom VW Crafter II.",
+  "en": "VW Crafter II technology."
+ },
+ {
+  "id": "c-common-cars-2",
+  "de": "Nachfolger des Sportcoupés der C-Klasse W203.",
+  "en": "Successor of the C-Class W203 sports coupé."
+ },
+ {
+  "id": "c-common-cars-3",
+  "de": "Baugleich mit dem Daihatsu Sirion.",
+  "en": "Built alongside the Daihatsu Sirion."
+ },
+ {
+  "id": "c-common-cars-4",
+  "de": "Als Fuso verkauft. Seit Euro VI meist als schweres Nutzfahrzeug zugelassen, dann ist auch J1939 statt OBD-II möglich.",
+  "en": "Sold as Fuso. Since Euro VI mostly approved as a heavy vehicle, so J1939 instead of OBD-II is possible."
+ }
+]

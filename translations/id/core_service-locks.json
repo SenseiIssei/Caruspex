@@ -1,0 +1,7 @@
+{
+ "c-service-locks-1": "Caruspex belum bisa mengadaptasi throttle body mobil ini. Unit kontrolnya memakai KWP2000, dan untuk itu tidak ada cara aman yang terdokumentasi.",
+ "c-service-locks-2": "Header bukan alamat diagnostik yang lazim: ",
+ "c-service-locks-3": "Tidak dikirim: Caruspex tidak membuka sesi diagnostik ini.",
+ "c-service-locks-4": "Tidak dikirim: pengaturan dasar hanya tersedia untuk unit kontrol mesin dan hanya dengan blok pengukuran 060 dan 098.",
+ "c-service-locks-5": "Tes output hanya tersedia untuk mesin (01), AC (08), dan kelistrikan pusat (09). Tes ini menggerakkan komponen sungguhan, karena itu ditutup untuk semua unit kontrol lainnya."
+}

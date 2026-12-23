@@ -18,8 +18,6 @@ pub struct FakeEcu2000 {
     pub last_session: i32,
     pub session_count: i32,
     pub stopped: bool,
-    /// If set, the control unit rejects this session type.
-    pub refuse_session: i32,
     /// If set, the unit only hears requests to this header address and
     /// answers from it, like the MK60 ABS woken at 0x03 that listens at
     /// 0x28. Otherwise it takes any address and answers from the woken one.
@@ -59,7 +57,6 @@ impl Default for FakeEcu2000 {
             last_session: -1,
             session_count: 0,
             stopped: false,
-            refuse_session: -1,
             header_address: None,
             ignored_requests: 0,
             key_bytes: (0xEF, 0x8F),
@@ -116,10 +113,6 @@ impl FakeEcu2000 {
         match sid {
             service::START_DIAGNOSTIC_SESSION => {
                 let mode = second;
-                if mode == self.refuse_session {
-                    self.reply(&[service::NEGATIVE, sid, 0x22]);
-                    return;
-                }
                 self.last_session = mode;
                 self.session_count += 1;
                 self.reply(&[sid + 0x40, if mode < 0 { 0 } else { mode as u8 }]);

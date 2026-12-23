@@ -48,10 +48,43 @@ pub mod service {
     pub const NEGATIVE: u8 = 0x7F;
 }
 
-/// Session types. 0x89 is the usual diagnostic session at VAG.
+/// Session types. 0x89 is the usual diagnostic session at VAG, and the only
+/// one Caruspex opens: free sources name 0x85 the programming session and
+/// 0x86 the engineering mode (pq-flasher, MIT), and none says which one the
+/// basic settings need.
 pub mod session {
     pub const DIAGNOSTICS: u8 = 0x89;
-    pub const ADAPTATION: u8 = 0x85;
+}
+
+/// Lets a request to a VAG unit over KWP2000 pass, on the K-line and on
+/// TP 2.0, unless it opens another session than [`session::DIAGNOSTICS`].
+pub(crate) fn check_session(payload: &[u8]) -> Result<(), String> {
+    match payload {
+        [service::START_DIAGNOSTIC_SESSION, rest @ ..] if *rest != [session::DIAGNOSTICS] => {
+            Err(session_not_opened())
+        }
+        _ => Ok(()),
+    }
+}
+
+/// Why a diagnostic session is not opened.
+pub(crate) fn session_not_opened() -> String {
+    l(
+        "Nicht gesendet: Diese Diagnosesitzung öffnet Caruspex nicht.",
+        "Not sent: Caruspex does not open this diagnostic session.",
+    )
+    .to_string()
+}
+
+/// Why there are no basic settings over KWP2000: KWP1281 has a command of
+/// its own for them, KWP2000 needs another session, and which one is safe is
+/// not known from a free source.
+pub fn no_basic_setting() -> String {
+    l(
+        "Bei diesem Auto kann Caruspex die Drosselklappe noch nicht anlernen. Das Steuergerät spricht KWP2000, und dafür ist kein sicherer Weg belegt.",
+        "Caruspex cannot adapt the throttle body of this car yet. The control unit speaks KWP2000, and no safe way is documented for that.",
+    )
+    .to_string()
 }
 
 const BYTE_TIMEOUT_MS: u64 = 1200;
@@ -611,6 +644,7 @@ impl<S: ByteStream> Kwp2000<S> {
     }
 
     fn send_message(&mut self, payload: &[u8]) -> Result<(), String> {
+        check_session(payload)?;
         if payload.is_empty() || payload.len() > 63 {
             return Err(l(
                 "Nachricht hat eine unmögliche Länge",
@@ -902,33 +936,5 @@ impl<S: ByteStream> Kwp2000<S> {
 
         let reply = self.request(&[service::READ_DATA_BY_LOCAL_ID, group])?;
         Ok(values_from_reply(&reply))
-    }
-
-    /// Basic settings over KWP2000.
-    ///
-    /// Unlike KWP1281 there is no dedicated block title for this. The usual
-    /// way is to open a different session type first and then read the same
-    /// measuring block: the control unit then actively regulates. Which
-    /// session type a given control unit requires is not uniform, so it can
-    /// be specified ([`session::ADAPTATION`] is the usual one).
-    pub fn basic_setting(
-        &mut self,
-        group: u8,
-        session_mode: u8,
-    ) -> Result<Vec<MeasuringValue>, String> {
-        if !self.started {
-            return Err(no_session());
-        }
-
-        if let Err(error) = self.request(&[service::START_DIAGNOSTIC_SESSION, session_mode]) {
-            return Err(format!(
-                "{}{}{}{}",
-                l("Sitzungsart 0x", "Session type 0x"),
-                hex2(session_mode),
-                l(" abgelehnt: ", " rejected: "),
-                error
-            ));
-        }
-        self.read_group(group)
     }
 }

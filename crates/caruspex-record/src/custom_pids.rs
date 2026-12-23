@@ -52,6 +52,7 @@
 use caruspex_data::ecu_addresses::EcuDefinition;
 use caruspex_data::pids::PidCategory;
 use caruspex_i18n::l;
+use caruspex_link::guard::only_reads;
 
 // The equations, the Torque CSV format and the reading from the car.
 mod csv;
@@ -68,6 +69,24 @@ pub use reader::{CustomPidReader, CustomReading, UnitAnswer, read_custom, values
 pub const PACK_KEY_BASE: i32 = 0x10_0000;
 /// Values imported from a file.
 pub const USER_KEY_BASE: i32 = 0x20_0000;
+
+/// Why a request may not be used for a value, `None` if it may. A list of
+/// values can come from anybody and is asked over and over, so it gets only
+/// what reads ([`only_reads`]). Sessions (10) and tester present (3E) give no
+/// value and are refused as well.
+pub(crate) fn refused_request(request: &[u8]) -> Option<String> {
+    let service = request.first().copied().unwrap_or_default();
+    if only_reads(request) && !matches!(service, 0x10 | 0x3E) {
+        return None;
+    }
+    Some(
+        l(
+            "Nicht erlaubt: Der Dienst %1 steht nicht auf der Liste der Anfragen, die nur lesen. Ein Messwert darf im Auto nichts ändern.",
+            "Not allowed: service %1 is not on the list of requests that only read. A value must not change anything in the car.",
+        )
+        .replace("%1", &format!("{service:02X}")),
+    )
+}
 
 pub const fn is_custom_key(key: i32) -> bool {
     key >= PACK_KEY_BASE
