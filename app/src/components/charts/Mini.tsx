@@ -3,21 +3,24 @@
 // the values are spread. Crisp at every size and themed through CSS tokens.
 import "./charts.css";
 
-// A line of the recent values, scaled to their own minimum and maximum.
+// A line of the recent values, scaled to their own minimum and maximum, or
+// to the given range.
 export function Sparkline({
   values,
   width = 120,
   height = 28,
   colour = "var(--accent)",
+  range,
 }: {
   values: readonly number[];
   width?: number;
   height?: number;
   colour?: string;
+  range?: readonly [number, number];
 }) {
   if (values.length < 2) return <svg className="sparkline" width={width} height={height} aria-hidden />;
-  let lo = Infinity;
-  let hi = -Infinity;
+  let lo = range?.[0] ?? Infinity;
+  let hi = range?.[1] ?? -Infinity;
   for (const v of values) {
     if (v < lo) lo = v;
     if (v > hi) hi = v;

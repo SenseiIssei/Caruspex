@@ -131,6 +131,11 @@ jobs:
       - name: Package manager templates
         run: python tools/dist_manifests.py --check-templates
 
+      # The documents in docs/cra are recent and the checks they name are
+      # still in the workflows.
+      - name: Cyber Resilience Act documents and checks
+        run: python tools/check_cra.py
+
       - name: Interface
         env:
           I18N_STRICT: "1"
@@ -178,14 +183,14 @@ jobs:
   # vcan0 when the runner can load the module) and classic Bluetooth in
   # caruspex-link. rustc has no UndefinedBehaviorSanitizer; the second run
   # switches on Rust's own checks for undefined behaviour in the standard
-  # library instead (-Zub-checks with a rebuilt std). Nightly only, so the
-  # job may fail without blocking anything: it is not a required check.
+  # library instead (-Zub-checks with a rebuilt std). Nightly only, so it is
+  # pinned to a day it is known to work with: a failure then comes from our
+  # code. Not a required check for a pull request, but no release without it.
   # The J2534 driver calls themselves are Windows only and not covered here.
   sanitizers:
     name: Sanitizers
     runs-on: ubuntu-24.04
     timeout-minutes: 45
-    continue-on-error: true
     env:
       TARGET: x86_64-unknown-linux-gnu
       CARUSPEX_TEST_VCAN: vcan0
@@ -196,7 +201,7 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # v1
         with:
-          toolchain: nightly
+          toolchain: nightly-2026-12-23
           components: rust-src
 
       - name: System packages
@@ -386,6 +391,13 @@ jobs:
           path: sbom-android/
           if-no-files-found: error
 
+  # Known vulnerabilities, looked up again for every release: a version tag
+  # changes no dependency, but the last weekly run can be six days old.
+  audit:
+    name: Audit
+    if: startsWith(github.ref, 'refs/tags/v')
+    uses: ./.github/workflows/audit.yml
+
   # The Android app (docs/android.md): an APK for arm64 phones. Not a
   # required check and not part of the release job above; on version tags
   # the APK is signed and attached to the release only when the signing
@@ -397,6 +409,10 @@ jobs:
     timeout-minutes: 60
     outputs:
       signed: ${{ steps.apk.outputs.signed }}
+    env:
+      # SHA-256 of the certificate every phone knows Caruspex by, the same as
+      # in SECURITY.md (tools/check_cra.py compares the two).
+      APK_CERTIFICATE: f7774789aeefa7ee8c827cbb050f4111583653a527d667c339ed7f4df0579570
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -504,10 +520,13 @@ jobs:
             || { echo "::error::The APK does not carry version $version ($code)." >&2; exit 1; }
           mkdir -p dist-android
           if [ -n "$CARUSPEX_ANDROID_KEYSTORE_FILE" ]; then
-            # Fails when a phone would not take the signature. The fingerprint
-            # has to be the same in every version.
+            # Fails when a phone would not take the signature, or when the key
+            # is another one: no phone could install that update.
             "$(dirname "$aapt2")/apksigner" verify --print-certs "$apk" | tee "$RUNNER_TEMP/signature.txt"
             grep 'certificate SHA-256 digest' "$RUNNER_TEMP/signature.txt" >> "$GITHUB_STEP_SUMMARY"
+            certificates=$(sed -n 's/.*certificate SHA-256 digest: *//p' "$RUNNER_TEMP/signature.txt" | sort -u)
+            [ "$certificates" = "$APK_CERTIFICATE" ] \
+              || { echo "::error::The APK is signed with another key than the versions before, see docs/cra/incident.md." >&2; exit 1; }
             cp "$apk" "dist-android/Caruspex-$version-android-arm64.apk"
             echo "signed=true" >> "$GITHUB_OUTPUT"
           else
@@ -565,6 +584,7 @@ jobs:
         run: cp apk/Caruspex-*-android-arm64.apk apk/Caruspex-android-arm64.apk
 
       - name: Build provenance
+        id: provenance
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: apk/*
@@ -575,11 +595,14 @@ jobs:
         run: gh release upload "$GITHUB_REF_NAME" apk/*.apk --repo "$GITHUB_REPOSITORY"
 
       # After the APK is attached, so a problem here never keeps it back.
-      - name: SBOM and SHA256SUMS of the APK
+      - name: SBOM, provenance bundle and SHA256SUMS of the APK
         env:
           GH_TOKEN: ${{ github.token }}
+          BUNDLE: ${{ steps.provenance.outputs.bundle-path }}
         run: |
-          gh release upload "$GITHUB_REF_NAME" apk/*.cdx.json --repo "$GITHUB_REPOSITORY"
+          bundle="Caruspex-${GITHUB_REF_NAME#v}-provenance-android.sigstore.json"
+          cp "$BUNDLE" "$bundle"
+          gh release upload "$GITHUB_REF_NAME" apk/*.cdx.json "$bundle" --repo "$GITHUB_REPOSITORY"
           gh release download "$GITHUB_REF_NAME" --pattern SHA256SUMS --dir sums --repo "$GITHUB_REPOSITORY"
           (cd apk && sha256sum -- *) >> sums/SHA256SUMS
           cat sums/SHA256SUMS
@@ -593,7 +616,7 @@ jobs:
   release:
     name: Release
     if: startsWith(github.ref, 'refs/tags/v') && !github.event.repository.fork
-    needs: [build, sbom]
+    needs: [build, sbom, sanitizers, audit]
     runs-on: ubuntu-latest
     permissions:
       contents: write

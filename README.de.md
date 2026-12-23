@@ -42,6 +42,10 @@ Caruspex zeigt, was es gefunden hat, ein Klick verbindet. Es liest; Fehler lösc
 **Mitmachen:** Code, Übersetzungen und Testberichte sind willkommen, siehe [CONTRIBUTING.md](CONTRIBUTING.md) (auf Englisch, mit einem kurzen deutschen Teil).
 <!-- /contrib -->
 
+<!-- ask -->
+**Frage oder Problem?** Schreib eine Mail an [dev@senseiissei.dev](mailto:dev@senseiissei.dev) oder melde dich auf [GitHub](https://github.com/SenseiIssei/Caruspex/issues/new/choose), beides geht. Auf GitHub kann jeder mitlesen. Schick keine Fahrgestellnummer und keine anderen privaten Daten mit, wenn du das nicht möchtest.
+<!-- /ask -->
+
 Der Name kommt vom Haruspex, dem antiken Deuter, der aus den Innereien las. Hier eben aus denen des Autos.
 
 ## Was es kann
@@ -52,6 +56,7 @@ Der Name kommt vom Haruspex, dem antiken Deuter, der aus den Innereien las. Hier
 - Zu jeder Generation: welcher Diagnosestecker, wo er sitzt, welches Protokoll, und ob OBD-II, KKL oder nur die Herstellerdiagnose geht
 - VIN-Prüfer für jede Fahrgestellnummer: Hersteller, Land, Modelljahr, Prüfziffer, Modellcode
 - Garage: jedes Auto wird an seiner VIN wiedererkannt, mit Verlauf aller Prüfungen und Kilometerstände
+- Bauteilprüfungen (Modus 06) im Verlauf: die Garage zeigt, ob ein Wert auf seine Grenze zuläuft, lange vor der Warnlampe
 - Suchläufe aller Steuergeräte je Auto gemerkt, mit Vergleich zweier Suchläufe: neue und verschwundene Fehlercodes, andere Software, anderes Steuergerät
 ![Fahrzeuge](docs/de/screenshot-vehicles.png)
 

@@ -3,6 +3,9 @@
 # when models share a code). Checked on 2026-12-22: the European codes with the
 # "type" of the approvals in the RDW register (CC0), the codes of US cars since
 # 2010 with the VIN patterns in the NHTSA complaints (public domain).
+# NE, NP, 61, 65, 80, 87, TV, TW and T1 (2026-12-23) come from the vehicle data of
+# Finland (Traficom) and New Zealand (NZTA), both CC BY 4.0, compared with the
+# Spanish register (DGT): there all 388 cars with NE are Octavia, all 131 with NP Superb.
 # source: the open register that shows the model. "from" is then the year of the first
 # registrations (RDW, the Dutch register) or the first model year (EPA), not always the start of production.
 brand,model,generation,from,to,body,power,vin,connector,location,aliases,note_de,note_en,bus,protocols,source
@@ -30,7 +33,7 @@ Volkswagen,Jetta,V,2005,2010,sedan,PD,1K AJ,,dashleft,Jetta 5,,,,
 Volkswagen,Jetta,VI,2010,2018,sedan,PDH,1K 16 AJ,,dashleft,Jetta 6,,,,
 Volkswagen,Jetta,VII,2018,0,sedan,P,BU,,dashleft,Jetta 7,,,,
 Volkswagen,Polo,I,1975,1981,hatch,P,86,,,,,,,
-Volkswagen,Polo,II,1981,1994,hatch,PD,86,,,86C,,,,
+Volkswagen,Polo,II,1981,1994,hatch,PD,86 80 87,,,86C,,,,
 Volkswagen,Polo,III,1994,2001,hatch,PD,6N,,,6N2,,,,
 Volkswagen,Polo Classic,III,1995,2001,sedan,PD,6K,,,Polo Variant,,,,
 Volkswagen,Polo,IV,2001,2009,hatch,PD,9N,,,,,,,
@@ -94,14 +97,14 @@ Volkswagen,Transporter,T4,1990,2003,van,PD,70 7D,,,Multivan|Caravelle|Eurovan,,,
 Volkswagen,Transporter,T5,2003,2015,van,PD,7H 7J,,dashleft,Multivan|Caravelle|California,,,,
 Volkswagen,Transporter,T6,2015,2019,van,PD,7H 7J,,dashleft,Multivan|Caravelle|California,,,,
 Volkswagen,Transporter,T6.1,2019,2024,van,PDE,7H 7J,,dashleft,Multivan|Caravelle|California,,,,
-Volkswagen,Transporter,VII,2024,0,van,DXE,NV,,,e-Transporter|Caravelle,,,,,RDW e5*2018/858*00263 2024-11
+Volkswagen,Transporter,VII,2024,0,van,DXE,NV TV TW,,,e-Transporter|Caravelle,,,,,RDW e5*2018/858*00263 2024-11
 Volkswagen,Multivan,T7,2021,0,van,PDX,ST,,dashleft,California,,,,,RDW 2025 (California)
 Volkswagen,LT,I,1975,1996,van,PD,,,,,,,,
 Volkswagen,LT,II,1996,2006,van,D,2D,,,,,,,
 Volkswagen,Crafter,I,2006,2016,van,D,2E,,dashleft,,,,,
 Volkswagen,Crafter,II,2016,0,van,DE,SY SZ,,dashleft,,,,,
 Volkswagen,Amarok,I,2010,2020,pickup,D,2H,,dashleft,,,,,
-Volkswagen,Amarok,II,2022,0,pickup,PD,,,dashleft,,Technik vom Ford Ranger.,Ford Ranger technology.,,
+Volkswagen,Amarok,II,2022,0,pickup,PD,T1,,dashleft,,Technik vom Ford Ranger.,Ford Ranger technology.,,
 Volkswagen,ID. Polo,I,2026,0,hatch,E,ES,,,ID Polo,,,,,RDW e9*2018/858*11825 2026-08
 Volkswagen,ID. Cross,I,2026,0,suv,E,EH,,,ID Cross,,,,,RDW e9*2018/858*11852 2026-11
 Audi,80,B2,1978,1986,sedan,PD,81 85,,,,,,,
@@ -164,10 +167,10 @@ Audi,R8,4S,2015,2024,coupe,P,42 4S,,dashleft,,,,,
 Audi,A2 e-tron,I,2026,0,hatch,E,HC,,,,,,,,RDW e1*2018/858*00684 2026-11
 Škoda,105/120/130,Estelle,1976,1990,sedan,P,,none,,Rapid 130|Garde,,,,
 Škoda,Favorit,781,1987,1995,hatch,P,,none,,Forman,,,,
-Škoda,Felicia,6U,1994,2001,hatch,PD,6U,,,,,,,
+Škoda,Felicia,6U,1994,2001,hatch,PD,6U 61 65,,,,,,,
 Škoda,Octavia,I,1996,2010,hatch,PDG,1U,obd2,,Octavia Tour,,,,
 Škoda,Octavia,II,2004,2013,hatch,PDG,1Z,,dashleft,Octavia 2,,,,
-Škoda,Octavia,III,2012,2020,hatch,PDG,5E,,dashleft,Octavia 3,,,,
+Škoda,Octavia,III,2012,2020,hatch,PDG,5E NE,,dashleft,Octavia 3,,,,
 Škoda,Octavia,IV,2019,0,hatch,PDHXG,NX,,dashleft,Octavia 4,,,,
 Škoda,Fabia,I,1999,2007,hatch,PD,6Y,,,,,,,
 Škoda,Fabia,II,2007,2014,hatch,PD,5J,,dashleft,,,,,
@@ -176,7 +179,7 @@ Audi,A2 e-tron,I,2026,0,hatch,E,HC,,,,,,,,RDW e1*2018/858*00684 2026-11
 Škoda,Roomster,I,2006,2015,mpv,PD,5J,,dashleft,,,,,
 Škoda,Superb,I,2001,2008,sedan,PD,3U,,,,,,,
 Škoda,Superb,II,2008,2015,sedan,PD,3T,,dashleft,,,,,
-Škoda,Superb,III,2015,2023,sedan,PDX,3T 3V,,dashleft,,,,,
+Škoda,Superb,III,2015,2023,sedan,PDX,3T 3V NP,,dashleft,,,,,
 Škoda,Superb,IV,2023,0,sedan,PDX,NZ,,dashleft,,,,,
 Škoda,Yeti,I,2009,2017,suv,PD,5L,,dashleft,,,,,
 Škoda,Rapid,NH,2012,2019,hatch,PDG,NH,,dashleft,Spaceback,,,,

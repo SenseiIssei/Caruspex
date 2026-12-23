@@ -41,3 +41,7 @@ Nee. Alleen de updatecontrole vraagt GitHub naar de nieuwste versie, en pas nada
 Stuur een testrapport van je auto, deel een opname, meld bugs of verbeter een vertaling: de handleiding is [TRANSLATING.md](https://github.com/SenseiIssei/Caruspex/blob/main/translations/TRANSLATING.md), en de knop **Vertaling verbeteren** in de instellingen opent die.
 
 Code is ook welkom: [CONTRIBUTING.md](https://github.com/SenseiIssei/Caruspex/blob/main/CONTRIBUTING.md) legt (in het Engels) uit hoe je Caruspex bouwt en wat een pull request nodig heeft.
+
+## Een vraag of een probleem? {#contact}
+
+Stuur een mail naar [dev@senseiissei.dev](mailto:dev@senseiissei.dev) of schrijf op [GitHub](https://github.com/SenseiIssei/Caruspex/issues/new/choose), allebei is goed. Op GitHub kan iedereen meelezen. Laat het chassisnummer en andere privégegevens weg als je die niet wilt delen.

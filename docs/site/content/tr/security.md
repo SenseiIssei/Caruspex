@@ -8,6 +8,8 @@ Resilience Act, Ek II) kullanıcılar için istediği bilgileri, özgür ve tica
 
 - **Ad**: Caruspex, `caruspex` uygulaması ve `caruspex_cli` komut satırı aracı; Windows, Linux ve macOS için. Sürüm
   her indirmenin adında ve her sürümün değişiklik listesinde yazar.
+- **Telefonda**: Android uygulaması sürümler sayfasında bir dosyadır (APK). iPhone ve iPad uygulaması TestFlight ile
+  deneniyor.
 - **Yayımlayan**: [GitHub](https://github.com/SenseiIssei/Caruspex) üzerindeki Caruspex projesi, MIT lisansıyla özgür
   yazılım olarak. Sorular ve hatalar [issues](https://github.com/SenseiIssei/Caruspex/issues) bölümüne.
 - **Amaç**: otomobillerin, motosikletlerin ve kamyonların arıza teşhis verilerini kendi adaptörünüzle, kendi
@@ -64,6 +66,7 @@ içindeki satırla karşılaştırılacak toplamı gösterir.
    sürükleyerek; Linux'ta AppImage dosyasını silerek ya da `sudo apt remove caruspex` ile.
 2. Verilerinizi silin: ayarlardaki **Depolama konumunu aç** düğmesi ayarların, garajın ve çökme raporlarının
    bulunduğu klasörleri gösterir. Onları silin. Kendi kaydettiğiniz kayıtlar ve raporlar, kaydettiğiniz yerdedir.
+3. Telefonda uygulamayı silin. Verileri de onunla birlikte silinir. Telefonun yedeğinde bir kopya kalmış olabilir.
 
 ## Geliştiriciler ve şirketler için {#integrators}
 

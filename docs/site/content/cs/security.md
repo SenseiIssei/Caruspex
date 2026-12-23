@@ -8,6 +8,8 @@ kybernetické odolnosti (Cyber Resilience Act, příloha II), pokud se týkají 
 
 - **Název**: Caruspex, aplikace `caruspex` a nástroj příkazové řádky `caruspex_cli`, pro Windows, Linux a macOS.
   Verze je v názvu každého stažení a v seznamu změn každého vydání.
+- **V telefonu**: aplikace pro Android je soubor (APK) na stránce s vydáními. Aplikace pro iPhone a iPad se testuje
+  přes TestFlight.
 - **Vydává**: projekt Caruspex na [GitHubu](https://github.com/SenseiIssei/Caruspex), jako svobodný software pod
   licencí MIT. Dotazy a chyby patří do [issues](https://github.com/SenseiIssei/Caruspex/issues).
 - **Účel**: čtení a vysvětlení diagnostických dat aut, motocyklů a nákladních vozidel přes vlastní adaptér na
@@ -63,6 +65,7 @@ kontrolní součet k porovnání s řádkem v `SHA256SUMS`.
    smažte AppImage nebo použijte `sudo apt remove caruspex`.
 2. Smažte data: tlačítko **Otevřít umístění úložiště** v nastavení ukáže složky s nastavením, garáží a hlášeními o
    pádech. Smažte je. Záznamy a zprávy uložené vámi jsou tam, kam jste je uložili.
+3. V telefonu aplikaci smažte. Tím se smažou i její data. Záloha telefonu může ještě obsahovat kopii.
 
 ## Pro vývojáře a firmy {#integrators}
 

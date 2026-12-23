@@ -55,6 +55,7 @@ import type {
   UdsEcuRow,
   UpdateInfo,
   UpdateOutcome,
+  LifetimeRow,
   UsedCarRow,
   VendorCanRow,
   VehicleDiagnosisInfo,
@@ -80,6 +81,10 @@ export interface Commands {
   set_zoom: Cmd<{ scale: number }, void>;
   // The strips above and below the page on a phone follow the look.
   set_system_bars: Cmd<{ appearance: string; light: boolean; color: string }, void>;
+  // Android only; says whether there is a voice for the language. Without a
+  // text it only gets the speech output ready.
+  speak: Cmd<{ language: string; text: string }, boolean>;
+  stop_speaking: Cmd<void, void>;
   // Asks GitHub for latest.json of the newest release once; null when up
   // to date or offline.
   check_for_update: Cmd<None, UpdateInfo | null>;
@@ -177,6 +182,8 @@ export interface Commands {
   stop_live: Cmd<None, void>;
   send_raw: Cmd<{ command: string }, void>;
   read_monitors: Cmd<None, void>;
+  // Answers with lifetime.
+  read_lifetime: Cmd<None, void>;
   run_health_check: Cmd<{ seconds: number }, void>;
   // The used car check; papersVin is the VIN from the papers, may be empty.
   // Answers with used_car_progress and used_car_result.
@@ -283,6 +290,8 @@ export interface Commands {
   pid_packs: Cmd<None, PidPackInfo[]>;
   // The OBDb packs for the detected car: catalog generation and model year (0 = any).
   obdb_packs: Cmd<{ generationId: number | null; year: number }, PidPackInfo[]>;
+  // The ids of the built-in packs with the battery of the detected car.
+  packs_for_car: Cmd<{ generationId: number | null }, string[]>;
   catalog_brands: Cmd<None, string[]>;
   catalog_models: Cmd<{ brand: string }, string[]>;
   catalog_generations: Cmd<{ brand: string; model: string }, VehicleGenerationInfo[]>;
@@ -386,6 +395,8 @@ export interface Events {
   identity: { vin: string; calibration: string; checksum: string; ecuName: string };
   health_progress: { step: string; percent: number };
   health_result: { row: HealthRow };
+  // null: the car gives out none of these values.
+  lifetime: { row: LifetimeRow | null };
   used_car_progress: { step: string; percent: number };
   used_car_result: { row: UsedCarRow };
   adapter_voltage: { volts: number; time: number };

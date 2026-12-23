@@ -39,6 +39,9 @@ pub struct AppSettings {
     /// Ask for new fault codes every 30 seconds while values are read.
     /// Off until somebody wants it.
     pub watch_faults: bool,
+    /// The driving mode reads new warnings aloud. Missing in older files
+    /// means on.
+    pub speak_warnings: bool,
 
     // --- Clearing ------------------------------------------------------------
     pub clear_attempts: i32,
@@ -115,6 +118,7 @@ impl Default for AppSettings {
             chart_window_seconds: 60,
             extended_session_values: true,
             watch_faults: false,
+            speak_warnings: true,
             clear_attempts: 5,
             confirm_clear: true,
             basic_setting_session: 0x85,

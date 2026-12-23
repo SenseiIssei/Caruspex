@@ -135,6 +135,7 @@ steps=(
     "README language bar is current|$python_bin tools/readme_languages.py --check"
     "Documentation website builds|$python_bin docs/site/build.py --check --out ${CARGO_TARGET_DIR:-target}/docs-site"
     "Package manager templates|$python_bin tools/dist_manifests.py --check-templates"
+    "Cyber Resilience Act documents and checks|$python_bin tools/check_cra.py"
     "Interface packages|step_npm_ci"
     "Third party notices are current|$python_bin tools/gen_notices.py --check"
     "Interface build (strict texts)|env I18N_STRICT=1 npm --prefix app run build"

@@ -20,4 +20,6 @@
 /* Eight tiles: four, or two, in a line, so none is left over. */
 .trip-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .trip-tiles .stat-tile { min-width: 0; }
+.trip-tiles .stat-tile-caption { overflow-wrap: anywhere; }
 @media (max-width: 1000px) { .trip-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.trip-lifetime-note { margin-top: 12px; }

@@ -114,6 +114,8 @@ do not clear fault codes for this test.
    screen stay on, and do the values keep moving?
 8. Pull the adapter out for ten seconds and put it back. What does Caruspex
    say, and how do you get connected again?
+   Do this in the driving mode with music playing: does a voice say in your
+   language that the connection is lost, and can you hear it?
 9. Use the back gesture until the app disappears, wait ten seconds, open it
    again. Is it still connected?
 10. Save the log file and open an issue at

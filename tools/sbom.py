@@ -13,6 +13,8 @@ are built from:
   versions) with the sha256 of Cargo.lock; crates only needed to build
   (build scripts, proc macros) are listed with scope "excluded",
   test-only crates are left out,
+- for Android the libraries named in the Gradle file of the app, with their
+  licences from tools/gen_notices.py,
 - the npm packages that end up in the interface bundle (the dependencies of
   app/package.json without the dev ones), from app/package-lock.json with
   their sha512,
@@ -20,8 +22,9 @@ are built from:
 
 Not listed: what the operating system provides (WebView2, WebKitGTK,
 WKWebView), the libraries linuxdeploy copies into the AppImage, the Inno
-Setup stub and, for Android, the Gradle dependencies. docs/cra/requirements.md
-says so too.
+Setup stub and, for Android, what the Gradle libraries pull in themselves.
+docs/cra/requirements.md says so too. The iPhone app is not on the releases
+page, its SBOM is there anyway.
 
 The output is deterministic: no serial number, and a timestamp only when
 SOURCE_DATE_EPOCH is set (the release job sets it to the commit time).
@@ -43,6 +46,9 @@ import tomllib
 from collections import deque
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import gen_notices  # noqa: E402  (py -I leaves the folder of the script out)
+
 REPO = "https://github.com/SenseiIssei/Caruspex"
 CRATES_IO = "registry+https://github.com/rust-lang/crates.io-index"
 
@@ -52,7 +58,9 @@ PLATFORMS = {
     "windows-x64": [("x86_64-pc-windows-msvc", None), ("i686-pc-windows-msvc", "caruspex-j2534")],
     "linux-x86_64": [("x86_64-unknown-linux-gnu", None)],
     "macos": [("aarch64-apple-darwin", None)],
-    "android-arm64": [("aarch64-linux-android", None)],
+    # The phones only get the app, not the command line and the bridge.
+    "android-arm64": [("aarch64-linux-android", "caruspex-app")],
+    "ios-arm64": [("aarch64-apple-ios", "caruspex-app")],
 }
 
 # Fonts: file prefix -> (family, licence). All three are under the SIL OFL 1.1
@@ -73,7 +81,7 @@ DATA_SETS = [
 
 COMPONENT_TYPES = {"application", "library", "framework", "file", "data"}
 HASH_LENGTHS = {"SHA-256": 64, "SHA-512": 128}
-PURL = re.compile(r"^pkg:(cargo|npm)/(%40[a-z0-9._-]+/)?[A-Za-z0-9._-]+@[A-Za-z0-9.+_-]+$")
+PURL = re.compile(r"^pkg:(cargo/|npm/(%40[a-z0-9._-]+/)?|maven/[a-z0-9._-]+/)[A-Za-z0-9._-]+@[A-Za-z0-9.+_-]+$")
 
 
 def fail(message: str) -> None:
@@ -264,6 +272,20 @@ def npm_components() -> tuple[list[dict], dict[str, set[str]], list[str]]:
     return sorted(components, key=lambda c: c["bom-ref"]), depends, top_refs
 
 
+# --- Android -------------------------------------------------------------------------------
+
+
+def android_components() -> list[dict]:
+    out = []
+    for key, version, licence, source in gen_notices.android_libraries():
+        group, artifact = key.split(":")
+        purl = f"pkg:maven/{group}/{artifact}@{version}"
+        out.append({"type": "library", "bom-ref": purl, "group": group, "name": artifact, "version": version,
+                    "purl": purl, "scope": "required", "licenses": [{"license": {"id": licence}}],
+                    "externalReferences": [{"type": "website", "url": source}]})
+    return sorted(out, key=lambda c: c["bom-ref"])
+
+
 # --- Fonts and data ------------------------------------------------------------------------
 
 
@@ -297,14 +319,15 @@ def asset_components() -> list[dict]:
 def build(platform: str, version: str) -> dict:
     rust, rust_deps, members = rust_components(version, PLATFORMS[platform])
     npm, npm_deps, npm_tops = npm_components()
+    android = android_components() if platform.startswith("android") else []
     assets = asset_components()
-    components = sorted(rust, key=lambda c: c["bom-ref"]) + npm + assets
+    components = sorted(rust, key=lambda c: c["bom-ref"]) + npm + android + assets
     for c in components:
         if not c.get("licenses"):
             del c["licenses"]
     depends = {**rust_deps, **npm_deps}
     root_ref = f"caruspex@{version}"
-    depends[root_ref] = set(members) | set(npm_tops) | {a["bom-ref"] for a in assets}
+    depends[root_ref] = set(members) | set(npm_tops) | {a["bom-ref"] for a in android + assets}
     document = {
         "bomFormat": "CycloneDX",
         "specVersion": "1.6",
@@ -318,7 +341,7 @@ def build(platform: str, version: str) -> dict:
                 "bom-ref": root_ref,
                 "name": "Caruspex",
                 "version": version,
-                "description": "Car diagnostics through an OBD adapter, desktop and command line",
+                "description": "Car diagnostics through an OBD adapter",
                 "licenses": [{"expression": "MIT"}],
                 "purl": f"pkg:github/SenseiIssei/Caruspex@v{version}",
                 "externalReferences": [
@@ -377,7 +400,7 @@ def validate(document: dict, platform: str) -> list[str]:
             if r not in known:
                 problems.append(f"{platform}: dependency on unknown ref {r}")
     names = {c["name"] for c in document["components"] if c.get("scope") == "required"}
-    for must in ("tauri", "serde", "react", "three"):
+    for must in ("tauri", "serde", "react", "three", *(["webkit"] if platform.startswith("android") else [])):
         if must not in names:
             problems.append(f"{platform}: '{must}' is missing")
     for test_only in ("proptest",):

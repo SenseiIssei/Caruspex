@@ -58,6 +58,9 @@ pub struct EcuDefinition {
     pub name: String,
     /// "VAG", "" for the generic sweep.
     pub family: String,
+    /// The unit may be asked for its faults with GM's service A9 81 when it
+    /// refuses the one of UDS, see [`mark_saab_fault_lists`].
+    pub gm_fault_list: bool,
 }
 
 impl Default for EcuDefinition {
@@ -72,6 +75,7 @@ impl Default for EcuDefinition {
             kind: EcuKind::Other,
             name: String::new(),
             family: String::new(),
+            gm_fault_list: false,
         }
     }
 }
@@ -99,6 +103,7 @@ fn from_row(row: &EcuRow) -> EcuDefinition {
         kind: row.kind,
         name: row.name.get().to_string(),
         family: row.family.to_string(),
+        gm_fault_list: false,
     }
 }
 
@@ -398,6 +403,31 @@ pub fn ecu_from_ids(request: u32, response: u32, extended29: bool, name: &str) -
     d
 }
 
+/// The units of the Saab 9-3 from 2003 on that a recording shows on the fast
+/// bus: engine, gearbox, infotainment module and radio.
+const SAAB_FAULT_LISTS: [(u32, u32); 4] = [
+    (0x7E0, 0x7E8),
+    (0x7E1, 0x7E9),
+    (0x247, 0x647),
+    (0x251, 0x651),
+];
+
+/// The VIN of a Saab 9-3 from 2003 on begins with this. The convertible (YK1)
+/// and the other Saabs have no source for the service.
+const SAAB_9_3: &str = "YS3F";
+
+/// Marks the units whose faults a scan may read with A9 81. Only for the car
+/// with this VIN; every other list stays as it is.
+pub fn mark_saab_fault_lists(list: &mut [EcuDefinition], vin: &str) {
+    if !vin.trim().to_ascii_uppercase().starts_with(SAAB_9_3) {
+        return;
+    }
+    for unit in list {
+        unit.gm_fault_list =
+            !unit.extended29 && SAAB_FAULT_LISTS.contains(&(unit.request, unit.response));
+    }
+}
+
 pub use crate::failure_types::failure_type_text;
 
 #[cfg(test)]
@@ -506,6 +536,30 @@ mod tests {
         let mut list = plain.clone();
         name_swept_units(&mut list, "");
         assert_eq!(list, plain);
+    }
+
+    #[test]
+    fn only_a_saab_9_3_is_asked_for_the_older_fault_list() {
+        let marked = |family: &str, vin: &str| -> Vec<u32> {
+            let mut list = ecu_scan_list(family);
+            mark_saab_fault_lists(&mut list, vin);
+            let mut out: Vec<u32> = list
+                .iter()
+                .filter(|d| d.gm_fault_list)
+                .map(|d| d.request)
+                .collect();
+            out.sort_unstable();
+            out
+        };
+        assert_eq!(
+            marked("SAAB", "YS3FD49Y041000001"),
+            [0x247, 0x251, 0x7E0, 0x7E1]
+        );
+        // The 9-5, the convertible, an unknown VIN and another make.
+        for vin in ["YS3EB49E143000001", "YK1FD49Y041000001", ""] {
+            assert!(marked("SAAB", vin).is_empty(), "{vin}");
+        }
+        assert!(marked("GM", "1G1AL55F067000001").is_empty());
     }
 
     #[test]
