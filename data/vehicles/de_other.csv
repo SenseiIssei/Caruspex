@@ -149,6 +149,7 @@ Mercedes-Benz,CL,C215,1999,2006,coupe,P,215,obd2,,,,,,
 Mercedes-Benz,CL,C216,2006,2014,coupe,P,216,,dashleft,,,,,
 Mercedes-Benz,CLK,C208,1997,2003,coupe,PD,208,obd2,,A208,,,kline,
 Mercedes-Benz,CLK,C209,2002,2010,coupe,PD,209,,dashleft,A209,,,,
+Mercedes-Benz,CLC,CL203,2008,2011,coupe,PD,203,,,CLC-Klasse|CLC-Class,Nachfolger des Sportcoupés der C-Klasse W203.,Successor of the C-Class W203 sports coupé.,,,RDW e1*98/14*0159 2008 to 2011
 Mercedes-Benz,CLS,C219,2004,2010,sedan,PD,219,,dashleft,,,,,
 Mercedes-Benz,CLS,C218,2011,2018,sedan,PD,218,,dashleft,X218,,,,
 Mercedes-Benz,CLS,C257,2018,2023,sedan,PD,257,,dashleft,,,,,
@@ -281,3 +282,4 @@ Trabant,601,P601,1964,1990,sedan,P,,none,,Trabi,,,,
 Trabant,1.1,P1.1,1989,1991,sedan,P,,none,,,,,,
 Wartburg,353,353,1966,1988,sedan,P,,none,,,,,,
 Wartburg,1.3,1.3,1988,1991,sedan,P,,none,,,,,,
+MAN,TGE,I,2017,0,van,DE,,,,eTGE,Technik vom VW Crafter II.,VW Crafter II technology.,,,RDW e1*2007/46*1626 2017-06

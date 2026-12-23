@@ -361,6 +361,59 @@ fn the_search_is_tolerant() {
     assert_eq!(first("golf 4"), "Volkswagen Golf IV (1997 bis 2006)");
 }
 
+// Common cars under the names their owners and the registers use
+// (data/popularity.csv counts them, tools/coverage.py --selftest checks the counting).
+#[test]
+fn common_cars_are_found_under_their_usual_names() {
+    let _g = lock();
+    set_language(Language::English);
+    for (query, want) in [
+        ("iveco daily 2018", "Iveco Daily VI (2014 to 2019)"),
+        ("iveco daily 2023", "Iveco Daily VII (since 2019)"),
+        ("man tge", "MAN TGE I (since 2017)"),
+        (
+            "ford tourneo custom 2018",
+            "Ford Transit Custom I (2012 to 2023)",
+        ),
+        ("ford tourneo 2008", "Ford Transit Mk7 (2006 to 2014)"),
+        ("hyundai i800", "Hyundai H-1 TQ (2007 to 2021)"),
+        ("isuzu grafter", "Isuzu Grafter N35 (since 2009)"),
+        ("fuso canter 2020", "Mitsubishi Canter III (since 2012)"),
+        ("mercedes clc", "Mercedes-Benz CLC CL203 (2008 to 2011)"),
+        ("suzuki sx4 2010", "Suzuki SX4 EY (2006 to 2014)"),
+        ("suzuki sx4 2018", "Suzuki SX4 S-Cross JY (2013 to 2021)"),
+        ("subaru justy 2009", "Subaru Justy IV (2007 to 2011)"),
+        ("fiat ducato 1992", "Fiat Ducato I (1982 to 1994)"),
+        ("audi a6 allroad 2015", "Audi A6 C7 (2011 to 2018)"),
+        ("kia ceed 2010", "Kia Cee'd ED (2006 to 2012)"),
+        ("toyota aygo 2018", "Toyota Aygo AB40 (2014 to 2022)"),
+        ("toyota aygo x", "Toyota Aygo X AB70 (since 2022)"),
+        ("citroen c5 2010", "Citroën C5 II (2008 to 2017)"),
+        ("porsche 718 cayman", "Porsche 718 Cayman 982c (since 2016)"),
+        (
+            "mitsubishi eclipse cross 2020",
+            "Mitsubishi Eclipse Cross GK (since 2017)",
+        ),
+        ("hyundai ioniq 2019", "Hyundai Ioniq AE (2016 to 2022)"),
+        ("opel zafira 2010", "Opel Zafira B (2005 to 2014)"),
+    ] {
+        let found = search_catalog(query, 5);
+        let first = found.first().map(|g| catalog::display_name(g));
+        assert_eq!(first.as_deref(), Some(want), "{query}");
+    }
+    set_language(Language::German);
+}
+
+// The CLC kept the series 203 of the first C-Class coupé, and the VIN has no
+// year: the C-Class stays the first match, the CLC is offered next to it.
+#[test]
+fn a_clc_is_offered_next_to_the_c_class() {
+    let _g = lock();
+    let m = catalog::match_vin(&decode_vin("WDB2037411A123456", 2026));
+    assert_eq!(m.generation.unwrap().generation, "W203");
+    assert!(m.alternatives.iter().any(|g| g.model == "CLC"));
+}
+
 #[test]
 fn diagnosis_is_described_honestly() {
     let _g = lock();
