@@ -110,8 +110,8 @@ may fail unnoticed.
    privacy page.
 3. **Repository settings** that only the owner can change: a protection rule for version tags, and the updater and
    Android keys in an environment limited to them, like the Apple key.
-4. **The app does not point to the private way for vulnerabilities.** The crash dialog and "Share recording" open a
-   public issue. A line with the link to the private form belongs there, and next to the planned problem reports.
+4. **"Share recording" and the first KKL test do not point to the private way for vulnerabilities.** They open a
+   public issue. The window for problem reports and crashes has the link to the private form.
 5. **A damaged settings file** is replaced by the defaults without a word to the user.
 6. If Caruspex is ever monetised: automatic security updates on by default, a non-automated contact, the
    manufacturer's name and address, EU declaration of conformity and CE marking on the download page, a support
