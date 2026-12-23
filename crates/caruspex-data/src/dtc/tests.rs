@@ -1354,7 +1354,7 @@ fn mitsubishi_codes_name_their_car() {
 #[test]
 fn airbag_codes_never_sound_harmless() {
     let _lang = english();
-    for brand in ["", "Maserati", "Chevrolet", "BMW"] {
+    for brand in ["", "Audi", "Chevrolet", "BMW"] {
         for number in (0x0100..=0x014F).filter(|n| !matches!(n, 0x0125 | 0x0126)) {
             let code = format!("B{number:04X}");
             let info = lookup_dtc(&code, brand);
