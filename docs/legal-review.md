@@ -84,7 +84,7 @@ macOS, Android). This is a technical review against the licence texts and source
    `data/wmi/wmi.csv` under CC BY-SA 4.0 with `LICENSE` and `ATTRIBUTION.md` (revision 4682957); `tools/gen_wmi.py`
    writes them into a generated file that `vin.rs` includes. Dropped: TMC (vPIC assigns it to another maker),
    JHG and MRX (in no source). The Wikibooks attribution stays, now pointing at `data/wmi`.
-   **Rest of the world (2026-12-23).** 131 more codes after revision 4687782, for factories in Asia, Eastern Europe,
+   **Rest of the world (2026-12-23).** 122 more codes after revision 4687782 (and 10 that vPIC confirms, in `vin.rs`), for factories in Asia, Eastern Europe,
    South America and Africa. Which brands a factory builds was checked against the vehicle register of Ukraine
    (data.gov.ua, Creative Commons Attribution); only counts per code, brand and year were taken, no VIN.
    **Second round (2026-12-22).** 132 more codes confirmed by vPIC DecodeWMI and 7 only on Wikibooks (revision

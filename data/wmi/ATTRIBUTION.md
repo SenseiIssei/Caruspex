@@ -23,6 +23,6 @@ register of Ukraine (Ministry of Internal Affairs of Ukraine, data set
 Attribution). Only counts per code, brand and year were taken, no VIN. A brand
 is listed when it has at least about one percent of the cars of its code.
 
-Only codes that neither NHTSA vPIC (public domain) nor Wikidata (CC0) have
-are in this file. The table in `crates/caruspex-vehicles/src/vin.rs` holds
+Only codes that neither NHTSA vPIC (public domain) nor Wikidata (CC0) have,
+or whose brands they do not settle, are in this file. The table in `crates/caruspex-vehicles/src/vin.rs` holds
 the codes those sources confirm and is under the MIT licence of the code.

@@ -308,6 +308,16 @@ static WMI: &[WmiEntry] = &[
 
     // --- Japan -----------------------------------------------------------
     w("JT", "Toyota Motor Corporation", "Toyota", UNK, NO_CODE, NO_COUNTRY),
+    w("JD1", "Daihatsu Motor Co.", "Daihatsu", UNK, NO_CODE, NO_COUNTRY),
+    w("JD2", "Daihatsu Motor Co. (SUV)", "Daihatsu", UNK, NO_CODE, NO_COUNTRY),
+    w("JHA", "Hino Motors (Lkw)", "Hino", UNK, NO_CODE, NO_COUNTRY),
+    w("JHB", "Hino Motors (Lkw)", "Hino", UNK, NO_CODE, NO_COUNTRY),
+    w("JHH", "Hino Motors (Lkw)", "Hino", UNK, NO_CODE, NO_COUNTRY),
+    w("JH6", "Hino Motors (Lkw)", "Hino", UNK, NO_CODE, NO_COUNTRY),
+    w("2AY", "Hino Motors Canada", "Hino", STD, NO_CODE, NO_COUNTRY),
+    w("2AZ", "Hino Motors Canada", "Hino", STD, NO_CODE, NO_COUNTRY),
+    w("5PV", "Hino Motors Manufacturing USA", "Hino", STD, NO_CODE, NO_COUNTRY),
+    w("7H4", "Hino Motors Manufacturing USA", "Hino", STD, NO_CODE, NO_COUNTRY),
     w("JTH", "Toyota Motor Corporation (Lexus)", "Lexus", UNK, NO_CODE, NO_COUNTRY),
     w("JTJ", "Toyota Motor Corporation (Lexus SUV)", "Lexus", UNK, NO_CODE, NO_COUNTRY),
     w("JT6", "Toyota Motor Corporation (Lexus SUV, bis 2002)", "Lexus", UNK, NO_CODE, NO_COUNTRY),
