@@ -994,6 +994,7 @@ impl<'a> Obd2<'a> {
         let mut cut = false;
         let stored = self.read_codes("03", 0x03, l("gespeichert", "stored"), &mut cut);
         let mut answered = stored.is_ok();
+        let refused = matches!(stored, Err((ElmStatus::Negative, _)));
         let mut all = match stored {
             Ok(codes) => codes,
             Err((ElmStatus::AdapterError | ElmStatus::BusError, message)) => return Err(message),
@@ -1025,11 +1026,11 @@ impl<'a> Obd2<'a> {
         if cut {
             return Err(cut_list_error(all.iter().map(|f| f.code.as_str())));
         }
-        if !answered && all.is_empty() {
+        if (refused || !answered) && all.is_empty() {
             self.still_answers()?;
             // On CAN a unit without codes says so. Only on the K-line and
-            // J1850 it may stay silent.
-            if self.elm.is_can() {
+            // J1850 it may stay silent, and a refusal (7F 03) is not silence.
+            if refused || self.elm.is_can() {
                 return Err(l(
                     "Das Auto antwortet, aber nicht auf die Frage nach dem Fehlerspeicher.",
                     "The car answers, but not the question about its fault memory.",

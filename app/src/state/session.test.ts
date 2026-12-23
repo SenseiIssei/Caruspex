@@ -6,8 +6,9 @@ import type { FaultRow, LiveRow } from "../api";
 import { emit } from "../api/mock/runtime";
 import { searchText } from "../pages/LexiconPage";
 import { onApp } from "../lib/store";
-import { driveWarnings } from "../pages/DrivePage";
+import { driveWarnings, spokenWarnings } from "../pages/DrivePage";
 import { collectReportExtras, collectReportState, reportHtml } from "../report/report";
+import { garageStore, touchCar } from "./garage";
 import { liveRunning, startLive } from "./liveRun";
 import { live, liveFrames, session, startSession } from "./session";
 
@@ -22,6 +23,20 @@ beforeAll(async () => {
 });
 
 beforeEach(() => emit("closed", {}));
+
+it("keeps the component tests with the car, and with none before it is known", () => {
+  const rows = [
+    { id: "21:80", name: "Test 80", component: "Catalyst", value: 0.2, minimum: 0, maximum: 0.5, unit: "", hasMinimum: false, hasMaximum: true, passed: true },
+  ];
+  garageStore.set({ cars: [] });
+  emit("monitor_results", { rows, note: "" });
+  expect(session.get().monitors).toEqual(rows);
+  expect(garageStore.get().cars).toEqual([]);
+  session.set({ vin: "WVWZZZ1KZ6W000001" });
+  touchCar("WVWZZZ1KZ6W000001", "Golf", "", 0);
+  emit("monitor_results", { rows, note: "" });
+  expect(garageStore.get().cars.map((c) => [c.vin, c.limits?.tests.length])).toEqual([["WVWZZZ1KZ6W000001", 1]]);
+});
 
 describe("the state of the connection", () => {
   const connect = () => emit("connected", { adapter: "ELM327 v1.5", transport: "COM5", protocol: "CAN" });
@@ -242,5 +257,24 @@ describe("the result of a health check", () => {
   it("rates the car on the start page, unless nothing was read", () => {
     expect(result(100, 0)).toHaveLength(1);
     expect(result(-1, -1)).toHaveLength(0);
+  });
+});
+
+describe("warnings read aloud", () => {
+  const values = (...list: [number, number][]) => new Map(list.map(([pid, value]) => [pid, { value, unit: "", warn: false }]));
+  const keys = (v: ReturnType<typeof values>) => spokenWarnings(v, false, []).map((w) => w.key);
+
+  it("does not take a low voltage with the engine off for a broken alternator", () => {
+    expect(keys(values([0x0c, 0], [0x42, 11.8]))).toEqual([]);
+    expect(keys(values([0x0c, 850], [0x42, 11.8]))).toEqual(["low"]);
+    expect(keys(values([0x42, 15.4]))).toEqual(["high"]);
+    expect(keys(values([0x0c, 850], [0x42, 14.1], [0x05, 112]))).toEqual(["hot"]);
+  });
+
+  it("spells a new code", () => {
+    expect(spokenWarnings(new Map(), true, [{ code: "P0300", text: "misfire" }]).map((w) => w.text)).toEqual([
+      expect.any(String),
+      expect.stringContaining("P 0 3 0 0, misfire"),
+    ]);
   });
 });

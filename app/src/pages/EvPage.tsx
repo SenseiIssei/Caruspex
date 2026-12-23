@@ -32,6 +32,10 @@ const quietKeys = (pack: PidPackInfo | undefined) => (pack?.values ?? []).filter
 export default function EvPage() {
   const connected = useSession((s) => s.connected);
   const identity = useSession((s) => s.identity);
+  const vin = useSession((s) => s.vin);
+  // The pack picked by hand, and for which car: when the link was lost
+  // and is back, the car is recognised again, but the choice stays.
+  const byHand = useRef({ car: "", pack: "" });
   const [packId, setPackId] = useState("");
   const running = useLiveRun("ev");
   const [status, setStatus] = useState(
@@ -50,6 +54,8 @@ export default function EvPage() {
   // fit the detected car.
   const [builtIn, setBuiltIn] = useState<PidPackInfo[]>([]);
   const [carPacks, setCarPacks] = useState<PidPackInfo[]>([]);
+  // The ids of the built-in packs made for the detected car.
+  const [forCar, setForCar] = useState<string[]>([]);
   useEffect(() => {
     void call("pid_packs").then((list) => {
       const ev = list.filter((p) => p.category === HYBRID_EV);
@@ -60,14 +66,20 @@ export default function EvPage() {
 
   const generationId = identity?.generation?.id ?? null;
   const year = identity?.year ?? 0;
+  // Without a readable VIN the model has to do: another model never inherits
+  // the choice, nor does a car nothing is known about.
+  const car = vin || (generationId === null ? "" : `generation ${generationId}`);
   useEffect(() => {
+    setForCar([]);
     if (generationId === null) {
       setCarPacks([]);
       return;
     }
     let cancelled = false;
-    void call("obdb_packs", { generationId, year }).then((list) => {
-      if (!cancelled) setCarPacks(list.filter((p) => p.category === HYBRID_EV));
+    void Promise.all([call("packs_for_car", { generationId }), call("obdb_packs", { generationId, year })]).then(([ids, list]) => {
+      if (cancelled) return;
+      setForCar(ids);
+      setCarPacks(list.filter((p) => p.category === HYBRID_EV));
     });
     return () => {
       cancelled = true;
@@ -86,30 +98,24 @@ export default function EvPage() {
   const packKeys = () => quietKeys(pack);
   const byKey = useMemo(() => new Map((pack?.values ?? []).map((v) => [v.key, v])), [pack]);
 
-  // Preselects the pack that fits the connected car: a built-in one whose
-  // name mentions the model, else an OBDb pack made for this car. The brand
+  // Preselects the pack that fits the connected car: a built-in one made for
+  // the model, else an OBDb pack made for this car. The brand
   // alone is not enough: the values of a Kona are wrong in an i30.
   useEffect(() => {
     if (!identity || packs.length === 0) return;
-    const brand = identity.brand;
-    const hay = `${brand} ${identity.title}`.toLowerCase();
-    let best = -1;
-    packs.forEach((p, i) => {
-      if (p.obdb) return;
-      const text = p.title.toLowerCase();
-      for (const word of ["ioniq", "kona", "niro", "zoe", "leaf"]) {
-        // The Ioniq 3, 5, 6 and 9 are other cars than the Ioniq of the pack.
-        if (word === "ioniq" && /ioniq \d\b/.test(hay)) continue;
-        if (hay.includes(word) && text.includes(word)) best = i;
-      }
-    });
+    if (car && byHand.current.pack && byHand.current.car === car) {
+      // An OBDb pack comes a moment after the car.
+      if (packs.some((p) => p.id === byHand.current.pack)) choosePack(byHand.current.pack);
+      return;
+    }
+    let best = packs.findIndex((p) => !p.obdb && p.id === forCar[0]);
     if (best < 0) best = packs.findIndex((p) => p.obdb);
     if (best >= 0) {
       const pack = packs[best]!;
       choosePack(pack.id);
       if (pack.obdb) setStatus(tr("Für dieses Auto gibt es Werte aus OBDb: %1. Die Namen der Werte stehen dort auf Englisch.", pack.title));
     }
-  }, [identity, packs]);
+  }, [identity, packs, forCar]);
 
   const choosePack = (id: string) => {
     if (id === packId) return;
@@ -236,7 +242,10 @@ export default function EvPage() {
           className="ev-pack"
           value={packId}
           options={packs.map((p) => ({ value: p.id, label: p.title }))}
-          onChange={choosePack}
+          onChange={(id: string) => {
+            byHand.current = { car, pack: id };
+            choosePack(id);
+          }}
         />
         <Button variant="primary" icon="battery" disabled={!connected} onClick={readNow}>
           {tr("Akku lesen")}

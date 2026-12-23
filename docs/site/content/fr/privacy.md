@@ -9,7 +9,7 @@ Tout reste sur votre ordinateur :
 | Quoi | Quand | Où |
 |---|---|---|
 | Réglages | toujours | le dossier des réglages de votre système (le bouton **Ouvrir l'emplacement de stockage** dans les réglages l'affiche) |
-| Garage : VIN, voiture, contrôles, relevés de kilométrage, les dix dernières recherches de tous les calculateurs (numéros de pièce, versions de logiciel, codes défaut), la dernière connexion qui a fonctionné | après la connexion d'une voiture | à côté des réglages, dans le dossier de données de Caruspex |
+| Garage : VIN, voiture, contrôles, relevés de kilométrage, les dix dernières recherches de tous les calculateurs (numéros de pièce, versions de logiciel, codes défaut), les vingt derniers résultats des tests de composants (mode 06), la dernière connexion qui a fonctionné | après la connexion d'une voiture | à côté des réglages, dans le dossier de données de Caruspex |
 | Enregistrements et fichiers CSV | seulement quand vous les lancez | là où vous les enregistrez |
 | Fichier journal | seulement si vous l'activez dans les réglages | le chemin que vous choisissez |
 | Rapports de plantage | seulement si Caruspex plante | le dossier `crash-reports` à côté du garage |
@@ -22,6 +22,10 @@ Vous pouvez supprimer n'importe lequel de ces fichiers à tout moment.
 À chaque installation, y compris après une mise à jour depuis une version plus ancienne, Caruspex demande une fois s'il doit rechercher des mises à jour. Ce n'est qu'après un oui qu'il demande à GitHub s'il existe une version plus récente, au démarrage et toutes les six heures tant qu'il tourne. Rien sur vous ni sur la voiture n'est envoyé avec. Sans un oui, aucune requête n'est envoyée à GitHub. Vous pouvez le modifier à tout moment dans les réglages, sous **Fenêtre et langue**. En dehors de cela, Caruspex ne se connecte pas à internet. La communication avec un adaptateur Wi-Fi, un câble ENET ou une voiture DoIP reste dans votre réseau local.
 
 Seules les versions publiées sur GitHub cherchent des mises à jour ; une copie que vous compilez vous-même ne le fait jamais. Quand Caruspex cherche ou télécharge une mise à jour, GitHub voit, comme pour tout téléchargement, l'adresse IP de l'ordinateur et la version de Caruspex ; Caruspex n'envoie ni ne conserve rien d'autre, et personne d'autre, le projet compris, ne le voit. La déclaration de confidentialité de GitHub s'applique. Les mises à jour ne sont téléchargées que depuis les versions du dépôt Caruspex. Des boutons comme **Signaler sur GitHub** ouvrent seulement votre navigateur ; ce que vous y publiez dépend de vous.
+
+## iPhone et iPad
+
+Caruspex demande le Bluetooth pour joindre un adaptateur Bluetooth LE et le réseau local pour joindre un adaptateur Wi-Fi. Il ne demande jamais votre position. L'application ne cherche pas de mises à jour et ne se connecte pas à Internet ; les nouvelles versions passent par Apple. Si vous installez une version de test avec TestFlight, Apple transmet au projet les rapports de plantage, les chiffres d'utilisation et les commentaires que vous envoyez. La politique de confidentialité d'Apple s'y applique.
 
 ## Android
 

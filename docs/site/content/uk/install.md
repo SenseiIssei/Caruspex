@@ -30,6 +30,14 @@ USB-адаптерам потрібен драйвер для їхнього USB
 sudo usermod -aG dialout $USER
 ```
 
+## Android 7 і новіші
+
+`Caruspex-<version>-android-arm64.apk`: Для телефонів і планшетів із 64-бітним процесором ARM, а це майже всі. Відкрийте файл і один раз дозвольте браузеру встановлювати невідомі застосунки. Android запитує, бо застосунок не з Google Play.
+
+## iPhone та iPad
+
+Застосунок для iPhone перевіряється через TestFlight, в App Store його поки немає.
+
 ## Лише консольна утиліта
 
 Для скриптів і серверів є `caruspex_cli` без інтерфейсу, для Windows, Linux і macOS. `caruspex_cli help` виводить список команд.

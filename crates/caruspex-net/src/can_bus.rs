@@ -362,9 +362,11 @@ impl CanElm {
                 None => question(),
             };
         }
-        const ACCEPTED: [&str; 16] = [
+        // Not CF and CM: only the filter for one id (CRA) is applied here, and
+        // whoever sets a mask has to know that it does nothing.
+        const ACCEPTED: [&str; 15] = [
             "AT", "ST", "FCSD", "FCSM", "PC", "M0", "R1", "AL", "NL", "V0", "V1", "D0", "D1",
-            "CFC1", "CM", "CF",
+            "CFC0", "CFC1",
         ];
         if ACCEPTED.iter().any(|a| c.starts_with(a)) {
             return ok();

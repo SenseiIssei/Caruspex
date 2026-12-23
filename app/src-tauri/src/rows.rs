@@ -276,6 +276,9 @@ pub struct EcuScanRow {
 #[derive(Clone, Debug, Serialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct MonitorRow {
+    /// Component and test number, "21:80"; with the unit behind it when two
+    /// control units report the same test. The garage follows a test by it.
+    pub id: String,
     pub name: String,
     pub component: String,
     pub value: f64,
