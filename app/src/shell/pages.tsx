@@ -12,6 +12,7 @@ import FaultsPage from "../pages/FaultsPage";
 import XrayPage from "../pages/XrayPage";
 import ToolsPage from "../pages/ToolsPage";
 import MonitorPage from "../pages/MonitorPage";
+import ServicePage from "../pages/ServicePage";
 import LivePage from "../pages/LivePage";
 import TripPage from "../pages/TripPage";
 import PerformancePage from "../pages/PerformancePage";
@@ -46,6 +47,7 @@ export type PageId =
   | "xray"
   | "tools"
   | "monitor"
+  | "service"
   | "live"
   | "drive"
   | "trip"
@@ -93,8 +95,6 @@ export const PAGES: PageEntry[] = [
   { id: "used-car", icon: "tag", label: () => t("caruspex::UsedCarPage", "Gebrauchtwagen"), component: UsedCarPage, onDemand: true },
   { id: "faults", icon: "alert", label: () => t(MW, "Fehlerspeicher"), component: FaultsPage },
   { id: "xray", icon: "cube", label: () => t(MW, "Röntgenansicht"), component: XrayPage },
-  { id: "tools", icon: "shield", label: () => t(MW, "Prüfen und AU"), component: ToolsPage, pro: true },
-  { id: "monitor", icon: "stethoscope", label: () => t(MW, "Bauteilprüfung"), component: MonitorPage, pro: true },
   { id: "live", icon: "activity", label: () => t(MW, "Live-Werte"), section: () => t(MW, "Messen"), component: LivePage, pro: true },
   { id: "drive", icon: "steering", label: () => t(US, "Fahrmodus"), component: DrivePage, onDemand: true },
   { id: "trip", icon: "fuel", label: () => t(MW, "Bordcomputer"), component: TripPage, pro: true },
@@ -104,7 +104,10 @@ export const PAGES: PageEntry[] = [
   { id: "ev", icon: "bolt-circle", label: () => t(MW, "E-Auto-Akku"), component: EvPage, onDemand: true },
   { id: "stats", icon: "chart", label: () => t(MW, "Statistik"), component: StatsPage, pro: true },
   { id: "ecus", icon: "cpu", label: () => t(MW, "Alle Steuergeräte"), section: () => t(MW, "Werkstatt"), component: EcuPage, pro: true },
-  { id: "scan", icon: "cable", label: () => t(MW, "Steuergeräte über KKL"), component: ScanPage, pro: true },
+  { id: "tools", icon: "shield", label: () => t(MW, "Prüfen und AU"), component: ToolsPage, pro: true },
+  { id: "monitor", icon: "stethoscope", label: () => t(MW, "Bauteilprüfung"), component: MonitorPage, pro: true },
+  { id: "service", icon: "wrench", label: () => t("caruspex::ServicePage", "Service"), component: ServicePage, onDemand: true },
+  { id: "scan", icon: "cable", label: () => t(MW, "Steuergeräte über KKL"), section: () => t(MW, "Ältere Autos (K-Line)"), component: ScanPage, pro: true },
   { id: "first-test", icon: "check-circle", label: () => t(MW, "Erster Test am Auto"), component: KklFirstTestPage, onDemand: true, pro: true },
   { id: "throttle", icon: "throttle", label: () => t(MW, "Drosselklappe"), component: ThrottlePage, pro: true },
   { id: "kkl", icon: "sliders", label: () => t(MW, "Anpassung und Stellglieder"), component: KklToolsPage, pro: true },

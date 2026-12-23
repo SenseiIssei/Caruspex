@@ -110,7 +110,7 @@ fn level(report: &TruckUsedReport, id: &str) -> Level {
 #[test]
 fn the_demo_truck_is_bought_with_questions() {
     let r = evaluate_used_truck(&demo());
-    assert_eq!(r.report.light, TrafficLight::Yellow);
+    assert_eq!(r.report.light, Some(TrafficLight::Yellow));
     assert_eq!(level(&r, "vins_agree"), Level::Good);
     assert_eq!(level(&r, "units"), Level::Good);
     assert_eq!(level(&r, "mileage_consistent"), Level::Good);
@@ -144,7 +144,7 @@ fn a_turned_back_dashboard_is_red() {
     let mut input = demo();
     input.odometers[1].km -= 200_000.0;
     let r = evaluate_used_truck(&input);
-    assert_eq!(r.report.light, TrafficLight::Red);
+    assert_eq!(r.report.light, Some(TrafficLight::Red));
     assert_eq!(level(&r, "mileage_mismatch"), Level::Critical);
     // The higher reading is the one the hours are measured against.
     assert!((r.facts.odometer_km.unwrap() - 512_358.4).abs() < 0.01);
@@ -230,5 +230,5 @@ fn a_fresh_clearing_and_recurring_faults() {
     input.faults[0].lamps.red_stop = true;
     let r = evaluate_used_truck(&input);
     assert_eq!(level(&r, "lamp_red_stop"), Level::Critical);
-    assert_eq!(r.report.light, TrafficLight::Red);
+    assert_eq!(r.report.light, Some(TrafficLight::Red));
 }

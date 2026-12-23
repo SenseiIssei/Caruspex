@@ -24,6 +24,7 @@ use caruspex_link::timing::sleep_ms;
 use crate::kwp1281::{
     Ecu, KLineLog, Kwp1281Fault, MeasuringValue, decode_measurement, ecu_name, read_key_bytes,
 };
+use crate::uds::cut_list_error;
 
 /// The two key bytes after the wake-up address tell which protocol the
 /// control unit speaks.
@@ -693,15 +694,18 @@ impl<S: ByteStream> Kwp2000<S> {
 
     /// The messages that follow the first answer to service `sid`, until the
     /// line is quiet. Only for services with long answers: the wait is too
-    /// long for measuring values that are read over and over.
-    fn more_messages(&mut self, sid: u8) -> Vec<Vec<u8>> {
+    /// long for measuring values that are read over and over. False when one
+    /// of them arrived damaged: it and what came after it are missing.
+    fn more_messages(&mut self, sid: u8) -> (Vec<Vec<u8>>, bool) {
         let mut out = Vec::new();
+        let mut whole = true;
         for _ in 0..MORE_MESSAGES {
             let Some(format) = self.stream.read_byte(QUIET_MS) else {
-                return out;
+                return (out, whole);
             };
             let Ok((_, _, payload)) = read_kwp_rest(&mut self.stream, format, BYTE_TIMEOUT_MS)
             else {
+                whole = false;
                 break;
             };
             self.log_bytes("   <- ", &payload);
@@ -710,7 +714,7 @@ impl<S: ByteStream> Kwp2000<S> {
             }
         }
         self.unsettled = true;
-        out
+        (out, whole)
     }
 
     /// Raw service for everything not covered here. The positive response,
@@ -840,7 +844,7 @@ impl<S: ByteStream> Kwp2000<S> {
         // The MK60 ABS sends the rest of its name in a second message (issue
         // 110).
         let mut text = identification_text(&reply);
-        for message in self.more_messages(service::READ_ECU_IDENTIFICATION) {
+        for message in self.more_messages(service::READ_ECU_IDENTIFICATION).0 {
             text += &identification_text(&message);
         }
         if !text.is_empty() {
@@ -864,13 +868,23 @@ impl<S: ByteStream> Kwp2000<S> {
             return Err(no_session());
         }
 
-        // 0xFF 0x00 means: all faults, regardless of status.
-        let reply = self.request(&[service::READ_DTC_BY_STATUS, 0x02, 0xFF, 0x00])?;
-        let mut faults = faults_from_reply(&reply, self.ecu_address);
-        for message in self.more_messages(service::READ_DTC_BY_STATUS) {
-            faults.extend(more_faults(&message, self.ecu_address));
+        let mut faults = Vec::new();
+        // A list with a damaged part is asked for once more, and not handed on
+        // as if it were the whole one.
+        for _ in 0..2 {
+            // 0xFF 0x00 means: all faults, regardless of status.
+            let reply = self.request(&[service::READ_DTC_BY_STATUS, 0x02, 0xFF, 0x00])?;
+            faults = faults_from_reply(&reply, self.ecu_address);
+            let (more, whole) = self.more_messages(service::READ_DTC_BY_STATUS);
+            for message in more {
+                faults.extend(more_faults(&message, self.ecu_address));
+            }
+            if whole {
+                return Ok(faults);
+            }
         }
-        Ok(faults)
+        let codes: Vec<String> = faults.iter().map(|f| format!("{:05}", f.code)).collect();
+        Err(cut_list_error(codes.iter().map(String::as_str)))
     }
 
     pub fn clear_faults(&mut self) -> Result<(), String> {

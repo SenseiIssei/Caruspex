@@ -134,6 +134,25 @@ fn clearing_that_fails_ends_with_code_4() {
 }
 
 #[test]
+fn a_fault_memory_that_was_not_read_is_not_an_empty_one() {
+    // The demo recording, with a checksum error in the answer to 03.
+    let recording = std::fs::read_to_string(DEMO_REC).unwrap();
+    let damaged = recording.replace("430201710420\\r", "4302017104 <DATA ERROR\\r");
+    assert_ne!(damaged, recording);
+    let path = std::env::temp_dir().join(format!("caruspex-damaged-{}.jsonl", std::process::id()));
+    std::fs::write(&path, damaged).unwrap();
+    let file = path.to_str().unwrap();
+    let text = run(&["read", "--replay", file]);
+    let json = run(&["read", "--replay", file, "--json"]);
+    std::fs::remove_file(&path).unwrap();
+    assert!(!text.out.contains("No faults stored"), "{}", text.out);
+    assert!(text.out.contains("Fault memory not read"), "{}", text.out);
+    assert_eq!(text.code, 4);
+    assert!(json.out.contains("\"error\""), "{}", json.out);
+    assert_eq!(json.code, 4);
+}
+
+#[test]
 fn demo_live_prints_the_usual_values() {
     let r = run(&["live", "--demo"]);
     assert_eq!(r.code, 0);
@@ -153,6 +172,37 @@ fn demo_ecus_lists_every_unit() {
     assert!(r.out.contains(" MIL "));
     assert!(r.out.contains("CALID"));
     assert!(r.out.contains("spark ignition"));
+}
+
+#[test]
+fn demo_lifetime_values() {
+    let r = run(&["lifetime", "--demo"]);
+    assert_eq!(r.code, 0, "{}", r.out);
+    assert!(r.out.contains("Since the car was new:\n"));
+    assert!(r.out.contains(" 7.2 l/100 km\n"), "{}", r.out);
+    assert!(r.out.contains(" 42 km/h\n"), "{}", r.out);
+    assert!(r.out.contains("unconfirmed"));
+    // The bytes for a test report, with the number of items in front.
+    assert!(r.out.contains("  17  7E8      01 00 00 "), "{}", r.out);
+
+    let json = run(&["lifetime", "--demo", "--json"]);
+    let v: serde_json::Value = serde_json::from_str(&json.out).unwrap();
+    assert_eq!(v["layoutConfirmed"], false);
+    assert_eq!(v["ecuSource"], "7E8");
+    let km = v["distanceKm"]["lifetime"].as_f64().unwrap();
+    assert!((48_207.0..48_400.0).contains(&km), "{km}");
+    assert_eq!(v["raw"][0]["infoType"], "17");
+}
+
+#[test]
+fn a_car_without_lifetime_values_says_so() {
+    let r = run(&["lifetime", "--replay", DEMO_REC]);
+    assert_eq!(r.code, 4, "{}", r.out);
+    assert!(
+        r.out.contains("does not give out lifetime values"),
+        "{}",
+        r.out
+    );
 }
 
 #[test]
@@ -598,27 +648,28 @@ fn report_of_the_demo_car_is_a_pdf_with_its_faults() {
     assert_eq!(r.code, 0, "{}{}", r.out, r.err);
     assert!(r.err.is_empty(), "{}", r.err);
     assert!(r.out.contains("Report     : "), "{}", r.out);
-    assert!(r.out.trim_end().ends_with("(3 pages)"), "{}", r.out);
+    assert!(r.out.trim_end().ends_with("(4 pages)"), "{}", r.out);
 
     let bytes = file.bytes();
     assert!(bytes.starts_with(b"%PDF-"));
     assert!(bytes.ends_with(b"%%EOF\n"));
     let pdf = String::from_utf8_lossy(&bytes);
-    assert_eq!(page_count(&pdf), 3);
-    assert_eq!(pdf.matches("/Type /Page /Parent").count(), 3);
+    assert_eq!(page_count(&pdf), 4);
+    assert_eq!(pdf.matches("/Type /Page /Parent").count(), 4);
     for code in ["P0171", "P0420", "P0300"] {
         assert!(pdf.contains(&format!("({code}) Tj")), "{code}");
     }
     assert!(pdf.contains("(YCXDE15C7MC048217) Tj"));
     assert!(pdf.contains("(Diagnostic report) Tj"));
-    assert!(pdf.contains("(Page 3 of 3) Tj"));
+    assert!(pdf.contains("(Page 4 of 4) Tj"));
     assert!(pdf.contains("(Freeze frame data) Tj"));
+    assert!(pdf.contains("(Since the car was new) Tj"));
 
     // A real reader, where one is installed, sees the same.
     if let Some(text) = pdftotext(&file.0) {
         assert!(text.contains("P0420"), "{text}");
         assert!(text.contains("Catalyst system efficiency below threshold"));
-        assert!(text.contains("Page 1 of 3"));
+        assert!(text.contains("Page 1 of 4"));
     }
 }
 
@@ -666,7 +717,7 @@ fn report_falls_back_to_english_for_other_scripts() {
     );
     let v: serde_json::Value = serde_json::from_str(&r.out).unwrap();
     assert_eq!(v["language"], "en");
-    assert_eq!(v["pages"], 3);
+    assert_eq!(v["pages"], 4);
     assert_eq!(v["faults"], 3);
     assert!(String::from_utf8_lossy(&file.bytes()).contains("(Diagnostic report) Tj"));
 }
@@ -678,6 +729,33 @@ fn report_from_a_recording() {
     assert_eq!(r.code, 0, "{}{}", r.out, r.err);
     let pdf = String::from_utf8_lossy(&file.bytes()).into_owned();
     assert!(pdf.contains("(P0171) Tj"));
+}
+
+#[test]
+fn a_car_that_answers_nothing_gets_no_score() {
+    let replay = ["--replay", "tests/data/no-answers.jsonl", "--seconds", "1"];
+    let r = run(&[&["health"], &replay[..]].concat());
+    assert!(
+        r.out.contains("No score, no check could be made"),
+        "{}",
+        r.out
+    );
+    assert!(!r.out.contains("/100"), "{}", r.out);
+    assert!(!r.out.contains("green"), "{}", r.out);
+    assert_eq!(r.code, 4);
+
+    let r = run(&[&["health", "--json"], &replay[..]].concat());
+    let v: serde_json::Value = serde_json::from_str(&r.out).unwrap();
+    assert!(v["score"].is_null(), "{}", r.out);
+    assert!(v["grade"].is_null(), "{}", r.out);
+    assert_eq!(v["checksRun"], 0);
+    assert_eq!(r.code, 4);
+
+    let file = TempPdf::new("no-answers");
+    run(&[&["report"], &replay[..], &[file.arg()]].concat());
+    let pdf = String::from_utf8_lossy(&file.bytes()).into_owned();
+    assert!(pdf.contains("there is no rating"));
+    assert!(!pdf.contains("(100) Tj"));
 }
 
 #[test]

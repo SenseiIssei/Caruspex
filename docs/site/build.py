@@ -25,6 +25,15 @@ Links to other pages are written as <page>.md and become .html; the build
 checks that they exist. Screenshots come from docs/ (German ones from
 docs/de/ for the German pages) and are copied into the site.
 
+The start page is index.md as well: home() takes its sections, in their
+order, and lays them out with home.html and home.css. The few words only that
+page has are in home.json, the glass car comes from car/ (render.mjs draws it
+with the app's own X-ray view). home.js makes the car follow the scrolling;
+the page is complete without it.
+
+With Pillow (requirements.txt, as in pages.yml) the screenshots are also
+written as WebP in two widths; without it the pages show the PNG files.
+
 Checks (always, --check turns warnings into a failure): every page exists
 in every language, every page starts with its title, links and images
 resolve, no long dashes (U+2014, U+2013), no placeholders left over.
@@ -47,6 +56,7 @@ import json
 import os
 import re
 import shutil
+import struct
 import sys
 import tomllib
 import unicodedata
@@ -57,6 +67,11 @@ CONTENT = os.path.join(HERE, "content")
 DOCS = os.path.join(ROOT, "docs")
 BLOCKS = os.path.join(ROOT, "tools", "readme_blocks.json")
 sys.path.insert(0, os.path.join(ROOT, "tools"))
+
+try:
+    from PIL import Image
+except ImportError:
+    Image = None
 
 from readme_languages import LANGUAGES  # noqa: E402  (same list as the READMEs)
 
@@ -247,6 +262,43 @@ def plain(text: str) -> str:
     return " ".join(text.split())
 
 
+# The widths of the WebP copies: a phone and a normal window.
+WEBP_WIDTHS = (760, 1440)
+
+
+def png_size(path: str) -> tuple[int, int]:
+    with open(path, "rb") as f:
+        head = f.read(24)
+    return struct.unpack(">II", head[16:24])
+
+
+def picture(lang: str, name: str, alt: str, sizes: str = "(max-width: 860px) 100vw, 860px") -> str:
+    """A screenshot from docs/, in the language of the page where docs/<lang>/ has it."""
+    own = os.path.isfile(os.path.join(DOCS, lang, name))
+    file = os.path.join(DOCS, lang if own else "", name)
+    src = f"../img/{lang}/{name}" if own else f"../img/{name}"
+    size = ""
+    if os.path.isfile(file):  # a missing one is reported by build()
+        size = ' width="{}" height="{}"'.format(*png_size(file))
+    img = f'<img src="{html.escape(src)}" alt="{html.escape(alt)}"{size} loading="lazy" decoding="async">'
+    if Image is None:
+        return img
+    base = html.escape(src.removesuffix(".png"))
+    files = ", ".join(f"{base}-{w}.webp {w}w" for w in WEBP_WIDTHS)
+    return f'<picture><source type="image/webp" srcset="{files}" sizes="{sizes}">{img}</picture>'
+
+
+def copy_screenshot(source: str, target: str) -> None:
+    shutil.copyfile(source, target)
+    if Image is None:
+        return
+    with Image.open(source) as image:
+        colours = image.convert("RGB")
+        for w in WEBP_WIDTHS:
+            small = colours if w >= image.width else colours.resize((w, round(image.height * w / image.width)), Image.LANCZOS)
+            small.save(f"{target.removesuffix('.png')}-{w}.webp", quality=80, method=6)
+
+
 class Page:
     def __init__(self, lang: str, slug: str, problems: Problems) -> None:
         self.lang = lang
@@ -297,12 +349,7 @@ class Page:
 
     def image(self, alt: str, name: str) -> str:
         self.images.append(name)
-        local = os.path.join(DOCS, self.lang, name)
-        src = f"../img/{self.lang}/{name}" if os.path.isfile(local) else f"../img/{name}"
-        return (
-            f'<figure><img src="{html.escape(src)}" alt="{html.escape(alt)}" loading="lazy">'
-            f"<figcaption>{self.inline(alt)}</figcaption></figure>"
-        )
+        return f"<figure>{picture(self.lang, name, alt)}<figcaption>{self.inline(alt)}</figcaption></figure>"
 
     def anchor_for(self, text: str, explicit: str | None) -> str:
         if explicit:
@@ -366,7 +413,7 @@ class Page:
                         self.sections.append((anchor, content))
                     out.append(
                         f'<h{level} id="{anchor}">{self.inline(content)}'
-                        f'<a class="anchor" href="#{anchor}" aria-hidden="true">#</a></h{level}>'
+                        f'<a class="anchor" href="#{anchor}" aria-hidden="true" tabindex="-1">#</a></h{level}>'
                     )
                 i += 1
                 continue
@@ -425,8 +472,30 @@ class Page:
 
 # --- Frame ---------------------------------------------------------------------------------
 
-STYLE = os.path.join(HERE, "style.css")
 TEMPLATE = os.path.join(HERE, "template.html")
+HOME = os.path.join(HERE, "home.html")
+HOME_WORDS = os.path.join(HERE, "home.json")
+DTC_WORDS = os.path.join(HERE, "dtc", "strings.json")
+CAR = os.path.join(HERE, "car")
+# From the ground up, as they lie on each other in the page.
+CAR_LAYERS = ("wheels", "network", "energy", "drivetrain", "cooling", "electrics", "body")
+# What the demo car of the app says: (value, spot in car.json, colour, step it comes in).
+CHIPS = (
+    ("P0300", "engine", "bad", 2),
+    ("64 %", "fuel", "warn", 3),
+    ("88 \u00b0C", "cooling", "sky", 3),
+    ("12.4 V", "battery", "good", 4),
+    ("0x7E0", "network", "accent", 5),
+)
+# The page with the picture for each point of "What it does", in its order.
+FEATURES = (
+    ("faults", "screenshot-faults.png"),
+    ("live", "screenshot-live.png"),
+    ("units", "screenshot-ecus.png"),
+    ("used-car", "screenshot-used-car.png"),
+    ("xray", None),  # the car at the top
+    ("advice", "screenshot-todo.png"),
+)
 
 
 def load_site(lang: str, problems: Problems) -> dict[str, str]:
@@ -502,9 +571,149 @@ def page_description(page: Page, site: dict[str, str]) -> str:
     return clip(text, DESCRIPTION_WIDTH) if len(text) >= 40 else site["tagline"]
 
 
+def load_json(path: str) -> dict:
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def header_html(lang: str, site: dict[str, str], slug: str) -> str:
+    words = load_json(DTC_WORDS)[lang]
+    return (
+        '<header class="top"><a class="brand" href="index.html">'
+        '<img src="../img/logo-64.png" alt="" width="32" height="32"><span>Caruspex</span></a>'
+        '<nav class="top-links">'
+        f'<a class="wide" href="first-steps.html">{html.escape(words["docs"])}</a>'
+        f'<a class="wide" href="dtc/index.html">{html.escape(words["index_title"])}</a>'
+        f'<a class="wide" href="{REPO}">{html.escape(site["source"])}</a>'
+        f'<details class="languages"><summary aria-label="{html.escape(site["language"])}: {html.escape(site["language_name"])}">'
+        f'{html.escape(site["language_name"])}</summary>{languages_html(lang, slug)}</details>'
+        # Three steps with one link per system, not GitHub's long file list.
+        f'<a class="button" href="index.html#start">{html.escape(site["download"])}</a></nav></header>'
+    )
+
+
+def catalogue() -> tuple[int, int]:
+    """Makes and models of the catalogue, from docs/coverage.md (tools/coverage.py)."""
+    text = open(os.path.join(DOCS, "coverage.md"), encoding="utf-8").read()
+    rows = [re.search(rf"^\| {name}[^|]*\| ([\d.]+) \|$", text, re.M) for name in ("Marken im Katalog", "Modelle")]
+    if not all(rows):
+        raise ValueError("docs/coverage.md has no line for the makes or the models")
+    return tuple(int(m.group(1).replace(".", "")) for m in rows)  # type: ignore[return-value]
+
+
+def home(lang: str, site: dict[str, str], titles: dict[str, str], body: str, problems: Problems) -> dict[str, str]:
+    """The parts of home.html from the rendered index.md. The page must have
+    its five sections and, under "What it does", one point per FEATURES."""
+    where = f"content/{lang}/index.md"
+    words = load_json(HOME_WORDS)[lang]
+    codes = load_json(DTC_WORDS)[lang]
+    first, *sections = re.split(r"(?=<h2 )", body)
+    if len(sections) != 5:
+        problems.add(where, f"{len(sections)} sections instead of five, the start page needs them in the order of the English one")
+        return {}
+    start, what, begin, without, honest = sections
+    about = re.search(r"<p>.*?</p>", first, re.S)
+    shown = re.search(r"<figure>(.*?)<figcaption>", first, re.S)
+    points = re.findall(r"<li>(.*?)</li>", what, re.S)
+    steps = re.split(r"<p><strong>(\d)\. (.*?)</strong></p>", start)
+    ways = re.findall(r"<li>(.*?)</li>", without, re.S)
+    if not about or not shown or len(points) != len(FEATURES) or len(steps) != 10 or len(ways) != 2:
+        problems.add(where, "the start page needs a paragraph, a picture, "
+                            f"{len(FEATURES)} points under the second heading, three steps and two ways without installing")
+        return {}
+
+    about_car = load_json(os.path.join(CAR, "car.json"))
+    layers = "".join(
+        f'<img class="{name}" src="../car/{name}.webp" alt="" width="{about_car["width"]}" height="{about_car["height"]}">'
+        for name in CAR_LAYERS
+    )
+    chips = "".join(
+        f'<span class="chip c{step}" style="--x:{about_car["spots"][spot][0]}%;--y:{about_car["spots"][spot][1]}%;--tone:var(--{tone})">{text}</span>'
+        for text, spot, tone, step in CHIPS
+    )
+    texts = [(f'<a href="xray.html">{html.escape(titles["xray"])}</a>', points[4])] + [
+        (html.escape(words[f"{key}_t"]), html.escape(words[key])) for key in ("drive", "fuel", "power", "units")
+    ]
+    stories = "".join(
+        f'<div class="step" data-step="{i}"><div><h2>{title}</h2><p>{text}</p></div></div>' for i, (title, text) in enumerate(texts, 1)
+    )
+
+    rows = []
+    for (page, image), text in zip(FEATURES, points):
+        if image is None:
+            continue
+        title = {"units": words["units_t"], "advice": words["advice"]}.get(page)
+        heading = html.escape(title) if title else f'<a href="{page}.html">{html.escape(titles[page])}</a>'
+        shot = picture(lang, image, title or titles[page], "(max-width: 860px) 120vw, 900px")
+        rows.append(f'<div class="row"><div class="words"><h3>{heading}</h3><p>{text}</p></div><div class="shot cut">{shot}</div></div>')
+
+    panels = []
+    for number, title, text in zip(steps[1::3], steps[2::3], steps[3::3]):
+        # The paragraph that is nothing but downloads becomes buttons.
+        text = "\n".join(
+            '<p class="downloads">' + line[3:].replace(" \u00b7 ", " ")
+            if line.startswith("<p><a ") and "/releases/latest" in line and " \u00b7 " in line else line
+            for line in text.split("\n")
+        )
+        panels.append(f'<div class="panel"><h3><span>{number}</span>{title}</h3>{text}</div>')
+
+    makes, models = catalogue()
+    known = len(set(re.findall(r"3[ .,\u00a0\u202f']?400", ways[1])))
+    if not known:
+        problems.add(where, "the number of codes (3,400) is missing in the line about the fault code database")
+    separator = {"en": ",", "zh": ",", "ja": ",", "ko": ",", "hi": ",", "ar": ","}.get(lang, "\u202f")
+    numbers = [(str(makes), words["makes"]), (f"{models:,}".replace(",", separator), words["models"]),
+               (f"{3400:,}".replace(",", separator) + "+", words["codes"])]
+
+    groups = "".join(
+        f"<div><h2>{html.escape(site[group])}</h2><ul>"
+        + "".join(f'<li><a href="{p}.html">{html.escape(titles[p])}</a></li>' for p in pages if p != "index")
+        + "</ul></div>"
+        for group, pages in GROUPS
+    )
+    heading = r"^(<h2 .*?</h2>)\s*"
+    begin_heading, begin_text = re.split(heading, begin, maxsplit=1)[1:]
+    honest_heading, honest_text = re.split(heading, honest, maxsplit=1)[1:]
+    begin_list, _, begin_note = begin_text.partition('<div class="note">')
+    return {
+        "hero": html.escape(words["hero"]),
+        "tagline": html.escape(site["tagline"]),
+        "web_url": f"../web/index.html?lang={lang}",
+        "ratio": f'{about_car["width"]}/{about_car["height"]}',
+        "layers": layers,
+        "chips": chips,
+        "demo": html.escape(words["demo"]),
+        "stories": stories,
+        "what_heading": re.match(heading, what).group(1),  # type: ignore[union-attr]
+        "about": about.group(0),
+        "overview": shown.group(1).replace("(max-width: 860px) 100vw, 860px", "(max-width: 1240px) 100vw, 1240px"),
+        "rows": "".join(rows),
+        "start_heading": re.match(heading, start).group(1),  # type: ignore[union-attr]
+        "panels": "".join(panels),
+        "begin": begin_heading + begin_list,
+        "note": '<div class="note">' + begin_note,
+        "without_heading": re.match(heading, without).group(1),  # type: ignore[union-attr]
+        "web": ways[0],
+        "codes": ways[1],
+        "search_label": html.escape(codes["search_label"]),
+        "search_placeholder": html.escape(codes["search_placeholder"]),
+        "search_button": html.escape(codes["search_button"]),
+        "unknown_code": html.escape(codes["unknown_code"]),
+        "cover": html.escape(words["cover"]),
+        "cover_text": html.escape(words["cover_text"]),
+        "numbers": "".join(f"<div><dt>{html.escape(label)}</dt><dd>{n}</dd></div>" for n, label in numbers),
+        "honest_heading": honest_heading,
+        "honest": honest_text,
+        "join": html.escape(words["join"]),
+        "join_text": html.escape(words["join_text"]),
+        "report": html.escape(words["report"]),
+        "groups": groups,
+    }
+
+
 def page_html(
     template: str, lang: str, slug: str, site: dict[str, str], titles: dict[str, str], body: str,
-    description: str, release: str,
+    description: str, release: str, more: dict[str, str] | None = None,
 ) -> str:
     index = PAGES.index(slug)
     prev_link = next_link = ""
@@ -517,7 +726,9 @@ def page_html(
     alternates = "\n".join(
         f'<link rel="alternate" hreflang="{code}" href="{url}">' for code, url in alternates_of(slug)
     )
-    full_title = f"{titles[slug]} | {site['site_title']}" if slug != "index" else site["site_title"]
+    # The start page says what the program is, in the words before the colon.
+    first = re.split(r"\s*[:\uff1a]", site["tagline"])[0]
+    full_title = f"{titles[slug]} | {site['site_title']}" if slug != "index" else f"Caruspex: {first}"
     canonical = f"{BASE_URL}{lang}/{slug}.html"
     meta = social(lang, full_title, description, canonical)
     if slug == "index":
@@ -535,7 +746,7 @@ def page_html(
         "menu": html.escape(site["menu"]),
         "language": html.escape(site["language"]),
         "language_name": html.escape(site["language_name"]),
-        "languages": languages_html(lang, slug),
+        "header": header_html(lang, site, slug),
         "nav": nav_html(lang, site, titles, slug),
         "body": body,
         "prev": prev_link,
@@ -543,13 +754,12 @@ def page_html(
         "improve": html.escape(site["improve"]),
         "edit_url": f"{REPO}/edit/main/docs/site/content/{lang}/{slug}.md",
         "download": html.escape(site["download"]),
-        # Three steps with one link per system, not GitHub's long file list.
-        "download_url": "index.html#start",
         "source": html.escape(site["source"]),
         "repo": REPO,
         "footer": html.escape(site["footer"]),
         "kofi": html.escape(site["kofi"]),
         "kofi_url": KOFI_URL,
+        **(more or {}),
     }
     out = template
     for key, value in values.items():
@@ -592,7 +802,7 @@ def root_index(base: str = "", redirect: bool = True, description: str = "") -> 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Caruspex</title>
-{seo}<link rel="icon" href="{base}img/logo.png">
+{seo}<link rel="icon" href="{base}img/logo-64.png">
 <link rel="stylesheet" href="{base}style.css">
 {script}</head>
 <body class="chooser">
@@ -646,6 +856,13 @@ def start_steps(lang: str) -> str:
 def build(out: str) -> Problems:
     problems = Problems()
     template = open(TEMPLATE, encoding="utf-8").read()
+    home_template = open(HOME, encoding="utf-8").read()
+    home_words = load_json(HOME_WORDS)
+    text_problems("home.json", json.dumps(home_words, ensure_ascii=False), problems)
+    for code, _ in LANGUAGES:
+        for key in home_words["en"]:
+            if not home_words.get(code, {}).get(key, "").strip():
+                problems.add(f"home.json [{code}]", f"'{key}' is missing")
     release = version()
     built: list[str] = []  # languages whose pages were written
     root_description = ""
@@ -702,7 +919,11 @@ def build(out: str) -> Problems:
         for slug in PAGES:
             description = page_description(rendered[slug], site)
             with open(os.path.join(out, code, f"{slug}.html"), "w", encoding="utf-8", newline="\n") as f:
-                f.write(page_html(template, code, slug, site, titles, bodies[slug], description, release))
+                if slug == "index":
+                    more = home(code, site, titles, bodies[slug], problems)
+                    f.write(page_html(home_template, code, slug, site, titles, "", description, release, more))
+                else:
+                    f.write(page_html(template, code, slug, site, titles, bodies[slug], description, release))
         built.append(code)
         if code == "en":
             root_description = page_description(rendered["index"], site)
@@ -712,14 +933,22 @@ def build(out: str) -> Problems:
     for name in sorted(os.listdir(DOCS)):
         source = os.path.join(DOCS, name)
         if name.endswith(".png") and os.path.isfile(source):
-            shutil.copyfile(source, os.path.join(out, "img", name))
+            copy_screenshot(source, os.path.join(out, "img", name))
         elif os.path.isdir(source) and name in dict(LANGUAGES):
             os.makedirs(os.path.join(out, "img", name))
             for image in sorted(os.listdir(source)):
                 if image.endswith(".png"):
-                    shutil.copyfile(os.path.join(source, image), os.path.join(out, "img", name, image))
+                    copy_screenshot(os.path.join(source, image), os.path.join(out, "img", name, image))
     shutil.copyfile(os.path.join(ROOT, "resources", "icons", "caruspex.png"), os.path.join(out, "img", "logo.png"))
-    shutil.copyfile(STYLE, os.path.join(out, "style.css"))
+    shutil.copyfile(os.path.join(HERE, "logo-64.png"), os.path.join(out, "img", "logo-64.png"))
+    for name in ("style.css", "home.css", "home.js"):
+        shutil.copyfile(os.path.join(HERE, name), os.path.join(out, name))
+    os.makedirs(os.path.join(out, "fonts"))
+    for name in ("PlusJakartaSans-ExtraBold.ttf", "OFL-PlusJakartaSans.txt"):
+        shutil.copyfile(os.path.join(ROOT, "resources", "fonts", name), os.path.join(out, "fonts", name))
+    os.makedirs(os.path.join(out, "car"))
+    for name in CAR_LAYERS:
+        shutil.copyfile(os.path.join(CAR, f"{name}.webp"), os.path.join(out, "car", f"{name}.webp"))
     with open(os.path.join(out, "index.html"), "w", encoding="utf-8", newline="\n") as f:
         f.write(root_index(description=root_description))
     with open(os.path.join(out, "404.html"), "w", encoding="utf-8", newline="\n") as f:

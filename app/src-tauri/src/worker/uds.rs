@@ -3,9 +3,11 @@
 use std::sync::atomic::Ordering;
 
 use caruspex_data::dtc::{brand_family, brand_for_codes};
+use caruspex_data::ecu_addresses;
 use caruspex_data::ecu_addresses::{
     EcuDefinition, bmw_address_sweep, ecu_from_ids, ecu_names, ecu_scan_list, ford_ms_can_ecus,
     generic_ecu_sweep, gm_single_wire_ecus, is_partial_list, leave_out_alarm_units,
+    name_swept_units,
 };
 use caruspex_link::StnBus;
 use caruspex_protocols::{
@@ -74,6 +76,7 @@ impl Worker {
             let brand = brand_for_codes(&info.brand, &info.brand_candidates);
             self.car_family = Some(brand_family(brand));
             self.never_over_can |= vin_never_over_can(&vin);
+            self.car_vin.clone_from(&vin);
         }
         vin
     }
@@ -157,6 +160,9 @@ impl Worker {
         }
         if bus == StnBus::HighSpeed {
             self.leave_out(&mut list, family);
+            if let Some(own) = self.car_family.as_deref() {
+                name_swept_units(&mut list, own);
+            }
         }
         // Over ENET the units that are there answer one functional request:
         // the ones the BMW list does not know are asked as well.
@@ -185,6 +191,7 @@ impl Worker {
                 list.push(unit);
             }
         }
+        ecu_addresses::mark_saab_fault_lists(&mut list, &self.car_vin);
         let total = list.len();
         let left_out: Vec<LeftOutRow> = self
             .left_out
@@ -212,7 +219,8 @@ impl Worker {
         // One unit at a time, so every answer reaches the page right away.
         let mut present = 0;
         let mut with_faults = 0;
-        // Why the adapter did not take an address, if it refused one.
+        // Units the adapter could not ask, and why.
+        let mut not_asked = 0;
         let mut refusal = String::new();
         for (index, def) in list.iter().enumerate() {
             if self.cancelled() {
@@ -244,6 +252,7 @@ impl Worker {
             );
             let Some(ecu) = result.first().filter(|e| e.present) else {
                 if let Some(ecu) = result.first().filter(|e| e.refused_by_adapter) {
+                    not_asked += 1;
                     refusal.clone_from(&ecu.note);
                 }
                 continue;
@@ -262,8 +271,22 @@ impl Worker {
         self.back_to_high_speed();
         // Nothing found and the adapter to blame: "no unit answered" would
         // put it on the car (issue 137).
-        let note = if present == 0 { refusal } else { String::new() };
-        finished(self, present, with_faults, self.cancelled(), note);
+        if present == 0 {
+            finished(self, 0, 0, self.cancelled(), refusal);
+        } else {
+            // The count alone would read as if every unit had been asked.
+            self.emit(
+                "uds_scan_finished",
+                json!({
+                    "present": present,
+                    "withFaults": with_faults,
+                    "cancelled": self.cancelled(),
+                    "note": "",
+                    "notAsked": not_asked,
+                    "reason": refusal,
+                }),
+            );
+        }
         self.busy(false);
     }
 
@@ -324,7 +347,8 @@ impl Worker {
         }
         self.stop_live();
         self.busy(true);
-        let def = ecu_from_ids(request, response, extended29, name);
+        let mut def = ecu_from_ids(request, response, extended29, name);
+        ecu_addresses::mark_saab_fault_lists(std::slice::from_mut(&mut def), &self.car_vin);
         // A unit found on the MS-CAN or SW-CAN is cleared there.
         if self.uds_bus != StnBus::HighSpeed
             && let Err(error) = self.elm.switch_stn_bus(self.uds_bus)
@@ -340,6 +364,9 @@ impl Worker {
             let mut uds = Uds::with_both_widths(&mut self.elm);
             uds.select(&def).and_then(|_| uds.clear_dtcs())
         };
+        if result.is_ok() {
+            self.watch.unit_cleared();
+        }
         let message = match &result {
             Ok(()) => args(
                 &w(

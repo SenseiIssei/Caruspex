@@ -524,7 +524,7 @@ fn freeze_frames_per_fault_on_the_demo_car() {
 
     // Before clearing: the stored lean mixture in frame 0, the pending
     // misfire in frame 1.
-    let frames = obd.read_freeze_frames(DEFAULT_FREEZE_FRAMES);
+    let frames = obd.read_freeze_frames(DEFAULT_FREEZE_FRAMES).expect("read");
     assert_eq!(frames.len(), 2);
     assert_eq!(frames[0].frame, 0);
     assert_eq!(frames[0].dtc, "P0171");
@@ -553,11 +553,11 @@ fn freeze_frames_per_fault_on_the_demo_car() {
     assert_eq!(trigger, "P0171");
 
     // Only as many as asked for.
-    assert_eq!(obd.read_freeze_frames(1).len(), 1);
+    assert_eq!(obd.read_freeze_frames(1).expect("read").len(), 1);
 
     // With headers every frame knows its control unit.
     assert!(obd.elm().set_headers(true));
-    let frames = obd.read_freeze_frames(DEFAULT_FREEZE_FRAMES);
+    let frames = obd.read_freeze_frames(DEFAULT_FREEZE_FRAMES).expect("read");
     assert_eq!(frames.len(), 2);
     assert_eq!(frames[1].ecu_source, "7E8");
     assert!(!frames[1].ecu.is_empty());
@@ -567,15 +567,19 @@ fn freeze_frames_per_fault_on_the_demo_car() {
 
     // Clearing empties every frame.
     obd.clear_faults().expect("cleared");
-    assert!(obd.read_freeze_frames(DEFAULT_FREEZE_FRAMES).is_empty());
+    assert!(
+        obd.read_freeze_frames(DEFAULT_FREEZE_FRAMES)
+            .expect("read")
+            .is_empty()
+    );
 
     // The misfire comes back first, then the lean mixture.
     clock.advance(200.0);
-    let frames = obd.read_freeze_frames(DEFAULT_FREEZE_FRAMES);
+    let frames = obd.read_freeze_frames(DEFAULT_FREEZE_FRAMES).expect("read");
     assert_eq!(frames.len(), 1);
     assert_eq!(frames[0].dtc, "P0300");
     clock.advance(100.0);
-    let frames = obd.read_freeze_frames(DEFAULT_FREEZE_FRAMES);
+    let frames = obd.read_freeze_frames(DEFAULT_FREEZE_FRAMES).expect("read");
     assert_eq!(frames.len(), 2);
     assert_eq!(frames[0].dtc, "P0300");
     assert_eq!(frames[1].dtc, "P0171");
@@ -630,7 +634,7 @@ fn freeze_frames_from_recorded_answers() {
     for headers in [false, true] {
         assert!(elm.set_headers(headers));
         let mut obd = Obd2::new(&mut elm);
-        let frames = obd.read_freeze_frames(8);
+        let frames = obd.read_freeze_frames(8).expect("read");
         assert_eq!(frames.len(), 2);
         assert_eq!(frames[0].dtc, "P0301");
         assert_eq!(frames[0].values.len(), 2);

@@ -55,7 +55,7 @@ fn level(report: &TruckHealthReport, id: &str) -> Level {
 #[test]
 fn the_demo_truck_is_amber_for_its_particulate_filter() {
     let report = run_truck_health_check(&warm_idle());
-    assert_eq!(report.grade, TrafficLight::Yellow);
+    assert_eq!(report.grade, Some(TrafficLight::Yellow));
     assert_eq!(level(&report, "dpf"), Level::Warning);
     for id in [
         "lamps_off",
@@ -72,7 +72,11 @@ fn the_demo_truck_is_amber_for_its_particulate_filter() {
         assert_eq!(level(&report, id), Level::Good, "{id}");
     }
     assert_eq!(report.system_volts, 24);
-    assert!(report.score <= 84 && report.score >= 80, "{}", report.score);
+    assert!(
+        (80..=84).contains(&report.score.unwrap()),
+        "{:?}",
+        report.score
+    );
     // Boost is not judged at idle, and says why.
     assert!(report.not_checked.iter().any(|s| s.id == "boost"));
     assert!(report.not_checked.iter().any(|s| s.id == "battery_rest"));
@@ -98,8 +102,8 @@ fn temperatures_pressures_and_levels_cross_their_limits() {
         input.add_value(spn, value, 0.0);
     }
     let report = run_truck_health_check(&input);
-    assert_eq!(report.grade, TrafficLight::Red);
-    assert!(report.score <= 49);
+    assert_eq!(report.grade, Some(TrafficLight::Red));
+    assert!(report.score.unwrap() <= 49);
     assert_eq!(level(&report, "coolant_temp"), Level::Critical);
     assert_eq!(level(&report, "coolant_level"), Level::Warning);
     assert_eq!(level(&report, "oil_temp"), Level::Warning);
@@ -188,7 +192,7 @@ fn missing_values_are_listed_with_their_spn() {
     let input = TruckHealthInput::default();
     let report = run_truck_health_check(&input);
     assert!(report.findings.is_empty());
-    assert_eq!(report.grade, TrafficLight::Green);
+    assert_eq!((report.score, report.grade), (None, None));
     let reason = with_language(Language::English, || {
         report
             .not_checked

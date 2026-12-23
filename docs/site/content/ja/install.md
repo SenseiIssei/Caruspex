@@ -30,6 +30,14 @@ USB アダプターには、その USB チップ用のドライバーが必要�
 sudo usermod -aG dialout $USER
 ```
 
+## Android 7 以降
+
+`Caruspex-<version>-android-arm64.apk`: 64 ビット ARM プロセッサーのスマートフォンとタブレット用で、ほとんどの機種が当てはまります。 ファイルを開き、ブラウザーに不明なアプリのインストールを一度許可します。Play ストアのアプリではないため、Android が確認してきます。
+
+## iPhone と iPad
+
+iPhone アプリは TestFlight でテスト中で、App Store にはまだありません。
+
 ## コマンドラインツールだけ
 
 スクリプトやサーバー向けに、画面のない `caruspex_cli` が Windows、Linux、macOS 用にあります。`caruspex_cli help` でコマンドの一覧が出ます。

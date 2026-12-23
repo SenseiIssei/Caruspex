@@ -414,10 +414,21 @@ fn score_and_traffic_light() {
     {
         let r = run_health_check(&HealthInput::default());
         assert!(r.findings.is_empty());
-        assert_eq!(r.score, 100);
+        assert_eq!((r.score, r.grade, r.checks_run), (None, None, 0));
+        assert!(r.summary.en.contains("no rating"), "{}", r.summary.en);
         assert!(is_skipped(&r, "faults"));
         assert!(is_skipped(&r, "readiness"));
         assert!(is_skipped(&r, "charging"));
+        assert!(is_skipped(&r, "mode06"));
+    }
+    // mode 06 answers, but no test has run yet: that is no green either
+    {
+        let input = HealthInput {
+            monitor_results_read: true,
+            ..Default::default()
+        };
+        let r = run_health_check(&input);
+        assert_eq!((r.score, r.grade), (None, None));
         assert!(is_skipped(&r, "mode06"));
     }
     // clean car
@@ -430,8 +441,8 @@ fn score_and_traffic_light() {
         input.readiness = decode_readiness(0x00, 0x07, 0x65, 0x00).monitors;
         input.readiness_read = true;
         let r = run_health_check(&input);
-        assert_eq!(r.score, 100);
-        assert_eq!(r.grade, TrafficLight::Green);
+        assert_eq!(r.score, Some(100));
+        assert_eq!(r.grade, Some(TrafficLight::Green));
         assert_eq!(r.checks_run, 3);
     }
     // lamp on: yellow and at most 84
@@ -441,8 +452,8 @@ fn score_and_traffic_light() {
             ..Default::default()
         };
         let r = run_health_check(&input);
-        assert_eq!(r.grade, TrafficLight::Yellow);
-        assert!(r.score <= 84);
+        assert_eq!(r.grade, Some(TrafficLight::Yellow));
+        assert!(r.score.unwrap() <= 84);
     }
     // the severity of a fault comes from the caller
     {
@@ -468,8 +479,8 @@ fn score_and_traffic_light() {
             ..Default::default()
         };
         let r = run_health_check(&input);
-        assert_eq!(r.grade, TrafficLight::Red);
-        assert!(r.score <= 49);
+        assert_eq!(r.grade, Some(TrafficLight::Red));
+        assert!(r.score.unwrap() <= 49);
         assert_eq!(r.findings[0].id, "fault:P0301"); // worst first
         assert_eq!(r.find("fault:P0442").unwrap().level, Level::Info);
         assert!(

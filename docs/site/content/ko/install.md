@@ -30,6 +30,14 @@ USB 어댑터에는 USB 칩용 드라이버가 필요해요. Windows 10과 11은
 sudo usermod -aG dialout $USER
 ```
 
+## Android 7 이상
+
+`Caruspex-<version>-android-arm64.apk`: 64비트 ARM 프로세서를 쓰는 휴대폰과 태블릿용이며, 거의 모든 기기가 해당합니다. 파일을 열고 브라우저가 알 수 없는 앱을 설치하도록 한 번 허용하세요. Play 스토어에서 받은 앱이 아니어서 Android가 묻습니다.
+
+## iPhone 및 iPad
+
+iPhone 앱은 TestFlight로 시험 중이며 아직 App Store에는 없습니다.
+
 ## 명령줄 도구만 쓰기
 
 스크립트와 서버용으로 화면이 없는 `caruspex_cli`가 Windows, Linux, macOS용으로 있어요. `caruspex_cli help`로 명령 목록을 볼 수 있어요.

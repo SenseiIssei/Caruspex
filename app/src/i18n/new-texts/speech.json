@@ -1,0 +1,48 @@
+[
+ {
+  "context": "caruspex::Usability",
+  "de": "Warnungen vorlesen",
+  "en": "Read warnings aloud",
+  "tr": {
+   "es": "Leer los avisos en voz alta",
+   "fr": "Lire les avertissements à voix haute",
+   "pt": "Ler os avisos em voz alta",
+   "it": "Leggi gli avvisi ad alta voce",
+   "nl": "Waarschuwingen voorlezen",
+   "pl": "Czytaj ostrzeżenia na głos",
+   "cs": "Číst varování nahlas",
+   "ru": "Читать предупреждения вслух",
+   "uk": "Читати попередження вголос",
+   "tr": "Uyarıları sesli oku",
+   "ar": "قراءة التحذيرات بصوت مسموع",
+   "hi": "चेतावनियाँ बोलकर सुनाएँ",
+   "id": "Bacakan peringatan",
+   "ja": "警告を読み上げる",
+   "ko": "경고 소리 내어 읽기",
+   "zh": "朗读警告"
+  }
+ },
+ {
+  "context": "caruspex::Usability",
+  "de": "Auf diesem Gerät ist keine Stimme für diese Sprache installiert, die ohne Internet auskommt.",
+  "en": "No voice for this language that works without the internet is installed on this device.",
+  "tr": {
+   "es": "Este dispositivo no tiene instalada una voz para este idioma que funcione sin internet.",
+   "fr": "Aucune voix pour cette langue fonctionnant sans Internet n'est installée sur cet appareil.",
+   "pt": "Neste dispositivo não está instalada uma voz para este idioma que funcione sem internet.",
+   "it": "Su questo dispositivo non è installata una voce per questa lingua che funzioni senza internet.",
+   "nl": "Op dit apparaat is geen stem voor deze taal geïnstalleerd die zonder internet werkt.",
+   "pl": "Na tym urządzeniu nie ma zainstalowanego głosu dla tego języka, który działa bez internetu.",
+   "cs": "V tomto zařízení není pro tento jazyk nainstalován hlas, který funguje bez internetu.",
+   "ru": "На этом устройстве не установлен голос для этого языка, работающий без интернета.",
+   "uk": "На цьому пристрої не встановлено голосу для цієї мови, який працює без інтернету.",
+   "tr": "Bu cihazda bu dil için internet olmadan çalışan bir ses yüklü değil.",
+   "ar": "لا يوجد على هذا الجهاز صوت مثبّت لهذه اللغة يعمل من دون إنترنت.",
+   "hi": "इस डिवाइस पर इस भाषा की ऐसी कोई आवाज़ इंस्टॉल नहीं है जो बिना इंटरनेट के चले।",
+   "id": "Di perangkat ini tidak terpasang suara untuk bahasa ini yang bekerja tanpa internet.",
+   "ja": "この端末には、この言語でインターネットなしに使える音声がインストールされていません。",
+   "ko": "이 기기에는 인터넷 없이 작동하는 이 언어의 음성이 설치되어 있지 않습니다.",
+   "zh": "此设备上没有安装可离线使用的该语言语音。"
+  }
+ }
+]

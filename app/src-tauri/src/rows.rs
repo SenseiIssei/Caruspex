@@ -1,5 +1,7 @@
 // What the backend hands to the interface, the structs of Session.h with
 // camelCase names (app/src/api/types.ts mirrors them).
+use caruspex_protocols::LifetimeValues;
+use caruspex_protocols::lifetime::LAYOUT_CONFIRMED;
 use serde::{Deserialize, Serialize};
 
 /// The way a connection went: what the "connected" event reports, the
@@ -230,6 +232,7 @@ pub struct AdapterRow {
 #[derive(Clone, Debug, Serialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct HealthRow {
+    /// -1 when not a single check could be made, the grade as well.
     pub score: i32,
     pub grade: i32,
     pub summary: String,
@@ -248,7 +251,7 @@ impl Default for HealthRow {
     fn default() -> Self {
         Self {
             score: -1,
-            grade: 0,
+            grade: -1,
             summary: String::new(),
             findings: Vec::new(),
             not_checked: Vec::new(),
@@ -275,6 +278,9 @@ pub struct EcuScanRow {
 #[derive(Clone, Debug, Serialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct MonitorRow {
+    /// Component and test number, "21:80"; with the unit behind it when two
+    /// control units report the same test. The garage follows a test by it.
+    pub id: String,
     pub name: String,
     pub component: String,
     pub value: f64,
@@ -357,6 +363,42 @@ pub struct UsedCarMileageRow {
     pub km: f64,
 }
 
+/// What the car has counted since it was new. Numbers are -1 where the car
+/// said nothing.
+#[derive(Clone, Debug, Serialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct LifetimeRow {
+    /// Whether the layout of distance and fuel was seen on enough cars.
+    pub confirmed: bool,
+    pub distance_km: f64,
+    pub fuel_litres: f64,
+    /// l/100 km.
+    pub consumption: f64,
+    /// At most 50 hours of driving, or since the faults were cleared.
+    pub recent_distance_km: f64,
+    pub recent_consumption: f64,
+    pub engine_hours: f64,
+    /// km per hour with the engine running.
+    pub average_speed: f64,
+}
+
+impl LifetimeRow {
+    /// `None` for a car that gives out no such value.
+    pub fn of(v: &LifetimeValues) -> Option<Self> {
+        let number = |value: Option<f64>| value.unwrap_or(-1.0);
+        v.has_values().then(|| Self {
+            confirmed: LAYOUT_CONFIRMED,
+            distance_km: number(v.distance_km.lifetime),
+            fuel_litres: number(v.fuel_litres.lifetime),
+            consumption: number(v.consumption()),
+            recent_distance_km: number(v.distance_km.recent),
+            recent_consumption: number(v.recent_consumption()),
+            engine_hours: number(v.engine_hours),
+            average_speed: number(v.average_speed()),
+        })
+    }
+}
+
 /// The result of the used car check. Numbers are -1 where the car said
 /// nothing.
 #[derive(Clone, Debug, Serialize, PartialEq)]
@@ -371,6 +413,7 @@ pub struct UsedCarRow {
     pub vehicle: String,
     pub model_year: i32,
     pub mileage: Vec<UsedCarMileageRow>,
+    pub lifetime: Option<LifetimeRow>,
     pub distance_since_clear_km: f64,
     pub minutes_since_clear: f64,
     pub warm_ups: f64,
@@ -421,6 +464,7 @@ impl Default for UsedCarRow {
             vehicle: String::new(),
             model_year: 0,
             mileage: Vec::new(),
+            lifetime: None,
             distance_since_clear_km: -1.0,
             minutes_since_clear: -1.0,
             warm_ups: -1.0,

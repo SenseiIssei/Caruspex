@@ -63,7 +63,7 @@
 .vd-chip-text {
   fill: var(--text);
   font-family: var(--font-sans);
-  font-size: 13px;
+  font-size: var(--text-note);
   font-weight: 600;
 }
 

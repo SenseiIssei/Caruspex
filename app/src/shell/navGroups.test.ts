@@ -25,6 +25,8 @@ test("a heading stays when the entry that carries it is hidden, an empty group g
 test("folded groups are remembered", () => {
   const kept = new Map<string, string>();
   vi.stubGlobal("localStorage", { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => kept.set(k, v) });
+  expect(readFolded()).toEqual(["scan"]);
+  toggleFolded(readFolded(), "scan");
   expect(readFolded()).toEqual([]);
   expect(toggleFolded(toggleFolded([], "live"), "ecus")).toEqual(["live", "ecus"]);
   expect(readFolded()).toEqual(["live", "ecus"]);

@@ -1,4 +1,4 @@
-# Saab 9-3 and 9-5 with CAN. Only the OBD units have a free source.
+# Saab 9-3 and 9-5 with CAN.
 #
 # Sources (checked 2026-12-11), named per row in the note column:
 #   OBDb    the Saab signal sets of
@@ -13,8 +13,23 @@
 # Added 2026-12-22: 247 and 251 of the 9-3 from 2003, both seen answering in a recording of
 #   github.com/oamne/saab-j2534-sniffer at abbfb83 (MIT). The column module (241) answers only on
 #   the single-wire CAN of pin 1 and is left out.
+# Added 2026-12-23: the units on the fast bus of the 9-3 from 2003, from the reference of John
+#   Sanderson (github.com/jbsanderson92, all MIT): openLAN93ng at 8d74b22, openCIM at 9dcd439,
+#   openICM2, openTCM, openTCS, openEHPS, openAHL and openRDCM (commits in
+#   docs/code-sources.md). 7E1 has
+#   its name from there. Units that only the firmware of a control unit names, and no recording,
+#   are marked "address unconfirmed".
+#   Left out: 253 to 258 (openEHU and openLAN93ng name them differently), 242 (single-wire bus
+#   only), 740, 741, 742 and 745 (control units send there themselves; the scan leaves them out).
 family,kind,request,response,bits,name_de,name_en,note
 SAAB,engine,7E0,7E8,11,Motorsteuerung,Engine control,ISO; OBDb 2005 to 2009
-SAAB,other,7E1,7E9,11,Zweites OBD-Steuergerät,Second OBD unit,the source does not name it; ISO; OBDb 2008 and 2009
+SAAB,gearbox,7E1,7E9,11,Getriebesteuerung (TCM),Transmission control (TCM),automatic only; openTCM; ISO; OBDb 2008 and 2009
 SAAB,infotainment,247,647,11,Infotainmentmodul (ICM3),Infotainment control module (ICM3),9-3 from 2003; saab-j2534-sniffer
 SAAB,infotainment,251,651,11,Radio (EHU),Entertainment head unit (EHU),9-3 from 2003; saab-j2534-sniffer
+SAAB,steering,245,645,11,Lenksäulenmodul (CIM),Steering column module (CIM),9-3 from 2003; openCIM; openLAN93ng
+SAAB,infotainment,252,652,11,CD-Spieler,CD player,9-3 from 2003 over the infotainment module; openICM2; openCIM
+SAAB,brakes,243,643,11,Bremsen und ABS (Adresse unbestätigt),Brakes and ABS (address unconfirmed),9-3 from 2003; from firmware; openTCS
+SAAB,steering,244,644,11,Lenkhilfe (Adresse unbestätigt),Power steering (address unconfirmed),9-3 from 2003; from firmware; openEHPS
+SAAB,lighting,249,649,11,Leuchtweitenregelung (Adresse unbestätigt),Headlamp levelling (address unconfirmed),9-3 from 2003 with xenon light; from firmware; openAHL
+SAAB,gearbox,24F,64F,11,Hinterachsdifferenzial (Adresse unbestätigt),Rear differential (address unconfirmed),9-3 XWD; from firmware; openRDCM
+SAAB,gearbox,7E3,7EB,11,Allradsteuerung (Adresse unbestätigt),All-wheel drive control (address unconfirmed),9-3 XWD; from firmware; openRDCM

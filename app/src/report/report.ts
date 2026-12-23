@@ -3,9 +3,10 @@
 // saved as PDF by the backend or printed. The garage file of one car is the
 // second document of this kind.
 import { call } from "../api";
-import type { FaultRow, GarageCar, LiveRow, MonitorRow, ReportExtras, UsedCarRow, UsedCarSection } from "../api";
+import type { FaultRow, GarageCar, LifetimeRow, LiveRow, MonitorRow, ReportExtras, UsedCarRow, UsedCarSection } from "../api";
 import { localeNumber, locale, t } from "../i18n";
 import { fuelLogConsumption, odometerJumps, parseIso, serviceStatus } from "../state/garage";
+import { lifetimeFacts, lifetimeNeedsNote, lifetimeStore, lifetimeTitle, lifetimeUnconfirmed } from "../state/lifetime";
 import { live, readiness, reportFindings, session, type ReadinessRow } from "../state/session";
 
 const R = "caruspex::Report";
@@ -20,6 +21,8 @@ export interface ReportState {
   calibration: string;
   // Odometer from the live values, null if never read.
   odometerKm: number | null;
+  // Null if the car was not asked or gives out none.
+  lifetime: LifetimeRow | null;
   adapter: string;
   transport: string;
   protocol: string;
@@ -76,6 +79,7 @@ export async function collectReportState(): Promise<ReportState> {
     ecuName: s.ecuName,
     calibration: s.calibration,
     odometerKm: live.has(0xa6) ? live.get(0xa6)!.value : null,
+    lifetime: lifetimeStore.get().row,
     adapter: s.adapter,
     transport: s.transport,
     protocol: s.protocol,
@@ -126,6 +130,17 @@ const STYLE =
   "body { font-family: 'Inter', 'Segoe UI', sans-serif; color: #141821; font-size: 10pt; }" +
   "@media screen { html { background: #ffffff; } body { margin: 28px 34px; } }";
 
+// The counters since the car was new, nothing for a car without them.
+function lifetimeHtml(row: LifetimeRow | null | undefined): string {
+  const facts = row ? lifetimeFacts(row) : [];
+  if (!row || facts.length === 0) return "";
+  let h = `<h2>${esc(lifetimeTitle())}</h2><table>`;
+  for (const [name, value] of facts) h += `<tr><td style='width:32%' class='muted'>${esc(name)}</td><td>${esc(value)}</td></tr>`;
+  h += "</table>";
+  if (lifetimeNeedsNote(row)) h += `<p class='muted' style='font-size:8.5pt'>${esc(lifetimeUnconfirmed())}</p>`;
+  return h;
+}
+
 export function reportHtml(state: ReportState, extras: ReportExtras): string {
   let h = "";
   h +=
@@ -171,6 +186,7 @@ export function reportHtml(state: ReportState, extras: ReportExtras): string {
   row(tr("Verbindung"), state.transport);
   row(tr("Protokoll"), state.protocol);
   h += "</table>";
+  h += lifetimeHtml(state.lifetime);
 
   // Findings
   if (extras.findings.length > 0) {
@@ -465,6 +481,7 @@ export function usedCarHtml(row: UsedCarRow, when: Date): string {
   if (row.healthScore >= 0) fact(t("caruspex::MainWindow", "Gesundheitscheck"), uc("%1 von 100 Punkten", row.healthScore));
   if (row.batterySoh >= 0) fact(t("caruspex::EvPage", "Akkugesundheit"), `${localeNumber(row.batterySoh, 0)} %`);
   h += "</table>";
+  h += lifetimeHtml(row.lifetime);
 
   if (row.questions.length > 0) {
     h += `<h2>${esc(uc("Fragen an den Verkäufer"))}</h2><ol>`;
