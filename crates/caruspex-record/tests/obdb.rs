@@ -1049,18 +1049,17 @@ fn byd_atto_3_and_seal_u_get_their_battery_values() {
 fn the_speed_at_the_steering_of_the_atto_3_is_not_ten_times_too_high() {
     let pack = &obdb_packs_for("BYD", "Atto 3", 2023)[0];
     let pids = obdb_pack_pids(&pack.id);
-    let speed = |request: &str, answer: &[u8]| {
-        let pid = pids.iter().find(|p| p.request == request).unwrap();
-        TorqueEquation::new(&pid.equation).evaluate(answer).unwrap()
-    };
-    // Recorded by OBDb on a car of 2023, next to the speed of the unit at 782.
-    for (steering, other) in [
-        ([0x03, 0xB4], [0x03, 0xB6]),
-        ([0x02, 0x4C], [0x02, 0x4B]),
-        ([0x00, 0x42], [0x00, 0x46]),
+    let speed = pids.iter().find(|p| p.request == "22FD07").unwrap();
+    let equation = TorqueEquation::new(&speed.equation);
+    // Recorded by OBDb on a car of 2023, next to the speed of the unit at 782
+    // (22 FD00, which needs a session of its own and is not in the pack).
+    for (answer, other) in [
+        ([0x03, 0xB4], 65.265),
+        ([0x02, 0x4C], 40.3269),
+        ([0x00, 0x42], 4.809),
     ] {
-        let (a, b) = (speed("22FD07", &steering), speed("22FD00", &other));
-        assert!((a - b).abs() < 0.5, "{a} and {b}");
+        let kmh = equation.evaluate(&answer).unwrap();
+        assert!((kmh - other).abs() < 0.5, "{kmh} and {other}");
     }
     // The battery has ten groups of cells, the car refuses 11 to 13.
     assert!(pids.iter().any(|p| p.request == "2201BB"));
