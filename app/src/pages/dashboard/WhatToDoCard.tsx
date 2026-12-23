@@ -10,8 +10,9 @@ import { TIER_TONE, reportTone, tierTitle } from "../WhatToDoPage";
 const tw = translator("caruspex::WhatToDoPage");
 
 // "Was soll ich jetzt tun?" in short: the verdict, how many points per step,
-// the most urgent one, and the way to the page.
-export function WhatToDoCard({ connected }: { connected: boolean }) {
+// the most urgent one, and the way to the page. "Read everything" is the main
+// button of the start page; this one takes over when the car must stop.
+export function WhatToDoCard() {
   const report = useAdvice();
   const tone = reportTone(report);
   const first = report && !report.nothingRead ? report.items[0] : undefined;
@@ -27,7 +28,7 @@ export function WhatToDoCard({ connected }: { connected: boolean }) {
         </div>
         {report && !report.nothingRead ? (
           <div className="dash-todo-counts">
-            {([0, 1, 2] as Urgency[]).map((u) => (
+            {([0, 1, 2] as Urgency[]).filter((u) => report.items.some((i) => i.urgency === u)).map((u) => (
               <span key={u} className="dash-todo-count" style={{ "--tone": TIER_TONE[u] } as CSSProperties}>
                 <strong>{report.items.filter((i) => i.urgency === u).length}</strong>
                 {tierTitle(u)}
@@ -35,7 +36,7 @@ export function WhatToDoCard({ connected }: { connected: boolean }) {
             ))}
           </div>
         ) : null}
-        <Button variant={connected ? "primary" : "default"} icon="chevron-right" onClick={() => navigate("todo")}>
+        <Button variant={first?.urgency === 0 ? "primary" : "default"} icon="chevron-right" onClick={() => navigate("todo")}>
           {tw("Ansehen")}
         </Button>
       </div>
