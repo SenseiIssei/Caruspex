@@ -32,6 +32,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.graphics.Color
 import android.hardware.usb.UsbDevice
 import android.hardware.usb.UsbManager
 import android.location.LocationManager
@@ -41,11 +42,13 @@ import android.net.Uri
 import android.os.Build
 import android.provider.OpenableColumns
 import android.util.Base64
+import android.view.View
 import android.view.WindowManager
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.content.IntentCompat
 import androidx.core.location.LocationManagerCompat
+import androidx.core.view.WindowCompat
 import app.tauri.PermissionState
 import app.tauri.annotation.Command
 import app.tauri.annotation.InvokeArg
@@ -99,6 +102,12 @@ class BleScanArgs {
 @InvokeArg
 class ScreenArgs {
   var on: Boolean = false
+}
+
+@InvokeArg
+class BarsArgs {
+  var light: Boolean = false
+  var color: String = "#0a0c11"
 }
 
 @InvokeArg
@@ -868,6 +877,24 @@ class AdapterPlugin(private val activity: Activity) : Plugin(activity) {
       }
     }
     // The worker does not have to wait for the window.
+    invoke.resolve()
+  }
+
+  /** The strips behind the system bars in the colour of the interface, with symbols one can read on it. */
+  @Command
+  fun systemBars(invoke: Invoke) {
+    val args = invoke.parseArgs(BarsArgs::class.java)
+    val color = try {
+      Color.parseColor(args.color)
+    } catch (e: IllegalArgumentException) {
+      return invoke.reject(args.color)
+    }
+    activity.runOnUiThread {
+      activity.findViewById<View>(android.R.id.content).setBackgroundColor(color)
+      val bars = WindowCompat.getInsetsController(activity.window, activity.window.decorView)
+      bars.isAppearanceLightStatusBars = args.light
+      bars.isAppearanceLightNavigationBars = args.light
+    }
     invoke.resolve()
   }
 

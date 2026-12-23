@@ -72,6 +72,11 @@ pub fn keep_screen_on(on: bool) {
     let _ = call::<Value>("keepScreenOn", json!({ "on": on }));
 }
 
+/// The strips behind the status bar and the navigation bar, `color` as #rrggbb.
+pub fn set_system_bars(light: bool, color: &str) {
+    let _ = call::<Value>("systemBars", json!({ "light": light, "color": color }));
+}
+
 // --- WLAN ----------------------------------------------------------------------------------
 
 /// A WLAN adapter has no internet, so Android would send the sockets out

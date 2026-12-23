@@ -30,6 +30,14 @@
   --radius-control: 10px;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 
+  /* What the notch, the status bar and the home bar of a phone cover; 0
+     everywhere else. */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --titlebar: calc(46px + var(--safe-top));
+
   color-scheme: dark;
   --bg: #0a0c11;
   --surface: #12151d;
