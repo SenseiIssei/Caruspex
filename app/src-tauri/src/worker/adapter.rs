@@ -10,11 +10,10 @@ use crate::texts::w;
 
 impl Worker {
     pub(super) fn send_raw(&mut self, command: &str) {
-        let result = self.elm.send(command, 8000);
-        let reply = if result.lines.is_empty() {
-            w("(keine Antwort)", "(no reply)")
-        } else {
-            result.lines.join("\n")
+        let reply = match self.elm.send_by_hand(command, 8000) {
+            Err(refusal) => refusal.text(),
+            Ok(result) if result.lines.is_empty() => w("(keine Antwort)", "(no reply)"),
+            Ok(result) => result.lines.join("\n"),
         };
         self.emit("raw_reply", json!({ "reply": reply }));
     }

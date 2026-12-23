@@ -26,6 +26,7 @@ import { Sidebar } from "./Sidebar";
 import { TitleBar } from "./TitleBar";
 import { UpdateDialog } from "./UpdateDialog";
 import { ProblemHost } from "./ProblemDialog";
+import { TestReportHost } from "./TestReportHost";
 
 const tu = (de: string) => t("caruspex::UpdateConsent", de);
 const MW = "caruspex::MainWindow";
@@ -275,6 +276,7 @@ export function App({ startPage }: { startPage: string | null }) {
       ) : null}
       {reportOpen ? <ReportPreview /> : null}
       <ProblemHost />
+      <TestReportHost />
       <SetupAssistant />
     </div>
   );

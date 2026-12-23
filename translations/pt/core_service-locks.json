@@ -1,0 +1,7 @@
+{
+ "c-service-locks-1": "O Caruspex ainda não pode adaptar o corpo de borboleta deste carro. A central fala KWP2000, e para isso não há um método seguro documentado.",
+ "c-service-locks-2": "O cabeçalho não é um endereço de diagnóstico habitual: ",
+ "c-service-locks-3": "Não enviado: o Caruspex não abre esta sessão de diagnóstico.",
+ "c-service-locks-4": "Não enviado: os ajustes básicos só estão disponíveis para a central do motor e só com os blocos de medição 060 e 098.",
+ "c-service-locks-5": "O teste de saídas só está disponível para o motor (01), o ar-condicionado (08) e a elétrica central (09). Ele aciona peças reais e por isso está bloqueado em todas as outras centrais."
+}

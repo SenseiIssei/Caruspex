@@ -14,11 +14,11 @@ Každé auto s OBD-II nebo EOBD funguje pro motor: v Evropě benzínová auta od
 
 ## Bylo to testované na mém autě?
 
-Upřímně: zatím ne. Caruspex se testuje proti simulovaným řídicím jednotkám. Na skutečném hardwaru zatím vyzkoušeno: OBDLink s čipem STN2232, bez auta, a kabel KKL na Audi A6 C5 (2001), kde odpověděly motor, ABS a airbag. Pomozte prosím [zprávou o testu](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml).
+Caruspex se testuje proti simulovaným řídicím jednotkám. {{tested-cars}} Pomozte prosím [zprávou o testu](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml).
 
 ## Může Caruspex moje auto poškodit?
 
-Caruspex většinou jen čte. Zapisuje, až když se vás zeptá: mazání chybových kódů a přes kabel VAG KKL test akčních členů a základní nastavení škrticí klapky. Nikdy nekóduje, nikdy neflashuje a nikdy nemění adaptační hodnoty. Nepoužívejte ho za jízdy.
+Caruspex většinou jen čte. Zapisuje, až když se vás zeptá: mazání chybových kódů a přes kabel VAG KKL test akčních členů a základní nastavení škrticí klapky (jen přes KWP1281). Nikdy nekóduje, nikdy neflashuje a nikdy nemění adaptační hodnoty. Nepoužívejte ho za jízdy.
 
 ## Umí změnit stav tachometru, imobilizér nebo nakódovat funkce?
 

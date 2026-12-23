@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <title>X-ray bench</title>
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; background: var(--card-top, #141824); }
+      #stage { position: fixed; inset: 0; }
+      .xray-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+      .xray-labels { display: none; }
+    </style>
+  </head>
+  <body>
+    <div id="stage"></div>
+    <script type="module" src="./xray.ts"></script>
+  </body>
+</html>

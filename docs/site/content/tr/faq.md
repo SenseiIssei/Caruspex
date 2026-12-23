@@ -14,11 +14,11 @@ OBD-II veya EOBD'li her araç motor için çalışır: Avrupa'da 2001'den itibar
 
 ## Benim aracımda test edildi mi?
 
-Dürüst olmak gerekirse: henüz değil. Caruspex simüle edilmiş kontrol ünitelerine karşı test edilir. Gerçek donanımda şimdiye kadar kontrol edilenler: araç olmadan STN2232 çipli bir OBDLink ve bir Audi A6 C5'te (2001) bir KKL kablosu; motor, ABS ve hava yastığı yanıt verdi. Lütfen bir [test raporu](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) ile yardım edin.
+Caruspex simüle edilmiş kontrol ünitelerine karşı test edilir. {{tested-cars}} Lütfen bir [test raporu](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) ile yardım edin.
 
 ## Caruspex aracımı bozabilir mi?
 
-Caruspex çoğunlukla okur. Yalnızca size sorduktan sonra yazar: arıza kodlarını silme ve VAG KKL kablosuyla aktüatör testi ile kelebek gövdesi temel ayarı. Asla kodlama yapmaz, asla yazılım yüklemez ve asla adaptasyon değerlerini değiştirmez. Sürüş sırasında kullanmayın.
+Caruspex çoğunlukla okur. Yalnızca size sorduktan sonra yazar: arıza kodlarını silme ve VAG KKL kablosuyla aktüatör testi ile kelebek gövdesi temel ayarı (yalnızca KWP1281 ile). Asla kodlama yapmaz, asla yazılım yüklemez ve asla adaptasyon değerlerini değiştirmez. Sürüş sırasında kullanmayın.
 
 ## Kilometreyi, immobilizeri değiştirebilir veya özellik kodlayabilir mi?
 

@@ -14,11 +14,11 @@ Elke auto met OBD-II of EOBD werkt voor de motor: in Europa benzineauto's vanaf 
 
 ## Is het op mijn auto getest?
 
-Eerlijk gezegd: nog niet. Caruspex wordt getest tegen gesimuleerde regeleenheden. Tot nu toe gecontroleerd op echte hardware: een OBDLink met de STN2232-chip, zonder auto, en een KKL-kabel op een Audi A6 C5 (2001), waarbij motor, ABS en airbag antwoordden. Help alsjeblieft mee met een [testrapport](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml).
+Caruspex wordt getest tegen gesimuleerde regeleenheden. {{tested-cars}} Help alsjeblieft mee met een [testrapport](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml).
 
 ## Kan Caruspex mijn auto kapotmaken?
 
-Caruspex leest vooral. Het schrijft alleen nadat het je dat gevraagd heeft: het wissen van foutcodes en, via de VAG-KKL-kabel, de actuatortest en de basisinstelling van de gasklep. Het codeert nooit, flasht nooit en verandert nooit adaptatiewaarden. Gebruik het niet tijdens het rijden.
+Caruspex leest vooral. Het schrijft alleen nadat het je dat gevraagd heeft: het wissen van foutcodes en, via de VAG-KKL-kabel, de actuatortest en de basisinstelling van de gasklep (alleen via KWP1281). Het codeert nooit, flasht nooit en verandert nooit adaptatiewaarden. Gebruik het niet tijdens het rijden.
 
 ## Kan het de kilometerstand of de startonderbreker veranderen of functies vrijcoderen?
 

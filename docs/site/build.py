@@ -73,7 +73,8 @@ try:
 except ImportError:
     Image = None
 
-from readme_languages import LANGUAGES  # noqa: E402  (same list as the READMEs)
+import tested  # noqa: E402  (the cars Caruspex has been tried with)
+from readme_languages import LANGUAGES, tested_text  # noqa: E402  (same list as the READMEs)
 
 REPO = "https://github.com/SenseiIssei/Caruspex"
 BASE_URL = "https://senseiissei.github.io/Caruspex/"
@@ -442,7 +443,10 @@ class Page:
                     continue
                 head = "".join(f"<th>{self.inline(c)}</th>" for c in rows[0])
                 body = "".join(
-                    "<tr>" + "".join(f"<td>{self.inline(c)}</td>" for c in row) + "</tr>" for row in rows[2:]
+                    "<tr>"
+                    + "".join("<td>" + "<br>".join(self.inline(part) for part in c.split("<br>")) + "</td>" for c in row)
+                    + "</tr>"
+                    for row in rows[2:]
                 )
                 out.append(f'<div class="table"><table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>')
                 continue
@@ -844,6 +848,22 @@ def text_problems(where: str, text: str, problems: Problems) -> None:
             problems.add(where, f"placeholder '{word}' left over")
 
 
+# Pages with a text from tools/readme_blocks.json, and the marker for it.
+MARKERS = {"index": ("start", "tested-cars"), "faq": ("tested-cars",), "interfaces": ("tested",)}
+
+
+def shared_text(lang: str, marker: str) -> str:
+    """The text for a {{marker}} in the content of one language."""
+    if marker == "start":
+        return start_steps(lang)
+    with open(BLOCKS, encoding="utf-8") as f:
+        texts = json.load(f)[lang]
+    if marker == "tested-cars":
+        return tested.sentence(texts["tested_words"])
+    heading, rest = tested_text(texts).split("\n", 1)
+    return heading + " {#tested}\n" + rest
+
+
 def start_steps(lang: str) -> str:
     """The three steps for a new visitor, the same text as in the READMEs
     (tools/readme_blocks.json). The button at the top leads there."""
@@ -893,10 +913,11 @@ def build(out: str) -> Problems:
                 problems.add(f"content/{code}/{slug}.md", "the page is missing")
                 continue
             text = open(path, encoding="utf-8").read()
-            if slug == "index":
-                if "{{start}}" not in text:
-                    problems.add(f"content/{code}/{slug}.md", "the line {{start}} for the three steps is missing")
-                text = text.replace("{{start}}", start_steps(code))
+            for marker in MARKERS.get(slug, ()):
+                token = "{{" + marker + "}}"
+                if token not in text:
+                    problems.add(f"content/{code}/{slug}.md", f"the marker {token} is missing")
+                text = text.replace(token, shared_text(code, marker))
             page = Page(code, slug, problems)
             if not text.startswith("# "):
                 problems.add(page.where, "must start with '# ' and the page title")
