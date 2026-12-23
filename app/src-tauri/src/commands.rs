@@ -279,6 +279,34 @@ pub fn open_url(app: AppHandle, url: String) -> Result<()> {
         .map_err(|e| e.to_string())
 }
 
+/// The page of the system settings for pairing an adapter or joining its
+/// Wi-Fi. Only these fixed addresses, never one from the interface.
+#[tauri::command]
+pub fn open_system_settings(app: AppHandle, page: String) -> Result<()> {
+    let address = settings_page(&page).ok_or(page)?;
+    app.opener()
+        .open_url(address, None::<&str>)
+        .map_err(|e| e.to_string())
+}
+
+fn settings_page(page: &str) -> Option<&'static str> {
+    if cfg!(target_os = "windows") {
+        match page {
+            "bluetooth" => Some("ms-settings:bluetooth"),
+            "wifi" => Some("ms-settings:network-wifi"),
+            _ => None,
+        }
+    } else if cfg!(target_os = "macos") {
+        match page {
+            "bluetooth" => Some("x-apple.systempreferences:com.apple.BluetoothSettings"),
+            "wifi" => Some("x-apple.systempreferences:com.apple.wifi-settings-extension"),
+            _ => None,
+        }
+    } else {
+        None
+    }
+}
+
 // --- Settings ----------------------------------------------------------------------------
 
 #[tauri::command]
@@ -1809,8 +1837,9 @@ pub fn save_geometry(window: &Window) {
     if !remember || state.cli.size.is_some() || state.cli.window_pos.is_some() {
         return;
     }
-    if window.is_minimized().unwrap_or(false) {
-        // Windows parks it far outside every screen: the last place stays.
+    if window.is_minimized().unwrap_or(false) || window.is_fullscreen().unwrap_or(false) {
+        // Windows parks a minimized one far outside every screen, and the
+        // driving mode fills the screen only for a while: the last place stays.
         return;
     }
     let maximized = window.is_maximized().unwrap_or(false);
@@ -1833,7 +1862,7 @@ pub fn save_geometry(window: &Window) {
 
 #[cfg(test)]
 mod geometry_tests {
-    use super::Geometry;
+    use super::{Geometry, settings_page};
 
     fn at(x: i32, y: i32, width: u32, height: u32, maximized: bool) -> Geometry {
         Geometry {
@@ -1843,6 +1872,16 @@ mod geometry_tests {
             height,
             maximized,
         }
+    }
+
+    #[test]
+    fn only_the_two_settings_pages_open() {
+        for page in ["", "update", "ms-settings:about", "https://example.com"] {
+            assert_eq!(settings_page(page), None);
+        }
+        let there = cfg!(any(target_os = "windows", target_os = "macos"));
+        assert_eq!(settings_page("bluetooth").is_some(), there);
+        assert_eq!(settings_page("wifi").is_some(), there);
     }
 
     #[test]

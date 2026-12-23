@@ -73,6 +73,11 @@ const CHECK_LOOK: Record<string, { icon: IconName; tone: string }> = {
   fine: { icon: "check-circle", tone: "var(--good)" },
 };
 
+// Whether the adapter was there and only the car stayed silent.
+export function adapterAnswered(help: ConnectHelp | null): boolean {
+  return !!help?.items.some((item) => item.id === "power" && item.state === "fine");
+}
+
 export function ConnectChecklist({ help }: { help: ConnectHelp }) {
   return (
     <div className="connect-help fade-in">

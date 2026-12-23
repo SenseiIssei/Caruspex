@@ -398,6 +398,7 @@ pub fn run() {
             commands::check_for_update,
             commands::install_update,
             commands::open_url,
+            commands::open_system_settings,
             commands::load_settings,
             commands::save_settings,
             commands::open_config_location,

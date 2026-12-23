@@ -4,16 +4,6 @@
 [English](README.md) · [Deutsch](README.de.md) · [Español](README.es.md) · [Français](README.fr.md) · [Português](README.pt.md) · [Italiano](README.it.md) · [Nederlands](README.nl.md) · [Polski](README.pl.md) · [Čeština](README.cs.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · [Türkçe](README.tr.md) · [العربية](README.ar.md) · [中文](README.zh.md) · [日本語](README.ja.md) · **한국어** · [हिन्दी](README.hi.md) · [Bahasa Indonesia](README.id.md)
 <!-- /languages -->
 
-<!-- docs -->
-**문서:** [설치, 첫걸음, 모든 어댑터와 인터페이스, 개인정보, 자주 묻는 질문](https://senseiissei.github.io/Caruspex/ko/index.html), 18개 언어 모두로.
-
-**설치 없이:** [Caruspex Web](https://senseiissei.github.io/Caruspex/web/index.html?lang=ko)은 Chrome 또는 Edge에서 고장 코드를 읽고 지우며(시제품), [고장 코드 데이터베이스](https://senseiissei.github.io/Caruspex/ko/dtc/index.html)는 3,400개가 넘는 일반 코드를 각각 별도의 페이지에서 설명합니다.
-<!-- /docs -->
-
-<!-- contrib -->
-**기여하기:** 코드, 번역, 테스트 보고서를 환영합니다. [CONTRIBUTING.md](CONTRIBUTING.md)(영어)를 참고하세요.
-<!-- /contrib -->
-
 [![Build](https://github.com/SenseiIssei/Caruspex/actions/workflows/build.yml/badge.svg)](https://github.com/SenseiIssei/Caruspex/actions/workflows/build.yml)
 ![Rust](https://img.shields.io/badge/Rust-2024-orange)
 ![Tauri 2](https://img.shields.io/badge/Tauri-2-24c8db)
@@ -24,6 +14,42 @@ Windows, Linux, macOS용 오픈 소스 차량 진단 프로그램입니다. Rust
 케이블이나 동글 하나, 앱 하나로 고장 코드를 읽고 지우고, 센서의 실시간 데이터를 보고,
 배출가스 검사 준비 상태를 확인하고, K-Line 케이블로 VW/Audi 제어 장치와 바이트 단위로 통신할 수 있습니다.
 
+![실시간 게이지가 있는 개요](docs/screenshot-overview.png)
+
+<!-- start -->
+## 세 단계로 시작하기
+
+**1. 진단 소켓용 어댑터**
+
+| 내 차 | 맞는 어댑터 |
+|---|---|
+| 거의 모든 차: 가솔린 2001년부터, 디젤 2004년부터, 미국은 1996년부터 | USB, Bluetooth, Wi-Fi 방식의 [ELM327 어댑터](https://senseiissei.github.io/Caruspex/ko/elm327-bluetooth.html) 또는 [OBDLink](https://senseiissei.github.io/Caruspex/ko/obdlink-stn.html) |
+| 약 1990년부터 2004년까지의 VW, Audi, Seat, Skoda | [KKL 케이블](https://senseiissei.github.io/Caruspex/ko/kkl.html)(VAG 409.1), 되도록 FTDI 칩 제품: 모든 제어 장치에 접근합니다 |
+| F 시리즈부터의 BMW와 Mini | ELM327 어댑터 또는 [ENET 케이블](https://senseiissei.github.io/Caruspex/ko/enet.html) |
+
+아직 어댑터가 없나요? 내장된 데모 차가 어댑터 없이도 모든 것을 보여 줍니다. 다른 케이블은 [어댑터와 인터페이스](https://senseiissei.github.io/Caruspex/ko/interfaces.html)에 있습니다.
+
+**2. 다운로드, 무료이며 계정 불필요**
+
+[Windows](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-windows-x64-setup.exe) · [macOS (Apple Silicon)](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) · [Linux AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) · [Debian, Ubuntu](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) · [모든 파일](https://github.com/SenseiIssei/Caruspex/releases/latest)
+
+패키지는 아직 서명되어 있지 않아 시스템이 한 번 물어봅니다. Windows: "추가 정보", 그다음 "실행". macOS: 처음 열어 본 뒤 시스템 설정, 개인정보 보호 및 보안, "그래도 열기".
+
+**3. 꽂고, 시동 스위치를 켜고, "어댑터 찾기"**
+
+Caruspex가 찾은 것을 보여 주고, 한 번 누르면 연결됩니다. 읽기만 하며, 고장 코드 삭제나 부품 작동은 반드시 물어본 뒤에만 합니다. iPhone과 Android용 앱을 준비하고 있습니다. 지금까지 실제 차 몇 대에서만 시험했으므로 [시험 보고서](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml)가 모두에게 도움이 됩니다.
+<!-- /start -->
+
+<!-- docs -->
+**문서:** [설치, 첫걸음, 모든 어댑터와 인터페이스, 개인정보, 자주 묻는 질문](https://senseiissei.github.io/Caruspex/ko/index.html), 18개 언어 모두로.
+
+**설치 없이:** [Caruspex Web](https://senseiissei.github.io/Caruspex/web/index.html?lang=ko)은 Chrome 또는 Edge에서 고장 코드를 읽고 지우며(시제품), [고장 코드 데이터베이스](https://senseiissei.github.io/Caruspex/ko/dtc/index.html)는 3,400개가 넘는 일반 코드를 각각 별도의 페이지에서 설명합니다.
+<!-- /docs -->
+
+<!-- contrib -->
+**기여하기:** 코드, 번역, 테스트 보고서를 환영합니다. [CONTRIBUTING.md](CONTRIBUTING.md)(영어)를 참고하세요.
+<!-- /contrib -->
+
 이름은 *haruspex*에서 왔습니다. 동물의 내장을 보고 징조를 읽던 고대 로마의 점술가입니다. Caruspex는 자동차의 내장을 읽습니다.
 
 앱은 18개 언어를 지원합니다. 화면과 모든 고장 코드 문구가 똑같이 번역되어 있습니다. 영어, 독일어, 스페인어,
@@ -31,34 +57,6 @@ Windows, Linux, macOS용 오픈 소스 차량 진단 프로그램입니다. Rust
 일본어, 한국어, 힌디어, 인도네시아어입니다. 시스템 언어를 따르고, 설정에서 바꿀 수 있으며,
 `--language fr`처럼 실행할 때마다 지정할 수도 있습니다. 번역을 어떻게 만들고 검사하는지는
 [translations/TRANSLATING.md](translations/TRANSLATING.md)에 있습니다.
-
-![실시간 게이지가 있는 개요](docs/screenshot-overview.png)
-
-## 주요 특징
-
-- **완전한 진단 체계 두 가지**: 아무 ELM327 어댑터로 하는 표준 OBD-II/EOBD, 그리고 순수 KKL K-Line 케이블로 하는 VW/Audi
-  제조사 진단(KWP1281과 KWP2000).
-- **프로토콜을 처음부터 직접 구현**: KWP1281은 모든 바이트에 그 보수(one's complement)로 응답합니다.
-  ELM327 펌웨어는 이것을 할 수 없습니다. Caruspex는 K-Line을 직접 구동하며, 5보 깨우기
-  주소도 시리얼 브레이크 신호를 켜고 끄는 방식으로 한 비트씩 보내고 마감 시각 기반 타이밍을 써서, OS
-  스케줄링 지터가 열 비트에 걸쳐 쌓이지 않게 합니다.
-- **자동 프로토콜 감지**: 깨운 뒤 ECU가 보내는 두 개의 키 바이트로
-  KWP1281인지 KWP2000(ISO 14230)인지 알 수 있고, Caruspex가 그에 맞게 전환합니다.
-- **모듈식 Rust 워크스페이스**: 영역마다 crate 하나(어댑터 연결, 프로토콜, 네트워크와 CAN, 차량, 데이터,
-  녹화, 분석, 데모 차량, 명령줄 도구)가 있고 그 위에 Tauri 앱이 올라갑니다. 코어는 화면에 대해 아무것도 모르므로
-  앱과 명령줄 도구가 똑같은 코드로 동작합니다.
-- **차 없이도 테스트**: 모의 ECU(`crates/caruspex-protocols/tests/common/`)가
-  바이트 단위 핸드셰이크를 재현하고, 가짜 게이트웨이가 ENET과 DoIP를 대신하고, 가짜 J2534 드라이버가 PassThru 경로를 다루며,
-  Python ELM327 시뮬레이터로 앱을 처음부터 끝까지 실행해 볼 수 있습니다.
-- **번역은 한 벌**: 코어와 화면이 `translations/<code>/`에 있는 같은 번역 파일을 함께 씁니다.
-  18개 언어입니다. 코어는 영어 문구로 문구를 찾고, 화면은
-  같은 파일로 자기 카탈로그를 만듭니다.
-- **모든 차를 알아봅니다**: 제조사 코드 365개를 갖춘 VIN 디코더와 1980년 이후
-  2,100개가 넘는 모델 세대의 카탈로그가 어떤 차가 연결되어 있고 무엇이 되는지 알려 줍니다.
-- **내장 데모 차량**: 프로세스 안에서 동작하는 ELM327로, CAN 위에 엔진과 변속기가 있어
-  하드웨어 없이 모든 것을 써 볼 수 있습니다.
-- **손으로 입력하지 않고 생성한 데이터**: 약 9,700개의 고장 코드이며, 상당수는 `tools/gen_dtc.py`가 규칙적인 코드 계열
-  (실린더별, 뱅크별, 산소 센서별)로부터 계산해 만듭니다.
 
 ## 기능
 
@@ -228,7 +226,7 @@ Delphi DS150E, Autocom, VAS 5054A 같은 전용 인터페이스는 ELM327로 말
 |---|---|---|
 | 엔진 고장 읽기와 지우기 | 예 | 예 |
 | 실시간 데이터, 프리즈 프레임, 준비 상태 | 예 | 예 |
-| ABS, 에어백, 계기판, 편의 장치 | **아니요** | 예 |
+| ABS, 에어백, 계기판, 편의 장치 | CAN으로, 약 2008년부터 | 예 |
 | 제조사 측정 블록 | **아니요** | 예 |
 | **스로틀 바디 적응** | **아니요** | 예 |
 
@@ -247,6 +245,32 @@ KKL 케이블은 K-Line을 그대로 통과시키므로 Caruspex가 프로토콜
 앱이 조용히 실패하는 대신 그렇다고 알려 줍니다.
 
 2004년경부터 2012년경까지의 VW, Audi, Seat, Skoda는 CAN에서 VW TP 2.0을 씁니다. 앱은 원시 CAN 인터페이스(J2534, SLCAN, SocketCAN, PCAN, Kvaser)를 통해 이 차량들의 모든 제어 장치에 접근합니다. 명령줄 프로그램(`caruspex_cli tp20`)은 ELM327 또는 STN 어댑터로도 할 수 있으며 읽기 전용입니다. 지금까지는 모의 제어 장치로만 시험했고 실제 차량에서는 시험하지 않았습니다.
+
+## 주요 특징
+
+- **완전한 진단 체계 두 가지**: 아무 ELM327 어댑터로 하는 표준 OBD-II/EOBD, 그리고 순수 KKL K-Line 케이블로 하는 VW/Audi
+  제조사 진단(KWP1281과 KWP2000).
+- **프로토콜을 처음부터 직접 구현**: KWP1281은 모든 바이트에 그 보수(one's complement)로 응답합니다.
+  ELM327 펌웨어는 이것을 할 수 없습니다. Caruspex는 K-Line을 직접 구동하며, 5보 깨우기
+  주소도 시리얼 브레이크 신호를 켜고 끄는 방식으로 한 비트씩 보내고 마감 시각 기반 타이밍을 써서, OS
+  스케줄링 지터가 열 비트에 걸쳐 쌓이지 않게 합니다.
+- **자동 프로토콜 감지**: 깨운 뒤 ECU가 보내는 두 개의 키 바이트로
+  KWP1281인지 KWP2000(ISO 14230)인지 알 수 있고, Caruspex가 그에 맞게 전환합니다.
+- **모듈식 Rust 워크스페이스**: 영역마다 crate 하나(어댑터 연결, 프로토콜, 네트워크와 CAN, 차량, 데이터,
+  녹화, 분석, 데모 차량, 명령줄 도구)가 있고 그 위에 Tauri 앱이 올라갑니다. 코어는 화면에 대해 아무것도 모르므로
+  앱과 명령줄 도구가 똑같은 코드로 동작합니다.
+- **차 없이도 테스트**: 모의 ECU(`crates/caruspex-protocols/tests/common/`)가
+  바이트 단위 핸드셰이크를 재현하고, 가짜 게이트웨이가 ENET과 DoIP를 대신하고, 가짜 J2534 드라이버가 PassThru 경로를 다루며,
+  Python ELM327 시뮬레이터로 앱을 처음부터 끝까지 실행해 볼 수 있습니다.
+- **번역은 한 벌**: 코어와 화면이 `translations/<code>/`에 있는 같은 번역 파일을 함께 씁니다.
+  18개 언어입니다. 코어는 영어 문구로 문구를 찾고, 화면은
+  같은 파일로 자기 카탈로그를 만듭니다.
+- **모든 차를 알아봅니다**: 제조사 코드 365개를 갖춘 VIN 디코더와 1980년 이후
+  2,100개가 넘는 모델 세대의 카탈로그가 어떤 차가 연결되어 있고 무엇이 되는지 알려 줍니다.
+- **내장 데모 차량**: 프로세스 안에서 동작하는 ELM327로, CAN 위에 엔진과 변속기가 있어
+  하드웨어 없이 모든 것을 써 볼 수 있습니다.
+- **손으로 입력하지 않고 생성한 데이터**: 약 9,700개의 고장 코드이며, 상당수는 `tools/gen_dtc.py`가 규칙적인 코드 계열
+  (실린더별, 뱅크별, 산소 센서별)로부터 계산해 만듭니다.
 
 ## 기술 스택
 
@@ -305,8 +329,7 @@ Caruspex는 제가 여가 시간에 만드는 취미 프로젝트입니다. 혼�
 | Debian과 Ubuntu, 64비트 | `Caruspex-<version>-linux-amd64.deb` | `sudo apt install ./Caruspex-<version>-linux-amd64.deb`로 설치 |
 | 명령줄 도구만 | `caruspex_cli-<version>-windows-x64.zip`, `caruspex_cli-<version>-linux-x86_64.tar.gz`, `caruspex_cli-<version>-macos.tar.gz` | 스크립트와 서버용, 화면 없음 |
 
-패키지는 아직 서명되어 있지 않습니다. Windows SmartScreen이 처음 실행할 때 물어봅니다("추가 정보", "실행"). macOS에서는
-처음 한 번 마우스 오른쪽 버튼으로 눌러 "열기"를 선택해 앱을 여세요.
+패키지는 아직 서명되어 있지 않아 시스템이 한 번 물어봅니다. Windows: "추가 정보", 그다음 "실행". macOS: 처음 열어 본 뒤 시스템 설정, 개인정보 보호 및 보안, "그래도 열기".
 
 ## 빌드
 

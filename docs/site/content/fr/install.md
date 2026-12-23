@@ -15,7 +15,7 @@ Les adaptateurs USB ont besoin d'un pilote pour leur puce USB. Windows 10 et 11 
 
 ## macOS 13 et plus récent (Apple Silicon)
 
-Téléchargez `Caruspex-<version>-macos.dmg`, ouvrez-le et faites glisser Caruspex dans Applications. Comme l'application n'est pas encore notariée, ouvrez-la la première fois avec un clic droit et "Ouvrir".
+Téléchargez `Caruspex-<version>-macos.dmg`, ouvrez-le et faites glisser Caruspex dans Applications. L'application n'est pas encore notariée, macOS refuse donc le premier démarrage. Ouvrez alors Réglages Système, Confidentialité et sécurité, et cliquez en bas sur "Ouvrir quand même". Une seule fois suffit.
 
 ## Linux (x86_64)
 
