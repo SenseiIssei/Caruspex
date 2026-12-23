@@ -550,6 +550,9 @@ export interface GarageCar {
   scans?: GarageScan[];
   // The component tests of the last readings; absent without any.
   limits?: GarageLimits;
+  // The model the owner picked where the VIN fits several ("brand|model|
+  // generation"); absent without a choice.
+  model?: string;
   // The owner's 3D model for the X-ray view (path of a .glb or .gltf) and
   // whether it had to be turned around; absent without one.
   xrayModel?: string;

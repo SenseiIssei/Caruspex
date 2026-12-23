@@ -23,6 +23,10 @@ Při každé instalaci, i po aktualizaci ze starší verze, se Caruspex jednou z
 
 Aktualizace hledají jen verze zveřejněné na GitHubu; kopie, kterou si sestavíte sami, to nedělá nikdy. Když Caruspex hledá aktualizaci nebo ji stahuje, vidí GitHub jako u každého stahování IP adresu počítače a verzi Caruspexu; Caruspex sám neodesílá ani neukládá nic dalšího a nikdo jiný, ani projekt, to nevidí. Platí pro to prohlášení o ochraně soukromí GitHubu. Aktualizace se stahují jen z vydání repozitáře Caruspex. Tlačítka jako **Nahlásit na GitHubu** jen otevřou prohlížeč; co tam odešlete, je na vás.
 
+## iPhone a iPad
+
+Caruspex žádá o Bluetooth, aby dosáhl na adaptér Bluetooth LE, a o místní síť, aby dosáhl na adaptér Wi-Fi. O polohu nikdy nežádá. Aplikace nehledá aktualizace a nepřipojuje se k internetu; nové verze přicházejí přes Apple. Pokud si nainstalujete testovací verzi přes TestFlight, Apple předává projektu hlášení o pádech, údaje o používání a zpětnou vazbu, kterou pošlete. Platí pro to zásady ochrany soukromí společnosti Apple.
+
 ## Android
 
 Do Androidu 11 systém dovolí aplikaci najít adaptéry Bluetooth LE jen s oprávněním k poloze. Caruspex o něj žádá jen z tohoto důvodu a vaši polohu nikdy nečte. Od Androidu 12 žádá místo toho o oprávnění Bluetooth, označené jako nikdy nepoužívané pro polohu.

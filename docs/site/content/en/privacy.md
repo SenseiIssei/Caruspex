@@ -23,6 +23,10 @@ On every installation, also after updating from an older version, Caruspex asks 
 
 Only the release builds published on GitHub look for updates; a copy you build yourself never does. When Caruspex looks for an update or downloads one, GitHub sees, like with any download, your computer's IP address and the version of Caruspex; Caruspex itself sends and stores nothing else, and nobody else, the project included, sees it. GitHub's privacy statement applies to that. Updates are downloaded only from the releases of the Caruspex repository. Buttons such as **Report on GitHub** only open your browser; what you post there is up to you.
 
+## iPhone and iPad
+
+Caruspex asks for Bluetooth to reach a Bluetooth LE adapter, and for the local network to reach a Wi-Fi adapter. It never asks for your location. The app does not look for updates and does not connect to the internet; new versions come through Apple. If you install a test version through TestFlight, Apple passes crash reports, usage figures and the feedback you send on to the project. Apple's privacy policy applies to that.
+
 ## Android
 
 Up to Android 11 the system lets an app find Bluetooth LE adapters only with the location permission. Caruspex asks for it for that reason alone and never reads your location. From Android 12 on it asks for the Bluetooth permission instead, marked as never used for location.

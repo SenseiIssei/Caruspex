@@ -23,6 +23,10 @@ Bij elke installatie, ook na een update vanaf een oudere versie, vraagt Caruspex
 
 Alleen de op GitHub gepubliceerde releases zoeken naar updates; een kopie die je zelf bouwt doet dat nooit. Zoekt Caruspex naar een update of downloadt het er een, dan ziet GitHub, zoals bij elke download, het IP-adres van de computer en de versie van Caruspex; Caruspex zelf verstuurt en bewaart verder niets, en niemand anders, het project inbegrepen, ziet het. Daarvoor geldt de privacyverklaring van GitHub. Updates komen alleen uit de releases van de Caruspex-repository. Knoppen als **Melden op GitHub** openen alleen je browser; wat je daar plaatst, bepaal je zelf.
 
+## iPhone en iPad
+
+Caruspex vraagt om Bluetooth om een Bluetooth LE-adapter te bereiken en om het lokale netwerk om een wifi-adapter te bereiken. Het vraagt nooit om je locatie. De app zoekt niet naar updates en maakt geen verbinding met internet; nieuwe versies komen via Apple. Installeer je een testversie via TestFlight, dan geeft Apple crashrapporten, gebruikscijfers en de feedback die je stuurt door aan het project. Daarvoor geldt het privacybeleid van Apple.
+
 ## Android
 
 Tot en met Android 11 laat het systeem een app Bluetooth LE-adapters alleen vinden met de locatietoestemming. Caruspex vraagt daar alleen om die reden om en leest je locatie nooit. Vanaf Android 12 vraagt het in plaats daarvan de Bluetooth-toestemming, gemarkeerd als nooit gebruikt voor locatie.

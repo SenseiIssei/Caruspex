@@ -30,6 +30,14 @@ Om seriële adapters zonder `sudo` te gebruiken, voeg je jezelf één keer toe a
 sudo usermod -aG dialout $USER
 ```
 
+## Android 7 en nieuwer
+
+`Caruspex-<version>-android-arm64.apk`: Voor telefoons en tablets met een 64-bits ARM-processor, en dat zijn ze bijna allemaal. Open het bestand en sta de browser één keer toe onbekende apps te installeren. Android vraagt dat omdat de app niet uit de Play Store komt.
+
+## iPhone en iPad
+
+De iPhone-app wordt getest via TestFlight en staat nog niet in de App Store.
+
 ## Alleen het opdrachtregelprogramma
 
 Voor scripts en servers is er `caruspex_cli` zonder interface, voor Windows, Linux en macOS. `caruspex_cli help` toont de opdrachten.

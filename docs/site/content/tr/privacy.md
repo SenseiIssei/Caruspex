@@ -23,6 +23,10 @@ Caruspex her kurulumda, daha eski bir sürümden güncelleme yapıldığında da
 
 Yalnızca GitHub'da yayımlanan sürümler güncelleme arar; kendi derlediğiniz bir kopya bunu asla yapmaz. Caruspex bir güncelleme aradığında veya indirdiğinde, GitHub her indirmede olduğu gibi bilgisayarın IP adresini ve Caruspex sürümünü görür; Caruspex bunun dışında hiçbir şey göndermez veya saklamaz, proje dahil kimse de bunu görmez. Bunun için GitHub'ın gizlilik bildirimi geçerlidir. Güncellemeler yalnızca Caruspex deposunun sürümlerinden indirilir. **GitHub'da bildir** gibi düğmeler yalnızca tarayıcınızı açar; orada ne paylaşacağınıza siz karar verirsiniz.
 
+## iPhone ve iPad
+
+Caruspex, bir Bluetooth LE adaptörüne ulaşmak için Bluetooth iznini, bir Wi-Fi adaptörüne ulaşmak için yerel ağ iznini ister. Konumunuzu asla istemez. Uygulama güncelleme aramaz ve internete bağlanmaz; yeni sürümler Apple üzerinden gelir. TestFlight ile bir test sürümü kurarsanız Apple, çökme raporlarını, kullanım verilerini ve gönderdiğiniz geri bildirimi projeye iletir. Bunun için Apple'ın gizlilik politikası geçerlidir.
+
 ## Android
 
 Android 11'e kadar sistem, bir uygulamanın Bluetooth LE adaptörlerini yalnızca konum izniyle bulmasına izin verir. Caruspex bu izni yalnızca bu nedenle ister ve konumunuzu asla okumaz. Android 12'den itibaren bunun yerine, konum için asla kullanılmadığı belirtilen Bluetooth iznini ister.

@@ -30,6 +30,14 @@ Untuk memakai adaptor serial tanpa `sudo`, tambahkan dirimu ke grup `dialout` se
 sudo usermod -aG dialout $USER
 ```
 
+## Android 7 dan yang lebih baru
+
+`Caruspex-<version>-android-arm64.apk`: Untuk ponsel dan tablet dengan prosesor ARM 64-bit, yaitu hampir semuanya. Buka berkas dan izinkan peramban sekali untuk memasang aplikasi tidak dikenal. Android bertanya karena aplikasi ini tidak berasal dari Play Store.
+
+## iPhone dan iPad
+
+Aplikasi iPhone sedang diuji lewat TestFlight dan belum ada di App Store.
+
 ## Hanya alat baris perintah
 
 Untuk skrip dan server ada `caruspex_cli` tanpa antarmuka, untuk Windows, Linux, dan macOS. `caruspex_cli help` menampilkan daftar perintahnya.

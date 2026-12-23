@@ -405,17 +405,6 @@ impl HsfzSession {
         self.closed
     }
 
-    /// Looks whether the car closed the connection between two requests;
-    /// what came in with the look waits in the parser.
-    fn look(&mut self) -> bool {
-        let mut buffer = [0u8; 4096];
-        match self.stream.receive(&mut buffer, 0) {
-            None => self.closed = true,
-            Some(got) => self.parser.feed(&buffer[..got]),
-        }
-        self.closed
-    }
-
     fn read_frame(&mut self, deadline: u64) -> Option<hsfz::Frame> {
         let mut buffer = [0u8; 4096];
         loop {
@@ -448,7 +437,8 @@ impl HsfzSession {
 
     /// Throws away what came in since the last request (a late answer, one
     /// more 7F xx 78) before the next one, so it cannot pass for the new
-    /// answer; alive checks among it still get their reply.
+    /// answer; alive checks among it still get their reply. Also run by the
+    /// look at an idle connection ([`DiagLink::lost`]).
     fn drain(&mut self) {
         let mut buffer = [0u8; 4096];
         for _ in 0..DRAIN_READS {
@@ -474,7 +464,11 @@ impl HsfzSession {
 
 impl DiagLink for HsfzSession {
     fn lost(&mut self) -> bool {
-        self.closed || self.look()
+        // Between two requests: whoever waits for an answer reads the
+        // connection itself. The car may ask at any time whether we are
+        // still there, and closes the connection when nobody answers.
+        self.drain();
+        self.closed
     }
 
     fn lost_reason(&self) -> Option<String> {
@@ -632,17 +626,6 @@ impl DoipSession {
         }
     }
 
-    /// Looks whether the car closed the connection between two requests;
-    /// what came in with the look waits in the parser.
-    fn look(&mut self) -> bool {
-        let mut buffer = [0u8; 4096];
-        match self.stream.receive(&mut buffer, 0) {
-            None => self.closed = true,
-            Some(got) => self.parser.feed(&buffer[..got]),
-        }
-        self.closed
-    }
-
     fn read_message(&mut self, deadline: u64) -> Option<doip::Message> {
         let mut buffer = [0u8; 4096];
         let message = loop {
@@ -742,7 +725,11 @@ impl DoipSession {
 
 impl DiagLink for DoipSession {
     fn lost(&mut self) -> bool {
-        self.closed || self.look()
+        // Between two requests: whoever waits for an answer reads the
+        // connection itself. The car may ask at any time whether we are
+        // still there, and closes the connection when nobody answers.
+        self.drain();
+        self.closed
     }
 
     fn request(

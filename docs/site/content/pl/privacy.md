@@ -23,6 +23,10 @@ Przy każdej instalacji, także po aktualizacji ze starszej wersji, Caruspex pyt
 
 Aktualizacji szukają tylko wydania opublikowane na GitHubie; kopia zbudowana samodzielnie nigdy tego nie robi. Gdy Caruspex szuka aktualizacji lub ją pobiera, GitHub widzi, jak przy każdym pobieraniu, adres IP komputera i wersję Caruspex; sam Caruspex nie wysyła ani nie zapisuje nic więcej, a nikt inny, także projekt, tego nie widzi. Obowiązuje przy tym oświadczenie o prywatności GitHuba. Aktualizacje są pobierane tylko z wydań repozytorium Caruspex. Przyciski takie jak **Zgłoś na GitHubie** tylko otwierają przeglądarkę; to, co tam opublikujesz, zależy od ciebie.
 
+## iPhone i iPad
+
+Caruspex prosi o Bluetooth, aby połączyć się z adapterem Bluetooth LE, i o sieć lokalną, aby połączyć się z adapterem Wi-Fi. Nigdy nie prosi o lokalizację. Aplikacja nie szuka aktualizacji i nie łączy się z internetem; nowe wersje przychodzą przez Apple. Jeśli zainstalujesz wersję testową przez TestFlight, Apple przekazuje projektowi raporty o awariach, dane o użyciu i wysłane przez ciebie opinie. Obowiązuje wtedy polityka prywatności Apple.
+
 ## Android
 
 Do Androida 11 system pozwala aplikacji znaleźć adaptery Bluetooth LE tylko z uprawnieniem do lokalizacji. Caruspex prosi o nie wyłącznie z tego powodu i nigdy nie odczytuje twojej lokalizacji. Od Androida 12 prosi zamiast tego o uprawnienie Bluetooth, oznaczone jako nigdy nieużywane do lokalizacji.

@@ -7,4 +7,4 @@
 .tools-raw-line .input { min-height: 38px; }
 .tools-replies { min-height: 150px; height: 180px; width: 100%; line-height: 1.5; }
 .tools-guides { margin: 8px 0; padding-inline-start: 22px; display: grid; gap: 10px; line-height: 1.5; }
-.tools-cold { margin-inline-start: 8px; padding: 1px 8px; border-radius: 999px; font-size: 12px; border: 1px solid var(--warn); color: var(--warn); }
+.tools-cold { margin-inline-start: 8px; padding: 1px 8px; border-radius: var(--radius-round); font-size: var(--text-small); border: 1px solid var(--warn); color: var(--warn); }

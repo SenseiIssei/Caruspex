@@ -173,14 +173,17 @@ export function EmptyState({
   title,
   text,
   children,
+  card,
 }: {
   icon?: IconName;
   title?: ReactNode;
   text?: ReactNode;
   children?: ReactNode;
+  // On its own on the page, in place of a list or table.
+  card?: boolean;
 }) {
   return (
-    <div className="empty fade-in">
+    <div className={cx("empty fade-in", card && "empty-card")}>
       <div className="empty-icon">
         <Icon name={icon} size={26} />
       </div>
@@ -189,6 +192,11 @@ export function EmptyState({
       {children}
     </div>
   );
+}
+
+// A number, or a short quiet line while there is none ("--" from the pages).
+export function Value({ text }: { text?: string }) {
+  return text === undefined || text === "" || text === "--" ? <span className="no-value" role="img" aria-label="--" /> : <>{text}</>;
 }
 
 // --- Progress and spinner ------------------------------------------------------------------
