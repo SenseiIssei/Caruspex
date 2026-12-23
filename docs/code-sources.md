@@ -255,7 +255,9 @@ Material of the second round of the checks per make, each point read again again
 - Ford P1401 stays "DPFE sensor signal too high". Bulletin 51409 (1997) names it in its headline next to the old code 332 for too little EGR flow, but the later bulletins 10001855 and 10002472 list it together with P1400 and with both flow codes P0401 (too little) and P0402 (too much), so it cannot mean too little flow itself. No free source spells out "too high" either.
 - About 90 confirmed codes rest on bulletins with their own number and month but nearly the same wording, for example one per model. They count as two by the rule above; the two bulletins still come from the same maker.
 
-Generic codes: 31 that only OBDex gave before are now also named by a bulletin and count as confirmed (2,058 confirmed, 5,978 from one source). The list is in [uncertain.md](../data/dtc/uncertain.md).
+Generic codes: 31 that only OBDex gave before are now also named by a bulletin and count as confirmed (2,058 confirmed, 5,927 from one source). The list is in [uncertain.md](../data/dtc/uncertain.md).
+
+B0100 to B0134 on 2026-12-23: 51 texts about cameras and sensor cleaning came from OBDex alone, while Toyota, Lexus, GM and Maserati use the first of these numbers for airbags. They are out; the codes now say that the meaning depends on the maker and may concern the airbag system. Toyota and Lexus B0111 and B0116 (side airbag) are in the Toyota table.
 
 Control units: 496 addresses in 25 families, see [Control unit addresses](#control-unit-addresses). Value packs from `data/pids`: 22 (demo car, Hyundai Ioniq 28, Kona and Kia e-Niro, Nissan Leaf, Renault Zoe, Tesla Model 3 and Y; since 2026-12-11 also Jaguar I-PACE, MG4, MG5, two for the Maxus eDeliver 3, Mitsubishi i-MiEV with its twins, Subaru Solterra; since 2026-12-22 the Mazda 6e, Honda e:Ny1, Kia Soul EV, Fiat e-Doblò, Renault Kangoo Z.E., two for the Alfa Romeo Giulia and Stelvio, the e-CMP cars of Opel, Peugeot, Citroën and DS, the Audi e-tron GT), see [Live values](#live-values).
 

@@ -1347,3 +1347,50 @@ fn mitsubishi_codes_name_their_car() {
     // Two bulletins about different cars.
     assert!(!lookup_dtc("U2140", "Mitsubishi").single_source);
 }
+
+/// Toyota, Lexus, GM and Maserati use the first numbers from B0100 on for
+/// airbags. The generic table called them camera washers, so a fault of the
+/// airbag looked harmless.
+#[test]
+fn airbag_codes_never_sound_harmless() {
+    let _lang = english();
+    for brand in ["", "Maserati", "Chevrolet", "BMW"] {
+        for number in (0x0100..=0x014F).filter(|n| !matches!(n, 0x0125 | 0x0126)) {
+            let code = format!("B{number:04X}");
+            let info = lookup_dtc(&code, brand);
+            let what = format!("{brand} {code}: {}", info.text);
+            assert_eq!(info.system, DtcSystem::Airbag, "{what}");
+            assert_eq!(info.severity, Severity::High, "{what}");
+            assert!(info.advice.contains("airbag"), "{what}");
+            assert!(!info.text.contains("washer"), "{what}");
+            if number != 0x0140 {
+                assert!(!info.known, "{what}");
+                assert!(
+                    info.text.contains("may concern the airbag system"),
+                    "{what}"
+                );
+            }
+        }
+    }
+    for code in ["B0111", "B0116"] {
+        for brand in ["Toyota", "Lexus"] {
+            let info = lookup_dtc(code, brand);
+            assert_eq!(info.text, "Side airbag deployment loop - open");
+            assert_eq!(info.system, DtcSystem::Airbag);
+        }
+    }
+    // Belts and airbags outside that block.
+    for code in ["B0140", "B0152", "B0154", "B0164", "B0200"] {
+        let info = lookup_dtc(code, "");
+        assert!(info.known, "{code}");
+        assert_eq!(info.severity, Severity::High, "{code}");
+        assert_eq!(info.system, DtcSystem::Airbag, "{code}");
+    }
+    // Cameras in bulletins of Jeep and GM.
+    for code in ["B0125", "B0126"] {
+        let info = lookup_dtc(code, "");
+        assert!(info.known, "{code}");
+        assert_eq!(info.system, DtcSystem::Body, "{code}");
+        assert!(!info.has_details, "{code}");
+    }
+}
