@@ -404,14 +404,16 @@ fn common_cars_are_found_under_their_usual_names() {
     set_language(Language::German);
 }
 
-// The CLC kept the series 203 of the first C-Class coupé, and the VIN has no
-// year: the C-Class stays the first match, the CLC is offered next to it.
+// The CLC carries the series 203 in its VIN like the C-Class it is built on.
+// No free source says how to tell them apart, so the common car keeps the code.
 #[test]
-fn a_clc_is_offered_next_to_the_c_class() {
+fn a_clc_is_found_by_name_and_does_not_blur_the_c_class() {
     let _g = lock();
+    let clc = catalog::find_generation("Mercedes-Benz", "CLC", 2009).unwrap();
+    assert_eq!(clc.generation, "CL203");
     let m = catalog::match_vin(&decode_vin("WDB2037411A123456", 2026));
     assert_eq!(m.generation.unwrap().generation, "W203");
-    assert!(m.alternatives.iter().any(|g| g.model == "CLC"));
+    assert!(m.alternatives.is_empty());
 }
 
 #[test]
