@@ -1,0 +1,144 @@
+/* The owner's boards. Six columns on a wide window, two on a phone; a tile
+   takes one cell, two, or two by two. */
+
+.board-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+/* Stays in sight while one scrolls to the next tile. */
+.board-page .board-edit {
+  position: sticky;
+  top: 8px;
+  z-index: 2;
+  display: flex;
+  flex-flow: row wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
+}
+:root[dir="rtl"] .board-move .icon { transform: scaleX(-1); }
+.board-edit-name { flex: 1 1 160px; min-width: 0; overflow-wrap: anywhere; }
+.board-edit .input { width: 220px; }
+.board-ended { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; color: var(--text-muted); }
+
+.board-page { container-type: inline-size; }
+.board-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-auto-rows: 148px;
+  grid-auto-flow: dense;
+  gap: 14px;
+}
+.board-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 14px 16px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  container-type: size;
+}
+.board-tile.wide { grid-column: span 2; }
+.board-tile.large { grid-column: span 2; grid-row: span 2; }
+.board-tile:has(.warn) { border-color: var(--warn); }
+button.board-tile { cursor: pointer; }
+button.board-tile:hover { border-color: var(--hover-line); }
+button.board-tile.chosen { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+
+.board-name {
+  flex: none;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: clamp(12px, min(7cqh, 7.4cqw), 20px);
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: break-word;
+}
+.board-missing { margin-block: auto; color: var(--text-faint); font-size: var(--text-small); }
+.board-number {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.18em;
+  margin-block: auto;
+  font-family: var(--font-display);
+  font-size: min(34cqh, 24cqw);
+  font-weight: 800;
+  line-height: 1.05;
+}
+.board-number small { color: var(--text-muted); font-family: var(--font-sans); font-size: max(12px, 0.38em); font-weight: 600; }
+.board-number.warn { color: var(--warn); }
+.board-number.text { font-size: min(18cqh, 10cqw); font-weight: 700; overflow-wrap: anywhere; }
+/* Above a bar or a line the number makes room. */
+.board-number:not(:last-child) { flex: 1 1 0; align-items: center; min-height: 0; margin: 0; font-size: min(26cqh, 18cqw); }
+
+.board-bar { height: clamp(8px, 7cqh, 18px); overflow: hidden; border-radius: var(--radius-round); background: var(--track); }
+.board-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent), var(--sky)); }
+.board-bar.warn i { background: linear-gradient(90deg, var(--warn), var(--bad)); }
+.board-ends { display: flex; justify-content: space-between; margin-top: 4px; color: var(--text-faint); font-size: var(--text-tiny); }
+
+.board-line { display: flex; flex: 1.2 1 0; flex-direction: column; min-height: 0; direction: ltr; }
+.board-line svg { flex: 1 1 0; width: 100%; min-height: 0; }
+.board-line .line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.board-line .area { fill: var(--accent); opacity: 0.14; }
+
+/* The gauge fills its tile; its name already stands on top. */
+.board-tile .gauge { flex: 1 1 0; width: 100% !important; min-height: 0; }
+.board-tile .gauge svg { width: 100%; height: 100%; direction: ltr; }
+.board-tile .gauge-title { display: none; }
+
+.board-add {
+  border: 1.5px dashed var(--border-bright);
+  border-radius: var(--radius-card);
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.board-add:hover { border-color: var(--accent); color: var(--text); }
+
+.board-search { width: 100%; }
+.board-pick { display: flex; flex-direction: column; gap: 16px; margin-top: 16px; }
+.board-pick h3 { margin: 0 0 4px; color: var(--text-faint); font-size: var(--text-small); font-weight: 600; }
+.board-pick button {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.board-pick button:hover { background: var(--surface-high); }
+
+@container (max-width: 1000px) {
+  .board-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@container (max-width: 620px) {
+  .board-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 124px; gap: 10px; }
+  .board-tile { padding: 11px 13px; }
+  .board-page .board-edit { gap: 8px; padding: 10px; }
+  .board-edit .segment { padding: 6px 10px; }
+}
+
+/* Alone on the screen: the rows share its height, as long as they stay
+   readable. */
+.board-full .page-inner { min-height: 100%; padding: 12px; }
+.board-full .board-grid { flex: 1 1 0; grid-auto-rows: minmax(112px, 1fr); gap: 12px; }
+.board-leave { position: fixed; top: calc(10px + var(--safe-top)); inset-inline-end: calc(10px + var(--safe-right)); z-index: 2; opacity: 0.55; }
+.board-leave:is(:hover, :focus-visible) { opacity: 1; }

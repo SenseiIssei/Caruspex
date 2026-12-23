@@ -1,0 +1,138 @@
+// One value on a board: a number, a round gauge, a bar or the last minute as
+// a line. It draws only when what it shows changes.
+import { memo, useEffect, useState } from "react";
+import type { LiveRow } from "../../api";
+import { Gauge } from "../../components/Gauge";
+import { localeNumber, translator } from "../../i18n";
+import { usePageActive } from "../../lib/hooks";
+import { outside, type Limit } from "../../lib/limits";
+import { HISTORY_SECONDS, History, refName, type BoardTile } from "../../state/boards";
+import { useLimits } from "../../state/liveLimits";
+import { useLive } from "../../state/liveView";
+import { live, liveFrames } from "../../state/session";
+import type { BoardValue } from "./values";
+
+const tr = translator("caruspex::BoardPage");
+
+// As many places as the value needs to be told apart, and no more: a last
+// digit that never stands still helps nobody.
+export function placesOf(value: number, range?: readonly [number, number]): number {
+  const span = range ? range[1] - range[0] : Math.abs(value) * 4;
+  return span <= 5 ? 2 : span <= 30 ? 1 : 0;
+}
+
+// What is on the tile, as one string: the same picture is not drawn again.
+function pictureOf(row: LiveRow | undefined, range: BoardValue["range"], limit: Limit | undefined): string {
+  if (!row) return "";
+  if (row.text) return `t${row.text}`;
+  const places = placesOf(row.value, range);
+  const warn = row.warn || (limit !== undefined && outside(row.value, limit) !== null);
+  return `${warn ? "w" : "n"}${places}${row.value.toFixed(places)}`;
+}
+
+const W = 300;
+const H = 60;
+
+// The lines of a page by live key. They outlive the tiles, which are built
+// anew for editing and for another board.
+export type Histories = Map<number, History>;
+
+function Line({ liveKey, range, histories }: { liveKey: number; range?: readonly [number, number]; histories: Histories }) {
+  const active = usePageActive();
+  let history = histories.get(liveKey);
+  if (!history) histories.set(liveKey, (history = new History()));
+  const [, draw] = useState(0);
+  useEffect(() => {
+    if (!active) return;
+    const take = () => {
+      const row = live.get(liveKey);
+      if (row && !row.text && history.add(row.time, row.value)) draw((n) => n + 1);
+    };
+    take();
+    return liveFrames.subscribe([liveKey], take);
+  }, [active, liveKey, history]);
+
+  const { times, values } = history;
+  let d = "";
+  if (times.length > 1) {
+    const now = times[times.length - 1]!;
+    let lo = Math.min(...values);
+    let hi = Math.max(...values);
+    // A quiet value is a quiet line: at least a twentieth of its scale.
+    const least = range ? (range[1] - range[0]) / 20 : Math.max(Math.abs(hi) / 20, 0.01);
+    if (hi - lo < least) {
+      const mid = (lo + hi) / 2;
+      lo = mid - least / 2;
+      hi = mid + least / 2;
+    }
+    times.forEach((t, i) => {
+      const x = W - ((now - t) / HISTORY_SECONDS) * W;
+      const y = H - 3 - ((values[i]! - lo) / (hi - lo)) * (H - 6);
+      d += `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`;
+    });
+  }
+  return (
+    <div className="board-line" aria-hidden>
+      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none">
+        {d ? <path className="area" d={`${d}L${W} ${H}L${(W - ((times[times.length - 1]! - times[0]!) / HISTORY_SECONDS) * W).toFixed(1)} ${H}Z`} /> : null}
+        <path className="line" d={d} />
+      </svg>
+      <div className="board-ends">
+        <span>{tr("vor %1 s", HISTORY_SECONDS)}</span>
+        <span>{tr("jetzt")}</span>
+      </div>
+    </div>
+  );
+}
+
+export const Tile = memo(function Tile({ tile, value, missing, histories }: { tile: BoardTile; value?: BoardValue; missing?: string; histories: Histories }) {
+  const limit = useLimits()[value?.key ?? -1];
+  const picture = useLive([value?.key ?? -1], (row) => pictureOf(row, value?.range, limit))[0]!;
+  const name = value?.name ?? refName(tile.value);
+  if (!value || missing) {
+    return (
+      <>
+        <div className="board-name">{name}</div>
+        <div className="board-missing">{missing ?? tr("Nicht verfügbar")}</div>
+      </>
+    );
+  }
+  const text = picture.startsWith("t") ? picture.slice(1) : null;
+  const read = picture !== "" && text === null;
+  const places = read ? Number(picture[1]) : 0;
+  const number = read ? Number(picture.slice(2)) : null;
+  const { range } = value;
+  const form = tile.form === "round" || tile.form === "bar" ? (range ? tile.form : "number") : tile.form;
+
+  if (form === "round" && text === null) {
+    return (
+      <>
+        <div className={read && picture[0] === "w" ? "board-name warn" : "board-name"} aria-hidden>
+          {name}
+        </div>
+        <Gauge title={name} unit={value.unit} min={range![0]} max={range![1]} value={number} decimals={places} warnFrom={value.warn?.[0]} warnTo={value.warn?.[1]} size={200} />
+      </>
+    );
+  }
+  return (
+    <>
+      <div className="board-name">{name}</div>
+      <div className={`board-number num${text !== null ? " text" : ""}${read && picture[0] === "w" ? " warn" : ""}`}>
+        <span>{text ?? (number === null ? "--" : localeNumber(number, places))}</span>
+        {text === null ? <small className="ltr">{value.unit}</small> : null}
+      </div>
+      {form === "bar" && range ? (
+        <div aria-hidden>
+          <div className={`board-bar${read && picture[0] === "w" ? " warn" : ""}`}>
+            <i style={{ width: `${number === null ? 0 : Math.max(0, Math.min(100, ((number - range[0]) / (range[1] - range[0])) * 100))}%` }} />
+          </div>
+          <div className="board-ends num">
+            <span>{localeNumber(range[0], placesOf(0, range))}</span>
+            <span>{localeNumber(range[1], placesOf(0, range))}</span>
+          </div>
+        </div>
+      ) : null}
+      {form === "history" && text === null ? <Line liveKey={value.key} range={range} histories={histories} /> : null}
+    </>
+  );
+});
