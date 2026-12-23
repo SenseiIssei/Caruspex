@@ -11,8 +11,11 @@
 # Counted in the Motor Vehicle Register of New Zealand by NZTA Waka Kotahi
 # (MVR_Mar26, CC BY 4.0, https://opendata-nzta.opendata.arcgis.com), at least
 # two cars per code; a few codes of Nissan with fewer cars stand in recall
-# notices of the maker (facts). Which generation a code belongs to is
-# Caruspex's own work.
+# notices of the maker (facts). 70 codes of Honda, small cars and new models,
+# come from the fuel economy lists of the Japanese Ministry of Land,
+# Infrastructure, Transport and Tourism (https://www.mlit.go.jp/jidosha/,
+# Public Data License 1.0), edited: only code and model name were taken. Which
+# generation a code belongs to is Caruspex's own work. Honda stands at the end.
 brand;model;generation;from;to;codes
 Toyota;Aqua;NHP10;;;NHP10
 Toyota;Hiace;H200;;;TRH200 KDH201 TRH214 GDH201 KDH206 GDH206 TRH219 KDH200 TRH221 TRH224 TRH223 GDH223 TRH229 KDH223 TRH228 KDH205 KDH221 TRH211 TRH226 GDH221 GDH226 KDH222 KDH220 KDH211 TRH216 KDH225 GDH211 KDH227
@@ -478,3 +481,132 @@ Nissan;Pino;HC24S;;;HC24S
 Nissan;Roox;BA1;;;B44A B45A B47A B48A
 Nissan;Roox;ML21S;;;ML21S
 Nissan;Z;RZ34;;;RZ34
+Honda;Jazz;GE;;;GE6 GP1 GE8 GP4 GE7 GE9
+Honda;Jazz;GD;;;GD1 GD3 GD2 GD4
+Honda;Jazz;GK;;;GP5 GK3 GK5 GP6 GK4 GK6
+Honda;Odyssey;RB1 International;;;RB1 RB2
+Honda;Accord;VII;;;CL7 CL9 CM2 CM1 CM3 CL8
+Honda;CR-V;III;;;RE3 RE4
+Honda;HR-V;II;;;RU3 RU4 RU1 RU2
+Honda;Stream;RN6;;;RN6 RN8 RN9 RN7
+Honda;Civic;VIII;;;FD1 FD3 FD2 FN2
+Honda;Fit Shuttle;GG7;;;GP2 GG7 GG8
+Honda;CR-V;II;;;RD7 RD6 RD5 RD4
+Honda;Insight;ZE2;;;ZE2 ZE3
+Honda;Odyssey;RB3 International;;;RB3 RB4
+Honda;Stream;RN;;;RN1 RN3 RN5 RN4 RN2
+Honda;Civic;VII;;;EU3 EU1 ES1 ES3 EP3 EU4 ES2 ES9 ET2 EU2
+Honda;Airwave;GJ1;;;GJ1 GJ2
+Honda;Shuttle;GK8;;;GP7 GP8 GK8 GK9
+Honda;City;GM6;;;GM4 GM6 GM5 GM9
+Honda;Odyssey;RC1 International;;;RC1 RC4 RC2 RC5
+Honda;CR-Z;I;;;ZF1 ZF2
+Honda;FR-V;BE;;;BE3 BE1 BE8 BE4 BE2
+Honda;CR-V;I;;;RD1 RD2
+Honda;Crossroad;RT1;;;RT1 RT3 RT4 RT2
+Honda;CR-V;IV;;;RM1 RM4
+Honda;Accord;IX;;;CR6 CR7
+Honda;Accord;VIII;;;CW2 CU2 CU1 CW1
+Honda;Accord|Torneo;;1997;2002;CF4 CF3 CL1 CL3 CF5
+Honda;Elysion;RR;;;RR1 RR3 RR5 RR4 RR2 RR6
+Honda;Freed;I;;;GP3 GB3 GB4
+Honda;Odyssey;RA1 International;;;RA1 RA3 RA5 RA2 RA4
+Honda;Civic;VI;;;EK3 EK2 EK4 EK9 EK8 EJ7 EK5
+Honda;Logo;GA3;;;GA3 GA5
+Honda;Odyssey;RA6 International;;;RA6 RA8 RA7 RA9
+Honda;Stepwgn;RK;;;RK5 RK1 RK2 RK6
+Honda;Inspire;UC1;;;UC1
+Honda;Integra;DC5;;;DC5
+Honda;Integra;DC2;;;DC2 DC1 DB6 DB8 DB9 DB7
+Honda;Stepwgn;RG;;;RG1 RG3 RG2 RG4
+Honda;Inspire;CP3;;;CP3
+Honda;Civic;V;;;EG4 EG8 EJ1 EG6 EG9 EG3 EG5 EY4 EJ3
+Honda;Jazz;GR;;;GR3 GR6 GR1 GR4 GR8 GS4 GS5 GS6 GS7
+Honda;City;GD;;;GD8 GD6 GD9 GD7
+Honda;Jade;FR4;;;FR4 FR5
+Honda;Accord;VI;;;CF6 CH9 CF7 CL2
+Honda;Civic;IV;;;EF2 EF3 EF9 EF1
+Honda;Integra;DA5;;;DA6 DA5 DA8 DA7 DB1
+Honda;Orthia;EL;;;EL2 EL1 EL3
+Honda;Mobilio;GB1;;;GK1 GB1 GK2 GB2
+Honda;Civic;X;;;FK7 FC1
+Honda;CR-V;V;;;RT5 RT6 RW1 RW2
+Honda;Accord;V;;;CE1 CD6 CD5 CD4 CD8 CD3 CF2 CD7
+Honda;Freed;II;;;GB7 GB5 GB8 GB6
+Honda;CRX;II;;;EF7 EF6 EF8
+Honda;S2000;AP1;;;AP1 AP2
+Honda;Legend;KB1;;;KB1 KB2
+Honda;Prelude;IV;;;BA8 BB4 BB1 BA9
+Honda;Prelude;V;;;BB6 BB5 BB8 BB7
+Honda;Avancier;TA;;;TA1 TA3 TA2 TA4
+Honda;CRX;III;;;EG2 EG1 EJ4
+Honda;Stepwgn;RF3;;;RF3 RF5 RF7 RF4 RF6 RF8
+Honda;HR-V;I;;;GH3 GH1 GH2 GH4
+Honda;Stepwgn;RP1;;;RP5 RP3 RP1 RP2 RP4
+Honda;City;AA;;;AA1 FA1 FA2
+Honda;HR-V;III;;;RV5 RV6 RV3 RV4
+Honda;Prelude;III;;;BA5 BA4 BA7
+Honda;Ascot|Rafaga;;1993;1997;CE4 CE5
+Honda;Horizon;I;;;UBS69GW UBS25GW UBS73GW
+Honda;Domani;MA;;;MA4 MA5 MA7
+Honda;Jazz (Japan);UCS69;;;UCS69DW
+Honda;Ascot;CB;;;CB3 CB1 CB4
+Honda;Capa;GA4;;;GA4
+Honda;Accord;III;;;CA1 CA3 CA5 CA2
+Honda;Stepwgn;RF1;;;RF1 RF2
+Honda;Civic Shuttle;IV;;;EF5 EY2
+Honda;Domani;MB;;;MB4 MB3
+Honda;NSX;NA1;;;NA1 NA2
+Honda;Civic;III;;;AT1 AH1 AK5 AK1
+Honda;Inspire;UA4;;;UA4 UA5
+Honda;Inspire;UA1;;;UA2 UA1 UA3
+Honda;S660;JW5;;;JW5
+Honda;City;GA;;;GA2 GA1
+Honda;S-MX;RH1;;;RH1
+Honda;Acty;II;;;HA4 HA3
+Honda;Legend;KA7;;;KA8 KA7
+Honda;Insight;ZE1;;;ZE1
+Honda;Prelude;II;;;AB1 BA1
+Honda;MDX;YD1;;;YD1
+Honda;CRX;I;;;AF1 AS1 AE1
+Honda;Concerto;I;;;MA2 MA1
+Honda;Beat;PP1;;;PP1
+Honda;Legend;KA9;;;KA9
+Honda;Partner;EY;;;EY7 EY8
+Honda;Insight;ZE4;;;ZE4
+Honda;Acty;III;;;HA7 HA6
+Honda;Inspire;CB5;;;CB5 CC2
+Honda;Integra;DA1;;;AV1 DA1
+Honda;Partner;GJ3;;;GJ3
+Honda;N-One;JG1;;;JG1 JG2
+Honda;N-WGN;JH1;;;JH1 JH2
+Honda;Legend;KA1;;;KA6 KA3 KA5
+Honda;N-Box|N-Box Slash;;2011;2020;JF1 JF2
+Honda;N-Box;JF3;;;JF3 JF4
+Honda;LaGreat;RL1;;;RL1
+Honda;Accord;IV;;;CB9
+Honda;Vamos;HM1;;;HM1 HJ1 HJ2 HM2 HM3 HM4
+Honda;Ascot Innova;CB3;;;CC4
+Honda;Civic;IX;;;FK2
+Honda;Civic;XI;;;FL4 FL1 FL5
+Honda;N-Van;JJ1;;;JJ1 JJ2
+Honda;Elevate;DG5;;;DG5
+Honda;Element;I;;;YH2
+Honda;Accord;X;;;CV3
+Honda;e;ZC7;;;ZC7
+Honda;Accord;II;;;BY3
+Honda;ZR-V;I;;;RZ4 RZ3 RZ5 RZ6
+Honda;Legend;KC2;;;KC2
+Honda;Prelude;I;;;SN3
+Honda;Prelude;VI;;;BF1
+Honda;Freed;GT;;;GT1 GT2 GT3 GT4 GT5 GT6 GT7 GT8
+Honda;Acty;HA8;;;HA8 HA9
+Honda;Acty Van;HH5;;;HH5 HH6
+Honda;Life;JB5;;;JB5 JB6 JB7 JB8
+Honda;Life;JC1;;;JC1 JC2
+Honda;That's;JD1;;;JD1 JD2
+Honda;Zest;JE1;;;JE1 JE2
+Honda;N-Box;JF5;;;JF5 JF6
+Honda;N-One;JG3;;;JG3 JG4
+Honda;N-WGN;JH3;;;JH3 JH4
+Honda;Stepwgn;RP6;;;RP6 RP7 RP8

@@ -159,6 +159,11 @@ fn a_frame_number_from_japan_names_the_model() {
     assert_eq!(v.serial, "1234567");
     assert_eq!(names, ["Toyota Corolla E120"]);
     assert_eq!(found("he12012345").1, ["Nissan Note E12"]);
+    assert_eq!(found("CL9-1234567").1, ["Honda Accord VII"]);
+    // Two makers used the same code for different cars.
+    let (v, names) = found("ZE1-012345");
+    assert_eq!(v.brand_candidates, ["Nissan", "Honda"]);
+    assert_eq!(names, ["Nissan Leaf ZE1", "Honda Insight ZE1"]);
     // Sister models of two makers.
     let (v, _) = found("VM20-012345");
     assert!(v.brand.is_empty());

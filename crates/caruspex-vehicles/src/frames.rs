@@ -124,7 +124,7 @@ mod tests {
                 assert!(seen.insert((s.brand, code)), "twice: {name} {code}");
             }
         }
-        assert!(seen.len() > 2400 && in_catalog >= 100, "{in_catalog}");
+        assert!(seen.len() > 2800 && in_catalog >= 150, "{in_catalog}");
     }
 
     #[test]

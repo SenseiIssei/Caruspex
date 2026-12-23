@@ -85,7 +85,7 @@ reading), `caruspex-cli/src/commands/` (one module per group of commands).
 | PID packs | `data/pids/*.csv`, `data/obdb/`, `data/opendbc/` | `tools/gen_pids.py` | `crates/caruspex-record/src/generated/` |
 | Engine codes (Wikipedia, CC BY-SA) | `data/engines/` | `tools/gen_engines.py` | `crates/caruspex-vehicles/src/generated/` |
 | VIN maker codes only Wikibooks has (CC BY-SA); the rest is in `vin.rs` (NHTSA vPIC, Wikidata) | `data/wmi/` | `tools/gen_wmi.py` | `crates/caruspex-vehicles/src/generated/` |
-| Frame numbers of cars built for Japan (register of New Zealand, CC BY 4.0) | `data/vin/frames.csv` | none, read as text | built into `crates/caruspex-vehicles/src/frames.rs` |
+| Frame numbers of cars built for Japan (register of New Zealand, CC BY 4.0; lists of the Japanese transport ministry, PDL 1.0) | `data/vin/frames.csv` | none, read as text | built into `crates/caruspex-vehicles/src/frames.rs` |
 | Dimensions (makers' data sheets, then Wikidata CC0, then the Dutch vehicle register RDW, CC0) | `data/dimensions_manual.csv`, `data/wikidata/`, `data/rdw/` (written by `tools/gen_rdw.py`) | `tools/gen_dimensions.py` | `crates/caruspex-vehicles/src/generated/` |
 | Catalog copy for the browser preview and UI tests | (from the Rust catalog) | `app/scripts/extract-catalog.py` | `app/src/api/mock/data/` |
 | Interface text catalogs | `translations/`, `app/src/i18n/new-texts*.json` | `app/scripts/gen-i18n.mjs` (on every UI build) | `app/src/i18n/generated/` (not in git) |
