@@ -25,9 +25,23 @@
   --tracking-eyebrow: 1.6px;
   --tracking-section: 1.4px;
 
+  /* The sizes of text, from a badge to the headline of a page. The few
+     numbers a page is about (speed, charge) are larger and set there. */
+  --text-tiny: 11px;
+  --text-small: 12px;
+  --text-note: 13px;
+  --text-body: 14px;
+  --text-lead: 16px;
+  --text-large: 20px;
+  --text-number: 24px;
+  --text-title: 26px;
+  --text-headline: 30px;
+
   --radius-card: 16px;
   --radius-flat: 12px;
   --radius-control: 10px;
+  --radius-small: 8px;
+  --radius-round: 999px;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* What the notch, the status bar and the home bar of a phone cover; 0
@@ -58,7 +72,7 @@
   --border-bright: #323949;
   --text: #eceef3;
   --text-muted: #a4abb9;
-  --text-faint: #727a8a;
+  --text-faint: #7f8798;
   --accent: #8f8cff;
   --accent-hover: #a5a2ff;
   --accent-dim: #5a54f0;
@@ -98,7 +112,7 @@
   --disabled: #f0f1f5;
   --text: #141821;
   --text-muted: #515b6b;
-  --text-faint: #788091;
+  --text-faint: #6a7283;
   --accent: #5a54f0;
   --accent-hover: #4842d8;
   --accent-dim: #4842d8;

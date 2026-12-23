@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { call, type LiveRow, type ReadinessDetail, type StatusRow } from "../api";
 import { Term } from "../components/Term";
 import { Button, Card, Page, PageHeader } from "../components/ui";
-import { fixed, translator } from "../i18n";
+import { fixed, t, translator } from "../i18n";
 import { useBackendEvent } from "../lib/hooks";
 import { useSession } from "../state/session";
 import "./ToolsPage.css";
@@ -132,7 +132,7 @@ export default function ToolsPage() {
   return (
     <Page className="tools-page">
       <PageHeader
-        eyebrow={tr("DIAGNOSE")}
+        eyebrow={t("caruspex::MainWindow", "Werkstatt")}
         title={tr("Prüfen und Werkzeuge")}
         actions={
           <Button variant="primary" icon="download" className="tools-load" disabled={!connected} onClick={() => void call("read_details")}>
