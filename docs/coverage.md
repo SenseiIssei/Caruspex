@@ -4,11 +4,11 @@ Geschrieben von `tools/coverage.py` aus den Dateien im Repo, nicht von Hand änd
 
 | Stand | Anzahl |
 |---|---:|
-| Marken im Katalog (Pkw und Transporter) | 113 |
-| Modelle | 1.425 |
-| Baureihen | 2.396 |
-| Baureihen, die 2024 oder später gebaut werden | 753 |
-| Modelljahre (Baureihe mal Baujahr, bis 2027) | 19.196 |
+| Marken im Katalog (Pkw und Transporter) | 114 |
+| Modelle | 1.561 |
+| Baureihen | 2.724 |
+| Baureihen, die 2024 oder später gebaut werden | 807 |
+| Modelljahre (Baureihe mal Baujahr, bis 2027) | 21.917 |
 | OBDb: Autos mit Werten | 643 |
 | OBDb: Werte | 185.736 |
 
@@ -19,12 +19,12 @@ Anteil der Baureihen, für die etwas da ist. "Gewichtet" zählt jede Baureihe so
 | Was | alle Baureihen | gebaut ab 2024 | gewichtet Europa | gewichtet USA | zählt für |
 |---|---:|---:|---:|---:|---:|
 | Baureihe aus der VIN | 92 % | 92 % | 100 % | 99 % | 342 |
-| Maße | 61 % | 73 % | 87 % | 43 % | 2396 |
-| Motorcodes | 2 % | 1 % | 17 % | 3 % | 2187 |
-| OBDb-Werte | 51 % | 53 % | 76 % | 94 % | 2121 |
-| Steuergeräte | 84 % | 75 % | 97 % | 100 % | 1637 |
-| Herstellercodes | 75 % | 66 % | 76 % | 100 % | 2121 |
-| OBD-Buchse | 36 % | 37 % | 66 % | 58 % | 2121 |
+| Maße | 54 % | 68 % | 87 % | 43 % | 2724 |
+| Motorcodes | 2 % | 0 % | 17 % | 3 % | 2510 |
+| OBDb-Werte | 48 % | 50 % | 76 % | 94 % | 2306 |
+| Steuergeräte | 82 % | 75 % | 97 % | 100 % | 1771 |
+| Herstellercodes | 74 % | 66 % | 76 % | 100 % | 2306 |
+| OBD-Buchse | 33 % | 34 % | 66 % | 58 % | 2306 |
 
 Der Katalog selbst kennt 97,8 % der gezählten Autos in Europa und 98,7 % in den USA (Baujahre ab 1990).
 
@@ -69,7 +69,7 @@ Neu zugelassen oder angeboten ab 2024 (30, die häufigsten 60):
 | Volkswagen | GLI | Name | 0,00 | 0,00 |  | 2027 |
 | Volkswagen | GOLF/GTI | Name | 0,00 | 0,00 |  | 2026 |
 
-Ältere (122, die häufigsten 25):
+Ältere (120, die häufigsten 25):
 
 | Marke | Name | Fehlt | Europa | USA | zuletzt NL | zuletzt EPA |
 |---|---|---|---:|---:|---:|---:|
@@ -91,13 +91,13 @@ Neu zugelassen oder angeboten ab 2024 (30, die häufigsten 60):
 | Ford | MODEL MISSING | Name | 0,17 | 0,00 |  |  |
 | Hyundai | Ioniq | Jahr | 0,14 | 0,02 |  |  |
 | Mazda | MODEL MISSING | Name | 0,16 | 0,00 |  |  |
-| Toyota | HIACE | Name | 0,15 | 0,00 |  |  |
 | Mitsubishi | Eclipse | Jahr | 0,15 | 0,00 |  |  |
 | Mercedes-Benz | MODEL MISSING | Name | 0,14 | 0,00 |  |  |
 | Volkswagen | URBAN | Name | 0,14 | 0,00 |  |  |
 | Isuzu | GRAFTER | Name | 0,13 | 0,00 |  |  |
 | Honda | MODEL MISSING | Name | 0,13 | 0,00 |  |  |
 | Mercedes-Benz | CLC CLASS | Name | 0,11 | 0,00 |  |  |
+| Renault | 5 | Jahr | 0,11 | 0,00 |  |  |
 
 Marken ohne Katalogeintrag (viele sind Wohnmobil-Ausbauten): Iveco, Man, Other British, Knaus, Adria, Weinsberg, Van Blitterswijk, Fuso, Poessl, Chausson, Westfalia, Capron, Goupil, Caterham, Kawasaki, Dethleffs, Hymer, Morgan, Toth Es Fiai, Automobili Lamborghini S..
 
@@ -203,8 +203,8 @@ Steuergeräte-Adressen und Herstellercodes gelten für eine ganze Familie. Marke
 | Dacia | RENAULT | 16 | fehlt | 7,9 |
 | MG | MG | 14 | fehlt | 5,8 |
 | DS | PSA | 15 | fehlt | 2,6 |
-| Saab | SAAB | fehlt | 101 | 1,8 |
 | Daihatsu | keine | fehlt | fehlt | 1,8 |
+| Saab | SAAB | fehlt | 101 | 1,8 |
 | Lynk & Co | keine | fehlt | fehlt | 1,7 |
 | BYD | BYD | fehlt | fehlt | 1,6 |
 | Polestar | keine | fehlt | fehlt | 1,4 |
@@ -304,7 +304,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | Cupra | 7 | 2018 bis heute | 100 % | 100 % | 0 % | 71 % | 100 % | 100 % | 43 % | 3,1 |
 | Dacia | 15 | 1969 bis heute |  | 97 % | 7 % | 57 % | 100 % | 0 % | 0 % | 7,9 |
 | Daewoo | 11 | 1990 bis 2008 |  | 98 % | 0 % | 0 % | 0 % | 0 % | 0 % | 0,2 |
-| Daihatsu | 19 | 1983 bis 2017 |  | 62 % | 0 % | 1 % | 0 % | 0 % | 19 % | 1,8 |
+| Daihatsu | 103 | 1957 bis heute |  | 11 % | 0 % | 1 % | 0 % | 0 % | 4 % | 1,8 |
 | Deepal | 2 | 2026 bis heute |  | 100 % | 0 % | 0 % | 0 % | 0 % | 0 % | 0,0 |
 | DeLorean | 1 | 1981 bis 1983 |  | 100 % | 0 % |  |  |  |  | 0,0 |
 | Dodge | 28 | 1992 bis heute |  | 25 % | 0 % | 49 % | 100 % | 100 % | 46 % | 36,5 |
@@ -318,6 +318,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | Genesis | 8 | 2016 bis heute |  | 47 % | 0 % | 61 % | 100 % | 100 % | 50 % | 1,1 |
 | GMC | 23 | 1988 bis heute |  | 7 % | 0 % | 83 % | 100 % | 100 % | 39 % | 30,7 |
 | Great Wall | 5 | 2019 bis heute |  | 5 % | 0 % | 35 % | 0 % | 0 % | 50 % | 0,0 |
+| Hino | 4 | 1961 bis 1969 |  | 0 % | 0 % |  |  |  |  | 0,0 |
 | Holden | 4 | 2006 bis 2020 |  | 25 % | 0 % | 100 % | 100 % | 100 % | 50 % | 0,0 |
 | Honda | 71 | 1981 bis heute |  | 58 % | 0 % | 80 % | 100 % | 100 % | 47 % | 114,4 |
 | Hongqi | 4 | 2019 bis heute |  | 44 % | 0 % | 0 % | 0 % | 0 % | 50 % | 0,0 |
@@ -335,7 +336,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | Lancia | 17 | 1979 bis heute |  | 59 % | 0 % | 0 % | 100 % | 100 % | 0 % | 0,3 |
 | Land Rover | 21 | 1970 bis heute |  | 70 % | 0 % | 70 % | 100 % | 100 % | 0 % | 18,1 |
 | Leapmotor | 6 | 2020 bis heute |  | 83 % | 0 % | 0 % | 0 % | 0 % | 33 % | 0,3 |
-| Lexus | 42 | 1989 bis heute |  | 60 % | 0 % | 69 % | 100 % | 100 % | 41 % | 21,8 |
+| Lexus | 47 | 1989 bis heute |  | 53 % | 0 % | 64 % | 100 % | 100 % | 39 % | 21,8 |
 | Li Auto | 5 | 2022 bis heute |  | 40 % | 0 % | 0 % | 0 % | 0 % | 50 % | 0,0 |
 | Lincoln | 16 | 1990 bis heute |  | 22 % | 0 % | 73 % | 100 % | 100 % | 50 % | 4,9 |
 | Lotus | 9 | 1976 bis heute |  | 92 % | 0 % | 0 % | 0 % | 0 % | 0 % | 0,2 |
@@ -382,7 +383,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | Talbot | 3 | 1977 bis 1987 |  | 75 % | 0 % |  |  |  |  | 0,0 |
 | Tata | 6 | 2016 bis heute |  | 67 % | 0 % | 0 % | 0 % | 0 % | 50 % | 0,0 |
 | Tesla | 7 | 2008 bis heute |  | 86 % |  |  |  |  |  | 17,1 |
-| Toyota | 123 | 1979 bis heute |  | 45 % | 3 % | 76 % | 100 % | 100 % | 46 % | 194,2 |
+| Toyota | 358 | 1955 bis heute |  | 16 % | 1 % | 39 % | 100 % | 100 % | 22 % | 194,5 |
 | Trabant | 2 | 1964 bis 1991 |  | 62 % | 0 % |  |  |  |  | 0,0 |
 | VinFast | 9 | 2019 bis heute |  | 33 % | 0 % | 0 % | 0 % | 0 % | 44 % | 0,0 |
 | Volkswagen | 96 | 1938 bis heute | 95 % | 76 % | 19 % | 72 % | 100 % | 100 % | 51 % | 127,0 |
@@ -1055,7 +1056,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 
 </details>
 
-<details><summary>Daihatsu (19)</summary>
+<details><summary>Daihatsu (103)</summary>
 
 | Baureihe | Baujahre | Baureihe aus der VIN | Maße | Motorcodes | OBDb-Werte | Steuergeräte | Herstellercodes | OBD-Buchse |
 |---|---|---|---|---|---|---|---|---|
@@ -1078,6 +1079,90 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | Applause A101 | 1989 bis 2000 |  | ja | nein | nein |  | nein | nein |
 | Gran Move G300 | 1996 bis 2002 |  | ja | nein | nein |  | nein | nein |
 | Trevis L650 | 2006 bis 2011 |  | ja | nein | nein | nein | nein | teils |
+| Cuore L55 | 1980 bis 1985 |  | nein | nein |  |  |  |  |
+| Cuore L70 | 1985 bis 1990 |  | nein | nein |  |  |  |  |
+| Mira Gino L700 | 1999 bis 2004 |  | nein | nein | nein |  | nein | nein |
+| Mira Gino L650 | 2004 bis 2009 |  | nein | nein | nein | nein | nein | nein |
+| Mira Cocoa L675 | 2009 bis 2018 |  | nein | nein | nein | nein | nein | nein |
+| Mira e:S LA300 | 2011 bis 2017 |  | nein | nein | nein | nein | nein | nein |
+| Mira e:S LA350 | ab 2017 |  | nein | nein | nein | nein | nein | nein |
+| Mira Tocot LA550 | 2018 bis 2023 |  | nein | nein | nein | nein | nein | nein |
+| Move L600 | 1995 bis 1998 |  | nein | nein |  |  |  |  |
+| Move L900 | 1998 bis 2002 |  | nein | nein | nein |  | nein | nein |
+| Move L150 | 2002 bis 2006 |  | nein | nein | nein |  | nein | nein |
+| Move L175 | 2006 bis 2010 |  | nein | nein | nein | nein | nein | nein |
+| Move LA100 | 2010 bis 2014 |  | nein | nein | nein | nein | nein | nein |
+| Move LA150 | 2014 bis 2023 |  | nein | nein | nein | nein | nein | nein |
+| Move LA850 | ab 2025 |  | nein | nein | nein | nein | nein | nein |
+| Move Canbus LA800 | 2016 bis 2022 |  | nein | nein | nein | nein | nein | nein |
+| Move Canbus LA850 | ab 2022 |  | nein | nein | nein | nein | nein | nein |
+| Move Conte L575 | 2008 bis 2017 |  | nein | nein | nein | nein | nein | nein |
+| Move Latte L550 | 2004 bis 2009 |  | nein | nein | nein | nein | nein | nein |
+| Tanto L350 | 2003 bis 2007 |  | nein | nein | nein |  | nein | nein |
+| Tanto L375 | 2007 bis 2013 |  | nein | nein | nein | nein | nein | nein |
+| Tanto LA600 | 2013 bis 2019 |  | nein | nein | nein | nein | nein | nein |
+| Tanto LA650 | ab 2019 |  | nein | nein | nein | nein | nein | nein |
+| Tanto Exe L455 | 2009 bis 2015 |  | nein | nein | nein | nein | nein | nein |
+| Hijet L35 | 1960 bis 1966 |  | nein | nein |  |  |  |  |
+| Hijet S35 | 1964 bis 1968 |  | nein | nein |  |  |  |  |
+| Hijet S37 | 1968 bis 1972 |  | nein | nein |  |  |  |  |
+| Hijet S38 | 1971 bis 1981 |  | nein | nein |  |  |  |  |
+| Hijet S60 | 1977 bis 1981 |  | nein | nein |  |  |  |  |
+| Hijet S65 | 1981 bis 2002 |  | nein | nein |  |  |  |  |
+| Hijet S80 | 1986 bis 2002 |  | nein | nein |  |  |  |  |
+| Hijet S100 | 1994 bis 1999 |  | nein | nein |  |  |  |  |
+| Hijet S200 | 1999 bis 2014 |  | nein | nein | nein | nein | nein | nein |
+| Hijet S320 | 2004 bis 2021 |  | nein | nein | nein | nein | nein | nein |
+| Hijet S700 | ab 2021 |  | nein | nein | nein | nein | nein | nein |
+| Zebra S88 | 1986 bis 1996 |  | nein | nein |  |  |  |  |
+| Zebra S90 | 1995 bis 2007 |  | nein | nein |  |  |  |  |
+| Gran Max S400 | ab 2007 |  | nein | nein | nein | nein | nein | nein |
+| Luxio S400 | ab 2009 |  | nein | nein | nein | nein | nein | nein |
+| Xenia F600 | 2003 bis 2011 |  | nein | nein | nein | nein | nein | nein |
+| Xenia F650 | 2011 bis 2023 |  | nein | nein | nein | nein | nein | nein |
+| Xenia W100 | ab 2021 |  | nein | nein | nein | nein | nein | nein |
+| Sigra B400 | ab 2016 |  | nein | nein | nein | nein | nein | nein |
+| Ayla B100 | 2013 bis 2023 |  | nein | nein | nein | nein | nein | nein |
+| Ayla A350 | ab 2023 |  | nein | nein | nein | nein | nein | nein |
+| Terios F800 | ab 2017 |  | nein | nein | ja | nein | nein | nein |
+| Terios Kid J111 | 1998 bis 2012 |  | nein | nein | nein | nein | nein | nein |
+| Taruna F500 | 1999 bis 2006 |  | nein | nein | nein |  | nein | nein |
+| Rocky A200 | ab 2019 |  | nein | nein | nein | nein | nein | nein |
+| Rugger F70 | 1984 bis 2007 |  | nein | nein | nein |  | nein | nein |
+| Taft F10 | 1974 bis 1984 |  | nein | nein |  |  |  |  |
+| Taft LA900 | ab 2020 |  | nein | nein | nein | nein | nein | nein |
+| Boon M600 | 2010 bis 2016 |  | nein | nein | nein | nein | nein | nein |
+| Boon M700 | 2016 bis 2023 |  | nein | nein | nein | nein | nein | nein |
+| Boon Luminas M502 | 2008 bis 2012 |  | nein | nein | nein | nein | nein | nein |
+| Sirion M600 | 2011 bis 2018 |  | nein | nein | nein | nein | nein | nein |
+| Sirion M800 | ab 2018 |  | nein | nein | nein | nein | nein | nein |
+| Thor M900 | ab 2016 |  | nein | nein | nein | nein | nein | nein |
+| Cast LA250 | 2015 bis 2023 |  | nein | nein | nein | nein | nein | nein |
+| Wake LA700 | 2014 bis 2022 |  | nein | nein | nein | nein | nein | nein |
+| Copen LA400 | 2014 bis 2026 |  | nein | nein | nein | nein | nein | nein |
+| Esse L235 | 2005 bis 2011 |  | nein | nein | nein | nein | nein | nein |
+| Sonica L405 | 2006 bis 2009 |  | nein | nein | nein | nein | nein | nein |
+| Naked L750 | 1999 bis 2003 |  | nein | nein | nein |  | nein | nein |
+| Max L950 | 2001 bis 2005 |  | nein | nein | nein |  | nein | nein |
+| Opti L300 | 1992 bis 1998 |  | nein | nein |  |  |  |  |
+| Opti L800 | 1998 bis 2002 |  | nein | nein | nein |  | nein | nein |
+| Leeza L100 | 1986 bis 1993 |  | nein | nein |  |  |  |  |
+| Midget MP | 1957 bis 1972 |  | nein | nein |  |  |  |  |
+| Midget K100 | 1996 bis 2001 |  | nein | nein | nein |  | nein | nein |
+| Charade G10 | 1977 bis 1983 |  | nein | nein |  |  |  |  |
+| Charmant A10 | 1974 bis 1981 |  | nein | nein |  |  |  |  |
+| Charmant A35 | 1981 bis 1988 |  | nein | nein |  |  |  |  |
+| Fellow L37 | 1966 bis 1970 |  | nein | nein |  |  |  |  |
+| Fellow Max L38 | 1970 bis 1976 |  | nein | nein |  |  |  |  |
+| Max Cuore L40 | 1976 bis 1980 |  | nein | nein |  |  |  |  |
+| Consorte EP30 | 1969 bis 1977 |  | nein | nein |  |  |  |  |
+| Compagno F30 | 1963 bis 1970 |  | nein | nein |  |  |  |  |
+| Altis XV20 | 2000 bis 2001 |  | nein | nein | nein |  | nein | nein |
+| Altis XV30 | 2001 bis 2006 |  | nein | nein | nein |  | nein | nein |
+| Altis XV40 | 2006 bis 2011 |  | nein | nein | nein | nein | nein | nein |
+| Altis XV50 | 2012 bis 2017 |  | nein | nein | nein | nein | nein | nein |
+| Altis XV70 | 2017 bis 2023 |  | nein | nein | nein | nein | nein | nein |
+| Mebius ZVW41 | 2013 bis 2021 |  | nein | nein | nein | nein | nein | nein |
 
 </details>
 
@@ -1465,6 +1550,17 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | WEY Coffee 01 I | ab 2021 |  | nein | nein | nein | nein | nein | teils |
 | Tank 300 I | ab 2020 |  | nein | nein | nein | nein | nein | teils |
 | Poer I | ab 2019 |  | nein | nein | nein | nein | nein | teils |
+
+</details>
+
+<details><summary>Hino (4)</summary>
+
+| Baureihe | Baujahre | Baureihe aus der VIN | Maße | Motorcodes | OBDb-Werte | Steuergeräte | Herstellercodes | OBD-Buchse |
+|---|---|---|---|---|---|---|---|---|
+| Contessa PC | 1961 bis 1964 |  | nein | nein |  |  |  |  |
+| Contessa PD | 1964 bis 1969 |  | nein | nein |  |  |  |  |
+| Briska FG | 1961 bis 1965 |  | nein | nein |  |  |  |  |
+| Briska FH | 1965 bis 1968 |  | nein | nein |  |  |  |  |
 
 </details>
 
@@ -1946,7 +2042,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 
 </details>
 
-<details><summary>Lexus (42)</summary>
+<details><summary>Lexus (47)</summary>
 
 | Baureihe | Baujahre | Baureihe aus der VIN | Maße | Motorcodes | OBDb-Werte | Steuergeräte | Herstellercodes | OBD-Buchse |
 |---|---|---|---|---|---|---|---|---|
@@ -1992,6 +2088,11 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | RC I | 2014 bis 2025 |  | ja | nein | teils | ja | ja | nein |
 | TX I | ab 2024 |  | ja | nein | nein | ja | ja | nein |
 | TZ I | ab 2027 |  | ja |  | nein | ja | ja | nein |
+| ES V20 | 1989 bis 1991 |  | nein | nein |  |  |  |  |
+| ES XV10 | 1991 bis 1996 |  | nein | nein |  |  |  |  |
+| LX J80 | 1995 bis 1997 |  | nein | nein | nein |  | ja | nein |
+| LM AH30 | 2020 bis 2023 |  | nein | nein | nein | ja | ja | nein |
+| LM AW10 | ab 2023 |  | nein | nein | nein | ja | ja | nein |
 
 </details>
 
@@ -3220,7 +3321,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 
 </details>
 
-<details><summary>Toyota (123)</summary>
+<details><summary>Toyota (358)</summary>
 
 | Baureihe | Baujahre | Baureihe aus der VIN | Maße | Motorcodes | OBDb-Werte | Steuergeräte | Herstellercodes | OBD-Buchse |
 |---|---|---|---|---|---|---|---|---|
@@ -3347,6 +3448,241 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | Crown Signia I | ab 2025 |  | ja | nein | nein | ja | ja | nein |
 | Grand Highlander I | ab 2024 |  | ja | nein | ja | ja | ja | nein |
 | Yaris iA I | 2017 bis 2018 |  | nein | nein | ja | ja | ja | nein |
+| Hiace H10 | 1967 bis 1977 |  | nein | nein |  |  |  |  |
+| Hiace H20 | 1977 bis 1985 |  | nein | nein |  |  |  |  |
+| Hiace H50 | 1982 bis 2007 |  | nein | nein | nein |  | ja | nein |
+| Innova AN40 | 2004 bis 2016 |  | nein | nein | nein | ja | ja | nein |
+| Innova AN140 | ab 2015 |  | nein | nein | nein | ja | ja | nein |
+| Innova AG10 | ab 2022 |  | nein | nein | nein | ja | ja | nein |
+| Kijang F10 | 1976 bis 1981 |  | nein | nein |  |  |  |  |
+| Kijang F20 | 1981 bis 1986 |  | nein | nein |  |  |  |  |
+| Kijang F40 | 1986 bis 2005 |  | nein | nein |  |  |  |  |
+| Kijang F60 | 1996 bis 2007 |  | nein | nein | nein |  | ja | nein |
+| Avanza F600 | 2003 bis 2011 |  | nein | nein | nein | ja | ja | nein |
+| Avanza F650 | 2011 bis 2023 |  | nein | nein | nein | ja | ja | nein |
+| Avanza W100 | ab 2021 |  | nein | nein | nein | ja | ja | nein |
+| Rush J200 | 2006 bis 2017 |  | nein | nein | nein | ja | ja | nein |
+| Rush F800 | ab 2017 |  | nein | nein | nein | ja | ja | nein |
+| Cami J100 | 1999 bis 2006 |  | nein | nein | nein |  | ja | nein |
+| Calya B400 | ab 2016 |  | nein | nein | nein | ja | ja | nein |
+| Agya B100 | 2013 bis 2023 |  | nein | nein | nein | ja | ja | nein |
+| Agya A350 | ab 2023 |  | nein | nein | nein | ja | ja | nein |
+| Raize A200 | ab 2019 |  | nein | nein | nein | ja | ja | nein |
+| Roomy M900 | ab 2016 |  | nein | nein | nein | ja | ja | nein |
+| Passo AC10 | 2004 bis 2010 |  | nein | nein | nein | ja | ja | nein |
+| Passo AC30 | 2010 bis 2016 |  | nein | nein | nein | ja | ja | nein |
+| Passo M700 | 2016 bis 2023 |  | nein | nein | nein | ja | ja | nein |
+| Passo Sette M502 | 2008 bis 2012 |  | nein | nein | nein | ja | ja | nein |
+| Duet M100 | 1998 bis 2005 |  | nein | nein | nein |  | ja | nein |
+| Vios XP40 | 2002 bis 2014 |  | nein | nein | nein | ja | ja | nein |
+| Vios AC100 | ab 2022 |  | nein | nein | nein | ja | ja | nein |
+| Yaris XP150 | ab 2013 |  | nein | nein | ja | ja | ja | nein |
+| Yaris Cross AC200 | ab 2023 |  | nein | nein | ja | ja | ja | nein |
+| Platz XP10 | 1999 bis 2012 |  | nein | nein | nein | ja | ja | nein |
+| Etios AK10 | 2010 bis 2023 |  | nein | nein | nein | ja | ja | nein |
+| Hilux Champ AN110 | ab 2023 |  | nein | nein | nein | ja | ja | nein |
+| Hilux N10 | 1968 bis 1972 |  | nein | nein |  |  |  |  |
+| Hilux N20 | 1972 bis 1978 |  | nein | nein |  |  |  |  |
+| Hilux N30 | 1978 bis 1988 |  | nein | nein |  |  |  |  |
+| Hilux N50 | 1983 bis 1998 |  | nein | nein |  |  |  |  |
+| Corolla E10 | 1966 bis 1970 |  | nein | nein |  |  |  |  |
+| Corolla E20 | 1970 bis 1978 |  | nein | nein |  |  |  |  |
+| Corolla E30 | 1974 bis 1981 |  | nein | nein |  |  |  |  |
+| Corolla E160 | 2012 bis 2025 |  | nein | nein | ja | ja | ja | nein |
+| Corolla Rumion E150 | 2007 bis 2015 |  | nein | nein | nein | ja | ja | nein |
+| Corolla Spacio E110 | 1997 bis 2001 |  | nein | nein | nein |  | ja | nein |
+| Corolla Spacio E120 | 2001 bis 2007 |  | nein | nein | nein |  | ja | nein |
+| Sprinter Carib AL25 | 1982 bis 1987 |  | nein | nein |  |  |  |  |
+| Sprinter Carib AE95 | 1987 bis 1995 |  | nein | nein |  |  |  |  |
+| Sprinter Carib E110 | 1995 bis 2002 |  | nein | nein |  |  |  |  |
+| Sprinter Marino E100 | 1992 bis 1998 |  | nein | nein |  |  |  |  |
+| Tercel L10 | 1978 bis 1982 |  | nein | nein |  |  |  |  |
+| Tercel L20 | 1982 bis 1988 |  | nein | nein |  |  |  |  |
+| Tercel L30 | 1986 bis 1990 |  | nein | nein |  |  |  |  |
+| Tercel L40 | 1990 bis 1994 |  | nein | nein |  |  |  |  |
+| Tercel L50 | 1994 bis 2003 |  | nein | nein | nein |  | ja | nein |
+| Paseo L40 | 1991 bis 1995 |  | nein | nein |  |  |  |  |
+| Paseo L50 | 1995 bis 1999 |  | nein | nein | nein |  | ja | nein |
+| Ist XP60 | 2002 bis 2007 |  | nein | nein | nein |  | ja | nein |
+| Ist XP110 | 2007 bis 2016 |  | nein | nein | nein | ja | ja | nein |
+| bB XP30 | 2000 bis 2005 |  | nein | nein | nein |  | ja | nein |
+| bB QNC20 | 2005 bis 2016 |  | nein | nein | nein | ja | ja | nein |
+| WiLL Vi NCP19 | 2000 bis 2001 |  | nein | nein | nein |  | ja | nein |
+| WiLL VS E12 | 2001 bis 2004 |  | nein | nein | nein |  | ja | nein |
+| WiLL Cypha NCP7 | 2002 bis 2005 |  | nein | nein | nein |  | ja | nein |
+| Raum XZ10 | 1997 bis 2003 |  | nein | nein | nein |  | ja | nein |
+| Raum XZ20 | 2003 bis 2011 |  | nein | nein | nein | ja | ja | nein |
+| Porte AP10 | 2004 bis 2012 |  | nein | nein | nein | ja | ja | nein |
+| Porte XP140 | 2012 bis 2020 |  | nein | nein | nein | ja | ja | nein |
+| Ractis XP100 | 2005 bis 2010 |  | nein | nein | nein | ja | ja | nein |
+| Ractis XP120 | 2010 bis 2017 |  | nein | nein | nein | ja | ja | nein |
+| Probox XP50 | 2002 bis 2014 |  | nein | nein | nein | ja | ja | nein |
+| Probox XP160 | ab 2014 |  | nein | nein | nein | ja | ja | nein |
+| Sienta XP80 | 2003 bis 2015 |  | nein | nein | nein | ja | ja | nein |
+| Sienta XP170 | 2015 bis 2025 |  | nein | nein | nein | ja | ja | nein |
+| Sienta XP210 | ab 2022 |  | nein | nein | nein | ja | ja | nein |
+| Isis ZGM10 | 2004 bis 2017 |  | nein | nein | nein | ja | ja | nein |
+| Wish AE10 | 2003 bis 2009 |  | nein | nein | nein | ja | ja | nein |
+| Wish AE20 | 2009 bis 2017 |  | nein | nein | nein | ja | ja | nein |
+| Gaia XM10 | 1998 bis 2004 |  | nein | nein | nein |  | ja | nein |
+| Nadia XN10 | 1998 bis 2003 |  | nein | nein | nein |  | ja | nein |
+| Opa XT10 | 2000 bis 2005 |  | nein | nein | nein |  | ja | nein |
+| Caldina T190 | 1992 bis 2002 |  | nein | nein |  |  |  |  |
+| Caldina T210 | 1997 bis 2002 |  | nein | nein | nein |  | ja | nein |
+| Caldina T240 | 2002 bis 2007 |  | nein | nein | nein |  | ja | nein |
+| Premio T240 | 2001 bis 2007 |  | nein | nein | nein |  | ja | nein |
+| Premio T260 | 2007 bis 2021 |  | nein | nein | nein | ja | ja | nein |
+| Corona T10 | 1957 bis 1960 |  | nein | nein |  |  |  |  |
+| Corona T20 | 1960 bis 1964 |  | nein | nein |  |  |  |  |
+| Corona T40 | 1964 bis 1970 |  | nein | nein |  |  |  |  |
+| Corona T80 | 1970 bis 1973 |  | nein | nein |  |  |  |  |
+| Corona T100 | 1973 bis 1979 |  | nein | nein |  |  |  |  |
+| Corona T130 | 1978 bis 1983 |  | nein | nein |  |  |  |  |
+| Corona T140 | 1982 bis 1998 |  | nein | nein |  |  |  |  |
+| Corona T150 | 1983 bis 1987 |  | nein | nein |  |  |  |  |
+| Corona T170 | 1987 bis 1995 |  | nein | nein |  |  |  |  |
+| Corona T190 | 1992 bis 1997 |  | nein | nein |  |  |  |  |
+| Corona T210 | 1996 bis 2001 |  | nein | nein | nein |  | ja | nein |
+| Corona EXiV T180 | 1989 bis 1993 |  | nein | nein |  |  |  |  |
+| Corona EXiV T200 | 1993 bis 1998 |  | nein | nein |  |  |  |  |
+| Carina A10 | 1970 bis 1977 |  | nein | nein |  |  |  |  |
+| Carina A40 | 1977 bis 1981 |  | nein | nein |  |  |  |  |
+| Carina A60 | 1981 bis 1988 |  | nein | nein |  |  |  |  |
+| Carina T150 | 1984 bis 1988 |  | nein | nein |  |  |  |  |
+| Carina T170 | 1988 bis 1992 |  | nein | nein |  |  |  |  |
+| Carina T210 | 1996 bis 2001 |  | nein | nein | nein |  | ja | nein |
+| Carina II T150 | 1984 bis 1988 |  | nein | nein |  |  |  |  |
+| Carina II T170 | 1988 bis 1992 |  | nein | nein |  |  |  |  |
+| Carina ED T160 | 1985 bis 1989 |  | nein | nein |  |  |  |  |
+| Carina ED T180 | 1989 bis 1993 |  | nein | nein |  |  |  |  |
+| Carina ED T200 | 1993 bis 1998 |  | nein | nein |  |  |  |  |
+| Curren T200 | 1994 bis 1998 |  | nein | nein |  |  |  |  |
+| Camry A40 | 1979 bis 1982 |  | nein | nein |  |  |  |  |
+| Camry V10 | 1982 bis 1986 |  | nein | nein |  |  |  |  |
+| Camry V20 | 1986 bis 1992 |  | nein | nein |  |  |  |  |
+| Camry V30 | 1990 bis 1994 |  | nein | nein |  |  |  |  |
+| Camry V40 | 1994 bis 1998 |  | nein | nein |  |  |  |  |
+| Vista V50 | 1998 bis 2003 |  | nein | nein | nein |  | ja | nein |
+| Aurion XV50 | 2012 bis 2017 |  | nein | nein | nein | ja | ja | nein |
+| Crown S10 | 1955 bis 1962 |  | nein | nein |  |  |  |  |
+| Crown S40 | 1962 bis 1967 |  | nein | nein |  |  |  |  |
+| Crown S50 | 1967 bis 1971 |  | nein | nein |  |  |  |  |
+| Crown S60 | 1971 bis 1974 |  | nein | nein |  |  |  |  |
+| Crown S80 | 1974 bis 1979 |  | nein | nein |  |  |  |  |
+| Crown S110 | 1979 bis 1983 |  | nein | nein |  |  |  |  |
+| Crown S120 | 1983 bis 1987 |  | nein | nein |  |  |  |  |
+| Crown S130 | 1987 bis 2000 |  | nein | nein |  |  |  |  |
+| Crown S140 | 1991 bis 1995 |  | nein | nein |  |  |  |  |
+| Crown S150 | 1995 bis 2001 |  | nein | nein |  |  |  |  |
+| Crown S170 | 1999 bis 2007 |  | nein | nein | teils |  | ja | nein |
+| Crown S180 | 2003 bis 2009 |  | nein | nein | teils | ja | ja | nein |
+| Crown S200 | 2008 bis 2015 |  | nein | nein | ja | ja | ja | nein |
+| Crown S210 | 2012 bis 2020 |  | nein | nein | ja | ja | ja | nein |
+| Crown S220 | 2018 bis 2022 |  | nein | nein | ja | ja | ja | nein |
+| Crown Sport S236 | ab 2023 |  | nein | nein | nein | ja | ja | nein |
+| Crown Sedan S230 | ab 2023 |  | nein | nein | nein | ja | ja | nein |
+| Crown Majesta S140 | 1991 bis 1995 |  | nein | nein |  |  |  |  |
+| Crown Majesta S150 | 1995 bis 1999 |  | nein | nein |  |  |  |  |
+| Crown Majesta S170 | 1999 bis 2004 |  | nein | nein | nein |  | ja | nein |
+| Crown Majesta S180 | 2004 bis 2010 |  | nein | nein | nein | ja | ja | nein |
+| Crown Majesta S200 | 2009 bis 2015 |  | nein | nein | nein | ja | ja | nein |
+| Crown Majesta S210 | 2013 bis 2020 |  | nein | nein | nein | ja | ja | nein |
+| Comfort XS10 | 1995 bis 2018 |  | nein | nein |  |  |  |  |
+| JPN Taxi NTP10 | ab 2017 |  | nein | nein | nein | ja | ja | nein |
+| Century G20 | 1967 bis 1997 |  | nein | nein |  |  |  |  |
+| Century G50 | 1997 bis 2017 |  | nein | nein | nein | ja | ja | nein |
+| Century G60 | ab 2018 |  | nein | nein | nein | ja | ja | nein |
+| Century SUV G70 | ab 2023 |  | nein | nein | nein | ja | ja | nein |
+| Mark II T60 | 1968 bis 1974 |  | nein | nein |  |  |  |  |
+| Mark II X10 | 1972 bis 1976 |  | nein | nein |  |  |  |  |
+| Mark II X30 | 1976 bis 1980 |  | nein | nein |  |  |  |  |
+| Mark II X60 | 1980 bis 1984 |  | nein | nein |  |  |  |  |
+| Mark II X70 | 1984 bis 1997 |  | nein | nein |  |  |  |  |
+| Mark II X80 | 1988 bis 1995 |  | nein | nein |  |  |  |  |
+| Mark II X90 | 1992 bis 1996 |  | nein | nein |  |  |  |  |
+| Mark II X100 | 1996 bis 2000 |  | nein | nein | nein |  | ja | nein |
+| Mark II X110 | 2000 bis 2007 |  | nein | nein | nein |  | ja | nein |
+| Mark X X120 | 2004 bis 2010 |  | nein | nein | nein | ja | ja | nein |
+| Mark X X130 | 2009 bis 2019 |  | nein | nein | nein | ja | ja | nein |
+| Mark X ZiO NA10 | 2007 bis 2013 |  | nein | nein | nein | ja | ja | nein |
+| Progrès XG10 | 1998 bis 2007 |  | nein | nein | nein |  | ja | nein |
+| Brevis XG10 | 2001 bis 2007 |  | nein | nein | nein |  | ja | nein |
+| Altezza XE10 | 1998 bis 2005 |  | nein | nein | nein |  | ja | nein |
+| Aristo S140 | 1991 bis 1997 |  | nein | nein |  |  |  |  |
+| Aristo S160 | 1997 bis 2005 |  | nein | nein | nein |  | ja | nein |
+| Celsior XF10 | 1989 bis 1994 |  | nein | nein |  |  |  |  |
+| Celsior XF20 | 1994 bis 2000 |  | nein | nein |  |  |  |  |
+| Celsior XF30 | 2000 bis 2006 |  | nein | nein | nein |  | ja | nein |
+| Harrier XU10 | 1997 bis 2003 |  | nein | nein | nein |  | ja | nein |
+| Harrier XU30 | 2003 bis 2013 |  | nein | nein | nein | ja | ja | nein |
+| Harrier XU60 | 2013 bis 2020 |  | nein | nein | nein | ja | ja | nein |
+| Harrier XU80 | ab 2020 |  | nein | nein | nein | ja | ja | nein |
+| Voltz E130 | 2002 bis 2004 |  | nein | nein | nein |  | ja | nein |
+| Cavalier III | 1995 bis 2000 |  | nein | nein |  |  |  |  |
+| Soarer Z10 | 1981 bis 1985 |  | nein | nein |  |  |  |  |
+| Soarer Z20 | 1986 bis 1991 |  | nein | nein |  |  |  |  |
+| Soarer Z30 | 1991 bis 2001 |  | nein | nein |  |  |  |  |
+| Soarer Z40 | 2001 bis 2005 |  | nein | nein | nein |  | ja | nein |
+| Alphard AH10 | 2002 bis 2008 |  | nein | nein | nein | ja | ja | nein |
+| Alphard AH20 | 2008 bis 2015 |  | nein | nein | nein | ja | ja | nein |
+| Alphard AH30 | 2015 bis 2023 |  | nein | nein | nein | ja | ja | nein |
+| Alphard AH40 | ab 2023 |  | nein | nein | nein | ja | ja | nein |
+| Noah R60 | 2001 bis 2007 |  | nein | nein | nein |  | ja | nein |
+| Noah R70 | 2007 bis 2017 |  | nein | nein | nein | ja | ja | nein |
+| Noah R80 | 2014 bis 2021 |  | nein | nein | nein | ja | ja | nein |
+| Noah R90 | ab 2022 |  | nein | nein | nein | ja | ja | nein |
+| LiteAce M10 | 1970 bis 1979 |  | nein | nein |  |  |  |  |
+| LiteAce M20 | 1979 bis 1986 |  | nein | nein |  |  |  |  |
+| LiteAce M30 | 1985 bis 2007 |  | nein | nein |  |  |  |  |
+| LiteAce R10 | 1976 bis 1982 |  | nein | nein |  |  |  |  |
+| LiteAce R20 | 1982 bis 1996 |  | nein | nein |  |  |  |  |
+| LiteAce R40 | 1996 bis 2007 |  | nein | nein | nein |  | ja | nein |
+| LiteAce S400 | ab 2008 |  | nein | nein | nein | ja | ja | nein |
+| Coaster U10 | 1969 bis 1982 |  | nein | nein |  |  |  |  |
+| Coaster B20 | 1982 bis 1993 |  | nein | nein |  |  |  |  |
+| Coaster B40 | 1993 bis 2016 |  | nein | nein |  |  |  |  |
+| Coaster B60 | ab 2016 |  | nein | nein | nein | ja | ja | nein |
+| Publica P10 | 1961 bis 1966 |  | nein | nein |  |  |  |  |
+| Publica P20 | 1966 bis 1971 |  | nein | nein |  |  |  |  |
+| Publica P30 | 1969 bis 1988 |  | nein | nein |  |  |  |  |
+| Sports 800 UP15 | 1965 bis 1969 |  | nein | nein |  |  |  |  |
+| 2000GT F10 | 1967 bis 1970 |  | nein | nein |  |  |  |  |
+| Starlet P40 | 1973 bis 1978 |  | nein | nein |  |  |  |  |
+| Starlet P60 | 1978 bis 1984 |  | nein | nein |  |  |  |  |
+| Starlet P70 | 1984 bis 1989 |  | nein | nein |  |  |  |  |
+| Celica A20 | 1970 bis 1977 |  | nein | nein |  |  |  |  |
+| Celica A40 | 1977 bis 1981 |  | nein | nein |  |  |  |  |
+| Celica A60 | 1981 bis 1985 |  | nein | nein |  |  |  |  |
+| Supra A40 | 1978 bis 1981 |  | nein | nein |  |  |  |  |
+| Supra A60 | 1981 bis 1985 |  | nein | nein |  |  |  |  |
+| Sera EXY10 | 1990 bis 1995 |  | nein | nein |  |  |  |  |
+| Mega Cruiser BXD20 | 1995 bis 2001 |  | nein | nein |  |  |  |  |
+| Blizzard LD10 | 1980 bis 1984 |  | nein | nein |  |  |  |  |
+| Blizzard LD20 | 1984 bis 1990 |  | nein | nein |  |  |  |  |
+| Land Cruiser J20 | 1955 bis 1968 |  | nein | nein |  |  |  |  |
+| Land Cruiser J40 | 1960 bis 2001 |  | nein | nein |  |  |  |  |
+| Land Cruiser J50 | 1967 bis 1980 |  | nein | nein |  |  |  |  |
+| Land Cruiser J60 | 1980 bis 1992 |  | nein | nein |  |  |  |  |
+| Land Cruiser FJ J240 | ab 2026 |  | nein | nein | nein | ja | ja | nein |
+| Stout K40 | 1960 bis 1978 |  | nein | nein |  |  |  |  |
+| Stout K110 | 1978 bis 2000 |  | nein | nein |  |  |  |  |
+| Sai AZK10 | 2009 bis 2017 |  | nein | nein | nein | ja | ja | nein |
+| C+pod RMV12 | 2021 bis 2024 |  | nein |  | nein | ja | ja | nein |
+| bZ3 EA10 | ab 2023 |  | nein |  | nein | ja | ja | nein |
+| bZ3X EG10 | ab 2025 |  | nein |  | nein | ja | ja | nein |
+| bZ5 EA11 | ab 2025 |  | nein |  | nein | ja | ja | nein |
+| bZ7 EP10 | ab 2026 |  | nein |  | nein | ja | ja | nein |
+| Glanza WB1 | 2019 bis 2022 |  | nein | nein | nein | ja | ja | nein |
+| Glanza WB2 | ab 2022 |  | nein | nein | nein | ja | ja | nein |
+| Rumion NC | ab 2021 |  | nein | nein | nein | ja | ja | nein |
+| Urban Cruiser YF | 2020 bis 2022 |  | nein | nein | nein | ja | ja | nein |
+| Urban Cruiser Hyryder YM | ab 2022 |  | nein | nein | nein | ja | ja | nein |
+| Urban Cruiser Taisor WDB3S | ab 2024 |  | nein | nein | nein | ja | ja | nein |
+| Belta AVB | 2021 bis 2025 |  | nein | nein | nein | ja | ja | nein |
+| Yaris Verso XP20 | 1999 bis 2005 |  | nein | nein | nein |  | ja | nein |
+| 4Runner N60 | 1983 bis 1989 |  | nein | nein |  |  |  |  |
+| 4Runner N120 | 1989 bis 1995 |  | nein | nein |  |  |  |  |
+| Deliboy XC10 | 1989 bis 1995 |  | nein | nein |  |  |  |  |
 
 </details>
 

@@ -1,0 +1,6 @@
+{
+ "c-world-cars-1": "Mercado japonés: la lectura normalizada solo es obligatoria allí para los modelos nuevos desde octubre de 2008. Los coches más antiguos quizá no respondan.",
+ "c-world-cars-2": "Camión ligero o autobús: el conector y el protocolo no están documentados.",
+ "c-world-cars-3": "Para este mercado no hay documentada una fecha de obligatoriedad de la lectura normalizada. Es posible que el coche no responda.",
+ "c-world-cars-4": "Es probable que haya un conector OBD de 16 pines, pero no está documentado. Vale la pena intentarlo."
+}

@@ -1022,7 +1022,25 @@ fn trucks_speak_j1939_and_vans_stay_cars() {
         .filter(|g| g.body == BodyType::Truck)
         .collect();
     assert!(trucks.len() >= 20);
-    for g in &trucks {
+    // Old trucks and those without a documented socket claim no J1939.
+    let hino = |m: &str, y: i32| catalog::find_generation("Hino", m, y).unwrap();
+    assert_eq!(
+        catalog::support_for(hino("500", 1970), 0, 0),
+        ObdSupport::None
+    );
+    for (g, year) in [(hino("500", 1970), 1970), (hino("600", 2010), 2010)] {
+        assert!(!caruspex_vehicles::truck::speaks_j1939(g, year));
+        assert!(!catalog::diagnosis_text(g, year).contains("J1939:"));
+    }
+    assert!(caruspex_vehicles::truck::speaks_j1939(
+        hino("600", 2015),
+        2015
+    ));
+    let documented = |c| matches!(c, Connector::J1939 | Connector::Obd2);
+    for g in trucks
+        .iter()
+        .filter(|g| documented(catalog::connector_for(g, 0)))
+    {
         assert!(caruspex_vehicles::truck::speaks_j1939(g, 0));
         assert!(g.protocol_order.is_empty());
         assert!(catalog::diagnosis_text(g, 0).contains("J1939"));
@@ -1098,4 +1116,53 @@ fn the_vin_of_a_4runner_of_2003_or_2004_is_known() {
     ] {
         assert!(!catalog::vin_never_over_can(other), "{other}");
     }
+}
+
+/// Cars sold outside Europe and North America (data/vehicles/world_*.csv):
+/// found by name, but never before the car of the same name sold here.
+#[test]
+fn cars_sold_elsewhere_are_found_after_those_sold_here() {
+    let _guard = lock();
+    let first = |q: &str| {
+        let g = catalog::search(q, 5)[0];
+        format!("{} {} {}", g.brand, g.model, g.generation)
+    };
+    for (query, want) in [
+        ("toyota alphard 2010", "Toyota Alphard AH20"),
+        ("toyota avanza 2015", "Toyota Avanza F650"),
+        ("daihatsu tanto 2015", "Daihatsu Tanto LA600"),
+        ("hilux surf 2005", "Toyota 4Runner N210"),
+        ("toyota crown 2005", "Toyota Crown S180"),
+        // The Yaris Cross of Asia is another car and began later.
+        ("toyota yaris cross 2024", "Toyota Yaris Cross XP210"),
+        ("toyota yaris cross", "Toyota Yaris Cross XP210"),
+        ("toyota yaris 2015", "Toyota Yaris XP130"),
+    ] {
+        assert_eq!(first(query), want, "{query}");
+    }
+    let yaris = catalog::find_generation("Toyota", "Yaris Cross", 2025).unwrap();
+    assert_eq!(yaris.generation, "XP210");
+    // Nothing else fits: then the one sold elsewhere.
+    let hilux = catalog::find_generation("Toyota", "Hilux", 1970).unwrap();
+    assert_eq!(hilux.generation, "N10");
+    assert!(hilux.sold_elsewhere);
+}
+
+/// What nobody documents is not promised: a Crown of 2005 has a socket, but
+/// Japan only asked for the standard readout from October 2008.
+#[test]
+fn an_assumed_socket_promises_no_full_diagnosis() {
+    let _guard = lock();
+    let crown = catalog::find_generation("Toyota", "Crown", 2004).unwrap();
+    assert!(crown.connector_assumed);
+    assert_eq!(catalog::support_for(crown, 2004, 0), ObdSupport::Partial);
+    let text = catalog::diagnosis_text(crown, 2004);
+    assert!(text.contains("nicht belegt"), "{text}");
+    assert!(!text.contains("EU: Benziner"), "{text}");
+    // Before 1987 there is nothing to read at all.
+    let hijet = catalog::find_generation("Daihatsu", "Hijet", 1975).unwrap();
+    assert_eq!(catalog::support_for(hijet, 1975, 0), ObdSupport::None);
+    // A documented one stays a full one.
+    let yaris = catalog::find_generation("Toyota", "Yaris", 2015).unwrap();
+    assert_eq!(catalog::support_for(yaris, 2015, 0), ObdSupport::Full);
 }

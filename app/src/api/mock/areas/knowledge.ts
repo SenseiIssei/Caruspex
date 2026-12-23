@@ -13,8 +13,9 @@ type BrandRecord = [string, string, string, string];
 // [brand, model, generation, yearFrom, yearTo, body, powertrains, connector,
 //  lateConnector, connectorChange, bus, protocolOrder, location, note de,
 //  note en, vinModelCodes, aliases, usMarket]
-// The last two: SocketSpot of data/obd_sockets.csv and whether a cover hides it.
-type GenRecord = [string, string, string, number, number, number, number, number, number, number, number, string, number, string, string, string, string, boolean, number, boolean];
+// The last four: SocketSpot of data/obd_sockets.csv, whether a cover hides it,
+// whether the socket is only assumed, whether the car was only sold elsewhere.
+type GenRecord = [string, string, string, number, number, number, number, number, number, number, number, string, number, string, string, string, string, boolean, number, boolean, boolean, boolean];
 // [wmi, manufacturer, brands, yearRule, codeRule, country override]
 type WmiRecord = [string, string, string, number, number, [string, string] | null];
 // [first, from, to, de, en]
@@ -372,7 +373,7 @@ function supportFor(g: GenRecord, year: number, powertrain = 0): number {
     // A motorcycle plug: standard OBD from Euro 5 (crates/caruspex-vehicles/src/moto.rs).
     case 6: return y >= 2021 || (y >= 2020 && g[3] >= 2020) ? Support.Full : Support.Partial;
   }
-  if (onlyElectric(pt)) return Support.Partial;
+  if (onlyElectric(pt) || g[20]) return Support.Partial;
   if (g[17]) return y >= 1996 ? Support.Full : Support.Partial;
   // EU: petrol cars (and hybrids, gas cars) from 2001, diesels from 2004.
   const petrolLike = (pt & (PtPetrol | PtHybrid | PtPlugIn | PtGas)) !== 0;
@@ -443,6 +444,9 @@ function diagnosisText(data: CatalogData, g: GenRecord, year: number): string {
       if (onlyElectric(g[6])) {
         out = L("Reines Elektroauto: Abgaswerte gibt es nicht, daher antworten oft nur wenige OBD-Messwerte und kaum Fehlercodes.",
           "Pure electric car: there are no emissions to report, so often only a few OBD values and hardly any trouble codes answer.");
+      } else if (g[20]) {
+        out = L("Eine 16-polige OBD-Buchse ist wahrscheinlich, aber nicht belegt. Ein Versuch lohnt sich.",
+          "A 16-pin OBD socket is likely, but not documented. It is worth a try.");
       } else {
         out = L("16-polige OBD-Buchse vorhanden, aber OBD war für dieses Baujahr noch keine Pflicht (EU: Benziner ab 2001, Diesel ab 2004; USA ab 1996). Viele Motorsteuergeräte antworten trotzdem, ein Versuch lohnt sich.",
           "16-pin OBD socket present, but OBD was not yet mandatory for this model year (EU: petrol from 2001, diesel from 2004; USA from 1996). Many engine control units answer anyway, it is worth a try.");
@@ -599,6 +603,8 @@ function search(data: CatalogData, query: string, limit: number): number[] {
       const ca = covers(t[a.index]!, queryYear);
       const cb = covers(t[b.index]!, queryYear);
       if (ca !== cb) return ca ? -1 : 1;
+      const [ea, eb] = [t[a.index]![21], t[b.index]![21]];
+      if (ea !== eb) return ea ? 1 : -1;
       return t[b.index]![3] - t[a.index]![3];
     }
     return 0;

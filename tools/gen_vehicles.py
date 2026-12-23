@@ -23,7 +23,8 @@ apply. Fill them in by hand only where a model differs from the rule.
     vin          model codes from the VIN, space separated (VAG "1J", Mercedes "203")
     connector    none obd2 vag2x2 bmw20 mb38 other moto j1939, optionally with a later
                  connector: "vag2x2>obd2@1996" means round plugs, from about
-                 1996 the 16-pin socket
+                 1996 the 16-pin socket. "obd2?" is a socket nobody documents:
+                 no rule asked for the standard readout where the car was sold
     location     dashleft (driver side under the dashboard, near the steering
                  column), column, footwell, fusebox, console, ashtray,
                  passenger, engine, rear, seat (motorcycles); empty if not known
@@ -50,6 +51,10 @@ generations (brand,model,generation,spot,cover) and overrides the location
 column for them; spot is one of the codes in SPOT, cover is yes when a flap
 or cover hides the socket.
 
+The files world_*.csv hold the cars sold outside Europe and North America,
+after Wikipedia and under CC BY-SA 4.0 (ATTRIBUTION.md in that folder). They
+come last, so a car sold here is offered first.
+
 A comment line "#@ market=na" switches the market for the following rows of
 that file, "#@ market=" goes back to the brand default.
 
@@ -69,6 +74,8 @@ TARGET_RS = os.path.join(HERE, "crates", "caruspex-vehicles", "src", "generated"
 
 COLUMNS = ["brand", "model", "generation", "from", "to", "body", "power", "vin",
            "connector", "location", "aliases", "note_de", "note_en", "bus", "protocols", "source"]
+# Files with cars sold elsewhere, under their own licence.
+WORLD = "world_"
 # A generation that starts in or after this year
 # must name its source.
 CHECKED_FROM = 2026
@@ -231,16 +238,23 @@ def write_rust(brands: dict, rows: list[dict]) -> None:
             f"    BrandInfo {{ name: {rust(name)}, country: Text::new({rust(b['de'])}, {rust(b['en'])}), "
             f"group: {rust(b['group'])} }},")
     lines += ["];", "", "#[rustfmt::skip]", "pub static GENERATIONS: &[VehicleGeneration] = &["]
+    world = False
     for r in rows:
+        if r["world"] and not world:
+            world = True
+            lines += ["    // From here on after Wikipedia, CC BY-SA 4.0: data/vehicles/world_*.csv,",
+                      "    // see data/vehicles/ATTRIBUTION.md."]
         lines.append(
             f"    VehicleGeneration {{ brand: {rust(r['brand'])}, model: {rust(r['model'])}, "
             f"generation: {rust(r['generation'])}, year_from: {r['from']}, year_to: {r['to']}, "
             f"body: B::{r['body']}, powertrains: {rust_power(r['power'])}, "
             f"connector: C::{r['early']}, late_connector: C::{r['late']}, connector_change: {r['switch']}, "
+            f"connector_assumed: {r['assumed']}, "
             f"bus: K::{r['bus']}, protocol_order: {rust(r['order'])}, location: L::{r['location']}, "
             f"spot: S::{r['spot']}, spot_cover: {r['cover']}, "
             f"note: Text::new({rust(r['note_de'])}, {rust(r['note_en'])}), "
-            f"vin_model_codes: {rust(r['vin'])}, aliases: {rust(r['aliases'])}, us_market: {r['us']} }},")
+            f"vin_model_codes: {rust(r['vin'])}, aliases: {rust(r['aliases'])}, us_market: {r['us']}, "
+            f"sold_elsewhere: {'true' if r['world'] else 'false'} }},")
     lines += ["];", ""]
     os.makedirs(os.path.dirname(TARGET_RS), exist_ok=True)
     io.open(TARGET_RS, "w", encoding="utf-8", newline="\n").write("\n".join(lines))
@@ -270,7 +284,8 @@ def load_brands() -> dict[str, dict[str, str]]:
 def load_rows(brands: dict[str, dict[str, str]]) -> list[dict]:
     out: list[dict] = []
     seen: set[tuple] = set()
-    files = sorted(n for n in os.listdir(DATA) if n.endswith(".csv") and n != "brands.csv")
+    files = sorted((n for n in os.listdir(DATA) if n.endswith(".csv") and n != "brands.csv"),
+                   key=lambda n: (n.startswith(WORLD), n))
     for name in files:
         path = os.path.join(DATA, name)
         market_override = ""
@@ -299,6 +314,7 @@ def load_rows(brands: dict[str, dict[str, str]]) -> list[dict]:
                 r = dict(zip(COLUMNS, [c.strip() for c in raw] + [""] * (len(COLUMNS) - len(raw))))
                 try:
                     out.append(build_row(r, brands, market_override, where))
+                    out[-1]["world"] = name.startswith(WORLD)
                 except DataError as e:
                     raise DataError(f"{where}: {e}") from None
                 key = (r["brand"], r["model"], r["generation"], r["from"])
@@ -334,7 +350,9 @@ def build_row(r: dict, brands: dict, market_override: str, where: str) -> dict:
         raise DataError(f"bad power '{power}'")
 
     connector = r["connector"] or default_connector(group, market, y0, y1eff)
-    early, late, switch = parse_connector(connector)
+    # "obd2?": the car probably has the socket, but no source says so.
+    assumed = connector == "obd2?"
+    early, late, switch = parse_connector(connector.removesuffix("?") if assumed else connector)
     if switch and not (y0 < switch <= y1eff):
         raise DataError(f"connector change {switch} outside {y0}-{y1eff}")
 
@@ -384,6 +402,7 @@ def build_row(r: dict, brands: dict, market_override: str, where: str) -> dict:
         "brand": brand, "model": r["model"], "generation": r["generation"],
         "from": y0, "to": y1, "body": BODY[r["body"]],
         "power": " | ".join(POWER[c] for c in "PDHXEG" if c in power),
+        "assumed": "true" if assumed else "false",
         "early": CONNECTOR[early], "late": CONNECTOR[late], "switch": switch,
         "bus": BUS[bus], "order": order, "location": LOCATION[location],
         "note_de": r["note_de"], "note_en": r["note_en"],
