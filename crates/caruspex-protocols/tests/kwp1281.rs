@@ -273,6 +273,25 @@ fn output_test_without_a_data_byte_is_the_second_try() {
 }
 
 #[test]
+fn output_test_goes_through_every_step_to_the_end() {
+    // Issue 69: the first step answered, the second timed out. The unit
+    // takes three seconds for a step and wants its answer acknowledged
+    // before the next one.
+    let _lang = german();
+    let mut ecu = FakeEcu::default();
+    ecu.actuator_steps = vec![17833, 16825];
+    ecu.actuator_delay_ms = 3000;
+    let mut protocol = connected(ecu);
+    assert_eq!(protocol.actuator_test().as_deref(), Ok("Stellglied 17833"));
+    assert_eq!(protocol.actuator_test().as_deref(), Ok("Stellglied 16825"));
+    assert_eq!(
+        protocol.actuator_test().as_deref(),
+        Ok("Ende der Stellglieddiagnose")
+    );
+    assert!(protocol.keep_alive().is_ok(), "the session goes on");
+}
+
+#[test]
 fn vag_fault_numbers_get_plain_text() {
     let _lang = german();
     let mut ecu = FakeEcu::default();
@@ -421,11 +440,39 @@ fn tables_at_their_ends_stay_inside() {
 }
 
 #[test]
+fn values_an_audi_a6_showed_as_raw_formulas() {
+    // Issue 69: group 001 field 4 of the engine was "Formula 10 65334",
+    // group 003 of the ABS "Formula 34". The arithmetic is that of
+    // kw1281test (MIT); 1B, 1E and 34 stand only there and are marked.
+    let _lang = german();
+    let bits = decode_measurement(0x10, 0xFF, 0x36);
+    assert_eq!(bits.label, "Bitmuster 00110110");
+    assert!(approx(bits.value, 54.0));
+    for (formula, a, b, value, unit) in [
+        (0x34, 200, 50, 0.0, "Nm"),
+        (0x34, 200, 75, 100.0, "Nm"),
+        (0x34, 200, 25, -100.0, "Nm"),
+        // Crankshaft degrees and a quantity that grows with both bytes.
+        (0x1E, 24, 6, 12.0, "Grad"),
+        (0x22, 50, 148, 10.0, "Grad"),
+        (0x22, 50, 108, -10.0, "Grad"),
+        // Before and, negative, after top dead centre.
+        (0x04, 100, 104, 23.0, "Grad v.OT"),
+        (0x04, 100, 150, -23.0, "Grad v.OT"),
+        (0x1B, 100, 150, 22.0, "Grad v.OT"),
+        (0x1B, 100, 100, -28.0, "Grad v.OT"),
+        (0x27, 64, 128, 32.0, "mg/H"),
+    ] {
+        let v = decode_measurement(formula, a, b);
+        assert!(v.valid && approx(v.value, value), "{formula:02X}: {v:?}");
+        assert_eq!(v.unit, unit, "{formula:02X}");
+        let marked = v.label.contains("unbestätigt");
+        assert_eq!(marked, [0x1B, 0x1E, 0x34].contains(&formula), "{v:?}");
+    }
+}
+
+#[test]
 fn a_measuring_value_marked_valid_is_a_number() {
-    // Formula 0x27 divides by A; A = 0 gave infinity (or NaN for B = 0)
-    // and still counted as a valid value.
-    assert!(!decode_measurement(0x27, 0, 5).valid);
-    assert!(!decode_measurement(0x27, 0, 0).valid);
     for formula in 0..=255u8 {
         for a in [0u8, 1, 127, 128, 255] {
             for b in 0..=255u8 {

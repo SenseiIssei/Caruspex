@@ -61,6 +61,20 @@ pub struct CustomReading {
     pub no_value: bool,
 }
 
+/// What became of the control unit in [`CustomPidReader::read_unit`].
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum UnitAnswer {
+    /// It is there, with or without the values asked for.
+    Answered,
+    /// Nobody answered at this address, or on this bus for values that are
+    /// listened for.
+    Silent,
+    /// The adapter did not take the address, so nobody was asked.
+    AdapterRefused,
+    /// No request went out: every value needs the extended session.
+    NotAsked,
+}
+
 /// What the answer of the control unit gave for a value.
 enum Decoded {
     Value,
@@ -131,6 +145,39 @@ pub struct CustomPidReader<'a> {
     current: String,
     equations: HashMap<String, TorqueEquation>,
     signals: HashMap<String, Vec<CanSignal>>,
+    /// Only while [`Self::read_unit`] runs: what is known about its unit.
+    unit: Option<UnitAnswer>,
+}
+
+/// The values in groups that ask one control unit each, in the order the
+/// units first appear, for [`CustomPidReader::read_unit`]. Units with the
+/// other address width than the connection (`home_29bit`) come last, and
+/// after them the values that are only listened for, one group per message.
+pub fn values_by_unit(pids: Vec<CustomPid>, home_29bit: bool) -> Vec<Vec<CustomPid>> {
+    let mut groups: Vec<(u8, String, Vec<CustomPid>)> = Vec::new();
+    for pid in pids {
+        let (rank, key) = if is_monitored(&pid) {
+            (2, pid.request.clone())
+        } else {
+            let foreign = !pid.header.is_empty() && (pid.header.len() > 3) != home_29bit;
+            (u8::from(foreign), address_key(&pid))
+        };
+        match groups.iter_mut().find(|g| g.0 == rank && g.1 == key) {
+            Some(group) => group.2.push(pid),
+            None => groups.push((rank, key, vec![pid])),
+        }
+    }
+    groups.sort_by_key(|g| g.0); // stable
+    groups.into_iter().map(|g| g.2).collect()
+}
+
+/// Asked at an address of its own, where a unit that is there has to answer,
+/// even if only to refuse. At the broadcast address it may stay silent.
+fn asked_directly(pid: &CustomPid) -> bool {
+    !pid.header.is_empty()
+        && !["7DF", "18DB33F1"]
+            .iter()
+            .any(|all| pid.header.eq_ignore_ascii_case(all))
 }
 
 impl<'a> CustomPidReader<'a> {
@@ -141,6 +188,7 @@ impl<'a> CustomPidReader<'a> {
             current: String::new(),
             equations: HashMap::new(),
             signals: HashMap::new(),
+            unit: None,
         }
     }
 
@@ -176,8 +224,39 @@ impl<'a> CustomPidReader<'a> {
             Some(r) if r.len() >= 2 => r,
             _ => return Err(l("Ungültige Anfrage.", "Invalid request.").to_string()),
         };
-        self.address(pid)?;
-        let response = self.uds.request(&request, REQUEST_TIMEOUT_MS)?;
+        match self.unit {
+            Some(UnitAnswer::Silent) if asked_directly(pid) => {
+                return Err(l(
+                    "Steuergerät antwortet nicht",
+                    "Control unit does not respond",
+                )
+                .to_string());
+            }
+            Some(UnitAnswer::AdapterRefused) => {
+                return Err(l(
+                    "Der Adapter nimmt die Adresse nicht an (ATSH/ATCRA).",
+                    "The adapter does not accept the address (ATSH/ATCRA).",
+                )
+                .to_string());
+            }
+            _ => {}
+        }
+        if let Err(error) = self.address(pid) {
+            self.unit = self.unit.map(|_| UnitAnswer::AdapterRefused);
+            return Err(error);
+        }
+        let response = self.uds.request(&request, REQUEST_TIMEOUT_MS);
+        if self.unit.is_some_and(|u| u != UnitAnswer::Answered) {
+            // No value yet: is it there at all? One short question decides,
+            // so that a unit this car does not have costs no more time.
+            let there = response.is_ok() || (asked_directly(pid) && self.uds.tester_present());
+            self.unit = Some(if there {
+                UnitAnswer::Answered
+            } else {
+                UnitAnswer::Silent
+            });
+        }
+        let response = response?;
         // The positive answer repeats everything after the service byte
         // (the identifier), then come the data bytes.
         let echo = request.len() - 1;
@@ -357,6 +436,27 @@ impl<'a> CustomPidReader<'a> {
     /// extended session are not read, see [`Self::read_all_with`].
     pub fn read_all(&mut self, pids: &[CustomPid]) -> Vec<CustomReading> {
         self.read_all_with(pids, None)
+    }
+
+    /// The values of one control unit, a group of [`values_by_unit`], for
+    /// reading everything that is known for a car: nobody can say before
+    /// which of the units it has. Unlike in [`Self::read_all`] one that does
+    /// not answer is left alone after its first value instead of costing the
+    /// timeout of every one.
+    pub fn read_unit(&mut self, pids: &[CustomPid]) -> (UnitAnswer, Vec<CustomReading>) {
+        self.unit = Some(UnitAnswer::NotAsked);
+        let readings = self.read_all(pids);
+        let answer = self.unit.take().unwrap_or(UnitAnswer::NotAsked);
+        if !pids.iter().any(is_monitored) {
+            return (answer, readings);
+        }
+        let heard = readings.iter().any(|r| r.ok || r.no_value);
+        let answer = if heard {
+            UnitAnswer::Answered
+        } else {
+            UnitAnswer::Silent
+        };
+        (answer, readings)
     }
 
     /// [`Self::read_all`], and the values that need the extended diagnostic

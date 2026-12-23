@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import { call, type HealthRow } from "../api";
 import type { IconName } from "../components/Icon";
 import { J1939UnitsCard } from "../components/J1939";
+import { LimitDrift } from "../components/LimitDrift";
 import { ScoreRing } from "../components/ScoreRing";
 import { Term, TermStrip } from "../components/Term";
 import { FindingRow } from "../components/Tiles";
@@ -206,6 +207,8 @@ export default function HealthPage() {
           </div>
         </div>
       </Card>
+
+      {result && !truck ? <LimitDrift /> : null}
 
       <div className="health-columns">
         <Card className="health-findings" title={tr("Befunde")}>

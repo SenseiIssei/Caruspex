@@ -354,6 +354,13 @@ fn can_front_end_answers_like_an_elm327() {
     assert_eq!(elm.read(100), b"?\r\r>");
     elm.write(b"ATRV\r");
     assert_eq!(elm.read(100), b"12.6V\r\r>");
+    // A mask has no effect here, so it is not confirmed.
+    for mask in [&b"ATCF5E8\r"[..], b"ATCM5FF\r"] {
+        elm.write(mask);
+        assert_eq!(elm.read(100), b"?\r\r>");
+    }
+    elm.write(b"ATCFC1\r");
+    assert_eq!(elm.read(100), b"OK\r\r>");
 }
 
 #[test]

@@ -80,6 +80,10 @@ export interface Commands {
   set_zoom: Cmd<{ scale: number }, void>;
   // The strips above and below the page on a phone follow the look.
   set_system_bars: Cmd<{ appearance: string; light: boolean; color: string }, void>;
+  // Android only; says whether there is a voice for the language. Without a
+  // text it only gets the speech output ready.
+  speak: Cmd<{ language: string; text: string }, boolean>;
+  stop_speaking: Cmd<void, void>;
   // Asks GitHub for latest.json of the newest release once; null when up
   // to date or offline.
   check_for_update: Cmd<None, UpdateInfo | null>;
@@ -190,6 +194,11 @@ export interface Commands {
 
   // --- Manufacturer and user values (CustomPids) -------------------------------
   read_custom: Cmd<{ keys: number[] }, void>;
+  // Every value known for the car, one control unit after the other. Stops
+  // the live values; cancel_scan ends it between two units. Answers with
+  // car_values_progress, live_values, car_values_unit and
+  // car_values_finished.
+  read_car_values: Cmd<{ keys: number[] }, void>;
   start_custom_poll: Cmd<{ keys: number[] }, void>;
   import_custom_csv: Cmd<{ path: string }, void>;
 
@@ -278,6 +287,8 @@ export interface Commands {
   pid_packs: Cmd<None, PidPackInfo[]>;
   // The OBDb packs for the detected car: catalog generation and model year (0 = any).
   obdb_packs: Cmd<{ generationId: number | null; year: number }, PidPackInfo[]>;
+  // The ids of the built-in packs with the battery of the detected car.
+  packs_for_car: Cmd<{ generationId: number | null }, string[]>;
   catalog_brands: Cmd<None, string[]>;
   catalog_models: Cmd<{ brand: string }, string[]>;
   catalog_generations: Cmd<{ brand: string; model: string }, VehicleGenerationInfo[]>;
@@ -387,6 +398,15 @@ export interface Events {
   adapter_report: { row: AdapterRow };
   recording_state: { active: boolean; path: string; exchanges: number; error: string };
   custom_read: { ok: number; failed: number; firstError: string };
+  // The control unit asked right now; name is empty when only its address
+  // is known.
+  car_values_progress: { name: string; index: number; total: number };
+  // One control unit is done. read and missing are keys. answer: "silent"
+  // nobody there, "adapter" it does not take the address, "session" the
+  // values need the extended session, "alarm" not asked because that can
+  // set off the alarm.
+  car_values_unit: { answer: "yes" | "silent" | "adapter" | "session" | "alarm"; read: number[]; missing: number[] };
+  car_values_finished: { cancelled: boolean };
   custom_imported: { rows: CustomRow[]; errors: string[] };
   freeze_frames: { frames: FreezeFrameRow[] };
   uds_scan_started: { total: number; generic: boolean; bus?: string; leftOut?: LeftOutRow[] };

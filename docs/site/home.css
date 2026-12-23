@@ -1,0 +1,184 @@
+/* The start page only: the glass car that comes together while scrolling,
+   the pictures of the app and the bands below. */
+.home main { padding: 0; overflow-x: clip; }
+.home main h2 { font-size: clamp(1.75rem, 1.2rem + 2.2vw, 2.75rem); margin: 0 0 .5em; }
+.band { padding: clamp(56px, 8vw, 120px) max(24px, (100vw - 1240px) / 2); }
+.band > p, .words p { max-width: 65ch; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: clamp(20px, 3vw, 36px); }
+
+/* --- The car. It stays in view while the texts pass it, and data-step (set
+   by home.js, 0 without it) says which layers are there. --- */
+.see {
+  display: grid; grid-template: "intro car" auto "steps car" auto / minmax(0, 5fr) minmax(0, 7fr);
+  column-gap: 32px; padding-inline: max(24px, (100vw - 1240px) / 2);
+  color: var(--text);
+  background: var(--bg);
+}
+.intro { grid-area: intro; min-height: calc(100svh - 64px); display: grid; align-content: center; padding-block: 40px; }
+.home .intro h1 { font-size: clamp(2.6rem, 1.4rem + 4.2vw, 4.6rem); line-height: 1.04; letter-spacing: -.025em; margin: 0 0 .45em; }
+.home:is(:lang(ar), :lang(hi)) .intro h1 { line-height: 1.3; letter-spacing: 0; }
+.home:is(:lang(de), :lang(fr), :lang(ru), :lang(uk), :lang(cs), :lang(pl)) .intro h1 { font-size: clamp(2.3rem, 1.3rem + 3.6vw, 4rem); }
+.lead { font-size: clamp(1.1rem, 1rem + .5vw, 1.35rem); line-height: 1.5; color: var(--muted); margin: 0 0 1.6em; max-width: 34ch; }
+.go { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; }
+.steps { grid-area: steps; padding-bottom: 8vh; }
+.step { min-height: 78vh; display: grid; align-content: center; }
+.step p { max-width: 38ch; font-size: 1.15rem; color: var(--muted); margin: 0; }
+.home .step h2 { margin-bottom: .35em; }
+.step h2 a { color: inherit; text-decoration-color: var(--accent); }
+.car { grid-area: car; position: sticky; top: 64px; height: calc(100svh - 64px); display: grid; grid-template-columns: 100%; align-content: center; }
+.car::before { content: ""; position: absolute; inset: 0 -30% 0 -25%; background: radial-gradient(closest-side, #232a66b0, transparent); }
+.frame { position: relative; width: 128%; margin-inline-start: -16%; aspect-ratio: var(--ratio); }
+/* The turntable the car stands on in the app. */
+.frame::before {
+  content: ""; position: absolute; inset: 34% -6% -22%; border-radius: 50%;
+  background: radial-gradient(closest-side, #5ab8ff24, transparent 72%),
+    repeating-radial-gradient(closest-side, transparent 0 15.5%, #8f8cff3d 15.8% 16%);
+  mask: radial-gradient(closest-side, #000 45%, transparent);
+}
+.frame img { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity .7s, transform .9s cubic-bezier(.22, 1, .36, 1); }
+.demo { position: relative; margin: 5% 0 0; text-align: center; color: var(--muted); font-size: .95rem; }
+.chip {
+  position: absolute; left: var(--x); top: var(--y); translate: -50% calc(-100% - var(--stem, 26px)); direction: ltr;
+  padding: 3px 12px; border-radius: 999px; background: #12151df2; border: 1px solid var(--tone); color: var(--text);
+  font: 650 clamp(.8rem, 1.1vw, 1rem)/1.5 ui-monospace, "Cascadia Mono", Consolas, monospace; white-space: nowrap;
+  transition: opacity .5s, transform .6s cubic-bezier(.22, 1, .36, 1);
+}
+.chip::after { content: ""; position: absolute; left: 50%; top: 100%; width: 1px; height: var(--stem, 26px); background: var(--tone); }
+.c5 { --stem: 64px; }
+.c4 { --stem: 44px; }
+/* The shell lifts off, then drivetrain, tank and cooling, supply and at last
+   the network come in and the shell closes again. */
+.car:is([data-step="1"], [data-step="2"], [data-step="3"], [data-step="4"]) .body { transform: translateY(-9%); opacity: .55; }
+.car[data-step="1"] :is(.drivetrain, .energy, .cooling, .electrics, .network),
+.car[data-step="2"] :is(.energy, .cooling, .electrics, .network),
+.car[data-step="3"] :is(.electrics, .network),
+.car[data-step="4"] .network { opacity: 0; }
+.car[data-step="1"] .drivetrain { transform: translateY(7%); }
+.car:is([data-step="1"], [data-step="2"]) :is(.energy, .cooling) { transform: translateY(7%); }
+.car:is([data-step="1"], [data-step="2"], [data-step="3"]) .electrics { transform: translateY(7%); }
+.car:is([data-step="1"], [data-step="2"], [data-step="3"], [data-step="4"]) .network { transform: translateY(7%); }
+.car[data-step="1"] .chip,
+.car[data-step="2"] .chip:not(.c2),
+.car[data-step="3"] .chip:not(.c3),
+.car[data-step="4"] .chip:not(.c4) { opacity: 0; transform: translateY(8px); }
+
+/* --- The app --- */
+.shot { margin: 0; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); box-shadow: var(--shadow); background: #0a0c11; }
+.home .shot img { display: block; width: 100%; border: 0; border-radius: 0; box-shadow: none; }
+/* Without the side bar of the app, so the text in the picture stays large. */
+.cut { aspect-ratio: 1190 / 790; }
+.home .cut img { width: 121%; max-width: none; margin-inline: -21% 0; margin-top: -3.9%; }
+[dir="rtl"] .cut { direction: ltr; }
+.what > .shot { margin-top: clamp(32px, 5vw, 64px); }
+.rows { display: grid; gap: clamp(64px, 9vw, 128px); margin-top: clamp(64px, 9vw, 128px); }
+.row { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 24px clamp(32px, 5vw, 80px); align-items: center; }
+.row:nth-child(even) { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); }
+.row:nth-child(even) .words { order: 1; }
+.words h3 { font-size: clamp(1.4rem, 1.1rem + 1.2vw, 2rem); margin: 0 0 .5em; }
+.words h3 a { color: inherit; text-decoration: none; }
+.words h3 a:hover { color: var(--accent); }
+.words p { margin: 0; color: var(--muted); font-size: 1.15rem; }
+
+/* --- Three steps --- */
+.start { background: var(--panel); }
+.start-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 24px; margin-top: 40px; }
+.start-grid .panel { background: var(--bg); }
+.start-grid .panel:last-child { grid-column: 1 / -1; }
+.start-grid .panel:last-child p { max-width: 80ch; }
+.start-grid h3 { display: flex; gap: 16px; align-items: center; font-size: 1.35rem; margin: 0 0 .8em; }
+.start-grid h3 span { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--button); color: var(--button-text); font-size: 1.15rem; }
+.start-grid p:last-child { margin-bottom: 0; }
+.downloads { display: flex; flex-wrap: wrap; gap: 10px; }
+.downloads a { padding: 10px 16px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--muted); color: var(--text); text-decoration: none; font-weight: 600; line-height: 1.4; }
+.downloads a:hover { box-shadow: inset 0 0 0 2px var(--accent); }
+.downloads a.mine { background: var(--button); color: var(--button-text); box-shadow: none; }
+
+/* --- Where next, without installing --- */
+.next { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px clamp(32px, 6vw, 96px); align-items: start; }
+.next ol { padding-inline-start: 1.4em; margin: 0; }
+.next li { padding-block: .35em; }
+.next .note { margin: 0; padding: 20px 28px; }
+.next > .panel { height: 100%; }
+.next .panel p:first-child { margin-top: 0; }
+.next > h2 { grid-column: 1 / -1; margin-bottom: -.4em !important; }
+.search { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 20px; }
+.search label { flex-basis: 100%; font-weight: 600; }
+.search input { font: inherit; padding: 10px 16px; border-radius: 12px; border: 1px solid var(--muted); background: var(--bg); color: var(--text); width: 10em; min-width: 0; }
+.search .miss { flex-basis: 100%; margin: 0; }
+
+/* --- What it knows and what is tested --- */
+.known { background: var(--panel); }
+.numbers { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 24px; margin: 48px 0 56px; }
+.numbers dt { font-size: clamp(1rem, .9rem + .5vw, 1.25rem); color: var(--muted); max-width: 12em; }
+.numbers dd { margin: 0; font: 800 clamp(2.75rem, 1rem + 7vw, 6.5rem)/1 "Plus Jakarta Sans", system-ui, sans-serif; letter-spacing: -.03em; }
+.numbers div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 8px; }
+.honest { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 16px clamp(32px, 5vw, 80px); border-top: 1px solid var(--line); padding-top: 48px; }
+.honest h2 { font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem) !important; }
+.honest p { margin: 0; }
+
+.join { background: linear-gradient(100deg, #8f8cff, #5ab8ff); color: #0a0c11; }
+.join p { font-size: 1.2rem; margin: 0 0 1.6em; }
+.join .button { background: #0a0c11; color: #fff; }
+.join .button.quiet { background: none; color: #0a0c11; box-shadow: inset 0 0 0 1px #0a0c11; }
+.join :focus-visible { outline-color: #0a0c11; }
+
+.site-map { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 32px; max-width: 1240px; margin: 0 auto 40px; text-align: start; }
+.site-map h2 { font-size: 1.05rem; color: var(--text); margin: 0 0 8px; }
+.site-map ul { list-style: none; margin: 0; padding: 0; }
+.site-map a { display: block; padding: 4px 0; color: var(--muted); text-decoration: none; }
+.site-map a:hover { color: var(--text); text-decoration: underline; }
+.home footer { padding: 64px 24px 40px; }
+
+@media (max-width: 1280px) {
+  .frame { width: 113%; margin-inline-start: -10%; }
+}
+@media (max-width: 860px) {
+  .band { padding-inline: 20px; }
+  .see { display: block; padding-inline: 20px; }
+  .intro { min-height: 0; padding-block: 48px 8px; }
+  /* The car stays below the header, the texts slip away under it. */
+  .car { top: 64px; height: auto; z-index: 1; margin-inline: -20px; padding: 44px 20px 28px; background: linear-gradient(var(--bg) calc(100% - 24px), transparent); overflow: hidden; }
+  .car::before { inset: 0; }
+  .frame { width: 104%; margin-inline: -2%; }
+  .demo { font-size: .9rem; margin-top: 8px; }
+  .chip { --stem: 14px; padding: 1px 8px; font-size: .8rem; }
+  .c4 { --stem: 38px; }
+  .c5 { --stem: 34px; }
+  .step { min-height: 46vh; align-content: start; padding-top: 24px; }
+  .steps { padding-bottom: 0; }
+  .row, .row:nth-child(even), .start-grid, .next, .honest { grid-template-columns: minmax(0, 1fr); }
+  .row:nth-child(even) .words { order: 0; }
+  .start-grid .panel:last-child { grid-column: auto; }
+  /* Closer in, or nothing in the picture can be read. */
+  .cut { aspect-ratio: 1; }
+  .home .cut img { width: 215%; margin-inline: -37% 0; margin-top: -7%; }
+  .numbers { grid-template-columns: minmax(0, 1fr); }
+}
+/* A phone held sideways: no room for a car that stays. */
+@media (max-width: 960px) and (max-height: 480px) {
+  .car { position: relative; top: 0; }
+}
+
+/* --- Motion --- */
+@media (prefers-reduced-motion: no-preference) {
+  /* Once, when the page opens: the parts settle into the shell. */
+  .frame img:not(.body, .wheels) { animation: settle 1.1s cubic-bezier(.22, 1, .36, 1) backwards; }
+  .frame .energy, .frame .cooling { animation-delay: .15s !important; }
+  .frame .electrics { animation-delay: .3s !important; }
+  .frame .network { animation-delay: .45s !important; }
+  .chip { animation: settle .6s .9s cubic-bezier(.22, 1, .36, 1) backwards; }
+  .numbers div, .shot, .start-grid .panel { transition: opacity .7s, transform .9s cubic-bezier(.22, 1, .36, 1); }
+  /* Where scrolling cannot drive an animation, home.js takes the class away
+     when the element comes into view. */
+  .later { opacity: 0; transform: translateY(40px); }
+  @supports (animation-timeline: view()) {
+    .shot { animation: turn-in linear both; animation-timeline: view(); animation-range: entry 0% cover 38%; }
+    .row:nth-child(even) .shot { --from: -7deg; }
+    .numbers div { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% cover 30%; }
+    .numbers div:nth-child(2) { animation-range-end: cover 36%; }
+    .numbers div:nth-child(3) { animation-range-end: cover 42%; }
+  }
+}
+@keyframes settle { from { opacity: 0; transform: translateY(10%); } }
+@keyframes rise { from { transform: translateY(64px); } }
+@keyframes turn-in { from { transform: perspective(1600px) translateY(56px) rotateY(var(--from, 7deg)) rotateX(5deg) scale(.95); } to { transform: perspective(1600px); } }

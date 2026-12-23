@@ -101,7 +101,7 @@ fn hex_id(value: u32, digits: usize) -> String {
 }
 
 /// True if the adapter answered the AT command with OK.
-fn at_ok(elm: &mut Elm327, command: &str) -> bool {
+pub(crate) fn at_ok(elm: &mut Elm327, command: &str) -> bool {
     let r = elm.send(command, AT_TIMEOUT_MS);
     if r.status == ElmStatus::AdapterError {
         return false;
@@ -112,7 +112,7 @@ fn at_ok(elm: &mut Elm327, command: &str) -> bool {
 }
 
 /// Plain text for a negative response code (ISO 14229-1 annex A).
-fn nrc_text(nrc: u8) -> String {
+pub(crate) fn nrc_text(nrc: u8) -> String {
     let text: Option<&str> = match nrc {
         0x10 => Some(l("allgemeine Ablehnung", "general reject")),
         0x11 => Some(l("Dienst wird nicht unterstützt", "service not supported")),
@@ -179,7 +179,7 @@ fn still_busy() -> String {
     .to_string()
 }
 
-fn no_data() -> String {
+pub(crate) fn no_data() -> String {
     l(
         "Keine Antwort vom Steuergerät (NO DATA).",
         "No answer from the control unit (NO DATA).",
@@ -252,7 +252,7 @@ fn raw_line_bytes(line: &str, headers: bool) -> Vec<u8> {
         .collect()
 }
 
-fn raw_frame(bytes: &[u8]) -> String {
+pub(crate) fn raw_frame(bytes: &[u8]) -> String {
     (0..8)
         .map(|i| format!("{:02X}", bytes.get(i).copied().unwrap_or(0x00)))
         .collect()
@@ -599,6 +599,15 @@ fn clean_ascii(bytes: &[u8]) -> String {
     out.trim_matches(' ').to_string()
 }
 
+/// GM sends a part number as four bytes, the number itself. Empty for any
+/// other length and for an unwritten one (all zero or all FF).
+fn gm_part_number(bytes: &[u8]) -> String {
+    match <[u8; 4]>::try_from(bytes).map(u32::from_be_bytes) {
+        Ok(0 | u32::MAX) | Err(_) => String::new(),
+        Ok(number) => number.to_string(),
+    }
+}
+
 fn status_bits(dtc: &mut UdsDtc, status: u8) {
     dtc.status = status;
     dtc.test_failed = (status & 0x01) != 0;
@@ -680,6 +689,8 @@ pub struct Uds<'a> {
     only_from: Option<String>,
     /// Headers were switched on for that and go off again.
     headers_added: bool,
+    /// The code of the last refusal, `None` after any other answer.
+    refused: Option<u8>,
 }
 
 /// The unit that a request to the OBD broadcast address is meant for, by its
@@ -713,6 +724,7 @@ impl<'a> Uds<'a> {
             home_29bit: None,
             only_from: None,
             headers_added: false,
+            refused: None,
         }
     }
 
@@ -906,13 +918,26 @@ impl<'a> Uds<'a> {
     }
 
     fn exchange(&mut self, bytes: &[u8], timeout_ms: u64) -> Exchange {
-        exchange(
+        let ex = exchange(
             self.elm,
             bytes,
             timeout_ms,
             self.extended,
             self.only_from.as_deref(),
-        )
+        );
+        self.refused = ex.nrc;
+        ex
+    }
+
+    /// The faults of a Saab 9-3 unit after it refused 19 02, over the older
+    /// service A9 81. `None` for every other unit and every other answer.
+    fn older_fault_list(&mut self, unit: &EcuDefinition) -> Option<Result<Vec<UdsDtc>, String>> {
+        if !unit.gm_fault_list || self.refused != Some(0x11) {
+            return None;
+        }
+        let list = crate::gmlan::read_fault_list(self.elm, unit);
+        at_ok(self.elm, SCAN_WAIT);
+        Some(list)
     }
 
     /// Raw request/response for one service, handles 7F xx 78 (still busy).
@@ -1034,6 +1059,33 @@ impl<'a> Uds<'a> {
         info
     }
 
+    /// The identification of a control unit with GM's older protocol (Saab
+    /// 9-3): it refuses service 22 with 7F 22 11 and names itself on service
+    /// 1A, which only reads. `None` when the unit knows 22, or not 1A either.
+    fn read_info_gm(&mut self) -> Option<UdsEcuInfo> {
+        let ex = self.exchange(&[0x22, 0xF1, 0x87], SHORT_REQUEST_MS);
+        if ex.nrc != Some(0x11) {
+            return None;
+        }
+        let info = UdsEcuInfo {
+            vin: clean_ascii(&self.gm_did(0x90)),
+            system_name: clean_ascii(&self.gm_did(0x97)),
+            part_number: gm_part_number(&self.gm_did(0xCB)),
+            hardware_version: gm_part_number(&self.gm_did(0xC1)),
+            software_version: gm_part_number(&self.gm_did(0xC2)),
+            ..UdsEcuInfo::default()
+        };
+        (info != UdsEcuInfo::default()).then_some(info)
+    }
+
+    /// One identifier of service 1A, empty if the ECU does not have it.
+    fn gm_did(&mut self, id: u8) -> Vec<u8> {
+        match self.request(&[0x1A, id], SHORT_REQUEST_MS) {
+            Ok(response) if response.first() == Some(&id) => response[1..].to_vec(),
+            _ => Vec::new(),
+        }
+    }
+
     /// 14 FF FF FF: clears all groups of the selected ECU.
     pub fn clear_dtcs(&mut self) -> Result<(), String> {
         self.request(&[0x14, 0xFF, 0xFF, 0xFF], CLEAR_REQUEST_MS)
@@ -1093,6 +1145,9 @@ pub fn bmw_survey(elm: &mut Elm327) -> Vec<u8> {
     found.dedup();
     found
 }
+
+/// How long the adapter waits for an answer during a scan.
+const SCAN_WAIT: &str = "ATST32";
 
 /// Progress callback of [`scan_ecus`]: index, total, name of the ECU.
 pub type ScanProgress<'a> = dyn FnMut(usize, usize, &str) + 'a;
@@ -1231,7 +1286,7 @@ fn scan(
     // twice per address. 200 ms instead of the 400 ms set at connect is
     // still four times what UDS gives an ECU for its first answer (P2 =
     // 50 ms), and a slow ECU says 7F xx 78 well within it.
-    let shortened = can && at_ok(elm, "ATST32");
+    let shortened = can && at_ok(elm, SCAN_WAIT);
 
     {
         let mut uds = Uds::with_both_widths(elm);
@@ -1278,23 +1333,51 @@ fn scan(
                 out.push(ecu);
                 continue;
             }
-            ecu.info = uds.read_info();
+            // Only the units of the Saab list are asked with 1A.
+            let older = if def.family == "SAAB" {
+                uds.read_info_gm()
+            } else {
+                None
+            };
+            let by_older_service = older.is_some();
+            ecu.info = older.unwrap_or_else(|| uds.read_info());
             match uds.read_dtcs(0xFF) {
                 Ok(dtcs) => {
                     ecu.dtcs = dtcs;
                     ecu.dtcs_read = true;
                 }
-                Err(error) => {
-                    ecu.dtcs_read = false;
-                    ecu.note = format!(
-                        "{}{}",
-                        l(
-                            "Fehlerspeicher nicht lesbar. ",
-                            "Fault memory not readable. "
-                        ),
-                        error
-                    );
+                Err(error) => match uds.older_fault_list(def) {
+                    Some(Ok(dtcs)) => {
+                        ecu.dtcs = dtcs;
+                        ecu.dtcs_read = true;
+                        ecu.note = l(
+                            "Die Fehlerliste kam über den älteren GM-Dienst A9. Am Auto noch nicht geprüft.",
+                            "The fault list came over GM's older service A9. Not yet checked on a car.",
+                        )
+                        .to_string();
+                    }
+                    older => {
+                        let error = older.and_then(Result::err).unwrap_or(error);
+                        ecu.dtcs_read = false;
+                        ecu.note = format!(
+                            "{}{}",
+                            l(
+                                "Fehlerspeicher nicht lesbar. ",
+                                "Fault memory not readable. "
+                            ),
+                            error
+                        );
+                    }
+                },
+            }
+            if by_older_service {
+                if !ecu.note.is_empty() {
+                    ecu.note.push(' ');
                 }
+                ecu.note.push_str(l(
+                    "Die Kennungen kamen über den älteren GM-Dienst 1A. Was Systemname und Teilenummer bedeuten, sagt nur eine Quelle.",
+                    "The identification came over GM's older service 1A. Only one source says what system name and part number mean.",
+                ));
             }
             out.push(ecu);
         }

@@ -211,6 +211,18 @@ fn a_car_without_codes_that_still_answers_has_no_faults() {
 }
 
 #[test]
+fn a_refused_fault_list_is_not_an_empty_one() {
+    for protocol in ["3", "6"] {
+        for pending in ["NO DATA", "47 00"] {
+            let answers = [ALIVE, ("03", "7F 03 11"), ("07", pending)];
+            let mut elm = scripted_on(protocol, &answers);
+            let read = Obd2::new(&mut elm).read_faults();
+            assert!(read.is_err(), "{protocol} {pending}: {read:?}");
+        }
+    }
+}
+
+#[test]
 fn a_car_that_answers_nothing_any_more_is_not_free_of_faults() {
     let mut elm = scripted(&[]);
     let error = Obd2::new(&mut elm).read_faults().expect_err("not read");
