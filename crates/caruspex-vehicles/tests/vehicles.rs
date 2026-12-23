@@ -144,6 +144,7 @@ fn nissan_and_ud_write_a_year_only_in_some_plants() {
         ("JNCMK25E07A123456", 2007),
         ("VSKCTND40U0123456", 0),
         ("MNTCB2D23A0012345", 0),
+        ("7A7222BD2V5123456", 0),
         ("MBHZF63S00G123456", 0),
         ("VWASHTF2475123456", 2007),
     ] {

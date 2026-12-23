@@ -329,7 +329,7 @@ LA7,"Geely (Radar, Farizon)",Geely|Farizon|Radar,STD,NO_CODE,NO_COUNTRY
 7A1,Mitsubishi Motors New Zealand,Mitsubishi,STD,NO_CODE,NO_COUNTRY
 7A3,Honda New Zealand,Honda,UNK,NO_CODE,NO_COUNTRY
 7A5,Ford New Zealand,Ford,UNK,NO_CODE,NO_COUNTRY
-7A7,Nissan New Zealand,Nissan,UNK,NO_CODE,NO_COUNTRY
+7A7,Nissan New Zealand,Nissan,NO_YEAR,NO_CODE,NO_COUNTRY
 8A3,Scania Argentina,Scania,UNK,NO_CODE,NO_COUNTRY
 8AB,Mercedes-Benz Argentina,Mercedes-Benz,UNK,NO_CODE,NO_COUNTRY
 8AC,Mercedes-Benz Argentina,Mercedes-Benz,UNK,NO_CODE,NO_COUNTRY
@@ -371,7 +371,7 @@ ABM,BMW South Africa,BMW,UNK,NO_CODE,NO_COUNTRY
 AC5,Hyundai Automotive South Africa,Hyundai,UNK,NO_CODE,NO_COUNTRY
 ACV,Isuzu Motors South Africa,Isuzu,UNK,NO_CODE,NO_COUNTRY
 ADB,Mercedes-Benz South Africa,Mercedes-Benz,UNK,NO_CODE,NO_COUNTRY
-ADN,Nissan South Africa,Nissan,UNK,NO_CODE,NO_COUNTRY
+ADN,Nissan South Africa,Nissan,NO_YEAR,NO_CODE,NO_COUNTRY
 ADX,Tata South Africa,Tata,UNK,NO_CODE,NO_COUNTRY
 AFB,Ford South Africa (Mazda BT-50),Mazda,UNK,NO_CODE,NO_COUNTRY
 AFZ,Fiat Auto South Africa,Fiat,UNK,NO_CODE,NO_COUNTRY
