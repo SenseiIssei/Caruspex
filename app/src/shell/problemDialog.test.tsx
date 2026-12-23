@@ -21,6 +21,13 @@ describe("the private page", () => {
     expect(PRIVATE_PAGE).toBe("https://github.com/SenseiIssei/Caruspex/security/advisories/new");
   });
 
+  it("stands in every file that leads to a public issue", () => {
+    const sources = import.meta.glob<string>("../**/*.tsx", { query: "?raw", import: "default", eager: true });
+    const files = Object.entries(sources).filter(([name, text]) => !name.includes(".test.") && /ISSUE_PAGE|issues\/new/.test(text));
+    expect(files.map(([name]) => name.split("/").pop()).sort()).toEqual(["KklFirstTestPage.tsx", "ProblemDialog.tsx", "ShareRecording.tsx"]);
+    for (const [name, text] of files) expect(text, name).toContain("<SecurityLink />");
+  });
+
   it("stands in the window, after a crash and when sharing a recording", () => {
     reportProblem();
     expect(renderToStaticMarkup(<ProblemHost />)).toContain(PRIVATE);
