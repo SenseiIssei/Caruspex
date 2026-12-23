@@ -1626,7 +1626,7 @@ fn a_honda_shows_its_year_and_its_motorcycles_are_no_cars() {
     assert_eq!(year("JHMGR3860MX000001"), 2021);
     assert_eq!(year("JHMEG8640PS000001"), 1993);
     // NC1 is the NSX of the car plant and an NC750 of the motorcycle plant.
-    assert_eq!(models_of("19UNC1B09JY000001").0, "");
+    assert_eq!(models_of("19UNC1B09JY000001").0, "Acura NSX NC1");
     let bike = catalog::match_vin(&decode_vin("JH2NC1000JK000001", 2026));
     assert!(bike.generation.is_none_or(|g| g.model != "NSX"));
 }
@@ -1742,8 +1742,56 @@ fn one_table_names_the_models_of_all_makers() {
     // Volvo: only where the check digit fits, per model year.
     let volvo = with_check_digit("YV4EH0KA0S1000001");
     assert_eq!(models_of(&volvo), ("Volvo EX90 I".to_string(), false));
-    let europe = catalog::match_vin(&decode_vin("YV1XZ16K1S2000001", 2026));
-    assert!(europe.generation.is_none());
+}
+
+#[test]
+fn a_volvo_for_europe_names_its_model_at_positions_4_and_5() {
+    let _g = lock();
+    for (vin, want) in [
+        ("YV1XZ16K1S2000001", "Volvo XC40 I"),
+        ("YV1UZ25V0K1000001", "Volvo XC60 II"),
+        ("LYVUZ25V0N1000001", "Volvo XC60 II"),
+        ("YV1BW84F0C1000001", "Volvo V70 III"),
+        // Two series each: the year decides.
+        ("YV1LS5502V2000001", "Volvo 850 I"),
+        ("YV1LS5502W2000001", "Volvo S70 I"),
+        ("YV1LW5502T2000001", "Volvo 850 I"),
+        ("YV1LW5502X2000001", "Volvo V70 I"),
+        // The same two letters: a Volvo and a Polestar.
+        ("YV1VS1550X2000001", "Volvo S40 I"),
+        ("LPSVSEDEEML000001", "Polestar Polestar 2 I"),
+        ("YSMVSEDE0PL000001", "Polestar Polestar 2 I"),
+        // Built in the Netherlands.
+        ("XLBKC1550PC000001", "Volvo 440 I"),
+    ] {
+        assert_eq!(models_of(vin), (want.to_string(), false), "{vin}");
+    }
+    // 70 stands for the 740 and the 760.
+    assert_eq!(
+        models_of("YV1704850G1000001"),
+        ("740|760".to_string(), true)
+    );
+    // MV was the V40 until 2019. In North America the letters mean something
+    // else from 2010 on, which only counts with a check digit that fits.
+    assert_eq!(models_of("YV1MV3600E2000001").0, "Volvo V40 II");
+    assert_eq!(models_of("YV1MV36K0S2000001").0, "");
+}
+
+#[test]
+fn trucks_of_volvo_and_daf_name_their_model() {
+    let _g = lock();
+    assert_eq!(models_of("YV2RT40A0KB000001").0, "Volvo Trucks FH FH4");
+    assert_eq!(models_of("YV5RT40A0PA000001").0, "Volvo Trucks FH FH5");
+    // FM and FMX carry the same letters.
+    assert_eq!(models_of("YV2XG30G0HA000001"), ("FM|FMX".to_string(), true));
+    // A DAF carries no year, and its letters stand further back.
+    let daf = decode_vin("XLRTEH4300G000001", 2026);
+    assert_eq!((daf.brand.as_str(), daf.model_year), ("DAF", 0));
+    assert_eq!(models_of("XLRTEH4300G000001").0, "DAF XF Euro 6");
+    assert_eq!(
+        models_of("XLRTEF5300G000001"),
+        ("XD|XF|XG".to_string(), true)
+    );
 }
 
 /// Cars sold outside Europe and North America (data/vehicles/world_*.csv):
