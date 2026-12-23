@@ -1,0 +1,7 @@
+{
+ "c-service-locks-1": "Caruspex ne peut pas encore adapter le boîtier papillon de cette voiture. Le calculateur parle KWP2000, et aucune méthode sûre n'est documentée pour cela.",
+ "c-service-locks-2": "L'en-tête n'est pas une adresse de diagnostic habituelle : ",
+ "c-service-locks-3": "Non envoyé : Caruspex n'ouvre pas cette session de diagnostic.",
+ "c-service-locks-4": "Non envoyé : les réglages de base ne sont disponibles que pour le calculateur moteur et uniquement avec les blocs de mesure 060 et 098.",
+ "c-service-locks-5": "Le test des sorties n'est disponible que pour le moteur (01), la climatisation (08) et l'électricité centrale (09). Il actionne de vraies pièces et reste donc bloqué pour tous les autres calculateurs."
+}

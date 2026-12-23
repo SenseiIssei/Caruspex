@@ -1010,7 +1010,6 @@ const kkl = {
   tick: 0,
   timer: 0 as ReturnType<typeof setInterval> | 0,
   actuator: -1,
-  session: 0x85,
 };
 
 function protocolName(kwp2000: boolean): string {
@@ -1075,7 +1074,6 @@ async function openKkl(device: string, address: number): Promise<void> {
     emit("kkl_message", { message: portError(device), isError: true });
     return;
   }
-  kkl.session = settings().basicSettingSession;
   await wait(2600);
   const unit = klineCar.get(address);
   if (!unit) {
@@ -1096,7 +1094,9 @@ async function openKkl(device: string, address: number): Promise<void> {
   emit("kkl_connected", { connected: true, identification: identification.join("  |  ") });
   emit("kkl_protocol", { protocolName: name, isKwp2000: unit.kwp2000 });
   emit("kkl_message", {
-    message: t(W, "Verbunden mit %1 über %2. Vor dem Start die Punkte oben prüfen.", kklEcuName(address), name),
+    message: unit.kwp2000
+      ? t(W, "Verbunden mit %1 über %2.", kklEcuName(address), name)
+      : t(W, "Verbunden mit %1 über %2. Vor dem Start die Punkte oben prüfen.", kklEcuName(address), name),
     isError: false,
   });
   log(t(W, "KWP1281 verbunden: %1", identification.join(" / ")));
@@ -1125,23 +1125,13 @@ function basicSettingValues(group: number, tick: number): MeasuredValue[] | stri
       : L("Grundeinstellung ", "Basic settings ") + group + L(" kennt dieses Steuergerät nicht", " are not supported by this control unit");
   }
   if (kkl.kwp2000) {
-    // KWP2000 opens a session instead; which type the MED accepts is the
-    // guesswork the page warns about. 0x89 only reads.
-    if (kkl.session === 0x86 || kkl.session === 0x87) {
-      return (
-        L("Sitzungsart 0x", "Session type 0x") +
-        hex(kkl.session, 2) +
-        L(" abgelehnt: ", " rejected: ") +
-        L("Unterfunktion wird nicht unterstützt", "Sub-function not supported")
-      );
-    }
-    const learning = kkl.session !== 0x89;
+    // Reading only: basic settings are closed over KWP2000.
     if (group === 98) {
-      const { angle, step } = learningAngle(learning ? tick : 0);
+      const { angle, step } = learningAngle(0);
       return [
         { label: L("Spannung", "Voltage"), value: Math.round((0.5 + angle * 0.04) * 1000) / 1000, unit: "V" },
         { label: L("Spannung", "Voltage"), value: Math.round((4.5 - angle * 0.04) * 1000) / 1000, unit: "V" },
-        { label: L("Zähler", "Counter"), value: learning ? step : 0, unit: "" },
+        { label: L("Zähler", "Counter"), value: step, unit: "" },
         { label: L("Winkel", "Angle"), value: Math.round(angle * 10) / 10, unit: grad() },
       ];
     }
@@ -1205,6 +1195,16 @@ function basicSettingTick(): void {
 function startBasicSetting(group: number, watch = false): void {
   if (!kkl.open) {
     emit("kkl_message", { message: t(W, "Erst das KKL-Kabel verbinden."), isError: true });
+    return;
+  }
+  if (kkl.kwp2000 && !watch) {
+    emit("kkl_message", {
+      message: L(
+        "Bei diesem Auto kann Caruspex die Drosselklappe noch nicht anlernen. Das Steuergerät spricht KWP2000, und dafür ist kein sicherer Weg belegt.",
+        "Caruspex cannot adapt the throttle body of this car yet. The control unit speaks KWP2000, and no safe way is documented for that.",
+      ),
+      isError: true,
+    });
     return;
   }
   kkl.group = group;
@@ -1543,7 +1543,7 @@ export const workshopHandlers: PartialHandlers = {
       ? base
       : [...base, { device: KKL_PORT, description: "FTDI FT232R USB UART (KKL 409.1)", likelyAdapter: true }];
   },
-  kkl_ecus: (): KklEcuInfo[] => KKL_ECUS.map(([address]) => ({ address, name: kklEcuName(address) })),
+  kkl_ecus: (): KklEcuInfo[] => KKL_ECUS.map(([address]) => ({ address, name: kklEcuName(address), outputTest: [0x01, 0x08, 0x09].includes(address) })),
   open_kkl: ({ device, ecuAddress }) => {
     void openKkl(device, ecuAddress);
   },
@@ -1551,10 +1551,6 @@ export const workshopHandlers: PartialHandlers = {
   start_basic_setting: ({ group }) => startBasicSetting(group),
   watch_measuring_group: ({ group }) => startBasicSetting(group, true),
   stop_basic_setting: () => stopBasicSetting(),
-  set_basic_setting_session: ({ mode }) => {
-    kkl.session = mode;
-    log(t(W, "Sitzungsart für die Grundeinstellung: 0x%1", hex(mode, 2)));
-  },
   scan_all_ecus: ({ device, clearAttempts }) => {
     void scanAllEcus(device, clearAttempts);
   },

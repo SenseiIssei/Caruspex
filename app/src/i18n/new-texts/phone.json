@@ -1,28 +1,5 @@
 [
  {
-  "context": "caruspex::ConnectPage",
-  "de": "Auf Verbinden drücken. Beim ersten Mal dauert es ein paar Sekunden, bis das Protokoll gefunden ist.",
-  "en": "Press Connect. The first time, it takes a few seconds to find the protocol.",
-  "tr": {
-   "es": "Pulsa Conectar. La primera vez tarda unos segundos en encontrar el protocolo.",
-   "fr": "Appuyez sur Connecter. La première fois, il faut quelques secondes pour trouver le protocole.",
-   "pt": "Toque em Conectar. Na primeira vez leva alguns segundos para achar o protocolo.",
-   "it": "Premi Collega. La prima volta ci vogliono alcuni secondi per trovare il protocollo.",
-   "nl": "Druk op Verbinden. De eerste keer duurt het een paar seconden om het protocol te vinden.",
-   "pl": "Naciśnij Połącz. Za pierwszym razem znalezienie protokołu zajmuje kilka sekund.",
-   "cs": "Stiskněte Připojit. Poprvé to trvá pár sekund, než se najde protokol.",
-   "ru": "Нажмите «Подключиться». В первый раз поиск протокола занимает несколько секунд.",
-   "uk": "Натисніть «Підключитися». Вперше пошук протоколу займає кілька секунд.",
-   "tr": "Bağlan düğmesine basın. İlk seferde protokolü bulmak birkaç saniye sürer.",
-   "ar": "اضغط على اتصال. في المرة الأولى يستغرق العثور على البروتوكول بضع ثوانٍ.",
-   "zh": "点击连接。第一次需要几秒钟来查找协议。",
-   "ja": "「接続」を押してください。初回はプロトコルを見つけるまで数秒かかります。",
-   "ko": "연결을 누르세요. 처음에는 프로토콜을 찾느라 몇 초 걸립니다.",
-   "hi": "\"जुड़ें\" दबाएँ। पहली बार प्रोटोकॉल ढूँढने में कुछ सेकंड लगते हैं।",
-   "id": "Tekan Sambungkan. Pertama kali butuh beberapa detik untuk menemukan protokolnya."
-  }
- },
- {
   "context": "caruspex::FaultsPage",
   "de": "Jeder Eintrag mit Dringlichkeit: was er bedeutet, ob das Auto noch fahren darf und wo man nachsehen kann.",
   "en": "Every entry with its urgency: what it means, whether the car is still safe to drive and where to look.",

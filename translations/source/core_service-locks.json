@@ -1,0 +1,27 @@
+[
+ {
+  "id": "c-service-locks-1",
+  "de": "Bei diesem Auto kann Caruspex die Drosselklappe noch nicht anlernen. Das Steuergerät spricht KWP2000, und dafür ist kein sicherer Weg belegt.",
+  "en": "Caruspex cannot adapt the throttle body of this car yet. The control unit speaks KWP2000, and no safe way is documented for that."
+ },
+ {
+  "id": "c-service-locks-2",
+  "de": "Header ist keine übliche Diagnoseadresse: ",
+  "en": "Header is no usual diagnostic address: "
+ },
+ {
+  "id": "c-service-locks-3",
+  "de": "Nicht gesendet: Diese Diagnosesitzung öffnet Caruspex nicht.",
+  "en": "Not sent: Caruspex does not open this diagnostic session."
+ },
+ {
+  "id": "c-service-locks-4",
+  "de": "Nicht gesendet: Die Grundeinstellung gibt es nur beim Motorsteuergerät und nur mit den Messwertblöcken 060 und 098.",
+  "en": "Not sent: basic settings are only available for the engine control unit and only with the measuring blocks 060 and 098."
+ },
+ {
+  "id": "c-service-locks-5",
+  "de": "Den Stellgliedtest gibt es nur beim Motor (01), bei der Klimaanlage (08) und bei der Zentralelektrik (09). Er schaltet echte Bauteile und ist darum bei allen anderen Steuergeräten gesperrt.",
+  "en": "The output test is only available for the engine (01), the air conditioning (08) and the central electrics (09). It switches real parts, so it is closed for all other control units."
+ }
+]

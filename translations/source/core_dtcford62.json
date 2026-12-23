@@ -1,0 +1,537 @@
+[
+ {
+  "id": "c-dtcford62-1",
+  "de": "Anforderung der Klimaanlage",
+  "en": "A/C request"
+ },
+ {
+  "id": "c-dtcford62-2",
+  "de": "Klimaanlage schaltet zu oft ein und aus",
+  "en": "Air conditioning switches on and off too often"
+ },
+ {
+  "id": "c-dtcford62-3",
+  "de": "Stellmotor der Luftverteilungsklappe",
+  "en": "Air distribution flap motor"
+ },
+ {
+  "id": "c-dtcford62-4",
+  "de": "Airbag-Steuergerät passt nicht zum Fahrzeug",
+  "en": "Airbag control unit version does not suit the vehicle"
+ },
+ {
+  "id": "c-dtcford62-5",
+  "de": "Airbag-Warnleuchte",
+  "en": "Airbag warning lamp"
+ },
+ {
+  "id": "c-dtcford62-6",
+  "de": "Airbag-Warnton",
+  "en": "Airbag warning tone"
+ },
+ {
+  "id": "c-dtcford62-7",
+  "de": "Ein anderes Steuergerät meldet einen Fehler",
+  "en": "Another control unit reports a fault"
+ },
+ {
+  "id": "c-dtcford62-8",
+  "de": "Ladekontrollleuchte (zwei Generatoren)",
+  "en": "Battery warning lamp (two generators)"
+ },
+ {
+  "id": "c-dtcford62-9",
+  "de": "Bremsensteuergerät lässt den Verbrennungsmotor weiterlaufen",
+  "en": "Brake control unit keeps the combustion engine running"
+ },
+ {
+  "id": "c-dtcford62-10",
+  "de": "Bremssignal auf dem SCP-Datenbus",
+  "en": "Brake signal on the SCP data bus"
+ },
+ {
+  "id": "c-dtcford62-11",
+  "de": "CAN-Verbindung zwischen Motorsteuergerät und Ladedrucksteller",
+  "en": "CAN connection between the engine control unit and the boost pressure actuator"
+ },
+ {
+  "id": "c-dtcford62-12",
+  "de": "Nockenwellenversteller Bank %1",
+  "en": "Camshaft actuator bank %1"
+ },
+ {
+  "id": "c-dtcford62-13",
+  "de": "Nockenwelle Bank %1 zu weit in Richtung früh",
+  "en": "Camshaft timing bank %1 too far advanced"
+ },
+ {
+  "id": "c-dtcford62-14",
+  "de": "Nockenwelle Bank %1 zu weit in Richtung spät",
+  "en": "Camshaft timing bank %1 too far retarded"
+ },
+ {
+  "id": "c-dtcford62-15",
+  "de": "Ändern der Fahrzeugausstattung im Steuergerät",
+  "en": "Changing the vehicle options in the control unit"
+ },
+ {
+  "id": "c-dtcford62-16",
+  "de": "Magnetventil der Schubkupplung im Getriebe",
+  "en": "Coast clutch solenoid"
+ },
+ {
+  "id": "c-dtcford62-17",
+  "de": "Verbindung zwischen Motorsteuergerät und Einspritzdüsen-Treibermodul",
+  "en": "Communication between the engine control unit and the injector driver module"
+ },
+ {
+  "id": "c-dtcford62-18",
+  "de": "Verbindung zwischen Wegfahrsperre und Motorsteuergerät",
+  "en": "Communication between the immobiliser and the engine control unit"
+ },
+ {
+  "id": "c-dtcford62-19",
+  "de": "Bedingungen für den Selbsttest der Sekundärluft nicht erfüllt",
+  "en": "Conditions for the secondary air self-test not met"
+ },
+ {
+  "id": "c-dtcford62-20",
+  "de": "Kurbelwellen- oder Nockenwellensensor",
+  "en": "Crankshaft or camshaft position sensor"
+ },
+ {
+  "id": "c-dtcford62-21",
+  "de": "Unfalldatenspeicher voll",
+  "en": "Crash data memory full"
+ },
+ {
+  "id": "c-dtcford62-22",
+  "de": "Stromkreis eines Crashsensors",
+  "en": "Crash sensor circuit"
+ },
+ {
+  "id": "c-dtcford62-23",
+  "de": "Tempomat kann die Geschwindigkeit nicht halten",
+  "en": "Cruise control cannot hold the speed"
+ },
+ {
+  "id": "c-dtcford62-24",
+  "de": "Signal der Tempomatschalter",
+  "en": "Cruise control switch signal"
+ },
+ {
+  "id": "c-dtcford62-25",
+  "de": "Stromkreis eines Kopfairbags",
+  "en": "Curtain airbag circuit"
+ },
+ {
+  "id": "c-dtcford62-26",
+  "de": "Signal der Zylindererkennung",
+  "en": "Cylinder identification signal"
+ },
+ {
+  "id": "c-dtcford62-27",
+  "de": "Auslöseanzeige des Rückhaltesystems",
+  "en": "Deployment indicator of the restraint system"
+ },
+ {
+  "id": "c-dtcford62-28",
+  "de": "AGR-Positionssensor, unterer oder oberer Anschlag",
+  "en": "EGR position sensor minimum or maximum stop"
+ },
+ {
+  "id": "c-dtcford62-29",
+  "de": "Tankentlüftung - Durchfluss fehlt oder ist zu gering",
+  "en": "EVAP purge flow missing or too low"
+ },
+ {
+  "id": "c-dtcford62-30",
+  "de": "Freigabeausgang für das Einspritz-Treibergerät (EDU)",
+  "en": "Enable output for the injector driver unit (EDU)"
+ },
+ {
+  "id": "c-dtcford62-31",
+  "de": "Kennung des Motorsteuergeräts in der Wegfahrsperre",
+  "en": "Engine control unit identification in the immobiliser"
+ },
+ {
+  "id": "c-dtcford62-32",
+  "de": "Motordrehzahl stieg im Selbsttest nicht genug an",
+  "en": "Engine speed did not rise enough during the self-test"
+ },
+ {
+  "id": "c-dtcford62-33",
+  "de": "Abgastemperatursensoren Bank %1 passen nicht zusammen",
+  "en": "Exhaust gas temperature sensors bank %1 do not agree"
+ },
+ {
+  "id": "c-dtcford62-34",
+  "de": "Abgastemperatur außerhalb des Bereichs, Lambdasonden nicht geprüft",
+  "en": "Exhaust temperature out of range, oxygen sensors not tested"
+ },
+ {
+  "id": "c-dtcford62-35",
+  "de": "Fehlercodes im Einspritzdüsen-Treibermodul gespeichert",
+  "en": "Fault codes stored in the injector driver module"
+ },
+ {
+  "id": "c-dtcford62-36",
+  "de": "Rückmeldesignal der Einspritzelektronik",
+  "en": "Feedback signal of the injection electronics"
+ },
+ {
+  "id": "c-dtcford62-37",
+  "de": "Weniger als zwei Schlüssel in der Wegfahrsperre angelernt",
+  "en": "Fewer than two keys registered in the immobiliser"
+ },
+ {
+  "id": "c-dtcford62-38",
+  "de": "Stromkreis eines Frontairbags",
+  "en": "Front airbag circuit"
+ },
+ {
+  "id": "c-dtcford62-39",
+  "de": "Kraftstoffdruckregler",
+  "en": "Fuel pressure regulator"
+ },
+ {
+  "id": "c-dtcford62-40",
+  "de": "Drehzahlsteuerung der Kraftstoffpumpe, Primärkreis",
+  "en": "Fuel pump speed control, primary circuit"
+ },
+ {
+  "id": "c-dtcford62-41",
+  "de": "Erregeranschluss Generator %1",
+  "en": "Generator %1 field terminal"
+ },
+ {
+  "id": "c-dtcford62-42",
+  "de": "Glühkerzenüberwachung Bank %1",
+  "en": "Glow plug monitoring bank %1"
+ },
+ {
+  "id": "c-dtcford62-43",
+  "de": "Glühkerzen Bank %1",
+  "en": "Glow plugs bank %1"
+ },
+ {
+  "id": "c-dtcford62-44",
+  "de": "Hybridsteuerung hat das Rückgewinnungsbremsen abgeschaltet",
+  "en": "Hybrid control has switched off regenerative braking"
+ },
+ {
+  "id": "c-dtcford62-45",
+  "de": "Hybridsteuerung hat den Verbrennungsmotor abgeschaltet",
+  "en": "Hybrid control has switched off the combustion engine"
+ },
+ {
+  "id": "c-dtcford62-46",
+  "de": "Hybridsteuerung hat den Antrieb abgeschaltet",
+  "en": "Hybrid control has switched off the drive"
+ },
+ {
+  "id": "c-dtcford62-47",
+  "de": "Hybridsteuerung hat den Fahrmotor abgeschaltet",
+  "en": "Hybrid control has switched off the drive motor"
+ },
+ {
+  "id": "c-dtcford62-48",
+  "de": "Hybridsteuerung hat den Generator abgeschaltet",
+  "en": "Hybrid control has switched off the generator"
+ },
+ {
+  "id": "c-dtcford62-49",
+  "de": "Hybridsteuerung hat die Hochvoltbatterie abgeschaltet",
+  "en": "Hybrid control has switched off the high voltage battery"
+ },
+ {
+  "id": "c-dtcford62-50",
+  "de": "Hybridsteuerung hat das Getriebe abgeschaltet",
+  "en": "Hybrid control has switched off the transmission"
+ },
+ {
+  "id": "c-dtcford62-51",
+  "de": "Signal Zündung ein (Run/Start)",
+  "en": "Ignition on signal (run/start)"
+ },
+ {
+  "id": "c-dtcford62-52",
+  "de": "Antenne der Wegfahrsperre",
+  "en": "Immobiliser antenna"
+ },
+ {
+  "id": "c-dtcford62-53",
+  "de": "Kennung der Wegfahrsperre",
+  "en": "Immobiliser identification"
+ },
+ {
+  "id": "c-dtcford62-54",
+  "de": "Einspritzsteuerdruck, Prüfung der Druckspitze",
+  "en": "Injection control pressure, pressure peak test"
+ },
+ {
+  "id": "c-dtcford62-55",
+  "de": "Einspritzventil Zylinder %1, Plusseite zu Masseseite",
+  "en": "Injector cylinder %1, high side to low side"
+ },
+ {
+  "id": "c-dtcford62-56",
+  "de": "Einspritzventile Bank %1",
+  "en": "Injectors bank %1"
+ },
+ {
+  "id": "c-dtcford62-57",
+  "de": "Einspritzventile Bank %1, Plusseite",
+  "en": "Injectors bank %1, high side"
+ },
+ {
+  "id": "c-dtcford62-58",
+  "de": "Verbindungsklappe im Saugrohr Bank %1",
+  "en": "Intake manifold communication control bank %1"
+ },
+ {
+  "id": "c-dtcford62-59",
+  "de": "Steuergerät Nebenabtriebssteuerung (PTO)",
+  "en": "Internal control module power take-off (PTO) control"
+ },
+ {
+  "id": "c-dtcford62-60",
+  "de": "Anlernen der Schlüssel",
+  "en": "Key programming"
+ },
+ {
+  "id": "c-dtcford62-61",
+  "de": "Fensterheber vorne links",
+  "en": "Left front power window"
+ },
+ {
+  "id": "c-dtcford62-62",
+  "de": "Magnetventil für den Leitungsdruck",
+  "en": "Line pressure solenoid"
+ },
+ {
+  "id": "c-dtcford62-63",
+  "de": "Kraftstoffstand zu niedrig - Leistung zwangsweise begrenzt",
+  "en": "Low fuel level - forced limited power"
+ },
+ {
+  "id": "c-dtcford62-64",
+  "de": "Saugrohr-Lufttemperatursensor",
+  "en": "Manifold air temperature sensor"
+ },
+ {
+  "id": "c-dtcford62-65",
+  "de": "Luftmassensignal höher als erwartet",
+  "en": "Mass air flow signal higher than expected"
+ },
+ {
+  "id": "c-dtcford62-66",
+  "de": "Luftmassensignal niedriger als erwartet",
+  "en": "Mass air flow signal lower than expected"
+ },
+ {
+  "id": "c-dtcford62-67",
+  "de": "Technik der Aussetzererkennung (Lage des Nockenwellensensors, Störsignale oder Steuergerät)",
+  "en": "Misfire detection hardware (camshaft sensor position, signal noise or control unit)"
+ },
+ {
+  "id": "c-dtcford62-68",
+  "de": "Überwachungsdaten vom Schaltungs-Steuergerät",
+  "en": "Monitoring data from the gear shift control module"
+ },
+ {
+  "id": "c-dtcford62-69",
+  "de": "Überwachungsdaten vom Getriebesteuergerät",
+  "en": "Monitoring data from the transmission control module"
+ },
+ {
+  "id": "c-dtcford62-70",
+  "de": "Überwachungsdaten vom Fahrstufen-Steuergerät",
+  "en": "Monitoring data from the transmission range control module"
+ },
+ {
+  "id": "c-dtcford62-71",
+  "de": "Keine Verbindung zwischen Kraftstoffpumpen-Steuergerät und Airbag-Steuergerät",
+  "en": "No communication between the fuel pump control module and the airbag control unit"
+ },
+ {
+  "id": "c-dtcford62-72",
+  "de": "PCV-Heizung",
+  "en": "PCV heater"
+ },
+ {
+  "id": "c-dtcford62-73",
+  "de": "Park-/Neutralschalter",
+  "en": "Park/neutral switch"
+ },
+ {
+  "id": "c-dtcford62-74",
+  "de": "Motor der Servolenkung",
+  "en": "Power steering motor"
+ },
+ {
+  "id": "c-dtcford62-75",
+  "de": "Positionssensor am Motor der Servolenkung",
+  "en": "Power steering motor position sensor"
+ },
+ {
+  "id": "c-dtcford62-76",
+  "de": "Temperatursensor der Servolenkung",
+  "en": "Power steering temperature sensor"
+ },
+ {
+  "id": "c-dtcford62-77",
+  "de": "Druckregelventil %1 Kurzschluss",
+  "en": "Pressure control solenoid %1 short circuit"
+ },
+ {
+  "id": "c-dtcford62-78",
+  "de": "Programmierung fehlgeschlagen, Datenblock nicht geschrieben",
+  "en": "Programming failed, data block not written"
+ },
+ {
+  "id": "c-dtcford62-79",
+  "de": "Programmierung fehlgeschlagen, Steuergerät ersetzen",
+  "en": "Programming failed, replace the control unit"
+ },
+ {
+  "id": "c-dtcford62-80",
+  "de": "Empfangene CAN-Daten passen nicht zu den erwarteten Daten",
+  "en": "Received CAN data does not match the expected data"
+ },
+ {
+  "id": "c-dtcford62-81",
+  "de": "Umluftschalter der Klimaanlage",
+  "en": "Recirculation switch of the air conditioning"
+ },
+ {
+  "id": "c-dtcford62-82",
+  "de": "Rückfahrscheinwerfer",
+  "en": "Reversing lamps"
+ },
+ {
+  "id": "c-dtcford62-83",
+  "de": "Selbsttest ungültig, Gaspedal wurde bewegt",
+  "en": "Self-test invalid, accelerator pedal was moved"
+ },
+ {
+  "id": "c-dtcford62-84",
+  "de": "Selbsttest bei laufendem Motor abgebrochen, Fehler beim Kraftstoffdruck",
+  "en": "Self-test with the engine running aborted, fuel pressure fault"
+ },
+ {
+  "id": "c-dtcford62-85",
+  "de": "Selbsttest bei laufendem Motor abgebrochen, Fehler beim Einspritzsteuerdruck",
+  "en": "Self-test with the engine running aborted, injection control pressure fault"
+ },
+ {
+  "id": "c-dtcford62-86",
+  "de": "Schaltmagnetventil %1, Induktionsverlauf beim Schalten",
+  "en": "Shift solenoid %1 inductive signature"
+ },
+ {
+  "id": "c-dtcford62-87",
+  "de": "Lenkmomentsensor %1",
+  "en": "Steering torque sensor %1"
+ },
+ {
+  "id": "c-dtcford62-88",
+  "de": "Lenkwinkelsignal",
+  "en": "Steering wheel angle signal"
+ },
+ {
+  "id": "c-dtcford62-89",
+  "de": "Systemprüfung bestanden (kein Fehler)",
+  "en": "System check passed (not a fault)"
+ },
+ {
+  "id": "c-dtcford62-90",
+  "de": "Stellmotor der Temperaturklappe links",
+  "en": "Temperature flap motor left"
+ },
+ {
+  "id": "c-dtcford62-91",
+  "de": "Stellmotor der Temperaturklappe rechts",
+  "en": "Temperature flap motor right"
+ },
+ {
+  "id": "c-dtcford62-92",
+  "de": "Luftmengenkorrektur der Drosselklappe am Anschlag",
+  "en": "Throttle body air flow correction at its limit"
+ },
+ {
+  "id": "c-dtcford62-93",
+  "de": "Drosselklappensensor passt nicht zum Luftmassen- oder Saugrohrdrucksensor",
+  "en": "Throttle position sensor does not match the MAF or MAP sensor"
+ },
+ {
+  "id": "c-dtcford62-94",
+  "de": "Magnetventil der Wandlerüberbrückung",
+  "en": "Torque converter clutch solenoid"
+ },
+ {
+  "id": "c-dtcford62-95",
+  "de": "Getriebeöltemperatursensor meldet mehr als 120 °C",
+  "en": "Transmission fluid temperature sensor reads more than 120 °C"
+ },
+ {
+  "id": "c-dtcford62-96",
+  "de": "Wählhebelsensor",
+  "en": "Transmission range sensor"
+ },
+ {
+  "id": "c-dtcford62-97",
+  "de": "Fahrstufensignal",
+  "en": "Transmission range signal"
+ },
+ {
+  "id": "c-dtcford62-98",
+  "de": "Turboladerschutz beim Kaltstart - Leistung zwangsweise begrenzt",
+  "en": "Turbocharger protection at cold start - forced limited power"
+ },
+ {
+  "id": "c-dtcford62-99",
+  "de": "Geschwindigkeitssignal auf dem SCP-Datenbus",
+  "en": "Vehicle speed on the SCP data bus"
+ },
+ {
+  "id": "c-dtcford62-100",
+  "de": "Steuerdruck des Wastegates",
+  "en": "Wastegate control pressure"
+ },
+ {
+  "id": "c-dtcford62-101",
+  "de": "Magnetventil des Wastegates",
+  "en": "Wastegate solenoid"
+ },
+ {
+  "id": "c-dtcford62-102",
+  "de": "Sensor für Wasser im Kraftstoff",
+  "en": "Water in fuel sensor"
+ },
+ {
+  "id": "c-dtcford62-103",
+  "de": "Wasser im Kraftstoff",
+  "en": "Water in the fuel"
+ },
+ {
+  "id": "c-dtcford62-104",
+  "de": "Falsche Antwort vom Steuergerät der Wegfahrsperre",
+  "en": "Wrong response from the immobiliser control unit"
+ },
+ {
+  "id": "c-dtcford62-105",
+  "de": "fehlt oder ist ungültig",
+  "en": "missing or invalid"
+ },
+ {
+  "id": "c-dtcford62-106",
+  "de": "außerhalb des Selbsttestbereichs",
+  "en": "out of self-test range"
+ },
+ {
+  "id": "c-dtcford62-107",
+  "de": "Widerstand außerhalb des Bereichs",
+  "en": "resistance out of range"
+ }
+]

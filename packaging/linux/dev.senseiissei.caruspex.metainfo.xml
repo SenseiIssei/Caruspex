@@ -36,12 +36,12 @@
     </ul>
     <p>
       Caruspex mostly reads. It writes to the car only after asking: clearing fault codes and,
-      over a VAG KKL cable, output tests and the throttle basic setting. It speaks 18 languages,
+      over a VAG KKL cable, output tests and, only over KWP1281, the throttle basic setting. It speaks 18 languages,
       needs no account and only asks GitHub for updates, which can be switched off.
     </p>
     <p xml:lang="de">
       Caruspex liest vor allem. Ins Auto schreibt es nur nach Rückfrage: Fehlercodes löschen und
-      über ein VAG-KKL-Kabel Stellglieddiagnose und die Grundeinstellung der Drosselklappe. Es
+      über ein VAG-KKL-Kabel Stellglieddiagnose und, nur über KWP1281, die Grundeinstellung der Drosselklappe. Es
       spricht 18 Sprachen, braucht kein Konto und fragt nur bei GitHub nach Updates, was sich
       abschalten lässt.
     </p>

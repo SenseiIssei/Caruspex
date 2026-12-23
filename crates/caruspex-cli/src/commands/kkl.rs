@@ -443,7 +443,6 @@ mod tests {
         fn actuator_test(&mut self) -> Result<String, String> {
             Err("read only".to_string())
         }
-        fn set_basic_setting_session(&mut self, _mode: u8) {}
         fn try_first_at(&mut self, ecu: Ecu, baud: u32) -> bool {
             assert_eq!(baud, 10400);
             self.retried.push(ecu.address());

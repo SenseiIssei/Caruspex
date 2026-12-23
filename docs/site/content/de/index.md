@@ -22,7 +22,7 @@ Caruspex ist ein freies Diagnoseprogramm für Autos und Motorräder. Es läuft u
 3. Den eigenen Adapter unter [Adapter und Schnittstellen](interfaces.md) nachschlagen.
 4. Unter [Datenschutz](privacy.md) lesen, was Caruspex speichert und sendet. Kurz gesagt: Nichts verlässt den Rechner, außer man teilt es selbst.
 
-> Caruspex liest überwiegend. Geschrieben wird nur nach Rückfrage: Fehlercodes löschen und, über das VAG-KKL-Kabel, der Stellglieddiagnose-Test und die Grundeinstellung der Drosselklappe. Es codiert keine Steuergeräte, verändert nie den Kilometerstand und fasst die Wegfahrsperre nicht an.
+> Caruspex liest überwiegend. Geschrieben wird nur nach Rückfrage: Fehlercodes löschen und, über das VAG-KKL-Kabel, der Stellglieddiagnose-Test und die Grundeinstellung der Drosselklappe (nur über KWP1281). Es codiert keine Steuergeräte, verändert nie den Kilometerstand und fasst die Wegfahrsperre nicht an.
 
 ## Ohne Installation
 
@@ -31,4 +31,4 @@ Caruspex ist ein freies Diagnoseprogramm für Autos und Motorräder. Es läuft u
 
 ## Ehrlicher Stand
 
-Caruspex ist nach den Normen gebaut und gegen nachgebildete Steuergeräte, falsche Gateways und falsche Treiber getestet. An echter Hardware bisher geprüft: ein OBDLink mit dem Chip STN2232, ohne Auto, und ein KKL-Kabel an einem Audi A6 C5 (2001), an dem Motor, ABS und Airbag geantwortet haben. Wer Caruspex am eigenen Auto ausprobiert, hilft mit einem [Testbericht](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml): Jeder Bericht macht die Liste der geprüften Autos länger.
+Caruspex ist nach den Normen gebaut und gegen nachgebildete Steuergeräte, falsche Gateways und falsche Treiber getestet. {{tested-cars}} Wer Caruspex am eigenen Auto ausprobiert, hilft mit einem [Testbericht](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml): Jeder Bericht macht die Liste der geprüften Autos länger.

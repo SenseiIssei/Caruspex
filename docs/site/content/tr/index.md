@@ -22,7 +22,7 @@ Caruspex, otomobiller ve motosikletler için ücretsiz bir arıza teşhis progra
 3. Adaptörünüzü [adaptörler ve arayüzler](interfaces.md) bölümünde bulun.
 4. Caruspex'in neyi kaydettiğini ve gönderdiğini [gizlilik](privacy.md) bölümünde okuyun. Kısacası: siz kendiniz paylaşmadıkça bilgisayarınızdan hiçbir şey çıkmaz.
 
-> Caruspex çoğunlukla okur. Yalnızca size sorduktan sonra yazar: arıza kodlarını silme ve VAG KKL kablosuyla aktüatör testi ile kelebek gövdesi temel ayarı. Kontrol ünitelerini asla kodlamaz, kilometreyi asla değiştirmez ve immobilizere asla dokunmaz.
+> Caruspex çoğunlukla okur. Yalnızca size sorduktan sonra yazar: arıza kodlarını silme ve VAG KKL kablosuyla aktüatör testi ile kelebek gövdesi temel ayarı (yalnızca KWP1281 ile). Kontrol ünitelerini asla kodlamaz, kilometreyi asla değiştirmez ve immobilizere asla dokunmaz.
 
 ## Kurulum olmadan
 
@@ -31,4 +31,4 @@ Caruspex, otomobiller ve motosikletler için ücretsiz bir arıza teşhis progra
 
 ## Dürüst durum
 
-Caruspex, şartnamelere göre geliştirilmiş ve simüle edilmiş kontrol ünitelerine, sahte ağ geçitlerine ve sahte sürücülere karşı test edilmiştir. Gerçek donanımda şimdiye kadar kontrol edilenler: araç olmadan STN2232 çipli bir OBDLink ve bir Audi A6 C5'te (2001) bir KKL kablosu; motor, ABS ve hava yastığı yanıt verdi. Caruspex'i aracınızda denerseniz lütfen bir [test raporu](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) gönderin: her rapor test edilmiş araçlar listesini uzatır.
+Caruspex, şartnamelere göre geliştirilmiş ve simüle edilmiş kontrol ünitelerine, sahte ağ geçitlerine ve sahte sürücülere karşı test edilmiştir. {{tested-cars}} Caruspex'i aracınızda denerseniz lütfen bir [test raporu](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) gönderin: her rapor test edilmiş araçlar listesini uzatır.

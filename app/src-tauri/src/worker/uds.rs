@@ -21,6 +21,11 @@ use super::Worker;
 use crate::rows::*;
 use crate::texts::{args, w};
 
+/// What a control unit is told apart by.
+fn unit_ids(def: &EcuDefinition) -> (u32, u32, bool) {
+    (def.request, def.response, def.extended29)
+}
+
 fn uds_row(ecu: &UdsEcu, bus: StnBus) -> UdsEcuRow {
     UdsEcuRow {
         request: ecu.definition.request,
@@ -141,6 +146,7 @@ impl Worker {
             return;
         }
         self.uds_bus = bus;
+        self.found_units.clear();
 
         // "BMW*" is the full sweep of the BMW diagnostic addresses.
         let mut list: Vec<EcuDefinition> = if family.is_empty() {
@@ -258,6 +264,7 @@ impl Worker {
                 continue;
             };
             present += 1;
+            self.found_units.push(unit_ids(&ecu.definition));
             // Old entries alone (a BMW keeps hundreds) are no fault.
             if ecu
                 .dtcs
@@ -312,6 +319,7 @@ impl Worker {
         );
         let found = result.first().filter(|e| e.present);
         if let Some(ecu) = found {
+            self.found_units.push(unit_ids(&ecu.definition));
             self.emit(
                 "uds_ecu_result",
                 json!({ "row": uds_row(ecu, StnBus::HighSpeed) }),
@@ -343,6 +351,20 @@ impl Worker {
         name: &str,
     ) {
         if !self.obd_ready {
+            return;
+        }
+        if !self.found_units.contains(&(request, response, extended29)) {
+            self.emit(
+                "uds_clear_result",
+                json!({
+                    "name": name,
+                    "ok": false,
+                    "message": w(
+                        "Nicht gesendet: Die letzte Suche hat dieses Steuergerät nicht gefunden. Bitte erst neu suchen.",
+                        "Not sent: the last scan did not find this control unit. Please scan again first.",
+                    ),
+                }),
+            );
             return;
         }
         self.stop_live();
