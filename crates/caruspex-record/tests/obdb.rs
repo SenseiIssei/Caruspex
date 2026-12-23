@@ -623,7 +623,6 @@ fn values_that_were_impossible_on_recorded_answers_are_corrected() {
         ("Volvo-S60", "22EE48"),
         ("Volvo-XC60", "22DA89"),
         ("Porsche-911", "2211BE"),
-        ("Porsche-Macan", "22120F"),
         ("BMW-3-Series", "22D031"),
         ("Peugeot-508", "22D491"),
         ("Peugeot-308", "22D429"),
@@ -631,6 +630,10 @@ fn values_that_were_impossible_on_recorded_answers_are_corrected() {
     ] {
         assert!(!asks(repo, request), "{repo} {request}");
     }
+    // The engine of the Macan has a knock sensor under the number of the clutch.
+    let clutch = "Clutch_0 temperature calculated";
+    assert!(asks("Porsche-Macan", "22120F"));
+    assert!(named_value("Porsche-Macan", "22120F", clutch, "0000").is_none());
     assert!(asks("Peugeot-508", "22D429") && asks("Peugeot-308", "22D491"));
     // New in OBDb: fuel and oil level of the Peugeot 308 III.
     assert!(asks("Peugeot-308", "22DBA1") && asks("Peugeot-308", "22DCAE"));

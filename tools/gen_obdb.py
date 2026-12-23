@@ -1871,6 +1871,8 @@ def command_key(cmd: dict) -> tuple:
 #
 # The Acura ZDX has one recorded car, an electric one of 2024; its values are
 # those of the battery. generations.yaml lists only the petrol car of 2010.
+# The GR Supra is on sale in Europe since 2019; OBDb counts US model years, from
+# 2020, and also lists the Supra of 1993 to 2002, which has nothing of BMW.
 FIRST_YEAR = {"VauxhallOpel-Corsa-e": 2020, "VauxhallOpel-Mokka": 2020, "Acura-ZDX": 2024,
               "Toyota-GR-Supra": 2019}
 
@@ -1908,6 +1910,8 @@ def year_segments(repo: dict) -> tuple[list[tuple[int, int, tuple]], set]:
     ends = [b for _, b in repo["generations"] if b]
     open_high = not repo["generations"] or any(b is None for _, b in repo["generations"])
     known = starts + ends + list(repo["test_years"])
+    if repo["name"] in FIRST_YEAR:
+        known.append(FIRST_YEAR[repo["name"]])
     bounds = []
     for path, data in sets.items():
         for cmd in data.get("commands", []):
