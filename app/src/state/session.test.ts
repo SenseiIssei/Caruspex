@@ -10,7 +10,6 @@ import { driveWarnings, spokenWarnings } from "../pages/DrivePage";
 import { collectReportExtras, collectReportState, reportHtml } from "../report/report";
 import { garageStore, touchCar } from "./garage";
 import { liveRunning, startLive } from "./liveRun";
-import { garageStore, touchCar } from "./garage";
 import { live, liveFrames, recordCheck, session, startSession } from "./session";
 
 function row(pid: number, value: number): LiveRow {
