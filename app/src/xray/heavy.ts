@@ -155,9 +155,9 @@ function typicalDims(spec: HeavySpec): Dims {
 // comes from the row of its shape.
 function heavyDims(a: VehicleAnatomy, spec: HeavySpec, shape: Shape): Dims {
   const d = typicalDims(spec);
-  if (shape.source === "profile") d.wheel = Math.min(1.15, Math.max(0.75, shape.wheel));
+  if (spec.source !== "chosen" && shape.source === "profile") d.wheel = Math.min(1.15, Math.max(0.75, shape.wheel));
   if (a.dimensionSource === "typical") return d;
-  const estimate = (a.dimensionSource as string) === "estimate";
+  const estimate = spec.source !== "chosen" && (a.dimensionSource as string) === "estimate";
   const bit = (b: number) => estimate || (a.measuredFields & b) !== 0;
   if (bit(1)) d.L = Math.max(5, a.lengthMm / 1000);
   if (bit(2)) d.W = Math.min(2.6, Math.max(2.2, a.widthMm / 1000));
