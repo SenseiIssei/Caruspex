@@ -22,7 +22,7 @@ Alfa Romeo,Alfasud,I,4020,1620,1295,2455,,,Q249483,Alfa Romeo Sprint
 Alfa Romeo,Alfetta,I,,,,2510,,,Q747595,Alfa Romeo Alfetta
 Alfa Romeo,Brera,I,4410,1830,1370,2525,,,Q1133424,Alfa Romeo Brera
 Alfa Romeo,GT,I,4480,1760,1360,2596,,,Q1130996,Alfa Romeo GT
-Alfa Romeo,GTV,916,4250,1635,,,,,Q1477201,Alfa Romeo Spider
+Alfa Romeo,GTV,916,4250,,,,,,Q1477201,Alfa Romeo Spider
 Alfa Romeo,Giulia,952,4639,1873,1426,2820,,,Q2575932,Alfa Romeo Giulia
 Alfa Romeo,Giulietta,116,4210,1650,1400,2510,,,Q719600,Alfa Romeo Giulietta
 Alfa Romeo,MiTo,I,4063,1720,1446,2511,,,Q1137305,Alfa Romeo MiTo
@@ -144,14 +144,13 @@ BYD,Dolphin,I,4290,1770,1570,2700,,,Q107400144,BYD Dolphin
 BYD,Han,I,4960,1910,1495,2920,,,Q98886444,BYD Han
 BYD,Seal,I,4800,1875,1460,2920,,,Q114414285,BYD Seal
 BYD,Seal U,I,4790,,,2750,,,Q122639994,BYD Seal U
-BYD,Tang,II,4815,1855,1720,,,,Q21233121,BYD Tang
+BYD,Tang,II,4815,,1720,,,,Q21233121,BYD Tang
 Bentley,Arnage,I,,1932,1515,,,,Q818285,Bentley Arnage
 Bentley,Bentayga,I,5141,1998,1742,2995,,,Q19606707,Bentley Bentayga
 Bentley,Flying Spur,III,5299,1924,,3066,,,Q6429876,Bentley Flying Spur
 Bugatti,Chiron,I,4544,2038,1212,2711,,1995,Q19947779,Bugatti Chiron
 Bugatti,EB110,I,4400,1940,1114,2550,,1620,Q731408,Bugatti EB110
 Bugatti,Veyron,I,4469,1998,1204,2710,,1888,Q172610,Bugatti Veyron
-Buick,Century,VI,5169,,,,,,Q651942,Buick Century
 Buick,Enclave,I,5113,2007,1842,,,,Q55407772,Buick Enclave GMT967
 Buick,Enclave,II,5189,2002,1775,3071,,1977,Q55356792,Buick Enclave C1YB
 Buick,Encore,I,4278,1781,1661,2555,,,Q26897869,Buick Encore
@@ -202,8 +201,7 @@ Chevrolet,Epica,V250,4805,1810,1450,2700,,,Q495422,Daewoo Tosca
 Chevrolet,Equinox EV,I,4836,1915,1613,2954,,,Q110443261,Chevrolet Equinox EV
 Chevrolet,HHR,I,4475,1755,1603,2629,,,Q39632,Chevrolet HHR
 Chevrolet,Kalos,T200,,1670,1495,2480,,,Q488154,Chevrolet Aveo T200
-Chevrolet,Lacetti,J200,4520,1725,1445,2600,,,Q493989,Daewoo Lacetti
-Chevrolet,Matiz,M200,,1597,1552,,,,Q14515874,Chevrolet Spark
+Chevrolet,Lacetti,J200,,1725,1445,2600,,,Q493989,Daewoo Lacetti
 Chevrolet,Monte Carlo,VI,5027,1847,1402,2807,,,Q120669053,Chevrolet Monte Carlo (6th Generation)
 Chevrolet,Orlando,J309,4652,1836,1633,2760,,,Q31905,Chevrolet Orlando
 Chevrolet,Rezzo,U100,4350,1755,1580,2600,,,Q371349,Daewoo Tacuma
@@ -214,7 +212,6 @@ Chevrolet,Spark,M400,,1595,,2385,,,Q59823936,Chevrolet Spark M400
 Chevrolet,Uplander,I,,1829,,,,,Q1071328,Chevrolet Uplander
 Chevrolet,Venture,I,,1829,,,,,Q1071344,Chevrolet Venture
 Chrysler,300M,I,5025,1890,1420,2870,,1660,Q617415,Chrysler 300M
-Chrysler,Concorde,II,5151,,,,,,Q1088654,Chrysler Concorde
 Chrysler,Crossfire,I,4058,1766,,2400,,,Q1088689,Chrysler Crossfire
 Chrysler,PT Cruiser,I,4288,1748,,2616,,1417,Q1046867,Chrysler PT Cruiser
 Citroën,2CV,I,3830,1480,1600,2400,,481,Q326015,Citroën 2CV
@@ -232,7 +229,7 @@ Citroën,C3 Aircross,I,4160,,,,,,Q39076504,Citroën C3 Aircross (2017)
 Citroën,C4,III,4360,1834,1525,2670,,,Q86670161,Citroën C4 (2020)
 Citroën,C4 Cactus,I,4157,1729,1480,2595,,,Q2443038,Citroën C4 Cactus
 Citroën,C4 X,I,4600,1834,1525,2670,,,Q112806529,Citroën C4 X
-Citroën,C5 Aircross,I,4500,1969,1689,2730,,,Q29402168,Citroën C5 Aircross
+Citroën,C5 Aircross,I,4500,,1689,2730,,,Q29402168,Citroën C5 Aircross
 Citroën,C5 X,I,4805,1865,1505,2785,,,Q30750112,Citroën C5 X
 Citroën,C6,I,4908,1860,1464,2900,,,Q1093602,Citroën C6
 Citroën,C8,I,4727,,,,,,Q119859,Citroën C8
@@ -246,12 +243,12 @@ Citroën,Xantia,I,,1755,,2740,,1339,Q840940,Citroën Xantia
 Citroën,Xsara,I,,1705,1405,2540,,,Q504633,Citroën Xsara
 Citroën,Xsara Picasso,I,4267,1751,1637,2760,,,Q1093728,Citroën Xsara Picasso
 Citroën,ZX,I,,,,2540,,,Q370785,Citroën ZX
-Cupra,Formentor,I,4450,1992,1528,2680,,,Q65129018,Cupra Formentor
+Cupra,Formentor,I,4450,,1528,2680,,,Q65129018,Cupra Formentor
 DS,N°7,I,4660,1900,1630,2790,,,Q138763081,DS N°7
 Dacia,1300,I,4340,1636,1435,2441,,930,Q1156864,Dacia 1300
 Dacia,Bigster,I,4570,1810,1710,2700,,,Q104829401,Dacia Bigster
 Dacia,Dokker,I,4363,1751,1814,2810,,,Q933825,Dacia Dokker
-Dacia,Duster,I,4315,2000,1625,2674,,,Q48746330,Dacia Duster I
+Dacia,Duster,I,4315,,1625,2674,,,Q48746330,Dacia Duster I
 Dacia,Duster,II,4320,,,,,,Q39075664,Dacia Duster II
 Dacia,Jogger,I,4547,1784,1632,,,,Q108328699,Dacia Jogger
 Dacia,Lodgy,I,4498,1751,1680,2810,,,Q1156868,Dacia Lodgy
@@ -260,7 +257,7 @@ Dacia,Spring,I,3734,1622,1516,,,970,Q85682835,Dacia Spring
 Daewoo,Espero,I,4615,1718,1388,2620,,,Q494447,Daewoo Espero
 Daewoo,Evanda,V200,4770,1816,1440,2700,,1470,Q494469,Daewoo Magnus
 Daewoo,Kalos,T200,,1670,1495,2480,,,Q488154,Chevrolet Aveo T200
-Daewoo,Lacetti,J200,4520,1725,1445,2600,,,Q493989,Daewoo Lacetti
+Daewoo,Lacetti,J200,,1725,1445,2600,,,Q493989,Daewoo Lacetti
 Daewoo,Lanos,T100,,1678,1432,2520,,,Q482548,Daewoo Lanos
 Daewoo,Leganza,V100,4671,1779,1437,2670,,,Q494486,Daewoo Leganza
 Daewoo,Matiz,M100,3495,1495,1485,2340,,851,Q374643,Daewoo Matiz
@@ -276,7 +273,7 @@ Daihatsu,Materia,M4,3800,1690,1635,2540,,,Q1157561,Daihatsu Coo
 Daihatsu,Trevis,L650,3395,1475,1500,2375,,865,Q580908,Daihatsu Trevis
 Daihatsu,YRV,M2,3765,1620,1550,2355,,,Q1157583,Daihatsu YRV
 DeLorean,DMC-12,I,4216,1857,1140,2413,,1230,Q370524,DeLorean DMC-12
-Dodge,Avenger,II,4755,1740,1346,,,,Q14552704,Dodge Avenger
+Dodge,Avenger,II,4755,,,,,,Q14552704,Dodge Avenger
 Dodge,Caliber,I,4415,1800,1534,2635,,,Q672234,Dodge Caliber
 Dodge,Charger,VIII,5248,2027,1496,3073,,,Q115119408,Dodge Charger (2024)
 Dodge,Dart,I,4671,1829,1466,2703,,1456,Q2627582,Dodge Dart
@@ -355,9 +352,9 @@ Ford,Orion,I,,1640,,,,,Q838533,Ford Orion
 Ford,Sierra,I,4530,1698,1398,2608,,,Q366912,Ford Sierra
 Ford,Taurus X,I,5088,1902,1712,2868,,,Q1436998,Ford Taurus X
 Ford,Tempo,I,,,,2535,,,Q1436999,Ford Tempo
-Ford,Transit Courier,I,4157,1976,1725,2489,,,Q13569368,Ford Transit Courier
+Ford,Transit Courier,I,4157,,1725,2489,,,Q13569368,Ford Transit Courier
 GMC,Envoy,II,4867,1897,,,,2000,Q1485939,GMC Envoy
-GMC,Jimmy,II,4867,1897,,,,2000,Q1485939,GMC Envoy
+GMC,Jimmy,II,,,,,,2000,Q1485939,GMC Envoy
 Geely,E2,I,4135,1805,1570,2650,,,Q130270729,Geely EX2
 Geely,EX5,I,4615,1901,1670,2750,,,Q127240756,Geely Galaxy E5
 Geely,Emgrand,EC7,4640,1789,1470,2650,,,Q391251,Geely Emgrand EC7
@@ -367,7 +364,7 @@ Genesis,GV70,JK1,4715,1910,1630,,,,Q100275450,Genesis GV70
 Genesis,GV80,JX1,4945,1975,1715,,,,Q83111765,Genesis GV80
 Great Wall,Haval H6,III,,,1710,,,,Q12064314,Haval H6
 Holden,Commodore,VF,4966,1897,1471,2915,,1803,Q317181,Holden Commodore (VF)
-Honda,Accord,III,4335,1695,1335,2600,,,Q1626467,Honda Accord (third generation)
+Honda,Accord,III,,1695,1335,2600,,,Q1626467,Honda Accord (third generation)
 Honda,Accord,IV,4685,1695,1390,2720,,,Q1626468,Honda Accord (fourth generation)
 Honda,Accord,IX,4935,1850,1465,2775,,,Q27576500,Honda Accord (ninth generation)
 Honda,Accord,V,4675,1715,1380,2720,,,Q1626472,Honda Accord (fifth generation)
@@ -400,7 +397,7 @@ Hongqi,EH7,I,4980,1915,1490,3000,,2240,Q130749285,Hongqi EH7
 Hummer,H1,I,4686,2191,2006,3302,,2880,Q1353938,Hummer H1
 Hummer,H2,I,5000,2062,2012,3119,,2903,Q618590,Hummer H2
 Hummer,H3,I,,1897,,,,,Q930417,Hummer H3
-Hyundai,Atos,MX,3610,1645,1560,,,935,Q60486326,Hyundai Santro
+Hyundai,Atos,MX,3610,,1560,,,935,Q60486326,Hyundai Santro
 Hyundai,Bayon,BC3,,1775,1490,2580,,,Q102322338,Hyundai Bayon
 Hyundai,Galloper,I,,1780,,,,,Q489012,Hyundai Galloper
 Hyundai,Getz,TB,3825,1665,,2455,,,Q482462,Hyundai Getz
@@ -430,17 +427,15 @@ Infiniti,I30,A32,4815,,,,,,Q672060,Nissan Cefiro
 Infiniti,Q30,H15,4425,1805,1495,2700,,1470,Q19332181,Infiniti Q30
 Infiniti,Q50,V37,4790,1825,,2850,,,Q4999061,Infiniti Q50
 Infiniti,Q60,CV37,4690,1850,1395,2850,,,Q1662400,Infiniti Q60
-Infiniti,QX50,J55,4630,1800,,,,,Q1629714,Infiniti QX50
 Infiniti,QX55,I,4730,1900,1620,2800,,,Q105908767,Infiniti QX55
 Infiniti,QX65,I,5047,1981,1770,2900,,,Q139147591,Infiniti QX65
 Isuzu,Ascender,I,,1933,,,,,Q1674938,Isuzu Ascender
 Isuzu,Gemini,JT,4130,1570,1360,2405,,,Q1674962,Isuzu Gemini
 Isuzu,Piazza,JR,4380,,,,,,Q1674974,Isuzu Piazza
 Jaecoo,J8,I,,1930,,,,,Q117455406,Chery Tiggo 9
-Jaguar,E-Pace,X540,4395,1984,1649,2681,,,Q33026750,Jaguar E-Pace
+Jaguar,E-Pace,X540,4395,,1649,2681,,,Q33026750,Jaguar E-Pace
 Jaguar,F-Pace,X761,4731,1936,1652,2874,,1775,Q18972506,Jaguar F-Pace
-Jaguar,I-Pace,X590,4682,2011,1565,2990,,2208,Q27941336,Jaguar I-Pace
-Jaguar,S-Type,I,4769,1696,1380,,,1637,Q1291757,Jaguar S-Type
+Jaguar,I-Pace,X590,4682,,1565,2990,,2208,Q27941336,Jaguar I-Pace
 Jaguar,X-Type,I,,1789,,2710,,,Q475753,Jaguar X-Type
 Jaguar,XE,X760,4672,1850,1416,2835,,1474,Q15939056,Jaguar XE
 Jaguar,XF,X250,,1939,,,,,Q20825949,Jaguar XF (X250)
@@ -483,7 +478,7 @@ Lada,Kalina,I,,1700,,2476,,,Q1146667,LADA Kalina
 Lada,Largus,I,4470,1750,1670,2905,,,Q2568,Lada Largus
 Lada,Niva,2121,3740,1680,1640,2200,,,Q650591,Lada Niva
 Lada,Priora,I,4350,1680,1420,2492,,1088,Q2564,LADA Priora
-Lada,Samara,I,4205,1650,1402,,,,Q126703,VAZ-21099
+Lada,Samara,I,,1650,1402,,,,Q126703,VAZ-21099
 Lada,Vesta,I,4410,1764,1497,2635,,,Q17376334,Lada Vesta
 Lamborghini,Aventador,I,4780,2030,1136,2700,,1575,Q318094,Lamborghini Aventador
 Lamborghini,Countach,I,4140,2000,1070,2450,,1450,Q863812,Lamborghini Countach
@@ -501,10 +496,9 @@ Lancia,Musa,I,3985,,,2508,,,Q836286,Lancia Musa
 Lancia,Prisma,I,4180,1620,1380,2475,,,Q287526,Lancia Prisma
 Lancia,Thema,I,4590,1755,1440,2660,,,Q578833,Lancia Thema
 Lancia,Thesis,I,4888,1830,1465,2803,,,Q920836,Lancia Thesis
-Lancia,Y,I,3842,1676,1520,2390,,,Q4843619,Lancia Ypsilon
 Lancia,Y10,I,3390,1510,1420,2159,,780,Q729322,Autobianchi Y10
 Land Rover,Discovery Sport,L550,4600,1895,1724,,,,Q18111920,Land Rover Discovery Sport
-Land Rover,Range Rover Velar,L560,4803,2032,1665,2874,,,Q28843797,Range Rover Velar
+Land Rover,Range Rover Velar,L560,4803,,1665,2874,,,Q28843797,Range Rover Velar
 Leapmotor,B10,I,4515,1885,1655,2735,,,Q131684664,Leapmotor B10
 Leapmotor,C10,I,4740,1900,1680,2825,,,Q123248755,Leapmotor C10
 Leapmotor,T03,I,3620,1652,1577,2400,,,Q99511491,Leapmotor T03
@@ -539,9 +533,7 @@ MG,TF,I,3910,,,,,,Q1816606,MG F
 MG,ZR,I,4011,1688,1400,2500,,1095,Q1476139,MG ZR
 MG,ZT,I,4747,1778,1417,2746,,,Q41859,MG ZT
 Mahindra,BE 6,I,4371,1907,1627,2775,,1907,Q134780679,Mahindra BE 6
-Mahindra,Scorpio-N,I,4320,1820,,2680,,,Q2722862,Mahindra Scorpio
 Mahindra,Thar,II,3920,,,,,,Q962700,Mahindra Thar
-Mahindra,XUV700,I,4850,1960,1845,,,,Q55180084,Mahindra XUV700
 Maserati,3200 GT,I,4510,1822,1305,2659,,1647,Q1322630,Maserati 3200 GT
 Maserati,Biturbo,I,4153,1714,1305,,,1086,Q55523995,Maserati Biturbo
 Maserati,Coupé,I,,1810,1275,2660,,,Q646355,Maserati GranSport
@@ -569,12 +561,12 @@ Mazda,Premacy,CP,4295,1705,,2670,,,Q1541535,Mazda Premacy
 Mazda,RX-8,SE3P,4430,1770,1340,2700,,,Q520673,Mazda RX-8
 Mazda,Xedos 6,CA,4560,1700,,2610,,,Q1974845,Mazda Xedos 6
 Mazda,Xedos 9,TA,4825,1770,1395,2750,,,Q1852384,Mazda Millenia
-McLaren,570S,I,4530,2093,1200,2670,,1313,Q19759816,McLaren 570S
+McLaren,570S,I,4530,,1200,2670,,1313,Q19759816,McLaren 570S
 McLaren,650S,I,4511,1908,1199,2670,,,Q15770155,McLaren 650S
 McLaren,720S,I,4540,,1196,2670,,,Q28913682,McLaren 720S
 McLaren,Artura,I,4539,1913,1193,,,1395,Q102562479,McLaren Artura
 McLaren,F1,I,4290,1820,1150,2720,,,Q849607,McLaren F1
-McLaren,GT,I,4683,2095,1213,,,1530,Q63968564,McLaren GT
+McLaren,GT,I,4683,,1213,,,1530,Q63968564,McLaren GT
 McLaren,MP4-12C,I,4507,1909,1199,2670,,1302,Q1130427,McLaren MP4-12C
 McLaren,P1,I,4588,1946,1188,2670,,1395,Q6407533,McLaren P1
 Mercedes-Benz,190,W201,4420,,,2665,,,Q656750,Mercedes-Benz W201
@@ -633,11 +625,9 @@ Mercedes-Benz,V-Klasse,W447,,1928,,,,,Q15707845,Mercedes-Benz W447
 Mercedes-Benz,Vaneo,W414,4192,1742,1830,2900,,,Q1273407,Mercedes-Benz Vaneo
 Mercedes-Benz,Vito,W638,4660,1870,1844,3000,,,Q1756653,Mercedes-Benz W638
 Mercedes-Benz,Vito,W639,,1901,,,,,Q1145837,Mercedes-Benz W639
-Mercedes-Benz,W123,W123,4998,1786,1435,2795,,1625,Q844176,Mercedes-Benz W123
+Mercedes-Benz,W123,W123,,1786,1435,2795,,1625,Q844176,Mercedes-Benz W123
 Mercedes-Benz,X-Klasse,470,5340,1920,1819,3150,,,Q27689525,Mercedes-Benz X-Class
 Mercury,Milan,I,4862,1834,,2728,,,Q1921553,Mercury Milan
-Mercury,Villager,I,,,,2450,,,Q1806924,Mercury Villager
-Mini,Clubman,F54,3958,,,,,,Q27639038,Mini Clubman
 Mini,Mini,F56,,1727,,,,,Q17635143,Mini Hatch (F56)
 Mini,Mini,R50,3620,,,,,,Q11781425,Mini Hatch
 Mitsubishi,3000GT,Z16,4600,1840,1285,2470,,,Q767310,Mitsubishi GTO
@@ -667,7 +657,7 @@ Nissan,NV200,M20,4400,1695,1860,2725,,1350,Q14551641,Nissan Evalia
 Nissan,NV300,I,,1956,,,,,Q15992474,Nissan NV300
 Nissan,Note,E11,4083,1690,1550,2600,,,Q113648974,Nissan Note (E11)
 Nissan,Note,E12,4100,1695,1525,2600,,,Q11509846,Nissan Note (E12)
-Nissan,Pixo,UA0,3565,1680,1470,2360,,,Q1993805,Nissan Pixo
+Nissan,Pixo,UA0,3565,,1470,2360,,,Q1993805,Nissan Pixo
 Nissan,Primastar,I,4782,,,,,,Q109905284,Renault Trafic II
 Nissan,Primera,P10,,,,2550,,,Q1452346,Nissan Primera P10
 Nissan,Primera,P12,4567,1760,1482,2680,,,Q1794866,Nissan Primera P12
@@ -699,18 +689,18 @@ Opel,Corsa,B,3729,1608,1420,2443,,,Q1142757,Opel Corsa B
 Opel,Corsa,C,3839,1646,1440,2491,,,Q2623139,Opel Corsa C
 Opel,Corsa,D,3999,1713,1488,2511,,,Q840279,Opel Corsa D
 Opel,Corsa,E,,,,2510,,,Q17433343,Opel Corsa E
-Opel,Corsa,F,4060,1960,1435,2538,,,Q64864080,Opel Corsa F
+Opel,Corsa,F,4060,,1435,2538,,,Q64864080,Opel Corsa F
 Opel,Crossland,I,4212,1765,1605,2604,,,Q28537847,Opel Crossland
 Opel,GT,I,4100,1813,1274,2415,,,Q205574,Opel GT Roadster
 Opel,Insignia,A,4830,1856,1498,2737,,,Q29561480,Opel Insignia A Sedan
 Opel,Insignia,B,4897,1863,1455,2829,,,Q31837345,Opel Insignia B Grand Sport
 Opel,Kadett,D,,1636,1400,2514,,,Q1752896,Opel Kadett D
 Opel,Kadett,E,,1663,,2520,,,Q2025180,Opel Kadett E
-Opel,Karl,I,3675,1698,1476,2385,,,Q18151071,Opel Karl
+Opel,Karl,I,3675,,1476,2385,,,Q18151071,Opel Karl
 Opel,Meriva,A,4052,1694,1624,2630,,,Q2025198,Opel Meriva A
 Opel,Meriva,B,4288,1812,1615,2644,,,Q2025195,Opel Meriva B
 Opel,Omega,A,4738,1760,1445,2730,,,Q2025217,Opel Omega A
-Opel,Omega,B,4898,1776,,2730,,,Q1559112,Opel Omega B
+Opel,Omega,B,,1776,,2730,,,Q1559112,Opel Omega B
 Opel,Rekord,E,,1725,1470,2668,,,Q2025253,Opel Rekord E
 Opel,Sintra,I,4670,1830,1757,2845,,1695,Q955725,Opel Sintra
 Opel,Speedster,I,3786,1708,1117,2330,,,Q913055,Opel Speedster
@@ -775,7 +765,6 @@ Porsche,944,I,4200,1735,1275,2400,,,Q1125114,Porsche 944
 Porsche,968,I,4320,1735,,2400,,,Q1360380,Porsche 968
 Porsche,Carrera GT,980,4601,1921,1116,2730,,1380,Q748454,Porsche Carrera GT
 Porsche,Macan,95B,4681,1923,1624,2807,,,Q2753440,Porsche Macan
-Porsche,Macan Electric,XAB,4681,1923,1624,2807,,,Q2753440,Porsche Macan
 Porsche,Taycan,J1,4963,1966,1378,2900,,2295,Q56307011,Porsche Taycan
 Proton,Saga,III,4260,,,,,,Q524558,Proton Saga
 Proton,X50,I,4330,1800,1609,2600,,,Q100964837,Proton X50
@@ -785,7 +774,7 @@ Renault,18,I,4400,1690,1400,2440,,940,Q531131,Renault 18
 Renault,19,I,4156,1694,1412,2545,,,Q728034,Renault 19
 Renault,21,I,,1730,,,,,Q504166,Renault 21
 Renault,25,I,4620,1770,1400,,,,Q215715,Renault 25
-Renault,4,R4,3663,1430,1470,,,,Q247716,Renault 4
+Renault,4,R4,3663,,1470,,,,Q247716,Renault 4
 Renault,5,I,3505,,,,,,Q120599582,Renault 5 (first generation)
 Renault,9,I,,,1405,,,,Q15921870,Renault 9
 Renault,Arkana,I,4545,1820,1565,2721,,,Q56234269,Renault Arkana
@@ -830,14 +819,13 @@ Rolls-Royce,Silver Spirit,I,5350,1880,1470,3160,,2275,Q1414808,Rolls-Royce Silve
 Rolls-Royce,Spectre,I,5453,2080,1559,3210,,2890,Q112567175,Rolls-Royce Spectre
 Rolls-Royce,Wraith,I,5269,1947,1507,3112,,2440,Q10656489,Rolls-Royce Wraith (2013)
 Rover,100,I,3530,,,2270,,,Q1752779,Rover 100 series
-Rover,25,I,3980,1736,1495,,,,Q505157,Rover Streetwise
-Rover,45,I,4510,,,,,1265,Q1131738,Rover 45
-Rover,600,I,4645,1950,1380,2720,,,Q1421449,Rover 600 Series
+Rover,25,I,3980,1736,,,,,Q505157,Rover Streetwise
+Rover,45,I,,,,,,1265,Q1131738,Rover 45
+Rover,600,I,4645,,1380,2720,,,Q1421449,Rover 600 Series
 Rover,75,I,,1778,,2746,,,Q1352054,Rover 75 R40
 Rover,800,I,4882,1730,1393,2760,,,Q522889,Rover 800 Series
 Rover,SD1,I,4740,1770,1380,2815,,,Q948391,Rover SD1
-SEAT,Alhambra,I,4854,,,,,,Q1334020,SEAT Alhambra
-SEAT,Altea,I,4467,1768,1568,2578,,,Q1521421,SEAT Altea XL/Freetrack
+SEAT,Altea,I,,1768,1568,2578,,,Q1521421,SEAT Altea XL/Freetrack
 SEAT,Arona,I,4138,1780,1552,2566,,,Q28662977,SEAT Arona
 SEAT,Arosa,I,3551,1639,1460,2323,,,Q387120,SEAT Arosa
 SEAT,Ateca,I,4363,1841,,,,,Q22680264,SEAT Ateca
@@ -872,15 +860,13 @@ Smart,#5,I,,,1705,,,2450,Q126681324,Smart #5
 Smart,Roadster,452,3427,1615,1192,2360,,,Q632358,Smart Roadster
 SsangYong,Actyon,C100,4460,,,,,,Q116644,SsangYong Actyon
 SsangYong,Kyron,D100,4660,1880,1755,2740,,,Q1147961,SsangYong Kyron
-SsangYong,Musso,FJ,5095,1950,1840,,,,Q60983120,SsangYong Musso (2018)
 SsangYong,Musso EV,I,5095,1950,1840,,,,Q60983120,SsangYong Musso (2018)
 SsangYong,Rodius,A100,5120,,,,,,Q734363,SsangYong Rodius
 SsangYong,Tivoli,X100,4202,1798,,2600,,,Q18605863,SsangYong Tivoli
 Subaru,Ascent,WM,4999,1930,1819,,,,Q48799438,Subaru Ascent
 Subaru,BRZ,ZD8,4265,1775,1310,2575,,,Q109045180,Subaru BRZ (ZD8)
 Subaru,Crosstrek,GU,4450,1750,1550,2635,,,Q2119417,Subaru XV
-Subaru,Justy,KAD,3770,,,,,,Q265163,Subaru Justy
-Subaru,Leone,III,3995,1660,1390,2470,,,Q781628,Subaru Leone
+Subaru,Leone,III,,1660,1390,2470,,,Q781628,Subaru Leone
 Subaru,SVX,CXW,4625,1770,1300,2610,,,Q609454,Subaru Alcyone SVX
 Subaru,Solterra,I,4690,1860,1650,2850,,,Q106798021,Subaru Solterra
 Subaru,Trezia,P120,3990,1695,1595,2550,,,Q2361548,Subaru Trezia
@@ -890,8 +876,8 @@ Suzuki,Across,AXAP54,,,,2690,,,Q97594498,Suzuki Across
 Suzuki,Cappuccino,EA11R,3295,1395,1185,2060,,725,Q2140029,Suzuki Cappuccino
 Suzuki,Celerio,LF,3600,1600,,2430,,,Q16725870,Suzuki Celerio
 Suzuki,Kizashi,RE,4650,1820,1470,2700,,,Q1783541,Suzuki Kizashi
-Suzuki,Liana,ER,4230,,1550,2480,,,Q743470,Suzuki Aerio
-Suzuki,SJ,SJ410,,1350,1680,,,,Q2260204,Suzuki Samurai
+Suzuki,Liana,ER,,,1550,2480,,,Q743470,Suzuki Aerio
+Suzuki,SJ,SJ410,,,1680,,,,Q2260204,Suzuki Samurai
 Suzuki,Splash,EX,3715,1680,1590,2360,,1050,Q679435,Suzuki Splash
 Suzuki,Swace,ZWE211,4630,1790,1435,2700,,,Q99521727,Suzuki Swace
 Suzuki,Vitara,LY,4175,1775,1610,2500,,,Q18413302,Suzuki Vitara (2015)
@@ -909,17 +895,15 @@ Tesla,Cybertruck,I,5885,2027,1905,3807,,,Q66311587,Tesla Cybertruck
 Tesla,Model 3,I,4694,,1436,2875,,,Q7705507,Tesla Model 3
 Tesla,Model X,I,5037,1999,1684,2964,,,Q1634161,Tesla Model X
 Tesla,Model Y,I,4750,,1623,2891,,2003,Q42298250,Tesla Model Y
-Tesla,Roadster,I,3946,1873,1127,2352,,,Q210893,Tesla Roadster
+Tesla,Roadster,I,3946,,1127,2352,,,Q210893,Tesla Roadster
 Toyota,Aygo X,AB70,3700,1740,1525,2430,,940,Q108861786,Toyota Aygo X
 Toyota,C-HR,AX10,4360,1795,1550,2640,,,Q133261543,Toyota C-HR (AX10/AX50)
 Toyota,C-HR,AX20,4360,1830,1540,2640,,,Q124672626,Toyota C-HR (AX20)
 Toyota,C-HR+,I,4520,1870,1595,2750,,,Q133261546,Toyota C-HR+
 Toyota,Camry,XV70,4880,1840,1450,2820,,,Q104541218,Toyota Camry (XV70)
-Toyota,Carina,E,3912,,,,,,Q1150087,Toyota Corona
 Toyota,Corolla,E120,,1705,1490,2600,,,Q2726227,Toyota Corolla E120
 Toyota,Corolla,E170,4620,1775,1455,2700,,,Q16879264,Toyota Corolla (E170/E180)
 Toyota,Corolla Cross,I,4460,1825,1620,2640,,1325,Q97094785,Toyota Corolla Cross
-Toyota,Corolla Verso,AR10,4135,,,,,,Q1483444,Toyota Corolla Verso
 Toyota,Crown Signia,I,4930,1880,1620,2850,,,Q130367682,Toyota Crown Signia
 Toyota,FJ Cruiser,XJ10,4671,1895,1840,2690,,,Q1342708,Toyota FJ Cruiser
 Toyota,GR86,ZN8,4265,1775,1310,2575,,,Q106388685,Toyota GR86
@@ -987,7 +971,7 @@ Volkswagen,Passat,B4,,1720,,,,,Q1785526,Volkswagen Passat B4
 Volkswagen,Passat,B6,,1820,,2709,,,Q2007788,Volkswagen Passat B6
 Volkswagen,Passat,B7,,1820,,2712,,,Q1140232,Volkswagen Passat B7
 Volkswagen,Passat,B8,,1832,,2791,,,Q15305561,Volkswagen Passat B8
-Volkswagen,Passat CC,I,4000,1855,,,,,Q910892,VW CC
+Volkswagen,Passat CC,I,,1855,,,,,Q910892,VW CC
 Volkswagen,Passat NMS,I,,,,2803,,,Q2506880,Volkswagen Passat NMS
 Volkswagen,Phaeton,I,,1903,1450,,,,Q158736,Volkswagen Phaeton
 Volkswagen,Polo,I,3512,1560,1344,2335,,,Q2712614,Volkswagen Polo Mk1
@@ -1029,7 +1013,7 @@ Volvo,850,I,,1760,,2664,,,Q379074,Volvo 850
 Volvo,C30,I,4252,1782,1447,2640,,,Q835043,Volvo C30
 Volvo,C70,II,4720,1820,1410,2660,,1450,Q90925149,Volvo C70 N
 Volvo,EX30,I,4233,1836,1549,,,,Q116769123,Volvo EX30
-Volvo,EX90,I,5037,2039,1747,2984,,,Q114665967,Volvo EX90
+Volvo,EX90,I,5037,,1747,2984,,,Q114665967,Volvo EX90
 Volvo,S70,I,4722,1761,1403,2664,,,Q1537829,Volvo S70
 Volvo,S90,II,4963,1879,1443,,,,Q20916608,Volvo S90
 Volvo,V40,II,4369,1802,1445,2647,,,Q1574600,Volvo V40
@@ -1058,7 +1042,7 @@ Zeekr,X,I,,,1572,2750,,1885,Q116817491,Zeekr X
 Škoda,Fabia,II,,,,2462,,,Q391971,Škoda Fabia II
 Škoda,Fabia,III,,1732,,,,,Q18410434,Škoda Fabia III
 Škoda,Favorit,781,3815,1620,1415,2450,,840,Q391996,Škoda Favorit
-Škoda,Felicia,6U,4065,1600,1380,2400,,,Q391899,Škoda Felicia
+Škoda,Felicia,6U,,1600,1380,,,,Q391899,Škoda Felicia
 Škoda,Kamiq,I,,1781,1593,2610,,1277,Q52054487,Škoda Kamiq
 Škoda,Karoq,I,4382,1841,1603,2638,,1318,Q29584097,Škoda Karoq
 Škoda,Octavia,I,,1731,,,,,Q392017,Škoda Octavia I
