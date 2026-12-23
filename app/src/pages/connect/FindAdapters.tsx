@@ -10,7 +10,7 @@ import { Button, Spinner } from "../../components/ui";
 import { translator } from "../../i18n";
 import { isIos } from "../../lib/platform";
 import type { AdapterChoice } from "./useAdapterChoice";
-import type { Bluetooth } from "./useBluetooth";
+import { androidAsksForPin, type Bluetooth } from "./useBluetooth";
 import type { BleChoice, ConnectOverride, Mode, StartConnect } from "./shared";
 
 const tf = translator("caruspex::FindAdapters");
@@ -48,7 +48,7 @@ export function foundRows(ports: SerialPortInfo[], devices: BleChoice[], address
       key: `ble:${d.id}`,
       icon: "bluetooth",
       name: d.name || d.id,
-      about: d.rssi ? `${tf("Bluetooth")} · ${d.rssi} dBm` : tf("Bluetooth"),
+      about: [tf("Bluetooth"), d.rssi && `${d.rssi} dBm`, d.unpaired && androidAsksForPin()].filter(Boolean).join(" · "),
       choice: { mode: "ble", bleId: d.id },
     });
   }

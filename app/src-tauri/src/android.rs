@@ -527,9 +527,14 @@ pub mod ble {
             (devices(milliseconds), nearby.join().unwrap_or_default())
         });
         let strangers = unpaired_adapters(&found, nearby);
+        let new: Vec<String> = strangers.iter().map(|d| d.id.clone()).collect();
         found.extend(strangers);
         sort_devices(&mut found);
-        (found.iter().map(BleDeviceRow::from).collect(), error)
+        let rows = found.iter().map(|d| BleDeviceRow {
+            unpaired: new.contains(&d.id),
+            ..BleDeviceRow::from(d)
+        });
+        (rows.collect(), error)
     }
 
     /// The devices of a six second search that look like OBD adapters. One

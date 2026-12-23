@@ -317,6 +317,8 @@ pub struct BleDeviceRow {
     /// The known adapter profile the device advertised ("FFF0", "18F0"),
     /// empty if none.
     pub profile: String,
+    /// Has to be paired first: Android asks for the PIN when it connects.
+    pub unpaired: bool,
 }
 
 impl From<&caruspex_link::bluetooth::BleDevice> for BleDeviceRow {
@@ -328,6 +330,7 @@ impl From<&caruspex_link::bluetooth::BleDevice> for BleDeviceRow {
             kinds: caruspex_link::bluetooth::bluetooth_kinds(d),
             rssi: d.rssi,
             profile: d.profile.clone(),
+            unpaired: false,
         }
     }
 }
