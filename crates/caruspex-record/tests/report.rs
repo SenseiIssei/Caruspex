@@ -512,6 +512,28 @@ fn useful_text_stays() {
     }
 }
 
+/// The lines of app/src/state/testReport.ts: names, addresses and codes of
+/// control units have to come through whole.
+#[test]
+fn a_test_report_stays_as_it_is() {
+    let text = "The right car: yes
+Engine light off, as in the car: no
+Recognising the car: done, 2 s
+Fault memory and readiness: done, 3 s
+Every control unit: stopped, 41 s
+Faults in the engine memory: 3
+Readiness tests: 8, open: 2
+Control units that answered: 4
+- Motor (0x7E0): faults read
+- Getriebe (0x7E1): faults read
+- ABS/ESP 9.3 (760): faults not readable
+- Блок управления (18DA10F1): faults read
+Not asked because of the alarm: Alarm, Türen
+Fault codes: P0171, P0300, C0035, B0001-1A, U0100, 17965";
+    // The one exception: a 29 bit address looks like a serial number.
+    assert_eq!(plain(text), text.replace("18DA10F1", "<hex>"));
+}
+
 // --- The report -------------------------------------------------------------
 
 fn full_report() -> ProblemReport {

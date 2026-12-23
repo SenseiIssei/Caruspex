@@ -366,7 +366,8 @@ open an issue first.
 
 ### Report a test on a real car
 
-Use the [test report form](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml). Say
+In the app, **Read everything** on the start page ends with **Make a test report**: it shows the finished report
+and opens the form with it filled in, or a mail. Without the app, use the [test report form](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml). Say
 which adapter and which car, tick what worked, and attach a shared recording if you can. Every report goes into
 the "Tested with" list of the README.
 
