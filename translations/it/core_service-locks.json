@@ -1,0 +1,7 @@
+{
+ "c-service-locks-1": "Caruspex non può ancora adattare il corpo farfallato di quest'auto. La centralina parla KWP2000 e per questo non è documentato un metodo sicuro.",
+ "c-service-locks-2": "L'header non è un indirizzo di diagnosi abituale: ",
+ "c-service-locks-3": "Non inviato: Caruspex non apre questa sessione di diagnosi.",
+ "c-service-locks-4": "Non inviato: le impostazioni di base sono disponibili solo per la centralina motore e solo con i blocchi di misura 060 e 098.",
+ "c-service-locks-5": "Il test delle uscite è disponibile solo per il motore (01), il climatizzatore (08) e l'impianto elettrico centrale (09). Aziona componenti reali e per questo è bloccato per tutte le altre centraline."
+}

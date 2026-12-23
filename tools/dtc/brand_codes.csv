@@ -6453,3 +6453,59 @@ FORD;U210B;No communication between the fuel pump control module and the airbag 
 FORD;U2511;Received CAN data does not match the expected data;;;-;medium;network;can_bus;single;PE13003-57065
 VAG;P1127;Long term fuel trim at part load, bank 1 - system too rich;;;-;medium;fuel;rich;single;10121398
 VAG;P1129;Long term fuel trim at part load, bank 2 - system too rich;;;-;medium;fuel;rich;single;10121398
+MASERATI;B0100;Airbag control unit internal fault;;;-;high;airbag;airbag;single;11018749
+MASERATI;B0114;Left curtain airbag circuit;;resistance too high;-;high;airbag;airbag;single;10217997,11000726,11011977
+MASERATI;B0115;Right curtain airbag circuit;;resistance too high;-;high;airbag;airbag;single;10217997,11000726,11011977
+MASERATI;B1401;Emergency call loudspeaker;;;-;medium;body;;single;11021161,11024684
+MASERATI;B143A;Microphone %1;1;;-;low;body;;single;11021161,11024684
+MASERATI;B1560;Telephone antenna %1;1;;-;low;body;;single;11021161,11024684
+MASERATI;B1561;Telephone antenna %1;2;;-;low;body;;single;11021161,11024684
+MASERATI;B1562;GPS antenna;;;-;low;body;;single;11021161,11024684
+MASERATI;B1701;Front side marker lights;;;-;low;body;;single;10210359
+MASERATI;B1F1A;Wireless charging pad;;;-;low;body;;single;10198491
+MASERATI;B217A;Camera module - rear;;;-;low;body;;single;11007825
+MASERATI;B23C5;Front camera;;;-;medium;body;;single;11023124
+MASERATI;B2501;Inside door release switch;;;-;medium;body;;single;11014585
+MASERATI;B2801;Left tail and brake light %1 control circuit;2;;-;medium;body;;single;10253431
+MASERATI;B2803;Right tail and brake light %1 control circuit;2;;-;medium;body;;single;10253431
+MASERATI;C0040;Brake pedal switch;;;-;medium;brakes;;single;10210357
+MASERATI;C008E;Control unit electronics;;;-;medium;chassis;ecu_internal;confirmed;10203313,11023124
+MASERATI;C008F;Control unit calibration;;not learned;-;medium;chassis;;single;10203313
+MASERATI;C10D0;Electric parking brake control unit;;;-;medium;brakes;;single;10210352
+MASERATI;C1240;Steering wheel angle sensor;;performance;-;medium;steering;;single;10187433
+MASERATI;C1562;Air suspension compressor;;;-;medium;chassis;;single;10203317,10237989,11007821
+MASERATI;C15A1;Air suspension cannot reach the requested ride height;;;-;medium;chassis;;single;10203317,10237989,11007821
+MASERATI;C15D9;Air suspension air mass too low;;;-;medium;chassis;;single;10203317,10237989,11007821
+MASERATI;C220C;Active suspension control unit internal signal;;;-;medium;chassis;;single;10217992
+MASERATI;C2212;Control unit still in plant mode;;;-;medium;chassis;;confirmed;10203313,10237989,11007821
+MASERATI;C2318;Front camera;;;-;low;chassis;;single;11023124
+MASERATI;C294B;Recoverable fault detected by the safety monitoring module;;;-;medium;brakes;;single;10210352
+MASERATI;P080E;Transmission system pressure relief valve;;performance;-;medium;transmission;;single;11014333
+MASERATI;P0F03;Hybrid/EV battery module %1;4;performance;-;high;hybrid;hybrid_battery;single;11011975
+MASERATI;P1066;Solenoid valve of the variable valve lift (MultiAir);;;-;medium;timing;vvt;single;10247787
+MASERATI;P106A;Solenoid valve of the variable valve lift (MultiAir);;;-;medium;timing;vvt;single;10247787
+MASERATI;P1217;Active exhaust valve;;;-;low;exhaust;;single;10239772,11000469
+MASERATI;P121B;Active exhaust valve;;;-;low;exhaust;;single;10239772
+MASERATI;P13D0;Ion current module fuse bank %1;2;blown;-;high;ignition;;single;10217986,11000475
+MASERATI;P13D1;Ion current module fuse bank %1;1;blown;-;high;ignition;;single;10217986,11000475
+MASERATI;P1405;EVAP system leak detection pump control circuit;;implausible signal;-;low;evap;;single;10176340
+MASERATI;P152F;Engine hood switches %1 and %2 do not agree;2|1;;-;low;body;;single;10198486
+MASERATI;P2A18;Limited slip differential pressure;;too high;-;medium;transmission;;single;11014333
+MASERATI;P2A19;Limited slip differential pressure;;too low;-;medium;transmission;;single;11014333
+MASERATI;P2F22;Misfire, no spark in the prechamber;;;-;high;ignition;misfire;single;10217986,11000475
+MASERATI;P2F23;Misfire, no spark at the side spark plug;;;-;high;ignition;misfire;single;10217986,11000475
+MASERATI;P2F24;Misfire, no spark in the prechamber;;;-;high;ignition;misfire;single;10217986,11000475
+MASERATI;P2F25;Misfire, no spark at the side spark plug;;;-;high;ignition;misfire;single;10217986,11000475
+MASERATI;P2F26;Misfire, no spark in the prechamber;;;-;high;ignition;misfire;single;10217986,11000475
+MASERATI;P2F27;Misfire, no spark at the side spark plug;;;-;high;ignition;misfire;single;10217986,11000475
+MASERATI;P2F28;Misfire, no spark in the prechamber;;;-;high;ignition;misfire;single;10217986,11000475
+MASERATI;P2F29;Misfire, no spark at the side spark plug;;;-;high;ignition;misfire;single;10217986,11000475
+MASERATI;P2F2A;Misfire, no spark in the prechamber;;;-;high;ignition;misfire;single;10217986,11000475
+MASERATI;P2F2B;Misfire, no spark at the side spark plug;;;-;high;ignition;misfire;single;10217986,11000475
+MASERATI;P2F2C;Misfire, no spark in the prechamber;;;-;high;ignition;misfire;single;10217986,11000475
+MASERATI;P2F2D;Misfire, no spark at the side spark plug;;;-;high;ignition;misfire;single;10217986,11000475
+MASERATI;U1009;LIN bus %1;2;;-;medium;network;;single;11024288
+MASERATI;U113F;Active exhaust valve %1;1;Lost communication;:;low;network;lost_comm;single;10250397
+MASERATI;U1140;Active exhaust valve %1;2;Lost communication;:;low;network;lost_comm;single;10250397
+MASERATI;U12BD;Passenger door latch module;;Lost communication;:;medium;network;lost_comm;single;11014585
+MASERATI;U148D;Front camera;;Invalid data received;:;medium;network;invalid_data;single;10203313

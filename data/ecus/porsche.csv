@@ -9,23 +9,36 @@
 #           real car in the test cases there. Only the address is taken, as a
 #           fact.
 #   ISO     ISO 15765-4: physical OBD requests 7E0 to 7E7, answers plus 8
-# Left out, because the source does not say clearly which unit it is:
-# 71E (Taycan, temperatures of several units). The make-wide Porsche set of OBDb
-# names ten more addresses, but ties them to no model and has no recorded answer.
+# Left out: the make-wide Porsche set of OBDb names ten more addresses, but ties
+# them to no model and has no recorded answer.
 # Caruspex has not tried any of these on a car.
-family,kind,request,response,bits,name_de,name_en,note
-PORSCHE,engine,7E0,7E8,11,Motorsteuerung,Engine control,on the Taycan the drive control; ISO; OBDb 2005 to 2026
-PORSCHE,gearbox,7E1,7E9,11,Getriebesteuerung,Transmission control,OBDb 2005 to 2026
-PORSCHE,brakes,713,77D,11,Bremsen und ABS,Brakes and ABS,OBDb 2017 to 2026
-PORSCHE,brakes,752,7BC,11,Feststellbremse,Parking brake,OBDb 2017 to 2025
-PORSCHE,airbag,715,77F,11,Airbag,Airbag,OBDb 2011 to 2026
-PORSCHE,instruments,714,77E,11,Kombiinstrument,Instrument cluster,OBDb 2017 to 2026
-PORSCHE,gateway,710,77A,11,Gateway,Gateway,OBDb 2017 to 2026
-PORSCHE,climate,746,7B0,11,Klimaanlage,Climate control,OBDb 2017 to 2026
-PORSCHE,climate,742,7AC,11,Thermomanagement,Thermal management,Taycan; OBDb 2020 to 2025
-PORSCHE,infotainment,773,7DD,11,Infotainment,Infotainment,Macan; OBDb 2023 to 2025
-PORSCHE,battery,7E5,7ED,11,Hochvoltbatterie,High voltage battery,Taycan; OBDb 2020 to 2025
-PORSCHE,charger,744,7AE,11,Ladegerät,Charger,Taycan; OBDb 2020 to 2025
-PORSCHE,other,70B,775,11,Reifendruckkontrolle,Tyre pressure monitoring,OBDb 2015 to 2026
-PORSCHE,other,767,7D1,11,Notruf und Telematik (eCall),Emergency call and telematics (eCall),911 and Panamera and Macan Electric and Taycan; OBDb
-PORSCHE,parking,70A,774,11,Einparkhilfe,Park assist,"names itself ParkAssistant (22 F197) in the recorded scan of a Panamera 970 of 2010; github.com/brstic/owis f67827f2 (MIT)"
+# Added 2026-12-23: 712 and 757 of the Macan (firmware answers of real cars in opendbc,
+#   opendbc/car/volkswagen/fingerprints.py at dfc2b59, MIT; the answer is its offset 6A). 71E of the
+#   Taycan: OBDb names the unit DIFF. The five rows below it are from Rosenberger and others,
+#   World Electr. Veh. J. 2025, 16, 296, table A2 (CC BY 4.0), read at the OBD socket of one Taycan
+#   of 2022. The paper gives the request only, so their answer ids are inferred from the scheme
+#   and no scan asks them by itself (scan no).
+family,kind,request,response,bits,name_de,name_en,note,scan
+PORSCHE,engine,7E0,7E8,11,Motorsteuerung,Engine control,on the Taycan the drive control; ISO; OBDb 2005 to 2026,
+PORSCHE,gearbox,7E1,7E9,11,Getriebesteuerung,Transmission control,OBDb 2005 to 2026,
+PORSCHE,brakes,713,77D,11,Bremsen und ABS,Brakes and ABS,OBDb 2017 to 2026,
+PORSCHE,brakes,752,7BC,11,Feststellbremse,Parking brake,OBDb 2017 to 2025,
+PORSCHE,airbag,715,77F,11,Airbag,Airbag,OBDb 2011 to 2026,
+PORSCHE,instruments,714,77E,11,Kombiinstrument,Instrument cluster,OBDb 2017 to 2026,
+PORSCHE,gateway,710,77A,11,Gateway,Gateway,OBDb 2017 to 2026,
+PORSCHE,climate,746,7B0,11,Klimaanlage,Climate control,OBDb 2017 to 2026,
+PORSCHE,climate,742,7AC,11,Thermomanagement,Thermal management,Taycan; OBDb 2020 to 2025,
+PORSCHE,infotainment,773,7DD,11,Infotainment,Infotainment,Macan; OBDb 2023 to 2025,
+PORSCHE,battery,7E5,7ED,11,Hochvoltbatterie,High voltage battery,Taycan; OBDb 2020 to 2025,
+PORSCHE,charger,744,7AE,11,Ladegerät,Charger,Taycan; OBDb 2020 to 2025,
+PORSCHE,other,70B,775,11,Reifendruckkontrolle,Tyre pressure monitoring,OBDb 2015 to 2026,
+PORSCHE,other,767,7D1,11,Notruf und Telematik (eCall),Emergency call and telematics (eCall),911 and Panamera and Macan Electric and Taycan; OBDb,
+PORSCHE,parking,70A,774,11,Einparkhilfe,Park assist,"names itself ParkAssistant (22 F197) in the recorded scan of a Panamera 970 of 2010; github.com/brstic/owis f67827f2 (MIT)",
+PORSCHE,steering,712,77C,11,Lenkhilfe,Power steering,Macan 2017 to 2024 and Taycan 2022; opendbc; WEVJ 16 296,
+PORSCHE,other,757,7C1,11,Frontradar,Front radar,Macan 2017 to 2024; opendbc,no
+PORSCHE,gearbox,71E,788,11,Differenzial,Differential,Taycan; OBDb 2020 to 2025,no
+PORSCHE,other,724,78E,11,Heckspoiler,Rear spoiler,Taycan 2022; WEVJ 16 296; answer id by the scheme,no
+PORSCHE,hybrid,17FC007C,17FE007C,29,Wechselrichter hinten,Rear inverter,Taycan 2022; WEVJ 16 296; answer id by the scheme,no
+PORSCHE,other,17FC0080,17FE0080,29,Fahrwerksregelung und Luftfederung,Chassis control and air suspension,Taycan 2022; WEVJ 16 296; answer id by the scheme,no
+PORSCHE,body,17FC008B,17FE008B,29,Bordnetzsteuergerät (BCM),Body control (BCM),Taycan 2022; WEVJ 16 296; answer id by the scheme,no
+PORSCHE,charger,17FC00B7,17FE00B7,29,Gleichspannungswandler,DC/DC converter,Taycan 2022; WEVJ 16 296; answer id by the scheme,no

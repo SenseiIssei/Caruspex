@@ -1,0 +1,15 @@
+# Daihatsu, known from the Hijet and the Terios. 11 bit, answer at request plus 8.
+# The units answer the older service 21 there.
+#
+# Source (checked 2026-12-23), named per row in the note column:
+# OBDb    github.com/OBDb, CC BY-SA 4.0, with recorded answers of a real car in
+#         the test cases there. Only the address is taken, as a fact:
+#         Daihatsu-Hijet at 869042cdeaf6 and Daihatsu-Terios at 2c33e1922272
+# A short list: the scan asks these units first and then the usual range of
+# addresses, so nothing that answers is missed (PARTIAL_LISTS in
+# crates/caruspex-data/src/ecu_addresses.rs).
+# Caruspex has not tried any of these on a car.
+family,kind,request,response,bits,name_de,name_en,note
+DAIHATSU,engine,7E0,7E8,11,Motorsteuerung,Engine control,Hijet and Terios; OBDb 2023 and 2025
+DAIHATSU,brakes,7B0,7B8,11,Bremsen und ESC,Brakes and ESC,Hijet and Terios; by its signals; OBDb 2023 and 2025
+DAIHATSU,instruments,7C0,7C8,11,Kombiinstrument,Instrument cluster,Hijet and Terios; by its signals; OBDb 2023 and 2025

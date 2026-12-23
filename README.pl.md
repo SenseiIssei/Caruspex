@@ -169,7 +169,7 @@ BMW, nasłuch wartości rozgłaszanych (Tesla), nagrywanie i odtwarzanie.
 ![Wszystkie sterowniki](docs/screenshot-ecus.png)
 
 ### VW i Audi przez kabel KKL (KWP1281 i KWP2000)
-- Adaptacja przepustnicy: prawdziwe ustawienie podstawowe w bloku pomiarowym 060 lub 098.
+- Adaptacja przepustnicy: prawdziwe ustawienie podstawowe w bloku pomiarowym 060 lub 098 (tylko przez KWP1281; przez KWP2000 i TP 2.0 na razie zablokowane, bo nie ma udokumentowanego bezpiecznego sposobu).
 - Skanowanie wszystkich sterowników, także ABS, poduszek powietrznych, zegarów i komfortu, z raportem do wydruku.
 - Kanały adaptacji i testy wyjść, celowo tylko do odczytu.
 
@@ -243,7 +243,7 @@ Kabel KKL przepuszcza K-Line w postaci surowej, więc Caruspex może sam mówić
 | Protokół | Typowy dla | Ustawienia podstawowe |
 |---|---|---|
 | KWP1281 (protokół blokowy) | silniki 1.4 MPI | osobne polecenie (blok 0x28) |
-| KWP2000 (ISO 14230) | 1.6 FSI z Bosch MED | osobna sesja diagnostyczna, potem odczyt bloku |
+| KWP2000 (ISO 14230) | 1.6 FSI z Bosch MED | na razie zablokowane, brak udokumentowanego bezpiecznego sposobu |
 
 Kanały adaptacji i testy wyjść są obecnie zaimplementowane na ścieżce KWP1281; przy KWP2000
 aplikacja mówi o tym, zamiast zawieść po cichu.

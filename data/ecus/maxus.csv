@@ -6,8 +6,9 @@
 #           vehicle_maxus_edeliver3, vehicle_maxus_euniq56 and
 #           vehicle_maxus_euniq6 at commit
 #           0d4f8b941f2ac6346b23a9c704b12faff82053dd (MIT): the poll lists
-# Left out: 710 (gateway) and 726 (charger), names in the source that it never
-# asks, and the Maxus T90, whose file carries no licence header.
+# Left out: the Maxus T90, whose file carries no licence header.
+# Added 2026-12-23: 710 and 726. The source defines request and answer id of both
+# (med3_pids.h and me56_pids.h at 6fbb011) but never asks them.
 # A short list: the scan asks these units first and then the usual range of
 # addresses, so nothing that answers is missed (PARTIAL_LISTS in
 # crates/caruspex-data/src/ecu_addresses.rs).
@@ -16,3 +17,5 @@ family,kind,request,response,bits,name_de,name_en,note
 MAXUS,battery,748,7C8,11,Hochvoltbatterie,High voltage battery,eDeliver 3; eUniq 5 and eUniq 6; OVMS
 MAXUS,hybrid,7E3,7EB,11,Fahrzeugsteuerung (VCU),Vehicle control (VCU),eDeliver 3 and eUniq 5; OVMS
 MAXUS,other,700,780,11,Reifendruckkontrolle,Tyre pressure monitoring,eUniq 6; OVMS
+MAXUS,gateway,710,790,11,Gateway,Gateway,eDeliver 3 and eUniq 5; OVMS; never asked there
+MAXUS,charger,726,7A6,11,Ladekommunikation (EVCC),Charging communication (EVCC),eDeliver 3 and eUniq 5; OVMS; never asked there

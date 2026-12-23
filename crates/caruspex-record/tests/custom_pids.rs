@@ -12,8 +12,10 @@
 mod common;
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::{Arc, Mutex};
 
 use caruspex_data::pids::{PidCategory, live_key, pid_categories, pid_category_name};
+use caruspex_demo::{DemoOptions, DemoTransport};
 use caruspex_i18n::{Language, set_language};
 use caruspex_link::Elm327;
 use caruspex_net::can_signals::{
@@ -28,7 +30,9 @@ use caruspex_record::{
     values_by_unit, write_torque_csv,
 };
 
-use common::{DemoRig, ScriptCar, approx, german, language, sent_commands};
+use common::{
+    DemoRig, InterceptTransport, ScriptCar, answer, approx, german, language, sent_commands,
+};
 
 fn eval(equation: &str, data: &[u8]) -> f64 {
     let eq = TorqueEquation::new(equation);
@@ -430,6 +434,190 @@ fn torque_csv_bad_lines_are_skipped_and_named() {
     assert!(pids.is_empty() && errors.is_empty());
     let (pids, errors) = parse_torque_csv("# only a comment\n\n", USER_KEY_BASE);
     assert!(pids.is_empty() && errors.is_empty());
+}
+
+/// Outside the diagnostic addresses the bytes would be a message of the
+/// running car.
+#[test]
+fn a_list_only_asks_diagnostic_addresses() {
+    let _lang = language(Language::English);
+    let read = |header: &str| {
+        parse_torque_csv(
+            &format!("Name,ModeAndPID,Equation,Header\nValue,2101,A,{header}\n"),
+            USER_KEY_BASE,
+        )
+    };
+    for header in [
+        "241", "258", "590", "600", "6F1", "7DF", "7E0", "7E7", "14DA10F1", "17FC007B", "DA10F1",
+        "18DB33F1", "18FC0001", "1DD00001",
+    ] {
+        let (pids, errors) = read(header);
+        assert_eq!(pids.len(), 1, "{header}: {errors:?}");
+    }
+    for header in [
+        "0", "1A0", "240", "259", "58F", "591", "5FF", "7E8", "7FF", "18FEF100", "18EA00F9",
+        "0CF00400", "1FFFFFFF",
+    ] {
+        let (pids, errors) = read(header);
+        assert!(pids.is_empty(), "{header}");
+        assert_eq!(errors.len(), 1, "{header}");
+        assert!(
+            errors[0].starts_with("Line 2: ") && errors[0].contains("diagnostic address"),
+            "{}",
+            errors[0]
+        );
+    }
+}
+
+/// A list can come from anybody: a line that writes, clears, unlocks or
+/// controls is named and left out, the others stay.
+#[test]
+fn torque_csv_takes_only_requests_that_read() {
+    let _lang = language(Language::English);
+    let text = "Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header\n\
+        Good,G,220101,A,0,1,,7E4\n\
+        Clear,C,14FFFF,A,0,1,,7E0\n\
+        Clear OBD,C,0400,A,0,1,,\n\
+        Reset,R,1101,A,0,1,,7E0\n\
+        Write,W,0x2E 01 01 00,A,0,1,,7E4\n\
+        Unlock,U,2701,A,0,1,,7E0\n\
+        Actuator,A,2F010103,A,0,1,,7E0\n\
+        Routine,R,3101FF00,A,0,1,,7E0\n\
+        Session,S,1003,A,0,1,,7E0\n\
+        Present,P,3E00,A,0,1,,7E0\n\
+        Good too,G2,2101,B,0,1,,\n";
+    let (pids, errors) = parse_torque_csv(text, USER_KEY_BASE);
+    let names: Vec<&str> = pids.iter().map(|p| p.name.as_str()).collect();
+    assert_eq!(names, ["Good", "Good too"]);
+    let services = ["14", "04", "11", "2E", "27", "2F", "31", "10", "3E"];
+    assert_eq!(errors.len(), services.len());
+    for (i, (error, service)) in errors.iter().zip(services).enumerate() {
+        let start = format!("Line {}: Not allowed: service {service} ", i + 3);
+        assert!(error.starts_with(&start), "{error}");
+    }
+}
+
+/// The same once more before sending, for definitions that never went through
+/// the import: every service, at a unit and to all.
+#[test]
+fn only_requests_that_read_reach_the_car() {
+    let _lang = german();
+    let mut rig = DemoRig::new(600.0);
+    for service in 0..=0xFF_u8 {
+        for header in ["7E0", ""] {
+            let request = format!("{service:02X}01");
+            let pid = CustomPid {
+                request: request.clone(),
+                header: header.into(),
+                equation: "A".into(),
+                ..CustomPid::default()
+            };
+            rig.clear_sent();
+            let result = CustomPidReader::new(&mut rig.elm).read(&pid);
+            let sent = sent_commands(&rig.sent());
+            let asked = sent.iter().any(|c| c.starts_with(&request));
+            let reads = matches!(
+                service,
+                0x01 | 0x02
+                    | 0x03
+                    | 0x05
+                    | 0x06
+                    | 0x07
+                    | 0x09
+                    | 0x0A
+                    | 0x12
+                    | 0x13
+                    | 0x17
+                    | 0x18
+                    | 0x19
+                    | 0x1A
+                    | 0x21
+                    | 0x22
+            );
+            assert_eq!(asked, reads, "{request} at {header:?}");
+            if !reads {
+                assert!(sent.is_empty(), "{request}: {sent:?}");
+                assert!(result.unwrap_err().starts_with("Nicht erlaubt"));
+            }
+        }
+    }
+}
+
+/// An address such as 52E brings the service 2E along on the K-line.
+#[test]
+fn an_address_out_of_a_list_only_goes_out_on_can() {
+    let _lang = german();
+    let mut rig = DemoRig::new(600.0);
+    let pid = CustomPid {
+        request: "220101".into(),
+        header: "52E".into(),
+        equation: "A".into(),
+        ..CustomPid::default()
+    };
+    rig.elm.send_by_hand("ATSP5", 1000).unwrap();
+    rig.clear_sent();
+    assert!(CustomPidReader::new(&mut rig.elm).read(&pid).is_err());
+    let sent = sent_commands(&rig.sent());
+    assert!(
+        !sent
+            .iter()
+            .any(|c| c.contains("52E") || c.contains("220101")),
+        "{sent:?}"
+    );
+}
+
+/// The adapter has protocol 5 stored and is on 6. A reset by hand brings 5
+/// back, and nothing for a unit on CAN may go out there.
+#[test]
+fn after_a_reset_by_hand_no_address_goes_out() {
+    let _lang = language(Language::English);
+    for (reset, stored) in [("ATZ", "5"), ("ATWS", "5"), ("ATD", "5"), ("ATZ", "A0")] {
+        let sent = Arc::new(Mutex::new(Vec::<String>::new()));
+        let seen = sent.clone();
+        let mut protocol = stored.to_string();
+        let transport = InterceptTransport::new(
+            Box::new(DemoTransport::new(DemoOptions::default())),
+            move |command| {
+                seen.lock().unwrap().push(command.to_string());
+                if let Some(chosen) = command.strip_prefix("ATSP") {
+                    protocol = chosen.to_string();
+                }
+                Some(match command {
+                    "ATZ" | "ATWS" | "ATD" => {
+                        protocol = stored.to_string();
+                        answer(&["ELM327 v1.5"])
+                    }
+                    "ATDPN" => answer(&[&protocol]),
+                    "0100" => answer(&["41 00 BE 1F A8 13"]),
+                    c if c.starts_with("AT") => answer(&["OK"]),
+                    _ => answer(&["NO DATA"]),
+                })
+            },
+        );
+        let mut elm = Elm327::new();
+        elm.connect(Box::new(transport), "6").expect("connects");
+        let pid = CustomPid {
+            request: "220101".into(),
+            header: "52E".into(),
+            equation: "A".into(),
+            ..CustomPid::default()
+        };
+        let asked = |sent: &Mutex<Vec<String>>| {
+            sent.lock()
+                .unwrap()
+                .iter()
+                .any(|c| c.contains("52E") || c.contains("220101"))
+        };
+        // On CAN the same value is asked for.
+        let _ = CustomPidReader::new(&mut elm).read(&pid);
+        assert!(asked(&sent));
+
+        elm.send_by_hand(reset, 1000).unwrap();
+        sent.lock().unwrap().clear();
+        let error = CustomPidReader::new(&mut elm).read(&pid).unwrap_err();
+        assert!(!asked(&sent), "{reset}: {:?}", sent.lock().unwrap());
+        assert!(error.contains("Please reconnect"), "{error}");
+    }
 }
 
 #[test]

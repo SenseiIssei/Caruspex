@@ -168,6 +168,8 @@
 }
 .read-all-units li.bad { border-color: color-mix(in srgb, var(--bad) 55%, transparent); }
 .read-all-units strong { color: var(--bad); }
+.read-all-report { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
+.read-all-report > .subtle { flex: 1 1 260px; }
 
 /* A phone shows two gauges next to each other. */
 @media (max-width: 640px) {

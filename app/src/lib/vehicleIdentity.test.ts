@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import catalog from "../api/mock/data/catalog.json";
 import before from "./fixtures/models-0.31.0.txt?raw";
-import { identifyVin, modelKey, RENAMED } from "./vehicleIdentity";
+import { identifyGeneration, identifyVin, modelKey, RENAMED } from "./vehicleIdentity";
 
 describe("the name of a car from its VIN", () => {
   it("names the sister brands of a shared code and leaves the brand open", async () => {
@@ -12,6 +12,13 @@ describe("the name of a car from its VIN", () => {
     expect(car.brand).toBe("");
     // Both use the same fault texts and control units.
     expect(car.codeBrand).toBe("Citroën");
+  });
+
+  it("looks up no brand codes for a car another maker builds", async () => {
+    const [golf] = (await identifyVin("WVWZZZ1JZ2W000001")).choices;
+    const car = await identifyGeneration({ ...golf!, brand: "Subaru", model: "Trezia", codeBrand: "" }, 2012);
+    expect(car.brand).toBe("Subaru");
+    expect(car.codeBrand).toBe("");
   });
 
   it("does not guess a maker it does not know", async () => {

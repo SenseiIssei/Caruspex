@@ -116,6 +116,9 @@ export default function KklToolsPage() {
     setActuatorLog((log) => [...log, `${stamp}  ${name}`]);
   });
 
+  // The unit is fixed while connected; the driver holds the same list.
+  const outputTest = ecus.find((e) => e.address === ecu)?.outputTest !== false;
+
   const connectOrClose = () => {
     if (connected) {
       void call("close_kkl");
@@ -184,13 +187,14 @@ export default function KklToolsPage() {
           )}
         </div>
         <div className="kkl-row">
-          <Button icon="play" disabled={!connected} onClick={() => void nextActuator()}>
+          <Button icon="play" disabled={!connected || !outputTest} onClick={() => void nextActuator()}>
             {tr("Nächstes Stellglied")}
           </Button>
           <span className="ws-big accent grow fade-in" key={actuator}>
             <Value text={actuator} />
           </span>
         </div>
+        {outputTest ? null : <div className="hint wrap">{tr("Den Stellgliedtest gibt es nur beim Motor (01), bei der Klimaanlage (08) und bei der Zentralelektrik (09). Er schaltet echte Bauteile und ist darum bei allen anderen Steuergeräten gesperrt.")}</div>}
         {actuatorLog.length > 0 ? (
           <div className="ws-log" ref={logRef} style={{ maxHeight: 220 }}>
             {actuatorLog.join("\n")}

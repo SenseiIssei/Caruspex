@@ -6,12 +6,15 @@ import { Button, Card, Progress, Spinner } from "../../components/ui";
 import { translator } from "../../i18n";
 import { navigate } from "../../shell/nav";
 import type { PageId } from "../../shell/pages";
+import { driving, playing } from "../../state/problem";
 import { stopReading, useReadAll, type StepId, type StepState } from "../../state/readAll";
 import { useSession } from "../../state/session";
+import { openTestReport } from "../../state/testReport";
 import { hasFaults, isActive, unitName } from "../../lib/unitFaults";
 
 const tr = translator("caruspex::DashboardPage");
 const te = translator("caruspex::EcuPage");
+const tt = translator("caruspex::TestReport");
 
 const MARK = {
   waiting: { icon: "clock", tone: "var(--text-faint)" },
@@ -134,6 +137,15 @@ export function ReadAllCard() {
           return <One key={id} state={steps[id]} />;
         })}
       </ol>
+      {/* The demo car and a recording prove nothing about a car. */}
+      {!running && !playing() && !driving() ? (
+        <div className="read-all-report">
+          <span className="subtle">{tt("Hat alles gestimmt? Dein Bericht zeigt anderen, ob Caruspex an diesem Auto funktioniert.")}</span>
+          <Button icon="message" onClick={openTestReport}>
+            {tt("Testbericht erstellen")}
+          </Button>
+        </div>
+      ) : null}
     </Card>
   );
 }

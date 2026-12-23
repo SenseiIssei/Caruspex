@@ -1,0 +1,8 @@
+{
+ "c-raw-commands-1": "Non envoyé : sur ce protocole, on ne peut pas vérifier si une requête ne fait que lire.",
+ "c-raw-commands-2": "Non envoyé : le service %1 n'est pas dans la liste des requêtes qui ne font que lire. À la main, Caruspex n'envoie rien qui puisse modifier quelque chose dans la voiture.",
+ "c-raw-commands-3": "Non envoyé : cette commande de l'adaptateur n'est pas autorisée ici. Elle pourrait enregistrer durablement quelque chose dans l'adaptateur, envoyer ses propres octets à la voiture ou contourner le contrôle, ou Caruspex ne la connaît pas.",
+ "c-raw-commands-4": "Non envoyé : ce n'est pas une commande unique. Une ligne comme ATI ou 0100 est autorisée.",
+ "c-raw-commands-5": "Non envoyé : cela effacerait la mémoire de défauts. La page \"Mémoire de défauts\" sert à cela et demande d'abord confirmation.",
+ "c-raw-commands-6": "Non envoyé : l'en-tête est réservé au CAN, mais un autre protocole est actif. Un calculateur pourrait l'y lire comme une commande. Choisis à nouveau le protocole CAN ou reconnecte-toi."
+}

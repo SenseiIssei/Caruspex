@@ -167,7 +167,6 @@ pub enum Job {
     /// Only reads the measuring block, over and over.
     WatchGroup(i32),
     StopBasicSetting,
-    SetBasicSettingSession(i32),
     ScanAllEcus {
         device: String,
         clear_attempts: i32,
@@ -344,6 +343,8 @@ pub struct Worker {
     /// The brand family of the connected car once its VIN was read, and what
     /// the last scan did not ask because it can set off that car's alarm.
     car_family: Option<String>,
+    /// The VIN belongs to a car another maker builds for the brand.
+    built_by_another: bool,
     /// The VIN of the car, as far as it was read.
     car_vin: String,
     /// The car was asked for its VIN on this connection. One that has none
@@ -355,6 +356,9 @@ pub struct Worker {
     /// The VIN belongs to a car that must never be asked over CAN.
     never_over_can: bool,
     left_out: Vec<EcuDefinition>,
+    /// Request, response and 29-bit flag of the units the last scan found; only these
+    /// are cleared one by one.
+    found_units: Vec<(u32, u32, bool)>,
     custom_poll_keys: Vec<i32>,
     custom_turn: bool,
     user_pids: Vec<CustomPid>,
@@ -453,11 +457,13 @@ impl Worker {
             watch: watch::FaultWatch::default(),
             uds_bus: StnBus::HighSpeed,
             car_family: None,
+            built_by_another: false,
             car_vin: String::new(),
             vin_asked: false,
             network_vin: String::new(),
             never_over_can: false,
             left_out: Vec::new(),
+            found_units: Vec::new(),
             custom_poll_keys: Vec::new(),
             custom_turn: false,
             user_pids: Vec::new(),
@@ -872,7 +878,6 @@ impl Worker {
             Job::StartBasicSetting(group) => self.start_basic_setting(group),
             Job::WatchGroup(group) => self.watch_group(group),
             Job::StopBasicSetting => self.stop_basic_setting(),
-            Job::SetBasicSettingSession(mode) => self.set_basic_setting_session(mode),
             Job::ScanAllEcus {
                 device,
                 clear_attempts,
@@ -919,9 +924,6 @@ impl Worker {
                 _ => AdaptiveTiming::Standard,
             });
         self.elm.set_verbose(self.settings.log_raw);
-        if let Some(kwp) = self.kwp.as_mut() {
-            kwp.set_basic_setting_session(self.settings.basic_setting_session.clamp(0, 255) as u8);
-        }
         self.apply_session_setting();
     }
 

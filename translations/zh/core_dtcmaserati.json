@@ -1,0 +1,18 @@
+{
+ "c-dtcmaserati-1": "前侧示廓灯",
+ "c-dtcmaserati-2": "车内开门开关",
+ "c-dtcmaserati-3": "左侧尾灯/制动灯 %1 控制电路",
+ "c-dtcmaserati-4": "右侧尾灯/制动灯 %1 控制电路",
+ "c-dtcmaserati-5": "控制单元仍处于工厂模式",
+ "c-dtcmaserati-6": "安全监控检测到的可恢复故障",
+ "c-dtcmaserati-7": "主动悬架控制单元内部信号",
+ "c-dtcmaserati-8": "离子电流模块熔断器 气缸组 %1",
+ "c-dtcmaserati-9": "乘客侧车门锁模块",
+ "c-dtcmaserati-10": "限滑差速器压力",
+ "c-dtcmaserati-11": "失火，预燃室无火花",
+ "c-dtcmaserati-12": "失火，侧置火花塞无火花",
+ "c-dtcmaserati-13": "混合动力/电动车电池模块 %1",
+ "c-dtcmaserati-14": "可变气门升程电磁阀 (MultiAir)",
+ "c-dtcmaserati-15": "主动排气阀",
+ "c-dtcmaserati-16": "熔断"
+}

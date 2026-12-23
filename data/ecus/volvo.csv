@@ -13,12 +13,13 @@
 #           fact.
 #   ISO     ISO 15765-4: physical OBD requests 7E0 to 7E7, answers plus 8
 # Left out, because the source does not say clearly which unit it is:
-# 1DD01601 and 1DD01638 (wheel speeds, clutch pump), 1DD01801 (service data),
-# 1DD01A01 (12 V battery), 791, 793, 794 and 797 (voltage or odometer only) and
+# 1DD01601 (wheel speeds), 1DD01801 (service data), 1DD01A01 (12 V battery), 791, 793, 794 and 797 (voltage or odometer only) and
 # 7C0 (one value of the additive pump).
 # Where the note says plus 8 by the scheme, OBDb gives neither an answer address
 # nor a recording for the unit.
 # Caruspex has not tried any of these on a car.
+# Added 2026-12-23: 1DD01638. OBDb records its answers on six models and calls it DEM; Volvo's
+#   bulletins at the NHTSA spell that out as differential electronic module.
 family,kind,request,response,bits,name_de,name_en,note
 VOLVO,engine,7E0,7E8,11,Motorsteuerung,Engine control,ISO; OBDb 2007 to 2023
 VOLVO,engine,1DD01630,1EC60E80,29,Motorsteuerung,Engine control,newer platforms; OBDb 2016 to 2026
@@ -26,7 +27,7 @@ VOLVO,engine,18DA10F1,18DAF110,29,Motorsteuerung,Engine control,first XC90; OBDb
 VOLVO,gearbox,7E1,7E9,11,Getriebesteuerung,Transmission control,OBDb 2015
 VOLVO,gearbox,1DD01632,1EC64E80,29,Getriebesteuerung,Transmission control,newer platforms; OBDb 2016 to 2026
 VOLVO,gearbox,18DA18F1,18DAF118,29,Getriebesteuerung,Transmission control,first XC90; OBDb
-VOLVO,gearbox,795,79D,11,Allradantrieb,All-wheel drive,V40 and XC60; OBDb; plus 8 by the scheme
+VOLVO,gearbox,795,79D,11,Allradantrieb,All-wheel drive,V40 and XC60; OBDb; plus 8 by the scheme but a V40 of 2015 answered on 768
 VOLVO,brakes,760,768,11,Bremsen und ABS,Brakes and ABS,OBDb 2015
 VOLVO,brakes,1DD01631,1EC62E80,29,Bremsen und ABS,Brakes and ABS,newer platforms; OBDb 2017 to 2020
 VOLVO,brakes,756,75E,11,Feststellbremse,Parking brake,OBDb 2015
@@ -48,3 +49,4 @@ VOLVO,charger,1DD01634,1EC68E80,29,Ladegerät,Charger,plug-in and electric; OBDb
 VOLVO,hybrid,1DD01637,1EC6EE80,29,Antriebsmotor hinten,Rear drive motor,plug-in and electric; OBDb 2017 to 2024
 VOLVO,hybrid,1DD01692,1ED24E80,29,Antriebsmotor vorn,Front drive motor,Polestar 2; OBDb 2022 to 2024
 VOLVO,other,764,76C,11,Frontkamera,Front camera,V40 and XC60; OBDb; plus 8 by the scheme
+VOLVO,gearbox,1DD01638,1EC70E80,29,Allradsteuerung,All-wheel drive control,DEM; newer platforms with all-wheel drive; OBDb 2018 to 2024

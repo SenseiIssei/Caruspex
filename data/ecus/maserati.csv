@@ -1,0 +1,15 @@
+# Maserati, known from the Ghibli of 2018. 11 bit; the tyre pressure unit answers
+# on 4C0, the scheme of Chrysler, where the generic sweep does not listen.
+#
+# Source (checked 2026-12-23), named per row in the note column:
+# OBDb    github.com/OBDb, CC BY-SA 4.0, with recorded answers of a real car in
+#         the test cases there. Only the address is taken, as a fact:
+#         Maserati-Ghibli at 6f51290
+# A short list: the scan asks these units first and then the usual range of
+# addresses, so nothing that answers is missed (PARTIAL_LISTS in
+# crates/caruspex-data/src/ecu_addresses.rs).
+# Caruspex has not tried any of these on a car.
+family,kind,request,response,bits,name_de,name_en,note
+MASERATI,engine,7E0,7E8,11,Motorsteuerung,Engine control,Ghibli; OBDb 2018
+MASERATI,gearbox,7E1,7E9,11,Getriebesteuerung,Transmission control,Ghibli; OBDb 2018
+MASERATI,other,740,4C0,11,Reifendruckkontrolle,Tyre pressure monitoring,Ghibli; OBDb 2018

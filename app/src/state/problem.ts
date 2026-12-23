@@ -72,7 +72,7 @@ export function driving(): boolean {
 }
 
 // The demo car and a recording have no problems worth a report.
-function playing(): boolean {
+export function playing(): boolean {
   const kind = (session.get().route ?? before.route)?.kind;
   return kind === "demo" || kind === "replay";
 }

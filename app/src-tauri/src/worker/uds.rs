@@ -13,13 +13,18 @@ use caruspex_link::StnBus;
 use caruspex_protocols::{
     Uds, UdsEcu, bmw_survey, find_present_ecus, scan_ecus, scan_ecus_after_survey,
 };
-use caruspex_vehicles::catalog::vin_never_over_can;
+use caruspex_vehicles::catalog::{code_brand, match_vin, vin_never_over_can};
 use caruspex_vehicles::vin::decode_vin;
 use serde_json::json;
 
 use super::Worker;
 use crate::rows::*;
 use crate::texts::{args, w};
+
+/// What a control unit is told apart by.
+fn unit_ids(def: &EcuDefinition) -> (u32, u32, bool) {
+    (def.request, def.response, def.extended29)
+}
 
 fn uds_row(ecu: &UdsEcu, bus: StnBus) -> UdsEcuRow {
     UdsEcuRow {
@@ -75,10 +80,22 @@ impl Worker {
             let info = decode_vin(&vin, 0);
             let brand = brand_for_codes(&info.brand, &info.brand_candidates);
             self.car_family = Some(brand_family(brand));
+            self.built_by_another = match_vin(&info)
+                .generation
+                .is_some_and(|g| code_brand(g).is_empty());
             self.never_over_can |= vin_never_over_can(&vin);
             self.car_vin.clone_from(&vin);
         }
         vin
+    }
+
+    /// The family whose code texts fit the car. Empty for a car another
+    /// maker builds, while what can set off the alarm still goes by the badge.
+    pub(super) fn code_family(&self) -> &str {
+        match &self.car_family {
+            Some(family) if !self.built_by_another => family,
+            _ => "",
+        }
     }
 
     /// Takes the units out of the list that can set off the alarm, of the
@@ -141,6 +158,7 @@ impl Worker {
             return;
         }
         self.uds_bus = bus;
+        self.found_units.clear();
 
         // "BMW*" is the full sweep of the BMW diagnostic addresses.
         let mut list: Vec<EcuDefinition> = if family.is_empty() {
@@ -258,6 +276,7 @@ impl Worker {
                 continue;
             };
             present += 1;
+            self.found_units.push(unit_ids(&ecu.definition));
             // Old entries alone (a BMW keeps hundreds) are no fault.
             if ecu
                 .dtcs
@@ -312,6 +331,7 @@ impl Worker {
         );
         let found = result.first().filter(|e| e.present);
         if let Some(ecu) = found {
+            self.found_units.push(unit_ids(&ecu.definition));
             self.emit(
                 "uds_ecu_result",
                 json!({ "row": uds_row(ecu, StnBus::HighSpeed) }),
@@ -343,6 +363,20 @@ impl Worker {
         name: &str,
     ) {
         if !self.obd_ready {
+            return;
+        }
+        if !self.found_units.contains(&(request, response, extended29)) {
+            self.emit(
+                "uds_clear_result",
+                json!({
+                    "name": name,
+                    "ok": false,
+                    "message": w(
+                        "Nicht gesendet: Die letzte Suche hat dieses Steuergerät nicht gefunden. Bitte erst neu suchen.",
+                        "Not sent: the last scan did not find this control unit. Please scan again first.",
+                    ),
+                }),
+            );
             return;
         }
         self.stop_live();

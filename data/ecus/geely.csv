@@ -1,0 +1,13 @@
+# Geely electric cars, known from the EX5. 29 bit with the maker's own scheme.
+#
+# Source (checked 2026-12-23):
+# geely-ex5-obd-mqtt-gateway  github.com/aciseau/geely-ex5-obd-mqtt-gateway at
+#         d66cb931c2ed (MIT). It reads its own car on these ids; there is no
+#         recorded answer.
+# A short list: the scan asks these units first and then the usual range of
+# addresses, so nothing that answers is missed (PARTIAL_LISTS in
+# crates/caruspex-data/src/ecu_addresses.rs).
+# Caruspex has not tried any of these on a car.
+family,kind,request,response,bits,name_de,name_en,note
+GEELY,battery,1DD01635,1EC6AE80,29,Hochvoltbatterie,High voltage battery,EX5; geely-ex5-obd-mqtt-gateway
+GEELY,charger,1DD01650,1ECA0E80,29,Ladegerät und Gleichspannungswandler,Charger and DC/DC converter,EX5; geely-ex5-obd-mqtt-gateway
