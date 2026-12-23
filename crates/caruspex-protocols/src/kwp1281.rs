@@ -154,6 +154,11 @@ pub struct MeasuringValue {
 
 const BYTE_TIMEOUT_MS: u64 = 1200;
 const ACK_TIMEOUT_MS: u64 = 500;
+/// How long the answer to an output test step may take to begin: the unit
+/// drives an actuator first. kw1281test (MIT) waits eight seconds too.
+const ACTUATOR_TIMEOUT_MS: u64 = 8000;
+/// Blocks after an output test step, at most, before the unit has to be done.
+const ACTUATOR_BLOCKS: usize = 8;
 const BLOCK_END: u8 = 0x03;
 
 fn hex(value: u8) -> String {
@@ -328,7 +333,11 @@ impl<S: ByteStream> Kwp1281<S> {
 
     /// Receive a byte and acknowledge it with its complement.
     fn receive_byte_acked(&mut self, send_ack: bool) -> Result<u8, String> {
-        let Some(value) = self.stream.read_byte(BYTE_TIMEOUT_MS) else {
+        self.receive_byte_within(BYTE_TIMEOUT_MS, send_ack)
+    }
+
+    fn receive_byte_within(&mut self, timeout_ms: u64, send_ack: bool) -> Result<u8, String> {
+        let Some(value) = self.stream.read_byte(timeout_ms) else {
             return Err(l(
                 "Steuergerät antwortet nicht mehr",
                 "Control unit stopped responding",
@@ -384,7 +393,12 @@ impl<S: ByteStream> Kwp1281<S> {
     }
 
     fn receive_block(&mut self) -> Result<(u8, Vec<u8>), String> {
-        let length = self.receive_byte_acked(true)?;
+        self.receive_block_within(BYTE_TIMEOUT_MS)
+    }
+
+    /// [`Kwp1281::receive_block`] with its own wait for the first byte.
+    fn receive_block_within(&mut self, first_byte_ms: u64) -> Result<(u8, Vec<u8>), String> {
+        let length = self.receive_byte_within(first_byte_ms, true)?;
         if length < 3 {
             return Err(format!(
                 "{}{}",
@@ -756,15 +770,27 @@ impl<S: ByteStream> Kwp1281<S> {
     /// data byte 00: an engine unit of an Audi A6 C5 (4B0906018CG) answers
     /// it, but not the bare title (issue 69). A unit that refuses it is asked
     /// without the byte.
+    ///
+    /// Every answer is acknowledged until the unit has nothing more to say,
+    /// as with the fault list, before the next step may be asked for: on
+    /// that Audi the first step worked and the second got no answer.
     pub fn actuator_test(&mut self) -> Result<String, String> {
         if !self.connected {
             return Err(not_connected());
         }
         self.send_block(block::ACTUATOR_TEST, &[0x00])?;
-        let (mut title, mut payload) = self.receive_block()?;
+        let (mut title, mut payload) = self.receive_block_within(ACTUATOR_TIMEOUT_MS)?;
         if title == block::NOT_SUPPORTED {
             self.send_block(block::ACTUATOR_TEST, &[])?;
-            (title, payload) = self.receive_block()?;
+            (title, payload) = self.receive_block_within(ACTUATOR_TIMEOUT_MS)?;
+        }
+        let mut last = title;
+        for _ in 0..ACTUATOR_BLOCKS {
+            if last == block::ACK || last == block::NOT_SUPPORTED {
+                break;
+            }
+            self.send_block(block::ACK, &[])?;
+            (last, _) = self.receive_block_within(ACTUATOR_TIMEOUT_MS)?;
         }
 
         if title == block::NOT_SUPPORTED {
@@ -908,6 +934,8 @@ fn decode_table_measurement(formula: u8, nwb: u8, mwb: u8, table: &[u8]) -> Meas
 pub fn decode_measurement(formula: u8, a: u8, b: u8) -> MeasuringValue {
     let da = f64::from(a);
     let db = f64::from(b);
+    // Only one free source has the formula, and no car has confirmed it.
+    let unconfirmed = |label: &str| format!("{label} ({})", l("unbestätigt", "unconfirmed"));
     let (value, unit, label): (f64, &str, String) = match formula {
         0x00 => {
             return MeasuringValue {
@@ -924,8 +952,9 @@ pub fn decode_measurement(formula: u8, a: u8, b: u8) -> MeasuringValue {
             l("Grad", "deg"),
             l("Winkel", "Angle").into(),
         ),
+        // Negative: after top dead centre.
         0x04 => (
-            (db - 127.0).abs() * 0.01 * da,
+            (127.0 - db) * 0.01 * da,
             l("Grad v.OT", "deg BTDC"),
             l("Zündwinkel", "Ignition timing").into(),
         ),
@@ -961,6 +990,8 @@ pub fn decode_measurement(formula: u8, a: u8, b: u8) -> MeasuringValue {
         0x0D => ((db - 127.0) * 0.001 * da, "mm", l("Weg", "Travel").into()),
         0x0E => (0.005 * da * db, "bar", l("Druck", "Pressure").into()),
         0x0F => (0.01 * da * db, "ms", l("Zeit", "Time").into()),
+        // Eight states, one per bit of B; A tells which of them count.
+        0x10 => (db, "", format!("{} {b:08b}", l("Bitmuster", "Bit pattern"))),
         0x12 => (0.04 * da * db, "mbar", l("Druck", "Pressure").into()),
         0x13 => (0.01 * da * db, "l", l("Menge", "Quantity").into()),
         0x14 => (
@@ -985,12 +1016,17 @@ pub fn decode_measurement(formula: u8, a: u8, b: u8) -> MeasuringValue {
             l("Temperaturdifferenz", "Temperature difference").into(),
         ),
         0x1B => (
-            (db - 128.0).abs() * 0.01 * da,
+            (db - 128.0) * 0.01 * da,
             l("Grad v.OT", "deg BTDC"),
-            l("Winkel", "Angle").into(),
+            unconfirmed(l("Winkel", "Angle")),
         ),
         0x1C => (db - da, "", l("Differenz", "Difference").into()),
-        0x1E => (da * db / 12.0, "km/h", l("Geschwindigkeit", "Speed").into()),
+        // Degrees of the crankshaft ("KW", which is not kW), as is 0x22.
+        0x1E => (
+            da * db / 12.0,
+            l("Grad", "deg"),
+            unconfirmed(l("Winkel", "Angle")),
+        ),
         0x1F => (da * db / 2560.0, "", l("Wert", "Value").into()),
         0x21 => (
             if a == 0 {
@@ -1002,9 +1038,9 @@ pub fn decode_measurement(formula: u8, a: u8, b: u8) -> MeasuringValue {
             l("Anteil", "Ratio").into(),
         ),
         0x22 => (
-            (da * db) / 100.0 - 400.0,
-            "kW",
-            l("Leistung", "Power").into(),
+            (db - 128.0) * 0.01 * da,
+            l("Grad", "deg"),
+            l("Winkel", "Angle").into(),
         ),
         0x23 => (da * db / 100.0, "l/h", l("Verbrauch", "Consumption").into()),
         0x24 => (
@@ -1014,7 +1050,7 @@ pub fn decode_measurement(formula: u8, a: u8, b: u8) -> MeasuringValue {
         ),
         0x25 => (db, "", l("Bitmuster", "Bit pattern").into()),
         0x27 => (
-            db / da,
+            db / 256.0 * da,
             "mg/H",
             l("Einspritzmenge", "Injection quantity").into(),
         ),
@@ -1023,6 +1059,11 @@ pub fn decode_measurement(formula: u8, a: u8, b: u8) -> MeasuringValue {
             (db - 128.0) * da / 255.0,
             "mg/H",
             l("Menge", "Quantity").into(),
+        ),
+        0x34 => (
+            0.02 * da * db - da,
+            "Nm",
+            unconfirmed(l("Drehmoment", "Torque")),
         ),
         0x36 => (da * 256.0 + db, "", l("Zähler", "Counter").into()),
         0x37 => (da * db / 200.0, "s", l("Zeit", "Time").into()),
@@ -1036,7 +1077,6 @@ pub fn decode_measurement(formula: u8, a: u8, b: u8) -> MeasuringValue {
         label,
         value,
         unit: unit.to_string(),
-        // A formula that divides by A (0x27) has no value when A is 0.
         valid: value.is_finite(),
     }
 }

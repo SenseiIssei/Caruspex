@@ -30,6 +30,14 @@ USB एडैप्टरों को उनकी USB चिप के लि�
 sudo usermod -aG dialout $USER
 ```
 
+## Android 7 और नया
+
+`Caruspex-<version>-android-arm64.apk`: 64-बिट ARM प्रोसेसर वाले फ़ोन और टैबलेट के लिए, यानी लगभग सभी के लिए। फ़ाइल खोलें और ब्राउज़र को एक बार अनजान ऐप इंस्टॉल करने की अनुमति दें। Android इसलिए पूछता है क्योंकि ऐप Play Store से नहीं आता।
+
+## iPhone और iPad
+
+iPhone ऐप TestFlight से जाँचा जा रहा है और अभी App Store में नहीं है।
+
 ## सिर्फ़ कमांड-लाइन टूल
 
 स्क्रिप्ट और सर्वर के लिए बिना इंटरफ़ेस वाला `caruspex_cli` है, Windows, Linux और macOS के लिए। `caruspex_cli help` कमांडों की सूची दिखाता है।

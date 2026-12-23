@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="{{lang}}" dir="{{dir}}" class="home">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<meta name="theme-color" content="#0a0c11">
+<link rel="canonical" href="{{canonical}}">
+{{alternates}}
+{{meta}}
+<link rel="icon" href="../img/logo-64.png">
+<link rel="preload" href="../fonts/PlusJakartaSans-ExtraBold.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../home.css">
+<script src="../home.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#content">{{skip}}</a>
+{{header}}
+<main id="content">
+<section class="see night">
+  <div class="intro" data-step="0"><div>
+    <h1>{{hero}}</h1>
+    <p class="lead">{{tagline}}</p>
+    <p class="go"><a class="button" href="#start">{{download}}</a><a class="button quiet" href="{{web_url}}">Caruspex Web</a></p>
+  </div></div>
+  <div class="car" data-step="0">
+    <div class="frame" style="--ratio:{{ratio}}">{{layers}}{{chips}}</div>
+    <p class="demo">{{demo}}</p>
+  </div>
+  <div class="steps">{{stories}}</div>
+</section>
+<section class="band what">
+  {{what_heading}}
+  {{about}}
+  <div class="shot">{{overview}}</div>
+  <div class="rows">{{rows}}</div>
+</section>
+<section class="band start">
+  {{start_heading}}
+  <div class="start-grid">{{panels}}</div>
+</section>
+<section class="band next">
+  <div>{{begin}}</div>
+  {{note}}
+  {{without_heading}}
+  <div class="panel"><p>{{codes}}</p>
+    <form class="search"><label for="c">{{search_label}}</label><input id="c" name="c" placeholder="{{search_placeholder}}" autocomplete="off" maxlength="8" dir="ltr"><button class="button">{{search_button}}</button><p class="miss" role="alert" hidden>{{unknown_code}}</p></form></div>
+  <div class="panel"><p>{{web}}</p></div>
+</section>
+<section class="band known">
+  <h2>{{cover}}</h2>
+  <p>{{cover_text}}</p>
+  <dl class="numbers">{{numbers}}</dl>
+  <div class="honest">{{honest_heading}}<div>{{honest}}</div></div>
+</section>
+<section class="band join">
+  <h2>{{join}}</h2>
+  <p>{{join_text}}</p>
+  <p class="go"><a class="button" href="{{repo}}/issues/new?template=test-report.yml">{{report}}</a><a class="button quiet" href="{{repo}}">{{source}}</a></p>
+</section>
+</main>
+<footer><nav class="site-map">{{groups}}</nav>{{footer}} <a href="{{kofi_url}}">{{kofi}}</a></footer>
+</body>
+</html>

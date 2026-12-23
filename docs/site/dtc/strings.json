@@ -1,6 +1,5 @@
 {
  "en": {
-  "section": "Caruspex fault codes",
   "index_title": "OBD-II trouble codes",
   "index_intro": "What a trouble code means, how urgent it is and what you can check yourself. {n} generic codes after SAE J2012, valid for every brand, free under the MIT licence.",
   "search_label": "Trouble code",
@@ -17,7 +16,7 @@
   "cost": "Workshop cost",
   "generic_note": "Generic meaning after SAE J2012, the same for every brand. On your own car the cause can be a different one. When in doubt, ask a workshop.",
   "read_title": "Read it yourself",
-  "read_app": "Download Caruspex: free for Windows, Linux, macOS and Android",
+  "read_app": "Download Caruspex: free for Windows, Linux and macOS",
   "read_web": "Read it in the browser without installing (Chrome or Edge, ELM327 adapter)",
   "download_db": "Whole database as JSON (MIT licence)",
   "all_codes": "All trouble codes",
@@ -63,7 +62,6 @@
   "related": "Related codes"
  },
  "de": {
-  "section": "Caruspex Fehlercodes",
   "index_title": "OBD-II-Fehlercodes",
   "index_intro": "Was ein Fehlercode bedeutet, wie dringend er ist und was du selbst prüfen kannst. {n} allgemeine Codes nach SAE J2012, gültig für alle Marken, frei unter der MIT-Lizenz.",
   "search_label": "Fehlercode",
@@ -80,7 +78,7 @@
   "cost": "Kosten in der Werkstatt",
   "generic_note": "Allgemeine Bedeutung nach SAE J2012, gilt für alle Marken. Am eigenen Auto kann die Ursache eine andere sein. Im Zweifel eine Werkstatt fragen.",
   "read_title": "Selbst auslesen",
-  "read_app": "Caruspex herunterladen: kostenlos für Windows, Linux, macOS und Android",
+  "read_app": "Caruspex herunterladen: kostenlos für Windows, Linux und macOS",
   "read_web": "Im Browser auslesen, ohne Installation (Chrome oder Edge, ELM327-Adapter)",
   "download_db": "Ganze Datenbank als JSON (MIT-Lizenz)",
   "all_codes": "Alle Fehlercodes",
@@ -126,7 +124,6 @@
   "related": "Verwandte Fehlercodes"
  },
  "es": {
-  "section": "Códigos de avería Caruspex",
   "index_title": "Códigos de avería OBD-II",
   "index_intro": "Qué significa un código de avería, qué urgencia tiene y qué puedes comprobar tú mismo. {n} códigos genéricos según SAE J2012, válidos para todas las marcas, libres bajo la licencia MIT.",
   "search_label": "Código de avería",
@@ -143,7 +140,7 @@
   "cost": "Coste en el taller",
   "generic_note": "Significado genérico según SAE J2012, igual para todas las marcas. En tu coche la causa puede ser otra. En caso de duda, consulta a un taller.",
   "read_title": "Léelo tú mismo",
-  "read_app": "Descargar Caruspex: gratis para Windows, Linux, macOS y Android",
+  "read_app": "Descargar Caruspex: gratis para Windows, Linux y macOS",
   "read_web": "Leer en el navegador sin instalar nada (Chrome o Edge, adaptador ELM327)",
   "download_db": "Toda la base de datos en JSON (licencia MIT)",
   "all_codes": "Todos los códigos de avería",
@@ -189,7 +186,6 @@
   "related": "Códigos relacionados"
  },
  "fr": {
-  "section": "Codes défaut Caruspex",
   "index_title": "Codes défaut OBD-II",
   "index_intro": "Ce que signifie un code défaut, son degré d'urgence et ce que vous pouvez vérifier vous-même. {n} codes génériques selon SAE J2012, valables pour toutes les marques, libres sous licence MIT.",
   "search_label": "Code défaut",
@@ -206,7 +202,7 @@
   "cost": "Coût au garage",
   "generic_note": "Signification générique selon SAE J2012, identique pour toutes les marques. Sur votre voiture, la cause peut être une autre. En cas de doute, demandez à un garage.",
   "read_title": "Le lire vous-même",
-  "read_app": "Télécharger Caruspex : gratuit pour Windows, Linux, macOS et Android",
+  "read_app": "Télécharger Caruspex : gratuit pour Windows, Linux et macOS",
   "read_web": "Lire dans le navigateur sans installation (Chrome ou Edge, adaptateur ELM327)",
   "download_db": "Toute la base de données en JSON (licence MIT)",
   "all_codes": "Tous les codes défaut",
@@ -252,7 +248,6 @@
   "related": "Codes associés"
  },
  "pt": {
-  "section": "Códigos de avaria Caruspex",
   "index_title": "Códigos de avaria OBD-II",
   "index_intro": "O que significa um código de avaria, qual a urgência e o que você mesmo pode verificar. {n} códigos genéricos segundo a SAE J2012, válidos para todas as marcas, livres sob a licença MIT.",
   "search_label": "Código de avaria",
@@ -269,7 +264,7 @@
   "cost": "Custo na oficina",
   "generic_note": "Significado genérico segundo a SAE J2012, igual para todas as marcas. No seu carro a causa pode ser outra. Em caso de dúvida, consulte uma oficina.",
   "read_title": "Leia você mesmo",
-  "read_app": "Baixar o Caruspex: grátis para Windows, Linux, macOS e Android",
+  "read_app": "Baixar o Caruspex: grátis para Windows, Linux e macOS",
   "read_web": "Ler no navegador sem instalar (Chrome ou Edge, adaptador ELM327)",
   "download_db": "Todo o banco de dados em JSON (licença MIT)",
   "all_codes": "Todos os códigos de avaria",
@@ -315,7 +310,6 @@
   "related": "Códigos relacionados"
  },
  "it": {
-  "section": "Codici di errore Caruspex",
   "index_title": "Codici di errore OBD-II",
   "index_intro": "Che cosa significa un codice di errore, quanto è urgente e che cosa puoi controllare da solo. {n} codici generici secondo SAE J2012, validi per tutte le marche, liberi con licenza MIT.",
   "search_label": "Codice di errore",
@@ -332,7 +326,7 @@
   "cost": "Costo in officina",
   "generic_note": "Significato generico secondo SAE J2012, uguale per tutte le marche. Sulla tua auto la causa può essere un'altra. Nel dubbio chiedi a un'officina.",
   "read_title": "Leggilo da solo",
-  "read_app": "Scarica Caruspex: gratis per Windows, Linux, macOS e Android",
+  "read_app": "Scarica Caruspex: gratis per Windows, Linux e macOS",
   "read_web": "Leggi nel browser senza installare (Chrome o Edge, adattatore ELM327)",
   "download_db": "Tutto il database in JSON (licenza MIT)",
   "all_codes": "Tutti i codici di errore",
@@ -378,7 +372,6 @@
   "related": "Codici correlati"
  },
  "nl": {
-  "section": "Caruspex foutcodes",
   "index_title": "OBD-II-foutcodes",
   "index_intro": "Wat een foutcode betekent, hoe dringend hij is en wat je zelf kunt controleren. {n} algemene codes volgens SAE J2012, geldig voor elk merk, vrij onder de MIT-licentie.",
   "search_label": "Foutcode",
@@ -395,7 +388,7 @@
   "cost": "Kosten bij de garage",
   "generic_note": "Algemene betekenis volgens SAE J2012, gelijk voor elk merk. Bij je eigen auto kan de oorzaak een andere zijn. Vraag bij twijfel een garage.",
   "read_title": "Zelf uitlezen",
-  "read_app": "Caruspex downloaden: gratis voor Windows, Linux, macOS en Android",
+  "read_app": "Caruspex downloaden: gratis voor Windows, Linux en macOS",
   "read_web": "Uitlezen in de browser zonder installatie (Chrome of Edge, ELM327-adapter)",
   "download_db": "Hele database als JSON (MIT-licentie)",
   "all_codes": "Alle foutcodes",
@@ -441,7 +434,6 @@
   "related": "Verwante foutcodes"
  },
  "pl": {
-  "section": "Kody usterek Caruspex",
   "index_title": "Kody usterek OBD-II",
   "index_intro": "Co oznacza kod usterki, jak pilna jest sprawa i co możesz sprawdzić samodzielnie. {n} ogólnych kodów według SAE J2012, ważnych dla każdej marki, wolnych na licencji MIT.",
   "search_label": "Kod usterki",
@@ -458,7 +450,7 @@
   "cost": "Koszt w warsztacie",
   "generic_note": "Ogólne znaczenie według SAE J2012, takie samo dla każdej marki. W twoim aucie przyczyna może być inna. W razie wątpliwości zapytaj warsztat.",
   "read_title": "Odczytaj sam",
-  "read_app": "Pobierz Caruspex: za darmo dla Windows, Linux, macOS i Android",
+  "read_app": "Pobierz Caruspex: za darmo dla Windows, Linux i macOS",
   "read_web": "Odczytaj w przeglądarce bez instalacji (Chrome lub Edge, adapter ELM327)",
   "download_db": "Cała baza danych jako JSON (licencja MIT)",
   "all_codes": "Wszystkie kody usterek",
@@ -504,7 +496,6 @@
   "related": "Powiązane kody"
  },
  "cs": {
-  "section": "Chybové kódy Caruspex",
   "index_title": "Chybové kódy OBD-II",
   "index_intro": "Co chybový kód znamená, jak je naléhavý a co si můžete zkontrolovat sami. {n} obecných kódů podle SAE J2012, platných pro všechny značky, volně pod licencí MIT.",
   "search_label": "Chybový kód",
@@ -521,7 +512,7 @@
   "cost": "Cena v servisu",
   "generic_note": "Obecný význam podle SAE J2012, stejný pro všechny značky. U vašeho auta může být příčina jiná. V případě pochybností se zeptejte servisu.",
   "read_title": "Přečtěte si sami",
-  "read_app": "Stáhnout Caruspex: zdarma pro Windows, Linux, macOS a Android",
+  "read_app": "Stáhnout Caruspex: zdarma pro Windows, Linux a macOS",
   "read_web": "Číst v prohlížeči bez instalace (Chrome nebo Edge, adaptér ELM327)",
   "download_db": "Celá databáze jako JSON (licence MIT)",
   "all_codes": "Všechny chybové kódy",
@@ -567,7 +558,6 @@
   "related": "Související kódy"
  },
  "ru": {
-  "section": "Коды ошибок Caruspex",
   "index_title": "Коды ошибок OBD-II",
   "index_intro": "Что означает код ошибки, насколько он срочный и что можно проверить самому. {n} общих кодов по SAE J2012, одинаковых для всех марок, свободно по лицензии MIT.",
   "search_label": "Код ошибки",
@@ -584,7 +574,7 @@
   "cost": "Стоимость в сервисе",
   "generic_note": "Общее значение по SAE J2012, одинаковое для всех марок. В вашей машине причина может быть другой. Если сомневаетесь, обратитесь в сервис.",
   "read_title": "Прочитать самому",
-  "read_app": "Скачать Caruspex: бесплатно для Windows, Linux, macOS и Android",
+  "read_app": "Скачать Caruspex: бесплатно для Windows, Linux и macOS",
   "read_web": "Прочитать в браузере без установки (Chrome или Edge, адаптер ELM327)",
   "download_db": "Вся база данных в JSON (лицензия MIT)",
   "all_codes": "Все коды ошибок",
@@ -630,7 +620,6 @@
   "related": "Похожие коды"
  },
  "uk": {
-  "section": "Коди помилок Caruspex",
   "index_title": "Коди помилок OBD-II",
   "index_intro": "Що означає код помилки, наскільки він терміновий і що можна перевірити самому. {n} загальних кодів за SAE J2012, однакових для всіх марок, вільно за ліцензією MIT.",
   "search_label": "Код помилки",
@@ -647,7 +636,7 @@
   "cost": "Вартість у сервісі",
   "generic_note": "Загальне значення за SAE J2012, однакове для всіх марок. У вашому авто причина може бути іншою. Якщо сумніваєтеся, зверніться до сервісу.",
   "read_title": "Прочитати самому",
-  "read_app": "Завантажити Caruspex: безкоштовно для Windows, Linux, macOS і Android",
+  "read_app": "Завантажити Caruspex: безкоштовно для Windows, Linux і macOS",
   "read_web": "Прочитати в браузері без встановлення (Chrome або Edge, адаптер ELM327)",
   "download_db": "Уся база даних у JSON (ліцензія MIT)",
   "all_codes": "Усі коди помилок",
@@ -693,7 +682,6 @@
   "related": "Схожі коди"
  },
  "tr": {
-  "section": "Caruspex arıza kodları",
   "index_title": "OBD-II arıza kodları",
   "index_intro": "Bir arıza kodunun ne anlama geldiği, ne kadar acil olduğu ve kendin neleri kontrol edebileceğin. SAE J2012'ye göre {n} genel kod, tüm markalarda geçerli, MIT lisansıyla özgür.",
   "search_label": "Arıza kodu",
@@ -710,7 +698,7 @@
   "cost": "Serviste maliyet",
   "generic_note": "SAE J2012'ye göre genel anlam, tüm markalarda aynı. Kendi aracında neden farklı olabilir. Emin değilsen bir servise danış.",
   "read_title": "Kendin oku",
-  "read_app": "Caruspex'i indir: Windows, Linux, macOS ve Android için ücretsiz",
+  "read_app": "Caruspex'i indir: Windows, Linux ve macOS için ücretsiz",
   "read_web": "Kurulum olmadan tarayıcıda oku (Chrome veya Edge, ELM327 adaptörü)",
   "download_db": "Tüm veritabanı JSON olarak (MIT lisansı)",
   "all_codes": "Tüm arıza kodları",
@@ -756,7 +744,6 @@
   "related": "İlgili kodlar"
  },
  "ar": {
-  "section": "أكواد أعطال Caruspex",
   "index_title": "أكواد أعطال OBD-II",
   "index_intro": "ماذا يعني كود العطل، وما مدى إلحاحه، وما الذي يمكنك فحصه بنفسك. {n} كودًا عامًا وفق SAE J2012، صالحة لكل الماركات، حرة بترخيص MIT.",
   "search_label": "كود العطل",
@@ -773,7 +760,7 @@
   "cost": "التكلفة في الورشة",
   "generic_note": "معنى عام وفق SAE J2012، واحد لكل الماركات. قد يكون السبب في سيارتك مختلفًا. عند الشك اسأل ورشة.",
   "read_title": "اقرأه بنفسك",
-  "read_app": "نزّل Caruspex: مجانًا لـ Windows وLinux وmacOS وAndroid",
+  "read_app": "نزّل Caruspex: مجانًا لـ Windows وLinux وmacOS",
   "read_web": "اقرأ في المتصفح دون تثبيت (Chrome أو Edge، محول ELM327)",
   "download_db": "قاعدة البيانات كاملة بصيغة JSON (ترخيص MIT)",
   "all_codes": "كل أكواد الأعطال",
@@ -819,7 +806,6 @@
   "related": "أكواد ذات صلة"
  },
  "zh": {
-  "section": "Caruspex 故障码",
   "index_title": "OBD-II 故障码",
   "index_intro": "故障码是什么意思、有多紧急、你自己可以检查什么。{n} 个符合 SAE J2012 的通用故障码，适用于所有品牌，以 MIT 许可证免费开放。",
   "search_label": "故障码",
@@ -836,7 +822,7 @@
   "cost": "维修厂费用",
   "generic_note": "SAE J2012 的通用含义，所有品牌相同。你自己车上的原因可能不同。如有疑问，请咨询维修厂。",
   "read_title": "自己读取",
-  "read_app": "下载 Caruspex：免费支持 Windows、Linux、macOS 和 Android",
+  "read_app": "下载 Caruspex：免费支持 Windows、Linux 和 macOS",
   "read_web": "无需安装，在浏览器中读取（Chrome 或 Edge，ELM327 适配器）",
   "download_db": "完整数据库 JSON 下载（MIT 许可证）",
   "all_codes": "全部故障码",
@@ -882,7 +868,6 @@
   "related": "相关故障码"
  },
  "ja": {
-  "section": "Caruspex 故障コード",
   "index_title": "OBD-II 故障コード",
   "index_intro": "故障コードの意味、緊急度、自分で確認できること。SAE J2012 に基づく汎用コード {n} 件、すべてのメーカーに共通、MIT ライセンスで自由に使えます。",
   "search_label": "故障コード",
@@ -899,7 +884,7 @@
   "cost": "整備工場での費用",
   "generic_note": "SAE J2012 に基づく汎用の意味で、すべてのメーカーに共通です。自分の車では原因が異なることがあります。迷ったら整備工場に相談してください。",
   "read_title": "自分で読み取る",
-  "read_app": "Caruspex をダウンロード: Windows、Linux、macOS、Android 向けに無料",
+  "read_app": "Caruspex をダウンロード: Windows、Linux、macOS 向けに無料",
   "read_web": "インストール不要でブラウザで読み取る (Chrome または Edge、ELM327 アダプター)",
   "download_db": "データベース全体を JSON で (MIT ライセンス)",
   "all_codes": "すべての故障コード",
@@ -945,7 +930,6 @@
   "related": "関連する故障コード"
  },
  "ko": {
-  "section": "Caruspex 고장 코드",
   "index_title": "OBD-II 고장 코드",
   "index_intro": "고장 코드의 의미, 긴급도, 직접 확인할 수 있는 것. SAE J2012에 따른 일반 코드 {n}개, 모든 브랜드에 공통, MIT 라이선스로 자유롭게 사용할 수 있습니다.",
   "search_label": "고장 코드",
@@ -962,7 +946,7 @@
   "cost": "정비소 비용",
   "generic_note": "SAE J2012에 따른 일반적인 의미로, 모든 브랜드에 같습니다. 내 차에서는 원인이 다를 수 있습니다. 확실하지 않으면 정비소에 문의하세요.",
   "read_title": "직접 읽기",
-  "read_app": "Caruspex 다운로드: Windows, Linux, macOS, Android용 무료",
+  "read_app": "Caruspex 다운로드: Windows, Linux, macOS용 무료",
   "read_web": "설치 없이 브라우저에서 읽기 (Chrome 또는 Edge, ELM327 어댑터)",
   "download_db": "전체 데이터베이스 JSON (MIT 라이선스)",
   "all_codes": "모든 고장 코드",
@@ -1008,7 +992,6 @@
   "related": "관련 코드"
  },
  "hi": {
-  "section": "Caruspex फ़ॉल्ट कोड",
   "index_title": "OBD-II फ़ॉल्ट कोड",
   "index_intro": "फ़ॉल्ट कोड का क्या मतलब है, यह कितना ज़रूरी है और आप खुद क्या जाँच सकते हैं। SAE J2012 के अनुसार {n} सामान्य कोड, हर ब्रांड के लिए मान्य, MIT लाइसेंस के तहत मुफ़्त।",
   "search_label": "फ़ॉल्ट कोड",
@@ -1025,7 +1008,7 @@
   "cost": "वर्कशॉप में खर्च",
   "generic_note": "SAE J2012 के अनुसार सामान्य अर्थ, हर ब्रांड के लिए एक जैसा। आपकी अपनी कार में कारण अलग हो सकता है। संदेह हो तो किसी वर्कशॉप से पूछें।",
   "read_title": "खुद पढ़ें",
-  "read_app": "Caruspex डाउनलोड करें: Windows, Linux, macOS और Android के लिए मुफ़्त",
+  "read_app": "Caruspex डाउनलोड करें: Windows, Linux और macOS के लिए मुफ़्त",
   "read_web": "बिना इंस्टॉल किए ब्राउज़र में पढ़ें (Chrome या Edge, ELM327 एडैप्टर)",
   "download_db": "पूरा डेटाबेस JSON के रूप में (MIT लाइसेंस)",
   "all_codes": "सभी फ़ॉल्ट कोड",
@@ -1071,7 +1054,6 @@
   "related": "संबंधित कोड"
  },
  "id": {
-  "section": "Kode kerusakan Caruspex",
   "index_title": "Kode kerusakan OBD-II",
   "index_intro": "Arti sebuah kode kerusakan, seberapa mendesak, dan apa yang bisa kamu periksa sendiri. {n} kode umum menurut SAE J2012, berlaku untuk semua merek, bebas dengan lisensi MIT.",
   "search_label": "Kode kerusakan",
@@ -1088,7 +1070,7 @@
   "cost": "Biaya di bengkel",
   "generic_note": "Arti umum menurut SAE J2012, sama untuk semua merek. Pada mobilmu penyebabnya bisa berbeda. Jika ragu, tanyakan ke bengkel.",
   "read_title": "Baca sendiri",
-  "read_app": "Unduh Caruspex: gratis untuk Windows, Linux, macOS, dan Android",
+  "read_app": "Unduh Caruspex: gratis untuk Windows, Linux, dan macOS",
   "read_web": "Baca di browser tanpa instalasi (Chrome atau Edge, adaptor ELM327)",
   "download_db": "Seluruh basis data sebagai JSON (lisensi MIT)",
   "all_codes": "Semua kode kerusakan",
