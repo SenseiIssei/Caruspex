@@ -504,6 +504,7 @@ pub fn run() {
             commands::catalog_search,
             commands::catalog_size,
             commands::catalog_diagnosis,
+            commands::vehicle_recalls,
             commands::vehicle_anatomy,
             commands::decode_vin,
             commands::match_vin,

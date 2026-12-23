@@ -77,6 +77,7 @@ DATA_SETS = [
     ("engines", "Engine codes from Wikipedia", "CC-BY-SA-4.0", "data/engines", "https://en.wikipedia.org", None),
     ("wikidata", "Vehicle dimensions from Wikidata", "CC0-1.0", "data/wikidata", "https://www.wikidata.org", None),
     ("rdw", "Vehicle dimensions from the Dutch vehicle register", "CC0-1.0", "data/rdw", "https://opendata.rdw.nl", None),
+    ("recalls", "Recalls from the Dutch vehicle authority RDW", "CC0-1.0", "data/recalls", "https://opendata.rdw.nl", None),
 ]
 
 COMPONENT_TYPES = {"application", "library", "framework", "file", "data"}

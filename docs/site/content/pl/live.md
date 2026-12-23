@@ -10,6 +10,7 @@ Strona **Wartości na żywo** (tryb profesjonalny) pokazuje, co czujniki mierzą
 - Przebieg, bieg, temperatura oleju, zużycie paliwa, moment obrotowy, doładowanie, temperatury spalin, filtr cząstek stałych, AdBlue, NOx i akumulator hybrydy, o ile auto je podaje.
 - Przewijany wykres kilku wartości naraz. Przy długich oknach czasowych (do godziny) wykres przerzedza stare punkty, ale zachowuje każdy szczyt i każdy dołek.
 - Nagrywanie do CSV.
+- Lista wartości, które oferuje to auto, jako CSV przez **Zapisz listę wartości** albo `caruspex_cli pids`.
 - Najmniejsza, średnia i największa wartość każdego odczytu oraz **własne progi ostrzeżeń**: gdy wartość przekroczy twoją granicę w górę lub w dół, na każdej stronie pojawia się komunikat, na życzenie z dźwiękiem.
 - **Nowe kody usterek od razu**: dopóki odczytywane są wartości, Caruspex co 30 sekund pyta o usterki oczekujące. Gdy pojawi się nowy kod, na każdej stronie widać komunikat z dźwiękiem, często zanim zapali się kontrolka silnika. Domyślnie jest to wyłączone; można to włączyć w **Tryb jazdy** lub w ustawieniach w sekcji **Wartości na żywo**.
 

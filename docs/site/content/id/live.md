@@ -10,6 +10,7 @@ Halaman **Nilai langsung** (mode profesional) menampilkan apa yang diukur sensor
 - Odometer, gigi, suhu oli, konsumsi bahan bakar, torsi, tekanan turbo, suhu gas buang, filter partikel, AdBlue, NOx, dan baterai hybrid, sejauh mobil melaporkannya.
 - Grafik berjalan untuk beberapa nilai sekaligus. Pada rentang waktu panjang (sampai satu jam) grafik menipiskan titik-titik lama tapi tetap menyimpan setiap puncak dan lembah.
 - Merekam ke CSV.
+- Daftar nilai yang disediakan mobil ini, sebagai CSV dengan **Simpan daftar nilai** atau dengan `caruspex_cli pids`.
 - Nilai terkecil, rata-rata, dan terbesar dari setiap pembacaan, serta **batas peringatan Anda sendiri**: saat suatu nilai naik di atas atau turun di bawah batas Anda, sebuah pesan muncul di setiap halaman, dengan nada jika diinginkan.
 - **Kode kerusakan baru langsung diberitahukan**: selama nilai dibaca, Caruspex menanyakan kerusakan tertunda setiap 30 detik. Jika muncul kode baru, pesan dengan nada muncul di setiap halaman, sering kali sebelum lampu check engine menyala. Awalnya ini mati; dapat dinyalakan di **Mode berkendara** atau di pengaturan pada **Nilai langsung**.
 
