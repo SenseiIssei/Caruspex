@@ -2976,7 +2976,7 @@ JTH;6;96S;Lexus;GS;S190;;;
 JTJ;6;20X;Lexus;GX;J120;;;y
 JTJ;6;7BX 7FX;Lexus;GX;J150;;;y
 JTJ;6;CDX;Lexus;GX;J250;;;y
-JTH;6;1BA;Lexus;HS;I;;;y
+JTH;6;1BA;Lexus;HS;ANF10;;;y
 JTD;6;182 192;Lexus;IS;XE10;;;n1
 JTH;6;182 192;Lexus;IS;XE10;;;y
 JTH;6;252;Lexus;IS;XE20;;;n
@@ -3060,8 +3060,8 @@ SB1;6;3JE;Toyota;Auris;E180;;;n1
 SB1;6;ABN BBN CBN DBN SBN ZBN;Toyota;Avensis;T220;;;n1
 SB1;6;56L;Toyota;Avensis;T250;;;n
 SB1;6;76L;Toyota;Avensis;T270;;;n
-JTE;6;22B;Toyota;Avensis Verso;M20;;;n
-JTE;6;23B;Toyota;Avensis Verso;M20;;;n1
+JTE;6;22B;Toyota;Avensis Verso;XM20;;;n
+JTE;6;23B;Toyota;Avensis Verso;XM20;;;n1
 JTD;6;10C 18C;Toyota;Aygo;AB10;;;n1
 JTD;6;NEC;Toyota;Aygo;AB40;;;n1
 JTD;6;NAC NBC;Toyota;Aygo X;AB70;;;n1
@@ -3215,8 +3215,8 @@ JTD;6;3FP 3FU;Toyota;Prius;XW50;;;n
 JTD;6;MFP MFU RFP RFU;Toyota;Prius;XW50;;;y
 JTD;6;AAU ABU ACU;Toyota;Prius;XW60;;;y
 JTD;6;CCU;Toyota;Prius;XW60;;;n1
-JTD;6;3B3;Toyota;Prius c;NHP10;;;n1
-JTD;6;TB3;Toyota;Prius c;NHP10;;;y
+JTD;6;3B3;Toyota;Aqua;NHP10;;;n1
+JTD;6;TB3;Toyota;Aqua;NHP10;;;y
 JTD;6;3EU;Toyota;Prius+;ZVW40;;;
 YAR;6;AHZ RHH;Toyota;Proace;I;;;1
 YAR;4;E?ZKU E?ZKX V?ZKU V?ZKX;Toyota;Proace;II;;;1
