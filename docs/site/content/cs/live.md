@@ -29,3 +29,5 @@ Kolik hodnot za sekundu dorazí, záleží na autě a adaptéru. Auta s CAN odpo
 ## Nahrávání a přehrávání
 
 Celé sezení s autem lze nahrát do souboru a později přehrát bez auta, což se hodí při hledání závad. Tlačítkem **Sdílet záznam** lze připravit záznam pro projekt bez osobních údajů, viz [soukromí](privacy.md).
+
+Na stránce **Porovnat jízdy** lze přes sebe položit dvě uložené jízdy stejného auta, například před opravou a po ní. Každá hodnota se porovnává tam, kde měly obě stejné otáčky, rychlost nebo zatížení, a zřetelné rozdíly jsou nahoře. Fungují záznamy, CSV živých hodnot i CSV z `caruspex_cli log`. Soubory zůstávají ve tvém počítači.

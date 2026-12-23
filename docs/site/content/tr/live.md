@@ -29,3 +29,5 @@ Saniyede kaç değer geldiği araca ve adaptöre bağlıdır. CAN'li araçlar h�
 ## Kayıt ve yeniden oynatma
 
 Araçla yapılan bütün bir oturum bir dosyaya kaydedilebilir ve daha sonra araç olmadan yeniden oynatılabilir; arıza ararken kullanışlıdır. **Kaydı paylaş** ile bir kayıt, kişisel veriler olmadan proje için hazırlanabilir, bkz. [gizlilik](privacy.md).
+
+**Sürüşleri karşılaştır** sayfasında aynı aracın kayıtlı iki sürüşü üst üste konabilir, örneğin onarımdan önce ve sonra. Her değer, iki sürüşte de devrin, hızın veya yükün aynı olduğu yerde karşılaştırılır, belirgin farklar en üsttedir. Kayıtlar, canlı değerlerin CSV dosyası ve `caruspex_cli log` CSV dosyası kullanılabilir. Dosyalar bilgisayarında kalır.

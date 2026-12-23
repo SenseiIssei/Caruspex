@@ -6,6 +6,7 @@
 pub mod custom_pids;
 #[rustfmt::skip]
 mod generated;
+pub mod drive_log;
 pub mod json_writer;
 pub mod live_log;
 pub mod mask;
@@ -20,6 +21,7 @@ pub use custom_pids::{
     TorqueEquation, USER_KEY_BASE, UnitAnswer, is_custom_key, parse_request_hex, parse_torque_csv,
     read_custom, values_by_unit, write_torque_csv,
 };
+pub use drive_log::read_drive;
 pub use json_writer::{JsonWriter, ToJson};
 pub use live_log::{LiveFrame, live_frames};
 pub use mask::mask_private;

@@ -29,3 +29,5 @@ Ile wartości na sekundę przychodzi, zależy od auta i adaptera. Auta z CAN odp
 ## Nagrywanie i odtwarzanie
 
 Całą sesję z autem można nagrać do pliku i później odtworzyć bez auta, co przydaje się przy szukaniu usterek. Przyciskiem **Udostępnij nagranie** można przygotować nagranie dla projektu bez danych osobowych, zobacz [prywatność](privacy.md).
+
+Na stronie **Porównaj przejazdy** można nałożyć na siebie dwa zapisane przejazdy tego samego auta, na przykład przed naprawą i po niej. Każda wartość jest porównywana tam, gdzie oba miały te same obroty, prędkość lub obciążenie, a wyraźne różnice są na górze. Nadają się nagrania, CSV wartości na żywo i CSV z `caruspex_cli log`. Pliki zostają na twoim komputerze.

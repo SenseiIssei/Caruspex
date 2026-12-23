@@ -11,6 +11,7 @@ mod advice;
 mod android;
 mod cli;
 mod commands;
+mod compare;
 mod crash;
 mod garage;
 #[cfg(target_os = "ios")]
@@ -464,6 +465,7 @@ pub fn run() {
             commands::tune_simulate,
             commands::tune_compare_log,
             commands::tune_compare_example,
+            commands::compare_drives,
             commands::ecu_families,
             commands::scan_uds,
             commands::ask_left_out_unit,

@@ -2,7 +2,7 @@
 // (crates/caruspex-tune); this stand-in only draws the published stock curve
 // of the N55 and scales it roughly with the offsets, so the page can be
 // looked at without the app. Warnings and numbers here are not the model's.
-import type { TuneComparison, TuneCurve, TuneInput, TunePoint, TuneResult, TuneWarning } from "../../types";
+import type { DriveComparison, TuneComparison, TuneCurve, TuneInput, TunePoint, TuneResult, TuneWarning } from "../../types";
 import type { PartialHandlers } from "../runtime";
 
 const PS = 735.49875;
@@ -104,7 +104,28 @@ function example(): TuneComparison {
   return { file: "", total: 48, used: 42, partLoad: 6, outOfRange: 0, bands };
 }
 
+// Two invented drives, the second with unmetered air: the mixture is enriched
+// most at idle. The real comparison is crates/caruspex-analysis (trip_compare).
+function drives(a: string, b: string): DriveComparison {
+  const at = [750, 1250, 1750, 2250, 2750, 3250, 3750, 4250];
+  const value = (key: number, name: string, unit: string, clear: boolean, leastSpan: number, of: (x: number) => [number, number]) => {
+    const points = at.map((x, i) => ({ at: x, a: of(x)[0], b: i < 7 ? of(x)[1] : null }));
+    const mean = (pick: (x: number) => number) => at.slice(0, 7).reduce((sum, x) => sum + pick(x), 0) / 7;
+    return { key, name, unit, clear, leastSpan, a: mean((x) => of(x)[0]), b: mean((x) => of(x)[1]), points };
+  };
+  return {
+    a: { file: a, seconds: 1260, rounds: 1180 },
+    b: { file: b, seconds: 905, rounds: 840 },
+    values: [
+      value(0x07, "Langzeit-Gemischanpassung Bank 1", "%", true, 10, (x) => [1.6, 1.6 + 9000 / x]),
+      value(0x10, "Luftmasse", "g/s", false, 33, (x) => [x / 110, x / 114]),
+      value(0x05, "Kühlmitteltemperatur", "°C", false, 12.75, (x) => [90, 90.6 + x / 9000]),
+    ],
+  };
+}
+
 export const tuneHandlers: PartialHandlers = {
+  compare_drives: ({ a, b }) => drives(a, b),
   tune_simulate: ({ input }) => simulate(input),
   tune_compare_example: () => example(),
   tune_compare_log: () => {

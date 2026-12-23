@@ -29,3 +29,5 @@ Hoeveel waarden er per seconde binnenkomen, hangt af van de auto en de adapter. 
 ## Opnemen en afspelen
 
 Een hele sessie met de auto kun je in een bestand opnemen en later zonder de auto afspelen, handig bij het zoeken naar storingen. Met **Opname delen** kun je een opname zonder persoonlijke gegevens voor het project klaarmaken, zie [privacy](privacy.md).
+
+Op de pagina **Ritten vergelijken** kun je twee opgeslagen ritten van dezelfde auto over elkaar leggen, bijvoorbeeld voor en na een reparatie. Elke waarde wordt vergeleken waar beide hetzelfde toerental, dezelfde snelheid of dezelfde belasting hadden, en duidelijke verschillen staan bovenaan. Opnamen, de CSV van de live-waarden en de CSV van `caruspex_cli log` werken allemaal. De bestanden blijven op je computer.

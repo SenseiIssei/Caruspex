@@ -29,3 +29,5 @@ How many values per second arrive depends on the car and the adapter. CAN cars a
 ## Recording and replay
 
 A whole session with the car can be recorded into a file and played back later without the car, handy for troubleshooting. With **Share recording** a recording can be prepared for the project without personal data, see [privacy](privacy.md).
+
+Two saved drives of the same car can be laid on top of each other on the page **Compare drives**: before and after a repair, for example. Every value is compared where both had the same engine speed, road speed or load, and clear differences come first. Recordings, the CSV of the live values and the CSV of `caruspex_cli log` all work. The files stay on your computer.

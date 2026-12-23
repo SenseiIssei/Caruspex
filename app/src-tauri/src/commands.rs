@@ -17,6 +17,7 @@ use tauri_plugin_opener::OpenerExt;
 
 use crate::AppState;
 use crate::advice::{self, AdviceInputArg};
+use crate::compare;
 use crate::garage::{self, GarageCar};
 use crate::measure::{BatteryInputArg, SpeedSampleArg, TripConfigArg};
 use crate::rows::ConnectRoute;
@@ -1302,6 +1303,15 @@ pub async fn tune_compare_log(path: String, input: TuneInputArg) -> Result<Value
 #[tauri::command]
 pub fn tune_compare_example(input: TuneInputArg) -> Value {
     tune::compare_example_json(&input)
+}
+
+// --- Two saved drives (files only, never reaches the car) ----------------------------
+
+#[tauri::command]
+pub async fn compare_drives(a: String, b: String, axis: String) -> Result<Value> {
+    tauri::async_runtime::spawn_blocking(move || compare::compare_json(&a, &b, &axis))
+        .await
+        .map_err(|e| e.to_string())?
 }
 
 // --- UDS ---------------------------------------------------------------------------------------

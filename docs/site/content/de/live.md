@@ -29,3 +29,5 @@ Wie viele Werte je Sekunde kommen, hängt von Auto und Adapter ab. CAN-Autos ant
 ## Aufnehmen und Abspielen
 
 Eine ganze Sitzung mit dem Auto lässt sich in eine Datei aufnehmen und später ohne Auto abspielen, praktisch bei der Fehlersuche. Mit **Mitschnitt teilen** lässt sich eine Aufnahme ohne persönliche Daten für das Projekt vorbereiten, siehe [Datenschutz](privacy.md).
+
+Auf der Seite **Fahrten vergleichen** lassen sich zwei gespeicherte Fahrten desselben Autos übereinanderlegen, zum Beispiel vor und nach einer Reparatur. Jeder Wert wird dort verglichen, wo beide die gleiche Drehzahl, das gleiche Tempo oder die gleiche Last hatten, deutliche Unterschiede stehen oben. Es gehen Mitschnitte, die CSV der Live-Werte und die CSV von `caruspex_cli log`. Die Dateien bleiben auf deinem Rechner.

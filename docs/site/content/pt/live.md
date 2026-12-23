@@ -29,3 +29,5 @@ Quantos valores por segundo chegam depende do carro e do adaptador. Carros com C
 ## Gravação e reprodução
 
 Uma sessão inteira com o carro pode ser gravada num arquivo e reproduzida depois sem o carro, o que ajuda muito para achar defeitos. Com **Compartilhar gravação**, uma gravação pode ser preparada para o projeto sem dados pessoais, veja [privacidade](privacy.md).
+
+Na página **Comparar viagens** é possível sobrepor duas viagens salvas do mesmo carro, por exemplo antes e depois de um reparo. Cada valor é comparado onde as duas tinham a mesma rotação, velocidade ou carga, e as diferenças claras vêm primeiro. Servem gravações, o CSV dos valores ao vivo e o CSV de `caruspex_cli log`. Os arquivos ficam no seu computador.

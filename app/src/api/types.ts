@@ -1455,6 +1455,36 @@ export interface TuneCompareBand {
   lambda: TunePair;
 }
 
+// Two saved drives lined up by engine speed, road speed or load.
+export type DriveAxis = "rpm" | "speed" | "load";
+
+export interface DriveFile {
+  file: string;
+  seconds: number;
+  rounds: number;
+}
+
+export interface DriveValue {
+  key: number;
+  name: string;
+  unit: string;
+  // Means over the part of the axis both drives reached.
+  a: number;
+  b: number;
+  // More than the value moves anyway, and nearly everywhere the same way.
+  clear: boolean;
+  // The chart shows at least this much, so that a small difference looks small.
+  leastSpan: number;
+  points: { at: number; a: number | null; b: number | null }[];
+}
+
+export interface DriveComparison {
+  a: DriveFile;
+  b: DriveFile;
+  // The clearest difference first.
+  values: DriveValue[];
+}
+
 export interface TuneComparison {
   file: string;
   total: number;

@@ -29,3 +29,5 @@ Quanti valori arrivano al secondo dipende dall'auto e dall'adattatore. Le auto C
 ## Registrazione e riproduzione
 
 Un'intera sessione con l'auto si può registrare in un file e riprodurre più tardi senza auto, comodo per la ricerca guasti. Con **Condividi registrazione** una registrazione può essere preparata per il progetto senza dati personali, vedi [privacy](privacy.md).
+
+Nella pagina **Confronta i viaggi** si possono sovrapporre due viaggi salvati della stessa auto, per esempio prima e dopo una riparazione. Ogni valore è confrontato dove entrambi avevano lo stesso regime, la stessa velocità o lo stesso carico, e le differenze chiare vengono per prime. Vanno bene le registrazioni, il CSV dei valori in tempo reale e il CSV di `caruspex_cli log`. I file restano sul tuo computer.
