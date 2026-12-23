@@ -44,7 +44,7 @@ gh attestation verify Caruspex-<version>-windows-x64-setup.exe --repo SenseiIsse
 ## 卸载 Caruspex 并删除数据 {#remove}
 
 1. 卸载程序：Windows 在“设置”的“应用”中；macOS 把 Caruspex 从“应用程序”中移走；Linux 删除 AppImage 或运行 `sudo apt remove caruspex`。
-2. 删除数据：设置中的 **打开存储位置** 按钮会显示存放设置、车库和崩溃报告的文件夹。删除这些文件夹。你自己保存的记录和报告在你保存的位置。
+2. 删除数据：设置中的 **打开存储位置** 按钮会显示存放设置、车库和崩溃报告的文件夹。删除这些文件夹。你自己保存的记录和报告在你保存的位置。0.31 之后的版本在设置中还有 **删除所有数据** 按钮，请在卸载前使用。
 3. 在手机上删除应用，其数据也会一并删除。手机的备份中可能仍有一份副本。
 
 ## 面向开发者和企业 {#integrators}

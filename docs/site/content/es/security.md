@@ -67,7 +67,8 @@ la suma para compararla con la línea de `SHA256SUMS`.
    Aplicaciones; en Linux borre la AppImage o use `sudo apt remove caruspex`.
 2. Borre sus datos: el botón **Abrir la ubicación de almacenamiento** de los ajustes muestra las carpetas con los
    ajustes, el garaje y los informes de fallos. Bórrelas. Las grabaciones e informes que guardó usted están donde
-   los guardó.
+   los guardó. Las versiones posteriores a la 0.31 tienen además en los ajustes el botón **Borrar todos los datos**;
+   púlselo antes de desinstalar.
 3. En el teléfono, elimine la aplicación. Con ella se borran también sus datos. Una copia de seguridad del teléfono
    puede contener todavía una copia.
 

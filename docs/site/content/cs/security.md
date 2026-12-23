@@ -64,7 +64,8 @@ kontrolní součet k porovnání s řádkem v `SHA256SUMS`.
 1. Odinstalujte program: ve Windows v Nastavení, Aplikace; v macOS přetáhněte Caruspex ze složky Aplikace; v Linuxu
    smažte AppImage nebo použijte `sudo apt remove caruspex`.
 2. Smažte data: tlačítko **Otevřít umístění úložiště** v nastavení ukáže složky s nastavením, garáží a hlášeními o
-   pádech. Smažte je. Záznamy a zprávy uložené vámi jsou tam, kam jste je uložili.
+   pádech. Smažte je. Záznamy a zprávy uložené vámi jsou tam, kam jste je uložili. Verze po 0.31 mají v nastavení
+   také tlačítko **Smazat všechna data**; použijte ho před odinstalováním.
 3. V telefonu aplikaci smažte. Tím se smažou i její data. Záloha telefonu může ještě obsahovat kopii.
 
 ## Pro vývojáře a firmy {#integrators}

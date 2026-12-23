@@ -66,7 +66,9 @@ mostra a soma para comparar com a linha de `SHA256SUMS`.
 1. Desinstale o programa: no Windows em Definições, Aplicações; no macOS arraste o Caruspex para fora de
    Aplicações; no Linux apague o AppImage ou use `sudo apt remove caruspex`.
 2. Apague os seus dados: o botão **Abrir local de armazenamento** nas definições mostra as pastas com as definições,
-   a garagem e os relatórios de falhas. Apague-as. Gravações e relatórios que guardou estão onde os guardou.
+   a garagem e os relatórios de falhas. Apague-as. Gravações e relatórios que guardou estão onde os guardou. As
+   versões posteriores à 0.31 têm também o botão **Apagar todos os dados** nas definições; use-o antes de
+   desinstalar.
 3. No telemóvel, elimine a aplicação. Os dados dela são apagados também. Uma cópia de segurança do telemóvel ainda
    pode conter uma cópia.
 

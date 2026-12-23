@@ -793,6 +793,44 @@ pub fn garage_save(state: State<'_, AppState>, cars: Vec<GarageCar>) -> Result<(
     garage::save(&state.garage_path, &cars)
 }
 
+/// The copy of a garage that was damaged when it was loaded, until the user
+/// has read about it.
+#[tauri::command]
+pub fn garage_damaged(state: State<'_, AppState>) -> Option<String> {
+    garage::damaged_notice(&state.garage_path).map(|p| p.display().to_string())
+}
+
+#[tauri::command]
+pub fn garage_damaged_seen(state: State<'_, AppState>) -> Result<()> {
+    garage::damaged_seen(&state.garage_path)
+}
+
+/// Deletes everything Caruspex keeps on this device and returns the files
+/// that would not go. The interface has closed the connection, stops saving
+/// before it asks, and loads itself anew afterwards.
+#[tauri::command]
+pub fn delete_all_data(app: AppHandle, state: State<'_, AppState>) -> Result<Vec<String>> {
+    #[cfg(target_os = "android")]
+    let cache = app.path().app_cache_dir().ok().map(|dir| dir.join("files"));
+    #[cfg(not(target_os = "android"))]
+    let cache: Option<PathBuf> = None;
+    let places = crate::wipe::Places {
+        config_dir: &state.config_dir,
+        garage: &state.garage_path,
+        crash_reports: crate::crash::dir().map(PathBuf::as_path),
+        problem_reports: state.problems.dir(),
+        cache: cache.as_deref(),
+    };
+    let left = state.problems.wipe(|| crate::wipe::delete_all(&places));
+    if let Ok(mut trip) = state.trip.lock() {
+        *trip = measure::Trip::default();
+    }
+    // Written at once: without the file the next start would take over the
+    // settings of the Qt version again.
+    save_settings(app, state, AppSettings::default())?;
+    Ok(left.iter().map(|p| p.display().to_string()).collect())
+}
+
 // --- Connecting ------------------------------------------------------------------------------
 
 #[derive(Serialize)]

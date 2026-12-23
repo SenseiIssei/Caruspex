@@ -6,13 +6,13 @@
 // Nothing here runs while values are read, apart from noting log lines: a
 // report is made when the window asks for one and sent on a thread of its
 // own that ends with it.
-mod queue;
+pub mod queue;
 mod send;
 #[cfg(target_os = "ios")]
 mod url_session;
 
 use std::path::{Path, PathBuf};
-use std::sync::Mutex;
+use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
 
 use caruspex_record::{Known, ProblemReport, Trace};
@@ -44,6 +44,9 @@ pub struct Problems {
     queue: Queue,
     /// One report at a time on its way.
     sending: Mutex<()>,
+    /// How often everything was deleted. Held while a file is written, so
+    /// a report that was on its way meanwhile leaves nothing behind.
+    wiped: Mutex<u32>,
 }
 
 /// Where the reports are kept: next to the garage.
@@ -62,6 +65,7 @@ impl Problems {
             draft: Mutex::new(String::new()),
             queue: Queue::new(dir),
             sending: Mutex::new(()),
+            wiped: Mutex::new(0),
         }
     }
 
@@ -114,6 +118,54 @@ impl Problems {
             .unwrap_or_default()
     }
 
+    /// The folder of the reports.
+    pub fn dir(&self) -> &Path {
+        &self.queue.dir
+    }
+
+    fn wipes(&self) -> MutexGuard<'_, u32> {
+        self.wiped.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// Runs `delete`, which empties the folder, and forgets what is in
+    /// memory. Whatever began before writes nothing any more.
+    pub fn wipe<T>(&self, delete: impl FnOnce() -> T) -> T {
+        let mut wipes = self.wipes();
+        *wipes += 1;
+        if let Ok(mut draft) = self.draft.lock() {
+            draft.clear();
+        }
+        if let Ok(mut trace) = self.trace.lock() {
+            *trace = Trace::new();
+        }
+        if let Ok(mut failure) = self.failure.lock() {
+            *failure = Failure::default();
+        }
+        delete()
+    }
+
+    /// The report the window shows from now on, if nothing was deleted
+    /// since `wipes`.
+    fn show(&self, wipes: u32, body: &str) {
+        let now = self.wipes();
+        if *now == wipes
+            && let Ok(mut draft) = self.draft.lock()
+        {
+            body.clone_into(&mut draft);
+        }
+    }
+
+    /// Puts the report on screen into the queue, and no other text.
+    fn release(&self, text: &str, automatic: bool) -> Result<String> {
+        let _open = self.wipes();
+        if text.is_empty() || self.draft.lock().is_ok_and(|draft| *draft != text) {
+            return Err(String::from("not the report on screen"));
+        }
+        self.queue
+            .put(text, automatic, now())
+            .map_err(|e| e.to_string())
+    }
+
     /// Reports that waited only because of the setting go with it.
     pub fn stop_automatic(&self) {
         self.queue.clear(true);
@@ -122,6 +174,7 @@ impl Problems {
     /// Sends `first`, then the others that wait, until one does not get
     /// through. None: `first` still waits.
     fn deliver(&self, url: &str, first: Option<&str>) -> Option<Outcome> {
+        let wipes = *self.wipes();
         let _one = self.sending.lock().ok()?;
         let mut result = None;
         let mut ids: Vec<String> = first.map(str::to_string).into_iter().collect();
@@ -140,7 +193,10 @@ impl Problems {
             match &outcome {
                 Outcome::Taken(number) => {
                     self.queue.remove(&id);
-                    self.queue.add_sent(number.clone(), title(&body), now());
+                    let current = self.wipes();
+                    if *current == wipes {
+                        self.queue.add_sent(number.clone(), title(&body), now());
+                    }
                 }
                 Outcome::Refused => self.queue.remove(&id),
                 // The receiver was closed for good: nothing is kept for it.
@@ -220,6 +276,7 @@ fn names_in(cars: &[crate::garage::GarageCar], last_port: &str) -> Vec<String> {
 pub async fn problem_draft(app: AppHandle, input: ProblemInput) -> Result<String> {
     tauri::async_runtime::spawn_blocking(move || {
         let state = app.state::<AppState>();
+        let wipes = *state.problems.wipes();
         let cars = crate::garage::load(&state.garage_path).unwrap_or_default();
         let last_port = state
             .settings
@@ -259,9 +316,7 @@ pub async fn problem_draft(app: AppHandle, input: ProblemInput) -> Result<String
             contact: input.contact,
         }
         .body(&known);
-        if let Ok(mut draft) = problems.draft.lock() {
-            draft.clone_from(&body);
-        }
+        problems.show(wipes, &body);
         Ok(body)
     })
     .await
@@ -283,13 +338,7 @@ pub async fn problem_send(app: AppHandle, text: String, automatic: bool) -> Resu
     tauri::async_runtime::spawn_blocking(move || {
         let state = app.state::<AppState>();
         let problems = &state.problems;
-        if text.is_empty() || problems.draft.lock().is_ok_and(|draft| *draft != text) {
-            return Err(String::from("not the report on screen"));
-        }
-        let id = problems
-            .queue
-            .put(&text, automatic, now())
-            .map_err(|e| e.to_string())?;
+        let id = problems.release(&text, automatic)?;
         let (state, number) = match problems.deliver(&url, Some(&id)) {
             Some(Outcome::Taken(number)) => ("sent", number),
             Some(Outcome::Refused | Outcome::Gone) => ("refused", String::new()),
@@ -359,6 +408,50 @@ mod tests {
 
     fn line(problems: &Problems, text: &str) {
         problems.on_event("log_line", &json!({ "line": text }));
+    }
+
+    #[test]
+    fn a_report_on_its_way_leaves_nothing_behind_after_a_wipe() {
+        use std::io::{Read, Write};
+        let p = problems("wipe");
+        let body = r#"{"format":"caruspex-report","error":"x"}"#;
+        p.show(0, body);
+        let id = p.release(body, false).unwrap();
+        // The receiver takes the report, and everything is deleted before
+        // its answer arrives.
+        let server = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}/", server.local_addr().unwrap());
+        let outcome = std::thread::scope(|scope| {
+            let sending = scope.spawn(|| p.deliver(&url, Some(&id)));
+            let (mut stream, _) = server.accept().unwrap();
+            let mut got = Vec::new();
+            while !got.ends_with(body.as_bytes()) {
+                let mut part = [0; 4096];
+                let n = stream.read(&mut part).unwrap();
+                assert!(n > 0, "the report did not arrive");
+                got.extend_from_slice(&part[..n]);
+            }
+            p.wipe(|| std::fs::remove_dir_all(p.dir()).unwrap());
+            let answer = r#"{"number":"K7M4-2QX9"}"#;
+            write!(
+                stream,
+                "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{answer}",
+                answer.len()
+            )
+            .unwrap();
+            drop(stream);
+            sending.join().unwrap()
+        });
+        assert!(matches!(outcome, Some(Outcome::Taken(_))));
+        assert!(!p.dir().exists());
+        // Neither a draft made meanwhile nor the old text can be sent.
+        p.show(0, body);
+        assert!(p.release(body, true).is_err());
+        assert!(!p.dir().exists());
+        // From then on everything works again.
+        p.show(1, body);
+        assert!(p.release(body, false).is_ok());
+        let _ = std::fs::remove_dir_all(p.dir());
     }
 
     #[test]

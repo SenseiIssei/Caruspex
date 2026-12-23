@@ -31,6 +31,7 @@ mod webview_gtk;
 mod webview_mac;
 #[cfg(windows)]
 mod webview_win;
+mod wipe;
 mod worker;
 
 /// The worker as tests/perf.rs measures it (docs/performance.md). Not an
@@ -423,6 +424,9 @@ pub fn run() {
             commands::read_model_file,
             commands::garage_load,
             commands::garage_save,
+            commands::garage_damaged,
+            commands::garage_damaged_seen,
+            commands::delete_all_data,
             commands::list_serial_ports,
             commands::list_j2534_devices,
             commands::list_socketcan_interfaces,
