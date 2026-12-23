@@ -264,9 +264,9 @@ fn run(argv: &[String]) -> i32 {
         "j1939" => return j1939::command(&opt),
         _ => {}
     }
-    const KNOWN: [&str; 13] = [
+    const KNOWN: [&str; 14] = [
         "read", "clear", "live", "info", "vin", "freeze", "health", "probe", "ecus", "uds",
-        "custom", "report", "log",
+        "custom", "report", "log", "lifetime",
     ];
     if !KNOWN.contains(&command.as_str()) {
         say(&format!("Unknown command: {command}\n\n{USAGE}"));
@@ -486,8 +486,8 @@ fn run(argv: &[String]) -> i32 {
     commands::set_network_vin(&network_vin);
     // Nothing to read over OBD on this car: say so instead of an empty
     // answer, a wrong "no faults" or a long wait for nothing.
-    const OBD_ONLY: [&str; 8] = [
-        "read", "clear", "live", "log", "freeze", "ecus", "health", "report",
+    const OBD_ONLY: [&str; 9] = [
+        "read", "clear", "live", "log", "freeze", "ecus", "health", "report", "lifetime",
     ];
     if elm.without_obd() && OBD_ONLY.contains(&command.as_str()) {
         let text = commands::no_obd_text(&command);
@@ -501,6 +501,7 @@ fn run(argv: &[String]) -> i32 {
         "freeze" => commands::freeze(&mut elm, as_json),
         "health" => commands::health(&mut elm, as_json, opt.seconds),
         "probe" => commands::probe(&mut elm, as_json),
+        "lifetime" => commands::lifetime(&mut elm, as_json),
         "clear" => commands::clear(&mut elm, as_json),
         "live" => commands::live(&mut elm, as_json),
         "log" => {

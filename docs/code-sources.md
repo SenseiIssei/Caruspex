@@ -34,6 +34,7 @@ Date of the last look: 2026-12-14. This page lists every source that was looked 
 | [Esco EV OBD Scanner](https://github.com/EsaHub/EscoEvObdScanner) | Car files CC BY 4.0, program MIT | Battery, motor and charger of an Opel Mokka-e of 2023, measured by the author | Value pack |
 | [Audi e-tron GT OBD reference](https://github.com/anohman77-hub/etron-gt-obd-reference) | CC BY 4.0 | Battery and suspension of an Audi e-tron GT of 2022, measured by the author | Value pack |
 | A user's measurement on one car, [Caruspex issue 119](https://github.com/SenseiIssei/Caruspex/issues/119) | Facts measured by the reporter on their own car and given to the project in the issue | A BMW i4 G26 on 2026-12-13: values of the high voltage battery (E54D, E5C7, E545, E553, E554, DDC0, AC93, A860) and the odometer (2540 of the KOMBI), checked against what the car showed. Not confirmed on any other car. E5CE (not the state of charge the car shows) and E561 (scale unclear) are left out | Value pack bmw-gen5-i4 |
+| [obfcm](https://github.com/Anush-aj/obfcm) (3f1ab87), [telemetry-obd](https://github.com/thatlarrypearson/telemetry-obd) (450671b) and [Subaru bulletin 09-79-21](https://static.nhtsa.gov/odi/tsbs/2021/MC-10201791-0001.pdf) | MIT, MIT, facts only | Service 09 InfoType 17, distance and fuel since the car was new: a recording of a 2020 Ford E-350 with what the scan tool showed, a second decoder with the same order and width, the scaling. The number of items in front was added to the recording by the author of obfcm, so both forms are read. The values obfcm copied from a forum are not used | Lifetime values, shown as unconfirmed: one car, not from the EU |
 
 ## Usable, not used yet
 
@@ -45,6 +46,7 @@ Date of the last look: 2026-12-14. This page lists every source that was looked 
 | Values of the Nissan Ariya in open-ariya | CC BY-SA 4.0 | 88 values that OBDb does not have, with scale and how sure the author is | How many bytes a value has. The source gives that for a handful only, and a formula on a guessed length is worse than none |
 | Values of the Toyota bZ4X in OVMS and etnga-obd | MIT, CC BY 4.0 | 10 values OBDb does not have: 8 states (shift position, drive mode, charging) and 2 temperatures | Packs that can show a state as text |
 | [NHTSA complaints](https://static.nhtsa.gov/odi/ffdd/cmpl/) | US government data, public domain | What owners report: make, model, year, component, free text | Planned as PLAN 24.1. Counting only, no text, place or VIN is taken over |
+| Subaru bulletin 09-79-21, service 09 InfoTypes 16, 18 and 19 | Facts only | What they hold: ignition cycles and run times, energy, driving times | Where each value stands in the answer. A recording next to what a scan tool shows would settle it; `caruspex_cli lifetime` prints the bytes. For the values of plug-in hybrids (electric distance, grid energy) no free source even gives the InfoType |
 
 ## Not usable
 
