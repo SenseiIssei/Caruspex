@@ -221,9 +221,19 @@ pub(crate) fn find(vin: &VinInfo) -> Found {
         return Found::default();
     };
     let years_off = if hit.year > 0 { off(&hit) } else { 0 };
-    // Of several models those built in that year.
-    if hit.models.iter().any(|g| catalog::covers(g, hit.year)) {
-        hit.models.retain(|g| catalog::covers(g, hit.year));
+    // Of several models those built in that year. The time in the catalog may
+    // be a little off, so another model that ended just before stays as well.
+    let built: Vec<_> = hit
+        .models
+        .iter()
+        .filter(|g| catalog::covers(g, hit.year))
+        .map(|g| g.model)
+        .collect();
+    if !built.is_empty() {
+        hit.models.retain(|g| {
+            catalog::covers(g, hit.year)
+                || (years_off(g, hit.year) <= 2 && !built.contains(&g.model))
+        });
     }
     Found {
         models: hit.models,
