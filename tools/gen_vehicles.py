@@ -52,9 +52,11 @@ generations (brand,model,generation,spot,cover) and overrides the location
 column for them; spot is one of the codes in SPOT, cover is yes when a flap
 or cover hides the socket.
 
-The files world_*.csv hold the cars sold outside Europe and North America,
-after Wikipedia and under CC BY-SA 4.0 (ATTRIBUTION.md in that folder). They
-come last, so a car sold here is offered first.
+The files world_*.csv are under CC BY-SA 4.0, mostly after Wikipedia
+(ATTRIBUTION.md in that folder). They come last, and their rows are cars sold
+outside Europe and North America: a car sold here is offered before one of
+the same name sold elsewhere. "#@ sold=here" says that the following rows of
+such a file were sold here, "#@ sold=elsewhere" goes back.
 
 A comment line "#@ market=na" switches the market for the following rows of
 that file, "#@ market=" goes back to the brand default.
@@ -75,7 +77,7 @@ TARGET_RS = os.path.join(HERE, "crates", "caruspex-vehicles", "src", "generated"
 
 COLUMNS = ["brand", "model", "generation", "from", "to", "body", "power", "vin",
            "connector", "location", "aliases", "note_de", "note_en", "bus", "protocols", "source"]
-# Files with cars sold elsewhere, under their own licence.
+# Files under their own licence, by default with cars sold elsewhere.
 WORLD = "world_"
 # A generation that starts in or after this year
 # must name its source.
@@ -254,7 +256,7 @@ def write_rust(brands: dict, rows: list[dict]) -> None:
     for r in rows:
         if r["world"] and not world:
             world = True
-            lines += ["    // From here on after Wikipedia, CC BY-SA 4.0: data/vehicles/world_*.csv,",
+            lines += ["    // From here on under CC BY-SA 4.0, mostly after Wikipedia: data/vehicles/world_*.csv,",
                       "    // see data/vehicles/ATTRIBUTION.md."]
         lines.append(
             f"    VehicleGeneration {{ brand: {rust(r['brand'])}, model: {rust(r['model'])}, "
@@ -266,7 +268,7 @@ def write_rust(brands: dict, rows: list[dict]) -> None:
             f"spot: S::{r['spot']}, spot_cover: {r['cover']}, "
             f"note: Text::new({rust(r['note_de'])}, {rust(r['note_en'])}), "
             f"vin_model_codes: {rust(r['vin'])}, aliases: {rust(r['aliases'])}, us_market: {r['us']}, "
-            f"sold_elsewhere: {'true' if r['world'] else 'false'} }},")
+            f"sold_elsewhere: {'true' if r['elsewhere'] else 'false'} }},")
     lines += ["];", ""]
     os.makedirs(os.path.dirname(TARGET_RS), exist_ok=True)
     io.open(TARGET_RS, "w", encoding="utf-8", newline="\n").write("\n".join(lines))
@@ -301,6 +303,7 @@ def load_rows(brands: dict[str, dict[str, str]]) -> list[dict]:
     for name in files:
         path = os.path.join(DATA, name)
         market_override = ""
+        elsewhere = name.startswith(WORLD)
         header_seen = False
         with io.open(path, encoding="utf-8", newline="") as f:
             for lineno, raw in enumerate(csv.reader(f), start=1):
@@ -309,6 +312,9 @@ def load_rows(brands: dict[str, dict[str, str]]) -> list[dict]:
                 first = raw[0].strip()
                 if first.startswith("#@"):
                     key, _, value = first[2:].strip().partition("=")
+                    if (key.strip(), value.strip()) in (("sold", "here"), ("sold", "elsewhere")) and name.startswith(WORLD):
+                        elsewhere = value.strip() == "elsewhere"
+                        continue
                     if key.strip() != "market" or value.strip() not in ("", "eu", "na"):
                         raise DataError(f"{name}:{lineno}: unknown directive {first}")
                     market_override = value.strip()
@@ -327,6 +333,7 @@ def load_rows(brands: dict[str, dict[str, str]]) -> list[dict]:
                 try:
                     out.append(build_row(r, brands, market_override, where))
                     out[-1]["world"] = name.startswith(WORLD)
+                    out[-1]["elsewhere"] = elsewhere
                 except DataError as e:
                     raise DataError(f"{where}: {e}") from None
                 key = (r["brand"], r["model"], r["generation"], r["from"])

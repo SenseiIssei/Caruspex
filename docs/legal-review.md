@@ -85,6 +85,18 @@ macOS, Android). This is a technical review against the licence texts and source
    `data/wmi/wmi.csv` under CC BY-SA 4.0 with `LICENSE` and `ATTRIBUTION.md` (revision 4682957); `tools/gen_wmi.py`
    writes them into a generated file that `vin.rs` includes. Dropped: TMC (vPIC assigns it to another maker),
    JHG and MRX (in no source). The Wikibooks attribution stays, now pointing at `data/wmi`.
+   **Rest of the world (2026-12-23).** 351 more codes after revisions 4686143 and 4687782 (and 91 that vPIC confirms, in `vin.rs`), for factories in Asia, Eastern Europe,
+   South America and Africa. Which brands a factory builds was checked against the vehicle register of Ukraine
+   (data.gov.ua, Creative Commons Attribution); only counts per code, brand and year were taken, no VIN.
+   **Spanish vehicle register (looked up 2026-12-23): allowed.** Five codes (UA8, ZSN, LX4, VGP, ZD6) and the second brand of VSC come from the
+   MATRABA microdata of the Dirección General de Tráfico (DGT). The entries of both data sets in the national
+   catalogue name CC BY 4.0 as the terms of use: https://datos.gob.es/es/catalogo/e00003801-microdatos-de-matriculaciones-de-vehiculos-mensual
+   and https://datos.gob.es/es/catalogo/e00003801-microdatos-de-transferencias-de-vehiculos-mensual. The law behind it,
+   Ley 37/2007 (https://www.boe.es/buscar/act.php?id=BOE-A-2007-19814), allows commercial reuse; its article 8 lets
+   the authority ask to name the source and the last update, not to distort the meaning and not to undo the
+   anonymisation. Named as "Origen de los datos: Dirección General de Tráfico (DGT)" in `data/wmi/ATTRIBUTION.md` and
+   the notices. The register blacks out the VIN from position 11 on. Only which brand belongs to a code was taken,
+   no row of a single car. Nothing was read from dgt.es for this review.
    **Second round (2026-12-22).** 132 more codes confirmed by vPIC DecodeWMI and 7 only on Wikibooks (revision
    4686143, in `data/wmi/wmi.csv`). New kind of evidence: the consumer complaints of NHTSA
    (https://static.nhtsa.gov/odi/ffdd/cmpl/, US government work, public domain). Only counts were taken from
