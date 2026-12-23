@@ -99,6 +99,13 @@ impl Worker {
         if !self.obd_ready {
             return;
         }
+        self.sink.hold_lines(true);
+        self.read_tick();
+        self.sink.hold_lines(false);
+        self.end_tick();
+    }
+
+    fn read_tick(&mut self) {
         if self.look_for_new_faults() {
             return;
         }

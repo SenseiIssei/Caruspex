@@ -325,6 +325,9 @@ function floorTexture(light: boolean, accent: string): THREE.Texture {
 
 // How long found faults pulse before they glow steadily.
 const PULSE_MS = 14_000;
+// Between two frames when a glow is all that changes: it swells over more than
+// a second, so 25 to 30 frames a second look the same as 170.
+const GLOW_MS = 33;
 
 export class XrayScene {
   private renderer: THREE.WebGLRenderer;
@@ -413,6 +416,7 @@ export class XrayScene {
   /// frames stop, so a car with faults on screen costs nothing at rest.
   private pulseUntil = 0;
   private pulsedLast = false;
+  private glowTimer: ReturnType<typeof setTimeout> | undefined;
   /// The pointer moved since the last frame: the hover is picked again.
   private pointerMoved = false;
   // The section plane: one plane shared by every material of the car (an
@@ -513,6 +517,10 @@ export class XrayScene {
   /// again if they had stopped.
   private invalidate(): void {
     this.dirty = true;
+    this.wake();
+  }
+
+  private wake(): void {
     if (this.active && !this.hidden && !this.raf && !this.disposed) {
       this.last = 0;
       this.raf = requestAnimationFrame(this.loop);
@@ -1879,12 +1887,18 @@ export class XrayScene {
     this.pointerMoved = false;
 
     if (this.statsOn) this.dirty = true;
-    // Nothing moves any more: the frames stop until invalidate() wakes them.
-    const still =
-      !this.tween && !moving && this.explodeT === this.explodeTarget && this.packets.length === 0 && !animating && !this.statsOn;
+    // Nothing moves any more: the frames stop until invalidate() wakes them,
+    // or until the next step of a glow.
+    const still = !this.tween && !moving && this.explodeT === this.explodeTarget && this.packets.length === 0 && !this.statsOn;
     if (still) {
       cancelAnimationFrame(this.raf);
       this.raf = 0;
+      if (animating) {
+        this.glowTimer ??= setTimeout(() => {
+          this.glowTimer = undefined;
+          this.wake();
+        }, GLOW_MS);
+      }
     }
     if (!this.dirty) return;
     this.dirty = false;
@@ -2131,6 +2145,7 @@ export class XrayScene {
 
   dispose(): void {
     this.disposed = true;
+    clearTimeout(this.glowTimer);
     cancelAnimationFrame(this.raf);
     this.resize.disconnect();
     const canvas = this.renderer.domElement;

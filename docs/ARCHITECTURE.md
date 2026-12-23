@@ -63,7 +63,8 @@ Take "read the fault memory" on the faults page:
    an empty list.
 7. **Events back.** The worker emits events through its `Sink` (`TauriSink` in `lib.rs`), for example
    `faults` with the rows; `app.emit` sends them to the window. Pages and the stores in `app/src/state/` subscribe
-   with `on(...)` or `useBackendEvent(...)`. The log lines take the same way (`log_line`).
+   with `on(...)` or `useBackendEvent(...)`. The log lines take the same way
+   (`log_line`, to the window as `log_lines`).
 
 The tests of the worker use a `Sink` that collects events in a list (`app/src-tauri/src/worker/tests.rs`).
 

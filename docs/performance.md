@@ -267,9 +267,9 @@ memory of the whole process:
 
 ### Looked at and left as it is
 
-- **The raw log** (on by default) sends one `log_line` per request, which is about one event per live tick.
-  It is part of what users and test reports rely on, so it is not thinned; with it off the worker sends
-  only the live values.
+- **The raw log** (on by default) writes one line per request, which is about one per live tick. It is part of
+  what users and test reports rely on, so it is not thinned. The log file gets every line at once; the window
+  gets the lines of the live loop together with the values, ten times a second at most (`line_hold.rs`).
 - **The answer count in STN batch lines.** The FRPM does not say how the digit behaves inside a `STBC`
   batch, so batched lines go without it.
 - **Large tables.** Fault codes, the vehicle table, dimensions, control unit addresses and engine codes are
@@ -525,7 +525,8 @@ is work being done.
   frame. Faults now pulse for 14 s after they were found and then glow steadily; the loop stops when nothing
   moves (no camera flight, no damping, no packets, no explode, no pulse) and `invalidate()` wakes it on any
   change, a pointer move included. In the preview: 128, 98, 98, 18, then 0 frames per 4 s; turning the view
-  wakes it, 0 frames again two seconds after letting go.
+  wakes it, 0 frames again two seconds after letting go. While a glow is all that changes (a found fault, a unit being
+  asked) the next frame comes from a timer after 33 ms, not from the screen: 25 to 30 frames a second instead of 170.
 - **Fewer threads.** Tauri starts its tokio runtime with one worker per core (16 here) for a few async
   commands that wait on `spawn_blocking`; the app now hands it a runtime with two (`use_small_runtime` in
   `lib.rs`).

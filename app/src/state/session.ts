@@ -421,6 +421,7 @@ export function startSession(): void {
   started = true;
 
   on("log_line", ({ line }) => showLog(line));
+  on("log_lines", ({ lines }) => lines.forEach(showLog));
   on("busy", ({ active }) => session.set({ busy: active }));
 
   on("connected", ({ adapter, transport, protocol, rawCan, stnBuses, route, j1939, again }) => {

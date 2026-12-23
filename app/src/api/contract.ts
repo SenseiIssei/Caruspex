@@ -338,6 +338,8 @@ export interface Commands {
 
 export interface Events {
   log_line: { line: string };
+  // The lines of the worker; those of the live loop come together.
+  log_lines: { lines: string[] };
   // Download of an update; total is 0 when the size is unknown.
   update_progress: { received: number; total: number };
   // rawCan: the connection runs over a raw CAN interface (J2534, SLCAN,

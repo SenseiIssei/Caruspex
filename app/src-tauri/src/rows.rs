@@ -72,6 +72,12 @@ pub struct LiveEvent<'a> {
     pub rows: &'a [LiveRow],
 }
 
+/// The payload of the `log_lines` event.
+#[derive(Clone, Debug, Serialize)]
+pub struct LogLines {
+    pub lines: Vec<String>,
+}
+
 #[derive(Clone, Debug, Default, Serialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct LiveRow {
