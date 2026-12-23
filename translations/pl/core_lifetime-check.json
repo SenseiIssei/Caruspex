@@ -1,0 +1,11 @@
+{
+ "c-lifetime-check-1": "Licznik od nowości zgadza się z przebiegiem",
+ "c-lifetime-check-2": "Dystans, odkąd samochód był nowy: %1 km",
+ "c-lifetime-check-3": "Sterownik silnika naliczył mniej kilometrów",
+ "c-lifetime-check-4": "Sterownik silnika naliczył więcej kilometrów",
+ "c-lifetime-check-5": "Odkąd samochód był nowy, sterownik silnika naliczył %1 km, a przebieg pokazuje %2 km. To wskazówka, że licznik cofnięto albo sterownik jest używany, ale nie dowód: naliczona wartość jest niepotwierdzona.",
+ "c-lifetime-check-6": "Odkąd samochód był nowy, sterownik silnika naliczył %1 km, a przebieg pokazuje %2 km. Zwykle wymieniono sterownik albo wyzerowano jego licznik przy naprawie. Naliczona wartość jest niepotwierdzona.",
+ "c-lifetime-check-7": "Sterownik silnika naliczył %1 km, a przebieg pokazuje %2 km. Ten licznik działa niezależnie od licznika w zegarach. To przemawia za przebiegiem, ale go nie dowodzi.",
+ "c-lifetime-check-8": "Tyle naliczył sterownik silnika (wartość niepotwierdzona). Porównaj z zegarami: jeśli pokazują wyraźnie mniej, zapytaj dlaczego.",
+ "c-lifetime-check-9": "Dlaczego sterownik silnika naliczył więcej kilometrów niż licznik? Czy któryś z nich wymieniano?"
+}

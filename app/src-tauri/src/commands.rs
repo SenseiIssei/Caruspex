@@ -1147,6 +1147,11 @@ pub fn read_monitors(state: State<'_, AppState>) {
 }
 
 #[tauri::command]
+pub fn read_lifetime(state: State<'_, AppState>) {
+    job(&state, Job::ReadLifetime);
+}
+
+#[tauri::command]
 pub fn run_health_check(state: State<'_, AppState>, seconds: i32) {
     job(&state, Job::HealthCheck(seconds));
 }

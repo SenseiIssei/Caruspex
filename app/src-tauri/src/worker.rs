@@ -134,6 +134,7 @@ pub enum Job {
     StopLive,
     SendRaw(String),
     ReadMonitors,
+    ReadLifetime,
     HealthCheck(i32),
     /// The VIN from the papers, may be empty.
     UsedCarCheck(String),
@@ -818,6 +819,7 @@ impl Worker {
             Job::StopLive => self.stop_live(),
             Job::SendRaw(command) => self.send_raw(&command),
             Job::ReadMonitors => self.read_monitors(),
+            Job::ReadLifetime => self.read_lifetime(),
             Job::HealthCheck(seconds) => self.run_health_check(seconds),
             Job::UsedCarCheck(papers_vin) => self.run_used_car_check(&papers_vin),
             Job::ProbeAdapter => self.probe_adapter(),

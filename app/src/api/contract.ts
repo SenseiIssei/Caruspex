@@ -55,6 +55,7 @@ import type {
   UdsEcuRow,
   UpdateInfo,
   UpdateOutcome,
+  LifetimeRow,
   UsedCarRow,
   VendorCanRow,
   VehicleDiagnosisInfo,
@@ -177,6 +178,8 @@ export interface Commands {
   stop_live: Cmd<None, void>;
   send_raw: Cmd<{ command: string }, void>;
   read_monitors: Cmd<None, void>;
+  // Answers with lifetime.
+  read_lifetime: Cmd<None, void>;
   run_health_check: Cmd<{ seconds: number }, void>;
   // The used car check; papersVin is the VIN from the papers, may be empty.
   // Answers with used_car_progress and used_car_result.
@@ -386,6 +389,8 @@ export interface Events {
   identity: { vin: string; calibration: string; checksum: string; ecuName: string };
   health_progress: { step: string; percent: number };
   health_result: { row: HealthRow };
+  // null: the car gives out none of these values.
+  lifetime: { row: LifetimeRow | null };
   used_car_progress: { step: string; percent: number };
   used_car_result: { row: UsedCarRow };
   adapter_voltage: { volts: number; time: number };
