@@ -199,6 +199,11 @@ impl HealthReport {
     }
 }
 
+/// The least time between two snapshots of the live series. The rules compare
+/// every reading with the others around it, so more of them than this cost a
+/// lot of time and memory and tell nothing new.
+pub const SNAPSHOT_EVERY_MS: u64 = 50;
+
 /// Mode 01 PIDs the rules look at, for collecting the live series. Ask only
 /// those the car supports (`Obd2::supportedPids`).
 pub fn health_live_pids() -> &'static [i32] {

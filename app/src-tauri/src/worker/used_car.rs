@@ -14,7 +14,7 @@ use caruspex_analysis::used_car::{
 use caruspex_data::pids::PidCategory;
 use caruspex_demo::DemoTransport;
 use caruspex_i18n::l;
-use caruspex_link::timing::sleep_ms;
+use caruspex_link::timing::{now_ms, pace, sleep_ms};
 use caruspex_record::{
     CustomPid, CustomPidReader, car_packs_for, odometer_values, pack_category, pack_title,
     pack_values_en, packs_for_model,
@@ -366,6 +366,7 @@ impl Worker {
         let live_seconds = self.used_car_live_seconds.max(1);
         let seconds = f64::from(live_seconds);
         while !pids.is_empty() && app_seconds() - start < seconds && !self.cancelled() {
+            let round = now_ms();
             let values = self.with_obd(|o| o.read_live_batch(&pids, false));
             let t = app_seconds() - start;
             let snapshot: Vec<ai::LiveValue> = values
@@ -394,6 +395,7 @@ impl Worker {
             if values.is_empty() {
                 sleep_ms(100);
             }
+            pace(round, health_check::SNAPSHOT_EVERY_MS);
         }
         if !self.cancelled() {
             let report = health_check::run_health_check(&health);
