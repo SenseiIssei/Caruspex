@@ -934,6 +934,8 @@ fn decode_table_measurement(formula: u8, nwb: u8, mwb: u8, table: &[u8]) -> Meas
 pub fn decode_measurement(formula: u8, a: u8, b: u8) -> MeasuringValue {
     let da = f64::from(a);
     let db = f64::from(b);
+    // Only one free source has the formula, and no car has confirmed it.
+    let unconfirmed = |label: &str| format!("{label} ({})", l("unbestätigt", "unconfirmed"));
     let (value, unit, label): (f64, &str, String) = match formula {
         0x00 => {
             return MeasuringValue {
@@ -950,8 +952,9 @@ pub fn decode_measurement(formula: u8, a: u8, b: u8) -> MeasuringValue {
             l("Grad", "deg"),
             l("Winkel", "Angle").into(),
         ),
+        // Negative: after top dead centre.
         0x04 => (
-            (db - 127.0).abs() * 0.01 * da,
+            (127.0 - db) * 0.01 * da,
             l("Grad v.OT", "deg BTDC"),
             l("Zündwinkel", "Ignition timing").into(),
         ),
@@ -987,6 +990,8 @@ pub fn decode_measurement(formula: u8, a: u8, b: u8) -> MeasuringValue {
         0x0D => ((db - 127.0) * 0.001 * da, "mm", l("Weg", "Travel").into()),
         0x0E => (0.005 * da * db, "bar", l("Druck", "Pressure").into()),
         0x0F => (0.01 * da * db, "ms", l("Zeit", "Time").into()),
+        // Eight states, one per bit of B; A tells which of them count.
+        0x10 => (db, "", format!("{} {b:08b}", l("Bitmuster", "Bit pattern"))),
         0x12 => (0.04 * da * db, "mbar", l("Druck", "Pressure").into()),
         0x13 => (0.01 * da * db, "l", l("Menge", "Quantity").into()),
         0x14 => (
@@ -1011,12 +1016,17 @@ pub fn decode_measurement(formula: u8, a: u8, b: u8) -> MeasuringValue {
             l("Temperaturdifferenz", "Temperature difference").into(),
         ),
         0x1B => (
-            (db - 128.0).abs() * 0.01 * da,
+            (db - 128.0) * 0.01 * da,
             l("Grad v.OT", "deg BTDC"),
-            l("Winkel", "Angle").into(),
+            unconfirmed(l("Winkel", "Angle")),
         ),
         0x1C => (db - da, "", l("Differenz", "Difference").into()),
-        0x1E => (da * db / 12.0, "km/h", l("Geschwindigkeit", "Speed").into()),
+        // Degrees of the crankshaft ("KW", which is not kW), as is 0x22.
+        0x1E => (
+            da * db / 12.0,
+            l("Grad", "deg"),
+            unconfirmed(l("Winkel", "Angle")),
+        ),
         0x1F => (da * db / 2560.0, "", l("Wert", "Value").into()),
         0x21 => (
             if a == 0 {
@@ -1028,9 +1038,9 @@ pub fn decode_measurement(formula: u8, a: u8, b: u8) -> MeasuringValue {
             l("Anteil", "Ratio").into(),
         ),
         0x22 => (
-            (da * db) / 100.0 - 400.0,
-            "kW",
-            l("Leistung", "Power").into(),
+            (db - 128.0) * 0.01 * da,
+            l("Grad", "deg"),
+            l("Winkel", "Angle").into(),
         ),
         0x23 => (da * db / 100.0, "l/h", l("Verbrauch", "Consumption").into()),
         0x24 => (
@@ -1040,7 +1050,7 @@ pub fn decode_measurement(formula: u8, a: u8, b: u8) -> MeasuringValue {
         ),
         0x25 => (db, "", l("Bitmuster", "Bit pattern").into()),
         0x27 => (
-            db / da,
+            db / 256.0 * da,
             "mg/H",
             l("Einspritzmenge", "Injection quantity").into(),
         ),
@@ -1049,6 +1059,11 @@ pub fn decode_measurement(formula: u8, a: u8, b: u8) -> MeasuringValue {
             (db - 128.0) * da / 255.0,
             "mg/H",
             l("Menge", "Quantity").into(),
+        ),
+        0x34 => (
+            0.02 * da * db - da,
+            "Nm",
+            unconfirmed(l("Drehmoment", "Torque")),
         ),
         0x36 => (da * 256.0 + db, "", l("Zähler", "Counter").into()),
         0x37 => (da * db / 200.0, "s", l("Zeit", "Time").into()),
@@ -1062,7 +1077,6 @@ pub fn decode_measurement(formula: u8, a: u8, b: u8) -> MeasuringValue {
         label,
         value,
         unit: unit.to_string(),
-        // A formula that divides by A (0x27) has no value when A is 0.
         valid: value.is_finite(),
     }
 }
