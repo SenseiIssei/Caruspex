@@ -1,0 +1,4 @@
+{
+ "c-custom-values-1": "Není povoleno: služba %1 není na seznamu požadavků, které jen čtou. Hodnota nesmí v autě nic měnit.",
+ "c-custom-values-2": "Neodesláno: ručně zadaný příkaz adaptéru změnil protokol. Už není jisté, že adaptér zůstává na CAN. Připoj se znovu."
+}

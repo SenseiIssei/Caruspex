@@ -1,5 +1,6 @@
 // The optional car of the connection page: the catalog search, the year,
 // the note on how it is diagnosed and the way to the BMW page.
+import { useEffect, useState } from "react";
 import { CanCaution } from "../../components/CanCaution";
 import { Icon } from "../../components/Icon";
 import { Button, cx } from "../../components/ui";
@@ -14,7 +15,17 @@ import type { VehicleChoice } from "./useVehicleChoice";
 const tr = translator("caruspex::ConnectPage");
 const tbmw = translator("caruspex::BmwPage");
 
-export function VehiclePicker({ vehicle, mode, setMode }: { vehicle: VehicleChoice; mode: Mode; setMode: (m: Mode) => void }) {
+export function VehiclePicker({
+  vehicle,
+  mode,
+  setMode,
+  pro,
+}: {
+  vehicle: VehicleChoice;
+  mode: Mode;
+  setMode: (m: Mode) => void;
+  pro: boolean;
+}) {
   const {
     vehicleText,
     suggestions,
@@ -35,18 +46,28 @@ export function VehiclePicker({ vehicle, mode, setMode }: { vehicle: VehicleChoi
   } = vehicle;
   const canFirst = useSettings().protocolOrder === "can";
   const keptOffCan = useGarage((s) => garageWithoutCan(s.cars));
-  return (
+  // Caruspex recognises most cars by itself, so the search waits behind its
+  // heading; a car chosen elsewhere opens it.
+  const inUse = generation !== null;
+  const [open, setOpen] = useState(inUse);
+  useEffect(() => {
+    if (inUse) setOpen(true);
+  }, [inUse]);
+  const title = (
     <>
-      <div className="connect-vehicle-title">
-        <h2 className="section-title">{tr("Fahrzeug")}</h2>
-        <span className="hint">{tr("freiwillig")}</span>
-      </div>
+      <h2 className="section-title">{tr("Fahrzeug")}</h2>
+      <span className="hint">{tr("freiwillig")}</span>
+    </>
+  );
+  const search = (
+    <div className="connect-more-body">
       <div className="connect-line connect-vehicle-row">
         <div className="connect-search grow">
           <input
             className="input connect-field"
             value={vehicleText}
             placeholder={tr("Automatisch erkennen, oder suchen: Golf 4, A2, E46 ...")}
+            aria-label={t("caruspex::Usability", "Auto suchen")}
             onChange={(e) => onVehicleEdited(e.target.value)}
             onKeyDown={onVehicleKey}
             onFocus={() => suggestions.length > 0 && setSuggestOpen(true)}
@@ -98,6 +119,27 @@ export function VehiclePicker({ vehicle, mode, setMode }: { vehicle: VehicleChoi
         </label>
       </div>
       <div className="hint">{profileNote}</div>
+      {bmwKline && mode !== "bmw" && !isMobileApp ? (
+        <Button variant="ghost" icon="car" className="connect-bmw" onClick={() => setMode("bmw")}>
+          {tbmw("Alle Steuergeräte über K+DCAN oder KKL")}
+        </Button>
+      ) : null}
+    </div>
+  );
+  return (
+    <>
+      {pro ? (
+        <>
+          <div className="connect-vehicle-title">{title}</div>
+          {search}
+        </>
+      ) : (
+        <details className="connect-more" open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
+          <summary>{title}</summary>
+          {search}
+        </details>
+      )}
+      {/* Warnings stay in sight, also while the search is folded. */}
       {generation ? null : keptOffCan ? (
         <div className="hint">
           {tr(
@@ -106,11 +148,6 @@ export function VehiclePicker({ vehicle, mode, setMode }: { vehicle: VehicleChoi
         </div>
       ) : canFirst || mode === "can" ? (
         <CanCaution />
-      ) : null}
-      {bmwKline && mode !== "bmw" && !isMobileApp ? (
-        <Button variant="ghost" icon="car" className="connect-bmw" onClick={() => setMode("bmw")}>
-          {tbmw("Alle Steuergeräte über K+DCAN oder KKL")}
-        </Button>
       ) : null}
     </>
   );

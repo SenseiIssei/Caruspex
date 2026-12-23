@@ -131,6 +131,7 @@ impl Worker {
         self.car_vin.clear();
         self.vin_asked = false;
         self.left_out.clear();
+        self.found_units.clear();
         // The extra CAN buses an OBDLink can switch to ("ms", "sw"), for the
         // control unit page.
         let stn_buses: Vec<&str> = self.elm.stn_extra_buses().iter().map(|b| b.key()).collect();

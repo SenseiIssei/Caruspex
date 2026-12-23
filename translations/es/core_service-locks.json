@@ -1,0 +1,7 @@
+{
+ "c-service-locks-1": "Caruspex todavía no puede adaptar la mariposa de este coche. La unidad de control habla KWP2000 y para eso no hay un método seguro documentado.",
+ "c-service-locks-2": "El encabezado no es una dirección de diagnóstico habitual: ",
+ "c-service-locks-3": "No enviado: Caruspex no abre esta sesión de diagnóstico.",
+ "c-service-locks-4": "No enviado: los ajustes básicos solo están disponibles para la unidad de control del motor y solo con los bloques de medición 060 y 098.",
+ "c-service-locks-5": "La prueba de salidas solo está disponible para el motor (01), el aire acondicionado (08) y la electricidad central (09). Activa piezas reales y por eso está bloqueada en todas las demás unidades de control."
+}

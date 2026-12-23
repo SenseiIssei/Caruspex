@@ -113,7 +113,7 @@ export interface Commands {
 
   // --- Settings (Settings.h) -------------------------------------------------
   load_settings: Cmd<None, AppSettings>;
-  // Saves and applies: poll interval, timeouts, raw log, log file, session type.
+  // Saves and applies: poll interval, timeouts, raw log, log file.
   save_settings: Cmd<{ values: AppSettings }, void>;
   // Opens the folder that holds the settings file (SettingsPage "Ablageort öffnen").
   open_config_location: Cmd<None, void>;
@@ -261,7 +261,6 @@ export interface Commands {
   // Only reads the measuring block, over and over, until stop_basic_setting.
   watch_measuring_group: Cmd<{ group: number }, void>;
   stop_basic_setting: Cmd<None, void>;
-  set_basic_setting_session: Cmd<{ mode: number }, void>;
   // clearAttempts > 0: clear everywhere and verify.
   scan_all_ecus: Cmd<{ device: string; clearAttempts: number }, void>;
   read_adaptation_channel: Cmd<{ channel: number }, void>;

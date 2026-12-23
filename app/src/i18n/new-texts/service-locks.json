@@ -1,0 +1,117 @@
+[
+ {
+  "context": "caruspex::ThrottlePage",
+  "de": "Die Grundeinstellung ist keine EOBD-Funktion. Über einen ELM327-Adapter kommt man nicht daran. Mit einem KKL-Kabel (VAG 409.1) geht es, Caruspex spricht die VAG-Protokolle selbst.\n\nWelches Protokoll das Steuergerät spricht, verrät es nach der Weckadresse selbst, und Caruspex richtet sich danach:\n  - KWP1281, das alte Blockprotokoll. Üblich beim 1.4 mit Saugrohreinspritzung. Dort gibt es einen eigenen Befehl für die Grundeinstellung.\n  - KWP2000, der Nachfolger. Üblich beim 1.6 FSI mit Bosch MED. Dort kann Caruspex die Drosselklappe noch nicht anlernen, weil kein sicherer Weg belegt ist.\n\nDer Messwertblock hängt am Motor: 060 bei Saugrohreinspritzung, 098 bei Direkteinspritzung. Meldet das Steuergerät, dass es den Block nicht kennt, nimm den anderen.",
+  "en": "Basic settings are not an EOBD function. An ELM327 adapter cannot reach them. A KKL cable (VAG 409.1) can, since Caruspex speaks the VAG protocols itself.\n\nThe control unit reveals which protocol it speaks after the wake-up address, and Caruspex adapts accordingly:\n  - KWP1281, the old block protocol. Common on the 1.4 with port fuel injection. It has a dedicated command for basic settings.\n  - KWP2000, its successor. Common on the 1.6 FSI with Bosch MED. Here Caruspex cannot adapt the throttle body yet, because no safe way is documented.\n\nThe measuring block depends on the engine: 060 for port fuel injection, 098 for direct injection. If the control unit reports that it does not know the block, use the other one.",
+  "tr": {
+   "es": "Los ajustes básicos no son una función EOBD. Un adaptador ELM327 no puede llegar a ellos. Un cable KKL (VAG 409.1) sí, ya que Caruspex habla por sí mismo los protocolos VAG.\n\nLa unidad de control revela qué protocolo habla tras la dirección de activación, y Caruspex se adapta en consecuencia:\n  - KWP1281, el antiguo protocolo por bloques. Frecuente en el 1.4 con inyección en el colector. Tiene un comando propio para los ajustes básicos.\n  - KWP2000, su sucesor. Frecuente en el 1.6 FSI con Bosch MED. Aquí Caruspex todavía no puede adaptar la mariposa, porque no hay un método seguro documentado.\n\nEl bloque de valores medidos depende del motor: 060 para inyección en el colector, 098 para inyección directa. Si la unidad de control indica que no conoce el bloque, usa el otro.",
+   "fr": "Les réglages de base ne sont pas une fonction EOBD. Un adaptateur ELM327 ne peut pas les atteindre. Un câble KKL (VAG 409.1) le peut, puisque Caruspex parle lui-même les protocoles VAG.\n\nLe calculateur révèle quel protocole il utilise après l'adresse de réveil, et Caruspex s'adapte en conséquence :\n  - KWP1281, l'ancien protocole par blocs. Courant sur le 1.4 à injection indirecte. Il a une commande dédiée pour les réglages de base.\n  - KWP2000, son successeur. Courant sur le 1.6 FSI avec Bosch MED. Ici, Caruspex ne peut pas encore adapter le boîtier papillon, car aucune méthode sûre n'est documentée.\n\nLe bloc de mesure dépend du moteur : 060 pour l'injection indirecte, 098 pour l'injection directe. Si le calculateur indique qu'il ne connaît pas le bloc, utilisez l'autre.",
+   "pt": "Os ajustes básicos não são uma função do EOBD. Um adaptador ELM327 não consegue acessá-los. Um cabo KKL (VAG 409.1) consegue, já que o Caruspex fala os protocolos da VAG por conta própria.\n\nA central revela qual protocolo fala depois do endereço de despertar, e o Caruspex se adapta:\n  - KWP1281, o antigo protocolo em blocos. Comum no 1.4 com injeção multiponto. Tem um comando próprio para os ajustes básicos.\n  - KWP2000, seu sucessor. Comum no 1.6 FSI com Bosch MED. Aqui o Caruspex ainda não pode adaptar o corpo de borboleta, porque não há um método seguro documentado.\n\nO bloco de medição depende do motor: 060 para injeção multiponto, 098 para injeção direta. Se a central informar que não conhece o bloco, use o outro.",
+   "it": "Le impostazioni di base non sono una funzione EOBD. Un adattatore ELM327 non può raggiungerle. Un cavo KKL (VAG 409.1) sì, perché Caruspex parla da solo i protocolli VAG.\n\nLa centralina rivela quale protocollo parla dopo l'indirizzo di risveglio, e Caruspex si adatta di conseguenza:\n  - KWP1281, il vecchio protocollo a blocchi. Frequente sull'1.4 con iniezione nel collettore. Ha un comando apposito per le impostazioni di base.\n  - KWP2000, il suo successore. Frequente sull'1.6 FSI con Bosch MED. Qui Caruspex non può ancora adattare il corpo farfallato, perché non è documentato un metodo sicuro.\n\nIl blocco di misura dipende dal motore: 060 per l'iniezione nel collettore, 098 per l'iniezione diretta. Se la centralina segnala di non conoscere il blocco, usa l'altro.",
+   "nl": "Basisinstellingen zijn geen EOBD-functie. Een ELM327-adapter kan ze niet bereiken. Een KKL-kabel (VAG 409.1) wel, omdat Caruspex de VAG-protocollen zelf spreekt.\n\nDe regeleenheid verraadt na het wekadres welk protocol hij spreekt en Caruspex past zich daarop aan:\n  - KWP1281, het oude blokprotocol. Gebruikelijk bij de 1.4 met meerpuntsinspuiting. Het heeft een eigen commando voor basisinstellingen.\n  - KWP2000, de opvolger. Gebruikelijk bij de 1.6 FSI met Bosch MED. Hier kan Caruspex het gasklephuis nog niet aanleren, omdat er geen veilige manier gedocumenteerd is.\n\nHet meetblok hangt af van de motor: 060 voor meerpuntsinspuiting, 098 voor directe inspuiting. Meldt de regeleenheid dat hij het blok niet kent, gebruik dan het andere.",
+   "pl": "Ustawienia podstawowe nie są funkcją EOBD. Adapter ELM327 nie może do nich sięgnąć. Kabel KKL (VAG 409.1) może, bo Caruspex sam mówi protokołami VAG.\n\nSterownik po adresie wybudzenia zdradza, jakiego protokołu używa, a Caruspex dostosowuje się do tego:\n  - KWP1281, stary protokół blokowy. Częsty w 1.4 z wtryskiem wielopunktowym. Ma osobne polecenie do ustawień podstawowych.\n  - KWP2000, jego następca. Częsty w 1.6 FSI z Boschem MED. Tutaj Caruspex nie może jeszcze zaadaptować przepustnicy, bo nie ma udokumentowanego bezpiecznego sposobu.\n\nBlok pomiarowy zależy od silnika: 060 dla wtrysku wielopunktowego, 098 dla wtrysku bezpośredniego. Jeśli sterownik zgłasza, że nie zna bloku, użyj drugiego.",
+   "cs": "Základní nastavení není funkce EOBD. Přes adaptér ELM327 se k němu nedostanete. S kabelem KKL (VAG 409.1) to jde, protože Caruspex mluví protokoly VAG sám.\n\nJaký protokol řídicí jednotka používá, prozradí po budicí adrese sama a Caruspex se tomu přizpůsobí:\n  - KWP1281, starý blokový protokol. Běžný u motoru 1.4 s vícebodovým vstřikováním. Má vlastní příkaz pro základní nastavení.\n  - KWP2000, jeho nástupce. Běžný u motoru 1.6 FSI s Bosch MED. Tady Caruspex zatím nemůže škrticí klapku adaptovat, protože žádný bezpečný postup není doložen.\n\nMěřicí blok závisí na motoru: 060 u vícebodového vstřikování, 098 u přímého vstřikování. Pokud řídicí jednotka hlásí, že blok nezná, použijte druhý.",
+   "ru": "Базовые настройки не являются функцией EOBD. Адаптер ELM327 до них не добирается. Кабель KKL (VAG 409.1) добирается, потому что Caruspex сам говорит на протоколах VAG.\n\nБлок управления после адреса пробуждения сообщает, на каком протоколе он работает, и Caruspex подстраивается:\n  - KWP1281, старый блочный протокол. Часто на 1.4 с распределённым впрыском. У него есть отдельная команда для базовых настроек.\n  - KWP2000, его преемник. Часто на 1.6 FSI с Bosch MED. Здесь Caruspex пока не может адаптировать дроссельный узел, потому что безопасный способ не задокументирован.\n\nИзмерительный блок зависит от двигателя: 060 для распределённого впрыска, 098 для непосредственного. Если блок управления сообщает, что не знает блок, используйте другой.",
+   "uk": "Базові налаштування не є функцією EOBD. Адаптер ELM327 не може до них дістатися. Кабель KKL (VAG 409.1) може, оскільки Caruspex сам розмовляє протоколами VAG.\n\nБлок керування після адреси пробудження повідомляє, яким протоколом користується, і Caruspex підлаштовується:\n  - KWP1281, старий блоковий протокол. Поширений на 1.4 з розподіленим уприскуванням. Має окрему команду для базових налаштувань.\n  - KWP2000, його наступник. Поширений на 1.6 FSI з Bosch MED. Тут Caruspex поки не може адаптувати дросельну заслінку, бо безпечний спосіб не задокументовано.\n\nВимірювальний блок залежить від двигуна: 060 для розподіленого уприскування, 098 для безпосереднього. Якщо блок керування повідомляє, що не знає блока, використайте інший.",
+   "tr": "Temel ayarlar bir EOBD işlevi değildir. Bir ELM327 adaptörü onlara ulaşamaz. Bir KKL kablosu (VAG 409.1) ulaşabilir, çünkü Caruspex VAG protokollerini kendisi konuşur.\n\nKontrol ünitesi hangi protokolü konuştuğunu uyandırma adresinden sonra belli eder ve Caruspex buna göre uyum sağlar:\n  - KWP1281, eski blok protokolü. Çok noktalı yakıt enjeksiyonlu 1.4'te yaygındır. Temel ayarlar için özel bir komutu vardır.\n  - KWP2000, onun halefi. Bosch MED'li 1.6 FSI'da yaygındır. Burada Caruspex gaz kelebeği gövdesini henüz adapte edemez, çünkü belgelenmiş güvenli bir yol yok.\n\nÖlçüm bloğu motora bağlıdır: çok noktalı enjeksiyon için 060, doğrudan enjeksiyon için 098. Kontrol ünitesi bloğu tanımadığını bildirirse diğerini kullanın.",
+   "ar": "الإعدادات الأساسية ليست وظيفة EOBD. ولا يستطيع محوّل ELM327 الوصول إليها. أما كابل KKL (VAG 409.1) فيستطيع، لأن Caruspex يتحدث بروتوكولات VAG بنفسه.\n\nتكشف وحدة التحكم أي بروتوكول تتحدثه بعد عنوان التنبيه، ويتكيف Caruspex وفقاً لذلك:\n  - KWP1281، بروتوكول الكتل القديم. شائع في 1.4 بالحقن في منفذ السحب. وله أمر مخصص للإعدادات الأساسية.\n  - KWP2000، خليفته. شائع في 1.6 FSI مع Bosch MED. هنا لا يستطيع Caruspex بعدُ تكييف جسم الخانق، لأنه لا توجد طريقة آمنة موثّقة.\n\nتعتمد كتلة القياس على المحرك: 060 للحقن في منفذ السحب، و098 للحقن المباشر. وإذا أبلغت وحدة التحكم بأنها لا تعرف الكتلة فاستخدم الأخرى.",
+   "zh": "基本设定不是 EOBD 功能。ELM327 适配器无法访问它。KKL 线 (VAG 409.1) 可以，因为 Caruspex 自己就会使用 VAG 协议。\n\n控制单元会在唤醒地址之后透露它使用哪种协议，Caruspex 会据此调整：\n  - KWP1281，旧的数据块协议。常见于进气道喷射的 1.4。它有专门的基本设定命令。\n  - KWP2000，它的后继者。常见于博世 MED 的 1.6 FSI。在这种情况下，Caruspex 暂时还不能做节气门体适配，因为没有记载可靠的安全方法。\n\n测量数据块取决于发动机：进气道喷射用 060，缸内直喷用 098。如果控制单元报告不认识该数据块，请换用另一个。",
+   "ja": "基本設定は EOBD の機能ではなく、ELM327 アダプターでは使えません。KKL ケーブル (VAG 409.1) なら使えます。Caruspex が VAG のプロトコルを自分で話せるためです。\n\nコントロールユニットは、ウェイクアップアドレスのあとに自分が話すプロトコルを明かし、Caruspex はそれに合わせます。\n  - KWP1281、古いブロックプロトコルです。ポート噴射の 1.4 で一般的です。基本設定専用のコマンドがあります。\n  - KWP2000、その後継です。Bosch MED の 1.6 FSI で一般的です。こちらでは、安全な方法が文書で確認できないため、Caruspex はまだスロットルボディの適応を行えません。\n\n測定ブロックはエンジンによって違い、ポート噴射は 060、直噴は 098 です。コントロールユニットがそのブロックを知らないと報告したら、もう一方を使ってください。",
+   "ko": "기본 설정은 EOBD 기능이 아니어서 ELM327 어댑터로는 접근할 수 없습니다. KKL 케이블(VAG 409.1)이 있으면 됩니다. Caruspex가 VAG 프로토콜을 직접 구사하기 때문입니다.\n\n제어 장치는 깨우기 주소 뒤에 어떤 프로토콜을 쓰는지 알려 주며, Caruspex가 그에 맞춥니다.\n  - KWP1281, 오래된 블록 프로토콜. 포트 분사 1.4에서 흔합니다. 기본 설정 전용 명령이 있습니다.\n  - KWP2000, 그 후속. Bosch MED를 쓰는 1.6 FSI에서 흔합니다. 여기서는 문서로 확인된 안전한 방법이 없어서 Caruspex가 아직 스로틀 바디 적응을 할 수 없습니다.\n\n측정 블록은 엔진에 따라 다릅니다. 포트 분사는 060, 직분사는 098입니다. 제어 장치가 그 블록을 모른다고 보고하면 다른 쪽을 사용하세요.",
+   "hi": "बेसिक सेटिंग्स EOBD का फ़ंक्शन नहीं है। ELM327 एडैप्टर इन तक नहीं पहुँच सकता। KKL केबल (VAG 409.1) पहुँच सकती है, क्योंकि Caruspex VAG प्रोटोकॉल खुद बोलता है।\n\nकंट्रोल यूनिट वेक-अप एड्रेस के बाद बताती है कि वह कौन सा प्रोटोकॉल बोलती है, और Caruspex उसी के अनुसार ढल जाता है:\n  - KWP1281, पुराना ब्लॉक प्रोटोकॉल। पोर्ट फ्यूल इंजेक्शन वाले 1.4 में आम। बेसिक सेटिंग्स के लिए इसका अपना कमांड है।\n  - KWP2000, इसका उत्तराधिकारी। Bosch MED वाले 1.6 FSI में आम। यहाँ Caruspex अभी थ्रॉटल बॉडी का अडैप्टेशन नहीं कर सकता, क्योंकि कोई सुरक्षित तरीका दस्तावेज़ों में नहीं मिलता।\n\nमेज़रिंग ब्लॉक इंजन पर निर्भर करता है: पोर्ट फ्यूल इंजेक्शन के लिए 060, डायरेक्ट इंजेक्शन के लिए 098। अगर कंट्रोल यूनिट बताए कि वह ब्लॉक नहीं जानती, तो दूसरा इस्तेमाल करें।",
+   "id": "Pengaturan dasar bukan fungsi EOBD. Adaptor ELM327 tidak bisa menjangkaunya. Kabel KKL (VAG 409.1) bisa, karena Caruspex berbicara protokol VAG sendiri.\n\nUnit kontrol mengungkapkan protokol yang dipakainya setelah alamat wake-up, dan Caruspex menyesuaikan diri:\n  - KWP1281, protokol blok lama. Umum pada 1.4 dengan injeksi di port. Punya perintah khusus untuk pengaturan dasar.\n  - KWP2000, penerusnya. Umum pada 1.6 FSI dengan Bosch MED. Di sini Caruspex belum bisa mengadaptasi throttle body, karena tidak ada cara aman yang terdokumentasi.\n\nBlok pengukuran tergantung mesin: 060 untuk injeksi di port, 098 untuk injeksi langsung. Kalau unit kontrol melaporkan tidak mengenal bloknya, pakai yang satunya."
+  }
+ },
+ {
+  "context": "caruspex::ThrottlePage",
+  "de": "Bei diesem Auto kann Caruspex die Drosselklappe noch nicht anlernen. Das Steuergerät spricht KWP2000, und dafür ist kein sicherer Weg belegt.",
+  "en": "Caruspex cannot adapt the throttle body of this car yet. The control unit speaks KWP2000, and no safe way is documented for that.",
+  "tr": {
+   "es": "Caruspex todavía no puede adaptar la mariposa de este coche. La unidad de control habla KWP2000 y para eso no hay un método seguro documentado.",
+   "fr": "Caruspex ne peut pas encore adapter le boîtier papillon de cette voiture. Le calculateur parle KWP2000, et aucune méthode sûre n'est documentée pour cela.",
+   "pt": "O Caruspex ainda não pode adaptar o corpo de borboleta deste carro. A central fala KWP2000, e para isso não há um método seguro documentado.",
+   "it": "Caruspex non può ancora adattare il corpo farfallato di quest'auto. La centralina parla KWP2000 e per questo non è documentato un metodo sicuro.",
+   "nl": "Caruspex kan het gasklephuis van deze auto nog niet aanleren. De regeleenheid spreekt KWP2000 en daarvoor is geen veilige manier gedocumenteerd.",
+   "pl": "Caruspex nie może jeszcze zaadaptować przepustnicy w tym aucie. Sterownik używa KWP2000, a dla niego nie ma udokumentowanego bezpiecznego sposobu.",
+   "cs": "Caruspex zatím nemůže adaptovat škrticí klapku tohoto auta. Řídicí jednotka používá KWP2000 a pro něj není doložen žádný bezpečný postup.",
+   "ru": "Caruspex пока не может адаптировать дроссельный узел этого автомобиля. Блок управления работает по KWP2000, а для него безопасный способ не задокументирован.",
+   "uk": "Caruspex поки не може адаптувати дросельну заслінку цього автомобіля. Блок керування працює за KWP2000, а для нього безпечний спосіб не задокументовано.",
+   "tr": "Caruspex bu aracın gaz kelebeği gövdesini henüz adapte edemez. Kontrol ünitesi KWP2000 konuşuyor ve bunun için belgelenmiş güvenli bir yol yok.",
+   "ar": "لا يستطيع Caruspex بعدُ تكييف جسم الخانق في هذه السيارة. تستخدم وحدة التحكم KWP2000، ولا توجد لذلك طريقة آمنة موثّقة.",
+   "zh": "Caruspex 暂时还不能对这辆车做节气门体适配。控制单元使用 KWP2000，而对此没有记载可靠的安全方法。",
+   "ja": "Caruspex はまだこの車のスロットルボディの適応を行えません。コントロールユニットは KWP2000 で通信しており、そのための安全な方法が文書で確認できていません。",
+   "ko": "Caruspex는 아직 이 차의 스로틀 바디 적응을 할 수 없습니다. 제어 장치가 KWP2000을 쓰는데, 이에 대해 문서로 확인된 안전한 방법이 없습니다.",
+   "hi": "Caruspex अभी इस गाड़ी की थ्रॉटल बॉडी का अडैप्टेशन नहीं कर सकता। कंट्रोल यूनिट KWP2000 बोलती है, और उसके लिए कोई सुरक्षित तरीका दस्तावेज़ों में नहीं मिलता।",
+   "id": "Caruspex belum bisa mengadaptasi throttle body mobil ini. Unit kontrolnya memakai KWP2000, dan untuk itu tidak ada cara aman yang terdokumentasi."
+  }
+ },
+ {
+  "context": "caruspex::Worker",
+  "de": "Nicht gesendet: Die letzte Suche hat dieses Steuergerät nicht gefunden. Bitte erst neu suchen.",
+  "en": "Not sent: the last scan did not find this control unit. Please scan again first.",
+  "tr": {
+   "es": "No enviado: la última búsqueda no encontró esta unidad de control. Vuelve a buscar primero.",
+   "fr": "Non envoyé : la dernière recherche n'a pas trouvé ce calculateur. Relancez d'abord la recherche.",
+   "pt": "Não enviado: a última busca não encontrou esta central. Faça primeiro uma nova busca.",
+   "it": "Non inviato: l'ultima ricerca non ha trovato questa centralina. Ripeti prima la ricerca.",
+   "nl": "Niet verzonden: de laatste zoekactie heeft deze regeleenheid niet gevonden. Zoek eerst opnieuw.",
+   "pl": "Nie wysłano: ostatnie wyszukiwanie nie znalazło tego sterownika. Najpierw wyszukaj ponownie.",
+   "cs": "Neodesláno: poslední hledání tuto řídicí jednotku nenašlo. Nejdřív prosím hledejte znovu.",
+   "ru": "Не отправлено: последний поиск не нашёл этот блок управления. Сначала выполните поиск заново.",
+   "uk": "Не надіслано: останній пошук не знайшов цей блок керування. Спочатку виконайте пошук ще раз.",
+   "tr": "Gönderilmedi: Son arama bu kontrol ünitesini bulmadı. Lütfen önce yeniden arayın.",
+   "ar": "لم يُرسل: لم يعثر البحث الأخير على وحدة التحكم هذه. يرجى البحث من جديد أولًا.",
+   "zh": "未发送：上一次搜索没有找到这个控制单元。请先重新搜索。",
+   "ja": "送信していません：前回の検索でこのコントロールユニットは見つかりませんでした。先にもう一度検索してください。",
+   "ko": "보내지 않음: 마지막 검색에서 이 제어 장치를 찾지 못했습니다. 먼저 다시 검색해 주세요.",
+   "hi": "नहीं भेजा गया: पिछली खोज में यह कंट्रोल यूनिट नहीं मिली। कृपया पहले फिर से खोजें।",
+   "id": "Tidak dikirim: pencarian terakhir tidak menemukan unit kontrol ini. Silakan cari ulang dulu."
+  }
+ },
+ {
+  "context": "caruspex::Worker",
+  "de": "Verbunden mit %1 über %2.",
+  "en": "Connected to %1 via %2.",
+  "tr": {
+   "es": "Conectado a %1 mediante %2.",
+   "fr": "Connecté à %1 via %2.",
+   "pt": "Conectado a %1 por %2.",
+   "it": "Collegato a %1 tramite %2.",
+   "nl": "Verbonden met %1 via %2.",
+   "pl": "Połączono z %1 przez %2.",
+   "cs": "Připojeno k %1 přes %2.",
+   "ru": "Подключено к %1 через %2.",
+   "uk": "Підключено до %1 через %2.",
+   "tr": "%2 üzerinden %1 adresine bağlandı.",
+   "ar": "تم الاتصال بـ %1 عبر %2.",
+   "zh": "已通过 %2 连接到 %1。",
+   "ja": "%2 経由で %1 に接続しました。",
+   "ko": "%2 경유로 %1에 연결했습니다.",
+   "hi": "%2 के ज़रिए %1 से जुड़ गए।",
+   "id": "Tersambung ke %1 lewat %2."
+  }
+ },
+ {
+  "context": "caruspex::KklToolsPage",
+  "de": "Den Stellgliedtest gibt es nur beim Motor (01), bei der Klimaanlage (08) und bei der Zentralelektrik (09). Er schaltet echte Bauteile und ist darum bei allen anderen Steuergeräten gesperrt.",
+  "en": "The output test is only available for the engine (01), the air conditioning (08) and the central electrics (09). It switches real parts, so it is closed for all other control units.",
+  "tr": {
+   "es": "La prueba de salidas solo está disponible para el motor (01), el aire acondicionado (08) y la electricidad central (09). Activa piezas reales y por eso está bloqueada en todas las demás unidades de control.",
+   "fr": "Le test des sorties n'est disponible que pour le moteur (01), la climatisation (08) et l'électricité centrale (09). Il actionne de vraies pièces et reste donc bloqué pour tous les autres calculateurs.",
+   "pt": "O teste de saídas só está disponível para o motor (01), o ar-condicionado (08) e a elétrica central (09). Ele aciona peças reais e por isso está bloqueado em todas as outras centrais.",
+   "it": "Il test delle uscite è disponibile solo per il motore (01), il climatizzatore (08) e l'impianto elettrico centrale (09). Aziona componenti reali e per questo è bloccato per tutte le altre centraline.",
+   "nl": "De uitgangstest is er alleen voor de motor (01), de airconditioning (08) en de centrale elektronica (09). Hij schakelt echte onderdelen en is daarom voor alle andere regeleenheden geblokkeerd.",
+   "pl": "Test wyjść jest dostępny tylko dla silnika (01), klimatyzacji (08) i centralnej elektryki (09). Uruchamia prawdziwe części, dlatego jest zablokowany dla wszystkich innych sterowników.",
+   "cs": "Test akčních členů je dostupný jen pro motor (01), klimatizaci (08) a centrální elektriku (09). Spíná skutečné díly, proto je u všech ostatních řídicích jednotek zablokovaný.",
+   "ru": "Проверка выходов доступна только для двигателя (01), кондиционера (08) и центральной электрики (09). Она включает настоящие узлы и поэтому заблокирована для всех остальных блоков управления.",
+   "uk": "Тест виконавчих механізмів доступний лише для двигуна (01), кондиціонера (08) та центральної електрики (09). Він вмикає справжні вузли, тому для всіх інших блоків керування його заблоковано.",
+   "tr": "Çıkış testi yalnızca motor (01), klima (08) ve merkezi elektrik (09) için kullanılabilir. Gerçek parçaları çalıştırır, bu yüzden diğer tüm kontrol ünitelerinde kapalıdır.",
+   "ar": "اختبار المخارج متاح فقط للمحرك (01) وتكييف الهواء (08) والكهرباء المركزية (09). وهو يشغّل أجزاءً حقيقية، لذلك هو مقفل في جميع وحدات التحكم الأخرى.",
+   "zh": "输出测试仅适用于发动机（01）、空调（08）和中央电气（09）。它会真的驱动部件，因此对所有其他控制单元都已关闭。",
+   "ja": "出力テストを使えるのは、エンジン（01）、エアコン（08）、セントラル電装（09）だけです。実際の部品を動かすため、ほかのコントロールユニットではすべて使えません。",
+   "ko": "출력 시험은 엔진(01), 에어컨(08), 중앙 전장(09)에서만 쓸 수 있습니다. 실제 부품을 작동시키므로 다른 모든 제어 장치에서는 막아 두었습니다.",
+   "hi": "आउटपुट टेस्ट सिर्फ़ इंजन (01), एयर कंडीशनिंग (08) और सेंट्रल इलेक्ट्रिक्स (09) के लिए उपलब्ध है। यह असली पुर्ज़े चलाता है, इसलिए बाकी सभी कंट्रोल यूनिट के लिए बंद है।",
+   "id": "Tes output hanya tersedia untuk mesin (01), AC (08), dan kelistrikan pusat (09). Tes ini menggerakkan komponen sungguhan, karena itu ditutup untuk semua unit kontrol lainnya."
+  }
+ }
+]

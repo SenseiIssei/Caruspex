@@ -65,8 +65,8 @@ export function Step({ n, icon, title, text }: { n: number; icon: IconName; titl
   );
 }
 
-// The connection assistant: what the attempt found out, then the points to
-// check, the likely reason first.
+// The connection assistant: the points to check, the likely reason first, then
+// what the attempt found out.
 const CHECK_LOOK: Record<string, { icon: IconName; tone: string }> = {
   problem: { icon: "x-circle", tone: "var(--bad)" },
   check: { icon: "info", tone: "var(--warn)" },
@@ -81,18 +81,6 @@ export function adapterAnswered(help: ConnectHelp | null): boolean {
 export function ConnectChecklist({ help }: { help: ConnectHelp }) {
   return (
     <div className="connect-help fade-in">
-      {help.found.length > 0 ? (
-        <div className="connect-help-found">
-          <div className="connect-help-head">{tc("Was Caruspex herausgefunden hat")}</div>
-          <ul>
-            {help.found.map((line) => (
-              <li key={line} className="selectable">
-                {line}
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
       <div className="connect-help-head">{tc("Das kannst du prüfen")}</div>
       <div className="connect-help-list">
         {help.items.map((item) => {
@@ -108,6 +96,18 @@ export function ConnectChecklist({ help }: { help: ConnectHelp }) {
           );
         })}
       </div>
+      {help.found.length > 0 ? (
+        <div className="connect-help-found">
+          <div className="connect-help-head">{tc("Was Caruspex herausgefunden hat")}</div>
+          <ul>
+            {help.found.map((line) => (
+              <li key={line} className="selectable">
+                {line}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
     </div>
   );
 }

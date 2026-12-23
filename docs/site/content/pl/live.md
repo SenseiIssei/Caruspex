@@ -13,6 +13,8 @@ Strona **Wartości na żywo** (tryb profesjonalny) pokazuje, co czujniki mierzą
 - Lista wartości, które oferuje to auto, jako CSV przez **Zapisz listę wartości** albo `caruspex_cli pids`.
 - Najmniejsza, średnia i największa wartość każdego odczytu oraz **własne progi ostrzeżeń**: gdy wartość przekroczy twoją granicę w górę lub w dół, na każdej stronie pojawia się komunikat, na życzenie z dźwiękiem.
 - **Nowe kody usterek od razu**: dopóki odczytywane są wartości, Caruspex co 30 sekund pyta o usterki oczekujące. Gdy pojawi się nowy kod, na każdej stronie widać komunikat z dźwiękiem, często zanim zapali się kontrolka silnika. Domyślnie jest to wyłączone; można to włączyć w **Tryb jazdy** lub w ustawieniach w sekcji **Wartości na żywo**.
+- **Tablice**: własne tablice z wartościami, które Cię interesują, każda jako liczba, zegar, pasek lub wykres z ostatniej minuty. Są zapisywane dla każdego auta. Odczytywane jest tylko to, co widać na ekranie.
+- **Widok na szybę** w trybie jazdy: odbity obraz na czarnym tle, który na szybie widać prawidłowo, gdy urządzenie leży płasko na desce rozdzielczej.
 
 ## Wartości producenta i własne
 

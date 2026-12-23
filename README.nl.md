@@ -169,7 +169,7 @@ adressering, luisteren naar broadcastwaarden (Tesla), opnemen en afspelen.
 ![Alle regeleenheden](docs/screenshot-ecus.png)
 
 ### VW en Audi via een KKL-kabel (KWP1281 en KWP2000)
-- Gasklephuis aanleren: de echte basisinstelling in meetblok 060 of 098.
+- Gasklephuis aanleren: de echte basisinstelling in meetblok 060 of 098 (alleen via KWP1281; via KWP2000 en TP 2.0 voorlopig geblokkeerd, omdat er geen veilige manier gedocumenteerd is).
 - Alle regeleenheden scannen, inclusief ABS, airbag, instrumentenpaneel en comfort, met een afdrukbaar rapport.
 - Adaptatiekanalen en uitgangstests, bewust alleen-lezen.
 
@@ -243,7 +243,7 @@ Een KKL-kabel voert de K-Line ruw door, zodat Caruspex het protocol zelf kan spr
 | Protocol | Typisch voor | Basisinstellingen |
 |---|---|---|
 | KWP1281 (blokprotocol) | 1.4 MPI-motoren | eigen commando (blok 0x28) |
-| KWP2000 (ISO 14230) | 1.6 FSI met Bosch MED | eigen diagnosesessie, daarna blok lezen |
+| KWP2000 (ISO 14230) | 1.6 FSI met Bosch MED | voorlopig geblokkeerd, geen veilige manier gedocumenteerd |
 
 Adaptatiekanalen en uitgangstests zijn momenteel geïmplementeerd op het KWP1281-pad; bij KWP2000 meldt de
 applicatie dat in plaats van stilzwijgend te falen.

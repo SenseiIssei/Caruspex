@@ -1,0 +1,6 @@
+[{"name":"front","car":"Volkswagen|Golf|VII","az":40,"el":10,"dist":10.5},
+{"name":"rear","car":"Volkswagen|Golf|VII","az":140,"el":12,"dist":10.5},
+{"name":"side","car":"Volkswagen|Golf|VII","az":90,"el":2,"dist":10.5},
+{"name":"nose","car":"Volkswagen|Golf|VII","az":2,"el":5,"dist":8},
+{"name":"top","car":"Volkswagen|Golf|VII","az":65,"el":45,"dist":10.5},
+{"name":"back","car":"Volkswagen|Golf|VII","az":178,"el":6,"dist":8}]

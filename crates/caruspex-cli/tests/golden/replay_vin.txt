@@ -13,7 +13,7 @@ Timing     : ATAT1
 VIN          : YCXDE15C7MC048217
 Manufacturer : unknown
 Country      : Belgium, Europe
-Model year   : 1991
+Model year   : 1991 (not certain)
 Serial       : 048217
 Note         : The manufacturer is not in the table.
 Note         : The check digit at position 9 matches. That suggests a vehicle built for North America.

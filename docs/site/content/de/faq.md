@@ -18,7 +18,7 @@ Caruspex wird gegen nachgebildete Steuergeräte getestet. {{tested-cars}} Bitte 
 
 ## Kann Caruspex mein Auto kaputt machen?
 
-Caruspex liest überwiegend. Geschrieben wird nur nach Rückfrage: Fehlercodes löschen und, über das VAG-KKL-Kabel, der Stellglieddiagnose-Test und die Grundeinstellung der Drosselklappe. Es codiert nie, flasht nie und ändert keine Anpassungswerte. Nicht während der Fahrt benutzen.
+Caruspex liest überwiegend. Geschrieben wird nur nach Rückfrage: Fehlercodes löschen und, über das VAG-KKL-Kabel, der Stellglieddiagnose-Test und die Grundeinstellung der Drosselklappe (nur über KWP1281). Es codiert nie, flasht nie und ändert keine Anpassungswerte. Nicht während der Fahrt benutzen.
 
 ## Kann es den Kilometerstand, die Wegfahrsperre oder Codierungen ändern?
 

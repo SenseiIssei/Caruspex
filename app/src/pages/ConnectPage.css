@@ -65,6 +65,33 @@
 .connect-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .connect-chips .chip { min-height: 34px; padding-inline: 14px; }
 
+/* What few people need, folded: the rare adapters, the car. */
+.connect-more > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  color: var(--text-muted);
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+.connect-more > summary::-webkit-details-marker { display: none; }
+.connect-more > summary::after {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin-inline: auto 6px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+.connect-more[open] > summary::after { transform: translateY(2px) rotate(225deg); }
+.connect-more > summary:hover { color: var(--text); }
+.connect-more > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--radius-small); }
+.connect-more-body { display: flex; flex-direction: column; gap: 12px; padding-top: 4px; }
+
 .connect-mode { display: flex; flex-direction: column; gap: 8px; min-height: 92px; }
 .connect-demo-text { padding-top: 4px; }
 
@@ -214,8 +241,10 @@
   .connect-bar .connect-state { justify-content: center; }
   .connect-bar .connect-button { min-height: 50px; }
   .connect-bar .connect-button.pulse { animation: none; }
-  /* The error stops above the bar when it is scrolled into view. */
-  .connect-error, .connect-no-socket { scroll-margin-bottom: 110px; }
+  /* The note about the socket stops above the bar when it is scrolled into view. */
+  .connect-no-socket { scroll-margin-bottom: 110px; }
+  /* The error comes to the top, with what to check below it. */
+  .connect-error { scroll-margin-top: 12px; }
 }
 
 /* Fingers: the choices as high as the other controls (shell.css). */

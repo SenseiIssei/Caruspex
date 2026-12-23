@@ -5,6 +5,7 @@
 //! number of cases.
 
 use caruspex_link::Transport;
+use caruspex_link::guard::only_reads;
 use caruspex_record::{
     CustomPid, RecordedDirection, RecordedEvent, Recording, ReplayPacing, ReplayTransport,
     TorqueEquation, describe_recording, live_frames, parse_recording, parse_request_hex,
@@ -215,6 +216,13 @@ proptest! {
     #[test]
     fn torque_csv_never_panics(lines in prop::collection::vec(csv_line(), 0..10)) {
         let (pids, _errors) = parse_torque_csv(&lines.join("\n"), 9000);
+        for pid in &pids {
+            let request = parse_request_hex(&pid.request);
+            prop_assert!(
+                request.is_none_or(|r| only_reads(&r)),
+                "{}", pid.request
+            );
+        }
         // What was read can be written and read again.
         let again = parse_torque_csv(&write_torque_csv(&pids), 9000).0;
         prop_assert_eq!(again.len(), pids.len());

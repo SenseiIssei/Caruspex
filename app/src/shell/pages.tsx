@@ -15,6 +15,7 @@ import XrayPage from "../pages/XrayPage";
 import ToolsPage from "../pages/ToolsPage";
 import MonitorPage from "../pages/MonitorPage";
 import ServicePage from "../pages/ServicePage";
+import BoardPage from "../pages/BoardPage";
 import LivePage from "../pages/LivePage";
 import TripPage from "../pages/TripPage";
 import PerformancePage from "../pages/PerformancePage";
@@ -52,6 +53,7 @@ export type PageId =
   | "monitor"
   | "service"
   | "live"
+  | "board"
   | "drive"
   | "trip"
   | "performance"
@@ -103,6 +105,7 @@ const ALL_PAGES: PageEntry[] = [
   { id: "faults", icon: "alert", label: () => t(MW, "Fehlerspeicher"), component: FaultsPage },
   { id: "xray", icon: "cube", label: () => t(MW, "Röntgenansicht"), component: XrayPage },
   { id: "live", icon: "activity", label: () => t(MW, "Live-Werte"), section: () => t(MW, "Messen"), component: LivePage, pro: true },
+  { id: "board", icon: "gauge", label: () => t("caruspex::BoardPage", "Anzeigetafeln"), component: BoardPage, onDemand: true },
   { id: "drive", icon: "steering", label: () => t(US, "Fahrmodus"), component: DrivePage, onDemand: true },
   { id: "trip", icon: "fuel", label: () => t(MW, "Bordcomputer"), component: TripPage, pro: true },
   { id: "performance", icon: "timer", label: () => t(MW, "Leistung"), component: PerformancePage, onDemand: true, pro: true },

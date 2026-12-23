@@ -13,6 +13,8 @@ La pagina **Valori live** (modalità esperto) mostra cosa misurano i sensori in 
 - L'elenco dei valori che quest'auto offre, in CSV con **Salva elenco valori** o con `caruspex_cli pids`.
 - Valore minimo, medio e massimo di ogni lettura, e **le tue soglie di avviso**: quando un valore va sopra o sotto la tua soglia, compare un messaggio in ogni pagina, con un suono se lo desideri.
 - **Nuovi codici di errore subito**: finché i valori vengono letti, Caruspex chiede gli errori in sospeso ogni 30 secondi. Se compare un codice nuovo, appare un messaggio con un suono in ogni pagina, spesso prima che si accenda la spia motore. Di fabbrica è disattivato; si attiva in **Modalità guida** o nelle impostazioni, in **Valori live**.
+- **Pannelli**: i tuoi pannelli con i valori che ti interessano, ciascuno come numero, indicatore rotondo, barra o linea dell'ultimo minuto. Sono salvati per ogni auto. Viene letto solo ciò che è sullo schermo.
+- **Vista parabrezza** nella modalità di guida: un'immagine specchiata su nero che appare dritta nel parabrezza quando il dispositivo è in piano sul cruscotto.
 
 ## Valori del costruttore e valori propri
 

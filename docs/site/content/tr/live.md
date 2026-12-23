@@ -13,6 +13,8 @@
 - Bu aracın sunduğu değerlerin listesi, **Değer listesini kaydet** ile veya `caruspex_cli pids` ile CSV olarak.
 - Her değer için en küçük, ortalama ve en büyük ölçüm ve **kendi uyarı sınırların**: bir değer sınırının üstüne çıkar ya da altına düşerse her sayfada bir mesaj görünür, istersen sesli uyarıyla.
 - **Yeni arıza kodları anında**: Değerler okunduğu sürece Caruspex her 30 saniyede bir bekleyen arızaları sorar. Yeni bir kod çıkarsa her sayfada sesli bir mesaj görünür, çoğu zaman motor arıza lambası yanmadan önce. Başlangıçta kapalıdır; **Sürüş modu** içinde veya ayarlarda **Canlı değerler** altında açılabilir.
+- **Panolar**: ilgilendiğin değerlerle kendi panoların; her biri sayı, yuvarlak gösterge, çubuk veya son dakikanın çizgisi olarak. Araç başına kaydedilir. Yalnızca ekranda görünenler okunur.
+- **Ön cam görünümü** sürüş modunda: siyah zemin üzerinde aynalanmış bir görüntü; cihaz gösterge panelinde düz durduğunda ön camda doğru görünür.
 
 ## Üretici değerleri ve kendi değerleriniz
 

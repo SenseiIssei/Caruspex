@@ -411,7 +411,6 @@ export interface AppSettings {
   clearAttempts: number;
   confirmClear: boolean;
   // K-Line.
-  basicSettingSession: number;
   basicSettingIntervalMs: number;
   kklEcuAddress: number;
   // Log.
@@ -459,7 +458,6 @@ export const DEFAULT_SETTINGS: AppSettings = {
   speakWarnings: true,
   clearAttempts: 5,
   confirmClear: true,
-  basicSettingSession: 0x85,
   basicSettingIntervalMs: 180,
   kklEcuAddress: 0x01,
   logRaw: true,
@@ -561,6 +559,17 @@ export interface GarageLimits {
   tests: GarageLimitTest[];
 }
 
+export interface GarageBoardTile {
+  value: string;
+  form: string;
+  size: string;
+}
+
+export interface GarageBoard {
+  name: string;
+  tiles: GarageBoardTile[];
+}
+
 export interface GarageCar {
   vin: string;
   name: string;
@@ -584,6 +593,8 @@ export interface GarageCar {
   // whether it had to be turned around; absent without one.
   xrayModel?: string;
   xrayModelTurned?: boolean;
+  // The owner's own boards of live values (state/boards.ts); absent without any.
+  boards?: GarageBoard[];
   // The last way the connection to this car worked; the next connect
   // tries it first.
   connection?: ConnectRoute;
@@ -708,6 +719,8 @@ export interface BrandFamily {
 export interface KklEcuInfo {
   address: number;
   name: string;
+  // The driver lets the output test run there.
+  outputTest: boolean;
 }
 
 // One value of the PID table (data/Pids.h PidValueSpec plus its PID).

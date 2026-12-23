@@ -126,10 +126,23 @@ The X-ray page (`app/src/pages/XrayPage.tsx`) shows the connected car, or any ge
   for common generations), `moto.ts` and `heavy.ts` do the same for motorcycles, trucks and buses.
 - `app/src/xray/layout.ts` places the parts, the control units the scan found (by kind and name) and the bus lines
   between them; `scene.ts` draws what the layout computed. Faults color their zone, live values hang on their part.
+- `app/src/xray/body/` computes the body: `surface.ts` describes it as one mathematical surface, `mesh.ts` meshes
+  that surface and cuts it along the joints, `panels.ts` says where the doors, windows and flaps are, `face.ts` and
+  `details.ts` add lamps, grille, mirrors and handles. Only the left half is computed, the right one is its mirror
+  image. Trucks, buses and motorcycles do not use it yet.
+- `app/src/xray/parts/` gives the parts their form: `kit.ts` is the box of building blocks (turned, pressed, bent and
+  bolted pieces), the other files build engines, gearboxes, axles, wheels, seats and so on from the box that
+  `layout.ts` gave the part. A part without a detailed form is drawn as the plain body of the layout, and the plain
+  body also stands in for the mouse.
+- Both run in a web worker that ends when it is done (`aside.ts`), so the page stays responsive while a car is built;
+  the arrays are freed once the graphics card has them. A change of the theme keeps the geometry. Phones get a
+  coarser version.
+- `app/src/xray/labels.ts` puts the live values beside the car instead of on it, with a fine line to their part.
 - Without WebGL the page falls back to the 2D side view (`components/VehicleDiagram.tsx`).
 - `app/src/xray/layout.test.ts` builds a model of every generation of the catalog and checks it (wheels on the
   ground, parts inside the body). `tools/xray_shots.py` takes pictures of many generations with the built app for a
-  contact sheet.
+  contact sheet; `tools/xray_bench.py` takes pictures of the scene alone from the development server, with the
+  number of triangles and draw calls.
 
 ## Release and updater
 
