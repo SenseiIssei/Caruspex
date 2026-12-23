@@ -9,7 +9,7 @@ Todo se queda en tu ordenador:
 | Qué | Cuándo | Dónde |
 |---|---|---|
 | Ajustes | siempre | la carpeta de ajustes de tu sistema (el botón **Abrir la ubicación de almacenamiento** de los ajustes la muestra) |
-| Garaje: VIN, coche, revisiones, lecturas del cuentakilómetros, las diez últimas búsquedas de todas las centralitas (números de pieza, versiones de software, códigos de avería), la última conexión que funcionó | tras conectar un coche | junto a los ajustes, en la carpeta de datos de Caruspex |
+| Garaje: VIN, coche, revisiones, lecturas del cuentakilómetros, las diez últimas búsquedas de todas las centralitas (números de pieza, versiones de software, códigos de avería), los últimos veinte resultados de las pruebas de componentes (modo 06), la última conexión que funcionó | tras conectar un coche | junto a los ajustes, en la carpeta de datos de Caruspex |
 | Grabaciones y archivos CSV | solo cuando tú las inicias | donde las guardes |
 | Archivo de registro | solo si lo activas en los ajustes | la ruta que elijas |
 | Informes de fallos | solo si Caruspex se cuelga | la carpeta `crash-reports` junto al garaje |
@@ -22,6 +22,10 @@ Puedes borrar cualquiera de estos archivos cuando quieras.
 En cada instalación, también tras actualizar desde una versión anterior, Caruspex pregunta una vez si debe buscar actualizaciones. Solo después de un sí pregunta a GitHub si hay una versión más nueva, al arrancar y cada seis horas mientras está en marcha. Con ello no se envía nada sobre ti ni sobre el coche. Sin un sí no se envía ninguna petición a GitHub. Puedes cambiarlo en cualquier momento en los ajustes, en **Ventana e idioma**. Aparte de eso, Caruspex no se conecta a internet. La comunicación con un adaptador Wi-Fi, un cable ENET o un coche DoIP se queda en tu red local.
 
 Solo las versiones publicadas en GitHub buscan actualizaciones; una copia que compiles tú nunca lo hace. Cuando Caruspex busca o descarga una actualización, GitHub ve, como en cualquier descarga, la dirección IP del ordenador y la versión de Caruspex; Caruspex no envía ni guarda nada más, y nadie más, tampoco el proyecto, lo ve. Para ello rige la declaración de privacidad de GitHub. Las actualizaciones se descargan solo de las versiones del repositorio de Caruspex. Botones como **Informar en GitHub** solo abren tu navegador; lo que publiques allí lo decides tú.
+
+## iPhone y iPad
+
+Caruspex pide Bluetooth para llegar a un adaptador Bluetooth LE y la red local para llegar a un adaptador wifi. Nunca pide tu ubicación. La aplicación no busca actualizaciones ni se conecta a internet; las versiones nuevas llegan a través de Apple. Si instalas una versión de prueba con TestFlight, Apple transmite al proyecto los informes de fallos, las cifras de uso y los comentarios que envías. Para ello se aplica la política de privacidad de Apple.
 
 ## Android
 

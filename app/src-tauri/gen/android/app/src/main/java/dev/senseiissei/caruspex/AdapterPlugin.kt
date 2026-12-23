@@ -36,11 +36,17 @@ import android.graphics.Color
 import android.hardware.usb.UsbDevice
 import android.hardware.usb.UsbManager
 import android.location.LocationManager
+import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.Uri
 import android.os.Build
 import android.provider.OpenableColumns
+import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
+import android.speech.tts.Voice
 import android.util.Base64
 import android.view.View
 import android.view.WindowManager
@@ -65,6 +71,7 @@ import com.hoho.android.usbserial.util.SerialInputOutputManager
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
 import java.io.OutputStream
+import java.util.Locale
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CountDownLatch
@@ -102,6 +109,12 @@ class BleScanArgs {
 @InvokeArg
 class ScreenArgs {
   var on: Boolean = false
+}
+
+@InvokeArg
+class SpeakArgs {
+  var language: String = "en"
+  var text: String = ""
 }
 
 @InvokeArg
@@ -490,6 +503,89 @@ private class UsbLink(private val port: UsbSerialPort) : Link(), SerialInputOutp
     try { io.stop() } catch (_: Exception) {}
     try { port.close() } catch (_: Exception) {}
     inbox.close()
+  }
+}
+
+/** The speech output of the phone, bound while the driving mode is open. */
+private class Speech(context: Context) {
+  private val audio = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+  private val sound = AudioAttributes.Builder()
+    .setUsage(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)
+    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+    .build()
+  // Music gets quieter while something is said, like with a navigation app.
+  private val focus = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+    AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK).setAudioAttributes(sound).build()
+  } else {
+    null
+  }
+  private val waiting = AtomicInteger(0)
+  private val answered = CountDownLatch(1)
+  @Volatile private var works = false
+  private val engine = TextToSpeech(context) { status ->
+    works = status == TextToSpeech.SUCCESS
+    answered.countDown()
+  }
+  private var language = ""
+  private var hasVoice = false
+
+  @Synchronized
+  fun speak(code: String, text: String): Boolean {
+    // The answer comes on the main thread; this runs in the pool.
+    if (!answered.await(5, TimeUnit.SECONDS) || !works) return false
+    if (code != language) {
+      language = code
+      hasVoice = chooseVoice(Locale.forLanguageTag(code))
+      engine.setAudioAttributes(sound)
+      engine.setOnUtteranceProgressListener(progress)
+    }
+    if (!hasVoice) return false
+    if (text.isEmpty()) return true
+    if (waiting.getAndIncrement() == 0) duck(true)
+    val taken = engine.speak(text, TextToSpeech.QUEUE_ADD, null, "warning") == TextToSpeech.SUCCESS
+    if (!taken) said()
+    return taken
+  }
+
+  /** Only voices that are installed and need no network; the region of the phone comes first. */
+  private fun chooseVoice(wanted: Locale): Boolean {
+    val name = threeLetters(wanted)
+    val home = Locale.getDefault().country
+    val voice = try {
+      engine.voices.orEmpty()
+        .filter { threeLetters(it.locale) == name && !it.isNetworkConnectionRequired }
+        .filter { it.features?.contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED) != true }
+        .maxWithOrNull(compareBy<Voice>({ it.locale.country == home }, { it.quality }))
+    } catch (_: Exception) {
+      null // some speech outputs fail to list their voices
+    }
+    return voice != null && engine.setVoice(voice) == TextToSpeech.SUCCESS
+  }
+
+  /** Some speech outputs name their languages with two letters, others with three. */
+  private fun threeLetters(locale: Locale): String =
+    try { locale.isO3Language } catch (_: Exception) { locale.language }
+
+  private val progress = object : UtteranceProgressListener() {
+    override fun onStart(id: String?) {}
+    override fun onDone(id: String?) = said()
+    @Deprecated("Deprecated in Java")
+    override fun onError(id: String?) = said()
+  }
+
+  private fun said() {
+    if (waiting.decrementAndGet() == 0) duck(false)
+  }
+
+  private fun duck(on: Boolean) {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || focus == null) return
+    if (on) audio?.requestAudioFocus(focus) else audio?.abandonAudioFocusRequest(focus)
+  }
+
+  fun close() {
+    engine.stop()
+    engine.shutdown()
+    duck(false)
   }
 }
 
@@ -898,6 +994,36 @@ class AdapterPlugin(private val activity: Activity) : Plugin(activity) {
     invoke.resolve()
   }
 
+  // --- Speech -------------------------------------------------------------------------------
+
+  private var speech: Speech? = null
+
+  @Synchronized
+  private fun speech(): Speech = speech ?: Speech(activity.applicationContext).also { speech = it }
+
+  @Synchronized
+  private fun endSpeech() {
+    speech?.close()
+    speech = null
+  }
+
+  /** Reads a text aloud; an empty one only binds the speech output and looks for a voice. */
+  @Command
+  fun speak(invoke: Invoke) {
+    val args = invoke.parseArgs(SpeakArgs::class.java)
+    background(invoke) {
+      val result = JSObject()
+      result.put("ok", speech().speak(args.language, args.text))
+      invoke.resolve(result)
+    }
+  }
+
+  @Command
+  fun stopSpeaking(invoke: Invoke) {
+    endSpeech()
+    invoke.resolve()
+  }
+
   // --- USB ----------------------------------------------------------------------------------
 
   private fun usbManager() = activity.getSystemService(Context.USB_SERVICE) as UsbManager
@@ -1081,6 +1207,7 @@ class AdapterPlugin(private val activity: Activity) : Plugin(activity) {
   override fun onDestroy(activity: AppCompatActivity) {
     for (link in links.values) link.close()
     links.clear()
+    endSpeech()
     super.onDestroy(activity)
   }
 }

@@ -346,3 +346,10 @@ macOS, Android). This is a technical review against the licence texts and source
     (github.com/anohman77-hub/etron-gt-obd-reference, CC BY 4.0), garagediag, idrive7_dpf_app, owis, hacs_gm_ultium
     and saab-j2534-sniffer (all MIT). `docs/code-sources.md` names them with their commit. A list for BMW without a
     licence that GitHub recognises (bmwGxx) was looked at and not used. No values were taken from these sources.
+17. **Control unit addresses (2026-12-23).** 60 more addresses. As before only the address and the name of the unit
+    are taken, not the layout or the wording; for the Saab 9-3 also which identifier of service 1A holds which
+    entry. New sources: 27 repositories on the Saab 9-3 by John Sanderson (github.com/jbsanderson92), which had no
+    licence at first and are under MIT since 2026-12-22, after we asked in an issue there; nothing was taken before
+    that. Nine of them were used, each LICENSE file was read at the commit named in `docs/code-sources.md`. Also
+    mme-record and sprinter-wwh-obd (MIT), x290-body-can (map and recording CC BY 4.0) and the car files of the
+    Esco EV OBD Scanner by Esa Pelttari (CC BY 4.0, named in `data/ecus/opel.csv` and `docs/code-sources.md`).

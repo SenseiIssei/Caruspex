@@ -1,0 +1,12 @@
+[
+ {
+  "id": "c-gmlan1-1",
+  "de": "Der Adapter kann die Antworten dieses älteren Dienstes nicht empfangen.",
+  "en": "The adapter cannot receive the answers of this older service."
+ },
+ {
+  "id": "c-gmlan1-2",
+  "de": "Die Fehlerliste kam über den älteren GM-Dienst A9. Am Auto noch nicht geprüft.",
+  "en": "The fault list came over GM's older service A9. Not yet checked on a car."
+ }
+]

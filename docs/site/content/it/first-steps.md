@@ -35,3 +35,5 @@ Dopo il collegamento Caruspex legge il VIN e ti dice di che auto si tratta. Buon
 Ogni auto viene riconosciuta dal suo VIN e ha la sua voce nel garage, con la cronologia dei controlli e delle letture del contachilometri. Il rapporto di controllo si può salvare come PDF per l'officina.
 
 Il garage conserva anche le scansioni di tutte le centraline e mostra che cosa è cambiato tra due di esse: codici di errore nuovi e spariti, altro software, un'altra centralina. Comodo prima e dopo una visita in officina.
+
+Il garage conserva anche i risultati dei test dei componenti (modo 06), gli autotest di catalizzatore, sonde lambda e altri. Dal terzo risultato si vede se un valore va verso il suo limite, molto prima che si accenda la spia.
