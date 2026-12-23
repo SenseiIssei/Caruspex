@@ -12,7 +12,7 @@ use caruspex_i18n::l;
 use caruspex_link::timing::now_ms;
 use caruspex_link::{ByteStream, IsoTpBatch, IsoTpRequest, Transport};
 
-use crate::elm_front::{self, ElmBackend, ElmFront};
+use crate::elm_front::{self, ElmBackend, ElmFront, first_frame_pci, length_line};
 use crate::text::{atoi, is_hex, strtol_hex};
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -93,6 +93,13 @@ const PENDING_MS: u64 = 5000;
 /// would otherwise hold the request for ever.
 const PENDING_LIMIT_MS: u64 = 30000;
 
+/// The longest answer taken, as over ENET. A longer one is refused with the
+/// flow control "overflow": no unit has a reason to announce that much, and
+/// a wrong length must not fill the memory.
+const LONGEST_ANSWER: usize = 0x10000;
+/// Flow control: "overflow, abort" instead of "send everything".
+const FLOW_OVERFLOW: u8 = 0x32;
+
 // ---------------------------------------------------------------------------
 // ELM327 front end
 // ---------------------------------------------------------------------------
@@ -149,8 +156,8 @@ fn pci_length(data: &[u8]) -> (usize, usize, bool) {
 
 /// An answer that came in CAN FD frames as classic frames of 8 bytes, as an
 /// ELM327 would have shown it: whoever reads the lines needs to know only
-/// classic ISO-TP. Longer than 4095 bytes does not fit in classic frames
-/// and stays as it came.
+/// classic ISO-TP. An answer with a lost frame ends in front of the gap and
+/// keeps its length, so that the reader sees it is incomplete.
 fn as_classic(a: &mut Answer) {
     let Some(first) = a.frames.first() else {
         return;
@@ -158,6 +165,7 @@ fn as_classic(a: &mut Answer) {
     let (id, extended) = (first.id, first.extended);
     let mut payload = Vec::new();
     let mut total = 0;
+    let mut taken = 0;
     for f in &a.frames {
         match f.data[0] >> 4 {
             0 => {
@@ -170,37 +178,41 @@ fn as_classic(a: &mut Answer) {
                 let (start, length, _) = pci_length(&f.data);
                 total = length;
                 payload = f.data[start.min(f.data.len())..].to_vec();
+                taken = 1u8;
             }
-            _ => payload.extend_from_slice(&f.data[1..]),
+            _ => {
+                let number = f.data[0] & 0x0F;
+                if number == taken & 0x0F {
+                    payload.extend_from_slice(&f.data[1..]);
+                    taken = taken.wrapping_add(1);
+                } else if number != taken.wrapping_sub(1) & 0x0F {
+                    break;
+                }
+            }
         }
-    }
-    if total > 0xFFF {
-        return;
     }
     payload.truncate(total);
     let frame = |data: Vec<u8>| CanFrame { id, extended, data };
     let mut frames = Vec::new();
-    if payload.len() <= 7 {
+    if total <= 7 {
         let mut d = vec![payload.len() as u8];
         d.extend_from_slice(&payload);
         d.resize(8, 0x00);
         frames.push(frame(d));
     } else {
-        let mut d = vec![
-            0x10 | (payload.len() >> 8) as u8,
-            (payload.len() & 0xFF) as u8,
-        ];
-        d.extend_from_slice(&payload[..6]);
+        let mut d = first_frame_pci(total);
+        let (first, rest) = payload.split_at((8 - d.len()).min(payload.len()));
+        d.extend_from_slice(first);
         frames.push(frame(d));
-        for (n, chunk) in payload[6..].chunks(7).enumerate() {
+        for (n, chunk) in rest.chunks(7).enumerate() {
             let mut d = vec![0x20 | ((n + 1) & 0x0F) as u8];
             d.extend_from_slice(chunk);
             d.resize(8, 0x00);
             frames.push(frame(d));
         }
     }
-    a.multi = payload.len() > 7;
-    a.total = payload.len();
+    a.multi = total > 7;
+    a.total = total;
     a.frames = frames;
 }
 
@@ -485,14 +497,29 @@ impl CanElm {
                 a.fd |= escaped;
                 a.total = total;
                 a.have = f.data.len().saturating_sub(start);
+                let too_long = total > LONGEST_ANSWER;
                 // Flow control: send everything, no pause between frames.
                 let fc = CanFrame {
                     id: self.flow_control_id(&f),
                     extended: f.extended,
-                    data: vec![0x30, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00],
+                    data: vec![
+                        if too_long { FLOW_OVERFLOW } else { 0x30 },
+                        0x00,
+                        0x00,
+                        0x00,
+                        0x00,
+                        0x00,
+                        0x00,
+                        0x00,
+                    ],
                 };
-                a.frames.push(f);
                 self.link.send(&fc);
+                if too_long {
+                    answers.remove(&f.id);
+                    order.retain(|id| *id != f.id);
+                    break;
+                }
+                a.frames.push(f);
                 deadline = deadline.max(now_ms() + FIRST_ANSWER_MS);
                 continue;
             } else if kind == 2 && a.multi {
@@ -515,7 +542,12 @@ impl CanElm {
             if !functional || self.front.filter.is_some() {
                 break;
             }
-            deadline = deadline.min(now_ms() + MORE_ANSWERS_MS);
+            // One that said "response pending" or is in the middle of a long
+            // answer keeps the wait it was given: without its answer an
+            // empty list of another unit would pass for "no faults".
+            if answers.values().all(|a| a.done) {
+                deadline = deadline.min(now_ms() + MORE_ANSWERS_MS);
+            }
         }
 
         for a in answers.values_mut().filter(|a| a.fd) {
@@ -531,7 +563,6 @@ impl CanElm {
             // Single frames on a line each, as a real ELM327 shows them;
             // that includes a 7F xx 78 before a long answer, which must not
             // pass for frame 0 of it.
-            let mut index = 0;
             for fr in &a.frames {
                 let kind = fr.data[0] >> 4;
                 if kind == 0 {
@@ -540,18 +571,22 @@ impl CanElm {
                     continue;
                 }
                 if kind == 1 {
-                    lines.push(format!("{:03X}", a.total));
-                    index = 0;
+                    lines.push(length_line(a.total));
                 }
-                let skip = if kind == 1 { 2 } else { 1 };
+                // The number the frame itself carries, as an ELM327 shows
+                // it: counted here, a lost frame would leave no gap.
+                let (skip, index) = if kind == 1 {
+                    (pci_length(&fr.data).0, 0)
+                } else {
+                    (1, fr.data[0] & 0x0F)
+                };
                 let skip = skip.min(fr.data.len());
                 lines.push(format!(
                     "{:X}:{}{}",
-                    index % 16,
+                    index,
                     if self.front.spaces { " " } else { "" },
                     self.hex(&fr.data[skip..])
                 ));
-                index += 1;
             }
         }
         if lines.is_empty() {
@@ -575,7 +610,8 @@ impl CanElm {
         }
         // Whatever answers, as it comes: the caller does the framing.
         let mut lines = Vec::new();
-        let mut deadline = now_ms() + FIRST_ANSWER_MS;
+        let sent = now_ms();
+        let mut deadline = sent + FIRST_ANSWER_MS;
         while now_ms() < deadline {
             let Some(f) = self.link.receive(deadline.saturating_sub(now_ms())) else {
                 break;
@@ -587,7 +623,13 @@ impl CanElm {
                 continue;
             }
             lines.push(self.line(&f, self.front.headers));
-            deadline = deadline.min(now_ms() + MORE_ANSWERS_MS);
+            deadline = if self.front.filter.is_some() {
+                // The frames of one unit: the wait is for each of them, not
+                // for all of a long answer together.
+                (now_ms() + MORE_ANSWERS_MS).min(sent + PENDING_LIMIT_MS)
+            } else {
+                deadline.min(now_ms() + MORE_ANSWERS_MS)
+            };
         }
         if lines.is_empty() {
             return vec!["NO DATA".into()];
@@ -792,19 +834,24 @@ impl CanElm {
             } else {
                 &f.data[..]
             };
-            if d.first().is_some_and(|pci| pci >> 4 == 1) {
+            if d.first().is_some_and(|pci| pci >> 4 == 1) && d.len() >= 2 {
                 // Flow control: everything, no pause between frames.
+                let too_long = pci_length(d).1 > LONGEST_ANSWER;
                 let mut fc: Vec<u8> = r.target.into_iter().collect();
-                fc.extend_from_slice(&[0x30, 0x00, 0x00]);
+                fc.extend_from_slice(&[if too_long { FLOW_OVERFLOW } else { 0x30 }, 0x00, 0x00]);
                 fc.resize(8, 0x00);
                 let flow = CanFrame {
                     id: r.request,
                     extended: r.extended,
                     data: fc,
                 };
+                self.link.send(&flow);
+                if too_long {
+                    s.done = true;
+                    continue;
+                }
                 s.deadline = s.deadline.max(now_ms() + FIRST_ANSWER_MS);
                 s.take(d);
-                self.link.send(&flow);
                 continue;
             }
             if s.collecting && d.first().is_some_and(|pci| pci >> 4 == 2) {
@@ -1033,19 +1080,21 @@ impl CanLink for SlcanLink {
                     return Some(frame);
                 }
             }
+            // Without a wait, what the port holds is still read: that is
+            // how frames of an earlier request are thrown away.
             let now = now_ms();
-            if now >= deadline {
+            if timeout_ms > 0 && now >= deadline {
                 return None;
             }
-            let chunk = self.serial.read((deadline - now).min(50));
+            let chunk = self.serial.read(deadline.saturating_sub(now).min(50));
+            if timeout_ms == 0 && chunk.is_empty() {
+                return None;
+            }
             self.buffer.extend_from_slice(&chunk);
             if self.buffer.len() > SLCAN_LINE_MAX && find(&self.buffer, b'\r').is_none() {
                 // No frame line is this long: noise, or a port that is not
                 // SLCAN. Without this the buffer would grow for ever.
                 self.buffer.clear();
-            }
-            if timeout_ms == 0 && find(&self.buffer, b'\r').is_none() {
-                return None;
             }
         }
     }

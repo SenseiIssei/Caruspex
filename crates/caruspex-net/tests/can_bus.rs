@@ -8,7 +8,7 @@ use std::collections::VecDeque;
 use std::sync::{Arc, Mutex, mpsc};
 use std::time::{Duration, Instant};
 
-use caruspex_link::{IsoTpBatch, IsoTpRequest, Transport};
+use caruspex_link::{HeaderFormat, IsoTpBatch, IsoTpRequest, Transport, split_messages};
 use caruspex_net::can_bus::{CanElm, CanFrame, CanLink, SlcanLink, open_can_interface};
 use common::MiniElm;
 
@@ -680,6 +680,173 @@ fn can_front_end_waits_for_each_consecutive_frame_not_the_whole_answer() {
     let out = elm.exchange_all(&[request], 500);
     assert_eq!(out[0].len(), 1, "one whole answer");
     assert_eq!(out[0][0].len(), 216);
+}
+
+#[test]
+fn can_front_end_waits_for_a_busy_unit_after_another_one_answered() {
+    // 03 to all: 7E8 needs a moment, 7E9 has no faults, then 7E8 names one.
+    for multi in [false, true] {
+        let unit = Timed::new(Box::new(move |f: &CanFrame| match f.data[0] >> 4 {
+            0 if multi => vec![
+                (0, frame(0x7E8, &[0x10, 0x08, 0x43, 3, 1, 0x33, 1, 0x34])),
+                (5, frame(0x7E9, &[0x02, 0x43, 0x00])),
+            ],
+            0 => vec![
+                (0, frame(0x7E8, &[0x03, 0x7F, 0x03, 0x78])),
+                (5, frame(0x7E9, &[0x02, 0x43, 0x00])),
+                (250, frame(0x7E8, &[0x04, 0x43, 0x01, 0x01, 0x33])),
+            ],
+            3 => vec![(250, frame(0x7E8, &[0x21, 1, 0x35]))],
+            _ => Vec::new(),
+        }));
+        let mut elm = timed_elm(unit);
+        ask(&mut elm, "ATSH7DF");
+        ask(&mut elm, "ATH1");
+        let messages = split_messages(&ask(&mut elm, "03"), HeaderFormat::Can11);
+        assert!(
+            messages.iter().any(|m| m.source == "7E8"
+                && m.complete
+                && m.bytes.starts_with(&[0x43])
+                && m.bytes.len() > 2),
+            "{messages:?}"
+        );
+    }
+}
+
+#[test]
+fn can_front_end_raw_frames_keep_coming_while_a_long_answer_runs() {
+    // BMW addressing: twelve consecutive frames 20 ms apart, longer
+    // together than the wait for one more frame.
+    let unit = Timed::new(Box::new(|f: &CanFrame| {
+        (1..=12u8)
+            .filter(|_| f.data[1] == 0x30)
+            .map(|n| {
+                let data = [0xF1, 0x20 | n, 1, 2, 3, 4, 5, 6];
+                (20 * u64::from(n), frame(0x612, &data))
+            })
+            .collect()
+    }));
+    let mut elm = timed_elm(unit);
+    for command in ["ATSH6F1", "ATCRA612", "ATCAF0"] {
+        assert_eq!(ask(&mut elm, command), ["OK"]);
+    }
+    assert_eq!(ask(&mut elm, "1230000000000000").len(), 12);
+}
+
+#[test]
+fn slcan_frames_of_an_earlier_request_can_be_thrown_away() {
+    let port = Pieces(VecDeque::from([b"\r".to_vec(), b"t7E8302AABB\r".to_vec()]));
+    let mut link = SlcanLink::new(Box::new(port));
+    assert!(link.receive(0).is_some(), "the waiting frame");
+    assert!(link.receive(0).is_none());
+}
+
+/// The bytes 62 F1 90 and then a pattern in which no two frames are alike.
+fn long_payload(length: usize) -> Vec<u8> {
+    let mut out = vec![0x62, 0xF1, 0x90];
+    out.extend((3..length).map(|i| (i / 7 + i % 7) as u8));
+    out
+}
+
+/// A unit that answers with `payload` in frames of `width` bytes (8 on
+/// classic CAN, 64 on CAN FD) and leaves out the consecutive frame `lost`.
+fn unit_with(payload: Vec<u8>, width: usize, lost: Option<usize>) -> Timed {
+    Timed::new(Box::new(move |f: &CanFrame| {
+        let raw = |data: Vec<u8>| CanFrame {
+            id: 0x7E8,
+            extended: false,
+            data,
+        };
+        let n = payload.len();
+        let mut first = if n > 0xFFF {
+            vec![0x10, 0, 0, 0, (n >> 8) as u8, n as u8]
+        } else {
+            vec![0x10 | (n >> 8) as u8, n as u8]
+        };
+        let (head, rest) = payload.split_at(width - first.len());
+        match f.data[0] {
+            0x01..=0x07 => {
+                first.extend_from_slice(head);
+                vec![(0, raw(first))]
+            }
+            0x30 => rest
+                .chunks(width - 1)
+                .enumerate()
+                .filter(|(i, _)| Some(*i) != lost)
+                .map(|(i, part)| {
+                    let mut data = vec![0x20 | ((i + 1) & 0x0F) as u8];
+                    data.extend_from_slice(part);
+                    data.resize(width, 0xAA);
+                    (0, raw(data))
+                })
+                .collect(),
+            _ => Vec::new(),
+        }
+    }))
+}
+
+#[test]
+fn can_front_end_reads_answers_of_more_than_4095_bytes() {
+    let payload = long_payload(5000);
+    for width in [8, 64] {
+        for (headers, format) in [("ATH0", HeaderFormat::None), ("ATH1", HeaderFormat::Can11)] {
+            let mut elm = timed_elm(unit_with(payload.clone(), width, None));
+            ask(&mut elm, headers);
+            let messages = split_messages(&ask(&mut elm, "22F190"), format);
+            assert_eq!(messages.len(), 1, "{width} {headers}");
+            assert!(messages[0].complete, "{width} {headers}");
+            assert!(messages[0].bytes == payload, "{width} {headers}");
+        }
+    }
+}
+
+#[test]
+fn can_front_end_shows_a_lost_frame_as_an_incomplete_answer() {
+    // Renumbered (as classic frames of a CAN FD answer, or by counting the
+    // lines without headers) the gap would be gone.
+    for (width, lost) in [(8, 0), (8, 3), (64, 0), (64, 1)] {
+        for (headers, format) in [("ATH0", HeaderFormat::None), ("ATH1", HeaderFormat::Can11)] {
+            let payload = long_payload(180);
+            let mut elm = timed_elm(unit_with(payload.clone(), width, Some(lost)));
+            ask(&mut elm, headers);
+            let messages = split_messages(&ask(&mut elm, "22F190"), format);
+            assert_eq!(messages.len(), 1, "{width} {lost} {headers}");
+            assert!(!messages[0].complete, "{width} {lost} {headers}");
+            assert!(
+                payload.starts_with(&messages[0].bytes),
+                "nothing from behind the gap: {width} {lost} {headers}"
+            );
+        }
+    }
+}
+
+#[test]
+fn can_front_end_refuses_an_answer_that_announces_too_much() {
+    // 4 GB announced: flow control "overflow", and no answer, at once.
+    let flow = Arc::new(Mutex::new(Vec::new()));
+    let unit = |flow: &Arc<Mutex<Vec<u8>>>| {
+        let flow = Arc::clone(flow);
+        Timed::new(Box::new(move |f: &CanFrame| {
+            if f.data[0] >> 4 == 3 {
+                flow.lock().unwrap().push(f.data[0]);
+                return Vec::new();
+            }
+            let data = [0x10, 0x00, 0xFF, 0xFF, 0xFF, 0xFF, 0x62, 0xF1];
+            vec![(0, frame(0x7E8, &data))]
+        }))
+    };
+    let mut elm = timed_elm(unit(&flow));
+    assert_eq!(ask(&mut elm, "22F190"), ["NO DATA"]);
+    let mut elm = CanElm::new(Box::new(unit(&flow)), "timed", 500000);
+    let request = IsoTpRequest {
+        request: 0x7E0,
+        response: 0x7E8,
+        extended: false,
+        target: None,
+        data: vec![0x22, 0xF1, 0x90],
+    };
+    assert!(elm.exchange_all(&[request], 500)[0].is_empty());
+    assert_eq!(*flow.lock().unwrap(), [0x32, 0x32]);
 }
 
 /// A serial port that hands out the given pieces, one per read.

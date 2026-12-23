@@ -5,7 +5,7 @@ use caruspex_link::{Elm327, probe_adapter};
 use caruspex_protocols::{Obd2, misfire_counts};
 use caruspex_record::JsonWriter;
 
-use super::{fixed, json_adapter, print_value};
+use super::{fixed, json_adapter, json_faults, json_value, print_value};
 use crate::out::{ljust, say};
 
 pub fn probe(elm: &mut Elm327, as_json: bool) -> i32 {
@@ -138,9 +138,38 @@ pub fn probe(elm: &mut Elm327, as_json: bool) -> i32 {
     0
 }
 
-pub fn info(elm: &mut Elm327) -> i32 {
+pub fn info(elm: &mut Elm327, as_json: bool) -> i32 {
     let mut obd = Obd2::new(elm);
     let vin = super::car_vin(&mut obd);
+    if as_json {
+        let mut json = JsonWriter::new();
+        json.begin_object();
+        json_adapter(&mut json, obd.elm());
+        json.key("vin");
+        if vin.is_empty() {
+            json.null();
+        } else {
+            json.value(&vin);
+        }
+        json.key("freezeFrame");
+        if obd.elm().without_obd() {
+            json.null()
+                .field("error", &super::no_obd_text("the freeze frame"));
+        } else {
+            let (frame, trigger) = obd.read_freeze_frame();
+            json.begin_object()
+                .field("dtc", &trigger)
+                .key("values")
+                .begin_array();
+            for v in &frame {
+                json_value(&mut json, v);
+            }
+            json.end_array().end_object();
+        }
+        json.end_object();
+        say(&json.text());
+        return 0;
+    }
     say(&format!(
         "VIN: {}\n",
         if vin.is_empty() {
@@ -163,10 +192,79 @@ pub fn info(elm: &mut Elm327) -> i32 {
     0
 }
 
-pub fn ecus(elm: &mut Elm327) -> i32 {
+/// [`ecus`] with --json: the same readings, in the same order.
+fn ecus_json(elm: &mut Elm327, headers: bool) -> i32 {
+    let mut json = JsonWriter::new();
+    json.begin_object();
+    json_adapter(&mut json, elm);
+    json.field("headers", &headers);
+    let mut obd = Obd2::new(elm);
+    json.key("status").begin_array();
+    for s in obd.read_status_per_ecu() {
+        json.begin_object()
+            .field("ecu", &s.ecu)
+            .field("ecuSource", &s.ecu_source)
+            .field("milOn", &s.mil_on)
+            .field("faultCount", &s.fault_count)
+            .field("diesel", &s.compression_ignition)
+            .end_object();
+    }
+    json.end_array();
+    match obd.read_faults() {
+        Ok(faults) => json_faults(&mut json, &faults, ""),
+        // "Not read" must not look like "no codes".
+        Err(error) => {
+            json.key("faults").null().field("error", &error);
+        }
+    }
+    json.key("units").begin_array();
+    for e in obd.read_ecu_info() {
+        json.begin_object()
+            .field("ecu", &e.ecu)
+            .field("ecuSource", &e.ecu_source)
+            .field("name", &e.name)
+            .field("vin", &e.vin)
+            .string_list("calibrationIds", &e.calibration_ids)
+            .string_list("cvns", &e.cvns)
+            .key("monitors")
+            .begin_array();
+        for c in &e.in_use.monitors {
+            json.begin_object()
+                .field("name", &c.name)
+                .field("completed", &c.completed)
+                .field("conditions", &c.conditions)
+                .field("text", &c.text)
+                .end_object();
+        }
+        json.end_array().end_object();
+    }
+    json.end_array().key("misfires").begin_array();
+    let results = obd.read_monitor_results().unwrap_or_default();
+    for m in misfire_counts(&results) {
+        json.begin_object()
+            .field("ecuSource", &m.ecu_source)
+            .field("cylinder", &m.cylinder)
+            .field("text", &m.text)
+            .end_object();
+    }
+    json.end_array().key("values").begin_array();
+    let supported: Vec<i32> = obd.supported_pids().into_iter().collect();
+    for v in obd.read_live_batch(&supported, false) {
+        json_value(&mut json, &v);
+    }
+    json.end_array().end_object();
+    say(&json.text());
+    0
+}
+
+pub fn ecus(elm: &mut Elm327, as_json: bool) -> i32 {
     // Everything per control unit: headers on, so every answer keeps
     // its sender.
-    if !elm.set_headers(true) {
+    let headers = elm.set_headers(true);
+    if as_json {
+        return ecus_json(elm, headers);
+    }
+    if !headers {
         say("Adapter refused headers (ATH1).\n");
     }
     let mut obd = Obd2::new(elm);

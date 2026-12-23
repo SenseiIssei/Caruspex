@@ -44,8 +44,8 @@ Connection (one of them):
   --replay FILE       play back a recording instead of talking to an adapter
 
 Options:
-  --json              machine-readable output for read, vin, health, probe, freeze, uds,
-                      custom, pids, report, lifetime
+  --json              machine-readable output for read, clear, live, vin, health, probe,
+                      freeze, info, ecus, uds, custom, pids, report, lifetime
   --seconds N         length of the live series of health (15 if left out) and of
                       report (5 if left out); log stops after it (runs on if left out)
   --pids A,B,...      log: mode 01 values in hex (0C,0D,05), or all; the usual live

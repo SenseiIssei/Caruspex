@@ -4,13 +4,14 @@ use std::sync::Arc;
 
 use caruspex_analysis::common::{FuelType, Level, TrafficLight, level_key};
 use caruspex_analysis::health_check::{
-    Area, HealthInput, HealthReport, fuel_type_from_obd, health_live_pids, run_health_check,
+    Area, HealthInput, HealthReport, SNAPSHOT_EVERY_MS, fuel_type_from_obd, health_live_pids,
+    run_health_check,
 };
 use caruspex_analysis::inputs;
 use caruspex_data::dtc::lookup_dtc;
 use caruspex_data::severity::Severity;
 use caruspex_link::Elm327;
-use caruspex_link::timing::now_ms;
+use caruspex_link::timing::{now_ms, pace};
 use caruspex_protocols::{Fault, Obd2, VehicleStatus};
 use caruspex_record::JsonWriter;
 
@@ -161,6 +162,7 @@ pub(crate) fn run_health(obd: &mut Obd2, seconds: i32, progress: &dyn Fn(&str)) 
     let mut snapshots = 0;
     let start = now_ms();
     while !pids.is_empty() && now_ms() - start < (seconds as u64) * 1000 {
+        let round = now_ms();
         let values = obd.read_live_batch(&pids, false);
         if values.is_empty() {
             break;
@@ -174,6 +176,7 @@ pub(crate) fn run_health(obd: &mut Obd2, seconds: i32, progress: &dyn Fn(&str)) 
             .collect();
         input.add_snapshot(&snapshot, (now_ms() - start) as f64 / 1000.0);
         snapshots += 1;
+        pace(round, SNAPSHOT_EVERY_MS);
     }
 
     let report = run_health_check(&input);

@@ -66,8 +66,49 @@ fn unknown_rate() -> String {
     .into()
 }
 
-/// How long to wait between two looks when a library has no blocking read.
+/// How long to wait between two looks when the PCAN library takes no event.
 const POLL_MS: u64 = 1;
+
+/// The longest wait for the event before looking anyway, so that a driver
+/// that takes the event but never signals it still works.
+const EVENT_WAIT_MS: u64 = 100;
+
+#[link(name = "kernel32")]
+unsafe extern "system" {
+    fn CreateEventW(
+        attributes: *mut c_void,
+        manual_reset: i32,
+        initial_state: i32,
+        name: *const u16,
+    ) -> *mut c_void;
+    fn WaitForSingleObject(handle: *mut c_void, millis: u32) -> u32;
+    fn CloseHandle(handle: *mut c_void) -> i32;
+}
+
+/// A Windows event that resets itself when a wait ends. The handle is kept
+/// as a number: it belongs to the process, not to a thread.
+struct Event(isize);
+
+impl Event {
+    fn new() -> Option<Event> {
+        // SAFETY: no attributes, no name; auto reset, not signalled.
+        let handle = unsafe { CreateEventW(std::ptr::null_mut(), 0, 0, std::ptr::null()) };
+        (!handle.is_null()).then_some(Event(handle as isize))
+    }
+
+    fn wait(&self, millis: u64) {
+        let millis = u32::try_from(millis).unwrap_or(u32::MAX - 1);
+        // SAFETY: the handle stays open as long as this value lives.
+        unsafe { WaitForSingleObject(self.0 as *mut c_void, millis) };
+    }
+}
+
+impl Drop for Event {
+    fn drop(&mut self) {
+        // SAFETY: opened by `new`, closed once, here.
+        unsafe { CloseHandle(self.0 as *mut c_void) };
+    }
+}
 
 // ---------------------------------------------------------------------------
 // PEAK PCAN-Basic
@@ -95,10 +136,12 @@ type PcanUninitialize = unsafe extern "system" fn(u16) -> u32;
 type PcanRead = unsafe extern "system" fn(u16, *mut PcanMsg, *mut PcanTimestamp) -> u32;
 type PcanWrite = unsafe extern "system" fn(u16, *mut PcanMsg) -> u32;
 type PcanGetValue = unsafe extern "system" fn(u16, u8, *mut c_void, u32) -> u32;
+type PcanSetValue = unsafe extern "system" fn(u16, u8, *mut c_void, u32) -> u32;
 type PcanGetErrorText = unsafe extern "system" fn(u32, u16, *mut c_char) -> u32;
 
 const PCAN_ERROR_OK: u32 = 0;
 const PCAN_ERROR_QRCVEMPTY: u32 = 0x0020;
+const PCAN_RECEIVE_EVENT: u8 = 0x03;
 const PCAN_CHANNEL_CONDITION: u8 = 0x0D;
 const PCAN_CHANNEL_AVAILABLE: u32 = 0x01;
 const PCAN_MESSAGE_EXTENDED: u8 = 0x02;
@@ -156,6 +199,7 @@ struct Pcan {
     read: PcanRead,
     write: PcanWrite,
     get_value: PcanGetValue,
+    set_value: Option<PcanSetValue>,
     error_text: Option<PcanGetErrorText>,
     _library: Library,
 }
@@ -171,6 +215,7 @@ impl Pcan {
                 symbol::<PcanRead>(&library, b"CAN_Read\0"),
                 symbol::<PcanWrite>(&library, b"CAN_Write\0"),
                 symbol::<PcanGetValue>(&library, b"CAN_GetValue\0"),
+                symbol::<PcanSetValue>(&library, b"CAN_SetValue\0"),
                 symbol::<PcanGetErrorText>(&library, b"CAN_GetErrorText\0"),
             )
         };
@@ -180,6 +225,7 @@ impl Pcan {
             Some(read),
             Some(write),
             Some(get_value),
+            set_value,
             error_text,
         ) = functions
         else {
@@ -191,6 +237,7 @@ impl Pcan {
             read,
             write,
             get_value,
+            set_value,
             error_text,
             _library: library,
         })
@@ -208,6 +255,24 @@ impl Pcan {
             )
         };
         status == PCAN_ERROR_OK && condition & PCAN_CHANNEL_AVAILABLE != 0
+    }
+
+    /// Names the event the driver signals for every frame that comes in;
+    /// 0 takes it back. False if the library does not take it.
+    fn set_receive_event(&self, channel: u16, mut handle: isize) -> bool {
+        let Some(set_value) = self.set_value else {
+            return false;
+        };
+        // SAFETY: PCAN_RECEIVE_EVENT reads one HANDLE out of the buffer.
+        let status = unsafe {
+            set_value(
+                channel,
+                PCAN_RECEIVE_EVENT,
+                (&mut handle as *mut isize).cast::<c_void>(),
+                size_of::<isize>() as u32,
+            )
+        };
+        status == PCAN_ERROR_OK
     }
 
     fn error(&self, status: u32) -> String {
@@ -231,10 +296,16 @@ struct PcanLink {
     pcan: Pcan,
     handle: u16,
     channel: String,
+    /// Signalled by the driver for every frame. `None`: look again and again.
+    received: Option<Event>,
 }
 
 impl Drop for PcanLink {
     fn drop(&mut self) {
+        // The driver must not signal a handle that is closed.
+        if self.received.is_some() {
+            self.pcan.set_receive_event(self.handle, 0);
+        }
         // SAFETY: the channel was initialised by this link.
         unsafe { (self.pcan.uninitialize)(self.handle) };
     }
@@ -284,10 +355,16 @@ impl CanLink for PcanLink {
                     data: m.data[..usize::from(m.len).min(8)].to_vec(),
                 });
             }
-            if status != PCAN_ERROR_QRCVEMPTY || now_ms() >= deadline {
+            let left = deadline.saturating_sub(now_ms());
+            if status != PCAN_ERROR_QRCVEMPTY || left == 0 {
                 return None;
             }
-            sleep_ms(POLL_MS);
+            // The queue is empty: a frame that comes from here on signals
+            // the event, also one that came just before the wait.
+            match &self.received {
+                Some(event) => event.wait(left.min(EVENT_WAIT_MS)),
+                None => sleep_ms(POLL_MS),
+            }
         }
     }
 
@@ -341,7 +418,9 @@ pub(crate) fn open_pcan(
             pcan.error(status)
         ));
     }
+    let received = Event::new().filter(|event| pcan.set_receive_event(handle, event.0));
     Ok(Box::new(PcanLink {
+        received,
         pcan,
         handle,
         channel: wanted.to_ascii_uppercase(),

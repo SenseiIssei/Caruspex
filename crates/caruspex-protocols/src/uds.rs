@@ -302,7 +302,13 @@ impl Reassembly {
                 self.answered = true;
             } else if kind == 1 && b.len() >= 3 {
                 self.expected = (usize::from(pci & 0x0F) << 8) | usize::from(b[2]);
-                self.payload = b[3..].to_vec();
+                let mut start = 3;
+                if self.expected == 0 && b.len() >= 7 {
+                    // More than 4095 bytes: the length in four more bytes.
+                    self.expected = u32::from_be_bytes([b[3], b[4], b[5], b[6]]) as usize;
+                    start = 7;
+                }
+                self.payload = b[start..].to_vec();
                 self.first_frame_seen = true;
                 self.next_index = 1;
                 self.answered = true;
