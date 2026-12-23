@@ -1345,7 +1345,7 @@ export const measureHandlers: PartialHandlers = {
     link.customKeys = keys;
     if (keys.length === 0) return;
     if (!link.liveTimer) startLoop();
-    emit("live_state", { running: true });
+    emit("live_state", { running: true, run: link.liveRun });
   },
 
   import_custom_csv: async ({ path }) => {

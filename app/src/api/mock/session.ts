@@ -187,7 +187,7 @@ export function stopLiveLoop(silent = false, tell = true): void {
   if (link.liveTimer) {
     clearInterval(link.liveTimer);
     link.liveTimer = 0;
-    if (tell) emit("live_state", { running: false });
+    if (tell) emit("live_state", { running: false, run: link.liveRun });
     if (!silent) log(t(W, "Messung gestoppt."));
   }
 }
@@ -430,16 +430,20 @@ export const sessionHandlers: PartialHandlers = {
       }
     });
   },
-  start_live: ({ pids, timing }) => {
+  start_live: ({ pids, timing, run }) => {
+    if (run !== undefined) link.liveRun = run;
     link.watchAllowed = !timing;
     link.livePids = pids;
     if (!link.connected || pids.length === 0) return;
     link.liveIndex = 0;
     startLoop();
-    emit("live_state", { running: true });
+    emit("live_state", { running: true, run: link.liveRun });
     log(t(W, "Messung gestartet, %1 Werte im Umlauf.", pids.length));
   },
-  stop_live: () => stopLiveLoop(),
+  stop_live: ({ run }) => {
+    if (run !== undefined) link.liveRun = run;
+    stopLiveLoop();
+  },
   send_raw: async ({ command }) => {
     await wait(120);
     emit("raw_reply", { reply: link.connected ? rawReply(command) : t(W, "(keine Antwort)") });

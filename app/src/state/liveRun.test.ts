@@ -56,6 +56,28 @@ describe("the live measurement of several pages", () => {
   });
 });
 
+describe("a busy backend that reports late", () => {
+  it("does not take the measurement away from the page that started last", async () => {
+    // Start, stop, start while a job runs: the reports of all three come
+    // after the last one was asked for.
+    const late: { running: boolean; run: number }[] = [];
+    let hold = true;
+    const stop = on("live_state", (state) => {
+      if (hold) late.push({ ...state });
+    });
+    await startLive("drive", [0x0c]);
+    await stopLive("drive");
+    await startLive("trip", [0x0d]);
+    hold = false;
+    stop();
+    expect(late.map((s) => s.running)).toContain(false);
+    for (const state of late) emit("live_state", state);
+    expect(liveRunning("trip")).toBe(true);
+    await stopLive("trip");
+    expect(link.liveTimer).toBe(0);
+  });
+});
+
 describe("the live measurement after a lost link that came back by itself", () => {
   const lose = () => {
     emit("closed", { lost: "out of range" });
