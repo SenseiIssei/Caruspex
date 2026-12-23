@@ -294,11 +294,14 @@ KKL ケーブルは K-Line をそのまま通すので、Caruspex 自身がプ�
 
 これまでに Caruspex で実際に試したものを、正直に挙げます。それ以外はすべて規格に沿って作られ、模擬コントロールユニット、偽のゲートウェイ、偽のドライバーでテストされていますが、まだ実車では試していません。
 
-| インターフェース | 車両 | 結果 |
-|---|---|---|
-| FTDI FT232R 搭載の KKL ケーブル（VAG 409.1） | Audi A6 C5 Avant, 2001, 1.8T (AWT) | エンジン、ABS、エアバッグが応答し、識別情報と故障メモリーを読み取り（[#69](https://github.com/SenseiIssei/Caruspex/issues/69)）。全コントロールユニットの検索は 0.24.0 では何も見つからず、0.25.0 で修正済みだが実車では未確認 |
-| STN2232 チップ搭載の OBDLink | なし、車なしでのアダプターのテスト | チップ、ファームウェア、コマンドを正しく認識 |
-| その他すべてのアダプターとインターフェース | | まだ実車では未テスト |
+| 車両 | インターフェース | 動作したもの | 未解決 | バージョンとレポート |
+| --- | --- | --- | --- | --- |
+| Audi A4 B8, 2010, 2.0 TDI (CAHB) | OBD-Diag AGV4000B v1.3 | OBD での車台番号、レディネス、故障 | 個別のコントロールユニット | 0.29.0、[#137](https://github.com/SenseiIssei/Caruspex/issues/137) |
+| Audi A6 C5 Avant, 2001, 1.8T (AWT) | KKL ケーブル、VAG 409.1, FTDI FT232R | • 故障を読み取り：エンジン、ABS、エアバッグ、メーターパネル<br>• 応答あり：イモビライザー<br>• 測定ブロック | • 見つからず：エアコン<br>• 0.30.0 で変更済み、実車ではまだ未確認 | 0.29.0、[#69](https://github.com/SenseiIssei/Caruspex/issues/69) |
+| Audi TT 8N, 1.8T (BAM) | KKL ケーブル、FTDI FT232R | • 故障を読み取り：エンジン、ABS、エアバッグ、メーターパネル<br>• 応答あり：イモビライザー<br>• 測定ブロック | • ときどきしか応答しない：ABS<br>• 見つからず：エアコン<br>• 0.30.0 で変更済み、実車ではまだ未確認 | 0.29.0 ([a2aaf94d](https://github.com/SenseiIssei/Caruspex/commit/a2aaf94d))、[#72](https://github.com/SenseiIssei/Caruspex/issues/72)、[#110](https://github.com/SenseiIssei/Caruspex/issues/110)、[#133](https://github.com/SenseiIssei/Caruspex/issues/133)、ログあり |
+| BMW i4 G26 | ENET ネットワークケーブル | • 28 個のコントロールユニットとその故障<br>• 高電圧バッテリーと走行距離 | このケーブルでの OBD の値 | 0.28.0 ([84e3c5b5](https://github.com/SenseiIssei/Caruspex/commit/84e3c5b5))、[#117](https://github.com/SenseiIssei/Caruspex/issues/117)、[#119](https://github.com/SenseiIssei/Caruspex/issues/119)、ログあり |
+| なし、車なしでのアダプターのテスト | STN2232 チップ搭載の OBDLink | チップ、ファームウェア、コマンドを正しく認識 |  |  |
+|  | その他すべてのアダプターとインターフェース |  | まだ実車では未テスト |  |
 
 ご自分の車で Caruspex を試しましたか？ぜひ[テストレポート](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml)を送ってください。どのレポートもメーカーとインターフェースごとにこの一覧に載ります。
 <!-- /tested -->

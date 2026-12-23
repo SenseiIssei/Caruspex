@@ -189,8 +189,8 @@ export interface Commands {
   // An empty list keeps the loop idle (only manufacturer values, if any).
   // timing: for a time measurement, nothing else gets a tick (no look for
   // new fault codes).
-  start_live: Cmd<{ pids: number[]; timing?: boolean }, void>;
-  stop_live: Cmd<None, void>;
+  start_live: Cmd<{ pids: number[]; timing?: boolean; run?: number }, void>;
+  stop_live: Cmd<{ run?: number }, void>;
   send_raw: Cmd<{ command: string }, void>;
   read_monitors: Cmd<None, void>;
   // Answers with lifetime.
@@ -383,7 +383,8 @@ export interface Events {
   live_values: { rows: LiveRow[] };
   // The live loop was started or has ended, also by a scan, a check or a
   // disconnect (state/liveRun.ts).
-  live_state: { running: boolean };
+  // run: the number of the start or stop this is about, 0 without one.
+  live_state: { running: boolean; run: number };
   vehicle_info: { vin: string; freezeCode: string; freezeRows: LiveRow[] };
   supported_pids: { pids: number[] };
   // After supported_pids when the status was valid: PID 41 and the drive

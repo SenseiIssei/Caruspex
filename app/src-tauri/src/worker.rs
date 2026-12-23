@@ -127,6 +127,8 @@ pub enum Job {
     ReadFaults,
     ClearFaults,
     ReadDetails,
+    /// The number of the start or stop that follows, for `live_state`.
+    LiveRun(u32),
     StartLive(Vec<i32>),
     /// Live values for a time measurement: nothing else gets a tick, not
     /// even the look for new fault codes.
@@ -332,6 +334,8 @@ pub struct Worker {
     poll_timer: Timer,
     poll_pids: Vec<i32>,
     poll_index: usize,
+    /// The number the interface gave the last start or stop it asked for.
+    live_run: u32,
     /// New fault codes while values are read (worker/watch.rs).
     watch: watch::FaultWatch,
     /// The bus of the last control unit scan, so clearing a unit found on
@@ -445,6 +449,7 @@ impl Worker {
             poll_timer: Timer::default(),
             poll_pids: Vec::new(),
             poll_index: 0,
+            live_run: 0,
             watch: watch::FaultWatch::default(),
             uds_bus: StnBus::HighSpeed,
             car_family: None,
@@ -828,6 +833,7 @@ impl Worker {
             Job::ReadFaults => self.refresh_status_and_faults(),
             Job::ClearFaults => self.clear_faults(),
             Job::ReadDetails => self.read_details(),
+            Job::LiveRun(run) => self.live_run = run,
             Job::StartLive(pids) => {
                 self.watch.allowed = true;
                 self.start_live(pids);

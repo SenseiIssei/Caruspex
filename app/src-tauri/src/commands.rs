@@ -1150,7 +1150,15 @@ pub fn read_details(state: State<'_, AppState>) {
 }
 
 #[tauri::command]
-pub fn start_live(state: State<'_, AppState>, pids: Vec<i32>, timing: Option<bool>) {
+pub fn start_live(
+    state: State<'_, AppState>,
+    pids: Vec<i32>,
+    timing: Option<bool>,
+    run: Option<u32>,
+) {
+    if let Some(run) = run {
+        job(&state, Job::LiveRun(run));
+    }
     job(
         &state,
         if timing == Some(true) {
@@ -1162,7 +1170,10 @@ pub fn start_live(state: State<'_, AppState>, pids: Vec<i32>, timing: Option<boo
 }
 
 #[tauri::command]
-pub fn stop_live(state: State<'_, AppState>) {
+pub fn stop_live(state: State<'_, AppState>, run: Option<u32>) {
+    if let Some(run) = run {
+        job(&state, Job::LiveRun(run));
+    }
     job(&state, Job::StopLive);
 }
 
