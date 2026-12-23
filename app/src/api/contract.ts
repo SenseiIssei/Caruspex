@@ -283,6 +283,8 @@ export interface Commands {
   pid_packs: Cmd<None, PidPackInfo[]>;
   // The OBDb packs for the detected car: catalog generation and model year (0 = any).
   obdb_packs: Cmd<{ generationId: number | null; year: number }, PidPackInfo[]>;
+  // The ids of the built-in packs with the battery of the detected car.
+  packs_for_car: Cmd<{ generationId: number | null }, string[]>;
   catalog_brands: Cmd<None, string[]>;
   catalog_models: Cmd<{ brand: string }, string[]>;
   catalog_generations: Cmd<{ brand: string; model: string }, VehicleGenerationInfo[]>;

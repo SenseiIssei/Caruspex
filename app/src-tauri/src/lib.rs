@@ -492,6 +492,7 @@ pub fn run() {
             commands::default_live_pids,
             commands::pid_packs,
             commands::obdb_packs,
+            commands::packs_for_car,
             commands::catalog_brands,
             commands::catalog_models,
             commands::catalog_generations,

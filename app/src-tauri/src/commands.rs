@@ -1488,6 +1488,12 @@ pub fn obdb_packs(generation_id: Option<usize>, year: i32) -> Value {
     knowledge::obdb_packs(generation_id, year)
 }
 
+/// The ids of the built-in packs made for the detected car, best first.
+#[tauri::command]
+pub fn packs_for_car(generation_id: Option<usize>) -> Vec<&'static str> {
+    knowledge::packs_for_car(generation_id)
+}
+
 #[tauri::command]
 pub fn catalog_brands() -> Vec<String> {
     knowledge::catalog_brands()
