@@ -1378,6 +1378,9 @@ fn one_table_names_the_models_of_all_makers() {
         ("TSMLYE21S00000001", "Suzuki Vitara LY"),
         ("JMBXDGG2WHZ000001", "Mitsubishi Outlander GF"),
         ("YS3FB45S041000001", "Saab 9-3 II"),
+        // Position 10 and 11, year and plant, tell the cars of BYD apart.
+        ("LGXCE4CB5P2000001", "BYD Atto 3 I"),
+        ("L1NNSGHA0S0000001", "Xpeng G6 I"),
         ("KL3CD26RJ9B000001", "Holden Captiva CG"),
         ("3G0AXXEV5KL000001", "Holden Equinox I"),
         ("MMU147DK0EH000001", "Holden Colorado RG"),
@@ -1394,6 +1397,8 @@ fn one_table_names_the_models_of_all_makers() {
         ("JF1ZN6L70H1000001", "Toyota"),
         ("KL1MF48D9BC100007", "Chevrolet"),
         ("3G0AXXEV5KL000001", "Holden"),
+        // Has the maker code of Maxus.
+        ("LSFJM11C0SA000001", "MG"),
     ] {
         assert_eq!(decode_vin(vin, 2026).brand, brand, "{vin}");
     }

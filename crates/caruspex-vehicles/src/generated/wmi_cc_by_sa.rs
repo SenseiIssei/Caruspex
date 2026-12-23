@@ -82,7 +82,7 @@
     w("LVU", "Chery Automobile (Jetour, Omoda, Jaecoo)", "Chery|Omoda|Jaecoo", STD, NO_CODE, NO_COUNTRY),
     w("L1N", "XPeng Motors", "Xpeng", STD, NO_CODE, NO_COUNTRY),
     w("LMV", "XPeng Motors (G3, made by Haima)", "Xpeng", STD, NO_CODE, NO_COUNTRY),
-    w("LJ1", "NIO", "NIO", STD, NO_CODE, NO_COUNTRY),
+    w("LJ1", "JAC, NIO", "JAC|NIO", STD, NO_CODE, NO_COUNTRY),
     w("HLX", "Li Auto", "Li Auto", STD, NO_CODE, NO_COUNTRY),
     w("LW4", "Li Auto", "Li Auto", STD, NO_CODE, NO_COUNTRY),
     w("HXM", "Xiaomi Auto", "Xiaomi", STD, NO_CODE, NO_COUNTRY),

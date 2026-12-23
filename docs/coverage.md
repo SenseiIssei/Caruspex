@@ -4,11 +4,11 @@ Geschrieben von `tools/coverage.py` aus den Dateien im Repo, nicht von Hand änd
 
 | Stand | Anzahl |
 |---|---:|
-| Marken im Katalog (Pkw und Transporter) | 114 |
-| Modelle | 1.471 |
-| Baureihen | 2.466 |
-| Baureihen, die 2024 oder später gebaut werden | 776 |
-| Modelljahre (Baureihe mal Baujahr, bis 2027) | 19.756 |
+| Marken im Katalog (Pkw und Transporter) | 115 |
+| Modelle | 1.563 |
+| Baureihen | 2.585 |
+| Baureihen, die 2024 oder später gebaut werden | 799 |
+| Modelljahre (Baureihe mal Baujahr, bis 2027) | 20.509 |
 | OBDb: Autos mit Werten | 643 |
 | OBDb: Werte | 185.736 |
 
@@ -18,13 +18,13 @@ Anteil der Baureihen, für die etwas da ist. "Gewichtet" zählt jede Baureihe so
 
 | Was | alle Baureihen | gebaut ab 2024 | gewichtet Europa | gewichtet USA | zählt für |
 |---|---:|---:|---:|---:|---:|
-| Baureihe aus der VIN | 92 % | 90 % | 100 % | 99 % | 344 |
-| Maße | 59 % | 71 % | 87 % | 43 % | 2466 |
-| Motorcodes | 2 % | 1 % | 17 % | 3 % | 2256 |
-| OBDb-Werte | 52 % | 54 % | 76 % | 94 % | 2191 |
-| Steuergeräte | 84 % | 76 % | 97 % | 100 % | 1696 |
-| Herstellercodes | 75 % | 66 % | 76 % | 100 % | 2191 |
-| OBD-Buchse | 35 % | 36 % | 66 % | 58 % | 2191 |
+| Baureihe aus der VIN | 92 % | 90 % | 100 % | 99 % | 346 |
+| Maße | 57 % | 69 % | 87 % | 43 % | 2585 |
+| Motorcodes | 2 % | 1 % | 17 % | 3 % | 2366 |
+| OBDb-Werte | 50 % | 53 % | 76 % | 94 % | 2308 |
+| Steuergeräte | 84 % | 75 % | 97 % | 100 % | 1783 |
+| Herstellercodes | 75 % | 65 % | 76 % | 100 % | 2308 |
+| OBD-Buchse | 33 % | 35 % | 66 % | 58 % | 2308 |
 
 Der Katalog selbst kennt 97,8 % der gezählten Autos in Europa und 98,7 % in den USA (Baujahre ab 1990).
 
@@ -292,14 +292,14 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | Austin | 3 | 1980 bis 1994 |  | 100 % | 0 % |  |  |  |  | 0,0 |
 | Avatr | 3 | 2022 bis heute |  | 67 % | 0 % | 0 % | 0 % | 0 % | 50 % | 0,0 |
 | Bentley | 8 | 1980 bis heute |  | 84 % | 0 % | 14 % | 0 % | 0 % | 0 % | 0,4 |
-| BMW | 75 | 1975 bis heute |  | 88 % | 9 % | 88 % | 100 % | 91 % | 55 % | 62,3 |
+| BMW | 77 | 1975 bis heute |  | 86 % | 8 % | 86 % | 100 % | 91 % | 54 % | 62,3 |
 | Bugatti | 3 | 1991 bis 2024 |  | 100 % | 0 % | 0 % | 0 % | 0 % | 0 % | 0,0 |
-| Buick | 22 | 1992 bis heute |  | 35 % | 0 % | 45 % | 100 % | 100 % | 41 % | 14,1 |
-| BYD | 12 | 2020 bis heute |  | 100 % | 0 % | 17 % | 0 % | 0 % | 42 % | 1,6 |
+| Buick | 25 | 1992 bis heute |  | 31 % | 0 % | 40 % | 100 % | 100 % | 36 % | 14,1 |
+| BYD | 15 | 2020 bis heute |  | 80 % | 0 % | 13 % | 0 % | 0 % | 33 % | 1,6 |
 | Cadillac | 33 | 1992 bis heute |  | 46 % | 0 % | 54 % | 100 % | 100 % | 41 % | 9,9 |
 | Chery | 4 | 2016 bis heute |  | 100 % | 0 % | 0 % | 0 % | 0 % | 50 % | 0,0 |
-| Chevrolet | 95 | 1976 bis heute |  | 33 % | 0 % | 74 % | 100 % | 100 % | 43 % | 129,1 |
-| Chrysler | 19 | 1987 bis heute |  | 41 % | 0 % | 35 % | 100 % | 100 % | 50 % | 15,2 |
+| Chevrolet | 101 | 1976 bis heute |  | 31 % | 0 % | 69 % | 100 % | 100 % | 40 % | 129,1 |
+| Chrysler | 25 | 1987 bis heute |  | 31 % | 0 % | 26 % | 100 % | 100 % | 37 % | 15,2 |
 | Citroën | 52 | 1948 bis heute |  | 73 % | 0 % | 2 % | 100 % | 0 % | 16 % | 29,9 |
 | Cupra | 7 | 2018 bis heute | 100 % | 100 % | 0 % | 71 % | 100 % | 100 % | 43 % | 3,1 |
 | Dacia | 15 | 1969 bis heute |  | 97 % | 7 % | 57 % | 100 % | 0 % | 0 % | 7,9 |
@@ -307,36 +307,37 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | Daihatsu | 20 | 1983 bis heute |  | 59 % | 0 % | 6 % | 0 % | 0 % | 18 % | 1,8 |
 | Deepal | 2 | 2026 bis heute |  | 100 % | 0 % | 0 % | 0 % | 0 % | 0 % | 0,0 |
 | DeLorean | 1 | 1981 bis 1983 |  | 100 % | 0 % |  |  |  |  | 0,0 |
-| Dodge | 28 | 1992 bis heute |  | 25 % | 0 % | 49 % | 100 % | 100 % | 46 % | 36,5 |
-| Dongfeng | 1 | 2024 bis heute |  | 100 % |  | 0 % | 0 % | 0 % | 0 % | 0,0 |
+| Dodge | 34 | 1992 bis heute |  | 21 % | 0 % | 41 % | 100 % | 100 % | 38 % | 36,5 |
+| Dongfeng | 3 | 2024 bis heute |  | 33 % | 0 % | 0 % | 0 % | 0 % | 0 % | 0,0 |
 | DS | 9 | 2009 bis heute |  | 86 % | 0 % | 0 % | 100 % | 0 % | 0 % | 2,6 |
 | Ferrari | 29 | 1975 bis heute |  | 91 % | 0 % | 0 % | 0 % | 0 % | 0 % | 0,3 |
-| Fiat | 51 | 1969 bis heute |  | 66 % | 0 % | 23 % | 100 % | 100 % | 7 % | 24,1 |
+| Fiat | 54 | 1969 bis heute |  | 62 % | 0 % | 24 % | 100 % | 100 % | 7 % | 24,1 |
 | Fisker | 2 | 2011 bis 2024 |  | 100 % | 0 % | 0 % | 0 % | 0 % | 25 % | 0,0 |
 | Ford | 142 | 1976 bis heute |  | 32 % | 1 % | 78 % | 100 % | 100 % | 45 % | 221,7 |
 | GAC | 1 | 2024 bis heute | 0 % | 0 % |  | 100 % | 0 % | 0 % | 0 % | 0,0 |
 | Geely | 5 | 2009 bis heute |  | 100 % | 0 % | 0 % | 0 % | 0 % | 20 % | 0,1 |
 | Genesis | 8 | 2016 bis heute |  | 47 % | 0 % | 61 % | 100 % | 100 % | 50 % | 1,1 |
-| GMC | 23 | 1988 bis heute |  | 7 % | 0 % | 83 % | 100 % | 100 % | 39 % | 30,7 |
-| Great Wall | 5 | 2019 bis heute |  | 5 % | 0 % | 35 % | 0 % | 0 % | 50 % | 0,0 |
-| Holden | 6 | 2002 bis 2020 |  | 17 % | 0 % | 100 % | 100 % | 100 % | 33 % | 0,0 |
+| GMC | 26 | 1988 bis heute |  | 6 % | 0 % | 73 % | 100 % | 100 % | 35 % | 30,7 |
+| Great Wall | 9 | 2014 bis heute |  | 3 % | 0 % | 19 % | 0 % | 0 % | 28 % | 0,0 |
+| Holden | 20 | 2002 bis 2021 |  | 5 % | 0 % | 35 % | 100 % | 100 % | 10 % | 0,0 |
 | Honda | 76 | 1981 bis heute |  | 54 % | 0 % | 82 % | 100 % | 100 % | 43 % | 114,4 |
 | Hongqi | 4 | 2019 bis heute |  | 44 % | 0 % | 0 % | 0 % | 0 % | 50 % | 0,0 |
 | Hummer | 3 | 1992 bis 2010 |  | 75 % | 0 % | 0 % | 100 % | 100 % | 33 % | 0,4 |
-| Hyundai | 80 | 1975 bis heute |  | 49 % | 0 % | 75 % | 100 % | 100 % | 39 % | 77,0 |
+| Hyundai | 81 | 1975 bis heute |  | 49 % | 0 % | 74 % | 100 % | 100 % | 39 % | 77,0 |
 | INEOS | 2 | 2022 bis heute |  | 50 % | 0 % | 0 % | 0 % | 0 % | 50 % | 0,1 |
 | Infiniti | 26 | 1990 bis heute |  | 32 % | 0 % | 49 % | 100 % | 100 % | 40 % | 8,9 |
 | Isuzu | 10 | 1981 bis heute |  | 35 % | 0 % | 0 % | 0 % | 100 % | 29 % | 1,1 |
+| JAC | 2 | 2022 bis heute |  | 0 % |  | 0 % | 0 % | 0 % | 0 % | 0,0 |
 | Jaecoo | 3 | 2023 bis heute |  | 100 % | 0 % | 0 % | 0 % | 0 % | 50 % | 0,5 |
 | Jaguar | 17 | 1975 bis heute |  | 90 % | 0 % | 42 % | 100 % | 100 % | 0 % | 5,9 |
-| Jeep | 23 | 1984 bis heute |  | 62 % | 0 % | 86 % | 100 % | 100 % | 39 % | 41,3 |
-| Kia | 64 | 1987 bis heute |  | 62 % | 0 % | 79 % | 100 % | 100 % | 45 % | 79,6 |
+| Jeep | 24 | 1984 bis heute |  | 59 % | 0 % | 83 % | 100 % | 100 % | 37 % | 41,3 |
+| Kia | 66 | 1987 bis heute |  | 61 % | 0 % | 77 % | 100 % | 100 % | 43 % | 79,6 |
 | Lada | 9 | 1977 bis heute |  | 78 % | 0 % | 0 % | 0 % | 0 % | 0 % | 0,0 |
 | Lamborghini | 9 | 1974 bis heute |  | 97 % | 0 % | 0 % | 0 % | 0 % | 0 % | 0,1 |
-| Lancia | 17 | 1979 bis heute |  | 59 % | 0 % | 0 % | 100 % | 100 % | 0 % | 0,3 |
+| Lancia | 19 | 1979 bis heute |  | 53 % | 0 % | 0 % | 100 % | 100 % | 0 % | 0,3 |
 | Land Rover | 21 | 1970 bis heute |  | 70 % | 0 % | 70 % | 100 % | 100 % | 0 % | 18,1 |
 | Leapmotor | 6 | 2020 bis heute |  | 83 % | 0 % | 0 % | 0 % | 0 % | 33 % | 0,3 |
-| Lexus | 42 | 1989 bis heute |  | 60 % | 0 % | 69 % | 100 % | 100 % | 41 % | 21,8 |
+| Lexus | 43 | 1989 bis heute |  | 58 % | 0 % | 67 % | 100 % | 100 % | 40 % | 21,8 |
 | Li Auto | 5 | 2022 bis heute |  | 40 % | 0 % | 0 % | 0 % | 0 % | 50 % | 0,0 |
 | Lincoln | 19 | 1990 bis heute |  | 18 % | 0 % | 66 % | 100 % | 100 % | 42 % | 4,9 |
 | Lotus | 9 | 1976 bis heute |  | 92 % | 0 % | 0 % | 0 % | 0 % | 0 % | 0,2 |
@@ -345,45 +346,45 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | Mahindra | 6 | 2020 bis heute |  | 46 % | 0 % | 0 % | 0 % | 0 % | 50 % | 0,0 |
 | Maserati | 13 | 1981 bis heute |  | 98 % | 0 % | 8 % | 0 % | 0 % | 0 % | 0,5 |
 | Matra | 1 | 1980 bis 1984 |  | 75 % | 0 % |  |  |  |  | 0,0 |
-| Maxus | 6 | 2017 bis heute |  | 67 % | 0 % | 0 % | 0 % | 0 % | 50 % | 0,4 |
+| Maxus | 13 | 2011 bis heute |  | 31 % | 0 % | 0 % | 0 % | 0 % | 23 % | 0,4 |
 | Maybach | 1 | 2002 bis 2012 | 100 % | 0 % | 0 % | 0 % | 100 % | 100 % | 0 % | 0,0 |
 | Mazda | 64 | 1978 bis heute |  | 50 % | 0 % | 64 % | 100 % | 100 % | 35 % | 32,8 |
 | McLaren | 9 | 1992 bis heute |  | 81 % | 0 % | 0 % | 0 % | 0 % | 0 % | 0,0 |
-| Mercedes-Benz | 84 | 1971 bis heute | 94 % | 81 % | 6 % | 63 % | 100 % | 100 % | 49 % | 67,9 |
+| Mercedes-Benz | 86 | 1971 bis heute | 94 % | 79 % | 6 % | 63 % | 100 % | 100 % | 49 % | 67,9 |
 | Mercury | 12 | 1992 bis 2011 |  | 8 % | 0 % | 0 % | 100 % | 100 % | 33 % | 2,4 |
-| MG | 25 | 1995 bis heute |  | 68 % | 0 % | 56 % | 100 % | 0 % | 2 % | 5,8 |
+| MG | 30 | 1995 bis heute |  | 57 % | 0 % | 47 % | 100 % | 0 % | 2 % | 5,8 |
 | Mini | 11 | 1959 bis heute |  | 43 % | 0 % | 90 % | 100 % | 90 % | 55 % | 20,1 |
-| Mitsubishi | 51 | 1982 bis heute |  | 50 % | 0 % | 37 % | 100 % | 100 % | 27 % | 16,4 |
+| Mitsubishi | 58 | 1982 bis heute |  | 44 % | 0 % | 34 % | 100 % | 100 % | 23 % | 16,4 |
 | NIO | 7 | 2018 bis heute |  | 71 % |  | 0 % | 0 % | 0 % | 43 % | 0,0 |
-| Nissan | 103 | 1981 bis heute |  | 35 % | 0 % | 72 % | 100 % | 100 % | 42 % | 115,6 |
-| Oldsmobile | 9 | 1982 bis 2004 |  | 39 % | 0 % | 0 % |  | 100 % | 31 % | 0,4 |
+| Nissan | 109 | 1981 bis heute |  | 33 % | 0 % | 72 % | 100 % | 100 % | 41 % | 115,6 |
+| Oldsmobile | 10 | 1982 bis 2004 |  | 35 % | 0 % | 0 % |  | 100 % | 28 % | 0,4 |
 | Omoda | 2 | 2022 bis heute |  | 100 % | 0 % | 0 % | 0 % | 0 % | 25 % | 0,4 |
-| Opel | 62 | 1977 bis heute |  | 84 % | 5 % | 3 % | 100 % | 0 % | 39 % | 69,3 |
+| Opel | 63 | 1977 bis heute |  | 83 % | 5 % | 3 % | 100 % | 0 % | 38 % | 69,3 |
 | ORA | 2 | 2021 bis heute |  | 38 % |  | 0 % | 0 % | 0 % | 50 % | 0,0 |
 | Peugeot | 50 | 1972 bis heute |  | 77 % | 0 % | 47 % | 100 % | 0 % | 21 % | 52,1 |
 | Plymouth | 7 | 1978 bis 2002 |  | 61 % | 0 % | 0 % |  | 0 % | 50 % | 0,1 |
 | Polestar | 5 | 2019 bis heute |  | 100 % | 0 % | 40 % | 0 % | 0 % | 0 % | 1,4 |
-| Pontiac | 18 | 1982 bis 2010 |  | 36 % | 0 % | 0 % | 100 % | 100 % | 43 % | 3,5 |
+| Pontiac | 23 | 1982 bis 2010 |  | 28 % | 0 % | 0 % | 100 % | 100 % | 32 % | 3,5 |
 | Porsche | 30 | 1973 bis heute | 77 % | 63 % | 0 % | 74 % | 100 % | 100 % | 35 % | 6,3 |
 | Proton | 5 | 2016 bis heute |  | 65 % | 0 % | 0 % | 0 % | 0 % | 50 % | 0,0 |
-| Ram | 5 | 2009 bis heute |  | 40 % | 0 % | 100 % | 100 % | 100 % | 50 % | 19,6 |
+| Ram | 7 | 2009 bis heute |  | 29 % | 0 % | 71 % | 100 % | 100 % | 36 % | 19,6 |
 | Renault | 70 | 1961 bis heute |  | 75 % | 3 % | 51 % | 100 % | 0 % | 4 % | 49,0 |
 | Rivian | 3 | 2021 bis heute |  | 25 % |  | 0 % | 0 % | 0 % | 0 % | 0,1 |
 | Rolls-Royce | 9 | 1980 bis heute |  | 83 % | 0 % | 0 % | 100 % | 88 % | 0 % | 0,1 |
 | Rover | 12 | 1976 bis 2005 |  | 56 % | 0 % | 0 % |  | 0 % | 0 % | 0,2 |
 | Saab | 10 | 1968 bis 2014 |  | 72 % | 0 % | 0 % | 0 % | 100 % | 0 % | 1,8 |
-| Saturn | 9 | 1991 bis 2010 |  | 36 % | 0 % | 0 % | 100 % | 100 % | 44 % | 2,1 |
+| Saturn | 10 | 1991 bis 2010 |  | 32 % | 0 % | 0 % | 100 % | 100 % | 40 % | 2,1 |
 | Scion | 10 | 2003 bis 2016 |  | 30 % | 0 % | 52 % | 100 % | 100 % | 50 % | 3,0 |
 | SEAT | 28 | 1982 bis heute | 86 % | 83 % | 4 % | 58 % | 100 % | 100 % | 42 % | 18,4 |
 | Škoda | 28 | 1976 bis heute | 93 % | 96 % | 12 % | 24 % | 100 % | 100 % | 63 % | 26,7 |
 | Smart | 9 | 1998 bis heute | 67 % | 83 % | 0 % | 33 % | 100 % | 100 % | 33 % | 2,0 |
 | SsangYong | 13 | 1993 bis heute |  | 60 % | 0 % | 0 % | 0 % | 0 % | 35 % | 0,5 |
-| Subaru | 43 | 1984 bis heute |  | 54 % | 0 % | 83 % | 100 % | 100 % | 42 % | 20,5 |
-| Suzuki | 35 | 1981 bis heute |  | 63 % | 0 % | 40 % | 0 % | 100 % | 30 % | 18,5 |
+| Subaru | 45 | 1984 bis heute |  | 52 % | 0 % | 82 % | 100 % | 100 % | 40 % | 20,5 |
+| Suzuki | 43 | 1981 bis heute |  | 51 % | 0 % | 32 % | 0 % | 100 % | 24 % | 18,5 |
 | Talbot | 3 | 1977 bis 1987 |  | 75 % | 0 % |  |  |  |  | 0,0 |
 | Tata | 6 | 2016 bis heute |  | 67 % | 0 % | 0 % | 0 % | 0 % | 50 % | 0,0 |
 | Tesla | 7 | 2008 bis heute |  | 86 % |  |  |  |  |  | 17,1 |
-| Toyota | 134 | 1979 bis heute |  | 41 % | 2 % | 78 % | 100 % | 100 % | 42 % | 194,2 |
+| Toyota | 145 | 1979 bis heute |  | 38 % | 2 % | 73 % | 100 % | 100 % | 39 % | 194,2 |
 | Trabant | 2 | 1964 bis 1991 |  | 62 % | 0 % |  |  |  |  | 0,0 |
 | VinFast | 9 | 2019 bis heute |  | 33 % | 0 % | 0 % | 0 % | 0 % | 44 % | 0,0 |
 | Volkswagen | 97 | 1938 bis heute | 94 % | 75 % | 19 % | 72 % | 100 % | 100 % | 51 % | 127,0 |
@@ -634,7 +635,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 
 </details>
 
-<details><summary>BMW (75)</summary>
+<details><summary>BMW (77)</summary>
 
 | Baureihe | Baujahre | Baureihe aus der VIN | Maße | Motorcodes | OBDb-Werte | Steuergeräte | Herstellercodes | OBD-Buchse |
 |---|---|---|---|---|---|---|---|---|
@@ -655,6 +656,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | 2er Gran Tourer F46 | 2015 bis 2022 |  | ja | nein | ja | ja | ja | teils |
 | 2er Active Tourer U06 | ab 2021 |  | ja | nein | ja | ja | ja | teils |
 | 2er Gran Coupé F44 | ab 2019 |  | nein | nein | ja | ja | ja | teils |
+| 2er Gran Coupé F74 | ab 2024 |  | nein | nein | ja | ja | ja | nein |
 | 4er F32 | 2013 bis 2020 |  | ja | nein | teils | ja | ja | teils |
 | 4er Gran Coupé F36 | 2014 bis 2021 |  | ja | nein | nein | ja | ja | teils |
 | 4er G22 | ab 2020 |  | ja | nein | ja | ja | ja | teils |
@@ -666,6 +668,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | 5er F10 | 2010 bis 2017 |  | ja | ja | ja | ja | ja | ja |
 | 5er G30 | 2017 bis 2023 |  | ja | nein | ja | ja | ja | ja |
 | 5er G60 | ab 2023 |  | ja | nein | ja | ja | ja | teils |
+| 5er Gran Turismo F07 | 2009 bis 2017 |  | nein | nein | nein | ja | ja | teils |
 | 6er E24 | 1976 bis 1989 |  | teils | nein |  |  |  |  |
 | 6er E63 | 2003 bis 2010 |  | ja | nein | teils | ja | ja | teils |
 | 6er F12 | 2011 bis 2018 |  | ja | nein | ja | ja | ja | teils |
@@ -726,7 +729,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 
 </details>
 
-<details><summary>Buick (22)</summary>
+<details><summary>Buick (25)</summary>
 
 | Baureihe | Baujahre | Baureihe aus der VIN | Maße | Motorcodes | OBDb-Werte | Steuergeräte | Herstellercodes | OBD-Buchse |
 |---|---|---|---|---|---|---|---|---|
@@ -752,10 +755,13 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | Envision II | ab 2021 |  | nein | nein | ja | ja | ja | nein |
 | Verano I | 2012 bis 2017 |  | teils | nein | nein | ja | ja | teils |
 | Envista I | ab 2024 |  | nein | nein | nein | ja | ja | nein |
+| Terraza I | 2005 bis 2007 |  | nein | nein | nein |  | ja | nein |
+| Riviera VIII | 1995 bis 1999 |  | nein | nein | nein |  | ja | nein |
+| Cascada I | 2016 bis 2019 |  | nein | nein | nein | ja | ja | nein |
 
 </details>
 
-<details><summary>BYD (12)</summary>
+<details><summary>BYD (15)</summary>
 
 | Baureihe | Baujahre | Baureihe aus der VIN | Maße | Motorcodes | OBDb-Werte | Steuergeräte | Herstellercodes | OBD-Buchse |
 |---|---|---|---|---|---|---|---|---|
@@ -771,6 +777,9 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | Atto 2 I | ab 2024 |  | ja | nein | nein | nein | nein | teils |
 | Dolphin G I | ab 2026 |  | ja | nein | nein | nein | nein | nein |
 | ETP3 I | ab 2022 |  | ja |  | nein | nein | nein | nein |
+| Shark 6 I | ab 2024 |  | nein | nein | nein | nein | nein | nein |
+| Sealion 5 I | ab 2025 |  | nein | nein | nein | nein | nein | nein |
+| Sealion 8 I | ab 2025 |  | nein | nein | nein | nein | nein | nein |
 
 </details>
 
@@ -825,7 +834,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 
 </details>
 
-<details><summary>Chevrolet (95)</summary>
+<details><summary>Chevrolet (101)</summary>
 
 | Baureihe | Baujahre | Baureihe aus der VIN | Maße | Motorcodes | OBDb-Werte | Steuergeräte | Herstellercodes | OBD-Buchse |
 |---|---|---|---|---|---|---|---|---|
@@ -924,10 +933,16 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | Sail II | 2010 bis 2015 |  | nein | nein | ja | ja | ja | nein |
 | Sail III | ab 2015 |  | nein | nein | ja | ja | ja | nein |
 | Spin I | ab 2012 |  | nein | nein | ja | ja | ja | nein |
+| Tracker I | 1989 bis 1998 |  | nein | nein | nein |  | ja | nein |
+| Tracker II | 1999 bis 2004 |  | nein | nein | nein |  | ja | nein |
+| Prizm II | 1998 bis 2002 |  | nein | nein | nein |  | ja | nein |
+| SS I | 2014 bis 2017 |  | nein | nein | nein | ja | ja | nein |
+| Caprice PPV I | 2011 bis 2017 |  | nein | nein | nein | ja | ja | nein |
+| City Express I | 2015 bis 2018 |  | nein | nein | nein | ja | ja | nein |
 
 </details>
 
-<details><summary>Chrysler (19)</summary>
+<details><summary>Chrysler (25)</summary>
 
 | Baureihe | Baujahre | Baureihe aus der VIN | Maße | Motorcodes | OBDb-Werte | Steuergeräte | Herstellercodes | OBD-Buchse |
 |---|---|---|---|---|---|---|---|---|
@@ -950,6 +965,12 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | Concorde II | 1998 bis 2004 |  | teils | nein | nein |  | ja | teils |
 | Crossfire I | 2003 bis 2008 |  | ja | nein | nein | ja | ja | teils |
 | Pacifica I | 2004 bis 2008 |  | nein | nein | ja | ja | ja | teils |
+| Aspen I | 2007 bis 2009 |  | nein | nein | nein | ja | ja | nein |
+| Cirrus I | 1995 bis 2000 |  | nein | nein | nein |  | ja | nein |
+| LHS I | 1994 bis 1997 |  | nein | nein | nein |  | ja | nein |
+| LHS II | 1999 bis 2001 |  | nein | nein | nein |  | ja | nein |
+| Stratus I | 1995 bis 2000 |  | nein | nein | nein |  | ja | nein |
+| Neon I | 1995 bis 1999 |  | nein | nein | nein |  | ja | nein |
 
 </details>
 
@@ -1110,7 +1131,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 
 </details>
 
-<details><summary>Dodge (28)</summary>
+<details><summary>Dodge (34)</summary>
 
 | Baureihe | Baujahre | Baureihe aus der VIN | Maße | Motorcodes | OBDb-Werte | Steuergeräte | Herstellercodes | OBD-Buchse |
 |---|---|---|---|---|---|---|---|---|
@@ -1142,14 +1163,22 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | Ram II | 1994 bis 2001 |  | nein | nein | nein |  | ja | teils |
 | Ram III | 2002 bis 2008 |  | nein | nein | nein | ja | ja | teils |
 | Hornet I | 2023 bis 2025 |  | nein | nein | ja | ja | ja | teils |
+| Stratus II | 2001 bis 2006 |  | nein | nein | nein |  | ja | nein |
+| Avenger I | 1995 bis 2000 |  | nein | nein | nein |  | ja | nein |
+| Intrepid I | 1993 bis 1997 |  | nein | nein | nein |  | ja | nein |
+| Ram Van III | 1994 bis 2003 |  | nein | nein | nein |  | ja | nein |
+| Sprinter T1N | 2003 bis 2006 |  | nein | nein | nein |  | ja | nein |
+| Sprinter NCV3 | 2007 bis 2009 |  | nein | nein | nein | ja | ja | nein |
 
 </details>
 
-<details><summary>Dongfeng (1)</summary>
+<details><summary>Dongfeng (3)</summary>
 
 | Baureihe | Baujahre | Baureihe aus der VIN | Maße | Motorcodes | OBDb-Werte | Steuergeräte | Herstellercodes | OBD-Buchse |
 |---|---|---|---|---|---|---|---|---|
 | Box I | ab 2024 |  | ja |  | nein | nein | nein | nein |
+| 007 I | ab 2024 |  | nein | nein | nein | nein | nein | nein |
+| Vigo I | ab 2024 |  | nein |  | nein | nein | nein | nein |
 
 </details>
 
@@ -1205,7 +1234,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 
 </details>
 
-<details><summary>Fiat (51)</summary>
+<details><summary>Fiat (54)</summary>
 
 | Baureihe | Baujahre | Baureihe aus der VIN | Maße | Motorcodes | OBDb-Werte | Steuergeräte | Herstellercodes | OBD-Buchse |
 |---|---|---|---|---|---|---|---|---|
@@ -1260,6 +1289,9 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | Ducato III | ab 2006 |  | nein | nein | nein | ja | ja | nein |
 | Talento I | 2016 bis 2021 |  | ja | nein | nein | ja | ja | nein |
 | Fastback I | ab 2022 |  | nein | nein | ja | ja | ja | nein |
+| Linea I | 2007 bis 2015 |  | nein | nein | nein | ja | ja | nein |
+| Albea I | 2002 bis 2012 |  | nein | nein | nein | ja | ja | nein |
+| 500e I | 2013 bis 2019 |  | nein |  | ja | ja | ja | nein |
 
 </details>
 
@@ -1456,7 +1488,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 
 </details>
 
-<details><summary>GMC (23)</summary>
+<details><summary>GMC (26)</summary>
 
 | Baureihe | Baujahre | Baureihe aus der VIN | Maße | Motorcodes | OBDb-Werte | Steuergeräte | Herstellercodes | OBD-Buchse |
 |---|---|---|---|---|---|---|---|---|
@@ -1483,10 +1515,13 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | Canyon III | ab 2023 |  | nein | nein | ja | ja | ja | nein |
 | Savana I | ab 1996 |  | nein | nein | nein | ja | ja | teils |
 | Hummer EV I | ab 2022 |  | nein |  | nein | ja | ja | teils |
+| Sonoma II | 1994 bis 2004 |  | nein | nein | nein |  | ja | nein |
+| Safari II | 1995 bis 2005 |  | nein | nein | nein |  | ja | nein |
+| Suburban GMT400 | 1992 bis 1999 |  | nein | nein | nein |  | ja | nein |
 
 </details>
 
-<details><summary>Great Wall (5)</summary>
+<details><summary>Great Wall (9)</summary>
 
 | Baureihe | Baujahre | Baureihe aus der VIN | Maße | Motorcodes | OBDb-Werte | Steuergeräte | Herstellercodes | OBD-Buchse |
 |---|---|---|---|---|---|---|---|---|
@@ -1495,10 +1530,14 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | WEY Coffee 01 I | ab 2021 |  | nein | nein | nein | nein | nein | teils |
 | Tank 300 I | ab 2020 |  | nein | nein | nein | nein | nein | teils |
 | Poer I | ab 2019 |  | nein | nein | nein | nein | nein | teils |
+| Haval H2 I | 2014 bis 2021 |  | nein | nein | nein | nein | nein | nein |
+| Haval H9 I | ab 2014 |  | nein | nein | nein | nein | nein | nein |
+| Tank 500 I | ab 2021 |  | nein | nein | nein | nein | nein | nein |
+| Cannon Alpha I | ab 2024 |  | nein | nein | nein | nein | nein | nein |
 
 </details>
 
-<details><summary>Holden (6)</summary>
+<details><summary>Holden (20)</summary>
 
 | Baureihe | Baujahre | Baureihe aus der VIN | Maße | Motorcodes | OBDb-Werte | Steuergeräte | Herstellercodes | OBD-Buchse |
 |---|---|---|---|---|---|---|---|---|
@@ -1508,6 +1547,20 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | Colorado RG | 2012 bis 2020 |  | nein | nein | ja | ja | ja | teils |
 | Cruze YG | 2002 bis 2006 |  | nein | nein | ja |  | ja | nein |
 | Cruze JG | 2009 bis 2016 |  | nein | nein | ja | ja | ja | nein |
+| Captiva CG | 2006 bis 2018 |  | nein | nein | nein | ja | ja | nein |
+| Barina TK | 2005 bis 2012 |  | nein | nein | nein | ja | ja | nein |
+| Barina TM | 2011 bis 2019 |  | nein | nein | nein | ja | ja | nein |
+| Barina Spark MJ | 2010 bis 2016 |  | nein | nein | nein | ja | ja | nein |
+| Spark MP | 2016 bis 2020 |  | nein | nein | nein | ja | ja | nein |
+| Trax TJ | 2013 bis 2020 |  | nein | nein | nein | ja | ja | nein |
+| Astra BL | 2017 bis 2019 |  | nein | nein | nein | ja | ja | nein |
+| Malibu I | 2012 bis 2017 |  | nein | nein | nein | ja | ja | nein |
+| Epica I | 2007 bis 2012 |  | nein | nein | nein | ja | ja | nein |
+| Viva I | 2005 bis 2010 |  | nein | nein | nein | ja | ja | nein |
+| Statesman WM | 2006 bis 2013 |  | nein | nein | nein | ja | ja | nein |
+| Colorado RC | 2008 bis 2012 |  | nein | nein | ja | ja | ja | nein |
+| Equinox I | 2017 bis 2021 |  | nein | nein | nein | ja | ja | nein |
+| Acadia I | 2018 bis 2021 |  | nein | nein | nein | ja | ja | nein |
 
 </details>
 
@@ -1615,7 +1668,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 
 </details>
 
-<details><summary>Hyundai (80)</summary>
+<details><summary>Hyundai (81)</summary>
 
 | Baureihe | Baujahre | Baureihe aus der VIN | Maße | Motorcodes | OBDb-Werte | Steuergeräte | Herstellercodes | OBD-Buchse |
 |---|---|---|---|---|---|---|---|---|
@@ -1699,6 +1752,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | Verna RB | 2010 bis 2019 |  | nein | nein | ja | ja | ja | nein |
 | Verna HC | 2017 bis 2023 |  | nein | nein | ja | ja | ja | nein |
 | Verna BN7 | ab 2023 |  | nein | nein | ja | ja | ja | nein |
+| Entourage I | 2006 bis 2009 |  | nein | nein | nein | ja | ja | nein |
 
 </details>
 
@@ -1761,6 +1815,15 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 
 </details>
 
+<details><summary>JAC (2)</summary>
+
+| Baureihe | Baujahre | Baureihe aus der VIN | Maße | Motorcodes | OBDb-Werte | Steuergeräte | Herstellercodes | OBD-Buchse |
+|---|---|---|---|---|---|---|---|---|
+| E30X I | ab 2024 |  | nein |  | nein | nein | nein | nein |
+| E-JS4 I | ab 2022 |  | nein |  | nein | nein | nein | nein |
+
+</details>
+
 <details><summary>Jaecoo (3)</summary>
 
 | Baureihe | Baujahre | Baureihe aus der VIN | Maße | Motorcodes | OBDb-Werte | Steuergeräte | Herstellercodes | OBD-Buchse |
@@ -1795,7 +1858,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 
 </details>
 
-<details><summary>Jeep (23)</summary>
+<details><summary>Jeep (24)</summary>
 
 | Baureihe | Baujahre | Baureihe aus der VIN | Maße | Motorcodes | OBDb-Werte | Steuergeräte | Herstellercodes | OBD-Buchse |
 |---|---|---|---|---|---|---|---|---|
@@ -1822,10 +1885,11 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | Gladiator JT | ab 2019 |  | teils | nein | ja | ja | ja | teils |
 | Wagoneer WS | ab 2022 |  | teils | nein | ja | ja | ja | teils |
 | Recon I | ab 2026 |  | nein |  | nein | ja | ja | nein |
+| Wagoneer S I | ab 2024 |  | nein |  | nein | ja | ja | nein |
 
 </details>
 
-<details><summary>Kia (64)</summary>
+<details><summary>Kia (66)</summary>
 
 | Baureihe | Baujahre | Baureihe aus der VIN | Maße | Motorcodes | OBDb-Werte | Steuergeräte | Herstellercodes | OBD-Buchse |
 |---|---|---|---|---|---|---|---|---|
@@ -1893,6 +1957,8 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | PV5 I | ab 2025 |  | ja |  | nein | ja | ja | nein |
 | Sonet QY | ab 2020 |  | nein | nein | ja | ja | ja | nein |
 | Tasman TK | ab 2025 |  | nein | nein | ja | ja | ja | nein |
+| Borrego I | 2008 bis 2011 |  | nein | nein | nein | ja | ja | nein |
+| K900 I | 2014 bis 2018 |  | nein | nein | nein | ja | ja | nein |
 
 </details>
 
@@ -1928,7 +1994,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 
 </details>
 
-<details><summary>Lancia (17)</summary>
+<details><summary>Lancia (19)</summary>
 
 | Baureihe | Baujahre | Baureihe aus der VIN | Maße | Motorcodes | OBDb-Werte | Steuergeräte | Herstellercodes | OBD-Buchse |
 |---|---|---|---|---|---|---|---|---|
@@ -1949,6 +2015,8 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | Delta III | 2008 bis 2014 |  | ja | nein | nein | ja | ja | nein |
 | Ypsilon III | 2011 bis 2024 |  | nein | nein | nein | ja | ja | nein |
 | Ypsilon IV | ab 2024 |  | nein | nein | nein | ja | ja | nein |
+| Voyager I | 2011 bis 2015 |  | nein | nein | nein | ja | ja | nein |
+| Thema II | 2011 bis 2014 |  | nein | nein | nein | ja | ja | nein |
 
 </details>
 
@@ -1993,7 +2061,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 
 </details>
 
-<details><summary>Lexus (42)</summary>
+<details><summary>Lexus (43)</summary>
 
 | Baureihe | Baujahre | Baureihe aus der VIN | Maße | Motorcodes | OBDb-Werte | Steuergeräte | Herstellercodes | OBD-Buchse |
 |---|---|---|---|---|---|---|---|---|
@@ -2039,6 +2107,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | RC I | 2014 bis 2025 |  | ja | nein | teils | ja | ja | nein |
 | TX I | ab 2024 |  | ja | nein | nein | ja | ja | nein |
 | TZ I | ab 2027 |  | ja |  | nein | ja | ja | nein |
+| HS I | 2010 bis 2012 |  | nein | nein | nein | ja | ja | nein |
 
 </details>
 
@@ -2157,7 +2226,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 
 </details>
 
-<details><summary>Maxus (6)</summary>
+<details><summary>Maxus (13)</summary>
 
 | Baureihe | Baujahre | Baureihe aus der VIN | Maße | Motorcodes | OBDb-Werte | Steuergeräte | Herstellercodes | OBD-Buchse |
 |---|---|---|---|---|---|---|---|---|
@@ -2167,6 +2236,13 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | Mifa 9 I | ab 2021 |  | nein |  | nein | nein | nein | teils |
 | T60 I | ab 2017 |  | nein | nein | nein | nein | nein | teils |
 | T90 EV I | ab 2022 |  | ja |  | nein | nein | nein | teils |
+| Deliver 7 I | ab 2024 |  | nein | nein | nein | nein | nein | nein |
+| EV80 I | 2017 bis 2020 |  | nein |  | nein | nein | nein | nein |
+| V80 I | 2011 bis 2022 |  | nein | nein | nein | nein | nein | nein |
+| D90 I | ab 2017 |  | nein | nein | nein | nein | nein | nein |
+| Terron 9 I | ab 2025 |  | nein | nein | nein | nein | nein | nein |
+| eUniq 5 I | 2020 bis 2023 |  | nein |  | nein | nein | nein | nein |
+| eUniq 6 I | 2020 bis 2023 |  | nein |  | nein | nein | nein | nein |
 
 </details>
 
@@ -2265,7 +2341,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 
 </details>
 
-<details><summary>Mercedes-Benz (84)</summary>
+<details><summary>Mercedes-Benz (86)</summary>
 
 | Baureihe | Baujahre | Baureihe aus der VIN | Maße | Motorcodes | OBDb-Werte | Steuergeräte | Herstellercodes | OBD-Buchse |
 |---|---|---|---|---|---|---|---|---|
@@ -2318,6 +2394,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | M-Klasse W164 | 2005 bis 2011 | ja | ja | nein | ja | ja | ja | teils |
 | M-Klasse W166 | 2011 bis 2019 | ja | ja | nein | teils | ja | ja | teils |
 | GLE V167 | ab 2019 | ja | ja | nein | ja | ja | ja | teils |
+| GLE C292 | 2015 bis 2019 | ja | nein | nein | teils | ja | ja | teils |
 | GL X164 | 2006 bis 2012 | ja | teils | nein | nein | ja | ja | teils |
 | GL X166 | 2012 bis 2019 | ja | teils | nein | nein | ja | ja | teils |
 | GLS X167 | ab 2019 | ja | ja | nein | nein | ja | ja | teils |
@@ -2333,6 +2410,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | SLR C199 | 2003 bis 2009 | ja | ja | nein | nein | ja | ja | nein |
 | SLS AMG C197 | 2010 bis 2014 | ja | ja | nein | nein | ja | ja | teils |
 | AMG GT C190 | 2014 bis 2021 | ja | ja | nein | nein | ja | ja | teils |
+| AMG GT X290 | ab 2018 | ja | nein | nein | nein | ja | ja | teils |
 | AMG GT C192 | ab 2023 | ja | ja | nein | nein | ja | ja | teils |
 | R-Klasse W251 | 2005 bis 2013 | ja | teils | nein | nein | ja | ja | teils |
 | Vaneo W414 | 2002 bis 2005 | ja | ja | nein | nein |  | ja | nein |
@@ -2375,7 +2453,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 
 </details>
 
-<details><summary>MG (25)</summary>
+<details><summary>MG (30)</summary>
 
 | Baureihe | Baujahre | Baureihe aus der VIN | Maße | Motorcodes | OBDb-Werte | Steuergeräte | Herstellercodes | OBD-Buchse |
 |---|---|---|---|---|---|---|---|---|
@@ -2404,6 +2482,11 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | MG7 II | ab 2023 |  | nein | nein | ja | ja | nein | nein |
 | One I | ab 2021 |  | nein | nein | ja | ja | nein | nein |
 | RX9 I | ab 2023 |  | nein | nein | ja | ja | nein | nein |
+| GS I | 2015 bis 2019 |  | nein | nein | nein | ja | nein | nein |
+| QS I | ab 2025 |  | nein | nein | nein | ja | nein | nein |
+| MG6 I | 2010 bis 2017 |  | nein | nein | nein | ja | nein | nein |
+| IM6 I | ab 2025 |  | nein |  | nein | ja | nein | nein |
+| U9 I | ab 2025 |  | nein | nein | nein | ja | nein | nein |
 
 </details>
 
@@ -2425,7 +2508,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 
 </details>
 
-<details><summary>Mitsubishi (51)</summary>
+<details><summary>Mitsubishi (58)</summary>
 
 | Baureihe | Baujahre | Baureihe aus der VIN | Maße | Motorcodes | OBDb-Werte | Steuergeräte | Herstellercodes | OBD-Buchse |
 |---|---|---|---|---|---|---|---|---|
@@ -2480,6 +2563,13 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | Endeavor I | 2004 bis 2011 |  | teils | nein | nein | ja | ja | teils |
 | Eclipse Sportback I | ab 2027 |  | nein |  | nein | ja | ja | nein |
 | Montero Sport I | 1997 bis 2004 |  | nein | nein | nein |  | ja | nein |
+| L200 LC | ab 2023 |  | nein | nein | ja | ja | ja | nein |
+| Pajero Sport II | 2008 bis 2015 |  | nein | nein | nein | ja | ja | nein |
+| Pajero Sport III | ab 2015 |  | nein | nein | nein | ja | ja | nein |
+| L300 P0 | 1986 bis 2015 |  | nein | nein | nein | ja | ja | nein |
+| Express I | 2020 bis 2022 |  | nein | nein | nein | ja | ja | nein |
+| Raider I | 2006 bis 2009 |  | nein | nein | nein | ja | ja | nein |
+| Diamante II | 1997 bis 2004 |  | nein | nein | nein |  | ja | nein |
 
 </details>
 
@@ -2497,7 +2587,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 
 </details>
 
-<details><summary>Nissan (103)</summary>
+<details><summary>Nissan (109)</summary>
 
 | Baureihe | Baujahre | Baureihe aus der VIN | Maße | Motorcodes | OBDb-Werte | Steuergeräte | Herstellercodes | OBD-Buchse |
 |---|---|---|---|---|---|---|---|---|
@@ -2520,6 +2610,10 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | Primera P12 | 2002 bis 2008 |  | ja | nein | nein | ja | ja | teils |
 | Tiida C11 | 2004 bis 2012 |  | ja | nein | nein | ja | ja | teils |
 | Pulsar C13 | 2014 bis 2018 |  | ja | nein | ja | ja | ja | teils |
+| Pulsar C12 | 2012 bis 2017 |  | nein | nein | ja | ja | ja | nein |
+| 200SX S13 | 1988 bis 1994 |  | nein | nein |  |  |  |  |
+| 200SX S14 | 1993 bis 2000 |  | nein | nein | nein |  | ja | nein |
+| 100NX B13 | 1990 bis 1996 |  | nein | nein |  |  |  |  |
 | Note E11 | 2005 bis 2013 |  | ja | nein | nein | ja | ja | teils |
 | Note E12 | 2013 bis 2020 |  | ja | nein | nein | ja | ja | teils |
 | Cube Z12 | 2009 bis 2014 |  | ja | nein | nein | ja | ja | teils |
@@ -2579,6 +2673,8 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | Maxima A34 | 2004 bis 2008 |  | nein | nein | ja | ja | ja | teils |
 | Maxima A35 | 2009 bis 2015 |  | nein | nein | ja | ja | ja | teils |
 | Maxima A36 | 2016 bis 2023 |  | nein | nein | ja | ja | ja | teils |
+| Maxima J31 | 2003 bis 2008 |  | nein | nein | ja | ja | ja | nein |
+| Maxima J32 | 2008 bis 2013 |  | nein | nein | ja | ja | ja | nein |
 | Sentra B15 | 2000 bis 2006 |  | nein | nein | ja |  | ja | teils |
 | Sentra B16 | 2007 bis 2012 |  | nein | nein | ja | ja | ja | teils |
 | Sentra B17 | 2013 bis 2019 |  | nein | nein | ja | ja | ja | teils |
@@ -2607,7 +2703,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 
 </details>
 
-<details><summary>Oldsmobile (9)</summary>
+<details><summary>Oldsmobile (10)</summary>
 
 | Baureihe | Baujahre | Baureihe aus der VIN | Maße | Motorcodes | OBDb-Werte | Steuergeräte | Herstellercodes | OBD-Buchse |
 |---|---|---|---|---|---|---|---|---|
@@ -2620,6 +2716,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | Intrigue I | 1998 bis 2002 |  | ja | nein | nein |  | ja | teils |
 | Silhouette II | 1997 bis 2004 |  | teils | nein | nein |  | ja | teils |
 | Bravada III | 2002 bis 2004 |  | nein | nein | nein |  | ja | teils |
+| Achieva I | 1992 bis 1998 |  | nein | nein | nein |  | ja | nein |
 
 </details>
 
@@ -2632,7 +2729,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 
 </details>
 
-<details><summary>Opel (62)</summary>
+<details><summary>Opel (63)</summary>
 
 | Baureihe | Baujahre | Baureihe aus der VIN | Maße | Motorcodes | OBDb-Werte | Steuergeräte | Herstellercodes | OBD-Buchse |
 |---|---|---|---|---|---|---|---|---|
@@ -2688,6 +2785,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | Grandland II | ab 2024 |  | ja | nein | nein | ja | nein | teils |
 | Ampera I | 2011 bis 2015 |  | ja | nein | nein | ja | nein | teils |
 | Ampera-e I | 2017 bis 2019 |  | ja |  | nein | ja | nein | teils |
+| Cascada I | 2013 bis 2019 |  | nein | nein | nein | ja | nein | nein |
 | Combo B | 1994 bis 2001 |  | nein | nein | nein |  | nein | nein |
 | Combo C | 2001 bis 2011 |  | ja | nein | nein | ja | nein | nein |
 | Combo D | 2011 bis 2018 |  | ja | nein | nein | ja | nein | teils |
@@ -2793,7 +2891,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 
 </details>
 
-<details><summary>Pontiac (18)</summary>
+<details><summary>Pontiac (23)</summary>
 
 | Baureihe | Baujahre | Baureihe aus der VIN | Maße | Motorcodes | OBDb-Werte | Steuergeräte | Herstellercodes | OBD-Buchse |
 |---|---|---|---|---|---|---|---|---|
@@ -2815,6 +2913,11 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | Solstice I | 2006 bis 2010 |  | ja | nein | nein | ja | ja | teils |
 | GTO V | 2004 bis 2006 |  | ja | nein | nein |  | ja | teils |
 | G8 I | 2008 bis 2009 |  | ja | nein | nein | ja | ja | teils |
+| Torrent I | 2006 bis 2009 |  | nein | nein | nein | ja | ja | nein |
+| G3 I | 2009 bis 2009 |  | nein | nein | nein | ja | ja | nein |
+| G5 I | 2007 bis 2009 |  | nein | nein | nein | ja | ja | nein |
+| Montana I | 1999 bis 2005 |  | nein | nein | nein |  | ja | nein |
+| Montana SV6 I | 2005 bis 2009 |  | nein | nein | nein | ja | ja | nein |
 
 </details>
 
@@ -2867,7 +2970,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 
 </details>
 
-<details><summary>Ram (5)</summary>
+<details><summary>Ram (7)</summary>
 
 | Baureihe | Baujahre | Baureihe aus der VIN | Maße | Motorcodes | OBDb-Werte | Steuergeräte | Herstellercodes | OBD-Buchse |
 |---|---|---|---|---|---|---|---|---|
@@ -2876,6 +2979,8 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | 2500 IV | 2010 bis 2018 |  | nein | nein | ja | ja | ja | teils |
 | 2500 V | ab 2019 |  | nein | nein | ja | ja | ja | teils |
 | ProMaster I | ab 2014 |  | nein | nein | ja | ja | ja | teils |
+| ProMaster City I | 2015 bis 2022 |  | nein | nein | nein | ja | ja | nein |
+| Cargo Van I | 2012 bis 2015 |  | nein | nein | nein | ja | ja | nein |
 
 </details>
 
@@ -3018,7 +3123,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 
 </details>
 
-<details><summary>Saturn (9)</summary>
+<details><summary>Saturn (10)</summary>
 
 | Baureihe | Baujahre | Baureihe aus der VIN | Maße | Motorcodes | OBDb-Werte | Steuergeräte | Herstellercodes | OBD-Buchse |
 |---|---|---|---|---|---|---|---|---|
@@ -3031,6 +3136,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | Sky I | 2007 bis 2010 |  | ja | nein | nein | ja | ja | teils |
 | Outlook I | 2007 bis 2010 |  | teils | nein | nein | ja | ja | teils |
 | Astra I | 2008 bis 2009 |  | ja | nein | nein | ja | ja | teils |
+| Relay I | 2005 bis 2007 |  | nein | nein | nein |  | ja | nein |
 
 </details>
 
@@ -3157,7 +3263,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 
 </details>
 
-<details><summary>Subaru (43)</summary>
+<details><summary>Subaru (45)</summary>
 
 | Baureihe | Baujahre | Baureihe aus der VIN | Maße | Motorcodes | OBDb-Werte | Steuergeräte | Herstellercodes | OBD-Buchse |
 |---|---|---|---|---|---|---|---|---|
@@ -3204,10 +3310,12 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | Uncharted I | ab 2026 |  | ja |  | nein | ja | ja | nein |
 | Tribeca WX | 2005 bis 2014 |  | teils | nein | teils | ja | ja | teils |
 | Ascent WM | ab 2018 |  | teils | nein | teils | ja | ja | teils |
+| Baja I | 2003 bis 2006 |  | nein | nein | nein |  | ja | nein |
+| Outback BU | ab 2026 |  | nein | nein | ja | ja | ja | nein |
 
 </details>
 
-<details><summary>Suzuki (35)</summary>
+<details><summary>Suzuki (43)</summary>
 
 | Baureihe | Baujahre | Baureihe aus der VIN | Maße | Motorcodes | OBDb-Werte | Steuergeräte | Herstellercodes | OBD-Buchse |
 |---|---|---|---|---|---|---|---|---|
@@ -3246,6 +3354,14 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | Across AXAP54 | 2020 bis 2026 |  | ja | nein | nein | nein | ja | teils |
 | Across II | ab 2026 |  | nein | nein | nein | nein | ja | nein |
 | Swace ZWE211 | ab 2020 |  | ja | nein | nein | nein | ja | teils |
+| Fronx I | ab 2023 |  | nein | nein | nein | nein | ja | nein |
+| APV I | 2004 bis 2015 |  | nein | nein | nein | nein | ja | nein |
+| Carry FD | 1999 bis 2006 |  | nein | nein | nein |  | ja | nein |
+| Forenza I | 2004 bis 2008 |  | nein | nein | nein | nein | ja | nein |
+| Reno I | 2005 bis 2008 |  | nein | nein | nein | nein | ja | nein |
+| Verona I | 2004 bis 2006 |  | nein | nein | nein |  | ja | nein |
+| XL7 II | 2007 bis 2009 |  | nein | nein | nein | nein | ja | nein |
+| Equator I | 2009 bis 2012 |  | nein | nein | nein | nein | ja | nein |
 
 </details>
 
@@ -3286,7 +3402,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 
 </details>
 
-<details><summary>Toyota (134)</summary>
+<details><summary>Toyota (145)</summary>
 
 | Baureihe | Baujahre | Baureihe aus der VIN | Maße | Motorcodes | OBDb-Werte | Steuergeräte | Herstellercodes | OBD-Buchse |
 |---|---|---|---|---|---|---|---|---|
@@ -3424,6 +3540,17 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | Allion T260 | 2007 bis 2021 |  | nein | nein | ja | ja | ja | nein |
 | Aqua P10 | 2011 bis 2021 |  | nein | nein | ja | ja | ja | nein |
 | Aqua XP210 | ab 2021 |  | nein | nein | ja | ja | ja | nein |
+| Hiace H100 | 1989 bis 2004 |  | nein | nein | teils |  | ja | nein |
+| Hiace XH10 | 1995 bis 2012 |  | nein | nein | teils | ja | ja | nein |
+| Previa XR50 | 2006 bis 2019 |  | nein | nein | nein | ja | ja | nein |
+| Avensis Verso M20 | 2001 bis 2009 |  | nein | nein | nein | ja | ja | nein |
+| Aurion XV40 | 2006 bis 2012 |  | nein | nein | nein | ja | ja | nein |
+| Prius c NHP10 | 2011 bis 2021 |  | nein | nein | nein | ja | ja | nein |
+| T100 I | 1993 bis 1998 |  | nein | nein | nein |  | ja | nein |
+| Avalon XX10 | 1995 bis 1999 |  | nein | nein | ja |  | ja | nein |
+| Avalon XX40 | 2013 bis 2018 |  | nein | nein | ja | ja | ja | nein |
+| Camry Solara I | 1999 bis 2003 |  | nein | nein | nein |  | ja | nein |
+| Camry Solara II | 2004 bis 2008 |  | nein | nein | nein | ja | ja | nein |
 
 </details>
 
