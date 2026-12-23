@@ -689,6 +689,175 @@ for _repo in ("Subaru-Solterra", "Toyota-bZ4X", "Lexus-RZ-450e"):
                            {"name": f"Tire sensor {_place + 1} temperature", "suggestedMetric": ""}))
 
 
+def _nulls(repos: tuple, request: str, was: dict, **bounds) -> None:
+    """The field as it is, but with the answers that are no value."""
+    REPO_FIXES.extend((repo, request, was, {**was, **bounds}, {}) for repo in repos)
+
+
+# Volvo and Polestar, units at 1DD01xxx. Checked against the 3745 answers of
+# real cars in OBDb's test cases (2026-12-23): what is changed here gave
+# impossible numbers there.
+_VOLVOS = ("Volvo*", "Polestar*")
+_CELSIUS_16 = {"len": 16, "max": 32767, "min": -32768, "sign": True, "unit": "celsius"}
+_KELVIN = {"len": 16, "max": 6280, "min": -273, "div": 10, "add": -273.14, "unit": "celsius"}
+# Highest battery temperature. The electric cars send one byte, C - 40: 4 to
+# 29 C, as warm as their coolant; read as two bytes it was -49.6 C in all 24
+# answers of the Polestar 2. The hybrids read right, 13 to 30 C.
+_BATTERY_T = {"bix": 8, "len": 16, "max": 605, "min": -50, "div": 100, "add": -50, "unit": "celsius"}
+REPO_FIXES += [(_repo, "224945", _BATTERY_T,
+                {"bix": 16, "len": 8, "max": 215, "min": -40, "add": -40, "unit": "celsius"}, {})
+               for _repo in ("Polestar-2", "Volvo-XC40-Recharge")]
+_nulls(("Volvo*",), "224945", _BATTERY_T, nullmin=-45)
+# Battery voltage of the hybrids in 1/100 V, 297 to 390 V. An electric car
+# sends whole volts: 0166 is 358 V and was 3.58 V.
+_nulls(("Volvo*",), "224803", {"len": 16, "max": 655, "div": 100, "unit": "volts"}, nullmin=10)
+_nulls(("Volvo*",), "224804", {"len": 8, "max": 205, "min": -50, "add": -50, "unit": "celsius"}, nullmin=-49)
+REPO_FIXES += [
+    # Transmission: 0106 is 26.2 C as in the sets of the S60 and XC40, not 262000 C.
+    ("Volvo*", "22D900", {"len": 16, "max": 32767000, "min": -32768000, "mul": 1000, "sign": True, "unit": "celsius"},
+     {"len": 16, "max": 3276.7, "min": -3276.8, "div": 10, "sign": True, "unit": "celsius"}, {}),
+    # A 32 bit floating point number, 410D47AE is 8.83 bar; read as a whole number it means nothing.
+    *((_repo, "22EE48", {"len": 32, "max": 2147483647, "min": -2147483648, "sign": True, "unit": "unknown"},
+       None, {}) for _repo in _VOLVOS),
+    # Oil pressure in 1/10 kPa, 90 to 488 kPa. Some cars send a floating point number, that is above 1000.
+    ("Volvo*", "22EE37", {"len": 16, "max": 32767, "min": -32768, "sign": True, "unit": "kilopascal"},
+     {"len": 16, "max": 6553.5, "div": 10, "nullmax": 1000, "unit": "kilopascal"}, {}),
+    # Oil temperature in 1/100 C: 28 to 89 C in 22 answers, before up to 573 C. 61A4 to 61A6 is no value.
+    ("Volvo*", "22EE58", _KELVIN, {"len": 16, "max": 655.35, "div": 100, "nullmax": 249, "unit": "celsius"}, {}),
+    # Air conditioning in 1/10 kPa: 4.0 to 13.1 bar in 28 answers, before up to 262 bar.
+    ("Volvo*", "22EE34", {"len": 16, "max": 65534, "min": -65536, "mul": 2, "sign": True, "unit": "kilopascal"},
+     {"len": 16, "max": 6553.5, "div": 10, "nullmax": 6553, "unit": "kilopascal"}, {}),
+    # In 1/10 K like 22 EE36 to EE47 next to it: 21.7 and 30.5 C, before 2948 and 3036 C.
+    ("Volvo*", "22EF73", _CELSIUS_16, {**_KELVIN, "nullmin": -273}, {}),
+    # Four bytes, 92.6 to 100.3 %; the first two alone gave 0.98 %.
+    *((_repo, "224946", {"len": 16, "max": 4294, "mul": 1024, "div": 15625, "unit": "percent"},
+       {"len": 32, "max": 429496.7295, "div": 10000, "nullmax": 110, "unit": "percent"}, {}) for _repo in _VOLVOS),
+]
+# Engine torque: the XC40 sends a signed number, 0000, 01FE and FF06 are 0, 51
+# and -25 Nm. Of the S60, XC60 and XC90 some model years do that and others
+# count from 512 Nm, so it is left out there.
+_TORQUE = {"len": 16, "max": 6041, "min": -512, "div": 10, "add": -512, "unit": "newtonMeters"}
+REPO_FIXES.append(("Volvo-XC40", "22DA89", _TORQUE,
+                   {"len": 16, "max": 3276.7, "min": -3276.8, "div": 10, "sign": True, "unit": "newtonMeters"}, {}))
+REPO_FIXES += [(_repo, "22DA89", _TORQUE, None, {}) for _repo in ("Volvo-S60", "Volvo-XC60", "Volvo-XC90")]
+_nulls(_VOLVOS, "22EE38", _KELVIN, nullmax=6280)
+for _place in ({}, {"bix": 8}):  # FF: this heater is not in the car
+    _nulls(_VOLVOS, "2243BE", {**_place, "len": 8, "max": 215, "min": -40, "add": -40, "unit": "celsius"}, nullmax=215)
+    _nulls(_VOLVOS, "224344", {**_place, "len": 8, "max": 215, "min": -40, "add": -40, "unit": "celsius"}, nullmax=215)
+_nulls(_VOLVOS, "229843", {"len": 8, "max": 144, "min": -60, "mul": 4, "div": 5, "add": -60, "unit": "celsius"},
+       nullmin=-60)
+# A longer answer to these is a series of measurements.
+_nulls(("Volvo*",), "22D940", _CELSIUS_16, nullmin=-60, nullmax=250)
+_nulls(("Volvo*",), "22D96B", _CELSIUS_16, nullmin=-60, nullmax=250)
+for _request in ("224A00", "224A01"):  # something else in model year 2024
+    _nulls(_VOLVOS, _request, {"len": 32, "max": 214748364, "min": -214748364, "div": 10, "sign": True,
+                               "unit": "celsius"}, nullmin=-60, nullmax=250)
+_nulls(_VOLVOS, "22DD01", {"len": 24, "max": 16777215, "unit": "kilometers"}, nullmax=16777215)
+
+# Porsche: values that gave impossible numbers with OBDb's own recorded
+# answers (2026-12-23). No factor explains a clutch between -29947 and 31752 C or a
+# gear selector at 653 %: these cars have another meaning there, so they are
+# left out.
+_SELECTOR = {"blsb": True, "len": 16, "max": 655.35, "mul": 100, "div": 10000, "unit": "percent"}
+_SYNCHRO = {"blsb": True, "len": 16, "max": 327.67, "div": 100, "sign": True, "unit": "percent"}
+_CLUTCH = {**_CELSIUS_16, "blsb": True}
+_KELVIN_1 = {"len": 16, "max": 6280.4, "min": -273.1, "div": 10, "add": -273.1, "unit": "celsius"}
+REPO_FIXES += [(f"Porsche-{_model}", f"22{_did}", _was, None, {}) for _model, _was, _dids in (
+    ("911", _CLUTCH, "102A 1064"),
+    ("911", _SELECTOR, "1138 1149 114A 114B"),
+    ("Panamera", _SELECTOR, "1138"),
+    ("Macan", _SELECTOR, "1139 113A 113B 113C 113D 113E 1140 1143"),
+    ("Macan", _SYNCHRO, "1179 117C 117D 117F"),
+    ("Macan", _CLUTCH, "1064"),
+    ("Macan", _CELSIUS_16, "120F"),
+    ("Macan", _KELVIN_1, "1135"),
+    ("Macan", {"len": 16, "max": 3276.7, "min": -3276.8, "div": 10, "sign": True, "unit": "celsius"}, "2976"),
+    ("Macan", {"len": 16, "max": 3003.6, "min": -273.1, "mul": 1000, "div": 10000, "add": -273.1, "sign": True,
+               "nullmin": -273.1, "unit": "celsius"}, "1798"),
+    ("718", _KELVIN_1, "1135"),
+    ("718", {"len": 16, "max": 1310.7, "div": 50, "unit": "volts"}, "105E"),
+    ("718", {"len": 16, "max": 65535, "unit": "scalar"}, "11BE"),
+    ("911", {"len": 16, "max": 65535, "unit": "scalar"}, "11BE"),
+) for _did in _dids.split()]
+# Oil temperature of the Cayenne to 2018, 42.0 to 95.9 C in six answers; the
+# one from 2021 on sends 0, 1, 9 or 65534 there.
+REPO_FIXES.append(("Porsche-Cayenne", "2211BE", {"len": 16, "max": 65535, "unit": "scalar"},
+                   {**_KELVIN_1, "nullmin": -200, "nullmax": 200}, {}))
+# The end of the scale or a raw 0 is no temperature, level or speed.
+_nulls(("Porsche-*",), "221001", {"len": 8, "max": 143, "min": -48, "mul": 3, "div": 4, "add": -48, "unit": "celsius"},
+       nullmin=-48)
+_nulls(("Porsche-911",), "221008", {"len": 8, "max": 255, "unit": "percent"}, nullmax=127)
+for _request in ("2211CD", "22F446"):
+    _nulls(("Porsche-*",), _request, {"len": 8, "max": 215, "min": -40, "add": -40, "unit": "celsius"}, nullmax=215)
+_nulls(("Porsche-Taycan",), "2227D6", {"len": 8, "max": 76500, "mul": 300, "unit": "rpm"}, nullmax=76200)
+_nulls(("Porsche-Taycan",), "221DDA", {"bix": 8, "len": 16, "max": 6498.5, "min": -55, "div": 10, "add": -55,
+                                       "unit": "celsius"}, nullmin=-55)
+_nulls(("Porsche-Taycan",), "22260A", {"len": 8, "max": 77.5, "min": -50, "div": 2, "add": -50, "unit": "celsius"},
+       nullmin=-50)
+for _request in ("221511", "221512"):
+    _nulls(("Porsche-Macan",), _request, {"len": 8, "max": 143.25, "min": -48, "mul": 3, "div": 4, "add": -48,
+                                          "unit": "celsius"}, nullmin=-48)
+_nulls(("Porsche-Panamera",), "22109B", {"len": 16, "max": 6280, "min": -273, "div": 10, "add": -273.1,
+                                         "unit": "celsius"}, nullmin=-200)
+_nulls(("Porsche-718",), "221290", {"len": 16, "max": 1262.793, "min": -273.15, "mul": 234.37, "div": 10000,
+                                    "add": -273.15, "unit": "celsius"}, nullmin=-273)
+_nulls(("Porsche-Macan",), "22028D", {"len": 16, "max": 6280.4, "min": -273.1, "div": 10, "add": -273.1,
+                                      "nullmin": -273.1, "unit": "celsius"}, nullmin=-100)
+# The speed of the electric motor was cut off at 100 rpm; the Taycan has the same field in full.
+REPO_FIXES += [(_repo, _request, {"len": 16, "max": 100, "min": -100, "div": 2, "sign": True, "unit": "rpm"},
+                {"len": 16, "max": 16383.5, "min": -16384, "div": 2, "sign": True, "unit": "rpm"}, {})
+               for _repo, _request in (("Porsche-Panamera", "221151"), ("Porsche-Panamera", "221152"),
+                                       ("Porsche-718", "221151"))]
+
+# Peugeot and its sisters. 6A9, 22 D653 is a speed as it stands, as OBDb reads
+# it for the 208: 0DFF is 3583 rpm next to the same 3583 in 22 D652 (508 of
+# 2023), 0B01 is 2817 (2008 of 2021); with OBDb's factor 221184 and 172160.
+REPO_FIXES += [
+    ("*", "22D653", {"len": 16, "max": 4186112, "min": -8128, "mul": 64, "add": -8128, "unit": "rpm"},
+     {"len": 16, "max": 65535, "unit": "rpm"}, {}),
+    # Oil pressure: right for the 508 (2.5 to 4.4 bar), but 18 to 30 bar in
+    # the answers of the 208, 2008 and 308. No answer of the others.
+    ("Peugeot-508", "22D429", {"len": 16, "max": 65.53, "div": 1000, "unit": "bars"},
+     {"len": 16, "max": 65.53, "div": 1000, "unit": "bars"}, {}),
+    ("*", "22D429", {"len": 16, "max": 65.53, "div": 1000, "unit": "bars"}, None, {}),
+    # Accelerator pedal: right for the 308, 287 and 326 % for the 508.
+    *(("Peugeot-508", _request, {"len": 16, "max": 399, "min": -399, "div": 81.92000625, "sign": True,
+                                 "unit": "percent"}, None, {}) for _request in ("22D491", "22D492")),
+]
+
+# Odometer of Renault. Cars from about 2019 on answer with four bytes, 00 01
+# 66 DD is 91869 km (Zoe of 2020) and was read as 358; 00 00 E1 5B is 57691 km
+# (Clio of 2022), and its recordings rise by as much as the distance since the
+# codes were cleared. 00000000 is no value. The older ones answer with three
+# bytes and give no value here, which is better than a wrong odometer.
+REPO_FIXES += [(f"Renault-{_model}", "220207", {"len": 24, "max": 16777215, "unit": "kilometers"},
+                {"len": 32, "max": 16777215, "nullmin": 0, "unit": "kilometers"}, {})
+               for _model in ("Captur", "Clio", "Megane-E-Tech", "Scenic", "ZOE")]
+
+# Nissan Ariya, after github.com/natwilson/open-ariya (one car of 2024, commit
+# d4cf98a1f1). The current is a signed number in 1/4 A, plus is charging: FFF0
+# is -4 A and was -15880 A. 9005 is the pack voltage in 1/10 V, the same as 22
+# 20FE. Health, charge and capacity are answered by the battery (18DADBF1);
+# OBDb asks the vehicle control for them and has no recorded answer.
+REPO_FIXES += [
+    ("Nissan-ARIYA", "2221CC", {"len": 16, "max": 500, "min": -15883, "mul": -1, "div": 4, "add": 500, "unit": "amps"},
+     {"len": 16, "max": 8191.75, "min": -8192, "div": 4, "sign": True, "unit": "amps"},
+     {"name": "DC battery current, plus is charging"}),
+    ("Nissan-ARIYA", "229005", {"len": 16, "max": 655, "div": 100, "unit": "volts"},
+     {"len": 16, "max": 6553.5, "div": 10, "unit": "volts"}, {}),
+    *(("Nissan-ARIYA", _request, {"len": 16, "max": 655, "div": 100, "unit": "percent"}, None, {})
+      for _request in ("229002", "229003")),
+    ("Nissan-ARIYA", "2291C8", {"len": 24, "max": 16777, "div": 1000, "unit": "kilowattHours"}, None, {}),
+]
+
+# "Current gear" of BMW at unit 63 is 1 or 2 and no gear: 2 in park, else 1
+# on a 520d driven for days (github.com/Vladimir3261/f10-dashboard, commit
+# 3e911e740f), and only 1 and 2 in OBDb's answers of a 330e.
+REPO_FIXES += [("BMW*", "22D031", _was, None, {}) for _was in (
+    {"len": 8, "max": 255, "unit": "scalar"}, {"len": 8, "max": 255, "nullmax": 255, "unit": "scalar"},
+    {"len": 8, "max": 254, "nullmax": 254, "unit": "scalar"})]
+
+
 def mg_fix(repo: str, request: str, response: str, fmt: dict):
     """Fields of the MG that say "no value" with FFFE or FFFF (a ZS EV of
     2024 and MG4 of 2022 to 2024 did in OBDb's recordings) or 000000, and
@@ -1524,6 +1693,12 @@ def match_catalog(repo: str, make: str, model: str, catalog: dict,
 # Conversion
 # ---------------------------------------------------------------------------
 
+# Units with 29-bit addresses (hdr DAxx) that OBDb names for every model year.
+# Its recorded answers of them start in 2021 at both cars, and the X-Trail has
+# that year in OBDb; before, a Qashqai offered high voltage and e-POWER values.
+FROM_YEAR_29_BIT = {"Nissan-Qashqai": 2021, "Nissan-Rogue": 2021}
+
+
 def load_repo(name: str) -> dict | None:
     folder = os.path.join(CACHE, name)
     meta_path = os.path.join(folder, "meta.json")
@@ -1533,6 +1708,9 @@ def load_repo(name: str) -> dict | None:
     sets = {}
     for path in meta["signalsets"]:
         sets[path] = json.load(io.open(os.path.join(folder, safe_name(path)), encoding="utf-8"))
+        for command in sets[path].get("commands") or []:
+            if name in FROM_YEAR_29_BIT and command["hdr"].startswith("D") and not command.get("filter"):
+                command["filter"] = {"from": FROM_YEAR_29_BIT[name]}
     gens_path = os.path.join(folder, "generations.yaml")
     gens = generations(io.open(gens_path, encoding="utf-8").read()) if os.path.exists(gens_path) else []
     return {"name": name, "sets": sets, "generations": gens, "test_years": meta["test_years"],
@@ -1722,7 +1900,10 @@ def command_key(cmd: dict) -> tuple:
 #
 # The Acura ZDX has one recorded car, an electric one of 2024; its values are
 # those of the battery. generations.yaml lists only the petrol car of 2010.
-FIRST_YEAR = {"VauxhallOpel-Corsa-e": 2020, "VauxhallOpel-Mokka": 2020, "Acura-ZDX": 2024}
+# The GR Supra is on sale in Europe since 2019; OBDb counts US model years, from
+# 2020, and also lists the Supra of 1993 to 2002, which has nothing of BMW.
+FIRST_YEAR = {"VauxhallOpel-Corsa-e": 2020, "VauxhallOpel-Mokka": 2020, "Acura-ZDX": 2024,
+              "Toyota-GR-Supra": 2019}
 
 # The OBD-II socket is required in the USA from model year 1996 on. OBDb lists
 # all generations of a model, the Fiat 500 from 1957 on.
@@ -1758,6 +1939,8 @@ def year_segments(repo: dict) -> tuple[list[tuple[int, int, tuple]], set]:
     ends = [b for _, b in repo["generations"] if b]
     open_high = not repo["generations"] or any(b is None for _, b in repo["generations"])
     known = starts + ends + list(repo["test_years"])
+    if repo["name"] in FIRST_YEAR:
+        known.append(FIRST_YEAR[repo["name"]])
     bounds = []
     for path, data in sets.items():
         for cmd in data.get("commands", []):
