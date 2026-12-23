@@ -818,7 +818,12 @@ function decodeVin(data: CatalogData, input: string, currentYearArg = 0): VinInf
     // cycle (2010-2039), a digit the first one (1980-2009).
     const secondCycle = !isDigit(vin[6]);
     info.modelYears.push(secondCycle ? base + 30 : base);
-    info.modelYearCertain = true;
+    // Outside North America the check digit may match by chance.
+    if (!info.northAmerica) {
+      if (secondCycle) info.modelYears.push(base);
+      else if (base + 30 <= maxYear) info.modelYears.push(base + 30);
+    }
+    info.modelYearCertain = info.modelYears.length === 1;
   } else {
     if (base + 30 <= maxYear) info.modelYears.push(base + 30);
     info.modelYears.push(base);
