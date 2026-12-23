@@ -65,7 +65,7 @@ interface Input {
   mil: boolean;
   monitors: { name: string; complete: boolean }[];
   faults: Fault[];
-  health: { score: number; grade: 0 | 1 | 2; summary: string } | null;
+  health: { score: number; grade: -1 | 0 | 1 | 2; summary: string } | null;
   year: number;
 }
 

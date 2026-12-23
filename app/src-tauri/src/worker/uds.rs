@@ -215,7 +215,8 @@ impl Worker {
         // One unit at a time, so every answer reaches the page right away.
         let mut present = 0;
         let mut with_faults = 0;
-        // Why the adapter did not take an address, if it refused one.
+        // Units the adapter could not ask, and why.
+        let mut not_asked = 0;
         let mut refusal = String::new();
         for (index, def) in list.iter().enumerate() {
             if self.cancelled() {
@@ -247,6 +248,7 @@ impl Worker {
             );
             let Some(ecu) = result.first().filter(|e| e.present) else {
                 if let Some(ecu) = result.first().filter(|e| e.refused_by_adapter) {
+                    not_asked += 1;
                     refusal.clone_from(&ecu.note);
                 }
                 continue;
@@ -265,8 +267,22 @@ impl Worker {
         self.back_to_high_speed();
         // Nothing found and the adapter to blame: "no unit answered" would
         // put it on the car (issue 137).
-        let note = if present == 0 { refusal } else { String::new() };
-        finished(self, present, with_faults, self.cancelled(), note);
+        if present == 0 {
+            finished(self, 0, 0, self.cancelled(), refusal);
+        } else {
+            // The count alone would read as if every unit had been asked.
+            self.emit(
+                "uds_scan_finished",
+                json!({
+                    "present": present,
+                    "withFaults": with_faults,
+                    "cancelled": self.cancelled(),
+                    "note": "",
+                    "notAsked": not_asked,
+                    "reason": refusal,
+                }),
+            );
+        }
         self.busy(false);
     }
 

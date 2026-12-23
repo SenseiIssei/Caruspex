@@ -23,6 +23,7 @@ use caruspex_protocols::j1939::{J1939Value, UnitFaults, address_label, describe}
 use caruspex_vehicles::vin::decode_vin;
 use serde_json::json;
 
+use super::convert::light;
 use super::truck::{LISTEN_MS, TruckFaults};
 use super::{Worker, app_seconds};
 use crate::rows::*;
@@ -81,8 +82,8 @@ fn reading(values: &[J1939Value], wanted: u32) -> Option<f64> {
 
 fn health_row(report: &TruckHealthReport) -> HealthRow {
     HealthRow {
-        score: report.score,
-        grade: report.grade as i32,
+        score: report.score.unwrap_or(-1),
+        grade: light(report.grade),
         summary: report.summary.text(),
         checks_run: report.checks_run,
         diesel: true,
@@ -127,7 +128,7 @@ fn used_truck_row(input: &TruckUsedInput, result: &TruckUsedReport) -> UsedCarRo
     let previous: usize = input.faults.iter().map(|u| u.previous.len()).sum();
     let first = input.vins.first().map(|v| normalise_vin(&v.vin));
     UsedCarRow {
-        light: report.light as i32,
+        light: light(report.light),
         headline: report.headline.text(),
         summary: report.summary.text(),
         vin,
@@ -147,7 +148,7 @@ fn used_truck_row(input: &TruckUsedInput, result: &TruckUsedReport) -> UsedCarRo
         stored_faults: if input.faults_read { active as i32 } else { -1 },
         pending_faults: 0,
         permanent_faults: 0,
-        health_score: input.health.as_ref().map_or(-1, |h| h.score),
+        health_score: input.health.as_ref().and_then(|h| h.score).unwrap_or(-1),
         items: report
             .items
             .iter()

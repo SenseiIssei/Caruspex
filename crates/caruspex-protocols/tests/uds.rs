@@ -275,6 +275,36 @@ fn old_clones_reset_the_receive_filter_with_atar() {
     assert_eq!(sent(&script).last().unwrap(), "ATAR"); // put back at once
 }
 
+/// An OBD-Diag AGV4000B takes the address of a unit but has no receive filter
+/// (issue 137). The answers 7E8 to 7EF come through on their own, so engine
+/// and gearbox can be read when the sender is checked here.
+#[test]
+fn engine_and_gearbox_without_a_receive_filter() {
+    let _lang = german();
+    let (mut elm, script) = script_rig_with("6", |s| {
+        // The engine talks as well; only the gearbox was asked.
+        let both: &[&str] = &["7E8 03 7F 22 31", "7E9 07 62 F1 89 30 34 31 37"];
+        s.set("22F189", reply(both, both));
+    });
+    let refused = ["ATCRA7E9", "ATCRA768", "ATCRA", "ATAR"];
+    script.lock().unwrap().refused = refused.map(String::from).into();
+    {
+        let mut uds = Uds::new(&mut elm);
+        uds.select(&ecu(0x7E1, 0x7E9, "Gearbox")).expect("selected");
+        assert_eq!(count(&script, "ATH1"), 1, "the headers tell who answers");
+        assert_eq!(count(&script, "ATFCSH7E1"), 1);
+        assert_eq!(
+            uds.request(&[0x22, 0xF1, 0x89], DEFAULT_UDS_TIMEOUT_MS),
+            Ok(vec![0xF1, 0x89, 0x30, 0x34, 0x31, 0x37])
+        );
+        // Outside of that range nothing would be heard.
+        assert!(uds.select(&ecu(0x760, 0x768, "ABS")).is_err());
+        // Nor is another answer id than the usual one.
+        assert!(uds.select(&ecu(0x7E1, 0x768, "Gearbox")).is_err());
+    }
+    assert!(!elm.headers_on());
+}
+
 #[test]
 fn uds_answers_in_single_and_multi_frames_with_and_without_headers() {
     let _lang = german();

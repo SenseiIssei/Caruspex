@@ -197,9 +197,10 @@ export interface AdapterRow {
 }
 
 export interface HealthRow {
+  // -1 when not a single check could be made, the grade as well.
   score: number;
   // analysis::TrafficLight: 0 green, 1 yellow, 2 red.
-  grade: 0 | 1 | 2;
+  grade: -1 | 0 | 1 | 2;
   summary: string;
   findings: HealthFindingRow[];
   // "title: reason"
@@ -253,7 +254,8 @@ export interface UsedCarMileageRow {
 // Numbers are -1 where the car said nothing.
 export interface UsedCarRow {
   // 0 green, 1 yellow, 2 red.
-  light: 0 | 1 | 2;
+  // -1 when nothing about the state of the car could be read.
+  light: -1 | 0 | 1 | 2;
   headline: string;
   summary: string;
   vin: string;
