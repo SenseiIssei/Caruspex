@@ -1,6 +1,6 @@
 # Mostly after Wikipedia, CC BY-SA 4.0: the source is in every row, see ATTRIBUTION.md in this folder.
 brand,model,generation,from,to,body,power,vin,connector,location,aliases,note_de,note_en,bus,protocols,source
-Suzuki,Suzulight,SS,1955,1959,sedan,P,,none,,,"Zweitakter ohne Elektronik, nichts auslesbar.","Two-stroke without electronics, nothing to read.",,,Suzuki Digital Library
+Suzuki,Suzulight,SS,1955,1959,sedan,P,,none,,,,,,,Suzuki Digital Library
 Suzuki,Suzulight,TL,1959,1969,van,P,,none,,Suzulight Van|FE,,,,,Suzuki Digital Library
 Suzuki,Fronte,TLA,1962,1967,sedan,P,,none,,Suzulight Fronte|FEA,,,,,Suzuki Digital Library
 Suzuki,Fronte,LC10,1967,1973,sedan,P,,none,,Fronte 360|Fronte 71|Fronte SS360|Fronte Coupe,,,,,Suzuki Digital Library
@@ -12,23 +12,23 @@ Suzuki,Fronte,CN11S,1988,1989,hatch,P,,,,,,,,,Suzuki Digital Library
 Suzuki,Fronte 800,C10,1965,1965,sedan,P,,none,,,,,,,Suzuki Digital Library
 Suzuki,Fronte Van,LS10,1969,1973,van,P,,none,,Fronte Estate|Fronte Custom,,,,,Suzuki Digital Library
 Suzuki,Fronte Van,LS30,1973,1979,van,P,,none,,Fronte Hatch,,,,,Suzuki Digital Library
-Suzuki,Carry,FB,1961,1965,truck,P,,none,,Suzulight Carry,,,,,Suzuki Digital Library
-Suzuki,Carry,L20,1965,1966,truck,P,,none,,Suzulight Carry,,,,,Suzuki Digital Library
-Suzuki,Carry,L30,1966,1969,truck,P,,none,,,,,,,Suzuki Digital Library
-Suzuki,Carry,L40,1969,1972,truck,P,,none,,,,,,,Suzuki Digital Library
-Suzuki,Carry,L50,1972,1976,truck,P,,none,,,,,,,Suzuki Digital Library
-Suzuki,Carry,ST10,1976,1979,truck,P,,none,,Carry 55|Carry Wide|ST20,,,,,Suzuki Digital Library
-Suzuki,Carry,ST30T,1979,1985,truck,P,,other,,ST30,,,,,Suzuki Digital Library
-Suzuki,Carry,DA71T,1985,1991,truck,P,,other,,,,,,,Suzuki Digital Library
-Suzuki,Carry,DC51T,1991,1999,truck,P,,other,,,,,,,Suzuki Digital Library
-Suzuki,Carry,DA16T,2013,0,truck,P,,obd2,,Super Carry (Japan),,,,,"Suzuki Digital Library; Suzuki Rueckrufseiten Japan; MLIT Japan, OBD"
+Suzuki,Carry,FB,1961,1965,pickup,P,,none,,Suzulight Carry,,,,,Suzuki Digital Library
+Suzuki,Carry,L20,1965,1966,pickup,P,,none,,Suzulight Carry,,,,,Suzuki Digital Library
+Suzuki,Carry,L30,1966,1969,pickup,P,,none,,,,,,,Suzuki Digital Library
+Suzuki,Carry,L40,1969,1972,pickup,P,,none,,,,,,,Suzuki Digital Library
+Suzuki,Carry,L50,1972,1976,pickup,P,,none,,,,,,,Suzuki Digital Library
+Suzuki,Carry,ST10,1976,1979,pickup,P,,none,,Carry 55|Carry Wide|ST20,,,,,Suzuki Digital Library
+Suzuki,Carry,ST30T,1979,1985,pickup,P,,,,ST30,,,,,Suzuki Digital Library
+Suzuki,Carry,DA71T,1985,1991,pickup,P,,,,,,,,,Suzuki Digital Library
+Suzuki,Carry,DC51T,1991,1999,pickup,P,,other,,,,,,,Suzuki Digital Library
+Suzuki,Carry,DA16T,2013,0,pickup,P,,obd2,,Super Carry (Japan),,,,,"Suzuki Digital Library; Suzuki Rueckrufseiten Japan; MLIT Japan, OBD"
 Suzuki,Carry Van,FBD,1964,1966,van,P,,none,,Suzulight Carry Van,,,,,Suzuki Digital Library
 Suzuki,Carry Van,L20V,1966,1968,van,P,,none,,,,,,,Suzuki Digital Library
 Suzuki,Carry Van,L30V,1968,1969,van,P,,none,,,,,,,Suzuki Digital Library
 Suzuki,Carry Van,L40V,1969,1972,van,P,,none,,,,,,,Suzuki Digital Library
 Suzuki,Carry Van,L50V,1972,1976,van,P,,none,,,,,,,Suzuki Digital Library
 Suzuki,Carry Van,ST20V,1976,1979,van,P,,none,,Carry 55 Van|Carry Wide Van,,,,,Suzuki Digital Library
-Suzuki,Every,ST30V,1979,1985,van,P,,,,Carry Van|ST40V,Der Name Every kam 1982.,The name Every arrived in 1982.,,,Suzuki Digital Library
+Suzuki,Every,ST30V,1979,1985,van,P,,,,Carry Van|ST40V,,,,,Suzuki Digital Library
 Suzuki,Every,DA71V,1985,1991,van,P,,,,Carry Van,,,,,Suzuki Digital Library
 Suzuki,Every,DE51V,1991,1999,van,P,,other,,Carry Van,,,,,Suzuki Digital Library; Suzuki Rueckrufseiten Japan
 Suzuki,Every,DA52V,1999,2005,van,P,,obd2?,,Every Wagon,,,,,Suzuki Digital Library; Suzuki Rueckrufseiten Japan
@@ -54,14 +54,14 @@ Suzuki,Cervo,SS40,1982,1988,coupe,P,,,,,,,,,Suzuki Digital Library
 Suzuki,Cervo,CG72V,1988,1990,hatch,P,,,,,,,,,Suzuki Digital Library
 Suzuki,Cervo,CN22S,1990,1998,hatch,P,,other,,Cervo Mode|Cervo C,,,,,Suzuki Digital Library; Wikipedia en (CC BY-SA 4.0)
 Suzuki,Cervo,HG21S,2006,2009,hatch,P,,obd2?,,,,,,,Suzuki Digital Library; Suzuki Rueckrufseiten Japan
-Suzuki,Cara,PG6SS,1993,1993,coupe,P,,,,,Baugleich mit dem Mazda (Autozam) AZ-1.,Built alongside the Mazda (Autozam) AZ-1.,,,Suzuki Digital Library
+Suzuki,Cara,PG6SS,1993,1993,coupe,P,,,,,,,,,Suzuki Digital Library
 Suzuki,Hustler,MR31S,2014,2019,hatch,PH,,obd2,,,,,,,"Suzuki Digital Library; Suzuki Rueckrufseiten Japan; MLIT Japan, OBD"
 Suzuki,Hustler,MR52S,2019,0,hatch,H,,obd2,,,,,,,"Suzuki Digital Library; Suzuki Rueckrufseiten Japan; MLIT Japan, OBD"
 Suzuki,Xbee,MN71S,2017,2023,hatch,H,,obd2,,Crossbee,,,,,"Suzuki Digital Library; Suzuki Rueckrufseiten Japan; MLIT Japan, OBD"
 Suzuki,Jimny,LJ10,1970,1976,suv,P,,none,,LJ10|LJ20,,,,,Suzuki Digital Library; Argentinien DNRPA 11/2026 (CC BY 4.0); Kolumbien Boyaca und Risaralda (CC BY-SA 4.0)
 Suzuki,Jimny,SJ10,1976,1981,suv,P,,none,,Jimny 55|LJ50,,,,,Suzuki Digital Library; 100 Jahre Suzuki (Suzuki 2020); Kolumbien Boyaca und Risaralda (CC BY-SA 4.0)
 Suzuki,Jimny,SJ20,1977,1982,suv,P,,none,,Jimny 8|LJ80|LJ81,,,,,Suzuki Digital Library; Argentinien DNRPA 11/2026 (CC BY 4.0); Kolumbien Boyaca und Risaralda (CC BY-SA 4.0)
-Suzuki,Jimny,SJ30,1981,1995,suv,P,,,,JA71|JA11,Bis 1986 Zweitakter mit 550 cm3.,Two-stroke with 550 cc until 1986.,,,Suzuki Digital Library
+Suzuki,Jimny,SJ30,1981,1995,suv,P,,,,JA71|JA11,,,,,Suzuki Digital Library
 Suzuki,Jimny,JA22W,1995,1998,suv,P,,other,,JA12,,,,,Suzuki Digital Library; Suzuki Rueckrufseiten Japan
 Suzuki,Jimny (Japan),JB23W,1998,2018,suv,P,,obd2?>obd2@2011,,,,,,,Suzuki Digital Library; Suzuki Rueckrufseiten Japan
 Suzuki,Jimny (Japan),JB64W,2018,0,suv,P,,obd2,,,,,,,"Suzuki Digital Library; Suzuki Rueckrufseiten Japan; MLIT Japan, OBD"
@@ -88,21 +88,21 @@ Suzuki,Solio,MA15S,2011,2015,micro,P,,obd2,,Solio Bandit,,,,,"Suzuki Digital Lib
 Suzuki,Solio,MA36S,2015,2020,micro,PH,,obd2,,Solio Bandit,,,,,"Suzuki Digital Library; Suzuki Rueckrufseiten Japan; MLIT Japan, OBD"
 Suzuki,Solio,MA37S,2020,2023,micro,PH,,obd2,,Solio Bandit,,,,,"Suzuki Digital Library; Suzuki Rueckrufseiten Japan; MLIT Japan, OBD"
 Suzuki,Solio,MAD7S,2024,0,micro,H,,obd2,,Solio Bandit,,,,,"Suzuki Rueckrufseiten Japan; MLIT Japan, OBD"
-Suzuki,Landy,C25,2007,2010,mpv,P,,obd2?,,,Baugleich mit dem Nissan Serena.,Built alongside the Nissan Serena.,,,Suzuki Digital Library; Suzuki Rueckrufseiten Japan; Wikipedia en (CC BY-SA 4.0)
-Suzuki,Landy,C26,2010,2016,mpv,PH,,obd2,,,Baugleich mit dem Nissan Serena.,Built alongside the Nissan Serena.,,,"Suzuki Digital Library; Suzuki Rueckrufseiten Japan; Wikipedia en (CC BY-SA 4.0); MLIT Japan, OBD"
-Suzuki,Landy,C27,2016,2022,mpv,PH,,obd2,,,Baugleich mit dem Nissan Serena.,Built alongside the Nissan Serena.,,,"Suzuki Digital Library; Suzuki Rueckrufseiten Japan; Wikipedia en (CC BY-SA 4.0); MLIT Japan, OBD"
-Suzuki,Landy,R90,2022,0,mpv,PH,,obd2,,,Baugleich mit dem Toyota Noah.,Built alongside the Toyota Noah.,,,"Suzuki Digital Library; Suzuki Rueckrufseiten Japan; Wikipedia en (CC BY-SA 4.0); MLIT Japan, OBD"
+Suzuki,Landy,C25,2007,2010,mpv,P,,obd2?,,,,,,,Suzuki Digital Library; Suzuki Rueckrufseiten Japan; Wikipedia en (CC BY-SA 4.0)
+Suzuki,Landy,C26,2010,2016,mpv,PH,,obd2,,,,,,,"Suzuki Digital Library; Suzuki Rueckrufseiten Japan; Wikipedia en (CC BY-SA 4.0); MLIT Japan, OBD"
+Suzuki,Landy,C27,2016,2022,mpv,PH,,obd2,,,,,,,"Suzuki Digital Library; Suzuki Rueckrufseiten Japan; Wikipedia en (CC BY-SA 4.0); MLIT Japan, OBD"
+Suzuki,Landy,R90,2022,0,mpv,PH,,obd2,,,,,,,"Suzuki Digital Library; Suzuki Rueckrufseiten Japan; Wikipedia en (CC BY-SA 4.0); MLIT Japan, OBD"
 Suzuki,800 (India),I,1983,2014,hatch,PG,,none>obd2?@2001,,Maruti 800|M800|Maruti 800 Duo,,,,,"100 Jahre Suzuki (Suzuki 2020); Uttarakhand Transport Dept, approved models; Wikipedia en (CC BY-SA 4.0)"
 Suzuki,Omni (India),I,1984,2012,van,PG,,none>obd2?@2001,,Maruti Omni|Maruti Van,,,,,"100 Jahre Suzuki (Suzuki 2020); Uttarakhand Transport Dept, approved models"
 Suzuki,Gypsy (India),I,1985,2018,suv,P,,none>obd2?@2001,,Maruti Gypsy|Gypsy King,,,,,"100 Jahre Suzuki (Suzuki 2020); Uttarakhand Transport Dept, approved models"
-Suzuki,Cultus Sedan,SF413,1989,2005,sedan,PD,,other>obd2?@2001,,Cultus Esteem|Maruti 1000|Maruti Esteem|Esteem|Margalla,"In Indien 1990 bis mindestens 2005 als Maruti 1000 und Esteem, in Pakistan als Margalla.","Sold in India as the Maruti 1000 and Esteem from 1990 to at least 2005, in Pakistan as the Margalla.",,,"Suzuki Digital Library; 100 Jahre Suzuki (Suzuki 2020); Uttarakhand Transport Dept, approved models; Pak Suzuki, Annual Report 2022"
+Suzuki,Cultus Sedan,SF413,1989,2005,sedan,PD,,other>obd2?@2001,,Cultus Esteem|Maruti 1000|Maruti Esteem|Esteem|Margalla,,,,,"Suzuki Digital Library; 100 Jahre Suzuki (Suzuki 2020); Uttarakhand Transport Dept, approved models; Pak Suzuki, Annual Report 2022"
 Suzuki,Zen (India),I,1993,2006,hatch,P,,other>obd2?@2001,,Maruti Zen,,,,,"100 Jahre Suzuki (Suzuki 2020); Uttarakhand Transport Dept, approved models; Wikipedia en (CC BY-SA 4.0)"
 Suzuki,Zen Estilo (India),I,2006,2012,hatch,P,,obd2?>obd2@2011,,Estilo|Maruti Estilo,,,,,"Uttarakhand Transport Dept, approved models; Wikipedia en (CC BY-SA 4.0)"
 Suzuki,Alto (India),I,2000,2012,hatch,PG,,obd2?>obd2@2011,,Maruti Alto|Alto LXi,,,,,"Maruti Suzuki, Geschaeftsbericht 2023-24; Uttarakhand Transport Dept, approved models"
 Suzuki,Alto (India),800,2012,2022,hatch,PG,,,,Alto 800|Maruti Alto 800,,,,,"100 Jahre Suzuki (Suzuki 2020); Uttarakhand Transport Dept, approved models; Maruti Suzuki, Geschaeftsbericht 2023-24; Kolumbien Boyaca und Risaralda (CC BY-SA 4.0)"
 Suzuki,Alto (India),K10,2010,2022,hatch,PG,,,,Alto K10|Maruti Alto K10,,,,,"Uttarakhand Transport Dept, approved models; Maruti Suzuki, Geschaeftsbericht 2023-24; Kolumbien Boyaca und Risaralda (CC BY-SA 4.0)"
 Suzuki,Alto (India),III,2022,0,hatch,PG,,obd2,,Alto K10|New Alto K10,,,,,"Maruti Suzuki, Geschaeftsbericht 2023-24; Uttarakhand Transport Dept, approved models"
-Suzuki,Wagon R (India),I,1999,0,hatch,PG,,obd2?>obd2@2011,,Maruti Wagon R|Tour H3|Karimun Wagon R,"Drei Generationen, die Jahre der Wechsel sind nicht belegt.","Three generations, the changeover years are not confirmed.",,,"100 Jahre Suzuki (Suzuki 2020); Maruti Suzuki, Geschaeftsbericht 2023-24; Maruti Suzuki, Pressemitteilung; Uttarakhand Transport Dept, approved models"
+Suzuki,Wagon R (India),I,1999,0,hatch,PG,,obd2?>obd2@2011,,Maruti Wagon R|Tour H3|Karimun Wagon R,Bei frühen Baujahren ist die Buchse nicht belegt.,The socket is not confirmed for early model years.,,,"100 Jahre Suzuki (Suzuki 2020); Maruti Suzuki, Geschaeftsbericht 2023-24; Maruti Suzuki, Pressemitteilung; Uttarakhand Transport Dept, approved models"
 Suzuki,Ritz (India),I,2009,2012,hatch,PD,,,,Maruti Ritz,,,,,"Uttarakhand Transport Dept, approved models"
 Suzuki,Dzire,I,2008,2012,sedan,PD,,obd2?>obd2@2011,,Swift Dzire|Maruti Dzire,,,,,"Maruti Suzuki, Geschaeftsbericht 2023-24; Maruti Suzuki, Pressemitteilung; Uttarakhand Transport Dept, approved models"
 Suzuki,Dzire,II,2012,2017,sedan,PDG,,,,Swift Dzire|Maruti Dzire|Tour S,,,,,"Maruti Suzuki, Pressemitteilung; Uttarakhand Transport Dept, approved models; Kolumbien Boyaca und Risaralda (CC BY-SA 4.0)"
@@ -120,9 +120,9 @@ Suzuki,S-Presso,I,2019,0,hatch,PG,,,,Maruti S-Presso|Espresso,,,,,"Suzuki, 100-J
 Suzuki,Grand Vitara,2022,2022,0,suv,PHG,,obd2,,Maruti Grand Vitara,,,,,"Maruti Suzuki, Geschaeftsbericht 2023-24; Uttarakhand Transport Dept, approved models; Kolumbien Boyaca und Risaralda (CC BY-SA 4.0)"
 Suzuki,Invicto,I,2023,0,mpv,H,,obd2,,Maruti Invicto,,,,,"Maruti Suzuki, Geschaeftsbericht 2023-24; Uttarakhand Transport Dept, approved models"
 Suzuki,Victoris,I,2025,0,suv,PHG,,obd2,,Maruti Victoris|Across (2026),,,,,"Maruti Suzuki, Pressemitteilung; Uttarakhand Transport Dept, approved models; Wikipedia en (CC BY-SA 4.0)"
-Suzuki,Super Carry (India),I,2017,0,truck,PDG,,other,,Maruti Super Carry,,,,,"Maruti Suzuki, Geschaeftsbericht 2023-24; Uttarakhand Transport Dept, approved models"
+Suzuki,Super Carry (India),I,2017,0,pickup,PDG,,,,Maruti Super Carry,,,,,"Maruti Suzuki, Geschaeftsbericht 2023-24; Uttarakhand Transport Dept, approved models"
 Suzuki,Super Carry (Export),ED,1989,1997,van,P,,other,,Carry,,,,,NZTA Motor Vehicle Register (CC BY 4.0); Traficom (CC BY 4.0)
 Suzuki,Super Carry (Export),FD,1999,2006,van,P,,obd2?,,Carry,,,,,NZTA Motor Vehicle Register (CC BY 4.0)
 Suzuki,Mehran,CA71,1989,2018,hatch,P,,other>obd2?@2001,,Suzuki Mehran,,,,,"Pak Suzuki, Annual Report 2022; 100 Jahre Suzuki (Suzuki 2020); Wikipedia en (CC BY-SA 4.0)"
 Suzuki,Alto (Pakistan),660,2019,0,hatch,P,,,,Alto 660,,,,,"100 Jahre Suzuki (Suzuki 2020); Pak Suzuki, Annual Report 2022"
-Suzuki,Fun,I,2003,2011,hatch,P,,obd2?,,Suzuki Fun,Baugleich mit dem Chevrolet Celta.,Built alongside the Chevrolet Celta.,,,Argentinien DNRPA 11/2026 (CC BY 4.0); Wikipedia en (CC BY-SA 4.0)
+Suzuki,Fun,I,2003,2011,hatch,P,,obd2?,,Suzuki Fun,,,,,Argentinien DNRPA 11/2026 (CC BY 4.0); Wikipedia en (CC BY-SA 4.0)

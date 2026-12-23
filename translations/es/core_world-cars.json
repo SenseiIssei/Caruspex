@@ -2,5 +2,22 @@
  "c-world-cars-1": "Mercado japonés: la lectura normalizada solo es obligatoria allí para los modelos nuevos desde octubre de 2008. Los coches más antiguos quizá no respondan.",
  "c-world-cars-2": "Camión ligero o autobús: el conector y el protocolo no están documentados.",
  "c-world-cars-3": "Para este mercado no hay documentada una fecha de obligatoriedad de la lectura normalizada. Es posible que el coche no responda.",
- "c-world-cars-4": "Es probable que haya un conector OBD de 16 pines, pero no está documentado. Vale la pena intentarlo."
+ "c-world-cars-4": "Es probable que haya un conector OBD de 16 pines, pero no está documentado. Vale la pena intentarlo.",
+ "c-world-cars-5": "Eléctrico puro: la ley no exige valores normalizados. No hay constancia de una toma normalizada.",
+ "c-world-cars-6": "Serie pequeña: durante mucho tiempo la UE no le exigió el OBD completo. No hay constancia de una toma normalizada.",
+ "c-world-cars-7": "Vehículo ligero: cuando se fabricó, el OBD no era obligatorio o solo en parte. No hay constancia de una toma normalizada.",
+ "c-world-cars-8": "No hay constancia de una toma normalizada en este camión. Puede que no responda.",
+ "c-world-cars-9": "La toma no está confirmada en los primeros años.",
+ "c-world-cars-10": "Toma no confirmada antes de 2006. Si el coche tiene 16 pines, merece la pena probar.",
+ "c-world-cars-11": "En China el OBD-II solo es obligatorio desde 2008, y para todos los coches de gasolina vendidos desde mediados de 2009. Los coches más antiguos puede que no respondan.",
+ "c-world-cars-12": "En la India la toma OBD normalizada solo es obligatoria desde abril de 2013. Los coches más antiguos pueden tenerla ya, pero no está demostrado.",
+ "c-world-cars-13": "Toma tomada del BMW de la misma serie, no comprobada en un Alpina.",
+ "c-world-cars-14": "Toma del fabricante solo desde el año modelo 1981.",
+ "c-world-cars-15": "Tipo de motor tomado del modelo base, no confirmado en este modelo.",
+ "c-world-cars-16": "Transformación basada en otro coche.",
+ "c-world-cars-17": "Coche en kit: el motor y la toma dependen de cada montaje.",
+ "c-world-cars-18": "Kenia",
+ "c-world-cars-19": "Serbia",
+ "c-world-cars-20": "Emiratos Árabes Unidos",
+ "c-world-cars-21": "Uzbekistán"
 }

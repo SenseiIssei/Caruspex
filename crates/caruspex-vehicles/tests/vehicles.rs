@@ -995,8 +995,21 @@ fn every_catalog_brand_can_be_recognised_from_the_vin() {
     for e in wmi_table() {
         known.extend(e.brands.split('|'));
     }
-    for brand in catalog::brands() {
-        assert!(known.contains(brand.as_str()), "{brand}");
+    // Makers without a known code: older than the VIN, or too small for one in
+    // the open lists. Their cars are chosen by hand.
+    let by_hand: BTreeSet<&str> = include_str!("fixtures/brands_without_wmi.txt")
+        .lines()
+        .collect();
+    let brands = catalog::brands();
+    for brand in &by_hand {
+        assert!(brands.iter().any(|b| b == brand), "{brand}: not in the catalog");
+    }
+    for brand in brands {
+        assert_ne!(
+            known.contains(brand.as_str()),
+            by_hand.contains(brand.as_str()),
+            "{brand}"
+        );
         // Every generation has sensible years.
         for model in catalog::models(&brand) {
             for g in catalog::generations(&brand, &model) {
@@ -1333,6 +1346,19 @@ fn cars_sold_elsewhere_are_found_after_those_sold_here() {
     ] {
         assert_eq!(first(query), want, "{query}");
     }
+    for (query, want) in [
+        ("volkswagen gol 2010", "Volkswagen Gol G5 to G8"),
+        ("tvr griffith", "TVR Griffith"),
+    ] {
+        assert!(first(query).starts_with(want), "{query}: {}", first(query));
+    }
+    // One of the same name that is another car stands under its country.
+    let taunus = catalog::find_generation("Ford", "Taunus (Turkey)", 1990).unwrap();
+    assert!(taunus.sold_elsewhere);
+    // Older than the rest of the catalog, but sold here.
+    let old = catalog::find_generation("Volkswagen", "Schwimmwagen", 1943).unwrap();
+    assert!(!old.sold_elsewhere);
+    assert_eq!(catalog::support_for(old, 1943, 0), ObdSupport::None);
     let yaris = catalog::find_generation("Toyota", "Yaris Cross", 2025).unwrap();
     assert_eq!(yaris.generation, "XP210");
     // Nothing else fits: then the one sold elsewhere.
