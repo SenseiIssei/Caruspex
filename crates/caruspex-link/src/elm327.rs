@@ -479,7 +479,9 @@ fn split_without_headers<S: AsRef<str>>(lines: &[S]) -> Vec<ElmMessage> {
         } else if is_hex_line(line) {
             let digits = strip_spaces(line);
             // Exactly three digits: a real message always has whole bytes.
-            if digits.len() == 3 {
+            // Five for an answer of more than 4095 bytes, which only the
+            // network and CAN interfaces of caruspex-net show.
+            if digits.len() == 3 || digits.len() == 5 {
                 // Length line of the next multi-frame message.
                 st.flush();
                 st.announced = i64::from_str_radix(&digits, 16).unwrap_or(0);
@@ -573,11 +575,17 @@ fn split_with_headers<S: AsRef<str>>(lines: &[S], format: HeaderFormat) -> Vec<E
             } else if kind == 1 && frame.len() >= 2 {
                 // First frame: twelve bits of total length, then data.
                 finish(&mut pending, &mut out, &source); // an unfinished older message from the same sender
-                let total = (usize::from(frame[0] & 0x0F) << 8) | usize::from(frame[1]);
+                let mut total = (usize::from(frame[0] & 0x0F) << 8) | usize::from(frame[1]);
+                let mut start = 2;
+                if total == 0 && frame.len() >= 6 {
+                    // More than 4095 bytes: the length in four more bytes.
+                    total = u32::from_be_bytes([frame[2], frame[3], frame[4], frame[5]]) as usize;
+                    start = 6;
+                }
                 pending.push(Pending {
                     source: source.clone(),
                     total,
-                    data: frame[2..].to_vec(),
+                    data: frame[start..].to_vec(),
                     taken: 1,
                     broken: false,
                 });

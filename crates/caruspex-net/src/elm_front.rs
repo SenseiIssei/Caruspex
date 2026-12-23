@@ -7,6 +7,31 @@
 
 use crate::text::{hex, is_hex, normalize, parse_hex};
 
+/// The line with the length in front of a long answer without headers:
+/// three digits as an ELM327 shows them, five for more than 4095 bytes
+/// (which an ELM327 cannot receive). An odd count of digits is what tells
+/// it from a message.
+pub(crate) fn length_line(total: usize) -> String {
+    if total > 0xFFF {
+        format!("{total:05X}")
+    } else {
+        format!("{total:03X}")
+    }
+}
+
+/// The first bytes of an ISO-TP first frame: twelve bits of length, or for
+/// more than 4095 bytes a zero length and four length bytes
+/// (ISO 15765-2:2016).
+pub(crate) fn first_frame_pci(total: usize) -> Vec<u8> {
+    if total > 0xFFF {
+        let mut pci = vec![0x10, 0x00];
+        pci.extend_from_slice(&(total as u32).to_be_bytes());
+        pci
+    } else {
+        vec![0x10 | (total >> 8) as u8, total as u8]
+    }
+}
+
 /// The settings and the answer buffer of an emulated ELM327.
 pub(crate) struct ElmFront {
     /// Answer bytes not read yet.
