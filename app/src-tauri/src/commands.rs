@@ -1189,6 +1189,12 @@ pub fn read_custom(state: State<'_, AppState>, keys: Vec<i32>) {
     job(&state, Job::ReadCustom(keys));
 }
 
+/// Every value known for the car, one control unit after the other.
+#[tauri::command]
+pub fn read_car_values(state: State<'_, AppState>, keys: Vec<i32>) {
+    job(&state, Job::ReadCarValues(keys));
+}
+
 #[tauri::command]
 pub fn start_custom_poll(state: State<'_, AppState>, keys: Vec<i32>) {
     job(&state, Job::StartCustomPoll(keys));

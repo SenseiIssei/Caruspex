@@ -190,6 +190,11 @@ export interface Commands {
 
   // --- Manufacturer and user values (CustomPids) -------------------------------
   read_custom: Cmd<{ keys: number[] }, void>;
+  // Every value known for the car, one control unit after the other. Stops
+  // the live values; cancel_scan ends it between two units. Answers with
+  // car_values_progress, live_values, car_values_unit and
+  // car_values_finished.
+  read_car_values: Cmd<{ keys: number[] }, void>;
   start_custom_poll: Cmd<{ keys: number[] }, void>;
   import_custom_csv: Cmd<{ path: string }, void>;
 
@@ -387,6 +392,15 @@ export interface Events {
   adapter_report: { row: AdapterRow };
   recording_state: { active: boolean; path: string; exchanges: number; error: string };
   custom_read: { ok: number; failed: number; firstError: string };
+  // The control unit asked right now; name is empty when only its address
+  // is known.
+  car_values_progress: { name: string; index: number; total: number };
+  // One control unit is done. read and missing are keys. answer: "silent"
+  // nobody there, "adapter" it does not take the address, "session" the
+  // values need the extended session, "alarm" not asked because that can
+  // set off the alarm.
+  car_values_unit: { answer: "yes" | "silent" | "adapter" | "session" | "alarm"; read: number[]; missing: number[] };
+  car_values_finished: { cancelled: boolean };
   custom_imported: { rows: CustomRow[]; errors: string[] };
   freeze_frames: { frames: FreezeFrameRow[] };
   uds_scan_started: { total: number; generic: boolean; bus?: string; leftOut?: LeftOutRow[] };
