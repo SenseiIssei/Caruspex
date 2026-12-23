@@ -109,7 +109,7 @@ export default function ConnectPage() {
       {pro ? <TermStrip ids={["obd", "elm327", "kkl", "can", "vin"]} /> : null}
 
       <div className="connect-columns">
-        <StepsCard socketHint={vehicle.socketHint} truck={truck} motoSteps={vehicle.motoSteps} pro={pro}>
+        <StepsCard socketHint={vehicle.socketHint} truck={truck} motoSteps={vehicle.motoSteps} pro={pro} kkl={vehicle.kkl}>
           {phone ? null : <FindAdapters adapter={adapter} bt={bt} startConnect={startConnect} disabled={connecting || connected} />}
         </StepsCard>
 
