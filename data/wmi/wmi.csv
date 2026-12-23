@@ -302,15 +302,168 @@ LJV,Sinotruk Chengdu Wangpai,Sinotruk,STD,NO_CODE,NO_COUNTRY
 LZK,Sinotruk (Bus),Sinotruk,STD,NO_CODE,NO_COUNTRY
 LZY,Yutong Bus,Yutong,STD,NO_CODE,NO_COUNTRY
 MXL,Qaz Tehna (Kazakhstan),Yutong,UNK,NO_CODE,NO_COUNTRY
-99H,Shineray do Brasil,Shineray,STD,NO_CODE,NO_COUNTRY
+99H,Shineray do Brasil,Shineray,UNK,NO_CODE,NO_COUNTRY
 SCR,London Electric Vehicle Company,LEVC,UNK,NO_CODE,NO_COUNTRY
 VSF,Santana Motors,Santana,UNK,NO_CODE,NO_COUNTRY
 ZPY,DR Automobiles,DR,UNK,NO_CODE,NO_COUNTRY
 NLN,Karsan,Karsan,UNK,NO_CODE,NO_COUNTRY
 9BU,Gurgel Motores,Gurgel,UNK,NO_CODE,NO_COUNTRY
-9BY,Agrale,Agrale,STD,NO_CODE,NO_COUNTRY
-8BB,Agrale Argentina,Agrale,STD,NO_CODE,NO_COUNTRY
+9BY,Agrale,Agrale,UNK,NO_CODE,NO_COUNTRY
+8BB,Agrale Argentina,Agrale,UNK,NO_CODE,NO_COUNTRY
 9DF,Puma,Puma,UNK,NO_CODE,NO_COUNTRY
 LVT,"Chery Automobile (Exeed, Jetour)",Chery|Jetour|Exeed,STD,NO_CODE,NO_COUNTRY
 LJD,Yueda Kia,Kia|HiPhi,STD,NO_CODE,NO_COUNTRY
 LA7,"Geely (Radar, Farizon)",Geely|Farizon|Radar,STD,NO_CODE,NO_COUNTRY
+16C,Clenet Coachworks,Clenet,UNK,NO_CODE,NO_COUNTRY
+1UT,"AM General military trucks, Jeep DJ made by AM General",AM General,UNK,NO_CODE,NO_COUNTRY
+2A3,Chrysler Canada (Imperial),Chrysler|Imperial,UNK,NO_CODE,NO_COUNTRY
+2CG,CAMI Automotive (Asüna),Asüna|Pontiac,UNK,NO_CODE,NO_COUNTRY
+3AX,Scania México,Scania,UNK,NO_CODE,NO_COUNTRY
+3B3,Chrysler de México,Dodge,UNK,NO_CODE,NO_COUNTRY
+3BE,Scania México,Scania,UNK,NO_CODE,NO_COUNTRY
+3HR,Navistar México,International,UNK,NO_CODE,NO_COUNTRY
+3HT,Navistar México,International,UNK,NO_CODE,NO_COUNTRY
+3MJ,Mazda de México,Mazda,UNK,NO_CODE,NO_COUNTRY
+6F4,Nissan Motor Australia,Nissan,UNK,NO_CODE,NO_COUNTRY
+6MP,Ford Australia,Mercury|Ford,UNK,NO_CODE,NO_COUNTRY
+7A1,Mitsubishi Motors New Zealand,Mitsubishi,STD,NO_CODE,NO_COUNTRY
+7A3,Honda New Zealand,Honda,UNK,NO_CODE,NO_COUNTRY
+7A5,Ford New Zealand,Ford,UNK,NO_CODE,NO_COUNTRY
+7A7,Nissan New Zealand,Nissan,UNK,NO_CODE,NO_COUNTRY
+8A3,Scania Argentina,Scania,UNK,NO_CODE,NO_COUNTRY
+8AB,Mercedes-Benz Argentina,Mercedes-Benz,UNK,NO_CODE,NO_COUNTRY
+8AC,Mercedes-Benz Argentina,Mercedes-Benz,UNK,NO_CODE,NO_COUNTRY
+8AE,Peugeot Argentina,Peugeot,UNK,NO_CODE,NO_COUNTRY
+8AK,Suzuki Argentina,Suzuki,UNK,NO_CODE,NO_COUNTRY
+8AN,Nissan Argentina,Nissan,UNK,NO_CODE,NO_COUNTRY
+8AT,Iveco Argentina,Iveco,UNK,NO_CODE,NO_COUNTRY
+8BC,Citroën Argentina,Citroën,UNK,NO_CODE,NO_COUNTRY
+8C3,Honda Argentina,Honda,UNK,NO_CODE,NO_COUNTRY
+8GD,Automotores Franco Chilena,Peugeot,UNK,NO_CODE,NO_COUNTRY
+8LF,Maresa Ecuador,Mazda,UNK,NO_CODE,NO_COUNTRY
+8LG,Aymesa Ecuador,Hyundai|Kia,UNK,NO_CODE,NO_COUNTRY
+8XD,Ford Motor Venezuela,Ford,UNK,NO_CODE,NO_COUNTRY
+8XV,Iveco Venezuela,Iveco,UNK,NO_CODE,NO_COUNTRY
+937,Dodge (Brazil),Dodge,UNK,NO_CODE,NO_COUNTRY
+93K,Volvo do Brasil,Volvo Trucks,UNK,NO_CODE,NO_COUNTRY
+93S,Navistar (Brazil),International,UNK,NO_CODE,NO_COUNTRY
+93U,Audi (Brazil),Audi,UNK,NO_CODE,NO_COUNTRY
+93W,"Iveco (Fiat Ducato, Brazil)",Fiat,UNK,NO_CODE,NO_COUNTRY
+93X,Mitsubishi Motors do Brasil,Mitsubishi|Suzuki,UNK,NO_CODE,NO_COUNTRY
+93Z,Iveco (Brazil),Iveco,UNK,NO_CODE,NO_COUNTRY
+94T,Troller,Troller,UNK,NO_CODE,NO_COUNTRY
+96P,Kawasaki do Brasil,Kawasaki,UNK,NO_CODE,NO_COUNTRY
+98M,BMW (Brazil),BMW,UNK,NO_CODE,NO_COUNTRY
+98P,DAF Caminhões Brasil,DAF,UNK,NO_CODE,NO_COUNTRY
+99A,Audi (Brazil),Audi,UNK,NO_CODE,NO_COUNTRY
+99J,Jaguar Land Rover (Brazil),Jaguar|Land Rover,UNK,NO_CODE,NO_COUNTRY
+99Z,BMW Motorrad Brasil,BMW,UNK,NO_CODE,NO_COUNTRY
+9BS,Scania (Brazil),Scania,UNK,NO_CODE,NO_COUNTRY
+9CD,J. Toledo (Suzuki motorcycles),Suzuki,UNK,NO_CODE,NO_COUNTRY
+9FC,Compañía Colombiana Automotriz,Mazda,UNK,NO_CODE,NO_COUNTRY
+9UW,Nordex (Uruguay),Kia,UNK,NO_CODE,NO_COUNTRY
+9V7,Nordex (Uruguay),Citroën,UNK,NO_CODE,NO_COUNTRY
+9V8,Nordex (Uruguay),Peugeot,UNK,NO_CODE,NO_COUNTRY
+9VC,Nordex (Uruguay),Fiat,UNK,NO_CODE,NO_COUNTRY
+AAA,Volkswagen South Africa (Audi),Audi,UNK,NO_CODE,NO_COUNTRY
+AAM,MAN Automotive South Africa,MAN|Volkswagen,UNK,NO_CODE,NO_COUNTRY
+ABM,BMW South Africa,BMW,UNK,NO_CODE,NO_COUNTRY
+AC5,Hyundai Automotive South Africa,Hyundai,UNK,NO_CODE,NO_COUNTRY
+ACV,Isuzu Motors South Africa,Isuzu,UNK,NO_CODE,NO_COUNTRY
+ADB,Mercedes-Benz South Africa,Mercedes-Benz,UNK,NO_CODE,NO_COUNTRY
+ADN,Nissan South Africa,Nissan,UNK,NO_CODE,NO_COUNTRY
+ADX,Tata South Africa,Tata,UNK,NO_CODE,NO_COUNTRY
+AFB,Ford South Africa (Mazda BT-50),Mazda,UNK,NO_CODE,NO_COUNTRY
+AFZ,Fiat Auto South Africa,Fiat,UNK,NO_CODE,NO_COUNTRY
+AHM,Mercedes-Benz South Africa (Honda Ballade),Honda,UNK,NO_CODE,NO_COUNTRY
+BR1,Mercedes-Benz Algeria,Mercedes-Benz,UNK,NO_CODE,NO_COUNTRY
+BRY,Fiat Algeria,Fiat,UNK,NO_CODE,NO_COUNTRY
+JAB,Isuzu Motors,Isuzu,UNK,NO_CODE,NO_COUNTRY
+JKM,Mitsuoka Motor,Mitsuoka,UNK,NO_CODE,NO_COUNTRY
+JM2,Mazda Motor,Mazda,UNK,NO_CODE,NO_COUNTRY
+JM7,Mazda Motor,Mazda,UNK,NO_CODE,NO_COUNTRY
+JMR,Mitsubishi Motors,Mitsubishi,UNK,NO_CODE,NO_COUNTRY
+KF6,Automotive Industries Ltd.,AIL,UNK,NO_CODE,NO_COUNTRY
+KLP,CT&T United,CT&T,UNK,NO_CODE,NO_COUNTRY
+LUX,Dongfeng Yulon,Luxgen,UNK,NO_CODE,NO_COUNTRY
+MB7,Reva Electric Car Company/Mahindra Reva Electric Vehicles Pvt. Ltd.,Reva,UNK,NO_CODE,NO_COUNTRY
+MBX,Piaggio India,Piaggio,UNK,NO_CODE,NO_COUNTRY
+MHR,Honda Prospect Motor,Honda,UNK,NO_CODE,NO_COUNTRY
+MME,Mitsubishi Motors Thailand,Mitsubishi,UNK,NO_CODE,NO_COUNTRY
+MNB,Ford Thailand,Ford,UNK,NO_CODE,NO_COUNTRY
+MNC,Ford Thailand,Ford,UNK,NO_CODE,NO_COUNTRY
+MP1,Isuzu Motors Thailand,Isuzu,UNK,NO_CODE,NO_COUNTRY
+NAA,Iran Khodro,Iran Khodro|Peugeot,UNK,NO_CODE,NO_COUNTRY
+NAP,Pars Khodro,Pars Khodro,UNK,NO_CODE,NO_COUNTRY
+NAS,Saipa,Saipa,UNK,NO_CODE,NO_COUNTRY
+NL1,Togg,Togg,UNK,NO_CODE,NO_COUNTRY
+NLE,Mercedes-Benz Türk (trucks),Mercedes-Benz,UNK,NO_CODE,NO_COUNTRY
+NMA,MAN Türkiye,MAN,UNK,NO_CODE,NO_COUNTRY
+NMB,Mercedes-Benz Türk,Mercedes-Benz,UNK,NO_CODE,NO_COUNTRY
+NMC,BMC Otomotiv,BMC,UNK,NO_CODE,NO_COUNTRY
+NMH,Honda Anadolu (motorcycles),Honda,UNK,NO_CODE,NO_COUNTRY
+NMS,Otoyol,Iveco,UNK,NO_CODE,NO_COUNTRY
+NNA,Anadolu Isuzu,Isuzu,UNK,NO_CODE,NO_COUNTRY
+NVA,Khazar,Iran Khodro,UNK,NO_CODE,NO_COUNTRY
+PAB,Isuzu Philippines,Isuzu,UNK,NO_CODE,NO_COUNTRY
+PAD,Honda Cars Philippines,Honda,UNK,NO_CODE,NO_COUNTRY
+PE1,Ford Philippines,Ford,UNK,NO_CODE,NO_COUNTRY
+PE3,Ford Philippines,Mazda,UNK,NO_CODE,NO_COUNTRY
+PL8,Inokom,Inokom|Hyundai,UNK,NO_CODE,NO_COUNTRY
+PLZ,Isuzu Malaysia,Isuzu,UNK,NO_CODE,NO_COUNTRY
+PM1,Inokom,BMW|Mini,UNK,NO_CODE,NO_COUNTRY
+PMH,Honda Malaysia,Honda,UNK,NO_CODE,NO_COUNTRY
+PN8,Tan Chong Motor Assemblies,Nissan,UNK,NO_CODE,NO_COUNTRY
+PNA,Naza Automotive Manufacturing / Stellantis Gurun,Naza|Kia|Peugeot,UNK,NO_CODE,NO_COUNTRY
+PP1,Inokom,Mazda,UNK,NO_CODE,NO_COUNTRY
+PP3,Inokom,Inokom|Hyundai,UNK,NO_CODE,NO_COUNTRY
+PR8,Ford Malaysia,Ford,UNK,NO_CODE,NO_COUNTRY
+PRX,Inokom,Kia,UNK,NO_CODE,NO_COUNTRY
+RF5,Yulon Motor,Luxgen|Yulon,UNK,NO_CODE,NO_COUNTRY
+RHA,Ford Lio Ho,Ford,UNK,NO_CODE,NO_COUNTRY
+RK3,Honda Taiwan,Honda,UNK,NO_CODE,NO_COUNTRY
+RKM,China Motor Corporation,CMC,UNK,NO_CODE,NO_COUNTRY
+RL0,Ford Vietnam,Ford,UNK,NO_CODE,NO_COUNTRY
+RLA,Vina Star Motors,Mitsubishi,UNK,NO_CODE,NO_COUNTRY
+RLE,Isuzu Vietnam,Isuzu,UNK,NO_CODE,NO_COUNTRY
+SA3,Ginetta Cars,Ginetta,UNK,NO_CODE,NO_COUNTRY
+SAZ,Freight Rover,Freight Rover,UNK,NO_CODE,NO_COUNTRY
+SEY,LDV,LDV,UNK,NO_CODE,NO_COUNTRY
+SUL,FSC Lublin,Żuk|Lublin,UNK,NO_CODE,NO_COUNTRY
+SXM,MELEX Sp. z o.o.,Melex,UNK,NO_CODE,NO_COUNTRY
+TEM,Twike,Twike,UNK,NO_CODE,NO_COUNTRY
+TNA,Avia / Daewoo Avia,Avia,UNK,NO_CODE,NO_COUNTRY
+TNT,Tatra (trucks),Tatra,UNK,NO_CODE,NO_COUNTRY
+TNU,Tatra (trucks),Tatra,UNK,NO_CODE,NO_COUNTRY
+TW4,UMM,UMM,UNK,NO_CODE,NO_COUNTRY
+UCY,Silence Urban Ecomobility,Silence,UNK,NO_CODE,NO_COUNTRY
+UJG,Garia ApS - Club Car,Garia,UNK,NO_CODE,NO_COUNTRY
+VAG,Steyr-Daimler-Puch,Steyr-Puch|Pinzgauer,UNK,NO_CODE,NO_COUNTRY
+VH8,Microcar,Microcar|Ligier,UNK,NO_CODE,NO_COUNTRY
+VJ2,Mia Electric,Mia,UNK,NO_CODE,NO_COUNTRY
+VJR,Ligier,Ligier|Microcar,UNK,NO_CODE,NO_COUNTRY
+VK8,Venturi Automobiles,Venturi,UNK,NO_CODE,NO_COUNTRY
+VLG,Aixam-Mega,Aixam|Mega|Minauto,UNK,NO_CODE,NO_COUNTRY
+VMS,Automobiles Chatenet,Chatenet,UNK,NO_CODE,NO_COUNTRY
+VMT,SECMA,Secma,UNK,NO_CODE,NO_COUNTRY
+VRW,Goupil,Goupil,UNK,NO_CODE,NO_COUNTRY
+VS1,Pegaso,Pegaso,UNK,NO_CODE,NO_COUNTRY
+WBJ,Bitter Cars,Bitter,UNK,NO_CODE,NO_COUNTRY
+WEL,e.GO Mobile AG,e.GO,UNK,NO_CODE,NO_COUNTRY
+WMU,Multicar / Hako,Multicar,UNK,NO_CODE,NO_COUNTRY
+WNA,Next.e.GO Mobile SE,e.GO,UNK,NO_CODE,NO_COUNTRY
+WS5,StreetScooter,StreetScooter,UNK,NO_CODE,NO_COUNTRY
+XL4,Lightyear,Lightyear,UNK,NO_CODE,NO_COUNTRY
+XTD,LuAZ,LuAZ,UNK,NO_CODE,NO_COUNTRY
+XTH,GAZ (Volga),GAZ|Volga,UNK,NO_CODE,NO_COUNTRY
+YBD,Addax Motors,Addax,UNK,NO_CODE,NO_COUNTRY
+YYC,Think Nordic,Think,UNK,NO_CODE,NO_COUNTRY
+Z8N,Nissan Manufacturing Rus,Nissan|Datsun,UNK,NO_CODE,NO_COUNTRY
+ZBW,Rayton Fissore,Rayton Fissore,UNK,NO_CODE,NO_COUNTRY
+ZD5,Casalini,Casalini,UNK,NO_CODE,NO_COUNTRY
+ZDT,De Tomaso Modena SpA,De Tomaso,UNK,NO_CODE,NO_COUNTRY
+ZF4,Qvale,Qvale,UNK,NO_CODE,NO_COUNTRY
+ZJN,Innocenti,Innocenti,UNK,NO_CODE,NO_COUNTRY
+ZP6,XEV,XEV,UNK,NO_CODE,NO_COUNTRY
+ZR1,Microlino,Microlino,UNK,NO_CODE,NO_COUNTRY
+ZX1,TAM,TAM,UNK,NO_CODE,NO_COUNTRY

@@ -902,6 +902,11 @@ fn maker_codes_from_the_rest_of_the_world() {
         ("LZZ", "Sinotruk"),
         ("ZPY", "DR"),
         ("J81", "Geo|Chevrolet"),
+        ("1AC", "AMC"),
+        ("JE3", "Eagle"),
+        ("NL1", "Togg"),
+        ("VLG", "Aixam|Mega|Minauto"),
+        ("XTH", "GAZ|Volga"),
     ] {
         let v = decode_vin(wmi, 2026);
         assert_eq!(v.brand_candidates.join("|"), brands, "{wmi}");
