@@ -112,9 +112,11 @@ may fail unnoticed.
    privacy page.
 4. **Repository settings** that only the owner can change: a protection rule for version tags, and the updater and
    Android keys in an environment limited to them, like the Apple key.
-5. **A damaged garage or settings file** is kept or replaced without a word to the user, and there is no button
+5. **The app does not point to the private way for vulnerabilities.** The crash dialog and "Share recording" open a
+   public issue. A line with the link to the private form belongs there, and next to the planned problem reports.
+6. **A damaged garage or settings file** is kept or replaced without a word to the user, and there is no button
    that deletes all data.
-6. If Caruspex is ever monetised: automatic security updates on by default, a non-automated contact, the
+7. If Caruspex is ever monetised: automatic security updates on by default, a non-automated contact, the
    manufacturer's name and address, EU declaration of conformity and CE marking on the download page, a support
    period with an end date and a notice in the app (Article 13(19)), keeping security updates available for 10
    years (Article 13(9)).

@@ -21,6 +21,12 @@ Status: 23 December 2026, Caruspex 0.31. Steps for the maintainer. Caruspex has 
 6. Publish the advisory with the release: affected and fixed versions, impact, severity, what users should do.
    Ask GitHub for a CVE id. Thank the reporter if they want that.
 
+## A crash or problem report looks like a vulnerability
+
+People do not always know what they found. Do not answer in public and do not copy the report into an issue: open a
+private draft advisory with it and go on as above. If it already is a public issue, move what matters into the
+draft, delete the details from the issue and say there only that it is being looked at.
+
 ## A vulnerability is being exploited, or a release was manipulated
 
 1. **Stop the spread.** Mark a manipulated release as a pre-release or delete its files: `latest.json` follows the

@@ -102,8 +102,9 @@ Caruspex would become a product placed on the market, and whoever publishes it a
 - downloads, updates or fixes only for donors (guidance point 62);
 - a company takes over the project and supplies it as part of its business.
 
-**Anonymous problem reports** (planned) do not change it as long as they stay voluntary and serve only to repair
-Caruspex. Requiring personal data as a condition for use, for other reasons than security, compatibility or
+**Anonymous problem reports** (planned, received by a small program on the maintainer's own server) do not change it
+as long as they stay voluntary, cost nothing and serve only to repair Caruspex. A server is a part of a product, it
+does not place one on the market. Requiring personal data as a condition for use, for other reasons than security, compatibility or
 interoperability, would (guidance point 54, example 16). A receiver run by the project raises questions of data
 protection law (GDPR) of its own; they are not answered here.
 
@@ -142,9 +143,13 @@ annual turnover (Article 64(2)); stewards are exempt from fines (Article 64(10)(
 - **App stores.** The guidance has no example of a free, unmonetised open-source app in the App Store or on Google
   Play. The reading above applies the general test. Whether the stores act as distributors is a question for them.
   What the stores ask on the basis of other laws (such as the trader status) was not examined.
-- **A receiver for problem reports.** If Caruspex were in scope, would it be remote data processing (Article
-  3(2)) and so part of the product? Purely statistical telemetry is not (guidance point 192), functions for the
-  user are (points 189 to 191). To be safe the project treats it as if it were.
+- **The receiver for problem reports.** If Caruspex were in scope, would it be remote data processing (Article 3(2))
+  and so part of the product? Two questions decide (guidance points 188 and 202). The project writes the program
+  itself, so the first is a yes; who runs the computer does not matter (points 195 and 196). Would the app lack a
+  function without it? For a button that sends a report and shows its number rather yes, also when there are other
+  ways to report (points 189 and 191); for reports sent by themselves rather no, they are close to telemetry for
+  development (point 192). The project treats the receiver as part of the product. The mail service behind it is a
+  component of somebody else (points 200 and 201).
 - **Changes to the reporting rules.** The proposal for a "Digital Omnibus" (2025/0360(COD)) wants one entry point
   for incident reports. On EUR-Lex the procedure is still ongoing.
 - **Case law.** There is none yet on where a donation becomes a price; the guidance is not binding.
