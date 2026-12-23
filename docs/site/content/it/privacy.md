@@ -13,6 +13,7 @@ Tutto resta sul tuo computer:
 | Registrazioni e file CSV | solo quando le avvii tu | dove le salvi |
 | File di log | solo se lo attivi nelle impostazioni | il percorso che scegli |
 | Rapporti di crash | solo se Caruspex si blocca | la cartella `crash-reports` accanto al garage |
+| Segnalazioni di problemi | solo se una segnalazione deve aspettare internet, e i numeri di quelle inviate | la cartella `problem-reports` accanto al garage |
 | Rapporti del primo test KKL | solo quando ne salvi uno | la cartella `test-reports` nella cartella delle impostazioni; il VIN e il numero dell'immobilizzatore vengono accorciati, a meno che tu non spunti la casella |
 
 Puoi cancellare uno qualsiasi di questi file in qualsiasi momento.
@@ -31,9 +32,11 @@ Caruspex chiede il Bluetooth per raggiungere un adattatore Bluetooth LE e la ret
 
 Fino ad Android 11 il sistema permette a un'app di trovare adattatori Bluetooth LE solo con il permesso di posizione. Caruspex lo chiede solo per questo e non legge mai la tua posizione. Da Android 12 chiede invece il permesso Bluetooth, dichiarato come mai usato per la posizione.
 
-## Rapporti di crash solo su richiesta
+## Segnalazioni di problemi solo su richiesta
 
-Se Caruspex si blocca, scrive un breve rapporto sul tuo computer: versione, sistema, il punto nel codice e la catena delle chiamate. I VIN, i byte del traffico con l'auto e la tua cartella utente vengono tagliati via. Non viene inviato niente. Caruspex ti mostra il rapporto e offre due pulsanti: **Segnala su GitHub** apre nel browser una segnalazione già compilata che leggi e modifichi prima di pubblicarla, **Non segnalare** la mette da parte.
+Se qualcosa non funziona o Caruspex si blocca, **Segnala un problema** crea un rapporto sul tuo computer: versione, sistema, lingua, la pagina aperta, l'errore, il tipo di adattatore, il protocollo, marca, modello e anno dell'auto e le ultime richieste all'auto con le risposte. Vengono tagliati via le ultime sei cifre del VIN, i numeri di serie, il numero dell'immobilizzatore, gli indirizzi, il nome dell'adattatore, le tue note del garage e la tua cartella utente. **Che cosa viene inviato?** mostra il testo esatto. Puoi copiarlo, salvarlo o segnalarlo su GitHub, dove è pubblico.
+
+Caruspex non può ancora inviare rapporti da solo, perché non c'è ancora un server per riceverli. Quando ci sarà, la finestra mostrerà anche **Invia in forma anonima**. Prima di allora questa pagina dirà chi gestisce il server, dove si trova e per quanto tempo si conservano i rapporti.
 
 ## Condividere registrazioni senza dati personali
 

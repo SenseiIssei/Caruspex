@@ -13,6 +13,9 @@ import { LANGUAGES, translator } from "../i18n";
 import { FONT_SCALES, setFontScale, setHighContrast } from "../lib/access";
 import { isIos } from "../lib/platform";
 import { setAppearance, type Appearance } from "../lib/theme";
+import { useStore } from "../lib/store";
+import { MyReports } from "../shell/ProblemDialog";
+import { problemStore, reportProblem } from "../state/problem";
 import { openSetup } from "../state/setup";
 import { applySettings, setProMode, useProMode, useSettings } from "../state/session";
 import "./SettingsPage.css";
@@ -20,6 +23,7 @@ import "./SettingsPage.css";
 const tr = translator("caruspex::SettingsPage");
 // Texts that are new with the assistant and the accessibility settings.
 const tu = translator("caruspex::Usability");
+const tp = translator("caruspex::Problem");
 
 // "Übersetzung verbessern": the guide for translators in the repository.
 const TRANSLATING_URL = "https://github.com/SenseiIssei/Caruspex/blob/main/translations/TRANSLATING.md";
@@ -172,6 +176,7 @@ export default function SettingsPage() {
           Math.trunc(1000 / interval),
         );
 
+  const receiver = useStore(problemStore, (s) => s.receiver);
   const baudOptions = [
     { value: 0, label: tr("Automatisch durchprobieren") },
     ...[9600, 19200, 38400, 57600, 115200, 230400, 500000].map((b) => ({ value: b, label: tr("%1 Baud", b) })),
@@ -503,6 +508,28 @@ export default function SettingsPage() {
             "Öffnet im Browser die Anleitung für Übersetzer auf GitHub: wie man einen Text verbessert oder eine Sprache ergänzt.",
           )}
         </Hint>
+      </Group>
+
+      <Group title={tp("Problem melden")}>
+        <Hint>{tp("Klappt etwas nicht? Ein Klick genügt, der Bericht ist schon fertig.")}</Hint>
+        <Full>
+          <Button icon="message" onClick={() => reportProblem()}>
+            {tp("Problem melden")}
+          </Button>
+        </Full>
+        {receiver ? (
+          <>
+            <Full>
+              <Check checked={values.autoReport} onChange={(v) => change({ autoReport: v, autoReportAsked: true })}>
+                {tp("Probleme künftig von selbst anonym melden")}
+              </Check>
+            </Full>
+            <Hint>{tp("Klappt etwas nicht, geht der Bericht ohne Nachfrage raus. Hier lässt sich das jederzeit abschalten.")}</Hint>
+          </>
+        ) : null}
+        <Full>
+          <MyReports />
+        </Full>
       </Group>
 
       <Group title={tr("Caruspex unterstützen")}>

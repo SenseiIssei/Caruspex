@@ -1,0 +1,410 @@
+// "Report a problem": the backend of the one window for it. It keeps the
+// last exchanges with the car in memory, makes the report out of them and
+// what the interface knows, and sends the text the user has seen, nothing
+// else. Cleaning happens in one place, caruspex_record::report.
+//
+// Nothing here runs while values are read, apart from noting log lines: a
+// report is made when the window asks for one and sent on a thread of its
+// own that ends with it.
+mod queue;
+mod send;
+#[cfg(target_os = "ios")]
+mod url_session;
+
+use std::path::{Path, PathBuf};
+use std::sync::Mutex;
+use std::time::{Duration, Instant};
+
+use caruspex_record::{Known, ProblemReport, Trace};
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+use tauri::{AppHandle, Manager, State};
+
+use crate::AppState;
+use queue::{Queue, Sent, Waiting};
+use send::Outcome;
+
+type Result<T> = std::result::Result<T, String>;
+
+/// What the last failure left behind.
+#[derive(Default)]
+struct Failure {
+    trace: Trace,
+    at: Option<Instant>,
+}
+
+pub struct Problems {
+    /// The newest exchanges, whatever they were for.
+    trace: Mutex<Trace>,
+    /// The exchanges up to the last failure, set aside before the next
+    /// attempt pushes them out.
+    failure: Mutex<Failure>,
+    /// The report as the window shows it. Only this text can be sent.
+    draft: Mutex<String>,
+    queue: Queue,
+    /// One report at a time on its way.
+    sending: Mutex<()>,
+}
+
+/// Where the reports are kept: next to the garage.
+pub fn reports_dir(data_dir: &Path) -> PathBuf {
+    data_dir
+        .join("Caruspex")
+        .join("Caruspex")
+        .join("problem-reports")
+}
+
+impl Problems {
+    pub fn new(dir: PathBuf) -> Self {
+        Self {
+            trace: Mutex::new(Trace::new()),
+            failure: Mutex::new(Failure::default()),
+            draft: Mutex::new(String::new()),
+            queue: Queue::new(dir),
+            sending: Mutex::new(()),
+        }
+    }
+
+    /// Every event of the worker comes by here.
+    pub fn on_event(&self, event: &str, payload: &Value) {
+        match event {
+            "log_line" => {
+                if let (Some(line), Ok(mut trace)) = (payload["line"].as_str(), self.trace.lock()) {
+                    trace.push(line);
+                }
+            }
+            "failed" => self.set_aside(),
+            "closed" if payload["lost"].is_string() => self.set_aside(),
+            "uds_scan_finished" | "scan_finished" | "bmw_scan_finished"
+                if payload["present"] == 0 && payload["cancelled"] != true =>
+            {
+                self.set_aside();
+            }
+            _ => {}
+        }
+    }
+
+    fn set_aside(&self) {
+        let (Ok(mut trace), Ok(mut failure)) = (self.trace.lock(), self.failure.lock()) else {
+            return;
+        };
+        // One failure often comes as two events (the error, then the lost
+        // connection): the second has nothing to add.
+        let same = failure
+            .at
+            .is_some_and(|at| at.elapsed() < Duration::from_secs(2));
+        if trace.is_empty() && same {
+            return;
+        }
+        failure.trace = std::mem::take(&mut trace);
+        failure.at = Some(Instant::now());
+    }
+
+    fn exchanges(&self, failed: bool, known: &Known<'_>) -> Vec<String> {
+        let clean = |trace: &Trace| trace.clean(known);
+        if !failed
+            && let Ok(trace) = self.trace.lock()
+            && !trace.is_empty()
+        {
+            return clean(&trace);
+        }
+        self.failure
+            .lock()
+            .map(|failure| clean(&failure.trace))
+            .unwrap_or_default()
+    }
+
+    /// Reports that waited only because of the setting go with it.
+    pub fn stop_automatic(&self) {
+        self.queue.clear(true);
+    }
+
+    /// Sends `first`, then the others that wait, until one does not get
+    /// through. None: `first` still waits.
+    fn deliver(&self, url: &str, first: Option<&str>) -> Option<Outcome> {
+        let _one = self.sending.lock().ok()?;
+        let mut result = None;
+        let mut ids: Vec<String> = first.map(str::to_string).into_iter().collect();
+        ids.extend(
+            self.queue
+                .waiting(now())
+                .into_iter()
+                .map(|w| w.id)
+                .filter(|id| Some(id.as_str()) != first),
+        );
+        for id in ids {
+            let Some(body) = self.queue.read(&id) else {
+                continue;
+            };
+            let outcome = send::send(url, &body);
+            match &outcome {
+                Outcome::Taken(number) => {
+                    self.queue.remove(&id);
+                    self.queue.add_sent(number.clone(), title(&body), now());
+                }
+                Outcome::Refused => self.queue.remove(&id),
+                // The receiver was closed for good: nothing is kept for it.
+                Outcome::Gone => self.queue.clear(false),
+                Outcome::Later => {}
+            }
+            let go_on = matches!(outcome, Outcome::Taken(_) | Outcome::Refused);
+            if Some(id.as_str()) == first {
+                result = Some(outcome);
+            }
+            if !go_on {
+                break;
+            }
+        }
+        result
+    }
+}
+
+fn now() -> u64 {
+    u64::try_from(jiff::Timestamp::now().as_second()).unwrap_or_default()
+}
+
+/// What "My reports" shows for a report: the start of its error, or of what
+/// the user wrote.
+fn title(body: &str) -> String {
+    let report: Value = serde_json::from_str(body).unwrap_or_default();
+    ["error", "words"]
+        .iter()
+        .filter_map(|key| report[key].as_str())
+        .find_map(|text| text.lines().next())
+        .unwrap_or_default()
+        .chars()
+        .take(80)
+        .collect()
+}
+
+/// What the interface knows about the problem.
+#[derive(Debug, Default, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct ProblemInput {
+    kind: String,
+    /// The last failure is what this is about, not the latest exchanges.
+    failed: bool,
+    language: String,
+    page: String,
+    error: String,
+    words: String,
+    contact: String,
+    details: String,
+    link: String,
+    adapter: String,
+    protocol: String,
+    brand: String,
+    model: String,
+    year: i32,
+    /// Of the connected car, only to cut it out.
+    vin: String,
+}
+
+/// The names this computer knows that must not get into a report.
+fn names_in(cars: &[crate::garage::GarageCar], last_port: &str) -> Vec<String> {
+    let mut names = vec![last_port.to_string()];
+    for car in cars {
+        names.extend(car.note.lines().map(str::to_string));
+        if let Some(way) = &car.connection {
+            names.push(way.device.clone());
+            names.push(way.name.clone());
+        }
+    }
+    // A plain port says nothing about anybody and helps to understand.
+    names.retain(|n| n.trim().len() >= 3 && !n.starts_with("COM") && !n.starts_with("/dev/"));
+    names
+}
+
+/// Makes the report and returns it exactly as it would be sent.
+#[tauri::command]
+pub async fn problem_draft(app: AppHandle, input: ProblemInput) -> Result<String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let state = app.state::<AppState>();
+        let cars = crate::garage::load(&state.garage_path).unwrap_or_default();
+        let last_port = state
+            .settings
+            .lock()
+            .map(|s| s.last_port.clone())
+            .unwrap_or_default();
+        let names = names_in(&cars, &last_port);
+        let names: Vec<&str> = names.iter().map(String::as_str).collect();
+        let mut vins: Vec<&str> = cars.iter().map(|c| c.vin.as_str()).collect();
+        vins.push(&input.vin);
+        vins.retain(|v| !v.is_empty());
+        let home = dirs::home_dir()
+            .map(|h| h.display().to_string())
+            .unwrap_or_default();
+        let known = Known {
+            vins: &vins,
+            names: &names,
+            home: &home,
+        };
+        let problems = &state.problems;
+        let body = ProblemReport {
+            trace: problems.exchanges(input.failed, &known),
+            kind: input.kind,
+            app: env!("CARGO_PKG_VERSION").to_string(),
+            system: format!("{} {}", std::env::consts::OS, std::env::consts::ARCH),
+            language: input.language,
+            page: input.page,
+            error: input.error,
+            words: input.words,
+            link: input.link,
+            adapter: input.adapter,
+            protocol: input.protocol,
+            brand: input.brand,
+            model: input.model,
+            year: input.year,
+            details: input.details,
+            contact: input.contact,
+        }
+        .body(&known);
+        if let Ok(mut draft) = problems.draft.lock() {
+            draft.clone_from(&body);
+        }
+        Ok(body)
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+#[derive(Debug, Serialize)]
+pub struct Delivery {
+    /// "sent", "waiting" or "refused".
+    state: &'static str,
+    number: String,
+}
+
+/// Sends the report the window shows. `text` has to be that very text, so
+/// what goes out is what was on screen. Without internet it waits.
+#[tauri::command]
+pub async fn problem_send(app: AppHandle, text: String, automatic: bool) -> Result<Delivery> {
+    let url = send::receiver().ok_or("no receiver")?;
+    tauri::async_runtime::spawn_blocking(move || {
+        let state = app.state::<AppState>();
+        let problems = &state.problems;
+        if text.is_empty() || problems.draft.lock().is_ok_and(|draft| *draft != text) {
+            return Err(String::from("not the report on screen"));
+        }
+        let id = problems
+            .queue
+            .put(&text, automatic, now())
+            .map_err(|e| e.to_string())?;
+        let (state, number) = match problems.deliver(&url, Some(&id)) {
+            Some(Outcome::Taken(number)) => ("sent", number),
+            Some(Outcome::Refused | Outcome::Gone) => ("refused", String::new()),
+            _ => ("waiting", String::new()),
+        };
+        Ok(Delivery { state, number })
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+/// Tries the waiting reports again: at the start, when the internet is back
+/// and after the adapter is disconnected. Returns at once.
+#[tauri::command]
+pub fn problem_retry(app: AppHandle, state: State<'_, AppState>) {
+    let Some(url) = send::receiver() else {
+        return;
+    };
+    if state.problems.queue.waiting(now()).is_empty() {
+        return;
+    }
+    tauri::async_runtime::spawn_blocking(move || {
+        app.state::<AppState>().problems.deliver(&url, None);
+    });
+}
+
+#[derive(Debug, Serialize)]
+pub struct Reports {
+    /// Whether there is anybody to send to.
+    receiver: bool,
+    waiting: Vec<Waiting>,
+    sent: Vec<Sent>,
+}
+
+/// "My reports": only on this device.
+#[tauri::command]
+pub fn problem_reports(state: State<'_, AppState>) -> Reports {
+    Reports {
+        receiver: send::receiver().is_some(),
+        waiting: state.problems.queue.waiting(now()),
+        sent: state.problems.queue.sent(),
+    }
+}
+
+/// Deletes one waiting report, or with an empty id the list of sent ones.
+#[tauri::command]
+pub fn problem_forget(state: State<'_, AppState>, id: String) {
+    if id.is_empty() {
+        state.problems.queue.forget_sent();
+    } else {
+        state.problems.queue.remove(&id);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::json;
+
+    use super::*;
+
+    fn problems(name: &str) -> Problems {
+        let dir =
+            std::env::temp_dir().join(format!("caruspex-problems-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        Problems::new(dir)
+    }
+
+    fn line(problems: &Problems, text: &str) {
+        problems.on_event("log_line", &json!({ "line": text }));
+    }
+
+    #[test]
+    fn a_failure_keeps_its_exchanges() {
+        let p = problems("failure");
+        line(&p, "  > 0100   ->   NO DATA | ");
+        p.on_event("failed", &json!({ "error": "no answer" }));
+        // The lost connection right after it adds nothing.
+        p.on_event("closed", &json!({ "lost": "gone" }));
+        line(&p, "  > 010C   ->   410C0FA0 | ");
+        let known = Known::default();
+        let failed = p.exchanges(true, &known);
+        assert_eq!(failed.len(), 1);
+        assert!(failed[0].contains("0100"), "{failed:?}");
+        let latest = p.exchanges(false, &known);
+        assert_eq!(latest.len(), 1);
+        assert!(latest[0].contains("010C"), "{latest:?}");
+    }
+
+    #[test]
+    fn disconnecting_is_no_failure() {
+        let p = problems("closed");
+        line(&p, "  > 0100   ->   NO DATA | ");
+        p.on_event("closed", &json!({}));
+        p.on_event("uds_scan_finished", &json!({ "present": 3 }));
+        assert!(p.exchanges(true, &Known::default()).is_empty());
+        p.on_event("uds_scan_finished", &json!({ "present": 0 }));
+        assert_eq!(p.exchanges(true, &Known::default()).len(), 1);
+    }
+
+    #[test]
+    fn a_title_for_my_reports() {
+        assert_eq!(title(r#"{"error":"No answer\nmore"}"#), "No answer");
+        assert_eq!(title(r#"{"words":"It stops"}"#), "It stops");
+        assert_eq!(title("{}"), "");
+    }
+
+    #[test]
+    fn without_internet_it_waits() {
+        let p = problems("waits");
+        let body = r#"{"format":"caruspex-report","error":"a"}"#;
+        let id = p.queue.put(body, false, now()).unwrap();
+        // Port 9 on this computer: nobody listens there.
+        let outcome = p.deliver("http://127.0.0.1:9/", Some(&id));
+        assert_eq!(outcome, Some(Outcome::Later));
+        assert_eq!(p.queue.waiting(now()).len(), 1);
+        assert!(p.queue.sent().is_empty());
+    }
+}

@@ -28,7 +28,7 @@ hear about:
   releases of this repository (`app/src-tauri/src/update.rs`)
 - a file the user opens (a recording for replay, a custom PID CSV, a PID pack, a 3D model, a garage file) that
   makes Caruspex run code, read or write files it should not, or crash in a way that can be abused
-- personal data leaving the computer without the user's action, or "Share recording" and the crash reports
+- personal data leaving the computer without the user's action, or "Share recording" and the problem reports
   keeping a full VIN, an address or the user's home folder that they promise to remove
 - any way for Caruspex to write to a car without the user's confirmation, or to send requests the safety rules in
   [CONTRIBUTING.md](CONTRIBUTING.md) rule out

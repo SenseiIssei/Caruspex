@@ -10,6 +10,12 @@ interface ToastItem {
   text: string;
   kind: ToastKind;
   leaving: boolean;
+  action?: ToastAction;
+}
+
+export interface ToastAction {
+  label: string;
+  run: () => void;
 }
 
 let items: ToastItem[] = [];
@@ -20,9 +26,9 @@ const notify = () => {
   for (const fn of listeners) fn();
 };
 
-export function toast(text: string, kind: ToastKind = "info", milliseconds = 4200): void {
+export function toast(text: string, kind: ToastKind = "info", milliseconds = 4200, action?: ToastAction): void {
   const id = nextId++;
-  items.push({ id, text, kind, leaving: false });
+  items.push({ id, text, kind, leaving: false, action });
   // Keep the stack short; the oldest go first.
   while (items.length > 5) items.shift();
   notify();
@@ -67,6 +73,11 @@ export function Toaster() {
         >
           <Icon name={LOOK[t.kind].icon} size={18} className="toast-icon" />
           <span className="toast-text">{t.text}</span>
+          {t.action ? (
+            <button type="button" className="toast-action" onClick={t.action.run}>
+              {t.action.label}
+            </button>
+          ) : null}
         </div>
       ))}
     </div>

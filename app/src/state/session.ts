@@ -436,7 +436,6 @@ export function startSession(): void {
   on("failed", ({ error }) => {
     if (!session.get().connected) setLink("error", t(MW, "Keine Verbindung"));
     appendLog(error);
-    toast(error, "error", 6000);
   });
 
   on("closed", ({ lost }) => {
@@ -450,7 +449,6 @@ export function startSession(): void {
       linkText: lost ? t(MW, "Verbindung verloren") : t(MW, "Nicht verbunden"),
       servicesDue: 0,
     });
-    if (lost) toast(lost, "error", 6000);
     appendLog(t(MW, "Verbindung getrennt."));
   });
 

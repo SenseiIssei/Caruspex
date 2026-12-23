@@ -13,6 +13,7 @@ Tout reste sur votre ordinateur :
 | Enregistrements et fichiers CSV | seulement quand vous les lancez | là où vous les enregistrez |
 | Fichier journal | seulement si vous l'activez dans les réglages | le chemin que vous choisissez |
 | Rapports de plantage | seulement si Caruspex plante | le dossier `crash-reports` à côté du garage |
+| Rapports de problème | seulement si un rapport doit attendre internet, ainsi que les numéros des rapports envoyés | le dossier `problem-reports` à côté du garage |
 | Rapports du premier test KKL | seulement quand vous en enregistrez un | le dossier `test-reports` dans le dossier des réglages ; le VIN et le numéro d'antidémarrage sont raccourcis, sauf si vous cochez la case |
 
 Vous pouvez supprimer n'importe lequel de ces fichiers à tout moment.
@@ -31,9 +32,11 @@ Caruspex demande le Bluetooth pour joindre un adaptateur Bluetooth LE et le rés
 
 Jusqu'à Android 11, le système ne laisse une application trouver des adaptateurs Bluetooth LE qu'avec l'autorisation de localisation. Caruspex la demande uniquement pour cela et ne lit jamais votre position. À partir d'Android 12, il demande à la place l'autorisation Bluetooth, déclarée comme jamais utilisée pour la localisation.
 
-## Rapports de plantage seulement sur demande
+## Rapports de problème seulement sur demande
 
-Si Caruspex plante, il écrit un court rapport sur votre ordinateur : version, système, l'endroit dans le code et la pile d'appels. Les VIN, les octets du trafic avec la voiture et votre dossier personnel en sont retirés. Rien n'est envoyé. Caruspex vous montre le rapport et propose deux boutons : **Signaler sur GitHub** ouvre dans votre navigateur un ticket prérempli que vous lisez et modifiez avant de le publier, **Ne pas signaler** le met de côté.
+Si quelque chose ne marche pas ou si Caruspex plante, **Signaler un problème** prépare un rapport sur votre ordinateur : version, système, langue, la page ouverte, l'erreur, le type d'adaptateur, le protocole, la marque, le modèle et l'année de la voiture, et les dernières demandes à la voiture avec leurs réponses. En sont retirés les six derniers caractères du VIN, les numéros de série, le numéro de l'antidémarrage, les adresses, le nom de l'adaptateur, vos notes du garage et votre dossier personnel. **Qu'est-ce qui est envoyé ?** montre le texte exact. Vous pouvez le copier, l'enregistrer ou le signaler sur GitHub, où il est public.
+
+Caruspex ne peut pas encore envoyer de rapports lui-même, car il n'y a pas encore de serveur pour cela. Dès qu'il y en aura un, la fenêtre proposera aussi **Envoyer anonymement**. Avant cela, cette page indiquera qui exploite le serveur, où il se trouve et combien de temps les rapports sont conservés.
 
 ## Partager des enregistrements sans données personnelles
 

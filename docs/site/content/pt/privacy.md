@@ -13,6 +13,7 @@ Tudo fica no seu computador:
 | Gravações e arquivos CSV | só quando você inicia | onde você salvar |
 | Arquivo de log | só se você ativar nas configurações | o caminho que você escolher |
 | Relatórios de travamento | só se o Caruspex travar | a pasta `crash-reports` ao lado da garagem |
+| Relatórios de problemas | só se um relatório tiver de esperar pela internet, e os números dos relatórios enviados | a pasta `problem-reports` ao lado da garagem |
 | Relatórios do primeiro teste KKL | só quando guarda um | a pasta `test-reports` dentro da pasta das definições; o VIN e o número do imobilizador são encurtados, a menos que marque a caixa |
 
 Você pode apagar qualquer um desses arquivos a qualquer momento.
@@ -31,9 +32,11 @@ O Caruspex pede o Bluetooth para chegar a um adaptador Bluetooth LE e a rede loc
 
 Até ao Android 11, o sistema só deixa uma aplicação encontrar adaptadores Bluetooth LE com a permissão de localização. O Caruspex pede-a só por isso e nunca lê a sua localização. A partir do Android 12 pede em vez disso a permissão de Bluetooth, marcada como nunca usada para a localização.
 
-## Relatórios de travamento só a pedido
+## Relatórios de problemas só a pedido
 
-Se o Caruspex travar, ele escreve um relatório curto no seu computador: versão, sistema, o ponto no código e a cadeia de chamadas. VINs, os bytes da comunicação com o carro e a sua pasta pessoal são cortados. Nada é enviado. O Caruspex mostra o relatório e oferece dois botões: **Relatar no GitHub** abre no navegador uma issue já preenchida, que você lê e altera antes de publicar, **Não relatar** deixa o relatório de lado.
+Se algo não funcionar ou o Caruspex travar, **Comunicar um problema** cria um relatório no seu computador: versão, sistema, idioma, a página aberta, o erro, o tipo de adaptador, o protocolo, a marca, o modelo e o ano do carro, e os últimos pedidos ao carro com as respostas. São cortados os últimos seis dígitos do VIN, os números de série, o número do imobilizador, os endereços, o nome do adaptador, as suas notas da garagem e a sua pasta pessoal. **O que é enviado?** mostra o texto exato. Você pode copiá-lo, salvá-lo ou relatá-lo no GitHub, onde é público.
+
+O Caruspex ainda não consegue enviar relatórios sozinho, porque ainda não há um servidor para eles. Quando houver, a janela mostrará também **Enviar de forma anónima**. Antes disso, esta página dirá quem opera o servidor, onde ele fica e por quanto tempo os relatórios são guardados.
 
 ## Compartilhar gravações sem dados pessoais
 

@@ -528,7 +528,18 @@ impl Worker {
             return;
         }
         let help = crate::advice::help_json(&connect_help(&self.facts));
-        self.emit("failed", json!({ "error": error.into(), "help": help }));
+        let link = match self.facts.kind {
+            LinkKind::Usb => "serial",
+            LinkKind::Bluetooth => "ble",
+            LinkKind::Wifi => "tcp",
+            LinkKind::Network => "enet",
+            LinkKind::Can => "can",
+            LinkKind::Replay => "replay",
+        };
+        self.emit(
+            "failed",
+            json!({ "error": error.into(), "help": help, "link": link }),
+        );
     }
     /// A port or interface did not open. Windows reports a port held by
     /// another program with its own sentence (serial.rs).

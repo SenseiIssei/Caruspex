@@ -404,6 +404,10 @@ export interface AppSettings {
   updateChoiceMade: boolean;
   // Installs a newer version found at start without asking first.
   autoInstallUpdates: boolean;
+  // Sends a report by itself when something fails; and whether that was
+  // offered, after the first sent report.
+  autoReport: boolean;
+  autoReportAsked: boolean;
   // "auto" or a language code.
   language: string;
   // "auto", "dark" or "light".
@@ -442,6 +446,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
   checkUpdates: true,
   updateChoiceMade: false,
   autoInstallUpdates: false,
+  autoReport: false,
+  autoReportAsked: false,
   language: "auto",
   appearance: "auto",
   proMode: false,
@@ -1194,6 +1200,35 @@ export interface ConnectHelp {
 }
 
 // --- Mitschnitt teilen (caruspex_record::share) ----------------------------------
+
+// --- Problem melden (problem.rs) ---------------------------------------------------
+
+// What the interface knows about a problem; the backend cleans it.
+export interface ProblemInput {
+  kind: string;
+  failed: boolean;
+  language: string;
+  page: string;
+  error: string;
+  words: string;
+  contact: string;
+  details: string;
+  link: string;
+  adapter: string;
+  protocol: string;
+  brand: string;
+  model: string;
+  year: number;
+  vin: string;
+}
+
+export interface ProblemReports {
+  // Whether there is anybody to send to; without, nothing offers it.
+  receiver: boolean;
+  // `when` in seconds since 1970.
+  waiting: { id: string; when: number; automatic: boolean }[];
+  sent: { number: string; when: number; title: string }[];
+}
 
 export interface SharePreview {
   durationSeconds: number;

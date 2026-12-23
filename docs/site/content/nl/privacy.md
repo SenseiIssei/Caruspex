@@ -13,6 +13,7 @@ Alles blijft op je computer:
 | Opnames en CSV-bestanden | alleen als je ze start | waar je ze opslaat |
 | Logbestand | alleen als je het in de instellingen aanzet | het pad dat je kiest |
 | Crashrapporten | alleen als Caruspex crasht | de map `crash-reports` naast de garage |
+| Probleemrapporten | alleen als een melding op internet moet wachten, en de nummers van de verstuurde meldingen | de map `problem-reports` naast de garage |
 | Testrapporten van de eerste KKL-test | alleen als je er een opslaat | de map `test-reports` in de map met instellingen; het VIN en het nummer van de startonderbreker worden ingekort, tenzij je het vakje aanvinkt |
 
 Je kunt elk van deze bestanden op elk moment verwijderen.
@@ -31,9 +32,11 @@ Caruspex vraagt om Bluetooth om een Bluetooth LE-adapter te bereiken en om het l
 
 Tot en met Android 11 laat het systeem een app Bluetooth LE-adapters alleen vinden met de locatietoestemming. Caruspex vraagt daar alleen om die reden om en leest je locatie nooit. Vanaf Android 12 vraagt het in plaats daarvan de Bluetooth-toestemming, gemarkeerd als nooit gebruikt voor locatie.
 
-## Crashrapporten alleen op verzoek
+## Probleemrapporten alleen op verzoek
 
-Als Caruspex crasht, schrijft het een kort rapport op je computer: versie, systeem, de plek in de code en de aanroepketen. VIN's, de bytes van het verkeer met de auto en je thuismap worden eruit geknipt. Er wordt niets verstuurd. Caruspex laat je het rapport zien en biedt twee knoppen: **Melden op GitHub** opent een vooraf ingevulde issue in je browser die je leest en aanpast voordat je hem plaatst, **Niet melden** legt het weg.
+Als iets niet lukt of Caruspex crasht, maakt **Probleem melden** een rapport op je computer: versie, systeem, taal, de open pagina, de fout, het soort adapter, het protocol, merk, model en bouwjaar van de auto en de laatste vragen aan de auto met de antwoorden. Eruit geknipt worden de laatste zes tekens van het VIN, serienummers, het nummer van de startonderbreker, adressen, de naam van de adapter, je notities uit de garage en je thuismap. **Wat wordt er verstuurd?** toont precies die tekst. Je kunt hem kopiëren, opslaan of op GitHub melden, waar hij openbaar is.
+
+Zelf versturen kan Caruspex rapporten nog niet, want er is nog geen server voor. Zodra die er is, staat in het venster ook **Anoniem versturen**. Daarvoor noemt deze pagina wie de server beheert, waar hij staat en hoelang rapporten worden bewaard.
 
 ## Opnames delen zonder persoonlijke gegevens
 

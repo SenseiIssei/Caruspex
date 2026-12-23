@@ -31,6 +31,7 @@ export function TitleBar({
   onToggleLog,
   onToggleSidebar,
   onSearch,
+  onReport,
 }: {
   version: string;
   update: UpdateInfo | null;
@@ -40,6 +41,7 @@ export function TitleBar({
   // Not at phone width: the bar at the bottom opens the pages there.
   onToggleSidebar?: () => void;
   onSearch?: () => void;
+  onReport: () => void;
 }) {
   const link = useSession((s) => s.link);
   const linkText = useSession((s) => s.linkText);
@@ -120,6 +122,15 @@ export function TitleBar({
           <Icon name="search" size={18} />
         </button>
       ) : null}
+      <button
+        type="button"
+        className="tool-button"
+        title={t("caruspex::Problem", "Problem melden")}
+        aria-label={t("caruspex::Problem", "Problem melden")}
+        onClick={onReport}
+      >
+        <Icon name="message" size={18} />
+      </button>
       <button
         className={`tool-button${logOpen ? " on" : ""}`}
         title={t(TB, "Protokoll ein- oder ausblenden")}

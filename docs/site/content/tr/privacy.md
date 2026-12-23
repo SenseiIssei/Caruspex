@@ -13,6 +13,7 @@ Her şey bilgisayarınızda kalır:
 | Kayıtlar ve CSV dosyaları | yalnızca siz başlattığınızda | onları kaydettiğiniz yerde |
 | Günlük dosyası | yalnızca ayarlarda açarsanız | seçtiğiniz yol |
 | Çökme raporları | yalnızca Caruspex çökerse | garajın yanındaki `crash-reports` klasörü |
+| Sorun raporları | yalnızca bir bildirim interneti beklemek zorundaysa, ayrıca gönderilen bildirimlerin numaraları | garajın yanındaki `problem-reports` klasörü |
 | İlk KKL testinin raporları | yalnızca bir rapor kaydettiğinizde | ayarlar klasöründeki `test-reports` klasörü; kutuyu işaretlemezseniz VIN ve immobilizer numarası kısaltılır |
 
 Bu dosyalardan herhangi birini istediğiniz zaman silebilirsiniz.
@@ -31,9 +32,11 @@ Caruspex, bir Bluetooth LE adaptörüne ulaşmak için Bluetooth iznini, bir Wi-
 
 Android 11'e kadar sistem, bir uygulamanın Bluetooth LE adaptörlerini yalnızca konum izniyle bulmasına izin verir. Caruspex bu izni yalnızca bu nedenle ister ve konumunuzu asla okumaz. Android 12'den itibaren bunun yerine, konum için asla kullanılmadığı belirtilen Bluetooth iznini ister.
 
-## Çökme raporları yalnızca istek üzerine
+## Sorun raporları yalnızca istek üzerine
 
-Caruspex çökerse bilgisayarınıza kısa bir rapor yazar: sürüm, sistem, koddaki yer ve çağrı zinciri. VIN'ler, araç trafiğinin baytları ve ana klasörünüz çıkarılır. Hiçbir şey gönderilmez. Caruspex size raporu gösterir ve iki düğme sunar: **GitHub'da bildir**, tarayıcınızda önceden doldurulmuş bir kayıt (issue) açar, siz onu yayımlamadan önce okuyup değiştirirsiniz; **Bildirme** ise raporu kenara kaldırır.
+Bir şey çalışmazsa veya Caruspex çökerse **Sorun bildir** bilgisayarınızda bir rapor hazırlar: sürüm, sistem, dil, açık sayfa, hata, adaptörün türü, protokol, aracın markası, modeli ve yılı ile araca gönderilen son istekler ve yanıtları. VIN'in son altı hanesi, seri numaraları, immobilizer numarası, adresler, adaptörün adı, garaj notlarınız ve ana klasörünüz çıkarılır. **Ne gönderiliyor?** tam olarak bu metni gösterir. Metni kopyalayabilir, kaydedebilir veya herkese açık olan GitHub'da bildirebilirsiniz.
+
+Caruspex raporları henüz kendisi gönderemez, çünkü bunun için henüz bir sunucu yok. Sunucu olduğunda pencerede **Anonim gönder** de görünür. Bundan önce bu sayfa sunucuyu kimin işlettiğini, nerede olduğunu ve raporların ne kadar saklandığını belirtir.
 
 ## Kayıtları kişisel veri olmadan paylaşma
 
