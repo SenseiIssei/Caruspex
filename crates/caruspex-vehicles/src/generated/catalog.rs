@@ -2,8 +2,8 @@
 // 130 brands, 2547 model generations.
 
 use crate::catalog::{
-    BodyType as B, BrandInfo, Connector as C, SocketLocation as L, SocketSpot as S,
-    VehicleGeneration, PT_DIESEL, PT_ELECTRIC, PT_GAS, PT_HYBRID, PT_PETROL, PT_PLUG_IN,
+    BodyType as B, BrandInfo, Connector as C, PT_DIESEL, PT_ELECTRIC, PT_GAS, PT_HYBRID,
+    PT_PETROL, PT_PLUG_IN, SocketLocation as L, SocketSpot as S, VehicleGeneration,
 };
 use crate::vehicles::BusKind as K;
 use caruspex_i18n::Text;
