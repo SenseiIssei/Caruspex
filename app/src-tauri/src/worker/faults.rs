@@ -14,7 +14,7 @@ use caruspex_protocols::obd2::Fault;
 use serde_json::json;
 
 use super::Worker;
-use super::convert::{fault_row, status_row, to_row};
+use super::convert::{fault_row, monitor_rows, status_row, to_row};
 use super::health::analysis_status;
 use crate::rows::*;
 use crate::texts::{args, w};
@@ -251,20 +251,7 @@ impl Worker {
             Ok(list) => (list, String::new()),
             Err(note) => (Vec::new(), note),
         };
-        let rows: Vec<MonitorRow> = results
-            .iter()
-            .map(|r| MonitorRow {
-                name: r.name.clone(),
-                component: r.component.clone(),
-                value: r.value,
-                minimum: r.minimum,
-                maximum: r.maximum,
-                unit: r.unit.clone(),
-                has_minimum: r.has_minimum,
-                has_maximum: r.has_maximum,
-                passed: r.passed,
-            })
-            .collect();
+        let rows = monitor_rows(&results);
         let count = rows.len();
         self.emit("monitor_results", json!({ "rows": rows, "note": note }));
 
