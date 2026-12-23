@@ -1,6 +1,6 @@
 // What the app says about a VIN, here with the decoder of the browser preview.
 import { describe, expect, it } from "vitest";
-import { identifyVin } from "./vehicleIdentity";
+import { identifyVin, modelKey } from "./vehicleIdentity";
 
 describe("the name of a car from its VIN", () => {
   it("names the sister brands of a shared code and leaves the brand open", async () => {
@@ -17,5 +17,26 @@ describe("the name of a car from its VIN", () => {
     expect(car.known).toBe(false);
     expect(car.brand).toBe("");
     expect(car.codeBrand).toBe("");
+  });
+
+  it("offers every model the VIN fits and takes the owner's word", async () => {
+    // 1J is the Golf IV, the Bora and more.
+    const vin = "WVWZZZ1JZ2W000001";
+    const car = await identifyVin(vin);
+    const names = car.choices.map((g) => g.displayName).join();
+    expect(names).toContain("Golf");
+    expect(names).toContain("Bora");
+    const bora = car.choices.find((g) => g.model === "Bora")!;
+    const picked = await identifyVin(vin, modelKey(bora));
+    expect(picked.generation?.model).toBe("Bora");
+    expect(picked.subtitle).not.toBe(car.subtitle);
+    // It can still be changed.
+    expect(picked.choices).toHaveLength(car.choices.length);
+    // A choice this VIN does not fit does not count.
+    expect((await identifyVin(vin, "Audi|A2|8Z")).title).toBe(car.title);
+  });
+
+  it("asks nothing when only one model fits", async () => {
+    expect((await identifyVin("WAUZZZ8Z02N000001")).choices).toEqual([]);
   });
 });
