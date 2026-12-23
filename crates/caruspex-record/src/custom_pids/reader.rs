@@ -227,15 +227,15 @@ impl<'a> CustomPidReader<'a> {
         match self.unit {
             Some(UnitAnswer::Silent) if asked_directly(pid) => {
                 return Err(l(
-                    "Das Steuergerät antwortet nicht.",
-                    "The control unit does not answer.",
+                    "Steuergerät antwortet nicht",
+                    "Control unit does not respond",
                 )
                 .to_string());
             }
             Some(UnitAnswer::AdapterRefused) => {
                 return Err(l(
-                    "Der Adapter nimmt die Adresse dieses Steuergeräts nicht an.",
-                    "The adapter does not take the address of this control unit.",
+                    "Der Adapter nimmt die Adresse nicht an (ATSH/ATCRA).",
+                    "The adapter does not accept the address (ATSH/ATCRA).",
                 )
                 .to_string());
             }
