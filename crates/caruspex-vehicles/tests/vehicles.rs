@@ -1002,6 +1002,11 @@ fn names_people_type_are_found() {
         ("hyundai i10", "Hyundai", "PA"),
         ("kia sorento", "Kia", "BL"),
         ("samurai", "Suzuki", "SJ410"),
+        // The name of the model itself comes before the same name on a sister.
+        ("x-trail 2014", "Nissan", "T32"),
+        ("fiat ducato", "Fiat", "I"),
+        ("toyota hiace 2015", "Toyota", "H200"),
+        ("e-tron 2019", "Audi", "GE"),
     ] {
         let g = first(query);
         assert_eq!((g.brand, g.generation), (brand, generation), "{query}");

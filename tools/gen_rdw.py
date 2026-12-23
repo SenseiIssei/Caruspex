@@ -77,6 +77,15 @@ SKIP = {
     ("Fiat", "Panda", "III"): "the hatchbacks named Panda are the Grande Panda, the Panda itself is an MPV there",
     ("Peugeot", "308", "I"): "half of the hatchbacks carry the wheelbase 2730 mm, the others 2610 mm",
     ("Toyota", "Corolla", "E210"): "the Corolla Cross is registered as a hatchback named Corolla",
+    ("Subaru", "Legacy", "BN"): "most of them are the raised Outback, which is registered as a Legacy",
+    ("Subaru", "BRZ", "ZC6"): "the height of 1430 mm is far off, the car is about 1285 mm high",
+    ("Lexus", "IS", "XE20"): "4660 mm is far off for the saloon, which is about 4580 mm long",
+    ("Renault", "Laguna", "III"): "the length of 4800 mm is the estate",
+    ("SEAT", "Leon", "IV"): "the length of 4640 mm is the estate, which is registered as a hatchback",
+    ("Cupra", "Leon", "IV"): "the length of 4660 mm is the estate, which is registered as a hatchback",
+    ("Kia", "Cee'd", "ED"): "the length of 4490 mm is the estate, the hatchback is about 4240 mm long",
+    ("SEAT", "Altea", "I"): "the length of 4470 mm is the Altea XL",
+    ("Opel", "Omega", "B"): "the length of 4900 mm is the estate",
 }
 HEADER = ["brand", "model", "generation"] + FIELDS + ["cars", "years"]
 

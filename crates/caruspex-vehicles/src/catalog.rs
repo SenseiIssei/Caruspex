@@ -596,6 +596,15 @@ fn prefix_of(group: &str, s: &str) -> bool {
         .any(|w| w.len() > s.len() && w.starts_with(s))
 }
 
+/// Whether these joined words are the model, alone or after its brand:
+/// "xtrail", "toyotahiace".
+fn is_name(k: &Keys, n: &str) -> bool {
+    // The joined name is the last word of its group.
+    let model = k.model.rsplit(' ').next().unwrap_or_default();
+    n.strip_suffix(model)
+        .is_some_and(|brand| brand.is_empty() || has_word(k.brand, brand))
+}
+
 /// Points for one query word; 0 = no hit.
 fn score_word(k: &Keys, w: &str) -> i32 {
     if has_word(k.generation, w) {
@@ -880,10 +889,9 @@ pub fn search(query: &str, limit: usize) -> Vec<&'static VehicleGeneration> {
         {
             score += 4;
         }
-        if !covered
-            && whole
-                .as_deref()
-                .is_some_and(|n| has_word(k.alias, n) || has_word(k.model, n))
+        if whole
+            .as_deref()
+            .is_some_and(|n| is_name(&k, n) || (!covered && has_word(k.alias, n)))
         {
             score += 8;
         }
