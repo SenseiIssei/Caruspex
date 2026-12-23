@@ -4,6 +4,8 @@ Caruspex je bezplatný diagnostický program pro auta a motorky. Běží na Wind
 
 ![Přehled s živými budíky](screenshot-overview.png)
 
+{{start}}
+
 ## Co umí
 
 - Čte a maže chybové kódy, vysvětluje je srozumitelně a řekne, jestli můžete jet dál.

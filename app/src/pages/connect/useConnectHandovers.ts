@@ -5,6 +5,7 @@ import type { RefObject } from "react";
 import { call, type SerialPortInfo, type VehicleGenerationInfo } from "../../api";
 import { t } from "../../i18n";
 import { useAppEvent } from "../../lib/hooks";
+import { emitApp } from "../../lib/store";
 import { navigate } from "../../shell/nav";
 import type { PageId } from "../../shell/pages";
 import { startLive } from "../../state/liveRun";
@@ -69,8 +70,12 @@ export function useConnectHandovers({
   // The first-start assistant hands over the adapter, the car and maybe
   // the wish to connect right away.
   useAppEvent<SetupChoice>("connect:setup", (choice) => {
-    setMode(choice.mode);
     if (choice.generation) setGeneration(choice.generation, choice.year);
+    if (choice.search) {
+      emitApp("connect:search");
+      return;
+    }
+    setMode(choice.mode);
     // After the render, so the connection uses the new choice.
     if (choice.connect) setTimeout(() => startConnect({ mode: choice.mode }), 60);
   });

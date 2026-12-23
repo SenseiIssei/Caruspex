@@ -35,8 +35,9 @@ body {
 }
 a { color: var(--accent); }
 img { max-width: 100%; height: auto; }
-.skip { position: absolute; left: -9999px; }
-.skip:focus { left: 16px; top: 8px; background: var(--panel); padding: 8px; z-index: 10; }
+/* Above the page, not beside it: beside it the Arabic pages scroll sideways. */
+.skip { position: absolute; left: 16px; top: -999px; }
+.skip:focus { top: 8px; background: var(--panel); padding: 8px; z-index: 10; }
 
 .top {
   display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;

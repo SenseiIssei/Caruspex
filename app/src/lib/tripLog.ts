@@ -1,13 +1,16 @@
 // Turns what the trip computer counted into a trip of the garage. Handing a
 // trip over always starts the computer from zero: a connection that comes
 // back would otherwise store the same kilometres a second time, or give them
-// to the next car.
+// to the next car. The one exception is a connection that broke off: the trip
+// goes into the garage at once, in case it stays away, and when the same car
+// is back it goes on and takes its own place there.
 import type { GarageTrip, TripSummary } from "../api";
 import { isoNow } from "../state/garage";
 
 export interface TripLogParts {
   summary: () => Promise<TripSummary>;
   reset: () => Promise<void>;
+  // A trip with the start of one that is there takes its place.
   store: (vin: string, trip: GarageTrip) => void;
 }
 
@@ -15,28 +18,76 @@ export class TripLog {
   // The car being driven, empty while it is unknown.
   vin = "";
   private started: Date | null = null;
+  // The connection broke off during the trip of this car.
+  private waiting: { vin: string; running: boolean } | null = null;
 
   constructor(private readonly parts: TripLogParts) {}
 
+  // A trip has counted something that is not finished.
+  get open(): boolean {
+    return this.started !== null;
+  }
+
   // The trip starts, or goes on after a pause.
-  begin(): void {
+  async begin(): Promise<void> {
+    if (this.waiting) await this.drop();
     this.started ??= new Date();
+  }
+
+  // The connection broke off by itself; true when the trip went into the
+  // garage. A trip of an unknown car ends here: nobody could say later
+  // whether it is the same one.
+  async breakOff(running: boolean): Promise<boolean> {
+    if (!this.started || !this.vin) return this.finish(false);
+    this.waiting = { vin: this.vin, running };
+    return this.keep(this.vin, this.started);
+  }
+
+  // The car of a new connection is known. The trip of the same car goes on,
+  // as it was: running or paused. That of another one is over.
+  async takeUp(vin: string): Promise<"running" | "paused" | null> {
+    const before = this.waiting;
+    if (!before) return null;
+    if (before.vin !== vin) {
+      await this.drop();
+      return null;
+    }
+    this.waiting = null;
+    return before.running ? "running" : "paused";
+  }
+
+  // The broken off trip does not go on; the garage has it already.
+  async drop(): Promise<void> {
+    if (!this.waiting) return;
+    this.waiting = null;
+    this.started = null;
+    await this.parts.reset();
   }
 
   // Ends the trip; true when it went into the garage. With goesOn the next
   // trip starts right away (reset while driving).
   async finish(goesOn: boolean): Promise<boolean> {
+    if (this.waiting) {
+      await this.drop();
+      return false;
+    }
     // Taken first: a new connection can come in while the summary is read.
     const owner = this.vin;
     const started = this.started;
     this.started = goesOn ? new Date() : null;
-    const s = await this.parts.summary();
+    const stored = await this.keep(owner, started ?? new Date());
     await this.parts.reset();
+    return stored;
+  }
+
+  private async keep(owner: string, started: Date): Promise<boolean> {
+    const end = isoNow();
+    const s = await this.parts.summary();
     // Short hops are not worth a line in the garage.
     if (!owner || s.distanceKm < 0.3) return false;
     this.parts.store(owner, {
-      start: isoNow(started ?? new Date()),
-      end: isoNow(),
+      start: isoNow(started),
+      end,
       distanceKm: s.distanceKm,
       fuelLitres: s.fuelLitres,
       averageL100: s.averageLitresPer100Km,

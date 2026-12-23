@@ -4,6 +4,8 @@ Caruspex is een gratis diagnoseprogramma voor auto's en motoren. Het draait op W
 
 ![Het overzicht met live meters](screenshot-overview.png)
 
+{{start}}
+
 ## Wat het doet
 
 - Leest en wist foutcodes, legt ze in gewone taal uit en zegt of je nog mag doorrijden.
