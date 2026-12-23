@@ -9,7 +9,7 @@ import type { CustomRow, PidPackInfo } from "../api";
 import { Icon } from "../components/Icon";
 import { ScoreRing } from "../components/ScoreRing";
 import { StatTile } from "../components/Tiles";
-import { Button, Card, Page, PageHeader, Select } from "../components/ui";
+import { Button, Card, Page, PageHeader, Select, Value } from "../components/ui";
 import { localeNumber, translator } from "../i18n";
 import { useAppEvent, useBackendEvent } from "../lib/hooks";
 import { navigate } from "../shell/nav";
@@ -252,7 +252,7 @@ export default function EvPage() {
           <ScoreRing size={220} score={ring.score} caption={ring.caption} subcaption={ring.sub} />
           <div className="ev-charge">
             <div className="eyebrow">{tr("LADESTAND")}</div>
-            <div className="ev-charge-value num ltr">{charge}</div>
+            <div className="ev-charge-value num ltr"><Value text={charge} /></div>
             {chargeNote ? <div className="subtle">{chargeNote}</div> : null}
             {advice.length > 0 ? <div className="ev-advice wrap">{advice.join("\n")}</div> : null}
           </div>
