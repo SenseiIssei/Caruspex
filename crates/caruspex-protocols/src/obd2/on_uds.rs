@@ -53,7 +53,7 @@ fn is_padding(rest: &[u8]) -> bool {
 }
 
 /// What follows `sub code(3) status record`, if the answer is to this question.
-fn record_of<'a>(data: &'a [u8], sub: u8, code: [u8; 3], record: u8) -> Option<&'a [u8]> {
+fn record_of(data: &[u8], sub: u8, code: [u8; 3], record: u8) -> Option<&[u8]> {
     let ours = data.len() > 6 && data[0] == sub && data[1..4] == code && data[5] == record;
     ours.then(|| &data[6..])
 }
