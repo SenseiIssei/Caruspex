@@ -34,7 +34,7 @@ use battery::check_battery;
 use faults::{check_faults, check_health};
 use history::{check_clearing, check_readiness};
 use identity::check_identity;
-use mileage::check_mileage;
+use mileage::{check_lifetime, check_mileage};
 
 // --- Input -------------------------------------------------------------------
 
@@ -155,6 +155,9 @@ pub struct UsedCarInput {
     pub odometer_km: Option<f64>,
     /// The odometer of other control units (documented identifiers only).
     pub other_mileage: Vec<MileageReading>,
+    /// The distance the engine control unit has counted since the car was
+    /// new (service 09, InfoType 17), next to the odometer.
+    pub lifetime_km: Option<f64>,
     /// PID 30.
     pub warm_ups: Option<f64>,
     /// PID 31.
@@ -283,6 +286,11 @@ pub mod limits {
     pub(crate) const MILEAGE_TOLERANCE_KM: f64 = 100.0;
     /// Or this share of the reading, whichever is larger.
     pub(crate) const MILEAGE_TOLERANCE_SHARE: f64 = 0.01;
+    /// The lifetime counter of the engine against the odometer: the law sets
+    /// no limit for the distance (5 % for the fuel), and the counter may have
+    /// started some kilometres after the odometer.
+    pub(crate) const LIFETIME_TOLERANCE_KM: f64 = 200.0;
+    pub(crate) const LIFETIME_TOLERANCE_SHARE: f64 = 0.05;
     /// Below this per year (cars of three years and more): remarkably little.
     pub(crate) const LOW_KM_PER_YEAR: f64 = 3000.0;
     /// Above this per year: a lot.
@@ -395,6 +403,7 @@ pub fn evaluate_used_car(input: &UsedCarInput) -> UsedCarReport {
     let readings = mileage_readings(input);
     check_identity(&mut c, input);
     check_mileage(&mut c, input, &readings);
+    check_lifetime(&mut c, input, &readings);
     check_clearing(&mut c, input);
     check_readiness(&mut c, input);
     check_faults(&mut c, input);

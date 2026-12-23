@@ -146,6 +146,10 @@ const SPECS: Spec[] = [
     value: (s) => Math.round(s.torqueActual) },
   { key: 0x63, de: "Bezugsdrehmoment des Motors", en: "Engine reference torque", unit: "Nm", category: ENGINE, min: 0, max: 1000,
     value: () => 240 },
+  { key: 0x7f, de: "Motorlaufzeit gesamt", en: "Total engine run time", unit: "h", category: VEHICLE, min: 0, max: 20000,
+    value: () => 1148 },
+  { key: 0x17f, de: "Motorlaufzeit im Leerlauf", en: "Total idle run time", unit: "h", category: VEHICLE, min: 0, max: 20000,
+    value: () => 826500 / 3600 },
   { key: 0xa6, de: "Kilometerstand", en: "Odometer", unit: "km", category: VEHICLE, min: 0, max: 1,
     value: (s) => q(s.odometer, 0.1) },
 ];
@@ -156,7 +160,7 @@ const BY_KEY = new Map(SPECS.map((s) => [s.key, s]));
 export const SUPPORTED_PIDS = [
   0x01, 0x03, 0x04, 0x05, 0x06, 0x07, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f, 0x10, 0x11, 0x13, 0x14, 0x15, 0x1c,
   0x1f, 0x21, 0x23, 0x2f, 0x30, 0x31, 0x33, 0x3c, 0x41, 0x42, 0x43, 0x44, 0x45, 0x46, 0x47, 0x49, 0x4a,
-  0x4c, 0x4d, 0x4e, 0x51, 0x5c, 0x5e, 0x61, 0x62, 0x63, 0xa6,
+  0x4c, 0x4d, 0x4e, 0x51, 0x5c, 0x5e, 0x61, 0x62, 0x63, 0x7f, 0xa6,
 ];
 
 // defaultLivePids() of data/Pids.cpp.

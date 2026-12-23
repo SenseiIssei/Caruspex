@@ -3,8 +3,8 @@
 // demo car. The texts are the ones of the Rust module, so the core catalog
 // translates them the same way.
 import { t } from "../../../i18n";
-import type { Level, UsedCarItemRow, UsedCarMileageRow, UsedCarRow, UsedCarSection } from "../../types";
-import { DEMO_VIN, simulate } from "../car";
+import type { Level, LifetimeRow, UsedCarItemRow, UsedCarMileageRow, UsedCarRow, UsedCarSection } from "../../types";
+import { DEMO_VIN, FUEL_START, TANK_LITRES, simulate } from "../car";
 import { L } from "../core";
 import { lookupDtc } from "../dtc";
 import { car, emit, link, wait, type PartialHandlers } from "../runtime";
@@ -57,6 +57,7 @@ interface Input {
   vin: string;
   papers: string;
   odometer: number | null;
+  lifetime: LifetimeRow;
   other: UsedCarMileageRow[];
   warmUps: number | null;
   distance: number | null;
@@ -198,6 +199,19 @@ function evaluate(input: Input): UsedCarRow {
         askRecords,
       );
     }
+    // The demo car counts right; the other findings are in Rust only.
+    add(
+      "lifetime_fits_odometer",
+      "mileage",
+      0,
+      m("Zähler seit Neuwagen passt zum Kilometerstand", "Counter since new fits the mileage"),
+      m(
+        "Das Motorsteuergerät hat %1 km gezählt, der Kilometerstand zeigt %2 km. Der Zähler läuft getrennt vom Tacho. Das spricht für den Kilometerstand, beweist ihn aber nicht.",
+        "The engine control unit has counted %1 km, the mileage shows %2 km. The counter runs separately from the odometer. That speaks for the mileage but does not prove it.",
+        input.lifetime.distanceKm,
+        highest,
+      ),
+    );
     const age = input.year - 2021 + 0.5;
     const perYear = Math.round(highest / age / 100) * 100;
     if (age >= 3 && highest / age < LOW_KM_PER_YEAR) {
@@ -453,6 +467,7 @@ function evaluate(input: Input): UsedCarRow {
     vehicle,
     modelYear: 2021,
     mileage: readings,
+    lifetime: input.lifetime,
     distanceSinceClearKm: input.distance ?? -1,
     minutesSinceClear: input.minutes ?? -1,
     warmUps: input.warmUps ?? -1,
@@ -469,6 +484,26 @@ function evaluate(input: Input): UsedCarRow {
     items,
     questions,
     notChecked,
+  };
+}
+
+// Service 09, InfoType 17 and PID 7F of crates/caruspex-demo.
+function demoLifetime(): LifetimeRow {
+  const s = simulate(car.now());
+  const litres = ((FUEL_START - s.fuelLevel) / 100) * TANK_LITRES;
+  const distanceKm = s.odometer - 6;
+  const fuelLitres = 3485.6 + litres;
+  const recentDistanceKm = car.cleared ? s.distanceKm - car.clearKm : 1842 + s.distanceKm;
+  return {
+    confirmed: false,
+    distanceKm,
+    fuelLitres,
+    consumption: (100 * fuelLitres) / distanceKm,
+    recentDistanceKm,
+    // Under 100 km an average says nothing.
+    recentConsumption: car.cleared ? -1 : (100 * (125.3 + litres)) / recentDistanceKm,
+    engineHours: 1148,
+    averageSpeed: distanceKm / 1148,
   };
 }
 
@@ -513,6 +548,8 @@ async function usedCarCheck(papersVin: string): Promise<void> {
   const warmUps = value(0x30);
   const minutes = value(0x4e);
   const milDistance = value(0x21);
+  const lifetime = demoLifetime();
+  emit("lifetime", { row: lifetime });
 
   progress(L("Kilometerstand in weiteren Steuergeräten", "Mileage in other control units"), 30);
   await wait(500);
@@ -533,6 +570,7 @@ async function usedCarCheck(papersVin: string): Promise<void> {
     vin: DEMO_VIN,
     papers: papersVin,
     odometer,
+    lifetime,
     other,
     warmUps,
     distance,
@@ -550,6 +588,9 @@ async function usedCarCheck(papersVin: string): Promise<void> {
 }
 
 export const usedCarHandlers: PartialHandlers = {
+  read_lifetime: () => {
+    emit("lifetime", { row: link.connected ? demoLifetime() : null });
+  },
   run_used_car_check: ({ papersVin }) => {
     void usedCarCheck(papersVin);
   },

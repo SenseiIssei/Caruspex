@@ -1,0 +1,47 @@
+[
+ {
+  "id": "c-lifetime-check-1",
+  "de": "Zähler seit Neuwagen passt zum Kilometerstand",
+  "en": "Counter since new fits the mileage"
+ },
+ {
+  "id": "c-lifetime-check-2",
+  "de": "Strecke seit Neuwagen: %1 km",
+  "en": "Distance since the car was new: %1 km"
+ },
+ {
+  "id": "c-lifetime-check-3",
+  "de": "Motorsteuergerät hat weniger Kilometer gezählt",
+  "en": "Engine control unit has counted fewer kilometres"
+ },
+ {
+  "id": "c-lifetime-check-4",
+  "de": "Motorsteuergerät hat mehr Kilometer gezählt",
+  "en": "Engine control unit has counted more kilometres"
+ },
+ {
+  "id": "c-lifetime-check-5",
+  "de": "Seit Neuwagen hat das Motorsteuergerät %1 km gezählt, der Kilometerstand zeigt %2 km. Das ist ein Hinweis auf einen verstellten Tacho oder ein gebrauchtes Steuergerät, aber kein Beweis: Der gezählte Wert ist unbestätigt.",
+  "en": "Since the car was new the engine control unit has counted %1 km, the mileage shows %2 km. That hints at an altered odometer or a used control unit, but it is no proof: the counted value is unconfirmed."
+ },
+ {
+  "id": "c-lifetime-check-6",
+  "de": "Seit Neuwagen hat das Motorsteuergerät %1 km gezählt, der Kilometerstand zeigt %2 km. Meist wurde das Steuergerät getauscht oder sein Zähler bei einer Reparatur zurückgesetzt. Der gezählte Wert ist unbestätigt.",
+  "en": "Since the car was new the engine control unit has counted %1 km, the mileage shows %2 km. Usually the control unit was replaced or its counter was reset during a repair. The counted value is unconfirmed."
+ },
+ {
+  "id": "c-lifetime-check-7",
+  "de": "Das Motorsteuergerät hat %1 km gezählt, der Kilometerstand zeigt %2 km. Der Zähler läuft getrennt vom Tacho. Das spricht für den Kilometerstand, beweist ihn aber nicht.",
+  "en": "The engine control unit has counted %1 km, the mileage shows %2 km. The counter runs separately from the odometer. That speaks for the mileage but does not prove it."
+ },
+ {
+  "id": "c-lifetime-check-8",
+  "de": "So viel hat das Motorsteuergerät gezählt (unbestätigter Wert). Mit dem Tacho vergleichen: Zeigt der Tacho deutlich weniger, nachfragen.",
+  "en": "This is what the engine control unit has counted (unconfirmed value). Compare it with the dashboard: if that shows clearly less, ask why."
+ },
+ {
+  "id": "c-lifetime-check-9",
+  "de": "Warum hat das Motorsteuergerät mehr Kilometer gezählt als der Tacho? Wurde eines von beiden getauscht?",
+  "en": "Why has the engine control unit counted more kilometres than the odometer? Was one of them replaced?"
+ }
+]

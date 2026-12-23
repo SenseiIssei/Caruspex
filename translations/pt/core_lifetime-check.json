@@ -1,0 +1,11 @@
+{
+ "c-lifetime-check-1": "O contador desde novo corresponde à quilometragem",
+ "c-lifetime-check-2": "Distância desde que o carro era novo: %1 km",
+ "c-lifetime-check-3": "A central do motor contou menos quilómetros",
+ "c-lifetime-check-4": "A central do motor contou mais quilómetros",
+ "c-lifetime-check-5": "Desde que o carro era novo, a central do motor contou %1 km e a quilometragem mostra %2 km. É um indício de conta-quilómetros adulterado ou de central usada, mas não uma prova: o valor contado não está confirmado.",
+ "c-lifetime-check-6": "Desde que o carro era novo, a central do motor contou %1 km e a quilometragem mostra %2 km. Normalmente a central foi trocada ou o contador foi reposto a zero numa reparação. O valor contado não está confirmado.",
+ "c-lifetime-check-7": "A central do motor contou %1 km e a quilometragem mostra %2 km. O contador funciona separado do conta-quilómetros. Isso fala a favor da quilometragem, mas não a prova.",
+ "c-lifetime-check-8": "Foi isto que a central do motor contou (valor não confirmado). Compare com o painel: se ele mostrar claramente menos, pergunte porquê.",
+ "c-lifetime-check-9": "Porque é que a central do motor contou mais quilómetros do que o conta-quilómetros? Algum dos dois foi trocado?"
+}
