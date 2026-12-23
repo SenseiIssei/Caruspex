@@ -301,12 +301,18 @@ The interface is React 19 in a WebView (WebView2 on Windows). Two facts shape ev
 ### Rules for UI code
 
 - **Show readings with `useLiveValues` / `useLiveRows`** (`app/src/state/liveView.ts`), not with a
-  `useBackendEvent("live_values")` that sets state. They render at most once per animation frame, only when a
+  `useBackendEvent("live_values")` that sets state. They render at most ten times a second, only when a
   shown value changed, and not at all while the page is hidden; the page catches up when it is shown.
   Keep `useBackendEvent("live_values")` for code that needs every reading (the chart, the CSV recording, the
   performance timer, the trip statistics), and let it write to refs, not state.
-- **Animate outside React.** The needle of `Gauge` moves by setting four SVG attributes in an animation
-  frame; React renders the gauge only when its value changes.
+- **Animate outside React.** The needle of `Gauge` moves by setting four SVG attributes; React renders the gauge
+  only when its value changes.
+- **One clock.** Needles and digits change in the same step of `lib/clock.ts`, 25 steps a second. It stops when every
+  needle has arrived and while the window is hidden. No loop with the animation frames of the screen: at 165 Hz that
+  woke the browser with every picture.
+- **The core bundles the live loop.** It reads every 20 ms and sends one `live_values` event at most every 100 ms with
+  all rows since the last one (`send_polled`). Each row keeps the time it was read at: charts, recordings and sums use
+  `lib/readingTime.ts`, never the moment of arrival. Timing an acceleration is left out, there every value goes at once.
 - **Big lists are memoised and split.** The live page builds its list of values once per tick or search, the
   table of readings is its own component with one memoised row per value. `StatTile` is memoised.
 - **Hidden pages do not poll.** Timers that refresh what is on screen run only while `usePageActive()` is

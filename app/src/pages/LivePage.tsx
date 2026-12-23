@@ -19,6 +19,7 @@ import { useAppEvent, useBackendEvent, usePageActive } from "../lib/hooks";
 import { outside, type Limit } from "../lib/limits";
 import { LiveStats } from "../lib/liveStats";
 import { pidListCsv } from "../lib/pidList";
+import { ReadingTime } from "../lib/readingTime";
 import { SampleLog } from "../lib/sampleLog";
 import { navigate } from "../shell/nav";
 import { startLive, stopLive, useLiveRun } from "../state/liveRun";
@@ -278,6 +279,7 @@ function CarLivePage() {
   const readings = useRef<TableSource>({ rows: new Map(), stats: new LiveStats(), dirty: false, redraw: null }).current;
   const recorded = useRef(new SampleLog()).current;
   const clockStart = useRef<number | null>(null);
+  const readingTime = useRef(new ReadingTime()).current;
   const listRef = useRef<HTMLDivElement>(null);
   const runningRef = useRef(false);
   const chosen = useRef(new Set<number>());
@@ -422,12 +424,13 @@ function CarLivePage() {
     // Other pages may read more at the same time: that belongs neither in
     // this chart nor in its file.
     const measured = runningRef.current && clockStart.current !== null;
-    const now = measured ? (performance.now() - clockStart.current!) / 1000 : null;
+    const takenAt = readingTime.of(rows);
     for (const row of rows) {
       readings.rows.set(row.pid, row);
       readings.dirty = true;
-      const seconds = chosen.current.has(row.pid) ? now : null;
-      if (row.text || seconds === null) continue; // status values do not belong in the chart
+      if (row.text || !measured || !chosen.current.has(row.pid)) continue; // status values do not belong in the chart
+      const seconds = (takenAt(row) - clockStart.current!) / 1000;
+      if (seconds < 0) continue; // read before this measurement
       if (!row.reason) readings.stats.add(row.pid, row.value);
       if (recordRef.current) {
         recorded.push(seconds, row.pid, row.name, row.value, row.unit);

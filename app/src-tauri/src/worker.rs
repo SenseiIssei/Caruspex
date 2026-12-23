@@ -60,6 +60,9 @@ pub const TP20_DEVICE: &str = "tp20";
 /// this prefix and the driver.
 pub const J2534_DEVICE_PREFIX: &str = "j2534:";
 
+/// The live loop sends its values at most this often.
+const LIVE_GAP: Duration = Duration::from_millis(100);
+
 /// Where the worker's events go: the Tauri window, or a list in the tests.
 pub trait Sink: Send + Sync + 'static {
     fn emit(&self, event: &str, payload: Value);
@@ -333,6 +336,11 @@ pub struct Worker {
     poll_timer: Timer,
     poll_pids: Vec<i32>,
     poll_index: usize,
+    /// Values of the live loop that wait for the next event (send_polled).
+    live_waiting: Vec<LiveRow>,
+    live_sent: Option<Instant>,
+    /// The loop times an acceleration: every value goes out at once.
+    live_timing: bool,
     /// The number the interface gave the last start or stop it asked for.
     live_run: u32,
     /// New fault codes while values are read (worker/watch.rs).
@@ -453,6 +461,9 @@ impl Worker {
             poll_timer: Timer::default(),
             poll_pids: Vec::new(),
             poll_index: 0,
+            live_waiting: Vec::new(),
+            live_sent: None,
+            live_timing: false,
             live_run: 0,
             watch: watch::FaultWatch::default(),
             uds_bus: StnBus::HighSpeed,
@@ -573,6 +584,41 @@ impl Worker {
             self.sink.live(row);
         }
         self.sink.live_values(rows);
+    }
+    /// The values of one tick of the live loop. The loop reads every 20 ms,
+    /// but nobody reads a display that fast, and every event wakes the whole
+    /// browser: the first goes out at once, the next ones together, ten
+    /// times a second. No value is lost, each keeps the time it was read
+    /// at, and the trip computer gets it right away.
+    fn send_polled(&mut self, mut rows: Vec<LiveRow>) {
+        // Read together, so one time for all: a recording puts them in one
+        // line.
+        if let Some(time) = rows.last().map(|r| r.time) {
+            rows.iter_mut().for_each(|r| r.time = time);
+        }
+        for row in &rows {
+            self.sink.live(row);
+        }
+        self.live_waiting.append(&mut rows);
+        // Held back only when the next tick comes within the gap, so a slow
+        // adapter or a long interval never waits for another round.
+        let next = Duration::from_millis(self.poll_timer.interval_ms);
+        let hold = !self.live_timing
+            && self
+                .live_sent
+                .is_some_and(|sent| sent.elapsed() + next <= LIVE_GAP);
+        if !hold {
+            self.send_waiting();
+        }
+    }
+    /// Sends what the live loop still holds back.
+    fn send_waiting(&mut self) {
+        if self.live_waiting.is_empty() {
+            return;
+        }
+        self.sink.live_values(&self.live_waiting);
+        self.live_waiting.clear();
+        self.live_sent = Some(Instant::now());
     }
     fn kkl_message(&self, message: impl Into<String>, is_error: bool) {
         self.emit(
@@ -724,6 +770,7 @@ impl Worker {
             if job.opens_something() || matches!(job, Job::Close | Job::Shutdown) {
                 worker.forget_reconnect();
             }
+            worker.send_waiting();
             worker.carry_out(job);
             worker.check_link();
         });
@@ -842,10 +889,12 @@ impl Worker {
             Job::LiveRun(run) => self.live_run = run,
             Job::StartLive(pids) => {
                 self.watch.allowed = true;
+                self.live_timing = false;
                 self.start_live(pids);
             }
             Job::StartTiming(pids) => {
                 self.watch.allowed = false;
+                self.live_timing = true;
                 self.start_live(pids);
             }
             Job::StopLive => self.stop_live(),
@@ -860,7 +909,10 @@ impl Worker {
             Job::StopVoltagePoll => self.voltage_timer.stop(),
             Job::ReadCustom(keys) => self.read_custom(&keys),
             Job::ReadCarValues(keys) => self.read_car_values(&keys),
-            Job::StartCustomPoll(keys) => self.start_custom_poll(keys),
+            Job::StartCustomPoll(keys) => {
+                self.live_timing = false;
+                self.start_custom_poll(keys);
+            }
             Job::ImportCustomCsv(path) => self.import_custom_csv(&path),
             Job::ScanUds(family) => self.scan_uds(&family),
             Job::AskLeftOutUnit(request) => self.ask_left_out_unit(request),
