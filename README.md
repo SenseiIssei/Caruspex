@@ -478,7 +478,7 @@ target/release/caruspex_cli read --tcp 127.0.0.1:35000
 | `enet`, `interfaces` | Looks for BMW and Mini cars and DoIP cars on the network; lists the CAN interfaces of this computer (J2534 drivers, SocketCAN) |
 | `version`, `help` | Version of the program, the full list of commands and options |
 
-`--json` prints `read`, `vin`, `health`, `probe`, `freeze`, `uds` and `custom` as JSON for scripts, `--record FILE`
+`--json` prints `read`, `clear`, `live`, `vin`, `health`, `probe`, `freeze`, `info`, `ecus`, `uds` and `custom` as JSON for scripts, `--record FILE`
 saves the whole session with the adapter for `--replay`, `--fast-timing` switches the adapter to aggressive adaptive
 timing, `--no-can` keeps a Toyota 4Runner of 2003 or 2004 off CAN (even an attempt can upset its stability control),
 `-v` logs every adapter command (to stderr together with `--json`). `caruspex_cli help` lists everything.
