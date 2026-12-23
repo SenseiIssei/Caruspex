@@ -201,10 +201,15 @@ fn the_pages_hear_when_the_measurement_ends() {
             .collect()
     };
     sink.take();
+    worker.handle(Job::LiveRun(7));
     worker.handle(Job::StartLive(vec![0x0C]));
-    assert_eq!(states(&sink.take()), [true]);
+    let events = sink.take();
+    assert_eq!(states(&events), [true]);
+    assert_eq!(Collect::named(&events, "live_state")[0]["run"], 7);
     worker.handle(Job::HealthCheck(0));
-    assert_eq!(states(&sink.take()), [false]);
+    let events = sink.take();
+    assert_eq!(states(&events), [false]);
+    assert_eq!(Collect::named(&events, "live_state")[0]["run"], 7);
     // Nothing runs any more, so nothing ends.
     worker.handle(Job::StopLive);
     assert!(states(&sink.take()).is_empty());

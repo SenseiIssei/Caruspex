@@ -1,10 +1,11 @@
 // The adapter choice of the connection page: the kinds as chips, the
 // settings of the chosen one and the truck option.
+import { useEffect, useState } from "react";
 import { Button, Check, Select, TextInput } from "../../components/ui";
 import { translator } from "../../i18n";
 import { isAndroid, isIos, isMobileApp } from "../../lib/platform";
 import { BluetoothPermission, ModeChip, RefreshButton } from "./parts";
-import { CAN_RATES, canFdPossible, portLabel, type StartConnect } from "./shared";
+import { CAN_RATES, canFdPossible, portLabel, type Mode, type StartConnect } from "./shared";
 import type { AdapterChoice } from "./useAdapterChoice";
 import type { Bluetooth } from "./useBluetooth";
 
@@ -15,7 +16,21 @@ const ta = translator("caruspex::Android");
 const tk = translator("caruspex::Truck");
 const tbmw = translator("caruspex::BmwPage");
 
-export function AdapterOptions({ adapter, bt, startConnect }: { adapter: AdapterChoice; bt: Bluetooth; startConnect: StartConnect }) {
+// The ways few people need. They wait behind "more", in Profi mode
+// they are simply there.
+const RARE: readonly Mode[] = ["enet", "can", "replay", "bmw"];
+
+export function AdapterOptions({
+  adapter,
+  bt,
+  startConnect,
+  pro,
+}: {
+  adapter: AdapterChoice;
+  bt: Bluetooth;
+  startConnect: StartConnect;
+  pro: boolean;
+}) {
   const {
     mode,
     setMode,
@@ -59,12 +74,47 @@ export function AdapterOptions({ adapter, bt, startConnect }: { adapter: Adapter
     { value: 500, label: tk("500 kbit/s (grüne Buchse, Typ 2)") },
   ];
   const bleChip = hasBle ? <ModeChip mode="ble" current={mode} icon="bluetooth" label={tr("Bluetooth")} onPick={setMode} /> : null;
+  // Opens by itself when something in it is chosen, here or by a hand-over
+  // (the assistant, the last adapter, a truck from the catalog).
+  const inUse = truck || RARE.includes(mode);
+  const [more, setMore] = useState(inUse);
+  useEffect(() => {
+    if (inUse) setMore(true);
+  }, [inUse]);
   const truckPossible = mode !== "enet" && mode !== "replay" && mode !== "bmw";
+  const rareChips = (
+    <>
+      {/* A phone has neither a network cable nor CAN interfaces. */}
+      {isMobileApp ? null : <ModeChip mode="enet" current={mode} icon="ethernet" label={tr("Netzwerkkabel")} onPick={setMode} />}
+      {isMobileApp ? null : <ModeChip mode="can" current={mode} icon="cpu" label={tr("CAN-Interface")} onPick={setMode} />}
+      <ModeChip mode="replay" current={mode} icon="play" label={tr("Aufnahme")} onPick={setMode} />
+      {/* The K-line cables need a COM port, which a phone does not have. */}
+      {isMobileApp ? null : <ModeChip mode="bmw" current={mode} icon="car" label={tbmw("BMW E-Reihe")} onPick={setMode} />}
+    </>
+  );
+  const truckOption = truckPossible ? (
+    <div className="connect-truck">
+      <Check checked={truck} onChange={setTruck}>
+        {tk("Lkw oder Bus (SAE J1939)")}
+      </Check>
+      {truck ? (
+        <>
+          <div className="connect-line">
+            <span className="subtle">{tk("Bitrate")}</span>
+            <Select className="grow" value={truckRate} options={truckRateOptions} onChange={setTruckRate} />
+          </div>
+          <div className="hint">
+            {tk(
+              "Caruspex hört zuerst nur zu, J1939 sendet fast alles von selbst. Transporter wie Sprinter, Transit oder Crafter sprechen normales OBD-II, für sie das Häkchen auslassen.",
+            )}
+          </div>
+        </>
+      ) : null}
+    </div>
+  ) : null;
 
   return (
     <>
-      {/* Two rows, so the card keeps its width in every language: the
-          cables first, then the ways without one. */}
       <div className="connect-chips">
         {isMobileApp ? bleChip : null}
         {isIos ? null : (
@@ -72,22 +122,26 @@ export function AdapterOptions({ adapter, bt, startConnect }: { adapter: Adapter
             mode="cable"
             current={mode}
             icon="usb"
-            label={isAndroid ? ta("USB-Kabel (OTG)") : tr("USB oder COM-Port")}
+            label={isAndroid ? ta("USB-Kabel (OTG)") : pro ? tr("USB oder COM-Port") : tr("USB-Kabel")}
             onPick={setMode}
           />
         )}
         {isMobileApp ? null : bleChip}
         <ModeChip mode="wifi" current={mode} icon="wifi" label={tr("WLAN")} onPick={setMode} />
-        {/* A phone has neither a network cable nor CAN interfaces. */}
-        {isMobileApp ? null : <ModeChip mode="enet" current={mode} icon="ethernet" label={tr("Netzwerkkabel")} onPick={setMode} />}
-      </div>
-      <div className="connect-chips">
-        {isMobileApp ? null : <ModeChip mode="can" current={mode} icon="cpu" label={tr("CAN-Interface")} onPick={setMode} />}
         <ModeChip mode="demo" current={mode} icon="sparkles" label={tr("Demo-Auto")} onPick={setMode} />
-        <ModeChip mode="replay" current={mode} icon="play" label={tr("Aufnahme")} onPick={setMode} />
-        {/* The K-line cables need a COM port, which a phone does not have. */}
-        {isMobileApp ? null : <ModeChip mode="bmw" current={mode} icon="car" label={tbmw("BMW E-Reihe")} onPick={setMode} />}
+        {pro ? rareChips : null}
       </div>
+      {pro ? (
+        truckOption
+      ) : (
+        <details className="connect-more" open={more} onToggle={(e) => setMore(e.currentTarget.open)}>
+          <summary>{tr("Lkw, Bus und weitere Möglichkeiten")}</summary>
+          <div className="connect-more-body">
+            <div className="connect-chips">{rareChips}</div>
+            {truckOption}
+          </div>
+        </details>
+      )}
 
       <div className="connect-mode fade-in" key={mode}>
         {mode === "cable" ? (
@@ -237,27 +291,6 @@ export function AdapterOptions({ adapter, bt, startConnect }: { adapter: Adapter
           </>
         ) : null}
       </div>
-
-      {truckPossible ? (
-        <div className="connect-truck">
-          <Check checked={truck} onChange={setTruck}>
-            {tk("Lkw oder Bus (SAE J1939)")}
-          </Check>
-          {truck ? (
-            <>
-              <div className="connect-line">
-                <span className="subtle">{tk("Bitrate")}</span>
-                <Select className="grow" value={truckRate} options={truckRateOptions} onChange={setTruckRate} />
-              </div>
-              <div className="hint">
-                {tk(
-                  "Caruspex hört zuerst nur zu, J1939 sendet fast alles von selbst. Transporter wie Sprinter, Transit oder Crafter sprechen normales OBD-II, für sie das Häkchen auslassen.",
-                )}
-              </div>
-            </>
-          ) : null}
-        </div>
-      ) : null}
     </>
   );
 }

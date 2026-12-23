@@ -1,6 +1,6 @@
 # Sources for fault codes, control units and live values
 
-Date of the last look: 2026-12-14. This page lists every source that was looked at for manufacturer codes (P1, P30 to P33, C1, C2, B1, B2, U1, U2), generic codes, control unit addresses and live value packs: what it holds, under which terms, and whether Caruspex uses it. The binding rules are in [legal-review.md](legal-review.md).
+Date of the last look: 2026-12-23. This page lists every source that was looked at for manufacturer codes (P1, P30 to P33, C1, C2, B1, B2, U1, U2), generic codes, control unit addresses and live value packs: what it holds, under which terms, and whether Caruspex uses it. The binding rules are in [legal-review.md](legal-review.md).
 
 ## Rules
 
@@ -16,6 +16,7 @@ Date of the last look: 2026-12-14. This page lists every source that was looked 
 | [NHTSA manufacturer communications](https://static.nhtsa.gov/odi/ffdd/tsbs/), data set `TSBS_RECEIVED_*` | US government data, public domain | About 262,000 bulletins from 1995 to 2026, new ones every day. Summary, make, model, model year, number, date. New since the last import: the file 2025 to 2026 | Manufacturer codes of 20 families, fault numbers of BMW and Mini |
 | [NHTSA, full bulletins](https://static.nhtsa.gov/odi/tsbs/) (PDF) | Published by the authority, written by the makers. Facts only, no wording | One PDF per bulletin, mostly from 2013 on. 1,092 were read in the first three imports and 1,635 in the fourth (some of them a second time), where the summary names a code without its meaning. 325 were not found at the address the pattern gives | Manufacturer codes, meaning and failure type |
 | [GM OBD documents](https://gsi.ext.gm.com/gmspo/mode6/) (PDF) | Published by GM for the emission rules, free to read, copyright GM. Facts only, no wording | Model years 1995 to 2025, one document per engine, gearbox or hybrid group. Read: 16 in the third import, 172 files of the years 2002, 2006, 2012, 2015, 2018, 2020, 2021, 2023 and 2024 in the fifth (some of them a second time). Six files of 2006 are about Saab's own engines and gearboxes, a seventh (2006TRANS3A) about the automatic gearbox of the 9-3 2.8 V6. The document "Toyota Prizm/Vibe" (model years 1996 to 2003, written by Toyota for the Toyota built Chevrolet Prizm and Pontiac Vibe) was read in 2026-12: its table of codes and its list of monitors | Manufacturer codes of GM, Saab and Toyota (19 codes from the Prizm/Vibe document). All documents together count as one source |
+| [NHTSA, papers of recalls and investigations](https://static.nhtsa.gov/odi/inv/) (PDF) | Published by the authority, written by the makers for it. Facts only, no wording | A maker's answer to an investigation can hold its own list of codes. The largest one is Ford's in PE13-003 (`INRD-PE13003-57065P.PDF`), a list of about 900 codes of engine and gearbox. Others of Ford: airbag codes (EA10-001), power steering (PE12-017), 12 V battery (PE24-002), brakes (19V-904), overheated gearbox (PE18-007) | Manufacturer codes of Ford, and single codes of Chrysler, GM, Honda and Fiat |
 | [OBDex](https://github.com/foerbsnavi/OBDex) | CC0 1.0 | Generic codes only, no manufacturer codes. Unchanged since the last import (commit 9ba1ffa, 2026-11-07) | Generic codes (SAE J2012 numbering) |
 | [OBDb](https://github.com/OBDb) | CC BY-SA 4.0, kept apart with its licence | Control unit addresses and live values per model, no fault codes | Control units (addresses as facts), value packs |
 | Californian rules for OBD (13 CCR 2195 ff., table 4) and [zeloscloud/zelos-extension-obd](https://github.com/zeloscloud/zelos-extension-obd) | Law; MIT | Freeze frames and test counters of cars that send emission data over UDS only (SAE J1979-2): the requests from the law, the layout of the answers from the project | Facts only. The layout has one source, and that is a simulation: an answer that does not add up byte by byte is not shown. The list of codes with counters (19 1A) follows a test of [driftregion/iso14229](https://github.com/driftregion/iso14229) (MIT) |
@@ -55,7 +56,7 @@ Date of the last look: 2026-12-14. This page lists every source that was looked 
 
 | Source | Why |
 |---|---|
-| Ford OBD summaries (fordservicecontent.com) | The server refuses automated downloads (403). That is respected, no detour |
+| Ford OBD summaries (fordservicecontent.com) | The server refuses automated downloads (403). That is respected, no detour. Many of their codes are in the papers Ford gave to NHTSA, see above |
 | GPL scan tools and their code lists | Licence does not fit |
 | Battery-Emulator | GPL: not used as a source for the BMW values, also not for their layout |
 | Code lists on GitHub without a licence | No right to use them |
@@ -77,7 +78,7 @@ BMW does not print P, B, C or U codes in its bulletins, but the six digit number
 
 ## Where each row is checked again
 
-Every row of [brand_codes.csv](../tools/dtc/brand_codes.csv) and of [bmw_numbers.csv](../tools/dtc/bmw_numbers.csv) names up to four sources in its last column: the NHTSA number of a bulletin, or `GM-` and the number of the OBD document (the files of 2002 and 2006 have no number, there it is the year and the file name, such as `GM-2006FILE7`). The bulletin behind a number is at `https://static.nhtsa.gov/odi/tsbs/<year>/MC-<number>-0001.pdf` or `-9999.pdf`; the year in the address is the one the authority received it in and can differ from the date on the bulletin by one.
+Every row of [brand_codes.csv](../tools/dtc/brand_codes.csv) and of [bmw_numbers.csv](../tools/dtc/bmw_numbers.csv) names up to four sources in its last column: the NHTSA number of a bulletin, or `GM-` and the number of the OBD document (the files of 2002 and 2006 have no number, there it is the year and the file name, such as `GM-2006FILE7`), or the number of a paper of a recall or an investigation. The bulletin behind a number is at `https://static.nhtsa.gov/odi/tsbs/<year>/MC-<number>-0001.pdf` or `-9999.pdf`; the year in the address is the one the authority received it in and can differ from the date on the bulletin by one.
 
 Two things to know when checking:
 
@@ -90,14 +91,14 @@ Manufacturer codes per family: before 2026-12-10, after the first three imports 
 
 | Family | Before | 0.26.0 | Now | Own | Confirmed in 0.26.0 | Confirmed now | Single now |
 |---|---|---|---|---|---|---|---|
-| VAG (VW, Audi, Seat, Skoda) | 64 | 235 | 668 | 55 | 57 | 137 | 476 |
+| VAG (VW, Audi, Seat, Skoda) | 64 | 235 | 668 | 53 | 57 | 137 | 478 |
 | BMW/Mini | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Mercedes-Benz/Smart | 3 | 59 | 166 | 1 | 12 | 18 | 147 |
-| Ford | 109 | 122 | 150 | 80 | 18 | 21 | 49 |
+| Ford | 109 | 122 | 340 | 37 | 18 | 36 | 267 |
 | Mazda | 4 | 37 | 78 | 1 | 22 | 34 | 43 |
 | GM | 39 | 904 | 2849 | 39 | 11 | 41 | 2769 |
 | Opel/Vauxhall | 0 | 0 | 2 | 0 | 0 | 0 | 2 |
-| Toyota/Lexus | 38 | 95 | 166 | 28 | 33 | 40 | 98 |
+| Toyota/Lexus | 38 | 95 | 168 | 28 | 33 | 42 | 98 |
 | Honda/Acura | 58 | 68 | 91 | 26 | 17 | 25 | 40 |
 | Nissan/Infiniti | 81 | 132 | 245 | 44 | 17 | 43 | 158 |
 | Hyundai/Kia | 17 | 58 | 242 | 7 | 28 | 77 | 158 |
@@ -113,13 +114,13 @@ Manufacturer codes per family: before 2026-12-10, after the first three imports 
 | Suzuki | 0 | 0 | 8 | 0 | 0 | 0 | 8 |
 | Saab | 0 | 0 | 101 | 0 | 0 | 0 | 101 |
 | Isuzu | 0 | 0 | 10 | 0 | 0 | 1 | 9 |
-| **Total** | **722** | **2412** | **6509** | **294** | **618** | **974** | **5241** |
+| **Total** | **722** | **2412** | **6701** | **249** | **618** | **991** | **5461** |
 
 ### Marked as unconfirmed
 
 Nothing that is only without a source is removed. The app, the reports and the command line mark it instead:
 
-- 154 of the 294 written-out codes of `tools/dtc/brands.py` say "Unconfirmed: no source found" (Ford 50, VAG 43, Honda 18, Nissan 18, Subaru 7, Hyundai 6, Mitsubishi 5, Toyota 3, GM 2, Mazda 1, Mercedes 1). Each was searched in the bulletins of its makes, in GM's documents and in the free lists above; lists without a stated origin did not count. The list is `tools/dtc/unconfirmed.csv`. A code leaves it when a source is found or goes when one shows it wrong.
+- 109 of the 249 written-out codes of `tools/dtc/brands.py` say "Unconfirmed: no source found" (VAG 41, Honda 18, Nissan 18, Ford 7, Subaru 7, Hyundai 6, Mitsubishi 5, Toyota 3, GM 2, Mazda 1, Mercedes 1). On 2026-12-23 45 codes left the list: 43 of Ford and 2 of VAG got a source, see [below](#new-codes-of-ford-and-codes-that-had-no-source-2026-12-23). Each was searched in the bulletins of its makes, in GM's documents and in the free lists above; lists without a stated origin did not count. The list is `tools/dtc/unconfirmed.csv`. A code leaves it when a source is found or goes when one shows it wrong.
 - 4 addresses of BMW's E series on the K-line say "address unconfirmed": 32, A4, 00 and 72 of DS2. The other eight of DS2 and the four of KWP2000 (01, 00, 72, 64) answered the author of [garagediag](https://github.com/tooming/garagediag) (MIT) on a 523i E39 of 1998 and an E87 of 2005. The same author calls 63 of the E87 the steering column module, Caruspex the head unit; which one is right on which car is open.
 - 139 of 1,280 OBDb packs say that OBDb has no recorded answer of a car of their model years. The mark goes by the years of OBDb's test cases; a pack whose years have test cases can still have values that no recording shows.
 - Hyundai C1606 names the front camera now, as its two bulletins do; the earlier text (software of the steering unit) had no source.
@@ -140,6 +141,17 @@ Some makers use one number for different faults, depending on the car or on the 
 **Codes read for some cars only.** Where the sources of a family name only a few model lines, the app adds them behind the text: "documented for: Verona 2005". The list is [scopes.csv](../tools/dtc/scopes.csv), so far for Suzuki and Mitsubishi. Models and years come from the entries of the cited bulletins in NHTSA's data set, so they carry their US names: the Mirage is the Space Star in Europe, the Outlander Sport the ASX. On another car of the brand the code may well mean the same; nobody has read it there.
 
 Read again on the way: Jaguar/Land Rover B14AD is the touch screen, as its bulletin (10142161) says, and Hyundai C1604 is filed under the chassis, not under the steering. None of this was tested on a car.
+
+### New codes of Ford and codes that had no source, 2026-12-23
+
+The codes without a source were searched once more, this time in the papers that makers handed to NHTSA in recalls and investigations.
+
+- 190 new codes of Ford, and a source for 43 of the 50 Ford codes that were marked as unconfirmed. Most rest on one paper: in the investigation PE13-003 Ford gave its own list of codes of engine and gearbox to the authority (`INRD-PE13003-57065P.PDF`). The airbag codes come from Ford's letter in EA10-001 (F-150, Expedition, Navigator and others; its tables were read on the page images, because the text layer shifts the columns), the ones of the power steering from PE12-017 (Explorer), the ones of the 12 V battery from PE24-002 (Bronco Sport, Maverick), C1095 from recall 19V-904.
+- All papers of one case count as one source, so nearly all of these rows are "single". Fifteen more Ford codes are confirmed: twelve because a bulletin and such a paper agree, three because the papers of two cases do.
+- Five texts of Ford were corrected with their source: P1121, P1127, P1309, P1500 and P1211 (the injection control pressure is too high or too low, not only too high). P1237 names the secondary circuit of the fuel pump, B2296 a crash sensor circuit without a side, because Ford uses the number for front and side sensors.
+- Still without a source at Ford: C1233, C1234, P1128, P1129, P1351, P1505 and P1605.
+- VAG P1127 and P1129 have a source, Audi bulletin 10121398. P1556 and P1557 say "Boost pressure - control deviation" and no longer a direction: bulletins 10021315 and 622406 find leaking charge air hoses behind P1557, which does not fit the old text. Both stay unconfirmed.
+- For the other makes (VAG 41, Honda 18, Nissan 18, Subaru 7, Hyundai 6 and a few more) no paper with a list of codes was found.
 
 ### New codes of Mitsubishi, 2026-12-22
 

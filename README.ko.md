@@ -294,11 +294,14 @@ KKL 케이블은 K-Line을 그대로 통과시키므로 Caruspex가 프로토콜
 
 지금까지 Caruspex로 실제로 시험해 본 것을 솔직하게 적었습니다. 나머지는 모두 규격에 따라 만들어졌고 모의 제어 장치, 가짜 게이트웨이, 가짜 드라이버로 시험했지만 아직 실제 차에서는 시험하지 않았습니다.
 
-| 인터페이스 | 차량 | 결과 |
-|---|---|---|
-| FTDI FT232R이 든 KKL 케이블(VAG 409.1) | Audi A6 C5 Avant, 2001, 1.8T (AWT) | 엔진, ABS, 에어백이 응답했고 식별 정보와 고장 메모리를 읽음([#69](https://github.com/SenseiIssei/Caruspex/issues/69)). 전체 제어 장치 검색은 0.24.0에서 아무것도 찾지 못했고, 0.25.0에서 고쳤지만 아직 차에서 확인되지 않음 |
-| STN2232 칩이 든 OBDLink | 없음, 차 없이 한 어댑터 시험 | 칩, 펌웨어, 명령을 제대로 인식 |
-| 그 밖의 모든 어댑터와 인터페이스 | | 아직 실제 차에서 시험하지 않음 |
+| 차량 | 인터페이스 | 되는 것 | 아직 남은 것 | 버전, 보고서 |
+| --- | --- | --- | --- | --- |
+| Audi A4 B8, 2010, 2.0 TDI (CAHB) | OBD-Diag AGV4000B v1.3 | OBD로 차대번호, 준비 상태, 고장 | 개별 제어 장치 | 0.29.0, [#137](https://github.com/SenseiIssei/Caruspex/issues/137) |
+| Audi A6 C5 Avant, 2001, 1.8T (AWT) | KKL 케이블, VAG 409.1, FTDI FT232R | • 고장 읽음: 엔진, ABS, 에어백, 계기판<br>• 응답함: 이모빌라이저<br>• 측정 블록 | • 찾지 못함: 에어컨<br>• 0.30.0에서 변경, 차에서는 아직 확인되지 않음 | 0.29.0, [#69](https://github.com/SenseiIssei/Caruspex/issues/69) |
+| Audi TT 8N, 1.8T (BAM) | KKL 케이블, FTDI FT232R | • 고장 읽음: 엔진, ABS, 에어백, 계기판<br>• 응답함: 이모빌라이저<br>• 측정 블록 | • 가끔만 응답함: ABS<br>• 찾지 못함: 에어컨<br>• 0.30.0에서 변경, 차에서는 아직 확인되지 않음 | 0.29.0 ([a2aaf94d](https://github.com/SenseiIssei/Caruspex/commit/a2aaf94d)), [#72](https://github.com/SenseiIssei/Caruspex/issues/72), [#110](https://github.com/SenseiIssei/Caruspex/issues/110), [#133](https://github.com/SenseiIssei/Caruspex/issues/133), 로그 포함 |
+| BMW i4 G26 | ENET 네트워크 케이블 | • 제어 장치 28개와 그 고장<br>• 고전압 배터리와 주행거리 | 이 케이블로 읽는 OBD 값 | 0.28.0 ([84e3c5b5](https://github.com/SenseiIssei/Caruspex/commit/84e3c5b5)), [#117](https://github.com/SenseiIssei/Caruspex/issues/117), [#119](https://github.com/SenseiIssei/Caruspex/issues/119), 로그 포함 |
+| 없음, 차 없이 한 어댑터 시험 | STN2232 칩이 든 OBDLink | 칩, 펌웨어, 명령을 제대로 인식 |  |  |
+|  | 그 밖의 모든 어댑터와 인터페이스 |  | 아직 실제 차에서 시험하지 않음 |  |
 
 내 차에서 Caruspex를 써 보셨나요? [시험 보고서](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml)를 보내 주세요. 모든 보고서는 브랜드와 인터페이스별로 이 목록에 들어갑니다.
 <!-- /tested -->

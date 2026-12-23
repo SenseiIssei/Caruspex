@@ -34,6 +34,8 @@ export function useOwnModel({
   const loadedPath = useRef("");
   useEffect(() => {
     const scene = sceneRef.current;
+    // A new scene starts without the model.
+    if (!scene || mode !== "3d") loadedPath.current = "";
     if (!scene || mode !== "3d" || !layout) return;
     if (!ownModel) {
       if (loadedPath.current) scene.clearShell();

@@ -86,6 +86,14 @@ pub const fn u(
     }
 }
 
+/// Marks a composed record as a code of the throttle itself.
+pub const fn throttle(record: Record) -> Record {
+    Record {
+        throttle: true,
+        ..record
+    }
+}
+
 /// Shorthand for a composed record, see `Desc::Parts`.
 #[allow(clippy::too_many_arguments)]
 pub const fn q(

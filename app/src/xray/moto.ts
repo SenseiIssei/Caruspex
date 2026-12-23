@@ -299,7 +299,7 @@ const ENGINES: Record<MotoEngine, EngineSpec> = {
 
 // A bike has no closed body: the envelope the parts are kept in is a box
 // over the length, width and height, a little narrower at the ends.
-function envelope(L: number, W: number, H: number, profile: Profile): Hull {
+export function envelope(L: number, W: number, H: number, profile: Profile): Hull {
   const front = L / 2;
   const rear = -L / 2;
   const floor = 0.02;

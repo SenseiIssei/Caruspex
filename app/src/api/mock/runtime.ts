@@ -52,6 +52,8 @@ export const link = {
   connected: false,
   // Interval of the live loop and the keys it reads, like Worker::pollPids_.
   livePids: [] as number[],
+  // The number the interface gave its last start or stop.
+  liveRun: 0,
   liveIndex: 0,
   liveTimer: 0 as ReturnType<typeof setInterval> | 0,
   customKeys: [] as number[],

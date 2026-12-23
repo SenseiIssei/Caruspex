@@ -10,6 +10,12 @@ interface ToastItem {
   text: string;
   kind: ToastKind;
   leaving: boolean;
+  action?: ToastAction;
+}
+
+export interface ToastAction {
+  label: string;
+  run: () => void;
 }
 
 let items: ToastItem[] = [];
@@ -20,9 +26,9 @@ const notify = () => {
   for (const fn of listeners) fn();
 };
 
-export function toast(text: string, kind: ToastKind = "info", milliseconds = 4200): void {
+export function toast(text: string, kind: ToastKind = "info", milliseconds = 4200, action?: ToastAction): void {
   const id = nextId++;
-  items.push({ id, text, kind, leaving: false });
+  items.push({ id, text, kind, leaving: false, action });
   // Keep the stack short; the oldest go first.
   while (items.length > 5) items.shift();
   notify();
@@ -45,7 +51,8 @@ const LOOK: Record<ToastKind, { icon: IconName; tone: string }> = {
   error: { icon: "x-circle", tone: "var(--bad)" },
 };
 
-export function Toaster() {
+// onError: the button of an error message that brings none of its own.
+export function Toaster({ onError }: { onError?: (text: string) => ToastAction | undefined }) {
   const list = useSyncExternalStore(
     (fn) => {
       listeners.add(fn);
@@ -55,20 +62,28 @@ export function Toaster() {
   );
   return (
     <div className="toaster" aria-live="polite">
-      {list.map((t) => (
-        <div
-          key={t.id}
-          className={`toast${t.leaving ? " leaving" : ""}`}
-          style={{ "--tone": LOOK[t.kind].tone } as CSSProperties}
-          onClick={() => {
-            items = items.filter((x) => x.id !== t.id);
-            notify();
-          }}
-        >
-          <Icon name={LOOK[t.kind].icon} size={18} className="toast-icon" />
-          <span className="toast-text">{t.text}</span>
-        </div>
-      ))}
+      {list.map((t) => {
+        const action = t.action ?? (t.kind === "error" ? onError?.(t.text) : undefined);
+        return (
+          <div
+            key={t.id}
+            className={`toast${t.leaving ? " leaving" : ""}`}
+            style={{ "--tone": LOOK[t.kind].tone } as CSSProperties}
+            onClick={() => {
+              items = items.filter((x) => x.id !== t.id);
+              notify();
+            }}
+          >
+            <Icon name={LOOK[t.kind].icon} size={18} className="toast-icon" />
+            <span className="toast-text">{t.text}</span>
+            {action ? (
+              <button type="button" className="toast-action" onClick={action.run}>
+                {action.label}
+              </button>
+            ) : null}
+          </div>
+        );
+      })}
     </div>
   );
 }

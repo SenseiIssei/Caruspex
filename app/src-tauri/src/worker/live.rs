@@ -56,9 +56,14 @@ impl Worker {
     }
 
     /// Whether the loop runs, for the pages: a scan or a check ends it as
-    /// well, not only the page that started it.
+    /// well, not only the page that started it. The number says which start
+    /// or stop of the interface this is about: a busy worker reports an
+    /// older one when the next was asked for long ago.
     fn live_state(&self) {
-        self.emit("live_state", json!({ "running": self.poll_timer.active }));
+        self.emit(
+            "live_state",
+            json!({ "running": self.poll_timer.active, "run": self.live_run }),
+        );
     }
 
     pub(super) fn stop_live(&mut self) {
