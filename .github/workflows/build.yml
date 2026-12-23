@@ -444,12 +444,22 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           KEYSTORE: ${{ secrets.CARUSPEX_ANDROID_KEYSTORE }}
+          STORE_PASSWORD: ${{ secrets.CARUSPEX_ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.CARUSPEX_ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.CARUSPEX_ANDROID_KEY_PASSWORD }}
         run: |
           if [ -z "$KEYSTORE" ]; then
             echo "::notice::No Android signing secrets: the APK stays unsigned and is not attached to the release."
             exit 0
           fi
-          printf '%s' "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/caruspex-release.jks"
+          # A wrong secret shows here, not after the whole build.
+          for name in STORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            [ -n "${!name}" ] || { echo "::error::The secret for $name is missing, see docs/android.md." >&2; exit 1; }
+          done
+          printf '%s' "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/caruspex-release.jks" \
+            || { echo "::error::CARUSPEX_ANDROID_KEYSTORE is not base64." >&2; exit 1; }
+          keytool -list -keystore "$RUNNER_TEMP/caruspex-release.jks" -storepass:env STORE_PASSWORD -alias "$KEY_ALIAS" \
+            || { echo "::error::The keystore, its password and the alias do not belong together." >&2; exit 1; }
           echo "file=$RUNNER_TEMP/caruspex-release.jks" >> "$GITHUB_OUTPUT"
 
       - name: APK
@@ -492,6 +502,10 @@ jobs:
             || { echo "::error::The APK does not carry version $version ($code)." >&2; exit 1; }
           mkdir -p dist-android
           if [ -n "$CARUSPEX_ANDROID_KEYSTORE_FILE" ]; then
+            # Fails when a phone would not take the signature. The fingerprint
+            # has to be the same in every version.
+            "$(dirname "$aapt2")/apksigner" verify --print-certs "$apk" | tee "$RUNNER_TEMP/signature.txt"
+            grep 'certificate SHA-256 digest' "$RUNNER_TEMP/signature.txt" >> "$GITHUB_STEP_SUMMARY"
             cp "$apk" "dist-android/Caruspex-$version-android-arm64.apk"
             echo "signed=true" >> "$GITHUB_OUTPUT"
           else
@@ -542,6 +556,11 @@ jobs:
         with:
           name: sbom-android
           path: apk
+
+      # As for the other packages: a name that stays, for
+      # releases/latest/download/<name>.
+      - name: Stable name
+        run: cp apk/Caruspex-*-android-arm64.apk apk/Caruspex-android-arm64.apk
 
       - name: Build provenance
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
