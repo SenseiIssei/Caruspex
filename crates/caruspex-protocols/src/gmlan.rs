@@ -116,7 +116,11 @@ pub(crate) fn read_fault_list(
     if stn {
         at_ok(elm, "ATAR");
     }
-    at_ok(elm, &format!("ATCRA{:03X}", unit.response & 0x7FF));
+    if !at_ok(elm, &format!("ATCRA{:03X}", unit.response & 0x7FF)) {
+        // An adapter without this filter must not keep the mask: the next
+        // unit would stay silent.
+        at_ok(elm, "ATAR");
+    }
     if !headers {
         elm.set_headers(false);
     }
