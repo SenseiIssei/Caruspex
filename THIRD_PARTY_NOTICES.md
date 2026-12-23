@@ -48,6 +48,7 @@ License 1.1 at https://openfontlicense.org.
 | Outer dimensions per model generation | Wikidata, https://www.wikidata.org, and the open data of the Dutch vehicle register (RDW, "Gekentekende voertuigen"), https://opendata.rdw.nl | CC0 1.0 | data/wikidata/, data/rdw/ |
 | First registrations and model years of new model generations | RDW open data (CC0 1.0) and the fuel economy data of the US EPA, https://www.fueleconomy.gov (US government work); named per row | CC0 1.0, public domain | data/vehicles/ |
 | Rated figures of the BMW N55 engine and the ZF 8HP45 gearbox (tuning simulator) | Wikipedia "BMW N55" and "ZF 8HP transmission", taken as facts with the source named at each value; everything else there is my own assumption | MIT | crates/caruspex-tune/src/spec.rs |
+| Instructions for resetting the service reminder | owner's manuals of the car makers and service sheets of manufacturers in NHTSA's TSB data set (static.nhtsa.gov/odi/tsbs), the document is named at every entry; the documents are copyrighted, only facts were taken (which button, in which order, how long), the wording is my own | MIT | app/src/pages/service/guides.ts |
 | Fonts JetBrains Mono, Inter, Plus Jakarta Sans | https://github.com/JetBrains/JetBrainsMono, https://github.com/rsms/inter, https://github.com/tokotype/PlusJakartaSans | SIL Open Font License 1.1 | resources/fonts/ (OFL.txt, OFL-Inter.txt, OFL-PlusJakartaSans.txt; shipped next to the fonts in the app) |
 
 The adapted data under CC BY-SA 4.0 (the OBDb packs, the battery value packs
