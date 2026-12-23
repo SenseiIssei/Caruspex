@@ -1,5 +1,5 @@
 // Live readings for display. A component that shows readings renders at
-// most once per animation frame, and not at all while its page is hidden
+// most ten times a second, and not at all while its page is hidden
 // (every page stays mounted); it catches up when the page comes back.
 // Whatever needs every single reading (charts, recordings, timers) keeps
 // listening to "live_values" itself.

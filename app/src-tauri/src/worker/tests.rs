@@ -237,17 +237,63 @@ fn live_loop_reads_values_and_stops() {
     worker.handle(Job::StopLive);
     assert!(!worker.live_running());
     let events = sink.take();
-    // One event per tick with all its values, not one per value.
+    // Whole ticks with all their values, not one event per value.
     let ticks = Collect::named(&events, "live_values");
     assert!((1..=3).contains(&ticks.len()), "{ticks:?}");
     assert!(
         ticks
             .iter()
-            .all(|t| t["rows"].as_array().unwrap().len() == 3)
+            .all(|t| t["rows"].as_array().unwrap().len() % 3 == 0)
     );
     let values = Collect::live_rows(&events);
     assert!(values.iter().any(|v| v["pid"] == 0x0C), "{values:?}");
     assert!(values.iter().all(|v| v["time"].as_f64().unwrap() > 0.0));
+}
+
+/// The loop reads every 20 ms, the window hears of it ten times a second:
+/// the first tick at once, what came in since then together, and the rest
+/// with the stop. Every value arrives, with the time it was read at.
+#[test]
+fn the_live_loop_sends_ten_events_a_second_and_loses_nothing() {
+    let (mut worker, sink) = demo_worker();
+    sink.take();
+    let ticks = |worker: &mut Worker, job: Job| {
+        worker.handle(job);
+        for _ in 0..12 {
+            std::thread::sleep(Duration::from_millis(5));
+            worker.poll_tick();
+        }
+        let sent = Collect::named(&sink.take(), "live_values").len();
+        worker.handle(Job::StopLive);
+        (sent, sink.take())
+    };
+    worker.handle(Job::StartLive(vec![0x0C, 0x0D]));
+    worker.poll_tick();
+    let first = sink.take();
+    assert_eq!(Collect::live_rows(&first).len(), 2, "{first:?}");
+    worker.poll_tick();
+    worker.poll_tick();
+    worker.handle(Job::StopLive);
+    let events = sink.take();
+    let rows = Collect::live_rows(&events);
+    assert_eq!(rows.len(), 4, "{events:?}");
+    let time = |n: usize| rows[n]["time"].as_f64().unwrap();
+    assert!(time(0) == time(1) && time(1) < time(2) && time(2) == time(3));
+    // The values come before the word that the loop has ended.
+    let at = |name: &str| events.iter().position(|(e, _)| e == name).unwrap();
+    assert!(at("live_values") < at("live_state"));
+
+    // An acceleration is timed with every value at once.
+    let (sent, _) = ticks(&mut worker, Job::StartTiming(vec![0x0D]));
+    assert_eq!(sent, 12);
+    // Ticks further apart than the gap wait for nothing.
+    let slow = AppSettings {
+        poll_interval_ms: 500,
+        ..AppSettings::default()
+    };
+    worker.apply_settings(slow);
+    let (sent, _) = ticks(&mut worker, Job::StartLive(vec![0x0D]));
+    assert_eq!(sent, 12);
 }
 
 /// The battery page keeps asking for the voltage and the EV page for its
@@ -928,14 +974,12 @@ fn extended_session_values_in_pro_mode_only_and_left_afterwards() {
     assert!(!worker.sessions.any_active());
     sink.take();
     worker.handle(Job::ReadCustom(vec![key]));
+    // What the loop still held back comes first.
     let rows = Collect::live_rows(&sink.take());
+    let row = rows.last().unwrap();
     assert!(
-        rows[0]["reason"]
-            .as_str()
-            .unwrap()
-            .contains("Einstellungen"),
-        "{}",
-        rows[0]
+        row["reason"].as_str().unwrap().contains("Einstellungen"),
+        "{row}"
     );
 }
 

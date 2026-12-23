@@ -1,6 +1,7 @@
-// Tells listeners about changed keys at most once per animation frame. A
-// live value can arrive a hundred times a second; the screen changes sixty
-// times at most, and a listener of several keys hears about them together.
+// Tells listeners about changed keys at most once per animation frame, or less
+// often (paced in clock.ts). A live value can arrive a hundred times a second; the screen
+// changes sixty times at most, and a listener of several keys hears about them
+// together.
 type Schedule = (run: () => void) => void;
 
 const nextFrame: Schedule = (run) => {

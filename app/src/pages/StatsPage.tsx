@@ -12,6 +12,7 @@ import { StatTile } from "../components/Tiles";
 import { Button, Card, EmptyState, Page, PageHeader, cx } from "../components/ui";
 import { t, translator } from "../i18n";
 import { useBackendEvent, usePageActive } from "../lib/hooks";
+import { ReadingTime } from "../lib/readingTime";
 import { useSession } from "../state/session";
 import { qtFilters, stamp } from "./measure";
 import { navigate } from "../shell/nav";
@@ -49,6 +50,7 @@ export default function StatsPage() {
   const active = usePageActive();
   const series = useRef(new Map<number, Series>());
   const clockStart = useRef<number | null>(null);
+  const readingTime = useRef(new ReadingTime()).current;
   // Fuel consumption and distance are integrated over time.
   const totals = useRef({ fuelLitres: 0, distanceKm: 0, lastMaf: 0, lastSpeed: 0, lastMafMs: -1, lastSpeedMs: -1, sawMaf: false });
   const dirty = useRef(false);
@@ -67,11 +69,14 @@ export default function StatsPage() {
     if (!connected) reset();
   }, [connected]);
 
-  useBackendEvent("live_values", ({ rows }) => rows.forEach(addReading));
+  useBackendEvent("live_values", ({ rows }) => {
+    const takenAt = readingTime.of(rows);
+    for (const row of rows) addReading(row, takenAt(row));
+  });
 
-  function addReading(row: LiveRow): void {
+  function addReading(row: LiveRow, takenAt: number): void {
     if (row.text) return; // status values cannot be averaged
-    if (clockStart.current === null) clockStart.current = performance.now();
+    if (clockStart.current === null) clockStart.current = takenAt;
 
     let s = series.current.get(row.pid);
     if (!s) {
@@ -98,7 +103,7 @@ export default function StatsPage() {
     s.recent.push(row.value);
     if (s.recent.length > KEEP) s.recent.splice(0, s.recent.length - KEEP);
 
-    const now = performance.now() - clockStart.current;
+    const now = takenAt - clockStart.current;
     const tt = totals.current;
     // Integrating the air mass gives the amount of fuel burned.
     if (row.pid === 0x10) {
