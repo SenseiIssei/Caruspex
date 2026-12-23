@@ -497,6 +497,7 @@ target/release/caruspex_cli read --tcp 127.0.0.1:35000
 | `uds` | UDS on CAN: identification and fault memory of every control unit (`--ids A,B,...` for your own addresses) |
 | `custom` | Maker and custom values of a built-in pack (`--pack NAME`) or a Torque CSV (`--csv FILE`), once |
 | `log` | Live values as CSV, line by line into a file or to the standard output (`--pids 0C,0D`, `--every MS`, `--seconds N`), with the same small memory after a minute and after a day |
+| `pids` | The live values the car offers (mode 01) as CSV, or with `--json` as JSON. No VIN in the CSV |
 | `live`, `info`, `clear`, `ecus`, `ports`, `kklcheck` | Live values, VIN and first freeze frame, clearing, all per control unit, serial ports, KKL cable self-test |
 | `enet`, `interfaces` | Looks for BMW and Mini cars and DoIP cars on the network; lists the CAN interfaces of this computer (J2534 drivers, SocketCAN) |
 | `version`, `help` | Version of the program, the full list of commands and options |
