@@ -39,7 +39,7 @@ const PUBLIC_KEY: &str = "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IE
 /// The public half of the backup key. Its private half stays offline with the
 /// maintainer and signs only when the release key is lost or leaked, so that
 /// installed versions still take the next update (docs/cra/incident.md).
-const BACKUP_PUBLIC_KEY: &str = "";
+const BACKUP_PUBLIC_KEY: &str = "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDAwNTA1MTk5RDU2NjRBNUMKUldSY1NtYlZtVkZRQUNSTzIwcDR4VkoxbVVJeDdUR21sR0VoY21wSFdzVFBLMG43QThneDdPK0QK";
 
 /// A package counts as genuine when one of these signed it.
 /// tools/release_assets.py reads both keys from this file.
@@ -955,12 +955,10 @@ mod tests {
         let text = decode_base64_text(PUBLIC_KEY).unwrap();
         assert!(text.contains("A2ADF3E331588ABC"));
         assert!(PublicKey::decode(&text).is_ok());
-        // Empty until the maintainer has made the backup key.
-        if !BACKUP_PUBLIC_KEY.is_empty() {
-            let backup = decode_base64_text(BACKUP_PUBLIC_KEY).unwrap();
-            assert!(PublicKey::decode(&backup).is_ok());
-            assert_ne!(backup.lines().nth(1), text.lines().nth(1));
-        }
+        let backup = decode_base64_text(BACKUP_PUBLIC_KEY).unwrap();
+        assert!(backup.contains("00505199D5664A5C"));
+        assert!(PublicKey::decode(&backup).is_ok());
+        assert_ne!(backup.lines().nth(1), text.lines().nth(1));
     }
 
     #[test]
