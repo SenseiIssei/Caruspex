@@ -72,7 +72,8 @@ async function layers(width: number, height: number, quality: number, view: { tu
   const car = new XrayScene(host, PALETTE, true);
   const layout = buildLayout({ anatomy: ANATOMY, body: BodyType.Sedan, ecus: units(), kline: false, turbo: true });
   car.setCar(layout);
-  // The body may be made in steps: wait until it stands.
+  // The body and the parts may come from workers: wait until they stand.
+  await (car as { whenReady?: () => Promise<unknown> }).whenReady?.();
   await new Promise((done) => setTimeout(done, 1500));
   const inside = car as unknown as Inside;
   const target = new THREE.Vector3(0, layout.hull.height * 0.42, 0);

@@ -66,9 +66,14 @@ img { max-width: 100%; height: auto; }
   color: var(--text); background: var(--bg); border-bottom: 1px solid var(--line);
   position: sticky; top: 0; z-index: 5;
 }
-.brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-size: 1.2rem; }
+/* Without room for it the name wraps below the logo, where the height hides
+   it: how long the words beside it are depends on the language. */
+.brand { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; height: 32px; min-width: 32px; flex-shrink: 1000000; overflow: hidden; color: var(--text); text-decoration: none; font-size: 1.2rem; }
 .brand img { display: block; }
-.top-links { display: flex; align-items: center; gap: 8px 24px; }
+.brand span { line-height: 32px; }
+.top-links { display: flex; min-width: 0; align-items: center; gap: 8px 24px; }
+.top-links > * { flex: none; }
+.top-links > a:not(.button) { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .top-links > a:not(.button), .languages summary { color: var(--text); text-decoration: none; font-size: 1rem; padding: 10px 0; }
 .top-links > a:not(.button):hover, .languages summary:hover { color: var(--accent); }
 .button {
@@ -128,7 +133,7 @@ figure img { display: block; width: 100%; border: 1px solid var(--line); border-
 figcaption { color: var(--muted); font-size: .95rem; margin-top: 12px; }
 
 .pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 64px; }
-.pager a { flex: 1; min-width: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 20px; text-decoration: none; color: var(--text); font-weight: 600; transition: border-color .2s; }
+.pager a { flex: 1; min-width: 0; overflow-wrap: break-word; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 20px; text-decoration: none; color: var(--text); font-weight: 600; hyphens: auto; transition: border-color .2s; }
 .pager a:hover { border-color: var(--accent); }
 .pager a span { display: block; font-size: .9rem; font-weight: 400; color: var(--muted); }
 .pager .next { text-align: end; }
@@ -157,9 +162,6 @@ footer { border-top: 1px solid var(--line); color: var(--muted); font-size: .95r
   .top-links { gap: 14px; }
   .top .button { padding: 8px 14px; }
   .brand { font-size: 1.05rem; gap: 8px; }
-}
-@media (max-width: 374px) {
-  .brand span { display: none; }
 }
 
 /* The pages of the site blend into each other where the browser can do it. */
