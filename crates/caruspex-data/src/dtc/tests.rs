@@ -1000,7 +1000,7 @@ fn corrected_meanings_of_all_brands() {
         (
             "P1211",
             "Ford",
-            "Injection control pressure higher than expected",
+            "Injector control pressure - control deviation",
         ),
         ("B1A56", "Jaguar", "Telephone antenna"),
         (
