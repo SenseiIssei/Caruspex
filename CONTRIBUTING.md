@@ -26,6 +26,7 @@ conventions in [crates/README.md](crates/README.md).
   it has the last digits of the VIN, the port and adapter addresses and the time of day removed, and the app
   shows what stays before you save it. Never post a full VIN, a number plate or your name.
 - **Report a bug** or **suggest a feature** with the forms under [New issue](https://github.com/SenseiIssei/Caruspex/issues/new/choose).
+  Without a GitHub account, a mail to [dev@senseiissei.dev](mailto:dev@senseiissei.dev) works too.
 - **Improve a translation**: see [translations/TRANSLATING.md](translations/TRANSLATING.md).
 - **Correct the documentation**: the website is built from `docs/site/content/<language>/*.md`.
 - **Report a security problem** privately, as described in [SECURITY.md](SECURITY.md), not in a public issue.

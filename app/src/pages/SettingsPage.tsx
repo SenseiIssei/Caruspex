@@ -25,6 +25,9 @@ const tu = translator("caruspex::Usability");
 const TRANSLATING_URL = "https://github.com/SenseiIssei/Caruspex/blob/main/translations/TRANSLATING.md";
 // "Auf Ko-fi unterstützen": the only way to give something back, never shown anywhere else.
 const KOFI_URL = "https://ko-fi.com/senseiissei";
+// "Frage oder Problem?": by mail or in public on GitHub. Nothing is filled in, so nothing private goes along unseen.
+const MAIL_URL = "mailto:dev@senseiissei.dev";
+const ISSUES_URL = "https://github.com/SenseiIssei/Caruspex/issues/new/choose";
 
 function Group({ title, children, glow }: { title: string; children: ReactNode; glow?: boolean }) {
   return (
@@ -503,6 +506,24 @@ export default function SettingsPage() {
             "Öffnet im Browser die Anleitung für Übersetzer auf GitHub: wie man einen Text verbessert oder eine Sprache ergänzt.",
           )}
         </Hint>
+      </Group>
+
+      <Group title={tr("Frage oder Problem?")}>
+        <Hint>
+          {tr(
+            "Schreib eine Mail an dev@senseiissei.dev oder melde dich auf GitHub, beides geht. Auf GitHub kann jeder mitlesen. Schick keine Fahrgestellnummer und keine anderen privaten Daten mit, wenn du das nicht möchtest.",
+          )}
+        </Hint>
+        <Full>
+          <div className="row wrap-row">
+            <Button icon="help" onClick={() => void call("open_url", { url: MAIL_URL })}>
+              {tr("Mail schreiben")}
+            </Button>
+            <Button icon="book" onClick={() => void call("open_url", { url: ISSUES_URL })}>
+              {tr("Auf GitHub schreiben")}
+            </Button>
+          </div>
+        </Full>
       </Group>
 
       <Group title={tr("Caruspex unterstützen")}>

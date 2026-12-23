@@ -53,6 +53,10 @@ Caruspex lists what it found, one click connects. It reads; it only clears fault
 **Contributing:** code, translations and test reports are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
 <!-- /contrib -->
 
+<!-- ask -->
+**A question or a problem?** Write a mail to [dev@senseiissei.dev](mailto:dev@senseiissei.dev) or post on [GitHub](https://github.com/SenseiIssei/Caruspex/issues/new/choose), both are fine. On GitHub everyone can read it. Leave out the VIN and other private data if you do not want to share them.
+<!-- /ask -->
+
 The name comes from the *haruspex*, the Roman seer who read omens from the entrails. Caruspex reads the car's.
 
 The application speaks 18 languages, the interface and every fault code text alike: English, German, Spanish,

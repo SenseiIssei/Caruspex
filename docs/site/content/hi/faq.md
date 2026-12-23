@@ -41,3 +41,7 @@ K-Line वाली गाड़ियाँ (यूरोप में लग�
 अपनी गाड़ी से टेस्ट रिपोर्ट भेजें, रिकॉर्डिंग शेयर करें, बग रिपोर्ट करें, या अनुवाद सुधारें: गाइड [TRANSLATING.md](https://github.com/SenseiIssei/Caruspex/blob/main/translations/TRANSLATING.md) है, और सेटिंग्स में **अनुवाद सुधारें** बटन उसे खोलता है।
 
 कोड का भी स्वागत है: [CONTRIBUTING.md](https://github.com/SenseiIssei/Caruspex/blob/main/CONTRIBUTING.md) (अंग्रेज़ी में) बताता है कि Caruspex कैसे बनाएँ और pull request में क्या चाहिए।
+
+## कोई सवाल या समस्या? {#contact}
+
+[dev@senseiissei.dev](mailto:dev@senseiissei.dev) पर मेल लिखें या [GitHub](https://github.com/SenseiIssei/Caruspex/issues/new/choose) पर लिखें, दोनों ठीक हैं। GitHub पर इसे कोई भी पढ़ सकता है। अगर आप साझा नहीं करना चाहते, तो VIN और दूसरा निजी डेटा न भेजें।
