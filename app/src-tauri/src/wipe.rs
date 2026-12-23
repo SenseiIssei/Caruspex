@@ -8,6 +8,9 @@ use std::path::{Path, PathBuf};
 
 use crate::{garage, kkl_report, settings};
 
+/// The problem reports that wait to be sent, next to the garage.
+const PROBLEM_REPORTS: &str = "problem-reports";
+
 /// Where Caruspex keeps its data.
 pub struct Places<'a> {
     pub config_dir: &'a Path,
@@ -36,10 +39,15 @@ pub fn delete_all(places: &Places) -> Vec<PathBuf> {
     .filter(|path| !gone(std::fs::remove_file(path)))
     .collect();
     if let Some(dir) = places.crash_reports {
-        delete_reports(dir, "crash-", &mut left);
+        delete_ours(dir, |name| name.starts_with("crash-"), &mut left);
     }
     let kkl = places.config_dir.join(kkl_report::REPORT_FOLDER);
-    delete_reports(&kkl, "kkl-", &mut left);
+    delete_ours(&kkl, |name| name.starts_with("kkl-"), &mut left);
+    delete_ours(
+        &places.garage.with_file_name(PROBLEM_REPORTS),
+        is_problem_report,
+        &mut left,
+    );
     if let Some(dir) = places.cache
         && !gone(std::fs::remove_dir_all(dir))
     {
@@ -55,13 +63,19 @@ fn gone(result: std::io::Result<()>) -> bool {
     }
 }
 
-/// Only our own reports, by the start of their name: a file somebody else put
+/// "1798034400-2-auto.json", the numbers of the sent ones, and a file that was
+/// being written.
+fn is_problem_report(name: &str) -> bool {
+    name == "sent.json"
+        || name == "part"
+        || (name.starts_with(|c: char| c.is_ascii_digit()) && name.ends_with(".json"))
+}
+
+/// Only our own reports, by their name: a file somebody else put
 /// into the folder stays, and so does the folder then.
-fn delete_reports(dir: &Path, start: &str, left: &mut Vec<PathBuf>) {
+fn delete_ours(dir: &Path, ours: impl Fn(&str) -> bool, left: &mut Vec<PathBuf>) {
     for entry in std::fs::read_dir(dir).into_iter().flatten().flatten() {
-        if entry.file_name().to_string_lossy().starts_with(start)
-            && !gone(std::fs::remove_file(entry.path()))
-        {
+        if ours(&entry.file_name().to_string_lossy()) && !gone(std::fs::remove_file(entry.path())) {
             left.push(entry.path());
         }
     }
@@ -119,6 +133,15 @@ mod tests {
         }
         write(&config.join("test-reports/kkl-car-2026-12-23-1.json"));
         write(&config.join("test-reports/kkl-car-2026-12-23-1.txt"));
+        let problems = data.join("problem-reports");
+        for name in [
+            "1798034400-1.json",
+            "1798034400-2-auto.json",
+            "sent.json",
+            "part",
+        ] {
+            write(&problems.join(name));
+        }
         write(&cache.join("caruspex-garage.json"));
         // Saved here by the user.
         write(&data.join("golf.pdf"));
@@ -126,6 +149,7 @@ mod tests {
 
         assert!(delete_all(&places).is_empty());
         assert_eq!(files(&data), ["golf.pdf"]);
+        assert!(!problems.exists());
         assert_eq!(files(&config), ["test-reports"]);
         assert_eq!(files(&config.join("test-reports")), ["notes.txt"]);
         assert!(!cache.exists());
