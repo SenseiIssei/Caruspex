@@ -104,6 +104,8 @@ codes for this test.
    keep moving, and does the screen stay on?
 8. Pull the adapter out for ten seconds and put it back. What does Caruspex
    say, and how do you get connected again?
+   Do this in the driving mode with music playing: does a voice say in your
+   language that the connection is lost, and can you hear it?
 9. Go to the home screen, wait ten seconds, open Caruspex again. Is it still
    connected?
 10. Save the log file and open an issue at
