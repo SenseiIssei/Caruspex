@@ -193,7 +193,7 @@ Y7C,KrASZ (Ukraine),Lada|Geely|SsangYong|GAZ|FAW|Great Wall|UAZ|Changan,STD,NO_C
 Y7W,KrASZ (Ukraine),Geely|SsangYong,STD,NO_CODE,NO_COUNTRY
 XWB,UzDaewoo / GM Uzbekistan,Daewoo|Ravon|Chevrolet,STD,NO_CODE,NO_COUNTRY
 KPB,SsangYong Motor,SsangYong,STD,NO_CODE,NO_COUNTRY
-KPD,SsangYong Motor (Bus),SsangYong,STD,NO_CODE,NO_COUNTRY
+KPD,"SsangYong Motor (Istana, Mercedes-Benz MB 100 and MB 140)",SsangYong|Mercedes-Benz,STD,NO_CODE,NO_COUNTRY
 KMJ,Hyundai Motor Company (Bus),Hyundai,STD,NO_CODE,NO_COUNTRY
 KMX,Hyundai Precision (Galloper),Hyundai|Kia,STD,NO_CODE,NO_COUNTRY
 KMC,Hyundai Motor Company (Lkw),Hyundai,STD,NO_CODE,NO_COUNTRY
@@ -370,7 +370,7 @@ AAM,MAN Automotive South Africa,MAN|Volkswagen,UNK,NO_CODE,NO_COUNTRY
 ABM,BMW South Africa,BMW,UNK,NO_CODE,NO_COUNTRY
 AC5,Hyundai Automotive South Africa,Hyundai,UNK,NO_CODE,NO_COUNTRY
 ACV,Isuzu Motors South Africa,Isuzu,UNK,NO_CODE,NO_COUNTRY
-ADB,Mercedes-Benz South Africa,Mercedes-Benz,UNK,NO_CODE,NO_COUNTRY
+ADB,Mercedes-Benz South Africa,Mercedes-Benz,UNK,MB,NO_COUNTRY
 ADN,Nissan South Africa,Nissan,UNK,NO_CODE,NO_COUNTRY
 ADX,Tata South Africa,Tata,UNK,NO_CODE,NO_COUNTRY
 AFB,Ford South Africa (Mazda BT-50),Mazda,UNK,NO_CODE,NO_COUNTRY
@@ -540,3 +540,8 @@ Z6F,Ford Sollers,Ford,UNK,NO_CODE,NO_COUNTRY
 KNJ,Kia (for Ford),Ford,STD,NO_CODE,NO_COUNTRY
 SBC,Iveco Ford Truck,Iveco|Ford,UNK,NO_CODE,NO_COUNTRY
 TW2,Ford Lusitana,Ford,UNK,NO_CODE,NO_COUNTRY
+LB1,Fujian Benz,Mercedes-Benz,STD,NO_CODE,NO_COUNTRY
+XDN,"Mercedes-Benz (Sprinter Classic, GAZ)",Mercedes-Benz,UNK,NO_CODE,NO_COUNTRY
+MHL,Mercedes-Benz Indonesia,Mercedes-Benz,UNK,MB,NO_COUNTRY
+RLM,Mercedes-Benz Vietnam,Mercedes-Benz,UNK,NO_CODE,NO_COUNTRY
+Z9M,Mercedes-Benz Trucks Vostok,Mercedes-Benz,UNK,NO_CODE,NO_COUNTRY
