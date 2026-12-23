@@ -10,7 +10,8 @@ import { driveWarnings, spokenWarnings } from "../pages/DrivePage";
 import { collectReportExtras, collectReportState, reportHtml } from "../report/report";
 import { garageStore, touchCar } from "./garage";
 import { liveRunning, startLive } from "./liveRun";
-import { live, liveFrames, session, startSession } from "./session";
+import { garageStore, touchCar } from "./garage";
+import { live, liveFrames, recordCheck, session, startSession } from "./session";
 
 function row(pid: number, value: number): LiveRow {
   return { pid, name: "", unit: "", text: "", value, warn: false, time: 0, displayMin: 0, displayMax: 0 };
@@ -68,6 +69,51 @@ describe("the state of the connection", () => {
     connect();
     emit("closed", {});
     expect(session.get().link).toBe("offline");
+  });
+});
+
+describe("the check in the garage after a lost link", () => {
+  const VIN = "WVWZZZ1KZ6W000001";
+  const fault = (code: string) => ({ code, text: "", kind: "", stored: true, permanent: false }) as unknown as FaultRow;
+  const last = () => garageStore.get().cars[0]!.checks.at(-1)!;
+  const read = (codes: string[], score: number) => {
+    emit("connected", { adapter: "", transport: "", protocol: "", again: true });
+    session.set({ vin: VIN });
+    emit("faults", { rows: codes.map(fault) });
+    // The start page rates what was read.
+    session.set({ score });
+    recordCheck();
+  };
+
+  beforeEach(() => {
+    garageStore.set({ cars: [], loaded: true, locked: false });
+    touchCar(VIN, "Golf", "", 0);
+  });
+
+  it("keeps the points of the full check, not those of the start page", () => {
+    read(["P0300"], 75);
+    expect(last().score).toBe(75);
+    emit("health_result", { row: { score: 62, grade: 1, findings: [] } as never });
+    session.set({ score: 62 });
+    recordCheck();
+    emit("closed", { lost: "out of range" });
+    read(["P0300"], 75);
+    expect(last().score).toBe(62);
+    // Another code: the full check is out of date.
+    emit("closed", { lost: "out of range" });
+    read(["P0300", "P0171"], 70);
+    expect(last().score).toBe(70);
+    expect(garageStore.get().cars[0]!.checks).toHaveLength(1);
+  });
+
+  it("does not lose the points while the car is read again", () => {
+    read(["P0420"], 75);
+    emit("closed", { lost: "out of range" });
+    emit("connected", { adapter: "", transport: "", protocol: "", again: true });
+    session.set({ vin: VIN });
+    emit("faults", { rows: [fault("P0420")] });
+    expect(session.get().score).toBe(-1);
+    expect(last().score).toBe(75);
   });
 });
 

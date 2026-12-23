@@ -60,6 +60,23 @@ describe("a garage file that cannot be opened", () => {
     expect(calls.load.mock.calls.length).toBe(tries + 1);
   });
 
+  it("keeps what the session noted when two readings overlap", async () => {
+    await loadGarage();
+    touchCar("A", "Golf", "", 0);
+    setNote("A", "new tyres");
+    await vi.advanceTimersByTimeAsync(1000);
+    // The file opens, slowly: the planned try and one more at the same time.
+    calls.load.mockImplementation(() => new Promise((resolve) => setTimeout(() => resolve([car("B")]), 50)));
+    const first = loadGarage();
+    await vi.advanceTimersByTimeAsync(20);
+    const second = loadGarage();
+    await vi.advanceTimersByTimeAsync(1000);
+    await Promise.all([first, second]);
+    expect(garageStore.get().cars.map((c) => c.vin)).toEqual(["B", "A"]);
+    const saved = (calls.save.mock.lastCall![0] as { cars: GarageCar[] }).cars;
+    expect(saved.find((c) => c.vin === "A")?.note).toBe("new tyres");
+  });
+
   it("gets what the session noted once it opens", async () => {
     await loadGarage();
     touchCar("A", "Golf", "", 0);
