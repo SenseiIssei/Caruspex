@@ -23,6 +23,7 @@ import { DEFAULT_SETTINGS } from "../api";
 import { confirm } from "../components/Modal";
 import { toast } from "../components/Toast";
 import { t, tn } from "../i18n";
+import { paced } from "../lib/clock";
 import { FrameNotifier } from "../lib/frames";
 import { createStore, emitApp, useStore } from "../lib/store";
 import { warningTone } from "../lib/tone";
@@ -163,8 +164,9 @@ export function useSession<S>(selector: (s: SessionState) => S): S {
 export const live = new Map<number, LiveRow>();
 
 // Which keys of `live` changed, for the pages that show them (useLiveRows in
-// state/liveView.ts): told once per animation frame, not once per reading.
-export const liveFrames = new FrameNotifier<number>();
+// state/liveView.ts): told ten times a second at most, not once per reading.
+// Nobody reads digits faster, and every picture costs the whole browser work.
+export const liveFrames = new FrameNotifier<number>(paced(100));
 
 export function liveValue(pid: number, fallback = 0): number {
   return live.get(pid)?.value ?? fallback;

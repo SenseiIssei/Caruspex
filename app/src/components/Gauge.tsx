@@ -4,14 +4,14 @@
 //
 // React draws the gauge when its value changes; the needle in between moves
 // by setting four attributes directly, so six gauges on the start page do not
-// mean three hundred renders a second. It moves about thirty times a second,
-// also on a monitor with 165 Hz, and jumps where nobody would see it move.
+// mean three hundred renders a second. All needles share one clock
+// (lib/clock.ts), and a step nobody would see is not drawn.
 import { memo, useEffect, useId, useLayoutEffect, useMemo, useRef } from "react";
+import { onClock } from "../lib/clock";
 
 const START = 210; // degrees, counter-clockwise from the x axis
 const SWEEP = -240;
 const TRAIL_MS = 450;
-const STEP_MS = 30;
 // Of the whole scale: less than a pixel or two on the arc.
 const UNSEEN = 0.003;
 
@@ -113,22 +113,15 @@ export const Gauge = memo(function Gauge({
       return;
     }
     const start = performance.now();
-    let drawn = start;
-    let frame = 0;
-    const step = (now: number) => {
+    return onClock((now) => {
       const t = Math.min(1, (now - start) / TRAIL_MS);
-      if (t < 1 && now - drawn < STEP_MS) {
-        frame = requestAnimationFrame(step);
-        return;
-      }
-      drawn = now;
       const v = from + (target - from) * (1 - (1 - t) ** 3);
-      shownRef.current = v;
-      paintRef.current(v);
-      if (t < 1) frame = requestAnimationFrame(step);
-    };
-    frame = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(frame);
+      if (t === 1 || Math.abs(v - shownRef.current) >= (hi - lo) * UNSEEN) {
+        shownRef.current = v;
+        paintRef.current(v);
+      }
+      return t < 1;
+    });
   }, [target, lo, hi]);
 
   const titleSpace = 26;
