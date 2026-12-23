@@ -8,6 +8,9 @@ use super::tests::{Collect, KeptCar, new_codes, quick_demo, wait_for};
 use super::*;
 
 const PATIENCE: Duration = Duration::from_secs(20);
+/// More tries than fit into `PATIENCE`: a slow computer must not run out of
+/// them before the adapter is back.
+const ENOUGH_TRIES: [u64; 100] = [250; 100];
 
 /// The adapter while it is in range.
 struct Adapter {
@@ -93,6 +96,24 @@ fn everything_read(sink: &Collect) -> bool {
     false
 }
 
+/// Waits for an event. If it never comes, the log tells what the tries met.
+fn comes(sink: &Collect, name: &str) {
+    if wait_for(sink, name, 1, PATIENCE) {
+        return;
+    }
+    let events = sink.take();
+    let seen: Vec<String> = events
+        .iter()
+        .filter(|(event, _)| event != "live_values")
+        .map(|(event, payload)| match payload["line"].as_str() {
+            Some(line) => line.to_string(),
+            None => format!("[{event}] {payload}"),
+        })
+        .collect();
+    let from = seen.len().saturating_sub(120);
+    panic!("no \"{name}\", but:\n{}", seen[from..].join("\n"));
+}
+
 fn worker_with_pauses(pauses: &[u64]) -> (Worker, Arc<Collect>) {
     let sink = Arc::new(Collect::default());
     let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
@@ -112,7 +133,7 @@ fn over_wifi(port: u16) -> Job {
 #[test]
 fn a_wifi_adapter_that_comes_back_is_connected_again() {
     let adapter = Adapter::in_range(0);
-    let (worker, sink) = worker_with_pauses(&[50, 50, 1500, 1500, 1500]);
+    let (worker, sink) = worker_with_pauses(&ENOUGH_TRIES);
     let handle = start(worker);
     handle.send(over_wifi(adapter.port));
     assert!(wait_for(&sink, "supported_pids", 1, PATIENCE));
@@ -122,7 +143,7 @@ fn a_wifi_adapter_that_comes_back_is_connected_again() {
     let port = adapter.leaves();
     assert!(wait_for(&sink, "closed", 1, PATIENCE));
     let adapter = Adapter::in_range(port);
-    assert!(wait_for(&sink, "supported_pids", 1, PATIENCE));
+    comes(&sink, "supported_pids");
     let events = sink.take();
     let connected = Collect::named(&events, "connected");
     assert_eq!(connected.len(), 1, "{events:?}");
@@ -277,7 +298,7 @@ fn the_fault_watch_goes_on_with_the_live_values_after_a_break() {
     };
 
     let adapter = Adapter::in_front_of(0, plugged(&car));
-    let (mut worker, sink) = worker_with_pauses(&[50, 50, 1500, 1500, 1500]);
+    let (mut worker, sink) = worker_with_pauses(&ENOUGH_TRIES);
     worker.apply_settings(AppSettings {
         watch_faults: true,
         ..AppSettings::default()
@@ -300,7 +321,7 @@ fn the_fault_watch_goes_on_with_the_live_values_after_a_break() {
     let mut seen = sink.take();
     clock.advance(60.0);
     let adapter = Adapter::in_front_of(port, plugged(&car));
-    assert!(wait_for(&sink, "connected", 1, PATIENCE));
+    comes(&sink, "connected");
     handle.send(values());
     handle.send(Job::ReadDetails);
     assert!(everything_read(&sink));
