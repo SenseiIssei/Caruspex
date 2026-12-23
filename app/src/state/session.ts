@@ -539,6 +539,11 @@ export function startSession(): void {
   });
 
   on("health_result", ({ row }) => {
+    if (row.score < 0) {
+      // Nothing was read: the start page keeps what it knows.
+      toast(row.summary, "warning");
+      return;
+    }
     session.set({ healthFindings: row.findings });
     const caption = row.grade === 0 ? t(MW, "Gut in Schuss") : row.grade === 1 ? t(MW, "Braucht Pflege") : t(MW, "Bitte ansehen");
     toast(t(MW, "Gesundheitscheck fertig: %1 Punkte.", row.score), row.grade === 0 ? "success" : "warning");

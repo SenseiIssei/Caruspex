@@ -230,6 +230,7 @@ pub struct AdapterRow {
 #[derive(Clone, Debug, Serialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct HealthRow {
+    /// -1 when not a single check could be made, the grade as well.
     pub score: i32,
     pub grade: i32,
     pub summary: String,
@@ -248,7 +249,7 @@ impl Default for HealthRow {
     fn default() -> Self {
         Self {
             score: -1,
-            grade: 0,
+            grade: -1,
             summary: String::new(),
             findings: Vec::new(),
             not_checked: Vec::new(),

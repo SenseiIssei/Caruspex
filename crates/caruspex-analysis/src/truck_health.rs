@@ -268,9 +268,9 @@ pub struct TruckSkipped {
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct TruckHealthReport {
-    /// 0..100.
-    pub score: i32,
-    pub grade: TrafficLight,
+    /// 0..100; `None` when not a single check could be made.
+    pub score: Option<i32>,
+    pub grade: Option<TrafficLight>,
     pub summary: Message,
     /// Worst first.
     pub findings: Vec<TruckFinding>,
@@ -344,7 +344,17 @@ fn score(
     findings: &[TruckFinding],
     skipped: usize,
     checks_run: i32,
-) -> (i32, TrafficLight, Message) {
+) -> (Option<i32>, Option<TrafficLight>, Message) {
+    if checks_run == 0 {
+        return (
+            None,
+            None,
+            text(
+                "Das Fahrzeug hat keine der Prüfungen beantwortet, deshalb gibt es keine Bewertung. Über seinen Zustand sagt das nichts.",
+                "The vehicle answered none of the checks, so there is no rating. That says nothing about its condition.",
+            ),
+        );
+    }
     let mut penalty = 0;
     let mut worst = Level::Good;
     let (mut warnings, mut criticals) = (0, 0);
@@ -414,7 +424,7 @@ fn score(
             .list(vec![summary])
             .list(vec![skipped_text]);
     }
-    (s, grade, summary)
+    (Some(s), Some(grade), summary)
 }
 
 /// Runs every rule and sums up.
