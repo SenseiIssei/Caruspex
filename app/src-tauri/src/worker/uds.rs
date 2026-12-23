@@ -126,6 +126,20 @@ impl Worker {
             finished(self, 0, 0, false, w("Erst verbinden.", "Connect first."));
             return;
         }
+        if self.elm.left_can_by_hand() {
+            // That says something about the adapter, not about the car.
+            finished(
+                self,
+                0,
+                0,
+                false,
+                w(
+                    "Nicht gesendet: Ein Adapterbefehl von Hand hat das Protokoll verstellt. Der Adapter bleibt nicht mehr sicher auf CAN. Bitte neu verbinden.",
+                    "Not sent: an adapter command typed by hand changed the protocol. The adapter no longer stays on CAN for certain. Please reconnect.",
+                ),
+            );
+            return;
+        }
         if !self.elm.is_can() {
             finished(
                 self,

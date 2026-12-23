@@ -540,6 +540,23 @@ fn uds_scan_finds_the_demo_units() {
     assert_eq!(finished["cancelled"], false);
 }
 
+/// A protocol typed by hand says nothing about the car: its faults can still
+/// be read, and the scan asks for a new connection.
+#[test]
+fn a_protocol_typed_by_hand_is_not_blamed_on_the_car() {
+    let (mut worker, sink) = demo_worker();
+    worker.handle(Job::SendRaw("ATSP0".into()));
+    sink.take();
+    worker.handle(Job::ReadFaults);
+    let events = sink.take();
+    let faults = Collect::named(&events, "faults");
+    assert!(!faults[0]["rows"].as_array().unwrap().is_empty());
+    worker.handle(Job::ScanUds("".into()));
+    let finished = &Collect::named(&sink.take(), "uds_scan_finished")[0];
+    let note = finished["note"].as_str().unwrap();
+    assert!(note.contains("neu verbinden"), "{note}");
+}
+
 /// The page cannot name an address of its own: only what the last scan found
 /// is cleared.
 #[test]

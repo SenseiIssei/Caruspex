@@ -496,6 +496,7 @@ const EXCEPTIONS: &[Exception] = &[
     ex("Audi", "", Long, Front),
     ex_years("BMW", "1er", 2019, 9999, Across, Front),
     ex("BMW", "2er Active", Across, Front),
+    ex("BMW", "2er Gran Coupé", Across, Front),
     ex("BMW", "2er Gran Tourer", Across, Front),
     ex("BMW", "X2", Across, Front),
     ex_years("BMW", "X1", 2015, 9999, Across, Front),
@@ -579,6 +580,19 @@ const EXCEPTIONS: &[Exception] = &[
     ex("Nissan", "350Z", Long, Rear),
     ex("Nissan", "370Z", Long, Rear),
     ex("Nissan", "Patrol", Long, All),
+    // The big van for North America; the others with NV in front are not.
+    ex("Nissan", "NV100", Mid, Rear),
+    ex("Nissan", "NV2", Across, Front),
+    ex("Nissan", "NV300", Across, Front),
+    ex("Nissan", "NV400", Across, Front),
+    ex("Nissan", "NV", Long, Rear),
+    ex("Infiniti", "QX4", Long, All),
+    ex("Mitsubishi", "Pajero Sport", Long, All),
+    ex("Mitsubishi", "L300", Long, Rear),
+    ex("Suzuki", "APV", Long, Rear),
+    ex("Great Wall", "Haval H9", Long, All),
+    ex("Great Wall", "Tank 500", Long, All),
+    ex("Maxus", "D90", Long, All),
     ex("Mazda", "MX-5", Long, Rear),
     ex("Mazda", "RX-", Long, Rear),
     ex("Mazda", "CX-60", Long, Rear),
@@ -592,14 +606,28 @@ const EXCEPTIONS: &[Exception] = &[
     ex("Dodge", "Challenger", Long, Rear),
     ex("Dodge", "Charger", Long, Rear),
     ex("Dodge", "Viper", Long, Rear),
+    ex("Dodge", "Ram Van", Long, Rear),
+    ex("Dodge", "Sprinter", Long, Rear),
+    ex("Dodge", "Intrepid", Long, Front),
+    ex("Chrysler", "LHS", Long, Front),
+    ex("Chrysler", "Aspen", Long, Rear),
+    // The second Thema is a Chrysler 300.
+    ex_years("Lancia", "Thema", 2011, 2014, Long, Rear),
     ex("Chevrolet", "Camaro", Long, Rear),
     ex("Chevrolet", "Corvette", Long, Rear),
     ex("Chevrolet", "Tahoe", Long, Rear),
+    ex("Chevrolet", "SS", Long, Rear),
+    ex("Chevrolet", "Caprice", Long, Rear),
+    ex("GMC", "Suburban", Long, Rear),
+    ex("GMC", "Safari", Long, Rear),
+    ex("Holden", "Statesman", Long, Rear),
     ex("Ford", "Mustang", Long, Rear),
     ex("Ford", "Sierra", Long, Rear),
     ex("Ford", "Scorpio", Long, Rear),
     ex("Ford", "Granada", Long, Rear),
     ex("Ford", "Capri", Long, Rear),
+    ex("Ford", "Everest", Long, All),
+    ex("Ford", "Territory (Australia)", Long, Rear),
     ex("Volkswagen", "Touareg", Long, All),
     ex("Volkswagen", "Phaeton", Long, All),
     ex_years("Volkswagen", "Passat", 1996, 2005, Long, Front),
@@ -626,6 +654,20 @@ fn rear_motor_platform(brand: &str, model: &str) -> bool {
         "Cupra" => model.starts_with("Born") || model.starts_with("Tavascan"),
         "Audi" => model.starts_with("Q4"),
         "Renault" => model.starts_with("Twingo"),
+        _ => false,
+    }
+}
+
+/// Electric SUVs with a single motor, unlike most of their kind.
+fn one_motor_suv(brand: &str, model: &str, year: i32) -> bool {
+    match brand {
+        "Volkswagen" | "Škoda" | "Cupra" => true,
+        // The first iX3 has its motor at the rear axle only.
+        "BMW" => model == "iX3" && year < 2025,
+        "GAC" => model == "Aion V",
+        "Maxus" => model == "eUniq 6",
+        "Dongfeng" => model == "Vigo",
+        "JAC" => model == "E-JS4",
         _ => false,
     }
 }
@@ -672,7 +714,7 @@ fn corrected_drivetrain(
     }
     if variant & PT_ELECTRIC != 0 {
         let dual = motor.map_or(
-            body == BodyType::Suv && !matches!(brand, "Volkswagen" | "Škoda" | "Cupra")
+            body == BodyType::Suv && !one_motor_suv(brand, model, year)
                 || (brand == "Tesla" && (model.contains('S') || model.contains('X')))
                 || model.contains("GT"),
             |m| m == All,
@@ -1016,6 +1058,21 @@ mod tests {
         assert_eq!(small("Sambar", 2016), (Long, Rear));
         assert_eq!(small("Leone Van", 1996), (Across, Front));
         assert_eq!(small("Leone", 1986), (Long, All));
+        let suv = |brand, model, year| {
+            let d = drivetrain(brand, model, BodyType::Suv, year, PT_PETROL);
+            (d.engine, d.driven)
+        };
+        assert_eq!(suv("Mitsubishi", "Pajero Sport", 2012), (Long, All));
+        assert_eq!(suv("Ford", "Territory (Australia)", 2008), (Long, Rear));
+        assert_eq!(suv("Ford", "Territory", 2020), (Across, Front));
+        let van = |model| drivetrain("Nissan", model, BodyType::Van, 2016, PT_PETROL).engine;
+        assert_eq!((van("NV"), van("NV200")), (Long, Across));
+        let thema = |year| drivetrain("Lancia", "Thema", BodyType::Sedan, year, PT_DIESEL).engine;
+        assert_eq!((thema(1989), thema(2012)), (Across, Long));
+        let f74 = drivetrain("BMW", "2er Gran Coupé", BodyType::Sedan, 2025, PT_PETROL);
+        assert_eq!((f74.engine, f74.driven), (Across, Front));
+        let ix3 = |year| drivetrain("BMW", "iX3", BodyType::Suv, year, PT_ELECTRIC).driven;
+        assert_eq!((ix3(2022), ix3(2026)), (Rear, All));
         let p911 = drivetrain("Porsche", "911", BodyType::Coupe, 2015, PT_PETROL);
         assert_eq!(p911.engine, EngineLayout::Rear);
         let id3 = drivetrain("Volkswagen", "ID.3", BodyType::Hatchback, 2021, PT_ELECTRIC);

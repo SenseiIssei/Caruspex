@@ -1529,6 +1529,11 @@ impl Elm327 {
             _ if on_can && self.is_can() => self.protocol_id,
             _ => '0',
         };
+        // Without a protocol nobody knows how long the headers are, and every
+        // answer would be thrown away as damaged. Without them it is read.
+        if self.headers && self.header_format() == HeaderFormat::None {
+            self.set_headers(false);
+        }
     }
 
     fn at(&mut self, command: &str, timeout_ms: u64) -> ElmResult {

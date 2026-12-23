@@ -30,6 +30,7 @@ use crate::{knowledge, measure, pdf, tune, update};
 type Result<T> = std::result::Result<T, String>;
 
 fn job(state: &State<'_, AppState>, job: Job) {
+    state.problems.on_job(&job);
     state.worker.send(job);
 }
 
