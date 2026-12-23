@@ -35,3 +35,5 @@ Na het verbinden leest Caruspex het VIN en zegt welke auto het is. Goede plekken
 Elke auto wordt herkend aan zijn VIN en krijgt een eigen plek in de garage, met de geschiedenis van zijn controles en kilometerstanden. Het keuringsrapport kun je als PDF opslaan voor de werkplaats.
 
 De garage bewaart ook de scans van alle regelapparaten en laat zien wat er tussen twee ervan veranderd is: nieuwe en verdwenen foutcodes, andere software, een ander regelapparaat. Handig voor en na een bezoek aan de werkplaats.
+
+De garage bewaart ook de resultaten van de componenttests (modus 06), de zelftests van katalysator, lambdasondes en andere. Vanaf het derde resultaat zie je of een waarde op zijn grens afgaat, lang voordat het waarschuwingslampje aangaat.

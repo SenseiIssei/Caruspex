@@ -3,6 +3,7 @@
 use std::sync::atomic::Ordering;
 
 use caruspex_data::dtc::{brand_family, brand_for_codes};
+use caruspex_data::ecu_addresses;
 use caruspex_data::ecu_addresses::{
     EcuDefinition, bmw_address_sweep, ecu_from_ids, ecu_names, ecu_scan_list, ford_ms_can_ecus,
     generic_ecu_sweep, gm_single_wire_ecus, is_partial_list, leave_out_alarm_units,
@@ -75,6 +76,7 @@ impl Worker {
             let brand = brand_for_codes(&info.brand, &info.brand_candidates);
             self.car_family = Some(brand_family(brand));
             self.never_over_can |= vin_never_over_can(&vin);
+            self.car_vin.clone_from(&vin);
         }
         vin
     }
@@ -189,6 +191,7 @@ impl Worker {
                 list.push(unit);
             }
         }
+        ecu_addresses::mark_saab_fault_lists(&mut list, &self.car_vin);
         let total = list.len();
         let left_out: Vec<LeftOutRow> = self
             .left_out
@@ -344,7 +347,8 @@ impl Worker {
         }
         self.stop_live();
         self.busy(true);
-        let def = ecu_from_ids(request, response, extended29, name);
+        let mut def = ecu_from_ids(request, response, extended29, name);
+        ecu_addresses::mark_saab_fault_lists(std::slice::from_mut(&mut def), &self.car_vin);
         // A unit found on the MS-CAN or SW-CAN is cleared there.
         if self.uds_bus != StnBus::HighSpeed
             && let Err(error) = self.elm.switch_stn_bus(self.uds_bus)

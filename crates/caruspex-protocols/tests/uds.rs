@@ -1096,3 +1096,115 @@ fn identifiers_that_took_a_unit_off_the_network_are_never_sent() {
             .any(|c| c.contains("EE13"))
     );
 }
+
+/// The engine of a Saab 9-3: 19 is refused with 7F 19 11, the faults come over
+/// A9 81 as single frames on 5E8. Bytes worked out from gocan and
+/// openLAN93ng, no recording exists.
+#[test]
+fn the_fault_list_of_a_saab_9_3_comes_over_the_older_service() {
+    const ASK: &str = "03A9811200000000";
+    let _lang = language(Language::English);
+    let refused = |s: &mut ScriptState| {
+        s.set("3E00", reply(&["7E"], &["7E8 01 7E 00 00 00 00 00 00"]));
+        s.set(
+            "1902FF",
+            reply(&["7F 19 11"], &["7E8 03 7F 19 11 00 00 00 00"]),
+        );
+    };
+    let answer = |lines: &[&str]| reply(lines, lines);
+    let unit = |allowed: bool| EcuDefinition {
+        gm_fault_list: allowed,
+        ..ecu_of(0x7E0, 0x7E8, "Engine", EcuKind::Engine, false)
+    };
+    let run = |allowed: bool, answers: Vec<Reply>| {
+        let (mut elm, script) = script_rig("6");
+        {
+            let mut s = script.lock().unwrap();
+            refused(&mut s);
+            if !answers.is_empty() {
+                s.set_all(ASK, answers);
+            }
+        }
+        let ecu = scan(&mut elm, &[unit(allowed)]).remove(0);
+        (ecu, script)
+    };
+    let fault = "5E8 81 E1 03 5A 10 00 00 00";
+    let end = "5E8 81 00 00 00 7E 00 00 00";
+    let busy = "7E8 03 7F A9 78 00 00 00 00";
+
+    // Two ids are let in, and everything is put back afterwards.
+    let (ecu, script) = run(true, vec![answer(&[busy, fault, end])]);
+    assert!(ecu.dtcs_read);
+    assert_eq!(ecu.dtcs.len(), 1);
+    assert_eq!(ecu.dtcs[0].code, "U2103");
+    assert!(ecu.note.contains("older service A9"), "{}", ecu.note);
+    let commands = sent(&script);
+    let at = |cmd: &str| commands.iter().rposition(|c| c == cmd).expect(cmd);
+    assert!(at("ATCF5E8") < at(ASK) && at("ATCM5FF") < at(ASK));
+    for back in ["ATCAF1", "ATCRA7E8", "ATH0", "ATAT1", "ATST32"] {
+        assert!(at(back) > at(ASK), "{back}");
+    }
+    // Nothing else of A9, and no other service of its kind.
+    assert!(
+        commands
+            .iter()
+            .filter(|c| c.contains("A9"))
+            .all(|c| c == ASK)
+    );
+
+    // An empty list with its end is a unit without faults.
+    let (ecu, _) = run(true, vec![answer(&[end])]);
+    assert!(ecu.dtcs_read && ecu.dtcs.is_empty());
+
+    // The end is missing: never a car without faults. Asked once more.
+    let (ecu, script) = run(true, vec![answer(&[fault])]);
+    assert!(!ecu.dtcs_read && ecu.dtcs.is_empty());
+    assert!(ecu.note.contains("U2103"), "{}", ecu.note);
+    assert_eq!(count(&script, ASK), 2);
+    let (ecu, _) = run(true, vec![answer(&[busy])]);
+    assert!(!ecu.dtcs_read);
+    let (ecu, _) = run(true, vec![answer(&[busy]), answer(&[fault, end])]);
+    assert!(ecu.dtcs_read && ecu.dtcs.len() == 1);
+
+    // Refused, silent, and a car that is not a Saab 9-3.
+    let (ecu, script) = run(true, vec![answer(&["7E8 03 7F A9 11 00 00 00 00"])]);
+    assert!(!ecu.dtcs_read && ecu.note.contains("0x11"), "{}", ecu.note);
+    assert_eq!(count(&script, ASK), 1);
+    let (ecu, _) = run(true, Vec::new());
+    assert!(!ecu.dtcs_read && !ecu.note.is_empty());
+    let (ecu, script) = run(false, vec![answer(&[end])]);
+    assert!(!ecu.dtcs_read);
+    assert_eq!(count(&script, ASK), 0);
+}
+
+/// An adapter without a receive filter (issue 137) still knows the mask. It
+/// must not stay, or every unit asked later would seem silent.
+#[test]
+fn the_mask_of_a_saab_fault_list_goes_off_without_a_receive_filter() {
+    let _lang = language(Language::English);
+    let end = "5E8 81 00 00 00 7E 00 00 00";
+    let (mut elm, script) = script_rig("6");
+    {
+        let mut s = script.lock().unwrap();
+        s.refused = BTreeSet::from(["ATCRA7E8".into(), "ATCRA".into()]);
+        s.set("3E00", reply(&["7E"], &["7E8 01 7E 00 00 00 00 00 00"]));
+        s.set(
+            "1902FF",
+            reply(&["7F 19 11"], &["7E8 03 7F 19 11 00 00 00 00"]),
+        );
+        s.set("03A9811200000000", reply(&[end], &[end]));
+    }
+    let engine = EcuDefinition {
+        gm_fault_list: true,
+        ..ecu_of(0x7E0, 0x7E8, "Engine", EcuKind::Engine, false)
+    };
+    let ecu = scan(&mut elm, &[engine]).remove(0);
+    assert!(ecu.dtcs_read && ecu.dtcs.is_empty(), "{}", ecu.note);
+    let commands = sent(&script);
+    let mask = commands.iter().position(|c| c == "ATCM5FF").expect("mask");
+    assert!(
+        commands[mask..]
+            .windows(2)
+            .any(|pair| pair == ["ATCRA7E8", "ATAR"])
+    );
+}

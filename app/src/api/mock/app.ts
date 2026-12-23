@@ -85,6 +85,8 @@ export const appHandlers: PartialHandlers = {
   },
   // A browser has no such strips.
   set_system_bars: () => undefined,
+  speak: () => false,
+  stop_speaking: () => undefined,
   // ?update=1 in the address shows the update button and dialog.
   check_for_update: () =>
     new URLSearchParams(location.search).has("update")
