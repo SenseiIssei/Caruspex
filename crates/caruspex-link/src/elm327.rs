@@ -312,6 +312,26 @@ fn is_hex_line(s: &str) -> bool {
     !s.is_empty() && s.chars().all(|c| c.is_ascii_hexdigit() || is_c_space(c))
 }
 
+/// An answer of the car that arrived damaged: it begins with two bytes, but
+/// something else is in it. That is noise on the way, or the mark an ELM327
+/// puts behind a line with a wrong checksum ("43 01 33 <DATA ERROR"). The
+/// texts of the adapter itself never begin with four hex digits.
+fn is_damaged_line(line: &str) -> bool {
+    let body = if is_indexed_line(line) {
+        &line[2..]
+    } else {
+        line
+    };
+    let mut rest = body.chars().filter(|&c| !is_c_space(c));
+    let begins = rest
+        .by_ref()
+        .take(4)
+        .filter(char::is_ascii_hexdigit)
+        .count()
+        == 4;
+    begins && rest.any(|c| !c.is_ascii_hexdigit()) || is_indexed_line(line) && !is_hex_line(body)
+}
+
 fn all_hex(s: &str) -> bool {
     s.chars().all(|c| c.is_ascii_hexdigit())
 }
@@ -469,6 +489,7 @@ fn split_without_headers<S: AsRef<str>>(lines: &[S]) -> Vec<ElmMessage> {
                 continue;
             }
             match next_frame(number, st.taken) {
+                Next::Take if is_damaged_line(line) => st.broken = true,
                 Next::Take => {
                     st.taken += 1;
                     st.collected.extend(hex_to_bytes(&line[2..]));
@@ -730,6 +751,9 @@ fn decode_lines(lines: Vec<String>, expected_service: u8, headers: HeaderFormat)
         }
     }
 
+    // Whoever sent the damaged line said something that is missing now: an
+    // empty list of codes next to it must not pass for "no faults".
+    result.incomplete = result.lines.iter().any(|line| is_damaged_line(line));
     let raw = split_messages(&result.lines, headers);
 
     // With several control units on the bus one of them may refuse while
