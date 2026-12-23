@@ -22,7 +22,7 @@ Caruspex to darmowy program diagnostyczny do samochodów i motocykli. Działa na
 3. Znajdź swój adapter w dziale [adaptery i interfejsy](interfaces.md).
 4. Przeczytaj w dziale [prywatność](privacy.md), co Caruspex zapisuje i wysyła. W skrócie: nic nie opuszcza twojego komputera, chyba że sam to udostępnisz.
 
-> Caruspex głównie odczytuje. Zapisuje tylko po zapytaniu cię o zgodę: kasowanie kodów błędów oraz, przez kabel VAG KKL, test elementów wykonawczych i podstawowe ustawienie przepustnicy. Nigdy nie koduje sterowników, nigdy nie zmienia przebiegu i nigdy nie rusza immobilizera.
+> Caruspex głównie odczytuje. Zapisuje tylko po zapytaniu cię o zgodę: kasowanie kodów błędów oraz, przez kabel VAG KKL, test elementów wykonawczych i podstawowe ustawienie przepustnicy (tylko przez KWP1281). Nigdy nie koduje sterowników, nigdy nie zmienia przebiegu i nigdy nie rusza immobilizera.
 
 ## Bez instalacji
 

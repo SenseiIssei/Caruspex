@@ -411,7 +411,6 @@ export interface AppSettings {
   clearAttempts: number;
   confirmClear: boolean;
   // K-Line.
-  basicSettingSession: number;
   basicSettingIntervalMs: number;
   kklEcuAddress: number;
   // Log.
@@ -459,7 +458,6 @@ export const DEFAULT_SETTINGS: AppSettings = {
   speakWarnings: true,
   clearAttempts: 5,
   confirmClear: true,
-  basicSettingSession: 0x85,
   basicSettingIntervalMs: 180,
   kklEcuAddress: 0x01,
   logRaw: true,
@@ -721,6 +719,8 @@ export interface BrandFamily {
 export interface KklEcuInfo {
   address: number;
   name: string;
+  // The driver lets the output test run there.
+  outputTest: boolean;
 }
 
 // One value of the PID table (data/Pids.h PidValueSpec plus its PID).

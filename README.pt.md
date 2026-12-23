@@ -169,7 +169,7 @@ BMW, escuta de valores de broadcast (Tesla), gravação e reprodução.
 ![Todas as centrais](docs/screenshot-ecus.png)
 
 ### VW e Audi por um cabo KKL (KWP1281 e KWP2000)
-- Adaptação do corpo de borboleta: o ajuste básico de verdade no bloco de medição 060 ou 098.
+- Adaptação do corpo de borboleta: o ajuste básico de verdade no bloco de medição 060 ou 098 (somente por KWP1281; por KWP2000 e TP 2.0 está bloqueado por enquanto, porque não há um método seguro documentado).
 - Varredura de todas as centrais, incluindo ABS, airbag, painel de instrumentos e conforto, com um relatório imprimível.
 - Canais de adaptação e testes de saídas, de propósito somente leitura.
 
@@ -243,7 +243,7 @@ Um cabo KKL repassa a K-Line crua, então o Caruspex pode falar o protocolo por 
 | Protocolo | Típico de | Ajustes básicos |
 |---|---|---|
 | KWP1281 (protocolo de blocos) | motores 1.4 MPI | comando próprio (bloco 0x28) |
-| KWP2000 (ISO 14230) | 1.6 FSI com Bosch MED | sessão de diagnóstico própria e depois leitura de bloco |
+| KWP2000 (ISO 14230) | 1.6 FSI com Bosch MED | bloqueado por enquanto, sem método seguro documentado |
 
 Os canais de adaptação e os testes de saídas estão implementados por enquanto no caminho KWP1281; no KWP2000 o
 aplicativo avisa em vez de falhar em silêncio.

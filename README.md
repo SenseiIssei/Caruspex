@@ -177,7 +177,7 @@ addressing, listening to broadcast values (Tesla), recording and replay.
 ![All control units](docs/screenshot-ecus.png)
 
 ### VW and Audi over a KKL cable (KWP1281 and KWP2000)
-- Throttle body adaptation: the real basic setting in measuring block 060 or 098.
+- Throttle body adaptation: the real basic setting in measuring block 060 or 098 (only over KWP1281; closed for now over KWP2000 and TP 2.0, because no safe way is documented).
 - Scan every control unit, including ABS, airbag, instrument cluster and comfort, with a printable report.
 - Adaptation channels, deliberately read-only, and the output test (it switches real parts and starts only after you confirm).
 
@@ -253,7 +253,7 @@ A KKL cable passes the K-Line through raw, so Caruspex can speak the protocol it
 | Protocol | Typical for | Basic settings |
 |---|---|---|
 | KWP1281 (block protocol) | 1.4 MPI engines | dedicated command (block 0x28) |
-| KWP2000 (ISO 14230) | 1.6 FSI with Bosch MED | dedicated diagnostic session, then read block |
+| KWP2000 (ISO 14230) | 1.6 FSI with Bosch MED | closed for now, no safe way is documented |
 
 Adaptation channels and output tests are currently implemented on the KWP1281 path; on KWP2000 the
 application says so instead of failing silently.

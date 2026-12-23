@@ -18,7 +18,7 @@ Caruspex is tested against simulated control units. {{tested-cars}} Please help 
 
 ## Can Caruspex break my car?
 
-Caruspex mostly reads. It writes only after asking you: clearing fault codes and, over the VAG KKL cable, the output test and the throttle basic setting. It never codes, never flashes and never changes adaptation values. Do not use it while driving.
+Caruspex mostly reads. It writes only after asking you: clearing fault codes and, over the VAG KKL cable, the output test and the throttle basic setting (only over KWP1281). It never codes, never flashes and never changes adaptation values. Do not use it while driving.
 
 ## Can it change the mileage, the immobiliser or code features?
 
