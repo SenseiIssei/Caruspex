@@ -15,7 +15,7 @@ import { translator } from "../i18n";
 import { useAppEvent, useBackendEvent } from "../lib/hooks";
 import { navigate } from "../shell/nav";
 import { findCar } from "../state/garage";
-import { addScan, compareScans, scanUnit } from "../state/scans";
+import { addScan, scanNews, scanUnit } from "../state/scans";
 import { session, useSession } from "../state/session";
 import { shortDateTime } from "./garage/shared";
 import "./EcuPage.css";
@@ -223,11 +223,9 @@ export default function EcuPage() {
     for (const u of session.get().udsLeftOut) text += ` ${tr("Nicht abgefragt: %1 (%2)", u.name, hexId(u.request, false))}.`;
     if (!cancelled) {
       const units = [...found.current.values()].map(scanUnit);
-      const last = findCar(vin)?.scans?.at(-1);
-      if (last && units.length > 0) {
-        const changes = compareScans(last, { when: "", units });
-        const count = (of: "added" | "gone") => changes.reduce((sum, c) => sum + c[of].length, 0);
-        text += ` ${tr("Seit dem Suchlauf vom %1: %2 Fehlercodes neu, %3 weg. Der Vergleich steht in der Garage.", shortDateTime(last.when), count("added"), count("gone"))}`;
+      const news = scanNews(findCar(vin)?.scans ?? [], units);
+      if (news) {
+        text += ` ${tr("Seit dem Suchlauf vom %1: %2 Fehlercodes neu, %3 weg. Der Vergleich steht in der Garage.", shortDateTime(news.when), news.added, news.gone)}`;
       }
       addScan(vin, units);
     }

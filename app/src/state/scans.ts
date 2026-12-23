@@ -93,6 +93,28 @@ export function compareScans(earlier: GarageScan, later: GarageScan): UnitChange
   return out;
 }
 
+export interface ScanNews {
+  when: string;
+  added: number;
+  gone: number;
+}
+
+// What a scan just finished has new and no longer, against the last one that
+// asked some of the same units (one of another bus has none in common). Null
+// without such a scan: nothing was compared, which is not "nothing new".
+export function scanNews(scans: GarageScan[], units: GarageScanUnit[]): ScanNews | null {
+  const ids = new Set(units.map((u) => u.id));
+  const last = [...scans].reverse().find((s) => s.units.some((u) => ids.has(u.id)));
+  if (!last) return null;
+  const news = { when: last.when, added: 0, gone: 0 };
+  for (const change of compareScans(last, { when: "", units })) {
+    // The codes of a unit that did not answer last time were not there.
+    news.added += change.only === "later" ? units.find((u) => u.id === change.id)!.codes.length : change.added.length;
+    news.gone += change.gone.length;
+  }
+  return news;
+}
+
 export function scanCodes(scan: GarageScan): number {
   return scan.units.reduce((sum, u) => sum + u.codes.length, 0);
 }
