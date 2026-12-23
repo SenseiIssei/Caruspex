@@ -593,6 +593,15 @@ fn clean_ascii(bytes: &[u8]) -> String {
     out.trim_matches(' ').to_string()
 }
 
+/// GM sends a part number as four bytes, the number itself. Empty for any
+/// other length and for an unwritten one (all zero or all FF).
+fn gm_part_number(bytes: &[u8]) -> String {
+    match <[u8; 4]>::try_from(bytes).map(u32::from_be_bytes) {
+        Ok(0 | u32::MAX) | Err(_) => String::new(),
+        Ok(number) => number.to_string(),
+    }
+}
+
 fn status_bits(dtc: &mut UdsDtc, status: u8) {
     dtc.status = status;
     dtc.test_failed = (status & 0x01) != 0;
@@ -1014,6 +1023,33 @@ impl<'a> Uds<'a> {
         info
     }
 
+    /// The identification of a control unit with GM's older protocol (Saab
+    /// 9-3): it refuses service 22 with 7F 22 11 and names itself on service
+    /// 1A, which only reads. `None` when the unit knows 22, or not 1A either.
+    fn read_info_gm(&mut self) -> Option<UdsEcuInfo> {
+        let ex = self.exchange(&[0x22, 0xF1, 0x87], SHORT_REQUEST_MS);
+        if ex.nrc != Some(0x11) {
+            return None;
+        }
+        let info = UdsEcuInfo {
+            vin: clean_ascii(&self.gm_did(0x90)),
+            system_name: clean_ascii(&self.gm_did(0x97)),
+            part_number: gm_part_number(&self.gm_did(0xCB)),
+            hardware_version: gm_part_number(&self.gm_did(0xC1)),
+            software_version: gm_part_number(&self.gm_did(0xC2)),
+            ..UdsEcuInfo::default()
+        };
+        (info != UdsEcuInfo::default()).then_some(info)
+    }
+
+    /// One identifier of service 1A, empty if the ECU does not have it.
+    fn gm_did(&mut self, id: u8) -> Vec<u8> {
+        match self.request(&[0x1A, id], SHORT_REQUEST_MS) {
+            Ok(response) if response.first() == Some(&id) => response[1..].to_vec(),
+            _ => Vec::new(),
+        }
+    }
+
     /// 14 FF FF FF: clears all groups of the selected ECU.
     pub fn clear_dtcs(&mut self) -> Result<(), String> {
         self.request(&[0x14, 0xFF, 0xFF, 0xFF], CLEAR_REQUEST_MS)
@@ -1258,7 +1294,14 @@ fn scan(
                 out.push(ecu);
                 continue;
             }
-            ecu.info = uds.read_info();
+            // Only the units of the Saab list are asked with 1A.
+            let older = if def.family == "SAAB" {
+                uds.read_info_gm()
+            } else {
+                None
+            };
+            let by_older_service = older.is_some();
+            ecu.info = older.unwrap_or_else(|| uds.read_info());
             match uds.read_dtcs(0xFF) {
                 Ok(dtcs) => {
                     ecu.dtcs = dtcs;
@@ -1275,6 +1318,15 @@ fn scan(
                         error
                     );
                 }
+            }
+            if by_older_service {
+                if !ecu.note.is_empty() {
+                    ecu.note.push(' ');
+                }
+                ecu.note.push_str(l(
+                    "Die Kennungen kamen über den älteren GM-Dienst 1A. Was Systemname und Teilenummer bedeuten, sagt nur eine Quelle.",
+                    "The identification came over GM's older service 1A. Only one source says what system name and part number mean.",
+                ));
             }
             out.push(ecu);
         }
