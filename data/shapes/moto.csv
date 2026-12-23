@@ -1,0 +1,114 @@
+# Shapes of the model generations for the X-ray view. Format and rules: tools/gen_shapes.py.
+# Own work from published dimensions and well known traits. No drawing, photo, scan or 3D model was traced;
+# sizes are rounded estimates.
+brand,model,generation,body,like,shape,note
+Honda,CB500F,I,,,size=2.075/0.78/1.06/1.41 wheel=0.625,Naked middleweight with a parallel twin and small angular tail. Rear 160/60 ZR17.
+Honda,CB500F,II,,,size=2.08/0.8/1.06/1.41 wheel=0.625,"Naked twin with upside-down fork and two front discs, wider bar. Rear 160/60 ZR17."
+Honda,CB650R,I,,,size=2.13/0.78/1.075/1.45 wheel=0.63,"Naked inline four with round lamp, short tail and four swept headers. Rear 180/55 ZR17."
+Honda,CRF1100L Africa Twin,I,,,size=2.33/0.96/1.395/1.575 wheel=0.665,"Tall slim adventure bike: 21-inch wire front wheel, short screen, twin. Rear 150/70 R18."
+Honda,NC750X,I,,,size=2.23/0.845/1.35/1.535 wheel=0.625,Crossover with a low-lying twin and a helmet box where the tank would be. Rear 160/60 ZR17.
+Honda,NC750X,II,,,size=2.21/0.845/1.33/1.525 wheel=0.625,"Slimmer second NC with a lower seat, forward-lying twin and storage box. Rear 160/60 ZR17."
+Honda,X-ADV,I,,,size=2.23/0.91/1.375/1.59 wheel=0.575,"Step-through adventure scooter on the NC750 twin and chain, tall screen. Rear 160/60 R15."
+Honda,X-ADV,II,,,size=2.215/0.94/1.37/1.59 wheel=0.575,"Sharper second X-ADV with long daylight lamps, wire wheels, twin below the floor. Rear 160/60 R15."
+Honda,CMX500 Rebel,I,,,size=2.19/0.82/1.09/1.49 wheel=0.645,"Low bobber with a slanted narrow tank, fat tyres and a parallel twin. Rear 150/80-16."
+Honda,CB500X,I,,,size=2.095/0.83/1.29/1.42 wheel=0.625,"Light crossover: half fairing with a small screen on the CB500 twin, 17-inch wheels. Rear 160/60 ZR17."
+Honda,CB500X,II,,,size=2.155/0.825/1.41/1.445 wheel=0.625,"Taller screen, longer travel and a 19-inch front wheel, parallel twin. Rear 160/60 R17."
+Honda,NX500,I,,,size=2.165/0.83/1.415/1.445 wheel=0.625,"The CB500X renamed: upright adventure fairing with a tall screen, 19-inch front. Rear 160/60 R17."
+Honda,CBR500R,I,,,size=2.08/0.75/1.145/1.41 wheel=0.625,Fully faired twin with an upright sporty seat and clip-on bars. Rear 160/60 ZR17.
+Honda,CBR500R,II,,,size=2.08/0.76/1.145/1.41 wheel=0.625,"Faired twin with sharper lamps, two front discs and upside-down fork. Rear 160/60 ZR17."
+Honda,CB650F,I,,,size=2.11/0.775/1.12/1.45 wheel=0.63,Naked inline four with side-swept headers and an angular lamp. Rear 180/55 ZR17.
+Honda,CBR650R,I,,,size=2.13/0.75/1.15/1.45 wheel=0.63,Fully faired inline four with twin lamps and a short tail. Rear 180/55 ZR17.
+Honda,CB750 Hornet,I,,,size=2.09/0.78/1.085/1.42 wheel=0.625,Compact naked twin with a wing-shaped tank and tiny tail. Rear 160/60 ZR17.
+Honda,XL750 Transalp,I,,,size=2.325/0.84/1.45/1.56 wheel=0.665,"Long-legged tourer-enduro with a smooth screen, 21-inch wire front, twin. Rear 150/70 R18."
+Honda,CRF1000L Africa Twin,I,,,size=2.335/0.93/1.475/1.575 wheel=0.665,"Rally-like adventure bike with twin round lights, tall screen and 21-inch front. Rear 150/70 R18."
+Honda,NT1100,I,,,size=2.24/0.865/1.36/1.535 wheel=0.63,"Road tourer on the Africa Twin's engine: large screen, side cases, 17-inch wheels. Rear 180/55 ZR17."
+Honda,NC750S,I,,,size=2.215/0.775/1.13/1.52 wheel=0.625,Naked NC with a low-lying twin and helmet box in the tank's place. Rear 160/60 ZR17.
+Honda,CB1000R,I,,,size=2.095/0.785/1.095/1.445 wheel=0.63,Muscular naked four with a one-sided swingarm and triangular lamp. Rear 180/55 ZR17.
+Honda,CB1000R,II,,,size=2.12/0.79/1.095/1.455 wheel=0.64,"Neo-retro naked four: round lamp, metal covers, one-sided swingarm. Rear 190/55 ZR17."
+Yamaha,MT-07,I,,,size=2.085/0.745/1.09/1.4 wheel=0.63,Light naked twin with a slim waist and exhaust under the engine. Rear 180/55 ZR17.
+Yamaha,MT-07,II,,,size=2.085/0.78/1.105/1.4 wheel=0.63,Same light twin with a single projector eye between two light strips. Rear 180/55 ZR17.
+Yamaha,MT-09,I,,,size=2.075/0.815/1.12/1.44 wheel=0.63,Naked triple with a tall supermoto seat and small split lamps. Rear 180/55 ZR17.
+Yamaha,MT-09,II,,,size=2.09/0.795/1.19/1.43 wheel=0.63,Leaner naked triple with one round projector and a light frame. Rear 180/55 ZR17.
+Yamaha,Tracer 9,I,,,size=2.175/0.885/1.43/1.5 wheel=0.63,"Sport tourer triple: half fairing, tall screen, side cases, long swingarm. Rear 180/55 ZR17."
+Yamaha,Ténéré 700,I,,,size=2.37/0.905/1.455/1.59 wheel=0.665,"Rally enduro: tall narrow screen, four small lamps, 21-inch wire wheel, twin. Rear 150/70 R18."
+Yamaha,Tracer 900,I,,,size=2.16/0.95/1.345/1.44 wheel=0.63,Triple tourer with a high half fairing and hand guards on MT-09 parts. Rear 180/55 ZR17.
+Yamaha,Tracer 7,I,,,size=2.14/0.81/1.29/1.46 wheel=0.63,Middleweight tourer on the MT-07 twin with a half fairing and screen. Rear 180/55 ZR17.
+Yamaha,XSR700,I,,,size=2.075/0.82/1.13/1.405 wheel=0.63,"Retro twin with a round lamp, aluminium tank covers and flat seat. Rear 180/55 ZR17."
+Yamaha,YZF-R7,I,,,size=2.07/0.705/1.16/1.395 wheel=0.63,Very slim fully faired twin with one central lamp and low clip-ons. Rear 180/55 ZR17.
+Yamaha,MT-10,I,,,size=2.095/0.8/1.11/1.4 wheel=0.64,Naked version of the R1 inline four with a mask-like split face. Rear 190/55 ZR17.
+Yamaha,FJR1300,I,,,size=2.23/0.75/1.325/1.545 wheel=0.63,"Big shaft-driven tourer: full fairing, electric screen, cases, inline four. Rear 180/55 ZR17."
+Kawasaki,Z650,I,,,size=2.055/0.765/1.08/1.41 wheel=0.625,Light naked twin with a trellis frame and crouched pointed nose. Rear 160/60 ZR17.
+Kawasaki,Z900,I,,,size=2.065/0.825/1.08/1.45 wheel=0.63,"Naked inline four with a low nose and high tail, trellis frame. Rear 180/55 ZR17."
+Kawasaki,Ninja 650,I,,,size=2.055/0.74/1.145/1.41 wheel=0.625,"Faired sister of the Z650: twin lamps, raised clip-ons, parallel twin. Rear 160/60 ZR17."
+Kawasaki,Versys 650,I,,,size=2.165/0.84/1.4/1.415 wheel=0.625,"Upright all-road tourer: tall fairing on long legs, 17-inch wheels, twin. Rear 160/60 ZR17."
+Kawasaki,Versys 1000,I,,,size=2.24/0.895/1.4/1.52 wheel=0.63,"Inline-four tourer with long travel, wide fairing and side cases. Rear 180/55 ZR17."
+Kawasaki,Versys 1100,I,,,size=2.27/0.95/1.49/1.52 wheel=0.63,Larger inline-four tourer with a tall electric screen and cases. Rear 180/55 ZR17.
+Kawasaki,Vulcan S,I,,,size=2.31/0.88/1.1/1.575 wheel=0.625,"Low sporty cruiser with a parallel twin, offset shock and 17-inch rear. Rear 160/60 R17."
+Kawasaki,Z900RS,I,,,size=2.1/0.865/1.15/1.47 wheel=0.63,"Modern classic after the 1970s Z1: teardrop tank, round lamp, inline four. Rear 180/55 ZR17."
+Kawasaki,Z650RS,I,,,size=2.065/0.8/1.115/1.405 wheel=0.625,"Small retro twin with a round lamp, flat tank and duck tail. Rear 160/60 ZR17."
+Kawasaki,Ninja 1000SX,I,,,size=2.1/0.83/1.19/1.44 wheel=0.62,Fully faired inline-four sport tourer with an adjustable screen. Rear 190/50 ZR17.
+Kawasaki,Z400,I,,,size=1.99/0.8/1.055/1.37 wheel=0.61,Very light naked twin with a trellis frame and pointed nose. Rear 150/60 R17.
+Kawasaki,Eliminator,I,,,size=2.25/0.785/1.1/1.52 wheel=0.645,"Long low cruiser with a parallel twin, round lamp and flat seat. Rear 150/80-16."
+Kawasaki,Ninja ZX-6R,I,,,size=2.025/0.71/1.1/1.4 wheel=0.63,"Compact supersport: full fairing with ram-air mouth, clip-ons, inline four. Rear 180/55 ZR17."
+Suzuki,SV650,I,,,size=2.14/0.76/1.09/1.445 wheel=0.625,Slim naked V-twin with a round lamp and trellis frame. Rear 160/60 ZR17.
+Suzuki,V-Strom 650,I,,,size=2.275/0.835/1.405/1.56 wheel=0.64,"Adventure tourer with a beak, tall screen, 19-inch front, V-twin. Rear 150/70 R17."
+Suzuki,GSX-S1000,I,,,size=2.115/0.795/1.08/1.46 wheel=0.62,Street fighter with the GSX-R's inline four and belly spoiler. Rear 190/50 ZR17.
+Suzuki,V-Strom 1000,I,,,size=2.285/0.865/1.41/1.555 wheel=0.64,Big V-twin adventure tourer with a duck beak and 19-inch front. Rear 150/70 R17.
+Suzuki,V-Strom 1050,I,,,size=2.265/0.87/1.515/1.555 wheel=0.64,"Rally look of the 1980s: square lamp, long beak, V-twin. Rear 150/70 R17."
+Suzuki,V-Strom 800,I,,,size=2.345/0.975/1.31/1.57 wheel=0.64,"Slim adventure bike with stacked lamps, beak, 21-inch front, parallel twin. Rear 150/70 R17."
+Suzuki,GSX-S750,I,,,size=2.125/0.785/1.055/1.455 wheel=0.63,Angular naked inline four with a fanged nose and short tail. Rear 180/55 ZR17.
+Suzuki,GSX-8S,I,,,size=2.115/0.775/1.105/1.465 wheel=0.63,Sharp naked twin with two stacked six-sided lamps and an exhaust under the engine. Rear 180/55 ZR17.
+KTM,390 Duke,I,,,size=2/0.83/1.1/1.37 wheel=0.61,"Small naked single: orange trellis frame, split lamp, upright seat. Rear 150/60 ZR17."
+KTM,790 Duke,I,,,size=2.13/0.81/1.1/1.475 wheel=0.63,Sharp light naked twin with a split lamp and exhaust high at the tail. Rear 180/55 ZR17.
+KTM,890 Duke,I,,,size=2.13/0.82/1.1/1.48 wheel=0.63,"Stronger sister of the 790: same narrow body, parallel twin, high exhaust. Rear 180/55 ZR17."
+KTM,1290 Super Adventure,I,,,size=2.29/0.95/1.46/1.56 wheel=0.635,"Heavy adventure tourer: low side tanks, split lamp, V-twin, 19-inch front. Rear 170/60 ZR17."
+KTM,1290 Super Duke R,I,,,size=2.13/0.85/1.11/1.48 wheel=0.64,Aggressive naked V-twin with a one-sided swingarm and trellis frame. Rear 190/55 ZR17.
+KTM,1390 Super Duke R,I,,,size=2.14/0.85/1.12/1.49 wheel=0.65,Naked V-twin with a stacked lamp ringed by light clips and small winglets. Rear 200/55 ZR17.
+KTM,1290 Super Duke GT,I,,,size=2.18/0.88/1.37/1.48 wheel=0.64,"Super Duke with half fairing, screen and mounts for side cases, V-twin. Rear 190/55 ZR17."
+KTM,390 Adventure,I,,,size=2.15/0.9/1.4/1.43 wheel=0.64,"Small single-cylinder adventure bike with a tall lamp mask, 19-inch front. Rear 130/80 R17."
+KTM,790 Adventure,I,,,size=2.29/0.9/1.42/1.51 wheel=0.665,"Rally-born twin with tanks hanging low at the sides, 21-inch front. Rear 150/70 R18."
+KTM,890 Adventure,I,,,size=2.29/0.9/1.415/1.51 wheel=0.665,The low side tanks of the 790 with the larger twin and a 21-inch front. Rear 150/70 R18.
+KTM,690 SMC R,I,,,size=2.17/0.8/1.18/1.47 wheel=0.625,"Supermoto single: enduro body on 17-inch wire wheels, high front mudguard. Rear 160/60 R17."
+BMW,R 1250 GS,I,,,size=2.21/0.955/1.43/1.525 wheel=0.635,"Boxer with cylinders out at both sides, beak, uneven lamp, shaft drive. Rear 170/60 R17."
+BMW,R 1300 GS,I,,,size=2.21/1/1.405/1.52 wheel=0.635,"Flatter new GS: X-shaped light, slim tank, boxer and shaft drive. Rear 170/60 R17."
+BMW,F 900 R,I,,,size=2.14/0.815/1.135/1.52 wheel=0.63,Naked parallel twin with a stubby lamp and slim tail. Rear 180/55 ZR17.
+BMW,S 1000 RR,I,,,size=2.075/0.85/1.205/1.44 wheel=0.64,"Superbike with full fairing, slim twin lamps and an inline four. Rear 190/55 ZR17."
+BMW,R 1200 GS,I,,,size=2.21/0.955/1.41/1.505 wheel=0.635,"First liquid-cooled boxer GS: beak, uneven lamps, one-sided shaft swingarm. Rear 170/60 R17."
+BMW,R 1200 RT,I,,,size=2.22/0.985/1.415/1.485 wheel=0.63,"Boxer tourer with a wide full fairing, electric screen, cases and shaft. Rear 180/55 ZR17."
+BMW,R 1250 RT,I,,,size=2.22/0.985/1.46/1.485 wheel=0.63,"Boxer tourer of the 1250: broad fairing, large screen, cases, shaft. Rear 180/55 ZR17."
+BMW,R 1300 RT,I,,,size=2.23/1/1.5/1.5 wheel=0.64,"New boxer tourer with a slimmer, pointed fairing, wind flaps and cases. Rear 190/55 ZR17."
+BMW,S 1000 XR,I,,,size=2.185/0.94/1.41/1.55 wheel=0.64,"Tall inline-four sport tourer with a small beak, 17-inch wheels. Rear 190/55 ZR17."
+BMW,S 1000 XR,II,,,size=2.16/0.85/1.41/1.52 wheel=0.64,"Lighter second XR with slim symmetric lamps, inline four, 17-inch wheels. Rear 190/55 ZR17."
+BMW,S 1000 R,I,,,size=2.055/0.845/1.23/1.44 wheel=0.64,"Naked superbike with uneven lamps, belly spoiler and inline four. Rear 190/55 ZR17."
+BMW,S 1000 R,II,,,size=2.09/0.81/1.115/1.45 wheel=0.64,Naked inline four with a single compact lamp and visible frame. Rear 190/55 ZR17.
+BMW,F 900 XR,I,,,size=2.16/0.86/1.42/1.52 wheel=0.63,"Sport tourer with a half fairing on the F 900 twin, tall stance. Rear 180/55 ZR17."
+BMW,F 750 GS,I,,,size=2.255/0.92/1.225/1.56 wheel=0.64,"Road-minded middle GS: cast 19-inch front wheel, low screen, twin. Rear 150/70 R17."
+BMW,F 850 GS,I,,,size=2.305/0.92/1.355/1.595 wheel=0.64,"Off-road middle GS: 21-inch wire front wheel, beak, twin. Rear 150/70 R17."
+BMW,F 800 GS,I,,,size=2.32/0.945/1.35/1.58 wheel=0.64,"Slim enduro twin with uneven lamps, tank under the seat, 21-inch front. Rear 150/70 R17."
+BMW,F 800 GS,II,,,size=2.255/0.945/1.225/1.555 wheel=0.64,"Successor of the F 750 GS: cast 19-inch front wheel, small screen, twin. Rear 150/70 R17."
+BMW,K 1600,I,,,size=2.325/1/1.44/1.68 wheel=0.64,"Six cylinders side by side: huge fairing, electric screen, cases, shaft drive. Rear 190/55 ZR17."
+BMW,G 310 R,I,,,size=2.005/0.82/1.08/1.375 wheel=0.61,"Small naked single leaning back, with the shape of a little S 1000 R. Rear 150/60 R17."
+BMW,G 310 GS,I,,,size=2.075/0.88/1.23/1.42 wheel=0.64,Small single-cylinder GS with a beak and 19-inch front wheel. Rear 150/70 R17.
+Triumph,Street Triple 765,I,,,size=2.065/0.775/1.085/1.41 wheel=0.63,Compact naked triple with two bug-eyed lamps and a short tail. Rear 180/55 ZR17.
+Triumph,Tiger 900,I,,,size=2.25/0.93/1.41/1.555 wheel=0.64,Slim adventure triple with a small beak and tall screen. Rear 150/70 R17.
+Triumph,Trident 660,I,,,size=2.02/0.795/1.09/1.4 wheel=0.63,Clean naked triple with a round lamp and knee-cut tank. Rear 180/55 R17.
+Triumph,Tiger Sport 660,I,,,size=2.07/0.835/1.315/1.42 wheel=0.63,Light sport tourer triple with a half fairing and adjustable screen. Rear 180/55 R17.
+Triumph,Street Twin,I,,,size=2.09/0.785/1.115/1.415 wheel=0.64,"Plain modern classic: teardrop tank, round lamp, upright parallel twin. Rear 150/70 R17."
+Triumph,Bonneville T120,I,,,size=2.17/0.785/1.125/1.45 wheel=0.64,"The classic look: two-tone tank, twin peashooter exhausts, wire wheels. Rear 150/70 R17."
+Triumph,Speed Triple 1200,I,,,size=2.09/0.79/1.09/1.445 wheel=0.64,Large naked triple with bug-eyed lamps and a one-sided swingarm. Rear 190/55 ZR17.
+Ducati,Monster,I,,,size=2.06/0.8/1.08/1.475 wheel=0.63,"Light naked L-twin without the trellis frame, oval lamp, humped tank. Rear 180/55 ZR17."
+Ducati,Multistrada V4,I,,,size=2.26/0.96/1.46/1.565 wheel=0.635,"Adventure tourer with a V4, eagle face with radar, winglets, 19-inch front. Rear 170/60 ZR17."
+Ducati,Scrambler,I,,,size=2.1/0.845/1.15/1.445 wheel=0.63,"Retro bike with a wide bar, steel teardrop tank and air-cooled L-twin. Rear 180/55 R17."
+Ducati,Multistrada 950,I,,,size=2.28/0.96/1.45/1.595 wheel=0.635,"Middle Multistrada: beaked face, tall screen, 19-inch front, L-twin. Rear 170/60 ZR17."
+Ducati,Multistrada V2,I,,,size=2.28/0.96/1.45/1.595 wheel=0.635,"The Multistrada 950 lightened and renamed, L-twin, 19-inch front. Rear 170/60 ZR17."
+Ducati,Monster 821,I,,,size=2.17/0.8/1.055/1.48 wheel=0.63,"Naked L-twin with a short trellis frame, round lamp and humped tank. Rear 180/55 ZR17."
+Harley-Davidson,Sportster S,I,,,size=2.27/0.845/1.09/1.52 wheel=0.66,"Muscular low cruiser: flat-track tail, twin high exhausts, fat front tyre. Rear 180/70 R16."
+Harley-Davidson,Pan America,I,,,size=2.265/0.965/1.51/1.58 wheel=0.635,"Adventure bike with a wide blunt fairing and letterbox lamp, V-twin. Rear 170/60 R17."
+Harley-Davidson,Street Glide,I,,,size=2.45/0.96/1.325/1.625 wheel=0.64,"Bagger with the batwing fairing on the bar, low screen and long hard cases. Rear 180/65 B16."
+Harley-Davidson,Street Glide,II,,,size=2.41/0.975/1.305/1.625 wheel=0.655,"Redrawn batwing fairing with one light band, stretched cases, big V-twin. Rear 180/55 B18."
+Harley-Davidson,Road King,I,,,size=2.45/0.96/1.4/1.625 wheel=0.64,"Classic tourer with a large chrome lamp housing, removable screen and hard cases. Rear 180/65 B16."
+Harley-Davidson,Sport Glide,I,,,size=2.325/0.93/1.21/1.625 wheel=0.66,Cruiser with a small detachable batwing fairing and quick-release cases. Rear 180/70 B16.
+Harley-Davidson,Iron 883,I,,,size=2.185/0.9/1.1/1.515 wheel=0.645,"Blacked-out small Sportster: peanut tank, low solo seat, air-cooled V-twin. Rear 150/80 B16."
+Harley-Davidson,Low Rider,I,,,size=2.355/0.92/1.155/1.63 wheel=0.66,"Raked cruiser with a 1970s look: twin clocks on the tank, long fork, cast wheels. Rear 180/70 B16."
+Harley-Davidson,Street Bob,I,,,size=2.32/0.925/1.16/1.63 wheel=0.645,"Stripped bobber with mini ape-hanger bar, short mudguards and wire wheels. Rear 150/80 B16."
+Harley-Davidson,Fat Bob,I,,,size=2.34/0.95/1.11/1.615 wheel=0.66,"Bulky power cruiser: wide rectangular lamp, very fat front tyre, high twin exhausts. Rear 180/70 B16."

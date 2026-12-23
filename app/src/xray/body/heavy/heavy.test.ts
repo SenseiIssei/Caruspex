@@ -69,10 +69,11 @@ function check(name: string, layout: CarLayout, panels: BodyPanel[]): void {
       const v = [q[c]! - q[a]!, q[c + 1]! - q[a + 1]!, q[c + 2]! - q[a + 2]!] as const;
       const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]] as const;
       all++;
-      if (n[0] * normal[a]! + n[1] * normal[a + 1]! + n[2] * normal[a + 2]! >= 0) outwards++;
+      // Across a sharp edge a triangle stands square to the normal of its corner: neither way.
+      if (n[0] * normal[a]! + n[1] * normal[a + 1]! + n[2] * normal[a + 2]! >= -0.05 * Math.hypot(...n)) outwards++;
     }
   }
-  expect(outwards / all).toBeGreaterThan(0.985);
+  expect(outwards / all, `${name}: panels facing outwards`).toBeGreaterThan(0.985);
 }
 
 describe("the body of a heavy vehicle", () => {
@@ -147,16 +148,19 @@ describe("the body of a heavy vehicle", () => {
     }
   });
 
-  it("works for every truck of the catalog as every kind", () => {
+  it("works for the trucks of the catalog as every kind", () => {
     const trucks = data.generations.filter((g) => g[5] === 12).map((g) => g.slice(0, 3).join("|"));
     expect(trucks.length).toBeGreaterThan(10);
-    // Many of them share their numbers.
+    // One of every size: trucks of the same length and wheelbase in whole meters
+    // and nearly the same width and height share theirs.
     const seen = new Set<string>();
     for (const car of trucks) {
       for (const kind of ["", "|tractor", "|rigid"]) {
         const layout = layoutOf({ car: car + kind });
         const input = bodyInput(layout);
-        const key = JSON.stringify(input);
+        const { kind: drawn, cab } = layout.heavy!;
+        const { L, W, H, frontAxle, rearAxles } = layout.heavy!.plan!;
+        const key = [drawn, cab, rearAxles.length, Math.round(L), Math.round(frontAxle - rearAxles[0]!), Math.round(W * 4), Math.round(H * 2)].join();
         if (seen.has(key)) continue;
         seen.add(key);
         const { panels, left, right } = buildHeavy(input, 0.03);

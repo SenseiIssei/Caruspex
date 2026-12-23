@@ -149,6 +149,7 @@ python tools/gen_wmi.py
 python tools/gen_obdb.py --fixtures
 python tools/gen_dimensions.py
 python tools/gen_dimensions.py --fixtures
+python tools/gen_shapes.py
 python app/scripts/extract-catalog.py
 git status    # nothing may have changed under crates/*/src/generated, the test fixtures or app/src/api/mock/data
 
@@ -316,10 +317,16 @@ A diagnostics program can do damage. These rules are not up for discussion in a 
 2. Optional: the exact spot of the OBD socket in `data/obd_sockets.csv`, outer dimensions from the maker's data
    sheet in `data/dimensions_manual.csv` (with the document and its year), engine codes in
    `data/engines/engines.csv` (`tools/gen_engines.py`).
-3. Run `python tools/gen_vehicles.py` and `python app/scripts/extract-catalog.py`, then the tests:
+3. Welcome, but not needed: give the generation its body in the file of the same name in `data/shapes/`: the proportions, lamps and
+   grille of the X-ray view (the columns are explained in the docstring of `tools/gen_shapes.py`, the values at
+   `ShapeSpec` in `app/src/xray/shape.ts`). Work from published dimensions and well known traits, never trace a
+   drawing, a photo or somebody else's 3D model. Without a row the car is drawn with the plain body of its type
+   and era, and `gen_shapes.py` names it.
+4. Run `python tools/gen_vehicles.py`, `python tools/gen_shapes.py` and `python app/scripts/extract-catalog.py`,
+   then the tests:
    `cargo test -p caruspex-vehicles` and `npm --prefix app test` (the X-ray test builds a model of every
    generation).
-4. Look at it: `cargo run -p caruspex-app -- --page "xray-generation:Brand Model Generation"` or the
+5. Look at it: `cargo run -p caruspex-app -- --page "xray-generation:Brand Model Generation"` or the
    **Vehicles** page in pro mode.
 
 ### Add an adapter or a transport

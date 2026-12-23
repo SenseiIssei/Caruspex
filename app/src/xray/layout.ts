@@ -952,7 +952,9 @@ export function buildLayout(input: XrayInput): CarLayout {
   }
   parts.push(cylinder("steering-wheel", "body", "cabin", "x", [dashX - 0.32, clear + 0.78, lhd * 0.37], 0.04, 0.38, [CarZone.Cabin]));
   anchors.cabin = [dashX, clear + 0.75, 0];
-  parts.push(...bodyExtras(hull, shape, frontAxle, rearAxle, radius, clear));
+  // The rails run between the wheels, on a narrow car closer together.
+  const frameHalf = Math.min(FRAME_HALF, Math.min(...wheels.map((w) => Math.abs(w.center[2]))) - tyre / 2 - 0.06);
+  parts.push(...bodyExtras(hull, shape, frontAxle, rearAxle, radius, clear, frameHalf));
 
   // --- Drivetrain.
   const combustion = a.engine !== EngineLayout.None;
@@ -1157,7 +1159,7 @@ export function buildLayout(input: XrayInput): CarLayout {
     tubes.push(pipe);
     parts.push(cylinder("catalyst", "drivetrain", "exhaust", "x", catalyst, 0.32, 0.13, [CarZone.Exhaust]));
     if (middle !== rearMuffler) parts.push(cylinder("middle-silencer", "drivetrain", "exhaust", "x", middle, 0.36, 0.11, [CarZone.Exhaust]));
-    parts.push(cylinder("rear-silencer", "drivetrain", "exhaust", "z", rearMuffler, 0.6, 0.2, [CarZone.Exhaust]));
+    parts.push(cylinder("rear-silencer", "drivetrain", "exhaust", "z", rearMuffler, Math.min(0.6, 2 * (Math.abs(wheels[2]!.center[2]) - tyre / 2 - 0.12)), 0.2, [CarZone.Exhaust]));
     anchors.exhaust = catalyst;
     if (input.turbo) {
       const turbo: Vec3 = two
@@ -1236,7 +1238,7 @@ export function buildLayout(input: XrayInput): CarLayout {
     // axles; in a unit body it sits in the middle in front of the rear axle.
     const framed = shape.frame && wheelbase > 2.3;
     const tankX = framed ? (frontAxle + rearAxle) / 2 - 0.25 : a.engine === EngineLayout.Mid || a.engine === EngineLayout.Rear ? frontAxle - 0.35 : rearAxle + 0.38;
-    const tankZ = framed ? -(FRAME_HALF + 0.27) : 0;
+    const tankZ = framed ? -(frameHalf + 0.27) : 0;
     const tank = clampInside(hull, [tankX, clear + 0.17, tankZ], 0.1);
     parts.push(box("fuel-tank", "energy", "fuel", tank, framed ? [0.8, 0.26, 0.4] : [0.5, 0.22, Math.min(0.92, track * 0.62)], [CarZone.FuelTank]));
     // Up behind the rear wheel; under a bed's floor and up inside its double
@@ -1469,7 +1471,7 @@ const FRAME_HALF = 0.43;
 // walls flush with the envelope, tailgate, wheel tubs), the rails and cross
 // members of a ladder frame, the spare wheel on the tail door. The bodywork
 // is glass like the hull, the frame metal.
-function bodyExtras(hull: Hull, shape: Shape, frontAxle: number, rearAxle: number, radius: number, clear: number): Part[] {
+function bodyExtras(hull: Hull, shape: Shape, frontAxle: number, rearAxle: number, radius: number, clear: number, frameHalf: number): Part[] {
   const p = hull.profile;
   const out: Part[] = [];
   const panel = (id: string, center: Vec3, size: Vec3): Part => ({ ...box(id, "body", "shell", center, size), round: 0.1 });
@@ -1501,9 +1503,9 @@ function bodyExtras(hull: Hull, shape: Shape, frontAxle: number, rearAxle: numbe
     // Under the floor, ending behind the bumper where the nose lifts.
     const to = Math.min(hull.front - 0.35, frontAxle + 0.3);
     const railY = clear + 0.2;
-    for (const side of [1, -1]) out.push(box(`frame-rail-${side}`, "body", "metal", [(from + to) / 2, railY, side * FRAME_HALF], [to - from, 0.13, 0.05]));
+    for (const side of [1, -1]) out.push(box(`frame-rail-${side}`, "body", "metal", [(from + to) / 2, railY, side * frameHalf], [to - from, 0.13, 0.05]));
     for (const [i, x] of [to - 0.05, frontAxle - radius - 0.2, (frontAxle + rearAxle) / 2, rearAxle + radius + 0.15, from + 0.05].entries()) {
-      out.push(box(`frame-cross-${i}`, "body", "metal", [x, railY, 0], [0.06, 0.08, 2 * FRAME_HALF]));
+      out.push(box(`frame-cross-${i}`, "body", "metal", [x, railY, 0], [0.06, 0.08, 2 * frameHalf]));
     }
   }
   if (p.spare) {

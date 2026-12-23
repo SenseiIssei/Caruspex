@@ -3,10 +3,11 @@
 // code tables (DtcBrands.gen.cpp). The tables are a JSON copy of the C++ ones
 // (scripts/extract-catalog.py) and load on first use, so the preview does
 // not carry them until a knowledge page asks.
-import type { BrandFamily, CatalogMatch, DtcLexiconEntry, Severity, VehicleDiagnosisInfo, VehicleGenerationInfo, VinInfo } from "../../types";
+import type { BodyShape, BrandFamily, CatalogMatch, DtcLexiconEntry, Severity, VehicleDiagnosisInfo, VehicleGenerationInfo, VinInfo } from "../../types";
 import { L } from "../core";
 import { composeText, genericCount, lexicon, severityLabel, sourceNoteFor, systemName } from "../dtc";
 import type { PartialHandlers } from "../runtime";
+import { bodyShapes, type ShapeData } from "../shapes";
 
 // [brand, country de, country en, group]
 type BrandRecord = [string, string, string, string];
@@ -38,7 +39,7 @@ type FamilyRecord = [string, string, string, string, BrandCode[], Record<string,
 // document ("" for Wikidata alone)]; 0 = none.
 export type MeasuredRecord = [number, number, number, number, number, number, string, string];
 
-interface CatalogData {
+interface CatalogData extends ShapeData {
   brands: BrandRecord[];
   generations: GenRecord[];
   wmi: WmiRecord[];
@@ -84,6 +85,7 @@ export async function catalogGeneration(id: number): Promise<{
   powertrains: number;
   yearFrom: number;
   measured: MeasuredRecord | null;
+  shapes: BodyShape[];
   location: number;
   spot: number;
 } | null> {
@@ -98,6 +100,7 @@ export async function catalogGeneration(id: number): Promise<{
         powertrains: g[6],
         yearFrom: g[3],
         measured: data.measured[`${g[0]}|${g[1]}|${g[2]}`] ?? null,
+        shapes: bodyShapes(data, `${g[0]}|${g[1]}|${g[2]}`),
         // catalog::location_for: the BMW and Mercedes round plugs are in the engine bay.
         location: g[12] || (g[7] === Connector.Bmw20 || g[7] === Connector.Mb38 ? Location.EngineBay : Location.Unknown),
         spot: g[18],
