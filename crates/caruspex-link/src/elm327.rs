@@ -1546,7 +1546,9 @@ impl Elm327 {
     //   04         ->  14 FF FF 33    clear the emission group
     // -----------------------------------------------------------------------
 
-    fn uds_request(&mut self, command: &str, timeout_ms: u64) -> ElmResult {
+    /// One UDS request as it is, for what has no classic counterpart (the
+    /// freeze frame of a code, its test counters). Read services only.
+    pub fn uds_request(&mut self, command: &str, timeout_ms: u64) -> ElmResult {
         let sid = command
             .get(..2)
             .and_then(|s| u8::from_str_radix(s, 16).ok())

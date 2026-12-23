@@ -17,7 +17,7 @@ macOS, Android). This is a technical review against the licence texts and source
 | Code provenance | Search of the tree and the full history for "ported from", "taken from", "copied", "based on", GPL project names | No copied code found. EdiabasLib (GPL) is named as protocol knowledge in `bmw_kline.rs` and `enet.rs`, with no tables taken over; "ported from" refers to the project's own earlier C++ version. |
 | Trademarks | README, docs, app, packaging | Makes, adapters and programs are named only to say what works with what. No logos. No wording that suggests endorsement. |
 | Safety | LICENSE, README, docs, app, CONTRIBUTING | MIT warranty disclaimer present. Writing actions sit behind a confirmation (CONTRIBUTING rules). Nothing found that encourages odometer, emissions, immobiliser or tachograph tampering. |
-| Privacy | `update.rs`, `crash.rs`, `commands.rs`, AndroidManifest, CSP in `tauri.conf.json`, docs privacy page | No telemetry. Network: the update check and update download (GitHub, official builds only, can be switched off), adapters on the local network, and browser links the user clicks. Crash reports are local and opt-in. The interface loads nothing from outside (CSP). |
+| Privacy | `update.rs`, `crash.rs`, `commands.rs`, AndroidManifest, CSP in `tauri.conf.json`, docs privacy page | No telemetry. Network: the update check and update download (GitHub, official builds only, can be switched off), adapters on the local network, and browser links the user clicks. Problem and crash reports are made locally (`crates/caruspex-record/src/report.rs` cleans them), shown in full and leave only by the user's own action; sending them needs a receiver, which does not exist yet ([problem-reports.md](problem-reports.md)). The interface loads nothing from outside (CSP). |
 | Secrets and personal data | `git log -p --all` (428 commits) searched for keys, tokens, passwords, private keys, e-mail addresses, IP addresses, host names, home paths, VIN-like strings | No secret found. VINs are test or demo values. Personal data only in commit metadata, see below. |
 | Packaging | `packaging/` templates | Licence fields were MIT only; descriptions claimed "only reads, sends nothing". Fixed. |
 
@@ -342,3 +342,12 @@ macOS, Android). This is a technical review against the licence texts and source
     that. Nine of them were used, each LICENSE file was read at the commit named in `docs/code-sources.md`. Also
     mme-record and sprinter-wwh-obd (MIT), x290-body-can (map and recording CC BY 4.0) and the car files of the
     Esco EV OBD Scanner by Esa Pelttari (CC BY 4.0, named in `data/ecus/opel.csv` and `docs/code-sources.md`).
+18. **Recalls per model generation (2026-12-23).** `data/recalls` rests on two official sources. RDW, the Dutch vehicle
+    authority: five data sets, all named as CC0 1.0 on data.overheid.nl. NHTSA: the flat files of all recalls; the
+    same data is published as "Recalls Data" on data.transportation.gov with the licence "Public Domain U.S.
+    Government", its fields include the summary of the defect, of which the app shows an excerpt. Naming the source
+    is not asked for, the app does it anyway. To find the years of a Dutch recall, the generator asks the register
+    for make, trade name and year of a sample of the cars concerned. The number plates stay in the memory of the
+    generator while it runs; only counts are written, and neither they nor any plate are in the repository. Not used:
+    the recall pages of the German KBA, of the EU (Safety Gate) and of the British DVSA, for which no free licence
+    for the data was found, and NHTSA's complaints for this purpose.

@@ -6,6 +6,7 @@ import { call } from "../api";
 import { Modal } from "../components/Modal";
 import { Button, Select, type Option } from "../components/ui";
 import { t, translator, type Translator } from "../i18n";
+import { ReportButton } from "../shell/ProblemDialog";
 import { useSession } from "../state/session";
 import "./Workshop.css";
 
@@ -125,6 +126,7 @@ export function KklMessage({ text, error }: { text: string; error: boolean }) {
   return (
     <div className={error ? "ws-message error fade-in" : "ws-message fade-in"} key={text}>
       {text}
+      {error ? <ReportButton error={text} /> : null}
     </div>
   );
 }
