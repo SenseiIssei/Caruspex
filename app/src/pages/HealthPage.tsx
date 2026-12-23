@@ -51,7 +51,7 @@ export function levelLabel(level: number): string {
   }
 }
 
-const caption = (grade: number) => (grade === 0 ? tr("Gut in Schuss") : grade === 1 ? tr("Braucht Pflege") : tr("Bitte ansehen"));
+const caption = (grade: number) => (grade < 0 ? tr("Noch offen") : grade === 0 ? tr("Gut in Schuss") : grade === 1 ? tr("Braucht Pflege") : tr("Bitte ansehen"));
 
 export default function HealthPage() {
   const connected = useSession((s) => s.connected);

@@ -121,7 +121,10 @@ pub(crate) fn run_health(obd: &mut Obd2, seconds: i32, progress: &dyn Fn(&str)) 
     }));
 
     progress("Reading component monitoring (mode 06) ...");
-    let monitors = obd.read_monitor_results().unwrap_or_default();
+    let read = obd.read_monitor_results();
+    // An error is not "all tests passed".
+    input.monitor_results_read = read.is_ok();
+    let monitors = read.unwrap_or_default();
     input.monitor_results = monitors
         .iter()
         .map(|m| inputs::MonitorResult {
@@ -138,7 +141,6 @@ pub(crate) fn run_health(obd: &mut Obd2, seconds: i32, progress: &dyn Fn(&str)) 
             passed: m.passed,
         })
         .collect();
-    input.monitor_results_read = true;
 
     if let Some(fuel_type) = obd.read_live(0x51) {
         input.fuel = fuel_type_from_obd(fuel_type.value as i32);
@@ -207,13 +209,16 @@ pub fn health(elm: &mut Elm327, as_json: bool, seconds: i32) -> i32 {
         ..
     } = run_health(&mut obd, seconds, &progress);
     let brand = vin.code_brand.clone();
+    // Not one check could be made: for a script the same as a fault memory
+    // that could not be read.
+    let exit = if report.score.is_some() { 0 } else { 4 };
 
     if as_json {
         let mut json = JsonWriter::new();
         json.begin_object();
         json_adapter(&mut json, obd.elm());
         json.field("score", &report.score)
-            .field("grade", grade_key(report.grade))
+            .field("grade", &report.grade.map(grade_key))
             .field("summary", &report.summary.text())
             .field("checksRun", &report.checks_run)
             .field("fuel", fuel_key(input.fuel))
@@ -251,7 +256,7 @@ pub fn health(elm: &mut Elm327, as_json: bool, seconds: i32) -> i32 {
         json_faults(&mut json, &faults, &brand);
         json.end_object();
         say(&json.text());
-        return 0;
+        return exit;
     }
 
     say(&format!(
@@ -259,12 +264,14 @@ pub fn health(elm: &mut Elm327, as_json: bool, seconds: i32) -> i32 {
         snapshots,
         pids.len()
     ));
-    say(&format!(
-        "Score {}/100 ({}), {} checks run\n",
-        report.score,
-        grade_key(report.grade),
-        report.checks_run
-    ));
+    match (report.score, report.grade) {
+        (Some(score), Some(grade)) => say(&format!(
+            "Score {score}/100 ({}), {} checks run\n",
+            grade_key(grade),
+            report.checks_run
+        )),
+        _ => say("No score, no check could be made\n"),
+    }
     say(&format!("{}\n", report.summary.text()));
     if !report.findings.is_empty() {
         say("\nFindings:\n");
@@ -284,5 +291,5 @@ pub fn health(elm: &mut Elm327, as_json: bool, seconds: i32) -> i32 {
     for s in &report.not_checked {
         say(&format!("  {}: {}\n", s.title.text(), s.reason.text()));
     }
-    0
+    exit
 }

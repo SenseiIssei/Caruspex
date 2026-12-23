@@ -12,7 +12,7 @@
 .ev-charge-value { font-family: var(--font-display); font-size: 72px; font-weight: 800; line-height: 1.05; letter-spacing: -1px; }
 .ev-advice { color: var(--warn); max-width: 640px; }
 
-.ev-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+.ev-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
 
 .ev-table { max-height: 520px; min-height: 200px; }
 .ev-cell { white-space: nowrap; }
@@ -20,4 +20,4 @@
 .ev-alarm { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 12px; }
 .ev-alarm .hint { flex: 1 1 320px; }
 .ev-alarm-icon { display: inline-block; color: var(--warn); margin-inline-end: 6px; vertical-align: -2px; }
-.ev-source { font-size: 12px; }
+.ev-source { font-size: var(--text-small); }

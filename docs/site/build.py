@@ -55,6 +55,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 CONTENT = os.path.join(HERE, "content")
 DOCS = os.path.join(ROOT, "docs")
+BLOCKS = os.path.join(ROOT, "tools", "readme_blocks.json")
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
 from readme_languages import LANGUAGES  # noqa: E402  (same list as the READMEs)
@@ -542,7 +543,8 @@ def page_html(
         "improve": html.escape(site["improve"]),
         "edit_url": f"{REPO}/edit/main/docs/site/content/{lang}/{slug}.md",
         "download": html.escape(site["download"]),
-        "download_url": f"{REPO}/releases/latest",
+        # Three steps with one link per system, not GitHub's long file list.
+        "download_url": "index.html#start",
         "source": html.escape(site["source"]),
         "repo": REPO,
         "footer": html.escape(site["footer"]),
@@ -632,6 +634,15 @@ def text_problems(where: str, text: str, problems: Problems) -> None:
             problems.add(where, f"placeholder '{word}' left over")
 
 
+def start_steps(lang: str) -> str:
+    """The three steps for a new visitor, the same text as in the READMEs
+    (tools/readme_blocks.json). The button at the top leads there."""
+    with open(BLOCKS, encoding="utf-8") as f:
+        text = json.load(f)[lang]["start"]
+    heading, rest = text.split("\n", 1)
+    return heading + " {#start}\n" + re.sub(r"\{site\}/([a-z0-9-]+)\.html", r"\1.md", rest)
+
+
 def build(out: str) -> Problems:
     problems = Problems()
     template = open(TEMPLATE, encoding="utf-8").read()
@@ -665,6 +676,10 @@ def build(out: str) -> Problems:
                 problems.add(f"content/{code}/{slug}.md", "the page is missing")
                 continue
             text = open(path, encoding="utf-8").read()
+            if slug == "index":
+                if "{{start}}" not in text:
+                    problems.add(f"content/{code}/{slug}.md", "the line {{start}} for the three steps is missing")
+                text = text.replace("{{start}}", start_steps(code))
             page = Page(code, slug, problems)
             if not text.startswith("# "):
                 problems.add(page.where, "must start with '# ' and the page title")

@@ -4,6 +4,8 @@ Caruspex è un programma di diagnosi gratuito per auto e moto. Gira su Windows, 
 
 ![La panoramica con gli strumenti live](screenshot-overview.png)
 
+{{start}}
+
 ## Cosa fa
 
 - Legge e cancella i codici errore, li spiega con parole semplici e ti dice se puoi continuare a guidare.

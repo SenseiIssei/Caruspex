@@ -22,10 +22,13 @@ export function navGroups(pages: PageEntry[], shown: (p: PageEntry) => boolean):
 }
 
 const KEY = "caruspex.nav.folded";
+// Until somebody folds or opens a group: the pages for K-Line cables stay
+// folded, most cars never need them.
+const AT_FIRST = "scan";
 
 export function readFolded(): string[] {
   try {
-    return (localStorage.getItem(KEY) ?? "").split(",").filter(Boolean);
+    return (localStorage.getItem(KEY) ?? AT_FIRST).split(",").filter(Boolean);
   } catch {
     return [];
   }

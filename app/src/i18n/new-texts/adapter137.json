@@ -1,0 +1,25 @@
+[
+ {
+  "context": "caruspex::EcuPage",
+  "de": "Nicht gefragte Steuergeräte: %1. %2",
+  "en": "Control units not asked: %1. %2",
+  "tr": {
+   "es": "Unidades de control no consultadas: %1. %2",
+   "fr": "Calculateurs non interrogés : %1. %2",
+   "pt": "Unidades de controlo não consultadas: %1. %2",
+   "it": "Centraline non interrogate: %1. %2",
+   "nl": "Niet bevraagde regeleenheden: %1. %2",
+   "pl": "Sterowniki bez zapytania: %1. %2",
+   "cs": "Nedotázané řídicí jednotky: %1. %2",
+   "ru": "Неопрошенные блоки управления: %1. %2",
+   "uk": "Неопитані блоки керування: %1. %2",
+   "tr": "Sorulmayan kontrol üniteleri: %1. %2",
+   "ar": "وحدات التحكم التي لم تُسأل: %1. %2",
+   "zh": "未询问的控制单元：%1。%2",
+   "ja": "問い合わせていない制御ユニット: %1。%2",
+   "ko": "묻지 않은 제어 장치: %1. %2",
+   "hi": "जिन कंट्रोल यूनिट से नहीं पूछा गया: %1। %2",
+   "id": "Unit kontrol yang tidak ditanya: %1. %2"
+  }
+ }
+]

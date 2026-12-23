@@ -30,6 +30,7 @@ export function TitleBar({
   logOpen,
   onToggleLog,
   onToggleSidebar,
+  onSearch,
 }: {
   version: string;
   update: UpdateInfo | null;
@@ -38,6 +39,7 @@ export function TitleBar({
   onToggleLog: () => void;
   // Not at phone width: the bar at the bottom opens the pages there.
   onToggleSidebar?: () => void;
+  onSearch?: () => void;
 }) {
   const link = useSession((s) => s.link);
   const linkText = useSession((s) => s.linkText);
@@ -105,6 +107,17 @@ export function TitleBar({
           onClick={onOpenUpdate}
         >
           {t(TB, "Version %1 ist da", update.version)}
+        </button>
+      ) : null}
+      {onSearch ? (
+        <button
+          type="button"
+          className="tool-button"
+          title={`${t("caruspex::PageSearch", "Seite suchen")} (Ctrl+K)`}
+          aria-label={t("caruspex::PageSearch", "Seite suchen")}
+          onClick={onSearch}
+        >
+          <Icon name="search" size={18} />
         </button>
       ) : null}
       <button

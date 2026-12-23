@@ -21,7 +21,7 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: var(--text-small);
   line-height: 1.5;
   direction: ltr;
   text-align: left;

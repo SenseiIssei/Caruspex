@@ -287,6 +287,21 @@ impl TripComputer {
         kg_per_fill * 1000.0 * (rpm / 120.0)
     }
 
+    /// The measurement goes on after a pause. What was counted stays, but the
+    /// values from before say nothing about the time between, and the clock of
+    /// a new connection may start anywhere.
+    pub fn take_up(&mut self) {
+        self.held.clear();
+        self.window.clear();
+        self.live_rate = 0.0;
+        self.started = false;
+        self.anchor_valid = false;
+        self.last_speed_valid = false;
+        self.pending_jump_valid = false;
+        self.in_harsh_accel = false;
+        self.in_harsh_brake = false;
+    }
+
     /// Forgets everything but the configuration.
     pub fn reset(&mut self) {
         *self = TripComputer::new(self.config);

@@ -227,3 +227,20 @@ describe("a unit that can set off the alarm", () => {
     expect(await call("alarm_notice", { brand: "VW" })).toBe("");
   });
 });
+
+describe("the result of a health check", () => {
+  const result = (score: number, grade: -1 | 0) => {
+    const seen: unknown[] = [];
+    const stop = onApp("dashboard:health", (health) => seen.push(health));
+    emit("health_result", {
+      row: { score, grade, summary: "", findings: [], notChecked: [], monitors: [], checksRun: score < 0 ? 0 : 3, diesel: false },
+    });
+    stop();
+    return seen;
+  };
+
+  it("rates the car on the start page, unless nothing was read", () => {
+    expect(result(100, 0)).toHaveLength(1);
+    expect(result(-1, -1)).toHaveLength(0);
+  });
+});
