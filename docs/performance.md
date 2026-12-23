@@ -576,7 +576,7 @@ Golf VII, every layer on, measured in Chromium with `tools/xray_bench.py`:
 - **Fewer on phones.** A touch screen up to 900 px gets coarser parts and a coarser body, about 440,000 instead
   of 672,000 triangles in memory.
 - A change of the theme or of the layers computes nothing again, and at rest the view still draws no frame.
-- **Given back when left.** Half a minute after another page was opened, the scene goes, with its WebGL context;
+- **Given back when left.** Ten seconds after another page was opened, the scene goes, with its WebGL context;
   coming back builds it again with the same view of the car. The saving is small. In Chrome with the demo car, on a
   Direct3D 11 card, the browser stood 86 MB of private bytes above its start value 40 seconds after the change to
   the garage instead of 104 MB (one run each). Most of the rest is in the graphics process and stays in both cases;
