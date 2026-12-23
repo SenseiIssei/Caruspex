@@ -15,8 +15,8 @@ Cyber Resilience Act vraagt (bijlage II), voor zover die geldt voor een vrij, ni
 - **Doel**: diagnosegegevens van auto's, motoren en vrachtwagens lezen en uitleggen via je eigen adapter, op je eigen
   computer. Geen account, geen cloud en geen tracking ([Privacy](privacy.md)).
 - **Veiligheidseigenschappen**: lezen verandert nooit iets aan de auto, en alles wat de auto iets laat doen vraagt
-  eerst om bevestiging. Een update wordt alleen geïnstalleerd als de handtekening past bij de sleutel in de app.
-  Caruspex opent geen netwerkpoort en voert geen code uit bestanden of van internet uit.
+  eerst om bevestiging. Een update wordt alleen geïnstalleerd als de handtekening past bij een van de twee sleutels in
+  de app. Caruspex opent geen netwerkpoort en voert geen code uit bestanden of van internet uit.
 
 ## Een kwetsbaarheid melden {#report}
 
@@ -66,7 +66,7 @@ de controlesom om te vergelijken met de regel in `SHA256SUMS`.
    verwijder je de AppImage of gebruik je `sudo apt remove caruspex`.
 2. Verwijder je gegevens: de knop **Opslaglocatie openen** in de instellingen toont de mappen met de instellingen,
    de garage en de crashrapporten. Verwijder ze. Opnames en rapporten die je zelf hebt opgeslagen, staan waar je ze
-   hebt opgeslagen. Versies na 0.31 hebben in de instellingen ook de knop **Alle gegevens verwijderen**; gebruik die
+   hebt opgeslagen. Vanaf versie 0.32 is er in de instellingen ook de knop **Alle gegevens verwijderen**; gebruik die
    vóór het verwijderen van het programma.
 3. Verwijder op de telefoon de app. Daarmee zijn ook de gegevens weg. Een reservekopie van de telefoon kan nog een
    kopie bevatten.

@@ -78,8 +78,8 @@ where I have one.
 Every release has, next to the packages:
 
 - `SHA256SUMS`: the SHA-256 checksum of every file of the release,
-- `Caruspex-<version>-provenance.sigstore.json`: GitHub's signed build provenance (Sigstore) for those files; from the
-  release after 0.31 on the APK has its own, `Caruspex-<version>-provenance-android.sigstore.json`,
+- `Caruspex-<version>-provenance.sigstore.json`: GitHub's signed build provenance (Sigstore) for those files; from
+  0.32 on the APK has its own, `Caruspex-<version>-provenance-android.sigstore.json`,
 - `Caruspex-<version>-sbom-<platform>.cdx.json`: the software bill of materials (CycloneDX) of each platform,
 - `*.sig`: the minisign signatures that the built-in updater checks.
 

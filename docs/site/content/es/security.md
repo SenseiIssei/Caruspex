@@ -15,9 +15,9 @@ no comercial.
   con licencia MIT. Las preguntas y los errores van a los [issues](https://github.com/SenseiIssei/Caruspex/issues).
 - **Finalidad**: leer y explicar los datos de diagnóstico de coches, motos y camiones con su propio adaptador, en su
   propio ordenador. Sin cuenta, sin nube y sin rastreo ([Privacidad](privacy.md)).
-- **Propiedades de seguridad**: leer nunca cambia nada en el coche, y todo lo que hace actuar al coche pregunta
-  antes. Una actualización solo se instala si su firma coincide con la clave integrada en la aplicación. Caruspex
-  no abre ningún puerto de red ni ejecuta código de archivos o de internet.
+- **Propiedades de seguridad**: leer nunca cambia nada en el coche, y todo lo que hace actuar al coche pregunta antes.
+  Una actualización solo se instala si su firma coincide con una de las dos claves integradas en la aplicación.
+  Caruspex no abre ningún puerto de red ni ejecuta código de archivos o de internet.
 
 ## Informar de una vulnerabilidad {#report}
 
@@ -67,7 +67,7 @@ la suma para compararla con la línea de `SHA256SUMS`.
    Aplicaciones; en Linux borre la AppImage o use `sudo apt remove caruspex`.
 2. Borre sus datos: el botón **Abrir la ubicación de almacenamiento** de los ajustes muestra las carpetas con los
    ajustes, el garaje y los informes de fallos. Bórrelas. Las grabaciones e informes que guardó usted están donde
-   los guardó. Las versiones posteriores a la 0.31 tienen además en los ajustes el botón **Borrar todos los datos**;
+   los guardó. Desde la versión 0.32, los ajustes tienen además el botón **Borrar todos los datos**;
    púlselo antes de desinstalar.
 3. En el teléfono, elimine la aplicación. Con ella se borran también sus datos. Una copia de seguridad del teléfono
    puede contener todavía una copia.

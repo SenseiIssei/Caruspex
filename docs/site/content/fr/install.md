@@ -60,7 +60,7 @@ caruspex_cli log --demo --pids 0C,0D,05 --every 500 --seconds 60
 
 ## Mises à jour
 
-À chaque installation, Caruspex demande une fois s'il doit rechercher des mises à jour. Ce n'est qu'après un oui qu'il demande à GitHub s'il existe une version plus récente, et rien d'autre. Une nouvelle version n'est installée que si sa signature correspond à la clé intégrée à l'application. La vérification et l'installation automatique peuvent être modifiées à tout moment dans les réglages.
+À chaque installation, Caruspex demande une fois s'il doit rechercher des mises à jour. Ce n'est qu'après un oui qu'il demande à GitHub s'il existe une version plus récente, et rien d'autre. Une nouvelle version n'est installée que si sa signature correspond à l'une des deux clés intégrées à l'application. La vérification et l'installation automatique peuvent être modifiées à tout moment dans les réglages.
 
 ## Gestionnaires de paquets
 

@@ -1,6 +1,6 @@
 # User information (Annex II)
 
-Status: 23 December 2026, Caruspex 0.31. Annex II of the Cyber Resilience Act (Regulation (EU) 2024/2847) lists
+Status: 23 December 2026, Caruspex 0.32. Annex II of the Cyber Resilience Act (Regulation (EU) 2024/2847) lists
 the information that must accompany a product with digital elements (Article 13(18)). Caruspex is currently
 outside the scope of the CRA ([scope.md](scope.md)); the information is published anyway, for users on the
 **Security and updates** page of the documentation website in all 18 languages
@@ -9,7 +9,7 @@ outside the scope of the CRA ([scope.md](scope.md)); the information is publishe
 
 | Annex II point | Where it is answered | Note |
 |---|---|---|
-| 1 Manufacturer name, postal address, e-mail or other digital contact, website | security page, "The program": the Caruspex project on GitHub, the issues | No postal or e-mail address: Caruspex is not placed on the market, and the project publishes no personal contact details. A manufacturer would have to add them (Article 13(16)). |
+| 1 Manufacturer name, postal address, e-mail or other digital contact, website | security page, "The program": the Caruspex project on GitHub, the issues | No postal address: Caruspex is not placed on the market. The README names a mail address for questions. A manufacturer would have to add the rest (Article 13(16)). |
 | 2 Single point of contact for vulnerabilities, coordinated vulnerability disclosure policy | security page, "Reporting a vulnerability"; [SECURITY.md](../../SECURITY.md); `/.well-known/security.txt` of the website | GitHub's private vulnerability reporting. A manufacturer's single point of contact must not rely only on automated tools (Article 13(17)). |
 | 3 Name, type, unique identification | security page, "The program"; the version in every file name and in `latest.json` | |
 | 4 Intended purpose, security environment, essential functions, security properties | security page, "The program"; [risk-assessment.md](risk-assessment.md) | |

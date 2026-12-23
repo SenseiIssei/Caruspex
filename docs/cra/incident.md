@@ -1,6 +1,6 @@
 # When something goes wrong
 
-Status: 23 December 2026, Caruspex 0.31. Steps for the maintainer. Caruspex has no reporting duty today
+Status: 23 December 2026, Caruspex 0.32. Steps for the maintainer. Caruspex has no reporting duty today
 ([scope.md](scope.md)); reporting is voluntary, informing the users is not a question of duty.
 
 ## First, always
@@ -72,7 +72,7 @@ refuse it, and `tools/release_assets.py` cannot notice, because it only knows th
    `BACKUP_PUBLIC_KEY`. The old release key is gone from the app.
 4. The private half of the old backup key becomes the secret `CARUSPEX_UPDATER_KEY`. The signing step in
    `.github/workflows/build.yml` passes the fixed password `none`: give it the real one from a secret of its own.
-5. Release. Installed versions that already know the backup key take this update as usual. Older ones refuse it and
+5. Release. Installed versions from 0.32 on know the backup key and take this update as usual. Older ones refuse it and
    have to be **downloaded by hand once**; say so in the release, the README and on the website.
 6. Leaked: installed versions trust the old key until they have this update. Publish an advisory that asks for a
    quick update.
