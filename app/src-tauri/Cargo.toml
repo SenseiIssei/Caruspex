@@ -63,7 +63,14 @@ tauri-plugin-single-instance = "2"
 # (update.rs) and sends with URLSession of the system (problem/url_session.rs),
 # so the app there brings no HTTPS and no encryption of its own.
 [target.'cfg(not(target_os = "ios"))'.dependencies]
-ureq = { version = "3.5.1", features = ["json"] }
+# The cryptography is ring, named in https.rs. The feature "rustls" of ureq
+# brings aws-lc-rs instead since 3.6: a large C library, and cmake to build it.
+ureq = { version = "3.6.0", default-features = false, features = [
+    "gzip",
+    "rustls-no-provider",
+    "rustls-webpki-roots",
+] }
+rustls = { version = "0.23.48", default-features = false, features = ["ring", "std"] }
 
 [target.'cfg(windows)'.dependencies]
 # The same versions wry uses, so the WebView2 handles of with_webview fit.
