@@ -13,6 +13,7 @@ on:
       - "crates/caruspex-dtc/**"
       - "crates/caruspex-web/**"
       - "tools/readme_languages.py"
+      - "tools/readme_blocks.json"
       - ".github/workflows/pages.yml"
   # Once a month, so the Expires date of /.well-known/security.txt
   # (docs/site/build.py) never runs out while the site stays unchanged.

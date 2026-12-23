@@ -15,7 +15,7 @@ USB-adapters hebben een driver nodig voor hun USB-chip. Windows 10 en 11 vinden 
 
 ## macOS 13 en nieuwer (Apple Silicon)
 
-Download `Caruspex-<version>-macos.dmg`, open het en sleep Caruspex naar Apps. Omdat de app nog niet genotariseerd is, open je hem de eerste keer met een rechtsklik en "Open".
+Download `Caruspex-<version>-macos.dmg`, open het en sleep Caruspex naar Apps. De app is nog niet genotariseerd, daarom weigert macOS de eerste start. Open dan Systeeminstellingen, Privacy en beveiliging, en klik onderaan op "Open toch". Dat is maar één keer nodig.
 
 ## Linux (x86_64)
 

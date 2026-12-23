@@ -87,6 +87,9 @@ export interface Commands {
   // installs it; progress comes as update_progress. Rejects with a message.
   install_update: Cmd<None, UpdateOutcome>;
   open_url: Cmd<{ url: string }, void>;
+  // The page of the system settings where an adapter is paired or its Wi-Fi
+  // is joined. Windows and macOS only (hasSettingsPages in lib/platform.ts).
+  open_system_settings: Cmd<{ page: "bluetooth" | "wifi" }, void>;
   // The newest crash report the user has not decided about; null if none.
   crash_report_pending: Cmd<None, CrashReport | null>;
   // The user decided: the report stays on the computer, is not offered again.
