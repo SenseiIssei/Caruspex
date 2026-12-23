@@ -32,3 +32,5 @@ Berapa banyak nilai yang datang per detik tergantung mobil dan adaptornya. Mobil
 ## Merekam dan memutar ulang
 
 Satu sesi utuh dengan mobil bisa direkam ke file dan diputar ulang nanti tanpa mobil, praktis untuk mencari penyebab masalah. Dengan **Bagikan rekaman**, sebuah rekaman bisa disiapkan untuk proyek tanpa data pribadi, lihat [privasi](privacy.md).
+
+Di halaman **Bandingkan perjalanan**, dua perjalanan tersimpan dari mobil yang sama bisa ditumpuk, misalnya sebelum dan sesudah perbaikan. Setiap nilai dibandingkan saat keduanya memiliki putaran mesin, kecepatan, atau beban yang sama, dan perbedaan yang jelas muncul lebih dulu. Rekaman, CSV nilai langsung, dan CSV dari `caruspex_cli log` bisa dipakai. Berkas tetap di komputermu.

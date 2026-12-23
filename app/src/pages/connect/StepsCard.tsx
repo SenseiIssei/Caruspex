@@ -3,7 +3,9 @@ import type { ReactNode } from "react";
 import { Card } from "../../components/ui";
 import { translator } from "../../i18n";
 import { isIos } from "../../lib/platform";
+import { noSocketTitle } from "./NoSocketNote";
 import { Step } from "./parts";
+import type { SocketGap } from "./shared";
 import type { KklNeed } from "./useVehicleChoice";
 
 const tr = translator("caruspex::ConnectPage");
@@ -14,6 +16,7 @@ const ti = translator("caruspex::Iphone");
 // children: the search below the steps, on a wide window.
 export function StepsCard({
   socketHint,
+  noSocket,
   truck,
   motoSteps,
   pro,
@@ -21,6 +24,7 @@ export function StepsCard({
   children,
 }: {
   socketHint: string;
+  noSocket: SocketGap | null;
   truck: boolean;
   motoSteps: string[];
   pro: boolean;
@@ -44,7 +48,7 @@ export function StepsCard({
         : usual;
   return (
     <Card className="connect-steps" title={tr("So geht's")}>
-      <Step n={1} icon="map-pin" title={tr("Buchse finden")} text={socketHint} />
+      <Step n={1} icon="map-pin" title={tr("Buchse finden")} text={noSocket ? noSocketTitle(noSocket) : socketHint} />
       {truck ? (
         <div className="connect-moto">
           <div className="connect-step-head">{tk("Beim Lkw")}</div>

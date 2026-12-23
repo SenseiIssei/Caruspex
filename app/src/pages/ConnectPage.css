@@ -241,6 +241,8 @@
   .connect-bar .connect-state { justify-content: center; }
   .connect-bar .connect-button { min-height: 50px; }
   .connect-bar .connect-button.pulse { animation: none; }
+  /* The note about the socket stops above the bar when it is scrolled into view. */
+  .connect-no-socket { scroll-margin-bottom: 110px; }
   /* The error comes to the top, with what to check below it. */
   .connect-error { scroll-margin-top: 12px; }
 }

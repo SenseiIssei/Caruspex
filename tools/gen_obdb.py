@@ -443,6 +443,20 @@ CORRECTIONS[("Toyota-bZ4X", "BZ4X_HYBRID_BAT_CURRENT")] = {
     "now": {"bix": 32, "len": 16, "max": 3276.7, "min": -3276.8, "div": 10, "sign": True, "unit": "amps"},
 }
 
+# The same value of the Toyota and Lexus hybrids, without a sign in these
+# repositories. With one it stands in Lexus-NX, Lexus-NX-350h and
+# Toyota-Mirai. OBDb recorded answers above 8000 (charging), all read as about
+# 6500 A, for UX, Camry Hybrid, Corolla Hybrid, Prius, Prius Prime,
+# RAV4 Hybrid and Venza. C-HR, Corolla, GR Corolla, Prius v and Tacoma have no
+# recording, but the same unit, identifier and field.
+for _repo, _id in (
+        ("Lexus-UX", "UX"), ("Toyota-C-HR", "CHR"), ("Toyota-Camry-Hybrid", "CAMRYH"),
+        ("Toyota-Corolla", "COROLLA"), ("Toyota-Corolla-Hybrid", "COROLLAHYBRID"),
+        ("Toyota-GR-Corolla", "GRCOROLLA"), ("Toyota-Prius", "PRIUS"),
+        ("Toyota-Prius-Prime", "PRIUSPRIME"), ("Toyota-Prius-v", "PRIUSV"),
+        ("Toyota-RAV4-Hybrid", "RAV4HYBRID"), ("Toyota-Tacoma", "TACOMA"), ("Toyota-Venza", "VENZA")):
+    CORRECTIONS[(_repo, f"{_id}_HYBRID_BAT_CURRENT")] = CORRECTIONS[("Toyota-bZ4X", "BZ4X_HYBRID_BAT_CURRENT")]
+
 # Cell flags of the Ariya at 18DADBF1, 22 9256: bit 176 is cell 80, 179 is
 # cell 77, and OBDb names bit 177 "Cell 78" and leaves 178 out. In 22 927A of
 # the same signal set the same bits are cells 80, 79, 78, 77 in order, so bit
