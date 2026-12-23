@@ -111,8 +111,8 @@ def brand_dtcs():
     # Composed records keep their phrase references (the indices of
     # dtc_phrases.rs, which gen_dtc.py also writes into data/dtc.json), so the
     # preview puts them together in the active language like Rust does.
-    comp_re = re.compile(r"^\s*q\(" + STR + r", (\d+), " + STR + r", (\d+|NO_PHRASE), (true|false), (true|false), "
-                         r"Severity::(\w+), DtcSystem::(\w+), (\w+)\),")
+    comp_re = re.compile(r"^\s*(throttle\()?q\(" + STR + r", (\d+), " + STR + r", (\d+|NO_PHRASE), (true|false), (true|false), "
+                         r"Severity::(\w+), DtcSystem::(\w+), (\w+)\)\)?,")
     fam_re = re.compile(r"^\s*Family \{ key: " + STR + r", label: Text::new\(" + STR + r", " + STR + r"\), brands: " + STR
                         + r", records: (\w+|&\[\]), variants: (\w+|&\[\]), scopes: (\w+|&\[\]) \},")
     # Notes for codes whose meaning depends on the model line (tools/dtc/variants.csv).
@@ -162,11 +162,11 @@ def brand_dtcs():
             continue
         m = comp_re.match(line)
         if m and current:
-            g = m.groups()
+            throttle, g = bool(m.group(1)), m.groups()[1:]
             detail = -1 if g[8] == "NO_DETAIL" else int(g[8])
             how = -1 if g[3] == "NO_PHRASE" else int(g[3])
             # [code, "", "", severity, system, detail, throttle, single source, part, args, fault, lead]
-            tables[current].append([g[0], "", "", SEVERITY.index(g[6]), SYSTEM.index(g[7]), detail, False, g[5] == "true",
+            tables[current].append([g[0], "", "", SEVERITY.index(g[6]), SYSTEM.index(g[7]), detail, throttle, g[5] == "true",
                                     int(g[1]), unescape(g[2]), how, g[4] == "true"])
             continue
         m = fam_re.match(line)
@@ -181,7 +181,7 @@ def brand_dtcs():
                             + ([scopes[g[6]]] if has_scopes else []))
     total = sum(len(f[4]) for f in families)
     header = re.search(r"(\d+) manufacturer-specific codes in (\d+) brand families", text)
-    if len(re.findall(r"^\s*[rqu]\(", text, re.M)) != total:
+    if len(re.findall(r"^\s*(?:throttle\()?[rqu]\(", text, re.M)) != total:
         sys.exit(f"dtc parse mismatch: read {total} records, the file has more")
     if not header or int(header.group(1)) != total or int(header.group(2)) != len(families):
         sys.exit(f"dtc parse mismatch: {total} codes in {len(families)} families")
