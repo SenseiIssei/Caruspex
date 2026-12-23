@@ -23,18 +23,18 @@ TMB,Škoda Auto,Škoda,STD,VAG,NO_COUNTRY
 VSS,SEAT,SEAT|Cupra,STD,VAG,NO_COUNTRY
 LBV,BMW Brilliance,BMW,STD,NO_CODE,NO_COUNTRY
 WDF,Mercedes-Benz (Transporter),Mercedes-Benz,UNK,MB,NO_COUNTRY
-W1V,Mercedes-Benz (Transporter),Mercedes-Benz,UNK,MB,NO_COUNTRY
+W1V,Mercedes-Benz (Transporter),Mercedes-Benz,STD,MB,NO_COUNTRY
 W1T,Mercedes-Benz (Lkw),Mercedes-Benz,UNK,MB,NO_COUNTRY
 9BM,Mercedes-Benz do Brasil,Mercedes-Benz,STD,NO_CODE,NO_COUNTRY
 TCC,Micro Compact Car,Smart,UNK,MB,NO_COUNTRY
-VXK,Opel Automobile GmbH (Stellantis),Opel,UNK,NO_CODE,IN_FRANCE
-VXE,"Opel Automobile GmbH (Stellantis, Transporter)",Opel,UNK,NO_CODE,IN_FRANCE
+VXK,Opel Automobile GmbH (Stellantis),Opel,STD,NO_CODE,IN_FRANCE
+VXE,"Opel Automobile GmbH (Stellantis, Transporter)",Opel,STD,NO_CODE,IN_FRANCE
 VSX,Opel España,Opel,STD,NO_CODE,NO_COUNTRY
 XP7,Tesla Gigafactory Berlin-Brandenburg,Tesla,STD,TESLA,IN_GERMANY
 VF2,Renault,Renault,UNK,NO_CODE,NO_COUNTRY
 VF6,Renault Trucks,Renault Trucks|Renault,UNK,NO_CODE,NO_COUNTRY
 VS5,Renault España,Renault,UNK,NO_CODE,NO_COUNTRY
-VFA,Alpine,Alpine,UNK,NO_CODE,NO_COUNTRY
+VFA,Alpine,Alpine,NO_YEAR,NO_CODE,NO_COUNTRY
 VR3,Peugeot (Stellantis),Peugeot,UNK,NO_CODE,NO_COUNTRY
 VF7,Citroën,Citroën|DS,UNK,NO_CODE,NO_COUNTRY
 VR7,Citroën (Stellantis),Citroën,UNK,NO_CODE,NO_COUNTRY
@@ -56,7 +56,7 @@ TMA,Hyundai Motor Manufacturing Czech,Hyundai,STD,NO_CODE,NO_COUNTRY
 TSM,Magyar Suzuki,Suzuki,UNK,NO_CODE,NO_COUNTRY
 TW1,Toyota Caetano Portugal,Toyota,UNK,NO_CODE,NO_COUNTRY
 U6Y,Kia Slovakia (SUV),Kia,STD,NO_CODE,NO_COUNTRY
-UU1,Dacia,Dacia,UNK,NO_CODE,NO_COUNTRY
+UU1,Dacia,Dacia,NO_YEAR,NO_CODE,NO_COUNTRY
 UU6,Daewoo Automobile Romania,Daewoo,STD,NO_CODE,NO_COUNTRY
 VSK,Nissan Motor Ibérica,Nissan,UNK,NO_CODE,NO_COUNTRY
 VSE,Santana Motor (Suzuki),Suzuki,UNK,NO_CODE,NO_COUNTRY

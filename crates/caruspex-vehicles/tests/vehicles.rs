@@ -133,6 +133,56 @@ fn european_model_years_keep_the_alternative() {
     assert_eq!(no_year.model_year, 0);
 }
 
+/// Year and certainty of each number; 0 where the VIN holds no year.
+#[test]
+fn a_year_is_read_where_the_maker_writes_it() {
+    let _g = lock();
+    for (vin, year, certain) in [
+        // Renault and Dacia: 5 at position 10 is not 2005. In the Finnish
+        // register it is the year of 147 of 52,735 cars built from 2005 on.
+        ("UU1DJF00550123456", 0, false),
+        ("VF1RFA00550123456", 0, false),
+        ("VYSP01005S1234567", 0, false),
+        // Ford of Europe: position 11, F = 2015; position 10 is the plant's.
+        ("WF0EXXGCBEFY12345", 2015, false),
+        // Peugeot: a digit there belongs to the model, a letter is the year.
+        ("VF38BRHRJ81234567", 0, false),
+        ("VF3LBBHZHGS123456", 2016, false),
+        // Mercedes for Europe: 1 and 2 at position 10 are the steering side,
+        // also where the check digit happens to match.
+        ("WDD2040021A100005", 0, false),
+        ("WDD2050142A100006", 0, false),
+        ("W1N2477471J000001", 0, false),
+        ("W1KAF4GB3PR000001", 2023, true),
+        ("W1KAF4GB3WR000001", 0, false),
+        // Opel: an Astra F of 1996, a Corsa from Spain, cars of today.
+        ("W0L000051T5123456", 1996, true),
+        ("VSX000078S4123456", 1995, true),
+        ("W0L0AHL48A2123456", 2010, false),
+        ("VXKUPHNKSN4123456", 2022, true),
+        ("VXEYCBMFC12123456", 0, false),
+        ("TMAH281AANJ123456", 2022, true),
+        ("U5YPH81ACLL123456", 2020, true),
+        ("WBA8E51000K123456", 0, false),
+        ("WMWXM5107E3123456", 2014, true),
+    ] {
+        let v = decode_vin(vin, 2026);
+        assert_eq!(
+            (v.model_year, v.model_year_certain),
+            (year, certain),
+            "{vin}"
+        );
+    }
+    // No year from a check digit that matches by chance, with any serial number.
+    for serial in 100_000..100_200 {
+        for start in ["WDD20400X1A", "W1N24774X1J", "UU1DJF00X5V"] {
+            let vin = with_check_digit(&format!("{start}{serial}"));
+            let v = decode_vin(&vin, 2026);
+            assert!(v.check_digit_ok && v.model_years.is_empty(), "{vin}");
+        }
+    }
+}
+
 #[test]
 fn wmi_lookups_cover_old_and_new_makers() {
     let _g = lock();
