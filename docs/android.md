@@ -151,7 +151,9 @@ arm64 on every push. It is not a required check. Without signing secrets the
 APK stays unsigned and is only kept as the build artifact `android-apk`.
 
 On a version tag, when these repository secrets exist, the APK is signed and
-attached to the GitHub release as `Caruspex-<version>-android-arm64.apk`:
+attached to the GitHub release as `Caruspex-<version>-android-arm64.apk`, and
+once more under the name that stays, `Caruspex-android-arm64.apk`. The run
+shows the fingerprint of the key, it has to be the same in every version:
 
 | Secret | Content |
 |---|---|
@@ -164,6 +166,9 @@ The release key is made once by the owner and never committed, for example:
 
     keytool -genkeypair -v -keystore caruspex-release.jks -alias caruspex \
       -keyalg RSA -keysize 4096 -validity 10000
+
+The secrets are checked before the build: a wrong password or alias stops the
+job at once. The other packages of the release do not wait for it.
 
 Keep the keystore and its passwords safe: every later version has to be
 signed with the same key, or phones refuse to install it as an update.
