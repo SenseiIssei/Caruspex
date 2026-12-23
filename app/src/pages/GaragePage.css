@@ -45,6 +45,7 @@
 
 .garage-tab { display: flex; flex-direction: column; gap: 10px; padding-top: 6px; }
 .garage-rows { display: flex; flex-direction: column; }
+.garage-limit { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; white-space: nowrap; }
 .garage-line { display: flex; align-items: center; gap: 6px; }
 .garage-line > .grow { min-width: 0; }
 .garage-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }

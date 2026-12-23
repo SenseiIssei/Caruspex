@@ -31,13 +31,13 @@
 
 **2. Завантажити, безкоштовно й без облікового запису**
 
-[Windows](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-windows-x64-setup.exe) · [macOS (Apple Silicon)](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) · [Linux AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) · [Debian, Ubuntu](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) · [усі файли](https://github.com/SenseiIssei/Caruspex/releases/latest)
+[Windows](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-windows-x64-setup.exe) · [macOS (Apple Silicon)](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) · [Linux AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) · [Debian, Ubuntu](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) · [Android](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) · [усі файли](https://github.com/SenseiIssei/Caruspex/releases/latest)
 
-Пакети ще не підписано, тому система один раз запитає. Windows: "Докладніше", потім "Усе одно запустити". macOS: після першої спроби Системні параметри, Приватність і безпека, "Усе одно відкрити".
+Пакети ще не підписано, тому система один раз запитає. Windows: "Докладніше", потім "Усе одно запустити". macOS: після першої спроби Системні параметри, Приватність і безпека, "Усе одно відкрити". Android: відкрийте файл і один раз дозвольте браузеру встановлювати невідомі застосунки. Android запитує, бо застосунок не з Google Play.
 
 **3. Підключити, увімкнути запалювання, "Знайти адаптери"**
 
-Caruspex покаже, що знайшов, одне натискання з'єднує. Він читає; стирає помилки або рухає деталь лише після вашої згоди. Застосунок для iPhone та Android готується. Поки його випробувано лише на кількох справжніх автомобілях, тому [звіт про перевірку](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) допоможе всім.
+Caruspex покаже, що знайшов, одне натискання з'єднує. Він читає; стирає помилки або рухає деталь лише після вашої згоди. Застосунок для iPhone перевіряється через TestFlight, в App Store його поки немає. Поки його випробувано лише на кількох справжніх автомобілях, тому [звіт про перевірку](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) допоможе всім.
 <!-- /start -->
 
 <!-- docs -->
@@ -327,6 +327,7 @@ Caruspex створюється як хобі-проєкт: я працюю на
 | macOS 13 і новіші, Apple Silicon | `Caruspex-<version>-macos.dmg` | Перетягніть застосунок у «Програми» |
 | Linux, x86_64 | `Caruspex-<version>-linux-x86_64.AppImage` | `chmod +x` і запустити |
 | Debian і Ubuntu, 64-біт | `Caruspex-<version>-linux-amd64.deb` | Встановлення: `sudo apt install ./Caruspex-<version>-linux-amd64.deb` |
+| Android 7 і новіші (ARM, 64-bit) | `Caruspex-<version>-android-arm64.apk` | Відкрийте файл і один раз дозвольте браузеру встановлювати невідомі застосунки. Android запитує, бо застосунок не з Google Play. |
 | Лише консольна утиліта | `caruspex_cli-<version>-windows-x64.zip`, `caruspex_cli-<version>-linux-x86_64.tar.gz`, `caruspex_cli-<version>-macos.tar.gz` | Для скриптів і серверів, без інтерфейсу |
 
 Пакети ще не підписано, тому система один раз запитає. Windows: "Докладніше", потім "Усе одно запустити". macOS: після першої спроби Системні параметри, Приватність і безпека, "Усе одно відкрити".

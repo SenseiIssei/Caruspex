@@ -240,6 +240,14 @@ impl Impl {
             0x61 => d = vec![u8_of(s.torque_demand + 125.0)],
             0x62 => d = vec![u8_of(s.torque_actual + 125.0)],
             0x63 => put16(&mut d, 240.0), // reference torque, Nm
+            0x7F => {
+                // Seconds since new: engine running, idling, power take-off
+                // (not there). 42 km per hour of the engine.
+                d.push(0x03);
+                put32(&mut d, 4_132_800.0 + run);
+                put32(&mut d, 826_500.0);
+                put32(&mut d, 0.0);
+            }
             0xA6 => put32(&mut d, s.odometer * 10.0),
             _ => return None,
         }
@@ -404,7 +412,9 @@ impl Impl {
         let start = self.options.engine_start_seconds;
         self.cleared = true;
         self.clear_run = engine_run_time(t, start);
-        self.clear_km = simulate(t, start).distance_km;
+        let s = simulate(t, start);
+        self.clear_km = s.distance_km;
+        self.clear_litres = s.litres_used();
     }
 
     pub(super) fn engine(&mut self, request: &[u8], physical: bool, t: f64) -> Option<Bytes> {
@@ -521,6 +531,25 @@ impl Impl {
                     0x0A => {
                         out.push(0x01);
                         Self::put_text(&mut out, ENGINE_NAME, 20);
+                        Some(out)
+                    }
+                    0x17 => {
+                        // Distance recent and lifetime (0.1 km), fuel recent
+                        // and lifetime (0.01 l). Clearing starts the recent
+                        // part again, the lifetime part never. The odometer
+                        // was at 6 km when the counter started.
+                        let s = simulate(t, self.options.engine_start_seconds);
+                        let litres = s.litres_used();
+                        let (recent_km, recent_litres) = if self.cleared {
+                            (s.distance_km - self.clear_km, litres - self.clear_litres)
+                        } else {
+                            (1842.0 + s.distance_km, 125.3 + litres)
+                        };
+                        out.push(0x01);
+                        put32(&mut out, recent_km * 10.0);
+                        put32(&mut out, (s.odometer - 6.0) * 10.0);
+                        put32(&mut out, recent_litres * 100.0);
+                        put32(&mut out, (3485.6 + litres) * 100.0);
                         Some(out)
                     }
                     _ => None,

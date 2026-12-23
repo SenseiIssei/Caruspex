@@ -1,0 +1,11 @@
+{
+ "c-lifetime-check-1": "Počítadlo od nového auta odpovídá stavu kilometrů",
+ "c-lifetime-check-2": "Vzdálenost od doby, kdy bylo auto nové: %1 km",
+ "c-lifetime-check-3": "Řídicí jednotka motoru napočítala méně kilometrů",
+ "c-lifetime-check-4": "Řídicí jednotka motoru napočítala více kilometrů",
+ "c-lifetime-check-5": "Od doby, kdy bylo auto nové, napočítala řídicí jednotka motoru %1 km, stav kilometrů ukazuje %2 km. To naznačuje stočený tachometr nebo použitou řídicí jednotku, ale není to důkaz: napočítaná hodnota není potvrzená.",
+ "c-lifetime-check-6": "Od doby, kdy bylo auto nové, napočítala řídicí jednotka motoru %1 km, stav kilometrů ukazuje %2 km. Většinou byla řídicí jednotka vyměněna nebo se její počítadlo při opravě vynulovalo. Napočítaná hodnota není potvrzená.",
+ "c-lifetime-check-7": "Řídicí jednotka motoru napočítala %1 km, stav kilometrů ukazuje %2 km. Toto počítadlo běží odděleně od tachometru. To svědčí pro stav kilometrů, ale nedokazuje ho.",
+ "c-lifetime-check-8": "Tolik napočítala řídicí jednotka motoru (nepotvrzená hodnota). Porovnejte s přístrojovou deskou: pokud ukazuje výrazně méně, zeptejte se proč.",
+ "c-lifetime-check-9": "Proč napočítala řídicí jednotka motoru více kilometrů než tachometr? Bylo něco z toho vyměněno?"
+}

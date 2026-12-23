@@ -139,69 +139,18 @@ B00F4;Second row right inflatable seat belt deployment control;;fault;-;high;air
 B00F5;Third row left inflatable seat belt deployment control;;fault;-;high;airbag;airbag;single
 B00F6;Third row center inflatable seat belt deployment control;;fault;-;high;airbag;airbag;single
 B00F7;Third row right inflatable seat belt deployment control;;fault;-;high;airbag;airbag;single
-B0100;Sensor cleaning air blower actuator %1;A;fault;-;low;body;;single
-B0101;Sensor cleaning air blower actuator %1;B;fault;-;low;body;;single
-B0102;Sensor cleaning air blower actuator %1 control;A;fault;-;low;body;;single
-B0103;Sensor cleaning air blower actuator %1 control;B;fault;-;low;body;;single
-B0104;Sensor cleaning air blower actuator %1 control relay;A;fault;-;low;body;;single
-B0105;Sensor cleaning air blower actuator %1 control relay;B;fault;-;low;body;;single
-B0106;LIDAR washer actuator %1;A;fault;-;low;body;;single
-B0107;LIDAR washer actuator %1;B;fault;-;low;body;;single
-B0108;LIDAR washer actuator %1;C;fault;-;low;body;;single
-B0109;LIDAR washer actuator %1;D;fault;-;low;body;;single
-B010A;Camera washer actuator %1;A;fault;-;low;body;;single
-B010B;Camera washer actuator %1;B;fault;-;low;body;;single
-B010C;Camera washer actuator %1;C;fault;-;low;body;;single
-B010D;Camera washer actuator %1;D;fault;-;low;body;;single
-B010E;Camera washer actuator %1;E;fault;-;low;body;;single
-B010F;Camera washer actuator %1;F;fault;-;low;body;;single
-B0110;Camera washer actuator %1;G;fault;-;low;body;;single
-B0111;Camera washer actuator %1;H;fault;-;low;body;;single
-B0112;Camera washer actuator %1;J;fault;-;low;body;;single
-B0113;Camera washer actuator %1;K;fault;-;low;body;;single
-B0114;Camera washer actuator %1;L;fault;-;low;body;;single
-B0115;Camera washer actuator %1;M;fault;-;low;body;;single
-B0116;Camera washer actuator %1;N;fault;-;low;body;;single
-B0117;Camera washer actuator %1;O;fault;-;low;body;;single
-B0118;Camera washer actuator %1;P;fault;-;low;body;;single
-B0119;Camera washer actuator %1;Q;fault;-;low;body;;single
-B011A;Camera washer actuator %1;R;fault;-;low;body;;single
-B011B;Camera washer actuator %1;S;fault;-;low;body;;single
-B011C;Fluid reservoir level sensor %1;A;fault;-;low;body;;single
-B011D;Fluid reservoir level sensor %1;B;fault;-;low;body;;single
-B011E;Fluid reservoir level sensor %1;C;fault;-;low;body;;single
-B011F;Fluid reservoir level sensor %1;D;fault;-;low;body;;single
-B0120;Fluid reservoir level sensor %1;E;fault;-;low;body;;single
-B0121;Fluid reservoir level sensor %1;F;fault;-;low;body;;single
-B0122;Pedestrian alert speaker %1;A;;-;low;body;;single
-B0123;Pedestrian alert speaker %1;B;;-;low;body;;single
-B0124;Night vision camera;;;-;low;body;;single
 B0125;Night vision control module;;fault;-;low;body;;confirmed
 B0126;Driver monitoring camera;;;-;low;body;;single
-B0127;DC/AC converter %1 high voltage power outlet %2;A|A;circuit/open;-;low;body;;single
-B0128;DC/AC converter %1 high voltage power outlet %2;A|B;circuit/open;-;low;body;;single
-B0129;DC/AC converter %1 high voltage power outlet %2;A|C;circuit/open;-;low;body;;single
-B012A;DC/AC converter %1 high voltage power outlet %2;A|D;circuit/open;-;low;body;;single
-B012B;DC/AC converter %1 high voltage power outlet %2;A|E;circuit/open;-;low;body;;single
-B012C;DC/AC converter %1 high voltage power outlet control module %2;A|A;fault;-;low;body;;single
-B012D;DC/AC converter %1 high voltage power outlet control module %2;A|B;fault;-;low;body;;single
-B012E;DC/AC converter %1 high voltage power outlet control module %2;A|C;fault;-;low;body;;single
-B012F;%1 sensor washer fluid %2;A/V|A;control circuit;-;low;body;;single
-B0130;%1 sensor washer fluid %2;A/V|B;control circuit;-;low;body;;single
-B0131;%1 sensor washer fluid %2;A/V|C;control circuit;-;low;body;;single
-B0132;%1 sensor washer fluid %2;A/V|D;control circuit;-;low;body;;single
-B0133;%1 sensor washer fluid %2;A/V|E;control circuit;-;low;body;;single
-B0134;%1 sensor washer fluid %2;A/V|F;control circuit;-;low;body;;single
-B0140;Passenger seatbelt tension sensor;;circuit;-;low;body;;single
+B0140;Passenger seatbelt tension sensor;;circuit;-;high;airbag;airbag;single
 B0150;HVAC mode door;;range/performance;-;low;body;;single
-B0152;Driver buckle switch circuit malfunction;;;-;low;body;;single
-B0154;Passenger buckle switch circuit malfunction;;;-;low;body;;single
+B0152;Driver buckle switch circuit malfunction;;;-;high;airbag;airbag;single
+B0154;Passenger buckle switch circuit malfunction;;;-;high;airbag;airbag;single
 B0156;Sun load sensor;;circuit;-;low;body;;single
 B0158;Ambient air temperature sensor;;circuit;-;low;body;;confirmed
 B0159;Outside temperature sensor;;range/performance;-;low;body;;confirmed
 B0160;In-vehicle temperature sensor;;circuit;-;low;body;;single
 B0162;Sun load sensor %1;2;circuit;-;low;body;;single
-B0164;Air bag in-vehicle temperature sensor;;circuit;-;low;body;;single
+B0164;Air bag in-vehicle temperature sensor;;circuit;-;high;airbag;airbag;single
 B0166;HVAC discharge air temperature sensor;;fault;-;low;body;;single
 B0168;HVAC air mix door;;performance;-;low;body;;single
 B0170;HVAC mode door position sensor;;fault;-;low;body;;single
@@ -212,7 +161,7 @@ B0184;Rear blower motor;;circuit;-;low;body;;single
 B0188;Rear wiper motor;;circuit;-;low;body;;single
 B0190;Front wiper park switch;;circuit;-;low;body;;single
 B0192;Front wiper speed;;performance;-;low;body;;single
-B0200;Air bag system voltage out of range;;;-;low;body;;single
+B0200;Air bag system voltage out of range;;;-;high;airbag;airbag;single
 B0210;Rain sensor module;;fault;-;low;body;;single
 B0226;Headlamp auto-leveling front sensor;;fault;-;low;body;;single
 B0228;Front fog lamp;;circuit;-;low;body;;single

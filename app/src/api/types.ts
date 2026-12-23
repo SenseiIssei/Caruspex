@@ -251,6 +251,23 @@ export interface UsedCarMileageRow {
   km: number;
 }
 
+// What the car has counted since it was new. Numbers are -1 where the car
+// said nothing.
+export interface LifetimeRow {
+  // Whether the layout of distance and fuel was seen on enough cars.
+  confirmed: boolean;
+  distanceKm: number;
+  fuelLitres: number;
+  // l/100 km.
+  consumption: number;
+  // At most 50 hours of driving, or since the faults were cleared.
+  recentDistanceKm: number;
+  recentConsumption: number;
+  engineHours: number;
+  // km per hour with the engine running.
+  averageSpeed: number;
+}
+
 // Numbers are -1 where the car said nothing.
 export interface UsedCarRow {
   // 0 green, 1 yellow, 2 red.
@@ -264,6 +281,7 @@ export interface UsedCarRow {
   modelYear: number;
   // Engine (PID A6) first, then the other control units.
   mileage: UsedCarMileageRow[];
+  lifetime?: LifetimeRow | null;
   distanceSinceClearKm: number;
   minutesSinceClear: number;
   warmUps: number;
@@ -320,6 +338,8 @@ export interface BmwUnitRow {
 }
 
 export interface MonitorRow {
+  // Component and test number ("21:80"), the same in every reading.
+  id: string;
   name: string;
   component: string;
   value: number;
@@ -385,6 +405,8 @@ export interface AppSettings {
   extendedSessionValues: boolean;
   // Ask for new fault codes every 30 seconds while values are read.
   watchFaults: boolean;
+  // The driving mode reads new warnings aloud.
+  speakWarnings: boolean;
   // Clearing.
   clearAttempts: number;
   confirmClear: boolean;
@@ -430,6 +452,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   chartWindowSeconds: 60,
   extendedSessionValues: true,
   watchFaults: false,
+  speakWarnings: true,
   clearAttempts: 5,
   confirmClear: true,
   basicSettingSession: 0x85,
@@ -515,6 +538,23 @@ export interface GarageScan {
   units: GarageScanUnit[];
 }
 
+// The component tests (mode 06) over the stored readings: the limits of each
+// test and one value per time, null where it had no result.
+export interface GarageLimitTest {
+  id: string;
+  component: string;
+  name: string;
+  unit: string;
+  min?: number;
+  max?: number;
+  values: (number | null)[];
+}
+
+export interface GarageLimits {
+  times: string[];
+  tests: GarageLimitTest[];
+}
+
 export interface GarageCar {
   vin: string;
   name: string;
@@ -529,6 +569,8 @@ export interface GarageCar {
   services: GarageService[];
   // The last scans of all control units, oldest first; absent without any.
   scans?: GarageScan[];
+  // The component tests of the last readings; absent without any.
+  limits?: GarageLimits;
   // The model the owner picked where the VIN fits several ("brand|model|
   // generation"); absent without a choice.
   model?: string;

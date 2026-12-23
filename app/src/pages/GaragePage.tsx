@@ -16,6 +16,7 @@ import { useSession } from "../state/session";
 import { CarCard } from "./garage/CarCard";
 import { FuelTab } from "./garage/FuelTab";
 import { HistoryTab } from "./garage/HistoryTab";
+import { LimitsTab } from "./garage/LimitsTab";
 import { NoteTab } from "./garage/NoteTab";
 import { ScansTab } from "./garage/ScansTab";
 import { ServicesTab } from "./garage/ServicesTab";
@@ -56,7 +57,7 @@ export default function GaragePage() {
     if (!name.startsWith("garage:")) return;
     navigate("garage");
     const index = Number.parseInt(name.slice(7), 10);
-    if (index >= 0 && index <= 5) setTab(index);
+    if (index >= 0 && index <= 6) setTab(index);
   });
 
   // Most recently seen first.
@@ -187,6 +188,7 @@ export default function GaragePage() {
                 { value: 2, label: tr("Fahrten") },
                 { value: 3, label: tr("Tankbuch") },
                 { value: 5, label: tr("Suchläufe") },
+                { value: 6, label: tr("Bauteilprüfungen") },
                 { value: 4, label: tr("Notiz") },
               ]}
             />
@@ -196,6 +198,7 @@ export default function GaragePage() {
             {tab === 3 ? <FuelTab car={car} odometer={odometer} /> : null}
             {tab === 4 ? <NoteTab car={car} /> : null}
             {tab === 5 ? <ScansTab key={car.vin} car={car} /> : null}
+            {tab === 6 ? <LimitsTab car={car} /> : null}
           </Card>
         </div>
       ) : (

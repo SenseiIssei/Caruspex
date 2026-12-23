@@ -75,7 +75,7 @@ KOFI = "https://ko-fi.com/senseiissei"
 
 # Keys every language needs in strings.json.
 KEYS = [
-    "section", "index_title", "index_intro", "search_label", "search_placeholder", "search_button",
+    "index_title", "index_intro", "search_label", "search_placeholder", "search_button",
     "not_found", "group_P", "group_C", "group_B", "group_U", "block", "count", "check_yourself",
     "cost", "generic_note", "read_title", "read_app", "read_web", "download_db", "all_codes",
     "kofi", "kofi_link", "docs", "meaning",
@@ -175,7 +175,7 @@ def head(lang: Lang, title: str, desc: str, path: str, depth: str, langs: list[s
         f"<title>{esc(title)}</title>"
         f'<meta name="description" content="{esc(desc)}">'
         f'<link rel="canonical" href="{url}">{alternates}{social(lang.code, title, desc, url)}'
-        f'<link rel="icon" href="{depth}img/logo.png">'
+        f'<link rel="icon" href="{depth}img/logo-64.png">'
         f'<link rel="stylesheet" href="{depth}style.css"><link rel="stylesheet" href="{depth}dtc.css">'
         f"{extra}</head><body>"
     )
@@ -184,10 +184,11 @@ def head(lang: Lang, title: str, desc: str, path: str, depth: str, langs: list[s
 def top(lang: Lang, depth: str) -> str:
     s, site = lang.s, lang.site
     return (
-        f'<header class="top"><a class="brand" href="index.html">'
-        f'<img src="{depth}img/logo.png" alt="" width="32" height="32"><span>{esc(s["section"])}</span></a>'
-        f'<div class="top-links"><a href="../{esc("index.html")}">{esc(s["docs"])}</a>'
-        f'<a class="button" href="{REPO}/releases/latest">{esc(site["download"])}</a></div></header>'
+        f'<header class="top"><a class="brand" href="../index.html">'
+        f'<img src="{depth}img/logo-64.png" alt="" width="32" height="32"><span>Caruspex</span></a>'
+        f'<nav class="top-links"><a class="wide" href="../first-steps.html">{esc(s["docs"])}</a>'
+        f'<a href="index.html">{esc(s["index_title"])}</a>'
+        f'<a class="button" href="../index.html#start">{esc(site["download"])}</a></nav></header>'
     )
 
 

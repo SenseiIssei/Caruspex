@@ -12,6 +12,7 @@ on:
       - "crates/caruspex-data/**"
       - "crates/caruspex-dtc/**"
       - "crates/caruspex-web/**"
+      - "resources/fonts/**"
       - "tools/readme_languages.py"
       - "tools/readme_blocks.json"
       - ".github/workflows/pages.yml"
@@ -56,6 +57,7 @@ jobs:
 
       - name: Build
         run: |
+          python -m pip install --require-hashes --only-binary :all: --no-deps -r docs/site/requirements.txt
           python docs/site/build.py --check --out _site
           cargo run --locked --release -p caruspex-dtc -- --export target/dtc-json
           cargo rustc --locked -p caruspex-web --lib --crate-type cdylib --target wasm32-unknown-unknown --profile wasm -- -C link-arg=-zstack-size=65536

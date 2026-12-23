@@ -15,7 +15,7 @@ use caruspex_vehicles::vin::{decode_vin, system_year};
 use caruspex_vehicles::{catalog, engines};
 use serde_json::json;
 
-use super::convert::{fault_row, is_stored_kind, light, status_row, to_row};
+use super::convert::{fault_row, is_stored_kind, light, monitor_rows, status_row, to_row};
 use super::{Worker, app_seconds};
 use crate::rows::*;
 use crate::texts::{args, w};
@@ -169,11 +169,15 @@ impl Worker {
         let monitors = self.with_obd(|o| o.read_monitor_results());
         // An error is not "all tests passed".
         input.monitor_results_read = monitors.is_ok();
-        input.monitor_results = monitors
-            .unwrap_or_default()
-            .iter()
-            .map(analysis_monitor)
-            .collect();
+        let results = monitors.unwrap_or_default();
+        input.monitor_results = results.iter().map(analysis_monitor).collect();
+        // The garage keeps them, to see a value move towards its limit.
+        if !results.is_empty() {
+            self.emit(
+                "monitor_results",
+                json!({ "rows": monitor_rows(&results), "note": "" }),
+            );
+        }
 
         if let Some(fuel) = self.with_obd(|o| o.read_live(0x51)) {
             input.fuel = health_check::fuel_type_from_obd(fuel.value as i32);

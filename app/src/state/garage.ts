@@ -2,9 +2,10 @@
 // VIN, with the history of its checks, its trips, a fuel log and its service
 // plan. The backend only stores the file; the rules live here.
 import { call } from "../api";
-import type { ConnectRoute, GarageCar, GarageCheck, GarageFuel, GarageScan, GarageService, GarageTrip } from "../api";
+import type { ConnectRoute, GarageCar, GarageCheck, GarageFuel, GarageScan, GarageService, GarageTrip, MonitorRow } from "../api";
 import { t, tn } from "../i18n";
 import { createStore, useStore } from "../lib/store";
+import { joinLimits, withReading } from "./limitHistory";
 
 const G = "caruspex::Garage";
 
@@ -117,6 +118,7 @@ function addSession(stored: GarageCar[], session: GarageCar[]): GarageCar[] {
     joined.fuel = [...before.fuel, ...now.fuel];
     joined.services = [...before.services, ...now.services.filter((s) => !before.services.some((b) => b.title === s.title))];
     if (before.scans && now.scans) joined.scans = joinScans(before.scans, now.scans);
+    if (before.limits && now.limits) joined.limits = joinLimits(before.limits, now.limits);
     cars[i] = joined;
   }
   return cars;
@@ -201,6 +203,14 @@ export function addCheck(vin: string, check: GarageCheck): void {
     }
     car.lastSeen = check.when;
     return car;
+  });
+}
+
+// The component tests (mode 06) of a reading, for their way to the limit.
+export function addLimits(vin: string, rows: MonitorRow[], when = isoNow()): void {
+  changeCar(vin, (car) => {
+    const limits = withReading(car.limits, rows, when);
+    return limits && { ...car, limits };
   });
 }
 
@@ -462,6 +472,7 @@ export function importGarage(text: string): number {
       fuel: c.fuel ?? [],
       services: (c.services ?? []).map((s) => ({ ...s, id: s.id || uuid() })),
       ...(c.scans?.length ? { scans: joinScans([], c.scans) } : {}),
+      ...(c.limits?.times?.length ? { limits: joinLimits({ times: [], tests: [] }, c.limits) } : {}),
     }));
   const cars = structuredClone(garageStore.get().cars);
   let count = 0;
@@ -479,6 +490,7 @@ export function importGarage(text: string): number {
       if (!mine.fuel.some((m) => m.date === f.date && Math.abs(m.odometerKm - f.odometerKm) < 0.5)) mine.fuel.push(f);
     for (const s of car.services) if (!mine.services.some((m) => m.id === s.id)) mine.services.push(s);
     if (car.scans) mine.scans = joinScans(mine.scans ?? [], car.scans);
+    if (car.limits) mine.limits = joinLimits(mine.limits, car.limits);
     count++;
   }
   commit(cars);

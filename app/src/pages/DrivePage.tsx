@@ -5,13 +5,15 @@
 // screen and stops again when left. In full screen only the values and the
 // warnings are left, each as large as its part of the screen allows, also on
 // a phone held sideways.
-import { useCallback, useEffect, useMemo, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { Icon, type IconName } from "../components/Icon";
 import { Button, Check, EmptyState, Page } from "../components/ui";
 import { localeNumber, t, translator } from "../i18n";
 import { useBack } from "../lib/back";
 import { fillScreen } from "../lib/fullScreen";
 import { usePageActive } from "../lib/hooks";
+import { say, useSpeech } from "../lib/speech";
+import { WarningTalk, type Spoken } from "../lib/warningTalk";
 import { navigate } from "../shell/nav";
 import { startLive, stopLive } from "../state/liveRun";
 import { useLiveRows } from "../state/liveView";
@@ -45,6 +47,26 @@ export function driveWarnings(values: Map<number, Reading>, mil: boolean, faults
   if (unread) out.push({ icon: "alert", text: tu("Neue Fehlercodes lassen sich gerade nicht abfragen, der letzte Stand gilt weiter."), tone: "var(--warn)" });
   const odd = [...values].some(([pid, r]) => r.warn && pid !== 0x05 && pid !== 0x42);
   if (odd) out.push({ icon: "alert", text: tu("Ein Wert liegt außerhalb des üblichen Bereichs"), tone: "var(--warn)" });
+  return out;
+}
+
+// The ones a driver has to know without looking. A lamp and stored faults
+// are on the dashboard anyway, "a value is unusual" helps nobody at the wheel.
+export function spokenWarnings(values: Map<number, Reading>, mil: boolean, fresh: readonly { code: string; text: string }[]): Spoken[] {
+  const out: Spoken[] = [];
+  const coolant = values.get(0x05);
+  if (coolant && coolant.value >= 110) out.push({ key: "hot", text: tu("Motor zu heiß, anhalten und abkühlen lassen"), measured: true, repeat: true });
+  // With the engine off the battery is alone, that is no fault. Cars without
+  // an engine speed (electric ones) always count as running.
+  const speed = values.get(0x0c);
+  const volts = values.get(0x42);
+  if (volts && (!speed || speed.value >= 400)) {
+    if (volts.value > 0 && volts.value < 12) out.push({ key: "low", text: tu("Spannung zu niedrig, die Lichtmaschine lädt nicht"), measured: true });
+    if (volts.value > 15) out.push({ key: "high", text: tu("Spannung zu hoch, der Regler überlädt"), measured: true });
+  }
+  if (mil) out.push({ key: "mil", text: tu("Motorkontrollleuchte an") });
+  // The code letter by letter, or P0300 becomes "p three hundred".
+  for (const f of fresh) out.push({ key: f.code, text: t("caruspex::MainWindow", "Neuer Fehlercode: %1", `${[...f.code].join(" ")}, ${f.text}`) });
   return out;
 }
 
@@ -101,6 +123,27 @@ export default function DrivePage() {
   useEffect(() => {
     if (!active) setFull(false);
   }, [active]);
+
+  // Warnings read aloud, while the page is on screen.
+  const link = useSession((s) => s.link);
+  const speaking = active && settings.speakWarnings;
+  const hasVoice = useSpeech(speaking);
+  const talk = useRef<WarningTalk | null>(null);
+  const wasConnected = useRef(false);
+  useEffect(() => {
+    if (!speaking) {
+      talk.current = null;
+      wasConnected.current = false;
+      return;
+    }
+    if (connected) {
+      talk.current ??= new WarningTalk();
+      for (const text of talk.current.next(spokenWarnings(values, mil, fresh), Date.now())) say(text);
+    } else if (wasConnected.current && link === "error") {
+      say(linkText);
+    }
+    wasConnected.current = connected;
+  }, [speaking, connected, link, linkText, values, mil, fresh]);
 
   const warnings = driveWarnings(values, mil, faults, unread && settings.watchFaults);
 
@@ -174,6 +217,19 @@ export default function DrivePage() {
           <Check checked={settings.watchFaults} onChange={(watchFaults) => void applySettings({ ...settings, watchFaults })}>
             {t("caruspex::SettingsPage", "Während der Messung auf neue Fehlercodes achten")}
           </Check>
+          <Check
+            checked={settings.speakWarnings}
+            onChange={(speakWarnings) => {
+              void applySettings({ ...settings, speakWarnings });
+              // Lets one hear at once whether it works and how loud it is.
+              if (speakWarnings) say(tu("Warnungen vorlesen"));
+            }}
+          >
+            {tu("Warnungen vorlesen")}
+          </Check>
+          {speaking && hasVoice === false ? (
+            <div className="hint">{tu("Auf diesem Gerät ist keine Stimme für diese Sprache installiert, die ohne Internet auskommt.")}</div>
+          ) : null}
         </>
       )}
     </Page>

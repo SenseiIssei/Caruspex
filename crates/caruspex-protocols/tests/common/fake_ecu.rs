@@ -21,6 +21,16 @@ pub struct FakeEcu {
     pub actuator_test_data: Vec<u8>,
     pub adaptation_value: i32,
     pub actuator_name: String,
+    /// The steps of an output test as an ME7 names them, one block F5 with
+    /// a number each, then the end; empty for a unit that sends
+    /// `actuator_name`. The next step only comes once the last answer was
+    /// acknowledged.
+    pub actuator_steps: Vec<u16>,
+    /// How long the unit takes before it answers a step.
+    pub actuator_delay_ms: u64,
+    actuator_unconfirmed: bool,
+    /// The next byte takes this long.
+    delay_ms: u64,
     pub last_adaptation_channel: i32,
     pub actuator_test_count: i32,
     pub clear_was_called: bool,
@@ -77,6 +87,10 @@ impl FakeEcu {
             actuator_test_data: vec![0x00],
             adaptation_value: 128,
             actuator_name: "Tankentlueftungsventil N80".into(),
+            actuator_steps: Vec::new(),
+            actuator_delay_ms: 0,
+            actuator_unconfirmed: false,
+            delay_ms: 0,
             last_adaptation_channel: -1,
             actuator_test_count: 0,
             clear_was_called: false,
@@ -159,7 +173,12 @@ impl FakeEcu {
         match title {
             // During the introduction: next identification block, otherwise
             // done.
-            block::ACK => self.next_identification_or_ack(),
+            block::ACK => {
+                self.actuator_unconfirmed = false;
+                self.next_identification_or_ack();
+            }
+            // Busy with the step before: no answer.
+            block::ACTUATOR_TEST if self.actuator_unconfirmed => {}
             block::READ_FAULTS => {
                 let faults = self.fault_payload.clone();
                 self.begin_block(block::FAULT_LIST, &faults);
@@ -209,6 +228,19 @@ impl FakeEcu {
                 self.actuator_test_count += 1;
                 if !self.supports_actuator_test || payload != self.actuator_test_data {
                     self.begin_block(block::NOT_SUPPORTED, &[]);
+                } else if !self.actuator_steps.is_empty() {
+                    self.delay_ms = self.actuator_delay_ms;
+                    match self
+                        .actuator_steps
+                        .get(self.actuator_test_count as usize - 1)
+                    {
+                        Some(number) => {
+                            self.actuator_unconfirmed = true;
+                            let number = number.to_be_bytes();
+                            self.begin_block(0xF5, &number);
+                        }
+                        None => self.begin_block(block::ACK, &[]),
+                    }
                 } else {
                     let name = self.actuator_name.clone();
                     self.begin_block(block::ASCII_DATA, name.as_bytes());
@@ -245,7 +277,11 @@ impl ByteStream for FakeEcu {
         true
     }
 
-    fn read_byte(&mut self, _timeout_ms: u64) -> Option<u8> {
+    fn read_byte(&mut self, timeout_ms: u64) -> Option<u8> {
+        // Only what the unit says after the echo is late.
+        if self.to_tester.len() == 1 && std::mem::take(&mut self.delay_ms) > timeout_ms {
+            return None;
+        }
         self.to_tester.pop_front()
     }
 
