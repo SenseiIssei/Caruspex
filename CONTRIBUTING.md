@@ -155,6 +155,7 @@ python tools/i18n_rust.py --strict
 python tools/readme_languages.py --check
 python docs/site/build.py --check
 python tools/dist_manifests.py --check-templates
+python tools/check_cra.py
 
 npm --prefix app ci
 python tools/gen_notices.py --check
@@ -177,12 +178,16 @@ What else runs in the CI:
   again (`bash tools/smoke_test.sh smoke`). You rarely need these locally.
 - **Android**: an unsigned APK for arm64 (see [docs/android.md](docs/android.md)).
 - **Sanitizers**: AddressSanitizer and Rust's undefined behaviour checks on the modules with `unsafe` code,
-  on nightly. It may fail without blocking a pull request.
+  on a nightly pinned to one day. It does not block a pull request, but a release waits for it.
+- **Cyber Resilience Act**: `python tools/check_cra.py` fails when a document in `docs/cra` is missing or was last
+  read more than ten minor versions ago, when a check that `docs/cra/requirements.md` relies on is gone or may fail
+  unnoticed, when an action is not pinned, or when a new file with dependencies is known to neither the audit nor
+  Dependabot. Its message says what to do.
 - **SBOM**: `python tools/sbom.py --check` builds the software bills of materials (CycloneDX) of every platform
   from `Cargo.lock` and `app/package-lock.json` and checks them; the release attaches them.
-- **Audit** (`.github/workflows/audit.yml`): `python tools/audit.py` looks up every crate and the npm packages of
-  the interface in the RustSec and npm advisory databases, on dependency changes and once a week. It needs
-  `cargo install cargo-audit --locked`. A finding that does not affect Caruspex goes into
+- **Audit** (`.github/workflows/audit.yml`): `python tools/audit.py` looks up every crate, the npm packages of
+  the interface and the Python and Gradle packages in the RustSec, npm and OSV databases, on dependency changes,
+  once a week and before a release. It needs `cargo install cargo-audit --locked` (not with `--osv-only`). A finding that does not affect Caruspex goes into
   `tools/audit_exceptions.toml` with a reason and an expiry date ([SECURITY.md](SECURITY.md#dependencies)).
 
 Pull requests from forks run all of this without any secrets. Signing and the release only run for version

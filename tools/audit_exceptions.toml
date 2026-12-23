@@ -1,4 +1,4 @@
-# Accepted findings of tools/audit.py (RustSec and npm audit).
+# Accepted findings of tools/audit.py (RustSec, npm audit and osv.dev).
 #
 # Only for a finding that does not affect Caruspex: the vulnerable function is
 # not used, the platform is not built, the package is not shipped. Every entry
@@ -6,7 +6,7 @@
 # the audit fails until the entry is checked again (renewed or removed).
 #
 # [[exception]]
-# id = "RUSTSEC-2026-0000"     # or the GHSA id that npm audit shows
+# id = "RUSTSEC-2026-0000"     # or the GHSA id that npm audit or osv.dev shows
 # package = "name-of-the-crate"
 # reason = "Why Caruspex is not affected, with the file or function that shows it."
 # expires = 2027-03-31
@@ -40,3 +40,11 @@ id = "RUSTSEC-2026-0372"
 package = "zvariant_derive"
 reason = "Build time only (proc macro), Linux only, through zbus 5 of tauri-plugin-opener 2.7.3 and tauri-plugin-single-instance 2.5.5. Unmaintained as a separate crate because it moved into zbus 6, no known vulnerability."
 expires = 2027-05-20
+
+# Checked on 23 December 2026 for Caruspex 0.31.
+
+[[exception]]
+id = "GHSA-rr9w-vmjp-9cg9"
+package = "pillow"
+reason = "Not shipped: only .github/workflows/pages.yml installs it, to write small copies of our own screenshots. The advisory is about ImageMath, docs/site/build.py only opens and resizes images. No fixed version exists yet (13.0.0 is the newest)."
+expires = 2027-03-31
