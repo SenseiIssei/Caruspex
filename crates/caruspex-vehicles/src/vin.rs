@@ -416,8 +416,9 @@ static WMI: &[WmiEntry] = &[
     w("JN3", "Nissan Motor Co.", "Nissan", UNK, NO_CODE, NO_COUNTRY),
     w("JNA", "UD Trucks (Nissan Diesel)", "UD Trucks", STD, NO_CODE, NO_COUNTRY),
     w("JNE", "UD Trucks (Nissan Diesel)", "UD Trucks", STD, NO_CODE, NO_COUNTRY),
-    // Only in the register of New Zealand, 1,457 trucks.
-    w("JNB", "UD Trucks (Nissan Diesel)", "UD Trucks", UNK, NO_CODE, NO_COUNTRY),
+    // Only in the register of New Zealand, about 3,500 trucks, all with a 0 at
+    // position 10.
+    w("JNB", "UD Trucks (Nissan Diesel)", "UD Trucks", NO_YEAR, NO_CODE, NO_COUNTRY),
     w("JN6", "Nissan Motor Co.", "Nissan", UNK, NO_CODE, NO_COUNTRY),
     w("JN8", "Nissan Motor Co.", "Nissan", UNK, NO_CODE, NO_COUNTRY),
     w("JNK", "Nissan Motor Co. (Infiniti)", "Infiniti", UNK, NO_CODE, NO_COUNTRY),

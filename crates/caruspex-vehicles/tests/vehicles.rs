@@ -133,6 +133,24 @@ fn european_model_years_keep_the_alternative() {
     assert_eq!(no_year.model_year, 0);
 }
 
+// Counted in the register of New Zealand: position 10 is always 0 with Maruti
+// and the older UD trucks, and a letter that is no year with Nissan of Spain,
+// Thailand and India.
+#[test]
+fn nissan_and_ud_write_a_year_only_in_some_plants() {
+    let _g = lock();
+    for (vin, year) in [
+        ("JNBMK211A0AA12345", 0),
+        ("JNCMK25E07A123456", 2007),
+        ("VSKCTND40U0123456", 0),
+        ("MNTCB2D23A0012345", 0),
+        ("MBHZF63S00G123456", 0),
+        ("VWASHTF2475123456", 2007),
+    ] {
+        assert_eq!(decode_vin(vin, 2026).model_year, year, "{vin}");
+    }
+}
+
 #[test]
 fn wmi_lookups_cover_old_and_new_makers() {
     let _g = lock();

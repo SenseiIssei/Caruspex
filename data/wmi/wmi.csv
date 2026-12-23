@@ -58,7 +58,7 @@ TW1,Toyota Caetano Portugal,Toyota,UNK,NO_CODE,NO_COUNTRY
 U6Y,Kia Slovakia (SUV),Kia,STD,NO_CODE,NO_COUNTRY
 UU1,Dacia,Dacia,UNK,NO_CODE,NO_COUNTRY
 UU6,Daewoo Automobile Romania,Daewoo,STD,NO_CODE,NO_COUNTRY
-VSK,Nissan Motor Ibérica,Nissan,UNK,NO_CODE,NO_COUNTRY
+VSK,Nissan Motor Ibérica,Nissan,NO_YEAR,NO_CODE,NO_COUNTRY
 VSE,Santana Motor (Suzuki),Suzuki,UNK,NO_CODE,NO_COUNTRY
 VS6,Ford España,Ford,UNK,NO_CODE,NO_COUNTRY
 SUP,FSO / Daewoo-FSO,Daewoo|FSO,STD,NO_CODE,NO_COUNTRY
@@ -525,15 +525,15 @@ ZSN,Cirelli Motor Company,Cirelli,UNK,NO_CODE,NO_COUNTRY
 LX4,Zhidou,Zhidou,UNK,NO_CODE,NO_COUNTRY
 VGP,JDM,JDM,UNK,NO_CODE,NO_COUNTRY
 ZD6,Grecav,Grecav,UNK,NO_CODE,NO_COUNTRY
-JNC,UD Trucks (Nissan Diesel),UD Trucks,UNK,NO_CODE,NO_COUNTRY
-JPC,UD Trucks (Nissan Diesel),UD Trucks,UNK,NO_CODE,NO_COUNTRY
+JNC,UD Trucks (Nissan Diesel),UD Trucks,STD,NO_CODE,NO_COUNTRY
+JPC,UD Trucks (Nissan Diesel),UD Trucks,STD,NO_CODE,NO_COUNTRY
 ADD,UD Trucks Southern Africa,UD Trucks,UNK,NO_CODE,NO_COUNTRY
 LUD,Dongfeng Nissan Diesel,UD Trucks,STD,NO_CODE,NO_COUNTRY
 7B2,Nissan Diesel (New Zealand),UD Trucks,UNK,NO_CODE,NO_COUNTRY
 VNV,Nissan (Renault),Nissan,NO_YEAR,NO_CODE,IN_FRANCE
-VWA,Nissan Vehículos Industriales,Nissan,NO_YEAR,NO_CODE,NO_COUNTRY
+VWA,Nissan Vehículos Industriales,Nissan,STD,NO_CODE,NO_COUNTRY
 MDH,Nissan Motor India,Nissan|Datsun,NO_YEAR,NO_CODE,NO_COUNTRY
 MNT,Nissan Motor Thailand,Nissan,NO_YEAR,NO_CODE,NO_COUNTRY
 MHB,Nissan Motor Indonesia,Nissan,NO_YEAR,NO_CODE,NO_COUNTRY
-MBH,Maruti Suzuki India,Suzuki|Nissan,UNK,NO_CODE,NO_COUNTRY
+MBH,Maruti Suzuki India,Suzuki|Nissan,NO_YEAR,NO_CODE,NO_COUNTRY
 MMA,Mitsubishi Motors Thailand,Mitsubishi,STD,NO_CODE,NO_COUNTRY
