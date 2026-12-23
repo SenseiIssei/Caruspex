@@ -11,10 +11,12 @@ import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeom
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { CarZone } from "../api/types";
 import type { BusKind, CarLayout, EcuNode, Layer, Material, Part, Tube, Vec3, Wheel } from "./layout";
-import { BUSES, LAYERS, faceLine, lampOutlines } from "./layout";
+import { BUSES, LAYERS } from "./layout";
 import { bodyDetails } from "./body/details";
 import { bodyInput } from "./body/input";
 import { bodyMaterials } from "./body/look";
+import type { AnyBody } from "./body/build";
+import type { HeavyParts } from "./body/heavy";
 import type { PackedBody } from "./body/panels";
 import { requestBody } from "./body/request";
 import type { Aside } from "./aside";
@@ -321,88 +323,6 @@ function floorTexture(light: boolean, accent: string): THREE.Texture {
   return tex;
 }
 
-// The outline strokes as pairs of points (x, y, z, x, y, z, ...).
-export function outlineSegments(layout: CarLayout): number[] {
-  const hull = layout.hull;
-  const p = hull.profile;
-  const segments: number[] = [];
-  const at = (u: number, y: number, side: number): Vec3 => [hull.xAt(u), y, side * (hull.halfWidth(u, y) + 0.003)];
-  const line = (pts: Vec3[]) => {
-    for (let i = 0; i + 1 < pts.length; i++) segments.push(...pts[i]!, ...pts[i + 1]!);
-  };
-  const sample = (from: number, to: number, f: (t: number) => Vec3, n = 40) => {
-    const out: Vec3[] = [];
-    for (let i = 0; i <= n; i++) out.push(f(from + ((to - from) * i) / n));
-    return out;
-  };
-  const [frontBottom, frontTop, rearBottom, rearTop] = p.dlo;
-  const belt = (u: number) => hull.beltAt(u) + 0.015;
-  const roof = (u: number) => Math.min(hull.top(u), p.glassTop) - 0.045;
-  // Over an open rear only a bed's walls carry lines: they stand where the
-  // envelope is.
-  const drawn = (u: number) => u >= p.open || p.bed !== null;
-  const kinked = (k: number) => p.kink * (1 - Math.min(1, k / 0.4));
-  for (const side of [1, -1]) {
-    // Window opening: window line, A-pillar, roof edge, last pillar.
-    if (rearBottom < frontBottom) {
-      line(sample(rearBottom + p.kink, frontBottom, (u) => at(u, belt(u), side)));
-      line(sample(0, 1, (k) => {
-        const u = frontBottom + (frontTop - frontBottom) * k;
-        return at(u, Math.min(roof(u), belt(frontBottom) + (roof(frontTop) - belt(frontBottom)) * k), side);
-      }, 16));
-      if (rearTop < frontTop) line(sample(rearTop, frontTop, (u) => at(u, roof(u), side)));
-      line(sample(0, 1, (k) => {
-        const u = rearBottom + (rearTop - rearBottom) * k + kinked(k);
-        return at(u, Math.min(roof(u), belt(rearBottom) + (roof(rearTop) - belt(rearBottom)) * k), side);
-      }, 16));
-      for (const pillar of p.pillars) {
-        if (roof(pillar) > belt(pillar)) line(sample(belt(pillar), roof(pillar), (y) => at(pillar, y, side), 10));
-      }
-    }
-    // Door seams below the window line.
-    for (const seam of p.seams) {
-      const u = hull.station(seam.x);
-      if (seam.top > seam.bottom + 0.05 && drawn(u)) line(sample(seam.top, seam.bottom, (y) => at(u, y, side), 12));
-    }
-    // The rail of a sliding door.
-    if (p.rail) {
-      const [from, to, y] = p.rail;
-      line(sample(hull.station(from), hull.station(to), (u) => at(u, y, side), 12));
-    }
-    // Wheel arches.
-    for (const w of layout.wheels.filter((w) => Math.sign(w.center[2]) === side && drawn(hull.station(w.center[0])))) {
-      const r = w.radius + 0.05;
-      const pts: Vec3[] = [];
-      for (let i = 0; i <= 24; i++) {
-        const a = Math.PI * 0.08 + (Math.PI * 0.84 * i) / 24;
-        const x = w.center[0] + Math.cos(a) * r;
-        const y = w.center[1] + Math.sin(a) * r;
-        const u = hull.station(x);
-        const half = hull.halfWidth(u, Math.max(y, hull.bottom(u) + 0.01));
-        pts.push([x, y, side * Math.max(half, Math.abs(w.center[2]) + w.width / 2) + side * 0.004]);
-      }
-      line(pts);
-    }
-  }
-  // A windscreen that ends below the roof (a high roof, a truck, a bus):
-  // its top and bottom edge across the front.
-  if (p.glassTop < 99) {
-    line(faceLine(hull, hull.belt + 0.02, "front"));
-    line(faceLine(hull, p.glassTop - 0.02, "front"));
-  }
-  // Base of the windscreen and of the rear window, across the car (none
-  // where there is no rear window).
-  for (const u of p.tail < p.roofRear ? [p.cowl, p.tail + 0.004] : [p.cowl]) {
-    const y = hull.beltAt(u) + 0.02;
-    const half = hull.halfWidth(u, y);
-    if (half <= 0) continue;
-    const pts: Vec3[] = [];
-    for (let i = 0; i <= 20; i++) pts.push([hull.xAt(u), y + 0.004, -half + (2 * half * i) / 20]);
-    line(pts);
-  }
-  return segments;
-}
-
 // How long found faults pulse before they glow steadily.
 const PULSE_MS = 14_000;
 
@@ -470,9 +390,9 @@ export class XrayScene {
   // The bodywork of a motorcycle in glass (not picked, not highlighted).
   private shells: THREE.Mesh[] = [];
   // The body mesh of the current car, and the one being computed.
-  private skin: { key: string; mesh: THREE.BufferGeometry; edges: THREE.BufferGeometry; creases: THREE.BufferGeometry } | null = null;
+  private skin: BodySkin | null = null;
   private bodyKey = "";
-  private bodyRequest: Aside<PackedBody> | null = null;
+  private bodyRequest: Aside<AnyBody> | null = null;
   private bodyReady: Promise<void> = Promise.resolve();
   // The table of surfaces of the detailed parts, one per theme.
   private finishes: FinishTable | null = null;
@@ -627,13 +547,10 @@ export class XrayScene {
     this.explodeMeshes = [];
 
     // A motorcycle has no closed body: its bodywork comes as glass parts.
-    if (!panelled(layout)) {
+    if (layout.vehicle === "car") this.requestSkin(layout);
+    else {
       this.bodyRequest?.cancel();
       this.bodyRequest = null;
-    }
-    if (layout.vehicle === "car") {
-      if (panelled(layout)) this.requestSkin(layout);
-      else this.buildHull(layout);
     }
     this.wheelGroup.visible = true;
     this.buildFloor(layout);
@@ -729,7 +646,7 @@ export class XrayScene {
     this.bodyReady = request.result.then((body) => {
       if (this.disposed || this.bodyRequest !== request) return;
       this.bodyRequest = null;
-      this.skin = { key, ...skinGeometry(body) };
+      this.skin = { key, ...skinGeometry(body), heavy: body.heavy ? heavyGeometry(body.heavy) : null };
       if (this.shell) return;
       this.showSkin(this.skin);
       this.applyHighlight();
@@ -737,7 +654,7 @@ export class XrayScene {
     });
   }
 
-  private showSkin(skin: { mesh: THREE.BufferGeometry; edges: THREE.BufferGeometry; creases: THREE.BufferGeometry }): void {
+  private showSkin(skin: BodySkin): void {
     const pal = this.palette;
     const { depth, color } = bodyMaterials(pal);
     this.glass.push(color);
@@ -746,30 +663,51 @@ export class XrayScene {
     const joints = line(pal.light ? 0.62 : 0.6);
     const pressed = line(pal.light ? 0.3 : 0.28);
     const body = this.layerGroups.get("body")!;
-    const details = bodyDetails(this.layout!, this.quality);
+    const { heavy } = skin;
+    const details = heavy?.fittings ?? bodyDetails(this.layout!, this.quality);
     const solid = this.detailMaterial("metal");
     solid.transparent = false;
     const headLight = new THREE.MeshBasicMaterial({ color: pal.light ? "#ffffff" : "#eaf2ff", toneMapped: false });
     const tailLight = new THREE.MeshBasicMaterial({ color: pal.light ? "#e02a26" : "#ff4a42", toneMapped: false });
-    // The left half and its mirror image.
+    // The left half and its mirror image; of a truck or bus also what only
+    // one side has.
     for (const side of [1, -1]) {
-      const add = (o: THREE.Object3D, name: string, order: number) => {
+      const add = (o: THREE.Object3D, name: string, order: number, keep = true) => {
         o.scale.z = side;
         o.name = name;
         o.renderOrder = order;
         // The geometry belongs to the scene, not to this drawing of it.
-        o.userData.keepGeometry = name !== "lamps";
+        o.userData.keepGeometry = keep;
         body.add(o);
       };
-      add(new THREE.Mesh(skin.mesh, depth), "hull", 10);
-      add(new THREE.Mesh(skin.mesh, color), "hull", 11);
-      add(new THREE.LineSegments(skin.edges, joints), "outline", 12);
-      add(new THREE.LineSegments(skin.creases, pressed), "outline", 12);
-      add(new THREE.Mesh(details.clear, depth), "lamps", 10);
-      add(new THREE.Mesh(details.clear, color), "lamps", 11);
-      add(new THREE.Mesh(details.solid, solid), "lamps", 0);
-      add(new THREE.Mesh(details.head, headLight), "lamps", 0);
-      add(new THREE.Mesh(details.tail, tailLight), "lamps", 0);
+      for (const piece of [skin, side > 0 ? heavy?.left : heavy?.right]) {
+        if (!piece) continue;
+        add(new THREE.Mesh(piece.mesh, depth), "hull", 10);
+        add(new THREE.Mesh(piece.mesh, color), "hull", 11);
+        add(new THREE.LineSegments(piece.edges, joints), "outline", 12);
+        add(new THREE.LineSegments(piece.creases, pressed), "outline", 12);
+      }
+      const fit = (geo: THREE.BufferGeometry, material: THREE.Material, order: number) => {
+        if (geo.index!.count) add(new THREE.Mesh(geo, material), "lamps", order, !!heavy);
+      };
+      fit(details.clear, depth, 10);
+      fit(details.clear, color, 11);
+      fit(details.solid, solid, 0);
+      fit(details.head, headLight, 0);
+      fit(details.tail, tailLight, 0);
+      if (heavy && side > 0) {
+        fit(heavy.fittings.onlyClear, depth, 10);
+        fit(heavy.fittings.onlyClear, color, 11);
+        fit(heavy.fittings.onlySolid, solid, 0);
+      }
+    }
+    // The box and the mudguards belong to this body: their plain shapes in
+    // the layout step back, once the parts are drawn as well.
+    if (heavy) {
+      void Promise.resolve().then(() => this.detailsReady).then(() => {
+        for (const o of body.children) if (o.name === "cargo-box" || o.name.startsWith("mudguard-")) o.visible = false;
+        this.invalidate();
+      });
     }
     this.invalidate();
   }
@@ -778,170 +716,17 @@ export class XrayScene {
     this.skin?.mesh.dispose();
     this.skin?.edges.dispose();
     this.skin?.creases.dispose();
+    const heavy = this.skin?.heavy;
+    if (heavy) {
+      for (const piece of [heavy.left, heavy.right]) for (const g of piece ? [piece.mesh, piece.edges, piece.creases] : []) g.dispose();
+      for (const g of Object.values(heavy.fittings)) g.dispose();
+    }
     this.skin = null;
   }
 
   // For the pictures of tools/xray_bench.py: body and parts have arrived.
   whenReady(): Promise<void> {
     return Promise.all([this.bodyReady, this.detailsReady]).then(() => undefined);
-  }
-
-  private buildHull(layout: CarLayout): void {
-    const hull = layout.hull;
-    const p = hull.profile;
-    const S = 160;
-    const R = 96;
-    const positions = new Float32Array((S + 1) * R * 3);
-    const tops = new Float32Array((S + 1) * R);
-    // Over an open rear (a pickup's bed, a truck's frame, the spare wheel)
-    // the hull is only the envelope: the body starts where it ends.
-    const u0 = Math.max(0, Math.min(0.9, p.open));
-    // The side windows end at the top of the glass, not always at the roof.
-    const glassTop = (top: number) => Math.min(top, p.glassTop);
-    for (let i = 0; i <= S; i++) {
-      const t = i / S;
-      const u = u0 + (1 - u0) * (0.5 - 0.5 * Math.cos(Math.PI * t));
-      const top = glassTop(hull.top(u));
-      for (let k = 0; k < R; k++) {
-        const theta = -Math.PI / 2 + (2 * Math.PI * k) / R;
-        const q = hull.section(u, theta);
-        const at = (i * R + k) * 3;
-        positions[at] = q[0];
-        positions[at + 1] = q[1];
-        positions[at + 2] = q[2];
-        tops[i * R + k] = top;
-      }
-    }
-    const index: number[] = [];
-    for (let i = 0; i < S; i++) {
-      for (let k = 0; k < R; k++) {
-        const a = i * R + k;
-        const b = i * R + ((k + 1) % R);
-        const c = (i + 1) * R + k;
-        const d = (i + 1) * R + ((k + 1) % R);
-        index.push(a, c, b, b, c, d);
-      }
-    }
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-    geo.setAttribute("aTop", new THREE.BufferAttribute(tops, 1));
-    geo.setIndex(index);
-    geo.computeVertexNormals();
-    // The flat wall where an open rear begins: the cab's back wall, the
-    // front wall of a bed, the tail door behind a spare wheel. Its own
-    // vertices, so its normals do not bend the sides.
-    const geos = [geo];
-    if (u0 > 0) {
-      const wall = new Float32Array((R + 1) * 3);
-      const ring = (k: number) => hull.section(u0, -Math.PI / 2 + (2 * Math.PI * k) / R);
-      let cy = 0;
-      for (let k = 0; k < R; k++) cy += ring(k)[1] / R;
-      wall.set([hull.xAt(u0), cy, 0], 0);
-      for (let k = 0; k < R; k++) wall.set(ring(k), (k + 1) * 3);
-      const fan: number[] = [];
-      for (let k = 0; k < R; k++) fan.push(0, 1 + ((k + 1) % R), 1 + k);
-      const cap = new THREE.BufferGeometry();
-      cap.setAttribute("position", new THREE.BufferAttribute(wall, 3));
-      cap.setAttribute("aTop", new THREE.BufferAttribute(new Float32Array(R + 1).fill(glassTop(hull.top(u0))), 1));
-      cap.setAttribute("normal", new THREE.BufferAttribute(new Float32Array((R + 1) * 3).map((_, j) => (j % 3 === 0 ? -1 : 0)), 3));
-      cap.setIndex(fan);
-      geos.push(cap);
-    }
-
-    const pal = this.palette;
-    const tint = pal.light ? new THREE.Color("#5f7196") : new THREE.Color(pal.accent).lerp(new THREE.Color(pal.sky), 0.45).multiplyScalar(0.55);
-    const rim = pal.light ? new THREE.Color("#2b3b63") : new THREE.Color(pal.sky).lerp(new THREE.Color("#ffffff"), 0.25);
-    const windowTint = pal.light ? new THREE.Color("#22304f") : new THREE.Color("#03060c");
-    const sky = pal.light ? new THREE.Color("#f2f5fb") : new THREE.Color("#2a3552");
-    const ground = pal.light ? new THREE.Color("#8a93a8") : new THREE.Color("#06080d");
-    const pillars = Array.from({ length: 16 }, (_, i) => p.pillars[i] ?? -1);
-    const pillarWidths = Array.from({ length: 16 }, (_, i) => p.pillarWidths[i] ?? 0);
-    const dlo = new THREE.Vector4(...p.dlo);
-    const make = (side: THREE.Side, opacity: number, windowAlpha: number, order: number) => {
-      const m = new THREE.ShaderMaterial({
-        vertexShader: GLASS_VERTEX,
-        fragmentShader: GLASS_FRAGMENT,
-        transparent: true,
-        depthWrite: false,
-        clipping: true,
-        side,
-        uniforms: {
-          uTint: { value: tint },
-          uRim: { value: rim },
-          uWindow: { value: windowTint },
-          uSky: { value: sky },
-          uGround: { value: ground },
-          uOpacity: { value: opacity },
-          uWindowAlpha: { value: windowAlpha },
-          uFade: { value: 1 },
-          uBelt: { value: hull.belt },
-          uBeltRear: { value: p.beltRear * hull.height },
-          uRear: { value: hull.rear },
-          uLength: { value: hull.length },
-          uCowl: { value: p.cowl },
-          uRoofFront: { value: p.roofFront },
-          uRoofRear: { value: p.roofRear },
-          uTail: { value: p.tail },
-          uDlo: { value: dlo },
-          uPillars: { value: pillars },
-          uPillarW: { value: pillarWidths },
-          uBeltRun: { value: p.beltRun ?? p.dlo[2] },
-          uGlassTop: { value: p.glassTop },
-          uKink: { value: p.kink },
-          uGraphic: { value: 1 },
-          uWindowAll: { value: 0 },
-        },
-      });
-      for (const g of geos) {
-        const mesh = new THREE.Mesh(g, m);
-        mesh.renderOrder = order;
-        mesh.name = "hull";
-        this.layerGroups.get("body")!.add(mesh);
-      }
-      this.glass.push(m);
-    };
-    make(THREE.BackSide, pal.light ? 0.05 : 0.035, pal.light ? 0.16 : 0.2, 10);
-    make(THREE.FrontSide, pal.light ? 0.07 : 0.05, pal.light ? 0.34 : 0.4, 11);
-    this.buildOutline(layout, rim);
-    this.buildLamps(layout, rim);
-  }
-
-  // Headlights, tail lights and the grille opening as lines on the glass,
-  // so the front and the rear read as such from any side: lamps in their
-  // light colours, the openings in the colour of the outline.
-  private buildLamps(layout: CarLayout, rim: THREE.Color): void {
-    const lamps = lampOutlines(layout.hull);
-    const light = this.palette.light;
-    const group = new THREE.Group();
-    group.name = "lamps";
-    const add = (loops: Vec3[][], color: THREE.Color, opacity: number) => {
-      const segments: number[] = [];
-      for (const l of loops) for (let i = 0; i + 1 < l.length; i++) segments.push(...l[i]!, ...l[i + 1]!);
-      if (!segments.length) return;
-      const geo = new THREE.BufferGeometry();
-      geo.setAttribute("position", new THREE.Float32BufferAttribute(segments, 3));
-      const mat = new THREE.LineBasicMaterial({ color, transparent: true, opacity, depthWrite: false, toneMapped: false });
-      const lines = new THREE.LineSegments(geo, mat);
-      lines.renderOrder = 12;
-      group.add(lines);
-    };
-    add(lamps.head, new THREE.Color(light ? "#33476f" : "#f2f7ff"), light ? 0.75 : 0.8);
-    add(lamps.tail, new THREE.Color(light ? "#c0362c" : "#ff5f57"), light ? 0.8 : 0.85);
-    add(lamps.grille, rim, light ? 0.5 : 0.45);
-    this.layerGroups.get("body")!.add(group);
-  }
-
-  // Thin lines along the window opening, the pillars, the door seams and
-  // the wheel arches: the few strokes that make a glass blob read as a car.
-  private buildOutline(layout: CarLayout, color: THREE.Color): void {
-    const segments = outlineSegments(layout);
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute("position", new THREE.Float32BufferAttribute(segments, 3));
-    const mat = new THREE.LineBasicMaterial({ color, transparent: true, opacity: this.palette.light ? 0.45 : 0.4, depthWrite: false, toneMapped: false });
-    const lines = new THREE.LineSegments(geo, mat);
-    lines.renderOrder = 12;
-    lines.name = "outline";
-    this.layerGroups.get("body")!.add(lines);
   }
 
   // The wheels: per wheel one mesh for the tyre, one for rim, spokes and hub
@@ -1032,6 +817,18 @@ export class XrayScene {
   // spokes, the discs on one or both sides with their calipers.
   private motoWheel(w: Wheel, tyreMat: THREE.Material, rimMat: THREE.Material, discMat: THREE.MeshStandardMaterial, caliperMat: THREE.MeshStandardMaterial): THREE.Group {
     const g = new THREE.Group();
+    const wheel = this.details?.geometry.get(`wheel:${wheelKey(w)}:wheel`);
+    if (wheel) {
+      const brake = this.details?.geometry.get(`wheel:${wheelKey(w)}:brake`);
+      for (const [geo, material] of [[wheel, "tyre"], [brake, "metal"]] as const) {
+        if (!geo) continue;
+        const mesh = new THREE.Mesh(geo, this.detailMaterial(material));
+        mesh.userData.glow = geo === brake;
+        mesh.userData.keepGeometry = true;
+        g.add(mesh);
+      }
+      return g;
+    }
     const R = w.radius;
     const half = w.width / 2;
     const rim = R - w.width * 0.78;
@@ -1221,17 +1018,64 @@ export class XrayScene {
     };
   }
 
+  // The lacquered panels of a part with their joints, like the body of a car
+  // (showSkin): neither picked nor highlighted. All of them share the
+  // materials of the first one.
+  private addPanels(part: Part, to: THREE.Object3D, at?: Vec3): boolean {
+    const get = (piece: string) => this.details?.geometry.get(`part:${part.id}:${piece}`);
+    const panels = get("clear");
+    if (!panels) return false;
+    const pal = this.palette;
+    type Look = ReturnType<typeof bodyMaterials> & { joints: THREE.Material; pressed: THREE.Material };
+    let look = this.shells.find((m) => m.userData.look)?.userData.look as Look | undefined;
+    if (!look) {
+      const ink = pal.light ? new THREE.Color("#2b3d63") : new THREE.Color(pal.sky).lerp(new THREE.Color("#ffffff"), 0.4);
+      const line = (opacity: number) => new THREE.LineBasicMaterial({ color: ink, transparent: true, opacity, depthWrite: false, toneMapped: false });
+      look = { ...bodyMaterials(pal), joints: line(pal.light ? 0.62 : 0.6), pressed: line(pal.light ? 0.3 : 0.28) };
+      this.glass.push(look.color);
+    }
+    const add = (o: THREE.Object3D, order: number) => {
+      if (at) o.position.set(...at);
+      o.name = part.id;
+      o.renderOrder = order;
+      o.userData.keepGeometry = true;
+      to.add(o);
+    };
+    const color = new THREE.Mesh(panels, look.color);
+    color.userData.look = look;
+    add(new THREE.Mesh(panels, look.depth), 10);
+    add(color, 11);
+    for (const piece of ["joints", "pressed"] as const) {
+      const lines = get(piece);
+      if (lines) add(new THREE.LineSegments(lines, look[piece]), 12);
+    }
+    this.shells.push(color);
+    return true;
+  }
+
   private addPart(part: Part): void {
+    const group = this.layerGroups.get(part.layer)!;
+    if ((part.material === "shell" || part.material === "screen") && this.addPanels(part, group, part.center)) {
+      // What sits in or on the panels.
+      const inside = this.details?.geometry.get(`part:${part.id}`);
+      if (!inside) return;
+      const mesh = new THREE.Mesh(inside, this.detailMaterial("metal"));
+      mesh.position.set(...part.center);
+      mesh.name = part.id;
+      mesh.userData.keepGeometry = true;
+      group.add(mesh);
+      return;
+    }
     const geo = this.partGeometry(part);
     if (part.material === "shell" || part.material === "screen") {
-      // Bodywork: glass, seen through, not picked.
+      // Bodywork without panels of its own: plain glass, not picked.
       const top = new Float32Array(geo.getAttribute("position").count).fill(9);
       geo.setAttribute("aTop", new THREE.BufferAttribute(top, 1));
       const mesh = new THREE.Mesh(geo, this.glassMaterial(part.material === "screen"));
       mesh.position.set(...part.center);
       mesh.renderOrder = part.material === "screen" ? 11 : 10;
       mesh.name = part.id;
-      this.layerGroups.get(part.layer)!.add(mesh);
+      group.add(mesh);
       this.shells.push(mesh);
       return;
     }
@@ -1243,6 +1087,8 @@ export class XrayScene {
     mesh.position.set(...part.center);
     mesh.name = part.id;
     mesh.userData.pick = part.id;
+    // The clear glass of a lamp moves and hides with it.
+    this.addPanels(part, mesh);
     this.layerGroups.get(part.layer)!.add(mesh);
     this.partMeshes.set(part.id, mesh);
     this.partInfo.set(part.id, { zones: part.zones, baseOpacity: mat.opacity, color: mat.color.clone(), glow: detail ? 0.02 : this.palette.light ? 0.05 : 0.16 });
@@ -2325,13 +2171,27 @@ export interface XrayView {
   target: Vec3;
 }
 
-// Bodies the panels of body/ can draw; the others keep the smooth hull.
-function panelled(layout: CarLayout): boolean {
-  return !layout.heavy;
+interface SkinPiece {
+  mesh: THREE.BufferGeometry;
+  // Joints and openings, and pressed creases.
+  edges: THREE.BufferGeometry;
+  creases: THREE.BufferGeometry;
+}
+
+// The body of the car on the graphics card; of a truck or bus with what
+// only one side has and what is fixed to it.
+interface BodySkin extends SkinPiece {
+  key: string;
+  heavy: { left: SkinPiece | null; right: SkinPiece | null; fittings: Record<keyof HeavyParts["fittings"], THREE.BufferGeometry> } | null;
+}
+
+function heavyGeometry(parts: HeavyParts): NonNullable<BodySkin["heavy"]> {
+  const fittings = Object.fromEntries(Object.entries(parts.fittings).map(([key, m]) => [key, partGeometry({ key, ...m })])) as NonNullable<BodySkin["heavy"]>["fittings"];
+  return { left: parts.left && skinGeometry(parts.left), right: parts.right && skinGeometry(parts.right), fittings };
 }
 
 // The arrays go to the graphics card and are then let go.
-function skinGeometry(body: PackedBody): { mesh: THREE.BufferGeometry; edges: THREE.BufferGeometry; creases: THREE.BufferGeometry } {
+function skinGeometry(body: PackedBody): SkinPiece {
   const free = function (this: THREE.BufferAttribute | THREE.InterleavedBuffer) {
     (this as { array: unknown }).array = new Float32Array(0);
   };

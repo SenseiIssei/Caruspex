@@ -1,6 +1,7 @@
 // The body of a car cut into its panels: doors, bonnet, tailgate, bumpers,
 // panes and lamps, along curves drawn from the numbers of shape.ts. Pure
 // geometry without three.js; the scene turns the panels into meshes.
+import type { Hull } from "../layout";
 import { distanceTo, outline, smax, step01, stroke, type Point } from "./curves";
 import { cut, meshField, panel, type Panel, type Skin } from "./mesh";
 import { faceOf } from "./face";
@@ -49,6 +50,11 @@ export interface BodyModel {
 
 type C = [number, number] | [number, number, number];
 
+// The closed skin of the left half, before anything is cut out of it.
+export function bodySkin(hull: Hull, s: CarSurface, cell: number): Skin {
+  return meshField(s.f, { min: [hull.rear - 0.08, 0.06, 0], max: [hull.front + 0.08, hull.height + 0.08, hull.width / 2 + 0.08] }, cell);
+}
+
 export function buildBody(layout: BodyInput, cell = 0.014): BodyModel {
   const { frontAxle, rearAxle } = layout;
   const hull = hullOf(layout);
@@ -56,7 +62,7 @@ export function buildBody(layout: BodyInput, cell = 0.014): BodyModel {
   const { at, belt, roof, cowl, arch, sill } = s;
   const p = hull.profile;
   const R = layout.wheel;
-  const skin = meshField(s.f, { min: [hull.rear - 0.08, 0.06, 0], max: [hull.front + 0.08, hull.height + 0.08, hull.width / 2 + 0.08] }, cell);
+  const skin = bodySkin(hull, s, cell);
   const J = 0.0022;
 
   // The light line along the side, pressed into the sheet.
@@ -65,8 +71,9 @@ export function buildBody(layout: BodyInput, cell = 0.014): BodyModel {
   // --- Openings ---------------------------------------------------------------
   cut(skin, { g: (_x, y) => y - (sill + 0.004), from: [P.Body], to: P.Hole });
   for (const wx of [frontAxle, rearAxle]) {
+    const inner = s.wellFrom(wx);
     cut(skin, {
-      g: (x, y, z) => Math.max(y > R ? Math.hypot(x - wx, y - R) - arch : Math.abs(x - wx) - arch, 0.35 - z),
+      g: (x, y, z) => Math.max(y > R ? Math.hypot(x - wx, y - R) - arch : Math.abs(x - wx) - arch, inner - z),
       from: [P.Body], to: P.Hole,
     });
   }
@@ -95,9 +102,12 @@ export function buildBody(layout: BodyInput, cell = 0.014): BodyModel {
     const x = from + ((to - from) * i) / n;
     return [x, f(x), 0.02];
   });
+  // The rear edge of the glass bends forward at its foot (BMW).
+  const kink = p.kink * hull.length;
   const windows = (inset: number, from = d2, to = d0, fromTop = d3, toTop = d1): C[] => [
-    ...along(from + inset, to - inset * 2.4, (x) => belt(x) + 0.004 + inset, 8).map((q, i, l): C => (i === 0 || i === l.length - 1 ? [q[0], q[1], i ? 0.012 : 0.05] : q)),
+    ...along(from + kink + inset, to - inset * 2.4, (x) => belt(x) + 0.004 + inset, 8).map((q, i, l): C => (i === 0 || i === l.length - 1 ? [q[0], q[1], i ? 0.012 : 0.05] : q)),
     ...along(toTop - inset * 1.5, fromTop + inset, (x) => glassTop(x) - inset, 8).map((q, i, l): C => (i === 0 ? [q[0], q[1], 0.09] : i === l.length - 1 ? [q[0], q[1], 0.06] : q)),
+    ...(kink > 0 ? [[from + (fromTop - from) * 0.3 + inset, belt(from) + (glassTop(fromTop) - belt(from)) * 0.3, 0.05] as C] : []),
   ];
   if (!s.roofless) cut(skin, { g: sideView(windows(-0.013), 0.03), from: [P.Body], to: P.Trim });
 
@@ -214,7 +224,7 @@ export function buildBody(layout: BodyInput, cell = 0.014): BodyModel {
   } else {
     // The boot lid: down the rear face and forward to the rear window.
     const lid = rearView([[half - 0.36, gateFoot, 0.06], [half - 0.33, gateFoot + 0.13, 0.1], [half - 0.225, tailTop - 0.02, 0.06], [half - 0.225, tailTop + 0.5, 0.02]], 0.05);
-    const lidEnd = s.roofless ? at.tail + 0.1 : at.tail - 0.012;
+    const lidEnd = s.roofless ? at.tail + 0.1 : s.paneFoot - 0.012;
     cut(skin, { g: (x, y, z) => smax(lid(y, z), x - lidEnd - 0.1 * z * z, 0.05), from: [P.Body], to: P.Gate, gap: J });
     if (s.roofless) {
       // The cockpit: everything behind the screen and between the doors.
@@ -225,7 +235,7 @@ export function buildBody(layout: BodyInput, cell = 0.014): BodyModel {
       });
       for (let t = 0; t < skin.label.length; t++) if (skin.label[t] === 98) skin.label[t] = P.Body;
     } else {
-      const glass = (inset: number) => (x: number, y: number, z: number) => smax(smax(at.tail + 0.035 + inset - x, x - at.roofRear + 0.035 + inset, 0.05), Math.max(z - (s.side(x, y) - 0.1 - inset), tailTop - y), 0.08);
+      const glass = (inset: number) => (x: number, y: number, z: number) => smax(smax(s.paneFoot + 0.035 + inset - x, x - at.roofRear + 0.035 + inset, 0.05), Math.max(z - (s.side(x, y) - 0.1 - inset), tailTop - y), 0.08);
       cut(skin, { g: glass(0), from: [P.Body], to: P.RearEdge, gap: J * 0.6 });
       cut(skin, { g: glass(0.024), from: [P.RearEdge], to: P.RearGlass });
     }
@@ -286,7 +296,7 @@ export interface PackedBody {
   creases: Float32Array;
 }
 
-export function packBody(model: BodyModel): PackedBody {
+export function packBody(model: Pick<BodyModel, "panels">): PackedBody {
   const { panels } = model;
   const sum = (f: (p: BodyPanel) => number) => panels.reduce((n, p) => n + f(p), 0);
   const position = new Float32Array(sum((p) => p.position.length));

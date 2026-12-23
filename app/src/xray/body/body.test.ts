@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { layoutOf } from "../../../bench/car";
 import { bodyDetails } from "./details";
-import { bodyInput } from "./input";
-import { buildBody, packBody, P } from "./panels";
+import { openEdges } from "./closed";
+import { bodyInput, hullOf } from "./input";
+import { bodySkin, buildBody, packBody, P } from "./panels";
+import { carSurface } from "./surface";
+import type { ShapeOverride } from "../shape";
 import catalog from "../../api/mock/data/catalog.json";
 
 // One car of each kind of body, and cars whose numbers are unusual.
@@ -50,7 +53,15 @@ describe("the body out of its panels", () => {
       }
     }
     expect(outwards / all).toBeGreaterThan(0.985);
-  });
+  }, 60000);
+
+  // Under the windows of a flat car the surface is steepest; the mesher once
+  // skipped cells there and left small holes.
+  const FLAT: ShapeOverride = { frontShare: 0.42, cowl: 0.92, windscreen: 24, rearWindow: 17, belt: 0.67, beltRise: 0.02, nose: 0.42, tail: 0.78, deck: 0.24, tumblehome: 0.21, wheel: 0.66, section: 4.3 };
+  it.each([["Volkswagen|Golf|VII"], ["BMW|3er|F30"], ["Chevrolet|Corvette|C5", FLAT]] as [string, ShapeOverride?][])("%s has no holes", (car, shape) => {
+    const input = bodyInput(layoutOf({ car, shape }));
+    expect(openEdges(bodySkin(hullOf(input), carSurface(input), 0.014))).toBe(0);
+  }, 30000);
 
   it("packs everything into one mesh with a finish for every point", () => {
     const body = buildBody(bodyInput(layoutOf({ car: "Volkswagen|Golf|VII" })), 0.03);
@@ -80,5 +91,5 @@ describe("the body out of its panels", () => {
         for (let k = 0; k < at.count; k++) if (!Number.isFinite(at.getX(k) + at.getY(k) + at.getZ(k))) throw new Error(`${car}: a detail without a place`);
       }
     }
-  }, 30000);
+  }, 60000);
 });

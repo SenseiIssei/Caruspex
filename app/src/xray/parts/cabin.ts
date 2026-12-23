@@ -1,5 +1,5 @@
 // Seats, dashboard, steering, and what the body stands on: the ladder frame,
-// a pickup's bed, the spare wheel, a truck's fifth wheel.
+// the spare wheel, a truck's fifth wheel.
 // Own work from general knowledge of how such parts are built; no drawing,
 // scan or model of a maker went into it.
 import * as THREE from "three";
@@ -26,10 +26,6 @@ export function buildCabin(k: Kit, part: Part, layout: CarLayout): boolean {
   else if (id.startsWith("frame-cross-")) frameCross(k, part);
   else if (id === "spare-wheel") spareTyre(k, part);
   else if (id === "spare-wheel-rim") spareRim(k, part);
-  else if (id === "bed-floor") bedFloor(k, part);
-  else if (id.startsWith("bed-side-")) bedSide(k, part, side);
-  else if (id.startsWith("bed-tub-")) bedTub(k, part, side);
-  else if (id === "tailgate") tailgate(k, part);
   else if (id === "fifth-wheel") fifthWheel(k, part);
   else if (id === "fifth-wheel-mount") fifthWheelMount(k, part);
   else if (id === "underrun-guard") underrunGuard(k, part);
@@ -1417,65 +1413,6 @@ function spareRim(k: Kit, part: Part): void {
   k.finish(F.Black).with([x + 0.002, 0, 0], () => k.turn([[-0.018, 0], [-0.018, r * 0.1], [-0.014, r * 0.15], [0.004, r * 0.17], [0.004, 0]], "x", 28));
   // The carrier behind it.
   k.finish(F.Iron).with([h * 0.35, 0, 0], () => k.cyl(r * 0.34, h * 1.1, "x", r * 0.42));
-}
-
-// --- Pickup bed ---------------------------------------------------------------------------------
-
-function bedFloor(k: Kit, part: Part): void {
-  const [L, H, W] = part.size;
-  const n = Math.max(6, Math.round(W / 0.15));
-  // Pressed ribs along the bed.
-  const pitch = W / n;
-  const outline: P2[] = [[-W / 2, -H * 0.1]];
-  for (let i = 0; i < n; i++) {
-    const z = -W / 2 + pitch * (i + 0.5);
-    outline.push([z - pitch * 0.36, H * 0.16], [z - pitch * 0.28, H / 2], [z + pitch * 0.28, H / 2], [z + pitch * 0.36, H * 0.16]);
-  }
-  outline.push([W / 2, -H * 0.1]);
-  k.finish(F.Own).plate(outline, L, "x", 0.0005);
-  k.finish(F.Iron);
-  const beams = Math.max(3, Math.round(L / 0.4));
-  k.row(beams, [L / beams, 0, 0], () => k.with([0, -H * 0.3, 0], () => k.box(0.06, H * 0.4, W * 0.96, 0.004)));
-}
-
-function bedSide(k: Kit, part: Part, side: number): void {
-  const [L, H, W] = part.size;
-  k.finish(F.Own).with([0, 0, side * W * 0.3], () => k.box(L, H, W * 0.4, 0.006));
-  k.with([0, 0, -side * W * 0.4], () => k.box(L, H * 0.98, W * 0.2, 0.003));
-  k.with([0, H / 2 - 0.012, 0], () => k.box(L, 0.024, W, 0.008));
-  k.finish(F.Black).with([0, H / 2 + 0.002, 0], () => k.box(L * 0.98, 0.006, W * 0.9, 0.002));
-  k.finish(F.Own);
-  const n = Math.max(2, Math.round(L / 0.5));
-  k.row(n, [L / n, 0, 0], () => k.with([0, -H * 0.05, -side * W * 0.5], () => k.box(0.07, H * 0.8, W * 0.12, 0.003)));
-  k.finish(F.Steel).row(2, [L * 0.72, 0, 0], () => k.with([0, H * 0.24, -side * W * 0.5], () => k.torus(0.018, 0.004, "z")));
-}
-
-function bedTub(k: Kit, part: Part, side: number): void {
-  const [L, H, W] = part.size;
-  // An arch over the wheel.
-  const n = 20;
-  const out: P2[] = [];
-  for (let i = 0; i <= n; i++) {
-    const a = (i / n) * Math.PI;
-    out.push([Math.cos(a) * (L / 2), -H / 2 + H * Math.pow(Math.sin(a), 0.62)]);
-  }
-  void side;
-  k.finish(F.Own).plate(out, W, "z", 0.012);
-}
-
-function tailgate(k: Kit, part: Part): void {
-  const [D, H, W] = part.size;
-  k.finish(F.Own).box(D * 0.8, H, W, 0.008);
-  // Pressed fields inside, the handle outside, hinges and stays.
-  k.row(3, [0, 0, W * 0.31], () => k.with([D * 0.4, -H * 0.03, 0], () => k.plate(card(W * 0.27, H * 0.66, 0.03, 4), D * 0.16, "x", 0.003)));
-  k.with([-D * 0.4, H * 0.08, 0], () => {
-    k.plate(card(W * 0.8, H * 0.5, 0.04, 5), D * 0.14, "x", 0.003);
-    k.finish(F.Black).with([-D * 0.08, H * 0.1, 0], () => k.plate(card(0.17, 0.06, 0.014, 4), 0.01, "x", 0.003));
-    k.with([-D * 0.2, H * 0.12, 0], () => k.box(0.012, 0.022, 0.12, 0.005));
-  });
-  k.finish(F.Black).with([0, H / 2 + 0.002, 0], () => k.box(D * 0.7, 0.008, W * 0.97, 0.002));
-  k.finish(F.Steel);
-  for (const s of [1, -1]) k.with([0, -H / 2 + 0.02, s * (W / 2 + 0.002)], () => k.cyl(0.012, 0.02, "z"));
 }
 
 // --- Behind a truck's cab --------------------------------------------------------------------------

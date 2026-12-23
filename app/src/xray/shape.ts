@@ -1138,8 +1138,9 @@ export function bodyGeometry(length: number, height: number, wheelbase: number, 
   let open = 0;
   const rear: [number, number][] = [];
   const glassBottom = beltRear + 0.03;
-  const tailY = clamp(s.tail * H, belt - 0.04, H - 0.2);
   const bumperY = Math.max(s.rideHeight + 0.35, belt - 0.45);
+  // A fastback may run out far below the window line (a Beetle).
+  const tailY = clamp(s.tail * H, s.style === "fastback" ? Math.min(belt - 0.04, bumperY + 0.12) : belt - 0.04, H - 0.2);
   switch (s.style) {
     case "notchback":
     case "fastback":

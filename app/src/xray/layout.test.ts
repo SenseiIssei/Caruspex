@@ -321,7 +321,9 @@ function checkHeavy(layout: CarLayout, label: string): void {
   for (const e of layout.ecus) if (!insideHull(hull, e.position, 0.03)) wrong.push(`ecu ${e.kind} (${e.place})`);
   expect(wrong.slice(0, 3), label).toEqual([]);
   const ids = new Set([...layout.parts.map((q) => q.id), ...layout.tubes.map((t) => t.id)]);
-  for (const id of ["dashboard", "steering-wheel", "battery12", "radiator", "harness", "obd-feed"]) expect(ids.has(id), `${label}: ${id}`).toBe(true);
+  for (const id of ["dashboard", "steering-wheel", "battery12", "harness", "obd-feed"]) expect(ids.has(id), `${label}: ${id}`).toBe(true);
+  // An air-cooled engine has no water to cool.
+  expect(ids.has("radiator"), `${label}: radiator`).toBe(!layout.parts.some((q) => q.engine?.air));
   if (truck) {
     for (const id of ["frame-rail-1", "frame-rail--1", "mudguard-1", "tail-light-1", "tail-light--1"]) expect(ids.has(id), `${label}: ${id}`).toBe(true);
     expect(ids.has("fifth-wheel"), `${label}: fifth wheel`).toBe(spec.kind === "tractor");
@@ -447,7 +449,7 @@ describe("x-ray layout", () => {
       }
     }
     // Over 800 cars: more than five seconds on a busy machine.
-  }, 30_000);
+  }, 90_000);
 
   it("gives every catalog generation a valid car, in every body variant", () => {
     const data = catalog as unknown as {

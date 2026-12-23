@@ -34,7 +34,7 @@ import {
   type Wheel,
   type XrayInput,
 } from "./layout";
-import { shapeFor, type Grille, type Lamp, type Profile, type Seam, type Size } from "./shape";
+import { shapeFor, type Grille, type Lamp, type Profile, type Seam, type Shape, type Size } from "./shape";
 
 export type HeavyKind = "tractor" | "rigid" | "citybus" | "coach";
 export const HEAVY_KINDS: HeavyKind[] = ["tractor", "rigid", "citybus", "coach"];
@@ -89,6 +89,8 @@ export interface HeavySpec {
   // "table": the row of HEAVY_ROWS; "name": guessed from maker and name;
   // "chosen": the kind picked in the view.
   source: "table" | "name" | "chosen";
+  // On a finished layout: the numbers its body is drawn from (body/heavy).
+  plan?: HeavyPlan;
 }
 
 export function heavyRow(brand: string, model: string): HeavyRow | null {
@@ -149,11 +151,14 @@ function typicalDims(spec: HeavySpec): Dims {
 
 // The catalog's values where it has them (measuredFields), the typical ones
 // of the kind for the rest: the catalog's typical truck is a van.
-function heavyDims(a: VehicleAnatomy, spec: HeavySpec): Dims {
-  const t = typicalDims(spec);
-  if (a.dimensionSource === "typical") return t;
-  const bit = (b: number) => (a.measuredFields & b) !== 0;
-  const d = { ...t };
+// An estimate made for the model counts like a measured value; the wheel
+// comes from the row of its shape.
+function heavyDims(a: VehicleAnatomy, spec: HeavySpec, shape: Shape): Dims {
+  const d = typicalDims(spec);
+  if (shape.source === "profile") d.wheel = Math.min(1.15, Math.max(0.75, shape.wheel));
+  if (a.dimensionSource === "typical") return d;
+  const estimate = (a.dimensionSource as string) === "estimate";
+  const bit = (b: number) => estimate || (a.measuredFields & b) !== 0;
   if (bit(1)) d.L = Math.max(5, a.lengthMm / 1000);
   if (bit(2)) d.W = Math.min(2.6, Math.max(2.2, a.widthMm / 1000));
   if (bit(4)) d.H = Math.max(2.6, a.heightMm / 1000);
@@ -163,8 +168,7 @@ function heavyDims(a: VehicleAnatomy, spec: HeavySpec): Dims {
 
 // --- The vehicle in numbers ---------------------------------------------------------------
 
-interface Plan {
-  spec: HeavySpec;
+export interface HeavyPlan {
   L: number;
   W: number;
   H: number;
@@ -194,8 +198,10 @@ interface Plan {
   driverZ: number;
 }
 
-function plan(a: VehicleAnatomy, spec: HeavySpec): { p: Plan; d: Dims } {
-  const d = heavyDims(a, spec);
+type Plan = HeavyPlan & { spec: HeavySpec };
+
+function plan(a: VehicleAnatomy, spec: HeavySpec, shape: Shape): { p: Plan; d: Dims } {
+  const d = heavyDims(a, spec, shape);
   const { L, W, H } = d;
   const xF = L / 2;
   const xR = -L / 2;
@@ -433,8 +439,10 @@ export const MAX_PILLARS = 16;
 export function buildHeavyLayout(input: XrayInput): CarLayout {
   const a = input.anatomy;
   const spec = heavySpec(a.brand, a.model, input.heavyKind);
-  const { p, d } = plan(a, spec);
+  const shape = shapeFor(a, input.body);
+  const { p, d } = plan(a, spec, shape);
   const profile = heavyProfile(p);
+  const { spec: _spec, ...numbers } = p;
   const hull = makeHull(p.L, p.W, p.H, profile);
   const { xF, xR, W, frontAxle, rearAxles, r } = p;
   const bus = spec.kind === "citybus" || spec.kind === "coach";
@@ -818,7 +826,7 @@ export function buildHeavyLayout(input: XrayInput): CarLayout {
   return {
     vehicle: "car",
     hull,
-    shape: shapeFor(a, input.body),
+    shape,
     frontAxle,
     rearAxle: rear0,
     wheels,
@@ -833,7 +841,7 @@ export function buildHeavyLayout(input: XrayInput): CarLayout {
     hub: network.hub,
     anchors,
     moto: null,
-    heavy: spec,
+    heavy: { ...spec, plan: numbers },
     size,
   };
 }
