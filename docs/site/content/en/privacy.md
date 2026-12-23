@@ -13,6 +13,7 @@ Everything stays on your computer:
 | Recordings and CSV files | only when you start them | where you save them |
 | Log file | only if you switch it on in the settings | the path you choose |
 | Crash reports | only if Caruspex crashes | the `crash-reports` folder next to the garage |
+| Problem reports | only when you report one that has to wait for the internet, and the numbers of the reports you sent | the `problem-reports` folder next to the garage |
 | Test reports of the KKL first test | only when you save one | the `test-reports` folder in the settings folder; the VIN and the immobiliser number are shortened unless you tick the box |
 
 You can delete any of these files at any time.
@@ -31,9 +32,11 @@ Caruspex asks for Bluetooth to reach a Bluetooth LE adapter, and for the local n
 
 Up to Android 11 the system lets an app find Bluetooth LE adapters only with the location permission. Caruspex asks for it for that reason alone and never reads your location. From Android 12 on it asks for the Bluetooth permission instead, marked as never used for location.
 
-## Crash reports only on request
+## Problem reports only on request
 
-If Caruspex crashes, it writes a short report to your computer: version, system, the place in the code and the call chain. VINs, the bytes of the car traffic and your home folder are cut out. Nothing is sent. Caruspex shows you the report and offers two buttons: **Report on GitHub** opens a prefilled issue in your browser that you read and change before you post it, **Don't report** puts it away.
+If something does not work or Caruspex crashes, **Report a problem** makes a report on your computer: version, system, language, the open page, the error, the kind of adapter, the protocol, make, model and year of the car, and the last requests to the car with their answers. Cut out are the last six digits of the VIN, serial numbers, the immobiliser number, addresses, the name of the adapter, your garage notes and your home folder. **What is sent?** shows the exact text. You can copy it, save it or report it on GitHub, where it is public.
+
+Caruspex cannot send reports itself yet, because there is no server for them. Once there is one, the window also shows **Send anonymously**. Before that, this page will name who runs the server, where it stands and how long reports are kept.
 
 ## Sharing recordings without personal data
 
