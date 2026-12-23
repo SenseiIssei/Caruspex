@@ -9,10 +9,11 @@ import catalog from "../api/mock/data/catalog.json";
 import catalogRs from "../../../crates/caruspex-vehicles/src/generated/catalog.rs?raw";
 import { anatomyOf } from "../api/mock/areas/xray";
 import type { MeasuredRecord } from "../api/mock/areas/knowledge";
+import { bodyShapes, type ShapeData } from "../api/mock/shapes";
 import { BodyType, CarZone, DrivenAxles, EngineLayout, Powertrain, type VehicleAnatomy } from "../api/types";
 import { HEAVY_KINDS, HEAVY_ROWS, heavySpec, type HeavyKind } from "./heavy";
 import { MOTO_ROWS, MOTO_STYLES, motoSpec } from "./moto";
-import { SHAPES, bodyVariants, classSize, defaultShape, shapeFor, vanClass } from "./shape";
+import { bodyVariants, classSize, defaultShape, shapeFor, vanClass } from "./shape";
 import {
   ECU_KIND_COUNT,
   ECU_PLACES,
@@ -77,8 +78,8 @@ function checkWheels(layout: CarLayout, label: string, anatomy?: VehicleAnatomy)
   const wheelbase = layout.frontAxle - layout.rearAxle;
   const moto = layout.vehicle === "moto";
   const size = layout.size;
-  expect(wheelbase, `${label}: wheelbase`).toBeGreaterThan(moto ? 1.1 : 1.4);
-  expect(wheelbase, `${label}: wheelbase`).toBeLessThan(moto ? 1.9 : 4.2);
+  expect(wheelbase, `${label}: wheelbase`).toBeGreaterThan(moto ? 1.1 : layout.hull.width < 1.1 ? 1.1 : layout.hull.width < 1.5 ? 1.3 : 1.4);
+  expect(wheelbase, `${label}: wheelbase`).toBeLessThan(moto ? 1.9 : layout.size.lengthMm > 6000 ? 4.9 : 4.2);
   if (anatomy && !moto) {
     if (anatomy.dimensionSource !== "typical") {
       expect([size.lengthMm, size.widthMm, size.heightMm, size.wheelbaseMm], `${label}: dimensions of the data`).toEqual([anatomy.lengthMm, anatomy.widthMm, anatomy.heightMm, anatomy.wheelbaseMm]);
@@ -93,7 +94,8 @@ function checkWheels(layout: CarLayout, label: string, anatomy?: VehicleAnatomy)
       expect(r.center[0], label).toBe(l.center[0]);
       expect(r.center[2], label).toBeCloseTo(-l.center[2], 9);
       const track = l.center[2] - r.center[2];
-      expect(track, `${label}: track`).toBeGreaterThan(0.9);
+      // A work vehicle of 1.1 m width has a narrower track than any car.
+      expect(track, `${label}: track`).toBeGreaterThan(Math.min(0.9, layout.hull.width * 0.68));
       expect(track + l.width, `${label}: track`).toBeLessThan(layout.hull.width + 0.06);
       if (anatomy) expect(track, `${label}: track of the data`).toBeGreaterThan((size.trackMm / 1000) * 0.8);
     }
@@ -115,7 +117,7 @@ function checkCar(layout: CarLayout, label: string, anatomy?: VehicleAnatomy): v
   // Overhangs: the wheels stay inside the length with room to spare.
   expect(layout.frontAxle, label).toBeLessThan(hull.front);
   expect(layout.rearAxle, label).toBeGreaterThan(hull.rear);
-  expect(layout.frontAxle - layout.rearAxle, label).toBeGreaterThan(1.2);
+  expect(layout.frontAxle - layout.rearAxle, label).toBeGreaterThan(1.1);
   // A profile that runs from the rear to the front without gaps.
   for (let i = 1; i < p.top.length; i++) expect(p.top[i]![0], label).toBeGreaterThan(p.top[i - 1]![0]);
   expect(p.top[0]![0]).toBe(0);
@@ -466,6 +468,8 @@ describe("x-ray layout", () => {
     const data = catalog as unknown as {
       generations: GenRow[];
       measured: Record<string, MeasuredRecord>;
+      shapeFields: ShapeData["shapeFields"];
+      shapes: ShapeData["shapes"];
     };
     // The copy (app/scripts/extract-catalog.py) holds every generation of
     // the Rust table: its ids are the indices. It missed the 23 trucks once,
@@ -478,8 +482,8 @@ describe("x-ray layout", () => {
       const [brand, model, generation, from, to, body, powertrains] = g;
       const socket = { location: g[12], spot: g[18] };
       for (const year of [from, to || 2026]) {
-        const anatomy = anatomyOf(body as BodyType, brand, model, year, powertrains, 0, generation, data.measured[`${brand}|${model}|${generation}`] ?? null, socket);
-        if (anatomy.dimensionSource !== "typical") measured++;
+        const anatomy = anatomyOf(body as BodyType, brand, model, year, powertrains, 0, generation, data.measured[`${brand}|${model}|${generation}`] ?? null, socket, bodyShapes(data, `${brand}|${model}|${generation}`));
+        if (anatomy.dimensionSource !== "typical" && anatomy.dimensionSource !== "estimate") measured++;
         if (body === BodyType.Motorcycle) {
           // The kind the table gives, and every other kind the view offers.
           motorcycles++;
@@ -511,6 +515,24 @@ describe("x-ray layout", () => {
     expect(trucks / 2).toBeGreaterThanOrEqual(23);
     // Over 5000 cars and 1500 motorcycles: more than the default five seconds on a busy runner.
   }, 120_000);
+
+  // A generation without a row in data/shapes gets the plain body of its type.
+  it("draws a car of every body and decade without a row, too", () => {
+    const data = catalog as unknown as { generations: GenRow[] };
+    const seen = new Set<string>();
+    for (const g of data.generations) {
+      const [brand, model, generation, from, , bodyNumber, powertrains] = g;
+      const body = bodyNumber as BodyType;
+      const key = `${BodyType[body]} ${Math.floor(from / 10)}`;
+      if (body === BodyType.Motorcycle || body === BodyType.Truck || seen.has(key)) continue;
+      seen.add(key);
+      const anatomy = anatomyOf(body, brand, model, from, powertrains, 0, generation, null, { location: g[12], spot: g[18] });
+      expect(shapeFor(anatomy, body).source, key).toBe("typical");
+      const layout = buildLayout({ anatomy, body, ecus: ALL_KINDS.slice(0, 8), kline: false, turbo: false });
+      checkCar(layout, `${key} ${brand} ${model} without a row`, anatomy);
+    }
+    expect(new Set([...seen].map((k) => k.split(" ")[0])).size).toBeGreaterThanOrEqual(8);
+  });
 
   it("knows the kind and engine of every motorcycle of the catalog", () => {
     const data = catalog as unknown as { generations: GenRow[] };
@@ -649,27 +671,19 @@ describe("x-ray layout", () => {
     expect(placeFor(EcuKind.Gateway, "Gateway (FEM/ZGM)", "BMW").place).toBe("footwell");
     expect(placeFor(EcuKind.Gateway, "Gateway", "Volkswagen").place).toBe("glovebox");
   });
-
-  it("names a catalog generation for every hand-tuned shape", () => {
-    const data = catalog as unknown as { generations: [string, string, string][] };
-    for (const row of SHAPES) {
-      for (const code of row.generations) {
-        expect(data.generations.some(([b, m, g]) => b === row.brand && m === row.model && g === code), `${row.brand} ${row.model} ${code}`).toBe(true);
-      }
-      expect(row.note.length, `${row.brand} ${row.model}`).toBeGreaterThan(10);
-    }
-  });
 });
 
-describe("hand-tuned shapes", () => {
+describe("shape rows", () => {
   const data = catalog as unknown as {
     generations: [string, string, string, number, number, number, number][];
     measured: Record<string, MeasuredRecord>;
+    shapeFields: ShapeData["shapeFields"];
+    shapes: ShapeData["shapes"];
   };
   const anatomyFor = (brand: string, model: string, generation: string): [VehicleAnatomy, BodyType] => {
     const i = data.generations.findIndex(([b, m, g]) => b === brand && m === model && g === generation);
     const [, , , from, , body, powertrains] = data.generations[i]!;
-    return [anatomyOf(body as BodyType, brand, model, from, powertrains, 0, generation, data.measured[`${brand}|${model}|${generation}`] ?? null), body as BodyType];
+    return [anatomyOf(body as BodyType, brand, model, from, powertrains, 0, generation, data.measured[`${brand}|${model}|${generation}`] ?? null, undefined, bodyShapes(data, `${brand}|${model}|${generation}`)), body as BodyType];
   };
 
   it("draws the BMW 4 Series Gran Coupe (F36) as a four-door fastback", () => {
@@ -710,7 +724,7 @@ describe("hand-tuned shapes", () => {
     expect(estate.style).toBe("estate");
     expect(shapeFor(e, body, BodyType.Coupe).doors).toBe(2);
     const [golf, golfBody] = anatomyFor("Volkswagen", "Golf", "VII");
-    expect(bodyVariants(golf, golfBody)).toEqual([BodyType.Hatchback]);
+    expect(bodyVariants(golf, golfBody)).toEqual([BodyType.Hatchback, BodyType.Estate]);
     expect(shapeFor(golf, golfBody).style).toBe("hatchback");
     const [fiat, fiatBody] = anatomyFor("Fiat", "500", "I");
     expect(shapeFor(fiat, fiatBody).doors).toBe(2);
@@ -718,7 +732,7 @@ describe("hand-tuned shapes", () => {
 
   it("falls back to the defaults of the body without a row", () => {
     const [a, body] = anatomyFor("Lada", "Granta", "I");
-    const shape = shapeFor(a, body);
+    const shape = shapeFor({ ...a, shapes: [] }, body);
     expect(shape.source).toBe("typical");
     expect(shape.style).toBe("notchback");
   });
@@ -728,11 +742,13 @@ describe("lamps and grille", () => {
   const data = catalog as unknown as {
     generations: [string, string, string, number, number, number, number][];
     measured: Record<string, MeasuredRecord>;
+    shapeFields: ShapeData["shapeFields"];
+    shapes: ShapeData["shapes"];
   };
   const carFor = (brand: string, model: string, generation: string) => {
     const i = data.generations.findIndex(([b, m, g]) => b === brand && m === model && g === generation);
     const [, , , from, , body, powertrains] = data.generations[i]!;
-    const anatomy = anatomyOf(body as BodyType, brand, model, from, powertrains, 0, generation, data.measured[`${brand}|${model}|${generation}`] ?? null);
+    const anatomy = anatomyOf(body as BodyType, brand, model, from, powertrains, 0, generation, data.measured[`${brand}|${model}|${generation}`] ?? null, undefined, bodyShapes(data, `${brand}|${model}|${generation}`));
     const layout = buildLayout({ anatomy, body: body as BodyType, ecus: [], kline: false, turbo: false });
     return { anatomy, body: body as BodyType, shape: shapeFor(anatomy, body as BodyType), layout };
   };
@@ -784,13 +800,15 @@ describe("utility vehicles", () => {
   const data = catalog as unknown as {
     generations: GenRow[];
     measured: Record<string, MeasuredRecord>;
+    shapeFields: ShapeData["shapeFields"];
+    shapes: ShapeData["shapes"];
   };
   const vehicle = (brand: string, model: string, generation: string, year = 0) => {
     const i = data.generations.findIndex(([b, m, g]) => b === brand && m === model && g === generation);
     expect(i, `${brand} ${model} ${generation}`).toBeGreaterThanOrEqual(0);
     const g = data.generations[i]!;
     const body = g[5] as BodyType;
-    const anatomy = anatomyOf(body, brand, model, year || g[3], g[6], 0, generation, data.measured[`${brand}|${model}|${generation}`] ?? null, { location: g[12], spot: g[18] });
+    const anatomy = anatomyOf(body, brand, model, year || g[3], g[6], 0, generation, data.measured[`${brand}|${model}|${generation}`] ?? null, { location: g[12], spot: g[18] }, bodyShapes(data, `${brand}|${model}|${generation}`));
     return { anatomy, body };
   };
   const draw = (brand: string, model: string, generation: string, heavyKind?: HeavyKind, ecus: EcuInput[] = []) => {
@@ -854,9 +872,10 @@ describe("utility vehicles", () => {
     expect(y).toBeLessThan(t6.hull.beltAt(t6.hull.station(from)) + 0.01);
     // A sliding door's rear edge behind the B-pillar seam.
     expect(t6.hull.profile.seams.some((s) => Math.abs(s.x - to) < 1e-9)).toBe(true);
-    // A Sprinter without dimensions in the catalog is drawn at the size of
-    // a large van, not of the typical van.
-    const { anatomy, body } = vehicle("Mercedes-Benz", "Sprinter", "W901");
+    // A Sprinter without any dimensions is drawn at the size of a large
+    // van, not of the typical van.
+    const { body } = vehicle("Mercedes-Benz", "Sprinter", "W901");
+    const anatomy = anatomyOf(body, "Mercedes-Benz", "Sprinter", 1995, 0, 0, "W901");
     expect(anatomy.dimensionSource).toBe("typical");
     const size = classSize(anatomy, body);
     expect(size.lengthMm).toBeGreaterThan(anatomy.lengthMm + 500);

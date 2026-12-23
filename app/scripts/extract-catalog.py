@@ -3,11 +3,13 @@
 # (src/api/mock/data/catalog.json and dtc-brands.json). The real backend reads
 # the same tables; the preview only needs a faithful copy. Sources:
 # crates/caruspex-vehicles/src/generated/catalog.rs, crates/caruspex-vehicles/src/vin.rs
-# with generated/wmi_cc_by_sa.rs
+# with generated/wmi_cc_by_sa.rs, generated/dimensions.rs, generated/shapes.rs
 # and crates/caruspex-data/src/generated/dtc_brands.rs.
 #
 # Run from anywhere:  py -I app/scripts/extract-catalog.py
-# Re-run it whenever tools/gen_vehicles.py, tools/gen_dtc.py or vin.rs change.
+# Re-run it whenever tools/gen_vehicles.py, tools/gen_shapes.py, tools/gen_dtc.py or vin.rs change.
+import ast
+import base64
 import json
 import re
 import sys
@@ -229,13 +231,36 @@ def write_lines(path, tables):
         f.write("{\n" + ",\n".join(parts) + "\n}\n")
 
 
+def shapes(gens):
+    """The body shapes of generated/shapes.rs: how a field is read, and the
+    packed rows of each generation (without their number) as base64, by
+    "brand|model|generation" like the dimensions."""
+    text = (VEHICLES / "generated" / "shapes.rs").read_text(encoding="utf-8")
+    fields = []
+    for name, low, step, words in re.findall(
+            r'^    \("([\w.]+)", Kind::(?:Number \{ low: (\S+), step: (\S+) \}|Word\(&(\[.*\])\))\),$', text, re.M):
+        fields.append([name, ast.literal_eval(words)] if words else [name, float(low), float(step)])
+    data = text[text.index("pub static DATA"):]
+    entries = re.findall(r"^    ([\d, ]+), // ", data, re.M)
+    if len(entries) != len(gens) or not fields:
+        sys.exit(f"shapes parse mismatch: {len(entries)} entries, {len(fields)} fields")
+    rows = {}
+    for g, entry in zip(gens, entries):
+        numbers = [int(n) for n in entry.split(",")]
+        if numbers[0]:
+            rows["|".join(g[:3])] = base64.b64encode(bytes(numbers[1:])).decode("ascii")
+    return fields, rows
+
+
 def main():
     brands, gens = catalog()
     wmi, countries = vin_tables()
     dims = measured(gens)
     OUT.mkdir(parents=True, exist_ok=True)
+    fields, rows = shapes(gens)
     write_lines(OUT / "catalog.json",
-                {"brands": brands, "generations": gens, "wmi": wmi, "countries": countries, "measured": dims})
+                {"brands": brands, "generations": gens, "wmi": wmi, "countries": countries, "measured": dims,
+                 "shapeFields": fields, "shapes": rows})
     families = brand_dtcs()
     with open(OUT / "dtc-brands.json", "w", encoding="utf-8") as f:
         json.dump({"families": families}, f, ensure_ascii=False, separators=(",", ":"))

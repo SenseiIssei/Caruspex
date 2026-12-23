@@ -6,8 +6,9 @@
 //! popular generations Wikidata lacks (`data/dimensions_manual.csv`, with the
 //! document per row), from Wikidata (CC0) where it has them for the
 //! generation (`tools/gen_dimensions.py`, about half of the catalog), and are
-//! typical values per body type and era otherwise; the drivetrain follows a
-//! short rule:
+//! estimates of the model (`size` in `data/shapes/`) or typical values per
+//! body type and era otherwise; the drivetrain follows a short rule, with the
+//! corrections of single generations in `data/shapes/` (`drive`, `motor`):
 //!
 //! - A pure electric car has its battery in the floor and one motor on the
 //!   axle its platform drives (rear for Tesla, BMW, the Volkswagen ID family
@@ -33,6 +34,7 @@ use crate::catalog::{
     BodyType, PT_DIESEL, PT_ELECTRIC, PT_GAS, PT_HYBRID, PT_PETROL, PT_PLUG_IN, VehicleGeneration,
 };
 use crate::generated::dimensions::MEASURED;
+use crate::shapes;
 use caruspex_i18n::l;
 
 /// Values of one catalog generation from the makers' data and Wikidata
@@ -87,6 +89,8 @@ pub struct Dimensions {
 pub enum DimensionSource {
     /// Typical values for the body type and era.
     Typical,
+    /// Rounded estimates for this model (`data/shapes/`), no sourced ones.
+    Estimate,
     /// Length or wheelbase (and what else Wikidata has) of this generation
     /// from Wikidata.
     Wikidata,
@@ -261,11 +265,33 @@ pub(crate) fn merge_measured(typical: Dimensions, m: &Measured) -> Dimensions {
     d
 }
 
+/// The estimated size of a model in place of the typical one of its class;
+/// track and wheel follow in proportion.
+fn estimated(typical: Dimensions, e: shapes::Estimate) -> Dimensions {
+    let track = (typical.track * e.width + typical.width / 2) / typical.width.max(1);
+    Dimensions {
+        length: e.length,
+        width: e.width,
+        height: e.height,
+        wheelbase: e.wheelbase.min(e.length * 4 / 5),
+        track: track.min(e.width.saturating_sub(150)),
+        wheel: typical.wheel.min(e.height / 2),
+        measured: 0,
+    }
+}
+
 /// The dimensions for one generation: from Wikidata where it has its length
-/// or wheelbase, otherwise typical for its body type and year.
+/// or wheelbase, otherwise estimated for the model or typical for its body
+/// type and year. Sourced values always win over the estimates, which only
+/// fill what is missing.
 pub fn dimensions_for(g: &VehicleGeneration, year: i32) -> (Dimensions, DimensionSource) {
     let year = if year > 0 { year } else { g.year_from };
     let typical = typical_dimensions(g.body, year);
+    let estimate = shapes::own_shape(g).and_then(shapes::Row::estimate);
+    let (typical, unsourced) = match estimate {
+        Some(e) => (estimated(typical, e), DimensionSource::Estimate),
+        None => (typical, DimensionSource::Typical),
+    };
     match measured_for(g) {
         Some(m) if m.doc == REGISTER && m.item.is_empty() => {
             (merge_measured(typical, m), DimensionSource::Register)
@@ -276,8 +302,8 @@ pub fn dimensions_for(g: &VehicleGeneration, year: i32) -> (Dimensions, Dimensio
         Some(m) if m.length > 0 || m.wheelbase > 0 => {
             (merge_measured(typical, m), DimensionSource::Wikidata)
         }
-        Some(m) => (merge_measured(typical, m), DimensionSource::Typical),
-        None => (typical, DimensionSource::Typical),
+        Some(m) => (merge_measured(typical, m), unsourced),
+        None => (typical, unsourced),
     }
 }
 
@@ -305,6 +331,10 @@ pub fn dimension_source_text(source: DimensionSource) -> &'static str {
         DimensionSource::Typical => l(
             "Typische Maße für diesen Aufbau und dieses Baujahr, nicht die genauen des Modells.",
             "Typical dimensions for this body type and year, not the exact ones of the model.",
+        ),
+        DimensionSource::Estimate => l(
+            "Geschätzte, gerundete Maße dieses Modells, die Form ist ihm nachempfunden; genaue Werte aus einer belegten Quelle fehlen noch.",
+            "Estimated, rounded dimensions of this model, the shape is modelled after it; exact values from a documented source are still missing.",
         ),
         DimensionSource::Wikidata => l(
             "Maße dieses Modells aus Wikidata, die Form ist ihm nachempfunden; mit ≈ markierte Werte fehlen dort und sind geschätzt.",
@@ -603,6 +633,20 @@ fn rear_motor_platform(brand: &str, model: &str) -> bool {
 /// Drivetrain of a car of this brand, model and body with one engine
 /// variant (`PT_*`, one flag; 0 takes petrol).
 pub fn drivetrain(brand: &str, model: &str, body: BodyType, year: i32, variant: u32) -> Drivetrain {
+    corrected_drivetrain(brand, model, body, year, variant, None, None)
+}
+
+/// The rules with the corrections of a generation: engine and driven axles
+/// (`drive`), and the driven axles of its electric version (`motor`).
+fn corrected_drivetrain(
+    brand: &str,
+    model: &str,
+    body: BodyType,
+    year: i32,
+    variant: u32,
+    drive: Option<(EngineLayout, DrivenAxles)>,
+    motor: Option<DrivenAxles>,
+) -> Drivetrain {
     let variant = if variant == 0 { PT_PETROL } else { variant };
     // A motorcycle: the engine sits in the frame between the wheels and
     // drives the rear wheel by chain, belt or shaft; an electric one has its
@@ -627,11 +671,17 @@ pub fn drivetrain(brand: &str, model: &str, body: BodyType, year: i32, variant: 
         };
     }
     if variant & PT_ELECTRIC != 0 {
-        let dual = body == BodyType::Suv && !matches!(brand, "Volkswagen" | "Škoda" | "Cupra")
-            || (brand == "Tesla" && (model.contains('S') || model.contains('X')))
-            || model.contains("GT");
+        let dual = motor.map_or(
+            body == BodyType::Suv && !matches!(brand, "Volkswagen" | "Škoda" | "Cupra")
+                || (brand == "Tesla" && (model.contains('S') || model.contains('X')))
+                || model.contains("GT"),
+            |m| m == All,
+        );
         // Electric trucks drive the rear axle like the diesel ones.
-        let rear = rear_motor_platform(brand, model) || body == BodyType::Truck;
+        let rear = motor.map_or(
+            rear_motor_platform(brand, model) || body == BodyType::Truck,
+            |m| m == Rear,
+        );
         return Drivetrain {
             engine: EngineLayout::None,
             driven: if dual {
@@ -647,8 +697,9 @@ pub fn drivetrain(brand: &str, model: &str, body: BodyType, year: i32, variant: 
             fuel_tank: false,
         };
     }
-    let (engine, mut driven) = match exception(brand, model, year) {
-        Some(e) => (e.engine, e.driven),
+    let rule = exception(brand, model, year).map(|e| (e.engine, e.driven));
+    let (engine, mut driven) = match drive.or(rule) {
+        Some(d) => d,
         None if body == BodyType::Pickup => (Long, Rear),
         // Trucks and buses: engine along the frame, rear axle driven. The
         // X-ray view places a bus engine at the back itself.
@@ -688,7 +739,10 @@ pub fn generation_drivetrain(g: &VehicleGeneration, year: i32, variant: u32) -> 
     } else {
         year.max(g.year_from + 1)
     };
-    drivetrain(g.brand, g.model, g.body, year, variant)
+    let row = shapes::own_shape(g);
+    let drive = row.and_then(shapes::Row::drive);
+    let motor = row.and_then(shapes::Row::motor);
+    corrected_drivetrain(g.brand, g.model, g.body, year, variant, drive, motor)
 }
 
 pub fn engine_layout_name(engine: EngineLayout) -> &'static str {
@@ -788,13 +842,24 @@ mod tests {
                     d.wheel * 2 < d.height + d.wheel,
                     "wheels fit under the roof"
                 );
-                // Motorcycles are narrower than a metre.
-                let min_width = if g.body == catalog::BodyType::Motorcycle {
-                    500
-                } else {
-                    1000
+                // Motorcycles are narrower than a metre, so are the tilting
+                // Carver and the smallest electric carriers; a few racing cars
+                // are lower than one.
+                let min_width = match g.body {
+                    catalog::BodyType::Motorcycle => 500,
+                    catalog::BodyType::Microcar => 750,
+                    _ => 1000,
                 };
-                assert!(d.length > d.width && d.width > min_width && d.height > 1000);
+                assert!(
+                    d.length > d.width && d.width > min_width && d.height > 900,
+                    "{} {} {}: {} x {} x {} mm",
+                    g.brand,
+                    g.model,
+                    g.generation,
+                    d.length,
+                    d.width,
+                    d.height
+                );
                 for variant in powertrain_variants(g.powertrains) {
                     let t = generation_drivetrain(g, year, variant);
                     // Something has to drive the car.

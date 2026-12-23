@@ -103,6 +103,10 @@ jobs:
           # the conversion and matching on recorded answers (both offline).
           python tools/gen_dimensions.py
           python tools/gen_dimensions.py --fixtures
+          # The body shapes of the X-ray view: every row is checked (values,
+          # names of the catalog, no two alike) before it is packed.
+          python tools/gen_shapes.py --selftest
+          python tools/gen_shapes.py
           # How the sizes of the Dutch vehicle register are chosen (offline).
           python tools/gen_rdw.py --selftest
           # Which catalog model a name of the registers means (offline).

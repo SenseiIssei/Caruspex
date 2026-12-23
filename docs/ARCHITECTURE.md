@@ -86,6 +86,7 @@ reading), `caruspex-cli/src/commands/` (one module per group of commands).
 | Engine codes (Wikipedia, CC BY-SA) | `data/engines/` | `tools/gen_engines.py` | `crates/caruspex-vehicles/src/generated/` |
 | VIN maker codes only Wikibooks has (CC BY-SA); the rest is in `vin.rs` (NHTSA vPIC, Wikidata) | `data/wmi/` | `tools/gen_wmi.py` | `crates/caruspex-vehicles/src/generated/` |
 | Dimensions (makers' data sheets, then Wikidata CC0, then the Dutch vehicle register RDW, CC0) | `data/dimensions_manual.csv`, `data/wikidata/`, `data/rdw/` (written by `tools/gen_rdw.py`) | `tools/gen_dimensions.py` | `crates/caruspex-vehicles/src/generated/` |
+| Body shapes of the X-ray view | `data/shapes/*.csv` | `tools/gen_shapes.py` | `crates/caruspex-vehicles/src/generated/` |
 | Recalls per generation (RDW, CC0; NHTSA, public domain) | (from the sources) | `tools/gen_recalls.py` | `data/recalls/recalls.z`, embedded by `crates/caruspex-vehicles/src/recalls.rs` |
 | Catalog copy for the browser preview and UI tests | (from the Rust catalog) | `app/scripts/extract-catalog.py` | `app/src/api/mock/data/` |
 | Interface text catalogs | `translations/`, `app/src/i18n/new-texts*.json` | `app/scripts/gen-i18n.mjs` (on every UI build) | `app/src/i18n/generated/` (not in git) |
@@ -122,8 +123,12 @@ The X-ray page (`app/src/pages/XrayPage.tsx`) shows the connected car, or any ge
 3D glass model with three.js, loaded only when the page opens.
 
 - `caruspex-vehicles` provides the facts: body type, dimensions, drivetrain layout, the socket spot.
-- `app/src/xray/shape.ts` turns them into the shape of the body (defaults per body type and era, a hand-tuned table
-  for common generations), `moto.ts` and `heavy.ts` do the same for motorcycles, trucks and buses.
+- `data/shapes/` holds one row per generation and body variant with what makes it recognisable (overhangs, glass,
+  roof line, lamps, grille). The rows are packed into the program (`caruspex_vehicles::shapes`, one byte per value)
+  and the interface gets only those of the car shown. A generation without a row is drawn with the plain body of its
+  type and era.
+- `app/src/xray/shape.ts` turns both into the shape of the body, with defaults per body type and era for what a row
+  leaves open, `moto.ts` and `heavy.ts` do the same for motorcycles, trucks and buses.
 - `app/src/xray/layout.ts` places the parts, the control units the scan found (by kind and name) and the bus lines
   between them; `scene.ts` draws what the layout computed. Faults color their zone, live values hang on their part.
 - `app/src/xray/body/` computes the body: `surface.ts` describes it as one mathematical surface, `mesh.ts` meshes
