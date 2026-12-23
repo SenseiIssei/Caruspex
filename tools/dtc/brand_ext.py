@@ -134,6 +134,13 @@ def _check_sources(where: str, fam: str, tier: str, refs: list[str]) -> None:
     assert tier == "single" or independent >= 2, f"{where}: a confirmed code needs two sources"
 
 
+# Codes the generic tables know, but the maker's own bulletins use for something
+# else. Only for texts read in the bulletin; the brand table is looked up first.
+CONTRADICTED = {
+    ("MASERATI", "P2A18"), ("MASERATI", "P2A19"),
+}
+
+
 def _load() -> dict[str, dict[str, Ext]]:
     out: dict[str, dict[str, Ext]] = {}
     with io.open(CSV_PATH, encoding="utf-8", newline="") as f:
@@ -146,7 +153,8 @@ def _load() -> dict[str, dict[str, Ext]]:
         assert re.match(r"^[PCBU][0-3][0-9A-F]{3}$", code), f"{where}: malformed code"
         # Some makers use numbers that SAE keeps for itself. That is taken as the
         # maker writes it, but only where the standard tables give no meaning.
-        assert is_manufacturer(code) or (code not in GENERIC.codes and code not in EXT), \
+        assert is_manufacturer(code) or (code not in GENERIC.codes and code not in EXT) \
+            or (fam, code) in CONTRADICTED, \
             f"{where}: the generic tables already give this code a meaning"
         table = out.setdefault(fam, {})
         assert code not in table, f"{where}: listed twice"

@@ -1231,3 +1231,52 @@ fn the_vin_of_a_4runner_of_2003_or_2004_is_known() {
         assert!(!catalog::vin_never_over_can(other), "{other}");
     }
 }
+
+#[test]
+fn cars_of_another_maker_do_not_get_the_codes_of_the_badge() {
+    for (brand, model, year, other) in [
+        // The own Justy, Rex, Stella, Pleo and Sambar before, the others after.
+        ("Subaru", "Justy", 1984, false),
+        ("Subaru", "Justy", 2003, true),
+        ("Subaru", "Justy (Japan)", 2016, true),
+        ("Subaru", "Rex", 1986, false),
+        ("Subaru", "Rex", 2022, true),
+        ("Subaru", "Stella", 2006, false),
+        ("Subaru", "Stella", 2011, true),
+        ("Subaru", "Pleo", 1998, false),
+        ("Subaru", "Pleo Plus", 2012, true),
+        ("Subaru", "Sambar", 1999, false),
+        ("Subaru", "Sambar Van", 2022, true),
+        ("Subaru", "Leone", 1984, false),
+        ("Subaru", "Leone Van", 1994, true),
+        ("Subaru", "Impreza", 2011, false),
+        ("Mazda", "Carol", 1962, false),
+        ("Mazda", "Carol", 2009, true),
+        ("Mazda", "Flair Wagon", 2017, true),
+        ("Mazda", "Familia", 1973, false),
+        ("Mazda", "Familia Van", 2018, true),
+        ("Mazda", "Titan", 2000, false),
+        ("Mazda", "Titan", 2007, true),
+        ("Suzuki", "Carol", 2009, false),
+        ("MG", "Comet EV", 2023, true),
+        ("MG", "ZS", 2019, false),
+        ("Dodge", "Attitude (Mexiko)", 2015, true),
+        ("Dodge", "Journey", 2008, false),
+        ("Dodge", "Journey (Mexiko)", 2022, true),
+        ("Dodge", "Neon", 2000, false),
+        ("Dodge", "Neon (Mexiko)", 2017, true),
+        ("Chrysler", "Ypsilon", 2011, true),
+        ("Chrysler", "Delta", 2011, true),
+        ("Lancia", "Delta", 2008, false),
+        ("Ram", "700", 2020, true),
+        ("Ram", "1500", 2019, false),
+        ("Plymouth", "Neon", 1994, false),
+    ] {
+        let found = catalog::built_by_another(brand, model, year);
+        assert_eq!(found, other, "{brand} {model} {year}");
+    }
+    let brand_of =
+        |model, year| catalog::code_brand(catalog::find_generation("Subaru", model, year).unwrap());
+    assert_eq!(brand_of("Trezia", 2012), "");
+    assert_eq!(brand_of("Justy", 1990), "Subaru");
+}

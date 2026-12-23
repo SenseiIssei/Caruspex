@@ -22,18 +22,29 @@
 # Left out, because the source does not say clearly which unit it is:
 # 7E2 (voltage only).
 # Caruspex has not tried any of these on a car.
-family,kind,request,response,bits,name_de,name_en,note,alarm
-MG,engine,7E0,7E8,11,Motorsteuerung,Engine control,ISO; OBDb 2020 to 2026,
-MG,gearbox,7E1,7E9,11,Getriebesteuerung,Transmission control,OBDb 2025,
-MG,instruments,760,768,11,Kombiinstrument,Instrument cluster,OVMS; OBDb 2020 to 2024,
-MG,gateway,710,718,11,Gateway,Gateway,OVMS; OBDb 2020 to 2027,
-MG,body,740,748,11,Bordnetzsteuergerät (BCM),Body control (BCM),OVMS; OBDb 2021 to 2023,yes
-MG,body,745,74D,11,Schlüsselloser Zugang,Keyless entry,OVMS; OBDb 2021 to 2023,
-MG,climate,750,758,11,Klimaanlage,Climate control,OVMS; OBDb 2021 to 2023,
-MG,battery,781,789,11,Hochvoltbatterie,High voltage battery,first ZS EV; OVMS; OBDb 2020,
-MG,battery,7E5,7ED,11,Hochvoltbatterie,High voltage battery,newer electric and hybrid cars; OVMS; OBDb 2021 to 2027,
-MG,charger,7E4,7EC,11,Ladesteuerung,Charge control,OVMS; OBDb 2022 to 2024,
-MG,charger,784,78C,11,Ladekommunikation (EVCC),Charging communication (EVCC),MG5 2020 to 2023; OVMS at commit 0d4f8b941f2ac6346b23a9c704b12faff82053dd,
-MG,charger,785,78D,11,Gleichspannungswandler,DC/DC converter,OVMS; OBDb,
-MG,hybrid,7E3,7EB,11,Fahrzeugsteuerung (VCU),Vehicle control (VCU),OVMS; OBDb 2020 to 2024,
-MG,other,724,72C,11,Reifendruckkontrolle,Tyre pressure monitoring,OVMS; OBDb 2020 to 2024,
+# Added 2026-12-23: seven names from the software version list of OVMS
+#   (vehicle_mgev/src/mg_software_versions.cpp at 6fbb011, MIT); 721, 733 and 734 also in opendbc
+#   (opendbc/car/mg/fingerprints.py at dfc2b59, MIT) for the MG5 of 2021. Both programs take the
+#   answer at request plus 8, no answer is recorded, so they are only named (scan no).
+family,kind,request,response,bits,name_de,name_en,note,alarm,scan
+MG,engine,7E0,7E8,11,Motorsteuerung,Engine control,ISO; OBDb 2020 to 2026,,
+MG,gearbox,7E1,7E9,11,Getriebesteuerung,Transmission control,OBDb 2025,,
+MG,instruments,760,768,11,Kombiinstrument,Instrument cluster,OVMS; OBDb 2020 to 2024,,
+MG,gateway,710,718,11,Gateway,Gateway,OVMS; OBDb 2020 to 2027,,
+MG,body,740,748,11,Bordnetzsteuergerät (BCM),Body control (BCM),OVMS; OBDb 2021 to 2023,yes,
+MG,body,745,74D,11,Schlüsselloser Zugang,Keyless entry,OVMS; OBDb 2021 to 2023,,
+MG,climate,750,758,11,Klimaanlage,Climate control,OVMS; OBDb 2021 to 2023,,
+MG,battery,781,789,11,Hochvoltbatterie,High voltage battery,first ZS EV; OVMS; OBDb 2020,,
+MG,battery,7E5,7ED,11,Hochvoltbatterie,High voltage battery,newer electric and hybrid cars; OVMS; OBDb 2021 to 2027,,
+MG,charger,7E4,7EC,11,Ladesteuerung,Charge control,OVMS; OBDb 2022 to 2024,,
+MG,charger,784,78C,11,Ladekommunikation (EVCC),Charging communication (EVCC),MG5 2020 to 2023; OVMS at commit 0d4f8b941f2ac6346b23a9c704b12faff82053dd,,
+MG,charger,785,78D,11,Gleichspannungswandler,DC/DC converter,OVMS; OBDb,,
+MG,hybrid,7E3,7EB,11,Fahrzeugsteuerung (VCU),Vehicle control (VCU),OVMS; OBDb 2020 to 2024,,
+MG,other,724,72C,11,Reifendruckkontrolle,Tyre pressure monitoring,OVMS; OBDb 2020 to 2024,,
+MG,brakes,720,728,11,Bremsen und ABS,Brakes and ABS,OVMS; model not named,,no
+MG,brakes,723,72B,11,Feststellbremse,Parking brake,OVMS; model not named,,no
+MG,steering,721,729,11,Lenkhilfe (EPS),Power steering (EPS),MG5 2021; opendbc; OVMS,,no
+MG,infotainment,711,719,11,Telematik (TBOX),Telematics (TBOX),OVMS; model not named,,no
+MG,infotainment,761,769,11,Radio und Bildschirm,Radio and screen,ICE in OVMS; read as in-car entertainment; model not named,,no
+MG,other,733,73B,11,Frontkamera,Front camera,MG5 2021; opendbc; OVMS,,no
+MG,other,734,73C,11,Frontradar,Front radar,MG5 2021; opendbc; OVMS,,no

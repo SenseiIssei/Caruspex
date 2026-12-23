@@ -355,6 +355,13 @@ macOS, Android). This is a technical review against the licence texts and source
     that. Nine of them were used, each LICENSE file was read at the commit named in `docs/code-sources.md`. Also
     mme-record and sprinter-wwh-obd (MIT), x290-body-can (map and recording CC BY 4.0) and the car files of the
     Esco EV OBD Scanner by Esa Pelttari (CC BY 4.0, named in `data/ecus/opel.csv` and `docs/code-sources.md`).
+    Later the same day 29 more for ten new makes. Again only the address and the name of the unit are taken. New
+    sources: GWM-CAN-Tools, gwm-eng-menu, geely-ex5-obd-mqtt-gateway and jaecoo-j5-wican (all MIT); OBDb, opendbc
+    and ev-obd-pids were used before. The commits are in the head of each file in `data/ecus`.
+    And 40 more for makes that had a list. New sources: canair (github.com/philipkocanda/canair, code MIT, car
+    profiles CC BY 4.0, credit "The canair contributors", named in `data/ecus/hyundai.csv`), dtc-utils and
+    kona-ev-dbc (MIT), Rosenberger and others, World Electr. Veh. J. 2025, 16, 296 (CC BY 4.0, named in
+    `data/ecus/porsche.csv`), and two unit addresses GM names in its public OBD documents, taken as facts only.
 18. **Recalls per model generation (2026-12-23).** `data/recalls` rests on two official sources. RDW, the Dutch vehicle
     authority: five data sets, all named as CC0 1.0 on data.overheid.nl. NHTSA: the flat files of all recalls; the
     same data is published as "Recalls Data" on data.transportation.gov with the licence "Public Domain U.S.

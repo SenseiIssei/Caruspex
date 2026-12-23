@@ -915,6 +915,9 @@ export interface VehicleGenerationInfo {
   // Stable index into the catalog, for passing a generation back.
   id: number;
   brand: string;
+  // The brand to look codes and control units up with, empty when another
+  // maker builds the car.
+  codeBrand: string;
   model: string;
   generation: string;
   yearFrom: number;

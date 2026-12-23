@@ -45,7 +45,7 @@ FAMILIES: list[Family] = [
     Family("MERCEDES", ("Mercedes-Benz/Smart", "Mercedes-Benz/Smart"),
            ["Mercedes-Benz", "Mercedes", "Mercedes Benz", "Smart", "Maybach"]),
     Family("FORD", ("Ford", "Ford"), ["Ford", "Lincoln", "Mercury"]),
-    Family("MAZDA", ("Mazda", "Mazda"), ["Mazda"]),
+    Family("MAZDA", ("Mazda", "Mazda"), ["Mazda", "Autozam", "Eunos", "Efini", "Sao Penza"]),
     Family("GM", ("GM (Chevrolet, Buick, Cadillac, GMC)", "GM (Chevrolet, Buick, Cadillac, GMC)"),
            ["Chevrolet", "Chevy", "GMC", "Buick", "Cadillac", "Pontiac", "Saturn", "Oldsmobile", "Hummer",
             "Holden", "General Motors"]),
@@ -63,7 +63,7 @@ FAMILIES: list[Family] = [
     # definitions, which the Fiat family only shares where a bulletin names
     # a Fiat or Alfa Romeo model.
     Family("CHRYSLER", ("Chrysler/Dodge/Jeep/Ram", "Chrysler/Dodge/Jeep/Ram"),
-           ["Chrysler", "Dodge", "Jeep", "Ram", "SRT"]),
+           ["Chrysler", "Dodge", "Jeep", "Ram", "SRT", "Plymouth", "Eagle", "DeSoto"]),
     Family("VOLVO", ("Volvo/Polestar", "Volvo/Polestar"), ["Volvo", "Polestar"]),
     Family("SUBARU", ("Subaru", "Subaru"), ["Subaru"]),
     Family("MITSUBISHI", ("Mitsubishi", "Mitsubishi"), ["Mitsubishi"]),
@@ -82,6 +82,17 @@ FAMILIES: list[Family] = [
     Family("MG", ("MG", "MG"), ["MG", "MG Motor"]),
     Family("BYD", ("BYD", "BYD"), ["BYD"]),
     Family("MAXUS", ("Maxus", "Maxus"), ["Maxus"]),
+    # A maker's brands share its list: a VIN often leaves open which of them it is.
+    Family("GWM", ("Great Wall (GWM)", "Great Wall (GWM)"), ["Great Wall", "GWM", "Haval", "ORA", "WEY", "Tank"]),
+    Family("GAC", ("GAC Aion", "GAC Aion"), ["GAC", "GAC Aion", "Aion"]),
+    Family("DAIHATSU", ("Daihatsu", "Daihatsu"), ["Daihatsu"]),
+    Family("MASERATI", ("Maserati", "Maserati"), ["Maserati"]),
+    Family("AIWAYS", ("Aiways", "Aiways"), ["Aiways"]),
+    Family("CHANGAN", ("Changan (Deepal, Avatr)", "Changan (Deepal, Avatr)"), ["Changan", "Deepal", "Avatr"]),
+    Family("GEELY", ("Geely", "Geely"), ["Geely"]),
+    Family("TESLA", ("Tesla", "Tesla"), ["Tesla"]),
+    Family("CHERY", ("Chery/Omoda/Jaecoo", "Chery/Omoda/Jaecoo"), ["Chery", "Omoda", "Jaecoo"]),
+    Family("RIVIAN", ("Rivian", "Rivian"), ["Rivian"]),
 ]
 BY_KEY = {f.key: f for f in FAMILIES}
 

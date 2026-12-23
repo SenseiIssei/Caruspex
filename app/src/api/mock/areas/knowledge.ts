@@ -482,6 +482,7 @@ function info(data: CatalogData, id: number): VehicleGenerationInfo {
   return {
     id,
     brand: g[0],
+    codeBrand: g[0],
     model: g[1],
     generation: g[2],
     yearFrom: g[3],

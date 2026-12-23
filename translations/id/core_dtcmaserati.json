@@ -1,0 +1,18 @@
+{
+ "c-dtcmaserati-1": "Lampu penanda samping depan",
+ "c-dtcmaserati-2": "Sakelar pembuka pintu dalam",
+ "c-dtcmaserati-3": "Sirkuit kontrol lampu belakang dan rem %1 kiri",
+ "c-dtcmaserati-4": "Sirkuit kontrol lampu belakang dan rem %1 kanan",
+ "c-dtcmaserati-5": "Unit kontrol masih dalam mode pabrik",
+ "c-dtcmaserati-6": "Kesalahan yang dapat pulih, terdeteksi oleh pemantauan keselamatan",
+ "c-dtcmaserati-7": "Sinyal internal unit kontrol suspensi aktif",
+ "c-dtcmaserati-8": "Sekring modul arus ion bank %1",
+ "c-dtcmaserati-9": "Modul kunci pintu penumpang",
+ "c-dtcmaserati-10": "Tekanan diferensial limited slip",
+ "c-dtcmaserati-11": "Misfire, tidak ada percikan di ruang bakar awal",
+ "c-dtcmaserati-12": "Misfire, tidak ada percikan di busi samping",
+ "c-dtcmaserati-13": "Modul %1 baterai hybrid/EV",
+ "c-dtcmaserati-14": "Katup solenoid variable valve lift (MultiAir)",
+ "c-dtcmaserati-15": "Katup knalpot aktif",
+ "c-dtcmaserati-16": "putus"
+}

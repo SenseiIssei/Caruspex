@@ -966,6 +966,81 @@ pub fn protocol_order_for(g: &VehicleGeneration, year: i32) -> String {
 /// The last model year of this generation that must never be asked over CAN,
 /// 0 for every car that may be.
 ///
+/// Cars another maker builds for the brand on the badge: brand, model and the
+/// first year of the generations meant, 0 for all. Longer names count as well
+/// ("Flair Wagon", "Justy (Japan)"). From the origin of the cars; no source
+/// says which codes they store.
+const BUILT_BY_OTHERS: &[(&str, &str, i32)] = &[
+    // Daihatsu, the older Justy Suzuki
+    ("Subaru", "Justy", 1995),
+    ("Subaru", "Rex", 2020),
+    ("Subaru", "Stella", 2011),
+    ("Subaru", "Pleo", 2010),
+    ("Subaru", "Lucra", 0),
+    ("Subaru", "Chiffon", 0),
+    ("Subaru", "Dex", 0),
+    ("Subaru", "Sambar", 2012),
+    // Toyota, Opel, Isuzu, Nissan
+    ("Subaru", "Trezia", 0),
+    ("Subaru", "Traviq", 0),
+    ("Subaru", "Bighorn", 0),
+    ("Subaru", "Leone Van", 0),
+    // Suzuki
+    ("Mazda", "Carol", 1989),
+    ("Mazda", "Flair", 0),
+    ("Mazda", "Scrum", 0),
+    ("Mazda", "AZ-Wagon", 0),
+    ("Autozam", "Carol", 0),
+    ("Autozam", "Scrum", 0),
+    ("Autozam", "AZ-Wagon", 0),
+    // Nissan, later Toyota; Isuzu
+    ("Mazda", "Familia Van", 0),
+    ("Mazda", "Titan", 2004),
+    // Wuling and Baojun
+    ("MG", "Hector", 0),
+    ("MG", "Comet", 0),
+    ("MG", "Windsor", 0),
+    // Hyundai, Mitsubishi, GAC, Fiat; the Journey and Neon before are its own
+    ("Dodge", "Attitude", 0),
+    ("Dodge", "Brisa", 0),
+    ("Dodge", "i10", 0),
+    ("Dodge", "Journey", 2021),
+    ("Dodge", "Neon", 2016),
+    ("Dodge", "Vision", 0),
+    // Lancia
+    ("Chrysler", "Delta", 0),
+    ("Chrysler", "Ypsilon", 0),
+    // Fiat, Mitsubishi, Peugeot; the Dakota before is its own
+    ("Ram", "700", 0),
+    ("Ram", "1000", 0),
+    ("Ram", "1200", 0),
+    ("Ram", "Dakota", 2025),
+    ("Ram", "ProMaster Rapid", 0),
+    ("Ram", "V700 City", 0),
+];
+
+/// Whether another maker builds this car, see [`code_brand`].
+pub fn built_by_another(brand: &str, model: &str, year_from: i32) -> bool {
+    BUILT_BY_OTHERS.iter().any(|&(b, m, from)| {
+        b == brand
+            && year_from >= from
+            && model
+                .strip_prefix(m)
+                .is_some_and(|rest| rest.is_empty() || rest.starts_with(' '))
+    })
+}
+
+/// The brand to look up the codes and control units of a car with. Empty for
+/// a car another maker builds: only the standard meanings are safe there,
+/// neither those of the badge nor those of the builder are proven.
+pub fn code_brand(g: &VehicleGeneration) -> &'static str {
+    if built_by_another(g.brand, g.model, g.year_from) {
+        ""
+    } else {
+        g.brand
+    }
+}
+
 /// Toyota 4Runner 2003 and 2004: a mere CAN attempt of a scan tool can make
 /// the stability control lose its calibration, which then has to be set
 /// again by the service procedure. California's own inspection system does

@@ -1,0 +1,18 @@
+{
+ "c-dtcmaserati-1": "Feux de position latéraux avant",
+ "c-dtcmaserati-2": "Contacteur d'ouverture de porte intérieur",
+ "c-dtcmaserati-3": "Circuit de commande feu arrière et feu stop %1 gauche",
+ "c-dtcmaserati-4": "Circuit de commande feu arrière et feu stop %1 droit",
+ "c-dtcmaserati-5": "Calculateur encore en mode usine",
+ "c-dtcmaserati-6": "Défaut réversible détecté par la surveillance de sécurité",
+ "c-dtcmaserati-7": "Signal interne du calculateur de suspension active",
+ "c-dtcmaserati-8": "Fusible du module de courant ionique banc %1",
+ "c-dtcmaserati-9": "Module de serrure de la porte passager",
+ "c-dtcmaserati-10": "Pression du différentiel à glissement limité",
+ "c-dtcmaserati-11": "Ratés d'allumage, pas d'étincelle dans la préchambre",
+ "c-dtcmaserati-12": "Ratés d'allumage, pas d'étincelle à la bougie latérale",
+ "c-dtcmaserati-13": "Module %1 de la batterie hybride/VE",
+ "c-dtcmaserati-14": "Électrovanne de levée variable des soupapes (MultiAir)",
+ "c-dtcmaserati-15": "Clapet d'échappement actif",
+ "c-dtcmaserati-16": "grillé"
+}

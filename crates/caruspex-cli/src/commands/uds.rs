@@ -9,6 +9,7 @@ use caruspex_link::Elm327;
 use caruspex_link::timing::now_ms;
 use caruspex_protocols::{Obd2, UdsDtc, UdsEcu, bmw_survey, scan_ecus_after_survey};
 use caruspex_record::JsonWriter;
+use caruspex_vehicles::catalog;
 use caruspex_vehicles::vin::decode_vin;
 
 use super::{fail, fixed};
@@ -396,7 +397,10 @@ fn command_uds(
 /// of its brand, else the demo list, and the units left out of it because they
 /// can set off the alarm.
 struct DefaultScan {
+    /// Whose list and code texts fit, empty for a car another maker builds.
     family: String,
+    /// The family of the badge, for what can set off the alarm.
+    badge: String,
     /// The list is the one of the brand.
     by_brand: bool,
     list: Vec<EcuDefinition>,
@@ -404,11 +408,15 @@ struct DefaultScan {
 }
 
 fn default_scan(vin: &str) -> DefaultScan {
-    let family = if vin.is_empty() {
+    let info = decode_vin(vin, 0);
+    let badge = brand_family(brand_for_codes(&info.brand, &info.brand_candidates));
+    let built_by_another = catalog::match_vin(&info)
+        .generation
+        .is_some_and(|g| catalog::code_brand(g).is_empty());
+    let family = if built_by_another {
         String::new()
     } else {
-        let info = decode_vin(vin, 0);
-        brand_family(brand_for_codes(&info.brand, &info.brand_candidates))
+        badge.clone()
     };
     let mut list = ecu_definitions(&family);
     let by_brand = !list.is_empty();
@@ -420,10 +428,11 @@ fn default_scan(vin: &str) -> DefaultScan {
             }
         }
     }
-    let left_out = leave_out_alarm_units(&mut list, &family);
+    let left_out = leave_out_alarm_units(&mut list, &badge);
     mark_saab_fault_lists(&mut list, vin);
     DefaultScan {
         family,
+        badge,
         by_brand,
         list,
         left_out,
@@ -475,7 +484,7 @@ pub fn uds(elm: &mut Elm327, list: Vec<EcuDefinition>, as_json: bool, network_vi
             brand_family_label(&scan.family)
         ));
     }
-    say_alarm_notice(&scan.family);
+    say_alarm_notice(&scan.badge);
     command_uds(
         elm,
         &scan.list,

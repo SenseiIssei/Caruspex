@@ -10,8 +10,10 @@
 #           the units a 2024 Atto 3 answered a firmware query with, by Ecu name
 # Added 2026-12-14: 762, 782 and 783 (their answer ids 76A, 78A and 78B are in
 #   recorded answers of an Atto 3 in OBDb's test cases), 704 and 7F2 (shemps).
-# Left out, because no source names an answer id: 743, 781 and 797 of BYD, and
-# 703 and 704 of the Aiways U5; 7F1, which shemps names only as unknown.
+# Added 2026-12-23: 781 (OBDb BYD-Sealion-6 at bde05e186e02, signals of the battery packs from 7
+#   on). The source gives no answer id, plus 8 is the scheme of all other rows here.
+# Left out, because no source names an answer id: 743 and 797; 7F1, which shemps names only as
+# unknown.
 # A short list: the scan asks these units first and then the usual range of
 # addresses, so nothing that answers is missed (PARTIAL_LISTS in
 # crates/caruspex-data/src/ecu_addresses.rs).
@@ -26,3 +28,4 @@ BYD,brakes,782,78A,11,Bremsen und ESC,Brakes and ESC,Atto 3 and Sealion 6; answe
 BYD,steering,783,78B,11,Lenkhilfe (EPS),Power steering (EPS),Atto 3 and Sealion 6; answer id from an OBDb recorded answer (Atto 3); also in shemps byd-atto3-openpilot-port (MIT)
 BYD,other,704,70C,11,Frontkamera,Front camera,Atto 3; shemps byd-atto3-openpilot-port fa4a7ee7242f (MIT); answer at request plus 8
 BYD,other,7F2,7FA,11,Frontradar,Front radar,Atto 3; shemps byd-atto3-openpilot-port fa4a7ee7242f (MIT); answer at request plus 8
+BYD,battery,781,789,11,Hochvoltbatterie (Zellen),High voltage battery (cells),Sealion 6; battery packs from 7 on; OBDb; plus 8 by the scheme
