@@ -152,7 +152,7 @@ Caruspex erkennt selbst, was angesteckt ist und was das Auto spricht.
 ![Alle Steuergeräte](docs/de/screenshot-ecus.png)
 
 **VW und Audi über KKL-Kabel (KWP1281 und KWP2000)**
-- Drosselklappe anlernen: echte Grundeinstellung im Messwertblock 060 oder 098
+- Drosselklappe anlernen: echte Grundeinstellung im Messwertblock 060 oder 098 (nur über KWP1281; über KWP2000 und TP 2.0 vorerst gesperrt, weil kein sicherer Weg belegt ist)
 - Alle Steuergeräte durchsuchen, auch ABS, Airbag, Kombi und Komfort, mit Prüfbericht
 - Anpassungskanäle lesen, bewusst nur lesend, und Stellglieddiagnose (schaltet echte Teile, startet erst nach Bestätigung)
 
@@ -219,7 +219,7 @@ Auf der K-Leitung sprechen VAG-Steuergeräte je nach Baujahr zwei verschiedene S
 | Protokoll | Typisch für | Grundeinstellung |
 |---|---|---|
 | KWP1281, Blockprotokoll | 1.4 mit Saugrohreinspritzung | eigener Befehl (Block 0x28) |
-| KWP2000, ISO 14230 | 1.6 FSI mit Bosch MED | eigene Sitzungsart, dann Block lesen |
+| KWP2000, ISO 14230 | 1.6 FSI mit Bosch MED | vorerst gesperrt, kein sicherer Weg belegt |
 
 Welches gefahren wird, verrät das Steuergerät nach der Weckadresse über seine beiden Schlüsselbytes. Caruspex liest sie und richtet sich danach, ohne dass man etwas einstellen muss. Anpassungskanäle und Stellglieddiagnose gibt es bisher nur auf dem KWP1281-Weg; auf dem anderen sagt die Software das offen, statt still zu scheitern.
 

@@ -169,7 +169,7 @@ BMW, écoute des valeurs diffusées (Tesla), enregistrement et relecture.
 ![Tous les calculateurs](docs/screenshot-ecus.png)
 
 ### VW et Audi par un câble KKL (KWP1281 et KWP2000)
-- Adaptation du boîtier papillon : le véritable réglage de base dans le bloc de mesure 060 ou 098.
+- Adaptation du boîtier papillon : le véritable réglage de base dans le bloc de mesure 060 ou 098 (uniquement en KWP1281 ; bloqué pour l'instant en KWP2000 et TP 2.0, car aucune méthode sûre n'est documentée).
 - Analyse de tous les calculateurs, y compris ABS, airbag, combiné d'instruments et confort, avec un rapport imprimable.
 - Canaux d'adaptation et tests des sorties, volontairement en lecture seule.
 
@@ -243,7 +243,7 @@ Un câble KKL laisse passer la K-Line brute, si bien que Caruspex peut parler le
 | Protocole | Typique de | Réglages de base |
 |---|---|---|
 | KWP1281 (protocole par blocs) | moteurs 1.4 MPI | commande dédiée (bloc 0x28) |
-| KWP2000 (ISO 14230) | 1.6 FSI avec Bosch MED | session de diagnostic dédiée, puis lecture de bloc |
+| KWP2000 (ISO 14230) | 1.6 FSI avec Bosch MED | bloqué pour l'instant, aucune méthode sûre documentée |
 
 Les canaux d'adaptation et les tests des sorties sont pour l'instant implémentés sur le chemin KWP1281 ; sur KWP2000, l'
 application le dit au lieu d'échouer en silence.

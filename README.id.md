@@ -169,7 +169,7 @@ BMW, mendengarkan nilai siaran (Tesla), perekaman dan pemutaran ulang.
 ![Semua unit kontrol](docs/screenshot-ecus.png)
 
 ### VW dan Audi lewat kabel KKL (KWP1281 dan KWP2000)
-- Adaptasi throttle body: pengaturan dasar yang sebenarnya di blok pengukuran 060 atau 098.
+- Adaptasi throttle body: pengaturan dasar yang sebenarnya di blok pengukuran 060 atau 098 (hanya lewat KWP1281; lewat KWP2000 dan TP 2.0 ditutup untuk sementara, karena tidak ada cara aman yang terdokumentasi).
 - Pindai setiap unit kontrol, termasuk ABS, airbag, panel instrumen, dan kenyamanan, dengan laporan yang bisa dicetak.
 - Kanal adaptasi dan tes output, sengaja hanya-baca.
 
@@ -243,7 +243,7 @@ Kabel KKL meneruskan K-Line apa adanya, sehingga Caruspex bisa berbicara protoko
 | Protokol | Khas untuk | Pengaturan dasar |
 |---|---|---|
 | KWP1281 (protokol blok) | mesin 1.4 MPI | perintah khusus (blok 0x28) |
-| KWP2000 (ISO 14230) | 1.6 FSI dengan Bosch MED | sesi diagnostik khusus, lalu baca blok |
+| KWP2000 (ISO 14230) | 1.6 FSI dengan Bosch MED | ditutup untuk sementara, tidak ada cara aman yang terdokumentasi |
 
 Kanal adaptasi dan tes output saat ini diimplementasikan di jalur KWP1281; di KWP2000
 aplikasi mengatakannya terus terang, bukan gagal diam-diam.

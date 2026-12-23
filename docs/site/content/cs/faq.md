@@ -18,7 +18,7 @@ Caruspex se testuje proti simulovaným řídicím jednotkám. {{tested-cars}} Po
 
 ## Může Caruspex moje auto poškodit?
 
-Caruspex většinou jen čte. Zapisuje, až když se vás zeptá: mazání chybových kódů a přes kabel VAG KKL test akčních členů a základní nastavení škrticí klapky. Nikdy nekóduje, nikdy neflashuje a nikdy nemění adaptační hodnoty. Nepoužívejte ho za jízdy.
+Caruspex většinou jen čte. Zapisuje, až když se vás zeptá: mazání chybových kódů a přes kabel VAG KKL test akčních členů a základní nastavení škrticí klapky (jen přes KWP1281). Nikdy nekóduje, nikdy neflashuje a nikdy nemění adaptační hodnoty. Nepoužívejte ho za jízdy.
 
 ## Umí změnit stav tachometru, imobilizér nebo nakódovat funkce?
 

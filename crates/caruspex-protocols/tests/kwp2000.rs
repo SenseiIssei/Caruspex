@@ -6,7 +6,7 @@ mod common;
 
 use caruspex_protocols::kwp1281::Ecu;
 use caruspex_protocols::kwp2000::{
-    KLineProtocol, negative_response_text, protocol_from_key_bytes, session,
+    KLineProtocol, Kwp2000, negative_response_text, protocol_from_key_bytes, session, wake_up_kline,
 };
 use caruspex_protocols::vag_kline::VagKLine;
 use common::fake_ecu::FakeEcu;
@@ -86,39 +86,40 @@ fn measuring_block_over_kwp2000() {
     assert!(approx(values[0].value, 0.2 * 64.0 * 100.0));
 }
 
+/// No free source says which session the basic settings need, and 85 is the
+/// programming session in two of them.
 #[test]
-fn basic_settings_over_kwp2000_open_a_separate_session() {
+fn basic_settings_over_kwp2000_send_nothing() {
     let _lang = german();
     let mut line = line2000(FakeEcu2000::default());
-    let sessions_after_connect = line.stream().session_count;
-
-    let values = line.basic_setting(98).expect("values");
-    assert_eq!(line.stream().last_session, i32::from(session::ADAPTATION));
-    assert_eq!(line.stream().session_count, sessions_after_connect + 1);
-    assert_eq!(line.stream().last_group, 98);
-    assert!(!values.is_empty());
+    let sessions = line.stream().session_count;
+    let group = line.stream().last_group;
+    for block in [60, 98] {
+        let error = line.basic_setting(block).expect_err("closed");
+        assert!(error.contains("kein sicherer Weg belegt"), "{error}");
+    }
+    assert_eq!(line.stream().session_count, sessions);
+    assert_eq!(line.stream().last_group, group);
+    // Reading goes on.
+    assert!(!line.read_group(3).expect("values").is_empty());
 }
 
 #[test]
-fn a_rejected_session_type_is_reported_cleanly() {
+fn only_the_diagnostic_session_is_opened_over_kwp2000() {
     let _lang = german();
     let mut ecu = FakeEcu2000::default();
-    ecu.refuse_session = i32::from(session::ADAPTATION);
-    let mut line = line2000(ecu);
-
-    let error = line.basic_setting(98).expect_err("refused");
-    assert!(!error.is_empty());
-    // The reason should be in plain text, not a bare number.
-    assert!(error.contains("Bedingungen"), "{error}");
-}
-
-#[test]
-fn a_different_session_type_can_be_specified() {
-    let _lang = german();
-    let mut line = line2000(FakeEcu2000::default());
-    line.set_basic_setting_session(0x86);
-    line.basic_setting(60).expect("values");
-    assert_eq!(line.stream().last_session, 0x86);
+    let (key1, key2, _) = wake_up_kline(&mut ecu, Ecu::Engine, None).expect("awake");
+    let mut unit = Kwp2000::new(ecu, None);
+    unit.start(Ecu::Engine, key1, key2).expect("started");
+    let sessions = unit.stream().session_count;
+    for mode in (0..=0xFF).filter(|&mode| mode != session::DIAGNOSTICS) {
+        assert!(unit.request(&[0x10, mode]).is_err(), "{mode:02X}");
+    }
+    assert!(unit.request(&[0x10]).is_err());
+    assert!(unit.request(&[0x10, session::DIAGNOSTICS, 0x85]).is_err());
+    assert_eq!(unit.stream().session_count, sessions);
+    assert!(unit.request(&[0x10, session::DIAGNOSTICS]).is_ok());
+    assert_eq!(unit.stream().session_count, sessions + 1);
 }
 
 #[test]

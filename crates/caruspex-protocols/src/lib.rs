@@ -30,7 +30,8 @@ pub use kwp1281::{
 };
 pub use kwp2000::{
     KLineProtocol, Kwp2000, WakeFailure, header_addresses, key_word, negative_response_text,
-    protocol_from_key_bytes, protocol_label, wake_up_kline, wake_up_kline_detailed,
+    no_basic_setting, protocol_from_key_bytes, protocol_label, wake_up_kline,
+    wake_up_kline_detailed,
 };
 pub use lifetime::LifetimeValues;
 pub use obd2::{

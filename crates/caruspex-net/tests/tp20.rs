@@ -524,9 +524,12 @@ fn tp20_kwp2000_identification_faults_groups_and_basic_settings() {
     );
     assert!((values[1].value - 90.0).abs() < 0.01, "{}", values[1].value);
 
-    unit.set_basic_setting_session(session::ADAPTATION);
-    assert_eq!(unit.basic_setting(1).unwrap().len(), 4);
-    assert_eq!(bus.car().sessions.last(), Some(&session::ADAPTATION));
+    // No other session, whoever asks for it.
+    assert!(unit.basic_setting(1).is_err());
+    for mode in (0..=0xFF).filter(|&mode| mode != session::DIAGNOSTICS) {
+        assert!(unit.request(&[0x10, mode]).is_err(), "{mode:02X}");
+    }
+    assert_eq!(bus.car().sessions, vec![session::DIAGNOSTICS]);
 
     unit.keep_alive().expect("channel test and tester present");
     assert!(unit.read_adaptation(1).is_err());
