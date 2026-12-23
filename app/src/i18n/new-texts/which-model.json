@@ -1,0 +1,71 @@
+[
+ {
+  "context": "caruspex::DashboardPage",
+  "de": "Bitte wählen",
+  "en": "Please choose",
+  "tr": {
+   "es": "Elige uno",
+   "fr": "À choisir",
+   "pt": "Escolha, por favor",
+   "it": "Da scegliere",
+   "nl": "Kies een model",
+   "pl": "Wybierz",
+   "cs": "Vyberte prosím",
+   "ru": "Выберите",
+   "uk": "Виберіть",
+   "tr": "Lütfen seçin",
+   "ar": "يرجى الاختيار",
+   "hi": "कृपया चुनें",
+   "zh": "请选择",
+   "ja": "選択してください",
+   "ko": "선택하세요",
+   "id": "Silakan pilih"
+  }
+ },
+ {
+  "context": "caruspex::DashboardPage",
+  "de": "Dein Modell",
+  "en": "Your model",
+  "tr": {
+   "es": "Tu modelo",
+   "fr": "Votre modèle",
+   "pt": "O seu modelo",
+   "it": "Il tuo modello",
+   "nl": "Je model",
+   "pl": "Twój model",
+   "cs": "Tvůj model",
+   "ru": "Ваша модель",
+   "uk": "Ваша модель",
+   "tr": "Modelin",
+   "ar": "طراز سيارتك",
+   "hi": "आपका मॉडल",
+   "zh": "你的车型",
+   "ja": "あなたのモデル",
+   "ko": "내 모델",
+   "id": "Model Anda"
+  }
+ },
+ {
+  "context": "caruspex::DashboardPage",
+  "de": "Die Fahrgestellnummer passt zu %1 Modellen. Welches ist es?",
+  "en": "The VIN fits %1 models. Which one is it?",
+  "tr": {
+   "es": "El número de bastidor corresponde a %1 modelos. ¿Cuál es?",
+   "fr": "Le numéro de châssis correspond à %1 modèles. Lequel est-ce ?",
+   "pt": "O número de chassis corresponde a %1 modelos. Qual é?",
+   "it": "Il numero di telaio corrisponde a %1 modelli. Qual è?",
+   "nl": "Het chassisnummer past bij %1 modellen. Welk is het?",
+   "pl": "Numer VIN pasuje do modeli: %1. Który to?",
+   "cs": "VIN odpovídá více modelům (%1). Který to je?",
+   "ru": "VIN подходит к нескольким моделям (%1). Какая это модель?",
+   "uk": "VIN підходить до кількох моделей (%1). Яка це модель?",
+   "tr": "Şasi numarası %1 modele uyuyor. Hangisi?",
+   "ar": "رقم الهيكل يطابق %1 من الطرازات. أيها سيارتك؟",
+   "hi": "VIN %1 मॉडलों से मेल खाता है। आपका कौन सा है?",
+   "zh": "车架号符合 %1 个车型。是哪一个？",
+   "ja": "車台番号は %1 個のモデルに該当します。どれですか？",
+   "ko": "차대번호가 %1개 모델과 일치합니다. 어느 것인가요?",
+   "id": "Nomor rangka cocok dengan %1 model. Yang mana?"
+  }
+ }
+]

@@ -19,6 +19,7 @@ export function LiveTiles() {
         value={battery !== undefined ? fixed(battery, 1) : undefined}
         unit={battery !== undefined ? "V" : undefined}
         state={battery === undefined ? undefined : battery < 11.8 ? "var(--bad)" : battery < 12.3 ? "var(--warn)" : "var(--good)"}
+        scale={battery === undefined ? undefined : (battery - 10) / 5}
       />
       <StatTile
         icon="thermometer"
@@ -26,6 +27,7 @@ export function LiveTiles() {
         value={coolant !== undefined ? fixed(coolant, 0) : undefined}
         unit={coolant !== undefined ? "°C" : undefined}
         state={coolant === undefined ? undefined : coolant > 110 ? "var(--bad)" : coolant < 70 ? "var(--info)" : "var(--good)"}
+        scale={coolant === undefined ? undefined : coolant / 120}
         note={coolant !== undefined && coolant < 70 ? tr("noch nicht warm") : undefined}
       />
       <StatTile
@@ -40,6 +42,7 @@ export function LiveTiles() {
         value={fuel !== undefined ? fixed(fuel, 0) : undefined}
         unit={fuel !== undefined ? "%" : undefined}
         state={fuel === undefined ? undefined : fuel < 12 ? "var(--warn)" : "var(--good)"}
+        scale={fuel === undefined ? undefined : fuel / 100}
       />
     </div>
   );

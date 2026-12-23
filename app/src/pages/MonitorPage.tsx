@@ -6,8 +6,8 @@ import { useEffect, useRef, useState } from "react";
 import { call, type MonitorRow, type OxygenRow } from "../api";
 import { Icon } from "../components/Icon";
 import { toast } from "../components/Toast";
-import { Button, Page, PageHeader, cx } from "../components/ui";
-import { fixed, translator } from "../i18n";
+import { Button, EmptyState, Page, PageHeader, cx } from "../components/ui";
+import { fixed, t, translator } from "../i18n";
 import { useBackendEvent } from "../lib/hooks";
 import { useSession } from "../state/session";
 import "./MonitorPage.css";
@@ -183,17 +183,18 @@ export default function MonitorPage() {
 
   return (
     <Page className="monitor-page">
-      <PageHeader eyebrow={tr("DIAGNOSE")} title={tr("Bauteilüberwachung")} />
-      <p className="hint wrap monitor-hint">
-        {tr(
+      <PageHeader
+        eyebrow={t("caruspex::MainWindow", "Werkstatt")}
+        title={tr("Bauteilüberwachung")}
+        subtitle={<span className="wrap">{tr(
           "Das Steuergerät prüft im Betrieb laufend seine eigenen Bauteile. Hier stehen " +
             "die Ergebnisse: nicht nur bestanden oder nicht, sondern der Messwert samt " +
             "erlaubter Unter- und Obergrenze. Damit sieht man, wie knapp ein Bauteil noch " +
             "im Rahmen liegt, lange bevor die Fehlerlampe angeht.\n\n" +
             "Ein Katalysator, dessen Wirkungsgrad hart an der Grenze kratzt, fällt hier " +
             "auf. Im Fehlerspeicher steht dazu noch nichts.",
-        )}
-      </p>
+        )}</span>}
+      />
 
       <div className="monitor-bar">
         <Button variant="primary" icon="stethoscope" className="monitor-button" disabled={!connected} onClick={() => void call("read_monitors")}>
@@ -203,7 +204,7 @@ export default function MonitorPage() {
           {tr("Als Bericht speichern")}
         </Button>
         <span className="spacer" />
-        <span className="subtle monitor-status">{status}</span>
+        <span className="subtle monitor-status">{empty ? "" : status}</span>
       </div>
 
       {identityText ? (
@@ -212,49 +213,52 @@ export default function MonitorPage() {
         </div>
       ) : null}
 
-      <div className="table-wrap monitor-table">
-        <table className="table">
-          <thead>
-            <tr>
-              <th>{tr("Test")}</th>
-              <th>{tr("Baugruppe")}</th>
-              <th className="num">{tr("Messwert")}</th>
-              <th className="num">{tr("Untergrenze")}</th>
-              <th className="num">{tr("Obergrenze")}</th>
-              <th>{tr("Bewertung")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {treeMonitors !== null ? groupRow("monitors", tr("Bauteilüberwachung (Modus 06)")) : null}
-            {treeMonitors !== null && !collapsed.monitors
-              ? treeMonitors.map((r, i) => (
-                  <tr key={`m${i}`} className="fade-in monitor-child">
-                    <td>{r.name}</td>
-                    <td>{r.component}</td>
-                    <td className="num ltr">{valueText(r.value, r.unit)}</td>
-                    <td className="num ltr">{r.hasMinimum ? fixed(r.minimum, 3) : "-"}</td>
-                    <td className="num ltr">{r.hasMaximum ? fixed(r.maximum, 3) : "-"}</td>
-                    <td className={cx("monitor-verdict", r.passed ? "good" : "bad")}>{r.passed ? tr("im Rahmen") : tr("ausserhalb")}</td>
-                  </tr>
-                ))
-              : null}
-            {treeOxygen !== null ? groupRow("oxygen", tr("Lambdasondenprüfung (Modus 05)")) : null}
-            {treeOxygen !== null && !collapsed.oxygen
-              ? treeOxygen.map((r, i) => (
-                  <tr key={`o${i}`} className="fade-in monitor-child">
-                    <td>{r.name}</td>
-                    <td>{tr("Sonde %1", r.sensor)}</td>
-                    <td className="num ltr">{valueText(r.value, r.unit)}</td>
-                    <td />
-                    <td />
-                    <td />
-                  </tr>
-                ))
-              : null}
-          </tbody>
-        </table>
-        {empty ? <div className="monitor-empty" /> : null}
-      </div>
+      {empty ? (
+        <EmptyState card icon="stethoscope" title={status} />
+      ) : (
+        <div className="table-wrap monitor-table">
+          <table className="table">
+            <thead>
+              <tr>
+                <th>{tr("Test")}</th>
+                <th>{tr("Baugruppe")}</th>
+                <th className="num">{tr("Messwert")}</th>
+                <th className="num">{tr("Untergrenze")}</th>
+                <th className="num">{tr("Obergrenze")}</th>
+                <th>{tr("Bewertung")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {treeMonitors !== null ? groupRow("monitors", tr("Bauteilüberwachung (Modus 06)")) : null}
+              {treeMonitors !== null && !collapsed.monitors
+                ? treeMonitors.map((r, i) => (
+                    <tr key={`m${i}`} className="fade-in monitor-child">
+                      <td>{r.name}</td>
+                      <td>{r.component}</td>
+                      <td className="num ltr">{valueText(r.value, r.unit)}</td>
+                      <td className="num ltr">{r.hasMinimum ? fixed(r.minimum, 3) : "-"}</td>
+                      <td className="num ltr">{r.hasMaximum ? fixed(r.maximum, 3) : "-"}</td>
+                      <td className={cx("monitor-verdict", r.passed ? "good" : "bad")}>{r.passed ? tr("im Rahmen") : tr("ausserhalb")}</td>
+                    </tr>
+                  ))
+                : null}
+              {treeOxygen !== null ? groupRow("oxygen", tr("Lambdasondenprüfung (Modus 05)")) : null}
+              {treeOxygen !== null && !collapsed.oxygen
+                ? treeOxygen.map((r, i) => (
+                    <tr key={`o${i}`} className="fade-in monitor-child">
+                      <td>{r.name}</td>
+                      <td>{tr("Sonde %1", r.sensor)}</td>
+                      <td className="num ltr">{valueText(r.value, r.unit)}</td>
+                      <td />
+                      <td />
+                      <td />
+                    </tr>
+                  ))
+                : null}
+            </tbody>
+          </table>
+        </div>
+      )}
     </Page>
   );
 }

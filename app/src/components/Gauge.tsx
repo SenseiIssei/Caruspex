@@ -55,7 +55,7 @@ export const Gauge = memo(function Gauge({
   unit: string;
   min: number;
   max: number;
-  // null while nothing is measured: grey, "--".
+  // null while nothing is measured: grey, a short line.
   value: number | null;
   decimals?: number;
   warnFrom?: number;
@@ -91,7 +91,7 @@ export const Gauge = memo(function Gauge({
         dot?.setAttribute("cy", String(tip.y));
       }
     }
-    if (textRef.current) textRef.current.textContent = active ? v.toFixed(decimals) : "--";
+    if (textRef.current) textRef.current.textContent = active ? v.toFixed(decimals) : "";
   };
   const paintRef = useRef(paint);
   paintRef.current = paint;
@@ -158,6 +158,7 @@ export const Gauge = memo(function Gauge({
           className="gauge-value"
           style={{ fontSize: Math.max(16, side * 0.17), fill: active ? "var(--text)" : "var(--text-faint)" }}
         />
+        {active ? null : <rect x={cx - side * 0.07} y={cy - side * 0.03} width={side * 0.14} height={3} rx={1.5} fill="var(--border-bright)" />}
         <text x={cx} y={cy + side * 0.15} textAnchor="middle" className="gauge-unit" style={{ fontSize: Math.max(11, side * 0.07) }}>
           {unit}
         </text>

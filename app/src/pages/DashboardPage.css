@@ -28,8 +28,8 @@
   align-items: center;
   gap: 6px;
   padding: 4px 10px;
-  border-radius: 999px;
-  font-size: 12px;
+  border-radius: var(--radius-round);
+  font-size: var(--text-small);
   color: var(--text-muted);
   background: color-mix(in srgb, var(--surface-high) 85%, transparent);
   border: 1px solid var(--border);
@@ -37,6 +37,9 @@
   transition: opacity 180ms var(--ease);
 }
 .dash-hero-car:hover .dash-hero-xray, .dash-hero-car:focus-visible .dash-hero-xray { opacity: 1; }
+
+.dash-model { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.dash-model > :last-child { max-width: 100%; }
 
 .dash-state { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
 .dash-state-dot {
@@ -72,7 +75,7 @@
   flex: 2 1 300px;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+  gap: 12px;
 }
 .dash-tiles .stat-tile { min-width: 0; min-height: 96px; }
 
@@ -113,7 +116,7 @@
   max-height: 380px;
   overflow-y: auto;
   padding: 6px;
-  border-radius: 12px;
+  border-radius: var(--radius-flat);
   background: var(--surface-high);
   border: 1px solid var(--border-bright);
   box-shadow: var(--shadow);
@@ -126,13 +129,37 @@
   gap: 8px;
   padding: 7px 10px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-small);
   background: transparent;
   color: var(--text);
   text-align: start;
-  font-size: 13px;
+  font-size: var(--text-note);
 }
 .dash-menu-item:hover:not(:disabled) { background: var(--surface-hover); }
 .dash-menu-item:disabled { color: var(--text-faint); cursor: default; }
 .dash-menu-item.on { font-weight: 600; }
 .dash-menu-check { width: 16px; flex: none; display: grid; place-items: center; color: var(--accent); }
+
+/* --- "Alles auslesen": the steps ---------------------------------------------------------- */
+
+.read-all { padding: 22px; }
+/* The height with the button in it, so nothing jumps when it goes. */
+.read-all .card-head { min-height: 36px; }
+.read-all-steps { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.read-all-step { display: flex; align-items: flex-start; gap: 12px; }
+.read-all-mark { flex: none; width: 20px; height: 22px; display: grid; place-items: center; }
+.read-all-texts { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; overflow-wrap: anywhere; }
+.read-all-texts > .subtle:empty { display: none; }
+.read-all-title { font-weight: 600; }
+.read-all-units { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.read-all-units li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  font-size: 13px;
+}
+.read-all-units li.bad { border-color: color-mix(in srgb, var(--bad) 55%, transparent); }
+.read-all-units strong { color: var(--bad); }

@@ -75,13 +75,13 @@ export function useHealthRating({
       showRef.current({
         score: -1,
         caption: tr("Bereit"),
-        subcaption: tr("Auto prüfen drücken"),
+        subcaption: tr("Noch nicht gelesen"),
         findings: [
           finding(
             "sparkles",
             "info",
             tr("Bereit zur Prüfung"),
-            tr("Auto prüfen liest den Fehlerspeicher, die Bereitschaftstests und die Fahrzeugdaten."),
+            tr("Der Knopf oben liest Fahrzeugdaten, Fehlerspeicher, Bereitschaftstests und Steuergeräte."),
             "",
             "var(--accent)",
           ),
