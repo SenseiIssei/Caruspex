@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState } from "react";
 import { call, type MonitorRow, type OxygenRow } from "../api";
 import { Icon } from "../components/Icon";
+import { LimitDrift } from "../components/LimitDrift";
 import { toast } from "../components/Toast";
 import { Button, Page, PageHeader, cx } from "../components/ui";
 import { fixed, translator } from "../i18n";
@@ -211,6 +212,8 @@ export default function MonitorPage() {
           {parts && parts.length > 0 ? parts.map((p, i) => <span key={i}>{p}</span>) : identityText}
         </div>
       ) : null}
+
+      {treeMonitors ? <LimitDrift /> : null}
 
       <div className="table-wrap monitor-table">
         <table className="table">

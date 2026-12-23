@@ -9,7 +9,7 @@ Wszystko zostaje na twoim komputerze:
 | Co | Kiedy | Gdzie |
 |---|---|---|
 | Ustawienia | zawsze | folder ustawień twojego systemu (pokazuje go przycisk **Otwórz miejsce przechowywania** w ustawieniach) |
-| Garaż: VIN, auto, kontrole, stany licznika, ostatnie dziesięć skanowań wszystkich sterowników (numery części, wersje oprogramowania, kody usterek), ostatnie działające połączenie | po podłączeniu auta | obok ustawień, w folderze danych Caruspex |
+| Garaż: VIN, auto, kontrole, stany licznika, ostatnie dziesięć skanowań wszystkich sterowników (numery części, wersje oprogramowania, kody usterek), ostatnie dwadzieścia wyników testów podzespołów (tryb 06), ostatnie działające połączenie | po podłączeniu auta | obok ustawień, w folderze danych Caruspex |
 | Nagrania i pliki CSV | tylko gdy je uruchomisz | tam, gdzie je zapiszesz |
 | Plik dziennika | tylko jeśli włączysz go w ustawieniach | ścieżka, którą wybierzesz |
 | Raporty awarii | tylko jeśli Caruspex się zawiesi | folder `crash-reports` obok garażu |

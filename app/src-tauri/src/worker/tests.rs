@@ -293,6 +293,25 @@ fn health_check_reports_a_score() {
     assert!(result["checksRun"].as_i64().unwrap() > 0);
     let progress = Collect::named(&events, "health_progress");
     assert_eq!(progress.last().unwrap()["percent"], 100);
+    // The component tests go out as well, for the history of the garage.
+    let tests = Collect::named(&events, "monitor_results");
+    assert_eq!(tests.len(), 1);
+    let rows = tests[0]["rows"].as_array().unwrap();
+    assert!(rows.iter().any(|r| r["id"] == "21:80"), "{rows:?}");
+}
+
+#[test]
+fn the_same_test_of_two_units_keeps_two_ids() {
+    let test = |test_id, ecu: &str| caruspex_protocols::MonitorResult {
+        component_id: 0x21,
+        test_id,
+        ecu_source: ecu.into(),
+        ..Default::default()
+    };
+    let rows =
+        super::convert::monitor_rows(&[test(0x80, "7E8"), test(0x80, "7E9"), test(0x81, "7E8")]);
+    let ids: Vec<&str> = rows.iter().map(|r| r.id.as_str()).collect();
+    assert_eq!(ids, ["21:80:7E8", "21:80:7E9", "21:81"]);
 }
 
 /// The adapter and the bus work, but the car answers no question.

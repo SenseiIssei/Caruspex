@@ -9,7 +9,7 @@ Všechno zůstává ve vašem počítači:
 | Co | Kdy | Kde |
 |---|---|---|
 | Nastavení | vždy | složka nastavení vašeho systému (ukáže ji tlačítko **Otevřít umístění úložiště** v nastavení) |
-| Garáž: VIN, auto, kontroly, stavy tachometru, posledních deset skenů všech řídicích jednotek (čísla dílů, verze softwaru, chybové kódy), poslední fungující připojení | po připojení auta | vedle nastavení, ve složce dat Caruspexu |
+| Garáž: VIN, auto, kontroly, stavy tachometru, posledních deset skenů všech řídicích jednotek (čísla dílů, verze softwaru, chybové kódy), posledních dvacet výsledků testů součástí (režim 06), poslední fungující připojení | po připojení auta | vedle nastavení, ve složce dat Caruspexu |
 | Záznamy a soubory CSV | jen když je spustíte | tam, kam je uložíte |
 | Soubor protokolu | jen pokud ho zapnete v nastavení | cesta, kterou si zvolíte |
 | Zprávy o pádu | jen když Caruspex spadne | složka `crash-reports` vedle garáže |
