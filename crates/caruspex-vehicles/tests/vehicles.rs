@@ -898,6 +898,10 @@ fn maker_codes_from_the_rest_of_the_world() {
         ("LS4", "Changan"),
         ("LXW", "Ford"),
         ("99L", "BYD"),
+        ("LVT", "Chery|Jetour|Exeed"),
+        ("LZZ", "Sinotruk"),
+        ("ZPY", "DR"),
+        ("J81", "Geo|Chevrolet"),
     ] {
         let v = decode_vin(wmi, 2026);
         assert_eq!(v.brand_candidates.join("|"), brands, "{wmi}");

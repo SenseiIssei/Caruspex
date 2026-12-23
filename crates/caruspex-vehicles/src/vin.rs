@@ -308,6 +308,7 @@ static WMI: &[WmiEntry] = &[
 
     // --- Japan -----------------------------------------------------------
     w("JT", "Toyota Motor Corporation", "Toyota", UNK, NO_CODE, NO_COUNTRY),
+    w("J81", "Isuzu Motors (Geo, Chevrolet)", "Geo|Chevrolet", STD, NO_CODE, NO_COUNTRY),
     w("JD1", "Daihatsu Motor Co.", "Daihatsu", UNK, NO_CODE, NO_COUNTRY),
     w("JD2", "Daihatsu Motor Co. (SUV)", "Daihatsu", UNK, NO_CODE, NO_COUNTRY),
     w("JHA", "Hino Motors (Lkw)", "Hino", UNK, NO_CODE, NO_COUNTRY),
