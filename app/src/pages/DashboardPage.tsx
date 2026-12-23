@@ -13,10 +13,12 @@ import { t, translator } from "../i18n";
 import { useAppEvent } from "../lib/hooks";
 import { emitApp } from "../lib/store";
 import { navigate, openReport } from "../shell/nav";
+import { readEverything, useReadAll } from "../state/readAll";
 import { useProMode, useSession } from "../state/session";
 import { ShareDialog } from "../report/ShareDialog";
 import { sessionFacts, shareText } from "../report/share";
 import { useHealthRating } from "./dashboard/useHealthRating";
+import { ReadAllCard } from "./dashboard/ReadAllCard";
 import { WhatToDoCard } from "./dashboard/WhatToDoCard";
 import { LiveTiles } from "./dashboard/LiveTiles";
 import { GaugeCard } from "./dashboard/GaugeCard";
@@ -34,6 +36,8 @@ export default function DashboardPage() {
   const faults = useSession((s) => s.faults);
   const haveRead = useSession((s) => s.haveFaults);
   const status = useSession((s) => s.status);
+  const truck = useSession((s) => s.j1939);
+  const reading = useReadAll((s) => s.running);
   const pro = useProMode();
   const brand = identity?.codeBrand ?? "";
   // "Teilen": the summary as a QR code.
@@ -50,7 +54,9 @@ export default function DashboardPage() {
 
   // --- Hero ---------------------------------------------------------------------------
   let stateTone = "var(--accent)";
-  let stateText = tr("Verbunden. Auto prüfen liest Fehler, Bereitschaft und Fahrzeugdaten.");
+  let stateText = truck
+    ? tr("Verbunden. Auto prüfen liest Fehler, Bereitschaft und Fahrzeugdaten.")
+    : tr("Verbunden. Alles auslesen fragt nach Fahrzeugdaten, Fehlern und jedem Steuergerät.");
   if (haveRead) {
     const stored = faults.filter((f) => f.stored).length;
     if (faults.length === 0) {
@@ -72,6 +78,11 @@ export default function DashboardPage() {
       navigate("connect");
       return;
     }
+    // A truck speaks J1939: its units all come with the faults.
+    if (!truck) {
+      void readEverything();
+      return;
+    }
     void call("read_faults");
     void call("read_details");
   };
@@ -91,8 +102,8 @@ export default function DashboardPage() {
               </div>
             ) : null}
             <div className="dash-hero-buttons">
-              <Button variant="primary" icon={connected ? "sparkles" : "plug"} onClick={primary}>
-                {connected ? tr("Auto prüfen") : tr("Verbinden")}
+              <Button variant="primary" icon={connected ? "sparkles" : "plug"} disabled={reading} onClick={primary}>
+                {!connected ? tr("Verbinden") : truck ? tr("Auto prüfen") : tr("Alles auslesen")}
               </Button>
               {pro ? (
                 <Button
@@ -134,6 +145,7 @@ export default function DashboardPage() {
         </div>
       </Card>
 
+      <ReadAllCard />
       <WhatToDoCard connected={connected} />
 
       <div className="dash-middle">

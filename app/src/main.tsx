@@ -17,6 +17,7 @@ import { openDevPage } from "./shell/nav";
 import { isPageId } from "./shell/pages";
 import { loadGarage } from "./state/garage";
 import { startLiveLimits } from "./state/liveLimits";
+import { startReadAll } from "./state/readAll";
 import { session, settingsStore, startSession } from "./state/session";
 import "./styles/theme.css";
 import "./styles/base.css";
@@ -43,6 +44,7 @@ async function boot(): Promise<void> {
 
   session.set({ linkText: t("caruspex::MainWindow", "Nicht verbunden") });
   startSession();
+  startReadAll();
   startLiveLimits();
   await loadGarage();
 
