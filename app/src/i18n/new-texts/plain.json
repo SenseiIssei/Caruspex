@@ -1,0 +1,163 @@
+[
+ {
+  "context": "caruspex::ConnectPage",
+  "de": "Adapter in die OBD-Buchse stecken, Zündung an, verbinden. Den Rest findet Caruspex selbst heraus.",
+  "en": "Plug the adapter into the OBD socket, switch the ignition on, connect. Caruspex works out the rest by itself.",
+  "tr": {
+   "es": "Enchufa el adaptador en la toma OBD, da el contacto y conecta. Caruspex averigua el resto por sí mismo.",
+   "fr": "Branchez l'adaptateur dans la prise OBD, mettez le contact, connectez. Caruspex trouve le reste tout seul.",
+   "pt": "Conecte o adaptador na tomada OBD, ligue a ignição e conecte. O Caruspex descobre o resto sozinho.",
+   "it": "Inserisci l'adattatore nella presa OBD, dai il quadro, collega. Al resto pensa Caruspex da solo.",
+   "nl": "Steek de adapter in de OBD-aansluiting, zet het contact aan, maak verbinding. De rest zoekt Caruspex zelf uit.",
+   "pl": "Włóż adapter do gniazda OBD, włącz zapłon, połącz. Resztę Caruspex ustali sam.",
+   "cs": "Zasuňte adaptér do zásuvky OBD, zapněte zapalování, připojte se. Zbytek si Caruspex zjistí sám.",
+   "ru": "Вставьте адаптер в разъём OBD, включите зажигание, подключитесь. Остальное Caruspex определит сам.",
+   "uk": "Вставте адаптер у роз'єм OBD, ввімкніть запалювання, підключіться. Решту Caruspex визначить сам.",
+   "tr": "Adaptörü OBD soketine takın, kontağı açın, bağlanın. Gerisini Caruspex kendisi bulur.",
+   "ar": "ركّب المحوّل في مقبس OBD وشغّل الإشعال ثم اتصل. ويكتشف Caruspex الباقي بنفسه.",
+   "zh": "把适配器插入 OBD 接口，打开点火开关，然后连接。其余的由 Caruspex 自己判断。",
+   "ja": "OBD コネクターにアダプターを差し、イグニッションをオンにして、接続してください。あとは Caruspex が自動で調べます。",
+   "ko": "OBD 소켓에 어댑터를 꽂고 시동을 켠 뒤 연결하세요. 나머지는 Caruspex가 알아서 찾습니다.",
+   "hi": "एडैप्टर को OBD सॉकेट में लगाएँ, इग्निशन चालू करें, जुड़ें। बाकी Caruspex खुद पता लगा लेता है।",
+   "id": "Colokkan adaptor ke soket OBD, nyalakan kunci kontak, sambungkan. Sisanya dicari sendiri oleh Caruspex."
+  }
+ },
+ {
+  "context": "caruspex::ConnectPage",
+  "de": "Fest in die Buchse stecken. Es passt jeder ELM327-Adapter mit USB, Bluetooth oder WLAN.",
+  "en": "Push it firmly into the socket. Any ELM327 adapter with USB, Bluetooth or Wi-Fi will do.",
+  "tr": {
+   "es": "Introdúcelo firmemente en la toma. Sirve cualquier adaptador ELM327 con USB, Bluetooth o Wi-Fi.",
+   "fr": "Enfoncez-le fermement dans la prise. Tout adaptateur ELM327 avec USB, Bluetooth ou Wi-Fi convient.",
+   "pt": "Encaixe-o firme na tomada. Serve qualquer adaptador ELM327 com USB, Bluetooth ou Wi-Fi.",
+   "it": "Inseriscilo bene nella presa. Va bene qualsiasi adattatore ELM327 con USB, Bluetooth o Wi-Fi.",
+   "nl": "Druk hem stevig in de aansluiting. Elke ELM327-adapter met USB, Bluetooth of wifi is geschikt.",
+   "pl": "Wciśnij go mocno w gniazdo. Pasuje każdy adapter ELM327 z USB, Bluetooth lub Wi-Fi.",
+   "cs": "Zasuňte ho pevně do zásuvky. Hodí se každý adaptér ELM327 s USB, Bluetooth nebo Wi-Fi.",
+   "ru": "Плотно вставьте его в разъём. Подойдёт любой адаптер ELM327 с USB, Bluetooth или Wi-Fi.",
+   "uk": "Щільно вставте його в роз'єм. Підійде будь-який адаптер ELM327 з USB, Bluetooth або Wi-Fi.",
+   "tr": "Sokete sıkıca takın. USB, Bluetooth veya Wi-Fi'li her ELM327 adaptörü uygundur.",
+   "ar": "ادفعه بقوة في المقبس. يصلح أي محوّل ELM327 يعمل عبر USB أو البلوتوث أو الواي فاي.",
+   "zh": "牢牢插入接口。任何带 USB、蓝牙或 WLAN 的 ELM327 适配器都可以。",
+   "ja": "コネクターにしっかり差し込みます。USB、Bluetooth、Wi-Fi のどの ELM327 アダプターでも使えます。",
+   "ko": "소켓에 단단히 꽂으세요. USB, Bluetooth 또는 Wi-Fi 방식의 ELM327 어댑터면 됩니다.",
+   "hi": "इसे सॉकेट में मज़बूती से लगाएँ। USB, ब्लूटूथ या वाई-फ़ाई वाला कोई भी ELM327 एडैप्टर चलेगा।",
+   "id": "Tekan kuat ke soket. Adaptor ELM327 apa pun dengan USB, Bluetooth, atau Wi-Fi bisa dipakai."
+  }
+ },
+ {
+  "context": "caruspex::ConnectPage",
+  "de": "Auf Verbinden drücken. Beim ersten Mal dauert es ein paar Sekunden.",
+  "en": "Press Connect. The first time it takes a few seconds.",
+  "tr": {
+   "es": "Pulsa Conectar. La primera vez tarda unos segundos.",
+   "fr": "Appuyez sur Connecter. La première fois, cela prend quelques secondes.",
+   "pt": "Toque em Conectar. Na primeira vez leva alguns segundos.",
+   "it": "Premi Collega. La prima volta ci vogliono alcuni secondi.",
+   "nl": "Druk op Verbinden. De eerste keer duurt het een paar seconden.",
+   "pl": "Naciśnij Połącz. Za pierwszym razem trwa to kilka sekund.",
+   "cs": "Stiskněte Připojit. Poprvé to trvá pár sekund.",
+   "ru": "Нажмите «Подключиться». В первый раз это занимает несколько секунд.",
+   "uk": "Натисніть «Підключитися». Вперше це триває кілька секунд.",
+   "tr": "Bağlan düğmesine basın. İlk seferde birkaç saniye sürer.",
+   "ar": "اضغط على اتصال. في المرة الأولى يستغرق الأمر بضع ثوانٍ.",
+   "zh": "点击连接。第一次需要几秒钟。",
+   "ja": "「接続」を押してください。初回は数秒かかります。",
+   "ko": "연결을 누르세요. 처음에는 몇 초 걸립니다.",
+   "hi": "जुड़ें दबाएँ। पहली बार कुछ सेकंड लगते हैं।",
+   "id": "Tekan Sambungkan. Pertama kali butuh beberapa detik."
+  }
+ },
+ {
+  "context": "caruspex::ConnectPage",
+  "de": "USB-Kabel",
+  "en": "USB cable",
+  "tr": {
+   "es": "Cable USB",
+   "fr": "Câble USB",
+   "pt": "Cabo USB",
+   "it": "Cavo USB",
+   "nl": "USB-kabel",
+   "pl": "Kabel USB",
+   "cs": "Kabel USB",
+   "ru": "USB-кабель",
+   "uk": "USB-кабель",
+   "tr": "USB kablosu",
+   "ar": "كابل USB",
+   "zh": "USB 线",
+   "ja": "USB ケーブル",
+   "ko": "USB 케이블",
+   "hi": "USB केबल",
+   "id": "Kabel USB"
+  }
+ },
+ {
+  "context": "caruspex::ConnectPage",
+  "de": "Lkw, Bus und weitere Möglichkeiten",
+  "en": "Truck, bus and other options",
+  "tr": {
+   "es": "Camión, autobús y otras opciones",
+   "fr": "Camion, bus et autres possibilités",
+   "pt": "Caminhão, ônibus e outras opções",
+   "it": "Camion, autobus e altre possibilità",
+   "nl": "Vrachtwagen, bus en andere mogelijkheden",
+   "pl": "Ciężarówka, autobus i inne możliwości",
+   "cs": "Nákladní vůz, autobus a další možnosti",
+   "ru": "Грузовик, автобус и другие варианты",
+   "uk": "Вантажівка, автобус та інші варіанти",
+   "tr": "Kamyon, otobüs ve diğer seçenekler",
+   "ar": "شاحنة وحافلة وخيارات أخرى",
+   "zh": "卡车、客车和其他选项",
+   "ja": "トラック、バス、その他の方法",
+   "ko": "트럭, 버스 및 기타 방법",
+   "hi": "ट्रक, बस और अन्य विकल्प",
+   "id": "Truk, bus, dan pilihan lain"
+  }
+ },
+ {
+  "context": "caruspex::DashboardPage",
+  "de": "Adapter einstecken, Zündung an, verbinden. Danach steht hier, was mit dem Auto los ist und was zu tun ist.",
+  "en": "Plug in the adapter, switch on the ignition, connect. Then this page says how the car is doing and what to do.",
+  "tr": {
+   "es": "Enchufa el adaptador, da el contacto, conecta. Después verás aquí cómo está el coche y qué hay que hacer.",
+   "fr": "Branchez l'adaptateur, mettez le contact, connectez. Vous verrez ensuite ici l'état de la voiture et ce qu'il faut faire.",
+   "pt": "Conecte o adaptador, ligue a ignição, conecte. Depois aparece aqui como está o carro e o que fazer.",
+   "it": "Inserisci l'adattatore, dai il quadro, collega. Poi qui trovi come sta l'auto e cosa fare.",
+   "nl": "Steek de adapter erin, zet het contact aan, maak verbinding. Daarna staat hier hoe het met de auto gaat en wat je moet doen.",
+   "pl": "Włóż adapter, włącz zapłon, połącz. Potem zobaczysz tutaj, co dzieje się z samochodem i co trzeba zrobić.",
+   "cs": "Zasuňte adaptér, zapněte zapalování, připojte se. Pak tu uvidíte, jak na tom auto je a co je třeba udělat.",
+   "ru": "Вставьте адаптер, включите зажигание, подключитесь. После этого здесь будет видно, что с автомобилем и что делать.",
+   "uk": "Вставте адаптер, ввімкніть запалювання, підключіться. Після цього тут буде видно, що з автомобілем і що робити.",
+   "tr": "Adaptörü takın, kontağı açın, bağlanın. Ardından aracın durumu ve yapılması gerekenler burada görünür.",
+   "ar": "ركّب المحوّل وشغّل الإشعال ثم اتصل. بعد ذلك يظهر هنا حال السيارة وما ينبغي فعله.",
+   "zh": "插入适配器，打开点火开关，然后连接。之后这里会显示车辆的状况以及该怎么做。",
+   "ja": "アダプターを差し、イグニッションをオンにして、接続してください。そのあと、車の状態とすべきことがここに表示されます。",
+   "ko": "어댑터를 꽂고 시동을 켠 뒤 연결하세요. 그러면 차의 상태와 해야 할 일이 여기에 표시됩니다.",
+   "hi": "एडैप्टर लगाएँ, इग्निशन चालू करें, जुड़ें। उसके बाद यहाँ दिखेगा कि गाड़ी का क्या हाल है और क्या करना है।",
+   "id": "Colokkan adaptor, nyalakan kunci kontak, sambungkan. Setelah itu di sini tertulis kondisi mobil dan apa yang harus dilakukan."
+  }
+ },
+ {
+  "context": "caruspex::DashboardPage",
+  "de": "Demo-Auto ausprobieren",
+  "en": "Try the demo car",
+  "tr": {
+   "es": "Probar el coche de demostración",
+   "fr": "Essayer la voiture de démo",
+   "pt": "Experimentar o carro de demonstração",
+   "it": "Prova l'auto demo",
+   "nl": "Demo-auto proberen",
+   "pl": "Wypróbuj samochód demo",
+   "cs": "Vyzkoušet demo auto",
+   "ru": "Попробовать демо-автомобиль",
+   "uk": "Спробувати демо-автомобіль",
+   "tr": "Demo aracı dene",
+   "ar": "جرّب السيارة التجريبية",
+   "zh": "试试演示车辆",
+   "ja": "デモカーを試す",
+   "ko": "데모 차량 써 보기",
+   "hi": "डेमो गाड़ी आज़माएँ",
+   "id": "Coba mobil demo"
+  }
+ }
+]

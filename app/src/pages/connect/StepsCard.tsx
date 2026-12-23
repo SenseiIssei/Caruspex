@@ -15,11 +15,13 @@ export function StepsCard({
   socketHint,
   truck,
   motoSteps,
+  pro,
   children,
 }: {
   socketHint: string;
   truck: boolean;
   motoSteps: string[];
+  pro: boolean;
   children?: ReactNode;
 }) {
   return (
@@ -61,10 +63,12 @@ export function StepsCard({
         text={
           isIos
             ? ti("Einen ELM327-Adapter mit Bluetooth LE oder WLAN in die Buchse stecken.")
-            : tr(
-                "ELM327 per USB, Bluetooth oder WLAN. Für Airbag, ABS und " +
-                  "Grundeinstellungen bei VAG bis etwa 2004 ein KKL-Kabel.",
-              )
+            : pro
+              ? tr(
+                  "ELM327 per USB, Bluetooth oder WLAN. Für Airbag, ABS und " +
+                    "Grundeinstellungen bei VAG bis etwa 2004 ein KKL-Kabel.",
+                )
+              : tr("Fest in die Buchse stecken. Es passt jeder ELM327-Adapter mit USB, Bluetooth oder WLAN.")
         }
       />
       <Step
@@ -79,10 +83,7 @@ export function StepsCard({
         n={4}
         icon="plug"
         title={tr("Verbinden")}
-        text={tr(
-          "Auf Verbinden drücken. Beim ersten Mal dauert es ein " +
-            "paar Sekunden, bis das Protokoll gefunden ist.",
-        )}
+        text={tr("Auf Verbinden drücken. Beim ersten Mal dauert es ein paar Sekunden.")}
       />
       {children}
     </Card>
