@@ -1187,11 +1187,10 @@ VF1;4;CN;Renault;Twingo;II;;;
 VF1;4;AH;Renault;Twingo;III;;;
 VF1;4;AG;Renault;Zoe;I;;;
 # Volvo, Polestar (North America)
-LPS;5;[DE]0YL;Polestar;Polestar 1;;;;u
-7JD 7JR LVY LYV YV1 YV4;4;[pos 6 bis 8: 3KA]K;Polestar;Polestar 2;;2021;2021;u
-7JD 7JR LVY LYV YV1 YV4;4;[pos 6 bis 8: 3KA]K;Polestar;Polestar 2;;2025;2026;u
-7JD 7JR LVY LYV YV1 YV4;4;[pos 8 = B]Y;Polestar;Polestar 3;;2025;2026;u
-7JD 7JR LVY LYV YV1 YV4;4;[pos 8 = 4]A;Polestar;Polestar 4;;2025;2026;u
+LPS;5;[DE]0YL;Polestar;Polestar 1;I;;;u
+LPS YSM;6;3KA;Polestar;Polestar 2;I;;;u
+7SY YSR;7;YB;Polestar;Polestar 3;I;;;u
+7SY YSR;7;A4;Polestar;Polestar 4;I;;;u
 7JD 7JR LVY LYV YV1 YV4;4;[0EHLM][126HKLRVY][023]Y [0EHLM][126HKLRVY][023]Z;Volvo;EX30;;2025;2025;u
 7JD 7JR LVY LYV YV1 YV4;4;[0DEHKLM][169ABDHKLR][023]C [0DEHKLM][169ABDHKLR][023]Y [0DEHKLM][169ABDHKLR][023]Z;Volvo;EX30;;2026;2026;u
 7JD 7JR LVY LYV YV1 YV4;4;[0EHLM][126HKLRVY][023]K [0EHLM][126HKLRVY][023]V;Volvo;EX90;;2025;2025;u
