@@ -6,6 +6,7 @@ use caruspex_data::dtc::{brand_family, brand_for_codes};
 use caruspex_data::ecu_addresses::{
     EcuDefinition, bmw_address_sweep, ecu_from_ids, ecu_names, ecu_scan_list, ford_ms_can_ecus,
     generic_ecu_sweep, gm_single_wire_ecus, is_partial_list, leave_out_alarm_units,
+    name_swept_units,
 };
 use caruspex_link::StnBus;
 use caruspex_protocols::{
@@ -157,6 +158,9 @@ impl Worker {
         }
         if bus == StnBus::HighSpeed {
             self.leave_out(&mut list, family);
+            if let Some(own) = self.car_family.as_deref() {
+                name_swept_units(&mut list, own);
+            }
         }
         // Over ENET the units that are there answer one functional request:
         // the ones the BMW list does not know are asked as well.
