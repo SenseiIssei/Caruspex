@@ -726,7 +726,7 @@ fn report_falls_back_to_english_for_other_scripts() {
 fn a_recording_is_not_read_faster_than_a_car_answers() {
     let r = run(&["health", "--replay", DEMO_REC, "--seconds", "1", "--json"]);
     let v: serde_json::Value = serde_json::from_str(&r.out).unwrap();
-    let taken = v["snapshots"].as_i64().unwrap();
+    let taken = v["liveSeries"]["snapshots"].as_i64().unwrap();
     assert!((1..=21).contains(&taken), "{taken} rounds in a second");
 }
 
