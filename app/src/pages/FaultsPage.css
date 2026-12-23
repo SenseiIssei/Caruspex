@@ -99,3 +99,17 @@
 .faults-frame-row:last-child { border-bottom: 0; }
 
 .faults-footer { line-height: 1.5; }
+
+@media (max-width: 640px) {
+  /* The whole text of a fault, below its code. */
+  .fault-top { flex-wrap: wrap; gap: 4px 12px; }
+  .fault-code { flex: 1 1 auto; }
+  .fault-text { flex: 1 1 100%; order: 1; overflow: visible; white-space: normal; }
+  .fault-meta { overflow: visible; white-space: normal; }
+  .faults-detail { padding: 16px; }
+}
+/* A number keeps its unit next to it, a long text wraps. */
+.faults-frame-row > .strong { flex: none; max-width: 58%; text-align: end; }
+@media (pointer: coarse) {
+  .faults-actions .btn { min-height: 44px; }
+}

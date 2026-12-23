@@ -1,0 +1,58 @@
+// Recalls of a model generation: the look-up by VIN and the wording the
+// vehicle page, the used car check and the PDF share. The data is official
+// (RDW, NHTSA) and knows generations and years, never a single car, so every
+// text says that only the maker can tell from the VIN.
+import { call } from "../api";
+import type { VehicleRecall, VehicleRecalls } from "../api";
+import { locale, translator } from "../i18n";
+
+const tr = translator("caruspex::Recalls");
+
+// The recalls of the car a VIN stands for, null when it fits no generation.
+export async function recallsOfVin(vin: string, modelYear: number): Promise<VehicleRecalls | null> {
+  if (!vin) return null;
+  const match = await call("match_vin", { vin });
+  if (!match.generation) return null;
+  return call("vehicle_recalls", { generationId: match.generation.id, year: modelYear > 0 ? modelYear : match.year });
+}
+
+// The recalls of the car's own market and those of the other country.
+export function byMarket(data: VehicleRecalls): { own: VehicleRecall[]; others: VehicleRecall[] } {
+  return {
+    own: data.recalls.filter((r) => r.country === data.market),
+    others: data.recalls.filter((r) => r.country !== data.market),
+  };
+}
+
+function day(iso: string): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  if (!y || !m || !d) return "";
+  return new Intl.DateTimeFormat(locale(), { dateStyle: "medium" }).format(new Date(y, m - 1, d));
+}
+
+export function recallDate(r: VehicleRecall): string {
+  return day(r.date);
+}
+
+// "Nicht fahren, sagt die Behörde. Brandgefahr"
+export function recallDanger(r: VehicleRecall): string {
+  const parts: string[] = [];
+  if (r.doNotDrive) parts.push(tr("Die Behörde rät: nicht mehr fahren"));
+  if (r.parkOutside) parts.push(tr("Die Behörde rät: im Freien parken"));
+  if (r.risk) parts.push(r.risk);
+  return parts.join(". ");
+}
+
+export function recallsNotice(count: number): string {
+  return count > 0
+    ? tr(
+        "Oft ist nur ein Teil der Autos betroffen, und bei vielen ist die Arbeit längst erledigt. Gewissheit gibt nur die Abfrage der Fahrgestellnummer beim Hersteller oder in einer Werkstatt der Marke.",
+      )
+    : tr(
+        "Zu dieser Baureihe und diesem Baujahr ist hier kein Rückruf verzeichnet. Das heißt nicht, dass es keinen gibt: Gewissheit gibt nur die Abfrage der Fahrgestellnummer beim Hersteller oder in einer Werkstatt der Marke.",
+      );
+}
+
+export function recallsSource(fetched: string): string {
+  return tr("Quellen: RDW (Niederlande) und NHTSA (USA), Stand %1. Andere Länder können weitere Rückrufe haben.", day(fetched));
+}

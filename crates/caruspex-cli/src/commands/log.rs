@@ -56,7 +56,7 @@ pub fn parse_log_pids(text: &str) -> Result<LogPids, String> {
 }
 
 /// One CSV cell: quoted when it has to be.
-fn push_text(line: &mut String, text: &str) {
+pub(super) fn push_text(line: &mut String, text: &str) {
     if text.contains([',', '"', '\n', '\r']) {
         line.push('"');
         for c in text.chars() {

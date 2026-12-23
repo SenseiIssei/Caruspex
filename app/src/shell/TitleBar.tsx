@@ -61,7 +61,8 @@ export function TitleBar({
 
   const tone =
     link === "online" ? "var(--good)" : link === "connecting" ? "var(--warn)" : link === "error" ? "var(--bad)" : "var(--text-faint)";
-  const text = linkText || t(TB, "Nicht verbunden");
+  // At phone width only the state fits, not the protocol behind it.
+  const text = !onToggleSidebar && link === "online" ? t("caruspex::ConnectPage", "Verbunden") : linkText || t(TB, "Nicht verbunden");
 
   return (
     <header className="titlebar" data-tauri-drag-region>

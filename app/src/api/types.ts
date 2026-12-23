@@ -992,6 +992,39 @@ export interface VehicleAnatomy {
   socketSpot: number;
 }
 
+// One recall of the Dutch (RDW) or the US (NHTSA) authority that concerns
+// cars of a generation (caruspex_vehicles::recalls).
+export interface VehicleRecall {
+  // "nl", "us"
+  country: string;
+  countryName: string;
+  // Language of the official text: "nl", "en".
+  language: string;
+  number: string;
+  // Day the authority was told, "2025-06-20", "" if not known.
+  date: string;
+  // The parts concerned and what can happen, translated.
+  part: string;
+  risk: string;
+  doNotDrive: boolean;
+  parkOutside: boolean;
+  // Built from and to.
+  yearFrom: number;
+  yearTo: number;
+  // The official page, and the official text, shortened.
+  url: string;
+  text: string;
+}
+
+export interface VehicleRecalls {
+  // Day the data was fetched, "2026-12-23".
+  day: string;
+  // Country whose recalls speak for the car's own market.
+  market: string;
+  // Those of the own market first, each newest first.
+  recalls: VehicleRecall[];
+}
+
 // What diagnosis is possible for a generation in a given year.
 export interface VehicleDiagnosisInfo {
   generation: VehicleGenerationInfo;

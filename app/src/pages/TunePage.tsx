@@ -10,6 +10,7 @@ import { Icon } from "../components/Icon";
 import { Button, Card, NumberInput, Page, PageHeader, Pill, Segmented } from "../components/ui";
 import { localeNumber, t, translator } from "../i18n";
 import { useAppEvent, usePageActive } from "../lib/hooks";
+import { usePhoneLayout } from "../lib/platform";
 import { navigate } from "../shell/nav";
 import { settingsStore } from "../state/session";
 import "./TunePage.css";
@@ -52,11 +53,12 @@ const signed = (value: number, decimals: number) => {
 
 // --- The chart ------------------------------------------------------------------------
 
-const W = 760;
 const H = 300;
 const PAD = { left: 52, right: 52, top: 34, bottom: 34 };
 
 function Curves({ stock, changed }: { stock: TuneCurve; changed: TuneCurve }) {
+  // Drawn at the size it is shown at, so the numbers stay readable on a phone.
+  const W = usePhoneLayout() ? 350 : 760;
   const all = [...stock.points, ...changed.points];
   // Round tops, so the five steps of the grid are round numbers too.
   const maxNm = Math.max(500, Math.ceil(Math.max(...all.map((p) => p.torqueNm)) / 100) * 100);

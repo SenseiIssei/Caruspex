@@ -1,0 +1,102 @@
+[
+ {
+  "id": "c-recalls-1",
+  "de": "Airbags und Gurte",
+  "en": "Airbags and seat belts"
+ },
+ {
+  "id": "c-recalls-2",
+  "de": "Motor und Kühlung",
+  "en": "Engine and cooling"
+ },
+ {
+  "id": "c-recalls-3",
+  "de": "Kraftstoffanlage",
+  "en": "Fuel system"
+ },
+ {
+  "id": "c-recalls-4",
+  "de": "Elektrik",
+  "en": "Electrical system"
+ },
+ {
+  "id": "c-recalls-5",
+  "de": "Bremsen",
+  "en": "Brakes"
+ },
+ {
+  "id": "c-recalls-6",
+  "de": "Räder und Reifen",
+  "en": "Wheels and tyres"
+ },
+ {
+  "id": "c-recalls-7",
+  "de": "Radaufhängung",
+  "en": "Suspension"
+ },
+ {
+  "id": "c-recalls-8",
+  "de": "Getriebe und Antrieb",
+  "en": "Transmission and drivetrain"
+ },
+ {
+  "id": "c-recalls-9",
+  "de": "Türen, Hauben und Schlösser",
+  "en": "Doors, lids and locks"
+ },
+ {
+  "id": "c-recalls-10",
+  "de": "Scheiben und Wischer",
+  "en": "Windows and wipers"
+ },
+ {
+  "id": "c-recalls-11",
+  "de": "Beleuchtung",
+  "en": "Lights"
+ },
+ {
+  "id": "c-recalls-12",
+  "de": "Karosserie",
+  "en": "Body"
+ },
+ {
+  "id": "c-recalls-13",
+  "de": "Anhängerkupplung",
+  "en": "Tow bar"
+ },
+ {
+  "id": "c-recalls-14",
+  "de": "Gaspedal und Tempomat",
+  "en": "Accelerator and cruise control"
+ },
+ {
+  "id": "c-recalls-15",
+  "de": "Assistenzsysteme",
+  "en": "Driver assistance"
+ },
+ {
+  "id": "c-recalls-16",
+  "de": "Hybridantrieb",
+  "en": "Hybrid drive"
+ },
+ {
+  "id": "c-recalls-17",
+  "de": "Unfallgefahr",
+  "en": "Risk of an accident"
+ },
+ {
+  "id": "c-recalls-18",
+  "de": "Verletzungsgefahr",
+  "en": "Risk of injury"
+ },
+ {
+  "id": "c-recalls-19",
+  "de": "Brandgefahr",
+  "en": "Risk of fire"
+ },
+ {
+  "id": "c-recalls-20",
+  "de": "Umweltbelastung",
+  "en": "Harm to the environment"
+ }
+]
