@@ -67,13 +67,17 @@ export default function TestReportDialog({ run }: { run: TestRun }) {
     }
   };
   const save = async (text: string) => {
-    const where = await call("save_text_file", {
-      title: tr("Testbericht"),
-      suggestedName: "caruspex-test-report.txt",
-      filters: [{ name: "Text (*.txt)", extensions: ["txt"] }],
-      content: text,
-    });
-    if (where) toast(ts("Gespeichert: %1", where), "success");
+    try {
+      const where = await call("save_text_file", {
+        title: tr("Testbericht"),
+        suggestedName: "caruspex-test-report.txt",
+        filters: [{ name: "Text (*.txt)", extensions: ["txt"] }],
+        content: text,
+      });
+      if (where) toast(ts("Gespeichert: %1", where), "success");
+    } catch (e) {
+      toast(String(e), "warning");
+    }
   };
   const mail = async (text: string) => {
     const { url, whole } = mailUrl(text);
@@ -134,7 +138,7 @@ export default function TestReportDialog({ run }: { run: TestRun }) {
         <p className="muted small">
           {tr("Caruspex schreibt weder Fahrgestellnummer noch Kennzeichen hinein. Hinaus geht der Bericht erst, wenn du ihn abschickst.")}
         </p>
-        <p className="muted small">{tr("Auf GitHub ist der Bericht öffentlich und braucht ein Konto. Bei einer Mail sehen wir deine Mailadresse.")}</p>
+        <p className="muted small">{tr("Auf GitHub ist der Bericht öffentlich und braucht ein Konto. Bei einer Mail ist deine Mailadresse für den Empfänger sichtbar.")}</p>
       </div>
     </Modal>
   );
