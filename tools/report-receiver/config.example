@@ -12,7 +12,7 @@ spool = /spool
 # Without this line nothing is mailed and the reports stay in the spool.
 mail_server = mx.example.org, mx2.example.org
 
-# A name of its own for the sender. Its domain needs an SPF record with the
-# address of this server.
+# A name of its own for the sender. Its domain needs an A record and an SPF
+# record with the address of this server.
 from = report@send.example.org
 to = reports@example.org

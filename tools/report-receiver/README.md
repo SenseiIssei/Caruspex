@@ -35,10 +35,12 @@ Without the line `mail_server` they always stay there and are read on the server
 2. Copy `config.example` to `receiver.conf` next to the compose file and fill it in. In a container, `listen` is
    `0.0.0.0:8787`; the compose file publishes it on 127.0.0.1 only.
 3. Make the folder for the reports: `mkdir spool && chown 65534:65534 spool && chmod 700 spool`
-4. Give the domain of the sender an SPF record with the address of the server, best a subdomain of its own:
-   `v=spf1 ip4:<address of the server> -all`
+4. Give the sender a subdomain of its own with an A record for the server, because some mail servers refuse a sender
+   whose domain has no address, and an SPF record: `v=spf1 ip4:<address of the server> -all`. The address of the
+   server should also have a reverse entry (PTR).
 5. Take over `compose.example.yaml` and `nginx.example.conf`. The path is not in the access log, and the limit per
-   address is only kept in the memory of nginx.
+   address is only kept in the memory of nginx. If nginx runs in a container too, put both into one network, leave
+   out `ports` and use `proxy_pass http://report-receiver:8787;`.
 6. Send a test, once from the server and once through the web address:
    `curl -H "Content-Type: application/json" -d '{"format":"caruspex-report","version":1,"kind":"test","app":"0"}' http://127.0.0.1:8787/`
 
