@@ -15,10 +15,15 @@ use caruspex_i18n::l;
 
 use crate::catalog::{BodyType, Connector, VehicleGeneration, connector_for};
 
-/// True when the generation is diagnosed over J1939 (a truck or bus, or
-/// anything with the 9-pin socket).
+/// True when the generation is diagnosed over J1939: a truck or bus with the
+/// 9-pin or the 16-pin socket. One with a plug of its maker, or with none at
+/// all, promises nothing.
 pub fn speaks_j1939(g: &VehicleGeneration, year: i32) -> bool {
-    g.body == BodyType::Truck || connector_for(g, year) == Connector::J1939
+    match connector_for(g, year) {
+        Connector::J1939 => true,
+        Connector::Obd2 => g.body == BodyType::Truck,
+        _ => false,
+    }
 }
 
 /// The two 9-pin sockets and the cable, in a few sentences.

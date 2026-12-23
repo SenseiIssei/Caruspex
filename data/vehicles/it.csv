@@ -1,4 +1,5 @@
-# Italian brands: Fiat, Abarth, Alfa Romeo, Lancia, Ferrari, Lamborghini, Maserati.
+# Italian brands: Fiat, Abarth, Alfa Romeo, Lancia, Ferrari, Lamborghini, Maserati and the
+# Iveco Daily (the heavy Ivecos are in trucks.csv).
 # source: the open register that shows the model. "from" is then the year of the first
 # registrations (RDW, the Dutch register) or the first model year (EPA), not always the start of production.
 brand,model,generation,from,to,body,power,vin,connector,location,aliases,note_de,note_en,bus,protocols,source
@@ -9,13 +10,13 @@ Fiat,131,I,1974,1984,sedan,PD,,none,,Mirafiori,,,,
 Fiat,Panda,I,1980,2003,hatch,PD,,,,141|4x4,,,,
 Fiat,Panda,II,2003,2012,hatch,PDG,,,,169,,,,
 Fiat,Panda,III,2011,0,hatch,PHG,,,,319|Cross,,,,
-Fiat,Grande Panda,I,2024,0,hatch,PHE,,,,,,,,
+Fiat,Grande Panda,I,2024,0,hatch,PHE,,,,Argo X,,,,,
 Fiat,Uno,I,1983,1995,hatch,PD,,,,,,,,
 Fiat,Ritmo,I,1978,1988,hatch,PD,,none,,Strada,,,,
 Fiat,Regata,I,1983,1990,sedan,PD,,none,,,,,,
 Fiat,Croma,I,1985,1996,sedan,PD,,,,,,,,
 Fiat,Croma,II,2005,2011,estate,PD,,,,,,,,
-Fiat,Tipo,I,1988,1995,hatch,PD,,,,Tempra,,,,
+Fiat,Tipo,I,1988,1995,hatch,PD,,,,160,,,,,
 Fiat,Tipo,II,2015,0,hatch,PDG,,,,Egea,,,,
 Fiat,Punto,I,1993,1999,hatch,PD,,,,,,,,
 Fiat,Punto,II,1999,2010,hatch,PDG,,obd2,,,,,,
@@ -33,7 +34,7 @@ Fiat,Ulysse,II,2002,2010,mpv,PD,,obd2,,,,,,
 Fiat,Ulysse,III,2022,2024,van,E,,,,E-Ulysse,,,,,RDW 2022 to 2024
 Fiat,Barchetta,I,1995,2005,roadster,P,,obd2,,,,,kline,
 Fiat,Coupé,I,1993,2000,coupe,P,,,,Coupe,,,,
-Fiat,500,I,2007,2024,hatch,PDHG,,,,500C|500L|500X,,,,
+Fiat,500,I,2007,2024,hatch,PDHG,,,,500C|312,,,,,
 Fiat,500e,II,2020,0,hatch,EH,,,,500 Elektro|500 Hybrid,,,,
 Fiat,500L,I,2012,2022,mpv,PDG,,,,,,,,
 Fiat,500X,I,2014,2024,suv,PDX,,,,,,,,
@@ -49,8 +50,16 @@ Fiat,Fiorino,III,2007,0,van,PDG,,,,Qubo,,,,
 Fiat,Scudo,I,1995,2007,van,PD,,,,,,,,
 Fiat,Scudo,II,2007,2016,van,D,,,,,,,,
 Fiat,Scudo,III,2022,0,van,DE,,,,E-Scudo,,,,,RDW e2*2007/46*0533 2022-03
-Fiat,Ducato,II,1994,2006,van,PD,,,,,,,,
+Fiat,Ducato,I,1982,1994,van,PD,,,,280|290,,,,,"RDW FIAT 280 1982 to 1991, 290 1990 to 1995"
+Fiat,Ducato,II,1994,2006,van,PD,,,,230,,,,
 Fiat,Ducato,III,2006,0,van,DGE,,,,e-Ducato,,,,
+Iveco,Daily,I,1978,1990,van,D,,,,,,,,,RDW Iveco Daily 1982 to 2026; Wikidata Q740862 (1978)
+Iveco,Daily,II,1990,1999,van,D,,other,,TurboDaily,,,,,RDW Iveco Daily 1982 to 2026; Wikidata Q110184223 (successor 1999)
+Iveco,Daily,III,1999,2006,van,D,,,,,,,,,RDW Iveco Daily 1982 to 2026; Wikidata Q110184223 (1999)
+Iveco,Daily,IV,2006,2011,van,DG,,,,,,,,,RDW Iveco Daily 1982 to 2026; Wikidata Q110184224 (2006)
+Iveco,Daily,V,2011,2014,van,DG,,,,,,,,,RDW Iveco Daily 1982 to 2026; Wikidata Q110184225 (2011)
+Iveco,Daily,VI,2014,2019,van,DG,,,,,,,,,RDW Iveco Daily 1982 to 2026; Wikidata Q110184227 (2014)
+Iveco,Daily,VII,2019,0,van,DGE,,,,eDaily,,,,,RDW Iveco Daily 1982 to 2026; Wikidata Q110184230 (2019)
 Fiat,Talento,I,2016,2021,van,D,,,,,Technik vom Renault Trafic.,Renault Trafic technology.,,
 Abarth,500,I,2008,2024,hatch,P,,,,595|695,,,,
 Abarth,500e,II,2023,0,hatch,E,,,,,,,,
@@ -78,13 +87,13 @@ Alfa Romeo,Giulia,952,2016,0,sedan,PD,,,,,,,,
 Alfa Romeo,Stelvio,949,2017,0,suv,PD,,,,,,,,
 Alfa Romeo,Tonale,I,2022,0,suv,PDHX,,,,,,,,
 Alfa Romeo,Junior,I,2024,0,suv,HE,,,,Milano,,,,
-Lancia,Delta,I,1979,1994,hatch,PD,,,,Integrale|HF,,,,
+Lancia,Delta,I,1979,1994,hatch,PD,,,,Integrale|HF|Saab-Lancia 600,,,,,
 Lancia,Prisma,I,1982,1989,sedan,PD,,none,,,,,,
 Lancia,Y10,I,1985,1995,hatch,P,,,,Autobianchi Y10,,,,
 Lancia,Thema,I,1984,1994,sedan,PD,,,,,,,,
 Lancia,Dedra,I,1989,1999,sedan,PD,,,,,,,,
 Lancia,Delta,II,1993,1999,hatch,PD,,,,,,,,
-Lancia,Kappa,I,1994,2001,sedan,PD,,,,,,,,
+Lancia,Kappa,I,1994,2001,sedan,PD,,,,K|k,,,,,
 Lancia,Y,I,1995,2003,hatch,P,,,,Ypsilon,,,,
 Lancia,Zeta,I,1994,2002,mpv,PD,,,,,,,,
 Lancia,Lybra,I,1999,2005,sedan,PD,,obd2,,,,,kline,
@@ -92,11 +101,11 @@ Lancia,Thesis,I,2001,2009,sedan,PD,,obd2,,,,,,
 Lancia,Phedra,I,2002,2010,mpv,PD,,obd2,,,,,,
 Lancia,Ypsilon,II,2003,2011,hatch,PD,,,,,,,,
 Lancia,Musa,I,2004,2012,mpv,PD,,,,,,,,
-Lancia,Delta,III,2008,2014,hatch,PD,,,,,,,,
-Lancia,Ypsilon,III,2011,2024,hatch,PHG,,,,,,,,
+Lancia,Delta,III,2008,2014,hatch,PD,,,,Chrysler Delta,,,,,
+Lancia,Ypsilon,III,2011,2024,hatch,PHG,,,,Chrysler Ypsilon,,,,,
 Lancia,Ypsilon,IV,2024,0,hatch,HE,,,,,,,,
-Ferrari,308,I,1975,1985,coupe,P,,none,,328,,,,
-Ferrari,Testarossa,I,1984,1996,coupe,P,,,,512 TR|F512 M,,,,
+Ferrari,308,I,1975,1985,coupe,P,,none,,308 GTB|308 GTS|208 GTB|308 Quattrovalvole,,,,,
+Ferrari,Testarossa,I,1984,1996,coupe,P,,,,512 TR|F512 M|TR,,,,,
 Ferrari,328,I,1985,1989,coupe,P,,,,,,,,
 Ferrari,F40,I,1987,1992,coupe,P,,,,,,,,
 Ferrari,348,I,1989,1995,coupe,P,,,,,,,,
@@ -111,7 +120,7 @@ Ferrari,612 Scaglietti,I,2004,2011,coupe,P,,,,,,,,
 Ferrari,599,I,2006,2012,coupe,P,,,,GTB Fiorano,,,,
 Ferrari,California,I,2008,2017,cabrio,P,,,,California T,,,,
 Ferrari,458,I,2009,2015,coupe,P,,,,Italia|Spider,,,,
-Ferrari,FF,I,2011,2016,coupe,P,,,,GTC4Lusso,,,,
+Ferrari,FF,I,2011,2016,coupe,P,,,,,,,,,
 Ferrari,F12,I,2012,2017,coupe,P,,,,Berlinetta,,,,
 Ferrari,488,I,2015,2019,coupe,P,,,,GTB|Spider,,,,
 Ferrari,812,I,2017,2024,coupe,P,,,,Superfast,,,,
@@ -123,7 +132,7 @@ Ferrari,296,I,2021,0,coupe,X,,,,GTB|GTS,,,,
 Ferrari,Purosangue,I,2022,0,suv,P,,,,,,,,
 Ferrari,12Cilindri,I,2025,0,coupe,P,,,,F167,,,,,EPA 2025
 Ferrari,F80,I,2026,0,coupe,H,,,,,,,,,EPA 2026
-Ferrari,Amalfi,I,2027,0,coupe,P,,,,,,,,,EPA 2027
+Ferrari,Amalfi,I,2026,0,coupe,P,,,,,,,,,EPA 2027
 Lamborghini,Countach,I,1974,1990,coupe,P,,none,,,,,,
 Lamborghini,Diablo,I,1990,2001,coupe,P,,,,,,,,
 Lamborghini,Murciélago,I,2001,2010,coupe,P,,obd2,,Murcielago,,,,
@@ -133,11 +142,11 @@ Lamborghini,Huracán,I,2014,2024,coupe,P,,,,Huracan,,,,
 Lamborghini,Urus,I,2018,0,suv,PX,,,,,,,,
 Lamborghini,Revuelto,I,2023,0,coupe,X,,,,,,,,
 Lamborghini,Temerario,I,2026,0,coupe,X,,,,,,,,,EPA 2026
-Maserati,Biturbo,I,1981,1994,coupe,P,,,,222|228|430,,,,
+Maserati,Biturbo,I,1981,1994,coupe,P,,,,222|228|430|224|2.24v|4.18v|4.24v|418|420|422|425|Spyder,,,,,
 Maserati,Ghibli,II,1992,1997,coupe,P,,,,,,,,
 Maserati,Quattroporte,IV,1994,2001,sedan,P,,,,,,,,
 Maserati,3200 GT,I,1998,2002,coupe,P,,obd2,,,,,,
-Maserati,Coupé,I,2001,2007,coupe,P,,obd2,,Spyder|GranSport,,,,
+Maserati,Coupé,I,2001,2007,coupe,P,,obd2,,Spyder|GranSport|4200|4200 GT|Cambiocorsa,,,,,
 Maserati,Quattroporte,V,2003,2012,sedan,P,,,,,,,,
 Maserati,GranTurismo,I,2007,2019,coupe,P,,,,GranCabrio,,,,
 Maserati,Quattroporte,VI,2013,2023,sedan,PD,,,,,,,,

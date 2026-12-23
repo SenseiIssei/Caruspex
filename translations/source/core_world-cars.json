@@ -1,0 +1,22 @@
+[
+ {
+  "id": "c-world-cars-1",
+  "de": "Japan-Ausführung: Die genormte Abfrage ist dort erst für neue Modelle ab Oktober 2008 Pflicht. Ältere Autos antworten vielleicht nicht.",
+  "en": "Japanese market: the standard readout is only required for new models from October 2008. Older cars may not answer."
+ },
+ {
+  "id": "c-world-cars-2",
+  "de": "Leichter Lkw oder Bus: Buchse und Protokoll sind nicht belegt.",
+  "en": "Light truck or bus: socket and protocol are not documented."
+ },
+ {
+  "id": "c-world-cars-3",
+  "de": "Für diesen Markt ist kein Pflichtdatum für die genormte Abfrage belegt. Das Auto antwortet vielleicht nicht.",
+  "en": "No legal start date for the standard readout is documented for this market. The car may not answer."
+ },
+ {
+  "id": "c-world-cars-4",
+  "de": "Eine 16-polige OBD-Buchse ist wahrscheinlich, aber nicht belegt. Ein Versuch lohnt sich.",
+  "en": "A 16-pin OBD socket is likely, but not documented. It is worth a try."
+ }
+]

@@ -749,7 +749,7 @@ KM8 KMH;4;JU;Hyundai;ix35;LM;;;
 TMA;4;JT JU;Hyundai;ix35;LM;;;
 U5Y;4;ZT;Hyundai;ix35;LM;;;1
 U5Y;4;ZU;Hyundai;ix35;LM;;;
-KND;4;JH JJ;Kia;Borrego;;;;1
+KND;4;JH JJ;Kia;Mohave;;;;1
 KNA;4;LN;Kia;Cadenza;I;;;1
 KNA;4;LB LC;Kia;Cadenza;II;;;1
 KNE;4;FC;Kia;Carens;FC;;;1
@@ -799,7 +799,7 @@ KNA;4;FK FX FZ;Kia;Forte;YD;;;
 3KP;4;FW FX;Kia;K4;I;;;1
 5XX;4;G1 G2 G3 G4 G6;Kia;K5;DL3;;;1
 KNA;4;G3 G4 G6;Kia;K5;DL3;;;1
-KNA;4;LU LW;Kia;K900;;;;1
+KNA;4;LU LW;Kia;K9;;;;1
 KNA;4;GG GH;Kia;Magentis;MG;;;1
 KNA KNE;4;GE;Kia;Magentis;MG;;;
 KNA KNE;4;GD;Kia;Magentis;MS;;;
@@ -899,7 +899,7 @@ WDB;4;DA;Mercedes-Benz;190;W201;;;
 W1K WDD;4;3F 3G;Mercedes-Benz;A-Klasse;W177;;;
 W1K WDD;4;YJ YK;Mercedes-Benz;AMG GT;C190;;;
 W1K;4;RJ;Mercedes-Benz;AMG GT;C192;;;
-W1K WDD;4;290 7X;Mercedes-Benz;AMG GT;X290;;;
+W1K WDD;4;290 7X;Mercedes-Benz;AMG GT 4-Türer;X290;;;
 WDD;4;MH VP;Mercedes-Benz;B-Klasse;W246;;;
 W1K;4;4F;Mercedes-Benz;B-Klasse;W247;;;1
 W1K WDD;4;2470;Mercedes-Benz;B-Klasse;W247;;;
@@ -963,8 +963,8 @@ WDC;4;4M;Mercedes-Benz;GLB;X247;;;
 W1N WDC;4;0G 0J;Mercedes-Benz;GLC;X253;;;
 W1N;4;KJ KM;Mercedes-Benz;GLC;X254;;;
 W1N;4;2M 540;Mercedes-Benz;GLC Electric;I;;;1
-4JG;4;ED;Mercedes-Benz;GLE;C292;;;
-WDC;4;292;Mercedes-Benz;GLE;C292;;;
+4JG;4;ED;Mercedes-Benz;M-Klasse;W166;;;
+WDC;4;292;Mercedes-Benz;M-Klasse;W166;;;
 4JG;4;FB FD;Mercedes-Benz;GLE;V167;;;
 W1N;4;1671 1673 FB FD;Mercedes-Benz;GLE;V167;;;
 WDC;4;1671;Mercedes-Benz;GLE;V167;;;
@@ -1157,7 +1157,7 @@ MNT;4;FBAC BBAC;Nissan;Tiida;;;;1
 3N1;5;C1;Nissan;Versa;C11;;;
 3N1;5;N7;Nissan;Versa;N17;;;
 3N1;5;N8;Nissan;Versa;N18;;;
-3N1;5;E2;Nissan;Versa Note;E12;;;
+3N1;5;E2;Nissan;Note;E12;;;
 JN1;7;T30;Nissan;X-Trail;T30;;;
 JN1;7;T31;Nissan;X-Trail;T31;;;
 JN1;7;T32;Nissan;X-Trail;T32;;;

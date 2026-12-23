@@ -266,6 +266,10 @@ pub struct VehicleGeneration {
     pub late_connector: Connector,
     /// 0 = the connector never changed.
     pub connector_change: i32,
+    /// Before this year the OBD-II socket is likely but not documented: no rule
+    /// asked for the standard readout where and when this car was sold.
+    /// 0 = documented from the start, see [`socket_assumed`].
+    pub assumed_until: i32,
     pub bus: BusKind,
     /// ELM327 protocol numbers, empty = no OBD-II protocol.
     pub protocol_order: &'static str,
@@ -282,6 +286,9 @@ pub struct VehicleGeneration {
     pub aliases: &'static str,
     /// Built for North America (OBD-II from 1996).
     pub us_market: bool,
+    /// Sold outside Europe and North America only (data/vehicles/world_*.csv).
+    /// Between two generations that fit equally well, the one sold here wins.
+    pub sold_elsewhere: bool,
 }
 
 #[derive(Clone, Debug)]
@@ -629,17 +636,18 @@ pub fn find_generation(brand: &str, model: &str, year: i32) -> Option<&'static V
     if year <= 0 {
         return list.last().copied();
     }
-    // Generations overlap in their change-over years; the newer one wins.
-    let mut best = None;
-    for g in &list {
-        if covers(g, year) {
-            best = Some(*g);
-        }
-    }
+    // Generations overlap in their change-over years; the newer one wins, but
+    // never one that was only sold elsewhere over one sold here.
+    let best = list
+        .iter()
+        .copied()
+        .filter(|g| covers(g, year))
+        .max_by_key(|g| !g.sold_elsewhere);
     if best.is_some() {
         return best;
     }
     // Outside every range: the closest one.
+    let mut best = None;
     let mut best_distance = 1 << 30;
     for g in &list {
         let d = if year < g.year_from {
@@ -761,6 +769,10 @@ pub fn search(query: &str, limit: usize) -> Vec<&'static VehicleGeneration> {
             let cb = covers(&t[b.index], query_year);
             if ca != cb {
                 return cb.cmp(&ca);
+            }
+            let (ea, eb) = (t[a.index].sold_elsewhere, t[b.index].sold_elsewhere);
+            if ea != eb {
+                return ea.cmp(&eb);
             }
             return t[b.index].year_from.cmp(&t[a.index].year_from);
         }
@@ -923,9 +935,14 @@ pub fn match_vin(vin: &VinInfo) -> CatalogMatch {
                                 .any(|c| c.brand == g.brand && c.model == g.model)
                     })
                     .collect();
-                if let Some(&g) = same_model.last() {
+                // The newest one, before those only sold elsewhere.
+                if let Some(at) =
+                    (0..same_model.len()).max_by_key(|&i| !same_model[i].sold_elsewhere)
+                {
+                    let mut same_model = same_model;
+                    let g = same_model.remove(at);
                     m.generation = Some(g);
-                    m.alternatives = same_model[..same_model.len() - 1].to_vec();
+                    m.alternatives = same_model;
                     m.year = year;
                     m.brand = g.brand.to_string();
                     m.confidence = 55;
@@ -1099,6 +1116,13 @@ pub fn bmw_kline_possible(g: &VehicleGeneration, year: i32) -> bool {
         || (BMW_KLINE_UNTIL_2007.contains(&g.generation) && year <= 2007)
 }
 
+/// True when the car probably has the 16-pin socket in that year (0 = first
+/// year), but no source says so.
+pub fn socket_assumed(g: &VehicleGeneration, year: i32) -> bool {
+    let year = if year <= 0 { g.year_from } else { year };
+    connector_for(g, year) == Connector::Obd2 && year < g.assumed_until
+}
+
 /// What diagnosis is possible for this generation in a given year
 /// (0 = first year) and with which engine (0 = as listed).
 pub fn support_for(g: &VehicleGeneration, year: i32, powertrain: u32) -> ObdSupport {
@@ -1122,7 +1146,7 @@ pub fn support_for(g: &VehicleGeneration, year: i32, powertrain: u32) -> ObdSupp
         }
         Connector::Obd2 => {}
     }
-    if only_electric(pt) {
+    if only_electric(pt) || socket_assumed(g, year) {
         return ObdSupport::Partial;
     }
     if g.us_market {
@@ -1252,6 +1276,11 @@ pub fn diagnosis_text(g: &VehicleGeneration, year: i32) -> String {
                      OBD-Messwerte und kaum Fehlercodes.",
                     "Pure electric car: there are no emissions to report, so often only a few OBD \
                      values and hardly any trouble codes answer.",
+                )
+            } else if socket_assumed(g, year) {
+                l(
+                    "Eine 16-polige OBD-Buchse ist wahrscheinlich, aber nicht belegt. Ein Versuch lohnt sich.",
+                    "A 16-pin OBD socket is likely, but not documented. It is worth a try.",
                 )
             } else {
                 l(

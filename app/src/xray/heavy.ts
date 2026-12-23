@@ -48,12 +48,14 @@ export interface HeavyRow {
   model: string;
   kind: HeavyKind;
   axles?: 2 | 3;
+  // Where it differs from the maker's other trucks.
+  cab?: CabStyle;
 }
 
 // The trucks of the catalog (data/vehicles/, body type Truck): what the
 // makers sell them as first. The heavy ranges are tractors for long haul;
-// the TGS is MAN's construction and distribution range, mostly rigid with
-// three axles. The American tractors run on a tandem (6x4).
+// the TGS and the Arocs are construction and distribution ranges, mostly
+// rigid with three axles. The American tractors run on a tandem (6x4).
 export const HEAVY_ROWS: HeavyRow[] = [
   { brand: "MAN", model: "TGX", kind: "tractor" },
   { brand: "MAN", model: "TGS", kind: "rigid", axles: 3 },
@@ -62,6 +64,7 @@ export const HEAVY_ROWS: HeavyRow[] = [
   { brand: "Volvo Trucks", model: "FH", kind: "tractor" },
   { brand: "DAF", model: "XF", kind: "tractor" },
   { brand: "Mercedes-Benz", model: "Actros", kind: "tractor" },
+  { brand: "Mercedes-Benz", model: "Arocs", kind: "rigid", axles: 3 },
   { brand: "Iveco", model: "Stralis", kind: "tractor" },
   { brand: "Iveco", model: "S-Way", kind: "tractor" },
   { brand: "Renault Trucks", model: "T", kind: "tractor" },
@@ -71,6 +74,23 @@ export const HEAVY_ROWS: HeavyRow[] = [
   { brand: "International", model: "LT", kind: "tractor", axles: 3 },
   { brand: "Mack", model: "Anthem", kind: "tractor", axles: 3 },
   { brand: "Tesla", model: "Semi", kind: "tractor", axles: 3 },
+  // Light and medium trucks of Japan carry a body on two axles.
+  { brand: "Toyota", model: "Dyna", kind: "rigid", axles: 2 },
+  { brand: "Daihatsu", model: "Delta", kind: "rigid", axles: 2 },
+  { brand: "Hino", model: "300", kind: "rigid", axles: 2 },
+  { brand: "Hino", model: "500", kind: "rigid", axles: 2 },
+  { brand: "Hino", model: "700", kind: "rigid", axles: 3 },
+  // Hino's American ranges have a bonnet.
+  { brand: "Hino", model: "600", kind: "rigid", axles: 2, cab: "conventional" },
+  { brand: "Hino", model: "L Series", kind: "rigid", axles: 2, cab: "conventional" },
+  { brand: "Hino", model: "XL Series", kind: "rigid", axles: 3, cab: "conventional" },
+  { brand: "Hino", model: "Liesse", kind: "citybus" },
+  { brand: "Hino", model: "Liesse II", kind: "citybus" },
+  { brand: "Hino", model: "Poncho", kind: "citybus" },
+  { brand: "Hino", model: "Rainbow", kind: "citybus" },
+  { brand: "Hino", model: "Blue Ribbon", kind: "citybus" },
+  { brand: "Hino", model: "Melpha", kind: "coach" },
+  { brand: "Hino", model: "S'elega", kind: "coach" },
 ];
 
 const US_MAKERS = ["Peterbilt", "Kenworth", "Freightliner", "Mack", "International", "Western Star"];
@@ -104,7 +124,7 @@ export function heavySpec(brand: string, model: string, chosen?: HeavyKind): Hea
   const us = US_MAKERS.includes(brand);
   const bus = kind === "citybus" || kind === "coach";
   const axles: 2 | 3 = row && row.kind === kind ? (row.axles ?? 2) : kind === "rigid" || (us && kind === "tractor") ? 3 : 2;
-  return { kind, cab: bus || !us ? "cabover" : "conventional", axles, source: chosen ? "chosen" : row ? "table" : "name" };
+  return { kind, cab: bus ? "cabover" : (row?.cab ?? (us ? "conventional" : "cabover")), axles, source: chosen ? "chosen" : row ? "table" : "name" };
 }
 
 // --- Dimensions ---------------------------------------------------------------------

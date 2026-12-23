@@ -457,15 +457,15 @@ describe("x-ray layout", () => {
     // The copy (app/scripts/extract-catalog.py) holds every generation of
     // the Rust table: its ids are the indices. It missed the 23 trucks once,
     // and every id after the first truck pointed at the wrong car.
-    expect(data.generations.length).toBe(Number(/(\d+) model generations/.exec(catalogRs)![1]));
+    expect(data.generations.length).toBe(catalogRs.split("VehicleGeneration { brand:").length - 1);
     let measured = 0;
     let motorcycles = 0;
     let trucks = 0;
-    data.generations.forEach((g, i) => {
+    data.generations.forEach((g) => {
       const [brand, model, generation, from, to, body, powertrains] = g;
       const socket = { location: g[12], spot: g[18] };
       for (const year of [from, to || 2026]) {
-        const anatomy = anatomyOf(body as BodyType, brand, model, year, powertrains, 0, generation, data.measured[String(i)] ?? null, socket);
+        const anatomy = anatomyOf(body as BodyType, brand, model, year, powertrains, 0, generation, data.measured[`${brand}|${model}|${generation}`] ?? null, socket);
         if (anatomy.dimensionSource !== "typical") measured++;
         if (body === BodyType.Motorcycle) {
           // The kind the table gives, and every other kind the view offers.
@@ -656,7 +656,7 @@ describe("hand-tuned shapes", () => {
   const anatomyFor = (brand: string, model: string, generation: string): [VehicleAnatomy, BodyType] => {
     const i = data.generations.findIndex(([b, m, g]) => b === brand && m === model && g === generation);
     const [, , , from, , body, powertrains] = data.generations[i]!;
-    return [anatomyOf(body as BodyType, brand, model, from, powertrains, 0, generation, data.measured[String(i)] ?? null), body as BodyType];
+    return [anatomyOf(body as BodyType, brand, model, from, powertrains, 0, generation, data.measured[`${brand}|${model}|${generation}`] ?? null), body as BodyType];
   };
 
   it("draws the BMW 4 Series Gran Coupe (F36) as a four-door fastback", () => {
@@ -719,7 +719,7 @@ describe("lamps and grille", () => {
   const carFor = (brand: string, model: string, generation: string) => {
     const i = data.generations.findIndex(([b, m, g]) => b === brand && m === model && g === generation);
     const [, , , from, , body, powertrains] = data.generations[i]!;
-    const anatomy = anatomyOf(body as BodyType, brand, model, from, powertrains, 0, generation, data.measured[String(i)] ?? null);
+    const anatomy = anatomyOf(body as BodyType, brand, model, from, powertrains, 0, generation, data.measured[`${brand}|${model}|${generation}`] ?? null);
     const layout = buildLayout({ anatomy, body: body as BodyType, ecus: [], kline: false, turbo: false });
     return { anatomy, body: body as BodyType, shape: shapeFor(anatomy, body as BodyType), layout };
   };
@@ -777,7 +777,7 @@ describe("utility vehicles", () => {
     expect(i, `${brand} ${model} ${generation}`).toBeGreaterThanOrEqual(0);
     const g = data.generations[i]!;
     const body = g[5] as BodyType;
-    const anatomy = anatomyOf(body, brand, model, year || g[3], g[6], 0, generation, data.measured[String(i)] ?? null, { location: g[12], spot: g[18] });
+    const anatomy = anatomyOf(body, brand, model, year || g[3], g[6], 0, generation, data.measured[`${brand}|${model}|${generation}`] ?? null, { location: g[12], spot: g[18] });
     return { anatomy, body };
   };
   const draw = (brand: string, model: string, generation: string, heavyKind?: HeavyKind, ecus: EcuInput[] = []) => {
@@ -901,6 +901,8 @@ describe("utility vehicles", () => {
     expect(heavySpec("MAN", "TGX")).toMatchObject({ kind: "tractor", cab: "cabover", axles: 2 });
     expect(heavySpec("Peterbilt", "579")).toMatchObject({ kind: "tractor", cab: "conventional", axles: 3 });
     expect(heavySpec("Western Star", "49X").cab).toBe("conventional");
+    expect(heavySpec("Hino", "XL Series")).toMatchObject({ kind: "rigid", cab: "conventional", axles: 3 });
+    expect(heavySpec("Hino", "300")).toMatchObject({ kind: "rigid", cab: "cabover", axles: 2 });
     expect(heavySpec("MAN", "TGS")).toMatchObject({ kind: "rigid", axles: 3 });
     expect(heavySpec("Mercedes-Benz", "Citaro").kind).toBe("citybus");
     expect(heavySpec("Mercedes-Benz", "Tourismo").kind).toBe("coach");
