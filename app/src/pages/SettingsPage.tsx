@@ -11,8 +11,11 @@ import { Modal } from "../components/Modal";
 import { Button, Card, Check, NumberInput, Page, PageHeader, Segmented, Select, TextInput } from "../components/ui";
 import { LANGUAGES, translator } from "../i18n";
 import { FONT_SCALES, setFontScale, setHighContrast } from "../lib/access";
-import { isIos } from "../lib/platform";
+import { isIos, isMobileApp } from "../lib/platform";
 import { setAppearance, type Appearance } from "../lib/theme";
+import { useStore } from "../lib/store";
+import { MyReports } from "../shell/ProblemDialog";
+import { problemStore, reportProblem } from "../state/problem";
 import { openSetup } from "../state/setup";
 import { applySettings, setProMode, useProMode, useSettings } from "../state/session";
 import "./SettingsPage.css";
@@ -20,11 +23,15 @@ import "./SettingsPage.css";
 const tr = translator("caruspex::SettingsPage");
 // Texts that are new with the assistant and the accessibility settings.
 const tu = translator("caruspex::Usability");
+const tp = translator("caruspex::Problem");
 
 // "Übersetzung verbessern": the guide for translators in the repository.
 const TRANSLATING_URL = "https://github.com/SenseiIssei/Caruspex/blob/main/translations/TRANSLATING.md";
 // "Auf Ko-fi unterstützen": the only way to give something back, never shown anywhere else.
 const KOFI_URL = "https://ko-fi.com/senseiissei";
+// "Frage oder Problem?": by mail or in public on GitHub. Nothing is filled in, so nothing private goes along unseen.
+const MAIL_URL = "mailto:dev@senseiissei.dev";
+const ISSUES_URL = "https://github.com/SenseiIssei/Caruspex/issues/new/choose";
 
 function Group({ title, children, glow }: { title: string; children: ReactNode; glow?: boolean }) {
   return (
@@ -172,6 +179,7 @@ export default function SettingsPage() {
           Math.trunc(1000 / interval),
         );
 
+  const receiver = useStore(problemStore, (s) => s.receiver);
   const baudOptions = [
     { value: 0, label: tr("Automatisch durchprobieren") },
     ...[9600, 19200, 38400, 57600, 115200, 230400, 500000].map((b) => ({ value: b, label: tr("%1 Baud", b) })),
@@ -275,9 +283,12 @@ export default function SettingsPage() {
       </Group>
 
       <Group title={tr("Verbindung")}>
-        <Row label={tr("Baudrate des Adapters")}>
-          <Select value={pick(baudOptions, values.baudOverride)} options={baudOptions} onChange={(v) => change({ baudOverride: v })} />
-        </Row>
+        {/* A baud rate belongs to a COM port, and iOS has none. */}
+        {isIos ? null : (
+          <Row label={tr("Baudrate des Adapters")}>
+            <Select value={pick(baudOptions, values.baudOverride)} options={baudOptions} onChange={(v) => change({ baudOverride: v })} />
+          </Row>
+        )}
         <Row label={tr("Reihenfolge der Protokolle")}>
           <Select value={pick(orderOptions, values.protocolOrder)} options={orderOptions} onChange={(v) => change({ protocolOrder: v })} />
         </Row>
@@ -381,7 +392,7 @@ export default function SettingsPage() {
         </Full>
       </Group>
 
-      {pro ? (
+      {pro && !isIos ? (
         <Group title={tr("K-Line und KKL-Kabel")}>
           <Row label={tr("Voreingestelltes Steuergerät")}>
             <Select value={pick(ecuOptions, values.kklEcuAddress)} options={ecuOptions} onChange={(v) => change({ kklEcuAddress: v })} />
@@ -435,11 +446,14 @@ export default function SettingsPage() {
       </Group>
 
       <Group title={tr("Fenster und Sprache")}>
-        <Full>
-          <Check checked={values.rememberGeometry} onChange={(v) => change({ rememberGeometry: v })}>
-            {tr("Größe und Position beim Beenden merken")}
-          </Check>
-        </Full>
+        {/* A phone has no window to move. */}
+        {isMobileApp ? null : (
+          <Full>
+            <Check checked={values.rememberGeometry} onChange={(v) => change({ rememberGeometry: v })}>
+              {tr("Größe und Position beim Beenden merken")}
+            </Check>
+          </Full>
+        )}
         {/* On iOS the App Store brings the updates. */}
         {isIos ? null : (
           <>
@@ -487,6 +501,28 @@ export default function SettingsPage() {
         </Hint>
       </Group>
 
+      <Group title={tp("Problem melden")}>
+        <Hint>{tp("Klappt etwas nicht? Ein Klick genügt, der Bericht ist schon fertig.")}</Hint>
+        <Full>
+          <Button icon="message" onClick={() => reportProblem()}>
+            {tp("Problem melden")}
+          </Button>
+        </Full>
+        {receiver ? (
+          <>
+            <Full>
+              <Check checked={values.autoReport} onChange={(v) => change({ autoReport: v, autoReportAsked: true })}>
+                {tp("Probleme künftig von selbst anonym melden")}
+              </Check>
+            </Full>
+            <Hint>{tp("Klappt etwas nicht, geht der Bericht ohne Nachfrage raus. Hier lässt sich das jederzeit abschalten.")}</Hint>
+          </>
+        ) : null}
+        <Full>
+          <MyReports />
+        </Full>
+      </Group>
+
       <Group title={tr("Caruspex unterstützen")}>
         <Hint>
           {tr(
@@ -499,6 +535,24 @@ export default function SettingsPage() {
           </Button>
         </Full>
         <Hint>{tr("Öffnet ko-fi.com/senseiissei im Browser.")}</Hint>
+      </Group>
+
+      <Group title={tr("Frage oder Problem?")}>
+        <Hint>
+          {tr(
+            "Schreib eine Mail an dev@senseiissei.dev oder melde dich auf GitHub, beides geht. Auf GitHub kann jeder mitlesen. Schick keine Fahrgestellnummer und keine anderen privaten Daten mit, wenn du das nicht möchtest.",
+          )}
+        </Hint>
+        <Full>
+          <div className="row wrap-row">
+            <Button icon="help" onClick={() => void call("open_url", { url: MAIL_URL })}>
+              {tr("Mail schreiben")}
+            </Button>
+            <Button icon="book" onClick={() => void call("open_url", { url: ISSUES_URL })}>
+              {tr("Auf GitHub schreiben")}
+            </Button>
+          </div>
+        </Full>
       </Group>
 
       <Group title={tr("Lizenzen und Datenquellen")}>

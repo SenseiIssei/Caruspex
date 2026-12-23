@@ -1,9 +1,10 @@
 //! A diagnosis session on a J1939 bus: listen, ask, read and clear faults.
 //!
-//! The session keeps what it heard (the newest frame of every parameter
-//! group per sender, the DM1 of every unit, the address claims) and works
-//! over any [`FrameLink`], which is handed in with every call, so the same
-//! session can stay alive while the worker keeps the link elsewhere.
+//! The session keeps what it heard (who sent anything, the newest frame of
+//! every parameter group with a known value per sender, the DM1 of every
+//! unit, the address claims) and works over any [`FrameLink`], which is handed
+//! in with every call, so the same session can stay alive while the worker
+//! keeps the link elsewhere.
 //!
 //! The tester only claims an address once it has to send something
 //! (a request, a clear): listening needs none. It takes F9, the first
@@ -16,7 +17,7 @@ use caruspex_i18n::l;
 use caruspex_link::{BusFrame, FrameLink, LogFn};
 
 use super::dtc::{J1939Dtc, Lamps, SpnConversion, decode_dm};
-use super::params::{J1939Value, decode_params};
+use super::params::{J1939Value, decode_params, has_params};
 use super::tp::{TpCm, TpCollector, TpEvent};
 use super::{
     GLOBAL, J1939Id, NULL_ADDRESS, PGN_ACK, PGN_ADDRESS_CLAIM, PGN_COMPONENT_ID, PGN_DM1, PGN_DM2,
@@ -149,7 +150,11 @@ pub struct J1939Session {
     claims: BTreeMap<u8, u64>,
     /// Addresses a unit with a lower NAME took from us.
     lost: BTreeSet<u8>,
-    /// Newest data per sender and parameter group.
+    /// Everybody who sent a message, whatever was in it.
+    heard: BTreeSet<u8>,
+    /// Newest data per sender and parameter group, only of the groups
+    /// [`J1939Session::values`] decodes: a bus carries far more of them, and
+    /// a session that listens for hours would keep every one.
     latest: BTreeMap<(u8, u32), Vec<u8>>,
     /// Newest DM1 per sender.
     dm1: BTreeMap<u8, Vec<u8>>,
@@ -165,6 +170,13 @@ impl Default for J1939Session {
     fn default() -> Self {
         Self::new()
     }
+}
+
+/// The newest data in the place of the older one, without a new allocation
+/// for every frame of a busy bus.
+fn keep(place: &mut Vec<u8>, data: &[u8]) {
+    place.clear();
+    place.extend_from_slice(data);
 }
 
 fn little_endian_pgn(data: &[u8]) -> u32 {
@@ -202,6 +214,7 @@ impl J1939Session {
             claimed: false,
             claims: BTreeMap::new(),
             lost: BTreeSet::new(),
+            heard: BTreeSet::new(),
             latest: BTreeMap::new(),
             dm1: BTreeMap::new(),
             tp: TpCollector::new(),
@@ -304,10 +317,13 @@ impl J1939Session {
     }
 
     fn store(&mut self, source: u8, pgn: u32, data: &[u8]) {
+        self.heard.insert(source);
         if pgn == PGN_DM1 {
-            self.dm1.insert(source, data.to_vec());
+            keep(self.dm1.entry(source).or_default(), data);
         }
-        self.latest.insert((source, pgn), data.to_vec());
+        if has_params(pgn) {
+            keep(self.latest.entry((source, pgn)).or_default(), data);
+        }
     }
 
     /// Listens for `ms` milliseconds and keeps everything heard. Returns the
@@ -324,7 +340,7 @@ impl J1939Session {
     /// Every unit heard so far (sent anything or claimed an address),
     /// without the tester itself.
     pub fn units(&self) -> Vec<J1939Unit> {
-        let mut addresses: BTreeSet<u8> = self.latest.keys().map(|(a, _)| *a).collect();
+        let mut addresses: BTreeSet<u8> = self.heard.clone();
         addresses.extend(self.claims.keys());
         if self.claimed {
             addresses.remove(&self.address);
@@ -351,11 +367,6 @@ impl J1939Session {
             .collect();
         out.sort_by_key(|v| (v.spn, v.source));
         out
-    }
-
-    /// The newest data of one parameter group from one sender.
-    pub fn latest(&self, source: u8, pgn: u32) -> Option<&[u8]> {
-        self.latest.get(&(source, pgn)).map(Vec::as_slice)
     }
 
     fn send(&mut self, link: &mut dyn FrameLink, frame: &BusFrame) -> Result<(), String> {
@@ -608,7 +619,7 @@ impl J1939Session {
     /// The VIN: asked of the engine (0x00) directly when it is on the bus,
     /// else of everybody.
     pub fn read_vin(&mut self, link: &mut dyn FrameLink) -> Result<Option<String>, String> {
-        let engine_heard = self.latest.keys().any(|(a, _)| *a == 0x00);
+        let engine_heard = self.heard.contains(&0x00);
         let mut answers = if engine_heard {
             self.request(link, PGN_VIN, 0x00)?.messages
         } else {
@@ -743,6 +754,7 @@ impl J1939Session {
 
 #[cfg(test)]
 mod tests {
+    use super::super::params::Reading;
     use super::*;
 
     #[test]
@@ -756,6 +768,34 @@ mod tests {
             vec!["MAKE", "MODEL", "SN1", "U7"]
         );
         assert_eq!(text_fields(b"NOSTAR"), vec!["NOSTAR"]);
+    }
+
+    #[test]
+    fn only_groups_with_a_known_value_are_kept() {
+        let mut session = J1939Session::new();
+        // Every proprietary group B, from one unit: nothing to decode.
+        for pgn in 0xFF00..=0xFFFFu32 {
+            session.take(&BusFrame {
+                id: J1939Id::raw(6, pgn, GLOBAL, 0x21),
+                data: vec![0; 8],
+            });
+        }
+        // Engine speed 840 rpm (EEC1), twice.
+        for low in [0x00, 0x40] {
+            session.take(&BusFrame {
+                id: J1939Id::raw(3, 61444, GLOBAL, 0x00),
+                data: vec![0xF0, 0x7D, 0x96, low, 0x1A, 0x00, 0xFF, 0xFF],
+            });
+        }
+        assert_eq!(session.latest.len(), 1);
+        let heard: Vec<u8> = session.units().iter().map(|u| u.address).collect();
+        assert_eq!(heard, [0x00, 0x21], "both units count as heard");
+        assert!(
+            session
+                .values()
+                .iter()
+                .any(|v| v.spn == 190 && v.reading == Reading::Value(840.0))
+        );
     }
 
     #[test]

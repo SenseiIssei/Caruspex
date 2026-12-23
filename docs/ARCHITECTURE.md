@@ -86,6 +86,7 @@ reading), `caruspex-cli/src/commands/` (one module per group of commands).
 | Engine codes (Wikipedia, CC BY-SA) | `data/engines/` | `tools/gen_engines.py` | `crates/caruspex-vehicles/src/generated/` |
 | VIN maker codes only Wikibooks has (CC BY-SA); the rest is in `vin.rs` (NHTSA vPIC, Wikidata) | `data/wmi/` | `tools/gen_wmi.py` | `crates/caruspex-vehicles/src/generated/` |
 | Dimensions (makers' data sheets, then Wikidata CC0, then the Dutch vehicle register RDW, CC0) | `data/dimensions_manual.csv`, `data/wikidata/`, `data/rdw/` (written by `tools/gen_rdw.py`) | `tools/gen_dimensions.py` | `crates/caruspex-vehicles/src/generated/` |
+| Recalls per generation (RDW, CC0; NHTSA, public domain) | (from the sources) | `tools/gen_recalls.py` | `data/recalls/recalls.z`, embedded by `crates/caruspex-vehicles/src/recalls.rs` |
 | Catalog copy for the browser preview and UI tests | (from the Rust catalog) | `app/scripts/extract-catalog.py` | `app/src/api/mock/data/` |
 | Interface text catalogs | `translations/`, `app/src/i18n/new-texts*.json` | `app/scripts/gen-i18n.mjs` (on every UI build) | `app/src/i18n/generated/` (not in git) |
 | Core text catalogs | `translations/` | `crates/caruspex-i18n/build.rs` (at compile time) | the build directory |
@@ -94,8 +95,8 @@ reading), `caruspex-cli/src/commands/` (one module per group of commands).
 Files in `generated/` folders and `app/src/api/mock/data/` are never edited by hand. The CI runs the generators
 and fails when the result differs from what is committed.
 
-Some sources need the network: `tools/gen_obdb.py --fetch`, `tools/gen_opendbc.py --fetch` and
-`tools/gen_dimensions.py --fetch` fill a download cache in `.cache/` (not committed). The CI only checks the
+Some sources need the network: `tools/gen_obdb.py --fetch`, `tools/gen_opendbc.py --fetch`,
+`tools/gen_recalls.py --fetch` and `tools/gen_dimensions.py --fetch` fill a download cache in `.cache/` (not committed). The CI only checks the
 conversions offline on fixtures. Once a month `.github/workflows/data-check.yml` runs `tools/check_sources.py`
 and opens an issue when an upstream source has something new.
 
@@ -138,13 +139,15 @@ The X-ray page (`app/src/pages/XrayPage.tsx`) shows the connected car, or any ge
 - After the pull request is merged, the maintainer pushes the tag `v<version>`. The CI builds and smoke-tests the
   packages on Windows, Linux and macOS; the `release` job checks that the tag matches the version, signs the update
   packages with the updater key held as a repository secret, runs `tools/release_assets.py` (checks every signature
-  against the public key built into the app, writes `latest.json`) and publishes the GitHub release. The Android APK
+  against the two public keys built into the app, writes `latest.json`) and publishes the GitHub release. The Android APK
   is signed and attached only when its signing secrets exist.
 - The updater in the app (`app/src-tauri/src/update.rs`) asks the newest release of this repository for
   `latest.json`, downloads only from this repository's releases and installs a package only when its signature
-  matches the public key in the app. Both the check and the installation can be switched off in the settings.
+  matches one of the two public keys in the app (the release key, or the backup key kept offline, see
+  [incident.md](cra/incident.md)). Both the check and the installation can be switched off in the settings.
 - Next to the packages every release carries `SHA256SUMS`, a Sigstore bundle of GitHub's build provenance for
-  every file (`actions/attest-build-provenance`) and one SBOM per platform (`tools/sbom.py`, CycloneDX). These
+  every file (`actions/attest-build-provenance`) and one SBOM per platform (`tools/sbom.py`, CycloneDX). The job
+  waits for the audit of the dependencies and the sanitizers as well. These
   files have their own names and are added before the release is created, so `latest.json` and the update
   packages stay exactly as the updater expects them. How to check a download is in
   [SECURITY.md](../SECURITY.md#checking-a-download).
@@ -154,5 +157,7 @@ The X-ray page (`app/src/pages/XrayPage.tsx`) shows the connected car, or any ge
 
 [docs/cra/](cra/scope.md) holds the scope assessment for the EU Cyber Resilience Act, the risk assessment of
 Caruspex, the mapping of the essential requirements to the code ([requirements.md](cra/requirements.md)), the user
-information and the support statement. Keep [risk-assessment.md](cra/risk-assessment.md) current when a change
-adds a new way to an adapter, a new file format, a network request or a step in the release workflow.
+information, the support statement, the [checklist for a release](cra/release-checklist.md) and the
+[steps for an emergency](cra/incident.md). Keep [risk-assessment.md](cra/risk-assessment.md) current when a change
+adds a new way to an adapter, a new file format, a network request, something written to a car or a step in the
+release workflow.

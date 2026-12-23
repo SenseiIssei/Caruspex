@@ -50,6 +50,10 @@ Caruspex menampilkan yang ditemukan, satu klik menghubungkan. Aplikasi ini memba
 **Berkontribusi:** kode, terjemahan, dan laporan uji sangat diterima, lihat [CONTRIBUTING.md](CONTRIBUTING.md) (dalam bahasa Inggris).
 <!-- /contrib -->
 
+<!-- ask -->
+**Ada pertanyaan atau masalah?** Tulis email ke [dev@senseiissei.dev](mailto:dev@senseiissei.dev) atau tulis di [GitHub](https://github.com/SenseiIssei/Caruspex/issues/new/choose), keduanya boleh. Di GitHub semua orang bisa membacanya. Jangan sertakan nomor rangka atau data pribadi lain kalau kamu tidak mau membagikannya.
+<!-- /ask -->
+
 Namanya berasal dari *haruspex*, peramal Romawi yang membaca pertanda dari isi perut hewan. Caruspex membaca isi perut mobil.
 
 Aplikasi ini berbicara dalam 18 bahasa, baik antarmuka maupun setiap teks kode kesalahan: Inggris, Jerman, Spanyol,

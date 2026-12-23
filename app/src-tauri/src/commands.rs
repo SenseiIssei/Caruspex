@@ -349,6 +349,9 @@ pub fn save_settings(
     let values = values.sanitized();
     settings::save_settings(&state.config_dir, &values)?;
     if let Ok(mut current) = state.settings.lock() {
+        if current.auto_report && !values.auto_report {
+            state.problems.stop_automatic();
+        }
         *current = values.clone();
     }
     open_log_file(&app, &values);
@@ -1173,6 +1176,11 @@ pub fn read_monitors(state: State<'_, AppState>) {
 }
 
 #[tauri::command]
+pub fn read_lifetime(state: State<'_, AppState>) {
+    job(&state, Job::ReadLifetime);
+}
+
+#[tauri::command]
 pub fn run_health_check(state: State<'_, AppState>, seconds: i32) {
     job(&state, Job::HealthCheck(seconds));
 }
@@ -1543,6 +1551,11 @@ pub fn catalog_size() -> usize {
 #[tauri::command]
 pub fn catalog_diagnosis(generation_id: usize, year: i32) -> Result<Value> {
     knowledge::catalog_diagnosis(generation_id, year)
+}
+
+#[tauri::command]
+pub fn vehicle_recalls(generation_id: usize, year: i32) -> Result<Value> {
+    knowledge::vehicle_recalls(generation_id, year)
 }
 
 #[tauri::command]

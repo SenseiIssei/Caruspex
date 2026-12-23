@@ -8,6 +8,7 @@
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
+use caruspex_record::{Known, clean_text};
 use serde::Serialize;
 use tauri::{AppHandle, Emitter};
 
@@ -85,70 +86,16 @@ fn home() -> String {
         .unwrap_or_default()
 }
 
-fn vin_char(c: char) -> bool {
-    (c.is_ascii_uppercase() && !matches!(c, 'I' | 'O' | 'Q')) || c.is_ascii_digit()
-}
-
-/// Cuts out what could say something about a car or a person: VINs, runs of
-/// hex bytes (the traffic with the car) and the home folder.
-pub fn scrub(text: &str, home: &str) -> String {
-    let mut text = text.to_string();
-    if home.len() > 3 {
-        text = text.replace(home, "~");
-        // Backtraces may show the other kind of slash.
-        text = text.replace(&home.replace('\\', "/"), "~");
-    }
-    // Words of 17 VIN characters with letters and digits.
-    let mut out = String::with_capacity(text.len());
-    let chars: Vec<char> = text.chars().collect();
-    let mut i = 0;
-    while i < chars.len() {
-        let start = i;
-        while i < chars.len() && chars[i].is_ascii_alphanumeric() {
-            i += 1;
-        }
-        if i > start {
-            let word: String = chars[start..i].iter().collect();
-            let vin = word.len() == 17
-                && word.chars().all(vin_char)
-                && word.chars().any(|c| c.is_ascii_digit())
-                && word.chars().any(|c| c.is_ascii_uppercase());
-            // A long run of hex digits is traffic, not a word.
-            let hex = word.len() >= 8 && word.chars().all(|c| c.is_ascii_hexdigit());
-            out.push_str(if vin {
-                "<VIN>"
-            } else if hex {
-                "<hex>"
-            } else {
-                &word
-            });
-        } else {
-            out.push(chars[i]);
-            i += 1;
-        }
-    }
-    // Hex bytes with spaces between them: "49 02 01 57", three or more.
-    let mut result = String::with_capacity(out.len());
-    let tokens: Vec<&str> = out.split(' ').collect();
-    let is_byte = |t: &str| t.len() == 2 && t.chars().all(|c| c.is_ascii_hexdigit());
-    let mut k = 0;
-    while k < tokens.len() {
-        let mut run = k;
-        while run < tokens.len() && is_byte(tokens[run]) {
-            run += 1;
-        }
-        if run - k >= 3 {
-            result.push_str("<hex>");
-            k = run;
-        } else {
-            result.push_str(tokens[k]);
-            k += 1;
-        }
-        if k < tokens.len() {
-            result.push(' ');
-        }
-    }
-    result
+/// Cuts out what could say something about a car or a person. The rules are
+/// the ones of every report (caruspex_record::report).
+fn scrub(text: &str, home: &str) -> String {
+    clean_text(
+        text,
+        &Known {
+            home,
+            ..Known::default()
+        },
+    )
 }
 
 /// The text of a report.

@@ -50,6 +50,10 @@ Caruspex 会列出找到的设备，点一下即可连接。它只读取；清�
 **参与贡献：** 欢迎提交代码、翻译和测试报告，见 [CONTRIBUTING.md](CONTRIBUTING.md)（英文）。
 <!-- /contrib -->
 
+<!-- ask -->
+**有疑问或问题？** 写邮件到 [dev@senseiissei.dev](mailto:dev@senseiissei.dev)，或者在 [GitHub](https://github.com/SenseiIssei/Caruspex/issues/new/choose) 上留言，两种方式都可以。GitHub 上的内容所有人都能看到。如果不想公开车架号和其他私人数据，请不要写进去。
+<!-- /ask -->
+
 名字来自 *haruspex*，即古罗马通过动物内脏解读预兆的占卜师。Caruspex 读的是汽车的内脏。
 
 应用支持 18 种语言，界面和每一条故障码文本都是如此：英语、德语、西班牙语、

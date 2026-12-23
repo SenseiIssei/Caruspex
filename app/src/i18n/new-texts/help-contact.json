@@ -1,0 +1,94 @@
+[
+ {
+  "context": "caruspex::SettingsPage",
+  "de": "Frage oder Problem?",
+  "en": "A question or a problem?",
+  "tr": {
+   "es": "¿Una pregunta o un problema?",
+   "fr": "Une question ou un problème ?",
+   "pt": "Uma pergunta ou um problema?",
+   "it": "Una domanda o un problema?",
+   "nl": "Een vraag of een probleem?",
+   "pl": "Pytanie albo problem?",
+   "cs": "Otázka nebo problém?",
+   "ru": "Вопрос или проблема?",
+   "uk": "Питання чи проблема?",
+   "tr": "Bir soru veya sorun mu var?",
+   "ar": "سؤال أو مشكلة؟",
+   "hi": "कोई सवाल या समस्या?",
+   "zh": "有疑问或问题？",
+   "ja": "質問や問題がありますか？",
+   "ko": "질문이나 문제가 있나요?",
+   "id": "Ada pertanyaan atau masalah?"
+  }
+ },
+ {
+  "context": "caruspex::SettingsPage",
+  "de": "Schreib eine Mail an dev@senseiissei.dev oder melde dich auf GitHub, beides geht. Auf GitHub kann jeder mitlesen. Schick keine Fahrgestellnummer und keine anderen privaten Daten mit, wenn du das nicht möchtest.",
+  "en": "Write a mail to dev@senseiissei.dev or post on GitHub, both are fine. On GitHub everyone can read it. Leave out the VIN and other private data if you do not want to share them.",
+  "tr": {
+   "es": "Escribe un correo a dev@senseiissei.dev o publícalo en GitHub, las dos vías valen. En GitHub puede leerlo todo el mundo. No incluyas el número de bastidor ni otros datos privados si no quieres compartirlos.",
+   "fr": "Écrivez un e-mail à dev@senseiissei.dev ou publiez sur GitHub, les deux conviennent. Sur GitHub, tout le monde peut lire. N'indiquez ni le VIN ni d'autres données privées si vous ne voulez pas les partager.",
+   "pt": "Escreva um e-mail para dev@senseiissei.dev ou publique no GitHub, os dois servem. No GitHub todos podem ler. Não inclua o número do chassi nem outros dados privados se não quiser compartilhá-los.",
+   "it": "Scrivi una mail a dev@senseiissei.dev o pubblica su GitHub, vanno bene entrambi. Su GitHub può leggere chiunque. Non inserire il numero di telaio né altri dati privati se non vuoi condividerli.",
+   "nl": "Stuur een mail naar dev@senseiissei.dev of schrijf op GitHub, allebei is goed. Op GitHub kan iedereen meelezen. Laat het chassisnummer en andere privégegevens weg als je die niet wilt delen.",
+   "pl": "Napisz maila na dev@senseiissei.dev albo napisz na GitHubie, obie drogi są dobre. Na GitHubie każdy może to przeczytać. Nie podawaj numeru VIN ani innych prywatnych danych, jeśli nie chcesz ich udostępniać.",
+   "cs": "Napište e-mail na dev@senseiissei.dev nebo pište na GitHub, obojí je v pořádku. Na GitHubu to může číst každý. Neposílejte VIN ani jiné soukromé údaje, pokud je nechcete sdílet.",
+   "ru": "Напишите письмо на dev@senseiissei.dev или сообщение на GitHub, подойдёт и то и другое. На GitHub это может прочитать каждый. Не указывайте VIN и другие личные данные, если не хотите ими делиться.",
+   "uk": "Напишіть листа на dev@senseiissei.dev або повідомлення на GitHub, підійде і те, і те. На GitHub це може прочитати кожен. Не вказуйте VIN та інші особисті дані, якщо не хочете ними ділитися.",
+   "tr": "dev@senseiissei.dev adresine e-posta yazın ya da GitHub üzerinden yazın, ikisi de olur. GitHub'da yazılanları herkes okuyabilir. Paylaşmak istemiyorsanız şasi numarasını ve diğer özel verileri yazmayın.",
+   "ar": "اكتب رسالة إلى dev@senseiissei.dev أو اكتب على GitHub، كلاهما مناسب. على GitHub يستطيع الجميع القراءة. لا ترسل رقم الهيكل ولا بيانات خاصة أخرى إذا كنت لا تريد مشاركتها.",
+   "hi": "dev@senseiissei.dev पर मेल लिखें या GitHub पर लिखें, दोनों ठीक हैं। GitHub पर इसे कोई भी पढ़ सकता है। अगर आप साझा नहीं करना चाहते, तो VIN और दूसरा निजी डेटा न भेजें।",
+   "zh": "写邮件到 dev@senseiissei.dev，或者在 GitHub 上留言，两种方式都可以。GitHub 上的内容所有人都能看到。如果不想公开车架号和其他私人数据，请不要写进去。",
+   "ja": "dev@senseiissei.dev にメールを送るか、GitHub に書き込んでください。どちらでもかまいません。GitHub の内容は誰でも読めます。共有したくない場合は、車台番号やその他の個人情報を書かないでください。",
+   "ko": "dev@senseiissei.dev로 메일을 보내거나 GitHub에 글을 남겨 주세요. 둘 다 괜찮아요. GitHub의 글은 누구나 읽을 수 있어요. 공유하고 싶지 않다면 차대번호나 다른 개인 정보는 적지 마세요.",
+   "id": "Tulis email ke dev@senseiissei.dev atau tulis di GitHub, keduanya boleh. Di GitHub semua orang bisa membacanya. Jangan sertakan nomor rangka atau data pribadi lain kalau kamu tidak mau membagikannya."
+  }
+ },
+ {
+  "context": "caruspex::SettingsPage",
+  "de": "Mail schreiben",
+  "en": "Write a mail",
+  "tr": {
+   "es": "Escribir un correo",
+   "fr": "Écrire un e-mail",
+   "pt": "Escrever um e-mail",
+   "it": "Scrivi una mail",
+   "nl": "Mail schrijven",
+   "pl": "Napisz maila",
+   "cs": "Napsat e-mail",
+   "ru": "Написать письмо",
+   "uk": "Написати листа",
+   "tr": "E-posta yaz",
+   "ar": "كتابة رسالة بريد",
+   "hi": "मेल लिखें",
+   "zh": "写邮件",
+   "ja": "メールを書く",
+   "ko": "메일 쓰기",
+   "id": "Tulis email"
+  }
+ },
+ {
+  "context": "caruspex::SettingsPage",
+  "de": "Auf GitHub schreiben",
+  "en": "Post on GitHub",
+  "tr": {
+   "es": "Escribir en GitHub",
+   "fr": "Écrire sur GitHub",
+   "pt": "Escrever no GitHub",
+   "it": "Scrivi su GitHub",
+   "nl": "Op GitHub schrijven",
+   "pl": "Napisz na GitHubie",
+   "cs": "Napsat na GitHub",
+   "ru": "Написать на GitHub",
+   "uk": "Написати на GitHub",
+   "tr": "GitHub'da yaz",
+   "ar": "الكتابة على GitHub",
+   "hi": "GitHub पर लिखें",
+   "zh": "在 GitHub 上留言",
+   "ja": "GitHub に書く",
+   "ko": "GitHub에 쓰기",
+   "id": "Tulis di GitHub"
+  }
+ }
+]

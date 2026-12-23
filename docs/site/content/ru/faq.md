@@ -41,3 +41,7 @@ Caruspex в основном читает. Записывает он тольк�
 Отправьте отчёт о тесте со своей машины, поделитесь записью, сообщайте об ошибках или улучшите перевод: руководство лежит в [TRANSLATING.md](https://github.com/SenseiIssei/Caruspex/blob/main/translations/TRANSLATING.md), а кнопка **Улучшить перевод** в настройках открывает его.
 
 Код тоже приветствуется: [CONTRIBUTING.md](https://github.com/SenseiIssei/Caruspex/blob/main/CONTRIBUTING.md) объясняет (на английском), как собрать Caruspex и что нужно для pull request.
+
+## Вопрос или проблема? {#contact}
+
+Напишите письмо на [dev@senseiissei.dev](mailto:dev@senseiissei.dev) или сообщение на [GitHub](https://github.com/SenseiIssei/Caruspex/issues/new/choose), подойдёт и то и другое. На GitHub это может прочитать каждый. Не указывайте VIN и другие личные данные, если не хотите ими делиться.

@@ -50,6 +50,10 @@ Caruspex ne bulduğunu gösterir, tek tıklama bağlanır. Okur; arızaları sil
 **Katkıda bulunmak:** kod, çeviriler ve test raporları memnuniyetle karşılanır, bkz. [CONTRIBUTING.md](CONTRIBUTING.md) (İngilizce).
 <!-- /contrib -->
 
+<!-- ask -->
+**Bir soru veya sorun mu var?** [dev@senseiissei.dev](mailto:dev@senseiissei.dev) adresine e-posta yazın ya da [GitHub](https://github.com/SenseiIssei/Caruspex/issues/new/choose) üzerinden yazın, ikisi de olur. GitHub'da yazılanları herkes okuyabilir. Paylaşmak istemiyorsanız şasi numarasını ve diğer özel verileri yazmayın.
+<!-- /ask -->
+
 Ad, bağırsaklardan alametler okuyan Romalı kâhin *haruspex*'ten geliyor. Caruspex ise arabanınkini okur.
 
 Uygulama 18 dilde konuşur; arayüz de her arıza kodu metni de bunlara dahildir: İngilizce, Almanca, İspanyolca,

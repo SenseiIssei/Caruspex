@@ -41,3 +41,7 @@ Tidak. Hanya pemeriksaan pembaruan yang menanyakan versi terbaru ke GitHub, dan 
 Kirim laporan uji dari mobilmu, bagikan rekaman, laporkan bug, atau perbaiki terjemahan: panduannya ada di [TRANSLATING.md](https://github.com/SenseiIssei/Caruspex/blob/main/translations/TRANSLATING.md), dan tombol **Perbaiki terjemahan** di pengaturan membukanya.
 
 Kode juga sangat diterima: [CONTRIBUTING.md](https://github.com/SenseiIssei/Caruspex/blob/main/CONTRIBUTING.md) menjelaskan (dalam bahasa Inggris) cara membangun Caruspex dan apa yang dibutuhkan sebuah pull request.
+
+## Ada pertanyaan atau masalah? {#contact}
+
+Tulis email ke [dev@senseiissei.dev](mailto:dev@senseiissei.dev) atau tulis di [GitHub](https://github.com/SenseiIssei/Caruspex/issues/new/choose), keduanya boleh. Di GitHub semua orang bisa membacanya. Jangan sertakan nomor rangka atau data pribadi lain kalau kamu tidak mau membagikannya.

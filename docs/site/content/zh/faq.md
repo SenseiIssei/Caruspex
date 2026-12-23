@@ -41,3 +41,7 @@ Caruspex 以读取为主。只有先征得你的同意，它才会写入：清�
 发一份你车上的测试报告，分享一段记录，报告错误，或者改进翻译：指南是 [TRANSLATING.md](https://github.com/SenseiIssei/Caruspex/blob/main/translations/TRANSLATING.md)，设置里的 **改进翻译** 按钮也会打开它。
 
 也欢迎提交代码：[CONTRIBUTING.md](https://github.com/SenseiIssei/Caruspex/blob/main/CONTRIBUTING.md)（英文）说明了如何构建 Caruspex 以及 pull request 需要满足什么。
+
+## 有疑问或问题？ {#contact}
+
+写邮件到 [dev@senseiissei.dev](mailto:dev@senseiissei.dev)，或者在 [GitHub](https://github.com/SenseiIssei/Caruspex/issues/new/choose) 上留言，两种方式都可以。GitHub 上的内容所有人都能看到。如果不想公开车架号和其他私人数据，请不要写进去。

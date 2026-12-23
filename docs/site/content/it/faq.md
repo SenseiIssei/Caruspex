@@ -41,3 +41,7 @@ No. Solo il controllo degli aggiornamenti chiede a GitHub la versione più recen
 Invia un rapporto di prova dalla tua auto, condividi una registrazione, segnala bug o migliora una traduzione: la guida è [TRANSLATING.md](https://github.com/SenseiIssei/Caruspex/blob/main/translations/TRANSLATING.md), e il pulsante **Migliora la traduzione** nelle impostazioni la apre.
 
 Anche il codice è benvenuto: [CONTRIBUTING.md](https://github.com/SenseiIssei/Caruspex/blob/main/CONTRIBUTING.md) spiega (in inglese) come compilare Caruspex e cosa serve a una pull request.
+
+## Una domanda o un problema? {#contact}
+
+Scrivi una mail a [dev@senseiissei.dev](mailto:dev@senseiissei.dev) o pubblica su [GitHub](https://github.com/SenseiIssei/Caruspex/issues/new/choose), vanno bene entrambi. Su GitHub può leggere chiunque. Non inserire il numero di telaio né altri dati privati se non vuoi condividerli.

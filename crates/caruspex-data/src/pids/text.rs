@@ -316,3 +316,15 @@ pub(crate) fn o2_present_text(mask: i32, banks: i32, per_bank: i32) -> String {
     }
     out
 }
+
+/// What the battery's heating and cooling does (PID 0xB7).
+pub(crate) fn battery_thermal_text(value: f64) -> String {
+    match value as i32 {
+        0 => l("aus", "off").to_string(),
+        1 => l("kühlt aktiv", "active cooling").to_string(),
+        2 => l("kühlt passiv", "passive cooling").to_string(),
+        3 => l("heizt aktiv", "active heating").to_string(),
+        4 => l("heizt passiv", "passive heating").to_string(),
+        other => format!("{} {other}", l("Zustand", "state")),
+    }
+}

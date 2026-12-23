@@ -50,14 +50,18 @@ import type {
   PidPackInfo,
   ReadinessDetail,
   SerialPortInfo,
+  ProblemInput,
+  ProblemReports,
   SharedRecording,
   StatusRow,
   UdsEcuRow,
   UpdateInfo,
   UpdateOutcome,
+  LifetimeRow,
   UsedCarRow,
   VendorCanRow,
   VehicleDiagnosisInfo,
+  VehicleRecalls,
   VehicleAnatomy,
   VehicleGenerationInfo,
   VinInfo,
@@ -98,6 +102,14 @@ export interface Commands {
   crash_report_pending: Cmd<None, CrashReport | null>;
   // The user decided: the report stays on the computer, is not offered again.
   crash_report_done: Cmd<{ path: string }, void>;
+  // The problem report as it would be sent, cleaned. Sending takes only the
+  // text of the last draft. waiting: no internet, it is sent later.
+  problem_draft: Cmd<{ input: ProblemInput }, string>;
+  problem_send: Cmd<{ text: string; automatic: boolean }, { state: "sent" | "waiting" | "refused"; number: string }>;
+  problem_retry: Cmd<None, void>;
+  problem_reports: Cmd<None, ProblemReports>;
+  // One waiting report, or with an empty id the list of sent ones.
+  problem_forget: Cmd<{ id: string }, void>;
 
   // --- Settings (Settings.h) -------------------------------------------------
   load_settings: Cmd<None, AppSettings>;
@@ -181,6 +193,8 @@ export interface Commands {
   stop_live: Cmd<None, void>;
   send_raw: Cmd<{ command: string }, void>;
   read_monitors: Cmd<None, void>;
+  // Answers with lifetime.
+  read_lifetime: Cmd<None, void>;
   run_health_check: Cmd<{ seconds: number }, void>;
   // The used car check; papersVin is the VIN from the papers, may be empty.
   // Answers with used_car_progress and used_car_result.
@@ -295,6 +309,8 @@ export interface Commands {
   catalog_size: Cmd<None, number>;
   // Support, connector, socket and the plain sentence for one generation and year.
   catalog_diagnosis: Cmd<{ generationId: number; year: number }, VehicleDiagnosisInfo>;
+  // Recalls that may concern a generation built in that year (0 = any year).
+  vehicle_recalls: Cmd<{ generationId: number; year: number }, VehicleRecalls>;
   // Dimensions and drivetrain for the X-ray view (vehicles::anatomy). A
   // generation (generationId >= 0) brings its own body and brand; otherwise
   // body, brand and model are used, as for the demo car. powertrain is one
@@ -338,7 +354,8 @@ export interface Events {
   j1939_values: { rows: J1939ValueRow[] };
   // help: the checklist of the connection assistant when connecting
   // failed (absent for other failures and for recordings).
-  failed: { error: string; help?: ConnectHelp };
+  // link: how the adapter was to be reached ("serial", "tcp" ...), then too.
+  failed: { error: string; help?: ConnectHelp; link?: string };
   // The automatic search found the adapter on this port.
   adapter_found: { device: string };
   ble_adapter_found: { id: string; name: string; kinds: number };
@@ -391,6 +408,8 @@ export interface Events {
   identity: { vin: string; calibration: string; checksum: string; ecuName: string };
   health_progress: { step: string; percent: number };
   health_result: { row: HealthRow };
+  // null: the car gives out none of these values.
+  lifetime: { row: LifetimeRow | null };
   used_car_progress: { step: string; percent: number };
   used_car_result: { row: UsedCarRow };
   adapter_voltage: { volts: number; time: number };

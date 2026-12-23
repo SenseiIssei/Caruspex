@@ -50,6 +50,10 @@ Caruspex pokazuje, co znalazł, jedno kliknięcie łączy. Tylko czyta; kasuje u
 **Współtworzenie:** kod, tłumaczenia i raporty z testów są mile widziane, zobacz [CONTRIBUTING.md](CONTRIBUTING.md) (po angielsku).
 <!-- /contrib -->
 
+<!-- ask -->
+**Pytanie albo problem?** Napisz maila na [dev@senseiissei.dev](mailto:dev@senseiissei.dev) albo napisz na [GitHub](https://github.com/SenseiIssei/Caruspex/issues/new/choose)ie, obie drogi są dobre. Na GitHubie każdy może to przeczytać. Nie podawaj numeru VIN ani innych prywatnych danych, jeśli nie chcesz ich udostępniać.
+<!-- /ask -->
+
 Nazwa pochodzi od *haruspika*, rzymskiego wróża, który odczytywał znaki z wnętrzności. Caruspex odczytuje je z samochodu.
 
 Aplikacja mówi w 18 językach, zarówno w interfejsie, jak i w każdym tekście kodu usterki: angielskim, niemieckim, hiszpańskim,

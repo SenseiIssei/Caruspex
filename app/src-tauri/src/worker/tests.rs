@@ -402,6 +402,9 @@ fn used_car_check_on_the_demo_car() {
     ] {
         assert!(ids.iter().any(|i| i == id), "{id} missing in {ids:?}");
     }
+    assert!(ids.iter().any(|i| i == "lifetime_fits_odometer"), "{ids:?}");
+    assert_eq!(row["lifetime"]["confirmed"], false);
+    assert!(row["lifetime"]["distanceKm"].as_f64().unwrap() > 48_000.0);
     // Stored faults and open monitors, but nothing hidden: yellow.
     assert_eq!(row["light"], 1, "{ids:?}");
     assert_eq!(row["storedFaults"], 2);
@@ -411,6 +414,32 @@ fn used_car_check_on_the_demo_car() {
     assert!(!row["questions"].as_array().unwrap().is_empty());
     let progress = Collect::named(&events, "used_car_progress");
     assert_eq!(progress.last().unwrap()["percent"], 100);
+}
+
+#[test]
+fn lifetime_values_of_the_demo_car() {
+    let (mut worker, sink) = demo_worker();
+    sink.take();
+    worker.handle(Job::ReadLifetime);
+    let events = sink.take();
+    let row = &Collect::named(&events, "lifetime")[0]["row"];
+    let near = |key: &str, value: f64, margin: f64| {
+        let got = row[key].as_f64().unwrap();
+        assert!((got - value).abs() < margin, "{key}: {got}");
+    };
+    near("consumption", 7.2, 0.1);
+    near("recentConsumption", 6.8, 0.2);
+    near("engineHours", 1148.0, 1.0);
+    near("averageSpeed", 42.0, 0.5);
+}
+
+#[test]
+fn lifetime_values_without_a_car_are_null() {
+    let sink = Arc::new(Collect::default());
+    let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
+    worker.handle(Job::ReadLifetime);
+    let events = sink.take();
+    assert!(Collect::named(&events, "lifetime")[0]["row"].is_null());
 }
 
 #[test]
@@ -2112,6 +2141,21 @@ fn a_panic_in_a_job_ends_the_job_but_not_the_worker() {
     });
     let events = sink.take();
     assert_eq!(Collect::named(&events, "connected").len(), 1, "{events:?}");
+}
+
+#[test]
+fn a_panic_with_an_open_kline_session_ends_it_for_the_pages_too() {
+    let (mut worker, sink) = demo_worker();
+    worker.kwp = Some(Box::new(GroupUnit(Arc::default())));
+    worker.kkl_keep_alive_timer.start();
+    sink.take();
+    worker.guarded(|_| panic!("a decoder bug on a malformed reply"));
+    let events = sink.take();
+    let told = Collect::named(&events, "kkl_connected");
+    assert_eq!(told.len(), 1, "{events:?}");
+    assert_eq!(told[0]["connected"], false);
+    assert!(!worker.kkl_connected());
+    assert!(!worker.kkl_keep_alive_timer.active);
 }
 
 #[test]

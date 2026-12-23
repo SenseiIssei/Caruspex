@@ -41,3 +41,7 @@ Nie. Tylko sprawdzanie aktualizacji pyta GitHuba o najnowszą wersję, i to dopi
 Wyślij raport z testu swojego auta, udostępnij nagranie, zgłaszaj błędy albo popraw tłumaczenie: przewodnik to [TRANSLATING.md](https://github.com/SenseiIssei/Caruspex/blob/main/translations/TRANSLATING.md), a przycisk **Popraw tłumaczenie** w ustawieniach go otwiera.
 
 Kod też jest mile widziany: [CONTRIBUTING.md](https://github.com/SenseiIssei/Caruspex/blob/main/CONTRIBUTING.md) wyjaśnia (po angielsku), jak zbudować Caruspex i czego potrzebuje pull request.
+
+## Pytanie albo problem? {#contact}
+
+Napisz maila na [dev@senseiissei.dev](mailto:dev@senseiissei.dev) albo napisz na [GitHub](https://github.com/SenseiIssei/Caruspex/issues/new/choose)ie, obie drogi są dobre. Na GitHubie każdy może to przeczytać. Nie podawaj numeru VIN ani innych prywatnych danych, jeśli nie chcesz ich udostępniać.

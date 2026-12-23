@@ -50,6 +50,10 @@ Caruspex mostra che cosa ha trovato, un clic collega. Legge soltanto; cancella e
 **Contribuire:** codice, traduzioni e rapporti di prova sono benvenuti, vedi [CONTRIBUTING.md](CONTRIBUTING.md) (in inglese).
 <!-- /contrib -->
 
+<!-- ask -->
+**Una domanda o un problema?** Scrivi una mail a [dev@senseiissei.dev](mailto:dev@senseiissei.dev) o pubblica su [GitHub](https://github.com/SenseiIssei/Caruspex/issues/new/choose), vanno bene entrambi. Su GitHub può leggere chiunque. Non inserire il numero di telaio né altri dati privati se non vuoi condividerli.
+<!-- /ask -->
+
 Il nome viene dall'*aruspice*, l'indovino romano che leggeva i presagi nelle viscere. Caruspex legge quelle dell'auto.
 
 L'applicazione parla 18 lingue, sia l'interfaccia sia ogni testo dei codici errore: inglese, tedesco, spagnolo,
