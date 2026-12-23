@@ -149,6 +149,24 @@ pub fn set_zoom(app: AppHandle, scale: f64) -> Result<()> {
     }
 }
 
+/// The strips above and below the page on a phone follow the look of the
+/// app: `appearance` is the setting (auto, light, dark), `light` what came
+/// out of it, `color` that of the title bar. Does nothing on a desktop.
+#[tauri::command]
+pub async fn set_system_bars(appearance: String, light: bool, color: String) {
+    #[cfg(target_os = "android")]
+    let _ = tauri::async_runtime::spawn_blocking(move || {
+        crate::android::set_system_bars(light, &color)
+    })
+    .await;
+    #[cfg(target_os = "ios")]
+    crate::ios::set_appearance(&appearance);
+    // Each system needs only a part of it.
+    let _ = (&appearance, light);
+    #[cfg(not(target_os = "android"))]
+    let _ = color;
+}
+
 #[tauri::command]
 pub async fn check_for_update(state: State<'_, AppState>) -> Result<Value> {
     let allowed = state

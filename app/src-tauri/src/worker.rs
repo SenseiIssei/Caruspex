@@ -405,13 +405,13 @@ pub struct Worker {
     truck_session: caruspex_protocols::J1939Session,
     /// The connect jobs go to a truck at this rate (see `Job::SetTruck`).
     truck_request: Option<u32>,
-    #[cfg(target_os = "android")]
+    #[cfg(mobile)]
     screen_kept_on: bool,
 }
 
 impl Job {
     /// One job that reads values for up to minutes while the user watches.
-    #[cfg(any(target_os = "android", test))]
+    #[cfg(any(mobile, test))]
     fn measures_long(&self) -> bool {
         matches!(
             self,
@@ -472,7 +472,7 @@ impl Worker {
             truck: None,
             truck_session: caruspex_protocols::J1939Session::new(),
             truck_request: None,
-            #[cfg(target_os = "android")]
+            #[cfg(mobile)]
             screen_kept_on: false,
         }
     }
@@ -602,7 +602,7 @@ impl Worker {
                     }
                 }
             };
-            #[cfg(target_os = "android")]
+            #[cfg(mobile)]
             if job.as_ref().is_some_and(Job::measures_long) {
                 self.keep_screen_on(true);
             }
@@ -613,7 +613,7 @@ impl Worker {
                     self.guarded(Self::run_due_timers);
                 }
             }
-            #[cfg(target_os = "android")]
+            #[cfg(mobile)]
             self.keep_screen_on(self.measuring());
         }
         self.shutdown();
@@ -621,18 +621,21 @@ impl Worker {
 
     /// Values come in one after another: live values, driving mode, own
     /// values, basic settings.
-    #[cfg(any(target_os = "android", test))]
+    #[cfg(any(mobile, test))]
     fn measuring(&self) -> bool {
         self.poll_timer.active || self.basic_setting_timer.active
     }
 
     /// The phone's screen stays on while something is measured. Only a
-    /// change goes over to the Java side.
-    #[cfg(target_os = "android")]
+    /// change goes over to the system.
+    #[cfg(mobile)]
     fn keep_screen_on(&mut self, on: bool) {
         if self.screen_kept_on != on {
             self.screen_kept_on = on;
+            #[cfg(target_os = "android")]
             crate::android::keep_screen_on(on);
+            #[cfg(target_os = "ios")]
+            crate::ios::keep_screen_on(on);
         }
     }
 
