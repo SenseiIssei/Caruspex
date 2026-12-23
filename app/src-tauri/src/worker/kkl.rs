@@ -562,12 +562,11 @@ impl Worker {
             .as_mut()
             .map(|k| k.read_adaptation(channel.clamp(0, 255) as u8));
         match result {
-            Some(Ok((value, shown))) => {
-                let rows = measured_rows(&shown);
+            Some(Ok(value)) => {
                 self.busy(false);
                 self.emit(
                     "adaptation_result",
-                    json!({ "channel": channel, "value": value, "shown": rows }),
+                    json!({ "channel": channel, "value": value }),
                 );
                 self.kkl_message(
                     args(

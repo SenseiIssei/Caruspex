@@ -742,15 +742,26 @@ impl<S: ByteStream> Kwp1281<S> {
             .collect())
     }
 
-    /// Read an adaptation channel: the stored value and the live values the
-    /// control unit displays alongside it.
-    pub fn read_adaptation(&mut self, channel: u8) -> Result<(i32, Vec<MeasuringValue>), String> {
+    /// Read an adaptation channel: the stored value.
+    ///
+    /// The answer (E6) begins with the channel, then the value in two bytes,
+    /// high byte first (kw1281test, `AdaptationResponseBlock`). What the
+    /// bytes after that mean is not known from a free source, and no answer
+    /// of a real unit is on record, so they are only written to the log.
+    pub fn read_adaptation(&mut self, channel: u8) -> Result<i32, String> {
         if !self.connected {
             return Err(not_connected());
         }
         self.send_block(block::READ_ADAPTATION, &[channel])?;
 
         let (title, payload) = self.receive_block()?;
+        let bytes: Vec<String> = payload.iter().map(|b| format!("{b:02X}")).collect();
+        let bytes = bytes.join(" ");
+        self.log(&format!(
+            "   {}{channel}: [{}] {bytes}",
+            l("Anpassungskanal ", "Adaptation channel "),
+            hex(title),
+        ));
 
         if title == block::NOT_SUPPORTED {
             return Err(format!(
@@ -760,7 +771,7 @@ impl<S: ByteStream> Kwp1281<S> {
                 l(" gibt es hier nicht", " does not exist here")
             ));
         }
-        if title != block::ADAPTATION_VALUE && title != block::GROUP_READING {
+        if title != block::ADAPTATION_VALUE {
             return Err(format!(
                 "{}{}{}",
                 l("Unerwartete Antwort ", "Unexpected response "),
@@ -768,22 +779,20 @@ impl<S: ByteStream> Kwp1281<S> {
                 l(" auf den Anpassungskanal", " to the adaptation channel")
             ));
         }
-        // First the four display fields, then two bytes with the channel value.
-        let mut shown = Vec::new();
-        let mut i = 0;
-        while i + 2 < payload.len() && shown.len() < 4 {
-            shown.push(decode_measurement(
-                payload[i],
-                payload[i + 1],
-                payload[i + 2],
-            ));
-            i += 3;
+        match payload.as_slice() {
+            [answered, high, low, ..] if *answered == channel => {
+                Ok(i32::from(u16::from_be_bytes([*high, *low])))
+            }
+            // Too short, or about another channel: no value is better than
+            // a wrong one.
+            _ => Err(format!(
+                "{}{channel}: {bytes}",
+                l(
+                    "Die Antwort passt nicht zum Anpassungskanal ",
+                    "The answer does not match adaptation channel "
+                )
+            )),
         }
-        let mut value = 0;
-        if i + 1 < payload.len() {
-            value = (i32::from(payload[i]) << 8) | i32::from(payload[i + 1]);
-        }
-        Ok((value, shown))
     }
 
     /// Output test: the control unit cycles through its actuators one by one

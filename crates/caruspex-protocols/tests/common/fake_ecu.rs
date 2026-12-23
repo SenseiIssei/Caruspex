@@ -20,6 +20,8 @@ pub struct FakeEcu {
     /// The data bytes the output test has to carry.
     pub actuator_test_data: Vec<u8>,
     pub adaptation_value: i32,
+    /// Title and payload instead of the usual answer.
+    pub adaptation_reply: Option<(u8, Vec<u8>)>,
     pub actuator_name: String,
     /// The steps of an output test as an ME7 names them, one block F5 with
     /// a number each, then the end; empty for a unit that sends
@@ -86,6 +88,7 @@ impl FakeEcu {
             supports_actuator_test: true,
             actuator_test_data: vec![0x00],
             adaptation_value: 128,
+            adaptation_reply: None,
             actuator_name: "Tankentlueftungsventil N80".into(),
             actuator_steps: Vec::new(),
             actuator_delay_ms: 0,
@@ -219,10 +222,12 @@ impl FakeEcu {
                     self.begin_block(block::NOT_SUPPORTED, &[]);
                     return;
                 }
-                let mut reply = self.group_payload.clone();
-                reply.push(((self.adaptation_value >> 8) & 0xFF) as u8);
-                reply.push((self.adaptation_value & 0xFF) as u8);
-                self.begin_block(block::ADAPTATION_VALUE, &reply);
+                if let Some((title, reply)) = self.adaptation_reply.clone() {
+                    self.begin_block(title, &reply);
+                    return;
+                }
+                let [high, low] = (self.adaptation_value as u16).to_be_bytes();
+                self.begin_block(block::ADAPTATION_VALUE, &[first as u8, high, low]);
             }
             block::ACTUATOR_TEST => {
                 self.actuator_test_count += 1;

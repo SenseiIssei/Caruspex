@@ -4,6 +4,7 @@
 
 mod common;
 
+use caruspex_i18n::Language;
 use caruspex_link::ByteStream;
 use caruspex_protocols::kwp1281::{
     Ecu, Kwp1281, decode_measurement, ecu_name, known_ecus, output_test_allowed,
@@ -12,7 +13,7 @@ use caruspex_protocols::kwp2000::{KLineProtocol, Kwp2000, wake_up_kline};
 use caruspex_protocols::vag_kline::VagKLine;
 use common::fake_ecu::FakeEcu;
 use common::fake_ecu2000::FakeEcu2000;
-use common::{approx, german};
+use common::{approx, german, language};
 
 fn connected(ecu: FakeEcu) -> Kwp1281<FakeEcu> {
     let mut protocol = Kwp1281::new(ecu, None);
@@ -291,10 +292,40 @@ fn read_an_adaptation_channel() {
     let mut ecu = FakeEcu::default();
     ecu.adaptation_value = 132;
     let mut protocol = connected(ecu);
-    let (value, shown) = protocol.read_adaptation(1).expect("channel");
+    let value = protocol.read_adaptation(1).expect("channel");
     assert_eq!(protocol.stream().last_adaptation_channel, 1);
     assert_eq!(value, 132);
-    assert_eq!(shown.len(), 4);
+}
+
+/// The layout as kw1281test reads it (AdaptationResponseBlock.cs, MIT):
+/// title E6, then the channel, the value high byte first, and more bytes that
+/// it only prints. Built from its code, not recorded from a car.
+#[test]
+fn the_adaptation_answer_is_channel_then_value() {
+    let _lang = language(Language::English);
+    let ask = |channel: u8, title: u8, reply: &[u8]| {
+        let mut ecu = FakeEcu::default();
+        ecu.adaptation_reply = Some((title, reply.to_vec()));
+        connected(ecu).read_adaptation(channel)
+    };
+    assert_eq!(ask(2, 0xE6, &[2, 0x00, 0x96]), Ok(150));
+    assert_eq!(ask(2, 0xE6, &[2, 0x01, 0x2C]), Ok(300));
+    assert_eq!(ask(2, 0xE6, &[2, 0xFF, 0xFF]), Ok(65535));
+    // What follows does not change the value.
+    let long = [2, 0x00, 0x96, 1, 200, 20, 5, 10, 180];
+    assert_eq!(ask(2, 0xE6, &long), Ok(150));
+
+    // Too short, or about another channel: an error, never a zero.
+    for reply in [&[][..], &[2], &[2, 0x96], &[3, 0x00, 0x96]] {
+        let error = ask(2, 0xE6, reply).expect_err("no value");
+        assert!(
+            error.contains("does not match adaptation channel 2"),
+            "{error}"
+        );
+    }
+    // A measuring block is no answer to this, even if it looks like one.
+    let error = ask(2, 0xE7, &[2, 0x00, 0x96]).expect_err("wrong block");
+    assert!(error.contains("Unexpected response"), "{error}");
 }
 
 #[test]

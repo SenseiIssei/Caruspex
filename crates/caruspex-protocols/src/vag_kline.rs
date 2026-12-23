@@ -82,7 +82,7 @@ pub trait VagDiagnosis: Send {
     fn basic_setting(&mut self, group: u8) -> Result<Vec<MeasuringValue>, String>;
     /// Keeps the session open while nothing else is asked.
     fn keep_alive(&mut self) -> Result<(), String>;
-    fn read_adaptation(&mut self, channel: u8) -> Result<(i32, Vec<MeasuringValue>), String>;
+    fn read_adaptation(&mut self, channel: u8) -> Result<i32, String>;
     fn actuator_test(&mut self) -> Result<String, String>;
     /// Wakes `ecu` at `baud` first next time, see
     /// [`VagKLine::try_first_at`]. False where the way has no baud rate to
@@ -392,7 +392,7 @@ impl<S: ByteStream> VagKLine<S> {
     // --- Only KWP1281 knows these two. With KWP2000 they report that
     // cleanly. ---------------------------------------------------------------
 
-    pub fn read_adaptation(&mut self, channel: u8) -> Result<(i32, Vec<MeasuringValue>), String> {
+    pub fn read_adaptation(&mut self, channel: u8) -> Result<i32, String> {
         match &mut self.link {
             Some(Link::Old(old)) => old.read_adaptation(channel),
             Some(Link::Modern(_)) => Err(l(
@@ -454,7 +454,7 @@ impl<S: ByteStream> VagDiagnosis for VagKLine<S> {
     fn keep_alive(&mut self) -> Result<(), String> {
         VagKLine::keep_alive(self)
     }
-    fn read_adaptation(&mut self, channel: u8) -> Result<(i32, Vec<MeasuringValue>), String> {
+    fn read_adaptation(&mut self, channel: u8) -> Result<i32, String> {
         VagKLine::read_adaptation(self, channel)
     }
     fn actuator_test(&mut self) -> Result<String, String> {

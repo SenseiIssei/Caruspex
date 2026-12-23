@@ -2004,10 +2004,7 @@ impl caruspex_protocols::VagDiagnosis for ScanCar {
     fn keep_alive(&mut self) -> Result<(), String> {
         Ok(())
     }
-    fn read_adaptation(
-        &mut self,
-        _: u8,
-    ) -> Result<(i32, Vec<caruspex_protocols::MeasuringValue>), String> {
+    fn read_adaptation(&mut self, _: u8) -> Result<i32, String> {
         Err("no".into())
     }
     fn actuator_test(&mut self) -> Result<String, String> {
@@ -2220,10 +2217,7 @@ impl caruspex_protocols::VagDiagnosis for GroupUnit {
     fn keep_alive(&mut self) -> Result<(), String> {
         Ok(())
     }
-    fn read_adaptation(
-        &mut self,
-        _: u8,
-    ) -> Result<(i32, Vec<caruspex_protocols::MeasuringValue>), String> {
+    fn read_adaptation(&mut self, _: u8) -> Result<i32, String> {
         Err("no".into())
     }
     fn actuator_test(&mut self) -> Result<String, String> {

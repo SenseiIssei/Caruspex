@@ -409,7 +409,7 @@ export interface Events {
   clear_finished: { everythingGone: boolean; remaining: number };
   kkl_test_step: { step: KklTestStep };
   kkl_test_finished: { report: KklTestReport };
-  adaptation_result: { channel: number; value: number; shown: LiveRow[] };
+  adaptation_result: { channel: number; value: number };
   actuator_result: { actuator: string };
   monitor_results: { rows: MonitorRow[]; note: string };
   oxygen_tests: { rows: OxygenRow[]; note: string };

@@ -912,8 +912,8 @@ interface KlineUnit {
   kwp2000: boolean;
   identification: string[];
   faults: KlineFault[];
-  // Adaptation channel: stored value and the values shown alongside.
-  channels: Record<number, { value: number; shown: () => MeasuredValue[] }>;
+  // Adaptation channel: stored value.
+  channels: Record<number, number>;
   actuators: number[];
 }
 
@@ -949,15 +949,7 @@ function makeKlineCar(): Map<number, KlineUnit> {
       },
     ],
     channels: {
-      1: {
-        value: 128,
-        shown: () => {
-          return [
-            { label: L("Drehzahl", "Engine speed"), value: klineIdle(), unit: "1/min" },
-            { label: L("Temperatur", "Temperature"), value: 88, unit: gradC() },
-          ];
-        },
-      },
+      1: 128,
     },
     // Evaporative valve N80, MIL, injectors 1 to 4 (as numbers, the way the
     // Marelli names them).
@@ -982,10 +974,7 @@ function makeKlineCar(): Map<number, KlineUnit> {
     identification: ["8Z0920900F", "KOMBI+WEGFAHRS. VDO V08", "1234"],
     faults: [],
     channels: {
-      9: {
-        value: 128,
-        shown: () => [{ label: L("Menge", "Quantity"), value: 21.4, unit: "l" }],
-      },
+      9: 128,
     },
     actuators: [],
   });
@@ -1241,16 +1230,16 @@ async function readAdaptation(channel: number): Promise<void> {
     });
     return;
   }
-  const entry = klineCar.get(kkl.address)?.channels[channel];
-  if (!entry) {
+  const value = klineCar.get(kkl.address)?.channels[channel];
+  if (value === undefined) {
     emit("kkl_message", {
       message: L("Anpassungskanal ", "Adaptation channel ") + channel + L(" gibt es hier nicht", " does not exist here"),
       isError: true,
     });
     return;
   }
-  emit("adaptation_result", { channel, value: entry.value, shown: toRows(entry.shown()) });
-  emit("kkl_message", { message: t(W, "Anpassungskanal %1 steht auf %2.", channel, entry.value), isError: false });
+  emit("adaptation_result", { channel, value });
+  emit("kkl_message", { message: t(W, "Anpassungskanal %1 steht auf %2.", channel, value), isError: false });
 }
 
 async function runActuatorTest(): Promise<void> {
