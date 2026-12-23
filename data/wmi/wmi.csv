@@ -41,7 +41,7 @@ VR7,Citroën (Stellantis),Citroën,UNK,NO_CODE,NO_COUNTRY
 VS7,Citroën España,Citroën,UNK,NO_CODE,NO_COUNTRY
 VR1,DS Automobiles,DS|Citroën,UNK,NO_CODE,NO_COUNTRY
 VF8,Matra Automobile,Matra|Renault,UNK,NO_CODE,NO_COUNTRY
-9BD,Fiat Automóveis (Brasilien),Fiat|Dodge|Ram,STD,NO_CODE,NO_COUNTRY
+9BD,Fiat Automóveis (Brasilien),Fiat,STD,NO_CODE,NO_COUNTRY
 8AP,Fiat Auto Argentina,Fiat,STD,NO_CODE,NO_COUNTRY
 SUF,Fiat Auto Poland,Fiat,UNK,NO_CODE,NO_COUNTRY
 NM4,Tofaş,Fiat,UNK,NO_CODE,NO_COUNTRY
@@ -564,6 +564,7 @@ MMA,Mitsubishi Motors Thailand,Mitsubishi,STD,NO_CODE,NO_COUNTRY
 # (Traficom, CC BY 4.0) and Spain (DGT, CC BY 4.0). Where the name of a factory
 # is not known, the row says so.
 VYE,Stellantis (Jeep Compass),Jeep,STD,NO_CODE,NO_COUNTRY
+VYC,Stellantis (Lancia Ypsilon),Lancia,UNK,NO_CODE,NO_COUNTRY
 1JC,American Motors / Chrysler (USA),Jeep,STD,NO_CODE,NO_COUNTRY
 1JF,American Motors (USA),Jeep,STD,NO_CODE,NO_COUNTRY
 1JE,Chrysler (USA),Jeep,STD,NO_CODE,NO_COUNTRY

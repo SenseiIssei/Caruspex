@@ -1162,7 +1162,7 @@ fn maker_codes_from_the_rest_of_the_world() {
         ("2FZ", "Sterling"),
         ("5KJ", "Western Star"),
         ("3BH", "Freightliner|Western Star"),
-        ("WD1", "Dodge|Freightliner"),
+        ("WD1", "Dodge|Freightliner|Mercedes-Benz"),
         ("WEB", "Mercedes-Benz"),
         ("LB1", "Mercedes-Benz"),
         ("KPD", "SsangYong|Mercedes-Benz"),
@@ -1983,4 +1983,14 @@ fn mg_saab_mazda_and_the_young_makers_name_their_models() {
     ] {
         assert_eq!(models_of(&with_check_digit(start)).0, want);
     }
+}
+
+#[test]
+fn the_factories_of_stellantis_that_started_late_have_one_year_only() {
+    let _g = lock();
+    // A digit at position 7 does not mean "before 2010" in these.
+    assert_eq!(decode_vin("1C4BU0000HP000000", 2026).model_years, [2017]);
+    assert_eq!(decode_vin("VYENJ5E40T5000001", 2026).model_years, [2026]);
+    assert_eq!(models_of("VYENJ5E40T5000001").0, "Jeep Compass III");
+    assert_eq!(models_of("VYCUPHNE5S4000001").0, "Lancia Ypsilon IV");
 }

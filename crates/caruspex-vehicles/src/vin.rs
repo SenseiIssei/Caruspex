@@ -233,9 +233,9 @@ static WMI: &[WmiEntry] = &[
     w("W2Y", "Sprinter (Freightliner)", "Freightliner", STD, NO_CODE, NO_COUNTRY),
     w("W2Z", "Sprinter (Freightliner)", "Freightliner", STD, NO_CODE, NO_COUNTRY),
     w("WCD", "Sprinter (Freightliner)", "Freightliner", STD, NO_CODE, NO_COUNTRY),
-    w("WD1", "Sprinter (Dodge, Freightliner)", "Dodge|Freightliner", STD, NO_CODE, NO_COUNTRY),
+    w("WD1", "Sprinter (Dodge, Freightliner)", "Dodge|Freightliner|Mercedes-Benz", STD, NO_CODE, NO_COUNTRY),
     w("WD6", "Unimog (Freightliner)", "Freightliner", STD, NO_CODE, NO_COUNTRY),
-    w("WDW", "Sprinter (Dodge)", "Dodge", STD, NO_CODE, NO_COUNTRY),
+    w("WDW", "Sprinter (Dodge)", "Dodge|Mercedes-Benz", STD, NO_CODE, NO_COUNTRY),
     w("1MB", "Mercedes-Benz Truck Company (USA)", "Mercedes-Benz", STD, NO_CODE, NO_COUNTRY),
     w("2FU", "Freightliner (Kanada)", "Freightliner", STD, NO_CODE, NO_COUNTRY),
     w("2FV", "Freightliner (Kanada)", "Freightliner", STD, NO_CODE, NO_COUNTRY),
@@ -565,7 +565,7 @@ static WMI: &[WmiEntry] = &[
     w("NLJ", "Hyundai Assan", "Hyundai", STD, NO_CODE, NO_COUNTRY),
     w("3MF", "BMW M (Mexico)", "BMW", STD, NO_CODE, NO_COUNTRY),
     w("VYS", "Renault (Ampere)", "Renault", NO_YEAR, NO_CODE, NO_COUNTRY),
-    w("ML3", "Mitsubishi Motors (Thailand)", "Mitsubishi|Dodge", UNK, NO_CODE, NO_COUNTRY),
+    w("ML3", "Mitsubishi Motors (Thailand)", "Mitsubishi", UNK, NO_CODE, NO_COUNTRY),
 
     // --- USA: General Motors --------------------------------------------
     w("1GA", "General Motors (Chevrolet Van)", "Chevrolet", STD, NO_CODE, NO_COUNTRY),
@@ -1298,7 +1298,10 @@ const YEAR_RULES: &[(&str, Year)] = &[
     ("YSC", In(2005, 2012)),
     // Jeep Renegade for Europe: always a 0 at position 7.
     ("1C4BU", In(2014, 2099)),
-    ("ZAC", Guess(2010, 2099)),
+    ("ZAC ZFB", Guess(2010, 2099)),
+    // The factories of Stellantis that started late: Compass, Ypsilon.
+    ("VYE", In(2020, 2099)),
+    ("VYC", Guess(2020, 2099)),
     // Mazda.
     ("JM1 JM3", Always),
     ("3MZ 3MV JM6", Letter),
