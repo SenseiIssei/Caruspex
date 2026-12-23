@@ -1329,6 +1329,11 @@ fn one_table_names_the_models_of_all_makers() {
         ("WMW21BS0X02A00001", "Mini Countryman F60"),
         // Mercedes: letters as in the USA, and digits that position 7 divides.
         ("W1NKM8HB4PF000001", "Mercedes-Benz GLC X254"),
+        ("W1KMJ4HB5RF000001", "Mercedes-Benz CLE C236"),
+        ("W1KMK4HB5RF000001", "Mercedes-Benz CLE C236"),
+        ("W1KFJ4HB5TF000001", "Mercedes-Benz CLA C178"),
+        ("W1KFM4HB5TF000001", "Mercedes-Benz CLA C178"),
+        ("W1N2M4HB5TF000001", "Mercedes-Benz GLC Electric I"),
         ("W1N2476871J000001", "Mercedes-Benz GLB X247"),
         ("WDC2049021F000001", "Mercedes-Benz GLK X204"),
         ("WDD2040021A100005", "Mercedes-Benz C-Klasse W204"),
