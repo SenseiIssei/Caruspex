@@ -330,18 +330,18 @@ fn wmi_lookups_cover_old_and_new_makers() {
     assert_eq!(brand_of("5YJ"), "Tesla");
     assert_eq!(brand_of("XP7"), "Tesla");
     assert_eq!(brand_of("LPS"), "Polestar");
-    assert_eq!(brand_of("LGX"), "BYD");
+    assert_eq!(brand_of("LGX"), "BYD|Fang Cheng Bao");
     assert_eq!(brand_of("HJN"), "NIO");
     assert_eq!(brand_of("KMT"), "Genesis");
     assert_eq!(brand_of("7PD"), "Rivian");
     assert_eq!(brand_of("50E"), "Lucid");
     assert_eq!(brand_of("RLL"), "VinFast");
-    assert_eq!(brand_of("LSJ"), "MG");
+    assert_eq!(brand_of("LSJ"), "MG|Roewe|IM|Rising");
     assert_eq!(brand_of("VSS"), "SEAT|Cupra");
     // Two character entries catch the rest of a range.
     assert_eq!(brand_of("JTD"), "Toyota");
     assert_eq!(brand_of("JTH"), "Lexus");
-    assert_eq!(brand_of("JN1"), "Nissan");
+    assert_eq!(brand_of("JN1"), "Nissan|Infiniti");
     assert!(find_wmi("QQQ").is_none());
 
     assert!(wmi_table().len() > 250);
@@ -747,11 +747,9 @@ fn new_brands_are_recognised_from_the_vin_and_found_in_the_catalog() {
         ("L1NSPGHB5PA000001", "Xpeng"),
         ("LW433B1A0P0000001", "Li Auto"),
         ("LFZ63AL55RD000001", "Leapmotor"),
-        ("LM8F7G1A5PA000001", "Aito"),
         ("SC6GM1CA5PE000001", "INEOS"),
         ("YSMYKEAE5PB000001", "Polestar"),
         ("LSH14J7C5PA000001", "Maxus"),
-        ("LFPH4ACP5P1000001", "Hongqi"),
     ];
     for (vin, brand) in cases {
         let v = decode_vin(vin, 2026);
@@ -763,6 +761,8 @@ fn new_brands_are_recognised_from_the_vin_and_found_in_the_catalog() {
         ("LVVDB21B5PD000001", &["Jaecoo"][..]),
         ("LDP95H961PE000001", &["Voyah", "Dongfeng"]),
         ("LJ1EEAUU6P0000001", &["NIO", "JAC"]),
+        ("LM8F7G1A5PA000001", &["Aito", "Seres"]),
+        ("LFPH4ACP5P1000001", &["Hongqi", "Mazda"]),
         ("LS6A3E0A5PB000001", &["Avatr", "Deepal"]),
     ] {
         let v = decode_vin(vin, 2026);
@@ -849,7 +849,7 @@ fn the_codes_of_the_second_round_name_their_brand() {
         ("2G6", "Cadillac"),
         ("2G7", "Pontiac"),
         ("2G8", "Chevrolet"),
-        ("2C1", "Chevrolet"),
+        ("2C1", "Chevrolet|Geo"),
         ("2CK", "Pontiac|GMC"),
         ("2CT", "GMC"),
         ("3GB", "Chevrolet"),
@@ -864,7 +864,7 @@ fn the_codes_of_the_second_round_name_their_brand() {
         ("3G3", "Oldsmobile"),
         ("3G4", "Buick"),
         ("3G5", "Buick"),
-        ("1Y1", "Chevrolet"),
+        ("1Y1", "Chevrolet|Geo"),
         ("6G3", "Chevrolet"),
         ("KL2", "Pontiac"),
         ("1F6", "Ford"),
@@ -896,7 +896,7 @@ fn the_codes_of_the_second_round_name_their_brand() {
         ("2D8", "Dodge"),
         ("2V4", "Volkswagen"),
         ("2V8", "Volkswagen"),
-        ("2C4", "Chrysler|Dodge|Volkswagen"),
+        ("2C4", "Chrysler|Dodge|Volkswagen|Lancia"),
         ("2A8", "Chrysler"),
         ("2C8", "Chrysler"),
         ("3A4", "Chrysler"),
@@ -944,9 +944,9 @@ fn the_codes_of_the_second_round_name_their_brand() {
         ("7FC", "Rivian"),
         ("7UU", "Lucid"),
         ("2S2", "Suzuki"),
-        ("JG1", "Chevrolet"),
+        ("JG1", "Chevrolet|Geo"),
         ("JG7", "Suzuki"),
-        ("JGC", "Suzuki"),
+        ("JGC", "Suzuki|Geo"),
         ("JS4", "Suzuki"),
         ("VSA", "Mercedes-Benz"),
         ("WMX", "Mercedes-Benz"),
@@ -1996,7 +1996,7 @@ fn a_subaru_that_another_maker_built_is_a_subaru() {
     assert_eq!(twins.brand_candidates.len(), 2);
     assert_eq!(
         models_of("JTDKC3C3001000001"),
-        ("Trezia|Verso-S".to_string(), true)
+        ("Verso-S|Trezia".to_string(), true)
     );
     // Before 1995 position 10 mostly holds something else.
     assert_eq!(decode_vin("JF1GC5LJ3PB000001", 2026).model_year, 0);

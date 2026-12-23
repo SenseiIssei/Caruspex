@@ -534,7 +534,6 @@ Y6D;4;G2E;Jeep;Grand Cherokee;WK;2005;2010;1
 1C3;4;HD5;Chrysler;Concorde;I;1993;1997;
 2C3;4;[EH]L5;Chrysler;Concorde;I;1993;1997;
 2C3;4;HD5;Chrysler;Concorde;I;1996;1997;
-2C3;4;HD5;Chrysler;Concorde;I;1996;1996;
 JJ3;4;CC5;Chrysler;Conquest;I;1987;1989;
 1C3;4;BF6 TM6;Chrysler;Fifth Avenue;II;1982;1989;
 1C3;4;XV5 XY5;Chrysler;Imperial;VII;1990;1993;
@@ -914,7 +913,7 @@ WF0;4;JXXWPCH;Ford;S-Max;II;;;
 WF0;5;XXGAGN;Ford;Granada;Mk3;;1985;
 WF0;5;XXGAGN;Ford;Scorpio;;1985;;
 WF0;5;XXGAGF XXGAGA;Ford;Scorpio;;;;
-WF0;5;XXGBBA XXGBBE XXGBBF XXGBBN;Ford;Sierra;I;;;
+WF0;5;XXGBBA XXGBBE XXGBBF XXGBBN;Ford;Sierra;I;;1993;
 1FA;5;P2D P2E P2F P2H P2J P2K P2L P2M P52 P53 P54 P55 P56 P57 P58 P59;Ford;Taurus;;;;
 1FA;5;P24 P25 P27 P28;Ford;Taurus;;2008;;
 1FA;5;P23;Ford;Taurus;V;2009;2009;
