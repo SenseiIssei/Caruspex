@@ -693,7 +693,8 @@ fn raw_commands_only_read() {
         replies[0]["reply"].as_str().unwrap().to_string()
     };
     let before = ask("03");
-    assert!(before.starts_with("43"), "{before}");
+    // The adapter shows headers here: 7E8, the length, then the service.
+    assert!(before.contains("7E80643"), "{before}");
     for refused in ["04", "0100\r04", "2EF19001", "3101FF00", "ATCAF0", ""] {
         let reply = ask(refused);
         assert!(reply.starts_with("Nicht gesendet"), "{refused:?}: {reply}");
