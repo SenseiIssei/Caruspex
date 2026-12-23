@@ -23,7 +23,8 @@ register of Ukraine (Ministry of Internal Affairs of Ukraine, data set
 Attribution). Only counts per code, brand and year were taken, no VIN. A brand
 is listed when it has at least about one percent of the cars of its code.
 
-The rows under "Spanish vehicle register" (UA8, ZSN, LX4, VGP, ZD6) come from
+The rows under "Spanish vehicle register" (UA8, ZSN, LX4, VGP, ZD6) and the
+second brand of VSC (79 Peugeot, 3 Talbot) come from
 the MATRABA microdata of new registrations and changes of owner. Origen de los
 datos: Dirección General de Tráfico (DGT), Ministerio del Interior, files of
 March 2025 to October 2026,

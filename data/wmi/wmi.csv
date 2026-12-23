@@ -83,9 +83,9 @@ LGW,"Great Wall Motor (GWM, Haval, ORA, Tank, WEY)",Great Wall|ORA,STD,NO_CODE,N
 LVV,"Chery Automobile (Omoda, Jaecoo)",Chery|Omoda|Jaecoo,STD,NO_CODE,NO_COUNTRY
 PRB,Chery (Jaecoo),Jaecoo,STD,NO_CODE,NO_COUNTRY
 LVX,Aiways Automobiles,Aiways,STD,NO_CODE,NO_COUNTRY
-SDB,Talbot,Talbot,UNK,NO_CODE,NO_COUNTRY
+SDB,Peugeot UK (formerly Talbot),Peugeot|Talbot,UNK,NO_CODE,NO_COUNTRY
 VF4,Talbot,Talbot,UNK,NO_CODE,NO_COUNTRY
-VSC,Talbot,Talbot,UNK,NO_CODE,NO_COUNTRY
+VSC,Peugeot / Talbot (Spain),Peugeot|Talbot,UNK,NO_CODE,NO_COUNTRY
 SNT,Trabant (VEB Sachsenring),Trabant,UNK,NO_CODE,NO_COUNTRY
 SNE,Wartburg (Automobilwerk Eisenach),Wartburg,UNK,NO_CODE,NO_COUNTRY
 LNN,"Chery Automobile (Omoda, Jaecoo)",Chery|Omoda|Jaecoo,STD,NO_CODE,NO_COUNTRY
@@ -306,7 +306,7 @@ MXL,Qaz Tehna (Kazakhstan),Yutong,UNK,NO_CODE,NO_COUNTRY
 SCR,London Electric Vehicle Company,LEVC,UNK,NO_CODE,NO_COUNTRY
 VSF,Santana Motors,Santana,UNK,NO_CODE,NO_COUNTRY
 ZPY,DR Automobiles,DR,UNK,NO_CODE,NO_COUNTRY
-NLN,Karsan,Karsan,UNK,NO_CODE,NO_COUNTRY
+NLN,Karsan,Karsan|Peugeot,UNK,NO_CODE,NO_COUNTRY
 9BU,Gurgel Motores,Gurgel,UNK,NO_CODE,NO_COUNTRY
 9BY,Agrale,Agrale,UNK,NO_CODE,NO_COUNTRY
 8BB,Agrale Argentina,Agrale,UNK,NO_CODE,NO_COUNTRY
@@ -504,6 +504,11 @@ JLF,Mitsubishi Fuso,Fuso,UNK,NO_CODE,NO_COUNTRY
 TYA,Mitsubishi Fuso Truck Europe (Portugal),Fuso,UNK,NO_CODE,NO_COUNTRY
 TYB,Mitsubishi Fuso Truck Europe (Portugal),Fuso,UNK,NO_CODE,NO_COUNTRY
 NLT,Temsa,Temsa|Fuso,UNK,NO_CODE,NO_COUNTRY
+VS8,Peugeot España,Peugeot,UNK,NO_CODE,NO_COUNTRY
+VL4,"Bluecar, Citroën E-Méhari",Citroën|Bluecar,UNK,NO_CODE,NO_COUNTRY
+MZZ,PCA Automobiles India,Citroën,UNK,NO_CODE,NO_COUNTRY
+TW6,Citroën (Portugal),Citroën,UNK,NO_CODE,NO_COUNTRY
+VGA,Peugeot Motocycles,Peugeot Motocycles,UNK,NO_CODE,NO_COUNTRY
 
 # Spanish vehicle register (DGT, MATRABA, CC BY 4.0), not in the Wikibooks
 # list. All cars registered under the code carry this brand.

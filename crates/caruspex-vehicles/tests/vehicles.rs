@@ -910,6 +910,14 @@ fn maker_codes_from_the_rest_of_the_world() {
         ("UA8", "Ebro"),
         ("Y6U", "Škoda|Volkswagen"),
         ("JLF", "Fuso"),
+        // Peugeot built on in the works of Talbot.
+        ("SDB", "Peugeot|Talbot"),
+        ("VSC", "Peugeot|Talbot"),
+        ("VF4", "Talbot"),
+        ("VS8", "Peugeot"),
+        ("NLN", "Karsan|Peugeot"),
+        // Scooters: no car of the brand is offered.
+        ("VGA", "Peugeot Motocycles"),
     ] {
         let v = decode_vin(wmi, 2026);
         assert_eq!(v.brand_candidates.join("|"), brands, "{wmi}");
