@@ -508,7 +508,7 @@
     w("LX4", "Zhidou", "Zhidou", UNK, NO_CODE, NO_COUNTRY),
     w("VGP", "JDM", "JDM", UNK, NO_CODE, NO_COUNTRY),
     w("ZD6", "Grecav", "Grecav", UNK, NO_CODE, NO_COUNTRY),
-    w("JC0", "Mazda (for Ford)", "Ford", UNK, NO_CODE, NO_COUNTRY),
+    w("JC0", "Mazda (for Ford, Fiat and Abarth)", "Ford|Abarth|Fiat", UNK, NO_CODE, NO_COUNTRY),
     w("LVS", "Changan Ford", "Ford|Lincoln|Mazda|Volvo", STD, NO_CODE, NO_COUNTRY),
     w("X9F", "Ford Motor Company (Russia)", "Ford", UNK, NO_CODE, NO_COUNTRY),
     w("Z6F", "Ford Sollers", "Ford", UNK, NO_CODE, NO_COUNTRY),

@@ -148,6 +148,8 @@ fn a_year_is_read_where_the_maker_writes_it() {
         // The same outside Europe, the Falcon with AAA at 4 to 6. A Ranger
         // from the same plant has the year at position 10.
         ("6FPAAAJGSW8A12345", 2008, true),
+        ("JC0AAASGWB4A12345", 2004, true),
+        ("AFAXXXMJ2XCA12345", 2012, false),
         ("MNAUXXMAWUJA12345", 2018, false),
         ("MNBJXXARJBDA12345", 2013, false),
         ("MNAUMAF50HW123456", 2017, false),

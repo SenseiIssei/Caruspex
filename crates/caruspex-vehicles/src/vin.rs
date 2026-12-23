@@ -305,6 +305,8 @@ static WMI: &[WmiEntry] = &[
     w("TMT", "Tatra", "Tatra", UNK, NO_CODE, NO_COUNTRY),
     w("U5Y", "Kia Slovakia", "Kia", STD, NO_CODE, NO_COUNTRY),
     w("VCF", "Fisker Ocean, gebaut von Magna Steyr", "Fisker", STD, NO_CODE, NO_COUNTRY),
+    // Econovan, Trader and Courier from Mazda, only in the register of New Zealand.
+    w("JC6", "Mazda (for Ford)", "Ford", UNK, NO_CODE, NO_COUNTRY),
     w("NM0", "Ford Otosan", "Ford", UNK, NO_CODE, NO_COUNTRY),
     w("NMT", "Toyota Motor Manufacturing Turkey", "Toyota", UNK, NO_CODE, NO_COUNTRY),
 
