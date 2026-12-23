@@ -20,6 +20,12 @@
 #   3846073c45e548167ffb62d1a85b8f4932c5966a (MIT): Req_Diag_ABRASR 1709 and
 #   Rep_Diag_ABRASR 1677, Req_Diag_ARTIV 1718 and Rep_Diag_ARTIV 1686. And the
 #   units of the small cars built with Toyota (OBDb).
+# Added 2026-12-23: 74A (CVM in opendbc; it answered as the front camera in the car file of the
+#   Esco EV OBD Scanner by Esa Pelttari, CC BY 4.0) and the engine of the vans Jumper II and Boxer
+#   II from 2014, which have Fiat electrics and answer on 29 bit only
+#   (github.com/rene-o/x290-body-can at 9b29fb6694e4, CC BY 4.0, a Jumper of 2018).
+#   And 761, 771 and 782 of the iOn and C-Zero, which are a Mitsubishi i-MiEV under their skin
+#   (OVMS, vehicle_mitsubishi at 7470869a2db5, MIT); they answer on the next id.
 family,kind,request,response,bits,name_de,name_en,note
 PSA,engine,7E0,7E8,11,Motorsteuerung,Engine control,OBD address; ISO; OBDb
 PSA,body,752,652,11,Bordnetzrechner (BSI),Body computer (BSI),BSI; OBDb
@@ -36,3 +42,8 @@ PSA,other,6B6,696,11,Frontradar,Front radar,opendbc
 PSA,brakes,7B0,7B8,11,Bremsen und ABS (Toyota-Technik),Brakes and ABS (Toyota technology),"107, 108 and C1; OBDb without a recorded answer"
 PSA,instruments,7C0,7C8,11,Kombiinstrument (Toyota-Technik),Instrument cluster (Toyota technology),"107, 108 and C1; OBDb without a recorded answer"
 PSA,gearbox,7E1,7E9,11,Getriebesteuerung,Transmission control,"107, 108 and C1; OBDb without a recorded answer"
+PSA,other,74A,64A,11,Frontkamera,Front camera,opendbc; Esco 2023
+PSA,battery,761,762,11,Hochvoltbatterie,High voltage battery,iOn and C-Zero; OVMS
+PSA,climate,771,772,11,Klimaanlage,Climate control,iOn and C-Zero; OVMS
+PSA,instruments,782,783,11,Kombiinstrument,Instrument cluster,iOn and C-Zero; OVMS
+PSA,engine,18DA10F1,18DAF110,29,Motorsteuerung,Engine control,Jumper II and Boxer II from 2014 (Fiat electrics); x290-body-can

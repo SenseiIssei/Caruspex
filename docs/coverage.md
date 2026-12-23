@@ -194,15 +194,15 @@ Steuergeräte-Adressen und Herstellercodes gelten für eine ganze Familie. Marke
 
 | Marke | Familie | Steuergeräte | Herstellercodes | Anteil je 1.000 |
 |---|---|---:|---:|---:|
-| Opel | OPEL | 6 | fehlt | 69,3 |
-| Peugeot | PSA | 15 | fehlt | 52,1 |
-| Renault | RENAULT | 16 | fehlt | 49,0 |
-| Citroën | PSA | 15 | fehlt | 29,9 |
+| Opel | OPEL | 10 | fehlt | 69,3 |
+| Peugeot | PSA | 20 | fehlt | 52,1 |
+| Renault | RENAULT | 17 | fehlt | 49,0 |
+| Citroën | PSA | 20 | fehlt | 29,9 |
 | Suzuki | SUZUKI | fehlt | 8 | 18,5 |
 | Tesla | keine | fehlt | fehlt | 17,1 |
-| Dacia | RENAULT | 16 | fehlt | 7,9 |
+| Dacia | RENAULT | 17 | fehlt | 7,9 |
 | MG | MG | 14 | fehlt | 5,8 |
-| DS | PSA | 15 | fehlt | 2,6 |
+| DS | PSA | 20 | fehlt | 2,6 |
 | Saab | SAAB | fehlt | 101 | 1,8 |
 | Daihatsu | keine | fehlt | fehlt | 1,8 |
 | Lynk & Co | keine | fehlt | fehlt | 1,7 |
