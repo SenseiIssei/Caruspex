@@ -37,37 +37,42 @@ struct Row {
     with_year: Option<bool>,
 }
 
-fn rows() -> impl Iterator<Item = Row> {
-    TABLE
-        .lines()
-        .filter(|line| !line.starts_with('#'))
-        .skip(1)
-        .filter_map(|line| {
-            let mut f = line.split(';');
-            let mut row = Row {
-                wmi: f.next()?,
-                at: f.next()?.parse::<usize>().ok()?.checked_sub(1)?,
-                codes: f.next()?,
-                brand: f.next()?,
-                model: f.next()?,
-                generation: f.next()?,
-                from: f.next()?.parse().unwrap_or(0),
-                to: f.next()?.parse().unwrap_or(0),
-                single: false,
-                needs_check_digit: false,
-                with_year: None,
-            };
-            for flag in f.next()?.bytes() {
-                match flag {
-                    b'1' => row.single = true,
-                    b'u' => row.needs_check_digit = true,
-                    b'y' => row.with_year = Some(true),
-                    b'n' => row.with_year = Some(false),
-                    _ => return None,
-                }
-            }
-            Some(row)
-        })
+fn lines() -> impl Iterator<Item = &'static str> {
+    TABLE.lines().filter(|line| !line.starts_with('#')).skip(1)
+}
+
+/// Whether a line can be about this maker code, without taking it apart: most
+/// lines are about others.
+fn may_be_about(line: &str, wmi: &str) -> bool {
+    line.split_once(';')
+        .is_some_and(|(codes, _)| codes.is_empty() || codes.contains(wmi))
+}
+
+fn parse(line: &'static str) -> Option<Row> {
+    let mut f = line.split(';');
+    let mut row = Row {
+        wmi: f.next()?,
+        at: f.next()?.parse::<usize>().ok()?.checked_sub(1)?,
+        codes: f.next()?,
+        brand: f.next()?,
+        model: f.next()?,
+        generation: f.next()?,
+        from: f.next()?.parse().unwrap_or(0),
+        to: f.next()?.parse().unwrap_or(0),
+        single: false,
+        needs_check_digit: false,
+        with_year: None,
+    };
+    for flag in f.next()?.bytes() {
+        match flag {
+            b'1' => row.single = true,
+            b'u' => row.needs_check_digit = true,
+            b'y' => row.with_year = Some(true),
+            b'n' => row.with_year = Some(false),
+            _ => return None,
+        }
+    }
+    Some(row)
 }
 
 /// How many positions `code` fixes if `text` starts with it. `[AB]` in the
@@ -167,7 +172,10 @@ pub(crate) fn find(vin: &VinInfo) -> Found {
             models: Vec::new(),
         })
         .collect();
-    for row in rows() {
+    let rows = lines()
+        .filter(|line| may_be_about(line, &vin.wmi))
+        .filter_map(parse);
+    for row in rows {
         let maker_fits = if row.wmi.is_empty() {
             vin.brand_candidates.iter().any(|b| b == row.brand)
                 && (!matches!(row.brand, "Honda" | "Acura") || HONDA_CARS.contains(&vin.wmi))
@@ -267,10 +275,9 @@ mod tests {
 
     #[test]
     fn every_row_leads_to_the_catalog() {
-        let lines = TABLE.lines().filter(|l| !l.starts_with('#')).count() - 1;
-        assert_eq!(rows().count(), lines);
+        assert_eq!(lines().filter_map(parse).count(), lines().count());
         let mut last = String::new();
-        for r in rows() {
+        for r in lines().filter_map(parse) {
             let name = format!("{} {} {} {}", r.wmi, r.brand, r.model, r.generation);
             assert!(
                 catalog::all().iter().any(|g| g.brand == r.brand
