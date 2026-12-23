@@ -7,11 +7,14 @@ import { call } from "../api";
 import type { LiveRow } from "../api";
 import { Histogram, RangeBar, Sparkline } from "../components/charts/Mini";
 import { toast } from "../components/Toast";
-import { Button, Card, Page, PageHeader, cx } from "../components/ui";
+import type { IconName } from "../components/Icon";
+import { StatTile } from "../components/Tiles";
+import { Button, Card, EmptyState, Page, PageHeader, cx } from "../components/ui";
 import { t, translator } from "../i18n";
 import { useBackendEvent, usePageActive } from "../lib/hooks";
 import { useSession } from "../state/session";
 import { qtFilters, stamp } from "./measure";
+import { navigate } from "../shell/nav";
 import "./StatsPage.css";
 
 const tr = translator("caruspex::StatsPage");
@@ -150,13 +153,13 @@ export default function StatsPage() {
     }
   }
   const empty = list.length === 0;
-  const cards: [string, string][] = [
-    [tr("Messdauer"), empty ? "--" : formatDuration(elapsed)],
-    [tr("Messpunkte"), empty ? "--" : String(samples)],
-    [tr("Höchste Drehzahl"), rpm ? rpm.maximum.toFixed(0) : "--"],
-    [tr("Höchste Geschwindigkeit"), speed ? speed.maximum.toFixed(0) : "--"],
-    [tr("Verbrauch geschätzt"), consumption],
-    [tr("Strecke seit Start"), tt.distanceKm > 0 ? tt.distanceKm.toFixed(2) : "--"],
+  const cards: [IconName, string, string][] = [
+    ["clock", tr("Messdauer"), empty ? "--" : formatDuration(elapsed)],
+    ["activity", tr("Messpunkte"), empty ? "--" : String(samples)],
+    ["gauge", tr("Höchste Drehzahl"), rpm ? rpm.maximum.toFixed(0) : "--"],
+    ["zap", tr("Höchste Geschwindigkeit"), speed ? speed.maximum.toFixed(0) : "--"],
+    ["fuel", tr("Verbrauch geschätzt"), consumption],
+    ["route", tr("Strecke seit Start"), tt.distanceKm > 0 ? tt.distanceKm.toFixed(2) : "--"],
   ];
 
   const exportCsv = async () => {
@@ -196,54 +199,59 @@ export default function StatsPage() {
       </div>
 
       <div className="stats-cards">
-        {cards.map(([caption, value]) => (
-          <div className="card flat stats-card" key={caption}>
-            <div className="stats-card-value num ltr">{value}</div>
-            <div className="subtle stats-card-caption">{caption}</div>
-          </div>
+        {cards.map(([icon, caption, value]) => (
+          <StatTile key={caption} icon={icon} caption={caption} value={value} />
         ))}
       </div>
 
-      <div className="table-wrap stats-table">
-        <table className="table">
-          <thead>
-            <tr>
-              <th>{tr("Messwert")}</th>
-              <th className="stats-trend-head" aria-hidden />
-              <th className="num">{tr("Kleinster")}</th>
-              <th className="num">{tr("Mittel")}</th>
-              <th className="num">{tr("Größter")}</th>
-              <th className="num">{tr("Aktuell")}</th>
-              <th>{tr("Einheit")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {list.map((s, i) => {
-              const mean = s.sum / s.count;
-              const low = s.displayMax > s.displayMin ? Math.min(s.displayMin, s.minimum) : s.minimum;
-              const high = s.displayMax > s.displayMin ? Math.max(s.displayMax, s.maximum) : s.maximum;
-              return (
-                <tr
-                  key={s.pid}
-                  className={cx("fade-in", "stats-row", selected === s.pid && "selected")}
-                  onClick={() => setSelected(selected === s.pid ? null : s.pid)}
-                >
-                  <td>{s.name}</td>
-                  <td className="stats-trend">
-                    <Sparkline values={s.recent.slice(-80)} width={110} height={22} colour={`var(--series-${(i % 8) + 1})`} />
-                    <RangeBar low={low} high={high} min={s.minimum} max={s.maximum} mean={mean} current={s.last} width={110} height={10} />
-                  </td>
-                  <td className="num">{s.minimum.toFixed(2)}</td>
-                  <td className="num">{mean.toFixed(2)}</td>
-                  <td className="num">{s.maximum.toFixed(2)}</td>
-                  <td className="num strong">{s.last.toFixed(2)}</td>
-                  <td className="muted">{s.unit}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+      {empty ? (
+        <EmptyState card icon="chart" title={tr("Noch keine Messwerte")} text={tr("Eine Messung auf der Seite Live-Werte füllt diese Statistik.")}>
+          <Button icon="activity" onClick={() => navigate("live")}>
+            {t("caruspex::MainWindow", "Live-Werte")}
+          </Button>
+        </EmptyState>
+      ) : (
+        <div className="table-wrap stats-table">
+          <table className="table">
+            <thead>
+              <tr>
+                <th>{tr("Messwert")}</th>
+                <th className="stats-trend-head" aria-hidden />
+                <th className="num">{tr("Kleinster")}</th>
+                <th className="num">{tr("Mittel")}</th>
+                <th className="num">{tr("Größter")}</th>
+                <th className="num">{tr("Aktuell")}</th>
+                <th>{tr("Einheit")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {list.map((s, i) => {
+                const mean = s.sum / s.count;
+                const low = s.displayMax > s.displayMin ? Math.min(s.displayMin, s.minimum) : s.minimum;
+                const high = s.displayMax > s.displayMin ? Math.max(s.displayMax, s.maximum) : s.maximum;
+                return (
+                  <tr
+                    key={s.pid}
+                    className={cx("fade-in", "stats-row", selected === s.pid && "selected")}
+                    onClick={() => setSelected(selected === s.pid ? null : s.pid)}
+                  >
+                    <td>{s.name}</td>
+                    <td className="stats-trend">
+                      <Sparkline values={s.recent.slice(-80)} width={110} height={22} colour={`var(--series-${(i % 8) + 1})`} />
+                      <RangeBar low={low} high={high} min={s.minimum} max={s.maximum} mean={mean} current={s.last} width={110} height={10} />
+                    </td>
+                    <td className="num">{s.minimum.toFixed(2)}</td>
+                    <td className="num">{mean.toFixed(2)}</td>
+                    <td className="num">{s.maximum.toFixed(2)}</td>
+                    <td className="num strong">{s.last.toFixed(2)}</td>
+                    <td className="muted">{s.unit}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
 
       {chosen ? (
         <Card

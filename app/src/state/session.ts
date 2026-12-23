@@ -17,6 +17,7 @@ import type {
   ReportFinding,
   StatusRow,
   UdsEcuRow,
+  VehicleGenerationInfo,
 } from "../api";
 import { DEFAULT_SETTINGS } from "../api";
 import { confirm } from "../components/Modal";
@@ -25,8 +26,8 @@ import { t, tn } from "../i18n";
 import { FrameNotifier } from "../lib/frames";
 import { createStore, emitApp, useStore } from "../lib/store";
 import { warningTone } from "../lib/tone";
-import { identifyVin, type IdentifiedVehicle } from "../lib/vehicleIdentity";
-import { addCheck, findCar, garageStore, isoNow, latestOdometer, rememberConnection, serviceStatus, touchCar } from "./garage";
+import { identifyVin, modelKey, type IdentifiedVehicle } from "../lib/vehicleIdentity";
+import { addCheck, findCar, garageStore, isoNow, latestOdometer, rememberConnection, serviceStatus, setModel, touchCar } from "./garage";
 import { limitStore } from "./liveLimits";
 
 const MW = "caruspex::MainWindow";
@@ -355,7 +356,7 @@ async function sayAlarmNotice(brand: string): Promise<void> {
 
 async function onVin(vin: string): Promise<void> {
   // Recognise the car: name, picture and the brand for maker codes.
-  const car = await identifyVin(vin);
+  const car = await identifyVin(vin, findCar(vin)?.model);
   if (session.get().vin !== vin) return;
   session.set({ identity: car });
   void sayAlarmNotice(car.codeBrand);
@@ -364,6 +365,17 @@ async function onVin(vin: string): Promise<void> {
   rememberConnection(vin, session.get().route, session.get().adapter);
   setTimeout(() => remindServices(true), 1500);
   recordCheck();
+}
+
+// The owner says which of the models that fit the VIN it is. The garage keeps
+// it, so the question comes once per car.
+export async function chooseModel(g: VehicleGenerationInfo): Promise<void> {
+  const { vin } = session.get();
+  const car = await identifyVin(vin, modelKey(g));
+  if (session.get().vin !== vin) return;
+  session.set({ identity: car });
+  touchCar(vin, car.title, car.subtitle, car.body);
+  setModel(vin, modelKey(g));
 }
 
 // The VIN of the car a lost connection belonged to, null without a break.

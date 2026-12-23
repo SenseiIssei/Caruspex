@@ -1,13 +1,12 @@
-/* Bauteilprüfung: the explanation, the button bar with the status on the
+/* Bauteilprüfung: the button bar with the status on the
    other side, the identity line and the results as a grouped table. */
 
-.monitor-hint { margin: 0; max-width: 980px; font-size: 13px; }
 .monitor-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .monitor-button { min-height: 40px; }
 .monitor-status { text-align: end; }
-.monitor-identity { display: flex; flex-wrap: wrap; gap: 6px 28px; }
+.monitor-identity { display: flex; flex-wrap: wrap; gap: 6px 24px; }
 
-.monitor-table { min-height: 240px; flex: 1 1 auto; }
+.monitor-table { flex: 1 1 auto; }
 .monitor-group td {
   cursor: pointer;
   background: var(--surface) !important;
@@ -19,4 +18,3 @@
 :root[dir="rtl"] .monitor-chevron { transform: scaleX(-1); }
 .monitor-child td:first-child { padding-inline-start: 30px; }
 .monitor-verdict { font-weight: 600; white-space: nowrap; }
-.monitor-empty { height: 180px; }
