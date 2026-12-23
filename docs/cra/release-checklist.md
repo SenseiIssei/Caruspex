@@ -33,6 +33,8 @@ stay true. The CI does most of it; this list is what remains for a person.
 
 - A newer nightly for the sanitizers in `.github/workflows/build.yml`, with a green run.
 - The backup of the updater key and of the Android key exists outside GitHub and can be opened.
+- Both copies of the updater's backup key can be read, and signing a test file with it works
+  ([incident.md](incident.md)).
 - The settings [SECURITY.md](../../SECURITY.md#for-the-maintainer) relies on are still on.
 - [scope.md](scope.md) against the current text of the Commission's guidance and FAQ.
 - [incident.md](incident.md) read once: do the links and addresses still work?
