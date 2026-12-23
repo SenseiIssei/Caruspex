@@ -18,8 +18,8 @@
 .kft-title { font-weight: 600; flex: 0 0 auto; min-width: 210px; }
 .kft-summary { color: var(--text-muted); flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
 .kft-step.st-skip .kft-title, .kft-step.st-pending .kft-title { color: var(--text-faint); font-weight: 500; }
-.kft-lines { margin: 8px 0 4px 28px; font-family: var(--font-mono); font-size: 12px; white-space: pre-wrap; user-select: text; overflow-wrap: anywhere; }
-.kft-log-title { margin: 6px 0 4px 28px; font-size: 12px; }
+.kft-lines { margin: 8px 0 4px 28px; font-family: var(--font-mono); font-size: var(--text-small); white-space: pre-wrap; user-select: text; overflow-wrap: anywhere; }
+.kft-log-title { margin: 6px 0 4px 28px; font-size: var(--text-small); }
 .kft-log { margin-inline-start: 28px; max-height: 220px; }
 
 .kft-timing td.num, .kft-timing th.num { text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -27,7 +27,7 @@
 .kft-bits { display: flex; gap: 2px; height: 22px; }
 .kft-bit {
   display: flex; align-items: center; justify-content: center; min-width: 18px;
-  font-size: 10px; font-family: var(--font-mono); border-radius: 3px; overflow: hidden;
+  font-size: var(--text-tiny); font-family: var(--font-mono); border-radius: 3px; overflow: hidden;
   color: var(--text-muted);
 }
 .kft-bit.zero { background: color-mix(in srgb, var(--tone, var(--good)) 18%, transparent); }
@@ -35,7 +35,7 @@
 .kft-bit.b-good { --tone: var(--good); }
 .kft-bit.b-warn { --tone: var(--warn); }
 .kft-bit.b-bad { --tone: var(--bad); color: var(--bad); }
-.kft-path { font-family: var(--font-mono); font-size: 12px; user-select: text; }
+.kft-path { font-family: var(--font-mono); font-size: var(--text-small); user-select: text; }
 
 @media (max-width: 720px) {
   .kft-title { min-width: 0; }

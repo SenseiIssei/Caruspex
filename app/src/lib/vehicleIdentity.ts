@@ -35,6 +35,9 @@ export interface IdentifiedVehicle {
   body: BodyStyle;
   generation: VehicleGenerationInfo | null;
   socketHint: string;
+  // Every model the VIN fits, best first, when it fits several; empty
+  // otherwise. Which one it is, only the owner knows.
+  choices: VehicleGenerationInfo[];
 }
 
 export function bodyStyleFor(type: BodyType): BodyStyle {
@@ -56,7 +59,7 @@ export function bodyStyleFor(type: BodyType): BodyStyle {
 }
 
 function empty(): IdentifiedVehicle {
-  return { known: false, title: "", subtitle: "", brand: "", codeBrand: "", year: 0, confidence: 0, body: BodyStyles.Hatchback, generation: null, socketHint: "" };
+  return { known: false, title: "", subtitle: "", brand: "", codeBrand: "", year: 0, confidence: 0, body: BodyStyles.Hatchback, generation: null, socketHint: "", choices: [] };
 }
 
 // The same for a generation picked by hand.
@@ -83,10 +86,18 @@ export async function identifyGeneration(g: VehicleGenerationInfo, year: number)
     body: bodyStyleFor(g.body),
     generation: g,
     socketHint,
+    choices: [],
   };
 }
 
-export async function identifyVin(vinText: string): Promise<IdentifiedVehicle> {
+// How the garage remembers a model: the ids move with every new catalog.
+export function modelKey(g: VehicleGenerationInfo): string {
+  return [g.brand, g.model, g.generation].join("|");
+}
+
+// `chosen` is the model the owner picked for this VIN before (modelKey), it
+// counts as long as the VIN still fits it.
+export async function identifyVin(vinText: string, chosen = ""): Promise<IdentifiedVehicle> {
   const vin = vinText.trim().toUpperCase();
   const v = empty();
   if (!vin) return v;
@@ -106,10 +117,15 @@ export async function identifyVin(vinText: string): Promise<IdentifiedVehicle> {
 
   try {
     const [info, match] = await Promise.all([call("decode_vin", { vin }), call("match_vin", { vin })]);
+    const fits = [...(match?.generation ? [match.generation] : []), ...(match?.alternatives ?? [])];
+    const choices = fits.length > 1 ? fits : [];
+    const picked = choices.find((g) => modelKey(g) === chosen);
+    if (picked) return { ...(await identifyGeneration(picked, match?.year ?? 0)), choices };
     if (match?.generation) {
       const out = await identifyGeneration(match.generation, match.year);
       out.confidence = match.confidence;
-      if (match.confidence < 60) out.subtitle += ` · ${t(V, "vermutet")}`;
+      out.choices = choices;
+      if (match.confidence < 60 || choices.length > 0) out.subtitle += ` · ${t(V, "vermutet")}`;
       return out;
     }
     const brand = match?.brand || info?.brand || "";
@@ -122,7 +138,7 @@ export async function identifyVin(vinText: string): Promise<IdentifiedVehicle> {
       if (year > 0) parts.push(t(V, "Baujahr etwa %1", year));
       if (info?.country) parts.push(info.country);
       parts.push(t(V, "Modell nicht eindeutig"));
-      return { ...v, known: true, brand, codeBrand: brand || info?.codeBrand || "", title, year, subtitle: parts.join(" · ") };
+      return { ...v, known: true, brand, codeBrand: brand || info?.codeBrand || "", title, year, subtitle: parts.join(" · "), choices };
     }
   } catch {
     // Lookups unavailable: fall through to "unknown".

@@ -20,6 +20,7 @@ import { LogDrawer } from "./LogDrawer";
 import { markEveryPageMounted, markPagesMounted, navigate, navStore, onEveryPage, openDevPage, pagesMounted, useCurrentPage } from "./nav";
 import { PAGES, isPageId, type PageId } from "./pages";
 import { BottomBar } from "./BottomBar";
+import { PageSearch } from "./PageSearch";
 import { Sidebar } from "./Sidebar";
 import { TitleBar } from "./TitleBar";
 import { UpdateDialog } from "./UpdateDialog";
@@ -90,6 +91,17 @@ export function App({ startPage }: { startPage: string | null }) {
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   }, [phone, menuOpen]);
+  // Ctrl+K searches the pages; not while a dialog waits for an answer.
+  const [searching, setSearching] = useState(false);
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || e.key.toLowerCase() !== "k") return;
+      e.preventDefault();
+      if (!document.querySelector('[role="dialog"][aria-modal]')) setSearching(true);
+    };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, []);
   const [version, setVersion] = useState("");
   const [update, setUpdate] = useState<UpdateInfo | null>(null);
   // The dialog, and whether it installs without asking (only the one
@@ -198,18 +210,11 @@ export function App({ startPage }: { startPage: string | null }) {
       // Runs from the command line (a page, the demo car) are not asked, and
       // on iOS the App Store brings the updates.
       const automated = startPage !== null || new URLSearchParams(location.search).has("demo");
-      if (!settings.updateChoiceMade && !automated && !isIos && !cancelled) {
-        // On a first start the assistant comes first; the question follows
-        // once it is closed, so two dialogs never sit on top of each other.
-        await new Promise<void>((resolve) => {
-          if (!setupStore.get().open) return resolve();
-          const stop = setupStore.subscribe(() => {
-            if (!setupStore.get().open) {
-              stop();
-              resolve();
-            }
-          });
-        });
+      // Not on the first start either: there the assistant leads to the
+      // adapter, and the question would lie over the search for it. Until it
+      // is answered at the next start, nothing is looked up.
+      const firstStart = setupStore.get().open;
+      if (!settings.updateChoiceMade && !automated && !isIos && !cancelled && !firstStart) {
         const yes = await confirm({
           title: tu("Nach Updates suchen?"),
           text: tu(
@@ -255,6 +260,7 @@ export function App({ startPage }: { startPage: string | null }) {
         onOpenUpdate={() => setUpdateDialog({ autoStart: false })}
         logOpen={logOpen}
         onToggleLog={() => setLogOpen((v) => !v)}
+        onSearch={phone ? undefined : () => setSearching(true)}
         onToggleSidebar={phone ? undefined : () => setCompact((v) => !v)}
       />
       <div className="window-body">
@@ -268,6 +274,7 @@ export function App({ startPage }: { startPage: string | null }) {
       {phone ? (
         <BottomBar menuOpen={menuOpen} onToggleMenu={() => setMenuOpen((v) => !v)} onNavigate={() => setMenuOpen(false)} />
       ) : null}
+      {searching ? <PageSearch onClose={() => setSearching(false)} /> : null}
       <Toaster />
       {update && updateDialog ? (
         <UpdateDialog update={update} autoStart={updateDialog.autoStart} onClose={() => setUpdateDialog(null)} />

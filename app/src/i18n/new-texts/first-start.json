@@ -1,0 +1,140 @@
+[
+ {
+  "context": "caruspex::Usability",
+  "de": "Ich weiß es nicht",
+  "en": "I don't know",
+  "tr": {
+   "es": "No lo sé",
+   "fr": "Je ne sais pas",
+   "pt": "Não sei",
+   "it": "Non lo so",
+   "nl": "Weet ik niet",
+   "pl": "Nie wiem",
+   "cs": "Nevím",
+   "ru": "Не знаю",
+   "uk": "Не знаю",
+   "tr": "Bilmiyorum",
+   "ar": "لا أعرف",
+   "zh": "我不知道",
+   "ja": "わからない",
+   "ko": "모르겠어요",
+   "hi": "मुझे नहीं पता",
+   "id": "Saya tidak tahu"
+  }
+ },
+ {
+  "context": "caruspex::Usability",
+  "de": "Caruspex sucht nach USB- und Bluetooth-Adaptern und zeigt, was da ist.",
+  "en": "Caruspex looks for USB and Bluetooth adapters and shows what is there.",
+  "tr": {
+   "es": "Caruspex busca adaptadores USB y Bluetooth y muestra los que hay.",
+   "fr": "Caruspex cherche les adaptateurs USB et Bluetooth et montre ceux qui sont là.",
+   "pt": "O Caruspex procura adaptadores USB e Bluetooth e mostra os que existem.",
+   "it": "Caruspex cerca gli adattatori USB e Bluetooth e mostra quelli presenti.",
+   "nl": "Caruspex zoekt naar USB- en Bluetooth-adapters en toont wat er is.",
+   "pl": "Caruspex szuka adapterów USB i Bluetooth i pokazuje, co jest dostępne.",
+   "cs": "Caruspex hledá adaptéry USB a Bluetooth a ukáže, které našel.",
+   "ru": "Caruspex ищет адаптеры USB и Bluetooth и показывает найденные.",
+   "uk": "Caruspex шукає адаптери USB і Bluetooth та показує знайдені.",
+   "tr": "Caruspex USB ve Bluetooth adaptörlerini arar ve bulduklarını gösterir.",
+   "ar": "يبحث Caruspex عن محوّلات USB وبلوتوث ويعرض ما هو موجود.",
+   "zh": "Caruspex 会查找 USB 和蓝牙适配器，并显示找到的设备。",
+   "ja": "Caruspex が USB と Bluetooth のアダプターを探し、見つかったものを表示します。",
+   "ko": "Caruspex가 USB 및 블루투스 어댑터를 찾아 보여 줍니다.",
+   "hi": "Caruspex USB और ब्लूटूथ अडैप्टर खोजता है और जो मिले उन्हें दिखाता है।",
+   "id": "Caruspex mencari adaptor USB dan Bluetooth lalu menampilkan yang ada."
+  }
+ },
+ {
+  "context": "caruspex::FindAdapters",
+  "de": "Alle Adapter suchen",
+  "en": "Look for all adapters",
+  "tr": {
+   "es": "Buscar todos los adaptadores",
+   "fr": "Chercher tous les adaptateurs",
+   "pt": "Procurar todos os adaptadores",
+   "it": "Cerca tutti gli adattatori",
+   "nl": "Alle adapters zoeken",
+   "pl": "Szukaj wszystkich adapterów",
+   "cs": "Hledat všechny adaptéry",
+   "ru": "Искать все адаптеры",
+   "uk": "Шукати всі адаптери",
+   "tr": "Tüm adaptörleri ara",
+   "ar": "البحث عن كل المحوّلات",
+   "zh": "查找所有适配器",
+   "ja": "すべてのアダプターを探す",
+   "ko": "모든 어댑터 찾기",
+   "hi": "सभी अडैप्टर खोजें",
+   "id": "Cari semua adaptor"
+  }
+ },
+ {
+  "context": "caruspex::FindAdapters",
+  "de": "Bluetooth-Einstellungen öffnen",
+  "en": "Open Bluetooth settings",
+  "tr": {
+   "es": "Abrir los ajustes de Bluetooth",
+   "fr": "Ouvrir les réglages Bluetooth",
+   "pt": "Abrir as definições de Bluetooth",
+   "it": "Apri le impostazioni Bluetooth",
+   "nl": "Bluetooth-instellingen openen",
+   "pl": "Otwórz ustawienia Bluetooth",
+   "cs": "Otevřít nastavení Bluetooth",
+   "ru": "Открыть настройки Bluetooth",
+   "uk": "Відкрити налаштування Bluetooth",
+   "tr": "Bluetooth ayarlarını aç",
+   "ar": "فتح إعدادات بلوتوث",
+   "zh": "打开蓝牙设置",
+   "ja": "Bluetooth の設定を開く",
+   "ko": "블루투스 설정 열기",
+   "hi": "ब्लूटूथ सेटिंग खोलें",
+   "id": "Buka pengaturan Bluetooth"
+  }
+ },
+ {
+  "context": "caruspex::FindAdapters",
+  "de": "WLAN-Einstellungen öffnen",
+  "en": "Open Wi-Fi settings",
+  "tr": {
+   "es": "Abrir los ajustes de wifi",
+   "fr": "Ouvrir les réglages Wi-Fi",
+   "pt": "Abrir as definições de Wi-Fi",
+   "it": "Apri le impostazioni Wi-Fi",
+   "nl": "Wifi-instellingen openen",
+   "pl": "Otwórz ustawienia Wi-Fi",
+   "cs": "Otevřít nastavení Wi-Fi",
+   "ru": "Открыть настройки Wi-Fi",
+   "uk": "Відкрити налаштування Wi-Fi",
+   "tr": "Wi-Fi ayarlarını aç",
+   "ar": "فتح إعدادات واي فاي",
+   "zh": "打开 Wi-Fi 设置",
+   "ja": "Wi-Fi の設定を開く",
+   "ko": "Wi-Fi 설정 열기",
+   "hi": "वाई-फ़ाई सेटिंग खोलें",
+   "id": "Buka pengaturan Wi-Fi"
+  }
+ },
+ {
+  "context": "caruspex::FindAdapters",
+  "de": "Stecker ohne Kabel: einen Bluetooth-Adapter einmal koppeln (PIN meist 1234 oder 0000) oder den Rechner mit dem WLAN des Adapters verbinden. Dann noch einmal suchen.",
+  "en": "A plug without a cable: pair a Bluetooth adapter once (the PIN is usually 1234 or 0000), or connect the computer to the Wi-Fi of the adapter. Then search again.",
+  "tr": {
+   "es": "Un conector sin cable: empareja una vez el adaptador Bluetooth (el PIN suele ser 1234 o 0000) o conecta el ordenador al wifi del adaptador. Después busca de nuevo.",
+   "fr": "Une prise sans câble : associer une fois l'adaptateur Bluetooth (le code est en général 1234 ou 0000) ou connecter l'ordinateur au Wi-Fi de l'adaptateur. Puis chercher à nouveau.",
+   "pt": "Uma ficha sem cabo: emparelhar uma vez o adaptador Bluetooth (o PIN é normalmente 1234 ou 0000) ou ligar o computador ao Wi-Fi do adaptador. Depois procurar de novo.",
+   "it": "Una spina senza cavo: associare una volta l'adattatore Bluetooth (il PIN di solito è 1234 o 0000) oppure collegare il computer al Wi-Fi dell'adattatore. Poi cercare di nuovo.",
+   "nl": "Een stekker zonder kabel: koppel een Bluetooth-adapter één keer (de pincode is meestal 1234 of 0000) of verbind de computer met de wifi van de adapter. Zoek daarna opnieuw.",
+   "pl": "Wtyczka bez kabla: sparuj raz adapter Bluetooth (PIN to zwykle 1234 lub 0000) albo połącz komputer z siecią Wi-Fi adaptera. Potem szukaj ponownie.",
+   "cs": "Zástrčka bez kabelu: adaptér Bluetooth jednou spárujte (PIN bývá 1234 nebo 0000), nebo připojte počítač k Wi-Fi adaptéru. Pak hledejte znovu.",
+   "ru": "Разъём без кабеля: один раз выполните сопряжение адаптера Bluetooth (PIN обычно 1234 или 0000) или подключите компьютер к Wi-Fi адаптера. Затем повторите поиск.",
+   "uk": "Роз'єм без кабелю: один раз створіть пару з адаптером Bluetooth (PIN зазвичай 1234 або 0000) або під'єднайте комп'ютер до Wi-Fi адаптера. Потім шукайте знову.",
+   "tr": "Kablosuz fiş: Bluetooth adaptörünü bir kez eşleştirin (PIN genellikle 1234 veya 0000) ya da bilgisayarı adaptörün Wi-Fi ağına bağlayın. Sonra yeniden arayın.",
+   "ar": "قابس بلا كابل: أقرن محوّل بلوتوث مرة واحدة (الرمز غالبًا 1234 أو 0000) أو صِل الكمبيوتر بشبكة واي فاي الخاصة بالمحوّل. ثم ابحث مرة أخرى.",
+   "zh": "不带线的插头：先将蓝牙适配器配对一次（PIN 通常为 1234 或 0000），或将电脑连接到适配器的 Wi-Fi。然后再次查找。",
+   "ja": "ケーブルのないプラグ：Bluetooth アダプターを一度ペアリングする（PIN は通常 1234 か 0000）か、パソコンをアダプターの Wi-Fi に接続します。その後もう一度探してください。",
+   "ko": "케이블이 없는 플러그: 블루투스 어댑터를 한 번 페어링하거나(PIN은 보통 1234 또는 0000) 컴퓨터를 어댑터의 Wi-Fi에 연결하세요. 그런 다음 다시 찾으세요.",
+   "hi": "बिना केबल वाला प्लग: ब्लूटूथ अडैप्टर को एक बार पेयर करें (PIN आमतौर पर 1234 या 0000) या कंप्यूटर को अडैप्टर के वाई-फ़ाई से जोड़ें। फिर दोबारा खोजें।",
+   "id": "Colokan tanpa kabel: pasangkan adaptor Bluetooth sekali (PIN biasanya 1234 atau 0000) atau hubungkan komputer ke Wi-Fi adaptor. Lalu cari lagi."
+  }
+ }
+]

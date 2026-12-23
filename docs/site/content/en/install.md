@@ -15,7 +15,7 @@ USB adapters need a driver for their USB chip. Windows 10 and 11 usually find it
 
 ## macOS 13 and newer (Apple Silicon)
 
-Download `Caruspex-<version>-macos.dmg`, open it and drag Caruspex to Applications. Because the app is not notarised yet, open it the first time with a right click and "Open".
+Download `Caruspex-<version>-macos.dmg`, open it and drag Caruspex to Applications. The app is not notarised yet, so macOS refuses the first start. Then open System Settings, Privacy & Security, and click "Open Anyway" at the bottom. That is needed once.
 
 ## Linux (x86_64)
 
@@ -29,6 +29,14 @@ To use serial adapters without `sudo`, add yourself to the `dialout` group once,
 ```
 sudo usermod -aG dialout $USER
 ```
+
+## Android 7 and newer
+
+`Caruspex-<version>-android-arm64.apk`: For phones and tablets with a 64-bit ARM processor, which is almost all of them. Open the file and allow your browser once to install unknown apps. Android asks because the app does not come from the Play Store.
+
+## iPhone and iPad
+
+The iPhone app is in test through TestFlight and not in the App Store yet.
 
 ## Command-line tool only
 

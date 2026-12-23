@@ -21,14 +21,14 @@ use caruspex_net::can_signals::{
 };
 use caruspex_protocols::Obd2;
 use caruspex_record::{
-    CustomPid, CustomPidReader, PACK_KEY_BASE, TorqueEquation, USER_KEY_BASE, built_in_packs,
-    built_in_pid, car_packs_for, is_custom_key, listen_pack_cars, listen_packs_for,
+    CustomPid, CustomPidReader, PACK_KEY_BASE, TorqueEquation, USER_KEY_BASE, UnitAnswer,
+    built_in_packs, built_in_pid, car_packs_for, is_custom_key, listen_pack_cars, listen_packs_for,
     odometer_values, pack_category, pack_listens, pack_names, pack_names_cars, pack_pids,
     pack_title, pack_values_en, packs_for_model, parse_request_hex, parse_torque_csv, read_custom,
-    write_torque_csv,
+    values_by_unit, write_torque_csv,
 };
 
-use common::{DemoRig, ScriptCar, approx, german, language};
+use common::{DemoRig, ScriptCar, approx, german, language, sent_commands};
 
 fn eval(equation: &str, data: &[u8]) -> f64 {
     let eq = TorqueEquation::new(equation);
@@ -644,6 +644,68 @@ fn reading_single_values_and_failures() {
 
     let mut obd = Obd2::new(&mut rig.elm);
     assert!(obd.read_live(0x0C).is_some());
+}
+
+/// Everything known for a car is asked, and no car has every unit.
+#[test]
+fn a_silent_unit_costs_one_value_and_not_every_one() {
+    let _lang = german();
+    let mut rig = DemoRig::new(600.0);
+    let value = |header: &str, request: &str, session: u8| CustomPid {
+        request: request.into(),
+        header: header.into(),
+        equation: "A".into(),
+        session,
+        ..CustomPid::default()
+    };
+    let pids = vec![
+        value("7A0", "221001", 0),
+        value("7E0", "22FFFF", 0),
+        value("18DA10F1", "221001", 0),
+        value("7A0", "221002", 0),
+        value("7A0", "221003", 0),
+        value("7E0", "221002", 0),
+        value("7E1", "221002", 3),
+        value("", "CAN132", 0),
+    ];
+    let units = values_by_unit(pids, rig.elm.can_29bit());
+    let headers: Vec<(&str, usize)> = units
+        .iter()
+        .map(|u| (u[0].header.as_str(), u.len()))
+        .collect();
+    // The other address width late, listening last.
+    assert_eq!(
+        headers,
+        [("7A0", 3), ("7E0", 2), ("7E1", 1), ("18DA10F1", 1), ("", 1)]
+    );
+
+    rig.sent.lock().unwrap().clear();
+    let mut reader = CustomPidReader::new(&mut rig.elm);
+    let (answer, readings) = reader.read_unit(&units[0]);
+    assert_eq!(answer, UnitAnswer::Silent);
+    assert_eq!(readings.len(), 3);
+    assert!(readings.iter().all(|r| !r.ok && !r.error.is_empty()));
+    let asked = sent_commands(&rig.sent.lock().unwrap());
+    let count = |what: &str| asked.iter().filter(|c| *c == what).count();
+    assert_eq!((count("221001"), count("3E00")), (1, 1), "{asked:?}");
+    assert_eq!((count("221002"), count("221003")), (0, 0), "{asked:?}");
+
+    // A refusal is an answer: the unit is there, its other values are read.
+    let (answer, readings) = reader.read_unit(&units[1]);
+    assert_eq!(answer, UnitAnswer::Answered);
+    assert_eq!((readings[0].ok, readings[1].ok), (false, true));
+
+    // The extended session is not opened for this.
+    let (answer, readings) = reader.read_unit(&units[2]);
+    assert_eq!(answer, UnitAnswer::NotAsked);
+    assert!(!readings[0].error.is_empty());
+
+    // The next plain reading asks a unit again that was silent before.
+    drop(reader);
+    rig.sent.lock().unwrap().clear();
+    CustomPidReader::new(&mut rig.elm).read_all(&units[0]);
+    let asked = sent_commands(&rig.sent.lock().unwrap());
+    assert!(asked.iter().any(|c| c == "221003"), "{asked:?}");
 }
 
 #[test]

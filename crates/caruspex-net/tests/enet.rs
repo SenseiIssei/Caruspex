@@ -294,6 +294,22 @@ fn hsfz_session_acknowledgement_alive_check_pending_and_refusals() {
         .unwrap_err();
     assert!(error.contains("0x41"), "{error}");
 
+    // The gateway asks while nobody reads anything: the look at the idle
+    // connection answers, and a late answer does not pile up.
+    {
+        let mut side = car.0.lock().unwrap();
+        side.sent.clear();
+        let late = answer(0x12, &[0x62, 0xF1, 0x87, 0x41]);
+        side.inbound
+            .extend(hsfz::encode(late.control, &late.payload));
+        side.inbound.extend(hsfz::encode(hsfz::ALIVE_CHECK, &[]));
+    }
+    assert!(!session.lost());
+    {
+        let side = car.0.lock().unwrap();
+        assert_eq!(side.sent, [frame(hsfz::ALIVE_REPLY, &[0x00, 0xF4])]);
+    }
+
     car.0.lock().unwrap().dead = true;
     assert!(session.request(0x12, &[0x3E, 0x00], 100).is_err());
     assert!(session.request(0x12, &[0x3E, 0x00], 100).is_err());
@@ -622,6 +638,19 @@ fn doip_session_routing_acknowledgement_alive_check_functional_and_refusals() {
     let error = session.request(0x2000, &[0x3E, 0x00], 500).unwrap_err();
     assert!(error.contains("0x03"), "{error}");
     assert!(session.request(0x3000, &[0x3E, 0x00], 100).is_err());
+
+    // The alive check of an idle connection is answered by the look at it.
+    {
+        let mut side = car.0.lock().unwrap();
+        side.sent.clear();
+        side.inbound
+            .extend(doip::encode(doip::ALIVE_CHECK_REQUEST, &[]));
+    }
+    assert!(!session.lost());
+    assert_eq!(
+        car.0.lock().unwrap().sent,
+        [message(doip::ALIVE_CHECK_RESPONSE, &[0x0E, 0x80])]
+    );
 
     // Routing denied (0x06: unsupported activation type).
     let denying = FakeDoipVehicle::new();

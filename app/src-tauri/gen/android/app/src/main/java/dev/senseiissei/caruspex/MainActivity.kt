@@ -12,7 +12,8 @@ import androidx.core.view.WindowInsetsCompat
 
 class MainActivity : TauriActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
-    // The interface is dark: light symbols in the system bars.
+    // The interface starts dark: light symbols in the system bars. In the light
+    // look the page changes both (systemBars in AdapterPlugin.kt).
     enableEdgeToEdge(
       statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
       navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),

@@ -13,6 +13,8 @@ mod cli;
 mod commands;
 mod crash;
 mod garage;
+#[cfg(target_os = "ios")]
+mod ios;
 mod kkl_report;
 mod knowledge;
 mod measure;
@@ -290,6 +292,8 @@ pub fn run() {
         .register_uri_scheme_protocol(pdf::SCHEME, pdf::serve)
         .setup(move |app| {
             let handle = app.handle().clone();
+            #[cfg(target_os = "ios")]
+            ios::set_app(handle.clone());
             let (config_dir, data_dir) = match profile_dir() {
                 Some(dir) => (dir.join("config"), dir.join("data")),
                 None => (app.path().app_config_dir()?, app.path().data_dir()?),
@@ -390,9 +394,13 @@ pub fn run() {
             commands::app_info,
             commands::set_language,
             commands::set_zoom,
+            commands::set_system_bars,
+            commands::speak,
+            commands::stop_speaking,
             commands::check_for_update,
             commands::install_update,
             commands::open_url,
+            commands::open_system_settings,
             commands::load_settings,
             commands::save_settings,
             commands::open_config_location,
@@ -442,6 +450,7 @@ pub fn run() {
             commands::start_voltage_poll,
             commands::stop_voltage_poll,
             commands::read_custom,
+            commands::read_car_values,
             commands::start_custom_poll,
             commands::import_custom_csv,
             commands::trip_reset,
@@ -485,6 +494,7 @@ pub fn run() {
             commands::default_live_pids,
             commands::pid_packs,
             commands::obdb_packs,
+            commands::packs_for_car,
             commands::catalog_brands,
             commands::catalog_models,
             commands::catalog_generations,

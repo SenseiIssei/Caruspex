@@ -3,7 +3,7 @@
    layout), stacked when the window gets narrow. */
 
 .health-hero { padding: 26px; }
-.health-hero-row { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+.health-hero-row { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
 .health-hero-row .score-ring { flex: none; }
 .health-hero-texts { flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
 .health-headline { transition: color 200ms var(--ease); }

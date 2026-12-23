@@ -4,16 +4,6 @@
 [English](README.md) · [Deutsch](README.de.md) · [Español](README.es.md) · [Français](README.fr.md) · [Português](README.pt.md) · [Italiano](README.it.md) · [Nederlands](README.nl.md) · [Polski](README.pl.md) · [Čeština](README.cs.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · **Türkçe** · [العربية](README.ar.md) · [中文](README.zh.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [हिन्दी](README.hi.md) · [Bahasa Indonesia](README.id.md)
 <!-- /languages -->
 
-<!-- docs -->
-**Belgeler:** [kurulum, ilk adımlar, her adaptör ve arayüz, gizlilik, sık sorulan sorular](https://senseiissei.github.io/Caruspex/tr/index.html), 18 dilin hepsinde.
-
-**Kurulum olmadan:** [Caruspex Web](https://senseiissei.github.io/Caruspex/web/index.html?lang=tr) arıza kodlarını Chrome veya Edge'de okur ve siler (prototip), [arıza kodu veritabanı](https://senseiissei.github.io/Caruspex/tr/dtc/index.html) ise 3.400'den fazla genel kodu her biri kendi sayfasında açıklar.
-<!-- /docs -->
-
-<!-- contrib -->
-**Katkıda bulunmak:** kod, çeviriler ve test raporları memnuniyetle karşılanır, bkz. [CONTRIBUTING.md](CONTRIBUTING.md) (İngilizce).
-<!-- /contrib -->
-
 [![Build](https://github.com/SenseiIssei/Caruspex/actions/workflows/build.yml/badge.svg)](https://github.com/SenseiIssei/Caruspex/actions/workflows/build.yml)
 ![Rust](https://img.shields.io/badge/Rust-2024-orange)
 ![Tauri 2](https://img.shields.io/badge/Tauri-2-24c8db)
@@ -24,6 +14,42 @@ Windows, Linux ve macOS için açık kaynaklı araç teşhisi; Rust ile yazıld�
 Tek bir kablo ya da adaptör, tek bir uygulama: arıza kodlarını okuyun ve silin, canlı sensör verilerini izleyin,
 emisyon testine hazır olup olmadığını kontrol edin ve VW/Audi kontrol ünitelerine K-Line kablosuyla bayt düzeyinde bağlanın.
 
+![Canlı göstergelerle genel bakış](docs/screenshot-overview.png)
+
+<!-- start -->
+## Üç adımda başlayın
+
+**1. Teşhis soketi için bir adaptör**
+
+| Aracınız | Uygun olan |
+|---|---|
+| Neredeyse her araç: benzinli 2001'den, dizel 2004'ten, ABD'de 1996'dan itibaren | USB, Bluetooth veya Wi-Fi üzerinden bir [ELM327 adaptörü](https://senseiissei.github.io/Caruspex/tr/elm327-bluetooth.html) ya da bir [OBDLink](https://senseiissei.github.io/Caruspex/tr/obdlink-stn.html) |
+| Yaklaşık 1990 ile 2004 arası VW, Audi, Seat ve Skoda | Tercihen FTDI çipli bir [KKL kablosu](https://senseiissei.github.io/Caruspex/tr/kkl.html) (VAG 409.1): tüm kontrol ünitelerine ulaşır |
+| F serisinden itibaren BMW ve Mini | Bir ELM327 adaptörü veya [ENET kablosu](https://senseiissei.github.io/Caruspex/tr/enet.html) |
+
+Henüz adaptörünüz yok mu? Yerleşik demo araç her şeyi adaptörsüz de gösterir. Diğer tüm kablolar [adaptörler ve arayüzler](https://senseiissei.github.io/Caruspex/tr/interfaces.html) sayfasında.
+
+**2. İndirin, ücretsiz ve hesapsız**
+
+[Windows](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-windows-x64-setup.exe) · [macOS (Apple Silicon)](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) · [Linux AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) · [Debian, Ubuntu](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) · [Android](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) · [tüm dosyalar](https://github.com/SenseiIssei/Caruspex/releases/latest)
+
+Paketler henüz imzalı değil, bu yüzden sistem bir kez sorar. Windows: "Ek bilgi", ardından "Yine de çalıştır". macOS: ilk denemeden sonra Sistem Ayarları, Gizlilik ve Güvenlik, "Yine de Aç". Android: dosyayı açın ve tarayıcıya bir kez bilinmeyen uygulamaları yükleme izni verin. Uygulama Play Store'dan gelmediği için Android bunu sorar.
+
+**3. Takın, kontağı açın, "Adaptörleri ara"**
+
+Caruspex ne bulduğunu gösterir, tek tıklama bağlanır. Okur; arızaları silmeyi veya bir parçayı hareket ettirmeyi yalnızca size sorduktan sonra yapar. iPhone uygulaması TestFlight üzerinden test ediliyor ve henüz App Store'da değil. Şimdiye kadar yalnızca birkaç gerçek araçta denendi, bu yüzden bir [test raporu](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) herkese yardımcı olur.
+<!-- /start -->
+
+<!-- docs -->
+**Belgeler:** [kurulum, ilk adımlar, her adaptör ve arayüz, gizlilik, sık sorulan sorular](https://senseiissei.github.io/Caruspex/tr/index.html), 18 dilin hepsinde.
+
+**Kurulum olmadan:** [Caruspex Web](https://senseiissei.github.io/Caruspex/web/index.html?lang=tr) arıza kodlarını Chrome veya Edge'de okur ve siler (prototip), [arıza kodu veritabanı](https://senseiissei.github.io/Caruspex/tr/dtc/index.html) ise 3.400'den fazla genel kodu her biri kendi sayfasında açıklar.
+<!-- /docs -->
+
+<!-- contrib -->
+**Katkıda bulunmak:** kod, çeviriler ve test raporları memnuniyetle karşılanır, bkz. [CONTRIBUTING.md](CONTRIBUTING.md) (İngilizce).
+<!-- /contrib -->
+
 Ad, bağırsaklardan alametler okuyan Romalı kâhin *haruspex*'ten geliyor. Caruspex ise arabanınkini okur.
 
 Uygulama 18 dilde konuşur; arayüz de her arıza kodu metni de bunlara dahildir: İngilizce, Almanca, İspanyolca,
@@ -31,34 +57,6 @@ Fransızca, Portekizce, İtalyanca, Felemenkçe, Lehçe, Çekçe, Rusça, Ukrayn
 Japonca, Korece, Hintçe ve Endonezce. Sistem dilini izler, ayarlardan değiştirilebilir ya da
 çalıştırma başına `--language fr` gibi bir seçenekle zorlanabilir. Çevirilerin nasıl yapıldığı ve denetlendiği
 [translations/TRANSLATING.md](translations/TRANSLATING.md) dosyasında anlatılıyor.
-
-![Canlı göstergelerle genel bakış](docs/screenshot-overview.png)
-
-## Öne çıkanlar
-
-- **İki eksiksiz teşhis yığını**: herhangi bir ELM327 adaptörüyle standart OBD-II/EOBD ve ham KKL K-Line
-  kablosuyla VW/Audi üretici teşhisi (KWP1281 ve KWP2000).
-- **Protokoller sıfırdan yazıldı**: KWP1281 her baytı tümleyeniyle onaylar,
-  ELM327 yazılımı bunu yapamaz. Caruspex K-Line'ı kendisi sürer; seri portun break sinyalini
-  süre sınırlarına dayalı zamanlamayla değiştirerek bit bit gönderilen 5 baud uyandırma adresi de buna dahildir, böylece
-  işletim sistemi zamanlayıcısının dalgalanması on bit boyunca birikmez.
-- **Otomatik protokol tanıma**: uyandırmadan sonra ünitenin iki anahtar baytı onun
-  KWP1281 mi yoksa KWP2000 (ISO 14230) mü konuştuğunu gösterir; Caruspex buna göre geçiş yapar.
-- **Modüler Rust çalışma alanı**: her alan için bir crate (adaptör bağlantıları, protokoller, ağ ve CAN, araçlar, veri,
-  kayıtlar, analiz, demo araç, komut satırı aracı) ve en üstte Tauri uygulaması. Çekirdek arayüzden habersizdir,
-  bu yüzden uygulama ve komut satırı aracı tamamen aynı kod üzerinde çalışır.
-- **Araç olmadan test edildi**: simüle edilmiş ünitelerle (`crates/caruspex-protocols/tests/common/`)
-  bayt bayt el sıkışma yeniden üretilir, sahte ağ geçitleri ENET ve DoIP'in yerini tutar, sahte bir J2534 sürücüsü PassThru yolunu kapsar
-  ve Python ile yazılmış bir ELM327 simülatörü uygulamanın baştan sona çalıştırılmasına olanak tanır.
-- **Tek bir çeviri takımı**: çekirdek ve arayüz `translations/<code>/` içindeki aynı çeviri dosyalarını
-  paylaşır, 18 dilde. Çekirdek metinlerini İngilizce metne göre bulur, arayüz
-  kataloglarını aynı dosyalardan oluşturur.
-- **Her arabayı tanır**: 365 üretici kodlu bir VIN çözücü ve 1980'den beri 2.100'den fazla
-  model neslinin kataloğu, hangi aracın bağlı olduğunu ve onunla neyin çalıştığını söyler.
-- **Yerleşik demo araç**: CAN üzerinde motoru ve şanzımanı olan, aynı süreç içinde çalışan bir ELM327; böylece her şey
-  donanım olmadan denenebilir.
-- **Elle yazılmış değil, üretilmiş veri**: yaklaşık 9.700 arıza kodu, bunların çoğu düzenli kod ailelerinden
-  (silindir başına, sıra başına, oksijen sensörü başına) `tools/gen_dtc.py` ile hesaplanıyor.
 
 ## Özellikler
 
@@ -228,7 +226,7 @@ Delphi DS150E, Autocom veya VAS 5054A gibi özel arayüzler desteklenmez, ELM327
 |---|---|---|
 | Motor arızalarını okuma ve silme | evet | evet |
 | Canlı değerler, dondurulmuş kare, hazır olma | evet | evet |
-| ABS, hava yastığı, gösterge paneli, konfor | **hayır** | evet |
+| ABS, hava yastığı, gösterge paneli, konfor | CAN üzerinden, yaklaşık 2008'den itibaren | evet |
 | Üretici ölçüm blokları | **hayır** | evet |
 | **Gaz kelebeği gövdesi adaptasyonu** | **hayır** | evet |
 
@@ -247,6 +245,32 @@ Adaptasyon kanalları ve çıkış testleri şu anda KWP1281 yolunda uygulanmı�
 uygulama sessizce başarısız olmak yerine bunu söyler.
 
 Yaklaşık 2004 ile 2012 arasındaki VW, Audi, Seat ve Skoda modelleri CAN üzerinden VW TP 2.0 kullanır. Uygulama bu araçlarda tüm kontrol ünitelerine ham bir CAN arayüzüyle (J2534, SLCAN, SocketCAN, PCAN, Kvaser) ulaşır. Komut satırı programı (`caruspex_cli tp20`) bunu ELM327 veya STN adaptörüyle de yapar, yalnızca okuyarak. Bu şimdiye kadar simüle edilmiş kontrol ünitelerinde denendi, araçta denenmedi.
+
+## Öne çıkanlar
+
+- **İki eksiksiz teşhis yığını**: herhangi bir ELM327 adaptörüyle standart OBD-II/EOBD ve ham KKL K-Line
+  kablosuyla VW/Audi üretici teşhisi (KWP1281 ve KWP2000).
+- **Protokoller sıfırdan yazıldı**: KWP1281 her baytı tümleyeniyle onaylar,
+  ELM327 yazılımı bunu yapamaz. Caruspex K-Line'ı kendisi sürer; seri portun break sinyalini
+  süre sınırlarına dayalı zamanlamayla değiştirerek bit bit gönderilen 5 baud uyandırma adresi de buna dahildir, böylece
+  işletim sistemi zamanlayıcısının dalgalanması on bit boyunca birikmez.
+- **Otomatik protokol tanıma**: uyandırmadan sonra ünitenin iki anahtar baytı onun
+  KWP1281 mi yoksa KWP2000 (ISO 14230) mü konuştuğunu gösterir; Caruspex buna göre geçiş yapar.
+- **Modüler Rust çalışma alanı**: her alan için bir crate (adaptör bağlantıları, protokoller, ağ ve CAN, araçlar, veri,
+  kayıtlar, analiz, demo araç, komut satırı aracı) ve en üstte Tauri uygulaması. Çekirdek arayüzden habersizdir,
+  bu yüzden uygulama ve komut satırı aracı tamamen aynı kod üzerinde çalışır.
+- **Araç olmadan test edildi**: simüle edilmiş ünitelerle (`crates/caruspex-protocols/tests/common/`)
+  bayt bayt el sıkışma yeniden üretilir, sahte ağ geçitleri ENET ve DoIP'in yerini tutar, sahte bir J2534 sürücüsü PassThru yolunu kapsar
+  ve Python ile yazılmış bir ELM327 simülatörü uygulamanın baştan sona çalıştırılmasına olanak tanır.
+- **Tek bir çeviri takımı**: çekirdek ve arayüz `translations/<code>/` içindeki aynı çeviri dosyalarını
+  paylaşır, 18 dilde. Çekirdek metinlerini İngilizce metne göre bulur, arayüz
+  kataloglarını aynı dosyalardan oluşturur.
+- **Her arabayı tanır**: 365 üretici kodlu bir VIN çözücü ve 1980'den beri 2.100'den fazla
+  model neslinin kataloğu, hangi aracın bağlı olduğunu ve onunla neyin çalıştığını söyler.
+- **Yerleşik demo araç**: CAN üzerinde motoru ve şanzımanı olan, aynı süreç içinde çalışan bir ELM327; böylece her şey
+  donanım olmadan denenebilir.
+- **Elle yazılmış değil, üretilmiş veri**: yaklaşık 9.700 arıza kodu, bunların çoğu düzenli kod ailelerinden
+  (silindir başına, sıra başına, oksijen sensörü başına) `tools/gen_dtc.py` ile hesaplanıyor.
 
 ## Teknoloji yığını
 
@@ -303,10 +327,10 @@ Hazır paketler [sürümler sayfasında](https://github.com/SenseiIssei/Caruspex
 | macOS 13 ve üzeri, Apple Silicon | `Caruspex-<version>-macos.dmg` | Uygulamayı Uygulamalar'a sürükleyin |
 | Linux, x86_64 | `Caruspex-<version>-linux-x86_64.AppImage` | `chmod +x` yapıp başlatın |
 | Debian ve Ubuntu, 64 bit | `Caruspex-<version>-linux-amd64.deb` | `sudo apt install ./Caruspex-<version>-linux-amd64.deb` ile kurun |
+| Android 7 ve sonrası (ARM, 64-bit) | `Caruspex-<version>-android-arm64.apk` | Dosyayı açın ve tarayıcıya bir kez bilinmeyen uygulamaları yükleme izni verin. Uygulama Play Store'dan gelmediği için Android bunu sorar. |
 | Yalnızca komut satırı aracı | `caruspex_cli-<version>-windows-x64.zip`, `caruspex_cli-<version>-linux-x86_64.tar.gz`, `caruspex_cli-<version>-macos.tar.gz` | Betikler ve sunucular için, arayüz yok |
 
-Paketler henüz imzalı değil. Windows SmartScreen ilk başlatmada sorar ("Daha fazla bilgi", "Yine de çalıştır"); macOS'ta
-uygulamayı ilk kez sağ tıklayıp "Aç" ile açın.
+Paketler henüz imzalı değil, bu yüzden sistem bir kez sorar. Windows: "Ek bilgi", ardından "Yine de çalıştır". macOS: ilk denemeden sonra Sistem Ayarları, Gizlilik ve Güvenlik, "Yine de Aç".
 
 ## Derleme
 

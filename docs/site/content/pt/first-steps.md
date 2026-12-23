@@ -35,3 +35,5 @@ Depois de conectar, o Caruspex lê o VIN e diz qual carro é. Bons lugares para 
 Cada carro é reconhecido pelo VIN e ganha uma entrada própria na garagem, com o histórico das verificações e das leituras do hodômetro. O laudo de inspeção pode ser salvo como PDF para a oficina.
 
 A garagem também guarda as buscas de todas as centralinas e mostra o que mudou entre duas delas: códigos de falha novos e desaparecidos, outro software, outra centralina. Útil antes e depois de uma visita à oficina.
+
+A garagem guarda também os resultados dos testes de componentes (modo 06), os autotestes do catalisador, das sondas lambda e outros. A partir do terceiro resultado dá para ver se um valor está indo para o limite, bem antes de a luz de advertência acender.

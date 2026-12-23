@@ -30,6 +30,7 @@ mod adapter;
 #[cfg(not(target_os = "android"))]
 mod ble;
 mod bmw;
+mod car_values;
 mod connect;
 mod convert;
 mod faults;
@@ -141,6 +142,8 @@ pub enum Job {
     StartVoltagePoll(i32),
     StopVoltagePoll,
     ReadCustom(Vec<i32>),
+    /// Everything known for this car, one control unit after the other.
+    ReadCarValues(Vec<i32>),
     StartCustomPoll(Vec<i32>),
     ImportCustomCsv(String),
     ScanUds(String),
@@ -336,6 +339,8 @@ pub struct Worker {
     /// The brand family of the connected car once its VIN was read, and what
     /// the last scan did not ask because it can set off that car's alarm.
     car_family: Option<String>,
+    /// The VIN of the car, as far as it was read.
+    car_vin: String,
     /// The car was asked for its VIN on this connection. One that has none
     /// to give (older cars) is not asked again with every read of its codes.
     vin_asked: bool,
@@ -405,17 +410,21 @@ pub struct Worker {
     truck_session: caruspex_protocols::J1939Session,
     /// The connect jobs go to a truck at this rate (see `Job::SetTruck`).
     truck_request: Option<u32>,
-    #[cfg(target_os = "android")]
+    #[cfg(mobile)]
     screen_kept_on: bool,
 }
 
 impl Job {
     /// One job that reads values for up to minutes while the user watches.
-    #[cfg(any(target_os = "android", test))]
+    #[cfg(any(mobile, test))]
     fn measures_long(&self) -> bool {
         matches!(
             self,
-            Job::HealthCheck(_) | Job::UsedCarCheck(_) | Job::ScanUds(_) | Job::BruteForceClear(_)
+            Job::HealthCheck(_)
+                | Job::UsedCarCheck(_)
+                | Job::ScanUds(_)
+                | Job::BruteForceClear(_)
+                | Job::ReadCarValues(_)
         )
     }
 }
@@ -438,6 +447,7 @@ impl Worker {
             watch: watch::FaultWatch::default(),
             uds_bus: StnBus::HighSpeed,
             car_family: None,
+            car_vin: String::new(),
             vin_asked: false,
             network_vin: String::new(),
             never_over_can: false,
@@ -472,7 +482,7 @@ impl Worker {
             truck: None,
             truck_session: caruspex_protocols::J1939Session::new(),
             truck_request: None,
-            #[cfg(target_os = "android")]
+            #[cfg(mobile)]
             screen_kept_on: false,
         }
     }
@@ -602,7 +612,7 @@ impl Worker {
                     }
                 }
             };
-            #[cfg(target_os = "android")]
+            #[cfg(mobile)]
             if job.as_ref().is_some_and(Job::measures_long) {
                 self.keep_screen_on(true);
             }
@@ -613,7 +623,7 @@ impl Worker {
                     self.guarded(Self::run_due_timers);
                 }
             }
-            #[cfg(target_os = "android")]
+            #[cfg(mobile)]
             self.keep_screen_on(self.measuring());
         }
         self.shutdown();
@@ -621,18 +631,21 @@ impl Worker {
 
     /// Values come in one after another: live values, driving mode, own
     /// values, basic settings.
-    #[cfg(any(target_os = "android", test))]
+    #[cfg(any(mobile, test))]
     fn measuring(&self) -> bool {
         self.poll_timer.active || self.basic_setting_timer.active
     }
 
     /// The phone's screen stays on while something is measured. Only a
-    /// change goes over to the Java side.
-    #[cfg(target_os = "android")]
+    /// change goes over to the system.
+    #[cfg(mobile)]
     fn keep_screen_on(&mut self, on: bool) {
         if self.screen_kept_on != on {
             self.screen_kept_on = on;
+            #[cfg(target_os = "android")]
             crate::android::keep_screen_on(on);
+            #[cfg(target_os = "ios")]
+            crate::ios::keep_screen_on(on);
         }
     }
 
@@ -815,6 +828,7 @@ impl Worker {
             Job::StartVoltagePoll(ms) => self.start_voltage_poll(ms),
             Job::StopVoltagePoll => self.voltage_timer.stop(),
             Job::ReadCustom(keys) => self.read_custom(&keys),
+            Job::ReadCarValues(keys) => self.read_car_values(&keys),
             Job::StartCustomPoll(keys) => self.start_custom_poll(keys),
             Job::ImportCustomCsv(path) => self.import_custom_csv(&path),
             Job::ScanUds(family) => self.scan_uds(&family),
@@ -912,6 +926,7 @@ fn scan_finished_event(job: &Job) -> Option<(&'static str, Value)> {
         Job::ScanAllEcus { .. } => Some(("scan_finished", counts(None))),
         Job::ScanUds(_) => Some(("uds_scan_finished", counts(Some(("note", ""))))),
         Job::ScanBmw { .. } => Some(("bmw_scan_finished", counts(Some(("error", ""))))),
+        Job::ReadCarValues(_) => Some(("car_values_finished", json!({ "cancelled": true }))),
         Job::ScanBle { .. } => Some(("ble_scan_finished", json!({ "devices": [], "error": "" }))),
         _ => None,
     }

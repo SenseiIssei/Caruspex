@@ -15,7 +15,7 @@ Adaptery USB potrzebują sterownika do swojego układu USB. Windows 10 i 11 zwyk
 
 ## macOS 13 i nowszy (Apple Silicon)
 
-Pobierz `Caruspex-<version>-macos.dmg`, otwórz go i przeciągnij Caruspex do Aplikacji. Ponieważ aplikacja nie jest jeszcze notaryzowana, za pierwszym razem otwórz ją prawym przyciskiem myszy i "Otwórz".
+Pobierz `Caruspex-<version>-macos.dmg`, otwórz go i przeciągnij Caruspex do Aplikacji. Aplikacja nie jest jeszcze notaryzowana, dlatego macOS odmawia pierwszego uruchomienia. Otwórz wtedy Ustawienia systemowe, Prywatność i ochrona, i kliknij na dole "Otwórz mimo to". Wystarczy raz.
 
 ## Linux (x86_64)
 
@@ -29,6 +29,14 @@ Aby używać adapterów szeregowych bez `sudo`, dodaj się raz do grupy `dialout
 ```
 sudo usermod -aG dialout $USER
 ```
+
+## Android 7 i nowszy
+
+`Caruspex-<version>-android-arm64.apk`: Dla telefonów i tabletów z 64-bitowym procesorem ARM, czyli prawie wszystkich. Otwórz plik i raz zezwól przeglądarce na instalowanie nieznanych aplikacji. Android pyta, bo aplikacja nie pochodzi ze Sklepu Play.
+
+## iPhone i iPad
+
+Aplikacja na iPhone'a jest testowana przez TestFlight i nie ma jej jeszcze w App Store.
 
 ## Tylko narzędzie wiersza poleceń
 

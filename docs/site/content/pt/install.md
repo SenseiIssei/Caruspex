@@ -15,7 +15,7 @@ Adaptadores USB precisam de um driver para o chip USB. O Windows 10 e 11 normalm
 
 ## macOS 13 e mais novo (Apple Silicon)
 
-Baixe o `Caruspex-<version>-macos.dmg`, abra e arraste o Caruspex para Aplicativos. Como o aplicativo ainda não é notarizado, abra na primeira vez com o botão direito e "Abrir".
+Baixe o `Caruspex-<version>-macos.dmg`, abra e arraste o Caruspex para Aplicativos. O aplicativo ainda não é notarizado, por isso o macOS recusa a primeira abertura. Abra então Ajustes do Sistema, Privacidade e Segurança, e clique embaixo em "Abrir Mesmo Assim". Só é preciso uma vez.
 
 ## Linux (x86_64)
 
@@ -29,6 +29,14 @@ Para usar adaptadores seriais sem `sudo`, adicione seu usuário ao grupo `dialou
 ```
 sudo usermod -aG dialout $USER
 ```
+
+## Android 7 e mais novo
+
+`Caruspex-<version>-android-arm64.apk`: Para celulares e tablets com processador ARM de 64 bits, ou seja, quase todos. Abra o arquivo e permita uma vez que o navegador instale apps desconhecidos. O Android pergunta porque o aplicativo não vem da Play Store.
+
+## iPhone e iPad
+
+O aplicativo para iPhone está em teste pelo TestFlight e ainda não está na App Store.
 
 ## Só a ferramenta de linha de comando
 

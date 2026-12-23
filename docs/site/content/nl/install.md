@@ -15,7 +15,7 @@ USB-adapters hebben een driver nodig voor hun USB-chip. Windows 10 en 11 vinden 
 
 ## macOS 13 en nieuwer (Apple Silicon)
 
-Download `Caruspex-<version>-macos.dmg`, open het en sleep Caruspex naar Apps. Omdat de app nog niet genotariseerd is, open je hem de eerste keer met een rechtsklik en "Open".
+Download `Caruspex-<version>-macos.dmg`, open het en sleep Caruspex naar Apps. De app is nog niet genotariseerd, daarom weigert macOS de eerste start. Open dan Systeeminstellingen, Privacy en beveiliging, en klik onderaan op "Open toch". Dat is maar één keer nodig.
 
 ## Linux (x86_64)
 
@@ -29,6 +29,14 @@ Om seriële adapters zonder `sudo` te gebruiken, voeg je jezelf één keer toe a
 ```
 sudo usermod -aG dialout $USER
 ```
+
+## Android 7 en nieuwer
+
+`Caruspex-<version>-android-arm64.apk`: Voor telefoons en tablets met een 64-bits ARM-processor, en dat zijn ze bijna allemaal. Open het bestand en sta de browser één keer toe onbekende apps te installeren. Android vraagt dat omdat de app niet uit de Play Store komt.
+
+## iPhone en iPad
+
+De iPhone-app wordt getest via TestFlight en staat nog niet in de App Store.
 
 ## Alleen het opdrachtregelprogramma
 

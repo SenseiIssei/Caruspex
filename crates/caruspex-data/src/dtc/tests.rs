@@ -683,6 +683,21 @@ fn codes_of_the_seventh_import() {
     assert_eq!(brand_family("Maxus"), "MAXUS");
 }
 
+/// A bulletin on the Polestar 2 (10249196) names P1A60, so its text has to
+/// come up for the car it was written for.
+#[test]
+fn a_polestar_gets_the_texts_of_the_volvo_family() {
+    let _lang = english();
+    assert_eq!(brand_family("Polestar"), "VOLVO");
+    assert_eq!(brand_family_label("VOLVO"), "Volvo/Polestar");
+    let polestar = lookup_dtc("P1A60", "Polestar");
+    assert!(polestar.known);
+    assert_eq!(polestar.text, lookup_dtc("P1A60", "Volvo").text);
+    // An open maker code (LYV) finds the same family.
+    let either = ["Volvo".to_string(), "Polestar".to_string()];
+    assert_eq!(brand_for_codes("", &either), "Volvo");
+}
+
 #[test]
 fn suzuki_saab_and_isuzu_have_their_own_codes() {
     let _lang = english();

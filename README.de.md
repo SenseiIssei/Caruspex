@@ -4,6 +4,34 @@
 [English](README.md) · **Deutsch** · [Español](README.es.md) · [Français](README.fr.md) · [Português](README.pt.md) · [Italiano](README.it.md) · [Nederlands](README.nl.md) · [Polski](README.pl.md) · [Čeština](README.cs.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · [Türkçe](README.tr.md) · [العربية](README.ar.md) · [中文](README.zh.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [हिन्दी](README.hi.md) · [Bahasa Indonesia](README.id.md)
 <!-- /languages -->
 
+Freie Fahrzeugdiagnose für Windows, Linux und macOS, geschrieben in Rust mit einer Tauri-2-Oberfläche. Ein Kabel oder Dongle, eine Software, in 18 Sprachen.
+
+![Übersicht](docs/de/screenshot-overview.png)
+
+<!-- start -->
+## In drei Schritten loslegen
+
+**1. Ein Adapter für die Diagnosebuchse**
+
+| Dein Auto | Was passt |
+|---|---|
+| Fast jedes Auto: Benziner ab 2001, Diesel ab 2004, in den USA ab 1996 | Ein [ELM327-Adapter](https://senseiissei.github.io/Caruspex/de/elm327-bluetooth.html) über USB, Bluetooth oder WLAN, oder ein [OBDLink](https://senseiissei.github.io/Caruspex/de/obdlink-stn.html) |
+| VW, Audi, Seat und Skoda von etwa 1990 bis 2004 | Ein [KKL-Kabel](https://senseiissei.github.io/Caruspex/de/kkl.html) (VAG 409.1), am besten mit FTDI-Chip: Es erreicht alle Steuergeräte |
+| BMW und Mini ab der F-Reihe | Ein ELM327-Adapter oder ein [ENET-Kabel](https://senseiissei.github.io/Caruspex/de/enet.html) |
+
+Noch kein Adapter? Das eingebaute Demo-Auto zeigt alles auch ohne. Alle anderen Kabel stehen unter [Adapter und Interfaces](https://senseiissei.github.io/Caruspex/de/interfaces.html).
+
+**2. Herunterladen, kostenlos und ohne Konto**
+
+[Windows](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-windows-x64-setup.exe) · [macOS (Apple Silicon)](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) · [Linux AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) · [Debian, Ubuntu](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) · [Android](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) · [alle Dateien](https://github.com/SenseiIssei/Caruspex/releases/latest)
+
+Die Pakete sind noch nicht signiert, darum fragt das System einmal nach. Windows: "Weitere Informationen", dann "Trotzdem ausführen". macOS: nach dem ersten Versuch Systemeinstellungen, Datenschutz & Sicherheit, "Dennoch öffnen". Android: die Datei öffnen und dem Browser einmal erlauben, unbekannte Apps zu installieren. Android fragt, weil die App nicht aus dem Play Store kommt.
+
+**3. Einstecken, Zündung an, "Adapter suchen"**
+
+Caruspex zeigt, was es gefunden hat, ein Klick verbindet. Es liest; Fehler löschen oder ein Teil bewegen tut es nur, nachdem es dich gefragt hat. Die iPhone-App ist über TestFlight im Test und noch nicht im App Store. Ausprobiert ist es bisher nur an wenigen echten Autos, ein [Testbericht](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) hilft deshalb allen.
+<!-- /start -->
+
 <!-- docs -->
 **Dokumentation:** [Installieren, erste Schritte, jeder Adapter und jede Schnittstelle, Datenschutz, häufige Fragen](https://senseiissei.github.io/Caruspex/de/index.html), in allen 18 Sprachen.
 
@@ -14,11 +42,7 @@
 **Mitmachen:** Code, Übersetzungen und Testberichte sind willkommen, siehe [CONTRIBUTING.md](CONTRIBUTING.md) (auf Englisch, mit einem kurzen deutschen Teil).
 <!-- /contrib -->
 
-Freie Fahrzeugdiagnose für Windows, Linux und macOS, geschrieben in Rust mit einer Tauri-2-Oberfläche. Ein Kabel oder Dongle, eine Software, in 18 Sprachen.
-
 Der Name kommt vom Haruspex, dem antiken Deuter, der aus den Innereien las. Hier eben aus denen des Autos.
-
-![Übersicht](docs/de/screenshot-overview.png)
 
 ## Was es kann
 
@@ -28,6 +52,7 @@ Der Name kommt vom Haruspex, dem antiken Deuter, der aus den Innereien las. Hier
 - Zu jeder Generation: welcher Diagnosestecker, wo er sitzt, welches Protokoll, und ob OBD-II, KKL oder nur die Herstellerdiagnose geht
 - VIN-Prüfer für jede Fahrgestellnummer: Hersteller, Land, Modelljahr, Prüfziffer, Modellcode
 - Garage: jedes Auto wird an seiner VIN wiedererkannt, mit Verlauf aller Prüfungen und Kilometerstände
+- Bauteilprüfungen (Modus 06) im Verlauf: die Garage zeigt, ob ein Wert auf seine Grenze zuläuft, lange vor der Warnlampe
 - Suchläufe aller Steuergeräte je Auto gemerkt, mit Vergleich zweier Suchläufe: neue und verschwundene Fehlercodes, andere Software, anderes Steuergerät
 ![Fahrzeuge](docs/de/screenshot-vehicles.png)
 
@@ -177,7 +202,7 @@ Was womit geht, ist der Punkt, an dem die meisten Diagnoseprogramme schwammig we
 |---|---|---|
 | Motorfehler lesen und löschen | ja | ja |
 | Live-Werte, Freeze Frame, Bereitschaftstests | ja | ja |
-| ABS, Airbag, Kombi, Komfort | **nein** | ja |
+| ABS, Airbag, Kombi, Komfort | über CAN, ab etwa 2008 | ja |
 | Messwertblöcke der Herstellerdiagnose | **nein** | ja |
 | **Drosselklappe anlernen** | **nein** | ja |
 
@@ -240,9 +265,10 @@ Fertige Pakete liegen auf der [Release-Seite](https://github.com/SenseiIssei/Car
 | macOS ab 13, Apple Silicon | `Caruspex-<version>-macos.dmg` | App in den Programme-Ordner ziehen |
 | Linux, x86_64 | `Caruspex-<version>-linux-x86_64.AppImage` | `chmod +x` und starten |
 | Debian und Ubuntu, 64 Bit | `Caruspex-<version>-linux-amd64.deb` | Installieren mit `sudo apt install ./Caruspex-<version>-linux-amd64.deb` |
+| Android 7 und neuer (ARM, 64-bit) | `Caruspex-<version>-android-arm64.apk` | Die Datei öffnen und dem Browser einmal erlauben, unbekannte Apps zu installieren. Android fragt, weil die App nicht aus dem Play Store kommt. |
 | Nur das Konsolenwerkzeug | `caruspex_cli-<version>-windows-x64.zip`, `caruspex_cli-<version>-linux-x86_64.tar.gz`, `caruspex_cli-<version>-macos.tar.gz` | Für Skripte und Server, ohne Oberfläche |
 
-Die Pakete sind noch nicht signiert. Windows SmartScreen fragt beim ersten Start nach („Weitere Informationen“, „Trotzdem ausführen“), unter macOS die App beim ersten Mal mit Rechtsklick und „Öffnen“ starten.
+Die Pakete sind noch nicht signiert, darum fragt das System einmal nach. Windows: "Weitere Informationen", dann "Trotzdem ausführen". macOS: nach dem ersten Versuch Systemeinstellungen, Datenschutz & Sicherheit, "Dennoch öffnen".
 
 ## Was gebaut wird
 

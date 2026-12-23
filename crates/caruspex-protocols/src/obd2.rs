@@ -936,7 +936,8 @@ impl<'a> Obd2<'a> {
                 self.elm.set_headers(false);
                 result.sources.clear();
             }
-            *cut |= result.incomplete;
+            // Silence the second time does not make the first answer whole.
+            *cut |= result.incomplete || !result.ok();
         }
         if !result.ok() {
             return Err((result.status, result.message));
@@ -987,11 +988,13 @@ impl<'a> Obd2<'a> {
     /// On the K-line a unit without stored codes
     /// may stay silent (SAE J1979), so silence alone only counts as "no
     /// faults" while the car still answers the request every car must
-    /// answer (0100).
+    /// answer (0100), and only on the K-line and J1850: on CAN a unit
+    /// without codes says so.
     pub fn read_faults(&mut self) -> Result<Vec<Fault>, String> {
         let mut cut = false;
         let stored = self.read_codes("03", 0x03, l("gespeichert", "stored"), &mut cut);
-        let answered = stored.is_ok();
+        let mut answered = stored.is_ok();
+        let refused = matches!(stored, Err((ElmStatus::Negative, _)));
         let mut all = match stored {
             Ok(codes) => codes,
             Err((ElmStatus::AdapterError | ElmStatus::BusError, message)) => return Err(message),
@@ -1003,7 +1006,11 @@ impl<'a> Obd2<'a> {
         ];
         for (service, sid, kind) in extra {
             let codes = match self.read_codes(service, sid, kind, &mut cut) {
-                Ok(codes) => codes,
+                Ok(codes) => {
+                    // On the K-line only 03 speaks for the stored codes.
+                    answered |= self.elm.is_can();
+                    codes
+                }
                 Err((ElmStatus::AdapterError, message)) => return Err(message),
                 Err(_) => Vec::new(),
             };
@@ -1019,17 +1026,36 @@ impl<'a> Obd2<'a> {
         if cut {
             return Err(cut_list_error(all.iter().map(|f| f.code.as_str())));
         }
-        if !answered && all.is_empty() {
-            let alive = self.elm.request("0100", 0x01, DEFAULT_REQUEST_TIMEOUT_MS);
-            if !alive.ok() {
+        if (refused || !answered) && all.is_empty() {
+            self.still_answers()?;
+            // On CAN a unit without codes says so. Only on the K-line and
+            // J1850 it may stay silent, and a refusal (7F 03) is not silence.
+            if refused || self.elm.is_can() {
                 return Err(l(
-                    "Das Auto antwortet nicht mehr. Ist die Zündung noch an?",
-                    "The car no longer answers. Is the ignition still on?",
+                    "Das Auto antwortet, aber nicht auf die Frage nach dem Fehlerspeicher.",
+                    "The car answers, but not the question about its fault memory.",
                 )
                 .to_string());
             }
         }
         Ok(all)
+    }
+
+    /// Asked after silence: a car that answers nothing at all has not said
+    /// that its memory is empty.
+    fn still_answers(&mut self) -> Result<(), String> {
+        if self
+            .elm
+            .request("0100", 0x01, DEFAULT_REQUEST_TIMEOUT_MS)
+            .ok()
+        {
+            return Ok(());
+        }
+        Err(l(
+            "Das Auto antwortet nicht mehr. Ist die Zündung noch an?",
+            "The car no longer answers. Is the ignition still on?",
+        )
+        .to_string())
     }
 
     /// Only the pending codes (07): what the control units noticed on this
@@ -1532,7 +1558,10 @@ impl<'a> Obd2<'a> {
     /// gets no answer. The values of each frame are the PIDs the control unit
     /// lists as supported for it; if it does not list them, a fixed set of
     /// the usual ones.
-    pub fn read_freeze_frames(&mut self, max_frames: usize) -> Vec<FreezeFrame> {
+    ///
+    /// `Err` when the adapter or the bus failed before the first frame, or the
+    /// car no longer answers anything: that is not "no freeze frame stored".
+    pub fn read_freeze_frames(&mut self, max_frames: usize) -> Result<Vec<FreezeFrame>, String> {
         let mut out = Vec::new();
         let mut frame: i32 = 0;
         while (frame as usize) < max_frames && frame <= 0xFF {
@@ -1540,6 +1569,16 @@ impl<'a> Obd2<'a> {
             // is empty, and so are all after it.
             let trigger = self.elm.request(&format!("0202{frame:02X}"), 0x02, 4000);
             if !trigger.ok() {
+                let failed = matches!(
+                    trigger.status,
+                    ElmStatus::AdapterError | ElmStatus::BusError
+                );
+                if failed && out.is_empty() {
+                    return Err(trigger.message);
+                }
+                if out.is_empty() {
+                    self.still_answers()?;
+                }
                 break;
             }
 
@@ -1605,7 +1644,7 @@ impl<'a> Obd2<'a> {
             out.extend(found);
             frame += 1;
         }
-        out
+        Ok(out)
     }
 
     /// Mode 09: VIN, calibration ID, checksum, control unit name. Anything

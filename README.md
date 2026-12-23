@@ -4,16 +4,6 @@
 **English** · [Deutsch](README.de.md) · [Español](README.es.md) · [Français](README.fr.md) · [Português](README.pt.md) · [Italiano](README.it.md) · [Nederlands](README.nl.md) · [Polski](README.pl.md) · [Čeština](README.cs.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · [Türkçe](README.tr.md) · [العربية](README.ar.md) · [中文](README.zh.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [हिन्दी](README.hi.md) · [Bahasa Indonesia](README.id.md)
 <!-- /languages -->
 
-<!-- docs -->
-**Documentation:** [install, first steps, every adapter and interface, privacy, FAQ](https://senseiissei.github.io/Caruspex/en/index.html), in all 18 languages.
-
-**Without installing:** [Caruspex Web](https://senseiissei.github.io/Caruspex/web/index.html?lang=en) reads and clears fault codes in Chrome or Edge (prototype), and the [fault code database](https://senseiissei.github.io/Caruspex/en/dtc/index.html) explains more than 3,400 generic codes, each on its own page.
-<!-- /docs -->
-
-<!-- contrib -->
-**Contributing:** code, translations and test reports are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
-<!-- /contrib -->
-
 [![Build](https://github.com/SenseiIssei/Caruspex/actions/workflows/build.yml/badge.svg)](https://github.com/SenseiIssei/Caruspex/actions/workflows/build.yml)
 ![Rust](https://img.shields.io/badge/Rust-2024-orange)
 ![Tauri 2](https://img.shields.io/badge/Tauri-2-24c8db)
@@ -29,8 +19,39 @@ control units byte by byte over a KKL K-Line cable.
 
 ![Overview with live gauges](docs/screenshot-overview.png)
 
-**[Download for Windows, Linux or macOS](https://github.com/SenseiIssei/Caruspex/releases/latest)**, free,
-no account, no tracking. No car at hand? Start it with `--demo` and try everything on the built-in demo car.
+<!-- start -->
+## Start in three steps
+
+**1. An adapter for the diagnostic socket**
+
+| Your car | What fits |
+|---|---|
+| Almost any car: petrol from 2001, diesel from 2004, in the US from 1996 | An [ELM327 adapter](https://senseiissei.github.io/Caruspex/en/elm327-bluetooth.html) over USB, Bluetooth or Wi-Fi, or an [OBDLink](https://senseiissei.github.io/Caruspex/en/obdlink-stn.html) |
+| VW, Audi, Seat and Skoda from about 1990 to 2004 | A [KKL cable](https://senseiissei.github.io/Caruspex/en/kkl.html) (VAG 409.1), best with an FTDI chip: it reaches every control unit |
+| BMW and Mini from the F series on | An ELM327 adapter, or an [ENET cable](https://senseiissei.github.io/Caruspex/en/enet.html) |
+
+No adapter yet? The built-in demo car shows you everything without one. All other cables are under [adapters and interfaces](https://senseiissei.github.io/Caruspex/en/interfaces.html).
+
+**2. Download, free and without an account**
+
+[Windows](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-windows-x64-setup.exe) · [macOS (Apple Silicon)](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) · [Linux AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) · [Debian, Ubuntu](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) · [Android](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) · [all files](https://github.com/SenseiIssei/Caruspex/releases/latest)
+
+The packages are not signed yet, so the system asks once. Windows: "More info", then "Run anyway". macOS: after the first try, System Settings, Privacy & Security, "Open Anyway". Android: open the file and allow your browser once to install unknown apps. Android asks because the app does not come from the Play Store.
+
+**3. Plug in, ignition on, "Find adapters"**
+
+Caruspex lists what it found, one click connects. It reads; it only clears fault codes or moves a part after asking you. The iPhone app is in test through TestFlight and not in the App Store yet. Only a few real cars have been tried so far, so a [test report](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) helps everyone.
+<!-- /start -->
+
+<!-- docs -->
+**Documentation:** [install, first steps, every adapter and interface, privacy, FAQ](https://senseiissei.github.io/Caruspex/en/index.html), in all 18 languages.
+
+**Without installing:** [Caruspex Web](https://senseiissei.github.io/Caruspex/web/index.html?lang=en) reads and clears fault codes in Chrome or Edge (prototype), and the [fault code database](https://senseiissei.github.io/Caruspex/en/dtc/index.html) explains more than 3,400 generic codes, each on its own page.
+<!-- /docs -->
+
+<!-- contrib -->
+**Contributing:** code, translations and test reports are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
+<!-- /contrib -->
 
 The name comes from the *haruspex*, the Roman seer who read omens from the entrails. Caruspex reads the car's.
 
@@ -40,32 +61,6 @@ Japanese, Korean, Hindi and Indonesian. It follows the system language, can be s
 forced per run with `--language fr` and so on. How translations are made and checked is in
 [translations/TRANSLATING.md](translations/TRANSLATING.md).
 
-## Highlights
-
-- **Two complete diagnostic stacks**: standard OBD-II/EOBD through any ELM327 adapter, and VW/Audi
-  manufacturer diagnostics (KWP1281 and KWP2000) over a raw KKL K-Line cable.
-- **Protocols implemented from scratch**: KWP1281 acknowledges every single byte with its one's complement,
-  something ELM327 firmware cannot do. Caruspex drives the K-Line itself, including the 5-baud wake-up
-  address that is bit-banged by toggling the serial break signal with deadline-based timing, so OS
-  scheduling jitter does not accumulate across the ten bits.
-- **Automatic protocol detection**: after the wake-up, the ECU's two key bytes tell whether it speaks
-  KWP1281 or KWP2000 (ISO 14230); Caruspex switches accordingly.
-- **Modular Rust workspace**: one crate per area (adapter links, protocols, network and CAN, vehicles, data,
-  recordings, analysis, demo car, command-line tool), and the Tauri application on top. The core knows nothing
-  about the interface, so the app and the command-line tool run on exactly the same code.
-- **Tested without a car**: simulated ECUs (`crates/caruspex-protocols/tests/common/`) reproduce the
-  byte-by-byte handshake, fake gateways stand in for ENET and DoIP, a fake J2534 driver covers the PassThru path,
-  and a Python ELM327 simulator allows end-to-end runs of the app.
-- **One set of translations**: the core and the interface share the same translation files in
-  `translations/<code>/`, in 18 languages. The core looks its texts up by the English text, the interface builds
-  its catalogs from the same files.
-- **Recognises every car**: a VIN decoder with 365 manufacturer codes and a catalog of more than 2,100
-  model generations since 1980 tell which car is connected and what works with it.
-- **Built-in demo car**: an in-process ELM327 with an engine and a gearbox on CAN, so everything can be tried
-  without hardware.
-- **Generated data, not hand-typed**: about 9,700 trouble codes, many of them computed from regular code families
-  (per cylinder, per bank, per oxygen sensor) by `tools/gen_dtc.py`.
-
 ## Features
 
 ### Knows the car
@@ -74,6 +69,7 @@ forced per run with `--language fr` and so on. How translations are made and che
 - For every generation: which diagnostic connector, where it sits, which protocol, and whether OBD-II, a KKL cable or only the maker's own tools will work.
 - A VIN checker for any VIN: manufacturer, country, model year, check digit, model code.
 - A garage that recognises every car by its VIN and keeps the history of its checks and odometer readings.
+- Component tests (mode 06) over time: the garage shows whether a value is heading for its limit, long before the warning lamp.
 - Scans of all control units kept per car, with a comparison of two of them: new and gone fault codes, other software, another unit.
 
 ![Vehicles](docs/screenshot-vehicles.png)
@@ -240,7 +236,7 @@ Proprietary interfaces such as Delphi DS150E, Autocom or VAS 5054A are not suppo
 |---|---|---|
 | Read and clear engine faults | yes | yes |
 | Live data, freeze frame, readiness | yes | yes |
-| ABS, airbag, instrument cluster, comfort | **no** | yes |
+| ABS, airbag, instrument cluster, comfort | over CAN, from about 2008 | yes |
 | Manufacturer measuring blocks | **no** | yes |
 | **Throttle body adaptation** | **no** | yes |
 
@@ -259,6 +255,32 @@ Adaptation channels and output tests are currently implemented on the KWP1281 pa
 application says so instead of failing silently.
 
 VW, Audi, Seat and Skoda from about 2004 to 2012 use VW TP 2.0 over CAN. The app reaches all control units there through a raw CAN interface (J2534, SLCAN, SocketCAN, PCAN, Kvaser). The command line program (`caruspex_cli tp20`) also does it through an ELM327 or STN adapter, read-only. So far this is tested against simulated control units, not on a car.
+
+## Highlights
+
+- **Two complete diagnostic stacks**: standard OBD-II/EOBD through any ELM327 adapter, and VW/Audi
+  manufacturer diagnostics (KWP1281 and KWP2000) over a raw KKL K-Line cable.
+- **Protocols implemented from scratch**: KWP1281 acknowledges every single byte with its one's complement,
+  something ELM327 firmware cannot do. Caruspex drives the K-Line itself, including the 5-baud wake-up
+  address that is bit-banged by toggling the serial break signal with deadline-based timing, so OS
+  scheduling jitter does not accumulate across the ten bits.
+- **Automatic protocol detection**: after the wake-up, the ECU's two key bytes tell whether it speaks
+  KWP1281 or KWP2000 (ISO 14230); Caruspex switches accordingly.
+- **Modular Rust workspace**: one crate per area (adapter links, protocols, network and CAN, vehicles, data,
+  recordings, analysis, demo car, command-line tool), and the Tauri application on top. The core knows nothing
+  about the interface, so the app and the command-line tool run on exactly the same code.
+- **Tested without a car**: simulated ECUs (`crates/caruspex-protocols/tests/common/`) reproduce the
+  byte-by-byte handshake, fake gateways stand in for ENET and DoIP, a fake J2534 driver covers the PassThru path,
+  and a Python ELM327 simulator allows end-to-end runs of the app.
+- **One set of translations**: the core and the interface share the same translation files in
+  `translations/<code>/`, in 18 languages. The core looks its texts up by the English text, the interface builds
+  its catalogs from the same files.
+- **Recognises every car**: a VIN decoder with 365 manufacturer codes and a catalog of more than 2,100
+  model generations since 1980 tell which car is connected and what works with it.
+- **Built-in demo car**: an in-process ELM327 with an engine and a gearbox on CAN, so everything can be tried
+  without hardware.
+- **Generated data, not hand-typed**: about 9,700 trouble codes, many of them computed from regular code families
+  (per cylinder, per bank, per oxygen sensor) by `tools/gen_dtc.py`.
 
 ## Tech stack
 
@@ -315,10 +337,10 @@ Ready-made packages are on the [releases page](https://github.com/SenseiIssei/Ca
 | macOS 13 and newer, Apple Silicon | `Caruspex-<version>-macos.dmg` | Drag the app to Applications |
 | Linux, x86_64 | `Caruspex-<version>-linux-x86_64.AppImage` | `chmod +x` and start it |
 | Debian and Ubuntu, 64-bit | `Caruspex-<version>-linux-amd64.deb` | Install with `sudo apt install ./Caruspex-<version>-linux-amd64.deb` |
+| Android 7 and newer (ARM, 64-bit) | `Caruspex-<version>-android-arm64.apk` | Open the file and allow your browser once to install unknown apps. Android asks because the app does not come from the Play Store. |
 | Command-line tool only | `caruspex_cli-<version>-windows-x64.zip`, `caruspex_cli-<version>-linux-x86_64.tar.gz`, `caruspex_cli-<version>-macos.tar.gz` | For scripts and servers, no interface |
 
-The packages are not signed yet. Windows SmartScreen asks on the first start ("More info", "Run anyway"); on macOS
-open the app the first time with right click and "Open".
+The packages are not signed yet, so the system asks once. Windows: "More info", then "Run anyway". macOS: after the first try, System Settings, Privacy & Security, "Open Anyway".
 
 ## Building
 

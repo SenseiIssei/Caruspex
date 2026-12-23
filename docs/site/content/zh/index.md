@@ -4,6 +4,8 @@ Caruspex 是一款免费的汽车和摩托车诊断软件。它可以在 Windows
 
 ![带实时仪表的总览](screenshot-overview.png)
 
+{{start}}
+
 ## 它能做什么
 
 - 读取和清除故障码，用通俗的话解释，并告诉你还能不能继续开。

@@ -15,7 +15,7 @@ USB adaptörler, USB çipleri için bir sürücüye ihtiyaç duyar. Windows 10 v
 
 ## macOS 13 ve sonrası (Apple Silicon)
 
-`Caruspex-<version>-macos.dmg` dosyasını indirin, açın ve Caruspex'i Uygulamalar klasörüne sürükleyin. Uygulama henüz noter onaylı olmadığından, ilk seferde sağ tıklayıp "Aç" ile açın.
+`Caruspex-<version>-macos.dmg` dosyasını indirin, açın ve Caruspex'i Uygulamalar klasörüne sürükleyin. Uygulama henüz noter onaylı olmadığından macOS ilk açılışı reddeder. Ardından Sistem Ayarları, Gizlilik ve Güvenlik bölümünü açın ve en altta "Yine de Aç"a tıklayın. Bu yalnızca bir kez gerekir.
 
 ## Linux (x86_64)
 
@@ -29,6 +29,14 @@ Seri adaptörleri `sudo` olmadan kullanmak için kendinizi bir kez `dialout` gru
 ```
 sudo usermod -aG dialout $USER
 ```
+
+## Android 7 ve sonrası
+
+`Caruspex-<version>-android-arm64.apk`: 64 bit ARM işlemcili telefon ve tabletler için, yani neredeyse hepsi. Dosyayı açın ve tarayıcıya bir kez bilinmeyen uygulamaları yükleme izni verin. Uygulama Play Store'dan gelmediği için Android bunu sorar.
+
+## iPhone ve iPad
+
+iPhone uygulaması TestFlight üzerinden test ediliyor ve henüz App Store'da değil.
 
 ## Yalnızca komut satırı aracı
 

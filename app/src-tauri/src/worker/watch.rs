@@ -12,6 +12,7 @@ use serde_json::json;
 
 use super::Worker;
 use super::convert::{fault_row, is_permanent_kind, status_row};
+use super::faults::with_brand_texts;
 use crate::rows::FaultRow;
 use crate::texts::args;
 
@@ -102,6 +103,14 @@ impl FaultWatch {
         self.known.clear();
     }
 
+    /// One control unit was cleared. The next look notes what the car still
+    /// has without an alarm; what comes after it is news.
+    pub(super) fn unit_cleared(&mut self) {
+        self.cleared();
+        self.started = false;
+        self.last = None;
+    }
+
     /// Switched on again later it starts anew. True if the interface still
     /// says that nothing could be read.
     pub(super) fn switched_off(&mut self) -> bool {
@@ -158,7 +167,11 @@ impl Worker {
     /// live loop went to it.
     pub(super) fn look_for_new_faults(&mut self) -> bool {
         let now = Instant::now();
-        if !self.settings.watch_faults || !self.watch.due(now) || self.elm.listen_only() {
+        if !self.settings.watch_faults
+            || !self.watch.due(now)
+            || self.elm.listen_only()
+            || self.elm.without_obd()
+        {
             return false;
         }
         let answer = self.with_obd(|o| o.read_pending_faults());
@@ -170,7 +183,8 @@ impl Worker {
         self.watch.last = Some(now);
         // Silence, a refusal and half an answer are not "no faults": what is
         // known stays, and the interface says that nothing could be read.
-        let (pending, whole) = answer.unwrap_or_default();
+        let (mut pending, whole) = answer.unwrap_or_default();
+        with_brand_texts(&mut pending, self.car_family.as_deref().unwrap_or_default());
         self.tell_unread(!whole);
         if self.watch.started {
             // The codes in front of a gap are right, so they count.
@@ -207,6 +221,17 @@ impl Worker {
             )
         });
         self.emit("fault_watch", json!({ "read": !unread }));
+    }
+
+    /// The fault memory was read and is shown, by whichever page: none of
+    /// this is news later. Returns what came up while the connection was gone.
+    pub(super) fn faults_shown(&mut self, faults: &[Fault]) -> Vec<Fault> {
+        if self.watch.after_break() {
+            // The adapter is back, not necessarily in the same car.
+            let vin = self.read_car_vin();
+            self.watch.car_is(&vin);
+        }
+        self.watch.remember(faults)
     }
 
     pub(super) fn report_new_faults(&mut self, new: &[Fault]) {

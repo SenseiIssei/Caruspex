@@ -3,6 +3,7 @@
 // everything, which the backend applies as the zoom of the web view so
 // charts and the X-ray view keep their mouse positions.
 import { call } from "../api";
+import { updateSystemBars } from "./systemBars";
 
 // The translation context of texts that only screen readers and keyboard
 // users meet (names of icon buttons, step buttons).
@@ -15,6 +16,7 @@ export function setHighContrast(on: boolean): void {
   if (typeof document === "undefined") return;
   if (on) document.documentElement.dataset.contrast = "high";
   else delete document.documentElement.dataset.contrast;
+  updateSystemBars();
 }
 
 export function setFontScale(percent: number): void {

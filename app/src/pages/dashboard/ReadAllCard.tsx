@@ -1,0 +1,138 @@
+// The card of "Alles auslesen" on the start page: the steps with what each
+// one found, filled in while the car answers (state/readAll.ts).
+import type { ReactNode } from "react";
+import { Icon } from "../../components/Icon";
+import { Button, Card, Progress, Spinner } from "../../components/ui";
+import { translator } from "../../i18n";
+import { navigate } from "../../shell/nav";
+import type { PageId } from "../../shell/pages";
+import { stopReading, useReadAll, type StepId, type StepState } from "../../state/readAll";
+import { useSession } from "../../state/session";
+
+const tr = translator("caruspex::DashboardPage");
+const te = translator("caruspex::EcuPage");
+
+const MARK = {
+  waiting: { icon: "clock", tone: "var(--text-faint)" },
+  done: { icon: "check-circle", tone: "var(--good)" },
+  failed: { icon: "info", tone: "var(--warn)" },
+  stopped: { icon: "info", tone: "var(--text-faint)" },
+} as const;
+
+function Step({ state, title, page, children }: { state: StepState; title: string; page?: PageId; children: ReactNode }) {
+  const open = page && state === "done";
+  return (
+    <li className="read-all-step" aria-current={state === "running" ? "step" : undefined}>
+      <span className="read-all-mark">
+        {state === "running" ? <Spinner size={18} /> : <Icon name={MARK[state].icon} size={18} style={{ color: MARK[state].tone }} />}
+      </span>
+      <div className="read-all-texts">
+        <div className="read-all-title">{title}</div>
+        <div className="subtle">{state === "waiting" ? tr("Kommt noch") : state === "stopped" ? te("Abgebrochen.") : null}</div>
+        {children}
+      </div>
+      {open ? (
+        <Button variant="ghost" icon="chevron-right" aria-label={title} onClick={() => navigate(page)} />
+      ) : null}
+    </li>
+  );
+}
+
+function CarStep({ state }: { state: StepState }) {
+  const vin = useSession((s) => s.vin);
+  const identity = useSession((s) => s.identity);
+  let text = "";
+  if (state === "failed") text = tr("Das Auto hat keine Fahrgestellnummer gemeldet.");
+  else if (identity) text = identity.known ? [identity.title, identity.subtitle].filter(Boolean).join(" · ") : vin;
+  return (
+    <Step state={state} title={tr("Auto erkennen")}>
+      <div className="subtle">{text}</div>
+    </Step>
+  );
+}
+
+function FaultsStep({ state }: { state: StepState }) {
+  const faults = useSession((s) => s.faults);
+  const status = useSession((s) => s.status);
+  const parts: string[] = [];
+  if (state === "failed") parts.push(tr("Der Fehlerspeicher ließ sich nicht lesen."));
+  else if (state === "done") {
+    const n = faults.length;
+    parts.push(n === 0 ? tr("Kein Fehler gespeichert.") : n === 1 ? tr("1 Eintrag im Fehlerspeicher.") : tr("%1 Einträge im Fehlerspeicher.", n));
+    const open = status?.monitorReady.filter((ready) => !ready).length ?? 0;
+    if (open > 0) parts.push(`${open === 1 ? tr("1 Bereitschaftstest noch offen") : tr("%1 Bereitschaftstests noch offen", open)}.`);
+  }
+  return (
+    <Step state={state} title={tr("Fehler und Bereitschaft")} page="faults">
+      <div className="subtle">{parts.join(" ")}</div>
+    </Step>
+  );
+}
+
+function UnitsStep({ state }: { state: StepState }) {
+  const { unit, note } = useReadAll((s) => ({ unit: s.unit, note: s.unitsNote }));
+  const units = useSession((s) => s.udsEcus);
+  const leftOut = useSession((s) => s.udsLeftOut);
+  const started = state !== "waiting";
+  let text = "";
+  if (state === "running" && unit) text = te("Frage %1 (%2 von %3)", unit.name, unit.index + 1, unit.total);
+  else if (state === "done") {
+    text = te("%1 Steuergeräte gefunden, %2 davon mit Fehlern.", units.length, units.filter((u) => u.dtcs.length > 0).length);
+  } else if (state === "failed") {
+    text =
+      note ||
+      te("Kein Steuergerät hat geantwortet. Manche Autos lassen über die Buchse nur das Motorsteuergerät antworten, dann hilft nur die Werkstatt.");
+  }
+  return (
+    <Step state={state} title={tr("Jedes Steuergerät einzeln")} page="ecus">
+      <div className="subtle">{text}</div>
+      {state === "running" && unit ? <Progress value={(unit.index / unit.total) * 100} /> : null}
+      {started && units.length > 0 ? (
+        <ul className="read-all-units">
+          {units.map((u) => (
+            <li key={`${u.request}-${u.response}`} className={u.dtcs.length > 0 ? "bad" : undefined}>
+              {u.name}
+              {u.dtcs.length > 0 ? <strong>{u.dtcs.length}</strong> : null}
+              {!u.dtcsRead ? <span className="faint">{tr("Fehler nicht lesbar")}</span> : null}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {/* The count alone would read as if every unit had been asked. */}
+      {started && leftOut.length > 0 ? (
+        <div className="subtle">
+          {tr("Nicht gefragt, weil das die Alarmanlage auslösen kann: %1", leftOut.map((u) => u.name).join(", "))}
+        </div>
+      ) : null}
+    </Step>
+  );
+}
+
+const STEP: Record<StepId, (props: { state: StepState }) => ReactNode> = { car: CarStep, faults: FaultsStep, units: UnitsStep };
+
+export function ReadAllCard() {
+  const { steps, running, stopping } = useReadAll((s) => ({ steps: s.steps, running: s.running, stopping: s.stopping }));
+  if (!steps) return null;
+  return (
+    <Card
+      className="read-all fade-in"
+      title={tr("Alles auslesen")}
+      icon="sparkles"
+      actions={
+        running ? (
+          <Button icon="x" disabled={stopping} onClick={stopReading}>
+            {stopping ? tr("Wird abgebrochen ...") : te("Abbrechen")}
+          </Button>
+        ) : undefined
+      }
+    >
+      <div className="subtle">{tr("Es wird nur gelesen, nichts gelöscht oder verstellt.")}</div>
+      <ol className="read-all-steps">
+        {(Object.keys(STEP) as StepId[]).map((id) => {
+          const One = STEP[id];
+          return <One key={id} state={steps[id]} />;
+        })}
+      </ol>
+    </Card>
+  );
+}
