@@ -24,8 +24,8 @@ published, with credit to you if you want it.
 Caruspex runs on the user's computer or phone and talks to a car through an adapter. Examples of what I want to
 hear about:
 
-- the updater installing something that was not signed with the release key, or downloading from anywhere but the
-  releases of this repository (`app/src-tauri/src/update.rs`)
+- the updater installing something that was not signed with the release key or the backup key, or downloading from
+  anywhere but the releases of this repository (`app/src-tauri/src/update.rs`)
 - a file the user opens (a recording for replay, a custom PID CSV, a PID pack, a 3D model, a garage file) that
   makes Caruspex run code, read or write files it should not, or crash in a way that can be abused
 - personal data leaving the computer without the user's action, or "Share recording" and the crash reports
@@ -100,12 +100,14 @@ gh attestation verify Caruspex-<version>-windows-x64-setup.exe --repo SenseiIsse
 ```
 
 Updates installed by the app need none of this: the updater only downloads from this repository's releases over
-HTTPS and installs a package only when its minisign signature matches the public key built into the app
-(`app/src-tauri/src/update.rs`). To check such a signature by hand with [minisign](https://jedisct1.github.io/minisign/):
+HTTPS and installs a package only when its minisign signature matches one of the two public keys built into the
+app (`app/src-tauri/src/update.rs`): the release key, which signs every release, or a backup key, which is kept
+offline for the case that the release key is lost or leaked. To check such a signature by hand with
+[minisign](https://jedisct1.github.io/minisign/):
 
 ```bash
 base64 -d < <file>.sig > <file>.minisig
-# PUBLIC_KEY is the string of the same name in app/src-tauri/src/update.rs
+# PUBLIC_KEY is the string of the same name in app/src-tauri/src/update.rs (or BACKUP_PUBLIC_KEY, if a release says so)
 echo "$PUBLIC_KEY" | base64 -d > caruspex-updater.pub
 minisign -V -p caruspex-updater.pub -m <file> -x <file>.minisig
 ```
@@ -165,6 +167,6 @@ deadlines are mandatory:
 4. **Final report**: for a vulnerability no later than 14 days after a fix or mitigation is available; for an
    incident within one month after the 72-hour notification (Article 14(2)(c), (4)(c)).
 5. **Inform the users** without waiting for the final report: a security advisory, a note in the release, an
-   update through the updater (Article 14(8)). If the updater key may be compromised, say so and do not publish
-   updates signed with it.
+   update through the updater (Article 14(8)). If an updater key may be compromised, say so and do not publish
+   updates signed with it; the other key signs then ([docs/cra/incident.md](docs/cra/incident.md)).
 6. Keep the times, reports and decisions with the advisory (Article 13(7)).

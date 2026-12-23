@@ -65,7 +65,7 @@ function isMisfireCode(code: string): boolean {
 }
 
 function isPending(f: AdviceInput["faults"][number]): boolean {
-  return !f.stored && (f.kind === L("sporadisch", "intermittent") || f.kind === "sporadisch" || f.kind === "intermittent");
+  return !f.stored && (f.pending || f.kind === L("sporadisch", "intermittent") || f.kind === "sporadisch" || f.kind === "intermittent");
 }
 
 function faultUrgency(severity: number, confirmed: boolean, misfire: boolean, flashing: boolean): Urgency {

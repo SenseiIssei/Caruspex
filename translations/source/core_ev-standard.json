@@ -1,0 +1,162 @@
+[
+ {
+  "id": "c-ev-standard-1",
+  "de": "Zelltemperatur im Mittel",
+  "en": "Average cell temperature"
+ },
+ {
+  "id": "c-ev-standard-2",
+  "de": "Verfügbare Batterieleistung",
+  "en": "Battery power available"
+ },
+ {
+  "id": "c-ev-standard-3",
+  "de": "Temperatur der Stromschiene",
+  "en": "Bus bar temperature"
+ },
+ {
+  "id": "c-ev-standard-4",
+  "de": "Zelltemperaturen",
+  "en": "Cell temperatures"
+ },
+ {
+  "id": "c-ev-standard-5",
+  "de": "Unterschied der Zellspannungen",
+  "en": "Cell voltage difference"
+ },
+ {
+  "id": "c-ev-standard-6",
+  "de": "Zellspannungen",
+  "en": "Cell voltages"
+ },
+ {
+  "id": "c-ev-standard-7",
+  "de": "Zertifizierter Batteriezustand",
+  "en": "Certified battery state"
+ },
+ {
+  "id": "c-ev-standard-8",
+  "de": "Stromgrenze beim Laden",
+  "en": "Charging current limit"
+ },
+ {
+  "id": "c-ev-standard-9",
+  "de": "Kälteste Zelle",
+  "en": "Coldest cell"
+ },
+ {
+  "id": "c-ev-standard-10",
+  "de": "Stromgrenze beim Entladen",
+  "en": "Discharging current limit"
+ },
+ {
+  "id": "c-ev-standard-11",
+  "de": "Energie in die Batterie, gesamt",
+  "en": "Energy into the battery, total"
+ },
+ {
+  "id": "c-ev-standard-12",
+  "de": "Energie aus der Batterie, gesamt",
+  "en": "Energy out of the battery, total"
+ },
+ {
+  "id": "c-ev-standard-13",
+  "de": "Entnehmbare Energie",
+  "en": "Energy that can be drawn"
+ },
+ {
+  "id": "c-ev-standard-14",
+  "de": "Energiedurchsatz, gesamt",
+  "en": "Energy throughput, total"
+ },
+ {
+  "id": "c-ev-standard-15",
+  "de": "Ladeleistung der Antriebsbatterie",
+  "en": "Hybrid/EV battery charging power"
+ },
+ {
+  "id": "c-ev-standard-16",
+  "de": "Kühlmittel der Antriebsbatterie",
+  "en": "Hybrid/EV battery coolant temperature"
+ },
+ {
+  "id": "c-ev-standard-17",
+  "de": "Grenzen der Antriebsbatterie",
+  "en": "Hybrid/EV battery limits"
+ },
+ {
+  "id": "c-ev-standard-18",
+  "de": "Temperatur Antriebsbatterie",
+  "en": "Hybrid/EV battery temperature"
+ },
+ {
+  "id": "c-ev-standard-19",
+  "de": "Temperierung der Antriebsbatterie",
+  "en": "Hybrid/EV battery thermal management"
+ },
+ {
+  "id": "c-ev-standard-20",
+  "de": "Gesamtspannung Antriebsbatterie",
+  "en": "Hybrid/EV battery total voltage"
+ },
+ {
+  "id": "c-ev-standard-21",
+  "de": "Empfohlener größter Ladestand",
+  "en": "Recommended highest state of charge"
+ },
+ {
+  "id": "c-ev-standard-22",
+  "de": "Empfohlener kleinster Ladestand",
+  "en": "Recommended lowest state of charge"
+ },
+ {
+  "id": "c-ev-standard-23",
+  "de": "Zertifizierte Energie (SOCE)",
+  "en": "State of certified energy (SOCE)"
+ },
+ {
+  "id": "c-ev-standard-24",
+  "de": "Zertifizierte Reichweite (SOCR)",
+  "en": "State of certified range (SOCR)"
+ },
+ {
+  "id": "c-ev-standard-25",
+  "de": "Akkugesundheit (SOH), Gesamtbatterie",
+  "en": "State of health, whole battery"
+ },
+ {
+  "id": "c-ev-standard-26",
+  "de": "Zeit seit dem letzten Zellausgleich",
+  "en": "Time since the last cell balancing"
+ },
+ {
+  "id": "c-ev-standard-27",
+  "de": "Wärmste Zelle",
+  "en": "Warmest cell"
+ },
+ {
+  "id": "c-ev-standard-28",
+  "de": "kühlt aktiv",
+  "en": "active cooling"
+ },
+ {
+  "id": "c-ev-standard-29",
+  "de": "heizt aktiv",
+  "en": "active heating"
+ },
+ {
+  "id": "c-ev-standard-30",
+  "de": "kühlt passiv",
+  "en": "passive cooling"
+ },
+ {
+  "id": "c-ev-standard-31",
+  "de": "heizt passiv",
+  "en": "passive heating"
+ },
+ {
+  "id": "c-ev-standard-32",
+  "de": "Zustand",
+  "en": "state"
+ }
+]

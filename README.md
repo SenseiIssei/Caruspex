@@ -53,6 +53,10 @@ Caruspex lists what it found, one click connects. It reads; it only clears fault
 **Contributing:** code, translations and test reports are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
 <!-- /contrib -->
 
+<!-- ask -->
+**A question or a problem?** Write a mail to [dev@senseiissei.dev](mailto:dev@senseiissei.dev) or post on [GitHub](https://github.com/SenseiIssei/Caruspex/issues/new/choose), both are fine. On GitHub everyone can read it. Leave out the VIN and other private data if you do not want to share them.
+<!-- /ask -->
+
 The name comes from the *haruspex*, the Roman seer who read omens from the entrails. Caruspex reads the car's.
 
 The application speaks 18 languages, the interface and every fault code text alike: English, German, Spanish,
@@ -117,7 +121,7 @@ forced per run with `--language fr` and so on. How translations are made and che
 ![Cars and motorcycles of the catalog in the X-ray view](docs/xray-cars.png)
 
 ### Live data
-- Every mode 01 value of SAE J1979 up to PID C4: 145 PIDs with more than 300 readings, grouped and searchable.
+- Every mode 01 value of SAE J1979 up to PID C4: 145 PIDs with more than 300 readings, grouped and searchable. Plus 15 for the battery of electric cars, up to PID D2: charging power, cell voltages and temperatures, energy, limits, certified energy and range.
 - Odometer, gear, oil temperature, fuel rate, torque, boost, exhaust temperatures, particulate filter, AdBlue, NOx and hybrid battery, as far as the car reports them.
 - Rolling chart and CSV recording.
 - Smallest, average and largest reading for every value, and your own warning limits with a message on every page and an optional tone.

@@ -495,3 +495,69 @@ fn readiness_monitors_and_defaults() {
         assert!(find_pid(*pid).is_some(), "{pid:#x}");
     }
 }
+
+// Hand made after the two free lists: no recorded answer was found.
+#[test]
+fn battery_values_of_electric_cars() {
+    let _lang = german();
+    // 0x04B0 / 20 = 60 kW; the packs behind it are not read.
+    assert_approx!(decode(0xB3, &[0x01, 0x04, 0xB0, 0x04, 0xB0])[&0], 60.0);
+    assert_approx!(decode(0xB4, &[0x00, 0x41])[&0], 25.0);
+    assert_approx!(decode(0xB6, &[0x00, 0x1F, 0x40])[&0], 400.0);
+
+    let cells = decode(0xB7, &[0x3F, 0x3C, 0x41, 0x3E, 0x46, 0x3A, 0x01]);
+    assert_eq!(cells.len(), 6);
+    assert_eq!((cells[&0], cells[&1], cells[&2]), (20.0, 25.0, 22.0));
+    assert_eq!((cells[&3], cells[&4]), (30.0, 18.0));
+    assert_eq!(text_of(live_key(0xB7, 5), cells[&5]), "kühlt aktiv");
+    // Only what byte A announces.
+    assert_eq!(decode(0xB7, &[0x02, 0x3C, 0x41, 0, 0, 0, 0]).len(), 1);
+
+    assert_eq!(decode(0xB8, &[0x01, 0x2C])[&0], 300.0);
+    let volts = decode(0xB9, &[0x0E, 0x74, 0x0E, 0x92]);
+    assert_approx!(volts[&0], 3.700);
+    assert_approx!(volts[&1], 3.730);
+    assert_approx!(volts[&2], 30.0);
+
+    let limits = decode(0xBA, &[0xFF, 0xFC, 0x18, 0x0F, 0xA0]);
+    assert_approx!(limits[&0], 100.0);
+    assert_approx!(limits[&1], -100.0);
+    assert_approx!(limits[&2], 400.0);
+
+    assert_eq!(decode(0xBB, &[0x00, 0, 0, 0x30, 0x39])[&0], 12345.0);
+    assert_eq!(decode(0xBC, &[0x00, 0, 0, 0x2E, 0xE0])[&0], 12000.0);
+    assert_approx!(decode(0xBD, &[0x00, 0, 3, 0xB6, 0x82])[&0], 24333.0);
+    assert_approx!(decode(0xBE, &[0x00, 0xF0])[&0], 96.0);
+    assert_approx!(decode(0xBF, &[0x00, 0x19, 0x00])[&0], 10.0);
+    assert_approx!(decode(0xC1, &[0x00, 0xC8, 0x00])[&0], 80.0);
+    assert_approx!(decode(0xC2, &[0x00, 0x00, 0xEA, 0x60])[&0], 60.0);
+
+    let certified = decode(0xD2, &[0x03, 0xFF, 0xCC]);
+    assert_approx!(certified[&0], 100.0);
+    assert_approx!(certified[&1], 80.0);
+    assert_eq!(decode(0xD2, &[0x01, 0xFF, 0xCC]).len(), 1);
+}
+
+#[test]
+fn battery_values_that_cannot_be_are_left_out() {
+    let _lang = german();
+    for (pid, data) in [
+        (0xB3, &[0x00, 0xFF, 0xFF][..]),
+        (0xB4, &[0x00, 0x00]),
+        (0xB4, &[0x00, 0xFF]),
+        (0xB6, &[0x00, 0x00, 0x00]),
+        (0xB8, &[0xFF, 0xFF]),
+        (0xB9, &[0x00, 0x00, 0xFF, 0xFF]),
+        (0xBB, &[0x00, 0xFF, 0xFF, 0xFF, 0xFF]),
+        (0xBE, &[0x00, 0x00]),
+        (0xC1, &[0x00, 0xFF, 0xFF]),
+        (0xC2, &[0x00, 0x00, 0x00, 0x00]),
+        // Too short.
+        (0xBB, &[0x00, 0x01]),
+        (0xD2, &[0x03]),
+    ] {
+        assert!(decode(pid, data).is_empty(), "PID {pid:#x} {data:x?}");
+    }
+    // The lists contradict each other.
+    assert!(find_pid(0xB5).is_none());
+}

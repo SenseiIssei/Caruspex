@@ -139,11 +139,12 @@ The X-ray page (`app/src/pages/XrayPage.tsx`) shows the connected car, or any ge
 - After the pull request is merged, the maintainer pushes the tag `v<version>`. The CI builds and smoke-tests the
   packages on Windows, Linux and macOS; the `release` job checks that the tag matches the version, signs the update
   packages with the updater key held as a repository secret, runs `tools/release_assets.py` (checks every signature
-  against the public key built into the app, writes `latest.json`) and publishes the GitHub release. The Android APK
+  against the two public keys built into the app, writes `latest.json`) and publishes the GitHub release. The Android APK
   is signed and attached only when its signing secrets exist.
 - The updater in the app (`app/src-tauri/src/update.rs`) asks the newest release of this repository for
   `latest.json`, downloads only from this repository's releases and installs a package only when its signature
-  matches the public key in the app. Both the check and the installation can be switched off in the settings.
+  matches one of the two public keys in the app (the release key, or the backup key kept offline, see
+  [incident.md](cra/incident.md)). Both the check and the installation can be switched off in the settings.
 - Next to the packages every release carries `SHA256SUMS`, a Sigstore bundle of GitHub's build provenance for
   every file (`actions/attest-build-provenance`) and one SBOM per platform (`tools/sbom.py`, CycloneDX). The job
   waits for the audit of the dependencies and the sanitizers as well. These

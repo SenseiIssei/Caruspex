@@ -50,6 +50,10 @@ Caruspex muestra lo que ha encontrado y un clic conecta. Solo lee; borra avería
 **Contribuir:** el código, las traducciones y los informes de prueba son bienvenidos, consulta [CONTRIBUTING.md](CONTRIBUTING.md) (en inglés).
 <!-- /contrib -->
 
+<!-- ask -->
+**¿Una pregunta o un problema?** Escribe un correo a [dev@senseiissei.dev](mailto:dev@senseiissei.dev) o publícalo en [GitHub](https://github.com/SenseiIssei/Caruspex/issues/new/choose), las dos vías valen. En GitHub puede leerlo todo el mundo. No incluyas el número de bastidor ni otros datos privados si no quieres compartirlos.
+<!-- /ask -->
+
 El nombre viene del *haruspex*, el adivino romano que leía los presagios en las entrañas. Caruspex lee las del coche.
 
 La aplicación habla 18 idiomas, tanto la interfaz como cada texto de los códigos de avería: inglés, alemán, español,
