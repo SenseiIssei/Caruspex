@@ -168,6 +168,11 @@ wmi;at;codes;brand;model;generation;from;to;flags
 ;4;TK2 TK4 TK8;Rolls-Royce;Spectre;I;;;1
 ;4;665;Rolls-Royce;Wraith;I;;;
 ;4;XZ0;Rolls-Royce;Wraith;I;;;1
+;4;DG0 DG2;BMW;5er;E12;;1981;1
+;4;DG1;BMW;5er;E12;;1981;
+;4;ZK2;Rolls-Royce;Corniche;2000;;;
+;4;ZD0;Rolls-Royce;Corniche;I to IV;;;
+;4;ZD4;Rolls-Royce;Corniche;I to IV;;;1
 # Chrysler, Dodge, Jeep, Ram
 1C3;4;BC1 BC2 BC7 BC8 BCB CCB;Chrysler;200;I;;;
 1C3;4;BC4;Chrysler;200;I;2011;;
@@ -425,6 +430,107 @@ ZAC;4;CJA CJB NJA NJB NJC NJD;Jeep;Renegade;BU;;;
 3C6;4;ERV FRV LRVA LRVB LRVC LRVD LRVN LRVP LRVV MRV TRVA TRVB TRVC TRVD TRVN TRVP URV;Ram;ProMaster;I;;;
 3C7;4;WRV;Ram;ProMaster;I;;;
 ZFB;4;ERF HRF;Ram;ProMaster City;I;;;
+1C3;4;H86;Chrysler;300C;I;2005;2010;
+Y6D;4;AAB;Chrysler;300C;I;2005;2010;1
+1A8;4;G6E;Chrysler;300C;II;2011;0;1
+1C3;4;H8B;Chrysler;300C;II;2011;0;1
+2C3;4;ED5;Chrysler;LHS;I;1994;1997;
+2C3;4;HD5;Chrysler;LHS;I;1994;1994;
+1C3;4;BJ[45] XA[35] XJ[45] XU[45] [CY]J4 AA3 BC5 BH5 C14 EU4 EV4;Chrysler;LeBaron;III;1987;1995;
+3C3;4;XA[457] AA5 CJ4;Chrysler;LeBaron;III;1987;1995;
+1C3;4;ASN ES4;Chrysler;Neon;II;2000;2005;
+1C3;4;HYB;Chrysler;PT Cruiser;I;2000;2010;
+1C4;4;FYN;Chrysler;PT Cruiser;I;2000;2010;1
+1C4;4;GH[5BN] GK[5B] 685 6H5 GY5;Chrysler;Voyager;II;1991;1995;
+1C4;4;GT[56] 6P6;Chrysler;Voyager;III;1996;2000;
+1C8;4;GHN;Chrysler;Voyager;IV;2001;2007;
+2C4;4;GP3;Chrysler;Voyager;IV;2001;2007;1
+4B3;4;AU[45];Dodge;Avenger;I;1995;2000;
+1B3;4;CB2 H3C;Dodge;Caliber;I;2006;2012;
+1B4;4;6P[45] GT[45] FP2;Dodge;Caravan;III;1996;2000;
+2B4;4;[FS]P2 FT2 GT4;Dodge;Caravan;III;1996;2000;
+2D4;4;FP2;Dodge;Caravan;III;1996;2000;
+1B4;4;HS2;Dodge;Durango;III;2011;0;1
+1B3;4;ED[45] HD[45] 8D4;Dodge;Intrepid;I;1993;1997;
+1D3;4;ED5;Dodge;Intrepid;I;1993;1997;
+2B3;4;ED[45] HD[45] 4D4;Dodge;Intrepid;I;1993;1997;
+2C3;4;HH5;Dodge;Intrepid;II;1998;2004;
+3D4;4;GGB;Dodge;Journey;I;2008;2020;1
+1B3;4;ES[246] 1S2;Dodge;Neon;I;1994;1999;
+3B3;4;ES[46];Dodge;Neon;I;1994;1999;
+1D8;4;GU[BC];Dodge;Nitro;I;2007;2011;
+1B6;4;KF2 MF3;Dodge;Ram;II;1994;2001;
+1B7;4;KF[2AP] [JK]C2 JF2;Dodge;Ram;II;1994;2001;
+3B7;4;HC[12];Dodge;Ram;II;1994;2001;
+1A4;4;GYB;Dodge;Ram;III;2002;2008;1
+2D6;4;WB1;Dodge;Ram Van;III;2003;2003;
+1C4;4;GYN;Dodge;Ram Van;III;2005;2005;1
+1B3;4;JZC;Dodge;Viper;III;2003;2010;
+VF1;4;FF4;Eagle;Medallion;I;1987;1989;
+2E3;4;CB[56] BB5;Eagle;Premier;I;1987;1992;
+2XM;4;JP5;Eagle;Premier;I;1987;1992;
+JE3;4;CU[34];Eagle;Summit;I;1989;1992;
+4E3;4;CU3;Eagle;Summit;I;1991;1991;
+JE3;4;CU1;Eagle;Summit;I;1991;1991;
+4E3;4;CU3;Eagle;Summit;II;1992;1996;
+JE3;4;AA[34] CA[1234] CB[25] CU[12] [AC]C5 [AE]B3 CV2 CW5 EA4;Eagle;Summit;II;1992;1996;
+4E3;4;CF[45] CS[45] CT6;Eagle;Talon;I;1989;1994;
+4E3;4;CF3 CG6;Eagle;Talon;I;1993;1993;
+4E3;4;AK[245] AL5 CF3 CG6;Eagle;Talon;II;1994;1998;
+2E3;4;ED[56] HD[56] EB6;Eagle;Vision;I;1992;1997;
+JE3;4;CD5;Eagle;Vision;I;1992;1997;
+ZAC;4;NJ[AB];Jeep;Avenger;I;2023;0;
+1J4;4;FJ[235678BN] FN[26] FT[25678] [ES]J5 7D6;Jeep;Cherokee;XJ;1984;2001;
+1JC;4;[HM]R7 ML7 MT7 MU7 WB7;Jeep;Cherokee;XJ;1984;2001;
+1JE;4;BL7 MT7;Jeep;Cherokee;XJ;1984;2001;
+4J4;4;FJ[BN];Jeep;Cherokee;XJ;1984;2001;
+LE2;4;FJ2;Jeep;Cherokee;XJ;1984;2001;1
+1J4;4;G6[CEN] GM[CEN] GL[45N];Jeep;Cherokee;KJ;2002;2007;
+1J8;4;GM[CE];Jeep;Cherokee;KJ;2002;2007;
+1J8;4;GNC;Jeep;Cherokee;KK;2008;2012;
+1J4;4;FJ7;Jeep;Cherokee;KL;2014;2023;1
+1JE;4;MT7;Jeep;Cherokee;KL;2014;2023;1
+1J4;4;FJB;Jeep;Cherokee;VI;2026;0;1
+1J4;4;F7C FFC;Jeep;Compass;MK;2007;2017;
+1J8;4;F7[CN];Jeep;Compass;MK;2007;2017;
+ZAC;4;NJE;Jeep;Compass;MP;2017;0;
+VYE;4;[NP]J5;Jeep;Compass;III;2025;0;
+1J4;4;EX[57] EZ[57] FZ[57] GX[56] GZ[567] [6C]Z5 627 G25;Jeep;Grand Cherokee;ZJ;1993;1998;
+1J4;4;GZB8Y;Jeep;Grand Cherokee;ZJ;1993;1995;
+1J4;4;GZN8M;Jeep;Grand Cherokee;ZJ;1993;1998;
+1JT;4;G25;Jeep;Grand Cherokee;ZJ;1993;1998;
+1J8;4;G8E8A;Jeep;Grand Cherokee;WJ;1999;2004;
+Y6D;4;G2E;Jeep;Grand Cherokee;WK;2005;2010;1
+1C4;4;PJH;Jeep;Grand Cherokee;WL;2021;0;
+1J4;4;GZB8Y;Jeep;Grand Cherokee;WL;2021;0;1
+1J4;4;GZB8Z;Jeep;Grand Cherokee;WL;2021;0;1
+1J8;4;HCE;Jeep;Grand Cherokee;WL;2021;0;1
+1C4;4;NJD;Jeep;Renegade;BU;2021;2021;
+1J4;4;FY[1245N];Jeep;Wrangler;YJ;1987;1995;
+2BC;4;[CH]V8 CL8 CZ8;Jeep;Wrangler;YJ;1987;1995;
+2J4;4;FY[123456];Jeep;Wrangler;YJ;1987;1995;
+4J4;4;FYN;Jeep;Wrangler;YJ;1987;1995;
+1J4;4;[BH]A2 GAC;Jeep;Wrangler;JK;2007;2018;
+1J8;4;GA[CE];Jeep;Wrangler;JK;2007;2018;
+1J4;4;FAA;Jeep;Wrangler;JL;2018;0;1
+1J4;4;FY1;Jeep;Wrangler;JL;2018;0;1
+1J4;4;FYN;Jeep;Wrangler;JL;2018;0;1
+1J4;4;FY[25];Jeep;Wrangler;JL;2018;0;1
+2BC;4;CZ8;Jeep;Wrangler;JL;2018;0;1
+2J4;4;FY[1235];Jeep;Wrangler;JL;2018;0;1
+4J4;4;FYN;Jeep;Wrangler;JL;2018;0;1
+1P3;4;BA[457] XA[457] AA4;Plymouth;Acclaim;I;1989;1995;
+3P3;4;[AX]A4;Plymouth;Acclaim;I;1989;1995;
+1P3;4;BL1 BM1;Plymouth;Horizon;I;1978;1990;
+1P3;4;E5[46] ES[246];Plymouth;Neon;I;1995;2001;
+3P3;4;ES[46];Plymouth;Neon;I;1995;2001;
+1C3;4;EW6;Plymouth;Prowler;I;2001;2002;
+1P3;4;BP3;Plymouth;Reliant;K;1981;1989;
+3P3;4;BK4;Plymouth;Reliant;K;1981;1989;
+1P3;4;BP4;Plymouth;Reliant;K;1986;1988;
+1P4;4;[6G]P4;Plymouth;Voyager;III;1996;2000;
+2P4;4;[AF]P2 GT4;Plymouth;Voyager;III;1996;2000;
+1D7;4;HU1;Ram;1500;IV;2009;0;1
 # DAF
 XLR;6;85 75;DAF;CF;CF65/75/85;;;
 XLR;6;M4;DAF;CF;Euro 6;;;
@@ -522,6 +628,8 @@ ZLA;4;841;Lancia;Thesis;I;;;1
 2C4;4;[PR]LA;Lancia;Voyager;I;;;1
 ZLA;4;843;Lancia;Ypsilon;II;;;1
 ZLA;4;312;Lancia;Ypsilon;III;;;1
+ZLA;4;BLA;Lancia;Ypsilon;III;2011;2024;1
+ZLA;4;220;Lancia;Zeta;I;1994;2002;1
 # Ford, Lincoln, Mercury
 WF0;5;XXERJK;Ford;B-Max;JK;;;
 1FM;5;E0R E2B E4D E5A E5B E5C E5D E5E E5J E7B E8B E9A E9B;Ford;Bronco;;;;
@@ -561,7 +669,7 @@ WF0;4;1XXERK1;Ford;EcoSport;B515;;;
 2FM;5;K4V;Ford;Edge;;;;
 2FM;5;K5A K5K K9J K5J;Ford;Edge;;;;1
 1FM;5;U01 U02 U03 U04 U0B U0C U0D U0E U0F U0G U0H U0J U0K U0L U0M U49 U4K U59 U5K U92 U93 U94 U95 U96 U9B U9C U9D U9E U9F U9G U9H U9J U9M U9N U9P;Ford;Escape;;;;
-WF0;4;CU;Ford;Escape;I;;;
+WF0;4;CU;Ford;Maverick;II;;;
 JC0;4;YU04 CU04 YU02;Ford;Escape;;;;1
 WF0;5;XXGCAF;Ford;Escort;;1992;;
 WF0;5;XXGCAN XXGKAL;Ford;Escort;;;;
@@ -781,6 +889,7 @@ MNC;5;XXMAWA;Ford;Everest;;;;1
 3LN;5;L5B L5H L5K;Lincoln;MKZ;II;;;
 3LN;5;L5L;Lincoln;MKZ;;;;1
 2LM;5;J6J J6K J6L J8J J8K J8L J9J;Lincoln;Nautilus;;;;
+2LM;5;J6K J6L J8K J8L J9J;Lincoln;MKX;;;2018;
 5LM;5;J8J J8K J9J;Lincoln;Nautilus;;;;
 5LM;5;J2H J2J J2K J2L J2N J2T J3H J3J J3L J3T U27 U28;Lincoln;Navigator;;;;
 5LM;5;L28;Lincoln;Navigator;III;;;
@@ -806,6 +915,97 @@ MNC;5;XXMAWA;Ford;Everest;;;;1
 1ME;5;M40 M43;Mercury;Sable;;2008;2008;
 1ME;5;M42;Mercury;Sable;;2008;2009;
 4M2;5;V11;Mercury;Villager;;;;
+6FP;4;AAAJGSW;Ford;Falcon;;;;1
+6FP;4;AAAJGAT;Ford;Territory;;;;1
+6FP;4;AAAJGCM;Ford;Falcon Ute;;;;1
+6FP;4;AAAJGWA;Ford;Falcon;;;;
+NM0;5;KXT;Ford;Cargo;;;;1
+MNA;4;BS1E;Ford;Ranger;;;;1
+JC0;4;AAASHPL;Ford;Laser;;;;1
+6FP;4;AAAJLCM;Ford;Falcon Ute;;;;1
+7A5;4;AAASACP;Ford;Courier;;;;1
+JC0;4;AAASGH3;Ford;Courier;;;;1
+7A5;4;AAASAPL;Ford;Laser;;;;1
+MNA;4;US1E;Ford;Ranger;;;;1
+JC0;4;AAASGHC;Ford;Courier;;;;1
+JC0;4;AAASGNL;Ford;Laser;;;;1
+7A5;4;AAASAVN;Ford;Telstar;;;;1
+JC0;4;AAASGME;Ford;Econovan;;;;1
+7A5;4;AAASADG;Ford;Trader;;;;1
+JC0;4;AAASGM3;Ford;Econovan;;;;1
+JC0;4;AAASGMD;Ford;Econovan;;;;1
+WF0;5;XXGBBB;Ford;Sierra;;;;
+MNA;4;BS1D;Ford;Ranger;;;;1
+JC0;4;AAASHPM;Ford;Laser;;;;1
+JC0;4;AAASHPN;Ford;Laser;;;;1
+6FP;4;AAAJG25;Ford;Falcon;;;;1
+7A5;4;AAASANL;Ford;Laser;;;;1
+6FP;4;AAAJL40;Ford;Falcon Ute;;;;1
+7A5;4;AAASAME;Ford;Econovan;;;;1
+7A5;4;AAASAVU;Ford;Telstar;;;;1
+7A5;4;AAASARK;Ford;Laser;;;;1
+6FP;4;AAAAHG3;Ford;Louisville;;;;1
+MAJ;5;XXMTKT;Ford;Ka+;;;;1
+7A5;4;AAASACW;Ford;Courier;;;;1
+7A5;4;AAASAPM;Ford;Laser;;;;1
+6FP;4;AAAJL44;Ford;Falcon Ute;;;;1
+7A5;4;AAASABN;Ford;Telstar;;;;1
+1FD;5;T22;Ford;Probe;;;;
+6FP;4;AAAJG32;Ford;Falcon;;;;1
+6FP;4;AAAUL01;Ford;Capri;;;;1
+WF0;5;XXGBBT;Ford;Taunus;;;;
+7A5;4;AAASAPJ;Ford;Laser;;;;1
+1L1;5;M81;Lincoln;Town Car;;;;
+NM0;5;14T;Ford;Cargo;;;;1
+7A5;4;AAASANM;Ford;Laser;;;;1
+NM0;5;71T;Ford;Cargo;;;;1
+6FP;4;AAAJG40;Ford;Falcon Ute;;;;1
+1FM;5;U14;Ford;Bronco;;;;
+VSK;5;XXWGUN;Ford;Maverick;;;;
+7A5;4;AAASAWU;Ford;Telstar;;;;1
+7A5;4;AAASAWN;Ford;Telstar;;;;1
+6FP;4;AAAJL42;Ford;Falcon Ute;;;;1
+7A5;4;AAASADF;Ford;Trader;;;;1
+7A5;4;AAASAC3;Ford;Courier;;;;1
+SFA;4;CCCD;Ford;Cargo;;;;1
+6FP;4;AAAJG23;Ford;Falcon;;;;1
+VSK;5;XXWGUD;Ford;Maverick;;;;
+1FA;5;T20;Ford;Probe;;;;
+6FP;4;AAAULAU;Ford;Capri;;;;1
+JC6;4;AAASGHC;Ford;Courier;;;;1
+6FP;4;AAAUL03;Ford;Capri;;;;1
+NM0;5;93T;Ford;Cargo;;;;1
+SFA;5;XXBCDC;Ford;Cargo;;;;
+1FM;5;A11;Ford;Aerostar;;;;1
+6FP;4;AAAJG42;Ford;Falcon Ute;;;;1
+2LM;5;J7J;Lincoln;MKX;;;;1
+1FA;5;P64;Ford;Thunderbird;;;;
+7A5;4;AAASANJ;Ford;Laser;;;;1
+JC6;4;AAASGM3;Ford;Econovan;;;;1
+6FP;4;AAAAHG1;Ford;Louisville;;;;1
+7A5;4;AAASAD2;Ford;Trader;;;;1
+1FA;5;T22;Ford;Probe;;;;
+NM0;5;47T;Ford;Cargo;;;;1
+1LN;5;M91;Lincoln;Mark;VIII;;;
+1LN;5;M98;Lincoln;Continental;;;;
+SBC;5;XXCCDC;Ford;Cargo;;;;1
+NM0;5;25T;Ford;Cargo;;;;1
+WF0;5;XXWGUN;Ford;Maverick;;;;1
+1FT;5;X26;Ford;F-250;;;;
+3MA;5;M10;Mercury;Tracer;;;;1
+6FP;4;AAAJG36;Ford;Falcon;;;;1
+KNJ;4;LT05;Ford;Festiva;;;;1
+JMZ;5;XXSHKK;Ford;Econovan;;;;1
+JMZ;5;XXSHKZ;Ford;Econovan;;;;1
+WF0;4;DP5C;Ford;C-Max;;;;
+NM0;5;22T;Ford;Cargo;;;;1
+WF0;4;BS5T;Ford;Transit Courier;;;;1
+JC6;4;AAASGDG;Ford;Trader;;;;1
+WF0;4;BC2M;Ford;Focus;;;;1
+1FT;5;X25;Ford;F-250;;;;1
+6FP;4;AAAAHG5;Ford;Louisville;;;;1
+537;5;S7D;Ford;Transit Connect;;;;1
+NM0;5;CGT;Ford;Cargo;;;;1
 # General Motors, Daewoo, Holden
 W04;4;WH WJ WT;Buick;Cascada;I;;;
 1G4;4;AG;Buick;Century;VI;;;
@@ -1341,7 +1541,6 @@ KL7;4;CJ;Chevrolet;Trax;U200;;;
 1GB;4;DV;Chevrolet;Uplander;I;;;
 1GN;4;DV03L DV23L DV33L;Chevrolet;Uplander;I;;;
 1GN;4;DU DV DX;Chevrolet;Uplander;I;2005;;
-1GN;4;DV DX;Chevrolet;Venture;I;;2004;
 1GN;4;DV03E DV23E DV33E;Chevrolet;Venture;I;;;
 1GN;4;D[VX];Chevrolet;Venture;I;;;1
 1GN;4;DU;Chevrolet;Venture;I;1996;2004;
@@ -1767,6 +1966,33 @@ W08;4;AR AT;Saturn;Astra;I;;;
 ;4;RZ3;Honda;ZR-V;I;;;1
 ;4;ZC7;Honda;e;ZC7;;;
 ;4;RS1;Honda;e:Ny1;I;;;1
+;4;CG1 CG2 CG3 CG5 CG6 CF8;Honda;Accord (USA);VI;;;
+;4;CM5 CM6 CM7;Honda;Accord (USA);VII;;;
+;4;CM8 CN3;Honda;Accord (USA);VII;;;1
+;4;CP2 CP3;Honda;Accord (USA);VIII;;;
+;4;CS1 CS2;Honda;Accord (USA);VIII;;;1
+;4;RZ1 RZ2;Honda;HR-V (North America);RZ;;;1
+;4;ZE4;Honda;Insight;ZE4;;;1
+;4;DC5;Honda;Integra;DC5;;;1
+;4;RA1 RA3;Honda;Odyssey;RA1 International;;;
+;4;RB3;Honda;Odyssey;RB3 International;;;1
+4S6;4;CM5;Honda;Passport;I;;1997;1
+4S6;4;CM5;Honda;Passport;II;1998;;1
+4S6;4;CK5 DM5;Honda;Passport;II;;;1
+;4;YA1 YA2 YA3;Acura;CL;I;;;1
+;4;YA4;Acura;CL;II;;;1
+;4;NC1;Acura;NSX;NC1;;;1
+;4;KC1 KC2;Acura;RLX;I;;;1
+;4;ASJ;Honda;Accord;I;;;1
+;4;ASL ASP;Honda;Civic;II;;;1
+;4;EF2;Honda;Civic Shuttle;IV;;;1
+;4;AAA;Honda;City;AA;;;1
+;4;ASN;Honda;Prelude;I;;;1
+;4;DA9;Honda;Integra;DA5;;;1
+;4;MA2;Honda;Concerto;I;;;1
+;4;KA7 KA8;Honda;Legend;KA7;;;
+;4;JG6;Honda;Super-N;I;;;1
+4S6;4;CY5;Honda;Passport;I;;;1
 # Hyundai, Kia, Genesis
 KMT;4;G2 G4 G6 G7;Genesis;G70;IK;;;1
 KMT;4;G3 G5;Genesis;G70;IK;;;
@@ -2118,69 +2344,103 @@ SAL;4;1;Land Rover;Range Rover Sport;L461;;;
 SAL;4;W;Land Rover;Range Rover Sport;L494;;;
 SAL;4;Y;Land Rover;Range Rover Velar;L560;;;
 # Mazda
-3MD 3MV 3MZ JM0 JM1 JM3 JM4 JM6 JMZ MM0 YCM;4;DB;Mazda;121;DB;;;
-3MD 3MV 3MZ JM0 JM1 JM3 JM4 JM6 JMZ MM0 YCM;4;DE;Mazda;2;DE;;;
-3MD 3MV 3MZ JM0 JM1 JM3 JM4 JM6 JMZ MM0 YCM;4;DJ;Mazda;2;DJ;;;
-3MD 3MV 3MZ JM0 JM1 JM3 JM4 JM6 MM0 YCM;4;DY;Mazda;2;DY;;;
 JMZ;4;???WPJN DY;Mazda;2;DY;;;
-3MD 3MV 3MZ JM0 JM1 JM3 JM4 JM6 JMZ MM0 YCM;4;KB;Mazda;2 Hybrid;XP210;;;
-3MD 3MV 3MZ JM0 JM1 JM3 JM4 JM6 JMZ MM0 YCM;4;BK;Mazda;3;BK;;;
-3MD 3MV 3MZ JM0 JM1 JM3 JM4 JM6 JMZ MM0 YCM;4;BL;Mazda;3;BL;;;
-3MD 3MV 3MZ JM0 JM1 JM3 JM4 JM6 JMZ MM0 YCM;4;BM BN;Mazda;3;BM;;;
-3MD 3MV 3MZ JM0 JM1 JM3 JM4 JM6 JMZ MM0 YCM;4;BP;Mazda;3;BP;;;
-3MD 3MV 3MZ JM0 JM1 JM3 JM4 JM6 JMZ MM0 YCM;4;BA;Mazda;323;BA;;;
-3MD 3MV 3MZ JM0 JM1 JM3 JM4 JM6 JMZ MM0 YCM;4;BD;Mazda;323;BD;;;
-3MD 3MV 3MZ JM0 JM1 JM3 JM4 JM6 JMZ MM0 YCM;4;BF BW;Mazda;323;BF;;;
-3MD 3MV 3MZ JM0 JM1 JM3 JM4 JM6 JMZ MM0 YCM;4;BG;Mazda;323;BG;;;
 JM0 JMZ;4;BJ;Mazda;323;BJ;;;
-3MD 3MV 3MZ JM0 JM1 JM3 JM4 JM6 JMZ MM0 YCM;4;CR;Mazda;5;CR;;;
-3MD 3MV 3MZ JM0 JM1 JM3 JM4 JM6 JMZ MM0 YCM;4;CW;Mazda;5;CW;;;
 1YV;4;FP HP;Mazda;6;GG;2002;2008;
-3MD 3MV 3MZ JM0 JM1 JM3 JM4 JM6 JMZ MM0 YCM;4;GG GY;Mazda;6;GG;;;
 1YV;4;HP HZ;Mazda;6;GH;2009;2013;
-3MD 3MV 3MZ JM0 JM1 JM3 JM4 JM6 JMZ MM0 YCM;4;GH;Mazda;6;GH;;;
-3MD 3MV 3MZ JM0 JM1 JM3 JM4 JM6 JMZ MM0 YCM;4;GJ GL;Mazda;6;GJ;;;
-3MD 3MV 3MZ JM0 JM1 JM3 JM4 JM6 JMZ MM0 YCM;4;GC;Mazda;626;GC;;;
-3MD 3MV 3MZ JM0 JM1 JM3 JM4 JM6 JMZ MM0 YCM;4;GD GV;Mazda;626;GD;;;
-1YV 3MD 3MV 3MZ JM0 JM1 JM3 JM4 JM6 JMZ MM0 YCM;4;GE;Mazda;626;GE;;;
 1YV;4;GF;Mazda;626;GF;;;
-3MD 3MV 3MZ JM0 JM1 JM3 JM4 JM6 JMZ MM0 YCM;4;GF GW;Mazda;626;GF;;;
 LVR;4;HDA;Mazda;6e;I;;;
-JM0 JM6;4;UF;Mazda;B-Serie;UF;;;
 MP2;4;TF;Mazda;BT-50;TF;;;
 MM0;4;UP UR;Mazda;BT-50;UP;;;
-3MD 3MV 3MZ JM0 JM1 JM3 JM4 JM6 JMZ MM0 YCM;4;DK;Mazda;CX-3;DK;;;
-3MD 3MV 3MZ JM0 JM1 JM3 JM4 JM6 JMZ MM0 YCM;4;DM;Mazda;CX-30;DM;;;
-3MD 3MV 3MZ JM0 JM1 JM3 JM4 JM6 JMZ MM0 YCM;4;KM;Mazda;CX-5;III;;;
-3MD 3MV 3MZ JM0 JM1 JM3 JM4 JM6 JMZ MM0 YCM;4;KE;Mazda;CX-5;KE;;;
-3MD 3MV 3MZ JM0 JM1 JM3 JM4 JM6 JMZ MM0 YCM;4;KF;Mazda;CX-5;KF;;;
 7MM;4;VA;Mazda;CX-50;I;;;
-3MD 3MV 3MZ JM0 JM1 JM3 JM4 JM6 JMZ MM0 YCM;4;KH;Mazda;CX-60;KH;;;
 LVR;4;HDC;Mazda;CX-6e;I;;;
-3MD 3MV 3MZ JM0 JM1 JM3 JM4 JM6 JMZ MM0 YCM;4;ER;Mazda;CX-7;ER;;;
-3MD 3MV 3MZ JM0 JM1 JM3 JM4 JM6 JMZ MM0 YCM;4;KJ;Mazda;CX-70;I;;;
-3MD 3MV 3MZ JM0 JM1 JM3 JM4 JM6 JMZ MM0 YCM;4;KL;Mazda;CX-80;KL;;;
-3MD 3MV 3MZ JM0 JM1 JM3 JM4 JM6 JMZ MM0 YCM;4;TB;Mazda;CX-9;TB;;;
-3MD 3MV 3MZ JM0 JM1 JM3 JM4 JM6 JMZ MM0 YCM;4;TC;Mazda;CX-9;TC;;;
-3MD 3MV 3MZ JM0 JM1 JM3 JM4 JM6 JMZ MM0 YCM;4;KK;Mazda;CX-90;I;;;
-3MD 3MV 3MZ JM0 JM1 JM3 JM4 JM6 JMZ MM0 YCM;4;DW;Mazda;Demio;DW;;;
-3MD 3MV 3MZ JM0 JM1 JM3 JM4 JM6 JMZ MM0 YCM;4;EC;Mazda;MX-3;EC;;;
-3MD 3MV 3MZ JM0 JM1 JM3 JM4 JM6 JMZ MM0 YCM;4;DR;Mazda;MX-30;DR;;;
-3MD 3MV 3MZ JM0 JM1 JM3 JM4 JM6 JMZ MM0 YCM;4;NA;Mazda;MX-5;NA;;;
-3MD 3MV 3MZ JM0 JM1 JM3 JM4 JM6 JMZ MM0 YCM;4;NB;Mazda;MX-5;NB;;;
-3MD 3MV 3MZ JM0 JM1 JM3 JM4 JM6 JMZ MM0 YCM;4;NC;Mazda;MX-5;NC;;;
-3MD 3MV 3MZ JM0 JM1 JM3 JM4 JM6 JMZ MM0 YCM;4;ND;Mazda;MX-5;ND;;;
-1YV 3MD 3MV 3MZ JM0 JM1 JM3 JM4 JM6 JMZ MM0 YCM;4;GE;Mazda;MX-6;GE;;;
 JM1;4;TA;Mazda;Millenia;TA;;;
-3MD 3MV 3MZ JM0 JM1 JM3 JM4 JM6 JMZ MM0 YCM;4;CP;Mazda;Premacy;CP;;;
 JM1;4;BJ;Mazda;Protegé;BJ;;;
-3MD 3MV 3MZ JM0 JM1 JM3 JM4 JM6 JMZ MM0 YCM;4;FC;Mazda;RX-7;FC;;;
-3MD 3MV 3MZ JM0 JM1 JM3 JM4 JM6 JMZ MM0 YCM;4;FB;Mazda;RX-7;SA22C;;;
-3MD 3MV 3MZ JM0 JM1 JM3 JM4 JM6 JMZ MM0 YCM;4;FE SE;Mazda;RX-8;SE3P;;;
 4F2;4;CU CZ YU YZ;Mazda;Tribute;I;2000;2007;
 JM0 JMZ;4;CU CZ YU;Mazda;Tribute;I;;;
 4F2;4;CY CZ;Mazda;Tribute;II;2008;2011;
 JMZ;4;TA;Mazda;Xedos 9;TA;;;
+JMZ;4;DA;Mazda;121;DA;;;
+3MD 3MV 3MZ JM0 JM1 JM2 JM3 JM4 JM6 JM7 JM8 JMZ MM0 MM7 RUM YCM;4;DB;Mazda;121;DB;;;
+3MD 3MV 3MZ JM0 JM1 JM2 JM3 JM4 JM6 JM7 JM8 JMZ MM0 MM7 RUM YCM;4;DE;Mazda;2;DE;;;
+3MD 3MV 3MZ JM0 JM1 JM2 JM3 JM4 JM6 JM7 JM8 JMZ MM0 MM7 RUM YCM;4;DJ DL;Mazda;2;DJ;;;
+3MD 3MV 3MZ JM0 JM1 JM2 JM3 JM4 JM6 JM7 JM8 MM0 MM7 RUM YCM;4;DY;Mazda;2;DY;;;
+3MD 3MV 3MZ JM0 JM1 JM2 JM3 JM4 JM6 JM7 JM8 JMZ MM0 MM7 RUM YCM;4;KB;Mazda;2 Hybrid;XP210;;;
+3MD 3MV 3MZ JM0 JM1 JM2 JM3 JM4 JM6 JM7 JM8 JMZ MM0 MM7 RUM YCM;4;BK;Mazda;3;BK;;;
+3MD 3MV 3MZ JM0 JM1 JM2 JM3 JM4 JM6 JM7 JM8 JMZ MM0 MM7 RUM YCM;4;BL;Mazda;3;BL;;;
+3MD 3MV 3MZ JM0 JM1 JM2 JM3 JM4 JM6 JM7 JM8 JMZ MM0 MM7 RUM YCM;4;BM BN;Mazda;3;BM;;;
+3MD 3MV 3MZ JM0 JM1 JM2 JM3 JM4 JM6 JM7 JM8 JMZ MM0 MM7 RUM YCM;4;BP;Mazda;3;BP;;;
+3MD 3MV 3MZ JM0 JM1 JM2 JM3 JM4 JM6 JM7 JM8 JMZ MM0 MM7 RUM YCM;4;BA;Mazda;323;BA;;;
+JM1;4;BB BC;Mazda;323;BA;;;
+3MD 3MV 3MZ JM0 JM1 JM2 JM3 JM4 JM6 JM7 JM8 JMZ MM0 MM7 RUM YCM;4;BD;Mazda;323;BD;;;
+3MD 3MV 3MZ JM0 JM1 JM2 JM3 JM4 JM6 JM7 JM8 JMZ MM0 MM7 RUM YCM;4;BF BW;Mazda;323;BF;;;
+3MD 3MV 3MZ JM0 JM1 JM2 JM3 JM4 JM6 JM7 JM8 JMZ MM0 MM7 RUM YCM;4;BG;Mazda;323;BG;;;
+JM7;4;BJ;Mazda;323;BJ;;;
+3MD 3MV 3MZ JM0 JM1 JM2 JM3 JM4 JM6 JM7 JM8 JMZ MM0 MM7 RUM YCM;4;CR;Mazda;5;CR;;;
+3MD 3MV 3MZ JM0 JM1 JM2 JM3 JM4 JM6 JM7 JM8 JMZ MM0 MM7 RUM YCM;4;CW;Mazda;5;CW;;;
+3MD 3MV 3MZ JM0 JM1 JM2 JM3 JM4 JM6 JM7 JM8 JMZ MM0 MM7 RUM YCM;4;GG GY;Mazda;6;GG;;;
+3MD 3MV 3MZ JM0 JM1 JM2 JM3 JM4 JM6 JM7 JM8 JMZ MM0 MM7 RUM YCM;4;GH;Mazda;6;GH;;;
+3MD 3MV 3MZ JM0 JM1 JM2 JM3 JM4 JM6 JM7 JM8 JMZ MM0 MM7 RUM YCM;4;GJ GL;Mazda;6;GJ;;;
+3MD 3MV 3MZ JM0 JM1 JM2 JM3 JM4 JM6 JM7 JM8 JMZ MM0 MM7 RUM YCM;4;GC;Mazda;626;GC;;;
+3MD 3MV 3MZ JM0 JM1 JM2 JM3 JM4 JM6 JM7 JM8 JMZ MM0 MM7 RUM YCM;4;GD GV;Mazda;626;GD;;;
+1YV 1YZ 3MD 3MV 3MZ JM0 JM1 JM2 JM3 JM4 JM6 JM7 JM8 JMZ MM0 MM7 RUM YCM;4;GE;Mazda;626;GE;;;
+JM7;4;GE10;Mazda;626;GE;;;1
+1YZ;4;GE12;Mazda;626;GE;;;1
+JMZ;4;GE12 GE14 GE74 GE84;Mazda;626;GE;;;
+1YV;4;GE22;Mazda;626;GE;;;
+3MD 3MV 3MZ JM0 JM1 JM2 JM3 JM4 JM6 JM7 JM8 JMZ MM0 MM7 RUM YCM;4;GF GW;Mazda;626;GF;;;
+JM6;4;LY;Mazda;8;LY;;;1
+JMZ;4;HB HV;Mazda;929;HB;;;
+JM0 JMZ;4;HC;Mazda;929;HC;;;
+JM1 JM6;4;HD;Mazda;929;HD;;;1
+JM0 JM2 JM6 JM7 JMZ;4;UF;Mazda;B-Serie;UF;;;
+4F4;4;CR DR;Mazda;B-Serie (USA);II;1994;1997;
+4F4;4;YR ZR;Mazda;B-Serie (USA);III;1998;2010;
+JMZ;4;UN??1 UN??9;Mazda;BT-50;UN;;;
+MM0 MM7;4;UN???3 UN???4;Mazda;BT-50;UN;;;
+JM6;4;CC;Mazda;Biante;CC;;;1
+JM0;4;SKW;Mazda;Bongo;SK/SL;;;
+JM0;4;SS;Mazda;Bongo;SS/SE;;;1
+JM0 JM7;4;SKY SKX;Mazda;Bongo Brawny;SK;;;
+JMZ;4;SD;Mazda;Bongo Brawny;SR/SD;;;1
+JM0 JM7 JMZ;4;SR;Mazda;Bongo Brawny;SR/SD;;;
+3MD 3MV 3MZ JM0 JM1 JM2 JM3 JM4 JM6 JM7 JM8 JMZ MM0 MM7 RUM YCM;4;DK;Mazda;CX-3;DK;;;
+3MD 3MV 3MZ JM0 JM1 JM2 JM3 JM4 JM6 JM7 JM8 JMZ MM0 MM7 RUM YCM;4;DM;Mazda;CX-30;DM;;;
+LVR;4;HDAED;Mazda;CX-30 EV (China);DM;;;1
+3MD 3MV 3MZ JM0 JM1 JM2 JM3 JM4 JM6 JM7 JM8 JMZ MM0 MM7 RUM YCM;4;KM;Mazda;CX-5;III;;;
+3MD 3MV 3MZ JM0 JM1 JM2 JM3 JM4 JM6 JM7 JM8 JMZ MM0 MM7 RUM YCM;4;KE;Mazda;CX-5;KE;;;
+3MD 3MV 3MZ JM0 JM1 JM2 JM3 JM4 JM6 JM7 JM8 JMZ MM0 MM7 RUM YCM;4;KF;Mazda;CX-5;KF;;;
+3MD 3MV 3MZ JM0 JM1 JM2 JM3 JM4 JM6 JM7 JM8 JMZ MM0 MM7 RUM YCM;4;KH;Mazda;CX-60;KH;;;
+3MD 3MV 3MZ JM0 JM1 JM2 JM3 JM4 JM6 JM7 JM8 JMZ MM0 MM7 RUM YCM;4;ER;Mazda;CX-7;ER;;;
+3MD 3MV 3MZ JM0 JM1 JM2 JM3 JM4 JM6 JM7 JM8 JMZ MM0 MM7 RUM YCM;4;KJ;Mazda;CX-70;I;;;
+JM0;4;KG;Mazda;CX-8;KG;;;
+3MD 3MV 3MZ JM0 JM1 JM2 JM3 JM4 JM6 JM7 JM8 JMZ MM0 MM7 RUM YCM;4;KL;Mazda;CX-80;KL;;;
+3MD 3MV 3MZ JM0 JM1 JM2 JM3 JM4 JM6 JM7 JM8 JMZ MM0 MM7 RUM YCM;4;TB;Mazda;CX-9;TB;;;
+3MD 3MV 3MZ JM0 JM1 JM2 JM3 JM4 JM6 JM7 JM8 JMZ MM0 MM7 RUM YCM;4;TC;Mazda;CX-9;TC;;;
+3MD 3MV 3MZ JM0 JM1 JM2 JM3 JM4 JM6 JM7 JM8 JMZ MM0 MM7 RUM YCM;4;KK;Mazda;CX-90;I;;;
+3MD 3MV 3MZ JM0 JM1 JM2 JM3 JM4 JM6 JM7 JM8 JMZ MM0 MM7 RUM YCM;4;DW;Mazda;Demio;DW;;;
+JM0 JM3 JMZ;4;LV;Mazda;MPV;LV;;;
+JM0 JM3 JM8 JMZ;4;LW;Mazda;MPV;LW;;;
+3MD 3MV 3MZ JM0 JM1 JM2 JM3 JM4 JM6 JM7 JM8 JMZ MM0 MM7 RUM YCM;4;EC;Mazda;MX-3;EC;;;
+3MD 3MV 3MZ JM0 JM1 JM2 JM3 JM4 JM6 JM7 JM8 JMZ MM0 MM7 RUM YCM;4;DR;Mazda;MX-30;DR;;;
+3MD 3MV 3MZ JM0 JM1 JM2 JM3 JM4 JM6 JM7 JM8 JMZ MM0 MM7 RUM YCM;4;NA;Mazda;MX-5;NA;;;
+3MD 3MV 3MZ JM0 JM1 JM2 JM3 JM4 JM6 JM7 JM8 JMZ MM0 MM7 RUM YCM;4;NB;Mazda;MX-5;NB;;;
+3MD 3MV 3MZ JM0 JM1 JM2 JM3 JM4 JM6 JM7 JM8 JMZ MM0 MM7 RUM YCM;4;NC;Mazda;MX-5;NC;;;
+3MD 3MV 3MZ JM0 JM1 JM2 JM3 JM4 JM6 JM7 JM8 JMZ MM0 MM7 RUM YCM;4;ND;Mazda;MX-5;ND;;;
+1YV;4;GD31;Mazda;MX-6;GD;;;1
+1YV 3MD 3MV 3MZ JM0 JM1 JM2 JM3 JM4 JM6 JM7 JM8 JMZ MM0 MM7 RUM YCM;4;GE;Mazda;MX-6;GE;;;
+JM0;4;GE10 GE20;Mazda;MX-6;GE;;;1
+JMZ;4;GE16 GE76;Mazda;MX-6;GE;;;
+JM0;4;WV;Mazda;Parkway;WVL;;;1
+3MD 3MV 3MZ JM0 JM1 JM2 JM3 JM4 JM6 JM7 JM8 JMZ MM0 MM7 RUM YCM;4;CP;Mazda;Premacy;CP;;;
+3MD 3MV 3MZ JM0 JM1 JM2 JM3 JM4 JM6 JM7 JM8 JMZ MM0 MM7 RUM YCM;4;FC;Mazda;RX-7;FC;;;
+JM0 JM1 JMZ;4;FD;Mazda;RX-7;FD;;;
+3MD 3MV 3MZ JM0 JM1 JM2 JM3 JM4 JM6 JM7 JM8 JMZ MM0 MM7 RUM YCM;4;FB;Mazda;RX-7;SA22C;;;
+3MD 3MV 3MZ JM0 JM1 JM2 JM3 JM4 JM6 JM7 JM8 JMZ MM0 MM7 RUM YCM;4;FE SE;Mazda;RX-8;SE3P;;;
+JM0;4;WE;Mazda;Titan;WE;;;1
+JM0 JM6;4;WG;Mazda;Titan;WG;;;
+JMZ;4;CA;Mazda;Xedos 6;CA;;;
+JM7;4;TA;Mazda;Xedos 9;TA;;;
 # Mercedes-Benz, Smart
 WDB;4;VF VG;Maybach;57/62;W240;;;
 WDB;4;DA;Mercedes-Benz;190;W201;;;
@@ -2594,10 +2854,12 @@ JN1;7;T32;Nissan;X-Trail;T32;;;
 JN1;4;T33;Nissan;X-Trail;T33;;;
 5N1;5;N0;Nissan;Xterra;N50;;;
 5N1;5;D2;Nissan;Xterra;WD22;;;
+JN1;7;S13;Nissan;200SX;S13;;;
+JN1;7;S14;Nissan;200SX;S14;;;
+MNT;4;BAAB FAAC;Nissan;Pulsar;;;;1
 # Opel, Vauxhall
 W0L W0V;4;0MA;Opel;Adam;I;;;1
 W0L;4;0H;Opel;Agila;A;;;1
-1G0;4;R8;Opel;Ampera;I;;;
 1G0 W0V;4;F8;Opel;Ampera-e;I;;;1
 W0L;4;LA;Opel;Antara;I;;;1
 W0L;4;000051[TVW] 000053[TVW] 000056[TVW] 000057[TVW] 000058[TVW] 0TF;Opel;Astra;F;;;
@@ -2674,6 +2936,162 @@ W0L;4;PD9;Opel;Zafira Tourer;C;;;
 W0V;4;PD PE;Opel;Zafira Tourer;C;;;1
 1G0;4;R8;Opel;Ampera;I;;;1
 1G0;4;MG;Opel;GT;I;;;1
+1G0;4;MG3;Opel;GT;I;;;
+4GD;4;DU0;Opel;Sintra;I;;;
+SED;4;52S;Opel;Frontera;A;;;
+SED;4;53M;Opel;Frontera;A;;;
+SED;4;54MW;Opel;Frontera;A;;;
+SED;4;55SU;Opel;Frontera;A;;;
+SED;4;5B;Opel;Frontera;A;;;
+SED;4;5JMW;Opel;Frontera;A;;;
+SED;4;5K;Opel;Frontera;A;;;
+VN1;4;E9C;Opel;Movano;A;;;
+VN1;4;F9;Opel;Movano;A;;;
+VN1;4;H9;Opel;Movano;A;;;
+VN1;4;J9;Opel;Movano;A;;;
+VN1;4;N9;Opel;Movano;A;;;
+VN1;4;U9C;Opel;Movano;A;;;1
+W0L;4;0E;Opel;Speedster;I;;;
+W0L;4;0XCF2;Opel;Combo;C;;;
+W0L;4;6V;Opel;Combo;D;;;
+W0L;4;6W;Opel;Combo;D;;;
+W0L;4;6Z;Opel;Combo;D;;;
+W0L;4;BC;Opel;Astra;K;;;
+W0L;4;E7B;Opel;Vivaro;A;;;1
+W0L;4;E7D6;Opel;Vivaro;B;;;1
+W0L;4;F7A;Opel;Vivaro;A;;;
+W0L;4;F7D6;Opel;Vivaro;B;;;
+W0L;4;F7E6;Opel;Vivaro;B;;;
+W0L;4;F7F6;Opel;Vivaro;B;;;
+W0L;4;F7G6;Opel;Vivaro;B;;;
+W0L;4;F7PD;Opel;Vivaro;A;;;1
+W0L;4;F7W;Opel;Vivaro;A;;;1
+W0L;4;F7Y;Opel;Vivaro;A;;;1
+W0L;4;FXB;Opel;Agila;B;;;
+W0L;4;J7A;Opel;Vivaro;A;;;
+W0L;4;J7U;Opel;Vivaro;A;;;1
+W0L;4;J7W;Opel;Vivaro;A;;;
+W0L;4;J7X;Opel;Vivaro;A;;;1
+W0L;4;JB7E;Opel;Mokka;A;;;
+W0L;4;LH6E;Opel;Antara;I;;;
+W0L;4;LJ6E;Opel;Antara;I;;;
+W0L;4;LV6E;Opel;Antara;I;;;
+W0L;4;MS;Opel;Movano;B;;;
+W0L;4;MT;Opel;Movano;B;;;
+W0L;4;MU;Opel;Movano;B;;;1
+W0L;4;MV;Opel;Movano;B;;;1
+W0L;4;SC9;Opel;Meriva;B;;;
+W0L;4;SH9E;Opel;Meriva;B;;;
+W0L;4;VR;Opel;Movano;B;;;
+W0L;4;VS7;Opel;Movano;B;;;1
+W0L;4;VSDL;Opel;Corsa;D;;;
+W0L;4;VSH;Opel;Movano;B;;;1
+W0L;4;VSL6;Opel;Movano;B;;;1
+W0L;4;VSS6;Opel;Movano;B;;;1
+W0L;4;VSU;Opel;Movano;B;;;1
+W0L;4;VSV6;Opel;Movano;B;;;1
+W0L;4;VSY6;Opel;Movano;B;;;1
+W0L;4;VU;Opel;Movano;B;;;1
+W0L;4;VV;Opel;Movano;B;;;1
+W0L;4;VXCF;Opel;Combo;C;;;
+W0L;4;ZS;Opel;Insignia;B;;;1
+W0S;4;VAH;Opel;Zafira;B;;;1
+W0S;4;VXC;Opel;Combo;C;;;1
+W0V;4;BC8;Opel;Astra;K;;;1
+W0V;4;E7D;Opel;Vivaro;B;;;1
+W0V;4;EAZ;Opel;Combo;E;;;
+W0V;4;EBY;Opel;Combo;E;;;
+W0V;4;EDY;Opel;Combo;E;;;
+W0V;4;EF;Opel;Combo;E;;;
+W0V;4;EMZ;Opel;Combo;E;;;
+W0V;4;ENZ;Opel;Combo;E;;;
+W0V;4;F7;Opel;Vivaro;B;;;
+W0V;4;MS;Opel;Movano;B;;;1
+W0V;4;MT;Opel;Movano;B;;;1
+W0V;4;VR;Opel;Movano;B;;;1
+W0V;4;VS;Opel;Movano;B;;;
+Y6D;4;02CF;Opel;Vectra;C;;;1
+Y6D;4;0AHL;Opel;Astra;H;;;1
+Y6D;4;0AHM;Opel;Zafira;B;;;1
+Y6D;4;0SDL;Opel;Corsa;D;;;1
+Y6D;4;0T;Opel;Astra;G;;;1
+Y6D;4;0XCE;Opel;Meriva;A;;;1
+Y6D;4;0XCF0;Opel;Combo;C;;;1
+Y6D;4;0XCF2;Opel;Combo;C;;;1
+Y6D;4;0XCF6;Opel;Corsa;C;;;1
+Y6D;4;0XCF7;Opel;Meriva;A;;;1
+Y6D;4;0Z;Opel;Vectra;C;;;1
+Y6L;4;0ZC;Opel;Vectra;C;;;1
+VSX;4;000039[KLM];Opel;Kadett;E;;;1
+VSX;4;000071R;Opel;Combo;B;;;1
+VSX;4;000073[PR];Opel;Corsa;B;;;
+VSX;4;000078[PR];Opel;Corsa;B;;;
+VSX;4;000079[PR];Opel;Corsa;B;;;
+VSX;4;000091[DEFGHJK];Opel;Corsa;A;;;1
+VSX;4;000093[EFGHJKLM];Opel;Corsa;A;;;
+VSX;4;000096[GHJKLMNP];Opel;Corsa;A;;;
+W0L;4;000016[CDEFG];Opel;Rekord;E;;;
+W0L;4;000016[HJKLMNP];Opel;Omega;A;;;
+W0L;4;000017[CDEFG];Opel;Rekord;E;;;
+W0L;4;000017[HJKLMNP];Opel;Omega;A;;;
+W0L;4;000019[HJKLMNP];Opel;Omega;A;;;
+W0L;4;000021[RSTV];Opel;Omega;B;;;
+W0L;4;000022[FG];Opel;Monza;A;;;
+W0L;4;000022[RSTV];Opel;Omega;B;;;
+W0L;4;000023[ST];Opel;Omega;B;;;
+W0L;4;000025[RSTV];Opel;Omega;B;;;
+W0L;4;000026[RSTV];Opel;Omega;B;;;
+W0L;4;000027[RSTV];Opel;Omega;B;;;
+W0L;4;000029[CDEFG];Opel;Senator;A;;;
+W0L;4;000029[JKLMNP];Opel;Senator;B;;;
+W0L;4;000031E;Opel;Kadett;;;;1
+W0L;4;000031[CD];Opel;Kadett;D;;;1
+W0L;4;000033E;Opel;Kadett;;;;
+W0L;4;000033[CD];Opel;Kadett;D;;;
+W0L;4;000033[FGHJKLM];Opel;Kadett;E;;;
+W0L;4;000034E;Opel;Kadett;;;;1
+W0L;4;000034[CD];Opel;Kadett;D;;;
+W0L;4;000034[FGHJKLM];Opel;Kadett;E;;;
+W0L;4;000035D;Opel;Kadett;D;;;
+W0L;4;000035[FGHJKLM];Opel;Kadett;E;;;
+W0L;4;000036D;Opel;Kadett;D;;;
+W0L;4;000036[FGHJKLM];Opel;Kadett;E;;;
+W0L;4;000039[GHJKLM];Opel;Kadett;E;;;
+W0L;4;000043[CD];Opel;Kadett;D;;;
+W0L;4;000043[FGHJKLMN];Opel;Kadett;E;;;
+W0L;4;000044[CD];Opel;Kadett;D;;;1
+W0L;4;000044[FGHJKL];Opel;Kadett;E;;;
+W0L;4;000046[FGHJKL];Opel;Kadett;E;;;
+W0L;4;000049[GHJKLM];Opel;Kadett;E;;;
+W0L;4;000051[NPRSTV];Opel;Astra;F;;;
+W0L;4;000052[NPRST];Opel;Astra;F;;;
+W0L;4;000053[DEFGH];Opel;Manta;B;;;
+W0L;4;000053[NPRSTV];Opel;Astra;F;;;
+W0L;4;000054[NPR];Opel;Astra;F;;;
+W0L;4;000056[NPRSTV];Opel;Astra;F;;;
+W0L;4;000057[NPRST];Opel;Astra;F;;;
+W0L;4;000058[DEFGHJ];Opel;Manta;B;;;
+W0L;4;000058[NPRSTV];Opel;Astra;F;;;
+W0L;4;000059C;Opel;Manta;B;;;1
+W0L;4;000059[NPRST];Opel;Astra;F;;;
+W0L;4;000066[CDEFG];Opel;Rekord;E;;;
+W0L;4;000066[HJKLMNP];Opel;Omega;A;;;
+W0L;4;000067F;Opel;Rekord;E;;;1
+W0L;4;000067[HJKLMNP];Opel;Omega;A;;;
+W0L;4;000071[STV];Opel;Combo;B;;;1
+W0L;4;000073[STV];Opel;Corsa;B;;;
+W0L;4;000075[STV];Opel;Tigra;A;;;
+W0L;4;000078[STV];Opel;Corsa;B;;;
+W0L;4;000081[CDEFGHJ];Opel;Ascona;C;;;
+W0L;4;000084[CDEFGHJ];Opel;Ascona;C;;;
+W0L;4;000085[LMNPRSTV];Opel;Calibra;A;;;
+W0L;4;000086[CDEFGHJ];Opel;Ascona;C;;;
+W0L;4;000087[CDEFGHJ];Opel;Ascona;C;;;
+W0L;4;000087[KLMNPRS];Opel;Vectra;A;;;
+W0L;4;000088[CDEF];Opel;Ascona;C;;;
+W0L;4;000089[CDEFGH];Opel;Ascona;C;;;
+W0L;4;000089[KLMNPRS];Opel;Vectra;A;;;
+W0L;4;WT;Opel;Cascada;I;;;
 # Peugeot, Citroën, DS
 VF7;4;AZ;Citroën;2CV;I;;;
 VF7;4;ZA;Citroën;AX;I;;;
@@ -2808,6 +3226,16 @@ VF3;4;5B GA;Peugeot;Partner;I;;;1
 VF3;4;7H 7K;Peugeot;Partner;II;;;1
 VF3;4;4J;Peugeot;RCZ;I;;;
 VF3;4;1N;Peugeot;iOn;I;;;
+VF3;4;28;Peugeot;J5;I;;;
+VF3;4;29;Peugeot;J5;I;;;
+VF7;4;28;Citroën;C25;I;;;
+VF7;4;29;Citroën;C25;I;;;
+VR3;4;FD;Peugeot;Landtrek;I;;;1
+VR3;4;FF;Peugeot;Landtrek;I;;;1
+VR3;4;FA;Peugeot;Landtrek;I;;;1
+VR3;4;FB;Peugeot;Landtrek;I;;;1
+VL4;4;EM;Citroën;E-Méhari;I;;;1
+VL4;4;BS;Citroën;E-Méhari;I;;;1
 # Renault, Dacia, Alpine
 VFA;4;AE;Alpine;A110;II;;;
 UU1;4;DJF01;Dacia;Bigster;I;;;
