@@ -604,11 +604,13 @@ fn score_word(k: &Keys, w: &str) -> i32 {
     if has_word(k.model, w) {
         return 5;
     }
+    // Above the other names: a Chevrolet built as an Opel elsewhere is also
+    // called "Opel Zafira", but the Opel is meant.
+    if has_word(k.brand, w) {
+        return 5;
+    }
     if has_word(k.alias, w) {
         return 4;
-    }
-    if has_word(k.brand, w) {
-        return 3;
     }
     if prefix_of(k.model, w) || prefix_of(k.brand, w) || prefix_of(k.alias, w) {
         return 2;
@@ -885,6 +887,11 @@ pub fn search(query: &str, limit: usize) -> Vec<&'static VehicleGeneration> {
         {
             score += 8;
         }
+        // The name of a car that was never sold here is less likely than
+        // another name of one that was: "Samurai" is the Suzuki.
+        if t[i].sold_elsewhere {
+            score -= 4;
+        }
         hits.push(Hit { index: i, score });
     }
 
@@ -892,11 +899,11 @@ pub fn search(query: &str, limit: usize) -> Vec<&'static VehicleGeneration> {
         if a.score != b.score {
             return b.score.cmp(&a.score);
         }
+        let (ea, eb) = (t[a.index].sold_elsewhere, t[b.index].sold_elsewhere);
+        if ea != eb {
+            return ea.cmp(&eb);
+        }
         if year_query {
-            let (ea, eb) = (t[a.index].sold_elsewhere, t[b.index].sold_elsewhere);
-            if ea != eb {
-                return ea.cmp(&eb);
-            }
             // Among equal hits the generation that had just started that year
             // is more likely than one at the end of its life.
             let ca = covers(&t[a.index], query_year);

@@ -997,6 +997,11 @@ fn names_people_type_are_found() {
         ("1 Series 2015", "BMW", "F20"),
         ("2008 2014", "Peugeot", "I"),
         ("acura mdx 2003", "Acura", "I"),
+        // Built under another brand elsewhere, with the first brand as a name.
+        ("opel zafira", "Opel", "A"),
+        ("hyundai i10", "Hyundai", "PA"),
+        ("kia sorento", "Kia", "BL"),
+        ("samurai", "Suzuki", "SJ410"),
     ] {
         let g = first(query);
         assert_eq!((g.brand, g.generation), (brand, generation), "{query}");
