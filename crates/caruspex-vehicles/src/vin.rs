@@ -1417,18 +1417,6 @@ pub fn decode_vin(input: &str, current_year: i32) -> VinInfo {
     if us_rules || chinese || ford_europe {
         rule = STD;
     }
-    if ford_otosan {
-        info.notes.push(
-            l(
-                "Ob und wo dieser Hersteller das Baujahr in die Fahrgestellnummer schreibt, ist \
-                 nicht sicher. Es steht im Fahrzeugschein.",
-                "It is not certain whether and where this manufacturer writes the model year \
-                 into the VIN. It is in the registration papers.",
-            )
-            .to_string(),
-        );
-        return info;
-    }
     if wmi.is_some_and(|w| w.code_rule == MB) && !info.model_code.is_empty() && !us_rules {
         // Mercedes-Benz writes no model year into European VINs.
         rule = NO_YEAR;
@@ -1442,7 +1430,7 @@ pub fn decode_vin(input: &str, current_year: i32) -> VinInfo {
     let no_year =
         matches!(info.wmi.as_str(), "VF3" | "VF7") && is_digit(vb[9]) || v.starts_with("VXEYC");
     let base = match vin_base_year(info.year_code) {
-        _ if no_year => 0,
+        _ if no_year || ford_otosan => 0,
         // A letter for years that have not come yet is not read as an old one.
         base if !possible(&base) && !possible(&(base + 30)) => 0,
         base => base,
