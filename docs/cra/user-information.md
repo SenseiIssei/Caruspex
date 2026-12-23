@@ -1,6 +1,6 @@
 # User information (Annex II)
 
-Status: 21 November 2026, Caruspex 0.17. Annex II of the Cyber Resilience Act (Regulation (EU) 2024/2847) lists
+Status: 23 December 2026, Caruspex 0.31. Annex II of the Cyber Resilience Act (Regulation (EU) 2024/2847) lists
 the information that must accompany a product with digital elements (Article 13(18)). Caruspex is currently
 outside the scope of the CRA ([scope.md](scope.md)); the information is published anyway, for users on the
 **Security and updates** page of the documentation website in all 18 languages
@@ -19,10 +19,10 @@ outside the scope of the CRA ([scope.md](scope.md)); the information is publishe
 | 8(a) Secure commissioning and use | security page, "Risks to know about", "Checking a download"; [install page](../site/content/en/install.md) | |
 | 8(b) How changes to the product can affect the security of data | security page, "Risks to know about" (copies from elsewhere, files from strangers) | |
 | 8(c) How to install security updates | security page, "Updates and support" | |
-| 8(d) Secure decommissioning, removal of user data | security page, "Removing Caruspex and your data"; [privacy page](../site/content/en/privacy.md) | |
+| 8(d) Secure decommissioning, removal of user data | security page, "Removing Caruspex and your data"; [privacy page](../site/content/en/privacy.md) | Computers and phones. |
 | 8(e) How to turn off automatic installation of security updates | security page, "Updates and support": the switches under **Window and language** in the settings | Automatic installation is off by default today; the check asks first since 0.18 and only runs after a yes. |
 | 8(f) Information for integrators | security page, "For developers and companies"; this folder; the SBOMs | |
-| 9 Where the SBOM can be found | security page, "For developers and companies"; SECURITY.md, "Checking a download" | `Caruspex-<version>-sbom-<platform>.cdx.json` on every release. |
+| 9 Where the SBOM can be found | security page, "For developers and companies"; SECURITY.md, "Checking a download" | `Caruspex-<version>-sbom-<platform>.cdx.json` on every release, for the iPhone app too. |
 
 The information must be kept available for at least 10 years or the support period, whichever is longer (Article
 13(18)); the website and this folder are part of the repository and its history.
