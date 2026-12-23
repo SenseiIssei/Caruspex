@@ -154,6 +154,11 @@ pub struct MeasuringValue {
 
 const BYTE_TIMEOUT_MS: u64 = 1200;
 const ACK_TIMEOUT_MS: u64 = 500;
+/// How long the answer to an output test step may take to begin: the unit
+/// drives an actuator first. kw1281test (MIT) waits eight seconds too.
+const ACTUATOR_TIMEOUT_MS: u64 = 8000;
+/// Blocks after an output test step, at most, before the unit has to be done.
+const ACTUATOR_BLOCKS: usize = 8;
 const BLOCK_END: u8 = 0x03;
 
 fn hex(value: u8) -> String {
@@ -328,7 +333,11 @@ impl<S: ByteStream> Kwp1281<S> {
 
     /// Receive a byte and acknowledge it with its complement.
     fn receive_byte_acked(&mut self, send_ack: bool) -> Result<u8, String> {
-        let Some(value) = self.stream.read_byte(BYTE_TIMEOUT_MS) else {
+        self.receive_byte_within(BYTE_TIMEOUT_MS, send_ack)
+    }
+
+    fn receive_byte_within(&mut self, timeout_ms: u64, send_ack: bool) -> Result<u8, String> {
+        let Some(value) = self.stream.read_byte(timeout_ms) else {
             return Err(l(
                 "Steuergerät antwortet nicht mehr",
                 "Control unit stopped responding",
@@ -384,7 +393,12 @@ impl<S: ByteStream> Kwp1281<S> {
     }
 
     fn receive_block(&mut self) -> Result<(u8, Vec<u8>), String> {
-        let length = self.receive_byte_acked(true)?;
+        self.receive_block_within(BYTE_TIMEOUT_MS)
+    }
+
+    /// [`Kwp1281::receive_block`] with its own wait for the first byte.
+    fn receive_block_within(&mut self, first_byte_ms: u64) -> Result<(u8, Vec<u8>), String> {
+        let length = self.receive_byte_within(first_byte_ms, true)?;
         if length < 3 {
             return Err(format!(
                 "{}{}",
@@ -756,15 +770,27 @@ impl<S: ByteStream> Kwp1281<S> {
     /// data byte 00: an engine unit of an Audi A6 C5 (4B0906018CG) answers
     /// it, but not the bare title (issue 69). A unit that refuses it is asked
     /// without the byte.
+    ///
+    /// Every answer is acknowledged until the unit has nothing more to say,
+    /// as with the fault list, before the next step may be asked for: on
+    /// that Audi the first step worked and the second got no answer.
     pub fn actuator_test(&mut self) -> Result<String, String> {
         if !self.connected {
             return Err(not_connected());
         }
         self.send_block(block::ACTUATOR_TEST, &[0x00])?;
-        let (mut title, mut payload) = self.receive_block()?;
+        let (mut title, mut payload) = self.receive_block_within(ACTUATOR_TIMEOUT_MS)?;
         if title == block::NOT_SUPPORTED {
             self.send_block(block::ACTUATOR_TEST, &[])?;
-            (title, payload) = self.receive_block()?;
+            (title, payload) = self.receive_block_within(ACTUATOR_TIMEOUT_MS)?;
+        }
+        let mut last = title;
+        for _ in 0..ACTUATOR_BLOCKS {
+            if last == block::ACK || last == block::NOT_SUPPORTED {
+                break;
+            }
+            self.send_block(block::ACK, &[])?;
+            (last, _) = self.receive_block_within(ACTUATOR_TIMEOUT_MS)?;
         }
 
         if title == block::NOT_SUPPORTED {

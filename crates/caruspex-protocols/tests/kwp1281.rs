@@ -273,6 +273,25 @@ fn output_test_without_a_data_byte_is_the_second_try() {
 }
 
 #[test]
+fn output_test_goes_through_every_step_to_the_end() {
+    // Issue 69: the first step answered, the second timed out. The unit
+    // takes three seconds for a step and wants its answer acknowledged
+    // before the next one.
+    let _lang = german();
+    let mut ecu = FakeEcu::default();
+    ecu.actuator_steps = vec![17833, 16825];
+    ecu.actuator_delay_ms = 3000;
+    let mut protocol = connected(ecu);
+    assert_eq!(protocol.actuator_test().as_deref(), Ok("Stellglied 17833"));
+    assert_eq!(protocol.actuator_test().as_deref(), Ok("Stellglied 16825"));
+    assert_eq!(
+        protocol.actuator_test().as_deref(),
+        Ok("Ende der Stellglieddiagnose")
+    );
+    assert!(protocol.keep_alive().is_ok(), "the session goes on");
+}
+
+#[test]
 fn vag_fault_numbers_get_plain_text() {
     let _lang = german();
     let mut ecu = FakeEcu::default();
