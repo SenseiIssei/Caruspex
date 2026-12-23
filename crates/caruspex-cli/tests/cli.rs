@@ -134,6 +134,25 @@ fn clearing_that_fails_ends_with_code_4() {
 }
 
 #[test]
+fn a_fault_memory_that_was_not_read_is_not_an_empty_one() {
+    // The demo recording, with a checksum error in the answer to 03.
+    let recording = std::fs::read_to_string(DEMO_REC).unwrap();
+    let damaged = recording.replace("430201710420\\r", "4302017104 <DATA ERROR\\r");
+    assert_ne!(damaged, recording);
+    let path = std::env::temp_dir().join(format!("caruspex-damaged-{}.jsonl", std::process::id()));
+    std::fs::write(&path, damaged).unwrap();
+    let file = path.to_str().unwrap();
+    let text = run(&["read", "--replay", file]);
+    let json = run(&["read", "--replay", file, "--json"]);
+    std::fs::remove_file(&path).unwrap();
+    assert!(!text.out.contains("No faults stored"), "{}", text.out);
+    assert!(text.out.contains("Fault memory not read"), "{}", text.out);
+    assert_eq!(text.code, 4);
+    assert!(json.out.contains("\"error\""), "{}", json.out);
+    assert_eq!(json.code, 4);
+}
+
+#[test]
 fn demo_live_prints_the_usual_values() {
     let r = run(&["live", "--demo"]);
     assert_eq!(r.code, 0);

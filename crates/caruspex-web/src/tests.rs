@@ -283,6 +283,11 @@ fn a_long_answer_with_a_lost_frame_is_no_answer() {
     for stored in [
         "7E8 10 10 43 07 01 33 04 20\r7E8 22 01 07 00 AA AA AA AA\r>",
         "7E8 10 10 43 07 01 33 04 20\r7E8 21 03 01 01 71 03 02 03\r>",
+        // The first one, or it arrived with noise in it; the same with an
+        // answer of one line.
+        "7E8 21 03 01 01 71 03 02 03\r7E8 22 03 07 00 AA AA AA AA\r>",
+        "7E8 10 1~ 43 07 01 33 04 20\r7E8 21 03 01 01 71 03 02 03\r>",
+        "7E8 04 43 01 0~ 33\r7E9 02 43 00\r>",
     ] {
         let s = read_with("A6\r>", stored, "7E8 06 41 01 87 07 65 00\r>");
         assert_eq!(s.failure(), Some(Failure::Bus), "{stored:?}");
