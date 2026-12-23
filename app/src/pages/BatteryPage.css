@@ -16,3 +16,7 @@
 .battery-step .progress { margin-top: 4px; max-width: 360px; }
 
 .battery-results { display: flex; flex-direction: column; }
+
+@media (pointer: coarse) {
+  .battery-step-row .btn { min-height: 44px; }
+}

@@ -22,7 +22,9 @@ system's web view. Nothing of it has been tested with an iPhone in a car yet.
   The interface reaches behind the status bar and the home bar, in the light
   look too, and keeps its controls out of them.
 - **Updates** come from the App Store or TestFlight. The app itself never
-  looks for one and makes no connection to the internet.
+  looks for one. Problem reports are the only thing that could go to the
+  internet, and there is no receiver for them yet, see
+  [problem-reports.md](problem-reports.md).
 
 Not possible, because iOS gives apps no access to them:
 
@@ -35,8 +37,10 @@ Not possible, because iOS gives apps no access to them:
 
 - `crates/caruspex-link/src/no_serial.rs` takes the place of the `serialport`
   crate, which would link IOKit. That is not allowed in the App Store.
-- `ureq` (HTTPS) is left out, only the updater uses it. So the app has no
-  encryption of its own to declare.
+- `ureq` (HTTPS) is left out: the updater does not exist here, and a problem
+  report goes out through Apple's `NSURLSession`
+  (`app/src-tauri/src/problem/url_session.rs`). So the app has no encryption of
+  its own to declare.
 - `.github/workflows/ios.yml` fails when one of these crates gets back into
   the app. It runs for changes to the Rust side only and is not a required
   check.

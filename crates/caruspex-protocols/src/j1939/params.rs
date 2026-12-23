@@ -475,6 +475,11 @@ pub struct J1939Value {
     pub max: f64,
 }
 
+/// Whether the table has a value in the parameter group `pgn`.
+pub(crate) fn has_params(pgn: u32) -> bool {
+    PARAMS.iter().any(|p| p.pgn == pgn)
+}
+
 /// Every value of the table in one frame of the parameter group `pgn`.
 pub(crate) fn decode_params(pgn: u32, source: u8, data: &[u8]) -> Vec<J1939Value> {
     PARAMS

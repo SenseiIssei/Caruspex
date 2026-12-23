@@ -7,6 +7,7 @@ use std::time::{Duration, Instant};
 
 use caruspex_i18n::l;
 
+use crate::socket_read::{nothing_yet, read_within};
 use crate::transport::Transport;
 
 /// How long connecting may take. A Wi-Fi adapter answers within
@@ -100,7 +101,7 @@ impl Transport for TcpTransport {
             Some(s) if !self.gone => match s.write_all(data) {
                 Ok(()) => true,
                 Err(e) => {
-                    self.gone = !temporary(&e);
+                    self.gone = !nothing_yet(&e);
                     false
                 }
             },
@@ -120,12 +121,10 @@ impl Transport for TcpTransport {
             }
             return Vec::new();
         };
-        // A zero timeout would mean "wait forever" to the socket.
-        let _ = s.set_read_timeout(Some(Duration::from_millis(timeout_ms.max(1))));
         let mut buffer = [0u8; 512];
-        match s.read(&mut buffer) {
+        match read_within(s, &mut buffer, timeout_ms) {
             Ok(n) if n > 0 => buffer[..n].to_vec(),
-            Err(e) if temporary(&e) => Vec::new(),
+            Err(e) if nothing_yet(&e) => Vec::new(),
             // Closed by the adapter (0 bytes) or broken: every later read
             // would come back at once.
             _ => {
@@ -179,14 +178,6 @@ impl Transport for TcpTransport {
         };
         self.gone
     }
-}
-
-/// Nothing there right now, as opposed to a connection that is gone.
-fn temporary(error: &std::io::Error) -> bool {
-    matches!(
-        error.kind(),
-        ErrorKind::WouldBlock | ErrorKind::TimedOut | ErrorKind::Interrupted
-    )
 }
 
 #[cfg(test)]

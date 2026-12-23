@@ -265,13 +265,27 @@ export function setLink(link: Link, text: string): void {
 
 // --- Garage hand-over ------------------------------------------------------------------
 
+// The last full health check. A lost link ends it on the start page, but when
+// the same car is back with the same codes, the simple rating of the start
+// page does not take its place in the garage.
+let fullCheck: { vin: string; score: number; codes: string; at: number } | null = null;
+
+const codesNow = () => session.get().faults.map((f) => f.code).sort().join();
+
+function scoreForGarage(): number {
+  const { vin, score } = session.get();
+  const full = fullCheck;
+  if (!full || full.vin !== vin || full.codes !== codesNow() || Date.now() - full.at > 15 * 60_000) return score;
+  return full.score;
+}
+
 // Stores the current check in the garage, once VIN and faults are known.
 export function recordCheck(): void {
   const s = session.get();
   if (!s.vin || !s.haveFaults) return;
   addCheck(s.vin, {
     when: isoNow(),
-    score: s.score,
+    score: scoreForGarage(),
     mil: s.status?.mil ?? false,
     openMonitors: readiness(s.status).filter((r) => !r.ready).length,
     odometerKm: live.has(0xa6) ? liveValue(0xa6) : -1,
@@ -437,7 +451,6 @@ export function startSession(): void {
   on("failed", ({ error }) => {
     if (!session.get().connected) setLink("error", t(MW, "Keine Verbindung"));
     appendLog(error);
-    toast(error, "error", 6000);
   });
 
   on("closed", ({ lost }) => {
@@ -451,7 +464,6 @@ export function startSession(): void {
       linkText: lost ? t(MW, "Verbindung verloren") : t(MW, "Nicht verbunden"),
       servicesDue: 0,
     });
-    if (lost) toast(lost, "error", 6000);
     appendLog(t(MW, "Verbindung getrennt."));
   });
 
@@ -563,6 +575,7 @@ export function startSession(): void {
       return;
     }
     session.set({ healthFindings: row.findings });
+    fullCheck = { vin: session.get().vin, score: row.score, codes: codesNow(), at: Date.now() };
     const caption = row.grade === 0 ? t(MW, "Gut in Schuss") : row.grade === 1 ? t(MW, "Braucht Pflege") : t(MW, "Bitte ansehen");
     toast(t(MW, "Gesundheitscheck fertig: %1 Punkte.", row.score), row.grade === 0 ? "success" : "warning");
     emitApp("dashboard:health", { score: row.score, caption, findings: row.findings });

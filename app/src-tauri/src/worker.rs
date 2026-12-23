@@ -532,7 +532,18 @@ impl Worker {
             return;
         }
         let help = crate::advice::help_json(&connect_help(&self.facts));
-        self.emit("failed", json!({ "error": error.into(), "help": help }));
+        let link = match self.facts.kind {
+            LinkKind::Usb => "serial",
+            LinkKind::Bluetooth => "ble",
+            LinkKind::Wifi => "tcp",
+            LinkKind::Network => "enet",
+            LinkKind::Can => "can",
+            LinkKind::Replay => "replay",
+        };
+        self.emit(
+            "failed",
+            json!({ "error": error.into(), "help": help, "link": link }),
+        );
     }
     /// A port or interface did not open. Windows reports a port held by
     /// another program with its own sentence (serial.rs).
@@ -730,6 +741,8 @@ impl Worker {
         let mut elm = Elm327::new();
         elm.set_interrupt(self.interrupt.clone());
         let old_elm = std::mem::replace(&mut self.elm, elm);
+        // Over CAN the end of the connection closes it below.
+        let kkl_was_open = self.kwp.is_some() && !self.kkl_on_can;
         let kwp = self.kwp.take();
         let truck = self.truck.take();
         // Some links say goodbye to the car when dropped; a second panic
@@ -748,6 +761,10 @@ impl Worker {
         {
             self.can_link = None;
             self.obd_ready = false;
+        }
+        if kkl_was_open {
+            // The pages of the K-line only listen to this.
+            self.close_kkl();
         }
         self.busy(false);
         self.emit("closed", json!({}));
