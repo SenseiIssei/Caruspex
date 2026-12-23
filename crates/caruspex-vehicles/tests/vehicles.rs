@@ -306,6 +306,28 @@ fn mercedes_model_series_come_from_positions_4_to_6() {
 
     let w204 = catalog::match_vin(&decode_vin("WDD2040081A123456", 2026));
     assert_eq!(w204.generation.unwrap().generation, "W204");
+
+    // Coupes, convertibles and the Arocs have a series of their own.
+    // None of these numbers has a check digit that matches by chance: then
+    // position 10, here the side of the steering wheel, is read as a year.
+    for (vin, model, generation) in [
+        ("WDD2073021F000001", "E-Klasse", "W212"),
+        ("WDD2383141F000001", "E-Klasse", "W213"),
+        ("WDC2923231A000001", "M-Klasse", "W166"),
+        ("W1K2363141F000001", "CLE", "C236"),
+        ("WDD2173821A000001", "S-Klasse", "W222"),
+        ("W1N5403421F000001", "GLC Electric", "I"),
+        ("W1K1783461N000001", "CLA", "C178"),
+        ("WDB9642301L000001", "Arocs", "Arocs"),
+    ] {
+        let g = catalog::match_vin(&decode_vin(vin, 2026))
+            .generation
+            .unwrap();
+        assert_eq!((g.model, g.generation), (model, generation), "{vin}");
+    }
+    // Both generations of the Actros share 963.
+    let actros = catalog::match_vin(&decode_vin("W1T9634031C000001", 2026));
+    assert_eq!(actros.generation.unwrap().model, "Actros");
 }
 
 #[test]
