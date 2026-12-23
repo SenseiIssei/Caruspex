@@ -113,6 +113,7 @@ Hanteng
 Hawtai
 Heinkel
 Hennessey
+Hillman
 Hispano Suiza
 Hofstetter
 Hommell
@@ -120,6 +121,7 @@ Hotchkiss
 Huajing
 Huali
 Hudson
+Humber
 Hurtan
 ICH-X
 IES
@@ -225,12 +227,14 @@ Siam Di Tella
 Siata
 Simca
 Simca do Brasil
+Singer
 Sinogold
 Sportequipe
 Spyker
 Stint
 Studebaker
 Stutz
+Sunbeam
 Superformance
 Sussita
 TAC

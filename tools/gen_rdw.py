@@ -72,6 +72,7 @@ BODIES = {"Hatchback": "hatchback", "Sedan": "sedan", "Estate": "stationwagen", 
           "Convertible": "cabriolet", "Roadster": "cabriolet", "Mpv": "MPV"}
 # Generations whose rows in the register are known to mislead.
 SKIP = {
+    ("Addax", "MT", "I"): "a delivery vehicle too short for the drawing of a van",
     ("Citroën", "C4 Picasso", "II"): "the Grand C4 Picasso has the same trade name and is sold more often",
     ("Fiat", "Panda", "III"): "the hatchbacks named Panda are the Grande Panda, the Panda itself is an MPV there",
     ("Peugeot", "308", "I"): "half of the hatchbacks carry the wheelbase 2730 mm, the others 2610 mm",
@@ -201,12 +202,13 @@ def do_match() -> int:
     speaks: dict[tuple[str, str, int], list] = collections.defaultdict(list)
     for (brand, model), rows in by_model.items():
         for g in rows:
-            others = [(o.start, o.end) for o in rows if o is not g]
+            # The register is Dutch: a car sold elsewhere takes no year from one sold here.
+            others = [(o.start, o.end) for o in rows if o is not g and (g.world or not o.world)]
             for year in years_of(g.start, g.end, others, last):
                 speaks[(brand, model, year)].append(g)
     sizes: dict[int, dict] = collections.defaultdict(lambda: collections.defaultdict(collections.Counter))
     used: dict[int, set[int]] = collections.defaultdict(set)
-    known: dict[tuple[str, str], list[str]] = {}
+    known: dict[tuple[str, str], list[tuple[str, str]]] = {}
     for name in files:
         year = int(name[:4])
         with io.open(os.path.join(CACHE, name), encoding="utf-8", newline="") as f:
@@ -215,12 +217,19 @@ def do_match() -> int:
                 if key not in known:
                     brand, rest = coverage.split_make(*key, makes)
                     found = coverage.find(brand, rest, by_brand) if brand else []
+                    # Of several models one sold here, then one of that very name.
+                    found = [f for f in found if not f[0].world] or found
+                    if len({g.model for g, _ in found}) > 1:
+                        found = [f for f in found if not f[1]]
                     models = {g.model for g, _ in found}
-                    known[key] = [brand, models.pop()] if len(models) == 1 else []
-                if not known[key]:
+                    known[key] = [(brand, m) for m in sorted(models)]
+                # Two models of one name (Cee'd and Ceed) are told apart by the year.
+                now = [m for m in known[key] if (*m, year) in speaks]
+                if len(now) != 1 or len(known[key]) > 1 and any(
+                        o.start <= year <= o.last for m in known[key] if m not in now for o in by_model[m]):
                     continue
                 size = tuple(int(float(row[f] or 0)) for f in RDW_FIELDS)
-                for g in speaks[(*known[key], year)]:
+                for g in speaks[(*now[0], year)]:
                     sizes[id(g)][row["inrichting"]][size] += int(row["n"])
                     used[id(g)].add(year)
     out = []
