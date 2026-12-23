@@ -58,7 +58,7 @@ TW1,Toyota Caetano Portugal,Toyota,UNK,NO_CODE,NO_COUNTRY
 U6Y,Kia Slovakia (SUV),Kia,STD,NO_CODE,NO_COUNTRY
 UU1,Dacia,Dacia,NO_YEAR,NO_CODE,NO_COUNTRY
 UU6,Daewoo Automobile Romania,Daewoo,STD,NO_CODE,NO_COUNTRY
-VSK,Nissan Motor Ibérica,Nissan,UNK,NO_CODE,NO_COUNTRY
+VSK,Nissan Motor Ibérica,Nissan|Ford,UNK,NO_CODE,NO_COUNTRY
 VSE,Santana Motor (Suzuki),Suzuki,UNK,NO_CODE,NO_COUNTRY
 VS6,Ford España,Ford,UNK,NO_CODE,NO_COUNTRY
 SUP,FSO / Daewoo-FSO,Daewoo|FSO,STD,NO_CODE,NO_COUNTRY
@@ -525,3 +525,10 @@ ZSN,Cirelli Motor Company,Cirelli,UNK,NO_CODE,NO_COUNTRY
 LX4,Zhidou,Zhidou,UNK,NO_CODE,NO_COUNTRY
 VGP,JDM,JDM,UNK,NO_CODE,NO_COUNTRY
 ZD6,Grecav,Grecav,UNK,NO_CODE,NO_COUNTRY
+JC0,Mazda (for Ford),Ford,UNK,NO_CODE,NO_COUNTRY
+LVS,Changan Ford,Ford|Lincoln|Mazda|Volvo,STD,NO_CODE,NO_COUNTRY
+X9F,Ford Motor Company (Russia),Ford,UNK,NO_CODE,NO_COUNTRY
+Z6F,Ford Sollers,Ford,UNK,NO_CODE,NO_COUNTRY
+KNJ,Kia (for Ford),Ford,STD,NO_CODE,NO_COUNTRY
+SBC,Iveco Ford Truck,Iveco|Ford,UNK,NO_CODE,NO_COUNTRY
+TW2,Ford Lusitana,Ford,UNK,NO_CODE,NO_COUNTRY

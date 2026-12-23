@@ -305,7 +305,7 @@ static WMI: &[WmiEntry] = &[
     w("TMT", "Tatra", "Tatra", UNK, NO_CODE, NO_COUNTRY),
     w("U5Y", "Kia Slovakia", "Kia", STD, NO_CODE, NO_COUNTRY),
     w("VCF", "Fisker Ocean, gebaut von Magna Steyr", "Fisker", STD, NO_CODE, NO_COUNTRY),
-    w("NM0", "Ford Otosan", "Ford", STD, NO_CODE, NO_COUNTRY),
+    w("NM0", "Ford Otosan", "Ford", UNK, NO_CODE, NO_COUNTRY),
     w("NMT", "Toyota Motor Manufacturing Turkey", "Toyota", UNK, NO_CODE, NO_COUNTRY),
 
     // --- Japan -----------------------------------------------------------
@@ -1145,16 +1145,20 @@ static BRAND_BY_POSITION_4: &[(&str, &str, &str)] = &[
     ("ZFB", "Ram", "E"),
 ];
 
-/// Fords from Europe, Thailand and India carry the model year at position 11
-/// when positions 5 and 6 are XX. Not so the Transit Connect III (SK); the
-/// Transit Courier II (NB, NC) does it without XX. Counted in the open vehicle
-/// registers of New Zealand and Finland.
+/// Fords built outside North America carry the model year at position 11 when
+/// positions 5 and 6 are XX or, with the Falcon and its relatives, 4 to 6 are
+/// AAA. Not so the Transit Connect III (SK); the Transit Courier II (NB, NC)
+/// does it without XX. Counted in the open vehicle registers of New Zealand,
+/// Finland and Ukraine.
 fn ford_year_at_11(vin: &str) -> bool {
     let at =
         |from: usize, codes: &[&str]| vin.get(from..from + 2).is_some_and(|c| codes.contains(&c));
     match vin.get(..3) {
         Some("WF0") => (at(4, &["XX"]) && !at(6, &["SK"])) || at(4, &["NB", "NC"]),
-        Some("MPB" | "MAJ" | "6FP") => at(4, &["XX"]),
+        Some(
+            "MPB" | "MAJ" | "6FP" | "MNA" | "MNB" | "MNC" | "7A5" | "JC0" | "JC6" | "AFA" | "SFA"
+            | "VS6" | "X9F" | "Z6F",
+        ) => at(4, &["XX"]) || vin.get(3..6) == Some("AAA"),
         _ => false,
     }
 }
@@ -1291,6 +1295,10 @@ pub fn decode_vin(input: &str, current_year: i32) -> VinInfo {
     }
 
     let ford_europe = ford_year_at_11(&v);
+    // Ford's plant in Turkey: in the Transit and the trucks neither position
+    // 10 nor 11 is the year reliably. Only the Transit Connect for North
+    // America (E or S and a digit at 5 and 6) follows the US layout.
+    let ford_otosan = info.wmi == "NM0" && !(matches!(vb[4], b'E' | b'S') && is_digit(vb[5]));
     let years = YEARS_OF
         .iter()
         .find(|(start, ..)| v.starts_with(start))
@@ -1298,6 +1306,7 @@ pub fn decode_vin(input: &str, current_year: i32) -> VinInfo {
     // Here the check digit decides nothing: the number is a European one, or
     // the maker code alone settles the year.
     let european = ford_europe
+        || ford_otosan
         || years.is_some()
         || wmi.is_some_and(|w| w.year_rule == NO_YEAR)
         || wmi.is_some_and(|w| w.code_rule == MB) && vb[3..6].iter().all(|&c| is_digit(c));
@@ -1405,6 +1414,18 @@ pub fn decode_vin(input: &str, current_year: i32) -> VinInfo {
     };
     if us_rules || chinese || ford_europe {
         rule = STD;
+    }
+    if ford_otosan {
+        info.notes.push(
+            l(
+                "Ob und wo dieser Hersteller das Baujahr in die Fahrgestellnummer schreibt, ist \
+                 nicht sicher. Es steht im Fahrzeugschein.",
+                "It is not certain whether and where this manufacturer writes the model year \
+                 into the VIN. It is in the registration papers.",
+            )
+            .to_string(),
+        );
+        return info;
     }
     if wmi.is_some_and(|w| w.code_rule == MB) && !info.model_code.is_empty() && !us_rules {
         // Mercedes-Benz writes no model year into European VINs.
