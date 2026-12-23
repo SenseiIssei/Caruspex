@@ -229,10 +229,12 @@ impl Worker {
         input.faults_read = read.is_ok();
         let faults = read.unwrap_or_default();
         if input.faults_read {
+            let new = self.faults_shown(&faults);
             self.emit(
                 "faults",
                 json!({ "rows": faults.iter().map(fault_row).collect::<Vec<_>>() }),
             );
+            self.report_new_faults(&new);
         }
         let permanent = l("dauerhaft", "permanent");
         input.faults = faults

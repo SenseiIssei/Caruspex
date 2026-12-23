@@ -148,8 +148,10 @@ impl Worker {
         let faults = read.unwrap_or_default();
         input.faults = faults.iter().map(analysis_fault).collect();
         if input.faults_read {
+            let new = self.faults_shown(&faults);
             let rows: Vec<FaultRow> = faults.iter().map(fault_row).collect();
             self.emit("faults", json!({ "rows": rows }));
+            self.report_new_faults(&new);
         }
         let family = self.car_family.clone().unwrap_or_default();
         input.fault_level = Some(Arc::new(move |f: &ai::Fault| {

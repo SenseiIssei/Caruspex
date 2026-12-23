@@ -31,7 +31,7 @@ fn not_read(error: &str) -> String {
 
 /// Gives each code the meaning of the brand family. Without one the SAE
 /// meaning it was read with stays.
-fn with_brand_texts(faults: &mut [Fault], family: &str) {
+pub(super) fn with_brand_texts(faults: &mut [Fault], family: &str) {
     if family.is_empty() {
         return;
     }
@@ -82,12 +82,7 @@ impl Worker {
             }
         };
         if let Some(faults) = faults {
-            if self.watch.after_break() {
-                // The adapter is back, not necessarily in the same car.
-                let vin = self.read_car_vin();
-                self.watch.car_is(&vin);
-            }
-            let new = self.watch.remember(&faults);
+            let new = self.faults_shown(&faults);
             let rows: Vec<FaultRow> = faults.iter().map(fault_row).collect();
             let count = rows.len();
             self.emit("faults", json!({ "rows": rows }));
