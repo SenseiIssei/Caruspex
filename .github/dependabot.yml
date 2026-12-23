@@ -48,6 +48,9 @@ updates:
       - dependency-name: gtk
       - dependency-name: webkit2gtk
       - dependency-name: cairo-rs
+      # The version socket2 and tokio use. A newer one would only be a further
+      # copy next to it, for the same few functions of Windows.
+      - dependency-name: windows-sys
 
   # The interface: React, Vite, TypeScript and the Tauri JavaScript API.
   - package-ecosystem: npm

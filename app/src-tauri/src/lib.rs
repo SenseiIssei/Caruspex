@@ -14,6 +14,8 @@ mod commands;
 mod compare;
 mod crash;
 mod garage;
+#[cfg(not(target_os = "ios"))]
+mod https;
 #[cfg(target_os = "ios")]
 mod ios;
 mod kkl_report;

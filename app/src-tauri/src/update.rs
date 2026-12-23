@@ -288,7 +288,8 @@ fn request(_url: &str, _whole: Duration) -> Result<(Box<dyn Read + Send>, Option
 fn request(url: &str, whole: Duration) -> Result<(Box<dyn Read + Send>, Option<u64>), String> {
     // timeout_global: the time covers the whole request, from resolving the
     // name to the last byte of the body.
-    let response = ureq::get(url)
+    let response = crate::https::agent()
+        .get(url)
         .header("User-Agent", &agent())
         .config()
         .timeout_global(Some(whole))
