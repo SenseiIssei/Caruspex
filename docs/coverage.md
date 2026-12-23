@@ -22,7 +22,7 @@ Anteil der Baureihen, für die etwas da ist. "Gewichtet" zählt jede Baureihe so
 | Maße | 61 % | 73 % | 87 % | 43 % | 2396 |
 | Motorcodes | 2 % | 1 % | 17 % | 3 % | 2187 |
 | OBDb-Werte | 51 % | 53 % | 76 % | 94 % | 2121 |
-| Steuergeräte | 84 % | 75 % | 97 % | 100 % | 1637 |
+| Steuergeräte | 84 % | 76 % | 97 % | 100 % | 1637 |
 | Herstellercodes | 75 % | 66 % | 76 % | 100 % | 2121 |
 | OBD-Buchse | 36 % | 37 % | 66 % | 58 % | 2121 |
 
@@ -207,7 +207,6 @@ Steuergeräte-Adressen und Herstellercodes gelten für eine ganze Familie. Marke
 | Daihatsu | keine | fehlt | fehlt | 1,8 |
 | Lynk & Co | keine | fehlt | fehlt | 1,7 |
 | BYD | BYD | fehlt | fehlt | 1,6 |
-| Polestar | keine | fehlt | fehlt | 1,4 |
 | Isuzu | ISUZU | fehlt | 10 | 1,1 |
 | Jaecoo | keine | fehlt | fehlt | 0,5 |
 | Maserati | keine | fehlt | fehlt | 0,5 |
@@ -224,6 +223,7 @@ Steuergeräte-Adressen und Herstellercodes gelten für eine ganze Familie. Marke
 | Lotus | keine | fehlt | fehlt | 0,2 |
 | Daewoo | keine | fehlt | fehlt | 0,2 |
 | Rivian | keine | fehlt | fehlt | 0,1 |
+| Lamborghini | keine | fehlt | fehlt | 0,1 |
 
 ## Offen: klärt nur ein Test am Auto
 
@@ -361,7 +361,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | ORA | 2 | 2021 bis heute |  | 38 % |  | 0 % | 0 % | 0 % | 50 % | 0,0 |
 | Peugeot | 48 | 1972 bis heute |  | 80 % | 0 % | 49 % | 100 % | 0 % | 22 % | 52,1 |
 | Plymouth | 7 | 1978 bis 2002 |  | 61 % | 0 % | 0 % |  | 0 % | 50 % | 0,1 |
-| Polestar | 5 | 2019 bis heute |  | 100 % | 0 % | 40 % | 0 % | 0 % | 0 % | 1,4 |
+| Polestar | 5 | 2019 bis heute |  | 100 % | 0 % | 40 % | 100 % | 100 % | 0 % | 1,4 |
 | Pontiac | 18 | 1982 bis 2010 |  | 36 % | 0 % | 0 % | 100 % | 100 % | 43 % | 3,5 |
 | Porsche | 30 | 1973 bis heute | 77 % | 63 % | 0 % | 74 % | 100 % | 100 % | 35 % | 6,3 |
 | Proton | 5 | 2016 bis heute |  | 65 % | 0 % | 0 % | 0 % | 0 % | 50 % | 0,0 |
@@ -2721,11 +2721,11 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 
 | Baureihe | Baujahre | Baureihe aus der VIN | Maße | Motorcodes | OBDb-Werte | Steuergeräte | Herstellercodes | OBD-Buchse |
 |---|---|---|---|---|---|---|---|---|
-| Polestar 1 I | 2019 bis 2021 |  | ja | nein | nein | nein | nein | nein |
-| Polestar 2 I | ab 2020 |  | ja |  | ja | nein | nein | nein |
-| Polestar 3 I | ab 2024 |  | ja |  | nein | nein | nein | nein |
-| Polestar 4 I | ab 2024 |  | ja |  | ja | nein | nein | nein |
-| Polestar 5 I | ab 2026 |  | ja |  | nein | nein | nein | nein |
+| Polestar 1 I | 2019 bis 2021 |  | ja | nein | nein | ja | ja | nein |
+| Polestar 2 I | ab 2020 |  | ja |  | ja | ja | ja | nein |
+| Polestar 3 I | ab 2024 |  | ja |  | nein | ja | ja | nein |
+| Polestar 4 I | ab 2024 |  | ja |  | ja | ja | ja | nein |
+| Polestar 5 I | ab 2026 |  | ja |  | nein | ja | ja | nein |
 
 </details>
 

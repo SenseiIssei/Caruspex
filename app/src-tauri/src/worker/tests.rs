@@ -2210,6 +2210,110 @@ fn a_code_that_appears_while_measuring_is_reported_once() {
 }
 
 #[test]
+fn a_new_code_has_the_meaning_of_the_brand() {
+    use caruspex_data::dtc::lookup_dtc;
+    let clock = caruspex_demo::DemoClock::new(20.0);
+    let (mut worker, sink, car) = watching(&clock);
+    // P1127 is another fault for each maker.
+    worker.car_family = Some("TOYOTA".into());
+    sink.take();
+    car.answers_07(Some("7E80447011127"));
+    worker.poll_tick();
+    let events = sink.take();
+    assert_eq!(new_codes(&events), ["P1127"]);
+    let text = &Collect::named(&events, "new_faults")[0]["rows"][0]["text"];
+    assert_eq!(*text, lookup_dtc("P1127", "TOYOTA").text);
+    assert_ne!(*text, lookup_dtc("P1127", "").text);
+}
+
+#[test]
+fn a_car_without_obd_is_not_asked_for_new_codes() {
+    /// BMW ENET without OBD: the adapter side answers, no unit does.
+    struct NoObd(Vec<u8>);
+    impl Transport for NoObd {
+        fn write(&mut self, data: &[u8]) -> bool {
+            let answer = match String::from_utf8_lossy(data).trim() {
+                "ATZ" | "ATI" => "ELM327 v1.5",
+                "ATDPN" => "6",
+                l if l.starts_with("AT") => "OK",
+                _ => "NO DATA",
+            };
+            self.0 = format!("{answer}\r\r>").into_bytes();
+            true
+        }
+        fn read(&mut self, _timeout_ms: u64) -> Vec<u8> {
+            std::mem::take(&mut self.0)
+        }
+        fn flush_input(&mut self) {}
+        fn name(&self) -> String {
+            "no obd".into()
+        }
+        fn reaches_units_without_obd(&self) -> bool {
+            true
+        }
+    }
+    let sink = Arc::new(Collect::default());
+    let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
+    worker.apply_settings(AppSettings {
+        watch_faults: true,
+        ..AppSettings::default()
+    });
+    worker.handle(Job::OpenTransport {
+        transport: Box::new(NoObd(Vec::new())),
+        protocol_order: "6".into(),
+    });
+    assert!(worker.elm.without_obd());
+    worker.watch.every = Duration::ZERO;
+    worker.watch.allowed = true;
+    sink.take();
+    assert!(!worker.look_for_new_faults());
+    assert_eq!(asked_07(&sink), 0);
+}
+
+#[test]
+fn a_code_a_check_has_shown_is_not_news() {
+    for job in [Job::HealthCheck(0), Job::UsedCarCheck(String::new())] {
+        let clock = caruspex_demo::DemoClock::new(20.0);
+        let (mut worker, sink, _car) = watching(&clock);
+        worker.used_car_live_seconds = 0;
+        clock.advance(200.0);
+        worker.handle(job);
+        let events = sink.take();
+        let shown = Collect::named(&events, "faults")[0].to_string();
+        assert!(shown.contains("P0300"), "{shown}");
+        worker.handle(Job::StartLive(vec![0x0C]));
+        worker.poll_tick();
+        let events = sink.take();
+        assert!(new_codes(&events).is_empty(), "{events:?}");
+    }
+}
+
+#[test]
+fn a_code_that_comes_back_after_one_unit_was_cleared_is_news() {
+    let clock = caruspex_demo::DemoClock::new(20.0);
+    let (mut worker, sink, car) = watching(&clock);
+    car.answers_07(Some("7E80447010300"));
+    worker.poll_tick();
+    assert_eq!(new_codes(&sink.take()), ["P0300"]);
+    worker.handle(Job::ClearUdsEcu {
+        request: 0x7E0,
+        response: 0x7E8,
+        extended29: false,
+        name: "Engine".into(),
+    });
+    let events = sink.take();
+    assert_eq!(Collect::named(&events, "uds_clear_result")[0]["ok"], true);
+    // Another unit still has a code: that is none of the news.
+    car.answers_07(Some("7E90447010700"));
+    worker.handle(Job::StartLive(vec![0x0C]));
+    worker.poll_tick();
+    assert!(new_codes(&sink.take()).is_empty());
+    car.answers_07(Some("7E80647020300 0700"));
+    worker.poll_tick();
+    assert_eq!(new_codes(&sink.take()), ["P0300"]);
+}
+
+#[test]
 fn a_pending_code_that_is_confirmed_later_is_no_second_one() {
     let clock = caruspex_demo::DemoClock::new(20.0);
     let (mut worker, sink, car) = watching(&clock);

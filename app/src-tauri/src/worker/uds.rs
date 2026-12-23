@@ -356,6 +356,9 @@ impl Worker {
             let mut uds = Uds::with_both_widths(&mut self.elm);
             uds.select(&def).and_then(|_| uds.clear_dtcs())
         };
+        if result.is_ok() {
+            self.watch.unit_cleared();
+        }
         let message = match &result {
             Ok(()) => args(
                 &w(

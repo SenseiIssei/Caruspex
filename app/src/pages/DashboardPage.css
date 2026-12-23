@@ -140,6 +140,30 @@
 .dash-menu-item.on { font-weight: 600; }
 .dash-menu-check { width: 16px; flex: none; display: grid; place-items: center; color: var(--accent); }
 
+/* --- "Alles auslesen": the steps ---------------------------------------------------------- */
+
+.read-all { padding: 22px; }
+/* The height with the button in it, so nothing jumps when it goes. */
+.read-all .card-head { min-height: 36px; }
+.read-all-steps { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.read-all-step { display: flex; align-items: flex-start; gap: 12px; }
+.read-all-mark { flex: none; width: 20px; height: 22px; display: grid; place-items: center; }
+.read-all-texts { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; overflow-wrap: anywhere; }
+.read-all-texts > .subtle:empty { display: none; }
+.read-all-title { font-weight: 600; }
+.read-all-units { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.read-all-units li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  font-size: 13px;
+}
+.read-all-units li.bad { border-color: color-mix(in srgb, var(--bad) 55%, transparent); }
+.read-all-units strong { color: var(--bad); }
+
 /* A phone shows two gauges next to each other. */
 @media (max-width: 640px) {
   .dash-gauges { padding: 14px; }

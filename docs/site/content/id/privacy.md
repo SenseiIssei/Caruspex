@@ -23,6 +23,10 @@ Pada setiap pemasangan, termasuk setelah memperbarui dari versi lama, Caruspex b
 
 Hanya build rilis yang diterbitkan di GitHub yang mencari pembaruan; salinan yang Anda bangun sendiri tidak pernah melakukannya. Saat Caruspex mencari atau mengunduh pembaruan, GitHub melihat, seperti pada setiap unduhan, alamat IP komputer dan versi Caruspex; Caruspex sendiri tidak mengirim atau menyimpan hal lain, dan tidak ada pihak lain, termasuk proyek ini, yang melihatnya. Untuk itu berlaku pernyataan privasi GitHub. Pembaruan hanya diunduh dari rilis repositori Caruspex. Tombol seperti **Laporkan di GitHub** hanya membuka peramban Anda; apa yang Anda kirim di sana adalah keputusan Anda.
 
+## iPhone dan iPad
+
+Caruspex meminta izin Bluetooth untuk menjangkau adaptor Bluetooth LE dan izin jaringan lokal untuk menjangkau adaptor Wi-Fi. Caruspex tidak pernah meminta lokasi Anda. Aplikasi tidak mencari pembaruan dan tidak terhubung ke internet; versi baru datang melalui Apple. Jika Anda memasang versi uji lewat TestFlight, Apple meneruskan laporan crash, data penggunaan, dan masukan yang Anda kirim kepada proyek. Untuk itu berlaku kebijakan privasi Apple.
+
 ## Android
 
 Hingga Android 11, sistem hanya membiarkan aplikasi menemukan adaptor Bluetooth LE dengan izin lokasi. Caruspex memintanya hanya karena alasan itu dan tidak pernah membaca lokasi Anda. Mulai Android 12, Caruspex meminta izin Bluetooth sebagai gantinya, yang dinyatakan tidak pernah dipakai untuk lokasi.
