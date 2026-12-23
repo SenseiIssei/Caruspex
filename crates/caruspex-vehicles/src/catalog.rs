@@ -430,7 +430,8 @@ fn ordinal(folded_generation: &str) -> i32 {
     0
 }
 
-/// Search words of one generation, grouped by how much a hit counts.
+/// Search words of one generation while they are collected, grouped by how
+/// much a hit counts.
 #[derive(Default)]
 struct SearchKeys {
     brand: Vec<String>,
@@ -441,6 +442,68 @@ struct SearchKeys {
     /// Name, ordinal, VIN codes.
     generation: Vec<String>,
     alias: Vec<String>,
+}
+
+/// The same words as they are kept: five groups of words separated by spaces
+/// (no word holds one).
+struct Keys<'a> {
+    brand: &'a str,
+    model: &'a str,
+    model_words: &'a str,
+    generation: &'a str,
+    alias: &'a str,
+}
+
+/// The search words of the whole catalog in one text. As single strings they
+/// took more than ten times the memory.
+struct AllKeys {
+    text: Box<str>,
+    /// Length of the five groups of every generation, in catalog order.
+    lengths: Box<[[u16; 5]]>,
+}
+
+impl AllKeys {
+    fn build() -> Self {
+        let mut text = String::new();
+        let mut lengths = Vec::with_capacity(GENERATIONS.len());
+        for g in GENERATIONS {
+            let k = build_keys(g);
+            let groups = [k.brand, k.model, k.model_words, k.generation, k.alias];
+            lengths.push(groups.map(|group| {
+                let start = text.len();
+                for (i, word) in group.iter().enumerate() {
+                    if i > 0 {
+                        text.push(' ');
+                    }
+                    text.push_str(word);
+                }
+                u16::try_from(text.len() - start).expect("search words of one car under 64 KiB")
+            }));
+        }
+        AllKeys {
+            text: text.into_boxed_str(),
+            lengths: lengths.into_boxed_slice(),
+        }
+    }
+
+    /// The words of every generation, in catalog order.
+    fn iter(&self) -> impl Iterator<Item = Keys<'_>> {
+        let mut rest: &str = &self.text;
+        self.lengths.iter().map(move |lengths| {
+            let mut next = |i: usize| {
+                let (group, after) = rest.split_at(usize::from(lengths[i]));
+                rest = after;
+                group
+            };
+            Keys {
+                brand: next(0),
+                model: next(1),
+                model_words: next(2),
+                generation: next(3),
+                alias: next(4),
+            }
+        })
+    }
 }
 
 fn add_unique(v: &mut Vec<String>, s: String) {
@@ -496,29 +559,35 @@ fn build_keys(g: &VehicleGeneration) -> SearchKeys {
     k
 }
 
-fn prefix_of(v: &[String], s: &str) -> bool {
+/// Whether one of the words of a group is this one.
+fn has_word(group: &str, w: &str) -> bool {
+    group.split(' ').any(|x| x == w)
+}
+
+fn prefix_of(group: &str, s: &str) -> bool {
     if s.len() < 3 {
         return false;
     }
-    v.iter().any(|w| w.len() > s.len() && w.starts_with(s))
+    group
+        .split(' ')
+        .any(|w| w.len() > s.len() && w.starts_with(s))
 }
 
 /// Points for one query word; 0 = no hit.
-fn score_word(k: &SearchKeys, w: &str) -> i32 {
-    let has = |v: &[String]| v.iter().any(|x| x == w);
-    if has(&k.generation) {
+fn score_word(k: &Keys, w: &str) -> i32 {
+    if has_word(k.generation, w) {
         return 6;
     }
-    if has(&k.model) {
+    if has_word(k.model, w) {
         return 5;
     }
-    if has(&k.alias) {
+    if has_word(k.alias, w) {
         return 4;
     }
-    if has(&k.brand) {
+    if has_word(k.brand, w) {
         return 3;
     }
-    if prefix_of(&k.model, w) || prefix_of(&k.brand, w) || prefix_of(&k.alias, w) {
+    if prefix_of(k.model, w) || prefix_of(k.brand, w) || prefix_of(k.alias, w) {
         return 2;
     }
     0
@@ -543,9 +612,9 @@ fn split_letters_digits(w: &str) -> Vec<String> {
     out
 }
 
-fn all_keys() -> &'static [SearchKeys] {
-    static KEYS: OnceLock<Vec<SearchKeys>> = OnceLock::new();
-    KEYS.get_or_init(|| GENERATIONS.iter().map(build_keys).collect())
+fn all_keys() -> &'static AllKeys {
+    static KEYS: OnceLock<AllKeys> = OnceLock::new();
+    KEYS.get_or_init(AllKeys::build)
 }
 
 /// Place of a model code in the list of a generation, the main code first.
@@ -687,7 +756,7 @@ pub fn search(query: &str, limit: usize) -> Vec<&'static VehicleGeneration> {
         let mut ok = true;
         let mut matched: Vec<String> = Vec::new();
         for w in &tokens {
-            let s = score_word(k, w);
+            let s = score_word(&k, w);
             if s > 0 {
                 score += s;
                 matched.push(w.clone());
@@ -713,7 +782,7 @@ pub fn search(query: &str, limit: usize) -> Vec<&'static VehicleGeneration> {
                 let mut part_score = 0;
                 let mut all_parts = true;
                 for p in &parts {
-                    let ps = score_word(k, p);
+                    let ps = score_word(&k, p);
                     if ps == 0 {
                         all_parts = false;
                         break;
@@ -734,14 +803,16 @@ pub fn search(query: &str, limit: usize) -> Vec<&'static VehicleGeneration> {
         }
         // Bonus when the query names the whole model, so "golf 4" prefers
         // the Golf over the Golf Cabriolet.
-        let covered =
-            !k.model_words.is_empty() && k.model_words.iter().all(|mw| matched.contains(mw));
+        let covered = !k.model_words.is_empty()
+            && k.model_words
+                .split(' ')
+                .all(|mw| matched.iter().any(|m| m == mw));
         if covered {
             score += 3;
         }
         if names
             .iter()
-            .any(|n| k.alias.contains(n) || k.model.contains(n))
+            .any(|n| has_word(k.alias, n) || has_word(k.model, n))
         {
             score += 4;
         }
