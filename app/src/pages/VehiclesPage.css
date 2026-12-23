@@ -4,14 +4,14 @@
 .vehicles-lead { margin: -4px 0 0; }
 
 .vehicles-vin-row { display: flex; gap: 10px; align-items: stretch; flex-wrap: wrap; }
-.vehicles-vin-input { flex: 1 1 260px; min-height: 42px; font-size: 15px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+.vehicles-vin-input { flex: 1 1 260px; min-height: 42px; font-size: var(--text-body); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
 .vehicles-vin-input::placeholder { text-transform: none; letter-spacing: 0.04em; }
 .vehicles-vin-row .btn { min-height: 42px; }
 
 .vehicles-vin-result { display: flex; flex-direction: column; gap: 4px; }
 .vehicles-facts { display: flex; flex-direction: column; gap: 4px; padding: 4px 0; }
 .vehicles-fact { display: grid; grid-template-columns: minmax(110px, 150px) minmax(0, 1fr); gap: 12px; align-items: baseline; }
-.vehicles-fact .mono { font-size: 13px; }
+.vehicles-fact .mono { font-size: var(--text-note); }
 
 .vehicles-columns {
   display: grid;
@@ -48,7 +48,7 @@
   text-align: start;
   background: transparent;
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: var(--radius-small);
   padding: 8px 10px;
   transition: background 120ms var(--ease), border-color 120ms var(--ease);
 }
@@ -58,7 +58,7 @@
   border-color: color-mix(in srgb, var(--accent) 40%, transparent);
 }
 .vehicles-item-name { flex: 1 1 auto; min-width: 0; }
-.vehicles-item-years { flex: none; font-size: 12px; font-variant-numeric: tabular-nums; }
+.vehicles-item-years { flex: none; font-size: var(--text-small); font-variant-numeric: tabular-nums; }
 
 .vehicles-detail { padding: 24px; gap: 10px; }
 .vehicles-picture { min-height: 200px; width: 100%; }

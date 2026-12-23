@@ -1,0 +1,48 @@
+[
+ {
+  "context": "caruspex::Usability",
+  "de": "Vollbild",
+  "en": "Full screen",
+  "tr": {
+   "es": "Pantalla completa",
+   "fr": "Plein écran",
+   "pt": "Ecrã inteiro",
+   "it": "Schermo intero",
+   "nl": "Volledig scherm",
+   "pl": "Pełny ekran",
+   "cs": "Celá obrazovka",
+   "ru": "Во весь экран",
+   "uk": "На весь екран",
+   "tr": "Tam ekran",
+   "ar": "ملء الشاشة",
+   "hi": "पूर्ण स्क्रीन",
+   "id": "Layar penuh",
+   "ja": "全画面表示",
+   "ko": "전체 화면",
+   "zh": "全屏"
+  }
+ },
+ {
+  "context": "caruspex::Usability",
+  "de": "Vollbild beenden",
+  "en": "Leave full screen",
+  "tr": {
+   "es": "Salir de pantalla completa",
+   "fr": "Quitter le plein écran",
+   "pt": "Sair do ecrã inteiro",
+   "it": "Esci da schermo intero",
+   "nl": "Volledig scherm verlaten",
+   "pl": "Zamknij pełny ekran",
+   "cs": "Ukončit celou obrazovku",
+   "ru": "Выйти из полноэкранного режима",
+   "uk": "Вийти з повноекранного режиму",
+   "tr": "Tam ekrandan çık",
+   "ar": "إنهاء ملء الشاشة",
+   "hi": "पूर्ण स्क्रीन से बाहर निकलें",
+   "id": "Keluar dari layar penuh",
+   "ja": "全画面表示を終了",
+   "ko": "전체 화면 종료",
+   "zh": "退出全屏"
+  }
+ }
+]

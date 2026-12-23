@@ -1,0 +1,140 @@
+[
+ {
+  "context": "caruspex::PageSearch",
+  "de": "Seite suchen",
+  "en": "Search pages",
+  "tr": {
+   "es": "Buscar página",
+   "fr": "Chercher une page",
+   "pt": "Procurar página",
+   "it": "Cerca pagina",
+   "nl": "Pagina zoeken",
+   "pl": "Szukaj strony",
+   "cs": "Hledat stránku",
+   "ru": "Найти страницу",
+   "uk": "Знайти сторінку",
+   "tr": "Sayfa ara",
+   "ar": "ابحث عن صفحة",
+   "zh": "搜索页面",
+   "ja": "ページを検索",
+   "ko": "페이지 검색",
+   "hi": "पेज खोजें",
+   "id": "Cari halaman"
+  }
+ },
+ {
+  "context": "caruspex::PageSearch",
+  "de": "Keine Seite gefunden",
+  "en": "No page found",
+  "tr": {
+   "es": "No se encontró ninguna página",
+   "fr": "Aucune page trouvée",
+   "pt": "Nenhuma página encontrada",
+   "it": "Nessuna pagina trovata",
+   "nl": "Geen pagina gevonden",
+   "pl": "Nie znaleziono strony",
+   "cs": "Žádná stránka nenalezena",
+   "ru": "Страница не найдена",
+   "uk": "Сторінку не знайдено",
+   "tr": "Sayfa bulunamadı",
+   "ar": "لم يتم العثور على صفحة",
+   "zh": "未找到页面",
+   "ja": "ページが見つかりません",
+   "ko": "페이지를 찾을 수 없습니다",
+   "hi": "कोई पेज नहीं मिला",
+   "id": "Halaman tidak ditemukan"
+  }
+ },
+ {
+  "context": "caruspex::MainWindow",
+  "de": "Ältere Autos (K-Line)",
+  "en": "Older cars (K-Line)",
+  "tr": {
+   "es": "Autos antiguos (K-Line)",
+   "fr": "Voitures anciennes (K-Line)",
+   "pt": "Carros antigos (K-Line)",
+   "it": "Auto meno recenti (K-Line)",
+   "nl": "Oudere auto's (K-Line)",
+   "pl": "Starsze auta (K-Line)",
+   "cs": "Starší auta (K-Line)",
+   "ru": "Старые авто (K-Line)",
+   "uk": "Старі авто (K-Line)",
+   "tr": "Eski araçlar (K-Line)",
+   "ar": "سيارات قديمة (K-Line)",
+   "zh": "老款车 (K-Line)",
+   "ja": "旧型車 (K-Line)",
+   "ko": "구형 차량 (K-Line)",
+   "hi": "पुरानी कारें (K-Line)",
+   "id": "Mobil lama (K-Line)"
+  }
+ },
+ {
+  "context": "caruspex::AdapterPage",
+  "de": "Nach dem Test steht hier, was der Adapter kann.",
+  "en": "After the test, this shows what the adapter can do.",
+  "tr": {
+   "es": "Después de la prueba, aquí verás lo que puede hacer el adaptador.",
+   "fr": "Après le test, ce que sait faire l'adaptateur s'affiche ici.",
+   "pt": "Depois do teste, aqui aparece o que o adaptador consegue fazer.",
+   "it": "Dopo il test, qui compare ciò che l'adattatore sa fare.",
+   "nl": "Na de test staat hier wat de adapter kan.",
+   "pl": "Po teście zobaczysz tutaj, co potrafi adapter.",
+   "cs": "Po testu se zde zobrazí, co adaptér umí.",
+   "ru": "После теста здесь будет указано, что умеет адаптер.",
+   "uk": "Після тесту тут буде вказано, що вміє адаптер.",
+   "tr": "Testten sonra adaptörün neler yapabildiği burada görünür.",
+   "ar": "بعد الاختبار يظهر هنا ما يستطيع المحوّل فعله.",
+   "zh": "测试后，这里会显示适配器支持的功能。",
+   "ja": "テスト後、アダプターでできることがここに表示されます。",
+   "ko": "테스트가 끝나면 어댑터가 할 수 있는 일이 여기에 표시됩니다.",
+   "hi": "टेस्ट के बाद यहाँ दिखेगा कि एडेप्टर क्या कर सकता है।",
+   "id": "Setelah tes, di sini terlihat apa yang bisa dilakukan adaptor."
+  }
+ },
+ {
+  "context": "caruspex::StatsPage",
+  "de": "Noch keine Messwerte",
+  "en": "No readings yet",
+  "tr": {
+   "es": "Aún no hay valores",
+   "fr": "Pas encore de mesures",
+   "pt": "Ainda sem valores",
+   "it": "Ancora nessun valore",
+   "nl": "Nog geen meetwaarden",
+   "pl": "Brak pomiarów",
+   "cs": "Zatím žádné hodnoty",
+   "ru": "Измерений пока нет",
+   "uk": "Вимірювань ще немає",
+   "tr": "Henüz ölçüm yok",
+   "ar": "لا توجد قراءات بعد",
+   "zh": "暂无测量值",
+   "ja": "まだ測定値がありません",
+   "ko": "아직 측정값이 없습니다",
+   "hi": "अभी कोई माप नहीं",
+   "id": "Belum ada nilai ukur"
+  }
+ },
+ {
+  "context": "caruspex::StatsPage",
+  "de": "Eine Messung auf der Seite Live-Werte füllt diese Statistik.",
+  "en": "A measurement on the Live values page fills these statistics.",
+  "tr": {
+   "es": "Una medición en la página Valores en vivo llena estas estadísticas.",
+   "fr": "Une mesure sur la page Valeurs en direct remplit ces statistiques.",
+   "pt": "Uma medição na página Valores ao vivo preenche esta estatística.",
+   "it": "Una misurazione nella pagina Valori live riempie questa statistica.",
+   "nl": "Een meting op de pagina Live-waarden vult deze statistiek.",
+   "pl": "Pomiar na stronie Wartości na żywo wypełni tę statystykę.",
+   "cs": "Měření na stránce Živé hodnoty naplní tuto statistiku.",
+   "ru": "Измерение на странице текущих значений заполнит эту статистику.",
+   "uk": "Вимірювання на сторінці поточних значень заповнить цю статистику.",
+   "tr": "Canlı değerler sayfasındaki bir ölçüm bu istatistiği doldurur.",
+   "ar": "القياس في صفحة القيم المباشرة يملأ هذه الإحصاءات.",
+   "zh": "在“实时数据”页面进行测量后，这里会显示统计。",
+   "ja": "ライブ値のページで測定すると、この統計が表示されます。",
+   "ko": "실시간 값 페이지에서 측정하면 이 통계가 채워집니다.",
+   "hi": "लाइव वैल्यू पेज पर माप करने से ये आँकड़े भरते हैं।",
+   "id": "Pengukuran di halaman Nilai langsung mengisi statistik ini."
+  }
+ }
+]

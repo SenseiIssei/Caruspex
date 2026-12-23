@@ -23,7 +23,7 @@ use caruspex_vehicles::catalog;
 use caruspex_vehicles::vin::{decode_vin, system_year};
 use serde_json::json;
 
-use super::convert::{fault_row, is_stored_kind, status_row, to_row};
+use super::convert::{fault_row, is_stored_kind, light, status_row, to_row};
 use super::health::{analysis_fault, analysis_monitor, analysis_status, dtc_level, engine_limits};
 use super::{Worker, app_seconds};
 use crate::rows::*;
@@ -89,7 +89,7 @@ fn used_car_row(input: &UsedCarInput, report: &UsedCarReport) -> UsedCarRow {
     let supported: Vec<_> = input.readiness.iter().filter(|m| m.supported).collect();
     let battery = input.battery.as_ref();
     UsedCarRow {
-        light: report.light as i32,
+        light: light(report.light),
         headline: report.headline.text(),
         summary: report.summary.text(),
         vin: input
@@ -134,7 +134,7 @@ fn used_car_row(input: &UsedCarInput, report: &UsedCarReport) -> UsedCarRow {
         stored_faults: count(FaultKind::Stored),
         pending_faults: count(FaultKind::Pending),
         permanent_faults: count(FaultKind::Permanent),
-        health_score: input.health.as_ref().map_or(-1, |h| h.score),
+        health_score: input.health.as_ref().and_then(|h| h.score).unwrap_or(-1),
         electric: input.drive.electric(),
         battery_pack: battery.map(|b| b.pack.clone()).unwrap_or_default(),
         battery_soh: battery.and_then(|b| b.soh).unwrap_or(-1.0),
@@ -346,13 +346,14 @@ impl Worker {
             ),
             42,
         );
-        health.monitor_results = self
-            .with_obd(|o| o.read_monitor_results())
+        let monitors = self.with_obd(|o| o.read_monitor_results());
+        // An error is not "all tests passed".
+        health.monitor_results_read = monitors.is_ok();
+        health.monitor_results = monitors
             .unwrap_or_default()
             .iter()
             .map(analysis_monitor)
             .collect();
-        health.monitor_results_read = true;
         if let Some(code) = fuel_code {
             health.fuel = health_check::fuel_type_from_obd(code);
         }

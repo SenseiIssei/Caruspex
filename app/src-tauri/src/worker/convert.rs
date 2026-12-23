@@ -1,4 +1,5 @@
 // From the results of the core to the rows the interface shows.
+use caruspex_analysis::common::TrafficLight;
 use caruspex_i18n::l;
 use caruspex_protocols::{Fault, LiveValue, VehicleStatus};
 
@@ -25,6 +26,12 @@ pub(super) fn to_row(v: &LiveValue) -> LiveRow {
 
 // The core reports the kind of a fault as display text in the active
 // language. "stored" is the English wording the core uses for "gespeichert".
+/// A traffic light for the interface: 0 green, 1 yellow, 2 red, -1 when there
+/// is none because nothing was read.
+pub(super) fn light(of: Option<TrafficLight>) -> i32 {
+    of.map_or(-1, |l| l as i32)
+}
+
 pub(super) fn is_stored_kind(kind: &str) -> bool {
     kind == "gespeichert" || kind == "stored" || kind == l("gespeichert", "stored")
 }
