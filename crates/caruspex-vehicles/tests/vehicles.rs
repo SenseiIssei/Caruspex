@@ -1110,7 +1110,6 @@ fn maker_codes_from_the_rest_of_the_world() {
         ("NLN", "Karsan|Peugeot"),
         // Scooters: no car of the brand is offered.
         ("VGA", "Peugeot Motocycles"),
-<<<<<<< HEAD
         ("2FU", "Freightliner"),
         ("2FZ", "Sterling"),
         ("5KJ", "Western Star"),
@@ -1119,7 +1118,6 @@ fn maker_codes_from_the_rest_of_the_world() {
         ("WEB", "Mercedes-Benz"),
         ("LB1", "Mercedes-Benz"),
         ("KPD", "SsangYong|Mercedes-Benz"),
-=======
         ("JNB", "UD Trucks"),
         ("JNE", "UD Trucks"),
         ("VNV", "Nissan"),
@@ -1128,7 +1126,6 @@ fn maker_codes_from_the_rest_of_the_world() {
         ("MBH", "Suzuki|Nissan"),
         ("MMA", "Mitsubishi"),
         ("LGB", "Nissan|Infiniti|Venucia"),
->>>>>>> nissan-maker-codes
     ] {
         let v = decode_vin(wmi, 2026);
         assert_eq!(v.brand_candidates.join("|"), brands, "{wmi}");
