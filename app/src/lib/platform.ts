@@ -14,6 +14,10 @@ export const isIos: boolean =
 // The app on a phone or tablet: no window frame, no COM ports.
 export const isMobileApp: boolean = isAndroid || isIos;
 
+// Windows and macOS open a page of their settings by its address; on Linux
+// every desktop has its own, and phones are described in words.
+export const hasSettingsPages: boolean = !isMobileApp && typeof navigator !== "undefined" && /Windows NT|Macintosh/.test(navigator.userAgent);
+
 // Up to this width the sidebar becomes a menu that slides in.
 export const PHONE_QUERY = "(max-width: 640px)";
 

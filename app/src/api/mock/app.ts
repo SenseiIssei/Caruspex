@@ -108,6 +108,8 @@ export const appHandlers: PartialHandlers = {
   open_url: ({ url }) => {
     window.open(url, "_blank", "noopener");
   },
+  // A web page cannot open the settings of the system.
+  open_system_settings: () => undefined,
   // ?crash in the address shows the crash dialog with a sample report.
   crash_report_pending: () =>
     new URLSearchParams(window.location.search).has("crash")
