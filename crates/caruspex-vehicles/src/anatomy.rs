@@ -759,6 +759,23 @@ mod tests {
     use super::*;
     use crate::catalog;
 
+    /// Every engine position noted for a Subaru belongs to one of the catalog.
+    #[test]
+    fn every_subaru_layout_is_used() {
+        for e in EXCEPTIONS.iter().filter(|e| e.brand == "Subaru") {
+            let used = catalog::all().iter().any(|g| {
+                let year = if g.year_to > 0 {
+                    i32::midpoint(g.year_from, g.year_to)
+                } else {
+                    g.year_from + 1
+                };
+                g.brand == e.brand
+                    && exception(g.brand, g.model, year).is_some_and(|x| std::ptr::eq(x, e))
+            });
+            assert!(used, "Subaru {} {} to {}", e.model, e.from, e.to);
+        }
+    }
+
     #[test]
     fn every_generation_has_a_sensible_shape() {
         for g in catalog::all() {

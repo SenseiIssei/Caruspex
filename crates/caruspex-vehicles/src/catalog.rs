@@ -1775,3 +1775,23 @@ pub fn support_name(support: ObdSupport) -> &'static str {
         ObdSupport::Full => l("OBD-II vollständig", "full OBD-II"),
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A renamed model would silently get the codes of its badge again.
+    #[test]
+    fn every_car_built_by_another_maker_is_in_the_catalog() {
+        for &(brand, model, from) in BUILT_BY_OTHERS {
+            assert!(
+                GENERATIONS.iter().any(|g| g.brand == brand
+                    && g.year_from >= from
+                    && g.model
+                        .strip_prefix(model)
+                        .is_some_and(|rest| rest.is_empty() || rest.starts_with(' '))),
+                "{brand} {model} from {from}"
+            );
+        }
+    }
+}
