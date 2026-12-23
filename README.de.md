@@ -23,13 +23,13 @@ Noch kein Adapter? Das eingebaute Demo-Auto zeigt alles auch ohne. Alle anderen 
 
 **2. Herunterladen, kostenlos und ohne Konto**
 
-[Windows](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-windows-x64-setup.exe) · [macOS (Apple Silicon)](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) · [Linux AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) · [Debian, Ubuntu](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) · [alle Dateien](https://github.com/SenseiIssei/Caruspex/releases/latest)
+[Windows](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-windows-x64-setup.exe) · [macOS (Apple Silicon)](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) · [Linux AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) · [Debian, Ubuntu](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) · [Android](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) · [alle Dateien](https://github.com/SenseiIssei/Caruspex/releases/latest)
 
-Die Pakete sind noch nicht signiert, darum fragt das System einmal nach. Windows: "Weitere Informationen", dann "Trotzdem ausführen". macOS: nach dem ersten Versuch Systemeinstellungen, Datenschutz & Sicherheit, "Dennoch öffnen".
+Die Pakete sind noch nicht signiert, darum fragt das System einmal nach. Windows: "Weitere Informationen", dann "Trotzdem ausführen". macOS: nach dem ersten Versuch Systemeinstellungen, Datenschutz & Sicherheit, "Dennoch öffnen". Android: die Datei öffnen und dem Browser einmal erlauben, unbekannte Apps zu installieren. Android fragt, weil die App nicht aus dem Play Store kommt.
 
 **3. Einstecken, Zündung an, "Adapter suchen"**
 
-Caruspex zeigt, was es gefunden hat, ein Klick verbindet. Es liest; Fehler löschen oder ein Teil bewegen tut es nur, nachdem es dich gefragt hat. Eine App für iPhone und Android ist in Vorbereitung. Ausprobiert ist es bisher nur an wenigen echten Autos, ein [Testbericht](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) hilft deshalb allen.
+Caruspex zeigt, was es gefunden hat, ein Klick verbindet. Es liest; Fehler löschen oder ein Teil bewegen tut es nur, nachdem es dich gefragt hat. Die iPhone-App ist über TestFlight im Test und noch nicht im App Store. Ausprobiert ist es bisher nur an wenigen echten Autos, ein [Testbericht](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) hilft deshalb allen.
 <!-- /start -->
 
 <!-- docs -->
@@ -264,6 +264,7 @@ Fertige Pakete liegen auf der [Release-Seite](https://github.com/SenseiIssei/Car
 | macOS ab 13, Apple Silicon | `Caruspex-<version>-macos.dmg` | App in den Programme-Ordner ziehen |
 | Linux, x86_64 | `Caruspex-<version>-linux-x86_64.AppImage` | `chmod +x` und starten |
 | Debian und Ubuntu, 64 Bit | `Caruspex-<version>-linux-amd64.deb` | Installieren mit `sudo apt install ./Caruspex-<version>-linux-amd64.deb` |
+| Android 7 und neuer (ARM, 64-bit) | `Caruspex-<version>-android-arm64.apk` | Die Datei öffnen und dem Browser einmal erlauben, unbekannte Apps zu installieren. Android fragt, weil die App nicht aus dem Play Store kommt. |
 | Nur das Konsolenwerkzeug | `caruspex_cli-<version>-windows-x64.zip`, `caruspex_cli-<version>-linux-x86_64.tar.gz`, `caruspex_cli-<version>-macos.tar.gz` | Für Skripte und Server, ohne Oberfläche |
 
 Die Pakete sind noch nicht signiert, darum fragt das System einmal nach. Windows: "Weitere Informationen", dann "Trotzdem ausführen". macOS: nach dem ersten Versuch Systemeinstellungen, Datenschutz & Sicherheit, "Dennoch öffnen".

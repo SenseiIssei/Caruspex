@@ -31,13 +31,13 @@ Ještě nemáte adaptér? Vestavěné demo auto ukáže vše i bez něj. Všechn
 
 **2. Stažení, zdarma a bez účtu**
 
-[Windows](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-windows-x64-setup.exe) · [macOS (Apple Silicon)](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) · [Linux AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) · [Debian, Ubuntu](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) · [všechny soubory](https://github.com/SenseiIssei/Caruspex/releases/latest)
+[Windows](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-windows-x64-setup.exe) · [macOS (Apple Silicon)](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) · [Linux AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) · [Debian, Ubuntu](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) · [Android](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) · [všechny soubory](https://github.com/SenseiIssei/Caruspex/releases/latest)
 
-Balíčky zatím nejsou podepsané, proto se systém jednou zeptá. Windows: "Další informace", pak "Přesto spustit". macOS: po prvním pokusu Nastavení systému, Soukromí a zabezpečení, "Přesto otevřít".
+Balíčky zatím nejsou podepsané, proto se systém jednou zeptá. Windows: "Další informace", pak "Přesto spustit". macOS: po prvním pokusu Nastavení systému, Soukromí a zabezpečení, "Přesto otevřít". Android: otevřete soubor a jednou povolte prohlížeči instalovat neznámé aplikace. Android se ptá, protože aplikace nepochází z Obchodu Play.
 
 **3. Zapojit, zapnout zapalování, "Hledat adaptéry"**
 
-Caruspex ukáže, co našel, jedno kliknutí připojí. Jen čte; závady maže nebo pohne dílem až poté, co se vás zeptá. Aplikace pro iPhone a Android se připravuje. Zatím je vyzkoušený jen na několika skutečných autech, proto [zpráva o testu](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) pomůže všem.
+Caruspex ukáže, co našel, jedno kliknutí připojí. Jen čte; závady maže nebo pohne dílem až poté, co se vás zeptá. Aplikace pro iPhone se testuje přes TestFlight a v App Storu zatím není. Zatím je vyzkoušený jen na několika skutečných autech, proto [zpráva o testu](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) pomůže všem.
 <!-- /start -->
 
 <!-- docs -->
@@ -327,6 +327,7 @@ Hotové balíčky jsou na [stránce vydání](https://github.com/SenseiIssei/Car
 | macOS 13 a novější, Apple Silicon | `Caruspex-<version>-macos.dmg` | Přetáhněte aplikaci do Aplikací |
 | Linux, x86_64 | `Caruspex-<version>-linux-x86_64.AppImage` | `chmod +x` a spustit |
 | Debian a Ubuntu, 64bitový | `Caruspex-<version>-linux-amd64.deb` | Instalace přes `sudo apt install ./Caruspex-<version>-linux-amd64.deb` |
+| Android 7 a novější (ARM, 64-bit) | `Caruspex-<version>-android-arm64.apk` | Otevřete soubor a jednou povolte prohlížeči instalovat neznámé aplikace. Android se ptá, protože aplikace nepochází z Obchodu Play. |
 | Jen nástroj příkazového řádku | `caruspex_cli-<version>-windows-x64.zip`, `caruspex_cli-<version>-linux-x86_64.tar.gz`, `caruspex_cli-<version>-macos.tar.gz` | Pro skripty a servery, bez rozhraní |
 
 Balíčky zatím nejsou podepsané, proto se systém jednou zeptá. Windows: "Další informace", pak "Přesto spustit". macOS: po prvním pokusu Nastavení systému, Soukromí a zabezpečení, "Přesto otevřít".
