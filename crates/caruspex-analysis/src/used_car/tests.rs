@@ -47,6 +47,7 @@ fn demo() -> UsedCarInput {
                 km: 48210.0,
             },
         ],
+        lifetime_km: Some(48207.4),
         warm_ups: Some(36.0),
         distance_since_clear_km: Some(1842.0),
         minutes_since_clear: Some(2580.0),
@@ -451,4 +452,41 @@ fn vins_are_normalised_and_checked() {
     assert_eq!(normalise_vin(" wvw-zzz1jz 3w000001 "), "WVWZZZ1JZ3W000001");
     assert!(vin_well_formed("WVWZZZ1JZ3W000001"));
     assert!(!vin_well_formed("WVWZZZ1JZ3W00000O"));
+}
+
+#[test]
+fn the_counter_of_the_engine_is_a_hint_and_never_a_verdict() {
+    let with = |km: Option<f64>| {
+        let mut input = demo();
+        input.lifetime_km = km;
+        evaluate_used_car(&input)
+    };
+    let without = with(None);
+    assert!(without.items.iter().all(|i| !i.id.starts_with("lifetime")));
+
+    let fits = with(Some(46_500.0));
+    assert_eq!(
+        fits.find("lifetime_fits_odometer").unwrap().level,
+        Level::Good
+    );
+    for (km, id) in [
+        (96_000.0, "lifetime_above_odometer"),
+        (1_200.0, "lifetime_below_odometer"),
+    ] {
+        let report = with(Some(km));
+        let item = report.find(id).unwrap_or_else(|| panic!("{id}"));
+        assert_eq!(item.level, Level::Info);
+        assert!(!item.ask.is_empty());
+        // Neither the light nor the list of odometers changes.
+        assert_eq!(report.light, without.light);
+        assert_eq!(report.mileage, without.mileage);
+    }
+
+    // No odometer over OBD: the number to hold against the dashboard.
+    let mut input = demo();
+    input.odometer_km = None;
+    input.other_mileage.clear();
+    let report = evaluate_used_car(&input);
+    assert!(report.find("mileage_unknown").is_some());
+    assert!(report.find("lifetime_only").is_some());
 }

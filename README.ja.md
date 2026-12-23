@@ -31,13 +31,13 @@ Windows、Linux、macOS で使えるオープンソースの車両診断ソフ�
 
 **2. ダウンロード、無料でアカウント不要**
 
-[Windows](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-windows-x64-setup.exe) · [macOS (Apple Silicon)](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) · [Linux AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) · [Debian, Ubuntu](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) · [すべてのファイル](https://github.com/SenseiIssei/Caruspex/releases/latest)
+[Windows](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-windows-x64-setup.exe) · [macOS (Apple Silicon)](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) · [Linux AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) · [Debian, Ubuntu](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) · [Android](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) · [すべてのファイル](https://github.com/SenseiIssei/Caruspex/releases/latest)
 
-パッケージにはまだ署名がないため、システムが一度だけ確認してきます。Windows："詳細情報"、次に"実行"。macOS：一度開こうとした後、システム設定、プライバシーとセキュリティ、"このまま開く"。
+パッケージにはまだ署名がないため、システムが一度だけ確認してきます。Windows："詳細情報"、次に"実行"。macOS：一度開こうとした後、システム設定、プライバシーとセキュリティ、"このまま開く"。Android：ファイルを開き、ブラウザーに不明なアプリのインストールを一度許可します。Play ストアのアプリではないため、Android が確認してきます。
 
 **3. 差し込み、イグニッションをオン、"アダプターを探す"**
 
-見つかったものが一覧に出て、クリックするだけで接続します。Caruspex は読み取るだけで、故障コードの消去や部品の作動は必ず確認してから行います。iPhone と Android のアプリは準備中です。実車で試したのはまだ数台だけなので、[テスト報告](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml)は皆の助けになります。
+見つかったものが一覧に出て、クリックするだけで接続します。Caruspex は読み取るだけで、故障コードの消去や部品の作動は必ず確認してから行います。iPhone アプリは TestFlight でテスト中で、App Store にはまだありません。実車で試したのはまだ数台だけなので、[テスト報告](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml)は皆の助けになります。
 <!-- /start -->
 
 <!-- docs -->
@@ -49,6 +49,10 @@ Windows、Linux、macOS で使えるオープンソースの車両診断ソフ�
 <!-- contrib -->
 **貢献：** コード、翻訳、テストレポートを歓迎します。[CONTRIBUTING.md](CONTRIBUTING.md)（英語）をご覧ください。
 <!-- /contrib -->
+
+<!-- ask -->
+**質問や問題がありますか？** [dev@senseiissei.dev](mailto:dev@senseiissei.dev) にメールを送るか、[GitHub](https://github.com/SenseiIssei/Caruspex/issues/new/choose) に書き込んでください。どちらでもかまいません。GitHub の内容は誰でも読めます。共有したくない場合は、車台番号やその他の個人情報を書かないでください。
+<!-- /ask -->
 
 名前は *haruspex* に由来します。内臓から前兆を読み取った古代ローマの占い師です。Caruspex は車の内臓を読みます。
 
@@ -327,6 +331,7 @@ Caruspex は、私が空き時間に取り組んでいる趣味のプロジェ�
 | macOS 13 以降、Apple Silicon | `Caruspex-<version>-macos.dmg` | アプリを「アプリケーション」へドラッグ |
 | Linux、x86_64 | `Caruspex-<version>-linux-x86_64.AppImage` | `chmod +x` してから起動 |
 | Debian と Ubuntu、64 ビット | `Caruspex-<version>-linux-amd64.deb` | `sudo apt install ./Caruspex-<version>-linux-amd64.deb` でインストール |
+| Android 7 以降 (ARM, 64-bit) | `Caruspex-<version>-android-arm64.apk` | ファイルを開き、ブラウザーに不明なアプリのインストールを一度許可します。Play ストアのアプリではないため、Android が確認してきます。 |
 | コマンドラインツールのみ | `caruspex_cli-<version>-windows-x64.zip`、`caruspex_cli-<version>-linux-x86_64.tar.gz`、`caruspex_cli-<version>-macos.tar.gz` | スクリプトとサーバー用。画面なし |
 
 パッケージにはまだ署名がないため、システムが一度だけ確認してきます。Windows："詳細情報"、次に"実行"。macOS：一度開こうとした後、システム設定、プライバシーとセキュリティ、"このまま開く"。

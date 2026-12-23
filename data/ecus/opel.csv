@@ -11,6 +11,10 @@
 #           real car in the test cases there. Only the address is taken, as a
 #           fact.
 # Caruspex has not tried any of these on a car.
+# Added 2026-12-23: 590, 6AD, 6B5 and 74A. They answered on a Mokka-e of 2023 in the car file
+#   cars/stellantis-ecmp.json of "Esco EV OBD Scanner car files by Esa Pelttari"
+#   (github.com/EsaHub/EscoEvObdScanner at 722f12c203, CC BY 4.0), and opendbc or evDash name them
+#   for PSA.
 family,kind,request,response,bits,name_de,name_en,note
 OPEL,engine,7E0,7E8,11,Motorsteuerung,Engine control,ISO
 OPEL,engine,6A8,688,11,Motorsteuerung (PSA-Adresse),Engine control (PSA address),Corsa-e and Mokka; OBDb
@@ -18,3 +22,7 @@ OPEL,gearbox,6A9,689,11,Getriebesteuerung,Transmission control,Corsa-e and Mokka
 OPEL,battery,6B4,694,11,Hochvoltbatterie,High voltage battery,Corsa-e and Mokka; OBDb 2020 to 2023
 OPEL,hybrid,6A2,682,11,Fahrzeugsteuerung (VCU),Vehicle control (VCU),Corsa-e and Mokka; OBDb 2020 to 2023
 OPEL,hybrid,6A6,686,11,Antriebsmotor,Drive motor,Corsa-e and Mokka; OBDb 2023
+OPEL,charger,590,58F,11,Ladegerät,Charger,with DC/DC converter; Mokka-e 2023; Esco; evDash
+OPEL,brakes,6AD,68D,11,Bremsen und ABS,Brakes and ABS,Mokka-e 2023; Esco; opendbc
+OPEL,steering,6B5,695,11,Lenkhilfe (EPS),Power steering (EPS),Mokka-e 2023; Esco; opendbc
+OPEL,other,74A,64A,11,Frontkamera,Front camera,Mokka-e 2023; Esco; opendbc

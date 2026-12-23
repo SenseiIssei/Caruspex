@@ -30,6 +30,14 @@ Para usar adaptadores serie sin `sudo`, añádete una vez al grupo `dialout` y l
 sudo usermod -aG dialout $USER
 ```
 
+## Android 7 y posteriores
+
+`Caruspex-<version>-android-arm64.apk`: Para teléfonos y tabletas con procesador ARM de 64 bits, que son casi todos. Abre el archivo y permite una vez que el navegador instale aplicaciones desconocidas. Android pregunta porque la app no viene de Play Store.
+
+## iPhone y iPad
+
+La app para iPhone está en pruebas con TestFlight y todavía no está en el App Store.
+
 ## Solo la herramienta de línea de comandos
 
 Para scripts y servidores existe `caruspex_cli` sin interfaz gráfica, para Windows, Linux y macOS. `caruspex_cli help` muestra los comandos.

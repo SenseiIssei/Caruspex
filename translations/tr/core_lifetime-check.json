@@ -1,0 +1,11 @@
+{
+ "c-lifetime-check-1": "Yeniden bu yana sayaç kilometreyle uyuşuyor",
+ "c-lifetime-check-2": "Araç yeni olduğundan beri mesafe: %1 km",
+ "c-lifetime-check-3": "Motor kontrol ünitesi daha az kilometre saymış",
+ "c-lifetime-check-4": "Motor kontrol ünitesi daha fazla kilometre saymış",
+ "c-lifetime-check-5": "Araç yeni olduğundan beri motor kontrol ünitesi %1 km saymış, kilometre ise %2 km gösteriyor. Bu, oynanmış bir kilometre sayacına ya da kullanılmış bir kontrol ünitesine işaret eder ama kanıt değildir: sayılan değer doğrulanmadı.",
+ "c-lifetime-check-6": "Araç yeni olduğundan beri motor kontrol ünitesi %1 km saymış, kilometre ise %2 km gösteriyor. Genellikle kontrol ünitesi değiştirilmiş ya da sayacı bir onarımda sıfırlanmıştır. Sayılan değer doğrulanmadı.",
+ "c-lifetime-check-7": "Motor kontrol ünitesi %1 km saymış, kilometre ise %2 km gösteriyor. Bu sayaç kilometre sayacından ayrı çalışır. Bu, kilometrenin doğruluğunu destekler ama kanıtlamaz.",
+ "c-lifetime-check-8": "Motor kontrol ünitesinin saydığı değer budur (doğrulanmamış). Gösterge paneliyle karşılaştırın: belirgin şekilde daha az gösteriyorsa nedenini sorun.",
+ "c-lifetime-check-9": "Motor kontrol ünitesi neden kilometre sayacından daha fazla kilometre saymış? İkisinden biri değiştirildi mi?"
+}

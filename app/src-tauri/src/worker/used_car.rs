@@ -78,7 +78,11 @@ fn used_car_identity(vin: &str) -> (Option<VinFacts>, Vec<&'static str>, Drive) 
 /// Seconds of live values for the health check inside the used car check.
 pub(super) const USED_CAR_LIVE_SECONDS: i32 = 10;
 
-fn used_car_row(input: &UsedCarInput, report: &UsedCarReport) -> UsedCarRow {
+fn used_car_row(
+    input: &UsedCarInput,
+    report: &UsedCarReport,
+    lifetime: Option<LifetimeRow>,
+) -> UsedCarRow {
     let count = |kind: FaultKind| -> i32 {
         if input.faults_read {
             input.faults.iter().filter(|f| f.kind == kind).count() as i32
@@ -118,6 +122,7 @@ fn used_car_row(input: &UsedCarInput, report: &UsedCarReport) -> UsedCarRow {
                 km: m.km,
             })
             .collect(),
+        lifetime,
         distance_since_clear_km: input.distance_since_clear_km.unwrap_or(-1.0),
         minutes_since_clear: input.minutes_since_clear.unwrap_or(-1.0),
         warm_ups: input.warm_ups.unwrap_or(-1.0),
@@ -229,10 +234,12 @@ impl Worker {
         input.faults_read = read.is_ok();
         let faults = read.unwrap_or_default();
         if input.faults_read {
+            let new = self.faults_shown(&faults);
             self.emit(
                 "faults",
                 json!({ "rows": faults.iter().map(fault_row).collect::<Vec<_>>() }),
             );
+            self.report_new_faults(&new);
         }
         let permanent = l("dauerhaft", "permanent");
         input.faults = faults
@@ -283,6 +290,10 @@ impl Worker {
                 _ => fuel_code = Some(value.value as i32),
             }
         }
+        // What the engine control unit counted itself since the car was new.
+        let lifetime = self.with_obd(|o| o.read_lifetime(&supported, false));
+        input.lifetime_km = lifetime.distance_km.lifetime;
+        self.emit("lifetime", json!({ "row": LifetimeRow::of(&lifetime) }));
         if let Some(code) = fuel_code {
             let drive = drive_from_fuel_type(code);
             if drive != Drive::Unknown {
@@ -411,10 +422,23 @@ impl Worker {
             return;
         }
         let report = evaluate_used_car(&input);
-        let row = used_car_row(&input, &report);
+        let row = used_car_row(&input, &report, LifetimeRow::of(&lifetime));
         progress(self, w("Fertig", "Done"), 100);
         self.emit("used_car_result", json!({ "row": row }));
         self.busy(false);
+    }
+
+    /// Distance, fuel and run time since the car was new; `row` is null for a
+    /// car that gives out none of them.
+    pub(super) fn read_lifetime(&mut self) {
+        let mut row = None;
+        if self.obd_ready && !self.truck_connected() {
+            self.busy(true);
+            let supported = self.with_obd(|o| o.supported_pids());
+            row = LifetimeRow::of(&self.with_obd(|o| o.read_lifetime(&supported, false)));
+            self.busy(false);
+        }
+        self.emit("lifetime", json!({ "row": row }));
     }
 
     /// Health, charge and cell spread of the traction battery from a pack.

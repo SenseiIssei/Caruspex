@@ -1,7 +1,7 @@
 // From the results of the core to the rows the interface shows.
 use caruspex_analysis::common::TrafficLight;
 use caruspex_i18n::l;
-use caruspex_protocols::{Fault, LiveValue, VehicleStatus};
+use caruspex_protocols::{Fault, LiveValue, MonitorResult, VehicleStatus};
 
 use super::app_seconds;
 use crate::rows::*;
@@ -61,4 +61,36 @@ pub(super) fn status_row(st: &VehicleStatus) -> StatusRow {
         monitor_names: st.readiness.iter().map(|i| i.name.clone()).collect(),
         monitor_ready: st.readiness.iter().map(|i| i.ready).collect(),
     }
+}
+
+/// The mode 06 results for the interface, each test with an id that stays
+/// the same from one reading to the next.
+pub(super) fn monitor_rows(results: &[MonitorResult]) -> Vec<MonitorRow> {
+    results
+        .iter()
+        .map(|r| {
+            let same =
+                |o: &&MonitorResult| (o.component_id, o.test_id) == (r.component_id, r.test_id);
+            let mut id = format!("{:02X}:{:02X}", r.component_id, r.test_id);
+            if results
+                .iter()
+                .filter(same)
+                .any(|o| o.ecu_source != r.ecu_source)
+            {
+                id = format!("{id}:{}", r.ecu_source);
+            }
+            MonitorRow {
+                id,
+                name: r.name.clone(),
+                component: r.component.clone(),
+                value: r.value,
+                minimum: r.minimum,
+                maximum: r.maximum,
+                unit: r.unit.clone(),
+                has_minimum: r.has_minimum,
+                has_maximum: r.has_maximum,
+                passed: r.passed,
+            }
+        })
+        .collect()
 }

@@ -19,19 +19,29 @@
 #   recorded answers of a real car in the test cases there. Left out: 730
 #   (wheel speeds, yaw rate and steering angle), 7E6 and 7E7, because it is
 #   not clear which unit it is.
-family,kind,request,response,bits,name_de,name_en,note
-HYUNDAI,engine,7E0,7E8,11,Motorsteuerung,Engine control,ISO; OBDb
-HYUNDAI,gearbox,7E1,7E9,11,Getriebesteuerung,Transmission control,ISO; opendbc
-HYUNDAI,brakes,7D1,7D9,11,Bremsen und ESC,Brakes and ESC,ESC; opendbc; evDash
-HYUNDAI,steering,7D4,7DC,11,Lenkhilfe (MDPS),Power steering (MDPS),MDPS; opendbc
-HYUNDAI,instruments,7C6,7CE,11,Kombiinstrument,Instrument cluster,opendbc; evDash
-HYUNDAI,body,7A0,7A8,11,Bordnetzsteuergerät (BCM),Body control (BCM),BCM with tyre pressure on many models; evDash; OBDb
-HYUNDAI,climate,7B3,7BB,11,Klimaanlage,Climate control,opendbc; evDash
-HYUNDAI,hybrid,7E2,7EA,11,Fahrzeugsteuerung (VCU),Vehicle control (VCU),hybrid and electric only; evDash; OBDb
-HYUNDAI,battery,7E4,7EC,11,Batteriemanagement (BMS),Battery management (BMS),hybrid and electric only; OVMS; evDash
-HYUNDAI,body,770,778,11,Karosserieelektronik (IGPM),Body electronics (IGPM),"doors, lights and belts; OBDb 2017 to 2027"
-HYUNDAI,hybrid,7E3,7EB,11,Antriebsmotor (MCU),Drive motor (MCU),hybrid and electric only; OBDb 2017 to 2027
-HYUNDAI,charger,7E5,7ED,11,Ladegerät und Gleichspannungswandler,Charger and DC/DC converter,plug-in and electric only; OBDb 2018 to 2027
-HYUNDAI,charger,744,74C,11,Ladesteuerung,Charge control,electric only; OBDb 2021 to 2026
-HYUNDAI,other,7D6,7DE,11,Reifendruckkontrolle,Tyre pressure monitoring,older cars; OBDb 2011 to 2022
-HYUNDAI,gearbox,740,748,11,Allradsteuerung,All-wheel drive control,OBDb 2018 to 2026
+# Added 2026-12-23: 7C4 and 7D0 (fwdCamera and fwdRadar in opendbc, FR_CMR and FR_RADAR in the
+#   EV9 list of evDash). Only named (scan no): 7B1, 7B7 and 730 of newer models (opendbc and
+#   evDash), 794 and 7C5 of the first Soul EV (OVMS, vehicle_kiasoulev). 7E6 stays out.
+family,kind,request,response,bits,name_de,name_en,note,scan
+HYUNDAI,engine,7E0,7E8,11,Motorsteuerung,Engine control,ISO; OBDb,
+HYUNDAI,gearbox,7E1,7E9,11,Getriebesteuerung,Transmission control,ISO; opendbc,
+HYUNDAI,brakes,7D1,7D9,11,Bremsen und ESC,Brakes and ESC,ESC; opendbc; evDash,
+HYUNDAI,steering,7D4,7DC,11,Lenkhilfe (MDPS),Power steering (MDPS),MDPS; opendbc,
+HYUNDAI,instruments,7C6,7CE,11,Kombiinstrument,Instrument cluster,opendbc; evDash,
+HYUNDAI,body,7A0,7A8,11,Bordnetzsteuergerät (BCM),Body control (BCM),BCM with tyre pressure on many models; evDash; OBDb,
+HYUNDAI,climate,7B3,7BB,11,Klimaanlage,Climate control,opendbc; evDash,
+HYUNDAI,hybrid,7E2,7EA,11,Fahrzeugsteuerung (VCU),Vehicle control (VCU),hybrid and electric only; evDash; OBDb,
+HYUNDAI,battery,7E4,7EC,11,Batteriemanagement (BMS),Battery management (BMS),hybrid and electric only; OVMS; evDash,
+HYUNDAI,body,770,778,11,Karosserieelektronik (IGPM),Body electronics (IGPM),"doors, lights and belts; OBDb 2017 to 2027",
+HYUNDAI,hybrid,7E3,7EB,11,Antriebsmotor (MCU),Drive motor (MCU),hybrid and electric only; OBDb 2017 to 2027,
+HYUNDAI,charger,7E5,7ED,11,Ladegerät und Gleichspannungswandler,Charger and DC/DC converter,plug-in and electric only; OBDb 2018 to 2027,
+HYUNDAI,charger,744,74C,11,Ladesteuerung,Charge control,electric only; OBDb 2021 to 2026,
+HYUNDAI,other,7D6,7DE,11,Reifendruckkontrolle,Tyre pressure monitoring,older cars; OBDb 2011 to 2022,
+HYUNDAI,gearbox,740,748,11,Allradsteuerung,All-wheel drive control,OBDb 2018 to 2026,
+HYUNDAI,other,7C4,7CC,11,Frontkamera,Front camera,opendbc; evDash,
+HYUNDAI,other,7D0,7D8,11,Frontradar,Front radar,opendbc; evDash,
+HYUNDAI,parking,7B1,7B9,11,Einparkhilfe,Parking aid,newer models; opendbc; evDash,no
+HYUNDAI,other,7B7,7BF,11,Eckradar,Corner radar,newer models; opendbc; evDash,no
+HYUNDAI,other,730,738,11,Fahrassistenz-Rechner,Driver assistance computer,newer models; opendbc; evDash,no
+HYUNDAI,charger,794,79C,11,Ladegerät,Charger,Soul EV first generation; OVMS,no
+HYUNDAI,charger,7C5,7CD,11,Gleichspannungswandler,DC/DC converter,Soul EV first generation; OVMS,no
