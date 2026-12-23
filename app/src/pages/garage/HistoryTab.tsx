@@ -86,7 +86,7 @@ export function HistoryTab({ car }: { car: GarageCar }) {
         icon="info"
         tint="var(--info)"
         title={tr("Noch keine Prüfung gespeichert")}
-        text={tr("Auto prüfen auf der Startseite legt einen Eintrag an.")}
+        text={tr("Alles auslesen auf der Startseite legt einen Eintrag an.")}
       />,
     );
   }
