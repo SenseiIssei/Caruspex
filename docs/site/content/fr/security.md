@@ -9,6 +9,8 @@ mesure où elles s'appliquent à un logiciel libre et non commercial.
 
 - **Nom** : Caruspex, l'application `caruspex` et l'outil en ligne de commande `caruspex_cli`, pour Windows, Linux
   et macOS. La version figure dans le nom de chaque téléchargement et dans la liste des changements de chaque version.
+- **Sur le téléphone** : l'application Android est un fichier (APK) sur la page des versions. L'application pour
+  iPhone et iPad est en test avec TestFlight.
 - **Publié par** : le projet Caruspex sur [GitHub](https://github.com/SenseiIssei/Caruspex), en logiciel libre sous
   licence MIT. Questions et bogues vont dans les [issues](https://github.com/SenseiIssei/Caruspex/issues).
 - **Usage prévu** : lire et expliquer les données de diagnostic des voitures, motos et camions avec votre propre
@@ -68,6 +70,8 @@ somme à comparer avec la ligne de `SHA256SUMS`.
 2. Supprimez vos données : le bouton **Ouvrir l'emplacement de stockage** des réglages montre les dossiers des
    réglages, du garage et des rapports de plantage. Supprimez-les. Les enregistrements et rapports que vous avez
    sauvegardés vous-même se trouvent là où vous les avez mis.
+3. Sur le téléphone, supprimez l'application. Ses données sont supprimées avec elle. Une sauvegarde du téléphone peut
+   encore en contenir une copie.
 
 ## Pour les développeurs et les entreprises {#integrators}
 

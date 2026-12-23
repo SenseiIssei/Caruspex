@@ -71,7 +71,16 @@ rule("C", 0x3000, 0x3FFF, "Fahrwerk (von SAE reserviert)", "Chassis (reserved by
 
 rule("B", 0x0000, 0x00FF, "Rückhaltesysteme: Airbag und Gurtstraffer",
      "Restraint systems: airbags and seat belt pretensioners", "high", "airbag", "airbag")
-rule("B", 0x0100, 0x0FFF, "Karosserie und Komfortelektronik", "Body and comfort electronics", "low", "body")
+# From B0100 on the makers do not agree: Toyota, Lexus, GM and Maserati use the first of these
+# numbers for airbags, one list has cameras and sensor cleaning there (data/dtc/uncertain.md).
+# B0125 and B0126 are cameras in bulletins of several makers.
+for _lo, _hi in ((0x0100, 0x0124), (0x0127, 0x014F)):
+    rule("B", _lo, _hi, "Bedeutung je nach Hersteller, kann das Airbagsystem betreffen",
+         "Meaning depends on the maker, may concern the airbag system", "high", "airbag", "airbag")
+rule("B", 0x0125, 0x0126, "Karosserie und Komfortelektronik", "Body and comfort electronics", "low", "body")
+# The rest is mostly body and climate, but GM's airbag unit uses B059A.
+rule("B", 0x0150, 0x0FFF, "Karosserie, Komfort und Rückhaltesysteme", "Body, comfort and restraint systems",
+     "medium", "body")
 rule("B", 0x1000, 0x2FFF, "Karosserie, Komfort und Rückhaltesysteme", "Body, comfort and restraint systems",
      "medium", "body")
 rule("B", 0x3000, 0x3FFF, "Karosserie (von SAE reserviert)", "Body (reserved by SAE)", "low", "body")

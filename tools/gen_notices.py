@@ -98,6 +98,7 @@ License 1.1 at https://openfontlicense.org.
 | First registrations and model years of new model generations | RDW open data (CC0 1.0) and the fuel economy data of the US EPA, https://www.fueleconomy.gov (US government work); named per row | CC0 1.0, public domain | data/vehicles/ |
 | Model generations sold outside Europe and North America | Wikipedia articles, the article and revision are named in every row | CC BY-SA 4.0 | data/vehicles/world_*.csv (LICENSE-CC-BY-SA-4.0, ATTRIBUTION.md) |
 | Rated figures of the BMW N55 engine and the ZF 8HP45 gearbox (tuning simulator) | Wikipedia "BMW N55" and "ZF 8HP transmission", taken as facts with the source named at each value; everything else there is my own assumption | MIT | crates/caruspex-tune/src/spec.rs |
+| Instructions for resetting the service reminder | owner's manuals of the car makers and service sheets of manufacturers in NHTSA's TSB data set (static.nhtsa.gov/odi/tsbs), the document is named at every entry; the documents are copyrighted, only facts were taken (which button, in which order, how long), the wording is my own | MIT | app/src/pages/service/guides.ts |
 | Fonts JetBrains Mono, Inter, Plus Jakarta Sans | https://github.com/JetBrains/JetBrainsMono, https://github.com/rsms/inter, https://github.com/tokotype/PlusJakartaSans | SIL Open Font License 1.1 | resources/fonts/ (OFL.txt, OFL-Inter.txt, OFL-PlusJakartaSans.txt; shipped next to the fonts in the app) |
 
 The adapted data under CC BY-SA 4.0 (the OBDb packs, the battery value packs
@@ -391,16 +392,23 @@ def data(notices: Notices) -> None:
         notices.add("data", label, "", "MIT", rel, [(rel, text)])
 
 
-def android(notices: Notices) -> None:
+def android_libraries() -> list[tuple[str, str, str, str]]:
+    """(group:artifact, version, licence, source) of the APK's libraries; tools/sbom.py uses it too."""
     text = open(GRADLE, encoding="utf-8").read()
-    apache = standard_text("Apache-2.0", "")
+    libraries = []
     for coordinate in re.findall(r'^\s*implementation\("([^"]+)"\)', text, re.M):
         group, artifact, version = coordinate.split(":")
         key = f"{group}:{artifact}"
         entry = ANDROID.get(key) or next((v for k, v in ANDROID.items() if k.endswith(".") and group.startswith(k)), None)
         if not entry:
             raise Failure(f"Android library {key}: check its licence and add it to ANDROID in tools/gen_notices.py")
-        licence, source = entry
+        libraries.append((key, version, *entry))
+    return libraries
+
+
+def android(notices: Notices) -> None:
+    apache = standard_text("Apache-2.0", "")
+    for key, version, licence, source in android_libraries():
         if licence == "Apache-2.0":
             texts = [("LICENSE", apache)]
         else:

@@ -30,6 +30,7 @@ mod adapter;
 #[cfg(not(target_os = "android"))]
 mod ble;
 mod bmw;
+mod car_values;
 mod connect;
 mod convert;
 mod faults;
@@ -133,6 +134,7 @@ pub enum Job {
     StopLive,
     SendRaw(String),
     ReadMonitors,
+    ReadLifetime,
     HealthCheck(i32),
     /// The VIN from the papers, may be empty.
     UsedCarCheck(String),
@@ -141,6 +143,8 @@ pub enum Job {
     StartVoltagePoll(i32),
     StopVoltagePoll,
     ReadCustom(Vec<i32>),
+    /// Everything known for this car, one control unit after the other.
+    ReadCarValues(Vec<i32>),
     StartCustomPoll(Vec<i32>),
     ImportCustomCsv(String),
     ScanUds(String),
@@ -336,6 +340,8 @@ pub struct Worker {
     /// The brand family of the connected car once its VIN was read, and what
     /// the last scan did not ask because it can set off that car's alarm.
     car_family: Option<String>,
+    /// The VIN of the car, as far as it was read.
+    car_vin: String,
     /// The car was asked for its VIN on this connection. One that has none
     /// to give (older cars) is not asked again with every read of its codes.
     vin_asked: bool,
@@ -415,7 +421,11 @@ impl Job {
     fn measures_long(&self) -> bool {
         matches!(
             self,
-            Job::HealthCheck(_) | Job::UsedCarCheck(_) | Job::ScanUds(_) | Job::BruteForceClear(_)
+            Job::HealthCheck(_)
+                | Job::UsedCarCheck(_)
+                | Job::ScanUds(_)
+                | Job::BruteForceClear(_)
+                | Job::ReadCarValues(_)
         )
     }
 }
@@ -438,6 +448,7 @@ impl Worker {
             watch: watch::FaultWatch::default(),
             uds_bus: StnBus::HighSpeed,
             car_family: None,
+            car_vin: String::new(),
             vin_asked: false,
             network_vin: String::new(),
             never_over_can: false,
@@ -811,6 +822,7 @@ impl Worker {
             Job::StopLive => self.stop_live(),
             Job::SendRaw(command) => self.send_raw(&command),
             Job::ReadMonitors => self.read_monitors(),
+            Job::ReadLifetime => self.read_lifetime(),
             Job::HealthCheck(seconds) => self.run_health_check(seconds),
             Job::UsedCarCheck(papers_vin) => self.run_used_car_check(&papers_vin),
             Job::ProbeAdapter => self.probe_adapter(),
@@ -818,6 +830,7 @@ impl Worker {
             Job::StartVoltagePoll(ms) => self.start_voltage_poll(ms),
             Job::StopVoltagePoll => self.voltage_timer.stop(),
             Job::ReadCustom(keys) => self.read_custom(&keys),
+            Job::ReadCarValues(keys) => self.read_car_values(&keys),
             Job::StartCustomPoll(keys) => self.start_custom_poll(keys),
             Job::ImportCustomCsv(path) => self.import_custom_csv(&path),
             Job::ScanUds(family) => self.scan_uds(&family),
@@ -915,6 +928,7 @@ fn scan_finished_event(job: &Job) -> Option<(&'static str, Value)> {
         Job::ScanAllEcus { .. } => Some(("scan_finished", counts(None))),
         Job::ScanUds(_) => Some(("uds_scan_finished", counts(Some(("note", ""))))),
         Job::ScanBmw { .. } => Some(("bmw_scan_finished", counts(Some(("error", ""))))),
+        Job::ReadCarValues(_) => Some(("car_values_finished", json!({ "cancelled": true }))),
         Job::ScanBle { .. } => Some(("ble_scan_finished", json!({ "devices": [], "error": "" }))),
         _ => None,
     }

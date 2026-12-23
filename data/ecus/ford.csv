@@ -19,23 +19,56 @@
 # Added 2026-12-11: everything below 7D0. 764, 706 and 732 are named in opendbc
 #   at commit 3846073c45e548167ffb62d1a85b8f4932c5966a, the others by their OBDb
 #   signals. The years are those with recorded answers of a real car there.
-family,kind,request,response,bits,name_de,name_en,note
-FORD,engine,7E0,7E8,11,Motorsteuerung (PCM),Powertrain control (PCM),ISO; opendbc; OBDb
-FORD,gearbox,7E1,7E9,11,Getriebesteuerung (TCM),Transmission control (TCM),ISO; OBDb
-FORD,brakes,760,768,11,Bremsen und ABS,Brakes and ABS,ABS; opendbc; OBDb
-FORD,steering,730,738,11,Lenkhilfe (PSCM),Power steering (PSCM),PSCM; opendbc; OBDb
-FORD,instruments,720,728,11,Kombiinstrument (IPC),Instrument cluster (IPC),IPC; OBDb
-FORD,body,726,72E,11,Bordnetzsteuergerät (BCM),Body control (BCM),BCM; MS-CAN on many models; OBDb
-FORD,infotainment,7D0,7D8,11,SYNC (APIM),SYNC (APIM),APIM; OBDb
-FORD,gearbox,703,70B,11,Allradsteuerung,All-wheel drive control,power transfer unit; OBDb 2020 to 2026
-FORD,charger,7E2,7EA,11,Ladegerät,Charger,electric and plug-in models; OBDb 2014 to 2026
-FORD,battery,7E4,7EC,11,Hochvoltbatterie,High voltage battery,hybrid and electric models; OBDb 2012 to 2026
-FORD,hybrid,7E6,7EE,11,Antriebsmotor,Drive motor,hybrid and electric models; OBDb 2013 to 2026
-FORD,hybrid,7E7,7EF,11,Antriebsmotor 2,Drive motor 2,Mustang Mach-E; OBDb 2021 to 2026
-FORD,charger,746,74E,11,Gleichspannungswandler,DC/DC converter,hybrid and electric models; OBDb 2013 to 2026
-FORD,climate,7C7,7CF,11,Klimakompressor,Air conditioning compressor,hybrid and electric models; OBDb 2013 to 2026
-FORD,charger,7D2,7DA,11,Ladeanschluss,Charge port,Focus Electric; OBDb 2018
-FORD,charger,6F5,6FD,11,Schnellladung,DC fast charging,F-150 Lightning and Mustang Mach-E; OBDb 2021 to 2026
-FORD,other,764,76C,11,Frontradar,Front radar,opendbc; OBDb 2012 to 2026
-FORD,other,706,70E,11,Frontkamera,Front camera,opendbc
-FORD,gearbox,732,73A,11,Elektronischer Wählhebel,Electronic shift module,opendbc
+# Added 2026-12-23, only named (scan no): 28 units that answered on one Mustang Mach-E, from
+#   github.com/sillygoose/mme-record at 3bfad3763d59 (MIT), source/json/module/modules.json. Most
+#   carry only the short name the source gives; it does not say what it stands for. 6F0, 6F2 and
+#   6F3 lie outside the sweep, so only a request by address reaches them. Seven of the units removed in
+#   2026-11 have a free source again this way.
+family,kind,request,response,bits,name_de,name_en,note,scan
+FORD,engine,7E0,7E8,11,Motorsteuerung (PCM),Powertrain control (PCM),ISO; opendbc; OBDb,
+FORD,gearbox,7E1,7E9,11,Getriebesteuerung (TCM),Transmission control (TCM),ISO; OBDb,
+FORD,brakes,760,768,11,Bremsen und ABS,Brakes and ABS,ABS; opendbc; OBDb,
+FORD,steering,730,738,11,Lenkhilfe (PSCM),Power steering (PSCM),PSCM; opendbc; OBDb,
+FORD,instruments,720,728,11,Kombiinstrument (IPC),Instrument cluster (IPC),IPC; OBDb,
+FORD,body,726,72E,11,Bordnetzsteuergerät (BCM),Body control (BCM),BCM; MS-CAN on many models; OBDb,
+FORD,infotainment,7D0,7D8,11,SYNC (APIM),SYNC (APIM),APIM; OBDb,
+FORD,gearbox,703,70B,11,Allradsteuerung,All-wheel drive control,power transfer unit; OBDb 2020 to 2026,
+FORD,charger,7E2,7EA,11,Ladegerät,Charger,electric and plug-in models; OBDb 2014 to 2026,
+FORD,battery,7E4,7EC,11,Hochvoltbatterie,High voltage battery,hybrid and electric models; OBDb 2012 to 2026,
+FORD,hybrid,7E6,7EE,11,Antriebsmotor,Drive motor,hybrid and electric models; OBDb 2013 to 2026,
+FORD,hybrid,7E7,7EF,11,Antriebsmotor 2,Drive motor 2,Mustang Mach-E; OBDb 2021 to 2026,
+FORD,charger,746,74E,11,Gleichspannungswandler,DC/DC converter,hybrid and electric models; OBDb 2013 to 2026,
+FORD,climate,7C7,7CF,11,Klimakompressor,Air conditioning compressor,hybrid and electric models; OBDb 2013 to 2026,
+FORD,charger,7D2,7DA,11,Ladeanschluss,Charge port,Focus Electric; OBDb 2018,
+FORD,charger,6F5,6FD,11,Schnellladung,DC fast charging,F-150 Lightning and Mustang Mach-E; OBDb 2021 to 2026,
+FORD,other,764,76C,11,Frontradar,Front radar,opendbc; OBDb 2012 to 2026,
+FORD,other,706,70E,11,Frontkamera,Front camera,opendbc,
+FORD,gearbox,732,73A,11,Elektronischer Wählhebel,Electronic shift module,opendbc,
+FORD,gateway,716,71E,11,Gateway,Gateway,Mustang Mach-E; mme-record,no
+FORD,battery,723,72B,11,"Hochvoltbatterie, zweites Steuergerät","High voltage battery, second module",Mustang Mach-E; mme-record,no
+FORD,climate,733,73B,11,Klimaanlage,Climate control,Mustang Mach-E; mme-record,no
+FORD,airbag,737,73F,11,Airbag (RCM),Airbag (RCM),Mustang Mach-E; mme-record,no
+FORD,other,724,72C,11,SCCM,SCCM,Mustang Mach-E; mme-record,no
+FORD,other,725,72D,11,WACM,WACM,Mustang Mach-E; mme-record,no
+FORD,other,727,72F,11,ACM,ACM,Mustang Mach-E; mme-record,no
+FORD,other,731,739,11,RFA,RFA,Mustang Mach-E; mme-record,no
+FORD,other,734,73C,11,HCM,HCM,Mustang Mach-E; mme-record,no
+FORD,other,740,748,11,DDM,DDM,Mustang Mach-E; mme-record,no
+FORD,other,741,749,11,PDM,PDM,Mustang Mach-E; mme-record,no
+FORD,other,744,74C,11,DSM,DSM,Mustang Mach-E; mme-record,no
+FORD,other,750,758,11,PACM,PACM,Mustang Mach-E; mme-record,no
+FORD,other,754,75C,11,TCU,TCU,Mustang Mach-E; mme-record,no
+FORD,other,762,76A,11,SCMF,SCMF,Mustang Mach-E; mme-record,no
+FORD,other,765,76D,11,OCS,OCS,Mustang Mach-E; mme-record,no
+FORD,other,775,77D,11,RGTM,RGTM,Mustang Mach-E; mme-record,no
+FORD,other,783,78B,11,DSP,DSP,Mustang Mach-E; mme-record,no
+FORD,other,7A1,7A9,11,GFM,GFM,Mustang Mach-E; mme-record,no
+FORD,other,7A2,7AA,11,DCME,DCME,Mustang Mach-E; mme-record,no
+FORD,other,7B3,7BB,11,DCMG,DCMG,Mustang Mach-E; mme-record,no
+FORD,other,7B4,7BC,11,DCMH,DCMH,Mustang Mach-E; mme-record,no
+FORD,other,7C1,7C9,11,CMR,CMR,Mustang Mach-E; mme-record,no
+FORD,other,7C4,7CC,11,SODL,SODL,Mustang Mach-E; mme-record,no
+FORD,other,7C6,7CE,11,SODR,SODR,Mustang Mach-E; mme-record,no
+FORD,other,6F0,6F8,11,BCMC,BCMC,Mustang Mach-E; mme-record,no
+FORD,other,6F2,6FA,11,SODCMC,SODCMC,Mustang Mach-E; mme-record,no
+FORD,other,6F3,6FB,11,SODCMD,SODCMD,Mustang Mach-E; mme-record,no

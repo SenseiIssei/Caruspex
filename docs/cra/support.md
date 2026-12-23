@@ -1,11 +1,12 @@
 # Support period and end of support
 
-Status: 21 November 2026, Caruspex 0.17.
+Status: 23 December 2026, Caruspex 0.31.
 
 ## What users can expect today
 
 - **Only the newest release gets fixes.** A security fix is published as a new release, which the built-in
-  updater offers to every installation of Windows, Linux (AppImage) and macOS. Older versions do not get separate
+  updater offers to every installation of Windows, Linux (AppImage) and macOS. The .deb package and the Android app
+  open the releases page, the iPhone app is updated by Apple. Older versions do not get separate
   fixes; updating to the newest release is free and needs nothing else on the computer.
 - **No support promise.** Caruspex is a free, non-commercial project maintained in spare time, on a best effort
   basis. There is no contract, no guaranteed support period and no guaranteed response time. Vulnerabilities are

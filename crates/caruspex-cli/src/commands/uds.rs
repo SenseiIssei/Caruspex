@@ -3,7 +3,7 @@
 use caruspex_data::dtc::{brand_family, brand_family_label, brand_for_codes, lookup_dtc};
 use caruspex_data::ecu_addresses::{
     EcuDefinition, EcuKind, alarm_notice, ecu_definitions, ecu_from_ids, ecu_names,
-    is_partial_list, leave_out_alarm_units,
+    is_partial_list, leave_out_alarm_units, mark_saab_fault_lists,
 };
 use caruspex_link::Elm327;
 use caruspex_link::timing::now_ms;
@@ -421,6 +421,7 @@ fn default_scan(vin: &str) -> DefaultScan {
         }
     }
     let left_out = leave_out_alarm_units(&mut list, &family);
+    mark_saab_fault_lists(&mut list, vin);
     DefaultScan {
         family,
         by_brand,

@@ -9,6 +9,8 @@ commerciale.
 
 - **Nome**: Caruspex, l'app `caruspex` e lo strumento a riga di comando `caruspex_cli`, per Windows, Linux e macOS.
   La versione è nel nome di ogni download e nell'elenco delle modifiche di ogni versione.
+- **Sul telefono**: l'app per Android è un file (APK) nella pagina delle versioni. L'app per iPhone e iPad è in prova
+  tramite TestFlight.
 - **Pubblicato da**: il progetto Caruspex su [GitHub](https://github.com/SenseiIssei/Caruspex), come software libero
   con licenza MIT. Domande ed errori vanno nelle [issue](https://github.com/SenseiIssei/Caruspex/issues).
 - **Scopo**: leggere e spiegare i dati di diagnosi di auto, moto e camion con il proprio adattatore, sul proprio
@@ -66,6 +68,8 @@ checksum da confrontare con la riga di `SHA256SUMS`.
 2. Cancellate i dati: il pulsante **Apri la cartella di salvataggio** nelle impostazioni mostra le cartelle con le
    impostazioni, il garage e i rapporti di arresto anomalo. Cancellatele. Registrazioni e rapporti salvati da voi
    restano dove li avete salvati.
+3. Sul telefono eliminate l'app. Così si cancellano anche i suoi dati. Un backup del telefono può contenerne ancora
+   una copia.
 
 ## Per sviluppatori e aziende {#integrators}
 
