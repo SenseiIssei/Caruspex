@@ -50,6 +50,10 @@ O Caruspex mostra o que encontrou e um clique conecta. Ele lê; só apaga falhas
 **Contribuir:** código, traduções e relatórios de teste são bem-vindos, veja [CONTRIBUTING.md](CONTRIBUTING.md) (em inglês).
 <!-- /contrib -->
 
+<!-- ask -->
+**Uma pergunta ou um problema?** Escreva um e-mail para [dev@senseiissei.dev](mailto:dev@senseiissei.dev) ou publique no [GitHub](https://github.com/SenseiIssei/Caruspex/issues/new/choose), os dois servem. No GitHub todos podem ler. Não inclua o número do chassi nem outros dados privados se não quiser compartilhá-los.
+<!-- /ask -->
+
 O nome vem do *haruspex*, o adivinho romano que lia presságios nas entranhas. O Caruspex lê as do carro.
 
 O aplicativo fala 18 idiomas, tanto a interface quanto cada texto dos códigos de falha: inglês, alemão, espanhol,

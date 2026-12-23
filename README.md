@@ -53,6 +53,10 @@ Caruspex lists what it found, one click connects. It reads; it only clears fault
 **Contributing:** code, translations and test reports are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
 <!-- /contrib -->
 
+<!-- ask -->
+**A question or a problem?** Write a mail to [dev@senseiissei.dev](mailto:dev@senseiissei.dev) or post on [GitHub](https://github.com/SenseiIssei/Caruspex/issues/new/choose), both are fine. On GitHub everyone can read it. Leave out the VIN and other private data if you do not want to share them.
+<!-- /ask -->
+
 The name comes from the *haruspex*, the Roman seer who read omens from the entrails. Caruspex reads the car's.
 
 The application speaks 18 languages, the interface and every fault code text alike: English, German, Spanish,
@@ -117,7 +121,7 @@ forced per run with `--language fr` and so on. How translations are made and che
 ![Cars and motorcycles of the catalog in the X-ray view](docs/xray-cars.png)
 
 ### Live data
-- Every mode 01 value of SAE J1979 up to PID C4: 145 PIDs with more than 300 readings, grouped and searchable.
+- Every mode 01 value of SAE J1979 up to PID C4: 145 PIDs with more than 300 readings, grouped and searchable. Plus 15 for the battery of electric cars, up to PID D2: charging power, cell voltages and temperatures, energy, limits, certified energy and range.
 - Odometer, gear, oil temperature, fuel rate, torque, boost, exhaust temperatures, particulate filter, AdBlue, NOx and hybrid battery, as far as the car reports them.
 - Rolling chart and CSV recording.
 - Smallest, average and largest reading for every value, and your own warning limits with a message on every page and an optional tone.
@@ -491,11 +495,13 @@ target/release/caruspex_cli read --tcp 127.0.0.1:35000
 | `read` | Warning lamp, readiness (since clearing and on this drive) and fault codes, with the meaning for the make when the VIN gives it away |
 | `vin` | VIN, what it says (maker, country, model year, check digit) and the matching car from the catalog |
 | `freeze` | Every freeze frame, one per stored fault |
+| `lifetime` | Distance, fuel and engine run time since the car was new, as new cars in the EU have to give them out since 2021. Unconfirmed: the layout of the answer was checked on one car only |
 | `health` | Health check: faults, readiness, mode 06 and a live series (`--seconds N`, 15 by default) |
 | `probe` | Adapter test: what the ELM327 really is, which commands it knows, round trip times |
 | `uds` | UDS on CAN: identification and fault memory of every control unit (`--ids A,B,...` for your own addresses) |
 | `custom` | Maker and custom values of a built-in pack (`--pack NAME`) or a Torque CSV (`--csv FILE`), once |
 | `log` | Live values as CSV, line by line into a file or to the standard output (`--pids 0C,0D`, `--every MS`, `--seconds N`), with the same small memory after a minute and after a day |
+| `pids` | The live values the car offers (mode 01) as CSV, or with `--json` as JSON. No VIN in the CSV |
 | `live`, `info`, `clear`, `ecus`, `ports`, `kklcheck` | Live values, VIN and first freeze frame, clearing, all per control unit, serial ports, KKL cable self-test |
 | `enet`, `interfaces` | Looks for BMW and Mini cars and DoIP cars on the network; lists the CAN interfaces of this computer (J2534 drivers, SocketCAN) |
 | `version`, `help` | Version of the program, the full list of commands and options |

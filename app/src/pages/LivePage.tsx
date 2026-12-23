@@ -18,6 +18,7 @@ import type { TermId } from "../lib/glossary";
 import { useAppEvent, useBackendEvent, usePageActive } from "../lib/hooks";
 import { outside, type Limit } from "../lib/limits";
 import { LiveStats } from "../lib/liveStats";
+import { pidListCsv } from "../lib/pidList";
 import { SampleLog } from "../lib/sampleLog";
 import { navigate } from "../shell/nav";
 import { startLive, stopLive, useLiveRun } from "../state/liveRun";
@@ -505,6 +506,20 @@ function CarLivePage() {
     }
   };
 
+  // Everything this car offers over mode 01, ticked or not.
+  const exportPids = async () => {
+    try {
+      await call("save_text_file", {
+        title: tr("Liste der angebotenen Werte speichern"),
+        suggestedName: tr("angebotene_werte_%1.csv", stamp()),
+        filters: qtFilters(tr("CSV (*.csv)")),
+        content: pidListCsv(tr("PID;Bereich;Messwert;Einheit"), supported, table, tr("Unbekannter Wert")),
+      });
+    } catch {
+      toast(`${tr("Fehler")}: ${tr("Datei lässt sich nicht schreiben.")}`, "error", 6000);
+    }
+  };
+
   const needle = search.trim().toLowerCase();
 
   // The list of values only changes with a tick, a search or the table of
@@ -576,6 +591,14 @@ function CarLivePage() {
         </Button>
         <Button icon="download" disabled={!canExport} onClick={() => void exportCsv()}>
           {tr("Aufzeichnung speichern")}
+        </Button>
+        <Button
+          icon="download"
+          disabled={!connected || supported.size === 0}
+          title={tr("Alle Werte, die dieses Auto über OBD anbietet, als CSV-Liste. Ohne Fahrgestellnummer.")}
+          onClick={() => void exportPids()}
+        >
+          {tr("Werteliste speichern")}
         </Button>
         <Check checked={record} onChange={setRecord}>
           {tr("mitschreiben")}

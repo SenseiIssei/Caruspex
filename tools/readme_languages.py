@@ -24,7 +24,10 @@
    <!-- start --> and <!-- /start --> below the first picture. The front page
    of the website shows the same text (docs/site/build.py).
 
-The texts of 2 to 7 are in tools/readme_blocks.json, one entry per language.
+8. Where to write with a question or a problem, between <!-- ask --> and
+   <!-- /ask --> below the pointer to CONTRIBUTING.md.
+
+The texts of 2 to 8 are in tools/readme_blocks.json, one entry per language.
 The English README.md is the reference, the other files are translations of it.
 """
 
@@ -143,6 +146,8 @@ def main() -> int:
         # What others can help with, right after the honest test list.
         help_text = texts["help"].replace("{form}", FORM_URL)
         new = set_block(new, "help", help_text, before=texts["before"])
+        # Where to write with a question, near the top.
+        new = set_block(new, "ask", texts["ask"], after="<!-- /contrib -->")
         new = set_tail(new, "legal", texts["legal"], texts["legal_from"])
         if new != text:
             stale.append(file_of(code))

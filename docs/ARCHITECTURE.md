@@ -138,13 +138,15 @@ The X-ray page (`app/src/pages/XrayPage.tsx`) shows the connected car, or any ge
 - After the pull request is merged, the maintainer pushes the tag `v<version>`. The CI builds and smoke-tests the
   packages on Windows, Linux and macOS; the `release` job checks that the tag matches the version, signs the update
   packages with the updater key held as a repository secret, runs `tools/release_assets.py` (checks every signature
-  against the public key built into the app, writes `latest.json`) and publishes the GitHub release. The Android APK
+  against the two public keys built into the app, writes `latest.json`) and publishes the GitHub release. The Android APK
   is signed and attached only when its signing secrets exist.
 - The updater in the app (`app/src-tauri/src/update.rs`) asks the newest release of this repository for
   `latest.json`, downloads only from this repository's releases and installs a package only when its signature
-  matches the public key in the app. Both the check and the installation can be switched off in the settings.
+  matches one of the two public keys in the app (the release key, or the backup key kept offline, see
+  [incident.md](cra/incident.md)). Both the check and the installation can be switched off in the settings.
 - Next to the packages every release carries `SHA256SUMS`, a Sigstore bundle of GitHub's build provenance for
-  every file (`actions/attest-build-provenance`) and one SBOM per platform (`tools/sbom.py`, CycloneDX). These
+  every file (`actions/attest-build-provenance`) and one SBOM per platform (`tools/sbom.py`, CycloneDX). The job
+  waits for the audit of the dependencies and the sanitizers as well. These
   files have their own names and are added before the release is created, so `latest.json` and the update
   packages stay exactly as the updater expects them. How to check a download is in
   [SECURITY.md](../SECURITY.md#checking-a-download).
@@ -154,5 +156,7 @@ The X-ray page (`app/src/pages/XrayPage.tsx`) shows the connected car, or any ge
 
 [docs/cra/](cra/scope.md) holds the scope assessment for the EU Cyber Resilience Act, the risk assessment of
 Caruspex, the mapping of the essential requirements to the code ([requirements.md](cra/requirements.md)), the user
-information and the support statement. Keep [risk-assessment.md](cra/risk-assessment.md) current when a change
-adds a new way to an adapter, a new file format, a network request or a step in the release workflow.
+information, the support statement, the [checklist for a release](cra/release-checklist.md) and the
+[steps for an emergency](cra/incident.md). Keep [risk-assessment.md](cra/risk-assessment.md) current when a change
+adds a new way to an adapter, a new file format, a network request, something written to a car or a step in the
+release workflow.

@@ -50,6 +50,10 @@ Caruspex montre ce qu'il a trouvé, un clic connecte. Il lit ; il n'efface des d
 **Contribuer :** le code, les traductions et les rapports de test sont les bienvenus, voir [CONTRIBUTING.md](CONTRIBUTING.md) (en anglais).
 <!-- /contrib -->
 
+<!-- ask -->
+**Une question ou un problème ?** Écrivez un e-mail à [dev@senseiissei.dev](mailto:dev@senseiissei.dev) ou publiez sur [GitHub](https://github.com/SenseiIssei/Caruspex/issues/new/choose), les deux conviennent. Sur GitHub, tout le monde peut lire. N'indiquez ni le VIN ni d'autres données privées si vous ne voulez pas les partager.
+<!-- /ask -->
+
 Le nom vient de l'*haruspice*, le devin romain qui lisait les présages dans les entrailles. Caruspex lit celles de la voiture.
 
 L'application parle 18 langues, aussi bien l'interface que chaque texte de code défaut : anglais, allemand, espagnol,
