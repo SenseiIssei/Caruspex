@@ -1221,7 +1221,7 @@ fn ford_and_nissan_for_north_america_name_the_model() {
         ("5N1AT2MV0LC700001", "Nissan Rogue T32"),
         ("5N1DL0MN0KC500001", "Infiniti QX60 L50"),
         ("JNKCA31A01T000001", "Infiniti I30 A33"),
-        ("JNRDR09Y02W200001", "Infiniti QX4 I"),
+        ("JNRDR09Y02W200001", "Infiniti QX4 R50"),
     ] {
         let vin = with_check_digit(vin);
         assert_eq!(models_of(&vin), (want.to_string(), false), "{vin}");
@@ -1382,7 +1382,7 @@ fn one_table_names_the_models_of_all_makers() {
         ("LGXCE4CB5P2000001", "BYD Atto 3 I"),
         ("L1NNSGHA0S0000001", "Xpeng G6 I"),
         ("KL3CD26RJ9B000001", "Holden Captiva CG"),
-        ("3G0AXXEV5KL000001", "Holden Equinox I"),
+        ("3G0AXXEV5KL000001", "Holden Equinox EQ"),
         ("MMU147DK0EH000001", "Holden Colorado RG"),
         ("2CKDL63F076000001", "Pontiac Torrent I"),
         ("1B3EL46R05N000001", "Dodge Stratus II"),

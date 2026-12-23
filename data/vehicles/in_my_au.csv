@@ -23,7 +23,7 @@ Holden,Commodore,VF,2013,2017,sedan,P,,,dashleft,,,,,
 Holden,Commodore,ZB,2018,2020,sedan,PD,,,dashleft,,,,,
 Holden,Colorado,RG,2012,2020,pickup,D,,,dashleft,,,,,
 Holden,Cruze,YG,2002,2006,suv,P,,,,,Technik vom Suzuki Ignis.,Suzuki Ignis technology.,,,OBDb Holden-Cruze
-Holden,Cruze,JG,2009,2016,sedan,PD,,,,,,,,,OBDb Holden-Cruze
+Holden,Cruze,JG/JH,2009,2016,sedan,PD,,,,,,,,,OBDb Holden-Cruze
 Alpina,B3,F30,2013,2019,sedan,P,,,dashleft,D3|F31,,,,
 Alpina,B3,G20,2019,2025,sedan,P,,,dashleft,D3|G21,,,,
 Alpina,B5,G30,2017,2024,sedan,P,,,dashleft,D5|G31,,,,
@@ -38,11 +38,11 @@ Holden,Barina,TM,2011,2019,hatch,P,,,,Chevrolet Aveo,,,,,NZTA MVR 2026-03 model 
 Holden,Barina Spark,MJ,2010,2016,micro,P,,,,Chevrolet Spark,,,,,NZTA MVR 2026-03 model years 2010 to 2016
 Holden,Spark,MP,2016,2020,micro,P,,,,Chevrolet Spark,,,,,NZTA MVR 2026-03 model years 2016 to 2020
 Holden,Trax,TJ,2013,2020,suv,P,,,,Chevrolet Trax,,,,,NZTA MVR 2026-03 model years 2014 to 2020
-Holden,Astra,BL,2017,2019,sedan,P,,,,Chevrolet Cruze,,,,,NZTA MVR 2026-03 model years 2017 to 2018
-Holden,Malibu,I,2012,2017,sedan,PD,,,,Chevrolet Malibu,,,,,NZTA MVR 2026-03 model years 2012 to 2017
-Holden,Epica,I,2007,2012,sedan,PD,,,,Chevrolet Epica,,,,,NZTA MVR 2026-03 model years 2007 to 2012
-Holden,Viva,I,2005,2010,hatch,P,,,,Chevrolet Lacetti,,,,,NZTA MVR 2026-03 model years 2005 to 2010
+Holden,Astra,BK/BL,2017,2019,sedan,P,,,,Chevrolet Cruze,,,,,NZTA MVR 2026-03 model years 2017 to 2018
+Holden,Malibu,VIII,2012,2017,sedan,PD,,,,Chevrolet Malibu,,,,,NZTA MVR 2026-03 model years 2012 to 2017
+Holden,Epica,EP,2007,2012,sedan,PD,,,,Chevrolet Epica,,,,,NZTA MVR 2026-03 model years 2007 to 2012
+Holden,Viva,JF,2005,2010,hatch,P,,,,Chevrolet Lacetti,,,,,NZTA MVR 2026-03 model years 2005 to 2010
 Holden,Statesman,WM,2006,2013,sedan,P,,,,Caprice,,,,,NZTA MVR 2026-03 model years 2006 to 2013
 Holden,Colorado,RC,2008,2012,pickup,PD,,,,Isuzu D-Max,,,,,NZTA MVR 2026-03 model years 2008 to 2012
-Holden,Equinox,I,2017,2021,suv,PD,,,,Chevrolet Equinox,,,,,NZTA MVR 2026-03 model years 2017 to 2021
-Holden,Acadia,I,2018,2021,suv,P,,,,GMC Acadia,,,,,NZTA MVR 2026-03 model years 2018 to 2021
+Holden,Equinox,EQ,2017,2021,suv,PD,,,,Chevrolet Equinox,,,,,NZTA MVR 2026-03 model years 2017 to 2021
+Holden,Acadia,II,2018,2021,suv,P,,,,GMC Acadia,,,,,NZTA MVR 2026-03 model years 2018 to 2021

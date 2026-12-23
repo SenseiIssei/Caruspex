@@ -168,8 +168,8 @@ Mercury,Sable,III,1996,1999,sedan,P,,,dashleft,,,,,
 Mercury,Sable,IV,2000,2005,sedan,P,,,dashleft,,,,,
 Mercury,Mountaineer,I,1997,2001,suv,P,,,dashleft,,,,,
 Mercury,Mountaineer,II,2002,2010,suv,P,,,dashleft,,,,,
-Mercury,Montego,I,2005,2007,sedan,P,,,,,,,,,NHTSA complaints 2005 to 2007
-Mercury,Monterey,I,2004,2007,mpv,P,,,,,,,,,NHTSA complaints 2004 to 2007
+Mercury,Montego,III,2005,2007,sedan,P,,,,,,,,,NHTSA complaints 2005 to 2007
+Mercury,Monterey,Van,2004,2007,mpv,P,,,,,,,,,NHTSA complaints 2004 to 2007
 Mercury,Milan,I,2006,2011,sedan,PH,,,dashleft,,,,,
 Mercury,Mariner,I,2005,2011,suv,PH,,,dashleft,,,,,
 Mercury,Villager,I,1993,2002,mpv,P,,,,,,,,
@@ -386,11 +386,11 @@ Hummer,H3,I,2006,2010,suv,P,,,dashleft,H3T,,,,
 # Cars that are not sold in Europe or the USA but that OBDb has values for. The
 # years are those of the generation, checked with the list in the OBDb repository.
 #@ market=eu
-Ford,Everest,I,2003,2015,suv,PD,,,,,,,,,OBDb Ford-Everest
-Ford,Everest,II,2015,2022,suv,PD,,,,,,,,,OBDb Ford-Everest
-Ford,Everest,III,2022,0,suv,PD,,,,,,,,,OBDb Ford-Everest
-Ford,Territory,I,2004,2011,suv,P,,,,SX|SY,,,,,OBDb Ford-Territory
-Ford,Territory,II,2011,2016,suv,PD,,,,SZ,,,,,OBDb Ford-Territory
+Ford,Everest,U268,2003,2015,suv,PD,,,,,,,,,OBDb Ford-Everest
+Ford,Everest,U375,2015,2022,suv,PD,,,,,,,,,OBDb Ford-Everest
+Ford,Everest,U704,2022,0,suv,PD,,,,,,,,,OBDb Ford-Everest
+Ford,Territory (Australia),SX/SY,2004,2011,suv,P,,,,,,,,,OBDb Ford-Territory
+Ford,Territory (Australia),SZ,2011,2016,suv,PD,,,,,,,,,OBDb Ford-Territory
 Ford,Territory,CX743,2018,0,suv,PH,,,,Equator Sport,,,,,OBDb Ford-Territory
 Chevrolet,Onix,I,2012,2019,hatch,P,,,,Prisma,,,,,OBDb Chevrolet-Onix
 Chevrolet,Onix,II,2019,0,hatch,P,,,,Onix Plus,,,,,OBDb Chevrolet-Onix
@@ -403,16 +403,16 @@ Pontiac,Torrent,I,2006,2009,suv,P,,,,,,,,,NHTSA complaints model years 2006 to 2
 Pontiac,G3,I,2009,2009,hatch,P,,,,,,,,,NHTSA complaints model years 2009
 Pontiac,G5,I,2007,2009,coupe,P,,,,,,,,,NHTSA complaints model years 2007 to 2009
 Pontiac,Montana,I,1999,2005,mpv,P,,,,,,,,,NHTSA complaints model years 1999 to 2006
-Pontiac,Montana SV6,I,2005,2009,mpv,P,,,,,,,,,NHTSA complaints model years 2005 to 2008
+Pontiac,Montana SV6,II,2005,2009,mpv,P,,,,,,,,,NHTSA complaints model years 2005 to 2008
 Buick,Terraza,I,2005,2007,mpv,P,,,,,,,,,NHTSA complaints model years 2005 to 2007
 Buick,Riviera,VIII,1995,1999,coupe,P,,,,,,,,,NHTSA complaints model years 1995 to 1999
 Buick,Cascada,I,2016,2019,cabrio,P,,,,Opel Cascada,,,,,NHTSA complaints model years 2016 to 2019
 Saturn,Relay,I,2005,2007,mpv,P,,,,,,,,,NHTSA complaints model years 2005 to 2007
-Chevrolet,Tracker,I,1989,1998,suv,P,,,,Geo Tracker,,,,,NHTSA complaints model years 1996 to 2004
-Chevrolet,Tracker,II,1999,2004,suv,P,,,,,,,,,NHTSA complaints model years 1996 to 2004
-Chevrolet,Prizm,II,1998,2002,sedan,P,,,,Geo Prizm,,,,,NHTSA complaints model years 1999 to 2002
-Chevrolet,SS,I,2014,2017,sedan,P,,,,Holden Commodore VF,,,,,NHTSA complaints model years 2014 to 2017
-Chevrolet,Caprice PPV,I,2011,2017,sedan,P,,,,Caprice Police Vehicle,,,,,NHTSA complaints model years 2011 to 2014
+Chevrolet,Tracker,USA I,1989,1998,suv,P,,,,Geo Tracker,,,,,NHTSA complaints model years 1996 to 2004
+Chevrolet,Tracker,USA II,1999,2004,suv,P,,,,,,,,,NHTSA complaints model years 1996 to 2004
+Chevrolet,Prizm,I,1998,2002,sedan,P,,,,Geo Prizm,,,,,NHTSA complaints model years 1999 to 2002
+Chevrolet,SS,VF,2014,2017,sedan,P,,,,Holden Commodore VF,,,,,NHTSA complaints model years 2014 to 2017
+Chevrolet,Caprice PPV,VI,2011,2017,sedan,P,,,,Caprice Police Vehicle,,,,,NHTSA complaints model years 2011 to 2014
 Chevrolet,City Express,I,2015,2018,van,P,,,,Nissan NV200,,,,,NHTSA complaints model years 2015 to 2018
 GMC,Sonoma,II,1994,2004,pickup,P,,,,,,,,,NHTSA complaints model years 1994 to 2003
 GMC,Safari,II,1995,2005,van,P,,,,,,,,,NHTSA complaints model years 1995 to 2004
