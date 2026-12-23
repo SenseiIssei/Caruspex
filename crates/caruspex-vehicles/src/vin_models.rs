@@ -25,6 +25,8 @@ struct Row {
     single: bool,
     /// Holds only when the check digit fits.
     needs_check_digit: bool,
+    /// Holds only for a VIN with (true) or without (false) a model year.
+    with_year: Option<bool>,
 }
 
 fn rows() -> impl Iterator<Item = Row> {
@@ -34,7 +36,7 @@ fn rows() -> impl Iterator<Item = Row> {
         .skip(1)
         .filter_map(|line| {
             let mut f = line.split(';');
-            Some(Row {
+            let mut row = Row {
                 wmi: f.next()?,
                 at: f.next()?.parse::<usize>().ok()?.checked_sub(1)?,
                 codes: f.next()?,
@@ -43,46 +45,74 @@ fn rows() -> impl Iterator<Item = Row> {
                 generation: f.next()?,
                 from: f.next()?.parse().unwrap_or(0),
                 to: f.next()?.parse().unwrap_or(0),
-                single: line.ends_with('1'),
-                needs_check_digit: line.ends_with('u'),
-            })
+                single: false,
+                needs_check_digit: false,
+                with_year: None,
+            };
+            for flag in f.next()?.bytes() {
+                match flag {
+                    b'1' => row.single = true,
+                    b'u' => row.needs_check_digit = true,
+                    b'y' => row.with_year = Some(true),
+                    b'n' => row.with_year = Some(false),
+                    _ => return None,
+                }
+            }
+            Some(row)
         })
 }
 
-/// The number of characters `code` stands for if `text` starts with it.
-/// `[AB]` in the code is one of these characters.
-fn starts_with(text: &str, code: &str) -> Option<usize> {
+/// How many positions `code` fixes if `text` starts with it. `[AB]` in the
+/// code is one of these characters, `#` any digit, `@` any letter, `?` any
+/// character (and fixes nothing).
+pub(crate) fn starts_with(text: &str, code: &str) -> Option<usize> {
     let mut text = text.bytes();
     let mut code = code.bytes();
-    let mut length = 0;
+    let mut fixed = 0;
     while let Some(c) = code.next() {
         let have = text.next()?;
-        let fits = if c == b'[' {
+        let fits = match c {
             // Read to the end of the class in any case.
-            code.by_ref()
+            b'[' => code
+                .by_ref()
                 .take_while(|&c| c != b']')
-                .fold(false, |fits, c| fits || c == have)
-        } else {
-            c == have
+                .fold(false, |fits, c| fits || c == have),
+            b'#' => have.is_ascii_digit(),
+            b'@' => have.is_ascii_alphabetic(),
+            b'?' => continue,
+            _ => c == have,
         };
         if !fits {
             return None;
         }
-        length += 1;
+        fixed += 1;
     }
-    Some(length)
+    Some(fixed)
 }
 
-/// The generation of a model in the first model year that fits; cars built
-/// for North America first where the VIN says so.
-fn by_year(vin: &VinInfo, brand: &str, model: &str) -> Option<&'static VehicleGeneration> {
-    vin.model_years.iter().find_map(|&year| {
-        catalog::all()
-            .iter()
-            .filter(|g| g.brand == brand && g.model == model && catalog::covers(g, year))
-            .max_by_key(|g| (g.us_market == vin.north_america, g.year_from))
-    })
+/// The generation of a model in a model year; cars built for North America
+/// first where the VIN says so.
+fn by_year(vin: &VinInfo, row: &Row, year: i32) -> Option<&'static VehicleGeneration> {
+    catalog::all()
+        .iter()
+        .filter(|g| g.brand == row.brand && g.model == row.model && catalog::covers(g, year))
+        .max_by_key(|g| (g.us_market == vin.north_america, g.year_from))
 }
+
+/// The years between a model year and the time a generation was built.
+fn years_off(g: &VehicleGeneration, year: i32) -> i32 {
+    if catalog::covers(g, year) {
+        0
+    } else if year < g.year_from {
+        g.year_from - year
+    } else {
+        year - g.year_to
+    }
+}
+
+/// A model year may lie this far outside the time in the catalog, beyond that
+/// it is another car, or no model year.
+pub(crate) const TOLERANCE: i32 = 4;
 
 /// What the positions of a VIN stand for.
 #[derive(Default)]
@@ -91,15 +121,41 @@ pub(crate) struct Found {
     pub models: Vec<&'static VehicleGeneration>,
     /// Counted in one source only.
     pub single: bool,
+    /// The one of the possible model years in which the models were built;
+    /// 0 if there is none, or more than one.
+    pub year: i32,
+    /// How far the nearest possible model year lies outside the time in which
+    /// the models were built.
+    pub years_off: i32,
+}
+
+/// The rows that fit best for one of the possible model years.
+struct Hit {
+    year: i32,
+    at: usize,
+    fixed: usize,
+    single: bool,
+    models: Vec<&'static VehicleGeneration>,
 }
 
 pub(crate) fn find(vin: &VinInfo) -> Found {
-    let mut found = Found::default();
     if vin.vin.len() != 17 || !vin.vin.is_ascii() {
-        return found;
+        return Found::default();
     }
-    // The earlier position wins, then the longer code.
-    let mut best = (usize::MAX, 0);
+    let years = match vin.model_years.as_slice() {
+        [] => &[0],
+        years => years,
+    };
+    let mut hits: Vec<Hit> = years
+        .iter()
+        .map(|&year| Hit {
+            year,
+            at: usize::MAX,
+            fixed: 0,
+            single: false,
+            models: Vec::new(),
+        })
+        .collect();
     for row in rows() {
         let maker_fits = if row.wmi.is_empty() {
             vin.brand_candidates.iter().any(|b| b == row.brand)
@@ -107,15 +163,13 @@ pub(crate) fn find(vin: &VinInfo) -> Found {
             row.wmi.split(' ').any(|w| w == vin.wmi)
         };
         if !maker_fits
-            || row.at > best.0
             || (row.needs_check_digit && !vin.check_digit_ok)
-            || (row.from > 0 && vin.model_year < row.from)
-            || (row.to > 0 && vin.model_year > row.to)
+            || row.with_year == Some(vin.model_years.is_empty())
         {
             continue;
         }
         let rest = &vin.vin[row.at..];
-        let Some(length) = row
+        let Some(fixed) = row
             .codes
             .split(' ')
             .filter_map(|code| starts_with(rest, code))
@@ -123,36 +177,60 @@ pub(crate) fn find(vin: &VinInfo) -> Found {
         else {
             continue;
         };
-        if row.at == best.0 && length < best.1 {
-            continue;
-        }
-        let generation = if row.generation.is_empty() {
-            by_year(vin, row.brand, row.model)
-        } else {
-            catalog::all().iter().find(|g| {
-                g.brand == row.brand && g.model == row.model && g.generation == row.generation
-            })
-        };
-        let Some(generation) = generation else {
-            continue;
-        };
-        if (row.at, length) != best {
-            best = (row.at, length);
-            found = Found::default();
-        }
-        found.single |= row.single;
-        if !found.models.iter().any(|g| std::ptr::eq(*g, generation)) {
-            found.models.push(generation);
+        for hit in &mut hits {
+            // The earlier position wins, then the more characters.
+            let worse = row.at > hit.at || (row.at == hit.at && fixed < hit.fixed);
+            // Without a model year all of them are offered.
+            let limits =
+                hit.year == 0 || (hit.year >= row.from && (row.to == 0 || hit.year <= row.to));
+            if worse || !limits {
+                continue;
+            }
+            let generation = if row.generation.is_empty() {
+                by_year(vin, &row, hit.year)
+            } else {
+                catalog::all().iter().find(|g| {
+                    g.brand == row.brand && g.model == row.model && g.generation == row.generation
+                })
+            };
+            let Some(generation) = generation else {
+                continue;
+            };
+            if (row.at, fixed) != (hit.at, hit.fixed) {
+                (hit.at, hit.fixed, hit.single) = (row.at, fixed, false);
+                hit.models.clear();
+            }
+            hit.single |= row.single;
+            if !hit.models.iter().any(|g| std::ptr::eq(*g, generation)) {
+                hit.models.push(generation);
+            }
         }
     }
-    // A code used twice: the newest year in which one of the models was built.
-    if found.models.len() > 1 {
-        let built = |year: &i32| found.models.iter().any(|g| catalog::covers(g, *year));
-        if let Some(year) = vin.model_years.iter().copied().find(built) {
-            found.models.retain(|g| catalog::covers(g, year));
-        }
+    // The two possible years are 30 years apart, a model is hardly ever built
+    // that long. The first one counts if it was.
+    let off = |hit: &Hit| {
+        let off = hit.models.iter().map(|g| years_off(g, hit.year));
+        off.min().unwrap_or(i32::MAX)
+    };
+    let near = hits.iter().filter(|h| off(h) <= TOLERANCE).count();
+    let Some(mut hit) = hits
+        .into_iter()
+        .filter(|h| !h.models.is_empty())
+        .min_by_key(|h| off(h))
+    else {
+        return Found::default();
+    };
+    let years_off = if hit.year > 0 { off(&hit) } else { 0 };
+    // Of several models those built in that year.
+    if hit.models.iter().any(|g| catalog::covers(g, hit.year)) {
+        hit.models.retain(|g| catalog::covers(g, hit.year));
     }
-    found
+    Found {
+        models: hit.models,
+        single: hit.single,
+        year: if near == 1 { hit.year } else { 0 },
+        years_off,
+    }
 }
 
 #[cfg(test)]
@@ -176,8 +254,13 @@ mod tests {
             assert!(r.to == 0 || r.from <= r.to, "{name}");
             for code in r.codes.split(' ') {
                 assert_eq!(code.matches('[').count(), code.matches(']').count());
-                let plain = code.trim_matches(['[', ']']);
-                assert!(!plain.is_empty(), "{name}: empty code");
+                assert!(!code.is_empty(), "{name}: empty code");
+                assert!(
+                    code.bytes().all(|c| c.is_ascii_uppercase()
+                        || c.is_ascii_digit()
+                        || b"[]#@?".contains(&c)),
+                    "{name}: {code}"
+                );
             }
             for w in r.wmi.split(' ').filter(|w| !w.is_empty()) {
                 assert_eq!(w.len(), 3, "{name}");
@@ -192,9 +275,12 @@ mod tests {
     }
 
     #[test]
-    fn a_class_stands_for_one_character() {
+    fn placeholders_stand_for_one_character() {
         assert_eq!(starts_with("E1KXYZ", "[0EH][126]K"), Some(3));
         assert_eq!(starts_with("E5KXYZ", "[0EH][126]K"), None);
         assert_eq!(starts_with("AB", "ABC"), None);
+        assert_eq!(starts_with("D?1T", "@??[ST]"), Some(2));
+        assert_eq!(starts_with("169", "###"), Some(3));
+        assert_eq!(starts_with("1A9", "###"), None);
     }
 }

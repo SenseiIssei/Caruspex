@@ -171,6 +171,38 @@ fn a_year_is_read_where_the_maker_writes_it() {
         ("U5YPH81ACLL123456", 2020, true),
         ("WBA8E51000K123456", 0, false),
         ("WMWXM5107E3123456", 2014, true),
+        // Honda: the cycle in which the model was built, also where the check
+        // digit matches by chance; the HR-V for Europe comes from Mexico.
+        ("SHSRE5870GU000009", 2016, true),
+        ("JHMGK3850HX000009", 2017, true),
+        ("SHHFK6860JU000002", 2018, true),
+        ("JHMRW2840KX000002", 2019, true),
+        ("3HGRU1850GM000001", 2016, true),
+        ("JHMCC75500C000001", 0, false),
+        // Chevrolet from Korea, no check digit.
+        ("KL1MF48D9BC100007", 2011, true),
+        // Mazda for Europe: only 2001 to 2009, and only if it was built then.
+        ("3MZBM646611123456", 0, false),
+        ("3MDDJ6HK611123456", 0, false),
+        ("JMZDK6W7A11123456", 0, false),
+        ("JMZGG128261123456", 2006, true),
+        // Fiat: none behind a type number, except in the Ducato from 2024 on.
+        ("ZFA27000064123456", 0, false),
+        ("ZFA25000002R12345", 0, false),
+        ("ZFA250000R2R12345", 2024, true),
+        // Jeep Renegade for Europe.
+        ("1C4BU0000HP000000", 2017, true),
+        // Mitsubishi, Subaru, Rover.
+        ("JMBXDGG2WHZ000001", 2017, true),
+        ("JMBXTGL3WMZ000001", 0, false),
+        ("JF1GP3LC5FG000001", 2015, true),
+        ("SARRDWBGMAD000001", 0, false),
+        ("SARRDWBGM1D000001", 2001, true),
+        // Land Rover had letters of its own until 1995, the old Jaguars none.
+        ("SALLPAMJ3VA000001", 1997, true),
+        ("SALLDHAB7FA000001", 0, false),
+        ("SALLDWBP7FA000001", 2015, true),
+        ("SAJJHALD3BJ000001", 0, false),
     ] {
         let v = decode_vin(vin, 2026);
         assert_eq!(
@@ -1308,7 +1340,6 @@ fn one_table_names_the_models_of_all_makers() {
         ("W0LPE6EC4B1000001", "Opel Astra J"),
         ("1G0R86E40CU100001", "Opel Ampera I"),
         ("VF15RBF0A50000001", "Renault Clio IV"),
-        ("VF1RJA00565000001", "Renault Clio V"),
         ("VYSP0100000000001", "Renault 5 E-Tech I"),
         ("UU15SDAG550000001", "Dacia Sandero II"),
         ("KNAFC81BGR6000001", "Kia EV3 SV1"),
@@ -1323,8 +1354,40 @@ fn one_table_names_the_models_of_all_makers() {
         ("UU1DJF00550000001", "Jogger|Sandero"),
         ("UU1DJF01550000001", "Bigster|Duster"),
         ("VF1RHN00X70000001", "Austral|Espace|Rafale"),
+        // Renault builds the Colt.
+        ("VF1RJA00565000001", "Clio|Colt"),
     ] {
         assert_eq!(models_of(vin), (want.to_string(), true), "{vin}");
+    }
+    for (vin, want) in [
+        ("SHSRE5870GU000009", "Honda CR-V IV"),
+        ("SHSRE587070000009", "Honda CR-V III"),
+        ("3MZBM646611123456", "Mazda 3 BM"),
+        ("JMZNB18P201123456", "Mazda MX-5 NB"),
+        // The Mazda 2 DY for Europe reads like an MX-5 at positions 4 and 5.
+        ("JMZNB1WPJN1123456", "Mazda 2 DY"),
+        ("SB1K93BE00E000001", "Toyota Corolla E210"),
+        ("JF1ZN6L70H1000001", "Toyota GT86 ZN6"),
+        ("3C4PFABB0CT000001", "Fiat Freemont I"),
+        ("ZFA31200003000001", "Fiat Panda III"),
+        ("ZAR94000007000001", "Alfa Romeo Giulietta 940"),
+        ("KL1MF48D9BC100007", "Chevrolet Spark M300"),
+        ("SALVA2BG8KH000001", "Land Rover Range Rover Evoque L538"),
+        ("SALGA2EF1NA000001", "Land Rover Range Rover L405"),
+        ("LSJW74090LZ000001", "MG ZS II"),
+        ("TSMLYE21S00000001", "Suzuki Vitara LY"),
+        ("JMBXDGG2WHZ000001", "Mitsubishi Outlander GF"),
+        ("YS3FB45S041000001", "Saab 9-3 II"),
+    ] {
+        assert_eq!(models_of(vin), (want.to_string(), false), "{vin}");
+    }
+    // The maker code says Dodge and Subaru, the model does not.
+    for (vin, brand) in [
+        ("3C4PFABB0CT000001", "Fiat"),
+        ("JF1ZN6L70H1000001", "Toyota"),
+        ("KL1MF48D9BC100007", "Chevrolet"),
+    ] {
+        assert_eq!(decode_vin(vin, 2026).brand, brand, "{vin}");
     }
     // Volvo: only where the check digit fits, per model year.
     let volvo = with_check_digit("YV4EH0KA0S1000001");
