@@ -62,7 +62,7 @@ fn long(lines: &mut Lines<impl BufRead>, mut take: impl FnMut(LiveFrame)) -> Res
         // From both ends: a name of the user's own may hold a semicolon.
         let mut front = line.splitn(3, ';');
         let (t, key) = (front.next(), front.next());
-        let value = line.rsplitn(3, ';').nth(1);
+        let value = line.rsplit(';').nth(1);
         let (Some(t), Some(key), Some(value)) = (
             t.and_then(number),
             key.and_then(|k| k.get(2..))

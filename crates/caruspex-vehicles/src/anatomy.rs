@@ -494,6 +494,30 @@ const EXCEPTIONS: &[Exception] = &[
     ex("Bentley", "", Long, All),
     ex("Rolls-Royce", "", Long, Rear),
     ex("Subaru", "BRZ", Long, Rear),
+    // The small cars from before the boxer, and the vans built on them.
+    ex("Subaru", "360", Back, Rear),
+    ex("Subaru", "450", Back, Rear),
+    ex("Subaru", "R-2", Back, Rear),
+    ex_years("Subaru", "Rex", 1972, 1981, Back, Rear),
+    ex("Subaru", "Libero", Back, Rear),
+    // Subaru's own Sambar; from 2012 it is a Daihatsu Hijet.
+    ex_years("Subaru", "Sambar", 1961, 2011, Back, Rear),
+    ex("Subaru", "Sambar", Long, Rear),
+    // The first boxers drive the front wheels.
+    ex("Subaru", "1000", Long, Front),
+    ex("Subaru", "FF-1", Long, Front),
+    // Kei cars with the engine in front, and cars of other makers.
+    ex("Subaru", "Rex", Across, Front),
+    ex("Subaru", "Vivio", Across, Front),
+    ex("Subaru", "Pleo", Across, Front),
+    ex("Subaru", "R1", Across, Front),
+    ex("Subaru", "R2", Across, Front),
+    ex("Subaru", "Stella", Across, Front),
+    ex("Subaru", "Lucra", Across, Front),
+    ex("Subaru", "Chiffon", Across, Front),
+    ex("Subaru", "Dex", Across, Front),
+    ex("Subaru", "Traviq", Across, Front),
+    ex("Subaru", "Leone Van", Across, Front),
     ex("Subaru", "Trezia", Across, Front),
     ex("Subaru", "Justy", Across, Front),
     ex("Subaru", "", Long, All),
@@ -656,6 +680,13 @@ pub fn generation_drivetrain(g: &VehicleGeneration, year: i32, variant: u32) -> 
         default_powertrain(g.powertrains)
     } else {
         variant
+    };
+    // The layout belongs to the generation. In the year of a change the old
+    // and the new one are both sold, so its middle decides, not the year.
+    let year = if g.year_to > 0 {
+        i32::midpoint(g.year_from, g.year_to)
+    } else {
+        year.max(g.year_from + 1)
     };
     drivetrain(g.brand, g.model, g.body, year, variant)
 }
@@ -891,6 +922,17 @@ mod tests {
         assert_eq!((e87.engine, e87.driven), (Long, Rear));
         let a4 = drivetrain("Audi", "A4", BodyType::Estate, 2010, PT_DIESEL);
         assert_eq!((a4.engine, a4.driven), (Long, Front));
+        let small = |model, year| {
+            let d = drivetrain("Subaru", model, BodyType::Hatchback, year, PT_PETROL);
+            (d.engine, d.driven)
+        };
+        assert_eq!(small("360", 1965), (Back, Rear));
+        assert_eq!(small("Rex", 1976), (Back, Rear));
+        assert_eq!(small("Rex", 1984), (Across, Front));
+        assert_eq!(small("Sambar", 2005), (Back, Rear));
+        assert_eq!(small("Sambar", 2016), (Long, Rear));
+        assert_eq!(small("Leone Van", 1996), (Across, Front));
+        assert_eq!(small("Leone", 1986), (Long, All));
         let p911 = drivetrain("Porsche", "911", BodyType::Coupe, 2015, PT_PETROL);
         assert_eq!(p911.engine, EngineLayout::Rear);
         let id3 = drivetrain("Volkswagen", "ID.3", BodyType::Hatchback, 2021, PT_ELECTRIC);
