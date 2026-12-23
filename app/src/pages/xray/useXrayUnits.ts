@@ -6,6 +6,7 @@ import type { EcuScanRow } from "../../api";
 import { CarZone } from "../../api";
 import { t } from "../../i18n";
 import { useBackendEvent } from "../../lib/hooks";
+import { hasFaults, unitName } from "../../lib/unitFaults";
 import { useSession, type SessionState } from "../../state/session";
 import { EcuKind, type EcuInput } from "../../xray/layout";
 import { J1939_KINDS, KKL_KINDS, responseOf, udsKey } from "./names";
@@ -101,7 +102,7 @@ export function useXrayUnits({
       if (!r.present) continue;
       const key = r.bus && r.bus !== "hs" ? `${udsKey(r.request)}-${r.bus}` : udsKey(r.request);
       if (list.some((e) => e.key === key)) continue;
-      list.push({ key, kind: r.kind, name: r.kind === EcuKind.Other && r.systemName ? r.systemName : r.name, faulty: r.dtcs.length > 0, source: "uds", bus: r.bus });
+      list.push({ key, kind: r.kind, name: unitName(r), faulty: hasFaults(r), source: "uds", bus: r.bus });
     }
     for (const r of kklRows) {
       if (!r.present) continue;

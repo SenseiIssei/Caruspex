@@ -14,6 +14,7 @@ import { useAppEvent } from "../lib/hooks";
 import { emitApp } from "../lib/store";
 import { navigate, openReport } from "../shell/nav";
 import { readEverything, useReadAll } from "../state/readAll";
+import { useAllFaults } from "../state/allFaults";
 import { useProMode, useSession } from "../state/session";
 import { ShareDialog } from "../report/ShareDialog";
 import { sessionFacts, shareText } from "../report/share";
@@ -34,7 +35,7 @@ export default function DashboardPage() {
   const adapter = useSession((s) => s.adapter);
   const transport = useSession((s) => s.transport);
   const protocol = useSession((s) => s.protocol);
-  const faults = useSession((s) => s.faults);
+  const faults = useAllFaults();
   const haveRead = useSession((s) => s.haveFaults);
   const status = useSession((s) => s.status);
   const truck = useSession((s) => s.j1939);
