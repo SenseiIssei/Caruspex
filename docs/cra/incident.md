@@ -52,20 +52,45 @@ draft, delete the details from the issue and say there only that it is being loo
 
 **Lost** means only that nobody has it any more. **Leaked** means that someone else may have it.
 
-### Updater key (`CARUSPEX_UPDATER_KEY`)
+### Updater keys (`CARUSPEX_UPDATER_KEY` and the backup key)
 
-A thief also needs write access to the releases, because the app only downloads from there. The app knows one
-public key (`PUBLIC_KEY` in `app/src-tauri/src/update.rs`), so:
+The app installs a package when one of two keys signed it (`PUBLIC_KEYS` in `app/src-tauri/src/update.rs`):
+
+- the **release key** (`PUBLIC_KEY`) signs every release; its private half is the secret `CARUSPEX_UPDATER_KEY`,
+- the **backup key** (`BACKUP_PUBLIC_KEY`) signs nothing in normal times; its private half is only offline, with a
+  password, never on GitHub.
+
+A thief of either key also needs write access to the releases, because the app only downloads from there.
+**Never replace both public keys in one version** as long as one private half is left: installed versions would
+refuse it, and `tools/release_assets.py` cannot notice, because it only knows the keys of the new version.
+
+**The release key is lost or leaked**
 
 1. Leaked: delete the secret. Make sure that nobody else has access to the repository.
-2. Make a new pair with `tauri signer generate`, on your own computer, and keep a copy offline.
-3. Put the new public key into `update.rs` and the new private key into the secret, then release.
-4. Installed versions refuse this release, because it is signed with a key they do not know. They have to be
-   **downloaded by hand once**. Say so in the release, the README and on the website, and in an advisory if the
-   key leaked.
-5. Only if the old key is still there and was not leaked, for a planned change: publish one version signed with
-   the old key that already contains the new one, and wait before the next. Whoever skips that version has to
-   download by hand. `tools/release_assets.py --key` checks against the old key; the workflow needs a change for it.
+2. Make a new backup key (below).
+3. In `update.rs` the public key of `BACKUP_PUBLIC_KEY` moves to `PUBLIC_KEY`, and the new one becomes
+   `BACKUP_PUBLIC_KEY`. The old release key is gone from the app.
+4. The private half of the old backup key becomes the secret `CARUSPEX_UPDATER_KEY`. The signing step in
+   `.github/workflows/build.yml` passes the fixed password `none`: give it the real one from a secret of its own.
+5. Release. Installed versions that already know the backup key take this update as usual. Older ones refuse it and
+   have to be **downloaded by hand once**; say so in the release, the README and on the website.
+6. Leaked: installed versions trust the old key until they have this update. Publish an advisory that asks for a
+   quick update.
+
+**The backup key is lost or leaked**, the release key is fine: make a new one, replace `BACKUP_PUBLIC_KEY` and
+release as usual. Nobody has to download anything by hand. Leaked: also publish an advisory, as above.
+
+**Both are lost or leaked**: make two new keys, replace both and release. Every installation has to be downloaded by
+hand once; say so everywhere, and in an advisory if a key leaked.
+
+**Making a backup key**, on your own computer, in a terminal that nothing records:
+
+1. `npm --prefix app exec -- tauri signer generate -w <USB stick>/caruspex-backup.key` asks for a password and writes
+   the private half and, as `caruspex-backup.key.pub`, the public half. Only the public half goes into `update.rs`.
+2. Try it: sign any file with `tauri signer sign -f <key> <file>`, with the password in
+   `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`.
+3. Keep the private half on two offline media in different places, and the password apart from them. Without the
+   password the key is lost.
 
 ### Android key (`CARUSPEX_ANDROID_KEYSTORE`)
 

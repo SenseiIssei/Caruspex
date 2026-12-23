@@ -127,6 +127,8 @@ fn a_combined_answer_splits_by_the_pid_table() {
     assert!(batchable_pid(0x0C));
     assert!(batchable_pid(0x67));
     assert!(!batchable_pid(0x68)); // three or seven bytes, depending on the car
+    assert!(batchable_pid(0xB2));
+    assert!(!batchable_pid(0xB9)); // no recorded answer yet, asked alone
     assert!(!batchable_pid(0x00));
     assert!(!batchable_pid(0x20));
     assert!(!batchable_pid(0x300));

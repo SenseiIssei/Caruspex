@@ -16,7 +16,7 @@ Legend: **met**, **partly**, **open**, **n/a** (not applicable, with the reason 
 | 2(c) | Security updates, automatic by default with opt-out, notification, postponing | partly | Signed updater (`app/src-tauri/src/update.rs`): the check asks once and only runs after a yes (since 0.18), then at start and every six hours, and shows the new version; installing is one click, "Install updates automatically" is **off** by default (`app/src-tauri/src/settings.rs`); both can be switched off; the user can postpone by not installing. A manufacturer would have to switch automatic installation of security updates on by default. No updater on Android and for .deb installs (they get the release page); the iPhone app is updated by Apple. |
 | 2(d) | Protection from unauthorised access | n/a | No users, no remote access, no listening service; runs in the user's account. To be looked at again with a receiver for problem reports. |
 | 2(e) | Confidentiality of stored and transmitted data | partly | Internet traffic (update) only over HTTPS; personal data minimised and removed from shared files (`crates/caruspex-record/src/share.rs`, `app/src-tauri/src/crash.rs`). Data at rest relies on the operating system; a backup of the phone by its system can contain the garage. |
-| 2(f) | Integrity of data, commands, programs, configuration; report corruption | partly | Updates checked (signature, HTTPS, fixed download prefix). Settings and garage are written atomically (`write_atomically` in `app/src-tauri/src/settings.rs`); a garage file that cannot be read is kept as `garage.json.damaged` before the next save could overwrite it (`app/src-tauri/src/garage.rs`) and the garage page tells the user where it is; a damaged settings file silently falls back to the defaults. The update manifest itself is not signed, but since 0.18 the app only accepts a package whose signed file name is the download and carries the offered version, so an old signed package cannot be offered as new (`check_signed_name` in `app/src-tauri/src/update.rs`, the same check in `tools/release_assets.py`). |
+| 2(f) | Integrity of data, commands, programs, configuration; report corruption | partly | Updates checked (signature by one of two built-in keys, HTTPS, fixed download prefix). Settings and garage are written atomically (`write_atomically` in `app/src-tauri/src/settings.rs`); a garage file that cannot be read is kept as `garage.json.damaged` before the next save could overwrite it (`app/src-tauri/src/garage.rs`) and the garage page tells the user where it is; a damaged settings file silently falls back to the defaults. The update manifest itself is not signed, but since 0.18 the app only accepts a package whose signed file name is the download and carries the offered version, so an old signed package cannot be offered as new (`check_signed_name` in `app/src-tauri/src/update.rs`, the same check in `tools/release_assets.py`). |
 | 2(g) | Data minimisation | met | No telemetry; the update request carries only the version in the user agent; recordings only when started by the user ([privacy page](../site/content/en/privacy.md)). The iPhone app makes no request to the internet at all; its build fails when a TLS crate gets in (`.github/workflows/ios.yml`). |
 | 2(h) | Availability of essential functions, resilience | met | Parsers must not panic (property tests in `crates/*/tests/fuzz.rs`); one worker thread owns the connection and runs the jobs one after another, so a stop request always gets through (`docs/ARCHITECTURE.md`); crash reports on panic (`app/src-tauri/src/crash.rs`). A lost link to the adapter is noticed and set up again (since 0.30). |
 | 2(i) | Minimise impact on other devices and networks | met | Timeouts and pauses that real control units need (`caruspex_link::timing`); no bus flooding; the ENET discovery is one broadcast. |
@@ -104,18 +104,16 @@ What to do before and after every release: [release-checklist.md](release-checkl
 is missing or was last read more than ten minor versions ago, or when a check named above is gone, switched off or
 may fail unnoticed.
 
-1. **A second updater key.** The app knows one public key. If the private half is lost, no installation can be
-   updated any more ([incident.md](incident.md)). A second key in the app, kept offline, would close this.
-2. **What the Android libraries pull in themselves** is neither in the SBOM nor in the audit: Gradle keeps no lock file
+1. **What the Android libraries pull in themselves** is neither in the SBOM nor in the audit: Gradle keeps no lock file
    here. Part II point 1 only asks for the top-level dependencies.
-3. **Data on the phone**: the system's backup can contain the garage. Either exclude it or say so on the
+2. **Data on the phone**: the system's backup can contain the garage. Either exclude it or say so on the
    privacy page.
-4. **Repository settings** that only the owner can change: a protection rule for version tags, and the updater and
+3. **Repository settings** that only the owner can change: a protection rule for version tags, and the updater and
    Android keys in an environment limited to them, like the Apple key.
-5. **The app does not point to the private way for vulnerabilities.** The crash dialog and "Share recording" open a
+4. **The app does not point to the private way for vulnerabilities.** The crash dialog and "Share recording" open a
    public issue. A line with the link to the private form belongs there, and next to the planned problem reports.
-6. **A damaged settings file** is replaced by the defaults without a word to the user.
-7. If Caruspex is ever monetised: automatic security updates on by default, a non-automated contact, the
+5. **A damaged settings file** is replaced by the defaults without a word to the user.
+6. If Caruspex is ever monetised: automatic security updates on by default, a non-automated contact, the
    manufacturer's name and address, EU declaration of conformity and CE marking on the download page, a support
    period with an end date and a notice in the app (Article 13(19)), keeping security updates available for 10
    years (Article 13(9)).
@@ -126,4 +124,5 @@ without any promise; if maintenance stops, the repository will be archived and s
 Done since the first version of this page: private vulnerability reporting and Dependabot security updates are on;
 rollback protection in the updater, actions pinned by commit SHA and the unmaintained crates followed up (0.18);
 gtk and glib renewed with tauri 2.13 (0.26). After 0.31: a release waits for the audit and the sanitizers, the build
-compares the fingerprint of the Android key, SBOM of the iPhone app, `security.txt` reaches the website.
+compares the fingerprint of the Android key, SBOM of the iPhone app, `security.txt` reaches the website, and the
+updater knows a second key that is kept offline ([incident.md](incident.md)).

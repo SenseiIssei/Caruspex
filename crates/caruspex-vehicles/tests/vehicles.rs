@@ -778,6 +778,13 @@ fn model_codes_name_the_right_generation() {
         ("WAUZZZB85HA000001", "A4", "B9"),
         ("TMBZZZNY0NF000001", "Enyaq", "I"),
         ("TMBZZZ3T0JF000001", "Superb", "III"),
+        // Most of the Octavia III and Superb III carry NE and NP, not the
+        // 5E and 3V of the type approval.
+        ("TMBJJ7NE8H0000001", "Octavia", "III"),
+        ("TMBAG7NE0L0000001", "Octavia", "III"),
+        ("TMBJJ7NP8H0000001", "Superb", "III"),
+        ("TMBEFF653Y0000001", "Felicia", "6U"),
+        ("WVWZZZ80ZNW000001", "Polo", "II"),
         ("WP1ZZZ92ZDLA00001", "Cayenne", "92A"),
         ("WP1ZZZXAZSL000001", "Macan Electric", "XAB"),
         ("WP0ZZZYAZSL000001", "Panamera", "972"),
