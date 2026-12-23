@@ -84,7 +84,7 @@ macOS, Android). This is a technical review against the licence texts and source
    `data/wmi/wmi.csv` under CC BY-SA 4.0 with `LICENSE` and `ATTRIBUTION.md` (revision 4682957); `tools/gen_wmi.py`
    writes them into a generated file that `vin.rs` includes. Dropped: TMC (vPIC assigns it to another maker),
    JHG and MRX (in no source). The Wikibooks attribution stays, now pointing at `data/wmi`.
-   **Rest of the world (2026-12-23).** 343 more codes after revisions 4686143 and 4687782 (and 89 that vPIC confirms, in `vin.rs`), for factories in Asia, Eastern Europe,
+   **Rest of the world (2026-12-23).** 351 more codes after revisions 4686143 and 4687782 (and 91 that vPIC confirms, in `vin.rs`), for factories in Asia, Eastern Europe,
    South America and Africa. Which brands a factory builds was checked against the vehicle register of Ukraine
    (data.gov.ua, Creative Commons Attribution); only counts per code, brand and year were taken, no VIN.
    **Spanish vehicle register (looked up 2026-12-23): allowed.** Five codes (UA8, ZSN, LX4, VGP, ZD6) and the second brand of VSC come from the

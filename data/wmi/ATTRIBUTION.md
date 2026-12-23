@@ -21,7 +21,8 @@ The brands of the factories under "Round 6" were checked against the vehicle
 register of Ukraine (Ministry of Internal Affairs of Ukraine, data set
 06779371-308f-42d7-895e-5a39833375f0 on https://data.gov.ua, Creative Commons
 Attribution). Only counts per code, brand and year were taken, no VIN. A brand
-is listed when it has at least about one percent of the cars of its code.
+is listed when it has at least about one percent of the cars of its code; SEAT
+(91 of 18481 cars with Y6U) is the one exception.
 
 The rows under "Spanish vehicle register" (UA8, ZSN, LX4, VGP, ZD6) and the
 second brand of VSC (79 Peugeot, 3 Talbot) come from

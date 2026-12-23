@@ -16,8 +16,8 @@ wmi,manufacturer,brands,year_rule,code_rule,country
 8AW,Volkswagen Argentina,Volkswagen,STD,VAG,NO_COUNTRY
 AAV,Volkswagen South Africa,Volkswagen,STD,VAG,NO_COUNTRY
 3MN,Volkswagen Truck & Bus México,Volkswagen,STD,NO_CODE,NO_COUNTRY
-LSV,SAIC Volkswagen,Volkswagen|Škoda,STD,VAG,NO_COUNTRY
-LFV,FAW-Volkswagen,Volkswagen|Audi,STD,VAG,NO_COUNTRY
+LSV,SAIC Volkswagen,Volkswagen|Škoda|Audi,STD,VAG,NO_COUNTRY
+LFV,FAW-Volkswagen,Volkswagen|Audi|Jetta,STD,VAG,NO_COUNTRY
 XW8,Volkswagen Group Rus,Volkswagen|Škoda,STD,VAG,NO_COUNTRY
 TMB,Škoda Auto,Škoda,STD,VAG,NO_COUNTRY
 VSS,SEAT,SEAT|Cupra,STD,VAG,NO_COUNTRY
@@ -467,7 +467,7 @@ ZJN,Innocenti,Innocenti,UNK,NO_CODE,NO_COUNTRY
 ZP6,XEV,XEV,UNK,NO_CODE,NO_COUNTRY
 ZR1,Microlino,Microlino,UNK,NO_CODE,NO_COUNTRY
 ZX1,TAM,TAM,UNK,NO_CODE,NO_COUNTRY
-Y6U,Eurocar (Ukraine),Škoda|Volkswagen,UNK,NO_CODE,NO_COUNTRY
+Y6U,Eurocar (Ukraine),Škoda|Volkswagen|SEAT,UNK,NO_CODE,NO_COUNTRY
 XUF,General Motors Russia,Chevrolet|Opel,UNK,NO_CODE,NO_COUNTRY
 XWF,Avtotor (Russia),Chevrolet|Cadillac|Hummer|Opel,UNK,NO_CODE,NO_COUNTRY
 ADM,General Motors South Africa,Hummer|Chevrolet|Isuzu|Opel,UNK,NO_CODE,NO_COUNTRY
@@ -509,6 +509,14 @@ VL4,"Bluecar, Citroën E-Méhari",Citroën|Bluecar,UNK,NO_CODE,NO_COUNTRY
 MZZ,PCA Automobiles India,Citroën,UNK,NO_CODE,NO_COUNTRY
 TW6,Citroën (Portugal),Citroën,UNK,NO_CODE,NO_COUNTRY
 VGA,Peugeot Motocycles,Peugeot Motocycles,UNK,NO_CODE,NO_COUNTRY
+WV4,"Volkswagen Nutzfahrzeuge (Amarok, Transporter, built by Ford)",Volkswagen,STD,VAG,NO_COUNTRY
+WV5,"Volkswagen Nutzfahrzeuge (Caravelle, built by Ford)",Volkswagen,STD,VAG,NO_COUNTRY
+HVW,Volkswagen Anhui,Volkswagen,UNK,NO_CODE,NO_COUNTRY
+WAC,Audi / Porsche (RS 2 Avant),Audi,STD,NO_CODE,NO_COUNTRY
+PPV,Volkswagen / HICOM (Malaysia),Volkswagen,UNK,NO_CODE,NO_COUNTRY
+MEX,Škoda Auto Volkswagen India,Volkswagen|Škoda,UNK,NO_CODE,NO_COUNTRY
+VWV,Volkswagen (Spain),Volkswagen,UNK,NO_CODE,NO_COUNTRY
+YBW,Volkswagen (Belgium),Volkswagen,UNK,NO_CODE,NO_COUNTRY
 
 # Spanish vehicle register (DGT, MATRABA, CC BY 4.0), not in the Wikibooks
 # list. All cars registered under the code carry this brand.
