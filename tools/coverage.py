@@ -928,7 +928,7 @@ CASES = [
     ("DODGE", "DODGE RAM 1500", 2015, False, "1500 IV"), ("SUBARU", "JUSTY", 2009, False, "Justy IV"),
     ("SUBARU", "SUBARU C-TREK TORING EBXR SYM AWD CVT", 2024, False, "Crosstrek GU"),
     ("FIAT", "290", 1992, False, "Ducato I"), ("FIAT", "230", 1999, False, "Ducato II"),
-    ("OPEL", "ASTRA+", 2018, False, "Astra K"), ("SMART", "SMART", 2001, False, "Fortwo 450"),
+    ("OPEL", "ASTRA+", 2019, False, "Astra K"), ("SMART", "SMART", 2001, False, "Fortwo 450"),
     ("ROVER", "ROVER MINI", 1995, False, "Mini Classic"), ("AUDI", "A6 ALLROAD 270KW TFSI E", 2026, False, "A6 C9"),
     ("JAGUAR", "JAGUAR FP RD", 2024, False, "F-Pace X761"), ("FIAT", "AUTO TRAIL", 2018, False, ""),
     ("KIA", "KADJAR", 2019, False, ""), ("RENAULT", "KADJAR", 2019, False, "Kadjar I"),
