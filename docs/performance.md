@@ -577,13 +577,19 @@ Golf VII, every layer on, measured in Chromium with `tools/xray_bench.py`:
   of 672,000 triangles in memory.
 - A change of the theme or of the layers computes nothing again, and at rest the view still draws no frame.
 - **Given back when left.** Ten seconds after another page was opened, the scene goes, with its WebGL context;
-  coming back builds it again with the same view of the car. The saving is small. In Chrome with the demo car, on a
-  Direct3D 11 card, the browser stood 86 MB of private bytes above its start value 40 seconds after the change to
-  the garage instead of 104 MB (one run each). Most of the rest is in the graphics process and stays in both cases;
-  a change of page without the X-ray view already adds about 30 MB there.
-- **The built app**, one run before the scene was given back: start page 295 MB private bytes over all processes,
-  X-ray view at rest 333 MB and 1.1 % of one core, start page 20 seconds after leaving the view 436 MB. Where most of
-  that last rise comes from is not known yet.
+  coming back builds it again with the same view of the car.
+- **The built app**: Windows builds of the CI, demo car, three runs each, median of the private bytes of all processes:
+
+| | Before the detailed car | Detailed car, scene kept | Detailed car, scene given back |
+|---|---|---|---|
+| Start page | 255 MB | 257 MB | 271 MB |
+| X-ray view at rest | 294 MB | 340 MB | 340 MB |
+| Start page 20 s after leaving the view | 403 MB | 442 MB | 432 MB |
+| Start page 90 s after leaving the view | 390 MB | 431 MB | 379 MB |
+
+The start page differs by up to 57 MB between runs of one build, before the view was ever opened. The rise after
+leaving the view is in the graphics process and was there before the detailed car. 90 seconds after leaving, the app
+uses less than 1 % of one core.
 
 The other kinds of vehicle, same bench, before this step (cars already detailed) and after it:
 
