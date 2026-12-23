@@ -258,7 +258,7 @@ pub fn collect(obd: &mut Obd2, seconds: i32, progress: &dyn Fn(&str)) -> ReportD
         adapter: elm.version().to_string(),
         connection: elm.transport_name(),
         protocol: elm.protocol_text().to_string(),
-        score: Some(report.score),
+        score: report.score,
         summary: report.summary.text(),
         findings: report
             .findings
@@ -453,7 +453,7 @@ pub fn build(data: &ReportData) -> Document {
     );
 
     // Findings of the health check, with its summary.
-    if data.score.is_some() && (!data.summary.is_empty() || !data.findings.is_empty()) {
+    if !data.summary.is_empty() || !data.findings.is_empty() {
         let t = table(
             &[0.16, 0.84],
             &[l("Stufe", "Level"), l("Befund", "Finding")],

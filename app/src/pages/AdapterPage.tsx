@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { call } from "../api";
 import type { AdapterRow } from "../api";
 import { FindingRow, StatTile } from "../components/Tiles";
-import { Button, Card, Page, PageHeader, Spinner } from "../components/ui";
+import { Button, Card, EmptyState, Page, PageHeader, Spinner } from "../components/ui";
 import { localeNumber, translator } from "../i18n";
 import { useAppEvent, useBackendEvent } from "../lib/hooks";
 import { navigate } from "../shell/nav";
@@ -77,80 +77,86 @@ export default function AdapterPage() {
         </div>
       </Card>
 
-      <div className="adapter-tiles">
-        <StatTile
-          icon="info"
-          caption={tr("Meldet sich als")}
-          value={report ? report.version || "?" : undefined}
-          note={report?.description || undefined}
-        />
-        <StatTile
-          icon="cpu"
-          caption={tr("Verhält sich wie")}
-          value={report ? (report.isStn ? "STN" : report.behavesLike || "?") : undefined}
-          note={report?.isStn ? report.stnId : undefined}
-        />
-        <StatTile
-          icon="timer"
-          caption={tr("Antwortzeit")}
-          value={report ? localeNumber(report.roundTripMs, 0) : undefined}
-          unit={report ? "ms" : undefined}
-          state={speedTone}
-          note={
-            report && report.roundTripWithHintMs > 0
-              ? tr("mit Antwortzahl %1 ms", localeNumber(report.roundTripWithHintMs, 0))
-              : undefined
-          }
-        />
-        <StatTile
-          icon="battery"
-          caption={tr("Spannung an der Buchse")}
-          value={report?.hasVoltage ? localeNumber(report.voltage, 1) : undefined}
-          unit={report?.hasVoltage ? "V" : undefined}
-        />
-      </div>
-
-      <div className="adapter-columns">
-        <Card title={tr("Was der Test ergeben hat")}>
-          <div className="adapter-facts">
-            {report?.facts.map((f, i) => (
-              <div className="fade-in" key={`f${i}`} style={{ animationDelay: `${i * 40}ms` }}>
-                <FindingRow icon="info" tint="var(--info)" title={f} />
-              </div>
-            ))}
-            {report?.speedTips.map((tip, i) => (
-              <div className="fade-in" key={`s${i}`} style={{ animationDelay: `${(report.facts.length + i) * 40}ms` }}>
-                <FindingRow icon="zap" tint="var(--accent)" title={tip} />
-              </div>
-            ))}
+      {report ? (
+        <>
+          <div className="adapter-tiles">
+            <StatTile
+              icon="info"
+              caption={tr("Meldet sich als")}
+              value={report.version || "?"}
+              note={report.description || undefined}
+            />
+            <StatTile
+              icon="cpu"
+              caption={tr("Verhält sich wie")}
+              value={report.isStn ? "STN" : report.behavesLike || "?"}
+              note={report.isStn ? report.stnId : undefined}
+            />
+            <StatTile
+              icon="timer"
+              caption={tr("Antwortzeit")}
+              value={localeNumber(report.roundTripMs, 0)}
+              unit="ms"
+              state={speedTone}
+              note={
+                report.roundTripWithHintMs > 0
+                  ? tr("mit Antwortzahl %1 ms", localeNumber(report.roundTripWithHintMs, 0))
+                  : undefined
+              }
+            />
+            <StatTile
+              icon="battery"
+              caption={tr("Spannung an der Buchse")}
+              value={report.hasVoltage ? localeNumber(report.voltage, 1) : undefined}
+              unit={report.hasVoltage ? "V" : undefined}
+            />
           </div>
-        </Card>
 
-        <Card title={tr("Befehle im Einzelnen")}>
-          <div className="table-wrap adapter-checks">
-            <table className="table">
-              <thead>
-                <tr>
-                  <th>{tr("Befehl")}</th>
-                  <th>{tr("Seit")}</th>
-                  <th>{tr("Kann er")}</th>
-                  <th className="grow">{tr("Wofür")}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {report?.checks.map((c, i) => (
-                  <tr key={c.command} className="fade-in" style={{ animationDelay: `${i * 30}ms` }}>
-                    <td className="mono adapter-command ltr">{c.command}</td>
-                    <td className="ltr">{c.version}</td>
-                    <td className={c.supported ? "good" : "bad"}>{c.supported ? tr("ja") : tr("nein")}</td>
-                    <td>{c.purpose}</td>
-                  </tr>
+          <div className="adapter-columns">
+            <Card title={tr("Was der Test ergeben hat")}>
+              <div className="adapter-facts">
+                {report.facts.map((f, i) => (
+                  <div className="fade-in" key={`f${i}`} style={{ animationDelay: `${i * 40}ms` }}>
+                    <FindingRow icon="info" tint="var(--info)" title={f} />
+                  </div>
                 ))}
-              </tbody>
-            </table>
+                {report.speedTips.map((tip, i) => (
+                  <div className="fade-in" key={`s${i}`} style={{ animationDelay: `${(report.facts.length + i) * 40}ms` }}>
+                    <FindingRow icon="zap" tint="var(--accent)" title={tip} />
+                  </div>
+                ))}
+              </div>
+            </Card>
+
+            <Card title={tr("Befehle im Einzelnen")}>
+              <div className="table-wrap adapter-checks">
+                <table className="table">
+                  <thead>
+                    <tr>
+                      <th>{tr("Befehl")}</th>
+                      <th>{tr("Seit")}</th>
+                      <th>{tr("Kann er")}</th>
+                      <th className="grow">{tr("Wofür")}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {report.checks.map((c, i) => (
+                      <tr key={c.command} className="fade-in" style={{ animationDelay: `${i * 30}ms` }}>
+                        <td className="mono adapter-command ltr">{c.command}</td>
+                        <td className="ltr">{c.version}</td>
+                        <td className={c.supported ? "good" : "bad"}>{c.supported ? tr("ja") : tr("nein")}</td>
+                        <td>{c.purpose}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </Card>
           </div>
-        </Card>
-      </div>
+        </>
+      ) : (
+        <EmptyState card icon="cpu" title={tr("Nach dem Test steht hier, was der Adapter kann.")} />
+      )}
     </Page>
   );
 }

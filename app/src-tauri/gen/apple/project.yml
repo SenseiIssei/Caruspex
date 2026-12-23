@@ -67,6 +67,9 @@ targets:
         # In the other languages: caruspex-app_iOS/*.lproj/InfoPlist.strings.
         NSBluetoothAlwaysUsageDescription: "Caruspex talks to Bluetooth LE adapters in the car's diagnostic socket. It only connects to the adapter you choose."
         NSLocalNetworkUsageDescription: "Caruspex talks to Wi-Fi adapters in the car's diagnostic socket. It sends nothing to the internet."
+        # The file chooser of Tauri can open the photo picker. Caruspex never
+        # asks for it, but Apple refuses an app that knows it without a text.
+        NSPhotoLibraryUsageDescription: "Caruspex only gets a picture you choose yourself. It never looks through your photos."
     entitlements:
       path: caruspex-app_iOS/caruspex-app_iOS.entitlements
     scheme:
@@ -82,6 +85,9 @@ targets:
         LIBRARY_SEARCH_PATHS[arch=arm64]: $(inherited) $(PROJECT_DIR)/Externals/arm64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/$(PLATFORM_NAME) $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift-5.0/$(PLATFORM_NAME)
         ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES: true
         EXCLUDED_ARCHS[sdk=iphoneos*]: x86_64
+        # Nobody links against an app, so it exports nothing. One of the names
+        # of the Rust functions had UIWebView in it, which Apple looks for.
+        OTHER_LDFLAGS: $(inherited) -Wl,-no_exported_symbols
       groups: [app]
     dependencies:
       - framework: libapp.a

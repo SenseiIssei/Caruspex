@@ -197,8 +197,13 @@ impl Worker {
         self.watch.car_is(&vin);
         // All freeze frames; the first one also goes out the old way for the
         // pages that only know a single frame.
-        let frames: Vec<FreezeFrameRow> = self
+        let frames = self
             .with_obd(|o| o.read_freeze_frames(caruspex_protocols::obd2::DEFAULT_FREEZE_FRAMES))
+            .unwrap_or_else(|error| {
+                self.log(error);
+                Vec::new()
+            });
+        let frames: Vec<FreezeFrameRow> = frames
             .iter()
             .map(|f| FreezeFrameRow {
                 frame: f.frame,

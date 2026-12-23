@@ -508,6 +508,40 @@ fn a_fault_list_that_stays_short_is_not_handed_on_as_the_whole_one() {
 }
 
 #[test]
+fn silence_after_a_cut_or_damaged_fault_list_is_not_an_empty_memory() {
+    let cut: &[&str] = &["00A", "0: 43 04 01 33 01 34"];
+    let damaged: &[&str] = &["43 01 33 00 00 00 00 <DATA ERROR"];
+    for (protocol, first) in [("6", cut), ("3", damaged)] {
+        for second in [first, &["NO DATA"]] {
+            let (mut elm, script) = script_rig(protocol);
+            script
+                .lock()
+                .unwrap()
+                .set_all("03", vec![reply(first, first), reply(second, second)]);
+            let read = Obd2::new(&mut elm).read_faults();
+            assert!(read.is_err(), "{first:?} {second:?}: {read:?}");
+        }
+    }
+}
+
+#[test]
+fn a_freeze_frame_that_cannot_be_read_is_not_an_empty_memory() {
+    let (mut elm, script) = script_rig("6");
+    let set = |answer: &[&str]| script.lock().unwrap().set("020200", reply(answer, answer));
+    set(&["CAN ERROR"]);
+    assert!(Obd2::new(&mut elm).read_freeze_frames(3).is_err());
+    // Silence counts as empty only while the car answers something else.
+    set(&["NO DATA"]);
+    assert_eq!(
+        Obd2::new(&mut elm).read_freeze_frames(3).map(|f| f.len()),
+        Ok(0)
+    );
+    let silent: &[&str] = &["NO DATA"];
+    script.lock().unwrap().set("0100", reply(silent, silent));
+    assert!(Obd2::new(&mut elm).read_freeze_frames(3).is_err());
+}
+
+#[test]
 fn a_lost_first_frame_is_not_an_empty_fault_memory() {
     let (mut elm, script) = script_rig("6");
     script.lock().unwrap().set(

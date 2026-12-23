@@ -138,6 +138,19 @@ class TripComputer {
     if (this.config.volumetricEfficiency <= 0) this.config.volumetricEfficiency = 0.85;
   }
 
+  // On after a pause: the totals stay, nothing is added for the time between.
+  takeUp(): void {
+    this.held.clear();
+    this.window = [];
+    this.liveRate = 0;
+    this.started = false;
+    this.anchorValid = false;
+    this.lastSpeedValid = false;
+    this.pendingJumpValid = false;
+    this.inHarshAccel = false;
+    this.inHarshBrake = false;
+  }
+
   private diesel(): boolean {
     return this.config.fuel === 2;
   }
@@ -1346,6 +1359,7 @@ export const measureHandlers: PartialHandlers = {
     trip.computer = new TripComputer(config);
   },
   trip_start: () => {
+    if (!trip.running) trip.computer.takeUp();
     trip.running = true;
   },
   trip_stop: () => {

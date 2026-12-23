@@ -15,7 +15,7 @@ USB एडैप्टरों को उनकी USB चिप के लि�
 
 ## macOS 13 और नया (Apple Silicon)
 
-`Caruspex-<version>-macos.dmg` डाउनलोड करें, उसे खोलें और Caruspex को Applications में खींचें। क्योंकि ऐप अभी नोटराइज़ नहीं हुआ है, पहली बार इसे राइट क्लिक और "Open" से खोलें।
+`Caruspex-<version>-macos.dmg` डाउनलोड करें, उसे खोलें और Caruspex को Applications में खींचें। ऐप अभी नोटराइज़ नहीं हुआ है, इसलिए macOS पहली बार इसे खोलने से मना करता है। तब System Settings, Privacy & Security खोलें और नीचे "Open Anyway" पर क्लिक करें। यह केवल एक बार ज़रूरी है।
 
 ## Linux (x86_64)
 

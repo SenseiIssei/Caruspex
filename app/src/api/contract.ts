@@ -78,6 +78,8 @@ export interface Commands {
   set_language: Cmd<{ code: string }, void>;
   // Zoom of the whole window (the font size of the settings), 1 is normal.
   set_zoom: Cmd<{ scale: number }, void>;
+  // The strips above and below the page on a phone follow the look.
+  set_system_bars: Cmd<{ appearance: string; light: boolean; color: string }, void>;
   // Asks GitHub for latest.json of the newest release once; null when up
   // to date or offline.
   check_for_update: Cmd<None, UpdateInfo | null>;
@@ -85,6 +87,9 @@ export interface Commands {
   // installs it; progress comes as update_progress. Rejects with a message.
   install_update: Cmd<None, UpdateOutcome>;
   open_url: Cmd<{ url: string }, void>;
+  // The page of the system settings where an adapter is paired or its Wi-Fi
+  // is joined. Windows and macOS only (hasSettingsPages in lib/platform.ts).
+  open_system_settings: Cmd<{ page: "bluetooth" | "wifi" }, void>;
   // The newest crash report the user has not decided about; null if none.
   crash_report_pending: Cmd<None, CrashReport | null>;
   // The user decided: the report stays on the computer, is not offered again.
@@ -389,7 +394,8 @@ export interface Events {
   // request and kind of the unit being asked right now.
   uds_scan_progress: { name: string; index: number; total: number; request: number; kind: EcuKind };
   uds_ecu_result: { row: UdsEcuRow };
-  uds_scan_finished: { present: number; withFaults: number; cancelled: boolean; note: string };
+  // notAsked: units the adapter could not ask, for `reason`; only when others answered.
+  uds_scan_finished: { present: number; withFaults: number; cancelled: boolean; note: string; notAsked?: number; reason?: string };
   uds_clear_result: { name: string; ok: boolean; message: string };
   // BMW on the K-line: index counts every address and protocol of the
   // plan; error says why the scan could not run at all.

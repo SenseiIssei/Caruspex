@@ -309,6 +309,50 @@ fn a_numbered_error_of_the_adapter_is_an_error() {
 // --- A long answer with a part missing says so ----------------------------------
 
 #[test]
+fn a_damaged_line_is_a_missing_part() {
+    let cases: [(&[&str], HeaderFormat, bool); 9] = [
+        (
+            &["43 01 33 00 00 00 00 <DATA ERROR"],
+            HeaderFormat::None,
+            true,
+        ),
+        (
+            &["48 6B 10 43 01 33 00 00 00 00 1C <RX ERROR"],
+            HeaderFormat::KLine,
+            true,
+        ),
+        // One of two units, and noise in the middle of a line.
+        (
+            &["7E8 04 43 01 0~ 33", "7E9 02 43 00"],
+            HeaderFormat::Can11,
+            true,
+        ),
+        (
+            &["00A", "0: 43 04 01 33 01 34", "1: 01 3? 01 36 00 00 00"],
+            HeaderFormat::None,
+            true,
+        ),
+        (&["43 00"], HeaderFormat::None, false),
+        // What the adapter itself says is no damaged answer.
+        (&["DATA ERROR"], HeaderFormat::None, false),
+        (&["FB ERROR"], HeaderFormat::None, false),
+        (&["ACT ALERT"], HeaderFormat::None, false),
+        (&["BUS INIT: ...OK", "43 00"], HeaderFormat::None, false),
+    ];
+    for (lines, format, incomplete) in cases {
+        let r = decode_messages(lines, 0x03, format);
+        assert_eq!(r.incomplete, incomplete, "{lines:?}");
+    }
+    // Nothing from behind the damage is taken for data.
+    let r = decode_messages(
+        &["00A", "0: 43 04 01 33 01 34", "1: 01 3? 01 36 00 00 00"],
+        0x03,
+        HeaderFormat::None,
+    );
+    assert_eq!(r.messages, [vec![0x04, 0x01, 0x33, 0x01, 0x34]]);
+}
+
+#[test]
 fn a_long_answer_with_a_lost_part_is_marked() {
     let plain: [(&[&str], bool, usize); 5] = [
         (

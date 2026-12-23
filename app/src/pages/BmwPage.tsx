@@ -9,7 +9,7 @@ import { call } from "../api";
 import type { BmwUnitRow } from "../api";
 import { confirm } from "../components/Modal";
 import { toast } from "../components/Toast";
-import { Button, Note, Page, PageHeader, Progress, type Option } from "../components/ui";
+import { Button, EmptyState, Note, Page, PageHeader, Progress, type Option } from "../components/ui";
 import { translator } from "../i18n";
 import { useAppEvent, useBackendEvent } from "../lib/hooks";
 import { navigate } from "../shell/nav";
@@ -242,65 +242,69 @@ export default function BmwPage() {
       {progress ? <Progress value={progress.total > 0 ? (100 * Math.max(0, progress.value)) / progress.total : 0} /> : null}
       <div className={statusError ? "ws-message error wrap" : "subtle wrap"}>{status}</div>
 
-      <div className="table-wrap">
-        <table className="table scan-table bmw-table">
-          <thead>
-            <tr>
-              <th>{ts("Steuergerät")}</th>
-              <th>{tb("Protokoll")}</th>
-              <th>{ts("Zustand")}</th>
-              <th>{ts("Kennung")}</th>
-              <th aria-hidden />
-            </tr>
-          </thead>
-          <tbody>
-            {units.length === 0 ? (
-              <tr className="placeholder">
-                <td colSpan={5}>{running ? tb("Noch keine Antwort ...") : tb("Noch keine Steuergeräte.")}</td>
+      {units.length === 0 && !running ? (
+        <EmptyState card icon="cable" title={tb("Noch keine Steuergeräte.")} />
+      ) : (
+        <div className="table-wrap">
+          <table className="table scan-table bmw-table">
+            <thead>
+              <tr>
+                <th>{ts("Steuergerät")}</th>
+                <th>{tb("Protokoll")}</th>
+                <th>{ts("Zustand")}</th>
+                <th>{ts("Kennung")}</th>
+                <th aria-hidden />
               </tr>
-            ) : null}
-            {units.map((unit) => {
-              const count = unit.faults.length;
-              const state = !unit.faultsRead ? te("Fehlerspeicher nicht lesbar") : count === 0 ? ts("in Ordnung") : count === 1 ? ts("1 Fehler") : ts("%1 Fehler", count);
-              return (
-                <Fragment key={unitKey(unit)}>
-                  <tr className="unit fade-in">
-                    <td>
-                      {unit.name}
-                      <span className="faint ltr bmw-address"> 0x{unit.address.toString(16).toUpperCase().padStart(2, "0")}</span>
-                    </td>
-                    <td className="ltr bmw-protocol">{unit.protocolLabel}</td>
-                    <td className={!unit.faultsRead ? "state" : count === 0 ? "state ok" : "state bad"}>{state}</td>
-                    <td className="ident">
-                      <span className="ltr">{unit.identification}</span>
-                      {unit.note ? <div className="hint">{unit.note}</div> : null}
-                    </td>
-                    <td className="bmw-action">
-                      {count > 0 ? (
-                        <Button variant="ghost" icon="trash" disabled={running} onClick={() => void clearUnit(unit)}>
-                          {te("Fehler löschen")}
-                        </Button>
-                      ) : null}
-                    </td>
-                  </tr>
-                  {unit.faults.map((fault, i) => (
-                    <tr key={`${unitKey(unit)}-${fault.code}-${i}`} className="fault fade-in">
-                      <td className="ltr" colSpan={2}>
-                        {fault.code}
+            </thead>
+            <tbody>
+              {units.length === 0 ? (
+                <tr className="placeholder">
+                  <td colSpan={5}>{tb("Noch keine Antwort ...")}</td>
+                </tr>
+              ) : null}
+              {units.map((unit) => {
+                const count = unit.faults.length;
+                const state = !unit.faultsRead ? te("Fehlerspeicher nicht lesbar") : count === 0 ? ts("in Ordnung") : count === 1 ? ts("1 Fehler") : ts("%1 Fehler", count);
+                return (
+                  <Fragment key={unitKey(unit)}>
+                    <tr className="unit fade-in">
+                      <td>
+                        {unit.name}
+                        <span className="faint ltr bmw-address"> 0x{unit.address.toString(16).toUpperCase().padStart(2, "0")}</span>
                       </td>
-                      <td className="state">{faultState(fault.present)}</td>
-                      <td colSpan={2}>
-                        {fault.text}
-                        {fault.detail ? <span className="faint ltr bmw-detail"> ({fault.detail})</span> : null}
+                      <td className="ltr bmw-protocol">{unit.protocolLabel}</td>
+                      <td className={!unit.faultsRead ? "state" : count === 0 ? "state ok" : "state bad"}>{state}</td>
+                      <td className="ident">
+                        <span className="ltr">{unit.identification}</span>
+                        {unit.note ? <div className="hint">{unit.note}</div> : null}
+                      </td>
+                      <td className="bmw-action">
+                        {count > 0 ? (
+                          <Button variant="ghost" icon="trash" disabled={running} onClick={() => void clearUnit(unit)}>
+                            {te("Fehler löschen")}
+                          </Button>
+                        ) : null}
                       </td>
                     </tr>
-                  ))}
-                </Fragment>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+                    {unit.faults.map((fault, i) => (
+                      <tr key={`${unitKey(unit)}-${fault.code}-${i}`} className="fault fade-in">
+                        <td className="ltr" colSpan={2}>
+                          {fault.code}
+                        </td>
+                        <td className="state">{faultState(fault.present)}</td>
+                        <td colSpan={2}>
+                          {fault.text}
+                          {fault.detail ? <span className="faint ltr bmw-detail"> ({fault.detail})</span> : null}
+                        </td>
+                      </tr>
+                    ))}
+                  </Fragment>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
       <div className="hint">
         {tb("BMW-Fehlercodes stehen als Hexzahl da. Texte dazu veröffentlicht BMW nicht, die gibt es nur mit den Herstellerdaten.")}
       </div>

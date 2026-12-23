@@ -8,10 +8,11 @@ import { TermStrip } from "../components/Term";
 import { Button, Card, Page, PageHeader, Spinner, cx } from "../components/ui";
 import { t, translator } from "../i18n";
 import { usePhoneLayout } from "../lib/platform";
+import { emitApp } from "../lib/store";
 import { openSetup } from "../state/setup";
 import { AdapterOptions } from "./connect/AdapterOptions";
 import { FindAdapters } from "./connect/FindAdapters";
-import { ConnectChecklist } from "./connect/parts";
+import { ConnectChecklist, adapterAnswered } from "./connect/parts";
 import type { ConnectLatest } from "./connect/shared";
 import { StepsCard } from "./connect/StepsCard";
 import { useAdapterChoice } from "./connect/useAdapterChoice";
@@ -25,6 +26,7 @@ import "../components/J1939.css";
 
 const tr = translator("caruspex::ConnectPage");
 const tbmw = translator("caruspex::BmwPage");
+const tf = translator("caruspex::FindAdapters");
 
 export default function ConnectPage() {
   // The latest values for the handlers that run outside a render (app events
@@ -139,6 +141,13 @@ export default function ConnectPage() {
                 </div>
               )}
             </div>
+          ) : null}
+          {/* The adapter itself did not answer: the way on is to look for all
+              of them, not to press the same button again. */}
+          {error !== null && !lost && !connecting && !phone && mode !== "replay" && !adapterAnswered(help) ? (
+            <Button icon="search" className="connect-all" onClick={() => emitApp("connect:search")}>
+              {tf("Alle Adapter suchen")}
+            </Button>
           ) : null}
           {error !== null && help ? <ConnectChecklist help={help} /> : null}
         </Card>

@@ -144,7 +144,9 @@ export function useHealthRating({
         );
       }
       if (list.length === 0) {
-        list.push(finding("check-circle", "good", tr("Alles in Ordnung"), tr("Kein Fehler gespeichert, die Lampe ist aus.")));
+        // Without an answer about the lamp nothing is said about it.
+        const text = status ? tr("Kein Fehler gespeichert, die Lampe ist aus.") : tr("Kein Fehler gespeichert.");
+        list.push(finding("check-circle", "good", tr("Alles in Ordnung"), text));
       }
       score = Math.max(0, Math.min(100, score));
       const caption = score >= 85 ? tr("Gut in Schuss") : score >= 60 ? tr("Braucht Pflege") : tr("Bitte ansehen");
