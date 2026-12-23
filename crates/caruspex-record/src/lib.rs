@@ -13,6 +13,7 @@ pub mod mask;
 pub mod obdb;
 pub mod pid_packs;
 pub mod recording;
+pub mod report;
 pub mod session;
 pub mod share;
 
@@ -39,6 +40,9 @@ pub use recording::{
     RecordingMeta, RecordingTransport, ReplayPacing, ReplayTransport, active_recording,
     describe_recording, load_recording, parse_recording, recording_summary, start_recording,
     stop_recording, write_recording,
+};
+pub use report::{
+    Known, ProblemReport, REPORT_BYTES, REPORT_VERSION, Trace, clean_text, holds_known,
 };
 pub use session::ExtendedSessions;
 pub use share::{SharePreview, SharedRecording, VIN_HIDDEN, find_vins, share_recording};

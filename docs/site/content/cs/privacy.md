@@ -13,6 +13,7 @@ Všechno zůstává ve vašem počítači:
 | Záznamy a soubory CSV | jen když je spustíte | tam, kam je uložíte |
 | Soubor protokolu | jen pokud ho zapnete v nastavení | cesta, kterou si zvolíte |
 | Zprávy o pádu | jen když Caruspex spadne | složka `crash-reports` vedle garáže |
+| Hlášení problémů | jen když hlášení musí čekat na internet, a čísla odeslaných hlášení | složka `problem-reports` vedle garáže |
 | Zprávy z prvního testu KKL | jen když nějakou uložíte | složka `test-reports` ve složce nastavení; VIN a číslo imobilizéru se zkracují, pokud nezaškrtnete políčko |
 
 Kterýkoli z těchto souborů můžete kdykoli smazat.
@@ -31,9 +32,11 @@ Caruspex žádá o Bluetooth, aby dosáhl na adaptér Bluetooth LE, a o místní
 
 Do Androidu 11 systém dovolí aplikaci najít adaptéry Bluetooth LE jen s oprávněním k poloze. Caruspex o něj žádá jen z tohoto důvodu a vaši polohu nikdy nečte. Od Androidu 12 žádá místo toho o oprávnění Bluetooth, označené jako nikdy nepoužívané pro polohu.
 
-## Zprávy o pádu jen na vyžádání
+## Hlášení problémů jen na vyžádání
 
-Když Caruspex spadne, zapíše do vašeho počítače krátkou zprávu: verzi, systém, místo v kódu a řetězec volání. Čísla VIN, bajty komunikace s autem a vaše domovská složka se vystřihnou. Nic se neodesílá. Caruspex vám zprávu ukáže a nabídne dvě tlačítka: **Nahlásit na GitHubu** otevře v prohlížeči předvyplněné hlášení, které si přečtete a upravíte, než ho zveřejníte, **Nehlásit** ho odloží.
+Když něco nefunguje nebo Caruspex spadne, **Nahlásit problém** vytvoří zprávu ve vašem počítači: verze, systém, jazyk, otevřená stránka, chyba, druh adaptéru, protokol, značka, model a rok auta a poslední dotazy na auto s odpověďmi. Vystřihne se posledních šest znaků VIN, sériová čísla, číslo imobilizéru, adresy, název adaptéru, vaše poznámky z garáže a domovská složka. **Co se odešle?** ukáže přesně tento text. Můžete ho zkopírovat, uložit nebo nahlásit na GitHubu, kde je veřejný.
+
+Sám Caruspex zprávy zatím odesílat neumí, protože pro ně ještě není server. Jakmile bude, objeví se v okně i **Odeslat anonymně**. Předtím tato stránka uvede, kdo server provozuje, kde stojí a jak dlouho se zprávy uchovávají.
 
 ## Sdílení záznamů bez osobních údajů
 

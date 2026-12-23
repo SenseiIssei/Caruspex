@@ -9,6 +9,7 @@ import { Button, Card, Page, PageHeader, Spinner, cx } from "../components/ui";
 import { t, translator } from "../i18n";
 import { usePhoneLayout } from "../lib/platform";
 import { emitApp } from "../lib/store";
+import { ReportButton } from "../shell/ProblemDialog";
 import { openSetup } from "../state/setup";
 import { AdapterOptions } from "./connect/AdapterOptions";
 import { FindAdapters } from "./connect/FindAdapters";
@@ -156,6 +157,7 @@ export default function ConnectPage() {
             </Button>
           ) : null}
           {error !== null && help ? <ConnectChecklist help={help} /> : null}
+          {error !== null ? <ReportButton kind={lost ? "lost" : "connect"} error={error} failed /> : null}
           {phone && anyway && !connecting ? <NoSocketNote gap={anyway} phone={phone} /> : null}
         </Card>
       </div>

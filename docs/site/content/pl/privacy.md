@@ -13,6 +13,7 @@ Wszystko zostaje na twoim komputerze:
 | Nagrania i pliki CSV | tylko gdy je uruchomisz | tam, gdzie je zapiszesz |
 | Plik dziennika | tylko jeśli włączysz go w ustawieniach | ścieżka, którą wybierzesz |
 | Raporty awarii | tylko jeśli Caruspex się zawiesi | folder `crash-reports` obok garażu |
+| Raporty o problemach | tylko gdy zgłoszenie musi czekać na internet, oraz numery wysłanych zgłoszeń | folder `problem-reports` obok garażu |
 | Raporty z pierwszego testu KKL | tylko gdy zapiszesz raport | folder `test-reports` w folderze ustawień; numer VIN i numer immobilizera są skracane, chyba że zaznaczysz pole |
 
 Każdy z tych plików możesz w dowolnej chwili usunąć.
@@ -31,9 +32,11 @@ Caruspex prosi o Bluetooth, aby połączyć się z adapterem Bluetooth LE, i o s
 
 Do Androida 11 system pozwala aplikacji znaleźć adaptery Bluetooth LE tylko z uprawnieniem do lokalizacji. Caruspex prosi o nie wyłącznie z tego powodu i nigdy nie odczytuje twojej lokalizacji. Od Androida 12 prosi zamiast tego o uprawnienie Bluetooth, oznaczone jako nigdy nieużywane do lokalizacji.
 
-## Raporty awarii tylko na życzenie
+## Raporty o problemach tylko na życzenie
 
-Jeśli Caruspex się zawiesi, zapisuje krótki raport na twoim komputerze: wersję, system, miejsce w kodzie i łańcuch wywołań. Numery VIN, bajty ruchu z autem i twój folder domowy są wycinane. Nic nie jest wysyłane. Caruspex pokazuje ci raport i oferuje dwa przyciski: **Zgłoś na GitHubie** otwiera w przeglądarce wstępnie wypełnione zgłoszenie, które czytasz i zmieniasz, zanim je opublikujesz, a **Nie zgłaszaj** odkłada je na bok.
+Jeśli coś nie działa lub Caruspex się zawiesi, **Zgłoś problem** tworzy raport na twoim komputerze: wersja, system, język, otwarta strona, błąd, rodzaj adaptera, protokół, marka, model i rocznik auta oraz ostatnie zapytania do auta z odpowiedziami. Wycinane są ostatnie sześć znaków VIN, numery seryjne, numer immobilizera, adresy, nazwa adaptera, twoje notatki z garażu i folder domowy. **Co zostanie wysłane?** pokazuje dokładnie ten tekst. Możesz go skopiować, zapisać albo zgłosić na GitHubie, gdzie jest publiczny.
+
+Caruspex nie potrafi jeszcze sam wysyłać raportów, bo nie ma jeszcze dla nich serwera. Gdy się pojawi, w oknie będzie też **Wyślij anonimowo**. Wcześniej ta strona poda, kto prowadzi serwer, gdzie on stoi i jak długo raporty są przechowywane.
 
 ## Udostępnianie nagrań bez danych osobowych
 
