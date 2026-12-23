@@ -1,0 +1,61 @@
+// The faults the scan found in the single control units (airbag, ABS ...),
+// beside those of the OBD fault memory in session.faults. One place decides
+// what counts as a fault and what a unit is called.
+import type { FaultRow, UdsDtcRow, UdsEcuRow } from "../api";
+import { t } from "../i18n";
+
+// EcuKind.Other of data/EcuAddresses.h.
+const OTHER = 17;
+
+// A BMW keeps hundreds of old entries: only codes failing now, confirmed or
+// pending count as faults.
+export const isActive = (d: UdsDtcRow): boolean => d.testFailed || d.confirmed || d.pending;
+
+export const hasFaults = (unit: UdsEcuRow): boolean => unit.dtcs.some(isActive);
+
+// A unit found by its address alone has no name in the lists; what it calls
+// itself says more than "Steuergerät 0x737".
+export function unitName(unit: UdsEcuRow): string {
+  return unit.kind === OTHER && unit.systemName ? unit.systemName : unit.name;
+}
+
+// The active codes of the units that the OBD fault memory does not have.
+// A code several units report is one entry that names them all.
+export function unitFaults(obd: FaultRow[], units: UdsEcuRow[]): FaultRow[] {
+  const known = new Set(obd.map((f) => f.code));
+  const out = new Map<string, FaultRow>();
+  for (const unit of units) {
+    for (const d of unit.dtcs) {
+      if (known.has(d.code) || !isActive(d)) continue;
+      const stored = d.confirmed || d.testFailed;
+      const before = out.get(d.code);
+      const kind = d.confirmed
+        ? t("caruspex::Worker", "gespeichert")
+        : d.testFailed
+          ? t("caruspex::EcuPage", "gerade aktiv")
+          : t("caruspex::Worker", "sporadisch");
+      out.set(d.code, {
+        code: d.code,
+        kind: before?.stored || !stored ? (before?.kind ?? kind) : kind,
+        text: d.text,
+        throttleRelated: false,
+        stored: stored || (before?.stored ?? false),
+        permanent: false,
+        ecu: before ? `${before.ecu}, ${unitName(unit)}` : unitName(unit),
+      });
+    }
+  }
+  return [...out.values()];
+}
+
+// A code the OBD fault memory no longer has (cleared, or gone by itself) is
+// gone from the older scan of the same control unit too.
+export function withoutGone(units: UdsEcuRow[], before: FaultRow[], now: FaultRow[]): UdsEcuRow[] {
+  const gone = before.filter((f) => !now.some((n) => n.code === f.code));
+  if (gone.length === 0) return units;
+  return units.map((unit) => {
+    const id = `(${unit.response.toString(16).toUpperCase()})`;
+    const dtcs = unit.dtcs.filter((d) => !gone.some((f) => f.code === d.code && f.ecu.toUpperCase().includes(id)));
+    return dtcs.length === unit.dtcs.length ? unit : { ...unit, dtcs };
+  });
+}

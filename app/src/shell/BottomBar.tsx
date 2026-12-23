@@ -4,6 +4,7 @@
 import { type CSSProperties } from "react";
 import { Icon, type IconName } from "../components/Icon";
 import { t } from "../i18n";
+import { useAllFaults } from "../state/allFaults";
 import { useProMode, useSession } from "../state/session";
 import { navigate, useCurrentPage } from "./nav";
 import type { PageId } from "./pages";
@@ -21,7 +22,9 @@ const ENTRIES: { id: PageId; icon: IconName; label: () => string; pro?: boolean 
 export function BottomBar({ menuOpen, onToggleMenu, onNavigate }: { menuOpen: boolean; onToggleMenu: () => void; onNavigate: () => void }) {
   const page = useCurrentPage();
   const pro = useProMode();
-  const faults = useSession((s) => (s.connected ? s.faults.length : 0));
+  const connected = useSession((s) => s.connected);
+  const all = useAllFaults().length;
+  const faults = connected ? all : 0;
   const due = useSession((s) => s.servicesDue);
   const entries = ENTRIES.filter((e) => pro || !e.pro);
   const elsewhere = !entries.some((e) => e.id === page);

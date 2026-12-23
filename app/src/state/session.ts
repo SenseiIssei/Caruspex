@@ -26,6 +26,7 @@ import { t, tn } from "../i18n";
 import { FrameNotifier } from "../lib/frames";
 import { createStore, emitApp, useStore } from "../lib/store";
 import { warningTone } from "../lib/tone";
+import { withoutGone } from "../lib/unitFaults";
 import { identifyVin, modelKey, type IdentifiedVehicle } from "../lib/vehicleIdentity";
 import { addCheck, addLimits, findCar, garageStore, isoNow, latestOdometer, rememberConnection, serviceStatus, setModel, touchCar } from "./garage";
 import { limitStore } from "./liveLimits";
@@ -460,6 +461,7 @@ export function startSession(): void {
   on("faults", ({ rows }) => {
     session.set((s) => ({
       faults: rows,
+      udsEcus: withoutGone(s.udsEcus, s.faults, rows),
       newFaults: s.newFaults.filter((f) => rows.some((r) => r.code === f.code && !r.permanent)),
       haveFaults: true,
     }));
