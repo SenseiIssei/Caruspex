@@ -310,6 +310,9 @@ The interface is React 19 in a WebView (WebView2 on Windows). Two facts shape ev
 - **One clock.** Needles and digits change in the same step of `lib/clock.ts`, 25 steps a second. It stops when every
   needle has arrived and while the window is hidden. No loop with the animation frames of the screen: at 165 Hz that
   woke the browser with every picture.
+- **The core bundles the live loop.** It reads every 20 ms and sends one `live_values` event at most every 100 ms with
+  all rows since the last one (`send_polled`). Each row keeps the time it was read at: charts, recordings and sums use
+  `lib/readingTime.ts`, never the moment of arrival. Timing an acceleration is left out, there every value goes at once.
 - **Big lists are memoised and split.** The live page builds its list of values once per tick or search, the
   table of readings is its own component with one memoised row per value. `StatTile` is memoised.
 - **Hidden pages do not poll.** Timers that refresh what is on screen run only while `usePageActive()` is
