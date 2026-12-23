@@ -1297,6 +1297,8 @@ fn a_european_ford_has_year_and_model_elsewhere() {
         ("WF0FXXGCAFLA12345", "Ford Orion I"),
         ("WF0AXXGCAFVA12345", "Ford Escort Mk6"),
         ("MAJPXXMTKTKA12345", "Ford Ka+ III"),
+        ("SFAEXXBDVEYB12345", "Ford Transit Mk6"),
+        ("WF0AXXTACWKB12345", "Ford Transit Courier I"),
         ("MPBCMFF60NX123456", "Ford Ranger P703"),
     ] {
         assert_eq!(models_of(vin), (want.to_string(), false), "{vin}");
