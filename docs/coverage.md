@@ -358,7 +358,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | Maybach | 1 | 2002 bis 2012 | 100 % | 0 % | 0 % | 0 % | 100 % | 100 % | 0 % | 0,0 |
 | Mazda | 62 | 1978 bis heute |  | 51 % | 0 % | 63 % | 100 % | 100 % | 37 % | 32,8 |
 | McLaren | 9 | 1992 bis heute |  | 81 % | 0 % | 0 % | 0 % | 0 % | 0 % | 0,0 |
-| Mercedes-Benz | 85 | 1971 bis heute | 93 % | 80 % | 6 % | 63 % | 100 % | 100 % | 49 % | 68,9 |
+| Mercedes-Benz | 85 | 1971 bis heute | 94 % | 80 % | 6 % | 63 % | 100 % | 100 % | 49 % | 68,9 |
 | Mercury | 10 | 1992 bis 2011 |  | 10 % | 0 % | 0 % | 100 % | 100 % | 40 % | 2,4 |
 | MG | 19 | 1995 bis heute |  | 89 % | 0 % | 42 % | 100 % | 0 % | 3 % | 5,9 |
 | Mini | 11 | 1959 bis heute |  | 43 % | 0 % | 90 % | 100 % | 90 % | 55 % | 20,3 |
@@ -2279,7 +2279,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | CL C216 | 2006 bis 2014 | ja | ja | nein | teils | ja | ja | teils |
 | CLK C208 | 1997 bis 2003 | ja | teils | nein | ja |  | ja | nein |
 | CLK C209 | 2002 bis 2010 | ja | teils | nein | ja | ja | ja | teils |
-| CLC CL203 | 2008 bis 2011 | nein | nein | nein | nein | ja | ja | nein |
+| CLC CL203 | 2008 bis 2011 | ja | nein | nein | nein | ja | ja | nein |
 | CLS C219 | 2004 bis 2010 | ja | ja | nein | nein | ja | ja | teils |
 | CLS C218 | 2011 bis 2018 | ja | ja | nein | nein | ja | ja | teils |
 | CLS C257 | 2018 bis 2023 | ja | ja | nein | nein | ja | ja | teils |

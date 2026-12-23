@@ -241,9 +241,18 @@ fn mercedes_model_series_come_from_positions_4_to_6() {
     assert_eq!(w203.model_code_rule, VinModelCodeRule::Mercedes456);
     // European Mercedes VINs carry no model year.
     assert!(w203.model_years.is_empty());
+    // The CLC kept the series 203 and the VIN has no year to part them: both
+    // are offered, the C-Class first, and the start page asks.
     let m = catalog::match_vin(&w203);
     assert_eq!(m.generation.unwrap().generation, "W203");
-    assert!(m.confidence >= 70);
+    assert_eq!(m.alternatives.len(), 1);
+    assert_eq!(m.alternatives[0].model, "CLC");
+    assert_eq!(m.confidence, 55);
+    // A series of one model is certain enough without asking.
+    let w211 = catalog::match_vin(&decode_vin("WDB2110061A123456", 2026));
+    assert_eq!(w211.generation.unwrap().generation, "W211");
+    assert!(w211.alternatives.is_empty());
+    assert!(w211.confidence >= 70);
 
     let w204 = catalog::match_vin(&decode_vin("WDD2040081A123456", 2026));
     assert_eq!(w204.generation.unwrap().generation, "W204");
@@ -402,18 +411,6 @@ fn common_cars_are_found_under_their_usual_names() {
         assert_eq!(first.as_deref(), Some(want), "{query}");
     }
     set_language(Language::German);
-}
-
-// The CLC carries the series 203 in its VIN like the C-Class it is built on.
-// No free source says how to tell them apart, so the common car keeps the code.
-#[test]
-fn a_clc_is_found_by_name_and_does_not_blur_the_c_class() {
-    let _g = lock();
-    let clc = catalog::find_generation("Mercedes-Benz", "CLC", 2009).unwrap();
-    assert_eq!(clc.generation, "CL203");
-    let m = catalog::match_vin(&decode_vin("WDB2037411A123456", 2026));
-    assert_eq!(m.generation.unwrap().generation, "W203");
-    assert!(m.alternatives.is_empty());
 }
 
 #[test]
