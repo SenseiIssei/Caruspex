@@ -10,6 +10,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { call, type UsedCarRow } from "../api";
 import type { IconName } from "../components/Icon";
 import { Icon } from "../components/Icon";
+import { RecallsOfVin } from "../components/Recalls";
 import { FindingRow, StatTile } from "../components/Tiles";
 import { Button, Card, Note, Page, PageHeader, Progress, TextInput } from "../components/ui";
 import { localeNumber, t, translator } from "../i18n";
@@ -320,6 +321,7 @@ export default function UsedCarPage() {
                 {lifetimeNeedsNote(result.lifetime) ? <div className="hint">{lifetimeUnconfirmed()}</div> : null}
               </Card>
             ) : null}
+            {result.vin && !result.truck ? <RecallsOfVin vin={result.vin} year={result.modelYear} /> : null}
             {result.notChecked.length > 0 ? (
               <Card className="fade-in" title={t(HP, "Nicht geprüft")}>
                 <div className="uc-skipped">
