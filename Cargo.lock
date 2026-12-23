@@ -649,6 +649,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "caruspex-report-receiver"
+version = "0.31.0"
+dependencies = [
+ "base64 0.23.1",
+ "jiff 1.0.3",
+ "rustls",
+ "serde",
+ "serde_json",
+ "webpki-roots",
+]
+
+[[package]]
 name = "caruspex-tune"
 version = "0.31.0"
 dependencies = [

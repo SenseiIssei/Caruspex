@@ -18,6 +18,7 @@ members = [
     "crates/caruspex-dtc",
     "crates/caruspex-web",
     "app/src-tauri",
+    "tools/report-receiver",
 ]
 
 [workspace.package]

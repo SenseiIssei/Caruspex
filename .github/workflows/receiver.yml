@@ -1,0 +1,49 @@
+name: Receiver
+
+# The program that takes the problem reports on a server
+# (tools/report-receiver). Its tests also run with the workspace; this builds
+# the container, runs it the way compose.example.yaml does and measures it.
+# Nothing is published.
+on:
+  push:
+    paths: ["tools/report-receiver/**", "tools/sbom.py", ".github/workflows/receiver.yml"]
+  pull_request:
+    paths: ["tools/report-receiver/**", "tools/sbom.py", ".github/workflows/receiver.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  container:
+    name: Receiver
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Tests
+        run: cargo test --locked -p caruspex-report-receiver
+
+      - name: Container
+        run: docker build -f tools/report-receiver/Dockerfile -t caruspex-report-receiver .
+
+      - name: Run it
+        run: bash tools/report-receiver/check.sh
+
+      - name: Example for nginx
+        run: |
+          { echo 'events {} http {'; sed '/^# In the server block/,$d' tools/report-receiver/nginx.example.conf
+            echo 'server { listen 8080;'; sed -n '/^# In the server block/,$p' tools/report-receiver/nginx.example.conf
+            echo '} }'; } > nginx.conf
+          docker run --rm -v "$PWD/nginx.conf:/etc/nginx/nginx.conf:ro" nginx:stable-alpine nginx -t
+
+      - name: SBOM
+        run: python3 tools/sbom.py --receiver receiver-sbom.cdx.json
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: receiver-sbom
+          path: receiver-sbom.cdx.json
+          if-no-files-found: error

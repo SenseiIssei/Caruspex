@@ -1,0 +1,18 @@
+# Copy this file, fill it in and give its path to the program.
+# There is no password in here: the program hands mails to the mail server of
+# the receiving domain, which takes them from everybody.
+
+# Inside a container 0.0.0.0, published on 127.0.0.1 only (compose.example.yaml).
+listen = 127.0.0.1:8787
+
+# Reports wait here until they are mailed, at most 300 and 30 days.
+spool = /spool
+
+# The mail servers of the domain in "to" (its MX records), first one first.
+# Without this line nothing is mailed and the reports stay in the spool.
+mail_server = mx.example.org, mx2.example.org
+
+# A name of its own for the sender. Its domain needs an SPF record with the
+# address of this server.
+from = report@send.example.org
+to = reports@example.org

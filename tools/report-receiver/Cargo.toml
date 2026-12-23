@@ -1,0 +1,19 @@
+[package]
+name = "caruspex-report-receiver"
+description = "Takes the anonymous problem reports of Caruspex and hands them to a mail server"
+publish = false
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+base64 = "0.23.1"
+jiff = { workspace = true }
+# The same TLS as the updater of the app, without anything new in Cargo.lock.
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+webpki-roots = "1"

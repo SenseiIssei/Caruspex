@@ -2,6 +2,8 @@
 
     py -I tools/sbom.py --out DIR      write one SBOM per platform into DIR
     py -I tools/sbom.py --check        build them twice, validate, write nothing
+    py -I tools/sbom.py --receiver FILE  the one of tools/report-receiver, a
+                                       program for a server, in no package
 
 One file per platform, named Caruspex-<version>-sbom-<platform>.cdx.json, so
 the names never collide with the packages, latest.json or the copies without
@@ -54,6 +56,10 @@ PLATFORMS = {
     "macos": [("aarch64-apple-darwin", None)],
     "android-arm64": [("aarch64-linux-android", None)],
 }
+
+# The workspace member that is in no package, and what it is built for.
+RECEIVER = "caruspex-report-receiver"
+RECEIVER_TARGET = "x86_64-unknown-linux-musl"
 
 # Fonts: file prefix -> (family, licence). All three are under the SIL OFL 1.1
 # (resources/fonts/OFL*.txt).
@@ -155,7 +161,8 @@ def rust_components(version: str, targets: list[tuple[str, str | None]]) -> tupl
     for target, only in targets:
         metadata = cargo_metadata(target)
         packages = {p["id"]: p for p in metadata["packages"]}
-        roots = [m for m in metadata["workspace_members"] if only is None or packages[m]["name"] == only]
+        roots = [m for m in metadata["workspace_members"]
+                 if (packages[m]["name"] != RECEIVER if only is None else packages[m]["name"] == only)]
         runtime, build_only, edges = walk_rust(metadata, roots)
 
         def ref(pid: str) -> str:
@@ -344,6 +351,26 @@ def build(platform: str, version: str) -> dict:
     return document
 
 
+def build_receiver(version: str) -> dict:
+    rust, depends, _ = rust_components(version, [(RECEIVER_TARGET, RECEIVER)])
+    root = next(c for c in rust if c["name"] == RECEIVER)
+    components = sorted((c for c in rust if c is not root), key=lambda c: c["bom-ref"])
+    root.pop("scope")
+    return {
+        "bomFormat": "CycloneDX",
+        "specVersion": "1.6",
+        "version": 1,
+        "metadata": {
+            "lifecycles": [{"phase": "build"}],
+            "component": root,
+            "properties": [{"name": "caruspex:rust-target", "value": RECEIVER_TARGET}],
+        },
+        "components": components,
+        "dependencies": [{"ref": c["bom-ref"], "dependsOn": sorted(depends.get(c["bom-ref"], ()))}
+                         for c in [root, *components]],
+    }
+
+
 def validate(document: dict, platform: str) -> list[str]:
     """The rules of the CycloneDX 1.6 JSON schema that this generator can break."""
     problems = []
@@ -377,12 +404,14 @@ def validate(document: dict, platform: str) -> list[str]:
             if r not in known:
                 problems.append(f"{platform}: dependency on unknown ref {r}")
     names = {c["name"] for c in document["components"] if c.get("scope") == "required"}
-    for must in ("tauri", "serde", "react", "three"):
+    for must in ("rustls", "serde") if platform == RECEIVER else ("tauri", "serde", "react", "three"):
         if must not in names:
             problems.append(f"{platform}: '{must}' is missing")
     for test_only in ("proptest",):
         if test_only in names:
             problems.append(f"{platform}: test-only crate '{test_only}' listed as required")
+    if platform != RECEIVER and RECEIVER in names:
+        problems.append(f"{platform}: '{RECEIVER}' is in no package")
     return problems
 
 
@@ -396,6 +425,14 @@ def render(document: dict) -> bytes:
 
 def main() -> int:
     arguments = sys.argv[1:]
+    if len(arguments) == 2 and arguments[0] == "--receiver":
+        document = build_receiver(workspace_version())
+        problems = validate(document, RECEIVER)
+        with open(arguments[1], "wb") as f:
+            f.write(render(document))
+        for p in problems:
+            print(f"sbom: {p}", file=sys.stderr)
+        return 1 if problems else 0
     check = "--check" in arguments
     out = arguments[arguments.index("--out") + 1] if "--out" in arguments else None
     if check == bool(out):

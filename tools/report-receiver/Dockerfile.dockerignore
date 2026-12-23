@@ -1,0 +1,10 @@
+# Only what cargo needs to read the workspace and to build this one program.
+**
+!Cargo.toml
+!Cargo.lock
+!crates
+!app/src-tauri/Cargo.toml
+!app/src-tauri/build.rs
+!app/src-tauri/src
+!tools/report-receiver
+**/target

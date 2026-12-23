@@ -1,0 +1,18 @@
+services:
+  report-receiver:
+    image: caruspex-report-receiver
+    restart: unless-stopped
+    init: true
+    # Only the web server on the same computer gets to it.
+    ports: ["127.0.0.1:8787:8787"]
+    volumes:
+      - ./receiver.conf:/config:ro
+      - ./spool:/spool
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 32m
+    pids_limit: 16
+    logging:
+      driver: json-file
+      options: { max-size: 1m, max-file: "2" }
