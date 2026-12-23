@@ -1746,6 +1746,19 @@ export class XrayScene {
     this.animateTo(target.clone().add(dir.multiplyScalar(d)), target);
   }
 
+  // Where the camera stands and looks, to give a later scene the same view.
+  view(): XrayView {
+    return { position: this.camera.position.toArray(), target: this.controls.target.toArray() };
+  }
+
+  lookFrom(view: XrayView): void {
+    this.tween = null;
+    this.camera.position.fromArray(view.position);
+    this.controls.target.fromArray(view.target);
+    this.controls.update();
+    this.invalidate();
+  }
+
   resetView(): void {
     this.animateTo(this.home.position.clone(), this.home.target.clone());
   }
@@ -2300,9 +2313,16 @@ export class XrayScene {
     this.glow.dispose();
     this.scene.environment?.dispose();
     this.renderer.dispose();
+    // Without this the graphics memory waits for the garbage collector.
+    this.renderer.forceContextLoss();
     canvas.remove();
     this.overlay.remove();
   }
+}
+
+export interface XrayView {
+  position: Vec3;
+  target: Vec3;
 }
 
 // Bodies the panels of body/ can draw; the others keep the smooth hull.

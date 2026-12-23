@@ -34,6 +34,7 @@
    beside it makes the page longer, not the car larger. */
 .xray-stage {
   position: relative;
+  container: xray-stage / inline-size;
   overflow: hidden;
   padding: 0;
   min-height: 520px;
@@ -225,10 +226,16 @@
   .xray-grid { grid-template-columns: minmax(0, 1fr); }
   .xray-stage { min-height: 460px; height: max(460px, calc(100vh - 260px)); }
 }
+/* No room for the legend and the help line side by side: the legend moves up
+   to the height of the tools. */
+@container xray-stage (max-width: 860px) {
+  .xray-legend { bottom: 40px; max-width: 38%; }
+  .xray-help { left: 14px; text-align: right; }
+}
 /* Phones: the car needs the room, fingers need no help line. */
 @media (max-width: 640px) {
   .xray-stage { min-height: 400px; }
   .xray-help, .xray-legend-note { display: none; }
-  .xray-legend { max-width: calc(100% - 28px); padding: 5px 10px; }
+  .xray-legend { bottom: 14px; max-width: calc(100% - 28px); padding: 5px 10px; }
   .xray-tools { bottom: 52px; }
 }
