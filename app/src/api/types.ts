@@ -251,6 +251,23 @@ export interface UsedCarMileageRow {
   km: number;
 }
 
+// What the car has counted since it was new. Numbers are -1 where the car
+// said nothing.
+export interface LifetimeRow {
+  // Whether the layout of distance and fuel was seen on enough cars.
+  confirmed: boolean;
+  distanceKm: number;
+  fuelLitres: number;
+  // l/100 km.
+  consumption: number;
+  // At most 50 hours of driving, or since the faults were cleared.
+  recentDistanceKm: number;
+  recentConsumption: number;
+  engineHours: number;
+  // km per hour with the engine running.
+  averageSpeed: number;
+}
+
 // Numbers are -1 where the car said nothing.
 export interface UsedCarRow {
   // 0 green, 1 yellow, 2 red.
@@ -264,6 +281,7 @@ export interface UsedCarRow {
   modelYear: number;
   // Engine (PID A6) first, then the other control units.
   mileage: UsedCarMileageRow[];
+  lifetime?: LifetimeRow | null;
   distanceSinceClearKm: number;
   minutesSinceClear: number;
   warmUps: number;
@@ -1158,7 +1176,8 @@ export interface AdviceInput {
   brand: string;
   // The fault memory has been read; tells "no faults" from "not read".
   faultsRead: boolean;
-  faults: { code: string; kind: string; stored: boolean; ecu: string; text: string }[];
+  // pending says it apart from the wording of kind, which is translated.
+  faults: { code: string; kind: string; stored: boolean; pending?: boolean; ecu: string; text: string }[];
   // null when PID 01 has not been read.
   milOn: boolean | null;
   readiness: { name: string; ready: boolean }[];

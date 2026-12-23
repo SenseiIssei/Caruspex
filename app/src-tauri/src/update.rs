@@ -1,7 +1,8 @@
 // Updates: one request to GitHub for latest.json of the newest release,
 // without anything about the car or the user. The manifest names one
 // package per platform with its minisign signature; a package is installed
-// only after the signature matches the public key built into the app.
+// only after the signature matches one of the two public keys built into the
+// app.
 //
 //   Windows  the Inno Setup installer, run silently; it keeps the install
 //            mode and folder of the installation it updates
@@ -31,13 +32,22 @@ const MAC_DMG: &str =
     "https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg";
 
 /// The public half of the release key, as `tauri signer generate` writes it
-/// (base64 of the minisign public key file). The private half only lives in
-/// the CI secret CARUSPEX_UPDATER_KEY.
+/// (base64 of the minisign public key file). The private half signs every
+/// release and is the CI secret CARUSPEX_UPDATER_KEY.
 const PUBLIC_KEY: &str = "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEEyQURGM0UzMzE1ODhBQkMKUldTOGlsZ3g0L090b2dITHJBVUxNZnlvL2ZhTnh4a3htZmpaQU9VdXRzMjQrRHN0U3pyREFOM2sK";
 
+/// The public half of the backup key. Its private half stays offline with the
+/// maintainer and signs only when the release key is lost or leaked, so that
+/// installed versions still take the next update (docs/cra/incident.md).
+const BACKUP_PUBLIC_KEY: &str = "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDAwNTA1MTk5RDU2NjRBNUMKUldSY1NtYlZtVkZRQUNSTzIwcDR4VkoxbVVJeDdUR21sR0VoY21wSFdzVFBLMG43QThneDdPK0QK";
+
+/// A package counts as genuine when one of these signed it.
+/// tools/release_assets.py reads both keys from this file.
+const PUBLIC_KEYS: [&str; 2] = [PUBLIC_KEY, BACKUP_PUBLIC_KEY];
+
 /// For tests only: another manifest address (https or file://) and,
-/// together with it, another public key. Without the address the key is
-/// ignored, so a stray variable cannot weaken a normal installation.
+/// together with it, another public key in place of both. Without the address
+/// the key is ignored, so a stray variable cannot weaken a normal installation.
 const TEST_URL_ENV: &str = "CARUSPEX_UPDATE_URL";
 const TEST_KEY_ENV: &str = "CARUSPEX_UPDATE_PUBKEY";
 
@@ -221,10 +231,12 @@ fn manifest_url() -> String {
     test_url().unwrap_or_else(|| MANIFEST_URL.to_string())
 }
 
-fn public_key_text() -> String {
+/// Checks a package against the keys of the app, or in a test run against
+/// the key of the test.
+fn verify_package(path: &Path, signature: &str) -> Result<(), String> {
     match (test_url(), std::env::var(TEST_KEY_ENV)) {
-        (Some(_), Ok(key)) if !key.is_empty() => key,
-        _ => PUBLIC_KEY.to_string(),
+        (Some(_), Ok(key)) if !key.is_empty() => verify_file(path, signature, &[&key]),
+        _ => verify_file(path, signature, &PUBLIC_KEYS),
     }
 }
 
@@ -318,14 +330,23 @@ fn decode_base64_text(text: &str) -> Result<String, String> {
     String::from_utf8(raw).map_err(|e| e.to_string())
 }
 
-/// Checks a file against a signature of `tauri signer sign` and a public key
-/// of `tauri signer generate`, both base64 as they write them. Only
-/// prehashed signatures (all that tauri writes) are accepted.
-pub fn verify_file(path: &Path, signature: &str, public_key: &str) -> Result<(), String> {
-    let key = PublicKey::decode(&decode_base64_text(public_key)?).map_err(|e| e.to_string())?;
+/// Checks a file against a signature of `tauri signer sign` and the public
+/// keys of `tauri signer generate`, all base64 as they write them; one of the
+/// keys has to match. Only prehashed signatures (all that tauri writes) are
+/// accepted.
+pub fn verify_file(path: &Path, signature: &str, public_keys: &[&str]) -> Result<(), String> {
     let signature =
         Signature::decode(&decode_base64_text(signature)?).map_err(|e| e.to_string())?;
-    let mut verifier = key.verify_stream(&signature).map_err(|e| e.to_string())?;
+    // A key that cannot be read matches nothing and does not block the other.
+    let keys: Vec<PublicKey> = public_keys
+        .iter()
+        .filter_map(|key| PublicKey::decode(&decode_base64_text(key).ok()?).ok())
+        .collect();
+    // The signature names its key, so the file is read only once.
+    let mut verifier = keys
+        .iter()
+        .find_map(|key| key.verify_stream(&signature).ok())
+        .ok_or("not signed with a known key")?;
     let mut file = File::open(path).map_err(|e| e.to_string())?;
     let mut buffer = vec![0u8; 64 * 1024];
     loop {
@@ -508,7 +529,7 @@ fn fetch_verified(
         let _ = std::fs::remove_file(target);
         return Err(error);
     }
-    let genuine = verify_file(target, &package.signature, &public_key_text())
+    let genuine = verify_package(target, &package.signature)
         .and_then(|()| check_signed_name(&package.signature, &package.url, &package.version));
     if genuine.is_err() {
         let _ = std::fs::remove_file(target);
@@ -866,37 +887,78 @@ mod tests {
     }
 
     #[test]
-    fn accepts_the_signed_file() {
+    fn accepts_a_file_signed_with_either_key() {
         let payload = Path::new(DATA).join("payload.bin");
-        let signature = fixture("payload.bin.sig");
-        let key = fixture("throwaway.pub");
-        assert_eq!(verify_file(&payload, &signature, &key), Ok(()));
+        let first = fixture("throwaway.pub");
+        let second = fixture("throwaway-2.pub");
+        let by_first = fixture("payload.bin.sig");
+        let by_second = fixture("payload.bin.2.sig");
+        for keys in [[first.as_str(), &second], [&second, &first]] {
+            assert_eq!(verify_file(&payload, &by_first, &keys), Ok(()));
+            assert_eq!(verify_file(&payload, &by_second, &keys), Ok(()));
+        }
+        // A key that cannot be read does not block the other one.
+        assert_eq!(verify_file(&payload, &by_second, &["", &second]), Ok(()));
+        assert_eq!(verify_file(&payload, &by_first, &[&first, "?"]), Ok(()));
     }
 
     #[test]
-    fn rejects_a_tampered_file_and_a_foreign_key() {
-        let signature = fixture("payload.bin.sig");
-        let key = fixture("throwaway.pub");
+    fn rejects_a_foreign_key() {
+        let payload = Path::new(DATA).join("payload.bin");
+        let first = fixture("throwaway.pub");
+        let second = fixture("throwaway-2.pub");
+        let by_first = fixture("payload.bin.sig");
+        let by_second = fixture("payload.bin.2.sig");
+        assert!(verify_file(&payload, &by_first, &[&second]).is_err());
+        assert!(verify_file(&payload, &by_second, &[&first]).is_err());
+        // The keys of the app signed neither.
+        assert!(verify_file(&payload, &by_first, &PUBLIC_KEYS).is_err());
+        assert!(verify_file(&payload, &by_second, &PUBLIC_KEYS).is_err());
+        assert!(verify_file(&payload, "not base64!", &[&first, &second]).is_err());
+        assert!(verify_file(&payload, &by_first, &["", ""]).is_err());
+        assert!(verify_file(&payload, &by_first, &[]).is_err());
+        // The number of the known key on a signature of the other one.
+        let decode = |text: &str| decode_base64_text(text).unwrap();
+        let raw = |text: &str| {
+            base64::engine::general_purpose::STANDARD
+                .decode(decode(text).lines().nth(1).unwrap())
+                .unwrap()
+        };
+        let mut forged = raw(&by_second);
+        forged[2..10].copy_from_slice(&raw(&first)[2..10]);
+        let encode = |bytes: &[u8]| base64::engine::general_purpose::STANDARD.encode(bytes);
+        let text = decode(&by_second);
+        let mut lines: Vec<String> = text.lines().map(str::to_string).collect();
+        lines[1] = encode(&forged);
+        let forged = encode((lines.join("\n") + "\n").as_bytes());
+        assert!(verify_file(&payload, &forged, &[&first, &second]).is_err());
+    }
+
+    #[test]
+    fn rejects_a_tampered_file() {
+        let first = fixture("throwaway.pub");
+        let second = fixture("throwaway-2.pub");
         let mut bytes = std::fs::read(Path::new(DATA).join("payload.bin")).unwrap();
         bytes[10] ^= 1;
         let dir = std::env::temp_dir().join(format!("caruspex-update-test-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let tampered = dir.join("payload.bin");
         std::fs::write(&tampered, &bytes).unwrap();
-        assert!(verify_file(&tampered, &signature, &key).is_err());
-        // The right file, but the release key did not sign it.
-        let payload = Path::new(DATA).join("payload.bin");
-        assert!(verify_file(&payload, &signature, PUBLIC_KEY).is_err());
-        assert!(verify_file(&payload, "not base64!", &key).is_err());
-        assert!(verify_file(&payload, &signature, "").is_err());
+        for signature in ["payload.bin.sig", "payload.bin.2.sig"] {
+            assert!(verify_file(&tampered, &fixture(signature), &[&first, &second]).is_err());
+        }
         let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
-    fn the_release_key_decodes() {
+    fn the_built_in_keys_decode() {
         let text = decode_base64_text(PUBLIC_KEY).unwrap();
         assert!(text.contains("A2ADF3E331588ABC"));
         assert!(PublicKey::decode(&text).is_ok());
+        let backup = decode_base64_text(BACKUP_PUBLIC_KEY).unwrap();
+        assert!(backup.contains("00505199D5664A5C"));
+        assert!(PublicKey::decode(&backup).is_ok());
+        assert_ne!(backup.lines().nth(1), text.lines().nth(1));
     }
 
     #[test]
@@ -998,7 +1060,7 @@ mod tests {
             verify_file(
                 &target,
                 &fixture("payload.bin.sig"),
-                &fixture("throwaway.pub")
+                &[&fixture("throwaway.pub")]
             ),
             Ok(())
         );

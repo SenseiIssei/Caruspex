@@ -1,0 +1,11 @@
+{
+ "c-lifetime-check-1": "Teller sinds nieuw past bij de kilometerstand",
+ "c-lifetime-check-2": "Afstand sinds de auto nieuw was: %1 km",
+ "c-lifetime-check-3": "Motorregeleenheid heeft minder kilometers geteld",
+ "c-lifetime-check-4": "Motorregeleenheid heeft meer kilometers geteld",
+ "c-lifetime-check-5": "Sinds de auto nieuw was heeft de motorregeleenheid %1 km geteld, de kilometerstand toont %2 km. Dat wijst op een teruggedraaide teller of een gebruikte regeleenheid, maar is geen bewijs: de getelde waarde is niet bevestigd.",
+ "c-lifetime-check-6": "Sinds de auto nieuw was heeft de motorregeleenheid %1 km geteld, de kilometerstand toont %2 km. Meestal is de regeleenheid vervangen of is de teller bij een reparatie teruggezet. De getelde waarde is niet bevestigd.",
+ "c-lifetime-check-7": "De motorregeleenheid heeft %1 km geteld, de kilometerstand toont %2 km. Deze teller loopt los van de kilometerteller. Dat pleit voor de kilometerstand, maar bewijst hem niet.",
+ "c-lifetime-check-8": "Zoveel heeft de motorregeleenheid geteld (niet bevestigde waarde). Vergelijk met het dashboard: toont dat duidelijk minder, vraag dan waarom.",
+ "c-lifetime-check-9": "Waarom heeft de motorregeleenheid meer kilometers geteld dan de kilometerteller? Is een van beide vervangen?"
+}

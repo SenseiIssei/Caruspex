@@ -442,6 +442,7 @@ pub fn run() {
             commands::stop_live,
             commands::send_raw,
             commands::read_monitors,
+            commands::read_lifetime,
             commands::run_health_check,
             commands::run_used_car_check,
             commands::probe_adapter,

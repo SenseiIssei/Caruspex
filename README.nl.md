@@ -50,6 +50,10 @@ Caruspex laat zien wat het vond, één klik verbindt. Het leest; fouten wissen o
 **Bijdragen:** code, vertalingen en testrapporten zijn welkom, zie [CONTRIBUTING.md](CONTRIBUTING.md) (in het Engels).
 <!-- /contrib -->
 
+<!-- ask -->
+**Een vraag of een probleem?** Stuur een mail naar [dev@senseiissei.dev](mailto:dev@senseiissei.dev) of schrijf op [GitHub](https://github.com/SenseiIssei/Caruspex/issues/new/choose), allebei is goed. Op GitHub kan iedereen meelezen. Laat het chassisnummer en andere privégegevens weg als je die niet wilt delen.
+<!-- /ask -->
+
 De naam komt van de *haruspex*, de Romeinse waarzegger die voortekenen las in ingewanden. Caruspex leest die van de auto.
 
 De applicatie spreekt 18 talen, zowel de interface als elke foutcodetekst: Engels, Duits, Spaans,

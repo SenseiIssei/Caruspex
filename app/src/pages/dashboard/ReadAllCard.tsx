@@ -8,6 +8,7 @@ import { navigate } from "../../shell/nav";
 import type { PageId } from "../../shell/pages";
 import { stopReading, useReadAll, type StepId, type StepState } from "../../state/readAll";
 import { useSession } from "../../state/session";
+import { hasFaults, isActive, unitName } from "../../lib/unitFaults";
 
 const tr = translator("caruspex::DashboardPage");
 const te = translator("caruspex::EcuPage");
@@ -77,7 +78,7 @@ function UnitsStep({ state }: { state: StepState }) {
   let text = "";
   if (state === "running" && unit) text = te("Frage %1 (%2 von %3)", unit.name, unit.index + 1, unit.total);
   else if (state === "done") {
-    text = te("%1 Steuergeräte gefunden, %2 davon mit Fehlern.", units.length, units.filter((u) => u.dtcs.length > 0).length);
+    text = te("%1 Steuergeräte gefunden, %2 davon mit Fehlern.", units.length, units.filter(hasFaults).length);
   } else if (state === "failed") {
     text =
       note ||
@@ -90,9 +91,9 @@ function UnitsStep({ state }: { state: StepState }) {
       {started && units.length > 0 ? (
         <ul className="read-all-units">
           {units.map((u) => (
-            <li key={`${u.request}-${u.response}`} className={u.dtcs.length > 0 ? "bad" : undefined}>
-              {u.name}
-              {u.dtcs.length > 0 ? <strong>{u.dtcs.length}</strong> : null}
+            <li key={`${u.request}-${u.response}`} className={hasFaults(u) ? "bad" : undefined}>
+              {unitName(u)}
+              {hasFaults(u) ? <strong>{u.dtcs.filter(isActive).length}</strong> : null}
               {!u.dtcsRead ? <span className="faint">{tr("Fehler nicht lesbar")}</span> : null}
             </li>
           ))}

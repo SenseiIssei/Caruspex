@@ -1,0 +1,11 @@
+{
+ "c-lifetime-check-1": "El contador desde nuevo coincide con el kilometraje",
+ "c-lifetime-check-2": "Distancia desde que el coche era nuevo: %1 km",
+ "c-lifetime-check-3": "La unidad de control del motor ha contado menos kilómetros",
+ "c-lifetime-check-4": "La unidad de control del motor ha contado más kilómetros",
+ "c-lifetime-check-5": "Desde que el coche era nuevo, la unidad de control del motor ha contado %1 km y el kilometraje indica %2 km. Es un indicio de un cuentakilómetros manipulado o de una unidad de control usada, pero no una prueba: el valor contado está sin confirmar.",
+ "c-lifetime-check-6": "Desde que el coche era nuevo, la unidad de control del motor ha contado %1 km y el kilometraje indica %2 km. Normalmente se cambió la unidad de control o se reinició su contador en una reparación. El valor contado está sin confirmar.",
+ "c-lifetime-check-7": "La unidad de control del motor ha contado %1 km y el kilometraje indica %2 km. El contador funciona aparte del cuentakilómetros. Eso habla a favor del kilometraje, pero no lo demuestra.",
+ "c-lifetime-check-8": "Esto es lo que ha contado la unidad de control del motor (valor sin confirmar). Compárelo con el cuadro de instrumentos: si marca claramente menos, pregunte por qué.",
+ "c-lifetime-check-9": "¿Por qué la unidad de control del motor ha contado más kilómetros que el cuentakilómetros? ¿Se cambió alguno de los dos?"
+}
