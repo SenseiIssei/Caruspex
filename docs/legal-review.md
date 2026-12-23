@@ -91,6 +91,14 @@ macOS, Android). This is a technical review against the licence texts and source
    text, place or serial number is kept. They back the brand by position 4, the exception to the position 7
    rule and the US model codes of Volkswagen, Audi and Porsche; the European ones follow the "type" of the
    approvals in the RDW register (CC0).
+   **Third round (2026-12-23).** The same two sources back the model from the VIN of Ford, Lincoln, Mercury, Nissan
+   and Infiniti for North America (complaints, positions 5 to 8) and of Peugeot, Citroën, DS and Opel (type and
+   variant in the RDW register, positions 4 to 8), in `crates/caruspex-vehicles/src/vin_models.rs`. Again only
+   counts were taken. New are the open vehicle registers of New Zealand (NZTA Waka Kotahi, Motor Vehicle Register,
+   MVR_Mar26) and Finland (Traficom, Ajoneuvojen avoin data, 2026-10-14), both CC BY 4.0 with the source named.
+   They hold the first 11 or 10 characters of the VIN with make, model and year, never a whole VIN; only the
+   pattern and the model were taken. They back the Fords from Europe, Thailand and India and check the PSA and
+   Nissan codes.
 4. **Manufacturer fault code texts: resolved as own compilation (2026-11-20).** No freely licensed data set of
    manufacturer codes exists (OBDb and Wikidata hold none; the open source scan tools with code lists are GPL).
    All 298 codes are kept as Caruspex's own compilation of facts (code number and meaning) in its own words;

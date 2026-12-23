@@ -287,3 +287,14 @@ Hyundai,Nexo,I,2018,0,suv,E,,,,,,,,,RDW 2018; EPA 2019
 Deepal,S05,I,2026,0,suv,EX,,,,,,,,,RDW e5*2018/858*00495 2026-03
 Deepal,S07,I,2026,0,suv,E,,,,,,,,,RDW e5*2018/858*00331 2026-03
 Dongfeng,Box,I,2024,0,hatch,E,,,,,,,,,RDW e13*2018/858*00822 2024-12
+# Cars that are not sold in Europe or the USA but that OBDb has values for. The
+# years are those of the generation, checked with the list in the OBDb repository.
+#@ market=
+Hyundai,HB20,I,2012,2019,hatch,P,,,,HB20S|HB20X,,,,,OBDb Hyundai-HB20
+Hyundai,HB20,II,2019,0,hatch,P,,,,HB20S|HB20X,,,,,OBDb Hyundai-HB20
+Hyundai,Verna,RB,2010,2019,sedan,PD,,,,Solaris|Accent,,,,,OBDb Hyundai-Verna
+Hyundai,Verna,HC,2017,2023,sedan,PD,,,,Accent,,,,,OBDb Hyundai-Verna
+Hyundai,Verna,BN7,2023,0,sedan,P,,,,Accent,,,,,OBDb Hyundai-Verna
+Kia,Sonet,QY,2020,0,suv,PD,,,,,,,,,OBDb Kia-Sonet
+Kia,Tasman,TK,2025,0,pickup,PD,,,,,,,,,OBDb Kia-Tasman
+GAC,Aion V,II,2024,0,suv,E,,,,Aion,,,,,OBDb GAC-Aion-V

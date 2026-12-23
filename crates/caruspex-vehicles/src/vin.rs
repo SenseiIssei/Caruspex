@@ -241,7 +241,7 @@ static WMI: &[WmiEntry] = &[
     w("WZ1", "Toyota Supra, gebaut von Magna Steyr", "Toyota", STD, NO_CODE, IN_AUSTRIA),
 
     // --- France ----------------------------------------------------------
-    w("VF1", "Renault", "Renault|Dacia|Alpine", UNK, NO_CODE, NO_COUNTRY),
+    w("VF1", "Renault", "Renault|Dacia|Alpine", NO_YEAR, NO_CODE, NO_COUNTRY),
     w("VF3", "Peugeot", "Peugeot", UNK, NO_CODE, NO_COUNTRY),
     w("VF9", "Bugatti Automobiles", "Bugatti", UNK, NO_CODE, NO_COUNTRY),
     w("VNK", "Toyota Motor Manufacturing France", "Toyota", UNK, NO_CODE, NO_COUNTRY),
@@ -400,6 +400,12 @@ static WMI: &[WmiEntry] = &[
     w("LFP", "FAW Car (Hongqi, Bestune)", "Hongqi", STD, NO_CODE, NO_COUNTRY),
     w("RLL", "VinFast", "VinFast", STD, NO_CODE, NO_COUNTRY),
     w("MAJ", "Ford India", "Ford", UNK, NO_CODE, NO_COUNTRY),
+    // The next ones after the vehicle registers of Finland and New Zealand.
+    w("MPB", "Ford Thailand", "Ford", UNK, NO_CODE, NO_COUNTRY),
+    w("MDH", "Nissan Motor India", "Nissan", NO_YEAR, NO_CODE, NO_COUNTRY),
+    w("MHB", "Nissan Motor Indonesia", "Nissan", NO_YEAR, NO_CODE, NO_COUNTRY),
+    w("MNT", "Nissan Motor Thailand", "Nissan", NO_YEAR, NO_CODE, NO_COUNTRY),
+    w("VNV", "Nissan (Renault)", "Nissan", NO_YEAR, NO_CODE, IN_FRANCE),
     w("ML3", "Mitsubishi Motors (Thailand)", "Mitsubishi", UNK, NO_CODE, NO_COUNTRY),
 
     // --- USA: General Motors --------------------------------------------
@@ -1203,7 +1209,8 @@ pub fn decode_vin(input: &str, current_year: i32) -> VinInfo {
     // car built to US rules, including the position 7 rule below.
     let us_rules = info.north_america || (!chinese && info.check_digit_ok);
 
-    info.plant = char::from(vb[10]);
+    let ford_europe = crate::vin_models::ford_year_at_11(&v);
+    info.plant = char::from(vb[if ford_europe { 6 } else { 10 }]);
     info.serial = substr(&v, 11, usize::MAX);
 
     if info.wmi == "JTM" && SUBARU_JTM.contains(&substr(&v, 3, 5).as_str()) {
@@ -1254,13 +1261,13 @@ pub fn decode_vin(input: &str, current_year: i32) -> VinInfo {
     }
 
     // Model year from position 10.
-    info.year_code = char::from(vb[9]);
+    info.year_code = char::from(vb[if ford_europe { 10 } else { 9 }]);
     let mut rule = match wmi {
         Some(w) => w.year_rule,
         None if info.north_america || chinese => STD,
         None => UNK,
     };
-    if us_rules || chinese {
+    if us_rules || chinese || ford_europe {
         rule = STD;
     }
     if wmi.is_some_and(|w| w.code_rule == MB) && !info.model_code.is_empty() && !us_rules {
@@ -1268,7 +1275,13 @@ pub fn decode_vin(input: &str, current_year: i32) -> VinInfo {
         rule = NO_YEAR;
     }
 
-    let base = vin_base_year(info.year_code);
+    // Until about 2009 Peugeot and Citroën wrote a fixed digit per model there.
+    let psa_digit = matches!(info.wmi.as_str(), "VF3" | "VF7") && is_digit(vb[9]);
+    let base = if psa_digit {
+        0
+    } else {
+        vin_base_year(info.year_code)
+    };
     if rule == NO_YEAR {
         info.notes.push(
             l(
@@ -1295,7 +1308,7 @@ pub fn decode_vin(input: &str, current_year: i32) -> VinInfo {
     }
 
     let max_year = current_year + 1;
-    if us_rules && !NO_POSITION_7_RULE.contains(&info.wmi.as_str()) {
+    if us_rules && !ford_europe && !NO_POSITION_7_RULE.contains(&info.wmi.as_str()) {
         // US rule since model year 2010: a letter at position 7 marks the
         // second cycle (2010-2039), a digit the first one (1980-2009). Some
         // makers wrote letters there before 2010 too, and Tesla (founded

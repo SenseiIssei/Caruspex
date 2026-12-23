@@ -119,7 +119,10 @@ Ford,Taurus,I,1986,1991,sedan,P,,,,,,,,
 Ford,Taurus,II,1992,1995,sedan,P,,,,,,,,
 Ford,Taurus,III,1996,1999,sedan,P,,,dashleft,,,,,
 Ford,Taurus,IV,2000,2007,sedan,P,,,dashleft,,,,,
-Ford,Taurus,V,2008,2009,sedan,P,,,dashleft,Five Hundred,,,,
+Ford,Taurus,V,2008,2009,sedan,P,,,dashleft,,,,,
+Ford,Five Hundred,I,2005,2007,sedan,P,,,,,,,,,NHTSA complaints 2005 to 2007
+Ford,Freestyle,I,2005,2007,suv,P,,,,,,,,,NHTSA complaints 2005 to 2007
+Ford,Contour,I,1995,2000,sedan,P,,,,,,,,,NHTSA complaints 1995 to 2000
 Ford,Taurus,VI,2010,2019,sedan,P,,,dashleft,,,,,
 Ford,Fusion,I,2006,2012,sedan,PH,,,dashleft,,,,,
 Ford,Fusion,II,2013,2020,sedan,PHX,,,dashleft,Mondeo,,,,
@@ -155,13 +158,18 @@ Lincoln,MKX,I,2007,2015,suv,P,,,dashleft,,,,,
 Lincoln,Nautilus,I,2016,2023,suv,P,,,dashleft,MKX,,,,
 Lincoln,Nautilus,II,2024,0,suv,PH,,,,,,,,,EPA 2024
 Lincoln,Aviator,II,2020,0,suv,PX,,,dashleft,,,,,
-Lincoln,Corsair,I,2020,0,suv,PX,,,dashleft,MKC,,,,
+Lincoln,Corsair,I,2020,0,suv,PX,,,dashleft,,,,,
+Lincoln,MKC,I,2015,2019,suv,P,,,,,,,,,NHTSA complaints 2015 to 2019
+Lincoln,MKS,I,2009,2016,sedan,P,,,,,,,,,NHTSA complaints 2009 to 2016
+Lincoln,MKT,I,2010,2019,suv,P,,,,,,,,,NHTSA complaints 2010 to 2019
 Mercury,Grand Marquis,III,1992,1997,sedan,P,,,,,,,,
 Mercury,Grand Marquis,IV,1998,2011,sedan,P,,,dashleft,,,,,
 Mercury,Sable,III,1996,1999,sedan,P,,,dashleft,,,,,
 Mercury,Sable,IV,2000,2005,sedan,P,,,dashleft,,,,,
 Mercury,Mountaineer,I,1997,2001,suv,P,,,dashleft,,,,,
 Mercury,Mountaineer,II,2002,2010,suv,P,,,dashleft,,,,,
+Mercury,Montego,I,2005,2007,sedan,P,,,,,,,,,NHTSA complaints 2005 to 2007
+Mercury,Monterey,I,2004,2007,mpv,P,,,,,,,,,NHTSA complaints 2004 to 2007
 Mercury,Milan,I,2006,2011,sedan,PH,,,dashleft,,,,,
 Mercury,Mariner,I,2005,2011,suv,PH,,,dashleft,,,,,
 Mercury,Villager,I,1993,2002,mpv,P,,,,,,,,
@@ -375,3 +383,17 @@ Saturn,Astra,I,2008,2009,hatch,P,,,dashleft,Opel Astra H,,,,
 Hummer,H1,I,1992,2006,suv,PD,,,,,,,,
 Hummer,H2,I,2003,2009,suv,P,,,dashleft,,,,,
 Hummer,H3,I,2006,2010,suv,P,,,dashleft,H3T,,,,
+# Cars that are not sold in Europe or the USA but that OBDb has values for. The
+# years are those of the generation, checked with the list in the OBDb repository.
+#@ market=eu
+Ford,Everest,I,2003,2015,suv,PD,,,,,,,,,OBDb Ford-Everest
+Ford,Everest,II,2015,2022,suv,PD,,,,,,,,,OBDb Ford-Everest
+Ford,Everest,III,2022,0,suv,PD,,,,,,,,,OBDb Ford-Everest
+Ford,Territory,I,2004,2011,suv,P,,,,SX|SY,,,,,OBDb Ford-Territory
+Ford,Territory,II,2011,2016,suv,PD,,,,SZ,,,,,OBDb Ford-Territory
+Ford,Territory,CX743,2018,0,suv,PH,,,,Equator Sport,,,,,OBDb Ford-Territory
+Chevrolet,Onix,I,2012,2019,hatch,P,,,,Prisma,,,,,OBDb Chevrolet-Onix
+Chevrolet,Onix,II,2019,0,hatch,P,,,,Onix Plus,,,,,OBDb Chevrolet-Onix
+Chevrolet,Sail,II,2010,2015,sedan,P,,,,,,,,,OBDb Chevrolet-Sail
+Chevrolet,Sail,III,2015,0,sedan,P,,,,,,,,,OBDb Chevrolet-Sail
+Chevrolet,Spin,I,2012,0,mpv,P,,,,,,,,,OBDb Chevrolet-Spin

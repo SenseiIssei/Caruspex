@@ -121,6 +121,8 @@ export async function identifyVin(vinText: string): Promise<IdentifiedVehicle> {
       const parts: string[] = [];
       if (year > 0) parts.push(t(V, "Baujahr etwa %1", year));
       if (info?.country) parts.push(info.country);
+      // "3008 / 5008": the few models the VIN leaves open.
+      if (match?.narrowed) parts.push([...new Set(match.alternatives.map((g) => g.model))].join(" / "));
       parts.push(t(V, "Modell nicht eindeutig"));
       return { ...v, known: true, brand, codeBrand: brand || info?.codeBrand || "", title, year, subtitle: parts.join(" · ") };
     }

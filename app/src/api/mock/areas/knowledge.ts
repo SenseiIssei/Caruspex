@@ -838,7 +838,7 @@ function hasCode(g: GenRecord, code: string): boolean {
 
 // Best catalog guess for a decoded VIN (catalog::matchVin).
 function matchVin(data: CatalogData, vin: VinInfo): CatalogMatch {
-  const m: CatalogMatch = { generation: null, brand: "", year: vin.modelYear, confidence: 0, alternatives: [], reason: "" };
+  const m: CatalogMatch = { generation: null, brand: "", year: vin.modelYear, confidence: 0, alternatives: [], narrowed: false, reason: "" };
   const brandList = vin.brandCandidates.length > 0 ? vin.brandCandidates : vin.brand ? [vin.brand] : [];
   if (brandList.length === 0) {
     m.reason = L("Der Hersteller ist unbekannt, daher gibt es keinen Treffer im Katalog.",

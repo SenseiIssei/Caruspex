@@ -229,3 +229,10 @@ Isuzu,D-Max,III,2020,0,pickup,DE,,,dashleft,,,,,
 #@ market=na
 Isuzu,Rodeo,UE,1998,2004,suv,P,,,dashleft,,,,,
 Isuzu,Ascender,I,2003,2008,suv,P,,,dashleft,,,,,
+# Cars that are not sold in Europe or the USA but that OBDb has values for. The
+# years are those of the generation, checked with the list in the OBDb repository.
+#@ market=
+Daihatsu,Hijet,S500,2014,0,van,P,,,,,,,,,OBDb Daihatsu-Hijet
+Mazda,B-Serie,UN,1998,2006,pickup,PD,,,,B-Series|B2500|Bravo,,,,,OBDb Mazda-B-Series-Pickup
+#@ market=na
+Mazda,B-Serie,USA,1994,2010,pickup,P,,,,B-Series|B2300|B3000|B4000,Technik vom Ford Ranger der USA.,Technology of the US Ford Ranger.,,,OBDb Mazda-B-Series-Pickup

@@ -146,3 +146,7 @@ Maserati,Levante,I,2016,2024,suv,PDH,,,,,,,,
 Maserati,MC20,I,2020,0,coupe,P,,,,MCPura,,,,,EPA 2026 (as MCPura)
 Maserati,Grecale,I,2022,0,suv,HE,,,,Folgore,,,,
 Maserati,GranTurismo,II,2023,0,coupe,PE,,,,GranCabrio|Folgore,,,,
+# Cars that are not sold in Europe or the USA but that OBDb has values for. The
+# years are those of the generation, checked with the list in the OBDb repository.
+#@ market=
+Fiat,Fastback,I,2022,0,suv,P,,,,,,,,,OBDb FIAT-Fastback

@@ -15,3 +15,4 @@ mod generated {
 }
 pub mod vehicles;
 pub mod vin;
+mod vin_models;

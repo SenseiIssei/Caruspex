@@ -1014,6 +1014,8 @@ export interface CatalogMatch {
   year: number;
   confidence: number;
   alternatives: VehicleGenerationInfo[];
+  // Without a generation: the VIN leaves only these few models open.
+  narrowed: boolean;
   reason: string;
 }
 

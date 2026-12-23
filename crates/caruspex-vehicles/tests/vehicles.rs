@@ -131,6 +131,12 @@ fn european_model_years_keep_the_alternative() {
     let no_year = decode_vin("WBAAA11000C123456", 2026);
     assert!(no_year.model_years.is_empty());
     assert_eq!(no_year.model_year, 0);
+
+    // Renault and Dacia: 5 at position 10 is not 2005. In the Finnish register
+    // it is the year of 147 of 52,735 cars built from 2005 on.
+    for vin in ["UU1DJF00550123456", "VF1RFA00550123456"] {
+        assert_eq!(decode_vin(vin, 2026).model_year, 0, "{vin}");
+    }
 }
 
 #[test]
@@ -263,7 +269,7 @@ fn tesla_writes_the_model_into_position_4() {
 #[test]
 fn without_a_model_code_the_brand_is_still_known() {
     let _g = lock();
-    let m = catalog::match_vin(&decode_vin("VF7AAAAAAAA000001", 2026));
+    let m = catalog::match_vin(&decode_vin("VF7ZZZZZZAA000001", 2026));
     assert!(m.confidence <= 30);
     assert!(!m.reason.is_empty());
 
@@ -1098,4 +1104,138 @@ fn the_vin_of_a_4runner_of_2003_or_2004_is_known() {
     ] {
         assert!(!catalog::vin_never_over_can(other), "{other}");
     }
+}
+
+/// Model of the pick, or the models that stay open.
+fn models_of(vin: &str) -> (String, bool) {
+    let m = catalog::match_vin(&decode_vin(vin, 2026));
+    match m.generation {
+        Some(g) => (format!("{} {} {}", g.brand, g.model, g.generation), false),
+        None if m.narrowed => {
+            let l: Vec<_> = m.alternatives.iter().map(|g| g.model).collect();
+            (l.join("|"), true)
+        }
+        None => (String::new(), false),
+    }
+}
+
+#[test]
+fn ford_and_nissan_for_north_america_name_the_model() {
+    let _g = lock();
+    for (vin, want) in [
+        ("1FTFW1E50MKA00001", "Ford F-150 XIV"),
+        ("1FT6W1EV0NWA00001", "Ford F-150 Lightning I"),
+        ("1FT8W2BT0GEA00001", "Ford F-250 Super Duty II"),
+        ("1FMCU9G90EUA00001", "Ford Escape III"),
+        ("3FA6P0H70DRA00001", "Ford Fusion II"),
+        ("1FA6P8CF0PF100001", "Ford Mustang S550"),
+        ("3FMTK3SU0MMA00001", "Ford Mustang Mach-E I"),
+        ("2LMDJ8JK0CBL00001", "Lincoln MKX I"),
+        ("2LMPJ8LP0JBL00001", "Lincoln Nautilus I"),
+        ("4M2CN8B70AKJ00001", "Mercury Mariner I"),
+        ("1N4AL3AP0FC100001", "Nissan Altima L33"),
+        ("1N4AZ0CP0DC400001", "Nissan Leaf ZE0"),
+        ("JN8AZ08W03W200001", "Nissan Murano Z50"),
+        ("5N1AT2MV0LC700001", "Nissan Rogue T32"),
+        ("5N1DL0MN0KC500001", "Infiniti QX60 L50"),
+        ("JNKCA31A01T000001", "Infiniti I30 A33"),
+        ("JNRDR09Y02W200001", "Infiniti QX4 I"),
+    ] {
+        let vin = with_check_digit(vin);
+        assert_eq!(models_of(&vin), (want.to_string(), false), "{vin}");
+    }
+    // The code of the Taurus was that of the Five Hundred before.
+    let taurus = |vin: &str| models_of(&with_check_digit(vin)).0;
+    assert_eq!(taurus("1FAHP24W08G100001"), "Ford Taurus V");
+    assert_eq!(taurus("1FAFP24105G100001"), "Ford Five Hundred I");
+    // The same code for the MKC and, from 2020, the Corsair.
+    assert_eq!(taurus("5LMCJ1C90HUL00001"), "Lincoln MKC I");
+    assert_eq!(taurus("5LMCJ1C90LUL00001"), "Lincoln Corsair I");
+    // A code nobody counted: nothing is claimed.
+    let m = catalog::match_vin(&decode_vin(&with_check_digit("5LMCZ9Z90HUL00001"), 2026));
+    assert!(m.generation.is_none() && !m.narrowed);
+}
+
+#[test]
+fn nissan_for_europe_writes_the_generation_into_the_vin() {
+    let _g = lock();
+    for (vin, want) in [
+        ("SJNFAAJ10U1234567", "Nissan Qashqai J10"),
+        ("SJNFBNJ11U1234567", "Nissan Qashqai J11"),
+        ("SJNFAAZE1U0012345", "Nissan Leaf ZE1"),
+        ("SJNFAAF15U1234567", "Nissan Juke F15"),
+        ("JN1TBNT32U0012345", "Nissan X-Trail T32"),
+        ("JN1T33TA5U0012345", "Nissan X-Trail T33"),
+        ("VNVK14G0012345678", "Nissan Micra K14"),
+        ("MDHFBUK13U0012345", "Nissan Micra K13"),
+        ("VSKCVND40U0012345", "Nissan Navara D40"),
+        ("VSKHAAME0U0012345", "Nissan NV200 M20"),
+    ] {
+        assert_eq!(models_of(vin), (want.to_string(), false), "{vin}");
+    }
+}
+
+#[test]
+fn psa_names_the_model_or_the_few_that_share_the_code() {
+    let _g = lock();
+    for (vin, want) in [
+        ("VF3CCHMZ6ET000001", "Peugeot 208 I"),
+        ("VF3CUHNZTFY000001", "Peugeot 2008 I"),
+        ("VR3UPHNKXLT000001", "Peugeot 208 II"),
+        ("VF32AKFWA44000001", "Peugeot 206 I"),
+        ("VF7SXHMZ6JT000001", "Citroën C3 III"),
+        ("VF7SA5FS0BW000001", "DS DS 3 I"),
+        ("VR1URHNKKL1000001", "DS DS 3 Crossback I"),
+        ("VF7PNCFB489000001", "Citroën C1 I"),
+        ("VXKUPHNKKL4000001", "Opel Corsa F"),
+        ("VXKUSHNKKM1000001", "Opel Mokka B"),
+        ("VF7SHHMZ0CT000001", "Citroën C3 Picasso I"),
+        ("VF3DDHMZ6EJ000001", "Peugeot 301 I"),
+    ] {
+        assert_eq!(models_of(vin), (want.to_string(), false), "{vin}");
+    }
+    assert_eq!(
+        models_of("VF3MRHNYHHS000001"),
+        ("3008|5008".to_string(), true)
+    );
+    // A code used again: the year decides. The digit of an old car is none.
+    assert_eq!(models_of("VF38ERHRH81000001").0, "Peugeot 406 I");
+    assert_eq!(models_of("VF38ERHRHBL000001").0, "Peugeot 508 I");
+    let v = decode_vin("VF38ERHRH81000001", 2026);
+    assert!(v.model_years.is_empty() && !v.notes.is_empty());
+    // The Citroën and the DS of one code: the brand stays with the car.
+    let m = catalog::match_vin(&decode_vin("VF7NXRHE8CY000001", 2026));
+    assert_eq!(m.brand, "DS");
+}
+
+#[test]
+fn a_european_ford_has_year_and_model_elsewhere() {
+    let _g = lock();
+    // Positions 7 to 10 are plant and model, 11 is the year.
+    let v = decode_vin("WF0DXXGAKDFA12345", 2026);
+    assert_eq!((v.year_code, v.model_year), ('F', 2015));
+    for (vin, want) in [
+        ("WF0DXXGAKDFA12345", "Ford Fiesta Mk6"),
+        ("WF0AXXWPMAFA12345", "Ford Kuga II"),
+        ("WF02XXERK2MA12345", "Ford Puma II"),
+        ("WF01XXERK1JA12345", "Ford EcoSport B515"),
+        ("WF02XXERK1SA12345", "Ford Puma II"),
+        ("WF0FXXGBBFVA12345", "Ford Mondeo Mk2"),
+        ("WF0FXXGBBFMA12345", "Ford Sierra I"),
+        ("WF0TK3SU0MMA12345", "Ford Mustang Mach-E I"),
+        ("WF0HXXTTGHHA12345", "Ford Transit Mk8"),
+        ("WF03XXTTGHLA12345", "Ford Transit Custom I"),
+        ("MPBCMFF60NX123456", "Ford Ranger P703"),
+    ] {
+        assert_eq!(models_of(vin), (want.to_string(), false), "{vin}");
+    }
+    // The Transit Connect III keeps its year at position 10.
+    assert_eq!(decode_vin("WF0EXXSK1PR123456", 2026).model_year, 2023);
+    // A code no register shows: nothing is claimed.
+    let m = catalog::match_vin(&decode_vin("WF0AXXQQQQSA12345", 2026));
+    assert!(m.generation.is_none() && !m.narrowed);
+    // The Focus RS for the USA follows the American layout.
+    let us = with_check_digit("WF0DP3TH0H4100001");
+    assert_eq!(decode_vin(&us, 2026).model_year, 2017);
+    assert_eq!(models_of(&us).0, "Ford Focus Mk3");
 }

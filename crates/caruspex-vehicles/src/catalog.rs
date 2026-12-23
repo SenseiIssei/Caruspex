@@ -304,6 +304,8 @@ pub struct CatalogMatch {
     pub confidence: i32,
     /// Other generations that fit.
     pub alternatives: Vec<&'static VehicleGeneration>,
+    /// Without a generation: the VIN leaves only these few models open.
+    pub narrowed: bool,
     /// How the guess came about.
     pub reason: String,
 }
@@ -315,7 +317,7 @@ fn end_year(g: &VehicleGeneration) -> i32 {
     if g.year_to != 0 { g.year_to } else { OPEN_END }
 }
 
-fn covers(g: &VehicleGeneration, year: i32) -> bool {
+pub(crate) fn covers(g: &VehicleGeneration, year: i32) -> bool {
     year >= g.year_from && year <= end_year(g)
 }
 
@@ -915,7 +917,44 @@ pub fn match_vin(vin: &VinInfo) -> CatalogMatch {
         }
     }
 
-    // 2. Brand and year only: everything of that brand built in that year.
+    // 2. The models behind the other positions (Ford, Nissan, PSA).
+    let found = crate::vin_models::find(vin);
+    if let Some(&g) = found.first() {
+        let year_fits =
+            |g: &VehicleGeneration| vin.model_years.iter().copied().find(|&y| covers(g, y));
+        m.brand = if found.iter().all(|o| o.brand == g.brand) {
+            g.brand.to_string()
+        } else {
+            String::new()
+        };
+        if found.len() == 1 {
+            m.generation = Some(g);
+            m.confidence = if vin.model_year_certain { 95 } else { 85 };
+            if !vin.model_year_certain {
+                m.year = year_fits(g).unwrap_or(0);
+            }
+            m.reason = l(
+                "Das Modell steht in der Fahrgestellnummer.",
+                "The model is in the VIN.",
+            )
+            .to_string();
+        } else {
+            m.narrowed = true;
+            m.confidence = 45;
+            if !vin.model_year_certain {
+                m.year = found.iter().find_map(|g| year_fits(g)).unwrap_or(0);
+            }
+            m.alternatives = found;
+            m.reason = l(
+                "Die Fahrgestellnummer grenzt das Modell nur ein. Bitte aus der Liste wählen.",
+                "The VIN only narrows the model down. Please pick it from the list.",
+            )
+            .to_string();
+        }
+        return m;
+    }
+
+    // 3. Brand and year only: everything of that brand built in that year.
     for &year in &vin.model_years {
         for g in t {
             if brand_fits(g) && covers(g, year) {

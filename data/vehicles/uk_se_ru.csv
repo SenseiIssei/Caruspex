@@ -182,3 +182,12 @@ MG,S5,I,2025,0,suv,E,,,dashleft,S5 EV,,,,
 MG,MG4 EV Urban,I,2026,0,hatch,E,,,,MG4 Urban,,,,,RDW e4*2018/858*00271 2026-04
 MG,S6,I,2026,0,suv,E,,,,S6 EV,,,,,RDW e9*2018/858*11692 2026-01
 MG,S9,I,2026,0,suv,X,,,,S9 PHEV,,,,,RDW e9*2018/858*11740 2026-04
+# Cars that are not sold in Europe or the USA but that OBDb has values for. The
+# years are those of the generation, checked with the list in the OBDb repository.
+#@ market=
+MG,GT,I,2015,2019,sedan,P,,,,MG GT,,,,,OBDb MG-MG-GT
+MG,GT,II,2020,0,sedan,P,,,,MG GT,,,,,OBDb MG-MG-GT
+MG,MG7,I,2007,2013,sedan,P,,,,,,,,,OBDb MG-MG7
+MG,MG7,II,2023,0,sedan,P,,,,,,,,,OBDb MG-MG7
+MG,One,I,2021,0,suv,P,,,,MG One,,,,,OBDb MG-One
+MG,RX9,I,2023,0,suv,P,,,,,,,,,OBDb MG-RX9

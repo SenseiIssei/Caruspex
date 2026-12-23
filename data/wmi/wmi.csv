@@ -34,7 +34,7 @@ XP7,Tesla Gigafactory Berlin-Brandenburg,Tesla,STD,TESLA,IN_GERMANY
 VF2,Renault,Renault,UNK,NO_CODE,NO_COUNTRY
 VF6,Renault Trucks,Renault Trucks|Renault,UNK,NO_CODE,NO_COUNTRY
 VS5,Renault España,Renault,UNK,NO_CODE,NO_COUNTRY
-VFA,Alpine,Alpine,UNK,NO_CODE,NO_COUNTRY
+VFA,Alpine,Alpine,NO_YEAR,NO_CODE,NO_COUNTRY
 VR3,Peugeot (Stellantis),Peugeot,UNK,NO_CODE,NO_COUNTRY
 VF7,Citroën,Citroën|DS,UNK,NO_CODE,NO_COUNTRY
 VR7,Citroën (Stellantis),Citroën,UNK,NO_CODE,NO_COUNTRY
@@ -56,7 +56,7 @@ TMA,Hyundai Motor Manufacturing Czech,Hyundai,STD,NO_CODE,NO_COUNTRY
 TSM,Magyar Suzuki,Suzuki,UNK,NO_CODE,NO_COUNTRY
 TW1,Toyota Caetano Portugal,Toyota,UNK,NO_CODE,NO_COUNTRY
 U6Y,Kia Slovakia (SUV),Kia,STD,NO_CODE,NO_COUNTRY
-UU1,Dacia,Dacia,UNK,NO_CODE,NO_COUNTRY
+UU1,Dacia,Dacia,NO_YEAR,NO_CODE,NO_COUNTRY
 UU6,Daewoo Automobile Romania,Daewoo,UNK,NO_CODE,NO_COUNTRY
 VSK,Nissan Motor Ibérica,Nissan,UNK,NO_CODE,NO_COUNTRY
 VSE,Santana Motor (Suzuki),Suzuki,UNK,NO_CODE,NO_COUNTRY
