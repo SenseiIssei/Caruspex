@@ -15,6 +15,8 @@ const DAYS: u64 = 30;
 /// Numbers of sent reports that are kept.
 const SENT: usize = 50;
 const SENT_FILE: &str = "sent.json";
+/// A file that is being written.
+const PART: &str = "part";
 const AUTOMATIC: &str = "-auto.json";
 
 /// A report that waits. `id` is its file name.
@@ -37,7 +39,7 @@ pub struct Sent {
 }
 
 pub struct Queue {
-    dir: PathBuf,
+    pub dir: PathBuf,
 }
 
 /// "1798034400-2-auto.json" to when it was put there; None for any other file.
@@ -46,6 +48,11 @@ fn when_of(name: &str) -> Option<u64> {
     let rest = rest.strip_suffix("-auto").unwrap_or(rest);
     rest.parse::<u32>().ok()?;
     when.parse().ok()
+}
+
+/// Whether a file of this name in the folder is one of the queue.
+pub fn is_ours(name: &str) -> bool {
+    when_of(name).is_some() || name == SENT_FILE || name == PART
 }
 
 impl Queue {
@@ -93,7 +100,7 @@ impl Queue {
 
     /// The whole file or none: a half one would be sent as it is.
     fn write(&self, name: &str, text: &str) -> io::Result<()> {
-        let part = self.dir.join("part");
+        let part = self.dir.join(PART);
         fs::write(&part, text)?;
         fs::rename(&part, self.dir.join(name))
     }

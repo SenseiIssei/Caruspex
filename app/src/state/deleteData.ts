@@ -4,11 +4,14 @@
 // and writes it back.
 import { call } from "../api";
 import { closeGarage } from "./garage";
+import { problemStore } from "./problem";
 
 // Returns the files that could not be deleted; restart() follows once the
 // user has read about them.
 export async function deleteAllData(): Promise<string[]> {
   closeGarage();
+  // No report is sent by itself any more, and a waiting one is not tried again.
+  problemStore.set({ open: null, receiver: false });
   await call("close_adapter").catch(() => undefined);
   const left = await call("delete_all_data");
   localStorage.clear();

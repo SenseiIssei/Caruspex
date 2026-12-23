@@ -814,12 +814,14 @@ pub fn delete_all_data(app: AppHandle, state: State<'_, AppState>) -> Result<Vec
     let cache = app.path().app_cache_dir().ok().map(|dir| dir.join("files"));
     #[cfg(not(target_os = "android"))]
     let cache: Option<PathBuf> = None;
-    let left = crate::wipe::delete_all(&crate::wipe::Places {
+    let places = crate::wipe::Places {
         config_dir: &state.config_dir,
         garage: &state.garage_path,
         crash_reports: crate::crash::dir().map(PathBuf::as_path),
+        problem_reports: state.problems.dir(),
         cache: cache.as_deref(),
-    });
+    };
+    let left = state.problems.wipe(|| crate::wipe::delete_all(&places));
     if let Ok(mut trip) = state.trip.lock() {
         *trip = measure::Trip::default();
     }

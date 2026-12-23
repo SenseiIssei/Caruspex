@@ -164,7 +164,7 @@ export default function SettingsPage() {
       title: td("Alle Daten löschen"),
       text: (
         <>
-          <p>{td("Das löscht auf diesem Gerät die Garage mit allen Autos und ihrem Verlauf, die Einstellungen und die Absturz- und Testberichte. Das lässt sich nicht rückgängig machen.")}</p>
+          <p>{td("Das löscht auf diesem Gerät die Garage mit allen Autos und ihrem Verlauf, die Einstellungen und die Problem-, Absturz- und Testberichte. Das lässt sich nicht rückgängig machen.")}</p>
           <p>{td("Am Auto ändert sich nichts.")}</p>
           <p>{td("Willst du die Garage behalten, sichere sie vorher auf der Seite Garage. Dateien, die du selbst gespeichert hast, bleiben: Berichte, Aufnahmen, Protokolle und Sicherungen.")}</p>
         </>
