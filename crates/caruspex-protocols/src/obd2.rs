@@ -9,6 +9,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use caruspex_data::dtc::{decode_dtc, is_throttle_dtc, lookup_dtc};
+use caruspex_data::failure_types::failure_type_text;
 use caruspex_data::monitor_tests::{
     monitor_component_name, monitor_scale, monitor_test_name, monitor_test_name_can, oxygen_scale,
     oxygen_test_name,
@@ -25,6 +26,7 @@ use crate::ecu_address::{EcuRole, ecu_display_name, ecu_role};
 use crate::uds::cut_list_error;
 
 mod on_uds;
+pub use on_uds::EmissionClass;
 
 /// How many freeze frames `Obd2::read_freeze_frames` asks for by default.
 pub const DEFAULT_FREEZE_FRAMES: usize = 4;
@@ -42,6 +44,32 @@ pub struct Fault {
     pub ecu: String,
     /// Raw address: "7E8", "18DAF110", "10"
     pub ecu_source: String,
+    /// Third byte of the code (SAE J2012-DA), what kind of fault it is. Only
+    /// OBD over UDS sends it; 0 everywhere else and if the car says nothing.
+    pub failure_type: u8,
+    /// How much the fault matters for the emissions, only from WWH-OBD.
+    pub emission_class: Option<EmissionClass>,
+}
+
+impl Fault {
+    /// "P2002-64", or just "P2002" without a failure type.
+    pub fn full_code(&self) -> String {
+        full_code(&self.code, self.failure_type)
+    }
+
+    /// The failure type in words, empty without one.
+    pub fn failure_text(&self) -> String {
+        failure_type_text(i32::from(self.failure_type))
+    }
+}
+
+/// A code with its failure type, the way the UDS units show it.
+pub fn full_code(code: &str, failure_type: u8) -> String {
+    if failure_type == 0 {
+        code.to_string()
+    } else {
+        format!("{code}-{failure_type:02X}")
+    }
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -268,6 +296,8 @@ pub struct FreezeFrame {
     pub frame: i32,
     /// E.g. "P0300".
     pub dtc: String,
+    /// See [`Fault::failure_type`].
+    pub failure_type: u8,
     /// See [`Fault::ecu`], empty while headers are off.
     pub ecu: String,
     pub ecu_source: String,
@@ -945,13 +975,14 @@ impl<'a> Obd2<'a> {
         let mut out: Vec<Fault> = Vec::new();
         let on_can = self.elm.is_can();
         let mut whole = true;
-        let mut result = self.elm.request(service, sid, DEFAULT_REQUEST_TIMEOUT_MS);
+        let on_uds = self.elm.obd_on_uds();
+        let mut result = self.ask_for_codes(service, sid);
         if result.incomplete {
             // A frame seldom gets lost twice. Without headers the frames of
             // two control units may also have been mixed up; with them they
             // can be told apart.
             let extra_headers = !self.elm.headers_on() && self.elm.set_headers(true);
-            result = self.elm.request(service, sid, DEFAULT_REQUEST_TIMEOUT_MS);
+            result = self.ask_for_codes(service, sid);
             if extra_headers {
                 self.elm.set_headers(false);
                 result.sources.clear();
@@ -961,6 +992,9 @@ impl<'a> Obd2<'a> {
         }
         if !result.ok() {
             return Err((result.status, result.message));
+        }
+        if on_uds {
+            return on_uds::faults(&result, kind).ok_or((ElmStatus::NoData, String::new()));
         }
 
         for (m, data) in result.messages.iter().enumerate() {
@@ -993,10 +1027,22 @@ impl<'a> Obd2<'a> {
                     ecu: ecu_display_name(&source),
                     ecu_source: source.clone(),
                     code,
+                    ..Fault::default()
                 });
             }
         }
         Ok((out, whole))
+    }
+
+    /// Over UDS the answer as the car sent it: the classic form has no room
+    /// for the third byte and the class.
+    fn ask_for_codes(&mut self, service: &str, sid: u8) -> ElmResult {
+        match on_uds::list_request(sid) {
+            Some(list) if self.elm.obd_on_uds() => {
+                self.elm.uds_request(list, DEFAULT_REQUEST_TIMEOUT_MS)
+            }
+            _ => self.elm.request(service, sid, DEFAULT_REQUEST_TIMEOUT_MS),
+        }
     }
 
     /// Stored (03), pending (07) and permanent (0A) codes of every control
@@ -1035,9 +1081,11 @@ impl<'a> Obd2<'a> {
                 Err(_) => Vec::new(),
             };
             for f in codes {
-                let known = all
-                    .iter()
-                    .any(|existing| existing.code == f.code && existing.ecu_source == f.ecu_source);
+                let known = all.iter().any(|existing| {
+                    existing.code == f.code
+                        && existing.failure_type == f.failure_type
+                        && existing.ecu_source == f.ecu_source
+                });
                 if !known {
                     all.push(f);
                 }
@@ -1052,6 +1100,11 @@ impl<'a> Obd2<'a> {
             // J1850 it may stay silent, and a refusal (7F 03) is not silence.
             if refused || self.elm.is_can() {
                 return Err(no_fault_memory());
+            }
+        }
+        if all.iter().any(|f| f.emission_class.is_some()) && self.speaks_j1979_2() {
+            for f in &mut all {
+                f.emission_class = None;
             }
         }
         Ok(all)
@@ -1624,6 +1677,7 @@ impl<'a> Obd2<'a> {
                 found.push(FreezeFrame {
                     frame,
                     dtc: code,
+                    failure_type: 0,
                     ecu: ecu_display_name(&source),
                     ecu_source: source,
                     values: Vec::new(),

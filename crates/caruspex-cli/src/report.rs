@@ -19,7 +19,7 @@ use caruspex_protocols::{LifetimeValues, MonitorResult, Obd2};
 use caruspex_record::JsonWriter;
 use caruspex_vehicles::catalog;
 
-use crate::commands::{HealthRun, run_health};
+use crate::commands::{HealthRun, fault_details, run_health};
 use crate::out::{flush, say, say_err};
 
 /// The languages whose letters WinAnsi has: German, English and the
@@ -106,6 +106,8 @@ pub struct ReportFault {
     pub zone: String,
     /// The control unit, when the adapter told it.
     pub ecu: String,
+    /// The failure type and the class of WWH-OBD, for cars that send them.
+    pub details: Vec<String>,
 }
 
 #[derive(Clone, Debug)]
@@ -295,8 +297,9 @@ pub fn collect(obd: &mut Obd2, seconds: i32, progress: &dyn Fn(&str)) -> ReportD
                     note => format!("{} ({note})", info.text),
                 };
                 ReportFault {
-                    code: f.code.clone(),
+                    code: f.full_code(),
                     kind: f.kind.clone(),
+                    details: fault_details(f),
                     text,
                     severity: info.severity,
                     zone: locate_dtc(&f.code, &vin.code_brand).name,
@@ -576,6 +579,10 @@ pub fn build(data: &ReportData) -> Document {
             data.faults
                 .iter()
                 .map(|f| {
+                    let mut meaning = Cell::new(BODY, &f.text);
+                    for line in &f.details {
+                        meaning = meaning.then(muted(SMALL), line);
+                    }
                     vec![
                         Cell::new(CODE, &f.code),
                         Cell::new(BODY, &f.kind).then(muted(SMALL), &f.ecu),
@@ -583,7 +590,7 @@ pub fn build(data: &ReportData) -> Document {
                             coloured(BODY, severity_colour(f.severity)),
                             severity_label(f.severity),
                         ),
-                        Cell::new(BODY, &f.text),
+                        meaning,
                         Cell::new(muted(BODY), &f.zone),
                     ]
                 })
@@ -903,6 +910,7 @@ mod tests {
                     severity: Severity::High,
                     zone: "Exhaust".into(),
                     ecu: String::new(),
+                    details: Vec::new(),
                 })
                 .collect(),
             status_valid: true,
@@ -918,6 +926,24 @@ mod tests {
             }],
             ..ReportData::default()
         }
+    }
+
+    #[test]
+    fn the_failure_type_and_the_class_stand_below_the_meaning() {
+        let content = |data: &ReportData| -> String {
+            build(data).pages.iter().map(|p| p.content()).collect()
+        };
+        let mut data = sample(1);
+        let before = with_language(Language::English, || content(&data));
+        assert!(!before.contains("Fault class"));
+        data.faults[0].details = vec![
+            "signal plausibility failure".into(),
+            "Fault class A: too high".into(),
+        ];
+        let after = with_language(Language::English, || content(&data));
+        assert!(after.contains("signal plausibility"));
+        // In a narrow column the line may wrap.
+        assert!(after.contains("Fault class A"));
     }
 
     #[test]
