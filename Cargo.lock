@@ -513,6 +513,7 @@ dependencies = [
  "caruspex-demo",
  "caruspex-i18n",
  "caruspex-link",
+ "caruspex-mcp",
  "caruspex-net",
  "caruspex-pdf",
  "caruspex-protocols",
@@ -575,6 +576,23 @@ dependencies = [
  "tokio",
  "windows-sys 0.61.2",
  "winreg",
+]
+
+[[package]]
+name = "caruspex-mcp"
+version = "0.32.0"
+dependencies = [
+ "caruspex-advice",
+ "caruspex-analysis",
+ "caruspex-data",
+ "caruspex-demo",
+ "caruspex-i18n",
+ "caruspex-link",
+ "caruspex-protocols",
+ "caruspex-record",
+ "caruspex-vehicles",
+ "jiff",
+ "serde_json",
 ]
 
 [[package]]

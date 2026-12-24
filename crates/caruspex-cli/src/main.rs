@@ -15,6 +15,7 @@
 //!   caruspex_cli read --replay car.jsonl               (play it back without a car)
 //!   caruspex_cli custom --port COM5 --pack hyundai-kona-niro-ev   (maker values)
 //!   caruspex_cli j1939 --can pcan:USB1@250000   (trucks: SAE J1939)
+//!   caruspex_cli mcp                    (MCP server for AI programs, docs/mcp.md)
 //!
 //! `caruspex_cli help` lists every command and option.
 
@@ -23,6 +24,7 @@
 mod args;
 mod commands;
 mod j1939;
+mod mcp;
 mod out;
 mod report;
 
@@ -211,6 +213,10 @@ fn run(argv: &[String]) -> i32 {
     set_language(Language::English);
 
     let command = argv.get(1).cloned().unwrap_or_else(|| "ports".to_string());
+    // Its own options, and an output that belongs to the protocol.
+    if command == "mcp" {
+        return mcp::run(&argv[2..]);
+    }
     let opt = match Options::parse(argv) {
         Ok(o) => o,
         Err(text) => {
