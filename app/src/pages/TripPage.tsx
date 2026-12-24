@@ -13,6 +13,21 @@ import { Button, Card, NumberInput, Page, PageHeader, Select, Value } from "../c
 import { localeNumber, t, translator } from "../i18n";
 import { useBackendEvent, useInterval } from "../lib/hooks";
 import { TripLog } from "../lib/tripLog";
+import {
+  amount,
+  consumptionNumber,
+  consumptionUnit,
+  currencySign,
+  MAX_PRICE,
+  moneyNumber,
+  priceFromShown,
+  priceToShown,
+  priceUnit,
+  shownUnit,
+  toShown,
+  usualPrice,
+  useUnits,
+} from "../lib/units";
 import { addTrip } from "../state/garage";
 import { liveRunning, startLive, stopLive, useLiveRun } from "../state/liveRun";
 import { useSession } from "../state/session";
@@ -21,6 +36,7 @@ import "./TripPage.css";
 
 const tr = translator("caruspex::TripPage");
 const tu = translator("caruspex::Usability");
+const tn = translator("caruspex::Units");
 
 // What the trip computer can use. The worker skips what the car lacks.
 const TRIP_PIDS = [0x0d, 0x5e, 0x10, 0x0c, 0x0b, 0x0f, 0x04, 0x2f];
@@ -35,7 +51,7 @@ interface Setup {
 
 // QSettings "bordcomputer/preis", "bordcomputer/hubraum", "bordcomputer/kraftstoff".
 function loadSetup(): Setup {
-  const fallback: Setup = { price: 1.799, displacement: 1.4, fuel: 1 };
+  const fallback: Setup = { price: usualPrice(), displacement: 1.4, fuel: 1 };
   try {
     const text = localStorage.getItem(STORE_KEY);
     return text ? { ...fallback, ...(JSON.parse(text) as Partial<Setup>) } : fallback;
@@ -70,6 +86,7 @@ type StartLabel = "start" | "pause" | "continue";
 export default function TripPage() {
   const connected = useSession((s) => s.connected);
   const vin = useSession((s) => s.vin);
+  useUnits();
   const [setup, setSetup] = useState<Setup>(loadSetup);
   const [label, setLabel] = useState<StartLabel>("start");
   const [locked, setLocked] = useState(false);
@@ -200,7 +217,7 @@ export default function TripPage() {
 
   const s = summary;
   const standing = s !== null && s.liveLitresPer100Km <= 0 && s.liveLitresPerHour > 0;
-  const liveText = s === null ? "--" : standing ? num(s.liveLitresPerHour, 1) : s.liveLitresPer100Km > 0 ? num(s.liveLitresPer100Km, 1) : "--";
+  const liveText = s === null ? "--" : standing ? amount(s.liveLitresPerHour, "l/h", 1) : consumptionNumber(s.liveLitresPer100Km);
   const startText = label === "pause" ? tr("Fahrt anhalten") : label === "continue" ? tr("Weiterfahren") : tr("Fahrt starten");
 
   return (
@@ -219,7 +236,7 @@ export default function TripPage() {
             <div className="eyebrow">{standing ? tr("VERBRAUCH IM STAND") : tr("VERBRAUCH JETZT")}</div>
             <div className="trip-value-row">
               <span className="trip-value num ltr"><Value text={liveText} /></span>
-              <span className="trip-unit ltr">{standing ? "l/h" : "l/100 km"}</span>
+              <span className="trip-unit ltr">{standing ? shownUnit("l/h") : consumptionUnit()}</span>
             </div>
             {s?.fuelNote ? <div className="hint trip-note">{s.fuelNote}</div> : null}
             <div className="row wrap-row trip-controls">
@@ -241,7 +258,16 @@ export default function TripPage() {
                 ]}
                 onChange={(fuel) => change({ fuel })}
               />
-              <NumberInput label={tu("Preis je Liter")} value={setup.price} min={0} max={5} step={0.01} decimals={3} suffix={tr(" €/l").trim()} onChange={(price) => change({ price })} />
+              <NumberInput
+                label={shownUnit("l") === "gal" ? tn("Preis je Gallone") : tu("Preis je Liter")}
+                value={priceToShown(setup.price)}
+                min={0}
+                max={MAX_PRICE}
+                step={0.01}
+                decimals={3}
+                suffix={priceUnit()}
+                onChange={(price) => change({ price: priceFromShown(price) })}
+              />
               <span title={tr("Nur nötig, wenn das Auto weder Durchfluss noch Luftmasse meldet.")}>
                 <NumberInput
                   label={tu("Hubraum")}
@@ -270,31 +296,31 @@ export default function TripPage() {
       </Card>
 
       <div className="trip-tiles">
-        <StatTile icon="route" caption={tr("Strecke")} value={s ? num(s.distanceKm, s.distanceKm < 10 ? 2 : 1) : undefined} unit={s ? "km" : undefined} />
+        <StatTile icon="route" caption={tr("Strecke")} value={s ? amount(s.distanceKm, "km", s.distanceKm < 10 ? 2 : 1) : undefined} unit={s ? shownUnit("km") : undefined} />
         <StatTile
           icon="fuel"
           caption={tr("Verbrauch im Schnitt")}
-          value={s ? (s.averageLitresPer100Km > 0 ? num(s.averageLitresPer100Km, 1) : "--") : undefined}
-          unit={s ? "l/100 km" : undefined}
+          value={s ? consumptionNumber(s.averageLitresPer100Km) : undefined}
+          unit={s ? consumptionUnit() : undefined}
         />
-        <StatTile icon="fuel" caption={tr("Kraftstoff verbraucht")} value={s ? num(s.fuelLitres, 2) : undefined} unit={s ? "l" : undefined} />
-        <StatTile icon="file" caption={tr("Kosten")} value={s ? (setup.price > 0 ? num(s.cost, 2) : "--") : undefined} unit={s ? "€" : undefined} />
+        <StatTile icon="fuel" caption={tr("Kraftstoff verbraucht")} value={s ? num(toShown(s.fuelLitres, "l"), 2) : undefined} unit={s ? shownUnit("l") : undefined} />
+        <StatTile icon="file" caption={tr("Kosten")} value={s ? (setup.price > 0 ? moneyNumber(s.cost) : "--") : undefined} unit={s ? currencySign() : undefined} />
         <StatTile
           icon="leaf"
           caption={tr("CO₂")}
-          value={s ? (s.co2GramsPerKm > 0 ? num(s.co2GramsPerKm, 0) : "--") : undefined}
-          unit={s ? "g/km" : undefined}
+          value={s ? (s.co2GramsPerKm > 0 ? amount(s.co2GramsPerKm, "g/km") : "--") : undefined}
+          unit={s ? shownUnit("g/km") : undefined}
           note={s ? tr("%1 kg gesamt", num(s.co2Kg, 2)) : undefined}
         />
-        <StatTile icon="gauge" caption={tr("Tempo im Schnitt")} value={s ? num(s.averageSpeedKmh, 0) : undefined} unit={s ? "km/h" : undefined} />
-        <StatTile icon="zap" caption={tr("Höchsttempo")} value={s ? num(s.maxSpeedKmh, 0) : undefined} unit={s ? "km/h" : undefined} />
+        <StatTile icon="gauge" caption={tr("Tempo im Schnitt")} value={s ? amount(s.averageSpeedKmh, "km/h") : undefined} unit={s ? shownUnit("km/h") : undefined} />
+        <StatTile icon="zap" caption={tr("Höchsttempo")} value={s ? amount(s.maxSpeedKmh, "km/h") : undefined} unit={s ? shownUnit("km/h") : undefined} />
         <StatTile
           icon="clock"
           caption={tr("Leerlauf")}
           value={s ? num(s.idleShare * 100, 0) : undefined}
           unit={s ? "%" : undefined}
           state={s ? (s.idleShare > 0.25 ? "var(--warn)" : "var(--good)") : undefined}
-          note={s && s.idleLitresPerHour > 0 ? tr("%1 l/h im Stand", num(s.idleLitresPerHour, 2)) : undefined}
+          note={s && s.idleLitresPerHour > 0 ? tr("%1 im Stand", `${num(toShown(s.idleLitresPerHour, "l/h"), 2)} ${shownUnit("l/h")}`) : undefined}
         />
       </div>
 

@@ -153,3 +153,18 @@ fn the_year_narrows_and_the_own_market_comes_first() {
         );
     }
 }
+
+/// Ram went on selling the fourth generation as the 1500 Classic beside the
+/// fifth. The recalls of these years name both "1500", so both get them.
+#[test]
+fn a_model_sold_beside_its_successor_keeps_its_recalls() {
+    let classic = generation("Ram", "1500", "IV");
+    let new = generation("Ram", "1500", "V");
+    assert_eq!(classic.year_to, 2024);
+    // The brake pedal of the Classic of 2021.
+    assert!(numbers(&recalls_for(classic, 2021)).contains("21V037000"));
+    // Cruise control, 2014 to 2019: the new one of 2019 may be meant as well.
+    for g in [classic, new] {
+        assert!(numbers(&recalls_for(g, 2019)).contains("18V332000"));
+    }
+}

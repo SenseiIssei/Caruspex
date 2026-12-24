@@ -1,6 +1,7 @@
 // The four value tiles of the start page.
 import { StatTile } from "../../components/Tiles";
-import { fixed, localeNumber, translator } from "../../i18n";
+import { fixed, translator } from "../../i18n";
+import { amount, shownUnit, toShown, useUnits } from "../../lib/units";
 import { useLiveValues } from "../../state/liveView";
 
 const tr = translator("caruspex::DashboardPage");
@@ -10,6 +11,7 @@ const tr = translator("caruspex::DashboardPage");
 const TILE_PIDS = [0x42, 0x05, 0xa6, 0x2f];
 
 export function LiveTiles() {
+  useUnits();
   const [battery, coolant, odometer, fuel] = useLiveValues(TILE_PIDS);
   return (
     <div className="dash-tiles">
@@ -24,8 +26,8 @@ export function LiveTiles() {
       <StatTile
         icon="thermometer"
         caption={tr("Kühlmittel")}
-        value={coolant !== undefined ? fixed(coolant, 0) : undefined}
-        unit={coolant !== undefined ? "°C" : undefined}
+        value={coolant !== undefined ? fixed(toShown(coolant, "°C"), 0) : undefined}
+        unit={coolant !== undefined ? shownUnit("°C") : undefined}
         state={coolant === undefined ? undefined : coolant > 110 ? "var(--bad)" : coolant < 70 ? "var(--info)" : "var(--good)"}
         scale={coolant === undefined ? undefined : coolant / 120}
         note={coolant !== undefined && coolant < 70 ? tr("noch nicht warm") : undefined}
@@ -33,8 +35,8 @@ export function LiveTiles() {
       <StatTile
         icon="route"
         caption={tr("Kilometerstand")}
-        value={odometer !== undefined ? localeNumber(odometer, 0) : undefined}
-        unit={odometer !== undefined ? "km" : undefined}
+        value={odometer !== undefined ? amount(odometer, "km") : undefined}
+        unit={odometer !== undefined ? shownUnit("km") : undefined}
       />
       <StatTile
         icon="fuel"

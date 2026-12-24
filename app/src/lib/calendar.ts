@@ -1,8 +1,9 @@
 // The service dates of a car as a calendar file (iCalendar, RFC 5545). Every
 // calendar app reads it, and it needs no account and no permission.
-import { localeDate, localeNumber, translator } from "../i18n";
+import { localeDate, translator } from "../i18n";
 import type { GarageCar } from "../api";
 import { isoDate, serviceStatus } from "../state/garage";
+import { distance } from "./units";
 
 const tr = translator("caruspex::GaragePage");
 
@@ -40,7 +41,7 @@ export function serviceCalendar(car: GarageCar, name: string, now = new Date()):
     const day = (offset: number) => new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
     const start = Math.max(0, daysLeft);
     const notes = [tr("Fällig am %1", localeDate(day(daysLeft), { dateStyle: "long" }))];
-    if (service.intervalKm > 0 && service.lastKm >= 0) notes.push(tr("Oder früher, bei Kilometerstand %1", `${localeNumber(service.lastKm + service.intervalKm, 0)} km`));
+    if (service.intervalKm > 0 && service.lastKm >= 0) notes.push(tr("Oder früher, bei Kilometerstand %1", distance(service.lastKm + service.intervalKm)));
     if (service.note) notes.push(service.note);
     const title = plain(name ? `${service.title}: ${name}` : service.title);
     lines.push(

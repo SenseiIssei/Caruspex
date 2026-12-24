@@ -12,6 +12,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type PointerEvent } from "react";
 import { usePageActive } from "../../lib/hooks";
 import { cssColor, toCss, useThemeVersion } from "../../lib/theme";
+import { shownUnit, toShown, useUnits } from "../../lib/units";
 import "./charts.css";
 
 export const SERIES_COLOURS = 8;
@@ -276,6 +277,7 @@ export function TimeSeriesChart({
 }) {
   const active = usePageActive();
   const theme = useThemeVersion();
+  useUnits();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const plotRef = useRef<HTMLDivElement>(null);
   const hoverRef = useRef<Hover | null>(null);
@@ -451,7 +453,7 @@ export function TimeSeriesChart({
         ctx.beginPath();
         ctx.arc(x, y, 3.5, 0, Math.PI * 2);
         ctx.fill();
-        rows.push({ colour: track.colour, name: track.name, text: `${formatValue(v)} ${track.unit}`.trim() });
+        rows.push({ colour: track.colour, name: track.name, text: `${formatValue(toShown(v, track.unit, track.name))} ${shownUnit(track.unit, track.name)}`.trim() });
       }
       setTip({ x: hover.x, y: hover.y, time, rows });
     } else if (hover) {
@@ -498,22 +500,26 @@ export function TimeSeriesChart({
       </div>
       {legend.length > 0 ? (
         <div className="ts-legend">
-          {legend.map((entry) => (
-            <button
-              type="button"
-              key={entry.key}
-              className={`ts-legend-item${entry.hidden ? " off" : ""}`}
-              onClick={() => store.toggle(entry.key)}
-              aria-pressed={!entry.hidden}
-              title={`${entry.name} [${short(entry.low)}, ${short(entry.high)}] ${entry.unit}`.trim()}
-            >
-              <span className="swatch" style={{ background: seriesColour(entry.colour) }} />
-              <span className="label">{entry.name}</span>
-              <span className="range ltr">
-                [{short(entry.low)}, {short(entry.high)}]{entry.unit ? ` ${entry.unit}` : ""}
-              </span>
-            </button>
-          ))}
+          {legend.map((entry) => {
+            const unit = shownUnit(entry.unit, entry.name);
+            const range = `[${short(toShown(entry.low, entry.unit, entry.name))}, ${short(toShown(entry.high, entry.unit, entry.name))}]`;
+            return (
+              <button
+                type="button"
+                key={entry.key}
+                className={`ts-legend-item${entry.hidden ? " off" : ""}`}
+                onClick={() => store.toggle(entry.key)}
+                aria-pressed={!entry.hidden}
+                title={`${entry.name} ${range} ${unit}`.trim()}
+              >
+                <span className="swatch" style={{ background: seriesColour(entry.colour) }} />
+                <span className="label">{entry.name}</span>
+                <span className="range ltr">
+                  {`${range} ${unit}`.trim()}
+                </span>
+              </button>
+            );
+          })}
         </div>
       ) : null}
     </div>

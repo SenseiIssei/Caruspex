@@ -3,7 +3,8 @@ import { useState, type ReactNode } from "react";
 import type { GarageCar } from "../../api";
 import { FindingRow, StatTile } from "../../components/Tiles";
 import { Button } from "../../components/ui";
-import { localeNumber, translator } from "../../i18n";
+import { translator } from "../../i18n";
+import { consumptionNumber, consumptionUnit, currencySign, distance, money, moneyNumber, priceText, quantity, useUnits } from "../../lib/units";
 import { fuelLogConsumption, removeFuel } from "../../state/garage";
 import { FuelDialog } from "./dialogs";
 import { shortDate } from "./shared";
@@ -12,20 +13,21 @@ const tr = translator("caruspex::GaragePage");
 
 export function FuelTab({ car, odometer }: { car: GarageCar; odometer: number }) {
   const [adding, setAdding] = useState(false);
+  useUnits();
   let total = 0;
   const rows: ReactNode[] = [];
   for (let i = car.fuel.length - 1; i >= 0; i--) {
     const f = car.fuel[i]!;
     const price = f.litres * f.pricePerLitre;
     total += price;
-    let text = tr("%1 l zu %2 €/l", localeNumber(f.litres, 2), localeNumber(f.pricePerLitre, 3));
-    if (f.odometerKm >= 0) text += tr(", bei %1 km", localeNumber(f.odometerKm, 0));
+    let text = f.pricePerLitre > 0 ? tr("%1 zu %2", quantity(f.litres, "l", 2), priceText(f.pricePerLitre)) : quantity(f.litres, "l", 2);
+    if (f.odometerKm >= 0) text += tr(", bei %1", distance(f.odometerKm));
     if (!f.full) text += tr(", nicht voll getankt");
     const index = i;
     rows.push(
       <div key={`${f.date}-${f.odometerKm}-${i}`} className="garage-line fade-in">
         <div className="grow">
-          <FindingRow icon="fuel" tint="var(--accent)" title={shortDate(f.date)} text={text} meta={price > 0 ? `${localeNumber(price, 2)} €` : undefined} />
+          <FindingRow icon="fuel" tint="var(--accent)" title={shortDate(f.date)} text={text} meta={price > 0 ? money(price) : undefined} />
         </div>
         <Button variant="ghost" small icon="trash" title={tr("Entfernen")} onClick={() => removeFuel(car.vin, index)} />
       </div>,
@@ -38,11 +40,11 @@ export function FuelTab({ car, odometer }: { car: GarageCar; odometer: number })
         <StatTile
           icon="fuel"
           caption={tr("Verbrauch laut Tankbuch")}
-          value={consumption > 0 ? localeNumber(consumption, 1) : "--"}
-          unit="l/100 km"
+          value={consumptionNumber(consumption)}
+          unit={consumptionUnit()}
           note={consumption > 0 ? undefined : tr("braucht zwei volle Tankfüllungen")}
         />
-        <StatTile icon="file" caption={tr("Getankt gesamt")} value={total > 0 ? localeNumber(total, 2) : "--"} unit="€" />
+        <StatTile icon="file" caption={tr("Getankt gesamt")} value={total > 0 ? moneyNumber(total) : "--"} unit={currencySign()} />
         <div className="garage-tiles-action">
           <Button icon="fuel" onClick={() => setAdding(true)}>
             {tr("Tankfüllung eintragen")}

@@ -20,7 +20,8 @@ make, trade name and year of first registration of those cars and writes only th
 
 Matching. Trade names go to the catalog with the rules of tools/coverage.py. The year picks
 the generation. A year in which two generations were sold counts for the one that other
-years of the same recall speak for, and for both when nothing else decides. A generation
+years of the same recall speak for, and for both when nothing else decides or when the two
+were sold side by side for SIDE_BY_SIDE years (Ram 1500 and 1500 Classic). A generation
 needs MIN_SHARE of the cars sampled of its model, so that a wrong entry in the register does
 not give a recall to a car it never concerned. Recalls without cars in the register and
 those that fit no row of the catalog are left out and counted.
@@ -74,6 +75,7 @@ SAMPLE = 120       # cars looked at per Dutch recall
 PLATES = 400       # cars per question to the register
 MIN_SHARE = 0.05
 MIN_CARS = 2
+SIDE_BY_SIDE = 4   # years together that are more than a change-over
 TEXT_MAX = {"nl": 320, "us": 240}
 
 MAGIC = b"RCL1\n"
@@ -286,6 +288,7 @@ class Catalog:
         for g in self.rows:
             self.by_brand[g.brand].append(g)
             self.by_model[(g.brand, g.model)].append(g)
+        self.by_key = {g.key: g for g in self.rows}
         self.known: dict[tuple[str, str], list] = {}
 
     def hits(self, make: str, name: str) -> list:
@@ -294,6 +297,11 @@ class Catalog:
             brand, rest = self.coverage.split_make(make, name, self.makes)
             self.known[key] = self.coverage.find(brand, rest, self.by_brand) if brand and rest else []
         return self.known[key]
+
+    def side_by_side(self, a: tuple, b: tuple) -> bool:
+        """Whether two generations were sold together for longer than a change-over takes."""
+        a, b = self.by_key[a], self.by_key[b]
+        return min(a.last, b.last) - max(a.start, b.start) >= SIDE_BY_SIDE
 
     def generations(self, cars: collections.Counter, us: bool) -> dict:
         """(make, name, year) -> cars of one recall, as generation key -> (first year, last year)."""
@@ -307,7 +315,8 @@ class Catalog:
             certain = {keys[0] for _, _, keys in entries if len(keys) == 1}
             years = collections.defaultdict(collections.Counter)
             for year, n, keys in entries:
-                for key in [k for k in keys if k in certain] or keys:
+                sure = [k for k in keys if k in certain]
+                for key in [k for k in keys if k in sure or all(self.side_by_side(k, s) for s in sure)]:
                     years[key][year] += n
             total = sum(n for _, n, _ in entries)
             for key, counted in years.items():
@@ -432,6 +441,9 @@ def do_selftest() -> int:
         ("a single stray car gives no recall",
          catalog.generations(cars(("VOLKSWAGEN", "GOLF", both - 4, 99), ("VOLKSWAGEN", "GOLF", both + 3, 1)), False),
          {seventh.key: (both - 4, both - 4)}),
+        ("sold side by side for years: the recall goes to both",
+         catalog.generations(cars(("RAM", "1500", 2018, 1), ("RAM", "1500", 2019, 1)), True),
+         {("Ram", "1500", "IV"): (2018, 2019), ("Ram", "1500", "V"): (2019, 2019)}),
         ("a make that is not in the catalog", catalog.generations(cars(("HOBBY", "DIVERSE", 2015, 50)), False), {}),
         ("the list of cars goes, the defect stays",
          defect_us("Ford Motor Company (Ford) is recalling certain 2020 Escape vehicles.  The hose may leak.  "
