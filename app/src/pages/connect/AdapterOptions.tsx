@@ -61,7 +61,7 @@ export function AdapterOptions({
     refreshCanDevices,
     pickReplay,
   } = adapter;
-  const { ble, setBle, bleScanning, bleNote, pinHint, btAsked, scanBle, askBluetooth, btBlocked, locationNeeded } = bt;
+  const { ble, setBle, bleScanning, bleNote, pinHint, scanBle, btBlocked, permission } = bt;
 
   const portOptions = [{ value: "", label: tr("Automatisch suchen") }, ...ports.map((p) => ({ value: p.device, label: portLabel(p) }))];
   const bleOptions = ble.items.map((i) => ({ value: i.id, label: i.label }));
@@ -213,9 +213,7 @@ export function AdapterOptions({
           </>
         ) : null}
 
-        {mode === "ble" && btBlocked ? <BluetoothPermission refused={btAsked} onAllow={() => void askBluetooth()} /> : null}
-
-        {mode === "ble" && locationNeeded ? <BluetoothPermission location refused={btAsked} onAllow={() => void askBluetooth()} /> : null}
+        {mode === "ble" && permission ? <BluetoothPermission {...permission} /> : null}
 
         {mode === "ble" && !btBlocked ? (
           <>
