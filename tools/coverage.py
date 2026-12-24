@@ -584,17 +584,37 @@ def read_csv(*path: str) -> list[dict]:
         return list(csv.DictReader(line for line in f if line.strip() and not line.startswith("#")))
 
 
-def vin_tables() -> tuple[set[str], set[str]]:
-    """(brands with a WMI, brands whose VIN names the model)."""
+def known_makers() -> dict[str, set[str]]:
+    """Maker code -> brands."""
     src = os.path.join(ROOT, "crates", "caruspex-vehicles", "src")
-    known, coded = set(), set()
+    makers = collections.defaultdict(set)
     for name in ("vin.rs", os.path.join("generated", "wmi_cc_by_sa.rs")):
         text = io.open(os.path.join(src, name), encoding="utf-8").read()
-        for brands, rule in re.findall(r'^\s*w\("[A-Z0-9]{2,3}", "[^"]*", "([^"]*)", \w+, (\w+),', text, re.M):
-            known.update(brands.split("|"))
-            if rule in ("VAG", "MB", "POR"):
-                coded.update(brands.split("|"))
-    return known, coded
+        for code, brands in re.findall(r'^\s*w\("([A-Z0-9]{2,3})", "[^"]*", "([^"]*)", \w+, \w+,', text, re.M):
+            makers[code].update(brands.split("|"))
+    return makers
+
+
+def named_by_vin(catalog: list[Gen]) -> set[tuple[str, str, str]]:
+    """The generations data/vin/models.csv leads to, as crates/caruspex-vehicles/src/vin_models.rs reads it."""
+    by_model = collections.defaultdict(list)
+    for g in catalog:
+        by_model[(g.brand, g.model)].append(g)
+    out = set()
+    with io.open(os.path.join(DATA, "vin", "models.csv"), encoding="utf-8", newline="") as f:
+        for r in csv.DictReader((line for line in f if not line.startswith("#")), delimiter=";"):
+            if r["generation"]:
+                out.add((r["brand"], r["model"], r["generation"]))
+                continue
+            # Without a generation the row stands for the one built in the model year, of several the
+            # one for North America if the car was built there, then the newest.
+            first, last = int(r["from"] or 0), int(r["to"] or LAST_YEAR)
+            places = {code[0] in "12345" for code in r["wmi"].split()} or {True, False}
+            gens = by_model[(r["brand"], r["model"])]
+            for year in range(max(first, min((g.start for g in gens), default=LAST_YEAR)), last + 1):
+                built = [g for g in gens if g.start <= year <= g.last]
+                out.update(max(built, key=lambda g: (g.us == us, g.start)).key for us in places if built)
+    return out
 
 
 def obdb_ranges() -> tuple[dict, dict]:
@@ -633,7 +653,8 @@ KIND_VALUE = {"vin": 2, "dims": 1, "engines": 1, "obdb": 3, "ecus": 3, "codes": 
 
 def measure(catalog: list[Gen]) -> tuple[dict, dict]:
     """Generation -> kind -> share that is there (0..1), None when it does not apply."""
-    known, coded = vin_tables()
+    known = set().union(*known_makers().values())
+    named = named_by_vin(catalog)
     dims = {}
     rows = read_csv("wikidata", "dimensions.csv") + read_csv("dimensions_manual.csv")
     if os.path.exists(os.path.join(DATA, "rdw", "dimensions.csv")):
@@ -672,10 +693,8 @@ def measure(catalog: list[Gen]) -> tuple[dict, dict]:
         n_codes += bmw_numbers if key == "BMW" else 0
         info["families"][g.brand] = (key, units[key], n_codes)
         c = {}
-        # Without a maker's code the VIN gives brand and year, which is enough
-        # only where the model has one generation at a time; that is not judged.
-        c["vin"] = None if g.last < 1981 else (
-            0.0 if g.brand not in known else (1.0 if g.vin else 0.0) if g.brand in coded else None)
+        # VINs have 17 characters since 1981. g.vin: the codes of the catalog (VW group, Mercedes, Porsche).
+        c["vin"] = None if g.last < 1981 else float(g.brand in known and (bool(g.vin) or g.key in named))
         c["dims"] = len(dims.get(g.key, ())) / 4
         c["engines"] = None if g.power == "PtElectric" else float(g.key in engines)
         years = range(max(g.obd_from, 1996), g.last + 1) if g.obd2 else range(0)
@@ -849,8 +868,11 @@ def report(catalog: list[Gen]) -> str:
               "eine Liste hat, nicht dass sie für diese Baureihe vollständig ist. Bei BMW und Mini sind es die eigenen "
               "Fehlernummern, die erst Autos ab etwa 2008 melden; die zwei Codes des Opel Ampera zählen nicht. "
               "Bei Suzuki, Saab, BYD und Maxus sind nur zwei bis vier Steuergeräte bekannt, das zählt als Lücke.",
-              "- Die Baureihe aus der VIN zählt nur bei Herstellern, die sie in die Nummer schreiben (VW-Konzern, "
-              "Mercedes, Porsche). Bei den anderen liefert die VIN Marke und Modelljahr.",
+              "- \"Baureihe aus der VIN: ja\" heißt, dass mindestens ein Muster zu ihr führt, aus dem Katalog "
+              "(VW-Konzern, Mercedes, Porsche) oder aus `data/vin/models.csv`. Nicht jedes Auto der Baureihe trägt "
+              "ein bekanntes Muster, und manche Muster stehen für mehrere Modelle; dann werden alle angeboten. Sonst "
+              "liefert die VIN Marke und Modelljahr. Baureihen, die vor 1981 endeten, zählen nicht: ihre Nummern "
+              "haben noch keine 17 Stellen.",
               "- Für Europa gibt es keine freie Zählung je Modell über alle Länder. Niederlande und Vereinigtes "
               "Königreich stehen stellvertretend; Marken wie Dacia, Renault oder Fiat sind im Süden und Osten "
               "häufiger, E-Autos in den Niederlanden häufiger als im Schnitt.",

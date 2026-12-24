@@ -1833,6 +1833,45 @@ fn one_table_names_the_models_of_all_makers() {
     assert_eq!(models_of(&volvo), ("Volvo EX90 I".to_string(), false));
 }
 
+/// Made up numbers after patterns counted in the registers of Ukraine, New
+/// Zealand, Finland and the Netherlands.
+#[test]
+fn the_table_names_makers_the_registers_of_other_countries_count() {
+    let _g = lock();
+    for (vin, want) in [
+        ("KPTG0B1FS9P000001", "SsangYong Rexton Y200"),
+        ("KPBGA2AE1KP000001", "SsangYong Rexton Y400"),
+        ("XWB4A11BD8A000001", "Daewoo Matiz M100"),
+        ("KMHCF31FPTU000001", "Hyundai Sonata Y3"),
+        ("KMHCF35G01U000001", "Hyundai Accent LC"),
+        ("KMHEU41MPCA000001", "Hyundai Sonata YF"),
+        ("Z94CT41CAER000001", "Hyundai Accent IV"),
+        ("KNADB2222T6000001", "Kia Avella I"),
+        ("ZLA84000001000001", "Lancia Y I"),
+        ("ZLA83500001000001", "Lancia Dedra I"),
+        ("ZHWGE11T06L000001", "Lamborghini Gallardo I"),
+        ("SDLDC4B00T0000001", "TVR Chimaera I"),
+        ("SDLBA0400T0000001", "TVR Chimaera I"),
+        ("SCFAD01A06G000001", "Aston Martin DB9 I"),
+        ("SCCLMDTU0BH000001", "Lotus Evora I"),
+        ("LNNBBDAT1RD000001", "Chery Tiggo 7 I"),
+        ("LGWEF6A57MH000001", "Great Wall Haval H6 III"),
+        ("JMB0NK9801J000001", "Mitsubishi Pajero Sport K90"),
+    ] {
+        assert_eq!(models_of(vin).0, want, "{vin}");
+    }
+    // The code stands for several models: all of them are offered.
+    for (vin, want) in [
+        ("PL1C97SRR1B000001", "Arena|Satria|Wira"),
+        ("LVVDB21B1RD000001", "Tiggo 4|Tiggo 7|5"),
+    ] {
+        assert_eq!(models_of(vin), (want.to_string(), true), "{vin}");
+    }
+    // Uzbekistan built the Matiz on after the time in the catalog: far
+    // outside of it no model is named.
+    assert_eq!(models_of("XWB4A11BDEA000001").0, "");
+}
+
 #[test]
 fn a_volvo_for_europe_names_its_model_at_positions_4_and_5() {
     let _g = lock();
