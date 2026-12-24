@@ -63,7 +63,6 @@
   min-width: 28px;
   text-align: end;
 }
-.todo-tier-empty { padding: 4px 2px; }
 .todo-tier-list { display: flex; flex-direction: column; gap: 12px; }
 
 .todo-item {
@@ -85,16 +84,7 @@
 .todo-item-cost { color: var(--text-muted); font-size: var(--text-note); }
 .todo-item-actions { display: flex; justify-content: flex-end; }
 
-.todo-workshop {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 10px 12px;
-  border-radius: var(--radius-flat);
-  background: var(--surface-high);
-  border: 1px dashed var(--border-bright);
-}
-.todo-workshop-head { display: flex; align-items: center; gap: 6px; font-size: var(--text-small); font-weight: 700; color: var(--text-muted); }
+.todo-workshop .fold-body { align-items: flex-start; }
 .todo-workshop-text { font-size: var(--text-note); overflow-wrap: anywhere; }
 
 .todo-footnote { max-width: 900px; }

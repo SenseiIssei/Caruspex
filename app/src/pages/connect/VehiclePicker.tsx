@@ -60,7 +60,7 @@ export function VehiclePicker({
     </>
   );
   const search = (
-    <div className="connect-more-body">
+    <div className="fold-body">
       <div className="connect-line connect-vehicle-row">
         <div className="connect-search grow">
           <input
@@ -134,7 +134,7 @@ export function VehiclePicker({
           {search}
         </>
       ) : (
-        <details className="connect-more" open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
+        <details className="fold" open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
           <summary>{title}</summary>
           {search}
         </details>
