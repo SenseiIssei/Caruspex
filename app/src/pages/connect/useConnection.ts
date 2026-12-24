@@ -1,5 +1,6 @@
 // Connecting: the attempt for the chosen way, and the state of the
 // connection from the backend events.
+import { isIos } from "../../lib/platform";
 import { useState, type RefObject } from "react";
 import { call, type ConnectHelp, type ConnectRoute } from "../../api";
 import { t, translator } from "../../i18n";
@@ -124,6 +125,11 @@ export function useConnection(latest: RefObject<ConnectLatest>, withBluetooth: B
       }
       case "enet": {
         const host = s.enetHost.trim();
+        // iOS lets an app search a network only with a permission of Apple's.
+        if (isIos && !host) {
+          showError(tr("Am iPhone kann Caruspex das Auto nicht selbst suchen. Bitte die Adresse des Autos eingeben."));
+          return;
+        }
         markConnecting(host ? t(MW, "Verbinde über ENET mit %1 ...", host) : t(MW, "Suche den BMW über ENET ..."));
         const route = remembered("enet", (r) => !host || r.device === host);
         void call("open_enet", { host, protocolOrder: order, remembered: route });

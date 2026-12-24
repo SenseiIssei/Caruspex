@@ -16,8 +16,8 @@ use caruspex_demo::DemoTransport;
 use caruspex_i18n::l;
 use caruspex_link::timing::{now_ms, pace, sleep_ms};
 use caruspex_record::{
-    CustomPid, CustomPidReader, car_packs_for, odometer_values, pack_category, pack_title,
-    pack_values_en, packs_for_model,
+    BatteryValue, CustomPid, CustomPidReader, ObdbPack, car_packs_for, obdb_battery_values,
+    obdb_packs_for, odometer_values, pack_category, pack_title, pack_values_en, packs_for_model,
 };
 use caruspex_vehicles::catalog;
 use caruspex_vehicles::vin::{decode_vin, system_year};
@@ -28,6 +28,18 @@ use super::health::{analysis_fault, analysis_monitor, analysis_status, dtc_level
 use super::{Worker, app_seconds};
 use crate::rows::*;
 use crate::texts::{args, w};
+
+/// What the VIN says about the car.
+#[derive(Default)]
+pub(super) struct Identity {
+    pub(super) facts: Option<VinFacts>,
+    /// The built-in packs of manufacturer values that fit the car.
+    pub(super) packs: Vec<&'static str>,
+    /// The OBDb packs of the car for its model year.
+    pub(super) obdb: Vec<&'static ObdbPack>,
+    /// The drive, where the catalog knows it for sure.
+    pub(super) drive: Drive,
+}
 
 /// "SEAT Leon / Ateca" for a VIN that fits several models.
 fn names_of(cars: &[&'static catalog::VehicleGeneration]) -> String {
@@ -46,13 +58,12 @@ fn names_of(cars: &[&'static catalog::VehicleGeneration]) -> String {
     names.join(" / ")
 }
 
-/// What the VIN says about the car, the packs of manufacturer values that
-/// fit it and the drive the catalog knows for sure. When the VIN fits several
-/// models and the owner has not `picked` one, only what holds for all of them.
-fn used_car_identity(vin: &str, picked: &str) -> (Option<VinFacts>, Vec<&'static str>, Drive) {
+/// What the VIN says about the car. When the VIN fits several models and the
+/// owner has not `picked` one, only what holds for all of them.
+pub(super) fn used_car_identity(vin: &str, picked: &str) -> Identity {
     let vin = vin.trim();
     if vin.is_empty() {
-        return (None, Vec::new(), Drive::Unknown);
+        return Identity::default();
     }
     let info = decode_vin(vin, 0);
     let mut facts = VinFacts {
@@ -69,7 +80,11 @@ fn used_car_identity(vin: &str, picked: &str) -> (Option<VinFacts>, Vec<&'static
         facts.vehicle = l("Caruspex Demo-Auto", "Caruspex demo car").to_string();
         facts.model_year = 2021;
         facts.year_from = 2021;
-        return (Some(facts), vec!["caruspex-demo"], Drive::Unknown);
+        return Identity {
+            facts: Some(facts),
+            packs: vec!["caruspex-demo"],
+            ..Identity::default()
+        };
     }
     let found = catalog::match_vin(&info);
     if facts.brand.is_empty() {
@@ -77,11 +92,12 @@ fn used_car_identity(vin: &str, picked: &str) -> (Option<VinFacts>, Vec<&'static
     }
     let cars = found.candidates(picked);
     // A brand and a year alone, without a guess, leave too many models open.
-    if found.generation.is_none() && !found.narrowed && cars.len() != 1 {
-        return (Some(facts), Vec::new(), Drive::Unknown);
-    }
-    let Some(first) = cars.first() else {
-        return (Some(facts), Vec::new(), Drive::Unknown);
+    let open = found.generation.is_none() && !found.narrowed && cars.len() != 1;
+    let Some(first) = cars.first().filter(|_| !open) else {
+        return Identity {
+            facts: Some(facts),
+            ..Identity::default()
+        };
     };
     facts.vehicle = if cars.len() == 1 {
         catalog::display_name(first)
@@ -98,23 +114,106 @@ fn used_car_identity(vin: &str, picked: &str) -> (Option<VinFacts>, Vec<&'static
     if found.year > 0 {
         facts.model_year = found.year;
     }
+    let year = facts.model_year;
     let packs_of = |g: &catalog::VehicleGeneration| {
         let mut packs = packs_for_model(g.brand, g.model);
-        packs.extend(car_packs_for(g.brand, g.model, facts.model_year));
+        packs.extend(car_packs_for(g.brand, g.model, year));
         packs
     };
-    let mut packs = packs_of(first);
+    // Without the year nobody can say which of its packs counts.
+    let obdb_of = |g: &catalog::VehicleGeneration| {
+        if year > 0 {
+            obdb_packs_for(g.brand, g.model, year)
+        } else {
+            Vec::new()
+        }
+    };
+    let (mut packs, mut obdb) = (packs_of(first), obdb_of(first));
     for g in &cars[1..] {
-        let theirs = packs_of(g);
+        let (theirs, their_obdb) = (packs_of(g), obdb_of(g));
         packs.retain(|p| theirs.contains(p));
+        obdb.retain(|p| their_obdb.iter().any(|other| other.id == p.id));
     }
     let electric = cars.iter().all(|g| g.powertrains == catalog::PT_ELECTRIC);
-    let drive = if electric {
-        Drive::Electric
-    } else {
-        Drive::Unknown
-    };
-    (Some(facts), packs, drive)
+    Identity {
+        facts: Some(facts),
+        packs,
+        obdb,
+        drive: if electric {
+            Drive::Electric
+        } else {
+            Drive::Unknown
+        },
+    }
+}
+
+/// The names `read_battery` knows the values of a pack by.
+const BATTERY_NAMES: [&str; 11] = [
+    "SOH",
+    "SOH LBC",
+    "Full kWh",
+    "BOL kWh",
+    "SOC display",
+    "SOC",
+    "SOC BMS",
+    "SOC LBC",
+    "Cell V max",
+    "Cell V min",
+    "Cell V diff",
+];
+
+type BatteryPack = (String, Vec<(&'static str, CustomPid)>);
+
+/// The battery values of the car's packs, each with the title of the pack:
+/// the built-in packs first, then the OBDb packs.
+pub(super) fn battery_values(
+    packs: &[&'static str],
+    obdb: &[&'static ObdbPack],
+) -> Vec<BatteryPack> {
+    let built_in = packs
+        .iter()
+        .filter(|p| pack_category(p) == PidCategory::HybridEv)
+        .map(|p| {
+            let values = pack_values_en(p).into_iter().filter_map(|v| {
+                let name = BATTERY_NAMES.iter().find(|n| **n == v.short_en)?;
+                Some((*name, v.pid))
+            });
+            (pack_title(p), values.collect::<Vec<_>>())
+        });
+    let from_obdb = obdb.iter().map(|pack| {
+        let values = obdb_battery_values(pack).into_iter().map(|(kind, pid)| {
+            let name = match kind {
+                BatteryValue::Health => "SOH",
+                BatteryValue::Charge => "SOC",
+                BatteryValue::HighestCell => "Cell V max",
+                BatteryValue::LowestCell => "Cell V min",
+            };
+            (name, pid)
+        });
+        (pack.title(), values.collect::<Vec<_>>())
+    });
+    built_in
+        .chain(from_obdb)
+        .filter(|(_, values)| !values.is_empty())
+        .collect()
+}
+
+/// What two packs say about the same battery: the first one that answered
+/// counts, the other fills the gaps.
+pub(super) fn both(first: BatteryFacts, next: BatteryFacts) -> BatteryFacts {
+    if !next.read {
+        return first;
+    }
+    if !first.read {
+        return next;
+    }
+    BatteryFacts {
+        pack: format!("{}, {}", first.pack, next.pack),
+        soh: first.soh.or(next.soh),
+        soc: first.soc.or(next.soc),
+        cell_spread_v: first.cell_spread_v.or(next.cell_spread_v),
+        ..first
+    }
 }
 
 /// Seconds of live values for the health check inside the used car check.
@@ -249,9 +348,14 @@ impl Worker {
             4,
         );
         let vin = self.read_car_vin();
-        let (facts, packs, catalog_drive) = used_car_identity(&vin, self.picked_for(&vin));
+        let Identity {
+            facts,
+            packs,
+            obdb,
+            drive,
+        } = used_car_identity(&vin, self.picked_for(&vin));
         input.car_vin = facts;
-        input.drive = catalog_drive;
+        input.drive = drive;
 
         progress(
             self,
@@ -298,7 +402,7 @@ impl Worker {
                     } else {
                         FaultKind::Pending
                     },
-                    level: dtc_level(&f.code, &family, stored),
+                    level: dtc_level(&f.code, &family, &f.kind),
                 }
             })
             .collect();
@@ -371,15 +475,21 @@ impl Worker {
             }
         }
 
-        // The traction battery, from the first pack with battery values.
+        // The traction battery, pack by pack until one gives its health: a
+        // model can have changed its battery control unit over the years (Zoe).
         if input.drive.electric() {
-            let battery_pack = packs
-                .iter()
-                .find(|p| pack_category(p) == PidCategory::HybridEv)
-                .copied();
-            if let Some(pack) = battery_pack {
+            for (pack, values) in battery_values(&packs, &obdb) {
                 progress(self, l("Akku", "Battery").to_string(), 36);
-                input.battery = Some(self.read_battery(pack));
+                let next = self.read_battery(pack, &values);
+                let battery = match input.battery.take() {
+                    Some(first) => both(first, next),
+                    None => next,
+                };
+                let done = battery.soh.is_some();
+                input.battery = Some(battery);
+                if done {
+                    break;
+                }
             }
         }
 
@@ -389,7 +499,7 @@ impl Worker {
         health.faults_read = input.faults_read;
         health.faults = faults.iter().map(analysis_fault).collect();
         health.fault_level = Some(Arc::new(move |f: &ai::Fault| {
-            dtc_level(&f.code, &family, is_stored_kind(&f.kind))
+            dtc_level(&f.code, &family, &f.kind)
         }));
         progress(
             self,
@@ -485,39 +595,24 @@ impl Worker {
         self.emit("lifetime", json!({ "row": row }));
     }
 
-    /// Health, charge and cell spread of the traction battery from a pack.
-    fn read_battery(&mut self, pack: &str) -> BatteryFacts {
-        const WANTED: [&str; 11] = [
-            "SOH",
-            "SOH LBC",
-            "Full kWh",
-            "BOL kWh",
-            "SOC display",
-            "SOC",
-            "SOC BMS",
-            "SOC LBC",
-            "Cell V max",
-            "Cell V min",
-            "Cell V diff",
-        ];
-        let values: Vec<_> = pack_values_en(pack)
-            .into_iter()
-            .filter(|v| WANTED.contains(&v.short_en.as_str()))
-            .collect();
-        let pids: Vec<CustomPid> = values.iter().map(|v| v.pid.clone()).collect();
+    /// Health, charge and cell spread of the traction battery: the values
+    /// of [`battery_values`], from the pack with this title.
+    fn read_battery(&mut self, pack: String, values: &[(&'static str, CustomPid)]) -> BatteryFacts {
+        let pids: Vec<CustomPid> = values.iter().map(|(_, pid)| pid.clone()).collect();
         let readings = {
             let mut reader = CustomPidReader::new(&mut self.elm);
             reader.read_all(&pids)
         };
         let mut facts = BatteryFacts {
-            pack: pack_title(pack),
+            pack,
             ..BatteryFacts::default()
         };
         let mut got = std::collections::HashMap::new();
-        for (v, reading) in values.iter().zip(readings) {
+        for ((name, pid), reading) in values.iter().zip(readings) {
             if reading.ok {
                 self.emit_live(&[to_row(&reading.value)]);
-                got.insert(v.short_en.as_str(), reading.value.value);
+                let scale = if pid.unit == "mV" { 0.001 } else { 1.0 };
+                got.insert(*name, reading.value.value * scale);
             } else if facts.error.is_empty() {
                 facts.error = reading.error;
             }
@@ -552,8 +647,8 @@ mod tests {
 
     #[test]
     fn a_vin_of_several_models_names_them_until_the_owner_picks_one() {
-        let (facts, open, _) = used_car_identity(VIN, "");
-        let facts = facts.unwrap();
+        let open = used_car_identity(VIN, "");
+        let facts = open.facts.unwrap();
         assert!(facts.vehicle.contains("Golf"), "{}", facts.vehicle);
         assert!(facts.vehicle.contains("Bora"), "{}", facts.vehicle);
 
@@ -562,15 +657,17 @@ mod tests {
         assert!(cars.len() > 1);
         for g in cars {
             let key = format!("{}|{}|{}", g.brand, g.model, g.generation);
-            let (facts, packs, _) = used_car_identity(VIN, &key);
-            let facts = facts.unwrap();
+            let car = used_car_identity(VIN, &key);
+            let facts = car.facts.unwrap();
             assert_eq!(facts.vehicle, catalog::display_name(g));
             assert_eq!((facts.year_from, facts.year_to), (g.year_from, g.year_to));
             // Values are only read when they fit whatever the car is.
-            assert!(open.iter().all(|p| packs.contains(p)), "{key}");
+            assert!(open.packs.iter().all(|p| car.packs.contains(p)), "{key}");
+            let fits = |p: &&ObdbPack| car.obdb.iter().any(|other| other.id == p.id);
+            assert!(open.obdb.iter().all(fits), "{key}");
         }
         // A model this VIN does not fit does not count.
-        let other = used_car_identity(VIN, "Audi|A2|8Z").0.unwrap();
+        let other = used_car_identity(VIN, "Audi|A2|8Z").facts.unwrap();
         assert_eq!(other.vehicle, facts.vehicle);
     }
 
@@ -580,7 +677,7 @@ mod tests {
         let cars = catalog::match_vin(&decode_vin(vin, 0)).candidates("");
         assert_eq!(cars.len(), 1);
         assert_eq!((cars[0].brand, cars[0].model), ("Audi", "A2"));
-        let facts = used_car_identity(vin, "").0.unwrap();
+        let facts = used_car_identity(vin, "").facts.unwrap();
         assert_eq!(facts.vehicle, catalog::display_name(cars[0]));
     }
 }

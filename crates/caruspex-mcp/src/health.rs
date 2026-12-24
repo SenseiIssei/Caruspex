@@ -84,8 +84,7 @@ impl Session {
         input.fault_level = Some(Arc::new(move |f: &inputs::Fault| {
             match lookup_dtc(&f.code, &level_brand).severity {
                 Severity::Critical => Level::Critical,
-                Severity::High => Level::Warning,
-                Severity::Medium if confirmed(&f.kind) => Level::Warning,
+                s if s.look_soon(confirmed(&f.kind)) => Level::Warning,
                 _ => Level::Info,
             }
         }));

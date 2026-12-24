@@ -146,7 +146,7 @@ pub(crate) const BUILT_BY_OTHERS: &[(&str, Models)] = &[
         ],
     ),
     // Mitsubishi
-    ("Hyundai", &[("Galloper", "")]),
+    ("Hyundai", &[("Galloper", ""), ("Mighty", "F24")]),
     (
         "Isuzu",
         &[
@@ -187,7 +187,7 @@ pub(crate) const BUILT_BY_OTHERS: &[(&str, Models)] = &[
             ("Spiano", ""),
             ("VX-1", ""),
             // Ford, Isuzu
-            ("121", "DW"),
+            ("121", "Fiesta"),
             ("BT-50", "UP|TF"),
             ("Rustler", ""),
             ("Titan", "V|LHR/LJR/LPR|VII"),

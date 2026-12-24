@@ -13,6 +13,13 @@ system's web view. Nothing of it has been tested with an iPhone in a car yet.
 - **Wi-Fi adapters** (ELM327 WiFi) over TCP like on the desktop. Join the
   adapter's Wi-Fi in the settings first. iOS asks once whether Caruspex may
   reach devices in the local network; without that yes the connection fails.
+- **CAN interfaces over Wi-Fi** (SLCAN, and GVRET as on the Macchina A0 or an
+  ESP32RET board): "CAN interface", with the address of the board. Only tried
+  against simulated boards, not with a real one.
+- **ENET adapters with their own Wi-Fi** (BMW and Mini from the F series on):
+  "ENET over Wi-Fi". The address of the car has to be typed in, because iOS lets
+  an app search a network only with a permission of Apple's. Not tried with a
+  real adapter or car.
 - **Demo car and recordings**, like on the desktop.
 - **Files**: reports (as an HTML page), logs and recordings go into the app's
   own folder. The Files app shows it under "On My iPhone > Caruspex", from
@@ -33,7 +40,8 @@ Not possible, because iOS gives apps no access to them:
   MFi programme for that, and the app has to be registered for the adapter.
   The setup assistant and the Bluetooth choice say so for the OBDLink LX and
   MX+ by name.
-- **USB cables**: ELM327 with USB, KKL and K+DCAN cables, CAN interfaces.
+- **USB cables**: ELM327 with USB, KKL and K+DCAN cables, CAN interfaces with
+  USB. For those with Wi-Fi see above.
 
 ## How it is built
 

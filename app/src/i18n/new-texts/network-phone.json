@@ -1,0 +1,117 @@
+[
+ {
+  "context": "caruspex::ConnectPage",
+  "de": "ENET über WLAN",
+  "en": "ENET over Wi-Fi",
+  "tr": {
+   "es": "ENET por Wi-Fi",
+   "fr": "ENET par Wi-Fi",
+   "pt": "ENET por Wi-Fi",
+   "it": "ENET via Wi-Fi",
+   "nl": "ENET via wifi",
+   "pl": "ENET przez Wi-Fi",
+   "cs": "ENET přes Wi-Fi",
+   "ru": "ENET по Wi-Fi",
+   "uk": "ENET через Wi-Fi",
+   "tr": "Wi-Fi üzerinden ENET",
+   "ar": "ENET عبر واي فاي",
+   "zh": "通过 WLAN 的 ENET",
+   "ja": "Wi-Fi 経由の ENET",
+   "ko": "Wi-Fi ENET",
+   "hi": "वाई-फ़ाई से ENET",
+   "id": "ENET lewat Wi-Fi"
+  }
+ },
+ {
+  "context": "caruspex::ConnectPage",
+  "de": "Erst mit dem WLAN des Adapters verbinden. Die meisten nutzen 192.168.0.10, Port 35000. Bleibt das stehen, probiert Caruspex auch andere bekannte Adressen.",
+  "en": "Join the adapter's Wi-Fi first. Most use 192.168.0.10, port 35000. If you leave that as it is, Caruspex tries other known addresses too.",
+  "tr": {
+   "es": "Conéctate primero al Wi-Fi del adaptador. La mayoría usa 192.168.0.10, puerto 35000. Si lo dejas así, Caruspex prueba también otras direcciones conocidas.",
+   "fr": "Rejoignez d'abord le Wi-Fi de l'adaptateur. La plupart utilisent 192.168.0.10, port 35000. Si vous laissez cette adresse, Caruspex essaie aussi d'autres adresses connues.",
+   "pt": "Ligue-se primeiro ao Wi-Fi do adaptador. A maioria usa 192.168.0.10, porta 35000. Se deixar assim, o Caruspex tenta também outros endereços conhecidos.",
+   "it": "Collegati prima al Wi-Fi dell'adattatore. La maggior parte usa 192.168.0.10, porta 35000. Se lo lasci così, Caruspex prova anche altri indirizzi noti.",
+   "nl": "Maak eerst verbinding met de wifi van de adapter. De meeste gebruiken 192.168.0.10, poort 35000. Laat je dat staan, dan probeert Caruspex ook andere bekende adressen.",
+   "pl": "Najpierw połącz się z Wi-Fi adaptera. Większość używa 192.168.0.10, port 35000. Jeśli tego nie zmienisz, Caruspex sprawdzi też inne znane adresy.",
+   "cs": "Nejdřív se připojte k Wi-Fi adaptéru. Většina používá 192.168.0.10, port 35000. Když to necháte tak, Caruspex zkusí i další známé adresy.",
+   "ru": "Сначала подключитесь к Wi-Fi адаптера. Большинство использует 192.168.0.10, порт 35000. Если оставить этот адрес, Caruspex попробует и другие известные.",
+   "uk": "Спочатку під'єднайтеся до Wi-Fi адаптера. Більшість використовує 192.168.0.10, порт 35000. Якщо залишити цю адресу, Caruspex спробує й інші відомі.",
+   "tr": "Önce adaptörün Wi-Fi ağına bağlanın. Çoğu 192.168.0.10, port 35000 kullanır. Böyle bırakırsanız Caruspex bilinen diğer adresleri de dener.",
+   "ar": "اتصل أولًا بشبكة واي فاي الخاصة بالمحوّل. معظمها يستخدم 192.168.0.10 والمنفذ 35000. إن تركت ذلك كما هو، يجرّب Caruspex عناوين أخرى معروفة أيضًا.",
+   "zh": "请先连接适配器的 WLAN。大多数使用 192.168.0.10，端口 35000。保持不变时，Caruspex 也会尝试其他已知地址。",
+   "ja": "先にアダプターの Wi-Fi に接続してください。多くは 192.168.0.10、ポート 35000 です。そのままにすると、Caruspex はほかの既知のアドレスも試します。",
+   "ko": "먼저 어댑터의 Wi-Fi에 연결하세요. 대부분 192.168.0.10, 포트 35000을 사용합니다. 그대로 두면 Caruspex가 알려진 다른 주소도 시도합니다.",
+   "hi": "पहले अडैप्टर के वाई-फ़ाई से जुड़ें। ज़्यादातर 192.168.0.10, पोर्ट 35000 इस्तेमाल करते हैं। इसे ऐसे ही छोड़ें तो Caruspex दूसरे जाने-पहचाने पते भी आज़माता है।",
+   "id": "Sambungkan dulu ke Wi-Fi adaptor. Kebanyakan memakai 192.168.0.10, port 35000. Jika dibiarkan, Caruspex juga mencoba alamat lain yang dikenal."
+  }
+ },
+ {
+  "context": "caruspex::ConnectPage",
+  "de": "Adresse des Autos, zum Beispiel 169.254.1.1",
+  "en": "Address of the car, for example 169.254.1.1",
+  "tr": {
+   "es": "Dirección del coche, por ejemplo 169.254.1.1",
+   "fr": "Adresse de la voiture, par exemple 169.254.1.1",
+   "pt": "Endereço do carro, por exemplo 169.254.1.1",
+   "it": "Indirizzo dell'auto, per esempio 169.254.1.1",
+   "nl": "Adres van de auto, bijvoorbeeld 169.254.1.1",
+   "pl": "Adres auta, na przykład 169.254.1.1",
+   "cs": "Adresa auta, například 169.254.1.1",
+   "ru": "Адрес автомобиля, например 169.254.1.1",
+   "uk": "Адреса авто, наприклад 169.254.1.1",
+   "tr": "Aracın adresi, örneğin 169.254.1.1",
+   "ar": "عنوان السيارة، مثل 169.254.1.1",
+   "zh": "汽车的地址，例如 169.254.1.1",
+   "ja": "車のアドレス(例: 169.254.1.1)",
+   "ko": "차량 주소(예: 169.254.1.1)",
+   "hi": "कार का पता, जैसे 169.254.1.1",
+   "id": "Alamat mobil, misalnya 169.254.1.1"
+  }
+ },
+ {
+  "context": "caruspex::ConnectPage",
+  "de": "Für einen ENET-Adapter mit eigenem WLAN (BMW und Mini ab der F-Baureihe). Erst mit seinem WLAN verbinden, Zündung an. Caruspex liest nur, Codieren und Flashen gehören in die Werkstattsoftware.",
+  "en": "For an ENET adapter with its own Wi-Fi (BMW and Mini from the F series on). Join its Wi-Fi first, ignition on. Caruspex only reads; coding and flashing belong in the workshop software.",
+  "tr": {
+   "es": "Para un adaptador ENET con Wi-Fi propio (BMW y Mini desde la serie F). Conéctate primero a su Wi-Fi, con el contacto puesto. Caruspex solo lee; codificar y programar corresponde al software de taller.",
+   "fr": "Pour un adaptateur ENET avec son propre Wi-Fi (BMW et Mini à partir de la série F). Rejoignez d'abord son Wi-Fi, contact mis. Caruspex ne fait que lire ; le codage et le flashage relèvent du logiciel d'atelier.",
+   "pt": "Para um adaptador ENET com Wi-Fi próprio (BMW e Mini a partir da série F). Ligue-se primeiro ao Wi-Fi dele, com a ignição ligada. O Caruspex só lê; codificar e programar pertence ao software de oficina.",
+   "it": "Per un adattatore ENET con Wi-Fi proprio (BMW e Mini dalla serie F). Collegati prima al suo Wi-Fi, quadro acceso. Caruspex legge soltanto; codifica e flash spettano al software d'officina.",
+   "nl": "Voor een ENET-adapter met eigen wifi (BMW en Mini vanaf de F-serie). Maak eerst verbinding met zijn wifi, contact aan. Caruspex leest alleen; coderen en flashen horen in de werkplaatssoftware.",
+   "pl": "Dla adaptera ENET z własnym Wi-Fi (BMW i Mini od serii F). Najpierw połącz się z jego Wi-Fi, zapłon włączony. Caruspex tylko odczytuje; kodowanie i flashowanie należą do oprogramowania warsztatowego.",
+   "cs": "Pro adaptér ENET s vlastní Wi-Fi (BMW a Mini od řady F). Nejdřív se připojte k jeho Wi-Fi, zapalování zapnuté. Caruspex jen čte; kódování a flashování patří do servisního softwaru.",
+   "ru": "Для адаптера ENET с собственным Wi-Fi (BMW и Mini начиная с серии F). Сначала подключитесь к его Wi-Fi, зажигание включено. Caruspex только читает; кодирование и прошивка относятся к программам сервиса.",
+   "uk": "Для адаптера ENET із власним Wi-Fi (BMW і Mini від серії F). Спочатку під'єднайтеся до його Wi-Fi, запалювання увімкнене. Caruspex лише читає; кодування і прошивання належать до програм сервісу.",
+   "tr": "Kendi Wi-Fi ağı olan bir ENET adaptörü için (F serisinden itibaren BMW ve Mini). Önce adaptörün Wi-Fi ağına bağlanın, kontak açık olsun. Caruspex yalnızca okur; kodlama ve yazılım yükleme servis yazılımının işidir.",
+   "ar": "لمحوّل ENET له شبكة واي فاي خاصة (BMW وMini من سلسلة F فصاعدًا). اتصل أولًا بشبكته والإشعال مشغّل. Caruspex يقرأ فقط؛ أما الترميز والبرمجة فمكانهما برامج الورش.",
+   "zh": "适用于自带 WLAN 的 ENET 适配器（F 系列起的 BMW 和 Mini）。请先连接它的 WLAN，并打开点火开关。Caruspex 只读取；编码和刷写属于维修厂软件。",
+   "ja": "独自の Wi-Fi を持つ ENET アダプター用(F シリーズ以降の BMW と Mini)。先にその Wi-Fi に接続し、イグニッションをオンにしてください。Caruspex は読み取るだけです。コーディングと書き込みは整備工場のソフトの役目です。",
+   "ko": "자체 Wi-Fi가 있는 ENET 어댑터용(F 시리즈 이후의 BMW와 Mini). 먼저 그 Wi-Fi에 연결하고 시동 스위치를 켜세요. Caruspex는 읽기만 합니다. 코딩과 플래싱은 정비소 소프트웨어의 몫입니다.",
+   "hi": "अपने वाई-फ़ाई वाले ENET अडैप्टर के लिए (F सीरीज़ से BMW और Mini)। पहले उसके वाई-फ़ाई से जुड़ें, इग्निशन चालू रखें। Caruspex सिर्फ़ पढ़ता है; कोडिंग और फ़्लैशिंग वर्कशॉप सॉफ़्टवेयर का काम है।",
+   "id": "Untuk adaptor ENET dengan Wi-Fi sendiri (BMW dan Mini mulai seri F). Sambungkan dulu ke Wi-Fi adaptor itu, kontak menyala. Caruspex hanya membaca; coding dan flashing adalah tugas perangkat lunak bengkel."
+  }
+ },
+ {
+  "context": "caruspex::ConnectPage",
+  "de": "Am iPhone kann Caruspex das Auto nicht selbst suchen. Bitte die Adresse des Autos eingeben.",
+  "en": "On the iPhone, Caruspex cannot search for the car by itself. Please enter the car's address.",
+  "tr": {
+   "es": "En el iPhone, Caruspex no puede buscar el coche por sí mismo. Introduce la dirección del coche.",
+   "fr": "Sur iPhone, Caruspex ne peut pas chercher la voiture lui-même. Saisissez l'adresse de la voiture.",
+   "pt": "No iPhone, o Caruspex não consegue procurar o carro sozinho. Introduza o endereço do carro.",
+   "it": "Su iPhone Caruspex non può cercare l'auto da solo. Inserisci l'indirizzo dell'auto.",
+   "nl": "Op de iPhone kan Caruspex de auto niet zelf zoeken. Voer het adres van de auto in.",
+   "pl": "Na iPhonie Caruspex nie może sam wyszukać auta. Wpisz adres auta.",
+   "cs": "Na iPhonu nemůže Caruspex auto sám vyhledat. Zadejte adresu auta.",
+   "ru": "На iPhone Caruspex не может сам найти автомобиль. Введите адрес автомобиля.",
+   "uk": "На iPhone Caruspex не може сам знайти авто. Введіть адресу авто.",
+   "tr": "iPhone'da Caruspex aracı kendi arayamaz. Lütfen aracın adresini girin.",
+   "ar": "على iPhone لا يستطيع Caruspex البحث عن السيارة بنفسه. أدخل عنوان السيارة.",
+   "zh": "在 iPhone 上，Caruspex 无法自行搜索汽车。请输入汽车的地址。",
+   "ja": "iPhone では Caruspex が自分で車を探せません。車のアドレスを入力してください。",
+   "ko": "iPhone에서는 Caruspex가 차량을 스스로 찾을 수 없습니다. 차량 주소를 입력하세요.",
+   "hi": "iPhone पर Caruspex खुद कार नहीं खोज सकता। कार का पता डालें।",
+   "id": "Di iPhone, Caruspex tidak bisa mencari mobil sendiri. Masukkan alamat mobil."
+  }
+ }
+]

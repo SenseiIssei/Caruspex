@@ -92,9 +92,9 @@ export function writeStored(key: string, value: string): void {
 // The ways that lead to a real car. The one that worked last is chosen at
 // the next start; the demo car and a recording are not.
 const REAL_MODES: readonly Mode[] = ["cable", "ble", "wifi", "enet", "can"];
-const ANDROID_MODES: readonly Mode[] = ["cable", "ble", "wifi", "can"];
+const ANDROID_MODES: readonly Mode[] = ["cable", "ble", "wifi", "enet", "can"];
 // iOS gives apps no USB.
-const IOS_MODES: readonly Mode[] = ["ble", "wifi", "can"];
+const IOS_MODES: readonly Mode[] = ["ble", "wifi", "enet", "can"];
 const MODE_KEY = "caruspex.connect.mode";
 
 export function rememberMode(mode: Mode): void {

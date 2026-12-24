@@ -95,6 +95,14 @@ fn known_profiles() -> Vec<KnownProfile> {
             short_uuid("ffe1"),
             short_uuid("ffe1"),
         ),
+        // WiCAN, the small one (docs.meatpi.com, "Bluetooth"); its larger
+        // sibling uses FFF0. Both want to be paired with a PIN first.
+        p(
+            "FEE0",
+            short_uuid("fee0"),
+            short_uuid("fee1"),
+            short_uuid("fee3"),
+        ),
         // vLinker MC+, FS and MS in BLE mode (OpenCarMind, docs/ADAPTERS.md,
         // MIT) and others (LTSupportAutomotive, MIT). NIIMBOT label printers
         // use the same service (MultiMote/niimbluelib, MIT).
@@ -257,7 +265,7 @@ pub fn obd_adapter_name_score(name: &str) -> i32 {
         return 0;
     }
     // Strong hints first: names that only OBD adapters use.
-    const STRONG: [&str; 15] = [
+    const STRONG: [&str; 18] = [
         "obd",
         "elm327",
         "elm 327",
@@ -273,6 +281,9 @@ pub fn obd_adapter_name_score(name: &str) -> i32 {
         "vlinker",
         "scan tool",
         "obdii",
+        "wic_", // WiCAN: "WiC_" and its serial number
+        "unicarscan",
+        "viecar",
     ];
     if STRONG.iter().any(|s| n.contains(s)) || starts_a_word(&n, "icar") {
         return 3;
@@ -421,6 +432,25 @@ mod tests {
     }
 
     #[test]
+    fn the_small_wican_has_a_service_of_its_own() {
+        let wican = vec![svc(
+            "fee0",
+            vec![
+                chr("fee1", true, false, false),
+                chr("fee2", false, true, false),
+                chr("fee3", false, true, false),
+            ],
+        )];
+        let ch = choose_ble_channel(&wican);
+        assert_eq!(ch.profile, "FEE0");
+        assert_eq!(ch.notify_characteristic, Some(0));
+        assert_eq!(ch.write_characteristic, Some(2));
+        assert!(is_obd_adapter("WiC_a1b2c3d4e5f6", &ch));
+        // Fitness bands use this service too: they stay untouched.
+        assert!(!is_obd_adapter("Band 5", &ch));
+    }
+
+    #[test]
     fn a_known_profile_wins_over_an_unknown_vendor_service() {
         let services = vec![
             svc(
@@ -488,6 +518,9 @@ mod tests {
         assert_eq!(obd_adapter_name_score("Veepeak"), 3);
         assert_eq!(obd_adapter_name_score("iCar Pro BLE 4.0"), 3);
         assert_eq!(obd_adapter_name_score("V-iCar"), 3);
+        assert_eq!(obd_adapter_name_score("WiC_a1b2c3d4e5f6"), 3);
+        assert_eq!(obd_adapter_name_score("UniCarScan"), 3);
+        assert_eq!(obd_adapter_name_score("Viecar"), 3);
         assert_eq!(obd_adapter_name_score("MiniCar 42"), 1);
         assert_eq!(obd_adapter_name_score("BLE Device"), 1);
         assert_eq!(obd_adapter_name_score("Meine Kopfhörer"), 0);

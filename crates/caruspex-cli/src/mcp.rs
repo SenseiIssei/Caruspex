@@ -323,6 +323,8 @@ mod tests {
             format!("wifi:{open}"),
             "wifi:192.168.0.10:80".into(),
             "wifi:192.168.0.1".into(),
+            // The app tries this one by itself, the server never does.
+            "wifi:192.168.4.1".into(),
             "wifi:".into(),
         ] {
             let error = usual.open(&id, false).err().unwrap();
