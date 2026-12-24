@@ -44,6 +44,15 @@ export interface Track {
   hidden: boolean;
 }
 
+// A value that comes with its whole line at once.
+export interface DrawnValue extends SeriesInfo {
+  key: number;
+  low: number;
+  high: number;
+  times: number[];
+  values: number[];
+}
+
 export interface LegendEntry {
   key: number;
   name: string;
@@ -104,6 +113,9 @@ export class SeriesStore {
   windowSeconds = 60;
   // Newest time seen, the right edge of the window.
   now = 0;
+  // Left edge of a part that stands still, for a saved drive. Without it the
+  // window follows the newest time.
+  start: number | null = null;
   private paint: (() => void) | null = null;
   private frame = 0;
   private legend: LegendEntry[] = [];
@@ -156,6 +168,40 @@ export class SeriesStore {
     this.now = 0;
     this.changed();
     this.legendChanged();
+  }
+
+  // A part of a saved drive with its values, replacing what was there. Only
+  // the named ones are drawn at first; the legend switches the others on.
+  showPart(from: number, to: number, values: readonly DrawnValue[], drawn: ReadonlySet<number>): void {
+    this.tracks.clear();
+    this.start = from;
+    this.now = to;
+    this.windowSeconds = Math.max(1, to - from);
+    for (const v of values) {
+      const known = v.displayMax > v.displayMin;
+      const pad = Math.max(1, (v.high - v.low) * 0.1);
+      this.tracks.set(v.key, {
+        key: v.key,
+        name: v.name,
+        unit: v.unit,
+        colour: this.tracks.size,
+        low: Math.min(known ? v.displayMin : v.low - pad, v.low),
+        high: Math.max(known ? v.displayMax : v.high + pad, v.high),
+        fixed: known,
+        times: v.times,
+        values: v.values,
+        hidden: !drawn.has(v.key),
+      });
+    }
+    this.changed();
+    this.legendChanged();
+  }
+
+  // The seconds the chart spans.
+  range(): { from: number; to: number } {
+    const win = this.windowSeconds;
+    if (this.start !== null) return { from: this.start, to: this.start + win };
+    return this.now > win ? { from: this.now - win, to: this.now } : { from: 0, to: win };
   }
 
   setWindow(seconds: number): void {
@@ -254,6 +300,14 @@ function niceStep(span: number, target: number): number {
   return step * mag;
 }
 
+// The same for a clock: seconds, minutes and hours that are easy to read.
+const CLOCK_STEPS = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600, 7200, 14400, 21600, 43200];
+
+export function clockStep(span: number, target: number): number {
+  const raw = span / Math.max(1, target);
+  return CLOCK_STEPS.find((step) => step >= raw) ?? Math.ceil(raw / 86400) * 86400;
+}
+
 interface Hover {
   x: number;
   y: number;
@@ -266,6 +320,7 @@ export function TimeSeriesChart({
   emptyText,
   height = 300,
   formatValue = (v: number) => v.toFixed(2),
+  formatTime,
 }: {
   store: SeriesStore;
   xTitle: string;
@@ -274,6 +329,8 @@ export function TimeSeriesChart({
   emptyText?: string;
   height?: number;
   formatValue?: (v: number) => string;
+  // Plain seconds without it.
+  formatTime?: (seconds: number) => string;
 }) {
   const active = usePageActive();
   const theme = useThemeVersion();
@@ -337,12 +394,6 @@ export function TimeSeriesChart({
     return { left, top, width: Math.max(10, w - left - right), height: Math.max(10, h - top - bottom), w, h };
   }, []);
 
-  const range = useCallback(() => {
-    const win = store.windowSeconds;
-    const now = store.now;
-    return now > win ? { from: now - win, to: now } : { from: 0, to: win };
-  }, [store]);
-
   const draw = useCallback(() => {
     const canvas = canvasRef.current;
     const palette = paletteRef.current;
@@ -351,7 +402,7 @@ export function TimeSeriesChart({
     if (!ctx) return;
     const { dpr } = sizeRef.current;
     const L = layout();
-    const { from, to } = range();
+    const { from, to } = store.range();
     const span = Math.max(0.001, to - from);
     const xOf = (t: number) => L.left + ((t - from) / span) * L.width;
     const yOf = (p: number) => L.top + (1 - (p + 4) / 108) * L.height;
@@ -374,7 +425,8 @@ export function TimeSeriesChart({
       ctx.stroke();
       ctx.fillText(String(p), L.left - 8, y);
     }
-    const step = niceStep(span, Math.max(2, Math.floor(L.width / 110)));
+    const steps = Math.max(2, Math.floor(L.width / 110));
+    const step = formatTime ? clockStep(span, steps) : niceStep(span, steps);
     ctx.textAlign = "center";
     ctx.textBaseline = "top";
     for (let t = Math.ceil(from / step) * step; t <= to + 1e-9; t += step) {
@@ -384,7 +436,7 @@ export function TimeSeriesChart({
       ctx.moveTo(x, L.top);
       ctx.lineTo(x, L.top + L.height);
       ctx.stroke();
-      ctx.fillText(step < 1 ? t.toFixed(1) : String(Math.round(t)), x, L.top + L.height + 6);
+      ctx.fillText(formatTime ? formatTime(t) : step < 1 ? t.toFixed(1) : String(Math.round(t)), x, L.top + L.height + 6);
     }
     ctx.strokeStyle = palette.axis;
     ctx.strokeRect(L.left + 0.5, L.top + 0.5, L.width, L.height);
@@ -460,7 +512,7 @@ export function TimeSeriesChart({
       // Pointer over the axis labels: no reading to show.
       setTip(null);
     }
-  }, [layout, range, store, xTitle, yTitle, formatValue]);
+  }, [layout, store, xTitle, yTitle, formatValue, formatTime]);
 
   // Redraw while on screen and only when something changed.
   useEffect(() => (active ? store.paintWith(draw) : undefined), [active, draw, store]);
@@ -487,7 +539,7 @@ export function TimeSeriesChart({
         {legend.length === 0 && emptyText ? <div className="ts-chart-empty">{emptyText}</div> : null}
         {tip && tip.rows.length > 0 ? (
           <div className="ts-chart-tip" style={{ left: tipLeft, top: Math.max(4, Math.min(tip.y - 10, height - 40 - tip.rows.length * 18)) }}>
-            <div className="ts-chart-tip-time ltr">{tip.time.toFixed(1)} s</div>
+            <div className="ts-chart-tip-time ltr">{formatTime ? formatTime(tip.time) : `${tip.time.toFixed(1)} s`}</div>
             {tip.rows.map((r, i) => (
               <div className="ts-chart-tip-row" key={i}>
                 <span className="dot" style={{ background: seriesColour(r.colour) }} />

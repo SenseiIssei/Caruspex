@@ -69,7 +69,7 @@ import type {
 } from "./types";
 // Types of the measure pages (trip computer, performance, battery test).
 import type { BatteryInput, BatteryReport, BatteryStepInfo, PerformanceReport, SpeedSample, TripConfig, TripSummary } from "./types";
-import type { DriveAxis, DriveComparison, TuneComparison, TuneInput, TuneResult } from "./types";
+import type { DriveAxis, DriveComparison, DriveView, TuneComparison, TuneInput, TuneResult } from "./types";
 
 type Cmd<A, R> = { args: A; result: R };
 type None = Record<never, never>;
@@ -254,6 +254,8 @@ export interface Commands {
   // --- Two saved drives. Reads files only, never reaches the car ----------------
   // Recordings, the CSV of the live values or of `caruspex_cli log`.
   compare_drives: Cmd<{ a: string; b: string; axis: DriveAxis }, DriveComparison>;
+  // from and to in seconds since the start of the drive, null for all of it.
+  view_drive: Cmd<{ file: string; from: number | null; to: number | null }, DriveView>;
 
   // --- UDS -----------------------------------------------------------------------
   // Empty family: generic sweep over the usual address range.

@@ -2,7 +2,7 @@
 // (crates/caruspex-tune); this stand-in only draws the published stock curve
 // of the N55 and scales it roughly with the offsets, so the page can be
 // looked at without the app. Warnings and numbers here are not the model's.
-import type { DriveComparison, TuneComparison, TuneCurve, TuneInput, TunePoint, TuneResult, TuneWarning } from "../../types";
+import type { DriveComparison, DriveTrace, DriveView, TuneComparison, TuneCurve, TuneInput, TunePoint, TuneResult, TuneWarning } from "../../types";
 import type { PartialHandlers } from "../runtime";
 
 const PS = 735.49875;
@@ -124,8 +124,43 @@ function drives(a: string, b: string): DriveComparison {
   };
 }
 
+// An invented drive of 21 minutes with a hot moment near the end. The real
+// one is thinned by crates/caruspex-analysis (drive_trace).
+function oneDrive(file: string, from: number | null, to: number | null): DriveView {
+  const seconds = 1260;
+  const start = Math.max(0, from ?? 0);
+  const end = Math.min(seconds, to ?? seconds);
+  const times = Array.from({ length: 601 }, (_, i) => start + ((end - start) * i) / 600);
+  const value = (key: number, name: string, unit: string, displayMin: number, displayMax: number, of: (t: number) => number): DriveTrace => {
+    const values = times.map(of);
+    const low = Math.min(...values);
+    const high = Math.max(...values);
+    const mean = values.reduce((sum, v) => sum + v, 0) / values.length;
+    const at = (v: number) => times[values.indexOf(v)]!;
+    return { key, name, unit, displayMin, displayMax, low, lowAt: at(low), mean, high, highAt: at(high), times, values };
+  };
+  const speed = (t: number) => Math.max(0, 70 + 60 * Math.sin(t / 90) + 15 * Math.sin(t / 17));
+  const heat = (t: number) => 21 * Math.exp(-(((t - 1075) / 30) ** 2));
+  return {
+    file: file.split(/[\\/]/).pop() ?? file,
+    seconds,
+    rounds: 1180,
+    from: start,
+    to: end,
+    unnamed: 0,
+    values: [
+      value(0x04, "Berechnete Motorlast", "%", 0, 100, (t) => 25 + 20 * Math.abs(Math.sin(t / 25))),
+      value(0x05, "Kühlmitteltemperatur", "°C", -40, 130, (t) => 90 - 70 * Math.exp(-t / 200) + heat(t)),
+      value(0x0c, "Motordrehzahl", "1/min", 0, 8000, (t) => 800 + speed(t) * 18 + 300 * Math.abs(Math.sin(t / 8))),
+      value(0x0d, "Fahrzeuggeschwindigkeit", "km/h", 0, 250, speed),
+      value(0x42, "Steuergerätespannung", "V", 8, 16, (t) => 14.1 + 0.1 * Math.sin(t / 40)),
+    ],
+  };
+}
+
 export const tuneHandlers: PartialHandlers = {
   compare_drives: ({ a, b }) => drives(a, b),
+  view_drive: ({ file, from, to }) => oneDrive(file, from, to),
   tune_simulate: ({ input }) => simulate(input),
   tune_compare_example: () => example(),
   tune_compare_log: () => {

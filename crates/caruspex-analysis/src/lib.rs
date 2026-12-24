@@ -10,6 +10,7 @@
 pub mod battery_test;
 pub mod common;
 pub mod drive_cycle_guide;
+pub mod drive_trace;
 pub mod health_check;
 pub mod inputs;
 pub mod message;
