@@ -7,10 +7,10 @@
 [![Build](https://github.com/SenseiIssei/Caruspex/actions/workflows/build.yml/badge.svg)](https://github.com/SenseiIssei/Caruspex/actions/workflows/build.yml)
 ![Rust](https://img.shields.io/badge/Rust-2024-orange)
 ![Tauri 2](https://img.shields.io/badge/Tauri-2-24c8db)
-![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey)
+![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20macOS%20%7C%20Android-lightgrey)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-Open-source voertuigdiagnose voor Windows, Linux en macOS, geschreven in Rust met een Tauri 2-interface.
+Open-source voertuigdiagnose voor Windows, Linux, macOS en Android, geschreven in Rust met een Tauri 2-interface.
 Eén kabel of dongle, één applicatie: foutcodes lezen en wissen, live sensorgegevens bekijken,
 de gereedheid voor de uitlaatgassenkeuring controleren en met VW/Audi-regeleenheden praten op byteniveau via een K-Line-kabel.
 
@@ -47,7 +47,7 @@ Caruspex laat zien wat het vond, één klik verbindt. Het leest; fouten wissen o
 <!-- /docs -->
 
 <!-- contrib -->
-**Bijdragen:** code, vertalingen en testrapporten zijn welkom, zie [CONTRIBUTING.md](CONTRIBUTING.md) (in het Engels).
+**Bijdragen:** code, vertalingen en testrapporten zijn welkom, zie [CONTRIBUTING.md](CONTRIBUTING.md) (in het Engels). Vragen, ideeën en ervaringen met je auto horen thuis in de [Discussions](https://github.com/SenseiIssei/Caruspex/discussions).
 <!-- /contrib -->
 
 <!-- ask -->
@@ -66,7 +66,7 @@ per sessie worden afgedwongen met `--language fr` enzovoort. Hoe vertalingen wor
 
 ### Kent de auto
 - Na het verbinden leest Caruspex het VIN en vertelt het welke auto het is: merk, model, generatie, bouwjaar.
-- Een catalogus van meer dan 2.100 modelgeneraties van 94 merken, van 1980 tot nu, inclusief merken die niet meer bestaan.
+- Een catalogus van meer dan 8.600 modelgeneraties van 569 merken, van 1980 tot nu, inclusief merken die niet meer bestaan.
 - Per generatie: welke diagnoseaansluiting, waar die zit, welk protocol, en of OBD-II, een KKL-kabel of alleen het eigen gereedschap van de fabrikant werkt.
 - Een VIN-controle voor elk VIN: fabrikant, land, bouwjaar, controlecijfer, modelcode.
 - Een garage die elke auto herkent aan zijn VIN en de geschiedenis van de controles en kilometerstanden bijhoudt.
@@ -269,11 +269,11 @@ VW, Audi, Seat en Skoda van ongeveer 2004 tot 2012 gebruiken VW TP 2.0 via CAN. 
 - **Eén set vertalingen**: de kern en de interface delen dezelfde vertaalbestanden in
   `translations/<code>/`, in 18 talen. De kern zoekt zijn teksten op via de Engelse tekst, de interface bouwt
   zijn catalogi uit dezelfde bestanden.
-- **Herkent elke auto**: een VIN-decoder met 365 fabrikantcodes en een catalogus van meer dan 2.100
+- **Herkent elke auto**: een VIN-decoder met 1.280 fabrikantcodes en een catalogus van meer dan 8.600
   modelgeneraties sinds 1980 laten zien welke auto is aangesloten en wat ermee werkt.
 - **Ingebouwde demo-auto**: een ELM327 in hetzelfde proces met een motor en een versnellingsbak op CAN, zodat alles
   zonder hardware kan worden uitgeprobeerd.
-- **Gegenereerde gegevens, niet met de hand getypt**: ongeveer 9.700 foutcodes, veel ervan berekend uit regelmatige codefamilies
+- **Gegenereerde gegevens, niet met de hand getypt**: ongeveer 16.000 foutcodes, veel ervan berekend uit regelmatige codefamilies
   (per cilinder, per bank, per zuurstofsensor) door `tools/gen_dtc.py`.
 
 ## Techniek
@@ -287,7 +287,7 @@ VW, Audi, Seat en Skoda van ongeveer 2004 tot 2012 gebruiken VW TP 2.0 via CAN. 
 | Build | Cargo-workspace, npm voor de interface |
 | Tests | `cargo test` tegen gesimuleerde ECU's, nepgateways en een nep-J2534-driver |
 | Tooling | Python 3 (code- en tabelgeneratoren, vertaalcontroles, ELM327-simulator) |
-| Platforms | Windows 10 en 11, Linux, macOS |
+| Platforms | Windows 10 en 11, Linux, macOS, Android |
 
 <!-- tested -->
 ## Getest met
@@ -417,7 +417,7 @@ upstream en opent een issue met wat nieuw is.
 cargo test --workspace
 ```
 
-Ongeveer 370 tests draaien in enkele seconden, allemaal zonder auto. Ze dekken de ELM327-antwoordparser, de decodering van foutcodes,
+Ongeveer 1.260 tests draaien in enkele minuten, allemaal zonder auto. Ze dekken de ELM327-antwoordparser, de decodering van foutcodes,
 PID-conversie, voertuigprofielen en de VIN-decoder, de OBD-II- en UDS-diensten tegen de demo-auto,
 volledige KWP1281- en KWP2000-sessies tegen gesimuleerde regeleenheden, ENET (HSFZ) en DoIP tegen nepgateways,
 SLCAN en het J2534-pad tegen een nepdriver, opnamen en afspelen, en de analyse (gezondheidscheck, accutest,

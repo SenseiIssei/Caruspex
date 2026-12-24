@@ -46,7 +46,7 @@ macOS, Android). This is a technical review against the licence texts and source
   non-affiliation and safety note was added.
 - Attribution notes in `crates/caruspex-vehicles/src/vin.rs` (Wikibooks WMI list, CC BY-SA 4.0) and
   `crates/caruspex-record/tests/custom_pids.rs` (OBDb test cases, CC BY-SA 4.0).
-- A first name in PLAN.md and in two test strings was replaced.
+- A first name in docs/PLAN.md and in two test strings was replaced.
 
 ## Open points for the owner, by risk
 

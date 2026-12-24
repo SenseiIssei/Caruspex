@@ -7,10 +7,10 @@
 [![Build](https://github.com/SenseiIssei/Caruspex/actions/workflows/build.yml/badge.svg)](https://github.com/SenseiIssei/Caruspex/actions/workflows/build.yml)
 ![Rust](https://img.shields.io/badge/Rust-2024-orange)
 ![Tauri 2](https://img.shields.io/badge/Tauri-2-24c8db)
-![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey)
+![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20macOS%20%7C%20Android-lightgrey)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-Diagnóstico de veículos de código aberto para Windows, Linux e macOS, escrito em Rust com uma interface Tauri 2.
+Diagnóstico de veículos de código aberto para Windows, Linux, macOS e Android, escrito em Rust com uma interface Tauri 2.
 Um cabo ou adaptador, um aplicativo: ler e apagar códigos de falha, acompanhar dados de sensores ao vivo,
 verificar a prontidão para as emissões e conversar com as centrais da VW/Audi no nível do byte por um cabo K-Line.
 
@@ -47,7 +47,7 @@ O Caruspex mostra o que encontrou e um clique conecta. Ele lê; só apaga falhas
 <!-- /docs -->
 
 <!-- contrib -->
-**Contribuir:** código, traduções e relatórios de teste são bem-vindos, veja [CONTRIBUTING.md](CONTRIBUTING.md) (em inglês).
+**Contribuir:** código, traduções e relatórios de teste são bem-vindos, veja [CONTRIBUTING.md](CONTRIBUTING.md) (em inglês). Perguntas, ideias e experiências com o seu carro ficam em [Discussions](https://github.com/SenseiIssei/Caruspex/discussions).
 <!-- /contrib -->
 
 <!-- ask -->
@@ -66,7 +66,7 @@ forçado a cada execução com `--language fr` e assim por diante. Como as tradu
 
 ### Conhece o carro
 - Depois de conectar, o Caruspex lê o VIN e diz qual é o carro: marca, modelo, geração, ano do modelo.
-- Um catálogo de mais de 2.100 gerações de modelos de 94 marcas, de 1980 até hoje, incluindo marcas que não existem mais.
+- Um catálogo de mais de 8.600 gerações de modelos de 569 marcas, de 1980 até hoje, incluindo marcas que não existem mais.
 - Para cada geração: qual conector de diagnóstico, onde fica, qual protocolo e se OBD-II, um cabo KKL ou só as ferramentas do próprio fabricante funcionam.
 - Um verificador de VIN para qualquer VIN: fabricante, país, ano do modelo, dígito verificador, código do modelo.
 - Uma garagem que reconhece cada carro pelo VIN e guarda o histórico de suas verificações e leituras do odômetro.
@@ -269,11 +269,11 @@ VW, Audi, Seat e Skoda de cerca de 2004 a 2012 usam VW TP 2.0 por CAN. O aplicat
 - **Um único conjunto de traduções**: o núcleo e a interface compartilham os mesmos arquivos de tradução em
   `translations/<code>/`, em 18 idiomas. O núcleo procura seus textos pelo texto em inglês, a interface monta
   seus catálogos a partir dos mesmos arquivos.
-- **Reconhece qualquer carro**: um decodificador de VIN com 365 códigos de fabricante e um catálogo de mais de 2.100
+- **Reconhece qualquer carro**: um decodificador de VIN com 1.280 códigos de fabricante e um catálogo de mais de 8.600
   gerações de modelos desde 1980 dizem qual carro está conectado e o que funciona com ele.
 - **Carro de demonstração integrado**: um ELM327 no próprio processo com um motor e uma caixa de câmbio em CAN, para experimentar tudo
   sem hardware.
-- **Dados gerados, não digitados à mão**: cerca de 9.700 códigos de falha, muitos deles calculados a partir de famílias de códigos regulares
+- **Dados gerados, não digitados à mão**: cerca de 16.000 códigos de falha, muitos deles calculados a partir de famílias de códigos regulares
   (por cilindro, por banco, por sensor de oxigênio) com `tools/gen_dtc.py`.
 
 ## Tecnologia
@@ -287,7 +287,7 @@ VW, Audi, Seat e Skoda de cerca de 2004 a 2012 usam VW TP 2.0 por CAN. O aplicat
 | Compilação | Workspace do Cargo, npm para a interface |
 | Testes | `cargo test` contra centrais simuladas, gateways falsos e um driver J2534 falso |
 | Ferramentas | Python 3 (geradores de código e tabelas, verificações de tradução, simulador de ELM327) |
-| Plataformas | Windows 10 e 11, Linux, macOS |
+| Plataformas | Windows 10 e 11, Linux, macOS, Android |
 
 <!-- tested -->
 ## Testado com
@@ -417,7 +417,7 @@ na origem e abre uma issue com as novidades.
 cargo test --workspace
 ```
 
-Cerca de 370 testes rodam em poucos segundos, todos sem carro. Eles cobrem o analisador de respostas do ELM327, a decodificação
+Cerca de 1.260 testes rodam em poucos minutos, todos sem carro. Eles cobrem o analisador de respostas do ELM327, a decodificação
 de códigos de falha, a conversão de PIDs, os perfis de veículos e o decodificador de VIN, os serviços OBD-II e UDS contra o carro de demonstração,
 sessões completas de KWP1281 e KWP2000 contra centrais simuladas, ENET (HSFZ) e DoIP contra gateways falsos,
 SLCAN e o caminho J2534 contra um driver falso, gravações e reprodução, e a análise (verificação de saúde, teste de bateria,
