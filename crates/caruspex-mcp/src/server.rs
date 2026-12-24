@@ -681,7 +681,12 @@ impl Worker {
         // A bug in one tool must not take the others along.
         let outcome = catch_unwind(AssertUnwindSafe(|| session.run(&job.tool, &mut call)));
         drop(over);
+        self.end(outcome)
+    }
 
+    /// Decides whether the outcome goes out or the step was cut off.
+    fn end(&mut self, outcome: std::thread::Result<Outcome>) -> Step {
+        let settled = std::mem::take(&mut self.session.settled);
         let (stop, ending) = {
             let mut state = self.shared.state();
             state.running = None;
@@ -697,7 +702,12 @@ impl Worker {
             return Step::Stopped(stop);
         }
         match outcome {
-            Ok(outcome) => Step::Outcome(outcome),
+            Ok(outcome) => {
+                if settled {
+                    self.session.uncertain = None;
+                }
+                Step::Outcome(outcome)
+            }
             Err(_) => {
                 self.session.close();
                 let mut why = "Caruspex ran into an error of its own. The connection is closed; call connect again.".to_string();
@@ -737,5 +747,45 @@ impl Worker {
             .unwrap_or_else(|_| Some(json!({"action": "cancel"})));
         self.shared.state().question = None;
         answer
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::sources::NoHardware;
+
+    /// The clearing is over, but a cancel or the time limit comes before its
+    /// answer is out: somebody still has to say something about it.
+    #[test]
+    fn a_finished_clearing_is_not_forgotten_when_its_answer_is() {
+        let shared = Arc::new(Shared {
+            state: Mutex::default(),
+            interrupt: Arc::default(),
+            out: Out::new(Box::new(std::io::sink())),
+        });
+        let session = Session::new(
+            Config::default(),
+            Box::new(NoHardware),
+            shared.interrupt.clone(),
+        );
+        let mut worker = Worker {
+            shared,
+            session,
+            answered: channel().1,
+            count: 0,
+        };
+        for stop in [Some(Stop::Cancelled), Some(Stop::TooLong), None] {
+            worker.session.uncertain = Some("backup.json".into());
+            worker.session.settled = true;
+            worker.shared.state().stop = stop;
+            let step = worker.end(Ok(Outcome::Done(json!({"cleared": true}))));
+            assert_eq!(matches!(step, Step::Outcome(_)), stop.is_none());
+            assert_eq!(worker.session.uncertain.is_some(), stop.is_some());
+        }
+        // Another tool in between does not make it certain.
+        worker.session.uncertain = Some("backup.json".into());
+        worker.end(Ok(Outcome::Done(json!({}))));
+        assert!(worker.session.uncertain.is_some());
     }
 }

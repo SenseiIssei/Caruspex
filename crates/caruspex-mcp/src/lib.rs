@@ -10,7 +10,7 @@
 //! - Clearing fault codes is the one exception. The tool only exists when
 //!   the server was started with a folder for the backups, and it clears
 //!   nothing before the person said yes in a form of the AI program.
-//! - VIN and serial numbers leave shortened, texts out of the car are cut
+//! - The VIN leaves shortened, serial numbers not at all, texts out of the car are cut
 //!   and cleaned ([`clean`]), files come from released folders only.
 //! - It costs nothing while nobody asks: one thread waits for a line on the
 //!   standard input, the other for work.

@@ -241,7 +241,7 @@ impl Session {
             // The server says it, with the reason why this was cut off.
             return Err(uncertain(&pending.file));
         }
-        self.uncertain = None;
+        self.settled = true;
         let (all_gone, note) = match (&cleared, &left) {
             (Ok(()), Ok(_)) => (
                 true,

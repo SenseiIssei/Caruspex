@@ -94,5 +94,5 @@ Options of mcp (what the tools return goes to the AI you chose):
                       folder first, and you confirm it in the AI program
   --wifi ADDRESS[:PORT]   Wi-Fi adapter the AI may open (can be repeated); left out, only
                       192.168.0.10:35000
-  --full-ids          VIN and serial numbers in full instead of shortened
+  --full-ids          VIN in full instead of shortened, and serial numbers
   --no-can            as above, whatever the AI asks for

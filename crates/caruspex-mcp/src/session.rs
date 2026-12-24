@@ -161,6 +161,9 @@ pub struct Session {
     /// The command to clear went out and how it ended is not known yet: the
     /// name of the backup.
     pub uncertain: Option<String>,
+    /// The answer of this tool says how the clearing ended. `uncertain` still
+    /// stays until it goes out: a cancel or the time limit can throw it away.
+    pub settled: bool,
     pub private: Private,
 }
 
@@ -185,6 +188,7 @@ impl Session {
             refused_scan: None,
             backups: 0,
             uncertain: None,
+            settled: false,
             private,
         }
     }
@@ -362,8 +366,9 @@ impl Session {
         };
         // A call that was cut off gets no answer, so this is the first chance
         // to say it.
-        let note = match self.uncertain.take() {
-            Some(file) => format!("{} {note}", uncertain(&file)),
+        self.settled = self.uncertain.is_some();
+        let note = match &self.uncertain {
+            Some(file) => format!("{} {note}", uncertain(file)),
             None => note.to_string(),
         };
         let answer = json!({
