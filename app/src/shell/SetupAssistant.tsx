@@ -12,6 +12,7 @@ import { t, translator } from "../i18n";
 import { ACCESS } from "../lib/access";
 import { isIos, isMobileApp } from "../lib/platform";
 import { emitApp, useStore } from "../lib/store";
+import { NoObdlinkMx } from "../pages/connect/parts";
 import { startYear } from "../pages/connect/shared";
 import { setProMode } from "../state/session";
 import { closeSetup, setupStore } from "../state/setup";
@@ -277,6 +278,7 @@ function SetupDialog() {
             <div className="hint">
               {tu("Unsicher? Auf dem Stecker steht meist ELM327 oder OBD-II. Hat er kein Kabel, ist es Bluetooth oder WLAN.")}
             </div>
+            {isIos ? <NoObdlinkMx /> : null}
             {demo}
           </>
         ) : null}

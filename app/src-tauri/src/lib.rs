@@ -464,6 +464,7 @@ pub fn run() {
             commands::scan_ble,
             commands::bluetooth_access,
             commands::request_bluetooth_access,
+            commands::open_app_settings,
             commands::open_ble,
             commands::open_replay,
             commands::close_adapter,

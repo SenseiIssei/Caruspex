@@ -126,6 +126,7 @@ fn brand_families_are_found_from_plain_brand_names() {
     assert_eq!(brand_family("Citroën"), "PSA");
     assert_eq!(brand_family("Mini Cooper"), "BMW");
     assert_eq!(brand_family("Opel"), "OPEL");
+    assert_eq!(brand_family("Bedford"), "OPEL");
     assert_eq!(brand_family("PSA"), "PSA");
     assert_eq!(brand_family("MG"), "MG");
     assert_eq!(brand_family("MG Motor"), "MG");
