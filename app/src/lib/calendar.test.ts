@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { GarageCar, GarageService } from "../api";
 import { serviceCalendar } from "./calendar";
+import { setUnits } from "./units";
 
 const service = (over: Partial<GarageService>): GarageService => ({ id: "a1", title: "Oil", intervalKm: 0, intervalMonths: 12, lastDate: "2026-03-31", lastKm: -1, note: "", ...over });
 const car = (...services: GarageService[]) => ({ vin: "WVWZZZ1KZAW000001", services }) as unknown as GarageCar;
@@ -21,6 +22,16 @@ describe("service dates as a calendar file", () => {
     expect(all.at(-2)).toBe("END:VCALENDAR");
     // Calendars are shared: the VIN is nobody's business there.
     expect(text).not.toContain("WVWZZZ");
+  });
+
+  it("writes the mileage in miles where they are usual", () => {
+    setUnits({ units: "us" });
+    try {
+      const { text } = serviceCalendar(car(service({ intervalKm: 15000, lastKm: 60000 })), "", now);
+      expect(lines(text).find((l) => l.startsWith("DESCRIPTION:") && l.includes("mi"))).toMatch(/46.603 mi/);
+    } finally {
+      setUnits({ units: "metric", currency: "EUR" });
+    }
   });
 
   it("puts what is overdue on today and leaves out what has no date", () => {

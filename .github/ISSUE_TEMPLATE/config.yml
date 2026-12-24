@@ -2,6 +2,8 @@
 # in the app open a prefilled issue (issues/new?title=...&body=...) without a
 # template, and installed versions keep doing so. The forms are offered first.
 blank_issues_enabled: true
+# GitHub adds "Report a security vulnerability" to the list itself, because private
+# reporting is switched on. An entry here would show it twice.
 contact_links:
   - name: Ask a question or get help
     url: https://github.com/SenseiIssei/Caruspex/discussions/new?category=questions-and-help
@@ -9,9 +11,6 @@ contact_links:
   - name: Talk about an idea or a larger change
     url: https://github.com/SenseiIssei/Caruspex/discussions
     about: For thoughts that are not a clear request yet, and for plans before you write code.
-  - name: Report a security vulnerability
-    url: https://github.com/SenseiIssei/Caruspex/security/advisories/new
-    about: Please report security problems privately, not in a public issue. See SECURITY.md.
   - name: Documentation and FAQ
     url: https://senseiissei.github.io/Caruspex/en/faq.html
     about: Installing, first steps, every adapter and interface, privacy and frequent questions, in 18 languages.

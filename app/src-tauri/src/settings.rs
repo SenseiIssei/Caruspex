@@ -78,6 +78,11 @@ pub struct AppSettings {
     // --- Language ------------------------------------------------------------
     /// "auto" follows the system language, otherwise a language code.
     pub language: String,
+    /// Units on screen and on paper: "auto" goes by the region, otherwise
+    /// "metric", "us" or "uk". Files and the core stay metric.
+    pub units: String,
+    /// "auto" or an ISO code such as "USD". Amounts are never converted.
+    pub currency: String,
     /// "auto" follows the system's light or dark mode, otherwise "dark" or "light".
     pub appearance: String,
 
@@ -137,6 +142,8 @@ impl Default for AppSettings {
             auto_report: false,
             auto_report_asked: false,
             language: "auto".into(),
+            units: "auto".into(),
+            currency: "auto".into(),
             appearance: "auto".into(),
             pro_mode: false,
             setup_done: false,
@@ -159,6 +166,12 @@ impl AppSettings {
             .any(|i| i.code == self.language)
         {
             self.language = "auto".into();
+        }
+        if !["metric", "us", "uk"].contains(&self.units.as_str()) {
+            self.units = "auto".into();
+        }
+        if self.currency.len() != 3 || !self.currency.bytes().all(|b| b.is_ascii_uppercase()) {
+            self.currency = "auto".into();
         }
         self.timeout_percent = self.timeout_percent.clamp(25, 500);
         self.poll_interval_ms = self.poll_interval_ms.clamp(0, 5000);
@@ -741,6 +754,24 @@ mod tests {
         assert!(path.is_dir());
         assert_eq!(crate::garage::damaged_notice(&path), None);
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn units_and_currency_are_known_or_automatic() {
+        let read = |json: &str| {
+            let v = serde_json::from_str::<AppSettings>(json)
+                .unwrap()
+                .sanitized();
+            (v.units, v.currency)
+        };
+        let auto = ("auto".to_string(), "auto".to_string());
+        // A file from before they existed.
+        assert_eq!(read("{}"), auto);
+        assert_eq!(read(r#"{"units":"furlongs","currency":"euro"}"#), auto);
+        assert_eq!(
+            read(r#"{"units":"us","currency":"USD"}"#),
+            ("us".into(), "USD".into())
+        );
     }
 
     #[test]

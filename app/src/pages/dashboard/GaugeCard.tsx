@@ -7,6 +7,7 @@ import { Icon } from "../../components/Icon";
 import { Button, Card } from "../../components/ui";
 import { translator } from "../../i18n";
 import { useAppEvent, useBackendEvent } from "../../lib/hooks";
+import { shownRange, shownUnit, toShown, useUnits } from "../../lib/units";
 import { navigate } from "../../shell/nav";
 import { changeLive, startLive, stopLive, useLiveRun } from "../../state/liveRun";
 import { useLiveValues } from "../../state/liveView";
@@ -167,10 +168,11 @@ export function GaugeCard({ connected }: { connected: boolean }) {
 
 // One gauge that follows its own value (cleared with the connection).
 function LiveGauge({ spec }: { spec: PidInfo }) {
-  const value = useLiveValues([spec.key])[0] ?? null;
+  useUnits();
+  const value = useLiveValues([spec.key])[0];
+  const shown = (v: number) => toShown(v, spec.unit, spec.name);
 
-  let low = spec.displayMin;
-  let high = spec.displayMax;
+  let [low, high] = shownRange(spec.displayMin, spec.displayMax, spec.unit, spec.name);
   if (high <= low) {
     low = 0;
     high = 100;
@@ -181,13 +183,13 @@ function LiveGauge({ spec }: { spec: PidInfo }) {
     <div className="dash-gauge">
       <Gauge
         title={spec.name}
-        unit={spec.unit}
+        unit={shownUnit(spec.unit, spec.name)}
         min={low}
         max={high}
-        value={value}
+        value={value === undefined ? null : shown(value)}
         decimals={decimals}
-        warnFrom={warn ? spec.warnLow : undefined}
-        warnTo={warn ? spec.warnHigh : undefined}
+        warnFrom={warn ? shown(spec.warnLow) : undefined}
+        warnTo={warn ? shown(spec.warnHigh) : undefined}
         size={170}
       />
     </div>

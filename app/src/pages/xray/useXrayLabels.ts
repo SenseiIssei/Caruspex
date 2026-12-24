@@ -3,7 +3,7 @@
 import { useEffect, type RefObject } from "react";
 import type { LiveRow } from "../../api";
 import { CarZone } from "../../api";
-import { localeNumber } from "../../i18n";
+import { quantity, useUnits } from "../../lib/units";
 import { zoneAnchor, type CarLayout, type Layer, type Vec3 } from "../../xray/layout";
 import type { XrayLabel, XrayScene } from "../../xray/scene";
 import { LIVE_KEYS, busName, partName, zoneLabel } from "./names";
@@ -32,6 +32,7 @@ export function useXrayLabels({
   mode: "idle" | "loading" | "3d" | "2d";
   layers: Record<Layer, boolean>;
 }): string | null {
+  const units = useUnits();
   const selectedEcu = selected?.startsWith("ecu:") ? selected.slice(4) : null;
   useEffect(() => {
     sceneRef.current?.setHighlight({
@@ -53,7 +54,7 @@ export function useXrayLabels({
       const key = LIVE_KEYS.find((k) => k.pid === row.pid)!;
       const anchor = key.anchor === "wheel" ? zoneAnchor(layout, CarZone.Wheels) : layout.anchors[key.anchor];
       if (!anchor) continue;
-      const value = row.text ? row.text : `${localeNumber(row.value, key.decimals)} ${row.unit}`.trim();
+      const value = row.text ? row.text : quantity(row.value, row.unit, key.decimals, row.name);
       labels.push({ id: `live-${row.pid}`, anchor: [anchor[0], anchor[1] + 0.05, anchor[2]], title: row.name, value, tone: row.warn ? "warn" : "info" });
     }
     // The name of every bus on its line.
@@ -81,7 +82,7 @@ export function useXrayLabels({
       }
     }
     scene.setLabels(labels);
-  }, [layout, zoneFindings, liveRows, hovered, selected, mode, layers.network]);
+  }, [layout, zoneFindings, liveRows, hovered, selected, mode, layers.network, units]);
 
   return selectedEcu;
 }

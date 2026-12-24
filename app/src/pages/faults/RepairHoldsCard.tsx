@@ -5,6 +5,7 @@ import { call, type RepairCheckRow } from "../../api";
 import { Button, Card, Pill } from "../../components/ui";
 import { localeNumber, translator } from "../../i18n";
 import { useBackendEvent } from "../../lib/hooks";
+import { distance, useUnits } from "../../lib/units";
 import { forgetCleared, repairRows, type RepairRow, type RepairState } from "../../state/repairs";
 import { findCar, useGarage } from "../../state/garage";
 import { useSession } from "../../state/session";
@@ -58,6 +59,7 @@ function explain(row: RepairRow, warmUps: number | null): string {
 }
 
 export function RepairHoldsCard() {
+  useUnits();
   const connected = useSession((s) => s.connected);
   const vin = useSession((s) => s.vin);
   const faults = useSession((s) => s.faults);
@@ -97,7 +99,7 @@ export function RepairHoldsCard() {
       <div className="subtle">
         {check.distanceKm === null
           ? tr("Gelöscht am %1.", since)
-          : tr("Gelöscht am %1, seitdem %2 gefahren.", since, `${localeNumber(check.distanceKm)} km`)}
+          : tr("Gelöscht am %1, seitdem %2 gefahren.", since, distance(check.distanceKm))}
       </div>
       <ul className="repair-list">
         {rows.map((row) => (

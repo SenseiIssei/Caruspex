@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 import { Modal } from "../../components/Modal";
 import { TextInput } from "../../components/ui";
 import { t, translator } from "../../i18n";
+import { shownUnit } from "../../lib/units";
 import type { BoardValue } from "./values";
 
 const tr = translator("caruspex::BoardPage");
@@ -46,7 +47,7 @@ export function PickValue({
             {list.map((v) => (
               <button key={v.ref} type="button" onClick={() => onPick(v)}>
                 <span>{v.name}</span>
-                <span className="muted ltr">{v.unit}</span>
+                <span className="muted ltr">{shownUnit(v.unit, v.name)}</span>
               </button>
             ))}
           </section>
