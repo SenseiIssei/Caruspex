@@ -400,3 +400,12 @@ macOS, Android). This is a technical review against the licence texts and source
     generator while it runs; only counts are written, and neither they nor any plate are in the repository. Not used:
     the recall pages of the German KBA, of the EU (Safety Gate) and of the British DVSA, for which no free licence
     for the data was found, and NHTSA's complaints for this purpose.
+19. **Defects per model generation at the British test (2026-12-24).** `data/defects` rests on "Anonymised MOT tests
+    and results" of the DVSA, tests of 2024. data.gov.uk names the UK Open Government Licence v3.0 for it. The data
+    set and its user guide ask for no wording of their own, so the sentence of the licence is used word for word,
+    with a link to the licence: in the card of the app, in the PDF, in `data/defects/README.md` and in the notices.
+    The files hold no plate, no VIN and no owner; the repository holds only sums over at least 500 tests. The app
+    says that these are statistics of one country about other cars, compares only with all cars of the same age or
+    mileage, and neither names nor suggests an approval by the DVSA. Lights, suspension and brakes appear as
+    statistics, without any advice on adjusting them. Not used: the Dutch defects (RDW, CC0), because shares would
+    need the number plates of millions of cars.

@@ -1057,6 +1057,39 @@ export interface VehicleRecalls {
   recalls: VehicleRecall[];
 }
 
+// How often a kind of defect was found at the British roadworthiness test, in
+// percent of the tests (caruspex_vehicles::defects).
+export interface DefectRow {
+  // Translated.
+  name: string;
+  share: number;
+  // The same for all cars of that age or mileage.
+  average: number;
+  // Clearly more often than at other cars, by more than chance.
+  moreOften: boolean;
+}
+
+export interface DefectBand {
+  // Thousands of kilometres instead of years.
+  mileage: boolean;
+  from: number;
+  // First value above the band, null when it is open.
+  end: number | null;
+  tests: number;
+  // Did not pass at the first go, percent.
+  failed: number;
+  failedAverage: number;
+  // Those found more often than at other cars first.
+  defects: DefectRow[];
+}
+
+export interface VehicleDefects {
+  // Year of the tests, "2024".
+  year: string;
+  // Age bands, then mileage bands; only those with enough tests.
+  bands: DefectBand[];
+}
+
 // What diagnosis is possible for a generation in a given year.
 export interface VehicleDiagnosisInfo {
   generation: VehicleGenerationInfo;

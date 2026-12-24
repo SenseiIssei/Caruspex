@@ -7,11 +7,26 @@ import type { FaultRow, GarageCar, LifetimeRow, LiveRow, MonitorRow, ReportExtra
 import { localeNumber, locale, t } from "../i18n";
 import { fuelLogConsumption, odometerJumps, parseIso, serviceStatus } from "../state/garage";
 import { lifetimeFacts, lifetimeNeedsNote, lifetimeStore, lifetimeTitle, lifetimeUnconfirmed } from "../state/lifetime";
-import { byMarket, recallDanger, recallDate, recallsNotice, recallsSource } from "../state/recalls";
+import {
+  DEFECTS_LICENCE,
+  DEFECTS_LICENCE_URL,
+  averageText,
+  bandName,
+  bandOfYear,
+  defectsLimits,
+  defectsNotice,
+  defectsOfVin,
+  defectsSource,
+  failedText,
+  percent,
+  type DefectsOfCar,
+} from "../state/defects";
+import { byMarket, recallDanger, recallDate, recallsNotice, recallsOfVin, recallsSource } from "../state/recalls";
 import { live, readiness, reportFindings, session, type ReadinessRow } from "../state/session";
 
 const R = "caruspex::Report";
 const rc = (de: string, ...args: unknown[]) => t("caruspex::Recalls", de, ...args);
+const dt = (de: string, ...args: unknown[]) => t("caruspex::Defects", de, ...args);
 const tr = (de: string, ...args: unknown[]) => t(R, de, ...args);
 
 // What reportHtml needs to know about the connected car (VehicleState).
@@ -446,9 +461,47 @@ function recallsHtml(data: VehicleRecalls): string {
   return h + `<p class='muted' style='font-size:8.5pt'>${esc(recallsSource(data.day))}</p>`;
 }
 
+// So many kinds of defects are printed.
+const DEFECTS_PRINTED = 10;
+
+// What was found at other cars of the generation at the age of this one.
+function defectsHtml({ data, year }: DefectsOfCar): string {
+  const band = bandOfYear(data.bands, year);
+  if (!band) return "";
+  const rows = band.defects
+    .slice(0, DEFECTS_PRINTED)
+    .map(
+      (d) =>
+        `<tr><td>${d.moreOften ? `<b>${esc(d.name)}</b><br/><span class='muted'>${esc(dt("Häufiger als bei anderen Autos"))}</span>` : esc(d.name)}</td>` +
+        `<td style='width:16%'>${esc(percent(d.share))}</td><td style='width:26%' class='muted'>${esc(averageText(d.average))}</td></tr>`,
+    );
+  return (
+    `<h2>${esc(dt("Typische Mängel dieser Baureihe"))}: ${esc(bandName(band))}</h2>` +
+    `<p class='muted'>${esc(defectsNotice(data.year))}</p><p>${esc(failedText(band))}</p>` +
+    (rows.length > 0 ? `<table>${rows.join("")}</table>` : "") +
+    `<p class='muted' style='font-size:8.5pt'>${esc(defectsLimits(band))} ${esc(defectsSource(data.year))} ${esc(DEFECTS_LICENCE)} ${esc(DEFECTS_LICENCE_URL)}</p>`
+  );
+}
+
+// What official data says about the model, each null when there is none.
+export interface ModelKnowledge {
+  recalls: VehicleRecalls | null;
+  defects: DefectsOfCar | null;
+}
+
+// Looked up for the document; it is written without what fails.
+export async function modelKnowledge(row: UsedCarRow): Promise<ModelKnowledge> {
+  if (row.truck) return { recalls: null, defects: null };
+  const [recalls, defects] = await Promise.all([
+    recallsOfVin(row.vin, row.modelYear).catch(() => null),
+    defectsOfVin(row.vin, row.modelYear).catch(() => null),
+  ]);
+  return { recalls, defects };
+}
+
 // The document for the purchase: what the car said at the viewing, the
 // questions for the seller and room for both signatures.
-export function usedCarHtml(row: UsedCarRow, when: Date, recalls: VehicleRecalls | null = null): string {
+export function usedCarHtml(row: UsedCarRow, when: Date, model: ModelKnowledge | null = null): string {
   let h =
     "<html><head><meta charset='utf-8'><style>" +
     STYLE +
@@ -529,7 +582,8 @@ export function usedCarHtml(row: UsedCarRow, when: Date, recalls: VehicleRecalls
   }
   h += "</table>";
 
-  if (recalls) h += recallsHtml(recalls);
+  if (model?.recalls) h += recallsHtml(model.recalls);
+  if (model?.defects) h += defectsHtml(model.defects);
 
   if (row.notChecked.length > 0) {
     h += `<h2>${esc(t(HP, "Nicht geprüft"))}</h2>`;

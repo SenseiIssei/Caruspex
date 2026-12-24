@@ -11,9 +11,8 @@ import { useStore } from "../lib/store";
 import { closeReport, navStore } from "../shell/nav";
 import { findCar, isoDate } from "../state/garage";
 import { session } from "../state/session";
-import { recallsOfVin } from "../state/recalls";
 import { usedCarStore } from "../state/usedCar";
-import { collectReportExtras, collectReportState, garageHtml, reportHtml, usedCarHtml } from "./report";
+import { collectReportExtras, collectReportState, garageHtml, modelKnowledge, reportHtml, usedCarHtml } from "./report";
 import { ShareDialog } from "./ShareDialog";
 import { garageFacts, sessionFacts, shareText } from "./share";
 import "./ReportPreview.css";
@@ -50,12 +49,9 @@ export function ReportPreview() {
       if (!result) {
         setHtml("");
       } else {
-        // Without recalls when the car or the lookup fails; the report comes anyway.
-        void recallsOfVin(result.truck ? "" : result.vin, result.modelYear)
-          .catch(() => null)
-          .then((recalls) => {
-            if (!cancelled) setHtml(usedCarHtml(result, new Date(when), recalls));
-          });
+        void modelKnowledge(result).then((model) => {
+          if (!cancelled) setHtml(usedCarHtml(result, new Date(when), model));
+        });
       }
     } else if (garageVin) {
       const car = findCar(garageVin);

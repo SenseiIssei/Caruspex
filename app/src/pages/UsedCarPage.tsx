@@ -10,6 +10,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { call, type UsedCarRow } from "../api";
 import type { IconName } from "../components/Icon";
 import { Icon } from "../components/Icon";
+import { DefectsOfVin } from "../components/Defects";
 import { RecallsOfVin } from "../components/Recalls";
 import { FindingRow, StatTile } from "../components/Tiles";
 import { Button, Card, Note, Page, PageHeader, Progress, TextInput } from "../components/ui";
@@ -322,6 +323,7 @@ export default function UsedCarPage() {
               </Card>
             ) : null}
             {result.vin && !result.truck ? <RecallsOfVin vin={result.vin} year={result.modelYear} /> : null}
+            {result.vin && !result.truck ? <DefectsOfVin vin={result.vin} year={result.modelYear} /> : null}
             {result.notChecked.length > 0 ? (
               <Card className="fade-in" title={t(HP, "Nicht geprüft")}>
                 <div className="uc-skipped">

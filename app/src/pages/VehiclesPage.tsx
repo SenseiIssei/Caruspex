@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "re
 import { call } from "../api";
 import type { VehicleDiagnosisInfo, VehicleGenerationInfo, VinInfo, CatalogMatch } from "../api";
 import { Icon } from "../components/Icon";
+import { Defects } from "../components/Defects";
 import { Recalls } from "../components/Recalls";
 import { FindingRow } from "../components/Tiles";
 import { Button, Card, NumberInput, Page, PageHeader, Pill, Select, TextInput, cx } from "../components/ui";
@@ -497,6 +498,7 @@ export default function VehiclesPage() {
       </div>
 
       {detail ? <Recalls generationId={detail.generation.id} year={detail.year} /> : null}
+      {detail ? <Defects generationId={detail.generation.id} year={detail.year} /> : null}
     </Page>
   );
 }
