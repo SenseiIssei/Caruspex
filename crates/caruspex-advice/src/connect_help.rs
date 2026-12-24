@@ -131,15 +131,9 @@ fn check(id: &'static str, state: CheckState, title: &str, text: impl Into<Strin
 fn found_lines(f: &ConnectFacts) -> Vec<String> {
     let mut out = Vec::new();
     match f.ports_found {
-        Some(0) => out.push(
-            l(
-                "Am Rechner ist kein Anschluss zu sehen.",
-                "No port shows up on this computer.",
-            )
-            .to_string(),
-        ),
+        Some(0) => out.push(l("Es ist kein Anschluss zu sehen.", "No port shows up.").to_string()),
         Some(n) => out.push(args(
-            l("Anschlüsse am Rechner: %1", "Ports on this computer: %1"),
+            l("Gefundene Anschlüsse: %1", "Ports found: %1"),
             &[&n.to_string()],
         )),
         None => {}
@@ -376,10 +370,10 @@ pub fn connect_help(f: &ConnectFacts) -> ConnectHelp {
                 } else {
                     CheckState::Check
                 },
-                l("Bluetooth am Rechner", "Bluetooth on this computer"),
+                l("Bluetooth", "Bluetooth"),
                 l(
-                    "Bluetooth muss am Rechner eingeschaltet sein.",
-                    "Bluetooth must be switched on on this computer.",
+                    "Bluetooth muss eingeschaltet sein.",
+                    "Bluetooth must be switched on.",
                 ),
             ));
             items.push(check(
@@ -426,8 +420,8 @@ pub fn connect_help(f: &ConnectFacts) -> ConnectHelp {
                 },
                 l("WLAN des Adapters", "The adapter's Wi-Fi"),
                 l(
-                    "Der Rechner muss mit dem WLAN des Adapters verbunden sein (oft WiFi_OBDII), nicht mit dem Heimnetz.",
-                    "The computer must be connected to the adapter's Wi-Fi (often WiFi_OBDII), not to the home network.",
+                    "Handy oder Rechner müssen mit dem WLAN des Adapters verbunden sein (oft WiFi_OBDII), nicht mit dem Heimnetz.",
+                    "The phone or computer must be connected to the adapter's Wi-Fi (often WiFi_OBDII), not to the home network.",
                 ),
             ));
             if !opened {
@@ -627,7 +621,7 @@ mod tests {
         assert_eq!(ids(&help, CheckState::Problem), ["driver"]);
         assert_eq!(help.items[0].id, "driver");
         assert!(help.items[0].text.contains("CH340"));
-        assert_eq!(help.found, ["Am Rechner ist kein Anschluss zu sehen."]);
+        assert_eq!(help.found, ["Es ist kein Anschluss zu sehen."]);
     }
 
     #[test]

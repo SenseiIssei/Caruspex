@@ -10,6 +10,7 @@ import { useSession } from "../state/session";
 import "./ToolsPage.css";
 
 const tr = translator("caruspex::ToolsPage");
+const tu = translator("caruspex::Usability");
 
 interface Readiness {
   rows: { name: string; ready: boolean }[];
@@ -223,6 +224,7 @@ export default function ToolsPage() {
         <div className="tools-raw-line">
           <input
             className="input mono ltr grow"
+            aria-label={t("caruspex::AdapterPage", "Befehl")}
             value={command}
             placeholder="ATI"
             onChange={(e) => setCommand(e.target.value)}
@@ -234,7 +236,7 @@ export default function ToolsPage() {
             {tr("Senden")}
           </Button>
         </div>
-        <textarea ref={repliesRef} className="textarea tools-replies ltr" readOnly value={replies.join("\n")} />
+        <textarea ref={repliesRef} className="textarea tools-replies ltr" aria-label={tu("Antworten des Adapters")} readOnly value={replies.join("\n")} />
       </Card>
     </Page>
   );

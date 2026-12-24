@@ -49,6 +49,8 @@ export function recallDanger(r: VehicleRecall): string {
   return parts.join(". ");
 }
 
+// `count` with those of the other country: "none" above a list of them would
+// contradict it.
 export function recallsNotice(count: number): string {
   return count > 0
     ? tr(

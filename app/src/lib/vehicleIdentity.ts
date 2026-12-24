@@ -2,7 +2,7 @@
 // A2 (8Z)", the year, the right body for the picture and the brand for maker
 // codes. The catalog lookups come from the backend.
 import { call } from "../api";
-import type { BodyStyle, VehicleGenerationInfo } from "../api";
+import type { BodyStyle, CatalogMatch, VehicleGenerationInfo } from "../api";
 import { BodyType } from "../api";
 import { t } from "../i18n";
 
@@ -109,6 +109,15 @@ export const RENAMED: Record<string, string> = {
 // The name a noted model has today.
 export function currentKey(saved: string): string {
   return RENAMED[saved] ?? saved;
+}
+
+// What the vehicle page lists for a VIN. `pick` is null when the VIN only
+// narrows it down: none of them is shown as if it were the car. Null when the
+// VIN says too little for a list.
+export function vinHits(match: CatalogMatch): { list: VehicleGenerationInfo[]; pick: VehicleGenerationInfo | null } | null {
+  const pick = match.generation ?? null;
+  if (pick) return { list: [pick, ...match.alternatives.filter((g) => g.id !== pick.id)], pick };
+  return match.narrowed ? { list: match.alternatives, pick } : null;
 }
 
 // `chosen` is the model the owner picked for this VIN before (modelKey), it
