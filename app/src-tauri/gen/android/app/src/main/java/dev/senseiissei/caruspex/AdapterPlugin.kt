@@ -44,6 +44,7 @@ import android.net.NetworkCapabilities
 import android.net.Uri
 import android.os.Build
 import android.provider.OpenableColumns
+import android.provider.Settings
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import android.speech.tts.Voice
@@ -652,7 +653,27 @@ class AdapterPlugin(private val activity: Activity) : Plugin(activity) {
     val enabled = try { adapter?.isEnabled == true } catch (_: SecurityException) { false }
     result.put("enabled", enabled)
     result.put("locationNeeded", locationNeeded())
+    result.put("settingsOnly", settingsOnly())
     return result
+  }
+
+  /**
+   * Refused for good: Android answers the next request itself, without
+   * showing its question. Only the settings of the app help then. (Closing
+   * the question without an answer looks the same; the next request shows it
+   * again.)
+   */
+  private fun settingsOnly(): Boolean {
+    val missing = if (!bluetoothGranted()) "bluetooth" else if (locationNeeded()) "location" else return false
+    return getPermissionState(missing) == PermissionState.DENIED
+  }
+
+  /** The page of this app in the Android settings, with its permissions. */
+  @Command
+  fun openAppSettings(invoke: Invoke) {
+    val page = Uri.fromParts("package", activity.packageName, null)
+    activity.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, page))
+    invoke.resolve()
   }
 
   @Command
