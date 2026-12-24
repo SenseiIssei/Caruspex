@@ -23,6 +23,7 @@ Bellier
 Binz
 Birba
 Birkin
+Bisu
 Bizzarrini
 Bolloré
 Bolwell
@@ -201,6 +202,7 @@ Rox
 Ruf
 Ruichi
 Ruixiang
+Shanghai
 SSC
 Sabra
 Saleen

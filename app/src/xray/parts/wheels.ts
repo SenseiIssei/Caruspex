@@ -36,7 +36,7 @@ interface Fit {
 function fit(w: Wheel, layout: CarLayout): Fit {
   const R = w.radius;
   const heavy = R > 0.44;
-  const steel = heavy || layout.hull.height > 2.2;
+  const steel = heavy || layout.heavy !== null || layout.hull.height > 2.2;
   const flange = R * (heavy ? 0.57 : steel ? 0.63 : 0.69);
   const s = heavy ? R / 0.5 : clamp(R / 0.315, 0.85, 1.25);
   const single = w.dual ? (w.width - 0.04) / 2 : w.width;

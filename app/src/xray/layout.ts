@@ -10,7 +10,7 @@
 // driver's side in a left-hand drive car).
 import { BodyType, CarZone, DrivenAxles, EngineLayout, TractionBattery, type VehicleAnatomy } from "../api/types";
 import { engineOf, type EngineType } from "./engines";
-import { buildHeavyLayout, type HeavyKind, type HeavySpec } from "./heavy";
+import { buildHeavyLayout, lowTruck, type HeavyKind, type HeavySpec } from "./heavy";
 import { buildMotoLayout, type MotoSpec, type MotoStyle } from "./moto";
 import { bodyGeometry, classSize, shapeFor, type Profile, type Shape, type Size } from "./shape";
 
@@ -880,7 +880,12 @@ function valleyOf(e: EngineType): number {
 
 export function buildLayout(input: XrayInput): CarLayout {
   if (input.body === BodyType.Motorcycle) return buildMotoLayout(input);
-  if (input.body === BodyType.Truck) return buildHeavyLayout(input);
+  if (input.body === BodyType.Truck) {
+    if (input.heavyKind || !lowTruck(input.anatomy)) return buildHeavyLayout(input);
+    const { anatomy } = input;
+    const shapes = anatomy.shapes.map((s) => (s.body === BodyType.Truck ? { ...s, body: BodyType.Pickup } : s));
+    return buildLayout({ ...input, body: BodyType.Pickup, variant: BodyType.Pickup, anatomy: { ...anatomy, shapes } });
+  }
   const a = input.anatomy;
   const body = input.variant ?? input.body;
   const size = classSize(a, body);

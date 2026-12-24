@@ -199,20 +199,28 @@ fn ecus_json(elm: &mut Elm327, headers: bool) -> i32 {
     json_adapter(&mut json, elm);
     json.field("headers", &headers);
     let mut obd = Obd2::new(elm);
-    json.key("status").begin_array();
-    for s in obd.read_status_per_ecu() {
-        json.begin_object()
-            .field("ecu", &s.ecu)
-            .field("ecuSource", &s.ecu_source)
-            .field("milOn", &s.mil_on)
-            .field("faultCount", &s.fault_count)
-            .field("diesel", &s.compression_ignition)
-            .end_object();
+    // "Not read" must not look like "nothing there": null, with the reason.
+    json.key("status");
+    match obd.try_status_per_ecu() {
+        Ok(status) => {
+            json.begin_array();
+            for s in status {
+                json.begin_object()
+                    .field("ecu", &s.ecu)
+                    .field("ecuSource", &s.ecu_source)
+                    .field("milOn", &s.mil_on)
+                    .field("faultCount", &s.fault_count)
+                    .field("diesel", &s.compression_ignition)
+                    .end_object();
+            }
+            json.end_array();
+        }
+        Err(error) => {
+            json.null().field("statusError", &error);
+        }
     }
-    json.end_array();
     match obd.read_faults() {
         Ok(faults) => json_faults(&mut json, &faults, ""),
-        // "Not read" must not look like "no codes".
         Err(error) => {
             json.key("faults").null().field("error", &error);
         }
@@ -238,16 +246,24 @@ fn ecus_json(elm: &mut Elm327, headers: bool) -> i32 {
         }
         json.end_array().end_object();
     }
-    json.end_array().key("misfires").begin_array();
-    let results = obd.read_monitor_results().unwrap_or_default();
-    for m in misfire_counts(&results) {
-        json.begin_object()
-            .field("ecuSource", &m.ecu_source)
-            .field("cylinder", &m.cylinder)
-            .field("text", &m.text)
-            .end_object();
+    json.end_array().key("misfires");
+    match obd.read_monitor_results() {
+        Ok(results) => {
+            json.begin_array();
+            for m in misfire_counts(&results) {
+                json.begin_object()
+                    .field("ecuSource", &m.ecu_source)
+                    .field("cylinder", &m.cylinder)
+                    .field("text", &m.text)
+                    .end_object();
+            }
+            json.end_array();
+        }
+        Err(error) => {
+            json.null().field("misfiresError", &error);
+        }
     }
-    json.end_array().key("values").begin_array();
+    json.key("values").begin_array();
     let supported: Vec<i32> = obd.supported_pids().into_iter().collect();
     for v in obd.read_live_batch(&supported, false) {
         json_value(&mut json, &v);
@@ -268,7 +284,11 @@ pub fn ecus(elm: &mut Elm327, as_json: bool) -> i32 {
         say("Adapter refused headers (ATH1).\n");
     }
     let mut obd = Obd2::new(elm);
-    for s in obd.read_status_per_ecu() {
+    let status = obd.try_status_per_ecu().unwrap_or_else(|error| {
+        say(&format!("Status not read: {error}\n"));
+        Vec::new()
+    });
+    for s in status {
         say(&format!(
             "{} MIL {}, {} code(s), {}\n",
             ljust(&s.ecu, 20),
@@ -306,7 +326,10 @@ pub fn ecus(elm: &mut Elm327, as_json: bool) -> i32 {
         }
     }
     say("\n");
-    let results = obd.read_monitor_results().unwrap_or_default();
+    let results = obd.read_monitor_results().unwrap_or_else(|error| {
+        say(&format!("  Misfires not read: {error}\n"));
+        Vec::new()
+    });
     for m in misfire_counts(&results) {
         say(&format!("  {}\n", m.text));
     }
