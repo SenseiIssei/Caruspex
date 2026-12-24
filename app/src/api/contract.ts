@@ -177,6 +177,7 @@ export interface Commands {
   // Android: may the app use Bluetooth, and the system question for it.
   bluetooth_access: Cmd<None, BluetoothAccess>;
   request_bluetooth_access: Cmd<None, BluetoothAccess>;
+  open_app_settings: Cmd<None, void>;
   // kinds: 1 = Bluetooth LE, 2 = classic, 3 = both. Empty id scans.
   open_ble: Cmd<{ id: string; name: string; kinds: number; protocolOrder: string; remembered?: ConnectRoute; truck?: number }, void>;
   open_replay: Cmd<{ path: string; realTime: boolean; protocolOrder: string }, void>;

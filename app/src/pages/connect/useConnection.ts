@@ -8,13 +8,14 @@ import { navigate } from "../../shell/nav";
 import { garageStore, rememberedRoute } from "../../state/garage";
 import { applySettings, markConnecting, setProMode, settingsStore } from "../../state/session";
 import { autoBle, canFdPossible, protocolOrderFor, rememberMode, type ConnectLatest, type ConnectOverride } from "./shared";
+import type { Bluetooth } from "./useBluetooth";
 
 const tr = translator("caruspex::ConnectPage");
 // Texts of the truck option (SAE J1939).
 const tk = translator("caruspex::Truck");
 const MW = "caruspex::MainWindow";
 
-export function useConnection(latest: RefObject<ConnectLatest>) {
+export function useConnection(latest: RefObject<ConnectLatest>, withBluetooth: Bluetooth["withBluetooth"]) {
   // Connection state
   const [connected, setConnected] = useState(false);
   const [connecting, setConnecting] = useState(false);
@@ -49,6 +50,19 @@ export function useConnection(latest: RefObject<ConnectLatest>) {
     }
     if (s.connecting) return;
     setError(null);
+    if ((override?.mode ?? s.mode) !== "ble") {
+      attempt(override);
+      return;
+    }
+    // Without a chosen adapter it searches first.
+    const search = !(override?.bleId ?? s.ble.selected);
+    withBluetooth(search, () => attempt(override));
+  };
+
+  const attempt = (override?: ConnectOverride) => {
+    const s = latest.current;
+    // The question of Android may have taken a while.
+    if (s.connected || s.connecting) return;
     const values = settingsStore.get().values;
     const order = protocolOrderFor(s, values.protocolOrder, garageStore.get().cars);
     // The J1939 bit rate when connecting to a truck, else left out.

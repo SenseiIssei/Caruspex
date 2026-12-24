@@ -10,6 +10,7 @@ import { Button, Spinner } from "../../components/ui";
 import { translator } from "../../i18n";
 import { useAppEvent } from "../../lib/hooks";
 import { hasSettingsPages, isIos } from "../../lib/platform";
+import { BluetoothPermission } from "./parts";
 import type { AdapterChoice } from "./useAdapterChoice";
 import { androidAsksForPin, type Bluetooth } from "./useBluetooth";
 import type { BleChoice, ConnectOverride, Mode, StartConnect } from "./shared";
@@ -150,12 +151,14 @@ export function FindAdapters({
               </>
             ) : found > 0 ? (
               tf("Gefunden. Ein Klick verbindet.")
-            ) : isIos ? (
+            ) : bt.btBlocked ? null : isIos ? (
               ti("Kein Bluetooth-Adapter gefunden. Steckt er, und ist die Zündung an?")
             ) : (
               tf("Kein USB- oder Bluetooth-Adapter gefunden. Steckt er, und ist die Zündung an?")
             )}
           </div>
+          {/* The card next to it shows the same note when Bluetooth is chosen. */}
+          {!searching && bt.btBlocked && bt.permission && adapter.mode !== "ble" ? <BluetoothPermission {...bt.permission} /> : null}
           <ul className="find-list">
             {rows.map((row) => (
               <li key={row.key}>
@@ -170,7 +173,7 @@ export function FindAdapters({
               </li>
             ))}
           </ul>
-          {!searching && found === 0 && !isIos ? (
+          {!searching && found === 0 && !isIos && !bt.btBlocked ? (
             <div className="find-next">
               <div className="subtle">
                 {tf(
