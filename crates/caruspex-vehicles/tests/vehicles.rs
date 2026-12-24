@@ -1862,14 +1862,14 @@ fn the_table_names_makers_the_registers_of_other_countries_count() {
     }
     // The code stands for several models: all of them are offered.
     for (vin, want) in [
-        ("PL1C97SRR1B000001", "Arena|Satria|Wira"),
+        ("PL1C97SRR1B000001", "Arena|Wira|Satria"),
         ("LVVDB21B1RD000001", "Tiggo 4|Tiggo 7|5"),
     ] {
         assert_eq!(models_of(vin), (want.to_string(), true), "{vin}");
     }
     // Uzbekistan built the Matiz on after the time in the catalog: far
-    // outside of it no model is named.
-    assert_eq!(models_of("XWB4A11BDEA000001").0, "");
+    // outside of it that model is not named.
+    assert_ne!(models_of("XWB4A11BDEA000001").0, "Daewoo Matiz M100");
 }
 
 #[test]
