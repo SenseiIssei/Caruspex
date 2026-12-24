@@ -1,6 +1,7 @@
 // From the results of the core to the rows the interface shows.
 use caruspex_analysis::common::TrafficLight;
 use caruspex_i18n::l;
+use caruspex_protocols::obd2::full_code;
 use caruspex_protocols::{Fault, LiveValue, MonitorResult, VehicleStatus};
 
 use super::app_seconds;
@@ -50,6 +51,22 @@ pub(super) fn fault_row(f: &Fault) -> FaultRow {
         stored: is_stored_kind(&f.kind),
         permanent: is_permanent_kind(&f.kind),
         ecu: f.ecu.clone(),
+        full_code: typed_code(&f.code, f.failure_type),
+        failure_text: f.failure_text(),
+        emission_class: f.emission_class.map(|c| c.label()).unwrap_or_default(),
+        emission_text: f
+            .emission_class
+            .map(|c| c.text().to_string())
+            .unwrap_or_default(),
+    }
+}
+
+/// "P2002-64", empty without a failure type.
+pub(super) fn typed_code(code: &str, failure_type: u8) -> String {
+    if failure_type == 0 {
+        String::new()
+    } else {
+        full_code(code, failure_type)
     }
 }
 
@@ -93,4 +110,32 @@ pub(super) fn monitor_rows(results: &[MonitorResult]) -> Vec<MonitorRow> {
             }
         })
         .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use caruspex_protocols::obd2::EmissionClass;
+
+    #[test]
+    fn a_fault_of_an_ordinary_car_reaches_the_window_as_before() {
+        let plain = Fault {
+            code: "P2002".into(),
+            ..Fault::default()
+        };
+        let row = serde_json::to_value(fault_row(&plain)).unwrap();
+        for field in ["fullCode", "failureText", "emissionClass", "emissionText"] {
+            assert!(row.get(field).is_none(), "{field}");
+        }
+        let full = Fault {
+            failure_type: 0x64,
+            emission_class: Some(EmissionClass::A),
+            ..plain
+        };
+        let row = serde_json::to_value(fault_row(&full)).unwrap();
+        assert_eq!(row["code"], "P2002");
+        assert_eq!(row["fullCode"], "P2002-64");
+        assert!(row["emissionClass"].as_str().unwrap().ends_with(" A"));
+        assert!(!row["emissionText"].as_str().unwrap().is_empty());
+    }
 }

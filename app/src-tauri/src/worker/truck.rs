@@ -309,6 +309,7 @@ impl Worker {
                     stored: active,
                     permanent: false,
                     ecu: address_label(unit.address),
+                    ..FaultRow::default()
                 });
             }
         };

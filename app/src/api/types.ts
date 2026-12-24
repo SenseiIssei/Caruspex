@@ -18,6 +18,12 @@ export interface FaultRow {
   permanent: boolean;
   // Which control unit reported it, e.g. "Motor (7E8)". Empty on the K-line.
   ecu: string;
+  // Only from cars with OBD over UDS: "P2002-64" and what the last two digits
+  // mean, and the fault class of WWH-OBD ("Fault class B1") with a sentence.
+  fullCode?: string;
+  failureText?: string;
+  emissionClass?: string;
+  emissionText?: string;
 }
 
 // SAE J1939 (trucks): one control unit with the lamps of its DM1 and the
@@ -84,6 +90,8 @@ export interface LiveRow {
 export interface FreezeFrameRow {
   frame: number;
   dtc: string;
+  // See FaultRow.
+  fullCode?: string;
   ecu: string;
   values: LiveRow[];
 }

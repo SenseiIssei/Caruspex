@@ -17,6 +17,7 @@ import { J1939UnitsCard } from "../components/J1939";
 import { localeNumber, t, translator } from "../i18n";
 import type { TermId } from "../lib/glossary";
 import { emitApp } from "../lib/store";
+import { FaultClass, faultCode } from "../components/FaultClass";
 import { navigate } from "../shell/nav";
 import { useBackendEvent } from "../lib/hooks";
 import { useAllFaults } from "../state/allFaults";
@@ -128,7 +129,7 @@ export default function FaultsPage() {
     void Promise.all(faults.map((f) => describeFault(f.code, brand))).then((found) => {
       if (cancelled) return;
       setEntries(faults.map((fault, i) => ({ fault, info: found[i]!.info, where: found[i]!.where })));
-      setSelected(Math.max(0, faults.findIndex((f) => f.code === selectedCode.current)));
+      setSelected(Math.max(0, faults.findIndex((f) => faultCode(f) === selectedCode.current)));
     });
     return () => {
       cancelled = true;
@@ -164,7 +165,7 @@ export default function FaultsPage() {
     return [...set];
   }, [entries]);
   const current = selected >= 0 && selected < entries.length ? entries[selected]! : null;
-  selectedCode.current = current?.fault.code ?? "";
+  selectedCode.current = current ? faultCode(current.fault) : "";
   const clearAttempts = settings.clearAttempts > 0 ? settings.clearAttempts : 1;
 
   const askAndClear = async () => {
@@ -231,7 +232,7 @@ export default function FaultsPage() {
     for (const f of faults) {
       const info = entries.find((e) => e.fault === f)?.info;
       const text = info?.known && !truck ? info.text : f.text;
-      lines.push(`${f.code};${f.kind};${text.replaceAll(";", ",")}`);
+      lines.push(`${faultCode(f)};${f.kind};${text.replaceAll(";", ",")}`);
     }
     const filter = tr("CSV (*.csv)");
     try {
@@ -348,7 +349,7 @@ export default function FaultsPage() {
                   <span className="fault-bar" />
                   <span className="fault-main">
                     <span className="fault-top">
-                      <span className="fault-code mono ltr">{e.fault.code}</span>
+                      <span className="fault-code mono ltr">{faultCode(e.fault)}</span>
                       <span className="fault-text">{e.info.known && !truck ? e.info.text : e.fault.text}</span>
                       <span className="fault-pill">{e.info.severityLabel}</span>
                     </span>
@@ -420,14 +421,14 @@ function FaultDetail({
   const kindTerm: TermId = fault.stored ? "dtc-stored" : fault.permanent ? "dtc-permanent" : "dtc-pending";
 
   // The freeze frame the control unit stored together with this code.
-  const match = frames.find((f) => f.dtc === fault.code) ?? null;
+  const match = frames.find((f) => (f.fullCode ?? f.dtc) === faultCode(fault)) ?? null;
   const frameRows = match ? match.values.filter((v) => v.pid !== 0x02) : [];
 
   return (
     <Card className="faults-detail" style={{ "--tone": tone } as CSSProperties}>
-      <div className="fade-in faults-detail-inner" key={fault.code}>
+      <div className="fade-in faults-detail-inner" key={faultCode(fault)}>
         <div className="faults-detail-head">
-          <span className="faults-detail-code mono ltr">{fault.code}</span>
+          <span className="faults-detail-code mono ltr">{faultCode(fault)}</span>
           <Pill tone={tone}>{info.severityLabel}</Pill>
         </div>
         <h2 className="section-title">{info.known ? info.text : fault.text}</h2>
@@ -435,6 +436,7 @@ function FaultDetail({
           {fault.kind ? <Term id={kindTerm}>{fault.kind}</Term> : null}
           {meta.length > 0 ? `${fault.kind ? "  ·  " : ""}${meta.join("  ·  ")}` : null}
         </div>
+        <FaultClass fault={fault} />
 
         <div className="faults-advice">
           <div className="strong">{tr("Darf ich weiterfahren?")}</div>

@@ -1,0 +1,7 @@
+{
+ "c-wwh-class-1": "Arıza sınıfı",
+ "c-wwh-class-2": "Emisyonlara etkisi küçük, yasal sınır aşılmıyor.",
+ "c-wwh-class-3": "Emisyonların çok yüksek olduğu kabul edilir. Yakında tamir ettirin.",
+ "c-wwh-class-4": "Emisyonlar çok yüksek olabilir, ne kadar olduğu belirsiz. Yakında kontrol ettirin.",
+ "c-wwh-class-5": "Arıza emisyonları etkiliyor, ancak büyük olasılıkla hâlâ sınırın altındalar."
+}

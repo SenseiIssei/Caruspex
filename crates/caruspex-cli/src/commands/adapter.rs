@@ -284,7 +284,7 @@ pub fn ecus(elm: &mut Elm327, as_json: bool) -> i32 {
     match obd.read_faults() {
         Ok(faults) => {
             for f in faults {
-                say(&format!("  {} [{}] {}\n", f.code, f.kind, f.ecu));
+                say(&format!("  {} [{}] {}\n", f.full_code(), f.kind, f.ecu));
             }
         }
         // "Not read" must not look like "no codes".

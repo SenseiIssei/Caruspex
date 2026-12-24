@@ -14,7 +14,7 @@ use caruspex_protocols::obd2::Fault;
 use serde_json::json;
 
 use super::Worker;
-use super::convert::{fault_row, monitor_rows, status_row, to_row};
+use super::convert::{fault_row, monitor_rows, status_row, to_row, typed_code};
 use super::health::analysis_status;
 use crate::rows::*;
 use crate::texts::{args, w};
@@ -203,6 +203,7 @@ impl Worker {
             .map(|f| FreezeFrameRow {
                 frame: f.frame,
                 dtc: f.dtc.clone(),
+                full_code: typed_code(&f.dtc, f.failure_type),
                 ecu: f.ecu.clone(),
                 values: f.values.iter().map(to_row).collect(),
             })
