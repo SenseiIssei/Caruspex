@@ -380,7 +380,7 @@ export function garageHtml(car: GarageCar): string {
     const note = esc(car.note).replace(/\n/g, "<br/>");
     h += `<h2>${esc(tr("Notiz"))}</h2><p>${note}</p>`;
   }
-  h += `<p class='muted' style='margin-top:22px; font-size:8.5pt'>${esc(tr("Erstellt mit Caruspex aus der Garage auf diesem Rechner."))}</p>`;
+  h += `<p class='muted' style='margin-top:22px; font-size:8.5pt'>${esc(tr("Erstellt mit Caruspex aus der Garage auf diesem Gerät."))}</p>`;
   h += "</body></html>";
   return h;
 }

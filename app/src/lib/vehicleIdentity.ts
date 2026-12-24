@@ -100,6 +100,8 @@ export function modelKey(g: VehicleGenerationInfo): string {
 export const RENAMED: Record<string, string> = {
   // Listed twice until 0.31.0.
   "SsangYong|Torres|I": "SsangYong|Torres|J100",
+  // Two bodies in one row in 0.32.0.
+  "Škoda|Rapid (Russia and China)|NH": "Škoda|Rapid (China)|NH",
 };
 
 // What the vehicle page lists for a VIN. `pick` is null when the VIN only

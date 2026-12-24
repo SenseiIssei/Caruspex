@@ -451,6 +451,8 @@ pub fn run() {
             commands::garage_save,
             commands::garage_damaged,
             commands::garage_damaged_seen,
+            commands::settings_damaged,
+            commands::settings_damaged_seen,
             commands::delete_all_data,
             commands::list_serial_ports,
             commands::list_j2534_devices,

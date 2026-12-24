@@ -807,6 +807,19 @@ pub fn garage_damaged_seen(state: State<'_, AppState>) -> Result<()> {
     garage::damaged_seen(&state.garage_path)
 }
 
+/// The same for the settings: the copy of a file that was damaged and
+/// replaced by the defaults.
+#[tauri::command]
+pub fn settings_damaged(state: State<'_, AppState>) -> Option<String> {
+    let path = crate::settings::settings_path(&state.config_dir);
+    garage::damaged_notice(&path).map(|p| p.display().to_string())
+}
+
+#[tauri::command]
+pub fn settings_damaged_seen(state: State<'_, AppState>) -> Result<()> {
+    garage::damaged_seen(&crate::settings::settings_path(&state.config_dir))
+}
+
 /// Deletes everything Caruspex keeps on this device and returns the files
 /// that would not go. The interface has closed the connection, stops saving
 /// before it asks, and loads itself anew afterwards.
@@ -824,13 +837,18 @@ pub fn delete_all_data(app: AppHandle, state: State<'_, AppState>) -> Result<Vec
         cache: cache.as_deref(),
     };
     let left = state.problems.wipe(|| crate::wipe::delete_all(&places));
+    let mut left: Vec<String> = left.iter().map(|p| p.display().to_string()).collect();
+    // A run with a folder of its own does not touch those of the user.
+    if crate::profile_dir().is_none() {
+        left.extend(crate::settings::legacy::delete().err());
+    }
     if let Ok(mut trip) = state.trip.lock() {
         *trip = measure::Trip::default();
     }
     // Written at once: without the file the next start would take over the
     // settings of the Qt version again.
     save_settings(app, state, AppSettings::default())?;
-    Ok(left.iter().map(|p| p.display().to_string()).collect())
+    Ok(left)
 }
 
 // --- Connecting ------------------------------------------------------------------------------

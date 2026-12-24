@@ -22,6 +22,7 @@ import { shortDateTime } from "./garage/shared";
 import "./EcuPage.css";
 
 const tr = translator("caruspex::EcuPage");
+const tu = translator("caruspex::Usability");
 
 // EcuKind of data/EcuAddresses.h.
 const Kind = {
@@ -282,7 +283,7 @@ export default function EcuPage() {
       <TermStrip ids={["ecu", "uds", "can", "kwp", "elm327", "kkl"]} />
 
       <div className="ecu-bar">
-        <Select className="ecu-family" value={family} options={options} onChange={setFamily} />
+        <Select className="ecu-family" aria-label={tu("Marke")} value={family} options={options} onChange={setFamily} />
         <Button
           variant="primary"
           icon="search"
