@@ -10,9 +10,10 @@ import { ProHint } from "../components/ProHint";
 import { toast } from "../components/Toast";
 import { Button, Card, Check, Page, PageHeader, Pill } from "../components/ui";
 import { translator } from "../i18n";
+import { emitApp } from "../lib/store";
 import { navigate } from "../shell/nav";
 import { useAdvice, workshopNote, type Observations } from "../state/advice";
-import { useSession } from "../state/session";
+import { useProMode, useSession } from "../state/session";
 import "./WhatToDoPage.css";
 
 const tr = translator("caruspex::WhatToDoPage");
@@ -52,7 +53,14 @@ function costIcon(cost: number): IconName {
   return cost === 1 ? "check-circle" : "fuel";
 }
 
+// The page about this point, a fault with its own entry open.
+function openPage(item: AdviceItem): void {
+  navigate(item.page as "faults");
+  if (item.page === "faults" && item.code) emitApp("faults:show", item.code);
+}
+
 function ItemCard({ item, index }: { item: AdviceItem; index: number }) {
+  const pro = useProMode();
   const tone = TIER_TONE[item.urgency];
   return (
     <div className="todo-item fade-in" style={{ "--tone": tone, animationDelay: `${index * 50}ms` } as CSSProperties}>
@@ -71,16 +79,15 @@ function ItemCard({ item, index }: { item: AdviceItem; index: number }) {
         <Icon name={costIcon(item.cost)} size={14} />
         <span>{item.costText}</span>
       </div>
-      <div className="todo-workshop">
-        <div className="todo-workshop-head">
-          <Icon name="wrench" size={14} />
-          <span className="grow">{tr("Das sagst du der Werkstatt")}</span>
-          <Button small variant="ghost" icon="file" onClick={() => void copy(item.workshop)}>
+      <details className="fold todo-workshop" open={pro}>
+        <summary>{tr("Das sagst du der Werkstatt")}</summary>
+        <div className="fold-body">
+          <div className="todo-workshop-text selectable">{item.workshop}</div>
+          <Button small icon="file" onClick={() => void copy(item.workshop)}>
             {tr("Kopieren")}
           </Button>
         </div>
-        <div className="todo-workshop-text selectable">{item.workshop}</div>
-      </div>
+      </details>
       {item.source === "lamp" ? (
         <ProHint text={tr("Alle Steuergeräte lesen, auch Airbag, ABS und Getriebe, kann der Profimodus.")} page="ecus" />
       ) : null}
@@ -89,7 +96,7 @@ function ItemCard({ item, index }: { item: AdviceItem; index: number }) {
       ) : null}
       {item.page ? (
         <div className="todo-item-actions">
-          <Button small variant="ghost" icon="chevron-right" onClick={() => navigate(item.page as "faults")}>
+          <Button small variant="ghost" icon="chevron-right" onClick={() => openPage(item)}>
             {item.page === "faults" ? tr("Zum Fehlerspeicher") : item.page === "battery" ? tr("Zur Batterie") : tr("Zum Gesundheitscheck")}
           </Button>
         </div>
@@ -112,15 +119,11 @@ function Tier({ urgency, items }: { urgency: Urgency; items: AdviceItem[] }) {
         </div>
         <span className="todo-tier-count">{items.length}</span>
       </div>
-      {items.length === 0 ? (
-        <div className="todo-tier-empty subtle">{tr("Nichts in dieser Stufe.")}</div>
-      ) : (
-        <div className="todo-tier-list">
-          {items.map((item, i) => (
-            <ItemCard key={`${item.source}-${item.code}-${item.title}`} item={item} index={i} />
-          ))}
-        </div>
-      )}
+      <div className="todo-tier-list">
+        {items.map((item, i) => (
+          <ItemCard key={`${item.source}-${item.code}-${item.title}`} item={item} index={i} />
+        ))}
+      </div>
     </Card>
   );
 }
@@ -146,7 +149,7 @@ export default function WhatToDoPage() {
         eyebrow={tr("DIAGNOSE")}
         title={tr("Was soll ich jetzt tun?")}
         subtitle={tr(
-          "Alles, was Caruspex gelesen hat, in drei Stufen: was sofort zählt, was bald in die Werkstatt gehört und was warten kann.",
+          "Das Dringendste steht oben.",
         )}
       />
 
@@ -184,11 +187,14 @@ export default function WhatToDoPage() {
         </div>
       </Card>
 
-      {report && !report.nothingRead ? (
+      {report && !report.nothingRead && report.items.length > 0 ? (
         <div className="todo-tiers">
-          {([0, 1, 2] as Urgency[]).map((u) => (
-            <Tier key={u} urgency={u} items={report.items.filter((i) => i.urgency === u)} />
-          ))}
+          {([0, 1, 2] as Urgency[])
+            .map((u) => ({ u, items: report.items.filter((i) => i.urgency === u) }))
+            .filter(({ items }) => items.length > 0)
+            .map(({ u, items }) => (
+              <Tier key={u} urgency={u} items={items} />
+            ))}
         </div>
       ) : null}
 
