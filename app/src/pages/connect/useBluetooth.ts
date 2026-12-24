@@ -1,10 +1,11 @@
 // Bluetooth on the connection page: the devices found, the scan, the
 // remembered adapter and, on Android, the permission.
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { call, type BleDeviceRow, type BluetoothAccess } from "../../api";
 import { translator } from "../../i18n";
 import { useBackendEvent } from "../../lib/hooks";
 import { isAndroid, isIos } from "../../lib/platform";
+import { bluetoothBlocked, bluetoothGate } from "./bluetoothGate";
 import { BLE_KEYS, autoBle, initialBle, writeStored, type BleChoice, type Mode } from "./shared";
 
 const tr = translator("caruspex::ConnectPage");
@@ -36,9 +37,20 @@ export function useBluetooth(mode: Mode) {
               "ist meist 1234 oder 0000, danach stehen sie hier in der Liste.",
           ),
   );
-  // Android: may the app use Bluetooth, and whether the user was asked.
+  // Android: may the app use Bluetooth, and how often the answer was no.
   const [btAccess, setBtAccess] = useState<BluetoothAccess | null>(null);
-  const [btAsked, setBtAsked] = useState(false);
+  const [btRefusals, setBtRefusals] = useState(0);
+  const [gate] = useState(() =>
+    bluetoothGate(
+      {
+        status: () => call("bluetooth_access"),
+        ask: () => call("request_bluetooth_access"),
+        openSettings: () => call("open_app_settings"),
+      },
+      setBtAccess,
+      () => setBtRefusals((n) => n + 1),
+    ),
+  );
 
   // Result of a Bluetooth scan (Worker::bleScanFinished).
   useBackendEvent("ble_scan_finished", ({ devices, error: scanError }) => {
@@ -92,33 +104,57 @@ export function useBluetooth(mode: Mode) {
     });
   });
 
-  const scanBle = () => {
+  // Everything that needs Bluetooth comes through here: Android asks for the
+  // permission if it is missing, then `then` runs. Elsewhere it runs at once.
+  const withBluetooth = (search: boolean, then: () => void, insist?: boolean) => {
+    if (isAndroid) void gate.run(search, then, insist);
+    else then();
+  };
+
+  const scanNow = () => {
     setBleScanning(true);
     setBleNote(tr("Suche Bluetooth-Geräte, das dauert bis zu einer halben Minute ..."));
     void call("scan_ble", { milliseconds: 8000 });
   };
+  const scanBle = () => withBluetooth(true, scanNow);
 
   // Android: the permission state each time the Bluetooth choice opens.
   useEffect(() => {
-    if (!isAndroid || mode !== "ble") return;
-    void call("bluetooth_access")
-      .then(setBtAccess)
-      .catch(() => undefined);
-  }, [mode]);
-  const askBluetooth = async () => {
-    setBtAsked(true);
-    const access = await call("request_bluetooth_access").catch(() => null);
-    if (!access) return;
-    setBtAccess(access);
-    if (access.granted) scanBle();
-  };
-  const btBlocked = isAndroid && !!btAccess && btAccess.needsPermission && !btAccess.granted;
+    if (!isAndroid) return;
+    gate.forget();
+    if (mode === "ble") void gate.back();
+  }, [gate, mode]);
+  const btBlocked = isAndroid && bluetoothBlocked(btAccess);
   const locationNeeded = isAndroid && !btBlocked && !!btAccess?.locationNeeded;
+
+  // While something is missing: it may have been allowed in the settings.
+  const missing = btBlocked || locationNeeded;
+  useEffect(() => {
+    if (!missing) return;
+    const back = () => {
+      if (document.visibilityState === "visible") void gate.back();
+    };
+    document.addEventListener("visibilitychange", back);
+    return () => document.removeEventListener("visibilitychange", back);
+  }, [gate, missing]);
+
+  // The note that says what is missing, with the button that helps.
+  const latestScan = useRef(scanNow);
+  latestScan.current = scanNow;
+  const permission = missing
+    ? {
+        location: locationNeeded,
+        refusals: btRefusals,
+        settingsOnly: !!btAccess?.settingsOnly,
+        onAllow: () => withBluetooth(true, scanNow, true),
+        onSettings: () => void gate.openSettings(() => latestScan.current()),
+      }
+    : null;
 
   // The chosen adapter is not paired yet: say what Android will ask for.
   const pinHint = ble.items.some((i) => i.unpaired && i.id === ble.selected) ? androidAsksForPin() : "";
 
-  return { ble, setBle, pinHint, bleScanning, bleNote, btAsked, scanBle, askBluetooth, btBlocked, locationNeeded };
+  return { ble, setBle, pinHint, bleScanning, bleNote, scanBle, withBluetooth, btBlocked, permission };
 }
 
 export type Bluetooth = ReturnType<typeof useBluetooth>;
