@@ -20,10 +20,10 @@ Legend: **met**, **partly**, **open**, **n/a** (not applicable, with the reason 
 | 2(g) | Data minimisation | met | No telemetry; the update request carries only the version in the user agent; recordings only when started by the user ([privacy page](../site/content/en/privacy.md)). The iPhone app makes no request to the internet at all; its build fails when a TLS crate gets in (`.github/workflows/ios.yml`). |
 | 2(h) | Availability of essential functions, resilience | met | Parsers must not panic (property tests in `crates/*/tests/fuzz.rs`); one worker thread owns the connection and runs the jobs one after another, so a stop request always gets through (`docs/ARCHITECTURE.md`); crash reports on panic (`app/src-tauri/src/crash.rs`). A lost link to the adapter is noticed and set up again (since 0.30). |
 | 2(i) | Minimise impact on other devices and networks | met | Timeouts and pauses that real control units need (`caruspex_link::timing`); no bus flooding; the ENET discovery is one broadcast. |
-| 2(j) | Limit attack surfaces | met | No open ports, no remote code, strict content security policy, minimal Tauri capabilities (`app/src-tauri/capabilities/`), the bridge pipe takes one local client. |
-| 2(k) | Exploitation mitigation | met | Rust (memory safe), `unsafe` only in the modules that need the operating system and tested under AddressSanitizer and Rust's undefined behaviour checks (`sanitizers` job in `.github/workflows/build.yml`; a release waits for it); release builds with the platform defaults (ASLR, DEP/NX). |
+| 2(j) | Limit attack surfaces | met | No open ports, no remote code, strict content security policy, minimal Tauri capabilities (`app/src-tauri/capabilities/`), the bridge pipe takes one local client, from 0.33 on only of the same user. |
+| 2(k) | Exploitation mitigation | met | Rust (memory safe), `unsafe` only in the modules that need the operating system; those for Linux are tested under AddressSanitizer and Rust's undefined behaviour checks (`sanitizers` job in `.github/workflows/build.yml`; a release waits for it), the J2534 driver and its pipe are Windows only and are not; release builds with the platform defaults (ASLR, DEP/NX). |
 | 2(l) | Recording of security-relevant activity, with opt-out | n/a | No security-relevant internal activity apart from updates, which are reported in the interface. Optional log file of the adapter traffic. Writing to the car (planned) needs a record of its own. |
-| 2(m) | Secure removal of all data and settings, secure transfer | partly | All data is in the settings folder and the Caruspex data folder (privacy page); uninstalling and deleting that folder removes everything ([user-information.md](user-information.md)). "Delete all data" in the settings removes the garage, the settings and the reports the app keeps (`app/src-tauri/src/wipe.rs`); settings of the old Qt version (up to 0.8) in the registry or its configuration file stay, and so do files the user saved. Garage export and import are plain files. |
+| 2(m) | Secure removal of all data and settings, secure transfer | partly | All data is in the settings folder and the Caruspex data folder (privacy page); uninstalling and deleting that folder removes everything ([user-information.md](user-information.md)). "Delete all data" in the settings removes the garage, the settings, those of the old Qt version (up to 0.8) and the reports the app keeps (`app/src-tauri/src/wipe.rs`); files the user saved stay. Garage export and import are plain files. |
 
 ## Annex I part II: vulnerability handling
 
@@ -111,10 +111,7 @@ may fail unnoticed.
    privacy page.
 3. **Repository settings** that only the owner can change: a protection rule for version tags, and the updater and
    Android keys in an environment limited to them, like the Apple key.
-4. **"Share recording", the first KKL test and the test report after "Read everything" do not point to the private
-   way for vulnerabilities.** They open a public issue. The window for problem reports and crashes has the link to
-   the private form.
-5. If Caruspex is ever monetised: automatic security updates on by default, a non-automated contact, the
+4. If Caruspex is ever monetised: automatic security updates on by default, a non-automated contact, the
    manufacturer's name and address, EU declaration of conformity and CE marking on the download page, a support
    period with an end date and a notice in the app (Article 13(19)), keeping security updates available for 10
    years (Article 13(9)).

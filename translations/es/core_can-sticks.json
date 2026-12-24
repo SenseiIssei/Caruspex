@@ -1,0 +1,21 @@
+{
+ "c-can-sticks-1": "Otro programa está usando el stick CAN. Desconéctalo allí y vuelve a conectar.",
+ "c-can-sticks-2": "CAN FD funciona aquí solo con SocketCAN, dispositivos J2534 y sticks candleLight.",
+ "c-can-sticks-3": "Stick CAN encontrado: %1",
+ "c-can-sticks-4": "Se encontró un stick CAN, pero no puede limitarse a escuchar. Sin una velocidad conocida, Caruspex no envía nada. Elige tú mismo el stick y la velocidad en \"Interfaz CAN\" (casi todos los coches: 500 kbit/s).",
+ "c-can-sticks-5": "Se encontró un stick CAN, pero no se oye nada en el bus. Sin una velocidad conocida, Caruspex no envía nada. Pon el contacto o elige tú mismo el stick y la velocidad en \"Interfaz CAN\" (casi todos los coches: 500 kbit/s).",
+ "c-can-sticks-6": "En esta dirección no responde ninguna interfaz CAN (GVRET o SLCAN). Un adaptador ELM327 va en \"Wi-Fi\".",
+ "c-can-sticks-7": "En este puerto no responde ningún stick CAN (SLCAN o GVRET). ¿Es el puerto correcto? Un CANable con firmware candleLight aparece en la lista con su propio nombre.",
+ "c-can-sticks-8": "No se encontró ningún stick CAN con firmware candleLight (CANable, CANtact) en el USB.",
+ "c-can-sticks-9": "En Linux, el kernel tiene su propio controlador para los sticks candleLight: aparecen como interfaz SocketCAN (can0).",
+ "c-can-sticks-10": "Elige la velocidad para esta interfaz CAN.",
+ "c-can-sticks-11": "No se puede abrir el stick CAN: ",
+ "c-can-sticks-12": "El stick CAN no responde como un dispositivo candleLight. Si desenchufarlo y volver a enchufarlo no ayuda, lleva otro firmware.",
+ "c-can-sticks-13": "El stick CAN no admite esta velocidad.",
+ "c-can-sticks-14": "El stick CAN no acepta la orden: ",
+ "c-can-sticks-15": "La interfaz GVRET ya no responde.",
+ "c-can-sticks-16": "Hay tráfico en el bus CAN, pero no se puede leer con ninguna velocidad conocida. Por eso Caruspex no envía nada. ¿Están CAN-H y CAN-L bien conectados y no hay un segundo dispositivo en el bus?",
+ "c-can-sticks-17": "Esta interfaz CAN no puede limitarse a escuchar.",
+ "c-can-sticks-18": "Este stick CAN no tiene CAN FD.",
+ "c-can-sticks-19": "Windows usa para este stick CAN un controlador distinto de WinUSB. Desinstala el dispositivo en el Administrador de dispositivos (con su controlador) y vuelve a enchufarlo."
+}

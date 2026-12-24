@@ -11,7 +11,7 @@ use caruspex_i18n::{Language, language as active_language, set_language};
 use caruspex_link::{Elm327, HeaderFormat, decode_messages};
 use caruspex_protocols::kwp1281::{Ecu, decode_measurement, ecu_name};
 use caruspex_protocols::kwp2000::negative_response_text;
-use caruspex_protocols::obd2::{Fault, Obd2};
+use caruspex_protocols::obd2::{Fault, Obd2, full_code};
 use common::*;
 
 fn fault_elm() -> Elm327 {
@@ -245,6 +245,129 @@ fn obd_on_uds_freeze_frames_and_test_counters() {
                 .any(|s| s.starts_with("14") || s.starts_with("10") || s.starts_with("0202"))
         );
     }
+}
+
+/// An answer longer than one frame, as the adapter prints it.
+fn long_reply(payload: &[u8]) -> Reply {
+    let hex = |bytes: &[u8]| {
+        let bytes: Vec<String> = bytes.iter().map(|b| format!("{b:02X}")).collect();
+        bytes.join(" ")
+    };
+    let mut plain = vec![format!("{:03X}", payload.len())];
+    let mut headers = Vec::new();
+    let (first, rest) = payload.split_at(6);
+    plain.push(format!("0: {}", hex(first)));
+    headers.push(format!("7E8 10 {:02X} {}", payload.len(), hex(first)));
+    for (i, chunk) in rest.chunks(7).enumerate() {
+        let mut chunk = chunk.to_vec();
+        chunk.resize(7, 0xAA);
+        plain.push(format!("{:X}: {}", i + 1, hex(&chunk)));
+        headers.push(format!("7E8 2{:X} {}", i + 1, hex(&chunk)));
+    }
+    Reply { plain, headers }
+}
+
+/// Six codes, one per class, one without and one unclassified. Hand made
+/// after the layout a Mercedes Sprinter sends (CzarofAK/sprinter-wwh-obd,
+/// MIT) and the class bits in udsoncan (MIT).
+fn wwh_car() -> UdsOnlyCar {
+    let mut car = scripted_uds_car();
+    let list = [
+        0x59, 0x42, 0x33, 0xFF, 0xFF, 0x04, // group, masks, format
+        0x02, 0x20, 0x02, 0x64, 0x08, // P2002-64, A
+        0x24, 0x20, 0x02, 0x92, 0x08, // P2002-92, B1
+        0x08, 0x13, 0xE7, 0x00, 0x08, // P13E7, B2
+        0x10, 0x04, 0x20, 0x00, 0x08, // P0420, C
+        0x01, 0x01, 0x71, 0x00, 0x08, // P0171, not classified
+        0x20, 0x01, 0x72, 0x00, 0x08, // P0172, no class
+    ];
+    car.replies
+        .insert("19423308FF".into(), vec![long_reply(&list)]);
+    car
+}
+
+fn codes_and_classes(car: UdsOnlyCar, headers: bool) -> Vec<(String, &'static str)> {
+    let mut elm = Elm327::new();
+    elm.connect(Box::new(car), "6").expect("connects");
+    if headers {
+        assert!(elm.set_headers(true));
+    }
+    let faults = Obd2::new(&mut elm).read_faults().expect("faults");
+    faults
+        .iter()
+        .map(|f| (f.full_code(), f.emission_class.map_or("", |c| c.letter())))
+        .collect()
+}
+
+#[test]
+fn wwh_obd_keeps_the_failure_type_and_the_class() {
+    let _lang = language(Language::English);
+    let expected = [
+        ("P2002-64", "A"),
+        ("P2002-92", "B1"),
+        ("P13E7", "B2"),
+        ("P0420", "C"),
+        ("P0171", ""),
+        ("P0172", ""),
+        ("P0300", ""), // permanent, that list has no severity
+    ]
+    .map(|(code, class)| (code.to_string(), class));
+    for headers in [false, true] {
+        assert_eq!(codes_and_classes(wwh_car(), headers), expected);
+    }
+
+    let mut elm = Elm327::new();
+    elm.connect(Box::new(wwh_car()), "6").expect("connects");
+    let faults = Obd2::new(&mut elm).read_faults().expect("faults");
+    assert_eq!(faults[0].code, "P2002");
+    assert_eq!(faults[0].failure_text(), "signal plausibility failure");
+    assert_eq!(faults[2].failure_text(), "");
+    let class = faults[1].emission_class.expect("B1");
+    assert_eq!(class.label(), "Fault class B1");
+    assert!(class.text().contains("may be too high"));
+}
+
+/// In another format the third byte is no failure type. The fault and its
+/// freeze frame have the same name then too, or the fault page finds none.
+#[test]
+fn another_code_format_has_no_failure_type_anywhere() {
+    let _lang = language(Language::English);
+    for (format, name) in [(0x04, "P2002-64"), (0x01, "P2002")] {
+        let mut car = scripted_uds_car();
+        let list = [
+            0x59, 0x42, 0x33, 0xFF, 0xFF, format, 0x02, 0x20, 0x02, 0x64, 0x08,
+        ];
+        car.replies
+            .insert("19423308FF".into(), vec![long_reply(&list)]);
+        // 800 rpm.
+        let frame = [
+            0x59, 0x04, 0x20, 0x02, 0x64, 0x08, 0x00, 0x01, 0xF4, 0x0C, 0x0C, 0x80,
+        ];
+        car.replies
+            .insert("190420026400".into(), vec![long_reply(&frame)]);
+        let mut elm = Elm327::new();
+        elm.connect(Box::new(car), "6").expect("connects");
+        let mut obd = Obd2::new(&mut elm);
+        let faults = obd.read_faults().expect("faults");
+        assert_eq!(faults[0].full_code(), name);
+        let frames = obd.read_freeze_frames(10).expect("frames");
+        assert_eq!(frames.len(), 1);
+        assert_eq!(full_code(&frames[0].dtc, frames[0].failure_type), name);
+    }
+}
+
+/// There the bit of class A stands at every code.
+#[test]
+fn a_car_with_j1979_2_shows_no_fault_class() {
+    let _lang = language(Language::English);
+    let mut car = wwh_car();
+    car.replies.insert(
+        "22F810".into(),
+        vec![reply(&["62 F8 10 01"], &["7E8 04 62 F8 10 01 AA AA AA"])],
+    );
+    let found = codes_and_classes(car, false);
+    assert_eq!(found[0], ("P2002-64".to_string(), ""));
+    assert!(found.iter().all(|(_, class)| class.is_empty()));
 }
 
 // --- "Not read" is not "no faults" ------------------------------------------

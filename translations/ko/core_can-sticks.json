@@ -1,0 +1,21 @@
+{
+ "c-can-sticks-1": "다른 프로그램이 CAN 어댑터를 사용 중입니다. 그쪽에서 연결을 끊고 다시 연결하세요.",
+ "c-can-sticks-2": "여기서 CAN FD는 SocketCAN, J2534 장치, candleLight 어댑터에서만 작동합니다.",
+ "c-can-sticks-3": "CAN 어댑터를 찾았습니다: %1",
+ "c-can-sticks-4": "CAN 어댑터를 찾았지만 듣기만 할 수는 없습니다. 비트레이트를 모르면 Caruspex는 아무것도 보내지 않습니다. \"CAN 인터페이스\"에서 어댑터와 비트레이트를 직접 선택하세요(거의 모든 차량: 500 kbit/s).",
+ "c-can-sticks-5": "CAN 어댑터를 찾았지만 버스에서 아무것도 들리지 않습니다. 비트레이트를 모르면 Caruspex는 아무것도 보내지 않습니다. 시동 스위치를 켜거나 \"CAN 인터페이스\"에서 어댑터와 비트레이트를 직접 선택하세요(거의 모든 차량: 500 kbit/s).",
+ "c-can-sticks-6": "이 주소에서 CAN 인터페이스(GVRET 또는 SLCAN)가 응답하지 않습니다. ELM327 어댑터는 \"Wi-Fi\"에서 선택합니다.",
+ "c-can-sticks-7": "이 포트에서 CAN 어댑터(SLCAN 또는 GVRET)가 응답하지 않습니다. 올바른 포트인가요? candleLight 펌웨어가 있는 CANable은 목록에 고유한 이름으로 표시됩니다.",
+ "c-can-sticks-8": "USB에서 candleLight 펌웨어가 있는 CAN 어댑터(CANable, CANtact)를 찾지 못했습니다.",
+ "c-can-sticks-9": "Linux에서는 커널에 candleLight 어댑터용 드라이버가 있어 SocketCAN 인터페이스(can0)로 표시됩니다.",
+ "c-can-sticks-10": "이 CAN 인터페이스의 비트레이트를 선택하세요.",
+ "c-can-sticks-11": "CAN 어댑터를 열 수 없습니다: ",
+ "c-can-sticks-12": "CAN 어댑터가 candleLight 장치처럼 응답하지 않습니다. 뽑았다가 다시 꽂아도 안 되면 다른 펌웨어가 들어 있는 것입니다.",
+ "c-can-sticks-13": "CAN 어댑터가 이 비트레이트를 지원하지 않습니다.",
+ "c-can-sticks-14": "CAN 어댑터가 명령을 받아들이지 않습니다: ",
+ "c-can-sticks-15": "GVRET 인터페이스가 더 이상 응답하지 않습니다.",
+ "c-can-sticks-16": "CAN 버스에 통신이 있지만 알려진 어떤 비트레이트로도 읽을 수 없습니다. 그래서 Caruspex는 아무것도 보내지 않습니다. CAN-H와 CAN-L이 올바르게 연결되어 있고 버스에 다른 장치가 없나요?",
+ "c-can-sticks-17": "이 CAN 인터페이스는 듣기만 할 수 없습니다.",
+ "c-can-sticks-18": "이 CAN 어댑터는 CAN FD를 지원하지 않습니다.",
+ "c-can-sticks-19": "Windows가 이 CAN 어댑터에 WinUSB가 아닌 다른 드라이버를 사용합니다. 장치 관리자에서 장치를 (드라이버와 함께) 제거한 뒤 다시 꽂으세요."
+}

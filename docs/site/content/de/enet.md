@@ -8,6 +8,10 @@ BMW und Mini ab der F-Baureihe (etwa ab 2008) haben Ethernet an der OBD-Buchse. 
 2. Bis zu einer Minute warten: Ohne DHCP-Server geben Windows, macOS und Linux dem Rechner von selbst eine automatische Adresse (169.254.x.x).
 3. Auf der Seite **Verbinden** **Netzwerkkabel** wählen und das Feld leer lassen: Caruspex sucht das Auto im Netz. Findet die Suche nichts, die Adresse des Autos eintragen.
 
+## Über WLAN, auch am Handy
+
+Manche ENET-Adapter öffnen ein eigenes WLAN, statt ein Kabel zu nutzen. Erst mit diesem WLAN verbinden und die Zündung einschalten. Am Android-Handy oder iPhone auf der Seite **Verbinden** **ENET über WLAN** wählen, am Rechner **Netzwerkkabel**. Am iPhone die Adresse des Autos eintragen, denn dort darf eine App das Netz nicht durchsuchen. Bisher nur gegen simulierte Autos geprüft, nicht mit einem echten Adapter oder Handy.
+
 ## Was geht
 
 - Alle Steuergeräte über UDS mit der Adressierung von BMW, Fehlercodes im BMW-Format, wie ISTA sie zeigt (zum Beispiel 480A10).

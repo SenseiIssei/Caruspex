@@ -33,10 +33,12 @@ License 1.1 at https://openfontlicense.org.
 | What | From | Licence | In the source code |
 |---|---|---|---|
 | Manufacturer values (PID packs) for about 640 vehicles | OBDb, https://github.com/OBDb, by its contributors; converted and compressed by tools/gen_obdb.py | CC BY-SA 4.0 | data/obdb/ (LICENSE, ATTRIBUTION.md with every repository and commit) |
-| Battery value packs for the Hyundai Ioniq, Kona, Kia e-Niro, Nissan Leaf, Renault Zoe, Subaru Solterra, Jaguar I-Pace, MG4, MG5, Maxus eDeliver 3, Kia Soul EV, Fiat e-Doblò, Renault Kangoo Z.E. and Mitsubishi i-MiEV (with Peugeot iOn and Citroën C-Zero) | OBDb (CC BY-SA 4.0), Open Vehicle Monitoring System, https://github.com/openvehicles/Open-Vehicle-Monitoring-System-3, and evDash, https://github.com/nickn17/evDash (both MIT); written as Torque equations | CC BY-SA 4.0 (the packs adapted from OBDb, named in ATTRIBUTION.md); the OVMS and evDash parts MIT, Copyright (c) 2011-2017 Open Vehicles and the authors named in LICENSE-OVMS, Copyright (c) 2020 NiCK.n17 | data/pids/ (ATTRIBUTION.md, LICENSE-CC-BY-SA-4.0, LICENSE-OVMS, LICENSE-evDash) |
+| Value packs for the Hyundai Ioniq, Ioniq 5 and 6, Kona, Kia e-Niro, e-Soul, EV6 and EV9, Renault Clio V, Nissan Leaf, Renault Zoe, Subaru Solterra, Jaguar I-Pace, MG4, MG5, Maxus eDeliver 3, Kia Soul EV, Fiat e-Doblò, Renault Kangoo Z.E. and Mitsubishi i-MiEV (with Peugeot iOn and Citroën C-Zero) | OBDb (CC BY-SA 4.0), Open Vehicle Monitoring System, https://github.com/openvehicles/Open-Vehicle-Monitoring-System-3, and evDash, https://github.com/nickn17/evDash (both MIT); written as Torque equations | CC BY-SA 4.0 (the packs adapted from OBDb, named in ATTRIBUTION.md); the OVMS and evDash parts MIT, Copyright (c) 2011-2017 Open Vehicles and the authors named in LICENSE-OVMS, Copyright (c) 2020 NiCK.n17 | data/pids/ (ATTRIBUTION.md, LICENSE-CC-BY-SA-4.0, LICENSE-OVMS, LICENSE-evDash) |
 | Battery values of the Mazda 6e and Honda e:Ny1 | ev-obd-pids by Iternio Planning AB, https://github.com/Iternio-Planning-AB/ev-obd-pids; written as Torque equations | Apache-2.0 | data/pids/mazda-6e.csv, honda-eny1.csv (LICENSE-Apache-2.0) |
 | Values of the e-CMP electric cars and the Audi e-tron GT | Esco EV OBD Scanner car files by Esa Pelttari, https://github.com/EsaHub/EscoEvObdScanner, and Audi e-tron GT OBD reference by Andreas Öhman, https://github.com/anohman77-hub/etron-gt-obd-reference; a selection, written as Torque equations | CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ | data/pids/stellantis-ecmp.csv, audi-e-tron-gt.csv (LICENSE-CC-BY-4.0) |
 | Values of the Alfa Romeo Giulia and Stelvio | GiuliaAndStelvioDPFMonitor by dixtone, https://github.com/dixtone/GiuliaAndStelvioDPFMonitor; written as Torque equations | MIT, Copyright (c) 2024 dixtone | data/pids/LICENSE-GiuliaAndStelvioDPFMonitor |
+| Values of the Mercedes Sprinter W906, Subaru XV 2016 and Ram ProMaster 2022 | sprinter-obd-gauge, https://github.com/ttarlov/sprinter-obd-gauge, subaru-obd2-gauge, https://github.com/netanelork1-cmd/subaru-obd2-gauge, and obd-things, https://github.com/JakeIwen/obd-things; written as Torque equations | MIT, copyright lines in the licence files | data/pids/LICENSE-sprinter-obd-gauge, LICENSE-subaru-obd2-gauge, LICENSE-obd-things |
+| Values of the Hyundai Elantra CN7 and part of the Subaru Solterra | HyundaiElantraCN7-OBD2-PIDs by gdincu, https://github.com/gdincu/HyundaiElantraCN7-OBD2-PIDs, and etnga-obd by Jerry Kezar, https://github.com/kezarjg/etnga-obd; a selection, written as Torque equations | CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ | data/pids/hyundai-elantra-cn7.csv, subaru-solterra-more.csv (LICENSE-CC-BY-4.0) |
 | CAN signal definitions | opendbc by comma.ai, https://github.com/commaai/opendbc; converted by tools/gen_opendbc.py | MIT, Copyright (c) 2020, Comma.ai, Inc. | data/opendbc/ (LICENSE) |
 | Tesla Model 3 and Y signal definitions | model3dbc, https://github.com/joshwardell/model3dbc | MIT, Copyright (c) 2019 Josh Wardell | data/tesla/LICENSE-model3dbc, data/pids/tesla-model3-y.csv |
 | Engine codes per model generation | Wikipedia articles, the article and revision are named in every row | CC BY-SA 4.0 | data/engines/ (LICENSE) |
@@ -65,7 +67,7 @@ licensed under CC BY-SA 4.0, not under the MIT licence of the code.
 
 ## Rust crates
 
-456 components.
+459 components.
 
 | Component | Version | Licence | Source |
 |---|---|---|---|
@@ -229,6 +231,7 @@ licensed under CC BY-SA 4.0, not under the MIT licence of the code.
 | indexmap | 2.14.2 | Apache-2.0 OR MIT | https://github.com/indexmap-rs/indexmap |
 | infer | 0.22.0 | MIT | https://github.com/bojand/infer |
 | io-kit-sys | 0.4.1 | MIT / Apache-2.0 | https://github.com/jtakakura/io-kit-rs |
+| io-kit-sys | 0.5.0 | MIT OR Apache-2.0 | https://github.com/jtakakura/io-kit-rs |
 | ipnet | 2.12.2 | MIT OR Apache-2.0 | https://github.com/krisprice/ipnet |
 | is-docker | 0.2.0 | MIT | https://github.com/TheLarkInn/is-docker |
 | is-wsl | 0.4.0 | MIT | https://github.com/TheLarkInn/is-wsl |
@@ -265,6 +268,7 @@ licensed under CC BY-SA 4.0, not under the MIT licence of the code.
 | lock_api | 0.4.14 | MIT OR Apache-2.0 | https://github.com/Amanieu/parking_lot |
 | log | 0.4.35 | MIT OR Apache-2.0 | https://github.com/rust-lang/log |
 | mach2 | 0.4.3 | BSD-2-Clause OR MIT OR Apache-2.0 | https://github.com/JohnTitor/mach2 |
+| mach2 | 0.5.0 | BSD-2-Clause OR MIT OR Apache-2.0 | https://github.com/JohnTitor/mach2 |
 | markup5ever | 0.40.0 | MIT OR Apache-2.0 | https://github.com/servo/html5ever |
 | memchr | 2.8.3 | Unlicense OR MIT | https://github.com/BurntSushi/memchr |
 | memoffset | 0.9.1 | MIT | https://github.com/Gilnaa/memoffset |
@@ -282,6 +286,7 @@ licensed under CC BY-SA 4.0, not under the MIT licence of the code.
 | num-conv | 0.2.2 | MIT OR Apache-2.0 | https://github.com/jhpratt/num-conv |
 | num_enum | 0.7.6 | BSD-3-Clause OR MIT OR Apache-2.0 | https://github.com/illicitonion/num_enum |
 | num_enum_derive | 0.7.6 | BSD-3-Clause OR MIT OR Apache-2.0 | https://github.com/illicitonion/num_enum |
+| nusb | 0.2.10 | Apache-2.0 OR MIT | https://github.com/kevinmehall/nusb |
 | objc2 | 0.6.5 | MIT | https://github.com/madsmtm/objc2 |
 | objc2-app-kit | 0.3.2 | Zlib OR Apache-2.0 OR MIT | https://github.com/madsmtm/objc2 |
 | objc2-cloud-kit | 0.3.2 | Zlib OR Apache-2.0 OR MIT | https://github.com/madsmtm/objc2 |
@@ -558,7 +563,7 @@ licensed under CC BY-SA 4.0, not under the MIT licence of the code.
 
 ### Text 1
 
-Used by: adler2 2.0.1, anyhow 1.0.105, async-channel 2.5.0, async-executor 1.14.1, async-io 2.6.0, async-lock 3.5.0, async-process 2.5.0, async-recursion 1.2.0, async-signal 0.2.14, async-task 4.7.1, async-trait 0.1.92, atk 0.19.0, atk-sys 0.19.0, atomic-waker 1.1.2, blocking 1.7.0, cairo-rs 0.22.11, cairo-sys-rs 0.22.9, camino 1.2.6, cargo-platform 0.3.3, cargo_metadata 0.23.1, concurrent-queue 2.5.0, ctor 1.0.14, displaydoc 0.2.7, dtoa 1.0.11, dyn-clone 1.0.20, endi 1.1.1, erased-serde 0.4.11, event-listener 5.4.2, event-listener-strategy 0.5.4, fastrand 2.5.0, futures-lite 2.6.1, gdk 0.19.0, gdk-pixbuf 0.22.11, gdk-pixbuf-sys 0.22.9, gdk-sys 0.19.0, gdkwayland-sys 0.19.0, gdkx11 0.19.0, gdkx11-sys 0.19.0, gio 0.22.11, gio-sys 0.22.11, glib 0.22.11, glib-macros 0.22.11, glib-sys 0.22.11, gobject-sys 0.22.9, gtk 0.19.0, gtk-sys 0.19.0, gtk3-macros 0.19.0, hermit-abi 0.5.3, itoa 1.0.19, jni-macros 0.22.4, libappindicator-sys 0.10.0, link-section 0.19.4, linux-raw-sys 0.12.1, num_enum 0.7.6, num_enum_derive 0.7.6, objc2-app-kit 0.3.2, objc2-cloud-kit 0.3.2, objc2-core-bluetooth 0.3.2, objc2-core-data 0.3.2, objc2-core-foundation 0.3.2, objc2-core-graphics 0.3.2, objc2-core-image 0.3.2, objc2-core-location 0.3.2, objc2-core-text 0.3.2, objc2-foundation 0.3.2, objc2-io-surface 0.3.2, objc2-quartz-core 0.3.2, objc2-ui-kit 0.3.2, objc2-uniform-type-identifiers 0.3.2, objc2-user-notifications 0.3.2, objc2-web-kit 0.3.2, once_cell 1.21.4, ordered-stream 0.2.0, pango 0.22.9, pango-sys 0.22.11, parking 2.2.1, pin-project-lite 0.2.19, piper 0.2.5, polling 3.11.0, portable-atomic 1.15.0, portable-atomic-util 0.2.8, proc-macro-crate 3.5.0, proc-macro2 1.0.107, quote 1.0.47, r-efi 5.3.0, r-efi 6.0.0, rustc-hash 2.1.3, rustix 1.1.6, rustversion 1.0.23, semver 1.0.28, serde 1.0.230, serde-untagged 0.1.9, serde_core 1.0.230, serde_derive 1.0.230, serde_derive_internals 0.29.1, serde_json 1.0.157, serde_repr 0.1.21, servo_arc 0.5.0, simd_cesu8 1.2.0, siphasher 1.0.4, syn 2.0.119, syn 3.0.10, thiserror 1.0.69, thiserror 2.0.21, thiserror-impl 1.0.69, thiserror-impl 2.0.21, typeid 1.0.3, unicode-ident 1.0.27, utf8-zero 0.8.1, wasi 0.11.1+wasi-snapshot-preview1, wasip2 1.0.4+wasi-0.2.12, wasm-streams 0.5.0, webview2-com 0.39.1, webview2-com-macros 0.8.1, webview2-com-sys 0.39.1, winnow 1.0.5, wit-bindgen 0.57.1, x11 2.21.0, x11-dl 2.21.0, zmij 1.0.23, zvariant_utils 4.2.0.
+Used by: adler2 2.0.1, anyhow 1.0.105, async-channel 2.5.0, async-executor 1.14.1, async-io 2.6.0, async-lock 3.5.0, async-process 2.5.0, async-recursion 1.2.0, async-signal 0.2.14, async-task 4.7.1, async-trait 0.1.92, atk 0.19.0, atk-sys 0.19.0, atomic-waker 1.1.2, blocking 1.7.0, cairo-rs 0.22.11, cairo-sys-rs 0.22.9, camino 1.2.6, cargo-platform 0.3.3, cargo_metadata 0.23.1, concurrent-queue 2.5.0, ctor 1.0.14, displaydoc 0.2.7, dtoa 1.0.11, dyn-clone 1.0.20, endi 1.1.1, erased-serde 0.4.11, event-listener 5.4.2, event-listener-strategy 0.5.4, fastrand 2.5.0, futures-lite 2.6.1, gdk 0.19.0, gdk-pixbuf 0.22.11, gdk-pixbuf-sys 0.22.9, gdk-sys 0.19.0, gdkwayland-sys 0.19.0, gdkx11 0.19.0, gdkx11-sys 0.19.0, gio 0.22.11, gio-sys 0.22.11, glib 0.22.11, glib-macros 0.22.11, glib-sys 0.22.11, gobject-sys 0.22.9, gtk 0.19.0, gtk-sys 0.19.0, gtk3-macros 0.19.0, hermit-abi 0.5.3, itoa 1.0.19, jni-macros 0.22.4, libappindicator-sys 0.10.0, link-section 0.19.4, linux-raw-sys 0.12.1, num_enum 0.7.6, num_enum_derive 0.7.6, nusb 0.2.10, objc2-app-kit 0.3.2, objc2-cloud-kit 0.3.2, objc2-core-bluetooth 0.3.2, objc2-core-data 0.3.2, objc2-core-foundation 0.3.2, objc2-core-graphics 0.3.2, objc2-core-image 0.3.2, objc2-core-location 0.3.2, objc2-core-text 0.3.2, objc2-foundation 0.3.2, objc2-io-surface 0.3.2, objc2-quartz-core 0.3.2, objc2-ui-kit 0.3.2, objc2-uniform-type-identifiers 0.3.2, objc2-user-notifications 0.3.2, objc2-web-kit 0.3.2, once_cell 1.21.4, ordered-stream 0.2.0, pango 0.22.9, pango-sys 0.22.11, parking 2.2.1, pin-project-lite 0.2.19, piper 0.2.5, polling 3.11.0, portable-atomic 1.15.0, portable-atomic-util 0.2.8, proc-macro-crate 3.5.0, proc-macro2 1.0.107, quote 1.0.47, r-efi 5.3.0, r-efi 6.0.0, rustc-hash 2.1.3, rustix 1.1.6, rustversion 1.0.23, semver 1.0.28, serde 1.0.230, serde-untagged 0.1.9, serde_core 1.0.230, serde_derive 1.0.230, serde_derive_internals 0.29.1, serde_json 1.0.157, serde_repr 0.1.21, servo_arc 0.5.0, simd_cesu8 1.2.0, siphasher 1.0.4, syn 2.0.119, syn 3.0.10, thiserror 1.0.69, thiserror 2.0.21, thiserror-impl 1.0.69, thiserror-impl 2.0.21, typeid 1.0.3, unicode-ident 1.0.27, utf8-zero 0.8.1, wasi 0.11.1+wasi-snapshot-preview1, wasip2 1.0.4+wasi-0.2.12, wasm-streams 0.5.0, webview2-com 0.39.1, webview2-com-macros 0.8.1, webview2-com-sys 0.39.1, winnow 1.0.5, wit-bindgen 0.57.1, x11 2.21.0, x11-dl 2.21.0, zmij 1.0.23, zvariant_utils 4.2.0.
 
 ```text
 Permission is hereby granted, free of charge, to any
@@ -4114,7 +4119,7 @@ SOFTWARE.
 
 ### Text 75
 
-Used by: io-kit-sys 0.4.1.
+Used by: io-kit-sys 0.4.1, io-kit-sys 0.5.0.
 
 ```text
 Copyright (c) 2017-2018 Junji Takakura
@@ -4582,7 +4587,7 @@ DEALINGS IN THE SOFTWARE.
 
 ### Text 93
 
-Used by: mach2 0.4.3.
+Used by: mach2 0.4.3, mach2 0.5.0.
 
 ```text
 Copyright (c) 2019 Nick Fitzgerald, 2021 Yuki Okushi
@@ -10416,6 +10421,8 @@ vehicle_renaultzoe.cpp: (C) 2011 Michael Stegen / Stegen Electronics,
 (C) 2018 Marcos Mezo, (C) 2019 Thomas Heuer;
 vehicle_hyundai_ioniqvfl.cpp: (c) 2021 Michael Balzer;
 kn_can_poll.cpp: (C) 2019 Geir Øyvind Vælidalo;
+hif_can_poll.cpp (Hyundai Ioniq 5, Kia EV6): (C) 2022 Michael Geddes,
+(C) 2019 Geir Øyvind Vælidalo;
 vehicle_nissanleaf.cpp: (C) 2011 Michael Stegen / Stegen Electronics,
 (C) 2011-2017 Mark Webb-Johnson, (C) 2011 Sonny Chen @ EPRO/DX,
 (C) 2017 Tom Parker;
@@ -10435,7 +10442,11 @@ Michael Balzer; med3_pids.h: (C) 2021 Shane Hunns;
 ks_can_poll.cpp (Kia Soul EV): (C) 2017 Geir Øyvind Vælidalo;
 vehicle_fiatedoblo.cpp: (C) 2011 Michael Stegen / Stegen Electronics,
 (C) 2011-2017 Mark Webb-Johnson, (C) 2011 Sonny Chen @ EPRO/DX,
-(C) 2024-2025 Raphael Mack.
+(C) 2024-2025 Raphael Mack;
+rz2_pids_HVAC.cpp, rz2_pids_BCM.cpp and rz2_pids_UCM.cpp (Renault Zoe
+Phase 2): (C) 2022 Carsten Schmiemann;
+etnga_metrics.cpp (Toyota bZ4X, Subaru Solterra): (C) 2023 Jerry Kezar;
+etnga_charge_dump.cpp (Subaru Solterra): (C) 2026 Jerry Kezar.
 Source: https://github.com/openvehicles/Open-Vehicle-Monitoring-System-3
 ```
 
@@ -10475,6 +10486,90 @@ Used by: GiuliaAndStelvioDPFMonitor (data).
 MIT License
 
 Copyright (c) 2024 dixtone
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+### Text 192
+
+Used by: sprinter-obd-gauge (data).
+
+```text
+MIT License
+
+Copyright (c) 2026 Taras Tarlov
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+### Text 193
+
+Used by: subaru-obd2-gauge (data).
+
+```text
+MIT License
+
+Copyright (c) 2026 Netanel Liani
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+### Text 194
+
+Used by: obd-things (data).
+
+```text
+MIT License
+
+Copyright (c) 2026 JakeIwen
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

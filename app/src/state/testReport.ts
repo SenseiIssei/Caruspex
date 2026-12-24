@@ -79,6 +79,9 @@ export function adapterKind(route: ConnectRoute | null, adapter: string, brand: 
         socketcan: "SocketCAN (Linux)",
         pcan: "PEAK PCAN (Windows)",
         kvaser: "Kvaser (Windows)",
+        gsusb: "candleLight (CANable, CANtact)",
+        stick: "CAN stick or board (SLCAN, GVRET)",
+        net: "CAN stick or board (SLCAN, GVRET)",
       };
       return kinds[route.device.split(":")[0]!] ?? "";
     }

@@ -1,0 +1,21 @@
+{
+ "c-can-sticks-1": "CAN adaptér používá jiný program. Odpojte ho tam a připojte se znovu.",
+ "c-can-sticks-2": "CAN FD tu funguje jen přes SocketCAN, zařízení J2534 a adaptéry candleLight.",
+ "c-can-sticks-3": "Nalezen USB CAN adaptér: %1",
+ "c-can-sticks-4": "USB CAN adaptér nalezen, ale neumí jen poslouchat. Bez známé rychlosti Caruspex nic neposílá. Zvolte adaptér a rychlost sami v \"Rozhraní CAN\" (téměř všechna auta: 500 kbit/s).",
+ "c-can-sticks-5": "USB CAN adaptér nalezen, ale na sběrnici není nic slyšet. Bez známé rychlosti Caruspex nic neposílá. Zapněte zapalování, nebo zvolte adaptér a rychlost sami v \"Rozhraní CAN\" (téměř všechna auta: 500 kbit/s).",
+ "c-can-sticks-6": "Na této adrese neodpovídá žádné rozhraní CAN (GVRET ani SLCAN). Adaptér ELM327 patří pod \"Wi-Fi\".",
+ "c-can-sticks-7": "Na tomto portu neodpovídá žádný USB CAN adaptér (SLCAN ani GVRET). Je to správný port? CANable s firmwarem candleLight je v seznamu pod vlastním názvem.",
+ "c-can-sticks-8": "Na USB nebyl nalezen žádný CAN adaptér s firmwarem candleLight (CANable, CANtact).",
+ "c-can-sticks-9": "V Linuxu má jádro pro adaptéry candleLight vlastní ovladač: objeví se jako rozhraní SocketCAN (can0).",
+ "c-can-sticks-10": "Zvolte rychlost pro toto rozhraní CAN.",
+ "c-can-sticks-11": "USB CAN adaptér nelze otevřít: ",
+ "c-can-sticks-12": "USB CAN adaptér neodpovídá jako zařízení candleLight. Pokud nepomůže odpojení a nové připojení, je v něm jiný firmware.",
+ "c-can-sticks-13": "USB CAN adaptér tuto rychlost neumí.",
+ "c-can-sticks-14": "USB CAN adaptér příkaz nepřijal: ",
+ "c-can-sticks-15": "Rozhraní GVRET už neodpovídá.",
+ "c-can-sticks-16": "Na sběrnici CAN je provoz, ale nelze ho přečíst žádnou známou rychlostí. Caruspex proto nic neposílá. Jsou CAN-H a CAN-L správně zapojené a není na sběrnici druhé zařízení?",
+ "c-can-sticks-17": "Toto rozhraní CAN neumí jen poslouchat.",
+ "c-can-sticks-18": "Tento USB CAN adaptér neumí CAN FD.",
+ "c-can-sticks-19": "Windows používá pro tento USB CAN adaptér jiný ovladač než WinUSB. Odinstalujte zařízení ve Správci zařízení (i s ovladačem) a znovu ho připojte."
+}

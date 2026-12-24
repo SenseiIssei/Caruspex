@@ -207,6 +207,32 @@ fn clear_live_info_and_ecus_give_json_too() {
     assert!(!v["values"].as_array().unwrap().is_empty());
 }
 
+/// A car that answers nothing has not said that there are no misfires.
+#[test]
+fn ecus_says_what_could_not_be_read() {
+    let replay = ["ecus", "--replay", "tests/data/no-answers.jsonl"];
+    let text = run(&replay).out;
+    for part in [
+        "Status not read: ",
+        "Fault memory not read: ",
+        "Misfires not read: ",
+    ] {
+        let line = text.lines().find(|l| l.contains(part));
+        let line = line.unwrap_or_else(|| panic!("{part}: {text}"));
+        assert!(!line.trim_end().ends_with(':'), "no reason: {line}");
+    }
+    let r = run(&[&replay[..], &["--json"]].concat());
+    let v: serde_json::Value = serde_json::from_str(&r.out).unwrap();
+    for (list, reason) in [
+        ("status", "statusError"),
+        ("faults", "error"),
+        ("misfires", "misfiresError"),
+    ] {
+        assert!(v[list].is_null(), "{list}: {v}");
+        assert!(!v[reason].as_str().unwrap().is_empty(), "{reason}: {v}");
+    }
+}
+
 #[test]
 fn demo_lifetime_values() {
     let r = run(&["lifetime", "--demo"]);
@@ -681,20 +707,20 @@ fn report_of_the_demo_car_is_a_pdf_with_its_faults() {
     assert_eq!(r.code, 0, "{}{}", r.out, r.err);
     assert!(r.err.is_empty(), "{}", r.err);
     assert!(r.out.contains("Report     : "), "{}", r.out);
-    assert!(r.out.trim_end().ends_with("(4 pages)"), "{}", r.out);
+    assert!(r.out.trim_end().ends_with("(3 pages)"), "{}", r.out);
 
     let bytes = file.bytes();
     assert!(bytes.starts_with(b"%PDF-"));
     assert!(bytes.ends_with(b"%%EOF\n"));
     let pdf = String::from_utf8_lossy(&bytes);
-    assert_eq!(page_count(&pdf), 4);
-    assert_eq!(pdf.matches("/Type /Page /Parent").count(), 4);
+    assert_eq!(page_count(&pdf), 3);
+    assert_eq!(pdf.matches("/Type /Page /Parent").count(), 3);
     for code in ["P0171", "P0420", "P0300"] {
         assert!(pdf.contains(&format!("({code}) Tj")), "{code}");
     }
     assert!(pdf.contains("(YCXDE15C7MC048217) Tj"));
     assert!(pdf.contains("(Diagnostic report) Tj"));
-    assert!(pdf.contains("(Page 4 of 4) Tj"));
+    assert!(pdf.contains("(Page 3 of 3) Tj"));
     assert!(pdf.contains("(Freeze frame data) Tj"));
     assert!(pdf.contains("(Since the car was new) Tj"));
 
@@ -702,7 +728,7 @@ fn report_of_the_demo_car_is_a_pdf_with_its_faults() {
     if let Some(text) = pdftotext(&file.0) {
         assert!(text.contains("P0420"), "{text}");
         assert!(text.contains("Catalyst system efficiency below threshold"));
-        assert!(text.contains("Page 1 of 4"));
+        assert!(text.contains("Page 1 of 3"));
     }
 }
 
@@ -724,6 +750,8 @@ fn report_in_german_keeps_its_umlauts() {
     // "Prüfbericht" with ü as WinAnsi 0xFC.
     assert!(pdf.contains("(Pr\\374fbericht) Tj"));
     assert!(pdf.contains("(gespeichert) Tj"));
+    // Longer texts than in English, but no last page with a line or two.
+    assert_eq!(page_count(&pdf), 3);
     if let Some(text) = pdftotext(&file.0) {
         assert!(text.contains("Prüfbericht"), "{text}");
         assert!(text.contains("Bereitschaftstests"));
@@ -750,7 +778,7 @@ fn report_falls_back_to_english_for_other_scripts() {
     );
     let v: serde_json::Value = serde_json::from_str(&r.out).unwrap();
     assert_eq!(v["language"], "en");
-    assert_eq!(v["pages"], 4);
+    assert_eq!(v["pages"], 3);
     assert_eq!(v["faults"], 3);
     assert!(String::from_utf8_lossy(&file.bytes()).contains("(Diagnostic report) Tj"));
 }

@@ -916,7 +916,7 @@ pub static MEASURED: &[M] = &[
     M { brand: "Maxus", model: "T90 EV", generation: "I", length: 5370, width: 1900, height: 1810, wheelbase: 3160, track: 0, mass: 0, item: "", doc: "RDW Open Data, Gekentekende voertuigen" },
     M { brand: "Maxus", model: "eDeliver 3", generation: "I", length: 5150, width: 1780, height: 1900, wheelbase: 3290, track: 0, mass: 0, item: "", doc: "RDW Open Data, Gekentekende voertuigen" },
     M { brand: "Maxus", model: "eDeliver 9", generation: "I", length: 5940, width: 2060, height: 2530, wheelbase: 3760, track: 0, mass: 0, item: "", doc: "RDW Open Data, Gekentekende voertuigen" },
-    M { brand: "Mazda", model: "121", generation: "DW", length: 3830, width: 0, height: 0, wheelbase: 2450, track: 0, mass: 0, item: "", doc: "RDW Open Data, Gekentekende voertuigen" },
+    M { brand: "Mazda", model: "121", generation: "Fiesta", length: 3830, width: 0, height: 0, wheelbase: 2450, track: 0, mass: 0, item: "", doc: "RDW Open Data, Gekentekende voertuigen" },
     M { brand: "Mazda", model: "2", generation: "DE", length: 3920, width: 1700, height: 1480, wheelbase: 2490, track: 0, mass: 0, item: "", doc: "RDW Open Data, Gekentekende voertuigen" },
     M { brand: "Mazda", model: "2", generation: "DJ", length: 4060, width: 1700, height: 1500, wheelbase: 2570, track: 0, mass: 0, item: "", doc: "RDW Open Data, Gekentekende voertuigen" },
     M { brand: "Mazda", model: "2 Hybrid", generation: "XP210", length: 3940, width: 1750, height: 1500, wheelbase: 2560, track: 0, mass: 0, item: "", doc: "RDW Open Data, Gekentekende voertuigen" },

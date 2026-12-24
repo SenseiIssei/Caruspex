@@ -1,0 +1,43 @@
+<!-- en: e437e0ce -->
+# Pengaturan
+
+Semuanya langsung berlaku, kecuali bahasa dan tampilan, yang berubah pada start berikutnya.
+
+## Pengaturan sehari-hari
+
+| Pengaturan | Fungsinya |
+|---|---|
+| Mode | Pemula atau Profesional, lihat [Mengenal aplikasinya](Finding-your-way-around.md) |
+| Buka asisten penyiapan | memandu lagi dari adaptor sampai koneksi pertama |
+| Kontras tinggi, ukuran huruf | lebih mudah dibaca, juga di bawah sinar matahari |
+| Sambung ke port yang terakhir dipakai saat start | menghemat satu klik kalau kamu selalu memakai adaptor yang sama |
+| Pantau kode kerusakan baru selama pengukuran | bertanya setiap 30 detik, awalnya mati |
+
+## Koneksi dan pengukuran
+
+Ini untuk adaptor yang rewel. Nilai bawaannya cocok untuk hampir semua orang.
+
+| Pengaturan | Bawaan | Kapan mengubahnya |
+|---|---|---|
+| Baud rate adaptor | otomatis | kamu tahu kecepatannya dan ingin tersambung lebih cepat |
+| Urutan protokol | K-line dulu | *CAN dulu* menemukan mobil yang lebih baru sedikit lebih cepat |
+| Kesabaran terhadap adaptor | 100 % | lebih tinggi untuk tiruan yang lamban |
+| Pewaktuan | standar | *lebih cepat* hanya dengan adaptor yang bagus |
+| Selang antara dua permintaan | 20 ms | 0 berarti secepat yang bisa dilakukan adaptor |
+| Jendela waktu grafik | 60 s | sampai satu jam |
+| Sesi diagnostik diperluas | hidup | matikan kalau tidak kamu inginkan, lihat [Nilai langsung](Live-values.md#values-of-the-maker) |
+| Percobaan untuk hapus persisten | 5 | |
+| Tanya sebelum menghapus | hidup | biarkan menyala |
+
+## Jendela dan bahasa
+
+- **Bahasa**: 18 bahasa, atau bahasa sistemmu. **Tampilan**: gelap, terang, atau mengikuti sistem.
+- Periksa versi baru dan **Pasang pembaruan secara otomatis**, lihat
+  [Pembaruan dan verifikasi unduhan](Updates-and-verifying-downloads.md).
+
+## Datamu
+
+- **Log**: log juga bisa ditulis ke dalam berkas. Isinya bisa memuat VIN.
+- **Buka lokasi penyimpanan** menampilkan folder berisi semua yang disimpan Caruspex.
+- **Hapus semua data** menghapus garasi, pengaturan, dan laporan di perangkat ini. Tidak bisa dibatalkan. Tidak ada yang berubah di
+  mobil. Berkas yang kamu simpan sendiri tetap ada.

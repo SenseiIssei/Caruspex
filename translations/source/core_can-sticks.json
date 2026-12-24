@@ -1,0 +1,97 @@
+[
+ {
+  "id": "c-can-sticks-1",
+  "de": "Der CAN-Stick ist von einem anderen Programm belegt. Bitte dort trennen und noch einmal verbinden.",
+  "en": "Another program is using the CAN stick. Please disconnect it there and connect again."
+ },
+ {
+  "id": "c-can-sticks-2",
+  "de": "CAN FD geht hier nur über SocketCAN, J2534-Geräte und candleLight-Sticks.",
+  "en": "CAN FD works only through SocketCAN, J2534 devices and candleLight sticks here."
+ },
+ {
+  "id": "c-can-sticks-3",
+  "de": "CAN-Stick gefunden: %1",
+  "en": "CAN stick found: %1"
+ },
+ {
+  "id": "c-can-sticks-4",
+  "de": "CAN-Stick gefunden, aber er kann nicht nur zuhören. Ohne bekannte Bitrate sendet Caruspex nichts. Bitte unter \"CAN-Interface\" den Stick und die Bitrate selbst wählen (fast alle Autos: 500 kbit/s).",
+  "en": "Found a CAN stick, but it cannot just listen. Caruspex sends nothing without a known bit rate. Please choose the stick and the bit rate yourself under \"CAN interface\" (nearly all cars: 500 kbit/s)."
+ },
+ {
+  "id": "c-can-sticks-5",
+  "de": "CAN-Stick gefunden, aber auf dem Bus ist nichts zu hören. Ohne bekannte Bitrate sendet Caruspex nichts. Zündung einschalten, oder unter \"CAN-Interface\" den Stick und die Bitrate selbst wählen (fast alle Autos: 500 kbit/s).",
+  "en": "Found a CAN stick, but nothing can be heard on the bus. Caruspex sends nothing without a known bit rate. Switch the ignition on, or choose the stick and the bit rate yourself under \"CAN interface\" (nearly all cars: 500 kbit/s)."
+ },
+ {
+  "id": "c-can-sticks-6",
+  "de": "Unter dieser Adresse antwortet kein CAN-Interface (GVRET oder SLCAN). Ein ELM327-Adapter gehört unter \"WLAN\".",
+  "en": "No CAN interface (GVRET or SLCAN) answers at this address. An ELM327 adapter belongs under \"Wi-Fi\"."
+ },
+ {
+  "id": "c-can-sticks-7",
+  "de": "An diesem Anschluss antwortet kein CAN-Stick (SLCAN oder GVRET). Ist es der richtige Anschluss? Ein CANable mit candleLight-Firmware steht mit eigenem Namen in der Liste.",
+  "en": "No CAN stick (SLCAN or GVRET) answers on this port. Is it the right port? A CANable with the candleLight firmware is in the list under its own name."
+ },
+ {
+  "id": "c-can-sticks-8",
+  "de": "Kein CAN-Stick mit candleLight-Firmware (CANable, CANtact) am USB gefunden.",
+  "en": "No CAN stick with the candleLight firmware (CANable, CANtact) found on USB."
+ },
+ {
+  "id": "c-can-sticks-9",
+  "de": "Unter Linux hat der Kernel einen eigenen Treiber für candleLight-Sticks: Sie erscheinen als SocketCAN-Schnittstelle (can0).",
+  "en": "On Linux the kernel has its own driver for candleLight sticks: they show up as a SocketCAN interface (can0)."
+ },
+ {
+  "id": "c-can-sticks-10",
+  "de": "Für dieses CAN-Interface bitte die Bitrate wählen.",
+  "en": "Please choose the bit rate for this CAN interface."
+ },
+ {
+  "id": "c-can-sticks-11",
+  "de": "Der CAN-Stick lässt sich nicht öffnen: ",
+  "en": "The CAN stick cannot be opened: "
+ },
+ {
+  "id": "c-can-sticks-12",
+  "de": "Der CAN-Stick antwortet nicht wie ein candleLight-Gerät. Hilft Abziehen und neu Einstecken nicht, ist eine andere Firmware darauf.",
+  "en": "The CAN stick does not answer like a candleLight device. If unplugging it and plugging it in again does not help, it has another firmware."
+ },
+ {
+  "id": "c-can-sticks-13",
+  "de": "Diese Bitrate kann der CAN-Stick nicht.",
+  "en": "The CAN stick does not have this bit rate."
+ },
+ {
+  "id": "c-can-sticks-14",
+  "de": "Der CAN-Stick nimmt den Befehl nicht an: ",
+  "en": "The CAN stick does not take the command: "
+ },
+ {
+  "id": "c-can-sticks-15",
+  "de": "Das GVRET-Interface antwortet nicht mehr.",
+  "en": "The GVRET interface does not answer any more."
+ },
+ {
+  "id": "c-can-sticks-16",
+  "de": "Auf dem CAN-Bus ist Verkehr, aber mit keiner bekannten Bitrate lesbar. Caruspex sendet deshalb nichts. Sind CAN-H und CAN-L richtig angeschlossen, und steckt kein zweites Gerät am Bus?",
+  "en": "There is traffic on the CAN bus, but it cannot be read at any known bit rate. So Caruspex sends nothing. Are CAN-H and CAN-L connected the right way round, and is no second device on the bus?"
+ },
+ {
+  "id": "c-can-sticks-17",
+  "de": "Dieses CAN-Interface kann nicht nur zuhören.",
+  "en": "This CAN interface cannot just listen."
+ },
+ {
+  "id": "c-can-sticks-18",
+  "de": "Dieser CAN-Stick kann kein CAN FD.",
+  "en": "This CAN stick has no CAN FD."
+ },
+ {
+  "id": "c-can-sticks-19",
+  "de": "Windows benutzt für diesen CAN-Stick einen anderen Treiber als WinUSB. Im Geräte-Manager das Gerät deinstallieren (mit Treiber) und neu einstecken.",
+  "en": "Windows uses another driver than WinUSB for this CAN stick. Uninstall the device in the Device Manager (with its driver) and plug it in again."
+ }
+]

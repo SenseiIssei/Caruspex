@@ -245,6 +245,7 @@ export default function EvPage() {
       <div className="ev-bar">
         <Select<string>
           className="ev-pack"
+          aria-label={t("caruspex::UsedCarPage", "Akku")}
           value={packId}
           options={packs.map((p) => ({ value: p.id, label: p.title }))}
           onChange={(id: string) => {

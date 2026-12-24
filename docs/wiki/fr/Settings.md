@@ -1,0 +1,41 @@
+<!-- en: e437e0ce -->
+# Réglages
+
+Tout s'applique immédiatement, sauf la langue et l'apparence, qui changent au prochain démarrage.
+
+## Réglages courants
+
+| Réglage | Ce qu'il fait |
+|---|---|
+| Mode | Débutant ou Expert, voir [Se repérer](Finding-your-way-around.md) |
+| Ouvrir l'assistant de configuration | vous guide à nouveau de l'adaptateur à la première connexion |
+| Contraste élevé, taille du texte | plus facile à lire, aussi en plein soleil |
+| Se connecter au dernier port utilisé au démarrage | un clic de moins si vous utilisez toujours le même adaptateur |
+| Surveiller les nouveaux codes défaut pendant la mesure | interroge toutes les 30 secondes, désactivé au départ |
+
+## Connexion et mesure
+
+Ces réglages sont pour les adaptateurs difficiles. Les valeurs par défaut conviennent à presque tout le monde.
+
+| Réglage | Valeur par défaut | Quand le changer |
+|---|---|---|
+| Vitesse de transmission de l'adaptateur | automatique | vous connaissez la vitesse et voulez vous connecter plus vite |
+| Ordre des protocoles | ligne K d'abord | *CAN d'abord* trouve un peu plus vite les voitures récentes |
+| Patience avec l'adaptateur | 100 % | plus pour un clone poussif |
+| Temporisation | standard | *rapide* seulement avec un bon adaptateur |
+| Intervalle entre deux requêtes | 20 ms | 0 signifie aussi vite que l'adaptateur le peut |
+| Fenêtre de temps du graphique | 60 s | jusqu'à une heure |
+| Session de diagnostic étendue | activée | désactivez-la si vous n'en voulez pas, voir [Valeurs en direct](Live-values.md#values-of-the-maker) |
+| Tentatives pour l'effacement persistant | 5 | |
+| Demander avant d'effacer | activé | laissez-le activé |
+
+## Fenêtre et langue
+
+- **Langue** : 18 langues, ou celle de votre système. **Apparence** : sombre, claire ou comme le système.
+- Rechercher une nouvelle version et **Installer les mises à jour automatiquement**, voir [Mises à jour et vérification](Updates-and-verifying-downloads.md).
+
+## Vos données
+
+- **Journal** : le journal peut aussi être écrit dans un fichier. Il peut contenir le VIN.
+- **Ouvrir l'emplacement de stockage** montre le dossier contenant tout ce que Caruspex a enregistré.
+- **Supprimer toutes les données** efface le garage, les réglages et les rapports sur cet appareil. C'est irréversible. Rien ne change dans la voiture. Les fichiers que vous avez sauvegardés vous-même restent.

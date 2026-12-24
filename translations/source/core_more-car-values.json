@@ -1,0 +1,1022 @@
+[
+ {
+  "id": "c-more-car-values-1",
+  "de": "Kapazität der 12-V-Batterie nach dem Ausschalten",
+  "en": "12 V battery capacity after switching off"
+ },
+ {
+  "id": "c-more-car-values-2",
+  "de": "Kapazität der 12-V-Batterie nach dem Einschalten",
+  "en": "12 V battery capacity after switching on"
+ },
+ {
+  "id": "c-more-car-values-3",
+  "de": "Strom der 12-V-Batterie",
+  "en": "12 V battery current"
+ },
+ {
+  "id": "c-more-car-values-4",
+  "de": "Strom der 12-V-Batterie (unbestätigt)",
+  "en": "12 V battery current (unconfirmed)"
+ },
+ {
+  "id": "c-more-car-values-5",
+  "de": "Wärmebelastung der 12-V-Batterie (Einheit des Herstellers)",
+  "en": "12 V battery heat load (maker's own unit)"
+ },
+ {
+  "id": "c-more-car-values-6",
+  "de": "Temperatur der 12-V-Batterie",
+  "en": "12 V battery temperature"
+ },
+ {
+  "id": "c-more-car-values-7",
+  "de": "Eingangsspannung des 12-V-Wandlers",
+  "en": "12 V converter input voltage"
+ },
+ {
+  "id": "c-more-car-values-8",
+  "de": "Ausgangsstrom des 12-V-Wandlers",
+  "en": "12 V converter output current"
+ },
+ {
+  "id": "c-more-car-values-9",
+  "de": "Ausgangsspannung des 12-V-Wandlers",
+  "en": "12 V converter output voltage"
+ },
+ {
+  "id": "c-more-car-values-10",
+  "de": "Temperatur des 12-V-Wandlers",
+  "en": "12 V converter temperature"
+ },
+ {
+  "id": "c-more-car-values-11",
+  "de": "12 V Strom",
+  "en": "12V A"
+ },
+ {
+  "id": "c-more-car-values-12",
+  "de": "12V Ah aus",
+  "en": "12V Ah off"
+ },
+ {
+  "id": "c-more-car-values-13",
+  "de": "12V Ah ein",
+  "en": "12V Ah on"
+ },
+ {
+  "id": "c-more-car-values-14",
+  "de": "12 V Temp.",
+  "en": "12V T"
+ },
+ {
+  "id": "c-more-car-values-15",
+  "de": "12V Wärme",
+  "en": "12V heat"
+ },
+ {
+  "id": "c-more-car-values-16",
+  "de": "Temperatur am Verdichterausgang (unbestätigt)",
+  "en": "A/C compressor discharge temperature (unconfirmed)"
+ },
+ {
+  "id": "c-more-car-values-17",
+  "de": "Klimaverdichter (1 kühlt, 2 taut ab, 4 Wärmepumpe, 6 entfeuchtet, 7 Leerlauf) (unbestätigt)",
+  "en": "A/C compressor mode (1 cooling, 2 de-icing, 4 heat pump, 6 drying, 7 idle) (unconfirmed)"
+ },
+ {
+  "id": "c-more-car-values-18",
+  "de": "Leistung des Klimaverdichters (unbestätigt)",
+  "en": "A/C compressor power (unconfirmed)"
+ },
+ {
+  "id": "c-more-car-values-19",
+  "de": "Druck am Klimaverdichter (unbestätigt)",
+  "en": "A/C compressor pressure (unconfirmed)"
+ },
+ {
+  "id": "c-more-car-values-20",
+  "de": "Drehzahl des Klimaverdichters (unbestätigt)",
+  "en": "A/C compressor speed (unconfirmed)"
+ },
+ {
+  "id": "c-more-car-values-21",
+  "de": "Drehzahl des Klimaverdichters, Anforderung (unbestätigt)",
+  "en": "A/C compressor speed, request (unconfirmed)"
+ },
+ {
+  "id": "c-more-car-values-22",
+  "de": "Temperatur am Verdichtereingang (unbestätigt)",
+  "en": "A/C compressor suction temperature (unconfirmed)"
+ },
+ {
+  "id": "c-more-car-values-23",
+  "de": "Klimadruck",
+  "en": "A/C press"
+ },
+ {
+  "id": "c-more-car-values-24",
+  "de": "AC-Laden",
+  "en": "AC charging"
+ },
+ {
+  "id": "c-more-car-values-25",
+  "de": "Zustand des Wechselstromladens (5 = verbunden)",
+  "en": "AC charging state (5 = connected)"
+ },
+ {
+  "id": "c-more-car-values-26",
+  "de": "Allrad",
+  "en": "AWD duty"
+ },
+ {
+  "id": "c-more-car-values-27",
+  "de": "Fahrpedal",
+  "en": "Accel"
+ },
+ {
+  "id": "c-more-car-values-28",
+  "de": "Alfa Romeo Giulia und Stelvio (opendbc, Mithören)",
+  "en": "Alfa Romeo Giulia and Stelvio (opendbc, listening)"
+ },
+ {
+  "id": "c-more-car-values-29",
+  "de": "Ansteuerung der Allradkupplung",
+  "en": "All-wheel drive clutch duty"
+ },
+ {
+  "id": "c-more-car-values-30",
+  "de": "BMS-Uhr",
+  "en": "BMS clock"
+ },
+ {
+  "id": "c-more-car-values-31",
+  "de": "Akku A BMS",
+  "en": "Batt A BMS"
+ },
+ {
+  "id": "c-more-car-values-32",
+  "de": "Akku T {n}",
+  "en": "Batt T {n}"
+ },
+ {
+  "id": "c-more-car-values-33",
+  "de": "Akku Tmax",
+  "en": "Batt Tmax"
+ },
+ {
+  "id": "c-more-car-values-34",
+  "de": "Akku Tmin",
+  "en": "Batt Tmin"
+ },
+ {
+  "id": "c-more-car-values-35",
+  "de": "Akku V BMS",
+  "en": "Batt V BMS"
+ },
+ {
+  "id": "c-more-car-values-36",
+  "de": "Lüfter",
+  "en": "Batt fan"
+ },
+ {
+  "id": "c-more-car-values-37",
+  "de": "Temperierung",
+  "en": "Batt thermal"
+ },
+ {
+  "id": "c-more-car-values-38",
+  "de": "Akkusteuergerät im Ladebetrieb (1 = ja, auch beim Vorheizen)",
+  "en": "Battery controller in charging mode (1 = yes, also while preheating)"
+ },
+ {
+  "id": "c-more-car-values-39",
+  "de": "Batteriestrom (Batteriesteuerung, plus = Entladen)",
+  "en": "Battery current (battery controller, plus = discharging)"
+ },
+ {
+  "id": "c-more-car-values-40",
+  "de": "Akkulüfter Rückmeldung",
+  "en": "Battery fan feedback"
+ },
+ {
+  "id": "c-more-car-values-41",
+  "de": "Akkulüfter Stufe",
+  "en": "Battery fan level"
+ },
+ {
+  "id": "c-more-car-values-42",
+  "de": "Akkuheizung 1 Temperatur",
+  "en": "Battery heater 1 temperature"
+ },
+ {
+  "id": "c-more-car-values-43",
+  "de": "Akkuheizung 2 Temperatur",
+  "en": "Battery heater 2 temperature"
+ },
+ {
+  "id": "c-more-car-values-44",
+  "de": "Akku wird geladen (1 = ja, auch durch den Motor oder beim Bremsen)",
+  "en": "Battery is being charged (1 = yes, also by the engine or while braking)"
+ },
+ {
+  "id": "c-more-car-values-45",
+  "de": "Akkutemperatur Mittel",
+  "en": "Battery temperature average"
+ },
+ {
+  "id": "c-more-car-values-46",
+  "de": "Akkutemperierung (0 aus, 100 Kältebereich, 125 Heizer, 185 Kühlen)",
+  "en": "Battery temperature control (0 off, 100 cold range, 125 heater, 185 cooling)"
+ },
+ {
+  "id": "c-more-car-values-47",
+  "de": "Akkutemperierung (1 Kältebereich mit Kühlung, 3 Kältebereich, 4 Kühlen, 6 aus, 14 Heizer)",
+  "en": "Battery temperature control (1 cold range with cooling, 3 cold range, 4 cooling, 6 off, 14 heater)"
+ },
+ {
+  "id": "c-more-car-values-48",
+  "de": "Batterietemperatur {n}",
+  "en": "Battery temperature {n}"
+ },
+ {
+  "id": "c-more-car-values-49",
+  "de": "Batteriespannung (Batteriesteuerung)",
+  "en": "Battery voltage (battery controller)"
+ },
+ {
+  "id": "c-more-car-values-50",
+  "de": "Bremspedal gedrückt (1 ja)",
+  "en": "Brake pedal pressed (1 yes)"
+ },
+ {
+  "id": "c-more-car-values-51",
+  "de": "CVT T",
+  "en": "CVT T"
+ },
+ {
+  "id": "c-more-car-values-52",
+  "de": "Temperatur des Getriebeöls (CVT)",
+  "en": "CVT fluid temperature"
+ },
+ {
+  "id": "c-more-car-values-53",
+  "de": "Übersetzung des CVT-Getriebes",
+  "en": "CVT gear ratio"
+ },
+ {
+  "id": "c-more-car-values-54",
+  "de": "Übersetzung",
+  "en": "CVT ratio"
+ },
+ {
+  "id": "c-more-car-values-55",
+  "de": "Innenraumtemperatur (unbestätigt)",
+  "en": "Cabin temperature (unconfirmed)"
+ },
+ {
+  "id": "c-more-car-values-56",
+  "de": "Ladekabel",
+  "en": "Cable"
+ },
+ {
+  "id": "c-more-car-values-58",
+  "de": "Nummer der besten Zelle (Gesundheit)",
+  "en": "Number of the best cell (health)"
+ },
+ {
+  "id": "c-more-car-values-59",
+  "de": "Nummer der schwächsten Zelle (Gesundheit)",
+  "en": "Number of the weakest cell (health)"
+ },
+ {
+  "id": "c-more-car-values-60",
+  "de": "Ladeklappe",
+  "en": "Charge flap"
+ },
+ {
+  "id": "c-more-car-values-61",
+  "de": "Ladebetrieb",
+  "en": "Charge mode"
+ },
+ {
+  "id": "c-more-car-values-62",
+  "de": "Netzspannung",
+  "en": "Charger AC V"
+ },
+ {
+  "id": "c-more-car-values-63",
+  "de": "Netzspannung am Ladegerät",
+  "en": "Charger mains voltage"
+ },
+ {
+  "id": "c-more-car-values-64",
+  "de": "Temperatur des Ladegeräts (Leistungsfaktor-Stufe)",
+  "en": "Charger temperature (power factor stage)"
+ },
+ {
+  "id": "c-more-car-values-65",
+  "de": "Laden (0 lädt oder wartet, 2 fertig, Kabel steckt, 3 kein Kabel)",
+  "en": "Charging (0 charging or waiting, 2 finished, cable in, 3 no cable)"
+ },
+ {
+  "id": "c-more-car-values-66",
+  "de": "Pilotsignal des Ladekabels",
+  "en": "Charging cable pilot signal"
+ },
+ {
+  "id": "c-more-car-values-67",
+  "de": "Ladekabel steckt (0 nein, 100 ja)",
+  "en": "Charging cable plugged in (0 no, 100 yes)"
+ },
+ {
+  "id": "c-more-car-values-68",
+  "de": "Ladekabel gesteckt (1 = ja)",
+  "en": "Charging cable plugged in (1 = yes)"
+ },
+ {
+  "id": "c-more-car-values-69",
+  "de": "Ladeklappe offen (1 = ja, nur Niro)",
+  "en": "Charging flap open (1 = yes, Niro only)"
+ },
+ {
+  "id": "c-more-car-values-70",
+  "de": "Laden, vom Ladegerät (0 lädt oder wartet, 2 fertig, Kabel steckt, 3 kein Kabel)",
+  "en": "Charging, from the charger (0 charging or waiting, 2 finished, cable in, 3 no cable)"
+ },
+ {
+  "id": "c-more-car-values-71",
+  "de": "Laden Lader",
+  "en": "Chg charger"
+ },
+ {
+  "id": "c-more-car-values-72",
+  "de": "Uhr der Batteriesteuerung (zählt Sekunden)",
+  "en": "Clock of the battery management (counts seconds)"
+ },
+ {
+  "id": "c-more-car-values-73",
+  "de": "Verd. Watt",
+  "en": "Compr W"
+ },
+ {
+  "id": "c-more-car-values-74",
+  "de": "Verd. ein",
+  "en": "Compr in"
+ },
+ {
+  "id": "c-more-car-values-75",
+  "de": "Verdichter",
+  "en": "Compr mode"
+ },
+ {
+  "id": "c-more-car-values-76",
+  "de": "Verd. aus",
+  "en": "Compr out"
+ },
+ {
+  "id": "c-more-car-values-77",
+  "de": "Verd. Anf.",
+  "en": "Compr req"
+ },
+ {
+  "id": "c-more-car-values-78",
+  "de": "Verd. U/min",
+  "en": "Compr speed"
+ },
+ {
+  "id": "c-more-car-values-79",
+  "de": "Heizkond.",
+  "en": "Cond T"
+ },
+ {
+  "id": "c-more-car-values-80",
+  "de": "Heizk. Soll",
+  "en": "Cond set"
+ },
+ {
+  "id": "c-more-car-values-81",
+  "de": "Ansteuerung der Wandlerüberbrückung (unbestätigt)",
+  "en": "Converter lock-up duty (unconfirmed)"
+ },
+ {
+  "id": "c-more-car-values-82",
+  "de": "Kühlmittel 1",
+  "en": "Coolant T 1"
+ },
+ {
+  "id": "c-more-car-values-83",
+  "de": "Kühlmittel 2",
+  "en": "Coolant T 2"
+ },
+ {
+  "id": "c-more-car-values-84",
+  "de": "Kühlmitteltemperatur 1",
+  "en": "Coolant temperature 1"
+ },
+ {
+  "id": "c-more-car-values-85",
+  "de": "Kühlmitteltemperatur 2",
+  "en": "Coolant temperature 2"
+ },
+ {
+  "id": "c-more-car-values-86",
+  "de": "Wandler A",
+  "en": "DC-DC A"
+ },
+ {
+  "id": "c-more-car-values-87",
+  "de": "Wandler T",
+  "en": "DC-DC T"
+ },
+ {
+  "id": "c-more-car-values-88",
+  "de": "Wandler V",
+  "en": "DC-DC V"
+ },
+ {
+  "id": "c-more-car-values-89",
+  "de": "Wandler V ein",
+  "en": "DC-DC V in"
+ },
+ {
+  "id": "c-more-car-values-95",
+  "de": "Richtung",
+  "en": "Drive mode"
+ },
+ {
+  "id": "c-more-car-values-96",
+  "de": "Fahrtrichtung (1 P oder N, 2 R, 4 D)",
+  "en": "Drive mode (1 P or N, 2 R, 4 D)"
+ },
+ {
+  "id": "c-more-car-values-97",
+  "de": "Fahrmodus (2 Sport, 6 Normal, 7 Eco)",
+  "en": "Drive mode (2 Sport, 6 Normal, 7 Eco)"
+ },
+ {
+  "id": "c-more-car-values-98",
+  "de": "Gurt Fahrer",
+  "en": "Driver belt"
+ },
+ {
+  "id": "c-more-car-values-99",
+  "de": "Fahrertür offen (1 = ja)",
+  "en": "Driver's door open (1 = yes)"
+ },
+ {
+  "id": "c-more-car-values-100",
+  "de": "Fahrer angeschnallt (1 = ja)",
+  "en": "Driver's seat belt fastened (1 = yes)"
+ },
+ {
+  "id": "c-more-car-values-101",
+  "de": "Bordspannung",
+  "en": "ECU V"
+ },
+ {
+  "id": "c-more-car-values-102",
+  "de": "Anforderung an den Zuheizer (Stufe 0 bis 5) (unbestätigt)",
+  "en": "Electric heater request (level 0 to 5) (unconfirmed)"
+ },
+ {
+  "id": "c-more-car-values-103",
+  "de": "Motorlast, Herstellerwert",
+  "en": "Engine load, maker value"
+ },
+ {
+  "id": "c-more-car-values-104",
+  "de": "Motordrehzahl, Herstellerwert",
+  "en": "Engine speed, maker value"
+ },
+ {
+  "id": "c-more-car-values-105",
+  "de": "Verdampfer",
+  "en": "Evap T"
+ },
+ {
+  "id": "c-more-car-values-106",
+  "de": "Verd. Soll",
+  "en": "Evap set"
+ },
+ {
+  "id": "c-more-car-values-107",
+  "de": "Verdampfertemperatur (unbestätigt)",
+  "en": "Evaporator temperature (unconfirmed)"
+ },
+ {
+  "id": "c-more-car-values-108",
+  "de": "Verdampfertemperatur, Sollwert (unbestätigt)",
+  "en": "Evaporator temperature, set point (unconfirmed)"
+ },
+ {
+  "id": "c-more-car-values-109",
+  "de": "Lüfter Hz",
+  "en": "Fan feedback"
+ },
+ {
+  "id": "c-more-car-values-111",
+  "de": "Beifahrer angeschnallt (1 = ja)",
+  "en": "Front passenger's seat belt fastened (1 = yes)"
+ },
+ {
+  "id": "c-more-car-values-113",
+  "de": "Stufe D",
+  "en": "Gear D"
+ },
+ {
+  "id": "c-more-car-values-114",
+  "de": "Stufe N",
+  "en": "Gear N"
+ },
+ {
+  "id": "c-more-car-values-115",
+  "de": "Stufe P",
+  "en": "Gear P"
+ },
+ {
+  "id": "c-more-car-values-116",
+  "de": "Stufe R",
+  "en": "Gear R"
+ },
+ {
+  "id": "c-more-car-values-117",
+  "de": "Fahrstufe (0 P oder N, 5 D, 7 R)",
+  "en": "Gear selector (0 P or N, 5 D, 7 R)"
+ },
+ {
+  "id": "c-more-car-values-118",
+  "de": "Wählhebel (0 P, 1 R, 2 N, 3 D)",
+  "en": "Gear selector (0 P, 1 R, 2 N, 3 D)"
+ },
+ {
+  "id": "c-more-car-values-119",
+  "de": "Fahrstufe (0 P, 5 D, 6 N, 7 R)",
+  "en": "Gear selector (0 P, 5 D, 6 N, 7 R)"
+ },
+ {
+  "id": "c-more-car-values-120",
+  "de": "Fahrstufe D eingelegt (1 = ja)",
+  "en": "Gear selector in D (1 = yes)"
+ },
+ {
+  "id": "c-more-car-values-121",
+  "de": "Fahrstufe N eingelegt (1 = ja)",
+  "en": "Gear selector in N (1 = yes)"
+ },
+ {
+  "id": "c-more-car-values-122",
+  "de": "Fahrstufe P eingelegt (1 = ja)",
+  "en": "Gear selector in P (1 = yes)"
+ },
+ {
+  "id": "c-more-car-values-123",
+  "de": "Fahrstufe R eingelegt (1 = ja)",
+  "en": "Gear selector in R (1 = yes)"
+ },
+ {
+  "id": "c-more-car-values-124",
+  "de": "Getriebeöl",
+  "en": "Gearbox T"
+ },
+ {
+  "id": "c-more-car-values-125",
+  "de": "Getriebeöltemperatur",
+  "en": "Gearbox oil temperature"
+ },
+ {
+  "id": "c-more-car-values-126",
+  "de": "HV VCU",
+  "en": "HV VCU"
+ },
+ {
+  "id": "c-more-car-values-127",
+  "de": "HV Zustand",
+  "en": "HV state"
+ },
+ {
+  "id": "c-more-car-values-128",
+  "de": "Warnblinker",
+  "en": "Hazard lights"
+ },
+ {
+  "id": "c-more-car-values-129",
+  "de": "Warnblinker oder Notbremslicht an (1 = ja)",
+  "en": "Hazard lights or emergency braking light on (1 = yes)"
+ },
+ {
+  "id": "c-more-car-values-130",
+  "de": "Heizung",
+  "en": "Heat T"
+ },
+ {
+  "id": "c-more-car-values-131",
+  "de": "Heizung 1",
+  "en": "Heater 1 T"
+ },
+ {
+  "id": "c-more-car-values-132",
+  "de": "Heizung 2",
+  "en": "Heater 2 T"
+ },
+ {
+  "id": "c-more-car-values-133",
+  "de": "Temperatur des Heizkondensators (unbestätigt)",
+  "en": "Heating condenser temperature (unconfirmed)"
+ },
+ {
+  "id": "c-more-car-values-134",
+  "de": "Temperatur des Heizkondensators, Sollwert (unbestätigt)",
+  "en": "Heating condenser temperature, set point (unconfirmed)"
+ },
+ {
+  "id": "c-more-car-values-135",
+  "de": "Heiztemperatur nach dem Zuheizer (unbestätigt)",
+  "en": "Heating temperature after the electric heater (unconfirmed)"
+ },
+ {
+  "id": "c-more-car-values-136",
+  "de": "Hochvoltspannung an der Fahrzeugsteuerung",
+  "en": "High voltage at the vehicle control unit"
+ },
+ {
+  "id": "c-more-car-values-137",
+  "de": "Hochvoltsystem (0 aus, 3 fahrbereit, 4 an, nicht fahrbereit)",
+  "en": "High voltage system (0 off, 3 ready to drive, 4 on, not ready)"
+ },
+ {
+  "id": "c-more-car-values-138",
+  "de": "Höchste Batterietemperatur (Ladesteuerung)",
+  "en": "Highest battery temperature (charge control)"
+ },
+ {
+  "id": "c-more-car-values-139",
+  "de": "Hyundai Elantra CN7 1.6 MPI (2023), Motor, 12-V-Batterie und Reifensensoren",
+  "en": "Hyundai Elantra CN7 1.6 MPI (2023), engine, 12 V battery and tire sensors"
+ },
+ {
+  "id": "c-more-car-values-140",
+  "de": "Hyundai Ioniq 5 und Kia EV6 (2021 bis 2024), Türen, Gurte, Licht und Fahrstufe",
+  "en": "Hyundai Ioniq 5 and Kia EV6 (2021 to 2024), doors, belts, lights and gear"
+ },
+ {
+  "id": "c-more-car-values-141",
+  "de": "Hyundai Ioniq 5, Ioniq 6 und Kia EV6 (bis 2024), Fahrtrichtung und Akkutemperierung",
+  "en": "Hyundai Ioniq 5, Ioniq 6 and Kia EV6 (up to 2024), drive mode and battery temperature control"
+ },
+ {
+  "id": "c-more-car-values-142",
+  "de": "Hyundai Ioniq Plug-in-Hybrid (2017 bis 2022), Akku und Klima",
+  "en": "Hyundai Ioniq Plug-in Hybrid (2017 to 2022), battery and climate"
+ },
+ {
+  "id": "c-more-car-values-143",
+  "de": "Hyundai Kona Elektro und Kia e-Niro (2018 bis 2022), Türen, Gurte, Licht und Fahrstufe",
+  "en": "Hyundai Kona Electric and Kia e-Niro (2018 to 2022), doors, belts, lights and gear"
+ },
+ {
+  "id": "c-more-car-values-145",
+  "de": "Zündung an (1 = ja)",
+  "en": "Ignition on (1 = yes)"
+ },
+ {
+  "id": "c-more-car-values-147",
+  "de": "Blinker li.",
+  "en": "Indicator L"
+ },
+ {
+  "id": "c-more-car-values-148",
+  "de": "Blinker re.",
+  "en": "Indicator R"
+ },
+ {
+  "id": "c-more-car-values-149",
+  "de": "Isol. +",
+  "en": "Insul +"
+ },
+ {
+  "id": "c-more-car-values-150",
+  "de": "Isol. -",
+  "en": "Insul -"
+ },
+ {
+  "id": "c-more-car-values-151",
+  "de": "Isolationswiderstand, Minusseite (unbestätigt)",
+  "en": "Insulation resistance, negative side (unconfirmed)"
+ },
+ {
+  "id": "c-more-car-values-152",
+  "de": "Isolationswiderstand, Plusseite (unbestätigt)",
+  "en": "Insulation resistance, positive side (unconfirmed)"
+ },
+ {
+  "id": "c-more-car-values-153",
+  "de": "Saugrohrdruck, Herstellerwert",
+  "en": "Intake manifold pressure, maker value"
+ },
+ {
+  "id": "c-more-car-values-154",
+  "de": "Jaguar I-Pace, Akkuwerte",
+  "en": "Jaguar I-Pace, battery values"
+ },
+ {
+  "id": "c-more-car-values-155",
+  "de": "Kia EV9 (ab 2023), Fahrstufe und Wechselstromladen",
+  "en": "Kia EV9 (from 2023), gear and AC charging"
+ },
+ {
+  "id": "c-more-car-values-156",
+  "de": "Kia Soul EV (2014 bis 2019), Zellen, Ladegerät und 12-V-Wandler",
+  "en": "Kia Soul EV (2014 to 2019), cells, charger and 12 V converter"
+ },
+ {
+  "id": "c-more-car-values-157",
+  "de": "Kia e-Soul (2020 bis 2024), Fahrtrichtung und Akkutemperierung",
+  "en": "Kia e-Soul (2020 to 2024), drive mode and battery temperature control"
+ },
+ {
+  "id": "c-more-car-values-158",
+  "de": "Spurassist.",
+  "en": "Lane assist"
+ },
+ {
+  "id": "c-more-car-values-159",
+  "de": "Spurhalteassistent (1 aus, 2 an)",
+  "en": "Lane keeping assist (1 off, 2 on)"
+ },
+ {
+  "id": "c-more-car-values-160",
+  "de": "Blinker links an (1 = ja, mit rechts zusammen Warnblinker)",
+  "en": "Left indicator on (1 = yes, with the right one: hazard lights)"
+ },
+ {
+  "id": "c-more-car-values-161",
+  "de": "Motorlast",
+  "en": "Load"
+ },
+ {
+  "id": "c-more-car-values-162",
+  "de": "Überbrückung",
+  "en": "Lock-up"
+ },
+ {
+  "id": "c-more-car-values-164",
+  "de": "Standzeiten",
+  "en": "Long parking"
+ },
+ {
+  "id": "c-more-car-values-166",
+  "de": "Niedrigste Batterietemperatur (Ladesteuerung)",
+  "en": "Lowest battery temperature (charge control)"
+ },
+ {
+  "id": "c-more-car-values-167",
+  "de": "Saugrohr",
+  "en": "MAP"
+ },
+ {
+  "id": "c-more-car-values-168",
+  "de": "Netzspg.",
+  "en": "Mains V"
+ },
+ {
+  "id": "c-more-car-values-169",
+  "de": "Netzspannung beim Laden mit Wechselstrom (unbestätigt)",
+  "en": "Mains voltage while charging with AC (unconfirmed)"
+ },
+ {
+  "id": "c-more-car-values-170",
+  "de": "Wartung",
+  "en": "Maint. dist"
+ },
+ {
+  "id": "c-more-car-values-171",
+  "de": "Wartungsstrecke (in der Einheit des Kombiinstruments, ob auf- oder abwärts ist nicht bekannt)",
+  "en": "Maintenance distance (in the unit of the cluster, counting up or down is not known)"
+ },
+ {
+  "id": "c-more-car-values-172",
+  "de": "Beste Zelle Nr.",
+  "en": "Best cell no."
+ },
+ {
+  "id": "c-more-car-values-173",
+  "de": "Mercedes-Benz Sprinter W906 mit 7G-Tronic (2015 bis 2018)",
+  "en": "Mercedes-Benz Sprinter W906 with 7G-Tronic (2015 to 2018)"
+ },
+ {
+  "id": "c-more-car-values-174",
+  "de": "Schw. Zelle Nr.",
+  "en": "Weakest cell no."
+ },
+ {
+  "id": "c-more-car-values-175",
+  "de": "Anzahl langer Standzeiten",
+  "en": "Number of long parking periods"
+ },
+ {
+  "id": "c-more-car-values-176",
+  "de": "Luftdruck außen, Herstellerwert",
+  "en": "Outside air pressure, maker value"
+ },
+ {
+  "id": "c-more-car-values-177",
+  "de": "Zuheizer",
+  "en": "PTC level"
+ },
+ {
+  "id": "c-more-car-values-178",
+  "de": "Feststb. ABS",
+  "en": "Park br ABS"
+ },
+ {
+  "id": "c-more-car-values-179",
+  "de": "Feststellbremse angezogen (1 ja)",
+  "en": "Parking brake applied (1 yes)"
+ },
+ {
+  "id": "c-more-car-values-180",
+  "de": "Feststellbremse angezogen, vom ABS (1 ja)",
+  "en": "Parking brake applied, from the brakes (1 yes)"
+ },
+ {
+  "id": "c-more-car-values-181",
+  "de": "Gurt Beifahrer",
+  "en": "Pass. belt"
+ },
+ {
+  "id": "c-more-car-values-182",
+  "de": "Pilotsignal",
+  "en": "Pilot duty"
+ },
+ {
+  "id": "c-more-car-values-183",
+  "de": "Scheibe 1",
+  "en": "Pulley 1"
+ },
+ {
+  "id": "c-more-car-values-184",
+  "de": "Scheibe 2",
+  "en": "Pulley 2"
+ },
+ {
+  "id": "c-more-car-values-185",
+  "de": "Ram ProMaster (2022), Reifendruck",
+  "en": "Ram ProMaster (2022), tire pressure"
+ },
+ {
+  "id": "c-more-car-values-186",
+  "de": "Fahrbereit",
+  "en": "Ready"
+ },
+ {
+  "id": "c-more-car-values-187",
+  "de": "Fahrbereit (8 ja, 0 nein)",
+  "en": "Ready to drive (8 yes, 0 no)"
+ },
+ {
+  "id": "c-more-car-values-188",
+  "de": "Heckscheibe",
+  "en": "Rear heating"
+ },
+ {
+  "id": "c-more-car-values-191",
+  "de": "Heckscheibenheizung an (1 = ja)",
+  "en": "Rear window heating on (1 = yes)"
+ },
+ {
+  "id": "c-more-car-values-192",
+  "de": "Renault Clio V (ab 2019), Klima und Reifen (unbestätigt)",
+  "en": "Renault Clio V (from 2019), climate and tires (unconfirmed)"
+ },
+ {
+  "id": "c-more-car-values-193",
+  "de": "Blinker rechts an (1 = ja, mit links zusammen Warnblinker)",
+  "en": "Right indicator on (1 = yes, with the left one: hazard lights)"
+ },
+ {
+  "id": "c-more-car-values-194",
+  "de": "Sensor VL",
+  "en": "Sensor FL"
+ },
+ {
+  "id": "c-more-car-values-195",
+  "de": "Sensor VR",
+  "en": "Sensor FR"
+ },
+ {
+  "id": "c-more-car-values-196",
+  "de": "Tempo ABS",
+  "en": "Speed ABS"
+ },
+ {
+  "id": "c-more-car-values-197",
+  "de": "Tempo Motor",
+  "en": "Speed ECU"
+ },
+ {
+  "id": "c-more-car-values-198",
+  "de": "Drehzahl der Scheibe 1 (unbestätigt)",
+  "en": "Speed of pulley 1 (unconfirmed)"
+ },
+ {
+  "id": "c-more-car-values-199",
+  "de": "Drehzahl der Scheibe 2 (unbestätigt)",
+  "en": "Speed of pulley 2 (unconfirmed)"
+ },
+ {
+  "id": "c-more-car-values-200",
+  "de": "Subaru Solterra (2022 bis 2024), Batteriezellen",
+  "en": "Subaru Solterra (2022 to 2024), battery cells"
+ },
+ {
+  "id": "c-more-car-values-201",
+  "de": "Subaru Solterra, weitere Werte",
+  "en": "Subaru Solterra, more values"
+ },
+ {
+  "id": "c-more-car-values-202",
+  "de": "Subaru XV und Crosstrek 2.0i (2016), Automatikgetriebe",
+  "en": "Subaru XV and Crosstrek 2.0i (2016), automatic gearbox"
+ },
+ {
+  "id": "c-more-car-values-203",
+  "de": "Bordspannung am Motorsteuergerät",
+  "en": "Supply voltage of the engine control unit"
+ },
+ {
+  "id": "c-more-car-values-205",
+  "de": "Reifendruck vorn links (unbestätigt)",
+  "en": "Tire pressure front left (unconfirmed)"
+ },
+ {
+  "id": "c-more-car-values-206",
+  "de": "Reifendruck vorn rechts (unbestätigt)",
+  "en": "Tire pressure front right (unconfirmed)"
+ },
+ {
+  "id": "c-more-car-values-207",
+  "de": "Reifendruck hinten links (unbestätigt)",
+  "en": "Tire pressure rear left (unconfirmed)"
+ },
+ {
+  "id": "c-more-car-values-208",
+  "de": "Reifendruck hinten rechts (unbestätigt)",
+  "en": "Tire pressure rear right (unconfirmed)"
+ },
+ {
+  "id": "c-more-car-values-209",
+  "de": "Batterie des Reifensensors vorn links (0 über 3 V, 1 ab 2,7 V, 2 ab 2,4 V, 3 darunter)",
+  "en": "Tire sensor battery front left (0 over 3 V, 1 from 2.7 V, 2 from 2.4 V, 3 below)"
+ },
+ {
+  "id": "c-more-car-values-210",
+  "de": "Batterie des Reifensensors vorn rechts (0 über 3 V, 1 ab 2,7 V, 2 ab 2,4 V, 3 darunter)",
+  "en": "Tire sensor battery front right (0 over 3 V, 1 from 2.7 V, 2 from 2.4 V, 3 below)"
+ },
+ {
+  "id": "c-more-car-values-211",
+  "de": "Reifentemperatur vorn links (unbestätigt)",
+  "en": "Tire temperature front left (unconfirmed)"
+ },
+ {
+  "id": "c-more-car-values-212",
+  "de": "Reifentemperatur vorn rechts (unbestätigt)",
+  "en": "Tire temperature front right (unconfirmed)"
+ },
+ {
+  "id": "c-more-car-values-213",
+  "de": "Reifentemperatur hinten links (unbestätigt)",
+  "en": "Tire temperature rear left (unconfirmed)"
+ },
+ {
+  "id": "c-more-car-values-214",
+  "de": "Reifentemperatur hinten rechts (unbestätigt)",
+  "en": "Tire temperature rear right (unconfirmed)"
+ },
+ {
+  "id": "c-more-car-values-215",
+  "de": "Turbine",
+  "en": "Turbine"
+ },
+ {
+  "id": "c-more-car-values-216",
+  "de": "Turbinendrehzahl",
+  "en": "Turbine speed"
+ },
+ {
+  "id": "c-more-car-values-217",
+  "de": "Geschwindigkeit, Bremsensteuergerät",
+  "en": "Vehicle speed, brake control unit"
+ },
+ {
+  "id": "c-more-car-values-218",
+  "de": "Geschwindigkeit, Bremsensteuergerät (nur Niro)",
+  "en": "Vehicle speed, brake control unit (Niro only)"
+ },
+ {
+  "id": "c-more-car-values-219",
+  "de": "Geschwindigkeit, Motorsteuergerät",
+  "en": "Vehicle speed, engine control unit"
+ }
+]

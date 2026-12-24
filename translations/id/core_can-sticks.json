@@ -1,0 +1,21 @@
+{
+ "c-can-sticks-1": "Program lain sedang memakai stik CAN. Putuskan di sana, lalu sambungkan lagi.",
+ "c-can-sticks-2": "Di sini CAN FD hanya bekerja lewat SocketCAN, perangkat J2534, dan stik candleLight.",
+ "c-can-sticks-3": "Stik CAN ditemukan: %1",
+ "c-can-sticks-4": "Stik CAN ditemukan, tetapi tidak bisa hanya mendengarkan. Tanpa laju bit yang diketahui, Caruspex tidak mengirim apa pun. Pilih sendiri stik dan laju bitnya di \"Antarmuka CAN\" (hampir semua mobil: 500 kbit/s).",
+ "c-can-sticks-5": "Stik CAN ditemukan, tetapi tidak ada yang terdengar di bus. Tanpa laju bit yang diketahui, Caruspex tidak mengirim apa pun. Nyalakan kontak, atau pilih sendiri stik dan laju bitnya di \"Antarmuka CAN\" (hampir semua mobil: 500 kbit/s).",
+ "c-can-sticks-6": "Tidak ada antarmuka CAN (GVRET atau SLCAN) yang menjawab di alamat ini. Adaptor ELM327 ada di \"Wi-Fi\".",
+ "c-can-sticks-7": "Tidak ada stik CAN (SLCAN atau GVRET) yang menjawab di port ini. Apakah portnya benar? CANable dengan firmware candleLight ada di daftar dengan namanya sendiri.",
+ "c-can-sticks-8": "Tidak ada stik CAN dengan firmware candleLight (CANable, CANtact) di USB.",
+ "c-can-sticks-9": "Di Linux, kernel punya driver sendiri untuk stik candleLight: stik itu muncul sebagai antarmuka SocketCAN (can0).",
+ "c-can-sticks-10": "Pilih laju bit untuk antarmuka CAN ini.",
+ "c-can-sticks-11": "Stik CAN tidak bisa dibuka: ",
+ "c-can-sticks-12": "Stik CAN tidak menjawab seperti perangkat candleLight. Jika mencabut dan memasangnya lagi tidak membantu, firmware di dalamnya berbeda.",
+ "c-can-sticks-13": "Stik CAN tidak punya laju bit ini.",
+ "c-can-sticks-14": "Stik CAN tidak menerima perintah: ",
+ "c-can-sticks-15": "Antarmuka GVRET tidak menjawab lagi.",
+ "c-can-sticks-16": "Ada lalu lintas di bus CAN, tetapi tidak terbaca pada laju bit mana pun yang dikenal. Karena itu Caruspex tidak mengirim apa pun. Apakah CAN-H dan CAN-L terpasang benar, dan tidak ada perangkat kedua di bus?",
+ "c-can-sticks-17": "Antarmuka CAN ini tidak bisa hanya mendengarkan.",
+ "c-can-sticks-18": "Stik CAN ini tidak punya CAN FD.",
+ "c-can-sticks-19": "Windows memakai driver selain WinUSB untuk stik CAN ini. Copot pemasangan perangkat di Pengelola Perangkat (beserta drivernya), lalu pasang lagi."
+}

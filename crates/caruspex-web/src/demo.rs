@@ -1,5 +1,5 @@
 //! The demo car for the page, so Caruspex Web can be tried without an
-//! adapter (PLAN.md 26.4, docs/WEB-PLAN.md).
+//! adapter (docs/PLAN.md 26.4, docs/WEB-PLAN.md).
 //!
 //! It answers exactly the commands the session sends, with the replies of
 //! the app's own demo car (`caruspex-demo`, five minutes after ignition on):

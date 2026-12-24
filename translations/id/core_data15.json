@@ -22,7 +22,7 @@
  "c-data15-21": "BBM l",
  "c-data15-22": "GM (Chevrolet, GMC, Buick, Cadillac), Global A (opendbc, mendengarkan)",
  "c-data15-23": "Rem tangan",
- "c-data15-24": "Harley-Davidson: colokan Deutsch 4 pin sampai sekitar 2013, 6 pin mulai 2014, biasanya di balik penutup samping. Kabel adaptor Deutsch 4 pin atau 6 pin ke OBD-II.",
+ "c-data15-24": "Harley-Davidson: colokan Deutsch 4 pin, yang lebih baru 6 pin (mulai 2011 sampai 2014, tergantung seri), biasanya di balik penutup samping. Kabel adaptor Deutsch 4 pin atau 6 pin ke OBD-II.",
  "c-data15-25": "Honda dan Acura mulai sekitar 2016 (opendbc, mendengarkan)",
  "c-data15-26": "Honda: colokan diagnosis 4 pin, biasanya merah, di bawah jok. Kabel adaptor Honda 4 pin ke OBD-II.",
  "c-data15-27": "Hyundai, Kia dan Genesis dengan CAN klasik (opendbc, mendengarkan)",

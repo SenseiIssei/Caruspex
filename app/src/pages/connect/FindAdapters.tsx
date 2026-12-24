@@ -13,7 +13,7 @@ import { hasSettingsPages, isIos } from "../../lib/platform";
 import { BluetoothPermission } from "./parts";
 import type { AdapterChoice } from "./useAdapterChoice";
 import { androidAsksForPin, type Bluetooth } from "./useBluetooth";
-import type { BleChoice, ConnectOverride, Mode, StartConnect } from "./shared";
+import type { BleChoice, CanChoice, ConnectOverride, Mode, StartConnect } from "./shared";
 
 const tf = translator("caruspex::FindAdapters");
 // Texts of the iPhone and iPad app, which has no USB.
@@ -28,10 +28,14 @@ export interface FoundRow {
   choice: ConnectOverride & { mode: Mode };
 }
 
+// CAN interfaces that are plugged in for sure. A J2534 driver is there
+// without its device as well, and a serial port may be anything.
+const CAN_PLUGGED_IN = /^(gsusb|pcan|kvaser|socketcan):/;
+
 // What a search offers: ports with an adapter's chip, Bluetooth devices
-// recognised as an adapter, and always the Wi-Fi adapter last, which no
+// recognised as an adapter, CAN interfaces, and always the Wi-Fi adapter last, which no
 // search can see. Everything else stays in the choice next to the list.
-export function foundRows(ports: SerialPortInfo[], devices: BleChoice[], address: string): FoundRow[] {
+export function foundRows(ports: SerialPortInfo[], devices: BleChoice[], address: string, can: CanChoice[] = []): FoundRow[] {
   const rows: FoundRow[] = [];
   for (const p of ports) {
     if (!p.likelyAdapter) continue;
@@ -52,6 +56,16 @@ export function foundRows(ports: SerialPortInfo[], devices: BleChoice[], address
       name: d.name || d.id,
       about: [tf("Bluetooth"), d.rssi && `${d.rssi} dBm`, d.unpaired && androidAsksForPin()].filter(Boolean).join(" · "),
       choice: { mode: "ble", bleId: d.id },
+    });
+  }
+  for (const c of can) {
+    if (!CAN_PLUGGED_IN.test(c.spec)) continue;
+    rows.push({
+      key: `can:${c.spec}`,
+      icon: "cpu",
+      name: c.label,
+      about: tf("CAN-Interface"),
+      choice: { mode: "can", canSpec: c.spec },
     });
   }
   rows.push({
@@ -78,7 +92,7 @@ export function FindAdapters({
 }) {
   const [searched, setSearched] = useState(false);
   const [listing, setListing] = useState(false);
-  const { ports, hasBle, address } = adapter;
+  const { ports, hasBle, address, canDevices } = adapter;
   const { ble, bleScanning } = bt;
   const searching = listing || bleScanning;
 
@@ -86,7 +100,7 @@ export function FindAdapters({
     setSearched(true);
     if (!isIos) {
       setListing(true);
-      void adapter.refreshPorts().finally(() => setListing(false));
+      void Promise.all([adapter.refreshPorts(), adapter.refreshCanDevices()]).finally(() => setListing(false));
     }
     if (hasBle && !bleScanning) bt.scanBle();
   };
@@ -124,7 +138,7 @@ export function FindAdapters({
     if (searched) box.current?.scrollIntoView({ block: "nearest" });
   }, [searched, searching]);
 
-  const rows = foundRows(ports, ble.items, address);
+  const rows = foundRows(ports, ble.items, address, canDevices);
   const found = rows.length - 1;
   const others = ble.items.filter((i) => i.id && !i.adapter).length;
 
@@ -133,6 +147,7 @@ export function FindAdapters({
     adapter.setMode(choice.mode);
     if (choice.port) adapter.setPort(choice.port);
     if (choice.bleId) bt.setBle((b) => ({ ...b, selected: choice.bleId! }));
+    if (choice.canSpec) adapter.setCanIndex(Math.max(0, canDevices.findIndex((c) => c.spec === choice.canSpec)));
     startConnect(choice);
   };
 
@@ -177,7 +192,7 @@ export function FindAdapters({
             <div className="find-next">
               <div className="subtle">
                 {tf(
-                  "Stecker ohne Kabel: einen Bluetooth-Adapter einmal koppeln (PIN meist 1234 oder 0000) oder den Rechner mit dem WLAN des Adapters verbinden. Dann noch einmal suchen.",
+                  "Stecker ohne Kabel: einen Bluetooth-Adapter einmal koppeln (PIN meist 1234 oder 0000) oder Handy oder Rechner mit dem WLAN des Adapters verbinden. Dann noch einmal suchen.",
                 )}
               </div>
               {hasSettingsPages ? (

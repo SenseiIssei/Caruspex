@@ -1,0 +1,48 @@
+[
+ {
+  "context": "caruspex::FaultDetails",
+  "de": "Fehlerart",
+  "en": "Failure type",
+  "tr": {
+   "es": "Tipo de avería",
+   "fr": "Type de défaut",
+   "pt": "Tipo de avaria",
+   "it": "Tipo di guasto",
+   "nl": "Soort storing",
+   "pl": "Rodzaj usterki",
+   "cs": "Druh závady",
+   "ru": "Вид неисправности",
+   "uk": "Вид несправності",
+   "tr": "Arıza türü",
+   "ar": "نوع العطل",
+   "zh": "故障类型",
+   "ja": "故障の種類",
+   "ko": "고장 유형",
+   "hi": "खराबी का प्रकार",
+   "id": "Jenis gangguan"
+  }
+ },
+ {
+  "context": "caruspex::FaultDetails",
+  "de": "Fehlerklasse",
+  "en": "Fault class",
+  "tr": {
+   "es": "Clase de avería",
+   "fr": "Classe de défaut",
+   "pt": "Classe de avaria",
+   "it": "Classe di guasto",
+   "nl": "Storingsklasse",
+   "pl": "Klasa usterki",
+   "cs": "Třída závady",
+   "ru": "Класс неисправности",
+   "uk": "Клас несправності",
+   "tr": "Arıza sınıfı",
+   "ar": "فئة العطل",
+   "zh": "故障等级",
+   "ja": "故障クラス",
+   "ko": "고장 등급",
+   "hi": "खराबी की श्रेणी",
+   "id": "Kelas gangguan"
+  }
+ }
+]

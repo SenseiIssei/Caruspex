@@ -6,6 +6,7 @@
 // Nothing here runs while values are read, apart from noting log lines: a
 // report is made when the window asks for one and sent on a thread of its
 // own that ends with it.
+mod device;
 pub mod queue;
 mod send;
 #[cfg(target_os = "ios")]
@@ -223,7 +224,7 @@ impl Problems {
                 Outcome::Refused => self.queue.remove(&id),
                 // The receiver was closed for good: nothing is kept for it.
                 Outcome::Gone => self.queue.clear(false),
-                Outcome::Later => {}
+                Outcome::Busy | Outcome::Later => {}
             }
             let go_on = matches!(outcome, Outcome::Taken(_) | Outcome::Refused);
             if Some(id.as_str()) == first {
@@ -348,7 +349,8 @@ pub async fn problem_draft(app: AppHandle, input: ProblemInput) -> Result<String
             trace: problems.exchanges(input.failed, &known),
             kind: input.kind,
             app: env!("CARGO_PKG_VERSION").to_string(),
-            system: format!("{} {}", std::env::consts::OS, std::env::consts::ARCH),
+            system: device::system(),
+            bluetooth: device::bluetooth(),
             language: input.language,
             page: input.page,
             error: input.error,
@@ -372,7 +374,7 @@ pub async fn problem_draft(app: AppHandle, input: ProblemInput) -> Result<String
 
 #[derive(Debug, Serialize)]
 pub struct Delivery {
-    /// "sent", "waiting" or "refused".
+    /// "sent", "waiting" (no internet), "busy" (it waits too) or "refused".
     state: &'static str,
     number: String,
 }
@@ -389,7 +391,8 @@ pub async fn problem_send(app: AppHandle, text: String, automatic: bool) -> Resu
         let (state, number) = match problems.deliver(&url, Some(&id)) {
             Some(Outcome::Taken(number)) => ("sent", number),
             Some(Outcome::Refused | Outcome::Gone) => ("refused", String::new()),
-            _ => ("waiting", String::new()),
+            Some(Outcome::Busy) => ("busy", String::new()),
+            Some(Outcome::Later) | None => ("waiting", String::new()),
         };
         Ok(Delivery { state, number })
     })

@@ -36,7 +36,7 @@ interface Fit {
 function fit(w: Wheel, layout: CarLayout): Fit {
   const R = w.radius;
   const heavy = R > 0.44;
-  const steel = heavy || layout.hull.height > 2.2;
+  const steel = heavy || layout.heavy !== null || layout.hull.height > 2.2;
   const flange = R * (heavy ? 0.57 : steel ? 0.63 : 0.69);
   const s = heavy ? R / 0.5 : clamp(R / 0.315, 0.85, 1.25);
   const single = w.dual ? (w.width - 0.04) / 2 : w.width;
@@ -897,12 +897,60 @@ export function buildCorner(k: Kit, w: Wheel, layout: CarLayout): boolean {
     beamCorner(k, w, f, rail ? [Math.abs(rail.center[2]), rail.center[1] - rail.size[1] / 2] : null);
     return true;
   }
+  if (w.tucked) {
+    tuckedCorner(k, w, f, layout);
+    return true;
+  }
   // The flat frame of a pickup lies at the height of the axle: its springs
   // hang beside the rails.
   if (w.front) strutCorner(k, w, layout, f);
   else if (f.steel || rail) beamCorner(k, w, f, rail ? [Math.abs(rail.center[2]) + rail.size[2] / 2 + 0.043, rail.center[1] + rail.size[1] / 2] : [Math.abs(w.center[2]) - w.width / 2 - 0.12, w.radius * 1.62]);
   else linkCorner(k, w, layout, f);
   return true;
+}
+
+// A wheel under the middle of the body. In front it turns in a fork with a
+// spring on each leg, at the back it swings on an arm at each side. One of a
+// close pair has the arm on its inner side and half of the stiff axle.
+function tuckedCorner(k: Kit, w: Wheel, f: Fit, layout: CarLayout): void {
+  const s = f.s * 0.8;
+  const [x, y, zc] = w.center;
+  const R = w.radius;
+  const lone = zc === 0;
+  const leg = w.width / 2 + 0.036;
+  const hull = layout.hull;
+  const roof = Math.min(...[-0.1, 0, 0.1].map((d) => hull.top(hull.station(x + d)))) - y - 0.06;
+  const end = hubUnit(k, w, f);
+  const sides = lone ? [1, -1] : [-1];
+  k.finish(F.Steel);
+  if (lone) k.with([0, 0, 0], () => k.cyl(0.0095, 2 * leg + 0.05, "z"));
+  else k.with([0, 0, (end - zc) / 2], () => k.cyl(0.02, zc + end, "z"));
+  if (w.front) {
+    const crown = Math.min(R + 0.05, roof - 0.05);
+    for (const side of sides) along(k, [0, 0, side * leg], [-0.05, crown, side * leg], (length) => {
+      k.finish(F.Black).with([0, length * 0.3, 0], () => k.cyl(0.021 * s, length * 0.6, "y"));
+      k.finish(F.Chrome).with([0, length * 0.7, 0], () => k.cyl(0.013 * s, length * 0.6, "y"));
+      coil(k, length * 0.42, length * 0.93, 0.031 * s, s * 0.8);
+      k.finish(F.Cast).with([0, 0, 0], () => k.cyl(0.026 * s, 0.03, "z"));
+    });
+    k.finish(F.Cast).with([-0.05, crown, 0], () => k.box(0.06, 0.03, 2 * leg + 0.07, 0.008));
+    const top = Math.max(crown + 0.06, Math.min(roof, crown + 0.3));
+    along(k, [-0.05, crown, 0], [-0.05 - (top - crown) * 0.15, top, 0], (length) => {
+      k.finish(F.Steel).with([0, length / 2, 0], () => k.cyl(0.016, length, "y"));
+      k.finish(F.Black).with([0, length * 0.6, 0], () => k.cyl(0.028, length * 0.6, "y"));
+    });
+    return;
+  }
+  const pivot: Vec3 = [R + 0.075, 0.025, 0];
+  const head = Math.min(roof, Math.max(R * 1.25, 0.3));
+  for (const side of sides) {
+    const z = side * leg;
+    k.finish(F.Black);
+    limb(k, [[[-0.03, 0, z], 0.05, 0.02], [[0.1, 0.006, z], 0.045, 0.024], [[pivot[0], pivot[1], z], 0.05, 0.026]], [0, 1, 0]);
+    k.finish(F.Steel).with([0, 0, z + side * 0.018], () => k.bolt(0.011, "z"), side > 0 ? [0, 0, 0] : [0, Math.PI, 0]);
+    damper(k, [0.06, 0.03, z + side * 0.004], [0.02, head, z + side * 0.004], s);
+  }
+  k.finish(F.Black).with([pivot[0], pivot[1], lone ? 0 : -zc / 2 - leg / 2], () => k.cyl(0.02, lone ? 2 * leg + 0.03 : zc - leg + 0.03, "z"));
 }
 
 // The bearing with the hub's flange; a driven one takes the shaft's stub.

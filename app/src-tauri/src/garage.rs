@@ -119,6 +119,24 @@ pub struct GarageScan {
     pub units: Vec<GarageScanUnit>,
 }
 
+/// A code of the last clearing and when it came back, empty while it has not.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct GarageClearedCode {
+    pub code: String,
+    pub text: String,
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub back: String,
+}
+
+/// The last clearing of the fault memory, to see whether the repair holds.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct GarageCleared {
+    pub when: String,
+    pub codes: Vec<GarageClearedCode>,
+}
+
 /// One component test (mode 06) over the stored readings: its limits and a
 /// value per time, none where it had no result (state/limitHistory.ts).
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -188,6 +206,8 @@ pub struct GarageCar {
     pub scans: Vec<GarageScan>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub limits: Option<GarageLimits>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cleared: Option<GarageCleared>,
     /// The model the owner picked where the VIN fits several
     /// ("brand|model|generation").
     #[serde(default, skip_serializing_if = "String::is_empty")]
@@ -302,7 +322,8 @@ pub fn serialise(cars: &[GarageCar]) -> String {
 
 /// The cars of the file; none when there is no file yet. An error means that
 /// there is a garage which cannot be opened right now (another program holds
-/// it): the caller must not save over it.
+/// it) or a damaged one that could not be copied: the caller must not save
+/// over it.
 pub fn load(path: &Path) -> Result<Vec<GarageCar>, String> {
     let bytes = match std::fs::read(path) {
         Ok(bytes) => bytes,
@@ -318,7 +339,8 @@ pub fn load(path: &Path) -> Result<Vec<GarageCar>, String> {
         // What cannot be read, the whole file or one car, would be gone with
         // the next save: keep the damaged file next to it, so nothing is lost
         // without a trace (docs/cra/requirements.md, Annex I part I 2(f)).
-        let _ = std::fs::copy(path, damaged_copy(path));
+        // Without the copy the file stays as it is, and is tried again.
+        std::fs::copy(path, damaged_copy(path)).map_err(|e| e.to_string())?;
     }
     Ok(cars)
 }
@@ -452,6 +474,19 @@ mod tests {
         let text = serialise(&with_model);
         assert!(!text.contains("\"min\""));
         assert_eq!(parse(&text).0, with_model);
+        // And the last clearing.
+        assert!(!text.contains("cleared"));
+        with_model[0].cleared = Some(GarageCleared {
+            when: "2026-12-23T10:00:00".into(),
+            codes: vec![GarageClearedCode {
+                code: "P0171".into(),
+                text: "System too lean".into(),
+                back: String::new(),
+            }],
+        });
+        let text = serialise(&with_model);
+        assert!(!text.contains("\"back\""));
+        assert_eq!(parse(&text).0, with_model);
         // And the owner's boards.
         assert!(!text.contains("boards"));
         with_model[0].boards = vec![GarageBoard {
@@ -476,6 +511,21 @@ mod tests {
         assert_eq!(prefer_protocol("67", "3"), "67");
         assert_eq!(prefer_protocol("67", ""), "67");
         assert_eq!(prefer_protocol("67", "67"), "67");
+    }
+
+    #[test]
+    fn a_damaged_garage_that_cannot_be_copied_stays_closed() {
+        let dir = std::env::temp_dir().join(format!("caruspex-garage-{}", new_id()));
+        let path = dir.join("garage.json");
+        // A folder in the place of the copy: no file can be written there.
+        std::fs::create_dir_all(damaged_copy(&path)).unwrap();
+        std::fs::write(&path, "{").unwrap();
+        // An empty garage here would be saved over the only one there is.
+        assert!(load(&path).is_err());
+        std::fs::remove_dir(damaged_copy(&path)).unwrap();
+        assert!(load(&path).unwrap().is_empty());
+        assert!(damaged_copy(&path).is_file());
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

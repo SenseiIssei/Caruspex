@@ -1,12 +1,15 @@
 // The service plan tab.
 import { useState } from "react";
+import { call } from "../../api";
 import type { GarageCar, GarageService } from "../../api";
 import type { IconName } from "../../components/Icon";
 import { FindingRow } from "../../components/Tiles";
+import { toast } from "../../components/Toast";
 import { Button } from "../../components/ui";
 import { translator } from "../../i18n";
+import { serviceCalendar } from "../../lib/calendar";
 import { distance, useUnits } from "../../lib/units";
-import { removeService, serviceStatus } from "../../state/garage";
+import { isoDate, removeService, serviceStatus } from "../../state/garage";
 import { DoneDialog, ServiceDialog } from "./dialogs";
 import { shortDate } from "./shared";
 
@@ -16,10 +19,34 @@ export function ServicesTab({ car, odometer }: { car: GarageCar; odometer: numbe
   const [dialog, setDialog] = useState<{ kind: "add" } | { kind: "edit"; service: GarageService } | { kind: "done"; service: GarageService } | null>(null);
   useUnits();
   const statuses = serviceStatus(car, odometer);
+  const dated = car.services.some((s) => s.intervalMonths > 0 && s.lastDate);
+  const saveCalendar = async () => {
+    try {
+      const path = await call("save_text_file", {
+        title: tr("Termine speichern"),
+        suggestedName: `caruspex-service-${isoDate()}.ics`,
+        filters: [{ name: tr("Kalender (*.ics)"), extensions: ["ics"] }],
+        content: serviceCalendar(car, car.name || car.description).text,
+      });
+      if (path) toast(tr("Termine gespeichert: %1. Öffne die Datei, um sie in deinen Kalender zu übernehmen.", path), "success");
+    } catch {
+      toast(tr("Speichern hat nicht geklappt."), "error");
+    }
+  };
   return (
     <div className="garage-tab">
       <div className="garage-bar">
         <span className="subtle grow">{tr("Was wann fällig ist, nach Kilometer oder Zeit, je nachdem was zuerst kommt.")}</span>
+        {dated ? (
+          <Button
+            variant="ghost"
+            icon="clock"
+            title={tr("Speichert alle Wartungen mit Datum als Kalender-Datei, mit Erinnerung zwei Wochen vorher.")}
+            onClick={() => void saveCalendar()}
+          >
+            {tr("Für den Kalender")}
+          </Button>
+        ) : null}
         <Button icon="wrench" onClick={() => setDialog({ kind: "add" })}>
           {tr("Wartung hinzufügen")}
         </Button>

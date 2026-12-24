@@ -34,6 +34,8 @@ import {
   type Wheel,
   type XrayInput,
 } from "./layout";
+import { bodyInput, type BodyInput } from "./body/input";
+import { scaleLayout, type Scale } from "./scale";
 import { shapeFor, type Grille, type Lamp, type Profile, type Seam, type Shape, type Size } from "./shape";
 
 export type HeavyKind = "tractor" | "rigid" | "citybus" | "coach";
@@ -111,6 +113,8 @@ export const HEAVY_ROWS: HeavyRow[] = [
   ...rows("Ford", "rigid", 2, ["F-650"], "conventional"),
   ...rows("Ford", "tractor", 2, ["F-MAX", "Transcontinental"]),
   ...rows("Ford", "tractor", 3, ["Louisville"], "conventional"),
+  ...rows("Foton", "rigid", 2, ["Aumark"]),
+  ...rows("Foton", "tractor", 3, ["Auman"]),
   ...rows("Freightliner", "rigid", 2, ["Cargo"], "cabover"),
   ...rows("Freightliner", "rigid", 2, ["Business Class", "M2"], "conventional"),
   ...rows("Freightliner", "rigid", 3, ["Condor", "EconicSD"], "cabover"),
@@ -123,6 +127,7 @@ export const HEAVY_ROWS: HeavyRow[] = [
   { brand: "Fuso", model: "Aero Star", kind: "citybus" },
   ...rows("Hanomag", "rigid", 2, ["F-Reihe", "Kurier / Garant / Markant"]),
   ...rows("Hanomag", "rigid", 2, ["L 28"], "conventional"),
+  ...rows("Hyundai", "rigid", 2, ["Mighty", "Pavise"]),
   ...rows("IFA", "rigid", 2, ["H 3 A", "H 6"], "conventional"),
   ...rows("Inokom", "rigid", 2, ["Lorimas"]),
   ...rows("Isuzu", "rigid", 2, ["Reach", "Elf", "Elf Mio", "Elf 100", "Forward"]),
@@ -160,6 +165,7 @@ export const HEAVY_ROWS: HeavyRow[] = [
   ...rows("Volvo Trucks", "rigid", 3, ["FMX"]),
   ...rows("Volvo Trucks", "rigid", 3, ["N7/N10/N12"], "conventional"),
   ...rows("Volvo Trucks", "tractor", 2, ["F88/F89", "F10/F12/F16"]),
+  ...rows("Volvo Trucks", "tractor", 2, ["NL", "NH"], "conventional"),
   ...rows("Volvo Trucks", "tractor", 3, ["VN (USA)", "VNL (USA)"], "conventional"),
   ...rows("Western Star", "tractor", 3, ["Constellation", "5700XE", "X-Serie"], "conventional"),
   ...rows("Zastava", "rigid", 2, ["620B"]),
@@ -182,6 +188,9 @@ export interface HeavySpec {
   source: "table" | "name" | "chosen";
   // On a finished layout: the numbers its body is drawn from (body/heavy).
   plan?: HeavyPlan;
+  // Of a light truck: its body in the size of a big one, and how it gets
+  // to its own (scale.ts).
+  body?: BodyInput;
 }
 
 export function heavyRow(brand: string, model: string): HeavyRow | null {
@@ -213,6 +222,7 @@ interface Dims {
   wheel: number;
   frontTrack: number;
   rearTrack: number;
+  scale: Scale | null;
 }
 
 // Typical values of each kind (manufacturers' data sheets of common
@@ -220,7 +230,7 @@ interface Dims {
 // tractor with a 72-inch sleeper, a 6x4 rigid with a box body, a 12 m
 // low-floor city bus and a 12 m coach. 315/80 R22.5 tyres on trucks and
 // coaches, 275/70 R22.5 on city buses.
-function typicalDims(spec: HeavySpec): Dims {
+function typicalDims(spec: HeavySpec): Omit<Dims, "scale"> {
   const tandem = spec.axles === 3 ? 1.35 : 0;
   switch (spec.kind) {
     case "citybus":
@@ -240,25 +250,40 @@ function typicalDims(spec: HeavySpec): Dims {
   }
 }
 
+// What the glass of a cab needs below its roof.
+const LOWEST_CAB = 3.05;
+
 // The catalog's values where it has them (measuredFields), the typical ones
 // of the kind for the rest: the catalog's typical truck is a van.
 // An estimate made for the model counts like a measured value; the wheel
 // comes from the row of its shape.
+// A light truck is given in the size of a big one, with the scale that takes
+// it back: a cab as wide as a big one's, and at least as high as its glass
+// needs.
 function heavyDims(a: VehicleAnatomy, spec: HeavySpec, shape: Shape): Dims {
-  const d = typicalDims(spec);
-  if (spec.source !== "chosen" && shape.source === "profile") d.wheel = Math.min(1.15, Math.max(0.75, shape.wheel));
+  const d: Dims = { ...typicalDims(spec), scale: null };
+  const bus = spec.kind === "citybus" || spec.kind === "coach";
+  const wheel = spec.source !== "chosen" && shape.source === "profile" ? shape.wheel : 0;
+  if (wheel) d.wheel = Math.min(1.15, Math.max(0.75, wheel));
   if (a.dimensionSource === "typical") return d;
   const estimate = spec.source !== "chosen" && (a.dimensionSource as string) === "estimate";
   const bit = (b: number) => estimate || (a.measuredFields & b) !== 0;
-  if (bit(1)) d.L = Math.max(5, a.lengthMm / 1000);
-  if (bit(2)) d.W = Math.min(2.6, Math.max(2.2, a.widthMm / 1000));
-  // The glass of a cab sits at a fixed height: a lower cab, as the estimates
-  // of light trucks give it, would be squeezed.
-  const lowest = spec.kind === "citybus" || spec.kind === "coach" ? 2.6 : spec.cab === "conventional" ? 3.35 : spec.kind === "rigid" ? 3.45 : 3.05;
-  if (bit(4)) d.H = Math.max(lowest, a.heightMm / 1000);
-  if (bit(8)) d.wb = a.wheelbaseMm / 1000;
+  const width = bit(2) ? a.widthMm / 1000 : d.W;
+  const height = bit(4) ? a.heightMm / 1000 : 0;
+  // A small bus is narrower for its height.
+  const by = Math.min(1, Math.max(0.45, width / 2.5, bus ? height / 3.3 : 0));
+  if (by < 1 && wheel) d.wheel = Math.min(1.25, Math.max(0.75, wheel / by));
+  if (bit(1)) d.L = Math.max(5, a.lengthMm / 1000 / by);
+  if (bit(2)) d.W = Math.min(2.6, Math.max(2.2, width / by));
+  const lowest = bus ? 2.6 : LOWEST_CAB;
+  if (bit(4)) d.H = Math.max(lowest, height / by);
+  if (bit(8)) d.wb = a.wheelbaseMm / 1000 / by;
+  // The wheels and what goes over them stay round below the knee.
+  const knee = Math.max(1.25, d.wheel + 0.12);
+  const above = bus || !height ? 1 : Math.min(1, Math.max(0.6, (height / by - knee) / (LOWEST_CAB - knee)));
+  if (by < 1 || above < 1) d.scale = { by, knee, above };
   // An estimate may not leave room for the rear lamps behind the last axle.
-  if (estimate && spec.kind !== "citybus" && spec.kind !== "coach") d.wb = Math.min(d.wb, Math.max(2.2, d.L - d.tandem - d.wheel - 0.7));
+  if (estimate && !bus) d.wb = Math.min(d.wb, Math.max(2.2, d.L - d.tandem - d.wheel - 0.7));
   return d;
 }
 
@@ -342,7 +367,8 @@ function plan(a: VehicleAnatomy, spec: HeavySpec, shape: Shape): { p: Plan; d: D
     };
   }
   const rigid = spec.kind === "rigid";
-  const frameTop = 1.05;
+  // Large wheels on a small truck (a Unimog) lift the frame over them.
+  const frameTop = Math.max(1.05, d.wheel - 0.05);
   if (conventional) {
     // A long bonnet, the cab behind it, a sleeper with a raised roof on a
     // tractor, a day cab on a rigid.
@@ -351,7 +377,7 @@ function plan(a: VehicleAnatomy, spec: HeavySpec, shape: Shape): { p: Plan; d: D
       d,
       p: {
         ...base,
-        clearance: 0.3, cabBack: cowlX - (rigid ? 1.45 : 2.85), cabHeight: rigid ? Math.min(H - 0.3, 3.05) : H, floor: 1.3, frameTop,
+        clearance: 0.3, cabBack: cowlX - (rigid ? 1.45 : 2.85), cabHeight: rigid ? Math.min(H, 3.05) : H, floor: 1.3, frameTop,
         chassisTop: rigid ? H : frameTop + 0.36, cowlX, shieldTop: 2.95, glassTop: 2.92, belt: 2.0, beltRear: 2.05,
       },
     };
@@ -363,7 +389,7 @@ function plan(a: VehicleAnatomy, spec: HeavySpec, shape: Shape): { p: Plan; d: D
     d,
     p: {
       ...base,
-      clearance: 0.3, cabBack: xF - cabLength, cabHeight: rigid ? Math.min(H - 0.45, 3.15) : H, floor: 1.35, frameTop,
+      clearance: 0.3, cabBack: xF - cabLength, cabHeight: rigid ? Math.min(3.15, Math.max(H - 0.45, Math.min(H, 3.05))) : H, floor: 1.35, frameTop,
       chassisTop: rigid ? H : frameTop + 0.36, cowlX: xF + 0.1, shieldTop: 2.95, glassTop: 2.92, belt: 2.0, beltRear: 2.0,
     },
   };
@@ -534,6 +560,12 @@ export const MAX_PILLARS = 16;
 
 // --- The vehicle -------------------------------------------------------------------------
 
+// A pickup or an army four-wheeler listed as a truck: too low for a cab above
+// the frame, drawn as the pickup it is.
+export function lowTruck(a: VehicleAnatomy): boolean {
+  return (a.dimensionSource as string) !== "typical" && a.heightMm > 0 && a.heightMm < 1900 && heavySpec(a.brand, a.model).cab === "conventional";
+}
+
 export function buildHeavyLayout(input: XrayInput): CarLayout {
   const a = input.anatomy;
   const spec = heavySpec(a.brand, a.model, input.heavyKind);
@@ -611,16 +643,18 @@ export function buildHeavyLayout(input: XrayInput): CarLayout {
   const driverFloor = spec.kind === "coach" ? 1.0 : p.floor;
   parts.push(box("dashboard", "body", "cabin", [dashX, driverFloor + 0.62, bus ? 0.55 : 0], [0.36, 0.42, bus ? 1.0 : W * 0.8], [CarZone.Cabin]));
   const seatX = dashX - 0.62;
+  // People are no smaller in a light truck.
+  const person = Math.min(1.35, 1 / (d.scale?.by ?? 1));
   for (const side of truck ? [1, -1] : [1]) {
-    parts.push(box(`seat-front-${side}`, "body", "cabin", [seatX, driverFloor + 0.45, side * p.driverZ], [0.5, 0.14, 0.5], [CarZone.Cabin]));
-    parts.push(box(`back-front-${side}`, "body", "cabin", [seatX - 0.28, driverFloor + 0.8, side * p.driverZ], [0.12, 0.62, 0.48], [CarZone.Cabin]));
+    parts.push(box(`seat-front-${side}`, "body", "cabin", [seatX, driverFloor + 0.45, side * p.driverZ], [0.5, 0.14, 0.5 * person], [CarZone.Cabin]));
+    parts.push(box(`back-front-${side}`, "body", "cabin", [seatX - 0.28, driverFloor + 0.8, side * p.driverZ], [0.12, 0.62, 0.48 * person], [CarZone.Cabin]));
   }
-  parts.push({ ...cylinder("steering-wheel", "body", "cabin", "y", [dashX - 0.24, driverFloor + 0.85, lhd * p.driverZ], 0.04, 0.48, [CarZone.Cabin]), tilt: -0.5 });
+  parts.push({ ...cylinder("steering-wheel", "body", "cabin", "y", [dashX - 0.24, driverFloor + 0.85, lhd * p.driverZ], 0.04, 0.48 * (bus ? 1 : person), [CarZone.Cabin]), tilt: -0.5 });
   if (spec.kind === "tractor") parts.push(box("bunk", "body", "cabin", [p.cabBack + 0.42, p.floor + 0.5, 0], [0.7, 0.14, W - 0.4], [CarZone.Cabin]));
   if (bus) {
     // Double seats on both sides from behind the front door to the rear,
     // leaving the doors free; a city bus's rear rows stand on the podium.
-    const seatFloor = (x: number) => (spec.kind === "coach" ? p.floor : x < rear0 + r ? 0.78 : p.floor);
+    const seatFloor = (x: number) => (spec.kind === "coach" ? p.floor : x < rear0 + r + 0.25 ? 0.78 : p.floor);
     const first = spec.kind === "coach" ? xF - 1.75 : frontAxle - r - 0.35;
     let n = 0;
     for (let x = first; x > xR + 0.9 && n < 14; x -= 0.85) {
@@ -881,7 +915,7 @@ export function buildHeavyLayout(input: XrayInput): CarLayout {
   const network = buildNetwork(input, {
     placeAt,
     obd,
-    step: 0.16,
+    step: 0.16 * person,
     clamp: (q) => clampInside(hull, q, 0.09),
     route: (from, to, kind) => {
       const z = lane[kind];
@@ -940,7 +974,7 @@ export function buildHeavyLayout(input: XrayInput): CarLayout {
     trackMm: Math.round(frontTrack * 1000),
     wheelMm: Math.round(d.wheel * 1000),
   };
-  return {
+  const layout: CarLayout = {
     vehicle: "car",
     hull,
     shape,
@@ -961,4 +995,8 @@ export function buildHeavyLayout(input: XrayInput): CarLayout {
     heavy: { ...spec, plan: numbers },
     size,
   };
+  if (!d.scale) return layout;
+  const body = bodyInput(layout);
+  body.heavy!.scale = d.scale;
+  return { ...scaleLayout(layout, d.scale), heavy: { ...layout.heavy!, body } };
 }

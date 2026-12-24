@@ -1,13 +1,14 @@
 // The rating of the start page: the score ring and the findings beside it.
 import { useEffect, useRef, useState } from "react";
-import type { HealthFindingRow } from "../../api";
+import type { HealthFindingRow, Level } from "../../api";
 import { translator } from "../../i18n";
 import { useAppEvent, useBackendEvent } from "../../lib/hooks";
+import { gradeCaption, rate } from "../../lib/rating";
 import { recordCheck, session, type SessionState } from "../../state/session";
 import { faultUrgency } from "../../state/advice";
 import { describeFault, severityColor, severityTone } from "../FaultsPage";
 import { tierTitle } from "../WhatToDoPage";
-import { finding, levelIcon, levelLabel, levelTone, type Shown, type ShownFinding } from "./findings";
+import { finding, levelIcon, levelTone, stepLabel, type Shown, type ShownFinding } from "./findings";
 
 const tr = translator("caruspex::DashboardPage");
 
@@ -48,7 +49,9 @@ export function useHealthRating({
       score,
       caption,
       subcaption: tr("Gesundheit"),
-      findings: findings.map((f) => finding(levelIcon(f.level), levelTone(f.level), f.title, f.explanation, levelLabel(f.level))),
+      findings: findings.map((f) =>
+        finding(levelIcon(f.level), levelTone(f.level), f.title, `${stepLabel(f)} · ${f.advice || f.explanation}`),
+      ),
       clickableFaults: false,
     });
   });
@@ -96,24 +99,21 @@ export function useHealthRating({
     let cancelled = false;
     void Promise.all(faults.map((f) => describeFault(f.code, brand))).then((described) => {
       if (cancelled) return;
-      // What is stored weighs most, then the lamp, then the open readiness
-      // tests.
-      let score = 100;
+      // Faults, lamp and open readiness tests count as much as in the health
+      // check, which only looks at more.
+      const levels: Level[] = [];
       const list: ShownFinding[] = [];
-      const weight = [3, 6, 12, 20, 30];
       faults.forEach((f, i) => {
         const { info, where } = described[i]!;
-        // Weight by how urgent the code is; a pending code counts half.
-        let minus = weight[info.severity] ?? 12;
-        if (!f.stored) minus = Math.floor((minus + 1) / 2);
-        score -= minus;
+        const urgency = faultUrgency(info.severity, f);
+        levels.push((3 - urgency) as Level);
         list.push(
           finding(
             "alert",
             severityTone(info.severity),
             `${f.code}  ${info.known ? info.text : f.text}`,
-            `${tierTitle(faultUrgency(info.severity, f))} · ${f.kind} · ${where.name}`,
-            `−${minus}`,
+            `${tierTitle(urgency)} · ${f.kind} · ${where.name}`,
+            "",
             severityColor(info.severity),
           ),
         );
@@ -121,27 +121,24 @@ export function useHealthRating({
       const mil = status?.mil ?? false;
       const incomplete = status ? status.monitorReady.filter((ready) => !ready).length : 0;
       if (status && mil) {
-        score -= 12;
+        levels.push(2);
         list.push(
           finding(
             "engine",
             "bad",
             tr("Motorkontrollleuchte an"),
             tr("Das Steuergerät meldet einen abgasrelevanten Fehler. Bald in die Werkstatt oder selbst nachsehen."),
-            "−12",
           ),
         );
       }
       if (status && incomplete > 0) {
-        const minus = Math.min(9, incomplete * 3);
-        score -= minus;
+        levels.push(1);
         list.push(
           finding(
             "clock",
             "info",
             incomplete === 1 ? tr("1 Bereitschaftstest noch offen") : tr("%1 Bereitschaftstests noch offen", incomplete),
             tr("Nach dem Löschen oder einem Batteriewechsel normal. Für die AU sollten sie abgeschlossen sein."),
-            `−${minus}`,
           ),
         );
       }
@@ -150,9 +147,10 @@ export function useHealthRating({
         const text = status ? tr("Kein Fehler gespeichert, die Lampe ist aus.") : tr("Kein Fehler gespeichert.");
         list.push(finding("check-circle", "good", tr("Alles in Ordnung"), text));
       }
-      score = Math.max(0, Math.min(100, score));
-      const caption = score >= 85 ? tr("Gut in Schuss") : score >= 60 ? tr("Braucht Pflege") : tr("Bitte ansehen");
-      showRef.current({ score, caption, subcaption: tr("Gesundheit"), findings: list, clickableFaults: true });
+      const { score, grade } = rate(levels);
+      // The most urgent first; without a finding there is only the good line.
+      const order = list.map((_, i) => i).sort((a, b) => (levels[b] ?? 0) - (levels[a] ?? 0));
+      showRef.current({ score, caption: gradeCaption(grade), subcaption: tr("Gesundheit"), findings: order.map((i) => list[i]!), clickableFaults: true });
     });
     return () => {
       cancelled = true;

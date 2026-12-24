@@ -2,9 +2,11 @@
 // what it said, what that means. Written as HTML, shown in the preview,
 // saved as PDF by the backend or printed. The garage file of one car is the
 // second document of this kind.
+import { faultCode, faultDetails } from "../lib/faultDetails";
 import { call } from "../api";
 import type { FaultRow, GarageCar, LifetimeRow, LiveRow, MonitorRow, ReportExtras, UsedCarRow, UsedCarSection, VehicleRecalls } from "../api";
 import { localeNumber, locale, t } from "../i18n";
+import { gradeOf } from "../lib/rating";
 import { consumptionText, distance, money, quantity } from "../lib/units";
 import { fuelLogConsumption, odometerJumps, parseIso, serviceStatus } from "../state/garage";
 import { lifetimeFacts, lifetimeNeedsNote, lifetimeStore, lifetimeTitle, lifetimeUnconfirmed } from "../state/lifetime";
@@ -113,10 +115,7 @@ function esc(s: string): string {
 }
 
 function scoreColour(score: number): string {
-  if (score < 0) return "#6b7280";
-  if (score >= 85) return "#12875a";
-  if (score >= 60) return "#b97a06";
-  return "#c93636";
+  return score < 0 ? "#6b7280" : ["#12875a", "#b97a06", "#c93636"][gradeOf(score)]!;
 }
 
 // QString::arg(value, 0, 'g', 5)
@@ -211,8 +210,9 @@ export function reportHtml(state: ReportState, extras: ReportExtras): string {
     for (const f of state.faults) {
       const note = state.faultNotes[f.code] ?? "";
       h +=
-        `<tr><td class='code'>${esc(f.code)}</td><td>${esc(f.kind)}</td>` +
-        `<td>${esc(state.faultTexts[f.code] || f.text)}${note ? ` <span class='muted'>(${esc(note)})</span>` : ""}</td>` +
+        `<tr><td class='code'>${esc(faultCode(f))}</td><td>${esc(f.kind)}</td>` +
+        `<td>${esc(state.faultTexts[f.code] || f.text)}${note ? ` <span class='muted'>(${esc(note)})</span>` : ""}` +
+        `${faultDetails(f).map((d) => `<br><span class='muted'>${esc(`${d.name}: ${d.value}`)}</span>`).join("")}</td>` +
         `<td class='muted'>${esc(state.faultZones[f.code] ?? "")}</td></tr>`;
     }
     h += "</table>";
@@ -381,7 +381,7 @@ export function garageHtml(car: GarageCar): string {
     const note = esc(car.note).replace(/\n/g, "<br/>");
     h += `<h2>${esc(tr("Notiz"))}</h2><p>${note}</p>`;
   }
-  h += `<p class='muted' style='margin-top:22px; font-size:8.5pt'>${esc(tr("Erstellt mit Caruspex aus der Garage auf diesem Rechner."))}</p>`;
+  h += `<p class='muted' style='margin-top:22px; font-size:8.5pt'>${esc(tr("Erstellt mit Caruspex aus der Garage auf diesem Gerät."))}</p>`;
   h += "</body></html>";
   return h;
 }
@@ -431,7 +431,7 @@ const RECALLS_PRINTED = 15;
 // they cannot say.
 function recallsHtml(data: VehicleRecalls): string {
   const recalls = byMarket(data).own;
-  let h = `<h2>${esc(rc("Rückrufe dieser Baureihe"))}</h2><p class='muted'>${esc(recallsNotice(recalls.length))}</p>`;
+  let h = `<h2>${esc(rc("Rückrufe dieser Baureihe"))}</h2><p class='muted'>${esc(recallsNotice(data.recalls.length))}</p>`;
   if (recalls.length > 0) {
     h += `<table><tr><th>${esc(tr("Datum"))}</th><th>${esc(rc("Bauteil"))}</th><th>${esc(rc("Nummer"))}</th></tr>`;
     for (const r of recalls.slice(0, RECALLS_PRINTED)) {

@@ -1,0 +1,41 @@
+# Hyundai Ioniq 5 and Kia EV6, model years 2021 to 2024: doors, belts,
+# indicators and gear. The other values come with the OBDb packs of the cars
+# and with hyundai-kia-egmp.csv.
+#
+# A is the first byte after the echoed 62 xx xx, the byte OVMS counts as 0.
+#
+# Source:
+#   OVMS   github.com/openvehicles/Open-Vehicle-Monitoring-System-3,
+#          vehicle/OVMS.V3/components/vehicle_hyundai_ioniq5/src/hif_can_poll.cpp
+#          at commit 7470869a2db574ad1fab962a3cae4f22e6cf1385 (MIT, see
+#          data/pids/LICENSE-OVMS), one module for both cars. Its reading of
+#          these values dates from November 2022 to April 2023, so it knows the
+#          cars before the facelift of 2025.
+# The answers evDash keeps from an Ioniq 6 on the same platform fit: 770 22BC03
+# FD FE 20 62 0A 60 is a closed car with the ignition on, 22BC07 00 40 1B FE 00
+# 00 18 40 one without indicators.
+# Not listed: the bonnet, the tailgate, the front passenger's door and the rear
+# doors, which evDash reads from other bits than OVMS. Not tested on a car by
+# us.
+#
+#@ id: hyundai-ioniq-5-kia-ev6
+#@ title_de: Hyundai Ioniq 5 und Kia EV6 (2021 bis 2024), Türen, Gurte, Licht und Fahrstufe
+#@ title_en: Hyundai Ioniq 5 and Kia EV6 (2021 to 2024), doors, belts, lights and gear
+#@ category: custom
+#@ match: Hyundai|Ioniq 5|2021-2024
+#@ match: Kia|EV6|2021-2024
+Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header,Response,Name DE,ShortName DE
+# Source: OVMS hif_can_poll.cpp, IncomingIGMP_Full 0xbc03 byte 4
+Driver's door open (1 = yes),Driver door,22BC03,{E:5},0,1,,770,778,Fahrertür offen (1 = ja),Fahrertür
+# Source: OVMS hif_can_poll.cpp, IncomingIGMP_Full 0xbc03 byte 5
+Driver's seat belt fastened (1 = yes),Driver belt,22BC03,{F:1},0,1,,770,778,Fahrer angeschnallt (1 = ja),Gurt Fahrer
+Front passenger's seat belt fastened (1 = yes),Pass. belt,22BC03,{F:2},0,1,,770,778,Beifahrer angeschnallt (1 = ja),Gurt Beifahrer
+# Source: OVMS hif_can_poll.cpp, IncomingIGMP_Full 0xbc03 byte 5 (bit 5 or bit 6)
+Ignition on (1 = yes),Ignition,22BC03,MAX({F:5}:{F:6}),0,1,,770,778,Zündung an (1 = ja),Zündung
+# Source: OVMS hif_can_poll.cpp, IncomingIGMP_Full 0xbc07 byte 5
+Rear window heating on (1 = yes),Rear heating,22BC07,{F:1},0,1,,770,778,Heckscheibenheizung an (1 = ja),Heckscheibe
+# Source: OVMS hif_can_poll.cpp, IncomingIGMP_Full 0xbc07 byte 7 (bits 2 and 3, both for the hazard lights)
+"Right indicator on (1 = yes, with the left one: hazard lights)",Indicator R,22BC07,{H:2},0,1,,770,778,"Blinker rechts an (1 = ja, mit links zusammen Warnblinker)",Blinker re.
+"Left indicator on (1 = yes, with the right one: hazard lights)",Indicator L,22BC07,{H:3},0,1,,770,778,"Blinker links an (1 = ja, mit rechts zusammen Warnblinker)",Blinker li.
+# Source: OVMS hif_can_poll.cpp, IncomingVMCU_Full 0xe004 byte 14 (low half of the byte)
+"Gear selector (0 P, 5 D, 6 N, 7 R)",Gear,22E004,O-INT(O/16)*16,0,7,,7E2,7EA,"Fahrstufe (0 P, 5 D, 6 N, 7 R)",Fahrstufe

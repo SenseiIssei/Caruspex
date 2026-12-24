@@ -596,5 +596,28 @@
    "hi": "प्रति इंजन घंटा दूरी",
    "id": "Jarak per jam mesin"
   }
+ },
+ {
+  "context": "caruspex::Units",
+  "de": "Preis je Gallone",
+  "en": "Price per gallon",
+  "tr": {
+   "es": "Precio por galón",
+   "fr": "Prix au gallon",
+   "pt": "Preço por galão",
+   "it": "Prezzo al gallone",
+   "nl": "Prijs per gallon",
+   "pl": "Cena za galon",
+   "cs": "Cena za galon",
+   "ru": "Цена за галлон",
+   "uk": "Ціна за галон",
+   "tr": "Galon fiyatı",
+   "ar": "السعر لكل غالون",
+   "zh": "每加仑价格",
+   "ja": "1ガロンあたりの価格",
+   "ko": "갤런당 가격",
+   "hi": "प्रति गैलन कीमत",
+   "id": "Harga per galon"
+  }
  }
 ]

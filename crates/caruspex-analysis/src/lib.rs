@@ -15,6 +15,7 @@ pub mod inputs;
 pub mod message;
 pub mod performance_timer;
 pub mod readiness;
+pub mod repair;
 mod series;
 pub mod trip_compare;
 pub mod trip_computer;
