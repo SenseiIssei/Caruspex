@@ -13,7 +13,7 @@ use std::mem::size_of;
 
 use caruspex_i18n::l;
 
-use crate::can_bus::{CanFrame, CanLink};
+use crate::can_bus::{CanFrame, CanLink, fd_length};
 
 struct SocketCanLink {
     socket: libc::c_int,
@@ -26,21 +26,6 @@ struct SocketCanLink {
 /// Errors of a raw CAN socket whose interface was unplugged or taken down.
 fn interface_gone(code: i32) -> bool {
     matches!(code, libc::ENODEV | libc::ENXIO | libc::ENETDOWN)
-}
-
-/// The smallest CAN FD data length that holds `n` bytes (DLC 9 to 15 are
-/// 12, 16, 20, 24, 32, 48 and 64 bytes).
-pub(crate) fn fd_length(n: usize) -> usize {
-    match n {
-        0..=8 => n,
-        9..=12 => 12,
-        13..=16 => 16,
-        17..=20 => 20,
-        21..=24 => 24,
-        25..=32 => 32,
-        33..=48 => 48,
-        _ => 64,
-    }
 }
 
 impl Drop for SocketCanLink {

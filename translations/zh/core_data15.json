@@ -22,7 +22,7 @@
  "c-data15-21": "燃油 l",
  "c-data15-22": "GM (Chevrolet、GMC、Buick、Cadillac)，Global A (opendbc，监听)",
  "c-data15-23": "手刹",
- "c-data15-24": "Harley-Davidson：约 2013 年以前为 4 针 Deutsch 插头，2014 年起为 6 针，通常在侧盖后面。转接线为 Deutsch 4 针或 6 针转 OBD-II。",
+ "c-data15-24": "Harley-Davidson：4 针 Deutsch 插头，较新的为 6 针（视车系从 2011 至 2014 年起），通常在侧盖后面。转接线为 Deutsch 4 针或 6 针转 OBD-II。",
  "c-data15-25": "Honda 和 Acura，约 2016 年起 (opendbc，监听)",
  "c-data15-26": "Honda：4 针诊断插头，通常为红色，位于座椅下方。转接线为 Honda 4 针转 OBD-II。",
  "c-data15-27": "Hyundai、Kia 和 Genesis，传统 CAN (opendbc，监听)",

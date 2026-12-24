@@ -1,0 +1,7 @@
+{
+ "c-wwh-class-1": "Clase de avería",
+ "c-wwh-class-2": "El efecto en las emisiones es pequeño, se sigue cumpliendo la norma.",
+ "c-wwh-class-3": "Se considera que las emisiones son demasiado altas.",
+ "c-wwh-class-4": "Las emisiones pueden ser demasiado altas, no está claro cuánto.",
+ "c-wwh-class-5": "La avería afecta a las emisiones, pero probablemente siguen por debajo del límite."
+}

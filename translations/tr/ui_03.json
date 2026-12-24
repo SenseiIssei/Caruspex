@@ -231,7 +231,7 @@
 "u977": "Temel ayarlar için oturum türü: 0x%1",
 "u978": "Adaptasyon kanalı %1, %2 olarak ayarlandı.",
 "u979": "Bileşen izleme okundu: %1 test, %2 O2 sensörü testi.",
-"u980": "Port bulunamadı. Adaptör bilgisayara takılı mı ve Bluetooth adaptörü eşleştirilmiş mi?",
+"u980": "Port bulunamadı. Adaptör takılı mı ve Bluetooth adaptörü eşleştirilmiş mi?",
 "u981": "%1 deneniyor ...",
 "u982": "Hiçbir portta ELM327 yanıt vermedi. Kontak açık mı ve adaptör düzgün takılı mı?",
 "u983": "Adaptör testini çalıştırmak için önce bağlanın.",

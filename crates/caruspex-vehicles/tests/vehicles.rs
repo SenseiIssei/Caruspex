@@ -1323,6 +1323,9 @@ fn motorcycles_come_with_their_plug_and_cable() {
     assert_eq!(catalog::support_for(old, 2018, 0), ObdSupport::Partial);
     let text = catalog::diagnosis_text(new, 2022);
     assert!(text.contains("Euro 5") && text.contains("Yamaha"), "{text}");
+    // The red plug all makers share came with Euro 5, not before.
+    assert!(text.contains("roten 6-poligen Stecker"), "{text}");
+    assert!(!catalog::diagnosis_text(old, 2018).contains("roten 6-poligen"));
     assert_eq!(catalog::connector_for(new, 2022), Connector::Moto);
     assert_eq!(new.location, SocketLocation::UnderSeat);
     assert!(!new.protocol_order.is_empty());
@@ -1833,6 +1836,45 @@ fn one_table_names_the_models_of_all_makers() {
     assert_eq!(models_of(&volvo), ("Volvo EX90 I".to_string(), false));
 }
 
+/// Made up numbers after patterns counted in the registers of Ukraine, New
+/// Zealand, Finland and the Netherlands.
+#[test]
+fn the_table_names_makers_the_registers_of_other_countries_count() {
+    let _g = lock();
+    for (vin, want) in [
+        ("KPTG0B1FS9P000001", "SsangYong Rexton Y200"),
+        ("KPBGA2AE1KP000001", "SsangYong Rexton Y400"),
+        ("XWB4A11BD8A000001", "Daewoo Matiz M100"),
+        ("KMHCF31FPTU000001", "Hyundai Sonata Y3"),
+        ("KMHCF35G01U000001", "Hyundai Accent LC"),
+        ("KMHEU41MPCA000001", "Hyundai Sonata YF"),
+        ("Z94CT41CAER000001", "Hyundai Accent IV"),
+        ("KNADB2222T6000001", "Kia Avella I"),
+        ("ZLA84000001000001", "Lancia Y I"),
+        ("ZLA83500001000001", "Lancia Dedra I"),
+        ("ZHWGE11T06L000001", "Lamborghini Gallardo I"),
+        ("SDLDC4B00T0000001", "TVR Chimaera I"),
+        ("SDLBA0400T0000001", "TVR Chimaera I"),
+        ("SCFAD01A06G000001", "Aston Martin DB9 I"),
+        ("SCCLMDTU0BH000001", "Lotus Evora I"),
+        ("LNNBBDAT1RD000001", "Chery Tiggo 7 I"),
+        ("LGWEF6A57MH000001", "Great Wall Haval H6 III"),
+        ("JMB0NK9801J000001", "Mitsubishi Pajero Sport K90"),
+    ] {
+        assert_eq!(models_of(vin).0, want, "{vin}");
+    }
+    // The code stands for several models: all of them are offered.
+    for (vin, want) in [
+        ("PL1C97SRR1B000001", "Arena|Wira|Satria"),
+        ("LVVDB21B1RD000001", "Tiggo 4|Tiggo 7|5"),
+    ] {
+        assert_eq!(models_of(vin), (want.to_string(), true), "{vin}");
+    }
+    // Uzbekistan built the Matiz on after the time in the catalog: far
+    // outside of it that model is not named.
+    assert_ne!(models_of("XWB4A11BDEA000001").0, "Daewoo Matiz M100");
+}
+
 #[test]
 fn a_volvo_for_europe_names_its_model_at_positions_4_and_5() {
     let _g = lock();
@@ -2121,6 +2163,11 @@ fn cars_of_another_maker_do_not_get_the_codes_of_the_badge() {
         ("Mazda", "Titan", "VII", true),
         ("Mazda", "BT-50", "UN", false),
         ("Mazda", "BT-50", "TF", true),
+        ("Mazda", "121", "DB", false),
+        ("Mazda", "121", "Fiesta", true),
+        // The first Mighty is a Mitsubishi Canter.
+        ("Hyundai", "Mighty", "F24", true),
+        ("Hyundai", "Mighty", "WT1", false),
         ("MG", "Comet EV", "I", true),
         ("MG", "Hector Tomahawk", "I", true),
         ("Dodge", "Attitude (Mexico)", "III (A10)", true),

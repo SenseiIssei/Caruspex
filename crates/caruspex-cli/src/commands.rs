@@ -28,7 +28,7 @@ pub use adapter::{ecus, info, probe};
 pub use custom::{custom, leave_out_alarm_values, list_obdb_packs, load_custom_pids, obdb_query};
 pub use did::{parse_dids, uds_did};
 pub use health::health;
-pub(crate) use health::{HealthRun, run_health};
+pub(crate) use health::{HealthRun, fault_level, run_health};
 pub use kkl::{kkl, kkl_check, tp20};
 pub use lifetime::lifetime;
 pub use live::{clear, live};
@@ -160,6 +160,19 @@ fn fault_text(code: &str, brand: &str) -> String {
     lookup_dtc(code, brand).text
 }
 
+/// The failure type and the class of WWH-OBD, a line each. Empty for cars
+/// that do not send them.
+pub(crate) fn fault_details(f: &Fault) -> Vec<String> {
+    let mut lines = Vec::new();
+    if f.failure_type != 0 {
+        lines.push(f.failure_text());
+    }
+    if let Some(class) = f.emission_class {
+        lines.push(format!("{}: {}", class.label(), class.text()));
+    }
+    lines
+}
+
 fn is_stored(kind: &str) -> bool {
     kind == caruspex_i18n::l("gespeichert", "stored")
 }
@@ -176,6 +189,15 @@ fn json_faults(json: &mut JsonWriter, faults: &[Fault], brand: &str) {
             .field("system", &info.system_name);
         if !f.ecu_source.is_empty() {
             json.field("ecu", &f.ecu).field("ecuSource", &f.ecu_source);
+        }
+        // Only from cars that send them, so that the others look as before.
+        if f.failure_type != 0 {
+            json.field("failureType", &u32::from(f.failure_type))
+                .field("failureText", &f.failure_text());
+        }
+        if let Some(class) = f.emission_class {
+            json.field("emissionClass", class.letter())
+                .field("emissionText", class.text());
         }
         json.end_object();
     }
@@ -222,4 +244,44 @@ pub fn fail(as_json: bool, message: &str, code: i32) -> i32 {
         say(&format!("{message}\n"));
     }
     code
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use caruspex_i18n::{Language, with_language};
+    use caruspex_protocols::obd2::EmissionClass;
+
+    #[test]
+    fn json_has_the_failure_type_and_the_class_only_where_the_car_sends_them() {
+        let plain = Fault {
+            code: "P2002".into(),
+            ..Fault::default()
+        };
+        let full = Fault {
+            failure_type: 0x64,
+            emission_class: Some(EmissionClass::B1),
+            ..plain.clone()
+        };
+        let text = |fault: &Fault| {
+            with_language(Language::English, || {
+                let mut json = JsonWriter::new();
+                json.begin_object();
+                json_faults(&mut json, std::slice::from_ref(fault), "");
+                json.end_object();
+                json.text()
+            })
+        };
+        let before = text(&plain);
+        assert!(!before.contains("failure") && !before.contains("emission"));
+        let after: serde_json::Value = serde_json::from_str(&text(&full)).unwrap();
+        let fault = &after["faults"][0];
+        assert_eq!(fault["code"], "P2002");
+        assert_eq!(fault["failureType"], 0x64);
+        assert_eq!(fault["failureText"], "signal plausibility failure");
+        assert_eq!(fault["emissionClass"], "B1");
+        assert!(fault["emissionText"].as_str().unwrap().contains("too high"));
+        assert!(fault_details(&plain).is_empty());
+        assert_eq!(fault_details(&full).len(), 2);
+    }
 }

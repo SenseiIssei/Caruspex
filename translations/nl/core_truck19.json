@@ -91,7 +91,7 @@
  "c-truck19-90": "Druk in het koelcircuit.",
  "c-truck19-91": "Druk in de luchtketel van het persluchtsysteem.",
  "c-truck19-92": "Gereserveerd, nog niet toegewezen door de norm",
- "c-truck19-93": "Ronde 9-polige diagnoseaansluiting (Deutsch, SAE J1939-13) in de cabine, meestal onder het dashboard aan de bestuurderskant. Zwarte aansluiting (type 1): 250 kbit/s. Groene aansluiting (type 2, vanaf ongeveer 2016): 500 kbit/s, de zwarte stekker past er ook in. Een adapterkabel van 9 pinnen naar een 16-polige OBD-bus verbindt de adapter.",
+ "c-truck19-93": "Ronde 9-polige diagnoseaansluiting (Deutsch, SAE J1939-13) in de cabine, meestal onder het dashboard aan de bestuurderskant. Zwarte aansluiting (type 1): 250 kbit/s. Groene aansluiting (type 2, vanaf ongeveer 2016): 500 kbit/s, hier past alleen de groene stekker, die ook in de zwarte aansluiting past. Een adapterkabel van 9 pinnen naar een 16-polige OBD-bus verbindt de adapter.",
  "c-truck19-94": "SAE J1939 (29 bit, 250 kbaud)",
  "c-truck19-95": "Gekozen versnelling",
  "c-truck19-96": "Speciaal geval, zie de documentatie van de fabrikant",

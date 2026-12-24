@@ -1,0 +1,21 @@
+{
+ "c-can-sticks-1": "Een ander programma gebruikt de CAN-stick. Verbreek daar de verbinding en verbind opnieuw.",
+ "c-can-sticks-2": "CAN FD werkt hier alleen via SocketCAN, J2534-apparaten en candleLight-sticks.",
+ "c-can-sticks-3": "CAN-stick gevonden: %1",
+ "c-can-sticks-4": "CAN-stick gevonden, maar hij kan niet alleen luisteren. Zonder bekende bitsnelheid verstuurt Caruspex niets. Kies de stick en de bitsnelheid zelf onder \"CAN-interface\" (bijna alle auto's: 500 kbit/s).",
+ "c-can-sticks-5": "CAN-stick gevonden, maar op de bus is niets te horen. Zonder bekende bitsnelheid verstuurt Caruspex niets. Zet het contact aan, of kies de stick en de bitsnelheid zelf onder \"CAN-interface\" (bijna alle auto's: 500 kbit/s).",
+ "c-can-sticks-6": "Op dit adres antwoordt geen CAN-interface (GVRET of SLCAN). Een ELM327-adapter hoort onder \"Wifi\".",
+ "c-can-sticks-7": "Op deze poort antwoordt geen CAN-stick (SLCAN of GVRET). Is het de juiste poort? Een CANable met candleLight-firmware staat onder zijn eigen naam in de lijst.",
+ "c-can-sticks-8": "Geen CAN-stick met candleLight-firmware (CANable, CANtact) op USB gevonden.",
+ "c-can-sticks-9": "Onder Linux heeft de kernel een eigen stuurprogramma voor candleLight-sticks: ze verschijnen als SocketCAN-interface (can0).",
+ "c-can-sticks-10": "Kies de bitsnelheid voor deze CAN-interface.",
+ "c-can-sticks-11": "De CAN-stick kan niet worden geopend: ",
+ "c-can-sticks-12": "De CAN-stick antwoordt niet als een candleLight-apparaat. Helpt loskoppelen en opnieuw aansluiten niet, dan staat er andere firmware op.",
+ "c-can-sticks-13": "De CAN-stick heeft deze bitsnelheid niet.",
+ "c-can-sticks-14": "De CAN-stick accepteert de opdracht niet: ",
+ "c-can-sticks-15": "De GVRET-interface antwoordt niet meer.",
+ "c-can-sticks-16": "Er is verkeer op de CAN-bus, maar het is met geen bekende bitsnelheid leesbaar. Daarom verstuurt Caruspex niets. Zijn CAN-H en CAN-L goed aangesloten en zit er geen tweede apparaat op de bus?",
+ "c-can-sticks-17": "Deze CAN-interface kan niet alleen luisteren.",
+ "c-can-sticks-18": "Deze CAN-stick heeft geen CAN FD.",
+ "c-can-sticks-19": "Windows gebruikt voor deze CAN-stick een ander stuurprogramma dan WinUSB. Verwijder het apparaat in Apparaatbeheer (met stuurprogramma) en sluit het opnieuw aan."
+}

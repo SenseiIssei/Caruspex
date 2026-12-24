@@ -318,6 +318,24 @@ pub struct CatalogMatch {
     pub reason: String,
 }
 
+impl CatalogMatch {
+    /// Every generation the VIN fits, the best guess first. Only the one the
+    /// owner picked ("brand|model|generation") when it is among them.
+    pub fn candidates(&self, picked: &str) -> Vec<&'static VehicleGeneration> {
+        let mut out: Vec<&'static VehicleGeneration> = self.generation.into_iter().collect();
+        for &g in &self.alternatives {
+            if !out.iter().any(|have| std::ptr::eq(*have, g)) {
+                out.push(g);
+            }
+        }
+        let key = |g: &VehicleGeneration| format!("{}|{}|{}", g.brand, g.model, g.generation);
+        match out.iter().find(|g| !picked.is_empty() && key(g) == picked) {
+            Some(&g) => vec![g],
+            None => out,
+        }
+    }
+}
+
 /// The newest model year a "still built" generation can have.
 const OPEN_END: i32 = 2027;
 
@@ -1452,10 +1470,8 @@ pub fn diagnosis_text(g: &VehicleGeneration, year: i32) -> String {
         ObdSupport::Manufacturer => {
             out = if c == Connector::Bmw20 {
                 l(
-                    "BMW-Rundstecker mit 20 Polen im Motorraum. Ein ELM327 versteht ihn nicht, dafür \
-                     braucht es ein BMW-Diagnosegerät.",
-                    "BMW round 20-pin plug in the engine bay. An ELM327 does not understand it, that \
-                     takes a BMW diagnostic tool.",
+                    "BMW-Rundstecker mit 20 Polen im Motorraum. Ein ELM327 versteht ihn nicht.",
+                    "BMW round 20-pin plug in the engine bay. An ELM327 does not understand it.",
                 )
             } else if c == Connector::Mb38 {
                 l(

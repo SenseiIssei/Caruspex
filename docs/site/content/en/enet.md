@@ -8,6 +8,10 @@ BMW and Mini from the F series on (about 2008 onwards) have Ethernet at the OBD 
 2. Wait up to a minute: with no DHCP server, Windows, macOS and Linux give the computer an automatic address (169.254.x.x) by themselves.
 3. On the **Connect** page choose **Network cable** and leave the field empty: Caruspex searches the network for the car. If the search finds nothing, type in the car's address.
 
+## Over Wi-Fi, also on a phone
+
+Some ENET adapters open their own Wi-Fi network instead of using a cable. Join it first and switch the ignition on. On an Android phone or an iPhone choose **ENET over Wi-Fi** on the **Connect** page, on a computer **Network cable**. On the iPhone type in the address of the car, because an app may not search the network there. So far this has only been tried against simulated cars, not with a real adapter or phone.
+
 ## What works
 
 - Every control unit over UDS with BMW's addressing, fault codes in BMW's format as ISTA shows them (for example 480A10).

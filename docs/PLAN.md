@@ -1,5 +1,9 @@
 # Caruspex: der große Ausbau
 
+> **In English:** these are my own working notes, in German, kept for the record. Early parts describe the old
+> C++ version, and not every box is up to date. You do not need them to help:
+> [CONTRIBUTING.md](../CONTRIBUTING.md) says where to start, [ARCHITECTURE.md](ARCHITECTURE.md) how Caruspex is built.
+
 Begonnen am 09.11.2026 auf dem Zweig `grosser-ausbau`, Version 0.3.0.
 
 Ziel: Man steckt einen Adapter ein, drückt auf einen Knopf, und Caruspex weiß, welches Auto da hängt, was es kann und was ihm fehlt. Für jedes Fahrzeug, vom Golf 2 mit KKL-Stecker bis zum E-Auto von heute. Die Oberfläche soll sich dabei anfühlen wie Odysync: ruhig, dunkel, mit Bewegung an den richtigen Stellen, und so erklärt, dass auch jemand ohne Werkstatterfahrung versteht, was los ist.

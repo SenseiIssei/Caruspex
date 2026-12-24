@@ -429,8 +429,8 @@ function diagnosisText(data: CatalogData, g: GenRecord, year: number): string {
       break;
     case Support.Manufacturer:
       if (c === Connector.Bmw20) {
-        out = L("BMW-Rundstecker mit 20 Polen im Motorraum. Ein ELM327 versteht ihn nicht, dafür braucht es ein BMW-Diagnosegerät.",
-          "BMW round 20-pin plug in the engine bay. An ELM327 does not understand it, that takes a BMW diagnostic tool.");
+        out = L("BMW-Rundstecker mit 20 Polen im Motorraum. Ein ELM327 versteht ihn nicht.",
+          "BMW round 20-pin plug in the engine bay. An ELM327 does not understand it.");
       } else if (c === Connector.Mb38) {
         out = L("Mercedes-Rundstecker mit 38 Polen im Motorraum. Ein ELM327 versteht ihn nicht, dafür braucht es ein Mercedes-Diagnosegerät.",
           "Mercedes round 38-pin plug in the engine bay. An ELM327 does not understand it, that takes a Mercedes diagnostic tool.");

@@ -17,6 +17,7 @@ import { useSession } from "../state/session";
 import { KklMessage, KklState, PortChoice, noWay, useMessageBox, usePorts } from "./WorkshopShared";
 
 const tr = translator("caruspex::ThrottlePage");
+const tu = translator("caruspex::Usability");
 
 // Absolute throttle position, relative throttle position, engine speed.
 const EOBD_PIDS = [0x11, 0x45, 0x0c] as const;
@@ -166,6 +167,7 @@ export default function ThrottlePage() {
         <div className="ws-bar">
           <Select
             className="ws-grow"
+            aria-label={tu("Messwertblock")}
             value={group}
             onChange={setGroup}
             options={[
@@ -185,7 +187,7 @@ export default function ThrottlePage() {
 
         <div className="ws-bar">
           <span className="ws-caption">{tr("Messwertblock nur ansehen:")}</span>
-          <NumberInput value={watched} min={1} max={255} disabled={running !== ""} onChange={(v) => setWatched(Math.min(255, Math.max(1, Math.round(v))))} />
+          <NumberInput label={tu("Messwertblock")} value={watched} min={1} max={255} disabled={running !== ""} onChange={(v) => setWatched(Math.min(255, Math.max(1, Math.round(v))))} />
           <Button
             icon={running === "watch" ? "stop" : "search"}
             disabled={!kklConnected || running === "basic"}

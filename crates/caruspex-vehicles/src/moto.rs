@@ -93,8 +93,8 @@ const PLUGS: &[MotoPlug] = &[
     MotoPlug {
         brands: &["Harley-Davidson"],
         text: Text::new(
-            "Harley-Davidson: 4-poliger Deutsch-Stecker bis etwa 2013, 6-poliger ab 2014, meist hinter der Seitenverkleidung. Adapterkabel Deutsch 4- oder 6-polig auf OBD-II.",
-            "Harley-Davidson: 4-pin Deutsch plug up to about 2013, 6-pin from 2014, usually behind the side cover. Adapter cable Deutsch 4-pin or 6-pin to OBD-II.",
+            "Harley-Davidson: 4-poliger Deutsch-Stecker, neuere 6-polig (je nach Baureihe ab 2011 bis 2014), meist hinter der Seitenverkleidung. Adapterkabel Deutsch 4- oder 6-polig auf OBD-II.",
+            "Harley-Davidson: 4-pin Deutsch plug, newer ones 6-pin (from 2011 to 2014 on, depending on the series), usually behind the side cover. Adapter cable Deutsch 4-pin or 6-pin to OBD-II.",
         ),
     },
 ];
@@ -144,6 +144,13 @@ pub fn diagnosis_text(g: &VehicleGeneration, year: i32) -> String {
     .to_string();
     out.push(' ');
     out.push_str(plug_text(g.brand));
+    if euro5(g, year) {
+        out.push(' ');
+        out.push_str(l(
+            "Viele Modelle nach Euro 5 haben stattdessen den einheitlichen roten 6-poligen Stecker. Dafür gibt es ein Adapterkabel Euro 5 6-polig auf OBD-II.",
+            "Many Euro 5 models have the common red 6-pin plug instead. For that there is an adapter cable Euro 5 6-pin to OBD-II.",
+        ));
+    }
     out
 }
 

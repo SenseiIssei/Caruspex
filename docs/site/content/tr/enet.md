@@ -8,6 +8,10 @@ F serisinden itibaren BMW ve Mini'lerde (yaklaşık 2008'den sonra) OBD soketind
 2. Bir dakikaya kadar bekleyin: DHCP sunucusu olmadığında Windows, macOS ve Linux bilgisayara kendiliğinden otomatik bir adres (169.254.x.x) verir.
 3. **Bağlan** sayfasında **Ağ kablosu** seçin ve alanı boş bırakın: Caruspex aracı ağda arar. Arama bir şey bulamazsa aracın adresini yazın.
 
+## Wi-Fi üzerinden, telefonda da
+
+Bazı ENET adaptörleri kablo yerine kendi Wi-Fi ağını açar. Önce bu ağa bağlanın ve kontağı açın. Android telefonda veya iPhone'da **Bağlan** sayfasında **Wi-Fi üzerinden ENET**, bilgisayarda **Ağ kablosu** seçin. iPhone'da aracın adresini yazın, çünkü orada bir uygulama ağda arama yapamaz. Şimdiye kadar yalnızca simüle edilmiş araçlarla denendi, gerçek bir adaptör veya telefonla değil.
+
 ## Neler çalışır
 
 - BMW adreslemesiyle UDS üzerinden her kontrol ünitesi, arıza kodları ISTA'nın gösterdiği BMW biçiminde (örneğin 480A10).

@@ -1,0 +1,24 @@
+# Kia EV9 (from 2023): gear and state of AC charging. The other values come with
+# the OBDb pack of the car.
+#
+# A is the first byte after the echoed 62 xx xx; evDash counts the characters of
+# the whole answer, A is characters 6 and 7.
+#
+# Source:
+#   evDash github.com/nickn17/evDash, src/CarKiaEV9.cpp at commit
+#          0f4ca249ff10b539558fa158b4b52b1f8e5f3e1f (MIT, see
+#          data/pids/LICENSE-evDash). The answer it keeps for 7E2 22E004 has 00
+#          in O: P. For 744 22E001 it keeps none.
+# Not listed: DC charging, the OBDb pack has it from the same byte (bit 3).
+# Not tested on a car by us.
+#
+#@ id: kia-ev9
+#@ title_de: Kia EV9 (ab 2023), Fahrstufe und Wechselstromladen
+#@ title_en: Kia EV9 (from 2023), gear and AC charging
+#@ category: custom
+#@ match: Kia|EV9|2023-2026
+Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header,Response,Name DE,ShortName DE
+# Source: evDash CarKiaEV9.cpp, 7E2 22E004 characters 34 to 36
+"Gear selector (0 P or N, 5 D, 7 R)",Gear,22E004,O,0,7,,7E2,7EA,"Fahrstufe (0 P oder N, 5 D, 7 R)",Fahrstufe
+# Source: evDash CarKiaEV9.cpp, 744 22E001 characters 40 to 42
+AC charging state (5 = connected),AC charging,22E001,R,0,255,,744,74C,Zustand des Wechselstromladens (5 = verbunden),AC-Laden

@@ -20,6 +20,7 @@ Date of the last look: 2026-12-23. This page lists every source that was looked 
 | [OBDex](https://github.com/foerbsnavi/OBDex) | CC0 1.0 | Generic codes only, no manufacturer codes. Unchanged since the last import (commit 9ba1ffa, 2026-11-07) | Generic codes (SAE J2012 numbering) |
 | [OBDb](https://github.com/OBDb) | CC BY-SA 4.0, kept apart with its licence | Control unit addresses and live values per model, no fault codes | Control units (addresses as facts), value packs |
 | Californian rules for OBD (13 CCR 2195 ff., table 4) and [zeloscloud/zelos-extension-obd](https://github.com/zeloscloud/zelos-extension-obd) | Law; MIT | Freeze frames and test counters of cars that send emission data over UDS only (SAE J1979-2): the requests from the law, the layout of the answers from the project | Facts only. The layout has one source, and that is a simulation: an answer that does not add up byte by byte is not shown. The list of codes with counters (19 1A) follows a test of [driftregion/iso14229](https://github.com/driftregion/iso14229) (MIT) |
+| UN Regulation 49, annex 9B (OJ L 171, 24.6.2013), [sprinter-wwh-obd](https://github.com/CzarofAK/sprinter-wwh-obd) and [python-udsoncan](https://github.com/pylessard/python-udsoncan) | Law; MIT; MIT | The fault classes A, B1, B2 and C of WWH-OBD and what they mean (law), where severity and failure type stand in the list of codes (Sprinter, udsoncan), which bit is which class (udsoncan) | Facts only, sentences written here. The bits have one source. A car that answers `22 F810` with 01 speaks SAE J1979-2: there the Californian rules ask for all codes with the bit of class A, so no class is shown |
 | [OBDb/SAEJ1979](https://github.com/OBDb/SAEJ1979) and [JiapengLi/dbc](https://github.com/JiapengLi/dbc) | CC BY-SA 4.0; MIT | Position and scale of the battery values of electric cars, PIDs B2 to D2 | Facts only, where both agree. PID B5 (battery current) is left out: they differ by 1600 A. D2 is not in JiapengLi/dbc; [eigger/espcomponents](https://github.com/eigger/espcomponents) (MIT) has it, and Regulation (EU) 2025/1707 gives the same resolution. Both lists copy the same standard, so they rule out slips, not a wrong reading of it: no recorded answer of a car was found except for B2 |
 | [opendbc](https://github.com/commaai/opendbc) | MIT | CAN signals per make | Control units, value packs |
 | [OVMS](https://github.com/openvehicles/Open-Vehicle-Monitoring-System-3), [evDash](https://github.com/nickn17/evDash) | MIT | Battery values of electric cars | Value packs, control units. Not the BMW i3 files of OVMS: by their own README they come from a GPL-3.0 project |
@@ -142,6 +143,8 @@ Some cars carry the badge of one maker and come from another: the Subaru Trezia,
 - Nissan C258E: in the driver assistance of the Ariya (10246446) and in the radar control unit of the Infiniti QX60 (11033024).
 - Chrysler C2210: overheated control unit of the electric power steering (10128936 and three more), but a Hall sensor in the all-wheel drive control unit of the Jeep Renegade 2015 to 2017 and the Fiat 500X 2016 to 2017 (10216321).
 - Chrysler P1634 needs no note: three older versions of the bulletins for the Ram ProMaster City (10148984, 10159947, 10138937) print the text of P1720 behind it, the latest one (10224741, August 2017) corrects it to the watchdog of the transmission control unit, as on the other cars.
+
+**Truck makers with the name of a car brand.** Volvo Trucks and Renault Trucks are companies of their own. They get neither the texts nor the address lists of the Volvo and Renault cars, only the standard meanings (`TRUCK_MAKERS` in `crates/caruspex-data/src/dtc/mod.rs`). VINs that start with VF6 stand on trucks and on vans of Renault, so there the texts of Renault appear only once the model is chosen. None of this was tested on a truck.
 
 **Codes read for some cars only.** Where the sources of a family name only a few model lines, the app adds them behind the text: "documented for: Verona 2005". The list is [scopes.csv](../tools/dtc/scopes.csv), so far for Suzuki and Mitsubishi. Models and years come from the entries of the cited bulletins in NHTSA's data set, so they carry their US names: the Mirage is the Space Star in Europe, the Outlander Sport the ASX. On another car of the brand the code may well mean the same; nobody has read it there.
 
@@ -281,7 +284,7 @@ Generic codes: 31 that only OBDex gave before are now also named by a bulletin a
 
 B0100 to B0134 on 2026-12-23: 51 texts about cameras and sensor cleaning came from OBDex alone, while Toyota, Lexus, GM and Maserati use the first of these numbers for airbags. They are out; the codes now say that the meaning depends on the maker and may concern the airbag system. Toyota and Lexus B0111 and B0116 (side airbag) are in the Toyota table.
 
-Control units: 625 addresses in 35 families, see [Control unit addresses](#control-unit-addresses). Value packs from `data/pids`: 22 (demo car, Hyundai Ioniq 28, Kona and Kia e-Niro, Nissan Leaf, Renault Zoe, Tesla Model 3 and Y; since 2026-12-11 also Jaguar I-PACE, MG4, MG5, two for the Maxus eDeliver 3, Mitsubishi i-MiEV with its twins, Subaru Solterra; since 2026-12-22 the Mazda 6e, Honda e:Ny1, Kia Soul EV, Fiat e-Doblò, Renault Kangoo Z.E., two for the Alfa Romeo Giulia and Stelvio, the e-CMP cars of Opel, Peugeot, Citroën and DS, the Audi e-tron GT), see [Live values](#live-values).
+Control units: 625 addresses in 35 families, see [Control unit addresses](#control-unit-addresses). Value packs from `data/pids`: 36 (demo car, Hyundai Ioniq 28, Kona and Kia e-Niro, Nissan Leaf, Renault Zoe, Tesla Model 3 and Y; since 2026-12-11 also Jaguar I-PACE, MG4, MG5, two for the Maxus eDeliver 3, Mitsubishi i-MiEV with its twins, Subaru Solterra; since 2026-12-22 the Mazda 6e, Honda e:Ny1, Kia Soul EV, Fiat e-Doblò, Renault Kangoo Z.E., two for the Alfa Romeo Giulia and Stelvio, the e-CMP cars of Opel, Peugeot, Citroën and DS, the Audi e-tron GT; since 2026-12-24 the packs of the Hyundai Ioniq 5, Ioniq 6, Ioniq plug-in hybrid and Elantra CN7, of the Kia EV6, EV9 and e-Soul, of doors and gear in the Kona Electric and e-Niro, of the Renault Clio V, Mercedes Sprinter W906, Ram ProMaster and Subaru XV, and two more of the Solterra), see [Live values](#live-values).
 
 Size of the first three imports: the command line program grows from 9.59 to 9.91 MB (9.80 MB without Porsche and Jaguar/Land Rover), its private memory in use stays at about 1 MB (demo car, `read`), because the tables are constant data that is only paged in when a code is looked up. The public site is 390 MB with the 31 new code pages per language; GitHub Pages allows 1 GB.
 
@@ -289,14 +292,15 @@ Size of the fourth import: the command line program grows by 240 KB (10,016,256 
 
 ## Live values
 
-OBDb gives 185,731 values for 643 cars, the packs of `data/pids` 547 more (9 of them only for the demo car) and those of opendbc 145 (listening only). What was decided on 2026-12-11, none of it tried on a car:
+OBDb gives 185,731 values for 643 cars, the packs of `data/pids` 1,520 more (9 of them only for the demo car) and those of opendbc 155 (listening only). What was decided on 2026-12-11, none of it tried on a car:
 
 - **Asked at the broadcast address**: OBDb reads most values of MG at 7DF and names the unit whose answer counts, for example 7ED. Caruspex asks the same way: the request goes to 7DF, only the named unit's answer is taken, and the flow control of a long answer goes to that unit (answer id minus 8, as ISO 15765-4 sets it for 7E8 to 7EF). Checked with the answers OBDb recorded on an MG4, where two units answer the same request. No source shows that the units of the MG4 also answer at their own address, so it is not tried.
 - **Battery current of Jaguar and Land Rover** (7E4, 22490C): OBDb reads it as a signed number. Its own 14 recorded answers of the I-PACE refute that, and OVMS counts from 0x8000: (value - 32768) / 40 A. The I-PACE is corrected. E-PACE, F-PACE, Defender, Discovery, Evoque and Velar have the same line in OBDb but no recorded answer, so the value is left out there until one shows which formula is right.
 - **First battery module of the MG5** (22B001): OBDb looks for it at the charge control (7EC), where every other MG gives the charge current. It is left out there and read from the battery management (7ED), as OVMS does.
 - **Maxus eDeliver 3**: the NCM battery of 2020 and 2021 and the LFP battery since 2022 use different identifiers, so there are two packs by model year.
 - **Alarm at MG**: the OVMS manual (vehicle_mgev/docs/index.rst) names two cases. On the ZS EV for the UK and Europe the horn can go off when the body control unit (740) is polled. On MG4 and MG5 it can go off when the car is polled at all while it is locked and charging. So every MG gets one notice per connection (unlock it, ignition on, do not read it while it is locked and charging), and nothing asks 740 by itself: the unit is marked in the `alarm` column of `data/ecus/mg.csv`, every scan leaves it out and names it, the report too, and the values of OBDb that ask it (also the one at 7DF that takes only its answer) run only when they are picked. Our own packs ask nothing at 740. When the VIN cannot be read and nobody picks MG, Caruspex cannot know the car and the search over all usual addresses asks 740 as well.
-- **Left out**: the Maxus eUniq 5 and 6 (not in the vehicle catalog), values whose scale or unit OVMS itself does not know (named in the head of each file), and everything that can only be heard on the car's own buses.
+- **Added on 2026-12-24**: values after OVMS, evDash, Esco and three smaller MIT and CC BY projects, named in `data/pids/ATTRIBUTION.md`. All Clio V values carry "(unconfirmed)": the formulas are those of the Zoe, OBDb only shows that the car answers. The same formulas are not taken over for the Dacia Sandero III, a car of another make. Bonnet, tailgate, front passenger's door and rear doors of the Kona Electric, e-Niro, Ioniq 5 and EV6 are left out, because OVMS and evDash read them from different bits.
+- **Left out**: the Maxus eUniq 5 and 6 (one source, no recorded answer), values whose scale or unit OVMS itself does not know (named in the head of each file), and everything that can only be heard on the car's own buses.
 
 ## Resetting the service reminder
 
@@ -381,3 +385,37 @@ The Saab 9-3 from 2003 on refuses service 19 (7F 19 11). After that refusal the 
 - Nothing else of service A9 is ever sent, and nothing is cleared or changed.
 
 Size: the command line program grows by 26 KB (9,990,144 to 10,016,256 bytes), its private memory in use stays at about 1 MB; the lists are constant tables.
+
+## Protocols of CAN sticks
+
+Date: 2026-12-24. Only the protocol was taken as facts (numbers of requests, order of bytes); the code is Caruspex's own. Nothing was tried with a real stick yet, only against devices rebuilt in the tests.
+
+| Source | Terms | Used for |
+|---|---|---|
+| [candleLight_fw](https://github.com/candle-usb/candleLight_fw) (c472b91232): `gs_usb.h`, `usbd_gs_can.c`, `can_common.c`, `config.h` | MIT, Copyright (c) 2016 Hubert Denkmair | CANable, CANtact and other sticks with this firmware (`crates/caruspex-net/src/gs_usb.rs`) |
+| [ESP32RET](https://github.com/collin80/ESP32RET) (8865547d17), [M2RET](https://github.com/collin80/M2RET), [SavvyCAN](https://github.com/collin80/SavvyCAN) (39045e315d) | MIT, Copyright (c) Collin Kidder | GVRET over USB and Wi-Fi (`crates/caruspex-net/src/gvret.rs`) |
+| Lawicel CANUSB manual | Public document of the maker, facts only | "L", opening the channel to listen only (SLCAN) |
+
+Looked at and left alone: the WiCAN firmware (GPL-3.0), python-can (LGPL-3.0), `gs_usb.c` of the Linux kernel (GPL-2.0) and the firmwares of the CANable maker (licence unclear). The Intrepid library libicsneo has a clause that allows it with Intrepid's own hardware only.
+
+## Diagnostic plugs of trucks and motorcycles
+
+Date: 2026-12-24. Facts only. Not checked on a vehicle.
+
+| Source | Terms | Used for |
+|---|---|---|
+| [Copperhill Technologies on SAE J1939-13](https://copperhilltech.com/blog/sae-j193913-offboard-diagnostic-connector-deutsch-hd1091939-/) | Public, facts only | Black and green 9-pin plug: which fits which socket |
+| [Regulation (EU) No 44/2014](https://eur-lex.europa.eu/eli/reg_del/2014/44/oj), Annex XII, as amended by (EU) 2018/295 | EU law, reuse allowed | Common plug of motorcycles (ISO 19689) |
+| [Harley-Davidson cable of Autotuner](https://us.autotuner.com/products/harley-davidson-obd-4-6-pin-cable) | Public, facts only | Years of the 4-pin and the 6-pin plug; sellers differ |
+
+## Addresses and services of radio adapters
+
+Date: 2026-12-24. Facts only: an address, a port, the number of a Bluetooth service, a name. Not tried with these adapters.
+
+| Source | Terms | Used for |
+|---|---|---|
+| [WiCAN documentation](https://docs.meatpi.com/) of the maker | Public, facts only | WiCAN: Bluetooth LE service FEE0 and its name, Wi-Fi 192.168.80.1:3333 |
+| [ESP32RET](https://github.com/collin80/ESP32RET) (8865547d17) | MIT | Macchina A0: ELM327 on port 1000, GVRET on 23 |
+| [gocan](https://github.com/roffe/gocan) (e0a004e6a9) | MIT | OBDX Pro: 192.168.4.1:23 |
+| [Page of the first OBDLink WiFi](https://www.scantool.net/obdlink-wifi-scan-tool/) | Public, facts only | 169.254.1.10:23 |
+| [LTSupportAutomotive](https://github.com/mickeyl/LTSupportAutomotive) (bd929fd752) | MIT | UniCarScan as an ELM327 adapter |

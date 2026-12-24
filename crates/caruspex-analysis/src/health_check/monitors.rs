@@ -72,13 +72,6 @@ pub(super) fn check_readiness(c: &mut Ctx) {
         list.de.push_str(name.de);
         list.en.push_str(name.en);
     }
-    let level = if diesel {
-        Level::Warning
-    } else if open.len() == 1 {
-        Level::Info
-    } else {
-        Level::Warning
-    };
     let title = if open.len() == 1 {
         format(
             "1 Bereitschaftstest noch offen",
@@ -101,38 +94,38 @@ pub(super) fn check_readiness(c: &mut Ctx) {
          defect, as long as no faults are stored.",
         &[list],
     );
+    // One open test on a petrol car is the rule of the US EPA for model year
+    // 2001 and later.
     let rule = if diesel {
         format(
-            "Für die Abgasuntersuchung sollten beim Diesel möglichst alle Tests fertig \
-             sein; die genauen Regeln hängen vom Land und der Prüfstelle ab.",
-            "For the emissions test, a diesel should have all monitors complete if \
-             possible; the exact rules depend on the country and the testing station.",
+            "Beim Diesel sollten für die Abgasuntersuchung möglichst alle fertig sein. Die \
+             genauen Regeln hängen vom Land und der Prüfstelle ab.",
+            "For the emissions test, a diesel should have all of them complete if possible. \
+             The exact rules depend on the country and the testing station.",
             &[],
         )
     } else {
         format(
-            "Als Faustregel für die Abgasuntersuchung: Beim Benziner wird oft ein offener \
-             Test hingenommen (so regelt es zum Beispiel die US-Umweltbehörde EPA für \
-             Autos ab Baujahr 2001), mehrere offene Tests meist nicht. Die genauen Regeln \
-             hängen vom Land und der Prüfstelle ab.",
-            "As a rule of thumb for the emissions test: a petrol car is often accepted \
-             with one incomplete monitor (that is the US EPA rule for model year 2001 and \
-             later), with several usually not. The exact rules depend on the country and \
-             the testing station.",
+            "Beim Benziner wird bei der Abgasuntersuchung oft ein offener Test hingenommen \
+             (so die Regel in den USA), mehrere meist nicht. Die genauen Regeln hängen vom Land und der Prüfstelle ab.",
+            "At the emissions test, a petrol car is often accepted with one incomplete \
+             monitor (that is the rule in the USA), with several usually not. The exact rules \
+             depend on the country and the testing station.",
             &[],
         )
     };
-    let advice = rule
-        + format(
-            "Am sichersten ist es, vorher die passenden Fahrten zu machen (siehe Fahrzyklus-Hilfe) \
-             und danach erneut zu prüfen.",
-            "The safest way is to do the matching drives first (see the drive cycle help) and \
-             check again afterwards.",
-            &[],
-        );
+    let explanation = explanation + rule;
+    let advice = format(
+        "Das sind Prüfungen, die das Auto beim Fahren selbst macht. Vor der Abgasuntersuchung \
+         die passenden Fahrten machen und erneut prüfen.",
+        "These are checks the car runs by itself while driving. Before an emissions test, do the \
+         matching drives and check again.",
+        &[],
+    );
     c.add(
         "readiness",
-        level,
+        // No defect, only not finished: it can wait, as in "what to do".
+        Level::Info,
         Area::Readiness,
         title,
         explanation,

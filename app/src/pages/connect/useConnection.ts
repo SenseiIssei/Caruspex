@@ -1,5 +1,6 @@
 // Connecting: the attempt for the chosen way, and the state of the
 // connection from the backend events.
+import { isIos } from "../../lib/platform";
 import { useState, type RefObject } from "react";
 import { call, type ConnectHelp, type ConnectRoute } from "../../api";
 import { t, translator } from "../../i18n";
@@ -7,7 +8,7 @@ import { useBackendEvent } from "../../lib/hooks";
 import { navigate } from "../../shell/nav";
 import { garageStore, rememberedRoute } from "../../state/garage";
 import { applySettings, markConnecting, setProMode, settingsStore } from "../../state/session";
-import { autoBle, canFdPossible, protocolOrderFor, rememberMode, type ConnectLatest, type ConnectOverride } from "./shared";
+import { autoBle, CAN_WIFI, canFdPossible, protocolOrderFor, rememberMode, type ConnectLatest, type ConnectOverride } from "./shared";
 import type { Bluetooth } from "./useBluetooth";
 
 const tr = translator("caruspex::ConnectPage");
@@ -105,7 +106,8 @@ export function useConnection(latest: RefObject<ConnectLatest>, withBluetooth: B
         void call("open_demo", { protocolOrder: order, truck: truckRateArg });
         break;
       case "can": {
-        const device = s.canDevices[s.canIndex]?.spec ?? "";
+        const chosen = override?.canSpec ?? s.canDevices[s.canIndex]?.spec ?? "";
+        const device = chosen === CAN_WIFI ? CAN_WIFI + s.canAddress.trim() : chosen;
         if (!device) {
           showError(tr("Kein CAN-Interface gefunden. Treiber installiert und Gerät eingesteckt?"));
           return;
@@ -123,6 +125,11 @@ export function useConnection(latest: RefObject<ConnectLatest>, withBluetooth: B
       }
       case "enet": {
         const host = s.enetHost.trim();
+        // iOS lets an app search a network only with a permission of Apple's.
+        if (isIos && !host) {
+          showError(tr("Am iPhone kann Caruspex das Auto nicht selbst suchen. Bitte die Adresse des Autos eingeben."));
+          return;
+        }
         markConnecting(host ? t(MW, "Verbinde über ENET mit %1 ...", host) : t(MW, "Suche den BMW über ENET ..."));
         const route = remembered("enet", (r) => !host || r.device === host);
         void call("open_enet", { host, protocolOrder: order, remembered: route });

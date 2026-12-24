@@ -550,5 +550,97 @@
    "hi": "सबसे ज़रूरी बात सबसे ऊपर है।",
    "id": "Yang paling mendesak ada di atas."
   }
+ },
+ {
+  "context": "caruspex::HealthPage",
+  "de": "Liest Fehler und Messwerte. Danach steht hier, was in Ordnung ist und was nicht.",
+  "en": "Reads faults and measured values. Afterwards you see here what is fine and what is not.",
+  "tr": {
+   "es": "Lee los fallos y los valores medidos. Después aquí se ve qué está bien y qué no.",
+   "fr": "Lit les défauts et les valeurs mesurées. Ensuite, vous voyez ici ce qui va et ce qui ne va pas.",
+   "pt": "Lê as falhas e os valores medidos. Depois você vê aqui o que está em ordem e o que não está.",
+   "it": "Legge gli errori e i valori misurati. Poi qui si vede che cosa è a posto e che cosa no.",
+   "nl": "Leest fouten en meetwaarden. Daarna staat hier wat in orde is en wat niet.",
+   "pl": "Odczytuje usterki i wartości pomiarowe. Potem widać tu, co jest w porządku, a co nie.",
+   "cs": "Přečte závady a naměřené hodnoty. Potom tu uvidíte, co je v pořádku a co ne.",
+   "ru": "Считывает неисправности и измеренные значения. После этого здесь видно, что в порядке, а что нет.",
+   "uk": "Зчитує несправності та виміряні значення. Після цього тут видно, що гаразд, а що ні.",
+   "tr": "Arızaları ve ölçüm değerlerini okur. Ardından neyin iyi olduğunu, neyin olmadığını burada görürsünüz.",
+   "ar": "يقرأ الأعطال والقيم المقاسة. بعد ذلك يظهر هنا ما هو سليم وما ليس كذلك.",
+   "zh": "读取故障和测量值。随后这里会显示哪些正常，哪些不正常。",
+   "ja": "故障と測定値を読み取ります。その後、問題のない所とある所がここに表示されます。",
+   "ko": "고장과 측정값을 읽습니다. 그러면 무엇이 정상이고 무엇이 아닌지 여기에 나옵니다.",
+   "hi": "खराबियाँ और मापे गए मान पढ़ता है। उसके बाद यहाँ दिखता है कि क्या ठीक है और क्या नहीं।",
+   "id": "Membaca kesalahan dan nilai terukur. Setelah itu di sini terlihat apa yang baik dan apa yang tidak."
+  }
+ },
+ {
+  "context": "caruspex::HealthPage",
+  "de": "Am besten mit warmem Motor im Stand. Zwischendurch ein paar Sekunden 2500 1/min halten, dann wird das Ergebnis genauer.",
+  "en": "Best with a warm engine while standing still. Hold 2500 rpm for a few seconds in between, that makes the result more precise.",
+  "tr": {
+   "es": "Mejor con el motor caliente y el coche parado. Mantener entretanto 2500 rpm unos segundos hace el resultado más preciso.",
+   "fr": "De préférence moteur chaud, à l'arrêt. Tenir 2500 tr/min quelques secondes pendant la mesure rend le résultat plus précis.",
+   "pt": "De preferência com o motor quente e o carro parado. Manter 2500 rpm por alguns segundos durante a medição deixa o resultado mais preciso.",
+   "it": "Meglio a motore caldo e da fermi. Tenere nel frattempo 2500 giri/min per alcuni secondi rende il risultato più preciso.",
+   "nl": "Het best met warme motor en stilstaande auto. Tussendoor een paar seconden 2500 tpm aanhouden maakt het resultaat nauwkeuriger.",
+   "pl": "Najlepiej z ciepłym silnikiem na postoju. Utrzymanie w trakcie 2500 obr./min przez kilka sekund daje dokładniejszy wynik.",
+   "cs": "Nejlépe se zahřátým motorem a stojícím autem. Když mezitím na pár sekund podržíte 2500 ot/min, bude výsledek přesnější.",
+   "ru": "Лучше всего с прогретым двигателем на месте. Если во время измерения несколько секунд держать 2500 об/мин, результат будет точнее.",
+   "uk": "Найкраще з прогрітим двигуном на місці. Якщо під час вимірювання кілька секунд тримати 2500 об/хв, результат буде точнішим.",
+   "tr": "En iyisi motor sıcakken ve araç dururken. Ölçüm sırasında birkaç saniye 2500 d/dk tutmak sonucu daha kesin yapar.",
+   "ar": "الأفضل والمحرك دافئ والسيارة متوقفة. تثبيت الدوران عند 2500 دورة في الدقيقة لبضع ثوانٍ أثناء القياس يجعل النتيجة أدق.",
+   "zh": "最好在热车且停车时进行。测量过程中保持 2500 转/分几秒钟，结果会更准确。",
+   "ja": "エンジンが温まった状態で、停車中に行うのが最適です。途中で数秒間 2500 rpm を保つと、結果がより正確になります。",
+   "ko": "엔진이 따뜻하고 차가 서 있을 때가 가장 좋습니다. 중간에 몇 초 동안 2500 rpm을 유지하면 결과가 더 정확해집니다.",
+   "hi": "सबसे अच्छा तब, जब इंजन गर्म हो और गाड़ी खड़ी हो। बीच में कुछ सेकंड 2500 rpm बनाए रखने से नतीजा ज़्यादा सटीक होता है।",
+   "id": "Paling baik dengan mesin hangat dan mobil diam. Menahan 2500 rpm beberapa detik di tengah pengukuran membuat hasilnya lebih tepat."
+  }
+ },
+ {
+  "context": "caruspex::HealthPage",
+  "de": "Abgeschlossene Tests",
+  "en": "Completed tests",
+  "tr": {
+   "es": "Pruebas completadas",
+   "fr": "Tests terminés",
+   "pt": "Testes concluídos",
+   "it": "Test completati",
+   "nl": "Afgeronde tests",
+   "pl": "Ukończone testy",
+   "cs": "Dokončené testy",
+   "ru": "Завершённые тесты",
+   "uk": "Завершені тести",
+   "tr": "Tamamlanan testler",
+   "ar": "الاختبارات المكتملة",
+   "zh": "已完成的测试",
+   "ja": "完了したテスト",
+   "ko": "완료된 테스트",
+   "hi": "पूरे हुए टेस्ट",
+   "id": "Tes yang selesai"
+  }
+ },
+ {
+  "context": "caruspex::HealthPage",
+  "de": "Dauer der Messung",
+  "en": "Length of the measurement",
+  "tr": {
+   "es": "Duración de la medición",
+   "fr": "Durée de la mesure",
+   "pt": "Duração da medição",
+   "it": "Durata della misurazione",
+   "nl": "Duur van de meting",
+   "pl": "Czas pomiaru",
+   "cs": "Doba měření",
+   "ru": "Длительность измерения",
+   "uk": "Тривалість вимірювання",
+   "tr": "Ölçüm süresi",
+   "ar": "مدة القياس",
+   "zh": "测量时长",
+   "ja": "測定時間",
+   "ko": "측정 시간",
+   "hi": "मापन की अवधि",
+   "id": "Durasi pengukuran"
+  }
  }
 ]

@@ -16,6 +16,8 @@ import type {
   MonitorRow,
   SerialPortInfo,
 } from "../../types";
+import { rate } from "../../../lib/rating";
+import { faultLevel } from "../advice";
 import { DEMO_VIN, ENGINE_CALIBRATION, ENGINE_CVN, simulate } from "../car";
 import { L } from "../core";
 import { lookupDtc } from "../dtc";
@@ -630,13 +632,7 @@ function checkFaults(c: Ctx): void {
     return;
   }
   for (const f of c.input.faults) {
-    // The database knows how urgent a code is; pending codes count one step
-    // lower, they may still disappear on their own (Worker::runHealthCheck).
-    const severity = lookupDtc(f.code).severity;
-    let level: Level = INFO;
-    if (severity === 4) level = CRITICAL;
-    else if (severity === 3 || severity === 2) level = WARNING;
-    if (f.kind !== "stored" && level === WARNING) level = INFO;
+    const level = faultLevel(lookupDtc(f.code).severity, f.kind !== "pending");
     const meaning =
       f.kind === "permanent"
         ? format(
@@ -652,17 +648,17 @@ function checkFaults(c: Ctx): void {
     const advice =
       level === CRITICAL
         ? format(
-            "Bald in die Werkstatt, und bis dahin möglichst wenig und schonend fahren.",
-            "Have it seen by a garage soon, and until then drive as little and as gently as possible.",
+            "Nicht weiterfahren, Motor aus, Hilfe holen.",
+            "Do not drive on, engine off, get help.",
           )
         : level === WARNING
           ? format(
-              "Bei Gelegenheit prüfen lassen. In der Fehlerliste stehen typische Ursachen.",
-              "Have it checked when convenient. The fault list shows typical causes.",
+              "Weiterfahren geht, aber in den nächsten Wochen ansehen lassen. Typische Ursachen stehen im Fehlerspeicher.",
+              "You can keep driving, but have it looked at in the next few weeks. The fault memory shows typical causes.",
             )
           : format(
-              "Im Auge behalten. Kommt er nach dem Löschen wieder, genauer nachsehen.",
-              "Keep an eye on it. If it comes back after clearing, look into it more closely.",
+              "Kann warten. Kommt er nach dem Löschen wieder, genauer nachsehen.",
+              "This can wait. If it comes back after clearing, look into it more closely.",
             );
     c.add(`fault:${f.code}`, level, same(f.text ? `${f.code} ${f.text}` : f.code), meaning, advice);
   }
@@ -716,7 +712,6 @@ function checkReadiness(c: Ctx): void {
     de: open.map((m) => MONITOR_NAMES[m].de).join(", "),
     en: open.map((m) => MONITOR_NAMES[m].en).join(", "),
   };
-  const level: Level = diesel ? WARNING : open.length === 1 ? INFO : WARNING;
   const title =
     open.length === 1
       ? format("1 Bereitschaftstest noch offen", "1 readiness monitor not complete")
@@ -728,21 +723,18 @@ function checkReadiness(c: Ctx): void {
   );
   const rule = diesel
     ? format(
-        "Für die Abgasuntersuchung sollten beim Diesel möglichst alle Tests fertig sein; die genauen Regeln hängen vom Land und der Prüfstelle ab.",
-        "For the emissions test, a diesel should have all monitors complete if possible; the exact rules depend on the country and the testing station.",
+        "Beim Diesel sollten für die Abgasuntersuchung möglichst alle fertig sein. Die genauen Regeln hängen vom Land und der Prüfstelle ab.",
+        "For the emissions test, a diesel should have all of them complete if possible. The exact rules depend on the country and the testing station.",
       )
     : format(
-        "Als Faustregel für die Abgasuntersuchung: Beim Benziner wird oft ein offener Test hingenommen (so regelt es zum Beispiel die US-Umweltbehörde EPA für Autos ab Baujahr 2001), mehrere offene Tests meist nicht. Die genauen Regeln hängen vom Land und der Prüfstelle ab.",
-        "As a rule of thumb for the emissions test: a petrol car is often accepted with one incomplete monitor (that is the US EPA rule for model year 2001 and later), with several usually not. The exact rules depend on the country and the testing station.",
+        "Beim Benziner wird bei der Abgasuntersuchung oft ein offener Test hingenommen (so die Regel in den USA), mehrere meist nicht. Die genauen Regeln hängen vom Land und der Prüfstelle ab.",
+        "At the emissions test, a petrol car is often accepted with one incomplete monitor (that is the rule in the USA), with several usually not. The exact rules depend on the country and the testing station.",
       );
-  const advice = plus(
-    rule,
-    format(
-      "Am sichersten ist es, vorher die passenden Fahrten zu machen (siehe Fahrzyklus-Hilfe) und danach erneut zu prüfen.",
-      "The safest way is to do the matching drives first (see the drive cycle help) and check again afterwards.",
-    ),
+  const advice = format(
+    "Das sind Prüfungen, die das Auto beim Fahren selbst macht. Vor der Abgasuntersuchung die passenden Fahrten machen und erneut prüfen.",
+    "These are checks the car runs by itself while driving. Before an emissions test, do the matching drives and check again.",
   );
-  c.add("readiness", level, title, explanation, advice);
+  c.add("readiness", INFO, title, plus(explanation, rule), advice);
 }
 
 function checkHistory(c: Ctx): void {
@@ -1348,7 +1340,9 @@ function checkMode06(c: Ctx): void {
     evaluated++;
     const id = `mode06:${hex2(r.componentId)}:${hex2(r.testId)}`;
     const name = same(r.component ? (r.name ? `${r.component}: ${r.name}` : r.component) : r.name);
-    const measured = format("Gemessen {} {}, erlaubt {} bis {}.", "Measured {} {}, allowed {} to {}.", [
+    const part = r.component ? same(r.component) : name;
+    const measured = format("{}: gemessen {} {}, erlaubt {} bis {}.", "{}: measured {} {}, allowed {} to {}.", [
+      name,
       number(r.value, 3),
       same(r.unit),
       number(r.minimum, 3),
@@ -1359,7 +1353,7 @@ function checkMode06(c: Ctx): void {
       c.add(
         id,
         WARNING,
-        format("Prüfung nicht bestanden: {}", "Test failed: {}", [name]),
+        format("Wert außerhalb der Grenzen: {}", "Value outside its limits: {}", [part]),
         plus(
           format(
             "Das Steuergerät hat diesen Wert außerhalb seiner Grenzen gemessen. Meist folgt bald ein Fehlercode.",
@@ -1384,7 +1378,7 @@ function checkMode06(c: Ctx): void {
       c.add(
         id,
         INFO,
-        format("Knapp an der Grenze: {}", "Close to the limit: {}", [name]),
+        format("Knapp an der Grenze: {}", "Close to the limit: {}", [part]),
         plus(
           format(
             "Die Prüfung ist bestanden, aber der Wert liegt weniger als 10 % von seiner Grenze entfernt. So kündigen sich Fehler oft lange vor der Warnlampe an.",
@@ -1504,27 +1498,9 @@ function runAnalysis(input: HealthInput): HealthRow {
   // Array.prototype.sort is stable, like std::stable_sort.
   const findings = [...c.findings].sort((a, b) => b.level - a.level);
 
-  // score() of HealthCheck.cpp.
-  let penalty = 0;
-  let worst: Level = GOOD;
-  let warnings = 0;
-  let criticals = 0;
-  for (const f of findings) {
-    if (f.level > worst) worst = f.level;
-    if (f.level === INFO) penalty += 3;
-    else if (f.level === WARNING) {
-      penalty += 12;
-      warnings++;
-    } else if (f.level === CRITICAL) {
-      penalty += 30;
-      criticals++;
-    }
-  }
-  let score = Math.max(0, Math.min(100, 100 - penalty));
-  // A single serious finding must not hide behind many good ones.
-  if (worst === CRITICAL) score = Math.min(score, 49);
-  else if (worst === WARNING) score = Math.min(score, 84);
-  const grade: 0 | 1 | 2 = worst === CRITICAL ? 2 : worst === WARNING ? 1 : 0;
+  const { score, grade } = rate(findings.map((f) => f.level));
+  const warnings = findings.filter((f) => f.level === WARNING).length;
+  const criticals = findings.filter((f) => f.level === CRITICAL).length;
   let summary: Phrase;
   if (grade === 0) {
     summary = format("Alles im grünen Bereich. {} Prüfungen gemacht, nichts, was Sorgen machen müsste.", "All good. {} checks done, nothing to worry about.", [
@@ -1540,8 +1516,8 @@ function runAnalysis(input: HealthInput): HealthRow {
   } else {
     summary =
       criticals === 1
-        ? format("Ein Punkt braucht bald Aufmerksamkeit, bitte zuerst ansehen.", "One point needs attention soon, please look at it first.")
-        : format("{} Punkte brauchen bald Aufmerksamkeit, bitte zuerst ansehen.", "{} points need attention soon, please look at them first.", [
+        ? format("Ein Punkt ist dringend, bitte zuerst ansehen.", "One point is urgent, please look at it first.")
+        : format("{} Punkte sind dringend, bitte zuerst ansehen.", "{} points are urgent, please look at them first.", [
             number(criticals, 0),
           ]);
   }
@@ -1722,7 +1698,10 @@ export const diagnoseHandlers: PartialHandlers = {
   list_j2534_devices: () => DEMO_J2534.map((d) => ({ ...d })),
   // SocketCAN only exists on Linux; the demo behaves like a Windows PC.
   list_socketcan_interfaces: () => [],
-  list_can_vendor_channels: () => [{ label: "PCAN · USB1", spec: "pcan:USB1" }],
+  list_can_vendor_channels: () => [
+    { label: "CANable / candleLight · canable gs_usb", spec: "gsusb:0031" },
+    { label: "PCAN · USB1", spec: "pcan:USB1" },
+  ],
   scan_ble: async ({ milliseconds }) => {
     emit("busy", { active: true });
     await wait(Math.min(milliseconds, 2500));

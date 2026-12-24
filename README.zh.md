@@ -7,10 +7,10 @@
 [![Build](https://github.com/SenseiIssei/Caruspex/actions/workflows/build.yml/badge.svg)](https://github.com/SenseiIssei/Caruspex/actions/workflows/build.yml)
 ![Rust](https://img.shields.io/badge/Rust-2024-orange)
 ![Tauri 2](https://img.shields.io/badge/Tauri-2-24c8db)
-![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey)
+![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20macOS%20%7C%20Android-lightgrey)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-适用于 Windows、Linux 和 macOS 的开源车辆诊断软件，用 Rust 编写，界面基于 Tauri 2。
+适用于 Windows、Linux、macOS 和 Android 的开源车辆诊断软件，用 Rust 编写，界面基于 Tauri 2。
 一根线缆或一个适配器，一个应用：读取和清除故障码，查看实时传感器数据，
 检查排放就绪状态，还能通过 K-Line 线缆在字节层面与大众/奥迪的控制单元通信。
 
@@ -43,11 +43,13 @@ Caruspex 会列出找到的设备，点一下即可连接。它只读取；清�
 <!-- docs -->
 **文档：** [安装、入门、每种适配器和接口、隐私、常见问题](https://senseiissei.github.io/Caruspex/zh/index.html)，提供全部 18 种语言。
 
+**Wiki：** [应用的每个页面、所有适配器、命令行以及 Caruspex 的构建方式](https://github.com/SenseiIssei/Caruspex/wiki/Home-zh)。
+
 **无需安装：** [Caruspex Web](https://senseiissei.github.io/Caruspex/web/index.html?lang=zh) 在 Chrome 或 Edge 中读取和清除故障码（原型），[故障码数据库](https://senseiissei.github.io/Caruspex/zh/dtc/index.html) 解释了 3400 多个通用故障码，每个都有单独的页面。
 <!-- /docs -->
 
 <!-- contrib -->
-**参与贡献：** 欢迎提交代码、翻译和测试报告，见 [CONTRIBUTING.md](CONTRIBUTING.md)（英文）。
+**参与贡献：** 欢迎提交代码、翻译和测试报告，见 [CONTRIBUTING.md](CONTRIBUTING.md)（英文）。提问、想法和用车体验请到 [Discussions](https://github.com/SenseiIssei/Caruspex/discussions)。
 <!-- /contrib -->
 
 <!-- ask -->
@@ -66,7 +68,7 @@ Caruspex 会列出找到的设备，点一下即可连接。它只读取；清�
 
 ### 认得你的车
 - 连接后，Caruspex 读取 VIN 并告诉你这是哪辆车：品牌、车型、世代、年款。
-- 目录收录 94 个品牌、超过 2,100 个车型世代，从 1980 年到今天，包括已经不存在的品牌。
+- 目录收录 569 个品牌、超过 8,600 个车型世代，从 1980 年到今天，包括已经不存在的品牌。
 - 每个世代都写明：用哪种诊断接口、在哪里、哪种协议，以及 OBD-II、KKL 线缆还是只有厂家自己的工具才能用。
 - 可检查任意 VIN：厂家、国家、年款、校验位、车型代码。
 - 车库用 VIN 认出每辆车，并保存它的检查历史和里程表读数。
@@ -269,11 +271,11 @@ KKL 线缆把 K-Line 原样透传，所以 Caruspex 可以自己说这个协议�
 - **一套翻译**：核心和界面共用 `translations/<code>/` 中的同一批翻译文件，
   共 18 种语言。核心按英文文本查找文本，界面
   用同样的文件生成自己的词库。
-- **认得每一辆车**：包含 365 个厂家代码的 VIN 解码器，以及 1980 年以来
-  超过 2,100 个车型世代的目录，能告诉你连接的是哪辆车、哪些功能可用。
+- **认得每一辆车**：包含 1,280 个厂家代码的 VIN 解码器，以及 1980 年以来
+  超过 8,600 个车型世代的目录，能告诉你连接的是哪辆车、哪些功能可用。
 - **内置演示车辆**：进程内的 ELM327，带有 CAN 上的发动机和变速箱，
   无需硬件就能试用所有功能。
-- **数据是生成的，不是手敲的**：约 9,700 个故障码，其中很多由 `tools/gen_dtc.py` 根据规则化的代码族
+- **数据是生成的，不是手敲的**：约 16,000 个故障码，其中很多由 `tools/gen_dtc.py` 根据规则化的代码族
   （每缸、每排、每个氧传感器）计算得出。
 
 ## 技术栈
@@ -287,7 +289,7 @@ KKL 线缆把 K-Line 原样透传，所以 Caruspex 可以自己说这个协议�
 | 构建 | Cargo 工作区，界面用 npm |
 | 测试 | 针对模拟 ECU、假网关和假 J2534 驱动的 `cargo test` |
 | 工具 | Python 3（代码和表格生成器、翻译检查、ELM327 模拟器） |
-| 平台 | Windows 10 和 11、Linux、macOS |
+| 平台 | Windows 10 和 11、Linux、macOS、Android |
 
 <!-- tested -->
 ## 实测情况
@@ -320,7 +322,9 @@ Caruspex 是我利用业余时间开发的个人爱好项目。有些事情我�
 - **告诉我开放的资料来源。** 厂家专用故障码（例如 BMW、Opel、Renault、PSA 和 Volvo）、OBD 接口的确切位置以及更多车型的信号，只会从可以自由使用的来源（CC0、CC BY、CC BY-SA、MIT 或公有领域）收录。如果你知道这样的来源，请开一个附带链接的 issue。告诉我你自己车上的接口在哪里也很有帮助。
 - **改进翻译。** Caruspex 支持 18 种语言，其中大多数还没有母语者检查过。如果你的语言里有读起来别扭的地方，[translations/TRANSLATING.md](translations/TRANSLATING.md) 说明了如何修正。
 - **代码。** 欢迎提交 pull request，见 [CONTRIBUTING.md](CONTRIBUTING.md)。
-- **请我喝杯咖啡。** Caruspex 免费，并将一直免费。如果它帮你省了一趟修理厂，可以在 [Ko-fi](https://ko-fi.com/senseiissei) 上支持它。
+- **请我喝杯咖啡。** Caruspex 免费，并将一直免费。如果它帮你省了一趟修理厂，可以在 [GitHub Sponsors](https://github.com/sponsors/SenseiIssei) 或 [Ko-fi](https://ko-fi.com/senseiissei) 上支持它。
+
+[![Sponsors](https://senseiissei.github.io/Caruspex/sponsors.svg)](https://github.com/sponsors/SenseiIssei)
 <!-- /help -->
 
 ## 下载
@@ -417,7 +421,7 @@ CI（`.github/workflows/build.yml`）先在 Linux 上运行格式检查、生成
 cargo test --workspace
 ```
 
-大约 370 个测试在几秒钟内跑完，全都不需要车。它们覆盖 ELM327 响应解析器、故障码
+大约 1,260 个测试在几分钟内跑完，全都不需要车。它们覆盖 ELM327 响应解析器、故障码
 解码、PID 转换、车辆档案和 VIN 解码器、针对演示车辆的 OBD-II 和 UDS 服务、
 针对模拟控制单元的完整 KWP1281 和 KWP2000 会话、针对假网关的 ENET（HSFZ）和 DoIP、
 针对假驱动的 SLCAN 和 J2534 路径、记录和回放，以及分析（健康检查、蓄电池测试、

@@ -8,6 +8,10 @@ BMW e Mini dalla serie F in poi (dal 2008 circa) hanno Ethernet sulla presa OBD.
 2. Aspetta fino a un minuto: senza server DHCP, Windows, macOS e Linux danno da soli al computer un indirizzo automatico (169.254.x.x).
 3. Nella pagina **Collega** scegli **Cavo di rete** e lascia vuoto il campo: Caruspex cerca l'auto in rete. Se la ricerca non trova niente, scrivi l'indirizzo dell'auto.
 
+## Via Wi-Fi, anche sul telefono
+
+Alcuni adattatori ENET aprono una propria rete Wi-Fi invece di usare un cavo. Collegati prima a quella rete e accendi il quadro. Su un telefono Android o un iPhone scegli **ENET via Wi-Fi** nella pagina **Collega**, sul computer **Cavo di rete**. Su iPhone scrivi l'indirizzo dell'auto, perché lì un'app non può cercare nella rete. Finora è stato provato solo con auto simulate, non con un adattatore o un telefono veri.
+
 ## Cosa funziona
 
 - Tutte le centraline via UDS con l'indirizzamento di BMW, codici errore nel formato BMW come li mostra ISTA (per esempio 480A10).

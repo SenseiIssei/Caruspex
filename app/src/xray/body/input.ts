@@ -2,6 +2,7 @@
 // computes the mesh, so nothing in here may be a function.
 import { makeHull, type CarLayout, type Hull } from "../layout";
 import type { HeavyPlan, HeavySpec } from "../heavy";
+import type { Scale } from "../scale";
 import type { Profile, Shape } from "../shape";
 
 export interface BodyInput {
@@ -12,6 +13,9 @@ export interface BodyInput {
   shape: Shape;
   frontAxle: number;
   rearAxle: number;
+  // The axles whose wheels have an opening in the side, front and rear: a
+  // wheel in the middle of the body has none.
+  arches: { front: number[]; rear: number[] };
   // Radius of the wheels.
   wheel: number;
   // A truck or bus (heavy/index.ts).
@@ -30,6 +34,9 @@ export interface HeavyInput {
   lamp: [number, number, number, number, number, number] | null;
   // Traction batteries on the roof of a bus: length and outer edge.
   packs: [number, number] | null;
+  // A light truck is built in the size of a big one and brought to its own
+  // at the end.
+  scale?: Scale;
 }
 
 function heavyInput(layout: CarLayout): HeavyInput | undefined {
@@ -51,8 +58,10 @@ function heavyInput(layout: CarLayout): HeavyInput | undefined {
 }
 
 export function bodyInput(layout: CarLayout): BodyInput {
+  if (layout.heavy?.body) return layout.heavy.body;
   const { hull, shape, frontAxle, rearAxle } = layout;
-  return { length: hull.length, width: hull.width, height: hull.height, profile: hull.profile, shape, frontAxle, rearAxle, wheel: layout.wheels[0]!.radius, heavy: heavyInput(layout) };
+  const at = (front: boolean) => [...new Set(layout.wheels.filter((w) => w.front === front && !w.tucked).map((w) => w.center[0]))];
+  return { length: hull.length, width: hull.width, height: hull.height, profile: hull.profile, shape, frontAxle, rearAxle, arches: { front: at(true), rear: at(false) }, wheel: layout.wheels[0]!.radius, heavy: heavyInput(layout) };
 }
 
 export const hullOf = (b: BodyInput): Hull => makeHull(b.length, b.width, b.height, b.profile);

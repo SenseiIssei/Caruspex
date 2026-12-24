@@ -6,7 +6,7 @@ Certains adaptateurs ouvrent leur propre réseau Wi-Fi. L'ordinateur s'y connect
 
 1. Branchez l'adaptateur et mettez le contact. Au bout de quelques secondes, un réseau Wi-Fi apparaît, souvent nommé `WiFi_OBDII`, `V-LINK` ou d'après le fabricant.
 2. Connectez votre ordinateur à ce réseau. Il n'a pas d'accès à internet, votre système peut donc signaler une connexion limitée : c'est normal.
-3. Dans Caruspex, choisissez **Wi-Fi** sur la page **Connecter**. La plupart des adaptateurs utilisent l'adresse `192.168.0.10` et le port `35000` ; c'est préréglé. Si le vôtre en utilise une autre (par exemple `192.168.4.1`), saisissez-la sous la forme `address:port`.
+3. Dans Caruspex, choisissez **Wi-Fi** sur la page **Connecter**. La plupart des adaptateurs utilisent l'adresse `192.168.0.10` et le port `35000` ; c'est préréglé. Si vous laissez cette adresse, Caruspex essaie aussi d'autres adresses connues. Si le vôtre en utilise une autre (par exemple `192.168.4.1`), saisissez-la sous la forme `address:port`.
 
 ## Conseils
 

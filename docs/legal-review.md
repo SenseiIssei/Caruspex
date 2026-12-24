@@ -46,7 +46,7 @@ macOS, Android). This is a technical review against the licence texts and source
   non-affiliation and safety note was added.
 - Attribution notes in `crates/caruspex-vehicles/src/vin.rs` (Wikibooks WMI list, CC BY-SA 4.0) and
   `crates/caruspex-record/tests/custom_pids.rs` (OBDb test cases, CC BY-SA 4.0).
-- A first name in PLAN.md and in two test strings was replaced.
+- A first name in docs/PLAN.md and in two test strings was replaced.
 
 ## Open points for the owner, by risk
 
@@ -118,6 +118,9 @@ macOS, Android). This is a technical review against the licence texts and source
    models as well: that of Ukraine (data.gov.ua, Creative Commons Attribution) and that of Spain (MATRABA through
    datos.gob.es, CC BY 4.0, the VIN is blacked out from position 11 on). Again only counts of patterns, no VIN, no row
    of a single car. Both are named in the head of `data/vin/models.csv` and in the notices.
+   **Sixth round (2026-12-24).** 765 more rows from the same registers and the NHTSA complaints, no new source.
+   Patterns of Brazilian Fiats that were only seen in auction lists of two state traffic offices were left out, because
+   no free licence was found for those lists.
 4. **Manufacturer fault code texts: resolved as own compilation (2026-11-20).** No freely licensed data set of
    manufacturer codes exists (OBDb and Wikidata hold none; the open source scan tools with code lists are GPL).
    All 298 codes are kept as Caruspex's own compilation of facts (code number and meaning) in its own words;
@@ -406,7 +409,12 @@ macOS, Android). This is a technical review against the licence texts and source
     It was missing from this list. Read again at commit f7efeb42455a for issue 69: its
     block reader does not know the repeated block start of the Climatronic, so that part rests on the bytes users
     reported in issues 69 and 136 alone.
-20. **Defects per model generation at the British test (2026-12-24).** `data/defects` rests on "Anonymised MOT tests
+20. **CAN sticks without a maker's driver (2026-12-24).** One new crate, `nusb` 0.2.10 (Apache-2.0 OR MIT), only in the
+    programs for Windows and macOS; it brings second versions of io-kit-sys and mach2 (MIT, BSD or Apache-2.0). The
+    protocols of candleLight and GVRET were read in firmware under the MIT licence, the listen-only command of SLCAN
+    in the maker's public manual; no code was copied and nothing of a maker is shipped. Sources and what was left
+    alone (GPL, LGPL and unclear licences): [code-sources.md](code-sources.md#protocols-of-can-sticks).
+21. **Defects per model generation at the British test (2026-12-24).** `data/defects` rests on "Anonymised MOT tests
     and results" of the DVSA, tests of 2024. data.gov.uk names the UK Open Government Licence v3.0 for it. The data
     set and its user guide ask for no wording of their own, so the sentence of the licence is used word for word,
     with a link to the licence: in the card of the app, in the PDF, in `data/defects/README.md` and in the notices.

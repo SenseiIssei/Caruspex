@@ -34,7 +34,7 @@ Up to Android 11 the system lets an app find Bluetooth LE adapters only with the
 
 ## Problem reports only on request
 
-If something does not work or Caruspex crashes, **Report a problem** makes a report on your computer: version, system, language, the open page, the error, the kind of adapter, the protocol, make, model and year of the car, and the last requests to the car with their answers. Cut out are the last six digits of the VIN, serial numbers, the immobiliser number, addresses, the name of the adapter, your garage notes and your home folder. **What is sent?** shows the exact text. You can copy it, save it or report it on GitHub, where it is public.
+If something does not work or Caruspex crashes, **Report a problem** makes a report on your computer: version, system, language, the open page, the error, the kind of adapter, the protocol, make, model and year of the car, and the last requests to the car with their answers. Cut out are the last six digits of the VIN, serial numbers, the immobiliser number, addresses, the name of the adapter, your garage notes and your home folder. **What is sent?** shows the exact text. You can copy it, save it or report it on GitHub, where it is public. On Android, the iPhone and the Mac it also says whether Caruspex may use Bluetooth. You can send it by mail as well; the project then sees your mail address.
 
 Caruspex cannot send reports itself yet, because there is no server for them. Once there is one, the window also shows **Send anonymously**. Before that, this page will name who runs the server, where it stands and how long reports are kept.
 

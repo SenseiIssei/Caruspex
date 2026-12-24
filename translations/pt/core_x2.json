@@ -80,7 +80,7 @@
  "c3535": "Não foi possível conectar a %1. O adaptador está pareado no sistema (PIN geralmente 1234 ou 0000)?",
  "c3537": "Nenhum canal serial para OBD foi encontrado neste dispositivo. É um adaptador OBD com Bluetooth LE?",
  "c3539": "O dispositivo não informou seus serviços.",
- "c3541": "Este computador não tem Bluetooth LE que o Caruspex possa usar.",
+ "c3541": "Este dispositivo não tem Bluetooth LE que o Caruspex possa usar.",
  "c3536": "O Bluetooth clássico direto não é suportado neste sistema. Ligue um adaptador emparelhado através da sua porta série (cabo).",
  "c3538": "O adaptador não responde, por isso não pode ser testado.",
  "c3540": "O dispositivo não parece um adaptador OBD. O Caruspex não envia nada para dispositivos desconhecidos.",
