@@ -532,6 +532,49 @@ fn a_program_that_cannot_ask_clears_nothing() {
 }
 
 #[test]
+fn without_a_backup_nothing_is_cleared() {
+    let folder = Folder::new("no-backup");
+    std::fs::create_dir_all(&folder.0).unwrap();
+    // A file where the folder should be.
+    let blocked = folder.0.join("taken");
+    std::fs::write(&blocked, "").unwrap();
+    let config = Config {
+        clear_dir: Some(blocked),
+        ..Config::default()
+    };
+    let mut p = Program::legacy(config, json!({"elicitation": {}}));
+    let c = p.connect("demo");
+    let before = count(&mut p, &c);
+    // The answer is the refusal, no question comes first.
+    let text = p.bad("clear_fault_codes", json!({"connection": c}));
+    assert!(text.contains("could not be saved"), "{text}");
+    assert_eq!(count(&mut p, &c), before);
+    p.end();
+}
+
+/// The AI fills in the arguments, so none of them may count as a yes or pick
+/// a single control unit.
+#[test]
+fn no_argument_of_the_ai_is_a_yes() {
+    let folder = Folder::new("arguments");
+    let mut p = Program::legacy(clearing(&folder), json!({"elicitation": {}}));
+    let c = p.connect("demo");
+    let before = count(&mut p, &c);
+    for (name, value) in [
+        ("confirm", json!(true)),
+        ("clear", json!(true)),
+        ("unit", json!("7E0")),
+    ] {
+        let mut arguments = json!({"connection": c});
+        arguments[name] = value;
+        p.bad("clear_fault_codes", arguments);
+    }
+    assert_eq!(count(&mut p, &c), before);
+    assert!(folder.files().is_empty());
+    p.end();
+}
+
+#[test]
 fn the_old_way_asks_with_a_request() {
     let folder = Folder::new("legacy");
     let mut p = Program::legacy(clearing(&folder), json!({"elicitation": {}}));
