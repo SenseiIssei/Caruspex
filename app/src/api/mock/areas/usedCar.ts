@@ -582,6 +582,7 @@ export const usedCarHandlers: PartialHandlers = {
   read_lifetime: () => {
     emit("lifetime", { row: link.connected ? demoLifetime() : null });
   },
+  picked_model: () => undefined,
   run_used_car_check: ({ papersVin }) => {
     void usedCarCheck(papersVin);
   },

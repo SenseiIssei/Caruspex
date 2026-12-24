@@ -141,6 +141,10 @@ export interface ShapeSpec {
   // (pickups too).
   spare: boolean;
   frame: boolean;
+  // Where the wheels stand: one in the middle in front or at the back, a rear
+  // pair close together under the tail (an Isetta), two steered axles in
+  // front (six; frontAxle is the foremost).
+  wheels: "four" | "one-front" | "one-rear" | "close-rear" | "six";
   // Exponent of the cross-section: 5 a car's rounded flanks and roof
   // edges, more for a box (an off-roader, a van, a truck's cab).
   section: number;
@@ -168,11 +172,11 @@ export interface Shape extends ShapeSpec {
 
 // --- Defaults ----------------------------------------------------------------------
 
-type Traits = "cab" | "highRoof" | "sliding" | "spare" | "frame" | "section";
+type Traits = "cab" | "highRoof" | "sliding" | "spare" | "frame" | "wheels" | "section";
 type BodySpec = Omit<ShapeSpec, "headlight" | "taillight" | "grille" | Traits>;
 
 // Most bodies have none of these; the body defaults switch them on.
-const TRAITS: Pick<ShapeSpec, Traits> = { cab: "double", highRoof: false, sliding: false, spare: false, frame: false, section: 5 };
+const TRAITS: Pick<ShapeSpec, Traits> = { cab: "double", highRoof: false, sliding: false, spare: false, frame: false, wheels: "four", section: 5 };
 
 const BASE: Record<BodyType, BodySpec> = {
   [BodyType.Hatchback]: {

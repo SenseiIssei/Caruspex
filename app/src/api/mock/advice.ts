@@ -447,8 +447,8 @@ function busText(error: string): string {
 
 function foundLines(f: ConnectFacts): string[] {
   const out: string[] = [];
-  if (f.portsFound === 0) out.push(L("Am Rechner ist kein Anschluss zu sehen.", "No port shows up on this computer."));
-  else if (f.portsFound !== undefined) out.push(args(L("Anschlüsse am Rechner: %1", "Ports on this computer: %1"), String(f.portsFound)));
+  if (f.portsFound === 0) out.push(L("Es ist kein Anschluss zu sehen.", "No port shows up."));
+  else if (f.portsFound !== undefined) out.push(args(L("Gefundene Anschlüsse: %1", "Ports found: %1"), String(f.portsFound)));
   if (f.deviceFound === false) out.push(L("Kein Bluetooth-Adapter in der Nähe gefunden.", "No Bluetooth adapter found nearby."));
   if (f.portOpened === false && f.portBusy) out.push(L("Der Anschluss ist von einem anderen Programm belegt.", "Another program is using the port."));
   else if (f.portOpened === false) out.push(L("Die Verbindung zum Adapter ließ sich nicht öffnen.", "The connection to the adapter could not be opened."));
@@ -586,8 +586,8 @@ export function connectHelp(f: ConnectFacts): ConnectHelp {
         check(
           "bluetooth",
           f.deviceFound === true || opened ? "fine" : "check",
-          L("Bluetooth am Rechner", "Bluetooth on this computer"),
-          L("Bluetooth muss am Rechner eingeschaltet sein.", "Bluetooth must be switched on on this computer."),
+          L("Bluetooth", "Bluetooth"),
+          L("Bluetooth muss eingeschaltet sein.", "Bluetooth must be switched on."),
         ),
       );
       items.push(
@@ -616,8 +616,8 @@ export function connectHelp(f: ConnectFacts): ConnectHelp {
           opened ? "fine" : "problem",
           L("WLAN des Adapters", "The adapter's Wi-Fi"),
           L(
-            "Der Rechner muss mit dem WLAN des Adapters verbunden sein (oft WiFi_OBDII), nicht mit dem Heimnetz.",
-            "The computer must be connected to the adapter's Wi-Fi (often WiFi_OBDII), not to the home network.",
+            "Handy oder Rechner müssen mit dem WLAN des Adapters verbunden sein (oft WiFi_OBDII), nicht mit dem Heimnetz.",
+            "The phone or computer must be connected to the adapter's Wi-Fi (often WiFi_OBDII), not to the home network.",
           ),
         ),
       );

@@ -20,6 +20,7 @@ import { LifetimeCard } from "./LifetimeCard";
 import "./TripPage.css";
 
 const tr = translator("caruspex::TripPage");
+const tu = translator("caruspex::Usability");
 
 // What the trip computer can use. The worker skips what the car lacks.
 const TRIP_PIDS = [0x0d, 0x5e, 0x10, 0x0c, 0x0b, 0x0f, 0x04, 0x2f];
@@ -231,6 +232,7 @@ export default function TripPage() {
             </div>
             <div className="row wrap-row trip-setup">
               <Select<FuelType>
+                aria-label={t("caruspex::Lifetime", "Kraftstoff")}
                 value={setup.fuel}
                 disabled={locked}
                 options={[
@@ -239,9 +241,10 @@ export default function TripPage() {
                 ]}
                 onChange={(fuel) => change({ fuel })}
               />
-              <NumberInput value={setup.price} min={0} max={5} step={0.01} decimals={3} suffix={tr(" €/l").trim()} onChange={(price) => change({ price })} />
+              <NumberInput label={tu("Preis je Liter")} value={setup.price} min={0} max={5} step={0.01} decimals={3} suffix={tr(" €/l").trim()} onChange={(price) => change({ price })} />
               <span title={tr("Nur nötig, wenn das Auto weder Durchfluss noch Luftmasse meldet.")}>
                 <NumberInput
+                  label={tu("Hubraum")}
                   value={setup.displacement}
                   min={0}
                   max={8}

@@ -250,6 +250,9 @@ GMC,Caballero,I,1978,1987,pickup,PD,,none>other@1981,,Chevrolet El Camino,Stecke
 GMC,Syclone,I,1991,1991,pickup,P,,other,,,,,,,"Wikipedia en, GMC Syclone, rev 1389338505 (CC BY-SA, nur Fakten)"
 GMC,Typhoon,I,1992,1993,suv,P,,other,,,,,,,"Wikipedia en, GMC Typhoon, rev 1389338501 (CC BY-SA, nur Fakten)"
 Beaumont,Beaumont,I,1966,1969,sedan,P,,none,,Custom,,,,,"Wikipedia en, Beaumont (automobile), rev 1389339850 (CC BY-SA, nur Fakten)"
+Buick,Roadmaster,VIII,1991,1996,sedan,P,,other>obd2@1996,,Roadmaster Estate,,,,,"Wikipedia en, Buick Roadmaster, rev 1383968587 (CC BY-SA, nur Fakten)"
+Buick,Skylark,VII,1992,1998,sedan,P,,other>obd2@1996,,,,,,,"Wikipedia en, Buick Skylark, rev 1356107554 (CC BY-SA, nur Fakten)"
+Cadillac,Fleetwood,II,1993,1996,sedan,P,,other>obd2@1996,,Fleetwood Brougham,,,,,"Wikipedia en, Cadillac Fleetwood, rev 1392756811 (CC BY-SA, nur Fakten)"
 #@ sold=elsewhere
 #@ market=eu
 Chevrolet,Corsa,B,1994,2002,hatch,P,,other,,Opel Corsa|Corsa Wind,,,,,"Wikipedia pt, Chevrolet Corsa, rev 72296851 (CC BY-SA, nur Fakten); Wikipedia en, Opel Corsa, rev 1392963557 (CC BY-SA, nur Fakten); DNRPA Argentinien, Übertragungen 2025, Baujahre 1994 bis 2003, n=9092 (CC BY 4.0)"

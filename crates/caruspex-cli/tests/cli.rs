@@ -207,6 +207,32 @@ fn clear_live_info_and_ecus_give_json_too() {
     assert!(!v["values"].as_array().unwrap().is_empty());
 }
 
+/// A car that answers nothing has not said that there are no misfires.
+#[test]
+fn ecus_says_what_could_not_be_read() {
+    let replay = ["ecus", "--replay", "tests/data/no-answers.jsonl"];
+    let text = run(&replay).out;
+    for part in [
+        "Status not read: ",
+        "Fault memory not read: ",
+        "Misfires not read: ",
+    ] {
+        let line = text.lines().find(|l| l.contains(part));
+        let line = line.unwrap_or_else(|| panic!("{part}: {text}"));
+        assert!(!line.trim_end().ends_with(':'), "no reason: {line}");
+    }
+    let r = run(&[&replay[..], &["--json"]].concat());
+    let v: serde_json::Value = serde_json::from_str(&r.out).unwrap();
+    for (list, reason) in [
+        ("status", "statusError"),
+        ("faults", "error"),
+        ("misfires", "misfiresError"),
+    ] {
+        assert!(v[list].is_null(), "{list}: {v}");
+        assert!(!v[reason].as_str().unwrap().is_empty(), "{reason}: {v}");
+    }
+}
+
 #[test]
 fn demo_lifetime_values() {
     let r = run(&["lifetime", "--demo"]);

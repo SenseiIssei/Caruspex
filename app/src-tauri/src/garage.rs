@@ -302,7 +302,8 @@ pub fn serialise(cars: &[GarageCar]) -> String {
 
 /// The cars of the file; none when there is no file yet. An error means that
 /// there is a garage which cannot be opened right now (another program holds
-/// it): the caller must not save over it.
+/// it) or a damaged one that could not be copied: the caller must not save
+/// over it.
 pub fn load(path: &Path) -> Result<Vec<GarageCar>, String> {
     let bytes = match std::fs::read(path) {
         Ok(bytes) => bytes,
@@ -318,7 +319,8 @@ pub fn load(path: &Path) -> Result<Vec<GarageCar>, String> {
         // What cannot be read, the whole file or one car, would be gone with
         // the next save: keep the damaged file next to it, so nothing is lost
         // without a trace (docs/cra/requirements.md, Annex I part I 2(f)).
-        let _ = std::fs::copy(path, damaged_copy(path));
+        // Without the copy the file stays as it is, and is tried again.
+        std::fs::copy(path, damaged_copy(path)).map_err(|e| e.to_string())?;
     }
     Ok(cars)
 }
@@ -476,6 +478,21 @@ mod tests {
         assert_eq!(prefer_protocol("67", "3"), "67");
         assert_eq!(prefer_protocol("67", ""), "67");
         assert_eq!(prefer_protocol("67", "67"), "67");
+    }
+
+    #[test]
+    fn a_damaged_garage_that_cannot_be_copied_stays_closed() {
+        let dir = std::env::temp_dir().join(format!("caruspex-garage-{}", new_id()));
+        let path = dir.join("garage.json");
+        // A folder in the place of the copy: no file can be written there.
+        std::fs::create_dir_all(damaged_copy(&path)).unwrap();
+        std::fs::write(&path, "{").unwrap();
+        // An empty garage here would be saved over the only one there is.
+        assert!(load(&path).is_err());
+        std::fs::remove_dir(damaged_copy(&path)).unwrap();
+        assert!(load(&path).unwrap().is_empty());
+        assert!(damaged_copy(&path).is_file());
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

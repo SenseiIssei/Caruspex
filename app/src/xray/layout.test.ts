@@ -87,13 +87,29 @@ function checkWheels(layout: CarLayout, label: string, anatomy?: VehicleAnatomy)
     expect(wheelbase, `${label}: wheelbase of the data`).toBeCloseTo(Math.min(size.wheelbaseMm, size.lengthMm * 0.8) / 1000, 3);
   }
   if (!moto) {
-    expect(layout.wheels.length, label).toBe(4);
-    for (const [left, right] of [[0, 1], [2, 3]] as const) {
-      const l = layout.wheels[left]!;
-      const r = layout.wheels[right]!;
+    const { wheels } = layout.shape;
+    expect(layout.wheels.length, label).toBe(wheels === "six" ? 6 : wheels === "one-front" || wheels === "one-rear" ? 3 : 4);
+    // By axle, from the front: a pair, or one wheel in the middle.
+    const axles = [...new Set(layout.wheels.map((w) => w.center[0]))].sort((a, b) => b - a);
+    expect(axles.length, label).toBe(wheels === "six" ? 3 : 2);
+    expect(axles[0], label).toBe(layout.frontAxle);
+    expect(axles[axles.length - 1], label).toBe(layout.rearAxle);
+    for (let i = 1; i < axles.length; i++) expect(axles[i - 1]! - axles[i]!, `${label}: tyres apart`).toBeGreaterThan(2 * layout.wheels[0]!.radius);
+    for (const at of axles) {
+      const [l, r] = layout.wheels.filter((w) => w.center[0] === at) as [Wheel, Wheel?];
+      if (!r) {
+        expect(l.center[2], label).toBe(0);
+        expect(l.tucked && l.front === (wheels === "one-front"), label).toBe(true);
+        continue;
+      }
       expect(r.center[0], label).toBe(l.center[0]);
       expect(r.center[2], label).toBeCloseTo(-l.center[2], 9);
       const track = l.center[2] - r.center[2];
+      if (l.tucked) {
+        expect([wheels, l.front], label).toEqual(["close-rear", false]);
+        expect(track, `${label}: close pair`).toBeCloseTo(0.52, 6);
+        continue;
+      }
       // A work vehicle of 1.1 m width has a narrower track than any car.
       expect(track, `${label}: track`).toBeGreaterThan(Math.min(0.9, layout.hull.width * 0.68));
       expect(track + l.width, `${label}: track`).toBeLessThan(layout.hull.width + 0.06);
@@ -273,6 +289,8 @@ function checkHeavy(layout: CarLayout, label: string): void {
   const p = hull.profile;
   const spec = layout.heavy!;
   expect(spec, label).toBeTruthy();
+  // A light truck is a big one brought down to its size.
+  const by = spec.body?.heavy?.scale?.by ?? 1;
   const truck = spec.kind === "tractor" || spec.kind === "rigid";
   expect(layout.wheels.length, `${label}: wheels`).toBe(2 * spec.axles);
   const axles = [...new Set(layout.wheels.map((w) => w.center[0]))].sort((a, b) => b - a);
@@ -288,7 +306,7 @@ function checkHeavy(layout: CarLayout, label: string): void {
   // The tyres of a tandem do not touch.
   for (let i = 1; i + 1 < axles.length; i++) {
     const r = layout.wheels[0]!.radius;
-    expect(axles[i]! - axles[i + 1]!, `${label}: tandem`).toBeGreaterThan(2 * r + 0.05);
+    expect(axles[i]! - axles[i + 1]!, `${label}: tandem`).toBeGreaterThan(2 * r + 0.05 * by);
   }
   for (const w of layout.wheels) {
     expect(w.center[1] - w.radius, label).toBeCloseTo(0, 6);
@@ -298,7 +316,7 @@ function checkHeavy(layout: CarLayout, label: string): void {
     // Single tyres steer in front, twins carry the driven rear axles.
     if (w.front) expect(w.dual ?? false, label).toBe(false);
     if (w.driven) expect(w.dual, `${label}: twin tyres on a driven axle`).toBe(true);
-    expect(w.width, label).toBeGreaterThan(w.dual ? 0.5 : 0.25);
+    expect(w.width, label).toBeGreaterThan((w.dual ? 0.5 : 0.25) * by);
   }
   expect(layout.wheels.some((w) => w.driven), label).toBe(true);
   // The profile runs from end to end, the roof is the height.
@@ -348,7 +366,7 @@ function checkHeavy(layout: CarLayout, label: string): void {
     for (const id of ["fuel-tank", "adblue-tank", "battery12", "catalyst"]) {
       const q = layout.parts.find((x) => x.id === id);
       if (!q) continue;
-      expect(Math.abs(q.center[2]), `${label}: ${id} beside the frame`).toBeGreaterThan(rails.center[2] + 0.1);
+      expect(Math.abs(q.center[2]), `${label}: ${id} beside the frame`).toBeGreaterThan(rails.center[2] + 0.1 * by);
       expect(q.center[1], `${label}: ${id} under the frame's top`).toBeLessThan(railTop);
       expect(q.center[0], `${label}: ${id} behind the front wheels`).toBeLessThan(layout.frontAxle - layout.wheels[0]!.radius);
       expect(q.center[0], `${label}: ${id} ahead of the rear wheels`).toBeGreaterThan(layout.rearAxle + layout.wheels[0]!.radius);
@@ -477,7 +495,6 @@ describe("x-ray layout", () => {
     expect(data.generations.length).toBe(catalogRs.split("VehicleGeneration { brand:").length - 1);
     let measured = 0;
     let motorcycles = 0;
-    let trucks = 0;
     data.generations.forEach((g) => {
       const [brand, model, generation, from, to, body, powertrains] = g;
       const socket = { location: g[12], spot: g[18] };
@@ -494,15 +511,7 @@ describe("x-ray layout", () => {
           }
           continue;
         }
-        if (body === BodyType.Truck) {
-          // The kind the table gives, and every other kind the view offers.
-          trucks++;
-          checkHeavy(buildLayout({ anatomy, body, ecus: ALL_KINDS, kline: false, turbo: true }), `${brand} ${model} ${generation} ${year}`);
-          for (const heavyKind of HEAVY_KINDS) {
-            checkHeavy(buildLayout({ anatomy, body, ecus: ALL_KINDS.slice(0, 6), kline: false, turbo: true, heavyKind }), `${brand} ${model} ${generation} ${year} ${heavyKind}`);
-          }
-          continue;
-        }
+        if (body === BodyType.Truck) continue;
         for (const variant of bodyVariants(anatomy, body as BodyType)) {
           const layout = buildLayout({ anatomy, body: body as BodyType, variant, ecus: ALL_KINDS.slice(0, 8), kline: false, turbo: false });
           checkCar(layout, `${brand} ${model} ${generation} ${year} ${BodyType[variant]}`, anatomy);
@@ -512,8 +521,44 @@ describe("x-ray layout", () => {
     // About half of the catalog has its dimensions from Wikidata.
     expect(measured / 2).toBeGreaterThan(900);
     expect(motorcycles / 2).toBeGreaterThanOrEqual(35);
-    expect(trucks / 2).toBeGreaterThanOrEqual(23);
     // Over 5000 cars and 1500 motorcycles: more than the default five seconds on a busy runner.
+  }, 120_000);
+
+  it("gives every truck and bus a valid layout, as every kind", () => {
+    const data = catalog as unknown as { generations: GenRow[]; measured: Record<string, MeasuredRecord>; shapeFields: ShapeData["shapeFields"]; shapes: ShapeData["shapes"] };
+    const pickups: string[] = [];
+    let trucks = 0;
+    for (const g of data.generations) {
+      const [brand, model, generation, from, to, body, powertrains] = g;
+      if (body !== BodyType.Truck) continue;
+      const id = `${brand}|${model}|${generation}`;
+      for (const year of [from, to || 2026]) {
+        const anatomy = anatomyOf(body, brand, model, year, powertrains, 0, generation, data.measured[id] ?? null, { location: g[12], spot: g[18] }, bodyShapes(data, id));
+        const label = `${brand} ${model} ${generation} ${year}`;
+        // The kind the table gives, and every other kind the view offers.
+        const layout = buildLayout({ anatomy, body, ecus: ALL_KINDS, kline: false, turbo: true });
+        // One too low for a cab above the frame is drawn as a pickup.
+        if (layout.heavy) {
+          trucks++;
+          checkHeavy(layout, label);
+          // At its real size, however small it is.
+          const estimate = (anatomy.dimensionSource as string) === "estimate";
+          if (estimate && layout.heavy.kind === "rigid" && anatomy.lengthMm > 0) {
+            expect(Math.abs(layout.hull.length - anatomy.lengthMm / 1000), `${label}: length`).toBeLessThan(0.06);
+            expect(Math.abs(layout.hull.width - anatomy.widthMm / 1000), `${label}: width`).toBeLessThan(0.06);
+            expect(Math.abs(layout.hull.height - anatomy.heightMm / 1000), `${label}: height`).toBeLessThan(0.06);
+          }
+        } else {
+          pickups.push(`${brand} ${model}`);
+          checkCar(buildLayout({ anatomy, body, ecus: ALL_KINDS.slice(0, 8), kline: false, turbo: false }), label, anatomy);
+        }
+        for (const heavyKind of HEAVY_KINDS) {
+          checkHeavy(buildLayout({ anatomy, body, ecus: ALL_KINDS.slice(0, 6), kline: false, turbo: true, heavyKind }), `${label} ${heavyKind}`);
+        }
+      }
+    }
+    expect(trucks / 2).toBeGreaterThanOrEqual(23);
+    expect([...new Set(pickups)].sort()).toEqual(["AM General Humvee", "Datsun Truck", "Nissan Junior"]);
   }, 120_000);
 
   // A generation without a row in data/shapes gets the plain body of its type.
@@ -532,6 +577,33 @@ describe("x-ray layout", () => {
       checkCar(layout, `${key} ${brand} ${model} without a row`, anatomy);
     }
     expect(new Set([...seen].map((k) => k.split(" ")[0])).size).toBeGreaterThanOrEqual(8);
+  });
+
+  // One wheel in front (an Ape), one at the back (a KR 200), a close pair
+  // under the tail (an Isetta), two steered axles (the C6W).
+  it("stands three- and six-wheelers on their own wheels", () => {
+    const data = catalog as unknown as { generations: GenRow[] } & ShapeData;
+    const seen = new Map<string, string[]>();
+    for (const [brand, model, generation, from, , body, powertrains, , , , , , location, , , , , , spot] of data.generations) {
+      const shapes = bodyShapes(data, `${brand}|${model}|${generation}`);
+      const wheels = shapes[0]?.values.wheels;
+      if (typeof wheels !== "string" || wheels === "four") continue;
+      const label = `${brand} ${model}`;
+      seen.set(wheels, [...(seen.get(wheels) ?? []), label]);
+      const anatomy = anatomyOf(body as BodyType, brand, model, from, powertrains, 0, generation, null, { location, spot }, shapes);
+      const layout = buildLayout({ anatomy, body: body as BodyType, ecus: ALL_KINDS, kline: false, turbo: false });
+      checkCar(layout, label, anatomy);
+      const shaft = layout.tubes.filter((t) => t.id.startsWith("shaft-rear"));
+      const chain = layout.tubes.some((t) => t.id === "chain");
+      if (layout.wheels.some((w) => !w.front && w.tucked)) {
+        expect(shaft.length, `${label}: no shafts to a wheel in the middle`).toBe(0);
+        expect(chain, `${label}: chain`).toBe(anatomy.driven !== DrivenAxles.Front);
+      } else expect(chain, label).toBe(false);
+    }
+    expect(seen.get("one-front")).toEqual(expect.arrayContaining(["Piaggio Ape 50", "Mazda K360", "Carver Base", "Goliath Goli", "Daihatsu Midget"]));
+    expect(seen.get("one-rear")).toEqual(expect.arrayContaining(["Messerschmitt KR 200", "Polaris Slingshot", "Morgan Super 3"]));
+    expect(seen.get("close-rear")).toEqual(expect.arrayContaining(["BMW Isetta", "Heinkel Kabine"]));
+    expect(seen.get("six")).toEqual(["Covini C6W"]);
   });
 
   it("knows the kind and engine of every motorcycle of the catalog", () => {

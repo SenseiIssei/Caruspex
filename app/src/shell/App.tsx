@@ -17,6 +17,7 @@ import { appendLog, applySettings, settingsStore } from "../state/session";
 import { reportAction, reportProblem, startProblems } from "../state/problem";
 import { openSetup, setupStore } from "../state/setup";
 import { SetupAssistant } from "./SetupAssistant";
+import { tellDamagedSettings } from "./settingsNotice";
 import { LogDrawer } from "./LogDrawer";
 import { markEveryPageMounted, markPagesMounted, navigate, navStore, onEveryPage, openDevPage, pagesMounted, useCurrentPage } from "./nav";
 import { PAGES, isPageId, type PageId } from "./pages";
@@ -208,6 +209,7 @@ export function App({ startPage }: { startPage: string | null }) {
       // adapter, and the question would lie over the search for it. Until it
       // is answered at the next start, nothing is looked up.
       const firstStart = setupStore.get().open;
+      if (!automated && !cancelled) await tellDamagedSettings();
       if (!settings.updateChoiceMade && !automated && !isIos && !cancelled && !firstStart) {
         const yes = await confirm({
           title: tu("Nach Updates suchen?"),

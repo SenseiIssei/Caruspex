@@ -149,6 +149,9 @@ export interface Commands {
   // there is none or the user has read about it (garage_damaged_seen).
   garage_damaged: Cmd<None, string | null>;
   garage_damaged_seen: Cmd<None, void>;
+  // The same for the settings file, which the defaults have replaced.
+  settings_damaged: Cmd<None, string | null>;
+  settings_damaged_seen: Cmd<None, void>;
   // Garage, settings, crash and test reports. Returns the files that could not
   // be deleted. Only through deleteAllData (state/deleteData.ts).
   delete_all_data: Cmd<None, string[]>;
@@ -204,6 +207,9 @@ export interface Commands {
   // Answers with lifetime.
   read_lifetime: Cmd<None, void>;
   run_health_check: Cmd<{ seconds: number }, void>;
+  // Which of the models its VIN fits the connected car is (modelKey), as the
+  // owner said; for the checks.
+  picked_model: Cmd<{ vin: string; model: string }, void>;
   // The used car check; papersVin is the VIN from the papers, may be empty.
   // Answers with used_car_progress and used_car_result.
   run_used_car_check: Cmd<{ papersVin: string }, void>;

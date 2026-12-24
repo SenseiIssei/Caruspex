@@ -1215,23 +1215,39 @@ fn the_battery_current_of_toyota_hybrids_has_a_sign() {
     for (brand, model, repo) in [
         ("Lexus", "UX", "Lexus-UX"),
         ("Toyota", "C-HR", "Toyota-C-HR"),
-        ("Toyota", "Corolla", "Toyota-Corolla"),
-        ("Toyota", "Prius", "Toyota-Prius"),
         ("Toyota", "Camry", "Toyota-Camry-Hybrid"),
+        ("Toyota", "Corolla", "Toyota-Corolla"),
+        ("Toyota", "Corolla", "Toyota-Corolla-Hybrid"),
+        ("Toyota", "Corolla", "Toyota-GR-Corolla"),
+        ("Toyota", "Prius", "Toyota-Prius"),
+        ("Toyota", "Prius", "Toyota-Prius-Prime"),
+        ("Toyota", "Prius+", "Toyota-Prius-v"),
+        ("Toyota", "RAV4", "Toyota-RAV4-Hybrid"),
+        ("Toyota", "Tacoma", "Toyota-Tacoma"),
+        ("Toyota", "Venza", "Toyota-Venza"),
     ] {
         // Not every range of years has it, the Prius only from 2017.
-        let current = (2016..=2025)
+        let packs: std::collections::BTreeSet<&str> = (1996..=2027)
             .flat_map(|year| obdb_packs_for(brand, model, year))
             .filter(|p| p.repo == repo)
-            .flat_map(|p| obdb_pack_pids(&p.id))
-            .find(|p| p.header == "747" && p.request == "221F9A" && p.unit == "A")
-            .unwrap_or_else(|| panic!("{repo}"));
-        let equation = TorqueEquation::new(&current.equation);
-        for (high, low, amps) in [(0x06, 0x3A, 159.4), (0xFF, 0x3B, -19.7)] {
-            let answer = [0x06, 0x00, 0x58, 0x14, high, low, 0, 0, 0, 0];
-            let read = equation.evaluate(&answer).unwrap();
-            assert!(approx(read, amps), "{repo}: {read}");
+            .map(|p| p.id.as_str())
+            .collect();
+        let mut found = 0;
+        for id in packs {
+            for current in obdb_pack_pids(id)
+                .iter()
+                .filter(|p| p.header == "747" && p.request == "221F9A" && p.unit == "A")
+            {
+                found += 1;
+                let equation = TorqueEquation::new(&current.equation);
+                for (high, low, amps) in [(0x06, 0x3A, 159.4), (0xFF, 0x3B, -19.7)] {
+                    let answer = [0x06, 0x00, 0x58, 0x14, high, low, 0, 0, 0, 0];
+                    let read = equation.evaluate(&answer).unwrap();
+                    assert!(approx(read, amps), "{id}: {read}");
+                }
+            }
         }
+        assert!(found > 0, "{repo}");
     }
 }
 

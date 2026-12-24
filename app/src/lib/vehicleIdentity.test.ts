@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import catalog from "../api/mock/data/catalog.json";
 import before from "./fixtures/models-0.31.0.txt?raw";
-import { identifyGeneration, identifyVin, modelKey, RENAMED } from "./vehicleIdentity";
+import { identifyGeneration, identifyVin, modelKey, RENAMED, vinHits } from "./vehicleIdentity";
 
 describe("the name of a car from its VIN", () => {
   it("names the sister brands of a shared code and leaves the brand open", async () => {
@@ -47,6 +47,21 @@ describe("the name of a car from its VIN", () => {
 
   it("asks nothing when only one model fits", async () => {
     expect((await identifyVin("WAUZZZ8Z02N000001")).choices).toEqual([]);
+  });
+});
+
+describe("the list of the vehicle page for a VIN", () => {
+  it("shows none of the models as the car when the VIN only narrows it down", async () => {
+    const { choices } = await identifyVin("WVWZZZ1JZ2W000001");
+    const match = { generation: null, brand: "Volkswagen", year: 2002, confidence: 40, alternatives: choices, narrowed: true, reason: "" };
+    expect(vinHits(match)).toEqual({ list: choices, pick: null });
+    // The best guess comes first, and once.
+    const guess = vinHits({ ...match, generation: choices[1]!, narrowed: false })!;
+    expect(guess.pick).toBe(choices[1]);
+    expect(guess.list).toHaveLength(choices.length);
+    expect(guess.list[0]).toBe(choices[1]);
+    // Brand and year alone are no list.
+    expect(vinHits({ ...match, narrowed: false })).toBeNull();
   });
 });
 

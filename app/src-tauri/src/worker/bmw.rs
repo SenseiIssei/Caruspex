@@ -15,7 +15,7 @@ use serde::Serialize;
 use serde_json::json;
 
 use super::{J2534_DEVICE_PREFIX, TP20_DEVICE, Worker};
-use crate::texts::args;
+use crate::texts::{args, w};
 
 /// One entry of a BMW fault memory for the page. The page writes "active"
 /// or "stored" itself from `present`.
@@ -105,6 +105,7 @@ impl Worker {
     pub(super) fn scan_bmw(&mut self, device: &str, clear: bool) {
         self.close_kkl();
         self.cancel.store(false, Ordering::SeqCst);
+        self.bmw_found = (device.to_string(), Vec::new());
         let finished = |me: &Self, present: usize, with_faults: usize, error: &str| {
             me.emit(
                 "bmw_scan_finished",
@@ -131,6 +132,7 @@ impl Worker {
         let sink = self.sink.clone();
         let cancel = self.cancel.clone();
         let mut total_sent = false;
+        let found = &mut self.bmw_found.1;
         let result = link.scan(|event| {
             match event {
                 ScanEvent::Trying {
@@ -156,6 +158,8 @@ impl Worker {
                     );
                 }
                 ScanEvent::Found(unit) => {
+                    // Noted at once: the page shows it even if the line fails later.
+                    found.push((unit.protocol, unit.address));
                     sink.emit("bmw_unit", json!({ "row": unit_row(unit) }));
                 }
             }
@@ -215,21 +219,30 @@ impl Worker {
         Some(unit)
     }
 
-    /// Clears the unit at `address` that the scan found with `protocol`.
-    /// The page asks the user before it sends this job.
+    /// Clears one unit, but only if the last scan over the same cable found
+    /// it at this address with this protocol. The page asks the user before
+    /// it sends this job.
     pub(super) fn clear_bmw_unit(&mut self, device: &str, address: i32, protocol: &str) {
-        let Some(protocol) = BmwProtocol::from_key(protocol) else {
-            return;
+        let (cable, units) = &self.bmw_found;
+        let unit = units
+            .iter()
+            .find(|(p, a)| cable == device && p.key() == protocol && i32::from(*a) == address)
+            .copied();
+        let opened = match unit {
+            Some(unit) => self.bmw_link(device).map(|link| (link, unit)),
+            None => Err(w(
+                "Nicht gesendet: Die letzte Suche hat dieses Steuergerät nicht gefunden. Bitte erst neu suchen.",
+                "Not sent: the last scan did not find this control unit. Please scan again first.",
+            )),
         };
-        let address = address.clamp(0, 255) as u8;
-        let mut link = match self.bmw_link(device) {
-            Ok(link) => link,
+        let (mut link, (protocol, address)) = match opened {
+            Ok(opened) => opened,
             Err(error) => {
                 self.emit(
                     "bmw_clear_result",
                     json!({
                         "address": address,
-                        "protocol": protocol.key(),
+                        "protocol": protocol,
                         "ok": false,
                         "remaining": 0,
                         "error": error,

@@ -378,7 +378,7 @@ export function garageHtml(car: GarageCar): string {
     const note = esc(car.note).replace(/\n/g, "<br/>");
     h += `<h2>${esc(tr("Notiz"))}</h2><p>${note}</p>`;
   }
-  h += `<p class='muted' style='margin-top:22px; font-size:8.5pt'>${esc(tr("Erstellt mit Caruspex aus der Garage auf diesem Rechner."))}</p>`;
+  h += `<p class='muted' style='margin-top:22px; font-size:8.5pt'>${esc(tr("Erstellt mit Caruspex aus der Garage auf diesem Gerät."))}</p>`;
   h += "</body></html>";
   return h;
 }
@@ -428,7 +428,7 @@ const RECALLS_PRINTED = 15;
 // they cannot say.
 function recallsHtml(data: VehicleRecalls): string {
   const recalls = byMarket(data).own;
-  let h = `<h2>${esc(rc("Rückrufe dieser Baureihe"))}</h2><p class='muted'>${esc(recallsNotice(recalls.length))}</p>`;
+  let h = `<h2>${esc(rc("Rückrufe dieser Baureihe"))}</h2><p class='muted'>${esc(recallsNotice(data.recalls.length))}</p>`;
   if (recalls.length > 0) {
     h += `<table><tr><th>${esc(tr("Datum"))}</th><th>${esc(rc("Bauteil"))}</th><th>${esc(rc("Nummer"))}</th></tr>`;
     for (const r of recalls.slice(0, RECALLS_PRINTED)) {
