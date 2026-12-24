@@ -1,8 +1,10 @@
 // The fault memory (FaultsPage.cpp): every code with how urgent it is, and
 // for the selected one what it means, whether the car may still be driven,
 // where on the car to look, the usual causes and what one can check without
-// a workshop.
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+// a workshop. The most urgent one comes first, in the words of "what to do".
+// Clearing sits below the faults, with what it does; the Profi mode has all
+// buttons at the top.
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { call } from "../api";
 import type { DtcInfo, FaultRow, FreezeFrameRow, ZoneInfo } from "../api";
 import { CarZone } from "../api";
@@ -18,10 +20,14 @@ import { localeNumber, t, translator } from "../i18n";
 import type { TermId } from "../lib/glossary";
 import { emitApp } from "../lib/store";
 import { navigate } from "../shell/nav";
-import { useBackendEvent } from "../lib/hooks";
+import { useAppEvent, useBackendEvent } from "../lib/hooks";
+import { usePhoneLayout } from "../lib/platform";
 import { useAllFaults } from "../state/allFaults";
+import { faultUrgency, isPending } from "../state/advice";
 import type { DashboardFinding } from "../state/session";
-import { useSession, useSettings } from "../state/session";
+import { useProMode, useSession, useSettings } from "../state/session";
+import { ClearCard } from "./faults/ClearCard";
+import { tierTitle } from "./WhatToDoPage";
 import "./FaultsPage.css";
 
 const tr = translator("caruspex::FaultsPage");
@@ -90,6 +96,11 @@ interface Entry {
   where: ZoneInfo;
 }
 
+// The most urgent first, as on "what to do"; the car's own order inside.
+function byUrgency(a: Entry, b: Entry): number {
+  return faultUrgency(a.info.severity, a.fault) - faultUrgency(b.info.severity, b.fault) || b.info.severity - a.info.severity;
+}
+
 function pad(n: number): string {
   return String(n).padStart(2, "0");
 }
@@ -107,6 +118,8 @@ export default function FaultsPage() {
   // A truck over SAE J1939: faults from DM1 and DM2, cleared with DM11 and DM3.
   const truck = useSession((s) => s.j1939);
   const settings = useSettings();
+  const pro = useProMode();
+  const phone = usePhoneLayout();
 
   const [entries, setEntries] = useState<Entry[]>([]);
   const [selected, setSelected] = useState(-1);
@@ -114,6 +127,7 @@ export default function FaultsPage() {
   const [clearLogVisible, setClearLogVisible] = useState(false);
   const logRef = useRef<HTMLPreElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const detailRef = useRef<HTMLDivElement>(null);
 
   // onFaults: every code with the meaning for this brand. A new list keeps
   // the selected code if it still has it, else the first entry is selected.
@@ -127,8 +141,9 @@ export default function FaultsPage() {
     let cancelled = false;
     void Promise.all(faults.map((f) => describeFault(f.code, brand))).then((found) => {
       if (cancelled) return;
-      setEntries(faults.map((fault, i) => ({ fault, info: found[i]!.info, where: found[i]!.where })));
-      setSelected(Math.max(0, faults.findIndex((f) => f.code === selectedCode.current)));
+      const sorted = faults.map((fault, i) => ({ fault, info: found[i]!.info, where: found[i]!.where })).sort(byUrgency);
+      setEntries(sorted);
+      setSelected(Math.max(0, sorted.findIndex((e) => e.fault.code === selectedCode.current)));
     });
     return () => {
       cancelled = true;
@@ -260,6 +275,19 @@ export default function FaultsPage() {
     listRef.current?.querySelectorAll<HTMLElement>(".fault-item")[next]?.focus();
   };
 
+  // On a phone the explanation is below the list, often out of sight.
+  const select = (index: number) => {
+    setSelected(index);
+    if (phone) detailRef.current?.scrollIntoView({ block: "start" });
+  };
+
+  // "What to do" opens the page at one fault.
+  useAppEvent<string>("faults:show", (code) => {
+    const index = entries.findIndex((e) => e.fault.code === code);
+    // The page has to be on screen first.
+    if (index >= 0) setTimeout(() => select(index));
+  });
+
   // A click on a lit part of the car picks the first entry that sits there.
   const onZoneClick = (zone: CarZone) => {
     const index = entries.findIndex((e) => e.where.zone === zone);
@@ -271,32 +299,51 @@ export default function FaultsPage() {
       ? tr("Kein Fehler gespeichert. Gut so.")
       : tr("Noch nichts gelesen. Nach dem Verbinden stehen hier die Einträge, mit Erklärung.");
 
+  const clearLimits =
+    connected && faults.length > obd ? (
+      <div className="hint">
+        {tr("Löschen wirkt hier meist nur auf Motor und Getriebe. Die Einträge anderer Steuergeräte bleiben stehen.")}
+      </div>
+    ) : null;
+  const clearProgress = clearLogVisible ? (
+    <pre ref={logRef} className="faults-clear-log mono selectable fade-in">
+      {clearLog.join("\n")}
+    </pre>
+  ) : null;
+
   return (
     <Page className="faults-page">
       <PageHeader
         eyebrow={tr("Diagnose")}
         title={tr("Fehlerspeicher")}
-        subtitle={tr(
-          "Jeder Eintrag mit Dringlichkeit: was er bedeutet, ob das Auto noch fahren darf und wo man nachsehen kann.",
-        )}
+        subtitle={tr("Was das Auto gemeldet hat und ob du weiterfahren darfst.")}
       />
-      <TermStrip ids={["dtc", "dtc-stored", "dtc-pending", "dtc-permanent", "mil", "freeze-frame"]} />
 
       <div className="faults-actions">
-        <Button variant="primary" icon="refresh" disabled={!connected} onClick={() => void call("read_faults")}>
-          {tr("Neu einlesen")}
-        </Button>
-        <Button variant="danger" icon="trash" disabled={!connected} onClick={() => void askAndClear()}>
-          {tr("Fehler löschen")}
-        </Button>
-        {truck ? null : (
-          <Button variant="danger" disabled={!connected} onClick={() => void askAndBruteForce()}>
-            {tr("Hartnäckig löschen")}
+        {connected ? (
+          <Button variant="primary" icon="refresh" onClick={() => void call("read_faults")}>
+            {tr("Neu einlesen")}
+          </Button>
+        ) : (
+          <Button variant="primary" icon="plug" onClick={() => navigate("connect")}>
+            {tw("Verbinden")}
           </Button>
         )}
-        <Button icon="download" disabled={!connected || faults.length === 0} onClick={() => void exportCsv()}>
-          {tr("Als CSV speichern")}
-        </Button>
+        {pro ? (
+          <>
+            <Button variant="danger" icon="trash" disabled={!connected} onClick={() => void askAndClear()}>
+              {tr("Fehler löschen")}
+            </Button>
+            {truck ? null : (
+              <Button variant="danger" disabled={!connected} onClick={() => void askAndBruteForce()}>
+                {tr("Hartnäckig löschen")}
+              </Button>
+            )}
+            <Button icon="download" disabled={!connected || faults.length === 0} onClick={() => void exportCsv()}>
+              {tr("Als CSV speichern")}
+            </Button>
+          </>
+        ) : null}
         <span className="spacer" />
         {connected && haveFaults ? (
           <span className="subtle faults-summary">
@@ -305,11 +352,7 @@ export default function FaultsPage() {
         ) : null}
       </div>
 
-      {connected && faults.length > obd ? (
-        <div className="hint">
-          {tr("Löschen wirkt hier meist nur auf Motor und Getriebe. Die Einträge anderer Steuergeräte bleiben stehen.")}
-        </div>
-      ) : null}
+      {pro ? clearLimits : null}
 
       {connected && truck ? <J1939UnitsCard /> : null}
 
@@ -320,20 +363,18 @@ export default function FaultsPage() {
       ) : null}
       {connected && throttle ? <ProHint text={tw("Die Drosselklappe anlernen kann der Profimodus.")} page="throttle" /> : null}
 
-      {clearLogVisible ? (
-        <pre ref={logRef} className="faults-clear-log mono selectable fade-in">
-          {clearLog.join("\n")}
-        </pre>
-      ) : null}
+      {pro ? clearProgress : null}
 
       <div className="faults-columns">
         <Card className="faults-list-card">
           <div className="faults-list" ref={listRef} role="listbox" aria-label={tr("Fehlerspeicher")} onKeyDown={onListKey}>
             {entries.map((e, i) => {
               const tone = severityColor(e.info.severity);
-              const meta = [e.fault.kind];
+              const meta: string[] = [];
+              if (pro) meta.push(e.fault.kind);
+              else if (isPending(e.fault)) meta.push(tr("noch nicht bestätigt"));
               if (e.fault.ecu) meta.push(e.fault.ecu);
-              if (e.info.systemName) meta.push(e.info.systemName);
+              if (pro && e.info.systemName) meta.push(e.info.systemName);
               return (
                 <button
                   key={`${e.fault.code}-${i}`}
@@ -343,14 +384,14 @@ export default function FaultsPage() {
                   tabIndex={i === selected || (selected < 0 && i === 0) ? 0 : -1}
                   className={`fault-item fade-in${i === selected ? " selected" : ""}`}
                   style={{ "--tone": tone, animationDelay: `${Math.min(i, 12) * 40}ms` } as CSSProperties}
-                  onClick={() => setSelected(i)}
+                  onClick={() => select(i)}
                 >
                   <span className="fault-bar" />
                   <span className="fault-main">
                     <span className="fault-top">
                       <span className="fault-code mono ltr">{e.fault.code}</span>
                       <span className="fault-text">{e.info.known && !truck ? e.info.text : e.fault.text}</span>
-                      <span className="fault-pill">{e.info.severityLabel}</span>
+                      <span className="fault-pill">{tierTitle(faultUrgency(e.info.severity, e.fault))}</span>
                     </span>
                     <span className="fault-meta">{meta.join("  ·  ")}</span>
                   </span>
@@ -361,14 +402,9 @@ export default function FaultsPage() {
         </Card>
 
         {current ? (
-          <FaultDetail
-            key="detail"
-            entry={current}
-            frames={frames}
-            zones={zones}
-            body={body}
-            onZoneClick={onZoneClick}
-          />
+          <div className="faults-detail-place" ref={detailRef}>
+            <FaultDetail entry={current} frames={frames} zones={zones} body={body} pro={pro} onZoneClick={onZoneClick} />
+          </div>
         ) : (
           <Card className="faults-empty">
             <div className="faults-empty-inner fade-in" key={emptyText}>
@@ -386,11 +422,24 @@ export default function FaultsPage() {
         />
       )}
 
-      <div className="hint faults-footer">
-        {tr(
-          "Löschen setzt auch die Bereitschaftstests zurück. Direkt danach fällt eine Abgasuntersuchung durch, bis das Auto wieder ein paar vollständige Fahrzyklen gelaufen ist. Ein Fehler, dessen Ursache noch da ist, kommt nach kurzer Fahrt zurück.",
-        )}
-      </div>
+      {pro ? (
+        <div className="hint faults-footer">
+          {tr(
+            "Löschen setzt auch die Bereitschaftstests zurück. Direkt danach fällt eine Abgasuntersuchung durch, bis das Auto wieder ein paar vollständige Fahrzyklen gelaufen ist. Ein Fehler, dessen Ursache noch da ist, kommt nach kurzer Fahrt zurück.",
+          )}
+        </div>
+      ) : connected && (faults.length > 0 || clearLogVisible) ? (
+        <ClearCard
+          onClear={() => void askAndClear()}
+          onClearRepeatedly={truck ? null : () => void askAndBruteForce()}
+          onExport={faults.length > 0 ? () => void exportCsv() : null}
+        >
+          {clearLimits}
+          {clearProgress}
+        </ClearCard>
+      ) : null}
+
+      <TermStrip end ids={["dtc", "dtc-stored", "dtc-pending", "dtc-permanent", "mil", "freeze-frame"]} />
     </Page>
   );
 }
@@ -400,24 +449,27 @@ function FaultDetail({
   frames,
   zones,
   body,
+  pro,
   onZoneClick,
 }: {
   entry: Entry;
   frames: FreezeFrameRow[];
   zones: CarZone[];
   body: number;
+  pro: boolean;
   onZoneClick: (zone: CarZone) => void;
 }) {
   const { fault, info, where } = entry;
   const tone = severityColor(info.severity);
-  // The kind carries its explanation; the rest follows as plain text.
-  const meta: string[] = [];
-  if (fault.ecu) meta.push(fault.ecu);
-  if (info.systemName) meta.push(info.systemName);
-  if (info.manufacturerSpecific && info.familyLabel) meta.push(tr("Herstellercode %1", info.familyLabel));
-  if (!info.known) meta.push(tr("genaue Bedeutung unbekannt, das ist die Gruppe"));
-  if (info.sourceNote) meta.push(info.sourceNote);
   const kindTerm: TermId = fault.stored ? "dtc-stored" : fault.permanent ? "dtc-permanent" : "dtc-pending";
+  // The technical side of the entry, name and value.
+  const facts: { name: string; value: ReactNode }[] = [];
+  if (fault.kind) facts.push({ name: tr("Art"), value: <Term id={kindTerm}>{fault.kind}</Term> });
+  if (fault.ecu) facts.push({ name: tr("Steuergerät"), value: fault.ecu });
+  if (info.systemName) facts.push({ name: tr("System"), value: info.systemName });
+  if (info.severityLabel) facts.push({ name: tr("Schwere des Codes"), value: info.severityLabel });
+  if (info.manufacturerSpecific && info.familyLabel) facts.push({ name: tr("Herstellercode"), value: info.familyLabel });
+  if (info.sourceNote) facts.push({ name: tr("Quelle"), value: info.sourceNote });
 
   // The freeze frame the control unit stored together with this code.
   const match = frames.find((f) => f.dtc === fault.code) ?? null;
@@ -428,17 +480,19 @@ function FaultDetail({
       <div className="fade-in faults-detail-inner" key={fault.code}>
         <div className="faults-detail-head">
           <span className="faults-detail-code mono ltr">{fault.code}</span>
-          <Pill tone={tone}>{info.severityLabel}</Pill>
+          <Pill tone={tone}>{tierTitle(faultUrgency(info.severity, fault))}</Pill>
         </div>
         <h2 className="section-title">{info.known ? info.text : fault.text}</h2>
-        <div className="hint">
-          {fault.kind ? <Term id={kindTerm}>{fault.kind}</Term> : null}
-          {meta.length > 0 ? `${fault.kind ? "  ·  " : ""}${meta.join("  ·  ")}` : null}
-        </div>
+        {info.known ? null : <div className="hint">{tr("genaue Bedeutung unbekannt, das ist die Gruppe")}</div>}
 
         <div className="faults-advice">
           <div className="strong">{tr("Darf ich weiterfahren?")}</div>
           <div>{info.advice}</div>
+          {isPending(fault) ? (
+            <div className="subtle">
+              {tr("Noch nicht bestätigt: das Steuergerät hat den Fehler einmal bemerkt und prüft bei den nächsten Fahrten weiter.")}
+            </div>
+          ) : null}
         </div>
 
         <VehicleDiagram
@@ -490,23 +544,36 @@ function FaultDetail({
           </section>
         ) : null}
 
-        {match && match.values.length > 0 ? (
-          <section className="faults-section">
-            <div className="eyebrow">
-              <Term id="freeze-frame">{tr("Was im Moment des Fehlers los war")}</Term>
-            </div>
-            {frameRows.map((v) => (
-              <div key={v.pid} className="faults-frame-row">
-                <span className="subtle grow">{v.name}</span>
-                <span className="strong num">{v.text ? v.text : `${localeNumber(v.value, 1)} ${v.unit}`}</span>
-              </div>
-            ))}
-          </section>
-        ) : null}
-
         {info.costClass !== 0 ? (
           <div className="hint">{tr("Kosten in der Werkstatt: %1. %2", info.costLabel, info.costHint)}</div>
         ) : null}
+
+        <details className="fold" open={pro}>
+          <summary>{tr("Technische Angaben")}</summary>
+          <div className="fold-body">
+            <div className="faults-section">
+              {facts.map((f) => (
+                <div key={f.name} className="faults-frame-row">
+                  <span className="subtle grow">{f.name}</span>
+                  <span className="strong">{f.value}</span>
+                </div>
+              ))}
+            </div>
+            {match && match.values.length > 0 ? (
+              <section className="faults-section">
+                <div className="eyebrow">
+                  <Term id="freeze-frame">{tr("Was im Moment des Fehlers los war")}</Term>
+                </div>
+                {frameRows.map((v) => (
+                  <div key={v.pid} className="faults-frame-row">
+                    <span className="subtle grow">{v.name}</span>
+                    <span className="strong num">{v.text ? v.text : `${localeNumber(v.value, 1)} ${v.unit}`}</span>
+                  </div>
+                ))}
+              </section>
+            ) : null}
+          </div>
+        </details>
       </div>
     </Card>
   );
