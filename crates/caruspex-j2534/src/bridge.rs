@@ -160,7 +160,9 @@ mod pipe {
     use std::ffi::c_void;
     use std::fs::File;
     use std::io;
-    use std::os::windows::io::FromRawHandle;
+    use std::os::windows::io::{AsRawHandle, FromRawHandle};
+
+    use crate::pipe_access::OnlyThisUser;
 
     const PIPE_ACCESS_DUPLEX: u32 = 0x3;
     const FILE_FLAG_FIRST_PIPE_INSTANCE: u32 = 0x0008_0000;
@@ -177,7 +179,7 @@ mod pipe {
             out_buffer: u32,
             in_buffer: u32,
             default_timeout: u32,
-            security: *mut c_void,
+            security: *const c_void,
         ) -> *mut c_void;
         fn ConnectNamedPipe(pipe: *mut c_void, overlapped: *mut c_void) -> i32;
     }
@@ -185,9 +187,24 @@ mod pipe {
     /// One pipe instance, local clients only, byte mode, blocking; returns
     /// once the client is there.
     pub(crate) fn create_and_wait(name: &str) -> io::Result<File> {
+        let pipe = create(name)?;
+        // SAFETY: a valid pipe handle, no overlapped structure (blocking).
+        if unsafe { ConnectNamedPipe(pipe.as_raw_handle(), std::ptr::null_mut()) } == 0 {
+            let error = io::Error::last_os_error();
+            // The client came between creating and waiting: connected too.
+            if error.raw_os_error() != Some(ERROR_PIPE_CONNECTED) {
+                return Err(error);
+            }
+        }
+        Ok(pipe)
+    }
+
+    /// The pipe, which only the user Caruspex runs as can open.
+    pub(super) fn create(name: &str) -> io::Result<File> {
         let wide: Vec<u16> = name.encode_utf16().chain(Some(0)).collect();
-        // SAFETY: a terminated name, no security attributes (the default:
-        // the same user and the administrators).
+        let access = OnlyThisUser::new()?;
+        // SAFETY: a terminated name, and security attributes that live until
+        // the end of this function.
         let handle = unsafe {
             CreateNamedPipeW(
                 wide.as_ptr(),
@@ -197,23 +214,14 @@ mod pipe {
                 65536,
                 65536,
                 0,
-                std::ptr::null_mut(),
+                access.as_ptr(),
             )
         };
         if handle.is_null() || handle as isize == -1 {
             return Err(io::Error::last_os_error());
         }
         // SAFETY: the handle is ours and valid; File closes it.
-        let file = unsafe { File::from_raw_handle(handle) };
-        // SAFETY: a valid pipe handle, no overlapped structure (blocking).
-        if unsafe { ConnectNamedPipe(handle, std::ptr::null_mut()) } == 0 {
-            let error = io::Error::last_os_error();
-            // The client came between creating and waiting: connected too.
-            if error.raw_os_error() != Some(ERROR_PIPE_CONNECTED) {
-                return Err(error);
-            }
-        }
-        Ok(file)
+        Ok(unsafe { File::from_raw_handle(handle) })
     }
 }
 
@@ -645,6 +653,30 @@ mod tests {
             SHORT,
         )
         .unwrap()
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn only_the_same_user_can_open_the_pipe() {
+        use crate::pipe_access::tests::{access_of, only_this_user};
+        use std::os::windows::io::AsHandle;
+
+        let name = pipe_name();
+        let pipe = pipe::create(&name).unwrap();
+        let access = access_of(pipe.as_handle());
+        assert_eq!(access, only_this_user());
+        // One entry, and none for Everyone (WD) or the anonymous account
+        // (AN), which the default of Windows lets read.
+        assert_eq!(access.matches("(A;").count(), 1, "{access}");
+        assert!(!access.contains(";;;WD)"), "{access}");
+        assert!(!access.contains(";;;AN)"), "{access}");
+
+        // Caruspex itself still gets in, to read and to write.
+        std::fs::OpenOptions::new()
+            .read(true)
+            .write(true)
+            .open(&name)
+            .unwrap();
     }
 
     #[test]
