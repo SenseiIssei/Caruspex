@@ -19,7 +19,8 @@
    "ja": "アダプターを探す",
    "ko": "어댑터 찾기",
    "hi": "अडैप्टर खोजें",
-   "id": "Cari adaptor"
+   "id": "Cari adaptor",
+   "he": "חיפוש מתאמים"
   }
  },
  {
@@ -42,7 +43,8 @@
    "ja": "もう一度探す",
    "ko": "다시 찾기",
    "hi": "फिर से खोजें",
-   "id": "Cari lagi"
+   "id": "Cari lagi",
+   "he": "חפש שוב"
   }
  },
  {
@@ -65,7 +67,8 @@
    "ja": "USB",
    "ko": "USB",
    "hi": "USB",
-   "id": "USB"
+   "id": "USB",
+   "he": "USB"
   }
  },
  {
@@ -88,7 +91,8 @@
    "ja": "Bluetooth",
    "ko": "블루투스",
    "hi": "ब्लूटूथ",
-   "id": "Bluetooth"
+   "id": "Bluetooth",
+   "he": "Bluetooth"
   }
  },
  {
@@ -111,7 +115,8 @@
    "ja": "Bluetooth、ペアリング済み",
    "ko": "블루투스, 페어링됨",
    "hi": "ब्लूटूथ, युग्मित",
-   "id": "Bluetooth, sudah dipasangkan"
+   "id": "Bluetooth, sudah dipasangkan",
+   "he": "Bluetooth, מצומד"
   }
  },
  {
@@ -134,7 +139,8 @@
    "ja": "Wi-Fi アダプター",
    "ko": "Wi-Fi 어댑터",
    "hi": "वाई-फ़ाई अडैप्टर",
-   "id": "Adaptor Wi-Fi"
+   "id": "Adaptor Wi-Fi",
+   "he": "מתאם Wi-Fi"
   }
  },
  {
@@ -157,7 +163,8 @@
    "ja": "%1、先にアダプターの Wi-Fi に接続",
    "ko": "%1, 먼저 어댑터의 Wi-Fi에 연결하세요",
    "hi": "%1, पहले उसके वाई-फ़ाई से जुड़ें",
-   "id": "%1, sambungkan dulu ke Wi-Fi-nya"
+   "id": "%1, sambungkan dulu ke Wi-Fi-nya",
+   "he": "%1 , תחילה הצטרף ל-Wi-Fi שלו"
   }
  },
  {
@@ -180,7 +187,8 @@
    "ja": "USB と Bluetooth のアダプターを探しています ...",
    "ko": "USB 및 블루투스 어댑터를 찾는 중 ...",
    "hi": "USB और ब्लूटूथ अडैप्टर खोजे जा रहे हैं ...",
-   "id": "Mencari adaptor USB dan Bluetooth ..."
+   "id": "Mencari adaptor USB dan Bluetooth ...",
+   "he": "מחפש מתאמי USB ו-Bluetooth..."
   }
  },
  {
@@ -203,7 +211,8 @@
    "ja": "見つかりました。クリックで接続します。",
    "ko": "찾았습니다. 클릭하면 연결됩니다.",
    "hi": "मिल गया। एक क्लिक से जुड़ें।",
-   "id": "Ditemukan. Satu klik menyambungkan."
+   "id": "Ditemukan. Satu klik menyambungkan.",
+   "he": "נמצא. לחיצה אחת מחברת."
   }
  },
  {
@@ -226,7 +235,8 @@
    "ja": "USB または Bluetooth のアダプターが見つかりません。差し込まれていて、イグニッションはオンですか？",
    "ko": "USB 또는 블루투스 어댑터를 찾지 못했습니다. 꽂혀 있고 시동 키가 켜져 있나요?",
    "hi": "कोई USB या ब्लूटूथ अडैप्टर नहीं मिला। क्या वह लगा है और इग्निशन चालू है?",
-   "id": "Adaptor USB atau Bluetooth tidak ditemukan. Apakah sudah terpasang dan kunci kontak menyala?"
+   "id": "Adaptor USB atau Bluetooth tidak ditemukan. Apakah sudah terpasang dan kunci kontak menyala?",
+   "he": "לא נמצא מתאם USB או Bluetooth. האם הוא מחובר לחשמל וההצתה פועלת?"
   }
  },
  {
@@ -249,7 +259,8 @@
    "ja": "近くのほかの Bluetooth 機器：%1。アダプターが含まれる場合は、隣の Bluetooth から選んでください。",
    "ko": "근처의 다른 블루투스 기기: %1. 어댑터가 그중에 있으면 옆의 블루투스에서 선택하세요.",
    "hi": "आस-पास अन्य ब्लूटूथ डिवाइस: %1। अडैप्टर उनमें हो तो बगल में ब्लूटूथ के अंतर्गत चुनें।",
-   "id": "Perangkat Bluetooth lain di sekitar: %1. Jika adaptor termasuk di antaranya, pilih di sebelah pada Bluetooth."
+   "id": "Perangkat Bluetooth lain di sekitar: %1. Jika adaptor termasuk di antaranya, pilih di sebelah pada Bluetooth.",
+   "he": "מכשירי Bluetooth אחרים בקרבת מקום: %1 . אם המתאם הוא אחד מהם, בחר אותו לצד זה תחת Bluetooth."
   }
  },
  {
@@ -272,7 +283,8 @@
    "ja": "USB と Bluetooth のアダプターを同時に探し、機器には何も送りません。",
    "ko": "USB와 블루투스 어댑터를 한 번에 찾으며 기기에는 아무것도 보내지 않습니다.",
    "hi": "USB और ब्लूटूथ अडैप्टर एक साथ खोजता है और डिवाइसों को कुछ नहीं भेजता।",
-   "id": "Mencari adaptor USB dan Bluetooth sekaligus dan tidak mengirim apa pun ke perangkat."
+   "id": "Mencari adaptor USB dan Bluetooth sekaligus dan tidak mengirim apa pun ke perangkat.",
+   "he": "מחפש מתאמי USB ו-Bluetooth בבת אחת ולא שולח כלום למכשירים."
   }
  }
 ]

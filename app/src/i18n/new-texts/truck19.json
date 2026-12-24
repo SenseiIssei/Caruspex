@@ -19,7 +19,8 @@
    "ja": "J1939 バス上のコントロールユニット",
    "ko": "J1939 버스의 제어 장치",
    "hi": "J1939 बस पर कंट्रोल यूनिट",
-   "id": "Unit kontrol di bus J1939"
+   "id": "Unit kontrol di bus J1939",
+   "he": "יחידת בקרה באוטובוס J1939"
   }
  },
  {
@@ -42,7 +43,8 @@
    "ja": "現在 %1 件",
    "ko": "현재 %1",
    "hi": "%1 सक्रिय",
-   "id": "%1 aktif"
+   "id": "%1 aktif",
+   "he": "%1 פעיל"
   }
  },
  {
@@ -65,7 +67,8 @@
    "ja": "過去 %1 件",
    "ko": "과거 %1",
    "hi": "%1 पुराने",
-   "id": "%1 sebelumnya"
+   "id": "%1 sebelumnya",
+   "he": "%1 קודם"
   }
  },
  {
@@ -88,7 +91,8 @@
    "ja": "故障なし",
    "ko": "고장 없음",
    "hi": "कोई फ़ॉल्ट नहीं",
-   "id": "tanpa kesalahan"
+   "id": "tanpa kesalahan",
+   "he": "אין תקלות"
   }
  },
  {
@@ -111,7 +115,8 @@
    "ja": "排ガス警告灯（MIL）",
    "ko": "배기 경고등(MIL)",
    "hi": "एमिशन लैंप (MIL)",
-   "id": "Lampu emisi (MIL)"
+   "id": "Lampu emisi (MIL)",
+   "he": "נורית פליטה (MIL)"
   }
  },
  {
@@ -134,7 +139,8 @@
    "ja": "赤いストップランプ",
    "ko": "빨간 정지등",
    "hi": "लाल स्टॉप लैंप",
-   "id": "Lampu stop merah"
+   "id": "Lampu stop merah",
+   "he": "נורית עצירה אדומה"
   }
  },
  {
@@ -157,7 +163,8 @@
    "ja": "黄色の警告灯",
    "ko": "노란 경고등",
    "hi": "पीला चेतावनी लैंप",
-   "id": "Lampu peringatan kuning"
+   "id": "Lampu peringatan kuning",
+   "he": "נורית אזהרה כתומה"
   }
  },
  {
@@ -180,7 +187,8 @@
    "ja": "プロテクトランプ",
    "ko": "보호등",
    "hi": "प्रोटेक्ट लैंप",
-   "id": "Lampu proteksi"
+   "id": "Lampu proteksi",
+   "he": "נורית הגנה"
   }
  },
  {
@@ -203,7 +211,8 @@
    "ja": "ソフトウェア %1",
    "ko": "소프트웨어 %1",
    "hi": "सॉफ़्टवेयर %1",
-   "id": "Perangkat lunak %1"
+   "id": "Perangkat lunak %1",
+   "he": "תוכנה %1"
   }
  },
  {
@@ -226,7 +235,8 @@
    "ja": "赤いストップランプ：安全になりしだい停車。黄色の警告灯：早めに整備工場へ。排ガス警告灯は排ガスを悪化させる故障を、プロテクトランプはエンジン以外の問題を知らせます。",
    "ko": "빨간 정지등: 안전해지는 대로 정차하세요. 노란 경고등: 곧 정비소에 가세요. 배기 경고등은 배기가스를 나쁘게 하는 고장을, 보호등은 엔진 밖의 문제를 알립니다.",
    "hi": "लाल स्टॉप लैंप: जैसे ही सुरक्षित हो रुकें। पीला चेतावनी लैंप: जल्द वर्कशॉप जाएँ। एमिशन लैंप ऐसे फ़ॉल्ट बताता है जो एग्ज़ॉस्ट को खराब करते हैं, प्रोटेक्ट लैंप इंजन के बाहर की समस्याएँ।",
-   "id": "Lampu stop merah: berhenti begitu aman. Lampu peringatan kuning: segera ke bengkel. Lampu emisi melaporkan kesalahan yang memperburuk gas buang, lampu proteksi melaporkan masalah di luar mesin."
+   "id": "Lampu stop merah: berhenti begitu aman. Lampu peringatan kuning: segera ke bengkel. Lampu emisi melaporkan kesalahan yang memperburuk gas buang, lampu proteksi melaporkan masalah di luar mesin.",
+   "he": "מנורת עצור אדומה: עצור ברגע שזה בטוח. מנורת אזהרה ענבר: ראה סדנה בקרוב. מנורת הפליטה מדווחת על תקלות המחמירות את הפליטה, ההגנה על בעיות מנורה מחוץ למנוע."
   }
  },
  {
@@ -249,7 +259,8 @@
    "ja": "センサーが故障を報告",
    "ko": "센서가 고장을 보고함",
    "hi": "सेंसर फ़ॉल्ट बता रहा है",
-   "id": "Sensor melaporkan kesalahan"
+   "id": "Sensor melaporkan kesalahan",
+   "he": "החיישן מדווח על תקלה"
   }
  },
  {
@@ -272,7 +283,8 @@
    "ja": "トラック",
    "ko": "트럭",
    "hi": "ट्रक",
-   "id": "Truk"
+   "id": "Truk",
+   "he": "משאית"
   }
  },
  {
@@ -295,7 +307,8 @@
    "ja": "ライブ値（SAE J1939）",
    "ko": "실시간 값(SAE J1939)",
    "hi": "लाइव मान (SAE J1939)",
-   "id": "Nilai langsung (SAE J1939)"
+   "id": "Nilai langsung (SAE J1939)",
+   "he": "נתונים חיים (SAE J1939)"
   }
  },
  {
@@ -318,7 +331,8 @@
    "ja": "トラックのコントロールユニットは値を常に送っています。Caruspex はそれをモニターし、既知の値を送信元ごとに表示します。",
    "ko": "트럭의 제어 장치는 값을 계속 보냅니다. Caruspex가 이를 수신해 알려진 값을 보낸 장치별로 정렬해 보여 줍니다.",
    "hi": "ट्रक की कंट्रोल यूनिट अपने मान लगातार भेजती हैं। Caruspex सुनता है और जाने-पहचाने मान भेजने वाले के अनुसार दिखाता है।",
-   "id": "Unit kontrol truk terus mengirim nilainya. Caruspex mendengarkan dan menampilkan yang dikenal, diurutkan menurut pengirim."
+   "id": "Unit kontrol truk terus mengirim nilainya. Caruspex mendengarkan dan menampilkan yang dikenal, diurutkan menurut pengirim.",
+   "he": "יחידת הבקרה של משאית שולחים את הערכים שלהם כל הזמן. Caruspex מקשיב ומראה את הידועים, ממוינים לפי שולח."
   }
  },
  {
@@ -341,7 +355,8 @@
    "ja": "停止",
    "ko": "정지",
    "hi": "रोकें",
-   "id": "Berhenti"
+   "id": "Berhenti",
+   "he": "עצור"
   }
  },
  {
@@ -364,7 +379,8 @@
    "ja": "モニター",
    "ko": "수신",
    "hi": "सुनें",
-   "id": "Dengarkan"
+   "id": "Dengarkan",
+   "he": "האזן"
   }
  },
  {
@@ -387,7 +403,8 @@
    "ja": "「モニター」を押すと、値が 1 秒ごとに表示されます。",
    "ko": "수신을 누르면 값이 1초마다 들어옵니다.",
    "hi": "सुनें दबाएँ, फिर मान हर सेकंड आएँगे।",
-   "id": "Tekan Dengarkan, lalu nilai masuk setiap detik."
+   "id": "Tekan Dengarkan, lalu nilai masuk setiap detik.",
+   "he": "לחץ על האזנה, ואז הערכים נכנסים כל שנייה."
   }
  },
  {
@@ -410,7 +427,8 @@
    "ja": "まずトラックに接続してください。",
    "ko": "먼저 트럭에 연결하세요.",
    "hi": "पहले ट्रक से कनेक्ट करें।",
-   "id": "Sambungkan ke truk dulu."
+   "id": "Sambungkan ke truk dulu.",
+   "he": "התחבר קודם למשאית."
   }
  },
  {
@@ -433,7 +451,8 @@
    "ja": "J1939 バス上のすべてのコントロールユニットの現在の故障（DM11）と過去の故障（DM3）を消去します。一部のコントロールユニットは、整備工場がまだ必要とするカウンターや学習値もリセットします。\n\n消去は修理の代わりにはなりません。",
    "ko": "J1939 버스의 모든 제어 장치에서 현재 고장(DM11)과 과거 고장(DM3)을 삭제합니다. 일부 제어 장치는 정비소에 아직 필요할 수 있는 카운터와 학습값도 함께 초기화합니다.\n\n삭제는 수리를 대신하지 않습니다.",
    "hi": "इससे J1939 बस पर हर कंट्रोल यूनिट के सक्रिय फ़ॉल्ट (DM11) और पुराने फ़ॉल्ट (DM3) मिट जाते हैं। कुछ कंट्रोल यूनिट साथ में काउंटर और सीखे हुए मान भी रीसेट कर देती हैं, जिनकी वर्कशॉप को अभी ज़रूरत हो सकती है।\n\nमिटाना मरम्मत की जगह नहीं लेता।",
-   "id": "Ini menghapus kesalahan aktif (DM11) dan kesalahan sebelumnya (DM3) di setiap unit kontrol pada bus J1939. Beberapa unit kontrol juga mereset penghitung dan nilai hasil belajar yang mungkin masih dibutuhkan bengkel.\n\nMenghapus tidak menggantikan perbaikan."
+   "id": "Ini menghapus kesalahan aktif (DM11) dan kesalahan sebelumnya (DM3) di setiap unit kontrol pada bus J1939. Beberapa unit kontrol juga mereset penghitung dan nilai hasil belajar yang mungkin masih dibutuhkan bengkel.\n\nMenghapus tidak menggantikan perbaikan.",
+   "he": "זה מנקה את התקלות הפעילות (DM11) ואת התקלות הקודמות (DM3) של כל יחידת בקרה באפיק J1939. כמה יחידת בקרה גם מאפסים מונים וערכים שנלמדו שהסדנה עדיין צריכה.\n\nסליקה אינה מחליפה תיקון."
   }
  },
  {
@@ -456,7 +475,8 @@
    "ja": "デモ用トラックを起動中 ...",
    "ko": "데모 트럭 시작 중 ...",
    "hi": "डेमो ट्रक शुरू हो रहा है ...",
-   "id": "Memulai truk demo ..."
+   "id": "Memulai truk demo ...",
+   "he": "מתחיל את משאית ההדגמה ..."
   }
  },
  {
@@ -479,7 +499,8 @@
    "ja": "自動（250、次に 500 kbit/s）",
    "ko": "자동(250, 그다음 500 kbit/s)",
    "hi": "स्वचालित (250, फिर 500 kbit/s)",
-   "id": "Otomatis (250, lalu 500 kbit/s)"
+   "id": "Otomatis (250, lalu 500 kbit/s)",
+   "he": "אוטומטי (250 ולאחר מכן 500 kbit/s)"
   }
  },
  {
@@ -502,7 +523,8 @@
    "ja": "250 kbit/s（黒いコネクター、タイプ 1）",
    "ko": "250 kbit/s(검은색 소켓, 타입 1)",
    "hi": "250 kbit/s (काला सॉकेट, टाइप 1)",
-   "id": "250 kbit/s (soket hitam, tipe 1)"
+   "id": "250 kbit/s (soket hitam, tipe 1)",
+   "he": "250 kbit/s (שקע שחור, סוג 1)"
   }
  },
  {
@@ -525,7 +547,8 @@
    "ja": "500 kbit/s（緑のコネクター、タイプ 2）",
    "ko": "500 kbit/s(녹색 소켓, 타입 2)",
    "hi": "500 kbit/s (हरा सॉकेट, टाइप 2)",
-   "id": "500 kbit/s (soket hijau, tipe 2)"
+   "id": "500 kbit/s (soket hijau, tipe 2)",
+   "he": "500 kbit/s (שקע ירוק, סוג 2)"
   }
  },
  {
@@ -548,7 +571,8 @@
    "ja": "トラックの場合",
    "ko": "트럭의 경우",
    "hi": "ट्रक पर",
-   "id": "Pada truk"
+   "id": "Pada truk",
+   "he": "במשאית"
   }
  },
  {
@@ -571,7 +595,8 @@
    "ja": "北米のトラック：キャブ内の丸い 9 ピン診断コネクター（Deutsch）、通常は運転席側のダッシュボード下。黒（タイプ 1）は 250 kbit/s、緑（タイプ 2、2016 年ごろ以降）は 500 kbit/s。",
    "ko": "북미 트럭: 캡 안의 둥근 9핀 진단 소켓(Deutsch), 보통 운전석 쪽 대시보드 아래. 검은색(타입 1)은 250 kbit/s, 녹색(타입 2, 2016년경부터)은 500 kbit/s.",
    "hi": "उत्तर अमेरिकी ट्रक: केबिन में गोल 9-पिन डायग्नोस्टिक सॉकेट (Deutsch), आमतौर पर ड्राइवर की तरफ़ डैशबोर्ड के नीचे। काला (टाइप 1) मतलब 250 kbit/s, हरा (टाइप 2, लगभग 2016 से) मतलब 500 kbit/s।",
-   "id": "Truk Amerika Utara: soket diagnosis bulat 9 pin (Deutsch) di kabin, biasanya di bawah dasbor sisi pengemudi. Hitam (tipe 1) berarti 250 kbit/s, hijau (tipe 2, sejak sekitar 2016) 500 kbit/s."
+   "id": "Truk Amerika Utara: soket diagnosis bulat 9 pin (Deutsch) di kabin, biasanya di bawah dasbor sisi pengemudi. Hitam (tipe 1) berarti 250 kbit/s, hijau (tipe 2, sejak sekitar 2016) 500 kbit/s.",
+   "he": "משאיות צפון אמריקה: שקע אבחון עגול בעל 9 פינים (דויטש) בתא הנוסעים, בדרך כלל מתחת ללוח המחוונים בצד הנהג. שחור (סוג 1) פירושו 250 kbit/s, ירוק (סוג 2, משנת 2016 בערך) 500 kbit/s."
   }
  },
  {
@@ -594,7 +619,8 @@
    "ja": "9 ピンから 16 ピン OBD メスコネクターへのアダプターケーブルでアダプターをつなぎます。",
    "ko": "9핀에서 16핀 OBD 암 커넥터로 가는 어댑터 케이블로 어댑터를 연결합니다.",
    "hi": "9 पिन से 16-पिन OBD फ़ीमेल वाली एडेप्टर केबल एडेप्टर को जोड़ती है।",
-   "id": "Kabel adaptor dari 9 pin ke soket OBD 16 pin betina menghubungkan adaptor."
+   "id": "Kabel adaptor dari 9 pin ke soket OBD 16 pin betina menghubungkan adaptor.",
+   "he": "כבל מתאם מ-9 פינים לנקבה OBD 16 פינים מחבר את המתאם."
   }
  },
  {
@@ -617,7 +643,8 @@
    "ja": "Euro 6 以降の欧州トラックは、たいてい乗用車と同じ 16 ピンコネクターです。",
    "ko": "Euro 6 이후 유럽 트럭은 대부분 승용차처럼 16핀 소켓입니다.",
    "hi": "Euro 6 के बाद के यूरोपीय ट्रकों में ज़्यादातर कार की तरह 16-पिन सॉकेट होता है।",
-   "id": "Truk Eropa sejak Euro 6 kebanyakan punya soket 16 pin seperti mobil."
+   "id": "Truk Eropa sejak Euro 6 kebanyakan punya soket 16 pin seperti mobil.",
+   "he": "למשאיות אירופאיות מאז יורו 6 יש לרוב שקע 16 פינים כמו מכונית."
   }
  },
  {
@@ -640,7 +667,8 @@
    "ja": "トラックの多くは 24 V です。安価な ELM327 アダプターの多くは 12 V 専用で、つなぐと壊れます：24 V 対応と明記されたアダプターだけを使ってください。",
    "ko": "트럭은 대부분 24 V입니다. 값싼 ELM327 어댑터 중 다수는 12 V 전용이라 연결하면 고장 납니다: 24 V를 지원한다고 명시된 어댑터만 사용하세요.",
    "hi": "ट्रक ज़्यादातर 24 V पर चलते हैं। कई सस्ते ELM327 एडेप्टर सिर्फ़ 12 V के लिए बने होते हैं और इस पर खराब हो जाते हैं: सिर्फ़ ऐसा एडेप्टर लें जो 24 V के लिए रेटेड हो।",
-   "id": "Truk umumnya memakai 24 V. Banyak adaptor ELM327 murah hanya dibuat untuk 12 V dan rusak karenanya: pakai hanya adaptor yang jelas tahan 24 V."
+   "id": "Truk umumnya memakai 24 V. Banyak adaptor ELM327 murah hanya dibuat untuk 12 V dan rusak karenanya: pakai hanya adaptor yang jelas tahan 24 V.",
+   "he": "משאיות לרוב פועלות על 24 וולט. מתאמי ELM327 זולים רבים בנויים ל-12 וולט בלבד ונשברים עליו: השתמשו רק במתאם שמדורג ל-24 וולט."
   }
  },
  {
@@ -663,7 +691,8 @@
    "ja": "プログラム内の模擬トラック：エンジン、トランスミッション、ブレーキ、メーターが J1939 バスにつながり、現在の故障 2 件と過去の故障 2 件があります。",
    "ko": "프로그램 안의 가상 트럭: 엔진, 변속기, 브레이크, 계기판이 J1939 버스에 연결되어 있고, 현재 고장 2개와 과거 고장 2개가 있습니다.",
    "hi": "प्रोग्राम में एक नकली ट्रक: J1939 बस पर इंजन, गियरबॉक्स, ब्रेक और इंस्ट्रूमेंट क्लस्टर, दो सक्रिय और दो पुराने फ़ॉल्ट के साथ।",
-   "id": "Truk simulasi di dalam program: mesin, transmisi, rem, dan panel instrumen di bus J1939, dengan dua kesalahan aktif dan dua kesalahan sebelumnya."
+   "id": "Truk simulasi di dalam program: mesin, transmisi, rem, dan panel instrumen di bus J1939, dengan dua kesalahan aktif dan dua kesalahan sebelumnya.",
+   "he": "משאית מדומה בתוכנית: מנוע, תיבת הילוכים, בלמים ואשכול מכשירים באוטובוס J1939, עם שתי תקלות אקטיביות ושתי תקלות קודמות."
   }
  },
  {
@@ -686,7 +715,8 @@
    "ja": "トラックまたはバス（SAE J1939）",
    "ko": "트럭 또는 버스(SAE J1939)",
    "hi": "ट्रक या बस (SAE J1939)",
-   "id": "Truk atau bus (SAE J1939)"
+   "id": "Truk atau bus (SAE J1939)",
+   "he": "משאית או אוטובוס (SAE J1939)"
   }
  },
  {
@@ -709,7 +739,8 @@
    "ja": "ビットレート",
    "ko": "비트레이트",
    "hi": "बिट रेट",
-   "id": "Bit rate"
+   "id": "Bit rate",
+   "he": "קצב סיביות"
   }
  },
  {
@@ -732,7 +763,8 @@
    "ja": "Caruspex はまずモニターするだけです。J1939 はほとんどの値を自分から送ります。Sprinter、Transit、Crafter などのバンは通常の OBD-II を使うので、チェックは外したままにしてください。",
    "ko": "Caruspex는 먼저 수신만 합니다. J1939는 거의 모든 것을 스스로 보냅니다. Sprinter, Transit, Crafter 같은 밴은 일반 OBD-II를 쓰므로 체크하지 마세요.",
    "hi": "Caruspex पहले सिर्फ़ सुनता है, J1939 लगभग सब कुछ खुद भेजता है। Sprinter, Transit या Crafter जैसी वैन सामान्य OBD-II बोलती हैं, उनके लिए टिक न लगाएँ।",
-   "id": "Caruspex mendengarkan dulu, J1939 mengirim hampir semuanya sendiri. Van seperti Sprinter, Transit, atau Crafter memakai OBD-II biasa, biarkan centangnya mati untuk van tersebut."
+   "id": "Caruspex mendengarkan dulu, J1939 mengirim hampir semuanya sendiri. Van seperti Sprinter, Transit, atau Crafter memakai OBD-II biasa, biarkan centangnya mati untuk van tersebut.",
+   "he": "Caruspex מקשיב ראשון, J1939 שולח כמעט הכל לבד. טנדרים כגון Sprinter, Transit או Crafter מדברים OBD-II רגיל, משאירים להם את הסימון."
   }
  }
 ]

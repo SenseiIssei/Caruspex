@@ -19,7 +19,8 @@
    "ja": "セッション 03",
    "ko": "세션 03",
    "hi": "सत्र 03",
-   "id": "Sesi 03"
+   "id": "Sesi 03",
+   "he": "סשן 03"
   }
  },
  {
@@ -42,7 +43,8 @@
    "ja": "この値を読むため、エンジンコントロールユニットは拡張診断セッションにあります。読み取るだけで、値を問い合わせなくなると Caruspex がすぐに元に戻します。",
    "ko": "이 값을 읽기 위해 엔진 제어 장치가 확장 진단 세션에 있습니다. 읽기만 하며, 값을 더 이상 조회하지 않으면 Caruspex가 바로 되돌립니다.",
    "hi": "यह मान पढ़ने के लिए इंजन कंट्रोल यूनिट विस्तारित डायग्नोस्टिक सत्र में है। केवल पढ़ा जाता है; मान की पूछताछ बंद होते ही Caruspex उसे वापस कर देता है।",
-   "id": "Unit kontrol mesin berada dalam sesi diagnostik diperluas untuk membaca nilai ini. Hanya dibaca; Caruspex mengembalikannya begitu nilai ini tidak lagi ditanyakan."
+   "id": "Unit kontrol mesin berada dalam sesi diagnostik diperluas untuk membaca nilai ini. Hanya dibaca; Caruspex mengembalikannya begitu nilai ini tidak lagi ditanyakan.",
+   "he": "המנוע יחידת בקרה נמצא בהפעלת האבחון המורחבת כדי לקרוא ערך זה. זה נקרא רק; Caruspex מחזיר אותו ברגע שהערך כבר אינו מושאל."
   }
  },
  {
@@ -65,7 +67,8 @@
    "ja": "メーカー固有値",
    "ko": "제조사 값",
    "hi": "निर्माता के मान",
-   "id": "Nilai pabrikan"
+   "id": "Nilai pabrikan",
+   "he": "ערכי יצרן"
   }
  },
  {
@@ -88,7 +91,8 @@
    "ja": "メーカー固有値のための拡張診断セッション",
    "ko": "제조사 값을 위한 확장 진단 세션",
    "hi": "निर्माता के मानों के लिए विस्तारित डायग्नोस्टिक सत्र",
-   "id": "Sesi diagnostik diperluas untuk nilai pabrikan"
+   "id": "Sesi diagnostik diperluas untuk nilai pabrikan",
+   "he": "מפגש אבחון מורחב לערכי היצרן"
   }
  },
  {
@@ -111,7 +115,8 @@
    "ja": "一部の値は、エンジンコントロールユニットが拡張診断セッションでしか出しません。たとえばフォルクスワーゲングループのディーゼルの測定すす量や前回の再生からの走行距離です。オンにすると、これらの値を問い合わせている間だけ Caruspex がコントロールユニットをそのセッションに切り替え、その後元に戻します。読み取るだけで、何も変更しません。走行中などにコントロールユニットが拒否した場合は、理由が値の横に表示されます。",
    "ko": "일부 값은 엔진 제어 장치가 확장 진단 세션에서만 내줍니다. 예를 들어 폭스바겐 그룹 디젤의 측정된 매연 질량과 마지막 재생 이후 주행 거리입니다. 켜 두면 이런 값을 조회하는 동안 Caruspex가 제어 장치를 그 세션으로 전환하고, 그 후 되돌립니다. 읽기만 하며 아무것도 바꾸지 않습니다. 주행 중처럼 제어 장치가 거부하면 그 이유가 값 옆에 표시됩니다.",
    "hi": "कुछ मान इंजन कंट्रोल यूनिट केवल विस्तारित डायग्नोस्टिक सत्र में देती है, जैसे फ़ोक्सवैगन समूह के डीज़ल में मापा गया कालिख द्रव्यमान और पिछले रीजनरेशन के बाद की दूरी। यह चालू होने पर, जब तक ऐसे मान पूछे जाते हैं, Caruspex कंट्रोल यूनिट को इस सत्र में रखता है और फिर वापस कर देता है। केवल पढ़ा जाता है, कभी कुछ बदला नहीं जाता। अगर कंट्रोल यूनिट मना करे, जैसे गाड़ी चलते समय, तो कारण मान के पास दिखता है।",
-   "id": "Beberapa nilai hanya diberikan unit kontrol mesin dalam sesi diagnostik diperluas, misalnya massa jelaga terukur dan jarak sejak regenerasi terakhir pada mesin diesel grup Volkswagen. Jika ini aktif, Caruspex memindahkan unit kontrol ke sesi itu selama nilai tersebut ditanyakan, lalu mengembalikannya. Hanya dibaca, tidak pernah ada yang diubah. Jika unit kontrol menolak, misalnya saat berkendara, alasannya tampil di samping nilai."
+   "id": "Beberapa nilai hanya diberikan unit kontrol mesin dalam sesi diagnostik diperluas, misalnya massa jelaga terukur dan jarak sejak regenerasi terakhir pada mesin diesel grup Volkswagen. Jika ini aktif, Caruspex memindahkan unit kontrol ke sesi itu selama nilai tersebut ditanyakan, lalu mengembalikannya. Hanya dibaca, tidak pernah ada yang diubah. Jika unit kontrol menolak, misalnya saat berkendara, alasannya tampil di samping nilai.",
+   "he": "חלק מהערכים ניתנים על ידי המנוע יחידת בקרה רק בפגישת האבחון המורחבת, כגון מסת הפיח הנמדדת והמרחק מאז ההתחדשות האחרונה של הדיזלים מקבוצת פולקסווגן. כשזה מופעל, Caruspex מעביר את יחידת הבקרה לאותו הפעלה בזמן שערכים כאלה מושאלים, וחוזר אחר כך. זה רק קורא, זה אף פעם לא משנה כלום. אם יחידת הבקרה מסרב, למשל בזמן נהיגה, הסיבה מוצגת בערך."
   }
  }
 ]

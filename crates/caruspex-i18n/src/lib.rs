@@ -29,6 +29,7 @@ pub enum Language {
     Korean,
     Hindi,
     Indonesian,
+    Hebrew,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -41,7 +42,7 @@ pub struct LanguageInfo {
     pub right_to_left: bool,
 }
 
-const TABLE: [LanguageInfo; 18] = [
+const TABLE: [LanguageInfo; 19] = [
     LanguageInfo {
         id: Language::German,
         code: "de",
@@ -150,6 +151,12 @@ const TABLE: [LanguageInfo; 18] = [
         native_name: "Bahasa Indonesia",
         right_to_left: false,
     },
+    LanguageInfo {
+        id: Language::Hebrew,
+        code: "he",
+        native_name: "עברית",
+        right_to_left: true,
+    },
 ];
 
 /// All languages, in the order the settings list them.
@@ -168,6 +175,12 @@ pub fn language_from_code(code: &str) -> Language {
         .take_while(|c| c.is_ascii_alphabetic())
         .collect::<String>()
         .to_ascii_lowercase();
+    // Android and older systems still call Hebrew "iw".
+    let short = if short == "iw" {
+        "he".to_string()
+    } else {
+        short
+    };
     TABLE
         .iter()
         .find(|i| i.code == short)
@@ -382,8 +395,11 @@ mod tests {
         assert_eq!(language_from_code("pt-BR"), Language::Portuguese);
         assert_eq!(language_from_code("fr_FR"), Language::French);
         assert_eq!(language_from_code("xx"), Language::English);
-        assert_eq!(languages().len(), 18);
+        assert_eq!(languages().len(), 19);
         assert!(language_info(Language::Arabic).right_to_left);
+        assert!(language_info(Language::Hebrew).right_to_left);
+        assert_eq!(language_from_code("he-IL"), Language::Hebrew);
+        assert_eq!(language_from_code("iw"), Language::Hebrew);
     }
 
     #[test]
@@ -424,9 +440,9 @@ mod tests {
     #[test]
     fn catalogs_are_packed() {
         // About 11.2 MB of texts as JSON; packed, with the English texts
-        // stored once, they must stay far below (2.23 MB in December 2026).
+        // stored once, they must stay far below (2.32 MB with Hebrew).
         let packed = ENGLISH.bytes.len() + PACKED.iter().map(|(_, p)| p.bytes.len()).sum::<usize>();
-        assert!(packed > 100_000 && packed < 2_400_000, "{packed}");
+        assert!(packed > 100_000 && packed < 2_500_000, "{packed}");
         assert_eq!(translate_core(Language::Spanish, "unknown"), "desconocido");
         assert_ne!(
             translate_core(Language::Japanese, "unknown"),

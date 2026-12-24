@@ -19,7 +19,8 @@
    "ja": "測定ブロックを表示のみ：",
    "ko": "측정값 블록 보기만:",
    "hi": "मापन ब्लॉक केवल देखें:",
-   "id": "Hanya lihat blok pengukuran:"
+   "id": "Hanya lihat blok pengukuran:",
+   "he": "צפה רק בגוש מדידה:"
   }
  },
  {
@@ -42,7 +43,8 @@
    "ja": "表示",
    "ko": "보기",
    "hi": "देखें",
-   "id": "Lihat"
+   "id": "Lihat",
+   "he": "מעקב"
   }
  },
  {
@@ -65,7 +67,8 @@
    "ja": "停止",
    "ko": "중지",
    "hi": "रोकें",
-   "id": "Hentikan"
+   "id": "Hentikan",
+   "he": "עצור"
   }
  },
  {
@@ -88,7 +91,8 @@
    "ja": "表示は読み取るだけで、車には何も変更を加えません。たとえば ME7 搭載の 1.8T では、115 と 118 が過給圧を示します。",
    "ko": "보기는 읽기만 하며 차에는 아무것도 변경하지 않습니다. 예를 들어 ME7이 달린 1.8T에서는 115와 118이 과급압을 보여 줍니다.",
    "hi": "देखना केवल पढ़ता है और गाड़ी में कुछ नहीं बदलता। उदाहरण के लिए ME7 वाली 1.8T में 115 और 118 बूस्ट प्रेशर दिखाते हैं।",
-   "id": "Melihat hanya membaca dan tidak mengubah apa pun pada mobil. Pada 1.8T dengan ME7, misalnya, 115 dan 118 menampilkan tekanan turbo."
+   "id": "Melihat hanya membaca dan tidak mengubah apa pun pada mobil. Pada 1.8T dengan ME7, misalnya, 115 dan 118 menampilkan tekanan turbo.",
+   "he": "הצפייה רק ​​קוראת ולא משנה כלום ברכב. ב-1.8T עם ME7, למשל, 115 ו-118 מראים את לחץ הדחיפה."
   }
  }
 ]

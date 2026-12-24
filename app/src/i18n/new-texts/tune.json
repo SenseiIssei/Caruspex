@@ -19,7 +19,8 @@
    "ja": "チューニングシミュレーター",
    "ko": "튜닝 시뮬레이터",
    "hi": "ट्यूनिंग सिम्युलेटर",
-   "id": "Simulator tuning"
+   "id": "Simulator tuning",
+   "he": "סימולטור כיוון"
   }
  },
  {
@@ -42,7 +43,8 @@
    "ja": "チューニングシミュレーター",
    "ko": "튜닝 시뮬레이터",
    "hi": "ट्यूनिंग सिम्युलेटर",
-   "id": "Simulator tuning"
+   "id": "Simulator tuning",
+   "he": "סימולטור כיוון"
   }
  },
  {
@@ -65,7 +67,8 @@
    "ja": "ワークショップ",
    "ko": "정비",
    "hi": "वर्कशॉप",
-   "id": "BENGKEL"
+   "id": "BENGKEL",
+   "he": "מוסך"
   }
  },
  {
@@ -88,7 +91,8 @@
    "ja": "回転数ごとのトルクと出力",
    "ko": "회전수에 따른 토크와 출력",
    "hi": "आरपीएम के साथ टॉर्क और पावर",
-   "id": "Torsi dan tenaga terhadap putaran mesin"
+   "id": "Torsi dan tenaga terhadap putaran mesin",
+   "he": "מומנט וכוח מעל מהירות המנוע"
   }
  },
  {
@@ -111,7 +115,8 @@
    "ja": "rpm",
    "ko": "rpm",
    "hi": "rpm",
-   "id": "rpm"
+   "id": "rpm",
+   "he": "rpm"
   }
  },
  {
@@ -134,7 +139,8 @@
    "ja": "注意",
    "ko": "참고",
    "hi": "सूचना",
-   "id": "Catatan"
+   "id": "Catatan",
+   "he": "הערה"
   }
  },
  {
@@ -157,7 +163,8 @@
    "ja": "限界",
    "ko": "한계",
    "hi": "सीमा",
-   "id": "Batas"
+   "id": "Batas",
+   "he": "מגבלה"
   }
  },
  {
@@ -180,7 +187,8 @@
    "ja": "警告",
    "ko": "경고",
    "hi": "चेतावनी",
-   "id": "Peringatan"
+   "id": "Peringatan",
+   "he": "אזהרה"
   }
  },
  {
@@ -203,7 +211,8 @@
    "ja": "%1 rpm で",
    "ko": "%1 rpm에서",
    "hi": "%1 rpm पर",
-   "id": "pada %1 rpm"
+   "id": "pada %1 rpm",
+   "he": "at %1 rpm"
   }
  },
  {
@@ -226,7 +235,8 @@
    "ja": "%1 から %2 rpm",
    "ko": "%1에서 %2 rpm",
    "hi": "%1 से %2 rpm",
-   "id": "%1 sampai %2 rpm"
+   "id": "%1 sampai %2 rpm",
+   "he": "%1 to %2 rpm"
   }
  },
  {
@@ -249,7 +259,8 @@
    "ja": "架空の測定値による例で、実車ではありません。",
    "ko": "지어낸 측정값으로 만든 예시이며 실제 차량이 아닙니다.",
    "hi": "मनगढ़ंत रीडिंग वाला उदाहरण, असली कार नहीं।",
-   "id": "Contoh dengan nilai rekaan, bukan mobil sungguhan."
+   "id": "Contoh dengan nilai rekaan, bukan mobil sungguhan.",
+   "he": "דוגמה עם קריאות מומצאות, לא מכונית אמיתית."
   }
  },
  {
@@ -272,7 +283,8 @@
    "ja": "%2 点のうち全負荷の %1 点を比較し、部分負荷の %3 点と 1000 から 7000 rpm の範囲外の %4 点は除きました。",
    "ko": "%2개 중 전부하 %1개를 비교했고, 부분 부하 %3개와 1000~7000 rpm 범위 밖 %4개는 제외했습니다.",
    "hi": "%2 में से फ़ुल लोड वाले %1 बिंदुओं की तुलना हुई; पार्ट लोड के %3 और 1000 से 7000 rpm के बाहर के %4 छोड़े गए।",
-   "id": "%1 dari %2 titik pada beban penuh dibandingkan; %3 pada beban parsial dan %4 di luar 1000 sampai 7000 rpm tidak dipakai."
+   "id": "%1 dari %2 titik pada beban penuh dibandingkan; %3 pada beban parsial dan %4 di luar 1000 sampai 7000 rpm tidak dipakai.",
+   "he": "%1 מתוך %2 דגימות בעומס מלא בהשוואה, %3 בעומס חלקי ו-%4 מחוץ ל-1000 עד 7000 סל\"ד שנשארו בחוץ."
   }
  },
  {
@@ -295,7 +307,8 @@
    "ja": "記録に全負荷がありません。しばらくアクセル全開で加速する必要があります。",
    "ko": "기록에 전부하가 없습니다. 엔진이 잠시 풀 스로틀로 가속해야 합니다.",
    "hi": "रिकॉर्डिंग में फ़ुल लोड नहीं है: इंजन को कुछ देर पूरे थ्रॉटल पर एक्सेलरेट करना होगा।",
-   "id": "Tidak ada beban penuh dalam rekaman: mesin harus berakselerasi penuh sebentar."
+   "id": "Tidak ada beban penuh dalam rekaman: mesin harus berakselerasi penuh sebentar.",
+   "he": "אין עומס מלא בהקלטה: המנוע צריך להאיץ במצערת מלאה לזמן מה."
   }
  },
  {
@@ -318,7 +331,8 @@
    "ja": "回転数",
    "ko": "회전수",
    "hi": "आरपीएम",
-   "id": "Putaran"
+   "id": "Putaran",
+   "he": "מהירות מנוע"
   }
  },
  {
@@ -341,7 +355,8 @@
    "ja": "点数",
    "ko": "점",
    "hi": "बिंदु",
-   "id": "Titik"
+   "id": "Titik",
+   "he": "דוגמאות"
   }
  },
  {
@@ -364,7 +379,8 @@
    "ja": "吸気圧 kPa",
    "ko": "흡기 압력 kPa",
    "hi": "मैनिफ़ोल्ड प्रेशर kPa",
-   "id": "Tekanan intake kPa"
+   "id": "Tekanan intake kPa",
+   "he": "לחץ סעפת kPa"
   }
  },
  {
@@ -387,7 +403,8 @@
    "ja": "過給空気 °C",
    "ko": "과급 공기 °C",
    "hi": "चार्ज एयर °C",
-   "id": "Udara pengisian °C"
+   "id": "Udara pengisian °C",
+   "he": "אוויר דחוס °C"
   }
  },
  {
@@ -410,7 +427,8 @@
    "ja": "吸入空気量 g/s",
    "ko": "공기량 g/s",
    "hi": "एयर मास g/s",
-   "id": "Massa udara g/s"
+   "id": "Massa udara g/s",
+   "he": "מסת אוויר g/s"
   }
  },
  {
@@ -433,7 +451,8 @@
    "ja": "点火時期 °",
    "ko": "점화 °",
    "hi": "इग्निशन °",
-   "id": "Pengapian °"
+   "id": "Pengapian °",
+   "he": "הצתה °"
   }
  },
  {
@@ -456,7 +475,8 @@
    "ja": "ラムダ",
    "ko": "람다",
    "hi": "लैम्ब्डा",
-   "id": "Lambda"
+   "id": "Lambda",
+   "he": "למבדה"
   }
  },
  {
@@ -479,7 +499,8 @@
    "ja": "各セル: 実測 / シミュレーション（偏差）。吸気圧と過給空気は設定したマップでモデルが計算し、吸入空気量と点火時期は実測の圧力と温度で計算します。モデルが車の状態を説明できているかがわかります。",
    "ko": "각 칸: 측정 / 시뮬레이션(편차). 흡기 압력과 과급 공기는 설정한 맵으로, 공기량과 점화는 측정한 압력과 온도로 모델이 계산합니다. 모델이 차의 상태를 설명하는지 알 수 있습니다.",
    "hi": "हर सेल: मापा / सिम्युलेटेड (विचलन)। मैनिफ़ोल्ड प्रेशर और चार्ज एयर मॉडल सेट किए गए मैप्स से निकालता है; एयर मास और इग्निशन मापे गए प्रेशर और तापमान से। इससे पता चलता है कि मॉडल कार की स्थिति समझा पाता है या नहीं।",
-   "id": "Setiap sel: terukur / simulasi (selisih). Tekanan intake dan udara pengisian dihitung model dengan peta yang diatur; massa udara dan pengapian dengan tekanan dan suhu terukur. Dari situ terlihat apakah model menjelaskan kondisi mobil."
+   "id": "Setiap sel: terukur / simulasi (selisih). Tekanan intake dan udara pengisian dihitung model dengan peta yang diatur; massa udara dan pengapian dengan tekanan dan suhu terukur. Dari situ terlihat apakah model menjelaskan kondisi mobil.",
+   "he": "כל תא: נמדד / מדומה (סטייה). לחץ סעפת ואוויר טעינה מגיעים מהדגם עם המפות שהגדרת; מסת אוויר והצתה מהדגם עם הלחץ והטמפרטורה הנמדדים. זה מראה אם ​​הדגם מסביר את מצב המכונית."
   }
  },
  {
@@ -502,7 +523,8 @@
    "ja": "記録を開く",
    "ko": "기록 열기",
    "hi": "रिकॉर्डिंग खोलें",
-   "id": "Buka rekaman"
+   "id": "Buka rekaman",
+   "he": "פתח הקלטה"
   }
  },
  {
@@ -525,7 +547,8 @@
    "ja": "Caruspex の記録",
    "ko": "Caruspex 기록",
    "hi": "Caruspex रिकॉर्डिंग",
-   "id": "Rekaman Caruspex"
+   "id": "Rekaman Caruspex",
+   "he": "הקלטת Caruspex"
   }
  },
  {
@@ -548,7 +571,8 @@
    "ja": "過給圧 bar",
    "ko": "부스트 bar",
    "hi": "बूस्ट bar",
-   "id": "Tekanan turbo bar"
+   "id": "Tekanan turbo bar",
+   "he": "לחץ טעינה bar"
   }
  },
  {
@@ -571,7 +595,8 @@
    "ja": "ノック余裕 °",
    "ko": "노킹 여유 °",
    "hi": "नॉक गुंजाइश °",
-   "id": "Cadangan knocking °"
+   "id": "Cadangan knocking °",
+   "he": "רזרבת נקישות °"
   }
  },
  {
@@ -594,7 +619,8 @@
    "ja": "排気 °C",
    "ko": "배기 °C",
    "hi": "एग्ज़ॉस्ट °C",
-   "id": "Gas buang °C"
+   "id": "Gas buang °C",
+   "he": "פליטה °C"
   }
  },
  {
@@ -617,7 +643,8 @@
    "ja": "ターボ %",
    "ko": "터보 %",
    "hi": "टर्बो %",
-   "id": "Turbo %"
+   "id": "Turbo %",
+   "he": "טורבו %"
   }
  },
  {
@@ -640,7 +667,8 @@
    "ja": "高圧ポンプ %",
    "ko": "고압 펌프 %",
    "hi": "हाई-प्रेशर पंप %",
-   "id": "Pompa tekanan tinggi %"
+   "id": "Pompa tekanan tinggi %",
+   "he": "משאבת לחץ גבוה %"
   }
  },
  {
@@ -663,7 +691,8 @@
    "ja": "正味平均有効圧 bar",
    "ko": "평균 유효 압력 bar",
    "hi": "औसत प्रभावी दबाव bar",
-   "id": "Tekanan efektif rata-rata bar"
+   "id": "Tekanan efektif rata-rata bar",
+   "he": "לחץ אפקטיבי ממוצע bar"
   }
  },
  {
@@ -686,7 +715,8 @@
    "ja": "公開データに基づく仮想の BMW N55（435i、306 PS、400 Nm）。回転域ごとに過給圧、点火時期、ラムダを変え、車に何かを触れる前にエンジンの反応を確かめます。",
    "ko": "공개된 수치로 만든 가상의 BMW N55(435i, 306 PS, 400 Nm). 회전 구간별로 부스트, 점화, 람다를 바꾸고, 차에 손대기 전에 엔진의 반응을 확인하세요.",
    "hi": "प्रकाशित आँकड़ों से बना एक वर्चुअल BMW N55 (435i, 306 PS, 400 Nm)। हर आरपीएम बैंड के लिए बूस्ट, इग्निशन और लैम्ब्डा बदलें और कार को छूने से पहले देखें कि इंजन क्या कहता है।",
-   "id": "BMW N55 virtual (435i, 306 PS, 400 Nm) dari data yang dipublikasikan. Ubah tekanan turbo, pengapian, dan lambda per rentang putaran dan lihat reaksi mesin sebelum apa pun menyentuh mobil."
+   "id": "BMW N55 virtual (435i, 306 PS, 400 Nm) dari data yang dipublikasikan. Ubah tekanan turbo, pengapian, dan lambda per rentang putaran dan lihat reaksi mesin sebelum apa pun menyentuh mobil.",
+   "he": "ב.מ.וו N55 וירטואלית (435i, 306 PS, 400 ננומטר) הבנויה ממספרים שפורסמו. שנה רצועת דחיפה, הצתה ולמבדה לסל\"ד וראה מה המנוע אומר לפני שמשהו נוגע במכונית."
   }
  },
  {
@@ -709,7 +739,8 @@
    "ja": "シミュレーションのみ。車には何も書き込みません",
    "ko": "시뮬레이션 전용, 차에 아무것도 쓰지 않습니다",
    "hi": "केवल सिम्युलेशन, कार में कुछ नहीं लिखता",
-   "id": "Hanya simulasi, tidak menulis apa pun ke mobil"
+   "id": "Hanya simulasi, tidak menulis apa pun ke mobil",
+   "he": "סימולציה בלבד, לא כותב כלום לרכב"
   }
  },
  {
@@ -732,7 +763,8 @@
    "ja": "Caruspex はここで机上の計算をするだけで、エンジン制御ユニットにマップを書き込むことはありません。本当のチューニングは実績ある道具と整備工場で行い、変更の認可を受けるものです（ドイツでは TÜV）。",
    "ko": "Caruspex는 여기서 책상 위 계산만 하며 엔진 제어장치에 맵을 쓰지 않습니다. 실제 튜닝은 검증된 도구와 정비소에서, 변경 승인과 함께 해야 합니다(독일에서는 TÜV).",
    "hi": "Caruspex यहाँ सिर्फ़ डेस्क पर गणना करता है और इंजन कंट्रोल यूनिट में कभी मैप नहीं लिखता। असली ट्यूनिंग स्थापित टूल्स और वर्कशॉप का काम है, बदलाव की मंज़ूरी के साथ (जर्मनी में TÜV से)।",
-   "id": "Di sini Caruspex hanya menghitung di meja dan tidak pernah menulis peta ke unit kendali mesin. Tuning sungguhan dilakukan dengan alat yang sudah mapan dan di bengkel, dengan persetujuan perubahan (di Jerman oleh TÜV)."
+   "id": "Di sini Caruspex hanya menghitung di meja dan tidak pernah menulis peta ke unit kendali mesin. Tuning sungguhan dilakukan dengan alat yang sudah mapan dan di bengkel, dengan persetujuan perubahan (di Jerman oleh TÜV).",
+   "he": "Caruspex מחשב רק על השולחן כאן ולעולם לא כותב מפות למנוע יחידת בקרה . כוונון אמיתי שייך עם כלים מבוססים ובסדנה, עם השינוי שאושר (בגרמניה על ידי ה-TÜV)."
   }
  },
  {
@@ -755,7 +787,8 @@
    "ja": "条件",
    "ko": "조건",
    "hi": "परिस्थितियाँ",
-   "id": "Kondisi"
+   "id": "Kondisi",
+   "he": "תנאים"
   }
  },
  {
@@ -778,7 +811,8 @@
    "ja": "トランスミッション",
    "ko": "변속기",
    "hi": "गियरबॉक्स",
-   "id": "Transmisi"
+   "id": "Transmisi",
+   "he": "תיבת הילוכים"
   }
  },
  {
@@ -801,7 +835,8 @@
    "ja": "オートマ 8HP45",
    "ko": "자동 8HP45",
    "hi": "ऑटोमैटिक 8HP45",
-   "id": "Otomatis 8HP45"
+   "id": "Otomatis 8HP45",
+   "he": "אוטומטית 8HP45"
   }
  },
  {
@@ -824,7 +859,8 @@
    "ja": "6 速マニュアル",
    "ko": "6단 수동",
    "hi": "6-स्पीड मैनुअल",
-   "id": "Manual 6 percepatan"
+   "id": "Manual 6 percepatan",
+   "he": "ידנית 6 הילוכים"
   }
  },
  {
@@ -847,7 +883,8 @@
    "ja": "燃料（RON）",
    "ko": "연료(RON)",
    "hi": "ईंधन (RON)",
-   "id": "Bahan bakar (RON)"
+   "id": "Bahan bakar (RON)",
+   "he": "דלק (RON)"
   }
  },
  {
@@ -870,7 +907,8 @@
    "ja": "外気温",
    "ko": "외기 온도",
    "hi": "बाहरी तापमान",
-   "id": "Suhu luar"
+   "id": "Suhu luar",
+   "he": "טמפרטורה חיצונית"
   }
  },
  {
@@ -893,7 +931,8 @@
    "ja": "気圧",
    "ko": "기압",
    "hi": "वायुदाब",
-   "id": "Tekanan udara"
+   "id": "Tekanan udara",
+   "he": "לחץ אוויר"
   }
  },
  {
@@ -916,7 +955,8 @@
    "ja": "回転域ごとの変更",
    "ko": "회전 구간별 변경",
    "hi": "हर आरपीएम बैंड के बदलाव",
-   "id": "Perubahan per rentang putaran"
+   "id": "Perubahan per rentang putaran",
+   "he": "שינויים לפי תחום סל\"ד"
   }
  },
  {
@@ -939,7 +979,8 @@
    "ja": "純正",
    "ko": "순정",
    "hi": "स्टॉक",
-   "id": "Standar"
+   "id": "Standar",
+   "he": "מקורי"
   }
  },
  {
@@ -962,7 +1003,8 @@
    "ja": "リセット",
    "ko": "초기화",
    "hi": "रीसेट",
-   "id": "Atur ulang"
+   "id": "Atur ulang",
+   "he": "איפוס"
   }
  },
  {
@@ -985,7 +1027,8 @@
    "ja": "純正に上乗せ: 過給圧は bar、点火時期は度で進角 (+) か遅角 (-)、ラムダが小さいほど濃くなります。",
    "ko": "순정에 더해: 부스트는 bar, 점화는 도 단위로 진각(+) 또는 지각(-), 람다가 작을수록 농후합니다.",
    "hi": "स्टॉक के ऊपर: बूस्ट bar में, इग्निशन डिग्री में पहले (+) या बाद में (-), छोटा लैम्ब्डा मतलब ज़्यादा रिच।",
-   "id": "Di atas standar: tekanan turbo dalam bar, pengapian dalam derajat lebih maju (+) atau lebih mundur (-), lambda lebih kecil berarti lebih kaya."
+   "id": "Di atas standar: tekanan turbo dalam bar, pengapian dalam derajat lebih maju (+) atau lebih mundur (-), lambda lebih kecil berarti lebih kaya.",
+   "he": "על גבי המלאי: בוסט בבר, הצתה במעלות מוקדם יותר (+) או מאוחר יותר (-), למבדה קטנה יותר פירושה עשיר יותר."
   }
  },
  {
@@ -1008,7 +1051,8 @@
    "ja": "トルクと出力",
    "ko": "토크와 출력",
    "hi": "टॉर्क और पावर",
-   "id": "Torsi dan tenaga"
+   "id": "Torsi dan tenaga",
+   "he": "מומנט והספק"
   }
  },
  {
@@ -1031,7 +1075,8 @@
    "ja": "トルク",
    "ko": "토크",
    "hi": "टॉर्क",
-   "id": "Torsi"
+   "id": "Torsi",
+   "he": "מומנט"
   }
  },
  {
@@ -1054,7 +1099,8 @@
    "ja": "純正 %1 Nm",
    "ko": "순정 %1 Nm",
    "hi": "स्टॉक %1 Nm",
-   "id": "Standar %1 Nm"
+   "id": "Standar %1 Nm",
+   "he": "מלאי %1 ננומטר"
   }
  },
  {
@@ -1077,7 +1123,8 @@
    "ja": "出力",
    "ko": "출력",
    "hi": "पावर",
-   "id": "Tenaga"
+   "id": "Tenaga",
+   "he": "הספק"
   }
  },
  {
@@ -1100,7 +1147,8 @@
    "ja": "純正 %1 PS",
    "ko": "순정 %1 PS",
    "hi": "स्टॉक %1 PS",
-   "id": "Standar %1 PS"
+   "id": "Standar %1 PS",
+   "he": "מלאי %1 נ.ב"
   }
  },
  {
@@ -1123,7 +1171,8 @@
    "ja": "すべてモデルによる推定で、トルクと出力は約 ±%1 % の幅があります。モデルはまだ実車で確かめていません。両カーブの計算時間: %2 ms。",
    "ko": "모두 모델의 추정치이며 토크와 출력은 약 ±%1 %입니다. 모델은 아직 실제 차량으로 검증되지 않았습니다. 두 곡선 계산 시간: %2 ms.",
    "hi": "यह सब एक मॉडल के अनुमान हैं, टॉर्क और पावर में लगभग ±%1 %। मॉडल को अभी किसी असली कार पर परखा नहीं गया है। दोनों कर्व का गणना समय: %2 ms।",
-   "id": "Semua ini perkiraan sebuah model, sekitar ±%1 % untuk torsi dan tenaga. Model belum diuji pada mobil sungguhan. Waktu hitung kedua kurva: %2 ms."
+   "id": "Semua ini perkiraan sebuah model, sekitar ±%1 % untuk torsi dan tenaga. Model belum diuji pada mobil sungguhan. Waktu hitung kedua kurva: %2 ms.",
+   "he": "הכל הוא אומדן של דגם, בערך ± %1% עבור מומנט והספק. הדגם עדיין לא נבדק מול מכונית אמיתית. זמן חישוב עבור שתי העקומות: %2 אלפיות השנייה."
   }
  },
  {
@@ -1146,7 +1195,8 @@
    "ja": "限界と警告",
    "ko": "한계와 경고",
    "hi": "सीमाएँ और चेतावनियाँ",
-   "id": "Batas dan peringatan"
+   "id": "Batas dan peringatan",
+   "he": "מגבלות ואזהרות"
   }
  },
  {
@@ -1169,7 +1219,8 @@
    "ja": "限界には触れていません。",
    "ko": "닿은 한계가 없습니다.",
    "hi": "कोई सीमा नहीं छुई गई।",
-   "id": "Tidak ada batas yang tersentuh."
+   "id": "Tidak ada batas yang tersentuh.",
+   "he": "לא נחצתה אף מגבלה."
   }
  },
  {
@@ -1192,7 +1243,8 @@
    "ja": "内部の値",
    "ko": "내부 값",
    "hi": "आंतरिक मान",
-   "id": "Nilai internal"
+   "id": "Nilai internal",
+   "he": "ערכים פנימיים"
   }
  },
  {
@@ -1215,7 +1267,8 @@
    "ja": "括弧内は、違いがある箇所の純正値です。",
    "ko": "괄호 안은 다를 때의 순정 값입니다.",
    "hi": "कोष्ठक में स्टॉक मान, जहाँ वह अलग है।",
-   "id": "Dalam kurung nilai standar, bila berbeda."
+   "id": "Dalam kurung nilai standar, bila berbeda.",
+   "he": "בסוגריים ערך המניה, היכן שהוא שונה."
   }
  },
  {
@@ -1238,7 +1291,8 @@
    "ja": "記録との比較",
    "ko": "기록과 비교",
    "hi": "रिकॉर्डिंग से तुलना",
-   "id": "Perbandingan dengan rekaman"
+   "id": "Perbandingan dengan rekaman",
+   "he": "השוואה להקלטה"
   }
  },
  {
@@ -1261,7 +1315,8 @@
    "ja": "ライブ値（回転数、負荷、吸気圧、吸気温度、点火時期、ラムダ、吸入空気量）を開いて走行を記録し、法律上許され安全な場所でだけ一度アクセル全開で加速してください。その後 Caruspex が全負荷の点をモデルと比べます。",
    "ko": "실시간 값(회전수, 부하, 흡기 압력, 흡기 온도, 점화 시기, 람다, 공기량)을 연 채 주행을 기록하고, 허용되고 안전한 곳에서만 한 번 풀 스로틀로 가속하세요. 그러면 Caruspex가 전부하 지점을 모델과 비교합니다.",
    "hi": "कार में लाइव वैल्यू (आरपीएम, लोड, मैनिफ़ोल्ड प्रेशर, इनटेक एयर तापमान, इग्निशन टाइमिंग, लैम्ब्डा, एयर मास) के साथ एक ड्राइव रिकॉर्ड करें और सिर्फ़ जहाँ अनुमति हो और सुरक्षित हो, एक बार पूरे थ्रॉटल पर एक्सेलरेट करें। फिर Caruspex फ़ुल लोड बिंदुओं की तुलना मॉडल से करता है।",
-   "id": "Rekam perjalanan di mobil dengan nilai langsung (putaran, beban, tekanan intake, suhu udara masuk, waktu pengapian, lambda, massa udara) dan berakselerasi penuh sekali, hanya di tempat yang diizinkan dan aman. Caruspex lalu membandingkan titik beban penuh dengan model."
+   "id": "Rekam perjalanan di mobil dengan nilai langsung (putaran, beban, tekanan intake, suhu udara masuk, waktu pengapian, lambda, massa udara) dan berakselerasi penuh sekali, hanya di tempat yang diizinkan dan aman. Caruspex lalu membandingkan titik beban penuh dengan model.",
+   "he": "רשמו נסיעה במכונית עם ה-נתונים חיים (מהירות מנוע, עומס, לחץ סעפת, טמפרטורת אוויר בכניסה, תזמון הצתה, למבדה, מסת אוויר) והאיץ פעם אחת במצערת מלאה, רק אם זה חוקי ובטוח. לאחר מכן, Caruspex משווה את נקודות הטעינה המלאה עם הדגם."
   }
  },
  {
@@ -1284,7 +1339,8 @@
    "ja": "例を見る",
    "ko": "예시 보기",
    "hi": "उदाहरण देखें",
-   "id": "Lihat contoh"
+   "id": "Lihat contoh",
+   "he": "הצג דוגמה"
   }
  }
 ]

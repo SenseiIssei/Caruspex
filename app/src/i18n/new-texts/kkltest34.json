@@ -19,7 +19,8 @@
    "ja": "実車での初回テスト",
    "ko": "실차 첫 테스트",
    "hi": "गाड़ी पर पहला टेस्ट",
-   "id": "Tes pertama di mobil"
+   "id": "Tes pertama di mobil",
+   "he": "בדיקה ראשונה ברכב"
   }
  },
  {
@@ -42,7 +43,8 @@
    "ja": "生ログ",
    "ko": "원시 로그",
    "hi": "कच्चा लॉग",
-   "id": "Log mentah"
+   "id": "Log mentah",
+   "he": "יומן גולמי"
   }
  },
  {
@@ -65,7 +67,8 @@
    "ja": "ウェイクアップアドレスのタイミング",
    "ko": "깨우기 주소의 타이밍",
    "hi": "वेक-अप एड्रेस की टाइमिंग",
-   "id": "Timing alamat wake-up"
+   "id": "Timing alamat wake-up",
+   "he": "תזמון כתובת ההשכמה"
   }
  },
  {
@@ -88,7 +91,8 @@
    "ja": "5 ボーは 1 ビット 200 ms です。各バーは同じレベルが続いた区間で、このパソコンで実際にかかった長さの幅で描いています。10 ms 以上ずれるとぎりぎり、20 ms 以上ずれるとコントロールユニットはたいてい認識できません。",
    "ko": "5 baud는 비트당 200 ms입니다. 막대 하나는 같은 레벨이 이어진 구간이며, 이 컴퓨터에서 실제로 걸린 만큼의 너비입니다. 10 ms 넘게 벗어나면 아슬아슬하고, 20 ms 넘게 벗어나면 제어 장치가 대개 알아보지 못합니다.",
    "hi": "5 बॉड का मतलब है हर बिट के लिए 200 ms। हर पट्टी एक ही लेवल का हिस्सा है, उतनी चौड़ी जितनी वह इस कंप्यूटर पर सच में थी। 10 ms से ज़्यादा का अंतर किनारे पर है, 20 ms से ज़्यादा होने पर कंट्रोल यूनिट आमतौर पर इसे पहचान नहीं पाती।",
-   "id": "5 baud berarti 200 ms per bit. Setiap batang adalah satu rentang dengan level yang sama, selebar yang benar-benar terjadi di komputer ini. Meleset lebih dari 10 ms itu tipis, lebih dari 20 ms biasanya tidak lagi dikenali unit kontrol."
+   "id": "5 baud berarti 200 ms per bit. Setiap batang adalah satu rentang dengan level yang sama, selebar yang benar-benar terjadi di komputer ini. Meleset lebih dari 10 ms itu tipis, lebih dari 20 ms biasanya tidak lagi dikenali unit kontrol.",
+   "he": "5 באוד פירושו 200 אלפיות השנייה לביט. כל סרגל הוא קטע של מפלס אחד, רחב כפי שהוא באמת היה במחשב הזה. יותר מ-10 אלפיות השנייה כבוי זה קרוב, יותר מ-20 אלפיות השנייה כבוי ויחידת הבקרה בדרך כלל כבר לא מזהה את זה."
   }
  },
  {
@@ -111,7 +115,8 @@
    "ja": "コントロールユニット",
    "ko": "제어 장치",
    "hi": "कंट्रोल यूनिट",
-   "id": "Unit kontrol"
+   "id": "Unit kontrol",
+   "he": "יחידת בקרה"
   }
  },
  {
@@ -134,7 +139,8 @@
    "ja": "ビット",
    "ko": "비트",
    "hi": "बिट",
-   "id": "Bit"
+   "id": "Bit",
+   "he": "ביטים"
   }
  },
  {
@@ -157,7 +163,8 @@
    "ja": "ずれ",
    "ko": "편차",
    "hi": "अंतर",
-   "id": "Penyimpangan"
+   "id": "Penyimpangan",
+   "he": "חריגה"
   }
  },
  {
@@ -180,7 +187,8 @@
    "ja": "Break オン / オフ",
    "ko": "Break 켜기 / 끄기",
    "hi": "Break चालू / बंद",
-   "id": "Break nyala / mati"
+   "id": "Break nyala / mati",
+   "he": "הפסקת הפעלה/כיבוי"
   }
  },
  {
@@ -203,7 +211,8 @@
    "ja": "同期まで",
    "ko": "동기까지",
    "hi": "सिंक इतने बाद",
-   "id": "Sinkron setelah"
+   "id": "Sinkron setelah",
+   "he": "סנכרון לאחר"
   }
  },
  {
@@ -226,7 +235,8 @@
    "ja": "返信まで",
    "ko": "응답까지",
    "hi": "जवाब इतने बाद",
-   "id": "Balasan setelah"
+   "id": "Balasan setelah",
+   "he": "תגיב אחרי"
   }
  },
  {
@@ -249,7 +259,8 @@
    "ja": "結果",
    "ko": "결과",
    "hi": "नतीजा",
-   "id": "Hasil"
+   "id": "Hasil",
+   "he": "תוצאה"
   }
  },
  {
@@ -272,7 +283,8 @@
    "ja": "デモ: KKL ケーブルにつないだ Audi A2 1.4（シミュレーション）",
    "ko": "데모: KKL 케이블에 연결된 Audi A2 1.4(시뮬레이션)",
    "hi": "डेमो: KKL केबल के पीछे Audi A2 1.4 (सिम्युलेटेड)",
-   "id": "Demo: Audi A2 1.4 di balik kabel KKL (simulasi)"
+   "id": "Demo: Audi A2 1.4 di balik kabel KKL (simulasi)",
+   "he": "הדגמה: אודי A2 1.4 מאחורי כבל KKL (סימולציה)"
   }
  },
  {
@@ -295,7 +307,8 @@
    "ja": "レポートを保存しました: %1",
    "ko": "보고서 저장됨: %1",
    "hi": "रिपोर्ट सहेजी गई: %1",
-   "id": "Laporan disimpan: %1"
+   "id": "Laporan disimpan: %1",
+   "he": "הדוח נשמר: %1"
   }
  },
  {
@@ -318,7 +331,8 @@
    "ja": "Audi A2 1.4 ガソリン（2001 年ごろ）",
    "ko": "Audi A2 1.4 가솔린(약 2001년)",
    "hi": "Audi A2 1.4 पेट्रोल (लगभग 2001)",
-   "id": "Audi A2 1.4 bensin (sekitar 2001)"
+   "id": "Audi A2 1.4 bensin (sekitar 2001)",
+   "he": "אודי A2 1.4 בנזין (בערך 2001)"
   }
  },
  {
@@ -341,7 +355,8 @@
    "ja": "Audi A2 1.6 FSI（2002 年ごろ）",
    "ko": "Audi A2 1.6 FSI(약 2002년)",
    "hi": "Audi A2 1.6 FSI (लगभग 2002)",
-   "id": "Audi A2 1.6 FSI (sekitar 2002)"
+   "id": "Audi A2 1.6 FSI (sekitar 2002)",
+   "he": "אאודי A2 1.6 FSI (בערך 2002)"
   }
  },
  {
@@ -364,7 +379,8 @@
    "ja": "K-Line のあるほかの車",
    "ko": "K-Line이 있는 다른 차",
    "hi": "K-Line वाली कोई दूसरी गाड़ी",
-   "id": "mobil lain dengan K-Line"
+   "id": "mobil lain dengan K-Line",
+   "he": "מכונית נוספת עם K-line"
   }
  },
  {
@@ -387,7 +403,8 @@
    "ja": "整備工場",
    "ko": "정비",
    "hi": "वर्कशॉप",
-   "id": "BENGKEL"
+   "id": "BENGKEL",
+   "he": "מוסך"
   }
  },
  {
@@ -410,7 +427,8 @@
    "ja": "実車での初回テスト",
    "ko": "실차 첫 테스트",
    "hi": "गाड़ी पर पहला टेस्ट",
-   "id": "Tes pertama di mobil"
+   "id": "Tes pertama di mobil",
+   "he": "בדיקה ראשונה ברכב"
   }
  },
  {
@@ -433,7 +451,8 @@
    "ja": "K-Line のある VW、Audi、Seat、Skoda で KKL ケーブルを一歩ずつチェックします。Audi A2 向けに作っています。読み取りだけです: 何も消去せず、出力テストも基本設定もしません。ポートはテストを始めたときにだけ開きます。",
    "ko": "K-Line이 있는 VW, Audi, Seat, Skoda에서 KKL 케이블을 단계별로 점검하며, Audi A2에 맞춰져 있습니다. 읽기만 합니다: 아무것도 삭제하지 않고, 출력 시험도 기본 설정도 하지 않습니다. 포트는 테스트를 시작할 때만 엽니다.",
    "hi": "K-Line वाली VW, Audi, Seat या Skoda पर KKL केबल को क़दम-दर-क़दम जाँचता है, ख़ास तौर पर Audi A2 के लिए बनाया गया। यह सिर्फ़ पढ़ता है: कुछ नहीं मिटाता, कोई आउटपुट टेस्ट नहीं, कोई बेसिक सेटिंग नहीं। पोर्ट टेस्ट शुरू होने पर ही खुलता है।",
-   "id": "Memeriksa kabel KKL langkah demi langkah di VW, Audi, Seat, atau Skoda dengan K-Line, disesuaikan untuk Audi A2. Hanya membaca: tidak ada yang dihapus, tanpa tes output, tanpa pengaturan dasar. Port baru dibuka saat tes dimulai."
+   "id": "Memeriksa kabel KKL langkah demi langkah di VW, Audi, Seat, atau Skoda dengan K-Line, disesuaikan untuk Audi A2. Hanya membaca: tidak ada yang dihapus, tanpa tes output, tanpa pengaturan dasar. Port baru dibuka saat tes dimulai.",
+   "he": "בודק כבל KKL צעד אחר צעד בפולקסווגן, אאודי, סיאט או סקודה עם קו K, המותאם לאאודי A2. זה רק קורא: שום דבר לא נוקה, אין בדיקת פלט, אין הגדרה בסיסית. היציאה נפתחת רק כאשר מתחילה בדיקה."
   }
  },
  {
@@ -456,7 +475,8 @@
    "ja": "ポート:",
    "ko": "포트:",
    "hi": "पोर्ट:",
-   "id": "Port:"
+   "id": "Port:",
+   "he": "יציאה:"
   }
  },
  {
@@ -479,7 +499,8 @@
    "ja": "検索",
    "ko": "검색",
    "hi": "खोजें",
-   "id": "Cari"
+   "id": "Cari",
+   "he": "חיפוש"
   }
  },
  {
@@ -502,7 +523,8 @@
    "ja": "1. 車なしでケーブルをチェック",
    "ko": "1. 차 없이 케이블 점검",
    "hi": "1. बिना गाड़ी के केबल जाँचें",
-   "id": "1. Cek kabel tanpa mobil"
+   "id": "1. Cek kabel tanpa mobil",
+   "he": "1. בדוק את הכבל ללא המכונית"
   }
  },
  {
@@ -525,7 +547,8 @@
    "ja": "ケーブルは USB にだけ差し、車にはつながないでください。Caruspex はチップと、FTDI ならレイテンシタイマーを読み取り、ウェイクアップアドレスのときと同じように Break ラインを切り替えてタイミングを測ります。車なしではエコーが返らないのが正常です。",
    "ko": "케이블을 USB에만 꽂고 차에는 꽂지 마세요. Caruspex가 칩과, FTDI라면 지연 타이머를 읽고, 깨우기 주소처럼 Break 라인을 전환해 타이밍을 측정합니다. 차 없이는 에코가 돌아오지 않는 게 정상입니다.",
    "hi": "केबल सिर्फ़ USB में लगाएँ, गाड़ी में नहीं। Caruspex चिप पढ़ता है और FTDI में लेटेंसी टाइमर भी, Break लाइन को वेक-अप एड्रेस की तरह बदलता है और टाइमिंग मापता है। बिना गाड़ी के कोई इको वापस नहीं आता, ऐसा ही होना चाहिए।",
-   "id": "Colokkan kabel ke USB saja, jangan ke mobil. Caruspex membaca chip-nya dan, untuk FTDI, timer latensi, mengalihkan jalur break seperti untuk alamat wake-up, lalu mengukur timing-nya. Tanpa mobil tidak ada echo yang kembali, memang begitu seharusnya."
+   "id": "Colokkan kabel ke USB saja, jangan ke mobil. Caruspex membaca chip-nya dan, untuk FTDI, timer latensi, mengalihkan jalur break seperti untuk alamat wake-up, lalu mengukur timing-nya. Tanpa mobil tidak ada echo yang kembali, memang begitu seharusnya.",
+   "he": "חבר את הכבל ל-USB בלבד, לא למכונית. Caruspex קורא את השבב, ועבור FTDI, טיימר ההשהיה, מחליף את קו השבירה כמו עבור כתובת השכמה ומודד את התזמון. בלי המכונית שום הד לא חוזר, וכך זה צריך להיות."
   }
  },
  {
@@ -548,7 +571,8 @@
    "ja": "ケーブルをチェック",
    "ko": "케이블 점검",
    "hi": "केबल जाँचें",
-   "id": "Cek kabel"
+   "id": "Cek kabel",
+   "he": "בדוק את הכבל"
   }
  },
  {
@@ -571,7 +595,8 @@
    "ja": "2. 車で",
    "ko": "2. 차에서",
    "hi": "2. गाड़ी पर",
-   "id": "2. Di mobil"
+   "id": "2. Di mobil",
+   "he": "2. On the car"
   }
  },
  {
@@ -594,7 +619,8 @@
    "ja": "車:",
    "ko": "차:",
    "hi": "गाड़ी:",
-   "id": "Mobil:"
+   "id": "Mobil:",
+   "he": "Car:"
   }
  },
  {
@@ -617,7 +643,8 @@
    "ja": "イグニッションをオン、エンジンは停止",
    "ko": "시동 스위치 켜고 엔진은 끈 상태",
    "hi": "इग्निशन चालू, इंजन बंद",
-   "id": "Kunci kontak ON, mesin mati"
+   "id": "Kunci kontak ON, mesin mati",
+   "he": "סוויץ' פתוח, מנוע כבוי"
   }
  },
  {
@@ -640,7 +667,8 @@
    "ja": "ケーブルが OBD コネクターにしっかり入っている",
    "ko": "케이블이 OBD 단자에 단단히 꽂혀 있음",
    "hi": "केबल OBD सॉकेट में मज़बूती से लगी है",
-   "id": "Kabel terpasang kuat di soket OBD"
+   "id": "Kabel terpasang kuat di soket OBD",
+   "he": "הכבל נמצא בחוזקה בשקע OBD"
   }
  },
  {
@@ -663,7 +691,8 @@
    "ja": "ケーブルを USB ハブではなくパソコンに直接つないでいる",
    "ko": "케이블이 USB 허브가 아니라 컴퓨터에 직접 연결되어 있음",
    "hi": "केबल सीधे कंप्यूटर में लगी है, USB हब में नहीं",
-   "id": "Kabel tercolok langsung ke komputer, bukan ke hub USB"
+   "id": "Kabel tercolok langsung ke komputer, bukan ke hub USB",
+   "he": "הכבל מחובר ישירות למחשב, לא לרכזת USB"
   }
  },
  {
@@ -686,7 +715,8 @@
    "ja": "ほかの診断プログラムを開いていない",
    "ko": "다른 진단 프로그램이 열려 있지 않음",
    "hi": "कोई दूसरा डायग्नोसिस प्रोग्राम खुला नहीं है",
-   "id": "Tidak ada program diagnosis lain yang terbuka"
+   "id": "Tidak ada program diagnosis lain yang terbuka",
+   "he": "אין תוכנית אבחון אחרת פתוחה"
   }
  },
  {
@@ -709,7 +739,8 @@
    "ja": "先にすべての項目にチェックを入れてください。",
    "ko": "먼저 모든 항목에 체크하세요.",
    "hi": "पहले सभी बिंदुओं पर टिक करें।",
-   "id": "Centang semua poin dulu."
+   "id": "Centang semua poin dulu.",
+   "he": "סמן תחילה את כל הנקודות."
   }
  },
  {
@@ -732,7 +763,8 @@
    "ja": "初回テストを開始",
    "ko": "첫 테스트 시작",
    "hi": "पहला टेस्ट शुरू करें",
-   "id": "Mulai tes pertama"
+   "id": "Mulai tes pertama",
+   "he": "התחל את הבדיקה הראשונה"
   }
  },
  {
@@ -755,7 +787,8 @@
    "ja": "キャンセル",
    "ko": "취소",
    "hi": "रद्द करें",
-   "id": "Batal"
+   "id": "Batal",
+   "he": "ביטול"
   }
  },
  {
@@ -778,7 +811,8 @@
    "ja": "順番: エコー、エンジン (01) を起こす、識別情報、故障メモリー、測定ブロック 001 から 003、続いてメーターパネル 17、ABS 03、エアバッグ 15、コンフォート 46、セントラル電装 09。ウェイクアップアドレスはそれぞれ 2 秒少し、テスト全体で 1 分ほどかかります。",
    "ko": "순서: 에코, 엔진(01) 깨우기, 식별 정보, 고장 메모리, 측정 블록 001부터 003까지, 그다음 계기판 17, ABS 03, 에어백 15, 편의 46, 중앙 전장 09. 깨우기 주소 하나에 2초 남짓, 전체 테스트는 약 1분 걸립니다.",
    "hi": "क्रम: इको, इंजन (01) को जगाना, पहचान, फ़ॉल्ट मेमोरी, मेज़रिंग ब्लॉक 001 से 003, फिर इंस्ट्रूमेंट क्लस्टर 17, ABS 03, एयरबैग 15, कम्फ़र्ट 46 और सेंट्रल इलेक्ट्रिक्स 09। हर वेक-अप एड्रेस में दो सेकंड से कुछ ज़्यादा लगते हैं, पूरे टेस्ट में लगभग एक मिनट।",
-   "id": "Urutan: echo, bangunkan mesin (01), identifikasi, memori kesalahan, blok pengukuran 001 sampai 003, lalu panel instrumen 17, ABS 03, airbag 15, kenyamanan 46, dan kelistrikan pusat 09. Setiap alamat wake-up butuh dua detik lebih, seluruh tes sekitar satu menit."
+   "id": "Urutan: echo, bangunkan mesin (01), identifikasi, memori kesalahan, blok pengukuran 001 sampai 003, lalu panel instrumen 17, ABS 03, airbag 15, kenyamanan 46, dan kelistrikan pusat 09. Setiap alamat wake-up butuh dua detik lebih, seluruh tes sekitar satu menit.",
+   "he": "הזמנה: אקו, הערת המנוע (01), זיהוי, זיכרון תקלות, קוביות מדידה 001 עד 003, ואז אשכול מכשירים 17, ABS 03, כרית אוויר 15, נוחות 46 וחשמל מרכזי 09. כל כתובת השכמה לוקחת שתי שניות טובות, כל הבדיקה כדקה."
   }
  },
  {
@@ -801,7 +835,8 @@
    "ja": "レイテンシタイマー: %1 ms",
    "ko": "지연 타이머: %1 ms",
    "hi": "लेटेंसी टाइमर: %1 ms",
-   "id": "Timer latensi: %1 ms"
+   "id": "Timer latensi: %1 ms",
+   "he": "טיימר חביון: %1 אלפיות השנייה"
   }
  },
  {
@@ -824,7 +859,8 @@
    "ja": "ケーブルテスト",
    "ko": "케이블 테스트",
    "hi": "केबल टेस्ट",
-   "id": "Tes kabel"
+   "id": "Tes kabel",
+   "he": "בדיקת כבל"
   }
  },
  {
@@ -847,7 +883,8 @@
    "ja": "初回テスト",
    "ko": "첫 테스트",
    "hi": "पहला टेस्ट",
-   "id": "Tes pertama"
+   "id": "Tes pertama",
+   "he": "בדיקה ראשונה"
   }
  },
  {
@@ -870,7 +907,8 @@
    "ja": "キャンセルしました。",
    "ko": "취소되었습니다.",
    "hi": "रद्द किया गया।",
-   "id": "Dibatalkan."
+   "id": "Dibatalkan.",
+   "he": "בוטלה."
   }
  },
  {
@@ -893,7 +931,8 @@
    "ja": "レポート",
    "ko": "보고서",
    "hi": "रिपोर्ट",
-   "id": "Laporan"
+   "id": "Laporan",
+   "he": "דווח"
   }
  },
  {
@@ -916,7 +955,8 @@
    "ja": "レポートはテキストと JSON で Caruspex の設定フォルダーに保存されます。GitHub のフォームから送ってもらえると、いちばん助かります。チェックを入れないと、VIN とイモビライザー番号は短縮されます。",
    "ko": "보고서는 텍스트와 JSON으로 Caruspex 설정 폴더에 저장됩니다. GitHub의 양식으로 보내 주시면 가장 큰 도움이 됩니다. 체크하지 않으면 VIN과 이모빌라이저 번호가 줄여서 들어갑니다.",
    "hi": "रिपोर्ट टेक्स्ट और JSON के रूप में Caruspex के सेटिंग फ़ोल्डर में जाती है। इसे GitHub पर फ़ॉर्म से मुझे भेजें, इससे सबसे ज़्यादा मदद मिलती है। टिक के बिना VIN और इमोबिलाइज़र नंबर छोटे कर दिए जाते हैं।",
-   "id": "Laporan disimpan sebagai teks dan JSON di folder pengaturan Caruspex. Kirimkan ke saya lewat formulir di GitHub, itu paling membantu. Tanpa centang, VIN dan nomor immobilizer dipersingkat."
+   "id": "Laporan disimpan sebagai teks dan JSON di folder pengaturan Caruspex. Kirimkan ke saya lewat formulir di GitHub, itu paling membantu. Tanpa centang, VIN dan nomor immobilizer dipersingkat.",
+   "he": "הדוח נכנס לתיקיית ההגדרות של Caruspex כטקסט וכ-JSON. שלח לי אותו דרך הטופס ב-GitHub, זה הכי עוזר. ללא הסימון ה-VIN ומספר האימובילייזר מתקצרים."
   }
  },
  {
@@ -939,7 +979,8 @@
    "ja": "VIN とイモビライザー番号を省略せずに送る",
    "ko": "VIN과 이모빌라이저 번호를 전부 함께 보내기",
    "hi": "पूरा VIN और इमोबिलाइज़र नंबर भेजें",
-   "id": "Sertakan VIN dan nomor immobilizer lengkap"
+   "id": "Sertakan VIN dan nomor immobilizer lengkap",
+   "he": "כלול את ה-VIN המלא ומספר האימובילייזר"
   }
  },
  {
@@ -962,7 +1003,8 @@
    "ja": "レポートを保存",
    "ko": "보고서 저장",
    "hi": "रिपोर्ट सहेजें",
-   "id": "Simpan laporan"
+   "id": "Simpan laporan",
+   "he": "שמור דוח"
   }
  },
  {
@@ -985,7 +1027,8 @@
    "ja": "フォルダーで表示",
    "ko": "폴더에서 보기",
    "hi": "फ़ोल्डर में दिखाएँ",
-   "id": "Tampilkan di folder"
+   "id": "Tampilkan di folder",
+   "he": "הצג בתיקייה"
   }
  },
  {
@@ -1008,7 +1051,8 @@
    "ja": "GitHub でテストレポートを開く",
    "ko": "GitHub에서 테스트 보고서 열기",
    "hi": "GitHub पर टेस्ट रिपोर्ट खोलें",
-   "id": "Buka laporan tes di GitHub"
+   "id": "Buka laporan tes di GitHub",
+   "he": "פתח את דוח הבדיקה ב-GitHub"
   }
  }
 ]

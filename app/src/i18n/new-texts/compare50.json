@@ -19,7 +19,8 @@
    "zh": "对比行程",
    "ja": "走行を比べる",
    "ko": "주행 비교",
-   "id": "Bandingkan perjalanan"
+   "id": "Bandingkan perjalanan",
+   "he": "השווה נסיעות"
   }
  },
  {
@@ -42,7 +43,8 @@
    "zh": "测量",
    "ja": "測定",
    "ko": "측정",
-   "id": "UKUR"
+   "id": "UKUR",
+   "he": "מדידה"
   }
  },
  {
@@ -65,7 +67,8 @@
    "zh": "把同一辆车的两次已保存行程叠在一起，例如维修前后。Caruspex 会在两次行程转速、车速或负荷相同的地方比较每个数值。",
    "ja": "同じ車の保存した走行を 2 つ重ねます。たとえば修理の前と後です。エンジン回転数、車速、負荷が同じところで、それぞれの値を比べます。",
    "ko": "같은 차의 저장된 주행 두 개를 겹쳐 봐요. 예를 들면 수리 전과 후예요. 두 주행의 엔진 회전수, 속도 또는 부하가 같은 곳에서 모든 값을 비교해요.",
-   "id": "Dua perjalanan tersimpan dari mobil yang sama ditumpuk, misalnya sebelum dan sesudah perbaikan. Caruspex membandingkan setiap nilai saat keduanya memiliki putaran mesin, kecepatan, atau beban yang sama."
+   "id": "Dua perjalanan tersimpan dari mobil yang sama ditumpuk, misalnya sebelum dan sesudah perbaikan. Caruspex membandingkan setiap nilai saat keduanya memiliki putaran mesin, kecepatan, atau beban yang sama.",
+   "he": "שתי נסיעות שמורות של אותה מכונית אחת על השנייה, למשל לפני ואחרי תיקון. Caruspex משווה כל ערך שבו לשני הכוננים הייתה אותה מהירות מנוע, אותה מהירות כביש או אותו עומס."
   }
  },
  {
@@ -88,7 +91,8 @@
    "zh": "第一次行程",
    "ja": "1 つ目の走行",
    "ko": "첫 번째 주행",
-   "id": "Perjalanan pertama"
+   "id": "Perjalanan pertama",
+   "he": "נסיעה ראשונה"
   }
  },
  {
@@ -111,7 +115,8 @@
    "zh": "第二次行程",
    "ja": "2 つ目の走行",
    "ko": "두 번째 주행",
-   "id": "Perjalanan kedua"
+   "id": "Perjalanan kedua",
+   "he": "נסיעה שנייה"
   }
  },
  {
@@ -134,7 +139,8 @@
    "zh": "选择文件",
    "ja": "ファイルを選ぶ",
    "ko": "파일 선택",
-   "id": "Pilih berkas"
+   "id": "Pilih berkas",
+   "he": "בחר קובץ"
   }
  },
  {
@@ -157,7 +163,8 @@
    "zh": "打开行程",
    "ja": "走行を開く",
    "ko": "주행 열기",
-   "id": "Buka perjalanan"
+   "id": "Buka perjalanan",
+   "he": "פתח נסיעה"
   }
  },
  {
@@ -180,7 +187,8 @@
    "zh": "录制文件或 CSV (*.jsonl *.csv)",
    "ja": "記録または CSV (*.jsonl *.csv)",
    "ko": "기록 또는 CSV (*.jsonl *.csv)",
-   "id": "Rekaman atau CSV (*.jsonl *.csv)"
+   "id": "Rekaman atau CSV (*.jsonl *.csv)",
+   "he": "Recording or CSV (*.jsonl *.csv)"
   }
  },
  {
@@ -203,7 +211,8 @@
    "zh": "转/分",
    "ja": "rpm",
    "ko": "rpm",
-   "id": "rpm"
+   "id": "rpm",
+   "he": "rpm"
   }
  },
  {
@@ -226,7 +235,8 @@
    "zh": "km/h",
    "ja": "km/h",
    "ko": "km/h",
-   "id": "km/jam"
+   "id": "km/jam",
+   "he": "km/h"
   }
  },
  {
@@ -249,7 +259,8 @@
    "zh": "% 负荷",
    "ja": "% 負荷",
    "ko": "% 부하",
-   "id": "% beban"
+   "id": "% beban",
+   "he": "% עומס"
   }
  },
  {
@@ -272,7 +283,8 @@
    "zh": "%1 分钟，%2 轮测量",
    "ja": "%1 分、測定 %2 回",
    "ko": "%1분, 측정 %2회",
-   "id": "%1 mnt, %2 putaran ukur"
+   "id": "%1 mnt, %2 putaran ukur",
+   "he": "%1 דקות, %2 סבבי קריאות"
   }
  },
  {
@@ -295,7 +307,8 @@
    "zh": "按转速",
    "ja": "回転数で",
    "ko": "회전수 기준",
-   "id": "Menurut putaran mesin"
+   "id": "Menurut putaran mesin",
+   "he": "לפי מהירות מנוע"
   }
  },
  {
@@ -318,7 +331,8 @@
    "zh": "按车速",
    "ja": "車速で",
    "ko": "속도 기준",
-   "id": "Menurut kecepatan"
+   "id": "Menurut kecepatan",
+   "he": "לפי מהירות נסיעה"
   }
  },
  {
@@ -341,7 +355,8 @@
    "zh": "按负荷",
    "ja": "負荷で",
    "ko": "부하 기준",
-   "id": "Menurut beban"
+   "id": "Menurut beban",
+   "he": "לפי עומס"
   }
  },
  {
@@ -364,7 +379,8 @@
    "zh": "差异",
    "ja": "違い",
    "ko": "차이",
-   "id": "Perbedaan"
+   "id": "Perbedaan",
+   "he": "הפרש"
   }
  },
  {
@@ -387,7 +403,8 @@
    "zh": "还没有可对比的内容",
    "ja": "まだ比べるものがありません",
    "ko": "아직 비교할 것이 없어요",
-   "id": "Belum ada yang dibandingkan"
+   "id": "Belum ada yang dibandingkan",
+   "he": "עדיין אין מה להשוות"
   }
  },
  {
@@ -410,7 +427,8 @@
    "zh": "可以使用连接录制文件、实时数值的 CSV 以及 caruspex_cli log 的 CSV。热车后在同一路线上的两次行程最有参考价值。",
    "ja": "接続の記録、ライブ値の CSV、caruspex_cli log の CSV が使えます。暖まったエンジンで同じ道を走った 2 回がいちばん参考になります。",
    "ko": "연결 기록, 실시간 값의 CSV, caruspex_cli log의 CSV를 쓸 수 있어요. 엔진이 따뜻한 상태로 같은 길을 달린 두 주행이 가장 많은 것을 알려줘요.",
-   "id": "Rekaman koneksi, CSV nilai langsung, dan CSV dari caruspex_cli log bisa dipakai. Dua perjalanan di rute yang sama dengan mesin hangat paling banyak bercerita."
+   "id": "Rekaman koneksi, CSV nilai langsung, dan CSV dari caruspex_cli log bisa dipakai. Dua perjalanan di rute yang sama dengan mesin hangat paling banyak bercerita.",
+   "he": "הקלטות של החיבור, ה-CSV של ה-נתונים חיים וה-CSV של יומן caruspex_cli פועלות. שתי נסיעות על אותו כביש עם מנוע חם אומרים הכי הרבה."
   }
  },
  {
@@ -433,7 +451,8 @@
    "zh": "两次行程在相同范围内没有共同的数值。",
    "ja": "2 つの走行には、同じ範囲で共通する値がありません。",
    "ko": "두 주행에 같은 범위에서 겹치는 값이 없어요.",
-   "id": "Kedua perjalanan tidak memiliki nilai yang sama dalam rentang yang sama."
+   "id": "Kedua perjalanan tidak memiliki nilai yang sama dalam rentang yang sama.",
+   "he": "הכוננים אינם חולקים ערך באותו טווח."
   }
  },
  {
@@ -456,7 +475,8 @@
    "zh": "明显不同：%1",
    "ja": "はっきり違う値：%1",
    "ko": "뚜렷하게 다름: %1",
-   "id": "Jelas berbeda: %1"
+   "id": "Jelas berbeda: %1",
+   "he": "שונה בבירור: %1"
   }
  },
  {
@@ -479,7 +499,8 @@
    "zh": "没有明显差异",
    "ja": "はっきりした違いはありません",
    "ko": "뚜렷한 차이 없음",
-   "id": "Tidak ada perbedaan jelas"
+   "id": "Tidak ada perbedaan jelas",
+   "he": "אין הבדל ברור"
   }
  },
  {
@@ -502,7 +523,8 @@
    "zh": "“明显”是指差异大于该数值平时的波动，并且几乎处处朝同一方向。天气、燃油和驾驶方式也会带来差异。仅有差异还不算故障。",
    "ja": "「はっきり」とは、違いが値のふだんの揺れより大きく、ほぼどこでも同じ向きであることです。天気、燃料、運転のしかたでも違いは出ます。違いだけではまだ故障とは言えません。",
    "ko": "뚜렷하다는 것은 차이가 값의 평소 흔들림보다 크고 거의 모든 곳에서 같은 방향이라는 뜻이에요. 날씨, 연료, 운전 방식도 차이를 만들어요. 차이만으로는 아직 고장이 아니에요.",
-   "id": "Jelas berarti perbedaannya lebih besar daripada naik turun nilai yang biasa dan hampir di mana-mana searah. Cuaca, bahan bakar, dan gaya mengemudi juga membuat perbedaan. Perbedaan saja belum berarti kerusakan."
+   "id": "Jelas berarti perbedaannya lebih besar daripada naik turun nilai yang biasa dan hampir di mana-mana searah. Cuaca, bahan bakar, dan gaya mengemudi juga membuat perbedaan. Perbedaan saja belum berarti kerusakan.",
+   "he": "פירוש ברור: ההפרש גדול יותר מהערך שבדרך כלל נע ומצביע באותה כיוון כמעט בכל מקום. גם מזג האוויר, הדלק וסגנון הנהיגה עושים הבדלים. הבדל לבדו אינו אשם עדיין."
   }
  },
  {
@@ -525,7 +547,8 @@
    "zh": "对比行程",
    "ja": "走行を比べる",
    "ko": "주행 비교",
-   "id": "Bandingkan perjalanan"
+   "id": "Bandingkan perjalanan",
+   "he": "השווה נסיעות"
   }
  }
 ]

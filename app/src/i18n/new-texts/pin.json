@@ -19,7 +19,8 @@
    "ja": "初めて接続するとき、Android が PIN を尋ねます。多くの場合 1234 か 0000 です。",
    "ko": "처음 연결할 때 Android가 PIN을 묻습니다. 보통 1234 또는 0000입니다.",
    "hi": "पहली बार कनेक्ट करने पर Android पिन पूछता है, आमतौर पर 1234 या 0000।",
-   "id": "Android menanyakan PIN saat pertama kali terhubung, biasanya 1234 atau 0000."
+   "id": "Android menanyakan PIN saat pertama kali terhubung, biasanya 1234 atau 0000.",
+   "he": "אנדרואיד מבקשת את ה-PIN בחיבור הראשון, בדרך כלל 1234 או 0000."
   }
  },
  {
@@ -42,7 +43,8 @@
    "ja": "アダプターを検索して選ぶだけです。事前のペアリングは不要です。ペアリングが必要な場合は、初めて接続するときに Android が PIN を尋ねます。多くの場合 1234 か 0000 です。",
    "ko": "어댑터를 검색해서 선택하기만 하면 되며, 미리 페어링할 필요가 없습니다. 페어링이 필요하면 처음 연결할 때 Android가 PIN을 묻습니다. 보통 1234 또는 0000입니다.",
    "hi": "बस अडैप्टर खोजें और चुनें, पहले से पेयर करना ज़रूरी नहीं है। अगर उसे पेयर करना हो, तो पहली बार कनेक्ट करने पर Android पिन पूछता है, आमतौर पर 1234 या 0000।",
-   "id": "Cukup cari adaptor dan pilih, tidak perlu memasangkannya dulu. Jika harus dipasangkan, Android menanyakan PIN saat pertama kali terhubung, biasanya 1234 atau 0000."
+   "id": "Cukup cari adaptor dan pilih, tidak perlu memasangkannya dulu. Jika harus dipasangkan, Android menanyakan PIN saat pertama kali terhubung, biasanya 1234 atau 0000.",
+   "he": "פשוט חפש את המתאם ובחר אותו, אין צורך להתאים אותו לפני כן. אם יש להתאים אותו, אנדרואיד מבקשת את ה-PIN בחיבור הראשון, בדרך כלל 1234 או 0000."
   }
  }
 ]

@@ -19,7 +19,8 @@
    "ja": "バージョン %1 をダウンロード中 ...",
    "ko": "버전 %1 다운로드 중 ...",
    "hi": "संस्करण %1 डाउनलोड हो रहा है ...",
-   "id": "Mengunduh versi %1 ..."
+   "id": "Mengunduh versi %1 ...",
+   "he": "מוריד את גרסה %1 ..."
   }
  },
  {
@@ -42,7 +43,8 @@
    "ja": "バージョン %1 は検証済みでインストール中です。Caruspex が再起動します。",
    "ko": "버전 %1이(가) 확인되어 설치 중이며 Caruspex가 다시 시작됩니다.",
    "hi": "संस्करण %1 जाँचा गया और इंस्टॉल हो रहा है, Caruspex फिर से शुरू होगा।",
-   "id": "Versi %1 sudah diperiksa dan sedang dipasang, Caruspex dimulai ulang."
+   "id": "Versi %1 sudah diperiksa dan sedang dipasang, Caruspex dimulai ulang.",
+   "he": "גרסה %1 מאומתת ומותקנת, Caruspex מופעל מחדש."
   }
  },
  {
@@ -65,7 +67,8 @@
    "ja": "ダウンロードページをブラウザーで開きました。",
    "ko": "다운로드 페이지가 브라우저에 열려 있습니다.",
    "hi": "डाउनलोड पेज ब्राउज़र में खुला है।",
-   "id": "Halaman unduhan terbuka di browser."
+   "id": "Halaman unduhan terbuka di browser.",
+   "he": "עמוד ההורדה פתוח בדפדפן."
   }
  },
  {
@@ -88,7 +91,8 @@
    "ja": "閉じる",
    "ko": "닫기",
    "hi": "बंद करें",
-   "id": "Tutup"
+   "id": "Tutup",
+   "he": "סגור"
   }
  },
  {
@@ -111,7 +115,8 @@
    "ja": "後で",
    "ko": "나중에",
    "hi": "बाद में",
-   "id": "Nanti"
+   "id": "Nanti",
+   "he": "אחר כך"
   }
  },
  {
@@ -134,7 +139,8 @@
    "ja": "もう一度試す",
    "ko": "다시 시도",
    "hi": "फिर से कोशिश करें",
-   "id": "Coba lagi"
+   "id": "Coba lagi",
+   "he": "נסה שוב"
   }
  },
  {
@@ -157,7 +163,8 @@
    "ja": "今すぐ更新",
    "ko": "지금 업데이트",
    "hi": "अभी अपडेट करें",
-   "id": "Perbarui sekarang"
+   "id": "Perbarui sekarang",
+   "he": "עדכן עכשיו"
   }
  },
  {
@@ -180,7 +187,8 @@
    "ja": "ダウンロードページへ",
    "ko": "다운로드 페이지로",
    "hi": "डाउनलोड पेज पर जाएँ",
-   "id": "Ke halaman unduhan"
+   "id": "Ke halaman unduhan",
+   "he": "עבור לדף ההורדה"
   }
  },
  {
@@ -203,7 +211,8 @@
    "ja": "Caruspex %1 が出ました",
    "ko": "Caruspex %1 출시",
    "hi": "Caruspex %1 आ गया है",
-   "id": "Caruspex %1 sudah tersedia"
+   "id": "Caruspex %1 sudah tersedia",
+   "he": "Caruspex %1 כאן"
   }
  },
  {
@@ -226,7 +235,8 @@
    "ja": "公開日 %1",
    "ko": "출시일 %1",
    "hi": "%1 को जारी",
-   "id": "Dirilis pada %1"
+   "id": "Dirilis pada %1",
+   "he": "יצא ב-%1"
   }
  },
  {
@@ -249,7 +259,8 @@
    "ja": "%2 MB 中 %1 MB をダウンロード済み",
    "ko": "%2MB 중 %1MB 다운로드됨",
    "hi": "%2 MB में से %1 MB डाउनलोड हुआ",
-   "id": "%1 dari %2 MB terunduh"
+   "id": "%1 dari %2 MB terunduh",
+   "he": "הורדו %1 מתוך %2 MB"
   }
  },
  {
@@ -272,7 +283,8 @@
    "ja": "%1 MB をダウンロード済み",
    "ko": "%1MB 다운로드됨",
    "hi": "%1 MB डाउनलोड हुआ",
-   "id": "%1 MB terunduh"
+   "id": "%1 MB terunduh",
+   "he": "%1 MB הורדו"
   }
  },
  {
@@ -295,7 +307,8 @@
    "ja": "署名は一致しています。Caruspex を閉じて新しいバージョンをインストールし、再起動します。",
    "ko": "서명이 일치합니다. Caruspex가 지금 닫히고 새 버전을 설치한 뒤 다시 시작됩니다.",
    "hi": "हस्ताक्षर मेल खाता है। Caruspex अब बंद होगा, नया संस्करण इंस्टॉल करेगा और फिर से शुरू होगा।",
-   "id": "Tanda tangan cocok. Caruspex sekarang ditutup, memasang versi baru, lalu dimulai lagi."
+   "id": "Tanda tangan cocok. Caruspex sekarang ditutup, memasang versi baru, lalu dimulai lagi.",
+   "he": "החתימה תואמת. Caruspex נסגר כעת, מתקין את הגרסה החדשה ומתחיל מחדש."
   }
  },
  {
@@ -318,7 +331,8 @@
    "ja": "このインストールは自分自身を置き換えられません。ダウンロードページをブラウザーで開きました。",
    "ko": "이 설치본은 스스로 교체할 수 없습니다. 다운로드 페이지가 브라우저에 열려 있습니다.",
    "hi": "यह इंस्टॉलेशन खुद को बदल नहीं सकता। डाउनलोड पेज ब्राउज़र में खुला है।",
-   "id": "Instalasi ini tidak bisa mengganti dirinya sendiri. Halaman unduhan terbuka di browser."
+   "id": "Instalasi ini tidak bisa mengganti dirinya sendiri. Halaman unduhan terbuka di browser.",
+   "he": "התקנה זו אינה יכולה להחליף את עצמה. עמוד ההורדה פתוח בדפדפן."
   }
  },
  {
@@ -341,7 +355,8 @@
    "ja": "Caruspex は GitHub からパッケージをダウンロードし、署名が一致した場合のみインストールします。",
    "ko": "Caruspex는 GitHub에서 패키지를 내려받고 서명이 일치할 때만 설치합니다.",
    "hi": "Caruspex पैकेज GitHub से डाउनलोड करता है और हस्ताक्षर मेल खाने पर ही इंस्टॉल करता है।",
-   "id": "Caruspex mengunduh paket dari GitHub dan hanya memasangnya jika tanda tangannya cocok."
+   "id": "Caruspex mengunduh paket dari GitHub dan hanya memasangnya jika tanda tangannya cocok.",
+   "he": "Caruspex מוריד את החבילה מ- GitHub ומתקין אותה רק אם החתימה שלה תואמת."
   }
  },
  {
@@ -364,7 +379,8 @@
    "ja": "このインストールはダウンロードページから更新します。",
    "ko": "이 설치본은 다운로드 페이지에서 업데이트합니다.",
    "hi": "यह इंस्टॉलेशन डाउनलोड पेज से अपडेट होता है।",
-   "id": "Instalasi ini diperbarui lewat halaman unduhan."
+   "id": "Instalasi ini diperbarui lewat halaman unduhan.",
+   "he": "התקנה זו מתעדכנת דרך עמוד ההורדה."
   }
  },
  {
@@ -387,7 +403,8 @@
    "ja": "新機能を表示して Caruspex を更新します",
    "ko": "새로운 내용을 보여 주고 Caruspex를 업데이트합니다",
    "hi": "नया क्या है दिखाता है और Caruspex अपडेट करता है",
-   "id": "Menampilkan yang baru dan memperbarui Caruspex"
+   "id": "Menampilkan yang baru dan memperbarui Caruspex",
+   "he": "מראה מה חדש ומעדכן את Caruspex"
   }
  },
  {
@@ -410,7 +427,8 @@
    "ja": "アップデートを自動でインストール",
    "ko": "업데이트 자동 설치",
    "hi": "अपडेट अपने आप इंस्टॉल करें",
-   "id": "Pasang pembaruan secara otomatis"
+   "id": "Pasang pembaruan secara otomatis",
+   "he": "התקן עדכונים באופן אוטומטי"
   }
  },
  {
@@ -433,7 +451,8 @@
    "ja": "Caruspex は署名が内蔵の鍵と一致するパッケージだけをインストールします。自動インストールがオフのときは先に確認します。",
    "ko": "Caruspex는 서명이 내장 키와 일치하는 패키지만 설치합니다. 자동 설치가 꺼져 있으면 먼저 묻습니다.",
    "hi": "Caruspex केवल वही पैकेज इंस्टॉल करता है जिनका हस्ताक्षर अंतर्निहित कुंजी से मेल खाता है। अपने आप इंस्टॉल बंद होने पर यह पहले पूछता है।",
-   "id": "Caruspex hanya memasang paket yang tanda tangannya cocok dengan kunci bawaan. Tanpa pemasangan otomatis, ia bertanya dulu."
+   "id": "Caruspex hanya memasang paket yang tanda tangannya cocok dengan kunci bawaan. Tanpa pemasangan otomatis, ia bertanya dulu.",
+   "he": "Caruspex מתקין רק חבילות שהחתימה שלהן תואמת את המפתח המובנה. ללא התקנה אוטומטית הוא שואל קודם."
   }
  }
 ]

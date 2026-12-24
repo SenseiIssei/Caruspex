@@ -19,7 +19,8 @@
    "ja": "ライセンス",
    "ko": "라이선스",
    "hi": "लाइसेंस",
-   "id": "Lisensi"
+   "id": "Lisensi",
+   "he": "רישיונות"
   }
  },
  {
@@ -42,7 +43,8 @@
    "ja": "その他のデータ：CAN 信号は opendbc（comma.ai）と model3dbc から（どちらも MIT ライセンス）、エンジンコードは Wikipedia の記事から、VIN のメーカーコードの一部は Wikibooks から（どちらも CC BY-SA 4.0）、車両の寸法は Wikidata から（CC0）。フォント JetBrains Mono、Inter、Plus Jakarta Sans は SIL Open Font License 1.1 です。",
    "ko": "그 밖의 데이터: CAN 신호는 opendbc(comma.ai)와 model3dbc에서 가져왔으며 둘 다 MIT 라이선스입니다. 엔진 코드는 위키백과 문서에서, VIN 제조사 코드 일부는 위키책에서 가져왔으며 둘 다 CC BY-SA 4.0입니다. 차량 치수는 위키데이터(CC0)에서 가져왔습니다. 글꼴 JetBrains Mono, Inter, Plus Jakarta Sans는 SIL Open Font License 1.1을 따릅니다.",
    "hi": "अन्य डेटा: CAN सिग्नल opendbc (comma.ai) और model3dbc से, दोनों MIT लाइसेंस के तहत; इंजन कोड विकिपीडिया लेखों से और VIN के निर्माता कोड का एक हिस्सा विकिपुस्तक से, दोनों CC BY-SA 4.0 के तहत; वाहनों के माप विकिडेटा से (CC0)। फ़ॉन्ट JetBrains Mono, Inter और Plus Jakarta Sans SIL Open Font License 1.1 के तहत हैं।",
-   "id": "Data lain: sinyal CAN dari opendbc (comma.ai) dan model3dbc, keduanya berlisensi MIT; kode mesin dari artikel Wikipedia dan sebagian kode pabrikan VIN dari Wikibuku, keduanya berlisensi CC BY-SA 4.0; dimensi kendaraan dari Wikidata (CC0). Fon JetBrains Mono, Inter, dan Plus Jakarta Sans berlisensi SIL Open Font License 1.1."
+   "id": "Data lain: sinyal CAN dari opendbc (comma.ai) dan model3dbc, keduanya berlisensi MIT; kode mesin dari artikel Wikipedia dan sebagian kode pabrikan VIN dari Wikibuku, keduanya berlisensi CC BY-SA 4.0; dimensi kendaraan dari Wikidata (CC0). Fon JetBrains Mono, Inter, dan Plus Jakarta Sans berlisensi SIL Open Font License 1.1.",
+   "he": "נתונים נוספים: אותות CAN מ-opendbc (comma.ai) ומ-model3dbc, שניהם תחת רישיון MIT; קודי מנוע ממאמרי ויקיפדיה וחלק מקודי יצרן VIN מ-Wikibooks, שניהם תחת CC BY-SA 4.0; מידות רכב מ-Wikidata (CC0). הגופנים JetBrains Mono, Inter ו-Plus Jakarta Sans נמצאים תחת רישיון ה-SIL Open Font License 1.1."
   }
  },
  {
@@ -65,7 +67,8 @@
    "ja": "自動車メーカー、車種、アダプター、プログラムの名称はそれぞれの所有者の商標であり、Caruspex が何と一緒に使えるかを示すためだけに記載しています。Caruspex は独立したプロジェクトであり、これらの企業とは一切関係がありません。",
    "ko": "자동차 제조사, 모델, 어댑터, 프로그램의 이름은 각 소유자의 상표이며 Caruspex가 무엇과 함께 동작하는지 알리기 위해서만 쓰입니다. Caruspex는 독립 프로젝트이며 이들 회사 중 어느 곳과도 관계가 없습니다.",
    "hi": "वाहन निर्माताओं, मॉडलों, अडैप्टरों और प्रोग्रामों के नाम उनके स्वामियों के ट्रेडमार्क हैं और केवल यह बताने के लिए दिए गए हैं कि Caruspex किसके साथ काम करता है। Caruspex एक स्वतंत्र परियोजना है और इनमें से किसी भी कंपनी से जुड़ी नहीं है।",
-   "id": "Nama pabrikan kendaraan, model, adaptor, dan program adalah merek dagang pemiliknya dan hanya disebut untuk menyatakan apa saja yang bisa dipakai bersama Caruspex. Caruspex adalah proyek independen dan tidak berafiliasi dengan perusahaan mana pun di antaranya."
+   "id": "Nama pabrikan kendaraan, model, adaptor, dan program adalah merek dagang pemiliknya dan hanya disebut untuk menyatakan apa saja yang bisa dipakai bersama Caruspex. Caruspex adalah proyek independen dan tidak berafiliasi dengan perusahaan mana pun di antaranya.",
+   "he": "שמות של יצרני רכב, דגמים, מתאמים ותוכניות הם סימנים מסחריים של בעליהם ונראים רק כדי לומר עם מה Caruspex עובד. Caruspex הוא פרויקט עצמאי ואינו מזוהה עם אף אחת מהחברות הללו."
   }
  },
  {
@@ -88,7 +91,8 @@
    "ja": "構成部品のライセンスを表示",
    "ko": "구성 요소의 라이선스 보기",
    "hi": "घटकों के लाइसेंस दिखाएँ",
-   "id": "Tampilkan lisensi komponen"
+   "id": "Tampilkan lisensi komponen",
+   "he": "הצג את הרישיונות של הרכיבים"
   }
  },
  {
@@ -111,7 +115,8 @@
    "ja": "安全と責任",
    "ko": "안전과 책임",
    "hi": "सुरक्षा और दायित्व",
-   "id": "Keselamatan dan tanggung jawab"
+   "id": "Keselamatan dan tanggung jawab",
+   "he": "בטיחות ואחריות"
   }
  },
  {
@@ -134,7 +139,8 @@
    "ja": "Caruspex は無保証のフリーソフトウェアです（MIT ライセンスを参照）。ご利用は自己責任でお願いします。",
    "ko": "Caruspex는 어떠한 보증도 없는 자유 소프트웨어입니다(MIT 라이선스 참조). 사용에 따른 위험은 사용자에게 있습니다.",
    "hi": "Caruspex बिना किसी वारंटी के मुफ़्त सॉफ़्टवेयर है (MIT लाइसेंस देखें)। इसका उपयोग आप अपने जोखिम पर करते हैं।",
-   "id": "Caruspex adalah perangkat lunak bebas tanpa jaminan apa pun (lihat lisensi MIT). Anda menggunakannya dengan risiko sendiri."
+   "id": "Caruspex adalah perangkat lunak bebas tanpa jaminan apa pun (lihat lisensi MIT). Anda menggunakannya dengan risiko sendiri.",
+   "he": "Caruspex היא תוכנה חופשית ללא כל אחריות (ראה רישיון MIT). אתה משתמש בו על אחריותך בלבד."
   }
  },
  {
@@ -157,7 +163,8 @@
    "ja": "運転中は絶対に操作しないでください。故障の消去、アクチュエータテスト、基本設定は、停車してハンドブレーキをかけた状態で、作業を許された車両でのみ行ってください。",
    "ko": "주행 중에는 절대 조작하지 마세요. 고장 삭제, 액추에이터 테스트, 기본 설정은 차를 세우고 주차 브레이크를 건 상태에서, 작업이 허락된 차량에서만 하세요.",
    "hi": "गाड़ी चलाते समय इसे कभी न चलाएँ। फ़ॉल्ट मिटाना, एक्चुएटर टेस्ट और बेसिक सेटिंग केवल खड़ी गाड़ी में हैंडब्रेक लगाकर करें, और केवल उन्हीं वाहनों पर जिन पर काम करने की आपको अनुमति है।",
-   "id": "Jangan pernah mengoperasikannya saat mengemudi. Hapus kesalahan, jalankan uji aktuator dan pengaturan dasar hanya saat mobil berhenti dengan rem tangan terpasang, dan hanya pada kendaraan yang boleh Anda kerjakan."
+   "id": "Jangan pernah mengoperasikannya saat mengemudi. Hapus kesalahan, jalankan uji aktuator dan pengaturan dasar hanya saat mobil berhenti dengan rem tangan terpasang, dan hanya pada kendaraan yang boleh Anda kerjakan.",
+   "he": "לעולם אל תפעיל אותו בזמן נהיגה. מחק תקלות, הפעל בדיקות תפוקה והגדרות בסיסיות רק כשהמכונית חונה ובלם היד, ורק ברכבים שאתה רשאי לעבוד עליהם."
   }
  },
  {
@@ -180,7 +187,8 @@
    "ja": "Caruspex は整備工場の代わりにはなりません。ブレーキ、エアバッグ、ステアリングなど安全に関わるものは専門家に任せてください。消去した故障やリセットされたレディネスモニターにより、排ガス検査や車検に通らないことがあります。",
    "ko": "Caruspex는 정비소를 대신하지 않습니다. 브레이크, 에어백, 조향 장치 등 안전에 중요한 모든 것은 전문가에게 맡기세요. 삭제한 고장과 초기화된 준비 상태 모니터 때문에 배출가스 검사나 자동차 검사에 불합격할 수 있습니다.",
    "hi": "Caruspex किसी वर्कशॉप का विकल्प नहीं है। ब्रेक, एयरबैग, स्टीयरिंग और सुरक्षा से जुड़ी हर चीज़ विशेषज्ञों के हाथ में होनी चाहिए। मिटाए गए फ़ॉल्ट और रीसेट किए गए रेडीनेस मॉनिटर के कारण उत्सर्जन या फ़िटनेस जाँच फ़ेल हो सकती है।",
-   "id": "Caruspex bukan pengganti bengkel. Rem, airbag, kemudi, dan semua yang penting bagi keselamatan harus ditangani ahlinya. Kesalahan yang dihapus dan monitor kesiapan yang direset bisa membuat uji emisi atau uji kelaikan kendaraan gagal."
+   "id": "Caruspex bukan pengganti bengkel. Rem, airbag, kemudi, dan semua yang penting bagi keselamatan harus ditangani ahlinya. Kesalahan yang dihapus dan monitor kesiapan yang direset bisa membuat uji emisi atau uji kelaikan kendaraan gagal.",
+   "he": "Caruspex אינו תחליף לסדנה. בלמים, כריות אוויר, היגוי וכל מה שחשוב לבטיחות שייכים בידיים מאומנות. תקלות שנמחקו ואיפוס מוניטורי מוכנות עלולים לגרום לכשל בבדיקת פליטות או כשירות."
   }
  },
  {
@@ -203,7 +211,8 @@
    "ja": "運転中は Caruspex を絶対に操作しないでください。ご利用は自己責任です。詳しくは設定をご覧ください。",
    "ko": "주행 중에는 Caruspex를 절대 조작하지 마세요. 사용에 따른 위험은 사용자에게 있습니다. 자세한 내용은 설정에 있습니다.",
    "hi": "गाड़ी चलाते समय Caruspex को कभी न चलाएँ। इसका उपयोग आप अपने जोखिम पर करते हैं; अधिक जानकारी सेटिंग्स में है।",
-   "id": "Jangan pernah mengoperasikan Caruspex saat mengemudi. Anda menggunakannya dengan risiko sendiri; selengkapnya di pengaturan."
+   "id": "Jangan pernah mengoperasikan Caruspex saat mengemudi. Anda menggunakannya dengan risiko sendiri; selengkapnya di pengaturan.",
+   "he": "לעולם אל תפעיל את Caruspex בזמן נהיגה. אתה משתמש בו על אחריותך בלבד; עוד על זה בהגדרות."
   }
  }
 ]

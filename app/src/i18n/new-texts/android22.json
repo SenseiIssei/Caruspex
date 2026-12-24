@@ -19,7 +19,8 @@
    "ja": "付近のデバイスへのアクセス",
    "ko": "근처 기기 접근",
    "hi": "आस-पास के डिवाइस तक पहुँच",
-   "id": "Akses ke perangkat di sekitar"
+   "id": "Akses ke perangkat di sekitar",
+   "he": "גישה למכשירים בקרבת מקום"
   }
  },
  {
@@ -42,7 +43,8 @@
    "ja": "Caruspex が Bluetooth アダプターと通信できるよう、Android は一度だけ付近のデバイスへのアクセスを確認します。Caruspex はアダプターへの接続にのみ使い、位置情報は読まず、何も送信しません。",
    "ko": "Caruspex가 블루투스 어댑터와 통신하려면 Android가 근처 기기 접근을 한 번 묻습니다. Caruspex는 어댑터 연결에만 사용하며 위치를 읽지 않고 아무것도 보내지 않습니다.",
    "hi": "Caruspex को Bluetooth एडैप्टर से बात करने के लिए Android एक बार आस-पास के डिवाइस तक पहुँच पूछता है। Caruspex इसका उपयोग केवल एडैप्टर से जुड़ने के लिए करता है, यह कोई लोकेशन नहीं पढ़ता और कुछ नहीं भेजता।",
-   "id": "Agar Caruspex bisa berbicara dengan adaptor Bluetooth, Android sekali meminta akses ke perangkat di sekitar. Caruspex hanya memakainya untuk terhubung ke adaptor; tidak membaca lokasi dan tidak mengirim apa pun."
+   "id": "Agar Caruspex bisa berbicara dengan adaptor Bluetooth, Android sekali meminta akses ke perangkat di sekitar. Caruspex hanya memakainya untuk terhubung ke adaptor; tidak membaca lokasi dan tidak mengirim apa pun.",
+   "he": "כדי ש-Caruspex תוכל לדבר עם מתאם ה-Bluetooth, אנדרואיד מבקשת פעם אחת גישה למכשירים קרובים. Caruspex משתמש בו רק כדי להתחבר למתאם; הוא לא קורא מיקום ולא שולח כלום לשום מקום."
   }
  },
  {
@@ -65,7 +67,8 @@
    "ja": "アクセスが拒否されました。Android の設定の「アプリ > Caruspex > 権限」で許可できます。",
    "ko": "접근이 거부되었습니다. Android 설정의 앱, Caruspex, 권한에서 허용할 수 있습니다.",
    "hi": "पहुँच अस्वीकार कर दी गई। आप इसे Android सेटिंग में ऐप्स, Caruspex, अनुमतियाँ के अंतर्गत दे सकते हैं।",
-   "id": "Akses ditolak. Anda bisa mengizinkannya di pengaturan Android pada Aplikasi, Caruspex, Izin."
+   "id": "Akses ditolak. Anda bisa mengizinkannya di pengaturan Android pada Aplikasi, Caruspex, Izin.",
+   "he": "הגישה סורבה. אתה יכול לאפשר זאת בהגדרות אנדרואיד תחת אפליקציות, Caruspex, הרשאות."
   }
  },
  {
@@ -88,7 +91,8 @@
    "ja": "アクセスを許可",
    "ko": "접근 허용",
    "hi": "पहुँच की अनुमति दें",
-   "id": "Izinkan akses"
+   "id": "Izinkan akses",
+   "he": "אפשר גישה"
   }
  },
  {
@@ -111,7 +115,8 @@
    "ja": "クラシック Bluetooth アダプターは Android の設定で一度ペアリングしてください（PIN は通常 1234 か 0000）。その後ここに一覧表示されます。Bluetooth LE のアダプターは今後のバージョンで対応します。",
    "ko": "클래식 블루투스 어댑터는 Android 설정에서 한 번 페어링하세요(PIN은 보통 1234 또는 0000). 그러면 여기 목록에 나타납니다. Bluetooth LE 어댑터는 이후 버전에서 지원됩니다.",
    "hi": "क्लासिक Bluetooth एडैप्टर को Android सेटिंग में एक बार पेयर करें (PIN अक्सर 1234 या 0000 होता है), उसके बाद वे यहाँ सूची में दिखेंगे। Bluetooth LE वाले एडैप्टर बाद के संस्करण में आएँगे।",
-   "id": "Pasangkan adaptor Bluetooth klasik sekali di pengaturan Android (PIN biasanya 1234 atau 0000), setelah itu muncul di daftar ini. Adaptor Bluetooth LE menyusul di versi berikutnya."
+   "id": "Pasangkan adaptor Bluetooth klasik sekali di pengaturan Android (PIN biasanya 1234 atau 0000), setelah itu muncul di daftar ini. Adaptor Bluetooth LE menyusul di versi berikutnya.",
+   "he": "צמד מתאמי Bluetooth קלאסיים פעם אחת בהגדרות אנדרואיד, ה-PIN הוא בדרך כלל 1234 או 0000; אחרי זה הם ברשימה כאן. מתאמים עם Bluetooth LE מגיעים בגרסה מאוחרת יותר."
   }
  },
  {
@@ -134,7 +139,8 @@
    "ja": "USB ケーブル（OTG）",
    "ko": "USB 케이블(OTG)",
    "hi": "USB केबल (OTG)",
-   "id": "Kabel USB (OTG)"
+   "id": "Kabel USB (OTG)",
+   "he": "כבל USB (OTG)"
   }
  },
  {
@@ -157,7 +163,8 @@
    "ja": "USB アダプターにはスマートフォン用の OTG ケーブルが必要です。初回の接続時に、Caruspex が使ってよいか Android が確認します。",
    "ko": "USB 어댑터를 쓰려면 휴대폰에 OTG 케이블이 필요합니다. 처음 연결할 때 Android가 Caruspex의 사용을 허용할지 묻습니다.",
    "hi": "USB एडैप्टर के लिए फ़ोन पर OTG केबल चाहिए। पहली बार जोड़ते समय Android पूछता है कि क्या Caruspex इसका उपयोग कर सकता है।",
-   "id": "Adaptor USB memerlukan kabel OTG di ponsel. Android bertanya saat koneksi pertama apakah Caruspex boleh memakainya."
+   "id": "Adaptor USB memerlukan kabel OTG di ponsel. Android bertanya saat koneksi pertama apakah Caruspex boleh memakainya.",
+   "he": "מתאם USB צריך כבל OTG בטלפון. אנדרואיד שואלת בחיבור הראשון אם Caruspex עשויה להשתמש בו."
   }
  },
  {
@@ -180,7 +187,8 @@
    "ja": "ドラッグで回転、2 本指で拡大と移動、タップで部品を表示。",
    "ko": "드래그하면 회전, 두 손가락으로 확대와 이동, 탭하면 부품이 보입니다.",
    "hi": "घुमाने के लिए खींचें, दो उँगलियों से ज़ूम और खिसकाएँ, किसी पुर्ज़े के लिए टैप करें।",
-   "id": "Seret untuk memutar, dua jari untuk zoom dan menggeser, ketuk untuk melihat komponen."
+   "id": "Seret untuk memutar, dua jari untuk zoom dan menggeser, ketuk untuk melihat komponen.",
+   "he": "גרור כדי לסובב, שתי אצבעות התקרב והזיז, הקש כדי להציג חלק."
   }
  }
 ]

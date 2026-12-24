@@ -19,7 +19,8 @@
    "ja": "フレーム",
    "ko": "프레임",
    "hi": "फ्रेम",
-   "id": "Rangka"
+   "id": "Rangka",
+   "he": "שלדה"
   }
  },
  {
@@ -42,7 +43,8 @@
    "ja": "インフォテインメント CAN",
    "ko": "인포테인먼트 CAN",
    "hi": "इंफोटेनमेंट CAN",
-   "id": "CAN infotainment"
+   "id": "CAN infotainment",
+   "he": "CAN מידע ובידור"
   }
  },
  {
@@ -65,7 +67,8 @@
    "ja": "MS-CAN (Ford)",
    "ko": "MS-CAN (Ford)",
    "hi": "MS-CAN (Ford)",
-   "id": "MS-CAN (Ford)"
+   "id": "MS-CAN (Ford)",
+   "he": "MS-CAN (Ford)"
   }
  },
  {
@@ -88,7 +91,8 @@
    "ja": "SW-CAN (GM)",
    "ko": "SW-CAN (GM)",
    "hi": "SW-CAN (GM)",
-   "id": "SW-CAN (GM)"
+   "id": "SW-CAN (GM)",
+   "he": "SW-CAN (GM)"
   }
  },
  {
@@ -111,7 +115,8 @@
    "ja": "ネイキッド",
    "ko": "네이키드",
    "hi": "नेकेड बाइक",
-   "id": "Naked bike"
+   "id": "Naked bike",
+   "he": "אופנוע נייקד"
   }
  },
  {
@@ -134,7 +139,8 @@
    "ja": "フルカウルのスポーツバイク",
    "ko": "풀페어링 스포츠 바이크",
    "hi": "फेयरिंग वाली स्पोर्ट्स बाइक",
-   "id": "Motor sport berfairing"
+   "id": "Motor sport berfairing",
+   "he": "אופנוע ספורט עם פיירינג"
   }
  },
  {
@@ -157,7 +163,8 @@
    "ja": "ツアラー",
    "ko": "투어러",
    "hi": "टूरर",
-   "id": "Tourer"
+   "id": "Tourer",
+   "he": "אופנוע תיור"
   }
  },
  {
@@ -180,7 +187,8 @@
    "ja": "アドベンチャーバイク",
    "ko": "어드벤처 바이크",
    "hi": "एडवेंचर बाइक",
-   "id": "Motor adventure"
+   "id": "Motor adventure",
+   "he": "אופנוע הרפתקאות"
   }
  },
  {
@@ -203,7 +211,8 @@
    "ja": "クルーザー",
    "ko": "크루저",
    "hi": "क्रूज़र",
-   "id": "Cruiser"
+   "id": "Cruiser",
+   "he": "אופנוע קרוזר"
   }
  },
  {
@@ -226,7 +235,8 @@
    "ja": "スクーター",
    "ko": "스쿠터",
    "hi": "स्कूटर",
-   "id": "Skuter"
+   "id": "Skuter",
+   "he": "קטנוע"
   }
  },
  {
@@ -249,7 +259,8 @@
    "ja": "メインヒューズ",
    "ko": "메인 퓨즈",
    "hi": "मुख्य फ्यूज़",
-   "id": "Sekring utama"
+   "id": "Sekring utama",
+   "he": "נתיכים ראשיים"
   }
  },
  {
@@ -272,7 +283,8 @@
    "ja": "アース",
    "ko": "접지",
    "hi": "ग्राउंड",
-   "id": "Ground"
+   "id": "Ground",
+   "he": "הארקה"
   }
  },
  {
@@ -295,7 +307,8 @@
    "ja": "スターター",
    "ko": "스타터",
    "hi": "स्टार्टर",
-   "id": "Starter"
+   "id": "Starter",
+   "he": "מתנע"
   }
  },
  {
@@ -318,7 +331,8 @@
    "ja": "エンジンハーネス",
    "ko": "엔진 하네스",
    "hi": "इंजन वायरिंग",
-   "id": "Kabel bodi mesin"
+   "id": "Kabel bodi mesin",
+   "he": "צמת מנוע"
   }
  },
  {
@@ -341,7 +355,8 @@
    "ja": "ワイヤーハーネス",
    "ko": "와이어링 하네스",
    "hi": "वायरिंग हार्नेस",
-   "id": "Kabel bodi"
+   "id": "Kabel bodi",
+   "he": "צמת חיווט"
   }
  },
  {
@@ -364,7 +379,8 @@
    "ja": "OBD アダプター",
    "ko": "OBD 어댑터",
    "hi": "OBD एडेप्टर",
-   "id": "Adaptor OBD"
+   "id": "Adaptor OBD",
+   "he": "מתאם OBD"
   }
  },
  {
@@ -387,7 +403,8 @@
    "ja": "変換ケーブル",
    "ko": "변환 케이블",
    "hi": "एडेप्टर केबल",
-   "id": "Kabel adaptor"
+   "id": "Kabel adaptor",
+   "he": "כבל מתאם"
   }
  },
  {
@@ -410,7 +427,8 @@
    "ja": "フロントフォーク",
    "ko": "프런트 포크",
    "hi": "फोर्क",
-   "id": "Garpu depan"
+   "id": "Garpu depan",
+   "he": "מזלג"
   }
  },
  {
@@ -433,7 +451,8 @@
    "ja": "スイングアーム",
    "ko": "스윙암",
    "hi": "स्विंगआर्म",
-   "id": "Swing arm"
+   "id": "Swing arm",
+   "he": "זרוע אחורית"
   }
  },
  {
@@ -456,7 +475,8 @@
    "ja": "リアショック",
    "ko": "쇼크 업소버",
    "hi": "शॉक एब्ज़ॉर्बर",
-   "id": "Shockbreaker"
+   "id": "Shockbreaker",
+   "he": "בולם זעזועים"
   }
  },
  {
@@ -479,7 +499,8 @@
    "ja": "シート",
    "ko": "시트",
    "hi": "सीट",
-   "id": "Jok"
+   "id": "Jok",
+   "he": "מושב"
   }
  },
  {
@@ -502,7 +523,8 @@
    "ja": "ハンドル",
    "ko": "핸들바",
    "hi": "हैंडलबार",
-   "id": "Setang"
+   "id": "Setang",
+   "he": "כידון"
   }
  },
  {
@@ -525,7 +547,8 @@
    "ja": "ヘッドライト",
    "ko": "헤드라이트",
    "hi": "हेडलाइट",
-   "id": "Lampu depan"
+   "id": "Lampu depan",
+   "he": "פנס ראשי"
   }
  },
  {
@@ -548,7 +571,8 @@
    "ja": "テールランプ",
    "ko": "테일라이트",
    "hi": "टेल लाइट",
-   "id": "Lampu belakang"
+   "id": "Lampu belakang",
+   "he": "פנס אחורי"
   }
  },
  {
@@ -571,7 +595,8 @@
    "ja": "メーター",
    "ko": "계기판",
    "hi": "इंस्ट्रूमेंट",
-   "id": "Panel instrumen"
+   "id": "Panel instrumen",
+   "he": "מכשירים"
   }
  },
  {
@@ -594,7 +619,8 @@
    "ja": "ファイナルドライブ",
    "ko": "최종 구동",
    "hi": "फाइनल ड्राइव",
-   "id": "Penggerak akhir"
+   "id": "Penggerak akhir",
+   "he": "הנעה סופית"
   }
  },
  {
@@ -617,7 +643,8 @@
    "ja": "ステップ",
    "ko": "발판",
    "hi": "फुटरेस्ट",
-   "id": "Footstep"
+   "id": "Footstep",
+   "he": "משענות רגליים"
   }
  },
  {
@@ -640,7 +667,8 @@
    "ja": "断面",
    "ko": "단면",
    "hi": "कट",
-   "id": "Potongan"
+   "id": "Potongan",
+   "he": "חתכים"
   }
  },
  {
@@ -663,7 +691,8 @@
    "ja": "エンジン、ギアボックス、排気を引き離す",
    "ko": "엔진, 변속기, 배기를 떼어 보기",
    "hi": "इंजन, गियरबॉक्स और एग्ज़ॉस्ट को अलग करके दिखाएँ",
-   "id": "Pisahkan mesin, girboks dan knalpot"
+   "id": "Pisahkan mesin, girboks dan knalpot",
+   "he": "משוך את המנוע, תיבת ההילוכים והמפלט זה מזה"
   }
  },
  {
@@ -686,7 +715,8 @@
    "ja": "駆動系を分解",
    "ko": "구동계 분해",
    "hi": "ड्राइवट्रेन अलग करें",
-   "id": "Urai penggerak"
+   "id": "Urai penggerak",
+   "he": "פרק את מערכת ההנעה"
   }
  },
  {
@@ -709,7 +739,8 @@
    "ja": "車両に断面を通し、その手前をすべて隠す",
    "ko": "차량을 가로지르는 면을 끌어 그 앞을 모두 숨기기",
    "hi": "वाहन के आर-पार एक तल खींचें जो उसके आगे का सब छिपा दे",
-   "id": "Geser bidang melewati kendaraan yang menyembunyikan semua di depannya"
+   "id": "Geser bidang melewati kendaraan yang menyembunyikan semua di depannya",
+   "he": "גררו מטוס דרך הרכב שמסתיר את כל מה שמולו"
   }
  },
  {
@@ -732,7 +763,8 @@
    "ja": "断面",
    "ko": "단면",
    "hi": "कट",
-   "id": "Potongan"
+   "id": "Potongan",
+   "he": "חתך"
   }
  },
  {
@@ -755,7 +787,8 @@
    "ja": "横断",
    "ko": "가로",
    "hi": "आड़ा",
-   "id": "Melintang"
+   "id": "Melintang",
+   "he": "לרוחב"
   }
  },
  {
@@ -778,7 +811,8 @@
    "ja": "縦断",
    "ko": "세로",
    "hi": "लंबाई में",
-   "id": "Membujur"
+   "id": "Membujur",
+   "he": "לאורך"
   }
  },
  {
@@ -801,7 +835,8 @@
    "ja": "上から",
    "ko": "위에서",
    "hi": "ऊपर से",
-   "id": "Dari atas"
+   "id": "Dari atas",
+   "he": "מלמעלה"
   }
  },
  {
@@ -824,7 +859,8 @@
    "ja": "断面を動かす",
    "ko": "단면 이동",
    "hi": "कट तल खिसकाएँ",
-   "id": "Geser bidang potong"
+   "id": "Geser bidang potong",
+   "he": "הזז את מישור החתך"
   }
  },
  {
@@ -847,7 +883,8 @@
    "ja": "簡略化したハーネス：配線の通り道を示すもので、配線図ではありません。",
    "ko": "단순화한 하네스: 배선이 지나는 길을 보여 줄 뿐 회로도가 아닙니다.",
    "hi": "सरल वायरिंग: यह दिखाती है कि तार कहाँ से गुज़रते हैं, यह वायरिंग डायग्राम नहीं है।",
-   "id": "Kabel bodi disederhanakan: menunjukkan jalur kabel, bukan diagram kelistrikan."
+   "id": "Kabel bodi disederhanakan: menunjukkan jalur kabel, bukan diagram kelistrikan.",
+   "he": "רתמה פשוטה: היא מראה היכן עוברים הגדילים, לא דיאגרמת חיווט."
   }
  },
  {
@@ -870,7 +907,8 @@
    "ja": "毎秒 %1 フレーム、1 フレーム %2 ms（描画 %3 ms）、描画呼び出し %4 回",
    "ko": "초당 %1프레임, 프레임당 %2ms(그리기 %3ms), 그리기 호출 %4회",
    "hi": "%1 फ्रेम प्रति सेकंड, %2 ms प्रति फ्रेम (%3 ms ड्रॉइंग), %4 ड्रॉ कॉल",
-   "id": "%1 frame per detik, %2 ms per frame (%3 ms menggambar), %4 panggilan gambar"
+   "id": "%1 frame per detik, %2 ms per frame (%3 ms menggambar), %4 panggilan gambar",
+   "he": "%1 פריימים לשנייה, %2 אלפיות השנייה לפריים (ציור של %3 אלפיות השנייה), %4 שיחות לצייר"
   }
  },
  {
@@ -893,7 +931,8 @@
    "ja": "描かれるのはこのタイプとエンジンのバイクで、正確なモデルではありません。",
    "ko": "이 종류와 이 엔진을 가진 오토바이를 그린 것으로, 정확한 모델은 아닙니다.",
    "hi": "इस प्रकार और इस इंजन वाली एक मोटरसाइकिल दिखाई जाती है, सटीक मॉडल नहीं।",
-   "id": "Yang digambar adalah motor jenis ini dengan mesin ini, bukan model persisnya."
+   "id": "Yang digambar adalah motor jenis ini dengan mesin ini, bukan model persisnya.",
+   "he": "מצויר הוא אופנוע מהסוג הזה עם המנוע הזה, לא הדגם המדויק."
   }
  },
  {
@@ -916,7 +955,8 @@
    "ja": "タイプ",
    "ko": "유형",
    "hi": "प्रकार",
-   "id": "Jenis"
+   "id": "Jenis",
+   "he": "סוג"
   }
  }
 ]

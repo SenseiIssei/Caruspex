@@ -19,7 +19,8 @@
    "ja": "用語：",
    "ko": "용어:",
    "hi": "शब्द:",
-   "id": "Istilah:"
+   "id": "Istilah:",
+   "he": "מונחים:"
   }
  },
  {
@@ -42,7 +43,8 @@
    "ja": "故障コード (DTC)",
    "ko": "고장 코드 (DTC)",
    "hi": "फ़ॉल्ट कोड (DTC)",
-   "id": "Kode kerusakan (DTC)"
+   "id": "Kode kerusakan (DTC)",
+   "he": "קוד תקלה (DTC)"
   }
  },
  {
@@ -65,7 +67,8 @@
    "ja": "P0171 のようなコードで、コントロールユニットが異常に気づいたときに記録します。",
    "ko": "P0171 같은 코드로, 제어 유닛이 이상을 감지하면 저장합니다.",
    "hi": "P0171 जैसा कोड, जिसे कंट्रोल यूनिट तब सेव करती है जब उसे कुछ असामान्य दिखता है।",
-   "id": "Kode seperti P0171 yang disimpan unit kontrol saat mendeteksi sesuatu yang tidak biasa."
+   "id": "Kode seperti P0171 yang disimpan unit kontrol saat mendeteksi sesuatu yang tidak biasa.",
+   "he": "קוד כמו P0171 ש-יחידת בקרה מאחסן כאשר הוא מבחין במשהו חריג."
   }
  },
  {
@@ -88,7 +91,8 @@
    "ja": "最初の文字は分野を表します：P はパワートレイン、B はボディ、C はシャシー、U はネットワーク。2 桁目が 0 なら標準コード、1 ならメーカー独自のコードです。コードが示すのは異常に気づいた場所で、どの部品が壊れたかではありません。",
    "ko": "첫 글자는 영역을 나타냅니다: P 파워트레인, B 차체, C 섀시, U 네트워크. 두 번째 자리가 0이면 표준 코드, 1이면 제조사 고유 코드입니다. 코드는 어디서 이상이 감지됐는지를 알려 줄 뿐, 어떤 부품이 고장 났는지는 알려 주지 않습니다.",
    "hi": "पहला अक्षर क्षेत्र बताता है: P पावरट्रेन, B बॉडी, C चेसिस, U नेटवर्क। दूसरे स्थान पर 0 का मतलब मानक कोड, 1 का मतलब निर्माता का अपना कोड। कोड बताता है कि गड़बड़ी कहाँ दिखी, यह नहीं कि कौन सा पार्ट खराब है।",
-   "id": "Huruf pertama menunjukkan area: P powertrain, B bodi, C sasis, U jaringan. Angka 0 di posisi kedua berarti standar, angka 1 khusus pabrikan. Kode ini menunjukkan di mana sesuatu terdeteksi, bukan komponen mana yang rusak."
+   "id": "Huruf pertama menunjukkan area: P powertrain, B bodi, C sasis, U jaringan. Angka 0 di posisi kedua berarti standar, angka 1 khusus pabrikan. Kode ini menunjukkan di mana sesuatu terdeteksi, bukan komponen mana yang rusak.",
+   "he": "האות הראשונה מכנה את האזור: P powertrain, B body, C chasis, U network. 0 במקום השני פירושו סטנדרטי, יצרן 1 ספציפי. הקוד אומר היכן הבחינו במשהו, לא איזה חלק שבור."
   }
  },
  {
@@ -111,7 +115,8 @@
    "ja": "記録された故障",
    "ko": "저장된 고장",
    "hi": "स्टोर्ड फ़ॉल्ट",
-   "id": "Kerusakan tersimpan"
+   "id": "Kerusakan tersimpan",
+   "he": "תקלה שמורה"
   }
  },
  {
@@ -134,7 +139,8 @@
    "ja": "確定した故障：何度も発生していて、エンジン警告灯が点灯することが多いです。",
    "ko": "확정된 고장: 여러 번 발생했으며 엔진 경고등을 켜는 경우가 많습니다.",
    "hi": "पुष्टि किया हुआ फ़ॉल्ट: यह कई बार आया है और अक्सर चेक इंजन लाइट जला देता है।",
-   "id": "Kerusakan yang sudah dipastikan: muncul beberapa kali dan sering menyalakan lampu check engine."
+   "id": "Kerusakan yang sudah dipastikan: muncul beberapa kali dan sering menyalakan lampu check engine.",
+   "he": "תקלה אושרה: היא התרחשה מספר פעמים ולעתים קרובות מדליקה את נורית האזהרה של המנוע."
   }
  },
  {
@@ -157,7 +163,8 @@
    "ja": "コントロールユニットが複数回の走行でこの故障を確認し、本物と判断しました。消去されるか、故障のない走行を何度も重ねて車が自動的に忘れるまで、メモリに残ります。",
    "ko": "제어 유닛이 여러 번의 주행에서 이 고장을 확인하고 실제 고장으로 판단했습니다. 지우거나, 고장 없는 주행을 여러 번 해서 차가 스스로 잊을 때까지 메모리에 남습니다.",
    "hi": "कंट्रोल यूनिट ने यह फ़ॉल्ट कई ड्राइव में देखा और इसे असली माना। यह मेमोरी में तब तक रहता है जब तक इसे मिटाया न जाए, या कई बिना फ़ॉल्ट वाली ड्राइव के बाद कार इसे खुद भूल न जाए।",
-   "id": "Unit kontrol melihat kerusakan ini selama beberapa kali berkendara dan menilainya nyata. Kerusakan tetap tersimpan sampai dihapus atau mobil melupakannya sendiri setelah banyak perjalanan tanpa kerusakan."
+   "id": "Unit kontrol melihat kerusakan ini selama beberapa kali berkendara dan menilainya nyata. Kerusakan tetap tersimpan sampai dihapus atau mobil melupakannya sendiri setelah banyak perjalanan tanpa kerusakan.",
+   "he": "יחידת הבקרה ראה את התקלה בכמה כוננים וקבע שהיא אמיתית. הוא נשאר בזיכרון עד שהוא נמחק או שהמכונית שוכחת אותו בעצמה לאחר נסיעות רבות ללא תקלות."
   }
  },
  {
@@ -180,7 +187,8 @@
    "ja": "一時的な故障",
    "ko": "간헐적 고장",
    "hi": "इंटरमिटेंट फ़ॉल्ट",
-   "id": "Kerusakan intermiten"
+   "id": "Kerusakan intermiten",
+   "he": "תקלה לסירוגין"
   }
  },
  {
@@ -203,7 +211,8 @@
    "ja": "保留中の故障：一度検出されたものの、まだ確定していません。",
    "ko": "보류 중인 고장: 한 번 감지됐지만 아직 확정되지 않았습니다.",
    "hi": "पेंडिंग फ़ॉल्ट: एक बार दिखा, पर अभी पुष्टि नहीं हुई।",
-   "id": "Kerusakan tertunda: terdeteksi sekali, tetapi belum dipastikan."
+   "id": "Kerusakan tertunda: terdeteksi sekali, tetapi belum dipastikan.",
+   "he": "תקלה ממתינה: הבחינו פעם אחת, אך עדיין לא אושרה."
   }
  },
  {
@@ -226,7 +235,8 @@
    "ja": "次の走行でも再び現れると、記録された故障になります。保留中の故障は早めの警告で、警告灯が点く前の一番の手がかりになることが多いです。",
    "ko": "다음 주행에서 다시 나타나면 저장된 고장이 됩니다. 보류 중인 고장은 조기 경고이며, 경고등이 켜지기 전 가장 좋은 단서인 경우가 많습니다.",
    "hi": "अगर अगली ड्राइव में यह फिर आता है, तो यह स्टोर्ड फ़ॉल्ट बन जाता है। पेंडिंग फ़ॉल्ट एक शुरुआती चेतावनी है और लाइट जलने से पहले अक्सर सबसे अच्छा सुराग होता है।",
-   "id": "Jika muncul lagi pada perjalanan berikutnya, kerusakan ini menjadi kerusakan tersimpan. Kerusakan tertunda adalah peringatan dini dan sering menjadi petunjuk terbaik sebelum lampu menyala."
+   "id": "Jika muncul lagi pada perjalanan berikutnya, kerusakan ini menjadi kerusakan tersimpan. Kerusakan tertunda adalah peringatan dini dan sering menjadi petunjuk terbaik sebelum lampu menyala.",
+   "he": "אם זה חוזר בכונן הבא, זה הופך לתקלה מאוחסנת. תקלה ממתינה היא אזהרה מוקדמת ולעתים קרובות הרמז הטוב ביותר לפני שהנורה נדלקת."
   }
  },
  {
@@ -249,7 +259,8 @@
    "ja": "永続故障",
    "ko": "영구 고장",
    "hi": "परमानेंट फ़ॉल्ट",
-   "id": "Kerusakan permanen"
+   "id": "Kerusakan permanen",
+   "he": "תקלה קבועה"
   }
  },
  {
@@ -272,7 +283,8 @@
    "ja": "どの診断機でも消去できない故障です。チェックに再び合格すると、車が自分で消去します。",
    "ko": "어떤 진단기로도 지울 수 없는 고장입니다. 점검을 다시 통과하면 차가 스스로 지웁니다.",
    "hi": "ऐसा फ़ॉल्ट जिसे कोई भी स्कैनर नहीं मिटा सकता; जाँच दोबारा पास होने पर कार इसे खुद मिटा देती है।",
-   "id": "Kerusakan yang tidak bisa dihapus alat diagnosis apa pun; mobil menghapusnya sendiri setelah pemeriksaan lulus lagi."
+   "id": "Kerusakan yang tidak bisa dihapus alat diagnosis apa pun; mobil menghapusnya sendiri setelah pemeriksaan lulus lagi.",
+   "he": "תקלה שאף בודק לא יכול לנקות; המכונית מנקה את זה בעצמה ברגע שהבדיקה עוברת שוב."
   }
  },
  {
@@ -295,7 +307,8 @@
    "ja": "2010 年ごろから、多くの車が排ガス関連の故障をこの方法でも記録しています。原因が直り、コントロールユニットが走行中に再びチェックに合格して初めて消えます。そのため、排ガス検査の前に故障を簡単に隠すことはできません。",
    "ko": "2010년경부터 많은 차가 배출가스 관련 고장을 이 방식으로도 기록합니다. 원인을 고치고 제어 유닛이 주행 중 점검을 다시 통과해야만 사라집니다. 그래서 배출가스 검사 전에 고장을 쉽게 숨길 수 없습니다.",
    "hi": "लगभग 2010 से कई कारें एमिशन से जुड़े फ़ॉल्ट इस तरह भी याद रखती हैं। यह तभी हटता है जब कारण ठीक हो जाए और कंट्रोल यूनिट किसी ड्राइव में जाँच दोबारा पास कर ले। इसलिए एमिशन टेस्ट से पहले फ़ॉल्ट को आसानी से छिपाया नहीं जा सकता।",
-   "id": "Sejak sekitar 2010 banyak mobil juga menyimpan kerusakan emisi dengan cara ini. Kerusakan baru hilang setelah penyebabnya diperbaiki dan unit kontrol lulus pemeriksaan lagi saat berkendara. Jadi kerusakan tidak bisa begitu saja disembunyikan sebelum uji emisi."
+   "id": "Sejak sekitar 2010 banyak mobil juga menyimpan kerusakan emisi dengan cara ini. Kerusakan baru hilang setelah penyebabnya diperbaiki dan unit kontrol lulus pemeriksaan lagi saat berkendara. Jadi kerusakan tidak bisa begitu saja disembunyikan sebelum uji emisi.",
+   "he": "מאז 2010 לערך מכוניות רבות גם שומרות על תקלות פליטה בצורה זו. זה נעלם רק לאחר תיקון הסיבה ויחידת הבקרה עבר את הבדיקה שוב בכונן. אז אי אפשר פשוט להסתיר תקלה לפני בדיקת פליטות."
   }
  },
  {
@@ -318,7 +331,8 @@
    "ja": "エンジン警告灯 (MIL)",
    "ko": "엔진 경고등 (MIL)",
    "hi": "चेक इंजन लाइट (MIL)",
-   "id": "Lampu check engine (MIL)"
+   "id": "Lampu check engine (MIL)",
+   "he": "נורית מנוע (MIL)"
   }
  },
  {
@@ -341,7 +355,8 @@
    "ja": "メーターパネルにある黄色いエンジンマークのランプです。確定した排ガス関連の故障があると点灯します。",
    "ko": "계기판에 있는 노란색 엔진 표시등으로, 확정된 배출가스 고장이 있으면 켜집니다.",
    "hi": "इंस्ट्रूमेंट क्लस्टर में पीली इंजन लाइट; यह एमिशन से जुड़े पुष्टि किए गए फ़ॉल्ट पर जलती है।",
-   "id": "Lampu mesin kuning di panel instrumen; menyala saat ada kerusakan emisi yang sudah dipastikan."
+   "id": "Lampu mesin kuning di panel instrumen; menyala saat ada kerusakan emisi yang sudah dipastikan.",
+   "he": "נורית המנוע הצהובה בלוח המחוונים; הוא נדלק עקב תקלת פליטה מאושרת."
   }
  },
  {
@@ -364,7 +379,8 @@
    "ja": "点灯したままなら、早めに整備工場へ行ってください。点滅している場合は失火が起きていて、触媒を壊すおそれがあります：ゆっくり走り、早めに停車してください。",
    "ko": "계속 켜져 있으면 곧 정비소에 가세요. 깜빡이면 실화가 발생해 촉매 변환기가 손상될 수 있습니다: 천천히 주행하고 곧 정차하세요.",
    "hi": "अगर लगातार जलती रहे, तो जल्द वर्कशॉप जाएँ। अगर ब्लिंक करे, तो मिसफ़ायर हो रहे हैं जो कैटेलिटिक कन्वर्टर को खराब कर सकते हैं: धीरे चलाएँ और जल्द रुकें।",
-   "id": "Jika menyala terus, segera ke bengkel. Jika berkedip, ada misfire yang bisa merusak catalytic converter: jalan pelan-pelan dan segera berhenti."
+   "id": "Jika menyala terus, segera ke bengkel. Jika berkedip, ada misfire yang bisa merusak catalytic converter: jalan pelan-pelan dan segera berhenti.",
+   "he": "אם זה נשאר, לך לסדנה בקרוב. אם הוא מהבהב, ישנן תקלות שעלולות להרוס את הממיר הקטליטי: סעו לאט והפסיקו בהקדם."
   }
  },
  {
@@ -387,7 +403,8 @@
    "ja": "レディネス",
    "ko": "준비 상태 (Readiness)",
    "hi": "रेडीनेस (Readiness)",
-   "id": "Kesiapan (Readiness)"
+   "id": "Kesiapan (Readiness)",
+   "he": "מוכנות"
   }
  },
  {
@@ -410,7 +427,8 @@
    "ja": "前回故障を消去してから、車が自分の排ガス点検を終えたかどうかを示します。",
    "ko": "마지막으로 고장을 지운 뒤 차가 자체 배출가스 점검을 마쳤는지 보여 줍니다.",
    "hi": "दिखाता है कि पिछली बार फ़ॉल्ट मिटाने के बाद कार ने अपनी एमिशन जाँचें पूरी की हैं या नहीं।",
-   "id": "Menunjukkan apakah mobil sudah menyelesaikan pemeriksaan emisinya sendiri sejak kerusakan terakhir dihapus."
+   "id": "Menunjukkan apakah mobil sudah menyelesaikan pemeriksaan emisinya sendiri sejak kerusakan terakhir dihapus.",
+   "he": "מראה אם ​​המכונית סיימה את בדיקות הפליטה שלה מאז שהתקלות נוקו לאחרונה."
   }
  },
  {
@@ -433,7 +451,8 @@
    "ja": "触媒、O2 センサー、燃料タンクのベーパー系統などの各サブシステムは、条件の合う走行中に自己点検します。故障を消去したりバッテリーを外したりすると、すべて未完了に戻ります。排ガス検査にはほぼすべてが完了している必要があります。未完了が多い場合、直前に故障が消去された可能性があります。",
    "ko": "촉매 변환기, 산소 센서, 연료탱크 환기 장치 같은 각 하위 시스템은 알맞은 주행 조건에서 스스로 점검합니다. 고장을 지우거나 배터리를 분리하면 모두 다시 미완료가 됩니다. 배출가스 검사를 받으려면 거의 모두 완료되어야 하며, 미완료가 많으면 직전에 고장을 지웠을 수 있습니다.",
    "hi": "हर सबसिस्टम, जैसे कैटेलिटिक कन्वर्टर, ऑक्सीजन सेंसर या टैंक वेंटिलेशन, सही ड्राइव पर खुद की जाँच करता है। फ़ॉल्ट मिटाने या बैटरी हटाने के बाद सब फिर से अधूरे हो जाते हैं। एमिशन टेस्ट के लिए लगभग सभी पूरे होने चाहिए; अगर कई अधूरे हैं, तो हो सकता है कि फ़ॉल्ट कुछ ही समय पहले मिटाए गए हों।",
-   "id": "Setiap subsistem, seperti catalytic converter, sensor oksigen, atau ventilasi tangki, memeriksa dirinya sendiri pada perjalanan yang sesuai. Setelah kerusakan dihapus atau aki dilepas, semuanya kembali terbuka. Untuk uji emisi hampir semuanya harus selesai; jika banyak yang terbuka, mungkin kerusakan baru saja dihapus."
+   "id": "Setiap subsistem, seperti catalytic converter, sensor oksigen, atau ventilasi tangki, memeriksa dirinya sendiri pada perjalanan yang sesuai. Setelah kerusakan dihapus atau aki dilepas, semuanya kembali terbuka. Untuk uji emisi hampir semuanya harus selesai; jika banyak yang terbuka, mungkin kerusakan baru saja dihapus.",
+   "he": "כל תת-מערכת, כגון הממיר הקטליטי, חיישני חמצן או אוורור המיכל, בודקת את עצמה על כוננים מתאימים. לאחר ניקוי תקלות או ניתוק המצבר כולם פתוחים שוב. לבדיקת פליטות כמעט הכל חייב להיות מלא; אם רבים מהם פתוחים, ייתכן שהתקלות נוקו זמן קצר קודם לכן."
   }
  },
  {
@@ -456,7 +475,8 @@
    "ja": "フリーズフレーム",
    "ko": "프리즈 프레임",
    "hi": "फ़्रीज़ फ़्रेम (Freeze Frame)",
-   "id": "Freeze frame"
+   "id": "Freeze frame",
+   "he": "נתוני הקפאה"
   }
  },
  {
@@ -479,7 +499,8 @@
    "ja": "故障が記録された瞬間の測定値のスナップショットです。",
    "ko": "고장이 저장된 순간의 측정값 스냅샷입니다.",
    "hi": "उस पल की रीडिंग का स्नैपशॉट, जब फ़ॉल्ट सेव हुआ था।",
-   "id": "Cuplikan nilai pembacaan pada saat kerusakan disimpan."
+   "id": "Cuplikan nilai pembacaan pada saat kerusakan disimpan.",
+   "he": "תמונת מצב של הקריאות ברגע שבו נשמרה התקלה."
   }
  },
  {
@@ -502,7 +523,8 @@
    "ja": "エンジン回転数、温度、車速、負荷から、故障がどんな状況で起きたかがわかります：冷間か暖機後か、アイドリング中か負荷がかかった状態か。整備工場で故障を再現するのに役立ちます。",
    "ko": "엔진 회전수, 온도, 속도, 부하를 보면 고장이 어떤 조건에서 발생했는지 알 수 있습니다: 냉간인지 온간인지, 공회전인지 부하 상태인지. 정비소에서 고장을 재현하는 데 도움이 됩니다.",
    "hi": "इंजन RPM, तापमान, स्पीड और लोड बताते हैं कि फ़ॉल्ट किन हालात में आया: ठंडे या गर्म इंजन पर, आइडलिंग पर या लोड में। इससे वर्कशॉप में इस फ़ॉल्ट को दोबारा जाँचना आसान होता है।",
-   "id": "Putaran mesin, suhu, kecepatan, dan beban menunjukkan dalam kondisi apa kerusakan terjadi: dingin atau panas, saat langsam atau saat terbebani. Ini membantu bengkel mereproduksi kerusakan."
+   "id": "Putaran mesin, suhu, kecepatan, dan beban menunjukkan dalam kondisi apa kerusakan terjadi: dingin atau panas, saat langsam atau saat terbebani. Ini membantu bengkel mereproduksi kerusakan.",
+   "he": "מהירות מנוע, טמפרטורה, מהירות ועומס מראים באילו תנאים התרחשה התקלה: קר או חם, בסרק או בעומס. זה עוזר לשחזר את זה בסדנה."
   }
  },
  {
@@ -525,7 +547,8 @@
    "ja": "短期燃料補正 (STFT)",
    "ko": "단기 연료 보정 (STFT)",
    "hi": "शॉर्ट टर्म फ़्यूल ट्रिम (STFT)",
-   "id": "Fuel trim jangka pendek (STFT)"
+   "id": "Fuel trim jangka pendek (STFT)",
+   "he": "תיקון דלק קצר טווח (STFT)"
   }
  },
  {
@@ -548,7 +571,8 @@
    "ja": "コントロールユニットが今この瞬間に燃料をどれだけ増やしているか、減らしているかをパーセントで示します。",
    "ko": "제어 유닛이 지금 연료를 얼마나 더하거나 빼고 있는지를 퍼센트로 나타냅니다.",
    "hi": "कंट्रोल यूनिट इस समय कितना फ़्यूल बढ़ा या घटा रही है, प्रतिशत में।",
-   "id": "Seberapa banyak unit kontrol sedang menambah atau mengurangi bahan bakar saat ini, dalam persen."
+   "id": "Seberapa banyak unit kontrol sedang menambah atau mengurangi bahan bakar saat ini, dalam persen.",
+   "he": "כמה דלק יחידת הבקרה מוסיף או לוקח כרגע, באחוזים."
   }
  },
  {
@@ -571,7 +595,8 @@
    "ja": "値はゼロの前後でずっと動きますが、これは正常です：空燃比フィードバック制御はこうして混合気を保っています。プラスは燃料を増やす、マイナスは減らすという意味です。",
    "ko": "값이 0 근처에서 계속 오르내리는데, 이는 정상입니다: 람다 제어가 이렇게 혼합기를 유지합니다. 플러스는 연료를 더, 마이너스는 덜 넣는다는 뜻입니다.",
    "hi": "यह वैल्यू लगातार शून्य के आसपास ऊपर-नीचे होती रहती है, यह सामान्य है: इसी तरह लैम्ब्डा कंट्रोल मिश्रण को सही रखता है। प्लस का मतलब ज़्यादा फ़्यूल, माइनस का मतलब कम।",
-   "id": "Nilainya terus naik turun di sekitar nol, dan itu normal: begitulah kontrol lambda menjaga campuran. Plus berarti lebih banyak bahan bakar, minus lebih sedikit."
+   "id": "Nilainya terus naik turun di sekitar nol, dan itu normal: begitulah kontrol lambda menjaga campuran. Plus berarti lebih banyak bahan bakar, minus lebih sedikit.",
+   "he": "הערך ממשיך לקפוץ סביב האפס, וזה נורמלי: כך מחזיק בקרת הלמבדה את התערובת. בנוסף פירושו יותר דלק, מינוס פחות."
   }
  },
  {
@@ -594,7 +619,8 @@
    "ja": "長期燃料補正 (LTFT)",
    "ko": "장기 연료 보정 (LTFT)",
    "hi": "लॉन्ग टर्म फ़्यूल ट्रिम (LTFT)",
-   "id": "Fuel trim jangka panjang (LTFT)"
+   "id": "Fuel trim jangka panjang (LTFT)",
+   "he": "תיקון דלק ארוך טווח (LTFT)"
   }
  },
  {
@@ -617,7 +643,8 @@
    "ja": "何度もの走行で学習された混合気の補正値です。一方向に約 10 % を超えると故障が疑われます。",
    "ko": "여러 번의 주행으로 학습된 혼합기 보정값입니다. 한쪽으로 약 10 %를 넘으면 고장을 의심할 수 있습니다.",
    "hi": "कई ड्राइव में सीखा गया मिश्रण सुधार; किसी एक दिशा में लगभग 10 % से ज़्यादा होना किसी फ़ॉल्ट का संकेत है।",
-   "id": "Koreksi campuran yang dipelajari selama banyak perjalanan; lebih dari sekitar 10 % ke satu arah menandakan ada kerusakan."
+   "id": "Koreksi campuran yang dipelajari selama banyak perjalanan; lebih dari sekitar 10 % ke satu arah menandakan ada kerusakan.",
+   "he": "תיקון התערובת הנלמד על פני כוננים רבים; יותר מכ-10% בכיוון אחד מצביעים על תקלה."
   }
  },
  {
@@ -640,7 +667,8 @@
    "ja": "大きなプラス値は、二次エアの吸い込み、エアフローセンサーの劣化、燃圧不足を示します。大きなマイナス値は燃料過多で、たとえばインジェクターの漏れが考えられます。故障を消去すると補正値はリセットされます。",
    "ko": "플러스 값이 크면 진공 누설, 약해진 공기 유량 센서, 또는 연료 압력 부족을 의심할 수 있습니다. 마이너스 값이 크면 연료 과다로, 예를 들어 인젝터 누유가 원인일 수 있습니다. 고장을 지우면 보정값이 초기화됩니다.",
    "hi": "ऊँची प्लस वैल्यू वैक्यूम लीक, कमज़ोर मास एयर फ़्लो सेंसर या बहुत कम फ़्यूल प्रेशर की ओर इशारा करती हैं। ऊँची माइनस वैल्यू ज़्यादा फ़्यूल की ओर, जैसे लीक करता इंजेक्टर। फ़ॉल्ट मिटाने पर ट्रिम रीसेट हो जाता है।",
-   "id": "Nilai plus yang tinggi menandakan kebocoran vakum, sensor MAF yang lemah, atau tekanan bahan bakar terlalu rendah. Nilai minus yang tinggi menandakan bahan bakar terlalu banyak, misalnya injektor bocor. Koreksi ini direset saat kerusakan dihapus."
+   "id": "Nilai plus yang tinggi menandakan kebocoran vakum, sensor MAF yang lemah, atau tekanan bahan bakar terlalu rendah. Nilai minus yang tinggi menandakan bahan bakar terlalu banyak, misalnya injektor bocor. Koreksi ini direset saat kerusakan dihapus.",
+   "he": "ערכים חיוביים גבוהים מרמזים על דליפת ואקום, חיישן זרימת אוויר מסה חלש או לחץ דלק נמוך מדי. ערכים שליליים גבוהים מרמזים על יותר מדי דלק, למשל מזרק דולף. החיתוך מתאפס כאשר התקלות מתבטלות."
   }
  },
  {
@@ -663,7 +691,8 @@
    "ja": "PID",
    "ko": "PID",
    "hi": "PID",
-   "id": "PID"
+   "id": "PID",
+   "he": "PID"
   }
  },
  {
@@ -686,7 +715,8 @@
    "ja": "コントロールユニットが要求に応じて返す測定値の番号です。たとえば 0C はエンジン回転数です。",
    "ko": "제어 유닛이 요청에 따라 보내 주는 측정값의 번호입니다. 예를 들어 0C는 엔진 회전수입니다.",
    "hi": "किसी रीडिंग का नंबर जो कंट्रोल यूनिट माँगने पर देती है, जैसे इंजन RPM के लिए 0C।",
-   "id": "Nomor sebuah nilai pembacaan yang dikirim unit kontrol saat diminta, misalnya 0C untuk putaran mesin."
+   "id": "Nomor sebuah nilai pembacaan yang dikirim unit kontrol saat diminta, misalnya 0C untuk putaran mesin.",
+   "he": "המספר של קריאה ש-יחידת בקרה מספק לפי בקשה, למשל 0C עבור מהירות המנוע."
   }
  },
  {
@@ -709,7 +739,8 @@
    "ja": "OBD-II 対応の車はすべて標準の PID を理解しますが、すべての車が全項目を返すわけではありません。メーカーはそのほかの値に独自の番号を持っています。たとえば電気自動車のバッテリーなどです。",
    "ko": "OBD-II를 지원하는 모든 차는 표준 PID를 알지만, 모든 차가 전부를 보내 주지는 않습니다. 제조사는 전기차 배터리 같은 추가 값에 고유 번호를 씁니다.",
    "hi": "OBD-II वाली हर कार मानक PID जानती है, लेकिन हर कार सभी PID नहीं देती। निर्माताओं के पास और वैल्यू के लिए अपने नंबर होते हैं, जैसे इलेक्ट्रिक कार की बैटरी।",
-   "id": "Setiap mobil dengan OBD-II mengenal PID standar, tetapi tidak semua mobil mengirimkan semuanya. Pabrikan punya nomor sendiri untuk nilai lain, misalnya baterai mobil listrik."
+   "id": "Setiap mobil dengan OBD-II mengenal PID standar, tetapi tidak semua mobil mengirimkan semuanya. Pabrikan punya nomor sendiri untuk nilai lain, misalnya baterai mobil listrik.",
+   "he": "כל מכונית עם OBD-II מכירה את ה-PIDs הסטנדרטיים, אבל לא כל מכונית מספקת את כולם. ליצרנים יש מספרים משלהם לערכים נוספים, כמו סוללה של מכונית חשמלית."
   }
  },
  {
@@ -732,7 +763,8 @@
    "ja": "コントロールユニット (ECU)",
    "ko": "제어 유닛 (ECU)",
    "hi": "कंट्रोल यूनिट (ECU)",
-   "id": "Unit kontrol (ECU)"
+   "id": "Unit kontrol (ECU)",
+   "he": "יחידת בקרה (ECU)"
   }
  },
  {
@@ -755,7 +787,8 @@
    "ja": "車の中の小さなコンピューターで、エンジン、トランスミッション、ABS、エアバッグなどの一部分を制御します。",
    "ko": "차 안의 작은 컴퓨터로, 엔진, 변속기, ABS, 에어백 같은 한 영역을 제어합니다.",
    "hi": "कार में एक छोटा कंप्यूटर जो किसी एक हिस्से को कंट्रोल करता है, जैसे इंजन, गियरबॉक्स, ABS या एयरबैग।",
-   "id": "Komputer kecil di mobil yang mengatur satu bagian, seperti mesin, transmisi, ABS, atau airbag."
+   "id": "Komputer kecil di mobil yang mengatur satu bagian, seperti mesin, transmisi, ABS, atau airbag.",
+   "he": "מחשב קטן ברכב השולט באזור אחד, כמו מנוע, תיבת הילוכים, ABS או כרית אוויר."
   }
  },
  {
@@ -778,7 +811,8 @@
    "ja": "最近の車には 20 から 100 以上のコントロールユニットがあり、データ線でつながっています。それぞれが自分の故障メモリを持っています。標準の OBD 読み取りで届くのは、たいてい排ガスに関わるものだけです。",
    "ko": "요즘 차에는 20개에서 100개 넘는 제어 유닛이 있으며 데이터 라인으로 연결되어 있습니다. 각각 자체 고장 메모리를 가지고 있고, 표준 OBD 조회로는 보통 배출가스와 관련된 것만 접근할 수 있습니다.",
    "hi": "आधुनिक कारों में ऐसे बीस से लेकर सौ से भी ज़्यादा होते हैं, जो डेटा लाइनों से जुड़े होते हैं। हर एक की अपनी फ़ॉल्ट मेमोरी होती है; मानक OBD रिक्वेस्ट आमतौर पर सिर्फ़ उन्हीं तक पहुँचती है जो एमिशन के लिए ज़रूरी हैं।",
-   "id": "Mobil modern punya dua puluh hingga lebih dari seratus unit kontrol, yang terhubung lewat jalur data. Masing-masing punya memori kerusakan sendiri; permintaan OBD standar biasanya hanya menjangkau yang berkaitan dengan emisi."
+   "id": "Mobil modern punya dua puluh hingga lebih dari seratus unit kontrol, yang terhubung lewat jalur data. Masing-masing punya memori kerusakan sendiri; permintaan OBD standar biasanya hanya menjangkau yang berkaitan dengan emisi.",
+   "he": "למכוניות מודרניות יש עשרים עד למעלה ממאה מהן, המחוברות בקווי נתונים. כל אחד שומר על זיכרון התקלה שלו; בקשת ה-OBD הסטנדרטית מגיעה בדרך כלל רק לאלו שחשובות לפליטות."
   }
  },
  {
@@ -801,7 +835,8 @@
    "ja": "OBD-II と EOBD",
    "ko": "OBD-II와 EOBD",
    "hi": "OBD-II और EOBD",
-   "id": "OBD-II dan EOBD"
+   "id": "OBD-II dan EOBD",
+   "he": "OBD-II ו-EOBD"
   }
  },
  {
@@ -824,7 +859,8 @@
    "ja": "16 ピンのコネクターで行う標準の診断です：ヨーロッパではガソリン車は 2001 年から、ディーゼル車は 2004 年から義務化されています。",
    "ko": "16핀 소켓을 통한 표준 진단입니다: 유럽에서는 가솔린차는 2001년부터, 디젤차는 2004년부터 의무입니다.",
    "hi": "16-पिन सॉकेट पर मानक डायग्नोसिस: यूरोप में पेट्रोल कारों के लिए 2001 से और डीज़ल के लिए 2004 से ज़रूरी।",
-   "id": "Diagnosis standar lewat soket 16 pin: wajib di Eropa untuk mobil bensin sejak 2001 dan diesel sejak 2004."
+   "id": "Diagnosis standar lewat soket 16 pin: wajib di Eropa untuk mobil bensin sejak 2001 dan diesel sejak 2004.",
+   "he": "האבחנה הסטנדרטית בשקע 16 פינים: נדרשת באירופה למכוניות בנזין משנת 2001 ודיזל מ-2004."
   }
  },
  {
@@ -847,7 +883,8 @@
    "ja": "アメリカでは 1996 年から適用されています。主に排ガスに関わる部分を対象としていて、エアバッグ、ABS、快適装備はメーカー独自のプロトコルを使います。",
    "ko": "미국에서는 1996년부터 적용됩니다. 주로 배출가스와 관련된 부분을 다루며, 에어백, ABS, 편의 장치는 제조사 고유 프로토콜을 씁니다.",
    "hi": "अमेरिका में यह 1996 से लागू है। यह मुख्य रूप से वही कवर करती है जो एमिशन पर असर डालता है; एयरबैग, ABS और कम्फ़र्ट सिस्टम निर्माता के अपने प्रोटोकॉल इस्तेमाल करते हैं।",
-   "id": "Di AS berlaku sejak 1996. Cakupannya terutama hal yang memengaruhi emisi; airbag, ABS, dan sistem kenyamanan memakai protokol pabrikan."
+   "id": "Di AS berlaku sejak 1996. Cakupannya terutama hal yang memengaruhi emisi; airbag, ABS, dan sistem kenyamanan memakai protokol pabrikan.",
+   "he": "בארה\"ב זה חל משנת 1996. זה מכסה בעיקר את מה שמשפיע על פליטות; כרית אוויר, ABS ונוחות מדברים על פרוטוקולי היצרן."
   }
  },
  {
@@ -870,7 +907,8 @@
    "ja": "車両識別番号 (VIN)",
    "ko": "차대번호 (VIN)",
    "hi": "चेसिस नंबर (VIN)",
-   "id": "Nomor rangka (VIN)"
+   "id": "Nomor rangka (VIN)",
+   "he": "מספר זיהוי רכב (VIN)"
   }
  },
  {
@@ -893,7 +931,8 @@
    "ja": "車 1 台 1 台を特定する 17 文字です。メーカー、車種、年式が含まれています。",
    "ko": "모든 차를 고유하게 식별하는 17자리 문자로, 제조사, 모델, 연식이 들어 있습니다.",
    "hi": "17 अक्षरों का कोड जो हर कार की पहचान करता है; इसमें निर्माता, मॉडल और साल छिपे होते हैं।",
-   "id": "17 karakter yang menandai setiap mobil secara unik; di dalamnya ada pabrikan, model, dan tahun pembuatan."
+   "id": "17 karakter yang menandai setiap mobil secara unik; di dalamnya ada pabrikan, model, dan tahun pembuatan.",
+   "he": "17 הדמויות המזהות כל מכונית; יצרן, דגם ושנה נמצאים בו."
   }
  },
  {
@@ -916,7 +955,8 @@
    "ja": "車検証、フロントガラスの下部、エンジンコントロールユニットの中にあります。Caruspex はこれを読み取り、車を判別します。",
    "ko": "자동차 등록증, 앞유리 아래쪽, 엔진 제어 유닛에 있습니다. Caruspex는 이를 읽어 차를 알아봅니다.",
    "hi": "यह रजिस्ट्रेशन सर्टिफ़िकेट (RC) में, विंडशील्ड के नीचे और इंजन कंट्रोल यूनिट में होता है। Caruspex इसे पढ़ता है और इसी से कार पहचानता है।",
-   "id": "Nomor ini ada di STNK, di bagian bawah kaca depan, dan di unit kontrol mesin. Caruspex membacanya dan mengenali mobil dari situ."
+   "id": "Nomor ini ada di STNK, di bagian bawah kaca depan, dan di unit kontrol mesin. Caruspex membacanya dan mengenali mobil dari situ.",
+   "he": "זה נמצא במסמך הרישום, בתחתית השמשה הקדמית ובמנוע יחידת בקרה . Caruspex קורא אותו ומזהה את המכונית על פיו."
   }
  },
  {
@@ -939,7 +979,8 @@
    "ja": "UDS",
    "ko": "UDS",
    "hi": "UDS",
-   "id": "UDS"
+   "id": "UDS",
+   "he": "UDS"
   }
  },
  {
@@ -962,7 +1003,8 @@
    "ja": "新しい車の診断プロトコル (ISO 14229) で、CAN またはイーサネット経由で通信します。",
    "ko": "최신 차량의 진단 프로토콜(ISO 14229)로, CAN 또는 이더넷으로 통신합니다.",
    "hi": "नई कारों का डायग्नोस्टिक प्रोटोकॉल (ISO 14229), CAN या Ethernet के ज़रिए।",
-   "id": "Protokol diagnosis mobil yang lebih baru (ISO 14229), lewat CAN atau Ethernet."
+   "id": "Protokol diagnosis mobil yang lebih baru (ISO 14229), lewat CAN atau Ethernet.",
+   "he": "פרוטוקול האבחון של מכוניות חדשות יותר (ISO 14229), דרך CAN או Ethernet."
   }
  },
  {
@@ -985,7 +1027,8 @@
    "ja": "これを使って Caruspex はエンジン以外のコントロールユニットにもアクセスし、故障メモリや識別情報を読み取ります。セッションやセキュリティアクセスの仕組みもありますが、Caruspex は読み取りだけを行います。",
    "ko": "이를 통해 Caruspex는 엔진 외의 제어 유닛에도 접근해 고장 메모리와 식별 정보를 읽습니다. 세션과 보안 접근 기능이 있지만, Caruspex는 읽기만 합니다.",
    "hi": "इसके ज़रिए Caruspex इंजन के अलावा दूसरी कंट्रोल यूनिट तक भी पहुँचता है और उनकी फ़ॉल्ट मेमोरी और पहचान पढ़ता है। इसमें सेशन और सिक्योरिटी एक्सेस होते हैं; Caruspex सिर्फ़ पढ़ता है।",
-   "id": "Lewat protokol ini Caruspex juga menjangkau unit kontrol selain mesin dan membaca memori kerusakan serta identitasnya. Protokol ini punya sesi dan akses keamanan; Caruspex hanya membaca."
+   "id": "Lewat protokol ini Caruspex juga menjangkau unit kontrol selain mesin dan membaca memori kerusakan serta identitasnya. Protokol ini punya sesi dan akses keamanan; Caruspex hanya membaca.",
+   "he": "דרכו מגיעה Caruspex גם יחידת בקרה אל מעבר למנוע וקוראת את זיכרון התקלות והמזהים שלהם. יש לו הפעלות וגישה לאבטחה; Caruspex קורא רק."
   }
  },
  {
@@ -1008,7 +1051,8 @@
    "ja": "KWP1281 と KWP2000",
    "ko": "KWP1281과 KWP2000",
    "hi": "KWP1281 और KWP2000",
-   "id": "KWP1281 dan KWP2000"
+   "id": "KWP1281 dan KWP2000",
+   "he": "KWP1281 and KWP2000"
   }
  },
  {
@@ -1031,7 +1075,8 @@
    "ja": "K-Line を使う古い診断プロトコルで、2005 年ごろまでの VW、Audi、Seat、Skoda で広く使われていました。",
    "ko": "K-Line을 통한 구형 진단 프로토콜로, 2005년경까지 VW, Audi, Seat, Skoda에서 널리 쓰였습니다.",
    "hi": "K-Line पर चलने वाले पुराने डायग्नोस्टिक प्रोटोकॉल, जो लगभग 2005 तक VW, Audi, Seat और Skoda में आम थे।",
-   "id": "Protokol diagnosis lama lewat K-Line, umum dipakai pada VW, Audi, Seat, dan Skoda hingga sekitar 2005."
+   "id": "Protokol diagnosis lama lewat K-Line, umum dipakai pada VW, Audi, Seat, dan Skoda hingga sekitar 2005.",
+   "he": "פרוטוקולי אבחון ישנים יותר על קו K, נפוצים בפולקסווגן, אאודי, סיאט וסקודה עד 2005 בערך."
   }
  },
  {
@@ -1054,7 +1099,8 @@
    "ja": "KWP1281 はかなり古い VAG のプロトコルで、KWP2000 (ISO 14230) はその後継です。これらを使うと、KKL ケーブルでエアバッグ、ABS、エアコンなど、標準の OBD 読み取りでは見えないコントロールユニットにアクセスできます。",
    "ko": "KWP1281은 아주 오래된 VAG 프로토콜이고, KWP2000(ISO 14230)은 그 후속입니다. 이를 통해 KKL 케이블로 에어백, ABS, 에어컨 등 표준 OBD 조회로는 보이지 않는 제어 유닛에 접근할 수 있습니다.",
    "hi": "KWP1281 बहुत पुराना VAG प्रोटोकॉल है, KWP2000 (ISO 14230) उसका अगला संस्करण। इनके ज़रिए KKL केबल एयरबैग, ABS, AC और दूसरी कंट्रोल यूनिट तक पहुँचती है, जिन्हें मानक OBD रिक्वेस्ट नहीं दिखाती।",
-   "id": "KWP1281 adalah protokol VAG yang sangat lama, KWP2000 (ISO 14230) penerusnya. Lewat keduanya kabel KKL bisa menjangkau airbag, ABS, AC, dan unit kontrol lain yang tidak terlihat lewat permintaan OBD standar."
+   "id": "KWP1281 adalah protokol VAG yang sangat lama, KWP2000 (ISO 14230) penerusnya. Lewat keduanya kabel KKL bisa menjangkau airbag, ABS, AC, dan unit kontrol lain yang tidak terlihat lewat permintaan OBD standar.",
+   "he": "KWP1281 הוא פרוטוקול VAG הישן מאוד, KWP2000 (ISO 14230) היורש שלו. דרכם מגיע כבל KKL לכרית אוויר, ABS, מזגן ועוד יחידת בקרה שבקשת ה-OBD הרגילה לא מראה."
   }
  },
  {
@@ -1077,7 +1123,8 @@
    "ja": "CAN バス",
    "ko": "CAN 버스",
    "hi": "CAN बस",
-   "id": "CAN bus"
+   "id": "CAN bus",
+   "he": "אפיק CAN"
   }
  },
  {
@@ -1100,7 +1147,8 @@
    "ja": "2005 年ごろ以降のほとんどの車で、コントロールユニット同士が通信するためのデータ線です。",
    "ko": "2005년경 이후 대부분의 차에서 제어 유닛끼리 통신하는 데이터 라인입니다.",
    "hi": "वह डेटा लाइन जिस पर लगभग 2005 के बाद की ज़्यादातर कारों की कंट्रोल यूनिट आपस में बात करती हैं।",
-   "id": "Jalur data tempat unit-unit kontrol pada kebanyakan mobil sejak sekitar 2005 saling berkomunikasi."
+   "id": "Jalur data tempat unit-unit kontrol pada kebanyakan mobil sejak sekitar 2005 saling berkomunikasi.",
+   "he": "קו הנתונים שמעליו יחידת הבקרה של רוב המכוניות משנת 2005 בערך מדברות ביניהן."
   }
  },
  {
@@ -1123,7 +1171,8 @@
    "ja": "OBD コネクターでは 6 番と 14 番ピンにあり、通常は 500 kbit/s です。車内の多くのバスはゲートウェイの奥にあり、コネクターからは聞き取れません。",
    "ko": "OBD 소켓에서는 6번과 14번 핀에 있으며, 보통 500 kbit/s입니다. 차 안의 많은 버스는 게이트웨이 뒤에 있어 소켓에서는 들을 수 없습니다.",
    "hi": "OBD सॉकेट पर यह पिन 6 और 14 पर होती है, आमतौर पर 500 kbit/s पर। कार की कई बसें एक गेटवे के पीछे होती हैं और सॉकेट से सुनाई नहीं देतीं।",
-   "id": "Di soket OBD, CAN ada di pin 6 dan 14, biasanya dengan 500 kbit/s. Banyak bus di mobil berada di balik gateway dan tidak bisa didengar dari soket."
+   "id": "Di soket OBD, CAN ada di pin 6 dan 14, biasanya dengan 500 kbit/s. Banyak bus di mobil berada di balik gateway dan tidak bisa didengar dari soket.",
+   "he": "בשקע ה-OBD הוא נמצא בפינים 6 ו-14, בדרך כלל במהירות של 500 kbit/s. אוטובוסים רבים ברכב יושבים מאחורי שער ולא נשמעים מהשקע."
   }
  },
  {
@@ -1146,7 +1195,8 @@
    "ja": "ELM327",
    "ko": "ELM327",
    "hi": "ELM327",
-   "id": "ELM327"
+   "id": "ELM327",
+   "he": "ELM327"
   }
  },
  {
@@ -1169,7 +1219,8 @@
    "ja": "安価な OBD アダプターによく使われているチップで、パソコンと車の間で通訳をします。",
    "ko": "저렴한 OBD 어댑터에 흔히 쓰이는 칩으로, 컴퓨터와 차 사이를 통역합니다.",
    "hi": "सस्ते OBD एडेप्टर में आम चिप; यह कंप्यूटर और कार के बीच अनुवाद करती है।",
-   "id": "Chip yang umum di adaptor OBD murah; chip ini menerjemahkan antara komputer dan mobil."
+   "id": "Chip yang umum di adaptor OBD murah; chip ini menerjemahkan antara komputer dan mobil.",
+   "he": "השבב הנפוץ במתאמי OBD בעלות נמוכה; זה מתרגם בין מחשב לרכב."
   }
  },
  {
@@ -1192,7 +1243,8 @@
    "ja": "安価なアダプターの多くはコピー品のチップを積んでいて、すべてのコマンドに対応していません。Caruspex は「アダプター」ページでアダプターをテストし、何ができるかを表示します。",
    "ko": "저렴한 어댑터의 상당수는 복제 칩을 달고 있어 모든 명령을 처리하지 못합니다. Caruspex는 '어댑터' 페이지에서 어댑터를 테스트하고 무엇을 할 수 있는지 알려 줍니다.",
    "hi": "कई सस्ते एडेप्टर में नकली चिप होती है जो सभी कमांड नहीं चला पाती। Caruspex “एडेप्टर” पेज पर एडेप्टर की जाँच करता है और बताता है कि वह क्या-क्या कर सकता है।",
-   "id": "Banyak adaptor murah memakai chip tiruan yang tidak bisa menjalankan semua perintah. Caruspex menguji adaptor di halaman Adaptor dan memberi tahu apa saja yang bisa dilakukannya."
+   "id": "Banyak adaptor murah memakai chip tiruan yang tidak bisa menjalankan semua perintah. Caruspex menguji adaptor di halaman Adaptor dan memberi tahu apa saja yang bisa dilakukannya.",
+   "he": "מתאמים זולים רבים נושאים עותק שאינו יכול לבצע כל פקודה. Caruspex בודק את המתאם בדף המתאם ואומר מה הוא יכול לעשות."
   }
  },
  {
@@ -1215,7 +1267,8 @@
    "ja": "KKL と K-Line",
    "ko": "KKL과 K-Line",
    "hi": "KKL और K-Line",
-   "id": "KKL dan K-Line"
+   "id": "KKL dan K-Line",
+   "he": "KKL ו-K-line"
   }
  },
  {
@@ -1238,7 +1291,8 @@
    "ja": "古い 1 本線のデータ線 (7 番ピン) と、それに合う USB ケーブルです。",
    "ko": "구형 단선 데이터 라인(7번 핀)과 이에 맞는 USB 케이블입니다.",
    "hi": "पुरानी सिंगल-वायर डेटा लाइन (पिन 7) और उसके लिए सही USB केबल।",
-   "id": "Jalur data satu kabel yang lebih lama (pin 7) dan kabel USB yang cocok untuknya."
+   "id": "Jalur data satu kabel yang lebih lama (pin 7) dan kabel USB yang cocok untuknya.",
+   "he": "קו הנתונים החד-חוטי הישן יותר (פין 7) וכבל ה-USB התואם עבורו."
   }
  },
  {
@@ -1261,7 +1315,8 @@
    "ja": "KKL ケーブルは古い車のコントロールユニットと直接やり取りします。特に VW、Audi、Seat、Skoda です。FTDI チップ搭載のものがおすすめです。ELM327 では一部しかできません。",
    "ko": "KKL 케이블은 구형 차의 제어 유닛과 직접 통신하며, 특히 VW, Audi, Seat, Skoda에 쓰입니다. FTDI 칩이 들어간 것이 가장 좋고, ELM327로는 일부만 됩니다.",
    "hi": "KKL केबल पुरानी कारों की कंट्रोल यूनिट से सीधे बात करती है, खासकर VW, Audi, Seat और Skoda में। FTDI चिप वाली केबल सबसे अच्छी है; ELM327 के साथ यह सिर्फ़ आंशिक रूप से काम करता है।",
-   "id": "Kabel KKL berkomunikasi langsung dengan unit kontrol mobil lama, terutama VW, Audi, Seat, dan Skoda. Paling baik yang memakai chip FTDI; dengan ELM327 ini hanya bisa sebagian."
+   "id": "Kabel KKL berkomunikasi langsung dengan unit kontrol mobil lama, terutama VW, Audi, Seat, dan Skoda. Paling baik yang memakai chip FTDI; dengan ELM327 ini hanya bisa sebagian.",
+   "he": "כבל KKL מדבר ישירות ליחידת הבקרה של מכוניות ישנות יותר, בעיקר בפולקסווגן, אאודי, סיאט וסקודה. הטוב ביותר הוא אחד עם שבב FTDI; עם ELM327 זה עובד רק בחלקו."
   }
  },
  {
@@ -1284,7 +1339,8 @@
    "ja": "セットアップアシスタント",
    "ko": "설정 도우미",
    "hi": "सेटअप असिस्टेंट",
-   "id": "Asisten penyiapan"
+   "id": "Asisten penyiapan",
+   "he": "אשף הגדרה"
   }
  },
  {
@@ -1307,7 +1363,8 @@
    "ja": "入力をクリア",
    "ko": "입력 지우기",
    "hi": "इनपुट साफ़ करें",
-   "id": "Kosongkan input"
+   "id": "Kosongkan input",
+   "he": "נקה קלט"
   }
  },
  {
@@ -1330,7 +1387,8 @@
    "ja": "概要を QR コードでスマホへ。アカウントもサーバーも不要",
    "ko": "요약을 QR 코드로 휴대폰에, 계정도 서버도 필요 없음",
    "hi": "सारांश आपके फ़ोन के लिए QR कोड के रूप में, बिना अकाउंट और बिना सर्वर के",
-   "id": "Ringkasan sebagai kode QR untuk ponsel, tanpa akun dan tanpa server"
+   "id": "Ringkasan sebagai kode QR untuk ponsel, tanpa akun dan tanpa server",
+   "he": "הסיכום כקוד QR לטלפון שלך, ללא חשבון או שרת"
   }
  },
  {
@@ -1353,7 +1411,8 @@
    "ja": "共有",
    "ko": "공유",
    "hi": "शेयर करें",
-   "id": "Bagikan"
+   "id": "Bagikan",
+   "he": "שתף"
   }
  },
  {
@@ -1376,7 +1435,8 @@
    "ja": "エンジン警告灯が点灯",
    "ko": "엔진 경고등 켜짐",
    "hi": "चेक इंजन लाइट जल रही है",
-   "id": "Lampu check engine menyala"
+   "id": "Lampu check engine menyala",
+   "he": "נורית מנוע דולקת"
   }
  },
  {
@@ -1399,7 +1459,8 @@
    "ja": "記録された故障：%1",
    "ko": "저장된 고장: %1",
    "hi": "स्टोर्ड फ़ॉल्ट: %1",
-   "id": "Kerusakan tersimpan: %1"
+   "id": "Kerusakan tersimpan: %1",
+   "he": "תקלות מאוחסנות: %1"
   }
  },
  {
@@ -1422,7 +1483,8 @@
    "ja": "エンジンがオーバーヒート、停車して冷ましてください",
    "ko": "엔진 과열, 정차하고 식히세요",
    "hi": "इंजन बहुत गर्म है, रुकें और इसे ठंडा होने दें",
-   "id": "Mesin terlalu panas, berhenti dan biarkan dingin"
+   "id": "Mesin terlalu panas, berhenti dan biarkan dingin",
+   "he": "המנוע חם מדי, עצור ותן לו להתקרר"
   }
  },
  {
@@ -1445,7 +1507,8 @@
    "ja": "電圧が低すぎます、オルタネーターが充電していません",
    "ko": "전압이 너무 낮음, 알터네이터가 충전하지 않음",
    "hi": "वोल्टेज बहुत कम है, अल्टरनेटर चार्ज नहीं कर रहा",
-   "id": "Tegangan terlalu rendah, alternator tidak mengisi"
+   "id": "Tegangan terlalu rendah, alternator tidak mengisi",
+   "he": "מתח נמוך מדי, האלטרנטור לא נטען"
   }
  },
  {
@@ -1468,7 +1531,8 @@
    "ja": "電圧が高すぎます、レギュレーターが過充電しています",
    "ko": "전압이 너무 높음, 레귤레이터가 과충전 중",
    "hi": "वोल्टेज बहुत ज़्यादा है, रेगुलेटर ओवरचार्ज कर रहा है",
-   "id": "Tegangan terlalu tinggi, regulator mengisi berlebihan"
+   "id": "Tegangan terlalu tinggi, regulator mengisi berlebihan",
+   "he": "מתח גבוה מדי, הרגולטור טוען יתר על המידה"
   }
  },
  {
@@ -1491,7 +1555,8 @@
    "ja": "通常の範囲を外れている値があります",
    "ko": "값 하나가 일반 범위를 벗어남",
    "hi": "कोई वैल्यू अपनी सामान्य सीमा से बाहर है",
-   "id": "Ada nilai di luar rentang biasanya"
+   "id": "Ada nilai di luar rentang biasanya",
+   "he": "ערך נמצא מחוץ לטווח הרגיל שלו"
   }
  },
  {
@@ -1514,7 +1579,8 @@
    "ja": "運転中は操作しないでください。パソコンは何もさえぎらないようにしっかり固定し、視線は道路から離さないでください。操作してよいのは助手席の人か、停車中だけです。",
    "ko": "주행 중에는 조작하지 마세요. 컴퓨터는 아무것도 가리지 않도록 단단히 고정하고, 시선은 도로에 두세요. 조작은 동승자가 하거나 정차했을 때만 하세요.",
    "hi": "चलाते समय इस्तेमाल न करें। कंप्यूटर को मज़बूती से लगाएँ ताकि वह कुछ न ढके; नज़र सड़क पर रखें। इसे सिर्फ़ साथ बैठा यात्री या रुका हुआ व्यक्ति ही चलाए।",
-   "id": "Jangan dioperasikan saat mengemudi. Pasang komputer dengan kokoh agar tidak menghalangi apa pun; tetap fokus ke jalan. Hanya penumpang, atau orang yang sedang berhenti, yang boleh mengoperasikannya."
+   "id": "Jangan dioperasikan saat mengemudi. Pasang komputer dengan kokoh agar tidak menghalangi apa pun; tetap fokus ke jalan. Hanya penumpang, atau orang yang sedang berhenti, yang boleh mengoperasikannya.",
+   "he": "אין להפעיל בזמן נהיגה. הרכב את המחשב בצורה מאובטחת כך שהוא לא יחסום דבר; לשמור את העיניים על הכביש. רק הנוסע, או מי שעומד במקום, רשאי להפעיל אותו."
   }
  },
  {
@@ -1537,7 +1603,8 @@
    "ja": "ドライブモード",
    "ko": "주행 모드",
    "hi": "ड्राइविंग मोड",
-   "id": "Mode berkendara"
+   "id": "Mode berkendara",
+   "he": "מצב נהיגה"
   }
  },
  {
@@ -1560,7 +1627,8 @@
    "ja": "まず接続してください。接続するとドライブモードで車速、回転数、温度、電圧が大きな文字で表示されます。",
    "ko": "먼저 연결하면 주행 모드에서 속도, 엔진 회전수, 온도, 전압을 큰 글씨로 보여 줍니다.",
    "hi": "पहले कनेक्ट करें, फिर ड्राइविंग मोड स्पीड, इंजन RPM, तापमान और वोल्टेज बड़े अक्षरों में दिखाता है।",
-   "id": "Hubungkan dulu, lalu mode berkendara menampilkan kecepatan, putaran mesin, suhu, dan tegangan dengan huruf besar."
+   "id": "Hubungkan dulu, lalu mode berkendara menampilkan kecepatan, putaran mesin, suhu, dan tegangan dengan huruf besar.",
+   "he": "התחבר תחילה, ואז מצב נהיגה מציג מהירות, מהירות מנוע, טמפרטורה ומתח בסוג גדול."
   }
  },
  {
@@ -1583,7 +1651,8 @@
    "ja": "車速",
    "ko": "속도",
    "hi": "स्पीड",
-   "id": "Kecepatan"
+   "id": "Kecepatan",
+   "he": "מהירות"
   }
  },
  {
@@ -1606,7 +1675,8 @@
    "ja": "エンジン回転数",
    "ko": "엔진 회전수",
    "hi": "इंजन RPM",
-   "id": "Putaran mesin"
+   "id": "Putaran mesin",
+   "he": "מהירות מנוע"
   }
  },
  {
@@ -1629,7 +1699,8 @@
    "ja": "冷却水",
    "ko": "냉각수",
    "hi": "कूलेंट",
-   "id": "Cairan pendingin"
+   "id": "Cairan pendingin",
+   "he": "נוזל קירור"
   }
  },
  {
@@ -1652,7 +1723,8 @@
    "ja": "バッテリー電圧",
    "ko": "배터리 전압",
    "hi": "बैटरी वोल्टेज",
-   "id": "Tegangan aki"
+   "id": "Tegangan aki",
+   "he": "מתח מצבר"
   }
  },
  {
@@ -1675,7 +1747,8 @@
    "ja": "警告なし",
    "ko": "경고 없음",
    "hi": "कोई चेतावनी नहीं",
-   "id": "Tidak ada peringatan"
+   "id": "Tidak ada peringatan",
+   "he": "אין אזהרה"
   }
  },
  {
@@ -1698,7 +1771,8 @@
    "ja": "知識",
    "ko": "지식",
    "hi": "जानकारी",
-   "id": "PENGETAHUAN"
+   "id": "PENGETAHUAN",
+   "he": "ידע"
   }
  },
  {
@@ -1721,7 +1795,8 @@
    "ja": "用語集",
    "ko": "용어집",
    "hi": "शब्दावली",
-   "id": "Glosarium"
+   "id": "Glosarium",
+   "he": "מילון מונחים"
   }
  },
  {
@@ -1744,7 +1819,8 @@
    "ja": "診断の専門用語をわかりやすい言葉で説明します。Caruspex で下線の付いた言葉は、マウスを重ねると説明が表示され、クリックするとここに移動します。",
    "ko": "진단 전문 용어를 쉬운 말로 풀었습니다. Caruspex에서 밑줄 친 단어에 마우스를 올리면 설명이 나오고, 클릭하면 여기로 옵니다.",
    "hi": "डायग्नोसिस के तकनीकी शब्द आसान भाषा में। Caruspex में रेखांकित शब्दों पर माउस ले जाने से उनका मतलब दिखता है, क्लिक करने पर आप यहाँ पहुँचते हैं।",
-   "id": "Istilah teknis diagnosis dalam kata-kata sederhana. Kata bergaris bawah di Caruspex menampilkan penjelasannya saat kursor diarahkan ke atasnya, dan klik membawa Anda ke sini."
+   "id": "Istilah teknis diagnosis dalam kata-kata sederhana. Kata bergaris bawah di Caruspex menampilkan penjelasannya saat kursor diarahkan ke atasnya, dan klik membawa Anda ke sini.",
+   "he": "המילים הטכניות של האבחון במילים פשוטות. מילים עם קו תחתון ב-Caruspex מציגות את ההסבר שלהן כשאתה מרחף מעליהן, קליק מוביל לכאן."
   }
  },
  {
@@ -1767,7 +1843,8 @@
    "ja": "用語を検索 ...",
    "ko": "용어 검색 ...",
    "hi": "शब्द खोजें ...",
-   "id": "Cari istilah ..."
+   "id": "Cari istilah ...",
+   "he": "חפש מונח ..."
   }
  },
  {
@@ -1790,7 +1867,8 @@
    "ja": "用語が見つかりません",
    "ko": "용어를 찾을 수 없음",
    "hi": "कोई शब्द नहीं मिला",
-   "id": "Istilah tidak ditemukan"
+   "id": "Istilah tidak ditemukan",
+   "he": "לא נמצא מונח"
   }
  },
  {
@@ -1813,7 +1891,8 @@
    "ja": "標準 (100 %)",
    "ko": "보통 (100 %)",
    "hi": "सामान्य (100 %)",
-   "id": "Normal (100 %)"
+   "id": "Normal (100 %)",
+   "he": "רגיל (100%)"
   }
  },
  {
@@ -1836,7 +1915,8 @@
    "ja": "セットアップアシスタントを開く",
    "ko": "설정 도우미 열기",
    "hi": "सेटअप असिस्टेंट खोलें",
-   "id": "Buka asisten penyiapan"
+   "id": "Buka asisten penyiapan",
+   "he": "פתח את אשף ההגדרה"
   }
  },
  {
@@ -1859,7 +1939,8 @@
    "ja": "初回起動時と同じように、アダプターから最初の接続まで一歩ずつ案内します。",
    "ko": "처음 시작할 때처럼 어댑터부터 첫 연결까지 단계별로 안내합니다.",
    "hi": "पहली बार शुरू करने की तरह, एडेप्टर से पहले कनेक्शन तक कदम-दर-कदम ले जाता है।",
-   "id": "Memandu langkah demi langkah dari adaptor hingga koneksi pertama, seperti saat pertama kali dibuka."
+   "id": "Memandu langkah demi langkah dari adaptor hingga koneksi pertama, seperti saat pertama kali dibuka.",
+   "he": "מוביל צעד אחר צעד מהמתאם לחיבור הראשון, כמו בהתחלה הראשונה."
   }
  },
  {
@@ -1882,7 +1963,8 @@
    "ja": "表示と操作",
    "ko": "보기 및 조작",
    "hi": "देखना और चलाना",
-   "id": "Tampilan dan pengoperasian"
+   "id": "Tampilan dan pengoperasian",
+   "he": "ראייה והפעלה"
   }
  },
  {
@@ -1905,7 +1987,8 @@
    "ja": "ハイコントラスト",
    "ko": "고대비",
    "hi": "हाई कंट्रास्ट",
-   "id": "Kontras tinggi"
+   "id": "Kontras tinggi",
+   "he": "ניגודיות גבוהה"
   }
  },
  {
@@ -1928,7 +2011,8 @@
    "ja": "黒または白の背景に、はっきりした枠線と色。視力が弱い方や日差しの下で役立ちます。",
    "ko": "검은색 또는 흰색 배경, 뚜렷한 테두리와 색상. 시력이 약하거나 햇빛 아래에서 도움이 됩니다.",
    "hi": "काली या सफ़ेद पृष्ठभूमि, गहरे किनारे और रंग। कमज़ोर नज़र और धूप में मदद करता है।",
-   "id": "Latar hitam atau putih, garis tepi dan warna yang tegas. Membantu bagi mata yang lemah dan di bawah sinar matahari."
+   "id": "Latar hitam atau putih, garis tepi dan warna yang tegas. Membantu bagi mata yang lemah dan di bawah sinar matahari.",
+   "he": "רקע שחור או לבן, גבולות וצבעים חזקים. עוזר בעיניים חלשות ובאור שמש."
   }
  },
  {
@@ -1951,7 +2035,8 @@
    "ja": "文字サイズ",
    "ko": "글꼴 크기",
    "hi": "फ़ॉन्ट साइज़",
-   "id": "Ukuran huruf"
+   "id": "Ukuran huruf",
+   "he": "גודל גופן"
   }
  },
  {
@@ -1974,7 +2059,8 @@
    "ja": "ウィンドウ内のすべてを拡大します：文字、ボタン、グラフ。どのページもキーボードで操作できます：Tab で次へ移動、矢印キーでサイドバーやリスト内を移動、Esc でウィンドウを閉じます。",
    "ko": "창 안의 모든 것을 확대합니다: 글자, 버튼, 차트. 모든 페이지는 키보드로 조작할 수 있습니다: Tab은 다음으로 이동, 화살표 키는 사이드바와 목록 안에서 이동, Esc는 창을 닫습니다.",
    "hi": "विंडो में सब कुछ बड़ा करता है: टेक्स्ट, बटन और चार्ट। हर पेज कीबोर्ड से चलाया जा सकता है: Tab आगे ले जाता है, ऐरो कीज़ साइडबार और लिस्ट में घुमाती हैं, Esc विंडो बंद करता है।",
-   "id": "Memperbesar semua isi jendela: teks, tombol, dan grafik. Setiap halaman bisa dioperasikan dengan keyboard: Tab untuk pindah ke berikutnya, tombol panah untuk bergerak di bilah samping dan daftar, Esc menutup jendela."
+   "id": "Memperbesar semua isi jendela: teks, tombol, dan grafik. Setiap halaman bisa dioperasikan dengan keyboard: Tab untuk pindah ke berikutnya, tombol panah untuk bergerak di bilah samping dan daftar, Esc menutup jendela.",
+   "he": "מגדיל את כל מה שבחלון: טקסט, כפתורים ותרשימים. ניתן להשתמש בכל עמוד עם המקלדת: Tab עוברת הלאה, מקשי החצים עוברים בסרגל הצד והרשימות, Esc סוגרת חלונות."
   }
  },
  {
@@ -1997,7 +2083,8 @@
    "ja": "戻る",
    "ko": "뒤로",
    "hi": "पीछे",
-   "id": "Kembali"
+   "id": "Kembali",
+   "he": "חזרה"
   }
  },
  {
@@ -2020,7 +2107,8 @@
    "ja": "次へ",
    "ko": "다음",
    "hi": "आगे",
-   "id": "Berikutnya"
+   "id": "Berikutnya",
+   "he": "הבא"
   }
  },
  {
@@ -2043,7 +2131,8 @@
    "ja": "QR コードで共有",
    "ko": "QR 코드로 공유",
    "hi": "QR कोड से शेयर करें",
-   "id": "Bagikan sebagai kode QR"
+   "id": "Bagikan sebagai kode QR",
+   "he": "שתף כקוד QR"
   }
  },
  {
@@ -2066,7 +2155,8 @@
    "ja": "車両：%1",
    "ko": "차량: %1",
    "hi": "वाहन: %1",
-   "id": "Kendaraan: %1"
+   "id": "Kendaraan: %1",
+   "he": "רכב: %1"
   }
  },
  {
@@ -2089,7 +2179,8 @@
    "ja": "故障：未読み取り",
    "ko": "고장: 읽지 않음",
    "hi": "फ़ॉल्ट: पढ़े नहीं गए",
-   "id": "Kerusakan: belum dibaca"
+   "id": "Kerusakan: belum dibaca",
+   "he": "תקלות: לא נקראו"
   }
  },
  {
@@ -2112,7 +2203,8 @@
    "ja": "故障：なし",
    "ko": "고장: 없음",
    "hi": "फ़ॉल्ट: कोई नहीं",
-   "id": "Kerusakan: tidak ada"
+   "id": "Kerusakan: tidak ada",
+   "he": "תקלות: אין"
   }
  },
  {
@@ -2135,7 +2227,8 @@
    "ja": "故障：%1",
    "ko": "고장: %1",
    "hi": "फ़ॉल्ट: %1",
-   "id": "Kerusakan: %1"
+   "id": "Kerusakan: %1",
+   "he": "תקלות: %1"
   }
  },
  {
@@ -2158,7 +2251,8 @@
    "ja": "ほか %1 件",
    "ko": "외 %1개",
    "hi": "और %1 अन्य",
-   "id": "dan %1 lainnya"
+   "id": "dan %1 lainnya",
+   "he": "ועוד %1"
   }
  },
  {
@@ -2181,7 +2275,8 @@
    "ja": "スコア：%1 / 100",
    "ko": "점수: 100점 중 %1점",
    "hi": "स्कोर: 100 में से %1",
-   "id": "Skor: %1 dari 100"
+   "id": "Skor: %1 dari 100",
+   "he": "ציון: %1 מתוך 100"
   }
  },
  {
@@ -2204,7 +2299,8 @@
    "ja": "日付：%1",
    "ko": "날짜: %1",
    "hi": "तारीख: %1",
-   "id": "Tanggal: %1"
+   "id": "Tanggal: %1",
+   "he": "תאריך: %1"
   }
  },
  {
@@ -2227,7 +2323,8 @@
    "ja": "テキストをコピーしました",
    "ko": "텍스트 복사됨",
    "hi": "टेक्स्ट कॉपी हो गया",
-   "id": "Teks disalin"
+   "id": "Teks disalin",
+   "he": "הטקסט הועתק"
   }
  },
  {
@@ -2250,7 +2347,8 @@
    "ja": "コピーできませんでした。テキストを選択してください。",
    "ko": "복사하지 못했습니다. 텍스트를 직접 선택하세요.",
    "hi": "कॉपी नहीं हो पाया, कृपया टेक्स्ट चुनें।",
-   "id": "Gagal menyalin, silakan pilih teksnya."
+   "id": "Gagal menyalin, silakan pilih teksnya.",
+   "he": "ההעתקה לא עבדה, אנא בחר את הטקסט."
   }
  },
  {
@@ -2273,7 +2371,8 @@
    "ja": "レポートを共有",
    "ko": "보고서 공유",
    "hi": "रिपोर्ट शेयर करें",
-   "id": "Bagikan laporan"
+   "id": "Bagikan laporan",
+   "he": "שתף דוח"
   }
  },
  {
@@ -2296,7 +2395,8 @@
    "ja": "テキストをコピー",
    "ko": "텍스트 복사",
    "hi": "टेक्स्ट कॉपी करें",
-   "id": "Salin teks"
+   "id": "Salin teks",
+   "he": "העתק טקסט"
   }
  },
  {
@@ -2319,7 +2419,8 @@
    "ja": "完了",
    "ko": "완료",
    "hi": "हो गया",
-   "id": "Selesai"
+   "id": "Selesai",
+   "he": "בוצע"
   }
  },
  {
@@ -2342,7 +2443,8 @@
    "ja": "この概要の QR コード",
    "ko": "이 요약이 담긴 QR 코드",
    "hi": "इस सारांश वाला QR कोड",
-   "id": "Kode QR berisi ringkasan ini"
+   "id": "Kode QR berisi ringkasan ini",
+   "he": "קוד QR עם סיכום זה"
   }
  },
  {
@@ -2365,7 +2467,8 @@
    "ja": "スマホのカメラで読み取ってください。テキストはコードそのものに入っています：アカウントもサーバーも不要で、何もアップロードされません。こうして概要をスマホや整備工場に届けられます。",
    "ko": "휴대폰 카메라로 스캔하세요. 텍스트는 코드 자체에 들어 있습니다: 계정도, 서버도 없고, 아무것도 업로드되지 않습니다. 이렇게 요약을 휴대폰이나 정비소로 보낼 수 있습니다.",
    "hi": "अपने फ़ोन के कैमरे से स्कैन करें। टेक्स्ट कोड में ही है: कोई अकाउंट नहीं, कोई सर्वर नहीं, कुछ भी अपलोड नहीं होता। इस तरह सारांश आपके फ़ोन या वर्कशॉप तक पहुँचता है।",
-   "id": "Pindai dengan kamera ponsel. Teksnya ada di dalam kode itu sendiri: tanpa akun, tanpa server, tidak ada yang diunggah. Dengan begitu ringkasan bisa sampai ke ponsel Anda atau ke bengkel."
+   "id": "Pindai dengan kamera ponsel. Teksnya ada di dalam kode itu sendiri: tanpa akun, tanpa server, tidak ada yang diunggah. Dengan begitu ringkasan bisa sampai ke ponsel Anda atau ke bengkel.",
+   "he": "סרוק עם מצלמת הטלפון שלך. הטקסט נמצא בקוד עצמו: אין חשבון, אין שרת, שום דבר לא מועלה. כך הסיכום מגיע לטלפון שלך או לסדנה."
   }
  },
  {
@@ -2388,7 +2491,8 @@
    "ja": "USB ケーブル式 ELM327",
    "ko": "USB 케이블형 ELM327",
    "hi": "USB केबल वाला ELM327",
-   "id": "ELM327 dengan kabel USB"
+   "id": "ELM327 dengan kabel USB",
+   "he": "ELM327 עם כבל USB"
   }
  },
  {
@@ -2411,7 +2515,8 @@
    "ja": "ケーブルで USB ポートにつなぐプラグです。いちばん確実です。",
    "ko": "케이블로 USB 포트에 연결하는 플러그입니다. 가장 안정적입니다.",
    "hi": "केबल वाला प्लग जो USB पोर्ट में लगता है। सबसे भरोसेमंद।",
-   "id": "Colokan dengan kabel ke port USB. Paling andal."
+   "id": "Colokan dengan kabel ke port USB. Paling andal.",
+   "he": "חבר עם כבל ליציאת ה-USB. הכי אמין."
   }
  },
  {
@@ -2434,7 +2539,8 @@
    "ja": "Bluetooth 式 ELM327",
    "ko": "블루투스 ELM327",
    "hi": "Bluetooth वाला ELM327",
-   "id": "ELM327 dengan Bluetooth"
+   "id": "ELM327 dengan Bluetooth",
+   "he": "ELM327 עם Bluetooth"
   }
  },
  {
@@ -2457,7 +2563,8 @@
    "ja": "ケーブルのない小さなプラグで、ボタンやランプが付いていることが多いです。",
    "ko": "케이블 없는 작은 플러그로, 버튼이나 표시등이 달린 경우가 많습니다.",
    "hi": "बिना केबल का छोटा प्लग, अक्सर बटन या छोटी लाइट के साथ।",
-   "id": "Colokan kecil tanpa kabel, sering dengan tombol atau lampu kecil."
+   "id": "Colokan kecil tanpa kabel, sering dengan tombol atau lampu kecil.",
+   "he": "תקע קטן ללא כבל, לרוב עם כפתור או נורית."
   }
  },
  {
@@ -2480,7 +2587,8 @@
    "ja": "Wi-Fi 式 ELM327",
    "ko": "와이파이 ELM327",
    "hi": "Wi-Fi वाला ELM327",
-   "id": "ELM327 dengan Wi-Fi"
+   "id": "ELM327 dengan Wi-Fi",
+   "he": "ELM327 עם Wi-Fi"
   }
  },
  {
@@ -2503,7 +2611,8 @@
    "ja": "自分の Wi-Fi ネットワークを作る小さなプラグです。",
    "ko": "자체 와이파이 네트워크를 여는 작은 플러그입니다.",
    "hi": "छोटा प्लग जो अपना खुद का Wi-Fi नेटवर्क बनाता है।",
-   "id": "Colokan kecil yang membuka jaringan Wi-Fi sendiri."
+   "id": "Colokan kecil yang membuka jaringan Wi-Fi sendiri.",
+   "he": "תקע קטן שפותח רשת Wi-Fi משלו."
   }
  },
  {
@@ -2526,7 +2635,8 @@
    "ja": "ENET ケーブル",
    "ko": "ENET 케이블",
    "hi": "ENET केबल",
-   "id": "Kabel ENET"
+   "id": "Kabel ENET",
+   "he": "כבל ENET"
   }
  },
  {
@@ -2549,7 +2659,8 @@
    "ja": "OBD プラグと LAN ケーブルをつなぐもので、2008 年ごろ以降の BMW と Mini 用です。",
    "ko": "OBD 플러그를 네트워크 케이블로 잇는 케이블로, 2008년경 이후의 BMW와 Mini용입니다.",
    "hi": "OBD प्लग से नेटवर्क केबल, लगभग 2008 के बाद की BMW और Mini के लिए।",
-   "id": "Colokan OBD ke kabel jaringan, untuk BMW dan Mini sejak sekitar 2008."
+   "id": "Colokan OBD ke kabel jaringan, untuk BMW dan Mini sejak sekitar 2008.",
+   "he": "תקע OBD לכבל רשת, לב.מ.וו ולמיני משנת 2008 בערך."
   }
  },
  {
@@ -2572,7 +2683,8 @@
    "ja": "KKL ケーブル",
    "ko": "KKL 케이블",
    "hi": "KKL केबल",
-   "id": "Kabel KKL"
+   "id": "Kabel KKL",
+   "he": "כבל KKL"
   }
  },
  {
@@ -2595,7 +2707,8 @@
    "ja": "ELM327 を使わない USB ケーブルで、古い VW、Audi、Seat、Skoda 用です。",
    "ko": "ELM327이 없는 USB 케이블로, 구형 VW, Audi, Seat, Skoda용입니다.",
    "hi": "बिना ELM327 वाली USB केबल, पुरानी VW, Audi, Seat और Skoda के लिए।",
-   "id": "Kabel USB tanpa ELM327, untuk VW, Audi, Seat, dan Skoda lama."
+   "id": "Kabel USB tanpa ELM327, untuk VW, Audi, Seat, dan Skoda lama.",
+   "he": "כבל USB ללא ELM327, ל-VW, אאודי, סיאט וסקודה ישנים."
   }
  },
  {
@@ -2618,7 +2731,8 @@
    "ja": "アダプター",
    "ko": "어댑터",
    "hi": "एडेप्टर",
-   "id": "Adaptor"
+   "id": "Adaptor",
+   "he": "מתאם"
   }
  },
  {
@@ -2641,7 +2755,8 @@
    "ja": "コネクター",
    "ko": "소켓",
    "hi": "सॉकेट",
-   "id": "Soket"
+   "id": "Soket",
+   "he": "שקע"
   }
  },
  {
@@ -2664,7 +2779,8 @@
    "ja": "イグニッション",
    "ko": "점화 스위치",
    "hi": "इग्निशन",
-   "id": "Kunci kontak"
+   "id": "Kunci kontak",
+   "he": "הצתה"
   }
  },
  {
@@ -2687,7 +2803,8 @@
    "ja": "接続",
    "ko": "연결",
    "hi": "कनेक्ट करें",
-   "id": "Hubungkan"
+   "id": "Hubungkan",
+   "he": "התחבר"
   }
  },
  {
@@ -2710,7 +2827,8 @@
    "ja": "たいていは運転席側のダッシュボードの下にあり、カバーの裏やセンターコンソールにあることもあります。",
    "ko": "보통 운전석 쪽 대시보드 아래에 있으며, 덮개 뒤나 센터 콘솔 안에 있기도 합니다.",
    "hi": "आमतौर पर ड्राइवर की तरफ़ डैशबोर्ड के नीचे, कभी-कभी किसी कवर के पीछे या सेंटर कंसोल में।",
-   "id": "Biasanya di bawah dasbor di sisi pengemudi, kadang di balik penutup atau di konsol tengah."
+   "id": "Biasanya di bawah dasbor di sisi pengemudi, kadang di balik penutup atau di konsol tengah.",
+   "he": "בדרך כלל מתחת ללוח המחוונים בצד הנהג, לפעמים מאחורי מכסה או בקונסולה המרכזית."
   }
  },
  {
@@ -2733,7 +2851,8 @@
    "ja": "セットアップ",
    "ko": "설정",
    "hi": "सेटअप",
-   "id": "Penyiapan"
+   "id": "Penyiapan",
+   "he": "הגדרה"
   }
  },
  {
@@ -2756,7 +2875,8 @@
    "ja": "スキップ",
    "ko": "건너뛰기",
    "hi": "छोड़ें",
-   "id": "Lewati"
+   "id": "Lewati",
+   "he": "דלג"
   }
  },
  {
@@ -2779,7 +2899,8 @@
    "ja": "KKL ページへ",
    "ko": "KKL 페이지로",
    "hi": "KKL पेज पर जाएँ",
-   "id": "Ke halaman KKL"
+   "id": "Ke halaman KKL",
+   "he": "לדף KKL"
   }
  },
  {
@@ -2802,7 +2923,8 @@
    "ja": "今すぐ接続",
    "ko": "지금 연결",
    "hi": "अभी कनेक्ट करें",
-   "id": "Hubungkan sekarang"
+   "id": "Hubungkan sekarang",
+   "he": "התחבר עכשיו"
   }
  },
  {
@@ -2825,7 +2947,8 @@
    "ja": "ステップ",
    "ko": "단계",
    "hi": "चरण",
-   "id": "Langkah"
+   "id": "Langkah",
+   "he": "שלבים"
   }
  },
  {
@@ -2848,7 +2971,8 @@
    "ja": "お使いのアダプターはどれですか？",
    "ko": "어떤 어댑터를 가지고 있나요?",
    "hi": "आपके पास कौन सा एडेप्टर है?",
-   "id": "Adaptor mana yang Anda punya?"
+   "id": "Adaptor mana yang Anda punya?",
+   "he": "איזה מתאם יש לך?"
   }
  },
  {
@@ -2871,7 +2995,8 @@
    "ja": "よくわかりませんか？プラグにはたいてい ELM327 か OBD-II と書かれています。ケーブルがなければ Bluetooth か Wi-Fi です。",
    "ko": "잘 모르겠나요? 플러그에 보통 ELM327 또는 OBD-II라고 적혀 있습니다. 케이블이 없으면 블루투스나 와이파이입니다.",
    "hi": "पक्का नहीं पता? प्लग पर आमतौर पर ELM327 या OBD-II लिखा होता है। अगर उसमें केबल नहीं है, तो वह Bluetooth या Wi-Fi वाला है।",
-   "id": "Tidak yakin? Biasanya colokan bertuliskan ELM327 atau OBD-II. Jika tidak ada kabelnya, berarti Bluetooth atau Wi-Fi."
+   "id": "Tidak yakin? Biasanya colokan bertuliskan ELM327 atau OBD-II. Jika tidak ada kabelnya, berarti Bluetooth atau Wi-Fi.",
+   "he": "לא בטוח? התקע בדרך כלל אומר ELM327 או OBD-II. אם אין לו כבל, זה Bluetooth או Wi-Fi."
   }
  },
  {
@@ -2894,7 +3019,8 @@
    "ja": "コネクターはどこにありますか？",
    "ko": "소켓은 어디에 있나요?",
    "hi": "सॉकेट कहाँ है?",
-   "id": "Di mana soketnya?"
+   "id": "Di mana soketnya?",
+   "he": "איפה השקע?"
   }
  },
  {
@@ -2917,7 +3043,8 @@
    "ja": "車を検索すると、イラストに場所が表示されます。選ばない場合は、よくある場所が表示されます。",
    "ko": "차를 검색하면 그림에 위치가 표시됩니다. 선택하지 않으면 일반적인 위치가 보입니다.",
    "hi": "अपनी कार खोजें, फिर स्केच जगह दिखाएगा। कुछ न चुनने पर आपको आम जगहें दिखेंगी।",
-   "id": "Cari mobil Anda, lalu sketsa menunjukkan letaknya. Tanpa memilih, Anda melihat letak yang umum."
+   "id": "Cari mobil Anda, lalu sketsa menunjukkan letaknya. Tanpa memilih, Anda melihat letak yang umum.",
+   "he": "חפש את המכונית שלך והסקיצה מראה את המקום. בלית ברירה אתה רואה את הכתמים הרגילים."
   }
  },
  {
@@ -2940,7 +3067,8 @@
    "ja": "例：Golf 4、A2、E46 ...",
    "ko": "예: Golf 4, A2, E46 ...",
    "hi": "जैसे Golf 4, A2, E46 ...",
-   "id": "Misalnya Golf 4, A2, E46 ..."
+   "id": "Misalnya Golf 4, A2, E46 ...",
+   "he": "לדוגמה גולף 4, A2, E46 ..."
   }
  },
  {
@@ -2963,7 +3091,8 @@
    "ja": "車を検索",
    "ko": "차량 검색",
    "hi": "कार खोजें",
-   "id": "Cari mobil"
+   "id": "Cari mobil",
+   "he": "חפש רכב"
   }
  },
  {
@@ -2986,7 +3115,8 @@
    "ja": "年式",
    "ko": "연식",
    "hi": "मॉडल वर्ष",
-   "id": "Tahun pembuatan"
+   "id": "Tahun pembuatan",
+   "he": "שנת דגם"
   }
  },
  {
@@ -3009,7 +3139,8 @@
    "ja": "よくある場所",
    "ko": "일반적인 위치",
    "hi": "आम जगहें",
-   "id": "Letak yang umum"
+   "id": "Letak yang umum",
+   "he": "המקומות הרגילים"
   }
  },
  {
@@ -3032,7 +3163,8 @@
    "ja": "右ハンドル車では、コネクターはたいてい左右反対の位置にあります。",
    "ko": "운전대가 오른쪽에 있는 차는 소켓이 보통 좌우 반대 위치에 있습니다.",
    "hi": "दाईं ओर स्टीयरिंग वाली कारों में सॉकेट आमतौर पर उल्टी तरफ़ होता है।",
-   "id": "Pada mobil setir kanan, letak soket biasanya terbalik seperti cermin."
+   "id": "Pada mobil setir kanan, letak soket biasanya terbalik seperti cermin.",
+   "he": "במכוניות עם ההגה בצד ימין השקע בדרך כלל משקף."
   }
  },
  {
@@ -3055,7 +3187,8 @@
    "ja": "アダプターを差し込み、イグニッションをオン",
    "ko": "어댑터를 꽂고 점화 스위치 켜기",
    "hi": "एडेप्टर लगाएँ, इग्निशन ऑन करें",
-   "id": "Colokkan adaptor, kunci kontak ON"
+   "id": "Colokkan adaptor, kunci kontak ON",
+   "he": "חבר את המתאם, ההצתה פועלת"
   }
  },
  {
@@ -3078,7 +3211,8 @@
    "ja": "アダプターをコネクターにしっかり差し込み、ぐらつかないようにします。",
    "ko": "어댑터가 흔들리지 않을 때까지 소켓에 단단히 꽂으세요.",
    "hi": "एडेप्टर को सॉकेट में तब तक मज़बूती से दबाएँ जब तक वह हिलना बंद न कर दे।",
-   "id": "Tekan adaptor dengan kuat ke soket sampai tidak goyang lagi."
+   "id": "Tekan adaptor dengan kuat ke soket sampai tidak goyang lagi.",
+   "he": "דחוף את המתאם בחוזקה לתוך השקע עד שהוא לא מתנדנד עוד."
   }
  },
  {
@@ -3101,7 +3235,8 @@
    "ja": "メーターパネルのランプが点灯するまでイグニッションをオンにします。スタートボタンの場合：ブレーキを踏まずにボタンを押します。",
    "ko": "계기판의 표시등이 켜질 때까지 점화 스위치를 켜세요. 시동 버튼이 있는 차: 브레이크를 밟지 않고 버튼을 누르세요.",
    "hi": "इग्निशन ऑन करें, जब तक इंस्ट्रूमेंट क्लस्टर की लाइटें न जल जाएँ। स्टार्ट बटन हो तो: ब्रेक दबाए बिना बटन दबाएँ।",
-   "id": "Putar kunci kontak ke ON sampai lampu-lampu di panel instrumen menyala. Jika ada tombol start: tekan tanpa menginjak rem."
+   "id": "Putar kunci kontak ke ON sampai lampu-lampu di panel instrumen menyala. Jika ada tombol start: tekan tanpa menginjak rem.",
+   "he": "הפעל את מתג ההצתה עד שהאורות באשכול המכשירים נדלקים. עם כפתור התנעה: לחץ עליו מבלי לדרוך על הבלם."
   }
  },
  {
@@ -3124,7 +3259,8 @@
    "ja": "エンジンはかけないでください。ライブ値を見るときはかけてもかまいませんが、屋外に限ります。",
    "ko": "시동은 걸지 마세요. 실시간 값을 볼 때는 걸어도 되지만, 실외에서만 하세요.",
    "hi": "इंजन स्टार्ट न करें। लाइव वैल्यू के लिए यह चल सकता है, लेकिन सिर्फ़ खुली जगह में।",
-   "id": "Jangan hidupkan mesin. Untuk nilai langsung mesin boleh menyala, tetapi hanya di luar ruangan."
+   "id": "Jangan hidupkan mesin. Untuk nilai langsung mesin boleh menyala, tetapi hanya di luar ruangan.",
+   "he": "אל תתניע את המנוע. עבור נתונים חיים זה עשוי לרוץ, אבל רק בחוץ."
   }
  },
  {
@@ -3147,7 +3283,8 @@
    "ja": "接続の準備ができました",
    "ko": "연결 준비 완료",
    "hi": "कनेक्ट करने के लिए तैयार",
-   "id": "Siap terhubung"
+   "id": "Siap terhubung",
+   "he": "מוכן להתחבר"
   }
  },
  {
@@ -3170,7 +3307,8 @@
    "ja": "接続時に車が自動で判別されます",
    "ko": "연결할 때 차량을 인식합니다",
    "hi": "कनेक्ट करते समय कार पहचानी जाएगी",
-   "id": "Mobil dikenali saat terhubung"
+   "id": "Mobil dikenali saat terhubung",
+   "he": "המכונית מזוהה בעת החיבור"
   }
  },
  {
@@ -3193,7 +3331,8 @@
    "ja": "KKL ケーブルはコントロールユニットと直接やり取りします。これはプロモードで使える「KKL 経由のコントロールユニット」ページで行います。そのためにプロモードがオンになります。",
    "ko": "KKL 케이블은 제어 유닛과 직접 통신합니다. 이 작업은 전문가 모드에 포함된 'KKL 제어 유닛' 페이지에서 하며, 이를 위해 전문가 모드가 켜집니다.",
    "hi": "KKL केबल सीधे कंट्रोल यूनिट से बात करती है। यह “KKL से कंट्रोल यूनिट” पेज पर होता है, जो प्रो मोड के साथ आता है; इसके लिए प्रो मोड चालू कर दिया जाएगा।",
-   "id": "Kabel KKL berkomunikasi langsung dengan unit kontrol. Ini dilakukan di halaman Unit kontrol lewat KKL, yang tersedia di mode Pro; mode itu akan diaktifkan untuk ini."
+   "id": "Kabel KKL berkomunikasi langsung dengan unit kontrol. Ini dilakukan di halaman Unit kontrol lewat KKL, yang tersedia di mode Pro; mode itu akan diaktifkan untuk ini.",
+   "he": "כבל KKL מדבר ישירות אל יחידת בקרה . זה עובד בדף יחידת בקרה מעל KKL, שמגיע עם מצב Profi; הוא מופעל בשביל זה."
   }
  },
  {
@@ -3216,7 +3355,8 @@
    "ja": "Caruspex がアダプターを探し、車がどのプロトコルを使っているかを自動で調べます。初回は数秒かかります。",
    "ko": "Caruspex가 어댑터를 찾고 차가 어떤 프로토콜을 쓰는지 스스로 알아냅니다. 처음에는 몇 초 걸립니다.",
    "hi": "Caruspex एडेप्टर खोजता है और खुद पता लगाता है कि कार कौन सा प्रोटोकॉल बोलती है। पहली बार इसमें कुछ सेकंड लगते हैं।",
-   "id": "Caruspex mencari adaptor dan mencari tahu sendiri protokol apa yang dipakai mobil. Pertama kali butuh beberapa detik."
+   "id": "Caruspex mencari adaptor dan mencari tahu sendiri protokol apa yang dipakai mobil. Pertama kali butuh beberapa detik.",
+   "he": "Caruspex מחפשת את המתאם ומגלה לבד באיזה פרוטוקול המכונית מדברת. בפעם הראשונה זה לוקח כמה שניות."
   }
  },
  {
@@ -3239,7 +3379,8 @@
    "ja": "まずはデモ車で試す",
    "ko": "먼저 데모 차량으로 해 보기",
    "hi": "पहले डेमो कार के साथ आज़माएँ",
-   "id": "Coba dulu dengan mobil demo"
+   "id": "Coba dulu dengan mobil demo",
+   "he": "נסה קודם את רכב ההדגמה"
   }
  },
  {
@@ -3262,7 +3403,8 @@
    "ja": "ページ",
    "ko": "페이지",
    "hi": "पेज",
-   "id": "Halaman"
+   "id": "Halaman",
+   "he": "דפים"
   }
  }
 ]

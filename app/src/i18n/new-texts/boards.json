@@ -19,7 +19,8 @@
    "ja": "ボード",
    "ko": "보드",
    "hi": "बोर्ड",
-   "id": "Papan"
+   "id": "Papan",
+   "he": "לוחות"
   }
  },
  {
@@ -42,7 +43,8 @@
    "ja": "値を好きな形で表示します。この車用に保存されます。",
    "ko": "원하는 방식으로 값을 표시합니다. 이 차량에 저장됩니다.",
    "hi": "आपके मान, जैसे आप चाहें वैसे। इस कार के लिए सहेजे गए।",
-   "id": "Nilai Anda, ditampilkan sesuai keinginan. Disimpan untuk mobil ini."
+   "id": "Nilai Anda, ditampilkan sesuai keinginan. Disimpan untuk mobil ini.",
+   "he": "הערכים שלך, מוצגים כמו שאתה רוצה אותם. נשמר עבור המכונית הזו."
   }
  },
  {
@@ -65,7 +67,8 @@
    "ja": "%1 秒前",
    "ko": "%1초 전",
    "hi": "%1 से. पहले",
-   "id": "%1 dtk lalu"
+   "id": "%1 dtk lalu",
+   "he": "%1 s ago"
   }
  },
  {
@@ -88,7 +91,8 @@
    "ja": "現在",
    "ko": "지금",
    "hi": "अभी",
-   "id": "sekarang"
+   "id": "sekarang",
+   "he": "now"
   }
  },
  {
@@ -111,7 +115,8 @@
    "ja": "利用できません",
    "ko": "사용할 수 없음",
    "hi": "उपलब्ध नहीं",
-   "id": "Tidak tersedia"
+   "id": "Tidak tersedia",
+   "he": "לא זמין"
   }
  },
  {
@@ -134,7 +139,8 @@
    "ja": "値を追加",
    "ko": "값 추가",
    "hi": "मान जोड़ें",
-   "id": "Tambah nilai"
+   "id": "Tambah nilai",
+   "he": "הוסף ערך"
   }
  },
  {
@@ -157,7 +163,8 @@
    "ja": "値が見つかりません",
    "ko": "값을 찾을 수 없습니다",
    "hi": "कोई मान नहीं मिला",
-   "id": "Nilai tidak ditemukan"
+   "id": "Nilai tidak ditemukan",
+   "he": "לא נמצא ערך"
   }
  },
  {
@@ -180,7 +187,8 @@
    "ja": "ほか %1 件、検索してください",
    "ko": "%1개 더 있음, 검색하세요",
    "hi": "%1 और, कृपया खोजें",
-   "id": "%1 lagi, silakan cari"
+   "id": "%1 lagi, silakan cari",
+   "he": "%1 נוספים, חפש"
   }
  },
  {
@@ -203,7 +211,8 @@
    "ja": "ボード %1",
    "ko": "보드 %1",
    "hi": "बोर्ड %1",
-   "id": "Papan %1"
+   "id": "Papan %1",
+   "he": "לוח %1"
   }
  },
  {
@@ -226,7 +235,8 @@
    "ja": "新しいボード",
    "ko": "새 보드",
    "hi": "नया बोर्ड",
-   "id": "Papan baru"
+   "id": "Papan baru",
+   "he": "לוח חדש"
   }
  },
  {
@@ -249,7 +259,8 @@
    "ja": "ボードを削除",
    "ko": "보드 삭제",
    "hi": "बोर्ड हटाएं",
-   "id": "Hapus papan"
+   "id": "Hapus papan",
+   "he": "מחק לוח"
   }
  },
  {
@@ -272,7 +283,8 @@
    "ja": "ボードの名前",
    "ko": "보드 이름",
    "hi": "बोर्ड का नाम",
-   "id": "Nama papan"
+   "id": "Nama papan",
+   "he": "שם הלוח"
   }
  },
  {
@@ -295,7 +307,8 @@
    "ja": "数字",
    "ko": "숫자",
    "hi": "संख्या",
-   "id": "Angka"
+   "id": "Angka",
+   "he": "מספר"
   }
  },
  {
@@ -318,7 +331,8 @@
    "ja": "円形",
    "ko": "원형",
    "hi": "गोल",
-   "id": "Bulat"
+   "id": "Bulat",
+   "he": "עגול"
   }
  },
  {
@@ -341,7 +355,8 @@
    "ja": "バー",
    "ko": "막대",
    "hi": "पट्टी",
-   "id": "Batang"
+   "id": "Batang",
+   "he": "פס"
   }
  },
  {
@@ -364,7 +379,8 @@
    "ja": "推移",
    "ko": "추이",
    "hi": "इतिहास",
-   "id": "Riwayat"
+   "id": "Riwayat",
+   "he": "היסטוריה"
   }
  },
  {
@@ -387,7 +403,8 @@
    "ja": "小",
    "ko": "작게",
    "hi": "छोटा",
-   "id": "Kecil"
+   "id": "Kecil",
+   "he": "קטן"
   }
  },
  {
@@ -410,7 +427,8 @@
    "ja": "横長",
    "ko": "넓게",
    "hi": "चौड़ा",
-   "id": "Lebar"
+   "id": "Lebar",
+   "he": "רחב"
   }
  },
  {
@@ -433,7 +451,8 @@
    "ja": "大",
    "ko": "크게",
    "hi": "बड़ा",
-   "id": "Besar"
+   "id": "Besar",
+   "he": "גדול"
   }
  },
  {
@@ -456,7 +475,8 @@
    "ja": "完了",
    "ko": "완료",
    "hi": "हो गया",
-   "id": "Selesai"
+   "id": "Selesai",
+   "he": "בוצע"
   }
  },
  {
@@ -479,7 +499,8 @@
    "ja": "編集",
    "ko": "편집",
    "hi": "संपादित करें",
-   "id": "Edit"
+   "id": "Edit",
+   "he": "ערוך"
   }
  },
  {
@@ -502,7 +523,8 @@
    "ja": "前へ移動",
    "ko": "앞으로 이동",
    "hi": "आगे ले जाएं",
-   "id": "Pindah ke depan"
+   "id": "Pindah ke depan",
+   "he": "הזז קדימה"
   }
  },
  {
@@ -525,7 +547,8 @@
    "ja": "後ろへ移動",
    "ko": "뒤로 이동",
    "hi": "पीछे ले जाएं",
-   "id": "Pindah ke belakang"
+   "id": "Pindah ke belakang",
+   "he": "הזז אחורה"
   }
  },
  {
@@ -548,7 +571,8 @@
    "ja": "タイルをタップして変更します。",
    "ko": "타일을 눌러 변경하세요.",
    "hi": "बदलने के लिए टाइल पर टैप करें।",
-   "id": "Ketuk kotak untuk mengubahnya."
+   "id": "Ketuk kotak untuk mengubahnya.",
+   "he": "הקש על אריח כדי לשנות אותו."
   }
  },
  {
@@ -571,7 +595,8 @@
    "ja": "別の機能がアダプターを使用したため、読み取りは停止中です。",
    "ko": "다른 기능이 어댑터를 사용하여 읽기가 일시 중지되었습니다.",
    "hi": "किसी और कार्य को अडैप्टर चाहिए था, पढ़ना रुका है।",
-   "id": "Fungsi lain memerlukan adaptor, pembacaan dijeda."
+   "id": "Fungsi lain memerlukan adaptor, pembacaan dijeda.",
+   "he": "משהו אחר היה צריך את המתאם, הקריאה מושהית."
   }
  },
  {
@@ -594,7 +619,8 @@
    "ja": "読み取りを再開",
    "ko": "읽기 다시 시작",
    "hi": "पढ़ना फिर शुरू करें",
-   "id": "Lanjutkan membaca"
+   "id": "Lanjutkan membaca",
+   "he": "המשך קריאה"
   }
  },
  {
@@ -617,7 +643,8 @@
    "ja": "トラックは値を自動で送信します。ライブ値で確認できます。",
    "ko": "트럭은 값을 스스로 보냅니다. 실시간 값에서 볼 수 있습니다.",
    "hi": "ट्रक अपने मान खुद भेजता है। वे लाइव मान में हैं।",
-   "id": "Truk mengirim nilainya sendiri. Lihat di nilai langsung."
+   "id": "Truk mengirim nilainya sendiri. Lihat di nilai langsung.",
+   "he": "משאית שולחת את ערכיה מעצמה. הם נמצאים תחת נתונים חיים ."
   }
  },
  {
@@ -640,7 +667,8 @@
    "ja": "まず接続すると、ボードに車の値が表示されます。",
    "ko": "먼저 연결하면 보드에 차량 값이 표시됩니다.",
    "hi": "पहले कनेक्ट करें, फिर बोर्ड आपकी कार के मान दिखाएगा।",
-   "id": "Hubungkan dahulu, lalu papan menampilkan nilai mobil Anda."
+   "id": "Hubungkan dahulu, lalu papan menampilkan nilai mobil Anda.",
+   "he": "התחבר תחילה, ואז הלוח מציג את הערכים של המכונית שלך."
   }
  },
  {
@@ -663,7 +691,8 @@
    "ja": "フロントガラス表示",
    "ko": "앞유리 표시",
    "hi": "विंडस्क्रीन डिस्प्ले",
-   "id": "Tampilan kaca depan"
+   "id": "Tampilan kaca depan",
+   "he": "תצוגת שמשה"
   }
  },
  {
@@ -686,7 +715,8 @@
    "ja": "フロントガラス表示を終了",
    "ko": "앞유리 표시 종료",
    "hi": "विंडस्क्रीन डिस्प्ले बंद करें",
-   "id": "Keluar dari tampilan kaca depan"
+   "id": "Keluar dari tampilan kaca depan",
+   "he": "צא מתצוגת השמשה"
   }
  },
  {
@@ -709,7 +739,8 @@
    "ja": "フロントガラス表示：端末をダッシュボードに平らに置き、上端をガラス側に向けます。画像は反転しており、ガラスには正しい向きで映ります。タップで終了します。",
    "ko": "앞유리 표시: 기기를 대시보드에 평평하게 놓고 위쪽 가장자리를 유리 쪽으로 향하게 하세요. 화면은 반전되어 앞유리에 바르게 보입니다. 누르면 종료됩니다.",
    "hi": "विंडस्क्रीन डिस्प्ले: डिवाइस को डैशबोर्ड पर सपाट रखें, ऊपरी किनारा शीशे की ओर। तस्वीर उलटी है और शीशे में सीधी दिखती है। बंद करने के लिए टैप करें।",
-   "id": "Tampilan kaca depan: letakkan perangkat mendatar di dasbor, tepi atas menghadap kaca. Gambar dicerminkan dan tampak benar di kaca depan. Ketuk untuk keluar."
+   "id": "Tampilan kaca depan: letakkan perangkat mendatar di dasbor, tepi atas menghadap kaca. Gambar dicerminkan dan tampak benar di kaca depan. Ketuk untuk keluar.",
+   "he": "תצוגת שמשה קדמית: הנח את המכשיר שטוח על לוח המחוונים, הקצה העליון שלו לכיוון הזכוכית. התמונה משקפת ומופיעה בכיוון הנכון בשמשה הקדמית. ברז עוזב אותו."
   }
  }
 ]

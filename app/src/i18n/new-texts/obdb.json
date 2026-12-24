@@ -19,7 +19,8 @@
    "ja": "この車には OBDb の値があります: %1。値の名前は OBDb の表記どおり英語です。",
    "ko": "이 차량에는 OBDb의 값이 있습니다: %1. 값의 이름은 OBDb 표기 그대로 영어입니다.",
    "hi": "इस कार के लिए OBDb से मान उपलब्ध हैं: %1. मानों के नाम अंग्रेज़ी में हैं, जैसे OBDb उन्हें लिखता है.",
-   "id": "Untuk mobil ini ada nilai dari OBDb: %1. Nama nilainya dalam bahasa Inggris, seperti yang ditulis OBDb."
+   "id": "Untuk mobil ini ada nilai dari OBDb: %1. Nama nilainya dalam bahasa Inggris, seperti yang ditulis OBDb.",
+   "he": "ישנם ערכים מ-OBDb עבור המכונית הזו: %1 . שמותיהם באנגלית, כפי שכותב אותם OBDb."
   }
  },
  {
@@ -42,7 +43,8 @@
    "ja": "ライセンスとデータの出典",
    "ko": "라이선스 및 데이터 출처",
    "hi": "लाइसेंस और डेटा स्रोत",
-   "id": "Lisensi dan sumber data"
+   "id": "Lisensi dan sumber data",
+   "he": "רישיונות ומקורות נתונים"
   }
  },
  {
@@ -65,7 +67,8 @@
    "ja": "Caruspex は MIT ライセンスのフリーソフトウェアです。",
    "ko": "Caruspex는 MIT 라이선스의 자유 소프트웨어입니다.",
    "hi": "Caruspex MIT लाइसेंस के तहत मुक्त सॉफ़्टवेयर है.",
-   "id": "Caruspex adalah perangkat lunak bebas dengan lisensi MIT."
+   "id": "Caruspex adalah perangkat lunak bebas dengan lisensi MIT.",
+   "he": "Caruspex היא תוכנה חופשית תחת רישיון MIT."
   }
  },
  {
@@ -88,7 +91,8 @@
    "ja": "多くの車種のメーカー値は OBDb (github.com/OBDb) によるもので、CC BY-SA 4.0 ライセンス（表示、継承）で提供されています。変換したデータは、ライセンスと出典の一覧とともにソースコードの data/obdb フォルダーにあります。",
    "ko": "여러 모델의 제조사 값은 OBDb(github.com/OBDb)에서 가져온 것으로 CC BY-SA 4.0 라이선스(저작자 표시, 동일 조건 변경 허락)를 따릅니다. 변환된 데이터는 라이선스와 출처 목록과 함께 소스 코드의 data/obdb 폴더에 있습니다.",
    "hi": "कई मॉडलों के निर्माता मान OBDb (github.com/OBDb) से आते हैं और CC BY-SA 4.0 लाइसेंस (श्रेय, समान शर्तों पर साझा) के तहत हैं. रूपांतरित डेटा लाइसेंस और स्रोतों की सूची के साथ सोर्स कोड के data/obdb फ़ोल्डर में है.",
-   "id": "Nilai pabrikan untuk banyak model berasal dari OBDb (github.com/OBDb) dan berlisensi CC BY-SA 4.0 (atribusi, berbagi serupa). Data yang telah dikonversi ada di folder data/obdb pada kode sumber, bersama lisensi dan daftar sumbernya."
+   "id": "Nilai pabrikan untuk banyak model berasal dari OBDb (github.com/OBDb) dan berlisensi CC BY-SA 4.0 (atribusi, berbagi serupa). Data yang telah dikonversi ada di folder data/obdb pada kode sumber, bersama lisensi dan daftar sumbernya.",
+   "he": "ערכי היצרן עבור דגמים רבים מגיעים מ-OBDb (github.com/OBDb) והם מורשים תחת CC BY-SA 4.0 (ייחוס, שיתוף זהה). הנתונים המומרים נמצאים בתיקייה data/obdb של קוד המקור, עם הרישיון ורשימת המקורות."
   }
  }
 ]

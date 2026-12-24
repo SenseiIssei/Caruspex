@@ -13,6 +13,8 @@
 @font-face { font-family: "JetBrains Mono"; src: url("/fonts/JetBrainsMono-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "JetBrains Mono"; src: url("/fonts/JetBrainsMono-Medium.ttf") format("truetype"); font-weight: 500 600; font-display: swap; }
 @font-face { font-family: "JetBrains Mono"; src: url("/fonts/JetBrainsMono-Bold.ttf") format("truetype"); font-weight: 700 900; font-display: swap; }
+@font-face { font-family: "Noto Sans Hebrew"; src: url("/fonts/NotoSansHebrew-Regular.ttf") format("truetype"); font-weight: 400 500; font-display: swap; }
+@font-face { font-family: "Noto Sans Hebrew"; src: url("/fonts/NotoSansHebrew-Bold.ttf") format("truetype"); font-weight: 600 900; font-display: swap; }
 
 :root {
   /* The bundled fonts cover Latin, Greek and Cyrillic. Other scripts get one
@@ -215,6 +217,7 @@
 :root[lang="ko"] { --script: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans CJK KR", "Noto Sans KR"; }
 :root[lang="hi"] { --script: "Nirmala UI", "Kohinoor Devanagari", "Noto Sans Devanagari"; }
 :root[lang="ar"] { --script: "Segoe UI", "Geeza Pro", "Noto Sans Arabic", "Noto Naskh Arabic"; }
+:root[lang="he"] { --script: "Noto Sans Hebrew", "Arial Hebrew", "Noto Sans Hebrew", sans-serif; }
 /* Letter spacing tears joined scripts apart (Devanagari, Arabic). */
 :root[lang="hi"], :root[lang="ar"] { --tracking-eyebrow: 0; --tracking-section: 0; }
 /* For CJK, the script font comes first, so Latin letters inside a Chinese

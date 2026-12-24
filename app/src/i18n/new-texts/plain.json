@@ -19,7 +19,8 @@
    "ja": "OBD コネクターにアダプターを差し、イグニッションをオンにして、接続してください。あとは Caruspex が自動で調べます。",
    "ko": "OBD 소켓에 어댑터를 꽂고 시동 스위치를 켠 뒤 연결하세요. 나머지는 Caruspex가 알아서 찾습니다.",
    "hi": "एडैप्टर को OBD सॉकेट में लगाएँ, इग्निशन चालू करें, जुड़ें। बाकी Caruspex खुद पता लगा लेता है।",
-   "id": "Colokkan adaptor ke soket OBD, nyalakan kunci kontak, sambungkan. Sisanya dicari sendiri oleh Caruspex."
+   "id": "Colokkan adaptor ke soket OBD, nyalakan kunci kontak, sambungkan. Sisanya dicari sendiri oleh Caruspex.",
+   "he": "חבר את המתאם לשקע OBD, הפעל את ההצתה, חבר. Caruspex מסדר את השאר לבד."
   }
  },
  {
@@ -42,7 +43,8 @@
    "ja": "コネクターにしっかり差し込みます。USB、Bluetooth、Wi-Fi のいずれかに対応した ELM327 アダプターが必要です。",
    "ko": "소켓에 단단히 꽂으세요. USB, Bluetooth 또는 Wi-Fi 방식의 ELM327 어댑터가 필요합니다.",
    "hi": "इसे सॉकेट में मज़बूती से लगाएँ। USB, ब्लूटूथ या वाई-फ़ाई वाला ELM327 एडैप्टर चाहिए।",
-   "id": "Tekan kuat ke soket. Diperlukan adaptor ELM327 dengan USB, Bluetooth, atau Wi-Fi."
+   "id": "Tekan kuat ke soket. Diperlukan adaptor ELM327 dengan USB, Bluetooth, atau Wi-Fi.",
+   "he": "דחוף אותו בחוזקה לתוך השקע. אתה צריך מתאם ELM327 עם USB, Bluetooth או Wi-Fi."
   }
  },
  {
@@ -65,7 +67,8 @@
    "ja": "この車では、エアバッグ、ABS、その他のコントロールユニットに KKL ケーブルが必要です。",
    "ko": "이 차에서는 에어백, ABS 및 다른 제어 장치에 KKL 케이블이 필요합니다.",
    "hi": "इस गाड़ी में एयरबैग, ABS और दूसरी कंट्रोल यूनिट के लिए KKL केबल चाहिए।",
-   "id": "Pada mobil ini, airbag, ABS, dan unit kontrol lainnya memerlukan kabel KKL."
+   "id": "Pada mobil ini, airbag, ABS, dan unit kontrol lainnya memerlukan kabel KKL.",
+   "he": "במכונית זו, כרית אוויר, ABS ועוד יחידת בקרה זקוקות לכבל KKL."
   }
  },
  {
@@ -88,7 +91,8 @@
    "ja": "この車には KKL ケーブルが必要です。ELM327 アダプターは使えません。",
    "ko": "이 차에는 KKL 케이블이 필요합니다. ELM327 어댑터는 맞지 않습니다.",
    "hi": "इस गाड़ी के लिए KKL केबल चाहिए। ELM327 एडैप्टर यहाँ नहीं चलेगा।",
-   "id": "Mobil ini memerlukan kabel KKL. Adaptor ELM327 tidak cocok di sini."
+   "id": "Mobil ini memerlukan kabel KKL. Adaptor ELM327 tidak cocok di sini.",
+   "he": "המכונית הזו צריכה כבל KKL. מתאם ELM327 לא מתאים לכאן."
   }
  },
  {
@@ -111,7 +115,8 @@
    "ja": "「接続」を押してください。初回は数秒かかります。",
    "ko": "연결을 누르세요. 처음에는 몇 초 걸립니다.",
    "hi": "जुड़ें दबाएँ। पहली बार कुछ सेकंड लगते हैं।",
-   "id": "Tekan Sambungkan. Pertama kali butuh beberapa detik."
+   "id": "Tekan Sambungkan. Pertama kali butuh beberapa detik.",
+   "he": "לחץ על התחבר. בפעם הראשונה זה לוקח כמה שניות."
   }
  },
  {
@@ -134,7 +139,8 @@
    "ja": "USB ケーブル",
    "ko": "USB 케이블",
    "hi": "USB केबल",
-   "id": "Kabel USB"
+   "id": "Kabel USB",
+   "he": "כבל USB"
   }
  },
  {
@@ -157,7 +163,8 @@
    "ja": "トラック、バス、その他の方法",
    "ko": "트럭, 버스 및 기타 방법",
    "hi": "ट्रक, बस और अन्य विकल्प",
-   "id": "Truk, bus, dan pilihan lain"
+   "id": "Truk, bus, dan pilihan lain",
+   "he": "משאית, אוטובוס ואפשרויות נוספות"
   }
  },
  {
@@ -180,7 +187,8 @@
    "ja": "アダプターを差し、イグニッションをオンにして、接続してください。そのあと、車の状態とすべきことがここに表示されます。",
    "ko": "어댑터를 꽂고 시동 스위치를 켠 뒤 연결하세요. 그러면 차의 상태와 해야 할 일이 여기에 표시됩니다.",
    "hi": "एडैप्टर लगाएँ, इग्निशन चालू करें, जुड़ें। उसके बाद यहाँ दिखेगा कि गाड़ी का क्या हाल है और क्या करना है।",
-   "id": "Colokkan adaptor, nyalakan kunci kontak, sambungkan. Setelah itu di sini tertulis kondisi mobil dan apa yang harus dilakukan."
+   "id": "Colokkan adaptor, nyalakan kunci kontak, sambungkan. Setelah itu di sini tertulis kondisi mobil dan apa yang harus dilakukan.",
+   "he": "חבר את המתאם, הפעל את ההצתה, חבר. ואז הדף הזה אומר איך המכונית פועלת ומה לעשות."
   }
  },
  {
@@ -203,7 +211,8 @@
    "ja": "デモカーを試す",
    "ko": "데모 차량 써 보기",
    "hi": "डेमो गाड़ी आज़माएँ",
-   "id": "Coba mobil demo"
+   "id": "Coba mobil demo",
+   "he": "נסה את רכב ההדגמה"
   }
  },
  {
@@ -226,7 +235,8 @@
    "ja": "車が知らせてきた内容と、このまま走ってよいかどうか。",
    "ko": "차가 알린 내용과 계속 운전해도 되는지.",
    "hi": "गाड़ी ने क्या बताया है और क्या आप आगे चला सकते हैं।",
-   "id": "Apa yang dilaporkan mobil dan apakah Anda boleh terus berkendara."
+   "id": "Apa yang dilaporkan mobil dan apakah Anda boleh terus berkendara.",
+   "he": "מה המכונית דיווחה, והאם אתה רשאי להמשיך לנסוע."
   }
  },
  {
@@ -249,7 +259,8 @@
    "ja": "まだ確定していません",
    "ko": "아직 확정되지 않음",
    "hi": "अभी पुष्टि नहीं हुई",
-   "id": "belum dipastikan"
+   "id": "belum dipastikan",
+   "he": "עדיין לא אושר"
   }
  },
  {
@@ -272,7 +283,8 @@
    "ja": "まだ確定していません。コントロールユニットが一度だけ異常を検知し、次の走行でも確認を続けます。",
    "ko": "아직 확정되지 않음: 제어 장치가 고장을 한 번 감지했고 다음 주행에서 계속 확인합니다.",
    "hi": "अभी पक्का नहीं: कंट्रोल यूनिट ने फ़ॉल्ट एक बार देखा है और अगली ड्राइव में जाँच जारी रखेगी।",
-   "id": "Belum dipastikan: unit kontrol baru sekali melihat kesalahan ini dan terus memeriksanya di perjalanan berikutnya."
+   "id": "Belum dipastikan: unit kontrol baru sekali melihat kesalahan ini dan terus memeriksanya di perjalanan berikutnya.",
+   "he": "עדיין לא אושר: יחידת הבקרה הבחין בתקלה פעם אחת וממשיך לבדוק את הכוננים הבאים."
   }
  },
  {
@@ -295,7 +307,8 @@
    "ja": "種類",
    "ko": "종류",
    "hi": "प्रकार",
-   "id": "Jenis"
+   "id": "Jenis",
+   "he": "סוג"
   }
  },
  {
@@ -318,7 +331,8 @@
    "ja": "コントロールユニット",
    "ko": "제어 장치",
    "hi": "कंट्रोल यूनिट",
-   "id": "Unit kontrol"
+   "id": "Unit kontrol",
+   "he": "יחידת בקרה"
   }
  },
  {
@@ -341,7 +355,8 @@
    "ja": "システム",
    "ko": "시스템",
    "hi": "सिस्टम",
-   "id": "Sistem"
+   "id": "Sistem",
+   "he": "מערכת"
   }
  },
  {
@@ -364,7 +379,8 @@
    "ja": "コードの重大度",
    "ko": "코드의 심각도",
    "hi": "कोड की गंभीरता",
-   "id": "Tingkat keparahan kode"
+   "id": "Tingkat keparahan kode",
+   "he": "חומרת הקוד"
   }
  },
  {
@@ -387,7 +403,8 @@
    "ja": "メーカー独自コード",
    "ko": "제조사 코드",
    "hi": "निर्माता कोड",
-   "id": "Kode pabrikan"
+   "id": "Kode pabrikan",
+   "he": "קוד יצרן"
   }
  },
  {
@@ -410,7 +427,8 @@
    "ja": "出典",
    "ko": "출처",
    "hi": "स्रोत",
-   "id": "Sumber"
+   "id": "Sumber",
+   "he": "מקור"
   }
  },
  {
@@ -433,7 +451,8 @@
    "ja": "技術情報",
    "ko": "기술 정보",
    "hi": "तकनीकी जानकारी",
-   "id": "Data teknis"
+   "id": "Data teknis",
+   "he": "פרטים טכניים"
   }
  },
  {
@@ -456,7 +475,8 @@
    "ja": "その他の方法",
    "ko": "다른 방법",
    "hi": "और विकल्प",
-   "id": "Opsi lainnya"
+   "id": "Opsi lainnya",
+   "he": "אפשרויות נוספות"
   }
  },
  {
@@ -479,7 +499,8 @@
    "ja": "先に修理し、それから消去してください。原因が残っている故障は、少し走ると再び出ます。消去した直後は、車が数回の走行で自己診断を終えるまで排出ガス検査に通りません。",
    "ko": "먼저 수리하고 그다음에 지우세요. 원인이 아직 남아 있는 고장은 잠깐 주행하면 다시 나타납니다. 지운 직후에는 차가 몇 번 주행하면서 스스로 다시 점검을 마칠 때까지 배출가스 검사에 떨어집니다.",
    "hi": "पहले मरम्मत करें, फिर मिटाएँ। जिस खराबी का कारण अब भी मौजूद है, वह थोड़ी देर चलाने पर वापस आ जाती है। मिटाने के तुरंत बाद गाड़ी एमिशन टेस्ट में फ़ेल होती है, जब तक वह कुछ यात्राओं में फिर से खुद की जाँच न कर ले।",
-   "id": "Perbaiki dulu, baru hapus. Kesalahan yang penyebabnya masih ada akan muncul lagi setelah berkendara singkat. Tepat setelah dihapus, mobil tidak lulus uji emisi sampai memeriksa dirinya sendiri lagi dalam beberapa perjalanan."
+   "id": "Perbaiki dulu, baru hapus. Kesalahan yang penyebabnya masih ada akan muncul lagi setelah berkendara singkat. Tepat setelah dihapus, mobil tidak lulus uji emisi sampai memeriksa dirinya sendiri lagi dalam beberapa perjalanan.",
+   "he": "קודם תקן, ואז נקה. תקלה שסיבתה עדיין קיימת חוזרת לאחר נסיעה קצרה. מיד לאחר פינוי המכונית נכשלת בבדיקת פליטות עד שהיא בדקה את עצמה שוב במשך כמה נסיעות."
   }
  },
  {
@@ -502,7 +523,8 @@
    "ja": "修理後も故障が残る場合：何度か消去し、そのたびに確認します。",
    "ko": "수리 후에도 고장이 남아 있으면: 여러 번 지우고 매번 확인합니다.",
    "hi": "अगर मरम्मत के बाद भी खराबी बनी रहे: कई बार मिटाएँ और हर बार जाँचें।",
-   "id": "Jika kesalahan tetap ada setelah perbaikan: hapus beberapa kali dan periksa setiap kali."
+   "id": "Jika kesalahan tetap ada setelah perbaikan: hapus beberapa kali dan periksa setiap kali.",
+   "he": "אם נותרה תקלה לאחר התיקון: נקה מספר פעמים ובדוק בכל פעם."
   }
  },
  {
@@ -525,7 +547,8 @@
    "ja": "一覧を表として保存します（Excel など）。",
    "ko": "목록을 표로 저장합니다(예: Excel용).",
    "hi": "सूची तालिका के रूप में, जैसे Excel के लिए।",
-   "id": "Daftar sebagai tabel, misalnya untuk Excel."
+   "id": "Daftar sebagai tabel, misalnya untuk Excel.",
+   "he": "הרשימה כטבלה, למשל עבור אקסל."
   }
  },
  {
@@ -548,7 +571,8 @@
    "ja": "最も急ぐものが一番上にあります。",
    "ko": "가장 급한 것이 맨 위에 있습니다.",
    "hi": "सबसे ज़रूरी बात सबसे ऊपर है।",
-   "id": "Yang paling mendesak ada di atas."
+   "id": "Yang paling mendesak ada di atas.",
+   "he": "הדחוף ביותר מופיע קודם."
   }
  }
 ]

@@ -19,7 +19,8 @@
    "ja": "サービス",
    "ko": "정비",
    "hi": "सर्विस",
-   "id": "Servis"
+   "id": "Servis",
+   "he": "טיפול"
   }
  },
  {
@@ -42,7 +43,8 @@
    "ja": "サービス表示のリセット",
    "ko": "정비 알림 초기화",
    "hi": "सर्विस रिमाइंडर रीसेट करें",
-   "id": "Reset pengingat servis"
+   "id": "Reset pengingat servis",
+   "he": "אפס את תזכורת הטיפול"
   }
  },
  {
@@ -65,7 +67,8 @@
    "ja": "オイル交換や点検のあと、車のボタンだけで表示を自分でリセットする方法です。Caruspex は車に何も書き込みません。",
    "ko": "오일 교환이나 점검 후 차량 버튼만으로 알림을 직접 초기화하는 방법입니다. Caruspex는 차량에 아무것도 쓰지 않습니다.",
    "hi": "तेल बदलने या जाँच के बाद रिमाइंडर को सिर्फ़ गाड़ी के बटनों से ख़ुद ऐसे रीसेट करें। Caruspex गाड़ी में कुछ नहीं लिखता।",
-   "id": "Begini cara mereset pengingat sendiri setelah ganti oli atau servis, hanya dengan tombol di mobil. Caruspex tidak menulis apa pun ke mobil."
+   "id": "Begini cara mereset pengingat sendiri setelah ganti oli atau servis, hanya dengan tombol di mobil. Caruspex tidak menulis apa pun ke mobil.",
+   "he": "כיצד לאפס את התזכורת בעצמך לאחר החלפת שמן או שירות, רק באמצעות הכפתורים ברכב. Caruspex לא כותב כלום למכונית."
   }
  },
  {
@@ -88,7 +91,8 @@
    "ja": "作業が先、リセットはそのあと",
    "ko": "작업 먼저, 초기화는 그다음",
    "hi": "पहले काम, फिर रीसेट",
-   "id": "Kerjakan dulu, baru reset"
+   "id": "Kerjakan dulu, baru reset",
+   "he": "קודם העבודה, אחר כך האיפוס"
   }
  },
  {
@@ -111,7 +115,8 @@
    "ja": "オイル交換や点検を実際に済ませたときだけリセットしてください。そうしないと次の案内が遅れます。車は停止、パーキングブレーキをかけ、エンジンは切った状態で行います。",
    "ko": "오일 교환이나 점검을 실제로 마쳤을 때만 초기화하세요. 그렇지 않으면 차가 너무 늦게 알려 줍니다. 차는 정지, 주차 브레이크 체결, 엔진은 꺼진 상태여야 합니다.",
    "hi": "रिमाइंडर तभी रीसेट करें जब तेल सचमुच बदला गया हो या जाँच हो चुकी हो। वरना गाड़ी बहुत देर से याद दिलाएगी। इस दौरान गाड़ी खड़ी हो, पार्किंग ब्रेक लगा हो और इंजन बंद हो।",
-   "id": "Reset pengingat hanya jika oli benar-benar sudah diganti atau servis sudah dikerjakan. Jika tidak, mobil akan mengingatkan terlambat. Mobil diam, rem parkir aktif, dan mesin mati."
+   "id": "Reset pengingat hanya jika oli benar-benar sudah diganti atau servis sudah dikerjakan. Jika tidak, mobil akan mengingatkan terlambat. Mobil diam, rem parkir aktif, dan mesin mati.",
+   "he": "אפס את התזכורת רק כאשר החלפת השמן או השירות באמת בוצעו. אחרת המכונית מזכירה לך מאוחר מדי. בזמן שאתה עושה זאת המכונית עומדת במקום, בלם החניה פועל והמנוע כבוי."
   }
  },
  {
@@ -134,7 +139,8 @@
    "ja": "どの車ですか？",
    "ko": "어떤 차인가요?",
    "hi": "कौन सी गाड़ी है?",
-   "id": "Mobil yang mana?"
+   "id": "Mobil yang mana?",
+   "he": "איזה רכב זה?"
   }
  },
  {
@@ -157,7 +163,8 @@
    "ja": "車に接続するか、下でメーカーと車種を検索してください。",
    "ko": "차량에 연결하거나 아래에서 브랜드와 모델을 검색하세요.",
    "hi": "गाड़ी से जुड़ें या नीचे ब्रांड और मॉडल खोजें।",
-   "id": "Sambungkan ke mobil atau cari merek dan model di bawah."
+   "id": "Sambungkan ke mobil atau cari merek dan model di bawah.",
+   "he": "התחבר לרכב או חפש מותג ודגם למטה."
   }
  },
  {
@@ -180,7 +187,8 @@
    "ja": "接続",
    "ko": "연결",
    "hi": "कनेक्ट करें",
-   "id": "Sambungkan"
+   "id": "Sambungkan",
+   "he": "התחבר"
   }
  },
  {
@@ -203,7 +211,8 @@
    "ja": "あなたの車: %1",
    "ko": "내 차: %1",
    "hi": "आपकी गाड़ी के लिए: %1",
-   "id": "Untuk mobilmu: %1"
+   "id": "Untuk mobilmu: %1",
+   "he": "לרכב שלך: %1"
   }
  },
  {
@@ -226,7 +235,8 @@
    "ja": "この車の手順はまだありません",
    "ko": "이 차에 대한 안내가 아직 없습니다",
    "hi": "इस गाड़ी के लिए अभी कोई निर्देश नहीं",
-   "id": "Belum ada petunjuk untuk mobil ini"
+   "id": "Belum ada petunjuk untuk mobil ini",
+   "he": "אין עדיין הוראות לרכב הזה"
   }
  },
  {
@@ -249,7 +259,8 @@
    "ja": "すべての手順を示す自由に使える資料がありません。取扱説明書のサービスまたはオイル交換の項をご覧ください。",
    "ko": "모든 단계를 보여 주는 공개 자료가 없습니다. 사용 설명서의 정비 또는 오일 교환 항목을 확인하세요.",
    "hi": "ऐसा कोई खुला स्रोत नहीं जो सारे चरण दिखाए। मालिक की पुस्तिका में सर्विस या तेल बदलना देखें।",
-   "id": "Belum ada sumber bebas yang menunjukkan semua langkah. Lihat buku manual di bagian servis atau ganti oli."
+   "id": "Belum ada sumber bebas yang menunjukkan semua langkah. Lihat buku manual di bagian servis atau ganti oli.",
+   "he": "אין קוד פתוח שמראה כל שלב. עיין במדריך למשתמש תחת שירות או החלפת שמן."
   }
  },
  {
@@ -272,7 +283,8 @@
    "ja": "ほかの車",
    "ko": "다른 차",
    "hi": "दूसरी गाड़ियाँ",
-   "id": "Mobil lain"
+   "id": "Mobil lain",
+   "he": "מכוניות אחרות"
   }
  },
  {
@@ -295,7 +307,8 @@
    "ja": "メーカー、車種、年式 ...",
    "ko": "브랜드, 모델 또는 연식 ...",
    "hi": "ब्रांड, मॉडल या साल ...",
-   "id": "Merek, model, atau tahun ..."
+   "id": "Merek, model, atau tahun ...",
+   "he": "מותג, דגם או שנה..."
   }
  },
  {
@@ -318,7 +331,8 @@
    "ja": "見つかりません",
    "ko": "찾은 결과 없음",
    "hi": "कुछ नहीं मिला",
-   "id": "Tidak ditemukan"
+   "id": "Tidak ditemukan",
+   "he": "לא נמצא דבר"
   }
  },
  {
@@ -341,7 +355,8 @@
    "ja": "自由に使える資料がすべての手順を示す場合だけ、ここに載せています。",
    "ko": "공개 자료가 모든 단계를 보여 줄 때만 여기에 안내가 있습니다.",
    "hi": "निर्देश यहाँ तभी हैं जब कोई खुला स्रोत सारे चरण दिखाए।",
-   "id": "Petunjuk hanya ada di sini jika sumber bebas menunjukkan semua langkah."
+   "id": "Petunjuk hanya ada di sini jika sumber bebas menunjukkan semua langkah.",
+   "he": "ההוראות נמצאות כאן רק כאשר קוד פתוח מציג כל שלב."
   }
  },
  {
@@ -364,7 +379,8 @@
    "ja": "%2 件中最初の %1 件です。車種や年式を加えると絞り込めます。",
    "ko": "%2개 중 처음 %1개입니다. 모델이나 연식을 더하면 줄어듭니다.",
    "hi": "ये %2 में से पहले %1 हैं। कम देखने के लिए मॉडल या साल जोड़ें।",
-   "id": "Ini %1 pertama dari %2. Tambahkan model atau tahun untuk mempersempit."
+   "id": "Ini %1 pertama dari %2. Tambahkan model atau tahun untuk mempersempit.",
+   "he": "אלו הם %1 הראשונים מתוך %2 . הוסף דגם או שנה כדי לראות פחות."
   }
  },
  {
@@ -387,7 +403,8 @@
    "ja": "出典について",
    "ko": "출처",
    "hi": "यह कहाँ से है",
-   "id": "Dari mana ini"
+   "id": "Dari mana ini",
+   "he": "מאיפה זה בא"
   }
  },
  {
@@ -410,7 +427,8 @@
    "ja": "メーカーの取扱説明書とサービス資料をもとに、独自の言葉で書いています。Caruspex プロジェクトの誰も実車で確認していません。ボタンやメニューの名前は英語の資料のままで、車では自分の言語で表示されます。",
    "ko": "제조사의 사용 설명서와 서비스 자료를 바탕으로 직접 풀어 썼습니다. Caruspex 프로젝트의 누구도 실제 차에서 확인하지 않았습니다. 버튼과 메뉴 이름은 영어 자료 그대로이며, 차에서는 해당 언어로 표시됩니다.",
    "hi": "निर्माताओं की मालिक पुस्तिकाओं और सर्विस शीट से, हमारे अपने शब्दों में। Caruspex प्रोजेक्ट में किसी ने ये चरण गाड़ी पर नहीं जाँचे। बटन और मेनू के नाम अंग्रेज़ी स्रोत जैसे हैं, गाड़ी में वे आपकी भाषा में दिखते हैं।",
-   "id": "Dari buku manual dan lembar servis pabrikan, dengan kata-kata sendiri. Tidak ada orang dari proyek Caruspex yang memeriksa langkah ini di mobil. Nama tombol dan menu mengikuti sumber bahasa Inggris; di mobil tampil dalam bahasamu."
+   "id": "Dari buku manual dan lembar servis pabrikan, dengan kata-kata sendiri. Tidak ada orang dari proyek Caruspex yang memeriksa langkah ini di mobil. Nama tombol dan menu mengikuti sumber bahasa Inggris; di mobil tampil dalam bahasamu.",
+   "he": "ממדריכי הבעלים ודפי השירות של היצרנים, במילים שלנו. אף אחד מפרויקט Caruspex לא בדק את השלבים של מכונית. הלחצנים והתפריטים נקראים כמו במקור האנגלי; המכונית שלך מציגה אותם בשפה משלה."
   }
  },
  {
@@ -433,7 +451,8 @@
    "ja": "サービスは済みましたか？ガレージに記録すると、Caruspex も次回をお知らせします。",
    "ko": "정비를 마쳤나요? 차고에 기록하면 Caruspex도 다음 정비를 알려 줍니다.",
    "hi": "सर्विस हो गई? गैराज में दर्ज करें, फिर Caruspex भी अगली की याद दिलाएगा।",
-   "id": "Servis selesai? Catat di garasi, Caruspex juga akan mengingatkan servis berikutnya."
+   "id": "Servis selesai? Catat di garasi, Caruspex juga akan mengingatkan servis berikutnya.",
+   "he": "השירות נעשה? הכנס אותו למוסך וCaruspex מזכיר לך גם את הבא."
   }
  },
  {
@@ -456,7 +475,8 @@
    "ja": "ガレージへ",
    "ko": "차고로",
    "hi": "गैराज में जाएँ",
-   "id": "Ke garasi"
+   "id": "Ke garasi",
+   "he": "למוסך"
   }
  },
  {
@@ -479,7 +499,8 @@
    "ja": "資料にある年式: %1",
    "ko": "자료에 나온 연식: %1",
    "hi": "स्रोत में साल: %1",
-   "id": "Tahun dalam sumber: %1"
+   "id": "Tahun dalam sumber: %1",
+   "he": "שנים במקור: %1"
   }
  },
  {
@@ -502,7 +523,8 @@
    "ja": "資料に年式の記載はありません。",
    "ko": "자료에 연식이 없습니다.",
    "hi": "स्रोत में साल नहीं बताया गया।",
-   "id": "Sumber tidak menyebut tahun."
+   "id": "Sumber tidak menyebut tahun.",
+   "he": "המקור אינו מציין שנה."
   }
  },
  {
@@ -525,7 +547,8 @@
    "ja": "出典",
    "ko": "출처",
    "hi": "स्रोत",
-   "id": "Sumber"
+   "id": "Sumber",
+   "he": "מקור"
   }
  },
  {
@@ -548,7 +571,8 @@
    "ja": "資料はこの車の別の年式についてです。あなたの車では異なる場合があります。",
    "ko": "자료는 이 차의 다른 연식을 설명합니다. 내 차는 다를 수 있습니다.",
    "hi": "स्रोत इस गाड़ी के किसी और साल के बारे में है। आपकी गाड़ी में अलग हो सकता है।",
-   "id": "Sumber menjelaskan tahun lain dari mobil ini. Mobilmu bisa berbeda."
+   "id": "Sumber menjelaskan tahun lain dari mobil ini. Mobilmu bisa berbeda.",
+   "he": "המקור מתאר שנה נוספת של המכונית הזו. שלך עשוי להיות שונה."
   }
  },
  {
@@ -571,7 +595,8 @@
    "ja": "資料の対象市場: %1。ほかの国の車ではボタンが異なる場合があります。",
    "ko": "자료의 대상 시장: %1. 다른 나라의 차는 버튼이 다를 수 있습니다.",
    "hi": "स्रोत इस बाज़ार के लिए है: %1। दूसरे देशों की गाड़ियों में बटन अलग हो सकते हैं।",
-   "id": "Sumber berlaku untuk pasar ini: %1. Mobil dari negara lain bisa punya tombol berbeda."
+   "id": "Sumber berlaku untuk pasar ini: %1. Mobil dari negara lain bisa punya tombol berbeda.",
+   "he": "המקור הוא לשוק הזה: %1 . למכוניות ממדינות אחרות עשויות להיות כפתורים אחרים."
   }
  },
  {
@@ -594,7 +619,8 @@
    "ja": "整備工場",
    "ko": "정비소",
    "hi": "वर्कशॉप",
-   "id": "Bengkel"
+   "id": "Bengkel",
+   "he": "מוסך"
   }
  },
  {
@@ -617,7 +643,8 @@
    "ja": "メーカーは自分でのリセットを勧めていません。その後の間隔が正しくなくなるおそれがあるためです。",
    "ko": "제조사는 직접 초기화를 권하지 않습니다. 이후 주기가 잘못될 수 있기 때문입니다.",
    "hi": "निर्माता ख़ुद रीसेट न करने की सलाह देता है, क्योंकि बाद में अंतराल ग़लत हो सकते हैं।",
-   "id": "Pabrikan tidak menyarankan mereset sendiri karena interval setelahnya bisa salah."
+   "id": "Pabrikan tidak menyarankan mereset sendiri karena interval setelahnya bisa salah.",
+   "he": "היצרן ממליץ שלא לאפס את התזכורת בעצמך, מכיוון שהמרווחים עשויים להיות שגויים לאחר מכן."
   }
  },
  {
@@ -640,7 +667,8 @@
    "ja": "メーカーによると、この車のリセットは整備工場が行います。所有者向けの方法は示されていません。",
    "ko": "제조사에 따르면 이 차는 정비소에서 알림을 초기화합니다. 소유자용 방법은 나와 있지 않습니다.",
    "hi": "निर्माता के अनुसार यहाँ रिमाइंडर वर्कशॉप रीसेट करती है। मालिक के लिए कोई तरीका नहीं बताया गया।",
-   "id": "Menurut pabrikan, bengkel yang mereset pengingat pada mobil ini. Cara untuk pemilik tidak disebutkan."
+   "id": "Menurut pabrikan, bengkel yang mereset pengingat pada mobil ini. Cara untuk pemilik tidak disebutkan.",
+   "he": "לדברי היצרנית הסדנה מאפסת כאן את התזכורת. זה לא שם שום דרך לבעלים."
   }
  },
  {
@@ -663,7 +691,8 @@
    "ja": "サービス表示",
    "ko": "정비 알림",
    "hi": "सर्विस रिमाइंडर",
-   "id": "Pengingat servis"
+   "id": "Pengingat servis",
+   "he": "תזכורת טיפול"
   }
  },
  {
@@ -686,7 +715,8 @@
    "ja": "オイル交換のみ",
    "ko": "오일 교환만",
    "hi": "सिर्फ़ तेल बदलना",
-   "id": "hanya ganti oli"
+   "id": "hanya ganti oli",
+   "he": "החלפת שמן בלבד"
   }
  },
  {
@@ -709,7 +739,8 @@
    "ja": "点検のみ",
    "ko": "점검만",
    "hi": "सिर्फ़ जाँच",
-   "id": "hanya inspeksi"
+   "id": "hanya inspeksi",
+   "he": "בדיקה בלבד"
   }
  },
  {
@@ -732,7 +763,8 @@
    "ja": "オイル交換または点検、個別",
    "ko": "오일 교환 또는 점검, 따로",
    "hi": "तेल बदलना या जाँच, अलग-अलग",
-   "id": "ganti oli atau inspeksi, terpisah"
+   "id": "ganti oli atau inspeksi, terpisah",
+   "he": "החלפת שמן או בדיקה, בנפרד"
   }
  },
  {
@@ -755,7 +787,8 @@
    "ja": "サービスとオイル交換、それぞれ別",
    "ko": "정비와 오일 교환, 각각 따로",
    "hi": "सर्विस और तेल बदलना, हर एक अलग",
-   "id": "servis dan ganti oli, masing-masing"
+   "id": "servis dan ganti oli, masing-masing",
+   "he": "שירות והחלפת שמן, כל אחד בפני עצמו"
   }
  },
  {
@@ -778,7 +811,8 @@
    "ja": "ヨーロッパ",
    "ko": "유럽",
    "hi": "यूरोप",
-   "id": "Eropa"
+   "id": "Eropa",
+   "he": "אירופה"
   }
  },
  {
@@ -801,7 +835,8 @@
    "ja": "アメリカ",
    "ko": "미국",
    "hi": "अमेरिका",
-   "id": "AS"
+   "id": "AS",
+   "he": "USA"
   }
  },
  {
@@ -824,7 +859,8 @@
    "ja": "カナダ",
    "ko": "캐나다",
    "hi": "कनाडा",
-   "id": "Kanada"
+   "id": "Kanada",
+   "he": "קנדה"
   }
  },
  {
@@ -847,7 +883,8 @@
    "ja": "北米",
    "ko": "북미",
    "hi": "उत्तरी अमेरिका",
-   "id": "Amerika Utara"
+   "id": "Amerika Utara",
+   "he": "צפון אמריקה"
   }
  },
  {
@@ -870,7 +907,8 @@
    "ja": "国際",
    "ko": "국제",
    "hi": "अंतरराष्ट्रीय",
-   "id": "internasional"
+   "id": "internasional",
+   "he": "בינלאומי"
   }
  },
  {
@@ -893,7 +931,8 @@
    "ja": "車は接続済みですが、車種が不明です。下でメーカーと車種を検索してください。",
    "ko": "차량은 연결되었지만 모델을 알 수 없습니다. 아래에서 브랜드와 모델을 검색하세요.",
    "hi": "गाड़ी जुड़ी है, पर मॉडल पता नहीं। नीचे ब्रांड और मॉडल खोजें।",
-   "id": "Mobil tersambung, tetapi modelnya tidak diketahui. Cari merek dan model di bawah."
+   "id": "Mobil tersambung, tetapi modelnya tidak diketahui. Cari merek dan model di bawah.",
+   "he": "המכונית מחוברת, אך הדגם שלה אינו ידוע. חפש מותג ודגם למטה."
   }
  },
  {
@@ -916,7 +955,8 @@
    "ja": "トリップメーターのリセットボタン",
    "ko": "구간 거리계 초기화 버튼",
    "hi": "ट्रिप मीटर रीसेट बटन",
-   "id": "tombol reset odometer perjalanan"
+   "id": "tombol reset odometer perjalanan",
+   "he": "לחצן איפוס מונה הדרך"
   }
  },
  {
@@ -939,7 +979,8 @@
    "ja": "時計ボタン（MIN または m）",
    "ko": "시계 버튼(MIN 또는 m)",
    "hi": "घड़ी बटन (MIN या m)",
-   "id": "tombol jam (MIN atau m)"
+   "id": "tombol jam (MIN atau m)",
+   "he": "לחצן שעון (MIN או m)"
   }
  },
  {
@@ -962,7 +1003,8 @@
    "ja": "四角が2つ描かれたボタン（車により時計マークも）",
    "ko": "네모 두 개가 그려진 버튼(차에 따라 시계 표시도 있음)",
    "hi": "दो चौकोर वाला बटन, कुछ गाड़ियों में घड़ी भी",
-   "id": "tombol bergambar dua kotak, di beberapa mobil juga jam"
+   "id": "tombol bergambar dua kotak, di beberapa mobil juga jam",
+   "he": "כפתור עם שני ריבועים, בחלק מהמכוניות גם עם שעון"
   }
  },
  {
@@ -985,7 +1027,8 @@
    "ja": "ワイパーレバーの OK/RESET またはハンドルの OK",
    "ko": "와이퍼 레버의 OK/RESET 또는 핸들의 OK",
    "hi": "वाइपर लीवर पर OK/RESET या स्टीयरिंग पर OK",
-   "id": "OK/RESET di tuas wiper atau OK di setir"
+   "id": "OK/RESET di tuas wiper atau OK di setir",
+   "he": "אישור/איפוס על ידית המגב או אישור על גלגל ההגה"
   }
  },
  {
@@ -1008,7 +1051,8 @@
    "ja": "ハンドルの OK",
    "ko": "핸들의 OK",
    "hi": "स्टीयरिंग पर OK",
-   "id": "OK di setir"
+   "id": "OK di setir",
+   "he": "בסדר על ההגה"
   }
  },
  {
@@ -1031,7 +1075,8 @@
    "ja": "ウインカーレバーの SET/CLR",
    "ko": "방향지시등 레버의 SET/CLR",
    "hi": "इंडिकेटर लीवर पर SET/CLR",
-   "id": "SET/CLR di tuas sein"
+   "id": "SET/CLR di tuas sein",
+   "he": "SET/CLR על ידית האיתות"
   }
  },
  {
@@ -1054,7 +1099,8 @@
    "ja": "ハンドルのチェックマークボタン",
    "ko": "핸들의 체크 표시 버튼",
    "hi": "स्टीयरिंग पर सही के निशान वाला बटन",
-   "id": "tombol centang di setir"
+   "id": "tombol centang di setir",
+   "he": "כפתור סימון בגלגל ההגה"
   }
  },
  {
@@ -1077,7 +1123,8 @@
    "ja": "トリップコンピューターの2つの表示ボタンのどちらか",
    "ko": "트립 컴퓨터의 두 표시 버튼 중 하나",
    "hi": "ट्रिप कंप्यूटर के दो डिस्प्ले बटनों में से एक",
-   "id": "salah satu dari dua tombol tampilan komputer perjalanan"
+   "id": "salah satu dari dua tombol tampilan komputer perjalanan",
+   "he": "אחד משני לחצני התצוגה של מחשב הדרך"
   }
  },
  {
@@ -1100,7 +1147,8 @@
    "ja": "ライトレバー先端のボタン",
    "ko": "조명 레버 끝의 버튼",
    "hi": "लाइट लीवर के सिरे का बटन",
-   "id": "tombol di ujung tuas lampu"
+   "id": "tombol di ujung tuas lampu",
+   "he": "כפתור בקצה גבעול התאורה"
   }
  },
  {
@@ -1123,7 +1171,8 @@
    "ja": "ワイパーレバー先端のボタン",
    "ko": "와이퍼 레버 끝의 버튼",
    "hi": "वाइपर लीवर के सिरे का बटन",
-   "id": "tombol di ujung tuas wiper"
+   "id": "tombol di ujung tuas wiper",
+   "he": "כפתור בקצה גבעול המגב"
   }
  },
  {
@@ -1146,7 +1195,8 @@
    "ja": "メーター部のスパナマークのボタン",
    "ko": "계기판의 스패너 표시 버튼",
    "hi": "इंस्ट्रूमेंट क्लस्टर पर पाने वाला बटन",
-   "id": "tombol bergambar kunci pas di panel instrumen"
+   "id": "tombol bergambar kunci pas di panel instrumen",
+   "he": "כפתור עם מפתח הברגים באשכול המכשירים"
   }
  },
  {
@@ -1169,7 +1219,8 @@
    "ja": "メーター部のサービス表示用ボタン",
    "ko": "계기판의 정비 표시 버튼",
    "hi": "इंस्ट्रूमेंट क्लस्टर पर सर्विस संकेत का बटन",
-   "id": "tombol indikator servis di panel instrumen"
+   "id": "tombol indikator servis di panel instrumen",
+   "he": "לחצן חיווי שירות בלוח המחוונים"
   }
  },
  {
@@ -1192,7 +1243,8 @@
    "ja": "メーターのセレクターノブ",
    "ko": "계기판의 선택 노브",
    "hi": "इंस्ट्रूमेंट क्लस्टर का सेलेक्टर नॉब",
-   "id": "kenop pemilih di panel instrumen"
+   "id": "kenop pemilih di panel instrumen",
+   "he": "כפתור הבורר באשכול המכשירים"
   }
  },
  {
@@ -1215,7 +1267,8 @@
    "ja": "メーター照明ノブ",
    "ko": "계기판 조명 노브",
    "hi": "इंस्ट्रूमेंट लाइट का नॉब",
-   "id": "kenop lampu instrumen"
+   "id": "kenop lampu instrumen",
+   "he": "כפתור תאורת מכשירים"
   }
  },
  {
@@ -1238,7 +1291,8 @@
    "ja": "メーターの SEL/RESET ノブ",
    "ko": "계기판의 SEL/RESET 노브",
    "hi": "इंस्ट्रूमेंट क्लस्टर का SEL/RESET नॉब",
-   "id": "kenop SEL/RESET di panel instrumen"
+   "id": "kenop SEL/RESET di panel instrumen",
+   "he": "כפתור SEL/RESET באשכול המכשירים"
   }
  },
  {
@@ -1261,7 +1315,8 @@
    "ja": "表示/情報ボタン（スパナマークが出るまで）",
    "ko": "스패너 표시가 나올 때까지 표시/정보 버튼",
    "hi": "डिस्प्ले/जानकारी बटन, जब तक पाना न दिखे",
-   "id": "tombol tampilan/informasi sampai kunci pas muncul"
+   "id": "tombol tampilan/informasi sampai kunci pas muncul",
+   "he": "לחצן תצוגה/מידע עד להופעת מפתח הברגים"
   }
  },
  {
@@ -1284,7 +1339,8 @@
    "ja": "文字メニュー付きメーター",
    "ko": "문자 메뉴가 있는 계기판",
    "hi": "टेक्स्ट मेनू वाला इंस्ट्रूमेंट क्लस्टर",
-   "id": "Panel instrumen dengan menu teks"
+   "id": "Panel instrumen dengan menu teks",
+   "he": "אשכול מכשירים עם תפריט טקסט"
   }
  },
  {
@@ -1307,7 +1363,8 @@
    "ja": "文字メニューなしのメーター",
    "ko": "문자 메뉴가 없는 계기판",
    "hi": "बिना टेक्स्ट मेनू वाला इंस्ट्रूमेंट क्लस्टर",
-   "id": "Panel instrumen tanpa menu teks"
+   "id": "Panel instrumen tanpa menu teks",
+   "he": "אשכול מכשירים ללא תפריט טקסט"
   }
  },
  {
@@ -1330,7 +1387,8 @@
    "ja": "針式メーター",
    "ko": "바늘식 계기판",
    "hi": "सुइयों वाला इंस्ट्रूमेंट क्लस्टर",
-   "id": "Panel instrumen dengan jarum"
+   "id": "Panel instrumen dengan jarum",
+   "he": "אשכול מכשירים עם מחטים"
   }
  },
  {
@@ -1353,7 +1411,8 @@
    "ja": "デジタルメーター",
    "ko": "디지털 계기판",
    "hi": "डिजिटल इंस्ट्रूमेंट क्लस्टर",
-   "id": "Panel instrumen digital"
+   "id": "Panel instrumen digital",
+   "he": "לוח מחוונים דיגיטלי"
   }
  },
  {
@@ -1376,7 +1435,8 @@
    "ja": "中央の画面",
    "ko": "가운데 화면",
    "hi": "बीच की स्क्रीन",
-   "id": "Layar di tengah"
+   "id": "Layar di tengah",
+   "he": "מסך באמצע"
   }
  },
  {
@@ -1399,7 +1459,8 @@
    "ja": "ウインカーレバーで操作",
    "ko": "방향지시등 레버로 조작",
    "hi": "इंडिकेटर लीवर से संचालन",
-   "id": "Kontrol di tuas sein"
+   "id": "Kontrol di tuas sein",
+   "he": "בקרות על ידית האיתות"
   }
  },
  {
@@ -1422,7 +1483,8 @@
    "ja": "ハンドルで操作",
    "ko": "핸들로 조작",
    "hi": "स्टीयरिंग से संचालन",
-   "id": "Kontrol di setir"
+   "id": "Kontrol di setir",
+   "he": "בקרות על גלגל ההגה"
   }
  },
  {
@@ -1445,7 +1507,8 @@
    "ja": "イグニッションをオフにします。",
    "ko": "시동 스위치를 끕니다.",
    "hi": "इग्निशन बंद करें।",
-   "id": "Matikan kunci kontak."
+   "id": "Matikan kunci kontak.",
+   "he": "סגור את הסוויץ'."
   }
  },
  {
@@ -1468,7 +1531,8 @@
    "ja": "イグニッションをオンにします。エンジンはかけません。",
    "ko": "시동 스위치를 켜되 엔진은 걸지 않습니다.",
    "hi": "इग्निशन चालू करें, इंजन स्टार्ट न करें।",
-   "id": "Nyalakan kunci kontak, jangan hidupkan mesin."
+   "id": "Nyalakan kunci kontak, jangan hidupkan mesin.",
+   "he": "הפעל את ההצתה, אל תתניע את המנוע."
   }
  },
  {
@@ -1491,7 +1555,8 @@
    "ja": "ブレーキを踏まずにスタートボタンを押します。イグニッションはオン、エンジンは止まったままです。",
    "ko": "브레이크를 밟지 않고 시동 버튼을 누릅니다. 전원은 켜지고 엔진은 꺼져 있습니다.",
    "hi": "ब्रेक दबाए बिना स्टार्ट बटन दबाएँ। इग्निशन चालू होता है, इंजन बंद रहता है।",
-   "id": "Tekan tombol start tanpa menginjak rem. Kontak menyala, mesin tetap mati."
+   "id": "Tekan tombol start tanpa menginjak rem. Kontak menyala, mesin tetap mati.",
+   "he": "לחץ על לחצן ההפעלה מבלי לגעת בבלם. ההצתה פועלת, המנוע נשאר כבוי."
   }
  },
  {
@@ -1514,7 +1579,8 @@
    "ja": "スタートボタン付きの車: ブレーキを踏まずにボタンを2秒押します。",
    "ko": "시동 버튼이 있는 차: 브레이크를 밟지 않고 버튼을 2초간 누릅니다.",
    "hi": "स्टार्ट बटन वाली गाड़ी: इसके लिए ब्रेक दबाए बिना बटन 2 सेकंड दबाएँ।",
-   "id": "Mobil dengan tombol start: untuk ini tahan tombol 2 detik tanpa menginjak rem."
+   "id": "Mobil dengan tombol start: untuk ini tahan tombol 2 detik tanpa menginjak rem.",
+   "he": "מכונית עם לחצן התנעה: החזק את הכפתור למשך 2 שניות לשם כך, מבלי לגעת בבלם."
   }
  },
  {
@@ -1537,7 +1603,8 @@
    "ja": "押したままイグニッションをオンにします。エンジンはかけません。",
    "ko": "계속 누른 채 시동 스위치를 켜되 엔진은 걸지 않습니다.",
    "hi": "दबाए रखें और इग्निशन चालू करें, इंजन स्टार्ट न करें।",
-   "id": "Tahan terus dan nyalakan kunci kontak, jangan hidupkan mesin."
+   "id": "Tahan terus dan nyalakan kunci kontak, jangan hidupkan mesin.",
+   "he": "המשך להחזיק ולהפעיל את ההצתה, אל תתניע את המנוע."
   }
  },
  {
@@ -1560,7 +1627,8 @@
    "ja": "押したまま、ブレーキを踏まずにスタートボタンを1回押します。",
    "ko": "계속 누른 채 브레이크를 밟지 않고 시동 버튼을 한 번 누릅니다.",
    "hi": "दबाए रखें और ब्रेक दबाए बिना स्टार्ट बटन एक बार दबाएँ।",
-   "id": "Tahan terus dan tekan tombol start sekali tanpa menginjak rem."
+   "id": "Tahan terus dan tekan tombol start sekali tanpa menginjak rem.",
+   "he": "המשך להחזיק ולחץ על לחצן ההפעלה פעם אחת מבלי לגעת בבלם."
   }
  },
  {
@@ -1583,7 +1651,8 @@
    "ja": "離します。",
    "ko": "놓습니다.",
    "hi": "छोड़ दें।",
-   "id": "Lepaskan."
+   "id": "Lepaskan.",
+   "he": "שחרר."
   }
  },
  {
@@ -1606,7 +1675,8 @@
    "ja": "オイル交換または点検の質問が出てから離します。",
    "ko": "오일 교환이나 점검 질문이 나타나면 그때 놓습니다.",
    "hi": "तेल बदलने या जाँच का सवाल दिखने पर ही छोड़ें।",
-   "id": "Lepaskan hanya saat pertanyaan ganti oli atau inspeksi muncul."
+   "id": "Lepaskan hanya saat pertanyaan ganti oli atau inspeksi muncul.",
+   "he": "עזוב רק כאשר מופיעה השאלה לגבי החלפת שמן או בדיקה."
   }
  },
  {
@@ -1629,7 +1699,8 @@
    "ja": "ハザードランプをつけます。",
    "ko": "비상등을 켭니다.",
    "hi": "हैज़र्ड लाइट चालू करें।",
-   "id": "Nyalakan lampu hazard."
+   "id": "Nyalakan lampu hazard.",
+   "he": "הדלק את אורות החירום."
   }
  },
  {
@@ -1652,7 +1723,8 @@
    "ja": "ハザードランプを消します。",
    "ko": "비상등을 끕니다.",
    "hi": "हैज़र्ड लाइट बंद करें।",
-   "id": "Matikan lampu hazard."
+   "id": "Matikan lampu hazard.",
+   "he": "כבה את אורות המפגע."
   }
  },
  {
@@ -1675,7 +1747,8 @@
    "ja": "表示がカウントダウンします。\"=0\" で離すとスパナマークが消えます。",
    "ko": "표시가 카운트다운합니다. \"=0\"에서 놓으면 스패너 표시가 꺼집니다.",
    "hi": "डिस्प्ले उलटी गिनती करता है। \"=0\" पर छोड़ें, पाना बुझ जाता है।",
-   "id": "Tampilan menghitung mundur. Lepaskan saat \"=0\", kunci pas padam."
+   "id": "Tampilan menghitung mundur. Lepaskan saat \"=0\", kunci pas padam.",
+   "he": "התצוגה סופרת לאחור. שחרר ב-\"=0\", המפתח נכבה."
   }
  },
  {
@@ -1698,7 +1771,8 @@
    "ja": "距離が点灯したままになり、点滅しなくなれば完了です。",
    "ko": "거리가 계속 표시되고 더는 깜박이지 않으면 완료입니다.",
    "hi": "जब दूरी लगातार दिखे और झपकना बंद हो जाए, तो हो गया।",
-   "id": "Selesai jika jarak tampil terus dan tidak berkedip lagi."
+   "id": "Selesai jika jarak tampil terus dan tidak berkedip lagi.",
+   "he": "זה נעשה כאשר המרחק נשאר דולק ואינו מהבהב יותר."
   }
  },
  {
@@ -1721,7 +1795,8 @@
    "ja": "オイル交換のあと: 次のオイル交換までの距離に進み、同じ操作をします。",
    "ko": "오일 교환 후: 다음 오일 교환까지의 거리로 넘어가 같은 방법을 반복합니다.",
    "hi": "तेल बदलने के बाद: तेल बदलने तक की दूरी पर जाएँ और वहाँ वही दोहराएँ।",
-   "id": "Setelah ganti oli: lanjut ke jarak sampai ganti oli dan lakukan hal yang sama."
+   "id": "Setelah ganti oli: lanjut ke jarak sampai ganti oli dan lakukan hal yang sama.",
+   "he": "לאחר החלפת שמן: המשיכו למרחק להחלפת השמן הבאה ועשו את אותו הדבר שם."
   }
  },
  {
@@ -1744,7 +1819,8 @@
    "ja": "アクセルとブレーキを同時にいっぱいまで踏み、そのまま保ちます。",
    "ko": "가속 페달과 브레이크 페달을 동시에 끝까지 밟고 유지합니다.",
    "hi": "एक्सीलरेटर और ब्रेक एक साथ पूरा दबाएँ और दबाए रखें।",
-   "id": "Injak pedal gas dan rem bersamaan sampai penuh dan tahan."
+   "id": "Injak pedal gas dan rem bersamaan sampai penuh dan tahan.",
+   "he": "לחץ על דוושת הגז והבלם בו זמנית והשאר את שניהם למטה."
   }
  },
  {
@@ -1767,7 +1843,8 @@
    "ja": "約25秒で完了の表示が出ます。その後、両方のペダルを離します。",
    "ko": "약 25초 후 완료 메시지가 나옵니다. 그때 두 페달을 놓습니다.",
    "hi": "लगभग 25 सेकंड बाद डिस्प्ले बताता है कि हो गया। तब दोनों पैडल छोड़ें।",
-   "id": "Setelah sekitar 25 detik tampilan memberi tahu bahwa selesai. Lalu lepaskan kedua pedal."
+   "id": "Setelah sekitar 25 detik tampilan memberi tahu bahwa selesai. Lalu lepaskan kedua pedal.",
+   "he": "לאחר כ-25 שניות התצוגה אומרת שזה הושלם. לאחר מכן שחרר את שתי הדוושות."
   }
  },
  {
@@ -1790,7 +1867,8 @@
    "ja": "マスター警告灯が点滅するまで約5秒押し続けます。数秒点滅すれば完了です。",
    "ko": "주 경고등이 깜박일 때까지 약 5초간 계속 누릅니다. 몇 초 깜박이면 완료입니다.",
    "hi": "लगभग 5 सेकंड और दबाए रखें, जब तक मुख्य चेतावनी लाइट न झपके। कुछ सेकंड झपकने के बाद हो गया।",
-   "id": "Tahan terus sekitar 5 detik sampai lampu peringatan utama berkedip. Setelah berkedip beberapa detik, selesai."
+   "id": "Tahan terus sekitar 5 detik sampai lampu peringatan utama berkedip. Setelah berkedip beberapa detik, selesai.",
+   "he": "המשך להחזיק כ-5 שניות עד שנורית האזהרה הראשית תהבהב. לאחר כמה שניות של הבהוב זה נעשה."
   }
  },
  {
@@ -1813,7 +1891,8 @@
    "ja": "100 % と表示されれば完了です。",
    "ko": "100 %가 표시되면 완료입니다.",
    "hi": "जब डिस्प्ले 100 % दिखाए, तो हो गया।",
-   "id": "Selesai jika tampilan menunjukkan 100 %."
+   "id": "Selesai jika tampilan menunjukkan 100 %.",
+   "he": "זה נעשה כאשר התצוגה מציגה 100%."
   }
  },
  {
@@ -1836,7 +1915,8 @@
    "ja": "表示の案内に従います。",
    "ko": "표시되는 안내를 따릅니다.",
    "hi": "डिस्प्ले पर दिए निर्देश का पालन करें।",
-   "id": "Ikuti petunjuk di tampilan."
+   "id": "Ikuti petunjuk di tampilan.",
+   "he": "פעל לפי ההוראות בתצוגה."
   }
  },
  {
@@ -1859,7 +1939,8 @@
    "ja": "ノブを右に回します。",
    "ko": "노브를 오른쪽으로 돌립니다.",
    "hi": "नॉब को दाईं ओर घुमाएँ।",
-   "id": "Putar kenop ke kanan."
+   "id": "Putar kenop ke kanan.",
+   "he": "סובב את הכפתור ימינה."
   }
  },
  {
@@ -1882,7 +1963,8 @@
    "ja": "通常の表示に戻れば完了です。",
    "ko": "일반 화면으로 돌아오면 완료입니다.",
    "hi": "जब सामान्य डिस्प्ले लौट आए, तो हो गया।",
-   "id": "Selesai jika tampilan normal kembali."
+   "id": "Selesai jika tampilan normal kembali.",
+   "he": "זה נעשה כאשר התצוגה הרגילה חוזרת."
   }
  },
  {
@@ -1905,7 +1987,8 @@
    "ja": "メーターのリセットノブを押さずに引きます。サービスのメッセージが出ます。",
    "ko": "계기판의 초기화 노브를 누르지 말고 당깁니다. 정비 메시지가 나타납니다.",
    "hi": "इंस्ट्रूमेंट क्लस्टर का रीसेट नॉब खींचें, दबाएँ नहीं। सर्विस संदेश दिखता है।",
-   "id": "Tarik kenop reset di panel instrumen, jangan ditekan. Pesan servis muncul."
+   "id": "Tarik kenop reset di panel instrumen, jangan ditekan. Pesan servis muncul.",
+   "he": "משוך את כפתור האיפוס באשכול המכשירים, אל תלחץ עליו. מופיעה הודעת שירות."
   }
  },
  {
@@ -1928,7 +2011,8 @@
    "ja": "5秒以内にもう一度引き、次のオイル交換までの距離と日数を表示させます。",
    "ko": "5초 안에 다시 당겨 다음 오일 교환까지의 거리와 일수가 나타나게 합니다.",
    "hi": "5 सेकंड के भीतर फिर खींचें, जब तक अगली बार तेल बदलने की दूरी और दिन न दिखें।",
-   "id": "Tarik lagi dalam 5 detik sampai jarak dan hari ke ganti oli berikutnya muncul."
+   "id": "Tarik lagi dalam 5 detik sampai jarak dan hari ke ganti oli berikutnya muncul.",
+   "he": "משוך שוב תוך 5 שניות עד להופעת המרחק והימים להחלפת השמן הבאה."
   }
  },
  {
@@ -1951,7 +2035,8 @@
    "ja": "押し続ける: %1",
    "ko": "길게 누르기: %1",
    "hi": "दबाए रखें: %1",
-   "id": "Tekan dan tahan: %1"
+   "id": "Tekan dan tahan: %1",
+   "he": "לחץ והחזק: %1"
   }
  },
  {
@@ -1974,7 +2059,8 @@
    "ja": "20秒以内に短く押す: %1",
    "ko": "20초 안에 짧게 누르기: %1",
    "hi": "20 सेकंड के भीतर थोड़ी देर दबाएँ: %1",
-   "id": "Dalam 20 detik tekan sebentar: %1"
+   "id": "Dalam 20 detik tekan sebentar: %1",
+   "he": "תוך 20 שניות לחץ קצר: %1"
   }
  },
  {
@@ -1997,7 +2083,8 @@
    "ja": "メニューで開く: %1",
    "ko": "메뉴에서 열기: %1",
    "hi": "मेनू में खोलें: %1",
-   "id": "Buka di menu: %1"
+   "id": "Buka di menu: %1",
+   "he": "פתח בתפריט: %1"
   }
  },
  {
@@ -2020,7 +2107,8 @@
    "ja": "車にその項目がない場合: %1",
    "ko": "내 차에 그 항목이 없으면: %1",
    "hi": "अगर आपकी गाड़ी में यह नहीं है: %1",
-   "id": "Jika mobilmu tidak punya itu: %1"
+   "id": "Jika mobilmu tidak punya itu: %1",
+   "he": "אם לרכב שלך אין את זה: %1"
   }
  },
  {
@@ -2043,7 +2131,8 @@
    "ja": "質問を次で確定: %1",
    "ko": "질문 확인 버튼: %1",
    "hi": "सवाल की पुष्टि इससे करें: %1",
-   "id": "Konfirmasi pertanyaan dengan: %1"
+   "id": "Konfirmasi pertanyaan dengan: %1",
+   "he": "אשר את השאלה באמצעות: %1"
   }
  },
  {
@@ -2066,7 +2155,8 @@
    "ja": "メッセージが出ます。次で確定: %1",
    "ko": "메시지가 나타납니다. 확인 버튼: %1",
    "hi": "एक संदेश दिखता है। पुष्टि इससे करें: %1",
-   "id": "Sebuah pesan muncul. Konfirmasi dengan: %1"
+   "id": "Sebuah pesan muncul. Konfirmasi dengan: %1",
+   "he": "מופיעה הודעה. אשר באמצעות: %1"
   }
  },
  {
@@ -2089,7 +2179,8 @@
    "ja": "オイル交換と点検の質問が順に出ます。該当するほうで押す: %1",
    "ko": "오일 교환과 점검 질문이 차례로 나옵니다. 해당하는 질문에서 누르기: %1",
    "hi": "एक के बाद एक दो सवाल आते हैं, तेल बदलने और जाँच के लिए। सही वाले पर दबाएँ: %1",
-   "id": "Dua pertanyaan muncul bergantian, untuk ganti oli dan inspeksi. Pada yang sesuai tekan: %1"
+   "id": "Dua pertanyaan muncul bergantian, untuk ganti oli dan inspeksi. Pada yang sesuai tekan: %1",
+   "he": "שתי שאלות עוקבות זו אחר זו, עבור החלפת השמן ועבור הבדיקה. בצד ימין הקש: %1"
   }
  },
  {
@@ -2112,7 +2203,8 @@
    "ja": "押す: %1",
    "ko": "누르기: %1",
    "hi": "दबाएँ: %1",
-   "id": "Tekan: %1"
+   "id": "Tekan: %1",
+   "he": "הקש: %1"
   }
  },
  {
@@ -2135,7 +2227,8 @@
    "ja": "この表示まで進む: %1",
    "ko": "이 표시까지 넘기기: %1",
    "hi": "इस डिस्प्ले तक जाएँ: %1",
-   "id": "Pindah ke tampilan ini: %1"
+   "id": "Pindah ke tampilan ini: %1",
+   "he": "עבור לתצוגה הזו: %1"
   }
  },
  {
@@ -2158,7 +2251,8 @@
    "ja": "数秒押し続ける: %1",
    "ko": "몇 초간 누르기: %1",
    "hi": "कुछ सेकंड दबाए रखें: %1",
-   "id": "Tahan beberapa detik: %1"
+   "id": "Tahan beberapa detik: %1",
+   "he": "החזק למשך מספר שניות: %1"
   }
  },
  {
@@ -2181,7 +2275,8 @@
    "ja": "オイル交換のあとは全体をもう一度行い、5秒のあとに1回短く押すとオイル用になります: %1",
    "ko": "오일 교환 후에는 전부 한 번 더 하되, 5초 뒤에 한 번 짧게 누르면 오일에 적용됩니다: %1",
    "hi": "तेल बदलने के बाद सब दोहराएँ, पर 5 सेकंड के बाद एक बार थोड़ी देर दबाएँ, तब यह तेल के लिए होगा: %1",
-   "id": "Setelah ganti oli ulangi semuanya, tetapi sesudah 5 detik tekan sebentar satu kali, maka berlaku untuk oli: %1"
+   "id": "Setelah ganti oli ulangi semuanya, tetapi sesudah 5 detik tekan sebentar satu kali, maka berlaku untuk oli: %1",
+   "he": "לאחר החלפת שמן עשה הכל שוב, אבל לאחר 5 שניות לחץ פעם אחת קצרות, ואז זה נחשב עבור השמן: %1"
   }
  },
  {
@@ -2204,7 +2299,8 @@
    "ja": "該当する項目を選び、次で確定: %1",
    "ko": "해당 항목을 고르고 확인 버튼: %1",
    "hi": "सही विकल्प चुनें और पुष्टि इससे करें: %1",
-   "id": "Pilih butir yang sesuai dan konfirmasi dengan: %1"
+   "id": "Pilih butir yang sesuai dan konfirmasi dengan: %1",
+   "he": "בחר את הפריט הנכון ואשר באמצעות: %1"
   }
  },
  {
@@ -2227,7 +2323,8 @@
    "ja": "約 %2 秒押し続ける: %1",
    "ko": "약 %2초 누르기: %1",
    "hi": "लगभग %2 सेकंड दबाए रखें: %1",
-   "id": "Tahan sekitar %2 dtk: %1"
+   "id": "Tahan sekitar %2 dtk: %1",
+   "he": "החזק למשך כ-%2 שניות: %1"
   }
  },
  {
@@ -2250,7 +2347,8 @@
    "ja": "表示が点滅するまで %2 秒以上押す: %1",
    "ko": "표시가 깜박일 때까지 %2초 이상 누르기: %1",
    "hi": "डिस्प्ले झपकने तक कम से कम %2 सेकंड दबाए रखें: %1",
-   "id": "Tahan minimal %2 dtk sampai tampilan berkedip: %1"
+   "id": "Tahan minimal %2 dtk sampai tampilan berkedip: %1",
+   "he": "החזק לפחות %2 שניות עד שהתצוגה מהבהבת: %1"
   }
  },
  {
@@ -2273,7 +2371,8 @@
    "ja": "点滅中にもう一度 %2 秒以上押す: %1",
    "ko": "깜박이는 동안 다시 %2초 이상 누르기: %1",
    "hi": "झपकते समय फिर कम से कम %2 सेकंड दबाए रखें: %1",
-   "id": "Saat berkedip, tahan lagi minimal %2 dtk: %1"
+   "id": "Saat berkedip, tahan lagi minimal %2 dtk: %1",
+   "he": "בזמן שהוא מהבהב, החזק שוב למשך לפחות %2 שניות: %1"
   }
  },
  {
@@ -2296,7 +2395,8 @@
    "ja": "%2 秒以内にアクセルをゆっくりいっぱいまで %1 回踏みます。",
    "ko": "%2초 안에 가속 페달을 천천히 끝까지 %1번 밟습니다.",
    "hi": "%2 सेकंड के भीतर एक्सीलरेटर को %1 बार धीरे-धीरे पूरा दबाएँ।",
-   "id": "Injak pedal gas perlahan sampai penuh %1 kali dalam %2 dtk."
+   "id": "Injak pedal gas perlahan sampai penuh %1 kali dalam %2 dtk.",
+   "he": "לחץ על דוושת הגז לאט לרצפה %1 פעמים תוך %2 שניות."
   }
  },
  {
@@ -2319,7 +2419,8 @@
    "ja": "その後は、以前が可変間隔でも固定間隔で数えます。",
    "ko": "이후에는 이전에 유동 주기였더라도 고정 주기로 계산합니다.",
    "hi": "इसके बाद गाड़ी तय अंतराल गिनती है, भले ही पहले वह लचीला था।",
-   "id": "Setelah itu mobil menghitung interval tetap, walau sebelumnya fleksibel."
+   "id": "Setelah itu mobil menghitung interval tetap, walau sebelumnya fleksibel.",
+   "he": "לאחר מכן המכונית סופרת מרווח קבוע, גם אם הוא היה גמיש לפני כן."
   }
  },
  {
@@ -2342,7 +2443,8 @@
    "ja": "そのあとバッテリーを外す場合は、先に施錠して5分待ちます。そうしないとリセットが失われます。",
    "ko": "이후 배터리를 분리하려면 먼저 차를 잠그고 5분 기다리세요. 그렇지 않으면 초기화가 사라집니다.",
    "hi": "इसके बाद बैटरी हटानी हो तो पहले गाड़ी लॉक करें और 5 मिनट रुकें, वरना रीसेट खो जाएगा।",
-   "id": "Jika setelah itu aki akan dilepas: kunci mobil dulu dan tunggu 5 menit, jika tidak reset akan hilang."
+   "id": "Jika setelah itu aki akan dilepas: kunci mobil dulu dan tunggu 5 menit, jika tidak reset akan hilang.",
+   "he": "אם יש לנתק את המצבר לאחר מכן: תחילה נעל את המכונית והמתן 5 דקות, אחרת האיפוס אבד."
   }
  },
  {
@@ -2365,7 +2467,8 @@
    "ja": "次の始動時にメッセージが戻ったら、うまくいっていません。最初からやり直してください。",
    "ko": "다음 시동 때 메시지가 다시 나오면 되지 않은 것입니다. 처음부터 다시 하세요.",
    "hi": "अगली बार स्टार्ट करने पर संदेश फिर आए तो काम नहीं हुआ। फिर शुरू से करें।",
-   "id": "Jika pesan muncul lagi saat mesin dihidupkan berikutnya, berarti gagal. Ulangi dari awal."
+   "id": "Jika pesan muncul lagi saat mesin dihidupkan berikutnya, berarti gagal. Ulangi dari awal.",
+   "he": "אם ההודעה חוזרת בהתחלה הבאה, זה לא עבד. ואז להתחיל מחדש."
   }
  },
  {
@@ -2388,7 +2491,8 @@
    "ja": "サービス表示が出ている間だけ使えます。",
    "ko": "정비 알림이 표시된 동안에만 됩니다.",
    "hi": "तभी काम करता है जब सर्विस रिमाइंडर दिख रहा हो।",
-   "id": "Hanya berfungsi saat pengingat servis tampil."
+   "id": "Hanya berfungsi saat pengingat servis tampil.",
+   "he": "פועל רק כאשר מוצגת תזכורת שירות."
   }
  },
  {
@@ -2411,7 +2515,8 @@
    "ja": "リセットされるのはオイル表示だけです。資料によると、整備計画は整備工場がリセットします。",
    "ko": "오일 알림만 초기화합니다. 자료에 따르면 정비 일정은 정비소에서 초기화합니다.",
    "hi": "सिर्फ़ तेल का रिमाइंडर रीसेट करता है। स्रोत के अनुसार सर्विस योजना वर्कशॉप रीसेट करती है।",
-   "id": "Hanya mereset pengingat oli. Menurut sumber, jadwal servis direset oleh bengkel."
+   "id": "Hanya mereset pengingat oli. Menurut sumber, jadwal servis direset oleh bengkel.",
+   "he": "מאפס רק את תזכורת השמן. לפי המקור הסדנה מאפסת את לוח הזמנים של השירות."
   }
  },
  {
@@ -2434,7 +2539,8 @@
    "ja": "メーカーは整備工場を勧めていますが、所有者向けの手順も記載しています。",
    "ko": "제조사는 정비소를 권하지만 소유자를 위한 단계도 설명합니다.",
    "hi": "निर्माता इसके लिए वर्कशॉप की सलाह देता है, पर मालिकों के लिए भी चरण बताता है।",
-   "id": "Pabrikan menyarankan bengkel, tetapi juga menjelaskan langkahnya untuk pemilik."
+   "id": "Pabrikan menyarankan bengkel, tetapi juga menjelaskan langkahnya untuk pemilik.",
+   "he": "היצרן ממליץ על סדנה לכך, אך מתאר את השלבים גם לבעלים."
   }
  },
  {
@@ -2457,7 +2563,8 @@
    "ja": "オイル監視付きエンジンのみ。すべての国ではありません。",
    "ko": "오일 모니터링이 있는 엔진에만 해당하며, 모든 나라는 아닙니다.",
    "hi": "सिर्फ़ तेल निगरानी वाले इंजनों के लिए, हर देश में नहीं।",
-   "id": "Hanya untuk mesin dengan pemantauan oli, tidak di semua negara."
+   "id": "Hanya untuk mesin dengan pemantauan oli, tidak di semua negara.",
+   "he": "רק למנועים עם ניטור שמן, לא בכל מדינה."
   }
  }
 ]

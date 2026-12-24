@@ -19,7 +19,8 @@
    "ja": "問題を報告",
    "ko": "문제 신고",
    "hi": "समस्या बताएँ",
-   "id": "Laporkan masalah"
+   "id": "Laporkan masalah",
+   "he": "דווח על בעיה"
   }
  },
  {
@@ -42,7 +43,8 @@
    "ja": "うまくいきませんでした。匿名で報告しますか？",
    "ko": "잘 되지 않았습니다. 익명으로 신고할까요?",
    "hi": "यह नहीं हो पाया। बिना नाम के बताएँ?",
-   "id": "Tidak berhasil. Laporkan secara anonim?"
+   "id": "Tidak berhasil. Laporkan secara anonim?",
+   "he": "זה לא עבד. לדווח על כך בעילום שם?"
   }
  },
  {
@@ -65,7 +67,8 @@
    "ja": "うまくいきませんでした。報告しますか？",
    "ko": "잘 되지 않았습니다. 신고할까요?",
    "hi": "यह नहीं हो पाया। क्या आप इसे बताना चाहते हैं?",
-   "id": "Tidak berhasil. Mau melaporkannya?"
+   "id": "Tidak berhasil. Mau melaporkannya?",
+   "he": "זה לא עבד. האם אתה רוצה לדווח על כך?"
   }
  },
  {
@@ -88,7 +91,8 @@
    "ja": "何をしようとしていましたか？（任意）",
    "ko": "무엇을 하려고 했나요? (선택)",
    "hi": "आप क्या करना चाहते थे? (ज़रूरी नहीं)",
-   "id": "Apa yang ingin kamu lakukan? (opsional)"
+   "id": "Apa yang ingin kamu lakukan? (opsional)",
+   "he": "מה רצית לעשות? (אופציונלי)"
   }
  },
  {
@@ -111,7 +115,8 @@
    "ja": "短い一文だけでも、原因を探す大きな助けになります。",
    "ko": "짧은 한 문장이 원인을 찾는 데 큰 도움이 됩니다.",
    "hi": "एक छोटा वाक्य कारण ढूँढने में बहुत मदद करता है।",
-   "id": "Satu kalimat pendek sangat membantu menemukan penyebabnya."
+   "id": "Satu kalimat pendek sangat membantu menemukan penyebabnya.",
+   "he": "משפט קצר אחד עוזר מאוד למצוא את הסיבה."
   }
  },
  {
@@ -134,7 +139,8 @@
    "ja": "例：アダプターに接続しようとしていました。",
    "ko": "예: 어댑터를 연결하려고 했습니다.",
    "hi": "जैसे: अडैप्टर जोड़ना।",
-   "id": "Misalnya: saya ingin menghubungkan adaptor."
+   "id": "Misalnya: saya ingin menghubungkan adaptor.",
+   "he": "לדוגמה: רציתי לחבר את המתאם."
   }
  },
  {
@@ -157,7 +163,8 @@
    "ja": "例：故障コードを読もうとしていました。",
    "ko": "예: 고장 코드를 읽으려고 했습니다.",
    "hi": "जैसे: फ़ॉल्ट कोड पढ़ना।",
-   "id": "Misalnya: saya ingin membaca kode kerusakan."
+   "id": "Misalnya: saya ingin membaca kode kerusakan.",
+   "he": "לדוגמה: רציתי לקרוא את קודי התקלות."
   }
  },
  {
@@ -180,7 +187,8 @@
    "ja": "初めてでした",
    "ko": "처음이었습니다",
    "hi": "यह पहली बार था",
-   "id": "Ini pertama kalinya"
+   "id": "Ini pertama kalinya",
+   "he": "זו הייתה הפעם הראשונה"
   }
  },
  {
@@ -203,7 +211,8 @@
    "ja": "以前は動いていました",
    "ko": "전에는 됐습니다",
    "hi": "पहले यह चलता था",
-   "id": "Dulu berfungsi"
+   "id": "Dulu berfungsi",
+   "he": "זה עבד בעבר"
   }
  },
  {
@@ -226,7 +235,8 @@
    "ja": "毎回起こります",
    "ko": "매번 일어납니다",
    "hi": "यह हर बार होता है",
-   "id": "Terjadi setiap kali"
+   "id": "Terjadi setiap kali",
+   "he": "זה קורה בכל פעם"
   }
  },
  {
@@ -249,7 +259,8 @@
    "ja": "レポートにあなたの情報は含まれません。名前もナンバーも車台番号もありません。含まれるのは、エラー、システム、Bluetooth が許可されているか、アダプターと車の種類、車への最後の要求です。",
    "ko": "보고서에는 사용자에 관한 내용이 없습니다. 이름, 번호판, 차대번호가 들어가지 않습니다. 오류, 시스템, Bluetooth 허용 여부, 어댑터와 차의 종류, 차에 보낸 마지막 요청만 들어 있습니다.",
    "hi": "रिपोर्ट में आपके बारे में कुछ नहीं है: न नाम, न नंबर प्लेट, न चेसिस नंबर। इसमें त्रुटि, सिस्टम, Bluetooth की अनुमति है या नहीं, अडैप्टर और कार का प्रकार और कार को भेजे गए आखिरी अनुरोध हैं।",
-   "id": "Laporan tidak memuat apa pun tentangmu: tanpa nama, pelat nomor, atau nomor rangka. Isinya kesalahan, sistem dan apakah Bluetooth diizinkan, jenis adaptor dan mobil, serta permintaan terakhir ke mobil."
+   "id": "Laporan tidak memuat apa pun tentangmu: tanpa nama, pelat nomor, atau nomor rangka. Isinya kesalahan, sistem dan apakah Bluetooth diizinkan, jenis adaptor dan mobil, serta permintaan terakhir ke mobil.",
+   "he": "הדוח לא אומר עליך כלום: אין שם, אין לוחית רישוי, אין VIN. הוא מכיל את השגיאה, את המערכת והאם Bluetooth מאושר, את סוג המתאם והרכב ואת הבקשות האחרונות לרכב."
   }
  },
  {
@@ -272,7 +283,8 @@
    "ja": "送信時、どのウェブサイトとも同じようにサーバーにはIPアドレスが見えます。レポートには入りません。",
    "ko": "보낼 때 서버는 다른 웹사이트처럼 IP 주소를 봅니다. 보고서에는 들어가지 않습니다.",
    "hi": "भेजते समय सर्वर को आपका IP पता दिखता है, जैसे हर वेबसाइट को। वह रिपोर्ट में नहीं जाता।",
-   "id": "Saat mengirim, server melihat alamat IP-mu, seperti setiap situs web. Alamat itu tidak masuk ke laporan."
+   "id": "Saat mengirim, server melihat alamat IP-mu, seperti setiap situs web. Alamat itu tidak masuk ke laporan.",
+   "he": "בזמן השליחה, השרת רואה את כתובת ה-IP שלך, כמו כל אתר אינטרנט. זה לא נכנס לדוח."
   }
  },
  {
@@ -295,7 +307,8 @@
    "ja": "GitHub では報告は公開され、アカウントが必要です。",
    "ko": "GitHub에서는 신고가 공개되며 계정이 필요합니다.",
    "hi": "GitHub पर रिपोर्ट सबको दिखती है और खाता चाहिए।",
-   "id": "Di GitHub laporan bersifat publik dan perlu akun."
+   "id": "Di GitHub laporan bersifat publik dan perlu akun.",
+   "he": "ב-GitHub הדוח הוא ציבורי וצריך חשבון."
   }
  },
  {
@@ -318,7 +331,8 @@
    "ja": "送信される内容",
    "ko": "무엇이 전송되나요?",
    "hi": "क्या भेजा जाता है?",
-   "id": "Apa yang dikirim?"
+   "id": "Apa yang dikirim?",
+   "he": "מה נשלח?"
   }
  },
  {
@@ -341,7 +355,8 @@
    "ja": "返信を希望する",
    "ko": "답변을 받고 싶어요",
    "hi": "मुझे जवाब चाहिए",
-   "id": "Saya ingin jawaban"
+   "id": "Saya ingin jawaban",
+   "he": "אשמח לתשובה"
   }
  },
  {
@@ -364,7 +379,8 @@
    "ja": "メールアドレス（任意）",
    "ko": "이메일 주소 (선택)",
    "hi": "आपका ईमेल पता (ज़रूरी नहीं)",
-   "id": "Alamat email kamu (opsional)"
+   "id": "Alamat email kamu (opsional)",
+   "he": "כתובת הדוא\"ל שלך (אופציונלי)"
   }
  },
  {
@@ -387,7 +403,8 @@
    "ja": "アドレスがレポートに入るため、匿名ではなくなります。",
    "ko": "주소가 보고서에 들어가므로 더 이상 익명이 아닙니다.",
    "hi": "तब पता रिपोर्ट में होगा, इसलिए वह गुमनाम नहीं रहेगी।",
-   "id": "Alamat itu lalu tercantum di laporan, sehingga tidak lagi anonim."
+   "id": "Alamat itu lalu tercantum di laporan, sehingga tidak lagi anonim.",
+   "he": "הכתובת נמצאת אז בדוח, כך שהיא כבר לא אנונימית."
   }
  },
  {
@@ -410,7 +427,8 @@
    "ja": "匿名で送信",
    "ko": "익명으로 보내기",
    "hi": "बिना नाम के भेजें",
-   "id": "Kirim secara anonim"
+   "id": "Kirim secara anonim",
+   "he": "שלח בעילום שם"
   }
  },
  {
@@ -433,7 +451,8 @@
    "ja": "送信",
    "ko": "보내기",
    "hi": "भेजें",
-   "id": "Kirim"
+   "id": "Kirim",
+   "he": "שלח"
   }
  },
  {
@@ -456,7 +475,8 @@
    "ja": "テキストをコピー",
    "ko": "텍스트 복사",
    "hi": "टेक्स्ट कॉपी करें",
-   "id": "Salin teks"
+   "id": "Salin teks",
+   "he": "העתק טקסט"
   }
  },
  {
@@ -479,7 +499,8 @@
    "ja": "コピーしました。",
    "ko": "복사했습니다.",
    "hi": "कॉपी हो गया।",
-   "id": "Disalin."
+   "id": "Disalin.",
+   "he": "הועתק."
   }
  },
  {
@@ -502,7 +523,8 @@
    "ja": "報告は受け付けられませんでした。コピーするか、GitHub で報告できます。",
    "ko": "신고가 접수되지 않았습니다. 복사하거나 GitHub에서 신고할 수 있습니다.",
    "hi": "रिपोर्ट स्वीकार नहीं हुई। आप इसे कॉपी कर सकते हैं या GitHub पर बता सकते हैं।",
-   "id": "Laporan tidak diterima. Kamu bisa menyalinnya atau melaporkannya di GitHub."
+   "id": "Laporan tidak diterima. Kamu bisa menyalinnya atau melaporkannya di GitHub.",
+   "he": "הדו\"ח לא התקבל. אתה יכול להעתיק אותו או לדווח עליו ב-GitHub."
   }
  },
  {
@@ -525,7 +547,8 @@
    "ja": "セキュリティの欠陥を見つけましたか？こちらから非公開で報告してください。",
    "ko": "보안 취약점을 찾았나요? 여기에서 비공개로 신고해 주세요.",
    "hi": "सुरक्षा की खामी मिली? कृपया यहाँ निजी तौर पर बताएँ।",
-   "id": "Menemukan celah keamanan? Laporkan secara pribadi di sini."
+   "id": "Menemukan celah keamanan? Laporkan secara pribadi di sini.",
+   "he": "מצאתם חור אבטחה? נא לדווח על כך בפרטי כאן."
   }
  },
  {
@@ -548,7 +571,8 @@
    "ja": "ご報告ありがとうございます！",
    "ko": "신고해 주셔서 감사합니다!",
    "hi": "रिपोर्ट के लिए धन्यवाद!",
-   "id": "Terima kasih atas laporanmu!"
+   "id": "Terima kasih atas laporanmu!",
+   "he": "תודה על הדיווח!"
   }
  },
  {
@@ -571,7 +595,8 @@
    "ja": "報告番号:",
    "ko": "신고 번호:",
    "hi": "आपकी रिपोर्ट का नंबर:",
-   "id": "Nomor laporanmu:"
+   "id": "Nomor laporanmu:",
+   "he": "מספר הדיווח שלך:"
   }
  },
  {
@@ -594,7 +619,8 @@
    "ja": "今はインターネットにつながっていません。つながり次第、Caruspex が送信します。",
    "ko": "지금은 인터넷이 안 됩니다. 다시 연결되면 Caruspex가 신고를 보냅니다.",
    "hi": "अभी इंटरनेट नहीं है। वापस आते ही Caruspex रिपोर्ट भेज देगा।",
-   "id": "Sekarang tidak ada internet. Caruspex mengirim laporan begitu tersambung lagi."
+   "id": "Sekarang tidak ada internet. Caruspex mengirim laporan begitu tersambung lagi.",
+   "he": "אין אינטרנט כרגע. Caruspex שולחת את הדוח ברגע שהוא עובד שוב."
   }
  },
  {
@@ -617,7 +643,8 @@
    "ja": "今後は問題を自動的に匿名で報告する",
    "ko": "앞으로 문제를 자동으로 익명 신고",
    "hi": "आगे से समस्याएँ अपने आप बिना नाम के बताएँ",
-   "id": "Mulai sekarang laporkan masalah secara otomatis dan anonim"
+   "id": "Mulai sekarang laporkan masalah secara otomatis dan anonim",
+   "he": "דווח על בעיות באופן אנונימי מעצמו מעתה ואילך"
   }
  },
  {
@@ -640,7 +667,8 @@
    "ja": "何かがうまくいかないとき、確認なしでレポートを送ります。設定でいつでもオフにできます。",
    "ko": "문제가 생기면 묻지 않고 보고서를 보냅니다. 설정에서 언제든지 끌 수 있습니다.",
    "hi": "कुछ काम न करे तो रिपोर्ट बिना पूछे चली जाती है। इसे सेटिंग में कभी भी बंद किया जा सकता है।",
-   "id": "Jika ada yang gagal, laporan dikirim tanpa bertanya. Ini bisa dimatikan kapan saja di pengaturan."
+   "id": "Jika ada yang gagal, laporan dikirim tanpa bertanya. Ini bisa dimatikan kapan saja di pengaturan.",
+   "he": "אם משהו לא עובד, הדוח יוצא בלי לשאול. אתה יכול לכבות את זה בהגדרות בכל עת."
   }
  },
  {
@@ -663,7 +691,8 @@
    "ja": "何かがうまくいかないとき、確認なしでレポートを送ります。ここでいつでもオフにできます。",
    "ko": "문제가 생기면 묻지 않고 보고서를 보냅니다. 여기에서 언제든지 끌 수 있습니다.",
    "hi": "कुछ काम न करे तो रिपोर्ट बिना पूछे चली जाती है। इसे यहाँ कभी भी बंद किया जा सकता है।",
-   "id": "Jika ada yang gagal, laporan dikirim tanpa bertanya. Ini bisa dimatikan kapan saja di sini."
+   "id": "Jika ada yang gagal, laporan dikirim tanpa bertanya. Ini bisa dimatikan kapan saja di sini.",
+   "he": "אם משהו לא עובד, הדוח יוצא בלי לשאול. אתה יכול לכבות את זה כאן בכל עת."
   }
  },
  {
@@ -686,7 +715,8 @@
    "ja": "うまくいかないことがありますか？1回押すだけです。レポートはもうできています。",
    "ko": "잘 안 되는 것이 있나요? 한 번만 누르면 됩니다. 보고서는 이미 준비되어 있습니다.",
    "hi": "कुछ काम नहीं कर रहा? एक क्लिक काफ़ी है, रिपोर्ट तैयार है।",
-   "id": "Ada yang tidak berfungsi? Cukup satu klik, laporannya sudah siap."
+   "id": "Ada yang tidak berfungsi? Cukup satu klik, laporannya sudah siap.",
+   "he": "משהו לא עובד? לחיצה אחת מספיקה, הדוח מוכן."
   }
  },
  {
@@ -709,7 +739,8 @@
    "ja": "オンにする",
    "ko": "켜기",
    "hi": "चालू करें",
-   "id": "Aktifkan"
+   "id": "Aktifkan",
+   "he": "הפעל"
   }
  },
  {
@@ -732,7 +763,8 @@
    "ja": "いいえ",
    "ko": "아니요",
    "hi": "नहीं",
-   "id": "Tidak"
+   "id": "Tidak",
+   "he": "לא"
   }
  },
  {
@@ -755,7 +787,8 @@
    "ja": "自分の報告",
    "ko": "내 신고",
    "hi": "मेरी रिपोर्टें",
-   "id": "Laporan saya"
+   "id": "Laporan saya",
+   "he": "הדיווחים שלי"
   }
  },
  {
@@ -778,7 +811,8 @@
    "ja": "後で送信されます",
    "ko": "나중에 전송됩니다",
    "hi": "बाद में भेजा जाएगा",
-   "id": "Akan dikirim nanti"
+   "id": "Akan dikirim nanti",
+   "he": "יישלח מאוחר יותר"
   }
  },
  {
@@ -801,7 +835,8 @@
    "ja": "削除",
    "ko": "삭제",
    "hi": "हटाएँ",
-   "id": "Hapus"
+   "id": "Hapus",
+   "he": "מחק"
   }
  },
  {
@@ -824,7 +859,8 @@
    "ja": "このリストはこの端末にだけあります。",
    "ko": "이 목록은 이 기기에만 있습니다.",
    "hi": "यह सूची सिर्फ़ इसी डिवाइस पर है।",
-   "id": "Daftar ini hanya ada di perangkat ini."
+   "id": "Daftar ini hanya ada di perangkat ini.",
+   "he": "רשימה זו נמצאת רק במכשיר זה."
   }
  },
  {
@@ -847,7 +883,8 @@
    "ja": "リストを消去",
    "ko": "목록 비우기",
    "hi": "सूची खाली करें",
-   "id": "Kosongkan daftar"
+   "id": "Kosongkan daftar",
+   "he": "נקה רשימה"
   }
  },
  {
@@ -870,7 +907,8 @@
    "ja": "サーバーは現在、報告を受け付けていません。Caruspex が後で自動的に再試行します。",
    "ko": "서버가 지금은 보고를 받지 않습니다. Caruspex가 나중에 자동으로 다시 시도합니다.",
    "hi": "सर्वर अभी रिपोर्ट नहीं ले रहा है। Caruspex बाद में खुद फिर कोशिश करेगा।",
-   "id": "Server sedang tidak menerima laporan. Caruspex akan mencoba lagi nanti dengan sendirinya."
+   "id": "Server sedang tidak menerima laporan. Caruspex akan mencoba lagi nanti dengan sendirinya.",
+   "he": "השרת לא מקבל דיווחים כרגע. Caruspex ינסה שוב מאוחר יותר בעצמו."
   }
  },
  {
@@ -893,7 +931,8 @@
    "ja": "メールで送る",
    "ko": "이메일로 보내기",
    "hi": "ईमेल से भेजें",
-   "id": "Kirim lewat email"
+   "id": "Kirim lewat email",
+   "he": "שליחה בדוא\"ל"
   }
  },
  {
@@ -916,7 +955,8 @@
    "ja": "メールで送ると匿名にはなりません。あなたのメールアドレスが表示されます。",
    "ko": "이메일로 보내면 익명이 아닙니다. 내 이메일 주소가 함께 표시됩니다.",
    "hi": "ईमेल से भेजी गई रिपोर्ट गुमनाम नहीं है: उसमें आपका ईमेल पता दिखता है।",
-   "id": "Lewat email, laporan tidak anonim: alamat emailmu tercantum di dalamnya."
+   "id": "Lewat email, laporan tidak anonim: alamat emailmu tercantum di dalamnya.",
+   "he": "בשליחה בדוא\"ל הדיווח אינו אנונימי: כתובת הדוא\"ל שלך מופיעה בו."
   }
  },
  {
@@ -939,7 +979,8 @@
    "ja": "レポート全体をコピーしました。メールに貼り付けてください。",
    "ko": "전체 보고서를 복사했습니다. 이메일에 붙여 넣어 주세요.",
    "hi": "पूरी रिपोर्ट कॉपी हो गई है। कृपया इसे ईमेल में चिपकाएँ।",
-   "id": "Seluruh laporan sudah disalin. Tempelkan ke dalam email."
+   "id": "Seluruh laporan sudah disalin. Tempelkan ke dalam email.",
+   "he": "הדוח כולו הועתק. נא להדביק אותו בדוא\"ל."
   }
  }
 ]

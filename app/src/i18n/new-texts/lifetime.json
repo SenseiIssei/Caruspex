@@ -19,7 +19,8 @@
    "ja": "平均燃費",
    "ko": "평균 연비",
    "hi": "औसत खपत",
-   "id": "Konsumsi rata-rata"
+   "id": "Konsumsi rata-rata",
+   "he": "צריכה ממוצעת"
   }
  },
  {
@@ -42,7 +43,8 @@
    "ja": "平均速度",
    "ko": "평균 속도",
    "hi": "औसत गति",
-   "id": "Kecepatan rata-rata"
+   "id": "Kecepatan rata-rata",
+   "he": "מהירות ממוצעת"
   }
  },
  {
@@ -65,7 +67,8 @@
    "ja": "走行距離と燃料は未確認です。この応答の構造は、これまで1台の車でしか確認されていません。走行距離計やトリップコンピューターと比べてください。",
    "ko": "주행 거리와 연료량은 확인되지 않았습니다. 이 응답의 구조는 지금까지 차량 한 대에서만 확인되었습니다. 주행거리계 및 트립 컴퓨터와 비교하세요.",
    "hi": "दूरी और ईंधन की पुष्टि नहीं हुई है: इस उत्तर की संरचना अब तक केवल एक कार पर जाँची गई है। इनकी तुलना ओडोमीटर और ट्रिप कंप्यूटर से करें।",
-   "id": "Jarak dan bahan bakar belum dikonfirmasi: susunan jawaban ini baru diperiksa pada satu mobil. Bandingkan dengan odometer dan komputer perjalanan."
+   "id": "Jarak dan bahan bakar belum dikonfirmasi: susunan jawaban ini baru diperiksa pada satu mobil. Bandingkan dengan odometer dan komputer perjalanan.",
+   "he": "מרחק ודלק אינם מאושרים: הפריסה של תשובה זו נבדקה רק במכונית אחת עד כה. השווה אותם עם מד המרחק ומחשב הדרך."
   }
  },
  {
@@ -88,7 +91,8 @@
    "ja": "最近の燃費",
    "ko": "최근 연비",
    "hi": "हाल की खपत",
-   "id": "Konsumsi terakhir"
+   "id": "Konsumsi terakhir",
+   "he": "צריכה אחרונה"
   }
  },
  {
@@ -111,7 +115,8 @@
    "ja": "新車時から",
    "ko": "신차 이후",
    "hi": "कार के नई होने से अब तक",
-   "id": "Sejak mobil masih baru"
+   "id": "Sejak mobil masih baru",
+   "he": "מאז שהרכב היה חדש"
   }
  },
  {
@@ -134,7 +139,8 @@
    "ja": "距離",
    "ko": "거리",
    "hi": "दूरी",
-   "id": "Jarak"
+   "id": "Jarak",
+   "he": "מרחק"
   }
  },
  {
@@ -157,7 +163,8 @@
    "ja": "燃料",
    "ko": "연료",
    "hi": "फ्यूल",
-   "id": "Bahan bakar"
+   "id": "Bahan bakar",
+   "he": "דלק"
   }
  },
  {
@@ -180,7 +187,8 @@
    "ja": "エンジン運転時間",
    "ko": "엔진 가동 시간",
    "hi": "इंजन चलने का समय",
-   "id": "Waktu mesin menyala"
+   "id": "Waktu mesin menyala",
+   "he": "זמן פעולת מנוע"
   }
  },
  {
@@ -203,7 +211,8 @@
    "ja": "読み取る",
    "ko": "읽기",
    "hi": "पढ़ें",
-   "id": "Baca"
+   "id": "Baca",
+   "he": "קרא"
   }
  },
  {
@@ -226,7 +235,8 @@
    "ja": "最近 %1 l/100 km",
    "ko": "최근 %1 l/100 km",
    "hi": "हाल में %1 l/100 km",
-   "id": "terakhir %1 l/100 km"
+   "id": "terakhir %1 l/100 km",
+   "he": "לאחרונה %1 ליטר/100 ק\"מ"
   }
  },
  {
@@ -249,7 +259,8 @@
    "ja": "平均 %1 km/h",
    "ko": "평균 %1 km/h",
    "hi": "औसतन %1 km/h",
-   "id": "rata-rata %1 km/h"
+   "id": "rata-rata %1 km/h",
+   "he": "%1 קמ\"ש בממוצע"
   }
  },
  {
@@ -272,7 +283,8 @@
    "ja": "この車は新車時からの値を出力しません。",
    "ko": "이 차량은 신차 이후의 값을 제공하지 않습니다.",
    "hi": "यह कार नई होने से अब तक के मान नहीं देती।",
-   "id": "Mobil ini tidak memberikan nilai sejak masih baru."
+   "id": "Mobil ini tidak memberikan nilai sejak masih baru.",
+   "he": "המכונית הזו לא נותנת ערכים מאז שהיא הייתה חדשה."
   }
  },
  {
@@ -295,7 +307,8 @@
    "ja": "EUでは2021年から、エンジン車とプラグインハイブリッドの新車は、走行距離と燃料を生涯にわたって記録し、自由に読み取れるようにすることが義務づけられています。",
    "ko": "EU에서는 2021년부터 내연기관 신차와 플러그인 하이브리드가 전체 수명 동안의 거리와 연료를 기록하고 자유롭게 제공해야 합니다.",
    "hi": "EU में 2021 से दहन इंजन या प्लग-इन हाइब्रिड वाली नई कारों को अपने पूरे जीवनकाल की दूरी और ईंधन गिनना और उन्हें खुले रूप से देना अनिवार्य है।",
-   "id": "Di UE, sejak 2021 mobil baru bermesin pembakaran atau hibrida plug-in wajib menghitung jarak dan bahan bakar sepanjang usianya dan menyediakannya secara bebas."
+   "id": "Di UE, sejak 2021 mobil baru bermesin pembakaran atau hibrida plug-in wajib menghitung jarak dan bahan bakar sepanjang usianya dan menyediakannya secara bebas.",
+   "he": "מכוניות חדשות עם מנוע בעירה או הנעה היברידית פלאג-אין נאלצו לספור מרחק ודלק לאורך כל חייהן ולמסור אותם בחופשיות באיחוד האירופי מאז 2021."
   }
  }
 ]

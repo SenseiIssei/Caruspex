@@ -19,7 +19,8 @@
    "zh": "自清除以来",
    "ja": "消去以降",
    "ko": "삭제 이후",
-   "id": "Sejak dihapus"
+   "id": "Sejak dihapus",
+   "he": "מאז המחיקה"
   }
  },
  {
@@ -42,7 +43,8 @@
    "zh": "本次行驶",
    "ja": "今回の走行",
    "ko": "이번 주행",
-   "id": "Perjalanan ini"
+   "id": "Perjalanan ini",
+   "he": "הנסיעה הזו"
   }
  },
  {
@@ -65,7 +67,8 @@
    "zh": "如何完成未完成的自检",
    "ja": "未完了のテストを完了させるには",
    "ko": "미완료 테스트를 끝내는 방법",
-   "id": "Cara menyelesaikan tes yang belum selesai"
+   "id": "Cara menyelesaikan tes yang belum selesai",
+   "he": "כיצד לסיים את המסכים הפתוחים"
   }
  },
  {
@@ -88,7 +91,8 @@
    "zh": "冷启动",
    "ja": "冷間始動",
    "ko": "냉간 시동",
-   "id": "start dingin"
+   "id": "start dingin",
+   "he": "התנעה קרה"
   }
  },
  {
@@ -111,7 +115,8 @@
    "zh": "已关闭",
    "ja": "停止中",
    "ko": "꺼짐",
-   "id": "dimatikan"
+   "id": "dimatikan",
+   "he": "כבוי"
   }
  },
  {
@@ -134,7 +139,8 @@
    "zh": "已完成",
    "ja": "完了",
    "ko": "완료",
-   "id": "selesai"
+   "id": "selesai",
+   "he": "בוצע"
   }
  },
  {
@@ -157,7 +163,8 @@
    "zh": "仍在进行",
    "ja": "実行中",
    "ko": "진행 중",
-   "id": "masih berjalan"
+   "id": "masih berjalan",
+   "he": "עדיין פועל"
   }
  },
  {
@@ -180,7 +187,8 @@
    "zh": "本次行驶：%2 项自检中已完成 %1 项，%3 项已关闭。已关闭表示当前条件不满足（例如外部温度或油量），这不是故障。",
    "ja": "今回の走行：%2 件中 %1 件のテストが完了、%3 件が停止中。停止中とは、今は条件が合わないこと（外気温や燃料の量など）を意味し、故障ではありません。",
    "ko": "이번 주행: %2개 테스트 중 %1개 완료, %3개 꺼짐. 꺼짐은 지금 조건이 맞지 않는다는 뜻이며(예: 외부 온도나 연료량) 고장이 아닙니다.",
-   "id": "Pada perjalanan ini: %1 dari %2 tes selesai, %3 dimatikan. Dimatikan berarti kondisinya sedang tidak cocok (misalnya suhu luar atau isi tangki); itu bukan kerusakan."
+   "id": "Pada perjalanan ini: %1 dari %2 tes selesai, %3 dimatikan. Dimatikan berarti kondisinya sedang tidak cocok (misalnya suhu luar atau isi tangki); itu bukan kerusakan.",
+   "he": "בכונן הזה: %1 מתוך %2 צגים בוצעו, %3 כבוי. כבוי פירושו שהתנאים אינם מתאימים כרגע (טמפרטורה חיצונית או מפלס דלק, למשל); זו לא תקלה."
   }
  }
 ]

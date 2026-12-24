@@ -19,7 +19,8 @@
    "zh": "部件测试",
    "ja": "部品テスト",
    "ko": "부품 검사",
-   "id": "Uji komponen"
+   "id": "Uji komponen",
+   "he": "בדיקות רכיבים"
   }
  },
  {
@@ -42,7 +43,8 @@
    "zh": "允许 %1 到 %2",
    "ja": "許容範囲 %1〜%2",
    "ko": "허용 %1~%2",
-   "id": "diizinkan %1 sampai %2"
+   "id": "diizinkan %1 sampai %2",
+   "he": "מותר %1 ל-%2"
   }
  },
  {
@@ -65,7 +67,8 @@
    "zh": "最多 %1",
    "ja": "最大 %1",
    "ko": "최대 %1",
-   "id": "paling tinggi %1"
+   "id": "paling tinggi %1",
+   "he": "לכל היותר %1"
   }
  },
  {
@@ -88,7 +91,8 @@
    "zh": "至少 %1",
    "ja": "最小 %1",
    "ko": "최소 %1",
-   "id": "paling rendah %1"
+   "id": "paling rendah %1",
+   "he": "לפחות %1"
   }
  },
  {
@@ -111,7 +115,8 @@
    "zh": "超出限值。请检查该部件。",
    "ja": "限度を超えています。部品を点検してもらってください。",
    "ko": "한계를 벗어났어요. 부품을 점검받으세요.",
-   "id": "Di luar batas. Periksakan komponennya."
+   "id": "Di luar batas. Periksakan komponennya.",
+   "he": "מחוץ לגבולות. בדוק את הרכיב."
   }
  },
  {
@@ -134,7 +139,8 @@
    "zh": "每次结果都更接近限值。请尽快检查该部件。",
    "ja": "結果が出るたびに限度に近づいています。早めに部品を点検してもらってください。",
    "ko": "결과가 나올 때마다 한계에 가까워져요. 곧 부품을 점검받으세요.",
-   "id": "Makin dekat ke batas di setiap hasil. Segera periksakan komponennya."
+   "id": "Makin dekat ke batas di setiap hasil. Segera periksakan komponennya.",
+   "he": "מתקרב לגבול עם כל תוצאה. בדוק את הרכיב בהקדם."
   }
  },
  {
@@ -157,7 +163,8 @@
    "zh": "截至 %1",
    "ja": "%1 時点",
    "ko": "%1 기준",
-   "id": "Per %1"
+   "id": "Per %1",
+   "he": "As of %1"
   }
  },
  {
@@ -180,7 +187,8 @@
    "zh": "余量 %1 %",
    "ja": "余裕 %1 %",
    "ko": "여유 %1 %",
-   "id": "sisa %1 %"
+   "id": "sisa %1 %",
+   "he": "%1 % מרווח גחון"
   }
  },
  {
@@ -203,7 +211,8 @@
    "zh": "车辆会自行测试其部件（模式 06）。余量表示最近一次测量值距离较近限值有多远，曲线表示它随各次结果的变化。",
    "ja": "車は自分で部品をテストしています（モード 06）。余裕は最後の測定値が近いほうの限度からどれだけ離れているか、線はそれが結果ごとにどう変わったかを示します。",
    "ko": "차는 스스로 부품을 검사해요(모드 06). 여유는 마지막 측정값이 가까운 한계에서 얼마나 떨어져 있는지, 선은 결과에 따라 어떻게 변했는지 보여줘요.",
-   "id": "Mobil menguji komponennya sendiri (mode 06). Sisa menunjukkan seberapa jauh nilai terakhir dari batas terdekat, garis menunjukkan perubahannya dari hasil ke hasil."
+   "id": "Mobil menguji komponennya sendiri (mode 06). Sisa menunjukkan seberapa jauh nilai terakhir dari batas terdekat, garis menunjukkan perubahannya dari hasil ke hasil.",
+   "he": "המכונית בודקת את מרכיביה בעצמה (מצב 06). מרווח הראש אומר כמה רחוק הערך האחרון שנמדד מהגבול הקרוב יותר, הקו כיצד זה השתנה עם התוצאות."
   }
  },
  {
@@ -226,7 +235,8 @@
    "zh": "还没有保存的部件测试",
    "ja": "保存された部品テストはまだありません",
    "ko": "아직 저장된 부품 검사가 없어요",
-   "id": "Belum ada uji komponen tersimpan"
+   "id": "Belum ada uji komponen tersimpan",
+   "he": "עדיין לא נשמרה בדיקת רכיב"
   }
  },
  {
@@ -249,7 +259,8 @@
    "zh": "健康检查和部件测试页面会把测量值保存在这里。从第三次结果起，Caruspex 会显示某个值是否正在接近限值。",
    "ja": "健康チェックと部品テストのページは測定値をここに保存します。3 回目の結果から、値が限度に向かっているかどうかを Caruspex が示します。",
    "ko": "상태 점검과 부품 검사 페이지가 측정값을 여기에 저장해요. 세 번째 결과부터 값이 한계로 가고 있는지 Caruspex가 보여줘요.",
-   "id": "Pemeriksaan kesehatan dan halaman uji komponen menyimpan nilainya di sini. Mulai hasil ketiga, Caruspex menunjukkan apakah suatu nilai menuju batasnya."
+   "id": "Pemeriksaan kesehatan dan halaman uji komponen menyimpan nilainya di sini. Mulai hasil ketiga, Caruspex menunjukkan apakah suatu nilai menuju batasnya.",
+   "he": "בדיקת תקינות ודף בדיקות הרכיב מאחסנים את הערכים שלהם כאן. מהתוצאה השלישית ואילך, Caruspex מראה אם ​​ערך הולך אל הגבול שלו."
   }
  },
  {
@@ -272,7 +283,8 @@
    "zh": "正在接近限值",
    "ja": "限度に近づいています",
    "ko": "한계에 가까워지고 있어요",
-   "id": "Makin dekat ke batas"
+   "id": "Makin dekat ke batas",
+   "he": "מתקרב לגבול"
   }
  },
  {
@@ -295,7 +307,8 @@
    "zh": "仍然通过，但每次结果都比上一次更接近限值。车库的“部件测试”中可以查看变化过程。",
    "ja": "まだ合格ですが、結果は毎回前より限度に近づいています。推移はガレージの「部品テスト」で見られます。",
    "ko": "아직 합격이지만 결과가 매번 이전보다 한계에 가까워요. 차고의 부품 검사에서 기록을 볼 수 있어요.",
-   "id": "Masih lulus, tetapi setiap hasil lebih dekat ke batas daripada sebelumnya. Garasi menampilkan riwayatnya di Uji komponen."
+   "id": "Masih lulus, tetapi setiap hasil lebih dekat ke batas daripada sebelumnya. Garasi menampilkan riwayatnya di Uji komponen.",
+   "he": "עדיין עבר, אבל כל תוצאה קרובה יותר לגבול מהקודמת. המוסך מציג את ההיסטוריה תחת מבחני רכיבים."
   }
  }
 ]

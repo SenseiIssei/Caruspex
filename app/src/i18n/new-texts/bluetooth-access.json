@@ -19,7 +19,8 @@
    "ja": "Android はもう確認を表示しません。アプリの設定で「権限」をタップし、アクセスを許可してください。Caruspex に戻ると自動で続きます。",
    "ko": "Android가 다시 묻지 않습니다. 앱 설정에서 권한을 누르고 접근을 허용하세요. Caruspex로 돌아오면 저절로 이어집니다.",
    "hi": "Android दोबारा नहीं पूछेगा। ऐप की सेटिंग में अनुमतियाँ पर टैप करके पहुँच की अनुमति दें। Caruspex में लौटने पर काम अपने आप आगे बढ़ता है।",
-   "id": "Android tidak akan bertanya lagi. Di setelan aplikasi, ketuk Izin lalu izinkan akses. Kembali di Caruspex, prosesnya berlanjut sendiri."
+   "id": "Android tidak akan bertanya lagi. Di setelan aplikasi, ketuk Izin lalu izinkan akses. Kembali di Caruspex, prosesnya berlanjut sendiri.",
+   "he": "אנדרואיד לא שואלת שוב. בהגדרות האפליקציה, הקש על הרשאות ואפשר את הגישה. בחזרה ב-Caruspex זה ממשיך מעצמו."
   }
  },
  {
@@ -42,7 +43,8 @@
    "ja": "アプリの設定を開く",
    "ko": "앱 설정 열기",
    "hi": "ऐप की सेटिंग खोलें",
-   "id": "Buka setelan aplikasi"
+   "id": "Buka setelan aplikasi",
+   "he": "פתח הגדרות אפליקציה"
   }
  }
 ]

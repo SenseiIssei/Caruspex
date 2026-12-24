@@ -19,7 +19,8 @@
    "ja": "保存されたガレージを今は開けません",
    "ko": "저장된 차고를 지금 열 수 없습니다",
    "hi": "सहेजा गया गैराज अभी नहीं खुल रहा है",
-   "id": "Garasi yang tersimpan sedang tidak bisa dibuka"
+   "id": "Garasi yang tersimpan sedang tidak bisa dibuka",
+   "he": "לא ניתן לפתוח את המוסך השמור כעת"
   }
  },
  {
@@ -42,7 +43,8 @@
    "ja": "バックアップなど、別のプログラムがファイルを使用している可能性があります。失われるものはありません。Caruspex は再試行し、このセッションの記録を後から追加します。",
    "ko": "백업 같은 다른 프로그램이 파일을 사용 중일 수 있습니다. 잃어버리는 것은 없습니다. Caruspex가 다시 시도한 뒤 이번 세션에서 기록한 내용을 추가합니다.",
    "hi": "शायद कोई दूसरा प्रोग्राम फ़ाइल को रोके हुए है, जैसे बैकअप। कुछ नहीं खोता: Caruspex फिर कोशिश करता है और इस सत्र में दर्ज बातें जोड़ देता है।",
-   "id": "Mungkin program lain sedang memakai berkas itu, misalnya pencadangan. Tidak ada yang hilang: Caruspex mencoba lagi lalu menambahkan catatan dari sesi ini."
+   "id": "Mungkin program lain sedang memakai berkas itu, misalnya pencadangan. Tidak ada yang hilang: Caruspex mencoba lagi lalu menambahkan catatan dari sesi ini.",
+   "he": "אולי תוכנה אחרת מחזיקה את הקובץ, גיבוי למשל. שום דבר לא אבוד: Caruspex מנסה שוב ואז מוסיף את מה שהסשן הזה ציין."
   }
  }
 ]

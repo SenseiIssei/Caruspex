@@ -19,7 +19,8 @@
    "zh": "新故障码：%1",
    "ja": "新しい故障コード：%1",
    "ko": "새 고장 코드: %1",
-   "id": "Kode kerusakan baru: %1"
+   "id": "Kode kerusakan baru: %1",
+   "he": "קוד תקלה חדש: %1"
   }
  },
  {
@@ -42,7 +43,8 @@
    "zh": "测量时留意新的故障码",
    "ja": "測定中に新しい故障コードを見張る",
    "ko": "측정 중 새 고장 코드 살피기",
-   "id": "Pantau kode kerusakan baru selama pengukuran"
+   "id": "Pantau kode kerusakan baru selama pengukuran",
+   "he": "צפה ב-קודי תקלה חדש בזמן המדידה"
   }
  },
  {
@@ -65,7 +67,8 @@
    "zh": "Caruspex 每 30 秒在两次读数之间查询一次待定故障。出现新故障码时会立即提示，往往在发动机故障灯亮起之前。测量加速时会暂停。",
    "ja": "Caruspex は 30 秒ごとに、測定の合間に保留中の故障を問い合わせます。新しいコードが出るとすぐに知らせます。エンジン警告灯が点く前に分かることもよくあります。加速の測定中は休止します。",
    "ko": "Caruspex는 30초마다 측정 사이에 보류 중인 고장을 조회합니다. 새 코드가 나타나면 바로 알려 주며, 엔진 경고등이 켜지기 전인 경우가 많습니다. 가속을 측정하는 동안에는 쉽니다.",
-   "id": "Setiap 30 detik Caruspex menanyakan kerusakan tertunda di antara dua pembacaan. Jika muncul kode baru, Caruspex langsung memberi tahu, sering kali sebelum lampu check engine menyala. Saat akselerasi diukur, ini dihentikan sementara."
+   "id": "Setiap 30 detik Caruspex menanyakan kerusakan tertunda di antara dua pembacaan. Jika muncul kode baru, Caruspex langsung memberi tahu, sering kali sebelum lampu check engine menyala. Saat akselerasi diukur, ini dihentikan sementara.",
+   "he": "כל 30 שניות Caruspex מבקשת תקלות ממתינות בין שתי קריאות. כאשר מופיע קוד חדש הוא אומר זאת בבת אחת, לעתים קרובות לפני שנורית המנוע נדלקת. זה נח בזמן מדידת התאוצה."
   }
  },
  {
@@ -88,7 +91,8 @@
    "zh": "目前无法查询新的故障码，仍以最后一次已知状态为准。",
    "ja": "現在、新しい故障コードを問い合わせできません。最後に確認した状態が引き続き有効です。",
    "ko": "지금은 새 고장 코드를 조회할 수 없으며, 마지막으로 확인된 상태가 유지됩니다.",
-   "id": "Kode kerusakan baru saat ini tidak dapat ditanyakan, keadaan terakhir yang diketahui tetap berlaku."
+   "id": "Kode kerusakan baru saat ini tidak dapat ditanyakan, keadaan terakhir yang diketahui tetap berlaku.",
+   "he": "קודי תקלה חדש לא ניתן לקרוא כרגע, המצב האחרון הידוע עדיין עומד על כנו."
   }
  }
 ]

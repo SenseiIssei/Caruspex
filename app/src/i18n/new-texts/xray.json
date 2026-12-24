@@ -19,7 +19,8 @@
    "ja": "透視ビュー",
    "ko": "투시 보기",
    "hi": "एक्स-रे व्यू",
-   "id": "Tampilan tembus"
+   "id": "Tampilan tembus",
+   "he": "תצוגת רנטגן"
   }
  },
  {
@@ -42,7 +43,8 @@
    "ja": "透視ビュー",
    "ko": "투시 보기",
    "hi": "एक्स-रे व्यू",
-   "id": "Tampilan tembus"
+   "id": "Tampilan tembus",
+   "he": "תצוגת רנטגן"
   }
  },
  {
@@ -65,7 +67,8 @@
    "ja": "透視ビューを開く",
    "ko": "투시 보기 열기",
    "hi": "एक्स-रे व्यू खोलें",
-   "id": "Buka tampilan tembus"
+   "id": "Buka tampilan tembus",
+   "he": "פתח תצוגת רנטגן"
   }
  },
  {
@@ -88,7 +91,8 @@
    "ja": "3Dで見る",
    "ko": "3D로 보기",
    "hi": "3D में देखें",
-   "id": "Lihat dalam 3D"
+   "id": "Lihat dalam 3D",
+   "he": "הצג בתלת-ממד"
   }
  },
  {
@@ -111,7 +115,8 @@
    "ja": "%1 / %2",
    "ko": "%1 / %2",
    "hi": "%2 में से %1",
-   "id": "%1 dari %2"
+   "id": "%1 dari %2",
+   "he": "%1 of %2"
   }
  },
  {
@@ -134,7 +139,8 @@
    "ja": "車の3Dモデル。矢印キーで回転、Shift＋矢印キーで移動、プラスとマイナスでズームします。",
    "ko": "자동차 3D 모델. 화살표 키로 돌리고, Shift와 화살표로 옮기며, 더하기와 빼기로 확대합니다.",
    "hi": "कार का 3D मॉडल। ऐरो की घुमाती हैं, Shift के साथ ऐरो खिसकाती हैं, प्लस और माइनस ज़ूम करते हैं।",
-   "id": "Model 3D mobil. Tombol panah memutar, Shift dengan panah menggeser, plus dan minus memperbesar."
+   "id": "Model 3D mobil. Tombol panah memutar, Shift dengan panah menggeser, plus dan minus memperbesar.",
+   "he": "דגם תלת מימד של המכונית. מקשי החצים מסובבים אותו, Shift עם מקשי החצים מזיז אותו, פלוס ומינוס זום."
   }
  },
  {
@@ -157,7 +163,8 @@
    "ja": "表示をリセット",
    "ko": "보기 초기화",
    "hi": "व्यू रीसेट करें",
-   "id": "Atur ulang tampilan"
+   "id": "Atur ulang tampilan",
+   "he": "אפס תצוגה"
   }
  },
  {
@@ -180,7 +187,8 @@
    "ja": "パワートレイン",
    "ko": "구동",
    "hi": "ड्राइव",
-   "id": "Penggerak"
+   "id": "Penggerak",
+   "he": "נסיעה"
   }
  },
  {
@@ -203,7 +211,8 @@
    "ja": "パワートレインCAN",
    "ko": "파워트레인 CAN",
    "hi": "पावरट्रेन CAN",
-   "id": "CAN powertrain"
+   "id": "CAN powertrain",
+   "he": "CAN הנעה"
   }
  },
  {
@@ -226,7 +235,8 @@
    "ja": "サンプルの車",
    "ko": "예시 차량",
    "hi": "उदाहरण कार",
-   "id": "Mobil contoh"
+   "id": "Mobil contoh",
+   "he": "רכב לדוגמה"
   }
  },
  {
@@ -249,7 +259,8 @@
    "ja": "3Dモデルを読み込み中 ...",
    "ko": "3D 모델을 불러오는 중 ...",
    "hi": "3D मॉडल लोड हो रहा है ...",
-   "id": "Memuat model 3D ..."
+   "id": "Memuat model 3D ...",
+   "he": "טוען את מודל התלת מימד..."
   }
  },
  {
@@ -272,7 +283,8 @@
    "ja": "診断CAN",
    "ko": "진단 CAN",
    "hi": "डायग्नोस्टिक CAN",
-   "id": "CAN diagnostik"
+   "id": "CAN diagnostik",
+   "he": "CAN אבחון"
   }
  },
  {
@@ -295,7 +307,8 @@
    "ja": "この端末はWebGLを表示できないため、シンプルな側面図を表示します。",
    "ko": "이 기기는 WebGL을 표시할 수 없어 간단한 측면 보기를 보여 줍니다.",
    "hi": "यह डिवाइस WebGL नहीं दिखा सकता, इसलिए यहाँ सरल साइड व्यू है।",
-   "id": "Perangkat ini tidak bisa menampilkan WebGL, jadi ini tampilan samping sederhana."
+   "id": "Perangkat ini tidak bisa menampilkan WebGL, jadi ini tampilan samping sederhana.",
+   "he": "המכשיר הזה לא יכול להציג WebGL, אז הנה התצוגה הצדדית הפשוטה."
   }
  },
  {
@@ -318,7 +331,8 @@
    "ja": "このコントロールユニットには故障が記録されています。",
    "ko": "이 제어 장치에 고장이 저장되어 있습니다.",
    "hi": "इस कंट्रोल यूनिट में फ़ॉल्ट सेव हैं।",
-   "id": "Unit kontrol ini menyimpan kesalahan."
+   "id": "Unit kontrol ini menyimpan kesalahan.",
+   "he": "יחידת בקרה זה מכיל תקלות מאוחסנות."
   }
  },
  {
@@ -341,7 +355,8 @@
    "ja": "ボディを透かして見る：エンジン、タンクやバッテリー、コントロールユニットの位置と、Caruspexが今読んでいるもの。",
    "ko": "차체를 투시해 봅니다: 엔진, 연료 탱크나 배터리, 제어 장치가 어디 있는지, Caruspex가 지금 무엇을 읽는지.",
    "hi": "बॉडी के आर-पार देखें: इंजन, टंकी या बैटरी और कंट्रोल यूनिट कहाँ हैं, और Caruspex अभी क्या पढ़ रहा है।",
-   "id": "Lihat menembus bodi: di mana mesin, tangki atau baterai dan unit kontrol berada, dan apa yang sedang dibaca Caruspex."
+   "id": "Lihat menembus bodi: di mana mesin, tangki atau baterai dan unit kontrol berada, dan apa yang sedang dibaca Caruspex.",
+   "he": "ראה דרך הגוף: היכן יושבים המנוע, הטנק או הסוללה ויחידת הבקרה ומה Caruspex קורא כרגע."
   }
  },
  {
@@ -364,7 +379,8 @@
    "ja": "レイヤー",
    "ko": "레이어",
    "hi": "लेयर",
-   "id": "Lapisan"
+   "id": "Lapisan",
+   "he": "שכבות"
   }
  },
  {
@@ -387,7 +403,8 @@
    "ja": "電装",
    "ko": "전기 장치",
    "hi": "इलेक्ट्रिकल",
-   "id": "Kelistrikan"
+   "id": "Kelistrikan",
+   "he": "חשמל"
   }
  },
  {
@@ -410,7 +427,8 @@
    "ja": "電気モーター",
    "ko": "전기 모터",
    "hi": "इलेक्ट्रिक मोटर",
-   "id": "Motor listrik"
+   "id": "Motor listrik",
+   "he": "מנוע חשמלי"
   }
  },
  {
@@ -433,7 +451,8 @@
    "ja": "まず接続してください。するとチェックで車のどこに問題があるか分かります。",
    "ko": "먼저 연결하세요. 그러면 점검에서 차의 어디에 문제가 있는지 보여 줍니다.",
    "hi": "पहले कनेक्ट करें, फिर जाँच दिखाएगी कि कार में कहाँ कुछ है।",
-   "id": "Hubungkan dulu, lalu pemeriksaan menunjukkan di mana ada masalah pada mobil."
+   "id": "Hubungkan dulu, lalu pemeriksaan menunjukkan di mana ada masalah pada mobil.",
+   "he": "התחבר קודם, ואז הסימון מראה היכן במכונית משהו לא בסדר."
   }
  },
  {
@@ -456,7 +475,8 @@
    "ja": "故障",
    "ko": "고장",
    "hi": "फ़ॉल्ट",
-   "id": "Kesalahan"
+   "id": "Kesalahan",
+   "he": "תקלות"
   }
  },
  {
@@ -479,7 +499,8 @@
    "ja": "高電圧",
    "ko": "고전압",
    "hi": "हाई वोल्टेज",
-   "id": "Tegangan tinggi"
+   "id": "Tegangan tinggi",
+   "he": "מתח גבוה"
   }
  },
  {
@@ -502,7 +523,8 @@
    "ja": "高電圧バッテリー",
    "ko": "고전압 배터리",
    "hi": "हाई वोल्टेज बैटरी",
-   "id": "Baterai tegangan tinggi"
+   "id": "Baterai tegangan tinggi",
+   "he": "סוללת מתח גבוה"
   }
  },
  {
@@ -525,7 +547,8 @@
    "ja": "Kライン",
    "ko": "K 라인",
    "hi": "K-लाइन",
-   "id": "K-line"
+   "id": "K-line",
+   "he": "K-Line"
   }
  },
  {
@@ -548,7 +571,8 @@
    "ja": "ボディ",
    "ko": "차체",
    "hi": "बॉडी",
-   "id": "Bodi"
+   "id": "Bodi",
+   "he": "מרכב"
   }
  },
  {
@@ -571,7 +595,8 @@
    "ja": "触媒",
    "ko": "촉매 변환기",
    "hi": "कैटेलिटिक कन्वर्टर",
-   "id": "Katalis"
+   "id": "Katalis",
+   "he": "ממיר קטליטי"
   }
  },
  {
@@ -594,7 +619,8 @@
    "ja": "故障の記録はなく、見つかったコントロールユニットはすべて正常です。",
    "ko": "저장된 고장이 없고, 찾은 제어 장치가 모두 정상입니다.",
    "hi": "कोई फ़ॉल्ट सेव नहीं है और मिली हर कंट्रोल यूनिट ठीक है।",
-   "id": "Tidak ada kesalahan tersimpan dan setiap unit kontrol yang ditemukan baik."
+   "id": "Tidak ada kesalahan tersimpan dan setiap unit kontrol yang ditemukan baik.",
+   "he": "לא נשמרה כל תקלה, וכל יחידת בקרה שנמצא בסדר."
   }
  },
  {
@@ -617,7 +643,8 @@
    "ja": "ボディCAN",
    "ko": "컴포트 CAN",
    "hi": "कम्फ़र्ट CAN",
-   "id": "CAN kenyamanan"
+   "id": "CAN kenyamanan",
+   "he": "CAN נוחות"
   }
  },
  {
@@ -640,7 +667,8 @@
    "ja": "燃料と高電圧",
    "ko": "연료와 고전압",
    "hi": "ईंधन और हाई वोल्टेज",
-   "id": "Bahan bakar dan tegangan tinggi"
+   "id": "Bahan bakar dan tegangan tinggi",
+   "he": "דלק ומתח גבוה"
   }
  },
  {
@@ -663,7 +691,8 @@
    "ja": "燃料",
    "ko": "연료",
    "hi": "ईंधन",
-   "id": "Bahan bakar"
+   "id": "Bahan bakar",
+   "he": "דלק"
   }
  },
  {
@@ -686,7 +715,8 @@
    "ja": "ライブ値をオフ",
    "ko": "실시간 값 끄기",
    "hi": "लाइव वैल्यू बंद",
-   "id": "Matikan nilai langsung"
+   "id": "Matikan nilai langsung",
+   "he": "כבה נתונים חיים"
   }
  },
  {
@@ -709,7 +739,8 @@
    "ja": "未接続",
    "ko": "아직 연결 안 됨",
    "hi": "अभी कनेक्ट नहीं",
-   "id": "BELUM TERHUBUNG"
+   "id": "BELUM TERHUBUNG",
+   "he": "עדיין לא מחובר"
   }
  },
  {
@@ -732,7 +763,8 @@
    "ja": "接続すると、ここにコントロールユニットが表示されます。",
    "ko": "연결하면 여기에 제어 장치가 나타납니다.",
    "hi": "कनेक्ट करने के बाद कंट्रोल यूनिट यहाँ दिखेंगी।",
-   "id": "Setelah terhubung, unit kontrol muncul di sini."
+   "id": "Setelah terhubung, unit kontrol muncul di sini.",
+   "he": "לאחר חיבור, יחידת הבקרה מופיע כאן."
   }
  },
  {
@@ -755,7 +787,8 @@
    "ja": "ネットワーク",
    "ko": "네트워크",
    "hi": "नेटवर्क",
-   "id": "Jaringan"
+   "id": "Jaringan",
+   "he": "רשת"
   }
  },
  {
@@ -778,7 +811,8 @@
    "ja": "何も見つかりません",
    "ko": "발견된 것 없음",
    "hi": "कुछ नहीं मिला",
-   "id": "Tidak ada temuan"
+   "id": "Tidak ada temuan",
+   "he": "לא נמצא דבר"
   }
  },
  {
@@ -801,7 +835,8 @@
    "ja": "まだ探していません。コントロールユニットを探すと、各ユニットが取り付け位置に表示されます。",
    "ko": "아직 찾지 않았습니다. 제어 장치 찾기를 하면 각 장치가 제자리에 표시됩니다.",
    "hi": "अभी खोजा नहीं गया। कंट्रोल यूनिट खोजें हर यूनिट को उसकी जगह पर दिखाता है।",
-   "id": "Belum dicari. Cari unit kontrol menampilkan setiap unit di tempatnya."
+   "id": "Belum dicari. Cari unit kontrol menampilkan setiap unit di tempatnya.",
+   "he": "עדיין לא חיפשו. Find יחידת בקרה מציג כל יחידה במקומה."
   }
  },
  {
@@ -824,7 +859,8 @@
    "ja": "OBDコネクター",
    "ko": "OBD 소켓",
    "hi": "OBD सॉकेट",
-   "id": "Soket OBD"
+   "id": "Soket OBD",
+   "he": "שקע OBD"
   }
  },
  {
@@ -847,7 +883,8 @@
    "ja": "自分の車かデモカーに接続すると、モデルがその形、コントロールユニット、故障を表示します。",
    "ko": "내 차나 데모 차에 연결하면 모델이 차의 모양, 제어 장치, 고장을 보여 줍니다.",
    "hi": "अपनी कार या डेमो कार से कनेक्ट करें, फिर मॉडल उसका आकार, उसकी कंट्रोल यूनिट और फ़ॉल्ट दिखाएगा।",
-   "id": "Hubungkan ke mobil Anda atau mobil demo, lalu model menampilkan bentuknya, unit kontrolnya, dan kesalahannya."
+   "id": "Hubungkan ke mobil Anda atau mobil demo, lalu model menampilkan bentuknya, unit kontrolnya, dan kesalahannya.",
+   "he": "התחבר למכונית שלך או לרכב ההדגמה, ואז הדגם מראה את צורתו, יחידת בקרה ואת התקלות שלו."
   }
  },
  {
@@ -870,7 +907,8 @@
    "ja": "ドラッグで回転、ホイールでズーム、右ボタンで移動。",
    "ko": "드래그로 회전, 휠로 확대, 오른쪽 버튼으로 이동.",
    "hi": "खींचकर घुमाएँ, व्हील से ज़ूम करें, दाएँ बटन से खिसकाएँ।",
-   "id": "Seret untuk memutar, gulir untuk zoom, tombol kanan untuk menggeser."
+   "id": "Seret untuk memutar, gulir untuk zoom, tombol kanan untuk menggeser.",
+   "he": "גרור כדי להפוך, גלול כדי להגדיל, לחצן ימני של העכבר כדי לזוז."
   }
  },
  {
@@ -893,7 +931,8 @@
    "ja": "問い合わせ中 ...",
    "ko": "묻는 중 ...",
    "hi": "पूछा जा रहा है ...",
-   "id": "menanyakan ..."
+   "id": "menanyakan ...",
+   "he": "שואל..."
   }
  },
  {
@@ -916,7 +955,8 @@
    "ja": "全長 %1 m、全幅 %2 m、全高 %3 m、ホイールベース %4 m",
    "ko": "길이 %1 m, 너비 %2 m, 높이 %3 m, 휠베이스 %4 m",
    "hi": "%1 मी लंबी, %2 मी चौड़ी, %3 मी ऊँची, व्हीलबेस %4 मी",
-   "id": "panjang %1 m, lebar %2 m, tinggi %3 m, jarak sumbu roda %4 m"
+   "id": "panjang %1 m, lebar %2 m, tinggi %3 m, jarak sumbu roda %4 m",
+   "he": "%1 מ' אורך, %2 מ' רוחב, %3 מ' גובה, בסיס גלגלים %4 מ'"
   }
  }
 ]

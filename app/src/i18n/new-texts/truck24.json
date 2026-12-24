@@ -19,7 +19,8 @@
    "ja": "トラック",
    "ko": "트럭",
    "hi": "ट्रक",
-   "id": "Truk"
+   "id": "Truk",
+   "he": "משאית"
   }
  },
  {
@@ -42,7 +43,8 @@
    "ja": "各コントロールユニットの警告灯と故障を読み取り、続けて冷却水、オイル、電源電圧、尿素水、DPF、吸気の値を受信します。各値には 3 色の信号と短い理由が付きます。",
    "ko": "모든 제어 장치의 경고등과 고장을 읽은 뒤 데이터를 수신합니다: 냉각수, 오일, 전원 전압, 요소수, 미립자 필터, 흡기. 값마다 신호등 표시와 짧은 이유가 붙습니다.",
    "hi": "हर कंट्रोल यूनिट के चेतावनी लैंप और फ़ॉल्ट पढ़ता है, फिर सुनता है: कूलेंट, ऑयल, सिस्टम वोल्टेज, AdBlue, पार्टिकुलेट फ़िल्टर और चार्ज एयर। हर मान को एक छोटे कारण के साथ ट्रैफ़िक लाइट मिलती है।",
-   "id": "Membaca lampu peringatan dan kesalahan setiap unit kontrol, lalu ikut mendengarkan: cairan pendingin, oli, tegangan sistem, AdBlue, filter partikel, dan udara masuk. Setiap nilai mendapat lampu lalu lintas dengan alasan singkat."
+   "id": "Membaca lampu peringatan dan kesalahan setiap unit kontrol, lalu ikut mendengarkan: cairan pendingin, oli, tegangan sistem, AdBlue, filter partikel, dan udara masuk. Setiap nilai mendapat lampu lalu lintas dengan alasan singkat.",
+   "he": "קורא את נורות האזהרה והתקלות של כל יחידת בקרה ואז מקשיב: נוזל קירור, שמן, מתח מערכת, DEF, מסנן חלקיקים ואוויר טעינה. כל ערך מקבל רמזור עם סיבה קצרה."
   }
  },
  {
@@ -65,7 +67,8 @@
    "ja": "エンジンを暖めてアイドリングさせた状態が最適です。コントロールユニットは自分から値を送信しており、Caruspex は受信するだけで車両には何も変更を加えません。",
    "ko": "엔진이 따뜻한 상태로 공회전할 때가 가장 좋습니다. 제어 장치가 값을 스스로 보내며, Caruspex는 듣기만 하고 차량에서 아무것도 바꾸지 않습니다.",
    "hi": "सबसे अच्छा गर्म इंजन के साथ आइडल पर। कंट्रोल यूनिट अपने मान खुद भेजती हैं, Caruspex सिर्फ़ सुनता है और गाड़ी में कुछ नहीं बदलता।",
-   "id": "Paling baik dengan mesin panas dalam kondisi idle. Unit kontrol mengirim nilainya sendiri; Caruspex hanya mendengarkan dan tidak mengubah apa pun pada kendaraan."
+   "id": "Paling baik dengan mesin panas dalam kondisi idle. Unit kontrol mengirim nilainya sendiri; Caruspex hanya mendengarkan dan tidak mengubah apa pun pada kendaraan.",
+   "he": "הכי טוב עם מנוע חם במצב סרק. יחידת הבקרה שולחים את הערכים שלהם בעצמם; Caruspex רק מקשיב ולא משנה דבר ברכב."
   }
  },
  {
@@ -88,7 +91,8 @@
    "ja": "電源系統：%1 V 系、バッテリー電圧から判別。",
    "ko": "전기 계통: %1 V, 배터리 전압으로 인식했습니다.",
    "hi": "इलेक्ट्रिकल सिस्टम: %1 V, बैटरी वोल्टेज से पहचाना गया।",
-   "id": "Sistem kelistrikan: %1 V, dikenali dari tegangan aki."
+   "id": "Sistem kelistrikan: %1 V, dikenali dari tegangan aki.",
+   "he": "מערכת חשמל: %1 V, מוכרת מה-מתח מצבר ."
   }
  },
  {
@@ -111,7 +115,8 @@
    "ja": "コントロールユニット",
    "ko": "제어 장치",
    "hi": "कंट्रोल यूनिट",
-   "id": "Unit kontrol"
+   "id": "Unit kontrol",
+   "he": "יחידות בקרה"
   }
  },
  {
@@ -134,7 +139,8 @@
    "ja": "エンジン稼働時間と燃料消費",
    "ko": "엔진 작동 시간과 연료 소비",
    "hi": "इंजन घंटे और ईंधन",
-   "id": "Jam mesin dan konsumsi"
+   "id": "Jam mesin dan konsumsi",
+   "he": "שעות מנוע ודלק"
   }
  },
  {
@@ -157,7 +163,8 @@
    "ja": "中古トラックチェック",
    "ko": "중고 트럭 점검",
    "hi": "पुराने ट्रक की जाँच",
-   "id": "Cek truk bekas"
+   "id": "Cek truk bekas",
+   "he": "בדיקת משאית משומשת"
   }
  },
  {
@@ -180,7 +187,8 @@
    "ja": "エンジン稼働時間",
    "ko": "엔진 작동 시간",
    "hi": "इंजन घंटे",
-   "id": "Jam mesin"
+   "id": "Jam mesin",
+   "he": "שעות מנוע"
   }
  },
  {
@@ -203,7 +211,8 @@
    "ja": "アイドリング率",
    "ko": "공회전 비율",
    "hi": "आइडल हिस्सा",
-   "id": "Porsi idle"
+   "id": "Porsi idle",
+   "he": "חלק זמן סרק"
   }
  },
  {
@@ -226,7 +235,8 @@
    "ja": "エンジン稼働 1 時間あたりの走行距離",
    "ko": "엔진 작동 시간당 킬로미터",
    "hi": "प्रति इंजन घंटा किलोमीटर",
-   "id": "Kilometer per jam mesin"
+   "id": "Kilometer per jam mesin",
+   "he": "קילומטרים לשעת מנוע"
   }
  },
  {
@@ -249,7 +259,8 @@
    "ja": "平均燃料消費",
    "ko": "평균 연료 소비",
    "hi": "औसत ईंधन खपत",
-   "id": "Konsumsi rata-rata"
+   "id": "Konsumsi rata-rata",
+   "he": "צריכת דלק ממוצעת"
   }
  },
  {
@@ -272,7 +283,8 @@
    "ja": "燃料消費",
    "ko": "연료 소비",
    "hi": "ईंधन खपत",
-   "id": "Konsumsi bahan bakar"
+   "id": "Konsumsi bahan bakar",
+   "he": "צריכת דלק"
   }
  },
  {
@@ -295,7 +307,8 @@
    "ja": "現在 %1 件、過去 %2 件",
    "ko": "현재 %1개, 과거 %2개",
    "hi": "%1 सक्रिय, %2 पहले सक्रिय",
-   "id": "%1 aktif, %2 sebelumnya aktif"
+   "id": "%1 aktif, %2 sebelumnya aktif",
+   "he": "%1 פעיל, %2 פעיל בעבר"
   }
  },
  {
@@ -318,7 +331,8 @@
    "ja": "VIN を記録しているすべてのコントロールユニット（エンジン、メーターパネル、タコグラフ）から読み取ります。食い違う場合は、部品が別の車両のものです。",
    "ko": "VIN을 저장하는 모든 제어 장치에서 읽습니다: 엔진, 계기판, 타코그래프. 서로 다르면 어떤 부품이 다른 차량에서 온 것입니다.",
    "hi": "हर उस कंट्रोल यूनिट से जो इसे सहेजती है: इंजन, इंस्ट्रूमेंट क्लस्टर, टैकोग्राफ़। अगर ये अलग हों, तो कोई पुर्ज़ा किसी दूसरी गाड़ी का है।",
-   "id": "Dari setiap unit kontrol yang menyimpannya: mesin, panel instrumen, tachograph. Kalau berbeda, ada komponen yang berasal dari kendaraan lain."
+   "id": "Dari setiap unit kontrol yang menyimpannya: mesin, panel instrumen, tachograph. Kalau berbeda, ada komponen yang berasal dari kendaraan lain.",
+   "he": "מכל יחידת בקרה שמאחסן אחד: מנוע, אשכול מכשירים, טכוגרף. אם הם שונים, חלק מגיע מרכב אחר."
   }
  },
  {
@@ -341,7 +355,8 @@
    "ja": "各コントロールユニットのメーカー、型式、シリアル番号、ソフトウェア。請求書との照合用です。",
    "ko": "모든 제어 장치의 제조사, 모델, 일련번호, 소프트웨어. 영수증과 대조하는 데 씁니다.",
    "hi": "हर कंट्रोल यूनिट का निर्माता, मॉडल, सीरियल नंबर और सॉफ़्टवेयर, बिलों से मिलान के लिए।",
-   "id": "Pabrikan, model, nomor seri, dan software setiap unit kontrol, untuk dicocokkan dengan nota."
+   "id": "Pabrikan, model, nomor seri, dan software setiap unit kontrol, untuk dicocokkan dengan nota.",
+   "he": "יצרן, דגם, מספר סידורי ותוכנה של כל יחידת בקרה , להשוואה עם חשבוניות."
   }
  },
  {
@@ -364,7 +379,8 @@
    "ja": "メーターパネル、エンジンコントロールユニット、タコグラフは別々にカウントしています。食い違う場合は、何かが改ざんまたは交換されている可能性があります。",
    "ko": "계기판, 엔진 제어 장치, 타코그래프는 각각 따로 집계합니다. 서로 다르면 무언가를 조작했거나 교체했을 수 있습니다.",
    "hi": "इंस्ट्रूमेंट क्लस्टर, इंजन कंट्रोल यूनिट और टैकोग्राफ़ अलग-अलग गिनते हैं। अगर ये अलग हों, तो शायद कुछ बदला गया है या उससे छेड़छाड़ हुई है।",
-   "id": "Panel instrumen, unit kontrol mesin, dan tachograph menghitung secara terpisah. Kalau berbeda, mungkin ada yang diubah atau diganti."
+   "id": "Panel instrumen, unit kontrol mesin, dan tachograph menghitung secara terpisah. Kalau berbeda, mungkin ada yang diubah atau diganti.",
+   "he": "ספירת אשכול מכשירים, מנוע יחידת בקרה וטכוגרף בנפרד. אם הם שונים, ייתכן שמשהו השתנה או הוחלף."
   }
  },
  {
@@ -387,7 +403,8 @@
    "ja": "稼働時間と走行距離の比較、アイドリング率、エンジンの全期間の燃料消費。",
    "ko": "엔진 수명 전체에 걸친 시간 대비 주행 거리, 공회전 비율, 연료 소비.",
    "hi": "घंटे बनाम किलोमीटर, आइडल हिस्सा और इंजन की पूरी उम्र में ईंधन खपत।",
-   "id": "Jam dibanding kilometer, porsi idle, dan konsumsi bahan bakar selama seluruh umur mesin."
+   "id": "Jam dibanding kilometer, porsi idle, dan konsumsi bahan bakar selama seluruh umur mesin.",
+   "he": "שעות מול קילומטרים, נתח הסרק וצריכת הדלק לאורך כל חיי המנוע."
   }
  },
  {
@@ -410,7 +427,8 @@
    "ja": "故障とランプ",
    "ko": "고장과 경고등",
    "hi": "फ़ॉल्ट और लैंप",
-   "id": "Kesalahan dan lampu"
+   "id": "Kesalahan dan lampu",
+   "he": "תקלות ונוריות"
   }
  },
  {
@@ -433,7 +451,8 @@
    "ja": "各コントロールユニットの現在と過去の故障、4 つのランプ、前回の消去時期。",
    "ko": "모든 제어 장치의 현재 및 과거 고장, 네 가지 경고등, 마지막 삭제 시점.",
    "hi": "हर कंट्रोल यूनिट के सक्रिय और पुराने फ़ॉल्ट, चारों लैंप और मेमोरी आख़िरी बार कब मिटाई गई।",
-   "id": "Kesalahan aktif dan sebelumnya dari setiap unit kontrol, keempat lampu, dan kapan memori terakhir dihapus."
+   "id": "Kesalahan aktif dan sebelumnya dari setiap unit kontrol, keempat lampu, dan kapan memori terakhir dihapus.",
+   "he": "תקלות פעילות ותקלות קודמות של כל יחידת בקרה , ארבעת הנורות ומתי הזיכרון נוקה לאחרונה."
   }
  },
  {
@@ -456,7 +475,8 @@
    "ja": "10 秒間の受信：冷却水、油圧、電源電圧、尿素水、DPF。",
    "ko": "10초간 수신: 냉각수, 오일 압력, 전원 전압, 요소수, 미립자 필터.",
    "hi": "दस सेकंड सुनना: कूलेंट, ऑयल प्रेशर, सिस्टम वोल्टेज, AdBlue और पार्टिकुलेट फ़िल्टर।",
-   "id": "Sepuluh detik mendengarkan: cairan pendingin, tekanan oli, tegangan sistem, AdBlue, dan filter partikel."
+   "id": "Sepuluh detik mendengarkan: cairan pendingin, tekanan oli, tegangan sistem, AdBlue, dan filter partikel.",
+   "he": "עשר שניות של האזנה: נוזל קירור, לחץ שמן, מתח מערכת, DEF ומסנן חלקיקים."
   }
  },
  {
@@ -479,7 +499,8 @@
    "ja": "イグニッションをオンにし、できれば停車したままエンジンをかけてください。チェックは 30 秒ほどで終わり、車両には何も変更を加えません。",
    "ko": "시동 스위치를 켜고, 가능하면 정차 상태에서 엔진을 켜 두세요. 점검은 약 30초가 걸리며 차량에서 아무것도 바꾸지 않습니다.",
    "hi": "इग्निशन चालू, अच्छा हो कि गाड़ी खड़ी हो और इंजन चल रहा हो। जाँच में लगभग आधा मिनट लगता है और गाड़ी में कुछ नहीं बदलता।",
-   "id": "Kunci kontak menyala, idealnya dengan mesin hidup dalam keadaan diam. Pemeriksaan butuh sekitar setengah menit dan tidak mengubah apa pun pada kendaraan."
+   "id": "Kunci kontak menyala, idealnya dengan mesin hidup dalam keadaan diam. Pemeriksaan butuh sekitar setengah menit dan tidak mengubah apa pun pada kendaraan.",
+   "he": "הצתה פועלת, באופן אידיאלי כשהמנוע פועל בעמידה. הבדיקה אורכת כחצי דקה ואינה משנה דבר ברכב."
   }
  },
  {
@@ -502,7 +523,8 @@
    "ja": "中古トラックをチェック",
    "ko": "중고 트럭 점검하기",
    "hi": "पुराना ट्रक जाँचें",
-   "id": "Periksa truk bekas"
+   "id": "Periksa truk bekas",
+   "he": "בדוק משאית משומשת"
   }
  },
  {
@@ -525,7 +547,8 @@
    "ja": "トラックやバスを購入する前の現車確認用：全コントロールユニットの VIN と走行距離は一致しているか、エンジン稼働時間、アイドリング、燃料消費はそれに合っているか。結果として、3 色の信号による判定、売り手への質問、購入用の PDF が得られます。",
    "ko": "트럭이나 버스를 사기 전 차량 확인용: 모든 제어 장치의 VIN과 주행 거리가 일치하는지, 엔진 작동 시간, 공회전, 연료 소비가 그에 맞는지 봅니다. 결과로 신호등 평가, 판매자에게 할 질문, 구매용 PDF가 나옵니다.",
    "hi": "ट्रक या बस खरीदने से पहले इंस्पेक्शन के लिए: क्या सभी कंट्रोल यूनिट के VIN और ओडोमीटर रीडिंग मेल खाते हैं, और क्या इंजन घंटे, आइडलिंग और ईंधन खपत उनसे मेल खाते हैं? नतीजे में मिलती है एक ट्रैफ़िक लाइट, विक्रेता के लिए सवाल और खरीद के लिए एक PDF।",
-   "id": "Untuk cek unit sebelum membeli truk atau bus: apakah VIN dan odometer semua unit kontrol cocok, dan apakah jam mesin, idle, dan konsumsi bahan bakar sesuai dengannya? Hasilnya berupa lampu lalu lintas, pertanyaan untuk penjual, dan PDF untuk pembelian."
+   "id": "Untuk cek unit sebelum membeli truk atau bus: apakah VIN dan odometer semua unit kontrol cocok, dan apakah jam mesin, idle, dan konsumsi bahan bakar sesuai dengannya? Hasilnya berupa lampu lalu lintas, pertanyaan untuk penjual, dan PDF untuk pembelian.",
+   "he": "לצפייה לפני קניית משאית או אוטובוס: האם ה-VIN ומדדי המרחק של כל יחידת בקרה מסכימים, והאם שעות המנוע, הסרק והדלק מתאימים להם? התוצאה היא רמזור, השאלות למוכר וקובץ PDF לרכישה."
   }
  },
  {
@@ -548,7 +571,8 @@
    "ja": "このチェックは読み取るだけです。故障を消去せず、カウンターをリセットせず、車両には何も変更を加えないので、売り手も安心して同意できます。",
    "ko": "이 점검은 읽기만 합니다. 고장을 삭제하거나 카운터를 초기화하지 않고 차량에서 아무것도 바꾸지 않으므로, 판매자도 안심하고 동의할 수 있습니다.",
    "hi": "जाँच सिर्फ़ पढ़ती है। यह न कोई फ़ॉल्ट मिटाती है, न कोई काउंटर रीसेट करती है, न गाड़ी में कुछ बदलती है, इसलिए विक्रेता बेफ़िक्र होकर हाँ कह सकता है।",
-   "id": "Pemeriksaan ini hanya membaca. Tidak menghapus kesalahan, tidak mereset penghitung, dan tidak mengubah apa pun pada kendaraan, jadi penjual bisa setuju tanpa khawatir."
+   "id": "Pemeriksaan ini hanya membaca. Tidak menghapus kesalahan, tidak mereset penghitung, dan tidak mengubah apa pun pada kendaraan, jadi penjual bisa setuju tanpa khawatir.",
+   "he": "הצ'ק קורא רק. הוא לא ממחק תקלות, לא מאפס מונים ולא משנה דבר ברכב, כך שהמוכר יכול להסכים ללא חשש."
   }
  },
  {
@@ -571,7 +595,8 @@
    "ja": "チェックで分からないこと",
    "ko": "이 점검으로 알 수 없는 것",
    "hi": "जाँच क्या नहीं देख सकती",
-   "id": "Yang tidak bisa dilihat pemeriksaan ini"
+   "id": "Yang tidak bisa dilihat pemeriksaan ini",
+   "he": "מה הבדיקה לא יכולה לראות"
   }
  },
  {
@@ -594,7 +619,8 @@
    "ja": "メーターパネルは交換や再プログラムができ、故障メモリーは消去できます。タコグラフのメモリー、メーカー独自のカウンター、フレーム、ブレーキ、タイヤの状態は、どのコントロールユニットにも見えません。",
    "ko": "계기판은 교체하거나 다시 프로그래밍할 수 있고 고장 메모리는 삭제할 수 있습니다. 타코그래프의 메모리, 제조사 고유 카운터, 프레임, 브레이크, 타이어의 상태는 어떤 제어 장치도 보여 주지 않습니다.",
    "hi": "इंस्ट्रूमेंट क्लस्टर बदला या दोबारा प्रोग्राम किया जा सकता है और फ़ॉल्ट मेमोरी मिटाई जा सकती है। टैकोग्राफ़ की मेमोरी, निर्माता के अपने काउंटर और चेसिस, ब्रेक व टायरों की हालत कोई कंट्रोल यूनिट नहीं दिखाती।",
-   "id": "Panel instrumen bisa diganti atau diprogram ulang, dan memori kesalahan bisa dihapus. Tidak ada unit kontrol yang menunjukkan memori tachograph, penghitung khusus pabrikan, atau kondisi rangka, rem, dan ban."
+   "id": "Panel instrumen bisa diganti atau diprogram ulang, dan memori kesalahan bisa dihapus. Tidak ada unit kontrol yang menunjukkan memori tachograph, penghitung khusus pabrikan, atau kondisi rangka, rem, dan ban.",
+   "he": "ניתן להחליף או לתכנת אשכול מכשירים מחדש ולנקות זיכרון תקלות. אין יחידת בקרה מציג את זיכרון הטכוגרף, מונים ספציפיים ליצרן או את מצב המסגרת, הבלמים והצמיגים."
   }
  },
  {
@@ -617,7 +643,8 @@
    "ja": "アイドリング %1 %",
    "ko": "공회전 %1 %",
    "hi": "आइडल पर %1 %",
-   "id": "%1 % saat idle"
+   "id": "%1 % saat idle",
+   "he": "%1 % במצב סרק"
   }
  },
  {
@@ -640,7 +667,8 @@
    "ja": "エンジン稼働 1 時間あたり %1 km",
    "ko": "엔진 작동 시간당 %1 km",
    "hi": "प्रति इंजन घंटा %1 km",
-   "id": "%1 km per jam mesin"
+   "id": "%1 km per jam mesin",
+   "he": "%1 ק\"מ לשעת מנוע"
   }
  },
  {
@@ -663,7 +691,8 @@
    "ja": "ほかに過去の故障 %1 件",
    "ko": "그 외 과거 고장 %1개",
    "hi": "साथ में %1 पहले सक्रिय",
-   "id": "ditambah %1 yang sebelumnya aktif"
+   "id": "ditambah %1 yang sebelumnya aktif",
+   "he": "בנוסף %1 פעיל בעבר"
   }
  },
  {
@@ -686,7 +715,8 @@
    "ja": "プログラム内の模擬トラック：エンジン、トランスミッション、ブレーキ、メーターパネル、タコグラフが J1939 バスにつながり、現在の故障 2 件と過去の故障 2 件があります。",
    "ko": "프로그램 안의 가상 트럭: J1939 버스에 엔진, 변속기, 브레이크, 계기판, 타코그래프가 있으며, 현재 고장 2개와 과거 고장 2개가 있습니다.",
    "hi": "प्रोग्राम के अंदर एक सिम्युलेटेड ट्रक: J1939 बस पर इंजन, ट्रांसमिशन, ब्रेक, इंस्ट्रूमेंट क्लस्टर और टैकोग्राफ़, दो सक्रिय और दो पुराने फ़ॉल्ट के साथ।",
-   "id": "Truk simulasi di dalam program: mesin, transmisi, rem, panel instrumen, dan tachograph di bus J1939, dengan dua kesalahan aktif dan dua kesalahan sebelumnya."
+   "id": "Truk simulasi di dalam program: mesin, transmisi, rem, panel instrumen, dan tachograph di bus J1939, dengan dua kesalahan aktif dan dua kesalahan sebelumnya.",
+   "he": "משאית מדומה בתוך התוכנית: מנוע, תיבת הילוכים, בלמים, אשכול מכשירים וטכוגרף באוטובוס J1939, עם שתי תקלות אקטיביות ושתי תקלות קודמות."
   }
  }
 ]

@@ -19,7 +19,8 @@
    "ja": "すべて合っていましたか？あなたのレポートで、Caruspex がこの車で使えるかどうかが他の人にも分かります。",
    "ko": "모두 맞았나요? 보고서를 보내면 Caruspex가 이 차에서 작동하는지 다른 사람들도 알 수 있습니다.",
    "hi": "क्या सब सही था? आपकी रिपोर्ट से दूसरों को पता चलता है कि Caruspex इस कार पर चलता है या नहीं।",
-   "id": "Apakah semuanya benar? Laporanmu menunjukkan kepada orang lain apakah Caruspex berfungsi di mobil ini."
+   "id": "Apakah semuanya benar? Laporanmu menunjukkan kepada orang lain apakah Caruspex berfungsi di mobil ini.",
+   "he": "הכל היה בסדר? הדוח שלך מראה לאחרים אם Caruspex עובד על המכונית הזו."
   }
  },
  {
@@ -42,7 +43,8 @@
    "ja": "テストレポートを作成",
    "ko": "테스트 보고서 만들기",
    "hi": "टेस्ट रिपोर्ट बनाएँ",
-   "id": "Buat laporan uji"
+   "id": "Buat laporan uji",
+   "he": "כתוב דוח בדיקה"
   }
  },
  {
@@ -65,7 +67,8 @@
    "ja": "テストレポート",
    "ko": "테스트 보고서",
    "hi": "टेस्ट रिपोर्ट",
-   "id": "Laporan uji"
+   "id": "Laporan uji",
+   "he": "דוח בדיקה"
   }
  },
  {
@@ -88,7 +91,8 @@
    "ja": "はい",
    "ko": "예",
    "hi": "हाँ",
-   "id": "Ya"
+   "id": "Ya",
+   "he": "כן"
   }
  },
  {
@@ -111,7 +115,8 @@
    "ja": "いいえ",
    "ko": "아니요",
    "hi": "नहीं",
-   "id": "Tidak"
+   "id": "Tidak",
+   "he": "לא"
   }
  },
  {
@@ -134,7 +139,8 @@
    "ja": "分からない",
    "ko": "모름",
    "hi": "पता नहीं",
-   "id": "Tidak tahu"
+   "id": "Tidak tahu",
+   "he": "לא בטוח"
   }
  },
  {
@@ -157,7 +163,8 @@
    "ja": "車は正しく認識されましたか？",
    "ko": "차량이 올바르게 인식되었나요?",
    "hi": "क्या कार सही पहचानी गई?",
-   "id": "Apakah mobil dikenali dengan benar?"
+   "id": "Apakah mobil dikenali dengan benar?",
+   "he": "האם המכונית מזוהה נכון?"
   }
  },
  {
@@ -180,7 +187,8 @@
    "ja": "Caruspex ではエンジン警告灯が点灯しています。合っていますか？",
    "ko": "Caruspex에 따르면 엔진 경고등이 켜져 있습니다. 맞나요?",
    "hi": "Caruspex के अनुसार इंजन लाइट जल रही है। क्या यह सही है?",
-   "id": "Caruspex menyatakan lampu mesin menyala. Benarkah?"
+   "id": "Caruspex menyatakan lampu mesin menyala. Benarkah?",
+   "he": "Caruspex אומר שנורית המנוע דולקת. האם זה נכון?"
   }
  },
  {
@@ -203,7 +211,8 @@
    "ja": "Caruspex ではエンジン警告灯が消えています。合っていますか？",
    "ko": "Caruspex에 따르면 엔진 경고등이 꺼져 있습니다. 맞나요?",
    "hi": "Caruspex के अनुसार इंजन लाइट बंद है। क्या यह सही है?",
-   "id": "Caruspex menyatakan lampu mesin mati. Benarkah?"
+   "id": "Caruspex menyatakan lampu mesin mati. Benarkah?",
+   "he": "Caruspex אומר שנורית המנוע כבויה. האם זה נכון?"
   }
  },
  {
@@ -226,7 +235,8 @@
    "ja": "うまくいかなかったこと、間違っていたことは？（任意）",
    "ko": "무엇이 안 되었거나 틀렸나요? (선택)",
    "hi": "क्या नहीं चला या गलत था? (वैकल्पिक)",
-   "id": "Apa yang tidak berhasil atau salah? (opsional)"
+   "id": "Apa yang tidak berhasil atau salah? (opsional)",
+   "he": "מה לא עבד או לא בסדר? (אופציונלי)"
   }
  },
  {
@@ -249,7 +259,8 @@
    "ja": "故障コードをレポートに含める",
    "ko": "보고서에 고장 코드 포함",
    "hi": "रिपोर्ट में फ़ॉल्ट कोड शामिल करें",
-   "id": "Sertakan kode kerusakan dalam laporan"
+   "id": "Sertakan kode kerusakan dalam laporan",
+   "he": "כלול את ה-קודי תקלה בדוח"
   }
  },
  {
@@ -272,7 +283,8 @@
    "ja": "レポートの内容",
    "ko": "보고서 내용",
    "hi": "रिपोर्ट में यह है",
-   "id": "Ini isi laporannya"
+   "id": "Ini isi laporannya",
+   "he": "זה מופיע בדוח"
   }
  },
  {
@@ -295,7 +307,8 @@
    "ja": "Caruspex は車台番号もナンバープレートも書き込みません。レポートは、あなたが送信するまで外に出ません。",
    "ko": "Caruspex는 차대번호나 번호판을 넣지 않습니다. 보고서는 직접 보낼 때만 나갑니다.",
    "hi": "Caruspex इसमें न चेसिस नंबर लिखता है, न नंबर प्लेट। रिपोर्ट तभी जाती है जब आप उसे भेजते हैं।",
-   "id": "Caruspex tidak mencantumkan nomor rangka maupun pelat nomor. Laporan baru keluar saat kamu mengirimnya."
+   "id": "Caruspex tidak mencantumkan nomor rangka maupun pelat nomor. Laporan baru keluar saat kamu mengirimnya.",
+   "he": "Caruspex לא שם בו לא את ה-VIN ולא את לוחית המספר. הדוח יוצא רק כאשר אתה שולח אותו."
   }
  },
  {
@@ -318,7 +331,8 @@
    "ja": "GitHub ではレポートは公開され、アカウントが必要です。メールの場合は、受信者にあなたのアドレスが表示されます。",
    "ko": "GitHub에서는 보고서가 공개되며 계정이 필요합니다. 메일로 보내면 받는 사람에게 메일 주소가 보입니다.",
    "hi": "GitHub पर रिपोर्ट सार्वजनिक होती है और खाता चाहिए। मेल में पाने वाले को आपका पता दिखता है।",
-   "id": "Di GitHub laporan bersifat publik dan perlu akun. Lewat email, penerima melihat alamat emailmu."
+   "id": "Di GitHub laporan bersifat publik dan perlu akun. Lewat email, penerima melihat alamat emailmu.",
+   "he": "ב-GitHub הדוח הוא ציבורי וצריך חשבון. עם דואר, הנמען רואה את כתובת הדואר שלך."
   }
  },
  {
@@ -341,7 +355,8 @@
    "ja": "メールで送る",
    "ko": "메일로 보내기",
    "hi": "ईमेल से भेजें",
-   "id": "Kirim lewat email"
+   "id": "Kirim lewat email",
+   "he": "שלח במייל"
   }
  },
  {
@@ -364,7 +379,8 @@
    "ja": "GitHub で開く",
    "ko": "GitHub에서 열기",
    "hi": "GitHub पर खोलें",
-   "id": "Buka di GitHub"
+   "id": "Buka di GitHub",
+   "he": "פתח ב-GitHub"
   }
  },
  {
@@ -387,7 +403,8 @@
    "ja": "レポートをコピーしました。メールに貼り付けてください。",
    "ko": "보고서를 복사했습니다. 메일에 붙여 넣어 주세요.",
    "hi": "रिपोर्ट कॉपी हो गई। कृपया उसे मेल में चिपकाएँ।",
-   "id": "Laporan sudah disalin. Tempelkan ke email."
+   "id": "Laporan sudah disalin. Tempelkan ke email.",
+   "he": "הדוח מועתק. אנא הדבק אותו בדואר."
   }
  }
 ]

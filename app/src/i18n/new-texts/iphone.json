@@ -19,7 +19,8 @@
    "ja": "iPhone と iPad では、アプリは Bluetooth LE と Wi-Fi のアダプターとしか通信できません。クラシック Bluetooth や USB ケーブルのアダプターは、設定でペアリングしてもここでは使えません。",
    "ko": "iPhone과 iPad에서는 앱이 Bluetooth LE 및 Wi-Fi 어댑터와만 통신할 수 있습니다. 클래식 Bluetooth나 USB 케이블 어댑터는 설정에서 페어링해도 여기서 작동하지 않습니다.",
    "hi": "iPhone और iPad ऐप्स को केवल Bluetooth LE और Wi-Fi अडैप्टर से बात करने देते हैं। क्लासिक Bluetooth या USB केबल वाले अडैप्टर यहाँ काम नहीं करते, सेटिंग्स में पेयर करने के बाद भी नहीं।",
-   "id": "iPhone dan iPad hanya mengizinkan aplikasi berbicara dengan adaptor Bluetooth LE dan Wi-Fi. Adaptor dengan Bluetooth klasik atau kabel USB tidak berfungsi di sini, juga setelah dipasangkan di pengaturan."
+   "id": "iPhone dan iPad hanya mengizinkan aplikasi berbicara dengan adaptor Bluetooth LE dan Wi-Fi. Adaptor dengan Bluetooth klasik atau kabel USB tidak berfungsi di sini, juga setelah dipasangkan di pengaturan.",
+   "he": "iPhone ו-iPad מאפשרים לאפליקציות לדבר רק עם מתאמי Bluetooth LE ו-Wi-Fi. מתאמים עם Bluetooth קלאסי או כבל USB לא עובדים כאן, גם לא לאחר הצמדתם בהגדרות."
   }
  },
  {
@@ -42,7 +43,8 @@
    "ja": "Bluetooth アダプターを探しています ...",
    "ko": "블루투스 어댑터를 찾는 중 ...",
    "hi": "ब्लूटूथ अडैप्टर खोजे जा रहे हैं ...",
-   "id": "Mencari adaptor Bluetooth ..."
+   "id": "Mencari adaptor Bluetooth ...",
+   "he": "מחפש מתאמי Bluetooth..."
   }
  },
  {
@@ -65,7 +67,8 @@
    "ja": "Bluetooth アダプターが見つかりません。差し込まれていて、イグニッションはオンですか？",
    "ko": "블루투스 어댑터를 찾지 못했습니다. 꽂혀 있고 시동 키가 켜져 있나요?",
    "hi": "कोई ब्लूटूथ अडैप्टर नहीं मिला। क्या वह लगा है और इग्निशन चालू है?",
-   "id": "Adaptor Bluetooth tidak ditemukan. Apakah sudah terpasang dan kunci kontak menyala?"
+   "id": "Adaptor Bluetooth tidak ditemukan. Apakah sudah terpasang dan kunci kontak menyala?",
+   "he": "לא נמצא מתאם Bluetooth. האם הוא מחובר לחשמל וההצתה פועלת?"
   }
  },
  {
@@ -88,7 +91,8 @@
    "ja": "Bluetooth アダプターを探し、機器には何も送りません。",
    "ko": "블루투스 어댑터를 찾으며 기기에는 아무것도 보내지 않습니다.",
    "hi": "ब्लूटूथ अडैप्टर खोजता है और डिवाइसों को कुछ नहीं भेजता।",
-   "id": "Mencari adaptor Bluetooth dan tidak mengirim apa pun ke perangkat."
+   "id": "Mencari adaptor Bluetooth dan tidak mengirim apa pun ke perangkat.",
+   "he": "מחפש מתאמי Bluetooth ולא שולח כלום למכשירים."
   }
  },
  {
@@ -111,7 +115,8 @@
    "ja": "Bluetooth LE または Wi-Fi 対応の ELM327 アダプターをソケットに差し込みます。",
    "ko": "Bluetooth LE 또는 Wi-Fi를 지원하는 ELM327 어댑터를 소켓에 꽂으세요.",
    "hi": "Bluetooth LE या Wi-Fi वाला ELM327 अडैप्टर सॉकेट में लगाएँ।",
-   "id": "Pasang adaptor ELM327 dengan Bluetooth LE atau Wi-Fi ke soket."
+   "id": "Pasang adaptor ELM327 dengan Bluetooth LE atau Wi-Fi ke soket.",
+   "he": "חבר מתאם ELM327 עם Bluetooth LE או Wi-Fi לשקע."
   }
  }
 ]

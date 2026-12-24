@@ -19,7 +19,8 @@
    "ja": "閉じる",
    "ko": "닫기",
    "hi": "बंद करें",
-   "id": "Tutup"
+   "id": "Tutup",
+   "he": "סגור"
   }
  },
  {
@@ -42,7 +43,8 @@
    "ja": "印刷",
    "ko": "인쇄",
    "hi": "प्रिंट करें",
-   "id": "Cetak"
+   "id": "Cetak",
+   "he": "הדפס"
   }
  },
  {
@@ -65,7 +67,8 @@
    "ja": "PDF として保存",
    "ko": "PDF로 저장",
    "hi": "PDF के रूप में सहेजें",
-   "id": "Simpan sebagai PDF"
+   "id": "Simpan sebagai PDF",
+   "he": "שמור כ-PDF"
   }
  },
  {
@@ -88,7 +91,8 @@
    "ja": "すべてのモデル",
    "ko": "모든 모델",
    "hi": "सभी मॉडल",
-   "id": "Semua model"
+   "id": "Semua model",
+   "he": "כל הדגמים"
   }
  },
  {
@@ -111,7 +115,8 @@
    "ja": "チェックのスコア",
    "ko": "점검 점수",
    "hi": "जाँच के अंक",
-   "id": "Skor pemeriksaan"
+   "id": "Skor pemeriksaan",
+   "he": "בדוק ציונים"
   }
  },
  {
@@ -134,7 +139,8 @@
    "ja": "整備を編集",
    "ko": "정비 항목 편집",
    "hi": "रखरखाव संपादित करें",
-   "id": "Ubah perawatan"
+   "id": "Ubah perawatan",
+   "he": "ערוך פריט טיפול"
   }
  },
  {
@@ -157,7 +163,8 @@
    "ja": "OK",
    "ko": "확인",
    "hi": "ठीक है",
-   "id": "OK"
+   "id": "OK",
+   "he": "אישור"
   }
  },
  {
@@ -180,7 +187,8 @@
    "ja": "Caruspex を支援",
    "ko": "Caruspex 후원하기",
    "hi": "Caruspex का साथ दें",
-   "id": "Dukung Caruspex"
+   "id": "Dukung Caruspex",
+   "he": "תמכו ב-Caruspex"
   }
  },
  {
@@ -203,7 +211,8 @@
    "ja": "Caruspex は無料で、これからも無料です。空いた時間に開発しています。整備工場に行かずに済んだなら、GitHub か Ko-fi で支援していただけるとうれしいです。",
    "ko": "Caruspex는 무료이며 앞으로도 무료입니다. 여가 시간에 개발하고 있습니다. 정비소에 갈 일을 덜어 주었다면 GitHub 또는 Ko-fi에서 후원해 주실 수 있습니다.",
    "hi": "Caruspex मुफ़्त है और मुफ़्त ही रहेगा। यह खाली समय में बनाया जाता है। अगर इससे आपका वर्कशॉप का एक चक्कर बचा, तो आप GitHub या Ko-fi पर मेरा साथ दे सकते हैं।",
-   "id": "Caruspex gratis dan akan tetap gratis. Saya mengembangkannya di waktu luang. Jika aplikasi ini menghemat satu kunjungan ke bengkel, Anda bisa mendukung saya di GitHub atau Ko-fi."
+   "id": "Caruspex gratis dan akan tetap gratis. Saya mengembangkannya di waktu luang. Jika aplikasi ini menghemat satu kunjungan ke bengkel, Anda bisa mendukung saya di GitHub atau Ko-fi.",
+   "he": "Caruspex הוא בחינם ונשאר בחינם. אני מפתח אותו בזמני הפנוי. אם הוא חסך לך נסיעה למוסך, אפשר לתמוך בי ב-GitHub או ב-Ko-fi."
   }
  },
  {
@@ -226,7 +235,8 @@
    "ja": "Ko-fi で支援",
    "ko": "Ko-fi에서 후원",
    "hi": "Ko-fi पर साथ दें",
-   "id": "Dukung di Ko-fi"
+   "id": "Dukung di Ko-fi",
+   "he": "תמיכה ב-Ko-Fi"
   }
  },
  {
@@ -249,7 +259,8 @@
    "ja": "ブラウザーで GitHub または Ko-fi を開きます。",
    "ko": "브라우저에서 GitHub 또는 Ko-fi를 엽니다.",
    "hi": "ब्राउज़र में GitHub या Ko-fi खोलता है।",
-   "id": "Membuka GitHub atau Ko-fi di peramban."
+   "id": "Membuka GitHub atau Ko-fi di peramban.",
+   "he": "פותח את GitHub או את Ko-fi בדפדפן."
   }
  },
  {
@@ -272,7 +283,8 @@
    "ja": "アクティブ %1 件、履歴 %2 件",
    "ko": "활성 %1개, 기록 %2개",
    "hi": "%1 सक्रिय, %2 इतिहास में",
-   "id": "%1 aktif, %2 di riwayat"
+   "id": "%1 aktif, %2 di riwayat",
+   "he": "%1 פעיל, %2 היסטוריה"
   }
  },
  {
@@ -295,7 +307,8 @@
    "ja": "履歴のみ: %1",
    "ko": "기록만: %1",
    "hi": "केवल इतिहास: %1",
-   "id": "hanya riwayat: %1"
+   "id": "hanya riwayat: %1",
+   "he": "היסטוריה בלבד: %1"
   }
  },
  {
@@ -318,7 +331,8 @@
    "ja": "%1 にもう一度問い合わせ中 (%2 / %3) ...",
    "ko": "%1에 한 번 더 물어보는 중(%3개 중 %2번째) ...",
    "hi": "%1 से एक बार फिर पूछ रहे हैं (%3 में से %2) ...",
-   "id": "Menanyai %1 sekali lagi (%2 dari %3) ..."
+   "id": "Menanyai %1 sekali lagi (%2 dari %3) ...",
+   "he": "שואל את %1 פעם נוספת (%2 מתוך %3 ) ..."
   }
  }
 ]
