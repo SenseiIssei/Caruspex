@@ -1021,6 +1021,9 @@ pub struct BluetoothAccess {
     /// not allowed yet. Classic adapters work without it.
     #[serde(default)]
     pub location_needed: bool,
+    /// Refused for good: Android does not ask again, only its settings help.
+    #[serde(default)]
+    pub settings_only: bool,
 }
 
 impl Default for BluetoothAccess {
@@ -1031,6 +1034,7 @@ impl Default for BluetoothAccess {
             granted: true,
             enabled: true,
             location_needed: false,
+            settings_only: false,
         }
     }
 }
@@ -1055,6 +1059,18 @@ pub async fn request_bluetooth_access() -> Result<BluetoothAccess> {
         .map_err(|e| e.to_string())?;
     #[cfg(not(target_os = "android"))]
     Ok(BluetoothAccess::default())
+}
+
+/// Android: the page of this app in the settings, where a permission that
+/// was refused for good can still be given.
+#[tauri::command]
+pub async fn open_app_settings() -> Result<()> {
+    #[cfg(target_os = "android")]
+    return tauri::async_runtime::spawn_blocking(crate::android::open_app_settings)
+        .await
+        .map_err(|e| e.to_string())?;
+    #[cfg(not(target_os = "android"))]
+    Err(String::from("open_app_settings"))
 }
 
 #[tauri::command]

@@ -6992,7 +6992,7 @@ pub static FAMILIES: &[Family] = &[
     Family { key: "FORD", label: Text::new("Ford", "Ford"), brands: "ford|lincoln|mercury", records: FAMILY_FORD, variants: &[], scopes: &[] },
     Family { key: "MAZDA", label: Text::new("Mazda", "Mazda"), brands: "mazda|autozam|eunos|efini|saopenza", records: FAMILY_MAZDA, variants: &[], scopes: &[] },
     Family { key: "GM", label: Text::new("GM (Chevrolet, Buick, Cadillac, GMC)", "GM (Chevrolet, Buick, Cadillac, GMC)"), brands: "chevrolet|chevy|gmc|buick|cadillac|pontiac|saturn|oldsmobile|hummer|holden|generalmotors", records: FAMILY_GM, variants: FAMILY_GM_VARIANTS, scopes: &[] },
-    Family { key: "OPEL", label: Text::new("Opel/Vauxhall", "Opel/Vauxhall"), brands: "opel|vauxhall", records: FAMILY_OPEL, variants: &[], scopes: &[] },
+    Family { key: "OPEL", label: Text::new("Opel/Vauxhall", "Opel/Vauxhall"), brands: "opel|vauxhall|bedford", records: FAMILY_OPEL, variants: &[], scopes: &[] },
     Family { key: "TOYOTA", label: Text::new("Toyota/Lexus", "Toyota/Lexus"), brands: "toyota|lexus|scion", records: FAMILY_TOYOTA, variants: FAMILY_TOYOTA_VARIANTS, scopes: &[] },
     Family { key: "HONDA", label: Text::new("Honda/Acura", "Honda/Acura"), brands: "honda|acura", records: FAMILY_HONDA, variants: FAMILY_HONDA_VARIANTS, scopes: &[] },
     Family { key: "NISSAN", label: Text::new("Nissan/Infiniti", "Nissan/Infiniti"), brands: "nissan|infiniti|datsun", records: FAMILY_NISSAN, variants: FAMILY_NISSAN_VARIANTS, scopes: &[] },

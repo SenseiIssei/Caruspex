@@ -1,25 +1,44 @@
 // Small pieces of the connection page: the permission note, a numbered
 // step, the checklist of the connection assistant, the mode chips and the
 // refresh button.
-import type { CSSProperties } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import type { ConnectHelp } from "../../api";
 import { Icon, type IconName } from "../../components/Icon";
-import { Button, Chip } from "../../components/ui";
+import { Button, Chip, Note } from "../../components/ui";
 import { translator } from "../../i18n";
 import type { Mode } from "./shared";
 
 // Texts of the Android app.
 const ta = translator("caruspex::Android");
+// Texts of the iPhone and iPad app.
+const ti = translator("caruspex::Iphone");
 // Texts that are new in the connection assistant.
 const tc = translator("caruspex::ConnectHelp");
 
-// Android 12 and newer: before the system asks for "nearby devices", the
-// page says why, and where to allow it later when it was refused. Up to
-// Android 11 the same for the location, which only the Bluetooth LE search
-// needs there.
-export function BluetoothPermission({ refused, location, onAllow }: { refused: boolean; location?: boolean; onAllow: () => void }) {
+// Android 12 and newer: why the system asks for "nearby devices", and after a
+// refusal how to allow it. Up to Android 11 the same for the location, which
+// only the Bluetooth LE search needs there. Refused for good, Android does not
+// ask again: then the button opens the settings of the app.
+export function BluetoothPermission({
+  location,
+  refusals,
+  settingsOnly,
+  onAllow,
+  onSettings,
+}: {
+  location: boolean;
+  refusals: number;
+  settingsOnly: boolean;
+  onAllow: () => void;
+  onSettings: () => void;
+}) {
+  // On a phone the button that asked is far below: the answer comes into view.
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (refusals > 0) box.current?.scrollIntoView({ block: "center" });
+  }, [refusals]);
   return (
-    <div className="connect-permission">
+    <div className="connect-permission" ref={box}>
       <div className="connect-permission-head">
         <Icon name="bluetooth" size={18} />
         <span>{location ? ta("Standort für Bluetooth LE") : ta("Zugriff auf Geräte in der Nähe")}</span>
@@ -37,15 +56,41 @@ export function BluetoothPermission({ refused, location, onAllow }: { refused: b
                 "liest keinen Standort und schickt nichts weg.",
             )}
       </div>
-      {refused ? (
-        <div className="hint">
+      {settingsOnly ? (
+        <div className="hint" role="status">
+          {ta(
+            "Android fragt nicht noch einmal. In den App-Einstellungen auf Berechtigungen tippen und den " +
+              "Zugriff erlauben. Zurück in Caruspex geht es von selbst weiter.",
+          )}
+        </div>
+      ) : refusals > 0 ? (
+        <div className="hint" role="status">
           {ta("Der Zugriff ist abgelehnt. Erlauben lässt er sich in den Android-Einstellungen unter Apps, Caruspex, Berechtigungen.")}
         </div>
       ) : null}
-      <Button variant="primary" icon="shield" onClick={onAllow}>
-        {ta("Zugriff erlauben")}
-      </Button>
+      {settingsOnly ? (
+        <Button variant="primary" icon="settings" onClick={onSettings}>
+          {ta("App-Einstellungen öffnen")}
+        </Button>
+      ) : (
+        <Button variant="primary" icon="shield" onClick={onAllow}>
+          {ta("Zugriff erlauben")}
+        </Button>
+      )}
     </div>
+  );
+}
+
+// iPhone and iPad: said before anybody plugs one in and looks for it. An app
+// may only use classic Bluetooth when the maker of the adapter has Apple
+// allow that app.
+export function NoObdlinkMx() {
+  return (
+    <Note icon="info" tone="var(--warn)" title={ti("OBDLink MX+ und LX gehen hier noch nicht")}>
+      {ti(
+        "Beide nutzen klassisches Bluetooth. Das lässt Apple nur zu, wenn der Hersteller des Adapters die App dafür anmeldet. Auf iPhone und iPad einen Adapter mit Bluetooth LE oder WLAN nehmen.",
+      )}
+    </Note>
   );
 }
 
