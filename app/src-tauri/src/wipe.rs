@@ -24,6 +24,7 @@ pub struct Places<'a> {
 pub fn delete_all(places: &Places) -> Vec<PathBuf> {
     let damaged = garage::damaged_copy(places.garage);
     let settings = settings::settings_path(places.config_dir);
+    let damaged_settings = garage::damaged_copy(&settings);
     let mut left: Vec<PathBuf> = [
         places.garage.to_path_buf(),
         // write_atomically leaves these when it is interrupted.
@@ -32,6 +33,8 @@ pub fn delete_all(places: &Places) -> Vec<PathBuf> {
         damaged,
         settings.with_extension("tmp"),
         settings,
+        garage::seen_copy(&damaged_settings),
+        damaged_settings,
         places.config_dir.join("window.json"),
     ]
     .into_iter()
@@ -127,7 +130,13 @@ mod tests {
         }
         write(&crashes.join("crash-20261223-120000.txt"));
         write(&crashes.join("crash-20261222-120000.seen.txt"));
-        for name in ["settings.json", "settings.tmp", "window.json"] {
+        for name in [
+            "settings.json",
+            "settings.tmp",
+            "settings.json.damaged",
+            "settings.json.damaged.seen",
+            "window.json",
+        ] {
             write(&config.join(name));
         }
         write(&config.join("test-reports/kkl-car-2026-12-23-1.json"));

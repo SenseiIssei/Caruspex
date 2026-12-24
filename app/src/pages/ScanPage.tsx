@@ -50,13 +50,14 @@ export default function ScanPage() {
     setClearLog((log) => (log === null ? [line] : [...log, line]));
   });
 
-  // A silent engine or ABS is asked once more at the end (issue 133): the
-  // total then grows by those, and their new row replaces the first one.
+  // A silent engine, ABS or air conditioning is asked once more at the end
+  // (issues 133 and 69): the total then grows by those, and their new row
+  // replaces the first one.
   useBackendEvent("scan_progress", ({ ecuName, index, total, again }) => {
     setProgress({ value: index - 1, total });
     setStatus(
       again
-        ? tr("Frage %1 noch einmal an, jetzt mit 10400 Baud (%2 von %3) ...", ecuName, index, total)
+        ? tr("Frage %1 noch einmal an (%2 von %3) ...", ecuName, index, total)
         : tr("Frage %1 an (%2 von %3) ...", ecuName, index, total),
     );
   });

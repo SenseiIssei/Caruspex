@@ -8,8 +8,7 @@ use caruspex_link::{KLineStream, LogFn, Serial};
 use caruspex_net::{CanLink, ElmCanLink, Tp20, open_can_interface};
 use caruspex_protocols::kwp1281::{ecu_name, known_ecus};
 use caruspex_protocols::{
-    Ecu, KLineLog, MeasuringValue, SCAN_SECOND_ROUND, SCAN_SECOND_ROUND_BAUD, VagDiagnosis,
-    VagKLine, VagTp20,
+    Ecu, KLineLog, MeasuringValue, VagDiagnosis, VagKLine, VagTp20, second_round_baud,
 };
 use caruspex_record::mask_private;
 
@@ -185,13 +184,27 @@ fn print_faults(link: &mut dyn KklLink) {
     }
 }
 
+/// A measuring value with at most three decimals and no zeros at the end;
+/// 2.5418791208791207 g/s says no more than 2.542 (issue 69).
+fn short_value(value: f64) -> String {
+    let text = fixed(value, 3);
+    let text = text.trim_end_matches('0').trim_end_matches('.');
+    let text = if text == "-0" { "0" } else { text };
+    text.to_string()
+}
+
 fn group_text(group: u8, values: &[MeasuringValue]) -> String {
     let mut out = format!("  Group {group:03}:\n");
     for (index, value) in values.iter().enumerate() {
         let number = index + 1;
         // The value of an invalid field means nothing, so it is not shown.
         let line = if value.valid {
-            format!("{} {} {}", value.label, value.value, value.unit)
+            format!(
+                "{} {} {}",
+                value.label,
+                short_value(value.value),
+                value.unit
+            )
         } else {
             format!("{} (invalid)", value.label)
         };
@@ -226,22 +239,19 @@ fn scan_units(link: &mut dyn KklLink, list: &[Ecu]) -> usize {
         say(&format!("{}\n", unit_title(ecu)));
         if scan_unit(link, ecu) {
             answered += 1;
-        } else if SCAN_SECOND_ROUND.contains(&ecu.address()) {
-            silent.push(ecu);
+        } else if let Some(baud) = second_round_baud(ecu) {
+            silent.push((ecu, baud));
         }
     }
     // Only when the car answered at all: with the ignition off or a wrong
     // cable a second round would only cost time. By now the unit has
     // rested while the others were asked.
     if answered > 0 {
-        for ecu in silent {
-            if !link.try_first_at(ecu, SCAN_SECOND_ROUND_BAUD) {
+        for (ecu, baud) in silent {
+            if !link.try_first_at(ecu, baud) {
                 continue;
             }
-            say(&format!(
-                "{}, again at {SCAN_SECOND_ROUND_BAUD} baud\n",
-                unit_title(ecu)
-            ));
+            say(&format!("{}, again at {baud} baud\n", unit_title(ecu)));
             if scan_unit(link, ecu) {
                 answered += 1;
             }
@@ -372,8 +382,8 @@ mod tests {
         deaf_once: Vec<u8>,
         /// Every wake-up, in order.
         tries: Vec<u8>,
-        /// The units asked for a second try at 10400.
-        retried: Vec<u8>,
+        /// The units asked for a second try, with the baud rate.
+        retried: Vec<(u8, u32)>,
     }
 
     impl MockLink {
@@ -381,7 +391,7 @@ mod tests {
             Self {
                 current: None,
                 faults,
-                present: vec![0x01, 0x03, 0x15],
+                present: vec![0x01, 0x03, 0x08, 0x15],
                 deaf_once: Vec::new(),
                 tries: Vec::new(),
                 retried: Vec::new(),
@@ -444,8 +454,7 @@ mod tests {
             Err("read only".to_string())
         }
         fn try_first_at(&mut self, ecu: Ecu, baud: u32) -> bool {
-            assert_eq!(baud, 10400);
-            self.retried.push(ecu.address());
+            self.retried.push((ecu.address(), baud));
             true
         }
     }
@@ -464,36 +473,36 @@ mod tests {
             text: "test".to_string(),
             sporadic: false,
         }]);
-        assert_eq!(scan_units(&mut link, known_ecus()), 3);
+        assert_eq!(scan_units(&mut link, known_ecus()), 4);
         assert!(link.current.is_none());
         // Every unit once, no second round: nobody was silent who is there.
         assert_eq!(link.tries.len(), known_ecus().len());
         assert!(link.retried.is_empty());
     }
 
-    /// Issue 133: engine and ABS silent at the first wake-up, found in the
-    /// second round at 10400 baud after the others.
+    /// Issues 133 and 69: engine, ABS and Climatronic silent at the first
+    /// wake-up, found in the second round after the others, each at the baud
+    /// rate it is known to talk at.
     #[test]
-    fn engine_and_abs_get_a_second_try_at_the_end() {
+    fn engine_abs_and_climatronic_get_a_second_try_at_the_end() {
         let mut link = MockLink::new(Vec::new());
-        link.deaf_once = vec![0x01, 0x03];
-        assert_eq!(scan_units(&mut link, known_ecus()), 3);
-        assert_eq!(link.retried, vec![0x01, 0x03]);
-        assert_eq!(link.tries.len(), known_ecus().len() + 2);
-        assert_eq!(link.tries[known_ecus().len()..], [0x01, 0x03]);
+        link.deaf_once = vec![0x01, 0x03, 0x08];
+        assert_eq!(scan_units(&mut link, known_ecus()), 4);
+        assert_eq!(link.retried, [(0x01, 10400), (0x03, 10400), (0x08, 4800)]);
+        assert_eq!(link.tries.len(), known_ecus().len() + 3);
+        assert_eq!(link.tries[known_ecus().len()..], [0x01, 0x03, 0x08]);
     }
 
-    /// A unit that is not fitted costs one wake-up, as before: the optional
-    /// units get no second try, and engine and ABS only when the car
-    /// answered at all.
+    /// A unit that is not fitted costs one wake-up: the other units get no
+    /// second try, and these three only when the car answered at all.
     #[test]
     fn units_that_are_not_fitted_cost_no_extra_wake_up() {
         let mut link = MockLink::new(Vec::new());
         link.present = vec![0x15];
         assert_eq!(scan_units(&mut link, known_ecus()), 1);
-        // Only engine and ABS, the eight absent optional units not.
-        assert_eq!(link.retried, vec![0x01, 0x03]);
-        assert_eq!(link.tries.len(), known_ecus().len() + 2);
+        // Only these three, the seven other absent units not.
+        assert_eq!(link.retried, [(0x01, 10400), (0x03, 10400), (0x08, 4800)]);
+        assert_eq!(link.tries.len(), known_ecus().len() + 3);
 
         let mut silent_car = MockLink::new(Vec::new());
         silent_car.present.clear();
@@ -529,6 +538,16 @@ mod tests {
             join_identification(&lines),
             "8Z0920900F  KOMBI | WAUZZZ8Z01N******"
         );
+    }
+
+    #[test]
+    fn values_are_printed_with_three_decimals_at_most() {
+        // Issue 69: the air mass of an A6 C5 at idle.
+        assert_eq!(short_value(2.541_879_120_879_120_7), "2.542");
+        assert_eq!(short_value(800.0), "800");
+        assert_eq!(short_value(0.455), "0.455");
+        assert_eq!(short_value(-0.0001), "0");
+        assert_eq!(short_value(-12.5), "-12.5");
     }
 
     #[test]
