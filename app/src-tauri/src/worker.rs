@@ -16,7 +16,7 @@ use caruspex_data::ecu_addresses::EcuDefinition;
 use caruspex_i18n::l;
 use caruspex_link::{AdaptiveTiming, Elm327, StnBus, Transport};
 use caruspex_net::SharedCanLink;
-use caruspex_protocols::{Obd2, VagDiagnosis};
+use caruspex_protocols::{BmwProtocol, Obd2, VagDiagnosis};
 use caruspex_record::{CustomPid, ExtendedSessions};
 use serde::Serialize;
 use serde_json::{Value, json};
@@ -371,6 +371,9 @@ pub struct Worker {
     /// Request, response and 29-bit flag of the units the last scan found; only these
     /// are cleared one by one.
     found_units: Vec<(u32, u32, bool)>,
+    /// The same for the BMW page: the cable of the last scan there, and the
+    /// protocol and address of every unit it found.
+    bmw_found: (String, Vec<(BmwProtocol, u8)>),
     custom_poll_keys: Vec<i32>,
     custom_turn: bool,
     user_pids: Vec<CustomPid>,
@@ -479,6 +482,7 @@ impl Worker {
             never_over_can: false,
             left_out: Vec::new(),
             found_units: Vec::new(),
+            bmw_found: (String::new(), Vec::new()),
             custom_poll_keys: Vec::new(),
             custom_turn: false,
             user_pids: Vec::new(),
@@ -918,10 +922,9 @@ impl Worker {
             Job::StopVoltagePoll => self.voltage_timer.stop(),
             Job::ReadCustom(keys) => self.read_custom(&keys),
             Job::ReadCarValues(keys) => self.read_car_values(&keys),
-            Job::StartCustomPoll(keys) => {
-                self.live_timing = false;
-                self.start_custom_poll(keys);
-            }
+            // The window sends this after every start, also after StartTiming:
+            // it must not end the timing.
+            Job::StartCustomPoll(keys) => self.start_custom_poll(keys),
             Job::ImportCustomCsv(path) => self.import_custom_csv(&path),
             Job::ScanUds(family) => self.scan_uds(&family),
             Job::AskLeftOutUnit(request) => self.ask_left_out_unit(request),

@@ -44,7 +44,5 @@ pub use uds::{
     extended_request, find_present_ecus, never_sent, scan_ecus, scan_ecus_after_survey,
     session_request_allowed, uds_refusal_text,
 };
-pub use vag_kline::{
-    KLINE_BAUDS, SCAN_SECOND_ROUND, SCAN_SECOND_ROUND_BAUD, VagDiagnosis, VagKLine,
-};
+pub use vag_kline::{KLINE_BAUDS, VagDiagnosis, VagKLine, second_round_baud};
 pub use vag_tp20::VagTp20;

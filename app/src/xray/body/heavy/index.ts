@@ -3,6 +3,7 @@
 // bus.ts, cargo.ts), and what is fixed to them (fittings.ts).
 import type * as THREE from "three";
 import type { PackedPart } from "../../parts";
+import { scalePoints } from "../../scale";
 import { stroke } from "../curves";
 import type { BodyInput } from "../input";
 import { packBody, type BodyPanel, type PackedBody } from "../panels";
@@ -33,6 +34,20 @@ export interface HeavyModel {
 }
 
 export function buildHeavy(b: BodyInput, cell = 0.0135): HeavyModel {
+  const model = buildBig(b, cell);
+  const { scale } = b.heavy!;
+  if (scale) {
+    for (const p of [...model.panels, ...model.left, ...model.right]) {
+      scalePoints(scale, p.position, p.normal);
+      scalePoints(scale, p.edges);
+      scalePoints(scale, p.creases);
+    }
+    for (const kit of Object.values(model.fit)) kit.bend((position: number[], normal: number[]) => scalePoints(scale, position, normal));
+  }
+  return model;
+}
+
+function buildBig(b: BodyInput, cell: number): HeavyModel {
   const h = b.heavy!;
   const { plan: p } = h;
   const fine: Fine = { k: Math.min(2.2, cell / 0.0135) };

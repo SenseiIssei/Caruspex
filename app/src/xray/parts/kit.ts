@@ -391,6 +391,11 @@ export class Kit {
     return this.idx.length / 3;
   }
 
+  // Lets the caller move all points and normals built so far, in place.
+  bend(move: (position: number[], normal: number[]) => void): void {
+    move(this.pos, this.nor);
+  }
+
   // The finished part, in as few bytes as it needs: positions as floats,
   // normals and surfaces in bytes.
   build(): THREE.BufferGeometry {

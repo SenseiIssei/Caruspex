@@ -9,10 +9,11 @@ import { glossaryEntry, type TermId } from "../lib/glossary";
 import { emitApp, emitAppWhenHeard } from "../lib/store";
 
 // A line of words under a page header ("Begriffe: DTC, MIL, ..."), each
-// with its hint, for pages whose own texts come from the car.
-export function TermStrip({ ids }: { ids: readonly TermId[] }) {
+// with its hint, for pages whose own texts come from the car. `end` is for
+// the strip at the end of a page, after what the page is about.
+export function TermStrip({ ids, end }: { ids: readonly TermId[]; end?: boolean }) {
   return (
-    <div className="term-strip hint">
+    <div className={`term-strip hint${end ? " end" : ""}`}>
       <span>{t("caruspex::Usability", "Begriffe:")}</span>
       {ids.map((id, i) => (
         <span key={id}>

@@ -49,7 +49,7 @@ FAMILIES: list[Family] = [
     Family("GM", ("GM (Chevrolet, Buick, Cadillac, GMC)", "GM (Chevrolet, Buick, Cadillac, GMC)"),
            ["Chevrolet", "Chevy", "GMC", "Buick", "Cadillac", "Pontiac", "Saturn", "Oldsmobile", "Hummer",
             "Holden", "General Motors"]),
-    Family("OPEL", ("Opel/Vauxhall", "Opel/Vauxhall"), ["Opel", "Vauxhall"]),
+    Family("OPEL", ("Opel/Vauxhall", "Opel/Vauxhall"), ["Opel", "Vauxhall", "Bedford"]),
     Family("TOYOTA", ("Toyota/Lexus", "Toyota/Lexus"), ["Toyota", "Lexus", "Scion"]),
     Family("HONDA", ("Honda/Acura", "Honda/Acura"), ["Honda", "Acura"]),
     Family("NISSAN", ("Nissan/Infiniti", "Nissan/Infiniti"), ["Nissan", "Infiniti", "Datsun"]),

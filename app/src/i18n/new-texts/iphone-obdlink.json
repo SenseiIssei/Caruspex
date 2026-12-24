@@ -1,0 +1,48 @@
+[
+ {
+  "context": "caruspex::Iphone",
+  "de": "OBDLink MX+ und LX gehen hier noch nicht",
+  "en": "OBDLink MX+ and LX do not work here yet",
+  "tr": {
+   "es": "OBDLink MX+ y LX todavía no funcionan aquí",
+   "fr": "OBDLink MX+ et LX ne fonctionnent pas encore ici",
+   "pt": "OBDLink MX+ e LX ainda não funcionam aqui",
+   "it": "OBDLink MX+ e LX qui non funzionano ancora",
+   "nl": "OBDLink MX+ en LX werken hier nog niet",
+   "pl": "OBDLink MX+ i LX jeszcze tu nie działają",
+   "cs": "OBDLink MX+ a LX tu zatím nefungují",
+   "ru": "OBDLink MX+ и LX здесь пока не работают",
+   "uk": "OBDLink MX+ і LX тут поки не працюють",
+   "tr": "OBDLink MX+ ve LX burada henüz çalışmıyor",
+   "ar": "لا يعمل OBDLink MX+‎ وLX هنا بعد",
+   "zh": "OBDLink MX+ 和 LX 在这里还不能用",
+   "ja": "OBDLink MX+ と LX はここではまだ使えません",
+   "ko": "OBDLink MX+와 LX는 여기서 아직 작동하지 않습니다",
+   "hi": "OBDLink MX+ और LX यहाँ अभी काम नहीं करते",
+   "id": "OBDLink MX+ dan LX belum berfungsi di sini"
+  }
+ },
+ {
+  "context": "caruspex::Iphone",
+  "de": "Beide nutzen klassisches Bluetooth. Das lässt Apple nur zu, wenn der Hersteller des Adapters die App dafür anmeldet. Auf iPhone und iPad einen Adapter mit Bluetooth LE oder WLAN nehmen.",
+  "en": "Both use classic Bluetooth. Apple only allows that when the maker of the adapter registers the app for it. On iPhone and iPad, use an adapter with Bluetooth LE or Wi-Fi.",
+  "tr": {
+   "es": "Ambos usan Bluetooth clásico. Apple solo lo permite cuando el fabricante del adaptador registra la aplicación para ello. En iPhone y iPad, usa un adaptador con Bluetooth LE o wifi.",
+   "fr": "Les deux utilisent le Bluetooth classique. Apple ne l'autorise que si le fabricant de l'adaptateur enregistre l'application pour cela. Sur iPhone et iPad, utilisez un adaptateur Bluetooth LE ou Wi-Fi.",
+   "pt": "Ambos usam Bluetooth clássico. A Apple só o permite quando o fabricante do adaptador regista a aplicação para isso. No iPhone e no iPad, use um adaptador com Bluetooth LE ou Wi-Fi.",
+   "it": "Entrambi usano il Bluetooth classico. Apple lo consente solo se il produttore dell'adattatore registra l'app per questo. Su iPhone e iPad usa un adattatore con Bluetooth LE o Wi-Fi.",
+   "nl": "Beide gebruiken klassiek Bluetooth. Apple staat dat alleen toe als de fabrikant van de adapter de app daarvoor aanmeldt. Gebruik op iPhone en iPad een adapter met Bluetooth LE of wifi.",
+   "pl": "Oba używają klasycznego Bluetooth. Apple pozwala na to tylko wtedy, gdy producent adaptera zgłosi do tego aplikację. Na iPhonie i iPadzie użyj adaptera z Bluetooth LE lub Wi-Fi.",
+   "cs": "Oba používají klasické Bluetooth. Apple to dovolí jen tehdy, když výrobce adaptéru aplikaci pro něj zaregistruje. Na iPhonu a iPadu použijte adaptér s Bluetooth LE nebo Wi-Fi.",
+   "ru": "Оба используют классический Bluetooth. Apple разрешает это, только если производитель адаптера зарегистрирует для него приложение. На iPhone и iPad используйте адаптер с Bluetooth LE или Wi-Fi.",
+   "uk": "Обидва використовують класичний Bluetooth. Apple дозволяє це, лише якщо виробник адаптера зареєструє для нього застосунок. На iPhone та iPad використовуйте адаптер із Bluetooth LE або Wi-Fi.",
+   "tr": "İkisi de klasik Bluetooth kullanır. Apple buna yalnızca adaptörün üreticisi uygulamayı bunun için kaydettirirse izin verir. iPhone ve iPad'de Bluetooth LE veya Wi-Fi adaptörü kullan.",
+   "ar": "كلاهما يستخدم البلوتوث الكلاسيكي. لا تسمح Apple بذلك إلا إذا سجّلت الشركة المصنّعة للمحوّل التطبيق لهذا الغرض. على iPhone وiPad استخدم محوّلًا بتقنية Bluetooth LE أو Wi-Fi.",
+   "zh": "两者都使用经典蓝牙。只有适配器厂商为此登记了该应用，Apple 才允许使用。在 iPhone 和 iPad 上请使用低功耗蓝牙（Bluetooth LE）或 Wi-Fi 适配器。",
+   "ja": "どちらもクラシック Bluetooth を使います。Apple は、アダプターのメーカーがアプリを登録した場合にだけこれを許可します。iPhone と iPad では Bluetooth LE か Wi-Fi のアダプターを使ってください。",
+   "ko": "둘 다 클래식 블루투스를 사용합니다. Apple은 어댑터 제조사가 이 앱을 등록한 경우에만 이를 허용합니다. iPhone과 iPad에서는 Bluetooth LE 또는 Wi-Fi 어댑터를 사용하세요.",
+   "hi": "दोनों क्लासिक ब्लूटूथ का उपयोग करते हैं। Apple इसकी अनुमति तभी देता है जब अडैप्टर का निर्माता इसके लिए ऐप को पंजीकृत करे। iPhone और iPad पर Bluetooth LE या Wi-Fi वाला अडैप्टर लें।",
+   "id": "Keduanya memakai Bluetooth klasik. Apple hanya mengizinkannya jika pembuat adaptor mendaftarkan aplikasi untuk itu. Di iPhone dan iPad, gunakan adaptor dengan Bluetooth LE atau Wi-Fi."
+  }
+ }
+]

@@ -9,6 +9,8 @@ use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
+use crate::garage::damaged_copy;
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct AppSettings {
@@ -175,14 +177,36 @@ pub fn settings_path(config_dir: &Path) -> PathBuf {
 /// Reads settings.json; on the very first start the values of the Qt version.
 pub fn load_settings(config_dir: &Path) -> AppSettings {
     let path = settings_path(config_dir);
-    if let Ok(text) = std::fs::read_to_string(&path) {
-        return serde_json::from_str::<AppSettings>(&text)
-            .unwrap_or_default()
-            .sanitized();
+    match std::fs::read(&path) {
+        Ok(text) => {
+            return serde_json::from_slice::<AppSettings>(&text)
+                .unwrap_or_else(|_| replace_damaged(config_dir, &path))
+                .sanitized();
+        }
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+        // There, but not to be opened right now: nothing is written over it.
+        Err(_) => return AppSettings::default().sanitized(),
     }
     let values = legacy::read().unwrap_or_default().sanitized();
     // Written right away, so the migration runs once.
     let _ = save_settings(config_dir, &values);
+    values
+}
+
+/// The defaults for a settings file that cannot be read. The old file stays
+/// next to it as settings.json.damaged, and the window says so once
+/// (docs/cra/requirements.md, Annex I part I 2(f)).
+fn replace_damaged(config_dir: &Path, path: &Path) -> AppSettings {
+    let values = AppSettings {
+        // Not a new install: the notice comes instead of the assistant.
+        setup_done: true,
+        ..AppSettings::default()
+    };
+    // Written right away, so the next start does not find the damaged file
+    // again; never without the copy.
+    if std::fs::copy(path, damaged_copy(path)).is_ok() {
+        let _ = save_settings(config_dir, &values);
+    }
     values
 }
 
@@ -245,6 +269,22 @@ pub mod legacy {
         }
     }
 
+    /// The groups and the top level values the Qt version wrote.
+    #[cfg(windows)]
+    pub const GROUPS: [&str; 9] = [
+        "verbindung",
+        "messwerte",
+        "loeschen",
+        "kline",
+        "protokoll",
+        "fenster",
+        "bordcomputer",
+        "connect",
+        "start",
+    ];
+    #[cfg(windows)]
+    pub const VALUES: [&str; 2] = ["sprache", "erscheinungsbild"];
+
     /// Builds the settings from a lookup (group "" is the top level).
     pub fn from_lookup(get: impl Fn(&str, &str) -> Option<Value>) -> AppSettings {
         let mut v = AppSettings::default();
@@ -286,9 +326,26 @@ pub mod legacy {
         v
     }
 
+    #[cfg(all(test, windows))]
+    pub use platform::delete_in;
+
     /// The old settings, if the Qt version ever stored any on this computer.
     pub fn read() -> Option<AppSettings> {
         platform::read()
+    }
+
+    /// Deletes them, with "delete all data". The error names what stays.
+    pub fn delete() -> Result<(), String> {
+        platform::delete()
+    }
+
+    /// Deletes a file; one that is not there is as good as deleted.
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    fn delete_file(path: &std::path::Path) -> Result<(), String> {
+        match std::fs::remove_file(path) {
+            Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(path.display().to_string()),
+            _ => Ok(()),
+        }
     }
 
     /// Parses the INI file QSettings writes on Linux. Top level keys sit
@@ -365,12 +422,37 @@ pub mod legacy {
     mod platform {
         use super::{AppSettings, Value, from_lookup};
         use winreg::RegKey;
-        use winreg::enums::{HKEY_CURRENT_USER, RegType};
+        use winreg::enums::{HKEY_CURRENT_USER, KEY_READ, KEY_WRITE, RegType};
+
+        const PLACE: &str = "Software\\Caruspex\\Caruspex";
+
+        pub fn delete() -> Result<(), String> {
+            delete_in(PLACE)
+        }
+
+        /// Only what the Qt version wrote: the installer keeps its folder
+        /// under the same key.
+        pub fn delete_in(place: &str) -> Result<(), String> {
+            let missing = |e: &std::io::Error| e.kind() == std::io::ErrorKind::NotFound;
+            let root = match RegKey::predef(HKEY_CURRENT_USER)
+                .open_subkey_with_flags(place, KEY_READ | KEY_WRITE)
+            {
+                Ok(root) => root,
+                Err(e) if missing(&e) => return Ok(()),
+                Err(_) => return Err(format!("HKCU\\{place}")),
+            };
+            let groups = super::GROUPS.iter().map(|g| root.delete_subkey_all(g));
+            let values = super::VALUES.iter().map(|v| root.delete_value(v));
+            let left = groups.chain(values).any(|r| r.is_err_and(|e| !missing(&e)));
+            if left {
+                Err(format!("HKCU\\{place}"))
+            } else {
+                Ok(())
+            }
+        }
 
         pub fn read() -> Option<AppSettings> {
-            let root = RegKey::predef(HKEY_CURRENT_USER)
-                .open_subkey("Software\\Caruspex\\Caruspex")
-                .ok()?;
+            let root = RegKey::predef(HKEY_CURRENT_USER).open_subkey(PLACE).ok()?;
             Some(from_lookup(|group, key| {
                 let node = if group.is_empty() {
                     root.open_subkey("").ok()?
@@ -398,15 +480,23 @@ pub mod legacy {
 
     #[cfg(target_os = "linux")]
     mod platform {
-        use super::{AppSettings, Value, from_lookup, parse_ini};
+        use super::{AppSettings, Value, delete_file, from_lookup, parse_ini};
 
-        pub fn read() -> Option<AppSettings> {
+        fn file() -> Option<std::path::PathBuf> {
             let base = std::env::var_os("XDG_CONFIG_HOME")
                 .map(std::path::PathBuf::from)
                 .or_else(|| {
                     std::env::var_os("HOME").map(|h| std::path::PathBuf::from(h).join(".config"))
                 })?;
-            let text = std::fs::read_to_string(base.join("Caruspex").join("Caruspex.conf")).ok()?;
+            Some(base.join("Caruspex").join("Caruspex.conf"))
+        }
+
+        pub fn delete() -> Result<(), String> {
+            file().map_or(Ok(()), |f| delete_file(&f))
+        }
+
+        pub fn read() -> Option<AppSettings> {
+            let text = std::fs::read_to_string(file()?).ok()?;
             let map = parse_ini(&text);
             Some(from_lookup(|group, key| {
                 map.get(&(group.to_string(), key.to_string()))
@@ -418,19 +508,24 @@ pub mod legacy {
 
     #[cfg(target_os = "macos")]
     mod platform {
-        use super::{AppSettings, from_lookup, parse_plist};
+        use super::{AppSettings, delete_file, from_lookup, parse_plist};
 
         /// QSettings("Caruspex", "Caruspex") on macOS: the organisation
         /// becomes the domain caruspex.com, reversed to com.caruspex, and the
         /// application name is appended (qsettings_mac.cpp, comify).
         pub const DOMAIN: &str = "com.caruspex.Caruspex";
 
+        fn file() -> Option<std::path::PathBuf> {
+            let preferences = dirs::home_dir()?.join("Library").join("Preferences");
+            Some(preferences.join(format!("{DOMAIN}.plist")))
+        }
+
+        pub fn delete() -> Result<(), String> {
+            file().map_or(Ok(()), |f| delete_file(&f))
+        }
+
         pub fn read() -> Option<AppSettings> {
-            let file = dirs::home_dir()?
-                .join("Library")
-                .join("Preferences")
-                .join(format!("{DOMAIN}.plist"));
-            let map = parse_plist(&std::fs::read(file).ok()?)?;
+            let map = parse_plist(&std::fs::read(file()?).ok()?)?;
             Some(from_lookup(|group, key| {
                 map.get(&(group.to_string(), key.to_string())).cloned()
             }))
@@ -444,6 +539,10 @@ pub mod legacy {
         pub fn read() -> Option<AppSettings> {
             None
         }
+
+        pub fn delete() -> Result<(), String> {
+            Ok(())
+        }
     }
 }
 
@@ -451,6 +550,28 @@ pub mod legacy {
 mod tests {
     use super::legacy::{Value, from_lookup, parse_ini, parse_plist};
     use super::*;
+
+    /// The installer notes its folder under the key of the old settings.
+    #[cfg(windows)]
+    #[test]
+    fn only_the_values_of_the_qt_version_leave_the_registry() {
+        use winreg::RegKey;
+        use winreg::enums::HKEY_CURRENT_USER;
+        let user = RegKey::predef(HKEY_CURRENT_USER);
+        let place = format!("Software\\Caruspex-test-{}", std::process::id());
+        assert_eq!(legacy::delete_in(&place), Ok(()));
+        let (root, _) = user.create_subkey(&place).unwrap();
+        root.set_value("", &"C:\\Program Files\\Caruspex").unwrap();
+        root.set_value("sprache", &"fr").unwrap();
+        let (group, _) = root.create_subkey("verbindung").unwrap();
+        group.set_value("anschluss", &"COM7").unwrap();
+        let deleted = legacy::delete_in(&place);
+        let kept: Vec<String> = root.enum_values().map(|v| v.unwrap().0).collect();
+        let groups = root.enum_keys().count();
+        user.delete_subkey_all(&place).unwrap();
+        assert_eq!(deleted, Ok(()));
+        assert_eq!((kept, groups), (vec![String::new()], 0));
+    }
 
     #[test]
     fn defaults_match_the_interface() {
@@ -573,6 +694,53 @@ mod tests {
         assert!(v.remember_geometry);
         // Neither a property list nor a dictionary at the top.
         assert!(parse_plist(b"not a plist").is_none());
+    }
+
+    #[test]
+    fn a_damaged_file_is_kept_and_told_about_once() {
+        use crate::garage::{damaged_notice, damaged_seen};
+        let dir =
+            std::env::temp_dir().join(format!("caruspex-settings-damaged-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = settings_path(&dir);
+        let whole = serde_json::to_string(&AppSettings {
+            pro_mode: true,
+            ..AppSettings::default()
+        })
+        .unwrap();
+        std::fs::write(&path, &whole).unwrap();
+        assert!(load_settings(&dir).pro_mode);
+        assert_eq!(damaged_notice(&path), None);
+
+        // Cut off, no text at all, and empty after a power cut.
+        for broken in [&whole.as_bytes()[..whole.len() / 2], b"\xff\xfe{", b""] {
+            std::fs::write(&path, broken).unwrap();
+            let values = load_settings(&dir);
+            assert!(!values.pro_mode && values.setup_done);
+            // Nothing is looked up on the internet before a new yes.
+            assert!(!values.update_choice_made && !values.auto_install_updates);
+            let copy = damaged_notice(&path).unwrap();
+            assert_eq!(std::fs::read(&copy).unwrap(), broken);
+            damaged_seen(&path).unwrap();
+            // The next start finds a whole file and has nothing to say.
+            assert_eq!(load_settings(&dir), values);
+            assert_eq!(damaged_notice(&path), None);
+        }
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_file_that_cannot_be_opened_is_not_a_damaged_one() {
+        // A folder in its place: there, but not readable as a file.
+        let dir =
+            std::env::temp_dir().join(format!("caruspex-settings-folder-{}", std::process::id()));
+        let path = settings_path(&dir);
+        std::fs::create_dir_all(&path).unwrap();
+        assert_eq!(load_settings(&dir), AppSettings::default());
+        assert!(path.is_dir());
+        assert_eq!(crate::garage::damaged_notice(&path), None);
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

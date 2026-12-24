@@ -149,6 +149,9 @@ export interface Commands {
   // there is none or the user has read about it (garage_damaged_seen).
   garage_damaged: Cmd<None, string | null>;
   garage_damaged_seen: Cmd<None, void>;
+  // The same for the settings file, which the defaults have replaced.
+  settings_damaged: Cmd<None, string | null>;
+  settings_damaged_seen: Cmd<None, void>;
   // Garage, settings, crash and test reports. Returns the files that could not
   // be deleted. Only through deleteAllData (state/deleteData.ts).
   delete_all_data: Cmd<None, string[]>;
@@ -177,6 +180,7 @@ export interface Commands {
   // Android: may the app use Bluetooth, and the system question for it.
   bluetooth_access: Cmd<None, BluetoothAccess>;
   request_bluetooth_access: Cmd<None, BluetoothAccess>;
+  open_app_settings: Cmd<None, void>;
   // kinds: 1 = Bluetooth LE, 2 = classic, 3 = both. Empty id scans.
   open_ble: Cmd<{ id: string; name: string; kinds: number; protocolOrder: string; remembered?: ConnectRoute; truck?: number }, void>;
   open_replay: Cmd<{ path: string; realTime: boolean; protocolOrder: string }, void>;

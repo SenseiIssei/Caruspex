@@ -126,6 +126,7 @@ fn brand_families_are_found_from_plain_brand_names() {
     assert_eq!(brand_family("Citroën"), "PSA");
     assert_eq!(brand_family("Mini Cooper"), "BMW");
     assert_eq!(brand_family("Opel"), "OPEL");
+    assert_eq!(brand_family("Bedford"), "OPEL");
     assert_eq!(brand_family("PSA"), "PSA");
     assert_eq!(brand_family("MG"), "MG");
     assert_eq!(brand_family("MG Motor"), "MG");
@@ -740,6 +741,21 @@ fn saab_keeps_its_own_meaning_of_a_gm_code() {
     assert!(!lookup_dtc("P1811", "Chevrolet").single_source);
     // Nothing of GM holds for Opel.
     assert!(!lookup_dtc("P1391", "Opel").known);
+}
+
+#[test]
+fn truck_makers_do_not_get_the_codes_of_the_car_brand() {
+    for brand in ["Volvo Trucks", "Renault Trucks"] {
+        assert_eq!(brand_family(brand), "", "{brand}");
+    }
+    assert_eq!(brand_family("Volvo"), "VOLVO");
+    assert_eq!(brand_family("Renault"), "RENAULT");
+    // Trucks here means the pickups of Ram.
+    assert_eq!(brand_family("Ram Trucks"), "CHRYSLER");
+    // VF6 stands on trucks and on vans of Renault: the VIN alone decides
+    // for neither.
+    let both = ["Renault Trucks".to_string(), "Renault".to_string()];
+    assert_eq!(brand_for_codes("", &both), "");
 }
 
 #[test]
