@@ -99,6 +99,9 @@ export async function stopLive(user: LiveUser): Promise<void> {
   await apply();
 }
 
+// Whether any page measures.
+export const anyLive = (): boolean => users().length > 0;
+
 export const liveRunning = (user: LiveUser): boolean => !!wants.get()[user];
 
 // Whether the measurement of this page runs. `onEnded`: something else has

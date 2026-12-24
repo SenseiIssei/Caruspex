@@ -19,11 +19,14 @@ import { WarningTalk, type Spoken } from "../lib/warningTalk";
 import { navigate } from "../shell/nav";
 import { startLive, stopLive } from "../state/liveRun";
 import { useLiveRows } from "../state/liveView";
+import { lookBack, useLookBack } from "../state/lookBack";
 import { useAllFaults } from "../state/allFaults";
 import { applySettings, useSession, useSettings } from "../state/session";
+import { saveReadings } from "./measure";
 import "./DrivePage.css";
 
 const tu = translator("caruspex::Usability");
+const tl = translator("caruspex::LookBack");
 
 export const DRIVE_PIDS = [0x0d, 0x0c, 0x05, 0x42] as const;
 
@@ -127,6 +130,7 @@ export default function DrivePage() {
   const fresh = useSession((s) => s.newFaults);
   const unread = useSession((s) => s.watchUnread);
   const settings = useSettings();
+  const lastMinutes = useLookBack();
   // The newest reading of each of the four, while the page is on screen.
   // Without a car none: an old speed would look like the one of now.
   const rows = useLiveRows(DRIVE_PIDS);
@@ -289,6 +293,18 @@ export default function DrivePage() {
           ) : null}
         </>
       )}
+
+      {/* Also without a car: the drive is over when the ignition is off. */}
+      {lastMinutes && !full ? (
+        <div className="drive-back">
+          <Button icon="download" onClick={() => void saveReadings(lookBack.last())}>
+            {tl("Letzte Minuten speichern")}
+          </Button>
+          <span className="hint">
+            {tl("Hat das Auto gerade geruckelt? Caruspex merkt sich bei jeder Messung die letzten Minuten, höchstens zehn. Halte an und speichere sie, bevor du neu verbindest.")}
+          </span>
+        </div>
+      ) : null}
     </Page>
   );
 }
