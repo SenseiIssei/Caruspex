@@ -31,12 +31,12 @@ These are for difficult adapters. The defaults fit almost everyone.
 ## Window and language
 
 - **Language**: 18 languages, or the one of your system. **Appearance**: dark, light or like the system.
-- **Check for a new version** and **Install updates automatically**, see
+- Check for a new version and **Install updates automatically**, see
   [Updates and verifying downloads](Updates-and-verifying-downloads.md).
 
 ## Your data
 
-- **Protocol**: the log can also be written into a file. It can contain the VIN.
+- **Log**: the log can also be written into a file. It can contain the VIN.
 - **Open storage location** shows the folder with everything Caruspex has stored.
 - **Delete all data** deletes the garage, the settings and the reports on this device. It cannot be undone. Nothing changes in
   the car. Files you saved yourself stay.

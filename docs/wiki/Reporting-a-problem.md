@@ -21,6 +21,7 @@ by itself yet, because there is no server for it.
 | something does not work | [bug report](https://github.com/SenseiIssei/Caruspex/issues/new?template=bug-report.yml) |
 | it works, or does not, on my car | [test report](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) |
 | I miss something | [feature request](https://github.com/SenseiIssei/Caruspex/issues/new?template=feature-request.yml) |
+| I have a question | [discussions](https://github.com/SenseiIssei/Caruspex/discussions/new?category=questions-and-help) |
 | a security hole | privately, see [Security](Security.md) |
 | a question, or no GitHub account | mail to [dev@senseiissei.dev](mailto:dev@senseiissei.dev) |
 

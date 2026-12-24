@@ -10,7 +10,7 @@ see what your car offers.
 - Tick values to draw them in one chart, search or filter the rest.
 - Every value has its minimum, average and maximum.
 - **Your own warning limits**: when a value crosses one, a message appears on every page, with a tone if you like.
-- **Record CSV** saves the values, **Save value list** saves which values the car offers.
+- **Save recording** saves the values, **Save value list** saves which values the car offers.
 - Fewer values at once means faster values. Cars on the K-line are slow by design.
 
 ## Values of the maker

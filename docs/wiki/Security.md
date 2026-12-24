@@ -14,7 +14,7 @@ Weaknesses of cars or adapters are for their makers.
 - The program opens no port to the network and runs no code from files or from the internet.
 - Requests of your own and typed commands pass a list that only lets reading through.
 - Every release can be [checked](Updates-and-verifying-downloads.md#checking-a-download-by-hand).
-- Dependencies are checked against public lists of known holes at every change and every week.
+- Dependencies are checked against public lists of known holes whenever they change and every week.
 
 ## What you can do
 
@@ -25,7 +25,7 @@ Weaknesses of cars or adapters are for their makers.
 
 ## The Cyber Resilience Act
 
-Caruspex is free, brings in no money and is made by a private person. In my reading of this EU law it is therefore not a
+Caruspex is free software, not monetised, and made by a private person. In my reading of this EU law it is therefore not a
 product placed on the market, and its duties do not apply. I follow many of them anyway. There is no CE marking and no promise
 of support. This is not legal advice.
 

@@ -43,6 +43,8 @@ Caruspex montre ce qu'il a trouvé, un clic connecte. Il lit ; il n'efface des d
 <!-- docs -->
 **Documentation :** [installation, premiers pas, chaque adaptateur et interface, confidentialité, questions fréquentes](https://senseiissei.github.io/Caruspex/fr/index.html), dans les 18 langues.
 
+**Wiki :** [toutes les pages de l'application, tous les adaptateurs, la ligne de commande et la construction de Caruspex](https://github.com/SenseiIssei/Caruspex/wiki/Home-fr).
+
 **Sans installation :** [Caruspex Web](https://senseiissei.github.io/Caruspex/web/index.html?lang=fr) lit et efface les codes défaut dans Chrome ou Edge (prototype), et la [base de codes défaut](https://senseiissei.github.io/Caruspex/fr/dtc/index.html) explique plus de 3 400 codes génériques, chacun sur sa propre page.
 <!-- /docs -->
 

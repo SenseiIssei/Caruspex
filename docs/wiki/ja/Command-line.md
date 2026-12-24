@@ -1,0 +1,89 @@
+<!-- en: 51922ebb -->
+# コマンドライン
+
+`caruspex_cli` は、アプリがウィンドウでできることをウィンドウなしで行います。スクリプトやサーバー、ターミナル派の人向けです。Windows インストーラーに同梱され、Windows、Linux、macOS 向けの単体アーカイブもあります。
+
+## 最初の例
+
+```bash
+# 車なしで
+caruspex_cli read --demo
+
+# ポートを探して、故障とレディネスを読む
+caruspex_cli ports
+caruspex_cli read --port COM5
+
+# Wi-Fi アダプターと、LAN ケーブルの BMW
+caruspex_cli read --tcp 192.168.0.10
+caruspex_cli ecus --enet auto
+
+# ドイツ語の PDF レポート
+caruspex_cli report --port COM5 --lang de report.pdf
+```
+
+ポート名は Linux では `/dev/ttyUSB0`、macOS では `/dev/cu.usbserial-...` です。
+
+## ほかの例
+
+```bash
+# ライブ値を CSV に：エンジン回転数、車速、冷却水温を 1 秒に 2 回、1 分間
+caruspex_cli log --port COM5 --pids 0C,0D,05 --every 500 --seconds 60 drive.csv
+
+# ほかのプログラム向け
+caruspex_cli read --port COM5 --json
+
+# KKL ケーブルを車なしでテストし、古いフォルクスワーゲンをスキャン
+caruspex_cli kklcheck --port COM3
+caruspex_cli kkl --port COM3
+caruspex_cli kkl --port COM3 --address 01 --groups 1,2,3
+
+# あるモデルのメーカー固有値
+caruspex_cli custom --pack "obdb:toyota prius 2018"
+
+# セッションを記録して、あとで再生
+caruspex_cli read --port COM5 --record session.jsonl
+caruspex_cli read --replay session.jsonl
+
+# トラック
+caruspex_cli j1939 --port COM5
+```
+
+## すべてのコマンドとオプション
+
+これは `caruspex_cli help` の出力です。
+
+```text
+{{cli-usage}}
+```
+
+## 知っておくこと
+
+- `clear` と `j1939 --clear` は、**確認せずに** 故障メモリーを消去します。コマンドそのものが決定だからです。先に[消去で何が起こるか](Faults-and-what-to-do.md#clearing-faults)を読んでください。ほかのコマンドは読み取りだけです。
+- `log` は既存のファイルを上書きしません。
+- `--json` や CSV を標準出力に出す場合、`-v` の行はエラー出力に流れます。
+- `--did` には `--ids` が、`--groups` には `--address` が必要です。
+
+## 終了コード
+
+| コード | 意味 |
+|---|---|
+| 0 | すべて成功 |
+| 1 | コマンドかオプションが誤っている、または `log` のファイルがすでにある |
+| 2 | ポートまたは接続を開けなかった |
+| 3 | アダプターまたはコントロールユニットが応答しない |
+| 4 | 車がこの問い合わせに答えなかった |
+| 5 | 接続が切れて `log` が終了した、またはレポートを書けなかった |
+
+## アプリのオプション
+
+アプリ本体にもオプションがあります。`caruspex --help` で一覧が出ます。
+
+| オプション | 動作 |
+|---|---|
+| `--demo` | デモカーに接続 |
+| `--port <port\|auto>`, `--tcp <host:port>`, `--bluetooth <address\|auto>`, `--enet <address\|auto>`, `--can <spec>` | 起動時に接続 |
+| `--replay <file.jsonl>` | 記録を再生 |
+| `--report <file>` | 接続後にレポートを書いて終了 |
+| `--page <name>` | このページを開く（例：`faults` や `live`） |
+| `--mode <beginner\|pro>`, `--language <code>`, `--theme <dark\|light>` | 今回の実行だけ有効 |
+| `--shot <file.png>`, `--size <WxH>` | ウィンドウの画像を保存して終了 |

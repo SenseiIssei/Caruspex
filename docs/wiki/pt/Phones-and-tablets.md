@@ -1,0 +1,43 @@
+<!-- en: 0dab13ce -->
+# Celulares e tablets
+
+O app de celular é o mesmo programa do computador, com um layout para telas pequenas. **Nem o app para Android nem o para iPhone
+foi confirmado ainda com um adaptador de verdade em um carro de verdade**, então todo relatório ajuda.
+
+## Android
+
+Precisa de Android 7 ou mais novo em um aparelho ARM de 64 bits. Instale como descrito em [Instalação](Installation.md#android).
+
+| Funciona | Não funciona |
+|---|---|
+| Wi-Fi, Bluetooth clássico, Bluetooth LE | cabos KKL e interfaces CAN |
+| adaptadores USB com cabo OTG (FTDI, CH340, CP210x, PL2303) | cabos de rede (ENET, DoIP) |
+| carro de demonstração e gravações | medição em segundo plano |
+
+- **Permissão**: o Android 12 e mais novos pedem acesso a *dispositivos por perto*. Sem isso, nenhum adaptador Bluetooth pode ser
+  alcançado. Se você recusou, permita nas configurações do app no Android.
+- **Localização**: até o Android 11, o sistema só mostra novos dispositivos Bluetooth quando o app pode usar a localização e ela
+  está ligada. O Caruspex não lê onde você está. Adaptadores já pareados funcionam sem isso.
+- **Adaptadores Wi-Fi** não têm internet. Se o Android perguntar se deve continuar conectado, responda sim.
+- **Arquivos**: gravações e registros ficam na pasta de documentos do próprio app. Os relatórios são páginas HTML.
+- **Atualizações**: o app mostra que há uma nova versão e abre a página de releases.
+
+## iPhone e iPad
+
+O app está em teste pelo TestFlight e **ainda não está na App Store**.
+
+| Funciona | Não funciona |
+|---|---|
+| adaptadores Bluetooth LE, por exemplo Vgate iCar Pro BLE, vLinker com LE, OBDLink CX, Veepeak BLE | Bluetooth clássico: plugues baratos com PIN, **OBDLink MX+ e LX** |
+| adaptadores Wi-Fi | cabos USB, KKL e de rede, interfaces CAN |
+| carro de demonstração e gravações | |
+
+- O iOS pede uma vez o **Bluetooth** e uma vez a **rede local**. Os dois são necessários, dependendo do adaptador.
+- Não pareie o adaptador nos ajustes do iOS. Adaptadores Bluetooth LE são encontrados dentro do app. Só o OBDLink CX pede
+  pareamento.
+- Os arquivos ficam no app Arquivos, em "No Meu iPhone", "Caruspex".
+
+## Ajudando com um teste
+
+Há um roteiro de teste de cinco minutos para [Android](../android.md#test-sheet-phone-and-adapter-in-five-minutes) e para
+[iPhone](../ios.md#test-sheet-iphone-and-adapter-in-five-minutes).

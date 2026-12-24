@@ -1,0 +1,43 @@
+<!-- en: e437e0ce -->
+# Einstellungen
+
+Alles gilt sofort, außer Sprache und Erscheinungsbild, die sich beim nächsten Start ändern.
+
+## Einstellungen für den Alltag
+
+| Einstellung | Was sie macht |
+|---|---|
+| Bedienung | Einsteiger oder Profi, siehe [Sich zurechtfinden](Finding-your-way-around.md) |
+| Einrichtungs-Assistent öffnen | führt noch einmal vom Adapter bis zur ersten Verbindung |
+| Hoher Kontrast, Schriftgröße | leichter zu lesen, auch in der Sonne |
+| Beim Start gleich mit dem zuletzt benutzten Anschluss verbinden | spart einen Klick, wenn du immer denselben Adapter benutzt |
+| Während der Messung auf neue Fehlercodes achten | fragt alle 30 Sekunden, anfangs aus |
+
+## Verbindung und Messen
+
+Das ist für schwierige Adapter. Die Voreinstellungen passen fast allen.
+
+| Einstellung | Voreinstellung | Wann ändern |
+|---|---|---|
+| Baudrate des Adapters | automatisch | du kennst die Geschwindigkeit und willst schneller verbinden |
+| Reihenfolge der Protokolle | K-Leitung zuerst | *CAN zuerst* findet neuere Autos etwas schneller |
+| Geduld mit dem Adapter | 100 % | mehr bei einem trägen Nachbau |
+| Taktung | Standard | *schneller* nur mit einem guten Adapter |
+| Abstand zwischen zwei Abfragen | 20 ms | 0 heißt so schnell, wie der Adapter kann |
+| Zeitfenster der Diagramme | 60 s | bis zu einer Stunde |
+| Erweiterte Diagnosesitzung | an | schalte sie ab, wenn du sie nicht willst, siehe [Live-Werte](Live-values.md#values-of-the-maker) |
+| Versuche beim hartnäckigen Löschen | 5 | |
+| Vor dem Löschen nachfragen | an | lass es an |
+
+## Fenster und Sprache
+
+- **Sprache**: 18 Sprachen oder die deines Systems. **Erscheinungsbild**: dunkel, hell oder wie das System.
+- Nach einer neuen Version suchen und **Updates automatisch installieren**, siehe
+  [Updates und Downloads prüfen](Updates-and-verifying-downloads.md).
+
+## Deine Daten
+
+- **Protokoll**: Das Protokoll lässt sich auch in eine Datei schreiben. Sie kann die Fahrgestellnummer enthalten.
+- **Ablageort öffnen** zeigt den Ordner mit allem, was Caruspex gespeichert hat.
+- **Alle Daten löschen** löscht die Garage, die Einstellungen und die Berichte auf diesem Gerät. Das lässt sich nicht
+  rückgängig machen. Am Auto ändert sich nichts. Dateien, die du selbst gespeichert hast, bleiben.

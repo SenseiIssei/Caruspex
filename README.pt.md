@@ -43,6 +43,8 @@ O Caruspex mostra o que encontrou e um clique conecta. Ele lê; só apaga falhas
 <!-- docs -->
 **Documentação:** [instalação, primeiros passos, cada adaptador e interface, privacidade, perguntas frequentes](https://senseiissei.github.io/Caruspex/pt/index.html), nos 18 idiomas.
 
+**Wiki:** [todas as páginas da aplicação, todos os adaptadores, a linha de comandos e como o Caruspex é feito](https://github.com/SenseiIssei/Caruspex/wiki/Home-pt).
+
 **Sem instalar:** o [Caruspex Web](https://senseiissei.github.io/Caruspex/web/index.html?lang=pt) lê e apaga códigos de falha no Chrome ou Edge (protótipo), e a [base de dados de códigos de falha](https://senseiissei.github.io/Caruspex/pt/dtc/index.html) explica mais de 3.400 códigos genéricos, cada um na sua própria página.
 <!-- /docs -->
 

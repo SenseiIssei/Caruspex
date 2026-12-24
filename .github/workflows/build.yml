@@ -130,6 +130,10 @@ jobs:
       - name: README language bar is current
         run: python tools/readme_languages.py --check
 
+      # The source of the GitHub wiki (published by wiki.yml).
+      - name: Wiki pages and their links
+        run: python tools/wiki.py --check
+
       # The documentation website in all languages (published by pages.yml).
       - name: Documentation website builds
         run: python docs/site/build.py --check --out target/docs-site

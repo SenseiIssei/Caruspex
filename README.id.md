@@ -43,6 +43,8 @@ Caruspex menampilkan yang ditemukan, satu klik menghubungkan. Aplikasi ini memba
 <!-- docs -->
 **Dokumentasi:** [pemasangan, langkah pertama, setiap adaptor dan antarmuka, privasi, pertanyaan umum](https://senseiissei.github.io/Caruspex/id/index.html), dalam ke-18 bahasa.
 
+**Wiki:** [setiap halaman aplikasi, semua adaptor, baris perintah, dan cara Caruspex dibuat](https://github.com/SenseiIssei/Caruspex/wiki/Home-id).
+
 **Tanpa memasang:** [Caruspex Web](https://senseiissei.github.io/Caruspex/web/index.html?lang=id) membaca dan menghapus kode kerusakan di Chrome atau Edge (prototipe), dan [basis data kode kerusakan](https://senseiissei.github.io/Caruspex/id/dtc/index.html) menjelaskan lebih dari 3.400 kode umum, masing-masing di halamannya sendiri.
 <!-- /docs -->
 

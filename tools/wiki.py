@@ -72,7 +72,7 @@ CODE = re.compile(r"`[^`]*`")
 LINK = re.compile(r"(\]\(|<img [^>]*?src=\")([^)\"\s]+)")
 FACT = re.compile(r"\{\{([a-z-]+)\}\}")
 HEADING = re.compile(r"(#{1,6}) +(.+?)(?: +\{#([\w-]+)\})?\s*$")
-STAMP = re.compile(r"<!-- en: ([0-9a-f]{8}) -->\s*$")
+STAMP = re.compile(r"<!-- en: ([0-9a-f]{8}) -->[ \t]*(?:\n|$)")
 
 
 @cache

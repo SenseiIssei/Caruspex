@@ -1,0 +1,43 @@
+<!-- en: e437e0ce -->
+# Instellingen
+
+Alles werkt meteen, behalve taal en uiterlijk, die veranderen bij de volgende start.
+
+## Alledaagse instellingen
+
+| Instelling | Wat die doet |
+|---|---|
+| Modus | Beginner of Expert, zie [De weg vinden](Finding-your-way-around.md) |
+| Installatie-assistent openen | leidt je opnieuw van de adapter naar de eerste verbinding |
+| Hoog contrast, lettergrootte | makkelijker te lezen, ook in de zon |
+| Bij het opstarten verbinden met de laatst gebruikte poort | scheelt een klik als je altijd dezelfde adapter gebruikt |
+| Tijdens het meten op nieuwe foutcodes letten | vraagt elke 30 seconden, eerst uit |
+
+## Verbinding en meten
+
+Deze zijn voor lastige adapters. De standaardwaarden passen bij bijna iedereen.
+
+| Instelling | Standaard | Wanneer veranderen |
+|---|---|---|
+| Baudrate van de adapter | automatisch | je kent de snelheid en wilt sneller verbinden |
+| Volgorde van protocollen | K-lijn eerst | *CAN eerst* vindt nieuwere auto's iets sneller |
+| Geduld met de adapter | 100 % | meer bij een trage kloon |
+| Timing | standaard | *sneller* alleen met een goede adapter |
+| Interval tussen twee verzoeken | 20 ms | 0 betekent zo snel als de adapter kan |
+| Tijdvenster van de grafiek | 60 s | tot een uur |
+| Uitgebreide diagnosesessie | aan | zet uit als je dat niet wilt, zie [Live-waarden](Live-values.md#values-of-the-maker) |
+| Pogingen voor hardnekkig wissen | 5 | |
+| Vragen voor het wissen | aan | laat aan staan |
+
+## Venster en taal
+
+- **Taal**: 18 talen, of die van je systeem. **Uiterlijk**: donker, licht of zoals het systeem.
+- Naar een nieuwe versie zoeken en **Updates automatisch installeren**, zie
+  [Updates en downloads controleren](Updates-and-verifying-downloads.md).
+
+## Jouw gegevens
+
+- **Logboek**: het logboek kan ook naar een bestand geschreven worden. Dat kan het VIN bevatten.
+- **Opslaglocatie openen** toont de map met alles wat Caruspex heeft opgeslagen.
+- **Alle gegevens verwijderen** wist de garage, de instellingen en de rapporten op dit apparaat. Dat kan niet ongedaan worden
+  gemaakt. In de auto verandert niets. Bestanden die je zelf hebt opgeslagen, blijven.

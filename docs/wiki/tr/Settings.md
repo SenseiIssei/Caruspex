@@ -1,0 +1,43 @@
+<!-- en: e437e0ce -->
+# Ayarlar
+
+Bir sonraki açılışta değişen dil ve görünüm dışında her şey hemen uygulanır.
+
+## Günlük ayarlar
+
+| Ayar | Ne yapar |
+|---|---|
+| Mod | Başlangıç veya Profesyonel, bkz. [Uygulamada yol bulma](Finding-your-way-around.md) |
+| Kurulum yardımcısını aç | adaptörden ilk bağlantıya kadar yeniden yol gösterir |
+| Yüksek kontrast, yazı boyutu | güneş altında bile daha kolay okunur |
+| Başlangıçta en son kullanılan porta bağlan | hep aynı adaptörü kullanıyorsanız bir tıklama kazandırır |
+| Ölçüm sırasında yeni arıza kodlarını izle | 30 saniyede bir sorar, başta kapalıdır |
+
+## Bağlantı ve ölçüm
+
+Bunlar zor adaptörler içindir. Varsayılanlar neredeyse herkese uyar.
+
+| Ayar | Varsayılan | Ne zaman değiştirmeli |
+|---|---|---|
+| Adaptör baud hızı | otomatik | hızı biliyorsanız ve daha hızlı bağlanmak istiyorsanız |
+| Protokol sırası | önce K-hattı | *önce CAN*, yeni araçları biraz daha hızlı bulur |
+| Adaptöre sabır | %100 | ağır kalan bir klon için artırın |
+| Zamanlama | standart | *daha hızlı* yalnızca iyi bir adaptörle |
+| İki istek arasındaki aralık | 20 ms | 0, adaptörün yetişebildiği kadar hızlı demektir |
+| Grafik zaman penceresi | 60 s | bir saate kadar |
+| Genişletilmiş teşhis oturumu | açık | istemiyorsanız kapatın, bkz. [Canlı değerler](Live-values.md#values-of-the-maker) |
+| Kalıcı silme için deneme sayısı | 5 | |
+| Silmeden önce sor | açık | açık bırakın |
+
+## Pencere ve dil
+
+- **Dil**: 18 dil veya sisteminizin dili. **Görünüm**: koyu, açık veya sistemdeki gibi.
+- Yeni sürüm kontrolü ve **Güncellemeleri otomatik kur**, bkz.
+  [Güncellemeler ve indirmeleri doğrulama](Updates-and-verifying-downloads.md).
+
+## Verileriniz
+
+- **Kayıt**: günlük (log) bir dosyaya da yazılabilir. İçinde VIN bulunabilir.
+- **Depolama konumunu aç**, Caruspex'in kaydettiği her şeyin bulunduğu klasörü gösterir.
+- **Tüm verileri sil**, bu cihazdaki garajı, ayarları ve raporları siler. Geri alınamaz. Araçta hiçbir şey değişmez.
+  Kendiniz kaydettiğiniz dosyalar kalır.

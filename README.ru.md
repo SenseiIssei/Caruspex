@@ -43,6 +43,8 @@ Caruspex покажет, что нашёл, одно нажатие соедин
 <!-- docs -->
 **Документация:** [установка, первые шаги, каждый адаптер и интерфейс, конфиденциальность, частые вопросы](https://senseiissei.github.io/Caruspex/ru/index.html), на всех 18 языках.
 
+**Вики:** [все страницы приложения, все адаптеры, командная строка и устройство Caruspex](https://github.com/SenseiIssei/Caruspex/wiki/Home-ru).
+
 **Без установки:** [Caruspex Web](https://senseiissei.github.io/Caruspex/web/index.html?lang=ru) читает и стирает коды ошибок в Chrome или Edge (прототип), а [база кодов ошибок](https://senseiissei.github.io/Caruspex/ru/dtc/index.html) объясняет более 3400 общих кодов, каждый на отдельной странице.
 <!-- /docs -->
 

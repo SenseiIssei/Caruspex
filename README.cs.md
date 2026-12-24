@@ -43,6 +43,8 @@ Caruspex ukáže, co našel, jedno kliknutí připojí. Jen čte; závady maže 
 <!-- docs -->
 **Dokumentace:** [instalace, první kroky, každý adaptér a rozhraní, soukromí, časté otázky](https://senseiissei.github.io/Caruspex/cs/index.html), ve všech 18 jazycích.
 
+**Wiki:** [všechny stránky aplikace, všechny adaptéry, příkazový řádek a jak je Caruspex postaven](https://github.com/SenseiIssei/Caruspex/wiki/Home-cs).
+
 **Bez instalace:** [Caruspex Web](https://senseiissei.github.io/Caruspex/web/index.html?lang=cs) čte a maže chybové kódy v Chrome nebo Edge (prototyp) a [databáze chybových kódů](https://senseiissei.github.io/Caruspex/cs/dtc/index.html) vysvětluje přes 3 400 obecných kódů, každý na vlastní stránce.
 <!-- /docs -->
 

@@ -48,4 +48,4 @@ This wiki describes version **{{version}}**.
 - [Documentation website](https://senseiissei.github.io/Caruspex/en/index.html) in 18 languages
 - [Caruspex Web](https://senseiissei.github.io/Caruspex/web/index.html), a prototype for Chrome and Edge that needs no installation
 - [Fault code database](https://senseiissei.github.io/Caruspex/en/dtc/index.html), one page per generic code
-- Questions: [open an issue](https://github.com/SenseiIssei/Caruspex/issues/new/choose) or write to [dev@senseiissei.dev](mailto:dev@senseiissei.dev)
+- Questions: [ask in the discussions](https://github.com/SenseiIssei/Caruspex/discussions/new?category=questions-and-help) or write to [dev@senseiissei.dev](mailto:dev@senseiissei.dev)

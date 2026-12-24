@@ -35,6 +35,8 @@ Caruspex zeigt, was es gefunden hat, ein Klick verbindet. Es liest; Fehler lösc
 <!-- docs -->
 **Dokumentation:** [Installieren, erste Schritte, jeder Adapter und jede Schnittstelle, Datenschutz, häufige Fragen](https://senseiissei.github.io/Caruspex/de/index.html), in allen 18 Sprachen.
 
+**Wiki:** [jede Seite der App, alle Adapter, die Befehlszeile und wie Caruspex gebaut ist](https://github.com/SenseiIssei/Caruspex/wiki/Home-de).
+
 **Ohne Installation:** [Caruspex Web](https://senseiissei.github.io/Caruspex/web/index.html?lang=de) liest und löscht Fehlercodes in Chrome oder Edge (Prototyp), und die [Fehlercode-Datenbank](https://senseiissei.github.io/Caruspex/de/dtc/index.html) erklärt über 3.400 allgemeine Codes, jeden auf einer eigenen Seite.
 <!-- /docs -->
 

@@ -43,6 +43,8 @@ Caruspex ne bulduğunu gösterir, tek tıklama bağlanır. Okur; arızaları sil
 <!-- docs -->
 **Belgeler:** [kurulum, ilk adımlar, her adaptör ve arayüz, gizlilik, sık sorulan sorular](https://senseiissei.github.io/Caruspex/tr/index.html), 18 dilin hepsinde.
 
+**Wiki:** [uygulamanın her sayfası, tüm adaptörler, komut satırı ve Caruspex'in yapısı](https://github.com/SenseiIssei/Caruspex/wiki/Home-tr).
+
 **Kurulum olmadan:** [Caruspex Web](https://senseiissei.github.io/Caruspex/web/index.html?lang=tr) arıza kodlarını Chrome veya Edge'de okur ve siler (prototip), [arıza kodu veritabanı](https://senseiissei.github.io/Caruspex/tr/dtc/index.html) ise 3.400'den fazla genel kodu her biri kendi sayfasında açıklar.
 <!-- /docs -->
 

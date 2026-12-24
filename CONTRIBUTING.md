@@ -28,7 +28,9 @@ conventions in [crates/README.md](crates/README.md).
 - **Report a bug** or **suggest a feature** with the forms under [New issue](https://github.com/SenseiIssei/Caruspex/issues/new/choose).
   Without a GitHub account, a mail to [dev@senseiissei.dev](mailto:dev@senseiissei.dev) works too.
 - **Improve a translation**: see [translations/TRANSLATING.md](translations/TRANSLATING.md).
-- **Correct the documentation**: the website is built from `docs/site/content/<language>/*.md`.
+- **Correct the documentation**: the website is built from `docs/site/content/<language>/*.md`, the
+  [wiki](https://github.com/SenseiIssei/Caruspex/wiki) from `docs/wiki/` (never edit it in the web interface, see
+  [Editing this wiki](docs/wiki/Editing-this-wiki.md)).
 - **Report a security problem** privately, as described in [SECURITY.md](SECURITY.md), not in a public issue.
   What the EU Cyber Resilience Act means for Caruspex (scope, risk assessment, requirements) is in
   [docs/cra/](docs/cra/scope.md).
@@ -155,6 +157,7 @@ git status    # nothing may have changed under crates/*/src/generated, the test 
 
 python tools/i18n_rust.py --strict
 python tools/readme_languages.py --check
+python tools/wiki.py --check
 python docs/site/build.py --check
 python tools/dist_manifests.py --check-templates
 python tools/check_cra.py

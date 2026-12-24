@@ -43,6 +43,8 @@ Caruspex muestra lo que ha encontrado y un clic conecta. Solo lee; borra avería
 <!-- docs -->
 **Documentación:** [instalación, primeros pasos, cada adaptador e interfaz, privacidad, preguntas frecuentes](https://senseiissei.github.io/Caruspex/es/index.html), en los 18 idiomas.
 
+**Wiki:** [todas las páginas de la aplicación, todos los adaptadores, la línea de comandos y cómo está hecho Caruspex](https://github.com/SenseiIssei/Caruspex/wiki/Home-es).
+
 **Sin instalar:** [Caruspex Web](https://senseiissei.github.io/Caruspex/web/index.html?lang=es) lee y borra códigos de avería en Chrome o Edge (prototipo), y la [base de datos de códigos de avería](https://senseiissei.github.io/Caruspex/es/dtc/index.html) explica más de 3.400 códigos genéricos, cada uno en su propia página.
 <!-- /docs -->
 

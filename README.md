@@ -46,6 +46,8 @@ Caruspex lists what it found, one click connects. It reads; it only clears fault
 <!-- docs -->
 **Documentation:** [install, first steps, every adapter and interface, privacy, FAQ](https://senseiissei.github.io/Caruspex/en/index.html), in all 18 languages.
 
+**Wiki:** [every page of the app, all adapters, the command line and how Caruspex is built](https://github.com/SenseiIssei/Caruspex/wiki).
+
 **Without installing:** [Caruspex Web](https://senseiissei.github.io/Caruspex/web/index.html?lang=en) reads and clears fault codes in Chrome or Edge (prototype), and the [fault code database](https://senseiissei.github.io/Caruspex/en/dtc/index.html) explains more than 3,400 generic codes, each on its own page.
 <!-- /docs -->
 
