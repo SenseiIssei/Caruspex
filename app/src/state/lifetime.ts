@@ -2,8 +2,9 @@
 // counted them (the "lifetime" event). Kept for the trip computer and the
 // report until another car is connected.
 import type { LifetimeRow } from "../api";
-import { localeNumber, translator } from "../i18n";
+import { translator } from "../i18n";
 import { createStore } from "../lib/store";
+import { consumptionText, quantity } from "../lib/units";
 
 export const lifetimeStore = createStore<{ row: LifetimeRow | null; asked: boolean }>({ row: null, asked: false });
 
@@ -19,13 +20,13 @@ export const lifetimeNeedsNote = (row: LifetimeRow) => !row.confirmed && (row.di
 
 // Name and value of everything the car gave, for tables.
 export function lifetimeFacts(row: LifetimeRow): [string, string][] {
-  const facts: [string, number, number, string][] = [
-    [tr("Strecke"), row.distanceKm, 0, "km"],
-    [tr("Kraftstoff"), row.fuelLitres, 0, "l"],
-    [tr("Verbrauch im Schnitt"), row.consumption, 1, "l/100 km"],
-    [tr("Verbrauch zuletzt"), row.recentConsumption, 1, "l/100 km"],
-    [tr("Motorlaufzeit"), row.engineHours, 0, "h"],
-    [tr("Durchschnittstempo"), row.averageSpeed, 0, "km/h"],
+  const facts: [string, number, (value: number) => string][] = [
+    [tr("Strecke"), row.distanceKm, (v) => quantity(v, "km")],
+    [tr("Kraftstoff"), row.fuelLitres, (v) => quantity(v, "l")],
+    [tr("Verbrauch im Schnitt"), row.consumption, (v) => consumptionText(v)],
+    [tr("Verbrauch zuletzt"), row.recentConsumption, (v) => consumptionText(v)],
+    [tr("Motorlaufzeit"), row.engineHours, (v) => quantity(v, "h")],
+    [tr("Durchschnittstempo"), row.averageSpeed, (v) => quantity(v, "km/h")],
   ];
-  return facts.filter(([, value]) => value >= 0).map(([name, value, digits, unit]) => [name, `${localeNumber(value, digits)} ${unit}`]);
+  return facts.filter(([, value]) => value >= 0).map(([name, value, text]) => [name, text(value)]);
 }

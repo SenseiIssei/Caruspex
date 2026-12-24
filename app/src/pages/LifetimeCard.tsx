@@ -7,6 +7,7 @@ import { Button, Card } from "../components/ui";
 import { localeNumber, translator } from "../i18n";
 import { useBackendEvent } from "../lib/hooks";
 import { useStore } from "../lib/store";
+import { amount, consumptionNumber, consumptionText, consumptionUnit, quantity, shownUnit, toShown, useUnits } from "../lib/units";
 import { lifetimeNeedsNote, lifetimeStore, lifetimeTitle, lifetimeUnconfirmed } from "../state/lifetime";
 import { useSession } from "../state/session";
 
@@ -14,6 +15,7 @@ const tr = translator("caruspex::Lifetime");
 
 export function LifetimeCard() {
   const connected = useSession((s) => s.connected);
+  useUnits();
   const { row, asked } = useStore(lifetimeStore, (s) => s);
   const [reading, setReading] = useState(false);
 
@@ -31,7 +33,6 @@ export function LifetimeCard() {
     setReading(true);
     void call("read_lifetime");
   };
-  const tile = (value: number, digits: number) => (value >= 0 ? localeNumber(value, digits) : undefined);
 
   return (
     <Card
@@ -46,21 +47,21 @@ export function LifetimeCard() {
       {row ? (
         <>
           <div className="trip-tiles">
-            <StatTile icon="route" caption={tr("Strecke")} value={tile(row.distanceKm, 0)} unit="km" />
+            <StatTile icon="route" caption={tr("Strecke")} value={row.distanceKm >= 0 ? amount(row.distanceKm, "km") : undefined} unit={shownUnit("km")} />
             <StatTile
               icon="fuel"
               caption={tr("Verbrauch im Schnitt")}
-              value={tile(row.consumption, 1)}
-              unit="l/100 km"
-              note={row.recentConsumption >= 0 ? tr("zuletzt %1 l/100 km", localeNumber(row.recentConsumption, 1)) : undefined}
+              value={row.consumption >= 0 ? consumptionNumber(row.consumption) : undefined}
+              unit={consumptionUnit()}
+              note={row.recentConsumption >= 0 ? tr("zuletzt %1", consumptionText(row.recentConsumption)) : undefined}
             />
-            <StatTile icon="fuel" caption={tr("Kraftstoff")} value={tile(row.fuelLitres, 0)} unit="l" />
+            <StatTile icon="fuel" caption={tr("Kraftstoff")} value={row.fuelLitres >= 0 ? localeNumber(toShown(row.fuelLitres, "l")) : undefined} unit={shownUnit("l")} />
             <StatTile
               icon="clock"
               caption={tr("Motorlaufzeit")}
-              value={tile(row.engineHours, 0)}
+              value={row.engineHours >= 0 ? localeNumber(row.engineHours) : undefined}
               unit="h"
-              note={row.averageSpeed >= 0 ? tr("im Schnitt %1 km/h", localeNumber(row.averageSpeed, 0)) : undefined}
+              note={row.averageSpeed >= 0 ? tr("im Schnitt %1", quantity(row.averageSpeed, "km/h")) : undefined}
             />
           </div>
           {lifetimeNeedsNote(row) ? <div className="hint trip-lifetime-note">{lifetimeUnconfirmed()}</div> : null}
