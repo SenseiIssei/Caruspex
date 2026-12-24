@@ -424,6 +424,9 @@ pub struct Worker {
     /// What the running connection attempt found out, for the connection
     /// assistant (caruspex_advice::connect_help).
     facts: ConnectFacts,
+    /// The CAN stick the attempt found on a silent bus ("stick:COM5"). The
+    /// window offers to ask at 500 kbit/s through it.
+    silent_stick: Option<String>,
     /// Seconds of live values in the used car check (shorter in tests).
     used_car_live_seconds: i32,
     /// The way the running connection attempt takes, reported with
@@ -516,6 +519,7 @@ impl Worker {
             protocol_order: String::new(),
             settings: AppSettings::default(),
             facts: ConnectFacts::default(),
+            silent_stick: None,
             used_car_live_seconds: USED_CAR_LIVE_SECONDS,
             route: ConnectRoute::default(),
             prefer_protocol: String::new(),
@@ -555,6 +559,7 @@ impl Worker {
     fn begin_connect(&mut self, kind: LinkKind) {
         self.forget_can_link();
         self.network_vin.clear();
+        self.silent_stick = None;
         self.facts = ConnectFacts {
             kind,
             ..ConnectFacts::default()
@@ -581,10 +586,11 @@ impl Worker {
             LinkKind::Can => "can",
             LinkKind::Replay => "replay",
         };
-        self.emit(
-            "failed",
-            json!({ "error": error.into(), "help": help, "link": link }),
-        );
+        let mut failed = json!({ "error": error.into(), "help": help, "link": link });
+        if let Some(spec) = self.silent_stick.take() {
+            failed["silentStick"] = spec.into();
+        }
+        self.emit("failed", failed);
     }
     /// A port or interface did not open. Windows reports a port held by
     /// another program with its own sentence (serial.rs).

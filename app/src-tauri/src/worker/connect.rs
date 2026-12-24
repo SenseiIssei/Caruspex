@@ -9,7 +9,10 @@ use caruspex_link::elm327::order_leaves_out_can;
 use caruspex_link::enumerate_ports;
 use caruspex_link::wifi_known::addresses_to_try;
 use caruspex_link::{StnBus, TcpTransport, Transport};
-use caruspex_net::{CanElm, find_can_stick, gs_usb, open_can_interface, open_network_car};
+use caruspex_net::bit_rate::NoRate;
+use caruspex_net::{
+    CanElm, find_can_stick, gs_usb, open_can_interface, open_network_car, try_can_interface,
+};
 use caruspex_record::{
     ReplayPacing, ReplayTransport, active_recording, recording_summary, start_recording,
     stop_recording,
@@ -410,7 +413,7 @@ impl Worker {
         }
         let found = exclusive(&self.interrupt, "stick:usb", || {
             let first = gs_usb::channels().into_iter().next()?;
-            let front = open_can_interface(&format!("{}@auto", first.spec), &open_serial_transport);
+            let front = try_can_interface(&format!("{}@auto", first.spec), &open_serial_transport);
             Some((first.spec, front))
         });
         let (spec, front) = found??;
@@ -419,8 +422,13 @@ impl Worker {
 
     /// A CAN stick the search found: connect through it. On success the
     /// connection is reported and the first values are read.
-    fn use_found_stick(&mut self, spec: &str, stick: Result<CanElm, String>) -> Result<(), String> {
-        let front = stick?;
+    fn use_found_stick(&mut self, spec: &str, stick: Result<CanElm, NoRate>) -> Result<(), String> {
+        let front = stick.map_err(|no| {
+            if no.silent {
+                self.silent_stick = Some(spec.to_string());
+            }
+            no.text
+        })?;
         self.log(args(
             l("CAN-Stick gefunden: %1", "CAN stick found: %1"),
             &[&front.name()],
@@ -510,13 +518,16 @@ impl Worker {
                 let spec = format!("net:{address}:{number}");
                 let auto = format!("{spec}@auto");
                 let found = exclusive(&self.interrupt, &key, move || {
-                    open_can_interface(&auto, &open_serial_transport)
+                    try_can_interface(&auto, &open_serial_transport)
                 });
                 if self.stop_connecting() {
                     return;
                 }
-                if let Some(Ok(front)) = found {
-                    match self.use_found_stick(&spec, Ok(front)) {
+                // A stick is there if it could be opened or the bus was silent.
+                if let Some(stick) =
+                    found.filter(|f| f.as_ref().map_or_else(|no| no.silent, |_| true))
+                {
+                    match self.use_found_stick(&spec, stick) {
                         Ok(()) => return,
                         Err(e) => error = Some(e),
                     }

@@ -35,6 +35,37 @@ impl StartError {
     }
 }
 
+/// Why [`settle`] did not open an interface for sending.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct NoRate {
+    pub text: String,
+    /// It listened, nothing at all was on the bus, and nobody had chosen a
+    /// bit rate. Asking again with [`RateWish::Chosen`] is worth a try: many
+    /// cars are silent at the socket until they are asked.
+    pub silent: bool,
+}
+
+impl From<String> for NoRate {
+    fn from(text: String) -> Self {
+        NoRate {
+            text,
+            silent: false,
+        }
+    }
+}
+
+impl From<&str> for NoRate {
+    fn from(text: &str) -> Self {
+        text.to_string().into()
+    }
+}
+
+impl From<NoRate> for String {
+    fn from(no: NoRate) -> Self {
+        no.text
+    }
+}
+
 /// A CAN interface that can change its bit rate and listen without taking
 /// part in the bus.
 pub trait RateLink: CanLink {
@@ -71,7 +102,7 @@ const NEXT_LISTEN_MS: u64 = 130;
 
 /// Listens for the bit rate of the bus and opens the interface for sending.
 /// Returns the bit rate, or the reason why nothing may be sent.
-pub fn settle(link: &mut dyn RateLink, wish: RateWish) -> Result<u32, String> {
+pub fn settle(link: &mut dyn RateLink, wish: RateWish) -> Result<u32, NoRate> {
     let first = match wish {
         RateWish::Chosen(rate) => rate,
         RateWish::Heard => RATES[0],
@@ -83,9 +114,9 @@ pub fn settle(link: &mut dyn RateLink, wish: RateWish) -> Result<u32, String> {
         match link.start(rate, true) {
             Ok(()) => {}
             Err(StartError::NoListening) => break,
-            Err(StartError::BitRate(text)) if n == 0 => return Err(text),
+            Err(StartError::BitRate(text)) if n == 0 => return Err(text.into()),
             Err(StartError::BitRate(_)) => continue,
-            Err(StartError::Failed(text)) => return Err(text),
+            Err(StartError::Failed(text)) => return Err(text.into()),
         }
         listened = true;
         link.bus_errors(); // of the rate before
@@ -118,11 +149,14 @@ pub fn settle(link: &mut dyn RateLink, wish: RateWish) -> Result<u32, String> {
             link.start(rate, false).map_err(StartError::text)?;
             Ok(rate)
         }
-        RateWish::Heard if listened => Err(l(
-            "CAN-Stick gefunden, aber auf dem Bus ist nichts zu hören. Ohne bekannte Bitrate sendet Caruspex nichts. Zündung einschalten, oder unter \"CAN-Interface\" den Stick und die Bitrate selbst wählen (fast alle Autos: 500 kbit/s).",
-            "Found a CAN stick, but nothing can be heard on the bus. Caruspex sends nothing without a known bit rate. Switch the ignition on, or choose the stick and the bit rate yourself under \"CAN interface\" (nearly all cars: 500 kbit/s).",
-        )
-        .into()),
+        RateWish::Heard if listened => Err(NoRate {
+            text: l(
+                "CAN-Stick gefunden, aber auf dem Bus ist nichts zu hören. Ohne bekannte Bitrate sendet Caruspex nichts. Zündung einschalten, oder unter \"CAN-Interface\" den Stick und die Bitrate selbst wählen (fast alle Autos: 500 kbit/s).",
+                "Found a CAN stick, but nothing can be heard on the bus. Caruspex sends nothing without a known bit rate. Switch the ignition on, or choose the stick and the bit rate yourself under \"CAN interface\" (nearly all cars: 500 kbit/s).",
+            )
+            .into(),
+            silent: true,
+        }),
         RateWish::Heard => Err(l(
             "CAN-Stick gefunden, aber er kann nicht nur zuhören. Ohne bekannte Bitrate sendet Caruspex nichts. Bitte unter \"CAN-Interface\" den Stick und die Bitrate selbst wählen (fast alle Autos: 500 kbit/s).",
             "Found a CAN stick, but it cannot just listen. Caruspex sends nothing without a known bit rate. Please choose the stick and the bit rate yourself under \"CAN interface\" (nearly all cars: 500 kbit/s).",
@@ -213,7 +247,7 @@ mod tests {
         assert_eq!(stick.starts, [(250_000, true), (250_000, false)]);
 
         let mut stick = Stick::new(None);
-        assert!(settle(&mut stick, RateWish::Heard).is_err());
+        assert!(settle(&mut stick, RateWish::Heard).unwrap_err().silent);
         assert!(stick.sent_at().is_empty());
 
         // One that does not tell about errors listens at every rate it has.
@@ -228,7 +262,8 @@ mod tests {
     fn traffic_nobody_understands_keeps_the_stick_quiet() {
         let mut stick = Stick::new(Some(33_333));
         for wish in [RateWish::Chosen(500_000), RateWish::Heard] {
-            assert!(settle(&mut stick, wish).is_err());
+            // Not silent: a bit rate of one's own would only disturb.
+            assert!(!settle(&mut stick, wish).unwrap_err().silent);
         }
         assert!(stick.sent_at().is_empty());
     }
@@ -237,7 +272,7 @@ mod tests {
     fn a_stick_that_cannot_listen_opens_only_at_a_chosen_rate() {
         let mut stick = Stick::new(Some(500_000));
         stick.listens = false;
-        assert!(settle(&mut stick, RateWish::Heard).is_err());
+        assert!(!settle(&mut stick, RateWish::Heard).unwrap_err().silent);
         assert!(stick.starts.is_empty());
         assert_eq!(settle(&mut stick, RateWish::Chosen(500_000)), Ok(500_000));
         assert_eq!(stick.sent_at(), [500_000]);

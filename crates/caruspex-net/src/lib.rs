@@ -34,7 +34,7 @@ pub use can_bus::{
     CanElm, CanFrame, CanLink, CanVendor, J2534Device, KLineKind, SerialOpener, SharedCanLink,
     SlcanLink, VendorChannel, can_vendor_channels, find_can_stick, j2534_devices,
     open_can_interface, open_j2534, open_j2534_fd, open_j2534_kline, open_vendor_can, probe_slcan,
-    set_j2534_bridge, socket_can_interfaces, vendor_channels_in,
+    set_j2534_bridge, socket_can_interfaces, try_can_interface, vendor_channels_in,
 };
 pub use can_signals::{
     CanCondition, CanSignal, decode_can_signal, parse_can_signal, parse_can_signals,
