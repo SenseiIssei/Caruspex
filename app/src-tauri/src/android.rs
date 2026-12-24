@@ -70,6 +70,20 @@ fn permission_text() -> String {
     .to_string()
 }
 
+// --- The system --------------------------------------------------------------------------
+
+#[derive(Deserialize)]
+struct SystemVersion {
+    release: String,
+    sdk: u32,
+}
+
+/// "14 (API 34)", for a problem report.
+pub fn system_version() -> Result<String, String> {
+    let version: SystemVersion = call("systemVersion", json!({}))?;
+    Ok(format!("{} (API {})", version.release, version.sdk))
+}
+
 // --- The screen ----------------------------------------------------------------------------
 
 /// While values are read the phone does not switch its screen off.

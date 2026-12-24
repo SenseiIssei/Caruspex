@@ -1,5 +1,31 @@
 // Small helpers shared by the measure pages (live values, statistics).
-import type { FileFilter } from "../api";
+import { call, type FileFilter } from "../api";
+import { toast } from "../components/Toast";
+import { translator } from "../i18n";
+import type { Readings } from "../lib/lookBack";
+
+const tr = translator("caruspex::LivePage");
+
+// Readings as the CSV of the live values page, one line each.
+export async function saveReadings(readings: Readings): Promise<void> {
+  if (readings.length === 0) return;
+  const lines = [tr("Sekunde;PID;Messwert;Wert;Einheit")];
+  for (let i = 0; i < readings.length; i++) {
+    const s = readings.at(i);
+    const pid = `0x${s.pid.toString(16).padStart(2, "0")}`.toUpperCase();
+    lines.push(`${s.seconds.toFixed(2)};${pid};${s.name};${s.value.toFixed(3)};${s.unit}`);
+  }
+  try {
+    await call("save_text_file", {
+      title: tr("Aufzeichnung speichern"),
+      suggestedName: tr("messung_%1.csv", stamp()),
+      filters: qtFilters(tr("CSV (*.csv)")),
+      content: `${lines.join("\n")}\n`,
+    });
+  } catch {
+    toast(`${tr("Fehler")}: ${tr("Datei lässt sich nicht schreiben.")}`, "error", 6000);
+  }
+}
 
 // "Torque-CSV (*.csv);;Alle Dateien (*)" as dialog filters.
 export function qtFilters(text: string): FileFilter[] {

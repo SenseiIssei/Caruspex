@@ -1,4 +1,5 @@
-//! Network and raw CAN: BMW ENET (HSFZ), DoIP, SLCAN, SocketCAN, J2534,
+//! Network and raw CAN: BMW ENET (HSFZ), DoIP, SLCAN, GVRET, candleLight
+//! (gs_usb), SocketCAN, J2534,
 //! VAG TP 2.0 (also through an ELM327, [`ElmCanLink`]) and SAE J1939 on the
 //! raw CAN interfaces.
 //!
@@ -11,11 +12,14 @@
 // caruspex-j2534.
 #![deny(unsafe_code)]
 
+pub mod bit_rate;
 pub mod can_bus;
 pub mod can_signals;
 pub mod elm_can;
 mod elm_front;
 pub mod enet;
+pub mod gs_usb;
+pub mod gvret;
 pub mod j1939_can;
 #[cfg(windows)]
 mod j2534;
@@ -28,9 +32,9 @@ mod vendor_can;
 
 pub use can_bus::{
     CanElm, CanFrame, CanLink, CanVendor, J2534Device, KLineKind, SerialOpener, SharedCanLink,
-    SlcanLink, VendorChannel, can_vendor_channels, j2534_devices, open_can_interface, open_j2534,
-    open_j2534_fd, open_j2534_kline, open_vendor_can, probe_slcan, set_j2534_bridge,
-    socket_can_interfaces, vendor_channels_in,
+    SlcanLink, VendorChannel, can_vendor_channels, find_can_stick, j2534_devices,
+    open_can_interface, open_j2534, open_j2534_fd, open_j2534_kline, open_vendor_can, probe_slcan,
+    set_j2534_bridge, socket_can_interfaces, vendor_channels_in,
 };
 pub use can_signals::{
     CanCondition, CanSignal, decode_can_signal, parse_can_signal, parse_can_signals,

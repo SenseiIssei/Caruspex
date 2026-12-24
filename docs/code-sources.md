@@ -20,6 +20,7 @@ Date of the last look: 2026-12-23. This page lists every source that was looked 
 | [OBDex](https://github.com/foerbsnavi/OBDex) | CC0 1.0 | Generic codes only, no manufacturer codes. Unchanged since the last import (commit 9ba1ffa, 2026-11-07) | Generic codes (SAE J2012 numbering) |
 | [OBDb](https://github.com/OBDb) | CC BY-SA 4.0, kept apart with its licence | Control unit addresses and live values per model, no fault codes | Control units (addresses as facts), value packs |
 | Californian rules for OBD (13 CCR 2195 ff., table 4) and [zeloscloud/zelos-extension-obd](https://github.com/zeloscloud/zelos-extension-obd) | Law; MIT | Freeze frames and test counters of cars that send emission data over UDS only (SAE J1979-2): the requests from the law, the layout of the answers from the project | Facts only. The layout has one source, and that is a simulation: an answer that does not add up byte by byte is not shown. The list of codes with counters (19 1A) follows a test of [driftregion/iso14229](https://github.com/driftregion/iso14229) (MIT) |
+| UN Regulation 49, annex 9B (OJ L 171, 24.6.2013), [sprinter-wwh-obd](https://github.com/CzarofAK/sprinter-wwh-obd) and [python-udsoncan](https://github.com/pylessard/python-udsoncan) | Law; MIT; MIT | The fault classes A, B1, B2 and C of WWH-OBD and what they mean (law), where severity and failure type stand in the list of codes (Sprinter, udsoncan), which bit is which class (udsoncan) | Facts only, sentences written here. The bits have one source. A car that answers `22 F810` with 01 speaks SAE J1979-2: there the Californian rules ask for all codes with the bit of class A, so no class is shown |
 | [OBDb/SAEJ1979](https://github.com/OBDb/SAEJ1979) and [JiapengLi/dbc](https://github.com/JiapengLi/dbc) | CC BY-SA 4.0; MIT | Position and scale of the battery values of electric cars, PIDs B2 to D2 | Facts only, where both agree. PID B5 (battery current) is left out: they differ by 1600 A. D2 is not in JiapengLi/dbc; [eigger/espcomponents](https://github.com/eigger/espcomponents) (MIT) has it, and Regulation (EU) 2025/1707 gives the same resolution. Both lists copy the same standard, so they rule out slips, not a wrong reading of it: no recorded answer of a car was found except for B2 |
 | [opendbc](https://github.com/commaai/opendbc) | MIT | CAN signals per make | Control units, value packs |
 | [OVMS](https://github.com/openvehicles/Open-Vehicle-Monitoring-System-3), [evDash](https://github.com/nickn17/evDash) | MIT | Battery values of electric cars | Value packs, control units. Not the BMW i3 files of OVMS: by their own README they come from a GPL-3.0 project |
@@ -384,3 +385,25 @@ The Saab 9-3 from 2003 on refuses service 19 (7F 19 11). After that refusal the 
 - Nothing else of service A9 is ever sent, and nothing is cleared or changed.
 
 Size: the command line program grows by 26 KB (9,990,144 to 10,016,256 bytes), its private memory in use stays at about 1 MB; the lists are constant tables.
+
+## Protocols of CAN sticks
+
+Date: 2026-12-24. Only the protocol was taken as facts (numbers of requests, order of bytes); the code is Caruspex's own. Nothing was tried with a real stick yet, only against devices rebuilt in the tests.
+
+| Source | Terms | Used for |
+|---|---|---|
+| [candleLight_fw](https://github.com/candle-usb/candleLight_fw) (c472b91232): `gs_usb.h`, `usbd_gs_can.c`, `can_common.c`, `config.h` | MIT, Copyright (c) 2016 Hubert Denkmair | CANable, CANtact and other sticks with this firmware (`crates/caruspex-net/src/gs_usb.rs`) |
+| [ESP32RET](https://github.com/collin80/ESP32RET) (8865547d17), [M2RET](https://github.com/collin80/M2RET), [SavvyCAN](https://github.com/collin80/SavvyCAN) (39045e315d) | MIT, Copyright (c) Collin Kidder | GVRET over USB and Wi-Fi (`crates/caruspex-net/src/gvret.rs`) |
+| Lawicel CANUSB manual | Public document of the maker, facts only | "L", opening the channel to listen only (SLCAN) |
+
+Looked at and left alone: the WiCAN firmware (GPL-3.0), python-can (LGPL-3.0), `gs_usb.c` of the Linux kernel (GPL-2.0) and the firmwares of the CANable maker (licence unclear). The Intrepid library libicsneo has a clause that allows it with Intrepid's own hardware only.
+
+## Diagnostic plugs of trucks and motorcycles
+
+Date: 2026-12-24. Facts only. Not checked on a vehicle.
+
+| Source | Terms | Used for |
+|---|---|---|
+| [Copperhill Technologies on SAE J1939-13](https://copperhilltech.com/blog/sae-j193913-offboard-diagnostic-connector-deutsch-hd1091939-/) | Public, facts only | Black and green 9-pin plug: which fits which socket |
+| [Regulation (EU) No 44/2014](https://eur-lex.europa.eu/eli/reg_del/2014/44/oj), Annex XII, as amended by (EU) 2018/295 | EU law, reuse allowed | Common plug of motorcycles (ISO 19689) |
+| [Harley-Davidson cable of Autotuner](https://us.autotuner.com/products/harley-davidson-obd-4-6-pin-cable) | Public, facts only | Years of the 4-pin and the 6-pin plug; sellers differ |

@@ -479,7 +479,7 @@ impl Worker {
                         throttle_related: false,
                         stored: !f.sporadic,
                         permanent: false,
-                        ecu: String::new(),
+                        ..FaultRow::default()
                     });
                 }
                 row.note = if row.faults.is_empty() {

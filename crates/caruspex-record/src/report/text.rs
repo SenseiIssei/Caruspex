@@ -350,7 +350,11 @@ fn mark_bytes(text: &mut Text, words: &[Range<usize>]) {
                 && fits(&text.word(&words[to]))
                 && (to == from || {
                     let gap = &text.chars[words[to - 1].end..words[to].start];
-                    gap.len() <= 4 && (dots || !gap.contains(&'.'))
+                    // "24.04 x86_64" is a system with its version.
+                    let processor = *gap == ['_']
+                        && text.word(&words[to - 1]) == "x86"
+                        && text.word(&words[to]) == "64";
+                    gap.len() <= 4 && (dots || !gap.contains(&'.')) && !processor
                 })
             {
                 to += 1;

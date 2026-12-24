@@ -6,6 +6,7 @@ import { Modal } from "../components/Modal";
 import { toast } from "../components/Toast";
 import { Button, Check, Segmented } from "../components/ui";
 import { translator } from "../i18n";
+import { SecurityLink } from "./ShareRecording";
 import { closeTestReport, mailUrl, makeTestReport, type Answer, type Answers, type TestReport, type TestRun } from "../state/testReport";
 
 const tr = translator("caruspex::TestReport");
@@ -139,6 +140,7 @@ export default function TestReportDialog({ run }: { run: TestRun }) {
           {tr("Caruspex schreibt weder Fahrgestellnummer noch Kennzeichen hinein. Hinaus geht der Bericht erst, wenn du ihn abschickst.")}
         </p>
         <p className="muted small">{tr("Auf GitHub ist der Bericht öffentlich und braucht ein Konto. Bei einer Mail ist deine Mailadresse für den Empfänger sichtbar.")}</p>
+        <SecurityLink />
       </div>
     </Modal>
   );

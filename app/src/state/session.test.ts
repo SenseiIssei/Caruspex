@@ -38,6 +38,21 @@ it("keeps the component tests with the car, and with none before it is known", (
   expect(garageStore.get().cars.map((c) => [c.vin, c.limits?.tests.length])).toEqual([["WVWZZZ1KZ6W000001", 1]]);
 });
 
+it("notes the codes of a clearing with the car, and when one is back", () => {
+  const fault = { code: "P0171", kind: "", text: "lean", throttleRelated: false, stored: true, permanent: false, ecu: "" };
+  garageStore.set({ cars: [] });
+  session.set({ vin: "WVWZZZ1KZ6W000001" });
+  touchCar("WVWZZZ1KZ6W000001", "Golf", "", 0);
+  const codes = () => garageStore.get().cars[0]!.cleared?.codes;
+  emit("faults", { rows: [fault] });
+  expect(codes()).toBeUndefined();
+  emit("memory_cleared", {});
+  emit("faults", { rows: [] });
+  expect(codes()).toEqual([{ code: "P0171", text: "lean" }]);
+  emit("faults", { rows: [fault] });
+  expect(codes()![0]!.back).toBeTruthy();
+});
+
 describe("the state of the connection", () => {
   const connect = () => emit("connected", { adapter: "ELM327 v1.5", transport: "COM5", protocol: "CAN" });
 

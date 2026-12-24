@@ -342,6 +342,7 @@
 .problem-body p { margin: 0; }
 .problem-field { display: flex; flex-direction: column; gap: 6px; }
 .problem-words { font-family: inherit; font-size: inherit; }
+.problem-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .problem-more summary { cursor: pointer; min-height: 32px; align-content: center; }
 .problem-more .share-sample { white-space: pre-wrap; overflow-wrap: anywhere; }
 .problem-more[open] { display: flex; flex-direction: column; gap: 8px; }
