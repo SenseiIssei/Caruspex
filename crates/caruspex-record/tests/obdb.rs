@@ -1385,8 +1385,13 @@ fn the_battery_state_comes_from_recorded_answers_of_the_model_year() {
     }
     let gv60 = of("Genesis", "GV60", 2023);
     assert_eq!(gv60.len(), 4, "{gv60:?}");
-    // OBDb has no recorded answer of a GV60 of 2024.
-    assert!(of("Genesis", "GV60", 2024).is_empty());
+    // The same pack from 2022 on, so the answers of 2023 count for 2024 too.
+    assert_eq!(of("Genesis", "GV60", 2024), gv60);
+    // OBDb knows the charge of a Citigo e iV, but no car has answered it.
+    let citigo = obdb_packs_for("Škoda", "Citigo", 2020)[0];
+    let pids = obdb_pack_pids(&citigo.id);
+    assert!(pids.iter().any(|p| p.short_name == "SOC"));
+    assert!(of("Škoda", "Citigo", 2020).is_empty());
     // Every pack: percent for the state, volts for the cells, both or none.
     for pack in obdb_packs() {
         let values = obdb_battery_values(pack);
