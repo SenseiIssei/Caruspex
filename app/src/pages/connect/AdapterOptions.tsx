@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Button, Check, Select, TextInput } from "../../components/ui";
 import { translator } from "../../i18n";
 import { isAndroid, isIos, isMobileApp } from "../../lib/platform";
-import { BluetoothPermission, ModeChip, RefreshButton } from "./parts";
+import { BluetoothPermission, ModeChip, NoObdlinkMx, RefreshButton } from "./parts";
 import { CAN_RATES, canFdPossible, portLabel, type Mode, type StartConnect } from "./shared";
 import type { AdapterChoice } from "./useAdapterChoice";
 import type { Bluetooth } from "./useBluetooth";
@@ -228,6 +228,7 @@ export function AdapterOptions({
             </div>
             <div className="hint">{bleNote}</div>
             {pinHint ? <div className="hint">{pinHint}</div> : null}
+            {isIos ? <NoObdlinkMx /> : null}
           </>
         ) : null}
 

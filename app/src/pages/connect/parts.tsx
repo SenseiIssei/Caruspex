@@ -4,12 +4,14 @@
 import { useEffect, useRef, type CSSProperties } from "react";
 import type { ConnectHelp } from "../../api";
 import { Icon, type IconName } from "../../components/Icon";
-import { Button, Chip } from "../../components/ui";
+import { Button, Chip, Note } from "../../components/ui";
 import { translator } from "../../i18n";
 import type { Mode } from "./shared";
 
 // Texts of the Android app.
 const ta = translator("caruspex::Android");
+// Texts of the iPhone and iPad app.
+const ti = translator("caruspex::Iphone");
 // Texts that are new in the connection assistant.
 const tc = translator("caruspex::ConnectHelp");
 
@@ -76,6 +78,19 @@ export function BluetoothPermission({
         </Button>
       )}
     </div>
+  );
+}
+
+// iPhone and iPad: said before anybody plugs one in and looks for it. An app
+// may only use classic Bluetooth when the maker of the adapter has Apple
+// allow that app.
+export function NoObdlinkMx() {
+  return (
+    <Note icon="info" tone="var(--warn)" title={ti("OBDLink MX+ und LX gehen hier noch nicht")}>
+      {ti(
+        "Beide nutzen klassisches Bluetooth. Das lässt Apple nur zu, wenn der Hersteller des Adapters die App dafür anmeldet. Auf iPhone und iPad einen Adapter mit Bluetooth LE oder WLAN nehmen.",
+      )}
+    </Note>
   );
 }
 
