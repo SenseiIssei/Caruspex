@@ -150,7 +150,7 @@ impl Sum {
     }
 
     fn pair(&self) -> Pair {
-        let mean = |sum: f64, n: usize| (n > 0).then(|| sum / n as f64);
+        let mean = |sum: f64, n: usize| (n > 0).then_some(sum / n as f64);
         Pair {
             measured: mean(self.measured, self.measured_n),
             simulated: mean(self.simulated, self.simulated_n),

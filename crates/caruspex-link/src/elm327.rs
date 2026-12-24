@@ -409,7 +409,7 @@ pub fn hex_to_bytes(text: &str) -> Vec<u8> {
 pub fn header_format_for(protocol_id: char) -> HeaderFormat {
     match protocol_id {
         '1' | '2' => HeaderFormat::J1850,
-        '3' | '4' | '5' => HeaderFormat::KLine,
+        '3'..='5' => HeaderFormat::KLine,
         '6' | '8' => HeaderFormat::Can11,
         '7' | '9' => HeaderFormat::Can29,
         _ => HeaderFormat::None,
