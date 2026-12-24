@@ -468,12 +468,16 @@ fn family_by_key(key: &str) -> Option<&'static Family> {
     tables::families().iter().find(|f| f.key == key)
 }
 
+/// Truck makers that share only the name with the car brand. Their control
+/// units and codes are others, and no source names them.
+const TRUCK_MAKERS: &[&str] = &["renaulttrucks", "volvotrucks"];
+
 /// Exact match on a family key or brand name first. Failing that, the
 /// longest brand name the input starts with, so "VW Nutzfahrzeuge" and
 /// "Mini Cooper" find their family too.
 fn family_for_brand(brand: &str) -> Option<&'static Family> {
     let name = normalize_brand(brand);
-    if name.is_empty() {
+    if name.is_empty() || TRUCK_MAKERS.contains(&name.as_str()) {
         return None;
     }
     let mut best: Option<&'static Family> = None;
