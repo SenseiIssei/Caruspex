@@ -1138,6 +1138,13 @@ pub fn close_adapter(state: State<'_, AppState>) {
     state.worker.close();
 }
 
+/// The app came to the screen or went into the background: in the
+/// background no new connection is looked for (worker/reconnect.rs).
+#[tauri::command]
+pub fn set_foreground(state: State<'_, AppState>, foreground: bool) {
+    job(&state, Job::SetForeground(foreground));
+}
+
 #[tauri::command]
 pub fn start_recording(state: State<'_, AppState>, path: String) {
     job(&state, Job::StartRecording(path));

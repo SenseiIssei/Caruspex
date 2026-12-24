@@ -716,9 +716,59 @@ pub mod ble {
         ))
     }
 
+    /// What the last classic connection that failed told about itself.
+    #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+    pub struct ClassicFailure {
+        /// Every way to open the serial port failed.
+        pub failed: bool,
+        /// Torque or Torque free is installed on the phone.
+        pub torque_installed: bool,
+    }
+
+    static CLASSIC_FAILURE: std::sync::Mutex<ClassicFailure> =
+        std::sync::Mutex::new(ClassicFailure {
+            failed: false,
+            torque_installed: false,
+        });
+
+    /// Takes what the last failed `open_classic` noted, and forgets it.
+    pub fn take_classic_failure() -> ClassicFailure {
+        let mut noted = CLASSIC_FAILURE
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        std::mem::take(&mut *noted)
+    }
+
+    /// AdapterPlugin.kt starts the error of a classic connection where every
+    /// way failed with "bt-connect-failed", and "torque-installed" when
+    /// Torque is installed. Notes that and returns the error without it.
+    fn note_classic_failure(error: &str) -> &str {
+        let Some(at) = error.find("bt-connect-failed") else {
+            return error;
+        };
+        let rest = &error[at + "bt-connect-failed".len()..];
+        let noted = ClassicFailure {
+            failed: true,
+            torque_installed: rest.trim_start().starts_with("torque-installed"),
+        };
+        *CLASSIC_FAILURE
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner()) = noted;
+        let rest = rest.trim_start();
+        let rest = rest.strip_prefix("torque-installed").unwrap_or(rest);
+        // "after 812ms: " follows, then the message of Android.
+        let rest = rest.trim_start();
+        match rest.strip_prefix("after ") {
+            Some(timed) => timed.split_once(": ").map_or(timed, |(_, message)| message),
+            None => rest.strip_prefix(": ").unwrap_or(rest),
+        }
+    }
+
     pub fn open_classic(d: &BleDevice) -> Result<Box<dyn Transport>, String> {
         let shown = if d.name.is_empty() { &d.id } else { &d.name };
+        let _ = take_classic_failure();
         let opened: Opened = call("openBluetooth", json!({ "address": d.id })).map_err(|e| {
+            let e = note_classic_failure(&e).to_string();
             explain(&e, |e| {
                 if reason(e) == "not-paired" {
                     return args(

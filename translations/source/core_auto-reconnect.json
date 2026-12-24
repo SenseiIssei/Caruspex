@@ -1,0 +1,42 @@
+[
+ {
+  "id": "c-auto-reconnect-1",
+  "de": "Der Adapter ist noch nicht wieder da. Caruspex versucht es weiter, alle %1 Sekunden, bis er wieder da ist oder von Hand verbunden wird.",
+  "en": "The adapter is not back yet. Caruspex keeps trying, every %1 seconds, until it is back or somebody connects by hand."
+ },
+ {
+  "id": "c-auto-reconnect-2",
+  "de": "Der Adapter ist da, aber das Auto antwortet nicht. Ist die Zündung aus? Caruspex versucht es weiter, bis das Auto wieder antwortet.",
+  "en": "The adapter is there, but the car does not answer. Is the ignition off? Caruspex keeps trying until the car answers again."
+ },
+ {
+  "id": "c-auto-reconnect-3",
+  "de": "Das Auto antwortet wieder.",
+  "en": "The car answers again."
+ },
+ {
+  "id": "c-auto-reconnect-4",
+  "de": "Das Auto antwortet seit %1 Minuten nicht, und Caruspex ist im Hintergrund. Die Verbindung wird geschlossen, damit Adapter und Telefon schlafen können. Zum Weiterlesen von Hand verbinden.",
+  "en": "The car has not answered for %1 minutes, and Caruspex is in the background. The connection is closed so that the adapter and the phone can sleep. Connect by hand to go on."
+ },
+ {
+  "id": "c-auto-reconnect-5",
+  "de": "Das Auto antwortet nicht mehr. Ist die Zündung aus? Caruspex fragt nur noch ab und zu, bis das Auto wieder antwortet.",
+  "en": "The car stopped answering. Is the ignition off? Caruspex only asks now and then until the car answers again."
+ },
+ {
+  "id": "c-auto-reconnect-6",
+  "de": "Andere OBD-App",
+  "en": "Another OBD app"
+ },
+ {
+  "id": "c-auto-reconnect-7",
+  "de": "Eine andere OBD-App auf diesem Telefon, etwa Torque, hat den Adapter vielleicht noch offen. Ein klassischer Bluetooth-Adapter spricht nur mit einer App oder einem Gerät gleichzeitig. Die andere App trennen oder ganz schließen und dann noch einmal verbinden.",
+  "en": "Another OBD app on this phone, such as Torque, may still have the adapter open. A classic Bluetooth adapter talks to one app or device at a time. Disconnect or fully close the other app, then connect again."
+ },
+ {
+  "id": "c-auto-reconnect-8",
+  "de": "Torque ist auf diesem Telefon installiert und hat den Adapter vielleicht noch offen. Ein klassischer Bluetooth-Adapter spricht nur mit einer App oder einem Gerät gleichzeitig. Torque trennen oder ganz schließen und dann noch einmal verbinden.",
+  "en": "Torque is installed on this phone and may still have the adapter open. A classic Bluetooth adapter talks to one app or device at a time. Disconnect or fully close Torque, then connect again."
+ }
+]

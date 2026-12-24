@@ -1,0 +1,10 @@
+{
+ "c-auto-reconnect-1": "El adaptador aún no ha vuelto. Caruspex sigue intentándolo, cada %1 segundos, hasta que vuelva o alguien se conecte a mano.",
+ "c-auto-reconnect-2": "El adaptador está, pero el coche no responde. ¿Está el contacto quitado? Caruspex sigue intentándolo hasta que el coche vuelva a responder.",
+ "c-auto-reconnect-3": "El coche vuelve a responder.",
+ "c-auto-reconnect-4": "El coche lleva %1 minutos sin responder y Caruspex está en segundo plano. Se cierra la conexión para que el adaptador y el teléfono puedan dormir. Conéctate a mano para continuar.",
+ "c-auto-reconnect-5": "El coche ha dejado de responder. ¿Está el contacto quitado? Caruspex solo pregunta de vez en cuando hasta que el coche vuelva a responder.",
+ "c-auto-reconnect-6": "Otra aplicación OBD",
+ "c-auto-reconnect-7": "Otra aplicación OBD de este teléfono, como Torque, quizá todavía tenga abierto el adaptador. Un adaptador Bluetooth clásico solo habla con una aplicación o un dispositivo a la vez. Desconecta o cierra del todo la otra aplicación y vuelve a conectarte.",
+ "c-auto-reconnect-8": "Torque está instalado en este teléfono y quizá todavía tenga abierto el adaptador. Un adaptador Bluetooth clásico solo habla con una aplicación o un dispositivo a la vez. Desconecta o cierra del todo Torque y vuelve a conectarte."
+}

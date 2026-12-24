@@ -1,12 +1,13 @@
 // A Bluetooth or Wi-Fi connection that broke off comes back by itself: a few
-// tries with growing pauses, then it is over. Between the tries the worker
-// sleeps on its deadline like for every other timer; nothing is polled.
+// tries with growing pauses, then every minute until it is back. Between the
+// tries the worker sleeps on its deadline like for every other timer; nothing
+// is polled. While the link stays up, the worker also notices a car that
+// stopped answering (ignition off) and waits for it at a slow pace.
 use std::sync::atomic::Ordering;
 use std::time::{Duration, Instant};
 
 use caruspex_i18n::l;
 use caruspex_link::elm327::PROTOCOL_ORDER_WITHOUT_CAN;
-use serde_json::json;
 
 use super::{Job, Worker};
 use crate::rows::ConnectRoute;
@@ -15,9 +16,13 @@ use crate::texts::args;
 /// Milliseconds before each try. Somebody who walked around the car is back
 /// within the first two, an adapter that lost its power within the others.
 pub(super) const PAUSES_MS: [u64; 4] = [2_000, 5_000, 15_000, 40_000];
-/// A connection that came back by itself and breaks off again this soon is
-/// left alone, or a bad link would go on and off for ever.
-const STEADY_AFTER: Duration = Duration::from_secs(60);
+/// After the last of them the tries go on with this pause between them, until
+/// the adapter is back or somebody connects or disconnects by hand: a phone
+/// in a pocket or an adapter switched off for a while comes back later.
+const REPEAT_MS: u64 = 60_000;
+/// The adapter is there, but the car does not answer it (ignition off): it
+/// is asked again this often, which costs it a fresh protocol search each time.
+pub(super) const ECU_WAIT_MS: u64 = 10_000;
 
 /// The way back to an adapter that went away.
 pub(super) struct Reconnect {
@@ -25,6 +30,10 @@ pub(super) struct Reconnect {
     pub(super) protocol_order: String,
     /// How many tries were made.
     tries: usize,
+    /// The adapter was reached, only the car did not answer.
+    waits_for_car: bool,
+    /// The interface was told that the tries go on every minute.
+    told_repeats: bool,
 }
 
 impl Job {
@@ -57,11 +66,11 @@ impl Worker {
     /// The way back, if the connection that just broke off is one that may
     /// come back by itself: Bluetooth and Wi-Fi. A cable is plugged in by
     /// hand, and a reason the car's side gave (a second program) would only
-    /// come again. Called while the driver still knows its protocol.
+    /// come again. Every such loss starts with the first short pause, also
+    /// when a connection that came back by itself breaks off again soon.
+    /// Called while the driver still knows its protocol.
     pub(super) fn way_back(&mut self) -> Option<Reconnect> {
-        let steady = self.came_back.is_none_or(|at| at.elapsed() >= STEADY_AFTER);
         if !matches!(self.route.kind.as_str(), "ble" | "tcp")
-            || !steady
             || self.truck_connected()
             || self.elm.lost_reason().is_some()
         {
@@ -82,30 +91,63 @@ impl Worker {
                 self.protocol_order.clone()
             },
             tries: 0,
+            waits_for_car: false,
+            told_repeats: false,
         })
     }
 
-    /// Waits for the next try, or gives up after the last one.
-    pub(super) fn plan_reconnect(&mut self, plan: Reconnect) {
-        let Some(&pause) = self.reconnect_pauses.get(plan.tries) else {
-            let text = l(
-                "Der Adapter ist nicht wieder aufgetaucht. Bitte von Hand neu verbinden.",
-                "The adapter did not come back. Please connect again by hand.",
-            );
-            self.log(text);
-            self.emit("closed", json!({ "lost": text }));
-            #[cfg(target_os = "android")]
-            crate::android::bind_wifi(false);
-            return;
+    /// The pause before try number `tries`, counted from 0.
+    fn reconnect_pause(&self, tries: usize) -> u64 {
+        match self.reconnect_pauses.get(tries) {
+            Some(&pause) => pause,
+            // Tests shorten the pauses; their last one stands for the minute.
+            None if self.reconnect_pauses == PAUSES_MS => REPEAT_MS,
+            None => self.reconnect_pauses.last().copied().unwrap_or(REPEAT_MS),
+        }
+    }
+
+    /// Waits for the next try. After the planned tries it goes on every
+    /// minute, and while the adapter answers but the car does not, every
+    /// few seconds.
+    pub(super) fn plan_reconnect(&mut self, mut plan: Reconnect) {
+        let pause = if plan.waits_for_car {
+            self.ecu_wait_ms
+        } else {
+            self.reconnect_pause(plan.tries)
         };
-        self.log(args(
-            l(
-                "Neuer Verbindungsversuch in %1 Sekunden.",
-                "Trying to connect again in %1 seconds.",
-            ),
-            &[&pause.div_ceil(1000)],
-        ));
+        if plan.waits_for_car {
+            if plan.tries == 0 {
+                self.log(l(
+                    "Der Adapter ist da, aber das Auto antwortet nicht. Ist die Zündung aus? Caruspex versucht es weiter, bis das Auto wieder antwortet.",
+                    "The adapter is there, but the car does not answer. Is the ignition off? Caruspex keeps trying until the car answers again.",
+                ));
+            }
+        } else if plan.tries >= self.reconnect_pauses.len() {
+            if !plan.told_repeats {
+                plan.told_repeats = true;
+                self.log(args(
+                    l(
+                        "Der Adapter ist noch nicht wieder da. Caruspex versucht es weiter, alle %1 Sekunden, bis er wieder da ist oder von Hand verbunden wird.",
+                        "The adapter is not back yet. Caruspex keeps trying, every %1 seconds, until it is back or somebody connects by hand.",
+                    ),
+                    &[&pause.div_ceil(1000)],
+                ));
+            }
+        } else {
+            self.log(args(
+                l(
+                    "Neuer Verbindungsversuch in %1 Sekunden.",
+                    "Trying to connect again in %1 seconds.",
+                ),
+                &[&pause.div_ceil(1000)],
+            ));
+        }
         self.reconnect = Some(plan);
+        // In the background no new connection is looked for: the try waits
+        // until the app is on the screen again.
+        if !self.foreground {
+            return;
+        }
         self.reconnect_timer.set_interval(pause);
         self.reconnect_timer.start();
     }
@@ -114,7 +156,6 @@ impl Worker {
     pub(super) fn forget_reconnect(&mut self) {
         self.reconnect_timer.stop();
         self.reconnect = None;
-        self.came_back = None;
     }
 
     /// After a panic, perhaps in the middle of a quiet try: what it set for
@@ -146,16 +187,28 @@ impl Worker {
         let cut_short = self.interrupted();
         self.set_trying(false);
         if self.elm.connected() {
-            self.came_back = Some(Instant::now());
             return;
         }
         if cut_short {
             return;
         }
-        if let Some(error) = error {
+        // The adapter answered, the car did not: the ignition is probably
+        // off. That says nothing about the way to the adapter.
+        let waits_for_car = self.facts.adapter_answered == Some(true);
+        if waits_for_car != plan.waits_for_car {
+            plan.tries = 0;
+            plan.told_repeats = false;
+        } else {
+            plan.tries += 1;
+        }
+        // The same long error with every try while the car stays off would
+        // fill the log.
+        if let Some(error) = error
+            && !(waits_for_car && plan.waits_for_car && plan.tries > 0)
+        {
             self.log(error);
         }
-        plan.tries += 1;
+        plan.waits_for_car = waits_for_car;
         self.plan_reconnect(plan);
     }
 
@@ -167,5 +220,179 @@ impl Worker {
         if !on {
             self.interrupt.store(false, Ordering::SeqCst);
         }
+    }
+}
+
+/// No value from the car for this long, while it answered before on this
+/// connection, means that the car stopped answering (ignition off).
+pub(super) const CAR_QUIET_AFTER: Duration = Duration::from_secs(10);
+/// While the car is quiet the live loop sends one probe this often: well
+/// under one command a second, also on a bus that asks every value alone.
+pub(super) const QUIET_PROBE_MS: u64 = 5_000;
+
+/// Whether the car answers while the link to the adapter stays up.
+#[derive(Default)]
+pub(super) struct CarQuiet {
+    /// Some value came from the car on this connection.
+    answered: bool,
+    /// Since when no value came, once one had come.
+    quiet_since: Option<Instant>,
+    /// The car counts as quiet; the live loop only probes now and then.
+    quiet: bool,
+    /// Which of the probed values is next.
+    pub(super) next: usize,
+}
+
+impl Worker {
+    /// A new connection, or the end of one: nothing is known about the car.
+    pub(super) fn forget_car_quiet(&mut self) {
+        self.car_quiet = CarQuiet::default();
+        self.background_quiet_since = None;
+    }
+
+    /// After a tick of the live loop that asked the car for values. `rows`
+    /// are the values that came back. A value the car does not support
+    /// (0142 on some cars) brings no row, but the others do, so only a tick
+    /// without any row counts against the car, and any row starts over.
+    pub(super) fn note_car_answers(&mut self, rows: usize, asked: bool) {
+        if !asked || self.interrupted() || self.elm.known_lost() || self.elm.silent() {
+            return;
+        }
+        if self.elm.listen_only() || self.elm.without_obd() {
+            return;
+        }
+        let quiet = &mut self.car_quiet;
+        if rows > 0 {
+            quiet.answered = true;
+            quiet.quiet_since = None;
+            if quiet.quiet {
+                quiet.quiet = false;
+                self.log(l("Das Auto antwortet wieder.", "The car answers again."));
+                self.note_background_quiet();
+            }
+            return;
+        }
+        // A car that never answered on this connection may simply not
+        // support the chosen values.
+        if !quiet.answered || quiet.quiet {
+            return;
+        }
+        let since = *quiet.quiet_since.get_or_insert_with(Instant::now);
+        if since.elapsed() >= self.car_quiet_after {
+            quiet.quiet = true;
+            self.note_background_quiet();
+            self.log(l(
+                "Das Auto antwortet nicht mehr. Ist die Zündung aus? Caruspex fragt nur noch ab und zu, bis das Auto wieder antwortet.",
+                "The car stopped answering. Is the ignition off? Caruspex only asks now and then until the car answers again.",
+            ));
+        }
+    }
+}
+
+impl Worker {
+    /// Whether the car is quiet while the link to the adapter stays up.
+    pub(super) fn car_is_quiet(&self) -> bool {
+        self.car_quiet.quiet
+    }
+
+    /// How long the live loop waits after a tick: its interval, or the time
+    /// between two probes while the car is quiet. Read each time, so a
+    /// changed setting or a new start of the measurement does not speed it
+    /// up again, and the first tick after the car answers comes at once.
+    pub(super) fn poll_gap(&self) -> Duration {
+        let interval = self.poll_timer.interval_ms;
+        let ms = if self.car_quiet.quiet {
+            interval.max(self.quiet_gap_ms())
+        } else {
+            interval
+        };
+        Duration::from_millis(ms)
+    }
+}
+
+/// Times of a quiet car while the app is in the background.
+#[derive(Clone, Copy)]
+pub(super) struct BackgroundTimes {
+    /// Over this time the pause between probes grows from the foreground
+    /// pause up to the longest one.
+    pub(super) ramp: Duration,
+    /// The longest pause between probes.
+    pub(super) longest_ms: u64,
+    /// After this time of quiet in the background the connection is closed.
+    pub(super) stop_after: Duration,
+}
+
+impl Default for BackgroundTimes {
+    fn default() -> Self {
+        Self {
+            ramp: Duration::from_secs(5 * 60),
+            longest_ms: 60_000,
+            stop_after: Duration::from_secs(15 * 60),
+        }
+    }
+}
+
+impl Worker {
+    /// The interface tells whether the app is on the screen.
+    pub(super) fn set_foreground(&mut self, on: bool) {
+        if on == self.foreground {
+            return;
+        }
+        self.foreground = on;
+        if on {
+            self.background_quiet_since = None;
+            // A try that waited for the screen comes now.
+            if self.reconnect.is_some() && !self.elm.connected() {
+                self.reconnect_tick();
+            }
+        } else {
+            self.reconnect_timer.stop();
+            self.note_background_quiet();
+        }
+    }
+
+    /// Starts or ends the background time of a quiet car.
+    fn note_background_quiet(&mut self) {
+        if !self.foreground && self.car_quiet.quiet && self.elm.connected() {
+            self.background_quiet_since.get_or_insert_with(Instant::now);
+        } else {
+            self.background_quiet_since = None;
+        }
+    }
+
+    /// How long the live loop waits after a tick while the car is quiet:
+    /// the foreground pause, or in the background a pause that grows from it
+    /// to the longest one over the ramp.
+    fn quiet_gap_ms(&self) -> u64 {
+        let Some(since) = self.background_quiet_since else {
+            return self.quiet_probe_ms;
+        };
+        let times = self.background_quiet;
+        let grown = since.elapsed().as_secs_f64() / times.ramp.as_secs_f64().max(0.001);
+        let grown = grown.min(1.0);
+        let longest = times.longest_ms.max(self.quiet_probe_ms);
+        self.quiet_probe_ms + ((longest - self.quiet_probe_ms) as f64 * grown) as u64
+    }
+
+    /// Before a tick of the live loop: a car that stayed quiet in the
+    /// background long enough is left alone, so the adapter and the phone
+    /// can sleep. The connection is closed as by hand, without another try.
+    pub(super) fn stop_quiet_in_background(&mut self) -> bool {
+        let Some(since) = self.background_quiet_since else {
+            return false;
+        };
+        if since.elapsed() < self.background_quiet.stop_after {
+            return false;
+        }
+        let minutes = self.background_quiet.stop_after.as_secs().div_ceil(60);
+        self.log(args(
+            l(
+                "Das Auto antwortet seit %1 Minuten nicht, und Caruspex ist im Hintergrund. Die Verbindung wird geschlossen, damit Adapter und Telefon schlafen können. Zum Weiterlesen von Hand verbinden.",
+                "The car has not answered for %1 minutes, and Caruspex is in the background. The connection is closed so that the adapter and the phone can sleep. Connect by hand to go on.",
+            ),
+            &[&minutes],
+        ));
+        self.close_adapter();
+        true
     }
 }

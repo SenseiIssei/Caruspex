@@ -1,0 +1,10 @@
+{
+ "c-auto-reconnect-1": "Adaptor belum muncul lagi. Caruspex terus mencoba, setiap %1 detik, sampai adaptor muncul lagi atau seseorang menyambung secara manual.",
+ "c-auto-reconnect-2": "Adaptor tersambung, tetapi mobil tidak menjawab. Apakah kunci kontak mati? Caruspex terus mencoba sampai mobil menjawab lagi.",
+ "c-auto-reconnect-3": "Mobil menjawab lagi.",
+ "c-auto-reconnect-4": "Mobil tidak menjawab selama %1 menit, dan Caruspex sedang di latar belakang. Sambungan ditutup agar adaptor dan ponsel bisa tidur. Sambungkan secara manual untuk melanjutkan.",
+ "c-auto-reconnect-5": "Mobil berhenti menjawab. Apakah kunci kontak mati? Caruspex hanya bertanya sesekali sampai mobil menjawab lagi.",
+ "c-auto-reconnect-6": "Aplikasi OBD lain",
+ "c-auto-reconnect-7": "Aplikasi OBD lain di ponsel ini, misalnya Torque, mungkin masih membuka adaptor. Adaptor Bluetooth klasik hanya berkomunikasi dengan satu aplikasi atau satu perangkat dalam satu waktu. Putuskan atau tutup sepenuhnya aplikasi lain itu, lalu sambungkan lagi.",
+ "c-auto-reconnect-8": "Torque terpasang di ponsel ini dan mungkin masih membuka adaptor. Adaptor Bluetooth klasik hanya berkomunikasi dengan satu aplikasi atau satu perangkat dalam satu waktu. Putuskan atau tutup sepenuhnya Torque, lalu sambungkan lagi."
+}

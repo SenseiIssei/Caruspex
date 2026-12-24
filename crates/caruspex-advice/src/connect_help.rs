@@ -40,6 +40,11 @@ pub struct ConnectFacts {
     pub port_opened: Option<bool>,
     /// Another program holds the port.
     pub port_busy: bool,
+    /// Classic Bluetooth (Android): every way to open the serial port
+    /// failed. Another OBD app on the phone may hold the adapter.
+    pub classic_failed: bool,
+    /// Classic Bluetooth (Android): Torque or Torque free is installed.
+    pub torque_installed: bool,
     /// The adapter answered the reset (ATZ).
     pub adapter_answered: Option<bool>,
     /// Its name, e.g. "ELM327 v1.5".
@@ -363,6 +368,25 @@ pub fn connect_help(f: &ConnectFacts) -> ConnectHelp {
             }
         }
         LinkKind::Bluetooth => {
+            // First, so it stays on top among the likely problems.
+            if f.classic_failed && !opened {
+                items.push(check(
+                    "other_app",
+                    CheckState::Problem,
+                    l("Andere OBD-App", "Another OBD app"),
+                    if f.torque_installed {
+                        l(
+                            "Torque ist auf diesem Telefon installiert und hat den Adapter vielleicht noch offen. Ein klassischer Bluetooth-Adapter spricht nur mit einer App oder einem Gerät gleichzeitig. Torque trennen oder ganz schließen und dann noch einmal verbinden.",
+                            "Torque is installed on this phone and may still have the adapter open. A classic Bluetooth adapter talks to one app or device at a time. Disconnect or fully close Torque, then connect again.",
+                        )
+                    } else {
+                        l(
+                            "Eine andere OBD-App auf diesem Telefon, etwa Torque, hat den Adapter vielleicht noch offen. Ein klassischer Bluetooth-Adapter spricht nur mit einer App oder einem Gerät gleichzeitig. Die andere App trennen oder ganz schließen und dann noch einmal verbinden.",
+                            "Another OBD app on this phone, such as Torque, may still have the adapter open. A classic Bluetooth adapter talks to one app or device at a time. Disconnect or fully close the other app, then connect again.",
+                        )
+                    },
+                ));
+            }
             items.push(check(
                 "bluetooth",
                 if f.device_found == Some(true) || opened {
@@ -751,6 +775,52 @@ mod tests {
         });
         let rate = elm.items.iter().find(|i| i.id == "j1939_rate").unwrap();
         assert!(rate.text.contains("250, 500 kbit/s"), "{}", rate.text);
+    }
+
+    #[test]
+    fn a_classic_failure_puts_another_app_on_top() {
+        let _lang = german();
+        let help = connect_help(&ConnectFacts {
+            kind: LinkKind::Bluetooth,
+            port_opened: Some(false),
+            classic_failed: true,
+            ..ConnectFacts::default()
+        });
+        assert_eq!(help.items[0].id, "other_app");
+        assert_eq!(help.items[0].state, CheckState::Problem);
+        assert!(help.items[0].text.contains("Eine andere OBD-App"));
+        assert!(!help.items[0].text.contains("Torque ist"));
+        // Without a failed classic connection there is no such point.
+        let other = connect_help(&ConnectFacts {
+            kind: LinkKind::Bluetooth,
+            port_opened: Some(false),
+            ..ConnectFacts::default()
+        });
+        assert!(other.items.iter().all(|i| i.id != "other_app"));
+        // Opened, but the adapter did not answer: no other app holds it.
+        let opened = connect_help(&ConnectFacts {
+            kind: LinkKind::Bluetooth,
+            port_opened: Some(true),
+            classic_failed: true,
+            adapter_answered: Some(false),
+            ..ConnectFacts::default()
+        });
+        assert!(opened.items.iter().all(|i| i.id != "other_app"));
+    }
+
+    #[test]
+    fn a_classic_failure_with_torque_installed_names_torque() {
+        let _lang = german();
+        let help = connect_help(&ConnectFacts {
+            kind: LinkKind::Bluetooth,
+            port_opened: Some(false),
+            classic_failed: true,
+            torque_installed: true,
+            ..ConnectFacts::default()
+        });
+        assert_eq!(help.items[0].id, "other_app");
+        assert_eq!(help.items[0].state, CheckState::Problem);
+        assert!(help.items[0].text.starts_with("Torque ist"));
     }
 
     #[test]

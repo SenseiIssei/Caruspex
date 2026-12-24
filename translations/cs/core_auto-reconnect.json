@@ -1,0 +1,10 @@
+{
+ "c-auto-reconnect-1": "Adaptér se ještě nevrátil. Caruspex to zkouší dál, každých %1 sekund, dokud se adaptér nevrátí nebo se někdo nepřipojí ručně.",
+ "c-auto-reconnect-2": "Adaptér je připojený, ale auto neodpovídá. Je vypnuté zapalování? Caruspex to zkouší dál, dokud auto znovu neodpoví.",
+ "c-auto-reconnect-3": "Auto znovu odpovídá.",
+ "c-auto-reconnect-4": "Auto už %1 minut neodpovídá a Caruspex běží na pozadí. Spojení se zavře, aby adaptér a telefon mohly přejít do režimu spánku. Pro pokračování se připojte ručně.",
+ "c-auto-reconnect-5": "Auto přestalo odpovídat. Je vypnuté zapalování? Caruspex se už jen občas ptá, dokud auto znovu neodpoví.",
+ "c-auto-reconnect-6": "Jiná aplikace OBD",
+ "c-auto-reconnect-7": "Jiná aplikace OBD v tomto telefonu, například Torque, má možná adaptér stále otevřený. Klasický adaptér Bluetooth komunikuje vždy jen s jednou aplikací nebo jedním zařízením. Odpojte nebo úplně zavřete druhou aplikaci a pak se připojte znovu.",
+ "c-auto-reconnect-8": "Torque je v tomto telefonu nainstalovaný a možná má adaptér stále otevřený. Klasický adaptér Bluetooth komunikuje vždy jen s jednou aplikací nebo jedním zařízením. Odpojte nebo úplně zavřete Torque a pak se připojte znovu."
+}

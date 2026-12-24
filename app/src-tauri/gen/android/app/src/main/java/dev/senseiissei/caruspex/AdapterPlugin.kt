@@ -32,6 +32,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.PackageManager
 import android.graphics.Color
 import android.hardware.usb.UsbDevice
 import android.hardware.usb.UsbManager
@@ -43,6 +44,7 @@ import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.Uri
 import android.os.Build
+import android.os.SystemClock
 import android.provider.OpenableColumns
 import android.provider.Settings
 import android.speech.tts.TextToSpeech
@@ -826,6 +828,25 @@ class AdapterPlugin(private val activity: Activity) : Plugin(activity) {
     if (device.bondState != BluetoothDevice.BOND_BONDED) throw IllegalStateException("not-paired")
   }
 
+  /** Torque or Torque free is installed. Android does not tell whether it runs. */
+  private fun torqueInstalled(): Boolean {
+    val packages = activity.packageManager
+    for (name in listOf("org.prowl.torque", "org.prowl.torquefree")) {
+      try {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+          packages.getPackageInfo(name, PackageManager.PackageInfoFlags.of(0))
+        } else {
+          @Suppress("DEPRECATION")
+          packages.getPackageInfo(name, 0)
+        }
+        return true
+      } catch (_: PackageManager.NameNotFoundException) {
+        // Not installed, or hidden from this app.
+      }
+    }
+    return false
+  }
+
   @SuppressLint("MissingPermission")
   @Command
   fun openBluetooth(invoke: Invoke) {
@@ -848,8 +869,13 @@ class AdapterPlugin(private val activity: Activity) : Plugin(activity) {
         },
       )
       var last: Exception? = null
+      // The shortest of the three tries to connect. A refused connection
+      // often comes back quickly, an adapter that is off or out of range
+      // takes the whole page timeout; this is only a hint for the log.
+      var shortest = Long.MAX_VALUE
       for (attempt in attempts) {
         var socket: BluetoothSocket? = null
+        val started = SystemClock.elapsedRealtime()
         try {
           socket = attempt()
           socket.connect()
@@ -859,10 +885,17 @@ class AdapterPlugin(private val activity: Activity) : Plugin(activity) {
           return@background
         } catch (e: Exception) {
           last = e
+          shortest = minOf(shortest, SystemClock.elapsedRealtime() - started)
           try { socket?.close() } catch (_: Exception) {}
         }
       }
-      throw last ?: IllegalStateException("connect")
+      // Every way failed. Classic adapters talk to one device only, so
+      // another OBD app may hold this one; the words tell the Rust side.
+      val torque = if (torqueInstalled()) " torque-installed" else ""
+      throw IllegalStateException(
+        "bt-connect-failed$torque after ${shortest}ms: ${last?.message ?: "connect"}",
+        last,
+      )
     }
   }
 

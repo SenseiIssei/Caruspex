@@ -470,6 +470,7 @@ pub fn run() {
             commands::open_ble,
             commands::open_replay,
             commands::close_adapter,
+            commands::set_foreground,
             commands::start_recording,
             commands::stop_recording,
             commands::share_recording,

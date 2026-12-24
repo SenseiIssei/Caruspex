@@ -106,6 +106,14 @@ impl Worker {
     }
 
     fn read_tick(&mut self) {
+        if self.stop_quiet_in_background() {
+            return;
+        }
+        // Quiet: one probe, and no look for new fault codes beside it.
+        if self.car_is_quiet() {
+            self.probe_quiet_car();
+            return;
+        }
         if self.look_for_new_faults() {
             return;
         }
@@ -117,7 +125,9 @@ impl Worker {
                 let keys = self.custom_poll_keys.clone();
                 let (list, readings) = self.ask_custom(&keys);
                 let rows = Self::reading_rows(&list, readings).0;
+                let answered = rows.len();
                 self.send_polled(rows);
+                self.note_car_answers(answered, true);
                 return;
             }
         }
@@ -136,8 +146,35 @@ impl Worker {
             self.poll_index = (self.poll_index + 1) % n;
         }
         let values = self.with_obd(|o| o.read_live_batch(&slice, false));
-        let rows = values.iter().map(to_row).collect();
+        let rows: Vec<LiveRow> = values.iter().map(to_row).collect();
+        let answered = rows.len();
         self.send_polled(rows);
+        self.note_car_answers(answered, true);
+    }
+
+    /// One tick while the car is quiet: a single value is asked, the next
+    /// of the chosen ones each time. One that the car never supports (0142
+    /// on some cars) says nothing, so the probes take turns.
+    pub(super) fn probe_quiet_car(&mut self) {
+        if !self.poll_pids.is_empty() {
+            let n = self.poll_pids.len();
+            let pid = self.poll_pids[self.car_quiet.next % n];
+            self.car_quiet.next = (self.car_quiet.next + 1) % n;
+            let values = self.with_obd(|o| o.read_live_batch(&[pid], false));
+            let rows: Vec<LiveRow> = values.iter().map(to_row).collect();
+            let answered = rows.len();
+            self.send_polled(rows);
+            self.note_car_answers(answered, true);
+        } else if !self.custom_poll_keys.is_empty() {
+            let n = self.custom_poll_keys.len();
+            let key = self.custom_poll_keys[self.car_quiet.next % n];
+            self.car_quiet.next = (self.car_quiet.next + 1) % n;
+            let (list, readings) = self.ask_custom(&[key]);
+            let rows = Self::reading_rows(&list, readings).0;
+            let answered = rows.len();
+            self.send_polled(rows);
+            self.note_car_answers(answered, true);
+        }
     }
 
     // --- Manufacturer and user values (CustomPids) ------------------------------

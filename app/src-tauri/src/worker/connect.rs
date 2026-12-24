@@ -120,6 +120,7 @@ impl Worker {
         }
         self.obd_ready = true;
         self.watch_link();
+        self.forget_car_quiet();
         self.batch_refused.clear();
         if self.coming_back {
             self.watch.came_back();
@@ -535,6 +536,16 @@ impl Worker {
                     Some(Err(e)) => {
                         self.log(e.clone());
                         error = e;
+                        #[cfg(target_os = "android")]
+                        {
+                            // Every way to the serial port failed: another
+                            // OBD app may hold the adapter.
+                            let noted = ble::take_classic_failure();
+                            if noted.failed {
+                                self.facts.classic_failed = true;
+                                self.facts.torque_installed = noted.torque_installed;
+                            }
+                        }
                     }
                 }
             }

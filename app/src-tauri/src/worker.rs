@@ -129,6 +129,8 @@ pub enum Job {
         protocol_order: String,
     },
     Close,
+    /// The app came to the screen or went into the background.
+    SetForeground(bool),
     StartRecording(String),
     StopRecording,
     ReadFaults,
@@ -323,10 +325,11 @@ impl Timer {
             self.next = Some(Instant::now() + Duration::from_millis(self.interval_ms));
         }
     }
-    /// The next tick one interval after `start`, at once if that is past.
-    fn rearm_from(&mut self, start: Instant) {
+    /// The next tick `gap` after `start`, at once if that is past. The gap is
+    /// the interval, or longer while the car is quiet (`Worker::poll_gap`).
+    fn rearm_after(&mut self, start: Instant, gap: Duration) {
         if self.active {
-            self.next = Some(start + Duration::from_millis(self.interval_ms));
+            self.next = Some(start + gap);
         }
     }
 }
@@ -411,11 +414,26 @@ pub struct Worker {
     reconnect: Option<reconnect::Reconnect>,
     /// The pauses before the tries (shorter in tests).
     reconnect_pauses: Vec<u64>,
+    /// The pause between tries while the adapter is there and the car does
+    /// not answer (shorter in tests).
+    ecu_wait_ms: u64,
+    /// The car stopped answering while the link stayed up (worker/reconnect.rs).
+    car_quiet: reconnect::CarQuiet,
+    /// How long no value may come from the car before it counts as quiet
+    /// (shorter in tests).
+    car_quiet_after: Duration,
+    /// The time between two probes while the car is quiet (shorter in tests).
+    quiet_probe_ms: u64,
+    /// The app is on the screen (worker/reconnect.rs). True until the
+    /// interface says otherwise.
+    foreground: bool,
+    /// The background times of a quiet car (shorter in tests).
+    background_quiet: reconnect::BackgroundTimes,
+    /// Since when the car is quiet while the app is in the background.
+    background_quiet_since: Option<Instant>,
     /// Such a try is running; see `WorkerHandle::send`.
     trying: Arc<Mutex<bool>>,
     coming_back: bool,
-    /// When a connection last came back by itself.
-    came_back: Option<Instant>,
     /// The protocol order of the last connect job.
     protocol_order: String,
     settings: AppSettings,
@@ -508,9 +526,15 @@ impl Worker {
             reconnect_timer: Timer::default(),
             reconnect: None,
             reconnect_pauses: reconnect::PAUSES_MS.to_vec(),
+            ecu_wait_ms: reconnect::ECU_WAIT_MS,
+            car_quiet: reconnect::CarQuiet::default(),
+            car_quiet_after: reconnect::CAR_QUIET_AFTER,
+            quiet_probe_ms: reconnect::QUIET_PROBE_MS,
+            foreground: true,
+            background_quiet: reconnect::BackgroundTimes::default(),
+            background_quiet_since: None,
             trying: Arc::new(Mutex::new(false)),
             coming_back: false,
-            came_back: None,
             protocol_order: String::new(),
             settings: AppSettings::default(),
             facts: ConnectFacts::default(),
@@ -623,7 +647,7 @@ impl Worker {
     fn end_tick(&mut self) {
         // Held back only when the next tick comes within the gap, so a slow
         // adapter or a long interval never waits for another round.
-        let next = Duration::from_millis(self.poll_timer.interval_ms);
+        let next = self.poll_gap();
         let hold = !self.live_timing
             && self
                 .live_sent
@@ -760,7 +784,7 @@ impl Worker {
             // goes straight on to the next round instead of idling another
             // interval, a fast one still gets no more ticks than the
             // interval allows.
-            self.poll_timer.rearm_from(now);
+            self.poll_timer.rearm_after(now, self.poll_gap());
         }
         if self.basic_setting_timer.due(now) {
             self.basic_setting_tick();
@@ -896,6 +920,7 @@ impl Worker {
                     self.refresh_status_and_faults();
                 }
             }
+            Job::SetForeground(on) => self.set_foreground(on),
             Job::Close => {
                 // WorkerHandle::close cut short what ran before; the close
                 // itself talks to the adapter normally again.

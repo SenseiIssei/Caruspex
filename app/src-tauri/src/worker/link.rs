@@ -207,6 +207,7 @@ impl Worker {
         self.link_timer.stop();
         self.voltage_timer.stop();
         self.end_live();
+        self.forget_car_quiet();
         self.forget_can_link();
         self.elm.disconnect();
         self.obd_ready = false;

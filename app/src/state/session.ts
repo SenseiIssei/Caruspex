@@ -428,6 +428,15 @@ export function startSession(): void {
   if (started) return;
   started = true;
 
+  // In the background the worker looks for no new connection, and a quiet
+  // car is asked less and less often (worker/reconnect.rs).
+  if (typeof document !== "undefined") {
+    const tellForeground = () =>
+      void call("set_foreground", { foreground: document.visibilityState === "visible" }).catch(() => undefined);
+    document.addEventListener("visibilitychange", tellForeground);
+    tellForeground();
+  }
+
   on("log_line", ({ line }) => showLog(line));
   on("log_lines", ({ lines }) => lines.forEach(showLog));
   on("busy", ({ active }) => session.set({ busy: active }));

@@ -185,6 +185,8 @@ export interface Commands {
   open_ble: Cmd<{ id: string; name: string; kinds: number; protocolOrder: string; remembered?: ConnectRoute; truck?: number }, void>;
   open_replay: Cmd<{ path: string; realTime: boolean; protocolOrder: string }, void>;
   close_adapter: Cmd<None, void>;
+  // The app came to the screen (true) or went into the background (false).
+  set_foreground: Cmd<{ foreground: boolean }, void>;
   start_recording: Cmd<{ path: string }, void>;
   stop_recording: Cmd<None, void>;
   // "Mitschnitt teilen": the recording without the last VIN digits, the
