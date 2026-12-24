@@ -119,7 +119,7 @@ What `connect` takes:
 | Id | Way |
 |---|---|
 | `demo` | the built-in demo car |
-| `serial:COM5` | USB adapter, or a Bluetooth adapter that is paired in the system and has a serial port |
+| `serial:COM5` | USB adapter, or a Bluetooth adapter that is paired in the system and has a serial port. On macOS a port named after the serial number of the adapter is listed as `serial:cu.usbserial#1` |
 | `wifi:192.168.0.10:35000` | Wi-Fi adapter at its usual address. Another address has to be released with `--wifi`; unlike the app, the server never tries other addresses by itself |
 | `network` | network cable: BMW ENET or DoIP |
 | `j2534:...`, `can:...` | CAN interfaces from the list, `slcan:COM5` for an SLCAN stick. Sticks with GVRET and CAN devices over Wi-Fi are not offered here |
