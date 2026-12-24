@@ -229,7 +229,7 @@
 "u977": "Typ relace pro základní nastavení: 0x%1",
 "u978": "Adaptační kanál %1 je nastaven na %2.",
 "u979": "Monitorování komponent přečteno: %1 testů, %2 testů lambda sond.",
-"u980": "Nenalezen žádný port. Je adaptér zasunutý v počítači a je spárovaný adaptér Bluetooth?",
+"u980": "Nenalezen žádný port. Je adaptér zasunutý a je spárovaný adaptér Bluetooth?",
 "u981": "Zkouším %1 ...",
 "u982": "Na žádném portu neodpověděl žádný ELM327. Je zapnuté zapalování a je adaptér správně zasunutý?",
 "u983": "Pro test adaptéru se nejdřív připojte.",

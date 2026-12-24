@@ -4,7 +4,7 @@
 [English](README.md) · **Deutsch** · [Español](README.es.md) · [Français](README.fr.md) · [Português](README.pt.md) · [Italiano](README.it.md) · [Nederlands](README.nl.md) · [Polski](README.pl.md) · [Čeština](README.cs.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · [Türkçe](README.tr.md) · [العربية](README.ar.md) · [中文](README.zh.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [हिन्दी](README.hi.md) · [Bahasa Indonesia](README.id.md)
 <!-- /languages -->
 
-Freie Fahrzeugdiagnose für Windows, Linux und macOS, geschrieben in Rust mit einer Tauri-2-Oberfläche. Ein Kabel oder Dongle, eine Software, in 18 Sprachen.
+Freie Fahrzeugdiagnose für Windows, Linux, macOS und Android, geschrieben in Rust mit einer Tauri-2-Oberfläche. Ein Kabel oder Dongle, eine Software, in 18 Sprachen.
 
 ![Übersicht](docs/de/screenshot-overview.png)
 
@@ -41,7 +41,7 @@ Caruspex zeigt, was es gefunden hat, ein Klick verbindet. Es liest; Fehler lösc
 <!-- /docs -->
 
 <!-- contrib -->
-**Mitmachen:** Code, Übersetzungen und Testberichte sind willkommen, siehe [CONTRIBUTING.md](CONTRIBUTING.md) (auf Englisch, mit einem kurzen deutschen Teil).
+**Mitmachen:** Code, Übersetzungen und Testberichte sind willkommen, siehe [CONTRIBUTING.md](CONTRIBUTING.md) (auf Englisch, mit einem kurzen deutschen Teil). Fragen, Ideen und Erfahrungen mit deinem Auto gehören in die [Discussions](https://github.com/SenseiIssei/Caruspex/discussions), gern auch auf Deutsch.
 <!-- /contrib -->
 
 <!-- ask -->
@@ -54,7 +54,7 @@ Der Name kommt vom Haruspex, dem antiken Deuter, der aus den Innereien las. Hier
 
 **Das Auto erkennen**
 - Nach dem Verbinden liest Caruspex die Fahrgestellnummer und sagt, welches Auto da hängt: Marke, Modell, Generation, Baujahr
-- Katalog mit über 2.100 Modellgenerationen von 94 Marken, von 1980 bis heute, auch die, die es nicht mehr gibt
+- Katalog mit über 8.600 Modellgenerationen von 569 Marken, von 1980 bis heute, auch die, die es nicht mehr gibt
 - Zu jeder Generation: welcher Diagnosestecker, wo er sitzt, welches Protokoll, und ob OBD-II, KKL oder nur die Herstellerdiagnose geht
 - VIN-Prüfer für jede Fahrgestellnummer: Hersteller, Land, Modelljahr, Prüfziffer, Modellcode
 - Garage: jedes Auto wird an seiner VIN wiedererkannt, mit Verlauf aller Prüfungen und Kilometerstände
@@ -368,7 +368,7 @@ Danach einmal ab- und wieder anmelden.
 cargo test --workspace
 ```
 
-Rund 370 Tests laufen in wenigen Sekunden, alle ohne Auto. Sie decken Antwort-Parser, Fehlercode-Dekodierung, Messwert-Umrechnung, Fahrzeugprofile und VIN-Decoder ab, die EOBD- und UDS-Dienste gegen das Demo-Auto, vollständige KWP1281- und KWP2000-Sitzungen gegen nachgebaute Steuergeräte, ENET (HSFZ) und DoIP gegen nachgebaute Gateways, SLCAN und den J2534-Weg gegen einen nachgebauten Treiber, Aufzeichnen und Abspielen sowie die Auswertung (Gesundheitscheck, Batterietest, Bordcomputer, Leistungsmessung). Die Tests des Konsolenwerkzeugs starten das gebaute `caruspex_cli` und vergleichen die Ausgabe mit den Vergleichsdateien in `crates/caruspex-cli/tests/golden/`. Die enthalten, was die frühere C++-Fassung für dieselben Befehle ausgegeben hat, jeder Unterschied zum alten Werkzeug fällt also auf.
+Rund 1.260 Tests laufen in wenigen Minuten, alle ohne Auto. Sie decken Antwort-Parser, Fehlercode-Dekodierung, Messwert-Umrechnung, Fahrzeugprofile und VIN-Decoder ab, die EOBD- und UDS-Dienste gegen das Demo-Auto, vollständige KWP1281- und KWP2000-Sitzungen gegen nachgebaute Steuergeräte, ENET (HSFZ) und DoIP gegen nachgebaute Gateways, SLCAN und den J2534-Weg gegen einen nachgebauten Treiber, Aufzeichnen und Abspielen sowie die Auswertung (Gesundheitscheck, Batterietest, Bordcomputer, Leistungsmessung). Die Tests des Konsolenwerkzeugs starten das gebaute `caruspex_cli` und vergleichen die Ausgabe mit den Vergleichsdateien in `crates/caruspex-cli/tests/golden/`. Die enthalten, was die frühere C++-Fassung für dieselben Befehle ausgegeben hat, jeder Unterschied zum alten Werkzeug fällt also auf.
 
 Was die CI außer den Tests prüft:
 

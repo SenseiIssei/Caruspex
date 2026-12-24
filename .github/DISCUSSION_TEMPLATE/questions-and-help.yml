@@ -1,0 +1,36 @@
+# The file name is the slug of the category "Questions and help". Renaming the
+# category on GitHub changes the slug, and the form stops showing up.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        English and German are both fine. The [FAQ](https://senseiissei.github.io/Caruspex/en/faq.html) and the
+        [pages about each adapter](https://senseiissei.github.io/Caruspex/en/interfaces.html) answer many questions.
+
+        Please do not post the full VIN, your number plate or your name. If you are sure that something is
+        broken, a [bug report](https://github.com/SenseiIssei/Caruspex/issues/new?template=bug-report.yml) is the
+        better place.
+  - type: textarea
+    id: question
+    attributes:
+      label: Your question
+      description: What do you want to do, and what happens instead? The exact words of a message help.
+    validations:
+      required: true
+  - type: input
+    id: car
+    attributes:
+      label: Car
+      description: Make, model and year, if the question is about a car.
+      placeholder: "VW Golf IV, 2004"
+  - type: input
+    id: adapter
+    attributes:
+      label: Adapter
+      description: Name and how it is connected, if you have one.
+      placeholder: "ELM327 v1.5 over Bluetooth / OBDLink EX over USB / KKL cable"
+  - type: input
+    id: system
+    attributes:
+      label: Caruspex version and system
+      placeholder: "0.32.0 on Windows 11 / Ubuntu 24.04 / macOS 15 / Android 14"

@@ -1,7 +1,7 @@
 // Small building blocks shared by every page: the page frame and header,
 // cards, buttons, chips, form controls, tabs, status lines and empty states.
 // They are thin wrappers over the classes in styles/base.css.
-import { useId, type CSSProperties, type ReactNode, type ButtonHTMLAttributes, type SelectHTMLAttributes, type InputHTMLAttributes } from "react";
+import { createContext, useContext, useId, type CSSProperties, type ReactNode, type ButtonHTMLAttributes, type SelectHTMLAttributes, type InputHTMLAttributes } from "react";
 import { Icon, type IconName } from "./Icon";
 
 const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(" ");
@@ -267,6 +267,15 @@ export interface Option<T extends string | number> {
   label: string;
 }
 
+// The id of the text beside a field. A row of a form sets it, and the field
+// in the row takes it as its name for screen readers, unless it has its own.
+export const FieldLabel = createContext<string | undefined>(undefined);
+
+function useFieldLabel(own: string | undefined): { "aria-label"?: string; "aria-labelledby"?: string } {
+  const row = useContext(FieldLabel);
+  return own ? { "aria-label": own } : { "aria-labelledby": row };
+}
+
 export function Select<T extends string | number>({
   value,
   options,
@@ -278,6 +287,7 @@ export function Select<T extends string | number>({
   options: readonly Option<T>[];
   onChange: (value: T) => void;
 }) {
+  const name = useFieldLabel(rest["aria-label"]);
   return (
     <select
       className={cx("select", className)}
@@ -287,6 +297,7 @@ export function Select<T extends string | number>({
         if (hit) onChange(hit.value);
       }}
       {...rest}
+      {...name}
     >
       {options.map((o) => (
         <option key={String(o.value)} value={String(o.value)}>
@@ -306,7 +317,8 @@ export function TextInput({
   value: string;
   onChange: (value: string) => void;
 }) {
-  return <input className={cx("input", className)} value={value} onChange={(e) => onChange(e.target.value)} {...rest} />;
+  const name = useFieldLabel(rest["aria-label"]);
+  return <input className={cx("input", className)} value={value} onChange={(e) => onChange(e.target.value)} {...rest} {...name} />;
 }
 
 // Number field like QSpinBox: clamps to min and max on blur.
@@ -320,6 +332,7 @@ export function NumberInput({
   className,
   disabled,
   decimals = 0,
+  label,
 }: {
   value: number;
   onChange: (value: number) => void;
@@ -330,13 +343,17 @@ export function NumberInput({
   className?: string;
   disabled?: boolean;
   decimals?: number;
+  /** Name for screen readers, where no text beside the field gives it. */
+  label?: string;
 }) {
+  const name = useFieldLabel(label);
   const clamp = (v: number) => Math.min(max ?? Infinity, Math.max(min ?? -Infinity, v));
   return (
     <span className={cx("number-input", className)}>
       <input
         className="input num"
         type="number"
+        {...name}
         value={Number.isFinite(value) ? Number(value.toFixed(decimals)) : ""}
         min={min}
         max={max}

@@ -219,7 +219,7 @@ export default function XrayPage() {
           {mode === "2d" ? (
             <div className="xray-fallback">
               <VehicleDiagram body={bodyStyleFor(body)} anatomy affected={zones} />
-              <div className="hint">{tr("Dieser Rechner kann kein WebGL zeigen, darum hier die einfache Seitenansicht.")}</div>
+              <div className="hint">{tr("Dieses Gerät kann kein WebGL zeigen, darum hier die einfache Seitenansicht.")}</div>
             </div>
           ) : null}
           {mode === "loading" || mode === "idle" ? <div className="xray-loading hint">{tr("Das 3D-Modell wird geladen ...")}</div> : null}

@@ -7,10 +7,10 @@
 [![Build](https://github.com/SenseiIssei/Caruspex/actions/workflows/build.yml/badge.svg)](https://github.com/SenseiIssei/Caruspex/actions/workflows/build.yml)
 ![Rust](https://img.shields.io/badge/Rust-2024-orange)
 ![Tauri 2](https://img.shields.io/badge/Tauri-2-24c8db)
-![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey)
+![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20macOS%20%7C%20Android-lightgrey)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-Windows, Linux, macOS용 오픈 소스 차량 진단 프로그램입니다. Rust로 작성했고 화면은 Tauri 2로 만들었습니다.
+Windows, Linux, macOS, Android용 오픈 소스 차량 진단 프로그램입니다. Rust로 작성했고 화면은 Tauri 2로 만들었습니다.
 케이블이나 동글 하나, 앱 하나로 고장 코드를 읽고 지우고, 센서의 실시간 데이터를 보고,
 배출가스 검사 준비 상태를 확인하고, K-Line 케이블로 VW/Audi 제어 장치와 바이트 단위로 통신할 수 있습니다.
 
@@ -49,7 +49,7 @@ Caruspex가 찾은 것을 보여 주고, 한 번 누르면 연결됩니다. 읽�
 <!-- /docs -->
 
 <!-- contrib -->
-**기여하기:** 코드, 번역, 테스트 보고서를 환영합니다. [CONTRIBUTING.md](CONTRIBUTING.md)(영어)를 참고하세요.
+**기여하기:** 코드, 번역, 테스트 보고서를 환영합니다. [CONTRIBUTING.md](CONTRIBUTING.md)(영어)를 참고하세요. 질문, 아이디어, 내 차로 써 본 경험은 [Discussions](https://github.com/SenseiIssei/Caruspex/discussions)에 남겨 주세요.
 <!-- /contrib -->
 
 <!-- ask -->
@@ -68,7 +68,7 @@ Caruspex가 찾은 것을 보여 주고, 한 번 누르면 연결됩니다. 읽�
 
 ### 차를 압니다
 - 연결하면 Caruspex가 VIN을 읽고 어떤 차인지 알려 줍니다. 제조사, 모델, 세대, 연식입니다.
-- 94개 브랜드, 2,100개가 넘는 모델 세대의 카탈로그로, 1980년부터 지금까지이며 더 이상 존재하지 않는 브랜드도 포함합니다.
+- 569개 브랜드, 8,600개가 넘는 모델 세대의 카탈로그로, 1980년부터 지금까지이며 더 이상 존재하지 않는 브랜드도 포함합니다.
 - 세대마다 어떤 진단 커넥터인지, 어디에 있는지, 어떤 프로토콜인지, 그리고 OBD-II, KKL 케이블, 제조사 전용 도구 중 무엇이 되는지 알려 줍니다.
 - 아무 VIN이나 확인하는 VIN 검사기: 제조사, 국가, 연식, 체크 디지트, 모델 코드.
 - 차고는 VIN으로 모든 차를 알아보고 점검 기록과 주행 거리계 값을 보관합니다.
@@ -271,11 +271,11 @@ KKL 케이블은 K-Line을 그대로 통과시키므로 Caruspex가 프로토콜
 - **번역은 한 벌**: 코어와 화면이 `translations/<code>/`에 있는 같은 번역 파일을 함께 씁니다.
   18개 언어입니다. 코어는 영어 문구로 문구를 찾고, 화면은
   같은 파일로 자기 카탈로그를 만듭니다.
-- **모든 차를 알아봅니다**: 제조사 코드 365개를 갖춘 VIN 디코더와 1980년 이후
-  2,100개가 넘는 모델 세대의 카탈로그가 어떤 차가 연결되어 있고 무엇이 되는지 알려 줍니다.
+- **모든 차를 알아봅니다**: 제조사 코드 1,280개를 갖춘 VIN 디코더와 1980년 이후
+  8,600개가 넘는 모델 세대의 카탈로그가 어떤 차가 연결되어 있고 무엇이 되는지 알려 줍니다.
 - **내장 데모 차량**: 프로세스 안에서 동작하는 ELM327로, CAN 위에 엔진과 변속기가 있어
   하드웨어 없이 모든 것을 써 볼 수 있습니다.
-- **손으로 입력하지 않고 생성한 데이터**: 약 9,700개의 고장 코드이며, 상당수는 `tools/gen_dtc.py`가 규칙적인 코드 계열
+- **손으로 입력하지 않고 생성한 데이터**: 약 16,000개의 고장 코드이며, 상당수는 `tools/gen_dtc.py`가 규칙적인 코드 계열
   (실린더별, 뱅크별, 산소 센서별)로부터 계산해 만듭니다.
 
 ## 기술 스택
@@ -289,7 +289,7 @@ KKL 케이블은 K-Line을 그대로 통과시키므로 Caruspex가 프로토콜
 | 빌드 | Cargo 워크스페이스, 화면은 npm |
 | 테스트 | 모의 ECU, 가짜 게이트웨이, 가짜 J2534 드라이버를 대상으로 한 `cargo test` |
 | 도구 | Python 3(코드와 표 생성기, 번역 검사, ELM327 시뮬레이터) |
-| 플랫폼 | Windows 10과 11, Linux, macOS |
+| 플랫폼 | Windows 10과 11, Linux, macOS, Android |
 
 <!-- tested -->
 ## 실제 시험 결과
@@ -419,7 +419,7 @@ CI(`.github/workflows/build.yml`)는 먼저 Linux에서 포맷 검사, 생성된
 cargo test --workspace
 ```
 
-약 370개의 테스트가 몇 초 만에 실행되며, 모두 차 없이 돌아갑니다. ELM327 응답 파서, 고장 코드
+약 1,260개의 테스트가 몇 분 만에 실행되며, 모두 차 없이 돌아갑니다. ELM327 응답 파서, 고장 코드
 디코딩, PID 변환, 차량 프로필과 VIN 디코더, 데모 차량을 대상으로 한 OBD-II와 UDS 서비스,
 모의 제어 장치를 대상으로 한 KWP1281과 KWP2000 전체 세션, 가짜 게이트웨이를 대상으로 한 ENET(HSFZ)과 DoIP,
 가짜 드라이버를 대상으로 한 SLCAN과 J2534 경로, 녹화와 재생, 그리고 분석(상태 점검, 배터리 시험,

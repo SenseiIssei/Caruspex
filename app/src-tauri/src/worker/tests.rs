@@ -259,6 +259,8 @@ fn the_live_loop_sends_ten_events_a_second_and_loses_nothing() {
     sink.take();
     let ticks = |worker: &mut Worker, job: Job| {
         worker.handle(job);
+        // The window always sends the list of own values too, here an empty one.
+        worker.handle(Job::StartCustomPoll(vec![]));
         for _ in 0..12 {
             std::thread::sleep(Duration::from_millis(5));
             worker.poll_tick();
@@ -519,6 +521,18 @@ fn used_car_check_on_the_demo_car() {
     assert!(!row["questions"].as_array().unwrap().is_empty());
     let progress = Collect::named(&events, "used_car_progress");
     assert_eq!(progress.last().unwrap()["percent"], 100);
+}
+
+/// The word of the owner counts for the car it was said about.
+#[test]
+fn a_picked_model_belongs_to_one_vin() {
+    let (mut worker, _sink) = demo_worker();
+    worker.handle(Job::PickedModel {
+        vin: "WVWZZZ1JZ2W123456".into(),
+        model: "Volkswagen|Bora|I".into(),
+    });
+    assert_eq!(worker.picked_for("WVWZZZ1JZ2W123456"), "Volkswagen|Bora|I");
+    assert_eq!(worker.picked_for("WVWZZZ1JZ2W123457"), "");
 }
 
 #[test]
@@ -1394,6 +1408,47 @@ fn the_bmw_page_needs_a_serial_cable() {
     assert_eq!(Collect::named(&events, "bmw_clear_result")[0]["ok"], false);
 }
 
+#[test]
+fn a_bmw_unit_is_only_cleared_when_the_last_scan_found_it() {
+    let (mut worker, sink) = bare_worker();
+    let clear = |worker: &mut Worker, device: &str, address: i32, protocol: &str| {
+        worker.handle(Job::ClearBmwUnit {
+            device: device.into(),
+            address,
+            protocol: protocol.into(),
+        });
+        let events = sink.take();
+        // A refusal opens no cable: no line of the traffic, no unit read again.
+        let result = Collect::named(&events, "bmw_clear_result")[0].clone();
+        if result["ok"] == false {
+            assert_eq!(events.len(), 1, "{events:?}");
+        }
+        result["ok"] == true
+    };
+    let scan = |worker: &mut Worker, device: &str| {
+        worker.handle(Job::ScanBmw {
+            device: device.into(),
+            clear: false,
+        });
+        sink.take();
+    };
+    // The airbag of the E46 is there, but nobody has looked yet.
+    assert!(!clear(&mut worker, "sim:e46", 0xA4, "ds2"));
+    scan(&mut worker, "sim:e46");
+    // Another protocol, no unit, no address, no protocol, another cable.
+    assert!(!clear(&mut worker, "sim:e46", 0xA4, "kwp2000"));
+    assert!(!clear(&mut worker, "sim:e46", 0xA5, "ds2"));
+    assert!(!clear(&mut worker, "sim:e46", 0xA4 + 0x100, "ds2"));
+    assert!(!clear(&mut worker, "sim:e46", 0xA4, "uds"));
+    assert!(!clear(&mut worker, "sim:e60", 0xA4, "ds2"));
+    assert!(clear(&mut worker, "sim:e46", 0xA4, "ds2"));
+    // A new scan forgets the units of the one before.
+    scan(&mut worker, "sim:e60");
+    assert!(!clear(&mut worker, "sim:e46", 0xA4, "ds2"));
+    scan(&mut worker, TP20_DEVICE);
+    assert!(!clear(&mut worker, "sim:e46", 0xA4, "ds2"));
+}
+
 // --- Threads: closing and ending while something runs -----------------------------
 
 /// The demo car behind an adapter that can fall silent, like a Bluetooth
@@ -2064,8 +2119,8 @@ struct ScanCar {
     kline: bool,
     /// Every wake-up, in order.
     tries: Vec<u8>,
-    /// The units asked to wake at 10400 baud next time.
-    retried: Vec<u8>,
+    /// The units asked to wake again, with the baud rate.
+    retried: Vec<(u8, u32)>,
 }
 
 impl ScanCar {
@@ -2127,8 +2182,7 @@ impl caruspex_protocols::VagDiagnosis for ScanCar {
     }
     fn try_first_at(&mut self, ecu: caruspex_protocols::Ecu, baud: u32) -> bool {
         if self.kline {
-            assert_eq!(baud, 10400);
-            self.retried.push(ecu.address());
+            self.retried.push((ecu.address(), baud));
         }
         self.kline
     }
@@ -2143,36 +2197,37 @@ fn answered_rows(events: &[(String, Value)]) -> Vec<i64> {
         .collect()
 }
 
-/// Issue 133: engine and ABS silent at the first wake-up, found in a second
-/// round at 10400 baud after the others. Their rows come again to replace
-/// the "does not respond" ones, and the progress counts on past the list.
+/// Issues 133 and 69: engine, ABS and Climatronic silent at the first
+/// wake-up, found in a second round after the others. Their rows come again
+/// to replace the "does not respond" ones, and the progress counts on past
+/// the list.
 #[test]
-fn the_kkl_scan_asks_a_silent_engine_and_abs_again_at_the_end() {
+fn the_kkl_scan_asks_silent_units_again_at_the_end() {
     let (mut worker, sink) = bare_worker();
     let total = caruspex_protocols::kwp1281::known_ecus().len();
-    let mut car = ScanCar::new(&[0x01, 0x03, 0x15], &[0x01, 0x03], true);
-    assert_eq!(worker.scan_vag_units(&mut car, 0), (3, 0));
-    assert_eq!(car.retried, vec![0x01, 0x03]);
-    assert_eq!(car.tries.len(), total + 2);
-    assert_eq!(car.tries[total..], [0x01, 0x03]);
+    let mut car = ScanCar::new(&[0x01, 0x03, 0x08, 0x15], &[0x01, 0x03, 0x08], true);
+    assert_eq!(worker.scan_vag_units(&mut car, 0), (4, 0));
+    assert_eq!(car.retried, [(0x01, 10400), (0x03, 10400), (0x08, 4800)]);
+    assert_eq!(car.tries.len(), total + 3);
+    assert_eq!(car.tries[total..], [0x01, 0x03, 0x08]);
 
     let events = sink.take();
-    assert_eq!(answered_rows(&events), vec![0x15, 0x01, 0x03]);
-    // One row per wake-up, the last two for units already listed.
-    assert_eq!(Collect::named(&events, "scan_ecu_result").len(), total + 2);
+    assert_eq!(answered_rows(&events), vec![0x15, 0x01, 0x03, 0x08]);
+    // One row per wake-up, the last three for units already listed.
+    assert_eq!(Collect::named(&events, "scan_ecu_result").len(), total + 3);
     let progress = Collect::named(&events, "scan_progress");
-    assert_eq!(progress.len(), total + 2);
-    let last = &progress[total + 1];
-    assert_eq!(last["index"], total + 2);
-    assert_eq!(last["total"], total + 2);
+    assert_eq!(progress.len(), total + 3);
+    let last = &progress[total + 2];
+    assert_eq!(last["index"], total + 3);
+    assert_eq!(last["total"], total + 3);
     assert_eq!(last["again"], true);
     assert_eq!(progress[0]["again"], false);
     assert_eq!(progress[0]["total"], total);
 }
 
-/// A unit that is not fitted costs one wake-up, as before: the optional
-/// units get no second try, engine and ABS only when the car answered at
-/// all, and a cancel stops before the second round.
+/// A unit that is not fitted costs one wake-up: the other units get no
+/// second try, these three only when the car answered at all, and a cancel
+/// stops before the second round.
 #[test]
 fn the_kkl_scan_retries_nothing_when_nothing_answered() {
     let (mut worker, sink) = bare_worker();
@@ -2183,12 +2238,12 @@ fn the_kkl_scan_retries_nothing_when_nothing_answered() {
     assert!(silent_car.retried.is_empty());
     assert_eq!(silent_car.tries.len(), total);
 
-    // Engine and ABS not there at all: one more try each, the eight absent
-    // optional units none.
+    // None of the three there at all: one more try each, the seven other
+    // absent units none.
     let mut no_engine = ScanCar::new(&[0x15], &[], true);
     assert_eq!(worker.scan_vag_units(&mut no_engine, 0), (1, 0));
-    assert_eq!(no_engine.retried, vec![0x01, 0x03]);
-    assert_eq!(no_engine.tries.len(), total + 2);
+    assert_eq!(no_engine.retried.len(), 3);
+    assert_eq!(no_engine.tries.len(), total + 3);
     sink.take();
 
     let mut cancelled = ScanCar::new(&[0x01, 0x03, 0x15], &[0x01, 0x03], true);

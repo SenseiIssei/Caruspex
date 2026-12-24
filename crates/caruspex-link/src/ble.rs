@@ -82,8 +82,8 @@ const OPEN_LIMIT: Duration = Duration::from_secs(90);
 
 fn no_ble() -> String {
     l(
-        "Dieser Rechner hat kein Bluetooth LE, das Caruspex nutzen kann.",
-        "This computer has no Bluetooth LE that Caruspex can use.",
+        "Dieses Gerät hat kein Bluetooth LE, das Caruspex nutzen kann.",
+        "This device has no Bluetooth LE that Caruspex can use.",
     )
     .to_string()
 }

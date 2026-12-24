@@ -7,10 +7,10 @@
 [![Build](https://github.com/SenseiIssei/Caruspex/actions/workflows/build.yml/badge.svg)](https://github.com/SenseiIssei/Caruspex/actions/workflows/build.yml)
 ![Rust](https://img.shields.io/badge/Rust-2024-orange)
 ![Tauri 2](https://img.shields.io/badge/Tauri-2-24c8db)
-![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey)
+![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20macOS%20%7C%20Android-lightgrey)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-Diagnostic automobile open source pour Windows, Linux et macOS, écrit en Rust avec une interface Tauri 2.
+Diagnostic automobile open source pour Windows, Linux, macOS et Android, écrit en Rust avec une interface Tauri 2.
 Un câble ou un adaptateur, une application : lire et effacer les codes défaut, suivre les données des capteurs en direct,
 vérifier l'état de préparation pour les émissions, et dialoguer octet par octet avec les calculateurs VW/Audi par un câble K-Line.
 
@@ -49,7 +49,7 @@ Caruspex montre ce qu'il a trouvé, un clic connecte. Il lit ; il n'efface des d
 <!-- /docs -->
 
 <!-- contrib -->
-**Contribuer :** le code, les traductions et les rapports de test sont les bienvenus, voir [CONTRIBUTING.md](CONTRIBUTING.md) (en anglais).
+**Contribuer :** le code, les traductions et les rapports de test sont les bienvenus, voir [CONTRIBUTING.md](CONTRIBUTING.md) (en anglais). Les questions, les idées et vos expériences avec votre voiture ont leur place dans les [Discussions](https://github.com/SenseiIssei/Caruspex/discussions).
 <!-- /contrib -->
 
 <!-- ask -->
@@ -68,7 +68,7 @@ forcée à chaque lancement avec `--language fr` et ainsi de suite. La façon do
 
 ### Connaît la voiture
 - Après la connexion, Caruspex lit le VIN et vous dit de quelle voiture il s'agit : marque, modèle, génération, année modèle.
-- Un catalogue de plus de 2 100 générations de modèles de 94 marques, de 1980 à aujourd'hui, y compris des marques qui n'existent plus.
+- Un catalogue de plus de 8 600 générations de modèles de 569 marques, de 1980 à aujourd'hui, y compris des marques qui n'existent plus.
 - Pour chaque génération : quelle prise de diagnostic, où elle se trouve, quel protocole, et si l'OBD-II, un câble KKL ou seulement les outils du constructeur fonctionneront.
 - Un vérificateur de VIN pour n'importe quel VIN : constructeur, pays, année modèle, chiffre de contrôle, code du modèle.
 - Un garage qui reconnaît chaque voiture à son VIN et conserve l'historique de ses contrôles et de ses relevés de compteur kilométrique.
@@ -271,11 +271,11 @@ Les VW, Audi, Seat et Skoda d'environ 2004 à 2012 utilisent VW TP 2.0 sur CAN. 
 - **Un seul jeu de traductions** : le cœur et l'interface partagent les mêmes fichiers de traduction dans
   `translations/<code>/`, en 18 langues. Le cœur retrouve ses textes grâce au texte anglais, l'interface construit
   ses catalogues à partir des mêmes fichiers.
-- **Reconnaît toutes les voitures** : un décodeur de VIN avec 365 codes constructeur et un catalogue de plus de 2 100
+- **Reconnaît toutes les voitures** : un décodeur de VIN avec 1 280 codes constructeur et un catalogue de plus de 8 600
   générations de modèles depuis 1980 indiquent quelle voiture est connectée et ce qui fonctionne avec elle.
 - **Voiture de démo intégrée** : un ELM327 dans le même processus avec un moteur et une boîte de vitesses sur CAN, pour tout essayer
   sans matériel.
-- **Données générées, pas saisies à la main** : environ 9 700 codes défaut, dont beaucoup calculés à partir de familles de codes régulières
+- **Données générées, pas saisies à la main** : environ 16 000 codes défaut, dont beaucoup calculés à partir de familles de codes régulières
   (par cylindre, par rangée, par sonde lambda) par `tools/gen_dtc.py`.
 
 ## Pile technique
@@ -289,7 +289,7 @@ Les VW, Audi, Seat et Skoda d'environ 2004 à 2012 utilisent VW TP 2.0 sur CAN. 
 | Compilation | Workspace Cargo, npm pour l'interface |
 | Tests | `cargo test` contre des calculateurs simulés, de fausses passerelles et un faux pilote J2534 |
 | Outillage | Python 3 (générateurs de code et de tables, vérifications des traductions, simulateur ELM327) |
-| Plateformes | Windows 10 et 11, Linux, macOS |
+| Plateformes | Windows 10 et 11, Linux, macOS, Android |
 
 <!-- tested -->
 ## Testé avec
@@ -419,7 +419,7 @@ en amont et ouvre un ticket avec les nouveautés.
 cargo test --workspace
 ```
 
-Environ 370 tests s'exécutent en quelques secondes, tous sans voiture. Ils couvrent l'analyseur de réponses ELM327, le décodage
+Environ 1 260 tests s'exécutent en quelques minutes, tous sans voiture. Ils couvrent l'analyseur de réponses ELM327, le décodage
 des codes défaut, la conversion des PID, les profils de véhicules et le décodeur de VIN, les services OBD-II et UDS face à la voiture de démo,
 des sessions KWP1281 et KWP2000 complètes face à des calculateurs simulés, ENET (HSFZ) et DoIP face à de fausses passerelles,
 SLCAN et le chemin J2534 face à un faux pilote, les enregistrements et la relecture, ainsi que l'analyse (bilan de santé, test de batterie,

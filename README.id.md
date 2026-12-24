@@ -7,10 +7,10 @@
 [![Build](https://github.com/SenseiIssei/Caruspex/actions/workflows/build.yml/badge.svg)](https://github.com/SenseiIssei/Caruspex/actions/workflows/build.yml)
 ![Rust](https://img.shields.io/badge/Rust-2024-orange)
 ![Tauri 2](https://img.shields.io/badge/Tauri-2-24c8db)
-![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey)
+![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20macOS%20%7C%20Android-lightgrey)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-Diagnostik kendaraan sumber terbuka untuk Windows, Linux, dan macOS, ditulis dengan Rust dan antarmuka Tauri 2.
+Diagnostik kendaraan sumber terbuka untuk Windows, Linux, macOS, dan Android, ditulis dengan Rust dan antarmuka Tauri 2.
 Satu kabel atau dongle, satu aplikasi: membaca dan menghapus kode kesalahan, melihat data sensor langsung,
 memeriksa kesiapan uji emisi, dan berkomunikasi dengan unit kontrol VW/Audi pada tingkat byte lewat kabel K-Line.
 
@@ -49,7 +49,7 @@ Caruspex menampilkan yang ditemukan, satu klik menghubungkan. Aplikasi ini memba
 <!-- /docs -->
 
 <!-- contrib -->
-**Berkontribusi:** kode, terjemahan, dan laporan uji sangat diterima, lihat [CONTRIBUTING.md](CONTRIBUTING.md) (dalam bahasa Inggris).
+**Berkontribusi:** kode, terjemahan, dan laporan uji sangat diterima, lihat [CONTRIBUTING.md](CONTRIBUTING.md) (dalam bahasa Inggris). Pertanyaan, ide, dan pengalaman dengan mobil Anda tempatnya di [Discussions](https://github.com/SenseiIssei/Caruspex/discussions).
 <!-- /contrib -->
 
 <!-- ask -->
@@ -68,7 +68,7 @@ dipaksa untuk satu kali jalan dengan `--language fr` dan seterusnya. Cara terjem
 
 ### Mengenal mobilnya
 - Setelah terhubung, Caruspex membaca VIN dan memberi tahu mobil apa itu: merek, model, generasi, tahun model.
-- Katalog lebih dari 2.100 generasi model dari 94 merek, 1980 sampai sekarang, termasuk merek yang sudah tidak ada.
+- Katalog lebih dari 8.600 generasi model dari 569 merek, 1980 sampai sekarang, termasuk merek yang sudah tidak ada.
 - Untuk setiap generasi: konektor diagnostik yang mana, di mana letaknya, protokol apa, dan apakah OBD-II, kabel KKL, atau hanya alat milik pabrikan yang bisa dipakai.
 - Pemeriksa VIN untuk VIN apa pun: pabrikan, negara, tahun model, digit pemeriksa, kode model.
 - Garasi yang mengenali setiap mobil dari VIN-nya dan menyimpan riwayat pemeriksaan serta pembacaan odometernya.
@@ -271,11 +271,11 @@ VW, Audi, Seat, dan Skoda dari sekitar 2004 hingga 2012 memakai VW TP 2.0 lewat 
 - **Satu set terjemahan**: inti dan antarmuka memakai berkas terjemahan yang sama di
   `translations/<code>/`, dalam 18 bahasa. Inti mencari teksnya berdasarkan teks bahasa Inggris, antarmuka membangun
   katalognya dari berkas yang sama.
-- **Mengenali setiap mobil**: pengurai VIN dengan 365 kode pabrikan dan katalog lebih dari 2.100
+- **Mengenali setiap mobil**: pengurai VIN dengan 1.280 kode pabrikan dan katalog lebih dari 8.600
   generasi model sejak 1980 memberi tahu mobil mana yang terhubung dan apa saja yang bisa dilakukan dengannya.
 - **Mobil demo bawaan**: ELM327 di dalam proses dengan mesin dan transmisi di CAN, sehingga semuanya bisa dicoba
   tanpa perangkat keras.
-- **Data dihasilkan, bukan diketik tangan**: sekitar 9.700 kode kesalahan, banyak di antaranya dihitung dari keluarga kode yang teratur
+- **Data dihasilkan, bukan diketik tangan**: sekitar 16.000 kode kesalahan, banyak di antaranya dihitung dari keluarga kode yang teratur
   (per silinder, per bank, per sensor oksigen) oleh `tools/gen_dtc.py`.
 
 ## Teknologi
@@ -289,7 +289,7 @@ VW, Audi, Seat, dan Skoda dari sekitar 2004 hingga 2012 memakai VW TP 2.0 lewat 
 | Build | Workspace Cargo, npm untuk antarmuka |
 | Tes | `cargo test` terhadap ECU simulasi, gateway palsu, dan driver J2534 palsu |
 | Perkakas | Python 3 (generator kode dan tabel, pemeriksaan terjemahan, simulator ELM327) |
-| Platform | Windows 10 dan 11, Linux, macOS |
+| Platform | Windows 10 dan 11, Linux, macOS, Android |
 
 <!-- tested -->
 ## Sudah dicoba dengan
@@ -419,7 +419,7 @@ di hulu dan membuka issue berisi apa yang baru.
 cargo test --workspace
 ```
 
-Sekitar 370 tes berjalan dalam beberapa detik, semuanya tanpa mobil. Tes-tes itu mencakup pengurai respons ELM327, penguraian
+Sekitar 1.260 tes berjalan dalam beberapa menit, semuanya tanpa mobil. Tes-tes itu mencakup pengurai respons ELM327, penguraian
 kode kesalahan, konversi PID, profil kendaraan dan pengurai VIN, layanan OBD-II dan UDS terhadap mobil demo,
 sesi KWP1281 dan KWP2000 penuh terhadap unit kontrol simulasi, ENET (HSFZ) dan DoIP terhadap gateway palsu,
 SLCAN dan jalur J2534 terhadap driver palsu, rekaman dan pemutaran ulang, serta analisis (pemeriksaan kesehatan, tes aki,

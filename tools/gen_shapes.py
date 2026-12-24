@@ -61,6 +61,9 @@ STYLES = ["notchback", "fastback", "hatchback", "estate", "suv", "van", "pickup"
 CABS = ["single", "extended", "double"]
 ENGINES = ["across", "long", "mid", "rear"]
 AXLES = ["fwd", "rwd", "awd"]
+# Where the wheels stand: one in the middle of an axle, a rear pair close
+# together under the tail, two steered axles in front.
+WHEELS = ["four", "one-front", "one-rear", "close-rear", "six"]
 DRIVES = [f"{e}-{a}" for e in ENGINES for a in AXLES]
 
 # name: (lowest value, step) of a number, or the words it takes. The highest
@@ -125,6 +128,7 @@ FIELDS: list[tuple[str, tuple[float, float] | list[str]]] = [
     ("wheelbase", (1.0, 0.025)),
     ("drive", DRIVES),
     ("motor", AXLES),
+    ("wheels", WHEELS),
 ]
 INDEX = {name: i for i, (name, _) in enumerate(FIELDS)}
 MASK_BYTES = 8

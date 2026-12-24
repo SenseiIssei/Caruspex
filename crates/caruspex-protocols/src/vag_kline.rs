@@ -93,15 +93,21 @@ pub trait VagDiagnosis: Send {
     }
 }
 
-/// Units that every VAG car of the K-line era has (engine, ABS), so one
-/// that stays silent in a scan of all units gets a second try at the end
-/// (issue 133: on an Audi TT 8N the ME7 engine and the MK60 ABS stayed
-/// silent in the scan and answered at 10400 baud right after). Optional
-/// units get none, so a unit that is not fitted costs no more than before.
-pub const SCAN_SECOND_ROUND: [u8; 2] = [0x01, 0x03];
-
-/// The baud rate of that second round; both units above talk at it there.
-pub const SCAN_SECOND_ROUND_BAUD: u32 = 10400;
+/// The baud rate of the second try a unit gets at the end of a scan of all
+/// units when it stayed silent, `None` for one try only.
+///
+/// Engine and ABS are in every VAG car of the K-line era (issue 133: on an
+/// Audi TT 8N the ME7 engine and the MK60 ABS stayed silent in the scan and
+/// answered at 10400 baud right after). The Climatronic of an Audi A6 C5
+/// did the same and talks at 4800 (issue 69); a car without one pays for it
+/// with one more wake-up. The other units get no second try.
+pub fn second_round_baud(ecu: Ecu) -> Option<u32> {
+    match ecu {
+        Ecu::Engine | Ecu::Abs => Some(10400),
+        Ecu::AirConditioning => Some(SLOW_BAUD),
+        _ => None,
+    }
+}
 
 /// Who holds the stream right now.
 enum Link<S: ByteStream> {
@@ -160,10 +166,9 @@ impl<S: ByteStream> VagKLine<S> {
 
     /// Wakes `ecu` at `baud` first next time, as if it had answered there
     /// before. For the second round of a scan (issue 133): a unit that
-    /// stayed silent says nothing about its rate, and the units that need
-    /// a second try so far (ME7 engine and MK60 ABS of the Audi TT 8N) talk
-    /// at 10400. A garbled answer still leads to the other rate. False
-    /// without the baud fallback, where the caller picks the rate.
+    /// stayed silent says nothing about its rate, so it is the one of
+    /// [`second_round_baud`]. A garbled answer still leads to the other
+    /// rate. False without the baud fallback, where the caller picks it.
     pub fn try_first_at(&mut self, ecu: Ecu, baud: u32) -> bool {
         if self.baud_fallback {
             self.bauds.insert(ecu.address(), baud);

@@ -1131,10 +1131,15 @@ impl<'a> Obd2<'a> {
     /// Status of every control unit that answers. Needs headers to tell them
     /// apart; without headers the entries simply have no ecu name.
     pub fn read_status_per_ecu(&mut self) -> Vec<VehicleStatus> {
+        self.try_status_per_ecu().unwrap_or_default()
+    }
+
+    /// [`Self::read_status_per_ecu`] that says why there is none.
+    pub fn try_status_per_ecu(&mut self) -> Result<Vec<VehicleStatus>, String> {
         let mut out = Vec::new();
         let result = self.elm.request("0101", 0x01, DEFAULT_REQUEST_TIMEOUT_MS);
         if !result.ok() {
-            return out;
+            return Err(result.message);
         }
         for (i, message) in result.messages.iter().enumerate() {
             let mut status = decode_status(message);
@@ -1145,7 +1150,7 @@ impl<'a> Obd2<'a> {
             status.ecu = ecu_display_name(&status.ecu_source);
             out.push(status);
         }
-        out
+        Ok(out)
     }
 
     /// The readiness monitors on this drive cycle (PID 41) of the control

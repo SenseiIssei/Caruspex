@@ -393,13 +393,13 @@ export default function TunePage() {
                     {from} - {to}
                   </td>
                   <td>
-                    <NumberInput value={offsets[i]!.boostBar} min={-0.5} max={0.8} step={0.05} decimals={2} onChange={(v) => setOffset(i, "boostBar", v)} />
+                    <NumberInput label={`${tr("Ladedruck bar")}, ${from} - ${to}`} value={offsets[i]!.boostBar} min={-0.5} max={0.8} step={0.05} decimals={2} onChange={(v) => setOffset(i, "boostBar", v)} />
                   </td>
                   <td>
-                    <NumberInput value={offsets[i]!.ignitionDeg} min={-10} max={6} step={0.5} decimals={1} onChange={(v) => setOffset(i, "ignitionDeg", v)} />
+                    <NumberInput label={`${tr("Zündung °")}, ${from} - ${to}`} value={offsets[i]!.ignitionDeg} min={-10} max={6} step={0.5} decimals={1} onChange={(v) => setOffset(i, "ignitionDeg", v)} />
                   </td>
                   <td>
-                    <NumberInput value={offsets[i]!.lambda} min={-0.2} max={0.1} step={0.01} decimals={2} onChange={(v) => setOffset(i, "lambda", v)} />
+                    <NumberInput label={`${tr("Lambda")}, ${from} - ${to}`} value={offsets[i]!.lambda} min={-0.2} max={0.1} step={0.01} decimals={2} onChange={(v) => setOffset(i, "lambda", v)} />
                   </td>
                 </tr>
               ))}

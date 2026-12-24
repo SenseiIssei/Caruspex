@@ -206,6 +206,9 @@ export const appHandlers: PartialHandlers = {
   // ?damaged in the address shows the notice on the garage page.
   garage_damaged: () => (new URLSearchParams(window.location.search).has("damaged") ? "Caruspex/garage.json.damaged" : null),
   garage_damaged_seen: () => undefined,
+  // ?damaged-settings shows the notice at the start.
+  settings_damaged: () => (new URLSearchParams(window.location.search).has("damaged-settings") ? "Caruspex/settings.json.damaged" : null),
+  settings_damaged_seen: () => undefined,
   // Everything is in localStorage here, which deleteAllData empties itself.
   delete_all_data: () => [],
 };

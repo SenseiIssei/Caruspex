@@ -48,7 +48,7 @@ Suzuki,Alto,HA37S,2021,0,hatch,PH,,obd2,,,,,,,"Suzuki Digital Library; Suzuki Ru
 Suzuki,Lapin,HE21S,2002,2008,hatch,P,,obd2?,,Alto Lapin,,,,,Suzuki Digital Library; Suzuki Rueckrufseiten Japan
 Suzuki,Lapin,HE22S,2008,2015,hatch,P,,obd2?>obd2@2011,,Alto Lapin,,,,,Suzuki Digital Library; Suzuki Rueckrufseiten Japan
 Suzuki,Lapin,HE33S,2015,0,hatch,PH,,obd2,,Alto Lapin|Lapin LC,,,,,"Suzuki Digital Library; Suzuki Rueckrufseiten Japan; MLIT Japan, OBD"
-Suzuki,Mighty Boy,SS40T,1983,1983,pickup,P,,,,,,,,,Suzuki Digital Library
+Suzuki,Mighty Boy,SS40T,1983,1988,pickup,P,,,,,,,,,"Suzuki Digital Library; Wikipedia en: Suzuki Mighty Boy, rev 1336040874 (CC BY-SA 4.0)"
 Suzuki,Cervo,SS20,1977,1982,coupe,P,,none,,,,,,,Suzuki Digital Library
 Suzuki,Cervo,SS40,1982,1988,coupe,P,,,,,,,,,Suzuki Digital Library
 Suzuki,Cervo,CG72V,1988,1990,hatch,P,,,,,,,,,Suzuki Digital Library
@@ -93,7 +93,7 @@ Suzuki,Landy,C26,2010,2016,mpv,PH,,obd2,,,,,,,"Suzuki Digital Library; Suzuki Ru
 Suzuki,Landy,C27,2016,2022,mpv,PH,,obd2,,,,,,,"Suzuki Digital Library; Suzuki Rueckrufseiten Japan; Wikipedia en (CC BY-SA 4.0); MLIT Japan, OBD"
 Suzuki,Landy,R90,2022,0,mpv,PH,,obd2,,,,,,,"Suzuki Digital Library; Suzuki Rueckrufseiten Japan; Wikipedia en (CC BY-SA 4.0); MLIT Japan, OBD"
 Suzuki,800 (India),I,1983,2014,hatch,PG,,none>obd2?@2001,,Maruti 800|M800|Maruti 800 Duo,,,,,"100 Jahre Suzuki (Suzuki 2020); Uttarakhand Transport Dept, approved models; Wikipedia en (CC BY-SA 4.0)"
-Suzuki,Omni (India),I,1984,2012,van,PG,,none>obd2?@2001,,Maruti Omni|Maruti Van,,,,,"100 Jahre Suzuki (Suzuki 2020); Uttarakhand Transport Dept, approved models"
+Suzuki,Omni (India),I,1984,2019,van,PG,,none>obd2?@2001,,Maruti Omni|Maruti Van,,,,,"100 Jahre Suzuki (Suzuki 2020); Uttarakhand Transport Dept, approved models; Wikipedia en: Suzuki Carry, rev 1393005169 (CC BY-SA 4.0)"
 Suzuki,Gypsy (India),I,1985,2018,suv,P,,none>obd2?@2001,,Maruti Gypsy|Gypsy King,,,,,"100 Jahre Suzuki (Suzuki 2020); Uttarakhand Transport Dept, approved models"
 Suzuki,Cultus Sedan,SF413,1989,2005,sedan,PD,,other>obd2?@2001,,Cultus Esteem|Maruti 1000|Maruti Esteem|Esteem|Margalla,,,,,"Suzuki Digital Library; 100 Jahre Suzuki (Suzuki 2020); Uttarakhand Transport Dept, approved models; Pak Suzuki, Annual Report 2022"
 Suzuki,Zen (India),I,1993,2006,hatch,P,,other>obd2?@2001,,Maruti Zen,,,,,"100 Jahre Suzuki (Suzuki 2020); Uttarakhand Transport Dept, approved models; Wikipedia en (CC BY-SA 4.0)"

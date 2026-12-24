@@ -1,5 +1,8 @@
 # Caruspex Web und die offene Fehlercode-Datenbank
 
+> **In English:** my working notes about Caruspex Web and the open fault code database, in German. The parts
+> of the repository are listed in [crates/README.md](../crates/README.md).
+
 Stand 09.12.2026, Zweig `web-dtc`. Ziel: Leute, die nach einem Fehlercode suchen ("P0420 was tun"), landen auf einer guten Seite in ihrer Sprache und können den Fehler gleich im Browser selbst auslesen, ohne etwas zu installieren. Beides führt zur App und zum Projekt.
 
 Ehrlich bleibt es: Caruspex ist noch an keinem echten Auto geprüft. Die Web-App ist mit dem ELM327-Emulator von Caruspex getestet, das steht auf der Seite.

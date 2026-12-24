@@ -7,10 +7,10 @@
 [![Build](https://github.com/SenseiIssei/Caruspex/actions/workflows/build.yml/badge.svg)](https://github.com/SenseiIssei/Caruspex/actions/workflows/build.yml)
 ![Rust](https://img.shields.io/badge/Rust-2024-orange)
 ![Tauri 2](https://img.shields.io/badge/Tauri-2-24c8db)
-![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey)
+![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20macOS%20%7C%20Android-lightgrey)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-Open-source diagnostika vozidel pro Windows, Linux a macOS, napsaná v Rustu s rozhraním na Tauri 2.
+Open-source diagnostika vozidel pro Windows, Linux, macOS a Android, napsaná v Rustu s rozhraním na Tauri 2.
 Jeden kabel nebo adaptér, jedna aplikace: čtení a mazání chybových kódů, sledování živých dat ze senzorů,
 kontrola připravenosti na emisní test a komunikace s řídicími jednotkami VW/Audi na úrovni jednotlivých bajtů přes kabel K-Line.
 
@@ -49,7 +49,7 @@ Caruspex ukáže, co našel, jedno kliknutí připojí. Jen čte; závady maže 
 <!-- /docs -->
 
 <!-- contrib -->
-**Přispívání:** kód, překlady a zprávy o testech jsou vítány, viz [CONTRIBUTING.md](CONTRIBUTING.md) (anglicky).
+**Přispívání:** kód, překlady a zprávy o testech jsou vítány, viz [CONTRIBUTING.md](CONTRIBUTING.md) (anglicky). Dotazy, nápady a zkušenosti s vlastním autem patří do [Discussions](https://github.com/SenseiIssei/Caruspex/discussions).
 <!-- /contrib -->
 
 <!-- ask -->
@@ -68,7 +68,7 @@ vynutit pro jedno spuštění přes `--language fr` a podobně. Jak se překlady
 
 ### Zná auto
 - Po připojení Caruspex přečte VIN a řekne, o které auto jde: značka, model, generace, modelový rok.
-- Katalog více než 2 100 generací modelů od 94 značek, od roku 1980 do dneška, včetně značek, které už neexistují.
+- Katalog více než 8 600 generací modelů od 569 značek, od roku 1980 do dneška, včetně značek, které už neexistují.
 - U každé generace: jaký diagnostický konektor, kde sedí, jaký protokol a zda bude fungovat OBD-II, kabel KKL, nebo jen vlastní nástroje výrobce.
 - Kontrola VIN pro libovolné VIN: výrobce, země, modelový rok, kontrolní číslice, kód modelu.
 - Garáž, která pozná každé auto podle VIN a uchovává historii jeho kontrol a stavů tachometru.
@@ -271,11 +271,11 @@ VW, Audi, Seat a Škoda zhruba z let 2004 až 2012 používají VW TP 2.0 přes 
 - **Jedna sada překladů**: jádro a rozhraní sdílejí stejné soubory překladů v
   `translations/<code>/`, v 18 jazycích. Jádro hledá své texty podle anglického textu, rozhraní z týchž souborů
   sestavuje své katalogy.
-- **Pozná každé auto**: dekodér VIN s 365 kódy výrobců a katalog více než 2 100
+- **Pozná každé auto**: dekodér VIN s 1 280 kódy výrobců a katalog více než 8 600
   generací modelů od roku 1980 ukazují, které auto je připojeno a co s ním funguje.
 - **Vestavěné demo auto**: ELM327 ve stejném procesu s motorem a převodovkou na CAN, takže vše
   lze vyzkoušet bez hardwaru.
-- **Generovaná data, ne psaná ručně**: asi 9 700 chybových kódů, mnoho z nich vypočtených z pravidelných rodin kódů
+- **Generovaná data, ne psaná ručně**: asi 16 000 chybových kódů, mnoho z nich vypočtených z pravidelných rodin kódů
   (na válec, na řadu válců, na lambda sondu) skriptem `tools/gen_dtc.py`.
 
 ## Technologie
@@ -289,7 +289,7 @@ VW, Audi, Seat a Škoda zhruba z let 2004 až 2012 používají VW TP 2.0 přes 
 | Sestavení | Workspace Cargo, npm pro rozhraní |
 | Testy | `cargo test` proti simulovaným jednotkám, falešným bránám a falešnému ovladači J2534 |
 | Nástroje | Python 3 (generátory kódu a tabulek, kontroly překladů, simulátor ELM327) |
-| Platformy | Windows 10 a 11, Linux, macOS |
+| Platformy | Windows 10 a 11, Linux, macOS, Android |
 
 <!-- tested -->
 ## Vyzkoušeno s
@@ -419,7 +419,7 @@ v upstreamu a otevře issue s tím, co je nového.
 cargo test --workspace
 ```
 
-Asi 370 testů proběhne za pár sekund, všechny bez auta. Pokrývají parser odpovědí ELM327, dekódování chybových kódů,
+Asi 1 260 testů proběhne za pár minut, všechny bez auta. Pokrývají parser odpovědí ELM327, dekódování chybových kódů,
 převod PID, profily vozidel a dekodér VIN, služby OBD-II a UDS proti demo autu,
 úplné relace KWP1281 a KWP2000 proti simulovaným řídicím jednotkám, ENET (HSFZ) a DoIP proti falešným bránám,
 SLCAN a cestu J2534 proti falešnému ovladači, záznamy a přehrávání a analýzu (kontrola zdraví, test baterie,
