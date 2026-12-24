@@ -1,0 +1,27 @@
+# Mercedes-Benz Sprinter W906 (NCV3) with the 7G-Tronic automatic gearbox:
+# temperature of the gearbox oil.
+#
+# The gearbox control unit listens on 7E1 and answers on 7E9, service 21, record
+# 30. A is the first byte after the echoed 61 30, so L is the twelfth.
+#
+# Sources, each measured on its author's own van:
+#   sprinter-obd-gauge  github.com/ttarlov/sprinter-obd-gauge, core/protocol/.../
+#              TcuRecordRegistry.kt at commit
+#              1d98ae9b6f7a434814b055830e9583a81559cb66 (MIT, see
+#              data/pids/LICENSE-sprinter-obd-gauge), a Sprinter of 2018
+#   Nomad Dash  github.com/Fosinator/nomad-dash, docs/sprinter-w906.md and
+#              Parse.kt at commit baff971030fa6dbd0c2d3129384d46c7d7024b16
+#              (Apache 2.0), a Sprinter of 2015; the same byte and offset
+# Recorded there: 8E warm at idle is 92 °C, 93 after a drive is 97 °C.
+# Only the years that were measured are named; an older Sprinter can have
+# the five-speed gearbox, whose control unit nobody has compared. Not tested on
+# a car by us.
+#
+#@ id: mercedes-sprinter-w906
+#@ title_de: Mercedes-Benz Sprinter W906 mit 7G-Tronic (2015 bis 2018)
+#@ title_en: Mercedes-Benz Sprinter W906 with 7G-Tronic (2015 to 2018)
+#@ category: custom
+#@ match: Mercedes-Benz|Sprinter|2015-2018
+Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header,Response,Name DE,ShortName DE
+# Source: sprinter-obd-gauge TcuRecordRegistry.kt (record byte 11, value - 50) and Nomad Dash Parse.kt, gearboxTemp
+Gearbox oil temperature,Gearbox T,2130,L-50,-40,150,°C,7E1,7E9,Getriebeöltemperatur,Getriebeöl

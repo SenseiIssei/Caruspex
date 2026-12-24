@@ -21,6 +21,7 @@
 #@ match: GMC|Acadia|2018-2018
 #@ match: GMC|Sierra|2020-2021
 #@ match: GMC|Yukon|2019-2020
+#@ match: Holden|Astra|2017-2017
 Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header,Response,Name DE,ShortName DE
 # Source: opendbc gm_global_a_powertrain.dbc (MIT licence, comma.ai)
 Vehicle speed,Speed,CAN3E9,"DBC:7|16@0+(0.01609344,0)",0,250,km/h,,,Geschwindigkeit,Tempo

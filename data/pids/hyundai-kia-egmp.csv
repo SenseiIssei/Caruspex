@@ -1,0 +1,31 @@
+# Hyundai Ioniq 5, Ioniq 6 and Kia EV6 up to model year 2024: speed and drive
+# mode of the brake control unit, battery temperature control. The other values
+# come with the OBDb packs of the cars.
+#
+# A is the first byte after the echoed 62 xx xx; evDash counts the characters
+# of the whole answer, A is characters 6 and 7.
+#
+# Source:
+#   evDash github.com/nickn17/evDash, src/CarHyundaiEgmp.cpp at commit
+#          0f4ca249ff10b539558fa158b4b52b1f8e5f3e1f (MIT, see
+#          data/pids/LICENSE-evDash), one decoder for the three cars. The answer
+#          it keeps from a parked Ioniq 6 gives 0 km/h, drive mode 1 and
+#          temperature control 0 (off).
+# Not tested on a car by us.
+#
+#@ id: hyundai-kia-egmp
+#@ title_de: Hyundai Ioniq 5, Ioniq 6 und Kia EV6 (bis 2024), Fahrtrichtung und Akkutemperierung
+#@ title_en: Hyundai Ioniq 5, Ioniq 6 and Kia EV6 (up to 2024), drive mode and battery temperature control
+#@ category: custom
+#@ match: Hyundai|Ioniq 5|2021-2024
+#@ match: Hyundai|Ioniq 6|2022-2024
+#@ match: Kia|EV6|2021-2024
+Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header,Response,Name DE,ShortName DE
+# Source: evDash CarHyundaiEgmp.cpp, 7D1 220104 characters 18 to 20
+"Vehicle speed, brake control unit",Speed ABS,220104,G,0,260,km/h,7D1,7D9,"Geschwindigkeit, Bremsensteuergerät",Tempo ABS
+# Source: evDash CarHyundaiEgmp.cpp, 7D1 220104 characters 22 to 24
+"Drive mode (1 P or N, 2 R, 4 D)",Drive mode,220104,I,0,4,,7D1,7D9,"Fahrtrichtung (1 P oder N, 2 R, 4 D)",Richtung
+# Source: evDash CarHyundaiEgmp.cpp, 7E4 220106 characters 24 to 26
+"Battery temperature control (0 off, 100 cold range, 125 heater, 185 cooling)",Batt thermal,220106,J,0,255,,7E4,7EC,"Akkutemperierung (0 aus, 100 Kältebereich, 125 Heizer, 185 Kühlen)",Temperierung
+# Source: evDash CarHyundaiEgmp.cpp, 7E4 220106 characters 54 to 56 bit 0
+"Battery controller in charging mode (1 = yes, also while preheating)",Charge mode,220106,{Y:0},0,1,,7E4,7EC,"Akkusteuergerät im Ladebetrieb (1 = ja, auch beim Vorheizen)",Ladebetrieb
