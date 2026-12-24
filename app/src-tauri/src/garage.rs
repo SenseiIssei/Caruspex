@@ -119,6 +119,24 @@ pub struct GarageScan {
     pub units: Vec<GarageScanUnit>,
 }
 
+/// A code of the last clearing and when it came back, empty while it has not.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct GarageClearedCode {
+    pub code: String,
+    pub text: String,
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub back: String,
+}
+
+/// The last clearing of the fault memory, to see whether the repair holds.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct GarageCleared {
+    pub when: String,
+    pub codes: Vec<GarageClearedCode>,
+}
+
 /// One component test (mode 06) over the stored readings: its limits and a
 /// value per time, none where it had no result (state/limitHistory.ts).
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -188,6 +206,8 @@ pub struct GarageCar {
     pub scans: Vec<GarageScan>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub limits: Option<GarageLimits>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cleared: Option<GarageCleared>,
     /// The model the owner picked where the VIN fits several
     /// ("brand|model|generation").
     #[serde(default, skip_serializing_if = "String::is_empty")]
@@ -451,6 +471,19 @@ mod tests {
         });
         let text = serialise(&with_model);
         assert!(!text.contains("\"min\""));
+        assert_eq!(parse(&text).0, with_model);
+        // And the last clearing.
+        assert!(!text.contains("cleared"));
+        with_model[0].cleared = Some(GarageCleared {
+            when: "2026-12-23T10:00:00".into(),
+            codes: vec![GarageClearedCode {
+                code: "P0171".into(),
+                text: "System too lean".into(),
+                back: String::new(),
+            }],
+        });
+        let text = serialise(&with_model);
+        assert!(!text.contains("\"back\""));
         assert_eq!(parse(&text).0, with_model);
         // And the owner's boards.
         assert!(!text.contains("boards"));

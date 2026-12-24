@@ -31,6 +31,7 @@ import { withoutGone } from "../lib/unitFaults";
 import { identifyVin, modelKey, type IdentifiedVehicle } from "../lib/vehicleIdentity";
 import { addCheck, addLimits, findCar, garageStore, isoNow, latestOdometer, rememberConnection, serviceStatus, setModel, touchCar } from "./garage";
 import { limitStore } from "./liveLimits";
+import { noteCleared, noteReturned } from "./repairs";
 
 const MW = "caruspex::MainWindow";
 
@@ -285,6 +286,7 @@ function scoreForGarage(): number {
 export function recordCheck(): void {
   const s = session.get();
   if (!s.vin || !s.haveFaults) return;
+  noteReturned(s.vin, s.faults);
   addCheck(s.vin, {
     when: isoNow(),
     score: scoreForGarage(),
@@ -481,6 +483,12 @@ export function startSession(): void {
       haveFaults: true,
     }));
     recordCheck();
+  });
+
+  // The list still shows what stood in the memory; the new one follows.
+  on("memory_cleared", () => {
+    const { vin, faults } = session.get();
+    if (vin) noteCleared(vin, faults);
   });
 
   on("new_faults", ({ rows, before }) => {

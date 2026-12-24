@@ -425,9 +425,24 @@ export const sessionHandlers: PartialHandlers = {
     await busy(async () => {
       await wait(600);
       car.clear();
+      emit("memory_cleared", {});
       log(t(W, "Fehlerspeicher gelöscht."));
     });
     refreshStatusAndFaults();
+  },
+  // Of the demo codes only P0420 has a self test of its own.
+  check_repairs: ({ codes }) => {
+    if (!link.connected) return;
+    const catalyst = MONITORS_C[0]!;
+    emit("repair_check", {
+      row: {
+        distanceKm: readLive(0x31)?.value ?? null,
+        warmUps: readLive(0x30)?.value ?? null,
+        tests: codes
+          .filter((code) => code === "P0420")
+          .map((code) => ({ code, test: L(catalyst.de, catalyst.en), complete: (car.readinessD() & catalyst.mask) === 0 })),
+      },
+    });
   },
   read_details: async () => {
     if (!link.connected) return;
@@ -475,6 +490,7 @@ export const sessionHandlers: PartialHandlers = {
         emit("clear_progress", { line: t(W, "Versuch %1 von %2 ...", attempt, attempts) });
         await wait(700);
         car.clear();
+        emit("memory_cleared", {});
         // Permanent codes stay until their monitor passes, so the demo
         // memory is never fully empty right after clearing.
         const remaining = faultRows().length;

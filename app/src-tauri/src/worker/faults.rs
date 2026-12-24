@@ -5,6 +5,7 @@ use caruspex_analysis::drive_cycle_guide::{
     drive_cycle_basics, guides_for_incomplete, manufacturer_note,
 };
 use caruspex_analysis::readiness::readiness_from_status;
+use caruspex_analysis::repair::test_of_code;
 use caruspex_data::dtc::lookup_dtc;
 use caruspex_i18n::l;
 use caruspex_link::elm327::DEFAULT_SEND_TIMEOUT_MS;
@@ -166,7 +167,7 @@ impl Worker {
         self.busy(true);
         let result = self.with_obd(|o| o.clear_faults());
         if result.is_ok() {
-            self.watch.cleared();
+            self.memory_cleared();
         }
         self.log(match result {
             Ok(()) => w("Fehlerspeicher gelöscht.", "Fault memory cleared."),
@@ -177,6 +178,51 @@ impl Worker {
         });
         self.busy(false);
         self.refresh_status_and_faults();
+    }
+
+    /// The window still shows the codes from before: it notes them, to see
+    /// whether they come back.
+    fn memory_cleared(&mut self) {
+        self.watch.cleared();
+        self.emit("memory_cleared", json!({}));
+    }
+
+    /// Does the repair hold? Distance and warm-ups since the clearing and
+    /// the self tests that judge the cleared codes.
+    pub(super) fn check_repairs(&mut self, codes: &[String]) {
+        if !self.obd_ready || self.truck_connected() {
+            return;
+        }
+        self.busy(true);
+        let st = self.with_obd(|o| o.read_status());
+        let supported = self.with_obd(|o| o.supported_pids());
+        let mut read = |pid| {
+            supported
+                .contains(&pid)
+                .then(|| self.with_obd(|o| o.read_live(pid)))
+                .flatten()
+                .map(|v| v.value)
+        };
+        let (distance_km, warm_ups) = (read(0x31), read(0x30));
+        let monitors = readiness_from_status(&analysis_status(&st));
+        let tests = codes
+            .iter()
+            .filter_map(|code| {
+                let (test, complete) = test_of_code(code, &monitors)?;
+                Some(RepairTestRow {
+                    code: code.clone(),
+                    test: test.get().to_string(),
+                    complete,
+                })
+            })
+            .collect();
+        self.busy(false);
+        let row = RepairCheckRow {
+            distance_km,
+            warm_ups,
+            tests,
+        };
+        self.emit("repair_check", json!({ "row": row }));
     }
 
     pub(super) fn read_details(&mut self) {
@@ -315,7 +361,7 @@ impl Worker {
             );
             let cleared = self.with_obd(|o| o.clear_faults());
             if cleared.is_ok() {
-                self.watch.cleared();
+                self.memory_cleared();
             }
             if let Err(error) = cleared {
                 self.emit(

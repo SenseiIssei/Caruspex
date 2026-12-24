@@ -387,6 +387,27 @@ fn clearing_empties_the_demo_memory() {
 }
 
 #[test]
+fn after_clearing_the_car_tells_what_it_has_tested() {
+    let (mut worker, sink) = demo_worker();
+    sink.take();
+    worker.handle(Job::ClearFaults);
+    let events = sink.take();
+    // The window needs it before the new list: it notes the old codes.
+    let place = |name| events.iter().position(|(n, _)| n == name).unwrap();
+    assert!(place("memory_cleared") < place("faults"));
+
+    worker.handle(Job::CheckRepairs(vec!["P0420".into(), "P0171".into()]));
+    let events = sink.take();
+    let row = &Collect::named(&events, "repair_check")[0]["row"];
+    // The catalyst has a test of its own, the mixture is watched all along.
+    let tests = row["tests"].as_array().unwrap();
+    assert_eq!(tests.len(), 1, "{row}");
+    assert_eq!(tests[0]["code"], "P0420");
+    assert_eq!(tests[0]["complete"], false);
+    assert!(row["distanceKm"].as_f64().unwrap() < 5.0, "{row}");
+}
+
+#[test]
 fn health_check_reports_a_score() {
     let (mut worker, sink) = demo_worker();
     sink.take();

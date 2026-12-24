@@ -1232,6 +1232,11 @@ pub fn read_lifetime(state: State<'_, AppState>) {
 }
 
 #[tauri::command]
+pub fn check_repairs(state: State<'_, AppState>, codes: Vec<String>) {
+    job(&state, Job::CheckRepairs(codes));
+}
+
+#[tauri::command]
 pub fn run_health_check(state: State<'_, AppState>, seconds: i32) {
     job(&state, Job::HealthCheck(seconds));
 }

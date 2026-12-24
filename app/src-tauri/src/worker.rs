@@ -144,6 +144,8 @@ pub enum Job {
     SendRaw(String),
     ReadMonitors,
     ReadLifetime,
+    /// What the car says about these cleared codes; only reads.
+    CheckRepairs(Vec<String>),
     HealthCheck(i32),
     /// The VIN from the papers, may be empty.
     UsedCarCheck(String),
@@ -910,6 +912,7 @@ impl Worker {
             Job::SendRaw(command) => self.send_raw(&command),
             Job::ReadMonitors => self.read_monitors(),
             Job::ReadLifetime => self.read_lifetime(),
+            Job::CheckRepairs(codes) => self.check_repairs(&codes),
             Job::HealthCheck(seconds) => self.run_health_check(seconds),
             Job::UsedCarCheck(papers_vin) => self.run_used_car_check(&papers_vin),
             Job::ProbeAdapter => self.probe_adapter(),

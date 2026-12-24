@@ -206,6 +206,25 @@ pub struct CycleMonitorRow {
     pub complete: bool,
 }
 
+/// The self test that judges a cleared code.
+#[derive(Clone, Debug, Default, Serialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct RepairTestRow {
+    pub code: String,
+    pub test: String,
+    pub complete: bool,
+}
+
+/// What the car counted since its fault memory was cleared, and the self
+/// tests of the cleared codes. None where the car does not say.
+#[derive(Clone, Debug, Default, Serialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct RepairCheckRow {
+    pub distance_km: Option<f64>,
+    pub warm_ups: Option<f64>,
+    pub tests: Vec<RepairTestRow>,
+}
+
 #[derive(Clone, Debug, Default, Serialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct AdapterCheckRow {

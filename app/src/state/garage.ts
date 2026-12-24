@@ -505,6 +505,7 @@ export function importGarage(text: string): number {
       ...(c.scans?.length ? { scans: joinScans([], c.scans) } : {}),
       ...(Array.isArray(c.boards) && c.boards.length ? { boards: c.boards } : {}),
       ...(c.limits?.times?.length ? { limits: joinLimits({ times: [], tests: [] }, c.limits) } : {}),
+      ...(c.cleared?.when && c.cleared.codes?.length ? { cleared: c.cleared } : {}),
     }));
   const cars = structuredClone(garageStore.get().cars);
   let count = 0;
@@ -523,6 +524,7 @@ export function importGarage(text: string): number {
     for (const s of car.services) if (!mine.services.some((m) => m.id === s.id)) mine.services.push(s);
     if (car.scans) mine.scans = joinScans(mine.scans ?? [], car.scans);
     if (car.limits) mine.limits = joinLimits(mine.limits, car.limits);
+    if (car.cleared && car.cleared.when > (mine.cleared?.when ?? "")) mine.cleared = car.cleared;
     if (car.boards) mine.boards ??= car.boards;
     count++;
   }

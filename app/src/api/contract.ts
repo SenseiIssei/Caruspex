@@ -58,6 +58,7 @@ import type {
   UpdateInfo,
   UpdateOutcome,
   LifetimeRow,
+  RepairCheckRow,
   UsedCarRow,
   VendorCanRow,
   VehicleDiagnosisInfo,
@@ -202,6 +203,8 @@ export interface Commands {
   read_monitors: Cmd<None, void>;
   // Answers with lifetime.
   read_lifetime: Cmd<None, void>;
+  // What the car says about these cleared codes. Answers with repair_check.
+  check_repairs: Cmd<{ codes: string[] }, void>;
   run_health_check: Cmd<{ seconds: number }, void>;
   // The used car check; papersVin is the VIN from the papers, may be empty.
   // Answers with used_car_progress and used_car_result.
@@ -424,6 +427,9 @@ export interface Events {
   health_result: { row: HealthRow };
   // null: the car gives out none of these values.
   lifetime: { row: LifetimeRow | null };
+  // The engine's fault memory was cleared; the new list follows.
+  memory_cleared: Record<string, never>;
+  repair_check: { row: RepairCheckRow };
   used_car_progress: { step: string; percent: number };
   used_car_result: { row: UsedCarRow };
   adapter_voltage: { volts: number; time: number };
