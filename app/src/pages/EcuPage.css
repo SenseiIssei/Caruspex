@@ -23,8 +23,6 @@
 }
 
 .ecu-list-card { padding: 12px; min-height: 320px; max-height: calc(100vh - 330px); overflow-y: auto; }
-/* Nothing found yet: only the hint, across the page. */
-.ecu-list-card:has(> .ecu-list-empty) { display: none; }
 .ecu-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .ecu-list li + li { border-top: 1px solid var(--row-line); }
 .ecu-item {
@@ -62,14 +60,10 @@
 .ecu-faults { display: flex; flex-direction: column; }
 .ecu-clear { max-width: 320px; }
 
-.ecu-empty { grid-column: 1 / -1; border-style: dashed; border-color: var(--border-bright); background: none; box-shadow: none; min-height: 240px; justify-content: center; }
-.ecu-empty-inner { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; padding: 32px; }
-.ecu-empty-inner .subtle { max-width: 420px; }
+/* What a scan asks, under the hint while the list is empty. */
+.ecu-kinds { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; color: var(--text-faint); }
+.ecu-kinds .icon { box-sizing: content-box; padding: 8px; border: 1px solid var(--border); border-radius: var(--radius-control); }
 
 @media (pointer: coarse) {
   .ecu-bar .btn, .ecu-bar .ecu-family { min-height: 44px; }
-}
-@media (max-width: 640px) {
-  /* No empty card above the hint to search first. */
-  .ecu-list-card:not(:has(.ecu-item)) { display: none; }
 }
