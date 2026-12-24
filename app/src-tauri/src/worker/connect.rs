@@ -6,9 +6,9 @@ use caruspex_advice::connect_help::LinkKind;
 use caruspex_i18n::l;
 use caruspex_link::elm327::order_leaves_out_can;
 #[cfg(not(target_os = "android"))]
-use caruspex_link::{SerialTransport, enumerate_ports};
+use caruspex_link::enumerate_ports;
 use caruspex_link::{StnBus, TcpTransport, Transport};
-use caruspex_net::{CanElm, SlcanLink, open_can_interface, open_network_car, probe_slcan};
+use caruspex_net::{CanElm, find_can_stick, gs_usb, open_can_interface, open_network_car};
 use caruspex_record::{
     ReplayPacing, ReplayTransport, active_recording, recording_summary, start_recording,
     stop_recording,
@@ -18,11 +18,11 @@ use serde_json::json;
 
 #[cfg(not(target_os = "android"))]
 use super::ble;
-use super::link::{abandonable, exclusive, open_serial_port};
+use super::link::{abandonable, exclusive, open_serial_port, open_serial_transport};
 use super::{Job, Worker};
 // Android: USB adapters and classic Bluetooth through the Java side.
 #[cfg(target_os = "android")]
-use crate::android::{SerialTransport, ble, enumerate_ports};
+use crate::android::{ble, enumerate_ports};
 use crate::rows::*;
 use crate::texts::{args, w};
 
@@ -243,6 +243,19 @@ impl Worker {
             let list: Vec<String> = enumerate_ports().into_iter().map(|p| p.device).collect();
             self.facts.ports_found = Some(list.len());
             if list.is_empty() {
+                // A candleLight stick has no serial port.
+                match self.search_usb_sticks(protocol_order) {
+                    Some(Ok(())) => return,
+                    Some(Err(error)) => {
+                        self.busy(false);
+                        self.connect_failed(error);
+                        return;
+                    }
+                    None => {}
+                }
+                if self.stop_connecting() {
+                    return;
+                }
                 self.busy(false);
                 self.connect_failed(w(
                     "Kein Anschluss gefunden. Ist der Adapter eingesteckt, und ist ein Bluetooth-Adapter gekoppelt?",
@@ -263,9 +276,11 @@ impl Worker {
         };
 
         let mut error = String::new();
+        // A CAN stick was there, but it could not be used.
+        let mut stick_error: Option<String> = None;
         let mut any_opened = false;
         for candidate_device in &devices {
-            // Only a port that opened can hold an SLCAN stick.
+            // Only a port that opened can hold a CAN stick.
             let mut opened_here = false;
             if searching {
                 self.log(args(
@@ -334,40 +349,27 @@ impl Worker {
                     }
                 }
             }
-            // The SLCAN probe leads to CAN, so not for a car kept off it.
+            // A CAN stick leads to CAN, so not for a car kept off it.
             if searching && opened_here && !order_leaves_out_can(protocol_order) {
-                // No ELM327 here; perhaps a CAN stick with the SLCAN protocol.
-                let opened = open_serial_port(&self.interrupt, candidate_device, 115200);
+                // No ELM327 here; perhaps a stick that hands over raw frames.
+                let port = candidate_device.clone();
+                let key = format!("serial:{port}");
+                let found = exclusive(&self.interrupt, &key, move || {
+                    find_can_stick(&port, &open_serial_transport)
+                });
                 if self.stop_connecting() {
                     return;
                 }
-                if let Some(Ok(mut serial)) = opened
-                    && probe_slcan(&mut serial).is_some()
-                {
-                    self.log(args(
-                        &w("SLCAN-Adapter an %1 gefunden", "SLCAN adapter found on %1"),
-                        &[candidate_device],
-                    ));
-                    let mut link = SlcanLink::new(Box::new(serial));
-                    if link.open(500000).is_ok() {
-                        let front = CanElm::new(
-                            Box::new(link),
-                            format!("SLCAN {candidate_device}"),
-                            500000,
-                        );
-                        self.can_link = Some(front.shared_link());
-                        self.route = ConnectRoute {
-                            kind: "can".into(),
-                            device: format!("slcan:{candidate_device}@500000"),
-                            ..ConnectRoute::default()
-                        };
-                        if self.finish_connect(Box::new(front), "67", false) {
+                if let Some(Some(stick)) = found {
+                    match self.use_found_stick(&format!("stick:{candidate_device}"), stick) {
+                        Ok(()) => {
                             self.emit("adapter_found", json!({ "device": candidate_device }));
-                            self.busy(false);
-                            self.refresh_status_and_faults();
                             return;
                         }
-                        self.can_link = None;
+                        Err(e) => stick_error = Some(e),
+                    }
+                    if self.stop_connecting() {
+                        return;
                     }
                 }
             }
@@ -377,8 +379,20 @@ impl Worker {
                 return;
             }
         }
+        if searching {
+            match self.search_usb_sticks(protocol_order) {
+                Some(Ok(())) => return,
+                Some(Err(error)) => stick_error = Some(error),
+                None => {}
+            }
+            if self.stop_connecting() {
+                return;
+            }
+        }
         self.busy(false);
-        self.connect_failed(if searching {
+        self.connect_failed(if let Some(error) = stick_error {
+            error
+        } else if searching {
             w(
                 "An keinem Anschluss hat ein ELM327 geantwortet. Zündung an und Adapter richtig eingesteckt?",
                 "No ELM327 answered on any port. Is the ignition on and the adapter properly plugged in?",
@@ -386,6 +400,46 @@ impl Worker {
         } else {
             error
         });
+    }
+
+    /// The search for candleLight sticks, which are no serial port. `None`:
+    /// none plugged in, or the car must not be asked over CAN.
+    fn search_usb_sticks(&mut self, protocol_order: &str) -> Option<Result<(), String>> {
+        if order_leaves_out_can(protocol_order) {
+            return None;
+        }
+        let found = exclusive(&self.interrupt, "stick:usb", || {
+            let first = gs_usb::channels().into_iter().next()?;
+            let front = open_can_interface(&format!("{}@auto", first.spec), &open_serial_transport);
+            Some((first.spec, front))
+        });
+        let (spec, front) = found??;
+        Some(self.use_found_stick(&spec, front))
+    }
+
+    /// A CAN stick the search found: connect through it. On success the
+    /// connection is reported and the first values are read.
+    fn use_found_stick(&mut self, spec: &str, stick: Result<CanElm, String>) -> Result<(), String> {
+        let front = stick?;
+        self.log(args(
+            l("CAN-Stick gefunden: %1", "CAN stick found: %1"),
+            &[&front.name()],
+        ));
+        self.facts.can_bit_rate = front.bitrate();
+        self.can_link = Some(front.shared_link());
+        self.route = ConnectRoute {
+            kind: "can".into(),
+            device: format!("{spec}@{}", front.bitrate()),
+            ..ConnectRoute::default()
+        };
+        if let Err(error) = self.try_connect(Box::new(front), "67") {
+            self.can_link = None;
+            self.log(error.clone());
+            return Err(error);
+        }
+        self.busy(false);
+        self.refresh_status_and_faults();
+        Ok(())
     }
 
     pub(super) fn open_tcp(&mut self, host: &str, port: i32, protocol_order: &str) {
@@ -644,12 +698,13 @@ impl Worker {
             .rsplit_once('@')
             .and_then(|(_, rate)| rate.trim().parse().ok())
             .unwrap_or(500_000);
-        let opener = |device: &str, baud: u32| -> Result<Box<dyn Transport>, String> {
-            let mut serial = SerialTransport::new();
-            serial.open(device, baud)?;
-            Ok(Box::new(serial))
-        };
-        let transport = match open_can_interface(spec, &opener) {
+        // A CAN interface over Wi-Fi: a phone sends out over mobile data
+        // otherwise.
+        #[cfg(target_os = "android")]
+        if spec.starts_with("net:") {
+            crate::android::bind_wifi(true);
+        }
+        let transport = match open_can_interface(spec, &open_serial_transport) {
             Ok(t) => t,
             Err(error) => {
                 self.busy(false);
@@ -664,9 +719,12 @@ impl Worker {
         ));
         // TP 2.0 for older VAG cars uses the same interface.
         self.can_link = Some(transport.shared_link());
+        // A stick that heard the bus at another bit rate uses that one.
+        self.facts.can_bit_rate = transport.bitrate();
+        let base = spec.rsplit_once('@').map_or(spec, |(base, _)| base);
         self.route = ConnectRoute {
             kind: "can".into(),
-            device: spec.to_string(),
+            device: format!("{base}@{}", transport.bitrate()),
             ..ConnectRoute::default()
         };
         // 11 bit first, then 29 bit; a car that answers neither is listened to.

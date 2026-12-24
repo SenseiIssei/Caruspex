@@ -12,7 +12,7 @@ use std::time::Instant;
 use caruspex_advice::connect_help::LinkKind;
 use caruspex_demo::{DemoOptions, DemoTransport, DemoVehicle};
 use caruspex_i18n::l;
-use caruspex_link::{FrameLink, SerialTransport, Transport};
+use caruspex_link::{FrameLink, Transport};
 use caruspex_net::{J1939Can, open_can_interface};
 use caruspex_protocols::j1939::params::{Reading, find_param};
 use caruspex_protocols::j1939::{
@@ -21,6 +21,7 @@ use caruspex_protocols::j1939::{
 use serde::Serialize;
 use serde_json::json;
 
+use super::link::open_serial_transport;
 use super::{Worker, app_seconds};
 use crate::rows::{ConnectRoute, FaultRow, LiveRow, StatusRow};
 use crate::texts::args;
@@ -180,11 +181,6 @@ impl Worker {
         self.begin_connect(LinkKind::Can);
         self.facts.j1939 = true;
         let base = spec.rsplit_once('@').map_or(spec, |(b, _)| b).to_string();
-        let opener = |device: &str, baud: u32| -> Result<Box<dyn Transport>, String> {
-            let mut serial = SerialTransport::new();
-            serial.open(device, baud)?;
-            Ok(Box::new(serial))
-        };
         let mut last_error = String::new();
         for rate in rates_for(kbit) {
             let spec = format!("{base}@{}", rate * 1000);
@@ -192,7 +188,7 @@ impl Worker {
             if self.stop_connecting() {
                 return;
             }
-            let front = match open_can_interface(&spec, &opener) {
+            let front = match open_can_interface(&spec, &open_serial_transport) {
                 Ok(front) => front,
                 Err(error) => {
                     self.port_failed(&error);
@@ -204,6 +200,10 @@ impl Worker {
             self.facts.adapter_answered = Some(true);
             let shared = front.shared_link();
             let name = Transport::name(&front);
+            // A stick that can listen has found the bit rate already.
+            let heard_rate = front.bitrate();
+            let rate = heard_rate / 1000;
+            self.facts.can_bit_rate = heard_rate;
             drop(front);
             let mut can = J1939Can::new(shared.clone());
             let mut session = self.new_truck_session();
@@ -225,7 +225,7 @@ impl Worker {
             }
             self.route = ConnectRoute {
                 kind: "can".into(),
-                device: spec.clone(),
+                device: format!("{base}@{heard_rate}"),
                 ..ConnectRoute::default()
             };
             self.can_link = Some(shared);

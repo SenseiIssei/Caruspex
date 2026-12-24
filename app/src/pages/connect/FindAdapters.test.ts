@@ -30,3 +30,15 @@ test("a lamp or a printer port is not offered for a click", () => {
   const rows = foundRows([port("COM1", "Communications Port", false)], [device("AA", "Govee_H6008", false, -40), device("BB", "")], "x");
   expect(rows.map((r) => r.key)).toEqual(["wifi"]);
 });
+
+test("a CAN stick that is plugged in is a row, a driver without a device is not", () => {
+  const can = [
+    { label: "CANable / candleLight · canable gs_usb", spec: "gsusb:0031" },
+    { label: "J2534 · OpenPort", spec: "j2534:C:\\op20pt32.dll" },
+    { label: "COM4", spec: "stick:COM4" },
+    { label: "Wi-Fi", spec: "net:" },
+  ];
+  const rows = foundRows([], [], "x", can);
+  expect(rows.map((r) => r.key)).toEqual(["can:gsusb:0031", "wifi"]);
+  expect(rows[0]!.choice).toEqual({ mode: "can", canSpec: "gsusb:0031" });
+});

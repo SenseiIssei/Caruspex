@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useState, type RefObject } from "react";
 import { call, type SerialPortInfo } from "../../api";
 import { translator } from "../../i18n";
-import { isAndroid, isIos } from "../../lib/platform";
-import { initialMode, type CanChoice, type ConnectLatest, type Mode } from "./shared";
+import { isAndroid, isIos, isMobileApp } from "../../lib/platform";
+import { CAN_WIFI, CAN_WIFI_ADDRESS, initialMode, type CanChoice, type ConnectLatest, type Mode } from "./shared";
 
 const tr = translator("caruspex::ConnectPage");
 
@@ -25,8 +25,9 @@ export function useAdapterChoice(latest: RefObject<ConnectLatest>) {
   // CAN
   const [canDevices, setCanDevices] = useState<CanChoice[]>([]);
   const [canIndex, setCanIndex] = useState(0);
+  const [canAddress, setCanAddress] = useState(CAN_WIFI_ADDRESS);
   const [canRate, setCanRate] = useState(500000);
-  // CAN FD, off by default; only SocketCAN and J2534 devices offer it.
+  // CAN FD, off by default; see canFdPossible.
   const [canFd, setCanFd] = useState(false);
   // A truck or bus over SAE J1939, with the bit rate (0: 250, then 500).
   const [truck, setTruck] = useState(false);
@@ -47,9 +48,15 @@ export function useAdapterChoice(latest: RefObject<ConnectLatest>) {
     return list;
   }, []);
 
-  // Lists the CAN interfaces of this computer again: J2534, SocketCAN, then
-  // every serial port as a possible SLCAN stick.
+  // Lists the CAN interfaces again: what is plugged in, the J2534 drivers,
+  // then every serial port as a possible CAN stick, and the one on the
+  // Wi-Fi, which nothing can list. A phone has only that one.
   const refreshCanDevices = useCallback(async () => {
+    const wifi: CanChoice = { label: tr("CAN-Interface über WLAN"), spec: CAN_WIFI };
+    if (isMobileApp) {
+      setCanDevices([wifi]);
+      return;
+    }
     const [j2534, vendors, socketCan, serial] = await Promise.all([
       call("list_j2534_devices").catch(() => []),
       call("list_can_vendor_channels").catch(() => []),
@@ -57,15 +64,16 @@ export function useAdapterChoice(latest: RefObject<ConnectLatest>) {
       call("list_serial_ports").catch(() => [] as SerialPortInfo[]),
     ]);
     const items: CanChoice[] = [];
+    for (const v of vendors ?? []) items.push({ label: v.label, spec: v.spec });
+    for (const name of socketCan ?? []) items.push({ label: `SocketCAN · ${name}`, spec: `socketcan:${name}` });
     for (const d of j2534 ?? []) {
       let label = `J2534 · ${d.name}`;
       if (!d.usable) label += ` · ${tr("nur 32-Bit-Treiber")}`;
       else if (d.bridged) label += ` · ${tr("32-Bit-Treiber über Hilfsprogramm")}`;
       items.push({ label, spec: d.usable ? `j2534:${d.library}` : "" });
     }
-    for (const v of vendors ?? []) items.push({ label: v.label, spec: v.spec });
-    for (const name of socketCan ?? []) items.push({ label: `SocketCAN · ${name}`, spec: `socketcan:${name}` });
-    for (const p of serial ?? []) items.push({ label: `SLCAN · ${p.device}`, spec: `slcan:${p.device}` });
+    for (const p of serial ?? []) items.push({ label: tr("CAN-Stick an %1", p.device), spec: `stick:${p.device}` });
+    items.push(wifi);
     const { canDevices: before, canIndex: index } = latest.current;
     const previous = before[index]?.spec ?? "";
     const keep = items.findIndex((i) => i.spec === previous);
@@ -117,6 +125,8 @@ export function useAdapterChoice(latest: RefObject<ConnectLatest>) {
     canDevices,
     canIndex,
     setCanIndex,
+    canAddress,
+    setCanAddress,
     canRate,
     setCanRate,
     canFd,

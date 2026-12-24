@@ -492,6 +492,7 @@ pub fn run() {
             commands::send_raw,
             commands::read_monitors,
             commands::read_lifetime,
+            commands::check_repairs,
             commands::run_health_check,
             commands::picked_model,
             commands::run_used_car_check,

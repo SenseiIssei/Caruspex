@@ -10,6 +10,8 @@ Reads files of the repository only, no network, well under a second. Fails when
 - a check that docs/cra/requirements.md relies on is gone from the workflows,
   was switched off or may fail without anybody noticing (CHECKS),
 - an action is not pinned by its commit SHA,
+- a value in a workflow holds ": " without quotes: GitHub then refuses the
+  whole file, and a workflow that only runs on main fails there unseen,
 - a file with dependencies is known to neither the audit nor Dependabot,
 - a platform has no SBOM,
 - the fingerprint of the Android certificate differs between SECURITY.md and
@@ -130,6 +132,22 @@ def check_documents(problems: list[str], notices: list[str]) -> None:
                 f"{path} was last read for {status[1]}, {behind} versions ago (at most {MAX_BEHIND}): read it again, then raise the status line")
 
 
+def broken_values(workflow: str) -> list[str]:
+    """Values that YAML reads as a second key. Blocks (| and >) may hold anything."""
+    found, block = [], None
+    for line in workflow.split("\n"):
+        indent = len(line) - len(line.lstrip())
+        if not line.strip() or (block is not None and indent > block):
+            continue
+        block = None
+        value = re.match(r"\s*(?:- )*(?:[\w-]+: +)?(.*)", line)[1]
+        if re.match(r"[|>]", value):
+            block = indent
+        elif not re.match(r"[\"'\[{#]", value) and re.search(r":\s", re.split(r"\s#", value)[0]):
+            found.append(line.strip())
+    return found
+
+
 def check_workflows(problems: list[str]) -> None:
     folder = os.path.join(ROOT, ".github", "workflows")
     for name, expected in CHECKS.items():
@@ -145,6 +163,8 @@ def check_workflows(problems: list[str]) -> None:
             problems += [f"{where}: the result of '{m}' is thrown away" for m in markers
                          for line in found[job].split("\n") if m in line and re.search(r"\|\| *(true|:)\s*$", line)]
     for name in sorted(os.listdir(folder)):
+        problems += [f".github/workflows/{name}: put '{line}' in quotes or below 'run: |', YAML takes the ': ' for a new key"
+                     for line in broken_values(read(f".github/workflows/{name}"))]
         for action in re.findall(r"^\s*(?:- )?uses: *(.+)$", read(f".github/workflows/{name}"), re.M):
             if not action.startswith("./") and not re.match(r"[\w./-]+@[0-9a-f]{40} # v\d", action):
                 problems.append(f".github/workflows/{name}: '{action}' is not pinned by commit SHA with the version as a comment")

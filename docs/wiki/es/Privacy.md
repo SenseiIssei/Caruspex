@@ -1,0 +1,35 @@
+<!-- en: 42ac200c -->
+# Privacidad
+
+Caruspex funciona en tu aparato. No hay cuenta, ni nube, ni rastreo.
+
+## Qué se guarda en tu aparato
+
+| Qué | Cuándo |
+|---|---|
+| Ajustes | siempre |
+| Garaje: VIN, revisiones, cuentakilómetros, búsquedas, trayectos, tus notas | después de conectar un coche |
+| Grabaciones, archivos CSV, informes | solo cuando los guardas |
+| Archivo de registro | solo si lo activas |
+| Informes de fallos del programa y de problemas | solo tras un fallo o cuando creas uno |
+
+**Abrir la ubicación de almacenamiento**, en los ajustes, muestra la carpeta, y **Borrar todos los datos** la vacía.
+
+## Qué sale por internet
+
+- **La búsqueda de actualizaciones**, solo después de que digas que sí. Pregunta a GitHub por la versión más nueva. Como con cualquier sitio web, GitHub ve tu
+  dirección IP. No se envía nada sobre ti ni sobre el coche.
+- **Nada más por sí solo.** Botones como *Informar en GitHub* solo abren tu navegador.
+- Los adaptadores Wi-Fi y los cables de red se quedan en tu red local.
+- La versión de iPhone no busca actualizaciones. Con una versión de prueba de TestFlight se aplican las reglas de Apple.
+
+## Antes de pasar algo a otra persona
+
+| Archivo | Contiene |
+|---|---|
+| Informe de prueba | ni VIN ni matrícula |
+| Informe de problema | el VIN sin sus seis últimas cifras, sin números de serie ni direcciones |
+| Grabación compartida | el VIN sin sus últimas cifras, sin hora del día |
+| Informe de diagnóstico, copia de seguridad del garaje, archivo de registro | **el VIN completo** |
+
+La página completa sobre privacidad está en el [sitio web](https://senseiissei.github.io/Caruspex/en/privacy.html).

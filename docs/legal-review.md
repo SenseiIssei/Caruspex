@@ -409,3 +409,8 @@ macOS, Android). This is a technical review against the licence texts and source
     It was missing from this list. Read again at commit f7efeb42455a for issue 69: its
     block reader does not know the repeated block start of the Climatronic, so that part rests on the bytes users
     reported in issues 69 and 136 alone.
+20. **CAN sticks without a maker's driver (2026-12-24).** One new crate, `nusb` 0.2.10 (Apache-2.0 OR MIT), only in the
+    programs for Windows and macOS; it brings second versions of io-kit-sys and mach2 (MIT, BSD or Apache-2.0). The
+    protocols of candleLight and GVRET were read in firmware under the MIT licence, the listen-only command of SLCAN
+    in the maker's public manual; no code was copied and nothing of a maker is shipped. Sources and what was left
+    alone (GPL, LGPL and unclear licences): [code-sources.md](code-sources.md#protocols-of-can-sticks).
