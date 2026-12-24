@@ -10,6 +10,7 @@ import type { AdapterChoice } from "./useAdapterChoice";
 import type { Bluetooth } from "./useBluetooth";
 
 const tr = translator("caruspex::ConnectPage");
+const tu = translator("caruspex::Usability");
 // Texts of the Android app.
 const ta = translator("caruspex::Android");
 // Texts of the truck option (SAE J1939).
@@ -101,7 +102,7 @@ export function AdapterOptions({
         <>
           <div className="connect-line">
             <span className="subtle">{tk("Bitrate")}</span>
-            <Select className="grow" value={truckRate} options={truckRateOptions} onChange={setTruckRate} />
+            <Select className="grow" aria-label={tk("Bitrate")} value={truckRate} options={truckRateOptions} onChange={setTruckRate} />
           </div>
           <div className="hint">
             {tk(
@@ -147,7 +148,7 @@ export function AdapterOptions({
         {mode === "cable" ? (
           <>
             <div className="connect-line">
-              <Select className="grow" value={port} options={portOptions} onChange={setPort} />
+              <Select className="grow" aria-label={tu("Anschluss")} value={port} options={portOptions} onChange={setPort} />
               <RefreshButton title={tr("Anschlüsse neu suchen")} onClick={() => void refreshPorts()} />
             </div>
             <div className="hint">
@@ -167,7 +168,7 @@ export function AdapterOptions({
 
         {mode === "wifi" ? (
           <>
-            <TextInput className="connect-field ltr" value={address} onChange={setAddress} onKeyDown={(e) => e.key === "Enter" && startConnect()} />
+            <TextInput className="connect-field ltr" aria-label={tu("Adresse und Port")} value={address} onChange={setAddress} onKeyDown={(e) => e.key === "Enter" && startConnect()} />
             <div className="hint">
               {tr("Erst mit dem WLAN des Adapters verbinden. Die meisten nutzen " + "192.168.0.10, Port 35000.")}
             </div>
@@ -193,6 +194,7 @@ export function AdapterOptions({
             <div className="connect-line">
               <TextInput
                 className="grow connect-field"
+                aria-label={tr("Aufnahme wählen (.jsonl)")}
                 value={replayPath}
                 onChange={setReplayPath}
                 placeholder={tr("Aufnahme wählen (.jsonl)")}
@@ -220,6 +222,7 @@ export function AdapterOptions({
             <div className="connect-line">
               <Select
                 className="grow"
+                aria-label={tr("Bluetooth")}
                 value={ble.selected}
                 options={bleOptions}
                 onChange={(id) => setBle((b) => ({ ...b, selected: id }))}
@@ -236,6 +239,7 @@ export function AdapterOptions({
           <>
             <TextInput
               className="connect-field"
+              aria-label={tu("Netzwerkadresse")}
               value={enetHost}
               onChange={setEnetHost}
               placeholder={tr("Automatisch suchen, oder die Adresse des Autos (169.254.x.x)")}
@@ -272,8 +276,8 @@ export function AdapterOptions({
         {mode === "can" ? (
           <>
             <div className="connect-line">
-              <Select className="grow" value={canIndex} options={canOptions} onChange={setCanIndex} disabled={canOptions.length === 0} />
-              <Select className="connect-rate" value={canRate} options={rateOptions} onChange={setCanRate} />
+              <Select className="grow" aria-label={tu("CAN-Adapter")} value={canIndex} options={canOptions} onChange={setCanIndex} disabled={canOptions.length === 0} />
+              <Select className="connect-rate" aria-label={tk("Bitrate")} value={canRate} options={rateOptions} onChange={setCanRate} />
               <RefreshButton title={tr("Anschlüsse neu suchen")} onClick={() => void refreshCanDevices()} />
             </div>
             <Check checked={canFd && fdPossible} disabled={!fdPossible} onChange={setCanFd}>

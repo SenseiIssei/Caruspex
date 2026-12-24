@@ -1615,8 +1615,8 @@
  {
   "id": "u980",
   "context": "caruspex::Worker",
-  "de": "Kein Anschluss gefunden. Steckt der Adapter am Rechner, und ist ein Bluetooth-Adapter gekoppelt?",
-  "en": "No port found. Is the adapter plugged into the computer, and is the Bluetooth adapter paired?",
+  "de": "Kein Anschluss gefunden. Ist der Adapter eingesteckt, und ist ein Bluetooth-Adapter gekoppelt?",
+  "en": "No port found. Is the adapter plugged in, and is the Bluetooth adapter paired?",
   "plural": false
  },
  {

@@ -65,19 +65,40 @@ pub(super) fn dtc_level(code: &str, family: &str, stored: bool) -> Level {
 
 /// Target values for the health check from the engine codes of the car's
 /// generation (caruspex_vehicles::engines). The fuel from PID 51 picks petrol
-/// or diesel; without it the engines of the generation must agree.
-pub(super) fn engine_limits(vin: &str, fuel: FuelType) -> Option<health_check::EngineLimits> {
+/// or diesel; without it the engines of the generation must agree. So must
+/// the models when the VIN fits several and the owner has not `picked` one.
+pub(super) fn engine_limits(
+    vin: &str,
+    picked: &str,
+    fuel: FuelType,
+) -> Option<health_check::EngineLimits> {
     let info = decode_vin(vin, system_year());
     if !info.valid {
         return None;
     }
-    let g = catalog::match_vin(&info).generation?;
+    let found = catalog::match_vin(&info);
+    let cars = found.candidates(picked);
+    // Without a guess (brand and year only) there are no target values.
+    if found.generation.is_none() && cars.len() != 1 {
+        return None;
+    }
     let fuel = match fuel {
         FuelType::Petrol => Some(engines::EngineFuel::Petrol),
         FuelType::Diesel => Some(engines::EngineFuel::Diesel),
         _ => None,
     };
-    let (t, codes) = engines::targets_for(g, fuel)?;
+    let (t, mut codes) = engines::targets_for(cars.first()?, fuel)?;
+    for g in &cars[1..] {
+        let (theirs, more) = engines::targets_for(g, fuel)?;
+        if theirs != t {
+            return None;
+        }
+        for code in more {
+            if !codes.contains(&code) {
+                codes.push(code);
+            }
+        }
+    }
     Some(health_check::EngineLimits {
         codes: engines::codes_text(&codes),
         idle_min: t.idle_min,
@@ -184,7 +205,7 @@ impl Worker {
         }
         // Target values of the engine, when the catalog knows its codes.
         let vin = self.read_car_vin();
-        input.engine = engine_limits(&vin, input.fuel);
+        input.engine = engine_limits(&vin, self.picked_for(&vin), input.fuel);
 
         // Live series: only what the car offers.
         let supported = self.with_obd(|o| o.supported_pids());

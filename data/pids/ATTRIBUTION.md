@@ -45,7 +45,13 @@ sources below were added.
   `maxus-edeliver-3-lfp.csv`). At commit
   230e2de9956b74dfb92371a4ce6de0aeeabc70b2: vehicle_kiasoulev
   (`kia-soul-ev.csv`), vehicle_fiatedoblo (`fiat-e-doblo.csv`) and the Kangoo
-  of vehicle_renaultzoe (`renault-kangoo-ze.csv`). Licence and copyright
+  of vehicle_renaultzoe (`renault-kangoo-ze.csv`), and vehicle_toyota_etnga
+  (`subaru-solterra-cells.csv`, four values of `subaru-solterra-more.csv`). At
+  commit 0d4f8b941f2ac6346b23a9c704b12faff82053dd also vehicle_renaultzoe_ph2
+  (`renault-clio-5.csv`), and at commit
+  7470869a2db574ad1fab962a3cae4f22e6cf1385 also kn_can_poll.cpp of
+  vehicle_kianiroev (`hyundai-kona-niro-ev-body.csv`) and hif_can_poll.cpp of
+  vehicle_hyundai_ioniq5 (`hyundai-ioniq-5-kia-ev6.csv`). Licence and copyright
   lines: `LICENSE-OVMS`.
 - GiuliaAndStelvioDPFMonitor by dixtone,
   https://github.com/dixtone/GiuliaAndStelvioDPFMonitor at commit
@@ -53,8 +59,22 @@ sources below were added.
   (`alfa-giulia-stelvio-diesel.csv`, `alfa-giulia-stelvio-petrol.csv`).
   Licence: `LICENSE-GiuliaAndStelvioDPFMonitor`.
 - evDash, https://github.com/nickn17/evDash at commit
-  0f4ca249ff10b539558fa158b4b52b1f8e5f3e1f: src/CarRenaultZoe.cpp. Licence:
-  `LICENSE-evDash`.
+  0f4ca249ff10b539558fa158b4b52b1f8e5f3e1f: src/CarRenaultZoe.cpp,
+  src/CarPeugeotE208.cpp (two values of `stellantis-ecmp.csv`),
+  src/CarHyundaiEgmp.cpp (`hyundai-kia-egmp.csv`), src/CarKiaEV9.cpp
+  (`kia-ev9.csv`), src/CarHyundaiIoniqPHEV.cpp (`hyundai-ioniq-phev.csv`) and
+  src/CarKiaEniro.cpp (`kia-e-soul.csv`, two values of
+  `hyundai-kona-niro-ev-body.csv`). Licence: `LICENSE-evDash`.
+- sprinter-obd-gauge by Taras Tarlov,
+  https://github.com/ttarlov/sprinter-obd-gauge at commit
+  1d98ae9b6f7a434814b055830e9583a81559cb66: TcuRecordRegistry.kt
+  (`mercedes-sprinter-w906.csv`). Licence: `LICENSE-sprinter-obd-gauge`.
+- subaru-obd2-gauge by Netanel Liani,
+  https://github.com/netanelork1-cmd/subaru-obd2-gauge at commit cd1b83f:
+  index.html (`subaru-xv-2016.csv`). Licence: `LICENSE-subaru-obd2-gauge`.
+- obd-things by JakeIwen, https://github.com/JakeIwen/obd-things at commit
+  0b20684c42a76555de78f675570b2a81f20482ce: projects/tpms/README.md
+  (`ram-promaster-2022.csv`). Licence: `LICENSE-obd-things`.
 - model3dbc, https://github.com/joshwardell/model3dbc (Tesla pack). Licence:
   `data/tesla/LICENSE-model3dbc`.
 
@@ -66,6 +86,24 @@ sources below were added.
   684ff5e: honda/eny1.json (`honda-eny1.csv`). Licence:
   `LICENSE-Apache-2.0`. Changes made: rewritten as Torque equations with our
   own names in German and English.
+- Nomad Dash, Copyright 2026 Fosinator,
+  https://github.com/Fosinator/nomad-dash at commit
+  baff971030fa6dbd0c2d3129384d46c7d7024b16: docs/sprinter-w906.md and Parse.kt,
+  as the second source of the value in `mercedes-sprinter-w906.csv`. Licence:
+  `LICENSE-Apache-2.0`. No code was taken over.
+
+## CC BY 4.0 sources
+
+- PID definitions for the Hyundai Elantra CN7 by gdincu,
+  https://github.com/gdincu/HyundaiElantraCN7-OBD2-PIDs at commit
+  44af1a510b864cc8b4aef4c4d97a579cfc6a4198: CN7.csv
+  (`hyundai-elantra-cn7.csv`). Changes made: a selection of the values,
+  equations rewritten, our own names in German and English. Text:
+  `LICENSE-CC-BY-4.0`.
+- Decoded knowledge from etnga-obd by Jerry Kezar,
+  https://github.com/kezarjg/etnga-obd at commit 817da3e (seven values of
+  `subaru-solterra-more.csv`, and the check of `subaru-solterra-cells.csv`).
+  Changes made: as above. Text: `LICENSE-CC-BY-4.0`.
 - Esco EV OBD Scanner car files by Esa Pelttari,
   https://github.com/EsaHub/EscoEvObdScanner at commit 722f12c203:
   EscoEvObdScanner/cars/stellantis-ecmp.json (`stellantis-ecmp.csv`), and

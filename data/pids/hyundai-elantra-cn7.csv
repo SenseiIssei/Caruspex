@@ -1,0 +1,49 @@
+# Hyundai Elantra (CN7) of model year 2023 with the 1.6 MPI engine, as sold in
+# Europe: engine, 12 V battery and tire sensors. The other values come with the
+# OBDb pack of the car.
+#
+# A is the first byte after the echoed 62 xx xx. The engine control unit (7E0)
+# sends the low byte first, so INT16(I:H).
+#
+# Source:
+#   github.com/gdincu/HyundaiElantraCN7-OBD2-PIDs, CN7.csv at commit
+#   44af1a510b864cc8b4aef4c4d97a579cfc6a4198, CC BY 4.0 (see
+#   data/pids/LICENSE-CC-BY-4.0), found by its author on his own car. Changes
+#   made: a selection, our own names in German and English, equations rewritten.
+# It has no recorded answers. OBDb (Elantra from 2021) scales the neighbouring
+# intake and oil temperature of 22E001 the same way (value * 0.75 - 48), and
+# has the same places for the tire pressures of 22C00B.
+# Not listed: the sensor batteries of the rear wheels, where this list and OBDb
+# disagree about left and right. Not tested on a car by us.
+#
+#@ id: hyundai-elantra-cn7
+#@ title_de: Hyundai Elantra CN7 1.6 MPI (2023), Motor, 12-V-Batterie und Reifensensoren
+#@ title_en: Hyundai Elantra CN7 1.6 MPI (2023), engine, 12 V battery and tire sensors
+#@ category: custom
+#@ match: Hyundai|Elantra|2023-2023
+Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header,Response,Name DE,ShortName DE
+# Source: gdincu CN7.csv, ECM_RPM_Direct
+"Engine speed, maker value",RPM,22E001,INT16(I:H)*0.250004,0,8000,1/min,7E0,7E8,"Motordrehzahl, Herstellerwert",Drehzahl
+# Source: gdincu CN7.csv, ECM_MAP_Direct
+"Intake manifold pressure, maker value",MAP,22E001,INT16(R:Q)*0.003906,0,256,kPa,7E0,7E8,"Saugrohrdruck, Herstellerwert",Saugrohr
+# Source: gdincu CN7.csv, ECM_Coolant_Temp
+Coolant temperature,Coolant T,22E001,Z*0.75-48,-48,143.25,°C,7E0,7E8,Kühlmitteltemperatur,Kühlmittel
+# Source: gdincu CN7.csv, ECM_Battery_Voltage
+Supply voltage of the engine control unit,ECU V,22E001,E*0.068235,0,18,V,7E0,7E8,Bordspannung am Motorsteuergerät,Bordspannung
+# Source: gdincu CN7.csv, ECM_Vehicle_Speed_Direct
+"Vehicle speed, engine control unit",Speed ECU,22E002,M*1.250196,0,255,km/h,7E0,7E8,"Geschwindigkeit, Motorsteuergerät",Tempo Motor
+# Source: gdincu CN7.csv, ECM_Engine_Load
+"Engine load, maker value",Load,22E002,INT16(O:N)*0.023438,0,200,%,7E0,7E8,"Motorlast, Herstellerwert",Motorlast
+# Source: gdincu CN7.csv, ECM_Baro_Direct
+"Outside air pressure, maker value",Baro,22E003,F*0.5019608,0,128,kPa,7E0,7E8,"Luftdruck außen, Herstellerwert",Luftdruck
+# Source: gdincu CN7.csv, BMS_Auxillary_Battery_Current
+12 V battery current,12V A,22E004,SIGNED16(INT16(Y:X))*0.001,-32.768,32.767,A,7E0,7E8,Strom der 12-V-Batterie,12 V Strom
+# Source: gdincu CN7.csv, BMS_Auxillary_Battery_Voltage
+12 V battery voltage,12V,22E004,INT16(AA:Z)*0.001+6,6,20,V,7E0,7E8,Spannung der 12-V-Batterie,12 V
+# Source: gdincu CN7.csv, BMS_Auxillary_Battery_Temperature
+12 V battery temperature,12V T,22E004,INT16(AC:AB)*0.500008-40,-40,100,°C,7E0,7E8,Temperatur der 12-V-Batterie,12 V Temp.
+# Source: gdincu CN7.csv, TPMS_Battery_FL and TPMS_Battery_FR
+"Tire sensor battery front left (0 over 3 V, 1 from 2.7 V, 2 from 2.4 V, 3 below)",Sensor FL,22C00B,G,0,3,,7A0,7A8,"Batterie des Reifensensors vorn links (0 über 3 V, 1 ab 2,7 V, 2 ab 2,4 V, 3 darunter)",Sensor VL
+"Tire sensor battery front right (0 over 3 V, 1 from 2.7 V, 2 from 2.4 V, 3 below)",Sensor FR,22C00B,L,0,3,,7A0,7A8,"Batterie des Reifensensors vorn rechts (0 über 3 V, 1 ab 2,7 V, 2 ab 2,4 V, 3 darunter)",Sensor VR
+# Source: gdincu CN7.csv, IGMP_On (bit 5 or bit 6)
+Ignition on (1 = yes),Ignition,22BC03,MAX({F:5}:{F:6}),0,1,,770,778,Zündung an (1 = ja),Zündung

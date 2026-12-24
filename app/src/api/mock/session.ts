@@ -336,7 +336,7 @@ export const sessionHandlers: PartialHandlers = {
   open_serial: ({ device }) => {
     void noHardware(
       device === ""
-        ? t(W, "Kein Anschluss gefunden. Steckt der Adapter am Rechner, und ist ein Bluetooth-Adapter gekoppelt?")
+        ? t(W, "Kein Anschluss gefunden. Ist der Adapter eingesteckt, und ist ein Bluetooth-Adapter gekoppelt?")
         : t(W, "An keinem Anschluss hat ein ELM327 geantwortet. Zündung an und Adapter richtig eingesteckt?"),
       device === ""
         ? { kind: "usb", portsFound: 0 }

@@ -109,7 +109,7 @@ export function ShareDialog({
     >
       <p className="muted">
         {tr(
-          "So sieht die Datei aus, die du teilst. Sie bleibt auf deinem Rechner, bis du sie selbst speicherst und an ein GitHub-Issue hängst. Mit Mitschnitten echter Autos kommen deren Steuergeräte ins Projekt.",
+          "So sieht die Datei aus, die du teilst. Sie bleibt auf deinem Gerät, bis du sie selbst speicherst und an ein GitHub-Issue hängst. Mit Mitschnitten echter Autos kommen deren Steuergeräte ins Projekt.",
         )}
       </p>
       <div className="share-columns">

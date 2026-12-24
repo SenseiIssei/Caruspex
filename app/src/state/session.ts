@@ -28,7 +28,7 @@ import { FrameNotifier } from "../lib/frames";
 import { createStore, emitApp, useStore } from "../lib/store";
 import { warningTone } from "../lib/tone";
 import { withoutGone } from "../lib/unitFaults";
-import { identifyVin, modelKey, type IdentifiedVehicle } from "../lib/vehicleIdentity";
+import { RENAMED, identifyVin, modelKey, type IdentifiedVehicle } from "../lib/vehicleIdentity";
 import { addCheck, addLimits, findCar, garageStore, isoNow, latestOdometer, rememberConnection, serviceStatus, setModel, touchCar } from "./garage";
 import { limitStore } from "./liveLimits";
 
@@ -371,9 +371,16 @@ async function sayAlarmNotice(brand: string): Promise<void> {
   if (text) await confirm({ title: t(MW, "Vor dem Auslesen"), text, confirm: t(MW, "Verstanden"), icon: "alert" });
 }
 
+// The checks look up packs and target values for the model as well.
+function tellModel(vin: string, model: string): void {
+  void call("picked_model", { vin, model: RENAMED[model] ?? model }).catch(() => undefined);
+}
+
 async function onVin(vin: string): Promise<void> {
+  const saved = findCar(vin)?.model;
+  if (saved) tellModel(vin, saved);
   // Recognise the car: name, picture and the brand for maker codes.
-  const car = await identifyVin(vin, findCar(vin)?.model);
+  const car = await identifyVin(vin, saved);
   if (session.get().vin !== vin) return;
   session.set({ identity: car });
   void sayAlarmNotice(car.codeBrand || car.brand);
@@ -393,6 +400,7 @@ export async function chooseModel(g: VehicleGenerationInfo): Promise<void> {
   session.set({ identity: car });
   touchCar(vin, car.title, car.subtitle, car.body);
   setModel(vin, modelKey(g));
+  tellModel(vin, modelKey(g));
 }
 
 // The VIN of the car a lost connection belonged to, null without a break.

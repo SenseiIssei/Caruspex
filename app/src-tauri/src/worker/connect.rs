@@ -244,8 +244,8 @@ impl Worker {
             if list.is_empty() {
                 self.busy(false);
                 self.connect_failed(w(
-                    "Kein Anschluss gefunden. Steckt der Adapter am Rechner, und ist ein Bluetooth-Adapter gekoppelt?",
-                    "No port found. Is the adapter plugged into the computer, and is the Bluetooth adapter paired?",
+                    "Kein Anschluss gefunden. Ist der Adapter eingesteckt, und ist ein Bluetooth-Adapter gekoppelt?",
+                    "No port found. Is the adapter plugged in, and is the Bluetooth adapter paired?",
                 ));
                 return;
             }

@@ -89,4 +89,10 @@
 
 @media (max-width: 640px) {
   .garage-car-name { white-space: normal; }
+  /* The buttons go below the row, what is left to drive below its text. */
+  .garage-line { flex-wrap: wrap; justify-content: flex-end; }
+  .garage-line > .grow { flex-basis: 100%; }
+  .garage-line .finding-row { flex-wrap: wrap; }
+  .garage-line .finding-texts { flex-basis: 60%; }
+  .garage-line .finding-meta { flex-basis: 100%; white-space: normal; text-align: end; }
 }

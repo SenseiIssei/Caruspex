@@ -147,6 +147,11 @@ pub enum Job {
     HealthCheck(i32),
     /// The VIN from the papers, may be empty.
     UsedCarCheck(String),
+    /// The owner picked this model for the car with this VIN.
+    PickedModel {
+        vin: String,
+        model: String,
+    },
     ProbeAdapter,
     BruteForceClear(i32),
     StartVoltagePoll(i32),
@@ -359,6 +364,9 @@ pub struct Worker {
     built_by_another: bool,
     /// The VIN of the car, as far as it was read.
     car_vin: String,
+    /// The model the owner picked for a car whose VIN fits several: its VIN
+    /// and "brand|model|generation", from the garage of the interface.
+    picked_model: Option<(String, String)>,
     /// The car was asked for its VIN on this connection. One that has none
     /// to give (older cars) is not asked again with every read of its codes.
     vin_asked: bool,
@@ -477,6 +485,7 @@ impl Worker {
             car_family: None,
             built_by_another: false,
             car_vin: String::new(),
+            picked_model: None,
             vin_asked: false,
             network_vin: String::new(),
             never_over_can: false,
@@ -915,6 +924,7 @@ impl Worker {
             Job::ReadMonitors => self.read_monitors(),
             Job::ReadLifetime => self.read_lifetime(),
             Job::HealthCheck(seconds) => self.run_health_check(seconds),
+            Job::PickedModel { vin, model } => self.picked_model = Some((vin, model)),
             Job::UsedCarCheck(papers_vin) => self.run_used_car_check(&papers_vin),
             Job::ProbeAdapter => self.probe_adapter(),
             Job::BruteForceClear(attempts) => self.brute_force_clear(attempts),
