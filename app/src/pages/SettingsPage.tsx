@@ -2,13 +2,13 @@
 // anything that only looks like a choice but doesn't reach anything does not
 // belong on this page. Every change is applied at once, like the Qt
 // "changed" signal, so nothing waits for a save button.
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
 import { call } from "../api";
 import type { AppSettings } from "../api";
 import { DEFAULT_SETTINGS } from "../api";
 import { CanCaution } from "../components/CanCaution";
 import { confirm, Modal } from "../components/Modal";
-import { Button, Card, Check, NumberInput, Page, PageHeader, Segmented, Select, TextInput } from "../components/ui";
+import { Button, Card, Check, FieldLabel, NumberInput, Page, PageHeader, Segmented, Select, TextInput } from "../components/ui";
 import { LANGUAGES, t, translator } from "../i18n";
 import { FONT_SCALES, setFontScale, setHighContrast } from "../lib/access";
 import { isIos, isMobileApp } from "../lib/platform";
@@ -44,11 +44,14 @@ function Group({ title, children, glow }: { title: string; children: ReactNode; 
 }
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
+  const id = useId();
   return (
-    <>
-      <label className="form-label">{label}</label>
+    <FieldLabel.Provider value={id}>
+      <div className="form-label" id={id}>
+        {label}
+      </div>
       <div className="settings-control">{children}</div>
-    </>
+    </FieldLabel.Provider>
   );
 }
 

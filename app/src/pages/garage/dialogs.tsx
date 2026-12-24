@@ -1,8 +1,8 @@
 // The dialogs of the garage: a service item, a service done, a fill-up.
-import { useMemo, useState, type ReactNode } from "react";
+import { useId, useMemo, useState, type ReactNode } from "react";
 import type { GarageService } from "../../api";
 import { Modal } from "../../components/Modal";
-import { Button, Check, NumberInput, Select, TextInput } from "../../components/ui";
+import { Button, Check, FieldLabel, NumberInput, Select, TextInput } from "../../components/ui";
 import { translator } from "../../i18n";
 import { addFuel, isoDate, markServiceDone, serviceTemplates, setService } from "../../state/garage";
 import { cancelText } from "./shared";
@@ -21,11 +21,14 @@ function DialogFooter({ onOk, onCancel, okDisabled }: { onOk: () => void; onCanc
 }
 
 function FormRow({ label, children }: { label: ReactNode; children: ReactNode }) {
+  const id = useId();
   return (
-    <>
-      <div className="form-label">{label}</div>
+    <FieldLabel.Provider value={id}>
+      <div className="form-label" id={id}>
+        {label}
+      </div>
       <div className="garage-form-control">{children}</div>
-    </>
+    </FieldLabel.Provider>
   );
 }
 
@@ -107,7 +110,7 @@ export function ServiceDialog({ vin, odometer, edit, onClose }: { vin: string; o
             </Check>
           }
         >
-          <input className="input" type="date" value={lastDate} onChange={(e) => e.target.value && setLastDate(e.target.value)} />
+          <input className="input" type="date" value={lastDate} aria-label={tr("Zuletzt erledigt am")} onChange={(e) => e.target.value && setLastDate(e.target.value)} />
         </FormRow>
         <FormRow label={tr("bei Kilometerstand")}>
           <NumberInput value={lastKm} min={0} max={2000000} suffix={lastKm === 0 ? tr("unbekannt") : "km"} onChange={setLastKm} />
@@ -128,7 +131,7 @@ export function DoneDialog({ vin, service, odometer, onClose }: { vin: string; s
     <Modal small icon="check" title={tr("%1 erledigt", service.title)} onClose={onClose} footer={<DialogFooter onOk={accept} onCancel={onClose} />}>
       <div className="form garage-form">
         <FormRow label={tr("Datum")}>
-          <input className="input" type="date" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} />
+          <input className="input" type="date" value={date} aria-label={tr("Datum")} onChange={(e) => e.target.value && setDate(e.target.value)} />
         </FormRow>
         <FormRow label={tr("Kilometerstand")}>
           <NumberInput value={km} min={0} max={2000000} suffix="km" onChange={setKm} />
@@ -154,7 +157,7 @@ export function FuelDialog({ vin, odometer, onClose }: { vin: string; odometer: 
     <Modal small icon="fuel" title={tr("Tankfüllung eintragen")} onClose={onClose} footer={<DialogFooter onOk={accept} onCancel={onClose} />}>
       <div className="form garage-form">
         <FormRow label={tr("Datum")}>
-          <input className="input" type="date" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} />
+          <input className="input" type="date" value={date} aria-label={tr("Datum")} onChange={(e) => e.target.value && setDate(e.target.value)} />
         </FormRow>
         <FormRow label={tr("Kilometerstand")}>
           <NumberInput value={km} min={0} max={2000000} suffix="km" onChange={setKm} />

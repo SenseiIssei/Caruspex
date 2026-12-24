@@ -21,6 +21,7 @@ import { setProMode, useSession } from "../state/session";
 import "./VehiclesPage.css";
 
 const tr = translator("caruspex::VehiclesPage");
+const tu = translator("caruspex::Usability");
 const tb = translator("caruspex::BmwPage");
 
 // ObdSupport: 0 None, 1 Manufacturer, 2 Kkl, 3 Partial, 4 Full.
@@ -331,6 +332,7 @@ export default function VehiclesPage() {
         >
           <TextInput
             className="vehicles-vin-input mono ltr"
+            aria-label={t("caruspex::Report", "Fahrgestellnummer")}
             value={vinText}
             onChange={setVinText}
             placeholder="WAUZZZ8Z12A123456"
@@ -402,6 +404,7 @@ export default function VehiclesPage() {
             <input
               className="input"
               type="search"
+              aria-label={tu("Auto suchen")}
               value={query}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder={tr("Golf 4, A2, E46, W203, Octavia 2008, Model 3 ...")}
@@ -410,12 +413,14 @@ export default function VehiclesPage() {
           </div>
           <div className="vehicles-browse">
             <Select
+              aria-label={tu("Marke")}
               value={brand}
               options={[{ value: "", label: t("caruspex::LexiconPage", "Alle Marken") }, ...brandList.map((b) => ({ value: b, label: b }))]}
               onChange={(v) => void browseBrand(v)}
             />
             {brand ? (
               <Select
+                aria-label={tu("Modell")}
                 value={model}
                 options={[{ value: "", label: tr("Alle Modelle") }, ...modelList.map((m) => ({ value: m, label: m }))]}
                 onChange={(v) => void browseModel(v)}
@@ -447,7 +452,7 @@ export default function VehiclesPage() {
             <p className="subtle vehicles-sub">{detail.subtitle}</p>
             <div className="row wrap-row">
               <span className="hint">{tr("Baujahr")}</span>
-              <NumberInput className="vehicles-year" value={year} min={firstYear} max={lastYear} onChange={changeYear} />
+              <NumberInput className="vehicles-year" label={tr("Baujahr")} value={year} min={firstYear} max={lastYear} onChange={changeYear} />
               <Pill tone={tone}>{detail.diagnosis.supportName}</Pill>
             </div>
             <p className="vehicles-diagnosis">{detail.diagnosis.diagnosisText}</p>
