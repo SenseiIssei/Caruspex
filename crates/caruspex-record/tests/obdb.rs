@@ -519,7 +519,7 @@ fn wrong_scalings_of_obdb_are_corrected() {
                 .collect();
             let shifted: Vec<u8> = answer.iter().skip(1).copied().collect();
             let full = [answer, shifted].map(|a| TorqueEquation::new(&pid.equation).evaluate(&a));
-            full.map(|v| v.unwrap() >= pid.no_value.from_above.unwrap())
+            full.map(|v| pid.no_value.covers(v.unwrap()))
         };
         assert_eq!(read(0xFF), [true, true], "{name}");
         assert!(read(0xFE).contains(&false), "{name}");
