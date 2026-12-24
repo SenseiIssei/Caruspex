@@ -28,6 +28,7 @@ import { faultUrgency, isPending } from "../state/advice";
 import type { DashboardFinding } from "../state/session";
 import { useProMode, useSession, useSettings } from "../state/session";
 import { ClearCard } from "./faults/ClearCard";
+import { RepairHoldsCard } from "./faults/RepairHoldsCard";
 import { tierTitle } from "./WhatToDoPage";
 import "./FaultsPage.css";
 
@@ -439,6 +440,8 @@ export default function FaultsPage() {
           {clearProgress}
         </ClearCard>
       ) : null}
+
+      <RepairHoldsCard />
 
       <TermStrip end ids={["dtc", "dtc-stored", "dtc-pending", "dtc-permanent", "mil", "freeze-frame"]} />
     </Page>
