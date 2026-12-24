@@ -26,12 +26,12 @@
 
 .faults-columns { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
 .faults-list-card { flex: 5 1 340px; padding: 12px; }
-.faults-detail, .faults-empty { flex: 6 1 380px; }
+.faults-detail-place, .faults-empty { flex: 6 1 380px; min-width: 0; scroll-margin: 12px; }
 .faults-empty { min-height: 320px; justify-content: center; }
 .faults-empty-inner { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; padding: 32px 16px; }
 .faults-empty-inner .subtle { max-width: 420px; }
 
-/* --- The list: severity bar, code, text, a small pill ------------------------- */
+/* --- The list: severity bar, code and how urgent it is, the whole text below ----- */
 
 .faults-list { display: flex; flex-direction: column; gap: 2px; min-height: 120px; }
 
@@ -55,9 +55,9 @@
 }
 .fault-bar { flex: none; width: 4px; border-radius: 2px; background: var(--tone); margin: 2px 0; }
 .fault-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
-.fault-top { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.fault-code { flex: none; min-width: 72px; color: var(--tone); font-size: var(--text-lead); font-weight: 700; }
-.fault-text { flex: 1 1 auto; min-width: 0; font-weight: 600; font-size: var(--text-body); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fault-top { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-width: 0; }
+.fault-code { flex: 1 1 auto; color: var(--tone); font-size: var(--text-lead); font-weight: 700; }
+.fault-text { flex: 1 1 100%; order: 1; min-width: 0; font-weight: 600; font-size: var(--text-body); overflow-wrap: anywhere; }
 .fault-pill {
   flex: none;
   padding: 2px 9px;
@@ -100,16 +100,19 @@
 
 .faults-footer { line-height: 1.5; }
 
+/* --- Clearing, below the faults ------------------------------------------------------ */
+
+.faults-clear { gap: 12px; }
+.faults-way { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.faults-way > .subtle { flex: 1 1 260px; }
+.faults-way > .btn { flex: none; }
+
 @media (max-width: 640px) {
-  /* The whole text of a fault, below its code. */
-  .fault-top { flex-wrap: wrap; gap: 4px 12px; }
-  .fault-code { flex: 1 1 auto; }
-  .fault-text { flex: 1 1 100%; order: 1; overflow: visible; white-space: normal; }
   .fault-meta { overflow: visible; white-space: normal; }
   .faults-detail { padding: 16px; }
 }
 /* A number keeps its unit next to it, a long text wraps. */
 .faults-frame-row > .strong { flex: none; max-width: 58%; text-align: end; }
 @media (pointer: coarse) {
-  .faults-actions .btn { min-height: 44px; }
+  .faults-actions .btn, .faults-clear .btn, .faults-where .btn { min-height: 44px; }
 }

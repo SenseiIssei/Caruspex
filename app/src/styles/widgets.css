@@ -132,6 +132,34 @@
 .finding-text { color: var(--text-muted); font-size: var(--text-note); }
 .finding-meta { color: var(--text-faint); font-size: var(--text-small); align-self: center; white-space: nowrap; }
 
+/* --- Fold: what few people need, behind one line (a <details>) ------------------ */
+
+.fold > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  color: var(--text-muted);
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary::after {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin-inline: auto 6px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+.fold[open] > summary::after { transform: translateY(2px) rotate(225deg); }
+.fold > summary:hover { color: var(--text); }
+.fold > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--radius-small); }
+.fold-body { display: flex; flex-direction: column; gap: 12px; padding-top: 4px; }
+
 /* --- Term: a technical word with its hint (components/Term.tsx) ------------------ */
 
 .term {
@@ -144,6 +172,12 @@
 .term:hover { color: var(--accent-hover); }
 .term-strip { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; margin-top: -6px; }
 .term-strip .term { color: var(--text-muted); }
+/* At the end of a page, with room for a finger. */
+.term-strip.end { margin-top: 0; }
+@media (pointer: coarse) {
+  .term-strip.end { align-items: center; }
+  .term-strip.end .term { display: inline-flex; align-items: center; min-height: 44px; }
+}
 .term-strip .term:hover, .term-strip .term:focus-visible { color: var(--accent-hover); }
 .term-tip {
   position: fixed;

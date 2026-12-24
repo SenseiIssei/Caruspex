@@ -1,0 +1,48 @@
+[
+ {
+  "context": "caruspex::Android",
+  "de": "Android fragt nicht noch einmal. In den App-Einstellungen auf Berechtigungen tippen und den Zugriff erlauben. Zurück in Caruspex geht es von selbst weiter.",
+  "en": "Android does not ask again. In the app settings, tap Permissions and allow the access. Back in Caruspex it goes on by itself.",
+  "tr": {
+   "es": "Android no vuelve a preguntar. En los ajustes de la aplicación, toca Permisos y permite el acceso. De vuelta en Caruspex, todo continúa solo.",
+   "fr": "Android ne redemande pas. Dans les paramètres de l'application, touchez Autorisations et autorisez l'accès. De retour dans Caruspex, tout reprend tout seul.",
+   "pt": "O Android não volta a perguntar. Nas definições da aplicação, toque em Permissões e permita o acesso. De volta ao Caruspex, tudo continua sozinho.",
+   "it": "Android non lo chiede più. Nelle impostazioni dell'app tocca Autorizzazioni e consenti l'accesso. Tornando in Caruspex si prosegue da soli.",
+   "nl": "Android vraagt het niet nog een keer. Tik in de app-instellingen op Rechten en sta de toegang toe. Terug in Caruspex gaat het vanzelf verder.",
+   "pl": "Android nie zapyta ponownie. W ustawieniach aplikacji dotknij Uprawnienia i zezwól na dostęp. Po powrocie do Caruspex wszystko ruszy samo dalej.",
+   "cs": "Android se už znovu nezeptá. V nastavení aplikace klepněte na Oprávnění a povolte přístup. Po návratu do Caruspexu se pokračuje samo.",
+   "ru": "Android больше не спросит. В настройках приложения нажмите «Разрешения» и разрешите доступ. После возврата в Caruspex всё продолжится само.",
+   "uk": "Android більше не запитає. У налаштуваннях застосунку торкніться «Дозволи» і дозвольте доступ. Після повернення до Caruspex усе продовжиться саме.",
+   "tr": "Android bir daha sormaz. Uygulama ayarlarında İzinler'e dokunup erişime izin ver. Caruspex'e dönünce kendiliğinden devam eder.",
+   "ar": "لن يسأل Android مرة أخرى. في إعدادات التطبيق اضغط على الأذونات واسمح بالوصول. عند العودة إلى Caruspex يستمر الأمر تلقائيًا.",
+   "zh": "Android 不会再次询问。请在应用设置中点按“权限”并允许访问。返回 Caruspex 后会自动继续。",
+   "ja": "Android はもう確認を表示しません。アプリの設定で「権限」をタップし、アクセスを許可してください。Caruspex に戻ると自動で続きます。",
+   "ko": "Android가 다시 묻지 않습니다. 앱 설정에서 권한을 누르고 접근을 허용하세요. Caruspex로 돌아오면 저절로 이어집니다.",
+   "hi": "Android दोबारा नहीं पूछेगा। ऐप की सेटिंग में अनुमतियाँ पर टैप करके पहुँच की अनुमति दें। Caruspex में लौटने पर काम अपने आप आगे बढ़ता है।",
+   "id": "Android tidak akan bertanya lagi. Di setelan aplikasi, ketuk Izin lalu izinkan akses. Kembali di Caruspex, prosesnya berlanjut sendiri."
+  }
+ },
+ {
+  "context": "caruspex::Android",
+  "de": "App-Einstellungen öffnen",
+  "en": "Open app settings",
+  "tr": {
+   "es": "Abrir los ajustes de la aplicación",
+   "fr": "Ouvrir les paramètres de l'application",
+   "pt": "Abrir as definições da aplicação",
+   "it": "Apri le impostazioni dell'app",
+   "nl": "App-instellingen openen",
+   "pl": "Otwórz ustawienia aplikacji",
+   "cs": "Otevřít nastavení aplikace",
+   "ru": "Открыть настройки приложения",
+   "uk": "Відкрити налаштування застосунку",
+   "tr": "Uygulama ayarlarını aç",
+   "ar": "فتح إعدادات التطبيق",
+   "zh": "打开应用设置",
+   "ja": "アプリの設定を開く",
+   "ko": "앱 설정 열기",
+   "hi": "ऐप की सेटिंग खोलें",
+   "id": "Buka setelan aplikasi"
+  }
+ }
+]

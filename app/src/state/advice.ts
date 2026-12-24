@@ -3,7 +3,7 @@
 // Used by the page of its own and by the card on the start page.
 import { useEffect, useRef, useState } from "react";
 import { call } from "../api";
-import type { AdviceInput, AdviceReport } from "../api";
+import type { AdviceInput, AdviceReport, FaultRow, Urgency } from "../api";
 import { usePageActive } from "../lib/hooks";
 import { live, readiness, session, useSession } from "./session";
 import { allFaults, useAllFaults } from "./allFaults";
@@ -15,6 +15,21 @@ export interface Observations {
 }
 
 export const NO_OBSERVATIONS: Observations = { milFlashing: false, redWarningLamp: false };
+
+// Noticed once, not confirmed by the control unit yet.
+export function isPending(f: Pick<FaultRow, "stored" | "permanent">): boolean {
+  return !f.stored && !f.permanent;
+}
+
+// How urgent a fault is, in the three steps of "what to do" (fault_urgency
+// in crates/caruspex-advice; advice.test.ts holds the two together), so a
+// fault has the same urgency on every page. A flashing lamp only the driver
+// sees, that stays with the page that asks for it.
+export function faultUrgency(severity: number, f: Pick<FaultRow, "stored" | "permanent">): Urgency {
+  if (severity >= 4) return 0;
+  if (severity === 3 || (severity === 2 && !isPending(f))) return 1;
+  return 2;
+}
 
 // Coolant, engine speed and voltage: the values the rules look at.
 const LIVE_PIDS = [0x05, 0x0c, 0x42];
@@ -28,7 +43,7 @@ export function adviceInput(observations: Observations): AdviceInput {
       code: f.code,
       kind: f.kind,
       stored: f.stored,
-      pending: !f.stored && !f.permanent,
+      pending: isPending(f),
       ecu: f.ecu,
       text: f.text,
     })),

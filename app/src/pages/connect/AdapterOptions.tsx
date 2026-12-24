@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Button, Check, Select, TextInput } from "../../components/ui";
 import { translator } from "../../i18n";
 import { isAndroid, isIos, isMobileApp } from "../../lib/platform";
-import { BluetoothPermission, ModeChip, RefreshButton } from "./parts";
+import { BluetoothPermission, ModeChip, NoObdlinkMx, RefreshButton } from "./parts";
 import { CAN_RATES, canFdPossible, portLabel, type Mode, type StartConnect } from "./shared";
 import type { AdapterChoice } from "./useAdapterChoice";
 import type { Bluetooth } from "./useBluetooth";
@@ -61,7 +61,7 @@ export function AdapterOptions({
     refreshCanDevices,
     pickReplay,
   } = adapter;
-  const { ble, setBle, bleScanning, bleNote, pinHint, btAsked, scanBle, askBluetooth, btBlocked, locationNeeded } = bt;
+  const { ble, setBle, bleScanning, bleNote, pinHint, scanBle, btBlocked, permission } = bt;
 
   const portOptions = [{ value: "", label: tr("Automatisch suchen") }, ...ports.map((p) => ({ value: p.device, label: portLabel(p) }))];
   const bleOptions = ble.items.map((i) => ({ value: i.id, label: i.label }));
@@ -134,9 +134,9 @@ export function AdapterOptions({
       {pro ? (
         truckOption
       ) : (
-        <details className="connect-more" open={more} onToggle={(e) => setMore(e.currentTarget.open)}>
+        <details className="fold" open={more} onToggle={(e) => setMore(e.currentTarget.open)}>
           <summary>{tr("Lkw, Bus und weitere Möglichkeiten")}</summary>
-          <div className="connect-more-body">
+          <div className="fold-body">
             <div className="connect-chips">{rareChips}</div>
             {truckOption}
           </div>
@@ -213,9 +213,7 @@ export function AdapterOptions({
           </>
         ) : null}
 
-        {mode === "ble" && btBlocked ? <BluetoothPermission refused={btAsked} onAllow={() => void askBluetooth()} /> : null}
-
-        {mode === "ble" && locationNeeded ? <BluetoothPermission location refused={btAsked} onAllow={() => void askBluetooth()} /> : null}
+        {mode === "ble" && permission ? <BluetoothPermission {...permission} /> : null}
 
         {mode === "ble" && !btBlocked ? (
           <>
@@ -230,6 +228,7 @@ export function AdapterOptions({
             </div>
             <div className="hint">{bleNote}</div>
             {pinHint ? <div className="hint">{pinHint}</div> : null}
+            {isIos ? <NoObdlinkMx /> : null}
           </>
         ) : null}
 
