@@ -1844,7 +1844,7 @@ fn the_table_names_makers_the_registers_of_other_countries_count() {
     for (vin, want) in [
         ("KPTG0B1FS9P000001", "SsangYong Rexton Y200"),
         ("KPBGA2AE1KP000001", "SsangYong Rexton Y400"),
-        ("XWB4A11BD8A000001", "Daewoo Matiz M100"),
+        ("XWB4A11BD8A000001", "Daewoo Matiz (Uzbekistan) M150"),
         ("KMHCF31FPTU000001", "Hyundai Sonata Y3"),
         ("KMHCF35G01U000001", "Hyundai Accent LC"),
         ("KMHEU41MPCA000001", "Hyundai Sonata YF"),
@@ -1870,9 +1870,66 @@ fn the_table_names_makers_the_registers_of_other_countries_count() {
     ] {
         assert_eq!(models_of(vin), (want.to_string(), true), "{vin}");
     }
-    // Uzbekistan built the Matiz on after the time in the catalog: far
-    // outside of it that model is not named.
-    assert_ne!(models_of("XWB4A11BDEA000001").0, "Daewoo Matiz M100");
+}
+
+/// Made up numbers for models the catalog did not have before.
+#[test]
+fn the_table_names_the_models_new_in_the_catalog() {
+    let _g = lock();
+    for (vin, want) in [
+        ("XWB4A11BDEA000001", "Daewoo Matiz (Uzbekistan) M150"),
+        ("XWB5V31BDGA000001", "Chevrolet Lacetti (Uzbekistan) I"),
+        ("LB37624S0BL000001", "Geely MK I"),
+        ("LLV2A3A20CA000001", "Lifan 620 I"),
+        ("LGWEF2A677B000001", "Great Wall Pegasus I"),
+        ("JHMRC1840EC000001", "Honda Odyssey RC1 International"),
+        ("JN1BAUJ31U0000001", "Nissan Teana J31"),
+        ("MNTBBUC12U0000001", "Nissan Tiida C12"),
+        ("JN1BAUY12U0000001", "Nissan Wingroad Y12"),
+        ("YCMAXAEA300000001", "Mazda 121 Fiesta"),
+        ("MM0UNY0W100000001", "Mazda B-Serie UN"),
+        ("MM0UNY0W400000001", "Mazda BT-50 UN"),
+        ("6FPAAAJGLW4K00001", "Ford Fairlane (Australia) I"),
+        ("Z8T4DRFJVDM000001", "Peugeot 408 (China, Russia) I"),
+        ("YV2N3A1C0MA000001", "Volvo Trucks NL I"),
+        ("YV2B4B1A0XA000001", "Volvo Trucks NH I"),
+    ] {
+        assert_eq!(models_of(vin), (want.to_string(), false), "{vin}");
+    }
+    // The register counts several models behind the same code.
+    for (vin, want) in [
+        ("XWB4A11BD5A000001", "Matiz (Uzbekistan)|Matiz"),
+        ("LGXC16DF0AL000001", "F3|G3"),
+        ("LGWCA21709B000001", "Sailor|SoCool"),
+    ] {
+        assert_eq!(models_of(vin), (want.to_string(), true), "{vin}");
+    }
+}
+
+/// Ram went on building the fourth generation as the 1500 Classic beside the
+/// fifth one: the cab and drive code tells them apart, not the year.
+#[test]
+fn a_ram_1500_classic_is_not_the_new_one() {
+    let _g = lock();
+    for (vin, want) in [
+        ("1C6RR7LT0HS000001", "Ram 1500 IV"),
+        ("1C6RR7LT0KS000001", "Ram 1500 IV"),
+        ("1C6RR6LT0MS000001", "Ram 1500 IV"),
+        ("3C6JR6DT0KG000001", "Ram 1500 IV"),
+        ("3C6RR7KT0MG000001", "Ram 1500 IV"),
+        ("1C6SRFFT0KN000001", "Ram 1500 V"),
+        ("1C6RREFT0MN000001", "Ram 1500 V"),
+    ] {
+        assert_eq!(models_of(&with_check_digit(vin)).0, want, "{vin}");
+    }
+    // Two other codes that went from one model to the next.
+    for (vin, want) in [
+        ("1G6DW52P0SR000001", "Cadillac Fleetwood II"),
+        ("1FMEU15H0TL000001", "Ford Bronco V"),
+        ("1FMFU15L0VL000001", "Ford Expedition U43"),
+    ] {
+        assert_eq!(models_of(&with_check_digit(vin)).0, want, "{vin}");
+    }
 }
 
 #[test]
