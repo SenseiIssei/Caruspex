@@ -7,6 +7,7 @@ import { translator } from "../i18n";
 import { LimitWatch, type Limit } from "../lib/limits";
 import { createStore, useStore } from "../lib/store";
 import { warningTone } from "../lib/tone";
+import { shownUnit, toShown } from "../lib/units";
 
 const tr = translator("caruspex::LivePage");
 const STORE_KEY = "caruspex.liveLimits";
@@ -73,8 +74,9 @@ function follow(): void {
         if (!event) continue;
         beep = true;
         if (event.kind === "again") continue; // the tone alone reminds
-        const value = `${row.value.toFixed(1)} ${row.unit}`.trim();
-        const at = `${event.limit} ${row.unit}`.trim();
+        const unit = shownUnit(row.unit, row.name);
+        const value = `${toShown(row.value, row.unit, row.name).toFixed(1)} ${unit}`.trim();
+        const at = `${Number(toShown(event.limit, row.unit, row.name).toFixed(2))} ${unit}`.trim();
         toast(
           event.side === "high" ? tr("%1: %2, über deiner Grenze von %3", row.name, value, at) : tr("%1: %2, unter deiner Grenze von %3", row.name, value, at),
           "warning",
