@@ -228,5 +228,51 @@
    "ko": "이전 파일은 그대로 있습니다:",
    "id": "File lama masih ada:"
   }
+ },
+ {
+  "context": "caruspex::DeleteData",
+  "de": "Die gespeicherten Einstellungen waren beschädigt",
+  "en": "The saved settings were damaged",
+  "tr": {
+   "es": "Los ajustes guardados estaban dañados",
+   "fr": "Les réglages enregistrés étaient endommagés",
+   "pt": "As definições guardadas estavam danificadas",
+   "it": "Le impostazioni salvate erano danneggiate",
+   "nl": "De opgeslagen instellingen waren beschadigd",
+   "pl": "Zapisane ustawienia były uszkodzone",
+   "cs": "Uložená nastavení byla poškozená",
+   "ru": "Сохранённые настройки были повреждены",
+   "uk": "Збережені налаштування було пошкоджено",
+   "tr": "Kaydedilen ayarlar hasarlıydı",
+   "ar": "كانت الإعدادات المحفوظة تالفة",
+   "hi": "सेव की गई सेटिंग्स खराब थीं",
+   "zh": "已保存的设置已损坏",
+   "ja": "保存されていた設定が破損していました",
+   "ko": "저장된 설정이 손상되었습니다",
+   "id": "Pengaturan yang tersimpan rusak"
+  }
+ },
+ {
+  "context": "caruspex::DeleteData",
+  "de": "Caruspex konnte sie nicht lesen und benutzt jetzt die Vorgaben. Bitte sieh die Einstellungen einmal durch, zum Beispiel Sprache und Ansicht.",
+  "en": "Caruspex could not read them and now uses the defaults. Please look through the settings once, for example language and appearance.",
+  "tr": {
+   "es": "Caruspex no pudo leerlos y ahora usa los valores predeterminados. Revisa los ajustes una vez, por ejemplo el idioma y la apariencia.",
+   "fr": "Caruspex n'a pas pu les lire et utilise maintenant les valeurs par défaut. Parcourez une fois les réglages, par exemple la langue et l'apparence.",
+   "pt": "O Caruspex não conseguiu lê-las e usa agora os valores predefinidos. Reveja as definições uma vez, por exemplo o idioma e a aparência.",
+   "it": "Caruspex non è riuscito a leggerle e ora usa i valori predefiniti. Controlla una volta le impostazioni, per esempio lingua e aspetto.",
+   "nl": "Caruspex kon ze niet lezen en gebruikt nu de standaardwaarden. Loop de instellingen een keer na, bijvoorbeeld taal en weergave.",
+   "pl": "Caruspex nie zdołał ich odczytać i używa teraz wartości domyślnych. Przejrzyj raz ustawienia, na przykład język i wygląd.",
+   "cs": "Caruspex je nedokázal přečíst a teď používá výchozí hodnoty. Projděte prosím jednou nastavení, například jazyk a vzhled.",
+   "ru": "Caruspex не смог их прочитать и теперь использует значения по умолчанию. Просмотрите настройки ещё раз, например язык и внешний вид.",
+   "uk": "Caruspex не зміг їх прочитати й тепер використовує типові значення. Перегляньте налаштування ще раз, наприклад мову та вигляд.",
+   "tr": "Caruspex bunları okuyamadı ve şimdi varsayılanları kullanıyor. Lütfen ayarlara bir kez göz at, örneğin dil ve görünüm.",
+   "ar": "لم يتمكن Caruspex من قراءتها ويستخدم الآن القيم الافتراضية. يُرجى مراجعة الإعدادات مرة واحدة، مثل اللغة والمظهر.",
+   "hi": "Caruspex उन्हें पढ़ नहीं सका और अब डिफ़ॉल्ट मान इस्तेमाल कर रहा है। कृपया सेटिंग्स एक बार देख लें, जैसे भाषा और रूप।",
+   "zh": "Caruspex 无法读取这些设置，现在使用默认值。请检查一遍设置，例如语言和外观。",
+   "ja": "Caruspex は設定を読み取れなかったため、現在は初期設定を使っています。言語や外観など、設定を一度確認してください。",
+   "ko": "Caruspex가 설정을 읽지 못해 지금은 기본값을 사용합니다. 언어와 모양 등 설정을 한 번 확인해 주세요.",
+   "id": "Caruspex tidak dapat membacanya dan sekarang memakai nilai bawaan. Periksa pengaturan sekali, misalnya bahasa dan tampilan."
+  }
  }
 ]
