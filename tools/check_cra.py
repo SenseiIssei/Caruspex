@@ -47,7 +47,7 @@ DOCUMENTS = ["scope", "requirements", "risk-assessment", "support", "user-inform
 CHECKS = {
     "build.yml": {
         "checks": ["python tools/check_cra.py", "python tools/gen_notices.py --check",
-                   "cargo clippy --workspace --all-targets -- -D warnings"],
+                   "cargo clippy --workspace --all-targets --keep-going -- -D warnings"],
         "sanitizers": ["-Zsanitizer=address", "-Zub-checks=yes", "toolchain: nightly-20"],
         "build": ["cargo test --workspace", "tools/smoke_test.sh"],
         "sbom": ["python tools/sbom.py --check", "python tools/sbom.py --out"],

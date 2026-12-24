@@ -188,7 +188,8 @@ jobs:
           retention-days: 7
 
       - name: Lints
-        run: cargo clippy --workspace --all-targets -- -D warnings
+        # --keep-going: a new Rust version shows all its findings in one run.
+        run: cargo clippy --workspace --all-targets --keep-going -- -D warnings
 
   # AddressSanitizer (with LeakSanitizer) on the tests of the modules with
   # unsafe code: the J2534 crate, SocketCAN in caruspex-net (over a virtual
