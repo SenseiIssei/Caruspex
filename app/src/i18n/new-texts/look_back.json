@@ -1,0 +1,71 @@
+[
+ {
+  "context": "caruspex::LookBack",
+  "de": "Letzte Minuten speichern",
+  "en": "Save the last minutes",
+  "tr": {
+   "es": "Guardar los últimos minutos",
+   "fr": "Enregistrer les dernières minutes",
+   "pt": "Salvar os últimos minutos",
+   "it": "Salva gli ultimi minuti",
+   "nl": "Laatste minuten opslaan",
+   "pl": "Zapisz ostatnie minuty",
+   "cs": "Uložit poslední minuty",
+   "ru": "Сохранить последние минуты",
+   "uk": "Зберегти останні хвилини",
+   "tr": "Son dakikaları kaydet",
+   "ar": "حفظ الدقائق الأخيرة",
+   "hi": "पिछले मिनट सहेजें",
+   "zh": "保存最近几分钟",
+   "ja": "直前の数分を保存",
+   "ko": "최근 몇 분 저장",
+   "id": "Simpan menit-menit terakhir"
+  }
+ },
+ {
+  "context": "caruspex::LookBack",
+  "de": "Caruspex merkt sich bei jeder Messung die letzten Minuten, höchstens zehn.",
+  "en": "During every measurement Caruspex remembers the last minutes, ten at most.",
+  "tr": {
+   "es": "En cada medición Caruspex recuerda los últimos minutos, diez como máximo.",
+   "fr": "À chaque mesure, Caruspex garde en mémoire les dernières minutes, dix au plus.",
+   "pt": "Em cada medição, o Caruspex guarda os últimos minutos, no máximo dez.",
+   "it": "A ogni misurazione Caruspex ricorda gli ultimi minuti, al massimo dieci.",
+   "nl": "Bij elke meting onthoudt Caruspex de laatste minuten, hoogstens tien.",
+   "pl": "Przy każdym pomiarze Caruspex pamięta ostatnie minuty, najwyżej dziesięć.",
+   "cs": "Při každém měření si Caruspex pamatuje poslední minuty, nejvýše deset.",
+   "ru": "При каждом измерении Caruspex запоминает последние минуты, не более десяти.",
+   "uk": "Під час кожного вимірювання Caruspex запам'ятовує останні хвилини, щонайбільше десять.",
+   "tr": "Caruspex her ölçümde son dakikaları hatırlar, en fazla on dakika.",
+   "ar": "يتذكر Caruspex في كل قياس الدقائق الأخيرة، عشر دقائق كحد أقصى.",
+   "hi": "हर माप के दौरान Caruspex पिछले कुछ मिनट याद रखता है, ज़्यादा से ज़्यादा दस।",
+   "zh": "每次测量时,Caruspex 都会记住最近几分钟,最多十分钟。",
+   "ja": "測定中、Caruspex は直前の数分を記憶します(最大10分)。",
+   "ko": "측정할 때마다 Caruspex는 최근 몇 분을 기억합니다. 최대 10분입니다.",
+   "id": "Pada setiap pengukuran Caruspex mengingat menit-menit terakhir, paling lama sepuluh menit."
+  }
+ },
+ {
+  "context": "caruspex::LookBack",
+  "de": "Hat das Auto gerade geruckelt? Caruspex merkt sich bei jeder Messung die letzten Minuten, höchstens zehn. Halte an und speichere sie, bevor du neu verbindest.",
+  "en": "Did the car just jerk? During every measurement Caruspex remembers the last minutes, ten at most. Stop and save them before you connect again.",
+  "tr": {
+   "es": "¿El coche acaba de dar un tirón? En cada medición Caruspex recuerda los últimos minutos, diez como máximo. Para y guárdalos antes de volver a conectar.",
+   "fr": "La voiture vient d'avoir un à-coup ? À chaque mesure, Caruspex garde en mémoire les dernières minutes, dix au plus. Arrêtez-vous et enregistrez-les avant de vous reconnecter.",
+   "pt": "O carro acabou de dar um tranco? Em cada medição, o Caruspex guarda os últimos minutos, no máximo dez. Pare e salve-os antes de conectar de novo.",
+   "it": "L'auto ha appena dato uno strattone? A ogni misurazione Caruspex ricorda gli ultimi minuti, al massimo dieci. Fermati e salvali prima di ricollegarti.",
+   "nl": "Schokte de auto net? Bij elke meting onthoudt Caruspex de laatste minuten, hoogstens tien. Stop en sla ze op voordat je opnieuw verbindt.",
+   "pl": "Auto właśnie szarpnęło? Przy każdym pomiarze Caruspex pamięta ostatnie minuty, najwyżej dziesięć. Zatrzymaj się i zapisz je, zanim połączysz się ponownie.",
+   "cs": "Auto sebou právě škublo? Při každém měření si Caruspex pamatuje poslední minuty, nejvýše deset. Zastav a ulož je, než se znovu připojíš.",
+   "ru": "Машина только что дёрнулась? При каждом измерении Caruspex запоминает последние минуты, не более десяти. Остановитесь и сохраните их до нового подключения.",
+   "uk": "Авто щойно смикнулося? Під час кожного вимірювання Caruspex запам'ятовує останні хвилини, щонайбільше десять. Зупиніться і збережіть їх перед новим підключенням.",
+   "tr": "Araba az önce sarsıldı mı? Caruspex her ölçümde son dakikaları hatırlar, en fazla on dakika. Yeniden bağlanmadan önce dur ve kaydet.",
+   "ar": "هل اهتزت السيارة للتو؟ يتذكر Caruspex في كل قياس الدقائق الأخيرة، عشر دقائق كحد أقصى. توقف واحفظها قبل أن تتصل من جديد.",
+   "hi": "क्या कार ने अभी झटका दिया? हर माप के दौरान Caruspex पिछले कुछ मिनट याद रखता है, ज़्यादा से ज़्यादा दस। रुकें और दोबारा जोड़ने से पहले उन्हें सहेज लें।",
+   "zh": "车子刚才抖动了吗?每次测量时,Caruspex 都会记住最近几分钟,最多十分钟。请停车并在重新连接之前保存。",
+   "ja": "今、車がガクッとしましたか?測定中、Caruspex は直前の数分を記憶します(最大10分)。停車して、再接続する前に保存してください。",
+   "ko": "방금 차가 덜컥거렸나요? 측정할 때마다 Caruspex는 최근 몇 분을 기억합니다. 최대 10분입니다. 차를 세우고 다시 연결하기 전에 저장하세요.",
+   "id": "Mobil baru saja tersentak? Pada setiap pengukuran Caruspex mengingat menit-menit terakhir, paling lama sepuluh menit. Berhentilah dan simpan sebelum menghubungkan lagi."
+  }
+ }
+]

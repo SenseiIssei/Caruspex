@@ -180,3 +180,5 @@
 .drive-glass-row small { font-size: 0.45em; }
 .drive-glass .warn, .drive-glass-warning { color: #ffc233; }
 .drive-glass-warning { font-size: min(8vh, 5vw); font-weight: 700; line-height: 1.2; text-align: center; }
+.drive-back { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 14px; }
+.drive-back .hint { flex: 1 1 260px; }
