@@ -259,6 +259,8 @@ fn the_live_loop_sends_ten_events_a_second_and_loses_nothing() {
     sink.take();
     let ticks = |worker: &mut Worker, job: Job| {
         worker.handle(job);
+        // The window always sends the list of own values too, here an empty one.
+        worker.handle(Job::StartCustomPoll(vec![]));
         for _ in 0..12 {
             std::thread::sleep(Duration::from_millis(5));
             worker.poll_tick();
