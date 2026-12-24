@@ -511,7 +511,7 @@ fn wrong_scalings_of_obdb_are_corrected() {
             .iter()
             .filter(|p| p.repo == "Ram-2500")
             .flat_map(|p| obdb_pack_pids(&p.id))
-            .find(|p| p.name == name && p.no_value.from_above.is_some())
+            .find(|p| plain_name(&p.name) == name && p.no_value.from_above.is_some())
             .unwrap_or_else(|| panic!("{name}"));
         let read = |low: u8| {
             let answer: Vec<u8> = (0..40)
@@ -1326,7 +1326,8 @@ fn extended_session_values_are_of_the_units_meant_for_it_only() {
             }
             assert!(p.request.starts_with("22"), "{} {}", pack.id, p.request);
             if pack.repo == "Porsche-Taycan" && p.header != "7E0" {
-                taycan.insert((p.header.clone(), p.request.clone(), p.name.clone()), p);
+                let name = plain_name(&p.name).to_string();
+                taycan.insert((p.header.clone(), p.request.clone(), name), p);
                 continue;
             }
             assert_eq!(p.header, "7E0", "{} {}", pack.id, p.name);
