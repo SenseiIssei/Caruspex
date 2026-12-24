@@ -44,10 +44,16 @@ enum Message {
 /// The first bus of a GVRET board; on the Macchina boards that is the CAN
 /// bus on pins 6 and 14 of the socket.
 pub struct GvretLink {
-    serial: Box<dyn Transport>,
-    buffer: Vec<u8>,
+    port: Port,
     /// Set up as the board was found, put back when it is let go.
     before: Option<[u32; 2]>,
+}
+
+/// The port with what was read from it. On its own, so that
+/// [`GvretLink::probe`] can give the port back.
+struct Port {
+    serial: Box<dyn Transport>,
+    buffer: Vec<u8>,
 }
 
 /// Takes the first message off the front of `buffer`; bytes that belong to
@@ -126,20 +132,21 @@ impl GvretLink {
     /// Asks the port whether a GVRET board is on it. Gives the port back if
     /// not: the question is noise for any other adapter.
     pub fn probe(serial: Box<dyn Transport>) -> Result<Self, Box<dyn Transport>> {
-        let mut link = GvretLink {
+        let mut port = Port {
             serial,
             buffer: Vec::new(),
-            before: None,
         };
-        link.serial.flush_input();
+        port.serial.flush_input();
         let question = [BINARY_MODE, BINARY_MODE, START, ALIVE];
-        if link.serial.write(&question) && link.wait(|m| matches!(m, Message::Alive)).is_some() {
-            Ok(link)
+        if port.serial.write(&question) && port.wait(|m| matches!(m, Message::Alive)).is_some() {
+            Ok(GvretLink { port, before: None })
         } else {
-            Err(link.serial)
+            Err(port.serial)
         }
     }
+}
 
+impl Port {
     /// The next message, without waiting longer than until `deadline`.
     fn next(&mut self, deadline: u64) -> Option<Message> {
         loop {
@@ -201,7 +208,7 @@ impl RateLink for GvretLink {
         };
         let before = match self.before {
             Some(before) => before,
-            None => self.buses().ok_or_else(silent)?,
+            None => self.port.buses().ok_or_else(silent)?,
         };
         self.before = Some(before);
         let mut wanted = FLAGS_VALID | ENABLED | (bitrate & RATE_MASK);
@@ -209,18 +216,18 @@ impl RateLink for GvretLink {
             wanted |= LISTEN_ONLY;
         }
         // The second bus keeps its settings.
-        if !self.set_buses([wanted, before[1]]) {
+        if !self.port.set_buses([wanted, before[1]]) {
             return Err(silent());
         }
         // Asked back: a board that does not know "listen only" would take
         // part in the bus at a bit rate that is only being tried.
-        let now = self.buses().ok_or_else(silent)?[0];
+        let now = self.port.buses().ok_or_else(silent)?[0];
         // Frames from before the change are of the old bit rate.
-        self.buffer.clear();
+        self.port.buffer.clear();
         if now == wanted {
             return Ok(());
         }
-        self.set_buses(before);
+        self.port.set_buses(before);
         if now & RATE_MASK != bitrate {
             return Err(StartError::BitRate(
                 l(
@@ -245,31 +252,31 @@ impl CanLink for GvretLink {
         out.extend_from_slice(&[0, frame.data.len() as u8]);
         out.extend_from_slice(&frame.data);
         out.push(0);
-        self.serial.write(&out)
+        self.port.serial.write(&out)
     }
 
     fn receive(&mut self, timeout_ms: u64) -> Option<CanFrame> {
         let deadline = now_ms() + timeout_ms;
         loop {
-            if let Message::Frame(frame) = self.next(deadline)? {
+            if let Message::Frame(frame) = self.port.next(deadline)? {
                 return Some(frame);
             }
         }
     }
 
     fn name(&self) -> String {
-        format!("GVRET {}", self.serial.name())
+        format!("GVRET {}", self.port.serial.name())
     }
 
     fn lost(&mut self) -> bool {
-        self.serial.lost()
+        self.port.serial.lost()
     }
 }
 
 impl Drop for GvretLink {
     fn drop(&mut self) {
         if let Some(before) = self.before {
-            self.set_buses(before);
+            self.port.set_buses(before);
         }
     }
 }
