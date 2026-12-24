@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import catalog from "../api/mock/data/catalog.json";
 import before from "./fixtures/models-0.31.0.txt?raw";
-import { identifyGeneration, identifyVin, modelKey, RENAMED } from "./vehicleIdentity";
+import { currentKey, identifyGeneration, identifyVin, modelKey, RENAMED } from "./vehicleIdentity";
 
 describe("the name of a car from its VIN", () => {
   it("names the sister brands of a shared code and leaves the brand open", async () => {
@@ -43,6 +43,13 @@ describe("the name of a car from its VIN", () => {
     expect(picked.choices).toHaveLength(car.choices.length);
     // A choice this VIN does not fit does not count.
     expect((await identifyVin(vin, "Audi|A2|8Z")).title).toBe(car.title);
+  });
+
+  it("takes the owner's word under the name an older catalog had", async () => {
+    const vin = "KPBXXXXXXPP000001";
+    expect((await identifyVin(vin, "SsangYong|Torres|I")).generation?.generation).toBe("J100");
+    expect(currentKey("Mazda|121|DW")).toBe("Mazda|121|Fiesta");
+    expect(currentKey("Mazda|Demio|DW")).toBe("Mazda|Demio|DW");
   });
 
   it("asks nothing when only one model fits", async () => {

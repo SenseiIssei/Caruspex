@@ -102,7 +102,14 @@ export const RENAMED: Record<string, string> = {
   "SsangYong|Torres|I": "SsangYong|Torres|J100",
   // Two bodies in one row in 0.32.0.
   "Škoda|Rapid (Russia and China)|NH": "Škoda|Rapid (China)|NH",
+  // DW is the code of the Demio, this one is a Ford Fiesta.
+  "Mazda|121|DW": "Mazda|121|Fiesta",
 };
+
+// The name a noted model has today.
+export function currentKey(saved: string): string {
+  return RENAMED[saved] ?? saved;
+}
 
 // `chosen` is the model the owner picked for this VIN before (modelKey), it
 // counts as long as the VIN still fits it.
@@ -128,7 +135,7 @@ export async function identifyVin(vinText: string, chosen = ""): Promise<Identif
     const [info, match] = await Promise.all([call("decode_vin", { vin }), call("match_vin", { vin })]);
     const fits = [...(match?.generation ? [match.generation] : []), ...(match?.alternatives ?? [])];
     const choices = fits.length > 1 ? fits : [];
-    const picked = choices.find((g) => modelKey(g) === (RENAMED[chosen] ?? chosen));
+    const picked = choices.find((g) => modelKey(g) === currentKey(chosen));
     if (picked) return { ...(await identifyGeneration(picked, match?.year ?? 0)), choices };
     if (match?.generation) {
       const out = await identifyGeneration(match.generation, match.year);
