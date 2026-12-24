@@ -14,7 +14,7 @@ use caruspex_vehicles::vin::{VinInfo, decode_vin};
 use serde_json::{Map, Value, json};
 
 use crate::Config;
-use crate::clean::{Private, from_car};
+use crate::clean::{Private, file_name, from_car};
 use crate::clear::Pending;
 use crate::lookup::{self, code_row};
 use crate::sources::{DEMO, Hardware, RECORDING, open_demo, open_recording, recordings};
@@ -234,6 +234,11 @@ impl Session {
         let found = list.iter().any(|a| a["likely"] == true);
         list.push(row(DEMO, "Built-in demo car, not a real one", false));
         for (name, _) in recordings(&self.config.recordings) {
+            let name = if self.private.full_ids {
+                name
+            } else {
+                file_name(&name)
+            };
             list.push(row(
                 &format!("{RECORDING}{name}"),
                 "Recording of an earlier session",

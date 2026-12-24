@@ -38,6 +38,12 @@ Si quelque chose ne marche pas ou si Caruspex plante, **Signaler un problème** 
 
 Caruspex ne peut pas encore envoyer de rapports lui-même, car il n'y a pas encore de serveur pour cela. Dès qu'il y en aura un, la fenêtre proposera aussi **Envoyer anonymement**. Avant cela, cette page indiquera qui exploite le serveur, où il se trouve et combien de temps les rapports sont conservés.
 
+## Programmes d'IA (serveur MCP)
+
+À partir de la version 0.33, l'outil en ligne de commande `caruspex_cli` peut servir de serveur MCP à des programmes d'IA comme Claude Desktop. Il ne tourne que si vous l'y inscrivez vous-même. Caruspex n'envoie toujours rien sur Internet, mais il remet ses réponses au programme d'IA, et la plupart de ces programmes les transmettent au fournisseur de l'IA.
+
+Ces réponses contiennent les codes défaut, les valeurs en direct, la marque, le modèle et l'année de la voiture, des numéros de pièce et un VIN raccourci. Le VIN complet et les numéros de série n'y figurent que si vous lancez le serveur avec `--full-ids`. Le garage n'est jamais lu. Ce que le fournisseur de l'IA fait des réponses est indiqué dans sa propre politique de confidentialité.
+
 ## Partager des enregistrements sans données personnelles
 
 Les enregistrements de vraies voitures aident à améliorer Caruspex pour plus de voitures. **Partager l'enregistrement** prépare une copie et vous montre exactement ce qui reste et ce qui part :

@@ -16,6 +16,7 @@ const TEXT_LIMIT: usize = 1500;
 const CAR_TEXT_LIMIT: usize = 80;
 /// Characters kept of a VIN: maker, model and model year.
 const VIN_KEEP: usize = 11;
+const VIN_LENGTH: usize = 17;
 
 /// What must not leave in full.
 #[derive(Clone, Debug, Default)]
@@ -84,6 +85,27 @@ impl Private {
 /// A text out of the car or a recording.
 pub fn from_car(text: &str) -> String {
     printable(text.trim(), CAR_TEXT_LIMIT)
+}
+
+/// The name of a file as it may be shown. People name files after the VIN in
+/// any spelling and with other letters next to it, so every long run of
+/// letters and digits together is shortened, not only what looks like one.
+pub fn file_name(name: &str) -> String {
+    let mut out = String::with_capacity(name.len());
+    for run in name.split_inclusive(|c: char| !c.is_ascii_alphanumeric()) {
+        let word = run.trim_end_matches(|c: char| !c.is_ascii_alphanumeric());
+        if word.len() >= VIN_LENGTH
+            && word.bytes().any(|b| b.is_ascii_digit())
+            && word.bytes().any(|b| b.is_ascii_alphabetic())
+        {
+            out.push_str(&word[..VIN_KEEP]);
+            out.push_str(&"*".repeat(word.len() - VIN_KEEP));
+            out.push_str(&run[word.len()..]);
+        } else {
+            out.push_str(run);
+        }
+    }
+    mask_private(&out)
 }
 
 /// Without control characters, line breaks and the invisible characters that
@@ -156,6 +178,20 @@ mod tests {
             private(false, "").text("WVWZZZ1KZ6W000001"),
             "WVWZZZ1KZ6W******"
         );
+    }
+
+    #[test]
+    fn a_vin_in_a_file_name_is_found_in_any_spelling() {
+        for (name, shown) in [
+            ("demo-uds.jsonl", "demo-uds.jsonl"),
+            ("20261224-101500 golf.jsonl", "20261224-101500 golf.jsonl"),
+            ("wvwzzz1kz6w000001.jsonl", "wvwzzz1kz6w******.jsonl"),
+            ("a_WVWZZZ1KZ6W000001_b", "a_WVWZZZ1KZ6W******_b"),
+            ("vinWVWZZZ1KZ6W000001", "vinWVWZZZ1K*********"),
+            ("Käfer", "Käfer"),
+        ] {
+            assert_eq!(file_name(name), shown);
+        }
     }
 
     #[test]

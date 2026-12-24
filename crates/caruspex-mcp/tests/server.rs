@@ -402,6 +402,25 @@ fn a_recording_is_read_like_a_car() {
     p.end();
 }
 
+/// People name recordings after the car.
+#[test]
+fn a_vin_in_the_name_of_a_recording_is_shortened_and_still_opens() {
+    let folder = Folder::new("names");
+    std::fs::create_dir_all(&folder.0).unwrap();
+    let demo = recordings().recordings[0].join("demo.jsonl");
+    std::fs::copy(demo, folder.0.join("wvwzzz1kz6w000001.jsonl")).unwrap();
+    let config = Config {
+        recordings: vec![folder.0.clone()],
+        ..Config::default()
+    };
+    let mut p = Program::legacy(config, json!({}));
+    let list = p.good("list_adapters", json!({})).to_string();
+    assert!(!list.contains("000001"), "{list}");
+    assert!(list.contains("recording:wvwzzz1kz6w******.jsonl"), "{list}");
+    p.connect("recording:wvwzzz1kz6w******.jsonl");
+    p.end();
+}
+
 #[test]
 fn only_released_recordings_are_opened() {
     let mut p = Program::legacy(recordings(), json!({}));

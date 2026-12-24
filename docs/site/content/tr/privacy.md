@@ -38,6 +38,12 @@ Bir şey çalışmazsa veya Caruspex çökerse **Sorun bildir** bilgisayarınız
 
 Caruspex raporları henüz kendisi gönderemez, çünkü bunun için henüz bir sunucu yok. Sunucu olduğunda pencerede **Anonim gönder** de görünür. Bundan önce bu sayfa sunucuyu kimin işlettiğini, nerede olduğunu ve raporların ne kadar saklandığını belirtir.
 
+## Yapay zekâ programları (MCP sunucusu)
+
+0.33 sürümünden itibaren komut satırı aracı `caruspex_cli`, Claude Desktop gibi yapay zekâ programları için MCP sunucusu olarak çalışabilir. Yalnızca onu oraya kendiniz eklerseniz çalışır. Caruspex bu sırada da internete hiçbir şey göndermez, ancak yanıtlarını yapay zekâ programına verir ve bu programların çoğu yanıtları yapay zekânın sağlayıcısına iletir.
+
+Bu yanıtlarda arıza kodları, canlı değerler, aracın markası, modeli ve yılı, parça numaraları ve kısaltılmış VIN bulunur. Tam VIN ve seri numaraları yalnızca sunucuyu `--full-ids` ile başlatırsanız yer alır. Garaj hiçbir zaman okunmaz. Yapay zekâ sağlayıcısının yanıtlarla ne yaptığı kendi gizlilik politikasında yazar.
+
 ## Kayıtları kişisel veri olmadan paylaşma
 
 Gerçek araçlardan alınan kayıtlar Caruspex'i daha fazla araç için daha iyi yapmaya yardımcı olur. **Kaydı paylaş** bir kopya hazırlar ve neyin kalıp neyin gittiğini size tam olarak gösterir:

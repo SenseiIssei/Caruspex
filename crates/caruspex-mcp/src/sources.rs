@@ -11,6 +11,8 @@ use caruspex_link::Transport;
 use caruspex_link::elm327::{PROTOCOL_ORDER_CAN_FIRST, PROTOCOL_ORDER_KLINE_FIRST};
 use caruspex_record::{ReplayPacing, ReplayTransport};
 
+use crate::clean::file_name;
+
 /// One way to a car, as `list_adapters` shows it.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Adapter {
@@ -105,7 +107,17 @@ pub fn recordings(released: &[PathBuf]) -> Vec<(String, PathBuf)> {
 
 pub fn open_recording(released: &[PathBuf], name: &str) -> Result<Opened, String> {
     let list = recordings(released);
-    let Some((_, path)) = list.iter().find(|(known, _)| known == name) else {
+    // A name with a VIN in it was shown shortened and comes back like that.
+    let mut fitting = list
+        .iter()
+        .filter(|(known, _)| known == name || file_name(known) == name);
+    let found = fitting.next();
+    if fitting.next().is_some() {
+        return Err(
+            "Several recordings have this shortened name. The person can rename them.".into(),
+        );
+    }
+    let Some((_, path)) = found else {
         return Err(if released.is_empty() {
             "No folder with recordings was released. The person can start the server with --allow-recordings FOLDER.".into()
         } else {
