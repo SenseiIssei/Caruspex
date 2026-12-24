@@ -8,7 +8,8 @@
 
 ## Checks
 
-The CI runs all of these. Tick what you ran yourself (see CONTRIBUTING.md, "What a pull request must pass").
+Only a text, a translation or a data row? Leave the boxes empty, the CI runs all of these for you.
+Otherwise tick what you ran yourself (see CONTRIBUTING.md, "What a pull request must pass").
 `bash tools/check_all.sh` runs every one of them in one go and lists what failed.
 
 - [ ] `cargo fmt --all --check`

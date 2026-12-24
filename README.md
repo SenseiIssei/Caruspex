@@ -7,10 +7,10 @@
 [![Build](https://github.com/SenseiIssei/Caruspex/actions/workflows/build.yml/badge.svg)](https://github.com/SenseiIssei/Caruspex/actions/workflows/build.yml)
 ![Rust](https://img.shields.io/badge/Rust-2024-orange)
 ![Tauri 2](https://img.shields.io/badge/Tauri-2-24c8db)
-![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey)
+![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20macOS%20%7C%20Android-lightgrey)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-Free, open-source vehicle diagnostics for every car brand, on Windows, Linux and macOS.
+Free, open-source vehicle diagnostics for every car brand, on Windows, Linux, macOS and Android.
 Plug in a cheap ELM327 or another common adapter, then read and clear fault codes, watch live data,
 check emission readiness and the battery, and see in plain words what a code means and whether the car
 is still safe to drive. Beyond standard OBD-II, Caruspex talks to every control unit over UDS, to BMW over
@@ -46,11 +46,13 @@ Caruspex lists what it found, one click connects. It reads; it only clears fault
 <!-- docs -->
 **Documentation:** [install, first steps, every adapter and interface, privacy, FAQ](https://senseiissei.github.io/Caruspex/en/index.html), in all 18 languages.
 
+**Wiki:** [every page of the app, all adapters, the command line and how Caruspex is built](https://github.com/SenseiIssei/Caruspex/wiki).
+
 **Without installing:** [Caruspex Web](https://senseiissei.github.io/Caruspex/web/index.html?lang=en) reads and clears fault codes in Chrome or Edge (prototype), and the [fault code database](https://senseiissei.github.io/Caruspex/en/dtc/index.html) explains more than 3,400 generic codes, each on its own page.
 <!-- /docs -->
 
 <!-- contrib -->
-**Contributing:** code, translations and test reports are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
+**Contributing:** code, translations and test reports are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md). Questions, ideas and talk about your car go into the [Discussions](https://github.com/SenseiIssei/Caruspex/discussions).
 <!-- /contrib -->
 
 <!-- ask -->
@@ -69,7 +71,7 @@ forced per run with `--language fr` and so on. How translations are made and che
 
 ### Knows the car
 - After connecting, Caruspex reads the VIN and tells you which car it is: make, model, generation, model year.
-- A catalog of more than 2,100 model generations from 94 brands, 1980 to today, including brands that no longer exist.
+- A catalog of more than 8,600 model generations from 569 brands, 1980 to today, including brands that no longer exist.
 - For every generation: which diagnostic connector, where it sits, which protocol, and whether OBD-II, a KKL cable or only the maker's own tools will work.
 - A VIN checker for any VIN: manufacturer, country, model year, check digit, model code.
 - A garage that recognises every car by its VIN and keeps the history of its checks and odometer readings.
@@ -157,14 +159,17 @@ Caruspex finds out by itself what is plugged in and what the car speaks.
 | ELM327 over USB, Bluetooth, Bluetooth LE, Wi-Fi | cheap ELM327, Vgate, vLinker, Veepeak | serial port, paired or direct BLE, TCP |
 | STN chips | OBDLink SX, EX, MX+, CX | as ELM327, with faster timing |
 | SAE J2534 PassThru | Tactrix OpenPort 2.0, Mongoose, VCX Nano, Scanmatik, Godiag, VAS 5054A in J2534 mode | the maker's 64-bit driver, CAN with ISO-TP done by Caruspex |
-| SLCAN / Lawicel | CANable, USBtin, CANUSB | serial port, found by the automatic port search |
+| SLCAN / Lawicel | CANable, USBtin, CANUSB | serial port, found by the automatic port search; boards that offer it over Wi-Fi, also on a phone |
+| candleLight (Windows, macOS) | CANable, CANtact | straight over USB, no driver to install |
+| GVRET | Macchina M2 and A0, ESP32RET | serial port or Wi-Fi, the latter also on a phone |
 | SocketCAN (Linux) | PEAK PCAN-USB, Kvaser, CANable with candleLight, Raspberry Pi CAN hats | can0 and friends |
 | KKL cable (VAG 409.1) | FTDI or CP2102 cables | K-Line, KWP1281 and KWP2000 |
-| ENET cable | BMW and Mini from the F series | HSFZ over Ethernet |
+| ENET cable or Wi-Fi adapter | BMW and Mini from the F series | HSFZ over Ethernet, or over the adapter's own Wi-Fi, also on a phone |
 | DoIP cable | many cars from about 2016 | ISO 13400 over Ethernet |
 
 On every one of them the same functions work: OBD-II and OBD on UDS, every control unit over UDS, BMW
-addressing, listening to broadcast values (Tesla), recording and replay.
+addressing, listening to broadcast values (Tesla), recording and replay. CAN and ENET over Wi-Fi have only been
+tried against simulated devices so far, not with real hardware.
 
 ![Connect](docs/screenshot-connect.png)
 
@@ -280,11 +285,11 @@ VW, Audi, Seat and Skoda from about 2004 to 2012 use VW TP 2.0 over CAN. The app
 - **One set of translations**: the core and the interface share the same translation files in
   `translations/<code>/`, in 18 languages. The core looks its texts up by the English text, the interface builds
   its catalogs from the same files.
-- **Recognises every car**: a VIN decoder with 365 manufacturer codes and a catalog of more than 2,100
+- **Recognises every car**: a VIN decoder with 1,280 manufacturer codes and a catalog of more than 8,600
   model generations since 1980 tell which car is connected and what works with it.
 - **Built-in demo car**: an in-process ELM327 with an engine and a gearbox on CAN, so everything can be tried
   without hardware.
-- **Generated data, not hand-typed**: about 9,700 trouble codes, many of them computed from regular code families
+- **Generated data, not hand-typed**: about 16,000 trouble codes, many of them computed from regular code families
   (per cylinder, per bank, per oxygen sensor) by `tools/gen_dtc.py`.
 
 ## Tech stack
@@ -298,7 +303,7 @@ VW, Audi, Seat and Skoda from about 2004 to 2012 use VW TP 2.0 over CAN. The app
 | Build | Cargo workspace, npm for the interface |
 | Tests | `cargo test` against simulated ECUs, fake gateways and a fake J2534 driver |
 | Tooling | Python 3 (code and table generators, translation checks, ELM327 simulator) |
-| Platforms | Windows 10 and 11, Linux, macOS |
+| Platforms | Windows 10 and 11, Linux, macOS, Android |
 
 <!-- tested -->
 ## Tested with
@@ -331,7 +336,9 @@ Caruspex is a hobby project I work on in my free time. Some things I cannot do o
 - **Point me to free sources.** Manufacturer fault codes (for example BMW, Opel, Renault, PSA and Volvo), the exact spot of the OBD socket and signals for more cars only go in from sources that may be used freely (CC0, CC BY, CC BY-SA, MIT or public domain). If you know one, open an issue with the link. Telling me where the socket sits in your own car helps too.
 - **Improve a translation.** Caruspex speaks 18 languages, and no native speaker has checked most of them yet. If something reads oddly in your language, [translations/TRANSLATING.md](translations/TRANSLATING.md) shows how to fix it.
 - **Code.** Pull requests are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
-- **Buy me a coffee.** Caruspex is free and stays free. If it saved you a trip to the workshop, you can support it on [Ko-fi](https://ko-fi.com/senseiissei).
+- **Buy me a coffee.** Caruspex is free and stays free. If it saved you a trip to the workshop, you can support it on [GitHub Sponsors](https://github.com/sponsors/SenseiIssei) or [Ko-fi](https://ko-fi.com/senseiissei).
+
+[![Sponsors](https://senseiissei.github.io/Caruspex/sponsors.svg)](https://github.com/sponsors/SenseiIssei)
 <!-- /help -->
 
 ## Download
@@ -428,10 +435,10 @@ upstream and opens an issue with what is new.
 cargo test --workspace
 ```
 
-About 370 tests run in a few seconds, all without a car. They cover the ELM327 response parser, trouble-code
+About 1,260 tests run in a few minutes, all without a car. They cover the ELM327 response parser, trouble-code
 decoding, PID conversion, vehicle profiles and the VIN decoder, the OBD-II and UDS services against the demo car,
 full KWP1281 and KWP2000 sessions against simulated control units, ENET (HSFZ) and DoIP against fake gateways,
-SLCAN and the J2534 path against a fake driver, recordings and replay, and the analysis (health check, battery test,
+SLCAN, GVRET, candleLight and the J2534 path against fake devices and drivers, recordings and replay, and the analysis (health check, battery test,
 trip computer, performance timer). The command-line tests run the built `caruspex_cli` and compare its output with
 the golden files in `crates/caruspex-cli/tests/golden/`, which hold what the earlier C++ version printed for the same
 commands, so any difference to the old tool shows up.
@@ -531,7 +538,7 @@ crates/caruspex-vehicles/   VIN decoder and the vehicle catalog (brands, models,
 crates/caruspex-data/       Trouble codes, PIDs, control unit addresses, code-to-component mapping
 crates/caruspex-link/       Ways to the adapter (serial, TCP, Bluetooth LE), ELM327 driver, adapter check
 crates/caruspex-protocols/  OBD-II, UDS, KWP2000 and KWP1281 (K-Line, byte by byte)
-crates/caruspex-net/        BMW ENET (HSFZ), DoIP, SLCAN, SocketCAN, J2534 PassThru
+crates/caruspex-net/        BMW ENET (HSFZ), DoIP, SLCAN, GVRET, candleLight, SocketCAN, J2534 PassThru
 crates/caruspex-record/     Recordings and replay, custom values (Torque CSV, PID packs), JSON writer
 crates/caruspex-analysis/   Health check, drive cycle guide, trip computer, performance timer, battery test
 crates/caruspex-demo/       The built-in demo car: an ELM327 with simulated control units

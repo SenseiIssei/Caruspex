@@ -2,7 +2,7 @@
 // A2 (8Z)", the year, the right body for the picture and the brand for maker
 // codes. The catalog lookups come from the backend.
 import { call } from "../api";
-import type { BodyStyle, VehicleGenerationInfo } from "../api";
+import type { BodyStyle, CatalogMatch, VehicleGenerationInfo } from "../api";
 import { BodyType } from "../api";
 import { t } from "../i18n";
 
@@ -102,7 +102,23 @@ export const RENAMED: Record<string, string> = {
   "SsangYong|Torres|I": "SsangYong|Torres|J100",
   // Two bodies in one row in 0.32.0.
   "Škoda|Rapid (Russia and China)|NH": "Škoda|Rapid (China)|NH",
+  // DW is the code of the Demio, this one is a Ford Fiesta.
+  "Mazda|121|DW": "Mazda|121|Fiesta",
 };
+
+// The name a noted model has today.
+export function currentKey(saved: string): string {
+  return RENAMED[saved] ?? saved;
+}
+
+// What the vehicle page lists for a VIN. `pick` is null when the VIN only
+// narrows it down: none of them is shown as if it were the car. Null when the
+// VIN says too little for a list.
+export function vinHits(match: CatalogMatch): { list: VehicleGenerationInfo[]; pick: VehicleGenerationInfo | null } | null {
+  const pick = match.generation ?? null;
+  if (pick) return { list: [pick, ...match.alternatives.filter((g) => g.id !== pick.id)], pick };
+  return match.narrowed ? { list: match.alternatives, pick } : null;
+}
 
 // `chosen` is the model the owner picked for this VIN before (modelKey), it
 // counts as long as the VIN still fits it.
@@ -128,7 +144,7 @@ export async function identifyVin(vinText: string, chosen = ""): Promise<Identif
     const [info, match] = await Promise.all([call("decode_vin", { vin }), call("match_vin", { vin })]);
     const fits = [...(match?.generation ? [match.generation] : []), ...(match?.alternatives ?? [])];
     const choices = fits.length > 1 ? fits : [];
-    const picked = choices.find((g) => modelKey(g) === (RENAMED[chosen] ?? chosen));
+    const picked = choices.find((g) => modelKey(g) === currentKey(chosen));
     if (picked) return { ...(await identifyGeneration(picked, match?.year ?? 0)), choices };
     if (match?.generation) {
       const out = await identifyGeneration(match.generation, match.year);

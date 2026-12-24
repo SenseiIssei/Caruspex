@@ -16,7 +16,7 @@
 "c264": "Circuit du capteur BARO, entrée basse",
 "c265": "Plage/performance du circuit du capteur BARO",
 "c266": "Code défaut BMW. La description exacte figure dans le logiciel d'atelier (ISTA) ; les forums et les listes de défauts la retrouvent aussi grâce au code.",
-"c267": "Prise ronde BMW à 20 broches dans le compartiment moteur. Un ELM327 ne la comprend pas, il faut un outil de diagnostic BMW.",
+"c267": "Prise ronde BMW à 20 broches dans le compartiment moteur. Un ELM327 ne la comprend pas.",
 "c268": "Prise ronde BMW, 20 broches",
 "c269": "BMW/Mini",
 "c270": "BOL kWh",

@@ -4,6 +4,7 @@
 // translates them the same way.
 import { t } from "../../../i18n";
 import type { Level, LifetimeRow, UsedCarItemRow, UsedCarMileageRow, UsedCarRow, UsedCarSection } from "../../types";
+import { faultLevel } from "../advice";
 import { DEMO_VIN, FUEL_START, TANK_LITRES, simulate } from "../car";
 import { L } from "../core";
 import { lookupDtc } from "../dtc";
@@ -42,16 +43,6 @@ interface Fault {
 
 const normalise = (vin: string) => vin.replace(/[\s\-.*]/g, "").toUpperCase();
 const wellFormed = (vin: string) => /^[A-HJ-NPR-Z0-9]{17}$/.test(vin);
-
-// dtc_level of the worker: pending codes count one step lower.
-function dtcLevel(code: string, stored: boolean): Level {
-  const severity = lookupDtc(code).severity;
-  let level: Level = 1;
-  if (severity === 4) level = 3;
-  else if (severity === 3 || severity === 2) level = 2;
-  if (!stored && level === 2) level = 1;
-  return level;
-}
 
 interface Input {
   vin: string;
@@ -390,7 +381,7 @@ function evaluate(input: Input): UsedCarRow {
     add(
       "faults_pending",
       "faults",
-      1,
+      Math.max(1, ...pending.map((f) => f.level)) as Level,
       m("Vorläufige Fehler: %1", "Pending faults: %1", pending.length),
       m(
         "%1. Diese Fehler hat das Steuergerät einmal gesehen, aber noch nicht bestätigt. Sie können verschwinden oder zu gespeicherten Fehlern werden.",
@@ -532,7 +523,7 @@ async function usedCarCheck(papersVin: string): Promise<void> {
     code: r.code,
     text: r.text,
     kind: r.stored ? "stored" : pendingCodes.includes(r.code) ? "pending" : "permanent",
-    level: dtcLevel(r.code, r.stored),
+    level: faultLevel(lookupDtc(r.code).severity, r.stored || !pendingCodes.includes(r.code)),
   }));
 
   progress(L("Kilometerstand und letztes Löschen", "Mileage and last clearing"), 22);
@@ -591,6 +582,7 @@ export const usedCarHandlers: PartialHandlers = {
   read_lifetime: () => {
     emit("lifetime", { row: link.connected ? demoLifetime() : null });
   },
+  picked_model: () => undefined,
   run_used_car_check: ({ papersVin }) => {
     void usedCarCheck(papersVin);
   },

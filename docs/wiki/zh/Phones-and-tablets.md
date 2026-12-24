@@ -1,0 +1,38 @@
+<!-- en: 0dab13ce -->
+# 手机和平板
+
+手机应用和电脑版是同一个程序，只是布局适配了小屏幕。**Android 版和 iPhone 版都还没有用真实适配器在真实车辆上得到确认**，所以每一份报告都有帮助。
+
+## Android
+
+需要 64 位 ARM 设备上的 Android 7 或更新版本。安装方法见[安装](Installation.md#android)。
+
+| 能用 | 不能用 |
+|---|---|
+| WLAN、经典蓝牙、低功耗蓝牙 | KKL 线和 CAN 接口 |
+| 通过 OTG 线的 USB 适配器（FTDI、CH340、CP210x、PL2303） | 网线（ENET、DoIP） |
+| 演示车辆和记录 | 在后台测量 |
+
+- **权限**：Android 12 及更新版本会请求访问*附近设备*的权限。没有它就无法连接任何蓝牙适配器。如果你拒绝了，请在该应用的 Android 设置中允许。
+- **位置信息**：在 Android 11 及更早版本上，只有当应用可以使用位置且定位已开启时，系统才会显示新的蓝牙设备。Caruspex 不会读取你在哪里。已经配对的适配器不需要它也能用。
+- **WLAN 适配器** 没有互联网。如果 Android 问是否保持连接，请选是。
+- **文件**：记录和日志在应用自己的文档文件夹里。报告是 HTML 页面。
+- **更新**：应用会提示有新版本并打开发布页面。
+
+## iPhone 和 iPad
+
+应用通过 TestFlight 测试中，**还没有上架 App Store**。
+
+| 能用 | 不能用 |
+|---|---|
+| 低功耗蓝牙适配器，例如 Vgate iCar Pro BLE、带 LE 的 vLinker、OBDLink CX、Veepeak BLE | 经典蓝牙：需要 PIN 码的便宜插头、**OBDLink MX+ 和 LX** |
+| WLAN 适配器 | USB、KKL 和网线、CAN 接口 |
+| 演示车辆和记录 | |
+
+- iOS 会各询问一次**蓝牙**和**本地网络**权限。需要哪个取决于适配器，两者都可能需要。
+- 不要在 iOS 设置里配对适配器。低功耗蓝牙适配器在应用内查找。只有 OBDLink CX 会要求配对。
+- 文件在“文件”应用的“我的 iPhone”下的 "Caruspex" 中。
+
+## 帮忙测试
+
+有一份五分钟的测试清单，分别针对 [Android](../android.md#test-sheet-phone-and-adapter-in-five-minutes) 和 [iPhone](../ios.md#test-sheet-iphone-and-adapter-in-five-minutes)。

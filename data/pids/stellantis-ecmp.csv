@@ -1,7 +1,8 @@
 # Electric cars on the e-CMP platform of Stellantis: battery management (6B4,
 # answers on 694), vehicle control (6A2, answers on 682), motor control (6A6,
-# answers on 686) and charger (590, answers on 58F). Pack voltage, current,
-# battery health and the cells come with the OBDb pack of the car.
+# answers on 686), charger (590, answers on 58F), brakes (6AD, answers on 68D)
+# and power steering (6B5, answers on 695). Pack voltage, current, battery
+# health and the cells come with the OBDb pack of the car.
 #
 # Sources:
 #   Esco EV OBD Scanner car files by Esa Pelttari,
@@ -9,10 +10,13 @@
 #            EscoEvObdScanner/cars/stellantis-ecmp.json at commit 722f12c203
 #            (CC BY 4.0, creativecommons.org/licenses/by/4.0); changed:
 #            written as Torque equations, only the values listed here
-# Every value here is "confirmed" in the source, measured on one Opel Mokka-e
+#   evDash   github.com/nickn17/evDash, src/CarPeugeotE208.cpp at commit
+#            0f4ca24 (MIT), only the two insulation resistances
+# The values are "confirmed" in the first source, measured on one Opel Mokka-e
 # of 2023. The other cars share the platform; nobody proved the values there.
-# Not listed: states given as a number (gear, brake, charging). Not tested on
-# a car by us.
+# Named "unconfirmed" are the three the source only calls "reported": the mains
+# voltage and the two insulation resistances (these reach 60000 at most).
+# Not tested on a car by us.
 #
 #@ id: stellantis-ecmp
 #@ title_de: Opel Mokka-e und Corsa-e, Peugeot e-208 und e-2008, Citroën ë-C4, DS 3 E-Tense
@@ -43,3 +47,26 @@ High voltage at the motor control unit,HV motor,22DC06,INT16(A:B)/32,0,500,V,6A6
 Odometer (charger),Odo charger,22D49C,INT32(A:B:C:D),0,1000000,km,590,58F,Kilometerstand (Ladegerät),km Lader
 12 V voltage at the charger,12V charger,22D822,INT16(A:B)/100,6,18,V,590,58F,12-V-Spannung am Ladegerät,12 V Lader
 High voltage at the charger,HV charger,22D824,INT16(A:B),0,500,V,590,58F,Hochvoltspannung am Ladegerät,HV Lader
+# Source: Esco stellantis-ecmp.json, BMS 0xD47D and 0xD866
+Clock of the battery management (counts seconds),BMS clock,22D47D,INT32(A:B:C:D),0,2000000000,s,6B4,694,Uhr der Batteriesteuerung (zählt Sekunden),BMS-Uhr
+"Ready to drive (8 yes, 0 no)",Ready,22D866,A,0,8,,6B4,694,"Fahrbereit (8 ja, 0 nein)",Fahrbereit
+# Source: evDash CarPeugeotE208.cpp; Esco stellantis-ecmp.json, BMS 0xD87B and 0xD87C (reported)
+"Insulation resistance, positive side (unconfirmed)",Insul +,22D87B,INT32(A:B:C:D),0,60000,kΩ,6B4,694,"Isolationswiderstand, Plusseite (unbestätigt)",Isol. +
+"Insulation resistance, negative side (unconfirmed)",Insul -,22D87C,INT32(A:B:C:D),0,60000,kΩ,6B4,694,"Isolationswiderstand, Minusseite (unbestätigt)",Isol. -
+# Source: Esco stellantis-ecmp.json, VCU 0xD403, 0xD407, 0xD4E7, 0xD818, 0xD819, 0xD8AA, 0xD8C5 and 0xD8E6
+Brake pedal pressed (1 yes),Brake,22D403,A,0,1,,6A2,682,Bremspedal gedrückt (1 ja),Bremse
+Accelerator pedal,Accel,22D407,A/2,0,100,%,6A2,682,Fahrpedal,Fahrpedal
+"Gear selector (0 P, 1 R, 2 N, 3 D)",Gear,22D4E7,A,0,3,,6A2,682,"Wählhebel (0 P, 1 R, 2 N, 3 D)",Wählhebel
+"High voltage system (0 off, 3 ready to drive, 4 on, not ready)",HV state,22D818,A,0,4,,6A2,682,"Hochvoltsystem (0 aus, 3 fahrbereit, 4 an, nicht fahrbereit)",HV Zustand
+"Drive mode (2 Sport, 6 Normal, 7 Eco)",Drive mode,22D819,A,0,7,,6A2,682,"Fahrmodus (2 Sport, 6 Normal, 7 Eco)",Fahrmodus
+"Charging (0 charging or waiting, 2 finished, cable in, 3 no cable)",Charging,22D8AA,A,0,3,,6A2,682,"Laden (0 lädt oder wartet, 2 fertig, Kabel steckt, 3 kein Kabel)",Laden
+Parking brake applied (1 yes),Park brake,22D8C5,A,0,1,,6A2,682,Feststellbremse angezogen (1 ja),Feststellbr.
+High voltage at the vehicle control unit,HV VCU,22D8E6,INT16(A:B),0,500,V,6A2,682,Hochvoltspannung an der Fahrzeugsteuerung,HV VCU
+# Source: Esco stellantis-ecmp.json, charger 0xD854 and 0xD8AA
+"Charging cable plugged in (0 no, 100 yes)",Cable,22D854,A,0,100,,590,58F,"Ladekabel steckt (0 nein, 100 ja)",Ladekabel
+"Charging, from the charger (0 charging or waiting, 2 finished, cable in, 3 no cable)",Chg charger,22D8AA,A,0,3,,590,58F,"Laden, vom Ladegerät (0 lädt oder wartet, 2 fertig, Kabel steckt, 3 kein Kabel)",Laden Lader
+# Source: Esco stellantis-ecmp.json, charger 0xD82B (reported)
+Mains voltage while charging with AC (unconfirmed),Mains V,22D82B,INT16(A:B),0,260,V,590,58F,Netzspannung beim Laden mit Wechselstrom (unbestätigt),Netzspg.
+# Source: Esco stellantis-ecmp.json, ABS 0xD426 and power steering 0xD419
+"Parking brake applied, from the brakes (1 yes)",Park br ABS,22D426,A,0,1,,6AD,68D,"Feststellbremse angezogen, vom ABS (1 ja)",Feststb. ABS
+"Lane keeping assist (1 off, 2 on)",Lane assist,22D419,A,0,2,,6B5,695,"Spurhalteassistent (1 aus, 2 an)",Spurassist.

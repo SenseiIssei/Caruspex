@@ -52,6 +52,7 @@ describe("a backup of the garage", () => {
     model: "Volkswagen|Bora|I",
     xrayModel: "C:/models/bora.glb",
     xrayModelTurned: true,
+    cleared: { when: "2026-12-01T09:00:00", codes: [{ code: "P0420", text: "Catalyst" }, { code: "P0171", text: "Too lean", back: "2026-12-01T10:00:00" }] },
   };
 
   it("brings a car back as it was", () => {
@@ -66,7 +67,8 @@ describe("a backup of the garage", () => {
   });
 
   it("changes nothing the owner has said since", () => {
-    const now: GarageCar = { ...car(VIN, "2026-12-20T10:00:00", { kind: "ble", device: "AA:BB" }), model: "Volkswagen|Golf|IV", xrayModel: "C:/golf.glb" };
+    const now: GarageCar = { ...car(VIN, "2026-12-20T10:00:00", { kind: "ble", device: "AA:BB" }), model: "Volkswagen|Golf|IV", xrayModel: "C:/golf.glb",
+      cleared: { when: "2026-12-19T10:00:00", codes: [{ code: "P0300", text: "Misfire" }] } };
     garageStore.set({ cars: [now], loaded: true });
     importGarage(serialiseGarage([full]));
     expect(garageStore.get().cars).toEqual([now]);
@@ -82,5 +84,14 @@ describe("a backup of the garage", () => {
     expect(first!.connection).toEqual({ kind: "serial", device: "COM7" });
     expect(second).not.toHaveProperty("xrayModel");
     expect(second).not.toHaveProperty("connection");
+  });
+
+  it("takes only a clearing the backend can read", () => {
+    const codes = [null, { code: 7, text: "x" }, { code: "P0420", text: 5, back: 3 }];
+    garageStore.set({ cars: [], loaded: true });
+    importGarage(JSON.stringify({ cars: [{ vin: VIN, cleared: { when: "2026-12-01", codes } }, { vin: "X", cleared: { when: 1, codes } }, { vin: "Y", cleared: "no" }] }));
+    const [first, ...others] = garageStore.get().cars;
+    expect(first!.cleared).toEqual({ when: "2026-12-01", codes: [{ code: "P0420", text: "" }] });
+    for (const c of others) expect(c).not.toHaveProperty("cleared");
   });
 });

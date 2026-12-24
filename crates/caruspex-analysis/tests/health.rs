@@ -241,26 +241,26 @@ fn readiness_and_emissions_test_guidance() {
         let f = report.find("readiness").unwrap();
         assert_eq!(f.level, Level::Info);
         assert!(f.explanation.de.contains("Tankentlüftung"));
-        assert!(f.advice.en.contains("EPA"));
+        assert!(f.explanation.en.contains("one incomplete"));
     }
-    // petrol with two open: warning
+    // petrol with two open: still no defect
     {
         let mut input = HealthInput::default();
         input.readiness = decode_readiness(0x00, 0x07, 0x65, 0x05).monitors;
         input.readiness_read = true;
         assert_eq!(
             run_health_check(&input).find("readiness").unwrap().level,
-            Level::Warning
+            Level::Info
         );
     }
-    // diesel with one open: warning
+    // diesel with one open: the same
     {
         let mut input = HealthInput::default();
         input.readiness = decode_readiness(0x00, 0x0F, 0xE9, 0x40).monitors;
         input.readiness_read = true;
         let report = run_health_check(&input);
         let f = report.find("readiness").unwrap();
-        assert_eq!(f.level, Level::Warning);
+        assert_eq!(f.level, Level::Info);
         assert!(f.explanation.en.contains("Particulate filter"));
     }
     // all complete

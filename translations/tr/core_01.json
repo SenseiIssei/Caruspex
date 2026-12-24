@@ -16,7 +16,7 @@
 "c264": "BARO sensörü devresi düşük giriş",
 "c265": "BARO sensörü devresi aralık/performans",
 "c266": "BMW arıza kodu. Tam açıklama servis yazılımında (ISTA) bulunur; forumlar ve arıza listeleri de kodla bulur.",
-"c267": "Motor bölmesindeki BMW yuvarlak 20 pinli fiş. Bir ELM327 bunu anlamaz, bunun için BMW teşhis cihazı gerekir.",
+"c267": "Motor bölmesindeki BMW yuvarlak 20 pinli fiş. Bir ELM327 bunu anlamaz.",
 "c268": "BMW yuvarlak fiş, 20 pinli",
 "c269": "BMW/Mini",
 "c270": "BOL kWh",

@@ -18,6 +18,12 @@ export interface FaultRow {
   permanent: boolean;
   // Which control unit reported it, e.g. "Motor (7E8)". Empty on the K-line.
   ecu: string;
+  // Only from cars with OBD over UDS: "P2002-64" and what the last two digits
+  // mean, and the fault class of WWH-OBD ("B1") with a sentence.
+  fullCode?: string;
+  failureText?: string;
+  emissionClass?: string;
+  emissionText?: string;
 }
 
 // SAE J1939 (trucks): one control unit with the lamps of its DM1 and the
@@ -84,6 +90,8 @@ export interface LiveRow {
 export interface FreezeFrameRow {
   frame: number;
   dtc: string;
+  // See FaultRow.
+  fullCode?: string;
   ecu: string;
   values: LiveRow[];
 }
@@ -384,6 +392,14 @@ export interface StatusRow {
   monitorReady: boolean[];
 }
 
+// What the car counted since the clearing and the self tests that judge the
+// cleared codes; null where the car does not say.
+export interface RepairCheckRow {
+  distanceKm: number | null;
+  warmUps: number | null;
+  tests: { code: string; test: string; complete: boolean }[];
+}
+
 // --- Settings.h -----------------------------------------------------------------
 
 export interface AppSettings {
@@ -570,6 +586,13 @@ export interface GarageBoard {
   tiles: GarageBoardTile[];
 }
 
+// The codes of the last clearing. back: when a code came back, absent while
+// it has not.
+export interface GarageCleared {
+  when: string;
+  codes: { code: string; text: string; back?: string }[];
+}
+
 export interface GarageCar {
   vin: string;
   name: string;
@@ -586,6 +609,8 @@ export interface GarageCar {
   scans?: GarageScan[];
   // The component tests of the last readings; absent without any.
   limits?: GarageLimits;
+  // The last clearing of the fault memory; absent without one.
+  cleared?: GarageCleared;
   // The model the owner picked where the VIN fits several ("brand|model|
   // generation"); absent without a choice.
   model?: string;

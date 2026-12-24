@@ -16,7 +16,7 @@
 "c264": "Sirkuit sensor BARO input rendah",
 "c265": "Sirkuit sensor BARO rentang/kinerja",
 "c266": "Kode kesalahan BMW. Deskripsi persisnya ada di perangkat lunak bengkel (ISTA); forum dan daftar kesalahan juga menemukannya lewat kodenya.",
-"c267": "Konektor bulat 20 pin BMW di ruang mesin. ELM327 tidak memahaminya, perlu alat diagnosis BMW.",
+"c267": "Konektor bulat 20 pin BMW di ruang mesin. ELM327 tidak memahaminya.",
 "c268": "Konektor bulat BMW, 20 pin",
 "c269": "BMW/Mini",
 "c270": "BOL kWh",

@@ -22,7 +22,7 @@
  "c-data15-21": "Palivo l",
  "c-data15-22": "GM (Chevrolet, GMC, Buick, Cadillac), Global A (opendbc, odposlech)",
  "c-data15-23": "Ruční brzda",
- "c-data15-24": "Harley-Davidson: 4pólový konektor Deutsch zhruba do roku 2013, 6pólový od roku 2014, většinou za bočním krytem. Redukční kabel Deutsch 4pólový nebo 6pólový na OBD-II.",
+ "c-data15-24": "Harley-Davidson: 4pólový konektor Deutsch, novější 6pólový (od 2011 až 2014 podle řady), většinou za bočním krytem. Redukční kabel Deutsch 4pólový nebo 6pólový na OBD-II.",
  "c-data15-25": "Honda a Acura zhruba od roku 2016 (opendbc, odposlech)",
  "c-data15-26": "Honda: 4pólový diagnostický konektor, většinou červený, pod sedlem. Redukční kabel Honda 4pólový na OBD-II.",
  "c-data15-27": "Hyundai, Kia a Genesis s klasickou CAN (opendbc, odposlech)",

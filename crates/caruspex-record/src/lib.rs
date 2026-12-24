@@ -27,8 +27,8 @@ pub use json_writer::{JsonWriter, ToJson};
 pub use live_log::{LiveFrame, live_frames};
 pub use mask::mask_private;
 pub use obdb::{
-    OBDB_KEY_BASE, ObdbPack, ObdbStats, obdb_pack, obdb_pack_pids, obdb_packs, obdb_packs_for,
-    obdb_pid, obdb_search, obdb_stats,
+    BatteryValue, OBDB_KEY_BASE, ObdbPack, ObdbStats, obdb_battery_values, obdb_pack,
+    obdb_pack_pids, obdb_packs, obdb_packs_for, obdb_pid, obdb_search, obdb_stats,
 };
 pub use pid_packs::{
     NamedValue, built_in_packs, built_in_pid, car_packs_for, listen_pack_cars, listen_packs_for,

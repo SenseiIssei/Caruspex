@@ -106,6 +106,12 @@ fn health_findings_back_up_the_matching_code() {
             explanation: String::new(),
         },
         FindingInput {
+            id: "fault:P0171".into(),
+            level: Level::Warning,
+            title: "P0171 Gemisch zu mager".into(),
+            explanation: "Dieser Fehler ist fest gespeichert.".into(),
+        },
+        FindingInput {
             id: "thermostat".into(),
             level: Level::Good,
             title: "Thermostat in Ordnung".into(),

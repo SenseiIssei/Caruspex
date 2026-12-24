@@ -22,7 +22,7 @@
  "c-data15-21": "Depósito l",
  "c-data15-22": "GM (Chevrolet, GMC, Buick, Cadillac), Global A (opendbc, escucha)",
  "c-data15-23": "Freno de mano",
- "c-data15-24": "Harley-Davidson: conector Deutsch de 4 pines hasta aprox. 2013, de 6 pines desde 2014, normalmente detrás de la tapa lateral. Cable adaptador Deutsch de 4 o 6 pines a OBD-II.",
+ "c-data15-24": "Harley-Davidson: conector Deutsch de 4 pines, los más nuevos de 6 (desde 2011 a 2014, según la serie), normalmente detrás de la tapa lateral. Cable adaptador Deutsch de 4 o 6 pines a OBD-II.",
  "c-data15-25": "Honda y Acura desde aprox. 2016 (opendbc, escucha)",
  "c-data15-26": "Honda: conector de diagnóstico de 4 pines, normalmente rojo, debajo del asiento. Cable adaptador Honda de 4 pines a OBD-II.",
  "c-data15-27": "Hyundai, Kia y Genesis con CAN clásico (opendbc, escucha)",

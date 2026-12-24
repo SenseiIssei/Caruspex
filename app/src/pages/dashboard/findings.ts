@@ -1,7 +1,10 @@
-// The lines of the findings list on the start page.
+// The lines of the findings list on the start page, and what the health
+// check shares with it.
 import type { IconName } from "../../components/Icon";
 import { t } from "../../i18n";
+import type { HealthFindingRow, Urgency } from "../../api";
 import type { DashboardFinding } from "../../state/session";
+import { tierTitle } from "../WhatToDoPage";
 
 const HP = "caruspex::HealthPage";
 
@@ -26,7 +29,7 @@ export interface Shown {
   clickableFaults: boolean;
 }
 
-// levelIcon / levelColour / levelLabel of HealthPage.cpp.
+// Icon, tone and word for an analysis level (0 good .. 3 critical).
 export function levelIcon(level: number): IconName {
   return level === 0 ? "check-circle" : level === 1 ? "info" : level === 2 ? "alert" : "x-circle";
 }
@@ -35,6 +38,14 @@ export function levelTone(level: number): DashboardFinding["tone"] {
 }
 export function levelLabel(level: number): string {
   return level === 0 ? t(HP, "In Ordnung") : level === 1 ? t(HP, "Hinweis") : level === 2 ? t(HP, "Bald ansehen") : t(HP, "Dringend");
+}
+
+export const levelColour = (level: number): string => TONE_COLOR[levelTone(level)];
+
+// The step of a health check finding. A fault code has the same words here
+// as in the fault memory and in "what to do".
+export function stepLabel(f: Pick<HealthFindingRow, "id" | "level">): string {
+  return f.id.startsWith("fault:") ? tierTitle((3 - f.level) as Urgency) : levelLabel(f.level);
 }
 
 export function finding(icon: string, tone: DashboardFinding["tone"], title: string, text: string, meta = "", tint?: string): ShownFinding {

@@ -34,7 +34,7 @@ Do Androida 11 system pozwala aplikacji znaleźć adaptery Bluetooth LE tylko z 
 
 ## Raporty o problemach tylko na życzenie
 
-Jeśli coś nie działa lub Caruspex się zawiesi, **Zgłoś problem** tworzy raport na twoim komputerze: wersja, system, język, otwarta strona, błąd, rodzaj adaptera, protokół, marka, model i rocznik auta oraz ostatnie zapytania do auta z odpowiedziami. Wycinane są ostatnie sześć znaków VIN, numery seryjne, numer immobilizera, adresy, nazwa adaptera, twoje notatki z garażu i folder domowy. **Co zostanie wysłane?** pokazuje dokładnie ten tekst. Możesz go skopiować, zapisać albo zgłosić na GitHubie, gdzie jest publiczny.
+Jeśli coś nie działa lub Caruspex się zawiesi, **Zgłoś problem** tworzy raport na twoim komputerze: wersja, system, język, otwarta strona, błąd, rodzaj adaptera, protokół, marka, model i rocznik auta oraz ostatnie zapytania do auta z odpowiedziami. Wycinane są ostatnie sześć znaków VIN, numery seryjne, numer immobilizera, adresy, nazwa adaptera, twoje notatki z garażu i folder domowy. **Co zostanie wysłane?** pokazuje dokładnie ten tekst. Możesz go skopiować, zapisać albo zgłosić na GitHubie, gdzie jest publiczny. Na Androidzie, iPhonie i Macu jest w nim też informacja, czy Caruspex może używać Bluetooth. Możesz go też wysłać e-mailem; projekt widzi wtedy twój adres e-mail.
 
 Caruspex nie potrafi jeszcze sam wysyłać raportów, bo nie ma jeszcze dla nich serwera. Gdy się pojawi, w oknie będzie też **Wyślij anonimowo**. Wcześniej ta strona poda, kto prowadzi serwer, gdzie on stoi i jak długo raporty są przechowywane.
 

@@ -85,7 +85,7 @@ describe("the way it is handed over", () => {
       adapterKind({ kind: "tcp", device: "" }, "ELM327 v1.5", ""),
       adapterKind({ kind: "enet", device: "" }, "", "BMW"),
       adapterKind({ kind: "enet", device: "" }, "", "Volvo"),
-      ...["j2534:C:\\x.dll@500000", "slcan:COM5", "socketcan:can0", "pcan:USB1", "kvaser:0"].map(can),
+      ...["j2534:C:\\x.dll@500000", "slcan:COM5", "socketcan:can0", "pcan:USB1", "kvaser:0", "gsusb:1", "stick:COM5", "net:192.168.4.1:23"].map(can),
     ];
     const choices = form.split(/\r?\n/);
     for (const kind of kinds) expect(choices).toContain(`        - ${kind}`);

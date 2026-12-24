@@ -7,10 +7,10 @@
 [![Build](https://github.com/SenseiIssei/Caruspex/actions/workflows/build.yml/badge.svg)](https://github.com/SenseiIssei/Caruspex/actions/workflows/build.yml)
 ![Rust](https://img.shields.io/badge/Rust-2024-orange)
 ![Tauri 2](https://img.shields.io/badge/Tauri-2-24c8db)
-![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey)
+![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20macOS%20%7C%20Android-lightgrey)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-Windows, Linux ve macOS için açık kaynaklı araç teşhisi; Rust ile yazıldı, arayüzü Tauri 2 kullanıyor.
+Windows, Linux, macOS ve Android için açık kaynaklı araç teşhisi; Rust ile yazıldı, arayüzü Tauri 2 kullanıyor.
 Tek bir kablo ya da adaptör, tek bir uygulama: arıza kodlarını okuyun ve silin, canlı sensör verilerini izleyin,
 emisyon testine hazır olup olmadığını kontrol edin ve VW/Audi kontrol ünitelerine K-Line kablosuyla bayt düzeyinde bağlanın.
 
@@ -43,11 +43,13 @@ Caruspex ne bulduğunu gösterir, tek tıklama bağlanır. Okur; arızaları sil
 <!-- docs -->
 **Belgeler:** [kurulum, ilk adımlar, her adaptör ve arayüz, gizlilik, sık sorulan sorular](https://senseiissei.github.io/Caruspex/tr/index.html), 18 dilin hepsinde.
 
+**Wiki:** [uygulamanın her sayfası, tüm adaptörler, komut satırı ve Caruspex'in yapısı](https://github.com/SenseiIssei/Caruspex/wiki/Home-tr).
+
 **Kurulum olmadan:** [Caruspex Web](https://senseiissei.github.io/Caruspex/web/index.html?lang=tr) arıza kodlarını Chrome veya Edge'de okur ve siler (prototip), [arıza kodu veritabanı](https://senseiissei.github.io/Caruspex/tr/dtc/index.html) ise 3.400'den fazla genel kodu her biri kendi sayfasında açıklar.
 <!-- /docs -->
 
 <!-- contrib -->
-**Katkıda bulunmak:** kod, çeviriler ve test raporları memnuniyetle karşılanır, bkz. [CONTRIBUTING.md](CONTRIBUTING.md) (İngilizce).
+**Katkıda bulunmak:** kod, çeviriler ve test raporları memnuniyetle karşılanır, bkz. [CONTRIBUTING.md](CONTRIBUTING.md) (İngilizce). Sorular, fikirler ve arabanızla ilgili deneyimler için [Discussions](https://github.com/SenseiIssei/Caruspex/discussions) bölümü var.
 <!-- /contrib -->
 
 <!-- ask -->
@@ -66,7 +68,7 @@ Japonca, Korece, Hintçe ve Endonezce. Sistem dilini izler, ayarlardan değişti
 
 ### Arabayı tanır
 - Bağlandıktan sonra Caruspex VIN'i okur ve hangi araba olduğunu söyler: marka, model, nesil, model yılı.
-- 94 markadan 2.100'den fazla model neslinin kataloğu, 1980'den bugüne, artık var olmayan markalar dahil.
+- 569 markadan 8.600'den fazla model neslinin kataloğu, 1980'den bugüne, artık var olmayan markalar dahil.
 - Her nesil için: hangi teşhis soketi, nerede durduğu, hangi protokol ve OBD-II'nin, bir KKL kablosunun mu yoksa yalnızca üreticinin kendi araçlarının mı işe yarayacağı.
 - Herhangi bir VIN için VIN denetleyicisi: üretici, ülke, model yılı, kontrol hanesi, model kodu.
 - Her arabayı VIN'inden tanıyan ve kontrollerinin ile kilometre sayacı okumalarının geçmişini tutan bir garaj.
@@ -269,11 +271,11 @@ Yaklaşık 2004 ile 2012 arasındaki VW, Audi, Seat ve Skoda modelleri CAN üzer
 - **Tek bir çeviri takımı**: çekirdek ve arayüz `translations/<code>/` içindeki aynı çeviri dosyalarını
   paylaşır, 18 dilde. Çekirdek metinlerini İngilizce metne göre bulur, arayüz
   kataloglarını aynı dosyalardan oluşturur.
-- **Her arabayı tanır**: 365 üretici kodlu bir VIN çözücü ve 1980'den beri 2.100'den fazla
+- **Her arabayı tanır**: 1.280 üretici kodlu bir VIN çözücü ve 1980'den beri 8.600'den fazla
   model neslinin kataloğu, hangi aracın bağlı olduğunu ve onunla neyin çalıştığını söyler.
 - **Yerleşik demo araç**: CAN üzerinde motoru ve şanzımanı olan, aynı süreç içinde çalışan bir ELM327; böylece her şey
   donanım olmadan denenebilir.
-- **Elle yazılmış değil, üretilmiş veri**: yaklaşık 9.700 arıza kodu, bunların çoğu düzenli kod ailelerinden
+- **Elle yazılmış değil, üretilmiş veri**: yaklaşık 16.000 arıza kodu, bunların çoğu düzenli kod ailelerinden
   (silindir başına, sıra başına, oksijen sensörü başına) `tools/gen_dtc.py` ile hesaplanıyor.
 
 ## Teknoloji yığını
@@ -287,7 +289,7 @@ Yaklaşık 2004 ile 2012 arasındaki VW, Audi, Seat ve Skoda modelleri CAN üzer
 | Derleme | Cargo çalışma alanı, arayüz için npm |
 | Testler | Simüle edilmiş ünitelere, sahte ağ geçitlerine ve sahte bir J2534 sürücüsüne karşı `cargo test` |
 | Araçlar | Python 3 (kod ve tablo üreticileri, çeviri denetimleri, ELM327 simülatörü) |
-| Platformlar | Windows 10 ve 11, Linux, macOS |
+| Platformlar | Windows 10 ve 11, Linux, macOS, Android |
 
 <!-- tested -->
 ## Test edildiği donanım
@@ -320,7 +322,9 @@ Caruspex, boş zamanlarımda üzerinde çalıştığım bir hobi projesi. Bazı 
 - **Bana serbest kaynaklar gösterin.** Üreticiye özgü arıza kodları (örneğin BMW, Opel, Renault, PSA ve Volvo), OBD soketinin tam yeri ve daha fazla araç için sinyaller yalnızca serbestçe kullanılabilen kaynaklardan eklenir (CC0, CC BY, CC BY-SA, MIT veya kamu malı). Böyle bir kaynak biliyorsanız bağlantısıyla birlikte bir issue açın. Kendi aracınızda soketin nerede olduğunu bana söylemeniz de yardımcı olur.
 - **Bir çeviriyi iyileştirin.** Caruspex 18 dil konuşuyor ve çoğu henüz hiçbir anadil konuşucusu tarafından kontrol edilmedi. Kendi dilinizde bir şey tuhaf okunuyorsa [translations/TRANSLATING.md](translations/TRANSLATING.md) nasıl düzelteceğinizi gösterir.
 - **Kod.** Pull request'ler memnuniyetle karşılanır, bkz. [CONTRIBUTING.md](CONTRIBUTING.md).
-- **Bana bir kahve ısmarlayın.** Caruspex ücretsizdir ve öyle kalacak. Sizi bir servis ziyaretinden kurtardıysa [Ko-fi](https://ko-fi.com/senseiissei) üzerinden destek olabilirsiniz.
+- **Bana bir kahve ısmarlayın.** Caruspex ücretsizdir ve öyle kalacak. Sizi bir servis ziyaretinden kurtardıysa [GitHub Sponsors](https://github.com/sponsors/SenseiIssei) veya [Ko-fi](https://ko-fi.com/senseiissei) üzerinden destek olabilirsiniz.
+
+[![Sponsors](https://senseiissei.github.io/Caruspex/sponsors.svg)](https://github.com/sponsors/SenseiIssei)
 <!-- /help -->
 
 ## İndirme
@@ -417,7 +421,7 @@ ve yenilerle bir issue açar.
 cargo test --workspace
 ```
 
-Yaklaşık 370 test birkaç saniyede çalışır, hepsi araba olmadan. ELM327 yanıt ayrıştırıcısını, arıza kodu çözmeyi,
+Yaklaşık 1.260 test birkaç dakikada çalışır, hepsi araba olmadan. ELM327 yanıt ayrıştırıcısını, arıza kodu çözmeyi,
 PID dönüşümünü, araç profillerini ve VIN çözücüyü, demo araca karşı OBD-II ve UDS hizmetlerini,
 simüle edilmiş kontrol ünitelerine karşı tam KWP1281 ve KWP2000 oturumlarını, sahte ağ geçitlerine karşı ENET (HSFZ) ve DoIP'i,
 sahte bir sürücüye karşı SLCAN ve J2534 yolunu, kayıtları ve tekrar oynatmayı ve analizi (sağlık kontrolü, akü testi,

@@ -233,7 +233,7 @@
 "u977": "Typ sesji dla ustawień podstawowych: 0x%1",
 "u978": "Kanał adaptacji %1 ustawiono na %2.",
 "u979": "Monitorowanie komponentów odczytane: testów %1, testów sondy O2 %2.",
-"u980": "Nie znaleziono portu. Czy adapter jest podłączony do komputera i czy adapter Bluetooth jest sparowany?",
+"u980": "Nie znaleziono portu. Czy adapter jest podłączony i czy adapter Bluetooth jest sparowany?",
 "u981": "Próbuję %1 ...",
 "u982": "Żaden ELM327 nie odpowiedział na żadnym porcie. Czy zapłon jest włączony i adapter dobrze włożony?",
 "u983": "Najpierw połącz, żeby uruchomić test adaptera.",

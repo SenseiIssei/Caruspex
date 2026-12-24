@@ -34,7 +34,7 @@ Bis Android 11 lässt das System eine App Bluetooth-LE-Adapter nur mit der Stand
 
 ## Problemberichte nur auf Wunsch
 
-Klappt etwas nicht oder stürzt Caruspex ab, macht **Problem melden** einen Bericht auf dem eigenen Rechner: Version, System, Sprache, die offene Seite, der Fehler, die Art des Adapters, das Protokoll, Marke, Modell und Baujahr des Autos und die letzten Anfragen ans Auto mit den Antworten. Herausgenommen werden die letzten sechs Stellen der VIN, Seriennummern, die Wegfahrsperrennummer, Adressen, der Name des Adapters, die Notizen aus der Garage und der Heimordner. **Was wird gesendet?** zeigt genau diesen Text. Man kann ihn kopieren, speichern oder auf GitHub melden, dort ist er öffentlich.
+Klappt etwas nicht oder stürzt Caruspex ab, macht **Problem melden** einen Bericht auf dem eigenen Rechner: Version, System, Sprache, die offene Seite, der Fehler, die Art des Adapters, das Protokoll, Marke, Modell und Baujahr des Autos und die letzten Anfragen ans Auto mit den Antworten. Herausgenommen werden die letzten sechs Stellen der VIN, Seriennummern, die Wegfahrsperrennummer, Adressen, der Name des Adapters, die Notizen aus der Garage und der Heimordner. **Was wird gesendet?** zeigt genau diesen Text. Man kann ihn kopieren, speichern oder auf GitHub melden, dort ist er öffentlich. Auf Android, dem iPhone und dem Mac steht auch darin, ob Caruspex Bluetooth nutzen darf. Per E-Mail kann man ihn ebenfalls schicken, dann sieht das Projekt die eigene Mailadresse.
 
 Selbst senden kann Caruspex Berichte noch nicht, denn es gibt noch keinen Server dafür. Sobald es einen gibt, steht im Fenster auch **Anonym senden**. Vorher nennt diese Seite, wer den Server betreibt, wo er steht und wie lange Berichte aufbewahrt werden.
 

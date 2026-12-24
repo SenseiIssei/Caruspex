@@ -2,13 +2,13 @@
 // anything that only looks like a choice but doesn't reach anything does not
 // belong on this page. Every change is applied at once, like the Qt
 // "changed" signal, so nothing waits for a save button.
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
 import { call } from "../api";
 import type { AppSettings } from "../api";
 import { DEFAULT_SETTINGS } from "../api";
 import { CanCaution } from "../components/CanCaution";
 import { confirm, Modal } from "../components/Modal";
-import { Button, Card, Check, NumberInput, Page, PageHeader, Segmented, Select, TextInput } from "../components/ui";
+import { Button, Card, Check, FieldLabel, NumberInput, Page, PageHeader, Segmented, Select, TextInput } from "../components/ui";
 import { LANGUAGES, t, translator } from "../i18n";
 import { FONT_SCALES, setFontScale, setHighContrast } from "../lib/access";
 import { isIos, isMobileApp } from "../lib/platform";
@@ -29,7 +29,8 @@ const tp = translator("caruspex::Problem");
 
 // "Übersetzung verbessern": the guide for translators in the repository.
 const TRANSLATING_URL = "https://github.com/SenseiIssei/Caruspex/blob/main/translations/TRANSLATING.md";
-// "Auf Ko-fi unterstützen": the only way to give something back, never shown anywhere else.
+// "Caruspex unterstützen": the only place that asks, never shown anywhere else.
+const SPONSORS_URL = "https://github.com/sponsors/SenseiIssei";
 const KOFI_URL = "https://ko-fi.com/senseiissei";
 // "Frage oder Problem?": by mail or in public on GitHub. Nothing is filled in, so nothing private goes along unseen.
 const MAIL_URL = "mailto:dev@senseiissei.dev";
@@ -44,11 +45,14 @@ function Group({ title, children, glow }: { title: string; children: ReactNode; 
 }
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
+  const id = useId();
   return (
-    <>
-      <label className="form-label">{label}</label>
+    <FieldLabel.Provider value={id}>
+      <div className="form-label" id={id}>
+        {label}
+      </div>
       <div className="settings-control">{children}</div>
-    </>
+    </FieldLabel.Provider>
   );
 }
 
@@ -555,15 +559,20 @@ export default function SettingsPage() {
       <Group title={tr("Caruspex unterstützen")}>
         <Hint>
           {tr(
-            "Caruspex ist kostenlos und bleibt es. Ich entwickle es in meiner Freizeit. Wenn es dir einen Gang in die Werkstatt erspart hat, kannst du mir auf Ko-fi einen Kaffee spendieren.",
+            "Caruspex ist kostenlos und bleibt es. Ich entwickle es in meiner Freizeit. Wenn es dir einen Gang in die Werkstatt erspart hat, kannst du mich auf GitHub oder Ko-fi unterstützen.",
           )}
         </Hint>
         <Full>
-          <Button icon="coffee" onClick={() => void call("open_url", { url: KOFI_URL })}>
-            {tr("Auf Ko-fi unterstützen")}
-          </Button>
+          <div className="row">
+            <Button icon="heart" onClick={() => void call("open_url", { url: SPONSORS_URL })}>
+              {tr("Auf GitHub unterstützen")}
+            </Button>
+            <Button icon="coffee" onClick={() => void call("open_url", { url: KOFI_URL })}>
+              {tr("Auf Ko-fi unterstützen")}
+            </Button>
+          </div>
         </Full>
-        <Hint>{tr("Öffnet ko-fi.com/senseiissei im Browser.")}</Hint>
+        <Hint>{tr("Öffnet GitHub oder Ko-fi im Browser.")}</Hint>
       </Group>
 
       <Group title={tr("Frage oder Problem?")}>

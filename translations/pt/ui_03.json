@@ -229,7 +229,7 @@
 "u977": "Tipo de sessão para os ajustes básicos: 0x%1",
 "u978": "O canal de adaptação %1 está definido como %2.",
 "u979": "Monitoramento de componentes lido: %1 testes, %2 testes do sensor de O2.",
-"u980": "Nenhuma porta encontrada. O adaptador está ligado ao computador e o adaptador Bluetooth está pareado?",
+"u980": "Nenhuma porta encontrada. O adaptador está conectado e o adaptador Bluetooth está pareado?",
 "u981": "Testando %1 ...",
 "u982": "Nenhum ELM327 respondeu em nenhuma porta. A ignição está ligada e o adaptador bem encaixado?",
 "u983": "Conecte primeiro para executar o teste do adaptador.",

@@ -1,0 +1,74 @@
+# Renault Clio V (from 2019): climate control (744, answers on 764), body
+# control (745, answers on 765) and energy management (74D, answers on 76D).
+#
+# Sources:
+#   OVMS     github.com/openvehicles/Open-Vehicle-Monitoring-System-3,
+#            vehicle/OVMS.V3/components/vehicle_renaultzoe_ph2 at commit
+#            0d4f8b941f2ac6346b23a9c704b12faff82053dd (MIT), written for the
+#            Renault Zoe Phase 2
+# Unconfirmed: the equations are those of the Zoe. That a Clio answers these
+# requests is recorded in OBDb (Renault-Clio at commit 683a649e03c9,
+# tests/test_cases/2007/command_support.yaml), but not what it answers. The
+# file stands under 2007, yet it also holds answers on 29-bit ids and hybrid
+# values, so it is no car of that year; that it is a Clio V is our reading.
+# Values of the heating condenser may mean nothing in a car without a heat
+# pump. The Sandero with the same units sends 511 A next to 0 and 25 A for the
+# 12 V current, hence the "No value" there. Not tested on a car by us.
+# The temperatures with a "No value" line are shown between 0 and 80 °C only,
+# as in the source: the unit sends nonsense while it starts up. Only the set
+# point of the condenser goes on to 87, a Zoe was recorded with 80. The source
+# gives no unit for the two speeds; rpm is what the name suggests.
+# Left out: doors, tailgate, lock, low beam and ignition relay (22 6026, 6027,
+# 61B2, 61B3, 609B, 8004, 4186, 60C6). The source only asks whether the first
+# two bytes are 0, and no recorded answer of a Renault shows how long it is and
+# which byte or bit counts.
+#
+#@ id: renault-clio-5
+#@ title_de: Renault Clio V (ab 2019), Klima und Reifen (unbestätigt)
+#@ title_en: Renault Clio V (from 2019), climate and tires (unconfirmed)
+#@ category: custom
+#@ match: Renault|Clio|2019-2025
+Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header,Response,Name DE,ShortName DE
+# Source: OVMS vehicle_renaultzoe_ph2, rz2_pids_HVAC.cpp
+Cabin temperature (unconfirmed),Cabin T,224009,SIGNED16(INT16(A:B))/10-40,-40,80,°C,744,764,Innenraumtemperatur (unbestätigt),Innenraum
+# No value: 0 80
+Evaporator temperature (unconfirmed),Evap T,22400A,INT16(A:B)/10-40,0,80,°C,744,764,Verdampfertemperatur (unbestätigt),Verdampfer
+# No value: 0 80
+"Evaporator temperature, set point (unconfirmed)",Evap set,224368,INT16(A:B)/10-40,0,80,°C,744,764,"Verdampfertemperatur, Sollwert (unbestätigt)",Verd. Soll
+A/C compressor pressure (unconfirmed),A/C press,224369,INT16(A:B)/10,0,40,bar,744,764,Druck am Klimaverdichter (unbestätigt),Klimadruck
+A/C compressor speed (unconfirmed),Compr speed,2243D8,INT16(A:B),0,10000,rpm,744,764,Drehzahl des Klimaverdichters (unbestätigt),Verd. U/min
+"A/C compressor speed, request (unconfirmed)",Compr req,224404,INT16(A:B),0,10000,rpm,744,764,"Drehzahl des Klimaverdichters, Anforderung (unbestätigt)",Verd. Anf.
+A/C compressor power (unconfirmed),Compr W,224436,INT16(A:B)/4,0,5000,W,744,764,Leistung des Klimaverdichters (unbestätigt),Verd. Watt
+# No value: 0 80
+A/C compressor discharge temperature (unconfirmed),Compr out,22440C,INT16(A:B)/2-30,0,80,°C,744,764,Temperatur am Verdichterausgang (unbestätigt),Verd. aus
+# No value: 0 80
+A/C compressor suction temperature (unconfirmed),Compr in,22440D,INT16(A:B)/2-30,0,80,°C,744,764,Temperatur am Verdichtereingang (unbestätigt),Verd. ein
+"A/C compressor mode (1 cooling, 2 de-icing, 4 heat pump, 6 drying, 7 idle) (unconfirmed)",Compr mode,224402,A-INT(A/16)*16,0,7,,744,764,"Klimaverdichter (1 kühlt, 2 taut ab, 4 Wärmepumpe, 6 entfeuchtet, 7 Leerlauf) (unbestätigt)",Verdichter
+# No value: 0 80
+Heating condenser temperature (unconfirmed),Cond T,224429,INT16(A:B)/256-40,0,80,°C,744,764,Temperatur des Heizkondensators (unbestätigt),Heizkond.
+# No value: 0 87.99
+"Heating condenser temperature, set point (unconfirmed)",Cond set,2243A5,INT16(A:B)/512-40,0,87,°C,744,764,"Temperatur des Heizkondensators, Sollwert (unbestätigt)",Heizk. Soll
+# No value: 0 80
+Heating temperature after the electric heater (unconfirmed),Heat T,2243A4,INT16(A:B)/256-40,0,80,°C,744,764,Heiztemperatur nach dem Zuheizer (unbestätigt),Heizung
+# No value: - 6
+Electric heater request (level 0 to 5) (unconfirmed),PTC level,224341,A-INT(A/16)*16,0,5,,744,764,Anforderung an den Zuheizer (Stufe 0 bis 5) (unbestätigt),Zuheizer
+# Source: OVMS vehicle_renaultzoe_ph2, rz2_pids_BCM.cpp
+# No value: - 767.25
+Tire pressure front left (unconfirmed),Tire FL,226300,INT16(A:B)*0.75,0,500,kPa,745,765,Reifendruck vorn links (unbestätigt),Reifen VL
+# No value: - 767.25
+Tire pressure front right (unconfirmed),Tire FR,226301,INT16(A:B)*0.75,0,500,kPa,745,765,Reifendruck vorn rechts (unbestätigt),Reifen VR
+# No value: - 767.25
+Tire pressure rear left (unconfirmed),Tire RL,226302,INT16(A:B)*0.75,0,500,kPa,745,765,Reifendruck hinten links (unbestätigt),Reifen HL
+# No value: - 767.25
+Tire pressure rear right (unconfirmed),Tire RR,226303,INT16(A:B)*0.75,0,500,kPa,745,765,Reifendruck hinten rechts (unbestätigt),Reifen HR
+# No value: - 97
+Tire temperature front left (unconfirmed),Tire T FL,226310,A-30,-30,96,°C,745,765,Reifentemperatur vorn links (unbestätigt),ReifenT VL
+# No value: - 97
+Tire temperature front right (unconfirmed),Tire T FR,226311,A-30,-30,96,°C,745,765,Reifentemperatur vorn rechts (unbestätigt),ReifenT VR
+# No value: - 97
+Tire temperature rear left (unconfirmed),Tire T RL,226312,A-30,-30,96,°C,745,765,Reifentemperatur hinten links (unbestätigt),ReifenT HL
+# No value: - 97
+Tire temperature rear right (unconfirmed),Tire T RR,226313,A-30,-30,96,°C,745,765,Reifentemperatur hinten rechts (unbestätigt),ReifenT HR
+# Source: OVMS vehicle_renaultzoe_ph2, rz2_pids_UCM.cpp
+# No value: - 511
+12 V battery current (unconfirmed),12V A,226079,INT16(A:B)/10,0,250,A,74D,76D,Strom der 12-V-Batterie (unbestätigt),12 V Strom

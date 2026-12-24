@@ -19,7 +19,7 @@ use caruspex_protocols::{LifetimeValues, MonitorResult, Obd2};
 use caruspex_record::JsonWriter;
 use caruspex_vehicles::catalog;
 
-use crate::commands::{HealthRun, run_health};
+use crate::commands::{HealthRun, fault_details, fault_level, run_health};
 use crate::out::{flush, say, say_err};
 
 /// The languages whose letters WinAnsi has: German, English and the
@@ -101,11 +101,14 @@ pub struct ReportFault {
     pub code: String,
     pub kind: String,
     pub text: String,
-    pub severity: Severity,
+    /// How urgent it is, by the rule of the health check.
+    pub level: Level,
     /// Where on the car, from locate_dtc.
     pub zone: String,
     /// The control unit, when the adapter told it.
     pub ecu: String,
+    /// The failure type and the class of WWH-OBD, for cars that send them.
+    pub details: Vec<String>,
 }
 
 #[derive(Clone, Debug)]
@@ -295,10 +298,11 @@ pub fn collect(obd: &mut Obd2, seconds: i32, progress: &dyn Fn(&str)) -> ReportD
                     note => format!("{} ({note})", info.text),
                 };
                 ReportFault {
-                    code: f.code.clone(),
+                    code: f.full_code(),
                     kind: f.kind.clone(),
+                    details: fault_details(f),
                     text,
-                    severity: info.severity,
+                    level: fault_level(info.severity, &f.kind),
                     zone: locate_dtc(&f.code, &vin.code_brand).name,
                     ecu: f.ecu.clone(),
                 }
@@ -327,27 +331,20 @@ pub fn collect(obd: &mut Obd2, seconds: i32, progress: &dyn Fn(&str)) -> ReportD
     }
 }
 
+/// The ranges of the rating (caruspex_analysis::common::rate).
 fn score_colour(score: i32) -> Color {
     if score < 0 {
         GREY
     } else if score >= 85 {
         GREEN
-    } else if score >= 60 {
+    } else if score >= 50 {
         AMBER
     } else {
         RED
     }
 }
 
-fn severity_colour(s: Severity) -> Color {
-    match s {
-        Severity::Critical | Severity::High => RED,
-        Severity::Medium => AMBER,
-        Severity::Low | Severity::Info => MUTED,
-    }
-}
-
-/// The level of a finding in the words of the app's report.
+/// The level of a finding or a fault in the words of the app's report.
 fn level_label(level: Level) -> (&'static str, Color) {
     match level {
         Level::Critical => (severity_label(Severity::High), RED),
@@ -378,6 +375,17 @@ fn section_with_table(flow: &mut Flow, title: &str, t: &Table) {
     let keep = flow.table_start_height(t);
     section(flow, title, keep);
     flow.table(t);
+}
+
+/// Two names with their values in one row: half the height on the page.
+fn side_by_side(mut cells: Vec<Cell>) -> Vec<Vec<Cell>> {
+    let mut rows = Vec::with_capacity(cells.len().div_ceil(4));
+    while !cells.is_empty() {
+        let rest = cells.split_off(cells.len().min(4));
+        cells.resize_with(4, || Cell::new(BODY, ""));
+        rows.push(std::mem::replace(&mut cells, rest));
+    }
+    rows
 }
 
 /// What the car has counted since it was new; nothing for a car that does not.
@@ -419,16 +427,7 @@ fn lifetime_section(flow: &mut Flow, v: &LifetimeValues) {
     if cells.is_empty() {
         return;
     }
-    // Two values side by side: half the height on the page.
-    if cells.len() % 4 != 0 {
-        cells.push(Cell::new(BODY, ""));
-        cells.push(Cell::new(BODY, ""));
-    }
-    let mut rows = Vec::new();
-    while !cells.is_empty() {
-        let rest = cells.split_off(4);
-        rows.push(std::mem::replace(&mut cells, rest));
-    }
+    let rows = side_by_side(cells);
     section_with_table(
         flow,
         l("Seit Neuwagen", "Since the car was new"),
@@ -576,14 +575,16 @@ pub fn build(data: &ReportData) -> Document {
             data.faults
                 .iter()
                 .map(|f| {
+                    let (label, colour) = level_label(f.level);
+                    let mut meaning = Cell::new(BODY, &f.text);
+                    for line in &f.details {
+                        meaning = meaning.then(muted(SMALL), line);
+                    }
                     vec![
                         Cell::new(CODE, &f.code),
                         Cell::new(BODY, &f.kind).then(muted(SMALL), &f.ecu),
-                        Cell::new(
-                            coloured(BODY, severity_colour(f.severity)),
-                            severity_label(f.severity),
-                        ),
-                        Cell::new(BODY, &f.text),
+                        Cell::new(coloured(BODY, colour), label),
+                        meaning,
                         Cell::new(muted(BODY), &f.zone),
                     ]
                 })
@@ -614,37 +615,44 @@ pub fn build(data: &ReportData) -> Document {
 
     // Readiness
     if !data.readiness.is_empty() {
+        let cells = data
+            .readiness
+            .iter()
+            .flat_map(|(name, ready)| {
+                let (text, colour) = if *ready {
+                    (l("abgeschlossen", "complete"), GREEN)
+                } else {
+                    (l("offen", "incomplete"), AMBER)
+                };
+                [
+                    Cell::new(BODY, name),
+                    Cell::new(coloured(BODY, colour), text),
+                ]
+            })
+            .collect();
+        let (test, status) = (l("Test", "Test"), l("Stand", "Status"));
+        // A single test has no second pair of columns to name.
+        let second = if data.readiness.len() > 1 {
+            [test, status]
+        } else {
+            ["", ""]
+        };
         let t = table(
-            &[0.6, 0.4],
-            &[l("Test", "Test"), l("Stand", "Status")],
-            data.readiness
-                .iter()
-                .map(|(name, ready)| {
-                    let (text, colour) = if *ready {
-                        (l("abgeschlossen", "complete"), GREEN)
-                    } else {
-                        (l("offen", "incomplete"), AMBER)
-                    };
-                    vec![
-                        Cell::new(BODY, name),
-                        Cell::new(coloured(BODY, colour), text),
-                    ]
-                })
-                .collect(),
+            &[0.29, 0.21, 0.29, 0.21],
+            &[test, status, second[0], second[1]],
+            side_by_side(cells),
         );
         section_with_table(&mut flow, l("Bereitschaftstests", "Readiness monitors"), &t);
     }
 
     // Freeze frame
     if !data.freeze.is_empty() {
-        let t = table(
-            &[0.5, 0.5],
-            &[],
-            data.freeze
-                .iter()
-                .map(|(name, value)| vec![Cell::new(BODY, name), Cell::new(BODY, value)])
-                .collect(),
-        );
+        let cells = data
+            .freeze
+            .iter()
+            .flat_map(|(name, value)| [Cell::new(muted(BODY), name), Cell::new(BODY, value)])
+            .collect();
+        let t = table(&[0.29, 0.21, 0.29, 0.21], &[], side_by_side(cells));
         let mut keep = flow.table_start_height(&t);
         if !data.freeze_code.is_empty() {
             keep += BODY.line_height();
@@ -900,9 +908,10 @@ mod tests {
                     code: format!("P{:04}", 100 + i),
                     kind: "stored".into(),
                     text: "Catalyst system efficiency below threshold, a long text that wraps over several lines in its column".into(),
-                    severity: Severity::High,
+                    level: Level::Warning,
                     zone: "Exhaust".into(),
                     ecu: String::new(),
+                    details: Vec::new(),
                 })
                 .collect(),
             status_valid: true,
@@ -918,6 +927,47 @@ mod tests {
             }],
             ..ReportData::default()
         }
+    }
+
+    #[test]
+    fn an_odd_number_of_values_fills_the_last_row() {
+        for (values, rows) in [(0, 0), (1, 1), (2, 1), (9, 5)] {
+            let cells = (0..values * 2).map(|_| Cell::new(BODY, "x")).collect();
+            let table = side_by_side(cells);
+            assert_eq!(table.len(), rows);
+            assert!(table.iter().all(|r| r.len() == 4));
+        }
+    }
+
+    #[test]
+    fn the_score_has_the_colour_of_its_rating() {
+        for (levels, colour) in [
+            (vec![Level::Info; 5], GREEN),
+            (vec![Level::Warning], AMBER),
+            (vec![Level::Warning; 9], AMBER),
+            (vec![Level::Critical], RED),
+        ] {
+            let score = caruspex_analysis::common::rate(levels).score;
+            assert_eq!(score_colour(score), colour, "{score}");
+        }
+    }
+
+    #[test]
+    fn the_failure_type_and_the_class_stand_below_the_meaning() {
+        let content = |data: &ReportData| -> String {
+            build(data).pages.iter().map(|p| p.content()).collect()
+        };
+        let mut data = sample(1);
+        let before = with_language(Language::English, || content(&data));
+        assert!(!before.contains("Fault class"));
+        data.faults[0].details = vec![
+            "signal plausibility failure".into(),
+            "Fault class A: too high".into(),
+        ];
+        let after = with_language(Language::English, || content(&data));
+        assert!(after.contains("signal plausibility"));
+        // In a narrow column the line may wrap.
+        assert!(after.contains("Fault class A"));
     }
 
     #[test]

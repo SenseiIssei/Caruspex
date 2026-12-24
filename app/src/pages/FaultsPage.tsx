@@ -17,6 +17,7 @@ import { Button, Card, Page, PageHeader, Pill } from "../components/ui";
 import { VehicleDiagram } from "../components/VehicleDiagram";
 import { J1939UnitsCard } from "../components/J1939";
 import { localeNumber, t, translator } from "../i18n";
+import { faultCode, faultDetails } from "../lib/faultDetails";
 import type { TermId } from "../lib/glossary";
 import { emitApp } from "../lib/store";
 import { navigate } from "../shell/nav";
@@ -27,6 +28,7 @@ import { faultUrgency, isPending } from "../state/advice";
 import type { DashboardFinding } from "../state/session";
 import { useProMode, useSession, useSettings } from "../state/session";
 import { ClearCard } from "./faults/ClearCard";
+import { RepairHoldsCard } from "./faults/RepairHoldsCard";
 import { tierTitle } from "./WhatToDoPage";
 import "./FaultsPage.css";
 
@@ -143,7 +145,7 @@ export default function FaultsPage() {
       if (cancelled) return;
       const sorted = faults.map((fault, i) => ({ fault, info: found[i]!.info, where: found[i]!.where })).sort(byUrgency);
       setEntries(sorted);
-      setSelected(Math.max(0, sorted.findIndex((e) => e.fault.code === selectedCode.current)));
+      setSelected(Math.max(0, sorted.findIndex((e) => faultCode(e.fault) === selectedCode.current)));
     });
     return () => {
       cancelled = true;
@@ -179,7 +181,7 @@ export default function FaultsPage() {
     return [...set];
   }, [entries]);
   const current = selected >= 0 && selected < entries.length ? entries[selected]! : null;
-  selectedCode.current = current?.fault.code ?? "";
+  selectedCode.current = current ? faultCode(current.fault) : "";
   const clearAttempts = settings.clearAttempts > 0 ? settings.clearAttempts : 1;
 
   const askAndClear = async () => {
@@ -246,7 +248,7 @@ export default function FaultsPage() {
     for (const f of faults) {
       const info = entries.find((e) => e.fault === f)?.info;
       const text = info?.known && !truck ? info.text : f.text;
-      lines.push(`${f.code};${f.kind};${text.replaceAll(";", ",")}`);
+      lines.push(`${faultCode(f)};${f.kind};${text.replaceAll(";", ",")}`);
     }
     const filter = tr("CSV (*.csv)");
     try {
@@ -389,7 +391,7 @@ export default function FaultsPage() {
                   <span className="fault-bar" />
                   <span className="fault-main">
                     <span className="fault-top">
-                      <span className="fault-code mono ltr">{e.fault.code}</span>
+                      <span className="fault-code mono ltr">{faultCode(e.fault)}</span>
                       <span className="fault-text">{e.info.known && !truck ? e.info.text : e.fault.text}</span>
                       <span className="fault-pill">{tierTitle(faultUrgency(e.info.severity, e.fault))}</span>
                     </span>
@@ -439,6 +441,8 @@ export default function FaultsPage() {
         </ClearCard>
       ) : null}
 
+      <RepairHoldsCard />
+
       <TermStrip end ids={["dtc", "dtc-stored", "dtc-pending", "dtc-permanent", "mil", "freeze-frame"]} />
     </Page>
   );
@@ -466,20 +470,21 @@ function FaultDetail({
   const facts: { name: string; value: ReactNode }[] = [];
   if (fault.kind) facts.push({ name: tr("Art"), value: <Term id={kindTerm}>{fault.kind}</Term> });
   if (fault.ecu) facts.push({ name: tr("Steuergerät"), value: fault.ecu });
+  facts.push(...faultDetails(fault));
   if (info.systemName) facts.push({ name: tr("System"), value: info.systemName });
   if (info.severityLabel) facts.push({ name: tr("Schwere des Codes"), value: info.severityLabel });
   if (info.manufacturerSpecific && info.familyLabel) facts.push({ name: tr("Herstellercode"), value: info.familyLabel });
   if (info.sourceNote) facts.push({ name: tr("Quelle"), value: info.sourceNote });
 
   // The freeze frame the control unit stored together with this code.
-  const match = frames.find((f) => f.dtc === fault.code) ?? null;
+  const match = frames.find((f) => (f.fullCode ?? f.dtc) === faultCode(fault)) ?? null;
   const frameRows = match ? match.values.filter((v) => v.pid !== 0x02) : [];
 
   return (
     <Card className="faults-detail" style={{ "--tone": tone } as CSSProperties}>
-      <div className="fade-in faults-detail-inner" key={fault.code}>
+      <div className="fade-in faults-detail-inner" key={faultCode(fault)}>
         <div className="faults-detail-head">
-          <span className="faults-detail-code mono ltr">{fault.code}</span>
+          <span className="faults-detail-code mono ltr">{faultCode(fault)}</span>
           <Pill tone={tone}>{tierTitle(faultUrgency(info.severity, fault))}</Pill>
         </div>
         <h2 className="section-title">{info.known ? info.text : fault.text}</h2>
