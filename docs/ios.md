@@ -31,6 +31,8 @@ Not possible, because iOS gives apps no access to them:
 - **Classic Bluetooth** (the cheap ELM327 dongles with a PIN, OBDLink LX and
   MX+), also not after pairing in the settings. A maker has to be in Apple's
   MFi programme for that, and the app has to be registered for the adapter.
+  The setup assistant and the Bluetooth choice say so for the OBDLink LX and
+  MX+ by name.
 - **USB cables**: ELM327 with USB, KKL and K+DCAN cables, CAN interfaces.
 
 ## How it is built

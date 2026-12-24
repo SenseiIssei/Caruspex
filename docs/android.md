@@ -17,7 +17,9 @@ kept in git, as Tauri recommends.
   search of the Bluetooth choice lists the paired ones and, by their names,
   adapters in range that are not paired yet. Choosing one of those makes
   Android ask for its PIN (usually 1234 or 0000), once. Android 12 and newer ask for
-  "nearby devices"; the connection page explains why before the system asks.
+  "nearby devices"; connecting and searching bring up that question by
+  themselves and go on after the answer. After a second refusal Android asks
+  no more, then the page has a button to the app's settings.
   Older versions need no question for paired devices; to find new ones they
   need the location, as below.
 - **Bluetooth LE adapters** (Vgate iCar Pro BLE, vLinker, OBDLink CX, Veepeak

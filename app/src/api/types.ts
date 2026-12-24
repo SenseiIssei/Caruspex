@@ -1208,6 +1208,8 @@ export interface BluetoothAccess {
   enabled: boolean;
   // Android up to 11: the Bluetooth LE search needs the location, which is not allowed yet.
   locationNeeded: boolean;
+  // Refused for good: Android does not ask again, only its settings help.
+  settingsOnly: boolean;
 }
 
 export interface UpdateInfo {
