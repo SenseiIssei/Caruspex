@@ -4,7 +4,9 @@ import type { HealthFindingRow } from "../../api";
 import { translator } from "../../i18n";
 import { useAppEvent, useBackendEvent } from "../../lib/hooks";
 import { recordCheck, session, type SessionState } from "../../state/session";
+import { faultUrgency } from "../../state/advice";
 import { describeFault, severityColor, severityTone } from "../FaultsPage";
+import { tierTitle } from "../WhatToDoPage";
 import { finding, levelIcon, levelLabel, levelTone, type Shown, type ShownFinding } from "./findings";
 
 const tr = translator("caruspex::DashboardPage");
@@ -110,7 +112,7 @@ export function useHealthRating({
             "alert",
             severityTone(info.severity),
             `${f.code}  ${info.known ? info.text : f.text}`,
-            `${info.severityLabel} · ${f.kind} · ${where.name}`,
+            `${tierTitle(faultUrgency(info.severity, f))} · ${f.kind} · ${where.name}`,
             `−${minus}`,
             severityColor(info.severity),
           ),

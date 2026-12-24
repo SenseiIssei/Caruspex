@@ -9,6 +9,8 @@ use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
+use crate::garage::damaged_copy;
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct AppSettings {
@@ -175,14 +177,36 @@ pub fn settings_path(config_dir: &Path) -> PathBuf {
 /// Reads settings.json; on the very first start the values of the Qt version.
 pub fn load_settings(config_dir: &Path) -> AppSettings {
     let path = settings_path(config_dir);
-    if let Ok(text) = std::fs::read_to_string(&path) {
-        return serde_json::from_str::<AppSettings>(&text)
-            .unwrap_or_default()
-            .sanitized();
+    match std::fs::read(&path) {
+        Ok(text) => {
+            return serde_json::from_slice::<AppSettings>(&text)
+                .unwrap_or_else(|_| replace_damaged(config_dir, &path))
+                .sanitized();
+        }
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+        // There, but not to be opened right now: nothing is written over it.
+        Err(_) => return AppSettings::default().sanitized(),
     }
     let values = legacy::read().unwrap_or_default().sanitized();
     // Written right away, so the migration runs once.
     let _ = save_settings(config_dir, &values);
+    values
+}
+
+/// The defaults for a settings file that cannot be read. The old file stays
+/// next to it as settings.json.damaged, and the window says so once
+/// (docs/cra/requirements.md, Annex I part I 2(f)).
+fn replace_damaged(config_dir: &Path, path: &Path) -> AppSettings {
+    let values = AppSettings {
+        // Not a new install: the notice comes instead of the assistant.
+        setup_done: true,
+        ..AppSettings::default()
+    };
+    // Written right away, so the next start does not find the damaged file
+    // again; never without the copy.
+    if std::fs::copy(path, damaged_copy(path)).is_ok() {
+        let _ = save_settings(config_dir, &values);
+    }
     values
 }
 
@@ -573,6 +597,53 @@ mod tests {
         assert!(v.remember_geometry);
         // Neither a property list nor a dictionary at the top.
         assert!(parse_plist(b"not a plist").is_none());
+    }
+
+    #[test]
+    fn a_damaged_file_is_kept_and_told_about_once() {
+        use crate::garage::{damaged_notice, damaged_seen};
+        let dir =
+            std::env::temp_dir().join(format!("caruspex-settings-damaged-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = settings_path(&dir);
+        let whole = serde_json::to_string(&AppSettings {
+            pro_mode: true,
+            ..AppSettings::default()
+        })
+        .unwrap();
+        std::fs::write(&path, &whole).unwrap();
+        assert!(load_settings(&dir).pro_mode);
+        assert_eq!(damaged_notice(&path), None);
+
+        // Cut off, no text at all, and empty after a power cut.
+        for broken in [&whole.as_bytes()[..whole.len() / 2], b"\xff\xfe{", b""] {
+            std::fs::write(&path, broken).unwrap();
+            let values = load_settings(&dir);
+            assert!(!values.pro_mode && values.setup_done);
+            // Nothing is looked up on the internet before a new yes.
+            assert!(!values.update_choice_made && !values.auto_install_updates);
+            let copy = damaged_notice(&path).unwrap();
+            assert_eq!(std::fs::read(&copy).unwrap(), broken);
+            damaged_seen(&path).unwrap();
+            // The next start finds a whole file and has nothing to say.
+            assert_eq!(load_settings(&dir), values);
+            assert_eq!(damaged_notice(&path), None);
+        }
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_file_that_cannot_be_opened_is_not_a_damaged_one() {
+        // A folder in its place: there, but not readable as a file.
+        let dir =
+            std::env::temp_dir().join(format!("caruspex-settings-folder-{}", std::process::id()));
+        let path = settings_path(&dir);
+        std::fs::create_dir_all(&path).unwrap();
+        assert_eq!(load_settings(&dir), AppSettings::default());
+        assert!(path.is_dir());
+        assert_eq!(crate::garage::damaged_notice(&path), None);
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

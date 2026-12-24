@@ -807,6 +807,19 @@ pub fn garage_damaged_seen(state: State<'_, AppState>) -> Result<()> {
     garage::damaged_seen(&state.garage_path)
 }
 
+/// The same for the settings: the copy of a file that was damaged and
+/// replaced by the defaults.
+#[tauri::command]
+pub fn settings_damaged(state: State<'_, AppState>) -> Option<String> {
+    let path = crate::settings::settings_path(&state.config_dir);
+    garage::damaged_notice(&path).map(|p| p.display().to_string())
+}
+
+#[tauri::command]
+pub fn settings_damaged_seen(state: State<'_, AppState>) -> Result<()> {
+    garage::damaged_seen(&crate::settings::settings_path(&state.config_dir))
+}
+
 /// Deletes everything Caruspex keeps on this device and returns the files
 /// that would not go. The interface has closed the connection, stops saving
 /// before it asks, and loads itself anew afterwards.

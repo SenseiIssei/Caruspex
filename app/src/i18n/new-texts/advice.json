@@ -392,29 +392,6 @@
  },
  {
   "context": "caruspex::WhatToDoPage",
-  "de": "Nichts in dieser Stufe.",
-  "en": "Nothing in this step.",
-  "tr": {
-   "es": "Nada en esta etapa.",
-   "fr": "Rien à cette étape.",
-   "pt": "Nada nesta etapa.",
-   "it": "Niente in questa fase.",
-   "nl": "Niets in deze stap.",
-   "pl": "Nic na tym etapie.",
-   "cs": "V této úrovni nic.",
-   "ru": "На этом этапе ничего.",
-   "uk": "На цьому етапі нічого.",
-   "tr": "Bu aşamada bir şey yok.",
-   "ar": "لا شيء في هذه المرحلة.",
-   "zh": "这一级没有项目。",
-   "ja": "この段階には何もありません。",
-   "ko": "이 단계에는 아무것도 없습니다.",
-   "hi": "इस चरण में कुछ नहीं।",
-   "id": "Tidak ada di tahap ini."
-  }
- },
- {
-  "context": "caruspex::WhatToDoPage",
   "de": "DIAGNOSE",
   "en": "DIAGNOSIS",
   "tr": {
@@ -457,29 +434,6 @@
    "ko": "지금 무엇을 해야 할까요?",
    "hi": "अब मुझे क्या करना चाहिए?",
    "id": "Apa yang harus saya lakukan sekarang?"
-  }
- },
- {
-  "context": "caruspex::WhatToDoPage",
-  "de": "Alles, was Caruspex gelesen hat, in drei Stufen: was sofort zählt, was bald in die Werkstatt gehört und was warten kann.",
-  "en": "Everything Caruspex has read, in three steps: what matters right now, what belongs in a workshop soon and what can wait.",
-  "tr": {
-   "es": "Todo lo que Caruspex ha leído, en tres etapas: lo que importa ya, lo que debe ir pronto al taller y lo que puede esperar.",
-   "fr": "Tout ce que Caruspex a lu, en trois étapes : ce qui compte tout de suite, ce qui doit bientôt aller au garage et ce qui peut attendre.",
-   "pt": "Tudo o que o Caruspex leu, em três etapas: o que importa já, o que deve ir logo à oficina e o que pode esperar.",
-   "it": "Tutto ciò che Caruspex ha letto, in tre fasi: cosa conta subito, cosa va presto in officina e cosa può aspettare.",
-   "nl": "Alles wat Caruspex heeft gelezen, in drie stappen: wat nu telt, wat binnenkort naar de garage moet en wat kan wachten.",
-   "pl": "Wszystko, co Caruspex odczytał, w trzech etapach: co liczy się od razu, co wkrótce do warsztatu i co może poczekać.",
-   "cs": "Vše, co Caruspex přečetl, ve třech úrovních: co je důležité hned, co brzy patří do servisu a co počká.",
-   "ru": "Всё, что прочитал Caruspex, в трёх этапах: что важно сразу, что скоро нужно в сервис и что может подождать.",
-   "uk": "Усе, що прочитав Caruspex, у трьох етапах: що важливо одразу, що незабаром треба до майстерні і що може зачекати.",
-   "tr": "Caruspex'in okuduğu her şey üç aşamada: hemen önemli olan, yakında servise gitmesi gereken ve bekleyebilecek olan.",
-   "ar": "كل ما قرأه Caruspex في ثلاث مراحل: ما يهم فوراً، وما يجب أن يذهب إلى الورشة قريباً، وما يمكنه الانتظار.",
-   "zh": "Caruspex 读到的所有内容分为三级：马上要紧的、应尽快去维修厂的、可以再等等的。",
-   "ja": "Caruspex が読み取ったすべてを 3 段階で：すぐ大事なこと、近いうちに整備工場へ持っていくこと、待てること。",
-   "ko": "Caruspex가 읽은 모든 것을 세 단계로: 바로 중요한 것, 곧 정비소에 가야 할 것, 기다려도 되는 것.",
-   "hi": "Caruspex ने जो कुछ पढ़ा, तीन चरणों में: जो अभी ज़रूरी है, जिसे जल्द वर्कशॉप जाना चाहिए और जो रुक सकता है।",
-   "id": "Semua yang dibaca Caruspex, dalam tiga tahap: yang penting sekarang, yang sebaiknya segera ke bengkel dan yang bisa menunggu."
   }
  },
  {
