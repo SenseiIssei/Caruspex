@@ -1356,15 +1356,27 @@ fn extended_session_values_are_of_the_units_meant_for_it_only() {
     let units: BTreeSet<&str> = taycan.keys().map(|(header, ..)| &**header).collect();
     assert_eq!(units, BTreeSet::from(["71E", "744", "7E5"]));
     assert_eq!(taycan.len(), 167);
-    let read = |request: &str, bytes: &str| {
-        let pid = taycan.values().find(|p| p.request == request);
-        let pid = pid.unwrap_or_else(|| panic!("no {request}"));
+    // One answer holds the value and the number of the cell: by name.
+    let read = |request: &str, name: &str, bytes: &str| {
+        let key = ("7E5".to_string(), request.to_string(), name.to_string());
+        let pid = taycan
+            .get(&key)
+            .unwrap_or_else(|| panic!("no {request} {name}"));
         TorqueEquation::new(&pid.equation).evaluate(&hex(bytes))
     };
     // 8.63 A into the battery, with the third byte; 41 C; 4.204 V.
-    assert!(approx(read("221802", "024D4F").unwrap(), 8.63));
-    assert!(approx(read("221E0E", "8D01").unwrap(), 41.0));
-    assert!(approx(read("221E33", "A4385E").unwrap(), 4.204));
+    assert!(approx(
+        read("221802", "HV battery current", "024D4F").unwrap(),
+        8.63
+    ));
+    assert!(approx(
+        read("221E0E", "HV battery temperature, maximum", "8D01").unwrap(),
+        41.0
+    ));
+    assert!(approx(
+        read("221E33", "Cell voltage max, value", "A4385E").unwrap(),
+        4.204
+    ));
     // What the recordings show to be impossible is not there.
     for request in ["221529", "221557", "221558", "22155A", "221DA7"] {
         assert!(!taycan.keys().any(|(_, r, _)| r == request), "{request}");
