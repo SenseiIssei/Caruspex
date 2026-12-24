@@ -1394,6 +1394,47 @@ fn the_bmw_page_needs_a_serial_cable() {
     assert_eq!(Collect::named(&events, "bmw_clear_result")[0]["ok"], false);
 }
 
+#[test]
+fn a_bmw_unit_is_only_cleared_when_the_last_scan_found_it() {
+    let (mut worker, sink) = bare_worker();
+    let clear = |worker: &mut Worker, device: &str, address: i32, protocol: &str| {
+        worker.handle(Job::ClearBmwUnit {
+            device: device.into(),
+            address,
+            protocol: protocol.into(),
+        });
+        let events = sink.take();
+        // A refusal opens no cable: no line of the traffic, no unit read again.
+        let result = Collect::named(&events, "bmw_clear_result")[0].clone();
+        if result["ok"] == false {
+            assert_eq!(events.len(), 1, "{events:?}");
+        }
+        result["ok"] == true
+    };
+    let scan = |worker: &mut Worker, device: &str| {
+        worker.handle(Job::ScanBmw {
+            device: device.into(),
+            clear: false,
+        });
+        sink.take();
+    };
+    // The airbag of the E46 is there, but nobody has looked yet.
+    assert!(!clear(&mut worker, "sim:e46", 0xA4, "ds2"));
+    scan(&mut worker, "sim:e46");
+    // Another protocol, no unit, no address, no protocol, another cable.
+    assert!(!clear(&mut worker, "sim:e46", 0xA4, "kwp2000"));
+    assert!(!clear(&mut worker, "sim:e46", 0xA5, "ds2"));
+    assert!(!clear(&mut worker, "sim:e46", 0xA4 + 0x100, "ds2"));
+    assert!(!clear(&mut worker, "sim:e46", 0xA4, "uds"));
+    assert!(!clear(&mut worker, "sim:e60", 0xA4, "ds2"));
+    assert!(clear(&mut worker, "sim:e46", 0xA4, "ds2"));
+    // A new scan forgets the units of the one before.
+    scan(&mut worker, "sim:e60");
+    assert!(!clear(&mut worker, "sim:e46", 0xA4, "ds2"));
+    scan(&mut worker, TP20_DEVICE);
+    assert!(!clear(&mut worker, "sim:e46", 0xA4, "ds2"));
+}
+
 // --- Threads: closing and ending while something runs -----------------------------
 
 /// The demo car behind an adapter that can fall silent, like a Bluetooth
