@@ -866,6 +866,22 @@ pub enum Flavor {
     Doip,
 }
 
+/// The upper bits of a 29-bit OBD id (18 DB 33 F1), an ELM327's default.
+const PRIORITY_29: u32 = 0x18;
+
+/// Volvo, Polestar and their sisters put the DoIP addresses into their 29-bit
+/// CAN ids: 7, then target and sender with 13 bits each. 1DD01635 is the
+/// request of the tester 0E80 to the unit 1635, 1EC6AE80 its answer. Value
+/// packs name a unit by these ids, so they work on both ways into the car.
+fn unit_of_id(id: u32) -> Option<u16> {
+    let tester = u32::from(doip::TESTER);
+    (id >> 13 == 7 << 13 | tester).then_some((id & 0x1FFF) as u16)
+}
+
+fn id_of_unit(unit: u16) -> u32 {
+    7 << 26 | (u32::from(unit) & 0x1FFF) << 13 | u32::from(doip::TESTER)
+}
+
 /// An ELM327 as far as Caruspex uses one, on top of a [`DiagLink`].
 pub struct EnetElm {
     link: Box<dyn DiagLink>,
@@ -875,6 +891,8 @@ pub struct EnetElm {
     learned: Vec<u16>,
     /// Display settings, ATSH and ATCRA.
     front: ElmFront,
+    /// DoIP: the upper five bits of a 29-bit id (ATCP); ATSH has the rest.
+    priority: u32,
     /// Unit whose long answer waits for flow control.
     raw_target: Option<u8>,
     /// Its consecutive frames.
@@ -889,6 +907,7 @@ impl EnetElm {
             flavor,
             learned: Vec::new(),
             front: ElmFront::new(),
+            priority: PRIORITY_29,
             raw_target: None,
             raw_pending: Vec::new(),
         }
@@ -896,6 +915,7 @@ impl EnetElm {
 
     fn reset(&mut self) {
         self.front.reset();
+        self.priority = PRIORITY_29;
         self.raw_target = None;
         self.raw_pending.clear();
     }
@@ -921,11 +941,19 @@ impl EnetElm {
     }
 
     fn id_text(&self, id: u32) -> String {
-        format!(
-            "{:03X}{}",
-            id & 0x7FF,
-            if self.front.spaces { " " } else { "" }
-        )
+        let space = if self.front.spaces { " " } else { "" };
+        if id > 0x7FF {
+            return format!("{id:08X}{space}");
+        }
+        format!("{id:03X}{space}")
+    }
+
+    /// The unit a 29-bit header names, see [`unit_of_id`].
+    fn unit_of_header(&self) -> Option<u16> {
+        if self.flavor != Flavor::Doip || self.front.header <= 0x7FF {
+            return None;
+        }
+        unit_of_id(self.priority << 24 | self.front.header)
     }
 
     fn at(&mut self, c: &str) -> Vec<String> {
@@ -946,9 +974,11 @@ impl EnetElm {
         if c == "DPN" {
             return vec!["6".into()];
         }
+        // BMW units have 11-bit ids only, those behind DoIP also 29-bit ones.
+        let long = self.flavor == Flavor::Doip;
         if let Some(id) = c.strip_prefix("SH") {
-            if id.len() != 3 || !is_hex(id) {
-                return vec!["?".into()]; // only 11-bit ids
+            if !is_hex(id) || !(id.len() == 3 || long && id.len() == 6) {
+                return vec!["?".into()];
             }
             self.front.header = u32::from_str_radix(id, 16).unwrap_or(0);
             return ok();
@@ -958,7 +988,7 @@ impl EnetElm {
             return ok();
         }
         if let Some(id) = c.strip_prefix("CRA") {
-            if id.len() != 3 || !is_hex(id) {
+            if !is_hex(id) || !(id.len() == 3 || long && id.len() == 8) {
                 return vec!["?".into()];
             }
             self.front.filter = u32::from_str_radix(id, 16).ok();
@@ -982,6 +1012,18 @@ impl EnetElm {
             }
             return vec!["?".into()];
         }
+        if let Some(bits) = c.strip_prefix("CP")
+            && let Ok(bits) = u32::from_str_radix(bits, 16)
+        {
+            self.priority = bits & 0x1F;
+            return ok();
+        }
+        if long && (c.starts_with("SP") || c.starts_with("TP")) {
+            // As an adapter does: the header of the other address width goes.
+            self.front.header = 0x7DF;
+            self.priority = PRIORITY_29;
+            return ok();
+        }
         // Settings that change nothing over Ethernet.
         const ACCEPTED: [&str; 18] = [
             "SP", "TP", "AT", "ST", "FCSH", "FCSD", "FCSM", "CP", "PC", "M0", "R1", "AL", "NL",
@@ -1001,11 +1043,14 @@ impl EnetElm {
             return vec!["?".into()];
         }
         let functional = self.front.header == 0x7DF;
+        let named = self.unit_of_header();
         let target = if self.flavor == Flavor::Doip {
             // Functional to all OBD units; 7E0 + n to the unit that answered as
             // 7E8 + n before.
             if functional {
                 Some(doip::OBD_FUNCTIONAL)
+            } else if named.is_some() {
+                named
             } else if (0x7E0..=0x7E7).contains(&self.front.header)
                 && ((self.front.header - 0x7E0) as usize) < self.learned.len()
             {
@@ -1039,7 +1084,11 @@ impl EnetElm {
             } else {
                 0x7E8
             };
-            if self.flavor == Flavor::Doip {
+            if named.is_some() {
+                // Asked by its own address: it takes no place among the
+                // eight OBD units.
+                id = id_of_unit(a.source);
+            } else if self.flavor == Flavor::Doip {
                 let index = match self.learned.iter().position(|&s| s == a.source) {
                     Some(index) => index,
                     None => {
