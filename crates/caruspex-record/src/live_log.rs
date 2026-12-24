@@ -140,7 +140,7 @@ fn check_byte_ok(bytes: &[u8], protocol: Option<char>) -> bool {
     let crc = || j1850_crc(body) == check;
     match protocol {
         Some('1' | '2') => crc(),
-        Some('3' | '4' | '5') => sum(),
+        Some('3'..='5') => sum(),
         _ => sum() || crc(),
     }
 }
