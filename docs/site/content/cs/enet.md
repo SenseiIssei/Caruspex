@@ -8,6 +8,10 @@ BMW a Mini od řady F (zhruba od roku 2008) mají v zásuvce OBD Ethernet. Kabel
 2. Počkejte až minutu: bez serveru DHCP si Windows, macOS i Linux přidělí počítači automatickou adresu (169.254.x.x) samy.
 3. Na stránce **Připojit** vyberte **Síťový kabel** a pole nechte prázdné: Caruspex auto v síti vyhledá. Pokud hledání nic nenajde, zadejte adresu auta.
 
+## Přes Wi-Fi, i na telefonu
+
+Některé adaptéry ENET otevírají vlastní síť Wi-Fi místo kabelu. Nejdřív se k ní připojte a zapněte zapalování. Na telefonu s Androidem nebo na iPhonu vyberte na stránce **Připojit** **ENET přes Wi-Fi**, na počítači **Síťový kabel**. Na iPhonu zadejte adresu auta, protože tam aplikace nesmí síť prohledávat. Zatím vyzkoušeno jen se simulovanými auty, ne se skutečným adaptérem ani telefonem.
+
 ## Co funguje
 
 - Každá řídicí jednotka přes UDS s adresováním BMW, chybové kódy ve formátu BMW tak, jak je ukazuje ISTA (například 480A10).

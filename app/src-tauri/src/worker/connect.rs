@@ -7,6 +7,7 @@ use caruspex_i18n::l;
 use caruspex_link::elm327::order_leaves_out_can;
 #[cfg(not(target_os = "android"))]
 use caruspex_link::enumerate_ports;
+use caruspex_link::wifi_known::addresses_to_try;
 use caruspex_link::{StnBus, TcpTransport, Transport};
 use caruspex_net::{CanElm, find_can_stick, gs_usb, open_can_interface, open_network_car};
 use caruspex_record::{
@@ -449,37 +450,87 @@ impl Worker {
         // A phone sends sockets out over mobile data otherwise.
         #[cfg(target_os = "android")]
         crate::android::bind_wifi(true);
-        let (address, number) = (host.to_string(), port.clamp(0, 65535) as u16);
-        // One attempt per address at a time: many Wi-Fi adapters take a
-        // single client, and an abandoned attempt may still hold it.
-        let key = format!("tcp:{address}:{number}");
-        let opened = exclusive(&self.interrupt, &key, move || {
-            let mut transport = TcpTransport::new();
-            transport.open(&address, number).map(|()| transport)
-        });
-        if self.stop_connecting() {
-            return;
-        }
-        let transport = match opened {
-            Some(Ok(transport)) => transport,
-            Some(Err(error)) => {
-                self.busy(false);
-                self.port_failed(&error);
-                self.connect_failed(error);
+        let ways = addresses_to_try(host, port.clamp(0, 65535) as u16);
+        let several = ways.len() > 1;
+        // The most telling error: an adapter that answered, then one that
+        // could be reached, then the address that was asked for.
+        let mut error: Option<String> = None;
+        let mut any_opened = false;
+        for (address, number) in ways {
+            if several {
+                self.log(args(
+                    l("Versuche %1 ...", "Trying %1 ..."),
+                    &[&format!("{address}:{number}")],
+                ));
+            }
+            // One attempt per address at a time: many Wi-Fi adapters take a
+            // single client, and an abandoned attempt may still hold it.
+            let key = format!("tcp:{address}:{number}");
+            let target = address.clone();
+            let opened = exclusive(&self.interrupt, &key, move || {
+                let mut transport = TcpTransport::new();
+                transport.open(&target, number).map(|()| transport)
+            });
+            if self.stop_connecting() {
                 return;
             }
-            None => return,
-        };
-        self.route = ConnectRoute {
-            kind: "tcp".into(),
-            device: format!("{host}:{port}"),
-            ..ConnectRoute::default()
-        };
-        let ok = self.finish_connect(Box::new(transport), protocol_order, true);
-        self.busy(false);
-        if ok {
-            self.refresh_status_and_faults();
+            let transport = match opened {
+                Some(Ok(transport)) => transport,
+                Some(Err(e)) => {
+                    if !any_opened && (error.is_none() || address == host) {
+                        error = Some(e);
+                    }
+                    continue;
+                }
+                None => return,
+            };
+            any_opened = true;
+            self.route = ConnectRoute {
+                kind: "tcp".into(),
+                device: format!("{address}:{number}"),
+                ..ConnectRoute::default()
+            };
+            match self.try_connect(Box::new(transport), protocol_order) {
+                Ok(()) => {
+                    self.busy(false);
+                    self.refresh_status_and_faults();
+                    return;
+                }
+                Err(e) => error = Some(e),
+            }
+            if self.stop_connecting() {
+                return;
+            }
+            // The adapter is found, the car is what does not answer.
+            if self.facts.adapter_answered == Some(true) {
+                break;
+            }
+            // No ELM327 at one of the known addresses: perhaps raw CAN. Not
+            // for a car kept off it, and a truck has its own choice for that.
+            if several && self.truck_request.is_none() && !order_leaves_out_can(protocol_order) {
+                let spec = format!("net:{address}:{number}");
+                let auto = format!("{spec}@auto");
+                let found = exclusive(&self.interrupt, &key, move || {
+                    open_can_interface(&auto, &open_serial_transport)
+                });
+                if self.stop_connecting() {
+                    return;
+                }
+                if let Some(Ok(front)) = found {
+                    match self.use_found_stick(&spec, Ok(front)) {
+                        Ok(()) => return,
+                        Err(e) => error = Some(e),
+                    }
+                    break;
+                }
+            }
         }
+        self.busy(false);
+        let error = error.unwrap_or_default();
+        if !any_opened {
+            self.port_failed(&error);
+        }
+        self.connect_failed(error);
     }
 
     pub(super) fn scan_ble(&mut self, milliseconds: i32) {

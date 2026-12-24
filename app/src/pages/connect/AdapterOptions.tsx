@@ -88,8 +88,8 @@ export function AdapterOptions({
   const truckPossible = mode !== "enet" && mode !== "replay" && mode !== "bmw";
   const rareChips = (
     <>
-      {/* A phone has no network cable, and of the CAN interfaces those on the Wi-Fi. */}
-      {isMobileApp ? null : <ModeChip mode="enet" current={mode} icon="ethernet" label={tr("Netzwerkkabel")} onPick={setMode} />}
+      {/* On a phone: the network of the car and the CAN interfaces that come over Wi-Fi. */}
+      <ModeChip mode="enet" current={mode} icon="ethernet" label={isMobileApp ? tr("ENET über WLAN") : tr("Netzwerkkabel")} onPick={setMode} />
       <ModeChip mode="can" current={mode} icon="cpu" label={tr("CAN-Interface")} onPick={setMode} />
       <ModeChip mode="replay" current={mode} icon="play" label={tr("Aufnahme")} onPick={setMode} />
       {/* The K-line cables need a COM port, which a phone does not have. */}
@@ -173,7 +173,9 @@ export function AdapterOptions({
           <>
             <TextInput className="connect-field ltr" aria-label={tu("Adresse und Port")} value={address} onChange={setAddress} onKeyDown={(e) => e.key === "Enter" && startConnect()} />
             <div className="hint">
-              {tr("Erst mit dem WLAN des Adapters verbinden. Die meisten nutzen " + "192.168.0.10, Port 35000.")}
+              {tr(
+                "Erst mit dem WLAN des Adapters verbinden. Die meisten nutzen 192.168.0.10, Port 35000. Bleibt das stehen, probiert Caruspex auch andere bekannte Adressen.",
+              )}
             </div>
           </>
         ) : null}
@@ -245,18 +247,24 @@ export function AdapterOptions({
               aria-label={tu("Netzwerkadresse")}
               value={enetHost}
               onChange={setEnetHost}
-              placeholder={tr("Automatisch suchen, oder die Adresse des Autos (169.254.x.x)")}
+              placeholder={
+                isIos ? tr("Adresse des Autos, zum Beispiel 169.254.1.1") : tr("Automatisch suchen, oder die Adresse des Autos (169.254.x.x)")
+              }
               onKeyDown={(e) => e.key === "Enter" && startConnect()}
             />
             <div className="hint">
-              {tr(
-                "Für ein ENET-Kabel (BMW und Mini ab der F-Baureihe) oder ein DoIP-Kabel " +
-                  "(viele neuere Autos) zwischen OBD-Buchse und Netzwerkanschluss. " +
-                  "Caruspex erkennt selbst, was das Auto spricht. Zündung an; nach dem " +
-                  "Einstecken braucht der Rechner bis zu einer Minute für seine " +
-                  "automatische Adresse. Caruspex liest nur, Codieren und Flashen gehören " +
-                  "in die Werkstattsoftware.",
-              )}
+              {isMobileApp
+                ? tr(
+                    "Für einen ENET-Adapter mit eigenem WLAN (BMW und Mini ab der F-Baureihe). Erst mit seinem WLAN verbinden, Zündung an. Caruspex liest nur, Codieren und Flashen gehören in die Werkstattsoftware.",
+                  )
+                : tr(
+                    "Für ein ENET-Kabel (BMW und Mini ab der F-Baureihe) oder ein DoIP-Kabel " +
+                      "(viele neuere Autos) zwischen OBD-Buchse und Netzwerkanschluss. " +
+                      "Caruspex erkennt selbst, was das Auto spricht. Zündung an; nach dem " +
+                      "Einstecken braucht der Rechner bis zu einer Minute für seine " +
+                      "automatische Adresse. Caruspex liest nur, Codieren und Flashen gehören " +
+                      "in die Werkstattsoftware.",
+                  )}
             </div>
           </>
         ) : null}
