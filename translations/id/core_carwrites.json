@@ -30,5 +30,7 @@
  "c-carwrites-29": "Tidak ditulis: unit kontrol masih berisi nilai lama.",
  "c-carwrites-30": "Perhatian: unit kontrol tidak berisi nilai lama maupun nilai baru.",
  "c-carwrites-31": "Tidak diketahui apakah sudah ditulis: unit kontrol tidak dapat dibaca setelahnya. Pada sambungan berikutnya Caruspex membacanya dan tidak menulis apa pun.",
- "c-carwrites-32": "Kode kerusakan baru:"
+ "c-carwrites-32": "Kode kerusakan baru:",
+ "c-carwrites-33": "Sejauh ini masih nilai lama. Mungkin unit kontrol masih menulis. Pada sambungan berikutnya Caruspex membacanya lagi.",
+ "c-carwrites-34": "Tidak ada yang ditulis: nilai lama berada di luar rentang yang diizinkan dan tidak akan bisa dikembalikan."
 }

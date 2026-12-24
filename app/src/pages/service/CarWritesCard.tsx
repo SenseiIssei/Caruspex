@@ -24,11 +24,11 @@ const CHECKS: Record<CarWrites["checks"][number]["kind"], () => string> = {
 };
 
 const STATES: Record<CarWriteRecord["state"], () => string> = {
-  writing: () => tr("Noch nicht nachgelesen"),
+  writing: () => tr("Noch offen"),
   done: () => tr("Geschrieben und zurückgelesen"),
   "not-written": () => tr("Nicht geschrieben"),
   different: () => tr("Anderer Wert im Steuergerät"),
-  unknown: () => tr("Noch nicht nachgelesen"),
+  unknown: () => tr("Noch offen"),
   "put-back": () => tr("Zurückgenommen"),
 };
 

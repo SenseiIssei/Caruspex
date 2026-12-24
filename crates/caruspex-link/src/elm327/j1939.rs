@@ -26,7 +26,7 @@ use caruspex_i18n::l;
 use super::{
     DEFAULT_SEND_TIMEOUT_MS, Elm327, answered_ok, reply_is_garbled, reset_was_interrupted,
 };
-use crate::guard::{truck_frame_may_leave, truck_frame_refused};
+use crate::guard::{Frames, truck_frame_may_leave, truck_frame_refused};
 use crate::timing::now_ms;
 use crate::transport::{BusFrame, FrameLink, Transport};
 
@@ -125,6 +125,8 @@ impl Elm327 {
         self.obd_on_uds = false;
         self.listen_only = false;
         self.trace = Default::default();
+        self.frames = Frames::Unclear;
+        self.caf0_unknown = false;
         self.drain_greeting();
 
         let mut banner = self.at("Z", 6000);

@@ -30,5 +30,7 @@
  "c-carwrites-29": "Não escrito: a central ainda tem o valor antigo.",
  "c-carwrites-30": "Atenção: a central não tem nem o valor antigo nem o novo.",
  "c-carwrites-31": "Não se sabe se foi escrito: depois não foi possível ler a central. Na próxima ligação, o Caruspex lê-a e não escreve nada.",
- "c-carwrites-32": "Novos códigos de avaria:"
+ "c-carwrites-32": "Novos códigos de avaria:",
+ "c-carwrites-33": "Por enquanto ainda lá está o valor antigo. Talvez a central ainda esteja a escrever. Na próxima ligação, o Caruspex volta a lê-la.",
+ "c-carwrites-34": "Nada foi escrito: o valor antigo está fora do intervalo permitido e não poderia ser reposto."
 }

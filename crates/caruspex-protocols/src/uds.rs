@@ -916,7 +916,8 @@ impl<'a> Uds<'a> {
         if !self.elm.connected() || !self.elm.is_can() {
             return;
         }
-        if self.extended.is_some() {
+        // Also after an ATCAF0 whose answer did not come or was no OK.
+        if self.extended.is_some() || !self.elm.frames_formatted() {
             at_ok(self.elm, "ATCAF1");
         }
         self.extended = None;

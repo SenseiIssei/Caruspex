@@ -147,6 +147,7 @@ impl Worker {
         self.facts.port_opened = Some(true);
         self.facts.port_busy = false;
         self.facts.j1939 = true;
+        self.elm.set_unfinished_write(self.writes.unfinished());
         let result = self.elm.connect_j1939(transport, &rates_for(kbit));
         let trace = self.elm.connect_trace().clone();
         if trace.adapter_answered || self.facts.adapter_answered != Some(true) {

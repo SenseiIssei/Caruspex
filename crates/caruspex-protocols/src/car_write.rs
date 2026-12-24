@@ -21,6 +21,7 @@ use std::time::{Duration, Instant};
 
 use caruspex_data::ecu_addresses::EcuDefinition;
 use caruspex_i18n::l;
+use caruspex_link::timing::sleep_ms;
 use caruspex_link::writes::{CarWrite, WRITES, WriteAnswer, WriteId, WriteValue};
 use caruspex_link::{Elm327, ElmStatus};
 
@@ -31,6 +32,11 @@ use crate::uds::{DEFAULT_UDS_TIMEOUT_MS, Uds};
 
 /// A preview is good for this long, then everything is checked anew.
 pub const PREVIEW_SECONDS: u64 = 30;
+/// How often and with what pause the unit is read again while it still holds
+/// the old value: 5 seconds, the usual limit for a unit that said it is
+/// still working (P2* of UDS).
+const LATE_READINGS: u32 = 10;
+const LATE_PAUSE_MS: u64 = 500;
 const LOWEST_VOLTS: f64 = 12.2;
 const LARGEST_DROP: f64 = 0.3;
 const LINK_READINGS: usize = 20;
@@ -189,6 +195,11 @@ impl Preview {
             record.refused = Some(code);
         }
         read_result(elm, &mut record);
+        if record.state == WriteState::NotWritten && record.refused.is_none() {
+            // It may still be working on it. The record stays open, and a
+            // later connection finds out.
+            record.state = WriteState::Unknown;
+        }
         // The answer does not count, only what was read. When this last save
         // fails, the file still says "writing" and the unit is read again at
         // the next connection.
@@ -203,14 +214,24 @@ impl Preview {
     }
 }
 
-/// Reads the value again and puts what it means into the record.
+/// Reads the value again and puts what it means into the record. While the
+/// old value is still there and the unit did not refuse, it is read again
+/// for a while: a unit may write after it was asked.
 fn read_result(elm: &mut Elm327, record: &mut WriteRecord) {
     let entry = record.write.entry();
     let mut uds = Uds::new(elm);
-    let value = uds
-        .select(&definition(entry))
-        .ok()
-        .and_then(|()| read_value(&mut uds, entry).ok());
+    let selected = uds.select(&definition(entry)).is_ok();
+    let mut value = None;
+    for round in 0..=LATE_READINGS {
+        if round > 0 {
+            sleep_ms(LATE_PAUSE_MS);
+        }
+        value = selected.then(|| read_value(&mut uds, entry).ok()).flatten();
+        let still_old = value == Some(record.before) && record.before != record.target;
+        if !still_old || record.refused.is_some() {
+            break;
+        }
+    }
     record.after = value;
     record.state = match value {
         // Before "not written": the old value may be the target already.
@@ -403,6 +424,13 @@ fn battery_volts(elm: &mut Elm327) -> Option<f64> {
 /// Sends nothing that writes.
 pub fn prepare(elm: &mut Elm327, write: WriteId) -> Result<Preview, Stopped> {
     let found = look(elm, write)?;
+    // What cannot be put back later is not replaced.
+    if !write.entry().in_range(found.value) {
+        return Err(text(
+            "Nichts geschrieben: Der alte Wert liegt außerhalb des erlaubten Bereichs und ließe sich nicht zurückschreiben.",
+            "Nothing written: the old value is outside the permitted range and could not be put back.",
+        ));
+    }
     Ok(Preview {
         write,
         value: WriteValue::Reset,

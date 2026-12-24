@@ -6,8 +6,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use caruspex_i18n::l;
 
 use crate::guard::{
-    Allowed, Refusal, check_by_hand, is_can_header, may_leave, may_reach_a_car, preset_runs_on_can,
-    runs_on_can, searches, service_refused,
+    Allowed, Frames, Refusal, check_by_hand, is_can_header, is_for_the_adapter, may_leave,
+    may_reach_a_car, preset_runs_on_can, runs_on_can, searches, service_refused,
 };
 use crate::timing::{now_ms, sleep_ms};
 use crate::transport::{IsoTpBatch, IsoTpRequest, LogFn, Transport};
@@ -150,6 +150,15 @@ fn reply_is_garbled(text: &str) -> bool {
         })
         .count();
     bad * 3 >= total
+}
+
+/// The reply to a reset names an adapter, whatever it calls itself. "?",
+/// "OK" and "STOPPED" are no reset.
+fn shows_a_banner(command: &str, lines: &[String]) -> bool {
+    lines.iter().any(|line| {
+        let line = to_upper(line.trim());
+        line.len() > 2 && !["STOPPED", command].contains(&line.as_str()) && !reply_is_garbled(&line)
+    })
 }
 
 /// True when the reply to ATZ holds no identification, only STOPPED or
@@ -885,9 +894,14 @@ pub struct Elm327 {
     connected: bool,
     /// The header set last is only safe on CAN ([`crate::guard`]).
     can_header: bool,
-    /// The adapter sends the bytes as they are (ATCAF0): a request begins
-    /// with its length.
-    raw_frames: bool,
+    /// What the adapter does with the bytes of a request, as far as it said
+    /// so.
+    frames: Frames,
+    /// The adapter answered ATCAF0 with "?" while it was formatting, so it
+    /// went on doing that.
+    caf0_unknown: bool,
+    /// See [`Elm327::set_unfinished_write`].
+    unfinished_write: bool,
     /// Somebody typed a command that may change the protocol, so what
     /// [`Self::connect`] found out may no longer be true.
     protocol_by_hand: bool,
@@ -991,7 +1005,9 @@ impl Elm327 {
             headers: false,
             connected: false,
             can_header: false,
-            raw_frames: false,
+            frames: Frames::Formatted,
+            caf0_unknown: false,
+            unfinished_write: false,
             protocol_by_hand: false,
             asleep: false,
             j1939_kbit: 0,
@@ -1313,6 +1329,15 @@ impl Elm327 {
         reset_was_interrupted(lines)
     }
 
+    /// A write to the car may have been the last thing the adapter was told:
+    /// the program or the connection ended before the answer. An ELM327
+    /// repeats its last command on a lone carriage return, and it has power
+    /// from the car, so it still knows the command. The next connections then
+    /// begin with ATI instead, which also spoils half a line that got there.
+    pub fn set_unfinished_write(&mut self, unfinished: bool) {
+        self.unfinished_write = unfinished;
+    }
+
     fn drain_greeting(&mut self) {
         // Wi-Fi and Bluetooth adapters announce themselves unprompted. If this
         // greeting is left in the buffer, it answers the first command and all
@@ -1327,7 +1352,12 @@ impl Elm327 {
         let interrupt = self.interrupt.as_deref();
         wait_for_prompt(t.as_mut(), 300, interrupt);
         t.flush_input();
-        t.write(b"\r");
+        let first: &[u8] = if self.unfinished_write {
+            b"ATI\r"
+        } else {
+            b"\r"
+        };
+        t.write(first);
         wait_for_prompt(t.as_mut(), 200, interrupt);
         t.flush_input();
     }
@@ -1339,8 +1369,23 @@ impl Elm327 {
     /// ([`crate::guard::may_leave`]). Writing has one way of its own,
     /// [`Elm327::write_to_car`].
     pub fn send(&mut self, command: &str, timeout_ms: u64) -> ElmResult {
-        if let Err(service) = may_leave(command, self.raw_frames) {
-            let message = service_refused(service);
+        let request = !is_for_the_adapter(command);
+        // A change of the frames that was not confirmed: settled here, or
+        // even reading would stay refused.
+        if request && self.frames == Frames::Unclear {
+            self.send_line("ATCAF1", DEFAULT_SEND_TIMEOUT_MS);
+        }
+        let checked = if request && self.j1939_kbit != 0 {
+            // Frames for a truck have a way and a list of their own.
+            Err(Refusal::Unchecked)
+        } else {
+            may_leave(command, self.frames)
+        };
+        if let Err(why) = checked {
+            let message = match why {
+                Refusal::Service(service) => service_refused(service),
+                other => other.text(),
+            };
             self.log(&format!("  {message}"));
             return ElmResult {
                 status: ElmStatus::Negative,
@@ -1349,6 +1394,11 @@ impl Elm327 {
             };
         }
         self.send_line(command, timeout_ms)
+    }
+
+    /// The adapter adds the length to a request itself, and said so.
+    pub fn frames_formatted(&self) -> bool {
+        self.frames == Frames::Formatted
     }
 
     /// The demo car is at the other end, not a real one.
@@ -1372,10 +1422,20 @@ impl Elm327 {
         if self.lost {
             return Self::lost_result();
         }
-        // Set before the answer comes: when that gets lost, a frame is still
-        // checked as a frame.
-        if compact_upper(command) == "ATCAF0" {
-            self.raw_frames = true;
+        // Set before the answer comes: when that gets lost, nobody knows.
+        let frames_before = self.frames;
+        let caf0_was_unknown = self.caf0_unknown;
+        match compact_upper(command).as_str() {
+            "ATCAF0" => {
+                self.caf0_unknown = false;
+                if self.frames == Frames::Formatted {
+                    self.frames = Frames::Unclear;
+                }
+            }
+            "ATCAF1" | "ATZ" | "ATD" | "ATWS" if self.frames == Frames::Raw => {
+                self.frames = Frames::Unclear;
+            }
+            _ => {}
         }
         // Whoever sets it: a header for CAN stays in the adapter when the
         // protocol changes, until it takes another one or is reset. An answer
@@ -1448,8 +1508,20 @@ impl Elm327 {
         if sent == "ATH1" {
             self.headers = true;
         }
-        if matches!(sent.as_str(), "ATCAF1" | "ATZ" | "ATD" | "ATWS") {
-            self.raw_frames = false;
+        let not_known = result.lines.len() == 1 && result.lines[0].trim() == "?";
+        match sent.as_str() {
+            "ATCAF0" if answered_ok(&result) => self.frames = Frames::Raw,
+            "ATCAF0" => {
+                self.caf0_unknown =
+                    not_known && (frames_before == Frames::Formatted || caf0_was_unknown);
+            }
+            "ATCAF1" | "ATD" if answered_ok(&result) => self.frames = Frames::Formatted,
+            // An adapter that knows neither command always formats.
+            "ATCAF1" if not_known && self.caf0_unknown => self.frames = Frames::Formatted,
+            "ATZ" | "ATWS" if shows_a_banner(&sent, &result.lines) => {
+                self.frames = Frames::Formatted
+            }
+            _ => {}
         }
         if sent == "ATH0" || sent == "ATZ" || sent == "ATD" || sent == "ATWS" {
             self.headers = false;
@@ -2153,6 +2225,9 @@ impl Elm327 {
         self.count_hint_misses = 0;
         self.answer_counts.clear();
         self.trace = ConnectTrace::default();
+        // What the adapter was told before is not known until its reset.
+        self.frames = Frames::Unclear;
+        self.caf0_unknown = false;
         self.drain_greeting();
 
         let mut banner = self.at("Z", 6000);

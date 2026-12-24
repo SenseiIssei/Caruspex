@@ -30,5 +30,7 @@
  "c-carwrites-29": "No escrito: la unidad de control sigue teniendo el valor antiguo.",
  "c-carwrites-30": "Atención: la unidad de control no contiene ni el valor antiguo ni el nuevo.",
  "c-carwrites-31": "No se sabe si se escribió: después no se pudo leer la unidad de control. En la próxima conexión Caruspex la lee y no escribe nada.",
- "c-carwrites-32": "Nuevos códigos de avería:"
+ "c-carwrites-32": "Nuevos códigos de avería:",
+ "c-carwrites-33": "Por ahora sigue el valor antiguo. Quizá la unidad de control aún está escribiendo. En la próxima conexión Caruspex la vuelve a leer.",
+ "c-carwrites-34": "No se ha escrito nada: el valor antiguo está fuera del rango permitido y no se podría restaurar."
 }

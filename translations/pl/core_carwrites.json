@@ -30,5 +30,7 @@
  "c-carwrites-29": "Nie zapisano: w sterowniku nadal jest stara wartość.",
  "c-carwrites-30": "Uwaga: w sterowniku nie ma ani starej, ani nowej wartości.",
  "c-carwrites-31": "Nie wiadomo, czy zapisano: sterownika nie udało się potem odczytać. Przy następnym połączeniu Caruspex go odczyta i niczego nie zapisze.",
- "c-carwrites-32": "Nowe kody usterek:"
+ "c-carwrites-32": "Nowe kody usterek:",
+ "c-carwrites-33": "Na razie jest tam stara wartość. Być może sterownik jeszcze zapisuje. Przy następnym połączeniu Caruspex odczyta go ponownie.",
+ "c-carwrites-34": "Nic nie zapisano: stara wartość jest poza dozwolonym zakresem i nie dałoby się jej przywrócić."
 }

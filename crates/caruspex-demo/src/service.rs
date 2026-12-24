@@ -38,6 +38,9 @@ pub enum WriteTrouble {
     LeavesAFault,
     /// Written, then the cable comes off before the answer.
     CableOffAfter,
+    /// Says that it is still working (7F 2E 78) and writes only when
+    /// [`DemoService::finish_write`] is called.
+    WritesLate,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -49,6 +52,7 @@ struct State {
     writes: u32,
     fault: bool,
     cable_off: bool,
+    late: Option<[u8; 4]>,
 }
 
 /// Handle on the unit and on the switches of the demo car. Clones share it.
@@ -65,6 +69,7 @@ impl Default for DemoService {
             writes: 0,
             fault: false,
             cable_off: false,
+            late: None,
         })))
     }
 }
@@ -98,6 +103,14 @@ impl DemoService {
     /// A fixed battery voltage; `None` for the one of the drive.
     pub fn set_volts(&self, volts: Option<f64>) {
         self.with(|s| s.volts = volts);
+    }
+    /// The unit gets to the write it was still working on.
+    pub fn finish_write(&self) {
+        self.with(|s| {
+            if let Some(value) = s.late.take() {
+                s.value = value;
+            }
+        });
     }
     /// The cable is plugged in again.
     pub fn plug_in(&self) {
@@ -162,6 +175,10 @@ impl DemoService {
                     match s.trouble {
                         WriteTrouble::Refuses => return Some(vec![0x7F, 0x2E, 0x22]),
                         WriteTrouble::LostRequest => return None,
+                        WriteTrouble::WritesLate => {
+                            s.late = Some(value);
+                            return Some(vec![0x7F, 0x2E, 0x78]);
+                        }
                         WriteTrouble::StoresAnother => s.value = [0, 0, 0, 0],
                         _ => s.value = value,
                     }

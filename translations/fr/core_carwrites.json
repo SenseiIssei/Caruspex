@@ -30,5 +30,7 @@
  "c-carwrites-29": "Non écrit : le calculateur contient toujours l'ancienne valeur.",
  "c-carwrites-30": "Attention : le calculateur ne contient ni l'ancienne ni la nouvelle valeur.",
  "c-carwrites-31": "On ne sait pas si l'écriture a eu lieu : le calculateur n'a pas pu être lu ensuite. À la prochaine connexion, Caruspex le lit et n'écrit rien.",
- "c-carwrites-32": "Nouveaux codes défaut :"
+ "c-carwrites-32": "Nouveaux codes défaut :",
+ "c-carwrites-33": "Pour l'instant, l'ancienne valeur est toujours là. Le calculateur est peut-être encore en train d'écrire. À la prochaine connexion, Caruspex le relit.",
+ "c-carwrites-34": "Rien n'a été écrit : l'ancienne valeur est hors de la plage autorisée et ne pourrait pas être rétablie."
 }

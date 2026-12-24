@@ -12,6 +12,20 @@
 //! transport says that it is the demo car ([`Transport::is_demo_car`]). Only
 //! the demo car says so; the tests hold on to both.
 //!
+//! **Before the first entry for a real car**, every place that sends a lone
+//! carriage return has to go or to be shown harmless. An ELM327 repeats its
+//! last command on one, and the adapter keeps that command, because it has
+//! its power from the car: a write that was the last command would go out a
+//! second time. The app begins a connection with ATI while a saved write is
+//! open ([`Elm327::set_unfinished_write`]). Still open are:
+//!
+//! - a connection that knows nothing of that record: the command line
+//!   (`find_baud` and connecting), another installation, another program;
+//! - the search for SLCAN adapters (`probe_slcan` in caruspex-net), which
+//!   begins with three of them;
+//! - the end of listening ([`Elm327::monitor_lines`], J1939) and of a frame
+//!   (`elm_can` in caruspex-net), when the adapter was done just before.
+//!
 //! What may never get into the list: mileage, immobiliser and keys, airbag
 //! and crash data, coding of brakes and steering, switching off emission
 //! control, flashing, and any way around a protected gateway or an access
@@ -19,6 +33,8 @@
 //!
 //! [`Transport::is_demo_car`]: crate::Transport::is_demo_car
 //! [`Elm327::send`]: crate::Elm327::send
+//! [`Elm327::set_unfinished_write`]: crate::Elm327::set_unfinished_write
+//! [`Elm327::monitor_lines`]: crate::Elm327::monitor_lines
 //! [`Elm327::write_to_car`]: crate::Elm327::write_to_car
 
 /// What an entry of the list is called.

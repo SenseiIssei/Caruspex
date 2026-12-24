@@ -6,9 +6,9 @@ mod common;
 use std::sync::{Arc, Mutex};
 
 use caruspex_link::guard::{
-    Refusal, may_leave, may_reach_a_car, only_reads, truck_frame_may_leave,
+    Frames, Refusal, may_leave, may_reach_a_car, only_reads, truck_frame_may_leave,
 };
-use caruspex_link::{Elm327, Transport, hex_to_bytes};
+use caruspex_link::{Elm327, ElmStatus, Transport, hex_to_bytes};
 use common::{answer, normalize};
 use proptest::prelude::*;
 
@@ -21,12 +21,25 @@ struct Listener {
     /// What a reset brings back.
     stored: Arc<Mutex<String>>,
     pending: Vec<u8>,
+    /// What it answers to a command instead of the usual; "" is nothing.
+    says: Says,
 }
+
+type Says = Arc<Mutex<Vec<(&'static str, &'static str)>>>;
 
 impl Transport for Listener {
     fn write(&mut self, data: &[u8]) -> bool {
         let command = normalize(data);
+        let said = self
+            .says
+            .lock()
+            .unwrap()
+            .iter()
+            .find(|(c, _)| *c == command)
+            .map(|(_, text)| *text);
         self.pending = match command.as_str() {
+            _ if said == Some("") => Vec::new(),
+            _ if said.is_some() => answer(&[said.unwrap_or_default()]),
             "ATZ" | "ATWS" | "ATD" => {
                 self.protocol = self.stored.lock().unwrap().clone();
                 answer(&[if command == "ATD" {
@@ -69,11 +82,22 @@ fn connected() -> (Elm327, Arc<Mutex<Vec<String>>>) {
     connected_with_stored("6")
 }
 
+fn connected_that_says(says: &Says) -> (Elm327, Arc<Mutex<Vec<String>>>) {
+    connect_to(Listener {
+        stored: Arc::new(Mutex::new("6".into())),
+        says: says.clone(),
+        ..Listener::default()
+    })
+}
+
 fn connected_with_stored(protocol: &str) -> (Elm327, Arc<Mutex<Vec<String>>>) {
-    let transport = Listener {
+    connect_to(Listener {
         stored: Arc::new(Mutex::new(protocol.into())),
         ..Listener::default()
-    };
+    })
+}
+
+fn connect_to(transport: Listener) -> (Elm327, Arc<Mutex<Vec<String>>>) {
     let sent = transport.sent.clone();
     let mut elm = Elm327::new();
     elm.connect(Box::new(transport), "6").expect("connects");
@@ -258,48 +282,253 @@ fn of_all_services_only_reading_and_clearing_get_out() {
 
 #[test]
 fn a_write_hidden_in_a_line_is_found() {
-    for (line, raw_frames) in [
-        ("2EF19001", false),
-        ("2e f1 90 01", false),
-        ("2EF190011", false), // with the number of answers behind it
-        ("22F190|2EF19001", false),
-        ("STPX H:7E0, D:2EF19001, R:1", false),
-        ("STPXH:7E0,D:22F190|STPXH:7E0,D:3101FF00", false),
-        ("1002", false),
-        ("042EF19001000000", true),
-        ("042EF19001", true),
-        ("60042EF190010000", true), // behind the address of a unit
-        ("042EF19001AA", true),
-        ("10142EF190010203", true),
-        ("12042EF190010000", true),
-        ("01042EF190010000", true), // the address could be a length
+    for (line, frames) in [
+        ("2EF19001", Frames::Formatted),
+        ("2e f1 90 01", Frames::Formatted),
+        ("2EF190011", Frames::Formatted), // with the number of answers behind it
+        ("22F190|2EF19001", Frames::Formatted),
+        ("STPX H:7E0, D:2EF19001, R:1", Frames::Formatted),
+        ("STPXH:7E0,D:22F190|STPXH:7E0,D:3101FF00", Frames::Formatted),
+        ("1002", Frames::Formatted),
+        ("042EF19001000000", Frames::Raw),
+        ("042EF19001", Frames::Raw),
+        ("60042EF190010000", Frames::Raw), // behind the address of a unit
+        ("042EF19001AA", Frames::Raw),
+        ("10142EF190010203", Frames::Raw),
+        ("12042EF190010000", Frames::Raw),
+        ("01042EF190010000", Frames::Raw), // the address could be a length
         // Service 30 in every form but the one frame that is flow control.
-        ("0730000001000000", true),
-        ("0730010000000000", true),
-        ("07300000", true),
-        ("042EF1", true), // the adapter fills it up
-        ("30000000", false),
-        ("6003300000000000", true),
+        ("0730000001000000", Frames::Raw),
+        ("0730010000000000", Frames::Raw),
+        ("07300000", Frames::Raw),
+        ("042EF1", Frames::Raw), // the adapter fills it up
+        ("30000000", Frames::Formatted),
+        ("6003300000000000", Frames::Raw),
+        // Not confirmed how it goes out: both ways count.
+        ("2EF19001", Frames::Unclear),
+        ("032EF190", Frames::Unclear),
+        ("010C", Frames::Unclear),
     ] {
-        assert!(may_leave(line, raw_frames).is_err(), "{line}");
+        assert!(may_leave(line, frames).is_err(), "{line}");
     }
-    for (line, raw_frames) in [
-        ("ATSH7E0", false),
-        ("STPX H:7E0, D:22F190, R:1", false),
-        ("010C0D|0105", false),
-        ("0100", false),
-        ("04", false),
-        ("03A9811A", true),
-        ("0322F19000000000", true),
-        ("600322F190", true),
-        ("120322F190000000", true),
-        ("010322F190000000", true),
-        ("1230000000000000", true),
-        ("3000000000000000", true),
-        ("0730000000000000", true), // the battery unit of a BMW
-        ("0130000000000000", true),
+    for (line, frames) in [
+        ("ATSH7E0", Frames::Formatted),
+        ("STPX H:7E0, D:22F190, R:1", Frames::Formatted),
+        ("010C0D|0105", Frames::Formatted),
+        ("0100", Frames::Formatted),
+        ("04", Frames::Formatted),
+        ("03A9811A", Frames::Raw),
+        ("0322F19000000000", Frames::Raw),
+        ("600322F190", Frames::Raw),
+        ("120322F190000000", Frames::Raw),
+        ("010322F190000000", Frames::Raw),
+        ("1230000000000000", Frames::Raw),
+        ("3000000000000000", Frames::Raw),
+        ("0730000000000000", Frames::Raw), // the battery unit of a BMW
+        ("0130000000000000", Frames::Raw),
+        ("0322F190", Frames::Unclear),
+        ("ATCAF1", Frames::Unclear),
+        ("ATFCSD300000", Frames::Formatted),
+        ("ATSH 7E0", Frames::Formatted),
     ] {
-        assert_eq!(may_leave(line, raw_frames), Ok(()), "{line}");
+        assert_eq!(may_leave(line, frames), Ok(()), "{line}");
+    }
+}
+
+/// The adapter sends bytes to the car by itself after these.
+#[test]
+fn adapter_commands_with_bytes_of_their_own_do_not_leave() {
+    let (mut elm, sent) = connected();
+    for line in [
+        "ATWM8110F13E",
+        "at wm 81 10 f1 3e",
+        "ATFCSD042EF1",
+        "ATFCSD042EF19001",
+        "ATCEA04",
+        "STPPMA100,7E0,2EF19001",
+        "STPPMA 250, 7DF, B302",
+        "STIFI25,25,8110F12EF19001",
+        "STPX H:7E0",
+        "STPX H:7E0, L:4",
+        "STPX H:7E0, D:22F190, L:4",
+        "0100|ATWM8110F13E",
+    ] {
+        assert_eq!(
+            may_leave(line, Frames::Formatted),
+            Err(Refusal::AdapterCommand),
+            "{line}"
+        );
+        assert_eq!(elm.send(line, 100).status, ElmStatus::Negative, "{line}");
+    }
+    assert!(sent.lock().unwrap().is_empty());
+}
+
+/// ATCAF0 and ATCAF1 decide what the bytes of a request mean. As long as
+/// the adapter has not confirmed the change, nothing gets out that would be
+/// a write in one of the two ways, and reading works again afterwards.
+#[test]
+fn a_change_of_the_frames_that_was_not_confirmed() {
+    let ok = ElmStatus::Ok;
+    for (before, command, reply) in [
+        (None, "ATCAF0", "?"),
+        (None, "ATCAF0", ""),
+        (None, "ATCAF0", "STOPPED"),
+        (Some("ATCAF0"), "ATCAF1", "?"),
+        (Some("ATCAF0"), "ATCAF1", "STOPPED"),
+        (Some("ATCAF0"), "ATD", ""),
+        (Some("ATCAF0"), "ATZ", "STOPPED"),
+        (Some("ATCAF0"), "ATWS", "?"),
+    ] {
+        let name = format!("{command} {reply:?}");
+        let says = Says::default();
+        let (mut elm, sent) = connected_that_says(&says);
+        if let Some(command) = before {
+            assert_eq!(elm.send(command, 100).status, ok);
+            assert!(!elm.frames_formatted());
+        }
+        // The adapter goes on like this, also for the ATCAF1 of the driver.
+        says.lock()
+            .unwrap()
+            .extend([(command, reply), ("ATCAF1", "STOPPED")]);
+        elm.send(command, 100);
+        assert!(!elm.frames_formatted(), "{name}");
+        sent.lock().unwrap().clear();
+        for line in [
+            "2EF19001",
+            "1101",
+            "2701",
+            "032EF190",
+            "042EF19001000000",
+            "STPX H:7E0, D:2EF19001",
+        ] {
+            assert_eq!(
+                elm.send(line, 100).status,
+                ElmStatus::Negative,
+                "{name}: {line}"
+            );
+        }
+        assert!(
+            sent.lock().unwrap().iter().all(|line| line == "ATCAF1"),
+            "{name}"
+        );
+        // And when it answers again, reading works again.
+        says.lock().unwrap().clear();
+        elm.send("010C", 100);
+        assert!(elm.frames_formatted(), "{name}");
+        assert_eq!(sent.lock().unwrap().last().unwrap(), "010C", "{name}");
+        elm.send("2EF19001", 100);
+        assert_eq!(sent.lock().unwrap().last().unwrap(), "010C", "{name}");
+    }
+}
+
+/// An old clone without both commands always adds the length.
+#[test]
+fn an_adapter_without_raw_frames_can_still_read() {
+    let says = Says::default();
+    let (mut elm, sent) = connected_that_says(&says);
+    says.lock()
+        .unwrap()
+        .extend([("ATCAF0", "?"), ("ATCAF1", "?")]);
+    elm.send("ATCAF0", 100);
+    elm.send("010C", 100);
+    assert_eq!(sent.lock().unwrap().last().unwrap(), "010C");
+    elm.send("2EF19001", 100);
+    assert_eq!(sent.lock().unwrap().last().unwrap(), "010C");
+}
+
+/// Two lines in one: what is checked has to be what the adapter reads.
+#[test]
+fn a_line_with_a_second_one_in_it_does_not_leave() {
+    let (mut elm, sent) = connected();
+    let refused = |elm: &mut Elm327, lines: &[&str]| {
+        for line in lines {
+            assert_eq!(
+                may_leave(line, Frames::Formatted),
+                Err(Refusal::NotACommand),
+                "{line:?}"
+            );
+            assert_eq!(elm.send(line, 100).status, ElmStatus::Negative, "{line:?}");
+        }
+        assert!(
+            sent.lock().unwrap().is_empty(),
+            "{:?}",
+            sent.lock().unwrap()
+        );
+    };
+    refused(
+        &mut elm,
+        &[
+            "0100\r2EF19001",
+            "0100\n2EF19001",
+            "0100\r",
+            "ATI\r2EF19001",
+            "STPX H:7E0, D:22F190\rSTPX H:7E0, D:2EF19001",
+            "STPX H:7E0, L:4\r2EF19001",
+            "2\0EF19001",
+            "2\tEF19001",
+            "2\u{a0}EF19001",
+            "2E\u{1}F19001",
+            // Neither a command for the adapter nor hex.
+            "2EF19001G",
+            "0100é",
+            "\u{ff10}100",
+            "1",
+            "0100|",
+            // The adapter would repeat its last command.
+            "",
+            "  ",
+        ],
+    );
+    assert_eq!(elm.send("ATCAF0", 100).status, ElmStatus::Ok);
+    sent.lock().unwrap().clear();
+    refused(&mut elm, &["0322F19000000000\r042EF19001000000"]);
+    elm.send("042EF19001000000", 100);
+    assert!(sent.lock().unwrap().is_empty());
+}
+
+/// An adapter that still has a write as its last command, or half of its
+/// line, must not be told to go on.
+#[test]
+fn after_an_unfinished_write_the_last_command_is_not_repeated() {
+    for unfinished in [false, true] {
+        let first = Arc::new(Mutex::new(Vec::new()));
+        let mut elm = Elm327::new();
+        elm.set_unfinished_write(unfinished);
+        elm.connect(
+            Box::new(First {
+                first: first.clone(),
+                inner: Listener::default(),
+            }),
+            "6",
+        )
+        .expect("connects");
+        let want: &[u8] = if unfinished { b"ATI\r" } else { b"\r" };
+        assert_eq!(*first.lock().unwrap(), want);
+    }
+}
+
+/// Keeps what the adapter gets first, byte by byte.
+struct First {
+    first: Arc<Mutex<Vec<u8>>>,
+    inner: Listener,
+}
+
+impl Transport for First {
+    fn write(&mut self, data: &[u8]) -> bool {
+        let mut first = self.first.lock().unwrap();
+        if first.is_empty() {
+            first.extend(data);
+        }
+        self.inner.write(data)
+    }
+    fn read(&mut self, timeout_ms: u64) -> Vec<u8> {
+        self.inner.read(timeout_ms)
+    }
+    fn flush_input(&mut self) {
+        self.inner.flush_input();
+    }
+    fn name(&self) -> String {
+        self.inner.name()
     }
 }
 
@@ -383,6 +612,9 @@ proptest! {
             "[0-9A-F]{0,16}",
             "STPX(H:7E0,)?D:[0-9A-F]{0,12}(,R:1)?",
             "[0-9A-F]{2,8}\\|[0-9A-F]{2,8}",
+            "[0-9A-F]{0,8}[\\x00-\\x1F\\x7F][0-9A-F]{0,8}",
+            "[0-9A-F]{0,8}[G-Zg-zé０\u{a0}][0-9A-F]{0,8}",
+            "[\\x00-\\x20|]{0,4}",
         ]
     ) {
         thread_local! {
@@ -393,6 +625,12 @@ proptest! {
             sent.lock().unwrap().clear();
             elm.send(&line, 100);
             let lines = sent.lock().unwrap().clone();
+            let understood = line.split('|').all(|part| {
+                let part = part.replace(' ', "");
+                let hex = part.bytes().all(|b| b.is_ascii_hexdigit());
+                part.starts_with("STPX") || part.len() >= 2 && hex
+            });
+            prop_assert!(understood || lines.is_empty(), "{:?}: {:?}", line, lines);
             for part in lines.iter().flat_map(|l| l.split('|')) {
                 let request = match part.strip_prefix("STPX") {
                     Some(rest) => rest.split("D:").nth(1).unwrap_or("").split(',').next().unwrap_or(""),

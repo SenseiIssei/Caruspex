@@ -30,5 +30,7 @@
  "c-carwrites-29": "Niet geschreven: in de regeleenheid staat nog de oude waarde.",
  "c-carwrites-30": "Let op: in de regeleenheid staat noch de oude, noch de nieuwe waarde.",
  "c-carwrites-31": "Onbekend of er is geschreven: de regeleenheid kon daarna niet worden gelezen. Bij de volgende verbinding leest Caruspex haar uit en schrijft niets.",
- "c-carwrites-32": "Nieuwe foutcodes:"
+ "c-carwrites-32": "Nieuwe foutcodes:",
+ "c-carwrites-33": "Tot nu toe staat de oude waarde er nog. Misschien is de regeleenheid nog aan het schrijven. Bij de volgende verbinding leest Caruspex haar opnieuw uit.",
+ "c-carwrites-34": "Niets geschreven: de oude waarde ligt buiten het toegestane bereik en zou niet kunnen worden teruggeschreven."
 }

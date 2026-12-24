@@ -97,6 +97,7 @@ impl Worker {
         self.facts.port_busy = false;
         self.protocol_order = protocol_order.to_string();
         let order = prefer_protocol(protocol_order, &self.prefer_protocol);
+        self.elm.set_unfinished_write(self.writes.unfinished());
         let result = self.elm.connect(transport, &order);
         // When several ports or rates are tried, the attempt where the
         // adapter answered says the most; a silent one does not replace it.

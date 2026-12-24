@@ -37,6 +37,12 @@ impl Writes {
     pub(super) fn keep_in(&mut self, folder: Option<PathBuf>) {
         self.folder = folder.map(RecordFolder::new);
     }
+
+    /// The end of a write is not known, so the adapter may still hold it as
+    /// its last command.
+    pub(super) fn unfinished(&self) -> bool {
+        self.folder.as_ref().is_some_and(RecordFolder::any_open)
+    }
 }
 
 /// Kilometres and days until the next service.
@@ -268,6 +274,10 @@ impl Worker {
             WriteState::Different => w(
                 "Achtung: Im Steuergerät steht weder der alte noch der neue Wert.",
                 "Attention: the control unit holds neither the old nor the new value.",
+            ),
+            WriteState::Unknown if record.after.is_some() => w(
+                "Bisher steht der alte Wert da. Vielleicht schreibt das Steuergerät noch. Beim nächsten Verbinden liest Caruspex nach.",
+                "So far the old value is there. The control unit may still be writing. At the next connection Caruspex reads it again.",
             ),
             WriteState::Writing | WriteState::Unknown => w(
                 "Unklar, ob geschrieben wurde: Das Steuergerät ließ sich danach nicht lesen. Beim nächsten Verbinden liest Caruspex nach und schreibt dabei nichts.",

@@ -19,11 +19,13 @@ pub enum WriteState {
     Writing,
     /// Read back, the control unit holds the new value.
     Done,
-    /// Refused by the control unit, or never sent; the old value is there.
+    /// Refused by the control unit, never sent, or a later connection found
+    /// the old value.
     NotWritten,
     /// The control unit holds neither the old nor the new value.
     Different,
-    /// It could not be read back yet.
+    /// It could not be read back yet, or the old value is still there and
+    /// the unit may be working on it.
     Unknown,
     /// A later write put the old value back.
     PutBack,
@@ -255,7 +257,11 @@ impl RecordFolder {
             out.write_all(text.as_bytes())?;
             out.sync_all()?;
             drop(out);
-            std::fs::rename(&beside, &file)
+            std::fs::rename(&beside, &file)?;
+            // There the new name is on the disk only with the folder.
+            #[cfg(unix)]
+            std::fs::File::open(&self.0)?.sync_all()?;
+            Ok(())
         };
         write().map_err(|e| failed(e.to_string()))?;
         if self.load(record.time).as_ref() == Some(record) {
@@ -280,19 +286,34 @@ impl RecordFolder {
         WriteRecord::parse(&std::fs::read_to_string(file).ok()?).filter(|r| r.time == time)
     }
 
+    /// Whether the end of any write is not known, whatever the car. A file
+    /// that cannot be read counts as well.
+    pub fn any_open(&self) -> bool {
+        self.records()
+            .any(|record| record.is_none_or(|r| r.state.open()))
+    }
+
+    /// Every file of ours, `None` for one that cannot be read.
+    fn records(&self) -> impl Iterator<Item = Option<WriteRecord>> + '_ {
+        std::fs::read_dir(&self.0)
+            .into_iter()
+            .flatten()
+            .flatten()
+            .filter_map(|entry| {
+                let name = entry.file_name();
+                let name = name.to_str()?;
+                let number = name.strip_prefix("write-")?.strip_suffix(".txt")?;
+                is_record_file(name).then(|| number.parse().ok().and_then(|n| self.load(n)))
+            })
+    }
+
     /// Every record of a car, the newest first, and how many files could not
     /// be read.
     pub fn list(&self, vin: &str) -> (Vec<WriteRecord>, usize) {
         let mut damaged = 0;
         let mut out: Vec<WriteRecord> = Vec::new();
-        for entry in std::fs::read_dir(&self.0).into_iter().flatten().flatten() {
-            let name = entry.file_name();
-            let name = name.to_string_lossy();
-            if !is_record_file(&name) || !name.ends_with(".txt") {
-                continue;
-            }
-            let number = name["write-".len()..name.len() - ".txt".len()].parse();
-            match number.ok().and_then(|n| self.load(n)) {
+        for record in self.records() {
+            match record {
                 Some(record) if record.vin == vin => out.push(record),
                 Some(_) => {}
                 None => damaged += 1,

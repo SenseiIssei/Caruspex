@@ -132,49 +132,119 @@ pub fn may_reach_a_car(request: &[u8]) -> bool {
     only_reads(request) || matches!(request, [0x04 | 0x14 | 0xA9, ..])
 }
 
-/// The check of every line the driver sends ([`crate::Elm327::send`]): the
-/// service that is refused, or `Ok`. Lines for the adapter itself pass, and
-/// so does what is no request at all, which the adapter answers with "?".
+/// What the adapter does with the bytes of a request.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Frames {
+    /// It adds the length itself (ATCAF1, the default): the first byte is the
+    /// service.
+    Formatted,
+    /// It sends them as they are (ATCAF0): a CAN frame. The service comes
+    /// after the length, and before that may be the address of a unit.
+    Raw,
+    /// A change was not confirmed. A request has to pass both ways.
+    Unclear,
+}
+
+/// The check of every line the driver sends ([`crate::Elm327::send`]).
 ///
-/// With `raw_frames` (ATCAF0) the bytes are a CAN frame: the service comes
-/// after the length, and before that may be the address of a unit. When a
-/// frame can be read both ways, both have to pass. One fixed frame is the
-/// exception: the flow control for a unit with an address from 01 to 07
-/// (`07 30 00 00 00 00 00 00`), which asks for the rest of a long answer and
-/// looks like a request with service 30.
-pub fn may_leave(line: &str, raw_frames: bool) -> Result<(), u8> {
-    let c: String = line
-        .chars()
-        .filter(|c| !c.is_whitespace() && *c != '\0')
-        .map(|c| c.to_ascii_uppercase())
-        .collect();
+/// Only what is understood passes: one line of printable ASCII, whose parts
+/// are commands for the adapter or whole requests in hex. A control character
+/// could start a second command or be skipped by the adapter, and an empty
+/// line would repeat its last command, whatever that was. Commands that carry
+/// bytes of their own to the car are looked into or refused.
+pub fn may_leave(line: &str, frames: Frames) -> Result<(), Refusal> {
+    if !line.chars().all(|c| (' '..='~').contains(&c)) {
+        return Err(Refusal::NotACommand);
+    }
+    let c = compact(line);
     // An STN chip takes several requests in one line.
+    let alone = !c.contains('|');
     for part in c.split('|') {
         if let Some(parameters) = part.strip_prefix("STPX") {
-            for data in parameters.split(',').filter_map(|p| p.strip_prefix("D:")) {
-                check_line(data, raw_frames)?;
+            let mut data = false;
+            for parameter in parameters.split(',') {
+                if let Some(hex) = parameter.strip_prefix("D:") {
+                    check_line(hex, frames)?;
+                    data = true;
+                } else if parameter.starts_with('L') {
+                    // The data would come in a line of their own.
+                    return Err(Refusal::AdapterCommand);
+                }
             }
-        } else if !part.starts_with("AT") && !part.starts_with("ST") {
-            check_line(part, raw_frames)?;
+            if !data {
+                return Err(Refusal::AdapterCommand);
+            }
+        } else if part.starts_with("AT") || part.starts_with("ST") {
+            if !alone || carries_bytes(part) {
+                return Err(Refusal::AdapterCommand);
+            }
+        } else {
+            check_line(part, frames)?;
         }
     }
     Ok(())
 }
 
-fn check_line(hex: &str, raw_frames: bool) -> Result<(), u8> {
+fn compact(line: &str) -> String {
+    line.chars()
+        .filter(|c| *c != ' ')
+        .map(|c| c.to_ascii_uppercase())
+        .collect()
+}
+
+/// Whether a line only concerns the adapter and asks nothing of the car.
+pub(crate) fn is_for_the_adapter(line: &str) -> bool {
+    let c = compact(line);
+    (c.starts_with("AT") || c.starts_with("ST")) && !c.starts_with("STPX")
+}
+
+/// AT and ST commands with which the adapter sends bytes of the caller's
+/// choice by itself: the wake-up message, a flow control that is none, an
+/// extended address that would be read as a length, and of an STN chip the
+/// periodic messages (STPPMA) and the fast init with a message (STIFI), after
+/// revision F of its manual.
+fn carries_bytes(command: &str) -> bool {
+    let at = |name: &str| {
+        command
+            .strip_prefix("AT")
+            .is_some_and(|c| c.starts_with(name) && !at_allowed(c))
+    };
+    at("WM")
+        || at("FCSD")
+        || at("CEA")
+        || command.starts_with("STPPM")
+        || command.starts_with("STIFI")
+}
+
+fn check_line(hex: &str, frames: Frames) -> Result<(), Refusal> {
     if hex.len() < 2 || !is_hex(hex) {
-        return Ok(());
+        return Err(Refusal::NotACommand);
     }
     // One digit more than whole bytes is the number of answers to wait for.
     let bytes = crate::hex_to_bytes(&hex[..hex.len() & !1]);
-    let pass = |request: &[u8]| match request.first() {
-        Some(&service) if !may_reach_a_car(request) => Err(service),
-        _ => Ok(()),
-    };
-    if !raw_frames {
-        return pass(&bytes);
+    if frames != Frames::Raw {
+        check_service(&bytes)?;
     }
-    if let [0x01..=0x07, flow_control @ ..] = bytes.as_slice()
+    if frames != Frames::Formatted {
+        check_frame(&bytes)?;
+    }
+    Ok(())
+}
+
+fn check_service(request: &[u8]) -> Result<(), Refusal> {
+    match request.first() {
+        Some(&service) if !may_reach_a_car(request) => Err(Refusal::Service(service)),
+        _ => Ok(()),
+    }
+}
+
+/// A CAN frame, with or without the address of a unit in front. When it can
+/// be read both ways, both have to pass. One fixed frame is the exception:
+/// the flow control for a unit with an address from 01 to 07
+/// (`07 30 00 00 00 00 00 00`), which asks for the rest of a long answer and
+/// looks like a request with service 30.
+fn check_frame(bytes: &[u8]) -> Result<(), Refusal> {
+    if let [0x01..=0x07, flow_control @ ..] = bytes
         && flow_control == [0x30, 0, 0, 0, 0, 0, 0]
     {
         return Ok(());
@@ -186,12 +256,12 @@ fn check_line(hex: &str, raw_frames: bool) -> Result<(), u8> {
         match length {
             // A whole request, alone or filled up. One that is shorter than
             // its length counts too: an ELM327 fills up the frame itself.
-            0x01..=0x07 => pass(&rest[..rest.len().min(usize::from(length))])?,
+            0x01..=0x07 => check_service(&rest[..rest.len().min(usize::from(length))])?,
             // The first frame of a longer one: a second byte of the length,
             // then the service. A zero there is no service but the flow
             // control for a unit whose address looks like such a frame.
             0x10..=0x1F if rest.get(1).is_some_and(|&service| service != 0) => {
-                pass(&rest[1..])?;
+                check_service(&rest[1..])?;
             }
             _ => {}
         }

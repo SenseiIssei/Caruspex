@@ -3,11 +3,13 @@
 mod common;
 
 use std::path::PathBuf;
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use caruspex_demo::service::{PART_NUMBER, REQUEST, WriteTrouble};
 use caruspex_demo::{DemoAdapter, DemoOptions, DemoService, DemoTransport};
 use caruspex_i18n::Language;
+use caruspex_link::timing::use_virtual_clock;
 use caruspex_link::writes::{WRITES, WriteAnswer, WriteId, WriteValue};
 use caruspex_link::{Elm327, Transport};
 use caruspex_protocols::car_write::{
@@ -196,9 +198,11 @@ fn a_refusal_is_not_asked_again() {
 
 #[test]
 fn without_an_answer_the_unit_is_read() {
+    use_virtual_clock(true);
     for (trouble, state) in [
         (WriteTrouble::WrittenWithoutAnswer, WriteState::Done),
-        (WriteTrouble::LostRequest, WriteState::NotWritten),
+        // It may still come.
+        (WriteTrouble::LostRequest, WriteState::Unknown),
         (WriteTrouble::StoresAnother, WriteState::Different),
     ] {
         let mut rig = rig(&format!("{trouble:?}"));
@@ -209,6 +213,73 @@ fn without_an_answer_the_unit_is_read() {
         assert_eq!(rig.car.writes(), 1, "{trouble:?}: once");
         assert_eq!(rig.records(), [record]);
     }
+}
+
+/// A unit that says "still working" and writes after the answer: as long as
+/// the old value is there, nobody claims that nothing was written.
+#[test]
+fn a_write_that_comes_late_is_found() {
+    use_virtual_clock(true);
+    for written in [true, false] {
+        let mut rig = rig(if written { "late" } else { "never" });
+        rig.car.set_trouble(WriteTrouble::WritesLate);
+        let record = rig.write().expect("sent");
+        assert_eq!(
+            (record.state, record.after),
+            (WriteState::Unknown, Some(OLD))
+        );
+        assert!(rig.folder.any_open());
+
+        if written {
+            rig.car.finish_write();
+        }
+        rig.elm = connect(transport(&rig.car, DemoAdapter::default()));
+        let settled = settle_open(&mut rig.elm, &rig.folder);
+        let want = if written {
+            WriteState::Done
+        } else {
+            WriteState::NotWritten
+        };
+        assert_eq!(settled[0].state, want);
+        assert!(!rig.folder.any_open());
+        assert_eq!(rig.car.writes(), 1);
+        if written {
+            // And it can be undone like any other.
+            rig.car.set_trouble(WriteTrouble::None);
+            assert!(prepare_undo(&mut rig.elm, &rig.folder, record.time).is_ok());
+        }
+    }
+}
+
+/// The unit gets to it while it is still being read.
+#[test]
+fn a_write_that_comes_a_moment_later_is_seen_at_once() {
+    let mut rig = rig("moment");
+    rig.car.set_trouble(WriteTrouble::WritesLate);
+    let car = rig.car.clone();
+    let unit = std::thread::spawn(move || {
+        while car.writes() == 0 {
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        std::thread::sleep(Duration::from_millis(200));
+        car.finish_write();
+    });
+    let record = rig.write().expect("sent");
+    unit.join().unwrap();
+    assert_eq!((record.state, record.after), (WriteState::Done, Some(NEW)));
+}
+
+/// What could not be put back is not replaced in the first place.
+#[test]
+fn an_old_value_out_of_range_stays() {
+    let mut rig = rig("range");
+    rig.car.set_value([0xFF; 4]);
+    assert!(matches!(
+        prepare(&mut rig.elm, WRITE),
+        Err(Stopped::Because(_))
+    ));
+    assert_eq!((rig.car.writes(), rig.car.value()), (0, [0xFF; 4]));
+    assert!(rig.records().is_empty());
 }
 
 #[test]
@@ -223,10 +294,12 @@ fn a_new_fault_code_is_seen() {
 
 #[test]
 fn the_cable_comes_off_while_writing() {
+    use_virtual_clock(true);
     let mut rig = rig("cable");
     rig.car.set_trouble(WriteTrouble::CableOffAfter);
     let record = rig.write().expect("sent");
     assert_eq!((record.state, record.after), (WriteState::Unknown, None));
+    assert!(rig.folder.any_open());
 
     // Connected again: read, not written.
     rig.car.plug_in();
@@ -237,6 +310,7 @@ fn the_cable_comes_off_while_writing() {
     assert_eq!(settled[0].state, WriteState::Done);
     assert_eq!(rig.car.writes(), 1);
     assert!(settle_open(&mut rig.elm, &rig.folder).is_empty());
+    assert!(!rig.folder.any_open());
 
     // The program ended between the backup and the request.
     let mut ended = settled[0].clone();
@@ -246,6 +320,56 @@ fn the_cable_comes_off_while_writing() {
     rig.folder.save(&ended).unwrap();
     let settled = settle_open(&mut rig.elm, &rig.folder);
     assert_eq!(settled[0].state, WriteState::NotWritten);
+}
+
+/// An adapter that keeps its power, and with it its last command, while the
+/// program connects again.
+struct KeepsPower(Arc<Mutex<Box<dyn Transport>>>);
+
+impl Transport for KeepsPower {
+    fn write(&mut self, data: &[u8]) -> bool {
+        self.0.lock().unwrap().write(data)
+    }
+    fn read(&mut self, timeout_ms: u64) -> Vec<u8> {
+        self.0.lock().unwrap().read(timeout_ms)
+    }
+    fn flush_input(&mut self) {
+        self.0.lock().unwrap().flush_input();
+    }
+    fn name(&self) -> String {
+        self.0.lock().unwrap().name()
+    }
+    fn is_demo_car(&self) -> bool {
+        self.0.lock().unwrap().is_demo_car()
+    }
+    fn lost(&mut self) -> bool {
+        self.0.lock().unwrap().lost()
+    }
+}
+
+/// A lone carriage return makes an ELM327 repeat its last command. After a
+/// write that ended in the middle, the next connection must not begin with
+/// one; the first half shows that the demo adapter really does it.
+#[test]
+fn the_next_connection_does_not_repeat_the_write() {
+    for (told, writes) in [(false, 2), (true, 1)] {
+        let mut rig = rig(if told { "told" } else { "not-told" });
+        let adapter: Arc<Mutex<Box<dyn Transport>>> = Arc::new(Mutex::new(Box::new(transport(
+            &rig.car,
+            DemoAdapter::default(),
+        ))));
+        rig.elm = connect(KeepsPower(adapter.clone()));
+        rig.car.set_trouble(WriteTrouble::CableOffAfter);
+        rig.write().expect("sent");
+        assert_eq!(rig.car.writes(), 1);
+
+        rig.car.plug_in();
+        rig.car.set_trouble(WriteTrouble::None);
+        let mut elm = Elm327::new();
+        elm.set_unfinished_write(told && rig.folder.any_open());
+        elm.connect(Box::new(KeepsPower(adapter)), "6").unwrap();
+        assert_eq!(rig.car.writes(), writes, "told: {told}");
+    }
 }
 
 #[test]
@@ -421,33 +545,77 @@ fn no_known_control_unit_can_be_written() {
     );
 }
 
-/// The only places that know how to write are the driver, the steps above it
-/// and the worker of the app: not the command line, the web version, MQTT,
-/// recordings or anything else.
-#[test]
-fn only_the_app_leads_to_a_write() {
-    fn look(dir: &std::path::Path, found: &mut Vec<String>) {
+/// Every source file of the program, with its path from the root.
+fn sources() -> Vec<(String, String)> {
+    fn look(dir: &std::path::Path, name: &str, found: &mut Vec<(String, String)>) {
         for entry in std::fs::read_dir(dir).unwrap().flatten() {
             let path = entry.path();
-            let name = entry.file_name().to_string_lossy().into_owned();
+            let file = entry.file_name().to_string_lossy().into_owned();
+            let name = format!("{name}/{file}");
             if path.is_dir() {
-                if !["target", "tests", "gen", "node_modules"].contains(&name.as_str()) {
-                    look(&path, found);
+                if !["target", "tests", "gen", "node_modules"].contains(&file.as_str()) {
+                    look(&path, &name, found);
                 }
-            } else if name.ends_with(".rs") {
-                let text = std::fs::read_to_string(&path).unwrap();
-                if text.contains("write_to_car(") || text.contains("car_write::{") {
-                    found.push(name);
-                }
+            } else if file.ends_with(".rs") {
+                found.push((name, std::fs::read_to_string(&path).unwrap()));
             }
         }
     }
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let mut found = Vec::new();
-    look(&root.join("crates"), &mut found);
-    look(&root.join("app/src-tauri/src"), &mut found);
+    look(&root.join("crates"), "crates", &mut found);
+    look(&root.join("app/src-tauri/src"), "app", &mut found);
     found.sort();
-    assert_eq!(found, ["car_write.rs", "write.rs", "writes.rs"]);
+    found
+}
+
+/// Only these files lead to a write: the driver, the order of the checks,
+/// and the worker of the app. Not the command line, the web version, MQTT,
+/// recordings or anything else. The same for what a write could get past the
+/// driver with: a transport that calls itself the demo car, and single bytes
+/// or messages on a line of its own.
+#[test]
+fn only_the_app_leads_to_a_write() {
+    let sources = sources();
+    let with = |words: &[&str]| -> Vec<&str> {
+        sources
+            .iter()
+            .filter(|(_, text)| words.iter().any(|word| text.contains(word)))
+            .map(|(name, _)| name.as_str())
+            .collect()
+    };
+    assert_eq!(
+        with(&["write_to_car(", "car_write::{"]),
+        [
+            "app/worker/writes.rs",
+            "crates/caruspex-link/src/elm327/write.rs",
+            "crates/caruspex-protocols/src/car_write.rs",
+        ]
+    );
+    assert_eq!(
+        with(&["fn is_demo_car"]),
+        [
+            "crates/caruspex-demo/src/lib.rs",
+            "crates/caruspex-demo/src/unplugged.rs",
+            "crates/caruspex-link/src/transport.rs",
+        ]
+    );
+    assert_eq!(
+        with(&["write_byte(", "send_message("]),
+        [
+            "crates/caruspex-demo/src/a2.rs",
+            "crates/caruspex-demo/src/bmw.rs",
+            "crates/caruspex-link/src/kline_stream.rs",
+            "crates/caruspex-link/src/kline_timed.rs",
+            "crates/caruspex-link/src/transport.rs",
+            "crates/caruspex-net/src/j2534.rs",
+            "crates/caruspex-net/src/tp20.rs",
+            "crates/caruspex-protocols/src/bmw_kline.rs",
+            "crates/caruspex-protocols/src/kwp1281.rs",
+            "crates/caruspex-protocols/src/kwp2000.rs",
+            "crates/caruspex-protocols/src/vag_tp20.rs",
+        ]
+    );
 }
 
 /// Keeps what is not a command for the adapter itself.

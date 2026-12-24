@@ -30,5 +30,7 @@
  "c-carwrites-29": "Nezapsáno: v řídicí jednotce je stále stará hodnota.",
  "c-carwrites-30": "Pozor: v řídicí jednotce není ani stará, ani nová hodnota.",
  "c-carwrites-31": "Není jasné, zda se zapsalo: řídicí jednotku pak nešlo přečíst. Při příštím připojení ji Caruspex přečte a nic nezapíše.",
- "c-carwrites-32": "Nové chybové kódy:"
+ "c-carwrites-32": "Nové chybové kódy:",
+ "c-carwrites-33": "Zatím je tam stará hodnota. Řídicí jednotka možná ještě zapisuje. Při příštím připojení ji Caruspex přečte znovu.",
+ "c-carwrites-34": "Nic nebylo zapsáno: stará hodnota je mimo povolený rozsah a nešlo by ji vrátit zpět."
 }

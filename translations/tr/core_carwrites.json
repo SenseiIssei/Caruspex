@@ -30,5 +30,7 @@
  "c-carwrites-29": "Yazılmadı: Kontrol ünitesinde hâlâ eski değer var.",
  "c-carwrites-30": "Dikkat: Kontrol ünitesinde ne eski ne de yeni değer var.",
  "c-carwrites-31": "Yazılıp yazılmadığı belli değil: Kontrol ünitesi sonrasında okunamadı. Bir sonraki bağlantıda Caruspex onu okur ve hiçbir şey yazmaz.",
- "c-carwrites-32": "Yeni arıza kodları:"
+ "c-carwrites-32": "Yeni arıza kodları:",
+ "c-carwrites-33": "Şimdilik eski değer duruyor. Kontrol ünitesi belki hâlâ yazıyordur. Bir sonraki bağlantıda Caruspex onu yeniden okur.",
+ "c-carwrites-34": "Hiçbir şey yazılmadı: Eski değer izin verilen aralığın dışında ve geri yazılamazdı."
 }

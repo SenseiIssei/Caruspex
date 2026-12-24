@@ -30,5 +30,7 @@
  "c-carwrites-29": "Non scritto: la centralina contiene ancora il vecchio valore.",
  "c-carwrites-30": "Attenzione: la centralina non contiene né il vecchio né il nuovo valore.",
  "c-carwrites-31": "Non si sa se è stato scritto: dopo non è stato possibile leggere la centralina. Alla prossima connessione Caruspex la legge e non scrive nulla.",
- "c-carwrites-32": "Nuovi codici guasto:"
+ "c-carwrites-32": "Nuovi codici guasto:",
+ "c-carwrites-33": "Per ora c'è ancora il vecchio valore. Forse la centralina sta ancora scrivendo. Alla prossima connessione Caruspex la rilegge.",
+ "c-carwrites-34": "Non è stato scritto nulla: il vecchio valore è fuori dall'intervallo consentito e non si potrebbe ripristinare."
 }

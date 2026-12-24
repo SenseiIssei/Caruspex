@@ -158,5 +158,15 @@
   "id": "c-carwrites-32",
   "de": "Neue Fehlercodes:",
   "en": "New fault codes:"
+ },
+ {
+  "id": "c-carwrites-33",
+  "de": "Bisher steht der alte Wert da. Vielleicht schreibt das Steuergerät noch. Beim nächsten Verbinden liest Caruspex nach.",
+  "en": "So far the old value is there. The control unit may still be writing. At the next connection Caruspex reads it again."
+ },
+ {
+  "id": "c-carwrites-34",
+  "de": "Nichts geschrieben: Der alte Wert liegt außerhalb des erlaubten Bereichs und ließe sich nicht zurückschreiben.",
+  "en": "Nothing written: the old value is outside the permitted range and could not be put back."
  }
 ]
