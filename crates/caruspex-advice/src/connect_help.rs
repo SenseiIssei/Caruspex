@@ -94,7 +94,7 @@ pub(crate) fn protocol_families(numbers: &str) -> String {
             '3' => "ISO 9141 (K-Line)",
             '4' | '5' => "KWP2000 (K-Line)",
             '6'..='9' => "CAN",
-            'A' | 'B' | 'C' => "CAN (J1939)",
+            'A'..='C' => "CAN (J1939)",
             _ => continue,
         };
         if !out.contains(&name) {
