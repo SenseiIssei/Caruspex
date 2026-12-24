@@ -1,7 +1,6 @@
-import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { FaultRow } from "../api";
-import { FaultClass, faultCode } from "./FaultClass";
+import { faultCode, faultDetails } from "./faultDetails";
 
 const plain: FaultRow = {
   code: "P2002",
@@ -16,20 +15,18 @@ const plain: FaultRow = {
 describe("failure type and fault class", () => {
   it("leaves the codes of other cars as they are", () => {
     expect(faultCode(plain)).toBe("P2002");
-    expect(renderToStaticMarkup(<FaultClass fault={plain} />)).toBe("");
+    expect(faultDetails(plain)).toEqual([]);
   });
 
-  it("shows both where the car sends them", () => {
+  it("names both where the car sends them", () => {
     const fault = {
       ...plain,
       fullCode: "P2002-64",
       failureText: "signal plausibility failure",
-      emissionClass: "Fault class A",
+      emissionClass: "A",
       emissionText: "Too high.",
     };
     expect(faultCode(fault)).toBe("P2002-64");
-    const html = renderToStaticMarkup(<FaultClass fault={fault} />);
-    expect(html).toContain("signal plausibility failure");
-    expect(html).toContain("Fault class A: Too high.");
+    expect(faultDetails(fault).map((d) => d.value)).toEqual(["signal plausibility failure", "A. Too high."]);
   });
 });

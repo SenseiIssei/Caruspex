@@ -65,16 +65,17 @@ impl EmissionClass {
         format!("{} {}", l("Fehlerklasse", "Fault class"), self.letter())
     }
 
-    /// What the class means, in one plain sentence.
+    /// What the class means, in one plain sentence. Not how urgent it is: that
+    /// has one rule for all faults, in caruspex-advice.
     pub fn text(self) -> &'static str {
         match self {
             Self::A => l(
-                "Die Abgaswerte gelten als zu hoch. Bald reparieren lassen.",
-                "The emissions are taken to be too high. Have it repaired soon.",
+                "Die Abgaswerte gelten als zu hoch.",
+                "The emissions are taken to be too high.",
             ),
             Self::B1 => l(
-                "Die Abgaswerte können zu hoch sein, wie stark ist unklar. Bald prüfen lassen.",
-                "The emissions may be too high, by how much is unclear. Have it checked soon.",
+                "Die Abgaswerte können zu hoch sein, wie stark ist unklar.",
+                "The emissions may be too high, by how much is unclear.",
             ),
             Self::B2 => l(
                 "Der Fehler wirkt auf die Abgaswerte, sie liegen aber vermutlich noch unter dem Grenzwert.",

@@ -53,7 +53,7 @@ pub(super) fn fault_row(f: &Fault) -> FaultRow {
         ecu: f.ecu.clone(),
         full_code: typed_code(&f.code, f.failure_type),
         failure_text: f.failure_text(),
-        emission_class: f.emission_class.map(|c| c.label()).unwrap_or_default(),
+        emission_class: f.emission_class.map_or("", |c| c.letter()).to_string(),
         emission_text: f
             .emission_class
             .map(|c| c.text().to_string())
@@ -135,7 +135,7 @@ mod tests {
         let row = serde_json::to_value(fault_row(&full)).unwrap();
         assert_eq!(row["code"], "P2002");
         assert_eq!(row["fullCode"], "P2002-64");
-        assert!(row["emissionClass"].as_str().unwrap().ends_with(" A"));
+        assert_eq!(row["emissionClass"], "A");
         assert!(!row["emissionText"].as_str().unwrap().is_empty());
     }
 }

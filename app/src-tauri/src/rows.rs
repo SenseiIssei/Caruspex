@@ -69,7 +69,7 @@ pub struct FaultRow {
     /// The failure type in words.
     #[serde(skip_serializing_if = "String::is_empty")]
     pub failure_text: String,
-    /// "Fault class B1" and what it means, only from WWH-OBD.
+    /// "B1" and what it means, only from WWH-OBD.
     #[serde(skip_serializing_if = "String::is_empty")]
     pub emission_class: String,
     #[serde(skip_serializing_if = "String::is_empty")]

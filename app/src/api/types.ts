@@ -19,7 +19,7 @@ export interface FaultRow {
   // Which control unit reported it, e.g. "Motor (7E8)". Empty on the K-line.
   ecu: string;
   // Only from cars with OBD over UDS: "P2002-64" and what the last two digits
-  // mean, and the fault class of WWH-OBD ("Fault class B1") with a sentence.
+  // mean, and the fault class of WWH-OBD ("B1") with a sentence.
   fullCode?: string;
   failureText?: string;
   emissionClass?: string;
