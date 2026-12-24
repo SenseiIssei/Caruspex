@@ -21,6 +21,7 @@ import { LiveStats } from "../lib/liveStats";
 import { pidListCsv } from "../lib/pidList";
 import { ReadingTime } from "../lib/readingTime";
 import { SampleLog } from "../lib/sampleLog";
+import { fromShown, shownUnit, toShown, useUnits } from "../lib/units";
 import { navigate } from "../shell/nav";
 import { startLive, stopLive, useLiveRun } from "../state/liveRun";
 import { hasLimits, setLimit, setLimitSound, useLimits, useLimitSound } from "../state/liveLimits";
@@ -60,11 +61,19 @@ interface TableSource {
   redraw: (() => void) | null;
 }
 
-const shown = (value: number | undefined) => (value === undefined ? "" : <span className="ltr live-value">{value.toFixed(2)}</span>);
+const shown = (value: number | undefined, row: LiveRow) =>
+  value === undefined ? "" : <span className="ltr live-value">{toShown(value, row.unit, row.name).toFixed(2)}</span>;
 
-function limitText(limit: Limit | undefined, unit: string): string {
+// A limit is kept in the unit of the car and shown in the one of the user.
+const limitNumber = (limit: number, row: LiveRow) => String(Number(toShown(limit, row.unit, row.name).toFixed(2)));
+
+function limitText(limit: Limit | undefined, row: LiveRow): string {
   if (!limit) return tr("Warnschwelle setzen");
-  const parts = [limit.low === undefined ? "" : `< ${limit.low} ${unit}`, limit.high === undefined ? "" : `> ${limit.high} ${unit}`];
+  const unit = shownUnit(row.unit, row.name);
+  const parts = [
+    limit.low === undefined ? "" : `< ${limitNumber(limit.low, row)} ${unit}`,
+    limit.high === undefined ? "" : `> ${limitNumber(limit.high, row)} ${unit}`,
+  ];
   return tr("Warnt bei %1", parts.map((x) => x.trim()).filter(Boolean).join(", "));
 }
 
@@ -84,6 +93,7 @@ const LiveTableRow = memo(function LiveTableRow({
   limit?: Limit;
   onLimit: (row: LiveRow) => void;
 }) {
+  useUnits();
   const term = trimTerm(row.pid);
   const over = !!limit && !row.text && outside(row.value, limit) !== null;
   return (
@@ -101,19 +111,19 @@ const LiveTableRow = memo(function LiveTableRow({
         {row.reason ? <div className="live-reason muted">{row.reason}</div> : null}
       </td>
       <td className={cx("num", (row.warn || over) && "warn")} title={row.reason || row.text || undefined}>
-        <span className="ltr live-value">{row.text ? row.text : row.value.toFixed(2)}</span>
+        <span className="ltr live-value">{row.text ? row.text : toShown(row.value, row.unit, row.name).toFixed(2)}</span>
       </td>
-      <td className="muted">{row.unit}</td>
-      <td className="num muted">{shown(min)}</td>
-      <td className="num muted">{shown(mean)}</td>
-      <td className="num muted">{shown(max)}</td>
+      <td className="muted">{shownUnit(row.unit, row.name)}</td>
+      <td className="num muted">{shown(min, row)}</td>
+      <td className="num muted">{shown(mean, row)}</td>
+      <td className="num muted">{shown(max, row)}</td>
       <td className="live-limit-cell">
         {row.text ? null : (
           <button
             type="button"
             className={cx("live-limit", limit && "on")}
-            title={limitText(limit, row.unit)}
-            aria-label={`${row.name}: ${limitText(limit, row.unit)}`}
+            title={limitText(limit, row)}
+            aria-label={`${row.name}: ${limitText(limit, row)}`}
             onClick={() => onLimit(row)}
           >
             <Icon name="alert" size={15} />
@@ -126,13 +136,14 @@ const LiveTableRow = memo(function LiveTableRow({
 
 // The limits of one value. An empty field means no limit on that side.
 function LimitDialog({ row, limit, onClose }: { row: LiveRow; limit?: Limit; onClose: () => void }) {
-  const [low, setLow] = useState(limit?.low?.toString() ?? "");
-  const [high, setHigh] = useState(limit?.high?.toString() ?? "");
+  const [low, setLow] = useState(limit?.low === undefined ? "" : limitNumber(limit.low, row));
+  const [high, setHigh] = useState(limit?.high === undefined ? "" : limitNumber(limit.high, row));
   const parse = (text: string): number | undefined => (text.trim() === "" ? undefined : Number(text.trim().replace(",", ".")));
   const from = parse(low);
   const to = parse(high);
   const wrong = [from, to].some((v) => v !== undefined && !Number.isFinite(v)) || (from !== undefined && to !== undefined && from >= to);
-  const unit = row.unit ? ` (${row.unit})` : "";
+  const unit = row.unit ? ` (${shownUnit(row.unit, row.name)})` : "";
+  const kept = (v: number | undefined) => (v === undefined ? undefined : fromShown(v, row.unit, row.name));
   return (
     <Modal
       small
@@ -155,7 +166,7 @@ function LimitDialog({ row, limit, onClose }: { row: LiveRow; limit?: Limit; onC
             variant="primary"
             disabled={wrong}
             onClick={() => {
-              setLimit(row.pid, { low: from, high: to });
+              setLimit(row.pid, { low: kept(from), high: kept(to) });
               onClose();
             }}
           >

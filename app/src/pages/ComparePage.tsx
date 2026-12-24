@@ -7,6 +7,7 @@ import { call } from "../api";
 import type { DriveAxis, DriveComparison, DriveFile, DriveValue } from "../api";
 import { Button, Card, EmptyState, Note, Page, PageHeader, Pill, Segmented, Spinner } from "../components/ui";
 import { localeNumber, translator } from "../i18n";
+import { shownUnit, toShown, useUnits } from "../lib/units";
 import { qtFilters } from "./measure";
 import "./ComparePage.css";
 
@@ -26,7 +27,8 @@ function digitsFor(values: number[]): number {
   return top >= 100 ? 0 : top >= 10 ? 1 : 2;
 }
 
-function Lines({ value, unit }: { value: DriveValue; unit: string }) {
+// The curve is drawn from the numbers in the file, only its labels are converted.
+function Lines({ value, axis, unit }: { value: DriveValue; axis: DriveAxis; unit: string }) {
   const { points } = value;
   const seen = points.flatMap((p) => [p.a, p.b]).filter((v): v is number => v !== null);
   const spare = Math.max(0, (value.leastSpan || 1) - (Math.max(...seen) - Math.min(...seen))) / 2;
@@ -36,7 +38,9 @@ function Lines({ value, unit }: { value: DriveValue; unit: string }) {
   const last = points[points.length - 1]!.at;
   const x = (at: number) => (last === first ? (LEFT + WIDTH) / 2 : LEFT + 6 + ((at - first) / (last - first)) * (WIDTH - LEFT - 14));
   const y = (v: number) => 8 + (1 - (v - low) / (high - low)) * (HEIGHT - BOTTOM - 16);
-  const digits = digitsFor([low, high]);
+  const shown = (v: number) => toShown(v, value.unit, value.name);
+  const along = (v: number) => localeNumber(axis === "speed" ? toShown(v, "km/h") : v, 0);
+  const digits = digitsFor([shown(low), shown(high)]);
   // A gap stays a gap: the line starts anew after it.
   const line = (side: Side) => {
     let d = "";
@@ -54,16 +58,16 @@ function Lines({ value, unit }: { value: DriveValue; unit: string }) {
         <g key={v}>
           <line className="grid" x1={LEFT} x2={WIDTH} y1={y(v)} y2={y(v)} />
           <text x={LEFT - 6} y={y(v) + 4} textAnchor="end">
-            {localeNumber(v, digits)}
+            {localeNumber(shown(v), digits)}
           </text>
         </g>
       ))}
       <text x={x(first)} y={HEIGHT - 4}>
-        {localeNumber(first, 0)}
+        {along(first)}
       </text>
       {last > first ? (
         <text x={WIDTH - 2} y={HEIGHT - 4} textAnchor="end">
-          {`${localeNumber(last, 0)} ${unit}`}
+          {`${along(last)} ${unit}`}
         </text>
       ) : null}
       {(["a", "b"] as const).map((side) => (
@@ -76,9 +80,11 @@ function Lines({ value, unit }: { value: DriveValue; unit: string }) {
   );
 }
 
-function ValueCard({ value, unit }: { value: DriveValue; unit: string }) {
-  const digits = digitsFor([value.a, value.b]);
-  const change = value.b - value.a;
+function ValueCard({ value, axis, unit }: { value: DriveValue; axis: DriveAxis; unit: string }) {
+  const a = toShown(value.a, value.unit, value.name);
+  const b = toShown(value.b, value.unit, value.name);
+  const digits = digitsFor([a, b]);
+  const change = b - a;
   const number = (v: number) => localeNumber(v, digits);
   return (
     <Card>
@@ -87,14 +93,15 @@ function ValueCard({ value, unit }: { value: DriveValue; unit: string }) {
         {value.clear ? <Pill tone="var(--warn)">{tr("Unterschied")}</Pill> : null}
       </div>
       <div className="compare-means subtle">
-        {`${number(value.a)} → ${number(value.b)} ${value.unit} (${change > 0 ? "+" : ""}${number(change)})`}
+        {`${number(a)} → ${number(b)} ${shownUnit(value.unit, value.name)} (${change > 0 ? "+" : ""}${number(change)})`}
       </div>
-      <Lines value={value} unit={unit} />
+      <Lines value={value} axis={axis} unit={unit} />
     </Card>
   );
 }
 
 export default function ComparePage() {
+  useUnits();
   const [paths, setPaths] = useState<Record<Side, string | null>>({ a: null, b: null });
   const [axis, setAxis] = useState<DriveAxis>("rpm");
   const [result, setResult] = useState<DriveComparison | null>(null);
@@ -132,7 +139,7 @@ export default function ComparePage() {
     void compare(files, axis);
   };
 
-  const units: Record<DriveAxis, string> = { rpm: tr("1/min"), speed: tr("km/h"), load: tr("% Last") };
+  const units: Record<DriveAxis, string> = { rpm: tr("1/min"), speed: shownUnit("km/h") === "km/h" ? tr("km/h") : shownUnit("km/h"), load: tr("% Last") };
   const about = (file: DriveFile | undefined) =>
     file ? tr("%1 min, %2 Messrunden", localeNumber(file.seconds / 60, 1), localeNumber(file.rounds, 0)) : "";
   const clear = result?.values.filter((v) => v.clear) ?? [];
@@ -219,7 +226,7 @@ export default function ComparePage() {
           </Note>
           <div className="compare-values">
             {[...clear, ...rest].map((v) => (
-              <ValueCard key={v.key} value={v} unit={units[axis]} />
+              <ValueCard key={v.key} value={v} axis={axis} unit={units[axis]} />
             ))}
           </div>
         </>

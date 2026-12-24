@@ -3,8 +3,9 @@
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import type { J1939ValueRow } from "../api";
 import { Button, Card, Page, PageHeader, Pill } from "./ui";
-import { localeNumber, translator } from "../i18n";
+import { translator } from "../i18n";
 import { useBackendEvent, usePageActive } from "../lib/hooks";
+import { quantity, toShown, useUnits } from "../lib/units";
 import { startLive, stopLive, useLiveRun } from "../state/liveRun";
 import { session, useSession } from "../state/session";
 import "./J1939.css";
@@ -69,6 +70,7 @@ export function J1939UnitsCard() {
 // The live page of a truck: the units broadcast their values all the time,
 // so Caruspex only listens. Grouped by sender.
 export function J1939LivePage() {
+  useUnits();
   const connected = useSession((s) => s.connected);
   const active = usePageActive();
   const running = useLiveRun("j1939");
@@ -103,8 +105,8 @@ export function J1939LivePage() {
 
   const shown = (r: J1939ValueRow) => {
     if (r.state === "error") return tr("Sensor meldet Fehler");
-    const digits = Math.abs(r.value) >= 1000 || r.unit === "" ? 0 : Math.abs(r.value) >= 100 ? 1 : 2;
-    return `${localeNumber(r.value, digits)} ${r.unit}`.trim();
+    const size = Math.abs(toShown(r.value, r.unit, r.name));
+    return quantity(r.value, r.unit, size >= 1000 || r.unit === "" ? 0 : size >= 100 ? 1 : 2, r.name);
   };
 
   return (

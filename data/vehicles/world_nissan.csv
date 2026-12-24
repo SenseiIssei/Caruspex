@@ -1,6 +1,9 @@
 # Mostly after Wikipedia, CC BY-SA 4.0: the source is in every row, see ATTRIBUTION.md in this folder.
 brand,model,generation,from,to,body,power,vin,connector,location,aliases,note_de,note_en,bus,protocols,source
 #@ sold=here
+#@ market=eu
+Nissan,Cherry,N10,1981,1982,hatch,P,,other,,Datsun Cherry,,,,,"Wikipedia en: Nissan Cherry, rev 1388870928 (CC BY-SA 4.0)"
+Nissan,Sunny,Y10,1990,1999,estate,PD,,other,,Sunny Wagon|Sunny Van|Sunny Qbic|Sunny Estate|Sunny Traveller,,,,,"Wikipedia en: Nissan AD, rev 1393130625 (CC BY-SA 4.0)"
 #@ market=na
 Nissan,200SX,S12,1983,1988,coupe,P,,other,,Silvia,,,,,"Wikipedia en: Nissan Silvia, rev 1386837880 (CC BY-SA 4.0)"
 Nissan,200SX,B14,1995,1998,coupe,P,,other>obd2@1996,,Lucino,Bei frühen Baujahren ist die Buchse nicht belegt.,The socket is not confirmed for early model years.,,,"Wikipedia en: Nissan 200SX, rev 1392647011 (CC BY-SA 4.0)"
@@ -37,7 +40,7 @@ Nissan,180SX,RS13,1989,1998,coupe,P,,other,,RPS13|200SX,Japan-Ausführung: Die g
 Nissan,200SX,S13,1988,1993,coupe,P,,other,,RS13U|180SX|Silvia,,,,,"Wikipedia en: Nissan 180SX, rev 1381722865 (CC BY-SA 4.0)"
 Nissan,200SX,S14,1994,2000,coupe,P,,other,,Silvia,,,,,"Wikipedia en: Nissan Silvia, rev 1386837880 (CC BY-SA 4.0)"
 Nissan,AD,B11,1982,1990,van,PD,,other,,AD Van|Pulsar Van|Sunny Van,,,,,"Wikipedia en: Nissan AD, rev 1391566085 (CC BY-SA 4.0); NZTA MVR_Mar26 Rahmencode n=10 (CC BY 4.0)"
-Nissan,AD,Y10,1990,1999,van,PD,,other,,AD Van|AD MAX|Sunny California|Sunny Wagon|Sentra Wagon,Japan-Ausführung: Die genormte Abfrage ist dort erst für neue Modelle ab Oktober 2008 Pflicht. Ältere Autos antworten vielleicht nicht.,Japanese market: the standard readout is only required for new models from October 2008. Older cars may not answer.,,,"Wikipedia en: Nissan AD, rev 1391566085 (CC BY-SA 4.0); NZTA MVR_Mar26 Rahmencode n=266 (CC BY 4.0)"
+Nissan,AD,Y10,1990,1999,van,PD,,other,,AD Van|AD MAX|Sunny California|Sentra Wagon,Japan-Ausführung: Die genormte Abfrage ist dort erst für neue Modelle ab Oktober 2008 Pflicht. Ältere Autos antworten vielleicht nicht.,Japanese market: the standard readout is only required for new models from October 2008. Older cars may not answer.,,,"Wikipedia en: Nissan AD, rev 1391566085 (CC BY-SA 4.0); NZTA MVR_Mar26 Rahmencode n=266 (CC BY 4.0)"
 Nissan,AD,Y11,1999,2008,van,PD,,obd2?,,AD Van|Mazda Familia Van,Japan-Ausführung: Die genormte Abfrage ist dort erst für neue Modelle ab Oktober 2008 Pflicht. Ältere Autos antworten vielleicht nicht.,Japanese market: the standard readout is only required for new models from October 2008. Older cars may not answer.,,,"Wikipedia en: Nissan AD, rev 1391566085 (CC BY-SA 4.0); NZTA MVR_Mar26 Rahmencode n=233 (CC BY 4.0)"
 Nissan,AD,Y12,2006,2025,van,P,,obd2?>obd2@2011,,NV150 AD|AD Expert|AD Van,Japan-Ausführung: Die genormte Abfrage ist dort erst für neue Modelle ab Oktober 2008 Pflicht. Ältere Autos antworten vielleicht nicht.,Japanese market: the standard readout is only required for new models from October 2008. Older cars may not answer.,,,"Wikipedia en: Nissan AD, rev 1391566085 (CC BY-SA 4.0); NZTA MVR_Mar26 Rahmencode n=710 (CC BY 4.0)"
 Nissan,Almera,N17,2011,2020,sedan,P,,obd2?,,Sunny|Versa|V-Drive,Für diesen Markt ist kein Pflichtdatum für die genormte Abfrage belegt. Das Auto antwortet vielleicht nicht.,No legal start date for the standard readout is documented for this market. The car may not answer.,,,"Wikipedia en: Nissan Almera, rev 1391641260 (CC BY-SA 4.0)"

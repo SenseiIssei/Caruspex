@@ -5,6 +5,7 @@ import { call } from "../api";
 import type { ConnectRoute, GarageBoard, GarageCar, GarageCheck, GarageCleared, GarageFuel, GarageScan, GarageService, GarageTrip, MonitorRow } from "../api";
 import { t, tn } from "../i18n";
 import { createStore, useStore } from "../lib/store";
+import { distance } from "../lib/units";
 import { joinLimits, withReading } from "./limitHistory";
 
 const G = "caruspex::Garage";
@@ -408,7 +409,7 @@ export function serviceStatus(car: GarageCar, currentKm: number, today = new Dat
     const soon = (haveKm && st.kmLeft < 1500) || (haveDays && st.daysLeft < 30);
     st.state = over ? "due" : soon ? "soon" : "ok";
     if (st.byKm) {
-      st.text = st.kmLeft >= 0 ? t(G, "noch %1 km", st.kmLeft) : t(G, "seit %1 km überfällig", -st.kmLeft);
+      st.text = st.kmLeft >= 0 ? t(G, "noch %1", distance(st.kmLeft)) : t(G, "seit %1 überfällig", distance(-st.kmLeft));
     } else if (st.daysLeft >= 60) {
       st.text = tn(G, "noch etwa %n Monat(e)", Math.trunc(st.daysLeft / 30));
     } else if (st.daysLeft >= 0) {
