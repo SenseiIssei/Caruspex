@@ -168,8 +168,8 @@ Caruspex finds out by itself what is plugged in and what the car speaks.
 | DoIP cable | many cars from about 2016 | ISO 13400 over Ethernet |
 
 On every one of them the same functions work: OBD-II and OBD on UDS, every control unit over UDS, BMW
-addressing, listening to broadcast values (Tesla), recording and replay. CAN and ENET over Wi-Fi have only been
-tried against simulated devices so far, not with real hardware.
+addressing, listening to broadcast values (Tesla), recording and replay. candleLight, GVRET, and CAN and
+ENET over Wi-Fi have only been tried against simulated devices so far, not with real hardware.
 
 ![Connect](docs/screenshot-connect.png)
 
