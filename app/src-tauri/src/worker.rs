@@ -918,10 +918,9 @@ impl Worker {
             Job::StopVoltagePoll => self.voltage_timer.stop(),
             Job::ReadCustom(keys) => self.read_custom(&keys),
             Job::ReadCarValues(keys) => self.read_car_values(&keys),
-            Job::StartCustomPoll(keys) => {
-                self.live_timing = false;
-                self.start_custom_poll(keys);
-            }
+            // The window sends this after every start, also after StartTiming:
+            // it must not end the timing.
+            Job::StartCustomPoll(keys) => self.start_custom_poll(keys),
             Job::ImportCustomCsv(path) => self.import_custom_csv(&path),
             Job::ScanUds(family) => self.scan_uds(&family),
             Job::AskLeftOutUnit(request) => self.ask_left_out_unit(request),
