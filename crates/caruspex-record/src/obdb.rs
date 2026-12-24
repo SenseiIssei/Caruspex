@@ -630,6 +630,86 @@ pub fn obdb_pack_pids(id: &str) -> Vec<CustomPid> {
     })
 }
 
+/// What a value of a pack says about the traction battery.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum BatteryValue {
+    /// State of health in %.
+    Health,
+    /// State of charge in %.
+    Charge,
+    /// Voltage of the highest and of the lowest cell, in V or mV.
+    HighestCell,
+    LowestCell,
+}
+
+/// The state of the traction battery in a pack, each kind at most once and
+/// only what a recorded answer of a car backs: the used car check judges the
+/// battery by them. The two cell voltages come from the same answer or not at
+/// all, their difference counts.
+pub fn obdb_battery_values(pack: &ObdbPack) -> Vec<(BatteryValue, CustomPid)> {
+    if !pack.ev || !pack.recorded {
+        return Vec::new();
+    }
+    let index = index();
+    let car = car(pack.repo_index);
+    let mut out: Vec<(BatteryValue, CustomPid)> = Vec::new();
+    for (i, command) in car.commands.iter().enumerate() {
+        if command.mask & (1 << pack.segment) == 0 || command.untested & (1 << pack.segment) != 0 {
+            continue;
+        }
+        let mut add = |kind, n: usize, line| {
+            if out.iter().all(|(k, _)| *k != kind) {
+                out.push((
+                    kind,
+                    build_value(index, &car, pack, i, command.first + n, line),
+                ));
+            }
+        };
+        let (mut highest, mut lowest) = (None, None);
+        for (n, (_, line)) in value_lines(&car.text, command.at).enumerate() {
+            let mut cells = line.split('\t').skip(1);
+            let name = cells.next().unwrap_or("");
+            match cells.next().unwrap_or("") {
+                "SOH" => add(BatteryValue::Health, n, line),
+                "SOC" => add(BatteryValue::Charge, n, line),
+                metric => match cell_extreme(if metric.is_empty() { name } else { metric }) {
+                    Some(BatteryValue::HighestCell) if highest.is_none() => {
+                        highest = Some((n, line));
+                    }
+                    Some(BatteryValue::LowestCell) if lowest.is_none() => lowest = Some((n, line)),
+                    _ => {}
+                },
+            }
+        }
+        if let (Some((high, high_line)), Some((low, low_line))) = (highest, lowest) {
+            add(BatteryValue::HighestCell, high, high_line);
+            add(BatteryValue::LowestCell, low, low_line);
+        }
+    }
+    out
+}
+
+/// "Maximum cell voltage", "HV battery cell voltage, min", "Highest voltage
+/// cell value". Only names made of these words: the number of the cell, one of
+/// many modules or the 48 V battery are something else.
+fn cell_extreme(name: &str) -> Option<BatteryValue> {
+    let (mut cell, mut voltage, mut kind) = (false, false, None);
+    for word in name
+        .split(|c: char| !c.is_alphanumeric() && c != '#')
+        .filter(|w| !w.is_empty())
+    {
+        match word.to_lowercase().as_str() {
+            "cell" => cell = true,
+            "voltage" | "v" => voltage = true,
+            "hv" | "battery" | "value" | "level" => {}
+            "max" | "maximum" | "highest" => kind = Some(BatteryValue::HighestCell),
+            "min" | "minimum" | "lowest" => kind = Some(BatteryValue::LowestCell),
+            _ => return None,
+        }
+    }
+    kind.filter(|_| cell && voltage)
+}
+
 /// The OBDb value with this key, as part of the first pack that holds it.
 pub fn obdb_pid(key: i32) -> Option<CustomPid> {
     if !(OBDB_KEY_BASE..USER_KEY_BASE).contains(&key) {
