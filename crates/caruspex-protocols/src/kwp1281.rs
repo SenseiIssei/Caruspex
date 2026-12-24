@@ -160,6 +160,10 @@ const ACTUATOR_TIMEOUT_MS: u64 = 8000;
 /// Blocks after an output test step, at most, before the unit has to be done.
 const ACTUATOR_BLOCKS: usize = 8;
 const BLOCK_END: u8 = 0x03;
+/// How often a unit may start one block over before the session ends. The
+/// Climatronic of issue 69 did so once, three times and at least seven
+/// times.
+const BLOCK_RESTARTS: usize = 32;
 
 fn hex(value: u8) -> String {
     format!("{value:02X}")
@@ -407,6 +411,12 @@ impl<S: ByteStream> Kwp1281<S> {
     }
 
     /// [`Kwp1281::receive_block`] with its own wait for the first byte.
+    ///
+    /// The Climatronic of the Audi A6 C5 (issue 69) sometimes breaks a block
+    /// off after length and counter and starts it over: `0F 01 0F 01 F6 ..`.
+    /// No block has a title equal to its length, so the length in place of
+    /// the title, followed by the same counter, is such a start. Without
+    /// this the bytes were read shifted and the block had no end.
     fn receive_block_within(&mut self, first_byte_ms: u64) -> Result<(u8, Vec<u8>), String> {
         let length = self.receive_byte_within(first_byte_ms, true)?;
         if length < 3 {
@@ -418,7 +428,27 @@ impl<S: ByteStream> Kwp1281<S> {
         }
 
         self.counter = self.receive_byte_acked(true)?;
-        let title = self.receive_byte_acked(true)?;
+        let mut title = self.receive_byte_acked(true)?;
+        let mut restarts = 0;
+        while title == length {
+            restarts += 1;
+            if restarts > BLOCK_RESTARTS || self.receive_byte_acked(true)? != self.counter {
+                return Err(l(
+                    "Das Steuergerät fängt den Block immer wieder von vorn an",
+                    "The control unit keeps starting the block over",
+                )
+                .to_string());
+            }
+            title = self.receive_byte_acked(true)?;
+        }
+        if restarts > 0 {
+            self.log(&format!(
+                "   {}{} {} (x{restarts})",
+                l("Blockanfang wiederholt: ", "block start repeated: "),
+                hex(length),
+                hex(self.counter)
+            ));
+        }
 
         let data_bytes = usize::from(length - 3);
         let mut payload = Vec::with_capacity(data_bytes);
