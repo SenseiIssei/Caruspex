@@ -156,8 +156,8 @@ fn bytes_of(words: &[u32]) -> Vec<u8> {
 }
 
 fn words_of(bytes: &[u8]) -> Vec<u32> {
-    let word = |c: &[u8]| u32::from_le_bytes([c[0], c[1], c[2], c[3]]);
-    bytes.chunks_exact(4).map(word).collect()
+    let (words, _) = bytes.as_chunks::<4>();
+    words.iter().map(|w| u32::from_le_bytes(*w)).collect()
 }
 
 impl GsUsbLink {
