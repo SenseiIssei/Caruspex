@@ -1,0 +1,163 @@
+[
+ {
+  "context": "caruspex::FindAdapters",
+  "de": "CAN-Interface",
+  "en": "CAN interface",
+  "tr": {
+   "es": "Interfaz CAN",
+   "fr": "Interface CAN",
+   "pt": "Interface CAN",
+   "it": "Interfaccia CAN",
+   "nl": "CAN-interface",
+   "pl": "Interfejs CAN",
+   "cs": "Rozhraní CAN",
+   "ru": "Интерфейс CAN",
+   "uk": "Інтерфейс CAN",
+   "tr": "CAN arayüzü",
+   "ar": "واجهة CAN",
+   "zh": "CAN 接口",
+   "ja": "CAN インターフェース",
+   "ko": "CAN 인터페이스",
+   "hi": "CAN इंटरफ़ेस",
+   "id": "Antarmuka CAN"
+  }
+ },
+ {
+  "context": "caruspex::ConnectPage",
+  "de": "CAN-Interface über WLAN",
+  "en": "CAN interface over Wi-Fi",
+  "tr": {
+   "es": "Interfaz CAN por Wi-Fi",
+   "fr": "Interface CAN par Wi-Fi",
+   "pt": "Interface CAN por Wi-Fi",
+   "it": "Interfaccia CAN via Wi-Fi",
+   "nl": "CAN-interface via wifi",
+   "pl": "Interfejs CAN przez Wi-Fi",
+   "cs": "Rozhraní CAN přes Wi-Fi",
+   "ru": "Интерфейс CAN по Wi-Fi",
+   "uk": "Інтерфейс CAN через Wi-Fi",
+   "tr": "Wi-Fi üzerinden CAN arayüzü",
+   "ar": "واجهة CAN عبر واي فاي",
+   "zh": "通过 WLAN 的 CAN 接口",
+   "ja": "Wi-Fi 経由の CAN インターフェース",
+   "ko": "Wi-Fi CAN 인터페이스",
+   "hi": "वाई-फ़ाई से CAN इंटरफ़ेस",
+   "id": "Antarmuka CAN lewat Wi-Fi"
+  }
+ },
+ {
+  "context": "caruspex::ConnectPage",
+  "de": "CAN-Stick an %1",
+  "en": "CAN stick on %1",
+  "tr": {
+   "es": "Stick CAN en %1",
+   "fr": "Clé CAN sur %1",
+   "pt": "Stick CAN em %1",
+   "it": "Chiavetta CAN su %1",
+   "nl": "CAN-stick op %1",
+   "pl": "Adapter CAN USB na %1",
+   "cs": "USB CAN adaptér na %1",
+   "ru": "CAN-адаптер на %1",
+   "uk": "CAN-адаптер на %1",
+   "tr": "%1 üzerinde CAN adaptörü",
+   "ar": "محوّل CAN على %1",
+   "zh": "%1 上的 CAN 适配器",
+   "ja": "%1 の CAN アダプター",
+   "ko": "%1의 CAN 어댑터",
+   "hi": "%1 पर CAN अडैप्टर",
+   "id": "Stik CAN di %1"
+  }
+ },
+ {
+  "context": "caruspex::ConnectPage",
+  "de": "Für Platinen mit GVRET oder SLCAN über WLAN (Macchina A0, ESP32RET). Erst mit ihrem WLAN verbinden; die meisten nutzen 192.168.4.1, Port 23.",
+  "en": "For boards with GVRET or SLCAN over Wi-Fi (Macchina A0, ESP32RET). Join their Wi-Fi first; most use 192.168.4.1, port 23.",
+  "tr": {
+   "es": "Para placas con GVRET o SLCAN por Wi-Fi (Macchina A0, ESP32RET). Conéctate primero a su Wi-Fi; la mayoría usa 192.168.4.1, puerto 23.",
+   "fr": "Pour les cartes avec GVRET ou SLCAN par Wi-Fi (Macchina A0, ESP32RET). Rejoignez d'abord leur Wi-Fi ; la plupart utilisent 192.168.4.1, port 23.",
+   "pt": "Para placas com GVRET ou SLCAN por Wi-Fi (Macchina A0, ESP32RET). Ligue-se primeiro ao Wi-Fi delas; a maioria usa 192.168.4.1, porta 23.",
+   "it": "Per schede con GVRET o SLCAN via Wi-Fi (Macchina A0, ESP32RET). Collegati prima al loro Wi-Fi; la maggior parte usa 192.168.4.1, porta 23.",
+   "nl": "Voor printplaten met GVRET of SLCAN via wifi (Macchina A0, ESP32RET). Maak eerst verbinding met hun wifi; de meeste gebruiken 192.168.4.1, poort 23.",
+   "pl": "Dla płytek z GVRET lub SLCAN przez Wi-Fi (Macchina A0, ESP32RET). Najpierw połącz się z ich Wi-Fi; większość używa 192.168.4.1, port 23.",
+   "cs": "Pro desky s GVRET nebo SLCAN přes Wi-Fi (Macchina A0, ESP32RET). Nejdřív se připojte k jejich Wi-Fi; většina používá 192.168.4.1, port 23.",
+   "ru": "Для плат с GVRET или SLCAN по Wi-Fi (Macchina A0, ESP32RET). Сначала подключитесь к их Wi-Fi; большинство использует 192.168.4.1, порт 23.",
+   "uk": "Для плат із GVRET або SLCAN через Wi-Fi (Macchina A0, ESP32RET). Спочатку під'єднайтеся до їхнього Wi-Fi; більшість використовує 192.168.4.1, порт 23.",
+   "tr": "Wi-Fi üzerinden GVRET veya SLCAN kullanan kartlar için (Macchina A0, ESP32RET). Önce kartın Wi-Fi ağına bağlanın; çoğu 192.168.4.1, port 23 kullanır.",
+   "ar": "للوحات التي تعمل ببروتوكول GVRET أو SLCAN عبر واي فاي (Macchina A0، ESP32RET). اتصل أولًا بشبكتها؛ معظمها يستخدم 192.168.4.1 والمنفذ 23.",
+   "zh": "适用于通过 WLAN 使用 GVRET 或 SLCAN 的板卡（Macchina A0、ESP32RET）。请先连接板卡的 WLAN；大多数使用 192.168.4.1，端口 23。",
+   "ja": "Wi-Fi 経由の GVRET または SLCAN 対応ボード用(Macchina A0、ESP32RET)。先にボードの Wi-Fi に接続してください。多くは 192.168.4.1、ポート 23 です。",
+   "ko": "Wi-Fi로 GVRET 또는 SLCAN을 쓰는 보드용(Macchina A0, ESP32RET). 먼저 보드의 Wi-Fi에 연결하세요. 대부분 192.168.4.1, 포트 23을 사용합니다.",
+   "hi": "वाई-फ़ाई पर GVRET या SLCAN वाले बोर्ड के लिए (Macchina A0, ESP32RET)। पहले उनके वाई-फ़ाई से जुड़ें; ज़्यादातर 192.168.4.1, पोर्ट 23 इस्तेमाल करते हैं।",
+   "id": "Untuk papan dengan GVRET atau SLCAN lewat Wi-Fi (Macchina A0, ESP32RET). Sambungkan dulu ke Wi-Fi papan itu; kebanyakan memakai 192.168.4.1, port 23."
+  }
+ },
+ {
+  "context": "caruspex::ConnectPage",
+  "de": "CAN FD (neueste Autos; nur SocketCAN, J2534-Geräte und candleLight-Sticks, die es können)",
+  "en": "CAN FD (newest cars; only SocketCAN, J2534 devices and candleLight sticks that have it)",
+  "tr": {
+   "es": "CAN FD (coches más nuevos; solo SocketCAN, dispositivos J2534 y sticks candleLight que lo admitan)",
+   "fr": "CAN FD (voitures les plus récentes ; uniquement SocketCAN, les appareils J2534 et les clés candleLight qui le gèrent)",
+   "pt": "CAN FD (carros mais recentes; só SocketCAN, dispositivos J2534 e sticks candleLight que o suportem)",
+   "it": "CAN FD (auto più recenti; solo SocketCAN, dispositivi J2534 e chiavette candleLight che lo supportano)",
+   "nl": "CAN FD (nieuwste auto's; alleen SocketCAN, J2534-apparaten en candleLight-sticks die het kunnen)",
+   "pl": "CAN FD (najnowsze auta; tylko SocketCAN, urządzenia J2534 i adaptery candleLight, które to obsługują)",
+   "cs": "CAN FD (nejnovější auta; jen SocketCAN, zařízení J2534 a adaptéry candleLight, které to umí)",
+   "ru": "CAN FD (новейшие автомобили; только SocketCAN, устройства J2534 и адаптеры candleLight, которые это умеют)",
+   "uk": "CAN FD (найновіші авто; лише SocketCAN, пристрої J2534 та адаптери candleLight, які це вміють)",
+   "tr": "CAN FD (en yeni araçlar; yalnızca bunu destekleyen SocketCAN, J2534 cihazları ve candleLight adaptörleri)",
+   "ar": "CAN FD (أحدث السيارات؛ فقط SocketCAN وأجهزة J2534 ومحوّلات candleLight التي تدعمه)",
+   "zh": "CAN FD（最新车型；仅限支持它的 SocketCAN、J2534 设备和 candleLight 适配器）",
+   "ja": "CAN FD(最新の車。対応する SocketCAN、J2534 デバイス、candleLight アダプターのみ)",
+   "ko": "CAN FD (최신 차량, 이를 지원하는 SocketCAN, J2534 장치, candleLight 어댑터만)",
+   "hi": "CAN FD (सबसे नई कारें; सिर्फ़ SocketCAN, और वे J2534 डिवाइस व candleLight अडैप्टर जो इसे सपोर्ट करते हैं)",
+   "id": "CAN FD (mobil terbaru; hanya SocketCAN, perangkat J2534, dan stik candleLight yang mendukungnya)"
+  }
+ },
+ {
+  "context": "caruspex::ConnectPage",
+  "de": "Für Geräte, die rohe CAN-Nachrichten liefern: CAN-Sticks (CANable, CANtact, USBtin, CANUSB) und Macchina-Platinen ohne eigenen Treiber, J2534-PassThru (Tactrix OpenPort, Mongoose, VCX Nano, Scanmatik und viele mehr, auch mit alten 32-Bit-Treibern), PEAK PCAN und Kvaser mit dem Treiber des Herstellers und unter Linux SocketCAN.",
+  "en": "For devices that deliver raw CAN messages: CAN sticks (CANable, CANtact, USBtin, CANUSB) and Macchina boards without a driver of their own, J2534 PassThru (Tactrix OpenPort, Mongoose, VCX Nano, Scanmatik and many more, also with old 32-bit drivers), PEAK PCAN and Kvaser with the maker's driver, and SocketCAN on Linux.",
+  "tr": {
+   "es": "Para dispositivos que entregan mensajes CAN sin procesar: sticks CAN (CANable, CANtact, USBtin, CANUSB) y placas Macchina sin controlador propio, J2534 PassThru (Tactrix OpenPort, Mongoose, VCX Nano, Scanmatik y muchos más, también con controladores antiguos de 32 bits), PEAK PCAN y Kvaser con el controlador del fabricante y, en Linux, SocketCAN.",
+   "fr": "Pour les appareils qui fournissent des messages CAN bruts : clés CAN (CANable, CANtact, USBtin, CANUSB) et cartes Macchina sans pilote propre, J2534 PassThru (Tactrix OpenPort, Mongoose, VCX Nano, Scanmatik et bien d'autres, aussi avec d'anciens pilotes 32 bits), PEAK PCAN et Kvaser avec le pilote du fabricant et, sous Linux, SocketCAN.",
+   "pt": "Para dispositivos que fornecem mensagens CAN em bruto: sticks CAN (CANable, CANtact, USBtin, CANUSB) e placas Macchina sem driver próprio, J2534 PassThru (Tactrix OpenPort, Mongoose, VCX Nano, Scanmatik e muitos mais, também com drivers antigos de 32 bits), PEAK PCAN e Kvaser com o driver do fabricante e, no Linux, SocketCAN.",
+   "it": "Per dispositivi che forniscono messaggi CAN grezzi: chiavette CAN (CANable, CANtact, USBtin, CANUSB) e schede Macchina senza driver proprio, J2534 PassThru (Tactrix OpenPort, Mongoose, VCX Nano, Scanmatik e molti altri, anche con vecchi driver a 32 bit), PEAK PCAN e Kvaser con il driver del produttore e, su Linux, SocketCAN.",
+   "nl": "Voor apparaten die ruwe CAN-berichten leveren: CAN-sticks (CANable, CANtact, USBtin, CANUSB) en Macchina-printplaten zonder eigen stuurprogramma, J2534 PassThru (Tactrix OpenPort, Mongoose, VCX Nano, Scanmatik en nog veel meer, ook met oude 32-bit-stuurprogramma's), PEAK PCAN en Kvaser met het stuurprogramma van de fabrikant en onder Linux SocketCAN.",
+   "pl": "Dla urządzeń, które podają surowe wiadomości CAN: adaptery CAN USB (CANable, CANtact, USBtin, CANUSB) i płytki Macchina bez własnego sterownika, J2534 PassThru (Tactrix OpenPort, Mongoose, VCX Nano, Scanmatik i wiele innych, także ze starymi sterownikami 32-bitowymi), PEAK PCAN i Kvaser ze sterownikiem producenta, a w Linuksie SocketCAN.",
+   "cs": "Pro zařízení, která dodávají surové zprávy CAN: USB CAN adaptéry (CANable, CANtact, USBtin, CANUSB) a desky Macchina bez vlastního ovladače, J2534 PassThru (Tactrix OpenPort, Mongoose, VCX Nano, Scanmatik a mnoho dalších, i se starými 32bitovými ovladači), PEAK PCAN a Kvaser s ovladačem výrobce a v Linuxu SocketCAN.",
+   "ru": "Для устройств, которые выдают необработанные сообщения CAN: CAN-адаптеры (CANable, CANtact, USBtin, CANUSB) и платы Macchina без собственного драйвера, J2534 PassThru (Tactrix OpenPort, Mongoose, VCX Nano, Scanmatik и многие другие, в том числе со старыми 32-битными драйверами), PEAK PCAN и Kvaser с драйвером производителя, а в Linux SocketCAN.",
+   "uk": "Для пристроїв, які видають необроблені повідомлення CAN: CAN-адаптери (CANable, CANtact, USBtin, CANUSB) і плати Macchina без власного драйвера, J2534 PassThru (Tactrix OpenPort, Mongoose, VCX Nano, Scanmatik та багато інших, також зі старими 32-бітними драйверами), PEAK PCAN і Kvaser із драйвером виробника, а в Linux SocketCAN.",
+   "tr": "Ham CAN mesajları veren cihazlar için: kendi sürücüsü gerekmeyen CAN adaptörleri (CANable, CANtact, USBtin, CANUSB) ve Macchina kartları, J2534 PassThru (Tactrix OpenPort, Mongoose, VCX Nano, Scanmatik ve daha birçoğu, eski 32 bit sürücülerle de), üreticinin sürücüsüyle PEAK PCAN ve Kvaser, Linux'ta ise SocketCAN.",
+   "ar": "للأجهزة التي تقدّم رسائل CAN الخام: محوّلات CAN (CANable وCANtact وUSBtin وCANUSB) ولوحات Macchina دون برنامج تشغيل خاص، وJ2534 PassThru (Tactrix OpenPort وMongoose وVCX Nano وScanmatik وغيرها الكثير، حتى مع برامج تشغيل 32 بت القديمة)، وPEAK PCAN وKvaser مع برنامج تشغيل الشركة المصنّعة، وSocketCAN في Linux.",
+   "zh": "适用于提供原始 CAN 报文的设备：无需专用驱动的 CAN 适配器（CANable、CANtact、USBtin、CANUSB）和 Macchina 板卡、J2534 PassThru（Tactrix OpenPort、Mongoose、VCX Nano、Scanmatik 等，也支持旧的 32 位驱动）、使用厂商驱动的 PEAK PCAN 和 Kvaser，以及 Linux 上的 SocketCAN。",
+   "ja": "生の CAN メッセージを渡すデバイス用: 専用ドライバー不要の CAN アダプター(CANable、CANtact、USBtin、CANUSB)と Macchina ボード、J2534 PassThru(Tactrix OpenPort、Mongoose、VCX Nano、Scanmatik など多数、古い 32 ビットドライバーも可)、メーカーのドライバーを使う PEAK PCAN と Kvaser、Linux では SocketCAN。",
+   "ko": "원시 CAN 메시지를 전달하는 장치용: 별도 드라이버가 필요 없는 CAN 어댑터(CANable, CANtact, USBtin, CANUSB)와 Macchina 보드, J2534 PassThru(Tactrix OpenPort, Mongoose, VCX Nano, Scanmatik 등 다수, 오래된 32비트 드라이버도 가능), 제조사 드라이버를 쓰는 PEAK PCAN과 Kvaser, Linux에서는 SocketCAN.",
+   "hi": "उन डिवाइस के लिए जो कच्चे CAN संदेश देते हैं: बिना अलग ड्राइवर वाले CAN अडैप्टर (CANable, CANtact, USBtin, CANUSB) और Macchina बोर्ड, J2534 PassThru (Tactrix OpenPort, Mongoose, VCX Nano, Scanmatik और कई अन्य, पुराने 32-बिट ड्राइवर के साथ भी), निर्माता के ड्राइवर के साथ PEAK PCAN और Kvaser, और Linux पर SocketCAN।",
+   "id": "Untuk perangkat yang memberikan pesan CAN mentah: stik CAN (CANable, CANtact, USBtin, CANUSB) dan papan Macchina tanpa driver sendiri, J2534 PassThru (Tactrix OpenPort, Mongoose, VCX Nano, Scanmatik, dan banyak lagi, juga dengan driver 32-bit lama), PEAK PCAN dan Kvaser dengan driver pembuatnya, serta SocketCAN di Linux."
+  }
+ },
+ {
+  "context": "caruspex::ConnectPage",
+  "de": "Fast alle Autos: 500 kbit/s. CAN-Sticks hören erst zu und nehmen die Bitrate, die sie auf dem Bus hören.",
+  "en": "Nearly all cars: 500 kbit/s. CAN sticks listen first and take the bit rate they hear on the bus.",
+  "tr": {
+   "es": "Casi todos los coches: 500 kbit/s. Los sticks CAN primero escuchan y toman la velocidad que oyen en el bus.",
+   "fr": "Presque toutes les voitures : 500 kbit/s. Les clés CAN écoutent d'abord et prennent le débit entendu sur le bus.",
+   "pt": "Quase todos os carros: 500 kbit/s. Os sticks CAN escutam primeiro e usam a velocidade que ouvem no barramento.",
+   "it": "Quasi tutte le auto: 500 kbit/s. Le chiavette CAN prima ascoltano e usano la velocità che sentono sul bus.",
+   "nl": "Bijna alle auto's: 500 kbit/s. CAN-sticks luisteren eerst en nemen de bitsnelheid die ze op de bus horen.",
+   "pl": "Prawie wszystkie auta: 500 kbit/s. Adaptery CAN USB najpierw nasłuchują i przyjmują prędkość usłyszaną na magistrali.",
+   "cs": "Téměř všechna auta: 500 kbit/s. USB CAN adaptéry nejdřív poslouchají a použijí rychlost, kterou na sběrnici slyší.",
+   "ru": "Почти все автомобили: 500 кбит/с. CAN-адаптеры сначала слушают и берут скорость, которую слышат на шине.",
+   "uk": "Майже всі авто: 500 кбіт/с. CAN-адаптери спочатку слухають і беруть швидкість, яку чують на шині.",
+   "tr": "Neredeyse tüm araçlar: 500 kbit/s. CAN adaptörleri önce dinler ve veri yolunda duydukları hızı kullanır.",
+   "ar": "كل السيارات تقريبًا: 500 kbit/s. تستمع محوّلات CAN أولًا وتأخذ السرعة التي تسمعها على الناقل.",
+   "zh": "几乎所有汽车：500 kbit/s。CAN 适配器会先监听，并采用在总线上听到的波特率。",
+   "ja": "ほぼすべての車: 500 kbit/s。CAN アダプターはまず聞き、バスで聞こえたビットレートを使います。",
+   "ko": "거의 모든 차량: 500 kbit/s. CAN 어댑터는 먼저 듣고 버스에서 들은 비트레이트를 사용합니다.",
+   "hi": "लगभग सभी कारें: 500 kbit/s। CAN अडैप्टर पहले सुनते हैं और बस पर सुनाई देने वाली स्पीड लेते हैं।",
+   "id": "Hampir semua mobil: 500 kbit/s. Stik CAN mendengarkan dulu dan memakai laju bit yang terdengar di bus."
+  }
+ }
+]

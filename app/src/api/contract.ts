@@ -174,7 +174,8 @@ export interface Commands {
   open_demo: Cmd<{ protocolOrder: string; truck?: number }, void>;
   // Empty host: look for the car (ENET and DoIP).
   open_enet: Cmd<{ host: string; protocolOrder: string; remembered?: ConnectRoute }, void>;
-  // "j2534:<dll>", "slcan:COM5", "socketcan:can0", with "@<bitrate>".
+  // "j2534:<dll>", "stick:COM5", "gsusb:<serial number>", "net:<host>:<port>",
+  // "socketcan:can0", with "@<bitrate>".
   open_can: Cmd<{ spec: string; protocolOrder: string; remembered?: ConnectRoute; truck?: number }, void>;
   // Answers with the ble_scan_finished event.
   scan_ble: Cmd<{ milliseconds: number }, void>;

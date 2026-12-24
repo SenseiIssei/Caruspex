@@ -1,0 +1,21 @@
+{
+ "c-can-sticks-1": "CAN adaptörünü başka bir program kullanıyor. Orada bağlantıyı kesip yeniden bağlanın.",
+ "c-can-sticks-2": "CAN FD burada yalnızca SocketCAN, J2534 cihazları ve candleLight adaptörleriyle çalışır.",
+ "c-can-sticks-3": "CAN adaptörü bulundu: %1",
+ "c-can-sticks-4": "CAN adaptörü bulundu ama yalnızca dinleyemiyor. Hız bilinmeden Caruspex hiçbir şey göndermez. Adaptörü ve hızı \"CAN arayüzü\" altında kendiniz seçin (neredeyse tüm araçlar: 500 kbit/s).",
+ "c-can-sticks-5": "CAN adaptörü bulundu ama veri yolunda hiçbir şey duyulmuyor. Hız bilinmeden Caruspex hiçbir şey göndermez. Kontağı açın veya adaptörü ve hızı \"CAN arayüzü\" altında kendiniz seçin (neredeyse tüm araçlar: 500 kbit/s).",
+ "c-can-sticks-6": "Bu adreste hiçbir CAN arayüzü (GVRET veya SLCAN) yanıt vermiyor. ELM327 adaptörü \"Wi-Fi\" altından seçilir.",
+ "c-can-sticks-7": "Bu bağlantı noktasında hiçbir CAN adaptörü (SLCAN veya GVRET) yanıt vermiyor. Doğru bağlantı noktası mı? candleLight yazılımlı bir CANable listede kendi adıyla yer alır.",
+ "c-can-sticks-8": "USB'de candleLight yazılımlı bir CAN adaptörü (CANable, CANtact) bulunamadı.",
+ "c-can-sticks-9": "Linux'ta çekirdeğin candleLight adaptörleri için kendi sürücüsü vardır: SocketCAN arayüzü (can0) olarak görünürler.",
+ "c-can-sticks-10": "Bu CAN arayüzü için hızı seçin.",
+ "c-can-sticks-11": "CAN adaptörü açılamıyor: ",
+ "c-can-sticks-12": "CAN adaptörü bir candleLight cihazı gibi yanıt vermiyor. Çıkarıp yeniden takmak işe yaramazsa içinde başka bir yazılım vardır.",
+ "c-can-sticks-13": "CAN adaptörü bu hızı desteklemiyor.",
+ "c-can-sticks-14": "CAN adaptörü komutu kabul etmiyor: ",
+ "c-can-sticks-15": "GVRET arayüzü artık yanıt vermiyor.",
+ "c-can-sticks-16": "CAN veri yolunda trafik var ama bilinen hiçbir hızda okunamıyor. Bu yüzden Caruspex hiçbir şey göndermez. CAN-H ve CAN-L doğru bağlı mı, veri yolunda ikinci bir cihaz var mı?",
+ "c-can-sticks-17": "Bu CAN arayüzü yalnızca dinleyemiyor.",
+ "c-can-sticks-18": "Bu CAN adaptöründe CAN FD yok.",
+ "c-can-sticks-19": "Windows bu CAN adaptörü için WinUSB yerine başka bir sürücü kullanıyor. Aygıtı Aygıt Yöneticisi'nde (sürücüsüyle birlikte) kaldırıp yeniden takın."
+}

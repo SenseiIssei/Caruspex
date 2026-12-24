@@ -13,6 +13,8 @@ Caruspex ख़ुद पता लगाता है कि क्या ल�
 | ENET केबल | F सीरीज़ से BMW और Mini | [BMW ENET](enet.md) |
 | SAE J2534 PassThru | Tactrix OpenPort 2.0, Mongoose, VCX Nano, Scanmatik | [J2534](j2534.md) |
 | SLCAN / Lawicel | CANable, USBtin, CANUSB | [SLCAN](slcan.md) |
+| candleLight (Windows, macOS) | CANable, CANtact | [candleLight](slcan.md) |
+| GVRET | Macchina M2, Macchina A0, ESP32RET | [GVRET](slcan.md) |
 | SocketCAN (Linux) | PEAK, Kvaser, candleLight वाला CANable, Raspberry Pi CAN हैट | [SocketCAN](socketcan.md) |
 | PEAK PCAN (Windows) | PCAN-USB, PCAN-USB FD | [PCAN](pcan.md) |
 | Kvaser (Windows) | Kvaser Leaf, U100 | [Kvaser](kvaser.md) |

@@ -14,6 +14,9 @@ test("a remembered way wins only where the system has it", () => {
   rememberMode("cable");
   expect(initialMode("ios")).toBe("ble");
   expect(initialMode("android")).toBe("cable");
+  rememberMode("enet");
+  expect([initialMode("desktop"), initialMode("android"), initialMode("ios")]).toEqual(["enet", "ble", "ble"]);
+  // A CAN interface on the Wi-Fi works from a phone as well.
   rememberMode("can");
-  expect([initialMode("desktop"), initialMode("android"), initialMode("ios")]).toEqual(["can", "ble", "ble"]);
+  expect([initialMode("desktop"), initialMode("android"), initialMode("ios")]).toEqual(["can", "can", "can"]);
 });
