@@ -46,6 +46,8 @@ Caruspex lists what it found, one click connects. It reads; it only clears fault
 <!-- docs -->
 **Documentation:** [install, first steps, every adapter and interface, privacy, FAQ](https://senseiissei.github.io/Caruspex/en/index.html), in all 18 languages.
 
+**Wiki:** [every page of the app, all adapters, the command line and how Caruspex is built](https://github.com/SenseiIssei/Caruspex/wiki).
+
 **Without installing:** [Caruspex Web](https://senseiissei.github.io/Caruspex/web/index.html?lang=en) reads and clears fault codes in Chrome or Edge (prototype), and the [fault code database](https://senseiissei.github.io/Caruspex/en/dtc/index.html) explains more than 3,400 generic codes, each on its own page.
 <!-- /docs -->
 
@@ -158,6 +160,8 @@ Caruspex finds out by itself what is plugged in and what the car speaks.
 | STN chips | OBDLink SX, EX, MX+, CX | as ELM327, with faster timing |
 | SAE J2534 PassThru | Tactrix OpenPort 2.0, Mongoose, VCX Nano, Scanmatik, Godiag, VAS 5054A in J2534 mode | the maker's 64-bit driver, CAN with ISO-TP done by Caruspex |
 | SLCAN / Lawicel | CANable, USBtin, CANUSB | serial port, found by the automatic port search |
+| candleLight (Windows, macOS) | CANable, CANtact | straight over USB, no driver to install |
+| GVRET | Macchina M2 and A0, ESP32RET | serial port or Wi-Fi, the latter also on a phone |
 | SocketCAN (Linux) | PEAK PCAN-USB, Kvaser, CANable with candleLight, Raspberry Pi CAN hats | can0 and friends |
 | KKL cable (VAG 409.1) | FTDI or CP2102 cables | K-Line, KWP1281 and KWP2000 |
 | ENET cable | BMW and Mini from the F series | HSFZ over Ethernet |
@@ -433,7 +437,7 @@ cargo test --workspace
 About 1,260 tests run in a few minutes, all without a car. They cover the ELM327 response parser, trouble-code
 decoding, PID conversion, vehicle profiles and the VIN decoder, the OBD-II and UDS services against the demo car,
 full KWP1281 and KWP2000 sessions against simulated control units, ENET (HSFZ) and DoIP against fake gateways,
-SLCAN and the J2534 path against a fake driver, recordings and replay, and the analysis (health check, battery test,
+SLCAN, GVRET, candleLight and the J2534 path against fake devices and drivers, recordings and replay, and the analysis (health check, battery test,
 trip computer, performance timer). The command-line tests run the built `caruspex_cli` and compare its output with
 the golden files in `crates/caruspex-cli/tests/golden/`, which hold what the earlier C++ version printed for the same
 commands, so any difference to the old tool shows up.
@@ -534,7 +538,7 @@ crates/caruspex-vehicles/   VIN decoder and the vehicle catalog (brands, models,
 crates/caruspex-data/       Trouble codes, PIDs, control unit addresses, code-to-component mapping
 crates/caruspex-link/       Ways to the adapter (serial, TCP, Bluetooth LE), ELM327 driver, adapter check
 crates/caruspex-protocols/  OBD-II, UDS, KWP2000 and KWP1281 (K-Line, byte by byte)
-crates/caruspex-net/        BMW ENET (HSFZ), DoIP, SLCAN, SocketCAN, J2534 PassThru
+crates/caruspex-net/        BMW ENET (HSFZ), DoIP, SLCAN, GVRET, candleLight, SocketCAN, J2534 PassThru
 crates/caruspex-record/     Recordings and replay, custom values (Torque CSV, PID packs), JSON writer
 crates/caruspex-analysis/   Health check, drive cycle guide, trip computer, performance timer, battery test
 crates/caruspex-demo/       The built-in demo car: an ELM327 with simulated control units

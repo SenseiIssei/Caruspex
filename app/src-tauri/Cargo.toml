@@ -76,6 +76,8 @@ rustls = { version = "0.23.48", default-features = false, features = ["ring", "s
 # The same versions wry uses, so the WebView2 handles of with_webview fit.
 # Dependabot leaves these three alone; they are raised together with tauri.
 webview2-com = "0.39.1"
+# The version of Windows in a problem report; tauri links it already.
+windows-version = "0.1.7"
 windows = { version = "0.62.2", features = [
     "Win32_Foundation",
     "Win32_System_Com",
@@ -84,6 +86,13 @@ windows = { version = "0.62.2", features = [
 ] }
 windows-core = "0.62.2"
 winreg = "0.56.0"
+
+[target.'cfg(any(target_os = "macos", target_os = "ios"))'.dependencies]
+# Whether Bluetooth is allowed, in a problem report; btleplug links it already.
+objc2-core-bluetooth = { version = "0.3.2", default-features = false, features = [
+    "std",
+    "CBManager",
+] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 # The same versions wry uses, so the WKWebView handle of with_webview fits.
@@ -100,6 +109,7 @@ objc2-foundation = { version = "0.3.2", default-features = false, features = [
     "NSData",
     "NSDictionary",
     "NSError",
+    "NSProcessInfo",
     "NSString",
 ] }
 objc2-web-kit = { version = "0.3.2", default-features = false, features = [
@@ -127,6 +137,7 @@ objc2-foundation = { version = "0.3.2", default-features = false, features = [
     "NSError",
     "NSObject",
     "NSOperation",
+    "NSProcessInfo",
     "NSString",
     "NSURL",
     "NSURLRequest",

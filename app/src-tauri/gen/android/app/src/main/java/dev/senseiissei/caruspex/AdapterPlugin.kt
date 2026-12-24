@@ -676,6 +676,15 @@ class AdapterPlugin(private val activity: Activity) : Plugin(activity) {
     invoke.resolve()
   }
 
+  /** Only the version, for a problem report: no name, model or number of the device. */
+  @Command
+  fun systemVersion(invoke: Invoke) {
+    val result = JSObject()
+    result.put("release", Build.VERSION.RELEASE)
+    result.put("sdk", Build.VERSION.SDK_INT)
+    invoke.resolve(result)
+  }
+
   @Command
   fun bluetoothStatus(invoke: Invoke) {
     invoke.resolve(bluetoothState())

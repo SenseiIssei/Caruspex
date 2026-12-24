@@ -1,0 +1,21 @@
+{
+ "c-can-sticks-1": "Inny program używa adaptera CAN USB. Rozłącz go tam i połącz ponownie.",
+ "c-can-sticks-2": "CAN FD działa tu tylko przez SocketCAN, urządzenia J2534 i adaptery candleLight.",
+ "c-can-sticks-3": "Znaleziono adapter CAN USB: %1",
+ "c-can-sticks-4": "Znaleziono adapter CAN USB, ale nie potrafi on tylko nasłuchiwać. Bez znanej prędkości Caruspex niczego nie wysyła. Wybierz adapter i prędkość samodzielnie w \"Interfejs CAN\" (prawie wszystkie auta: 500 kbit/s).",
+ "c-can-sticks-5": "Znaleziono adapter CAN USB, ale na magistrali nic nie słychać. Bez znanej prędkości Caruspex niczego nie wysyła. Włącz zapłon albo wybierz adapter i prędkość samodzielnie w \"Interfejs CAN\" (prawie wszystkie auta: 500 kbit/s).",
+ "c-can-sticks-6": "Pod tym adresem nie odpowiada żaden interfejs CAN (GVRET ani SLCAN). Adapter ELM327 wybierz w \"Wi-Fi\".",
+ "c-can-sticks-7": "Na tym porcie nie odpowiada żaden adapter CAN USB (SLCAN ani GVRET). Czy to właściwy port? CANable z firmware candleLight jest na liście pod własną nazwą.",
+ "c-can-sticks-8": "Nie znaleziono na USB adaptera CAN z firmware candleLight (CANable, CANtact).",
+ "c-can-sticks-9": "W Linuksie jądro ma własny sterownik dla adapterów candleLight: pojawiają się jako interfejs SocketCAN (can0).",
+ "c-can-sticks-10": "Wybierz prędkość dla tego interfejsu CAN.",
+ "c-can-sticks-11": "Nie można otworzyć adaptera CAN USB: ",
+ "c-can-sticks-12": "Adapter CAN USB nie odpowiada jak urządzenie candleLight. Jeśli odłączenie i ponowne podłączenie nie pomaga, ma inne firmware.",
+ "c-can-sticks-13": "Adapter CAN USB nie obsługuje tej prędkości.",
+ "c-can-sticks-14": "Adapter CAN USB nie przyjmuje polecenia: ",
+ "c-can-sticks-15": "Interfejs GVRET już nie odpowiada.",
+ "c-can-sticks-16": "Na magistrali CAN jest ruch, ale nie da się go odczytać przy żadnej znanej prędkości. Dlatego Caruspex niczego nie wysyła. Czy CAN-H i CAN-L są dobrze podłączone i czy na magistrali nie ma drugiego urządzenia?",
+ "c-can-sticks-17": "Ten interfejs CAN nie potrafi tylko nasłuchiwać.",
+ "c-can-sticks-18": "Ten adapter CAN USB nie ma CAN FD.",
+ "c-can-sticks-19": "Windows używa dla tego adaptera CAN USB innego sterownika niż WinUSB. Odinstaluj urządzenie w Menedżerze urządzeń (razem ze sterownikiem) i podłącz je ponownie."
+}

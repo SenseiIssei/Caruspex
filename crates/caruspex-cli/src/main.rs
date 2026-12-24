@@ -149,7 +149,7 @@ fn command_interfaces() {
         say(&format!("socketcan:{n}\n"));
     }
     if devices.is_empty() && vendors.is_empty() && sockets.is_empty() {
-        say("No J2534 driver and no SocketCAN interface found. SLCAN sticks: slcan:<port>.\n");
+        say("No CAN interface found. Sticks on a serial port: stick:<port>.\n");
     }
 }
 

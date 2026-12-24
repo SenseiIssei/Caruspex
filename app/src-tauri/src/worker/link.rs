@@ -8,6 +8,7 @@ use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Duration;
 
 use caruspex_i18n::l;
+use caruspex_link::Transport;
 use caruspex_net::CanLink;
 use serde_json::json;
 
@@ -109,6 +110,14 @@ pub(super) fn open_serial_port(
         let mut port = SerialTransport::new();
         port.open(&device, baud).map(|()| port)
     })
+}
+
+/// Opens a serial port for a CAN stick; the bit rate of the bus is not
+/// decided here.
+pub(super) fn open_serial_transport(device: &str, baud: u32) -> Result<Box<dyn Transport>, String> {
+    let mut port = SerialTransport::new();
+    port.open(device, baud)?;
+    Ok(Box::new(port))
 }
 
 impl Worker {

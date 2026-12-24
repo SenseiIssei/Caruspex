@@ -60,6 +60,8 @@ body:
         - SocketCAN (Linux)
         - PEAK PCAN (Windows)
         - Kvaser (Windows)
+        - candleLight (CANable, CANtact)
+        - CAN stick or board (SLCAN, GVRET)
         - Other
     validations:
       required: true

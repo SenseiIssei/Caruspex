@@ -16,7 +16,7 @@
 "c264": "Obvod senzoru BARO, vstup nízký",
 "c265": "Rozsah/výkon obvodu senzoru BARO",
 "c266": "Chybový kód BMW. Přesný popis je v servisním softwaru (ISTA); najdete ho i ve fórech a seznamech závad podle kódu.",
-"c267": "Kulatá 20pinová zásuvka BMW v motorovém prostoru. ELM327 jí nerozumí, na to je potřeba diagnostický přístroj BMW.",
+"c267": "Kulatá 20pinová zásuvka BMW v motorovém prostoru. ELM327 jí nerozumí.",
 "c268": "Kulatá zásuvka BMW, 20 pinů",
 "c269": "BMW/Mini",
 "c270": "BOL kWh",

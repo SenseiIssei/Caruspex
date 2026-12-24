@@ -22,7 +22,7 @@
  "c-data15-21": "燃料 l",
  "c-data15-22": "GM (Chevrolet、GMC、Buick、Cadillac)、Global A (opendbc、傍受)",
  "c-data15-23": "サイドブレーキ",
- "c-data15-24": "Harley-Davidson: 2013 年ごろまでは 4 ピン、2014 年以降は 6 ピンの Deutsch コネクターで、たいていサイドカバーの奥にあります。アダプターケーブルは Deutsch 4 ピンまたは 6 ピンから OBD-II へ。",
+ "c-data15-24": "Harley-Davidson: 4 ピンの Deutsch コネクター、新しいものは 6 ピン(シリーズにより 2011 年から 2014 年以降)で、たいていサイドカバーの奥にあります。アダプターケーブルは Deutsch 4 ピンまたは 6 ピンから OBD-II へ。",
  "c-data15-25": "Honda と Acura、2016 年ごろ以降 (opendbc、傍受)",
  "c-data15-26": "Honda: 4 ピンの診断コネクター、たいてい赤色で、シートの下にあります。アダプターケーブルは Honda 4 ピンから OBD-II へ。",
  "c-data15-27": "従来型 CAN の Hyundai、Kia、Genesis (opendbc、傍受)",

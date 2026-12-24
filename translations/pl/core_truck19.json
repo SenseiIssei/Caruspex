@@ -91,7 +91,7 @@
  "c-truck19-90": "Ciśnienie w układzie chłodzenia.",
  "c-truck19-91": "Ciśnienie w zbiorniku układu pneumatycznego.",
  "c-truck19-92": "Zarezerwowane, jeszcze nieprzypisane przez normę",
- "c-truck19-93": "Okrągłe 9-pinowe gniazdo diagnostyczne (Deutsch, SAE J1939-13) w kabinie, zwykle pod deską rozdzielczą po stronie kierowcy. Czarne gniazdo (typ 1): 250 kbit/s. Zielone gniazdo (typ 2, od około 2016): 500 kbit/s, pasuje do niego też czarna wtyczka. Adapter podłącza się kablem przejściowym z 9 pinów na 16-pinowe gniazdo OBD.",
+ "c-truck19-93": "Okrągłe 9-pinowe gniazdo diagnostyczne (Deutsch, SAE J1939-13) w kabinie, zwykle pod deską rozdzielczą po stronie kierowcy. Czarne gniazdo (typ 1): 250 kbit/s. Zielone gniazdo (typ 2, od około 2016): 500 kbit/s, pasuje do niego tylko zielona wtyczka, która wchodzi też w czarne gniazdo. Adapter podłącza się kablem przejściowym z 9 pinów na 16-pinowe gniazdo OBD.",
  "c-truck19-94": "SAE J1939 (29 bitów, 250 kbaud)",
  "c-truck19-95": "Wybrany bieg",
  "c-truck19-96": "Przypadek szczególny, zobacz dokumentację producenta",

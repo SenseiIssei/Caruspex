@@ -59,7 +59,9 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Install Pillow
-        run: python -m pip install --require-hashes --only-binary :all: --no-deps -r docs/site/requirements.txt
+        # A block, because YAML takes the ": " after ":all" for a new key.
+        run: |
+          python -m pip install --require-hashes --only-binary :all: --no-deps -r docs/site/requirements.txt
 
       - name: Build the pages
         env:

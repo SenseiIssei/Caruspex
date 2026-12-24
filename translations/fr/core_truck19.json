@@ -91,7 +91,7 @@
  "c-truck19-90": "Pression dans le circuit de refroidissement.",
  "c-truck19-91": "Pression dans le réservoir du circuit d'air comprimé.",
  "c-truck19-92": "Réservé, pas encore attribué par la norme",
- "c-truck19-93": "Prise de diagnostic ronde 9 broches (Deutsch, SAE J1939-13) dans la cabine, en général sous le tableau de bord côté conducteur. Prise noire (type 1) : 250 kbit/s. Prise verte (type 2, depuis 2016 environ) : 500 kbit/s, elle accepte aussi la fiche noire. Un câble adaptateur de 9 broches vers une prise OBD femelle 16 broches relie l'adaptateur.",
+ "c-truck19-93": "Prise de diagnostic ronde 9 broches (Deutsch, SAE J1939-13) dans la cabine, en général sous le tableau de bord côté conducteur. Prise noire (type 1) : 250 kbit/s. Prise verte (type 2, depuis 2016 environ) : 500 kbit/s, elle n'accepte que la fiche verte, qui va aussi dans la prise noire. Un câble adaptateur de 9 broches vers une prise OBD femelle 16 broches relie l'adaptateur.",
  "c-truck19-94": "SAE J1939 (29 bits, 250 kbaud)",
  "c-truck19-95": "Rapport sélectionné",
  "c-truck19-96": "Cas particulier, voir la documentation du constructeur",

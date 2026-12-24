@@ -43,6 +43,8 @@ Caruspex가 찾은 것을 보여 주고, 한 번 누르면 연결됩니다. 읽�
 <!-- docs -->
 **문서:** [설치, 첫걸음, 모든 어댑터와 인터페이스, 개인정보, 자주 묻는 질문](https://senseiissei.github.io/Caruspex/ko/index.html), 18개 언어 모두로.
 
+**위키:** [앱의 모든 페이지, 모든 어댑터, 명령줄, Caruspex의 구조](https://github.com/SenseiIssei/Caruspex/wiki/Home-ko).
+
 **설치 없이:** [Caruspex Web](https://senseiissei.github.io/Caruspex/web/index.html?lang=ko)은 Chrome 또는 Edge에서 고장 코드를 읽고 지우며(시제품), [고장 코드 데이터베이스](https://senseiissei.github.io/Caruspex/ko/dtc/index.html)는 3,400개가 넘는 일반 코드를 각각 별도의 페이지에서 설명합니다.
 <!-- /docs -->
 

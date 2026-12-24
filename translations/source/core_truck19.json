@@ -461,8 +461,8 @@
  },
  {
   "id": "c-truck19-93",
-  "de": "Runde 9-polige Diagnosebuchse (Deutsch, SAE J1939-13) im Fahrerhaus, meist unter dem Armaturenbrett auf der Fahrerseite. Schwarze Buchse (Typ 1): 250 kbit/s. Grüne Buchse (Typ 2, ab etwa 2016): 500 kbit/s, sie nimmt auch den schwarzen Stecker. Ein Adapterkabel von 9 Polen auf eine 16-polige OBD-Kupplung verbindet den Adapter.",
-  "en": "Round 9-pin diagnostic socket (Deutsch, SAE J1939-13) in the cab, usually under the dashboard on the driver side. Black socket (type 1): 250 kbit/s. Green socket (type 2, from about 2016): 500 kbit/s, it also takes the black plug. An adapter cable from 9 pins to a 16-pin OBD female connects the adapter."
+  "de": "Runde 9-polige Diagnosebuchse (Deutsch, SAE J1939-13) im Fahrerhaus, meist unter dem Armaturenbrett auf der Fahrerseite. Schwarze Buchse (Typ 1): 250 kbit/s. Grüne Buchse (Typ 2, ab etwa 2016): 500 kbit/s, sie nimmt nur den grünen Stecker, der auch in die schwarze Buchse passt. Ein Adapterkabel von 9 Polen auf eine 16-polige OBD-Kupplung verbindet den Adapter.",
+  "en": "Round 9-pin diagnostic socket (Deutsch, SAE J1939-13) in the cab, usually under the dashboard on the driver side. Black socket (type 1): 250 kbit/s. Green socket (type 2, from about 2016): 500 kbit/s, it takes only the green plug, which fits the black socket too. An adapter cable from 9 pins to a 16-pin OBD female connects the adapter."
  },
  {
   "id": "c-truck19-94",

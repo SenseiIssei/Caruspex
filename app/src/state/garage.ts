@@ -2,7 +2,7 @@
 // VIN, with the history of its checks, its trips, a fuel log and its service
 // plan. The backend only stores the file; the rules live here.
 import { call } from "../api";
-import type { ConnectRoute, GarageBoard, GarageCar, GarageCheck, GarageFuel, GarageScan, GarageService, GarageTrip, MonitorRow } from "../api";
+import type { ConnectRoute, GarageBoard, GarageCar, GarageCheck, GarageCleared, GarageFuel, GarageScan, GarageService, GarageTrip, MonitorRow } from "../api";
 import { t, tn } from "../i18n";
 import { createStore, useStore } from "../lib/store";
 import { joinLimits, withReading } from "./limitHistory";
@@ -511,6 +511,16 @@ function ownWords(c: Partial<GarageCar>): Partial<GarageCar> {
   return out;
 }
 
+// The last clearing out of a backup, with the same care.
+function clearing(c: Partial<GarageCleared> | undefined): Pick<GarageCar, "cleared"> {
+  const text = (v: unknown): v is string => typeof v === "string" && v !== "";
+  if (!c || !text(c.when) || !Array.isArray(c.codes)) return {};
+  const codes = c.codes
+    .filter((x) => x && text(x.code))
+    .map((x) => ({ code: x.code, text: text(x.text) ? x.text : "", ...(text(x.back) ? { back: x.back } : {}) }));
+  return codes.length > 0 ? { cleared: { when: c.when, codes } } : {};
+}
+
 // Merges by VIN; for a car that exists already, entries are added, nothing
 // is removed but scans past the last ten. Returns the number of cars, or
 // throws with the parse error.
@@ -534,6 +544,7 @@ export function importGarage(text: string): number {
       ...(Array.isArray(c.boards) && c.boards.length ? { boards: c.boards } : {}),
       ...(c.limits?.times?.length ? { limits: joinLimits({ times: [], tests: [] }, c.limits) } : {}),
       ...ownWords(c),
+      ...clearing(c.cleared),
     }));
   const cars = structuredClone(garageStore.get().cars);
   let count = 0;
@@ -552,6 +563,7 @@ export function importGarage(text: string): number {
     for (const s of car.services) if (!mine.services.some((m) => m.id === s.id)) mine.services.push(s);
     if (car.scans) mine.scans = joinScans(mine.scans ?? [], car.scans);
     if (car.limits) mine.limits = joinLimits(mine.limits, car.limits);
+    if (car.cleared && car.cleared.when > (mine.cleared?.when ?? "")) mine.cleared = car.cleared;
     if (car.boards) mine.boards ??= car.boards;
     if (car.model) mine.model ||= car.model;
     if (car.connection) mine.connection ??= car.connection;

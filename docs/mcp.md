@@ -122,7 +122,7 @@ What `connect` takes:
 | `serial:COM5` | USB adapter, or a Bluetooth adapter that is paired in the system and has a serial port |
 | `wifi:192.168.0.10:35000` | Wi-Fi adapter at its usual address. Another address has to be released with `--wifi` |
 | `network` | network cable: BMW ENET or DoIP |
-| `j2534:...`, `can:...` | CAN interfaces from the list, `slcan:COM5` for an SLCAN stick |
+| `j2534:...`, `can:...` | CAN interfaces from the list, `slcan:COM5` for an SLCAN stick. Sticks with GVRET and CAN devices over Wi-Fi are not offered here |
 | `recording:...` | a recording from a released folder |
 
 Bluetooth LE adapters do not work here, only in the Caruspex app.

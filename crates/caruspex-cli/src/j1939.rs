@@ -51,6 +51,8 @@ fn open(opt: &Options) -> Result<(Box<dyn FrameLink>, Header), String> {
             let spec = format!("{base}@{}", kbit * 1000);
             let front = open_can_interface(&spec, &crate::open_serial)?;
             let name = Transport::name(&front);
+            // A stick that can listen has found the bit rate already.
+            let kbit = front.bitrate() / 1000;
             let mut can = J1939Can::new(front.shared_link());
             drop(front);
             let mut probe = J1939Session::new();

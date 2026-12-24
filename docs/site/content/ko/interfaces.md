@@ -13,6 +13,8 @@ Caruspex는 무엇이 꽂혀 있는지, 차가 어떤 프로토콜을 쓰는지 
 | ENET 케이블 | F 시리즈 이후의 BMW와 Mini | [BMW ENET](enet.md) |
 | SAE J2534 PassThru | Tactrix OpenPort 2.0, Mongoose, VCX Nano, Scanmatik | [J2534](j2534.md) |
 | SLCAN / Lawicel | CANable, USBtin, CANUSB | [SLCAN](slcan.md) |
+| candleLight (Windows, macOS) | CANable, CANtact | [candleLight](slcan.md) |
+| GVRET | Macchina M2, Macchina A0, ESP32RET | [GVRET](slcan.md) |
 | SocketCAN (Linux) | PEAK, Kvaser, candleLight를 올린 CANable, Raspberry Pi CAN HAT | [SocketCAN](socketcan.md) |
 | PEAK PCAN (Windows) | PCAN-USB, PCAN-USB FD | [PCAN](pcan.md) |
 | Kvaser (Windows) | Kvaser Leaf, U100 | [Kvaser](kvaser.md) |

@@ -1,0 +1,21 @@
+{
+ "c-can-sticks-1": "Un autre programme utilise la clé CAN. Déconnectez-la là-bas, puis reconnectez-vous.",
+ "c-can-sticks-2": "Ici, CAN FD ne fonctionne qu'avec SocketCAN, les appareils J2534 et les clés candleLight.",
+ "c-can-sticks-3": "Clé CAN trouvée : %1",
+ "c-can-sticks-4": "Clé CAN trouvée, mais elle ne peut pas se contenter d'écouter. Sans débit connu, Caruspex n'envoie rien. Choisissez vous-même la clé et le débit sous \"Interface CAN\" (presque toutes les voitures : 500 kbit/s).",
+ "c-can-sticks-5": "Clé CAN trouvée, mais on n'entend rien sur le bus. Sans débit connu, Caruspex n'envoie rien. Mettez le contact, ou choisissez vous-même la clé et le débit sous \"Interface CAN\" (presque toutes les voitures : 500 kbit/s).",
+ "c-can-sticks-6": "Aucune interface CAN (GVRET ou SLCAN) ne répond à cette adresse. Un adaptateur ELM327 se choisit sous \"Wi-Fi\".",
+ "c-can-sticks-7": "Aucune clé CAN (SLCAN ou GVRET) ne répond sur ce port. Est-ce le bon port ? Une CANable avec le firmware candleLight figure dans la liste sous son propre nom.",
+ "c-can-sticks-8": "Aucune clé CAN avec le firmware candleLight (CANable, CANtact) trouvée sur l'USB.",
+ "c-can-sticks-9": "Sous Linux, le noyau a son propre pilote pour les clés candleLight : elles apparaissent comme interface SocketCAN (can0).",
+ "c-can-sticks-10": "Choisissez le débit pour cette interface CAN.",
+ "c-can-sticks-11": "Impossible d'ouvrir la clé CAN : ",
+ "c-can-sticks-12": "La clé CAN ne répond pas comme un appareil candleLight. Si la débrancher et la rebrancher n'aide pas, elle contient un autre firmware.",
+ "c-can-sticks-13": "La clé CAN ne connaît pas ce débit.",
+ "c-can-sticks-14": "La clé CAN n'accepte pas la commande : ",
+ "c-can-sticks-15": "L'interface GVRET ne répond plus.",
+ "c-can-sticks-16": "Il y a du trafic sur le bus CAN, mais il n'est lisible à aucun débit connu. Caruspex n'envoie donc rien. CAN-H et CAN-L sont-ils bien branchés, et n'y a-t-il pas un deuxième appareil sur le bus ?",
+ "c-can-sticks-17": "Cette interface CAN ne peut pas se contenter d'écouter.",
+ "c-can-sticks-18": "Cette clé CAN ne gère pas CAN FD.",
+ "c-can-sticks-19": "Windows utilise pour cette clé CAN un autre pilote que WinUSB. Désinstallez l'appareil dans le Gestionnaire de périphériques (avec son pilote), puis rebranchez-le."
+}

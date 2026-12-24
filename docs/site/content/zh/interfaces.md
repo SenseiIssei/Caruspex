@@ -13,6 +13,8 @@ Caruspex 会自己判断插的是什么、车辆用的是什么协议。不管�
 | ENET 线 | F 系列起的 BMW 和 Mini | [BMW ENET](enet.md) |
 | SAE J2534 PassThru | Tactrix OpenPort 2.0、Mongoose、VCX Nano、Scanmatik | [J2534](j2534.md) |
 | SLCAN / Lawicel | CANable、USBtin、CANUSB | [SLCAN](slcan.md) |
+| candleLight (Windows, macOS) | CANable、CANtact | [candleLight](slcan.md) |
+| GVRET | Macchina M2、Macchina A0、ESP32RET | [GVRET](slcan.md) |
 | SocketCAN（Linux） | PEAK、Kvaser、带 candleLight 的 CANable、Raspberry Pi CAN 扩展板 | [SocketCAN](socketcan.md) |
 | PEAK PCAN（Windows） | PCAN-USB、PCAN-USB FD | [PCAN](pcan.md) |
 | Kvaser（Windows） | Kvaser Leaf、U100 | [Kvaser](kvaser.md) |

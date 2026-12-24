@@ -9,7 +9,8 @@ use caruspex_link::elm327::PROTOCOL_ORDER_KLINE_FIRST;
 use caruspex_link::{TcpTransport, Transport, enumerate_ports};
 use caruspex_mcp::{Adapter, Config, Hardware, Opened, serve};
 use caruspex_net::{
-    can_vendor_channels, j2534_devices, open_can_interface, open_network_car, socket_can_interfaces,
+    VendorChannel, can_vendor_channels, j2534_devices, open_can_interface, open_network_car,
+    socket_can_interfaces,
 };
 
 use crate::args::USAGE;
@@ -64,7 +65,13 @@ fn parse(arguments: &[String]) -> Result<Option<(Config, Computer)>, String> {
     if wifi.is_empty() {
         wifi.push(USUAL_WIFI);
     }
-    Ok(Some((config, Computer { wifi })))
+    Ok(Some((
+        config,
+        Computer {
+            wifi,
+            sticks: Vec::new(),
+        },
+    )))
 }
 
 /// Until the AI program closes the input. The standard output carries the
@@ -93,6 +100,30 @@ pub fn run(arguments: &[String]) -> i32 {
 struct Computer {
     /// The Wi-Fi adapters that may be opened.
     wifi: Vec<SocketAddrV4>,
+    /// The candleLight sticks seen so far, as [`open_can_interface`] wants
+    /// them. That text holds the serial number, which is not for the AI, so
+    /// it gets the place in this list, and that never changes.
+    sticks: Vec<String>,
+}
+
+impl Computer {
+    /// The id for the AI, the name without a serial number, and the text to
+    /// open it with.
+    fn channel(&mut self, c: VendorChannel) -> (String, String, String) {
+        let Some(serial) = c.spec.strip_prefix(GSUSB) else {
+            return (format!("{CAN}{}", c.spec), c.label, c.spec);
+        };
+        let name = match serial {
+            "" => c.label,
+            _ => c.label.replace(&format!(" ({serial})"), ""),
+        };
+        let known = self.sticks.iter().position(|s| *s == c.spec);
+        let at = known.unwrap_or_else(|| {
+            self.sticks.push(c.spec.clone());
+            self.sticks.len() - 1
+        });
+        (format!("{CAN}{GSUSB}{}", at + 1), name, c.spec)
+    }
 }
 
 const SERIAL: &str = "serial:";
@@ -100,6 +131,7 @@ const SLCAN: &str = "slcan:";
 const WIFI: &str = "wifi:";
 const J2534: &str = "j2534:";
 const CAN: &str = "can:";
+const GSUSB: &str = "gsusb:";
 const NETWORK: &str = "network";
 
 impl Hardware for Computer {
@@ -121,7 +153,8 @@ impl Hardware for Computer {
             list.push(row(format!("{J2534}{}", d.name), name, false));
         }
         for c in can_vendor_channels() {
-            list.push(row(format!("{CAN}{}", c.spec), c.label, false));
+            let (id, name, _) = self.channel(c);
+            list.push(row(id, name, false));
         }
         for name in socket_can_interfaces() {
             let id = format!("{CAN}socketcan:{name}");
@@ -179,12 +212,20 @@ impl Hardware for Computer {
                 .ok_or_else(unknown)?;
             return can(&format!("{J2534}{}", device.library));
         }
-        if let Some(spec) = id.strip_prefix(CAN) {
-            let known = can_vendor_channels().iter().any(|c| c.spec == spec)
-                || spec
-                    .strip_prefix("socketcan:")
-                    .is_some_and(|name| socket_can_interfaces().iter().any(|n| n == name));
-            return if known { can(spec) } else { Err(unknown()) };
+        if id.starts_with(CAN) {
+            for c in can_vendor_channels() {
+                let (known, _, spec) = self.channel(c);
+                if known == id {
+                    return can(&spec);
+                }
+            }
+            for name in socket_can_interfaces() {
+                let spec = format!("socketcan:{name}");
+                if id.strip_prefix(CAN) == Some(&spec) {
+                    return can(&spec);
+                }
+            }
+            return Err(unknown());
         }
         let port = id
             .strip_prefix(SERIAL)
@@ -303,6 +344,13 @@ mod tests {
             "can:j2534:C:\\evil.dll",
             "can:socketcan:nothing0",
             "slcan:nothing",
+            "stick:nothing",
+            "net:192.168.4.1:23",
+            "can:net:192.168.4.1:23",
+            "can:slcan:COM3",
+            "can:stick:COM3",
+            "can:gsusb:",
+            "can:gsusb:99",
         ] {
             let error = computer(&[]).open(id, false).err().unwrap();
             assert!(error.contains("no adapter"), "{id}: {error}");
@@ -311,5 +359,26 @@ mod tests {
             let error = computer(&[]).open(id, true).err().unwrap();
             assert!(error.contains("CAN"), "{id}: {error}");
         }
+    }
+
+    #[test]
+    fn a_can_stick_is_listed_without_its_serial_number() {
+        let mut c = computer(&[]);
+        let stick = |serial: &str| VendorChannel {
+            label: format!("CANable / candleLight ({serial})"),
+            spec: format!("gsusb:{serial}"),
+        };
+        let (id, name, spec) = c.channel(stick("00AB12"));
+        assert_eq!(id, "can:gsusb:1");
+        assert_eq!(name, "CANable / candleLight");
+        assert_eq!(spec, "gsusb:00AB12");
+        assert_eq!(c.channel(stick("00CD34")).0, "can:gsusb:2");
+        // The first one was pulled and is back: still the same stick.
+        assert_eq!(c.channel(stick("00AB12")).0, "can:gsusb:1");
+        let other = VendorChannel {
+            label: "PCAN".into(),
+            spec: "pcan:USB1".into(),
+        };
+        assert_eq!(c.channel(other).0, "can:pcan:USB1");
     }
 }
