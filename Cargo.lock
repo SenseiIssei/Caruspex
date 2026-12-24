@@ -479,7 +479,6 @@ dependencies = [
  "dirs",
  "gtk",
  "jiff",
- "libc",
  "minisign-verify",
  "objc2",
  "objc2-app-kit",

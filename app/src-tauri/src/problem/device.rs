@@ -1,6 +1,11 @@
 // What a report says about the device: the system with its version, and
 // whether Caruspex may use Bluetooth. No name, no model, no number of the
 // device: those would say whose it is, and none of them explains an error.
+//
+// Apple's question about the permission is an Objective-C call the bindings
+// mark as unsafe, hence the exception on those two systems only.
+#![cfg_attr(any(target_os = "macos", target_os = "ios"), allow(unsafe_code))]
+
 use std::env::consts::{ARCH, OS};
 
 /// "android 14 (API 34) aarch64", "windows 10.0.26300 x86_64".
@@ -20,17 +25,7 @@ fn version() -> String {
 
 #[cfg(target_os = "android")]
 fn version() -> String {
-    let read = |name: &std::ffi::CStr| {
-        let mut value = [0_u8; 92];
-        // SAFETY: the name ends with a zero, and the system writes at most
-        // 92 bytes (PROP_VALUE_MAX), the zero at the end included.
-        unsafe { libc::__system_property_get(name.as_ptr(), value.as_mut_ptr().cast()) };
-        std::ffi::CStr::from_bytes_until_nul(&value)
-            .map(|v| v.to_string_lossy().into_owned())
-            .unwrap_or_default()
-    };
-    let release = read(c"ro.build.version.release");
-    format!("{release} (API {})", read(c"ro.build.version.sdk"))
+    crate::android::system_version().unwrap_or_default()
 }
 
 #[cfg(any(target_os = "macos", target_os = "ios"))]
