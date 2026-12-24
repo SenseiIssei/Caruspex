@@ -38,6 +38,12 @@ Klappt etwas nicht oder stürzt Caruspex ab, macht **Problem melden** einen Beri
 
 Selbst senden kann Caruspex Berichte noch nicht, denn es gibt noch keinen Server dafür. Sobald es einen gibt, steht im Fenster auch **Anonym senden**. Vorher nennt diese Seite, wer den Server betreibt, wo er steht und wie lange Berichte aufbewahrt werden.
 
+## KI-Programme (MCP-Server)
+
+Ab Version 0.33 kann das Kommandozeilenprogramm `caruspex_cli` als MCP-Server für KI-Programme wie Claude Desktop arbeiten. Er läuft nur, wenn man ihn dort selbst einträgt. Caruspex sendet auch dabei nichts ins Internet, gibt seine Antworten aber an das KI-Programm, und die meisten dieser Programme reichen sie an den Anbieter der KI weiter.
+
+In den Antworten stehen Fehlercodes, Messwerte, Marke, Modell und Baujahr des Autos, Teilenummern und eine gekürzte VIN. Die vollständige VIN und Seriennummern stehen nur darin, wenn man den Server mit `--full-ids` startet. Die Garage wird nie gelesen. Was der Anbieter der KI mit den Antworten macht, steht in seiner eigenen Datenschutzerklärung.
+
 ## Mitschnitte ohne persönliche Daten teilen
 
 Mitschnitte echter Autos helfen, Caruspex für mehr Autos besser zu machen. **Mitschnitt teilen** bereitet eine Kopie vor und zeigt genau, was bleibt und was rausgeht:

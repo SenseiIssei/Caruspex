@@ -1614,6 +1614,32 @@ export interface DriveComparison {
   values: DriveValue[];
 }
 
+// One value of a single drive over time, thinned to what a screen can show.
+export interface DriveTrace {
+  key: number;
+  name: string;
+  unit: string;
+  displayMin: number;
+  displayMax: number;
+  // Over the part shown, the times in seconds since the start of the drive.
+  low: number;
+  lowAt: number;
+  mean: number;
+  high: number;
+  highAt: number;
+  times: number[];
+  values: number[];
+}
+
+export interface DriveView extends DriveFile {
+  // The part shown; seconds is the length of the whole drive.
+  from: number;
+  to: number;
+  // Values of the user's own packs, which the file holds without a name.
+  unnamed: number;
+  values: DriveTrace[];
+}
+
 export interface TuneComparison {
   file: string;
   total: number;
