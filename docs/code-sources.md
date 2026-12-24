@@ -383,3 +383,13 @@ The Saab 9-3 from 2003 on refuses service 19 (7F 19 11). After that refusal the 
 - Nothing else of service A9 is ever sent, and nothing is cleared or changed.
 
 Size: the command line program grows by 26 KB (9,990,144 to 10,016,256 bytes), its private memory in use stays at about 1 MB; the lists are constant tables.
+
+## Diagnostic plugs of trucks and motorcycles
+
+Date: 2026-12-24. Facts only. Not checked on a vehicle.
+
+| Source | Terms | Used for |
+|---|---|---|
+| [Copperhill Technologies on SAE J1939-13](https://copperhilltech.com/blog/sae-j193913-offboard-diagnostic-connector-deutsch-hd1091939-/) | Public, facts only | Black and green 9-pin plug: which fits which socket |
+| [Regulation (EU) No 44/2014](https://eur-lex.europa.eu/eli/reg_del/2014/44/oj), Annex XII, as amended by (EU) 2018/295 | EU law, reuse allowed | Common plug of motorcycles (ISO 19689) |
+| [Harley-Davidson cable of Autotuner](https://us.autotuner.com/products/harley-davidson-obd-4-6-pin-cable) | Public, facts only | Years of the 4-pin and the 6-pin plug; sellers differ |

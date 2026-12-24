@@ -91,7 +91,7 @@
  "c-truck19-90": "Pressão no circuito de arrefecimento.",
  "c-truck19-91": "Pressão no reservatório do sistema de ar comprimido.",
  "c-truck19-92": "Reservado, ainda não atribuído pela norma",
- "c-truck19-93": "Tomada de diagnóstico redonda de 9 pinos (Deutsch, SAE J1939-13) na cabine, normalmente embaixo do painel do lado do motorista. Tomada preta (tipo 1): 250 kbit/s. Tomada verde (tipo 2, desde cerca de 2016): 500 kbit/s, também aceita o plugue preto. Um cabo adaptador de 9 pinos para um conector OBD fêmea de 16 pinos liga o adaptador.",
+ "c-truck19-93": "Tomada de diagnóstico redonda de 9 pinos (Deutsch, SAE J1939-13) na cabine, normalmente embaixo do painel do lado do motorista. Tomada preta (tipo 1): 250 kbit/s. Tomada verde (tipo 2, desde cerca de 2016): 500 kbit/s, só aceita o plugue verde, que também serve na tomada preta. Um cabo adaptador de 9 pinos para um conector OBD fêmea de 16 pinos liga o adaptador.",
  "c-truck19-94": "SAE J1939 (29 bits, 250 kbaud)",
  "c-truck19-95": "Marcha selecionada",
  "c-truck19-96": "Caso especial, consulte a documentação do fabricante",

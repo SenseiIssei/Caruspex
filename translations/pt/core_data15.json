@@ -22,7 +22,7 @@
  "c-data15-21": "Tanque l",
  "c-data15-22": "GM (Chevrolet, GMC, Buick, Cadillac), Global A (opendbc, escuta)",
  "c-data15-23": "Freio de mão",
- "c-data15-24": "Harley-Davidson: conector Deutsch de 4 pinos até cerca de 2013, de 6 pinos a partir de 2014, geralmente atrás da tampa lateral. Cabo adaptador Deutsch de 4 ou 6 pinos para OBD-II.",
+ "c-data15-24": "Harley-Davidson: conector Deutsch de 4 pinos, os mais novos de 6 (a partir de 2011 a 2014, conforme a série), geralmente atrás da tampa lateral. Cabo adaptador Deutsch de 4 ou 6 pinos para OBD-II.",
  "c-data15-25": "Honda e Acura a partir de cerca de 2016 (opendbc, escuta)",
  "c-data15-26": "Honda: conector de diagnóstico de 4 pinos, geralmente vermelho, embaixo do banco. Cabo adaptador Honda de 4 pinos para OBD-II.",
  "c-data15-27": "Hyundai, Kia e Genesis com CAN clássico (opendbc, escuta)",
