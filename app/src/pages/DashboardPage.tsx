@@ -27,6 +27,7 @@ import { GaugeCard } from "./dashboard/GaugeCard";
 import "./DashboardPage.css";
 
 const tr = translator("caruspex::DashboardPage");
+const tw = translator("caruspex::WhatToDoPage");
 
 export default function DashboardPage() {
   const connected = useSession((s) => s.connected);
@@ -168,7 +169,7 @@ export default function DashboardPage() {
                 <ScoreRing score={shown.score} caption={shown.caption} subcaption={shown.subcaption} busy={busy && connected} size={220} />
                 <div className="dash-findings">
                   <h2 className="section-title">{tr("Was Caruspex gefunden hat")}</h2>
-                  <div className="subtle">{tr("Jeder Punkt Abzug steht hier, mit Grund.")}</div>
+                  <div className="subtle">{tw("Das Dringendste steht oben.")}</div>
                   <div className="dash-findings-list">
                     {shown.findings.map((f, i) => (
                       <div key={`${f.title}-${i}`} className="fade-in" style={{ animationDelay: `${i * 60}ms` }}>

@@ -298,7 +298,7 @@ impl Worker {
                     } else {
                         FaultKind::Pending
                     },
-                    level: dtc_level(&f.code, &family, stored),
+                    level: dtc_level(&f.code, &family, &f.kind),
                 }
             })
             .collect();
@@ -389,7 +389,7 @@ impl Worker {
         health.faults_read = input.faults_read;
         health.faults = faults.iter().map(analysis_fault).collect();
         health.fault_level = Some(Arc::new(move |f: &ai::Fault| {
-            dtc_level(&f.code, &family, is_stored_kind(&f.kind))
+            dtc_level(&f.code, &family, &f.kind)
         }));
         progress(
             self,

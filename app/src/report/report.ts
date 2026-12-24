@@ -6,6 +6,7 @@ import { faultCode, faultDetails } from "../lib/faultDetails";
 import { call } from "../api";
 import type { FaultRow, GarageCar, LifetimeRow, LiveRow, MonitorRow, ReportExtras, UsedCarRow, UsedCarSection, VehicleRecalls } from "../api";
 import { localeNumber, locale, t } from "../i18n";
+import { gradeOf } from "../lib/rating";
 import { fuelLogConsumption, odometerJumps, parseIso, serviceStatus } from "../state/garage";
 import { lifetimeFacts, lifetimeNeedsNote, lifetimeStore, lifetimeTitle, lifetimeUnconfirmed } from "../state/lifetime";
 import { byMarket, recallDanger, recallDate, recallsNotice, recallsSource } from "../state/recalls";
@@ -113,10 +114,7 @@ function esc(s: string): string {
 }
 
 function scoreColour(score: number): string {
-  if (score < 0) return "#6b7280";
-  if (score >= 85) return "#12875a";
-  if (score >= 60) return "#b97a06";
-  return "#c93636";
+  return score < 0 ? "#6b7280" : ["#12875a", "#b97a06", "#c93636"][gradeOf(score)]!;
 }
 
 // QString::arg(value, 0, 'g', 5)
