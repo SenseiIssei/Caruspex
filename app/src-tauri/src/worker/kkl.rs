@@ -11,8 +11,8 @@ use caruspex_link::timing::sleep_ms;
 use caruspex_net::{KLineKind, Tp20, open_j2534_kline};
 use caruspex_protocols::kwp1281::{ecu_name, known_ecus};
 use caruspex_protocols::{
-    Ecu, KLineProtocol, MeasuringValue, SCAN_SECOND_ROUND, SCAN_SECOND_ROUND_BAUD, VagDiagnosis,
-    VagKLine, VagTp20, no_basic_setting,
+    Ecu, KLineProtocol, MeasuringValue, VagDiagnosis, VagKLine, VagTp20, no_basic_setting,
+    second_round_baud,
 };
 use serde_json::json;
 
@@ -360,10 +360,10 @@ impl Worker {
     }
 
     /// The search of [`Self::scan_all_ecus`] on an open way to the car:
-    /// every known unit, then a second round for an engine or ABS that
-    /// stayed silent (issue 133), on the K-line only and only when some unit
-    /// answered at all. Returns how many units answered and how many of
-    /// them keep entries in their memory.
+    /// every known unit, then a second round for an engine, ABS or air
+    /// conditioning that stayed silent (issues 133 and 69), on the K-line
+    /// only and only when some unit answered at all. Returns how many units
+    /// answered and how many of them keep entries in their memory.
     ///
     /// The second round makes the scan longer: `scan_progress` then counts
     /// on past the first total, with `again` set, and the unit's row comes
@@ -380,8 +380,8 @@ impl Worker {
 
         let mut present = 0i32;
         let mut with_faults = 0i32;
-        // At most the two units of SCAN_SECOND_ROUND.
-        let mut silent: Vec<Ecu> = Vec::new();
+        // At most the three units with a second round.
+        let mut silent: Vec<(Ecu, u32)> = Vec::new();
         for (i, &ecu) in list.iter().enumerate() {
             if self.cancelled() {
                 break;
@@ -391,8 +391,7 @@ impl Worker {
                     present += 1;
                     with_faults += i32::from(faulty);
                 }
-                None if SCAN_SECOND_ROUND.contains(&ecu.address()) => silent.push(ecu),
-                None => {}
+                None => silent.extend(second_round_baud(ecu).map(|baud| (ecu, baud))),
             }
         }
         // With the ignition off or a wrong cable a second round would only
@@ -401,9 +400,9 @@ impl Worker {
         if present == 0 || self.cancelled() {
             return (present, with_faults);
         }
-        silent.retain(|&ecu| probe.try_first_at(ecu, SCAN_SECOND_ROUND_BAUD));
+        silent.retain(|&(ecu, baud)| probe.try_first_at(ecu, baud));
         let longer = total + silent.len();
-        for (i, &ecu) in silent.iter().enumerate() {
+        for (i, &(ecu, _)) in silent.iter().enumerate() {
             if self.cancelled() {
                 break;
             }

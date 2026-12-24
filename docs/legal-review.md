@@ -400,7 +400,13 @@ macOS, Android). This is a technical review against the licence texts and source
     generator while it runs; only counts are written, and neither they nor any plate are in the repository. Not used:
     the recall pages of the German KBA, of the EU (Safety Gate) and of the British DVSA, for which no free licence
     for the data was found, and NHTSA's complaints for this purpose.
-19. **Defects per model generation at the British test (2026-12-24).** `data/defects` rests on "Anonymised MOT tests
+19. **KWP1281 and KWP2000 on the K-line (2026-12-24).** kw1281test (github.com/gmenounos/kw1281test, MIT, Copyright
+    (c) 2021 Greg Menounos) was read for how these protocols work and is named in the comments of `kwp1281.rs` and
+    `kwp2000.rs`: header addresses, waiting times, blocks that VAG units send. Only facts of the protocol are used.
+    It was missing from this list. Read again at commit f7efeb42455a for issue 69: its
+    block reader does not know the repeated block start of the Climatronic, so that part rests on the bytes users
+    reported in issues 69 and 136 alone.
+20. **Defects per model generation at the British test (2026-12-24).** `data/defects` rests on "Anonymised MOT tests
     and results" of the DVSA, tests of 2024. data.gov.uk names the UK Open Government Licence v3.0 for it. The data
     set and its user guide ask for no wording of their own, so the sentence of the licence is used word for word,
     with a link to the licence: in the card of the app, in the PDF, in `data/defects/README.md` and in the notices.
