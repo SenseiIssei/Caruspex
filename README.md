@@ -159,16 +159,17 @@ Caruspex finds out by itself what is plugged in and what the car speaks.
 | ELM327 over USB, Bluetooth, Bluetooth LE, Wi-Fi | cheap ELM327, Vgate, vLinker, Veepeak | serial port, paired or direct BLE, TCP |
 | STN chips | OBDLink SX, EX, MX+, CX | as ELM327, with faster timing |
 | SAE J2534 PassThru | Tactrix OpenPort 2.0, Mongoose, VCX Nano, Scanmatik, Godiag, VAS 5054A in J2534 mode | the maker's 64-bit driver, CAN with ISO-TP done by Caruspex |
-| SLCAN / Lawicel | CANable, USBtin, CANUSB | serial port, found by the automatic port search |
+| SLCAN / Lawicel | CANable, USBtin, CANUSB | serial port, found by the automatic port search; boards that offer it over Wi-Fi, also on a phone |
 | candleLight (Windows, macOS) | CANable, CANtact | straight over USB, no driver to install |
 | GVRET | Macchina M2 and A0, ESP32RET | serial port or Wi-Fi, the latter also on a phone |
 | SocketCAN (Linux) | PEAK PCAN-USB, Kvaser, CANable with candleLight, Raspberry Pi CAN hats | can0 and friends |
 | KKL cable (VAG 409.1) | FTDI or CP2102 cables | K-Line, KWP1281 and KWP2000 |
-| ENET cable | BMW and Mini from the F series | HSFZ over Ethernet |
+| ENET cable or Wi-Fi adapter | BMW and Mini from the F series | HSFZ over Ethernet, or over the adapter's own Wi-Fi, also on a phone |
 | DoIP cable | many cars from about 2016 | ISO 13400 over Ethernet |
 
 On every one of them the same functions work: OBD-II and OBD on UDS, every control unit over UDS, BMW
-addressing, listening to broadcast values (Tesla), recording and replay.
+addressing, listening to broadcast values (Tesla), recording and replay. CAN and ENET over Wi-Fi have only been
+tried against simulated devices so far, not with real hardware.
 
 ![Connect](docs/screenshot-connect.png)
 
