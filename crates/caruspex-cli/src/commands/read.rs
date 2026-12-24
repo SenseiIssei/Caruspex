@@ -2,13 +2,14 @@
 //! the freeze frame.
 
 use caruspex_link::Elm327;
+use caruspex_protocols::obd2::full_code;
 use caruspex_protocols::{CycleMonitor, Obd2};
 use caruspex_record::JsonWriter;
 use caruspex_vehicles::catalog;
 
 use super::{
-    fault_text, json_adapter, json_faults, json_status, json_value, number_or_null, print_value,
-    read_vin_context,
+    fault_details, fault_text, json_adapter, json_faults, json_status, json_value, number_or_null,
+    print_value, read_vin_context,
 };
 use crate::out::{ljust, say};
 
@@ -114,12 +115,15 @@ pub fn read(elm: &mut Elm327, as_json: bool) -> i32 {
         for f in &faults {
             say(&format!(
                 "  {} [{}]{}{}\n      {}\n",
-                f.code,
+                f.full_code(),
                 f.kind,
                 if f.ecu.is_empty() { "" } else { " " },
                 f.ecu,
                 fault_text(&f.code, &vin.code_brand)
             ));
+            for line in fault_details(f) {
+                say(&format!("      {line}\n"));
+            }
         }
     }
     0
@@ -329,6 +333,9 @@ pub fn freeze(elm: &mut Elm327, as_json: bool) -> i32 {
             if !f.ecu_source.is_empty() {
                 json.field("ecu", &f.ecu).field("ecuSource", &f.ecu_source);
             }
+            if f.failure_type != 0 {
+                json.field("failureType", &u32::from(f.failure_type));
+            }
             json.key("values").begin_array();
             for v in &f.values {
                 json_value(&mut json, v);
@@ -348,7 +355,7 @@ pub fn freeze(elm: &mut Elm327, as_json: bool) -> i32 {
         say(&format!(
             "Freeze frame {}: {} {}{}{}\n",
             f.frame,
-            f.dtc,
+            full_code(&f.dtc, f.failure_type),
             fault_text(&f.dtc, &brand),
             if f.ecu.is_empty() { "" } else { "  " },
             f.ecu

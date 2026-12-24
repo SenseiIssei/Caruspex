@@ -105,7 +105,7 @@ export interface Commands {
   // The problem report as it would be sent, cleaned. Sending takes only the
   // text of the last draft. waiting: no internet, it is sent later.
   problem_draft: Cmd<{ input: ProblemInput }, string>;
-  problem_send: Cmd<{ text: string; automatic: boolean }, { state: "sent" | "waiting" | "refused"; number: string }>;
+  problem_send: Cmd<{ text: string; automatic: boolean }, { state: "sent" | "waiting" | "busy" | "refused"; number: string }>;
   problem_retry: Cmd<None, void>;
   problem_reports: Cmd<None, ProblemReports>;
   // One waiting report, or with an empty id the list of sent ones.

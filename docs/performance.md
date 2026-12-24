@@ -67,7 +67,7 @@ machine, before and after a change.
 |---|---|---|
 | `caruspex-protocols` `a_live_round_allocates_little` | under 220 allocations per round of 6 PIDs (314 before) | about 110 |
 | `caruspex-protocols` `the_live_loop_does_not_grow` | heap grows less than 64 KiB over 3000 rounds | 0 |
-| `caruspex-protocols` `a_round_on_a_slow_line_costs_one_request_per_six_pids` | one request per round, the answer count on all but the first, under 150 ms per round at 38400 baud | 15 requests, 14 with the count, about 35 ms |
+| `caruspex-protocols` `a_round_on_a_slow_line_costs_one_request_per_six_pids` | one request and no other command per round, the answer count on all but the first, at least 5 of 6 values; no limit on the time, which depends on the machine | 15 requests, 14 with the count, about 35 ms per round at 38400 baud |
 | `caruspex-app` `the_live_loop_keeps_to_the_poll_interval_and_allocates_little` | 30 to 330 live values per second at the default 20 ms interval, under 45 allocations per live value (85 in 0.16, 37 with the event through a `Value`), at most one event for five values, heap growth under 256 KiB in 2 s | about 192 values per second in 32 events, 22 allocations per value |
 | `caruspex-app` `an_answer_reaches_the_sink_quickly` | median under 50 ms from the moment the driver got the prompt to the event at 115200 baud, best of three runs (until December 2026 from the moment the prompt was due, which counted the late wake-up of the simulated line on busy CI runners too) | under 1 ms |
 | `caruspex-record` `a_thirty_minute_recording_is_read_quickly` | `live_frames` reads 30 minutes of CAN 29 bit with headers (36 000 rounds, 144 006 events, 11 MB) in under 20 s in a debug build | about 1.3 s debug, 0.2 s release |
@@ -242,7 +242,7 @@ Size is no obstacle, once `caruspex-i18n` can take a catalog from outside. It st
 - Nobody but developers sees the demo: it is published nowhere.
 
 It pays as soon as the demo becomes a public "try it in the browser" page. Until then a test that feeds the same
-inputs to both sides and compares the results would catch the drift for a fraction of the work (PLAN.md).
+inputs to both sides and compares the results would catch the drift for a fraction of the work ([PLAN.md](PLAN.md), in German).
 
 ### The English texts of the catalogs once (10 December 2026)
 

@@ -1,5 +1,10 @@
 # Translating Caruspex
 
+**You only want to correct a text?** Post the wrong and the better text in the
+[Discussions](https://github.com/SenseiIssei/Caruspex/discussions) or in an issue, that is enough. To change it
+yourself, search for the wrong text in `translations/<code>/` or `app/src/i18n/new-texts/`, edit it there and open a
+pull request; GitHub's web editor will do. The rest of this page is for new texts and whole languages.
+
 Caruspex speaks German and English in the code itself. Every other language
 lives in `translations/<code>/` as JSON files and is built into the program
 from there.
@@ -34,7 +39,7 @@ up by.
   texts from the Qt era, keyed by their Qt context and the German text. The
   new interface still uses them. Each source entry has `id`, `context`, `de`
   (the source) and `en`. Entries with `"plural": true` need a list of forms.
-- `app/src/i18n/new-texts.json`: texts that are new in the Tauri interface.
+- `app/src/i18n/new-texts.json` and `app/src/i18n/new-texts/<area>.json`: texts that are new in the Tauri interface.
   Each entry has `context`, `de`, `en` and a `"tr"` object with one text per
   language code (`"tr": {"es": "...", "fr": "..."}`).
 

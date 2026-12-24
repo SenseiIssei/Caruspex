@@ -2,6 +2,7 @@
 // what it said, what that means. Written as HTML, shown in the preview,
 // saved as PDF by the backend or printed. The garage file of one car is the
 // second document of this kind.
+import { faultCode, faultDetails } from "../lib/faultDetails";
 import { call } from "../api";
 import type { FaultRow, GarageCar, LifetimeRow, LiveRow, MonitorRow, ReportExtras, UsedCarRow, UsedCarSection, VehicleRecalls } from "../api";
 import { localeNumber, locale, t } from "../i18n";
@@ -210,8 +211,9 @@ export function reportHtml(state: ReportState, extras: ReportExtras): string {
     for (const f of state.faults) {
       const note = state.faultNotes[f.code] ?? "";
       h +=
-        `<tr><td class='code'>${esc(f.code)}</td><td>${esc(f.kind)}</td>` +
-        `<td>${esc(state.faultTexts[f.code] || f.text)}${note ? ` <span class='muted'>(${esc(note)})</span>` : ""}</td>` +
+        `<tr><td class='code'>${esc(faultCode(f))}</td><td>${esc(f.kind)}</td>` +
+        `<td>${esc(state.faultTexts[f.code] || f.text)}${note ? ` <span class='muted'>(${esc(note)})</span>` : ""}` +
+        `${faultDetails(f).map((d) => `<br><span class='muted'>${esc(`${d.name}: ${d.value}`)}</span>`).join("")}</td>` +
         `<td class='muted'>${esc(state.faultZones[f.code] ?? "")}</td></tr>`;
     }
     h += "</table>";

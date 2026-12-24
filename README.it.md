@@ -7,10 +7,10 @@
 [![Build](https://github.com/SenseiIssei/Caruspex/actions/workflows/build.yml/badge.svg)](https://github.com/SenseiIssei/Caruspex/actions/workflows/build.yml)
 ![Rust](https://img.shields.io/badge/Rust-2024-orange)
 ![Tauri 2](https://img.shields.io/badge/Tauri-2-24c8db)
-![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey)
+![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20macOS%20%7C%20Android-lightgrey)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-Diagnostica per veicoli open source per Windows, Linux e macOS, scritta in Rust con un'interfaccia Tauri 2.
+Diagnostica per veicoli open source per Windows, Linux, macOS e Android, scritta in Rust con un'interfaccia Tauri 2.
 Un cavo o un adattatore, un'applicazione: leggere e cancellare i codici errore, vedere i dati dei sensori in tempo reale,
 controllare la prontezza per le emissioni e dialogare byte per byte con le centraline VW/Audi tramite un cavo K-Line.
 
@@ -47,7 +47,7 @@ Caruspex mostra che cosa ha trovato, un clic collega. Legge soltanto; cancella e
 <!-- /docs -->
 
 <!-- contrib -->
-**Contribuire:** codice, traduzioni e rapporti di prova sono benvenuti, vedi [CONTRIBUTING.md](CONTRIBUTING.md) (in inglese).
+**Contribuire:** codice, traduzioni e rapporti di prova sono benvenuti, vedi [CONTRIBUTING.md](CONTRIBUTING.md) (in inglese). Domande, idee ed esperienze con la tua auto vanno nelle [Discussions](https://github.com/SenseiIssei/Caruspex/discussions).
 <!-- /contrib -->
 
 <!-- ask -->
@@ -66,7 +66,7 @@ forzare a ogni avvio con `--language fr` e simili. Come vengono fatte e controll
 
 ### Conosce l'auto
 - Dopo il collegamento, Caruspex legge il VIN e ti dice di che auto si tratta: marca, modello, generazione, anno del modello.
-- Un catalogo di oltre 2.100 generazioni di modelli di 94 marchi, dal 1980 a oggi, compresi marchi che non esistono più.
+- Un catalogo di oltre 8.600 generazioni di modelli di 569 marchi, dal 1980 a oggi, compresi marchi che non esistono più.
 - Per ogni generazione: quale connettore di diagnosi, dove si trova, quale protocollo e se funzionano OBD-II, un cavo KKL o solo gli strumenti del costruttore.
 - Un controllo VIN per qualsiasi VIN: costruttore, paese, anno del modello, cifra di controllo, codice del modello.
 - Un garage che riconosce ogni auto dal suo VIN e conserva lo storico dei suoi controlli e delle letture del contachilometri.
@@ -269,11 +269,11 @@ VW, Audi, Seat e Skoda dal 2004 al 2012 circa usano VW TP 2.0 su CAN. L'app ragg
 - **Un unico insieme di traduzioni**: il nucleo e l'interfaccia condividono gli stessi file di traduzione in
   `translations/<code>/`, in 18 lingue. Il nucleo cerca i suoi testi tramite il testo inglese, l'interfaccia costruisce
   i suoi cataloghi dagli stessi file.
-- **Riconosce ogni auto**: un decodificatore VIN con 365 codici costruttore e un catalogo di oltre 2.100
+- **Riconosce ogni auto**: un decodificatore VIN con 1.280 codici costruttore e un catalogo di oltre 8.600
   generazioni di modelli dal 1980 dicono quale auto è collegata e che cosa funziona con essa.
 - **Auto demo integrata**: un ELM327 nello stesso processo con un motore e un cambio su CAN, per provare tutto
   senza hardware.
-- **Dati generati, non scritti a mano**: circa 9.700 codici errore, molti dei quali calcolati da famiglie di codici regolari
+- **Dati generati, non scritti a mano**: circa 16.000 codici errore, molti dei quali calcolati da famiglie di codici regolari
   (per cilindro, per bancata, per sonda lambda) con `tools/gen_dtc.py`.
 
 ## Stack tecnologico
@@ -287,7 +287,7 @@ VW, Audi, Seat e Skoda dal 2004 al 2012 circa usano VW TP 2.0 su CAN. L'app ragg
 | Compilazione | Workspace Cargo, npm per l'interfaccia |
 | Test | `cargo test` contro centraline simulate, gateway finti e un driver J2534 finto |
 | Strumenti | Python 3 (generatori di codice e tabelle, controlli delle traduzioni, simulatore ELM327) |
-| Piattaforme | Windows 10 e 11, Linux, macOS |
+| Piattaforme | Windows 10 e 11, Linux, macOS, Android |
 
 <!-- tested -->
 ## Provato con
@@ -320,7 +320,9 @@ Caruspex è un progetto amatoriale a cui lavoro nel tempo libero. Alcune cose no
 - **Segnalami fonti libere.** I codici errore dei costruttori (per esempio BMW, Opel, Renault, PSA e Volvo), la posizione esatta della presa OBD e i segnali per altre auto entrano solo da fonti che si possono usare liberamente (CC0, CC BY, CC BY-SA, MIT o pubblico dominio). Se ne conosci una, apri una issue con il link. Aiuta anche dirmi dove si trova la presa sulla tua auto.
 - **Migliora una traduzione.** Caruspex parla 18 lingue, e la maggior parte non è ancora stata controllata da nessun madrelingua. Se qualcosa suona strano nella tua lingua, [translations/TRANSLATING.md](translations/TRANSLATING.md) spiega come correggerlo.
 - **Codice.** Le pull request sono benvenute, vedi [CONTRIBUTING.md](CONTRIBUTING.md).
-- **Offrimi un caffè.** Caruspex è gratuito e lo resterà. Se ti ha risparmiato una visita in officina, puoi sostenerlo su [Ko-fi](https://ko-fi.com/senseiissei).
+- **Offrimi un caffè.** Caruspex è gratuito e lo resterà. Se ti ha risparmiato una visita in officina, puoi sostenerlo su [GitHub Sponsors](https://github.com/sponsors/SenseiIssei) o [Ko-fi](https://ko-fi.com/senseiissei).
+
+[![Sponsors](https://senseiissei.github.io/Caruspex/sponsors.svg)](https://github.com/sponsors/SenseiIssei)
 <!-- /help -->
 
 ## Download
@@ -417,7 +419,7 @@ a monte e apre una issue con le novità.
 cargo test --workspace
 ```
 
-Circa 370 test girano in pochi secondi, tutti senza auto. Coprono il parser delle risposte ELM327, la decodifica
+Circa 1.260 test girano in pochi minuti, tutti senza auto. Coprono il parser delle risposte ELM327, la decodifica
 dei codici errore, la conversione dei PID, i profili dei veicoli e il decodificatore VIN, i servizi OBD-II e UDS contro l'auto demo,
 sessioni complete KWP1281 e KWP2000 contro centraline simulate, ENET (HSFZ) e DoIP contro gateway finti,
 SLCAN e il percorso J2534 contro un driver finto, registrazioni e riproduzione, e l'analisi (controllo della salute, test della batteria,
