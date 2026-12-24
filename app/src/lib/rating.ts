@@ -22,6 +22,11 @@ export function rate(levels: readonly Level[]): { score: number; grade: Grade } 
   return { score: Math.min(high, Math.max(low, left)), grade };
 }
 
+/** The grade a stored score belongs to. */
+export function gradeOf(score: number): Grade {
+  return score >= RANGE[0][0] ? 0 : score >= RANGE[1][0] ? 1 : 2;
+}
+
 export function gradeCaption(grade: Grade): string {
   const MW = "caruspex::MainWindow";
   return grade === 0 ? t(MW, "Gut in Schuss") : grade === 1 ? t(MW, "Braucht Pflege") : t(MW, "Bitte ansehen");

@@ -50,6 +50,17 @@ fn fuel_key(fuel: FuelType) -> &'static str {
     }
 }
 
+/// How urgent a fault is, as in the application (dtc_level of the worker).
+/// The findings and the fault list of the report both go by it.
+pub(crate) fn fault_level(severity: Severity, kind: &str) -> Level {
+    let confirmed = is_stored(kind) || kind == caruspex_i18n::l("dauerhaft", "permanent");
+    match severity {
+        Severity::Critical => Level::Critical,
+        s if s.look_soon(confirmed) => Level::Warning,
+        _ => Level::Info,
+    }
+}
+
 /// What the health check reads and finds, shared by `health` and `report`
 /// so both ask the car the same questions in the same order.
 pub(crate) struct HealthRun {
@@ -106,13 +117,7 @@ pub(crate) fn run_health(obd: &mut Obd2, seconds: i32, progress: &dyn Fn(&str)) 
         .collect();
     let level_brand = vin.code_brand.clone();
     input.fault_level = Some(Arc::new(move |f: &inputs::Fault| {
-        // As in the application (dtc_level of the worker).
-        let confirmed = is_stored(&f.kind) || f.kind == caruspex_i18n::l("dauerhaft", "permanent");
-        match lookup_dtc(&f.code, &level_brand).severity {
-            Severity::Critical => Level::Critical,
-            s if s.look_soon(confirmed) => Level::Warning,
-            _ => Level::Info,
-        }
+        fault_level(lookup_dtc(&f.code, &level_brand).severity, &f.kind)
     }));
 
     progress("Reading component monitoring (mode 06) ...");

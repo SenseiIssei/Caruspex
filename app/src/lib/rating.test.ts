@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Level } from "../api/types";
-import { rate } from "./rating";
+import { gradeOf, rate } from "./rating";
 
 const times = (n: number, level: Level) => Array<Level>(n).fill(level);
 
@@ -20,5 +20,9 @@ describe("rate", () => {
     expect(of([3])).toEqual([49, 2]);
     expect(of([3, 3, 2])).toEqual([28, 2]);
     expect(of(times(5, 3))).toEqual([0, 2]);
+  });
+
+  it("finds the colour again from a stored score", () => {
+    expect([100, 85, 84, 50, 49, 0].map(gradeOf)).toEqual([0, 0, 1, 1, 2, 2]);
   });
 });
