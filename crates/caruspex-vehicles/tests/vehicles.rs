@@ -2163,6 +2163,11 @@ fn cars_of_another_maker_do_not_get_the_codes_of_the_badge() {
         ("Mazda", "Titan", "VII", true),
         ("Mazda", "BT-50", "UN", false),
         ("Mazda", "BT-50", "TF", true),
+        ("Mazda", "121", "DB", false),
+        ("Mazda", "121", "Fiesta", true),
+        // The first Mighty is a Mitsubishi Canter.
+        ("Hyundai", "Mighty", "F24", true),
+        ("Hyundai", "Mighty", "WT1", false),
         ("MG", "Comet EV", "I", true),
         ("MG", "Hector Tomahawk", "I", true),
         ("Dodge", "Attitude (Mexico)", "III (A10)", true),
