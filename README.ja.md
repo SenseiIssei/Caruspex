@@ -7,10 +7,10 @@
 [![Build](https://github.com/SenseiIssei/Caruspex/actions/workflows/build.yml/badge.svg)](https://github.com/SenseiIssei/Caruspex/actions/workflows/build.yml)
 ![Rust](https://img.shields.io/badge/Rust-2024-orange)
 ![Tauri 2](https://img.shields.io/badge/Tauri-2-24c8db)
-![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey)
+![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20macOS%20%7C%20Android-lightgrey)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-Windows、Linux、macOS で使えるオープンソースの車両診断ソフトです。Rust で書かれ、画面は Tauri 2 で作られています。
+Windows、Linux、macOS、Android で使えるオープンソースの車両診断ソフトです。Rust で書かれ、画面は Tauri 2 で作られています。
 ケーブルかドングルが 1 つ、アプリも 1 つ。故障コードの読み取りと消去、センサーのライブデータの確認、
 排出ガス検査の準備状況のチェックに加えて、K-Line ケーブル経由で VW/Audi のコントロールユニットとバイト単位で通信できます。
 
@@ -47,7 +47,7 @@ Windows、Linux、macOS で使えるオープンソースの車両診断ソフ�
 <!-- /docs -->
 
 <!-- contrib -->
-**貢献：** コード、翻訳、テストレポートを歓迎します。[CONTRIBUTING.md](CONTRIBUTING.md)（英語）をご覧ください。
+**貢献：** コード、翻訳、テストレポートを歓迎します。[CONTRIBUTING.md](CONTRIBUTING.md)（英語）をご覧ください。質問、アイデア、ご自分の車での体験は [Discussions](https://github.com/SenseiIssei/Caruspex/discussions) へどうぞ。
 <!-- /contrib -->
 
 <!-- ask -->
@@ -66,7 +66,7 @@ Windows、Linux、macOS で使えるオープンソースの車両診断ソフ�
 
 ### 車を知っている
 - 接続すると、Caruspex は VIN を読み取り、どの車かを教えます。メーカー、モデル、世代、年式です。
-- 94 ブランド、2,100 を超えるモデル世代のカタログで、1980 年から現在まで、すでに存在しないブランドも含みます。
+- 569 ブランド、8,600 を超えるモデル世代のカタログで、1980 年から現在まで、すでに存在しないブランドも含みます。
 - 世代ごとに、どの診断コネクターか、どこにあるか、どのプロトコルか、そして OBD-II、KKL ケーブル、メーカー専用ツールのどれで使えるかが分かります。
 - 任意の VIN を確認する VIN チェッカー：メーカー、国、年式、チェックディジット、モデルコード。
 - ガレージは VIN でどの車も見分け、点検の履歴とオドメーターの読み取り値を保存します。
@@ -269,11 +269,11 @@ KKL ケーブルは K-Line をそのまま通すので、Caruspex 自身がプ�
 - **翻訳は 1 セット**：コアと画面は `translations/<code>/` にある同じ翻訳ファイルを共有します。
   18 言語分です。コアは英語の文章をキーに文章を探し、画面は
   同じファイルから自分のカタログを作ります。
-- **どんな車も認識**：365 のメーカーコードを持つ VIN デコーダーと、1980 年以降の
-  2,100 を超えるモデル世代のカタログが、どの車がつながっているか、何が使えるかを教えてくれます。
+- **どんな車も認識**：1,280 のメーカーコードを持つ VIN デコーダーと、1980 年以降の
+  8,600 を超えるモデル世代のカタログが、どの車がつながっているか、何が使えるかを教えてくれます。
 - **内蔵のデモカー**：プロセス内の ELM327 で、CAN 上にエンジンとギアボックスがあり、
   ハードウェアなしですべてを試せます。
-- **手入力ではなく生成されたデータ**：約 9,700 の故障コード。その多くは `tools/gen_dtc.py` が規則的なコード群
+- **手入力ではなく生成されたデータ**：約 16,000 の故障コード。その多くは `tools/gen_dtc.py` が規則的なコード群
   （シリンダーごと、バンクごと、酸素センサーごと）から計算して作ります。
 
 ## 技術スタック
@@ -287,7 +287,7 @@ KKL ケーブルは K-Line をそのまま通すので、Caruspex 自身がプ�
 | ビルド | Cargo ワークスペース、画面は npm |
 | テスト | 模擬 ECU、偽のゲートウェイ、偽の J2534 ドライバーに対する `cargo test` |
 | ツール | Python 3（コードと表のジェネレーター、翻訳チェック、ELM327 シミュレーター） |
-| プラットフォーム | Windows 10 と 11、Linux、macOS |
+| プラットフォーム | Windows 10 と 11、Linux、macOS、Android |
 
 <!-- tested -->
 ## 動作確認済み
@@ -417,7 +417,7 @@ CI（`.github/workflows/build.yml`）はまず Linux でフォーマット、生
 cargo test --workspace
 ```
 
-約 370 のテストが数秒で実行され、すべて車なしで動きます。ELM327 の応答パーサー、故障コードの
+約 1,260 のテストが数分で実行され、すべて車なしで動きます。ELM327 の応答パーサー、故障コードの
 デコード、PID の変換、車両プロファイルと VIN デコーダー、デモカーに対する OBD-II と UDS のサービス、
 模擬コントロールユニットに対する KWP1281 と KWP2000 の完全なセッション、偽のゲートウェイに対する ENET（HSFZ）と DoIP、
 偽のドライバーに対する SLCAN と J2534 の経路、記録と再生、そして分析（状態チェック、バッテリーテスト、

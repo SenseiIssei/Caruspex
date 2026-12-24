@@ -3,6 +3,12 @@
 # template, and installed versions keep doing so. The forms are offered first.
 blank_issues_enabled: true
 contact_links:
+  - name: Ask a question or get help
+    url: https://github.com/SenseiIssei/Caruspex/discussions/new?category=questions-and-help
+    about: Installing, connecting, choosing an adapter, understanding a fault code. English and German are both fine.
+  - name: Talk about an idea or a larger change
+    url: https://github.com/SenseiIssei/Caruspex/discussions
+    about: For thoughts that are not a clear request yet, and for plans before you write code.
   - name: Report a security vulnerability
     url: https://github.com/SenseiIssei/Caruspex/security/advisories/new
     about: Please report security problems privately, not in a public issue. See SECURITY.md.
