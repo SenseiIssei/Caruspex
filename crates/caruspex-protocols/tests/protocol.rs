@@ -11,7 +11,7 @@ use caruspex_i18n::{Language, language as active_language, set_language};
 use caruspex_link::{Elm327, HeaderFormat, decode_messages};
 use caruspex_protocols::kwp1281::{Ecu, decode_measurement, ecu_name};
 use caruspex_protocols::kwp2000::negative_response_text;
-use caruspex_protocols::obd2::{Fault, Obd2};
+use caruspex_protocols::obd2::{Fault, Obd2, full_code};
 use common::*;
 
 fn fault_elm() -> Elm327 {
@@ -325,6 +325,35 @@ fn wwh_obd_keeps_the_failure_type_and_the_class() {
     let class = faults[1].emission_class.expect("B1");
     assert_eq!(class.label(), "Fault class B1");
     assert!(class.text().contains("may be too high"));
+}
+
+/// In another format the third byte is no failure type. The fault and its
+/// freeze frame have the same name then too, or the fault page finds none.
+#[test]
+fn another_code_format_has_no_failure_type_anywhere() {
+    let _lang = language(Language::English);
+    for (format, name) in [(0x04, "P2002-64"), (0x01, "P2002")] {
+        let mut car = scripted_uds_car();
+        let list = [
+            0x59, 0x42, 0x33, 0xFF, 0xFF, format, 0x02, 0x20, 0x02, 0x64, 0x08,
+        ];
+        car.replies
+            .insert("19423308FF".into(), vec![long_reply(&list)]);
+        // 800 rpm.
+        let frame = [
+            0x59, 0x04, 0x20, 0x02, 0x64, 0x08, 0x00, 0x01, 0xF4, 0x0C, 0x0C, 0x80,
+        ];
+        car.replies
+            .insert("190420026400".into(), vec![long_reply(&frame)]);
+        let mut elm = Elm327::new();
+        elm.connect(Box::new(car), "6").expect("connects");
+        let mut obd = Obd2::new(&mut elm);
+        let faults = obd.read_faults().expect("faults");
+        assert_eq!(faults[0].full_code(), name);
+        let frames = obd.read_freeze_frames(10).expect("frames");
+        assert_eq!(frames.len(), 1);
+        assert_eq!(full_code(&frames[0].dtc, frames[0].failure_type), name);
+    }
 }
 
 /// There the bit of class A stands at every code.

@@ -89,6 +89,13 @@ impl EmissionClass {
     }
 }
 
+/// The third byte is a failure type in the two formats of SAE J2012-DA only.
+/// Every place that names a code asks here, or a fault and its freeze frame
+/// would end up with different names.
+fn has_failure_type(format: u8) -> bool {
+    matches!(format, 0x00 | 0x04)
+}
+
 /// The faults of an answer to [`list_request`] and whether it was whole.
 /// `None` if no unit sent a list.
 pub(super) fn faults(answer: &ElmResult, kind: &str) -> Option<(Vec<Fault>, bool)> {
@@ -109,9 +116,7 @@ pub(super) fn faults(answer: &ElmResult, kind: &str) -> Option<(Vec<Fault>, bool
             continue;
         };
         listed = true;
-        // The third byte is a failure type in the two formats of SAE J2012-DA
-        // only.
-        let has_type = matches!(head.last(), Some(0x00 | 0x04));
+        let has_type = head.last().is_some_and(|format| has_failure_type(*format));
         let source = source_at(answer, i);
         let records = records.chunks_exact(size);
         whole &= is_padding(records.remainder());
@@ -145,6 +150,7 @@ pub(super) fn faults(answer: &ElmResult, kind: &str) -> Option<(Vec<Fault>, bool
 struct Code {
     source: String,
     bytes: [u8; 3],
+    failure_type: u8,
 }
 
 impl Code {
@@ -153,7 +159,7 @@ impl Code {
     }
 
     fn full_text(&self) -> String {
-        full_code(&self.text(), self.bytes[2])
+        full_code(&self.text(), self.failure_type)
     }
 
     fn request(&self, sub: u8, record: u8) -> String {
@@ -248,11 +254,17 @@ impl Obd2<'_> {
         for (i, message) in answer.messages.iter().enumerate() {
             listed |= matches!(message.first(), Some(0x42 | 0x1A));
             let source = source_at(&answer, i);
+            // 1A names no format, so J2012-DA is assumed.
+            let has_type = match message.as_slice() {
+                [0x42, _, _, _, format, ..] => has_failure_type(*format),
+                _ => true,
+            };
             for bytes in codes(message) {
                 if !out.iter().any(|c| c.bytes == bytes && c.source == source) {
                     out.push(Code {
                         source: source.clone(),
                         bytes,
+                        failure_type: if has_type { bytes[2] } else { 0 },
                     });
                 }
             }
@@ -329,7 +341,7 @@ impl Obd2<'_> {
                 out.push(FreezeFrame {
                     frame: frame as i32,
                     dtc: code.text(),
-                    failure_type: code.bytes[2],
+                    failure_type: code.failure_type,
                     ecu: ecu_display_name(&code.source),
                     ecu_source: code.source.clone(),
                     values,
