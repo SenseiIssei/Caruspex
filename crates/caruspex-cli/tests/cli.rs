@@ -750,6 +750,8 @@ fn report_in_german_keeps_its_umlauts() {
     // "Prüfbericht" with ü as WinAnsi 0xFC.
     assert!(pdf.contains("(Pr\\374fbericht) Tj"));
     assert!(pdf.contains("(gespeichert) Tj"));
+    // Longer texts than in English, but no last page with a line or two.
+    assert_eq!(page_count(&pdf), 3);
     if let Some(text) = pdftotext(&file.0) {
         assert!(text.contains("Prüfbericht"), "{text}");
         assert!(text.contains("Bereitschaftstests"));

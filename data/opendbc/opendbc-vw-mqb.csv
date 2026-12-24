@@ -10,6 +10,7 @@
 #@ match: Audi|Q2|2018-2018
 #@ match: Audi|Q3|2019-2024
 #@ match: Cupra|Ateca|2018-2023
+#@ match: MAN|TGE|2017-2024
 #@ match: SEAT|Ateca|2016-2023
 #@ match: SEAT|Leon|2014-2020
 #@ match: Volkswagen|Arteon|2018-2023
@@ -18,6 +19,7 @@
 #@ match: Volkswagen|Crafter|2017-2024
 #@ match: Volkswagen|Golf|2014-2021
 #@ match: Volkswagen|Golf Sportsvan|2015-2020
+#@ match: Volkswagen|Golf Variant|2015-2019
 #@ match: Volkswagen|Jetta|2019-2023
 #@ match: Volkswagen|Passat|2015-2022
 #@ match: Volkswagen|Passat CC|2018-2022

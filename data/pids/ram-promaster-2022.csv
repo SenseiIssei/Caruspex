@@ -1,0 +1,25 @@
+# Ram ProMaster, model year 2022: tire pressures from the radio hub (18DAC7F1).
+#
+# Sources:
+#   obd-things   github.com/JakeIwen/obd-things, projects/tpms/README.md and
+#          tpms_logger.py at commit 0b20684c42a76555de78f675570b2a81f20482ce
+#          (MIT, see LICENSE-obd-things). Its author found the wheel of each
+#          value on one van by letting out air tire by tire.
+# The security gateway of that van is bypassed. FFFF was recorded while a sensor
+# was silent. Not tested on a car by us.
+#
+#@ id: ram-promaster-2022
+#@ title_de: Ram ProMaster (2022), Reifendruck
+#@ title_en: Ram ProMaster (2022), tire pressure
+#@ category: custom
+#@ match: Ram|ProMaster|2022-2022
+Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header,Response,Name DE,ShortName DE
+# Source: obd-things projects/tpms/README.md, 31D0 to 31D3 (0.1 kPa per step, FFFF = no data)
+# No value: - 65.535
+Tire pressure front left,Tire FL,2231D0,INT16(A:B)/1000,0,7,bar,18DAC7F1,18DAF1C7,Reifendruck vorne links,Reifen VL
+# No value: - 65.535
+Tire pressure front right,Tire FR,2231D1,INT16(A:B)/1000,0,7,bar,18DAC7F1,18DAF1C7,Reifendruck vorne rechts,Reifen VR
+# No value: - 65.535
+Tire pressure rear right,Tire RR,2231D2,INT16(A:B)/1000,0,7,bar,18DAC7F1,18DAF1C7,Reifendruck hinten rechts,Reifen HR
+# No value: - 65.535
+Tire pressure rear left,Tire RL,2231D3,INT16(A:B)/1000,0,7,bar,18DAC7F1,18DAF1C7,Reifendruck hinten links,Reifen HL

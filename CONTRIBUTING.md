@@ -6,6 +6,7 @@ careful pull request makes it more useful for people who own a car and an adapte
 
 Kurz auf Deutsch steht [am Ende](#kurz-auf-deutsch). Reports and pull requests in German are welcome too.
 
+- [Where to start](#where-to-start)
 - [Ways to help without code](#ways-to-help-without-code)
 - [Build and run](#build-and-run)
 - [Developer switches](#developer-switches)
@@ -14,10 +15,24 @@ Kurz auf Deutsch steht [am Ende](#kurz-auf-deutsch). Reports and pull requests i
 - [House rules](#house-rules)
 - [Safety rules for anything that talks to a car](#safety-rules-for-anything-that-talks-to-a-car)
 - [Common changes, step by step](#common-changes-step-by-step)
-- [Pull requests](#pull-requests)
+- [Pull requests](#pull-requests), and [how they are reviewed](#how-a-pull-request-is-reviewed)
 
 How the pieces fit together is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), the crates and their
 conventions in [crates/README.md](crates/README.md).
+
+## Where to start
+
+| You have | A good first step |
+|---|---|
+| a car and an adapter | [Test Caruspex on it](#ways-to-help-without-code). This helps most, and you write no code. |
+| a car, but no adapter | Tell me where its OBD socket sits, see [Add or correct a vehicle](#add-or-correct-a-vehicle), or just write it in the [Discussions](https://github.com/SenseiIssei/Caruspex/discussions). |
+| a language you speak well | [Read the texts in your language](#ways-to-help-without-code) and say what sounds wrong. |
+| a free source (data sheet, open data, your own recording) | Post the link and its licence. What counts as free is under [House rules](#house-rules). |
+| Python, Rust or TypeScript | [Build it](#first-build), play with the demo car, then take an issue labelled [good first issue](https://github.com/SenseiIssei/Caruspex/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) or fix something that annoyed you. |
+
+Not sure whether an idea fits, or stuck while building? Ask in the
+[Discussions](https://github.com/SenseiIssei/Caruspex/discussions). There are no silly questions, and asking before a
+larger change saves you work.
 
 ## Ways to help without code
 
@@ -27,7 +42,12 @@ conventions in [crates/README.md](crates/README.md).
   shows what stays before you save it. Never post a full VIN, a number plate or your name.
 - **Report a bug** or **suggest a feature** with the forms under [New issue](https://github.com/SenseiIssei/Caruspex/issues/new/choose).
   Without a GitHub account, a mail to [dev@senseiissei.dev](mailto:dev@senseiissei.dev) works too.
-- **Improve a translation**: see [translations/TRANSLATING.md](translations/TRANSLATING.md).
+- **Improve a translation.** No native speaker has checked most of the 18 languages yet. Set the app or the
+  [website](https://senseiissei.github.io/Caruspex/) to your language and post what reads oddly, together with the
+  better text; you need neither Git nor JSON for that. If you want to change the files yourself, see
+  [translations/TRANSLATING.md](translations/TRANSLATING.md).
+- **Answer a question** in the [Discussions](https://github.com/SenseiIssei/Caruspex/discussions). If you know a car or
+  an adapter well, you know more about it than I do.
 - **Correct the documentation**: the website is built from `docs/site/content/<language>/*.md`.
 - **Report a security problem** privately, as described in [SECURITY.md](SECURITY.md), not in a public issue.
   What the EU Cyber Resilience Act means for Caruspex (scope, risk assessment, requirements) is in
@@ -48,17 +68,28 @@ conventions in [crates/README.md](crates/README.md).
   sudo apt-get install libwebkit2gtk-4.1-dev librsvg2-dev libdbus-1-dev libudev-dev pkg-config
   ```
 
-- **Windows**: the WebView2 runtime (part of Windows 10 and 11). Optional: `rustup target add i686-pc-windows-msvc`
+- **Windows**: the "Desktop development with C++" workload of the
+  [Visual Studio Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/), which Rust needs for linking,
+  and the WebView2 runtime (part of Windows 10 and 11). Optional: `rustup target add i686-pc-windows-msvc`
   for the test of the 32-bit J2534 bridge; without the target that test is skipped.
-- **macOS**: nothing extra.
+- **macOS**: the command line tools of Xcode (`xcode-select --install`).
 
 ### First build
 
 ```bash
+git clone --filter=blob:none https://github.com/SenseiIssei/Caruspex.git   # your fork, if you want to send changes
+cd Caruspex
 npm --prefix app ci
 npm --prefix app run build
 cargo run -p caruspex-app -- --demo
 ```
+
+The app opens connected to the built-in demo car. The first `cargo` build compiles every dependency and takes a while,
+later ones only what you changed. `--filter=blob:none` leaves old versions of the pictures and data on the server until
+Git needs them.
+
+Only the interface, without Rust: `npm --prefix app ci`, then `npm --prefix app run dev`, and open
+`http://localhost:5287/?demo` in a browser.
 
 `npm --prefix app run build` writes the interface to `app/dist/`. The app has the interface built in (the
 default feature `custom-protocol`), so `cargo build`, `cargo run`, `cargo test` and `cargo clippy` of the app
@@ -329,6 +360,29 @@ A diagnostics program can do damage. These rules are not up for discussion in a 
 5. Look at it: `cargo run -p caruspex-app -- --page "xray-generation:Brand Model Generation"` or the
    **Vehicles** page in pro mode.
 
+### Add or correct a fault code
+
+The texts are built from tables in `tools/dtc/`; the docstring of `tools/gen_dtc.py` says what each file holds.
+
+1. Find the row. Codes that mean the same on every car are in `generic.py` and `extended.csv`, codes of one maker in
+   `brands.py` and `brand_codes.csv`. The columns are explained in `extended.py` and `brand_ext.py`.
+2. Name the source in the row (for example the number of a public NHTSA bulletin). Only facts are taken, never the
+   wording, and never lists copied from forums, other programs or paid databases.
+   [docs/code-sources.md](docs/code-sources.md) lists the sources used so far and those that were turned down.
+3. A new part or fault name goes into `phrases.py` in German and English, see
+   [How texts and translations work](#how-texts-and-translations-work). If you only speak one of the two, say so in the
+   pull request.
+4. Run `python tools/gen_dtc.py` and `cargo test -p caruspex-data`, and look at the result with
+   `cargo run -p caruspex-dtc -- P0420` for codes that are the same on every car, or in the code lexicon of the app.
+
+If this is too much, open an issue with the code, the car, what it means and where that is written.
+
+### Add or correct a control unit
+
+1. One row per unit in the file of the brand in `data/ecus/`; the columns are explained in the docstring of
+   `tools/gen_ecus.py`. The source goes into the note column, a recording of the real car is the best one.
+2. Run `python tools/gen_ecus.py` and `cargo test -p caruspex-data`.
+
 ### Add an adapter or a transport
 
 1. A new way to an ELM327 (a cable, a radio) implements `caruspex_link::Transport` in `crates/caruspex-link`.
@@ -369,7 +423,7 @@ The packs in `data/obdb/` and `data/opendbc/` are converted from upstream projec
 
 Follow [translations/TRANSLATING.md](translations/TRANSLATING.md). A new language touches more places (the
 language list in `app/src/i18n/index.ts`, `tools/readme_languages.py`, `docs/site/content/`, a README); please
-open an issue first.
+ask in the [Discussions](https://github.com/SenseiIssei/Caruspex/discussions) first.
 
 ### Report a test on a real car
 
@@ -390,14 +444,28 @@ issue that says what Caruspex itself did on it, and what did not work is listed 
   which adapter).
 - If the interface changed, a screenshot helps (`--shot`, see above).
 - By opening a pull request you agree that your contribution is published under the MIT licence of the project.
+- There is no contributor agreement to sign; you keep the copyright of what you wrote.
 - Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md).
+
+### How a pull request is reviewed
+
+1. The checks run. For your first pull request GitHub may wait until I start them.
+2. I read every change myself. Caruspex is a project for my free time, so it can take some days; if nothing happened
+   for two weeks, a friendly reminder is welcome.
+3. I look at four things: is it correct, where does the data come from, can it harm a car, and is it understandable for
+   somebody who is not a mechanic. Anything that talks to a car gets the closest look.
+4. If something is missing, I say what and why. You do not have to know everything: open a draft and write what is
+   still open, for example missing translations or tests, and we finish it together.
+5. Once it is merged, it is part of the next release. A change that no real car has confirmed yet is
+   described that way.
 
 ## Kurz auf Deutsch
 
 Danke fürs Mitmachen. Am meisten hilft ein [Testbericht vom echten Auto](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml),
 am besten mit einem Mitschnitt aus **Mitschnitt teilen**. Fehler und Wünsche gehen über die Formulare unter
 [New issue](https://github.com/SenseiIssei/Caruspex/issues/new/choose), Sicherheitslücken nur privat nach
-[SECURITY.md](SECURITY.md).
+[SECURITY.md](SECURITY.md). Fragen und Ideen passen in die
+[Discussions](https://github.com/SenseiIssei/Caruspex/discussions), gern auf Deutsch.
 
 Bauen: `npm --prefix app ci`, `npm --prefix app run build`, dann `cargo run -p caruspex-app -- --demo`
 (eingebautes Demo-Auto, kein Auto nötig). Live-Neuladen: `npm --prefix app run dev:app`. Vor dem Pull Request

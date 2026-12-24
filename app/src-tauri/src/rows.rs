@@ -63,6 +63,17 @@ pub struct FaultRow {
     /// A permanent code (service 0A): only the car itself clears it.
     pub permanent: bool,
     pub ecu: String,
+    /// "P2002-64", only with a failure type.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub full_code: String,
+    /// The failure type in words.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub failure_text: String,
+    /// "B1" and what it means, only from WWH-OBD.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub emission_class: String,
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub emission_text: String,
 }
 
 /// The payload of the `live_values` event, `{ "rows": [...] }`, serialized
@@ -105,6 +116,9 @@ pub struct LiveRow {
 pub struct FreezeFrameRow {
     pub frame: i32,
     pub dtc: String,
+    /// See [`FaultRow::full_code`].
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub full_code: String,
     pub ecu: String,
     pub values: Vec<LiveRow>,
 }

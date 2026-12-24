@@ -7,10 +7,10 @@
 [![Build](https://github.com/SenseiIssei/Caruspex/actions/workflows/build.yml/badge.svg)](https://github.com/SenseiIssei/Caruspex/actions/workflows/build.yml)
 ![Rust](https://img.shields.io/badge/Rust-2024-orange)
 ![Tauri 2](https://img.shields.io/badge/Tauri-2-24c8db)
-![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey)
+![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20macOS%20%7C%20Android-lightgrey)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-Diagnóstico de vehículos de código abierto para Windows, Linux y macOS, escrito en Rust con una interfaz Tauri 2.
+Diagnóstico de vehículos de código abierto para Windows, Linux, macOS y Android, escrito en Rust con una interfaz Tauri 2.
 Un cable o adaptador, una aplicación: leer y borrar códigos de avería, ver datos de sensores en vivo,
 comprobar la disponibilidad para las emisiones y hablar con las unidades de control de VW/Audi a nivel de byte por un cable K-Line.
 
@@ -47,7 +47,7 @@ Caruspex muestra lo que ha encontrado y un clic conecta. Solo lee; borra avería
 <!-- /docs -->
 
 <!-- contrib -->
-**Contribuir:** el código, las traducciones y los informes de prueba son bienvenidos, consulta [CONTRIBUTING.md](CONTRIBUTING.md) (en inglés).
+**Contribuir:** el código, las traducciones y los informes de prueba son bienvenidos, consulta [CONTRIBUTING.md](CONTRIBUTING.md) (en inglés). Las preguntas, las ideas y las experiencias con tu coche van en [Discussions](https://github.com/SenseiIssei/Caruspex/discussions).
 <!-- /contrib -->
 
 <!-- ask -->
@@ -66,7 +66,7 @@ forzar en cada ejecución con `--language fr` y similares. Cómo se hacen y se r
 
 ### Conoce el coche
 - Tras conectar, Caruspex lee el VIN y te dice qué coche es: marca, modelo, generación, año del modelo.
-- Un catálogo de más de 2100 generaciones de modelos de 94 marcas, de 1980 a hoy, incluidas marcas que ya no existen.
+- Un catálogo de más de 8600 generaciones de modelos de 569 marcas, de 1980 a hoy, incluidas marcas que ya no existen.
 - Para cada generación: qué conector de diagnóstico, dónde está, qué protocolo y si funcionará OBD-II, un cable KKL o solo las herramientas del propio fabricante.
 - Un verificador de VIN para cualquier VIN: fabricante, país, año del modelo, dígito de control, código del modelo.
 - Un garaje que reconoce cada coche por su VIN y guarda el historial de sus revisiones y lecturas del cuentakilómetros.
@@ -269,11 +269,11 @@ VW, Audi, Seat y Skoda de aproximadamente 2004 a 2012 usan VW TP 2.0 por CAN. La
 - **Un único conjunto de traducciones**: el núcleo y la interfaz comparten los mismos archivos de traducción en
   `translations/<code>/`, en 18 idiomas. El núcleo busca sus textos por el texto en inglés, la interfaz construye
   sus catálogos a partir de los mismos archivos.
-- **Reconoce cualquier coche**: un decodificador de VIN con 365 códigos de fabricante y un catálogo de más de 2100
+- **Reconoce cualquier coche**: un decodificador de VIN con 1280 códigos de fabricante y un catálogo de más de 8600
   generaciones de modelos desde 1980 indican qué coche está conectado y qué funciona con él.
 - **Coche de demostración integrado**: un ELM327 en el propio proceso con un motor y una caja de cambios en CAN, para probarlo todo
   sin hardware.
-- **Datos generados, no escritos a mano**: unos 9700 códigos de avería, muchos de ellos calculados a partir de familias de códigos regulares
+- **Datos generados, no escritos a mano**: unos 16000 códigos de avería, muchos de ellos calculados a partir de familias de códigos regulares
   (por cilindro, por bancada, por sonda de oxígeno) con `tools/gen_dtc.py`.
 
 ## Tecnología
@@ -287,7 +287,7 @@ VW, Audi, Seat y Skoda de aproximadamente 2004 a 2012 usan VW TP 2.0 por CAN. La
 | Compilación | Workspace de Cargo, npm para la interfaz |
 | Pruebas | `cargo test` contra unidades de control simuladas, pasarelas falsas y un controlador J2534 falso |
 | Herramientas | Python 3 (generadores de código y tablas, revisión de traducciones, simulador ELM327) |
-| Plataformas | Windows 10 y 11, Linux, macOS |
+| Plataformas | Windows 10 y 11, Linux, macOS, Android |
 
 <!-- tested -->
 ## Probado con
@@ -320,7 +320,9 @@ Caruspex es un proyecto personal en el que trabajo en mi tiempo libre. Hay cosas
 - **Indícame fuentes libres.** Los códigos de avería de fabricante (por ejemplo de BMW, Opel, Renault, PSA y Volvo), la ubicación exacta de la toma OBD y las señales de más coches solo entran desde fuentes que se pueden usar libremente (CC0, CC BY, CC BY-SA, MIT o dominio público). Si conoces alguna, abre un issue con el enlace. También ayuda que me digas dónde está la toma en tu propio coche.
 - **Mejora una traducción.** Caruspex habla 18 idiomas, y ningún hablante nativo ha revisado todavía la mayoría de ellos. Si algo suena raro en tu idioma, [translations/TRANSLATING.md](translations/TRANSLATING.md) explica cómo corregirlo.
 - **Código.** Los pull requests son bienvenidos, consulta [CONTRIBUTING.md](CONTRIBUTING.md).
-- **Invítame a un café.** Caruspex es gratis y lo seguirá siendo. Si te ahorró una visita al taller, puedes apoyarlo en [Ko-fi](https://ko-fi.com/senseiissei).
+- **Invítame a un café.** Caruspex es gratis y lo seguirá siendo. Si te ahorró una visita al taller, puedes apoyarlo en [GitHub Sponsors](https://github.com/sponsors/SenseiIssei) o [Ko-fi](https://ko-fi.com/senseiissei).
+
+[![Sponsors](https://senseiissei.github.io/Caruspex/sponsors.svg)](https://github.com/sponsors/SenseiIssei)
 <!-- /help -->
 
 ## Descarga
@@ -417,7 +419,7 @@ en el origen y abre una incidencia con las novedades.
 cargo test --workspace
 ```
 
-Unas 370 pruebas se ejecutan en pocos segundos, todas sin coche. Cubren el analizador de respuestas ELM327, la decodificación
+Unas 1260 pruebas se ejecutan en pocos minutos, todas sin coche. Cubren el analizador de respuestas ELM327, la decodificación
 de códigos de avería, la conversión de PID, los perfiles de vehículo y el decodificador de VIN, los servicios OBD-II y UDS contra el coche de demostración,
 sesiones completas de KWP1281 y KWP2000 contra unidades de control simuladas, ENET (HSFZ) y DoIP contra pasarelas falsas,
 SLCAN y la ruta J2534 contra un controlador falso, grabaciones y reproducción, y el análisis (chequeo de salud, prueba de batería,

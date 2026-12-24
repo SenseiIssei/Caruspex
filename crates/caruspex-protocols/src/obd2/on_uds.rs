@@ -15,15 +15,151 @@ const TIMEOUT_MS: u64 = 4000;
 /// Every code costs a question of its own.
 const MAX_COUNTED_CODES: usize = 32;
 
+/// The service 19 question for a classic list of codes: all severities, so
+/// that no class is left out.
+pub(super) fn list_request(service: u8) -> Option<&'static str> {
+    match service {
+        0x03 => Some(CONFIRMED),
+        0x07 => Some("19423304FF"),
+        0x0A => Some("195533"),
+        _ => None,
+    }
+}
+
+const CONFIRMED: &str = "19423308FF";
+
+/// The fault classes of WWH-OBD (UN R49, annex 9B, 4.5).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum EmissionClass {
+    A,
+    B1,
+    B2,
+    C,
+}
+
+impl EmissionClass {
+    /// Bits 1 to 4 of the severity byte (udsoncan, MIT). Bit 0 means "not
+    /// classified"; more than one class at a time says nothing.
+    fn from_severity(severity: u8) -> Option<Self> {
+        match severity & 0x1F {
+            0x02 => Some(Self::A),
+            0x04 => Some(Self::B1),
+            0x08 => Some(Self::B2),
+            0x10 => Some(Self::C),
+            _ => None,
+        }
+    }
+
+    /// "A", "B1", "B2", "C"
+    pub fn letter(self) -> &'static str {
+        match self {
+            Self::A => "A",
+            Self::B1 => "B1",
+            Self::B2 => "B2",
+            Self::C => "C",
+        }
+    }
+
+    /// "Fehlerklasse B1" / "Fault class B1"
+    pub fn label(self) -> String {
+        format!("{} {}", l("Fehlerklasse", "Fault class"), self.letter())
+    }
+
+    /// What the class means, in one plain sentence. Not how urgent it is: that
+    /// has one rule for all faults, in caruspex-advice.
+    pub fn text(self) -> &'static str {
+        match self {
+            Self::A => l(
+                "Die Abgaswerte gelten als zu hoch.",
+                "The emissions are taken to be too high.",
+            ),
+            Self::B1 => l(
+                "Die Abgaswerte können zu hoch sein, wie stark ist unklar.",
+                "The emissions may be too high, by how much is unclear.",
+            ),
+            Self::B2 => l(
+                "Der Fehler wirkt auf die Abgaswerte, sie liegen aber vermutlich noch unter dem Grenzwert.",
+                "The fault affects the emissions, but they are probably still below the limit.",
+            ),
+            Self::C => l(
+                "Der Einfluss auf die Abgaswerte ist klein, die Vorschrift bleibt eingehalten.",
+                "The effect on the emissions is small, they stay within the legal limit.",
+            ),
+        }
+    }
+}
+
+/// The third byte is a failure type in the two formats of SAE J2012-DA only.
+/// Every place that names a code asks here, or a fault and its freeze frame
+/// would end up with different names.
+fn has_failure_type(format: u8) -> bool {
+    matches!(format, 0x00 | 0x04)
+}
+
+/// The faults of an answer to [`list_request`] and whether it was whole.
+/// `None` if no unit sent a list.
+pub(super) fn faults(answer: &ElmResult, kind: &str) -> Option<(Vec<Fault>, bool)> {
+    let mut out: Vec<Fault> = Vec::new();
+    let mut listed = false;
+    let mut whole = !answer.incomplete;
+    for (i, data) in answer.messages.iter().enumerate() {
+        // 42: group, status mask, severity mask, format, then severity, code
+        // (3) and status. 55: group, status mask, format, then code (3) and
+        // status.
+        let (head, size, at) = match data.first() {
+            Some(0x42) => (5, 5, 1),
+            Some(0x55) => (4, 4, 0),
+            _ => continue,
+        };
+        let Some((head, records)) = data.split_at_checked(head) else {
+            whole = false;
+            continue;
+        };
+        listed = true;
+        let has_type = head.last().is_some_and(|format| has_failure_type(*format));
+        let source = source_at(answer, i);
+        let records = records.chunks_exact(size);
+        whole &= is_padding(records.remainder());
+        for record in records {
+            let code = decode_dtc(i32::from(record[at]), i32::from(record[at + 1]));
+            let failure_type = if has_type { record[at + 2] } else { 0 };
+            let known = |f: &Fault| {
+                f.code == code && f.failure_type == failure_type && f.ecu_source == source
+            };
+            if code.is_empty() || out.iter().any(known) {
+                continue;
+            }
+            out.push(Fault {
+                kind: kind.to_string(),
+                text: lookup_dtc(&code, "").text,
+                throttle_related: is_throttle_dtc(&code),
+                ecu: ecu_display_name(&source),
+                ecu_source: source.clone(),
+                failure_type,
+                emission_class: (at == 1)
+                    .then(|| EmissionClass::from_severity(record[0]))
+                    .flatten(),
+                code,
+            });
+        }
+    }
+    listed.then_some((out, whole))
+}
+
 /// A code with the control unit that reported it.
 struct Code {
     source: String,
     bytes: [u8; 3],
+    failure_type: u8,
 }
 
 impl Code {
     fn text(&self) -> String {
         decode_dtc(i32::from(self.bytes[0]), i32::from(self.bytes[1]))
+    }
+
+    fn full_text(&self) -> String {
+        full_code(&self.text(), self.failure_type)
     }
 
     fn request(&self, sub: u8, record: u8) -> String {
@@ -95,6 +231,17 @@ fn counters(record: &[u8]) -> Option<(i32, i32)> {
 }
 
 impl Obd2<'_> {
+    /// `22 F810` answered with 01 (zeloscloud/zelos-extension-obd, MIT). The
+    /// Californian rules ask such cars for every code with the severity mask
+    /// 02, so there the bit does not say that a limit is exceeded.
+    pub(super) fn speaks_j1979_2(&mut self) -> bool {
+        self.elm
+            .uds_request("22F810", TIMEOUT_MS)
+            .messages
+            .iter()
+            .any(|m| m.starts_with(&[0xF8, 0x10, 0x01]))
+    }
+
     /// All codes of an answer, each unit's code once. `None` if no unit sent a
     /// list, which is not an empty one. `Err` if the adapter or the bus failed.
     fn uds_codes(&mut self, request: &str) -> Result<Option<Vec<Code>>, String> {
@@ -107,11 +254,17 @@ impl Obd2<'_> {
         for (i, message) in answer.messages.iter().enumerate() {
             listed |= matches!(message.first(), Some(0x42 | 0x1A));
             let source = source_at(&answer, i);
+            // 1A names no format, so J2012-DA is assumed.
+            let has_type = match message.as_slice() {
+                [0x42, _, _, _, format, ..] => has_failure_type(*format),
+                _ => true,
+            };
             for bytes in codes(message) {
                 if !out.iter().any(|c| c.bytes == bytes && c.source == source) {
                     out.push(Code {
                         source: source.clone(),
                         bytes,
+                        failure_type: if has_type { bytes[2] } else { 0 },
                     });
                 }
             }
@@ -124,14 +277,14 @@ impl Obd2<'_> {
     /// Permanent codes do not count, no tester can clear those.
     pub(super) fn uds_codes_are_gone(&mut self) -> Result<(), String> {
         // A memory that cannot be read back is not a cleared one.
-        let Some(left) = self.uds_codes("19423308FF")? else {
+        let Some(left) = self.uds_codes(CONFIRMED)? else {
             self.still_answers()?;
             return Err(no_fault_memory());
         };
         if left.is_empty() {
             return Ok(());
         }
-        let codes: Vec<String> = left.iter().map(Code::text).collect();
+        let codes: Vec<String> = left.iter().map(Code::full_text).collect();
         Err(format!(
             "{} {}",
             l(
@@ -148,7 +301,7 @@ impl Obd2<'_> {
         &mut self,
         max_frames: usize,
     ) -> Result<Vec<FreezeFrame>, String> {
-        let Some(codes) = self.uds_codes("19423308FF")? else {
+        let Some(codes) = self.uds_codes(CONFIRMED)? else {
             self.still_answers()?;
             return Ok(Vec::new());
         };
@@ -188,6 +341,7 @@ impl Obd2<'_> {
                 out.push(FreezeFrame {
                     frame: frame as i32,
                     dtc: code.text(),
+                    failure_type: code.failure_type,
                     ecu: ecu_display_name(&code.source),
                     ecu_source: code.source.clone(),
                     values,
@@ -207,11 +361,7 @@ impl Obd2<'_> {
             .flatten()
             .unwrap_or_default();
         if codes.is_empty() {
-            codes = self
-                .uds_codes("19423308FF")
-                .ok()
-                .flatten()
-                .unwrap_or_default();
+            codes = self.uds_codes(CONFIRMED).ok().flatten().unwrap_or_default();
         }
         let mut out: Vec<(String, Vec<InUseCounter>)> = Vec::new();
         for code in codes.iter().take(MAX_COUNTED_CODES) {
@@ -226,7 +376,7 @@ impl Obd2<'_> {
             let Some((completed, conditions)) = found else {
                 continue;
             };
-            let counter = in_use_counter(code.text(), completed, conditions);
+            let counter = in_use_counter(code.full_text(), completed, conditions);
             match out.iter_mut().find(|(source, _)| *source == code.source) {
                 Some((_, list)) => list.push(counter),
                 None => out.push((code.source.clone(), vec![counter])),

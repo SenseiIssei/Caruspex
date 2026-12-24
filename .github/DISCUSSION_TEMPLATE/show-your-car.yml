@@ -1,0 +1,33 @@
+# The file name is the slug of the category "Show your car". Renaming the
+# category on GitHub changes the slug, and the form stops showing up.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Tell others how Caruspex did on your car, in as many words as you like.
+
+        For the "Tested with" list in the README I need a
+        [test report](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) instead: it asks
+        the few things the list shows. Please leave out the full VIN and your name, and cover the number plate
+        in pictures.
+  - type: input
+    id: car
+    attributes:
+      label: Car
+      placeholder: "Toyota Yaris, 2012, 1.33 petrol"
+    validations:
+      required: true
+  - type: input
+    id: adapter
+    attributes:
+      label: Adapter
+      placeholder: "Vgate iCar Pro over Bluetooth LE"
+    validations:
+      required: true
+  - type: textarea
+    id: story
+    attributes:
+      label: How did it go?
+      description: What worked, what did not, what surprised you? Screenshots are welcome.
+    validations:
+      required: true

@@ -111,10 +111,7 @@ may fail unnoticed.
    privacy page.
 3. **Repository settings** that only the owner can change: a protection rule for version tags, and the updater and
    Android keys in an environment limited to them, like the Apple key.
-4. **"Share recording", the first KKL test and the test report after "Read everything" do not point to the private
-   way for vulnerabilities.** They open a public issue. The window for problem reports and crashes has the link to
-   the private form.
-5. If Caruspex is ever monetised: automatic security updates on by default, a non-automated contact, the
+4. If Caruspex is ever monetised: automatic security updates on by default, a non-automated contact, the
    manufacturer's name and address, EU declaration of conformity and CE marking on the download page, a support
    period with an end date and a notice in the app (Article 13(19)), keeping security updates available for 10
    years (Article 13(9)).

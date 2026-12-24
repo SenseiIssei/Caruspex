@@ -30,7 +30,7 @@ There is no winget package and none is planned: submitting one needs the Microso
 
 ## Homebrew
 
-The cask is meant for an own tap first (`homebrew/cask` itself wants notarised apps, see Phase 18 of PLAN.md).
+The cask is meant for an own tap first (`homebrew/cask` itself wants notarised apps, see Phase 18 of docs/PLAN.md).
 
 1. Create a public repository `SenseiIssei/homebrew-caruspex` on GitHub.
 2. Copy `dist/manifests/<version>/homebrew/Casks/caruspex.rb` to `Casks/caruspex.rb` there and push.
