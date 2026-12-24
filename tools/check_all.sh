@@ -136,6 +136,7 @@ steps=(
     "Generated tables are up to date|step_generators"
     "Translations are complete|$python_bin tools/i18n_rust.py --strict"
     "README language bar is current|$python_bin tools/readme_languages.py --check"
+    "Wiki pages and their links|$python_bin tools/wiki.py --check"
     "Documentation website builds|$python_bin docs/site/build.py --check --out ${CARGO_TARGET_DIR:-target}/docs-site"
     "Package manager templates|$python_bin tools/dist_manifests.py --check-templates"
     "Cyber Resilience Act documents and checks|$python_bin tools/check_cra.py"

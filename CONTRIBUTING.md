@@ -48,7 +48,9 @@ larger change saves you work.
   [translations/TRANSLATING.md](translations/TRANSLATING.md).
 - **Answer a question** in the [Discussions](https://github.com/SenseiIssei/Caruspex/discussions). If you know a car or
   an adapter well, you know more about it than I do.
-- **Correct the documentation**: the website is built from `docs/site/content/<language>/*.md`.
+- **Correct the documentation**: the website is built from `docs/site/content/<language>/*.md`, the
+  [wiki](https://github.com/SenseiIssei/Caruspex/wiki) from `docs/wiki/` (never edit it in the web interface, see
+  [Editing this wiki](docs/wiki/Editing-this-wiki.md)).
 - **Report a security problem** privately, as described in [SECURITY.md](SECURITY.md), not in a public issue.
   What the EU Cyber Resilience Act means for Caruspex (scope, risk assessment, requirements) is in
   [docs/cra/](docs/cra/scope.md).
@@ -186,6 +188,7 @@ git status    # nothing may have changed under crates/*/src/generated, the test 
 
 python tools/i18n_rust.py --strict
 python tools/readme_languages.py --check
+python tools/wiki.py --check
 python docs/site/build.py --check
 python tools/dist_manifests.py --check-templates
 python tools/check_cra.py
