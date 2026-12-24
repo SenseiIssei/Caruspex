@@ -311,8 +311,10 @@ jobs:
           npm --prefix app ci
           npm --prefix app run build
 
+      # Every package runs, so one run shows all failing tests; the step
+      # still fails when one of them does.
       - name: Tests
-        run: cargo test --workspace
+        run: cargo test --workspace --no-fail-fast
 
       - name: Inno Setup (Windows only)
         if: runner.os == 'Windows'
