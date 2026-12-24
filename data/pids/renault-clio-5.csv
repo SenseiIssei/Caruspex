@@ -18,10 +18,14 @@
 # as in the source: the unit sends nonsense while it starts up. Only the set
 # point of the condenser goes on to 87, a Zoe was recorded with 80. The source
 # gives no unit for the two speeds; rpm is what the name suggests.
+# Left out: doors, tailgate, lock, low beam and ignition relay (22 6026, 6027,
+# 61B2, 61B3, 609B, 8004, 4186, 60C6). The source only asks whether the first
+# two bytes are 0, and no recorded answer of a Renault shows how long it is and
+# which byte or bit counts.
 #
 #@ id: renault-clio-5
-#@ title_de: Renault Clio V (ab 2019), Klima, Reifen, Türen und Licht (unbestätigt)
-#@ title_en: Renault Clio V (from 2019), climate, tires, doors and lights (unconfirmed)
+#@ title_de: Renault Clio V (ab 2019), Klima und Reifen (unbestätigt)
+#@ title_en: Renault Clio V (from 2019), climate and tires (unconfirmed)
 #@ category: custom
 #@ match: Renault|Clio|2019-2025
 Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header,Response,Name DE,ShortName DE
@@ -65,14 +69,6 @@ Tire temperature front right (unconfirmed),Tire T FR,226311,A-30,-30,96,°C,745,
 Tire temperature rear left (unconfirmed),Tire T RL,226312,A-30,-30,96,°C,745,765,Reifentemperatur hinten links (unbestätigt),ReifenT HL
 # No value: - 97
 Tire temperature rear right (unconfirmed),Tire T RR,226313,A-30,-30,96,°C,745,765,Reifentemperatur hinten rechts (unbestätigt),ReifenT HR
-Front left door open (1 yes) (unconfirmed),Door FL,226026,MIN(ALL:1),0,1,,745,765,Tür vorn links offen (1 ja) (unbestätigt),Tür VL
-Front right door open (1 yes) (unconfirmed),Door FR,226027,MIN(ALL:1),0,1,,745,765,Tür vorn rechts offen (1 ja) (unbestätigt),Tür VR
-Rear left door open (1 yes) (unconfirmed),Door RL,2261B2,MIN(ALL:1),0,1,,745,765,Tür hinten links offen (1 ja) (unbestätigt),Tür HL
-Rear right door open (1 yes) (unconfirmed),Door RR,2261B3,MIN(ALL:1),0,1,,745,765,Tür hinten rechts offen (1 ja) (unbestätigt),Tür HR
-Tailgate open (1 yes) (unconfirmed),Tailgate,22609B,MIN(ALL:1),0,1,,745,765,Heckklappe offen (1 ja) (unbestätigt),Heckklappe
-Car locked (1 yes) (unconfirmed),Locked,228004,MIN(ALL:1),0,1,,745,765,Fahrzeug verriegelt (1 ja) (unbestätigt),Verriegelt
-Low beam on (1 yes) (unconfirmed),Low beam,224186,MIN(ALL:1),0,1,,745,765,Abblendlicht an (1 ja) (unbestätigt),Abblendl.
-Ignition relay on (1 yes) (unconfirmed),Ign relay,2260C6,MIN(ALL:1),0,1,,745,765,Zündungsrelais an (1 ja) (unbestätigt),Zündrelais
 # Source: OVMS vehicle_renaultzoe_ph2, rz2_pids_UCM.cpp
 # No value: - 511
 12 V battery current (unconfirmed),12V A,226079,INT16(A:B)/10,0,250,A,74D,76D,Strom der 12-V-Batterie (unbestätigt),12 V Strom

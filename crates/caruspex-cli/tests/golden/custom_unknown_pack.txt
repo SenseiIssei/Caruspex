@@ -26,7 +26,7 @@ Unknown pack: nope. Built-in packs:
   mitsubishi-i-miev  (Mitsubishi i-MiEV, Peugeot iOn and Citroën C-Zero)
   nissan-leaf-ze0-aze0  (Nissan Leaf first generation (2011 to 2017))
   ram-promaster-2022  (Ram ProMaster (2022), tire pressure)
-  renault-clio-5  (Renault Clio V (from 2019), climate, tires, doors and lights (unconfirmed))
+  renault-clio-5  (Renault Clio V (from 2019), climate and tires (unconfirmed))
   renault-kangoo-ze  (Renault Kangoo Z.E. (2011 to 2021))
   renault-zoe-ph1  (Renault Zoe phase 1 (2013 to 2019))
   stellantis-ecmp  (Opel Mokka-e and Corsa-e, Peugeot e-208 and e-2008, Citroën ë-C4, DS 3 E-Tense)

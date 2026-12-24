@@ -280,11 +280,6 @@
   "en": "Cable"
  },
  {
-  "id": "c-more-car-values-57",
-  "de": "Fahrzeug verriegelt (1 ja) (unbestätigt)",
-  "en": "Car locked (1 yes) (unconfirmed)"
- },
- {
   "id": "c-more-car-values-58",
   "de": "Nummer der besten Zelle (Gesundheit)",
   "en": "Number of the best cell (health)"
@@ -445,26 +440,6 @@
   "en": "DC-DC V in"
  },
  {
-  "id": "c-more-car-values-91",
-  "de": "Tür VL",
-  "en": "Door FL"
- },
- {
-  "id": "c-more-car-values-92",
-  "de": "Tür VR",
-  "en": "Door FR"
- },
- {
-  "id": "c-more-car-values-93",
-  "de": "Tür HL",
-  "en": "Door RL"
- },
- {
-  "id": "c-more-car-values-94",
-  "de": "Tür HR",
-  "en": "Door RR"
- },
- {
   "id": "c-more-car-values-95",
   "de": "Richtung",
   "en": "Drive mode"
@@ -540,19 +515,9 @@
   "en": "Fan feedback"
  },
  {
-  "id": "c-more-car-values-110",
-  "de": "Tür vorn links offen (1 ja) (unbestätigt)",
-  "en": "Front left door open (1 yes) (unconfirmed)"
- },
- {
   "id": "c-more-car-values-111",
   "de": "Beifahrer angeschnallt (1 = ja)",
   "en": "Front passenger's seat belt fastened (1 = yes)"
- },
- {
-  "id": "c-more-car-values-112",
-  "de": "Tür vorn rechts offen (1 ja) (unbestätigt)",
-  "en": "Front right door open (1 yes) (unconfirmed)"
  },
  {
   "id": "c-more-car-values-113",
@@ -710,19 +675,9 @@
   "en": "Hyundai Kona Electric and Kia e-Niro (2018 to 2022), doors, belts, lights and gear"
  },
  {
-  "id": "c-more-car-values-144",
-  "de": "Zündrelais",
-  "en": "Ign relay"
- },
- {
   "id": "c-more-car-values-145",
   "de": "Zündung an (1 = ja)",
   "en": "Ignition on (1 = yes)"
- },
- {
-  "id": "c-more-car-values-146",
-  "de": "Zündungsrelais an (1 ja) (unbestätigt)",
-  "en": "Ignition relay on (1 yes) (unconfirmed)"
  },
  {
   "id": "c-more-car-values-147",
@@ -805,19 +760,9 @@
   "en": "Lock-up"
  },
  {
-  "id": "c-more-car-values-163",
-  "de": "Verriegelt",
-  "en": "Locked"
- },
- {
   "id": "c-more-car-values-164",
   "de": "Standzeiten",
   "en": "Long parking"
- },
- {
-  "id": "c-more-car-values-165",
-  "de": "Abblendlicht an (1 ja) (unbestätigt)",
-  "en": "Low beam on (1 yes) (unconfirmed)"
  },
  {
   "id": "c-more-car-values-166",
@@ -935,24 +880,14 @@
   "en": "Rear heating"
  },
  {
-  "id": "c-more-car-values-189",
-  "de": "Tür hinten links offen (1 ja) (unbestätigt)",
-  "en": "Rear left door open (1 yes) (unconfirmed)"
- },
- {
-  "id": "c-more-car-values-190",
-  "de": "Tür hinten rechts offen (1 ja) (unbestätigt)",
-  "en": "Rear right door open (1 yes) (unconfirmed)"
- },
- {
   "id": "c-more-car-values-191",
   "de": "Heckscheibenheizung an (1 = ja)",
   "en": "Rear window heating on (1 = yes)"
  },
  {
   "id": "c-more-car-values-192",
-  "de": "Renault Clio V (ab 2019), Klima, Reifen, Türen und Licht (unbestätigt)",
-  "en": "Renault Clio V (from 2019), climate, tires, doors and lights (unconfirmed)"
+  "de": "Renault Clio V (ab 2019), Klima und Reifen (unbestätigt)",
+  "en": "Renault Clio V (from 2019), climate and tires (unconfirmed)"
  },
  {
   "id": "c-more-car-values-193",
@@ -1008,11 +943,6 @@
   "id": "c-more-car-values-203",
   "de": "Bordspannung am Motorsteuergerät",
   "en": "Supply voltage of the engine control unit"
- },
- {
-  "id": "c-more-car-values-204",
-  "de": "Heckklappe offen (1 ja) (unbestätigt)",
-  "en": "Tailgate open (1 yes) (unconfirmed)"
  },
  {
   "id": "c-more-car-values-205",
