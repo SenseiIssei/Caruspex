@@ -13,6 +13,7 @@ import { Button, Card, EmptyState, Page, PageHeader, cx } from "../components/ui
 import { t, translator } from "../i18n";
 import { useBackendEvent, usePageActive } from "../lib/hooks";
 import { ReadingTime } from "../lib/readingTime";
+import { consumptionText, distance, quantity, shownUnit, toShown, useUnits } from "../lib/units";
 import { useSession } from "../state/session";
 import { qtFilters, stamp } from "./measure";
 import { navigate } from "../shell/nav";
@@ -48,6 +49,7 @@ function formatDuration(milliseconds: number): string {
 export default function StatsPage() {
   const connected = useSession((s) => s.connected);
   const active = usePageActive();
+  useUnits();
   const series = useRef(new Map<number, Series>());
   const clockStart = useRef<number | null>(null);
   const readingTime = useRef(new ReadingTime()).current;
@@ -150,11 +152,11 @@ export default function StatsPage() {
   let consumption = "--";
   if (tt.sawMaf && tt.fuelLitres > 0) {
     if (tt.distanceKm > 0.1) {
-      consumption = `${((tt.fuelLitres / tt.distanceKm) * 100).toFixed(1)} l/100km`;
+      consumption = consumptionText((tt.fuelLitres / tt.distanceKm) * 100);
     } else {
       // When stationary there is no distance, so the flow rate is what matters.
       const hours = elapsed / 3600000;
-      consumption = hours > 0 ? `${(tt.fuelLitres / hours).toFixed(2)} l/h` : "--";
+      consumption = hours > 0 ? quantity(tt.fuelLitres / hours, "l/h", 2) : "--";
     }
   }
   const empty = list.length === 0;
@@ -162,9 +164,9 @@ export default function StatsPage() {
     ["clock", tr("Messdauer"), empty ? "--" : formatDuration(elapsed)],
     ["activity", tr("Messpunkte"), empty ? "--" : String(samples)],
     ["gauge", tr("Höchste Drehzahl"), rpm ? rpm.maximum.toFixed(0) : "--"],
-    ["zap", tr("Höchste Geschwindigkeit"), speed ? speed.maximum.toFixed(0) : "--"],
+    ["zap", tr("Höchste Geschwindigkeit"), speed ? quantity(speed.maximum, "km/h") : "--"],
     ["fuel", tr("Verbrauch geschätzt"), consumption],
-    ["route", tr("Strecke seit Start"), tt.distanceKm > 0 ? tt.distanceKm.toFixed(2) : "--"],
+    ["route", tr("Strecke seit Start"), tt.distanceKm > 0 ? distance(tt.distanceKm, 2) : "--"],
   ];
 
   const exportCsv = async () => {
@@ -188,7 +190,7 @@ export default function StatsPage() {
   };
 
   const chosen = selected !== null ? series.current.get(selected) : undefined;
-  const fmt = (v: number) => v.toFixed(2);
+  const fmt = (v: number) => (chosen ? toShown(v, chosen.unit, chosen.name) : v).toFixed(2);
 
   return (
     <Page className="stats-page">
@@ -232,6 +234,7 @@ export default function StatsPage() {
             <tbody>
               {list.map((s, i) => {
                 const mean = s.sum / s.count;
+                const fmt = (v: number) => toShown(v, s.unit, s.name).toFixed(2);
                 const low = s.displayMax > s.displayMin ? Math.min(s.displayMin, s.minimum) : s.minimum;
                 const high = s.displayMax > s.displayMin ? Math.max(s.displayMax, s.maximum) : s.maximum;
                 return (
@@ -245,11 +248,11 @@ export default function StatsPage() {
                       <Sparkline values={s.recent.slice(-80)} width={110} height={22} colour={`var(--series-${(i % 8) + 1})`} />
                       <RangeBar low={low} high={high} min={s.minimum} max={s.maximum} mean={mean} current={s.last} width={110} height={10} />
                     </td>
-                    <td className="num">{s.minimum.toFixed(2)}</td>
-                    <td className="num">{mean.toFixed(2)}</td>
-                    <td className="num">{s.maximum.toFixed(2)}</td>
-                    <td className="num strong">{s.last.toFixed(2)}</td>
-                    <td className="muted">{s.unit}</td>
+                    <td className="num">{fmt(s.minimum)}</td>
+                    <td className="num">{fmt(mean)}</td>
+                    <td className="num">{fmt(s.maximum)}</td>
+                    <td className="num strong">{fmt(s.last)}</td>
+                    <td className="muted">{shownUnit(s.unit, s.name)}</td>
                   </tr>
                 );
               })}
@@ -261,7 +264,7 @@ export default function StatsPage() {
       {chosen ? (
         <Card
           className="fade-in"
-          title={`${chosen.name}${chosen.unit ? ` (${chosen.unit})` : ""}`}
+          title={`${chosen.name}${chosen.unit ? ` (${shownUnit(chosen.unit, chosen.name)})` : ""}`}
           icon="chart"
           actions={<Button variant="ghost" small icon="x" title={t("caruspex::TitleBar", "Schließen")} onClick={() => setSelected(null)} />}
         >

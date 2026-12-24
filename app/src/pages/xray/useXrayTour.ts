@@ -4,8 +4,9 @@ import { useEffect, useMemo, useRef, useState, type Dispatch, type RefObject, ty
 import { call } from "../../api";
 import type { LiveRow } from "../../api";
 import { CarZone } from "../../api";
-import { localeNumber, translator } from "../../i18n";
+import { translator } from "../../i18n";
 import { useBackendEvent, useInterval } from "../../lib/hooks";
+import { quantity, useUnits } from "../../lib/units";
 import { zoneAnchor, type CarLayout } from "../../xray/layout";
 import type { XrayScene } from "../../xray/scene";
 import { LIVE_KEYS, zoneLabel } from "./names";
@@ -32,6 +33,7 @@ export function useXrayTour({
   sceneRef: RefObject<XrayScene | null>;
   setSelected: Dispatch<SetStateAction<string | null>>;
 }) {
+  const units = useUnits();
   const findings = useMemo<Finding[]>(() => {
     if (!layout) return [];
     const out: Finding[] = [];
@@ -46,10 +48,10 @@ export function useXrayTour({
       if (!row.warn) continue;
       const key = LIVE_KEYS.find((k) => k.pid === row.pid)!;
       const anchor = key.anchor === "wheel" ? zoneAnchor(layout, CarZone.Wheels) : layout.anchors[key.anchor];
-      if (anchor) out.push({ id: `live-${row.pid}`, anchor, title: row.name, text: `${localeNumber(row.value, key.decimals)} ${row.unit}`, zone: null, ecu: null, tone: "warn" });
+      if (anchor) out.push({ id: `live-${row.pid}`, anchor, title: row.name, text: quantity(row.value, row.unit, key.decimals, row.name), zone: null, ecu: null, tone: "warn" });
     }
     return out;
-  }, [layout, zoneFindings, liveRows]);
+  }, [layout, zoneFindings, liveRows, units]);
 
   const [tour, setTour] = useState<number | null>(null);
   const waitingForFaults = useRef(false);

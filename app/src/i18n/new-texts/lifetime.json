@@ -208,52 +208,6 @@
  },
  {
   "context": "caruspex::Lifetime",
-  "de": "zuletzt %1 l/100 km",
-  "en": "recently %1 l/100 km",
-  "tr": {
-   "es": "últimamente %1 l/100 km",
-   "fr": "récemment %1 l/100 km",
-   "pt": "recentemente %1 l/100 km",
-   "it": "di recente %1 l/100 km",
-   "nl": "recent %1 l/100 km",
-   "pl": "ostatnio %1 l/100 km",
-   "cs": "naposledy %1 l/100 km",
-   "ru": "в последнее время %1 л/100 км",
-   "uk": "останнім часом %1 л/100 км",
-   "tr": "son dönemde %1 l/100 km",
-   "ar": "مؤخرًا %1 l/100 km",
-   "zh": "近期 %1 l/100 km",
-   "ja": "最近 %1 l/100 km",
-   "ko": "최근 %1 l/100 km",
-   "hi": "हाल में %1 l/100 km",
-   "id": "terakhir %1 l/100 km"
-  }
- },
- {
-  "context": "caruspex::Lifetime",
-  "de": "im Schnitt %1 km/h",
-  "en": "%1 km/h on average",
-  "tr": {
-   "es": "%1 km/h de media",
-   "fr": "%1 km/h en moyenne",
-   "pt": "%1 km/h em média",
-   "it": "%1 km/h in media",
-   "nl": "gemiddeld %1 km/h",
-   "pl": "średnio %1 km/h",
-   "cs": "průměrně %1 km/h",
-   "ru": "в среднем %1 км/ч",
-   "uk": "у середньому %1 км/год",
-   "tr": "ortalama %1 km/h",
-   "ar": "بمعدل %1 km/h",
-   "zh": "平均 %1 km/h",
-   "ja": "平均 %1 km/h",
-   "ko": "평균 %1 km/h",
-   "hi": "औसतन %1 km/h",
-   "id": "rata-rata %1 km/h"
-  }
- },
- {
-  "context": "caruspex::Lifetime",
   "de": "Dieses Auto gibt keine Werte seit Neuwagen heraus.",
   "en": "This car gives out no values since it was new.",
   "tr": {

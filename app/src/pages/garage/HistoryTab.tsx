@@ -2,7 +2,8 @@
 import type { ReactNode } from "react";
 import type { GarageCar } from "../../api";
 import { FindingRow } from "../../components/Tiles";
-import { localeNumber, translator } from "../../i18n";
+import { translator } from "../../i18n";
+import { distance, useUnits } from "../../lib/units";
 import { odometerJumps } from "../../state/garage";
 import { shortDate, shortDateTime } from "./shared";
 
@@ -58,6 +59,7 @@ function ScoreTrend({ car }: { car: GarageCar }) {
 }
 
 export function HistoryTab({ car }: { car: GarageCar }) {
+  useUnits();
   const rows: ReactNode[] = [];
   // A falling odometer between two checks is worth a word, especially when
   // buying a used car. It is a hint: a swapped instrument cluster or a
@@ -70,11 +72,11 @@ export function HistoryTab({ car }: { car: GarageCar }) {
         tint="var(--bad)"
         title={tr("Kilometerstand ist gesunken")}
         text={tr(
-          "Am %1 waren es %2 km, am %3 nur noch %4 km. Das kann ein getauschtes Kombiinstrument sein, aber auch ein zurückgedrehter Tacho. Beim Gebrauchtwagenkauf nachfragen.",
+          "Am %1 waren es %2, am %3 nur noch %4. Das kann ein getauschtes Kombiinstrument sein, aber auch ein zurückgedrehter Tacho. Beim Gebrauchtwagenkauf nachfragen.",
           shortDate(j.earlier),
-          localeNumber(j.earlierKm, 0),
+          distance(j.earlierKm),
           shortDate(j.later),
-          localeNumber(j.laterKm, 0),
+          distance(j.laterKm),
         )}
       />,
     ),
@@ -93,7 +95,7 @@ export function HistoryTab({ car }: { car: GarageCar }) {
   for (let i = car.checks.length - 1; i >= 0; i--) {
     const c = car.checks[i]!;
     let title = shortDateTime(c.when);
-    if (c.odometerKm >= 0) title += `  ·  ${localeNumber(c.odometerKm, 0)} km`;
+    if (c.odometerKm >= 0) title += `  ·  ${distance(c.odometerKm)}`;
     const parts = c.codes.map((code, k) => (k < c.texts.length ? `${code} ${c.texts[k]}` : code));
     let text = parts.length === 0 ? tr("Kein Fehler gespeichert.") : parts.join("\n");
     if (c.mil) text += `\n${tr("Motorkontrollleuchte an.")}`;
