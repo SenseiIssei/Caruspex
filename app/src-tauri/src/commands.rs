@@ -824,13 +824,18 @@ pub fn delete_all_data(app: AppHandle, state: State<'_, AppState>) -> Result<Vec
         cache: cache.as_deref(),
     };
     let left = state.problems.wipe(|| crate::wipe::delete_all(&places));
+    let mut left: Vec<String> = left.iter().map(|p| p.display().to_string()).collect();
+    // A run with a folder of its own does not touch those of the user.
+    if crate::profile_dir().is_none() {
+        left.extend(crate::settings::legacy::delete().err());
+    }
     if let Ok(mut trip) = state.trip.lock() {
         *trip = measure::Trip::default();
     }
     // Written at once: without the file the next start would take over the
     // settings of the Qt version again.
     save_settings(app, state, AppSettings::default())?;
-    Ok(left.iter().map(|p| p.display().to_string()).collect())
+    Ok(left)
 }
 
 // --- Connecting ------------------------------------------------------------------------------
