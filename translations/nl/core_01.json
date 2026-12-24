@@ -16,7 +16,7 @@
 "c264": "BARO-sensorcircuit lage ingang",
 "c265": "BARO-sensorcircuit bereik/prestatie",
 "c266": "BMW-foutcode. De exacte beschrijving staat in de werkplaatssoftware (ISTA); ook op forums en in foutlijsten vind je hem met de code.",
-"c267": "Ronde BMW-stekker met 20 polen in de motorruimte. Een ELM327 begrijpt hem niet, daarvoor heb je een BMW-diagnoseapparaat nodig.",
+"c267": "Ronde BMW-stekker met 20 polen in de motorruimte. Een ELM327 begrijpt hem niet.",
 "c268": "Ronde BMW-stekker, 20 polen",
 "c269": "BMW/Mini",
 "c270": "BOL kWh",
