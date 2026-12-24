@@ -87,13 +87,29 @@ function checkWheels(layout: CarLayout, label: string, anatomy?: VehicleAnatomy)
     expect(wheelbase, `${label}: wheelbase of the data`).toBeCloseTo(Math.min(size.wheelbaseMm, size.lengthMm * 0.8) / 1000, 3);
   }
   if (!moto) {
-    expect(layout.wheels.length, label).toBe(4);
-    for (const [left, right] of [[0, 1], [2, 3]] as const) {
-      const l = layout.wheels[left]!;
-      const r = layout.wheels[right]!;
+    const { wheels } = layout.shape;
+    expect(layout.wheels.length, label).toBe(wheels === "six" ? 6 : wheels === "one-front" || wheels === "one-rear" ? 3 : 4);
+    // By axle, from the front: a pair, or one wheel in the middle.
+    const axles = [...new Set(layout.wheels.map((w) => w.center[0]))].sort((a, b) => b - a);
+    expect(axles.length, label).toBe(wheels === "six" ? 3 : 2);
+    expect(axles[0], label).toBe(layout.frontAxle);
+    expect(axles[axles.length - 1], label).toBe(layout.rearAxle);
+    for (let i = 1; i < axles.length; i++) expect(axles[i - 1]! - axles[i]!, `${label}: tyres apart`).toBeGreaterThan(2 * layout.wheels[0]!.radius);
+    for (const at of axles) {
+      const [l, r] = layout.wheels.filter((w) => w.center[0] === at) as [Wheel, Wheel?];
+      if (!r) {
+        expect(l.center[2], label).toBe(0);
+        expect(l.tucked && l.front === (wheels === "one-front"), label).toBe(true);
+        continue;
+      }
       expect(r.center[0], label).toBe(l.center[0]);
       expect(r.center[2], label).toBeCloseTo(-l.center[2], 9);
       const track = l.center[2] - r.center[2];
+      if (l.tucked) {
+        expect([wheels, l.front], label).toEqual(["close-rear", false]);
+        expect(track, `${label}: close pair`).toBeCloseTo(0.52, 6);
+        continue;
+      }
       // A work vehicle of 1.1 m width has a narrower track than any car.
       expect(track, `${label}: track`).toBeGreaterThan(Math.min(0.9, layout.hull.width * 0.68));
       expect(track + l.width, `${label}: track`).toBeLessThan(layout.hull.width + 0.06);
@@ -532,6 +548,33 @@ describe("x-ray layout", () => {
       checkCar(layout, `${key} ${brand} ${model} without a row`, anatomy);
     }
     expect(new Set([...seen].map((k) => k.split(" ")[0])).size).toBeGreaterThanOrEqual(8);
+  });
+
+  // One wheel in front (an Ape), one at the back (a KR 200), a close pair
+  // under the tail (an Isetta), two steered axles (the C6W).
+  it("stands three- and six-wheelers on their own wheels", () => {
+    const data = catalog as unknown as { generations: GenRow[] } & ShapeData;
+    const seen = new Map<string, string[]>();
+    for (const [brand, model, generation, from, , body, powertrains, , , , , , location, , , , , , spot] of data.generations) {
+      const shapes = bodyShapes(data, `${brand}|${model}|${generation}`);
+      const wheels = shapes[0]?.values.wheels;
+      if (typeof wheels !== "string" || wheels === "four") continue;
+      const label = `${brand} ${model}`;
+      seen.set(wheels, [...(seen.get(wheels) ?? []), label]);
+      const anatomy = anatomyOf(body as BodyType, brand, model, from, powertrains, 0, generation, null, { location, spot }, shapes);
+      const layout = buildLayout({ anatomy, body: body as BodyType, ecus: ALL_KINDS, kline: false, turbo: false });
+      checkCar(layout, label, anatomy);
+      const shaft = layout.tubes.filter((t) => t.id.startsWith("shaft-rear"));
+      const chain = layout.tubes.some((t) => t.id === "chain");
+      if (layout.wheels.some((w) => !w.front && w.tucked)) {
+        expect(shaft.length, `${label}: no shafts to a wheel in the middle`).toBe(0);
+        expect(chain, `${label}: chain`).toBe(anatomy.driven !== DrivenAxles.Front);
+      } else expect(chain, label).toBe(false);
+    }
+    expect(seen.get("one-front")).toEqual(expect.arrayContaining(["Piaggio Ape 50", "Mazda K360", "Carver Base", "Goliath Goli", "Daihatsu Midget"]));
+    expect(seen.get("one-rear")).toEqual(expect.arrayContaining(["Messerschmitt KR 200", "Polaris Slingshot", "Morgan Super 3"]));
+    expect(seen.get("close-rear")).toEqual(expect.arrayContaining(["BMW Isetta", "Heinkel Kabine"]));
+    expect(seen.get("six")).toEqual(["Covini C6W"]);
   });
 
   it("knows the kind and engine of every motorcycle of the catalog", () => {

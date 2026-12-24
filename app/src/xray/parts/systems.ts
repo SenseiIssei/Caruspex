@@ -1,7 +1,7 @@
 // Cooling, fuel, traction battery, electrics.
 // Own work from general knowledge of how such parts are built; no drawing,
 // scan or model of a maker went into it.
-import { clampInside, crossways, headsOf, type CarLayout, type Part, type Tube, type Vec3 } from "../layout";
+import { clampInside, crossways, headsOf, type CarLayout, type Part, type Tube, type Vec3, type Wheel } from "../layout";
 import { add, aim, along, band, beside, cut, grown, hoseClamp, lengthOf, oval, partOf, rib, skin, smooth, spread, springClamp, sweep, tubeOf } from "./driveline";
 import { circle, F, type Finish, type Kit, type P2 } from "./kit";
 
@@ -369,7 +369,7 @@ function coolantHose(k: Kit, tube: Tube, layout: CarLayout): void {
       const y = layout.hull.profile.clearance + 0.045;
       // Round to its free end: both on the left, the exhaust is on the right.
       const round = near.d[0] < -0.5 && start[0] > near.p[0];
-      const z = round ? (upper ? 0.5 : 0.44) : (upper ? 1 : -1) * Math.min(0.53, (layout.wheels[0]?.center[2] ?? 0.7) - 0.2);
+      const z = round ? (upper ? 0.5 : 0.44) : (upper ? 1 : -1) * Math.min(0.53, sideOf(layout, layout.wheels[0]) - 0.2);
       const x0 = start[0] - 0.12;
       const back = near.p[0] + (start[0] > near.p[0] && !round ? 0.16 : -0.16);
       const path = smooth(([start, out, [x0, y + 0.1, start[2]], [layout.frontAxle - 0.42, y, z], [back + 0.1, y, z], [back, near.p[1] - 0.02, z * 0.55], tip, lead] as Vec3[]).map((p, i) => (i < 2 || i > 5 ? p : safe(p))), 0.09, k.quality);
@@ -657,7 +657,7 @@ function fillerNeck(k: Kit, tube: Tube, layout: CarLayout): void {
   const end = tube.points[tube.points.length - 1]!;
   const r = tube.radius;
   const safe = inside(layout, r);
-  const wheel = layout.wheels.find((w) => !w.front && w.center[2] < 0);
+  const wheel = layout.wheels.find((w) => !w.front && w.center[2] < 0 && !w.tucked);
   let pts = tube.points;
   if (foot && wheel) {
     // Up inside the wheel arch, over the tyre, out to the cap.
@@ -1248,15 +1248,20 @@ function underTank(points: Vec3[], tank: Part): Vec3[] {
   return out;
 }
 
+// How far out the wheels of an axle stand; for a wheel under the middle of
+// the body, where one at its side would.
+const sideOf = (layout: CarLayout, w?: Wheel) => (w?.tucked ? layout.hull.width / 2 - 0.12 : Math.abs(w?.center[2] ?? 0.7));
+
 interface Bay { wide: boolean; rearBattery: boolean; low: number; sill: number }
 function bayOf(layout: CarLayout): Bay {
   const engine = partOf(layout, "engine");
   const battery = partOf(layout, "battery12");
+  const rear = layout.wheels.find((w) => !w.front);
   return {
     wide: !!engine && crossways(engine),
     rearBattery: !!battery && battery.center[0] < layout.rearAxle + 0.4,
     low: layout.hull.profile.clearance + 0.1,
-    sill: Math.abs(layout.wheels.find((w) => !w.front)?.center[2] ?? 0.7) - (layout.wheels.find((w) => !w.front)?.width ?? 0.2) / 2 - 0.06,
+    sill: sideOf(layout, rear) - (rear?.width ?? 0.2) / 2 - 0.06,
   };
 }
 
@@ -1386,7 +1391,7 @@ function wiring(k: Kit, tube: Tube, layout: CarLayout): boolean {
     case "harness": {
       if (!car) break;
       const box = partOf(layout, "fuse-box")!.center;
-      const wheel = layout.wheels.find((w) => !w.front && w.center[2] > 0)!;
+      const wheel = layout.wheels.find((w) => !w.front)!;
       const rear = layout.rearAxle;
       const over = Math.max(wheel.radius * 2 + 0.05, Math.min(last[1], wheel.radius * 2 + 0.16));
       const arch = (s: number): Vec3[] => [[rear + wheel.radius + 0.14, b.low + 0.04, s * (b.sill + 0.02)], [rear + wheel.radius * 0.75, over - 0.04, s * (b.sill - 0.01)], [rear, over, s * (b.sill - 0.01)]];
@@ -1410,7 +1415,7 @@ function wiring(k: Kit, tube: Tube, layout: CarLayout): boolean {
       const x = Math.max(rad.center[0] - 0.02, layout.frontAxle + 0.1);
       const z = Math.min(0.46, Math.abs(last[2]) - 0.06);
       const w = layout.wheels[0]!;
-      const inner = Math.abs(w.center[2]) - w.width / 2 - 0.05;
+      const inner = sideOf(layout, w) - w.width / 2 - 0.05;
       const start: Vec3[] = Math.abs(first[0] - layout.frontAxle) < 0.8
         ? [first, [first[0] + 0.1, first[1] - 0.01, Math.max(first[2] + 0.06, Math.min(inner, 0.52))]]
         : [box.center, [layout.hull.xAt(layout.hull.profile.cowl), box.center[1] + 0.1, inner], [layout.frontAxle, Math.max(w.radius * 2 + 0.05, box.center[1] + 0.06), inner]];
