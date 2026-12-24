@@ -107,16 +107,15 @@ pub fn view_json(path: &str, from: Option<f64>, to: Option<f64>) -> Result<Value
     let mut drive = DriveTraces::new(from, to);
     let mut unnamed = BTreeSet::new();
     read_drive(path, |frame| {
-        let mut numbers = Vec::with_capacity(frame.values.len());
-        for (&key, &value) in &frame.values {
+        let named = frame.values.into_iter().filter(|&(key, _)| {
             if key >= 0x1_0000 {
                 unnamed.insert(key);
-            } else if measured(key).is_some() {
-                numbers.push((key, value));
             }
-        }
-        drive.add(frame.t, numbers);
+            measured(key).is_some()
+        });
+        drive.add(frame.t, named);
     })?;
+    drive.finish();
     let round = |v: f64| (v * 1000.0).round() / 1000.0;
     let values: Vec<Value> = drive
         .traces

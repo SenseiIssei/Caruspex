@@ -14,6 +14,10 @@ pub const MOST_PIECES: usize = 600;
 /// The shortest piece, seconds. No adapter reads one value more often.
 const FIRST_WIDTH: f64 = 0.05;
 
+/// A last round this much later than the one before it, seconds, is a damaged
+/// line: no round follows that could tell.
+const LONGEST_PAUSE: f64 = 3600.0;
+
 /// A reading: seconds since the start of the drive, and the value.
 pub type Reading = (f64, f64);
 
@@ -68,7 +72,8 @@ impl Trace {
     }
 }
 
-/// Takes a drive round by round and keeps the part between two times.
+/// Takes a drive round by round and keeps the part between two times. Call
+/// [`DriveTraces::finish`] after the last round.
 #[derive(Clone, Debug)]
 pub struct DriveTraces {
     from: f64,
@@ -76,6 +81,11 @@ pub struct DriveTraces {
     width: f64,
     start: Option<f64>,
     last: f64,
+    /// The newest round with its time as in the file. It counts once the next
+    /// one is not earlier: a single damaged line far ahead of the others must
+    /// not cut off the rest of the drive.
+    waiting: Option<f64>,
+    waiting_values: Vec<(i32, f64)>,
     /// Rounds of the whole drive.
     pub rounds: usize,
     /// By live key.
@@ -91,6 +101,8 @@ impl DriveTraces {
             width: FIRST_WIDTH,
             start: None,
             last: 0.0,
+            waiting: None,
+            waiting_values: Vec::new(),
             rounds: 0,
             traces: BTreeMap::new(),
         }
@@ -101,13 +113,36 @@ impl DriveTraces {
         self.last
     }
 
-    /// One round of values. A time before the last one is a damaged line and
-    /// left out.
+    /// One round of values. A round that is earlier than the ones before it,
+    /// or later than the one after it, is a damaged line and left out.
     pub fn add(&mut self, t: f64, values: impl IntoIterator<Item = (i32, f64)>) {
-        let t = t - *self.start.get_or_insert(t);
-        if !t.is_finite() || t < self.last {
+        if !t.is_finite() || self.start.is_some_and(|start| t - start < self.last) {
             return;
         }
+        if self.waiting.is_some_and(|before| before <= t) {
+            self.keep();
+        }
+        self.waiting = Some(t);
+        self.waiting_values.clear();
+        self.waiting_values.extend(values);
+    }
+
+    /// The last round has no one after it to speak for it.
+    pub fn finish(&mut self) {
+        let (Some(start), Some(t)) = (self.start, self.waiting) else {
+            return self.keep();
+        };
+        if t - start - self.last <= LONGEST_PAUSE {
+            self.keep();
+        }
+    }
+
+    /// Takes the waiting round into the traces.
+    fn keep(&mut self) {
+        let Some(t) = self.waiting.take() else {
+            return;
+        };
+        let t = t - *self.start.get_or_insert(t);
         self.last = t;
         self.rounds += 1;
         if t < self.from || t > self.to {
@@ -117,7 +152,7 @@ impl DriveTraces {
             self.halve();
         }
         let index = ((t - self.from) / self.width) as usize;
-        for (key, value) in values {
+        for &(key, value) in &self.waiting_values {
             if !value.is_finite() {
                 continue;
             }
@@ -184,6 +219,7 @@ mod tests {
             let value = if i == 1234 { 500.0 } else { (i % 7) as f64 };
             drive.add(t + 3.0, [(0x0C, value)]);
         }
+        drive.finish();
         drive
     }
 
@@ -226,13 +262,48 @@ mod tests {
     fn damaged_lines_do_no_harm() {
         let mut drive = DriveTraces::new(0.0, f64::INFINITY);
         drive.add(5.0, [(1, 1.0)]);
+        drive.add(5.5, [(1, 1.0)]);
         drive.add(4.0, [(1, 9.0)]);
         drive.add(f64::NAN, [(1, 9.0)]);
         drive.add(6.0, [(1, f64::NAN), (2, 2.0)]);
-        drive.add(1e300, [(1, 3.0)]);
-        assert_eq!(drive.rounds, 3);
+        drive.add(1e300, [(1, 9.0)]);
+        drive.add(7.0, [(1, 3.0)]);
+        drive.add(1e300, [(1, 9.0)]);
+        drive.finish();
+        assert_eq!(drive.rounds, 4);
+        assert_eq!(drive.seconds(), 2.0);
         assert_eq!(drive.traces[&1].high.1, 3.0);
-        assert_eq!(drive.traces[&1].points().len(), 2);
+        assert_eq!(drive.traces[&1].points().len(), 3);
         assert_eq!(drive.traces[&2].mean(), 2.0);
+    }
+
+    #[test]
+    fn a_damaged_first_line_does_not_hide_the_drive() {
+        let mut drive = DriveTraces::new(0.0, f64::INFINITY);
+        for t in [1e9, 5.0, 6.0, 7.0] {
+            drive.add(t, [(1, t)]);
+        }
+        drive.finish();
+        assert_eq!((drive.rounds, drive.seconds()), (3, 2.0));
+        assert_eq!(drive.traces[&1].high, (2.0, 7.0));
+    }
+
+    #[test]
+    fn a_long_pause_is_part_of_the_drive() {
+        let mut drive = DriveTraces::new(0.0, f64::INFINITY);
+        for t in [0.0, 1.0, 20_000.0, 20_001.0] {
+            drive.add(t, [(1, t)]);
+        }
+        drive.finish();
+        assert_eq!((drive.rounds, drive.seconds()), (4, 20_001.0));
+    }
+
+    #[test]
+    fn a_single_round_is_a_drive_too() {
+        let mut drive = DriveTraces::new(0.0, f64::INFINITY);
+        drive.add(8.0, [(1, 4.0)]);
+        drive.finish();
+        assert_eq!((drive.rounds, drive.seconds()), (1, 0.0));
+        assert_eq!(drive.traces[&1].points(), [(0.0, 4.0)]);
     }
 }

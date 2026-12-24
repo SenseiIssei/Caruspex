@@ -116,6 +116,9 @@ export class SeriesStore {
   // Left edge of a part that stands still, for a saved drive. Without it the
   // window follows the newest time.
   start: number | null = null;
+  // Colour and choice of every value of a saved drive, so one that is missing
+  // in a part comes back as it was.
+  private chosen = new Map<number, Pick<Track, "colour" | "hidden">>();
   private paint: (() => void) | null = null;
   private frame = 0;
   private legend: LegendEntry[] = [];
@@ -165,13 +168,16 @@ export class SeriesStore {
 
   clear(): void {
     this.tracks.clear();
+    this.chosen.clear();
+    this.start = null;
     this.now = 0;
     this.changed();
     this.legendChanged();
   }
 
-  // A part of a saved drive with its values, replacing what was there. Only
-  // the named ones are drawn at first; the legend switches the others on.
+  // A part of a saved drive with its values, replacing what was there. Of the
+  // values that are new only the named ones are drawn; the legend switches the
+  // others on.
   showPart(from: number, to: number, values: readonly DrawnValue[], drawn: ReadonlySet<number>): void {
     this.tracks.clear();
     this.start = from;
@@ -180,17 +186,22 @@ export class SeriesStore {
     for (const v of values) {
       const known = v.displayMax > v.displayMin;
       const pad = Math.max(1, (v.high - v.low) * 0.1);
+      let look = this.chosen.get(v.key);
+      if (!look) {
+        look = { colour: this.chosen.size, hidden: !drawn.has(v.key) };
+        this.chosen.set(v.key, look);
+      }
       this.tracks.set(v.key, {
         key: v.key,
         name: v.name,
         unit: v.unit,
-        colour: this.tracks.size,
+        colour: look.colour,
         low: Math.min(known ? v.displayMin : v.low - pad, v.low),
         high: Math.max(known ? v.displayMax : v.high + pad, v.high),
         fixed: known,
         times: v.times,
         values: v.values,
-        hidden: !drawn.has(v.key),
+        hidden: look.hidden,
       });
     }
     this.changed();
@@ -213,6 +224,8 @@ export class SeriesStore {
     const track = this.tracks.get(key);
     if (!track) return;
     track.hidden = !track.hidden;
+    const look = this.chosen.get(key);
+    if (look) look.hidden = track.hidden;
     this.changed();
     this.legendChanged();
   }

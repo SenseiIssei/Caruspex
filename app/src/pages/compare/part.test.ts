@@ -61,6 +61,19 @@ describe("a chart that stands still", () => {
     expect([10, 60, 1260, 5400, 90000].map((span) => clockStep(span, 6))).toEqual([2, 10, 300, 900, 21600]);
   });
 
+  it("remembers colour and choice of a value that is missing in a part", () => {
+    const store = new SeriesStore();
+    const all = [value(1, [0], [5]), value(2, [0], [7]), value(3, [0], [9])];
+    const look = () => store.legendSnapshot().map((e) => [e.key, e.colour, e.hidden]);
+    store.showPart(0, 100, all, new Set([1, 2]));
+    store.toggle(3);
+    store.showPart(40, 50, [all[0]!, all[2]!], new Set());
+    expect(look()).toEqual([[1, 0, false], [3, 2, false]]);
+    store.toggle(1);
+    store.showPart(0, 100, all, new Set([1]));
+    expect(look()).toEqual([[1, 0, true], [2, 1, false], [3, 2, false]]);
+  });
+
   it("leaves the running window of the live values as it was", () => {
     const store = new SeriesStore();
     expect(store.range()).toEqual({ from: 0, to: 60 });

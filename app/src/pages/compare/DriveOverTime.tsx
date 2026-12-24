@@ -43,10 +43,9 @@ export function DriveOverTime({ file }: { file: string }) {
     call("view_drive", { file, from: part?.from ?? null, to: part?.to ?? null })
       .then((next) => {
         if (gone) return;
-        // What the user switched on or off stays that way.
-        const before = chart.legendSnapshot();
-        const drawn = before.length > 0 ? new Set(before.filter((e) => !e.hidden).map((e) => e.key)) : firstDrawn(next.values);
-        chart.showPart(next.from, next.to, next.values, drawn);
+        // The whole drive comes first, so this decides for every value once.
+        // What the user switches on or off afterwards stays that way.
+        chart.showPart(next.from, next.to, next.values, firstDrawn(next.values));
         setView(next);
         setError("");
       })
