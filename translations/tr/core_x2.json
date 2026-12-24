@@ -80,7 +80,7 @@
  "c3535": "%1 adaptörüne bağlanılamadı. Adaptör sistemde eşleştirilmiş mi (PIN genellikle 1234 veya 0000)?",
  "c3537": "Bu cihazda OBD için seri kanal bulunamadı. Bluetooth LE'li bir OBD adaptörü mü?",
  "c3539": "Cihaz hizmetlerini bildirmedi.",
- "c3541": "Bu bilgisayarda Caruspex'in kullanabileceği Bluetooth LE yok.",
+ "c3541": "Bu cihazda Caruspex'in kullanabileceği Bluetooth LE yok.",
  "c3536": "Bu sistemde doğrudan klasik Bluetooth desteklenmiyor. Eşleştirilmiş bir adaptörü seri bağlantı noktası (kablo) üzerinden bağlayın.",
  "c3538": "Adaptör yanıt vermiyor, bu yüzden test edilemiyor.",
  "c3540": "Cihaz bir OBD adaptörüne benzemiyor. Caruspex bilinmeyen cihazlara hiçbir şey göndermez.",
