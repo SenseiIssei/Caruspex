@@ -7,6 +7,7 @@ pub mod catalog;
 pub mod engines;
 mod frames;
 pub mod moto;
+mod rebadged;
 pub mod recalls;
 pub mod shapes;
 pub mod truck;

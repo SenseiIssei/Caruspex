@@ -134,9 +134,9 @@ export function AdapterOptions({
       {pro ? (
         truckOption
       ) : (
-        <details className="connect-more" open={more} onToggle={(e) => setMore(e.currentTarget.open)}>
+        <details className="fold" open={more} onToggle={(e) => setMore(e.currentTarget.open)}>
           <summary>{tr("Lkw, Bus und weitere Möglichkeiten")}</summary>
-          <div className="connect-more-body">
+          <div className="fold-body">
             <div className="connect-chips">{rareChips}</div>
             {truckOption}
           </div>

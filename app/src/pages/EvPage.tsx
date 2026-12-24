@@ -9,8 +9,8 @@ import type { CustomRow, PidPackInfo } from "../api";
 import { Icon } from "../components/Icon";
 import { ScoreRing } from "../components/ScoreRing";
 import { StatTile } from "../components/Tiles";
-import { Button, Card, Page, PageHeader, Select, Value } from "../components/ui";
-import { localeNumber, translator } from "../i18n";
+import { Button, Card, EmptyState, Page, PageHeader, Select, Value } from "../components/ui";
+import { localeNumber, t, translator } from "../i18n";
 import { useAppEvent, useBackendEvent } from "../lib/hooks";
 import { navigate } from "../shell/nav";
 import { liveRunning, startLive, stopLive, useLiveRun } from "../state/liveRun";
@@ -226,6 +226,9 @@ export default function EvPage() {
     );
   }
   const shown = refreshed;
+  // Nothing read yet, or no answer: one card says so instead of a page of
+  // empty tiles.
+  const empty = cells.size === 0;
 
   return (
     <Page className="ev-page">
@@ -254,54 +257,66 @@ export default function EvPage() {
           {running ? tr("Anhalten") : tr("Laufend lesen")}
         </Button>
       </div>
-      <div className="hint ev-status">{status}</div>
+      {empty ? null : <div className="hint ev-status">{status}</div>}
 
-      <Card className="ev-hero">
-        <div className="ev-hero-row">
-          <ScoreRing size={220} score={ring.score} caption={ring.caption} subcaption={ring.sub} />
-          <div className="ev-charge">
-            <div className="eyebrow">{tr("LADESTAND")}</div>
-            <div className="ev-charge-value num ltr"><Value text={charge} /></div>
-            {chargeNote ? <div className="subtle">{chargeNote}</div> : null}
-            {advice.length > 0 ? <div className="ev-advice wrap">{advice.join("\n")}</div> : null}
+      {empty ? (
+        <EmptyState card icon="battery" title={t("caruspex::StatsPage", "Noch keine Messwerte")} text={status}>
+          {connected ? null : (
+            <Button variant="primary" icon="plug" onClick={() => navigate("connect")}>
+              {t("caruspex::MainWindow", "Verbinden")}
+            </Button>
+          )}
+        </EmptyState>
+      ) : (
+        <>
+          <Card className="ev-hero">
+            <div className="ev-hero-row">
+              <ScoreRing size={220} score={ring.score} caption={ring.caption} subcaption={ring.sub} />
+              <div className="ev-charge">
+                <div className="eyebrow">{tr("LADESTAND")}</div>
+                <div className="ev-charge-value num ltr"><Value text={charge} /></div>
+                {chargeNote ? <div className="subtle">{chargeNote}</div> : null}
+                {advice.length > 0 ? <div className="ev-advice wrap">{advice.join("\n")}</div> : null}
+              </div>
+            </div>
+          </Card>
+
+          <div className="ev-tiles">
+            <StatTile icon="zap" caption={tr("Spannung")} value={shown ? (has("Batt V") ? num(get("Batt V"), 1) : "--") : undefined} unit={shown ? "V" : undefined} />
+            <StatTile icon="activity" caption={tr("Strom")} value={shown ? (has("Batt A") ? num(get("Batt A"), 1) : "--") : undefined} unit={shown ? "A" : undefined} />
+            <StatTile icon="bolt-circle" caption={tr("Leistung")} value={shown ? (has("Batt kW") ? num(get("Batt kW"), 1) : "--") : undefined} unit={shown ? "kW" : undefined} />
+            <StatTile
+              icon="battery"
+              caption={tr("Zellen")}
+              value={cellsKnown ? `${num(get("Cell V min"), 2)} / ${num(get("Cell V max"), 2)}` : undefined}
+              unit={cellsKnown ? "V" : undefined}
+            />
+            <StatTile
+              icon="sliders"
+              caption={tr("Zellspreizung")}
+              value={cellsKnown ? num(spreadMv, 0) : undefined}
+              unit={cellsKnown ? "mV" : undefined}
+              state={cellsKnown ? spreadTone : undefined}
+              note={cellsKnown ? (spreadMv < 30 ? tr("gleichmäßig") : spreadMv < 80 ? tr("etwas ungleich") : tr("deutlich ungleich")) : undefined}
+            />
+            <StatTile
+              icon="thermometer"
+              caption={tr("Akkutemperatur")}
+              value={temp !== null ? num(temp, 0) : undefined}
+              unit={temp !== null ? "°C" : undefined}
+              state={temp !== null ? (temp > 45 ? "var(--bad)" : temp < 0 ? "var(--info)" : "var(--good)") : undefined}
+              note={temp !== null && has("Batt T min") ? tr("kälteste Stelle %1 °C", num(get("Batt T min"), 0)) : undefined}
+            />
+            <StatTile
+              icon="battery"
+              caption={tr("12-Volt-Batterie")}
+              value={has("12V") ? num(get("12V"), 1) : undefined}
+              unit={has("12V") ? "V" : undefined}
+              state={has("12V") ? (get("12V") < 12 ? "var(--warn)" : "var(--good)") : undefined}
+            />
           </div>
-        </div>
-      </Card>
-
-      <div className="ev-tiles">
-        <StatTile icon="zap" caption={tr("Spannung")} value={shown ? (has("Batt V") ? num(get("Batt V"), 1) : "--") : undefined} unit={shown ? "V" : undefined} />
-        <StatTile icon="activity" caption={tr("Strom")} value={shown ? (has("Batt A") ? num(get("Batt A"), 1) : "--") : undefined} unit={shown ? "A" : undefined} />
-        <StatTile icon="bolt-circle" caption={tr("Leistung")} value={shown ? (has("Batt kW") ? num(get("Batt kW"), 1) : "--") : undefined} unit={shown ? "kW" : undefined} />
-        <StatTile
-          icon="battery"
-          caption={tr("Zellen")}
-          value={cellsKnown ? `${num(get("Cell V min"), 2)} / ${num(get("Cell V max"), 2)}` : undefined}
-          unit={cellsKnown ? "V" : undefined}
-        />
-        <StatTile
-          icon="sliders"
-          caption={tr("Zellspreizung")}
-          value={cellsKnown ? num(spreadMv, 0) : undefined}
-          unit={cellsKnown ? "mV" : undefined}
-          state={cellsKnown ? spreadTone : undefined}
-          note={cellsKnown ? (spreadMv < 30 ? tr("gleichmäßig") : spreadMv < 80 ? tr("etwas ungleich") : tr("deutlich ungleich")) : undefined}
-        />
-        <StatTile
-          icon="thermometer"
-          caption={tr("Akkutemperatur")}
-          value={temp !== null ? num(temp, 0) : undefined}
-          unit={temp !== null ? "°C" : undefined}
-          state={temp !== null ? (temp > 45 ? "var(--bad)" : temp < 0 ? "var(--info)" : "var(--good)") : undefined}
-          note={temp !== null && has("Batt T min") ? tr("kälteste Stelle %1 °C", num(get("Batt T min"), 0)) : undefined}
-        />
-        <StatTile
-          icon="battery"
-          caption={tr("12-Volt-Batterie")}
-          value={has("12V") ? num(get("12V"), 1) : undefined}
-          unit={has("12V") ? "V" : undefined}
-          state={has("12V") ? (get("12V") < 12 ? "var(--warn)" : "var(--good)") : undefined}
-        />
-      </div>
+        </>
+      )}
 
       <Card title={tr("Alle Werte")}>
         {pack?.unconfirmed ? <div className="hint wrap">{pack.unconfirmed}</div> : null}

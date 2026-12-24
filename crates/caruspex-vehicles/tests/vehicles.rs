@@ -2104,49 +2104,73 @@ fn the_factories_of_stellantis_that_started_late_have_one_year_only() {
 
 #[test]
 fn cars_of_another_maker_do_not_get_the_codes_of_the_badge() {
-    for (brand, model, year, other) in [
+    for (brand, model, generation, other) in [
         // The own Justy, Rex, Stella, Pleo and Sambar before, the others after.
-        ("Subaru", "Justy", 1984, false),
-        ("Subaru", "Justy", 2003, true),
-        ("Subaru", "Justy (Japan)", 2016, true),
-        ("Subaru", "Rex", 1986, false),
-        ("Subaru", "Rex", 2022, true),
-        ("Subaru", "Stella", 2006, false),
-        ("Subaru", "Stella", 2011, true),
-        ("Subaru", "Pleo", 1998, false),
-        ("Subaru", "Pleo Plus", 2012, true),
-        ("Subaru", "Sambar", 1999, false),
-        ("Subaru", "Sambar Van", 2022, true),
-        ("Subaru", "Leone", 1984, false),
-        ("Subaru", "Leone Van", 1994, true),
-        ("Subaru", "Impreza", 2011, false),
-        ("Mazda", "Carol", 1962, false),
-        ("Mazda", "Carol", 2009, true),
-        ("Mazda", "Flair Wagon", 2017, true),
-        ("Mazda", "Familia", 1973, false),
-        ("Mazda", "Familia Van", 2018, true),
-        ("Mazda", "Titan", 2000, false),
-        ("Mazda", "Titan", 2007, true),
-        ("Suzuki", "Carol", 2009, false),
-        ("MG", "Comet EV", 2023, true),
-        ("MG", "ZS", 2019, false),
-        ("Dodge", "Attitude (Mexico)", 2015, true),
-        ("Dodge", "Journey", 2008, false),
-        ("Dodge", "Journey (Mexico)", 2022, true),
-        ("Dodge", "Neon", 2000, false),
-        ("Dodge", "Neon (Mexico)", 2017, true),
-        ("Chrysler", "Ypsilon", 2011, true),
-        ("Chrysler", "Delta", 2011, true),
-        ("Lancia", "Delta", 2008, false),
-        ("Ram", "700", 2020, true),
-        ("Ram", "1500", 2019, false),
-        ("Plymouth", "Neon", 1994, false),
+        ("Subaru", "Justy", "KAD", false),
+        ("Subaru", "Justy", "III", true),
+        ("Subaru", "Justy (Japan)", "M900", true),
+        ("Subaru", "Rex", "III", false),
+        ("Subaru", "Rex", "IV", true),
+        ("Subaru", "Pleo", "I", false),
+        ("Subaru", "Pleo Plus", "LA300", true),
+        ("Subaru", "Leone", "III", false),
+        ("Subaru", "Leone Van", "Y10", true),
+        ("Mazda", "Carol", "KPDA", false),
+        ("Mazda", "Carol", "HB25/35", true),
+        ("Mazda", "Titan", "WH/SY", false),
+        ("Mazda", "Titan", "VII", true),
+        ("Mazda", "BT-50", "UN", false),
+        ("Mazda", "BT-50", "TF", true),
+        ("MG", "Comet EV", "I", true),
+        ("MG", "Hector Tomahawk", "I", true),
+        ("Dodge", "Attitude (Mexico)", "III (A10)", true),
+        ("Dodge", "Journey", "I", false),
+        ("Dodge", "Journey (Mexico)", "II", true),
+        ("Chrysler", "Ypsilon", "I", true),
+        ("Chrysler", "Crossfire", "I", true),
+        ("Lancia", "Delta", "III", false),
+        ("Lancia", "Thema", "II", true),
+        ("Ram", "700", "II", true),
+        ("Ram", "1500", "V", false),
+        // The Vauxhall from Australia, the Bedford from Isuzu.
+        ("Vauxhall", "Monaro", "I", true),
+        ("Vauxhall", "VXR8", "I", true),
+        ("Holden", "Monaro", "V2/VZ", false),
+        ("Bedford", "Midi", "I", true),
+        // Own and foreign generations under one name.
+        ("Honda", "Crossroad", "LJ", true),
+        ("Honda", "Crossroad", "RT1", false),
+        ("Honda", "Jazz (Japan)", "UCS69", true),
+        ("Honda", "Jazz", "GD", false),
+        ("Ford", "Ka", "II", true),
+        ("Ford", "Ka (South America)", "II", false),
+        ("Ford", "Galaxy", "I", true),
+        ("Ford", "Galaxy", "II", false),
+        ("Nissan", "Atlas", "H43", true),
+        ("Nissan", "Atlas", "F24", false),
+        ("Toyota", "Supra", "A80", false),
+        ("Toyota", "Supra", "A90", true),
+        // Named by the sources of the family's own list, so they keep it.
+        ("Acura", "ZDX", "II", false),
+        ("Honda", "Prologue", "I", false),
+        ("Toyota", "GR86", "ZN8", false),
+        ("Dodge", "Hornet", "I", false),
+        ("Ram", "ProMaster City", "I", false),
+        ("Infiniti", "Q30", "H15", false),
     ] {
-        let found = catalog::built_by_another(brand, model, year);
-        assert_eq!(found, other, "{brand} {model} {year}");
+        let g = catalog::all()
+            .iter()
+            .find(|g| g.brand == brand && g.model == model && g.generation == generation)
+            .unwrap_or_else(|| panic!("{brand} {model} {generation} is not in the catalog"));
+        assert_eq!(
+            catalog::code_brand(g),
+            if other { "" } else { brand },
+            "{brand} {model} {generation}"
+        );
     }
-    let brand_of =
-        |model, year| catalog::code_brand(catalog::find_generation("Subaru", model, year).unwrap());
-    assert_eq!(brand_of("Trezia", 2012), "");
-    assert_eq!(brand_of("Justy", 1990), "Subaru");
+    // Volvo's estates and the C40 are models of their own now, still Volvos.
+    for model in ["V60", "V50", "V90", "XC70", "C40"] {
+        let g = catalog::generations("Volvo", model)[0];
+        assert_eq!(catalog::code_brand(g), "Volvo", "{model}");
+    }
 }
