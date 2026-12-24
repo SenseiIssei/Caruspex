@@ -77,19 +77,29 @@ fn shortened(text: &str, most: usize) -> String {
 
 /// At most `most` characters to clean, which bounds the work. A cut could
 /// leave half a serial number that no rule recognises, so it is made at the
-/// end of a line or a word. Chinese and Japanese have no spaces: where the
-/// last one is far away, only the letters and digits at the end go.
-fn bounded(text: &str, most: usize) -> &str {
+/// end of a line or a word. Where there is none near the end, the cut is made
+/// anywhere, and true says that half a number may stand there.
+fn bounded(text: &str, most: usize) -> (&str, bool) {
     match text.char_indices().nth(most) {
         Some((end, _)) => {
             let part = &text[..end];
             match part.rfind('\n').or(part.rfind(' ')) {
-                Some(end) if end >= part.len() / 2 => &part[..end],
-                _ => part.trim_end_matches(|c: char| c.is_ascii()),
+                Some(end) if end >= part.len() / 2 => (&part[..end], false),
+                _ => (part, true),
             }
         }
-        None => text,
+        None => (text, false),
     }
+}
+
+/// Characters that go at such a cut, after the cleaning: more than a VIN takes
+/// up in any form, as bytes with frame headers in between too.
+const TORN: usize = 400;
+
+/// The text without its last [`TORN`] characters.
+fn without_torn_end(text: &str) -> &str {
+    let end = text.char_indices().rev().nth(TORN - 1);
+    &text[..end.map_or(0, |(at, _)| at)]
 }
 
 /// A word the program made up itself: a page, a kind, a language.
@@ -115,8 +125,14 @@ impl ProblemReport {
     /// The report as JSON, cleaned and never longer than [`REPORT_BYTES`].
     pub fn body(&self, known: &Known<'_>) -> String {
         let clean = |text: &str, most: usize| {
-            let clean = clean_text(bounded(text.trim(), most * 2), known);
-            shortened(clean.trim(), most)
+            let (part, torn) = bounded(text.trim(), most * 2);
+            let clean = clean_text(part, known);
+            let whole = if torn {
+                without_torn_end(&clean)
+            } else {
+                &clean
+            };
+            shortened(whole.trim(), most)
         };
         let details: Vec<String> = clean(&self.details, DETAILS)
             .lines()

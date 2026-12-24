@@ -613,10 +613,28 @@ fn a_long_text_without_spaces_is_cut_and_not_lost() {
     let long = "点火".repeat(5000);
     assert_eq!(error(long.clone()).chars().count(), 2003);
     assert_eq!(error(format!("Error: {long}")).chars().count(), 2003);
-    // The cut goes through a VIN: nothing of it stays, wherever it is.
-    for before in 3980..4000 {
-        let text = format!("{}{VIN}{long}", "点".repeat(before));
-        assert!(!leaks(&error(text), VIN), "{before}");
+    let plain = "{\"a\":\"b\"},".repeat(1000);
+    assert_eq!(error(plain.clone()).chars().count(), 2003);
+    // The cut goes through a VIN: nothing of it stays, wherever it is and
+    // however it is written. The long number before it goes as a whole, so
+    // the end of the text would still be in the report.
+    let bytes: Vec<String> = VIN.bytes().map(|b| b.to_string()).collect();
+    let forms = [
+        VIN.to_string(),
+        // Half of this one is what no other rule recognises.
+        format!("{}-{}-{}", &VIN[..3], &VIN[3..11], &VIN[11..]),
+        hex(VIN.as_bytes()),
+        format!("[{}]", bytes.join(",")),
+    ];
+    for form in forms {
+        for kept in 0..=form.len() {
+            let before = "1".repeat(4000 - 2 - kept);
+            let text = error(format!("{before};;{form}{long}"));
+            assert!(!leaks(&text, VIN), "{kept}: {text}");
+            for part in [&VIN[11..14], &VIN[14..], &bytes[11..14].join(",")] {
+                assert!(!text.contains(part), "{kept}: {text}");
+            }
+        }
     }
 }
 
