@@ -1,0 +1,31 @@
+# Subaru XV and Crosstrek 2.0i of model year 2016 (engine FB20, automatic
+# gearbox TR580): values of the transmission control unit 7E1. The OBDb pack of
+# the car reads the same identifiers from another unit (7A3), for later cars.
+#
+# Sources:
+#   subaru-obd2-gauge   github.com/netanelork1-cmd/subaru-obd2-gauge,
+#          index.html and README.md at commit cd1b83f (MIT, see
+#          LICENSE-subaru-obd2-gauge). Its author compared the values with a
+#          second tool on one car of 2016.
+# Unconfirmed: for the lock-up the author took the scale from the all-wheel
+# drive value, and the two pulley speeds were compared only at standstill, where
+# they are 0; while driving their ratio matches the gear ratio.
+# Other years, engines or gearboxes may answer differently. Not tested on a car
+# by us.
+#
+#@ id: subaru-xv-2016
+#@ title_de: Subaru XV und Crosstrek 2.0i (2016), Automatikgetriebe
+#@ title_en: Subaru XV and Crosstrek 2.0i (2016), automatic gearbox
+#@ category: custom
+#@ match: Subaru|XV|2016-2016
+#@ match: Subaru|Crosstrek|2016-2016
+Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header,Response,Name DE,ShortName DE
+# Source: subaru-obd2-gauge index.html, DEFAULTS (compared with a second tool)
+CVT fluid temperature,CVT T,2210D2,A-50,-40,130,°C,7E1,7E9,Temperatur des Getriebeöls (CVT),CVT T
+All-wheel drive clutch duty,AWD duty,2210C9,A/2,0,100,%,7E1,7E9,Ansteuerung der Allradkupplung,Allrad
+CVT gear ratio,CVT ratio,22113E,INT16(A:B)/256,0,4,,7E1,7E9,Übersetzung des CVT-Getriebes,Übersetzung
+Turbine speed,Turbine,2210CB,A*32,0,8160,1/min,7E1,7E9,Turbinendrehzahl,Turbine
+# Source: subaru-obd2-gauge index.html, DEFAULTS (scale not checked by its author)
+Converter lock-up duty (unconfirmed),Lock-up,2210C8,A/2,0,100,%,7E1,7E9,Ansteuerung der Wandlerüberbrückung (unbestätigt),Überbrückung
+Speed of pulley 1 (unconfirmed),Pulley 1,221146,INT16(A:B),0,9000,1/min,7E1,7E9,Drehzahl der Scheibe 1 (unbestätigt),Scheibe 1
+Speed of pulley 2 (unconfirmed),Pulley 2,221138,INT16(A:B),0,9000,1/min,7E1,7E9,Drehzahl der Scheibe 2 (unbestätigt),Scheibe 2

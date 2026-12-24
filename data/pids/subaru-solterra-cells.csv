@@ -1,0 +1,26 @@
+# Subaru Solterra, model years 2022 to 2024 (96 cells, 24 temperature sensors):
+# cell voltages and temperatures. Cells 1 and 2 come with the OBDb pack of the
+# car, which calls them battery module 01 and 02. Later cars have 78 or 104
+# cells and are left out.
+#
+# Sources:
+#   OVMS   Open Vehicle Monitoring System (MIT licence, (C) 2023 Jerry Kezar),
+#          vehicle_toyota_etnga: etnga_metrics.cpp
+#          at commit 230e2de9956b74dfb92371a4ce6de0aeeabc70b2
+#   etnga  Decoded knowledge from etnga-obd, github.com/kezarjg/etnga-obd,
+#          ecus/ev-battery.md at commit 817da3e
+#          (CC BY 4.0, creativecommons.org/licenses/by/4.0), says the same
+# Not tested on a car by us.
+#
+#@ id: subaru-solterra-cells
+#@ title_de: Subaru Solterra (2022 bis 2024), Batteriezellen
+#@ title_en: Subaru Solterra (2022 to 2024), battery cells
+#@ category: hybrid
+#@ match: Subaru|Solterra|2022-2024
+Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header,Response,Name DE,ShortName DE
+# Source: OVMS CalculateBatteryCellVoltages, etnga ev-battery.md (22 182E)
+# Repeat: 3-96 step 2
+Cell voltage {n},Cell {n} V,22182E,INT16([4]:[5])/13107,2.5,4.3,V,747,74F,Spannung Zelle {n},Zelle {n} V
+# Source: OVMS CalculateBatteryTemperatures, etnga ev-battery.md (22 1814)
+# Repeat: 1-24 step 2
+Battery temperature {n},Batt T {n},221814,INT16([0]:[1])/256-50,-30,60,°C,747,74F,Batterietemperatur {n},Akku T {n}

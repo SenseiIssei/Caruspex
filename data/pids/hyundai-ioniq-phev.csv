@@ -1,0 +1,80 @@
+# Hyundai Ioniq Plug-in Hybrid (2017 to 2022): battery, cabin and drive mode.
+# The voltages of the 96 cells, the displayed charge and the state of health come
+# with the OBDb pack of the car.
+#
+# The battery control unit (7E4, answers on 7EC) uses service 21 like the Ioniq
+# Electric with 28 kWh. A is the first byte after the echoed 61 xx or 62 xx xx;
+# evDash counts the characters of the whole answer, A is characters 4 and 5 in
+# service 21, 6 and 7 in service 22.
+#
+# Source:
+#   evDash github.com/nickn17/evDash, src/CarHyundaiIoniqPHEV.cpp at commit
+#          0f4ca249ff10b539558fa158b4b52b1f8e5f3e1f (MIT, see
+#          data/pids/LICENSE-evDash)
+# The answer to 2101 that file keeps from a plug-in hybrid gives 18 %, 340 V,
+# -4.7 A with the charging bit set, cells at 3.54 V, modules at 25 to 28 °C,
+# 14.4 V, 8387 and 8170 kWh, 1000 kOhm. The highest and lowest temperature, which
+# the code has commented out, are the highest and lowest of the modules there.
+# Not listed, because that recording speaks against it: the modules 6 to 12 and
+# the heater from 2105. evDash took the places over from the 28 kWh car, but in
+# the answer of the plug-in hybrid the charge and discharge power stand there
+# (45.38 and 58.80 kW; as temperatures -70 and -8 °C). Also not the bit for a
+# DC plug: the car has none.
+# The category is custom on purpose: the battery page would otherwise choose this
+# pack for every Ioniq, the electric one too.
+# Not tested on a car by us.
+#
+#@ id: hyundai-ioniq-phev
+#@ title_de: Hyundai Ioniq Plug-in-Hybrid (2017 bis 2022), Akku und Klima
+#@ title_en: Hyundai Ioniq Plug-in Hybrid (2017 to 2022), battery and climate
+#@ category: custom
+#@ match: Hyundai|Ioniq|2017-2022
+Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header,Response,Name DE,ShortName DE
+# Source: evDash CarHyundaiIoniqPHEV.cpp, 7E4 2101 characters 12 to 14
+State of charge (BMS),SOC BMS,2101,E/2,0,100,%,7E4,7EC,Ladestand (BMS),SOC BMS
+# Source: evDash CarHyundaiIoniqPHEV.cpp, 7E4 2101 characters 24 to 28 (there with the sign turned round)
+Battery current (positive = discharge),Batt A,2101,SIGNED16(INT16(K:L))/10,-300,300,A,7E4,7EC,Batteriestrom (positiv = Entladen),Strom
+# Source: evDash CarHyundaiIoniqPHEV.cpp, 7E4 2101 characters 28 to 32
+Battery voltage,Batt V,2101,INT16(M:N)/10,200,420,V,7E4,7EC,Batteriespannung,Spannung
+# Source: evDash CarHyundaiIoniqPHEV.cpp, 7E4 2101 characters 50 to 52 and 54 to 56
+Maximum cell voltage,Cell V max,2101,X/50,2.5,4.3,V,7E4,7EC,Höchste Zellspannung,Zelle max
+Minimum cell voltage,Cell V min,2101,Z/50,2.5,4.3,V,7E4,7EC,Niedrigste Zellspannung,Zelle min
+# Source: evDash CarHyundaiIoniqPHEV.cpp, 7E4 2101 characters 32 to 34 and 34 to 36 (commented out there)
+Battery temperature maximum,Batt T max,2101,SIGNED(O),-20,60,°C,7E4,7EC,Akkutemperatur höchste,Temp. max
+Battery temperature minimum,Batt T min,2101,SIGNED(P),-20,60,°C,7E4,7EC,Akkutemperatur niedrigste,Temp. min
+# Source: evDash CarHyundaiIoniqPHEV.cpp, 7E4 2101 characters 36 to 46
+Battery module 1 temperature,Mod 1 T,2101,SIGNED(Q),-20,60,°C,7E4,7EC,Akkumodul 1 Temperatur,Modul 1
+Battery module 2 temperature,Mod 2 T,2101,SIGNED(R),-20,60,°C,7E4,7EC,Akkumodul 2 Temperatur,Modul 2
+Battery module 3 temperature,Mod 3 T,2101,SIGNED(S),-20,60,°C,7E4,7EC,Akkumodul 3 Temperatur,Modul 3
+Battery module 4 temperature,Mod 4 T,2101,SIGNED(T),-20,60,°C,7E4,7EC,Akkumodul 4 Temperatur,Modul 4
+Battery module 5 temperature,Mod 5 T,2101,SIGNED(U),-20,60,°C,7E4,7EC,Akkumodul 5 Temperatur,Modul 5
+# Source: evDash CarHyundaiIoniqPHEV.cpp, 7E4 2101 characters 48 to 50
+Battery inlet temperature,Batt inlet T,2101,SIGNED(W),-20,60,°C,7E4,7EC,Akkutemperatur am Zulauf,Zulauf
+# Source: evDash CarHyundaiIoniqPHEV.cpp, 7E4 2101 characters 58 to 60
+Battery fan level,Batt fan,2101,AB,0,15,,7E4,7EC,Akkulüfter Stufe,Lüfter
+# Source: evDash CarHyundaiIoniqPHEV.cpp, 7E4 2101 characters 60 to 62 (FF in the recording, with the fan off)
+# No value: - 255
+Battery fan feedback,Fan feedback,2101,AC,0,254,Hz,7E4,7EC,Akkulüfter Rückmeldung,Lüfter Hz
+# Source: evDash CarHyundaiIoniqPHEV.cpp, 7E4 2101 characters 62 to 64
+12 V battery voltage,12V,2101,AD/10,10,16,V,7E4,7EC,Spannung der 12-V-Batterie,12 V
+# Source: evDash CarHyundaiIoniqPHEV.cpp, 7E4 2101 characters 22 to 24 bit 7
+"Battery is being charged (1 = yes, also by the engine or while braking)",Charging,2101,{J:7},0,1,,7E4,7EC,"Akku wird geladen (1 = ja, auch durch den Motor oder beim Bremsen)",Lädt
+# Source: evDash CarHyundaiIoniqPHEV.cpp, 7E4 2101 characters 22 to 24 bit 5
+Charging cable plugged in (1 = yes),AC plug,2101,{J:5},0,1,,7E4,7EC,Ladekabel gesteckt (1 = ja),Kabel
+# Source: evDash CarHyundaiIoniqPHEV.cpp, 7E4 2101 characters 80 to 88 and 88 to 96
+Total energy charged,Charged kWh,2101,INT32(AM:AN:AO:AP)/10,0,1000000,kWh,7E4,7EC,Geladene Energie gesamt,Geladen kWh
+Total energy discharged,Discharged kWh,2101,INT32(AQ:AR:AS:AT)/10,0,1000000,kWh,7E4,7EC,Entnommene Energie gesamt,Entnommen kWh
+# Source: evDash CarHyundaiIoniqPHEV.cpp, 7E4 2101 characters 118 to 122
+Isolation resistance,Isolation,2101,INT16(BF:BG),0,1000,kΩ,7E4,7EC,Isolationswiderstand,Isolation
+# Source: evDash CarHyundaiIoniqPHEV.cpp, 7D1 22C101 characters 22 to 24
+"Drive mode (1 P or N, 2 R, 4 D)",Drive mode,22C101,I,0,4,,7D1,7D9,"Fahrtrichtung (1 P oder N, 2 R, 4 D)",Richtung
+# Source: evDash CarHyundaiIoniqPHEV.cpp, 7B3 220100 characters 16 to 18 and 18 to 20
+Cabin temperature,Cabin T,220100,F/2-40,-40,80,°C,7B3,7BB,Innentemperatur,Innen
+Outside temperature,Outside T,220100,G/2-40,-40,80,°C,7B3,7BB,Außentemperatur,Außen
+# The next two only count while D is 0; anything else in D lifts the result over the bound below.
+# Source: evDash CarHyundaiIoniqPHEV.cpp, 7B3 220102 characters 14 to 16 (only with 00 in characters 12 to 14)
+# No value: - 900
+Coolant temperature 1,Coolant T 1,220102,E/2-40+D*1000,-40,87.5,°C,7B3,7BB,Kühlmitteltemperatur 1,Kühlmittel 1
+# Source: evDash CarHyundaiIoniqPHEV.cpp, 7B3 220102 characters 16 to 18 (only with 00 in characters 12 to 14)
+# No value: - 900
+Coolant temperature 2,Coolant T 2,220102,F/2-40+D*1000,-40,87.5,°C,7B3,7BB,Kühlmitteltemperatur 2,Kühlmittel 2

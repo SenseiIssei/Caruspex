@@ -78,7 +78,7 @@ GENERATOR = {
                "subaru_outback_2015.dbc", "subaru_forester_2017.dbc"],
 }
 PLAIN = ["vw_mqb.dbc", "vw_pq.dbc", "tesla_can.dbc", "tesla_powertrain.dbc", "ford_lincoln_base_pt.dbc",
-         "byd_atto3.dbc", "tesla_model3_party.dbc"]
+         "byd_atto3.dbc", "tesla_model3_party.dbc", "fca_giorgio.dbc"]
 VALUES = ["toyota", "honda", "hyundai", "gm", "ford", "volkswagen", "nissan", "subaru", "tesla", "byd"]
 
 # Value kinds: English name, German name, English and German short name,
@@ -116,6 +116,7 @@ KINDS = {
 }
 
 MPH = 1.609344
+MPS = 3.6
 
 # The packs. dbc names the generator file (without .dbc) or a plain file in
 # opendbc/dbc; cars names the DBC files in values.py whose platforms the pack
@@ -319,6 +320,26 @@ PACKS = [
             ("wheel_fr", "WHEEL_SPEED", "WHEELSPEED_FR"), ("wheel_rl", "WHEEL_SPEED", "WHEELSPEED_BL"),
             ("wheel_rr", "WHEEL_SPEED", "WHEELSPEED_BR"), ("steer_angle", "STEER_MODULE_2", "STEER_ANGLE_2"),
             ("brake", "DRIVE_STATE", "BRAKE_PRESSED"),
+        ],
+    },
+    {
+        "id": "opendbc-fca-giorgio", "dbc": "fca_giorgio", "cars": [],
+        "title_de": "Alfa Romeo Giulia und Stelvio (opendbc, Mithören)",
+        "title_en": "Alfa Romeo Giulia and Stelvio (opendbc, listening)",
+        # values.py lists no Alfa Romeo; the DBC file came with commit
+        # a894cc9e29f3 (PR 1250) for these two cars. Speed from 11C: the one
+        # in 101 has 11 bits and ends at 125 km/h. The file calls the scale in
+        # 11C estimated, but it is the one of the four wheels and of 101.
+        # Left out: LONG_ACCEL and LATERAL_ACCEL in 0FE, whose scale the file
+        # marks "TBD", YAW_RATE in 0FE ("scale estimated", nothing in the file
+        # to check it against), brake pressures and torques (no unit).
+        "manual_cars": [("Alfa Romeo", "Giulia", 2016, 2030), ("Alfa Romeo", "Stelvio", 2017, 2030)],
+        "values": [
+            ("speed", "NEW_MSG_11C", "VEHICLE_SPEED", MPS), ("wheel_fl", "ABS_1", "WHEEL_SPEED_FL", MPS),
+            ("wheel_fr", "ABS_1", "WHEEL_SPEED_FR", MPS), ("wheel_rl", "ABS_1", "WHEEL_SPEED_RL", MPS),
+            ("wheel_rr", "ABS_1", "WHEEL_SPEED_RR", MPS), ("rpm", "ENGINE_1", "ENGINE_RPM"),
+            ("pedal", "ENGINE_1", "ACCEL_PEDAL"), ("brake", "ABS_3", "BRAKE_PEDAL_SWITCH"),
+            ("steer_angle", "EPS_1", "STEERING_ANGLE"), ("steer_rate", "EPS_1", "STEERING_RATE"),
         ],
     },
 ]
@@ -609,7 +630,7 @@ def convert() -> int:
             if sig["mux"]:
                 raise DataError(f"{pack['id']}: {msg}.{sig_name} is multiplexed")
             if kind == "pedal" and sig["unit"] != "%" and abs(sig["factor"] - 0.392157) > 1e-6 \
-                    and not sig["unit"].endswith("PerCent"):
+                    and not sig["unit"].lower().endswith("percent"):
                 raise DataError(f"{pack['id']}: {msg}.{sig_name} is not in %")
             if kind in BOOLEAN_KINDS and sig["length"] != 1:
                 raise DataError(f"{pack['id']}: {msg}.{sig_name} is not a single bit")
