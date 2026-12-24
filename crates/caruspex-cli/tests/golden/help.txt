@@ -29,6 +29,8 @@ Commands:
   enet [IP]   look for cars on the network (ENET cable for BMW and Mini, DoIP),
               or ask only the car at IP
   interfaces  the CAN interfaces of this computer (J2534 drivers, SocketCAN)
+  mcp         MCP server on the standard input and output: AI programs such as Claude
+              Desktop or VS Code read the car through it (docs/mcp.md)
   version     the version of this program
   help        this text
 
@@ -87,3 +89,12 @@ Options:
   --address ADDR      kkl, tp20: open one control unit, hex address (01, 03, 15)
   --groups N,N,...    kkl, tp20: measuring groups to read from --address (decimal)
   -v                  log every command sent to the adapter
+
+Options of mcp (what the tools return goes to the AI you chose):
+  --allow-recordings DIR   recordings in this folder may be opened (can be repeated)
+  --allow-clear DIR   the AI may ask to clear the fault codes: they are saved in this
+                      folder first, and you confirm it in the AI program
+  --wifi ADDRESS[:PORT]   Wi-Fi adapter the AI may open (can be repeated); left out, only
+                      192.168.0.10:35000
+  --full-ids          VIN in full instead of shortened, and serial numbers
+  --no-can            as above, whatever the AI asks for
