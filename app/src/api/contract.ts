@@ -203,6 +203,9 @@ export interface Commands {
   // Answers with lifetime.
   read_lifetime: Cmd<None, void>;
   run_health_check: Cmd<{ seconds: number }, void>;
+  // Which of the models its VIN fits the connected car is (modelKey), as the
+  // owner said; for the checks.
+  picked_model: Cmd<{ vin: string; model: string }, void>;
   // The used car check; papersVin is the VIN from the papers, may be empty.
   // Answers with used_car_progress and used_car_result.
   run_used_car_check: Cmd<{ papersVin: string }, void>;

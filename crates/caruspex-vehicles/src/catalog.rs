@@ -317,6 +317,24 @@ pub struct CatalogMatch {
     pub reason: String,
 }
 
+impl CatalogMatch {
+    /// Every generation the VIN fits, the best guess first. Only the one the
+    /// owner picked ("brand|model|generation") when it is among them.
+    pub fn candidates(&self, picked: &str) -> Vec<&'static VehicleGeneration> {
+        let mut out: Vec<&'static VehicleGeneration> = self.generation.into_iter().collect();
+        for &g in &self.alternatives {
+            if !out.iter().any(|have| std::ptr::eq(*have, g)) {
+                out.push(g);
+            }
+        }
+        let key = |g: &VehicleGeneration| format!("{}|{}|{}", g.brand, g.model, g.generation);
+        match out.iter().find(|g| !picked.is_empty() && key(g) == picked) {
+            Some(&g) => vec![g],
+            None => out,
+        }
+    }
+}
+
 /// The newest model year a "still built" generation can have.
 const OPEN_END: i32 = 2027;
 

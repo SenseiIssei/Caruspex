@@ -89,6 +89,14 @@ impl Worker {
         vin
     }
 
+    /// The model the owner picked for the car with this VIN, "" without one.
+    pub(super) fn picked_for(&self, vin: &str) -> &str {
+        match &self.picked_model {
+            Some((of, model)) if of == vin.trim() => model,
+            _ => "",
+        }
+    }
+
     /// The family whose code texts fit the car. Empty for a car another
     /// maker builds, while what can set off the alarm still goes by the badge.
     pub(super) fn code_family(&self) -> &str {

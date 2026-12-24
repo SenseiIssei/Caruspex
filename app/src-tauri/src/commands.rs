@@ -1237,6 +1237,12 @@ pub fn run_health_check(state: State<'_, AppState>, seconds: i32) {
 }
 
 /// The used car check; `papers_vin` is the VIN from the papers, may be empty.
+/// Which of the models its VIN fits the connected car is, as the owner said.
+#[tauri::command]
+pub fn picked_model(state: State<'_, AppState>, vin: String, model: String) {
+    job(&state, Job::PickedModel { vin, model });
+}
+
 #[tauri::command]
 pub fn run_used_car_check(state: State<'_, AppState>, papers_vin: String) {
     job(&state, Job::UsedCarCheck(papers_vin));

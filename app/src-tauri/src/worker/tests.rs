@@ -521,6 +521,18 @@ fn used_car_check_on_the_demo_car() {
     assert_eq!(progress.last().unwrap()["percent"], 100);
 }
 
+/// The word of the owner counts for the car it was said about.
+#[test]
+fn a_picked_model_belongs_to_one_vin() {
+    let (mut worker, _sink) = demo_worker();
+    worker.handle(Job::PickedModel {
+        vin: "WVWZZZ1JZ2W123456".into(),
+        model: "Volkswagen|Bora|I".into(),
+    });
+    assert_eq!(worker.picked_for("WVWZZZ1JZ2W123456"), "Volkswagen|Bora|I");
+    assert_eq!(worker.picked_for("WVWZZZ1JZ2W123457"), "");
+}
+
 #[test]
 fn lifetime_values_of_the_demo_car() {
     let (mut worker, sink) = demo_worker();

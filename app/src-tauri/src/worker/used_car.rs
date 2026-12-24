@@ -29,9 +29,27 @@ use super::{Worker, app_seconds};
 use crate::rows::*;
 use crate::texts::{args, w};
 
+/// "SEAT Leon / Ateca" for a VIN that fits several models.
+fn names_of(cars: &[&'static catalog::VehicleGeneration]) -> String {
+    let mut names: Vec<String> = Vec::new();
+    for g in cars {
+        let name = if g.brand == cars[0].brand && !names.is_empty() {
+            g.model.to_string()
+        } else {
+            format!("{} {}", g.brand, g.model)
+        };
+        let again = g.brand == cars[0].brand && g.model == cars[0].model && !names.is_empty();
+        if !again && !names.contains(&name) {
+            names.push(name);
+        }
+    }
+    names.join(" / ")
+}
+
 /// What the VIN says about the car, the packs of manufacturer values that
-/// fit it and the drive the catalog knows for sure.
-fn used_car_identity(vin: &str) -> (Option<VinFacts>, Vec<&'static str>, Drive) {
+/// fit it and the drive the catalog knows for sure. When the VIN fits several
+/// models and the owner has not `picked` one, only what holds for all of them.
+fn used_car_identity(vin: &str, picked: &str) -> (Option<VinFacts>, Vec<&'static str>, Drive) {
     let vin = vin.trim();
     if vin.is_empty() {
         return (None, Vec::new(), Drive::Unknown);
@@ -57,21 +75,45 @@ fn used_car_identity(vin: &str) -> (Option<VinFacts>, Vec<&'static str>, Drive) 
     if facts.brand.is_empty() {
         facts.brand = found.brand.clone();
     }
-    let mut packs = Vec::new();
-    let mut drive = Drive::Unknown;
-    if let Some(g) = found.generation {
-        facts.vehicle = catalog::display_name(g);
-        facts.year_from = g.year_from;
-        facts.year_to = g.year_to;
-        if found.year > 0 {
-            facts.model_year = found.year;
-        }
-        packs = packs_for_model(g.brand, g.model);
-        packs.extend(car_packs_for(g.brand, g.model, facts.model_year));
-        if g.powertrains == catalog::PT_ELECTRIC {
-            drive = Drive::Electric;
-        }
+    let cars = found.candidates(picked);
+    // A brand and a year alone, without a guess, leave too many models open.
+    if found.generation.is_none() && !found.narrowed && cars.len() != 1 {
+        return (Some(facts), Vec::new(), Drive::Unknown);
     }
+    let Some(first) = cars.first() else {
+        return (Some(facts), Vec::new(), Drive::Unknown);
+    };
+    facts.vehicle = if cars.len() == 1 {
+        catalog::display_name(first)
+    } else {
+        names_of(&cars)
+    };
+    facts.year_from = cars.iter().map(|g| g.year_from).min().unwrap_or(0);
+    // 0 is "still built", later than any year.
+    facts.year_to = if cars.iter().any(|g| g.year_to == 0) {
+        0
+    } else {
+        cars.iter().map(|g| g.year_to).max().unwrap_or(0)
+    };
+    if found.year > 0 {
+        facts.model_year = found.year;
+    }
+    let packs_of = |g: &catalog::VehicleGeneration| {
+        let mut packs = packs_for_model(g.brand, g.model);
+        packs.extend(car_packs_for(g.brand, g.model, facts.model_year));
+        packs
+    };
+    let mut packs = packs_of(first);
+    for g in &cars[1..] {
+        let theirs = packs_of(g);
+        packs.retain(|p| theirs.contains(p));
+    }
+    let electric = cars.iter().all(|g| g.powertrains == catalog::PT_ELECTRIC);
+    let drive = if electric {
+        Drive::Electric
+    } else {
+        Drive::Unknown
+    };
     (Some(facts), packs, drive)
 }
 
@@ -207,7 +249,7 @@ impl Worker {
             4,
         );
         let vin = self.read_car_vin();
-        let (facts, packs, catalog_drive) = used_car_identity(&vin);
+        let (facts, packs, catalog_drive) = used_car_identity(&vin, self.picked_for(&vin));
         input.car_vin = facts;
         input.drive = catalog_drive;
 
@@ -368,7 +410,7 @@ impl Worker {
         if let Some(code) = fuel_code {
             health.fuel = health_check::fuel_type_from_obd(code);
         }
-        health.engine = engine_limits(&vin, health.fuel);
+        health.engine = engine_limits(&vin, self.picked_for(&vin), health.fuel);
         let pids: Vec<i32> = health_check::health_live_pids()
             .iter()
             .copied()
@@ -498,5 +540,43 @@ impl Worker {
                 _ => None,
             });
         facts
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// 1J is the Golf IV and the Bora.
+    const VIN: &str = "WVWZZZ1JZ2W123456";
+
+    #[test]
+    fn a_vin_of_several_models_names_them_until_the_owner_picks_one() {
+        let (facts, open, _) = used_car_identity(VIN, "");
+        let facts = facts.unwrap();
+        assert!(facts.vehicle.contains("Golf"), "{}", facts.vehicle);
+        assert!(facts.vehicle.contains("Bora"), "{}", facts.vehicle);
+
+        let found = catalog::match_vin(&decode_vin(VIN, 0));
+        let cars = found.candidates("");
+        assert!(cars.len() > 1);
+        for g in cars {
+            let key = format!("{}|{}|{}", g.brand, g.model, g.generation);
+            let (facts, packs, _) = used_car_identity(VIN, &key);
+            let facts = facts.unwrap();
+            assert_eq!(facts.vehicle, catalog::display_name(g));
+            assert_eq!((facts.year_from, facts.year_to), (g.year_from, g.year_to));
+            // Values are only read when they fit whatever the car is.
+            assert!(open.iter().all(|p| packs.contains(p)), "{key}");
+        }
+        // A model this VIN does not fit does not count.
+        let other = used_car_identity(VIN, "Audi|A2|8Z").0.unwrap();
+        assert_eq!(other.vehicle, facts.vehicle);
+    }
+
+    #[test]
+    fn a_vin_of_one_model_needs_no_word_of_the_owner() {
+        let facts = used_car_identity("WAUZZZ8Z02N000001", "").0.unwrap();
+        assert_eq!(facts.vehicle, "Audi A2 (8Z)");
     }
 }

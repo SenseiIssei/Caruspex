@@ -486,6 +486,7 @@ pub fn run() {
             commands::read_monitors,
             commands::read_lifetime,
             commands::run_health_check,
+            commands::picked_model,
             commands::run_used_car_check,
             commands::probe_adapter,
             commands::bruteforce_clear,
