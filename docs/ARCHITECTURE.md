@@ -126,7 +126,7 @@ The X-ray page (`app/src/pages/XrayPage.tsx`) shows the connected car, or any ge
 
 - `caruspex-vehicles` provides the facts: body type, dimensions, drivetrain layout, the socket spot.
 - `data/shapes/` holds one row per generation and body variant with what makes it recognisable (overhangs, glass,
-  roof line, lamps, grille). The rows are packed into the program (`caruspex_vehicles::shapes`, one byte per value)
+  roof line, lamps, grille, one wheel in the middle or two steered axles). The rows are packed into the program (`caruspex_vehicles::shapes`, one byte per value)
   and the interface gets only those of the car shown. A generation without a row is drawn with the plain body of its
   type and era.
 - `app/src/xray/shape.ts` turns both into the shape of the body, with defaults per body type and era for what a row
