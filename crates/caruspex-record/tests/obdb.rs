@@ -1444,9 +1444,22 @@ fn the_battery_state_comes_from_recorded_answers_of_the_model_year() {
     let pids = obdb_pack_pids(&citigo.id);
     assert!(pids.iter().any(|p| p.short_name == "SOC"));
     assert!(of("Škoda", "Citigo", 2020).is_empty());
+    // The charge and the cells of the Taycan that need the extended session
+    // are in the pack, the check takes only what it can read without one.
+    let taycan = obdb_packs_for("Porsche", "Taycan", 2022)[0];
+    let pids = obdb_pack_pids(&taycan.id);
+    assert!(pids.iter().any(|p| p.request == "22028C" && p.session != 0));
+    let values = of("Porsche", "Taycan", 2022);
+    assert!(
+        values
+            .iter()
+            .any(|(kind, request, _)| *kind == BatteryValue::Charge && request == "2208D2"),
+        "{values:?}"
+    );
     // Every pack: percent for the state, volts for the cells, both or none.
     for pack in obdb_packs() {
         let values = obdb_battery_values(pack);
+        assert!(values.iter().all(|(_, p)| p.session == 0), "{}", pack.id);
         let unit = |kind| {
             values
                 .iter()

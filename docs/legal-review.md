@@ -335,7 +335,9 @@ macOS, Android). This is a technical review against the licence texts and source
       10 01, 10 03, 3E and 22 through. Not tested on a real car.
       **Owner's decision (2026-12-23): the same for the Porsche Taycan** at its battery management (7E5), charger
       (744) and rear axle lock (71E), again read only: 167 values. The one such value of its climate control (746)
-      and five values of the charger whose recorded answers cannot be stay out. Not tested on a real car.
+      and five values of the charger whose recorded answers cannot be stay out. The values are OBDb's (CC BY-SA
+      4.0); the scaling of the battery current (22 1802) is from Rosenberger and others (CC BY 4.0, see point 17),
+      named in `data/obdb/ATTRIBUTION.md`. Not tested on a real car.
     - The make fallback for the 16 other OBDb models with empty sets and recorded answers (among them Skoda
       Octavia and Enyaq, Mitsubishi Lancer, Mazda CX-7, Volvo V70) stays off until each is checked by hand.
 12. **Counts of how common a car is (2026-12-10).** `data/popularity.csv` (written by `tools/coverage.py`, only used to

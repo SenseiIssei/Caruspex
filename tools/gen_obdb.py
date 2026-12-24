@@ -2495,6 +2495,9 @@ Some signals differ from OBDb on purpose, see tools/gen_obdb.py for the
 reasons. CORRECTIONS: {corrections_text()}. FIELD_FIXES: at the units 6A2, 6A6, 6A8
 and 6B4 of the cars on the technology of Peugeot and Citroen, the scaling of {FIXED_FIELDS} was
 corrected and that of {DROPPED_FIELDS} left out. REPO_FIXES: {repo_fixes_text()}.
+The scaling of 22 1802 (battery current) of the Porsche Taycan is from Rosenberger and
+others, World Electr. Veh. J. 2025, 16, 296, table A2, licensed under the
+[Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/) licence.
 The values of the MG that mean "no value" and their battery current were
 corrected as well, their motor torque left out (mg_fix). STANDARD_DIDS: where a signal set
 scales the identifiers 22 F42C, F45E, F423 or F40A otherwise than the

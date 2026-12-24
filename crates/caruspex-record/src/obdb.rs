@@ -645,7 +645,8 @@ pub enum BatteryValue {
 /// The state of the traction battery in a pack, each kind at most once and
 /// only what a recorded answer of a car backs: the used car check judges the
 /// battery by them. The two cell voltages come from the same answer or not at
-/// all, their difference counts.
+/// all, their difference counts. Values of the extended session are left out:
+/// the check never opens one, and they would take the place of a readable one.
 pub fn obdb_battery_values(pack: &ObdbPack) -> Vec<(BatteryValue, CustomPid)> {
     if !pack.ev || !pack.recorded {
         return Vec::new();
@@ -655,6 +656,10 @@ pub fn obdb_battery_values(pack: &ObdbPack) -> Vec<(BatteryValue, CustomPid)> {
     let mut out: Vec<(BatteryValue, CustomPid)> = Vec::new();
     for (i, command) in car.commands.iter().enumerate() {
         if command.mask & (1 << pack.segment) == 0 || command.untested & (1 << pack.segment) != 0 {
+            continue;
+        }
+        let head = car.text[command.at..].lines().next().unwrap_or("");
+        if head.split('\t').nth(4).is_some_and(|s| !s.is_empty()) {
             continue;
         }
         let mut add = |kind, n: usize, line| {
