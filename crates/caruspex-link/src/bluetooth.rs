@@ -122,8 +122,8 @@ pub fn scan_bluetooth_devices(milliseconds: u64) -> Result<Vec<BleDevice>, Strin
     let low_energy = crate::ble::scan_ble_devices(milliseconds);
     #[cfg(not(feature = "ble"))]
     let low_energy: Result<Vec<BleDevice>, String> = Err(caruspex_i18n::l(
-        "Dieser Rechner hat kein Bluetooth LE, das Caruspex nutzen kann.",
-        "This computer has no Bluetooth LE that Caruspex can use.",
+        "Dieses Gerät hat kein Bluetooth LE, das Caruspex nutzen kann.",
+        "This device has no Bluetooth LE that Caruspex can use.",
     )
     .to_string());
 

@@ -837,13 +837,18 @@ pub fn delete_all_data(app: AppHandle, state: State<'_, AppState>) -> Result<Vec
         cache: cache.as_deref(),
     };
     let left = state.problems.wipe(|| crate::wipe::delete_all(&places));
+    let mut left: Vec<String> = left.iter().map(|p| p.display().to_string()).collect();
+    // A run with a folder of its own does not touch those of the user.
+    if crate::profile_dir().is_none() {
+        left.extend(crate::settings::legacy::delete().err());
+    }
     if let Ok(mut trip) = state.trip.lock() {
         *trip = measure::Trip::default();
     }
     // Written at once: without the file the next start would take over the
     // settings of the Qt version again.
     save_settings(app, state, AppSettings::default())?;
-    Ok(left.iter().map(|p| p.display().to_string()).collect())
+    Ok(left)
 }
 
 // --- Connecting ------------------------------------------------------------------------------
@@ -1261,8 +1266,19 @@ pub fn read_lifetime(state: State<'_, AppState>) {
 }
 
 #[tauri::command]
+pub fn check_repairs(state: State<'_, AppState>, codes: Vec<String>) {
+    job(&state, Job::CheckRepairs(codes));
+}
+
+#[tauri::command]
 pub fn run_health_check(state: State<'_, AppState>, seconds: i32) {
     job(&state, Job::HealthCheck(seconds));
+}
+
+/// Which of the models its VIN fits the connected car is, as the owner said.
+#[tauri::command]
+pub fn picked_model(state: State<'_, AppState>, vin: String, model: String) {
+    job(&state, Job::PickedModel { vin, model });
 }
 
 /// The used car check; `papers_vin` is the VIN from the papers, may be empty.

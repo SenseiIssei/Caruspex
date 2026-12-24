@@ -27,7 +27,7 @@ docs/de/ for the German pages) and are copied into the site.
 
 The start page is index.md as well: home() takes its sections, in their
 order, and lays them out with home.html and home.css. The few words only that
-page has are in home.json, the glass car comes from car/ (render.mjs draws it
+page has are in home.json, the public sponsors come from sponsors.py, the glass car comes from car/ (render.mjs draws it
 with the app's own X-ray view). home.js makes the car follow the scrolling;
 the page is complete without it.
 
@@ -75,6 +75,9 @@ except ImportError:
 
 import tested  # noqa: E402  (the cars Caruspex has been tried with)
 from readme_languages import LANGUAGES, tested_text  # noqa: E402  (same list as the READMEs)
+
+sys.path.insert(0, HERE)
+import sponsors  # noqa: E402  (docs/site/sponsors.py)
 
 REPO = "https://github.com/SenseiIssei/Caruspex"
 BASE_URL = "https://senseiissei.github.io/Caruspex/"
@@ -136,10 +139,11 @@ SITE_KEYS = [
     "next",
     "improve",
     "footer",
+    "sponsors",
     "kofi",
 ]
 
-# The one place the site mentions Ko-fi: a quiet link in the footer.
+# Quiet links in the footer; the start page thanks the public sponsors.
 KOFI_URL = "https://ko-fi.com/senseiissei"
 
 LONG_DASHES = (chr(0x2014), chr(0x2013))
@@ -605,7 +609,9 @@ def catalogue() -> tuple[int, int]:
     return tuple(int(m.group(1).replace(".", "")) for m in rows)  # type: ignore[return-value]
 
 
-def home(lang: str, site: dict[str, str], titles: dict[str, str], body: str, problems: Problems) -> dict[str, str]:
+def home(
+    lang: str, site: dict[str, str], titles: dict[str, str], body: str, thanked: list[sponsors.Sponsor], problems: Problems
+) -> dict[str, str]:
     """The parts of home.html from the rendered index.md. The page must have
     its five sections and, under "What it does", one point per FEATURES."""
     where = f"content/{lang}/index.md"
@@ -711,6 +717,7 @@ def home(lang: str, site: dict[str, str], titles: dict[str, str], body: str, pro
         "join": html.escape(words["join"]),
         "join_text": html.escape(words["join_text"]),
         "report": html.escape(words["report"]),
+        "thanks": sponsors.section(thanked, html.escape(words["thanks"]), html.escape(words["thanks_text"])),
         "groups": groups,
     }
 
@@ -761,6 +768,8 @@ def page_html(
         "source": html.escape(site["source"]),
         "repo": REPO,
         "footer": html.escape(site["footer"]),
+        "sponsors": html.escape(site["sponsors"]),
+        "sponsors_url": sponsors.URL,
         "kofi": html.escape(site["kofi"]),
         "kofi_url": KOFI_URL,
         **(more or {}),
@@ -884,6 +893,7 @@ def build(out: str) -> Problems:
             if not home_words.get(code, {}).get(key, "").strip():
                 problems.add(f"home.json [{code}]", f"'{key}' is missing")
     release = version()
+    thanked = sponsors.load()
     built: list[str] = []  # languages whose pages were written
     root_description = ""
     if os.path.isdir(out):
@@ -941,7 +951,7 @@ def build(out: str) -> Problems:
             description = page_description(rendered[slug], site)
             with open(os.path.join(out, code, f"{slug}.html"), "w", encoding="utf-8", newline="\n") as f:
                 if slug == "index":
-                    more = home(code, site, titles, bodies[slug], problems)
+                    more = home(code, site, titles, bodies[slug], thanked, problems)
                     f.write(page_html(home_template, code, slug, site, titles, "", description, release, more))
                 else:
                     f.write(page_html(template, code, slug, site, titles, bodies[slug], description, release))
@@ -967,6 +977,7 @@ def build(out: str) -> Problems:
     os.makedirs(os.path.join(out, "fonts"))
     for name in ("PlusJakartaSans-ExtraBold.ttf", "OFL-PlusJakartaSans.txt"):
         shutil.copyfile(os.path.join(ROOT, "resources", "fonts", name), os.path.join(out, "fonts", name))
+    sponsors.write(out, thanked)
     os.makedirs(os.path.join(out, "car"))
     for name in CAR_LAYERS:
         shutil.copyfile(os.path.join(CAR, f"{name}.webp"), os.path.join(out, "car", f"{name}.webp"))

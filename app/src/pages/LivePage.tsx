@@ -25,12 +25,14 @@ import { fromShown, shownUnit, toShown, useUnits } from "../lib/units";
 import { navigate } from "../shell/nav";
 import { startLive, stopLive, useLiveRun } from "../state/liveRun";
 import { hasLimits, setLimit, setLimitSound, useLimits, useLimitSound } from "../state/liveLimits";
+import { lookBack, useLookBack } from "../state/lookBack";
 import { useSession, useSettings } from "../state/session";
 import { J1939LivePage } from "../components/J1939";
-import { qtFilters, stamp } from "./measure";
+import { qtFilters, saveReadings, stamp } from "./measure";
 import "./LivePage.css";
 
 const tr = translator("caruspex::LivePage");
+const tl = translator("caruspex::LookBack");
 
 // The fuel trims carry their explanation: short term PIDs 06 and 08, long
 // term 07 and 09 (banks 1 and 2).
@@ -284,6 +286,7 @@ function CarLivePage() {
   const [search, setSearch] = useState("");
   const [record, setRecord] = useState(true);
   const [canExport, setCanExport] = useState(false);
+  const lastMinutes = useLookBack();
   const [nothingChosen, setNothingChosen] = useState(false);
 
   const store = useRef(new SeriesStore()).current;
@@ -500,26 +503,6 @@ function CarLivePage() {
     if (path) await call("import_custom_csv", { path });
   };
 
-  const exportCsv = async () => {
-    if (recorded.length === 0) return;
-    const lines = [tr("Sekunde;PID;Messwert;Wert;Einheit")];
-    for (let i = 0; i < recorded.length; i++) {
-      const s = recorded.at(i);
-      const pid = `0x${s.pid.toString(16).padStart(2, "0")}`.toUpperCase();
-      lines.push(`${s.seconds.toFixed(2)};${pid};${s.name};${s.value.toFixed(3)};${s.unit}`);
-    }
-    try {
-      await call("save_text_file", {
-        title: tr("Aufzeichnung speichern"),
-        suggestedName: tr("messung_%1.csv", stamp()),
-        filters: qtFilters(tr("CSV (*.csv)")),
-        content: `${lines.join("\n")}\n`,
-      });
-    } catch {
-      toast(`${tr("Fehler")}: ${tr("Datei lässt sich nicht schreiben.")}`, "error", 6000);
-    }
-  };
-
   // Everything this car offers over mode 01, ticked or not.
   const exportPids = async () => {
     try {
@@ -603,9 +586,15 @@ function CarLivePage() {
         <Button icon="file" title={tr("Messwerte aus einer Torque-CSV-Datei hinzufügen")} onClick={() => void importValues()}>
           {tr("Eigene Werte laden")}
         </Button>
-        <Button icon="download" disabled={!canExport} onClick={() => void exportCsv()}>
-          {tr("Aufzeichnung speichern")}
-        </Button>
+        {canExport || !lastMinutes ? (
+          <Button icon="download" disabled={!canExport} onClick={() => void saveReadings(recorded)}>
+            {tr("Aufzeichnung speichern")}
+          </Button>
+        ) : (
+          <Button icon="download" title={tl("Caruspex merkt sich bei jeder Messung die letzten Minuten, höchstens zehn.")} onClick={() => void saveReadings(lookBack.last())}>
+            {tl("Letzte Minuten speichern")}
+          </Button>
+        )}
         <Button
           icon="download"
           disabled={!connected || supported.size === 0}

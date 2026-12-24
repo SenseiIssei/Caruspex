@@ -11,6 +11,13 @@ kept in git, as Tauri recommends.
 - **WLAN adapters** (ELM327 WiFi): plain TCP like on the desktop. While
   connected, the app binds its sockets to the WLAN, because a WLAN adapter
   has no internet and Android would otherwise send them out over mobile data.
+- **CAN interfaces over Wi-Fi** (SLCAN, and GVRET as on the Macchina A0 or an
+  ESP32RET board): "CAN interface", with the address of the board. The sockets
+  are bound to the WLAN here too. Only tried against simulated boards, not with
+  a real one.
+- **ENET adapters with their own Wi-Fi** (BMW and Mini from the F series on):
+  "ENET over Wi-Fi", after joining the network of the adapter. The same code as
+  with the network cable on a computer. Not tried with a real adapter or car.
 - **Demo car and recordings**: like on the desktop. A recording picked in the
   file dialog is copied into the app's cache and replayed from there.
 - **Classic Bluetooth** (serial port profile, most cheap ELM327 dongles): the
@@ -89,8 +96,10 @@ notifications of 20 bytes); the Kotlin side has not run on a phone yet.
 
 - **Measuring in the background**: when the app is not on the screen, Android
   slows it down or stops it.
-- **KKL cables** (K-line bit timing over USB) and **CAN interfaces**: the
-  choices are hidden on the phone.
+- **KKL cables** (K-line bit timing over USB): the choice is hidden on the
+  phone.
+- **CAN interfaces on the USB socket** of the phone, and **network cables**
+  (ENET, DoIP) on a USB network adapter. Both have a way over Wi-Fi, see above.
 - The app has no own updater on Android; it shows that a newer version exists
   and opens the release page.
 

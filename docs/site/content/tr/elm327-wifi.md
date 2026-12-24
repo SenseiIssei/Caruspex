@@ -6,7 +6,7 @@ Bazı adaptörler kendi Wi-Fi ağlarını açar. Bilgisayar bu ağa katılır ve
 
 1. Adaptörü takın ve kontağı açın. Birkaç saniye sonra bir Wi-Fi ağı görünür; adı çoğu zaman `WiFi_OBDII`, `V-LINK` ya da üreticinin adıdır.
 2. Bilgisayarınızla bu ağa katılın. Ağın interneti yoktur, bu yüzden sisteminiz bağlantının sınırlı olduğu konusunda uyarabilir: bu normaldir.
-3. Caruspex'te **Bağlan** sayfasında **Wi-Fi** seçin. Çoğu adaptör `192.168.0.10` adresini ve `35000` portunu kullanır; bu önceden ayarlıdır. Sizinki başka bir adres kullanıyorsa (örneğin `192.168.4.1`), bunu `address:port` biçiminde yazın.
+3. Caruspex'te **Bağlan** sayfasında **Wi-Fi** seçin. Çoğu adaptör `192.168.0.10` adresini ve `35000` portunu kullanır; bu önceden ayarlıdır. Böyle bırakırsanız Caruspex bilinen diğer adresleri de dener. Sizinki başka bir adres kullanıyorsa (örneğin `192.168.4.1`), bunu `address:port` biçiminde yazın.
 
 ## İpuçları
 

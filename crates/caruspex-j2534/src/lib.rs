@@ -11,14 +11,17 @@
 //! The texts here are not translated: they are driver details that
 //! caruspex-net puts behind its own messages.
 
-// Only the DLL module (loading the driver, calling it, the message buffers)
-// and the pipe server of the bridge may use unsafe.
+// Only the DLL module (loading the driver, calling it, the message buffers),
+// the pipe server of the bridge and the access list of its pipe may use
+// unsafe.
 #![deny(unsafe_code)]
 
 mod api;
 mod bridge;
 #[cfg(windows)]
 mod dll;
+#[cfg(windows)]
+pub mod pipe_access;
 mod wire;
 
 pub use api::{Ioctl, IoctlOut, Message, PassThru, constants, is_32bit_dll};

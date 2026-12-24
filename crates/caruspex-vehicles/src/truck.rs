@@ -3,7 +3,8 @@
 //! Heavy vehicles put every control unit on a J1939 bus (29-bit CAN). In
 //! North America the diagnostic socket is the round 9-pin Deutsch plug of
 //! SAE J1939-13: the black type 1 runs at 250 kbit/s, the green type 2
-//! (from about 2016) at 500 kbit/s and also takes the older black plug.
+//! (from about 2016) at 500 kbit/s. The green plug fits both sockets, the
+//! black one only the black socket.
 //! European trucks since Euro 6 mostly have the 16-pin socket of the cars,
 //! with J1939 on its CAN pins, and 24 V on pin 16.
 //!
@@ -29,8 +30,8 @@ pub fn speaks_j1939(g: &VehicleGeneration, year: i32) -> bool {
 /// The two 9-pin sockets and the cable, in a few sentences.
 pub fn plug_text() -> &'static str {
     l(
-        "Runde 9-polige Diagnosebuchse (Deutsch, SAE J1939-13) im Fahrerhaus, meist unter dem Armaturenbrett auf der Fahrerseite. Schwarze Buchse (Typ 1): 250 kbit/s. Grüne Buchse (Typ 2, ab etwa 2016): 500 kbit/s, sie nimmt auch den schwarzen Stecker. Ein Adapterkabel von 9 Polen auf eine 16-polige OBD-Kupplung verbindet den Adapter.",
-        "Round 9-pin diagnostic socket (Deutsch, SAE J1939-13) in the cab, usually under the dashboard on the driver side. Black socket (type 1): 250 kbit/s. Green socket (type 2, from about 2016): 500 kbit/s, it also takes the black plug. An adapter cable from 9 pins to a 16-pin OBD female connects the adapter.",
+        "Runde 9-polige Diagnosebuchse (Deutsch, SAE J1939-13) im Fahrerhaus, meist unter dem Armaturenbrett auf der Fahrerseite. Schwarze Buchse (Typ 1): 250 kbit/s. Grüne Buchse (Typ 2, ab etwa 2016): 500 kbit/s, sie nimmt nur den grünen Stecker, der auch in die schwarze Buchse passt. Ein Adapterkabel von 9 Polen auf eine 16-polige OBD-Kupplung verbindet den Adapter.",
+        "Round 9-pin diagnostic socket (Deutsch, SAE J1939-13) in the cab, usually under the dashboard on the driver side. Black socket (type 1): 250 kbit/s. Green socket (type 2, from about 2016): 500 kbit/s, it takes only the green plug, which fits the black socket too. An adapter cable from 9 pins to a 16-pin OBD female connects the adapter.",
     )
 }
 

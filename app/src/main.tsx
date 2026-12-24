@@ -18,6 +18,7 @@ import { openDevPage } from "./shell/nav";
 import { isPageId } from "./shell/pages";
 import { loadGarage } from "./state/garage";
 import { startLiveLimits } from "./state/liveLimits";
+import { startLookBack } from "./state/lookBack";
 import { startReadAll } from "./state/readAll";
 import { session, settingsStore, startSession } from "./state/session";
 import "./styles/theme.css";
@@ -48,6 +49,7 @@ async function boot(): Promise<void> {
   startSession();
   startReadAll();
   startLiveLimits();
+  startLookBack();
   await loadGarage();
 
   const root = document.getElementById("root");

@@ -86,8 +86,8 @@
  },
  {
   "id": "c267",
-  "de": "BMW-Rundstecker mit 20 Polen im Motorraum. Ein ELM327 versteht ihn nicht, dafür braucht es ein BMW-Diagnosegerät.",
-  "en": "BMW round 20-pin plug in the engine bay. An ELM327 does not understand it, that takes a BMW diagnostic tool."
+  "de": "BMW-Rundstecker mit 20 Polen im Motorraum. Ein ELM327 versteht ihn nicht.",
+  "en": "BMW round 20-pin plug in the engine bay. An ELM327 does not understand it."
  },
  {
   "id": "c268",

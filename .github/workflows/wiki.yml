@@ -1,0 +1,75 @@
+name: Wiki
+
+# Copies docs/wiki to the GitHub wiki, which is a git repository of its own.
+# tools/wiki.py fills in the numbers and turns the links into full addresses,
+# so this also runs when one of the files it reads from changes.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/wiki/**"
+      - "tools/wiki.py"
+      - "tools/tested.py"
+      - "tools/readme_blocks.json"
+      - "tools/readme_languages.py"
+      - "data/tested.json"
+      - "data/obd_sockets.csv"
+      - "crates/caruspex-vehicles/src/generated/catalog.rs"
+      - "crates/caruspex-data/src/generated/ecu_rows.rs"
+      - "crates/caruspex-cli/src/usage.txt"
+      - "Cargo.toml"
+      - ".github/workflows/wiki.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wiki
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish the wiki
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # to push to the wiki; there is no narrower right for it
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Build and check the pages
+        run: python -I tools/wiki.py --out "$RUNNER_TEMP/pages"
+
+      # Only this step sees the token, and git gets it through the environment,
+      # so it stands in no file and no command line. The wiki has no repository
+      # until its first page was saved on the website once.
+      - name: Push them to the wiki
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          echo "::add-mask::$auth"
+          export GIT_CONFIG_COUNT=1
+          export GIT_CONFIG_KEY_0="http.$GITHUB_SERVER_URL/.extraheader"
+          export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth"
+          git clone --quiet --depth 1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.wiki.git" "$RUNNER_TEMP/wiki"
+          cd "$RUNNER_TEMP/wiki"
+          git rm -rq --ignore-unmatch .
+          cp -r "$RUNNER_TEMP"/pages/. .
+          git add -A
+          if git diff --cached --quiet; then
+            echo "The wiki is already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --quiet -m "Update from $GITHUB_REPOSITORY@${GITHUB_SHA::8}"
+          git push --quiet origin HEAD

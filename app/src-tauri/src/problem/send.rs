@@ -23,7 +23,10 @@ pub enum Outcome {
     Refused,
     /// There is no receiver any more.
     Gone,
-    /// No internet, or the receiver is busy: try again another time.
+    /// The server answers but takes nothing at the moment: try again another
+    /// time.
+    Busy,
+    /// No internet, or something else answered: try again another time.
     Later,
 }
 
@@ -58,6 +61,7 @@ fn outcome(status: u16, answer: &str) -> Outcome {
         200 | 201 => number(answer).map_or(Outcome::Later, Outcome::Taken),
         410 => Outcome::Gone,
         400 | 413 | 415 | 422 => Outcome::Refused,
+        429 | 500..=599 => Outcome::Busy,
         _ => Outcome::Later,
     }
 }
@@ -232,8 +236,8 @@ mod tests {
         assert_eq!(outcome(200, "<html>Log in to this Wi-Fi"), Outcome::Later);
         assert_eq!(outcome(410, ""), Outcome::Gone);
         assert_eq!(outcome(413, ""), Outcome::Refused);
-        assert_eq!(outcome(429, ""), Outcome::Later);
-        assert_eq!(outcome(503, ""), Outcome::Later);
+        assert_eq!(outcome(429, ""), Outcome::Busy);
+        assert_eq!(outcome(503, ""), Outcome::Busy);
         assert_eq!(outcome(302, ""), Outcome::Later);
     }
 

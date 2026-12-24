@@ -14,13 +14,14 @@ import { t, translator } from "../i18n";
 import { useAppEvent } from "../lib/hooks";
 import { isIos } from "../lib/platform";
 import { emitApp } from "../lib/store";
-import { bodyStyleFor, identifyGeneration } from "../lib/vehicleIdentity";
+import { bodyStyleFor, identifyGeneration, vinHits } from "../lib/vehicleIdentity";
 import { navigate } from "../shell/nav";
 import { startYear } from "./connect/shared";
 import { setProMode, useSession } from "../state/session";
 import "./VehiclesPage.css";
 
 const tr = translator("caruspex::VehiclesPage");
+const tu = translator("caruspex::Usability");
 const tb = translator("caruspex::BmwPage");
 
 // ObdSupport: 0 None, 1 Manufacturer, 2 Kkl, 3 Partial, 4 Full.
@@ -123,6 +124,16 @@ export default function VehiclesPage() {
     },
     [showDetail],
   );
+
+  // Nothing picked: the picture, year and recalls of the last car go.
+  const clearSelection = useCallback(() => {
+    detailTurn.current++;
+    currentRef.current = null;
+    yearRef.current = 0;
+    setCurrent(null);
+    setYear(0);
+    setDetail(null);
+  }, []);
 
   // Fills the list and selects its first entry, like setCurrentRow(0).
   const showList = useCallback(
@@ -238,31 +249,24 @@ export default function VehiclesPage() {
         }
         const match = await call("match_vin", { vin: text });
         setVinResult({ info, match });
-        if (match.narrowed) {
+        const hits = vinHits(match);
+        if (hits) {
+          // Show what fits the number, without running a text search.
           searchTurn.current++;
+          setQuery(hits.pick?.model ?? "");
           setBrand("");
           setModel("");
           setModelList([]);
-          setResults(match.alternatives);
+          setResults(hits.list);
           setCountText(tr("Treffer zur Fahrgestellnummer"));
-        }
-        if (match.generation) {
-          // Show the match and its alternatives, without running a text search.
-          searchTurn.current++;
-          setQuery(match.generation.model);
-          setBrand("");
-          setModel("");
-          setModelList([]);
-          const list = [match.generation, ...match.alternatives.filter((g) => g.id !== match.generation!.id)];
-          setResults(list);
-          setCountText(tr("Treffer zur Fahrgestellnummer"));
-          selectGeneration(match.generation, match.year > 0 ? clampYear(match.generation, match.year) : undefined);
+          if (hits.pick) selectGeneration(hits.pick, match.year > 0 ? clampYear(hits.pick, match.year) : undefined);
+          else clearSelection();
         }
       } catch {
         setVinResult(null);
       }
     },
-    [selectGeneration],
+    [clearSelection, selectGeneration],
   );
 
   const showVin = useCallback(
@@ -331,6 +335,7 @@ export default function VehiclesPage() {
         >
           <TextInput
             className="vehicles-vin-input mono ltr"
+            aria-label={t("caruspex::Report", "Fahrgestellnummer")}
             value={vinText}
             onChange={setVinText}
             placeholder="WAUZZZ8Z12A123456"
@@ -402,6 +407,7 @@ export default function VehiclesPage() {
             <input
               className="input"
               type="search"
+              aria-label={tu("Auto suchen")}
               value={query}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder={tr("Golf 4, A2, E46, W203, Octavia 2008, Model 3 ...")}
@@ -410,12 +416,14 @@ export default function VehiclesPage() {
           </div>
           <div className="vehicles-browse">
             <Select
+              aria-label={tu("Marke")}
               value={brand}
               options={[{ value: "", label: t("caruspex::LexiconPage", "Alle Marken") }, ...brandList.map((b) => ({ value: b, label: b }))]}
               onChange={(v) => void browseBrand(v)}
             />
             {brand ? (
               <Select
+                aria-label={tu("Modell")}
                 value={model}
                 options={[{ value: "", label: tr("Alle Modelle") }, ...modelList.map((m) => ({ value: m, label: m }))]}
                 onChange={(v) => void browseModel(v)}
@@ -447,7 +455,7 @@ export default function VehiclesPage() {
             <p className="subtle vehicles-sub">{detail.subtitle}</p>
             <div className="row wrap-row">
               <span className="hint">{tr("Baujahr")}</span>
-              <NumberInput className="vehicles-year" value={year} min={firstYear} max={lastYear} onChange={changeYear} />
+              <NumberInput className="vehicles-year" label={tr("Baujahr")} value={year} min={firstYear} max={lastYear} onChange={changeYear} />
               <Pill tone={tone}>{detail.diagnosis.supportName}</Pill>
             </div>
             <p className="vehicles-diagnosis">{detail.diagnosis.diagnosisText}</p>

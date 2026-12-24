@@ -232,7 +232,7 @@
 "u977": "Sessietype voor basisinstellingen: 0x%1",
 "u978": "Adaptatiekanaal %1 is ingesteld op %2.",
 "u979": "Componentbewaking uitgelezen: %1 tests, %2 O2-sensortests.",
-"u980": "Geen poort gevonden. Zit de adapter in de computer en is de Bluetooth-adapter gekoppeld?",
+"u980": "Geen poort gevonden. Is de adapter ingestoken en is de Bluetooth-adapter gekoppeld?",
 "u981": "%1 wordt geprobeerd ...",
 "u982": "Geen enkele ELM327 antwoordde op een poort. Staat het contact aan en zit de adapter goed erin?",
 "u983": "Maak eerst verbinding om de adaptertest uit te voeren.",

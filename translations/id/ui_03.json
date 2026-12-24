@@ -229,7 +229,7 @@
 "u977": "Tipe sesi untuk pengaturan dasar: 0x%1",
 "u978": "Kanal adaptasi %1 diatur ke %2.",
 "u979": "Pemantauan komponen dibaca: %1 tes, %2 tes sensor O2.",
-"u980": "Tidak ada port ditemukan. Apakah adaptor tercolok ke komputer, dan apakah adaptor Bluetooth sudah dipasangkan?",
+"u980": "Tidak ada port ditemukan. Apakah adaptor sudah tercolok, dan apakah adaptor Bluetooth sudah dipasangkan?",
 "u981": "Mencoba %1 ...",
 "u982": "Tidak ada ELM327 yang menjawab di port mana pun. Apakah kunci kontak menyala dan adaptor tercolok dengan benar?",
 "u983": "Sambungkan dulu untuk menjalankan tes adaptor.",

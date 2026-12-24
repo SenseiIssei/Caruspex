@@ -5,7 +5,7 @@
     "protocol": "ISO 15765-4 (CAN 11/500)",
     "can": true
   },
-  "score": 25,
+  "score": 50,
   "grade": "yellow",
   "summary": "6 points should be looked at soon. None of them is an immediate danger. 6 checks were not possible for lack of data.",
   "checksRun": 5,
@@ -42,7 +42,7 @@
       "area": "faults",
       "title": "P0171 System too lean - bank 1",
       "explanation": "This fault is stored.",
-      "advice": "Have it checked when convenient. The fault list shows typical causes."
+      "advice": "You can keep driving, but have it looked at in the next few weeks. The fault memory shows typical causes."
     },
     {
       "id": "fault:P0420",
@@ -50,7 +50,15 @@
       "area": "faults",
       "title": "P0420 Catalyst system efficiency below threshold - bank 1",
       "explanation": "This fault is stored.",
-      "advice": "Have it checked when convenient. The fault list shows typical causes."
+      "advice": "You can keep driving, but have it looked at in the next few weeks. The fault memory shows typical causes."
+    },
+    {
+      "id": "fault:P0300",
+      "level": "warning",
+      "area": "faults",
+      "title": "P0300 Random/multiple cylinder misfire detected",
+      "explanation": "This fault is only pending: the control unit noticed it once but has not confirmed it yet. If it shows up again on the next trips, it gets stored for good.",
+      "advice": "You can keep driving, but have it looked at in the next few weeks. The fault memory shows typical causes."
     },
     {
       "id": "mil",
@@ -61,19 +69,11 @@
       "advice": "The fault list shows the reason. If the lamp flashes while driving, ease off at once and stop soon: that means heavy misfires that can destroy the catalytic converter."
     },
     {
-      "id": "readiness",
-      "level": "warning",
-      "area": "readiness",
-      "title": "2 readiness monitors not complete",
-      "explanation": "Not complete yet: Evaporative system, EGR / variable valve timing. The car has not finished these self-tests since the fault memory was last cleared (or since the battery was disconnected). That alone is not a defect, as long as no faults are stored.",
-      "advice": "As a rule of thumb for the emissions test: a petrol car is often accepted with one incomplete monitor (that is the US EPA rule for model year 2001 and later), with several usually not. The exact rules depend on the country and the testing station. The safest way is to do the matching drives first (see the drive cycle help) and check again afterwards."
-    },
-    {
       "id": "mode06:21:80",
       "level": "warning",
       "area": "monitoring",
-      "title": "Test failed: Catalyst bank 1: Test 0x80 (manufacturer-specific)",
-      "explanation": "The control unit measured this value outside its limits. A fault code usually follows soon. Measured 0.820 , allowed 0.000 to 0.602.",
+      "title": "Value outside its limits: Catalyst bank 1",
+      "explanation": "The control unit measured this value outside its limits. A fault code usually follows soon. Catalyst bank 1: Test 0x80 (manufacturer-specific): measured 0.820 , allowed 0.000 to 0.602.",
       "advice": "Have the component checked before the warning lamp comes on."
     },
     {
@@ -85,12 +85,12 @@
       "advice": "Have the spark plugs and ignition coils checked."
     },
     {
-      "id": "fault:P0300",
+      "id": "readiness",
       "level": "info",
-      "area": "faults",
-      "title": "P0300 Random/multiple cylinder misfire detected",
-      "explanation": "This fault is only pending: the control unit noticed it once but has not confirmed it yet. If it shows up again on the next trips, it gets stored for good.",
-      "advice": "Keep an eye on it. If it comes back after clearing, look into it more closely."
+      "area": "readiness",
+      "title": "2 readiness monitors not complete",
+      "explanation": "Not complete yet: Evaporative system, EGR / variable valve timing. The car has not finished these self-tests since the fault memory was last cleared (or since the battery was disconnected). That alone is not a defect, as long as no faults are stored. At the emissions test, a petrol car is often accepted with one incomplete monitor (that is the rule in the USA), with several usually not. The exact rules depend on the country and the testing station.",
+      "advice": "These are checks the car runs by itself while driving. Before an emissions test, do the matching drives and check again."
     }
   ],
   "notChecked": [

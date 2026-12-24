@@ -5,7 +5,7 @@
 import { call } from "../api";
 import type { VehicleRecall, VehicleRecalls } from "../api";
 import { locale, translator } from "../i18n";
-import { RENAMED, identifyVin, modelKey } from "../lib/vehicleIdentity";
+import { currentKey, identifyVin, modelKey } from "../lib/vehicleIdentity";
 import { findCar } from "./garage";
 
 const tr = translator("caruspex::Recalls");
@@ -18,7 +18,7 @@ export async function recallsOfVin(vin: string, modelYear: number): Promise<Vehi
   const saved = findCar(vin)?.model ?? "";
   const { generation, choices, year } = await identifyVin(vin, saved);
   if (!generation) return null;
-  if (choices.length > 0 && modelKey(generation) !== (RENAMED[saved] ?? saved)) return null;
+  if (choices.length > 0 && modelKey(generation) !== currentKey(saved)) return null;
   return call("vehicle_recalls", { generationId: generation.id, year: modelYear > 0 ? modelYear : year });
 }
 
@@ -49,6 +49,8 @@ export function recallDanger(r: VehicleRecall): string {
   return parts.join(". ");
 }
 
+// `count` with those of the other country: "none" above a list of them would
+// contradict it.
 export function recallsNotice(count: number): string {
   return count > 0
     ? tr(

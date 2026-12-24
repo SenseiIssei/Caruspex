@@ -15,6 +15,7 @@ import { BodyStyles } from "../lib/vehicleIdentity";
 import "./LexiconPage.css";
 
 const tr = translator("caruspex::LexiconPage");
+const tu = translator("caruspex::Usability");
 const FP = "caruspex::FaultsPage";
 
 // Filling thousands of rows at once would stall the window; the first few
@@ -188,13 +189,14 @@ export default function LexiconPage() {
           <input
             className="input"
             type="search"
+            aria-label={tu("Fehlercode suchen")}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={tr("P0301, Lambdasonde, Zylinder 3 ...")}
             spellCheck={false}
           />
         </div>
-        <Select className="lexicon-family" value={family} options={familyOptions} onChange={setFamily} />
+        <Select className="lexicon-family" aria-label={tu("Marke")} value={family} options={familyOptions} onChange={setFamily} />
         <span className="subtle lexicon-count num">
           {hits.length > shown ? tr("%1 Treffer, die ersten %2 gezeigt", hits.length, shown) : tr("%1 von %2 Codes", hits.length, entries.length)}
         </span>

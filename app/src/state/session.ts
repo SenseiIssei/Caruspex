@@ -28,9 +28,11 @@ import { FrameNotifier } from "../lib/frames";
 import { createStore, emitApp, useStore } from "../lib/store";
 import { warningTone } from "../lib/tone";
 import { withoutGone } from "../lib/unitFaults";
-import { identifyVin, modelKey, type IdentifiedVehicle } from "../lib/vehicleIdentity";
+import { gradeCaption, type Grade } from "../lib/rating";
+import { RENAMED, identifyVin, modelKey, type IdentifiedVehicle } from "../lib/vehicleIdentity";
 import { addCheck, addLimits, findCar, garageStore, isoNow, latestOdometer, rememberConnection, serviceStatus, setModel, touchCar } from "./garage";
 import { limitStore } from "./liveLimits";
+import { noteCleared, noteReturned } from "./repairs";
 
 const MW = "caruspex::MainWindow";
 
@@ -285,6 +287,7 @@ function scoreForGarage(): number {
 export function recordCheck(): void {
   const s = session.get();
   if (!s.vin || !s.haveFaults) return;
+  noteReturned(s.vin, s.faults);
   addCheck(s.vin, {
     when: isoNow(),
     score: scoreForGarage(),
@@ -371,9 +374,16 @@ async function sayAlarmNotice(brand: string): Promise<void> {
   if (text) await confirm({ title: t(MW, "Vor dem Auslesen"), text, confirm: t(MW, "Verstanden"), icon: "alert" });
 }
 
+// The checks look up packs and target values for the model as well.
+function tellModel(vin: string, model: string): void {
+  void call("picked_model", { vin, model: RENAMED[model] ?? model }).catch(() => undefined);
+}
+
 async function onVin(vin: string): Promise<void> {
+  const saved = findCar(vin)?.model;
+  if (saved) tellModel(vin, saved);
   // Recognise the car: name, picture and the brand for maker codes.
-  const car = await identifyVin(vin, findCar(vin)?.model);
+  const car = await identifyVin(vin, saved);
   if (session.get().vin !== vin) return;
   session.set({ identity: car });
   void sayAlarmNotice(car.codeBrand || car.brand);
@@ -393,6 +403,7 @@ export async function chooseModel(g: VehicleGenerationInfo): Promise<void> {
   session.set({ identity: car });
   touchCar(vin, car.title, car.subtitle, car.body);
   setModel(vin, modelKey(g));
+  tellModel(vin, modelKey(g));
 }
 
 // The VIN of the car a lost connection belonged to, null without a break.
@@ -481,6 +492,12 @@ export function startSession(): void {
       haveFaults: true,
     }));
     recordCheck();
+  });
+
+  // The list still shows what stood in the memory; the new one follows.
+  on("memory_cleared", () => {
+    const { vin, faults } = session.get();
+    if (vin) noteCleared(vin, faults);
   });
 
   on("new_faults", ({ rows, before }) => {
@@ -579,9 +596,8 @@ export function startSession(): void {
     }
     session.set({ healthFindings: row.findings });
     fullCheck = { vin: session.get().vin, score: row.score, codes: codesNow(), at: Date.now() };
-    const caption = row.grade === 0 ? t(MW, "Gut in Schuss") : row.grade === 1 ? t(MW, "Braucht Pflege") : t(MW, "Bitte ansehen");
     toast(t(MW, "Gesundheitscheck fertig: %1 Punkte.", row.score), row.grade === 0 ? "success" : "warning");
-    emitApp("dashboard:health", { score: row.score, caption, findings: row.findings });
+    emitApp("dashboard:health", { score: row.score, caption: gradeCaption(row.grade as Grade), findings: row.findings });
   });
 
   garageStore.subscribe(() => remindServices(false));

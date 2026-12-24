@@ -91,7 +91,7 @@
  "c-truck19-90": "Tekanan di sirkuit pendingin.",
  "c-truck19-91": "Tekanan di tangki penampung sistem udara.",
  "c-truck19-92": "Dicadangkan, belum ditetapkan oleh standar",
- "c-truck19-93": "Soket diagnosis bulat 9 pin (Deutsch, SAE J1939-13) di kabin, biasanya di bawah dasbor sisi pengemudi. Soket hitam (tipe 1): 250 kbit/s. Soket hijau (tipe 2, sejak sekitar 2016): 500 kbit/s, juga bisa menerima colokan hitam. Kabel adaptor dari 9 pin ke soket OBD 16 pin betina menghubungkan adaptor.",
+ "c-truck19-93": "Soket diagnosis bulat 9 pin (Deutsch, SAE J1939-13) di kabin, biasanya di bawah dasbor sisi pengemudi. Soket hitam (tipe 1): 250 kbit/s. Soket hijau (tipe 2, sejak sekitar 2016): 500 kbit/s, hanya menerima colokan hijau, yang juga cocok di soket hitam. Kabel adaptor dari 9 pin ke soket OBD 16 pin betina menghubungkan adaptor.",
  "c-truck19-94": "SAE J1939 (29 bit, 250 kbaud)",
  "c-truck19-95": "Gigi yang dipilih",
  "c-truck19-96": "Kasus khusus, lihat dokumentasi pabrikan",

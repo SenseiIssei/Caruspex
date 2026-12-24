@@ -2,7 +2,7 @@
 // VIN, with the history of its checks, its trips, a fuel log and its service
 // plan. The backend only stores the file; the rules live here.
 import { call } from "../api";
-import type { ConnectRoute, GarageBoard, GarageCar, GarageCheck, GarageFuel, GarageScan, GarageService, GarageTrip, MonitorRow } from "../api";
+import type { ConnectRoute, GarageBoard, GarageCar, GarageCheck, GarageCleared, GarageFuel, GarageScan, GarageService, GarageTrip, MonitorRow } from "../api";
 import { t, tn } from "../i18n";
 import { createStore, useStore } from "../lib/store";
 import { distance } from "../lib/units";
@@ -484,6 +484,44 @@ function joinScans(mine: GarageScan[], more: GarageScan[]): GarageScan[] {
     .slice(-MAX_SCANS);
 }
 
+// What the owner said about a car and how it was connected, out of a backup.
+// The file may come from anywhere: a wrong type would make the backend refuse
+// the whole garage, and a path on another computer would be asked for.
+function ownWords(c: Partial<GarageCar>): Partial<GarageCar> {
+  const out: Partial<GarageCar> = {};
+  const text = (v: unknown): v is string => typeof v === "string" && v !== "";
+  if (text(c.model)) out.model = c.model;
+  if (text(c.xrayModel) && /\.(glb|gltf)$/i.test(c.xrayModel) && !/^[\\/]{2}/.test(c.xrayModel)) {
+    out.xrayModel = c.xrayModel;
+    if (c.xrayModelTurned === true) out.xrayModelTurned = true;
+  }
+  const way = c.connection;
+  if (way && REMEMBERED_KINDS.includes(way.kind) && text(way.device)) {
+    const count = (v: unknown): v is number => Number.isInteger(v) && (v as number) > 0;
+    out.connection = {
+      kind: way.kind,
+      device: way.device,
+      ...(count(way.baud) ? { baud: way.baud } : {}),
+      ...(count(way.kinds) ? { kinds: way.kinds } : {}),
+      ...(text(way.protocol) ? { protocol: way.protocol } : {}),
+      ...(text(way.name) ? { name: way.name } : {}),
+      ...(text(way.adapter) ? { adapter: way.adapter } : {}),
+      ...(text(way.when) ? { when: way.when } : {}),
+    };
+  }
+  return out;
+}
+
+// The last clearing out of a backup, with the same care.
+function clearing(c: Partial<GarageCleared> | undefined): Pick<GarageCar, "cleared"> {
+  const text = (v: unknown): v is string => typeof v === "string" && v !== "";
+  if (!c || !text(c.when) || !Array.isArray(c.codes)) return {};
+  const codes = c.codes
+    .filter((x) => x && text(x.code))
+    .map((x) => ({ code: x.code, text: text(x.text) ? x.text : "", ...(text(x.back) ? { back: x.back } : {}) }));
+  return codes.length > 0 ? { cleared: { when: c.when, codes } } : {};
+}
+
 // Merges by VIN; for a car that exists already, entries are added, nothing
 // is removed but scans past the last ten. Returns the number of cars, or
 // throws with the parse error.
@@ -506,6 +544,8 @@ export function importGarage(text: string): number {
       ...(c.scans?.length ? { scans: joinScans([], c.scans) } : {}),
       ...(Array.isArray(c.boards) && c.boards.length ? { boards: c.boards } : {}),
       ...(c.limits?.times?.length ? { limits: joinLimits({ times: [], tests: [] }, c.limits) } : {}),
+      ...ownWords(c),
+      ...clearing(c.cleared),
     }));
   const cars = structuredClone(garageStore.get().cars);
   let count = 0;
@@ -524,7 +564,14 @@ export function importGarage(text: string): number {
     for (const s of car.services) if (!mine.services.some((m) => m.id === s.id)) mine.services.push(s);
     if (car.scans) mine.scans = joinScans(mine.scans ?? [], car.scans);
     if (car.limits) mine.limits = joinLimits(mine.limits, car.limits);
+    if (car.cleared && car.cleared.when > (mine.cleared?.when ?? "")) mine.cleared = car.cleared;
     if (car.boards) mine.boards ??= car.boards;
+    if (car.model) mine.model ||= car.model;
+    if (car.connection) mine.connection ??= car.connection;
+    if (car.xrayModel && !mine.xrayModel) {
+      mine.xrayModel = car.xrayModel;
+      if (car.xrayModelTurned) mine.xrayModelTurned = true;
+    }
     count++;
   }
   commit(cars);

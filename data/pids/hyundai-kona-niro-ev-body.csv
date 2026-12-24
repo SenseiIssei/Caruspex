@@ -1,0 +1,55 @@
+# Hyundai Kona Electric and Kia e-Niro (Niro EV), first generation, model years
+# 2018 to 2022: doors, belts, lights, gear and drive mode. The battery is in
+# hyundai-kona-niro-ev.csv, the rest comes with the OBDb packs of the cars. A
+# pack of its own, so that the battery page does not ask four more units.
+#
+# A is the first byte after the echoed 62 xx xx or 61 xx. OVMS counts bytes per
+# CAN frame: in service 22 frame 1 byte 0 is D here, in service 21 it is E, every
+# later frame adds seven bytes.
+#
+# Sources:
+#   OVMS   github.com/openvehicles/Open-Vehicle-Monitoring-System-3,
+#          vehicle/OVMS.V3/components/vehicle_kianiroev/src/kn_can_poll.cpp at
+#          commit 7470869a2db574ad1fab962a3cae4f22e6cf1385 (MIT, see
+#          data/pids/LICENSE-OVMS)
+#   evDash github.com/nickn17/evDash, src/CarKiaEniro.cpp at commit
+#          0f4ca249ff10b539558fa158b4b52b1f8e5f3e1f (MIT, see
+#          data/pids/LICENSE-evDash)
+# The answers evDash keeps for its demo fit: 7E2 2101 has 28 in F and 7D1 22C101
+# has 04 in I, both D; 770 22BC03 is EE.. with every door shut, 60 in F with
+# the ignition on.
+# Not listed: the bonnet, the tailgate, the front passenger's door and the rear
+# doors, which evDash reads from other bits of 22 BC03 than OVMS; the odometer 7C6 22A020 (km or miles, the answer does not say
+# which; 22B002 in the OBDb packs has both), and the charger (7E5 21) and motor
+# (7E3 2102) values, which contradict the ones the program already has.
+# Not tested on a car by us.
+#
+#@ id: hyundai-kona-niro-ev-body
+#@ title_de: Hyundai Kona Elektro und Kia e-Niro (2018 bis 2022), Türen, Gurte, Licht und Fahrstufe
+#@ title_en: Hyundai Kona Electric and Kia e-Niro (2018 to 2022), doors, belts, lights and gear
+#@ category: custom
+#@ match: Hyundai|Kona|2018-2022
+#@ match: Kia|Niro|2018-2022
+Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header,Response,Name DE,ShortName DE
+# Source: OVMS kn_can_poll.cpp, IncomingIGMP 0xbc03 frame 1 byte 1
+Driver's door open (1 = yes),Driver door,22BC03,{E:5},0,1,,770,778,Fahrertür offen (1 = ja),Fahrertür
+# Source: OVMS kn_can_poll.cpp, IncomingIGMP 0xbc03 frame 1 byte 2
+Driver's seat belt fastened (1 = yes),Driver belt,22BC03,{F:1},0,1,,770,778,Fahrer angeschnallt (1 = ja),Gurt Fahrer
+Front passenger's seat belt fastened (1 = yes),Pass. belt,22BC03,{F:2},0,1,,770,778,Beifahrer angeschnallt (1 = ja),Gurt Beifahrer
+# Source: OVMS kn_can_poll.cpp, IncomingIGMP 0xbc03 frame 1 byte 2 (bit 5 or bit 6)
+Ignition on (1 = yes),Ignition,22BC03,MAX({F:5}:{F:6}),0,1,,770,778,Zündung an (1 = ja),Zündung
+# Source: OVMS kn_can_poll.cpp, IncomingIGMP 0xbc07 frame 1 byte 2
+Rear window heating on (1 = yes),Rear heating,22BC07,{F:1},0,1,,770,778,Heckscheibenheizung an (1 = ja),Heckscheibe
+# Source: OVMS kn_can_poll.cpp, IncomingBCM 0xB00E frame 1 byte 1 (Niro only)
+"Charging flap open (1 = yes, Niro only)",Charge flap,22B00E,{E:4},0,1,,7A0,7A8,"Ladeklappe offen (1 = ja, nur Niro)",Ladeklappe
+# Source: OVMS kn_can_poll.cpp, IncomingAbsEsp 0xC101 frame 3 byte 2
+Hazard lights or emergency braking light on (1 = yes),Hazard lights,22C101,{T:6},0,1,,7D1,7D9,Warnblinker oder Notbremslicht an (1 = ja),Warnblinker
+# Source: evDash CarKiaEniro.cpp, 7D1 22C101 characters 22 to 24
+"Drive mode (1 P or N, 2 R, 4 D)",Drive mode,22C101,I,0,4,,7D1,7D9,"Fahrtrichtung (1 P oder N, 2 R, 4 D)",Richtung
+# Source: evDash CarKiaEniro.cpp, 7D1 22C101 characters 18 to 20 (not for the Kona)
+"Vehicle speed, brake control unit (Niro only)",Speed ABS,22C101,G,0,200,km/h,7D1,7D9,"Geschwindigkeit, Bremsensteuergerät (nur Niro)",Tempo ABS
+# Source: OVMS kn_can_poll.cpp, IncomingVMCU 0x01 frame 1 byte 1 (low half: 1, 2, 4 or 8)
+Gear selector in P (1 = yes),Gear P,2101,{F:0},0,1,,7E2,7EA,Fahrstufe P eingelegt (1 = ja),Stufe P
+Gear selector in R (1 = yes),Gear R,2101,{F:1},0,1,,7E2,7EA,Fahrstufe R eingelegt (1 = ja),Stufe R
+Gear selector in N (1 = yes),Gear N,2101,{F:2},0,1,,7E2,7EA,Fahrstufe N eingelegt (1 = ja),Stufe N
+Gear selector in D (1 = yes),Gear D,2101,{F:3},0,1,,7E2,7EA,Fahrstufe D eingelegt (1 = ja),Stufe D

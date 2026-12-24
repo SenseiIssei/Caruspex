@@ -11,6 +11,7 @@ import {
   resolveUnits,
   setUnits,
   shownConsumption,
+  shownDigits,
   shownRange,
   shownUnit,
   toShown,
@@ -28,6 +29,9 @@ describe("units", () => {
     expect(resolveUnits(auto, "America/Toronto")).toEqual({ system: "metric", currency: "CAD" });
     expect(resolveUnits(auto, "Europe/London")).toEqual({ system: "uk", currency: "GBP" });
     expect(resolveUnits(auto, "Asia/Tokyo")).toEqual({ system: "metric", currency: "JPY" });
+    // Dollars and gallons there, dollars and litres here.
+    for (const zone of ["America/St_Thomas", "Pacific/Guam"]) expect(resolveUnits(auto, zone)).toEqual({ system: "us", currency: "USD" });
+    expect(resolveUnits(auto, "America/Puerto_Rico")).toEqual({ system: "metric", currency: "USD" });
     expect(resolveUnits(auto, "")).toEqual({ system: "metric", currency: "EUR" });
     expect(resolveUnits({ units: "metric", currency: "PLN" }, "America/Chicago")).toEqual({ system: "metric", currency: "PLN" });
     expect(resolveUnits({ units: "nonsense", currency: "XX" }, "Europe/Zurich")).toEqual({ system: "metric", currency: "CHF" });
@@ -39,8 +43,10 @@ describe("units", () => {
     expect(toShown(100, "km/h")).toBeCloseTo(62.137, 3);
     expect(toShown(100, "kPa")).toBeCloseTo(14.504, 3);
     expect(toShown(2, "bar")).toBeCloseTo(29.008, 3);
+    expect(toShown(1000, "mbar")).toBeCloseTo(toShown(1, "bar"));
+    expect([shownDigits("mbar", 0), shownDigits("kPa", 0), shownDigits("km", 0)]).toEqual([2, 1, 0]);
     expect(toShown(3.785411784, "L/h")).toBeCloseTo(1);
-    expect([shownUnit("°C"), shownUnit("L/h"), shownUnit("V"), shownUnit("mbar"), shownUnit("toString")]).toEqual(["°F", "gal/h", "V", "mbar", "toString"]);
+    expect([shownUnit("°C"), shownUnit("L/h"), shownUnit("V"), shownUnit("mbar"), shownUnit("rpm"), shownUnit("toString")]).toEqual(["°F", "gal/h", "V", "psi", "rpm", "toString"]);
     expect(distance(16093.44)).toMatch(/^10.000 mi$/);
   });
 
@@ -68,7 +74,7 @@ describe("units", () => {
   it("finds its way back", () => {
     for (const units of ["metric", "us", "uk"]) {
       setUnits({ units });
-      for (const unit of ["°C", "°F", "km", "mi", "km/h", "mph", "kPa", "bar", "psi", "l", "gal", "l/h", "Nm", "m", "V"])
+      for (const unit of ["°C", "°F", "km", "mi", "km/h", "mph", "kPa", "bar", "mbar", "psi", "l", "gal", "l/h", "Nm", "m", "V"])
         expect(fromShown(toShown(37.5, unit), unit)).toBeCloseTo(37.5);
     }
   });

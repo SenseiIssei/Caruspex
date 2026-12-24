@@ -16,6 +16,7 @@ import { Button, Card, Note, Page, PageHeader, Progress, TextInput } from "../co
 import { localeNumber, t, translator } from "../i18n";
 import { useAppEvent, useBackendEvent } from "../lib/hooks";
 import { useStore } from "../lib/store";
+import { gradeOf } from "../lib/rating";
 import { amount, consumptionNumber, consumptionUnit, distance, shownUnit, useUnits } from "../lib/units";
 import { DEMO_VIN } from "../lib/vehicleIdentity";
 import { USED_CAR_SECTIONS, usedCarLevelLabel, usedCarSectionTitle } from "../report/report";
@@ -23,8 +24,10 @@ import { navigate, openUsedCarReport } from "../shell/nav";
 import { useSession } from "../state/session";
 import { lifetimeFacts, lifetimeNeedsNote, lifetimeTitle, lifetimeUnconfirmed } from "../state/lifetime";
 import { usedCarStore } from "../state/usedCar";
-import { levelColour, levelIcon } from "./HealthPage";
+import { levelColour, levelIcon } from "./dashboard/findings";
 import "./UsedCarPage.css";
+
+const GRADE_COLOUR = ["var(--good)", "var(--warn)", "var(--bad)"] as const;
 
 const tr = translator("caruspex::UsedCarPage");
 const MW = "caruspex::MainWindow";
@@ -436,7 +439,7 @@ function Facts({ row }: { row: UsedCarRow }) {
           caption={t(MW, "Gesundheitscheck")}
           value={row.healthScore >= 0 ? String(row.healthScore) : undefined}
           unit={row.healthScore >= 0 ? tr("von 100") : undefined}
-          state={row.healthScore >= 0 ? (row.healthScore >= 85 ? "var(--good)" : row.healthScore >= 60 ? "var(--warn)" : "var(--bad)") : ""}
+          state={row.healthScore >= 0 ? GRADE_COLOUR[gradeOf(row.healthScore)] : ""}
         />
       )}
     </div>
@@ -489,7 +492,7 @@ function TruckFacts({ row }: { row: UsedCarRow }) {
         caption={t(MW, "Gesundheitscheck")}
         value={row.healthScore >= 0 ? String(row.healthScore) : undefined}
         unit={row.healthScore >= 0 ? tr("von 100") : undefined}
-        state={row.healthScore >= 0 ? (row.healthScore >= 85 ? "var(--good)" : row.healthScore >= 60 ? "var(--warn)" : "var(--bad)") : ""}
+        state={row.healthScore >= 0 ? GRADE_COLOUR[gradeOf(row.healthScore)] : ""}
       />
     </div>
   );

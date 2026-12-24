@@ -1,0 +1,43 @@
+<!-- en: e437e0ce -->
+# Ajustes
+
+Todo se aplica al momento, salvo el idioma y la apariencia, que cambian en el siguiente arranque.
+
+## Ajustes del día a día
+
+| Ajuste | Qué hace |
+|---|---|
+| Modo | Principiante o Profesional, consulta [Cómo orientarse](Finding-your-way-around.md) |
+| Abrir el asistente de configuración | vuelve a guiarte desde el adaptador hasta la primera conexión |
+| Alto contraste, tamaño de letra | se lee mejor, también a pleno sol |
+| Conectar al último puerto usado al iniciar | te ahorra un clic si usas siempre el mismo adaptador |
+| Vigilar nuevos códigos de avería durante la medición | pregunta cada 30 segundos, desactivado al principio |
+
+## Conexión y medición
+
+Estos son para adaptadores difíciles. Los valores por defecto sirven a casi todo el mundo.
+
+| Ajuste | Por defecto | Cuándo cambiarlo |
+|---|---|---|
+| Velocidad en baudios del adaptador | automática | sabes la velocidad y quieres conectar antes |
+| Orden de protocolos | línea K primero | *CAN primero* encuentra los coches más nuevos un poco antes |
+| Paciencia con el adaptador | 100 % | más para un clon perezoso |
+| Temporización | estándar | *rápida* solo con un buen adaptador |
+| Intervalo entre dos peticiones | 20 ms | 0 significa tan rápido como pueda el adaptador |
+| Ventana de tiempo del gráfico | 60 s | hasta una hora |
+| Sesión de diagnóstico extendida | activada | desactívala si no la quieres, consulta [Valores en vivo](Live-values.md#values-of-the-maker) |
+| Intentos de borrado persistente | 5 | |
+| Preguntar antes de borrar | activado | déjalo activado |
+
+## Ventana e idioma
+
+- **Idioma**: 18 idiomas, o el de tu sistema. **Apariencia**: oscura, clara o como el sistema.
+- Buscar una versión nueva e **Instalar actualizaciones automáticamente**, consulta
+  [Actualizaciones y comprobar descargas](Updates-and-verifying-downloads.md).
+
+## Tus datos
+
+- **Registro**: el registro también se puede escribir en un archivo. Puede contener el VIN.
+- **Abrir la ubicación de almacenamiento** muestra la carpeta con todo lo que Caruspex ha guardado.
+- **Borrar todos los datos** elimina el garaje, los ajustes y los informes de este aparato. No se puede deshacer. En el coche no cambia
+  nada. Los archivos que hayas guardado tú se quedan.

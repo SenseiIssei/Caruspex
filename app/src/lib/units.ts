@@ -35,6 +35,7 @@ const TABLES: Record<UnitSystem, Readonly<Record<string, Conversion>>> = {
     "g/km": ["g/mi", MILE],
     kPa: ["psi", 1 / PSI_IN_KPA],
     bar: ["psi", 100 / PSI_IN_KPA],
+    mbar: ["psi", 0.1 / PSI_IN_KPA],
     l: ["gal", 1 / GALLON],
     "l/h": ["gal/h", 1 / GALLON],
     Nm: ["lb·ft", 1 / LBFT],
@@ -54,7 +55,9 @@ const system = () => unitsStore.get().system;
 export const useUnits = (): Units => useStore(unitsStore, (s) => s);
 
 const US_ZONES =
-  /^(America\/(New_York|Detroit|Chicago|Denver|Phoenix|Los_Angeles|Anchorage|Juneau|Sitka|Metlakatla|Yakutat|Nome|Adak|Menominee|Boise|Indianapolis|Louisville|Indiana\/.+|Kentucky\/.+|North_Dakota\/.+)|Pacific\/Honolulu|US\/.+)$/;
+  /^(America\/(New_York|Detroit|Chicago|Denver|Phoenix|Los_Angeles|Anchorage|Juneau|Sitka|Metlakatla|Yakutat|Nome|Adak|Menominee|Boise|Indianapolis|Louisville|Indiana\/.+|Kentucky\/.+|North_Dakota\/.+)|America\/St_Thomas|Pacific\/(Honolulu|Guam)|US\/.+)$/;
+// Pay in dollars, but fill up in litres and count the road in kilometres.
+const DOLLAR_ZONES = /^America\/Puerto_Rico$/;
 const UK_ZONES = /^(Europe\/(London|Jersey|Guernsey|Isle_of_Man|Belfast)|GB)$/;
 
 // Everywhere else, and where nothing is known: euro.
@@ -106,7 +109,7 @@ export function resolveUnits(settings: { units?: string; currency?: string }, zo
   return {
     system: units === "metric" || units === "us" || units === "uk" ? units : US_ZONES.test(zone) ? "us" : UK_ZONES.test(zone) ? "uk" : "metric",
     currency:
-      currency && CURRENCIES.includes(currency) ? currency : (Object.keys(CURRENCY_ZONES).find((code) => CURRENCY_ZONES[code]!.test(zone)) ?? "EUR"),
+      currency && CURRENCIES.includes(currency) ? currency : (Object.keys(CURRENCY_ZONES).find((code) => CURRENCY_ZONES[code]!.test(zone)) ?? (DOLLAR_ZONES.test(zone) ? "USD" : "EUR")),
   };
 }
 
@@ -137,8 +140,12 @@ export function fromShown(value: number, unit: string, name?: string): number {
   return c ? (value - (c[2] ?? 0)) / c[1] : value;
 }
 
-// A gallon is a lot: without another digit the consumption at idle is 0.2 all day.
-export const shownDigits = (unit: string, decimals: number): number => decimals + ((conversion(unit)?.[1] ?? 1) < 0.5 ? 1 : 0);
+// A gallon is a lot: without another digit the consumption at idle is 0.2 all
+// day. A millibar is tiny in psi and needs two.
+export function shownDigits(unit: string, decimals: number): number {
+  const factor = conversion(unit)?.[1] ?? 1;
+  return decimals + (factor < 0.05 ? 2 : factor < 0.5 ? 1 : 0);
+}
 
 export const amount = (value: number, unit: string, decimals = 0): string => localeNumber(toShown(value, unit), shownDigits(unit, decimals));
 

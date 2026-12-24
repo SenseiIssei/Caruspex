@@ -173,6 +173,7 @@ wmi;at;codes;brand;model;generation;from;to;flags
 ;4;ZK2;Rolls-Royce;Corniche;2000;;;
 ;4;ZD0;Rolls-Royce;Corniche;I to IV;;;
 ;4;ZD4;Rolls-Royce;Corniche;I to IV;;;1
+SAX;4;X[LN];Mini;Mini;Classic;;;
 # Chrysler, Dodge, Jeep, Ram
 1C3;4;BC1 BC2 BC7 BC8 BCB CCB;Chrysler;200;I;;;
 1C3;4;BC4;Chrysler;200;I;2011;;
@@ -630,7 +631,7 @@ XLR;6;L1 L2 L3;DAF;XB;I;;;
 XLR;6;F5;DAF;XF;NGD;;;
 XLR;6;F5;DAF;XG;I;;;
 XLR;6;F5;DAF;XD;I;;;
-# Fiat, Alfa Romeo, Lancia, Abarth
+# Fiat, Alfa Romeo, Lancia, Abarth, Iveco, Ferrari, Maserati
 2C3;4;CLA;Lancia;Thema;;;;1
 JC0;4;NF;Abarth;124 Spider;II;;;1
 ZFA;4;NF6;Abarth;124 Spider;II;;;1
@@ -718,6 +719,103 @@ ZLA;4;312;Lancia;Ypsilon;III;;;1
 ZLA;4;BLA;Lancia;Ypsilon;III;2011;2024;1
 ZLA;4;220;Lancia;Zeta;I;1994;2002;1
 VYC;4;UHZ UPH;Lancia;Ypsilon;IV;2024;;1
+ZCF;4;C D;Iveco;Daily;;;;
+ZCF;4;0;Iveco;Daily;;;;1
+6F2;4;2 E E6;Iveco;ACCO;;;;1
+6F2;4;E E6 J J6;Iveco;S-Way;;;;1
+6F2 SBC;4;E;Iveco;EuroCargo;;;;1
+6F2;4;E E6 J J6;Iveco;X-Way;;;;1
+6F2;4;E E6 J J6 S S6 SF SK;Iveco;Stralis;;;;1
+6F2;4;G S SF;Iveco;PowerStar;;;;1
+6F2;4;V;Iveco;EuroTech;;;;1
+LNV;4;U;Iveco;Daily;;;;1
+SBC WJM;4;A;Iveco;EuroCargo;;;;
+UA2;4;P;Iveco;Massif;;;;
+WJM;4;A A1 E E2 E6 J M M1 M6 S S2 S6;Iveco;Stralis;;;;
+WJM;4;A A1 E E2 F M M1;Iveco;EuroTech;;;;
+WJM;4;A A1 E E2;Iveco;EuroStar;;;;
+WJM;4;B B1 E E2 F F3 J J3 S S2;Iveco;Trakker;;;;
+WJM;4;B E E6 F J;Iveco;T-Way;;;;
+WJM;4;B6 J6 J64;Iveco;T-Way;;;;1
+WJM;4;E E6 J M6 S S6;Iveco;S-Way;;;;
+WJM;4;E3 J4 N S3;Iveco;Trakker;;;;1
+WJM;4;F F3;Iveco;Daily;;;;
+WJM;4;J3;Iveco;EuroTrakker;;;;
+WJM;4;J6;Iveco;S-Way;;;;1
+WJM;4;J6 N;Iveco;Stralis;;;;1
+Y6B;4;3 4 A;Iveco;Daily;;;;1
+ZCF;4;A B;Iveco;EuroCargo;;;;
+ZCF;4;E M;Iveco;EuroCargo;;;;1
+ZCF;4;E;Iveco;EuroStar;;;;1
+ZCF;4;E;Iveco;T-Way;;;;1
+ZCF;4;M ME;Iveco;S-Way;;;;1
+ZN3;4;D;Iveco;Daily;;;;
+ZFF;4;01 99;Ferrari;296;I;;;
+ZFF;4;02 89;Ferrari;Portofino;I;;;
+ZFF;4;03 04;Ferrari;812;I;;;1
+ZFF;4;05;Ferrari;Daytona SP3;I;;;1
+ZFF;4;06;Ferrari;Purosangue;I;;;
+ZFF;4;08;Ferrari;SF90;I;;;1
+ZFF;4;09 98;Ferrari;Roma;I;;;
+ZFF;4;10 11;Ferrari;12Cilindri;I;;;
+ZFF;4;13;Ferrari;296;I;;;1
+ZFF;4;65;Ferrari;California;I;;;1
+ZFF;4;67 68 75;Ferrari;458;I;;;
+ZFF;4;70;Ferrari;599;I;;;1
+ZFF;4;73;Ferrari;FF;I;;;
+ZFF;4;74;Ferrari;F12;I;;;
+ZFF;4;76;Ferrari;LaFerrari;I;;;1
+ZFF;4;77 @@65;Ferrari;California;I;;;
+ZFF;4;79 80 90;Ferrari;488;I;;;
+ZFF;4;83 97;Ferrari;812;I;;;
+ZFF;4;91;Ferrari;488;I;;;1
+ZFF;4;92 93;Ferrari;F8;I;;;
+ZFF;4;95 96;Ferrari;SF90;I;;;
+ZFF;4;@@02 @@1[23];Ferrari;308;I;;;
+ZFF;4;@@06;Ferrari;400;I;;;
+ZFF;4;@@08 @@14 @@33;Ferrari;Mondial;I;;;
+ZFF;4;@@17 @@40;Ferrari;Testarossa;I;;;
+ZFF;4;@@20;Ferrari;328;I;;;
+ZFF;4;@@3[56] @@43;Ferrari;348;I;;;
+ZFF;4;@@4[128];Ferrari;F355;I;;;
+ZFF;4;@@44 @@50;Ferrari;456;I;;;
+ZFF;4;@@49;Ferrari;550;I;;;
+ZFF;4;@@5[13];Ferrari;360;I;;;
+ZFF;4;@@52;Ferrari;550;I;;;1
+ZFF;4;@@54;Ferrari;612 Scaglietti;I;;;
+ZFF;4;@@55;Ferrari;575M;I;;;
+ZFF;4;@@5[89] @@64;Ferrari;F430;I;;;
+ZFF;4;@@60;Ferrari;599;I;;;
+ZFF;4;@@61;Ferrari;575M;I;;;1
+ZAM;4;332B;Maserati;Biturbo;I;;;
+ZAM;4;336B;Maserati;Ghibli;II;;;1
+ZAM;4;337B;Maserati;Quattroporte;IV;;;
+ZAM;4;339B;Maserati;Shamal;I;;;
+ZAM;4;AA38;Maserati;3200 GT;I;1999;2002;
+ZAM;4;BM[VX];Maserati;GranTurismo;II;;;
+ZAM;4;BMS;Maserati;MC20;I;;;
+ZAM;4;@@18;Maserati;Coupé;I;;;
+ZAM;4;@@24;Maserati;MC20;I;;;1
+ZAM;4;@@38;Maserati;Coupé;I;2003;2007;
+ZAM;4;39 @@39;Maserati;Quattroporte;V;;;
+ZAM;4;45 @@45;Maserati;GranTurismo;I;;;
+ZAM;4;56 @@56;Maserati;Quattroporte;VI;;;
+ZAM;4;57 @@57;Maserati;Ghibli;III;;;
+ZN6;4;61 @@61;Maserati;Levante;I;;;
+ZN6;4;82 @@82;Maserati;Grecale;I;;;
+ZN6;4;PM;Maserati;Grecale;I;2024;;
+ZN6;4;RM;Maserati;Grecale;I;2024;2025;
+9BD;4;171;Fiat;Palio;I;;;1
+9BD;4;172;Fiat;Siena;I;;;1
+ZLA;4;831;Lancia;Delta;I;;;
+ZLA;4;831;Lancia;Prisma;I;;;
+ZLA;4;836;Lancia;Delta;II;;;
+ZLA;4;834;Lancia;Thema;I;;;
+ZLA;4;835;Lancia;Dedra;I;;;
+ZLA;4;840;Lancia;Y;I;;;
+ZLA;4;828;Lancia;Beta;I;;;
+ZLA;4;137;Lancia;Montecarlo;I;;;
+ZAA;4;[5N]AV;Alfa Romeo;Junior;I;;;1
 # Ford, Lincoln, Mercury
 WF0;5;XXERJK;Ford;B-Max;JK;;;
 1FM;5;E0R E2B E4D E5A E5B E5C E5D E5E E5J E7B E8B E9A E9B;Ford;Bronco;;;;
@@ -1916,6 +2014,90 @@ W08;4;AR AT;Saturn;Astra;I;;;
 JAA;4;TF[SR];Holden;Rodeo;TF;;;
 JAA JAC;4;UBS;Holden;Jackaroo;UBS I;;1991;
 JAA JAC;4;UBS;Holden;Jackaroo;UBS II;1992;;
+Y6D;4;FT;Daewoo;Lanos;T100;2006;2008;1
+Y6D;4;JF;Daewoo;Nubira;J100;1998;2003;1
+Y6D;4;T1;Daewoo;Lanos;T100;2001;2007;1
+Y6D;4;TA;Daewoo;Lanos;T100;2003;2016;1
+Y6D;4;TE;Daewoo;Lanos;T100;2000;2015;1
+Y6D;4;TF;Daewoo;Lanos;T100;2000;2017;1
+Y6D;4;VA;Daewoo;Leganza;V100;2001;2001;1
+Y6D;4;VF;Daewoo;Leganza;V100;1998;2001;1
+Y6D;4;YF;Daewoo;Lanos;T100;2004;2008;1
+Y6L;4;TF;Daewoo;Lanos;T100;2005;2007;1
+XWB;4;3D;Daewoo;Nexia;I;2004;2008;1
+XWB;4;3K;Daewoo;Nexia;I;2008;2012;1
+XWB;4;3L;Daewoo;Nexia;I;2004;2014;1
+XWB;4;4A;Daewoo;Matiz;M100;2005;2014;1
+XWB;4;4B;Daewoo;Matiz;M100;2005;2013;1
+XWB;4;5V;Daewoo;Gentra;J200;2014;2015;1
+KL2 SUP;4;JF;Daewoo;Nubira;J100;;;1
+SUP UU6;4;MF;Daewoo;Matiz;M100;;;1
+KL2 SUP;4;TF;Daewoo;Lanos;T100;;;1
+KLA;4;CA;Daewoo;Winstorm;C100;2009;2010;1
+KLA;4;EM;Daewoo;Prince;I;1994;1996;1
+KLA;4;JA;Daewoo;Espero;I;1991;1997;
+KLA;4;JF;Daewoo;Espero;I;1993;1997;
+KLA;4;NM NR;Daewoo;Prince;I;1995;1996;1
+KLA;4;TA;Daewoo;Nexia;I;1995;1997;
+KLA;4;TF;Daewoo;Nexia;I;1994;1997;
+ULV;4;3D 3L;Daewoo;Nexia;I;;;1
+KL2 KLY ULV;4;3S;Daewoo;Tico;I;;;1
+KLY ULV;4;4A;Daewoo;Matiz;M100;;;1
+ULV;4;7T;Daewoo;Damas;I;;;1
+Y6D;4;SF;Chevrolet;Aveo;;2004;2010;1
+Y6D;4;NA NF;Chevrolet;Lacetti;;2004;2009;1
+Y6D;4;TC;Chevrolet;Aveo;;2007;2008;1
+X9L;4;2;Chevrolet;Niva;I;2004;2018;1
+MPA;4;T;Holden;Rodeo;;2001;2008;1
+6G1;4;Y?5;Holden;Commodore;VY;;;1
+6H8;4;VX;Holden;Commodore;VX;;;1
+6G1;4;Z?5;Holden;Commodore;VZ;;;1
+Y6D;4;SA;Chevrolet;Aveo;;2004;2011;1
+XWB;4;MA;Chevrolet;Beat;M300;2016;2021;1
+JAA;4;T;Holden;Rodeo;TF;1994;2003;1
+6H8;4;VT;Holden;Commodore;VT;;;1
+6H8;4;VS;Holden;Commodore;VS;;;1
+MMU;4;15;Holden;Trailblazer;RG;;;1
+LSG;4;TC;Chevrolet;Aveo;T250;;;1
+Y6D;4;UA UF;Chevrolet;Rezzo;U100;2004;2008;1
+6G1;4;E?4;Holden;Ute;VE;;;1
+XWB;4;JA;Chevrolet;Cobalt;II;2017;2023;1
+XWB;4;JF;Chevrolet;Cobalt;II;2017;2021;1
+6H8;4;VR;Holden;Commodore;VR;;;1
+6G1;4;Y?3 Z?3;Holden;Crewman;VY/VZ;;;1
+6G1;4;Z?8;Holden;Commodore;VZ;2004;2008;1
+6G1;4;Y?4 Z?4;Holden;Ute;VY/VZ;;;1
+6H8;4;VN;Holden;Commodore;VN;;;1
+6G1;4;F?4;Holden;Ute;VF;;;1
+6G1;4;Y?8;Holden;Commodore;VY;2002;2005;1
+6H8;4;VU;Holden;Ute;VU;;;1
+6H8;4;VP;Holden;Commodore;VP;;;1
+Y6D;4;CD CG;Chevrolet;Captiva;C100;2007;2009;1
+KLA;4;JA;Chevrolet;Cruze;J300;2008;2016;1
+6H8;4;V2;Holden;Monaro;V2/VZ;;;1
+6G1;4;ZM8;Holden;Adventra;VY/VZ;2004;2007;1
+Y6D;4;JA;Chevrolet;Cruze;J300;2013;2015;1
+KLA;4;CA;Chevrolet;Captiva;C100;2007;2017;1
+KLA;4;YA;Chevrolet;Orlando;J309;2011;2017;1
+6G1;4;YM8;Holden;Adventra;VY/VZ;2003;2005;1
+6H8;4;WH;Holden;Caprice;WH;;;1
+JSA;4;G;Holden;Cruze;YG;2002;2006;1
+KLA;4;GA;Chevrolet;Malibu;;2011;2016;1
+6G1;4;2X V ZX1;Holden;Monaro;V2/VZ;;;1
+KLA;4;CD;Chevrolet;Captiva;C100;2007;2015;1
+6G1;4;N;Holden;Commodore;VF;;;1
+XWB;4;TA;Chevrolet;Nexia;T250;2017;2021;1
+LSG;4;KL;Chevrolet;Menlo;I;;;1
+JAC;4;U;Holden;Jackaroo;;1984;2003;1
+XWB;4;TF;Chevrolet;Nexia;T250;2019;2021;1
+Y6D;4;BD;Chevrolet;Trax;U200;2014;2014;1
+6G1;4;Y?0;Holden;One Tonner;VY/VZ;;;1
+KLY;4;MA MC;Chevrolet;Spark;M300;;;1
+Y6D;4;BG;Chevrolet;Trax;U200;2013;2014;1
+Y6D;4;YA YF;Chevrolet;Orlando;J309;2014;2014;1
+KLA;4;TA;Chevrolet;Aveo;T300;2011;2017;1
+KLA;4;BA;Chevrolet;Trax;U200;2013;2020;1
+KL1;4;L???Z;Chevrolet;Evanda;;;;1
 # Honda, Acura
 ;4;SA2;Acura;ADX;I;;;1
 ;4;DE2 DE1 DE3;Acura;ILX;I;;;1
@@ -2084,7 +2266,7 @@ JAA JAC;4;UBS;Holden;Jackaroo;UBS II;1992;;
 ;4;KA7 KA8;Honda;Legend;KA7;;;
 ;4;JG6;Honda;Super-N;I;;;1
 4S6;4;CY5;Honda;Passport;I;;;1
-# Hyundai, Kia, Genesis
+# Hyundai, Kia, Genesis, SsangYong
 KMT;4;G2 G4 G6 G7;Genesis;G70;IK;;;1
 KMT;4;G3 G5;Genesis;G70;IK;;;
 KMH;4;GN;Genesis;G80;DH;2017;;
@@ -2385,6 +2567,242 @@ KNC;4;SE;Kia;Tasman;;2018;;1
 TMA;4;EH;Kia;Venga;YN;;;1
 U5Y;4;EH EK;Kia;Venga;YN;;;1
 U5Y;4;H[1234567]F;Kia;XCeed;CD;;;1
+Y6D;4;BJ;Kia;Picanto;SA;2010;2011;1
+Y6D;4;C2;Kia;Rio;;2020;2022;1
+Y6D;4;C3;Kia;Rio;FB;2021;2022;1
+Y6D;4;CM;Hyundai;Accent;MC;2008;2009;1
+Y6D;4;DE;Kia;Rio;JB;2009;2010;1
+Y6D;4;DG;Kia;Rio;JB;2010;2011;1
+Y6D;4;F2;Kia;Sportage;NQ5;2025;;1
+Y6D;4;FE;Kia;Cerato;LD;2006;2009;1
+Y6D;4;FF;Kia;Cee'd;ED;2007;2010;1
+Y6D;4;FH;Kia;Cerato;TD;2009;2010;1
+Y6D;4;FT FU FW;Kia;Cerato;TD;2010;2011;1
+Y6D;4;FX;Kia;Forte;YD;2014;2014;1
+Y6D;4;GE;Kia;Magentis;MG;2009;2010;1
+Y6D;4;HB HC;Kia;Cee'd;ED;2010;2011;1
+Y6D;4;HH;Kia;Carens;UN;2010;2011;1
+Y6D;4;HM HN;Kia;Cee'd;JD;2014;2014;1
+Y6D;4;JC;Kia;Sorento;XM;2008;2010;1
+Y6D;4;JE;Kia;Sportage;KM;2009;2009;1
+Y6D;4;JG;Kia;Soul;AM;2009;2010;1
+Y6D;4;JN;Hyundai;Tucson;JM;2007;2008;1
+Y6D;4;JT;Kia;Soul;AM;2010;2011;1
+Y6D;4;KH;Kia;Sportage;KM;2010;2010;1
+Y6D;4;KN;Kia;Mohave;HM;2010;2012;1
+Y6D;4;KU;Kia;Sorento;XM;2010;2014;1
+Y6D;4;PB;Kia;Sportage;SL;2011;2013;1
+Y6D;4;PC;Kia;Sportage;SL;2010;2013;1
+Y6D;4;SH;Hyundai;Santa Fe;CM;2008;2009;1
+Y6L;4;BA;Kia;Picanto;SA;2005;2009;1
+Y6L;4;CE;Kia;Magentis;MG;2007;2007;1
+Y6L;4;CM CN;Hyundai;Accent;MC;2007;2009;1
+Y6L;4;DE;Kia;Rio;JB;2006;2009;1
+Y6L;4;DF;Kia;Rio;JB;2007;2009;1
+Y6L;4;DM;Hyundai;Elantra;HD;2005;2009;1
+Y6L;4;DN;Hyundai;Elantra;;2005;2012;1
+Y6L;4;E0 EV FT FU;Hyundai;Sonata;NF;2007;2009;1
+Y6L;4;E1;Hyundai;Sonata;NF;2007;2007;1
+Y6L;4;ET;Hyundai;Sonata;NF;2006;2009;1
+Y6L;4;EU;Hyundai;Sonata;NF;2006;2010;1
+Y6L;4;FA;Kia;Cerato;TD;2009;2009;1
+Y6L;4;FE;Kia;Cerato;LD;2005;2009;1
+Y6L;4;FF;Kia;Cee'd;ED;2007;2009;1
+Y6L;4;FG;Kia;Carens;UN;2007;2009;1
+Y6L;4;GD;Kia;Magentis;MG;2006;2006;1
+Y6L;4;GE;Kia;Magentis;MG;2006;2009;1
+Y6L;4;GF;Kia;Magentis;MG;2007;2008;1
+Y6L;4;JC;Kia;Sorento;BL;2005;2009;1
+Y6L;4;JE JF;Kia;Sportage;KM;2006;2008;1
+Y6L;4;JM;Hyundai;Tucson;JM;2010;2014;1
+Y6L;4;JN;Hyundai;Tucson;JM;2006;2013;1
+Y6L;4;LD;Kia;Opirus;GH;2006;2007;1
+Y6L;4;MB;Kia;Carnival;VQ;2006;2009;1
+Y6L;4;PM;Hyundai;Matrix;FC;2005;2009;1
+Y6L;4;SB;Hyundai;Santa Fe;SM;2006;2006;1
+Y6L;4;SC;Hyundai;Santa Fe;SM;2005;2006;1
+Y6L;4;SH;Hyundai;Santa Fe;CM;2007;2009;1
+Y6L;4;SN YN;Hyundai;Tucson;JM;2006;2009;1
+Y6L;4;TB TR;Kia;Pregio;I;2005;2006;1
+U5Y;4;EG;Kia;Venga;YN;;;1
+U5Y;4;HA;Kia;Cee'd;ED;;;1
+KPT;4;10;SsangYong;Torres;J100;;;1
+KPT;4;20 26 30 36;SsangYong;Tivoli;X100;;;1
+KPT;4;40 50;SsangYong;Rexton;Y400;;;1
+KPT;4;60 70 80 90;SsangYong;Korando;C300;;;1
+KPT;4;A0 B0;SsangYong;Korando;C200;;;1
+KPT;4;C0 D0;SsangYong;Actyon;C100;;;1
+KPT;4;E0;SsangYong;Musso;FJ;1995;2004;1
+KPT;4;E0 F0;SsangYong;Torres;J100;2024;2025;1
+KPT;4;F0;SsangYong;Musso;FJ;2001;2001;1
+KPT;4;G0;SsangYong;Rexton;Y200;;;1
+KPT;4;H0;SsangYong;Rexton;Y200;;;
+KPT;4;L2 M2 M4;SsangYong;Korando;KJ;;;1
+KPT;4;N0 V0;SsangYong;Rodius;A100;;;1
+KPT;4;S0 T0;SsangYong;Kyron;D100;;;1
+Z94;4;C2 C3;Kia;Rio;FB;;;
+Z94;4;CC;Kia;Rio;QB;;;1
+Z94;4;CU;Hyundai;Accent;IV;;;
+Z94;4;G2;Hyundai;Creta;GS;;;1
+Z94;4;G3;Hyundai;Creta;GS;;;
+Z94;4;K2 K3;Hyundai;Accent;V;;;
+KNA;4;A3;Kia;Niro;SG2;;;
+KNA;4;B6;Kia;Picanto;JA;;;1
+KNA;4;BD BZ;Kia;Picanto;TA;;;1
+KNA;4;BF;Kia;Picanto;SA;;;1
+KNA;4;C1;Kia;EV6;CV;;;1
+KNA;4;CA;Kia;Niro;DE;;;1
+KNA;4;CG CH CJ CK;Kia;Ray;TAM;;;1
+KNA;4;DG;Kia;Rio;UB;;;1
+KNA;4;DL;Kia;Rio;;;;1
+KNA;4;ES EU;Kia;Seltos;I;;;1
+KNA;4;FA;Kia;Sephia;FA;1994;1997;1
+KNA;4;FA;Kia;Shuma;FB;1998;1998;1
+KNA;4;FJ;Kia;Forte;YD;;;1
+KNA;4;G1 G5 G7;Kia;K5;DL3;;;1
+KNA;4;G2 GS GX;Kia;Optima;JF;;;1
+KNA KNE;4;GC;Kia;Clarus;I;;;
+KNA;4;GL;Kia;Optima;TF;;;
+KNA;4;HH;Kia;Carens;UN;;;
+KNA;4;HS HW;Kia;Carens;RP;;;1
+KNA;4;JH KM KN KR;Kia;Mohave;HM;;;1
+KNA;4;JN;Kia;Soul;PS;;;1
+KNA;4;JU;Kia;Soul;AM;;;1
+KNA;4;KV KW KX;Kia;Sorento;XM;;;1
+KNA;4;L6 L7;Kia;Cadenza;II;;;1
+KNA;4;LL LM;Kia;Cadenza;I;;;1
+KNA;4;MD ME;Kia;Carnival;YP;;;1
+KNA;4;MG;Kia;Carnival;VQ;;;
+KNA;4;MM MN;Kia;Carnival;VQ;;;1
+KNA;4;NE;Kia;Carnival;KA4;;;1
+KNA;4;P6 PL;Kia;Sportage;QL;;;1
+KNA;4;PE;Kia;Sportage;SL;;;1
+KNA;4;PF;Kia;Sorento;UM;;;1
+KNA;4;PG PK PS;Kia;Sorento;UM;;;
+KNA;4;PW;Kia;Sportage;NP;;;1
+KNA;4;RF RK RL;Kia;Sorento;MQ4;;;1
+KNA;4;RJ;Kia;Sorento;MQ4;;;
+Y7W;4;0J;SsangYong;Actyon Sports;Q100;2014;2014;1
+Y7W;4;CJ;SsangYong;Actyon;C100;2009;2012;1
+Y7W;4;CK;SsangYong;Korando;C200;2011;2014;1
+Y7W;4;DJ;SsangYong;Kyron;D100;2009;2014;1
+Y7W;4;RJ;SsangYong;Rexton;Y200;2009;2014;1
+KPA;4;66;SsangYong;Musso;Q300;;;1
+KPA;4;CA;SsangYong;Actyon Sports;Q100;;;1
+KPA;4;DA;SsangYong;Actyon Sports;Q100;;;
+KPA;4;VA;SsangYong;Musso;FJ;;;1
+KPA;4;WA;SsangYong;Musso;FJ;;;
+KPA;4;X6 XA Y6 YA;SsangYong;Musso;Q200;;;1
+NLH;4;BC;Hyundai;i20;PB;;;1
+NLH;4;CM;Hyundai;Accent;MC;;;
+NLH;4;PN;Hyundai;Matrix;FC;;;
+NLH;4;VF;Hyundai;Accent;X3;;;1
+KMH;4;AG AH;Hyundai;Atos;MX;;;1
+KMH;4;B2 B3;Hyundai;Inster;AX1;;;
+KMH;4;BF;Hyundai;Sonata;Y2;;;1
+KMH;4;CS;Hyundai;Accent;IV;;;1
+KMH;4;CX;Hyundai;Ioniq;AE;;;1
+KMH;4;D6;Hyundai;Elantra;AD;;;1
+KMH;4;EA;Hyundai;Sonata;YF;;;1
+KMH;4;F1 F2 F3 F6;Hyundai;Grandeur;IG;;;1
+KMH;4;FF;Hyundai;Grandeur;HG;;;1
+KMH;4;GA;Hyundai;Genesis;I;;;1
+KMH;4;GL GM;Hyundai;Genesis;II;;;1
+KMH;4;J5;Hyundai;Tucson;TL;;;1
+KMH;4;JE;Hyundai;Tucson;NX4;;;1
+KMH;4;K4;Hyundai;Kona;OS;;;1
+KMH;4;KL;Hyundai;Ioniq 5;NE;;;1
+KMH;4;LA;Hyundai;i40;VF;2016;2018;1
+KMH;4;LD;Hyundai;i40;VF;;;
+KMH;4;NN;Hyundai;Terracan;HP;;;1
+KMH;4;NT;Hyundai;Veracruz;I;;;1
+KMH;4;NV;Hyundai;Veracruz;I;;;
+KMH;4;P5;Hyundai;Santa Fe;MX5;;;
+KMH;4;R2 R5;Hyundai;Palisade;LX2;;;1
+KMH;4;RH;Hyundai;Palisade;II;;;1
+KMH;4;SJ;Hyundai;Santa Fe;CM;;;
+KMH;4;SM;Hyundai;Tucson;JM;2008;2008;1
+KMH;4;SM;Hyundai;Santa Fe;DM;2014;2018;1
+KMH;4;TE;Hyundai;Veloster;FS;;;1
+KMH;4;TF;Hyundai;Stellar;I;1987;1988;1
+KMH;4;VA;Hyundai;Excel;X2;1992;1994;1
+KMH;4;VA VF;Hyundai;Accent;X3;1995;1999;
+KMH;4;VD VF;Hyundai;Excel;X2;1991;1994;
+KMH;4;VD;Hyundai;Accent;X3;1995;1996;
+KMH;4;VD;Hyundai;Accent;X3;1998;1999;1
+KMH;4;VE;Hyundai;Scoupe;I;;;1
+KMH;4;WG WK;Hyundai;H-1;TQ;;;1
+KMH;4;WP;Hyundai;H-1;A1;;;1
+KMH;4;YA YB YD;Hyundai;Staria;US4;;;1
+KMH;4;YF;Hyundai;Staria;US4;;;
+Y7C;4;CJ;SsangYong;Actyon;C100;2007;2009;1
+Y7C;4;DJ;SsangYong;Kyron;D100;2006;2009;1
+Y7C;4;RJ;SsangYong;Rexton;Y200;2006;2009;1
+KMF KMJ;4;FD;Hyundai;Porter;;;;1
+KMJ;4;WA WS;Hyundai;H-1;TQ;;;1
+KMJ;4;WV WW;Hyundai;H-1;A1;;;1
+KMJ;4;YB;Hyundai;Staria;US4;;;1
+KNE;4;CE;Kia;Retona;I;;;1
+KNE;4;DA;Kia;Pride;DA;;;1
+KNE;4;FA;Kia;Sephia;FA;1993;1997;
+KNE;4;FA;Kia;Shuma;FB;1998;1998;
+KNE;4;FB;Kia;Shuma;FB;;;1
+KNE;4;SD;Kia;Bongo;III;;;1
+KNE;4;SE;Kia;Bongo;PU;;;1
+KNE;4;TB;Kia;Pregio;I;;;1
+NLJ;4;FD;Hyundai;Porter;III;;;1
+NLJ;4;WV;Hyundai;H-1;A1;;;1
+MAL;4;A7;Hyundai;i10;IA;;;
+MAL;4;AB;Hyundai;Atos;MX;;;1
+MAL;4;AC;Hyundai;Atos;MX;;;
+MAL;4;BC;Hyundai;i20;PB;;;
+MAL;4;C2 C3;Hyundai;Creta;GS;;;1
+MAL;4;C7;Hyundai;Accent;V;;;1
+KMF;4;AB;Hyundai;H350;EU;;;1
+KMF;4;FA;Hyundai;Porter;II;;;1
+KMF;4;WV YK;Hyundai;H-1;A1;;;1
+KMF;4;YD;Hyundai;Staria;US4;;;1
+KMF;4;ZC;Hyundai;Porter;HR;;;1
+KMX;4;KN KP;Hyundai;Galloper;I;;;
+KMX;4;MT;Kia;Joice;I;;;1
+KNH;4;MB;Kia;Carnival;VQ;;;1
+KNH;4;MD;Kia;Carnival;VQ;;;
+KNH;4;MF;Kia;Carnival;YP;;;1
+KNH;4;NB;Kia;Carnival;KA4;;;1
+KNH;4;TP;Kia;Besta;I;;;1
+KNH;4;TR TS;Kia;Pregio;I;;;1
+KNH;4;UP;Kia;Carnival;UP;;;1
+KPB;4;AH;SsangYong;Korando;C300;;;1
+KPB;4;BA BH;SsangYong;Korando;C200;;;1
+KPB;4;EA;SsangYong;Musso;FJ;;;1
+KPB;4;FA;SsangYong;Rexton;Y200;;;1
+KPB;4;GA GH;SsangYong;Rexton;Y400;;;1
+KPB;4;KJ;SsangYong;Rodius;A100;;;1
+KPB;4;SA SH;SsangYong;Kyron;D100;;;1
+KPB;4;XH XL;SsangYong;Tivoli;X100;;;1
+LBE;4;3S;Hyundai;Kona;OS;;;1
+LBE;4;S6;Hyundai;Lafesta;SQ;;;1
+U6Y;4;KG;Kia;Sportage;KM;;;
+TMA;4;EG;Kia;Venga;YN;;;
+TMA;4;EK;Kia;Venga;YN;;;1
+KNC;4;SH;Kia;Bongo;PU;;;1
+KNC;4;TA;Kia;Besta;I;;;1
+KND;4;CP;Kia;Niro;SG2;;;1
+KN1;4;5P;Kia;Pride;DA;;;1
+KN1;4;CD DD;Asia Motors;Rocsta;I;;;1
+3KP;4;A3;Kia;Rio;;;;1
+3KP;4;FN;Kia;Forte;YD;;;1
+KPD;4;KF;SsangYong;Rodius;A100;;;1
+KM8;4;HD;Hyundai;Kona;SX2;;;1
+KM8;4;JD;Hyundai;Tucson;NX4;;;1
+KMH;4;CF;Hyundai;Sonata;;1994;1998;1
+KMH;4;EU;Hyundai;Sonata;;2011;2014;1
+KNA;4;DB;Kia;Avella;I;1996;2000;1
+KNA;4;DA;Kia;Pride;DA;;2000;1
+KNA;4;LD;Kia;Cadenza;;2016;2017;1
+KNC;4;SD;Kia;Bongo;;;2003;1
+KNA;4;DE;Kia;Stonic;YB;2018;2018;1
+Z94;4;CT;Hyundai;Accent;IV;2012;2017;1
 # Isuzu
 4NU;4;?;Isuzu;Ascender;I;;;
 4S2 JAC;5;K M;Isuzu;Rodeo;UE;;;
@@ -2467,6 +2885,22 @@ SAL;4;LS S;Land Rover;Range Rover Sport;L320;;;
 SAL;4;1;Land Rover;Range Rover Sport;L461;;;
 SAL;4;W;Land Rover;Range Rover Sport;L494;;;
 SAL;4;Y;Land Rover;Range Rover Velar;L560;;;
+SCF;4;AB[123]2 A[AB][13]1;Aston Martin;DB7;I;;;
+SCF;4;A[ABCD]0[12];Aston Martin;DB9;I;;;
+SCF;4;AA05 FCC;Aston Martin;DBS;II;;;1
+SCF;4;AC1[34];Aston Martin;Vanquish;I;;;1
+SCF;4;B[ABEF]0[34] E[AJEKR]B;Aston Martin;V8 Vantage;I;;;
+SCF;4;G[AJR]B;Aston Martin;V8 Vantage;I;;;1
+SCF;4;FCA;Aston Martin;DB9;I;;;1
+SCF;4;FCE;Aston Martin;Virage;II;;;1
+SCF;4;H[CL]D;Aston Martin;Rapide;I;;;1
+SCF;4;[KLP][CL]C;Aston Martin;Vanquish;II;;;1
+SCF;4;RLF[ACE];Aston Martin;DB11;I;;;1
+SCF;4;RLF[FGH];Aston Martin;DB12;I;;;1
+SCF;4;RLH;Aston Martin;DBS Superleggera;I;;;1
+SCF;4;S;Aston Martin;Vantage;II;;;
+SCF SD7;4;V;Aston Martin;DBX;I;;;
+SCF;4;[BCD]AM;Aston Martin;Virage;I;;;
 # Mazda
 JMZ;4;???WPJN DY;Mazda;2;DY;;;
 JM0 JMZ;4;BJ;Mazda;323;BJ;;;
@@ -2747,7 +3181,34 @@ LSJ;4;A36U9;MG;MG5;Sedan;;;1
 SAR;4;RAWBM;MG;RV8;I;;;1
 SAX;4;XF[WX]N XFYWD;MG;Metro;I;;;1
 SAX;4;XE[YWSB];MG;Montego;I;;;1
-# Mitsubishi
+SAX;4;XP;Rover;100;I;;;1
+SAX;4;XS;Rover;800;I;;;1
+SAX;4;XW;Rover;200;II;;;
+SAX;4;XW;Rover;400;I;;;
+SAR;4;RS;Rover;800;I;;;
+SAR;4;RH;Rover;600;I;;;
+SAR;4;RX;Rover;75;I;;;1
+SAR;4;RJ;Rover;75;I;;;
+SAR;4;RF;Rover;25;I;;;
+SAR;4;RF;Rover;200;III;;;
+SAR;4;RT;Rover;45;I;;;
+SAR;4;RT;Rover;400;II;;;
+LSK;4;G48L1;Maxus;G90;;;;1
+LSK;4;G4AL1 G4BL1 G4GL1;Maxus;G10;;;;1
+LSK;4;G4GL1 G5GL1;Maxus;V80;;;;1
+LSK;4;G4GL1??A G5GL1??A;Maxus;V80;;2013;2013;1
+LSK;4;G4GL1??A G5GL1??A;Maxus;V80;;2014;2014;1
+LSK;4;G4GL1??A G5GL1??A;Maxus;V80;;2015;2015;1
+LSK;4;G4GL1??A;Maxus;G10;;2023;2023;1
+LSK;4;G4GL1??A;Maxus;G10;;2024;2024;1
+LSK;4;G5GL1;Maxus;Deliver 9;;;;1
+LSK;4;G5GL1??A;Maxus;V80;;2016;2016;1
+LSK;4;G5GL1??A;Maxus;V80;;2017;2017;1
+LSK;4;G5GL1??A;Maxus;V80;;2018;2018;1
+LSK;4;G5GL1??A;Maxus;V80;;2019;2019;1
+LSK;4;G5GL1??A;Maxus;Deliver 9;;2024;2024;1
+LSK;4;G5GL1??A;Maxus;Deliver 9;;2026;;1
+# Mitsubishi, Proton, Fuso
 JA3;5;M44 N74;Mitsubishi;3000GT;Z16;;;
 JMA JMB;6;Z1;Mitsubishi;3000GT;Z16;;;
 4A4;5;J3A P2A P3A P4A P5A P6A R38 R3A R4A R5A;Mitsubishi;ASX;GA;;;
@@ -2801,7 +3262,6 @@ JA3;5;W56 W5F W6F W7F W86 W8F;Mitsubishi;Lancer Evolution;X;;;
 JMA JMB JMF JMY;6;CZ;Mitsubishi;Lancer Evolution;X;;;
 JA4;5;S21 S31 S41 T31 T41;Mitsubishi;Montero Sport;I;;2004;
 JA4;5;T21;Mitsubishi;Montero Sport;I;;2005;
-JMA JMB JMF JMY;6;K9;Mitsubishi;Montero Sport;I;;;
 JA4;5;X31 X41 Z31 Z41 Z81;Mitsubishi;Outlander;CU;;;
 JMA JMB JMF JMY;6;CU;Mitsubishi;Outlander;CU;;;
 JA4;5;S2A S4A SA4 T2A;Mitsubishi;Outlander;CW;;;
@@ -2837,6 +3297,41 @@ JMB;6;N3;Mitsubishi;Space Wagon;N30;;;
 JMB JMF;6;N8;Mitsubishi;Space Wagon;N80;;;
 JA3;5;15H;Mitsubishi;i-MiEV;HA;;;
 JMA JMB JMF JMY;6;HA;Mitsubishi;i-MiEV;HA;;;
+JMB;6;P0 P1 P2 P4;Mitsubishi;L300;P00;;;
+JMF;6;P1 P2 P4;Mitsubishi;L300;P00;;;
+JMA;6;P4;Mitsubishi;L300;P00;;;
+JMB JMF;6;PA PB PD;Mitsubishi;L400;PA0;;;
+JMA JMB JMF JMP JMY;6;K8 K9;Mitsubishi;Pajero Sport;K90;;;
+MMB MMC;6;KG KH;Mitsubishi;Pajero Sport;KH;;;
+MMA;6;KG;Mitsubishi;Pajero Sport;KH;;;
+MMA;6;KR;Mitsubishi;Pajero Sport;KS;;;
+MMB MMC;6;KR KS;Mitsubishi;Pajero Sport;KS;;;
+JMB JMF MMB MMC;6;K1 K3;Mitsubishi;L200;K00;;;
+MMB MMC;6;LB LC;Mitsubishi;L200;LC;;;
+JMB;6;C6 C7;Mitsubishi;Lancer;C60;;;1
+JMB;6;D0;Mitsubishi;Space Wagon;D00;;;1
+JMB;6;N1 N2;Mitsubishi;Space Runner;N10;;;1
+JMB;6;E1;Mitsubishi;Galant;E10;;;1
+JMA JMB JMY;6;CV;Mitsubishi;Delica D:5;CV0W;;;
+JMB MMB MMC;6;A1;Mitsubishi;Attrage;A10;;;
+JMA;6;H5;Mitsubishi;Pajero Junior;H57A;;;1
+LL6;6;C5;Mitsubishi;Airtrek EV;I;;;1
+6MM;5;R S;Mitsubishi;Magna;TR;;;
+6MM;5;E F H J L W;Mitsubishi;Magna;TE;;;1
+6MM;5;B4;Mitsubishi;380;DB;;;1
+PL1;4;C22;Proton;Saga;C20;;;1
+PL1;4;C97;Proton;Arena;C90;;;
+PL1;4;C9[56789];Proton;Wira;C90;;;
+PL1;4;C9[56789];Proton;Satria;C90;;;
+JLA JLF JMA NLT TYB;4;FB[56] FE[56] FG6;Fuso;Canter;FE5/FE6;;;
+JLF NLT TYA TYB;4;FB8 FE[78] FG8;Fuso;Canter;FE7/FE8;;;
+JLF TYA TYB;4;FDA FE[ABC] FG[AB];Fuso;Canter;FEA/FEB/FEC;;;
+JLA JLF NLT;4;BE[67] BG[67];Fuso;Rosa;BE6/BE7;;;
+JLA JLF JMA;4;FK6 FM6 FN6;Fuso;Fighter;II;;;1
+JLA JLF JMA;4;FP5 FS5 FV5;Fuso;Super Great;I;;;1
+JLF;4;FP[78] FS[78] FU7 FV[78];Fuso;Super Great;II;;;1
+JLF;4;MP3;Fuso;Aero Star;MP3;;;1
+NLT;4;MS8;Fuso;Aero Bus;MS8;;;1
 # Nissan, Infiniti, Datsun
 JN1 JNK;5;J0;Infiniti;EX;J50;2008;;
 JNR;5;S0;Infiniti;FX;S50;;;
@@ -4157,6 +4652,20 @@ WP1;7;X1;Porsche;Cayenne Electric;I;;;
 WP1;7;95 A5;Porsche;Macan;95B;;;
 WP1;7;XA;Porsche;Macan Electric;XAB;;;
 WP0;7;95Z[FGHJKLMN]S9;Porsche;959;I;;;1
+SCB;4;C;Bentley;Continental GT;;2003;;
+SCB;4;F G;Bentley;Continental GT;;;;
+SCB;4;D;Bentley;Continental GT;;2006;;
+SCB;4;CC;Bentley;Brooklands Coupé;;;;
+SCB;4;DC;Bentley;Azure;;;;
+SCB;4;E;Bentley;Flying Spur;;;;
+SCB;4;L;Bentley;Arnage;;;;1
+SCB;4;ZB;Bentley;Continental R;;;;
+SCB;4;ZK;Bentley;Azure;;;;1
+SCB;4;ZR;Bentley;Turbo R;;;;
+ZHW;4;BE;Lamborghini;Murciélago;;;;
+ZHW;4;G;Lamborghini;Gallardo;;;;
+WAC;4;ZZ;Audi;RS 2 Avant;;;;
+WV4;4;ZZ;Volkswagen;Amarok;;;;
 # BYD, Great Wall, Chery, Geely and other makers
 LC0;4;C74C4?T4 CE4CB?S4 CE4CB?T4;BYD;Atto 2;I;;;1
 LGX;4;CE4CB?S2 CE4CB?SG CE4CB?T2 CE4CB?TG;BYD;Atto 2;I;;;1
@@ -4247,3 +4756,258 @@ LRW;4;YHCE[KU];Tesla;Model Y L;I;2025;;1
 LRW;4;YHCE[KU];Tesla;Model Y;I;;2025;1
 5YJ;4;R;Tesla;Roadster;I;;;1
 7G2;4;C;Tesla;Cybertruck;I;;;1
+SBM;4;11[AB];McLaren;MP4-12C;I;;;
+SBM;4;11[DF];McLaren;650S;I;;;
+SBM;4;11[RS];McLaren;650S;I;;;1
+SBM;4;13@;McLaren;570S;I;;;
+SBM;4;14[AB];McLaren;750S;I;;;1
+SBM;4;14[DFRS];McLaren;720S;I;;;
+SBM;4;15A;McLaren;Senna;I;;;1
+SBM;4;16[AB];McLaren;Artura;I;;;
+SBM;4;22G;McLaren;GT;I;;;
+SCC;4;08[25]9;Lotus;Esprit;I;;;
+SCC;4;0899;Lotus;Excel;I;;;
+SCC;4;D[AB]08;Lotus;Esprit;I;;;1
+SCC;4;100Z;Lotus;Elan;M100;;;1
+SCC;4;111Y [GJK]A11;Lotus;Elise;S1;;;
+SCC;4;P[AC]11 [GJK]A11 [YZ]C11;Lotus;Elise;S2;;;
+SCC;4;[VW][AC]11;Lotus;Exige;S2;;;
+SCC;4;SC12;Lotus;Europa S;I;;;
+SCC;4;[CN]A12;Lotus;2-Eleven;I;;;1
+SCC;4;LMD TC12;Lotus;Evora;I;;;
+SCC;4;L[HJ]C;Lotus;Elise;S3;;;
+SCC;4;LHHS LKH;Lotus;Exige;S3;;;1
+SCC;4;LE;Lotus;Emira;I;;;
+LJU;4;BMSA;Lotus;Eletre;I;;;
+LJU;4;D4SA;Lotus;Emeya;I;;;
+SC6;4;G[MN][12];INEOS;Grenadier;I;;;
+SC6;4;GN3;INEOS;Grenadier Quartermaster;I;;;1
+MA1;4;Y[MVR][24];Mahindra;XUV500;I;;;1
+MA1;4;N[HE]2;Mahindra;XUV700;I;;;1
+MA1;4;NY2;Mahindra;XUV 3XO;I;;;1
+MA1;4;TK[24];Mahindra;Scorpio-N;I;;;1
+MA1;4;R@ T[ABCDEFGHJLMNPRSTUVWXYZ];Mahindra;Pikup;I;;;1
+MA1;4;P@ Y[HJ];Mahindra;Genio;I;;;1
+SDL;4;DC BA0;TVR;Chimaera;I;;;
+SDL;4;DG AA0;TVR;Griffith;I;;;1
+SDL;4;FA CB1 CA1;TVR;Cerbera;I;;;
+SDL;4;EA1 TC1;TVR;Tuscan;II;;;1
+SDL;4;FB1;TVR;T350;I;;;1
+SAX;4;XE;Austin;Montego;I;;;
+SAX;4;XB;Austin;Metro;I;;;1
+SAX;4;XF;Austin;Metro;I;;;
+HJR;4;25DD1;Chery;Himla;;;;1
+HJR;4;PBGFB PBGGB PBGGB??B;Jetour;Dashing;;;;1
+HJR;4;PBGGB PBGGB??F;Jetour;X70;;;;1
+HJR;4;PBGJB;Jetour;T2;;;;1
+HLX;4;13B17;Li Auto;i8;;;;1
+HLX;4;32B14;Li Auto;L6;;;;1
+HLX LW4;4;33B12;Li Auto;L7;;;;1
+HLX LW4;4;33B12;Li Auto;L9;;;;1
+HLX;4;33B12;Li Auto;L8;;;;1
+HXM;4;L2A0[24] L2R01;Xiaomi;YU7;;;;1
+HXM;4;M3A0[38] M3R01;Xiaomi;SU7;;;;1
+L6T;4;7524[5SZ];Geely;CK;;;;1
+L6T;4;76425;Geely;Emgrand;;;;1
+L6T;4;78MCN;Zeekr;Mix;;;;1
+L6T;4;796ND 796ND??N;Zeekr;9X;;;;1
+L6T;4;796ND;Zeekr;8X;;;;1
+L6T;4;79BND 79END 79YND;Lynk & Co;900;;;;1
+L6T;4;79CAD;Geely;Galaxy M9;;;;1
+LA7;4;1AU93;Farizon;SV;;;;1
+LA7;4;1CU83;Radar;RD6;;;;
+LA7;4;1CUG3;Radar;RD6;;;;1
+LB3;4;7122S;Geely;LC;;;;
+LB3;4;7422S??H;Geely;LC;;;;1
+LB3;4;752CW;Geely;Yuanjing X3;;;;1
+LB3;4;78JNZ 78JNZ??H;Geely;Starray EM-i;;;;1
+LB3;4;78JNZ 78JNZ??B;Geely;Galaxy L7;;;;1
+LC0;4;C14AA C14DA C24DA;BYD;F0;;;;1
+LC0;4;C14CG C14DG;BYD;S6;;;;1
+LC0;4;DD1C4;Denza;B5;;;;1
+LC0;4;DD1C4;Denza;B8;;;;1
+LC0;4;DF6CD;Denza;Z9;;;;1
+LC0;4;EJ6CD;Yangwang;U7;;;;1
+LC0;4;FD1C4 FD1C4??5;Fang Cheng Bao;Bao 5;;;;1
+LC0;4;FD1C4;Fang Cheng Bao;Bao 8;;;;1
+LDB LHA;4;020ED 1203D 12Z2D;Dadi;Smoothing;;;;1
+LDB LHA;4;020ED 1203D 12Z2D 12Z3D;Dadi;Shuttle;;;;1
+LDD;4;5305B;Huanghai;Aurora;;;;1
+LDN;4;B4LGE E4LNE E4LTE;Soueast;Lioncel;;;;1
+LDP;4;42A96;Dongfeng;Box;;;;1
+LFP;4;72APA;FAW;Weizhi V2;;;;1
+LFP;4;8C7PC;FAW;Bestune NAT;;;;1
+LFZ;4;63AL4 63AM4;Leapmotor;C11;;;;1
+LGW;4;CA217??A;Great Wall;Sailor;;;;1
+LGW;4;CA2G[6A] DA2G[6A];Great Wall;Deer;;;;1
+LGW;4;CB337 CBE17 DB337 DB419 DB419??B;Great Wall;Wingle;;;;1
+LGW;4;DB31[78] DBE17;Great Wall;Wingle;;;;
+LGW;4;DB419;Great Wall;Wingle 7;;;;1
+LGW;4;DCH19;Great Wall;Poer;;;;1
+LGW;4;ED2A4;Great Wall;Voleex C10;;;;1
+LGW;4;EE2A4;Great Wall;Coolbear;;;;1
+LGW;4;EE2K5;Great Wall;Voleex C30;;;;1
+LGW;4;EETA5;ORA;03;;;;1
+LGW;4;EF2G5 FF2G5;Great Wall;Safe;;;;1
+LGW;4;EF3A5 FF3A5 FFCA5;Great Wall;Haval H3;;;;1
+LGW;4;EF3K5;Great Wall;Voleex C50;;;;1
+LGW;4;FE4A4;Great Wall;Haval H2;;;;1
+LGW;4;FF3A5 FGEA8;Great Wall;Haval H5;;;;1
+LGW;4;FF6A6;Great Wall;Haval H9;;;;
+LGW;4;FFGA6 FG7A6;Great Wall;Haval H9;;;;1
+LGW;4;FGHA6;Great Wall;Tank 300;;;;1
+LGX;4;C14AA C14DA C14DA??[01];BYD;F0;;;;1
+LGX;4;C14CG C14DG C34CG;BYD;S6;;;;1
+LGX;4;C14D[AF] C16A[FG] C16DF??0 C16DG C16DG??0 CG6DF;BYD;F3;;;;1
+LGX;4;C16CG C16DG;BYD;G6;;;;1
+LGX;4;C16DG C96DG??1;BYD;F6;;;;1
+LGX;4;C16DG??1;BYD;F6;;2012;2012;1
+LGX;4;C16DG??1;BYD;G6;;2013;2013;1
+LGX;4;CE6CB CE6DB;BYD;Qin;;;;1
+LGX;4;CE6DB CE6DB??0;BYD;e5;;;;1
+LGX;4;EK1C4;Yangwang;U8;;;;1
+LGX;4;FF4CD;Fang Cheng Bao;Tai 3;;;;1
+LH0;4;CKEBJ;Weltmeister;W6;;;;1
+LHA;4;020GD;Shuanghuan;SCEO;;;;1
+LHG;4;J118[369BC];Everus;VE-1;;;;1
+LJ1;4;1PAB5;JAC;T9 Ute;;;;1
+LJ1;4;1PABD 1PABD??C;JAC;Shuailing T8;;;;1
+LJ1;4;1PABD;JAC;Shuailing T6;;;;1
+LJ1;4;1PABE;JAC;T9 Ute;;;;
+LJ1;4;2EKP1;JAC;Yueyue;;;;1
+LJ1;4;2EKR2 EEKRP EEKRP??4;JAC;Refine S2;;;;1
+LJ1;4;2EKR2 2EKR2??4;JAC;Refine S3;;;;1
+LJ1;4;2EKS3 EEASP;JAC;Refine S4;;;;1
+LJ1;4;2EKS3;JAC;Sehol X4;;;;1
+LJ1;4;2EKS[34];JAC;Refine S5;;;;1
+LJ1;4;2EKS3??4;JAC;Refine S4;;2020;2020;1
+LJ1;4;2EKS3??4;JAC;Refine S4;;2021;2021;1
+LJ1;4;2EKS3??4;JAC;Sehol X4;;2022;2022;1
+LJ1;4;2FKR2;JAC;Heyue A30;;;;1
+LJ1;4;2FKS[23];JAC;Heyue;;;;1
+LJ1;4;66A25;JAC;QX;;;;1
+LJ1;4;66B3D;JAC;Sunray;;;;1
+LJ1;4;EEKRP;JAC;Sehol E20X;;;;1
+LJ1;4;EFKRN;JAC;Heyue A20;;;;1
+LJN;4;TGUC[35];Dongfeng;Rich;;;;1
+LJW;4;CCBKA CCHKA;Landwind;X6;;;;1
+LK6;4;ADAE2;Baojun;Yep;;;;1
+LK6;4;ADCE2;Baojun;E100;;;;1
+LKC;4;AA2AC;Changhe;Ideal;;;;1
+LKC;4;BCKD3;BAIC;Weiwang 407 EV;;;;1
+LL2;4;23409;Weltmeister;EX6;;;;1
+LL2;4;27409;Weltmeister;EX5;;;;1
+LLV;4;1C2A1;Lifan;320;;;;1
+LLX;4;A2A30;Yudo;Yuntu;;;;1
+LM8;4;F7D19;Seres;SF5;;;;1
+LM8;4;F7G1B;Aito;M9;;;;1
+LME;4;LBL1P;Skywell;EV6;;;;1
+LMG;4;HT1L8;GAC;GS3;;;;1
+LMG;4;JS1G8 JS1G8??1;GAC;GS8;;;;1
+LMG;4;JS1G8;GAC;GE3;;;;1
+LMG;4;MB1S[58];GAC;M8;;;;1
+LMP;4;A1KMB;Farizon;Xingxiang V7E;;;;1
+LNA;4;A3AA1;GAC;Aion S;;;;1
+LNA;4;B3BB3;GAC;Aion LX;;;;1
+LNA;4;C2AB3;GAC;Aion V;;;;1
+LNA;4;DJAB3;GAC;Aion Y;;;;1
+LNB;4;MCANK MCUAK;BAIC;Mofang;;;;1
+LNB;4;MCUAK MCULK MCUTK;BAIC;BJ30;;;;1
+LNB;4;SC1VK SC1WK;Xiaomi;SU7;;;;1
+LNB;4;SCB3F;BAIC;BJEV EC3;;;;1
+LNB;4;SCC3H SCC4H;BAIC;U5;;;;1
+LNB;4;SCU4H;BAIC;EX3;;;;1
+LNB;4;SCUA[HK];BAIC;X3;;;;1
+LNN;4;BBDCX;Chery;eQ7;;;;1
+LNN;4;BDDEF BDDFL;Luxeed;R7;;;;1
+LPE;4;59W2A;BYD;Shark 6;;;;1
+LS4;4;ASE2A;Changan;UNI-K;;;;1
+LS4;4;ASE2E;Changan;CS55;;;;1
+LS5;4;A2AJX;Changan;Eado;;;;1
+LS5;4;A3CBR;Changan;BenBen;;;;1
+LS5;4;A3DKR A3DKR??A;Changan;CS35 Plus;;;;1
+LS5;4;A3DKR;Changan;CS35;;;;1
+LS6;4;A2E0F;Changan;Eado;;;;1
+LS6;4;A3E03;Changan;BenBen;;;;1
+LS6;4;A3E0M;Changan;CS55;;;;1
+LS6;4;C3E0J;Changan;CS75 Pro;;;;1
+LS6;4;C3E2T;Deepal;S07;;;;1
+LS6;4;D3E13 D3G0Y;Avatr;11;;;;1
+LS6;4;EKG0Y ENG1K;Avatr;12;;;;1
+LS6;4;J3E1E J3E2X J3G0Y J3G34;Avatr;07;;;;1
+LSC;4;BBZ2G;Changan;F70;;;;1
+LSY;4;YBACB YBBCC;Brilliance;BS6;;;;1
+LTA;4;12782;Dadi;Shuttle;;;;1
+LTA;4;6G33P 6GH3B 6GJ3P??2;ZX Auto;Landmark;;;;1
+LTA;4;6G33P 6GH3B 6GH3B??2;ZX Auto;Admiral;;;;1
+LTA;4;6GH3B;Great Wall;Safe;;;;1
+LUR;4;JAVEA;Chery;eQ1;;;;1
+LUR;4;MCVB1 MCWBT;Chery;ICar 03;;;;1
+LUR;4;MCVEK;Chery;eQ5;;;;1
+LUZ;4;AGAAA AGBDA;Neta;Aya;;;;1
+LUZ;4;AGAAA BGACC BGAFB BGBFB;Neta;U;;;;1
+LVA;4;C2ZBB;Foton;View;;;;1
+LVA;4;V2KBB V2MBB;Foton;Tunland;;;;1
+LVA;4;V2MAB;Foton;Tunland;;;;
+LVC;4;B2NBA;Foton;View;;;;1
+LVC;4;P2GBC;Foton;Sauvana;;;;1
+LVP;4;J4B19 J4B19??C;DFSK;Fengon 500;;;;1
+LVP;4;J4B19;Seres;SF5;;;;1
+LVP;4;RPB4B;DFSK;C-Series;;;;1
+LVU;4;DB27B;Chery;Karry K60;;;;1
+LVU;4;DB27B;Jetour;X70;;;;1
+LVV;4;DA11[AB];Chery;Cowin;;;;1
+LVV;4;DB12A??D DB12B??D DB17B DB17B??B DB22A DB22B??D;Chery;QQ3;;;;1
+LVV;4;DB17B DB17B??E DB24B??D DD14B;Chery;Tiggo 3;;;;1
+LVV;4;DB17B;Chery;eQ1;;;;1
+LVV;4;DB24B;Chery;Tiggo 3;;;;
+LVV;4;DB24B;Chery;Eastar Cross;;;;
+LVV;4;DB24B;Chery;Eastar;;;;
+LVV;4;DB27B;Chery;Tiggo 4;;;;1
+LVV;4;DC11[AB] DC14B;Chery;A5;;;;1
+LVV;4;DC11B;Chery;A3;;;;1
+LVV;4;DC11B DC11B??D;Chery;E5;;;;1
+LVV;4;DC11B DC14B DC14B??D DC24B;Chery;Eastar;;;;1
+LVV;4;DC11B;Chery;Arrizo 7;;;;1
+LVZ;4;KR31B;DFSK;C-Series;;;;1
+X9W;4;21585;Lifan;X50;;;;1
+Y6D;4;08128 D812A;Chery;QQ3;;2008;2008;1
+Y6D;4;0812A;Chery;QQ3;;2007;2008;1
+Y6D;4;0A11B DA118;Chery;Cowin;;2007;2008;1
+Y6D;4;0B14B D814B;Chery;Tiggo 3;;2007;2008;1
+Y6D;4;0C14B DC14B??0;Chery;Eastar;;2007;2008;1
+Y6D;4;BD14B DB24B;Chery;Tiggo 3;;2008;2008;1
+Y6D;4;DA11A;Chery;Cowin;;2006;2009;1
+Y6D;4;DA11B;Chery;Cowin;;2006;2011;1
+Y6D;4;DB11B;Chery;Tiggo 3;;2007;2014;1
+Y6D;4;DB12A;Chery;QQ3;;2006;2009;1
+Y6D;4;DB12B;Chery;QQ3;;2007;2009;1
+Y6D;4;DB14B;Chery;Tiggo 3;;2005;2011;1
+Y6D;4;DB21B;Chery;Tiggo 3;;2014;2014;1
+Y6D;4;DC11B;Chery;E5;;2014;2015;1
+Y6D;4;DC14B;Chery;A5;;;;1
+Y6D;4;DC14B;Chery;Eastar;;;;1
+Y6D;4;DC14B??D;Chery;Eastar;;2006;2006;1
+Y6D;4;DC14B??D;Chery;A5;;2009;2009;1
+Y6D;4;DC24B;Chery;Eastar;;2006;2008;1
+Y6L;4;G141M;Great Wall;Haval H3;;2013;2014;1
+Y6L;4;G3121;Great Wall;Voleex C30;;2014;2014;1
+Y6L;4;J5111;JAC;Heyue;;2014;2014;1
+Y6L;4;J5122;JAC;Heyue;;2013;2014;1
+Y6L;4;JS345;JAC;Refine S5;;2014;2014;1
+Y7C;4;2G1M4 4D2M4;Landwind;X6;;2008;2009;1
+Y7C;4;HD3M4;Great Wall;Haval H3;;;;1
+Y7C;4;HD3M4;Great Wall;Safe;;;;1
+Y7C;4;HG2M4;Great Wall;Haval H3;;2007;2009;1
+Y7C;4;MP715 VR715;Geely;CK;;2007;2008;1
+Y7C;4;MR715;Geely;CK;;2006;2009;1
+Y7C;4;SC713;Changan;BenBen;;2007;2009;1
+Y7C;4;SG1M4;Great Wall;Safe;;2007;2008;1
+Y7C;4;WD3M[24];Great Wall;Wingle;;2008;2008;1
+Y7W;4;CLM13 HLM13;Geely;LC;;2013;2014;1
+Y7W;4;FE100;Geely;Emgrand;;2013;2015;1
+Y7W;4;FE1A0 FE1M1 FE200 FE2A0 FE2M1;Geely;Emgrand;;2013;2014;1
+Y7W;4;GC1A2 GC1M2;Geely;Emgrand EC8;;;;1
+Y7W;4;GC1A2 GC1M2;Geely;Emgrand;;;;1
+Y7W;4;GC1A2??0;Geely;Emgrand EC8;;2014;2014;1
+Y7W;4;MR715;Geely;CK;;2009;2014;1

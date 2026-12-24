@@ -16,6 +16,7 @@
 #@ match: Lexus|RC|2018-2023
 #@ match: Lexus|RX|2016-2022
 #@ match: Lexus|UX|2019-2024
+#@ match: Toyota|Alphard|2019-2021
 #@ match: Toyota|Avalon|2016-2022
 #@ match: Toyota|C-HR|2017-2022
 #@ match: Toyota|Camry|2018-2024

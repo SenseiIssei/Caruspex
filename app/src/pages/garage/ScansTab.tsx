@@ -52,11 +52,11 @@ export function ScansTab({ car }: { car: GarageCar }) {
           <span className="hint">{tr("Vorher:")}</span>
           {earlier ? (
             <>
-              <Select value={earlier.when} options={scans.filter((s) => s.when < later.when).map((s) => label(s.when))} onChange={setFrom} />
+              <Select aria-label={tr("Vorher:")} value={earlier.when} options={scans.filter((s) => s.when < later.when).map((s) => label(s.when))} onChange={setFrom} />
               <span className="hint">{tr("Nachher:")}</span>
             </>
           ) : null}
-          <Select value={later.when} options={scans.map((s) => label(s.when))} onChange={setTo} />
+          <Select aria-label={tr("Nachher:")} value={later.when} options={scans.map((s) => label(s.when))} onChange={setTo} />
         </div>
       ) : null}
       <div className="garage-rows">

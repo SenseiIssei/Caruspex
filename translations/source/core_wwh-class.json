@@ -1,0 +1,27 @@
+[
+ {
+  "id": "c-wwh-class-1",
+  "de": "Fehlerklasse",
+  "en": "Fault class"
+ },
+ {
+  "id": "c-wwh-class-2",
+  "de": "Der Einfluss auf die Abgaswerte ist klein, die Vorschrift bleibt eingehalten.",
+  "en": "The effect on the emissions is small, they stay within the legal limit."
+ },
+ {
+  "id": "c-wwh-class-3",
+  "de": "Die Abgaswerte gelten als zu hoch.",
+  "en": "The emissions are taken to be too high."
+ },
+ {
+  "id": "c-wwh-class-4",
+  "de": "Die Abgaswerte können zu hoch sein, wie stark ist unklar.",
+  "en": "The emissions may be too high, by how much is unclear."
+ },
+ {
+  "id": "c-wwh-class-5",
+  "de": "Der Fehler wirkt auf die Abgaswerte, sie liegen aber vermutlich noch unter dem Grenzwert.",
+  "en": "The fault affects the emissions, but they are probably still below the limit."
+ }
+]

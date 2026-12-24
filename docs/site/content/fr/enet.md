@@ -8,6 +8,10 @@ Les BMW et Mini à partir de la série F (environ 2008 et après) ont de l'Ether
 2. Attendez jusqu'à une minute : sans serveur DHCP, Windows, macOS et Linux donnent tout seuls une adresse automatique à l'ordinateur (169.254.x.x).
 3. Sur la page **Connecter**, choisissez **Câble réseau** et laissez le champ vide : Caruspex cherche la voiture sur le réseau. Si la recherche ne trouve rien, saisissez l'adresse de la voiture.
 
+## Par Wi-Fi, aussi sur un téléphone
+
+Certains adaptateurs ENET ouvrent leur propre réseau Wi-Fi au lieu d'utiliser un câble. Rejoignez-le d'abord et mettez le contact. Sur un téléphone Android ou un iPhone, choisissez **ENET par Wi-Fi** sur la page **Connecter**, sur un ordinateur **Câble réseau**. Sur l'iPhone, saisissez l'adresse de la voiture, car une application n'a pas le droit d'y chercher sur le réseau. Pour l'instant, essayé seulement avec des voitures simulées, pas avec un vrai adaptateur ni un vrai téléphone.
+
 ## Ce qui fonctionne
 
 - Tous les calculateurs via UDS avec l'adressage BMW, codes défaut au format BMW tels qu'ISTA les affiche (par exemple 480A10).

@@ -11,7 +11,9 @@
 #@ match: Honda|Accord|2018-2022
 #@ match: Honda|CR-V|2015-2022
 #@ match: Honda|Civic|2016-2021
+#@ match: Honda|Freed|2020-2020
 #@ match: Honda|HR-V|2019-2022
+#@ match: Honda|Inspire|2018-2018
 #@ match: Honda|Jazz|2018-2020
 #@ match: Honda|Odyssey|2018-2020
 #@ match: Honda|Passport|2019-2025

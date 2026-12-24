@@ -58,6 +58,7 @@ import type {
   UpdateInfo,
   UpdateOutcome,
   LifetimeRow,
+  RepairCheckRow,
   UsedCarRow,
   VendorCanRow,
   VehicleDiagnosisInfo,
@@ -105,7 +106,7 @@ export interface Commands {
   // The problem report as it would be sent, cleaned. Sending takes only the
   // text of the last draft. waiting: no internet, it is sent later.
   problem_draft: Cmd<{ input: ProblemInput }, string>;
-  problem_send: Cmd<{ text: string; automatic: boolean }, { state: "sent" | "waiting" | "refused"; number: string }>;
+  problem_send: Cmd<{ text: string; automatic: boolean }, { state: "sent" | "waiting" | "busy" | "refused"; number: string }>;
   problem_retry: Cmd<None, void>;
   problem_reports: Cmd<None, ProblemReports>;
   // One waiting report, or with an empty id the list of sent ones.
@@ -173,7 +174,8 @@ export interface Commands {
   open_demo: Cmd<{ protocolOrder: string; truck?: number }, void>;
   // Empty host: look for the car (ENET and DoIP).
   open_enet: Cmd<{ host: string; protocolOrder: string; remembered?: ConnectRoute }, void>;
-  // "j2534:<dll>", "slcan:COM5", "socketcan:can0", with "@<bitrate>".
+  // "j2534:<dll>", "stick:COM5", "gsusb:<serial number>", "net:<host>:<port>",
+  // "socketcan:can0", with "@<bitrate>".
   open_can: Cmd<{ spec: string; protocolOrder: string; remembered?: ConnectRoute; truck?: number }, void>;
   // Answers with the ble_scan_finished event.
   scan_ble: Cmd<{ milliseconds: number }, void>;
@@ -206,7 +208,12 @@ export interface Commands {
   read_monitors: Cmd<None, void>;
   // Answers with lifetime.
   read_lifetime: Cmd<None, void>;
+  // What the car says about these cleared codes. Answers with repair_check.
+  check_repairs: Cmd<{ codes: string[] }, void>;
   run_health_check: Cmd<{ seconds: number }, void>;
+  // Which of the models its VIN fits the connected car is (modelKey), as the
+  // owner said; for the checks.
+  picked_model: Cmd<{ vin: string; model: string }, void>;
   // The used car check; papersVin is the VIN from the papers, may be empty.
   // Answers with used_car_progress and used_car_result.
   run_used_car_check: Cmd<{ papersVin: string }, void>;
@@ -430,6 +437,9 @@ export interface Events {
   health_result: { row: HealthRow };
   // null: the car gives out none of these values.
   lifetime: { row: LifetimeRow | null };
+  // The engine's fault memory was cleared; the new list follows.
+  memory_cleared: Record<string, never>;
+  repair_check: { row: RepairCheckRow };
   used_car_progress: { step: string; percent: number };
   used_car_result: { row: UsedCarRow };
   adapter_voltage: { volts: number; time: number };
