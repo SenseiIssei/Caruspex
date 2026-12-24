@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { call } from "../api";
 import type { DefectBand, DefectRow } from "../api";
 import { translator } from "../i18n";
+import { useUnits } from "../lib/units";
 import { useGarage } from "../state/garage";
 import {
   DEFECTS_LICENCE,
@@ -59,6 +60,7 @@ export function DefectsOfVin({ vin, year }: { vin: string; year: number }) {
 }
 
 function DefectsCard({ car }: { car: DefectsOfCar }) {
+  useUnits();
   const { bands, year } = car.data;
   const [shown, setShown] = useState<DefectBand>(() => bandOfYear(bands, car.year) ?? bands[0]!);
   const [all, setAll] = useState(false);

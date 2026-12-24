@@ -5,6 +5,7 @@
 import { call } from "../api";
 import type { DefectBand, VehicleDefects } from "../api";
 import { locale, localeNumber, translator } from "../i18n";
+import { shownUnit, toShown } from "../lib/units";
 import { generationOfVin } from "./recalls";
 
 const tr = translator("caruspex::Defects");
@@ -34,11 +35,17 @@ export function bandOfYear(bands: DefectBand[], year: number, today = new Date()
   return ages.reduce<DefectBand | null>((best, b) => (best === null || away(b) < away(best) ? b : best), null);
 }
 
+// The bands are counted in kilometres. In miles their ends are rounded to
+// thousands: 31,000 instead of 31,069.
+function mileage(thousands: number): string {
+  return localeNumber(Math.round(toShown(thousands, "km")) * 1000);
+}
+
 // "5 bis 6 Jahre", "50.000 bis 100.000 km", "über 250.000 km"
 export function bandName(b: DefectBand): string {
   if (!b.mileage) return tr("%1 bis %2 Jahre", b.from, (b.end ?? b.from + 1) - 1);
-  if (b.end === null) return tr("über %1 km", localeNumber(b.from * 1000));
-  return tr("%1 bis %2 km", localeNumber(b.from * 1000), localeNumber(b.end * 1000));
+  if (b.end === null) return tr("über %1", `${mileage(b.from)} ${shownUnit("km")}`);
+  return tr("%1 bis %2", mileage(b.from), `${mileage(b.end)} ${shownUnit("km")}`);
 }
 
 // One decimal below ten percent: 1.4 and 2.4 are far apart, 31.4 and 32.4 are not.

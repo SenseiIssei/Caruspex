@@ -8,6 +8,7 @@ vi.mock("../api", async (original) => ({
 }));
 
 const { bandName, bandOfYear, percent } = await import("./defects");
+const { setUnits } = await import("../lib/units");
 
 const band = (from: number, end: number | null, mileage = false) => ({ mileage, from, end, tests: 900, failed: 20, failedAverage: 25, defects: [] });
 const young = band(3, 5);
@@ -31,6 +32,13 @@ it("names a band with its last year, not the first year above it", () => {
   expect(bandName(young)).toContain("4");
   expect(bandName(young)).not.toContain("5");
   expect(bandName(band(250, null, true))).toMatch(/250.000/);
+});
+
+it("names the mileage in the unit of the user", () => {
+  expect(bandName(band(50, 100, true))).toMatch(/50.000 .*100.000 km$/);
+  setUnits({ units: "uk" });
+  expect(bandName(band(50, 100, true))).toMatch(/31.000 .*62.000 mi$/);
+  setUnits({ units: "metric" });
 });
 
 it("writes one decimal below ten percent only", () => {
