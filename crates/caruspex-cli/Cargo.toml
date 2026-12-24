@@ -19,6 +19,7 @@ caruspex-record.workspace = true
 caruspex-analysis.workspace = true
 caruspex-demo.workspace = true
 caruspex-pdf.workspace = true
+caruspex-mcp.workspace = true
 jiff.workspace = true
 
 [dev-dependencies]
