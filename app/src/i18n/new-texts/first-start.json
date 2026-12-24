@@ -116,25 +116,25 @@
  },
  {
   "context": "caruspex::FindAdapters",
-  "de": "Stecker ohne Kabel: einen Bluetooth-Adapter einmal koppeln (PIN meist 1234 oder 0000) oder den Rechner mit dem WLAN des Adapters verbinden. Dann noch einmal suchen.",
-  "en": "A plug without a cable: pair a Bluetooth adapter once (the PIN is usually 1234 or 0000), or connect the computer to the Wi-Fi of the adapter. Then search again.",
+  "de": "Stecker ohne Kabel: einen Bluetooth-Adapter einmal koppeln (PIN meist 1234 oder 0000) oder Handy oder Rechner mit dem WLAN des Adapters verbinden. Dann noch einmal suchen.",
+  "en": "A plug without a cable: pair a Bluetooth adapter once (the PIN is usually 1234 or 0000), or connect the phone or computer to the Wi-Fi of the adapter. Then search again.",
   "tr": {
-   "es": "Un conector sin cable: empareja una vez el adaptador Bluetooth (el PIN suele ser 1234 o 0000) o conecta el ordenador al wifi del adaptador. Después busca de nuevo.",
-   "fr": "Une prise sans câble : associer une fois l'adaptateur Bluetooth (le code est en général 1234 ou 0000) ou connecter l'ordinateur au Wi-Fi de l'adaptateur. Puis chercher à nouveau.",
-   "pt": "Uma ficha sem cabo: emparelhar uma vez o adaptador Bluetooth (o PIN é normalmente 1234 ou 0000) ou ligar o computador ao Wi-Fi do adaptador. Depois procurar de novo.",
-   "it": "Una spina senza cavo: associare una volta l'adattatore Bluetooth (il PIN di solito è 1234 o 0000) oppure collegare il computer al Wi-Fi dell'adattatore. Poi cercare di nuovo.",
-   "nl": "Een stekker zonder kabel: koppel een Bluetooth-adapter één keer (de pincode is meestal 1234 of 0000) of verbind de computer met de wifi van de adapter. Zoek daarna opnieuw.",
-   "pl": "Wtyczka bez kabla: sparuj raz adapter Bluetooth (PIN to zwykle 1234 lub 0000) albo połącz komputer z siecią Wi-Fi adaptera. Potem szukaj ponownie.",
-   "cs": "Zástrčka bez kabelu: adaptér Bluetooth jednou spárujte (PIN bývá 1234 nebo 0000), nebo připojte počítač k Wi-Fi adaptéru. Pak hledejte znovu.",
-   "ru": "Разъём без кабеля: один раз выполните сопряжение адаптера Bluetooth (PIN обычно 1234 или 0000) или подключите компьютер к Wi-Fi адаптера. Затем повторите поиск.",
-   "uk": "Роз'єм без кабелю: один раз створіть пару з адаптером Bluetooth (PIN зазвичай 1234 або 0000) або під'єднайте комп'ютер до Wi-Fi адаптера. Потім шукайте знову.",
-   "tr": "Kablosuz fiş: Bluetooth adaptörünü bir kez eşleştirin (PIN genellikle 1234 veya 0000) ya da bilgisayarı adaptörün Wi-Fi ağına bağlayın. Sonra yeniden arayın.",
-   "ar": "قابس بلا كابل: أقرن محوّل بلوتوث مرة واحدة (الرمز غالبًا 1234 أو 0000) أو صِل الكمبيوتر بشبكة واي فاي الخاصة بالمحوّل. ثم ابحث مرة أخرى.",
-   "zh": "不带线的插头：先将蓝牙适配器配对一次（PIN 通常为 1234 或 0000），或将电脑连接到适配器的 Wi-Fi。然后再次查找。",
-   "ja": "ケーブルのないプラグ：Bluetooth アダプターを一度ペアリングする（PIN は通常 1234 か 0000）か、パソコンをアダプターの Wi-Fi に接続します。その後もう一度探してください。",
-   "ko": "케이블이 없는 플러그: 블루투스 어댑터를 한 번 페어링하거나(PIN은 보통 1234 또는 0000) 컴퓨터를 어댑터의 Wi-Fi에 연결하세요. 그런 다음 다시 찾으세요.",
-   "hi": "बिना केबल वाला प्लग: ब्लूटूथ अडैप्टर को एक बार पेयर करें (PIN आमतौर पर 1234 या 0000) या कंप्यूटर को अडैप्टर के वाई-फ़ाई से जोड़ें। फिर दोबारा खोजें।",
-   "id": "Colokan tanpa kabel: pasangkan adaptor Bluetooth sekali (PIN biasanya 1234 atau 0000) atau hubungkan komputer ke Wi-Fi adaptor. Lalu cari lagi."
+   "es": "Un conector sin cable: empareja una vez el adaptador Bluetooth (el PIN suele ser 1234 o 0000) o conecta el móvil o el ordenador al wifi del adaptador. Después busca de nuevo.",
+   "fr": "Une prise sans câble : associer une fois l'adaptateur Bluetooth (le code est en général 1234 ou 0000) ou connecter le téléphone ou l'ordinateur au Wi-Fi de l'adaptateur. Puis chercher à nouveau.",
+   "pt": "Uma ficha sem cabo: emparelhar uma vez o adaptador Bluetooth (o PIN é normalmente 1234 ou 0000) ou ligar o telemóvel ou o computador ao Wi-Fi do adaptador. Depois procurar de novo.",
+   "it": "Una spina senza cavo: associare una volta l'adattatore Bluetooth (il PIN di solito è 1234 o 0000) oppure collegare il telefono o il computer al Wi-Fi dell'adattatore. Poi cercare di nuovo.",
+   "nl": "Een stekker zonder kabel: koppel een Bluetooth-adapter één keer (de pincode is meestal 1234 of 0000) of verbind de telefoon of computer met de wifi van de adapter. Zoek daarna opnieuw.",
+   "pl": "Wtyczka bez kabla: sparuj raz adapter Bluetooth (PIN to zwykle 1234 lub 0000) albo połącz telefon lub komputer z siecią Wi-Fi adaptera. Potem szukaj ponownie.",
+   "cs": "Zástrčka bez kabelu: adaptér Bluetooth jednou spárujte (PIN bývá 1234 nebo 0000), nebo připojte telefon nebo počítač k Wi-Fi adaptéru. Pak hledejte znovu.",
+   "ru": "Разъём без кабеля: один раз выполните сопряжение адаптера Bluetooth (PIN обычно 1234 или 0000) или подключите телефон или компьютер к Wi-Fi адаптера. Затем повторите поиск.",
+   "uk": "Роз'єм без кабелю: один раз створіть пару з адаптером Bluetooth (PIN зазвичай 1234 або 0000) або під'єднайте телефон або комп'ютер до Wi-Fi адаптера. Потім шукайте знову.",
+   "tr": "Kablosuz fiş: Bluetooth adaptörünü bir kez eşleştirin (PIN genellikle 1234 veya 0000) ya da telefonu veya bilgisayarı adaptörün Wi-Fi ağına bağlayın. Sonra yeniden arayın.",
+   "ar": "قابس بلا كابل: أقرن محوّل بلوتوث مرة واحدة (الرمز غالبًا 1234 أو 0000) أو صِل الهاتف أو الكمبيوتر بشبكة واي فاي الخاصة بالمحوّل. ثم ابحث مرة أخرى.",
+   "zh": "不带线的插头：先将蓝牙适配器配对一次（PIN 通常为 1234 或 0000），或将手机或电脑连接到适配器的 Wi-Fi。然后再次查找。",
+   "ja": "ケーブルのないプラグ：Bluetooth アダプターを一度ペアリングする（PIN は通常 1234 か 0000）か、スマートフォンやパソコンをアダプターの Wi-Fi に接続します。その後もう一度探してください。",
+   "ko": "케이블이 없는 플러그: 블루투스 어댑터를 한 번 페어링하거나(PIN은 보통 1234 또는 0000) 휴대폰이나 컴퓨터를 어댑터의 Wi-Fi에 연결하세요. 그런 다음 다시 찾으세요.",
+   "hi": "बिना केबल वाला प्लग: ब्लूटूथ अडैप्टर को एक बार पेयर करें (PIN आमतौर पर 1234 या 0000) या फ़ोन या कंप्यूटर को अडैप्टर के वाई-फ़ाई से जोड़ें। फिर दोबारा खोजें।",
+   "id": "Colokan tanpa kabel: pasangkan adaptor Bluetooth sekali (PIN biasanya 1234 atau 0000) atau hubungkan ponsel atau komputer ke Wi-Fi adaptor. Lalu cari lagi."
   }
  }
 ]

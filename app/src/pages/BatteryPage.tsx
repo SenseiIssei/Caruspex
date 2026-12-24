@@ -16,6 +16,7 @@ import { useSession } from "../state/session";
 import "./BatteryPage.css";
 
 const tr = translator("caruspex::BatteryPage");
+const tu = translator("caruspex::Usability");
 
 // Recording: 1 resting, 2 cranking, 3 idle, 4 loaded (0 = none).
 type Recording = 0 | 1 | 2 | 3 | 4;
@@ -211,6 +212,7 @@ export default function BatteryPage() {
             </div>
           ) : null}
           <Select<BatteryType>
+            aria-label={tu("Batterieart")}
             value={type}
             onChange={setType}
             options={[

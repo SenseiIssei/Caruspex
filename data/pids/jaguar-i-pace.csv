@@ -1,5 +1,7 @@
-# Jaguar I-PACE, values of the battery control module (BECM) that OBDb does
-# not have. The others come with the OBDb pack of the car.
+# Jaguar I-PACE, values of the battery control module (BECM): the ones the
+# battery page of the app shows, under the short names it looks for, and the
+# ones OBDb does not have. The OBDb pack of the car has the first nine too, but
+# without these short names and with the cell voltages in mV.
 #
 # The BECM listens on 7E4 and answers on 7EC. A is the first byte after the
 # echoed 62 xx xx.
@@ -9,15 +11,30 @@
 #          vehicle/OVMS.V3/components/vehicle_jaguaripace/src
 #          at commit 0d4f8b941f2ac6346b23a9c704b12faff82053dd (MIT, see
 #          data/pids/LICENSE-OVMS)
+# The current counts from 8000 (no current), positive = discharge. OBDb recorded
+# 8001, 80F4, 88B6 and 76DE on I-PACEs: 0.025, 6.1, 55.75 and -58.45 A.
 # Not listed: 4911 and 4914, which OVMS names but never reads. Not tested on a
 # car by us.
 #
 #@ id: jaguar-i-pace
-#@ title_de: Jaguar I-Pace, weitere Akkuwerte
-#@ title_en: Jaguar I-Pace, more battery values
+#@ title_de: Jaguar I-Pace, Akkuwerte
+#@ title_en: Jaguar I-Pace, battery values
 #@ category: hybrid
 #@ match: Jaguar|I-Pace|2018-2024
 Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header,Response,Name DE,ShortName DE
+# Source: OVMS ipace_poll_becm.cpp, batterySoCPid (value / 100) and batterySoHCapacityPid (value / 2)
+State of charge,SOC,224910,INT16(A:B)/100,0,100,%,7E4,7EC,Ladestand,Ladestand
+State of health,SOH,224918,A/2,0,100,%,7E4,7EC,Akkugesundheit,SOH
+# Source: OVMS ipace_poll_becm.cpp, batteryVoltPid (value / 100) and batteryCurrentPid ((value - 0x8000) / 40)
+Battery voltage,Batt V,22490F,INT16(A:B)/100,0,500,V,7E4,7EC,Batteriespannung,Spannung
+Battery current (positive = discharge),Batt A,22490C,INT16(A:B)/40-819.2,-819.2,819.175,A,7E4,7EC,Batteriestrom (positiv = Entladen),Strom
+# Source: OVMS ipace_poll_becm.cpp, batteryCellMaxVoltPid and batteryCellMinVoltPid (value / 1000)
+Maximum cell voltage,Cell V max,224903,INT16(A:B)/1000,2.5,4.3,V,7E4,7EC,Höchste Zellspannung,Zelle max
+Minimum cell voltage,Cell V min,224904,INT16(A:B)/1000,2.5,4.3,V,7E4,7EC,Niedrigste Zellspannung,Zelle min
+# Source: OVMS ipace_poll_becm.cpp, batteryTempMaxPid, batteryTempMinPid and batteryTempAvgPid (value / 2 - 40)
+Battery temperature maximum,Batt T max,224905,A/2-40,-40,87.5,°C,7E4,7EC,Akkutemperatur höchste,Temp. max
+Battery temperature minimum,Batt T min,224906,A/2-40,-40,87.5,°C,7E4,7EC,Akkutemperatur niedrigste,Temp. min
+Battery temperature average,Batt T avg,224907,A/2-40,-40,87.5,°C,7E4,7EC,Akkutemperatur Mittel,Temp. Mittel
 # Source: OVMS ipace_poll_becm.cpp, batterySoHCapacityMinPid and batterySoHCapacityMaxPid (value / 2)
 Battery health by capacity (lowest),SOH cap min,224919,A/2,0,100,%,7E4,7EC,Akkugesundheit nach Kapazität (niedrigste),SOH Kap. min
 Battery health by capacity (highest),SOH cap max,22491A,A/2,0,100,%,7E4,7EC,Akkugesundheit nach Kapazität (höchste),SOH Kap. max

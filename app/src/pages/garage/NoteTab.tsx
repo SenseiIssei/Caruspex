@@ -38,6 +38,7 @@ export function NoteTab({ car }: { car: GarageCar }) {
     <div className="garage-tab">
       <textarea
         className="textarea garage-note"
+        aria-label={tr("Notiz")}
         value={text}
         placeholder={tr("z.B. Zahnriemen bei 180 000 km gewechselt")}
         onChange={(e) => {

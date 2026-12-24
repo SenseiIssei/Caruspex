@@ -805,8 +805,22 @@ pub fn driven_axles_name(driven: DrivenAxles) -> &'static str {
     }
 }
 
-/// One sentence on why the model is laid out like this.
-pub fn drivetrain_reason(d: &Drivetrain) -> &'static str {
+/// One sentence on why the model is laid out like this; where the usual one
+/// names other driven wheels than those of the car, just its layout.
+pub fn drivetrain_reason(d: &Drivetrain) -> String {
+    let usual = match d.engine {
+        EngineLayout::FrontTransverse => d.driven == DrivenAxles::Front,
+        EngineLayout::Mid | EngineLayout::Rear => d.driven == DrivenAxles::Rear,
+        EngineLayout::None | EngineLayout::FrontLongitudinal => true,
+    };
+    let hybrid = matches!(d.battery, TractionBattery::Hybrid | TractionBattery::PlugIn);
+    if !usual && !hybrid {
+        return format!(
+            "{}, {}.",
+            engine_layout_name(d.engine),
+            driven_axles_name(d.driven)
+        );
+    }
     match (d.engine, d.battery) {
         // One line per text: tools/i18n_rust.py reads the literals as JSON
         // strings, which have no line continuation.
@@ -831,6 +845,7 @@ pub fn drivetrain_reason(d: &Drivetrain) -> &'static str {
             "Engine at the back: in this model it sits behind the driver and drives the rear wheels.",
         ),
     }
+    .to_string()
 }
 
 /// The engine layout of a motorcycle, in place of [`engine_layout_name`].
@@ -1091,6 +1106,31 @@ mod tests {
         assert!(mt07.fuel_tank && !mt07.front_motor && !mt07.rear_motor);
         let electric = drivetrain("Zero", "SR", BodyType::Motorcycle, 2022, PT_ELECTRIC);
         assert!(electric.rear_motor && !electric.fuel_tank);
+    }
+
+    #[test]
+    fn the_reason_names_no_other_driven_wheels_than_the_car() {
+        let car = |engine, driven| Drivetrain {
+            engine,
+            driven,
+            front_motor: false,
+            rear_motor: false,
+            battery: TractionBattery::None,
+            fuel_tank: true,
+        };
+        for engine in [Across, Mid, Back] {
+            let reason = drivetrain_reason(&car(engine, All));
+            assert_eq!(
+                reason,
+                format!(
+                    "{}, {}.",
+                    engine_layout_name(engine),
+                    driven_axles_name(All)
+                )
+            );
+        }
+        let golf = drivetrain_reason(&car(Across, Front));
+        assert!(golf.len() > 40, "{golf}");
     }
 
     #[test]

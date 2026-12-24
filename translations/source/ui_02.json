@@ -1149,8 +1149,8 @@
  {
   "id": "u663",
   "context": "caruspex::Report",
-  "de": "Erstellt mit Caruspex aus der Garage auf diesem Rechner.",
-  "en": "Made with Caruspex from the garage on this computer.",
+  "de": "Erstellt mit Caruspex aus der Garage auf diesem Gerät.",
+  "en": "Made with Caruspex from the garage on this device.",
   "plural": false
  },
  {

@@ -192,7 +192,7 @@ export function FindAdapters({
             <div className="find-next">
               <div className="subtle">
                 {tf(
-                  "Stecker ohne Kabel: einen Bluetooth-Adapter einmal koppeln (PIN meist 1234 oder 0000) oder den Rechner mit dem WLAN des Adapters verbinden. Dann noch einmal suchen.",
+                  "Stecker ohne Kabel: einen Bluetooth-Adapter einmal koppeln (PIN meist 1234 oder 0000) oder Handy oder Rechner mit dem WLAN des Adapters verbinden. Dann noch einmal suchen.",
                 )}
               </div>
               {hasSettingsPages ? (

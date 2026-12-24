@@ -242,7 +242,7 @@ Size is no obstacle, once `caruspex-i18n` can take a catalog from outside. It st
 - Nobody but developers sees the demo: it is published nowhere.
 
 It pays as soon as the demo becomes a public "try it in the browser" page. Until then a test that feeds the same
-inputs to both sides and compares the results would catch the drift for a fraction of the work (PLAN.md).
+inputs to both sides and compares the results would catch the drift for a fraction of the work ([PLAN.md](PLAN.md), in German).
 
 ### The English texts of the catalogs once (10 December 2026)
 

@@ -63,7 +63,7 @@ function RecallsCard({ data }: { data: VehicleRecalls }) {
       icon="alert"
       title={own.length > 0 ? tr("Rückrufe dieser Baureihe: %1", own.length) : tr("Rückrufe dieser Baureihe")}
     >
-      <p className="subtle recalls-notice">{recallsNotice(own.length)}</p>
+      <p className="subtle recalls-notice">{recallsNotice(data.recalls.length)}</p>
       {own.length > 0 ? list(all ? own : own.slice(0, FIRST)) : null}
       {own.length > FIRST ? (
         <div>

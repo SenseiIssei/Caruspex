@@ -1,5 +1,6 @@
 # Kia Soul EV, first generation (2014 to 2019, 27 and 30 kWh): battery
-# management (7E4, answers on 7EC) and on-board charger (794, answers on 79C).
+# management (7E4, answers on 7EC), on-board charger (794, answers on 79C) and
+# the converter for the 12 V side (7C5, answers on 7CD).
 # The other battery values come with the OBDb pack of the car.
 #
 # Sources:
@@ -7,18 +8,41 @@
 #          vehicle/OVMS.V3/components/vehicle_kiasoulev/src/ks_can_poll.cpp
 #          at commit 230e2de9956b74dfb92371a4ce6de0aeeabc70b2 (MIT, see
 #          data/pids/LICENSE-OVMS)
-# Not listed: the values of the DC/DC converter (7C5 2101), which only mean
-# something while it says so in another byte. Not tested on a car by us.
+# The values of the converter only count while its first byte A is 7. Any other
+# A lifts the result over the bound of the "No value" line, which hides it.
+# Not tested on a car by us.
 #
 #@ id: kia-soul-ev
-#@ title_de: Kia Soul EV (2014 bis 2019), Zellen und Ladegerät
-#@ title_en: Kia Soul EV (2014 to 2019), cells and charger
+#@ title_de: Kia Soul EV (2014 bis 2019), Zellen, Ladegerät und 12-V-Wandler
+#@ title_en: Kia Soul EV (2014 to 2019), cells, charger and 12 V converter
 #@ category: hybrid
 #@ match: Kia|Soul|2014-2019
 Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header,Response,Name DE,ShortName DE
 # Source: OVMS ks_can_poll.cpp, IncomingBMC 0x05 (value / 10, %)
 Maximum cell deterioration,Max det,2105,INT16(Z:AA)/10,0,100,%,7E4,7EC,Beste Zelle (Gesundheit),Max. Zelle
 Minimum cell deterioration,Min det,2105,INT16(AC:AD)/10,0,100,%,7E4,7EC,Schwächste Zelle (Gesundheit),Min. Zelle
+# Source: OVMS ks_can_poll.cpp, IncomingBMC 0x05 frame 4 bytes 2 and 5
+Number of the best cell (health),Best cell no.,2105,AB,0,96,,7E4,7EC,Nummer der besten Zelle (Gesundheit),Beste Zelle Nr.
+Number of the weakest cell (health),Weakest cell no.,2105,AE,0,96,,7E4,7EC,Nummer der schwächsten Zelle (Gesundheit),Schw. Zelle Nr.
+# Source: OVMS ks_can_poll.cpp, IncomingBMC 0x05 frame 3 bytes 5 and 6
+Battery heater 1 temperature,Heater 1 T,2105,SIGNED(X),-40,100,°C,7E4,7EC,Akkuheizung 1 Temperatur,Heizung 1
+Battery heater 2 temperature,Heater 2 T,2105,SIGNED(Y),-40,100,°C,7E4,7EC,Akkuheizung 2 Temperatur,Heizung 2
+# Source: OVMS ks_can_poll.cpp, IncomingOBC 0x02 frame 1 bytes 2 and 3 (value / 10)
+Charger mains voltage,Charger AC V,2102,INT16(G:H)/10,0,300,V,794,79C,Netzspannung am Ladegerät,Netzspannung
+# Source: OVMS ks_can_poll.cpp, IncomingOBC 0x02 frame 2 byte 6 (value / 3)
+Charging cable pilot signal,Pilot duty,2102,R/3,0,85,%,794,79C,Pilotsignal des Ladekabels,Pilotsignal
+# Source: OVMS ks_can_poll.cpp, IncomingLDC 0x01 byte 1 (value / 10, only with 7 in byte 0)
+# No value: - 900
+12 V converter output voltage,DC-DC V,2101,B/10+ABS(A-7)*1000,0,25.5,V,7C5,7CD,Ausgangsspannung des 12-V-Wandlers,Wandler V
+# Source: OVMS ks_can_poll.cpp, IncomingLDC 0x01 byte 2 (only with 7 in byte 0)
+# No value: - 900
+12 V converter output current,DC-DC A,2101,C+ABS(A-7)*1000,0,255,A,7C5,7CD,Ausgangsstrom des 12-V-Wandlers,Wandler A
+# Source: OVMS ks_can_poll.cpp, IncomingLDC 0x01 byte 3 (value * 2, only with 7 in byte 0)
+# No value: - 900
+12 V converter input voltage,DC-DC V in,2101,D*2+ABS(A-7)*1000,0,510,V,7C5,7CD,Eingangsspannung des 12-V-Wandlers,Wandler V ein
+# Source: OVMS ks_can_poll.cpp, IncomingLDC 0x01 byte 4 (value - 100, only with 7 in byte 0)
+# No value: - 800
+12 V converter temperature,DC-DC T,2101,E-100+ABS(A-7)*1000,-40,155,°C,7C5,7CD,Temperatur des 12-V-Wandlers,Wandler T
 # Source: OVMS ks_can_poll.cpp, IncomingOBC 0x02 (mean of the three sensors)
 Charger temperature,Charger T,2102,(S+T+U)/3,-40,120,°C,794,79C,Temperatur des Ladegeräts,Ladegerät T
 # Source: OVMS ks_can_poll.cpp, IncomingBMC 0x02 to 0x04 (byte / 50, V)
