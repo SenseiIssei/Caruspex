@@ -38,6 +38,56 @@ pub enum TrafficLight {
     Red,
 }
 
+/// Points a finding costs.
+const PENALTY_INFO: i32 = 3;
+const PENALTY_WARNING: i32 = 12;
+const PENALTY_CRITICAL: i32 = 30;
+
+/// The score, 0 to 100, and the traffic light of a list of findings.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Rating {
+    pub score: i32,
+    pub grade: TrafficLight,
+    pub warnings: i32,
+    pub criticals: i32,
+}
+
+/// Rates a list of findings. The worst one decides the colour, and each
+/// colour has its own range: green from 85, yellow 50 to 84, red up to 49.
+/// So a serious finding cannot hide behind many good ones, and many small
+/// ones never look worse than something dangerous. The start page rates by
+/// the same rule (app/src/lib/rating.ts).
+pub fn rate(levels: impl IntoIterator<Item = Level>) -> Rating {
+    let (mut penalty, mut warnings, mut criticals) = (0, 0, 0);
+    for level in levels {
+        match level {
+            Level::Good => {}
+            Level::Info => penalty += PENALTY_INFO,
+            Level::Warning => {
+                penalty += PENALTY_WARNING;
+                warnings += 1;
+            }
+            Level::Critical => {
+                penalty += PENALTY_CRITICAL;
+                criticals += 1;
+            }
+        }
+    }
+    let (grade, low, high) = if criticals > 0 {
+        (TrafficLight::Red, 0, 49)
+    } else if warnings > 0 {
+        (TrafficLight::Yellow, 50, 84)
+    } else {
+        (TrafficLight::Green, 85, 100)
+    };
+    Rating {
+        score: (100 - penalty).clamp(low, high),
+        grade,
+        warnings,
+        criticals,
+    }
+}
+
 /// Kind of fuel. Decides formulas (air/fuel ratio, density, CO2) and some
 /// rules (readiness for diesel engines).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Default)]
@@ -194,6 +244,25 @@ pub fn level_key(level: Level) -> &'static str {
 mod tests {
     use super::*;
     use caruspex_i18n::with_language;
+
+    // The same cases as app/src/lib/rating.test.ts.
+    #[test]
+    fn each_colour_has_its_own_range() {
+        use Level::{Critical, Good, Info, Warning};
+        let of = |levels: &[Level]| {
+            let r = rate(levels.iter().copied());
+            (r.score, r.grade)
+        };
+        assert_eq!(of(&[]), (100, TrafficLight::Green));
+        assert_eq!(of(&[Good, Info]), (97, TrafficLight::Green));
+        assert_eq!(of(&[Info; 9]), (85, TrafficLight::Green));
+        assert_eq!(of(&[Warning]), (84, TrafficLight::Yellow));
+        assert_eq!(of(&[Warning, Warning, Info]), (73, TrafficLight::Yellow));
+        assert_eq!(of(&[Warning; 7]), (50, TrafficLight::Yellow));
+        assert_eq!(of(&[Critical]), (49, TrafficLight::Red));
+        assert_eq!(of(&[Critical, Critical, Warning]), (28, TrafficLight::Red));
+        assert_eq!(of(&[Critical; 5]), (0, TrafficLight::Red));
+    }
 
     #[test]
     fn phrases_format_numbers_per_language() {
