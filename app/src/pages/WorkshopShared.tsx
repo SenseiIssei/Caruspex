@@ -6,7 +6,9 @@ import { call } from "../api";
 import { Modal } from "../components/Modal";
 import { Button, Select, type Option } from "../components/ui";
 import { t, translator, type Translator } from "../i18n";
+import { noKLineCable } from "../lib/platform";
 import { ReportButton } from "../shell/ProblemDialog";
+import { noWayOnPhone } from "../state/kLine";
 import { noteChips } from "../state/problem";
 import { useSession } from "../state/session";
 import "./Workshop.css";
@@ -21,9 +23,32 @@ export const J2534_DEVICE_PREFIX = "j2534:";
 
 // Why the list is empty and what helps.
 export const noWay = () =>
-  ways(
-    "Erst ein KKL-Kabel anstecken und auf Suchen drücken. VW, Audi, Seat und Skoda von etwa 2004 bis 2012 gehen auch ohne: über eine CAN-Schnittstelle (J2534, SLCAN, SocketCAN) mit dem Auto verbinden, dann steht TP 2.0 in der Liste.",
-  );
+  noKLineCable
+    ? noWayOnPhone()
+    : ways(
+        "Erst ein KKL-Kabel anstecken und auf Suchen drücken. VW, Audi, Seat und Skoda von etwa 2004 bis 2012 gehen auch ohne: über eine CAN-Schnittstelle (J2534, SLCAN, SocketCAN) mit dem Auto verbinden, dann steht TP 2.0 in der Liste.",
+      );
+
+// The serial ports, then the K-line of every usable J2534 device.
+async function cablePorts(label: (device: string, description: string) => string): Promise<Option<string>[]> {
+  let list: Option<string>[] = [];
+  try {
+    const ports = await call("list_serial_ports");
+    noteChips(ports);
+    list = ports.map((p) => ({ value: p.device, label: label(p.device, p.description) }));
+  } catch {
+    // No ports is the same as no answer.
+  }
+  try {
+    const devices = await call("list_j2534_devices");
+    for (const d of devices.filter((x) => x.usable)) {
+      list.push({ value: J2534_DEVICE_PREFIX + d.library, label: ways("K-Line über J2534: %1", d.name) });
+    }
+  } catch {
+    // No PassThru drivers, or not on Windows.
+  }
+  return list;
+}
 
 // The serial ports as choices, with the ways that need no KKL cable in front:
 // TP 2.0 while the car is connected through a raw CAN interface (VW, Audi,
@@ -37,21 +62,9 @@ export function usePorts(tr: Translator, label: (device: string, description: st
   const [port, setPort] = useState("");
   const refresh = useCallback(async () => {
     let list: Option<string>[] = [];
-    try {
-      const ports = await call("list_serial_ports");
-      noteChips(ports);
-      list = ports.map((p) => ({ value: p.device, label: label(p.device, p.description) }));
-    } catch {
-      // No ports is the same as no answer.
-    }
-    try {
-      const devices = await call("list_j2534_devices");
-      for (const d of devices.filter((x) => x.usable)) {
-        list.push({ value: J2534_DEVICE_PREFIX + d.library, label: ways("K-Line über J2534: %1", d.name) });
-      }
-    } catch {
-      // No PassThru drivers, or not on Windows.
-    }
+    // On a phone only TP 2.0 is left: what is on its USB socket is no K-line
+    // cable Caruspex could use.
+    if (!noKLineCable) list = await cablePorts(label);
     if (rawCan) list.unshift({ value: TP20_DEVICE, label: ways("TP 2.0 über die CAN-Schnittstelle (VAG etwa 2004 bis 2012)") });
     if (list.length === 0) list = [{ value: "", label: tr("kein Anschluss gefunden") }];
     setOptions(list);

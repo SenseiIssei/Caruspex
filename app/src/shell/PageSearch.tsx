@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { Icon } from "../components/Icon";
 import { t } from "../i18n";
 import { useBack } from "../lib/back";
+import { useKLinePages } from "../state/kLine";
 import { useProMode } from "../state/session";
 import { findPages } from "./findPages";
 import { navigate } from "./nav";
@@ -25,13 +26,14 @@ function withGroups(): Map<PageEntry, string> {
 
 export function PageSearch({ onClose }: { onClose: () => void }) {
   const pro = useProMode();
+  const kLine = useKLinePages();
   const [text, setText] = useState("");
   const [at, setAt] = useState(0);
   const id = useId();
   const list = useRef<HTMLDivElement>(null);
   const [groups] = useState(withGroups);
   const hits = findPages(
-    PAGES.filter((p) => pro || !p.pro),
+    PAGES.filter((p) => (pro || !p.pro) && (kLine || !p.cable)),
     text,
     (p) => ({ name: p.label(), group: groups.get(p) ?? "" }),
   );

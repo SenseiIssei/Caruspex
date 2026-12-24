@@ -7,7 +7,7 @@ import { useEffect, useRef } from "react";
 import { TermStrip } from "../components/Term";
 import { Button, Card, Page, PageHeader, Spinner, cx } from "../components/ui";
 import { t, translator } from "../i18n";
-import { usePhoneLayout } from "../lib/platform";
+import { noKLineCable, usePhoneLayout } from "../lib/platform";
 import { emitApp } from "../lib/store";
 import { ReportButton } from "../shell/ProblemDialog";
 import { useProMode } from "../state/session";
@@ -112,7 +112,7 @@ export default function ConnectPage() {
           </Button>
         }
       />
-      {pro ? <TermStrip ids={["obd", "elm327", "kkl", "can", "vin"]} /> : null}
+      {pro ? <TermStrip ids={noKLineCable ? ["obd", "elm327", "can", "vin"] : ["obd", "elm327", "kkl", "can", "vin"]} /> : null}
 
       <div className="connect-columns">
         <StepsCard socketHint={vehicle.socketHint} noSocket={noSocket} truck={truck} motoSteps={vehicle.motoSteps} pro={pro} kkl={vehicle.kkl}>
