@@ -118,6 +118,7 @@ export const appHandlers: PartialHandlers = {
   problem_draft: ({ input }) => {
     const { vin: _vin, failed: _failed, details, ...rest } = input;
     const known = Object.entries(rest).filter(([, value]) => value !== "" && value !== 0);
+    const trace = ["  > ATRV   ->   12.4V | ", "  > 0100   ->   SEARCHING... | UNABLE TO CONNECT | "];
     const report = {
       format: "caruspex-report",
       version: 1,
@@ -125,7 +126,8 @@ export const appHandlers: PartialHandlers = {
       system: "browser",
       ...Object.fromEntries(known),
       ...(details ? { details: details.split("\n") } : {}),
-      trace: ["  > ATRV   ->   12.4V | ", "  > 0100   ->   SEARCHING... | UNABLE TO CONNECT | "],
+      // Nothing was said to an adapter that never was there.
+      ...(input.failed || input.connected === "yes" ? { trace } : {}),
     };
     return JSON.stringify(report, null, 2);
   },

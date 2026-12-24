@@ -1027,7 +1027,7 @@ fn scan_finished_event(job: &Job) -> Option<(&'static str, Value)> {
         payload
     };
     match job {
-        Job::ScanAllEcus { .. } => Some(("scan_finished", counts(None))),
+        Job::ScanAllEcus { .. } => Some(("scan_finished", counts(Some(("error", ""))))),
         Job::ScanUds(_) => Some(("uds_scan_finished", counts(Some(("note", ""))))),
         Job::ScanBmw { .. } => Some(("bmw_scan_finished", counts(Some(("error", ""))))),
         Job::ReadCarValues(_) => Some(("car_values_finished", json!({ "cancelled": true }))),

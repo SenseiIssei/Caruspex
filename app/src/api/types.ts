@@ -1351,6 +1351,10 @@ export interface ProblemInput {
   contact: string;
   details: string;
   link: string;
+  // "yes" or "no".
+  connected: string;
+  // Numbers only: "0 of 17 control units".
+  found: string;
   adapter: string;
   protocol: string;
   brand: string;

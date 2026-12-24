@@ -7,6 +7,7 @@ import { Modal } from "../components/Modal";
 import { Button, Select, type Option } from "../components/ui";
 import { t, translator, type Translator } from "../i18n";
 import { ReportButton } from "../shell/ProblemDialog";
+import { noteChips } from "../state/problem";
 import { useSession } from "../state/session";
 import "./Workshop.css";
 
@@ -38,6 +39,7 @@ export function usePorts(tr: Translator, label: (device: string, description: st
     let list: Option<string>[] = [];
     try {
       const ports = await call("list_serial_ports");
+      noteChips(ports);
       list = ports.map((p) => ({ value: p.device, label: label(p.device, p.description) }));
     } catch {
       // No ports is the same as no answer.
