@@ -746,8 +746,8 @@
  },
  {
   "id": "c-truck24-150",
-  "de": "Punkte, die bald Aufmerksamkeit brauchen: %1. Bitte zuerst ansehen.",
-  "en": "Points that need attention soon: %1. Please look at them first."
+  "de": "Dringende Punkte: %1. Bitte zuerst ansehen.",
+  "en": "Urgent points: %1. Please look at them first."
  },
  {
   "id": "c-truck24-151",

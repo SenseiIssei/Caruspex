@@ -359,8 +359,8 @@ fn score(
     } = rate(findings.iter().map(|f| f.level));
     let mut summary = match grade {
         TrafficLight::Red => text(
-            "Punkte, die bald Aufmerksamkeit brauchen: %1. Bitte zuerst ansehen.",
-            "Points that need attention soon: %1. Please look at them first.",
+            "Dringende Punkte: %1. Bitte zuerst ansehen.",
+            "Urgent points: %1. Please look at them first.",
         )
         .num(f64::from(criticals), 0),
         TrafficLight::Yellow => text(
