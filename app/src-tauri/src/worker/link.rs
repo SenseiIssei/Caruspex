@@ -8,6 +8,7 @@ use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Duration;
 
 use caruspex_i18n::l;
+use caruspex_link::Transport;
 use caruspex_net::CanLink;
 use serde_json::json;
 
