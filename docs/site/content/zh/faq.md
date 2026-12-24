@@ -14,11 +14,11 @@
 
 ## 在我的车上测试过吗？
 
-说实话：还没有。Caruspex 是用模拟的控制单元测试的。到目前为止在真实硬件上检查过的有：一个带 STN2232 芯片的 OBDLink，没有接车；以及一根接在 Audi A6 C5（2001 年）上的 KKL 线，发动机、ABS 和安全气囊都有应答。请用[测试报告](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml)帮帮我们。
+Caruspex 是用模拟的控制单元测试的。{{tested-cars}}请用[测试报告](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml)帮帮我们。
 
 ## Caruspex 会弄坏我的车吗？
 
-Caruspex 以读取为主。只有先征得你的同意，它才会写入：清除故障码，以及通过 VAG KKL 线缆进行的执行器测试和节气门基本设定。它从不编码，从不刷写，也从不修改匹配值。开车时请不要使用。
+Caruspex 以读取为主。只有先征得你的同意，它才会写入：清除故障码，以及通过 VAG KKL 线缆进行的执行器测试和节气门基本设定（仅限 KWP1281）。它从不编码，从不刷写，也从不修改匹配值。开车时请不要使用。
 
 ## 它能改里程、防盗器或者编码功能吗？
 
@@ -41,3 +41,7 @@ Caruspex 以读取为主。只有先征得你的同意，它才会写入：清�
 发一份你车上的测试报告，分享一段记录，报告错误，或者改进翻译：指南是 [TRANSLATING.md](https://github.com/SenseiIssei/Caruspex/blob/main/translations/TRANSLATING.md)，设置里的 **改进翻译** 按钮也会打开它。
 
 也欢迎提交代码：[CONTRIBUTING.md](https://github.com/SenseiIssei/Caruspex/blob/main/CONTRIBUTING.md)（英文）说明了如何构建 Caruspex 以及 pull request 需要满足什么。
+
+## 有疑问或问题？ {#contact}
+
+写邮件到 [dev@senseiissei.dev](mailto:dev@senseiissei.dev)，或者在 [GitHub](https://github.com/SenseiIssei/Caruspex/issues/new/choose) 上留言，两种方式都可以。GitHub 上的内容所有人都能看到。如果不想公开车架号和其他私人数据，请不要写进去。

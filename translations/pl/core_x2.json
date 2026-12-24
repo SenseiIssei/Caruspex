@@ -140,5 +140,7 @@
  "c3600": "Przewód wyłączający wysokie napięcie do EME, elektroniki ładowania i akumulatora dodatkowego",
  "c3601": "Przewód wyłączający wysokie napięcie do REME i zarządzania akumulatorem",
  "c3602": "błąd podczas wyłączania, zgłoszony podczas uruchamiania",
- "c3603": "Sterowanie skrzynią biegów (adres PSA)"
+ "c3603": "Sterowanie skrzynią biegów (adres PSA)",
+ "c3604": "Numer ramy samochodu zbudowanego na rynek japoński. Część przed myślnikiem określa model: %1. Nie zawiera roku modelowego.",
+ "c3605": "Katalog nie ma jeszcze modelu dla tego numeru ramy."
 }

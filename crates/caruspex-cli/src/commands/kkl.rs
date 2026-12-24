@@ -437,13 +437,12 @@ mod tests {
         fn keep_alive(&mut self) -> Result<(), String> {
             Ok(())
         }
-        fn read_adaptation(&mut self, _channel: u8) -> Result<(i32, Vec<MeasuringValue>), String> {
+        fn read_adaptation(&mut self, _channel: u8) -> Result<i32, String> {
             Err("read only".to_string())
         }
         fn actuator_test(&mut self) -> Result<String, String> {
             Err("read only".to_string())
         }
-        fn set_basic_setting_session(&mut self, _mode: u8) {}
         fn try_first_at(&mut self, ecu: Ecu, baud: u32) -> bool {
             assert_eq!(baud, 10400);
             self.retried.push(ecu.address());

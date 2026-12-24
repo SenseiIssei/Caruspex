@@ -4,13 +4,16 @@
 
 mod common;
 
+use caruspex_i18n::Language;
 use caruspex_link::ByteStream;
-use caruspex_protocols::kwp1281::{Ecu, Kwp1281, decode_measurement, ecu_name, known_ecus};
+use caruspex_protocols::kwp1281::{
+    Ecu, Kwp1281, decode_measurement, ecu_name, known_ecus, output_test_allowed,
+};
 use caruspex_protocols::kwp2000::{KLineProtocol, Kwp2000, wake_up_kline};
 use caruspex_protocols::vag_kline::VagKLine;
 use common::fake_ecu::FakeEcu;
 use common::fake_ecu2000::FakeEcu2000;
-use common::{approx, german};
+use common::{approx, german, language};
 
 fn connected(ecu: FakeEcu) -> Kwp1281<FakeEcu> {
     let mut protocol = Kwp1281::new(ecu, None);
@@ -103,6 +106,62 @@ fn basic_settings_is_a_separate_service() {
     assert_eq!(protocol.stream().last_basic_setting_group, 60);
     assert_eq!(protocol.stream().last_group_requested, -1); // not confused with reading
     assert!(!values.is_empty());
+}
+
+/// The driver holds the list, not the page: every other unit and every other
+/// block is refused before anything goes out.
+#[test]
+fn basic_settings_only_adapt_the_throttle_body_of_the_engine() {
+    let _lang = german();
+    let units = known_ecus()
+        .iter()
+        .copied()
+        .chain((0..=0x7F).map(Ecu::from_address));
+    for unit in units {
+        // The way of the app: the key bytes tell the protocol first.
+        let mut line = VagKLine::new(FakeEcu::default(), None);
+        line.connect(unit).expect("connects");
+        assert_eq!(line.protocol(), KLineProtocol::Kwp1281);
+        for group in 0..=0xFF {
+            if unit == Ecu::Engine && [60, 98].contains(&group) {
+                continue;
+            }
+            let error = line.basic_setting(group).expect_err("closed");
+            assert!(error.contains("nur beim Motorsteuergerät"), "{error}");
+        }
+        assert_eq!(line.stream().last_basic_setting_group, -1, "{unit:?}");
+    }
+
+    let mut line = VagKLine::new(FakeEcu::default(), None);
+    line.connect(Ecu::Engine).expect("connects");
+    for group in [60, 98] {
+        assert!(!line.basic_setting(group).expect("values").is_empty());
+        assert_eq!(line.stream().last_basic_setting_group, i32::from(group));
+    }
+}
+
+/// The output test moves real parts: of all 256 addresses only the listed ones
+/// ever get the request.
+#[test]
+fn the_output_test_only_runs_at_the_listed_units() {
+    let _lang = german();
+    for address in 0..=0xFF {
+        let mut line = VagKLine::new(FakeEcu::default(), None);
+        line.connect(Ecu::from_address(address)).expect("connects");
+        assert_eq!(line.protocol(), KLineProtocol::Kwp1281);
+        let allowed = [0x01, 0x08, 0x09].contains(&address);
+        assert_eq!(output_test_allowed(Ecu::from_address(address)), allowed);
+        let result = line.actuator_test();
+        assert_eq!(result.is_ok(), allowed, "{address:02X}: {result:?}");
+        assert_eq!(
+            line.stream().actuator_test_count,
+            i32::from(allowed),
+            "{address:02X}"
+        );
+        if let Err(error) = result {
+            assert!(error.contains("nur beim Motor (01)"), "{error}");
+        }
+    }
 }
 
 #[test]
@@ -233,10 +292,40 @@ fn read_an_adaptation_channel() {
     let mut ecu = FakeEcu::default();
     ecu.adaptation_value = 132;
     let mut protocol = connected(ecu);
-    let (value, shown) = protocol.read_adaptation(1).expect("channel");
+    let value = protocol.read_adaptation(1).expect("channel");
     assert_eq!(protocol.stream().last_adaptation_channel, 1);
     assert_eq!(value, 132);
-    assert_eq!(shown.len(), 4);
+}
+
+/// The layout as kw1281test reads it (AdaptationResponseBlock.cs, MIT):
+/// title E6, then the channel, the value high byte first, and more bytes that
+/// it only prints. Built from its code, not recorded from a car.
+#[test]
+fn the_adaptation_answer_is_channel_then_value() {
+    let _lang = language(Language::English);
+    let ask = |channel: u8, title: u8, reply: &[u8]| {
+        let mut ecu = FakeEcu::default();
+        ecu.adaptation_reply = Some((title, reply.to_vec()));
+        connected(ecu).read_adaptation(channel)
+    };
+    assert_eq!(ask(2, 0xE6, &[2, 0x00, 0x96]), Ok(150));
+    assert_eq!(ask(2, 0xE6, &[2, 0x01, 0x2C]), Ok(300));
+    assert_eq!(ask(2, 0xE6, &[2, 0xFF, 0xFF]), Ok(65535));
+    // What follows does not change the value.
+    let long = [2, 0x00, 0x96, 1, 200, 20, 5, 10, 180];
+    assert_eq!(ask(2, 0xE6, &long), Ok(150));
+
+    // Too short, or about another channel: an error, never a zero.
+    for reply in [&[][..], &[2], &[2, 0x96], &[3, 0x00, 0x96]] {
+        let error = ask(2, 0xE6, reply).expect_err("no value");
+        assert!(
+            error.contains("does not match adaptation channel 2"),
+            "{error}"
+        );
+    }
+    // A measuring block is no answer to this, even if it looks like one.
+    let error = ask(2, 0xE7, &[2, 0x00, 0x96]).expect_err("wrong block");
+    assert!(error.contains("Unexpected response"), "{error}");
 }
 
 #[test]

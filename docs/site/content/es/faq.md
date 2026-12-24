@@ -14,11 +14,11 @@ Cualquier coche con OBD-II o EOBD funciona para el motor: en Europa los de gasol
 
 ## ¿Se ha probado en mi coche?
 
-Sinceramente: todavía no. Caruspex se prueba contra unidades de control simuladas. Comprobado hasta ahora en hardware real: un OBDLink con el chip STN2232, sin coche, y un cable KKL en un Audi A6 C5 (2001), en el que respondieron motor, ABS y airbag. Ayúdanos con un [informe de prueba](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml).
+Caruspex se prueba contra unidades de control simuladas. {{tested-cars}} Ayúdanos con un [informe de prueba](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml).
 
 ## ¿Puede Caruspex estropear mi coche?
 
-Caruspex casi siempre solo lee. Solo escribe después de preguntarte: el borrado de códigos de avería y, con el cable KKL de VAG, el test de actuadores y el ajuste básico de la mariposa. Nunca codifica, nunca programa y nunca cambia valores de adaptación. No lo uses mientras conduces.
+Caruspex casi siempre solo lee. Solo escribe después de preguntarte: el borrado de códigos de avería y, con el cable KKL de VAG, el test de actuadores y el ajuste básico de la mariposa (solo por KWP1281). Nunca codifica, nunca programa y nunca cambia valores de adaptación. No lo uses mientras conduces.
 
 ## ¿Puede cambiar el kilometraje, el inmovilizador o codificar funciones?
 
@@ -41,3 +41,7 @@ No. Solo la búsqueda de actualizaciones pregunta a GitHub por la versión más 
 Envía un informe de prueba de tu coche, comparte una grabación, informa de errores o mejora una traducción: la guía es [TRANSLATING.md](https://github.com/SenseiIssei/Caruspex/blob/main/translations/TRANSLATING.md), y el botón **Mejorar la traducción** de los ajustes la abre.
 
 El código también es bienvenido: [CONTRIBUTING.md](https://github.com/SenseiIssei/Caruspex/blob/main/CONTRIBUTING.md) explica (en inglés) cómo compilar Caruspex y qué necesita un pull request.
+
+## ¿Una pregunta o un problema? {#contact}
+
+Escribe un correo a [dev@senseiissei.dev](mailto:dev@senseiissei.dev) o publícalo en [GitHub](https://github.com/SenseiIssei/Caruspex/issues/new/choose), las dos vías valen. En GitHub puede leerlo todo el mundo. No incluyas el número de bastidor ni otros datos privados si no quieres compartirlos.

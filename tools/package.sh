@@ -87,7 +87,19 @@ Linux)
     ;;
 
 Darwin)
-    npm --prefix app run tauri -- build --bundles app,dmg
+    # On the machines of GitHub hdiutil now and then fails with "Resource busy"
+    # while it makes the image. Only that is tried again, three times in all.
+    LOG="$CARGO_TARGET_DIR/bundle-macos.log"
+    for try in 1 2 3; do
+        # Images of an earlier or a failed run; rw.*.dmg are half done ones.
+        rm -f "$RELEASE"/bundle/dmg/*.dmg "$RELEASE"/bundle/macos/*.dmg
+        code=0
+        npm --prefix app run tauri -- build --bundles app,dmg 2>&1 | tee "$LOG" || code=${PIPESTATUS[0]}
+        if [ "$code" = 0 ]; then break; fi
+        if [ "$try" = 3 ] || ! grep -q "hdiutil.*Resource busy" "$LOG"; then exit "$code"; fi
+        echo "hdiutil was busy, trying again in 15 seconds ($try of 3 failed)" >&2
+        sleep 15
+    done
     cp "$RELEASE"/bundle/dmg/*.dmg "$DIST/Caruspex-$VERSION-macos.dmg"
     # The bundle itself for the updater, which replaces the installed one
     # with it. COPYFILE_DISABLE keeps the ._ files of extended attributes out.

@@ -1,0 +1,107 @@
+[
+ {
+  "id": "c-world-cars-1",
+  "de": "Japan-Ausführung: Die genormte Abfrage ist dort erst für neue Modelle ab Oktober 2008 Pflicht. Ältere Autos antworten vielleicht nicht.",
+  "en": "Japanese market: the standard readout is only required for new models from October 2008. Older cars may not answer."
+ },
+ {
+  "id": "c-world-cars-2",
+  "de": "Leichter Lkw oder Bus: Buchse und Protokoll sind nicht belegt.",
+  "en": "Light truck or bus: socket and protocol are not documented."
+ },
+ {
+  "id": "c-world-cars-3",
+  "de": "Für diesen Markt ist kein Pflichtdatum für die genormte Abfrage belegt. Das Auto antwortet vielleicht nicht.",
+  "en": "No legal start date for the standard readout is documented for this market. The car may not answer."
+ },
+ {
+  "id": "c-world-cars-4",
+  "de": "Eine 16-polige OBD-Buchse ist wahrscheinlich, aber nicht belegt. Ein Versuch lohnt sich.",
+  "en": "A 16-pin OBD socket is likely, but not documented. It is worth a try."
+ },
+ {
+  "id": "c-world-cars-5",
+  "de": "Reines Elektroauto: Das Gesetz verlangt keine genormten Werte. Eine genormte Buchse ist nicht belegt.",
+  "en": "Battery electric: the law requires no standard values. A standard socket is not documented."
+ },
+ {
+  "id": "c-world-cars-6",
+  "de": "Kleinserie: In der EU galt lange keine volle OBD-Pflicht. Eine genormte Buchse ist nicht belegt.",
+  "en": "Small series: for a long time the EU had no full OBD duty for it. A standard socket is not documented."
+ },
+ {
+  "id": "c-world-cars-7",
+  "de": "Leichtfahrzeug: Eine OBD-Pflicht galt beim Bau nicht oder nur teilweise. Eine genormte Buchse ist nicht belegt.",
+  "en": "Light vehicle: an OBD duty did not apply or only in part when it was built. A standard socket is not documented."
+ },
+ {
+  "id": "c-world-cars-8",
+  "de": "Für diesen Lkw ist keine genormte Buchse belegt. Er antwortet vielleicht nicht.",
+  "en": "No standard socket is documented for this truck. It may not answer."
+ },
+ {
+  "id": "c-world-cars-9",
+  "de": "Bei frühen Baujahren ist die Buchse nicht belegt.",
+  "en": "The socket is not confirmed for early model years."
+ },
+ {
+  "id": "c-world-cars-10",
+  "de": "Buchse vor 2006 nicht belegt. Hat das Auto 16 Pole, lohnt ein Versuch.",
+  "en": "Socket before 2006 not confirmed. If the car has 16 pins, it is worth a try."
+ },
+ {
+  "id": "c-world-cars-11",
+  "de": "OBD-II ist in China erst seit 2008 Pflicht, für alle verkauften Benziner seit Mitte 2009. Ältere Wagen antworten vielleicht nicht.",
+  "en": "OBD-II is mandatory in China only since 2008, for all petrol cars sold since mid 2009. Older cars may not answer."
+ },
+ {
+  "id": "c-world-cars-12",
+  "de": "In Indien ist die genormte OBD-Buchse erst seit April 2013 Pflicht. Ältere Wagen können sie schon haben, belegt ist das nicht.",
+  "en": "In India the standard OBD socket is only mandatory since April 2013. Older cars may already have it, but this is not proven."
+ },
+ {
+  "id": "c-world-cars-13",
+  "de": "Buchse vom BMW gleicher Baureihe übernommen, am Alpina nicht geprüft.",
+  "en": "Socket taken from the BMW of the same series, not checked on an Alpina."
+ },
+ {
+  "id": "c-world-cars-14",
+  "de": "Stecker des Herstellers erst ab Modelljahr 1981.",
+  "en": "Maker socket only from model year 1981."
+ },
+ {
+  "id": "c-world-cars-15",
+  "de": "Antrieb vom Grundmodell übernommen, am Modell selbst nicht belegt.",
+  "en": "Drive type taken from the base model, not confirmed for this model."
+ },
+ {
+  "id": "c-world-cars-16",
+  "de": "Umbau auf Basis eines anderen Autos.",
+  "en": "Conversion based on another car."
+ },
+ {
+  "id": "c-world-cars-17",
+  "de": "Bausatz: Motor und Buchse hängen vom einzelnen Aufbau ab.",
+  "en": "Kit car: engine and socket depend on the single build."
+ },
+ {
+  "id": "c-world-cars-18",
+  "de": "Kenia",
+  "en": "Kenya"
+ },
+ {
+  "id": "c-world-cars-19",
+  "de": "Serbien",
+  "en": "Serbia"
+ },
+ {
+  "id": "c-world-cars-20",
+  "de": "VAE",
+  "en": "UAE"
+ },
+ {
+  "id": "c-world-cars-21",
+  "de": "Usbekistan",
+  "en": "Uzbekistan"
+ }
+]

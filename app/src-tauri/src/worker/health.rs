@@ -9,7 +9,7 @@ use caruspex_analysis::health_check::{self, HealthInput};
 use caruspex_analysis::inputs as ai;
 use caruspex_data::dtc::lookup_dtc;
 use caruspex_data::severity::Severity;
-use caruspex_link::timing::sleep_ms;
+use caruspex_link::timing::{now_ms, pace, sleep_ms};
 use caruspex_protocols::{Fault, VehicleStatus};
 use caruspex_vehicles::vin::{decode_vin, system_year};
 use caruspex_vehicles::{catalog, engines};
@@ -153,7 +153,7 @@ impl Worker {
             self.emit("faults", json!({ "rows": rows }));
             self.report_new_faults(&new);
         }
-        let family = self.car_family.clone().unwrap_or_default();
+        let family = self.code_family().to_string();
         input.fault_level = Some(Arc::new(move |f: &ai::Fault| {
             dtc_level(&f.code, &family, is_stored_kind(&f.kind))
         }));
@@ -196,6 +196,7 @@ impl Worker {
         let start = app_seconds();
         let total = seconds.max(1);
         while !pids.is_empty() && app_seconds() - start < f64::from(seconds) && !self.cancelled() {
+            let round = now_ms();
             let values = self.with_obd(|o| o.read_live_batch(&pids, false));
             let t = app_seconds() - start;
             let snapshot: Vec<ai::LiveValue> = values
@@ -226,6 +227,7 @@ impl Worker {
                 // Nothing answers (adapter gone): do not spin.
                 sleep_ms(100);
             }
+            pace(round, health_check::SNAPSHOT_EVERY_MS);
         }
 
         if self.elm.known_lost() {

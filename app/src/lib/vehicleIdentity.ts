@@ -80,7 +80,7 @@ export async function identifyGeneration(g: VehicleGenerationInfo, year: number)
     title: g.displayName,
     subtitle: parts.join(" · "),
     brand: g.brand,
-    codeBrand: g.brand,
+    codeBrand: g.codeBrand,
     year,
     confidence: 100,
     body: bodyStyleFor(g.body),
@@ -94,6 +94,13 @@ export async function identifyGeneration(g: VehicleGenerationInfo, year: number)
 export function modelKey(g: VehicleGenerationInfo): string {
   return [g.brand, g.model, g.generation].join("|");
 }
+
+// Models that got another name in the catalog since a garage may have noted
+// them: old modelKey to new one.
+export const RENAMED: Record<string, string> = {
+  // Listed twice until 0.31.0.
+  "SsangYong|Torres|I": "SsangYong|Torres|J100",
+};
 
 // `chosen` is the model the owner picked for this VIN before (modelKey), it
 // counts as long as the VIN still fits it.
@@ -119,7 +126,7 @@ export async function identifyVin(vinText: string, chosen = ""): Promise<Identif
     const [info, match] = await Promise.all([call("decode_vin", { vin }), call("match_vin", { vin })]);
     const fits = [...(match?.generation ? [match.generation] : []), ...(match?.alternatives ?? [])];
     const choices = fits.length > 1 ? fits : [];
-    const picked = choices.find((g) => modelKey(g) === chosen);
+    const picked = choices.find((g) => modelKey(g) === (RENAMED[chosen] ?? chosen));
     if (picked) return { ...(await identifyGeneration(picked, match?.year ?? 0)), choices };
     if (match?.generation) {
       const out = await identifyGeneration(match.generation, match.year);
@@ -137,6 +144,8 @@ export async function identifyVin(vinText: string, chosen = ""): Promise<Identif
       const parts: string[] = [];
       if (year > 0) parts.push(t(V, "Baujahr etwa %1", year));
       if (info?.country) parts.push(info.country);
+      // "3008 / 5008": the few models the VIN leaves open.
+      if (match?.narrowed) parts.push([...new Set(match.alternatives.map((g) => g.model))].join(" / "));
       parts.push(t(V, "Modell nicht eindeutig"));
       return { ...v, known: true, brand, codeBrand: brand || info?.codeBrand || "", title, year, subtitle: parts.join(" · "), choices };
     }

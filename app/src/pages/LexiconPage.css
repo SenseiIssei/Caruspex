@@ -31,3 +31,7 @@
 }
 .lexicon-diagram { min-height: 150px; width: 100%; }
 .lexicon-block { gap: 6px; }
+
+@media (pointer: coarse) {
+  .lexicon-search .input, .lexicon-family { min-height: 44px; }
+}

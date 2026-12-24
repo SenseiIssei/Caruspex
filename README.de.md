@@ -42,6 +42,10 @@ Caruspex zeigt, was es gefunden hat, ein Klick verbindet. Es liest; Fehler lösc
 **Mitmachen:** Code, Übersetzungen und Testberichte sind willkommen, siehe [CONTRIBUTING.md](CONTRIBUTING.md) (auf Englisch, mit einem kurzen deutschen Teil).
 <!-- /contrib -->
 
+<!-- ask -->
+**Frage oder Problem?** Schreib eine Mail an [dev@senseiissei.dev](mailto:dev@senseiissei.dev) oder melde dich auf [GitHub](https://github.com/SenseiIssei/Caruspex/issues/new/choose), beides geht. Auf GitHub kann jeder mitlesen. Schick keine Fahrgestellnummer und keine anderen privaten Daten mit, wenn du das nicht möchtest.
+<!-- /ask -->
+
 Der Name kommt vom Haruspex, dem antiken Deuter, der aus den Innereien las. Hier eben aus denen des Autos.
 
 ## Was es kann
@@ -103,6 +107,7 @@ Der Name kommt vom Haruspex, dem antiken Deuter, der aus den Innereien las. Hier
 
 **Messen**
 - Bordcomputer: Verbrauch live und im Schnitt, Kosten, CO₂, Strecke und eine sanfte Bewertung des Fahrstils, auch bei Autos ohne eigenen Bordcomputer
+- Fahrten vergleichen: zwei gespeicherte Fahrten nach Drehzahl, Tempo oder Last übereinander, zum Beispiel vor und nach einer Reparatur, deutliche Unterschiede zuerst
 - Leistung: 0 bis 100, 80 bis 120, Viertelmeile und Bremsweg aus dem Tachosignal (nur auf abgesperrter Strecke)
 - Batterie und Lichtmaschine: Ruhespannung, Einbruch beim Anlassen, Ladespannung mit und ohne Last, geführt in vier Schritten
 
@@ -148,7 +153,7 @@ Caruspex erkennt selbst, was angesteckt ist und was das Auto spricht.
 ![Alle Steuergeräte](docs/de/screenshot-ecus.png)
 
 **VW und Audi über KKL-Kabel (KWP1281 und KWP2000)**
-- Drosselklappe anlernen: echte Grundeinstellung im Messwertblock 060 oder 098
+- Drosselklappe anlernen: echte Grundeinstellung im Messwertblock 060 oder 098 (nur über KWP1281; über KWP2000 und TP 2.0 vorerst gesperrt, weil kein sicherer Weg belegt ist)
 - Alle Steuergeräte durchsuchen, auch ABS, Airbag, Kombi und Komfort, mit Prüfbericht
 - Anpassungskanäle lesen, bewusst nur lesend, und Stellglieddiagnose (schaltet echte Teile, startet erst nach Bestätigung)
 
@@ -171,7 +176,7 @@ Caruspex erkennt selbst, was angesteckt ist und was das Auto spricht.
 - Verbinden Schritt für Schritt, mit automatischer Suche über alle Anschlüsse und, wenn es nicht klappt, einer kurzen Checkliste für diese Art von Verbindung (Treiber, Kopplung, Zündung, Bitrate, Nachbau-Adapter) mit dem, was Caruspex schon herausgefunden hat
 - Einsteiger- und Profi-Modus: Einsteiger sehen die Seiten für den Alltag, die Werkstatt-Werkzeuge (KKL, Anpassung, Rohbefehle, Adressen) erscheinen im Profi-Modus
 - 18 Sprachen für Oberfläche und alle Fehlertexte: Deutsch, Englisch, Spanisch, Französisch, Portugiesisch, Italienisch, Niederländisch, Polnisch, Tschechisch, Russisch, Ukrainisch, Türkisch, Arabisch (von rechts nach links), Chinesisch, Japanisch, Koreanisch, Hindi und Indonesisch. Folgt der Systemsprache, umschaltbar in den Einstellungen, Einstellungen wirken sofort
-- Aktualisiert sich selbst: beim Start fragt die App nur GitHub nach dem neuesten Release, sonst nichts (keine Daten über dich oder das Auto). Eine neuere Version wird von den GitHub-Releases geladen, nur mit passender Signatur zum eingebauten Schlüssel installiert, und Caruspex startet neu; vorher fragt es, außer "Updates automatisch installieren" ist an. Beides ist in den Einstellungen abschaltbar
+- Aktualisiert sich selbst: beim Start fragt die App nur GitHub nach dem neuesten Release, sonst nichts (keine Daten über dich oder das Auto). Eine neuere Version wird von den GitHub-Releases geladen und nur installiert, wenn ihre Signatur zu einem der beiden eingebauten Schlüssel passt, dann startet Caruspex neu; vorher fragt es, außer "Updates automatisch installieren" ist an. Beides ist in den Einstellungen abschaltbar
 
 ## Welche Autos
 
@@ -215,7 +220,7 @@ Auf der K-Leitung sprechen VAG-Steuergeräte je nach Baujahr zwei verschiedene S
 | Protokoll | Typisch für | Grundeinstellung |
 |---|---|---|
 | KWP1281, Blockprotokoll | 1.4 mit Saugrohreinspritzung | eigener Befehl (Block 0x28) |
-| KWP2000, ISO 14230 | 1.6 FSI mit Bosch MED | eigene Sitzungsart, dann Block lesen |
+| KWP2000, ISO 14230 | 1.6 FSI mit Bosch MED | vorerst gesperrt, kein sicherer Weg belegt |
 
 Welches gefahren wird, verrät das Steuergerät nach der Weckadresse über seine beiden Schlüsselbytes. Caruspex liest sie und richtet sich danach, ohne dass man etwas einstellen muss. Anpassungskanäle und Stellglieddiagnose gibt es bisher nur auf dem KWP1281-Weg; auf dem anderen sagt die Software das offen, statt still zu scheitern.
 
@@ -228,11 +233,14 @@ VW, Audi, Seat und Skoda von etwa 2004 bis 2012 sprechen VW TP 2.0 über CAN. Di
 
 Was mit Caruspex bisher wirklich ausprobiert wurde, ehrlich aufgelistet. Alles andere ist nach den Normen gebaut und gegen nachgebildete Steuergeräte, falsche Gateways und falsche Treiber getestet, aber noch nicht am echten Auto.
 
-| Schnittstelle | Auto | Ergebnis |
-|---|---|---|
-| KKL-Kabel (VAG 409.1) mit FTDI FT232R | Audi A6 C5 Avant, 2001, 1.8T (AWT) | Motor, ABS und Airbag haben geantwortet, Kennung und Fehlerspeicher gelesen ([#69](https://github.com/SenseiIssei/Caruspex/issues/69)); die Suche über alle Steuergeräte fand in 0.24.0 nichts, in 0.25.0 behoben, aber am Auto noch nicht bestätigt |
-| OBDLink mit dem Chip STN2232 | keins, Adaptertest ohne Auto | Chip, Firmware und Befehle erkannt |
-| alle anderen Adapter und Schnittstellen | | noch nicht am echten Auto getestet |
+| Auto | Schnittstelle | Geht | Noch offen | Version, Bericht |
+| --- | --- | --- | --- | --- |
+| Audi A4 B8, 2010, 2.0 TDI (CAHB) | OBD-Diag AGV4000B v1.3 | Fahrgestellnummer, Prüfbereitschaft und Fehler über OBD | einzelne Steuergeräte | 0.29.0, [#137](https://github.com/SenseiIssei/Caruspex/issues/137) |
+| Audi A6 C5 Avant, 2001, 1.8T (AWT) | KKL-Kabel, VAG 409.1, FTDI FT232R | • Fehler gelesen: Motor, ABS, Airbag, Kombiinstrument<br>• antwortet: Wegfahrsperre<br>• Messwertblöcke | • nicht gefunden: Klimaanlage<br>• geändert in 0.30.0, am Auto noch nicht bestätigt | 0.29.0, [#69](https://github.com/SenseiIssei/Caruspex/issues/69) |
+| Audi TT 8N, 1.8T (BAM) | KKL-Kabel, FTDI FT232R | • Fehler gelesen: Motor, ABS, Airbag, Kombiinstrument<br>• antwortet: Wegfahrsperre<br>• Messwertblöcke | • antwortet nur manchmal: ABS<br>• nicht gefunden: Klimaanlage<br>• geändert in 0.30.0, am Auto noch nicht bestätigt | 0.29.0 ([a2aaf94d](https://github.com/SenseiIssei/Caruspex/commit/a2aaf94d)), [#72](https://github.com/SenseiIssei/Caruspex/issues/72), [#110](https://github.com/SenseiIssei/Caruspex/issues/110), [#133](https://github.com/SenseiIssei/Caruspex/issues/133), mit Protokoll |
+| BMW i4 G26 | ENET-Netzwerkkabel | • 28 Steuergeräte mit ihren Fehlern<br>• Hochvoltbatterie und Kilometerstand | OBD-Werte über dieses Kabel | 0.28.0 ([84e3c5b5](https://github.com/SenseiIssei/Caruspex/commit/84e3c5b5)), [#117](https://github.com/SenseiIssei/Caruspex/issues/117), [#119](https://github.com/SenseiIssei/Caruspex/issues/119), mit Protokoll |
+| keins, Adaptertest ohne Auto | OBDLink mit dem Chip STN2232 | Chip, Firmware und Befehle erkannt |  |  |
+|  | alle anderen Adapter und Schnittstellen |  | noch nicht am echten Auto getestet |  |
 
 Caruspex am eigenen Auto ausprobiert? Bitte einen [Testbericht](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) schicken: Jeder Bericht kommt in diese Liste, nach Marke und Schnittstelle.
 <!-- /tested -->
@@ -291,6 +299,7 @@ Das Konsolenwerkzeug spricht Englisch. Verbunden wird mit `--demo` (das eingebau
 | `uds` | UDS über CAN: Kennung und Fehlerspeicher jedes Steuergeräts (`--ids A,B,...` für eigene Adressen) |
 | `custom` | Hersteller- und eigene Werte aus einem eingebauten Paket (`--pack NAME`) oder einer Torque-CSV (`--csv DATEI`), einmal |
 | `log` | Live-Werte als CSV, Zeile für Zeile in eine Datei oder an die Standardausgabe (`--pids 0C,0D`, `--every MS`, `--seconds N`), mit gleich wenig Speicher nach einer Minute wie nach einem Tag |
+| `pids` | Die Live-Werte, die das Auto anbietet (Modus 01), als CSV oder mit `--json` als JSON. In der CSV steht keine FIN |
 | `live`, `info`, `clear`, `ecus`, `ports`, `kklcheck` | Live-Werte, VIN und erster Freeze Frame, Löschen, alles je Steuergerät, serielle Ports, Selbsttest des KKL-Kabels |
 | `enet`, `interfaces` | Sucht BMW, Mini und DoIP-Autos im Netzwerk; listet die CAN-Schnittstellen dieses Rechners (J2534-Treiber, SocketCAN) |
 | `version`, `help` | Version des Programms, die vollständige Liste der Befehle und Optionen |
@@ -473,7 +482,7 @@ Der Code steht unter der MIT-Lizenz, siehe [LICENSE](LICENSE). Die Bibliotheken 
 - CAN-Signale aus [opendbc](https://github.com/commaai/opendbc) (comma.ai) und [model3dbc](https://github.com/joshwardell/model3dbc), MIT-Lizenz ([data/opendbc](data/opendbc), [data/tesla](data/tesla)).
 - Akkuwerte für Hyundai Ioniq und Kona, Kia e-Niro, Nissan Leaf und Renault Zoe nach OBDb (CC BY-SA 4.0, wie diese Pakete), dem [Open Vehicle Monitoring System](https://github.com/openvehicles/Open-Vehicle-Monitoring-System-3) und [evDash](https://github.com/nickn17/evDash) (beide MIT): [data/pids](data/pids) ([ATTRIBUTION.md](data/pids/ATTRIBUTION.md)).
 - Motorkennbuchstaben aus Wikipedia-Artikeln, CC BY-SA 4.0 ([data/engines](data/engines), mit Artikel und Version in jeder Zeile).
-- Herstellerkennungen der FIN, geprüft an [NHTSA vPIC](https://vpic.nhtsa.dot.gov) (gemeinfrei) und [Wikidata](https://www.wikidata.org) (CC0); die Kennungen, die nur die [WMI-Liste auf Wikibooks](https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_%28VIN_codes%29/World_Manufacturer_Identifier_%28WMI%29) hat, stehen unter CC BY-SA 4.0 und liegen getrennt in [data/wmi](data/wmi).
+- Herstellerkennungen der FIN, geprüft an [NHTSA vPIC](https://vpic.nhtsa.dot.gov) (gemeinfrei) und [Wikidata](https://www.wikidata.org) (CC0); die Kennungen, die nur die [WMI-Liste auf Wikibooks](https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_%28VIN_codes%29/World_Manufacturer_Identifier_%28WMI%29) hat, stehen unter CC BY-SA 4.0 und liegen getrennt in [data/wmi](data/wmi). Modelle aus der FIN nach Zählungen in den offenen Fahrzeugregistern von Neuseeland (NZTA Waka Kotahi), Finnland (Traficom), der Ukraine (Innenministerium) und Spanien (DGT), CC BY; Rahmennummern von Autos für Japan zusätzlich aus den Listen des japanischen Verkehrsministeriums [MLIT](https://www.mlit.go.jp/jidosha/), bearbeitet, Public Data License 1.0.
 - Fahrzeugmaße aus [Wikidata](https://www.wikidata.org) / [RDW Open Data](https://opendata.rdw.nl), CC0.
 - Schriften unter der SIL Open Font License 1.1: JetBrains Mono ([OFL.txt](resources/fonts/OFL.txt)), Inter ([OFL-Inter.txt](resources/fonts/OFL-Inter.txt)), Plus Jakarta Sans ([OFL-PlusJakartaSans.txt](resources/fonts/OFL-PlusJakartaSans.txt)).
 <!-- /legal -->

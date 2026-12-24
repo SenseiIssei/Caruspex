@@ -175,6 +175,70 @@ fn demo_ecus_lists_every_unit() {
 }
 
 #[test]
+fn clear_live_info_and_ecus_give_json_too() {
+    let json = |args: &[&str]| -> (serde_json::Value, i32) {
+        let r = run(args);
+        let v = serde_json::from_str(&r.out).unwrap_or_else(|e| panic!("{args:?}: {e}\n{}", r.out));
+        (v, r.code)
+    };
+    let (v, code) = json(&["clear", "--demo", "--json"]);
+    assert_eq!((&v["cleared"], code), (&true.into(), 0));
+    let (v, code) = json(&["clear", "--replay", DEMO_REC, "--json"]);
+    assert_eq!((&v["cleared"], code), (&false.into(), 4));
+    assert!(!v["error"].as_str().unwrap().is_empty());
+
+    let (v, code) = json(&["live", "--demo", "--json"]);
+    assert_eq!(code, 0);
+    let values = v["values"].as_array().unwrap();
+    assert_eq!(values.len(), 12);
+    assert!(values.iter().any(|v| v["name"] == "Engine speed"));
+
+    let (v, code) = json(&["info", "--demo", "--json"]);
+    assert_eq!((&v["vin"], code), (&"YCXDE15C7MC048217".into(), 0));
+    assert_eq!(v["freezeFrame"]["dtc"], "P0171");
+    assert_eq!(v["freezeFrame"]["values"].as_array().unwrap().len(), 9);
+
+    let (v, code) = json(&["ecus", "--demo", "--json"]);
+    assert_eq!(code, 0);
+    assert!(v["status"].as_array().unwrap().len() > 1);
+    assert!(!v["faults"].as_array().unwrap().is_empty());
+    let units = v["units"].as_array().unwrap();
+    assert!(!units[0]["calibrationIds"].as_array().unwrap().is_empty());
+    assert!(!v["values"].as_array().unwrap().is_empty());
+}
+
+#[test]
+fn demo_lifetime_values() {
+    let r = run(&["lifetime", "--demo"]);
+    assert_eq!(r.code, 0, "{}", r.out);
+    assert!(r.out.contains("Since the car was new:\n"));
+    assert!(r.out.contains(" 7.2 l/100 km\n"), "{}", r.out);
+    assert!(r.out.contains(" 42 km/h\n"), "{}", r.out);
+    assert!(r.out.contains("unconfirmed"));
+    // The bytes for a test report, with the number of items in front.
+    assert!(r.out.contains("  17  7E8      01 00 00 "), "{}", r.out);
+
+    let json = run(&["lifetime", "--demo", "--json"]);
+    let v: serde_json::Value = serde_json::from_str(&json.out).unwrap();
+    assert_eq!(v["layoutConfirmed"], false);
+    assert_eq!(v["ecuSource"], "7E8");
+    let km = v["distanceKm"]["lifetime"].as_f64().unwrap();
+    assert!((48_207.0..48_400.0).contains(&km), "{km}");
+    assert_eq!(v["raw"][0]["infoType"], "17");
+}
+
+#[test]
+fn a_car_without_lifetime_values_says_so() {
+    let r = run(&["lifetime", "--replay", DEMO_REC]);
+    assert_eq!(r.code, 4, "{}", r.out);
+    assert!(
+        r.out.contains("does not give out lifetime values"),
+        "{}",
+        r.out
+    );
+}
+
+#[test]
 fn demo_probe() {
     let r = run(&["probe", "--demo"]);
     assert_eq!(r.code, 0);
@@ -617,27 +681,28 @@ fn report_of_the_demo_car_is_a_pdf_with_its_faults() {
     assert_eq!(r.code, 0, "{}{}", r.out, r.err);
     assert!(r.err.is_empty(), "{}", r.err);
     assert!(r.out.contains("Report     : "), "{}", r.out);
-    assert!(r.out.trim_end().ends_with("(3 pages)"), "{}", r.out);
+    assert!(r.out.trim_end().ends_with("(4 pages)"), "{}", r.out);
 
     let bytes = file.bytes();
     assert!(bytes.starts_with(b"%PDF-"));
     assert!(bytes.ends_with(b"%%EOF\n"));
     let pdf = String::from_utf8_lossy(&bytes);
-    assert_eq!(page_count(&pdf), 3);
-    assert_eq!(pdf.matches("/Type /Page /Parent").count(), 3);
+    assert_eq!(page_count(&pdf), 4);
+    assert_eq!(pdf.matches("/Type /Page /Parent").count(), 4);
     for code in ["P0171", "P0420", "P0300"] {
         assert!(pdf.contains(&format!("({code}) Tj")), "{code}");
     }
     assert!(pdf.contains("(YCXDE15C7MC048217) Tj"));
     assert!(pdf.contains("(Diagnostic report) Tj"));
-    assert!(pdf.contains("(Page 3 of 3) Tj"));
+    assert!(pdf.contains("(Page 4 of 4) Tj"));
     assert!(pdf.contains("(Freeze frame data) Tj"));
+    assert!(pdf.contains("(Since the car was new) Tj"));
 
     // A real reader, where one is installed, sees the same.
     if let Some(text) = pdftotext(&file.0) {
         assert!(text.contains("P0420"), "{text}");
         assert!(text.contains("Catalyst system efficiency below threshold"));
-        assert!(text.contains("Page 1 of 3"));
+        assert!(text.contains("Page 1 of 4"));
     }
 }
 
@@ -685,9 +750,17 @@ fn report_falls_back_to_english_for_other_scripts() {
     );
     let v: serde_json::Value = serde_json::from_str(&r.out).unwrap();
     assert_eq!(v["language"], "en");
-    assert_eq!(v["pages"], 3);
+    assert_eq!(v["pages"], 4);
     assert_eq!(v["faults"], 3);
     assert!(String::from_utf8_lossy(&file.bytes()).contains("(Diagnostic report) Tj"));
+}
+
+#[test]
+fn a_recording_is_not_read_faster_than_a_car_answers() {
+    let r = run(&["health", "--replay", DEMO_REC, "--seconds", "1", "--json"]);
+    let v: serde_json::Value = serde_json::from_str(&r.out).unwrap();
+    let taken = v["liveSeries"]["snapshots"].as_i64().unwrap();
+    assert!((1..=21).contains(&taken), "{taken} rounds in a second");
 }
 
 #[test]
@@ -758,7 +831,9 @@ const ENET_NO_OBD_REC: &str = "tests/data/enet-no-obd.jsonl";
 
 #[test]
 fn obd_commands_on_a_car_without_obd_say_that_uds_is_the_way() {
-    for command in ["read", "live", "log", "freeze", "ecus", "health", "clear"] {
+    for command in [
+        "read", "live", "log", "pids", "freeze", "ecus", "health", "clear",
+    ] {
         let r = run(&[command, "--replay", ENET_NO_OBD_REC]);
         assert_eq!(r.code, 4, "{command}: {}{}", r.out, r.err);
         let text = format!("{}{}", r.out, r.err);
@@ -839,6 +914,17 @@ fn log_writes_a_file_and_never_over_an_old_one() {
     assert_eq!(again.code, 1);
     assert!(again.out.contains("already exists"), "{}", again.out);
     assert_eq!(kept, text);
+}
+
+#[test]
+fn pids_lists_what_the_car_offers() {
+    let r = run(&["pids", "--demo"]);
+    assert_eq!(r.code, 0, "{}", r.err);
+    assert!(r.out.starts_with("pid,name,unit\n"), "{}", r.out);
+    assert!(r.out.contains("\n0C,Engine speed,1/min\n"), "{}", r.out);
+    let json = run(&["pids", "--demo", "--json"]);
+    assert_eq!(json.code, 0, "{}", json.err);
+    assert!(json.out.contains("\"Engine speed\""), "{}", json.out);
 }
 
 #[test]

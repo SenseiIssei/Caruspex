@@ -10,8 +10,11 @@ La página **Valores en vivo** (modo profesional) muestra lo que miden los senso
 - Cuentakilómetros, marcha, temperatura del aceite, consumo de combustible, par, presión de turbo, temperaturas de escape, filtro de partículas, AdBlue, NOx y batería híbrida, en la medida en que el coche los indique.
 - Una gráfica continua para varios valores a la vez. En ventanas largas (hasta una hora) la gráfica aclara los puntos antiguos, pero conserva cada pico y cada bajada.
 - Grabación a CSV.
+- La lista de valores que ofrece este coche, en CSV con **Guardar lista de valores** o con `caruspex_cli pids`.
 - Valor mínimo, medio y máximo de cada lectura, y **tus propios límites de aviso**: cuando un valor sube o baja más allá de tu límite, aparece un mensaje en todas las páginas, con un tono si lo deseas.
 - **Nuevos códigos de avería al momento**: mientras se leen valores, Caruspex pregunta cada 30 segundos por fallos pendientes. Si aparece un código nuevo, sale un mensaje con un tono en todas las páginas, a menudo antes de que se encienda el testigo del motor. De fábrica está desactivado; se activa en **Modo conducción** o en los ajustes, en **Valores en vivo**.
+- **Paneles**: tus propios paneles con los valores que te interesan, cada uno como número, indicador redondo, barra o línea del último minuto. Se guardan por coche. Solo se lee lo que está en pantalla.
+- **Vista para parabrisas** en el modo de conducción: una imagen reflejada sobre negro que se ve correctamente en el parabrisas cuando el dispositivo está plano sobre el salpicadero.
 
 ## Valores del fabricante y propios
 
@@ -29,3 +32,5 @@ Cuántos valores por segundo llegan depende del coche y del adaptador. Los coche
 ## Grabar y reproducir
 
 Una sesión entera con el coche se puede grabar en un archivo y reproducir más tarde sin el coche, muy útil para buscar averías. Con **Compartir grabación** se puede preparar una grabación para el proyecto sin datos personales, consulta [privacidad](privacy.md).
+
+En la página **Comparar trayectos** se pueden superponer dos trayectos guardados del mismo coche, por ejemplo antes y después de una reparación. Cada valor se compara donde ambos tenían el mismo régimen, velocidad o carga, y las diferencias claras aparecen primero. Sirven las grabaciones, el CSV de los valores en vivo y el CSV de `caruspex_cli log`. Los archivos se quedan en tu ordenador.

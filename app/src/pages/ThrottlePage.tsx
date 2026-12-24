@@ -1,6 +1,6 @@
 // Throttle body adaptation (ThrottlePage.cpp). Two ways, depending on which
 // adapter is plugged in:
-//  - KKL cable: real basic settings via KWP1281 or KWP2000, measuring block
+//  - KKL cable: real basic settings via KWP1281, measuring block
 //    060 or 098
 //  - ELM327: observe only, plus the adaptation attempt without a scan tool
 import { useEffect, useState } from "react";
@@ -11,8 +11,9 @@ import { confirm } from "../components/Modal";
 import { Button, Card, NumberInput, Page, PageHeader, Progress, Select } from "../components/ui";
 import { fixed, translator } from "../i18n";
 import { useBackendEvent } from "../lib/hooks";
+import { isIos } from "../lib/platform";
 import { useLiveValues } from "../state/liveView";
-import { useSession, useSettings } from "../state/session";
+import { useSession } from "../state/session";
 import { KklMessage, KklState, PortChoice, noWay, useMessageBox, usePorts } from "./WorkshopShared";
 
 const tr = translator("caruspex::ThrottlePage");
@@ -23,14 +24,11 @@ const EOBD_PIDS = [0x11, 0x45, 0x0c] as const;
 // Address of the engine control unit (Ecu::Engine).
 const ENGINE = 0x01;
 
-const SESSIONS = [0x85, 0x86, 0x87, 0x89];
-
 const needsCable = () =>
   tr("Für die echte Grundeinstellung wird ein KKL-Kabel gebraucht. Ohne das Kabel bleibt nur der Anlernversuch weiter unten.");
 
 export default function ThrottlePage() {
   const eobdConnected = useSession((s) => s.connected);
-  const settings = useSettings();
   // ThrottlePage::refreshPorts names the chip, or else the description.
   const ports = usePorts(tr, (device, description) => (description ? `${device}  ${description}` : device));
   const [messageBox, showMessage] = useMessageBox();
@@ -42,16 +40,10 @@ export default function ThrottlePage() {
   const [running, setRunning] = useState<"" | "basic" | "watch">("");
   const [group, setGroup] = useState(60);
   const [watched, setWatched] = useState(1);
-  const [session, setSession] = useState(0x85);
   const [message, setMessage] = useState(() => ({ text: needsCable(), error: false }));
   const [values, setValues] = useState<LiveRow[]>([]);
   const [angle, setAngle] = useState<number | null>(null);
   const [rpm, setRpm] = useState<number | null>(null);
-
-  // The session type the Worker sets on connecting comes from the settings.
-  useEffect(() => {
-    setSession(SESSIONS.includes(settings.basicSettingSession) ? settings.basicSettingSession : 0x85);
-  }, [settings.basicSettingSession]);
 
   // updateAvailability() after the OBD connection changed.
   useEffect(() => {
@@ -132,11 +124,6 @@ export default function ThrottlePage() {
     if (ok) void call("start_basic_setting", { group });
   };
 
-  const changeSession = (mode: number) => {
-    setSession(mode);
-    void call("set_basic_setting_session", { mode });
-  };
-
   const shownIdentification = protocol ? `${protocol}\n${identification}` : identification;
 
   return (
@@ -146,24 +133,26 @@ export default function ThrottlePage() {
       <Card title={tr("Zwei Wege, je nach Adapter")} icon="info">
         <div className="ws-explain">
           {tr(
-            "Die Grundeinstellung ist keine EOBD-Funktion. Über einen ELM327-Adapter kommt man nicht daran. Mit einem KKL-Kabel (VAG 409.1) geht es, Caruspex spricht die VAG-Protokolle selbst.\n\nWelches Protokoll das Steuergerät spricht, verrät es nach der Weckadresse selbst, und Caruspex richtet sich danach:\n  - KWP1281, das alte Blockprotokoll. Üblich beim 1.4 mit Saugrohreinspritzung. Dort gibt es einen eigenen Befehl für die Grundeinstellung.\n  - KWP2000, der Nachfolger. Üblich beim 1.6 FSI mit Bosch MED. Dort wird stattdessen eine andere Sitzungsart eröffnet.\n\nDer Messwertblock hängt am Motor: 060 bei Saugrohreinspritzung, 098 bei Direkteinspritzung. Meldet das Steuergerät, dass es den Block nicht kennt, nimm den anderen.",
+            "Die Grundeinstellung ist keine EOBD-Funktion. Über einen ELM327-Adapter kommt man nicht daran. Mit einem KKL-Kabel (VAG 409.1) geht es, Caruspex spricht die VAG-Protokolle selbst.\n\nWelches Protokoll das Steuergerät spricht, verrät es nach der Weckadresse selbst, und Caruspex richtet sich danach:\n  - KWP1281, das alte Blockprotokoll. Üblich beim 1.4 mit Saugrohreinspritzung. Dort gibt es einen eigenen Befehl für die Grundeinstellung.\n  - KWP2000, der Nachfolger. Üblich beim 1.6 FSI mit Bosch MED. Dort kann Caruspex die Drosselklappe noch nicht anlernen, weil kein sicherer Weg belegt ist.\n\nDer Messwertblock hängt am Motor: 060 bei Saugrohreinspritzung, 098 bei Direkteinspritzung. Meldet das Steuergerät, dass es den Block nicht kennt, nimm den anderen.",
           )}
         </div>
       </Card>
 
-      <Card title={tr("KKL-Kabel verbinden")} icon="cable">
-        <div className="ws-bar">
-          <PortChoice caption={tr("Anschluss:")} options={ports.options} value={ports.port} onChange={ports.setPort} />
-          <Button icon="refresh" onClick={() => void ports.refresh()}>
-            {tr("Suchen")}
-          </Button>
-          <Button variant={kklConnected ? "default" : "primary"} icon={kklConnected ? "unplug" : "plug"} onClick={connectOrClose}>
-            {kklConnected ? tr("Trennen") : tr("Verbinden")}
-          </Button>
-        </div>
-        <KklState connected={kklConnected} text={kklConnected ? tr("verbunden mit dem Motorsteuergerät") : tr("nicht verbunden")} />
-        <div className="ws-ident">{shownIdentification}</div>
-      </Card>
+      {isIos ? null : (
+        <Card title={tr("KKL-Kabel verbinden")} icon="cable">
+          <div className="ws-bar">
+            <PortChoice caption={tr("Anschluss:")} options={ports.options} value={ports.port} onChange={ports.setPort} />
+            <Button icon="refresh" onClick={() => void ports.refresh()}>
+              {tr("Suchen")}
+            </Button>
+            <Button variant={kklConnected ? "default" : "primary"} icon={kklConnected ? "unplug" : "plug"} onClick={connectOrClose}>
+              {kklConnected ? tr("Trennen") : tr("Verbinden")}
+            </Button>
+          </div>
+          <KklState connected={kklConnected} text={kklConnected ? tr("verbunden mit dem Motorsteuergerät") : tr("nicht verbunden")} />
+          <div className="ws-ident">{shownIdentification}</div>
+        </Card>
+      )}
 
       <Card title={tr("Vorher prüfen")} icon="check-circle">
         <div className="ws-explain">
@@ -187,7 +176,7 @@ export default function ThrottlePage() {
           <Button
             variant={running === "basic" ? "danger" : "primary"}
             icon={running === "basic" ? "stop" : "play"}
-            disabled={!kklConnected || running === "watch"}
+            disabled={!kklConnected || isKwp2000 || running === "watch"}
             onClick={() => void runOrStop()}
           >
             {running === "basic" ? tr("Grundeinstellung beenden") : tr("Grundeinstellung starten")}
@@ -207,31 +196,10 @@ export default function ThrottlePage() {
         </div>
         <div className="hint wrap">{tr("Ansehen liest nur und verändert nichts am Auto. Beim 1.8T mit ME7 zeigen zum Beispiel 115 und 118 den Ladedruck.")}</div>
 
-        {/* Only with KWP2000: there is no dedicated service for basic settings
-            there; a different session type is opened instead, and which one
-            the control unit expects is not consistent. */}
-        {isKwp2000 ? (
-          <>
-            <div className="throttle-session fade-in">
-              <span className="ws-caption">{tr("Sitzungsart:")}</span>
-              <Select
-                value={session}
-                onChange={changeSession}
-                options={[
-                  { value: 0x85, label: tr("Sitzung 0x85 (Anpassung, üblich)") },
-                  { value: 0x86, label: tr("Sitzung 0x86") },
-                  { value: 0x87, label: tr("Sitzung 0x87") },
-                  { value: 0x89, label: tr("Sitzung 0x89 (Diagnose, nur lesen)") },
-                ]}
-              />
-            </div>
-            <div className="hint wrap">
-              {tr(
-                "Steuergeräte mit KWP2000 kennen keinen eigenen Befehl für die Grundeinstellung. Stattdessen wird eine andere Sitzungsart eröffnet und derselbe Messwertblock gelesen, das Steuergerät regelt dann mit. Welche Sitzungsart es verlangt, steht in keinem öffentlichen Papier. Lehnt es die erste ab, nimm die nächste.",
-              )}
-            </div>
-          </>
-        ) : null}
+        {/* KWP2000 has no command of its own for basic settings, and which
+            session it needs is not known from a free source. The driver
+            refuses it as well. */}
+        {isKwp2000 ? <div className="hint wrap fade-in">{tr("Bei diesem Auto kann Caruspex die Drosselklappe noch nicht anlernen. Das Steuergerät spricht KWP2000, und dafür ist kein sicherer Weg belegt.")}</div> : null}
 
         {running ? <Progress indeterminate /> : null}
         <KklMessage text={message.text} error={message.error} />

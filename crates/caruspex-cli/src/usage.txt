@@ -12,9 +12,11 @@ Commands:
   live        one snapshot of the usual live values
   log [FILE]  live values as CSV, line by line, into FILE or to the standard output,
               until Ctrl+C or for --seconds
+  pids        the live values the car offers (mode 01), as CSV
   info        VIN and the first freeze frame
   vin         VIN, what it says, and the matching car from the catalog
   freeze      every freeze frame, one per stored fault
+  lifetime    distance, fuel and engine run time since the car was new
   health      health check: faults, readiness, mode 06 and a live series
   probe       adapter test: what the ELM327 really is and can do
   ecus        everything per control unit (headers on)
@@ -42,8 +44,8 @@ Connection (one of them):
   --replay FILE       play back a recording instead of talking to an adapter
 
 Options:
-  --json              machine-readable output for read, vin, health, probe, freeze, uds,
-                      custom, report
+  --json              machine-readable output for read, clear, live, vin, health, probe,
+                      freeze, info, ecus, uds, custom, pids, report, lifetime
   --seconds N         length of the live series of health (15 if left out) and of
                       report (5 if left out); log stops after it (runs on if left out)
   --pids A,B,...      log: mode 01 values in hex (0C,0D,05), or all; the usual live

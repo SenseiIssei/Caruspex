@@ -14,11 +14,11 @@ Qualquer carro com OBD-II ou EOBD funciona para o motor: na Europa, carros a gas
 
 ## Já foi testado no meu carro?
 
-Sinceramente: ainda não. O Caruspex é testado com centrais simuladas. Conferido até agora em hardware real: um OBDLink com o chip STN2232, sem carro, e um cabo KKL num Audi A6 C5 (2001), em que motor, ABS e airbag responderam. Ajude com um [relatório de teste](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml).
+O Caruspex é testado com centrais simuladas. {{tested-cars}} Ajude com um [relatório de teste](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml).
 
 ## O Caruspex pode estragar meu carro?
 
-O Caruspex quase só lê. Ele só escreve depois de perguntar a você: o apagamento de códigos de falha e, com o cabo KKL da VAG, o teste de atuadores e o ajuste básico da borboleta. Ele nunca codifica, nunca reprograma e nunca muda valores de adaptação. Não use enquanto dirige.
+O Caruspex quase só lê. Ele só escreve depois de perguntar a você: o apagamento de códigos de falha e, com o cabo KKL da VAG, o teste de atuadores e o ajuste básico da borboleta (somente por KWP1281). Ele nunca codifica, nunca reprograma e nunca muda valores de adaptação. Não use enquanto dirige.
 
 ## Ele consegue mudar a quilometragem, o imobilizador ou codificar funções?
 
@@ -41,3 +41,7 @@ Não. Só a verificação de atualizações pergunta ao GitHub pela versão mais
 Envie um relatório de teste do seu carro, compartilhe uma gravação, relate bugs ou melhore uma tradução: o guia é o [TRANSLATING.md](https://github.com/SenseiIssei/Caruspex/blob/main/translations/TRANSLATING.md), e o botão **Melhorar tradução** nas configurações abre esse guia.
 
 Código também é bem-vindo: [CONTRIBUTING.md](https://github.com/SenseiIssei/Caruspex/blob/main/CONTRIBUTING.md) explica (em inglês) como compilar o Caruspex e o que um pull request precisa.
+
+## Uma pergunta ou um problema? {#contact}
+
+Escreva um e-mail para [dev@senseiissei.dev](mailto:dev@senseiissei.dev) ou publique no [GitHub](https://github.com/SenseiIssei/Caruspex/issues/new/choose), os dois servem. No GitHub todos podem ler. Não inclua o número do chassi nem outros dados privados se não quiser compartilhá-los.

@@ -14,11 +14,11 @@ Mobil apa pun dengan OBD-II atau EOBD bisa untuk mesinnya: di Eropa mobil bensin
 
 ## Apakah sudah diuji di mobil saya?
 
-Jujur saja: belum. Caruspex diuji dengan unit kontrol simulasi. Yang sudah dicek di perangkat keras sungguhan sejauh ini: satu OBDLink dengan chip STN2232, tanpa mobil, dan satu kabel KKL di Audi A6 C5 (2001), dengan mesin, ABS, dan airbag yang menjawab. Tolong bantu dengan [laporan uji](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml).
+Caruspex diuji dengan unit kontrol simulasi. {{tested-cars}} Tolong bantu dengan [laporan uji](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml).
 
 ## Apakah Caruspex bisa merusak mobil saya?
 
-Caruspex sebagian besar hanya membaca. Ia menulis hanya setelah bertanya kepada Anda: penghapusan kode kesalahan dan, lewat kabel VAG KKL, uji aktuator serta setelan dasar throttle. Ia tidak pernah melakukan coding, tidak pernah flashing, dan tidak pernah mengubah nilai adaptasi. Jangan memakainya sambil menyetir.
+Caruspex sebagian besar hanya membaca. Ia menulis hanya setelah bertanya kepada Anda: penghapusan kode kesalahan dan, lewat kabel VAG KKL, uji aktuator serta setelan dasar throttle (hanya lewat KWP1281). Ia tidak pernah melakukan coding, tidak pernah flashing, dan tidak pernah mengubah nilai adaptasi. Jangan memakainya sambil menyetir.
 
 ## Bisakah ia mengubah jarak tempuh, immobilizer, atau coding fitur?
 
@@ -41,3 +41,7 @@ Tidak. Hanya pemeriksaan pembaruan yang menanyakan versi terbaru ke GitHub, dan 
 Kirim laporan uji dari mobilmu, bagikan rekaman, laporkan bug, atau perbaiki terjemahan: panduannya ada di [TRANSLATING.md](https://github.com/SenseiIssei/Caruspex/blob/main/translations/TRANSLATING.md), dan tombol **Perbaiki terjemahan** di pengaturan membukanya.
 
 Kode juga sangat diterima: [CONTRIBUTING.md](https://github.com/SenseiIssei/Caruspex/blob/main/CONTRIBUTING.md) menjelaskan (dalam bahasa Inggris) cara membangun Caruspex dan apa yang dibutuhkan sebuah pull request.
+
+## Ada pertanyaan atau masalah? {#contact}
+
+Tulis email ke [dev@senseiissei.dev](mailto:dev@senseiissei.dev) atau tulis di [GitHub](https://github.com/SenseiIssei/Caruspex/issues/new/choose), keduanya boleh. Di GitHub semua orang bisa membacanya. Jangan sertakan nomor rangka atau data pribadi lain kalau kamu tidak mau membagikannya.

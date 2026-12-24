@@ -129,7 +129,10 @@ fn brand_families_are_found_from_plain_brand_names() {
     assert_eq!(brand_family("PSA"), "PSA");
     assert_eq!(brand_family("MG"), "MG");
     assert_eq!(brand_family("MG Motor"), "MG");
-    assert!(brand_family("Tesla").is_empty());
+    assert_eq!(brand_family("Tesla"), "TESLA");
+    assert!(brand_family("Lada").is_empty());
+    // Lynk & Co has no source that ties it to Volvo or Geely.
+    assert!(brand_family("Lynk & Co").is_empty());
     assert!(brand_family("").is_empty());
     assert_eq!(brand_family_label("HYUNDAI"), "Hyundai/Kia");
     // Several brands behind one maker code (VF1, ZFB).
@@ -142,6 +145,11 @@ fn brand_families_are_found_from_plain_brand_names() {
         brand_for_codes("Dacia", &brands(&["Renault", "Dacia"])),
         "Dacia"
     );
+    // The maker codes of Great Wall (LGW) and Chery (LVV).
+    let gwm = brands(&["Great Wall", "ORA"]);
+    assert_eq!(brand_family(brand_for_codes("", &gwm)), "GWM");
+    let chery = brands(&["Chery", "Omoda", "Jaecoo"]);
+    assert_eq!(brand_family(brand_for_codes("", &chery)), "CHERY");
     // GM: four brands, one table.
     let gm = brands(&["Chevrolet", "GMC", "Buick", "Cadillac"]);
     assert_eq!(brand_family(brand_for_codes("", &gm)), "GM");
@@ -768,7 +776,12 @@ fn manufacturer_codes_from_bulletins_are_composed_and_tiered() {
     assert!(open.known && open.unconfirmed && !open.single_source);
     assert_eq!(open.source_note(), "Unconfirmed: no source found");
     let marked = dtc_lexicon().iter().filter(|e| e.unconfirmed).count();
-    assert_eq!(marked, 154);
+    assert_eq!(marked, 109);
+    // Found in Ford's own list (NHTSA PE13-003): a source now, and still a
+    // code of the throttle, although its text is put together from phrases.
+    let ford = lookup_dtc("P1120", "Ford");
+    assert!(ford.known && ford.single_source && !ford.unconfirmed);
+    assert!(ford.throttle_related);
     lang.set(Language::German);
     assert_eq!(
         lookup_dtc("P1046", "Alfa Romeo").text,
@@ -995,7 +1008,7 @@ fn corrected_meanings_of_all_brands() {
         (
             "P1211",
             "Ford",
-            "Injection control pressure higher than expected",
+            "Injector control pressure - control deviation",
         ),
         ("B1A56", "Jaguar", "Telephone antenna"),
         (
@@ -1346,4 +1359,114 @@ fn mitsubishi_codes_name_their_car() {
     }
     // Two bulletins about different cars.
     assert!(!lookup_dtc("U2140", "Mitsubishi").single_source);
+}
+
+/// Toyota, Lexus, GM and Maserati use the first numbers from B0100 on for
+/// airbags. The generic table called them camera washers, so a fault of the
+/// airbag looked harmless.
+#[test]
+fn airbag_codes_never_sound_harmless() {
+    let _lang = english();
+    for brand in ["", "Audi", "Chevrolet", "BMW"] {
+        for number in (0x0100..=0x014F).filter(|n| !matches!(n, 0x0125 | 0x0126)) {
+            let code = format!("B{number:04X}");
+            let info = lookup_dtc(&code, brand);
+            let what = format!("{brand} {code}: {}", info.text);
+            assert_eq!(info.system, DtcSystem::Airbag, "{what}");
+            assert_eq!(info.severity, Severity::High, "{what}");
+            assert!(info.advice.contains("airbag"), "{what}");
+            assert!(!info.text.contains("washer"), "{what}");
+            if number != 0x0140 {
+                assert!(!info.known, "{what}");
+                assert!(
+                    info.text.contains("may concern the airbag system"),
+                    "{what}"
+                );
+            }
+        }
+    }
+    for code in ["B0111", "B0116"] {
+        for brand in ["Toyota", "Lexus"] {
+            let info = lookup_dtc(code, brand);
+            assert_eq!(info.text, "Side airbag deployment loop - open");
+            assert_eq!(info.system, DtcSystem::Airbag);
+        }
+    }
+    // Belts and airbags outside that block.
+    for code in ["B0140", "B0152", "B0154", "B0164", "B0200"] {
+        let info = lookup_dtc(code, "");
+        assert!(info.known, "{code}");
+        assert_eq!(info.severity, Severity::High, "{code}");
+        assert_eq!(info.system, DtcSystem::Airbag, "{code}");
+    }
+    // Cameras in bulletins of Jeep and GM.
+    for code in ["B0125", "B0126"] {
+        let info = lookup_dtc(code, "");
+        assert!(info.known, "{code}");
+        assert_eq!(info.system, DtcSystem::Body, "{code}");
+        assert!(!info.has_details, "{code}");
+    }
+}
+
+/// Maserati has its own list. Two of its codes differ from Chrysler, and two
+/// from the general meaning.
+#[test]
+fn maserati_has_its_own_codes() {
+    let _lang = english();
+    assert_eq!(brand_family("Maserati"), "MASERATI");
+    for (code, text, system) in [
+        (
+            "B0100",
+            "Airbag control unit internal fault",
+            DtcSystem::Airbag,
+        ),
+        (
+            "B0114",
+            "Left curtain airbag circuit - resistance too high",
+            DtcSystem::Airbag,
+        ),
+        (
+            "B0115",
+            "Right curtain airbag circuit - resistance too high",
+            DtcSystem::Airbag,
+        ),
+        (
+            "P2A18",
+            "Limited slip differential pressure - too high",
+            DtcSystem::Transmission,
+        ),
+        (
+            "C10D0",
+            "Electric parking brake control unit",
+            DtcSystem::Brakes,
+        ),
+        (
+            "P13D1",
+            "Ion current module fuse bank 1 - blown",
+            DtcSystem::Ignition,
+        ),
+    ] {
+        let info = lookup_dtc(code, "Maserati");
+        assert!(info.known && info.single_source, "{code}");
+        assert_eq!(info.text, text);
+        assert_eq!(info.system, system, "{code}");
+    }
+    assert_eq!(lookup_dtc("B0114", "Maserati").severity, Severity::High);
+    assert!(!lookup_dtc("C2212", "Maserati").single_source);
+    // Other makes keep their meaning.
+    assert_ne!(
+        lookup_dtc("C10D0", "Jeep").text,
+        lookup_dtc("C10D0", "Maserati").text
+    );
+    assert!(!lookup_dtc("P2A18", "").text.contains("differential"));
+}
+
+#[test]
+fn the_sister_brands_of_mazda_and_chrysler_find_their_codes() {
+    for brand in ["Autozam", "Eunos", "Efini", "Sao Penza"] {
+        assert_eq!(brand_family(brand), "MAZDA", "{brand}");
+    }
+    for brand in ["Plymouth", "Eagle", "DeSoto"] {
+        assert_eq!(brand_family(brand), "CHRYSLER", "{brand}");
+    }
 }

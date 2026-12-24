@@ -10,8 +10,8 @@ use caruspex_link::MessageLink;
 
 use crate::kwp1281::{Ecu, KLineLog, Kwp1281Fault, MeasuringValue, ecu_name};
 use crate::kwp2000::{
-    KLineProtocol, answers, faults_from_reply, identification_text, negative_response_text,
-    service, session, values_from_reply,
+    KLineProtocol, answers, check_session, faults_from_reply, identification_text,
+    negative_response_text, no_basic_setting, service, session, values_from_reply,
 };
 use crate::vag_kline::VagDiagnosis;
 
@@ -40,7 +40,6 @@ pub struct VagTp20<L: MessageLink> {
     ecu: Ecu,
     identification: Vec<String>,
     started: bool,
-    basic_setting_session: u8,
 }
 
 impl<L: MessageLink> VagTp20<L> {
@@ -51,7 +50,6 @@ impl<L: MessageLink> VagTp20<L> {
             ecu: Ecu::Engine,
             identification: Vec::new(),
             started: false,
-            basic_setting_session: session::ADAPTATION,
         }
     }
 
@@ -75,6 +73,7 @@ impl<L: MessageLink> VagTp20<L> {
             )
             .to_string());
         }
+        check_session(payload)?;
         if self.log.is_some() {
             let text: String = payload.iter().map(|&b| hex2(b) + " ").collect();
             self.log(&format!("   -> {text}"));
@@ -193,21 +192,8 @@ impl<L: MessageLink> VagDiagnosis for VagTp20<L> {
         Ok(values_from_reply(&reply))
     }
 
-    fn basic_setting(&mut self, group: u8) -> Result<Vec<MeasuringValue>, String> {
-        self.need_session()?;
-        // As on the K-line: another session type, then the same measuring
-        // block, and the control unit regulates actively.
-        let mode = self.basic_setting_session;
-        if let Err(error) = self.request(&[service::START_DIAGNOSTIC_SESSION, mode]) {
-            return Err(format!(
-                "{}{}{}{}",
-                l("Sitzungsart 0x", "Session type 0x"),
-                hex2(mode),
-                l(" abgelehnt: ", " rejected: "),
-                error
-            ));
-        }
-        self.read_group(group)
+    fn basic_setting(&mut self, _group: u8) -> Result<Vec<MeasuringValue>, String> {
+        Err(no_basic_setting())
     }
 
     fn keep_alive(&mut self) -> Result<(), String> {
@@ -217,7 +203,7 @@ impl<L: MessageLink> VagDiagnosis for VagTp20<L> {
         self.request(&[service::TESTER_PRESENT, 0x01]).map(|_| ())
     }
 
-    fn read_adaptation(&mut self, _channel: u8) -> Result<(i32, Vec<MeasuringValue>), String> {
+    fn read_adaptation(&mut self, _channel: u8) -> Result<i32, String> {
         Err(l(
             "Anpassungskanäle lesen ist bisher nur für KWP1281 umgesetzt. Dieses Steuergerät spricht KWP2000.",
             "Reading adaptation channels is only implemented for KWP1281 so far. This control unit speaks KWP2000.",
@@ -231,10 +217,6 @@ impl<L: MessageLink> VagDiagnosis for VagTp20<L> {
             "The output test is only implemented for KWP1281 so far. This control unit speaks KWP2000.",
         )
         .to_string())
-    }
-
-    fn set_basic_setting_session(&mut self, mode: u8) {
-        self.basic_setting_session = mode;
     }
 }
 

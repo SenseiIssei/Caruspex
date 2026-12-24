@@ -77,7 +77,8 @@ fn post(url: &str, body: &str) -> Option<(u16, String)> {
     use std::io::Read;
     use std::time::Duration;
 
-    let response = ureq::post(url)
+    let response = crate::https::agent()
+        .post(url)
         .header("Content-Type", "application/json")
         .header("User-Agent", "Caruspex")
         .header("Connection", "close")

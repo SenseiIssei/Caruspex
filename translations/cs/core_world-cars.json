@@ -1,0 +1,23 @@
+{
+ "c-world-cars-1": "Japonský trh: standardní čtení je tam povinné až pro nové modely od října 2008. Starší auta možná neodpovědí.",
+ "c-world-cars-2": "Lehký nákladní vůz nebo autobus: zásuvka a protokol nejsou doloženy.",
+ "c-world-cars-3": "Pro tento trh není doloženo datum, od kdy je standardní čtení povinné. Auto možná neodpoví.",
+ "c-world-cars-4": "16pinová zásuvka OBD je pravděpodobná, ale není doložena. Pokus se vyplatí.",
+ "c-world-cars-5": "Čistě elektrické auto: zákon nevyžaduje normované hodnoty. Normovaná zásuvka není doložena.",
+ "c-world-cars-6": "Malá série: v EU pro ni dlouho neplatila plná povinnost OBD. Normovaná zásuvka není doložena.",
+ "c-world-cars-7": "Lehké vozidlo: v době výroby povinnost OBD neplatila nebo jen zčásti. Normovaná zásuvka není doložena.",
+ "c-world-cars-8": "U tohoto nákladního vozu není doložena normovaná zásuvka. Možná neodpoví.",
+ "c-world-cars-9": "U prvních ročníků není zásuvka potvrzena.",
+ "c-world-cars-10": "Zásuvka před rokem 2006 není potvrzena. Má-li auto 16 pinů, stojí to za pokus.",
+ "c-world-cars-11": "V Číně je OBD-II povinné až od roku 2008, u všech prodávaných benzinových aut od poloviny roku 2009. Starší auta možná neodpoví.",
+ "c-world-cars-12": "V Indii je normovaná zásuvka OBD povinná až od dubna 2013. Starší auta ji už mohou mít, doloženo to ale není.",
+ "c-world-cars-13": "Zásuvka převzata z BMW stejné řady, na Alpině neověřeno.",
+ "c-world-cars-14": "Zásuvka výrobce až od modelového roku 1981.",
+ "c-world-cars-15": "Pohon převzat ze základního modelu, u tohoto modelu nepotvrzen.",
+ "c-world-cars-16": "Přestavba na základě jiného auta.",
+ "c-world-cars-17": "Stavebnice: motor a zásuvka závisejí na konkrétní stavbě.",
+ "c-world-cars-18": "Keňa",
+ "c-world-cars-19": "Srbsko",
+ "c-world-cars-20": "Spojené arabské emiráty",
+ "c-world-cars-21": "Uzbekistán"
+}

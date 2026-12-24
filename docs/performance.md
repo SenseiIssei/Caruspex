@@ -267,9 +267,9 @@ memory of the whole process:
 
 ### Looked at and left as it is
 
-- **The raw log** (on by default) sends one `log_line` per request, which is about one event per live tick.
-  It is part of what users and test reports rely on, so it is not thinned; with it off the worker sends
-  only the live values.
+- **The raw log** (on by default) writes one line per request, which is about one per live tick. It is part of
+  what users and test reports rely on, so it is not thinned. The log file gets every line at once; the window
+  gets the lines of the live loop together with the values, ten times a second at most (`line_hold.rs`).
 - **The answer count in STN batch lines.** The FRPM does not say how the digit behaves inside a `STBC`
   batch, so batched lines go without it.
 - **Large tables.** Fault codes, the vehicle table, dimensions, control unit addresses and engine codes are
@@ -301,12 +301,18 @@ The interface is React 19 in a WebView (WebView2 on Windows). Two facts shape ev
 ### Rules for UI code
 
 - **Show readings with `useLiveValues` / `useLiveRows`** (`app/src/state/liveView.ts`), not with a
-  `useBackendEvent("live_values")` that sets state. They render at most once per animation frame, only when a
+  `useBackendEvent("live_values")` that sets state. They render at most ten times a second, only when a
   shown value changed, and not at all while the page is hidden; the page catches up when it is shown.
   Keep `useBackendEvent("live_values")` for code that needs every reading (the chart, the CSV recording, the
   performance timer, the trip statistics), and let it write to refs, not state.
-- **Animate outside React.** The needle of `Gauge` moves by setting four SVG attributes in an animation
-  frame; React renders the gauge only when its value changes.
+- **Animate outside React.** The needle of `Gauge` moves by setting four SVG attributes; React renders the gauge
+  only when its value changes.
+- **One clock.** Needles and digits change in the same step of `lib/clock.ts`, 25 steps a second. It stops when every
+  needle has arrived and while the window is hidden. No loop with the animation frames of the screen: at 165 Hz that
+  woke the browser with every picture.
+- **The core bundles the live loop.** It reads every 20 ms and sends one `live_values` event at most every 100 ms with
+  all rows since the last one (`send_polled`). Each row keeps the time it was read at: charts, recordings and sums use
+  `lib/readingTime.ts`, never the moment of arrival. Timing an acceleration is left out, there every value goes at once.
 - **Big lists are memoised and split.** The live page builds its list of values once per tick or search, the
   table of readings is its own component with one memoised row per value. `StatTile` is memoised.
 - **Hidden pages do not poll.** Timers that refresh what is on screen run only while `usePageActive()` is
@@ -519,7 +525,8 @@ is work being done.
   frame. Faults now pulse for 14 s after they were found and then glow steadily; the loop stops when nothing
   moves (no camera flight, no damping, no packets, no explode, no pulse) and `invalidate()` wakes it on any
   change, a pointer move included. In the preview: 128, 98, 98, 18, then 0 frames per 4 s; turning the view
-  wakes it, 0 frames again two seconds after letting go.
+  wakes it, 0 frames again two seconds after letting go. While a glow is all that changes (a found fault, a unit being
+  asked) the next frame comes from a timer after 33 ms, not from the screen: 25 to 30 frames a second instead of 170.
 - **Fewer threads.** Tauri starts its tokio runtime with one worker per core (16 here) for a few async
   commands that wait on `spawn_blocking`; the app now hands it a runtime with two (`use_small_runtime` in
   `lib.rs`).
@@ -548,6 +555,79 @@ What changed:
 - **The fault code lexicon is written straight from its rows** instead of from one JSON map per line.
 - **A minimised window gives memory back** (`shrink_while_minimized` in `webview_win.rs`, WebView2's own
   `MemoryUsageTargetLevel`). The page goes on running, so a recording misses nothing.
+
+### The detailed X-ray view (23 December 2026)
+
+The X-ray view now draws a body out of cut panels and parts with a real form (`app/src/xray/body`, `parts`). That
+is thirteen times as many triangles, so the work moved off the page and the memory goes back as soon as possible.
+Golf VII, every layer on, measured in Chromium with `tools/xray_bench.py`:
+
+| | Before | After |
+|---|---|---|
+| Triangles drawn per frame | 99,412 | 1,293,285 (the body counts twice, see below) |
+| Draw calls, geometries, textures | 75, 75, 4 | 83, 67, 4 |
+| Main thread busy when a car is built | 58 to 72 ms | 7 to 17 ms |
+| Wait until the car is complete | none | parts about 1 s, body about 1.2 s, both in a worker |
+| Vertex and index data on the graphics card | not measured | about 15 MB (parts 11.3, body 3.6), phones about 10 MB |
+| Page opened again and again | no leak | no leak (68 geometries, 4 textures before and after) |
+| Entry chunk | 781 KB | 781 KB |
+| Scene chunk, whole build | 651 KB, 5331 KB | 726 KB, 6077 KB |
+
+- **Workers that end.** Body and parts are computed in one worker each (`aside.ts`). A worker stops after its
+  answer, which gives its heap back, and the arrays on the page are dropped once they are on the graphics card.
+- **Packed vertices.** A vertex has 16 bytes: the position, and four bytes for the normal and the number of the
+  surface it is made of. One shader program draws every part, the surface number picks its color and gloss.
+- **Half a body, two wheels.** Only the left half of the body is computed and drawn a second time mirrored; the
+  wheels of an axle share their geometry. The body is drawn twice (depth, then color), so only its nearest surface
+  shows and no triangles need sorting.
+- **Fewer on phones.** A touch screen up to 900 px gets coarser parts and a coarser body, about 440,000 instead
+  of 672,000 triangles in memory.
+- A change of the theme or of the layers computes nothing again, and at rest the view still draws no frame.
+- **Given back when left.** Ten seconds after another page was opened, the scene goes, with its WebGL context;
+  coming back builds it again with the same view of the car.
+- **The built app**: Windows builds of the CI, demo car, three runs each, median of the private bytes of all processes:
+
+| | Before the detailed car | Detailed car, scene kept | Detailed car, scene given back |
+|---|---|---|---|
+| Start page | 255 MB | 257 MB | 271 MB |
+| X-ray view at rest | 294 MB | 340 MB | 340 MB |
+| Start page 20 s after leaving the view | 403 MB | 442 MB | 432 MB |
+| Start page 90 s after leaving the view | 390 MB | 431 MB | 379 MB |
+
+The start page differs by up to 57 MB between runs of one build, before the view was ever opened. The rise after
+leaving the view is in the graphics process and was there before the detailed car. 90 seconds after leaving, the app
+uses less than 1 % of one core.
+
+The other kinds of vehicle, same bench, before this step (cars already detailed) and after it:
+
+| | Triangles before | Triangles after | Draw calls after |
+|---|---|---|---|
+| Tractor unit | 893,665 | 1,054,955 | 94 |
+| City bus | 849,817 | 1,185,733 | 107 |
+| Conventional truck | 1,145,237 | 1,441,481 | 105 |
+| Coach | 863,109 | 1,213,657 | 125 |
+| Pickup | 1,397,891 | 1,490,779 | 126 |
+| Motorcycle | 144,360 | 432,050 | 91 |
+| Car with an air cooled flat four | 1,282,681 | 1,202,735 | 74 |
+
+- **No holes.** `meshField` skips blocks of cells that are far from the surface. The field of a body may be up to 2.1
+  times steeper than a distance; with the former 1.35 single cells were skipped by mistake (6 open edges on a Golf VII,
+  288 on a Corvette). It costs about 13 % more evaluations. `body.test.ts` counts the open edges.
+
+### A shape for every car (23 December 2026)
+
+The shapes of the X-ray view moved from the interface into `data/shapes/*.csv` and from there into the program, one
+byte per value (`caruspex_vehicles::shapes`). The interface gets the row of the car it shows and no other. Same
+catalog of 8,454 generations, release builds:
+
+| | Before (90 rows in the interface) | After (8,900 rows, every generation) |
+|---|---|---|
+| Program | 29,643,776 bytes | 30,047,744 bytes (+ 404 KB) |
+| Interface, all files | 7,239,247 bytes | 7,210,214 bytes (- 29 KB) |
+| Entry chunk (loaded at the start) | 892,439 bytes | 865,865 bytes (- 27 KB) |
+| Row of a car looked up | in the interface | below 0.1 to 41 µs, once per car shown |
+
+The table is constant data of the program file. Nothing of it is copied or unpacked at the start.
 
 ### Still open
 

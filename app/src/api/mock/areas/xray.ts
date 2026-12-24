@@ -1,6 +1,6 @@
 // Demo answer for the X-ray view: crates/caruspex-vehicles/src/anatomy.rs in
 // TypeScript, so the browser preview builds the same car as the app.
-import { BodyType, DrivenAxles, EngineLayout, Powertrain, TractionBattery, type VehicleAnatomy } from "../../types";
+import { BodyType, DrivenAxles, EngineLayout, Powertrain, TractionBattery, type BodyShape, type VehicleAnatomy } from "../../types";
 import { L } from "../core";
 import type { PartialHandlers } from "../runtime";
 import { bodyName, catalogGeneration, powertrainText, type MeasuredRecord } from "./knowledge";
@@ -85,6 +85,23 @@ function mergeMeasured(typical: Dims, m: MeasuredRecord): [Dims, number] {
 }
 
 const ORDER = [Powertrain.Petrol, Powertrain.Diesel, Powertrain.Gas, Powertrain.Hybrid, Powertrain.PlugIn, Powertrain.Electric];
+
+// anatomy::estimated: the rounded size of a shape row in place of the
+// typical one of the class.
+function estimated(typical: Dims, own: BodyShape | undefined): Dims | null {
+  const mm = (field: string) => Math.round(Number(own?.values[field] ?? 0) * 1000);
+  const [lengthMm, widthMm, heightMm, wheelbase] = [mm("length"), mm("width"), mm("height"), mm("wheelbase")];
+  if (!lengthMm || !widthMm || !heightMm || !wheelbase) return null;
+  const track = Math.floor((typical.trackMm * widthMm + Math.floor(typical.widthMm / 2)) / typical.widthMm);
+  return {
+    lengthMm,
+    widthMm,
+    heightMm,
+    wheelbaseMm: Math.min(wheelbase, Math.floor((lengthMm * 4) / 5)),
+    trackMm: Math.min(track, Math.max(0, widthMm - 150)),
+    wheelMm: Math.min(typical.wheelMm, Math.floor(heightMm / 2)),
+  };
+}
 
 function defaultPowertrain(flags: number): number {
   return ORDER.find((f) => flags & f) ?? Powertrain.Petrol;
@@ -171,7 +188,14 @@ function rearMotorPlatform(brand: string, model: string): boolean {
   return false;
 }
 
-function drivetrain(brand: string, model: string, body: BodyType, year: number, variant: number) {
+// The corrections of a shape row (anatomy::corrected_drivetrain): "long-rwd"
+// for the engine, "rwd" for the electric version.
+const ENGINES: Record<string, EngineLayout> = { across: Across, long: Long, mid: Mid, rear: Back };
+const AXLES: Record<string, DrivenAxles> = { fwd: Front, rwd: Rear, awd: All };
+
+function drivetrain(brand: string, model: string, body: BodyType, year: number, variant: number, own?: BodyShape) {
+  const motor = AXLES[String(own?.values.motor)];
+  const [fixedEngine, fixedAxles] = String(own?.values.drive ?? "").split("-") as [string, string?];
   if (variant === 0) variant = Powertrain.Petrol;
   // A motorcycle: the engine in the frame drives the rear wheel.
   if (body === BodyType.Motorcycle) {
@@ -187,10 +211,12 @@ function drivetrain(brand: string, model: string, body: BodyType, year: number, 
   }
   if (variant & Powertrain.Electric) {
     const dual =
-      (body === BodyType.Suv && !["Volkswagen", "Škoda", "Cupra"].includes(brand)) ||
-      (brand === "Tesla" && (model.includes("S") || model.includes("X"))) ||
-      model.includes("GT");
-    const rear = rearMotorPlatform(brand, model);
+      motor !== undefined
+        ? motor === All
+        : (body === BodyType.Suv && !["Volkswagen", "Škoda", "Cupra"].includes(brand)) ||
+          (brand === "Tesla" && (model.includes("S") || model.includes("X"))) ||
+          model.includes("GT");
+    const rear = motor !== undefined ? motor === Rear : rearMotorPlatform(brand, model);
     return {
       engine: EngineLayout.None,
       driven: dual ? All : rear ? Rear : Front,
@@ -203,7 +229,7 @@ function drivetrain(brand: string, model: string, body: BodyType, year: number, 
   const row = EXCEPTIONS.find(
     ([b, m, from, to]) => b.toLowerCase() === brand.toLowerCase() && model.startsWith(m) && (year <= 0 || (year >= from && year <= to)),
   );
-  let [engine, driven] = row ? [row[4], row[5]] : body === BodyType.Pickup ? [Long, Rear] : [Across, Front];
+  let [engine, driven] = fixedAxles ? [ENGINES[fixedEngine]!, AXLES[fixedAxles]!] : row ? [row[4], row[5]] : body === BodyType.Pickup ? [Long, Rear] : [Across, Front];
   if (body === BodyType.Pickup && engine === Long && driven === Front) driven = All;
   const battery = variant === Powertrain.Hybrid ? TractionBattery.Hybrid : variant === Powertrain.PlugIn ? TractionBattery.PlugIn : TractionBattery.None;
   const hybrid = battery !== TractionBattery.None;
@@ -291,16 +317,21 @@ export function anatomyOf(
   generation = "",
   measured: MeasuredRecord | null = null,
   socket: SocketPlace = { location: 0, spot: 0 },
+  shapes: BodyShape[] = [],
 ): VehicleAnatomy {
   const variants = ORDER.filter((f) => powertrains & f);
   const chosen = variant && powertrains & variant ? variant : defaultPowertrain(powertrains);
-  const t = drivetrain(brand, model, body, year, chosen);
-  const typical = typicalDimensions(body, year);
+  const own = shapes.find((s) => s.body === body);
+  const t = drivetrain(brand, model, body, year, chosen, own);
+  const estimate = estimated(typicalDimensions(body, year), own);
+  const typical = estimate ?? typicalDimensions(body, year);
   const [dims, bits] = measured ? mergeMeasured(typical, measured) : [typical, 0];
   const real = !!measured && (measured[0] > 0 || measured[3] > 0);
   const document = measured ? (measured[7] ?? "") : "";
   const source: VehicleAnatomy["dimensionSource"] = !real
-    ? "typical"
+    ? estimate
+      ? "estimate"
+      : "typical"
     : document === REGISTER
       ? measured[6]
         ? "wikidata"
@@ -337,6 +368,11 @@ export function anatomyOf(
           "Maße dieses Modells aus Wikidata, die Form ist ihm nachempfunden; mit ≈ markierte Werte fehlen dort und sind geschätzt.",
           "Dimensions of this model from Wikidata, the shape is modelled after it; values marked ≈ are missing there and estimated.",
         )
+      : source === "estimate"
+      ? L(
+          "Geschätzte, gerundete Maße dieses Modells, die Form ist ihm nachempfunden; genaue Werte aus einer belegten Quelle fehlen noch.",
+          "Estimated, rounded dimensions of this model, the shape is modelled after it; exact values from a documented source are still missing.",
+        )
       : L(
           "Typische Maße für diesen Aufbau und dieses Baujahr, nicht die genauen des Modells.",
           "Typical dimensions for this body type and year, not the exact ones of the model.",
@@ -349,6 +385,7 @@ export function anatomyOf(
     reason: body === BodyType.Motorcycle ? MOTO_REASON() : reason(t.engine, t.battery),
     socketLocation: socket.location,
     socketSpot: socket.spot,
+    shapes,
   };
 }
 
@@ -357,7 +394,7 @@ export const xrayHandlers: PartialHandlers = {
     const g = generationId >= 0 ? await catalogGeneration(generationId) : null;
     if (g) {
       const socket = { location: g.location, spot: g.spot };
-      return anatomyOf(g.body as BodyType, g.brand, g.model, year > 0 ? year : g.yearFrom, g.powertrains, powertrain, g.generation, g.measured, socket);
+      return anatomyOf(g.body as BodyType, g.brand, g.model, year > 0 ? year : g.yearFrom, g.powertrains, powertrain, g.generation, g.measured, socket, g.shapes);
     }
     const variant = defaultPowertrain(powertrain);
     return anatomyOf(body as BodyType, brand, model, year, variant, variant);

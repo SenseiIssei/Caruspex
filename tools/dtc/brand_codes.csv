@@ -793,11 +793,11 @@ FORD;B1932;Driver airbag circuit;;open;-;high;airbag;airbag;single;10003850
 FORD;B1994;Driver side airbag circuit resistance;;too high;-;high;airbag;airbag;confirmed;621087,624925,630529
 FORD;B1998;Passenger side airbag circuit resistance;;too high;-;high;airbag;airbag;confirmed;619159,619162,619163,619312
 FORD;B2232;Driver airbag stage %1 circuit;2;open;-;high;airbag;airbag;single;10003850
-FORD;B2290;Occupant classification system;;fault;-;high;airbag;airbag;single;636155
+FORD;B2290;Occupant classification system;;fault;-;high;airbag;airbag;confirmed;636155,EA10001-40245
 FORD;B2295;Seat side airbag circuit;;fault;-;high;airbag;airbag;confirmed;630134,635990
-FORD;B2296;Front impact severity sensor circuit;;fault;-;high;airbag;airbag;single;630134
+FORD;B2296;Crash sensor circuit;;fault;-;high;airbag;airbag;confirmed;630134,EA10001-40245
 FORD;B2443;Powertrain performance code switch;;circuit;-;low;body;;single;610667
-FORD;B2477;Control unit configuration;;fault;-;medium;body;;single;10004921
+FORD;B2477;Control unit configuration;;fault;-;medium;body;;confirmed;10004921,EA10001-40245
 FORD;B2496;Panic alarm function;;fault;-;low;body;;single;630093
 FORD;B2519;High-mounted brake lamp;;circuit;-;low;body;;single;10002765
 FORD;B2607;Control unit configuration mismatch;;;-;medium;body;;confirmed;617973,620507
@@ -817,20 +817,20 @@ FORD;C1289;Brake pressure sensor redundant input;;circuit;-;high;brakes;;confirm
 FORD;C1946;Driver seat track position sensor;;circuit;-;low;airbag;airbag;single;622831
 FORD;C1991;Control unit calibration;;fault;-;medium;brakes;;confirmed;636271,10008251
 FORD;C2778;Yaw and acceleration sensor cluster supply;;fault;-;medium;brakes;;single;636273
-FORD;P1106;Lower generator;;fault;-;medium;charging;alternator;single;630273
-FORD;P1211;Injection control pressure higher than expected;;;-;high;injection;;single;607727
-FORD;P1237;Fuel pump control module;;;-;high;fuel;fuel_pump;single;619482
+FORD;P1106;Lower generator;;fault;-;medium;charging;alternator;confirmed;630273,PE13003-57065
+FORD;P1211;Injector control pressure;;control deviation;-;high;injection;;single;607727,PE13003-57065
+FORD;P1237;Fuel pump secondary circuit;;;-;high;fuel;fuel_pump;single;619482,PE13003-57065
 FORD;P1246;Generator load input;;fault;-;medium;charging;alternator;confirmed;616567,10003742
 FORD;P1298;Injector driver module;;;-;medium;injection;;confirmed;606490,10004845
-FORD;P1334;EGR throttle position sensor minimum stop;;performance;-;medium;egr;egr;single;10017912
+FORD;P1334;EGR throttle position sensor minimum stop;;performance;-;medium;egr;egr;confirmed;10017912,PE13003-57065
 FORD;P1407;EGR flow;;too low;-;medium;egr;egr;single;630408
 FORD;P1518;Intake manifold runner control;;stuck open;-;medium;intake;;confirmed;636298,635968,613689,613729
-FORD;P1519;Intake manifold runner control;;;-;medium;intake;;single;613689,613729
-FORD;P1572;Brake pedal switch;;circuit;-;medium;brakes;brake_switch;single;617935
-FORD;P1636;Inductive signature chip communication;;fault;-;high;engine;ecu_internal;single;10053425
-FORD;P163F;Transmission ID block corrupted or not programmed;;;-;medium;transmission;;single;10119681
-FORD;P1729;Four wheel drive (4WD) low switch;;;-;medium;transmission;;single;620413
-FORD;P1900;Output shaft speed sensor;;;-;medium;transmission;;single;613034
+FORD;P1519;Intake manifold runner control;;stuck closed;-;medium;intake;;single;613689,613729,PE13003-57065
+FORD;P1572;Brake pedal switch;;circuit;-;medium;brakes;brake_switch;confirmed;617935,PE13003-57065
+FORD;P1636;Inductive signature chip communication;;fault;-;high;engine;ecu_internal;confirmed;10053425,PE13003-57065
+FORD;P163F;Transmission ID block corrupted or not programmed;;;-;medium;transmission;;confirmed;10119681,PE13003-57065
+FORD;P1729;Four wheel drive (4WD) low switch;;;-;medium;transmission;;confirmed;620413,PE13003-57065
+FORD;P1900;Output shaft speed sensor;;;-;medium;transmission;;confirmed;613034,PE13003-57065
 FORD;P1901;Turbine shaft speed sensor;;;-;medium;transmission;;single;613034
 FORD;P1935;Brake switch and sensor signal;;;-;medium;brakes;brake_switch;single;10092369
 FORD;U1130;Fuel system message missing or implausible;;;-;low;network;invalid_data;single;10004091
@@ -839,8 +839,8 @@ FORD;U1262;SCP data bus;;fault;-;medium;network;can_bus;confirmed;10004053,10007
 FORD;U2018;Side crash sensor communication;;fault;-;high;airbag;airbag;confirmed;616871,617964
 FORD;U2100;Control unit not initialised;;;-;medium;body;;confirmed;11025490,11034019
 FORD;U2101;Control unit configuration mismatch;;;-;medium;body;;single;11025490
-FORD;P1105;Upper generator;;fault;-;medium;charging;alternator;single;630273
-FORD;P1212;Injection control pressure lower than requested;;;-;high;injection;;single;607727
+FORD;P1105;Upper generator;;fault;-;medium;charging;alternator;confirmed;630273,PE13003-57065
+FORD;P1212;Injection control pressure lower than requested;;;-;high;injection;;confirmed;607727,PE13003-57065
 FORD;P1244;Generator load input;;too high;-;medium;charging;alternator;single;616567
 FORD;P1245;Generator load input;;too low;-;medium;charging;alternator;single;616567
 FORD;U2017;Side crash sensor communication;;fault;-;high;airbag;airbag;confirmed;616871,617964
@@ -926,6 +926,8 @@ MAZDA;B1B5C;Left rear side parking sensor;;;-;low;body;;confirmed;10240408,10241
 MAZDA;P1C0E;EVAP system small leak detected - fuel tank side;;;-;medium;evap;;single;11037005
 MAZDA;P1C12;Fuel tank pressure sensor;;stuck;-;medium;evap;;single;11037005
 MAZDA;U2142;Microphone;;Lost communication;:;low;network;lost_comm;single;10248394,11008568,10248299
+TOYOTA;B0111;Side airbag deployment loop;;open;-;high;airbag;airbag;confirmed;10024292,10024642,10033625
+TOYOTA;B0116;Side airbag deployment loop;;open;-;high;airbag;airbag;confirmed;10024292,10024642,10033625
 TOYOTA;B1000;Centre airbag sensor assembly;;fault;-;high;airbag;airbag;single;10132448,10150018
 TOYOTA;B1153;Seat position sensor;;;-;low;body;;single;10019646
 TOYOTA;B1423;A/C refrigerant pressure sensor;;circuit;-;low;climate;;single;10185762
@@ -6216,3 +6218,294 @@ ISUZU;P1340;Ignition module cylinder identification;;fault;-;medium;ignition;;si
 ISUZU;P1441;EVAP system;;fault;-;low;evap;evap_large;confirmed;610549,612593
 ISUZU;P1640;Engine control unit output driver;;circuit;-;medium;engine;ecu_internal;single;615678
 ISUZU;P1650;Engine control unit output driver;;circuit;-;medium;engine;ecu_internal;single;615678
+FORD;B1081;Temperature flap motor left;;;-;low;climate;;single;PE24002-11656
+FORD;B1082;Temperature flap motor right;;;-;low;climate;;single;PE24002-11656
+FORD;B1083;Recirculation flap motor;;;-;low;climate;;single;PE24002-11656
+FORD;B1086;Air distribution flap motor;;;-;low;climate;;single;PE24002-11656
+FORD;B118E;Left front power window;;;-;low;body;;single;PE24002-11656
+FORD;B11D9;Battery;;;-;medium;charging;battery_low;single;PE24002-11656
+FORD;B1213;Fewer than two keys registered in the immobiliser;;;-;medium;security;immobilizer;single;PE13003-57065
+FORD;B1231;Crash data memory full;;;-;high;airbag;airbag;single;EA10001-40245
+FORD;B1317;Battery voltage high;;;-;high;charging;voltage_high;single;EA10001-40245
+FORD;B1318;Battery voltage low;;;-;medium;charging;battery_low;single;EA10001-40245
+FORD;B13BF;Ignition on signal (run/start);;;-;medium;body;;single;PE24002-11656
+FORD;B1681;PATS transceiver signal is not received;;;-;medium;security;immobilizer;single;PE13003-57065
+FORD;B1869;Airbag warning lamp;;short to ground or open;-;high;airbag;airbag;single;EA10001-40245
+FORD;B1870;Airbag warning lamp;;short to battery;-;high;airbag;airbag;single;EA10001-40245
+FORD;B1884;Passenger airbag off indicator lamp;;circuit;-;high;airbag;airbag;single;EA10001-40245
+FORD;B1890;Passenger airbag off indicator lamp;;short to battery;-;high;airbag;airbag;single;EA10001-40245
+FORD;B1891;Airbag warning tone;;short to battery;-;high;airbag;airbag;single;EA10001-40245
+FORD;B1892;Airbag warning tone;;short to ground or open;-;high;airbag;airbag;single;EA10001-40245
+FORD;B1921;Airbag system ground connection;;open;-;high;airbag;airbag;single;EA10001-40245
+FORD;B1D23;Power steering temperature sensor;;;-;high;steering;;confirmed;PE24002-11656,PE12017-56148
+FORD;B2103;Immobiliser antenna;;not connected;-;medium;security;immobilizer;single;PE13003-57065
+FORD;B2139;Engine control unit identification in the immobiliser;;does not match;-;high;security;immobilizer;single;PE13003-57065
+FORD;B2292;Front seat belt pretensioner circuit;;fault;-;high;airbag;airbag;single;EA10001-40245
+FORD;B2293;Front airbag circuit;;fault;-;high;airbag;airbag;single;EA10001-40245
+FORD;B2294;Curtain airbag circuit;;fault;-;high;airbag;airbag;single;EA10001-40245
+FORD;B2431;Key programming;;failed;-;medium;security;immobilizer;single;PE13003-57065
+FORD;B2434;Driver seat belt buckle switch;;short to ground;-;high;airbag;airbag;single;EA10001-40245
+FORD;B2435;Driver seat belt buckle switch;;resistance out of range;-;high;airbag;airbag;single;EA10001-40245
+FORD;B2438;Passenger seat belt buckle switch;;short to ground;-;high;airbag;airbag;single;EA10001-40245
+FORD;B2439;Passenger seat belt buckle switch;;resistance out of range;-;high;airbag;airbag;single;EA10001-40245
+FORD;B2691;Driver seat belt buckle switch;;circuit;-;high;airbag;airbag;single;EA10001-40245
+FORD;B2692;Passenger seat belt buckle switch;;circuit;-;high;airbag;airbag;single;EA10001-40245
+FORD;B2909;Passenger seat belt tension sensor;;fault;-;high;airbag;airbag;single;EA10001-40245
+FORD;C1095;ABS hydraulic pump motor circuit failure;;;-;high;brakes;abs_unit;single;RCMN-19V904-7497
+FORD;C1414;Airbag control unit version does not suit the vehicle;;;-;high;airbag;airbag;single;EA10001-40245
+FORD;C1947;Driver seat track position sensor;;short to ground;-;high;airbag;airbag;single;EA10001-40245
+FORD;C1948;Driver seat track position sensor;;resistance out of range;-;high;airbag;airbag;single;EA10001-40245
+FORD;C1981;Driver seat track position sensor;;circuit;-;high;airbag;airbag;single;EA10001-40245
+FORD;C1B00;Steering wheel angle sensor;;;-;high;steering;;single;PE12017-56148
+FORD;C200B;Steering torque sensor %1;1;;-;high;steering;;single;PE12017-56148
+FORD;C200C;Steering torque sensor %1;2;;-;high;steering;;single;PE12017-56148
+FORD;C200D;Power steering motor position sensor;;;-;high;steering;;single;PE12017-56148
+FORD;P1001;KOER self-test not able to complete;;;-;info;engine;;single;PE13003-57065
+FORD;P1016;Wastegate control pressure;;too high;-;medium;turbo;boost_actuator;single;PE13003-57065
+FORD;P1100;MAF sensor intermittent;;;-;medium;intake;maf;single;PE13003-57065
+FORD;P1101;MAF sensor out of self-test range;;;-;medium;intake;maf;single;PE13003-57065
+FORD;P1102;Mass air flow signal lower than expected;;;-;medium;intake;maf;single;PE13003-57065
+FORD;P1103;Mass air flow signal higher than expected;;;-;medium;intake;maf;single;PE13003-57065
+FORD;P1108;Battery warning lamp (two generators);;circuit;-;low;charging;alternator;single;PE13003-57065
+FORD;P1111;System check passed (not a fault);;;-;info;engine;readiness_info;confirmed;PE13003-57065,PE24002-11656
+FORD;P1116;ECT sensor out of self-test range;;;-;medium;cooling;ect_sensor;single;PE13003-57065
+FORD;P1117;ECT sensor intermittent;;;-;medium;cooling;ect_sensor;single;PE13003-57065
+FORD;P1119;Manifold air temperature sensor;;circuit high;-;low;intake;iat;single;PE13003-57065
+FORD;P1120;Throttle position sensor out of range low;;;-;high;throttle;throttle;single;PE13003-57065
+FORD;P1121;Throttle position sensor does not match the MAF or MAP sensor;;;-;high;throttle;throttle;single;PE13003-57065
+FORD;P1124;Throttle position sensor out of self-test range;;;-;medium;throttle;throttle;single;PE13003-57065
+FORD;P1125;Throttle position sensor intermittent;;;-;high;throttle;throttle;single;PE13003-57065
+FORD;P1127;Exhaust temperature out of range, oxygen sensors not tested;;;-;info;exhaust;;single;PE13003-57065
+FORD;P1130;Lack of upstream HO2S switch - adaptive fuel at limit, bank 1;;;-;medium;exhaust;o2_up;single;PE13003-57065
+FORD;P1132;Lack of upstream HO2S switch - sensor indicates rich, bank 1;;;-;medium;fuel;rich;single;PE13003-57065
+FORD;P1137;Lack of downstream HO2S switch - sensor indicates lean, bank 1;;;-;low;exhaust;o2_down;single;PE13003-57065
+FORD;P1138;Lack of downstream HO2S switch - sensor indicates rich, bank 1;;;-;low;exhaust;o2_down;single;PE13003-57065
+FORD;P1139;Water in fuel sensor;;circuit;-;medium;fuel;water_in_fuel;single;PE13003-57065
+FORD;P1140;Water in the fuel;;;-;high;fuel;water_in_fuel;single;PE13003-57065
+FORD;P1145;Control unit torque calculation;;fault;-;medium;engine;;single;PE13003-57065
+FORD;P1148;Generator %1;2;control circuit;-;medium;charging;alternator;single;PE13003-57065
+FORD;P1149;Generator %1;2;feedback circuit high;-;medium;charging;alternator;single;PE13003-57065
+FORD;P1150;Lack of upstream HO2S switch - adaptive fuel at limit, bank 2;;;-;medium;exhaust;o2_up;single;PE13003-57065
+FORD;P1152;Lack of upstream HO2S switch - sensor indicates rich, bank 2;;;-;medium;fuel;rich;single;PE13003-57065
+FORD;P1157;Lack of downstream HO2S switch - sensor indicates lean, bank 2;;;-;low;exhaust;o2_down;single;PE13003-57065
+FORD;P1158;Lack of downstream HO2S switch - sensor indicates rich, bank 2;;;-;low;exhaust;o2_down;single;PE13003-57065
+FORD;P115A;Low fuel level - forced limited power;;;-;medium;fuel;fuel_level;single;PE13003-57065
+FORD;P115E;Throttle body air flow correction at its limit;;;-;medium;throttle;throttle;single;PE13003-57065
+FORD;P117B;Exhaust gas temperature sensors bank %1 do not agree;1;;-;medium;exhaust;egt_sensor;single;PE13003-57065
+FORD;P1184;Engine oil temperature;;out of self-test range;-;low;lubrication;;single;PE13003-57065
+FORD;P1209;Injection control pressure, pressure peak test;;failed;-;high;injection;;single;PE13003-57065
+FORD;P120F;Fuel pressure regulator;;deviation too high;-;high;fuel;fuel_pressure;single;PE13003-57065
+FORD;P1210;Injector control pressure too high - engine off;;;-;medium;injection;;single;PE13003-57065
+FORD;P1218;Cylinder identification signal;;high;-;medium;timing;cam_sensor;single;PE13003-57065
+FORD;P1219;Cylinder identification signal;;low;-;medium;timing;cam_sensor;single;PE13003-57065
+FORD;P1232;Fuel pump speed control, primary circuit;;fault;-;high;fuel;fuel_pump;single;PE13003-57065
+FORD;P1234;Fuel pump driver module disabled or off line;;;-;high;fuel;fuel_pump;single;PE13003-57065
+FORD;P123C;Turbocharger protection at cold start - forced limited power;;;-;low;turbo;;single;PE13003-57065
+FORD;P1247;Boost pressure;;too low;-;medium;turbo;underboost;single;PE13003-57065
+FORD;P1248;Boost pressure;;no signal;-;medium;turbo;underboost;single;PE13003-57065
+FORD;P1249;Turbocharger/supercharger wastegate %1;A;performance;-;medium;turbo;boost_actuator;single;PE13003-57065
+FORD;P1262;Injector cylinder %1, high side to low side;2;shorted;-;high;injection;injector_circuit;single;PE13003-57065
+FORD;P1267;Injector cylinder %1, high side to low side;7;shorted;-;high;injection;injector_circuit;single;PE13003-57065
+FORD;P1268;Injector cylinder %1, high side to low side;8;shorted;-;high;injection;injector_circuit;single;PE13003-57065
+FORD;P1271;Injector cylinder %1, high side to low side;1;open;-;high;injection;injector_circuit;single;PE13003-57065
+FORD;P1272;Injector cylinder %1, high side to low side;2;open;-;high;injection;injector_circuit;single;PE13003-57065
+FORD;P1273;Injector cylinder %1, high side to low side;3;open;-;high;injection;injector_circuit;single;PE13003-57065
+FORD;P1274;Injector cylinder %1, high side to low side;4;open;-;high;injection;injector_circuit;single;PE13003-57065
+FORD;P1275;Injector cylinder %1, high side to low side;5;open;-;high;injection;injector_circuit;single;PE13003-57065
+FORD;P1276;Injector cylinder %1, high side to low side;6;open;-;high;injection;injector_circuit;single;PE13003-57065
+FORD;P1277;Injector cylinder %1, high side to low side;7;open;-;high;injection;injector_circuit;single;PE13003-57065
+FORD;P1278;Injector cylinder %1, high side to low side;8;open;-;high;injection;injector_circuit;single;PE13003-57065
+FORD;P127A;Self-test with the engine running aborted, fuel pressure fault;;;-;medium;fuel;fuel_pressure;single;PE13003-57065
+FORD;P1280;Injector control pressure sensor;;circuit low;-;high;injection;;single;PE13003-57065
+FORD;P1281;Injector control pressure sensor;;circuit high;-;high;injection;;single;PE13003-57065
+FORD;P1282;Injection control pressure higher than expected;;;-;high;injection;;single;PE13003-57065
+FORD;P1283;Injector control pressure regulator;;circuit;-;high;injection;;single;PE13003-57065
+FORD;P1284;Self-test with the engine running aborted, injection control pressure fault;;;-;high;injection;;single;PE13003-57065
+FORD;P1288;Cylinder head temperature sensor out of self-test range;;;-;medium;cooling;ect_sensor;single;PE13003-57065
+FORD;P128A;Cylinder head temperature;;circuit intermittent or erratic;-;medium;cooling;ect_sensor;single;PE13003-57065
+FORD;P1290;Cylinder head temperature sensor circuit low input;;;-;medium;cooling;ect_sensor;single;PE13003-57065
+FORD;P1291;Injectors bank %1, high side;1;shorted;-;high;injection;injector_circuit;single;PE13003-57065
+FORD;P1292;Injectors bank %1, high side;2;shorted;-;high;injection;injector_circuit;single;PE13003-57065
+FORD;P1293;Injectors bank %1, high side;1;open;-;high;injection;injector_circuit;single;PE13003-57065
+FORD;P1294;Injectors bank %1, high side;2;open;-;high;injection;injector_circuit;single;PE13003-57065
+FORD;P1295;Injectors bank %1;1;several faults;-;high;injection;injector_circuit;single;PE13003-57065
+FORD;P1296;Injectors bank %1;2;several faults;-;high;injection;injector_circuit;single;PE13003-57065
+FORD;P1309;Misfire detection hardware (camshaft sensor position, signal noise or control unit);;fault;-;low;ignition;;single;PE13003-57065
+FORD;P1316;Fault codes stored in the injector driver module;;;-;medium;injection;injector_circuit;single;PE13003-57065
+FORD;P132A;Turbocharger/supercharger boost control %1;A;electrical fault;-;medium;turbo;boost_actuator;single;PE13003-57065
+FORD;P132B;Turbocharger/supercharger boost control %1;A;performance;-;medium;turbo;boost_actuator;single;PE13003-57065
+FORD;P132C;Turbocharger/supercharger boost control %1;A;voltage fault;-;medium;turbo;boost_actuator;single;PE13003-57065
+FORD;P1335;EGR position sensor minimum or maximum stop;;performance;-;medium;egr;egr;single;PE13003-57065
+FORD;P1336;Crankshaft or camshaft position sensor;;range/performance;-;high;timing;crank;single;PE13003-57065
+FORD;P1346;Fuel level sensor %1;B;circuit;-;low;fuel;fuel_level;single;PE24002-11656
+FORD;P1378;Fuel injector control module system voltage;;too low;-;medium;injection;;single;PE13003-57065
+FORD;P1379;Fuel injector control module system voltage;;too high;-;medium;injection;;single;PE13003-57065
+FORD;P1380;Camshaft actuator bank %1;1;circuit;-;medium;timing;vvt;single;PE13003-57065
+FORD;P1381;Camshaft timing bank %1 too far advanced;1;;-;medium;timing;vvt;single;PE13003-57065
+FORD;P1383;Camshaft timing bank %1 too far retarded;1;;-;medium;timing;vvt;single;PE13003-57065
+FORD;P1391;Glow plugs bank %1;1;circuit low;-;medium;diesel;glow_plug;single;PE13003-57065
+FORD;P1393;Glow plugs bank %1;2;circuit low;-;medium;diesel;glow_plug;single;PE13003-57065
+FORD;P1395;Glow plug monitoring bank %1;1;fault;-;low;diesel;glow_plug;single;PE13003-57065
+FORD;P1396;Glow plug monitoring bank %1;2;fault;-;low;diesel;glow_plug;single;PE13003-57065
+FORD;P1397;System voltage;;out of self-test range;-;medium;charging;battery_low;single;PE13003-57065
+FORD;P1400;DPFE sensor circuit low input;;;-;medium;egr;egr;single;PE13003-57065
+FORD;P1401;DPFE sensor circuit high input;;;-;medium;egr;egr;single;PE13003-57065
+FORD;P1405;DPFE sensor upstream hose off or plugged;;;-;medium;egr;egr;single;PE13003-57065
+FORD;P1409;EGR vacuum regulator solenoid circuit;;;-;medium;egr;egr;single;PE13003-57065
+FORD;P142A;Conditions for the secondary air self-test not met;;;-;info;exhaust;;single;PE13003-57065
+FORD;P1437;HVAC evaporator temperature sensor;;circuit high;-;low;climate;ac;single;PE13003-57065
+FORD;P1443;EVAP purge flow missing or too low;;;-;low;evap;evap_valve;single;PE13003-57065
+FORD;P144A;EVAP system purge line;;blocked;-;low;evap;evap_valve;single;PE13003-57065
+FORD;P1451;EVAP canister vent solenoid circuit;;;-;low;evap;evap_valve;single;PE13003-57065
+FORD;P1459;Recirculation switch of the air conditioning;;out of self-test range;-;low;climate;ac;single;PE13003-57065
+FORD;P145E;PCV heater %1;B;control circuit;-;low;engine;;single;PE13003-57065
+FORD;P1464;A/C request;;out of self-test range;-;low;climate;ac;single;PE13003-57065
+FORD;P1469;Air conditioning switches on and off too often;;;-;low;climate;ac;single;PE13003-57065
+FORD;P1489;PCV heater;;control circuit;-;low;engine;;single;PE13003-57065
+FORD;P1500;Vehicle speed sensor;;fault;-;medium;engine;speed_sensor;single;PE13003-57065
+FORD;P1501;Vehicle speed sensor;;out of self-test range;-;medium;engine;speed_sensor;single;PE13003-57065
+FORD;P1502;Vehicle speed sensor;;intermittent;-;medium;engine;speed_sensor;single;PE13003-57065
+FORD;P1504;Idle air control circuit;;;-;low;engine;idle;single;PE13003-57065
+FORD;P1507;Idle air control underspeed error;;;-;low;engine;idle;single;PE13003-57065
+FORD;P1512;Intake manifold runner bank %1;1;stuck closed;-;medium;intake;imrc;single;PE13003-57065
+FORD;P1520;Intake manifold runner control;;circuit;-;medium;intake;imrc;single;PE13003-57065
+FORD;P1531;Self-test invalid, accelerator pedal was moved;;;-;info;engine;;single;PE13003-57065
+FORD;P1534;Deployment indicator of the restraint system;;electrical fault;-;high;airbag;airbag;single;PE24002-11656
+FORD;P1536;Park brake switch;;circuit;-;low;brakes;brake_switch;single;PE13003-57065
+FORD;P1537;Intake manifold runner bank %1;1;stuck open;-;medium;intake;imrc;single;PE13003-57065
+FORD;P1538;Intake manifold runner bank %1;2;stuck open;-;medium;intake;imrc;single;PE13003-57065
+FORD;P1549;Intake manifold communication control bank %1;1;circuit;-;medium;intake;imrc;single;PE13003-57065
+FORD;P1550;Power steering pressure sensor out of self-test range;;;-;low;steering;;single;PE13003-57065
+FORD;P1558;Cylinder %1 injector;8;circuit range/performance;-;high;injection;injector_circuit;single;PE13003-57065
+FORD;P1561;Brake pressure sensor;;circuit;-;high;brakes;;single;PE13003-57065
+FORD;P1565;Cruise control switch on the steering wheel;;above the measuring range;-;low;engine;cruise;single;PE13003-57065
+FORD;P1568;Cruise control cannot hold the speed;;;-;low;engine;cruise;single;PE13003-57065
+FORD;P1575;Accelerator pedal position sensor;;out of self-test range;-;high;throttle;pedal;single;PE13003-57065
+FORD;P1576;Accelerator pedal position sensor;;not available;-;high;throttle;pedal;single;PE13003-57065
+FORD;P1602;Communication between the immobiliser and the engine control unit;;fault;-;high;security;immobilizer;single;PE13003-57065
+FORD;P160A;Changing the vehicle options in the control unit;;failed;-;medium;engine;;single;PE13003-57065
+FORD;P1610;Programming failed, replace the control unit;;;-;high;engine;ecu_internal;single;PE13003-57065
+FORD;P1617;Programming failed, data block not written;;;-;high;engine;ecu_internal;single;PE13003-57065
+FORD;P161A;Wrong response from the immobiliser control unit;;;-;high;security;immobilizer;single;PE13003-57065
+FORD;P1622;Immobiliser identification;;does not match;-;high;security;immobilizer;single;PE13003-57065
+FORD;P162E;Internal control module power take-off (PTO) control;;performance;-;medium;engine;ecu_internal;single;PE13003-57065
+FORD;P1633;Keep alive power voltage too low;;;-;medium;charging;battery_low;single;PE13003-57065
+FORD;P1635;Tire/axle ratio out of acceptable range;;;-;low;engine;;single;PE13003-57065
+FORD;P163A;Generator %1;B;control circuit;-;medium;charging;alternator;single;PE13003-57065
+FORD;P163C;Generator %1 field terminal;B;circuit low;-;medium;charging;alternator;single;PE13003-57065
+FORD;P163E;Transmission control module;;programming defective;-;high;transmission;;single;PE13003-57065
+FORD;P1646;Internal control module O2 sensor processor bank %1;1;fault;-;medium;exhaust;o2_up;single;PE13003-57065
+FORD;P1647;Internal control module O2 sensor processor bank %1;2;fault;-;medium;exhaust;o2_up;single;PE13003-57065
+FORD;P164A;O2 sensor pumping current trim bank %1 sensor %2;1|1;performance;-;medium;exhaust;o2_up;single;PE13003-57065
+FORD;P164B;O2 sensor pumping current trim bank %1 sensor %2;2|1;performance;-;medium;exhaust;o2_up;single;PE13003-57065
+FORD;P1650;Power steering pressure switch out of self-test range;;;-;low;steering;;single;PE13003-57065
+FORD;P1662;Enable output for the injector driver unit (EDU);;circuit;-;high;injection;injector_circuit;single;PE13003-57065
+FORD;P1668;Communication between the engine control unit and the injector driver module;;fault;-;high;injection;injector_circuit;single;PE13003-57065
+FORD;P1670;Feedback signal of the injection electronics;;no signal;-;high;injection;injector_circuit;single;PE13003-57065
+FORD;P1674;Control unit software missing or faulty;;;-;high;engine;ecu_internal;single;PE13003-57065
+FORD;P1690;Wastegate solenoid;;circuit;-;medium;turbo;boost_actuator;single;PE13003-57065
+FORD;P1700;Transmission indeterminate failure (failed to neutral);;;-;high;transmission;trans_general;single;PE13003-57065
+FORD;P1702;Transmission range sensor;;circuit intermittent;-;medium;transmission;trans_sensor;single;PE13003-57065
+FORD;P1703;Brake pedal switch;;out of self-test range;-;medium;brakes;brake_switch;single;PE13003-57065
+FORD;P1709;Park/neutral switch;;out of self-test range;-;medium;transmission;trans_sensor;single;PE13003-57065
+FORD;P1711;Transmission fluid temperature sensor out of self-test range;;;-;low;transmission;trans_sensor;single;PE13003-57065
+FORD;P1714;Shift solenoid %1 inductive signature;A;fault;-;high;transmission;trans_solenoid;single;PE13003-57065
+FORD;P1715;Shift solenoid %1 inductive signature;B;fault;-;high;transmission;trans_solenoid;single;PE13003-57065
+FORD;P1717;Shift solenoid %1 inductive signature;D;fault;-;high;transmission;trans_solenoid;single;PE13003-57065
+FORD;P1718;Transmission fluid temperature sensor reads more than 120 °C;;;-;medium;transmission;trans_sensor;single;PE13003-57065
+FORD;P1725;Engine speed did not rise enough during the self-test;;;-;low;transmission;;single;PE13003-57065
+FORD;P1728;Transmission clutch slips;;;-;high;transmission;trans_ratio;single;PE13003-57065
+FORD;P1742;Torque converter clutch solenoid;;stuck on;-;high;transmission;trans_solenoid;single;PE13003-57065
+FORD;P1745;Line pressure solenoid;;fault;-;high;transmission;trans_solenoid;single;PE13003-57065
+FORD;P1746;Electronic pressure control solenoid open circuit;;;-;high;transmission;trans_solenoid;single;PE13003-57065
+FORD;P1747;Electronic pressure control solenoid short circuit;;;-;high;transmission;trans_solenoid;single;PE13003-57065
+FORD;P174E;Output shaft speed - wheel speed correlation;;;-;medium;transmission;trans_sensor;single;PE13003-57065
+FORD;P1754;Coast clutch solenoid;;circuit;-;medium;transmission;trans_solenoid;single;PE13003-57065
+FORD;P1760;Pressure control solenoid %1 short circuit;A;intermittent;-;high;transmission;trans_solenoid;single;PE13003-57065
+FORD;P1780;Transmission control switch circuit out of self-test range;;;-;low;transmission;;single;PE13003-57065
+FORD;P1783;Transmission over temperature condition;;;-;high;transmission;trans_temp;confirmed;PE13003-57065,PE18007-11191
+FORD;P1788;Pressure control solenoid %1;B;circuit/open;-;high;transmission;trans_solenoid;single;PE13003-57065
+FORD;P1789;Pressure control solenoid %1;B;shorted;-;high;transmission;trans_solenoid;single;PE13003-57065
+FORD;P179A;CAN connection between the engine control unit and the boost pressure actuator;;fault;-;medium;turbo;boost_actuator;single;PE13003-57065
+FORD;P1910;Reversing lamps;;control circuit/open;-;low;transmission;;single;PE13003-57065
+FORD;P1921;Transmission range signal;;fault;-;medium;transmission;trans_sensor;single;PE13003-57065
+FORD;P1934;Vehicle speed signal;;fault;-;medium;transmission;speed_sensor;single;PE13003-57065
+FORD;P193C;Steering wheel angle signal;;fault;-;medium;steering;;single;PE13003-57065
+FORD;P193D;Cruise control switch signal;;fault;-;low;engine;cruise;single;PE13003-57065
+FORD;P1A0C;Hybrid control has switched off the combustion engine;;;-;high;hybrid;hybrid_system;single;PE13003-57065
+FORD;P1A0D;Hybrid control has switched off the generator;;;-;high;hybrid;hybrid_system;single;PE13003-57065
+FORD;P1A0E;Hybrid control has switched off the drive motor;;;-;critical;hybrid;hybrid_system;single;PE13003-57065
+FORD;P1A0F;Hybrid control has switched off the drive;;;-;critical;hybrid;hybrid_system;single;PE13003-57065
+FORD;P1A10;Hybrid control has switched off the high voltage battery;;;-;high;hybrid;hybrid_system;single;PE13003-57065
+FORD;P1A13;Hybrid control has switched off regenerative braking;;;-;medium;hybrid;hybrid_system;single;PE13003-57065
+FORD;P1A14;Hybrid control has switched off the transmission;;;-;high;hybrid;hybrid_system;single;PE13003-57065
+FORD;P1A1B;Brake control unit keeps the combustion engine running;;;-;medium;hybrid;hybrid_system;single;PE13003-57065
+FORD;U1013;Monitoring data from the transmission control module;;invalid;-;medium;network;invalid_data;single;PE13003-57065
+FORD;U101E;Monitoring data from the gear shift control module;;invalid;-;medium;network;invalid_data;single;PE13003-57065
+FORD;U101F;Monitoring data from the transmission range control module;;invalid;-;medium;network;invalid_data;single;PE13003-57065
+FORD;U1039;Vehicle speed on the SCP data bus;;missing or invalid;-;medium;network;can_bus;single;PE13003-57065
+FORD;U1051;Brake signal on the SCP data bus;;missing or invalid;-;medium;network;can_bus;single;PE13003-57065
+FORD;U1900;CAN communication;;fault;-;medium;network;can_bus;single;PE13003-57065
+FORD;U2011;Power steering motor;;;-;high;steering;;single;PE12017-56148
+FORD;U2016;Control unit software missing or faulty;;;-;high;network;;single;PE24002-11656
+FORD;U2023;Another control unit reports a fault;;;-;info;network;;single;PE13003-57065
+FORD;U210B;No communication between the fuel pump control module and the airbag control unit;;;-;medium;network;lost_comm;single;PE13003-57065
+FORD;U2511;Received CAN data does not match the expected data;;;-;medium;network;can_bus;single;PE13003-57065
+VAG;P1127;Long term fuel trim at part load, bank 1 - system too rich;;;-;medium;fuel;rich;single;10121398
+VAG;P1129;Long term fuel trim at part load, bank 2 - system too rich;;;-;medium;fuel;rich;single;10121398
+MASERATI;B0100;Airbag control unit internal fault;;;-;high;airbag;airbag;single;11018749
+MASERATI;B0114;Left curtain airbag circuit;;resistance too high;-;high;airbag;airbag;single;10217997,11000726,11011977
+MASERATI;B0115;Right curtain airbag circuit;;resistance too high;-;high;airbag;airbag;single;10217997,11000726,11011977
+MASERATI;B1401;Emergency call loudspeaker;;;-;medium;body;;single;11021161,11024684
+MASERATI;B143A;Microphone %1;1;;-;low;body;;single;11021161,11024684
+MASERATI;B1560;Telephone antenna %1;1;;-;low;body;;single;11021161,11024684
+MASERATI;B1561;Telephone antenna %1;2;;-;low;body;;single;11021161,11024684
+MASERATI;B1562;GPS antenna;;;-;low;body;;single;11021161,11024684
+MASERATI;B1701;Front side marker lights;;;-;low;body;;single;10210359
+MASERATI;B1F1A;Wireless charging pad;;;-;low;body;;single;10198491
+MASERATI;B217A;Camera module - rear;;;-;low;body;;single;11007825
+MASERATI;B23C5;Front camera;;;-;medium;body;;single;11023124
+MASERATI;B2501;Inside door release switch;;;-;medium;body;;single;11014585
+MASERATI;B2801;Left tail and brake light %1 control circuit;2;;-;medium;body;;single;10253431
+MASERATI;B2803;Right tail and brake light %1 control circuit;2;;-;medium;body;;single;10253431
+MASERATI;C0040;Brake pedal switch;;;-;medium;brakes;;single;10210357
+MASERATI;C008E;Control unit electronics;;;-;medium;chassis;ecu_internal;confirmed;10203313,11023124
+MASERATI;C008F;Control unit calibration;;not learned;-;medium;chassis;;single;10203313
+MASERATI;C10D0;Electric parking brake control unit;;;-;medium;brakes;;single;10210352
+MASERATI;C1240;Steering wheel angle sensor;;performance;-;medium;steering;;single;10187433
+MASERATI;C1562;Air suspension compressor;;;-;medium;chassis;;single;10203317,10237989,11007821
+MASERATI;C15A1;Air suspension cannot reach the requested ride height;;;-;medium;chassis;;single;10203317,10237989,11007821
+MASERATI;C15D9;Air suspension air mass too low;;;-;medium;chassis;;single;10203317,10237989,11007821
+MASERATI;C220C;Active suspension control unit internal signal;;;-;medium;chassis;;single;10217992
+MASERATI;C2212;Control unit still in plant mode;;;-;medium;chassis;;confirmed;10203313,10237989,11007821
+MASERATI;C2318;Front camera;;;-;low;chassis;;single;11023124
+MASERATI;C294B;Recoverable fault detected by the safety monitoring module;;;-;medium;brakes;;single;10210352
+MASERATI;P080E;Transmission system pressure relief valve;;performance;-;medium;transmission;;single;11014333
+MASERATI;P0F03;Hybrid/EV battery module %1;4;performance;-;high;hybrid;hybrid_battery;single;11011975
+MASERATI;P1066;Solenoid valve of the variable valve lift (MultiAir);;;-;medium;timing;vvt;single;10247787
+MASERATI;P106A;Solenoid valve of the variable valve lift (MultiAir);;;-;medium;timing;vvt;single;10247787
+MASERATI;P1217;Active exhaust valve;;;-;low;exhaust;;single;10239772,11000469
+MASERATI;P121B;Active exhaust valve;;;-;low;exhaust;;single;10239772
+MASERATI;P13D0;Ion current module fuse bank %1;2;blown;-;high;ignition;;single;10217986,11000475
+MASERATI;P13D1;Ion current module fuse bank %1;1;blown;-;high;ignition;;single;10217986,11000475
+MASERATI;P1405;EVAP system leak detection pump control circuit;;implausible signal;-;low;evap;;single;10176340
+MASERATI;P152F;Engine hood switches %1 and %2 do not agree;2|1;;-;low;body;;single;10198486
+MASERATI;P2A18;Limited slip differential pressure;;too high;-;medium;transmission;;single;11014333
+MASERATI;P2A19;Limited slip differential pressure;;too low;-;medium;transmission;;single;11014333
+MASERATI;P2F22;Misfire, no spark in the prechamber;;;-;high;ignition;misfire;single;10217986,11000475
+MASERATI;P2F23;Misfire, no spark at the side spark plug;;;-;high;ignition;misfire;single;10217986,11000475
+MASERATI;P2F24;Misfire, no spark in the prechamber;;;-;high;ignition;misfire;single;10217986,11000475
+MASERATI;P2F25;Misfire, no spark at the side spark plug;;;-;high;ignition;misfire;single;10217986,11000475
+MASERATI;P2F26;Misfire, no spark in the prechamber;;;-;high;ignition;misfire;single;10217986,11000475
+MASERATI;P2F27;Misfire, no spark at the side spark plug;;;-;high;ignition;misfire;single;10217986,11000475
+MASERATI;P2F28;Misfire, no spark in the prechamber;;;-;high;ignition;misfire;single;10217986,11000475
+MASERATI;P2F29;Misfire, no spark at the side spark plug;;;-;high;ignition;misfire;single;10217986,11000475
+MASERATI;P2F2A;Misfire, no spark in the prechamber;;;-;high;ignition;misfire;single;10217986,11000475
+MASERATI;P2F2B;Misfire, no spark at the side spark plug;;;-;high;ignition;misfire;single;10217986,11000475
+MASERATI;P2F2C;Misfire, no spark in the prechamber;;;-;high;ignition;misfire;single;10217986,11000475
+MASERATI;P2F2D;Misfire, no spark at the side spark plug;;;-;high;ignition;misfire;single;10217986,11000475
+MASERATI;U1009;LIN bus %1;2;;-;medium;network;;single;11024288
+MASERATI;U113F;Active exhaust valve %1;1;Lost communication;:;low;network;lost_comm;single;10250397
+MASERATI;U1140;Active exhaust valve %1;2;Lost communication;:;low;network;lost_comm;single;10250397
+MASERATI;U12BD;Passenger door latch module;;Lost communication;:;medium;network;lost_comm;single;11014585
+MASERATI;U148D;Front camera;;Invalid data received;:;medium;network;invalid_data;single;10203313

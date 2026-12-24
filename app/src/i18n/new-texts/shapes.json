@@ -1,0 +1,25 @@
+[
+ {
+  "context": "caruspex::XrayPage",
+  "de": "Maße geschätzt, Form nachempfunden",
+  "en": "Dimensions estimated, shape modelled after the car",
+  "tr": {
+   "es": "Medidas estimadas, forma inspirada en el coche",
+   "fr": "Dimensions estimées, forme inspirée du modèle",
+   "pt": "Medidas estimadas, forma inspirada no carro",
+   "it": "Misure stimate, forma ispirata all'auto",
+   "nl": "Maten geschat, vorm nagebootst",
+   "pl": "Wymiary szacunkowe, kształt odwzorowany",
+   "cs": "Rozměry odhadnuté, tvar napodobený",
+   "ru": "Размеры приблизительные, форма по образцу",
+   "uk": "Розміри приблизні, форма за зразком",
+   "tr": "Ölçüler tahmini, biçim otomobile benzetilmiş",
+   "ar": "الأبعاد تقديرية، والشكل مستوحى من السيارة",
+   "zh": "尺寸为估计值，外形仿照车型",
+   "ja": "寸法は推定値、形状は車に似せたもの",
+   "ko": "치수는 추정값, 형태는 차량을 본뜸",
+   "hi": "माप अनुमानित, आकार कार जैसा बनाया गया",
+   "id": "Ukuran perkiraan, bentuk meniru mobilnya"
+  }
+ }
+]

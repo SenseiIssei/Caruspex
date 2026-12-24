@@ -2,16 +2,17 @@
 // between two of them. Only what a comparison needs is stored: a scan of
 // thirty units takes a few kilobytes, and a car keeps the last ten.
 import type { GarageScan, GarageScanUnit, UdsEcuRow } from "../api";
+import { isActive, unitName } from "../lib/unitFaults";
 import { MAX_SCANS, changeCar, isoNow, parseIso } from "./garage";
 
 export function scanUnit(row: UdsEcuRow): GarageScanUnit {
-  const active = row.dtcs.filter((d) => d.testFailed || d.confirmed || d.pending);
+  const active = row.dtcs.filter(isActive);
   const old = row.dtcs.filter((d) => !active.includes(d)).map((d) => d.code);
   return {
     // The BMW units share one request id, so the answer id belongs to it;
     // the same ids on another bus are another unit.
     id: `${row.request}:${row.response}${row.bus && row.bus !== "hs" ? `:${row.bus}` : ""}`,
-    name: row.systemName && row.name !== row.systemName && row.kind === 17 ? row.systemName : row.name,
+    name: unitName(row),
     partNumber: row.partNumber,
     software: row.softwareVersion,
     read: row.dtcsRead,
@@ -91,6 +92,28 @@ export function compareScans(earlier: GarageScan, later: GarageScan): UnitChange
   }
   for (const unit of before.values()) out.push({ id: unit.id, name: unit.name, only: "earlier", added: [], gone: [], unread: false });
   return out;
+}
+
+export interface ScanNews {
+  when: string;
+  added: number;
+  gone: number;
+}
+
+// What a scan just finished has new and no longer, against the last one that
+// asked some of the same units (one of another bus has none in common). Null
+// without such a scan: nothing was compared, which is not "nothing new".
+export function scanNews(scans: GarageScan[], units: GarageScanUnit[]): ScanNews | null {
+  const ids = new Set(units.map((u) => u.id));
+  const last = [...scans].reverse().find((s) => s.units.some((u) => ids.has(u.id)));
+  if (!last) return null;
+  const news = { when: last.when, added: 0, gone: 0 };
+  for (const change of compareScans(last, { when: "", units })) {
+    // The codes of a unit that did not answer last time were not there.
+    news.added += change.only === "later" ? units.find((u) => u.id === change.id)!.codes.length : change.added.length;
+    news.gone += change.gone.length;
+  }
+  return news;
 }
 
 export function scanCodes(scan: GarageScan): number {

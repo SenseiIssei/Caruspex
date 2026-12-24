@@ -57,9 +57,11 @@ import type {
   UdsEcuRow,
   UpdateInfo,
   UpdateOutcome,
+  LifetimeRow,
   UsedCarRow,
   VendorCanRow,
   VehicleDiagnosisInfo,
+  VehicleRecalls,
   VehicleAnatomy,
   VehicleGenerationInfo,
   VinInfo,
@@ -67,7 +69,7 @@ import type {
 } from "./types";
 // Types of the measure pages (trip computer, performance, battery test).
 import type { BatteryInput, BatteryReport, BatteryStepInfo, PerformanceReport, SpeedSample, TripConfig, TripSummary } from "./types";
-import type { TuneComparison, TuneInput, TuneResult } from "./types";
+import type { DriveAxis, DriveComparison, TuneComparison, TuneInput, TuneResult } from "./types";
 
 type Cmd<A, R> = { args: A; result: R };
 type None = Record<never, never>;
@@ -111,7 +113,7 @@ export interface Commands {
 
   // --- Settings (Settings.h) -------------------------------------------------
   load_settings: Cmd<None, AppSettings>;
-  // Saves and applies: poll interval, timeouts, raw log, log file, session type.
+  // Saves and applies: poll interval, timeouts, raw log, log file.
   save_settings: Cmd<{ values: AppSettings }, void>;
   // Opens the folder that holds the settings file (SettingsPage "Ablageort öffnen").
   open_config_location: Cmd<None, void>;
@@ -143,6 +145,13 @@ export interface Commands {
   // in the user's data folder, same format as the Qt version.
   garage_load: Cmd<None, GarageCar[]>;
   garage_save: Cmd<{ cars: GarageCar[] }, void>;
+  // The copy of a garage file that was damaged when it was loaded; null when
+  // there is none or the user has read about it (garage_damaged_seen).
+  garage_damaged: Cmd<None, string | null>;
+  garage_damaged_seen: Cmd<None, void>;
+  // Garage, settings, crash and test reports. Returns the files that could not
+  // be deleted. Only through deleteAllData (state/deleteData.ts).
+  delete_all_data: Cmd<None, string[]>;
 
   // --- Connecting (Worker slots) ---------------------------------------------
   list_serial_ports: Cmd<None, SerialPortInfo[]>;
@@ -187,10 +196,12 @@ export interface Commands {
   // An empty list keeps the loop idle (only manufacturer values, if any).
   // timing: for a time measurement, nothing else gets a tick (no look for
   // new fault codes).
-  start_live: Cmd<{ pids: number[]; timing?: boolean }, void>;
-  stop_live: Cmd<None, void>;
+  start_live: Cmd<{ pids: number[]; timing?: boolean; run?: number }, void>;
+  stop_live: Cmd<{ run?: number }, void>;
   send_raw: Cmd<{ command: string }, void>;
   read_monitors: Cmd<None, void>;
+  // Answers with lifetime.
+  read_lifetime: Cmd<None, void>;
   run_health_check: Cmd<{ seconds: number }, void>;
   // The used car check; papersVin is the VIN from the papers, may be empty.
   // Answers with used_car_progress and used_car_result.
@@ -236,6 +247,10 @@ export interface Commands {
   // The same with an invented full-load pull, to see how the table reads.
   tune_compare_example: Cmd<{ input: TuneInput }, TuneComparison>;
 
+  // --- Two saved drives. Reads files only, never reaches the car ----------------
+  // Recordings, the CSV of the live values or of `caruspex_cli log`.
+  compare_drives: Cmd<{ a: string; b: string; axis: DriveAxis }, DriveComparison>;
+
   // --- UDS -----------------------------------------------------------------------
   // Empty family: generic sweep over the usual address range.
   // Brand families that have an address list (ecuFamilies()); count is the
@@ -253,7 +268,6 @@ export interface Commands {
   // Only reads the measuring block, over and over, until stop_basic_setting.
   watch_measuring_group: Cmd<{ group: number }, void>;
   stop_basic_setting: Cmd<None, void>;
-  set_basic_setting_session: Cmd<{ mode: number }, void>;
   // clearAttempts > 0: clear everywhere and verify.
   scan_all_ecus: Cmd<{ device: string; clearAttempts: number }, void>;
   read_adaptation_channel: Cmd<{ channel: number }, void>;
@@ -306,6 +320,8 @@ export interface Commands {
   catalog_size: Cmd<None, number>;
   // Support, connector, socket and the plain sentence for one generation and year.
   catalog_diagnosis: Cmd<{ generationId: number; year: number }, VehicleDiagnosisInfo>;
+  // Recalls that may concern a generation built in that year (0 = any year).
+  vehicle_recalls: Cmd<{ generationId: number; year: number }, VehicleRecalls>;
   // Dimensions and drivetrain for the X-ray view (vehicles::anatomy). A
   // generation (generationId >= 0) brings its own body and brand; otherwise
   // body, brand and model are used, as for the demo car. powertrain is one
@@ -322,6 +338,8 @@ export interface Commands {
 
 export interface Events {
   log_line: { line: string };
+  // The lines of the worker; those of the live loop come together.
+  log_lines: { lines: string[] };
   // Download of an update; total is 0 when the size is unknown.
   update_progress: { received: number; total: number };
   // rawCan: the connection runs over a raw CAN interface (J2534, SLCAN,
@@ -373,7 +391,8 @@ export interface Events {
   live_values: { rows: LiveRow[] };
   // The live loop was started or has ended, also by a scan, a check or a
   // disconnect (state/liveRun.ts).
-  live_state: { running: boolean };
+  // run: the number of the start or stop this is about, 0 without one.
+  live_state: { running: boolean; run: number };
   vehicle_info: { vin: string; freezeCode: string; freezeRows: LiveRow[] };
   supported_pids: { pids: number[] };
   // After supported_pids when the status was valid: PID 41 and the drive
@@ -396,13 +415,15 @@ export interface Events {
   clear_finished: { everythingGone: boolean; remaining: number };
   kkl_test_step: { step: KklTestStep };
   kkl_test_finished: { report: KklTestReport };
-  adaptation_result: { channel: number; value: number; shown: LiveRow[] };
+  adaptation_result: { channel: number; value: number };
   actuator_result: { actuator: string };
   monitor_results: { rows: MonitorRow[]; note: string };
   oxygen_tests: { rows: OxygenRow[]; note: string };
   identity: { vin: string; calibration: string; checksum: string; ecuName: string };
   health_progress: { step: string; percent: number };
   health_result: { row: HealthRow };
+  // null: the car gives out none of these values.
+  lifetime: { row: LifetimeRow | null };
   used_car_progress: { step: string; percent: number };
   used_car_result: { row: UsedCarRow };
   adapter_voltage: { volts: number; time: number };

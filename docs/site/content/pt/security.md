@@ -9,13 +9,15 @@ comercial.
 
 - **Nome**: Caruspex, a aplicação `caruspex` e a ferramenta de linha de comandos `caruspex_cli`, para Windows, Linux
   e macOS. A versão está no nome de cada download e na lista de alterações de cada versão.
+- **No telemóvel**: a aplicação para Android é um ficheiro (APK) na página das versões. A aplicação para iPhone e iPad
+  está em teste através do TestFlight.
 - **Publicado por**: o projeto Caruspex no [GitHub](https://github.com/SenseiIssei/Caruspex), como software livre sob
   a licença MIT. Perguntas e erros vão para as [issues](https://github.com/SenseiIssei/Caruspex/issues).
 - **Finalidade**: ler e explicar os dados de diagnóstico de carros, motos e camiões com o seu próprio adaptador, no
   seu próprio computador. Sem conta, sem nuvem e sem rastreamento ([Privacidade](privacy.md)).
 - **Propriedades de segurança**: ler nunca altera nada no carro, e tudo o que faz o carro agir pergunta antes. Uma
-  atualização só é instalada se a assinatura corresponder à chave integrada na aplicação. O Caruspex não abre portas
-  de rede nem executa código de ficheiros ou da internet.
+  atualização só é instalada se a assinatura corresponder a uma das duas chaves integradas na aplicação. O Caruspex
+  não abre portas de rede nem executa código de ficheiros ou da internet.
 
 ## Comunicar uma vulnerabilidade {#report}
 
@@ -64,7 +66,11 @@ mostra a soma para comparar com a linha de `SHA256SUMS`.
 1. Desinstale o programa: no Windows em Definições, Aplicações; no macOS arraste o Caruspex para fora de
    Aplicações; no Linux apague o AppImage ou use `sudo apt remove caruspex`.
 2. Apague os seus dados: o botão **Abrir local de armazenamento** nas definições mostra as pastas com as definições,
-   a garagem e os relatórios de falhas. Apague-as. Gravações e relatórios que guardou estão onde os guardou.
+   a garagem e os relatórios de falhas. Apague-as. Gravações e relatórios que guardou estão onde os guardou. A
+   partir da versão 0.32 há também o botão **Apagar todos os dados** nas definições; use-o antes de
+   desinstalar.
+3. No telemóvel, elimine a aplicação. Os dados dela são apagados também. Uma cópia de segurança do telemóvel ainda
+   pode conter uma cópia.
 
 ## Para programadores e empresas {#integrators}
 

@@ -1,6 +1,6 @@
 # Sources for fault codes, control units and live values
 
-Date of the last look: 2026-12-14. This page lists every source that was looked at for manufacturer codes (P1, P30 to P33, C1, C2, B1, B2, U1, U2), generic codes, control unit addresses and live value packs: what it holds, under which terms, and whether Caruspex uses it. The binding rules are in [legal-review.md](legal-review.md).
+Date of the last look: 2026-12-23. This page lists every source that was looked at for manufacturer codes (P1, P30 to P33, C1, C2, B1, B2, U1, U2), generic codes, control unit addresses and live value packs: what it holds, under which terms, and whether Caruspex uses it. The binding rules are in [legal-review.md](legal-review.md).
 
 ## Rules
 
@@ -16,8 +16,11 @@ Date of the last look: 2026-12-14. This page lists every source that was looked 
 | [NHTSA manufacturer communications](https://static.nhtsa.gov/odi/ffdd/tsbs/), data set `TSBS_RECEIVED_*` | US government data, public domain | About 262,000 bulletins from 1995 to 2026, new ones every day. Summary, make, model, model year, number, date. New since the last import: the file 2025 to 2026 | Manufacturer codes of 20 families, fault numbers of BMW and Mini |
 | [NHTSA, full bulletins](https://static.nhtsa.gov/odi/tsbs/) (PDF) | Published by the authority, written by the makers. Facts only, no wording | One PDF per bulletin, mostly from 2013 on. 1,092 were read in the first three imports and 1,635 in the fourth (some of them a second time), where the summary names a code without its meaning. 325 were not found at the address the pattern gives | Manufacturer codes, meaning and failure type |
 | [GM OBD documents](https://gsi.ext.gm.com/gmspo/mode6/) (PDF) | Published by GM for the emission rules, free to read, copyright GM. Facts only, no wording | Model years 1995 to 2025, one document per engine, gearbox or hybrid group. Read: 16 in the third import, 172 files of the years 2002, 2006, 2012, 2015, 2018, 2020, 2021, 2023 and 2024 in the fifth (some of them a second time). Six files of 2006 are about Saab's own engines and gearboxes, a seventh (2006TRANS3A) about the automatic gearbox of the 9-3 2.8 V6. The document "Toyota Prizm/Vibe" (model years 1996 to 2003, written by Toyota for the Toyota built Chevrolet Prizm and Pontiac Vibe) was read in 2026-12: its table of codes and its list of monitors | Manufacturer codes of GM, Saab and Toyota (19 codes from the Prizm/Vibe document). All documents together count as one source |
+| [NHTSA, papers of recalls and investigations](https://static.nhtsa.gov/odi/inv/) (PDF) | Published by the authority, written by the makers for it. Facts only, no wording | A maker's answer to an investigation can hold its own list of codes. The largest one is Ford's in PE13-003 (`INRD-PE13003-57065P.PDF`), a list of about 900 codes of engine and gearbox. Others of Ford: airbag codes (EA10-001), power steering (PE12-017), 12 V battery (PE24-002), brakes (19V-904), overheated gearbox (PE18-007) | Manufacturer codes of Ford, and single codes of Chrysler, GM, Honda and Fiat |
 | [OBDex](https://github.com/foerbsnavi/OBDex) | CC0 1.0 | Generic codes only, no manufacturer codes. Unchanged since the last import (commit 9ba1ffa, 2026-11-07) | Generic codes (SAE J2012 numbering) |
 | [OBDb](https://github.com/OBDb) | CC BY-SA 4.0, kept apart with its licence | Control unit addresses and live values per model, no fault codes | Control units (addresses as facts), value packs |
+| Californian rules for OBD (13 CCR 2195 ff., table 4) and [zeloscloud/zelos-extension-obd](https://github.com/zeloscloud/zelos-extension-obd) | Law; MIT | Freeze frames and test counters of cars that send emission data over UDS only (SAE J1979-2): the requests from the law, the layout of the answers from the project | Facts only. The layout has one source, and that is a simulation: an answer that does not add up byte by byte is not shown. The list of codes with counters (19 1A) follows a test of [driftregion/iso14229](https://github.com/driftregion/iso14229) (MIT) |
+| [OBDb/SAEJ1979](https://github.com/OBDb/SAEJ1979) and [JiapengLi/dbc](https://github.com/JiapengLi/dbc) | CC BY-SA 4.0; MIT | Position and scale of the battery values of electric cars, PIDs B2 to D2 | Facts only, where both agree. PID B5 (battery current) is left out: they differ by 1600 A. D2 is not in JiapengLi/dbc; [eigger/espcomponents](https://github.com/eigger/espcomponents) (MIT) has it, and Regulation (EU) 2025/1707 gives the same resolution. Both lists copy the same standard, so they rule out slips, not a wrong reading of it: no recorded answer of a car was found except for B2 |
 | [opendbc](https://github.com/commaai/opendbc) | MIT | CAN signals per make | Control units, value packs |
 | [OVMS](https://github.com/openvehicles/Open-Vehicle-Monitoring-System-3), [evDash](https://github.com/nickn17/evDash) | MIT | Battery values of electric cars | Value packs, control units. Not the BMW i3 files of OVMS: by their own README they come from a GPL-3.0 project |
 | [open-ariya](https://github.com/natwilson/open-ariya) | CC BY-SA 4.0 | The control units of a 2024 Nissan Ariya with their answer ids, and what they can be asked | Control units (names and addresses as facts) |
@@ -34,6 +37,8 @@ Date of the last look: 2026-12-14. This page lists every source that was looked 
 | [Esco EV OBD Scanner](https://github.com/EsaHub/EscoEvObdScanner) | Car files CC BY 4.0, program MIT | Battery, motor and charger of an Opel Mokka-e of 2023, measured by the author | Value pack |
 | [Audi e-tron GT OBD reference](https://github.com/anohman77-hub/etron-gt-obd-reference) | CC BY 4.0 | Battery and suspension of an Audi e-tron GT of 2022, measured by the author | Value pack |
 | A user's measurement on one car, [Caruspex issue 119](https://github.com/SenseiIssei/Caruspex/issues/119) | Facts measured by the reporter on their own car and given to the project in the issue | A BMW i4 G26 on 2026-12-13: values of the high voltage battery (E54D, E5C7, E545, E553, E554, DDC0, AC93, A860) and the odometer (2540 of the KOMBI), checked against what the car showed. Not confirmed on any other car. E5CE (not the state of charge the car shows) and E561 (scale unclear) are left out | Value pack bmw-gen5-i4 |
+| Vehicle register of Spain, MATRABA microdata of the Dirección General de Tráfico: [new registrations](https://datos.gob.es/es/catalogo/e00003801-microdatos-de-matriculaciones-de-vehiculos-mensual), [changes of owner](https://datos.gob.es/es/catalogo/e00003801-microdatos-de-transferencias-de-vehiculos-mensual) | CC BY 4.0 by both entries, looked up 2026-12-23. "Origen de los datos: Dirección General de Tráfico (DGT)" | 1.75 million entries: new registrations of eight months from March 2025 to October 2026, changes of owner of October 2026. Brand and the first ten characters of the VIN | Which brand belongs to five maker codes, no rows of single cars |
+| [obfcm](https://github.com/Anush-aj/obfcm) (3f1ab87), [telemetry-obd](https://github.com/thatlarrypearson/telemetry-obd) (450671b) and [Subaru bulletin 09-79-21](https://static.nhtsa.gov/odi/tsbs/2021/MC-10201791-0001.pdf) | MIT, MIT, facts only | Service 09 InfoType 17, distance and fuel since the car was new: a recording of a 2020 Ford E-350 with what the scan tool showed, a second decoder with the same order and width, the scaling. The number of items in front was added to the recording by the author of obfcm, so both forms are read. The values obfcm copied from a forum are not used | Lifetime values, shown as unconfirmed: one car, not from the EU |
 
 ## Usable, not used yet
 
@@ -45,12 +50,13 @@ Date of the last look: 2026-12-14. This page lists every source that was looked 
 | Values of the Nissan Ariya in open-ariya | CC BY-SA 4.0 | 88 values that OBDb does not have, with scale and how sure the author is | How many bytes a value has. The source gives that for a handful only, and a formula on a guessed length is worse than none |
 | Values of the Toyota bZ4X in OVMS and etnga-obd | MIT, CC BY 4.0 | 10 values OBDb does not have: 8 states (shift position, drive mode, charging) and 2 temperatures | Packs that can show a state as text |
 | [NHTSA complaints](https://static.nhtsa.gov/odi/ffdd/cmpl/) | US government data, public domain | What owners report: make, model, year, component, free text | Planned as PLAN 24.1. Counting only, no text, place or VIN is taken over |
+| Subaru bulletin 09-79-21, service 09 InfoTypes 16, 18 and 19 | Facts only | What they hold: ignition cycles and run times, energy, driving times | Where each value stands in the answer. A recording next to what a scan tool shows would settle it; `caruspex_cli lifetime` prints the bytes. For the values of plug-in hybrids (electric distance, grid energy) no free source even gives the InfoType |
 
 ## Not usable
 
 | Source | Why |
 |---|---|
-| Ford OBD summaries (fordservicecontent.com) | The server refuses automated downloads (403). That is respected, no detour |
+| Ford OBD summaries (fordservicecontent.com) | The server refuses automated downloads (403). That is respected, no detour. Many of their codes are in the papers Ford gave to NHTSA, see above |
 | GPL scan tools and their code lists | Licence does not fit |
 | Battery-Emulator | GPL: not used as a source for the BMW values, also not for their layout |
 | Code lists on GitHub without a licence | No right to use them |
@@ -72,7 +78,7 @@ BMW does not print P, B, C or U codes in its bulletins, but the six digit number
 
 ## Where each row is checked again
 
-Every row of [brand_codes.csv](../tools/dtc/brand_codes.csv) and of [bmw_numbers.csv](../tools/dtc/bmw_numbers.csv) names up to four sources in its last column: the NHTSA number of a bulletin, or `GM-` and the number of the OBD document (the files of 2002 and 2006 have no number, there it is the year and the file name, such as `GM-2006FILE7`). The bulletin behind a number is at `https://static.nhtsa.gov/odi/tsbs/<year>/MC-<number>-0001.pdf` or `-9999.pdf`; the year in the address is the one the authority received it in and can differ from the date on the bulletin by one.
+Every row of [brand_codes.csv](../tools/dtc/brand_codes.csv) and of [bmw_numbers.csv](../tools/dtc/bmw_numbers.csv) names up to four sources in its last column: the NHTSA number of a bulletin, or `GM-` and the number of the OBD document (the files of 2002 and 2006 have no number, there it is the year and the file name, such as `GM-2006FILE7`), or the number of a paper of a recall or an investigation. The bulletin behind a number is at `https://static.nhtsa.gov/odi/tsbs/<year>/MC-<number>-0001.pdf` or `-9999.pdf`; the year in the address is the one the authority received it in and can differ from the date on the bulletin by one.
 
 Two things to know when checking:
 
@@ -85,14 +91,14 @@ Manufacturer codes per family: before 2026-12-10, after the first three imports 
 
 | Family | Before | 0.26.0 | Now | Own | Confirmed in 0.26.0 | Confirmed now | Single now |
 |---|---|---|---|---|---|---|---|
-| VAG (VW, Audi, Seat, Skoda) | 64 | 235 | 668 | 55 | 57 | 137 | 476 |
+| VAG (VW, Audi, Seat, Skoda) | 64 | 235 | 668 | 53 | 57 | 137 | 478 |
 | BMW/Mini | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Mercedes-Benz/Smart | 3 | 59 | 166 | 1 | 12 | 18 | 147 |
-| Ford | 109 | 122 | 150 | 80 | 18 | 21 | 49 |
+| Ford | 109 | 122 | 340 | 37 | 18 | 36 | 267 |
 | Mazda | 4 | 37 | 78 | 1 | 22 | 34 | 43 |
 | GM | 39 | 904 | 2849 | 39 | 11 | 41 | 2769 |
 | Opel/Vauxhall | 0 | 0 | 2 | 0 | 0 | 0 | 2 |
-| Toyota/Lexus | 38 | 95 | 166 | 28 | 33 | 40 | 98 |
+| Toyota/Lexus | 38 | 95 | 168 | 28 | 33 | 42 | 98 |
 | Honda/Acura | 58 | 68 | 91 | 26 | 17 | 25 | 40 |
 | Nissan/Infiniti | 81 | 132 | 245 | 44 | 17 | 43 | 158 |
 | Hyundai/Kia | 17 | 58 | 242 | 7 | 28 | 77 | 158 |
@@ -108,13 +114,16 @@ Manufacturer codes per family: before 2026-12-10, after the first three imports 
 | Suzuki | 0 | 0 | 8 | 0 | 0 | 0 | 8 |
 | Saab | 0 | 0 | 101 | 0 | 0 | 0 | 101 |
 | Isuzu | 0 | 0 | 10 | 0 | 0 | 1 | 9 |
-| **Total** | **722** | **2412** | **6509** | **294** | **618** | **974** | **5241** |
+| Maserati | 0 | 0 | 56 | 0 | 0 | 2 | 54 |
+| **Total** | **722** | **2412** | **6757** | **249** | **618** | **993** | **5515** |
+
+Maserati is new since 2026-12-23: 56 codes from 31 bulletins about the Ghibli, Levante, Quattroporte, Grecale, GranTurismo and MC20. The codes of Chrysler, Dodge, Jeep and Ram do not count for it as a whole, because some differ: C10D0 is the control unit of the parking brake at Maserati and the switched off parking brake at Chrysler. P2A18 and P2A19 have a general meaning that the bulletins contradict; there the Maserati text comes first. B0100, B0114 and B0115 are airbag faults, where the general table only says that they may be. The three airbag codes and the two of the limited slip differential were read for the MC20 only.
 
 ### Marked as unconfirmed
 
 Nothing that is only without a source is removed. The app, the reports and the command line mark it instead:
 
-- 154 of the 294 written-out codes of `tools/dtc/brands.py` say "Unconfirmed: no source found" (Ford 50, VAG 43, Honda 18, Nissan 18, Subaru 7, Hyundai 6, Mitsubishi 5, Toyota 3, GM 2, Mazda 1, Mercedes 1). Each was searched in the bulletins of its makes, in GM's documents and in the free lists above; lists without a stated origin did not count. The list is `tools/dtc/unconfirmed.csv`. A code leaves it when a source is found or goes when one shows it wrong.
+- 109 of the 249 written-out codes of `tools/dtc/brands.py` say "Unconfirmed: no source found" (VAG 41, Honda 18, Nissan 18, Ford 7, Subaru 7, Hyundai 6, Mitsubishi 5, Toyota 3, GM 2, Mazda 1, Mercedes 1). On 2026-12-23 45 codes left the list: 43 of Ford and 2 of VAG got a source, see [below](#new-codes-of-ford-and-codes-that-had-no-source-2026-12-23). Each was searched in the bulletins of its makes, in GM's documents and in the free lists above; lists without a stated origin did not count. The list is `tools/dtc/unconfirmed.csv`. A code leaves it when a source is found or goes when one shows it wrong.
 - 4 addresses of BMW's E series on the K-line say "address unconfirmed": 32, A4, 00 and 72 of DS2. The other eight of DS2 and the four of KWP2000 (01, 00, 72, 64) answered the author of [garagediag](https://github.com/tooming/garagediag) (MIT) on a 523i E39 of 1998 and an E87 of 2005. The same author calls 63 of the E87 the steering column module, Caruspex the head unit; which one is right on which car is open.
 - 139 of 1,280 OBDb packs say that OBDb has no recorded answer of a car of their model years. The mark goes by the years of OBDb's test cases; a pack whose years have test cases can still have values that no recording shows.
 - Hyundai C1606 names the front camera now, as its two bulletins do; the earlier text (software of the steering unit) had no source.
@@ -123,6 +132,8 @@ Nothing that is only without a source is removed. The app, the reports and the c
 ### Codes whose meaning depends on the model line
 
 Some makers use one number for different faults, depending on the car or on the control unit that stores it. The code alone cannot tell which one is meant. The table row keeps the meaning of its own sources, and [variants.csv](../tools/dtc/variants.csv) adds a note in brackets after the text: which cars that meaning was read for, and what the same number means elsewhere. The app, the reports, the command line and the lexicon show it.
+
+Some cars carry the badge of one maker and come from another: the Subaru Trezia, Stella from 2011 and Justy from 1995, the Mazda Carol, Flair, Scrum, AZ-Wagon, Familia Van and Titan from 2004, the MG Hector, Comet and Windsor, the Dodge Attitude, the Journey and Neon of Mexico, the Chrysler Ypsilon and Delta, the Ram 700, and a few more (`BUILT_BY_OTHERS` in `crates/caruspex-vehicles/src/catalog.rs`). They get the standard meanings only and no address list of the badge. This goes by the origin of the cars, no source says which codes they store. It needs the model: while only the brand is known, the texts of the badge still appear.
 
 - Porsche P17D0: clutch 2 slips too much on the Macan 95B (11035909), hydraulic gear selection on the Panamera 970 of 2010 to 2016 (10120619).
 - Toyota and GM P1400: GM's document about the Chevrolet Prizm and the Pontiac Vibe, which Toyota engineered, has the sub throttle position sensor under this number. The Vibe is a GM car by its VIN, so both families carry the note.
@@ -135,6 +146,17 @@ Some makers use one number for different faults, depending on the car or on the 
 **Codes read for some cars only.** Where the sources of a family name only a few model lines, the app adds them behind the text: "documented for: Verona 2005". The list is [scopes.csv](../tools/dtc/scopes.csv), so far for Suzuki and Mitsubishi. Models and years come from the entries of the cited bulletins in NHTSA's data set, so they carry their US names: the Mirage is the Space Star in Europe, the Outlander Sport the ASX. On another car of the brand the code may well mean the same; nobody has read it there.
 
 Read again on the way: Jaguar/Land Rover B14AD is the touch screen, as its bulletin (10142161) says, and Hyundai C1604 is filed under the chassis, not under the steering. None of this was tested on a car.
+
+### New codes of Ford and codes that had no source, 2026-12-23
+
+The codes without a source were searched once more, this time in the papers that makers handed to NHTSA in recalls and investigations.
+
+- 190 new codes of Ford, and a source for 43 of the 50 Ford codes that were marked as unconfirmed. Most rest on one paper: in the investigation PE13-003 Ford gave its own list of codes of engine and gearbox to the authority (`INRD-PE13003-57065P.PDF`). The airbag codes come from Ford's letter in EA10-001 (F-150, Expedition, Navigator and others; its tables were read on the page images, because the text layer shifts the columns), the ones of the power steering from PE12-017 (Explorer), the ones of the 12 V battery from PE24-002 (Bronco Sport, Maverick), C1095 from recall 19V-904.
+- All papers of one case count as one source, so nearly all of these rows are "single". Fifteen more Ford codes are confirmed: twelve because a bulletin and such a paper agree, three because the papers of two cases do.
+- Five texts of Ford were corrected with their source: P1121, P1127, P1309, P1500 and P1211 (the injection control pressure is too high or too low, not only too high). P1237 names the secondary circuit of the fuel pump, B2296 a crash sensor circuit without a side, because Ford uses the number for front and side sensors.
+- Still without a source at Ford: C1233, C1234, P1128, P1129, P1351, P1505 and P1605.
+- VAG P1127 and P1129 have a source, Audi bulletin 10121398. P1556 and P1557 say "Boost pressure - control deviation" and no longer a direction: bulletins 10021315 and 622406 find leaking charge air hoses behind P1557, which does not fit the old text. Both stay unconfirmed.
+- For the other makes (VAG 41, Honda 18, Nissan 18, Subaru 7, Hyundai 6 and a few more) no paper with a list of codes was found.
 
 ### New codes of Mitsubishi, 2026-12-22
 
@@ -255,9 +277,11 @@ Material of the second round of the checks per make, each point read again again
 - Ford P1401 stays "DPFE sensor signal too high". Bulletin 51409 (1997) names it in its headline next to the old code 332 for too little EGR flow, but the later bulletins 10001855 and 10002472 list it together with P1400 and with both flow codes P0401 (too little) and P0402 (too much), so it cannot mean too little flow itself. No free source spells out "too high" either.
 - About 90 confirmed codes rest on bulletins with their own number and month but nearly the same wording, for example one per model. They count as two by the rule above; the two bulletins still come from the same maker.
 
-Generic codes: 31 that only OBDex gave before are now also named by a bulletin and count as confirmed (2,058 confirmed, 5,978 from one source). The list is in [uncertain.md](../data/dtc/uncertain.md).
+Generic codes: 31 that only OBDex gave before are now also named by a bulletin and count as confirmed (2,058 confirmed, 5,927 from one source). The list is in [uncertain.md](../data/dtc/uncertain.md).
 
-Control units: 496 addresses in 25 families, see [Control unit addresses](#control-unit-addresses). Value packs from `data/pids`: 22 (demo car, Hyundai Ioniq 28, Kona and Kia e-Niro, Nissan Leaf, Renault Zoe, Tesla Model 3 and Y; since 2026-12-11 also Jaguar I-PACE, MG4, MG5, two for the Maxus eDeliver 3, Mitsubishi i-MiEV with its twins, Subaru Solterra; since 2026-12-22 the Mazda 6e, Honda e:Ny1, Kia Soul EV, Fiat e-Doblò, Renault Kangoo Z.E., two for the Alfa Romeo Giulia and Stelvio, the e-CMP cars of Opel, Peugeot, Citroën and DS, the Audi e-tron GT), see [Live values](#live-values).
+B0100 to B0134 on 2026-12-23: 51 texts about cameras and sensor cleaning came from OBDex alone, while Toyota, Lexus, GM and Maserati use the first of these numbers for airbags. They are out; the codes now say that the meaning depends on the maker and may concern the airbag system. Toyota and Lexus B0111 and B0116 (side airbag) are in the Toyota table.
+
+Control units: 625 addresses in 35 families, see [Control unit addresses](#control-unit-addresses). Value packs from `data/pids`: 22 (demo car, Hyundai Ioniq 28, Kona and Kia e-Niro, Nissan Leaf, Renault Zoe, Tesla Model 3 and Y; since 2026-12-11 also Jaguar I-PACE, MG4, MG5, two for the Maxus eDeliver 3, Mitsubishi i-MiEV with its twins, Subaru Solterra; since 2026-12-22 the Mazda 6e, Honda e:Ny1, Kia Soul EV, Fiat e-Doblò, Renault Kangoo Z.E., two for the Alfa Romeo Giulia and Stelvio, the e-CMP cars of Opel, Peugeot, Citroën and DS, the Audi e-tron GT), see [Live values](#live-values).
 
 Size of the first three imports: the command line program grows from 9.59 to 9.91 MB (9.80 MB without Porsche and Jaguar/Land Rover), its private memory in use stays at about 1 MB (demo car, `read`), because the tables are constant data that is only paged in when a code is looked up. The public site is 390 MB with the 31 new code pages per language; GitHub Pages allows 1 GB.
 
@@ -274,48 +298,72 @@ OBDb gives 185,731 values for 643 cars, the packs of `data/pids` 547 more (9 of 
 - **Alarm at MG**: the OVMS manual (vehicle_mgev/docs/index.rst) names two cases. On the ZS EV for the UK and Europe the horn can go off when the body control unit (740) is polled. On MG4 and MG5 it can go off when the car is polled at all while it is locked and charging. So every MG gets one notice per connection (unlock it, ignition on, do not read it while it is locked and charging), and nothing asks 740 by itself: the unit is marked in the `alarm` column of `data/ecus/mg.csv`, every scan leaves it out and names it, the report too, and the values of OBDb that ask it (also the one at 7DF that takes only its answer) run only when they are picked. Our own packs ask nothing at 740. When the VIN cannot be read and nobody picks MG, Caruspex cannot know the car and the search over all usual addresses asks 740 as well.
 - **Left out**: the Maxus eUniq 5 and 6 (not in the vehicle catalog), values whose scale or unit OVMS itself does not know (named in the head of each file), and everything that can only be heard on the car's own buses.
 
+## Resetting the service reminder
+
+The page "Service" explains how the owner resets the reminder with the car's own buttons; it sends nothing to the
+car. The entries are in `app/src/pages/service/guides.ts`, each with the documents it rests on, and the page links
+them. The rules:
+
+- The source is the owner's manual on the maker's own site or a service sheet the maker filed with NHTSA. Forums,
+  reset collections and workshop manuals do not count.
+- An entry needs every step up to the end. Where the manual leaves the last key press out (Nissan Qashqai with a
+  petrol engine, Juke, Micra; Citroën C3 of 2024) there is no entry.
+- The years are the ones the document names, nothing in between. For another year of the same generation the page
+  says that the car may differ, and it names the market of the source.
+- Where the maker sends the owner to the workshop, the page says that instead (`WORKSHOP_ONLY`).
+- Hiding a message is not a reset (Mercedes, smart), so it is not offered as one.
+
+Nobody from the project has tried the steps on a car, and the page says so. No allowed source was found for BMW,
+MINI, Skoda, Volvo, Toyota, Lexus, Tesla, Suzuki and Subaru.
+
 ## Control unit addresses
 
-`data/ecus` holds 556 addresses in 25 families (74 in 10 before 2026-12-10, 303 and then 396 in 21 on 2026-12-11, 496 on 2026-12-22). An address is only taken when the source says which unit it is: by its name in opendbc, OVMS, evDash, open-ariya, etnga-obd or id3esp32obd2, or by signals in OBDb that belong to one unit only. 186 rows rest on OBDb alone. Nothing here was tried on a real car by Caruspex. The sources with commit and date are in the head of every file, the source of each row in its `note` column, with the models and years it was seen on.
+`data/ecus` holds 625 addresses in 35 families (74 in 10 before 2026-12-10, 303 and then 396 in 21 on 2026-12-11, 496 in 25 on 2026-12-22). An address is only taken when the source says which unit it is: by its name in opendbc, OVMS, evDash, open-ariya, etnga-obd or id3esp32obd2, or by signals in OBDb that belong to one unit only. 186 rows rest on OBDb alone. Nothing here was tried on a real car by Caruspex. The sources with commit and date are in the head of every file, the source of each row in its `note` column, with the models and years it was seen on.
 
 A scan asks only the list of the car's own brand. The times are calculated for a car where no unit answers, the slowest case: 0.4 s of waiting per unit plus about 20 ms per adapter command through an ELM327; through raw CAN 16 units are asked at once. Each unit that answers adds its own reading time. Families marked "new" used the sweep over 239 addresses before, about 148 s through an ELM327 and 6 s through raw CAN.
 
 | Family | Before | Now | of these 29 bit | ELM327 | Raw CAN | Left out, because the source does not say clearly which unit it is |
 |---|---:|---:|---:|---:|---:|---|
 | Honda/Acura | new | 22 | 21 | 16 s | 0.8 s | 17, 1D, 40 and 14DA28F1 of the Acura ZDX and Honda Prologue (GM technology) |
-| Mercedes-Benz/Smart | new | 14 | 2 | 9 s | 0.4 s | 7E5 (mixed signals), 60A (odometer only) |
+| Mercedes-Benz/Smart | new | 14 | 2 | 9 s | 0.4 s | 7E5 (a cooling unit on the smart electric drive, battery values on other cars), 60A (odometer only) |
 | Chrysler/Dodge/Jeep/Ram | new | 24 | 8 | 16 s | 0.8 s | 763 (high beam and wiper), 7AB (satellites) |
-| Volvo | new | 28 | 11 | 18 s | 0.8 s | 1DD01601, 1DD01638, 1DD01801, 1DD01A01, 791, 793 ("CVM" in opendbc), 794, 797, 7C0 |
+| Volvo | new | 29 | 12 | 18 s | 0.8 s | 1DD01601, 1DD01801, 1DD01A01, 791, 793 ("CVM" in opendbc), 794, 797, 7C0 |
 | Fiat/Alfa Romeo/Lancia | new | 20 | 6 | 13 s | 0.8 s | 42, 44 and 47 of the 500e (OBDb and OVMS disagree), 11 addresses OBDb only has for the make, not for a model |
 | Subaru | new | 19 | 0 | 12 s | 0.8 s | 750 with sub-address 2A (tyre pressure; the table has no field for a sub-address) |
 | Jaguar/Land Rover | new | 43 | 0 | 27 s | 1.2 s | 716, 760, 761 |
 | Mitsubishi | new | 23 | 3 | 14 s | 0.8 s | 7E2, 748, the cell monitoring units 61E to 6BE |
-| Porsche | new | 15 | 0 | 9 s | 0.4 s | 71E, and ten addresses OBDb only has for the make, not for a model |
+| Porsche | new | 16 | 0 | 10 s | 0.4 s | ten addresses OBDb only has for the make, not for a model |
 | Peugeot/Citroën | 2 | 20 | 1 | 13 s | 0.8 s | none |
 | MG | new | 14 | 0 | 9 s | 0.4 s | 7E2 |
 | Opel/Vauxhall | new | 10 | 0 | 6 s | 0.4 s | none |
 | Nissan/Infiniti | 6 | 38 | 10 | 24 s | 1.2 s | 60, D4, E2, 73D, 73F and 7AA of the Ariya (no answer id in the source) |
 | Mazda | 6 | 15 | 0 | 9 s | 0.4 s | 723, 793, 7B0, 7B3, 7C0, 7E3, 7E6, 600 to 621 |
-| Volkswagen group | 11 | 28 | 3 | 18 s | 0.8 s | 71E |
+| Volkswagen group | 11 | 28 | 3 | 18 s | 0.8 s | none |
 | Toyota/Lexus | 9 | 30 | 0 | 19 s | 0.8 s | 727, 7E6 |
 | Ford/Lincoln | 7 | 19 | 0 | 12 s | 0.8 s | none |
-| Renault/Dacia | 11 | 17 | 5 | 11 s | 0.8 s | 748 of the Dacia models |
-| Hyundai/Kia/Genesis | 9 | 17 | 0 | 11 s | 0.8 s | 7E6, 7E7 |
+| Renault/Dacia | 11 | 18 | 5 | 11 s | 0.8 s | none |
+| Hyundai/Kia/Genesis | 9 | 22 | 0 | 14 s | 0.8 s | 7E6 (the air flap on an Ioniq, unknown on other models), 7E7 |
 | BMW/Mini | 9 | 14 | 0 | 9 s | 0.4 s | 0D (road speed only), 3A |
-| GM | 4 | 13 | 5 | 8 s | 0.4 s | 760, 14DA1A, 17, 1D, 40 |
+| GM | 4 | 15 | 5 | 9 s | 0.4 s | 760, 14DA1A, 17, 1D, 40 |
 | Suzuki | sweep | 2 and the sweep | 0 | 148 s | 6 s | 700 to 7D2 of the make-wide set (a copy of another make, no Suzuki answers there) |
 | Saab | sweep | 11 and the sweep | 0 | 149 s | 6 s | 253 to 258 (the sources name them differently) |
-| BYD | sweep | 9 and the sweep | 0 | 148 s | 6 s | 743, 762, 781, 782, 783, 797 (no answer id in the source) |
-| Maxus | sweep | 3 and the sweep | 0 | 147 s | 6 s | 710, 726 (named, but never asked), the T90 (no licence in the source file) |
+| BYD | sweep | 10 and the sweep | 0 | 148 s | 6 s | 743, 797 (no answer id in the source) |
+| Maxus | sweep | 5 and the sweep | 0 | 147 s | 6 s | the T90 (no licence in the source file) |
 
-- **Suzuki, Saab, BYD and Maxus** have a short list: only two to eleven units have a source. A list alone would find less than the sweep these cars got before, so the scan asks the known units first and then the rest of the sweep. For Maxus that finds more than before, because two of its units answer at request plus 80, where the sweep does not listen. The coverage table still counts these makes as missing.
-- **Aiways** U5 has no list: OBDb names two addresses, but no answer id.
+- **Suzuki, Saab, BYD and Maxus** have a short list: only two to eleven units have a source. A list alone would find less than the sweep these cars got before, so the scan asks the known units first and then the rest of the sweep. For Maxus that finds more than before, because four of its units answer at request plus 80, where the sweep does not listen. The coverage table still counts these makes as missing.
+- **Ten new makes on 2026-12-23**, each with a short list and the sweep behind it: Great Wall with Haval (10), GAC Aion (4), Daihatsu (3), Maserati (3), Aiways (2), Changan with Deepal (2), Geely (2), Tesla (1), Chery with Jaecoo (1) and Rivian (1). 23 of the 29 units have a recorded answer. The other six have both ids in the source: 7E1, 766, 773 and 777 of Great Wall and both units of the Geely EX5.
+- **Answers the sweep does not hear**: Great Wall and Rivian answer at request plus 40, the tyre pressure unit of GAC at plus 80, the one of Maserati on 4C0. These units show up only because the list names them.
+- **Tesla and Rivian**: opendbc asks the power steering on the bus of the car. That the OBD socket reaches it is not proven; where it does not, the car looks as before.
+- The brands of one maker share its list, because the VIN often leaves open which of them it is (LGW: Great Wall or ORA, LVV: Chery, Omoda or Jaecoo). Lynk & Co has no source that ties it to Volvo or Geely, so it has no list.
+- **Added to known makes on 2026-12-23** (40): Hyundai and Kia 13, Porsche 8, MG 7, GM 5, Maxus 2, Volvo, Renault, Volkswagen group, BYD and smart 1 each. The Dacia Duster's all-wheel drive unit (748, answer 768) and the one of the newer Volvo (1DD01638) had been left out before, because it was not clear which unit they are; the recordings and Volvo's own bulletins settle that.
+- **Answer id by the scheme**: GM names 243 and 7E5 in its own documents without the answer id, and the paper on the Taycan gives requests only. The rows say so. A wrong answer id finds nothing, it never shows a wrong unit.
+- Not taken on 2026-12-23: names for 1DD01801 and 1DD01A01 of Volvo and a second engine unit of the Alfa Romeo Giulia Quadrifoglio (the licence of the source is not on the list), 64F of the Tesla Model S (needs a cable of its own), units of the Jaecoo that only a commercial app names.
 - **Opel**: the list fits the models of the PSA and Stellantis era. Older ones built on GM technology answer on other ids, there the sweep over all usual addresses (a choice on the page) finds more.
 - **Volvo**: eight 11-bit rows have no recorded answer. Their answer id is the request plus 8, the scheme of the other rows, and their notes say so.
 - **Nissan Ariya**: most of the new Nissan rows are only known from this car, so on other models they just stay silent. The source advises to ask the body units only with the car switched on and unlocked: one read on a locked car set off its alarm.
 - **Answer ids**: nine rows of 2026-12-11 have no recorded answer. Their answer id is the one OBDb lists or the scheme of the rows next to them, and their notes say so.
 - **Two widths on one car**: Volvo, the newer Nissan and Mitsubishi models and some others answer OBD on 11 bit and other units on 29 bit, or the other way round. The scan changes the adapter between both (two more commands per unit) and puts it back on the width of the OBD connection; a raw CAN interface hears both at once. An adapter that refuses the change reports those units as not reachable.
-- **Only named**: 88 rows are proven on one car or for one model line only (22 of BMW, 23 of the Volkswagen group from one e-tron GT, 28 of Ford from one Mustang Mach-E, 5 of Hyundai and Kia, 4 of the Subaru Solterra, 3 of the Mazda 6e, 2 of the Toyota Yaris iA, 1 of the Jaguar I-Pace). No scan asks them by itself, so other cars do not wait for them. The full address sweep shows them by name when the VIN gives the make; units that answer on another id than the request plus 8, as at VAG, are out of its reach, and so are 6F0, 6F2 and 6F3 of the Mach-E.
+- **Only named**: 115 rows are proven on one car or for one model line only (22 of BMW, 24 of the Volkswagen group, 23 of them from one e-tron GT, 28 of Ford from one Mustang Mach-E, 13 of Hyundai and Kia, 8 of them from one Ioniq Electric, 7 of the Porsche Taycan and Macan, 7 of MG and 3 of GM without a recorded answer, 1 of the smart electric drive, 4 of the Subaru Solterra, 3 of the Mazda 6e, 2 of the Toyota Yaris iA, 1 of the Jaguar I-Pace). No scan asks them by itself, so other cars do not wait for them. The full address sweep shows them by name when the VIN gives the make; units that answer on another id than the request plus 8, as at VAG, are out of its reach, and so are 6F0, 6F2 and 6F3 of the Mach-E.
 - **Saab 9-3** (2003 to 2011, on the fast bus of pins 6 and 14): 7E1, 245 and 252 are named by two repositories or one next to a recording. 243, 244, 249, 24F and 7E3 come from firmware only, so their names say "address unconfirmed". On 740, 741, 742 and 745 control units send themselves, so nothing asks there. These cars refuse services 22 and 19 with 7F 22 11 and 7F 19 11. For the identification the scan then asks service 1A, which only reads: 90 (VIN), 97 (system name), CB, C1 and C2 (part numbers of the unit, its hardware and its software). Only this reference says what the last four mean, and the result page says so. The fault memory answers to another service (A9) only. Where it was not read, the page says so, never that there are no faults. The units on the single-wire bus (pin 1) are not in the list.
 - **Ford Mustang Mach-E**: 24 of the 28 names are only the short names of the source (SCCM, SODL and so on), which does not say what they stand for.
 - Not taken on 2026-12-22: ten Porsche addresses whose unit is unknown, eight of BMW's DS2 and UDS units with a doubtful source, the BMW addresses of the Toyota GR Supra (a Toyota list cannot ask them yet). Not taken on 2026-12-23: a unit of the Fiat Ducato the source does not name, 793 of Volvo ("CVM"), and one address of a BYD Atto 3 for which the source has no answer id.

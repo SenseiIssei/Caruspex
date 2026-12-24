@@ -10,9 +10,11 @@ import { t, translator } from "../i18n";
 import { usePhoneLayout } from "../lib/platform";
 import { emitApp } from "../lib/store";
 import { ReportButton } from "../shell/ProblemDialog";
+import { useProMode } from "../state/session";
 import { openSetup } from "../state/setup";
 import { AdapterOptions } from "./connect/AdapterOptions";
 import { FindAdapters } from "./connect/FindAdapters";
+import { NoSocketNote } from "./connect/NoSocketNote";
 import { ConnectChecklist, adapterAnswered } from "./connect/parts";
 import type { ConnectLatest } from "./connect/shared";
 import { StepsCard } from "./connect/StepsCard";
@@ -30,6 +32,7 @@ const tbmw = translator("caruspex::BmwPage");
 const tf = translator("caruspex::FindAdapters");
 
 export default function ConnectPage() {
+  const pro = useProMode();
   // The latest values for the handlers that run outside a render (app events
   // that connect right after changing the mode or the port).
   const latest = useRef({} as ConnectLatest);
@@ -38,7 +41,7 @@ export default function ConnectPage() {
   const bt = useBluetooth(mode);
   const { ble } = bt;
   const vehicle = useVehicleChoice(adapter.setTruck);
-  const { generation, year } = vehicle;
+  const { generation, year, noSocket } = vehicle;
   const { connected, connecting, cancelling, lost, stateTone, details, error, help, startConnect, cancelConnect } = useConnection(latest);
   latest.current = { mode, port, address, replayPath, replayRealTime, ble, enetHost, canDevices, canIndex, canRate, canFd, truck, truckRate, generation, year, connected, connecting };
 
@@ -55,7 +58,7 @@ export default function ConnectPage() {
     startConnect,
   });
 
-  const stateText = cancelling ? tr("Wird abgebrochen ...") : connecting ? tr("Verbinde ...") : connected ? tr("Verbunden") : tr("Nicht verbunden");
+  const stateText = cancelling ? tr("Wird abgebrochen ...") : connecting ? tr("Verbinde ...") : tr("Verbunden");
 
   // A phone shows the button in a bar at the bottom of the screen, always in
   // reach of the thumb; the card with everything else is longer than the
@@ -63,8 +66,12 @@ export default function ConnectPage() {
   const phone = usePhoneLayout();
   const errorBox = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (phone && error !== null) errorBox.current?.scrollIntoView({ block: "nearest" });
+    if (phone && error !== null) errorBox.current?.scrollIntoView({ block: "start" });
   }, [phone, error]);
+
+  // No diagnostic socket known for this car: the note above the button says
+  // so, and the button stays for whoever chose the wrong car or found one.
+  const anyway = !connected && mode !== "demo" && mode !== "replay" ? noSocket : null;
 
   const action = (
     <>
@@ -74,19 +81,22 @@ export default function ConnectPage() {
         </Button>
       ) : (
         <Button
-          variant={connected ? "danger" : "primary"}
+          variant={connected ? "danger" : anyway ? "default" : "primary"}
           icon={connected ? "unplug" : "plug"}
-          className={cx("connect-button", !connected && "pulse")}
+          className={cx("connect-button", !connected && !anyway && "pulse")}
           onClick={() => startConnect()}
         >
-          {connected ? tr("Trennen") : mode === "bmw" ? tbmw("Zur BMW-Seite") : tr("Verbinden")}
+          {connected ? tr("Trennen") : mode === "bmw" ? tbmw("Zur BMW-Seite") : anyway ? tr("Trotzdem verbinden") : tr("Verbinden")}
         </Button>
       )}
 
-      <div className="connect-state">
-        {connecting ? <Spinner size={16} /> : null}
-        <span className={cx("connect-state-label", stateTone)}>{stateText}</span>
-      </div>
+      {/* "Not connected" stands in the title bar already. */}
+      {connecting || connected ? (
+        <div className="connect-state">
+          {connecting ? <Spinner size={16} /> : null}
+          <span className={cx("connect-state-label", stateTone)}>{stateText}</span>
+        </div>
+      ) : null}
     </>
   );
 
@@ -95,34 +105,31 @@ export default function ConnectPage() {
       <PageHeader
         eyebrow={tr("Verbindung")}
         title={tr("Mit dem Auto verbinden")}
-        subtitle={tr(
-          "Ein Adapter in der OBD-Buchse, die Zündung an, ein Klick. " +
-            "Welches Protokoll das Auto spricht, findet Caruspex " +
-            "selbst heraus.",
-        )}
+        subtitle={tr("Adapter in die OBD-Buchse stecken, Zündung an, verbinden. Den Rest findet Caruspex selbst heraus.")}
         actions={
           <Button icon="sparkles" onClick={() => openSetup()}>
             {t("caruspex::Usability", "Einrichtungs-Assistent")}
           </Button>
         }
       />
-      <TermStrip ids={["obd", "elm327", "kkl", "can", "vin"]} />
+      {pro ? <TermStrip ids={["obd", "elm327", "kkl", "can", "vin"]} /> : null}
 
       <div className="connect-columns">
-        <StepsCard socketHint={vehicle.socketHint} truck={truck} motoSteps={vehicle.motoSteps}>
+        <StepsCard socketHint={vehicle.socketHint} noSocket={noSocket} truck={truck} motoSteps={vehicle.motoSteps} pro={pro} kkl={vehicle.kkl}>
           {phone ? null : <FindAdapters adapter={adapter} bt={bt} startConnect={startConnect} disabled={connecting || connected} />}
         </StepsCard>
 
         <Card className="connect-adapter" title={tr("Adapter")}>
-          <AdapterOptions adapter={adapter} bt={bt} startConnect={startConnect} />
+          <AdapterOptions adapter={adapter} bt={bt} startConnect={startConnect} pro={pro} />
 
           <hr className="divider" />
 
-          <VehiclePicker vehicle={vehicle} mode={mode} setMode={setMode} />
+          <VehiclePicker vehicle={vehicle} mode={mode} setMode={setMode} pro={pro} />
 
           {phone ? null : (
             <>
               <hr className="divider" />
+              {anyway && !connecting ? <NoSocketNote gap={anyway} phone={phone} /> : null}
               {action}
             </>
           )}
@@ -152,6 +159,7 @@ export default function ConnectPage() {
           ) : null}
           {error !== null && help ? <ConnectChecklist help={help} /> : null}
           {error !== null ? <ReportButton kind={lost ? "lost" : "connect"} error={error} failed /> : null}
+          {phone && anyway && !connecting ? <NoSocketNote gap={anyway} phone={phone} /> : null}
         </Card>
       </div>
       {phone ? <div className="connect-bar">{action}</div> : null}

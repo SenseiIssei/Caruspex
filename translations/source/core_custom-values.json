@@ -1,0 +1,12 @@
+[
+ {
+  "id": "c-custom-values-1",
+  "de": "Nicht erlaubt: Der Dienst %1 steht nicht auf der Liste der Anfragen, die nur lesen. Ein Messwert darf im Auto nichts ändern.",
+  "en": "Not allowed: service %1 is not on the list of requests that only read. A value must not change anything in the car."
+ },
+ {
+  "id": "c-custom-values-2",
+  "de": "Nicht gesendet: Ein Adapterbefehl von Hand hat das Protokoll verstellt. Der Adapter bleibt nicht mehr sicher auf CAN. Bitte neu verbinden.",
+  "en": "Not sent: an adapter command typed by hand changed the protocol. The adapter no longer stays on CAN for certain. Please reconnect."
+ }
+]

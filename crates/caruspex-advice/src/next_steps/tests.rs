@@ -6,6 +6,7 @@ fn fault(code: &str, stored: bool) -> FaultInput {
         code: code.into(),
         kind: if stored { "gespeichert" } else { "sporadisch" }.into(),
         stored,
+        pending: false,
         ecu: "Motor (7E8)".into(),
         text: String::new(),
     }
@@ -200,6 +201,27 @@ fn nothing_read_says_so() {
     assert!(report.nothing_read);
     assert!(report.items.is_empty());
     assert_eq!(report.headline, "Noch nichts gelesen");
+}
+
+/// A control unit scan says "pending" itself; the wording of `kind` may be
+/// one the rules do not know.
+#[test]
+fn a_pending_code_is_known_without_its_wording() {
+    let _lang = german();
+    let mut one = fault("P0420", false);
+    one.kind = "sporadyczna".into();
+    let urgency = |fault: &FaultInput| {
+        what_to_do(&AdviceInput {
+            faults_read: true,
+            faults: vec![fault.clone()],
+            ..AdviceInput::default()
+        })
+        .items[0]
+            .urgency
+    };
+    assert_eq!(urgency(&one), Urgency::Soon);
+    one.pending = true;
+    assert_eq!(urgency(&one), Urgency::CanWait);
 }
 
 #[test]

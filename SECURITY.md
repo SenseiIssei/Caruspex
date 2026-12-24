@@ -24,8 +24,8 @@ published, with credit to you if you want it.
 Caruspex runs on the user's computer or phone and talks to a car through an adapter. Examples of what I want to
 hear about:
 
-- the updater installing something that was not signed with the release key, or downloading from anywhere but the
-  releases of this repository (`app/src-tauri/src/update.rs`)
+- the updater installing something that was not signed with the release key or the backup key, or downloading from
+  anywhere but the releases of this repository (`app/src-tauri/src/update.rs`)
 - a file the user opens (a recording for replay, a custom PID CSV, a PID pack, a 3D model, a garage file) that
   makes Caruspex run code, read or write files it should not, or crash in a way that can be abused
 - personal data leaving the computer without the user's action, or "Share recording" and the problem reports
@@ -78,9 +78,13 @@ where I have one.
 Every release has, next to the packages:
 
 - `SHA256SUMS`: the SHA-256 checksum of every file of the release,
-- `Caruspex-<version>-provenance.sigstore.json`: GitHub's signed build provenance (Sigstore) for those files,
+- `Caruspex-<version>-provenance.sigstore.json`: GitHub's signed build provenance (Sigstore) for those files; from
+  0.32 on the APK has its own, `Caruspex-<version>-provenance-android.sigstore.json`,
 - `Caruspex-<version>-sbom-<platform>.cdx.json`: the software bill of materials (CycloneDX) of each platform,
 - `*.sig`: the minisign signatures that the built-in updater checks.
+
+For the APK of 0.31.0 only the first of the two `gh` commands below works, its bundle is missing. The iPhone app comes
+from Apple; only its bill of materials is here.
 
 With the downloaded files in one folder:
 
@@ -96,28 +100,38 @@ gh attestation verify Caruspex-<version>-windows-x64-setup.exe --repo SenseiIsse
 ```
 
 Updates installed by the app need none of this: the updater only downloads from this repository's releases over
-HTTPS and installs a package only when its minisign signature matches the public key built into the app
-(`app/src-tauri/src/update.rs`). To check such a signature by hand with [minisign](https://jedisct1.github.io/minisign/):
+HTTPS and installs a package only when its minisign signature matches one of the two public keys built into the
+app (`app/src-tauri/src/update.rs`): the release key, which signs every release, or a backup key, which is kept
+offline for the case that the release key is lost or leaked. To check such a signature by hand with
+[minisign](https://jedisct1.github.io/minisign/):
 
 ```bash
 base64 -d < <file>.sig > <file>.minisig
-# PUBLIC_KEY is the string of the same name in app/src-tauri/src/update.rs
+# PUBLIC_KEY is the string of the same name in app/src-tauri/src/update.rs (or BACKUP_PUBLIC_KEY, if a release says so)
 echo "$PUBLIC_KEY" | base64 -d > caruspex-updater.pub
 minisign -V -p caruspex-updater.pub -m <file> -x <file>.minisig
 ```
 
+The Android app is signed with a key of its own. `apksigner verify --print-certs <file>.apk` (Android SDK) has to
+show this SHA-256 of the certificate, in every version:
+
+```
+f7774789aeefa7ee8c827cbb050f4111583653a527d667c339ed7f4df0579570
+```
+
 ## Dependencies
 
-- `.github/workflows/audit.yml` runs `tools/audit.py` on every change of the dependencies and once a week: the
-  RustSec advisory database for every crate in `Cargo.lock`, and `npm audit` for the packages of the interface.
-  It fails on any known vulnerability.
+- `.github/workflows/audit.yml` runs `tools/audit.py` on every change of the dependencies, once a week and for every
+  version tag: the RustSec advisory database for every crate in `Cargo.lock`, `npm audit` for the packages of the
+  interface, and osv.dev for the Python packages and the Android libraries. It fails on any known vulnerability,
+  and nothing is published while it fails.
 - A finding that does not affect Caruspex (the vulnerable function is not used, the platform is not built) is
   accepted in `tools/audit_exceptions.toml` with the advisory id, the package, the reason and an expiry date at
   most one year ahead. An expired entry fails the audit until it is checked again. Unmaintained and unsound
   crates are shown as warnings; when one cannot be replaced yet, that decision is recorded the same way, with a
   reason and an expiry, so it is looked at again.
 - Dependabot (`.github/dependabot.yml`) proposes updates for Cargo, npm, the GitHub Actions and the Python
-  packages of the release job every month, and security updates for these and for the Gradle files of the
+  packages every month, and security updates for these and for the Gradle files of the
   Android app.
 - Every GitHub Action in the workflows is pinned by commit SHA, and the release job installs its Python packages
   in exact versions with their hashes (`tools/requirements-release.txt`), so a moved tag or a replaced package
@@ -131,8 +145,11 @@ reporting on, Dependabot alerts and Dependabot security updates on.
 **Checklist for an actively exploited vulnerability or a severe incident.** Caruspex is free software that is not
 monetised and therefore not placed on the market in the sense of the EU Cyber Resilience Act (Regulation (EU)
 2024/2847); the reporting duty of its Article 14 does not apply to it today ([docs/cra/scope.md](docs/cra/scope.md)).
-Voluntary reports are possible (Article 15). If Caruspex is ever monetised, or a severe incident hits the release
-chain, follow these steps:
+Voluntary reports are possible (Article 15); until ENISA's platform takes them they go to the national team
+directly, for Germany [CERT-Bund](https://www.bsi.bund.de/CERT-Bund/). What to do step by step, also when a signing
+key is lost, is in [docs/cra/incident.md](docs/cra/incident.md); what to check for every release in
+[docs/cra/release-checklist.md](docs/cra/release-checklist.md). If Caruspex is ever placed on the market, these
+deadlines are mandatory:
 
 1. Write down when you became aware: the deadlines run from that moment (Article 14(2) and (4)).
    - An **actively exploited vulnerability** is one with reliable evidence that a malicious actor used it
@@ -150,6 +167,6 @@ chain, follow these steps:
 4. **Final report**: for a vulnerability no later than 14 days after a fix or mitigation is available; for an
    incident within one month after the 72-hour notification (Article 14(2)(c), (4)(c)).
 5. **Inform the users** without waiting for the final report: a security advisory, a note in the release, an
-   update through the updater (Article 14(8)). If the updater key may be compromised, say so and do not publish
-   updates signed with it.
+   update through the updater (Article 14(8)). If an updater key may be compromised, say so and do not publish
+   updates signed with it; the other key signs then ([docs/cra/incident.md](docs/cra/incident.md)).
 6. Keep the times, reports and decisions with the advisory (Article 13(7)).

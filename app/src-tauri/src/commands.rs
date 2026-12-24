@@ -17,6 +17,7 @@ use tauri_plugin_opener::OpenerExt;
 
 use crate::AppState;
 use crate::advice::{self, AdviceInputArg};
+use crate::compare;
 use crate::garage::{self, GarageCar};
 use crate::measure::{BatteryInputArg, SpeedSampleArg, TripConfigArg};
 use crate::rows::ConnectRoute;
@@ -29,6 +30,7 @@ use crate::{knowledge, measure, pdf, tune, update};
 type Result<T> = std::result::Result<T, String>;
 
 fn job(state: &State<'_, AppState>, job: Job) {
+    state.problems.on_job(&job);
     state.worker.send(job);
 }
 
@@ -793,6 +795,44 @@ pub fn garage_save(state: State<'_, AppState>, cars: Vec<GarageCar>) -> Result<(
     garage::save(&state.garage_path, &cars)
 }
 
+/// The copy of a garage that was damaged when it was loaded, until the user
+/// has read about it.
+#[tauri::command]
+pub fn garage_damaged(state: State<'_, AppState>) -> Option<String> {
+    garage::damaged_notice(&state.garage_path).map(|p| p.display().to_string())
+}
+
+#[tauri::command]
+pub fn garage_damaged_seen(state: State<'_, AppState>) -> Result<()> {
+    garage::damaged_seen(&state.garage_path)
+}
+
+/// Deletes everything Caruspex keeps on this device and returns the files
+/// that would not go. The interface has closed the connection, stops saving
+/// before it asks, and loads itself anew afterwards.
+#[tauri::command]
+pub fn delete_all_data(app: AppHandle, state: State<'_, AppState>) -> Result<Vec<String>> {
+    #[cfg(target_os = "android")]
+    let cache = app.path().app_cache_dir().ok().map(|dir| dir.join("files"));
+    #[cfg(not(target_os = "android"))]
+    let cache: Option<PathBuf> = None;
+    let places = crate::wipe::Places {
+        config_dir: &state.config_dir,
+        garage: &state.garage_path,
+        crash_reports: crate::crash::dir().map(PathBuf::as_path),
+        problem_reports: state.problems.dir(),
+        cache: cache.as_deref(),
+    };
+    let left = state.problems.wipe(|| crate::wipe::delete_all(&places));
+    if let Ok(mut trip) = state.trip.lock() {
+        *trip = measure::Trip::default();
+    }
+    // Written at once: without the file the next start would take over the
+    // settings of the Qt version again.
+    save_settings(app, state, AppSettings::default())?;
+    Ok(left.iter().map(|p| p.display().to_string()).collect())
+}
+
 // --- Connecting ------------------------------------------------------------------------------
 
 #[derive(Serialize)]
@@ -1149,7 +1189,15 @@ pub fn read_details(state: State<'_, AppState>) {
 }
 
 #[tauri::command]
-pub fn start_live(state: State<'_, AppState>, pids: Vec<i32>, timing: Option<bool>) {
+pub fn start_live(
+    state: State<'_, AppState>,
+    pids: Vec<i32>,
+    timing: Option<bool>,
+    run: Option<u32>,
+) {
+    if let Some(run) = run {
+        job(&state, Job::LiveRun(run));
+    }
     job(
         &state,
         if timing == Some(true) {
@@ -1161,7 +1209,10 @@ pub fn start_live(state: State<'_, AppState>, pids: Vec<i32>, timing: Option<boo
 }
 
 #[tauri::command]
-pub fn stop_live(state: State<'_, AppState>) {
+pub fn stop_live(state: State<'_, AppState>, run: Option<u32>) {
+    if let Some(run) = run {
+        job(&state, Job::LiveRun(run));
+    }
     job(&state, Job::StopLive);
 }
 
@@ -1173,6 +1224,11 @@ pub fn send_raw(state: State<'_, AppState>, command: String) {
 #[tauri::command]
 pub fn read_monitors(state: State<'_, AppState>) {
     job(&state, Job::ReadMonitors);
+}
+
+#[tauri::command]
+pub fn read_lifetime(state: State<'_, AppState>) {
+    job(&state, Job::ReadLifetime);
 }
 
 #[tauri::command]
@@ -1302,6 +1358,15 @@ pub fn tune_compare_example(input: TuneInputArg) -> Value {
     tune::compare_example_json(&input)
 }
 
+// --- Two saved drives (files only, never reaches the car) ----------------------------
+
+#[tauri::command]
+pub async fn compare_drives(a: String, b: String, axis: String) -> Result<Value> {
+    tauri::async_runtime::spawn_blocking(move || compare::compare_json(&a, &b, &axis))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
 // --- UDS ---------------------------------------------------------------------------------------
 
 #[tauri::command]
@@ -1376,11 +1441,6 @@ pub fn watch_measuring_group(state: State<'_, AppState>, group: i32) {
 #[tauri::command]
 pub fn stop_basic_setting(state: State<'_, AppState>) {
     job(&state, Job::StopBasicSetting);
-}
-
-#[tauri::command]
-pub fn set_basic_setting_session(state: State<'_, AppState>, mode: i32) {
-    job(&state, Job::SetBasicSettingSession(mode));
 }
 
 #[tauri::command]
@@ -1551,6 +1611,11 @@ pub fn catalog_size() -> usize {
 #[tauri::command]
 pub fn catalog_diagnosis(generation_id: usize, year: i32) -> Result<Value> {
     knowledge::catalog_diagnosis(generation_id, year)
+}
+
+#[tauri::command]
+pub fn vehicle_recalls(generation_id: usize, year: i32) -> Result<Value> {
+    knowledge::vehicle_recalls(generation_id, year)
 }
 
 #[tauri::command]

@@ -17,7 +17,10 @@ mod custom;
 mod did;
 mod health;
 mod kkl;
+mod lifetime;
+mod live;
 mod log;
+mod pids;
 mod read;
 mod uds;
 
@@ -27,7 +30,10 @@ pub use did::{parse_dids, uds_did};
 pub use health::health;
 pub(crate) use health::{HealthRun, run_health};
 pub use kkl::{kkl, kkl_check, tp20};
+pub use lifetime::lifetime;
+pub use live::{clear, live};
 pub use log::{LogPids, log, parse_log_pids};
+pub use pids::pids;
 pub use read::{freeze, read, vin};
 pub(crate) use uds::say_alarm_notice;
 pub use uds::{parse_uds_ids, uds};
@@ -141,7 +147,11 @@ pub(crate) fn read_vin_context(obd: &mut Obd2) -> VinContext {
     } else {
         c.matched.brand.clone()
     };
-    c.code_brand = brand_for_codes(&c.brand, &c.info.brand_candidates).to_string();
+    c.code_brand = match c.matched.generation {
+        Some(g) => catalog::code_brand(g),
+        None => brand_for_codes(&c.brand, &c.info.brand_candidates),
+    }
+    .to_string();
     c
 }
 

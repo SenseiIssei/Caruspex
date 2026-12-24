@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } f
 import { Icon } from "../components/Icon";
 import { t } from "../i18n";
 import { ACCESS } from "../lib/access";
+import { useAllFaults } from "../state/allFaults";
 import { useProMode, useSession } from "../state/session";
 import { navigate, useCurrentPage } from "./nav";
 import { navGroups, readFolded, toggleFolded } from "./navGroups";
@@ -56,7 +57,9 @@ function NavEntry({
 // shown while this is set; onNavigate closes it after a choice.
 export function Sidebar({ compact, menuOpen = false, onNavigate }: { compact: boolean; menuOpen?: boolean; onNavigate?: () => void }) {
   const page = useCurrentPage();
-  const faults = useSession((s) => (s.connected ? s.faults.length : 0));
+  const connected = useSession((s) => s.connected);
+  const all = useAllFaults().length;
+  const faults = connected ? all : 0;
   const due = useSession((s) => s.servicesDue);
 
   const badgeFor = (entry: PageEntry) => {

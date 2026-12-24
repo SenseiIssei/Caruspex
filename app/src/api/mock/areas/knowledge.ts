@@ -3,18 +3,20 @@
 // code tables (DtcBrands.gen.cpp). The tables are a JSON copy of the C++ ones
 // (scripts/extract-catalog.py) and load on first use, so the preview does
 // not carry them until a knowledge page asks.
-import type { BrandFamily, CatalogMatch, DtcLexiconEntry, Severity, VehicleDiagnosisInfo, VehicleGenerationInfo, VinInfo } from "../../types";
+import type { BodyShape, BrandFamily, CatalogMatch, DtcLexiconEntry, Severity, VehicleDiagnosisInfo, VehicleGenerationInfo, VinInfo } from "../../types";
 import { L } from "../core";
 import { composeText, genericCount, lexicon, severityLabel, sourceNoteFor, systemName } from "../dtc";
 import type { PartialHandlers } from "../runtime";
+import { bodyShapes, type ShapeData } from "../shapes";
 
 // [brand, country de, country en, group]
 type BrandRecord = [string, string, string, string];
 // [brand, model, generation, yearFrom, yearTo, body, powertrains, connector,
 //  lateConnector, connectorChange, bus, protocolOrder, location, note de,
 //  note en, vinModelCodes, aliases, usMarket]
-// The last two: SocketSpot of data/obd_sockets.csv and whether a cover hides it.
-type GenRecord = [string, string, string, number, number, number, number, number, number, number, number, string, number, string, string, string, string, boolean, number, boolean];
+// The last four: SocketSpot of data/obd_sockets.csv, whether a cover hides it,
+// the year up to which the socket is only assumed (0 = never), whether the car was only sold elsewhere.
+type GenRecord = [string, string, string, number, number, number, number, number, number, number, number, string, number, string, string, string, string, boolean, number, boolean, number, boolean];
 // [wmi, manufacturer, brands, yearRule, codeRule, country override]
 type WmiRecord = [string, string, string, number, number, [string, string] | null];
 // [first, from, to, de, en]
@@ -37,12 +39,12 @@ type FamilyRecord = [string, string, string, string, BrandCode[], Record<string,
 // document ("" for Wikidata alone)]; 0 = none.
 export type MeasuredRecord = [number, number, number, number, number, number, string, string];
 
-interface CatalogData {
+interface CatalogData extends ShapeData {
   brands: BrandRecord[];
   generations: GenRecord[];
   wmi: WmiRecord[];
   countries: CountryRecord[];
-  // Dimensions from the makers and Wikidata by generation index
+  // Dimensions from the makers and Wikidata by "brand|model|generation"
   // (generated/dimensions.rs).
   measured: Record<string, MeasuredRecord>;
 }
@@ -83,6 +85,7 @@ export async function catalogGeneration(id: number): Promise<{
   powertrains: number;
   yearFrom: number;
   measured: MeasuredRecord | null;
+  shapes: BodyShape[];
   location: number;
   spot: number;
 } | null> {
@@ -96,7 +99,8 @@ export async function catalogGeneration(id: number): Promise<{
         body: g[5],
         powertrains: g[6],
         yearFrom: g[3],
-        measured: data.measured[String(id)] ?? null,
+        measured: data.measured[`${g[0]}|${g[1]}|${g[2]}`] ?? null,
+        shapes: bodyShapes(data, `${g[0]}|${g[1]}|${g[2]}`),
         // catalog::location_for: the BMW and Mercedes round plugs are in the engine bay.
         location: g[12] || (g[7] === Connector.Bmw20 || g[7] === Connector.Mb38 ? Location.EngineBay : Location.Unknown),
         spot: g[18],
@@ -372,7 +376,7 @@ function supportFor(g: GenRecord, year: number, powertrain = 0): number {
     // A motorcycle plug: standard OBD from Euro 5 (crates/caruspex-vehicles/src/moto.rs).
     case 6: return y >= 2021 || (y >= 2020 && g[3] >= 2020) ? Support.Full : Support.Partial;
   }
-  if (onlyElectric(pt)) return Support.Partial;
+  if (onlyElectric(pt) || y < g[20]) return Support.Partial;
   if (g[17]) return y >= 1996 ? Support.Full : Support.Partial;
   // EU: petrol cars (and hybrids, gas cars) from 2001, diesels from 2004.
   const petrolLike = (pt & (PtPetrol | PtHybrid | PtPlugIn | PtGas)) !== 0;
@@ -413,8 +417,11 @@ function diagnosisText(data: CatalogData, g: GenRecord, year: number): string {
   let out = "";
   switch (supportFor(g, y)) {
     case Support.None:
-      out = L("Dieses Auto hat noch keine Diagnose, die ein Adapter auslesen kann. Fehler zeigen sich höchstens als Blinkcode.",
-        "This car has no diagnosis yet that an adapter could read. Faults show up as blink codes at most.");
+      out = g[4] === 0 || g[4] >= 1977
+        ? L("Für dieses Auto ist kein Diagnosestecker bekannt. Fehler zeigt es vielleicht nur als Blinkcode.",
+          "No diagnostic plug is known for this car. It may show faults as blink codes only.")
+        : L("Dieses Auto hat noch keine Diagnose, die ein Adapter auslesen kann. Fehler zeigen sich höchstens als Blinkcode.",
+          "This car has no diagnosis yet that an adapter could read. Faults show up as blink codes at most.");
       break;
     case Support.Kkl:
       out = L("VAG-Rundstecker (2x2 Pole). Mit einem KKL-Kabel liest Caruspex Fehlerspeicher und Messwerte über KWP1281.",
@@ -443,6 +450,9 @@ function diagnosisText(data: CatalogData, g: GenRecord, year: number): string {
       if (onlyElectric(g[6])) {
         out = L("Reines Elektroauto: Abgaswerte gibt es nicht, daher antworten oft nur wenige OBD-Messwerte und kaum Fehlercodes.",
           "Pure electric car: there are no emissions to report, so often only a few OBD values and hardly any trouble codes answer.");
+      } else if (y < g[20]) {
+        out = L("Eine 16-polige OBD-Buchse ist wahrscheinlich, aber nicht belegt. Ein Versuch lohnt sich.",
+          "A 16-pin OBD socket is likely, but not documented. It is worth a try.");
       } else {
         out = L("16-polige OBD-Buchse vorhanden, aber OBD war für dieses Baujahr noch keine Pflicht (EU: Benziner ab 2001, Diesel ab 2004; USA ab 1996). Viele Motorsteuergeräte antworten trotzdem, ein Versuch lohnt sich.",
           "16-pin OBD socket present, but OBD was not yet mandatory for this model year (EU: petrol from 2001, diesel from 2004; USA from 1996). Many engine control units answer anyway, it is worth a try.");
@@ -482,6 +492,7 @@ function info(data: CatalogData, id: number): VehicleGenerationInfo {
   return {
     id,
     brand: g[0],
+    codeBrand: g[0],
     model: g[1],
     generation: g[2],
     yearFrom: g[3],
@@ -599,6 +610,8 @@ function search(data: CatalogData, query: string, limit: number): number[] {
       const ca = covers(t[a.index]!, queryYear);
       const cb = covers(t[b.index]!, queryYear);
       if (ca !== cb) return ca ? -1 : 1;
+      const [ea, eb] = [t[a.index]![21], t[b.index]![21]];
+      if (ea !== eb) return ea ? 1 : -1;
       return t[b.index]![3] - t[a.index]![3];
     }
     return 0;
@@ -818,7 +831,12 @@ function decodeVin(data: CatalogData, input: string, currentYearArg = 0): VinInf
     // cycle (2010-2039), a digit the first one (1980-2009).
     const secondCycle = !isDigit(vin[6]);
     info.modelYears.push(secondCycle ? base + 30 : base);
-    info.modelYearCertain = true;
+    // Outside North America the check digit may match by chance.
+    if (!info.northAmerica) {
+      if (secondCycle) info.modelYears.push(base);
+      else if (base + 30 <= maxYear) info.modelYears.push(base + 30);
+    }
+    info.modelYearCertain = info.modelYears.length === 1;
   } else {
     if (base + 30 <= maxYear) info.modelYears.push(base + 30);
     info.modelYears.push(base);
@@ -838,7 +856,7 @@ function hasCode(g: GenRecord, code: string): boolean {
 
 // Best catalog guess for a decoded VIN (catalog::matchVin).
 function matchVin(data: CatalogData, vin: VinInfo): CatalogMatch {
-  const m: CatalogMatch = { generation: null, brand: "", year: vin.modelYear, confidence: 0, alternatives: [], reason: "" };
+  const m: CatalogMatch = { generation: null, brand: "", year: vin.modelYear, confidence: 0, alternatives: [], narrowed: false, reason: "" };
   const brandList = vin.brandCandidates.length > 0 ? vin.brandCandidates : vin.brand ? [vin.brand] : [];
   if (brandList.length === 0) {
     m.reason = L("Der Hersteller ist unbekannt, daher gibt es keinen Treffer im Katalog.",
@@ -975,6 +993,10 @@ export const knowledgeHandlers: PartialHandlers = {
       bmwKlinePossible: bmwKlinePossible(g, y),
       protocolOrder: y <= noCanUntil(g) ? g[11].replace(/[6-9]/g, "") : g[11],
     };
+  },
+  // The table is in the backend only; an empty list would claim there are none.
+  vehicle_recalls: async () => {
+    throw new Error("no recalls in the demo");
   },
   decode_vin: async ({ vin }) => {
     const info = decodeVin(await loadCatalog(), vin);

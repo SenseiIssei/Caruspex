@@ -62,6 +62,11 @@
   .dash-hero-buttons > :first-child:nth-last-child(odd) { grid-column: 1 / -1; }
 }
 
+/* Without a car: connect, or try the demo car, one below the other. */
+@container (max-width: 420px) {
+  .dash-hero-buttons.first { grid-template-columns: minmax(0, 1fr); }
+}
+
 /* --- Health and tiles --------------------------------------------------------------- */
 
 .dash-middle { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
@@ -163,3 +168,16 @@
 }
 .read-all-units li.bad { border-color: color-mix(in srgb, var(--bad) 55%, transparent); }
 .read-all-units strong { color: var(--bad); }
+.read-all-report { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
+.read-all-report > .subtle { flex: 1 1 260px; }
+
+/* A phone shows two gauges next to each other. */
+@media (max-width: 640px) {
+  .dash-gauges { padding: 14px; }
+  .dash-gauge-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dash-gauge { grid-template-columns: minmax(0, 1fr); padding-inline: 0; }
+  .dash-gauge .gauge { width: 100%; }
+  .dash-gauge .gauge svg { max-width: 100%; height: auto; }
+  /* A long word for "report" takes a second line instead of the next button. */
+  .dash-hero-buttons .btn { white-space: normal; padding-inline: 10px; line-height: 1.25; hyphens: auto; }
+}

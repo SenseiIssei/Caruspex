@@ -18,9 +18,10 @@
 #           0d4f8b941f2ac6346b23a9c704b12faff82053dd (MIT): EVC, LBC, motor
 #           inverter and UPC/UCM with their answer ids
 #   OBDb    the years are those with recorded answers of a real car there
-#   Left out: 748 (wheel speeds next to the 4x4 switch and the pedal), because
-#   it is not clear which unit it is.
 # Added 2026-12-23: 18DA18F1, with recorded answers in OBDb.
+# Added 2026-12-23: 748, left out before. The recording of a Dacia Duster of 2019 has the switch
+#   for 2WD, auto and 4WD, the coupler, its clutch temperature and the torque asked for, so it is
+#   the all-wheel drive unit. It answers on 768, which the generic sweep does not hear.
 family,kind,request,response,bits,name_de,name_en,note
 RENAULT,engine,7E0,7E8,11,Motorsteuerung,Engine control,injection; ISO; OBDb
 RENAULT,gearbox,7E1,7E9,11,Getriebesteuerung,Transmission control,automatic only; ISO; OBDb
@@ -39,3 +40,4 @@ RENAULT,hybrid,18DADFF1,18DAF1DF,29,Wechselrichter,Inverter,newer electric and h
 RENAULT,engine,18DA15F1,18DAF115,29,Motorsteuerung,Engine control,newer cars; OBDb 2025
 RENAULT,body,74D,76D,11,Stromverteiler (UPC),Power distribution (UPC),OVMS; OBDb 2017 to 2025
 RENAULT,gearbox,18DA18F1,18DAF118,29,Getriebesteuerung,Transmission control,newer cars with automatic or hybrid gearbox; OBDb 2021 to 2025
+RENAULT,gearbox,748,768,11,Allradsteuerung,All-wheel drive control,Dacia Duster; OBDb 2019

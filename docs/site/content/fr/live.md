@@ -10,8 +10,11 @@ La page **Valeurs en direct** (mode expert) montre ce que mesurent les capteurs 
 - Kilométrage, rapport engagé, température d'huile, consommation, couple, pression de suralimentation, températures d'échappement, filtre à particules, AdBlue, NOx et batterie hybride, dans la mesure où la voiture les transmet.
 - Une courbe défilante pour plusieurs valeurs à la fois. Sur de longues fenêtres (jusqu'à une heure), la courbe éclaircit les anciens points mais garde chaque pic et chaque creux.
 - Enregistrement en CSV.
+- La liste des valeurs que cette voiture propose, en CSV avec **Enregistrer la liste** ou avec `caruspex_cli pids`.
 - Valeur minimale, moyenne et maximale de chaque mesure, et **vos propres seuils d'alerte** : quand une valeur passe au-dessus ou en dessous de votre seuil, un message apparaît sur toutes les pages, avec un son si vous le souhaitez.
 - **Nouveaux codes défaut aussitôt** : tant que des valeurs sont lues, Caruspex demande les défauts en attente toutes les 30 secondes. Si un nouveau code apparaît, un message avec un son s'affiche sur toutes les pages, souvent avant que le voyant moteur ne s'allume. Désactivé par défaut, cela s'active dans **Mode conduite** ou dans les réglages, sous **Valeurs en direct**.
+- **Tableaux** : vos propres tableaux avec les valeurs qui vous intéressent, chacune en nombre, cadran, barre ou courbe de la dernière minute. Ils sont enregistrés par voiture. Seul ce qui est à l'écran est lu.
+- **Affichage pare-brise** en mode conduite : une image inversée sur fond noir qui apparaît à l'endroit dans le pare-brise quand l'appareil est posé à plat sur le tableau de bord.
 
 ## Valeurs constructeur et valeurs personnelles
 
@@ -29,3 +32,5 @@ Le nombre de valeurs par seconde dépend de la voiture et de l'adaptateur. Les v
 ## Enregistrement et relecture
 
 Une session entière avec la voiture peut être enregistrée dans un fichier et relue plus tard sans la voiture, pratique pour chercher une panne. Avec **Partager l'enregistrement**, un enregistrement peut être préparé pour le projet sans données personnelles, voir [confidentialité](privacy.md).
+
+La page **Comparer des trajets** superpose deux trajets enregistrés de la même voiture, par exemple avant et après une réparation. Chaque valeur est comparée là où les deux avaient le même régime, la même vitesse ou la même charge, et les différences nettes viennent en premier. Les enregistrements, le CSV des valeurs en direct et le CSV de `caruspex_cli log` conviennent. Les fichiers restent sur votre ordinateur.

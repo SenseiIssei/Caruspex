@@ -50,6 +50,10 @@ Caruspex दिखाता है कि उसे क्या मिला, �
 **योगदान:** कोड, अनुवाद और टेस्ट रिपोर्ट का स्वागत है, देखें [CONTRIBUTING.md](CONTRIBUTING.md) (अंग्रेज़ी में)।
 <!-- /contrib -->
 
+<!-- ask -->
+**कोई सवाल या समस्या?** [dev@senseiissei.dev](mailto:dev@senseiissei.dev) पर मेल लिखें या [GitHub](https://github.com/SenseiIssei/Caruspex/issues/new/choose) पर लिखें, दोनों ठीक हैं। GitHub पर इसे कोई भी पढ़ सकता है। अगर आप साझा नहीं करना चाहते, तो VIN और दूसरा निजी डेटा न भेजें।
+<!-- /ask -->
+
 नाम *हारुस्पेक्स* से आया है, वह रोमन भविष्यवक्ता जो अंतड़ियों से शकुन पढ़ता था। Caruspex गाड़ी की अंतड़ियाँ पढ़ता है।
 
 ऐप 18 भाषाएँ बोलता है, इंटरफ़ेस भी और हर फ़ॉल्ट कोड का टेक्स्ट भी: अंग्रेज़ी, जर्मन, स्पेनिश,
@@ -165,7 +169,7 @@ Caruspex खुद पता लगाता है कि क्या लग�
 ![सभी कंट्रोल यूनिट](docs/screenshot-ecus.png)
 
 ### KKL केबल से VW और Audi (KWP1281 और KWP2000)
-- थ्रॉटल बॉडी अडैप्टेशन: माप ब्लॉक 060 या 098 में असली बेसिक सेटिंग।
+- थ्रॉटल बॉडी अडैप्टेशन: माप ब्लॉक 060 या 098 में असली बेसिक सेटिंग (सिर्फ़ KWP1281 पर; KWP2000 और TP 2.0 पर फ़िलहाल बंद, क्योंकि कोई सुरक्षित तरीका दस्तावेज़ों में नहीं मिलता)।
 - ABS, एयरबैग, इंस्ट्रूमेंट क्लस्टर और कम्फ़र्ट समेत हर कंट्रोल यूनिट को स्कैन करें, प्रिंट करने लायक रिपोर्ट के साथ।
 - अडैप्टेशन चैनल और आउटपुट टेस्ट, जानबूझकर सिर्फ़ पढ़ने के लिए।
 
@@ -239,7 +243,7 @@ KKL केबल K-Line को कच्चा ही आगे पहुँच�
 | प्रोटोकॉल | आम तौर पर | बेसिक सेटिंग |
 |---|---|---|
 | KWP1281 (ब्लॉक प्रोटोकॉल) | 1.4 MPI इंजन | समर्पित कमांड (ब्लॉक 0x28) |
-| KWP2000 (ISO 14230) | Bosch MED वाला 1.6 FSI | समर्पित डायग्नोस्टिक सेशन, फिर ब्लॉक पढ़ना |
+| KWP2000 (ISO 14230) | Bosch MED वाला 1.6 FSI | फ़िलहाल बंद, कोई सुरक्षित तरीका दस्तावेज़ों में नहीं |
 
 अडैप्टेशन चैनल और आउटपुट टेस्ट अभी KWP1281 रास्ते पर लागू हैं; KWP2000 पर
 ऐप चुपचाप विफल होने के बजाय यह बता देता है।
@@ -290,11 +294,14 @@ KKL केबल K-Line को कच्चा ही आगे पहुँच�
 
 अब तक Caruspex के साथ असल में क्या आज़माया गया है, ईमानदारी से लिखा है। बाकी सब कुछ मानकों के हिसाब से बना है और नकली कंट्रोल यूनिट, नकली गेटवे और नकली ड्राइवर पर परखा गया है, पर अभी असली कार पर नहीं।
 
-| इंटरफ़ेस | कार | नतीजा |
-|---|---|---|
-| FTDI FT232R वाली KKL केबल (VAG 409.1) | Audi A6 C5 Avant, 2001, 1.8T (AWT) | इंजन, ABS और एयरबैग ने जवाब दिया, पहचान और फ़ॉल्ट मेमोरी पढ़ी गई ([#69](https://github.com/SenseiIssei/Caruspex/issues/69)); सभी कंट्रोल यूनिट की खोज को 0.24.0 में कुछ नहीं मिला, 0.25.0 में ठीक किया गया, पर कार पर अभी पुष्टि नहीं हुई |
-| STN2232 चिप वाला OBDLink | कोई नहीं, बिना कार के एडैप्टर टेस्ट | चिप, फ़र्मवेयर और कमांड पहचाने गए |
-| बाकी सभी एडैप्टर और इंटरफ़ेस | | अभी असली कार पर नहीं परखे गए |
+| कार | इंटरफ़ेस | काम करता है | अभी बाकी | वर्शन, रिपोर्ट |
+| --- | --- | --- | --- | --- |
+| Audi A4 B8, 2010, 2.0 TDI (CAHB) | OBD-Diag AGV4000B v1.3 | OBD से VIN, रेडीनेस और खराबियाँ | अलग-अलग कंट्रोल यूनिट | 0.29.0, [#137](https://github.com/SenseiIssei/Caruspex/issues/137) |
+| Audi A6 C5 Avant, 2001, 1.8T (AWT) | KKL केबल, VAG 409.1, FTDI FT232R | • पढ़ी गई खराबियाँ: इंजन, ABS, एयरबैग, इंस्ट्रूमेंट क्लस्टर<br>• जवाब देता है: इमोबिलाइज़र<br>• मेज़रिंग ब्लॉक | • नहीं मिला: एयर कंडीशनिंग<br>• 0.30.0 में बदला गया, कार पर अभी पक्का नहीं | 0.29.0, [#69](https://github.com/SenseiIssei/Caruspex/issues/69) |
+| Audi TT 8N, 1.8T (BAM) | KKL केबल, FTDI FT232R | • पढ़ी गई खराबियाँ: इंजन, ABS, एयरबैग, इंस्ट्रूमेंट क्लस्टर<br>• जवाब देता है: इमोबिलाइज़र<br>• मेज़रिंग ब्लॉक | • कभी-कभी ही जवाब देता है: ABS<br>• नहीं मिला: एयर कंडीशनिंग<br>• 0.30.0 में बदला गया, कार पर अभी पक्का नहीं | 0.29.0 ([a2aaf94d](https://github.com/SenseiIssei/Caruspex/commit/a2aaf94d)), [#72](https://github.com/SenseiIssei/Caruspex/issues/72), [#110](https://github.com/SenseiIssei/Caruspex/issues/110), [#133](https://github.com/SenseiIssei/Caruspex/issues/133), लॉग के साथ |
+| BMW i4 G26 | ENET नेटवर्क केबल | • 28 कंट्रोल यूनिट, उनकी खराबियों के साथ<br>• हाई वोल्टेज बैटरी और ओडोमीटर | इस केबल से OBD मान | 0.28.0 ([84e3c5b5](https://github.com/SenseiIssei/Caruspex/commit/84e3c5b5)), [#117](https://github.com/SenseiIssei/Caruspex/issues/117), [#119](https://github.com/SenseiIssei/Caruspex/issues/119), लॉग के साथ |
+| कोई नहीं, बिना कार के एडैप्टर टेस्ट | STN2232 चिप वाला OBDLink | चिप, फ़र्मवेयर और कमांड पहचाने गए |  |  |
+|  | बाकी सभी एडैप्टर और इंटरफ़ेस |  | अभी असली कार पर नहीं परखे गए |  |
 
 क्या आपने अपनी कार पर Caruspex आज़माया? कृपया एक [टेस्ट रिपोर्ट](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) भेजें: हर रिपोर्ट ब्रांड और इंटरफ़ेस के हिसाब से इस सूची में जुड़ती है।
 <!-- /tested -->
@@ -570,7 +577,7 @@ Caruspex एक मुफ़्त शौकिया परियोजना �
 - CAN सिग्नल की परिभाषाएँ [opendbc](https://github.com/commaai/opendbc) (comma.ai) और [model3dbc](https://github.com/joshwardell/model3dbc) से, MIT लाइसेंस ([data/opendbc](data/opendbc), [data/tesla](data/tesla))।
 - Hyundai Ioniq और Kona, Kia e-Niro, Nissan Leaf और Renault Zoe के बैटरी मान OBDb (CC BY-SA 4.0, इन पैक की तरह), [Open Vehicle Monitoring System](https://github.com/openvehicles/Open-Vehicle-Monitoring-System-3) और [evDash](https://github.com/nickn17/evDash) (दोनों MIT) के अनुसार: [data/pids](data/pids) ([ATTRIBUTION.md](data/pids/ATTRIBUTION.md))।
 - इंजन कोड विकिपीडिया लेखों से, CC BY-SA 4.0 ([data/engines](data/engines), हर पंक्ति में लेख और संस्करण के साथ)।
-- VIN के निर्माता कोड [NHTSA vPIC](https://vpic.nhtsa.dot.gov) (सार्वजनिक डोमेन) और [Wikidata](https://www.wikidata.org) (CC0) से जाँचे गए हैं; जो कोड केवल [विकिपुस्तक की WMI सूची](https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_%28VIN_codes%29/World_Manufacturer_Identifier_%28WMI%29) में हैं, वे CC BY-SA 4.0 के तहत हैं और अलग से [data/wmi](data/wmi) में रखे गए हैं।
+- VIN के निर्माता कोड [NHTSA vPIC](https://vpic.nhtsa.dot.gov) (सार्वजनिक डोमेन) और [Wikidata](https://www.wikidata.org) (CC0) से जाँचे गए हैं; जो कोड केवल [विकिपुस्तक की WMI सूची](https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_%28VIN_codes%29/World_Manufacturer_Identifier_%28WMI%29) में हैं, वे CC BY-SA 4.0 के तहत हैं और अलग से [data/wmi](data/wmi) में रखे गए हैं। VIN से पहचाने गए मॉडल न्यूज़ीलैंड (NZTA Waka Kotahi), फ़िनलैंड (Traficom), यूक्रेन (गृह मंत्रालय) और स्पेन (DGT) के खुले वाहन रजिस्टरों की गिनती से हैं, CC BY; जापान के लिए बनी कारों के फ़्रेम नंबर जापान के परिवहन मंत्रालय [MLIT](https://www.mlit.go.jp/jidosha/) की सूचियों से भी लिए और संपादित किए गए हैं, Public Data License 1.0।
 - वाहनों के माप [विकिडेटा](https://www.wikidata.org) / [RDW Open Data](https://opendata.rdw.nl) से, CC0।
 - SIL Open Font License 1.1 के तहत फ़ॉन्ट: JetBrains Mono ([OFL.txt](resources/fonts/OFL.txt)), Inter ([OFL-Inter.txt](resources/fonts/OFL-Inter.txt)), Plus Jakarta Sans ([OFL-PlusJakartaSans.txt](resources/fonts/OFL-PlusJakartaSans.txt))।
 <!-- /legal -->

@@ -10,8 +10,11 @@ Stránka **Živé hodnoty** (profesionální režim) ukazuje, co snímače práv
 - Stav tachometru, rychlostní stupeň, teplota oleje, spotřeba paliva, točivý moment, plnicí tlak, teploty výfukových plynů, filtr pevných částic, AdBlue, NOx a hybridní baterie, pokud je auto hlásí.
 - Průběžný graf pro několik hodnot najednou. U dlouhých oken (až hodina) graf staré body prořídí, ale zachová každou špičku i každý propad.
 - Nahrávání do CSV.
+- Seznam hodnot, které toto auto nabízí, jako CSV přes **Uložit seznam hodnot** nebo `caruspex_cli pids`.
 - Nejmenší, průměrná a největší hodnota každého měření a **vlastní meze varování**: když hodnota překročí tvou mez nahoru nebo dolů, objeví se na každé stránce hlášení, na přání s tónem.
 - **Nové chybové kódy hned**: dokud se hodnoty čtou, ptá se Caruspex každých 30 sekund na předběžné závady. Když přibude nový kód, objeví se na každé stránce hlášení s tónem, často ještě než se rozsvítí kontrolka motoru. Ve výchozím stavu je to vypnuté; zapnout se to dá v **Režim jízdy** nebo v nastavení v části **Měřené hodnoty**.
+- **Panely**: vlastní panely s hodnotami, které vás zajímají, každá jako číslo, kruhový ukazatel, sloupec nebo křivka za poslední minutu. Ukládají se pro každé auto. Čte se jen to, co je na obrazovce.
+- **Zobrazení na sklo** v režimu jízdy: zrcadlený obraz na černém pozadí, který se na čelním skle zobrazí správně, když zařízení leží naplocho na palubní desce.
 
 ## Hodnoty výrobce a vlastní hodnoty
 
@@ -29,3 +32,5 @@ Kolik hodnot za sekundu dorazí, záleží na autě a adaptéru. Auta s CAN odpo
 ## Nahrávání a přehrávání
 
 Celé sezení s autem lze nahrát do souboru a později přehrát bez auta, což se hodí při hledání závad. Tlačítkem **Sdílet záznam** lze připravit záznam pro projekt bez osobních údajů, viz [soukromí](privacy.md).
+
+Na stránce **Porovnat jízdy** lze přes sebe položit dvě uložené jízdy stejného auta, například před opravou a po ní. Každá hodnota se porovnává tam, kde měly obě stejné otáčky, rychlost nebo zatížení, a zřetelné rozdíly jsou nahoře. Fungují záznamy, CSV živých hodnot i CSV z `caruspex_cli log`. Soubory zůstávají ve tvém počítači.

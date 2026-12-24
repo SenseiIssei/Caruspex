@@ -50,6 +50,10 @@ Caruspex montre ce qu'il a trouvé, un clic connecte. Il lit ; il n'efface des d
 **Contribuer :** le code, les traductions et les rapports de test sont les bienvenus, voir [CONTRIBUTING.md](CONTRIBUTING.md) (en anglais).
 <!-- /contrib -->
 
+<!-- ask -->
+**Une question ou un problème ?** Écrivez un e-mail à [dev@senseiissei.dev](mailto:dev@senseiissei.dev) ou publiez sur [GitHub](https://github.com/SenseiIssei/Caruspex/issues/new/choose), les deux conviennent. Sur GitHub, tout le monde peut lire. N'indiquez ni le VIN ni d'autres données privées si vous ne voulez pas les partager.
+<!-- /ask -->
+
 Le nom vient de l'*haruspice*, le devin romain qui lisait les présages dans les entrailles. Caruspex lit celles de la voiture.
 
 L'application parle 18 langues, aussi bien l'interface que chaque texte de code défaut : anglais, allemand, espagnol,
@@ -165,7 +169,7 @@ BMW, écoute des valeurs diffusées (Tesla), enregistrement et relecture.
 ![Tous les calculateurs](docs/screenshot-ecus.png)
 
 ### VW et Audi par un câble KKL (KWP1281 et KWP2000)
-- Adaptation du boîtier papillon : le véritable réglage de base dans le bloc de mesure 060 ou 098.
+- Adaptation du boîtier papillon : le véritable réglage de base dans le bloc de mesure 060 ou 098 (uniquement en KWP1281 ; bloqué pour l'instant en KWP2000 et TP 2.0, car aucune méthode sûre n'est documentée).
 - Analyse de tous les calculateurs, y compris ABS, airbag, combiné d'instruments et confort, avec un rapport imprimable.
 - Canaux d'adaptation et tests des sorties, volontairement en lecture seule.
 
@@ -239,7 +243,7 @@ Un câble KKL laisse passer la K-Line brute, si bien que Caruspex peut parler le
 | Protocole | Typique de | Réglages de base |
 |---|---|---|
 | KWP1281 (protocole par blocs) | moteurs 1.4 MPI | commande dédiée (bloc 0x28) |
-| KWP2000 (ISO 14230) | 1.6 FSI avec Bosch MED | session de diagnostic dédiée, puis lecture de bloc |
+| KWP2000 (ISO 14230) | 1.6 FSI avec Bosch MED | bloqué pour l'instant, aucune méthode sûre documentée |
 
 Les canaux d'adaptation et les tests des sorties sont pour l'instant implémentés sur le chemin KWP1281 ; sur KWP2000, l'
 application le dit au lieu d'échouer en silence.
@@ -290,11 +294,14 @@ Les VW, Audi, Seat et Skoda d'environ 2004 à 2012 utilisent VW TP 2.0 sur CAN. 
 
 Ce qui a vraiment été essayé avec Caruspex jusqu'ici, en toute honnêteté. Tout le reste est construit d'après les normes et testé avec des calculateurs simulés, de fausses passerelles et de faux pilotes, mais pas encore sur une vraie voiture.
 
-| Interface | Voiture | Résultat |
-|---|---|---|
-| Câble KKL (VAG 409.1) avec FTDI FT232R | Audi A6 C5 Avant, 2001, 1.8T (AWT) | moteur, ABS et airbag ont répondu, identification et mémoire des défauts lues ([#69](https://github.com/SenseiIssei/Caruspex/issues/69)) ; la recherche de tous les calculateurs n'a rien trouvé en 0.24.0, corrigé en 0.25.0 mais pas encore confirmé sur la voiture |
-| OBDLink avec la puce STN2232 | aucune, test de l'adaptateur sans voiture | puce, firmware et commandes reconnus |
-| tous les autres adaptateurs et interfaces | | pas encore testés sur une vraie voiture |
+| Voiture | Interface | Fonctionne | Encore ouvert | Version, rapport |
+| --- | --- | --- | --- | --- |
+| Audi A4 B8, 2010, 2.0 TDI (CAHB) | OBD-Diag AGV4000B v1.3 | VIN, moniteurs de préparation et défauts par OBD | calculateurs un par un | 0.29.0, [#137](https://github.com/SenseiIssei/Caruspex/issues/137) |
+| Audi A6 C5 Avant, 2001, 1.8T (AWT) | Câble KKL, VAG 409.1, FTDI FT232R | • défauts lus : moteur, ABS, airbag, combiné d'instruments<br>• répond : antidémarrage<br>• blocs de mesure | • non trouvé : climatisation<br>• modifié en 0.30.0, pas encore confirmé sur la voiture | 0.29.0, [#69](https://github.com/SenseiIssei/Caruspex/issues/69) |
+| Audi TT 8N, 1.8T (BAM) | Câble KKL, FTDI FT232R | • défauts lus : moteur, ABS, airbag, combiné d'instruments<br>• répond : antidémarrage<br>• blocs de mesure | • ne répond que parfois : ABS<br>• non trouvé : climatisation<br>• modifié en 0.30.0, pas encore confirmé sur la voiture | 0.29.0 ([a2aaf94d](https://github.com/SenseiIssei/Caruspex/commit/a2aaf94d)), [#72](https://github.com/SenseiIssei/Caruspex/issues/72), [#110](https://github.com/SenseiIssei/Caruspex/issues/110), [#133](https://github.com/SenseiIssei/Caruspex/issues/133), avec journal |
+| BMW i4 G26 | Câble réseau ENET | • 28 calculateurs avec leurs défauts<br>• batterie haute tension et compteur kilométrique | valeurs OBD par ce câble | 0.28.0 ([84e3c5b5](https://github.com/SenseiIssei/Caruspex/commit/84e3c5b5)), [#117](https://github.com/SenseiIssei/Caruspex/issues/117), [#119](https://github.com/SenseiIssei/Caruspex/issues/119), avec journal |
+| aucune, test de l'adaptateur sans voiture | OBDLink avec la puce STN2232 | puce, firmware et commandes reconnus |  |  |
+|  | tous les autres adaptateurs et interfaces |  | pas encore testés sur une vraie voiture |  |
 
 Vous avez essayé Caruspex sur votre voiture ? Envoyez un [rapport de test](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) : chaque rapport entre dans cette liste, par marque et par interface.
 <!-- /tested -->
@@ -570,7 +577,7 @@ Le code est sous licence MIT, voir [LICENSE](LICENSE). Les bibliothèques conten
 - Définitions de signaux CAN issues d'[opendbc](https://github.com/commaai/opendbc) (comma.ai) et de [model3dbc](https://github.com/joshwardell/model3dbc), licence MIT ([data/opendbc](data/opendbc), [data/tesla](data/tesla)).
 - Valeurs de batterie des Hyundai Ioniq et Kona, de la Kia e-Niro, de la Nissan Leaf et de la Renault Zoe d'après OBDb (CC BY-SA 4.0, comme ces paquets), l'[Open Vehicle Monitoring System](https://github.com/openvehicles/Open-Vehicle-Monitoring-System-3) et [evDash](https://github.com/nickn17/evDash) (tous deux MIT) : [data/pids](data/pids) ([ATTRIBUTION.md](data/pids/ATTRIBUTION.md)).
 - Codes moteur issus d'articles de Wikipédia, CC BY-SA 4.0 ([data/engines](data/engines), avec l'article et la révision sur chaque ligne).
-- Codes constructeur du VIN vérifiés auprès de [NHTSA vPIC](https://vpic.nhtsa.dot.gov) (domaine public) et de [Wikidata](https://www.wikidata.org) (CC0) ; les codes que seule la [liste WMI de Wikibooks](https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_%28VIN_codes%29/World_Manufacturer_Identifier_%28WMI%29) contient sont sous CC BY-SA 4.0 et rangés à part dans [data/wmi](data/wmi).
+- Codes constructeur du VIN vérifiés auprès de [NHTSA vPIC](https://vpic.nhtsa.dot.gov) (domaine public) et de [Wikidata](https://www.wikidata.org) (CC0) ; les codes que seule la [liste WMI de Wikibooks](https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_%28VIN_codes%29/World_Manufacturer_Identifier_%28WMI%29) contient sont sous CC BY-SA 4.0 et rangés à part dans [data/wmi](data/wmi). Les modèles d'après le VIN viennent de comptages dans les registres ouverts de véhicules de Nouvelle-Zélande (NZTA Waka Kotahi), de Finlande (Traficom), d'Ukraine (ministère de l'Intérieur) et d'Espagne (DGT), CC BY ; les numéros de châssis des voitures pour le Japon viennent aussi des listes du ministère japonais des Transports [MLIT](https://www.mlit.go.jp/jidosha/), modifiées, Public Data License 1.0.
 - Dimensions des véhicules issues de [Wikidata](https://www.wikidata.org) / [RDW Open Data](https://opendata.rdw.nl), CC0.
 - Polices sous SIL Open Font License 1.1 : JetBrains Mono ([OFL.txt](resources/fonts/OFL.txt)), Inter ([OFL-Inter.txt](resources/fonts/OFL-Inter.txt)), Plus Jakarta Sans ([OFL-PlusJakartaSans.txt](resources/fonts/OFL-PlusJakartaSans.txt)).
 <!-- /legal -->

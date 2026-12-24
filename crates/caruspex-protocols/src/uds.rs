@@ -25,6 +25,8 @@ use caruspex_link::{
     Elm327, ElmStatus, HeaderFormat, IsoTpRequest, decode_messages, split_messages,
 };
 
+use crate::kwp2000::session_not_opened;
+
 /// How long an ECU may keep answering 7F xx 78 ("still working") before we
 /// give up. ISO 14229 allows 5 s per pending answer (P2* server); clearing a
 /// big fault memory can need a few of them.
@@ -300,7 +302,13 @@ impl Reassembly {
                 self.answered = true;
             } else if kind == 1 && b.len() >= 3 {
                 self.expected = (usize::from(pci & 0x0F) << 8) | usize::from(b[2]);
-                self.payload = b[3..].to_vec();
+                let mut start = 3;
+                if self.expected == 0 && b.len() >= 7 {
+                    // More than 4095 bytes: the length in four more bytes.
+                    self.expected = u32::from_be_bytes([b[3], b[4], b[5], b[6]]) as usize;
+                    start = 7;
+                }
+                self.payload = b[start..].to_vec();
                 self.first_frame_seen = true;
                 self.next_index = 1;
                 self.answered = true;
@@ -453,6 +461,12 @@ pub fn never_sent(bytes: &[u8]) -> bool {
     }
 }
 
+/// Whether a request opens a session other than the default one (01) and the
+/// extended one (03) of ISO 14229, such as the programming session (02).
+fn opens_other_session(bytes: &[u8]) -> bool {
+    matches!(bytes, [0x10, rest @ ..] if !matches!(rest, [0x01] | [0x03]))
+}
+
 /// One request with all its rounds (7F xx 78 / 21 asks again). `extended`
 /// holds the target and tester bytes of extended addressing, None for normal
 /// addressing. With `only_from` (the id as the adapter prints it) the
@@ -471,6 +485,10 @@ fn exchange(
             "This request is never sent: it took a control unit of one car off the network.",
         )
         .to_string();
+        return ex;
+    }
+    if opens_other_session(bytes) {
+        ex.error = session_not_opened();
         return ex;
     }
     if let Some(bytes_in_front) = extended {
@@ -741,6 +759,13 @@ impl<'a> Uds<'a> {
     pub fn select(&mut self, ecu: &EcuDefinition) -> Result<(), String> {
         if !self.elm.connected() {
             return Err(l("Kein Adapter verbunden.", "No adapter connected.").to_string());
+        }
+        if self.elm.left_can_by_hand() {
+            return Err(l(
+                "Nicht gesendet: Ein Adapterbefehl von Hand hat das Protokoll verstellt. Der Adapter bleibt nicht mehr sicher auf CAN. Bitte neu verbinden.",
+                "Not sent: an adapter command typed by hand changed the protocol. The adapter no longer stays on CAN for certain. Please reconnect.",
+            )
+            .to_string());
         }
         if !self.elm.is_can() {
             return Err(l(

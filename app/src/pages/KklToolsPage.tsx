@@ -2,10 +2,10 @@
 // reading adaptation channels and the output test, over the KKL cable.
 import { useEffect, useRef, useState } from "react";
 import { call } from "../api";
-import type { KklEcuInfo, LiveRow } from "../api";
+import type { KklEcuInfo } from "../api";
 import { confirm } from "../components/Modal";
 import { Button, Card, NumberInput, Page, PageHeader, Select, Value } from "../components/ui";
-import { fixed, translator } from "../i18n";
+import { translator } from "../i18n";
 import { useBackendEvent } from "../lib/hooks";
 import { KklMessage, KklState, PortChoice, noWay, useMessageBox, usePorts } from "./WorkshopShared";
 
@@ -17,32 +17,6 @@ const pad = (n: number) => String(n).padStart(2, "0");
 const unavailable = () =>
   tr("Beides sind herstellereigene Dienste. Über einen ELM327-Adapter sind sie nicht erreichbar, dafür wird das KKL-Kabel gebraucht.");
 
-function ValueTable({ rows }: { rows: LiveRow[] }) {
-  if (rows.length === 0) return null;
-  return (
-    <div className="table-wrap">
-      <table className="table ws-values">
-        <thead>
-          <tr>
-            <th>{tr("Feld")}</th>
-            <th className="value">{tr("Wert")}</th>
-            <th>{tr("Einheit")}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((v, i) => (
-            <tr key={`${i}-${v.name}`}>
-              <td>{v.name}</td>
-              <td className="value ltr">{fixed(v.value, 2)}</td>
-              <td className="ltr">{v.unit}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
 export default function KklToolsPage() {
   const ports = usePorts(tr, (device, description) => (description ? `${device}  [${description}]` : device));
   const [messageBox, showMessage] = useMessageBox();
@@ -52,7 +26,6 @@ export default function KklToolsPage() {
   const [identification, setIdentification] = useState("");
   const [channel, setChannel] = useState(1);
   const [channelValue, setChannelValue] = useState(() => tr("Wert: --"));
-  const [shown, setShown] = useState<LiveRow[]>([]);
   const [actuator, setActuator] = useState("--");
   const [actuatorLog, setActuatorLog] = useState<string[]>([]);
   // The output test switches real parts, so the first step of every
@@ -104,9 +77,8 @@ export default function KklToolsPage() {
 
   useBackendEvent("kkl_message", ({ message: text, isError }) => setMessage({ text, error: isError }));
 
-  useBackendEvent("adaptation_result", ({ channel: ch, value, shown: values }) => {
+  useBackendEvent("adaptation_result", ({ channel: ch, value }) => {
     setChannelValue(tr("Kanal %1: Wert %2", ch, value));
-    setShown(values);
   });
 
   useBackendEvent("actuator_result", ({ actuator: name }) => {
@@ -115,6 +87,9 @@ export default function KklToolsPage() {
     const stamp = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
     setActuatorLog((log) => [...log, `${stamp}  ${name}`]);
   });
+
+  // The unit is fixed while connected; the driver holds the same list.
+  const outputTest = ecus.find((e) => e.address === ecu)?.outputTest !== false;
 
   const connectOrClose = () => {
     if (connected) {
@@ -174,7 +149,6 @@ export default function KklToolsPage() {
             {channelValue}
           </span>
         </div>
-        <ValueTable rows={shown} />
       </Card>
 
       <Card title={tr("Stellglieddiagnose")} icon="zap">
@@ -184,13 +158,14 @@ export default function KklToolsPage() {
           )}
         </div>
         <div className="kkl-row">
-          <Button icon="play" disabled={!connected} onClick={() => void nextActuator()}>
+          <Button icon="play" disabled={!connected || !outputTest} onClick={() => void nextActuator()}>
             {tr("Nächstes Stellglied")}
           </Button>
           <span className="ws-big accent grow fade-in" key={actuator}>
             <Value text={actuator} />
           </span>
         </div>
+        {outputTest ? null : <div className="hint wrap">{tr("Den Stellgliedtest gibt es nur beim Motor (01), bei der Klimaanlage (08) und bei der Zentralelektrik (09). Er schaltet echte Bauteile und ist darum bei allen anderen Steuergeräten gesperrt.")}</div>}
         {actuatorLog.length > 0 ? (
           <div className="ws-log" ref={logRef} style={{ maxHeight: 220 }}>
             {actuatorLog.join("\n")}

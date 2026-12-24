@@ -60,6 +60,9 @@ pub const TP20_DEVICE: &str = "tp20";
 /// this prefix and the driver.
 pub const J2534_DEVICE_PREFIX: &str = "j2534:";
 
+/// The live loop sends its values at most this often.
+const LIVE_GAP: Duration = Duration::from_millis(100);
+
 /// Where the worker's events go: the Tauri window, or a list in the tests.
 pub trait Sink: Send + Sync + 'static {
     fn emit(&self, event: &str, payload: Value);
@@ -74,6 +77,10 @@ pub trait Sink: Send + Sync + 'static {
     fn live_values(&self, rows: &[LiveRow]) {
         self.emit("live_values", json!(LiveEvent { rows }));
     }
+    /// While on, the log lines may wait for `send_lines`: they come from
+    /// the live loop, one for every request.
+    fn hold_lines(&self, _on: bool) {}
+    fn send_lines(&self) {}
 }
 
 pub enum Job {
@@ -127,6 +134,8 @@ pub enum Job {
     ReadFaults,
     ClearFaults,
     ReadDetails,
+    /// The number of the start or stop that follows, for `live_state`.
+    LiveRun(u32),
     StartLive(Vec<i32>),
     /// Live values for a time measurement: nothing else gets a tick, not
     /// even the look for new fault codes.
@@ -134,6 +143,7 @@ pub enum Job {
     StopLive,
     SendRaw(String),
     ReadMonitors,
+    ReadLifetime,
     HealthCheck(i32),
     /// The VIN from the papers, may be empty.
     UsedCarCheck(String),
@@ -164,7 +174,6 @@ pub enum Job {
     /// Only reads the measuring block, over and over.
     WatchGroup(i32),
     StopBasicSetting,
-    SetBasicSettingSession(i32),
     ScanAllEcus {
         device: String,
         clear_attempts: i32,
@@ -331,6 +340,13 @@ pub struct Worker {
     poll_timer: Timer,
     poll_pids: Vec<i32>,
     poll_index: usize,
+    /// Values of the live loop that wait for the next event (send_polled).
+    live_waiting: Vec<LiveRow>,
+    live_sent: Option<Instant>,
+    /// The loop times an acceleration: every value goes out at once.
+    live_timing: bool,
+    /// The number the interface gave the last start or stop it asked for.
+    live_run: u32,
     /// New fault codes while values are read (worker/watch.rs).
     watch: watch::FaultWatch,
     /// The bus of the last control unit scan, so clearing a unit found on
@@ -339,6 +355,8 @@ pub struct Worker {
     /// The brand family of the connected car once its VIN was read, and what
     /// the last scan did not ask because it can set off that car's alarm.
     car_family: Option<String>,
+    /// The VIN belongs to a car another maker builds for the brand.
+    built_by_another: bool,
     /// The VIN of the car, as far as it was read.
     car_vin: String,
     /// The car was asked for its VIN on this connection. One that has none
@@ -350,6 +368,9 @@ pub struct Worker {
     /// The VIN belongs to a car that must never be asked over CAN.
     never_over_can: bool,
     left_out: Vec<EcuDefinition>,
+    /// Request, response and 29-bit flag of the units the last scan found; only these
+    /// are cleared one by one.
+    found_units: Vec<(u32, u32, bool)>,
     custom_poll_keys: Vec<i32>,
     custom_turn: bool,
     user_pids: Vec<CustomPid>,
@@ -444,14 +465,20 @@ impl Worker {
             poll_timer: Timer::default(),
             poll_pids: Vec::new(),
             poll_index: 0,
+            live_waiting: Vec::new(),
+            live_sent: None,
+            live_timing: false,
+            live_run: 0,
             watch: watch::FaultWatch::default(),
             uds_bus: StnBus::HighSpeed,
             car_family: None,
+            built_by_another: false,
             car_vin: String::new(),
             vin_asked: false,
             network_vin: String::new(),
             never_over_can: false,
             left_out: Vec::new(),
+            found_units: Vec::new(),
             custom_poll_keys: Vec::new(),
             custom_turn: false,
             user_pids: Vec::new(),
@@ -561,6 +588,46 @@ impl Worker {
             self.sink.live(row);
         }
         self.sink.live_values(rows);
+    }
+    /// The values of one tick of the live loop. The loop reads every 20 ms,
+    /// but nobody reads a display that fast, and every event wakes the whole
+    /// browser: the first goes out at once, the next ones together, ten
+    /// times a second. No value is lost, each keeps the time it was read
+    /// at, and the trip computer gets it right away.
+    fn send_polled(&mut self, mut rows: Vec<LiveRow>) {
+        // Read together, so one time for all: a recording puts them in one
+        // line.
+        if let Some(time) = rows.last().map(|r| r.time) {
+            rows.iter_mut().for_each(|r| r.time = time);
+        }
+        for row in &rows {
+            self.sink.live(row);
+        }
+        self.live_waiting.append(&mut rows);
+    }
+    /// After every tick of the live loop: sends what came in, or keeps it
+    /// for the next tick.
+    fn end_tick(&mut self) {
+        // Held back only when the next tick comes within the gap, so a slow
+        // adapter or a long interval never waits for another round.
+        let next = Duration::from_millis(self.poll_timer.interval_ms);
+        let hold = !self.live_timing
+            && self
+                .live_sent
+                .is_some_and(|sent| sent.elapsed() + next <= LIVE_GAP);
+        if !hold {
+            self.send_waiting();
+        }
+    }
+    /// Sends what the live loop still holds back.
+    fn send_waiting(&mut self) {
+        self.sink.send_lines();
+        if self.live_waiting.is_empty() {
+            return;
+        }
+        self.sink.live_values(&self.live_waiting);
+        self.live_waiting.clear();
+        self.live_sent = Some(Instant::now());
     }
     fn kkl_message(&self, message: impl Into<String>, is_error: bool) {
         self.emit(
@@ -712,6 +779,7 @@ impl Worker {
             if job.opens_something() || matches!(job, Job::Close | Job::Shutdown) {
                 worker.forget_reconnect();
             }
+            worker.send_waiting();
             worker.carry_out(job);
             worker.check_link();
         });
@@ -740,6 +808,8 @@ impl Worker {
         let mut elm = Elm327::new();
         elm.set_interrupt(self.interrupt.clone());
         let old_elm = std::mem::replace(&mut self.elm, elm);
+        // Over CAN the end of the connection closes it below.
+        let kkl_was_open = self.kwp.is_some() && !self.kkl_on_can;
         let kwp = self.kwp.take();
         let truck = self.truck.take();
         // Some links say goodbye to the car when dropped; a second panic
@@ -758,6 +828,10 @@ impl Worker {
         {
             self.can_link = None;
             self.obd_ready = false;
+        }
+        if kkl_was_open {
+            // The pages of the K-line only listen to this.
+            self.close_kkl();
         }
         self.busy(false);
         self.emit("closed", json!({}));
@@ -821,17 +895,21 @@ impl Worker {
             Job::ReadFaults => self.refresh_status_and_faults(),
             Job::ClearFaults => self.clear_faults(),
             Job::ReadDetails => self.read_details(),
+            Job::LiveRun(run) => self.live_run = run,
             Job::StartLive(pids) => {
                 self.watch.allowed = true;
+                self.live_timing = false;
                 self.start_live(pids);
             }
             Job::StartTiming(pids) => {
                 self.watch.allowed = false;
+                self.live_timing = true;
                 self.start_live(pids);
             }
             Job::StopLive => self.stop_live(),
             Job::SendRaw(command) => self.send_raw(&command),
             Job::ReadMonitors => self.read_monitors(),
+            Job::ReadLifetime => self.read_lifetime(),
             Job::HealthCheck(seconds) => self.run_health_check(seconds),
             Job::UsedCarCheck(papers_vin) => self.run_used_car_check(&papers_vin),
             Job::ProbeAdapter => self.probe_adapter(),
@@ -840,7 +918,10 @@ impl Worker {
             Job::StopVoltagePoll => self.voltage_timer.stop(),
             Job::ReadCustom(keys) => self.read_custom(&keys),
             Job::ReadCarValues(keys) => self.read_car_values(&keys),
-            Job::StartCustomPoll(keys) => self.start_custom_poll(keys),
+            Job::StartCustomPoll(keys) => {
+                self.live_timing = false;
+                self.start_custom_poll(keys);
+            }
             Job::ImportCustomCsv(path) => self.import_custom_csv(&path),
             Job::ScanUds(family) => self.scan_uds(&family),
             Job::AskLeftOutUnit(request) => self.ask_left_out_unit(request),
@@ -858,7 +939,6 @@ impl Worker {
             Job::StartBasicSetting(group) => self.start_basic_setting(group),
             Job::WatchGroup(group) => self.watch_group(group),
             Job::StopBasicSetting => self.stop_basic_setting(),
-            Job::SetBasicSettingSession(mode) => self.set_basic_setting_session(mode),
             Job::ScanAllEcus {
                 device,
                 clear_attempts,
@@ -905,9 +985,6 @@ impl Worker {
                 _ => AdaptiveTiming::Standard,
             });
         self.elm.set_verbose(self.settings.log_raw);
-        if let Some(kwp) = self.kwp.as_mut() {
-            kwp.set_basic_setting_session(self.settings.basic_setting_session.clamp(0, 255) as u8);
-        }
         self.apply_session_setting();
     }
 

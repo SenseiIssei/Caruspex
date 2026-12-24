@@ -2,7 +2,7 @@
 // VIN, with the history of its checks, its trips, a fuel log and its service
 // plan. The backend only stores the file; the rules live here.
 import { call } from "../api";
-import type { ConnectRoute, GarageCar, GarageCheck, GarageFuel, GarageScan, GarageService, GarageTrip, MonitorRow } from "../api";
+import type { ConnectRoute, GarageBoard, GarageCar, GarageCheck, GarageFuel, GarageScan, GarageService, GarageTrip, MonitorRow } from "../api";
 import { t, tn } from "../i18n";
 import { createStore, useStore } from "../lib/store";
 import { joinLimits, withReading } from "./limitHistory";
@@ -46,9 +46,20 @@ function uuid(): string {
 }
 
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
+let closed = false;
+
+// All data is being deleted: nothing of this session is written any more,
+// until the interface has loaded itself anew.
+export function closeGarage(): void {
+  closed = true;
+  if (saveTimer) clearTimeout(saveTimer);
+  if (retryTimer) clearTimeout(retryTimer);
+  saveTimer = retryTimer = null;
+}
 
 function commit(cars: GarageCar[]): void {
   garageStore.set({ cars });
+  if (closed) return;
   // Bundles quick successive changes into one write.
   if (saveTimer) clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
@@ -75,7 +86,18 @@ const RETRY_MS = [5_000, 30_000, 120_000, 600_000];
 let retryTimer: ReturnType<typeof setTimeout> | null = null;
 let retries = 0;
 
-export async function loadGarage(): Promise<void> {
+// One reading at a time: of two that overlap, the later one would put the
+// file in place of what the first has just added to it.
+let loading: Promise<void> | null = null;
+
+export function loadGarage(): Promise<void> {
+  loading ??= readGarage().finally(() => {
+    loading = null;
+  });
+  return loading;
+}
+
+async function readGarage(): Promise<void> {
   let stored: GarageCar[];
   try {
     stored = ((await call("garage_load")) ?? []).filter((c) => c.vin);
@@ -190,14 +212,15 @@ export function touchCar(vin: string, name: string, description: string, bodySty
 }
 
 // Adds a check. A second check within fifteen minutes replaces the first, so
-// reading the faults three times in a row stays one entry.
+// reading the faults three times in a row stays one entry. One that has no
+// rating yet (the link was lost and came back) leaves the one that was there.
 export function addCheck(vin: string, check: GarageCheck): void {
   changeCar(vin, (car) => {
     const last = car.checks[car.checks.length - 1];
     const lastWhen = last ? parseIso(last.when) : null;
     const when = parseIso(check.when);
     if (last && lastWhen && when && (when.getTime() - lastWhen.getTime()) / 1000 < 15 * 60) {
-      car.checks[car.checks.length - 1] = check;
+      car.checks[car.checks.length - 1] = check.score < 0 ? { ...check, score: last.score } : check;
     } else {
       car.checks.push(check);
     }
@@ -228,6 +251,14 @@ export function setXrayModel(vin: string, path: string, turned: boolean): void {
   changeCar(vin, (car) => {
     const { xrayModel: _model, xrayModelTurned: _turned, ...rest } = car;
     return path ? { ...rest, xrayModel: path, xrayModelTurned: turned } : rest;
+  });
+}
+
+// The owner's boards of live values (state/boards.ts); none removes them.
+export function setBoards(vin: string, boards: GarageBoard[]): void {
+  changeCar(vin, (car) => {
+    const { boards: _boards, ...rest } = car;
+    return boards.length > 0 ? { ...rest, boards } : rest;
   });
 }
 
@@ -472,6 +503,7 @@ export function importGarage(text: string): number {
       fuel: c.fuel ?? [],
       services: (c.services ?? []).map((s) => ({ ...s, id: s.id || uuid() })),
       ...(c.scans?.length ? { scans: joinScans([], c.scans) } : {}),
+      ...(Array.isArray(c.boards) && c.boards.length ? { boards: c.boards } : {}),
       ...(c.limits?.times?.length ? { limits: joinLimits({ times: [], tests: [] }, c.limits) } : {}),
     }));
   const cars = structuredClone(garageStore.get().cars);
@@ -491,6 +523,7 @@ export function importGarage(text: string): number {
     for (const s of car.services) if (!mine.services.some((m) => m.id === s.id)) mine.services.push(s);
     if (car.scans) mine.scans = joinScans(mine.scans ?? [], car.scans);
     if (car.limits) mine.limits = joinLimits(mine.limits, car.limits);
+    if (car.boards) mine.boards ??= car.boards;
     count++;
   }
   commit(cars);

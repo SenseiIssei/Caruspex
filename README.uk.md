@@ -50,6 +50,10 @@ Caruspex покаже, що знайшов, одне натискання з'є�
 **Участь:** код, переклади та звіти про тести вітаються, див. [CONTRIBUTING.md](CONTRIBUTING.md) (англійською).
 <!-- /contrib -->
 
+<!-- ask -->
+**Питання чи проблема?** Напишіть листа на [dev@senseiissei.dev](mailto:dev@senseiissei.dev) або повідомлення на [GitHub](https://github.com/SenseiIssei/Caruspex/issues/new/choose), підійде і те, і те. На GitHub це може прочитати кожен. Не вказуйте VIN та інші особисті дані, якщо не хочете ними ділитися.
+<!-- /ask -->
+
 Назва походить від слова *гаруспік*: так звали римського віщуна, який читав знаки за нутрощами. Caruspex читає їх в автомобіля.
 
 Застосунок розмовляє 18 мовами, і інтерфейс, і тексти всіх кодів несправностей: англійська, німецька, іспанська,
@@ -165,7 +169,7 @@ Caruspex сам визначає, що підключено і якою мово
 ![Усі блоки керування](docs/screenshot-ecus.png)
 
 ### VW і Audi через кабель KKL (KWP1281 і KWP2000)
-- Адаптація дросельної заслінки: справжнє базове налаштування у блоці вимірювань 060 або 098.
+- Адаптація дросельної заслінки: справжнє базове налаштування у блоці вимірювань 060 або 098 (лише через KWP1281; через KWP2000 і TP 2.0 поки заблоковано, бо безпечний спосіб не задокументовано).
 - Опитування всіх блоків керування, зокрема ABS, подушок безпеки, панелі приладів і комфорту, зі звітом для друку.
 - Канали адаптації та тест виконавчих механізмів, свідомо лише для читання.
 
@@ -239,7 +243,7 @@ Caruspex сам визначає, що підключено і якою мово
 | Протокол | Типовий для | Базові налаштування |
 |---|---|---|
 | KWP1281 (блоковий протокол) | двигуни 1.4 MPI | окрема команда (блок 0x28) |
-| KWP2000 (ISO 14230) | 1.6 FSI з Bosch MED | окремий діагностичний сеанс, потім читання блока |
+| KWP2000 (ISO 14230) | 1.6 FSI з Bosch MED | поки заблоковано, безпечний спосіб не задокументовано |
 
 Канали адаптації та тест виконавчих механізмів поки реалізовано на шляху KWP1281; на KWP2000
 застосунок прямо про це повідомляє, а не мовчки дає збій.
@@ -290,11 +294,14 @@ VW, Audi, Seat і Skoda приблизно з 2004 до 2012 року викор
 
 Що насправді вже випробувано з Caruspex, чесно перелічено. Усе інше зроблено за стандартами й перевірено на імітованих блоках керування, підроблених шлюзах і підроблених драйверах, але ще не на справжньому автомобілі.
 
-| Інтерфейс | Автомобіль | Результат |
-|---|---|---|
-| Кабель KKL (VAG 409.1) з FTDI FT232R | Audi A6 C5 Avant, 2001, 1.8T (AWT) | двигун, ABS і подушки безпеки відповіли, ідентифікацію та пам'ять помилок прочитано ([#69](https://github.com/SenseiIssei/Caruspex/issues/69)); пошук усіх блоків керування в 0.24.0 нічого не знайшов, виправлено в 0.25.0, але на автомобілі ще не підтверджено |
-| OBDLink з чипом STN2232 | немає, тест адаптера без автомобіля | чип, прошивку й команди розпізнано |
-| усі інші адаптери та інтерфейси | | ще не перевірено на справжньому автомобілі |
+| Автомобіль | Інтерфейс | Працює | Поки відкрито | Версія, звіт |
+| --- | --- | --- | --- | --- |
+| Audi A4 B8, 2010, 2.0 TDI (CAHB) | OBD-Diag AGV4000B v1.3 | VIN, готовність і помилки через OBD | окремі блоки керування | 0.29.0, [#137](https://github.com/SenseiIssei/Caruspex/issues/137) |
+| Audi A6 C5 Avant, 2001, 1.8T (AWT) | Кабель KKL, VAG 409.1, FTDI FT232R | • помилки прочитано: двигун, ABS, подушки безпеки, панель приладів<br>• відповідає: імобілайзер<br>• блоки вимірювань | • не знайдено: клімат-контроль<br>• змінено у 0.30.0, на авто ще не підтверджено | 0.29.0, [#69](https://github.com/SenseiIssei/Caruspex/issues/69) |
+| Audi TT 8N, 1.8T (BAM) | Кабель KKL, FTDI FT232R | • помилки прочитано: двигун, ABS, подушки безпеки, панель приладів<br>• відповідає: імобілайзер<br>• блоки вимірювань | • відповідає лише іноді: ABS<br>• не знайдено: клімат-контроль<br>• змінено у 0.30.0, на авто ще не підтверджено | 0.29.0 ([a2aaf94d](https://github.com/SenseiIssei/Caruspex/commit/a2aaf94d)), [#72](https://github.com/SenseiIssei/Caruspex/issues/72), [#110](https://github.com/SenseiIssei/Caruspex/issues/110), [#133](https://github.com/SenseiIssei/Caruspex/issues/133), з журналом |
+| BMW i4 G26 | Мережевий кабель ENET | • блоки керування з їхніми помилками: 28<br>• високовольтна батарея і пробіг | значення OBD через цей кабель | 0.28.0 ([84e3c5b5](https://github.com/SenseiIssei/Caruspex/commit/84e3c5b5)), [#117](https://github.com/SenseiIssei/Caruspex/issues/117), [#119](https://github.com/SenseiIssei/Caruspex/issues/119), з журналом |
+| немає, тест адаптера без автомобіля | OBDLink з чипом STN2232 | чип, прошивку й команди розпізнано |  |  |
+|  | усі інші адаптери та інтерфейси |  | ще не перевірено на справжньому автомобілі |  |
 
 Спробували Caruspex на своєму автомобілі? Надішліть, будь ласка, [звіт про перевірку](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml): кожен звіт потрапляє до цього списку, за маркою та інтерфейсом.
 <!-- /tested -->
@@ -570,7 +577,7 @@ Caruspex є вільним аматорським проєктом і поста
 - Описи сигналів CAN з [opendbc](https://github.com/commaai/opendbc) (comma.ai) і [model3dbc](https://github.com/joshwardell/model3dbc), ліцензія MIT ([data/opendbc](data/opendbc), [data/tesla](data/tesla)).
 - Значення батареї для Hyundai Ioniq і Kona, Kia e-Niro, Nissan Leaf і Renault Zoe за OBDb (CC BY-SA 4.0, як і ці пакети), [Open Vehicle Monitoring System](https://github.com/openvehicles/Open-Vehicle-Monitoring-System-3) та [evDash](https://github.com/nickn17/evDash) (обидва MIT): [data/pids](data/pids) ([ATTRIBUTION.md](data/pids/ATTRIBUTION.md)).
 - Коди двигунів зі статей Вікіпедії, CC BY-SA 4.0 ([data/engines](data/engines), зі статтею та версією в кожному рядку).
-- Коди виробників VIN звірено з [NHTSA vPIC](https://vpic.nhtsa.dot.gov) (суспільне надбання) і [Wikidata](https://www.wikidata.org) (CC0); коди, які є лише в [списку WMI у Вікіпідручнику](https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_%28VIN_codes%29/World_Manufacturer_Identifier_%28WMI%29), поширюються за CC BY-SA 4.0 і лежать окремо в [data/wmi](data/wmi).
+- Коди виробників VIN звірено з [NHTSA vPIC](https://vpic.nhtsa.dot.gov) (суспільне надбання) і [Wikidata](https://www.wikidata.org) (CC0); коди, які є лише в [списку WMI у Вікіпідручнику](https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_%28VIN_codes%29/World_Manufacturer_Identifier_%28WMI%29), поширюються за CC BY-SA 4.0 і лежать окремо в [data/wmi](data/wmi). Моделі за VIN визначено за підрахунками у відкритих реєстрах транспортних засобів Нової Зеландії (NZTA Waka Kotahi), Фінляндії (Traficom), України (Міністерство внутрішніх справ) та Іспанії (DGT), CC BY; номери кузова автомобілів для Японії також узято зі списків міністерства транспорту Японії [MLIT](https://www.mlit.go.jp/jidosha/), з обробкою, Public Data License 1.0.
 - Розміри автомобілів з [Вікіданих](https://www.wikidata.org) / [RDW Open Data](https://opendata.rdw.nl), CC0.
 - Шрифти за ліцензією SIL Open Font License 1.1: JetBrains Mono ([OFL.txt](resources/fonts/OFL.txt)), Inter ([OFL-Inter.txt](resources/fonts/OFL-Inter.txt)), Plus Jakarta Sans ([OFL-PlusJakartaSans.txt](resources/fonts/OFL-PlusJakartaSans.txt)).
 <!-- /legal -->

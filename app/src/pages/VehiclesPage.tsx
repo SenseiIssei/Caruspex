@@ -6,11 +6,13 @@ import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "re
 import { call } from "../api";
 import type { VehicleDiagnosisInfo, VehicleGenerationInfo, VinInfo, CatalogMatch } from "../api";
 import { Icon } from "../components/Icon";
+import { Recalls } from "../components/Recalls";
 import { FindingRow } from "../components/Tiles";
 import { Button, Card, NumberInput, Page, PageHeader, Pill, Select, TextInput, cx } from "../components/ui";
 import { VehicleDiagram } from "../components/VehicleDiagram";
 import { t, translator } from "../i18n";
 import { useAppEvent } from "../lib/hooks";
+import { isIos } from "../lib/platform";
 import { emitApp } from "../lib/store";
 import { bodyStyleFor, identifyGeneration } from "../lib/vehicleIdentity";
 import { navigate } from "../shell/nav";
@@ -236,6 +238,14 @@ export default function VehiclesPage() {
         }
         const match = await call("match_vin", { vin: text });
         setVinResult({ info, match });
+        if (match.narrowed) {
+          searchTurn.current++;
+          setBrand("");
+          setModel("");
+          setModelList([]);
+          setResults(match.alternatives);
+          setCountText(tr("Treffer zur Fahrgestellnummer"));
+        }
         if (match.generation) {
           // Show the match and its alternatives, without running a text search.
           searchTurn.current++;
@@ -469,7 +479,7 @@ export default function VehiclesPage() {
               >
                 {tr("Mit diesem Auto verbinden")}
               </Button>
-              {detail.diagnosis.bmwKlinePossible ? (
+              {detail.diagnosis.bmwKlinePossible && !isIos ? (
                 <Button
                   icon="cable"
                   className="vehicles-bmw"
@@ -485,6 +495,8 @@ export default function VehiclesPage() {
           </Card>
         ) : null}
       </div>
+
+      {detail ? <Recalls generationId={detail.generation.id} year={detail.year} /> : null}
     </Page>
   );
 }

@@ -3,7 +3,10 @@ import type { ReactNode } from "react";
 import { Card } from "../../components/ui";
 import { translator } from "../../i18n";
 import { isIos } from "../../lib/platform";
+import { noSocketTitle } from "./NoSocketNote";
 import { Step } from "./parts";
+import type { SocketGap } from "./shared";
+import type { KklNeed } from "./useVehicleChoice";
 
 const tr = translator("caruspex::ConnectPage");
 // Texts of the truck option (SAE J1939).
@@ -13,18 +16,39 @@ const ti = translator("caruspex::Iphone");
 // children: the search below the steps, on a wide window.
 export function StepsCard({
   socketHint,
+  noSocket,
   truck,
   motoSteps,
+  pro,
+  kkl,
   children,
 }: {
   socketHint: string;
+  noSocket: SocketGap | null;
   truck: boolean;
   motoSteps: string[];
+  pro: boolean;
+  kkl: KklNeed;
   children?: ReactNode;
 }) {
+  const usual = isIos
+    ? ti("Einen ELM327-Adapter mit Bluetooth LE oder WLAN in die Buchse stecken.")
+    : pro
+      ? tr(
+          "ELM327 per USB, Bluetooth oder WLAN. Für Airbag, ABS und " +
+            "Grundeinstellungen bei VAG bis etwa 2004 ein KKL-Kabel.",
+        )
+      : tr("Fest in die Buchse stecken. Gebraucht wird ein ELM327-Adapter mit USB, Bluetooth oder WLAN.");
+  // What the chosen car needs is said in every mode, not only to pros.
+  const adapterText =
+    kkl === "only"
+      ? tr("Dieses Auto braucht ein KKL-Kabel. Ein ELM327-Adapter passt hier nicht.")
+      : kkl === "also" && (isIos || !pro)
+        ? `${usual} ${tr("Bei diesem Auto braucht es für Airbag, ABS und weitere Steuergeräte ein KKL-Kabel.")}`
+        : usual;
   return (
     <Card className="connect-steps" title={tr("So geht's")}>
-      <Step n={1} icon="map-pin" title={tr("Buchse finden")} text={socketHint} />
+      <Step n={1} icon="map-pin" title={tr("Buchse finden")} text={noSocket ? noSocketTitle(noSocket) : socketHint} />
       {truck ? (
         <div className="connect-moto">
           <div className="connect-step-head">{tk("Beim Lkw")}</div>
@@ -58,14 +82,7 @@ export function StepsCard({
         n={2}
         icon="cable"
         title={tr("Adapter einstecken")}
-        text={
-          isIos
-            ? ti("Einen ELM327-Adapter mit Bluetooth LE oder WLAN in die Buchse stecken.")
-            : tr(
-                "ELM327 per USB, Bluetooth oder WLAN. Für Airbag, ABS und " +
-                  "Grundeinstellungen bei VAG bis etwa 2004 ein KKL-Kabel.",
-              )
-        }
+        text={adapterText}
       />
       <Step
         n={3}
@@ -79,10 +96,7 @@ export function StepsCard({
         n={4}
         icon="plug"
         title={tr("Verbinden")}
-        text={tr(
-          "Rechts auf Verbinden drücken. Beim ersten Mal dauert es ein " +
-            "paar Sekunden, bis das Protokoll gefunden ist.",
-        )}
+        text={tr("Auf Verbinden drücken. Beim ersten Mal dauert es ein paar Sekunden.")}
       />
       {children}
     </Card>

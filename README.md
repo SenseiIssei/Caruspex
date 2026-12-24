@@ -53,6 +53,10 @@ Caruspex lists what it found, one click connects. It reads; it only clears fault
 **Contributing:** code, translations and test reports are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
 <!-- /contrib -->
 
+<!-- ask -->
+**A question or a problem?** Write a mail to [dev@senseiissei.dev](mailto:dev@senseiissei.dev) or post on [GitHub](https://github.com/SenseiIssei/Caruspex/issues/new/choose), both are fine. On GitHub everyone can read it. Leave out the VIN and other private data if you do not want to share them.
+<!-- /ask -->
+
 The name comes from the *haruspex*, the Roman seer who read omens from the entrails. Caruspex reads the car's.
 
 The application speaks 18 languages, the interface and every fault code text alike: English, German, Spanish,
@@ -117,7 +121,7 @@ forced per run with `--language fr` and so on. How translations are made and che
 ![Cars and motorcycles of the catalog in the X-ray view](docs/xray-cars.png)
 
 ### Live data
-- Every mode 01 value of SAE J1979 up to PID C4: 145 PIDs with more than 300 readings, grouped and searchable.
+- Every mode 01 value of SAE J1979 up to PID C4: 145 PIDs with more than 300 readings, grouped and searchable. Plus 15 for the battery of electric cars, up to PID D2: charging power, cell voltages and temperatures, energy, limits, certified energy and range.
 - Odometer, gear, oil temperature, fuel rate, torque, boost, exhaust temperatures, particulate filter, AdBlue, NOx and hybrid battery, as far as the car reports them.
 - Rolling chart and CSV recording.
 - Smallest, average and largest reading for every value, and your own warning limits with a message on every page and an optional tone.
@@ -127,6 +131,7 @@ forced per run with `--language fr` and so on. How translations are made and che
 
 ### Measuring
 - Trip computer: consumption live and on average, cost, CO2, distance and a gentle driving style score, even for cars without a trip computer of their own.
+- Compare drives: two saved drives on top of each other by engine speed, road speed or load, for example before and after a repair, with clear differences first.
 - Performance: 0 to 100 km/h, 80 to 120, quarter mile and braking distance from the speed signal (closed roads only).
 - Battery and alternator: resting voltage, cranking dip, charging voltage with and without load, guided in four steps.
 
@@ -173,7 +178,7 @@ addressing, listening to broadcast values (Tesla), recording and replay.
 ![All control units](docs/screenshot-ecus.png)
 
 ### VW and Audi over a KKL cable (KWP1281 and KWP2000)
-- Throttle body adaptation: the real basic setting in measuring block 060 or 098.
+- Throttle body adaptation: the real basic setting in measuring block 060 or 098 (only over KWP1281; closed for now over KWP2000 and TP 2.0, because no safe way is documented).
 - Scan every control unit, including ABS, airbag, instrument cluster and comfort, with a printable report.
 - Adaptation channels, deliberately read-only, and the output test (it switches real parts and starts only after you confirm).
 
@@ -197,9 +202,9 @@ addressing, listening to broadcast values (Tesla), recording and replay.
 - Beginner and pro mode: beginners see the everyday pages, the workshop tools (KKL, adaptation, raw commands, addresses) appear in pro mode.
 - 18 languages; settings apply immediately.
 - Updates itself: at start it asks GitHub for the newest release and nothing else (no data about you or the car).
-  A newer version is downloaded from the GitHub releases, installed only if its signature matches the key built into
-  the app, and Caruspex restarts; it asks first unless "Install updates automatically" is on. Both can be switched off
-  in the settings.
+  A newer version is downloaded from the GitHub releases, installed only if its signature matches one of the two
+  keys built into the app, and Caruspex restarts; it asks first unless "Install updates automatically" is on. Both
+  can be switched off in the settings.
 
 ## Supported vehicles
 
@@ -249,7 +254,7 @@ A KKL cable passes the K-Line through raw, so Caruspex can speak the protocol it
 | Protocol | Typical for | Basic settings |
 |---|---|---|
 | KWP1281 (block protocol) | 1.4 MPI engines | dedicated command (block 0x28) |
-| KWP2000 (ISO 14230) | 1.6 FSI with Bosch MED | dedicated diagnostic session, then read block |
+| KWP2000 (ISO 14230) | 1.6 FSI with Bosch MED | closed for now, no safe way is documented |
 
 Adaptation channels and output tests are currently implemented on the KWP1281 path; on KWP2000 the
 application says so instead of failing silently.
@@ -300,11 +305,14 @@ VW, Audi, Seat and Skoda from about 2004 to 2012 use VW TP 2.0 over CAN. The app
 
 What has really been tried with Caruspex so far, listed honestly. Everything else is built after the specifications and tested against simulated control units, fake gateways and fake drivers, but not yet on a real car.
 
-| Interface | Car | Result |
-|---|---|---|
-| KKL cable (VAG 409.1) with FTDI FT232R | Audi A6 C5 Avant, 2001, 1.8T (AWT) | engine, ABS and airbag answered, identification and fault memory read ([#69](https://github.com/SenseiIssei/Caruspex/issues/69)); the search over all control units found nothing in 0.24.0, fixed in 0.25.0 but not yet confirmed on the car |
-| OBDLink with the STN2232 chip | none, adapter test without a car | chip, firmware and commands recognised |
-| every other adapter and interface | | not yet tested on a real car |
+| Car | Interface | Works | Still open | Version, report |
+| --- | --- | --- | --- | --- |
+| Audi A4 B8, 2010, 2.0 TDI (CAHB) | OBD-Diag AGV4000B v1.3 | VIN, readiness and faults over OBD | single control units | 0.29.0, [#137](https://github.com/SenseiIssei/Caruspex/issues/137) |
+| Audi A6 C5 Avant, 2001, 1.8T (AWT) | KKL cable, VAG 409.1, FTDI FT232R | • faults read: engine, ABS, airbag, instrument cluster<br>• answers: immobiliser<br>• measuring blocks | • not found: climate control<br>• changed in 0.30.0, not yet confirmed on the car | 0.29.0, [#69](https://github.com/SenseiIssei/Caruspex/issues/69) |
+| Audi TT 8N, 1.8T (BAM) | KKL cable, FTDI FT232R | • faults read: engine, ABS, airbag, instrument cluster<br>• answers: immobiliser<br>• measuring blocks | • answers only sometimes: ABS<br>• not found: climate control<br>• changed in 0.30.0, not yet confirmed on the car | 0.29.0 ([a2aaf94d](https://github.com/SenseiIssei/Caruspex/commit/a2aaf94d)), [#72](https://github.com/SenseiIssei/Caruspex/issues/72), [#110](https://github.com/SenseiIssei/Caruspex/issues/110), [#133](https://github.com/SenseiIssei/Caruspex/issues/133), with log |
+| BMW i4 G26 | ENET network cable | • 28 control units with their faults<br>• high-voltage battery and odometer | OBD values over this cable | 0.28.0 ([84e3c5b5](https://github.com/SenseiIssei/Caruspex/commit/84e3c5b5)), [#117](https://github.com/SenseiIssei/Caruspex/issues/117), [#119](https://github.com/SenseiIssei/Caruspex/issues/119), with log |
+| none, adapter test without a car | OBDLink with the STN2232 chip | chip, firmware and commands recognised |  |  |
+|  | every other adapter and interface |  | not yet tested on a real car |  |
 
 Tried Caruspex on your car? Please send a [test report](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml): every report goes into this list, per brand and interface.
 <!-- /tested -->
@@ -491,16 +499,18 @@ target/release/caruspex_cli read --tcp 127.0.0.1:35000
 | `read` | Warning lamp, readiness (since clearing and on this drive) and fault codes, with the meaning for the make when the VIN gives it away |
 | `vin` | VIN, what it says (maker, country, model year, check digit) and the matching car from the catalog |
 | `freeze` | Every freeze frame, one per stored fault |
+| `lifetime` | Distance, fuel and engine run time since the car was new, as new cars in the EU have to give them out since 2021. Unconfirmed: the layout of the answer was checked on one car only |
 | `health` | Health check: faults, readiness, mode 06 and a live series (`--seconds N`, 15 by default) |
 | `probe` | Adapter test: what the ELM327 really is, which commands it knows, round trip times |
 | `uds` | UDS on CAN: identification and fault memory of every control unit (`--ids A,B,...` for your own addresses) |
 | `custom` | Maker and custom values of a built-in pack (`--pack NAME`) or a Torque CSV (`--csv FILE`), once |
 | `log` | Live values as CSV, line by line into a file or to the standard output (`--pids 0C,0D`, `--every MS`, `--seconds N`), with the same small memory after a minute and after a day |
+| `pids` | The live values the car offers (mode 01) as CSV, or with `--json` as JSON. No VIN in the CSV |
 | `live`, `info`, `clear`, `ecus`, `ports`, `kklcheck` | Live values, VIN and first freeze frame, clearing, all per control unit, serial ports, KKL cable self-test |
 | `enet`, `interfaces` | Looks for BMW and Mini cars and DoIP cars on the network; lists the CAN interfaces of this computer (J2534 drivers, SocketCAN) |
 | `version`, `help` | Version of the program, the full list of commands and options |
 
-`--json` prints `read`, `vin`, `health`, `probe`, `freeze`, `uds` and `custom` as JSON for scripts, `--record FILE`
+`--json` prints `read`, `clear`, `live`, `vin`, `health`, `probe`, `freeze`, `info`, `ecus`, `uds` and `custom` as JSON for scripts, `--record FILE`
 saves the whole session with the adapter for `--replay`, `--fast-timing` switches the adapter to aggressive adaptive
 timing, `--no-can` keeps a Toyota 4Runner of 2003 or 2004 off CAN (even an attempt can upset its stability control),
 `-v` logs every adapter command (to stderr together with `--json`). `caruspex_cli help` lists everything.
@@ -582,7 +592,7 @@ The code is under the MIT licence, see [LICENSE](LICENSE). The libraries in the 
 - CAN signal definitions from [opendbc](https://github.com/commaai/opendbc) (comma.ai) and [model3dbc](https://github.com/joshwardell/model3dbc), MIT licence ([data/opendbc](data/opendbc), [data/tesla](data/tesla)).
 - Battery values for the Hyundai Ioniq and Kona, the Kia e-Niro, the Nissan Leaf and the Renault Zoe after OBDb (CC BY-SA 4.0, like these packs), the [Open Vehicle Monitoring System](https://github.com/openvehicles/Open-Vehicle-Monitoring-System-3) and [evDash](https://github.com/nickn17/evDash) (both MIT): [data/pids](data/pids) ([ATTRIBUTION.md](data/pids/ATTRIBUTION.md)).
 - Engine codes from Wikipedia articles, CC BY-SA 4.0 ([data/engines](data/engines), with article and revision in every row).
-- VIN manufacturer codes checked against [NHTSA vPIC](https://vpic.nhtsa.dot.gov) (public domain) and [Wikidata](https://www.wikidata.org) (CC0), model codes and shared codes against counts from the [NHTSA complaints](https://www.nhtsa.gov/nhtsa-datasets-and-apis) (public domain) and the Dutch vehicle register RDW (CC0); the codes that only the [WMI list on Wikibooks](https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_%28VIN_codes%29/World_Manufacturer_Identifier_%28WMI%29) has are under CC BY-SA 4.0 and kept apart in [data/wmi](data/wmi).
+- VIN manufacturer codes checked against [NHTSA vPIC](https://vpic.nhtsa.dot.gov) (public domain) and [Wikidata](https://www.wikidata.org) (CC0), model codes and shared codes against counts from the [NHTSA complaints](https://www.nhtsa.gov/nhtsa-datasets-and-apis) (public domain) and the Dutch vehicle register RDW (CC0); the codes that only the [WMI list on Wikibooks](https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_%28VIN_codes%29/World_Manufacturer_Identifier_%28WMI%29) has are under CC BY-SA 4.0 and kept apart in [data/wmi](data/wmi). Models named from the VIN come from counts in the open vehicle registers of New Zealand (NZTA Waka Kotahi), Finland (Traficom), Ukraine (Ministry of Internal Affairs) and Spain (DGT), CC BY; frame numbers of cars built for Japan also from the lists of the Japanese transport ministry [MLIT](https://www.mlit.go.jp/jidosha/), edited, Public Data License 1.0.
 - Vehicle dimensions from [Wikidata](https://www.wikidata.org) / [RDW Open Data](https://opendata.rdw.nl), CC0.
 - Fonts under the SIL Open Font License 1.1: JetBrains Mono ([OFL.txt](resources/fonts/OFL.txt)), Inter ([OFL-Inter.txt](resources/fonts/OFL-Inter.txt)), Plus Jakarta Sans ([OFL-PlusJakartaSans.txt](resources/fonts/OFL-PlusJakartaSans.txt)).
 <!-- /legal -->

@@ -14,11 +14,11 @@ Any car with OBD-II or EOBD works for the engine: in Europe petrol cars from 200
 
 ## Has it been tested on my car?
 
-Honestly: not yet. Caruspex is tested against simulated control units. Checked on real hardware so far: an OBDLink with the STN2232 chip, without a car, and a KKL cable on an Audi A6 C5 (2001), where engine, ABS and airbag answered. Please help with a [test report](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml).
+Caruspex is tested against simulated control units. {{tested-cars}} Please help with a [test report](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml).
 
 ## Can Caruspex break my car?
 
-Caruspex mostly reads. It writes only after asking you: clearing fault codes and, over the VAG KKL cable, the output test and the throttle basic setting. It never codes, never flashes and never changes adaptation values. Do not use it while driving.
+Caruspex mostly reads. It writes only after asking you: clearing fault codes and, over the VAG KKL cable, the output test and the throttle basic setting (only over KWP1281). It never codes, never flashes and never changes adaptation values. Do not use it while driving.
 
 ## Can it change the mileage, the immobiliser or code features?
 
@@ -41,3 +41,7 @@ No. Only the update check asks GitHub for the newest version, and only after you
 Send a test report from your car, share a recording, report bugs, or improve a translation: the guide is [TRANSLATING.md](https://github.com/SenseiIssei/Caruspex/blob/main/translations/TRANSLATING.md), and the button **Improve translation** in the settings opens it.
 
 Code is welcome too: [CONTRIBUTING.md](https://github.com/SenseiIssei/Caruspex/blob/main/CONTRIBUTING.md) explains how to build Caruspex and what a pull request needs.
+
+## A question or a problem? {#contact}
+
+Write a mail to [dev@senseiissei.dev](mailto:dev@senseiissei.dev) or post on [GitHub](https://github.com/SenseiIssei/Caruspex/issues/new/choose), both are fine. On GitHub everyone can read it. Leave out the VIN and other private data if you do not want to share them.

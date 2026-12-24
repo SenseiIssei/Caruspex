@@ -18,7 +18,7 @@ use caruspex_data::pids::{
 };
 use caruspex_data::severity::severity_label;
 use caruspex_i18n::{Language, l, language, translate_core_owned, with_language};
-use caruspex_protocols::kwp1281::{ecu_name, known_ecus};
+use caruspex_protocols::kwp1281::{ecu_name, known_ecus, output_test_allowed};
 use caruspex_record::{
     car_packs_for, listen_packs_for, obdb_pack_pids, obdb_packs_for, pack_category, pack_listens,
     pack_names, pack_names_cars, pack_title, pack_title_en, pack_values_en, packs_for_model,
@@ -26,7 +26,7 @@ use caruspex_record::{
 use caruspex_vehicles::anatomy;
 use caruspex_vehicles::catalog::{self, BodyType, VehicleGeneration};
 use caruspex_vehicles::vin::VinInfo;
-use caruspex_vehicles::{engines, moto};
+use caruspex_vehicles::{engines, moto, recalls, shapes};
 use serde::Serialize;
 use serde_json::{Value, json};
 
@@ -408,7 +408,13 @@ pub fn kkl_ecus() -> Value {
     Value::Array(
         known_ecus()
             .iter()
-            .map(|&e| json!({ "address": e.address(), "name": ecu_name(e) }))
+            .map(|&e| {
+                json!({
+                    "address": e.address(),
+                    "name": ecu_name(e),
+                    "outputTest": output_test_allowed(e),
+                })
+            })
             .collect(),
     )
 }
@@ -426,6 +432,8 @@ pub fn generation_info(g: &VehicleGeneration) -> Value {
     json!({
         "id": index_of(g),
         "brand": g.brand,
+        // Empty when another maker builds the car.
+        "codeBrand": catalog::code_brand(g),
         "model": g.model,
         "generation": g.generation,
         "yearFrom": g.year_from,
@@ -504,6 +512,39 @@ pub fn catalog_diagnosis(generation_id: usize, year: i32) -> Result<Value, Strin
         // An E-series BMW on the K-line: the BMW page with a K+DCAN cable.
         "bmwKlinePossible": catalog::bmw_kline_possible(g, y),
         "protocolOrder": catalog::protocol_order_for(g, y),
+    }))
+}
+
+/// The recalls that may concern a generation built in `year` (0 = any year),
+/// with the day the data was fetched.
+pub fn vehicle_recalls(generation_id: usize, year: i32) -> Result<Value, String> {
+    let g = catalog::all()
+        .get(generation_id)
+        .ok_or_else(|| format!("no generation {generation_id}"))?;
+    let list: Vec<Value> = recalls::recalls_for(g, year)
+        .into_iter()
+        .map(|r| {
+            json!({
+                "country": r.country.key(),
+                "countryName": r.country.name(),
+                "language": r.country.language(),
+                "date": r.date,
+                "part": r.parts_text(),
+                "risk": r.risk_text(),
+                "doNotDrive": r.do_not_drive,
+                "parkOutside": r.park_outside,
+                "yearFrom": r.year_from,
+                "yearTo": r.year_to,
+                "url": r.url(),
+                "number": r.number,
+                "text": r.text,
+            })
+        })
+        .collect();
+    Ok(json!({
+        "day": recalls::data_day(),
+        "market": recalls::market_of(g).key(),
+        "recalls": list,
     }))
 }
 
@@ -592,6 +633,7 @@ pub fn vehicle_anatomy(
             anatomy::DimensionSource::Wikidata => "wikidata",
             anatomy::DimensionSource::Manufacturer => "manufacturer",
             anatomy::DimensionSource::Register => "register",
+            anatomy::DimensionSource::Estimate => "estimate",
             anatomy::DimensionSource::Typical => "typical",
         },
         "dimensionDocument": document,
@@ -605,7 +647,7 @@ pub fn vehicle_anatomy(
         "wheelbaseMm": dims.wheelbase,
         "trackMm": dims.track,
         "wheelMm": dims.wheel,
-        "measured": source != anatomy::DimensionSource::Typical,
+        "measured": !matches!(source, anatomy::DimensionSource::Typical | anatomy::DimensionSource::Estimate),
         "dimensionsText": anatomy::dimension_source_text(source),
         "powertrain": variant,
         "powertrainChoices": variants
@@ -631,7 +673,29 @@ pub fn vehicle_anatomy(
         },
         "socketLocation": socket_location,
         "socketSpot": socket_spot,
+        "shapes": generation.map_or_else(Vec::new, body_shapes),
     })
+}
+
+/// The shape rows of one car (`data/shapes/`), its own body first: only the
+/// values a row sets, the interface knows the defaults.
+fn body_shapes(g: &catalog::VehicleGeneration) -> Vec<Value> {
+    shapes::shapes_for(g)
+        .into_iter()
+        .map(|row| {
+            let values: serde_json::Map<String, Value> = row
+                .values()
+                .map(|(name, value)| {
+                    let value = match value {
+                        shapes::Value::Number(n) => json!(n),
+                        shapes::Value::Word(w) => json!(w),
+                    };
+                    (name.to_owned(), value)
+                })
+                .collect();
+            json!({ "body": row.body as i32, "values": values })
+        })
+        .collect()
 }
 
 fn char_text(c: char) -> String {
@@ -683,6 +747,7 @@ pub fn match_vin(vin: &str) -> Value {
         "year": m.year,
         "confidence": m.confidence,
         "alternatives": m.alternatives.into_iter().map(generation_info).collect::<Vec<_>>(),
+        "narrowed": m.narrowed,
         "reason": m.reason,
     })
 }

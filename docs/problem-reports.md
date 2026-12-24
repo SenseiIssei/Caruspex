@@ -60,3 +60,5 @@ It is not running anywhere yet. Never copy a report into a public issue unread: 
 4. Play Console, Data safety: "Crash logs" and "Diagnostics", collected, optional, not shared, encrypted in
    transit ([Data safety](https://support.google.com/googleplay/android-developer/answer/10787469)).
 5. `docs/ios.md`, `docs/legal-review.md` and the documents about the Cyber Resilience Act, if they are there.
+6. The question before "Delete all data" (`DeleteData` in the texts of the interface): say that reports sent before
+   stay with the project until their time is up. The button only reaches what is on the device.

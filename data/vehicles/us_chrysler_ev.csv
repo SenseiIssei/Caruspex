@@ -3,21 +3,21 @@
 # source: the open register that shows the model. "from" is then the year of the first
 # registrations (RDW, the Dutch register) or the first model year (EPA), not always the start of production.
 brand,model,generation,from,to,body,power,vin,connector,location,aliases,note_de,note_en,bus,protocols,source
-Chrysler,LeBaron,III,1987,1995,cabrio,P,,,,,,,,
-Chrysler,Voyager,II,1991,1995,mpv,PD,,,,Town & Country,,,,
-Chrysler,Voyager,III,1996,2000,mpv,PD,,,dashleft,Grand Voyager|Town & Country,,,,
-Chrysler,Voyager,IV,2001,2007,mpv,PD,,,dashleft,Grand Voyager|Town & Country,,,,
-Chrysler,Voyager,V,2008,2016,mpv,PD,,,dashleft,Grand Voyager|Town & Country,,,,
+Chrysler,LeBaron,III,1987,1995,cabrio,P,,,,LeBaron Convertible|Lebaron GTC,,,,,
+Chrysler,Voyager,II,1991,1995,mpv,PD,,,,Town & Country|Town and Country,,,,,
+Chrysler,Voyager,III,1996,2000,mpv,PD,,,dashleft,Grand Voyager|Town & Country|Town and Country,,,,,
+Chrysler,Voyager,IV,2001,2007,mpv,PD,,,dashleft,Grand Voyager|Town & Country|Town and Country,,,,,
+Chrysler,Voyager,V,2008,2016,mpv,PD,,,dashleft,Grand Voyager|Town & Country|Town and Country,,,,,
 Chrysler,Pacifica,II,2017,0,mpv,PX,,,dashleft,Voyager,,,,
 Chrysler,Neon,II,2000,2005,sedan,P,,,dashleft,,,,,
 Chrysler,PT Cruiser,I,2000,2010,hatch,PD,,,dashleft,,,,,
-Chrysler,Sebring,I,1995,2000,coupe,P,,,dashleft,Stratus,,,,
+Chrysler,Sebring,I,1995,2000,coupe,P,,,dashleft,,,,,,
 Chrysler,Sebring,II,2001,2006,sedan,PD,,,dashleft,,,,,
 Chrysler,Sebring,III,2007,2010,sedan,PD,,,dashleft,,,,,
 Chrysler,200,I,2011,2014,sedan,P,,,dashleft,,,,,
 Chrysler,200,II,2015,2017,sedan,P,,,dashleft,,,,,
 Chrysler,300M,I,1999,2004,sedan,P,,,dashleft,,,,,
-Chrysler,300C,I,2005,2010,sedan,PD,,,dashleft,300,,,,
+Chrysler,300C,I,2005,2010,sedan,PD,,,dashleft,300|300 Touring|300 SRT8,,,,,
 Chrysler,300C,II,2011,2023,sedan,P,,,dashleft,300|Lancia Thema,,,,
 Chrysler,Concorde,II,1998,2004,sedan,P,,,dashleft,,,,,
 Chrysler,Crossfire,I,2003,2008,coupe,P,,,dashleft,,Technik vom Mercedes SLK R170.,Mercedes SLK R170 technology.,,
@@ -34,24 +34,24 @@ Dodge,Charger,VII,2011,2023,sedan,P,,,dashleft,,,,,
 Dodge,Charger,VIII,2024,0,coupe,PE,,,dashleft,Daytona,,,,
 Dodge,Challenger,III,2008,2023,coupe,P,,,dashleft,,,,,
 Dodge,Magnum,I,2005,2008,estate,P,,,dashleft,,,,,
-Dodge,Viper,I,1992,2002,roadster,P,,,,,,,,
-Dodge,Viper,III,2003,2010,roadster,P,,,dashleft,,,,,
+Dodge,Viper,I,1992,2002,roadster,P,,,,Chrysler Viper|Viper GTS|Viper RT/10,,,,,
+Dodge,Viper,III,2003,2010,roadster,P,,,dashleft,Viper SRT-10|Dodge SRT-10|SRT Viper,,,,,
 Dodge,Viper,V,2013,2017,coupe,P,,,dashleft,,,,,
 Dodge,Caravan,III,1996,2000,mpv,P,,,dashleft,Grand Caravan,,,,
 Dodge,Caravan,IV,2001,2007,mpv,P,,,dashleft,Grand Caravan,,,,
 Dodge,Grand Caravan,V,2008,2020,mpv,P,,,dashleft,,,,,
-Dodge,Journey,I,2008,2020,suv,PD,,,dashleft,Fiat Freemont,,,,
+Dodge,Journey,I,2008,2020,suv,PD,,,dashleft,Fiat Freemont|JC|JCUV|Dodge JC,,,,,
 Dodge,Nitro,I,2007,2011,suv,PD,,,dashleft,,,,,
 Dodge,Durango,I,1998,2003,suv,P,,,dashleft,,,,,
 Dodge,Durango,II,2004,2009,suv,PH,,,dashleft,,,,,
 Dodge,Durango,III,2011,0,suv,P,,,dashleft,,,,,
 Dodge,Dakota,II,1997,2004,pickup,P,,,dashleft,,,,,
 Dodge,Dakota,III,2005,2011,pickup,P,,,dashleft,,,,,
-Dodge,Ram,II,1994,2001,pickup,PD,,,dashleft,Ram 1500,,,,
-Dodge,Ram,III,2002,2008,pickup,PD,,,dashleft,Ram 1500,,,,
+Dodge,Ram,II,1994,2001,pickup,PD,,,dashleft,Ram 1500|Ram 2500|Ram 3500|Dodge Ram Pickup,,,,,
+Dodge,Ram,III,2002,2008,pickup,PD,,,dashleft,Ram 1500|Ram 2500|Ram 3500|Ram SRT-10|Dodge Ram Pickup,,,,,
 Dodge,Hornet,I,2023,2025,suv,PX,,,dashleft,,Technik vom Alfa Romeo Tonale.,Alfa Romeo Tonale technology.,,
-Ram,1500,IV,2009,2018,pickup,PD,,,dashleft,Dodge Ram,,,,
-Ram,1500,V,2019,0,pickup,PDH,,,dashleft,,,,,
+Ram,1500,IV,2009,2018,pickup,PD,,,dashleft,Dodge Ram|Ram 1500 Classic|1500 Classic|Dodge Ram 1500,,,,,
+Ram,1500,V,2019,0,pickup,PDH,,,dashleft,TRX|Ram TRX|Rebel,,,,,
 Ram,2500,IV,2010,2018,pickup,PD,,,dashleft,3500|Heavy Duty,,,,
 Ram,2500,V,2019,0,pickup,PD,,,dashleft,3500|Heavy Duty,,,,
 Ram,ProMaster,I,2014,0,van,PDE,,,dashleft,Fiat Ducato,,,,
@@ -78,19 +78,19 @@ Jeep,Avenger,I,2023,0,suv,PHE,,,dashleft,,,,,
 Jeep,Gladiator,JT,2019,0,pickup,PD,,,dashleft,,,,,
 Jeep,Wagoneer,WS,2022,0,suv,P,,,dashleft,Grand Wagoneer,,,,
 Jeep,Recon,I,2026,0,suv,E,,,,,,,,,EPA 2026
-Plymouth,Reliant,K,1981,1989,sedan,P,,,,,,,,
-Plymouth,Horizon,I,1978,1990,hatch,P,,,,,,,,
-Plymouth,Acclaim,I,1989,1995,sedan,P,,,,,,,,
+Plymouth,Reliant,K,1981,1989,sedan,P,,,,Reliant K,,,,,
+Plymouth,Horizon,I,1978,1990,hatch,P,,,,Plymouth Expo|Horizon TC3,,,,,
+Plymouth,Acclaim,I,1989,1995,sedan,P,,,,Chrysler Acclaim,,,,,
 Plymouth,Voyager,III,1996,2000,mpv,P,,,dashleft,Grand Voyager,,,,
 Plymouth,Neon,I,1995,2001,sedan,P,,,dashleft,,,,,
 Plymouth,Breeze,I,1996,2000,sedan,P,,,dashleft,,,,,
 Plymouth,Prowler,I,1997,2002,roadster,P,,,dashleft,Chrysler Prowler,,,,
-Tesla,Roadster,I,2008,2012,roadster,E,R,other,,,"Kein genormter OBD-Stecker. Herstellerdiagnose nur mit Teslas eigener Software.","No standard OBD socket. Manufacturer diagnosis only with Tesla's own software.",,
-Tesla,Model S,I,2012,0,sedan,E,S,other,,,"Kein vollwertiger OBD-II-Zugang. Mit einem passenden Adapterkabel lässt sich der CAN-Bus mitlesen, die Daten sind aber nicht genormt.","No full OBD-II access. With a matching adapter cable the CAN bus can be listened to, but the data is not standardised.",,
-Tesla,Model X,I,2015,0,suv,E,X,other,,,"Kein vollwertiger OBD-II-Zugang. Mit einem passenden Adapterkabel lässt sich der CAN-Bus mitlesen, die Daten sind aber nicht genormt.","No full OBD-II access. With a matching adapter cable the CAN bus can be listened to, but the data is not standardised.",,
-Tesla,Model 3,I,2017,0,sedan,E,3,other,rear,Highland,"Zum Mithören am CAN-Bus dient ein Adapterkabel hinten an der Mittelkonsole, die Daten sind nicht genormt. Teslas eigener Diagnoseanschluss im Fahrerfußraum arbeitet mit Ethernet, auch der mit 16 Polen in neueren Wagen.","Listening on the CAN bus uses an adapter cable at the rear of the centre console, the data is not standardised. Tesla's own diagnostic connector in the driver's footwell uses Ethernet, also the one with 16 pins in newer cars.",,
-Tesla,Model Y,I,2020,0,suv,E,Y,other,rear,Juniper,"Zum Mithören am CAN-Bus dient ein Adapterkabel hinten an der Mittelkonsole, die Daten sind nicht genormt. Teslas eigener Diagnoseanschluss im Fahrerfußraum arbeitet mit Ethernet, auch der mit 16 Polen in neueren Wagen.","Listening on the CAN bus uses an adapter cable at the rear of the centre console, the data is not standardised. Tesla's own diagnostic connector in the driver's footwell uses Ethernet, also the one with 16 pins in newer cars.",,
-Tesla,Cybertruck,I,2023,0,pickup,E,C,other,,,"Die 16-polige Buchse im Fahrerfußraum arbeitet mit Ethernet statt OBD-II, die Daten sind nicht genormt.","The 16-pin socket in the driver's footwell uses Ethernet instead of OBD-II, the data is not standardised.",,
+Tesla,Roadster,I,2008,2012,roadster,E,R,other,,Roadster Sport,Kein genormter OBD-Stecker. Herstellerdiagnose nur mit Teslas eigener Software.,No standard OBD socket. Manufacturer diagnosis only with Tesla's own software.,,,
+Tesla,Model S,I,2012,2021,sedan,E,S,other,,,"Kein vollwertiger OBD-II-Zugang. Mit einem passenden Adapterkabel lässt sich der CAN-Bus mitlesen, die Daten sind aber nicht genormt.","No full OBD-II access. With a matching adapter cable the CAN bus can be listened to, but the data is not standardised.",,,
+Tesla,Model X,I,2015,2021,suv,E,X,other,,,"Kein vollwertiger OBD-II-Zugang. Mit einem passenden Adapterkabel lässt sich der CAN-Bus mitlesen, die Daten sind aber nicht genormt.","No full OBD-II access. With a matching adapter cable the CAN bus can be listened to, but the data is not standardised.",,,
+Tesla,Model 3,I,2017,2023,sedan,E,3,other,rear,,"Zum Mithören am CAN-Bus dient ein Adapterkabel hinten an der Mittelkonsole, die Daten sind nicht genormt. Teslas eigener Diagnoseanschluss im Fahrerfußraum arbeitet mit Ethernet, auch der mit 16 Polen in neueren Wagen.","Listening on the CAN bus uses an adapter cable at the rear of the centre console, the data is not standardised. Tesla's own diagnostic connector in the driver's footwell uses Ethernet, also the one with 16 pins in newer cars.",,,
+Tesla,Model Y,I,2020,2025,suv,E,Y,other,rear,,"Zum Mithören am CAN-Bus dient ein Adapterkabel hinten an der Mittelkonsole, die Daten sind nicht genormt. Teslas eigener Diagnoseanschluss im Fahrerfußraum arbeitet mit Ethernet, auch der mit 16 Polen in neueren Wagen.","Listening on the CAN bus uses an adapter cable at the rear of the centre console, the data is not standardised. Tesla's own diagnostic connector in the driver's footwell uses Ethernet, also the one with 16 pins in newer cars.",,,
+Tesla,Cybertruck,I,2023,0,pickup,E,C,other,,Cyberbeast,"Die 16-polige Buchse im Fahrerfußraum arbeitet mit Ethernet statt OBD-II, die Daten sind nicht genormt.","The 16-pin socket in the driver's footwell uses Ethernet instead of OBD-II, the data is not standardised.",,,
 Tesla,Semi,I,2022,0,truck,E,T,other,,,,,,,NHTSA vPIC 2023
 Tesla,Cybercab,I,2026,0,coupe,E,A,other,,Robotaxi,,,,,NHTSA vPIC 2026
 Rivian,R1T,I,2021,0,pickup,E,,,,,,,,
@@ -100,3 +100,18 @@ Lucid,Air,I,2021,0,sedan,E,,,,,,,,
 Lucid,Gravity,I,2024,0,suv,E,,,,,,,,
 Fisker,Karma,I,2011,2012,sedan,X,,,dashleft,,,,,
 Fisker,Ocean,I,2022,2024,suv,E,,,,,,,,
+Chrysler,Aspen,I,2007,2009,suv,PH,,,,,,,,,NHTSA complaints model years 2007 to 2009
+Chrysler,Cirrus,I,1995,2000,sedan,P,,,,,,,,,NHTSA complaints model years 1996 to 2000
+Chrysler,LHS,I,1994,1997,sedan,P,,,,,,,,,NHTSA complaints model years 1996 to 2001
+Chrysler,LHS,II,1999,2001,sedan,P,,,,,,,,,NHTSA complaints model years 1996 to 2001
+Dodge,Stratus,II,2001,2006,sedan,P,,,,,,,,,NHTSA complaints model years 2001 to 2006
+Dodge,Avenger,I,1995,2000,coupe,P,,,,,,,,,NHTSA complaints model years 1998 to 1999
+Dodge,Intrepid,I,1993,1997,sedan,P,,,,,,,,,NHTSA complaints model years 1996 to 1997
+Dodge,Ram Van,III,1994,2003,van,P,,,,Ram Wagon,,,,,NHTSA complaints model years 1996 to 2003
+Dodge,Sprinter (USA),T1N,2003,2006,van,D,,,,Mercedes Sprinter|Freightliner Sprinter,,,kline,,NHTSA complaints model years 2003 to 2006
+Dodge,Sprinter (USA),W906,2007,2009,van,PD,,,,Mercedes Sprinter|Freightliner Sprinter,,,can,,NHTSA complaints model years 2007 to 2009
+Jeep,Wagoneer S,I,2024,0,suv,E,,,,,,,,,NHTSA complaints model years 2024 to 2025
+Ram,ProMaster City,I,2015,2022,van,P,,,,Fiat Doblò,,,,,NHTSA complaints model years 2015 to 2022
+Ram,Cargo Van,I,2012,2015,van,P,,,,C/V,,,,,NHTSA complaints model years 2012 to 2015
+Chrysler,Stratus,I,1995,2000,sedan,PD,,,,,,,,,Traficom 2026 first registrations 1996 to 2000
+Chrysler,Neon,I,1995,1999,sedan,P,,,,,,,,,NZTA MVR 2026-03 model years 1996 to 1998

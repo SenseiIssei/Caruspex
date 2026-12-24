@@ -708,5 +708,15 @@
   "id": "c3603",
   "de": "Getriebesteuerung (PSA-Adresse)",
   "en": "Transmission control (PSA address)"
+ },
+ {
+  "id": "c3604",
+  "de": "Rahmennummer eines Autos für Japan. Der Teil vor dem Strich nennt das Modell: %1. Ein Baujahr steht nicht darin.",
+  "en": "Frame number of a car built for Japan. The part before the dash names the model: %1. It holds no model year."
+ },
+ {
+  "id": "c3605",
+  "de": "Das Modell zu dieser Rahmennummer hat der Katalog noch nicht.",
+  "en": "The catalog does not have the model of this frame number yet."
  }
 ]

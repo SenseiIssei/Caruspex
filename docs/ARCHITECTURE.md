@@ -23,7 +23,7 @@ that says more.
 | `caruspex-protocols` | The diagnosis protocols: OBD-II, UDS with the control unit scan, KWP1281, KWP2000, the VAG K-line, KWP2000 over VAG TP 2.0, BMW on the K-line, SAE J1939 for trucks. |
 | `caruspex-net` | BMW ENET (HSFZ), DoIP and raw CAN interfaces (SLCAN, SocketCAN, J2534, PCAN, Kvaser) with their own ISO-TP, each ending in something that answers like an ELM327. Also VAG TP 2.0, J1939 on raw CAN and CAN signals for listening. |
 | `caruspex-record` | Recordings and replay, "Share recording", custom PIDs with Torque equations, the built-in PID packs, JSON output. |
-| `caruspex-analysis` | Health check, battery test, readiness, drive cycles, trip computer, performance timer. |
+| `caruspex-analysis` | Health check, battery test, readiness, drive cycles, trip computer, performance timer, comparison of two drives. |
 | `caruspex-advice` | "What should I do now?" from faults, readiness, health check and live values, and the checklist of the connection assistant. |
 | `caruspex-demo` | The built-in demo car and demo truck behind a simulated ELM327 or OBDLink. |
 | `caruspex-tune` | The tuning simulator: a full-load model of the BMW N55 with its limits and the comparison with a recording. Simulation only, it has no way to a car and writes no maps. |
@@ -63,7 +63,8 @@ Take "read the fault memory" on the faults page:
    an empty list.
 7. **Events back.** The worker emits events through its `Sink` (`TauriSink` in `lib.rs`), for example
    `faults` with the rows; `app.emit` sends them to the window. Pages and the stores in `app/src/state/` subscribe
-   with `on(...)` or `useBackendEvent(...)`. The log lines take the same way (`log_line`).
+   with `on(...)` or `useBackendEvent(...)`. The log lines take the same way
+   (`log_line`, to the window as `log_lines`).
 
 The tests of the worker use a `Sink` that collects events in a list (`app/src-tauri/src/worker/tests.rs`).
 
@@ -85,7 +86,10 @@ reading), `caruspex-cli/src/commands/` (one module per group of commands).
 | PID packs | `data/pids/*.csv`, `data/obdb/`, `data/opendbc/` | `tools/gen_pids.py` | `crates/caruspex-record/src/generated/` |
 | Engine codes (Wikipedia, CC BY-SA) | `data/engines/` | `tools/gen_engines.py` | `crates/caruspex-vehicles/src/generated/` |
 | VIN maker codes only Wikibooks has (CC BY-SA); the rest is in `vin.rs` (NHTSA vPIC, Wikidata) | `data/wmi/` | `tools/gen_wmi.py` | `crates/caruspex-vehicles/src/generated/` |
+| Frame numbers of cars built for Japan (register of New Zealand, CC BY 4.0; lists of the Japanese transport ministry, PDL 1.0) | `data/vin/frames.csv` | none, read as text | built into `crates/caruspex-vehicles/src/frames.rs` |
 | Dimensions (makers' data sheets, then Wikidata CC0, then the Dutch vehicle register RDW, CC0) | `data/dimensions_manual.csv`, `data/wikidata/`, `data/rdw/` (written by `tools/gen_rdw.py`) | `tools/gen_dimensions.py` | `crates/caruspex-vehicles/src/generated/` |
+| Body shapes of the X-ray view | `data/shapes/*.csv` | `tools/gen_shapes.py` | `crates/caruspex-vehicles/src/generated/` |
+| Recalls per generation (RDW, CC0; NHTSA, public domain) | (from the sources) | `tools/gen_recalls.py` | `data/recalls/recalls.z`, embedded by `crates/caruspex-vehicles/src/recalls.rs` |
 | Catalog copy for the browser preview and UI tests | (from the Rust catalog) | `app/scripts/extract-catalog.py` | `app/src/api/mock/data/` |
 | Interface text catalogs | `translations/`, `app/src/i18n/new-texts*.json` | `app/scripts/gen-i18n.mjs` (on every UI build) | `app/src/i18n/generated/` (not in git) |
 | Core text catalogs | `translations/` | `crates/caruspex-i18n/build.rs` (at compile time) | the build directory |
@@ -94,8 +98,8 @@ reading), `caruspex-cli/src/commands/` (one module per group of commands).
 Files in `generated/` folders and `app/src/api/mock/data/` are never edited by hand. The CI runs the generators
 and fails when the result differs from what is committed.
 
-Some sources need the network: `tools/gen_obdb.py --fetch`, `tools/gen_opendbc.py --fetch` and
-`tools/gen_dimensions.py --fetch` fill a download cache in `.cache/` (not committed). The CI only checks the
+Some sources need the network: `tools/gen_obdb.py --fetch`, `tools/gen_opendbc.py --fetch`,
+`tools/gen_recalls.py --fetch` and `tools/gen_dimensions.py --fetch` fill a download cache in `.cache/` (not committed). The CI only checks the
 conversions offline on fixtures. Once a month `.github/workflows/data-check.yml` runs `tools/check_sources.py`
 and opens an issue when an upstream source has something new.
 
@@ -121,14 +125,35 @@ The X-ray page (`app/src/pages/XrayPage.tsx`) shows the connected car, or any ge
 3D glass model with three.js, loaded only when the page opens.
 
 - `caruspex-vehicles` provides the facts: body type, dimensions, drivetrain layout, the socket spot.
-- `app/src/xray/shape.ts` turns them into the shape of the body (defaults per body type and era, a hand-tuned table
-  for common generations), `moto.ts` and `heavy.ts` do the same for motorcycles, trucks and buses.
+- `data/shapes/` holds one row per generation and body variant with what makes it recognisable (overhangs, glass,
+  roof line, lamps, grille). The rows are packed into the program (`caruspex_vehicles::shapes`, one byte per value)
+  and the interface gets only those of the car shown. A generation without a row is drawn with the plain body of its
+  type and era.
+- `app/src/xray/shape.ts` turns both into the shape of the body, with defaults per body type and era for what a row
+  leaves open, `moto.ts` and `heavy.ts` do the same for motorcycles, trucks and buses.
 - `app/src/xray/layout.ts` places the parts, the control units the scan found (by kind and name) and the bus lines
   between them; `scene.ts` draws what the layout computed. Faults color their zone, live values hang on their part.
+- `app/src/xray/body/` computes the body: `surface.ts` describes it as one mathematical surface, `mesh.ts` meshes
+  that surface and cuts it along the joints, `panels.ts` says where the doors, windows and flaps are, `face.ts` and
+  `details.ts` add lamps, grille, mirrors and handles. Only the left half is computed, the right one is its mirror
+  image. `body/heavy/` does the same for truck cabs, box bodies and buses. A motorcycle has no closed body; its
+  fairing, tank and mudguards are thin sheets in `parts/bodywork.ts`, like the double walls of a pickup's bed.
+- `app/src/xray/parts/` gives the parts their form: `kit.ts` is the box of building blocks (turned, pressed, bent and
+  bolted pieces), the other files build engines, gearboxes, axles, wheels, seats and so on from the box that
+  `layout.ts` gave the part. A part without a detailed form is drawn as the plain body of the layout, and the plain
+  body also stands in for the mouse.
+- `app/src/xray/engines.ts` knows the kind of engine of a model line: in line, V or flat, how many cylinders, cooled
+  by water or air. It is the typical engine of the line, not the one of the individual car; without an entry it is a
+  four in line.
+- Both run in a web worker that ends when it is done (`aside.ts`), so the page stays responsive while a car is built;
+  the arrays are freed once the graphics card has them. A change of the theme keeps the geometry. Phones get a
+  coarser version.
+- `app/src/xray/labels.ts` puts the live values beside the car instead of on it, with a fine line to their part.
 - Without WebGL the page falls back to the 2D side view (`components/VehicleDiagram.tsx`).
 - `app/src/xray/layout.test.ts` builds a model of every generation of the catalog and checks it (wheels on the
   ground, parts inside the body). `tools/xray_shots.py` takes pictures of many generations with the built app for a
-  contact sheet.
+  contact sheet; `tools/xray_bench.py` takes pictures of the scene alone from the development server, with the
+  number of triangles and draw calls.
 
 ## Release and updater
 
@@ -138,13 +163,15 @@ The X-ray page (`app/src/pages/XrayPage.tsx`) shows the connected car, or any ge
 - After the pull request is merged, the maintainer pushes the tag `v<version>`. The CI builds and smoke-tests the
   packages on Windows, Linux and macOS; the `release` job checks that the tag matches the version, signs the update
   packages with the updater key held as a repository secret, runs `tools/release_assets.py` (checks every signature
-  against the public key built into the app, writes `latest.json`) and publishes the GitHub release. The Android APK
+  against the two public keys built into the app, writes `latest.json`) and publishes the GitHub release. The Android APK
   is signed and attached only when its signing secrets exist.
 - The updater in the app (`app/src-tauri/src/update.rs`) asks the newest release of this repository for
   `latest.json`, downloads only from this repository's releases and installs a package only when its signature
-  matches the public key in the app. Both the check and the installation can be switched off in the settings.
+  matches one of the two public keys in the app (the release key, or the backup key kept offline, see
+  [incident.md](cra/incident.md)). Both the check and the installation can be switched off in the settings.
 - Next to the packages every release carries `SHA256SUMS`, a Sigstore bundle of GitHub's build provenance for
-  every file (`actions/attest-build-provenance`) and one SBOM per platform (`tools/sbom.py`, CycloneDX). These
+  every file (`actions/attest-build-provenance`) and one SBOM per platform (`tools/sbom.py`, CycloneDX). The job
+  waits for the audit of the dependencies and the sanitizers as well. These
   files have their own names and are added before the release is created, so `latest.json` and the update
   packages stay exactly as the updater expects them. How to check a download is in
   [SECURITY.md](../SECURITY.md#checking-a-download).
@@ -154,5 +181,7 @@ The X-ray page (`app/src/pages/XrayPage.tsx`) shows the connected car, or any ge
 
 [docs/cra/](cra/scope.md) holds the scope assessment for the EU Cyber Resilience Act, the risk assessment of
 Caruspex, the mapping of the essential requirements to the code ([requirements.md](cra/requirements.md)), the user
-information and the support statement. Keep [risk-assessment.md](cra/risk-assessment.md) current when a change
-adds a new way to an adapter, a new file format, a network request or a step in the release workflow.
+information, the support statement, the [checklist for a release](cra/release-checklist.md) and the
+[steps for an emergency](cra/incident.md). Keep [risk-assessment.md](cra/risk-assessment.md) current when a change
+adds a new way to an adapter, a new file format, a network request, something written to a car or a step in the
+release workflow.

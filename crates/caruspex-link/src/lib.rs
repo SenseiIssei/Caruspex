@@ -7,7 +7,7 @@
 //! [`ByteStream`] carries single bytes on a K-line for KWP1281 and KWP2000.
 //!
 //! No `unsafe` except in [`bt_classic`], which talks to the system's
-//! Bluetooth sockets.
+//! Bluetooth sockets, and one call in [`socket_read`].
 #![deny(unsafe_code)]
 
 pub mod adapter_probe;
@@ -19,12 +19,14 @@ pub mod bluetooth;
 #[cfg(feature = "bt-classic")]
 pub mod bt_classic;
 pub mod elm327;
+pub mod guard;
 pub mod kkl_cable;
 pub mod kline_stream;
 pub mod kline_timed;
 #[cfg(target_os = "ios")]
 mod no_serial;
 pub mod serial;
+pub mod socket_read;
 pub mod tcp;
 pub mod timing;
 pub mod transport;

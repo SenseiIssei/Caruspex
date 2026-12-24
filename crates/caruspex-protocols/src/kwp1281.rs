@@ -198,6 +198,22 @@ pub struct Kwp1281<S: ByteStream> {
 /// handful of groups at a time.
 const GROUP_HEADERS_KEPT: usize = 8;
 
+/// The measuring blocks that adapt the throttle body in the engine unit:
+/// port and direct injection.
+const THROTTLE_GROUPS: [u8; 2] = [60, 98];
+
+/// The units whose output test may run. It moves real parts, so this is a
+/// list of what is allowed: brakes, steering, airbag, immobiliser and every
+/// address nobody has looked at stay out. So do the instrument cluster (17),
+/// which holds the immobiliser in many of these cars, and the comfort system
+/// (46), which can move windows and locks.
+const OUTPUT_TEST_UNITS: [Ecu; 3] = [Ecu::Engine, Ecu::AirConditioning, Ecu::CentralElectrics];
+
+/// Whether the output test may run at this control unit.
+pub fn output_test_allowed(ecu: Ecu) -> bool {
+    OUTPUT_TEST_UNITS.contains(&ecu)
+}
+
 impl<S: ByteStream> Kwp1281<S> {
     pub fn new(stream: S, log: Option<KLineLog>) -> Self {
         Self {
@@ -228,12 +244,6 @@ impl<S: ByteStream> Kwp1281<S> {
         if let Some(log) = &self.log {
             log(line);
         }
-    }
-
-    /// Address of the control unit, so fault numbers are interpreted
-    /// correctly. With `attach` the caller has to set it.
-    pub(crate) fn set_ecu(&mut self, ecu: Ecu) {
-        self.ecu = ecu;
     }
 
     pub fn connected(&self) -> bool {
@@ -498,7 +508,8 @@ impl<S: ByteStream> Kwp1281<S> {
 
     /// Like `connect`, but the caller has already done the wake-up. Needed
     /// when only the key bytes reveal which protocol the control unit speaks.
-    pub fn attach(&mut self) -> Result<(), String> {
+    pub fn attach(&mut self, ecu: Ecu) -> Result<(), String> {
+        self.ecu = ecu;
         self.identification.clear();
         self.group_headers.clear();
         self.counter = 0;
@@ -686,9 +697,19 @@ impl<S: ByteStream> Kwp1281<S> {
     /// Basic settings: the same block as a measuring block, but the control
     /// unit actively regulates: with block 060 or 098 it drives the throttle
     /// body to its end stops and stores the values.
+    ///
+    /// Nothing else is asked for: in another unit or with another block the
+    /// same command adapts something else.
     pub fn basic_setting(&mut self, group: u8) -> Result<Vec<MeasuringValue>, String> {
         if !self.connected {
             return Err(not_connected());
+        }
+        if self.ecu != Ecu::Engine || !THROTTLE_GROUPS.contains(&group) {
+            return Err(l(
+                "Nicht gesendet: Die Grundeinstellung gibt es nur beim Motorsteuergerät und nur mit den Messwertblöcken 060 und 098.",
+                "Not sent: basic settings are only available for the engine control unit and only with the measuring blocks 060 and 098.",
+            )
+            .to_string());
         }
         self.send_block(block::BASIC_SETTING, &[group])?;
 
@@ -721,15 +742,26 @@ impl<S: ByteStream> Kwp1281<S> {
             .collect())
     }
 
-    /// Read an adaptation channel: the stored value and the live values the
-    /// control unit displays alongside it.
-    pub fn read_adaptation(&mut self, channel: u8) -> Result<(i32, Vec<MeasuringValue>), String> {
+    /// Read an adaptation channel: the stored value.
+    ///
+    /// The answer (E6) begins with the channel, then the value in two bytes,
+    /// high byte first (kw1281test, `AdaptationResponseBlock`). What the
+    /// bytes after that mean is not known from a free source, and no answer
+    /// of a real unit is on record, so they are only written to the log.
+    pub fn read_adaptation(&mut self, channel: u8) -> Result<i32, String> {
         if !self.connected {
             return Err(not_connected());
         }
         self.send_block(block::READ_ADAPTATION, &[channel])?;
 
         let (title, payload) = self.receive_block()?;
+        let bytes: Vec<String> = payload.iter().map(|b| format!("{b:02X}")).collect();
+        let bytes = bytes.join(" ");
+        self.log(&format!(
+            "   {}{channel}: [{}] {bytes}",
+            l("Anpassungskanal ", "Adaptation channel "),
+            hex(title),
+        ));
 
         if title == block::NOT_SUPPORTED {
             return Err(format!(
@@ -739,7 +771,7 @@ impl<S: ByteStream> Kwp1281<S> {
                 l(" gibt es hier nicht", " does not exist here")
             ));
         }
-        if title != block::ADAPTATION_VALUE && title != block::GROUP_READING {
+        if title != block::ADAPTATION_VALUE {
             return Err(format!(
                 "{}{}{}",
                 l("Unerwartete Antwort ", "Unexpected response "),
@@ -747,22 +779,20 @@ impl<S: ByteStream> Kwp1281<S> {
                 l(" auf den Anpassungskanal", " to the adaptation channel")
             ));
         }
-        // First the four display fields, then two bytes with the channel value.
-        let mut shown = Vec::new();
-        let mut i = 0;
-        while i + 2 < payload.len() && shown.len() < 4 {
-            shown.push(decode_measurement(
-                payload[i],
-                payload[i + 1],
-                payload[i + 2],
-            ));
-            i += 3;
+        match payload.as_slice() {
+            [answered, high, low, ..] if *answered == channel => {
+                Ok(i32::from(u16::from_be_bytes([*high, *low])))
+            }
+            // Too short, or about another channel: no value is better than
+            // a wrong one.
+            _ => Err(format!(
+                "{}{channel}: {bytes}",
+                l(
+                    "Die Antwort passt nicht zum Anpassungskanal ",
+                    "The answer does not match adaptation channel "
+                )
+            )),
         }
-        let mut value = 0;
-        if i + 1 < payload.len() {
-            value = (i32::from(payload[i]) << 8) | i32::from(payload[i + 1]);
-        }
-        Ok((value, shown))
     }
 
     /// Output test: the control unit cycles through its actuators one by one
@@ -777,6 +807,13 @@ impl<S: ByteStream> Kwp1281<S> {
     pub fn actuator_test(&mut self) -> Result<String, String> {
         if !self.connected {
             return Err(not_connected());
+        }
+        if !output_test_allowed(self.ecu) {
+            return Err(l(
+                "Den Stellgliedtest gibt es nur beim Motor (01), bei der Klimaanlage (08) und bei der Zentralelektrik (09). Er schaltet echte Bauteile und ist darum bei allen anderen Steuergeräten gesperrt.",
+                "The output test is only available for the engine (01), the air conditioning (08) and the central electrics (09). It switches real parts, so it is closed for all other control units.",
+            )
+            .to_string());
         }
         self.send_block(block::ACTUATOR_TEST, &[0x00])?;
         let (mut title, mut payload) = self.receive_block_within(ACTUATOR_TIMEOUT_MS)?;

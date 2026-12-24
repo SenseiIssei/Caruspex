@@ -10,8 +10,11 @@ Strona **Wartości na żywo** (tryb profesjonalny) pokazuje, co czujniki mierzą
 - Przebieg, bieg, temperatura oleju, zużycie paliwa, moment obrotowy, doładowanie, temperatury spalin, filtr cząstek stałych, AdBlue, NOx i akumulator hybrydy, o ile auto je podaje.
 - Przewijany wykres kilku wartości naraz. Przy długich oknach czasowych (do godziny) wykres przerzedza stare punkty, ale zachowuje każdy szczyt i każdy dołek.
 - Nagrywanie do CSV.
+- Lista wartości, które oferuje to auto, jako CSV przez **Zapisz listę wartości** albo `caruspex_cli pids`.
 - Najmniejsza, średnia i największa wartość każdego odczytu oraz **własne progi ostrzeżeń**: gdy wartość przekroczy twoją granicę w górę lub w dół, na każdej stronie pojawia się komunikat, na życzenie z dźwiękiem.
 - **Nowe kody usterek od razu**: dopóki odczytywane są wartości, Caruspex co 30 sekund pyta o usterki oczekujące. Gdy pojawi się nowy kod, na każdej stronie widać komunikat z dźwiękiem, często zanim zapali się kontrolka silnika. Domyślnie jest to wyłączone; można to włączyć w **Tryb jazdy** lub w ustawieniach w sekcji **Wartości na żywo**.
+- **Tablice**: własne tablice z wartościami, które Cię interesują, każda jako liczba, zegar, pasek lub wykres z ostatniej minuty. Są zapisywane dla każdego auta. Odczytywane jest tylko to, co widać na ekranie.
+- **Widok na szybę** w trybie jazdy: odbity obraz na czarnym tle, który na szybie widać prawidłowo, gdy urządzenie leży płasko na desce rozdzielczej.
 
 ## Wartości producenta i własne
 
@@ -29,3 +32,5 @@ Ile wartości na sekundę przychodzi, zależy od auta i adaptera. Auta z CAN odp
 ## Nagrywanie i odtwarzanie
 
 Całą sesję z autem można nagrać do pliku i później odtworzyć bez auta, co przydaje się przy szukaniu usterek. Przyciskiem **Udostępnij nagranie** można przygotować nagranie dla projektu bez danych osobowych, zobacz [prywatność](privacy.md).
+
+Na stronie **Porównaj przejazdy** można nałożyć na siebie dwa zapisane przejazdy tego samego auta, na przykład przed naprawą i po niej. Każda wartość jest porównywana tam, gdzie oba miały te same obroty, prędkość lub obciążenie, a wyraźne różnice są na górze. Nadają się nagrania, CSV wartości na żywo i CSV z `caruspex_cli log`. Pliki zostają na twoim komputerze.

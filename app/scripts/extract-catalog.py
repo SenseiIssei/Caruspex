@@ -3,11 +3,13 @@
 # (src/api/mock/data/catalog.json and dtc-brands.json). The real backend reads
 # the same tables; the preview only needs a faithful copy. Sources:
 # crates/caruspex-vehicles/src/generated/catalog.rs, crates/caruspex-vehicles/src/vin.rs
-# with generated/wmi_cc_by_sa.rs
+# with generated/wmi_cc_by_sa.rs, generated/dimensions.rs, generated/shapes.rs
 # and crates/caruspex-data/src/generated/dtc_brands.rs.
 #
 # Run from anywhere:  py -I app/scripts/extract-catalog.py
-# Re-run it whenever tools/gen_vehicles.py, tools/gen_dtc.py or vin.rs change.
+# Re-run it whenever tools/gen_vehicles.py, tools/gen_shapes.py, tools/gen_dtc.py or vin.rs change.
+import ast
+import base64
 import json
 import re
 import sys
@@ -51,9 +53,9 @@ def catalog():
     gen_re = re.compile(
         r"^\s*VehicleGeneration \{ brand: " + STR + r", model: " + STR + r", generation: " + STR
         + r", year_from: (\d+), year_to: (\d+), body: B::(\w+), powertrains: ([\w |]+), connector: C::(\w+), "
-        r"late_connector: C::(\w+), connector_change: (\d+), bus: K::(\w+), protocol_order: " + STR
+        r"late_connector: C::(\w+), connector_change: (\d+), assumed_until: (\d+), bus: K::(\w+), protocol_order: " + STR
         + r", location: L::(\w+), spot: S::(\w+), spot_cover: (true|false), note: Text::new\(" + STR + r", " + STR + r"\), vin_model_codes: " + STR
-        + r", aliases: " + STR + r", us_market: (true|false) \},\s*$")
+        + r", aliases: " + STR + r", us_market: (true|false), sold_elsewhere: (true|false) \},\s*$")
     brands, gens = [], []
     for line in text.splitlines():
         m = gen_re.match(line)
@@ -62,20 +64,23 @@ def catalog():
             pt = 0
             for flag in g[6].split("|"):
                 pt |= POWERTRAIN[flag.strip()]
-            # The exact spot and its cover go last, so the older indices stay.
+            # The exact spot with its cover, an assumed socket and cars sold
+            # elsewhere go last, so the older indices stay.
+            assumed, elsewhere = int(g[10]), g[21] == "true"
+            g = g[:10] + g[11:21]
             spot, cover = SPOT.index(g[13]), g[14] == "true"
             g = g[:13] + g[15:]
             gens.append([unescape(g[0]), unescape(g[1]), unescape(g[2]), int(g[3]), int(g[4]), BODY.index(g[5]), pt,
                          CONNECTOR.index(g[7]), CONNECTOR.index(g[8]), int(g[9]), BUS.index(g[10]), g[11],
                          LOCATION.index(g[12]), unescape(g[13]), unescape(g[14]), unescape(g[15]), unescape(g[16]),
-                         g[17] == "true", spot, cover])
+                         g[17] == "true", spot, cover, assumed, elsewhere])
             continue
         m = brand_re.match(line)
         if m:
             brands.append([unescape(x) for x in m.groups()])
-    header = re.search(r"(\d+) brands, (\d+) model generations", text)
-    if not header or int(header.group(1)) != len(brands) or int(header.group(2)) != len(gens):
-        sys.exit(f"catalog parse mismatch: {len(brands)} brands, {len(gens)} generations, header {header and header.groups()}")
+    rows = (text.count("BrandInfo { name:"), text.count("VehicleGeneration { brand:"))
+    if not gens or rows != (len(brands), len(gens)):
+        sys.exit(f"catalog parse mismatch: {len(brands)} brands, {len(gens)} generations, the table has {rows}")
     return brands, gens
 
 
@@ -111,8 +116,8 @@ def brand_dtcs():
     # Composed records keep their phrase references (the indices of
     # dtc_phrases.rs, which gen_dtc.py also writes into data/dtc.json), so the
     # preview puts them together in the active language like Rust does.
-    comp_re = re.compile(r"^\s*q\(" + STR + r", (\d+), " + STR + r", (\d+|NO_PHRASE), (true|false), (true|false), "
-                         r"Severity::(\w+), DtcSystem::(\w+), (\w+)\),")
+    comp_re = re.compile(r"^\s*(throttle\()?q\(" + STR + r", (\d+), " + STR + r", (\d+|NO_PHRASE), (true|false), (true|false), "
+                         r"Severity::(\w+), DtcSystem::(\w+), (\w+)\)\)?,")
     fam_re = re.compile(r"^\s*Family \{ key: " + STR + r", label: Text::new\(" + STR + r", " + STR + r"\), brands: " + STR
                         + r", records: (\w+|&\[\]), variants: (\w+|&\[\]), scopes: (\w+|&\[\]) \},")
     # Notes for codes whose meaning depends on the model line (tools/dtc/variants.csv).
@@ -162,11 +167,11 @@ def brand_dtcs():
             continue
         m = comp_re.match(line)
         if m and current:
-            g = m.groups()
+            throttle, g = bool(m.group(1)), m.groups()[1:]
             detail = -1 if g[8] == "NO_DETAIL" else int(g[8])
             how = -1 if g[3] == "NO_PHRASE" else int(g[3])
             # [code, "", "", severity, system, detail, throttle, single source, part, args, fault, lead]
-            tables[current].append([g[0], "", "", SEVERITY.index(g[6]), SYSTEM.index(g[7]), detail, False, g[5] == "true",
+            tables[current].append([g[0], "", "", SEVERITY.index(g[6]), SYSTEM.index(g[7]), detail, throttle, g[5] == "true",
                                     int(g[1]), unescape(g[2]), how, g[4] == "true"])
             continue
         m = fam_re.match(line)
@@ -181,7 +186,7 @@ def brand_dtcs():
                             + ([scopes[g[6]]] if has_scopes else []))
     total = sum(len(f[4]) for f in families)
     header = re.search(r"(\d+) manufacturer-specific codes in (\d+) brand families", text)
-    if len(re.findall(r"^\s*[rqu]\(", text, re.M)) != total:
+    if len(re.findall(r"^\s*(?:throttle\()?[rqu]\(", text, re.M)) != total:
         sys.exit(f"dtc parse mismatch: read {total} records, the file has more")
     if not header or int(header.group(1)) != total or int(header.group(2)) != len(families):
         sys.exit(f"dtc parse mismatch: {total} codes in {len(families)} families")
@@ -190,26 +195,61 @@ def brand_dtcs():
 
 def measured(gens):
     """The dimensions of generated/dimensions.rs (makers' data and Wikidata)
-    by generation index: {index: [length, width, height, wheelbase, track,
-    mass, item, doc]}."""
+    by "brand|model|generation": [length, width, height, wheelbase, track,
+    mass, item, doc]. By name, not by index: a new model changes no other line."""
     text = (VEHICLES / "generated" / "dimensions.rs").read_text(encoding="utf-8")
     row_re = re.compile(r"^\s*M \{ brand: " + STR + r", model: " + STR + r", generation: " + STR
                         + r", length: (\d+), width: (\d+), height: (\d+), wheelbase: (\d+), track: (\d+), mass: (\d+), item: "
                         + STR + r", doc: " + STR + r" \},\s*$")
-    index = {(g[0], g[1], g[2]): i for i, g in enumerate(gens)}
+    known = {(g[0], g[1], g[2]) for g in gens}
     out = {}
     for line in text.splitlines():
         m = row_re.match(line)
         if m:
             g = m.groups()
             key = (unescape(g[0]), unescape(g[1]), unescape(g[2]))
-            if key not in index:
+            if key not in known:
                 sys.exit(f"dimensions: {key} is not in the catalog")
-            out[str(index[key])] = [int(v) for v in g[3:9]] + [g[9], unescape(g[10])]
-    header = re.search(r"Dimensions: (\d+) of", text)
-    if not header or int(header.group(1)) != len(out):
+            out["|".join(key)] = [int(v) for v in g[3:9]] + [g[9], unescape(g[10])]
+    if not out or text.count("M { brand:") != len(out):
         sys.exit(f"dimensions parse mismatch: {len(out)} rows")
     return out
+
+
+def write_lines(path, tables):
+    """JSON with one line per row, so two branches that add different models
+    can be merged."""
+    def dump(v):
+        return json.dumps(v, ensure_ascii=False, separators=(",", ":"))
+    parts = []
+    for name, rows in tables.items():
+        if isinstance(rows, dict):
+            parts.append(f"{dump(name)}:{{\n" + ",\n".join(f"{dump(k)}:{dump(v)}" for k, v in rows.items()) + "\n}")
+        else:
+            parts.append(f"{dump(name)}:[\n" + ",\n".join(dump(r) for r in rows) + "\n]")
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("{\n" + ",\n".join(parts) + "\n}\n")
+
+
+def shapes(gens):
+    """The body shapes of generated/shapes.rs: how a field is read, and the
+    packed rows of each generation (without their number) as base64, by
+    "brand|model|generation" like the dimensions."""
+    text = (VEHICLES / "generated" / "shapes.rs").read_text(encoding="utf-8")
+    fields = []
+    for name, low, step, words in re.findall(
+            r'^    \("([\w.]+)", Kind::(?:Number \{ low: (\S+), step: (\S+) \}|Word\(&(\[.*\])\))\),$', text, re.M):
+        fields.append([name, ast.literal_eval(words)] if words else [name, float(low), float(step)])
+    data = text[text.index("pub static DATA"):]
+    entries = re.findall(r"^    ([\d, ]+), // ", data, re.M)
+    if len(entries) != len(gens) or not fields:
+        sys.exit(f"shapes parse mismatch: {len(entries)} entries, {len(fields)} fields")
+    rows = {}
+    for g, entry in zip(gens, entries):
+        numbers = [int(n) for n in entry.split(",")]
+        if numbers[0]:
+            rows["|".join(g[:3])] = base64.b64encode(bytes(numbers[1:])).decode("ascii")
+    return fields, rows
 
 
 def main():
@@ -217,9 +257,10 @@ def main():
     wmi, countries = vin_tables()
     dims = measured(gens)
     OUT.mkdir(parents=True, exist_ok=True)
-    with open(OUT / "catalog.json", "w", encoding="utf-8") as f:
-        json.dump({"brands": brands, "generations": gens, "wmi": wmi, "countries": countries, "measured": dims}, f,
-                  ensure_ascii=False, separators=(",", ":"))
+    fields, rows = shapes(gens)
+    write_lines(OUT / "catalog.json",
+                {"brands": brands, "generations": gens, "wmi": wmi, "countries": countries, "measured": dims,
+                 "shapeFields": fields, "shapes": rows})
     families = brand_dtcs()
     with open(OUT / "dtc-brands.json", "w", encoding="utf-8") as f:
         json.dump({"families": families}, f, ensure_ascii=False, separators=(",", ":"))

@@ -1,0 +1,4 @@
+{
+ "c-custom-values-1": "İzin verilmiyor: %1 servisi yalnızca okuyan isteklerin listesinde yok. Bir değer araçta hiçbir şeyi değiştirmemelidir.",
+ "c-custom-values-2": "Gönderilmedi: elle yazılan bir adaptör komutu protokolü değiştirdi. Adaptörün CAN üzerinde kaldığı artık kesin değil. Lütfen yeniden bağlan."
+}

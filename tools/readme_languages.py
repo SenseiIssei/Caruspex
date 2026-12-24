@@ -10,6 +10,7 @@
    code database, between <!-- docs --> and <!-- /docs --> below the bar.
 3. The honest list of what has been tested, between <!-- tested --> and
    <!-- /tested -->, put right before the download section the first time.
+   The table comes from data/tested.json (tools/tested.py).
 4. The pointer to CONTRIBUTING.md in the reader's language, between
    <!-- contrib --> and <!-- /contrib --> below the documentation link.
 5. What others can help with (test reports, recordings, free sources,
@@ -24,7 +25,10 @@
    <!-- start --> and <!-- /start --> below the first picture. The front page
    of the website shows the same text (docs/site/build.py).
 
-The texts of 2 to 7 are in tools/readme_blocks.json, one entry per language.
+8. Where to write with a question or a problem, between <!-- ask --> and
+   <!-- /ask --> below the pointer to CONTRIBUTING.md.
+
+The texts of 2 to 8 are in tools/readme_blocks.json, one entry per language.
 The English README.md is the reference, the other files are translations of it.
 """
 
@@ -34,6 +38,9 @@ import json
 import os
 import re
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import tested  # noqa: E402  (the table of the cars, data/tested.json)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -109,6 +116,11 @@ def bar_for(current: str) -> str:
     return "<!-- languages -->\n" + " · ".join(parts) + "\n<!-- /languages -->\n"
 
 
+def tested_text(texts: dict) -> str:
+    """The section "Tested with" of one language, also for the website."""
+    return texts["tested"].replace("{table}", tested.table(texts["tested_words"])).replace("{form}", FORM_URL)
+
+
 def main() -> int:
     check = "--check" in sys.argv
     blocks = json.load(open(os.path.join(ROOT, "tools", "readme_blocks.json"), encoding="utf-8"))
@@ -138,11 +150,12 @@ def main() -> int:
         )
         new = set_block(new, "docs", docs, after="<!-- /languages -->")
         new = set_block(new, "contrib", texts["contrib"], after="<!-- /docs -->")
-        tested = texts["tested"].replace("{form}", FORM_URL)
-        new = set_block(new, "tested", tested, before=texts["before"])
+        new = set_block(new, "tested", tested_text(texts), before=texts["before"])
         # What others can help with, right after the honest test list.
         help_text = texts["help"].replace("{form}", FORM_URL)
         new = set_block(new, "help", help_text, before=texts["before"])
+        # Where to write with a question, near the top.
+        new = set_block(new, "ask", texts["ask"], after="<!-- /contrib -->")
         new = set_tail(new, "legal", texts["legal"], texts["legal_from"])
         if new != text:
             stale.append(file_of(code))

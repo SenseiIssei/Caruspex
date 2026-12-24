@@ -1,13 +1,21 @@
 # Cyber Resilience Act: scope assessment
 
-Status: 21 November 2026, Caruspex 0.17. This is the project's own reading of the law, not legal advice. Sources:
+Status: 23 December 2026, Caruspex 0.32. This is the project's own reading of the law, not legal advice. Sources, read on
+that day:
 
 - Regulation (EU) 2024/2847 (Cyber Resilience Act, "CRA"), OJ L, 20.11.2024,
-  [ELI](http://data.europa.eu/eli/reg/2024/2847/oj). Article and recital numbers below refer to it.
+  [ELI](http://data.europa.eu/eli/reg/2024/2847/oj). Article and recital numbers below refer to it. The one
+  amendment so far (Regulation (EU) 2025/327, Articles 13(4), 31(3) and 32(5a), from 26 March 2027) concerns
+  electronic health record systems.
 - Commission guidance on the application of the CRA, C/2026/6013, OJ C, 17.11.2026,
   [ELI](http://data.europa.eu/eli/C/2026/6013/oj), section 3 (not binding, point 8 of the guidance).
 - Commission CRA FAQ, first published 3 December 2025, updated 4 September 2026
-  ([page](https://digital-strategy.ec.europa.eu/en/library/cyber-resilience-act-implementation-frequently-asked-questions)).
+  ([page](https://digital-strategy.ec.europa.eu/en/library/cyber-resilience-act-implementation-frequently-asked-questions)),
+  and its page on [reporting](https://digital-strategy.ec.europa.eu/en/policies/cra-reporting), 23 November 2026.
+- ENISA, [questions about the single reporting platform](https://www.enisa.europa.eu/topics/product-security/single-reporting-platform-srp/frequently-asked-questions),
+  17 November 2026.
+- The German implementing act of 20 November 2026,
+  [BGBl. 2026 I Nr. 355](https://www.recht.bund.de/bgbl/1/2026/355/regelungstext.pdf?__blob=publicationFile&v=1).
 - Directive (EU) 2024/2853 on liability for defective products ("PLD"), OJ L, 18.11.2024,
   [ELI](http://data.europa.eu/eli/dir/2024/2853/oj).
 
@@ -21,6 +29,13 @@ legal person can be one, Article 3(14)).
 The project still follows the manufacturer requirements where that is cheap and useful (SBOM, vulnerability
 handling, signed updates, user information), so that a company integrating Caruspex can do its due diligence
 (Article 13(5)) and so that little is missing if the situation below ever changes.
+
+| | |
+|---|---|
+| **Mandatory today** | Nothing from the CRA. |
+| **Voluntary** | Everything in this folder, SBOMs, signed updates, the disclosure policy, reports to a CSIRT (Article 15). |
+| **Not claimed** | Conformity with the CRA. There is no EU declaration of conformity and no CE marking. |
+| **Open** | The points under [What is not settled](#what-is-not-settled). |
 
 ## Why
 
@@ -43,13 +58,17 @@ handling, signed updates, user information), so that a company integrating Carus
      automatic network request is the update check, which sends nothing about the user or the car and can be
      switched off ([privacy page](../site/content/en/privacy.md), `app/src-tauri/src/update.rs`,
      guidance point 54, example 16);
-   - no donations are collected at the moment. Donations without the intention of making a profit would not
-     change the result either (recital 15, guidance points 60 and 61, example 20), as long as downloads,
-     updates and security fixes are never tied to a donation (guidance point 62).
+   - donations are voluntary. The app, the README and GitHub link to a Ko-fi page. A link to a donation platform is not
+     an intention to make a profit, even when more comes in than the costs (guidance point 61); an individual
+     developer with a donation link has no obligations under the CRA (guidance example 27). The limit is point
+     62: downloads, updates, fixes, functions or other advantages must never depend on a donation.
 5. **Regular releases, a release workflow and contributions from others do not make it commercial** (recital 18:
    "the mere presence of regular releases should not in itself lead to the conclusion..."; guidance example 13
    for contributors). Hosting on GitHub and package managers is not making available on the market
-   (recital 20).
+   (recital 20). For a phone app from a store the same question decides: it is a product with digital elements,
+   and in scope only where it is placed on the market in the course of a commercial activity (guidance example
+   3). The Android app is a file on GitHub, the iPhone app a free test through TestFlight; neither has a price,
+   purchases or advertising.
 6. **A natural person publishing a free version is outside the CRA** (guidance point 53; example 27 for an
    individual developer whose software companies integrate).
 
@@ -62,8 +81,14 @@ handling, signed updates, user information), so that a company integrating Carus
 | Conformity assessment bodies (Chapter IV) | 11 June 2026 | Article 71(2) |
 | Everything else: essential requirements, technical documentation, conformity assessment, CE marking, obligations of stewards | 11 December 2027 | Article 71(2) first subparagraph |
 
-The Commission FAQ ("When does the CRA start applying?") and its reporting page confirm these dates; the single
-reporting platform has been operating since 11 September 2026.
+The Commission FAQ ("When does the CRA start applying?") and its reporting page confirm these dates. Stewards
+report from 11 December 2027 on. The single reporting platform has been operating since 11 September 2026, but
+takes only the mandatory reports of manufacturers so far; voluntary reports go to the national CSIRT directly
+(ENISA, questions 27 and 30).
+
+In Germany the Federal Office for Information Security (BSI) receives the reports as CSIRT. It becomes the market
+surveillance authority and imposes the fines from 11 December 2027 (Sections 65, 69 and 70 of the BSI Act as
+amended by the implementing act, Article 4(2) of that act). The act adds no duties for makers of software.
 
 ## What would change it
 
@@ -76,6 +101,12 @@ Caruspex would become a product placed on the market, and whoever publishes it a
   beyond security and compatibility (recital 15);
 - downloads, updates or fixes only for donors (guidance point 62);
 - a company takes over the project and supplies it as part of its business.
+
+**Anonymous problem reports** (planned, received by a small program on the maintainer's own server) do not change it
+as long as they stay voluntary, cost nothing and serve only to repair Caruspex. A server is a part of a product, it
+does not place one on the market. Requiring personal data as a condition for use, for other reasons than security, compatibility or
+interoperability, would (guidance point 54, example 16). A receiver run by the project raises questions of data
+protection law (GDPR) of its own; they are not answered here.
 
 A company that **integrates** Caruspex into its own monetised product is the manufacturer of that product, not
 of Caruspex. It must exercise due diligence on Caruspex as a component (Article 13(5); guidance points 86 to 88)
@@ -106,6 +137,22 @@ does not change that (Article 7(1), second sentence). The manufacturer would hav
 
 Fines for breaches of Annex I, Article 13 or Article 14 reach up to EUR 15 million or 2.5 % of the worldwide
 annual turnover (Article 64(2)); stewards are exempt from fines (Article 64(10)(b)).
+
+## What is not settled
+
+- **App stores.** The guidance has no example of a free, unmonetised open-source app in the App Store or on Google
+  Play. The reading above applies the general test. Whether the stores act as distributors is a question for them.
+  What the stores ask on the basis of other laws (such as the trader status) was not examined.
+- **The receiver for problem reports.** If Caruspex were in scope, would it be remote data processing (Article 3(2))
+  and so part of the product? Two questions decide (guidance points 188 and 202). The project writes the program
+  itself, so the first is a yes; who runs the computer does not matter (points 195 and 196). Would the app lack a
+  function without it? For a button that sends a report and shows its number rather yes, also when there are other
+  ways to report (points 189 and 191); for reports sent by themselves rather no, they are close to telemetry for
+  development (point 192). The project treats the receiver as part of the product. The mail service behind it is a
+  component of somebody else (points 200 and 201).
+- **Changes to the reporting rules.** The proposal for a "Digital Omnibus" (2025/0360(COD)) wants one entry point
+  for incident reports. On EUR-Lex the procedure is still ongoing.
+- **Case law.** There is none yet on where a donation becomes a price; the guidance is not binding.
 
 ## Product liability (Directive (EU) 2024/2853)
 

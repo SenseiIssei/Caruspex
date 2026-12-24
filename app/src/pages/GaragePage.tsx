@@ -25,6 +25,7 @@ import { cancelText, shortDate } from "./garage/shared";
 import "./GaragePage.css";
 
 const tr = translator("caruspex::GaragePage");
+const td = translator("caruspex::DeleteData");
 const ODOMETER = [0xa6];
 
 // --- Page -------------------------------------------------------------------------------------------
@@ -49,6 +50,16 @@ export default function GaragePage() {
     setCurrent(sessionVin);
     setSelected(sessionVin);
   }, [sessionVin, identity]);
+
+  // The copy of a damaged garage file, until the notice is read.
+  const [damaged, setDamaged] = useState<string | null>(null);
+  useEffect(() => {
+    if (!locked) void call("garage_damaged").then(setDamaged, () => undefined);
+  }, [locked]);
+  const damagedRead = () => {
+    setDamaged(null);
+    void call("garage_damaged_seen").catch(() => undefined);
+  };
 
   // Odometer of the connected car, for the service plan.
   const currentKm = useLiveValues(ODOMETER)[0] ?? -1;
@@ -125,7 +136,7 @@ export default function GaragePage() {
         eyebrow={tr("Garage")}
         title={tr("Deine Fahrzeuge")}
         subtitle={tr(
-          "Jedes Auto, das Caruspex einmal gesehen hat, erkannt an seiner Fahrgestellnummer. Mit allen Prüfungen und Kilometerständen. Bleibt auf diesem Rechner.",
+          "Jedes Auto, das Caruspex einmal gesehen hat, erkannt an seiner Fahrgestellnummer. Mit allen Prüfungen und Kilometerständen. Bleibt auf diesem Gerät.",
         )}
         actions={
           <>
@@ -144,6 +155,17 @@ export default function GaragePage() {
           {tr(
             "Vielleicht hält ein anderes Programm die Datei fest, etwa eine Datensicherung. Es geht nichts verloren: Caruspex versucht es wieder und trägt dann nach, was in dieser Sitzung dazukommt.",
           )}
+        </Note>
+      ) : null}
+
+      {damaged ? (
+        <Note icon="alert" tone="var(--warn)" title={td("Die gespeicherte Garage war beschädigt")}>
+          <p>{td("Caruspex konnte sie nicht ganz lesen. Deshalb können Autos fehlen. Hast du eine Sicherung, lade sie hier oben, dann sind die Autos wieder da.")}</p>
+          <p>{td("Die alte Datei ist noch da:")}</p>
+          <p className="mono small selectable ltr">{damaged}</p>
+          <Button small onClick={damagedRead}>
+            {td("Verstanden")}
+          </Button>
         </Note>
       ) : null}
 

@@ -8,13 +8,15 @@ Ketahanan Siber Uni Eropa (Cyber Resilience Act, Lampiran II), sejauh berlaku un
 
 - **Nama**: Caruspex, aplikasi `caruspex` dan alat baris perintah `caruspex_cli`, untuk Windows, Linux, dan macOS.
   Versinya tertulis di nama setiap unduhan dan di daftar perubahan setiap rilis.
+- **Di ponsel**: aplikasi Android adalah berkas (APK) di halaman rilis. Aplikasi untuk iPhone dan iPad sedang diuji
+  lewat TestFlight.
 - **Diterbitkan oleh**: proyek Caruspex di [GitHub](https://github.com/SenseiIssei/Caruspex), sebagai perangkat lunak
   bebas dengan lisensi MIT. Pertanyaan dan bug masuk ke [issues](https://github.com/SenseiIssei/Caruspex/issues).
 - **Tujuan**: membaca dan menjelaskan data diagnosis mobil, sepeda motor, dan truk lewat adaptor milik sendiri, di
   komputer sendiri. Tanpa akun, tanpa cloud, tanpa pelacakan ([Privasi](privacy.md)).
 - **Sifat keamanan**: membaca tidak pernah mengubah apa pun di mobil, dan semua yang membuat mobil melakukan sesuatu
-  bertanya dulu. Pembaruan hanya dipasang jika tanda tangannya cocok dengan kunci yang tertanam di aplikasi. Caruspex
-  tidak membuka port jaringan dan tidak menjalankan kode dari berkas atau dari internet.
+  bertanya dulu. Pembaruan hanya dipasang jika tanda tangannya cocok dengan salah satu dari dua kunci yang tertanam di
+  aplikasi. Caruspex tidak membuka port jaringan dan tidak menjalankan kode dari berkas atau dari internet.
 
 ## Melaporkan kerentanan {#report}
 
@@ -63,7 +65,10 @@ checksum untuk dibandingkan dengan barisnya di `SHA256SUMS`.
 1. Copot pemasangan program: di Windows lewat Pengaturan, Aplikasi; di macOS seret Caruspex keluar dari Aplikasi;
    di Linux hapus AppImage atau jalankan `sudo apt remove caruspex`.
 2. Hapus data Anda: tombol **Buka lokasi penyimpanan** di pengaturan menunjukkan folder berisi pengaturan, garasi,
-   dan laporan crash. Hapus folder itu. Rekaman dan laporan yang Anda simpan sendiri ada di tempat Anda menyimpannya.
+   dan laporan crash. Hapus folder itu. Rekaman dan laporan yang Anda simpan sendiri ada di tempat Anda
+   menyimpannya. Mulai versi 0.32 juga ada tombol **Hapus semua data** di pengaturan; tekan sebelum mencopot
+   pemasangan.
+3. Di ponsel, hapus aplikasinya. Datanya ikut terhapus. Cadangan ponsel mungkin masih berisi salinannya.
 
 ## Untuk pengembang dan perusahaan {#integrators}
 

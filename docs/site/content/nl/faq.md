@@ -14,11 +14,11 @@ Elke auto met OBD-II of EOBD werkt voor de motor: in Europa benzineauto's vanaf 
 
 ## Is het op mijn auto getest?
 
-Eerlijk gezegd: nog niet. Caruspex wordt getest tegen gesimuleerde regeleenheden. Tot nu toe gecontroleerd op echte hardware: een OBDLink met de STN2232-chip, zonder auto, en een KKL-kabel op een Audi A6 C5 (2001), waarbij motor, ABS en airbag antwoordden. Help alsjeblieft mee met een [testrapport](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml).
+Caruspex wordt getest tegen gesimuleerde regeleenheden. {{tested-cars}} Help alsjeblieft mee met een [testrapport](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml).
 
 ## Kan Caruspex mijn auto kapotmaken?
 
-Caruspex leest vooral. Het schrijft alleen nadat het je dat gevraagd heeft: het wissen van foutcodes en, via de VAG-KKL-kabel, de actuatortest en de basisinstelling van de gasklep. Het codeert nooit, flasht nooit en verandert nooit adaptatiewaarden. Gebruik het niet tijdens het rijden.
+Caruspex leest vooral. Het schrijft alleen nadat het je dat gevraagd heeft: het wissen van foutcodes en, via de VAG-KKL-kabel, de actuatortest en de basisinstelling van de gasklep (alleen via KWP1281). Het codeert nooit, flasht nooit en verandert nooit adaptatiewaarden. Gebruik het niet tijdens het rijden.
 
 ## Kan het de kilometerstand of de startonderbreker veranderen of functies vrijcoderen?
 
@@ -41,3 +41,7 @@ Nee. Alleen de updatecontrole vraagt GitHub naar de nieuwste versie, en pas nada
 Stuur een testrapport van je auto, deel een opname, meld bugs of verbeter een vertaling: de handleiding is [TRANSLATING.md](https://github.com/SenseiIssei/Caruspex/blob/main/translations/TRANSLATING.md), en de knop **Vertaling verbeteren** in de instellingen opent die.
 
 Code is ook welkom: [CONTRIBUTING.md](https://github.com/SenseiIssei/Caruspex/blob/main/CONTRIBUTING.md) legt (in het Engels) uit hoe je Caruspex bouwt en wat een pull request nodig heeft.
+
+## Een vraag of een probleem? {#contact}
+
+Stuur een mail naar [dev@senseiissei.dev](mailto:dev@senseiissei.dev) of schrijf op [GitHub](https://github.com/SenseiIssei/Caruspex/issues/new/choose), allebei is goed. Op GitHub kan iedereen meelezen. Laat het chassisnummer en andere privégegevens weg als je die niet wilt delen.

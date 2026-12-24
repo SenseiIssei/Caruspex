@@ -81,6 +81,7 @@ bash tools/screenshots.sh en
 git add Cargo.toml Cargo.lock app/package.json app/package-lock.json "$notes" docs/*.png docs/de/*.png
 git commit -q -m "Version $version with the change list in German and English"
 echo
-echo "Release $version is ready on branch release-$version. Next, after a go:"
+echo "Release $version is ready on branch release-$version. Next, after a go"
+echo "and with docs/cra/release-checklist.md at hand:"
 echo "  git push -u origin release-$version   and open the pull request"
 echo "  after merging: git tag -a v$version origin/main -m \"Caruspex $version\" && git push origin v$version"

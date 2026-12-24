@@ -1,0 +1,23 @@
+{
+ "c-world-cars-1": "Japanse markt: de genormeerde uitlezing is daar pas verplicht voor nieuwe modellen vanaf oktober 2008. Oudere auto's antwoorden misschien niet.",
+ "c-world-cars-2": "Lichte vrachtwagen of bus: aansluiting en protocol zijn niet gedocumenteerd.",
+ "c-world-cars-3": "Voor deze markt is geen verplichte ingangsdatum van de genormeerde uitlezing gedocumenteerd. De auto antwoordt misschien niet.",
+ "c-world-cars-4": "Een 16-polige OBD-aansluiting is waarschijnlijk, maar niet gedocumenteerd. Een poging loont.",
+ "c-world-cars-5": "Volledig elektrisch: de wet eist geen genormeerde waarden. Een genormeerde aansluiting is niet gedocumenteerd.",
+ "c-world-cars-6": "Kleine serie: de EU stelde er lang geen volledige OBD-plicht aan. Een genormeerde aansluiting is niet gedocumenteerd.",
+ "c-world-cars-7": "Licht voertuig: bij de bouw gold geen of slechts een gedeeltelijke OBD-plicht. Een genormeerde aansluiting is niet gedocumenteerd.",
+ "c-world-cars-8": "Voor deze vrachtwagen is geen genormeerde aansluiting gedocumenteerd. Hij antwoordt misschien niet.",
+ "c-world-cars-9": "Voor de eerste bouwjaren is de aansluiting niet bevestigd.",
+ "c-world-cars-10": "Aansluiting vóór 2006 niet bevestigd. Heeft de auto 16 pinnen, dan is het een poging waard.",
+ "c-world-cars-11": "In China is OBD-II pas sinds 2008 verplicht, voor alle verkochte benzineauto's sinds medio 2009. Oudere auto's antwoorden misschien niet.",
+ "c-world-cars-12": "In India is de genormeerde OBD-aansluiting pas sinds april 2013 verplicht. Oudere auto's kunnen hem al hebben, maar dat is niet bewezen.",
+ "c-world-cars-13": "Aansluiting overgenomen van de BMW uit dezelfde serie, niet gecontroleerd aan een Alpina.",
+ "c-world-cars-14": "Fabrikantaansluiting pas vanaf modeljaar 1981.",
+ "c-world-cars-15": "Aandrijving overgenomen van het basismodel, voor dit model niet bevestigd.",
+ "c-world-cars-16": "Ombouw op basis van een andere auto.",
+ "c-world-cars-17": "Bouwpakket: motor en aansluiting hangen af van de afzonderlijke bouw.",
+ "c-world-cars-18": "Kenia",
+ "c-world-cars-19": "Servië",
+ "c-world-cars-20": "Verenigde Arabische Emiraten",
+ "c-world-cars-21": "Oezbekistan"
+}

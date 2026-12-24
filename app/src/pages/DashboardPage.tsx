@@ -7,13 +7,14 @@ import type { IconName } from "../components/Icon";
 import { Icon } from "../components/Icon";
 import { ScoreRing } from "../components/ScoreRing";
 import { FindingRow } from "../components/Tiles";
-import { Button, Card, Page } from "../components/ui";
+import { Button, Card, Page, cx } from "../components/ui";
 import { VehicleDiagram } from "../components/VehicleDiagram";
 import { t, translator } from "../i18n";
 import { useAppEvent } from "../lib/hooks";
 import { emitApp } from "../lib/store";
 import { navigate, openReport } from "../shell/nav";
 import { readEverything, useReadAll } from "../state/readAll";
+import { useAllFaults } from "../state/allFaults";
 import { useProMode, useSession } from "../state/session";
 import { ShareDialog } from "../report/ShareDialog";
 import { sessionFacts, shareText } from "../report/share";
@@ -34,7 +35,7 @@ export default function DashboardPage() {
   const adapter = useSession((s) => s.adapter);
   const transport = useSession((s) => s.transport);
   const protocol = useSession((s) => s.protocol);
-  const faults = useSession((s) => s.faults);
+  const faults = useAllFaults();
   const haveRead = useSession((s) => s.haveFaults);
   const status = useSession((s) => s.status);
   const truck = useSession((s) => s.j1939);
@@ -49,6 +50,9 @@ export default function DashboardPage() {
     navigate("start");
     setSharing(true);
   });
+
+  // No car and nothing read: every card below the first one would be empty.
+  const empty = !connected && !haveRead;
 
   // The score ring and the findings list (dashboard/useHealthRating.ts).
   const shown = useHealthRating({ connected, haveRead, faults, status, brand });
@@ -69,7 +73,7 @@ export default function DashboardPage() {
     }
   }
   const subtitle = !connected
-    ? tr("Adapter einstecken, Zündung an, verbinden. Oder erst einmal mit dem Demo-Auto ausprobieren.")
+    ? tr("Adapter einstecken, Zündung an, verbinden. Danach steht hier, was mit dem Auto los ist und was zu tun ist.")
     : identity
       ? identity.subtitle
       : tr("%1 über %2, Protokoll %3", adapter, transport, protocol);
@@ -103,14 +107,18 @@ export default function DashboardPage() {
                 <span>{stateText}</span>
               </div>
             ) : null}
-            <div className="dash-hero-buttons">
+            <div className={cx("dash-hero-buttons", !connected && "first")}>
               <Button variant="primary" icon={connected ? "sparkles" : "plug"} disabled={reading} onClick={primary}>
                 {!connected ? tr("Verbinden") : truck ? tr("Auto prüfen") : tr("Alles auslesen")}
               </Button>
-              {pro ? (
+              {!connected ? (
+                <Button icon="sparkles" onClick={() => emitApp("connect:demo")}>
+                  {tr("Demo-Auto ausprobieren")}
+                </Button>
+              ) : null}
+              {pro && connected ? (
                 <Button
                   icon="activity"
-                  disabled={!connected}
                   onClick={() => {
                     navigate("live");
                     emitApp("live:toggle");
@@ -119,17 +127,20 @@ export default function DashboardPage() {
                   {tr("Live-Werte")}
                 </Button>
               ) : null}
-              <Button icon="file" disabled={!connected} title={tr("Alles Gelesene als PDF speichern oder drucken")} onClick={openReport}>
-                {tr("Prüfbericht")}
-              </Button>
-              <Button
-                icon="qr"
-                disabled={!connected}
-                title={t("caruspex::Usability", "Die Zusammenfassung als QR-Code fürs Handy, ohne Konto und ohne Server")}
-                onClick={() => setSharing(true)}
-              >
-                {t("caruspex::Usability", "Teilen")}
-              </Button>
+              {connected ? (
+                <>
+                  <Button icon="file" title={tr("Alles Gelesene als PDF speichern oder drucken")} onClick={openReport}>
+                    {tr("Prüfbericht")}
+                  </Button>
+                  <Button
+                    icon="qr"
+                    title={t("caruspex::Usability", "Die Zusammenfassung als QR-Code fürs Handy, ohne Konto und ohne Server")}
+                    onClick={() => setSharing(true)}
+                  >
+                    {t("caruspex::Usability", "Teilen")}
+                  </Button>
+                </>
+              ) : null}
             </div>
           </div>
           <button
@@ -148,36 +159,38 @@ export default function DashboardPage() {
       </Card>
 
       <ReadAllCard />
-      <WhatToDoCard connected={connected} />
-
-      <div className="dash-middle">
-        <Card className="dash-health">
-          <div className="dash-health-row">
-            <ScoreRing score={shown.score} caption={shown.caption} subcaption={shown.subcaption} busy={busy && connected} size={220} />
-            <div className="dash-findings">
-              <h2 className="section-title">{tr("Was Caruspex gefunden hat")}</h2>
-              <div className="subtle">{tr("Jeder Punkt Abzug steht hier, mit Grund.")}</div>
-              <div className="dash-findings-list">
-                {shown.findings.map((f, i) => (
-                  <div key={`${f.title}-${i}`} className="fade-in" style={{ animationDelay: `${i * 60}ms` }}>
-                    <FindingRow
-                      icon={f.icon as IconName}
-                      tint={f.tint}
-                      title={f.title}
-                      text={f.text}
-                      meta={f.meta || undefined}
-                      onClick={shown.clickableFaults && f.icon === "alert" ? () => navigate("faults") : undefined}
-                    />
+      {empty ? null : (
+        <>
+          <WhatToDoCard />
+          <div className="dash-middle">
+            <Card className="dash-health">
+              <div className="dash-health-row">
+                <ScoreRing score={shown.score} caption={shown.caption} subcaption={shown.subcaption} busy={busy && connected} size={220} />
+                <div className="dash-findings">
+                  <h2 className="section-title">{tr("Was Caruspex gefunden hat")}</h2>
+                  <div className="subtle">{tr("Jeder Punkt Abzug steht hier, mit Grund.")}</div>
+                  <div className="dash-findings-list">
+                    {shown.findings.map((f, i) => (
+                      <div key={`${f.title}-${i}`} className="fade-in" style={{ animationDelay: `${i * 60}ms` }}>
+                        <FindingRow
+                          icon={f.icon as IconName}
+                          tint={f.tint}
+                          title={f.title}
+                          text={f.text}
+                          meta={f.meta || undefined}
+                          onClick={shown.clickableFaults && f.icon === "alert" ? () => navigate("faults") : undefined}
+                        />
+                      </div>
+                    ))}
                   </div>
-                ))}
+                </div>
               </div>
-            </div>
+            </Card>
+            <LiveTiles />
           </div>
-        </Card>
-        <LiveTiles />
-      </div>
-
-      <GaugeCard connected={connected} />
+          <GaugeCard connected={connected} />
+        </>
+      )}
       {sharing ? <ShareDialog text={shareText(sessionFacts())} onClose={() => setSharing(false)} /> : null}
     </Page>
   );

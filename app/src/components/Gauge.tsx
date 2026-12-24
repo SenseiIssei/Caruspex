@@ -3,12 +3,17 @@
 // value arc in the accent gradient, amber to red outside the warn range.
 //
 // React draws the gauge when its value changes; the needle in between moves
-// sixty times a second by setting four attributes directly, so six gauges on
-// the start page do not mean three hundred renders a second.
+// by setting four attributes directly, so six gauges on the start page do not
+// mean three hundred renders a second. All needles share one clock
+// (lib/clock.ts), and a step nobody would see is not drawn.
 import { memo, useEffect, useId, useLayoutEffect, useMemo, useRef } from "react";
+import { onClock } from "../lib/clock";
 
 const START = 210; // degrees, counter-clockwise from the x axis
 const SWEEP = -240;
+const TRAIL_MS = 450;
+// Of the whole scale: less than a pixel or two on the arc.
+const UNSEEN = 0.003;
 
 function point(cx: number, cy: number, r: number, deg: number) {
   const a = (deg * Math.PI) / 180;
@@ -99,21 +104,25 @@ export const Gauge = memo(function Gauge({
   // Every render draws the needle where it stands, before the screen shows it.
   useLayoutEffect(() => paint(shownRef.current));
 
-  // The needle trails the value: 450 ms, ease out cubic.
+  // The needle trails the value, ease out cubic.
   useEffect(() => {
     const from = shownRef.current;
+    if (Math.abs(target - from) <= (hi - lo) * UNSEEN) {
+      shownRef.current = target;
+      paintRef.current(target);
+      return;
+    }
     const start = performance.now();
-    let frame = 0;
-    const step = (now: number) => {
-      const t = Math.min(1, (now - start) / 450);
+    return onClock((now) => {
+      const t = Math.min(1, (now - start) / TRAIL_MS);
       const v = from + (target - from) * (1 - (1 - t) ** 3);
-      shownRef.current = v;
-      paintRef.current(v);
-      if (t < 1) frame = requestAnimationFrame(step);
-    };
-    frame = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(frame);
-  }, [target]);
+      if (t === 1 || Math.abs(v - shownRef.current) >= (hi - lo) * UNSEEN) {
+        shownRef.current = v;
+        paintRef.current(v);
+      }
+      return t < 1;
+    });
+  }, [target, lo, hi]);
 
   const titleSpace = 26;
   const hasWarn = warnFrom !== undefined && warnTo !== undefined && (warnFrom !== 0 || warnTo !== 0);

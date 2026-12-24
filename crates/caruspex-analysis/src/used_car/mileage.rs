@@ -175,3 +175,91 @@ pub(super) fn check_mileage(c: &mut Ctx, input: &UsedCarInput, readings: &[Milea
         }
     }
 }
+
+/// The distance counter of the engine control unit (service 09, InfoType 17)
+/// against the odometer. A hint and never more: the layout of that answer is
+/// unconfirmed, and a new or repaired control unit may start again at zero.
+pub(super) fn check_lifetime(c: &mut Ctx, input: &UsedCarInput, readings: &[MileageReading]) {
+    let Some(counted) = input.lifetime_km else {
+        return;
+    };
+    if readings.is_empty() {
+        c.add(
+            "lifetime_only",
+            Section::Mileage,
+            Level::Info,
+            text(
+                "Strecke seit Neuwagen: %1 km",
+                "Distance since the car was new: %1 km",
+            )
+            .num(counted, 0),
+            text(
+                "So viel hat das Motorsteuergerät gezählt (unbestätigter Wert). Mit dem Tacho vergleichen: Zeigt der Tacho deutlich weniger, nachfragen.",
+                "This is what the engine control unit has counted (unconfirmed value). Compare it with the dashboard: if that shows clearly less, ask why.",
+            ),
+            none(),
+        );
+        return;
+    }
+    let odometer = readings.iter().map(|r| r.km).fold(f64::MIN, f64::max);
+    let tolerance =
+        (odometer * limits::LIFETIME_TOLERANCE_SHARE).max(limits::LIFETIME_TOLERANCE_KM);
+    if counted > odometer + tolerance {
+        c.add(
+            "lifetime_above_odometer",
+            Section::Mileage,
+            Level::Info,
+            text(
+                "Motorsteuergerät hat mehr Kilometer gezählt",
+                "Engine control unit has counted more kilometres",
+            ),
+            text(
+                "Seit Neuwagen hat das Motorsteuergerät %1 km gezählt, der Kilometerstand zeigt %2 km. Das ist ein Hinweis auf einen verstellten Tacho oder ein gebrauchtes Steuergerät, aber kein Beweis: Der gezählte Wert ist unbestätigt.",
+                "Since the car was new the engine control unit has counted %1 km, the mileage shows %2 km. That hints at an altered odometer or a used control unit, but it is no proof: the counted value is unconfirmed.",
+            )
+            .num(counted, 0)
+            .num(odometer, 0),
+            text(
+                "Warum hat das Motorsteuergerät mehr Kilometer gezählt als der Tacho? Wurde eines von beiden getauscht?",
+                "Why has the engine control unit counted more kilometres than the odometer? Was one of them replaced?",
+            ),
+        );
+    } else if counted < odometer - tolerance {
+        c.add(
+            "lifetime_below_odometer",
+            Section::Mileage,
+            Level::Info,
+            text(
+                "Motorsteuergerät hat weniger Kilometer gezählt",
+                "Engine control unit has counted fewer kilometres",
+            ),
+            text(
+                "Seit Neuwagen hat das Motorsteuergerät %1 km gezählt, der Kilometerstand zeigt %2 km. Meist wurde das Steuergerät getauscht oder sein Zähler bei einer Reparatur zurückgesetzt. Der gezählte Wert ist unbestätigt.",
+                "Since the car was new the engine control unit has counted %1 km, the mileage shows %2 km. Usually the control unit was replaced or its counter was reset during a repair. The counted value is unconfirmed.",
+            )
+            .num(counted, 0)
+            .num(odometer, 0),
+            text(
+                "Wurde das Motorsteuergerät getauscht oder neu programmiert, und gibt es dafür eine Rechnung?",
+                "Was the engine control unit replaced or reprogrammed, and is there an invoice for it?",
+            ),
+        );
+    } else {
+        c.add(
+            "lifetime_fits_odometer",
+            Section::Mileage,
+            Level::Good,
+            text(
+                "Zähler seit Neuwagen passt zum Kilometerstand",
+                "Counter since new fits the mileage",
+            ),
+            text(
+                "Das Motorsteuergerät hat %1 km gezählt, der Kilometerstand zeigt %2 km. Der Zähler läuft getrennt vom Tacho. Das spricht für den Kilometerstand, beweist ihn aber nicht.",
+                "The engine control unit has counted %1 km, the mileage shows %2 km. The counter runs separately from the odometer. That speaks for the mileage but does not prove it.",
+            )
+            .num(counted, 0)
+            .num(odometer, 0),
+            none(),
+        );
+    }
+}

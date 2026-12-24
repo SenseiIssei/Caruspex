@@ -201,10 +201,15 @@ fn the_pages_hear_when_the_measurement_ends() {
             .collect()
     };
     sink.take();
+    worker.handle(Job::LiveRun(7));
     worker.handle(Job::StartLive(vec![0x0C]));
-    assert_eq!(states(&sink.take()), [true]);
+    let events = sink.take();
+    assert_eq!(states(&events), [true]);
+    assert_eq!(Collect::named(&events, "live_state")[0]["run"], 7);
     worker.handle(Job::HealthCheck(0));
-    assert_eq!(states(&sink.take()), [false]);
+    let events = sink.take();
+    assert_eq!(states(&events), [false]);
+    assert_eq!(Collect::named(&events, "live_state")[0]["run"], 7);
     // Nothing runs any more, so nothing ends.
     worker.handle(Job::StopLive);
     assert!(states(&sink.take()).is_empty());
@@ -232,17 +237,117 @@ fn live_loop_reads_values_and_stops() {
     worker.handle(Job::StopLive);
     assert!(!worker.live_running());
     let events = sink.take();
-    // One event per tick with all its values, not one per value.
+    // Whole ticks with all their values, not one event per value.
     let ticks = Collect::named(&events, "live_values");
     assert!((1..=3).contains(&ticks.len()), "{ticks:?}");
     assert!(
         ticks
             .iter()
-            .all(|t| t["rows"].as_array().unwrap().len() == 3)
+            .all(|t| t["rows"].as_array().unwrap().len() % 3 == 0)
     );
     let values = Collect::live_rows(&events);
     assert!(values.iter().any(|v| v["pid"] == 0x0C), "{values:?}");
     assert!(values.iter().all(|v| v["time"].as_f64().unwrap() > 0.0));
+}
+
+/// The loop reads every 20 ms, the window hears of it ten times a second:
+/// the first tick at once, what came in since then together, and the rest
+/// with the stop. Every value arrives, with the time it was read at.
+#[test]
+fn the_live_loop_sends_ten_events_a_second_and_loses_nothing() {
+    let (mut worker, sink) = demo_worker();
+    sink.take();
+    let ticks = |worker: &mut Worker, job: Job| {
+        worker.handle(job);
+        for _ in 0..12 {
+            std::thread::sleep(Duration::from_millis(5));
+            worker.poll_tick();
+        }
+        let sent = Collect::named(&sink.take(), "live_values").len();
+        worker.handle(Job::StopLive);
+        (sent, sink.take())
+    };
+    worker.handle(Job::StartLive(vec![0x0C, 0x0D]));
+    worker.poll_tick();
+    let first = sink.take();
+    assert_eq!(Collect::live_rows(&first).len(), 2, "{first:?}");
+    worker.poll_tick();
+    worker.poll_tick();
+    worker.handle(Job::StopLive);
+    let events = sink.take();
+    let rows = Collect::live_rows(&events);
+    assert_eq!(rows.len(), 4, "{events:?}");
+    let time = |n: usize| rows[n]["time"].as_f64().unwrap();
+    assert!(time(0) == time(1) && time(1) < time(2) && time(2) == time(3));
+    // The values come before the word that the loop has ended.
+    let at = |name: &str| events.iter().position(|(e, _)| e == name).unwrap();
+    assert!(at("live_values") < at("live_state"));
+
+    // An acceleration is timed with every value at once.
+    let (sent, _) = ticks(&mut worker, Job::StartTiming(vec![0x0D]));
+    assert_eq!(sent, 12);
+    // Ticks further apart than the gap wait for nothing.
+    let slow = AppSettings {
+        poll_interval_ms: 500,
+        ..AppSettings::default()
+    };
+    worker.apply_settings(slow);
+    let (sent, _) = ticks(&mut worker, Job::StartLive(vec![0x0D]));
+    assert_eq!(sent, 12);
+}
+
+/// The window's way of the log lines: held while the live loop reads.
+#[derive(Default)]
+struct HoldingSink {
+    lines: crate::line_hold::LineHold,
+    shown: Mutex<Vec<usize>>,
+}
+
+impl Sink for HoldingSink {
+    fn emit(&self, event: &str, payload: Value) {
+        if event == "log_line" {
+            self.show(self.lines.add(payload["line"].as_str().unwrap()));
+        }
+    }
+    fn hold_lines(&self, on: bool) {
+        self.lines.set(on);
+    }
+    fn send_lines(&self) {
+        self.show(self.lines.release());
+    }
+}
+
+impl HoldingSink {
+    fn show(&self, lines: Vec<String>) {
+        if !lines.is_empty() {
+            self.shown.lock().unwrap().push(lines.len());
+        }
+    }
+    fn take(&self) -> Vec<usize> {
+        std::mem::take(&mut *self.shown.lock().unwrap())
+    }
+}
+
+/// The raw log writes a line for every request: those of the live loop
+/// reach the window together, and none stays back.
+#[test]
+fn the_log_lines_of_the_live_loop_come_together() {
+    let sink = Arc::new(HoldingSink::default());
+    let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
+    worker.apply_settings(AppSettings::default());
+    worker.handle(Job::OpenTransport {
+        transport: quick_demo(),
+        protocol_order: "6".into(),
+    });
+    worker.handle(Job::StartLive(vec![0x0C, 0x0D]));
+    worker.poll_tick();
+    assert_eq!(sink.take().last(), Some(&1), "the first tick goes at once");
+    worker.poll_tick();
+    worker.poll_tick();
+    assert!(sink.take().is_empty());
+    worker.handle(Job::StopLive);
+    // Both ticks, then the line that the measurement stopped.
+    assert_eq!(sink.take(), [2, 1]);
 }
 
 /// The battery page keeps asking for the voltage and the EV page for its
@@ -402,6 +507,9 @@ fn used_car_check_on_the_demo_car() {
     ] {
         assert!(ids.iter().any(|i| i == id), "{id} missing in {ids:?}");
     }
+    assert!(ids.iter().any(|i| i == "lifetime_fits_odometer"), "{ids:?}");
+    assert_eq!(row["lifetime"]["confirmed"], false);
+    assert!(row["lifetime"]["distanceKm"].as_f64().unwrap() > 48_000.0);
     // Stored faults and open monitors, but nothing hidden: yellow.
     assert_eq!(row["light"], 1, "{ids:?}");
     assert_eq!(row["storedFaults"], 2);
@@ -411,6 +519,32 @@ fn used_car_check_on_the_demo_car() {
     assert!(!row["questions"].as_array().unwrap().is_empty());
     let progress = Collect::named(&events, "used_car_progress");
     assert_eq!(progress.last().unwrap()["percent"], 100);
+}
+
+#[test]
+fn lifetime_values_of_the_demo_car() {
+    let (mut worker, sink) = demo_worker();
+    sink.take();
+    worker.handle(Job::ReadLifetime);
+    let events = sink.take();
+    let row = &Collect::named(&events, "lifetime")[0]["row"];
+    let near = |key: &str, value: f64, margin: f64| {
+        let got = row[key].as_f64().unwrap();
+        assert!((got - value).abs() < margin, "{key}: {got}");
+    };
+    near("consumption", 7.2, 0.1);
+    near("recentConsumption", 6.8, 0.2);
+    near("engineHours", 1148.0, 1.0);
+    near("averageSpeed", 42.0, 0.5);
+}
+
+#[test]
+fn lifetime_values_without_a_car_are_null() {
+    let sink = Arc::new(Collect::default());
+    let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
+    worker.handle(Job::ReadLifetime);
+    let events = sink.take();
+    assert!(Collect::named(&events, "lifetime")[0]["row"].is_null());
 }
 
 #[test]
@@ -458,6 +592,46 @@ fn uds_scan_finds_the_demo_units() {
     let finished = &Collect::named(&events, "uds_scan_finished")[0];
     assert_eq!(finished["present"].as_u64().unwrap() as usize, found.len());
     assert_eq!(finished["cancelled"], false);
+}
+
+/// A protocol typed by hand says nothing about the car: its faults can still
+/// be read, and the scan asks for a new connection.
+#[test]
+fn a_protocol_typed_by_hand_is_not_blamed_on_the_car() {
+    let (mut worker, sink) = demo_worker();
+    worker.handle(Job::SendRaw("ATSP0".into()));
+    sink.take();
+    worker.handle(Job::ReadFaults);
+    let events = sink.take();
+    let faults = Collect::named(&events, "faults");
+    assert!(!faults[0]["rows"].as_array().unwrap().is_empty());
+    worker.handle(Job::ScanUds("".into()));
+    let finished = &Collect::named(&sink.take(), "uds_scan_finished")[0];
+    let note = finished["note"].as_str().unwrap();
+    assert!(note.contains("neu verbinden"), "{note}");
+}
+
+/// The page cannot name an address of its own: only what the last scan found
+/// is cleared.
+#[test]
+fn only_a_unit_of_the_last_scan_is_cleared() {
+    let (mut worker, sink) = demo_worker();
+    sink.take();
+    let clear = |worker: &mut Worker, request: u32, response: u32| {
+        worker.handle(Job::ClearUdsEcu {
+            request,
+            response,
+            extended29: false,
+            name: "Engine".into(),
+        });
+        Collect::named(&sink.take(), "uds_clear_result")[0]["ok"] == true
+    };
+    assert!(!clear(&mut worker, 0x7E0, 0x7E8), "before any scan");
+    worker.handle(Job::ScanUds("".into()));
+    sink.take();
+    assert!(!clear(&mut worker, 0x123, 0x12B));
+    assert!(!clear(&mut worker, 0x7E0, 0x123));
+    assert!(clear(&mut worker, 0x7E0, 0x7E8));
 }
 
 /// The unit that can set off the alarm of an MG is not asked by any scan, the
@@ -679,6 +853,29 @@ fn adapter_probe_and_raw_command() {
     assert!(reply.as_str().unwrap().contains("ELM327"), "{reply}");
 }
 
+// The field for raw commands reads. What writes, clears or hides something
+// gets the reason as its answer, and the codes of the car stay.
+#[test]
+fn raw_commands_only_read() {
+    let (mut worker, sink) = demo_worker();
+    let mut ask = |command: &str| {
+        sink.take();
+        worker.handle(Job::SendRaw(command.into()));
+        let events = sink.take();
+        let replies = Collect::named(&events, "raw_reply");
+        assert_eq!(replies.len(), 1, "{command:?}");
+        replies[0]["reply"].as_str().unwrap().to_string()
+    };
+    let before = ask("03");
+    // The adapter shows headers here: 7E8, the length, then the service.
+    assert!(before.contains("7E80643"), "{before}");
+    for refused in ["04", "0100\r04", "2EF19001", "3101FF00", "ATCAF0", ""] {
+        let reply = ask(refused);
+        assert!(reply.starts_with("Nicht gesendet"), "{refused:?}: {reply}");
+    }
+    assert_eq!(ask("03"), before);
+}
+
 #[test]
 fn custom_values_of_the_demo_pack() {
     let (mut worker, sink) = demo_worker();
@@ -848,14 +1045,12 @@ fn extended_session_values_in_pro_mode_only_and_left_afterwards() {
     assert!(!worker.sessions.any_active());
     sink.take();
     worker.handle(Job::ReadCustom(vec![key]));
+    // What the loop still held back comes first.
     let rows = Collect::live_rows(&sink.take());
+    let row = rows.last().unwrap();
     assert!(
-        rows[0]["reason"]
-            .as_str()
-            .unwrap()
-            .contains("Einstellungen"),
-        "{}",
-        rows[0]
+        row["reason"].as_str().unwrap().contains("Einstellungen"),
+        "{row}"
     );
 }
 
@@ -1074,8 +1269,10 @@ fn kkl_pages_use_tp20_on_the_can_interface() {
     worker.handle(Job::StartBasicSetting(1));
     worker.basic_setting_tick();
     let events = sink.take();
-    let values = &Collect::named(&events, "basic_setting_values")[0]["values"];
-    assert_eq!(values.as_array().unwrap().len(), 1);
+    // Closed over KWP2000: nothing starts, and the page learns why.
+    assert!(!worker.basic_setting_timer.active);
+    assert!(Collect::named(&events, "basic_setting_values").is_empty());
+    assert_eq!(Collect::named(&events, "kkl_message")[0]["isError"], true);
     worker.handle(Job::CloseKkl);
     assert!(!worker.kkl_connected());
 
@@ -1922,16 +2119,12 @@ impl caruspex_protocols::VagDiagnosis for ScanCar {
     fn keep_alive(&mut self) -> Result<(), String> {
         Ok(())
     }
-    fn read_adaptation(
-        &mut self,
-        _: u8,
-    ) -> Result<(i32, Vec<caruspex_protocols::MeasuringValue>), String> {
+    fn read_adaptation(&mut self, _: u8) -> Result<i32, String> {
         Err("no".into())
     }
     fn actuator_test(&mut self) -> Result<String, String> {
         Err("no".into())
     }
-    fn set_basic_setting_session(&mut self, _: u8) {}
     fn try_first_at(&mut self, ecu: caruspex_protocols::Ecu, baud: u32) -> bool {
         if self.kline {
             assert_eq!(baud, 10400);
@@ -2068,6 +2261,21 @@ fn a_panic_in_a_job_ends_the_job_but_not_the_worker() {
 }
 
 #[test]
+fn a_panic_with_an_open_kline_session_ends_it_for_the_pages_too() {
+    let (mut worker, sink) = demo_worker();
+    worker.kwp = Some(Box::new(GroupUnit(Arc::default())));
+    worker.kkl_keep_alive_timer.start();
+    sink.take();
+    worker.guarded(|_| panic!("a decoder bug on a malformed reply"));
+    let events = sink.take();
+    let told = Collect::named(&events, "kkl_connected");
+    assert_eq!(told.len(), 1, "{events:?}");
+    assert_eq!(told[0]["connected"], false);
+    assert!(!worker.kkl_connected());
+    assert!(!worker.kkl_keep_alive_timer.active);
+}
+
+#[test]
 fn a_panic_in_a_scan_still_ends_the_scan() {
     let (mut worker, sink) = demo_worker();
     sink.take();
@@ -2124,16 +2332,12 @@ impl caruspex_protocols::VagDiagnosis for GroupUnit {
     fn keep_alive(&mut self) -> Result<(), String> {
         Ok(())
     }
-    fn read_adaptation(
-        &mut self,
-        _: u8,
-    ) -> Result<(i32, Vec<caruspex_protocols::MeasuringValue>), String> {
+    fn read_adaptation(&mut self, _: u8) -> Result<i32, String> {
         Err("no".into())
     }
     fn actuator_test(&mut self) -> Result<String, String> {
         Err("no".into())
     }
-    fn set_basic_setting_session(&mut self, _: u8) {}
 }
 
 #[test]
@@ -2370,6 +2574,7 @@ fn a_code_that_comes_back_after_one_unit_was_cleared_is_news() {
     car.answers_07(Some("7E80447010300"));
     worker.poll_tick();
     assert_eq!(new_codes(&sink.take()), ["P0300"]);
+    worker.found_units = vec![(0x7E0, 0x7E8, false)];
     worker.handle(Job::ClearUdsEcu {
         request: 0x7E0,
         response: 0x7E8,

@@ -60,7 +60,7 @@ caruspex_cli log --demo --pids 0C,0D,05 --every 500 --seconds 60
 
 ## Atualizações
 
-Em cada instalação o Caruspex pergunta uma vez se deve procurar atualizações. Só depois de um sim pergunta ao GitHub se existe uma versão mais nova, e mais nada. Uma versão nova só é instalada se a assinatura dela bater com a chave embutida no aplicativo. A verificação e a instalação automática podem ser alteradas nas configurações a qualquer momento.
+Em cada instalação o Caruspex pergunta uma vez se deve procurar atualizações. Só depois de um sim pergunta ao GitHub se existe uma versão mais nova, e mais nada. Uma versão nova só é instalada se a assinatura dela bater com uma das duas chaves embutidas no aplicativo. A verificação e a instalação automática podem ser alteradas nas configurações a qualquer momento.
 
 ## Gerenciadores de pacotes
 

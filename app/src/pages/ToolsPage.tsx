@@ -219,7 +219,7 @@ export default function ToolsPage() {
       </Card>
 
       <Card title={tr("Adapter direkt ansprechen")} icon="terminal">
-        <div className="hint">{tr("Für Fortgeschrittene: ELM327-Befehle wie ATI, ATDP oder 0100 direkt senden.")}</div>
+        <div className="hint">{tr("Für Fortgeschrittene: ELM327-Befehle wie ATI, ATDP oder 0100 direkt senden. Erlaubt ist, was nur liest oder den Adapter einstellt.")}</div>
         <div className="tools-raw-line">
           <input
             className="input mono ltr grow"

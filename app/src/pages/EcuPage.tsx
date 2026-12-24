@@ -13,9 +13,10 @@ import { TermStrip } from "../components/Term";
 import { Button, Card, Page, PageHeader, Progress, Select, cx, type Option } from "../components/ui";
 import { translator } from "../i18n";
 import { useAppEvent, useBackendEvent } from "../lib/hooks";
+import { isActive, unitName } from "../lib/unitFaults";
 import { navigate } from "../shell/nav";
 import { findCar } from "../state/garage";
-import { addScan, compareScans, scanUnit } from "../state/scans";
+import { addScan, scanNews, scanUnit } from "../state/scans";
 import { session, useSession } from "../state/session";
 import { shortDateTime } from "./garage/shared";
 import "./EcuPage.css";
@@ -53,11 +54,6 @@ function kindIcon(kind: number): IconName {
 
 // The name from the address list, or, for the generic sweep where the list
 // only knows the address, the name the unit reports itself (DID F197).
-function displayName(r: UdsEcuRow): string {
-  if (r.kind === Kind.Other && r.systemName) return r.systemName;
-  return r.name;
-}
-
 // severityColour() of FaultsPage.cpp; critical is a brighter red there.
 function severityTone(severity: number): string {
   switch (severity) {
@@ -224,11 +220,9 @@ export default function EcuPage() {
     for (const u of session.get().udsLeftOut) text += ` ${tr("Nicht abgefragt: %1 (%2)", u.name, hexId(u.request, false))}.`;
     if (!cancelled) {
       const units = [...found.current.values()].map(scanUnit);
-      const last = findCar(vin)?.scans?.at(-1);
-      if (last && units.length > 0) {
-        const changes = compareScans(last, { when: "", units });
-        const count = (of: "added" | "gone") => changes.reduce((sum, c) => sum + c[of].length, 0);
-        text += ` ${tr("Seit dem Suchlauf vom %1: %2 Fehlercodes neu, %3 weg. Der Vergleich steht in der Garage.", shortDateTime(last.when), count("added"), count("gone"))}`;
+      const news = scanNews(findCar(vin)?.scans ?? [], units);
+      if (news) {
+        text += ` ${tr("Seit dem Suchlauf vom %1: %2 Fehlercodes neu, %3 weg. Der Vergleich steht in der Garage.", shortDateTime(news.when), news.added, news.gone)}`;
       }
       addScan(vin, units);
     }
@@ -335,7 +329,7 @@ export default function EcuPage() {
                 const count = r.dtcs.length;
                 // A BMW keeps hundreds of old entries: only codes failing
                 // now, confirmed or pending count as faults.
-                const active = r.dtcs.filter((d) => d.testFailed || d.confirmed || d.pending).length;
+                const active = r.dtcs.filter(isActive).length;
                 const tone = active > 0 ? "var(--bad)" : count > 0 ? "var(--warn)" : "var(--good)";
                 const summary =
                   active > 0
@@ -356,7 +350,7 @@ export default function EcuPage() {
                         <Icon name={kindIcon(r.kind)} size={18} />
                       </span>
                       <span className="ecu-item-text">
-                        <span className="ecu-item-name">{displayName(r)}</span>
+                        <span className="ecu-item-name">{unitName(r)}</span>
                         <span className="ecu-item-sub">
                           <span className="mono ltr">{hexId(r.request, r.extended29)}</span>
                           {"  ·  "}
@@ -374,7 +368,7 @@ export default function EcuPage() {
         {current ? (
           <Card className="ecu-detail fade-in" key={current.request}>
             <div>
-              <h2 className="page-title ecu-name">{displayName(current)}</h2>
+              <h2 className="page-title ecu-name">{unitName(current)}</h2>
               <div className="hint">
                 {tr("Anfrage %1, Antwort %2", hexId(current.request, current.extended29), hexId(current.response, current.extended29))}
               </div>

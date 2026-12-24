@@ -14,11 +14,11 @@ OBD-II か EOBD のある車なら、エンジンについては使えます：�
 
 ## 自分の車でテストされていますか？
 
-正直に言うと、まだです。Caruspex はシミュレーションしたコントロールユニットでテストしています。実際のハードウェアでこれまでに確認したもの：STN2232 チップの OBDLink（車なし）と、Audi A6 C5（2001 年）での KKL ケーブル。エンジン、ABS、エアバッグが応答しました。[テストレポート](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml)でぜひ協力してください。
+Caruspex はシミュレーションしたコントロールユニットでテストしています。{{tested-cars}}[テストレポート](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml)でぜひ協力してください。
 
 ## Caruspex で車が壊れることはありますか？
 
-Caruspex は主に読み取りを行います。書き込むのは、事前に確認を取る次の操作だけです。故障コードの消去と、VAG の KKL ケーブル使用時のアクチュエータテストおよびスロットルの基本設定です。コーディングも、書き換えも、適応値の変更も一切しません。運転中には使わないでください。
+Caruspex は主に読み取りを行います。書き込むのは、事前に確認を取る次の操作だけです。故障コードの消去と、VAG の KKL ケーブル使用時のアクチュエータテストおよびスロットルの基本設定（KWP1281 のみ）です。コーディングも、書き換えも、適応値の変更も一切しません。運転中には使わないでください。
 
 ## 走行距離やイモビライザーを変えたり、機能をコーディングしたりできますか？
 
@@ -41,3 +41,7 @@ K-Line の車（ヨーロッパではおよそ 2001 年から 2007 年）は、�
 自分の車のテストレポートを送る、記録を共有する、バグを報告する、翻訳を改善する、などです。翻訳のガイドは [TRANSLATING.md](https://github.com/SenseiIssei/Caruspex/blob/main/translations/TRANSLATING.md) で、設定の **翻訳を改善** ボタンでも開けます。
 
 コードも歓迎します。[CONTRIBUTING.md](https://github.com/SenseiIssei/Caruspex/blob/main/CONTRIBUTING.md)（英語）に、Caruspex のビルド方法と pull request に必要なことが書いてあります。
+
+## 質問や問題がありますか？ {#contact}
+
+[dev@senseiissei.dev](mailto:dev@senseiissei.dev) にメールを送るか、[GitHub](https://github.com/SenseiIssei/Caruspex/issues/new/choose) に書き込んでください。どちらでもかまいません。GitHub の内容は誰でも読めます。共有したくない場合は、車台番号やその他の個人情報を書かないでください。

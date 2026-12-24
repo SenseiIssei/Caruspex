@@ -23,9 +23,11 @@ import { DEFAULT_SETTINGS } from "../api";
 import { confirm } from "../components/Modal";
 import { toast } from "../components/Toast";
 import { t, tn } from "../i18n";
+import { paced } from "../lib/clock";
 import { FrameNotifier } from "../lib/frames";
 import { createStore, emitApp, useStore } from "../lib/store";
 import { warningTone } from "../lib/tone";
+import { withoutGone } from "../lib/unitFaults";
 import { identifyVin, modelKey, type IdentifiedVehicle } from "../lib/vehicleIdentity";
 import { addCheck, addLimits, findCar, garageStore, isoNow, latestOdometer, rememberConnection, serviceStatus, setModel, touchCar } from "./garage";
 import { limitStore } from "./liveLimits";
@@ -162,8 +164,9 @@ export function useSession<S>(selector: (s: SessionState) => S): S {
 export const live = new Map<number, LiveRow>();
 
 // Which keys of `live` changed, for the pages that show them (useLiveRows in
-// state/liveView.ts): told once per animation frame, not once per reading.
-export const liveFrames = new FrameNotifier<number>();
+// state/liveView.ts): told ten times a second at most, not once per reading.
+// Nobody reads digits faster, and every picture costs the whole browser work.
+export const liveFrames = new FrameNotifier<number>(paced(100));
 
 export function liveValue(pid: number, fallback = 0): number {
   return live.get(pid)?.value ?? fallback;
@@ -264,13 +267,27 @@ export function setLink(link: Link, text: string): void {
 
 // --- Garage hand-over ------------------------------------------------------------------
 
+// The last full health check. A lost link ends it on the start page, but when
+// the same car is back with the same codes, the simple rating of the start
+// page does not take its place in the garage.
+let fullCheck: { vin: string; score: number; codes: string; at: number } | null = null;
+
+const codesNow = () => session.get().faults.map((f) => f.code).sort().join();
+
+function scoreForGarage(): number {
+  const { vin, score } = session.get();
+  const full = fullCheck;
+  if (!full || full.vin !== vin || full.codes !== codesNow() || Date.now() - full.at > 15 * 60_000) return score;
+  return full.score;
+}
+
 // Stores the current check in the garage, once VIN and faults are known.
 export function recordCheck(): void {
   const s = session.get();
   if (!s.vin || !s.haveFaults) return;
   addCheck(s.vin, {
     when: isoNow(),
-    score: s.score,
+    score: scoreForGarage(),
     mil: s.status?.mil ?? false,
     openMonitors: readiness(s.status).filter((r) => !r.ready).length,
     odometerKm: live.has(0xa6) ? liveValue(0xa6) : -1,
@@ -359,7 +376,7 @@ async function onVin(vin: string): Promise<void> {
   const car = await identifyVin(vin, findCar(vin)?.model);
   if (session.get().vin !== vin) return;
   session.set({ identity: car });
-  void sayAlarmNotice(car.codeBrand);
+  void sayAlarmNotice(car.codeBrand || car.brand);
   if (car.known) toast(t(MW, "Erkannt: %1", car.title), "success");
   touchCar(vin, car.title, car.subtitle, car.body);
   rememberConnection(vin, session.get().route, session.get().adapter);
@@ -404,6 +421,7 @@ export function startSession(): void {
   started = true;
 
   on("log_line", ({ line }) => showLog(line));
+  on("log_lines", ({ lines }) => lines.forEach(showLog));
   on("busy", ({ active }) => session.set({ busy: active }));
 
   on("connected", ({ adapter, transport, protocol, rawCan, stnBuses, route, j1939, again }) => {
@@ -458,6 +476,7 @@ export function startSession(): void {
   on("faults", ({ rows }) => {
     session.set((s) => ({
       faults: rows,
+      udsEcus: withoutGone(s.udsEcus, s.faults, rows),
       newFaults: s.newFaults.filter((f) => rows.some((r) => r.code === f.code && !r.permanent)),
       haveFaults: true,
     }));
@@ -559,6 +578,7 @@ export function startSession(): void {
       return;
     }
     session.set({ healthFindings: row.findings });
+    fullCheck = { vin: session.get().vin, score: row.score, codes: codesNow(), at: Date.now() };
     const caption = row.grade === 0 ? t(MW, "Gut in Schuss") : row.grade === 1 ? t(MW, "Braucht Pflege") : t(MW, "Bitte ansehen");
     toast(t(MW, "Gesundheitscheck fertig: %1 Punkte.", row.score), row.grade === 0 ? "success" : "warning");
     emitApp("dashboard:health", { score: row.score, caption, findings: row.findings });

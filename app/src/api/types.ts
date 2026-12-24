@@ -251,6 +251,23 @@ export interface UsedCarMileageRow {
   km: number;
 }
 
+// What the car has counted since it was new. Numbers are -1 where the car
+// said nothing.
+export interface LifetimeRow {
+  // Whether the layout of distance and fuel was seen on enough cars.
+  confirmed: boolean;
+  distanceKm: number;
+  fuelLitres: number;
+  // l/100 km.
+  consumption: number;
+  // At most 50 hours of driving, or since the faults were cleared.
+  recentDistanceKm: number;
+  recentConsumption: number;
+  engineHours: number;
+  // km per hour with the engine running.
+  averageSpeed: number;
+}
+
 // Numbers are -1 where the car said nothing.
 export interface UsedCarRow {
   // 0 green, 1 yellow, 2 red.
@@ -264,6 +281,7 @@ export interface UsedCarRow {
   modelYear: number;
   // Engine (PID A6) first, then the other control units.
   mileage: UsedCarMileageRow[];
+  lifetime?: LifetimeRow | null;
   distanceSinceClearKm: number;
   minutesSinceClear: number;
   warmUps: number;
@@ -393,7 +411,6 @@ export interface AppSettings {
   clearAttempts: number;
   confirmClear: boolean;
   // K-Line.
-  basicSettingSession: number;
   basicSettingIntervalMs: number;
   kklEcuAddress: number;
   // Log.
@@ -441,7 +458,6 @@ export const DEFAULT_SETTINGS: AppSettings = {
   speakWarnings: true,
   clearAttempts: 5,
   confirmClear: true,
-  basicSettingSession: 0x85,
   basicSettingIntervalMs: 180,
   kklEcuAddress: 0x01,
   logRaw: true,
@@ -543,6 +559,17 @@ export interface GarageLimits {
   tests: GarageLimitTest[];
 }
 
+export interface GarageBoardTile {
+  value: string;
+  form: string;
+  size: string;
+}
+
+export interface GarageBoard {
+  name: string;
+  tiles: GarageBoardTile[];
+}
+
 export interface GarageCar {
   vin: string;
   name: string;
@@ -566,6 +593,8 @@ export interface GarageCar {
   // whether it had to be turned around; absent without one.
   xrayModel?: string;
   xrayModelTurned?: boolean;
+  // The owner's own boards of live values (state/boards.ts); absent without any.
+  boards?: GarageBoard[];
   // The last way the connection to this car worked; the next connect
   // tries it first.
   connection?: ConnectRoute;
@@ -690,6 +719,8 @@ export interface BrandFamily {
 export interface KklEcuInfo {
   address: number;
   name: string;
+  // The driver lets the output test run there.
+  outputTest: boolean;
 }
 
 // One value of the PID table (data/Pids.h PidValueSpec plus its PID).
@@ -884,6 +915,9 @@ export interface VehicleGenerationInfo {
   // Stable index into the catalog, for passing a generation back.
   id: number;
   brand: string;
+  // The brand to look codes and control units up with, empty when another
+  // maker builds the car.
+  codeBrand: string;
   model: string;
   generation: string;
   yearFrom: number;
@@ -933,6 +967,14 @@ export enum TractionBattery {
   Floor,
 }
 
+// The shape of one body of a generation (data/shapes/): only the values its
+// row sets, by their names there ("cowl", "headlight.width"); yes and no are
+// words. What they mean stands at ShapeSpec in src/xray/shape.ts.
+export interface BodyShape {
+  body: BodyType;
+  values: Record<string, number | string>;
+}
+
 // Shape of a car for the X-ray view: outer dimensions in millimetres and
 // where engine, motors and batteries sit.
 export interface VehicleAnatomy {
@@ -950,7 +992,7 @@ export interface VehicleAnatomy {
   wheelMm: number;
   // True when length or wheelbase come from Wikidata (CC0).
   measured: boolean;
-  dimensionSource: "wikidata" | "manufacturer" | "register" | "typical";
+  dimensionSource: "wikidata" | "manufacturer" | "register" | "estimate" | "typical";
   // The maker's document the values come from (name and year) or the register
   // that filled in values, "" without.
   dimensionDocument: string;
@@ -978,6 +1020,41 @@ export interface VehicleAnatomy {
   // VehicleDiagnosisInfo), 0 when not known.
   socketLocation: number;
   socketSpot: number;
+  // The body of the generation first, then its variants; empty without a row.
+  shapes: BodyShape[];
+}
+
+// One recall of the Dutch (RDW) or the US (NHTSA) authority that concerns
+// cars of a generation (caruspex_vehicles::recalls).
+export interface VehicleRecall {
+  // "nl", "us"
+  country: string;
+  countryName: string;
+  // Language of the official text: "nl", "en".
+  language: string;
+  number: string;
+  // Day the authority was told, "2025-06-20", "" if not known.
+  date: string;
+  // The parts concerned and what can happen, translated.
+  part: string;
+  risk: string;
+  doNotDrive: boolean;
+  parkOutside: boolean;
+  // Built from and to.
+  yearFrom: number;
+  yearTo: number;
+  // The official page, and the official text, shortened.
+  url: string;
+  text: string;
+}
+
+export interface VehicleRecalls {
+  // Day the data was fetched, "2026-12-23".
+  day: string;
+  // Country whose recalls speak for the car's own market.
+  market: string;
+  // Those of the own market first, each newest first.
+  recalls: VehicleRecall[];
 }
 
 // What diagnosis is possible for a generation in a given year.
@@ -1049,6 +1126,8 @@ export interface CatalogMatch {
   year: number;
   confidence: number;
   alternatives: VehicleGenerationInfo[];
+  // Without a generation: the VIN leaves only these few models open.
+  narrowed: boolean;
   reason: string;
 }
 
@@ -1164,7 +1243,8 @@ export interface AdviceInput {
   brand: string;
   // The fault memory has been read; tells "no faults" from "not read".
   faultsRead: boolean;
-  faults: { code: string; kind: string; stored: boolean; ecu: string; text: string }[];
+  // pending says it apart from the wording of kind, which is translated.
+  faults: { code: string; kind: string; stored: boolean; pending?: boolean; ecu: string; text: string }[];
   // null when PID 01 has not been read.
   milOn: boolean | null;
   readiness: { name: string; ready: boolean }[];
@@ -1469,6 +1549,36 @@ export interface TuneCompareBand {
   airGs: TunePair;
   timingDeg: TunePair;
   lambda: TunePair;
+}
+
+// Two saved drives lined up by engine speed, road speed or load.
+export type DriveAxis = "rpm" | "speed" | "load";
+
+export interface DriveFile {
+  file: string;
+  seconds: number;
+  rounds: number;
+}
+
+export interface DriveValue {
+  key: number;
+  name: string;
+  unit: string;
+  // Means over the part of the axis both drives reached.
+  a: number;
+  b: number;
+  // More than the value moves anyway, and nearly everywhere the same way.
+  clear: boolean;
+  // The chart shows at least this much, so that a small difference looks small.
+  leastSpan: number;
+  points: { at: number; a: number | null; b: number | null }[];
+}
+
+export interface DriveComparison {
+  a: DriveFile;
+  b: DriveFile;
+  // The clearest difference first.
+  values: DriveValue[];
 }
 
 export interface TuneComparison {

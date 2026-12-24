@@ -9,13 +9,17 @@ mesure où elles s'appliquent à un logiciel libre et non commercial.
 
 - **Nom** : Caruspex, l'application `caruspex` et l'outil en ligne de commande `caruspex_cli`, pour Windows, Linux
   et macOS. La version figure dans le nom de chaque téléchargement et dans la liste des changements de chaque version.
+- **Sur le téléphone** : l'application Android est un fichier (APK) sur la page des versions. L'application pour
+  iPhone et iPad est en test avec TestFlight.
 - **Publié par** : le projet Caruspex sur [GitHub](https://github.com/SenseiIssei/Caruspex), en logiciel libre sous
   licence MIT. Questions et bogues vont dans les [issues](https://github.com/SenseiIssei/Caruspex/issues).
 - **Usage prévu** : lire et expliquer les données de diagnostic des voitures, motos et camions avec votre propre
-  adaptateur, sur votre propre ordinateur. Pas de compte, pas de cloud, pas de pistage ([Confidentialité](privacy.md)).
-- **Propriétés de sécurité** : la lecture ne modifie jamais rien dans la voiture, et tout ce qui fait agir la
-  voiture demande d'abord une confirmation. Une mise à jour n'est installée que si sa signature correspond à la clé
-  intégrée à l'application. Caruspex n'ouvre aucun port réseau et n'exécute aucun code venant de fichiers ou d'internet.
+  adaptateur, sur votre propre ordinateur. Pas de compte, pas de cloud, pas de pistage
+  ([Confidentialité](privacy.md)).
+- **Propriétés de sécurité** : la lecture ne modifie jamais rien dans la voiture, et tout ce qui fait agir la voiture
+  demande d'abord une confirmation. Une mise à jour n'est installée que si sa signature correspond à l'une des deux
+  clés intégrées à l'application. Caruspex n'ouvre aucun port réseau et n'exécute aucun code venant de fichiers ou
+  d'internet.
 
 ## Signaler une faille {#report}
 
@@ -67,7 +71,10 @@ somme à comparer avec la ligne de `SHA256SUMS`.
    dossier Applications ; sous Linux en supprimant l'AppImage ou avec `sudo apt remove caruspex`.
 2. Supprimez vos données : le bouton **Ouvrir l'emplacement de stockage** des réglages montre les dossiers des
    réglages, du garage et des rapports de plantage. Supprimez-les. Les enregistrements et rapports que vous avez
-   sauvegardés vous-même se trouvent là où vous les avez mis.
+   sauvegardés vous-même se trouvent là où vous les avez mis. Depuis la version 0.32, il y a aussi le bouton
+   **Supprimer toutes les données** dans les réglages ; utilisez-le avant de désinstaller.
+3. Sur le téléphone, supprimez l'application. Ses données sont supprimées avec elle. Une sauvegarde du téléphone peut
+   encore en contenir une copie.
 
 ## Pour les développeurs et les entreprises {#integrators}
 

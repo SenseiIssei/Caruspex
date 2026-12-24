@@ -12,7 +12,7 @@ use caruspex_net::{KLineKind, Tp20, open_j2534_kline};
 use caruspex_protocols::kwp1281::{ecu_name, known_ecus};
 use caruspex_protocols::{
     Ecu, KLineProtocol, MeasuringValue, SCAN_SECOND_ROUND, SCAN_SECOND_ROUND_BAUD, VagDiagnosis,
-    VagKLine, VagTp20,
+    VagKLine, VagTp20, no_basic_setting,
 };
 use serde_json::json;
 
@@ -117,9 +117,6 @@ impl Worker {
                 return;
             }
         };
-        // The configured session type must be set before basic settings can
-        // be started.
-        kwp.set_basic_setting_session(self.settings.basic_setting_session.clamp(0, 255) as u8);
         let ecu = Ecu::from_address(ecu_address.clamp(0, 255) as u8);
         if let Err(error) = kwp.connect(ecu) {
             drop(kwp);
@@ -154,16 +151,16 @@ impl Worker {
             "kkl_protocol",
             json!({ "protocolName": protocol_name, "isKwp2000": is_kwp2000 }),
         );
-        self.kkl_message(
-            args(
-                &w(
-                    "Verbunden mit %1 über %2. Vor dem Start die Punkte oben prüfen.",
-                    "Connected to %1 via %2. Check the points above before starting.",
-                ),
-                &[&ecu_name(ecu), &protocol_name],
-            ),
-            false,
-        );
+        // Over KWP2000 there is nothing to start.
+        let text = if is_kwp2000 {
+            w("Verbunden mit %1 über %2.", "Connected to %1 via %2.")
+        } else {
+            w(
+                "Verbunden mit %1 über %2. Vor dem Start die Punkte oben prüfen.",
+                "Connected to %1 via %2. Check the points above before starting.",
+            )
+        };
+        self.kkl_message(args(&text, &[&ecu_name(ecu), &protocol_name]), false);
         self.log(args(
             &w("KWP1281 verbunden: %1", "KWP1281 connected: %1"),
             &[&identification.join(" / ")],
@@ -251,6 +248,15 @@ impl Worker {
                 ),
                 true,
             );
+            return;
+        }
+        // The driver refuses it as well; asked here, nothing says it runs.
+        if self
+            .kwp
+            .as_ref()
+            .is_some_and(|k| k.protocol() == KLineProtocol::Kwp2000)
+        {
+            self.kkl_message(no_basic_setting(), true);
             return;
         }
         self.basic_setting_group = group;
@@ -556,12 +562,11 @@ impl Worker {
             .as_mut()
             .map(|k| k.read_adaptation(channel.clamp(0, 255) as u8));
         match result {
-            Some(Ok((value, shown))) => {
-                let rows = measured_rows(&shown);
+            Some(Ok(value)) => {
                 self.busy(false);
                 self.emit(
                     "adaptation_result",
-                    json!({ "channel": channel, "value": value, "shown": rows }),
+                    json!({ "channel": channel, "value": value }),
                 );
                 self.kkl_message(
                     args(
@@ -601,18 +606,5 @@ impl Worker {
             Some(Err(error)) => self.kkl_message(error, true),
             None => {}
         }
-    }
-
-    pub(super) fn set_basic_setting_session(&mut self, mode: i32) {
-        if let Some(kwp) = self.kwp.as_mut() {
-            kwp.set_basic_setting_session(mode.clamp(0, 255) as u8);
-        }
-        self.log(args(
-            &w(
-                "Sitzungsart für die Grundeinstellung: 0x%1",
-                "Session type for basic settings: 0x%1",
-            ),
-            &[&format!("{mode:02X}")],
-        ));
     }
 }

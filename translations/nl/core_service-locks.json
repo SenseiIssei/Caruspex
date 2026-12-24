@@ -1,0 +1,7 @@
+{
+ "c-service-locks-1": "Caruspex kan het gasklephuis van deze auto nog niet aanleren. De regeleenheid spreekt KWP2000 en daarvoor is geen veilige manier gedocumenteerd.",
+ "c-service-locks-2": "Header is geen gebruikelijk diagnoseadres: ",
+ "c-service-locks-3": "Niet verzonden: Caruspex opent deze diagnosesessie niet.",
+ "c-service-locks-4": "Niet verzonden: basisinstellingen zijn er alleen voor de motorregeleenheid en alleen met de meetblokken 060 en 098.",
+ "c-service-locks-5": "De uitgangstest is er alleen voor de motor (01), de airconditioning (08) en de centrale elektronica (09). Hij schakelt echte onderdelen en is daarom voor alle andere regeleenheden geblokkeerd."
+}

@@ -1,10 +1,12 @@
 name: Audit
 
 # Known vulnerabilities in the dependencies: RustSec for every crate of
-# Cargo.lock and npm audit for the packages of the interface bundle
-# (tools/audit.py). On every push to main and pull request that changes the
-# dependencies or this check, and once a week, because new advisories appear
-# without any change here. A finding that does not affect Caruspex is
+# Cargo.lock, npm audit for the packages of the interface bundle and osv.dev
+# for the Python and Gradle packages (tools/audit.py). On every push to main
+# and pull request that changes the dependencies or this check, once a week,
+# because new advisories appear without any change here, and for every version
+# tag: build.yml and ios.yml call it and publish nothing before it is green.
+# A finding that does not affect Caruspex is
 # accepted with a reason and an expiry date in tools/audit_exceptions.toml
 # (SECURITY.md, "Dependencies").
 on:
@@ -15,6 +17,9 @@ on:
       - "**/Cargo.toml"
       - "app/package.json"
       - "app/package-lock.json"
+      - "**/*requirements*.txt"
+      - "**/*.gradle"
+      - "**/*.gradle.kts"
       - "tools/audit.py"
       - "tools/audit_exceptions.toml"
       - ".github/workflows/audit.yml"
@@ -24,18 +29,24 @@ on:
       - "**/Cargo.toml"
       - "app/package.json"
       - "app/package-lock.json"
+      - "**/*requirements*.txt"
+      - "**/*.gradle"
+      - "**/*.gradle.kts"
       - "tools/audit.py"
       - "tools/audit_exceptions.toml"
       - ".github/workflows/audit.yml"
   schedule:
     - cron: "41 5 * * 1"
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
 
+# With the name of the calling workflow: on a version tag two of them ask at
+# the same time and must not cancel each other.
 concurrency:
-  group: audit-${{ github.ref }}
+  group: audit-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -53,11 +64,11 @@ jobs:
 
       # A tag instead of the branches stable and nightly, which only set
       # the default of `toolchain`; the channel is named below.
-      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # v1
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
         with:
           toolchain: stable
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "26"
 

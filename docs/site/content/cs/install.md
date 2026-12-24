@@ -60,7 +60,7 @@ caruspex_cli log --demo --pids 0C,0D,05 --every 500 --seconds 60
 
 ## Aktualizace
 
-Při každé instalaci se Caruspex jednou zeptá, zda má hledat aktualizace. Teprve po odpovědi "ano" se zeptá GitHubu, zda existuje novější verze, a nic dalšího. Nová verze se nainstaluje jen tehdy, když její podpis odpovídá klíči zabudovanému v aplikaci. Kontrolu i automatickou instalaci lze kdykoli změnit v nastavení.
+Při každé instalaci se Caruspex jednou zeptá, zda má hledat aktualizace. Teprve po odpovědi "ano" se zeptá GitHubu, zda existuje novější verze, a nic dalšího. Nová verze se nainstaluje jen tehdy, když její podpis odpovídá jednomu ze dvou klíčů zabudovaných v aplikaci. Kontrolu i automatickou instalaci lze kdykoli změnit v nastavení.
 
 ## Správci balíčků
 

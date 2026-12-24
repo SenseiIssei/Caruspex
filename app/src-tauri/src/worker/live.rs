@@ -56,9 +56,14 @@ impl Worker {
     }
 
     /// Whether the loop runs, for the pages: a scan or a check ends it as
-    /// well, not only the page that started it.
+    /// well, not only the page that started it. The number says which start
+    /// or stop of the interface this is about: a busy worker reports an
+    /// older one when the next was asked for long ago.
     fn live_state(&self) {
-        self.emit("live_state", json!({ "running": self.poll_timer.active }));
+        self.emit(
+            "live_state",
+            json!({ "running": self.poll_timer.active, "run": self.live_run }),
+        );
     }
 
     pub(super) fn stop_live(&mut self) {
@@ -75,6 +80,7 @@ impl Worker {
         // Nothing reads the session values any more: back to the default
         // session before the adapter does anything else.
         self.sessions.leave_all(&mut self.elm);
+        self.send_waiting();
         let ran = self.poll_timer.active;
         if ran {
             self.poll_timer.stop();
@@ -93,6 +99,13 @@ impl Worker {
         if !self.obd_ready {
             return;
         }
+        self.sink.hold_lines(true);
+        self.read_tick();
+        self.sink.hold_lines(false);
+        self.end_tick();
+    }
+
+    fn read_tick(&mut self) {
         if self.look_for_new_faults() {
             return;
         }
@@ -102,7 +115,9 @@ impl Worker {
             self.custom_turn = !self.custom_turn;
             if self.custom_turn || self.poll_pids.is_empty() {
                 let keys = self.custom_poll_keys.clone();
-                self.read_custom_now(&keys);
+                let (list, readings) = self.ask_custom(&keys);
+                let rows = Self::reading_rows(&list, readings).0;
+                self.send_polled(rows);
                 return;
             }
         }
@@ -121,8 +136,8 @@ impl Worker {
             self.poll_index = (self.poll_index + 1) % n;
         }
         let values = self.with_obd(|o| o.read_live_batch(&slice, false));
-        let rows: Vec<LiveRow> = values.iter().map(to_row).collect();
-        self.emit_live(&rows);
+        let rows = values.iter().map(to_row).collect();
+        self.send_polled(rows);
     }
 
     // --- Manufacturer and user values (CustomPids) ------------------------------
@@ -163,6 +178,11 @@ impl Worker {
 
     /// Reads custom values and emits them; returns (ok, failed, first error).
     fn read_custom_now(&mut self, keys: &[i32]) -> (usize, usize, String) {
+        let (list, readings) = self.ask_custom(keys);
+        self.emit_readings(&list, readings)
+    }
+
+    fn ask_custom(&mut self, keys: &[i32]) -> (Vec<CustomPid>, Vec<CustomReading>) {
         let list: Vec<CustomPid> = keys.iter().filter_map(|&k| self.find_custom(k)).collect();
         let readings = {
             // The reader restores the normal OBD addressing when it goes out
@@ -173,7 +193,7 @@ impl Worker {
             let mut reader = CustomPidReader::new(&mut self.elm);
             reader.read_all_with(&list, Some(sessions))
         };
-        self.emit_readings(&list, readings)
+        (list, readings)
     }
 
     /// Emits what was read of these values, in the same order; returns
@@ -183,6 +203,16 @@ impl Worker {
         list: &[CustomPid],
         readings: Vec<CustomReading>,
     ) -> (usize, usize, String) {
+        let (rows, ok, bad, first_error) = Self::reading_rows(list, readings);
+        self.emit_live(&rows);
+        (ok, bad, first_error)
+    }
+
+    /// The rows of these readings, and (ok, failed, first error).
+    fn reading_rows(
+        list: &[CustomPid],
+        readings: Vec<CustomReading>,
+    ) -> (Vec<LiveRow>, usize, usize, String) {
         let mut ok = 0;
         let mut bad = 0;
         let mut first_error = String::new();
@@ -215,8 +245,7 @@ impl Worker {
                 }
             }
         }
-        self.emit_live(&rows);
-        (ok, bad, first_error)
+        (rows, ok, bad, first_error)
     }
 
     pub(super) fn read_custom(&mut self, keys: &[i32]) {

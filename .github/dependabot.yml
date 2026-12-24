@@ -14,11 +14,11 @@ updates:
       actions:
         patterns: ["*"]
 
-  # The Python packages of the release job (tools/requirements-release.txt,
-  # exact versions with hashes); the checks themselves need only the
-  # standard library.
+  # The Python packages of the release job (tools/requirements-release.txt)
+  # and of the website (docs/site/requirements.txt), exact versions with
+  # hashes; the checks themselves need only the standard library.
   - package-ecosystem: pip
-    directory: /tools
+    directories: [/tools, /docs/site]
     schedule:
       interval: monthly
     commit-message:
@@ -48,6 +48,9 @@ updates:
       - dependency-name: gtk
       - dependency-name: webkit2gtk
       - dependency-name: cairo-rs
+      # The version socket2 and tokio use. A newer one would only be a further
+      # copy next to it, for the same few functions of Windows.
+      - dependency-name: windows-sys
 
   # The interface: React, Vite, TypeScript and the Tauri JavaScript API.
   - package-ecosystem: npm

@@ -4,7 +4,9 @@
 // the page says so at the top. It reads the values only while it is on
 // screen and stops again when left. In full screen only the values and the
 // warnings are left, each as large as its part of the screen allows, also on
-// a phone held sideways.
+// a phone held sideways. For the windscreen the picture is upside down: the
+// device lies flat, its top edge towards the glass, and the reflection turns it
+// the right way round.
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { Icon, type IconName } from "../components/Icon";
 import { Button, Check, EmptyState, Page } from "../components/ui";
@@ -17,6 +19,7 @@ import { WarningTalk, type Spoken } from "../lib/warningTalk";
 import { navigate } from "../shell/nav";
 import { startLive, stopLive } from "../state/liveRun";
 import { useLiveRows } from "../state/liveView";
+import { useAllFaults } from "../state/allFaults";
 import { applySettings, useSession, useSettings } from "../state/session";
 import "./DrivePage.css";
 
@@ -86,12 +89,41 @@ function Big({ caption, reading, decimals, icon }: { caption: string; reading?: 
   );
 }
 
+// Black does not show in the glass, so there is nothing but the figures. A tap
+// anywhere leaves it: no button to be found in a mirrored picture.
+function Glass({ values, warning, onLeave }: { values: Map<number, Reading>; warning?: string; onLeave: () => void }) {
+  const small = (pid: number, decimals: number) => {
+    const r = values.get(pid);
+    return (
+      <span className={r?.warn ? "warn" : undefined}>
+        {r ? localeNumber(r.value, decimals) : "--"}
+        <small className="ltr">{r?.unit ?? ""}</small>
+      </span>
+    );
+  };
+  const speed = values.get(0x0d);
+  return (
+    <button type="button" className="drive-glass num" aria-label={tu("Scheibenanzeige beenden")} onClick={onLeave}>
+      <span className="drive-glass-speed">
+        {speed ? localeNumber(speed.value, 0) : "--"}
+        <small className="ltr">{speed?.unit ?? ""}</small>
+      </span>
+      <span className="drive-glass-row">
+        {small(0x0c, 0)}
+        {small(0x05, 0)}
+        {small(0x42, 1)}
+      </span>
+      {warning ? <span className="drive-glass-warning">{warning}</span> : null}
+    </button>
+  );
+}
+
 export default function DrivePage() {
   const active = usePageActive();
   const connected = useSession((s) => s.connected);
   const linkText = useSession((s) => s.linkText);
   const mil = useSession((s) => s.status?.mil ?? false);
-  const faults = useSession((s) => s.faults.filter((f) => f.stored).length);
+  const faults = useAllFaults().filter((f) => f.stored).length;
   const fresh = useSession((s) => s.newFaults);
   const unread = useSession((s) => s.watchUnread);
   const settings = useSettings();
@@ -117,12 +149,17 @@ export default function DrivePage() {
   // Stays while a lost connection is looked for again: nobody has a hand free
   // to switch it on a second time.
   const [full, setFull] = useState(false);
-  const leave = useCallback(() => setFull(false), []);
-  useBack(full, leave);
-  useEffect(() => (full ? fillScreen(leave) : undefined), [full, leave]);
+  const [glass, setGlass] = useState(false);
+  const alone = full || glass;
+  const leave = useCallback(() => {
+    setFull(false);
+    setGlass(false);
+  }, []);
+  useBack(alone, leave);
+  useEffect(() => (alone ? fillScreen(leave) : undefined), [alone, leave]);
   useEffect(() => {
-    if (!active) setFull(false);
-  }, [active]);
+    if (!active) leave();
+  }, [active, leave]);
 
   // Warnings read aloud, while the page is on screen.
   const link = useSession((s) => s.link);
@@ -147,6 +184,16 @@ export default function DrivePage() {
 
   const warnings = driveWarnings(values, mil, faults, unread && settings.watchFaults);
 
+  if (glass) {
+    const newest = fresh[fresh.length - 1];
+    const warning = !connected
+      ? linkText || t("caruspex::TitleBar", "Nicht verbunden")
+      : newest
+        ? t("caruspex::MainWindow", "Neuer Fehlercode: %1", newest.code)
+        : (warnings.find((w) => w.tone === "var(--bad)") ?? warnings[0])?.text;
+    return <Glass values={values} warning={warning} onLeave={leave} />;
+  }
+
   return (
     <Page className={full ? "drive-page drive-full" : "drive-page"} wide>
       <div className="drive-top">
@@ -154,14 +201,19 @@ export default function DrivePage() {
           <Icon name="alert" size={22} />
           <span>
             {tu(
-              "Nicht während der Fahrt bedienen. Den Rechner sicher befestigen, so dass er nichts verdeckt; den Blick auf der Straße lassen. Bedienen darf nur der Beifahrer oder wer steht.",
+              "Nicht während der Fahrt bedienen. Das Gerät sicher befestigen, so dass es nichts verdeckt; den Blick auf der Straße lassen. Bedienen darf nur der Beifahrer oder wer steht.",
             )}
           </span>
         </div>
         {connected && !full ? (
-          <Button className="drive-enter" icon="maximise" onClick={() => setFull(true)}>
-            {tu("Vollbild")}
-          </Button>
+          <div className="drive-enter">
+            <Button icon="maximise" onClick={() => setFull(true)}>
+              {tu("Vollbild")}
+            </Button>
+            <Button icon="car" onClick={() => setGlass(true)}>
+              {tu("Scheibenanzeige")}
+            </Button>
+          </div>
         ) : null}
       </div>
 
@@ -227,6 +279,11 @@ export default function DrivePage() {
           >
             {tu("Warnungen vorlesen")}
           </Check>
+          {full ? null : (
+            <div className="hint">
+              {tu("Scheibenanzeige: das Gerät flach auf das Armaturenbrett legen, die Oberkante zur Scheibe. Das Bild ist gespiegelt und steht in der Scheibe richtig herum. Tippen beendet sie.")}
+            </div>
+          )}
           {speaking && hasVoice === false ? (
             <div className="hint">{tu("Auf diesem Gerät ist keine Stimme für diese Sprache installiert, die ohne Internet auskommt.")}</div>
           ) : null}

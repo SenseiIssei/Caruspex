@@ -22,7 +22,7 @@ Caruspex je bezplatný diagnostický program pro auta a motorky. Běží na Wind
 3. Najděte svůj adaptér v části [adaptéry a rozhraní](interfaces.md).
 4. V části [soukromí](privacy.md) si přečtěte, co Caruspex ukládá a posílá. Ve zkratce: nic neopustí váš počítač, pokud to sami nesdílíte.
 
-> Caruspex většinou jen čte. Zapisuje, až když se vás zeptá: mazání chybových kódů a přes kabel VAG KKL test akčních členů a základní nastavení škrticí klapky. Nikdy nekóduje řídicí jednotky, nikdy nemění stav tachometru a nikdy nesahá na imobilizér.
+> Caruspex většinou jen čte. Zapisuje, až když se vás zeptá: mazání chybových kódů a přes kabel VAG KKL test akčních členů a základní nastavení škrticí klapky (jen přes KWP1281). Nikdy nekóduje řídicí jednotky, nikdy nemění stav tachometru a nikdy nesahá na imobilizér.
 
 ## Bez instalace
 
@@ -31,4 +31,4 @@ Caruspex je bezplatný diagnostický program pro auta a motorky. Běží na Wind
 
 ## Upřímný stav
 
-Caruspex je postavený podle specifikací a testovaný proti simulovaným řídicím jednotkám, falešným gatewayům a falešným ovladačům. Na skutečném hardwaru zatím vyzkoušeno: OBDLink s čipem STN2232, bez auta, a kabel KKL na Audi A6 C5 (2001), kde odpověděly motor, ABS a airbag. Pokud Caruspex vyzkoušíte na svém autě, pošlete prosím [zprávu o testu](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml): každá zpráva prodlouží seznam otestovaných aut.
+Caruspex je postavený podle specifikací a testovaný proti simulovaným řídicím jednotkám, falešným gatewayům a falešným ovladačům. {{tested-cars}} Pokud Caruspex vyzkoušíte na svém autě, pošlete prosím [zprávu o testu](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml): každá zpráva prodlouží seznam otestovaných aut.

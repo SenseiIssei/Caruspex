@@ -1,0 +1,7 @@
+{
+ "c-service-locks-1": "Caruspex zatím nemůže adaptovat škrticí klapku tohoto auta. Řídicí jednotka používá KWP2000 a pro něj není doložen žádný bezpečný postup.",
+ "c-service-locks-2": "Hlavička není obvyklá diagnostická adresa: ",
+ "c-service-locks-3": "Neodesláno: Caruspex tuto diagnostickou relaci neotevírá.",
+ "c-service-locks-4": "Neodesláno: základní nastavení je dostupné jen pro řídicí jednotku motoru a jen s měřicími bloky 060 a 098.",
+ "c-service-locks-5": "Test akčních členů je dostupný jen pro motor (01), klimatizaci (08) a centrální elektriku (09). Spíná skutečné díly, proto je u všech ostatních řídicích jednotek zablokovaný."
+}

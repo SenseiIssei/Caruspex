@@ -50,6 +50,10 @@ Windows、Linux、macOS で使えるオープンソースの車両診断ソフ�
 **貢献：** コード、翻訳、テストレポートを歓迎します。[CONTRIBUTING.md](CONTRIBUTING.md)（英語）をご覧ください。
 <!-- /contrib -->
 
+<!-- ask -->
+**質問や問題がありますか？** [dev@senseiissei.dev](mailto:dev@senseiissei.dev) にメールを送るか、[GitHub](https://github.com/SenseiIssei/Caruspex/issues/new/choose) に書き込んでください。どちらでもかまいません。GitHub の内容は誰でも読めます。共有したくない場合は、車台番号やその他の個人情報を書かないでください。
+<!-- /ask -->
+
 名前は *haruspex* に由来します。内臓から前兆を読み取った古代ローマの占い師です。Caruspex は車の内臓を読みます。
 
 アプリは 18 の言語に対応しています。画面も、すべての故障コードの文章も同じです。英語、ドイツ語、スペイン語、
@@ -165,7 +169,7 @@ Caruspex は、何がつながっていて、車がどのプロトコルで話�
 ![全コントロールユニット](docs/screenshot-ecus.png)
 
 ### KKL ケーブルでの VW と Audi（KWP1281 と KWP2000）
-- スロットルボディの適応：測定ブロック 060 または 098 での本物の基本設定。
+- スロットルボディの適応：測定ブロック 060 または 098 での本物の基本設定（KWP1281 のみ。KWP2000 と TP 2.0 では、安全な方法が文書で確認できないため、当面は使えません）。
 - ABS、エアバッグ、メーターパネル、コンフォートを含む全コントロールユニットのスキャンと、印刷できるレポート。
 - 適応チャンネルと出力テスト。意図的に読み取り専用です。
 
@@ -239,7 +243,7 @@ KKL ケーブルは K-Line をそのまま通すので、Caruspex 自身がプ�
 | プロトコル | 典型的な対象 | 基本設定 |
 |---|---|---|
 | KWP1281（ブロックプロトコル） | 1.4 MPI エンジン | 専用コマンド（ブロック 0x28） |
-| KWP2000（ISO 14230） | ボッシュ MED の 1.6 FSI | 専用の診断セッションのあと、ブロックを読む |
+| KWP2000（ISO 14230） | ボッシュ MED の 1.6 FSI | 当面は使用不可、安全な方法が文書で確認できない |
 
 適応チャンネルと出力テストは、現在は KWP1281 の経路で実装されています。KWP2000 では、
 アプリは黙って失敗せず、その旨を伝えます。
@@ -290,11 +294,14 @@ KKL ケーブルは K-Line をそのまま通すので、Caruspex 自身がプ�
 
 これまでに Caruspex で実際に試したものを、正直に挙げます。それ以外はすべて規格に沿って作られ、模擬コントロールユニット、偽のゲートウェイ、偽のドライバーでテストされていますが、まだ実車では試していません。
 
-| インターフェース | 車両 | 結果 |
-|---|---|---|
-| FTDI FT232R 搭載の KKL ケーブル（VAG 409.1） | Audi A6 C5 Avant, 2001, 1.8T (AWT) | エンジン、ABS、エアバッグが応答し、識別情報と故障メモリーを読み取り（[#69](https://github.com/SenseiIssei/Caruspex/issues/69)）。全コントロールユニットの検索は 0.24.0 では何も見つからず、0.25.0 で修正済みだが実車では未確認 |
-| STN2232 チップ搭載の OBDLink | なし、車なしでのアダプターのテスト | チップ、ファームウェア、コマンドを正しく認識 |
-| その他すべてのアダプターとインターフェース | | まだ実車では未テスト |
+| 車両 | インターフェース | 動作したもの | 未解決 | バージョンとレポート |
+| --- | --- | --- | --- | --- |
+| Audi A4 B8, 2010, 2.0 TDI (CAHB) | OBD-Diag AGV4000B v1.3 | OBD での車台番号、レディネス、故障 | 個別のコントロールユニット | 0.29.0、[#137](https://github.com/SenseiIssei/Caruspex/issues/137) |
+| Audi A6 C5 Avant, 2001, 1.8T (AWT) | KKL ケーブル、VAG 409.1, FTDI FT232R | • 故障を読み取り：エンジン、ABS、エアバッグ、メーターパネル<br>• 応答あり：イモビライザー<br>• 測定ブロック | • 見つからず：エアコン<br>• 0.30.0 で変更済み、実車ではまだ未確認 | 0.29.0、[#69](https://github.com/SenseiIssei/Caruspex/issues/69) |
+| Audi TT 8N, 1.8T (BAM) | KKL ケーブル、FTDI FT232R | • 故障を読み取り：エンジン、ABS、エアバッグ、メーターパネル<br>• 応答あり：イモビライザー<br>• 測定ブロック | • ときどきしか応答しない：ABS<br>• 見つからず：エアコン<br>• 0.30.0 で変更済み、実車ではまだ未確認 | 0.29.0 ([a2aaf94d](https://github.com/SenseiIssei/Caruspex/commit/a2aaf94d))、[#72](https://github.com/SenseiIssei/Caruspex/issues/72)、[#110](https://github.com/SenseiIssei/Caruspex/issues/110)、[#133](https://github.com/SenseiIssei/Caruspex/issues/133)、ログあり |
+| BMW i4 G26 | ENET ネットワークケーブル | • 28 個のコントロールユニットとその故障<br>• 高電圧バッテリーと走行距離 | このケーブルでの OBD の値 | 0.28.0 ([84e3c5b5](https://github.com/SenseiIssei/Caruspex/commit/84e3c5b5))、[#117](https://github.com/SenseiIssei/Caruspex/issues/117)、[#119](https://github.com/SenseiIssei/Caruspex/issues/119)、ログあり |
+| なし、車なしでのアダプターのテスト | STN2232 チップ搭載の OBDLink | チップ、ファームウェア、コマンドを正しく認識 |  |  |
+|  | その他すべてのアダプターとインターフェース |  | まだ実車では未テスト |  |
 
 ご自分の車で Caruspex を試しましたか？ぜひ[テストレポート](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml)を送ってください。どのレポートもメーカーとインターフェースごとにこの一覧に載ります。
 <!-- /tested -->
@@ -570,7 +577,7 @@ Caruspex は自由な趣味のプロジェクトであり、[MIT ライセンス
 - CAN 信号の定義は [opendbc](https://github.com/commaai/opendbc)（comma.ai）と [model3dbc](https://github.com/joshwardell/model3dbc) から、MIT ライセンス（[data/opendbc](data/opendbc)、[data/tesla](data/tesla)）。
 - Hyundai Ioniq と Kona、Kia e-Niro、Nissan Leaf、Renault Zoe のバッテリー値は OBDb（CC BY-SA 4.0、このパックも同じ）、[Open Vehicle Monitoring System](https://github.com/openvehicles/Open-Vehicle-Monitoring-System-3)、[evDash](https://github.com/nickn17/evDash)（どちらも MIT）に基づきます：[data/pids](data/pids) ([ATTRIBUTION.md](data/pids/ATTRIBUTION.md))。
 - エンジンコードは Wikipedia の記事から、CC BY-SA 4.0（[data/engines](data/engines)、各行に記事と版を記載）。
-- VIN のメーカーコードは [NHTSA vPIC](https://vpic.nhtsa.dot.gov)（パブリックドメイン）と [Wikidata](https://www.wikidata.org)（CC0）で確認済み。[Wikibooks の WMI 一覧](https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_%28VIN_codes%29/World_Manufacturer_Identifier_%28WMI%29) にしかないコードは CC BY-SA 4.0 で、[data/wmi](data/wmi) に分けて置いています。
+- VIN のメーカーコードは [NHTSA vPIC](https://vpic.nhtsa.dot.gov)（パブリックドメイン）と [Wikidata](https://www.wikidata.org)（CC0）で確認済み。[Wikibooks の WMI 一覧](https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_%28VIN_codes%29/World_Manufacturer_Identifier_%28WMI%29) にしかないコードは CC BY-SA 4.0 で、[data/wmi](data/wmi) に分けて置いています。VIN から分かる車種は、ニュージーランド（NZTA Waka Kotahi）、フィンランド（Traficom）、ウクライナ（内務省）、スペイン（DGT）の公開車両登録データの集計によるもので、CC BY です。日本向けの車の車台番号は国土交通省 [MLIT](https://www.mlit.go.jp/jidosha/) の一覧も編集して使っています（公共データ利用規約 第1.0版、Public Data License 1.0）。
 - 車両の寸法は [Wikidata](https://www.wikidata.org) / [RDW Open Data](https://opendata.rdw.nl) から、CC0。
 - SIL Open Font License 1.1 のフォント：JetBrains Mono ([OFL.txt](resources/fonts/OFL.txt)), Inter ([OFL-Inter.txt](resources/fonts/OFL-Inter.txt)), Plus Jakarta Sans ([OFL-PlusJakartaSans.txt](resources/fonts/OFL-PlusJakartaSans.txt))。
 <!-- /legal -->

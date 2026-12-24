@@ -1,0 +1,85 @@
+import { describe, expect, it } from "vitest";
+import type { FaultRow, UdsDtcRow, UdsEcuRow } from "../api";
+import { hasFaults, unitFaults, unitName, withoutGone } from "./unitFaults";
+
+const dtc = (code: string, more: Partial<UdsDtcRow> = {}): UdsDtcRow => ({
+  code,
+  failureText: "",
+  text: `text of ${code}`,
+  testFailed: false,
+  pending: false,
+  confirmed: false,
+  warningLamp: false,
+  ...more,
+});
+
+const unit = (request: number, systemName: string, dtcs: UdsDtcRow[], kind = 17): UdsEcuRow => ({
+  request,
+  response: request + 8,
+  extended29: false,
+  kind,
+  name: `Control unit 0x${request.toString(16)}`,
+  present: true,
+  dtcsRead: true,
+  partNumber: "",
+  softwareVersion: "",
+  hardwareVersion: "",
+  systemName,
+  serial: "",
+  dtcs,
+  note: "",
+});
+
+const obd = (code: string, ecu = "Engine (7E8)"): FaultRow => ({
+  code,
+  kind: "stored",
+  text: "",
+  throttleRelated: false,
+  stored: true,
+  permanent: false,
+  ecu,
+});
+
+describe("the faults of the single units", () => {
+  it("adds what the OBD fault memory does not have, with the unit's own name", () => {
+    const units = [
+      unit(0x7e0, "ECM", [dtc("P0171", { confirmed: true })], 0),
+      unit(0x760, "ABS/ESP 9.3", [dtc("C0035", { testFailed: true, confirmed: true })]),
+      unit(0x737, "AIRBAG 8CH", [dtc("B0001", { pending: true })]),
+    ];
+    expect(unitFaults([obd("P0171")], units).map((f) => [f.code, f.stored, f.ecu])).toEqual([
+      ["C0035", true, "ABS/ESP 9.3"],
+      ["B0001", false, "AIRBAG 8CH"],
+    ]);
+  });
+
+  it("leaves old entries out", () => {
+    const old = unit(0x760, "ABS", [dtc("C0035")]);
+    expect(hasFaults(old)).toBe(false);
+    expect(unitFaults([], [old])).toEqual([]);
+  });
+
+  it("names every unit that reports the same code once", () => {
+    const found = unitFaults([], [
+      unit(0x760, "ABS", [dtc("U0100", { pending: true })]),
+      unit(0x744, "CLIMATE", [dtc("U0100", { confirmed: true })]),
+    ]);
+    expect(found).toHaveLength(1);
+    expect(found[0]).toMatchObject({ ecu: "ABS, CLIMATE", stored: true });
+    const pending = unitFaults([], [unit(0x760, "ABS", [dtc("U0100", { pending: true })])])[0]!;
+    expect(found[0]!.kind).not.toBe(pending.kind);
+  });
+
+  it("keeps the name of the lists where there is one", () => {
+    expect(unitName(unit(0x7e0, "ECM", [], 0))).toBe("Control unit 0x7e0");
+    expect(unitName(unit(0x737, "", []))).toBe("Control unit 0x737");
+  });
+
+  it("drops a cleared engine code from the older scan, and only there", () => {
+    const code = dtc("U0100", { confirmed: true });
+    const units = [unit(0x7e0, "ECM", [code], 0), unit(0x744, "CLIMATE", [code])];
+    const after = withoutGone(units, [obd("U0100")], []);
+    expect(after.map((u) => u.dtcs.length)).toEqual([0, 1]);
+    expect(withoutGone(units, [obd("U0100")], [obd("U0100")])).toBe(units);
+  });
+});

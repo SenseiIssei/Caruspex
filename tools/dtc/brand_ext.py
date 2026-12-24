@@ -32,7 +32,8 @@ brand_codes.csv, separated by ';', lines starting with '#' are comments:
     source    up to four sources, comma separated, so a row can be checked
               again: the NHTSA id of a bulletin, "GM-" and the number of the OBD
               document (GM_DOCS below), or the number of a paper in a recall or
-              an investigation of NHTSA ("RCRIT-14V235-2640", "PE22011-13888").
+              an investigation of NHTSA ("RCRIT-14V235-2640", "PE22011-13888",
+              which is INRD-PE22011-13888P.pdf there).
               All papers of one recall or investigation count as one source
 
 A code that brands.py already lists for the family stays there; this table
@@ -111,7 +112,11 @@ SAAB_DOCS = {
 TOYOTA_DOCS = {"Toyota_Prizm_Vibe"}
 
 # A paper of a recall (kind, campaign, number) or of an investigation at NHTSA.
-_CASE = re.compile(r"^(?:RC[A-Z]+-|RMISC-)?(\d{2}V\d{3}|PE\d{5})-\d{4,5}$")
+_CASE = re.compile(r"^(?:RC[A-Z]+-|RMISC-)?(\d{2}V\d{3}|(?:PE|EA)\d{5})-\d{4,5}$")
+
+# Codes of the throttle itself. The throttle page looks for them, like for those
+# that brands.py marks.
+THROTTLE = {("FORD", code) for code in ("P1120", "P1121", "P1124", "P1125")}
 
 _ARG = re.compile(r"^[A-Z0-9]{1,3}$")
 
@@ -129,6 +134,13 @@ def _check_sources(where: str, fam: str, tier: str, refs: list[str]) -> None:
     assert tier == "single" or independent >= 2, f"{where}: a confirmed code needs two sources"
 
 
+# Codes the generic tables know, but the maker's own bulletins use for something
+# else. Only for texts read in the bulletin; the brand table is looked up first.
+CONTRADICTED = {
+    ("MASERATI", "P2A18"), ("MASERATI", "P2A19"),
+}
+
+
 def _load() -> dict[str, dict[str, Ext]]:
     out: dict[str, dict[str, Ext]] = {}
     with io.open(CSV_PATH, encoding="utf-8", newline="") as f:
@@ -141,7 +153,8 @@ def _load() -> dict[str, dict[str, Ext]]:
         assert re.match(r"^[PCBU][0-3][0-9A-F]{3}$", code), f"{where}: malformed code"
         # Some makers use numbers that SAE keeps for itself. That is taken as the
         # maker writes it, but only where the standard tables give no meaning.
-        assert is_manufacturer(code) or (code not in GENERIC.codes and code not in EXT), \
+        assert is_manufacturer(code) or (code not in GENERIC.codes and code not in EXT) \
+            or (fam, code) in CONTRADICTED, \
             f"{where}: the generic tables already give this code a meaning"
         table = out.setdefault(fam, {})
         assert code not in table, f"{where}: listed twice"

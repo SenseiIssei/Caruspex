@@ -81,6 +81,10 @@ step_generators() {
         $python_bin tools/gen_obdb.py --fixtures &&
         $python_bin tools/gen_dimensions.py &&
         $python_bin tools/gen_dimensions.py --fixtures &&
+        $python_bin tools/coverage.py --selftest &&
+        $python_bin tools/gen_shapes.py --selftest &&
+        $python_bin tools/gen_shapes.py &&
+        $python_bin tools/gen_recalls.py --selftest &&
         $python_bin app/scripts/extract-catalog.py || return 1
     after=$(generated_state)
     if [ "$before" != "$after" ]; then
@@ -134,6 +138,7 @@ steps=(
     "README language bar is current|$python_bin tools/readme_languages.py --check"
     "Documentation website builds|$python_bin docs/site/build.py --check --out ${CARGO_TARGET_DIR:-target}/docs-site"
     "Package manager templates|$python_bin tools/dist_manifests.py --check-templates"
+    "Cyber Resilience Act documents and checks|$python_bin tools/check_cra.py"
     "Interface packages|step_npm_ci"
     "Third party notices are current|$python_bin tools/gen_notices.py --check"
     "Interface build (strict texts)|env I18N_STRICT=1 npm --prefix app run build"

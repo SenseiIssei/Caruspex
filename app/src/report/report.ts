@@ -3,12 +3,15 @@
 // saved as PDF by the backend or printed. The garage file of one car is the
 // second document of this kind.
 import { call } from "../api";
-import type { FaultRow, GarageCar, LiveRow, MonitorRow, ReportExtras, UsedCarRow, UsedCarSection } from "../api";
+import type { FaultRow, GarageCar, LifetimeRow, LiveRow, MonitorRow, ReportExtras, UsedCarRow, UsedCarSection, VehicleRecalls } from "../api";
 import { localeNumber, locale, t } from "../i18n";
 import { fuelLogConsumption, odometerJumps, parseIso, serviceStatus } from "../state/garage";
+import { lifetimeFacts, lifetimeNeedsNote, lifetimeStore, lifetimeTitle, lifetimeUnconfirmed } from "../state/lifetime";
+import { byMarket, recallDanger, recallDate, recallsNotice, recallsSource } from "../state/recalls";
 import { live, readiness, reportFindings, session, type ReadinessRow } from "../state/session";
 
 const R = "caruspex::Report";
+const rc = (de: string, ...args: unknown[]) => t("caruspex::Recalls", de, ...args);
 const tr = (de: string, ...args: unknown[]) => t(R, de, ...args);
 
 // What reportHtml needs to know about the connected car (VehicleState).
@@ -20,6 +23,8 @@ export interface ReportState {
   calibration: string;
   // Odometer from the live values, null if never read.
   odometerKm: number | null;
+  // Null if the car was not asked or gives out none.
+  lifetime: LifetimeRow | null;
   adapter: string;
   transport: string;
   protocol: string;
@@ -76,6 +81,7 @@ export async function collectReportState(): Promise<ReportState> {
     ecuName: s.ecuName,
     calibration: s.calibration,
     odometerKm: live.has(0xa6) ? live.get(0xa6)!.value : null,
+    lifetime: lifetimeStore.get().row,
     adapter: s.adapter,
     transport: s.transport,
     protocol: s.protocol,
@@ -126,6 +132,17 @@ const STYLE =
   "body { font-family: 'Inter', 'Segoe UI', sans-serif; color: #141821; font-size: 10pt; }" +
   "@media screen { html { background: #ffffff; } body { margin: 28px 34px; } }";
 
+// The counters since the car was new, nothing for a car without them.
+function lifetimeHtml(row: LifetimeRow | null | undefined): string {
+  const facts = row ? lifetimeFacts(row) : [];
+  if (!row || facts.length === 0) return "";
+  let h = `<h2>${esc(lifetimeTitle())}</h2><table>`;
+  for (const [name, value] of facts) h += `<tr><td style='width:32%' class='muted'>${esc(name)}</td><td>${esc(value)}</td></tr>`;
+  h += "</table>";
+  if (lifetimeNeedsNote(row)) h += `<p class='muted' style='font-size:8.5pt'>${esc(lifetimeUnconfirmed())}</p>`;
+  return h;
+}
+
 export function reportHtml(state: ReportState, extras: ReportExtras): string {
   let h = "";
   h +=
@@ -171,6 +188,7 @@ export function reportHtml(state: ReportState, extras: ReportExtras): string {
   row(tr("Verbindung"), state.transport);
   row(tr("Protokoll"), state.protocol);
   h += "</table>";
+  h += lifetimeHtml(state.lifetime);
 
   // Findings
   if (extras.findings.length > 0) {
@@ -208,7 +226,9 @@ export function reportHtml(state: ReportState, extras: ReportExtras): string {
     h += `<h2>${esc(tr("Alle Steuergeräte"))}</h2><table><tr><th>${esc(tr("Steuergerät"))}</th><th>${esc(tr("Teilenummer"))}</th><th>${esc(tr("Fehler"))}</th></tr>`;
     for (const e of extras.ecus) {
       const codes = e.dtcs.map((d) => `<span class='code'>${esc(d.code)}</span> ${esc(state.faultTexts[d.code] || d.text)}`);
-      h += `<tr><td>${esc(e.name)}</td><td class='muted'>${esc(e.partNumber)}</td><td>${codes.length === 0 ? esc(tr("keine")) : codes.join("<br/>")}</td></tr>`;
+      // An answer without the fault memory is not an empty fault memory.
+      const none = e.dtcsRead ? tr("keine") : t("caruspex::DashboardPage", "Fehler nicht lesbar");
+      h += `<tr><td>${esc(e.name)}</td><td class='muted'>${esc(e.partNumber)}</td><td>${codes.length === 0 ? esc(none) : codes.join("<br/>")}</td></tr>`;
     }
     for (const u of leftOut) {
       h += `<tr><td>${esc(u.name)}</td><td></td><td>${esc(tr("nicht abgefragt, das kann die Alarmanlage auslösen"))}</td></tr>`;
@@ -403,9 +423,32 @@ export function usedCarLevelLabel(level: number): string {
 const LIGHT_COLOURS = ["#12875a", "#b97a06", "#c93636"];
 const LEVEL_COLOURS = ["#12875a", "#3b6fd8", "#b97a06", "#c93636"];
 
+// So many recalls fit on the page before the list gets longer than the rest.
+const RECALLS_PRINTED = 15;
+
+// The recalls of the generation in its own market, newest first, with what
+// they cannot say.
+function recallsHtml(data: VehicleRecalls): string {
+  const recalls = byMarket(data).own;
+  let h = `<h2>${esc(rc("Rückrufe dieser Baureihe"))}</h2><p class='muted'>${esc(recallsNotice(recalls.length))}</p>`;
+  if (recalls.length > 0) {
+    h += `<table><tr><th>${esc(tr("Datum"))}</th><th>${esc(rc("Bauteil"))}</th><th>${esc(rc("Nummer"))}</th></tr>`;
+    for (const r of recalls.slice(0, RECALLS_PRINTED)) {
+      h +=
+        `<tr><td style='width:16%'>${esc(recallDate(r))}</td>` +
+        `<td><b>${esc(r.part)}</b><br/><span class='muted'>${esc(recallDanger(r))}</span></td>` +
+        `<td style='width:26%'>${esc(r.number)}<br/><span class='muted'>${esc(r.countryName)}</span></td></tr>`;
+    }
+    h += "</table>";
+  }
+  const left = data.recalls.length - Math.min(recalls.length, RECALLS_PRINTED);
+  if (left > 0) h += `<p class='muted'>${esc(rc("%1 weitere zeigt Caruspex auf der Fahrzeugseite.", left))}</p>`;
+  return h + `<p class='muted' style='font-size:8.5pt'>${esc(recallsSource(data.day))}</p>`;
+}
+
 // The document for the purchase: what the car said at the viewing, the
 // questions for the seller and room for both signatures.
-export function usedCarHtml(row: UsedCarRow, when: Date): string {
+export function usedCarHtml(row: UsedCarRow, when: Date, recalls: VehicleRecalls | null = null): string {
   let h =
     "<html><head><meta charset='utf-8'><style>" +
     STYLE +
@@ -465,6 +508,7 @@ export function usedCarHtml(row: UsedCarRow, when: Date): string {
   if (row.healthScore >= 0) fact(t("caruspex::MainWindow", "Gesundheitscheck"), uc("%1 von 100 Punkten", row.healthScore));
   if (row.batterySoh >= 0) fact(t("caruspex::EvPage", "Akkugesundheit"), `${localeNumber(row.batterySoh, 0)} %`);
   h += "</table>";
+  h += lifetimeHtml(row.lifetime);
 
   if (row.questions.length > 0) {
     h += `<h2>${esc(uc("Fragen an den Verkäufer"))}</h2><ol>`;
@@ -484,6 +528,8 @@ export function usedCarHtml(row: UsedCarRow, when: Date): string {
     }
   }
   h += "</table>";
+
+  if (recalls) h += recallsHtml(recalls);
 
   if (row.notChecked.length > 0) {
     h += `<h2>${esc(t(HP, "Nicht geprüft"))}</h2>`;

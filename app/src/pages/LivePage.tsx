@@ -18,6 +18,8 @@ import type { TermId } from "../lib/glossary";
 import { useAppEvent, useBackendEvent, usePageActive } from "../lib/hooks";
 import { outside, type Limit } from "../lib/limits";
 import { LiveStats } from "../lib/liveStats";
+import { pidListCsv } from "../lib/pidList";
+import { ReadingTime } from "../lib/readingTime";
 import { SampleLog } from "../lib/sampleLog";
 import { navigate } from "../shell/nav";
 import { startLive, stopLive, useLiveRun } from "../state/liveRun";
@@ -277,6 +279,7 @@ function CarLivePage() {
   const readings = useRef<TableSource>({ rows: new Map(), stats: new LiveStats(), dirty: false, redraw: null }).current;
   const recorded = useRef(new SampleLog()).current;
   const clockStart = useRef<number | null>(null);
+  const readingTime = useRef(new ReadingTime()).current;
   const listRef = useRef<HTMLDivElement>(null);
   const runningRef = useRef(false);
   const chosen = useRef(new Set<number>());
@@ -421,12 +424,13 @@ function CarLivePage() {
     // Other pages may read more at the same time: that belongs neither in
     // this chart nor in its file.
     const measured = runningRef.current && clockStart.current !== null;
-    const now = measured ? (performance.now() - clockStart.current!) / 1000 : null;
+    const takenAt = readingTime.of(rows);
     for (const row of rows) {
       readings.rows.set(row.pid, row);
       readings.dirty = true;
-      const seconds = chosen.current.has(row.pid) ? now : null;
-      if (row.text || seconds === null) continue; // status values do not belong in the chart
+      if (row.text || !measured || !chosen.current.has(row.pid)) continue; // status values do not belong in the chart
+      const seconds = (takenAt(row) - clockStart.current!) / 1000;
+      if (seconds < 0) continue; // read before this measurement
       if (!row.reason) readings.stats.add(row.pid, row.value);
       if (recordRef.current) {
         recorded.push(seconds, row.pid, row.name, row.value, row.unit);
@@ -505,6 +509,20 @@ function CarLivePage() {
     }
   };
 
+  // Everything this car offers over mode 01, ticked or not.
+  const exportPids = async () => {
+    try {
+      await call("save_text_file", {
+        title: tr("Liste der angebotenen Werte speichern"),
+        suggestedName: tr("angebotene_werte_%1.csv", stamp()),
+        filters: qtFilters(tr("CSV (*.csv)")),
+        content: pidListCsv(tr("PID;Bereich;Messwert;Einheit"), supported, table, tr("Unbekannter Wert")),
+      });
+    } catch {
+      toast(`${tr("Fehler")}: ${tr("Datei lässt sich nicht schreiben.")}`, "error", 6000);
+    }
+  };
+
   const needle = search.trim().toLowerCase();
 
   // The list of values only changes with a tick, a search or the table of
@@ -563,7 +581,7 @@ function CarLivePage() {
       <PageHeader
         eyebrow={tr("Messen")}
         title={tr("Live-Werte")}
-        subtitle={tr("Alles, was das Steuergerät laufend misst, nach Bereichen sortiert. Links ankreuzen, oben starten.")}
+        subtitle={tr("Alles, was das Steuergerät laufend misst, nach Bereichen sortiert. Messwerte ankreuzen, dann die Messung starten.")}
       />
       <TermStrip ids={["pid", "ecu", "stft", "ltft"]} />
 
@@ -576,6 +594,14 @@ function CarLivePage() {
         </Button>
         <Button icon="download" disabled={!canExport} onClick={() => void exportCsv()}>
           {tr("Aufzeichnung speichern")}
+        </Button>
+        <Button
+          icon="download"
+          disabled={!connected || supported.size === 0}
+          title={tr("Alle Werte, die dieses Auto über OBD anbietet, als CSV-Liste. Ohne Fahrgestellnummer.")}
+          onClick={() => void exportPids()}
+        >
+          {tr("Werteliste speichern")}
         </Button>
         <Check checked={record} onChange={setRecord}>
           {tr("mitschreiben")}
@@ -627,7 +653,7 @@ function CarLivePage() {
             </Button>
           }
         >
-          {tr("Links mindestens einen Messwert ankreuzen.")}
+          {tr("Mindestens einen Messwert ankreuzen.")}
         </Modal>
       ) : null}
     </Page>

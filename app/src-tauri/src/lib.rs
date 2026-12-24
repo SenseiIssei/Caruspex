@@ -11,12 +11,16 @@ mod advice;
 mod android;
 mod cli;
 mod commands;
+mod compare;
 mod crash;
 mod garage;
+#[cfg(not(target_os = "ios"))]
+mod https;
 #[cfg(target_os = "ios")]
 mod ios;
 mod kkl_report;
 mod knowledge;
+mod line_hold;
 mod measure;
 mod pdf;
 mod problem;
@@ -31,6 +35,7 @@ mod webview_gtk;
 mod webview_mac;
 #[cfg(windows)]
 mod webview_win;
+mod wipe;
 mod worker;
 
 /// The worker as tests/perf.rs measures it (docs/performance.md). Not an
@@ -55,7 +60,7 @@ use tauri::{AppHandle, Emitter, Manager, WebviewWindowBuilder};
 
 use crate::cli::Cli;
 use crate::measure::{Trip, TripState};
-use crate::rows::{LiveEvent, LiveRow};
+use crate::rows::{LiveEvent, LiveRow, LogLines};
 use crate::settings::AppSettings;
 use crate::worker::{Sink, WorkerHandle};
 
@@ -87,6 +92,7 @@ struct TauriSink {
     trip: Arc<TripState>,
     log_file: Arc<Mutex<Option<(PathBuf, File)>>>,
     problems: Arc<problem::Problems>,
+    lines: line_hold::LineHold,
 }
 
 /// One line into the log file, if one is open, stamped like
@@ -105,12 +111,23 @@ pub fn write_log_line(log_file: &Mutex<Option<(PathBuf, File)>>, line: &str) {
     }
 }
 
+impl TauriSink {
+    fn show_lines(&self, lines: Vec<String>) {
+        if !lines.is_empty() {
+            let _ = self.app.emit("log_lines", LogLines { lines });
+        }
+    }
+}
+
 impl Sink for TauriSink {
     fn emit(&self, event: &str, payload: Value) {
         if event == "log_line"
             && let Some(line) = payload["line"].as_str()
         {
             write_log_line(&self.log_file, line);
+            self.problems.on_event(event, &payload);
+            self.show_lines(self.lines.add(line));
+            return;
         }
         self.problems.on_event(event, &payload);
         commands::on_worker_event(&self.app, event, &payload);
@@ -128,6 +145,14 @@ impl Sink for TauriSink {
     // on_worker_event looks at live values.
     fn live_values(&self, rows: &[LiveRow]) {
         let _ = self.app.emit("live_values", LiveEvent { rows });
+    }
+
+    fn hold_lines(&self, on: bool) {
+        self.lines.set(on);
+    }
+
+    fn send_lines(&self) {
+        self.show_lines(self.lines.release());
     }
 }
 
@@ -322,6 +347,7 @@ pub fn run() {
                 trip: trip.clone(),
                 log_file: log_file.clone(),
                 problems: problems.clone(),
+                lines: line_hold::LineHold::default(),
             });
             let worker = worker::spawn(sink, values.clone());
             app.manage(AppState {
@@ -423,6 +449,9 @@ pub fn run() {
             commands::read_model_file,
             commands::garage_load,
             commands::garage_save,
+            commands::garage_damaged,
+            commands::garage_damaged_seen,
+            commands::delete_all_data,
             commands::list_serial_ports,
             commands::list_j2534_devices,
             commands::list_socketcan_interfaces,
@@ -455,6 +484,7 @@ pub fn run() {
             commands::stop_live,
             commands::send_raw,
             commands::read_monitors,
+            commands::read_lifetime,
             commands::run_health_check,
             commands::run_used_car_check,
             commands::probe_adapter,
@@ -476,6 +506,7 @@ pub fn run() {
             commands::tune_simulate,
             commands::tune_compare_log,
             commands::tune_compare_example,
+            commands::compare_drives,
             commands::ecu_families,
             commands::scan_uds,
             commands::ask_left_out_unit,
@@ -486,7 +517,6 @@ pub fn run() {
             commands::start_basic_setting,
             commands::watch_measuring_group,
             commands::stop_basic_setting,
-            commands::set_basic_setting_session,
             commands::scan_all_ecus,
             commands::scan_bmw,
             commands::clear_bmw_unit,
@@ -514,6 +544,7 @@ pub fn run() {
             commands::catalog_search,
             commands::catalog_size,
             commands::catalog_diagnosis,
+            commands::vehicle_recalls,
             commands::vehicle_anatomy,
             commands::decode_vin,
             commands::match_vin,

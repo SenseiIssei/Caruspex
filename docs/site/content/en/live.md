@@ -10,8 +10,11 @@ The **Live values** page (pro mode) shows what the sensors measure right now. In
 - Odometer, gear, oil temperature, fuel rate, torque, boost, exhaust temperatures, particulate filter, AdBlue, NOx and hybrid battery, as far as the car reports them.
 - A rolling chart for several values at once. Over long windows (up to an hour) the chart thins out old points but keeps every peak and dip.
 - Recording to CSV.
+- The list of values this car offers, saved as CSV with **Save value list**, or with `caruspex_cli pids`.
 - Smallest, average and largest reading for every value, and **your own warning limits**: when a value goes above or below your limit, a message appears on every page, on request with a tone.
 - **New fault codes at once**: while values are running, Caruspex asks for pending faults every 30 seconds. When a new code comes up, a message with a tone appears on every page, often before the engine light comes on. It is off until you switch it on, in **Driving mode** or in the settings under **Live values**.
+- **Boards**: your own boards with the values you care about, each as a number, a round gauge, a bar or a line of the last minute. They are saved per car. Only what is on screen is read.
+- **Windscreen display** in the driving mode: a mirrored picture on black that appears the right way round in the windscreen when the device lies flat on the dashboard.
 
 ## Manufacturer and own values
 
@@ -29,3 +32,5 @@ How many values per second arrive depends on the car and the adapter. CAN cars a
 ## Recording and replay
 
 A whole session with the car can be recorded into a file and played back later without the car, handy for troubleshooting. With **Share recording** a recording can be prepared for the project without personal data, see [privacy](privacy.md).
+
+Two saved drives of the same car can be laid on top of each other on the page **Compare drives**: before and after a repair, for example. Every value is compared where both had the same engine speed, road speed or load, and clear differences come first. Recordings, the CSV of the live values and the CSV of `caruspex_cli log` all work. The files stay on your computer.

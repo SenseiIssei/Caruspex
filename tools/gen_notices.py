@@ -90,17 +90,26 @@ License 1.1 at https://openfontlicense.org.
 | Tesla Model 3 and Y signal definitions | model3dbc, https://github.com/joshwardell/model3dbc | MIT, Copyright (c) 2019 Josh Wardell | data/tesla/LICENSE-model3dbc, data/pids/tesla-model3-y.csv |
 | Engine codes per model generation | Wikipedia articles, the article and revision are named in every row | CC BY-SA 4.0 | data/engines/ (LICENSE) |
 | World manufacturer identifiers (VIN) | NHTSA vPIC, https://vpic.nhtsa.dot.gov (US government work), and Wikidata | public domain, CC0 1.0 | crates/caruspex-vehicles/src/vin.rs |
-| The world manufacturer identifiers that vPIC and Wikidata do not have | the WMI list on Wikibooks, https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_(VIN_codes)/World_Manufacturer_Identifier_(WMI), revision 4686143, by the Wikibooks contributors | CC BY-SA 4.0 | data/wmi/ (LICENSE, ATTRIBUTION.md) |
+| The world manufacturer identifiers that vPIC and Wikidata do not have | the WMI list on Wikibooks, https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_(VIN_codes)/World_Manufacturer_Identifier_(WMI), revisions 4686143 and 4687782, by the Wikibooks contributors; the brands of some factories checked against the vehicle register of Ukraine, https://data.gov.ua (Ministry of Internal Affairs, CC BY, counts only); five codes from the vehicle register of Spain, https://datos.gob.es/es/catalogo/e00003801-microdatos-de-matriculaciones-de-vehiculos-mensual (Origen de los datos: Dirección General de Tráfico, CC BY 4.0) | CC BY-SA 4.0 | data/wmi/ (LICENSE, ATTRIBUTION.md) |
+| Where the VIN holds the model year (Ford, Renault, Dacia, Peugeot, Citroën, Mercedes-Benz, Opel, BMW, Mini, Hyundai, Kia, Honda, Nissan, UD Trucks, Suzuki, Volvo, DAF) | Motor Vehicle Register by NZTA Waka Kotahi, https://opendata-nzta.opendata.arcgis.com, Ajoneuvojen avoin data by Traficom, https://tieto.traficom.fi, and the vehicle register of the Ministry of Internal Affairs of Ukraine, https://data.gov.ua (counts only) | CC BY 4.0 | crates/caruspex-vehicles/src/vin.rs |
+| Models behind the positions of the VIN | NHTSA complaints and vPIC (US government work), RDW open data, Motor Vehicle Register by NZTA Waka Kotahi, https://opendata-nzta.opendata.arcgis.com, and Ajoneuvojen avoin data by Traficom, https://tieto.traficom.fi, the vehicle register of the Ministry of Internal Affairs of Ukraine, https://data.gov.ua, and that of Spain (Origen de los datos: Dirección General de Tráfico), https://datos.gob.es (counts only) | public domain, CC0 1.0, CC BY 4.0 | data/vin/models.csv |
+| Frame numbers of cars built for Japan (code to series) | Motor Vehicle Register by NZTA Waka Kotahi, https://opendata-nzta.opendata.arcgis.com (codes and counts, no single cars); 70 codes of Honda and some of Subaru and Mazda: fuel economy lists of the Ministry of Land, Infrastructure, Transport and Tourism of Japan, https://www.mlit.go.jp/jidosha/, edited; the series is own work | CC BY 4.0; Public Data License 1.0 (Japan) | data/vin/frames.csv |
 | Control unit addresses per brand | own compilation; the addresses, as facts, from opendbc, OVMS, evDash (MIT) and OBDb, https://github.com/OBDb (CC BY-SA 4.0); named per row | MIT | data/ecus/ |
 | Manufacturer fault codes and generic fault codes | own compilation and wording; generic numbering after SAE J2012 / ISO 15031-6; meanings checked against obdex, https://github.com/foerbsnavi/OBDex (data CC0 1.0), GM's OBD descriptions and NHTSA documents; the manufacturer codes in brand_codes.csv from the manufacturer communications in NHTSA's TSB data set, https://static.nhtsa.gov/odi/ffdd/tsbs/ (US government data), the bulletins it lists and GM's OBD documents, see docs/code-sources.md; facts only, no wording taken | MIT (the facts from CC0 and public domain sources) | tools/dtc/ |
 | Exact spot of the OBD socket per model generation | own compilation; the rows marked in the file after Ford service messages in NHTSA's TSB data set (US government data) | MIT | data/obd_sockets.csv |
+| VIN codes of six model generations of the Volkswagen group (Octavia III, Superb III, Felicia, Polo II, Transporter VII, Amarok II) | the open vehicle data of Finland (Traficom, "Ajoneuvojen avoin data", 14 October 2026), https://tieto.traficom.fi/fi/tietotraficom/avoin-data, and the motor vehicle register of New Zealand (NZ Transport Agency Waka Kotahi, March 2026); compared with the Spanish register (Origen de los datos: Dirección General de Tráfico), https://datos.gob.es; only the code per model was taken | CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ | data/vehicles/de_vag.csv |
 | Outer dimensions per model generation | Wikidata, https://www.wikidata.org, and the open data of the Dutch vehicle register (RDW, "Gekentekende voertuigen"), https://opendata.rdw.nl | CC0 1.0 | data/wikidata/, data/rdw/ |
+| Recalls per model generation | the open data of the Dutch vehicle authority RDW, https://opendata.rdw.nl, and the recall files of NHTSA, https://static.nhtsa.gov/odi/ffdd/rcl/ (US government work); matched, shortened and compressed by tools/gen_recalls.py | CC0 1.0, public domain | data/recalls/ (README.md) |
 | First registrations and model years of new model generations | RDW open data (CC0 1.0) and the fuel economy data of the US EPA, https://www.fueleconomy.gov (US government work); named per row | CC0 1.0, public domain | data/vehicles/ |
+| Model generations sold outside Europe and North America, older and rarer ones | Wikipedia articles, the article and revision are named in every row; single rows after open vehicle registers, listed in ATTRIBUTION.md | CC BY-SA 4.0 | data/vehicles/world_*.csv (LICENSE-CC-BY-SA-4.0, ATTRIBUTION.md) |
+| VIN codes of eight model series of Mercedes-Benz (E-Class coupe and convertible, GLE Coupe, CLE, S-Class coupe, GLC Electric, CLA and the Arocs) | the open vehicle data of Finland (Traficom, "Ajoneuvojen avoin data", 14 October 2026), https://tieto.traficom.fi/fi/tietotraficom/avoin-data, and the motor vehicle register of New Zealand (NZ Transport Agency Waka Kotahi, March 2026); compared with the Spanish register (Origen de los datos: Dirección General de Tráfico), https://datos.gob.es; only the code per model was taken | CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ | data/vehicles/de_other.csv, trucks.csv |
 | Rated figures of the BMW N55 engine and the ZF 8HP45 gearbox (tuning simulator) | Wikipedia "BMW N55" and "ZF 8HP transmission", taken as facts with the source named at each value; everything else there is my own assumption | MIT | crates/caruspex-tune/src/spec.rs |
+| Instructions for resetting the service reminder | owner's manuals of the car makers and service sheets of manufacturers in NHTSA's TSB data set (static.nhtsa.gov/odi/tsbs), the document is named at every entry; the documents are copyrighted, only facts were taken (which button, in which order, how long), the wording is my own | MIT | app/src/pages/service/guides.ts |
 | Fonts JetBrains Mono, Inter, Plus Jakarta Sans | https://github.com/JetBrains/JetBrainsMono, https://github.com/rsms/inter, https://github.com/tokotype/PlusJakartaSans | SIL Open Font License 1.1 | resources/fonts/ (OFL.txt, OFL-Inter.txt, OFL-PlusJakartaSans.txt; shipped next to the fonts in the app) |
 
 The adapted data under CC BY-SA 4.0 (the OBDb packs, the battery value packs
-in data/pids, the engine codes and the WMI codes in data/wmi) is itself
+in data/pids, the engine codes, the WMI codes in data/wmi and the model
+generations in data/vehicles/world_*.csv) is itself
 licensed under CC BY-SA 4.0, not under the MIT licence of the code.
 """
 
@@ -389,16 +398,23 @@ def data(notices: Notices) -> None:
         notices.add("data", label, "", "MIT", rel, [(rel, text)])
 
 
-def android(notices: Notices) -> None:
+def android_libraries() -> list[tuple[str, str, str, str]]:
+    """(group:artifact, version, licence, source) of the APK's libraries; tools/sbom.py uses it too."""
     text = open(GRADLE, encoding="utf-8").read()
-    apache = standard_text("Apache-2.0", "")
+    libraries = []
     for coordinate in re.findall(r'^\s*implementation\("([^"]+)"\)', text, re.M):
         group, artifact, version = coordinate.split(":")
         key = f"{group}:{artifact}"
         entry = ANDROID.get(key) or next((v for k, v in ANDROID.items() if k.endswith(".") and group.startswith(k)), None)
         if not entry:
             raise Failure(f"Android library {key}: check its licence and add it to ANDROID in tools/gen_notices.py")
-        licence, source = entry
+        libraries.append((key, version, *entry))
+    return libraries
+
+
+def android(notices: Notices) -> None:
+    apache = standard_text("Apache-2.0", "")
+    for key, version, licence, source in android_libraries():
         if licence == "Apache-2.0":
             texts = [("LICENSE", apache)]
         else:

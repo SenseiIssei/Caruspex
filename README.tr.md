@@ -50,6 +50,10 @@ Caruspex ne bulduğunu gösterir, tek tıklama bağlanır. Okur; arızaları sil
 **Katkıda bulunmak:** kod, çeviriler ve test raporları memnuniyetle karşılanır, bkz. [CONTRIBUTING.md](CONTRIBUTING.md) (İngilizce).
 <!-- /contrib -->
 
+<!-- ask -->
+**Bir soru veya sorun mu var?** [dev@senseiissei.dev](mailto:dev@senseiissei.dev) adresine e-posta yazın ya da [GitHub](https://github.com/SenseiIssei/Caruspex/issues/new/choose) üzerinden yazın, ikisi de olur. GitHub'da yazılanları herkes okuyabilir. Paylaşmak istemiyorsanız şasi numarasını ve diğer özel verileri yazmayın.
+<!-- /ask -->
+
 Ad, bağırsaklardan alametler okuyan Romalı kâhin *haruspex*'ten geliyor. Caruspex ise arabanınkini okur.
 
 Uygulama 18 dilde konuşur; arayüz de her arıza kodu metni de bunlara dahildir: İngilizce, Almanca, İspanyolca,
@@ -165,7 +169,7 @@ adreslemesi, yayın değerlerini dinleme (Tesla), kayıt ve tekrar oynatma.
 ![Tüm kontrol üniteleri](docs/screenshot-ecus.png)
 
 ### KKL kablosuyla VW ve Audi (KWP1281 ve KWP2000)
-- Gaz kelebeği gövdesi adaptasyonu: 060 veya 098 ölçüm bloğundaki gerçek temel ayar.
+- Gaz kelebeği gövdesi adaptasyonu: 060 veya 098 ölçüm bloğundaki gerçek temel ayar (yalnızca KWP1281 ile; KWP2000 ve TP 2.0 ile şimdilik kapalı, çünkü belgelenmiş güvenli bir yol yok).
 - ABS, hava yastığı, gösterge paneli ve konfor dahil tüm kontrol ünitelerini tarama, yazdırılabilir raporla.
 - Adaptasyon kanalları ve çıkış testleri, bilerek salt okunur.
 
@@ -239,7 +243,7 @@ KKL kablosu K-Line'ı ham olarak geçirir, böylece Caruspex protokolü kendisi 
 | Protokol | Tipik olduğu yer | Temel ayarlar |
 |---|---|---|
 | KWP1281 (blok protokolü) | 1.4 MPI motorlar | ayrı komut (blok 0x28) |
-| KWP2000 (ISO 14230) | Bosch MED'li 1.6 FSI | ayrı teşhis oturumu, sonra blok okuma |
+| KWP2000 (ISO 14230) | Bosch MED'li 1.6 FSI | şimdilik kapalı, belgelenmiş güvenli bir yol yok |
 
 Adaptasyon kanalları ve çıkış testleri şu anda KWP1281 yolunda uygulanmıştır; KWP2000'de
 uygulama sessizce başarısız olmak yerine bunu söyler.
@@ -290,11 +294,14 @@ Yaklaşık 2004 ile 2012 arasındaki VW, Audi, Seat ve Skoda modelleri CAN üzer
 
 Caruspex ile şimdiye kadar gerçekten denenenler, dürüstçe listelendi. Geri kalan her şey standartlara göre yapıldı ve taklit kontrol üniteleri, sahte ağ geçitleri ve sahte sürücülerle test edildi, ama henüz gerçek bir araçta denenmedi.
 
-| Arayüz | Araç | Sonuç |
-|---|---|---|
-| FTDI FT232R'li KKL kablosu (VAG 409.1) | Audi A6 C5 Avant, 2001, 1.8T (AWT) | motor, ABS ve hava yastığı yanıt verdi, kimlik bilgisi ve arıza hafızası okundu ([#69](https://github.com/SenseiIssei/Caruspex/issues/69)); tüm kontrol ünitelerini arama 0.24.0'da hiçbir şey bulamadı, 0.25.0'da düzeltildi ama araçta henüz doğrulanmadı |
-| STN2232 çipli OBDLink | yok, araçsız adaptör testi | çip, yazılım ve komutlar tanındı |
-| diğer tüm adaptörler ve arayüzler | | henüz gerçek bir araçta test edilmedi |
+| Araç | Arayüz | Çalışıyor | Henüz açık | Sürüm, rapor |
+| --- | --- | --- | --- | --- |
+| Audi A4 B8, 2010, 2.0 TDI (CAHB) | OBD-Diag AGV4000B v1.3 | OBD üzerinden VIN, hazırlık durumu ve arızalar | tek tek kontrol üniteleri | 0.29.0, [#137](https://github.com/SenseiIssei/Caruspex/issues/137) |
+| Audi A6 C5 Avant, 2001, 1.8T (AWT) | KKL kablosu, VAG 409.1, FTDI FT232R | • okunan arızalar: motor, ABS, hava yastığı, gösterge paneli<br>• yanıt veriyor: immobilizer<br>• ölçüm blokları | • bulunamadı: klima<br>• 0.30.0 sürümünde değiştirildi, araçta henüz doğrulanmadı | 0.29.0, [#69](https://github.com/SenseiIssei/Caruspex/issues/69) |
+| Audi TT 8N, 1.8T (BAM) | KKL kablosu, FTDI FT232R | • okunan arızalar: motor, ABS, hava yastığı, gösterge paneli<br>• yanıt veriyor: immobilizer<br>• ölçüm blokları | • yalnızca bazen yanıt veriyor: ABS<br>• bulunamadı: klima<br>• 0.30.0 sürümünde değiştirildi, araçta henüz doğrulanmadı | 0.29.0 ([a2aaf94d](https://github.com/SenseiIssei/Caruspex/commit/a2aaf94d)), [#72](https://github.com/SenseiIssei/Caruspex/issues/72), [#110](https://github.com/SenseiIssei/Caruspex/issues/110), [#133](https://github.com/SenseiIssei/Caruspex/issues/133), günlükle |
+| BMW i4 G26 | ENET ağ kablosu | • arızalarıyla birlikte 28 kontrol ünitesi<br>• yüksek voltaj bataryası ve kilometre sayacı | bu kablo üzerinden OBD değerleri | 0.28.0 ([84e3c5b5](https://github.com/SenseiIssei/Caruspex/commit/84e3c5b5)), [#117](https://github.com/SenseiIssei/Caruspex/issues/117), [#119](https://github.com/SenseiIssei/Caruspex/issues/119), günlükle |
+| yok, araçsız adaptör testi | STN2232 çipli OBDLink | çip, yazılım ve komutlar tanındı |  |  |
+|  | diğer tüm adaptörler ve arayüzler |  | henüz gerçek bir araçta test edilmedi |  |
 
 Caruspex'i kendi aracınızda denediniz mi? Lütfen bir [test raporu](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) gönderin: her rapor marka ve arayüze göre bu listeye girer.
 <!-- /tested -->
@@ -570,7 +577,7 @@ Kod MIT lisanslıdır, bkz. [LICENSE](LICENSE). Programlardaki kütüphaneler ve
 - [opendbc](https://github.com/commaai/opendbc) (comma.ai) ve [model3dbc](https://github.com/joshwardell/model3dbc) kaynaklı CAN sinyal tanımları, MIT lisansı ([data/opendbc](data/opendbc), [data/tesla](data/tesla)).
 - Hyundai Ioniq ve Kona, Kia e-Niro, Nissan Leaf ve Renault Zoe için batarya değerleri OBDb (CC BY-SA 4.0, bu paketler gibi), [Open Vehicle Monitoring System](https://github.com/openvehicles/Open-Vehicle-Monitoring-System-3) ve [evDash](https://github.com/nickn17/evDash) (ikisi de MIT) kaynaklıdır: [data/pids](data/pids) ([ATTRIBUTION.md](data/pids/ATTRIBUTION.md)).
 - Wikipedia makalelerinden motor kodları, CC BY-SA 4.0 ([data/engines](data/engines), her satırda makale ve sürümüyle).
-- VIN üretici kodları [NHTSA vPIC](https://vpic.nhtsa.dot.gov) (kamu malı) ve [Wikidata](https://www.wikidata.org) (CC0) ile doğrulandı; yalnızca [Wikibooks'taki WMI listesinde](https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_%28VIN_codes%29/World_Manufacturer_Identifier_%28WMI%29) yer alan kodlar CC BY-SA 4.0 lisanslıdır ve ayrı olarak [data/wmi](data/wmi) içinde durur.
+- VIN üretici kodları [NHTSA vPIC](https://vpic.nhtsa.dot.gov) (kamu malı) ve [Wikidata](https://www.wikidata.org) (CC0) ile doğrulandı; yalnızca [Wikibooks'taki WMI listesinde](https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_%28VIN_codes%29/World_Manufacturer_Identifier_%28WMI%29) yer alan kodlar CC BY-SA 4.0 lisanslıdır ve ayrı olarak [data/wmi](data/wmi) içinde durur. VIN'den bulunan modeller, Yeni Zelanda (NZTA Waka Kotahi), Finlandiya (Traficom), Ukrayna (İçişleri Bakanlığı) ve İspanya'nın (DGT) açık araç sicillerindeki sayımlardan gelir, CC BY; Japonya için üretilen araçların şasi numaraları ayrıca Japonya ulaştırma bakanlığının listelerinden alınıp düzenlenmiştir [MLIT](https://www.mlit.go.jp/jidosha/), Public Data License 1.0.
 - [Wikidata](https://www.wikidata.org) / [RDW Open Data](https://opendata.rdw.nl) kaynaklı araç ölçüleri, CC0.
 - SIL Open Font License 1.1 lisanslı yazı tipleri: JetBrains Mono ([OFL.txt](resources/fonts/OFL.txt)), Inter ([OFL-Inter.txt](resources/fonts/OFL-Inter.txt)), Plus Jakarta Sans ([OFL-PlusJakartaSans.txt](resources/fonts/OFL-PlusJakartaSans.txt)).
 <!-- /legal -->

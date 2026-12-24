@@ -14,9 +14,10 @@
   "country": "Belgium",
   "region": "Europe",
   "modelYear": 1991,
-  "modelYearCertain": true,
+  "modelYearCertain": false,
   "modelYears": [
-    1991
+    1991,
+    2021
   ],
   "checkDigitApplies": false,
   "checkDigitOk": true,
@@ -33,6 +34,7 @@
     "reason": "The manufacturer is unknown, so there is no match in the catalog.",
     "year": 1991,
     "generation": null,
-    "alternatives": []
+    "alternatives": [],
+    "narrowed": false
   }
 }

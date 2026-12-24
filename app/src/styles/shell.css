@@ -348,6 +348,8 @@
 .problem-link { align-self: flex-start; padding: 0; border: 0; background: none; color: var(--text-muted); font-size: var(--text-small); text-align: start; text-decoration: underline; cursor: pointer; }
 .problem-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .report-button { align-self: flex-start; }
+.test-question .segmented { align-self: flex-start; }
+.share-sample.test-report { white-space: pre-wrap; overflow-wrap: anywhere; }
 .problem-list ul { list-style: none; margin: 6px 0; padding: 0; }
 .problem-list li { display: flex; align-items: center; gap: 12px; min-height: 32px; font-size: var(--text-note); }
 .problem-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-muted); }
@@ -494,6 +496,7 @@
   .capsule { position: relative; }
   .capsule::after { content: ""; position: absolute; inset: -8px 0; }
   .tab { padding: 12px 14px; }
+  .segment { min-height: 44px; }
 }
 
 /* --- One page alone on the screen (lib/fullScreen.ts) ------------------------------------- */

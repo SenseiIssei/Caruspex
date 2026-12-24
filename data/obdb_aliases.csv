@@ -21,7 +21,9 @@ Audi-SQ7,Audi,Q7
 Audi-SQ8,Audi,Q8
 Audi-TTS,Audi,TT
 Audi-RS-e-tron,Audi,e-tron GT
+BMW-iX1,BMW,X1
 Ford-F-250,Ford,F-250 Super Duty
+Ford-F-350,Ford,F-250 Super Duty
 Ford-Focus-RS,Ford,Focus
 Ford-Focus-ST,Ford,Focus
 GMC-Yukon-XL,GMC,Yukon
@@ -59,6 +61,13 @@ BMW-2-Series,BMW,2er Active Tourer
 BMW-2-Series,BMW,2er Gran Tourer
 BMW-2-Series,BMW,2er Gran Coupé
 BMW-2-Series-Plug-in-Hybrid,BMW,2er Active Tourer
+BMW-3-Series-eDrive,BMW,3er
+BMW-M2,BMW,2er Coupé
+BMW-M3,BMW,3er
+BMW-M3-CS,BMW,3er
+BMW-M4,BMW,4er
+BMW-M5,BMW,5er
+BMW-X5-M,BMW,X5
 BMW-6-Series-Gran-Coupe,BMW,6er
 BMW-6-Series-Gran-Turismo,BMW,6er Gran Turismo
 BMW-i3s,BMW,i3
@@ -71,3 +80,13 @@ MINI-Hardtop,Mini,Mini
 MINI-Hardtop,Mini,Cooper
 Subaru-Crosstrek,Subaru,XV
 Subaru-Crosstrek,Subaru,Crosstrek
+Hyundai-HB20S,Hyundai,HB20
+Ford-Tourneo,Ford,Transit Custom
+Ford-Territory,Ford,Territory
+Ford-Territory,Ford,Territory (Australia)
+Mazda-B-Series-Pickup,Mazda,B-Serie
+Mitsubishi-Outlander-Sport,Mitsubishi,ASX
+Mitsubishi-RVR,Mitsubishi,ASX
+Suzuki-XL7,Suzuki,Grand Vitara
+Chrysler-300,Chrysler,300C
+MG-MG-GT,MG,GT

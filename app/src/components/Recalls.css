@@ -1,0 +1,9 @@
+/* Recalls of a generation: a list of finding rows, each opens to the official
+   text and the way to the official page. */
+
+.recalls { gap: 10px; }
+.recalls-list { display: flex; flex-direction: column; }
+.recalls-notice { margin: 0; }
+.recalls-more { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 8px 12px 12px; padding-inline-start: 64px; }
+.recalls-text { margin: 0; line-height: 1.5; color: var(--text); overflow-wrap: anywhere; }
+.recalls .finding-title { overflow-wrap: anywhere; }

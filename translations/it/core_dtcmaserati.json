@@ -1,0 +1,18 @@
+{
+ "c-dtcmaserati-1": "Luci di ingombro laterali anteriori",
+ "c-dtcmaserati-2": "Interruttore interno di apertura porta",
+ "c-dtcmaserati-3": "Circuito di comando luce posteriore e stop %1 sinistra",
+ "c-dtcmaserati-4": "Circuito di comando luce posteriore e stop %1 destra",
+ "c-dtcmaserati-5": "Centralina ancora in modalità fabbrica",
+ "c-dtcmaserati-6": "Guasto recuperabile rilevato dal monitoraggio di sicurezza",
+ "c-dtcmaserati-7": "Segnale interno della centralina sospensioni attive",
+ "c-dtcmaserati-8": "Fusibile del modulo corrente ionica bancata %1",
+ "c-dtcmaserati-9": "Modulo serratura porta passeggero",
+ "c-dtcmaserati-10": "Pressione del differenziale a slittamento limitato",
+ "c-dtcmaserati-11": "Mancata accensione, nessuna scintilla nella precamera",
+ "c-dtcmaserati-12": "Mancata accensione, nessuna scintilla alla candela laterale",
+ "c-dtcmaserati-13": "Modulo %1 della batteria ibrida/EV",
+ "c-dtcmaserati-14": "Elettrovalvola alzata variabile valvole (MultiAir)",
+ "c-dtcmaserati-15": "Valvola di scarico attiva",
+ "c-dtcmaserati-16": "bruciato"
+}

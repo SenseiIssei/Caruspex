@@ -9,13 +9,15 @@ commerciale.
 
 - **Nome**: Caruspex, l'app `caruspex` e lo strumento a riga di comando `caruspex_cli`, per Windows, Linux e macOS.
   La versione è nel nome di ogni download e nell'elenco delle modifiche di ogni versione.
+- **Sul telefono**: l'app per Android è un file (APK) nella pagina delle versioni. L'app per iPhone e iPad è in prova
+  tramite TestFlight.
 - **Pubblicato da**: il progetto Caruspex su [GitHub](https://github.com/SenseiIssei/Caruspex), come software libero
   con licenza MIT. Domande ed errori vanno nelle [issue](https://github.com/SenseiIssei/Caruspex/issues).
 - **Scopo**: leggere e spiegare i dati di diagnosi di auto, moto e camion con il proprio adattatore, sul proprio
   computer. Nessun account, nessun cloud, nessun tracciamento ([Privacy](privacy.md)).
 - **Proprietà di sicurezza**: leggere non cambia mai nulla nell'auto, e tutto ciò che fa agire l'auto chiede prima
-  conferma. Un aggiornamento viene installato solo se la sua firma corrisponde alla chiave integrata nell'app.
-  Caruspex non apre porte di rete e non esegue codice da file o da internet.
+  conferma. Un aggiornamento viene installato solo se la sua firma corrisponde a una delle due chiavi integrate
+  nell'app. Caruspex non apre porte di rete e non esegue codice da file o da internet.
 
 ## Segnalare una vulnerabilità {#report}
 
@@ -65,7 +67,10 @@ checksum da confrontare con la riga di `SHA256SUMS`.
    su Linux cancellate l'AppImage oppure usate `sudo apt remove caruspex`.
 2. Cancellate i dati: il pulsante **Apri la cartella di salvataggio** nelle impostazioni mostra le cartelle con le
    impostazioni, il garage e i rapporti di arresto anomalo. Cancellatele. Registrazioni e rapporti salvati da voi
-   restano dove li avete salvati.
+   restano dove li avete salvati. Dalla versione 0.32 c'è anche il pulsante **Elimina tutti i dati**
+   nelle impostazioni; usatelo prima di disinstallare.
+3. Sul telefono eliminate l'app. Così si cancellano anche i suoi dati. Un backup del telefono può contenerne ancora
+   una copia.
 
 ## Per sviluppatori e aziende {#integrators}
 

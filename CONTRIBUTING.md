@@ -26,6 +26,7 @@ conventions in [crates/README.md](crates/README.md).
   it has the last digits of the VIN, the port and adapter addresses and the time of day removed, and the app
   shows what stays before you save it. Never post a full VIN, a number plate or your name.
 - **Report a bug** or **suggest a feature** with the forms under [New issue](https://github.com/SenseiIssei/Caruspex/issues/new/choose).
+  Without a GitHub account, a mail to [dev@senseiissei.dev](mailto:dev@senseiissei.dev) works too.
 - **Improve a translation**: see [translations/TRANSLATING.md](translations/TRANSLATING.md).
 - **Correct the documentation**: the website is built from `docs/site/content/<language>/*.md`.
 - **Report a security problem** privately, as described in [SECURITY.md](SECURITY.md), not in a public issue.
@@ -148,6 +149,7 @@ python tools/gen_wmi.py
 python tools/gen_obdb.py --fixtures
 python tools/gen_dimensions.py
 python tools/gen_dimensions.py --fixtures
+python tools/gen_shapes.py
 python app/scripts/extract-catalog.py
 git status    # nothing may have changed under crates/*/src/generated, the test fixtures or app/src/api/mock/data
 
@@ -155,6 +157,7 @@ python tools/i18n_rust.py --strict
 python tools/readme_languages.py --check
 python docs/site/build.py --check
 python tools/dist_manifests.py --check-templates
+python tools/check_cra.py
 
 npm --prefix app ci
 python tools/gen_notices.py --check
@@ -177,12 +180,16 @@ What else runs in the CI:
   again (`bash tools/smoke_test.sh smoke`). You rarely need these locally.
 - **Android**: an unsigned APK for arm64 (see [docs/android.md](docs/android.md)).
 - **Sanitizers**: AddressSanitizer and Rust's undefined behaviour checks on the modules with `unsafe` code,
-  on nightly. It may fail without blocking a pull request.
+  on a nightly pinned to one day. It does not block a pull request, but a release waits for it.
+- **Cyber Resilience Act**: `python tools/check_cra.py` fails when a document in `docs/cra` is missing or was last
+  read more than ten minor versions ago, when a check that `docs/cra/requirements.md` relies on is gone or may fail
+  unnoticed, when an action is not pinned, or when a new file with dependencies is known to neither the audit nor
+  Dependabot. Its message says what to do.
 - **SBOM**: `python tools/sbom.py --check` builds the software bills of materials (CycloneDX) of every platform
   from `Cargo.lock` and `app/package-lock.json` and checks them; the release attaches them.
-- **Audit** (`.github/workflows/audit.yml`): `python tools/audit.py` looks up every crate and the npm packages of
-  the interface in the RustSec and npm advisory databases, on dependency changes and once a week. It needs
-  `cargo install cargo-audit --locked`. A finding that does not affect Caruspex goes into
+- **Audit** (`.github/workflows/audit.yml`): `python tools/audit.py` looks up every crate, the npm packages of
+  the interface and the Python and Gradle packages in the RustSec, npm and OSV databases, on dependency changes,
+  once a week and before a release. It needs `cargo install cargo-audit --locked` (not with `--osv-only`). A finding that does not affect Caruspex goes into
   `tools/audit_exceptions.toml` with a reason and an expiry date ([SECURITY.md](SECURITY.md#dependencies)).
 
 Pull requests from forks run all of this without any secrets. Signing and the release only run for version
@@ -310,10 +317,16 @@ A diagnostics program can do damage. These rules are not up for discussion in a 
 2. Optional: the exact spot of the OBD socket in `data/obd_sockets.csv`, outer dimensions from the maker's data
    sheet in `data/dimensions_manual.csv` (with the document and its year), engine codes in
    `data/engines/engines.csv` (`tools/gen_engines.py`).
-3. Run `python tools/gen_vehicles.py` and `python app/scripts/extract-catalog.py`, then the tests:
+3. Welcome, but not needed: give the generation its body in the file of the same name in `data/shapes/`: the proportions, lamps and
+   grille of the X-ray view (the columns are explained in the docstring of `tools/gen_shapes.py`, the values at
+   `ShapeSpec` in `app/src/xray/shape.ts`). Work from published dimensions and well known traits, never trace a
+   drawing, a photo or somebody else's 3D model. Without a row the car is drawn with the plain body of its type
+   and era, and `gen_shapes.py` names it.
+4. Run `python tools/gen_vehicles.py`, `python tools/gen_shapes.py` and `python app/scripts/extract-catalog.py`,
+   then the tests:
    `cargo test -p caruspex-vehicles` and `npm --prefix app test` (the X-ray test builds a model of every
    generation).
-4. Look at it: `cargo run -p caruspex-app -- --page "xray-generation:Brand Model Generation"` or the
+5. Look at it: `cargo run -p caruspex-app -- --page "xray-generation:Brand Model Generation"` or the
    **Vehicles** page in pro mode.
 
 ### Add an adapter or a transport
@@ -360,9 +373,14 @@ open an issue first.
 
 ### Report a test on a real car
 
-Use the [test report form](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml). Say
+In the app, **Read everything** on the start page ends with **Make a test report**: it shows the finished report
+and opens the form with it filled in, or a mail. Without the app, use the [test report form](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml). Say
 which adapter and which car, tick what worked, and attach a shared recording if you can. Every report goes into
 the "Tested with" list of the README.
+
+The list is made from `data/tested.json` (the fields are explained in `tools/tested.py`). A car gets in only with an
+issue that says what Caruspex itself did on it, and what did not work is listed too. After a change run
+`python tools/readme_languages.py`, which writes the table into every README; the website takes it from the same file.
 
 ## Pull requests
 

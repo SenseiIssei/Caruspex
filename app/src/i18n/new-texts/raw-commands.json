@@ -1,0 +1,25 @@
+[
+ {
+  "context": "caruspex::ToolsPage",
+  "de": "Für Fortgeschrittene: ELM327-Befehle wie ATI, ATDP oder 0100 direkt senden. Erlaubt ist, was nur liest oder den Adapter einstellt.",
+  "en": "For advanced users: send ELM327 commands such as ATI, ATDP or 0100 directly. Allowed is what only reads or sets up the adapter.",
+  "tr": {
+   "es": "Para avanzados: enviar directamente comandos ELM327 como ATI, ATDP o 0100. Se permite lo que solo lee o ajusta el adaptador.",
+   "fr": "Pour les utilisateurs avancés : envoyer directement des commandes ELM327 comme ATI, ATDP ou 0100. Est autorisé ce qui ne fait que lire ou règle l'adaptateur.",
+   "pt": "Para avançados: enviar diretamente comandos ELM327 como ATI, ATDP ou 0100. É permitido o que só lê ou configura o adaptador.",
+   "it": "Per esperti: inviare direttamente comandi ELM327 come ATI, ATDP o 0100. È ammesso ciò che legge soltanto o imposta l'adattatore.",
+   "nl": "Voor gevorderden: ELM327-commando's zoals ATI, ATDP of 0100 direct versturen. Toegestaan is wat alleen leest of de adapter instelt.",
+   "pl": "Dla zaawansowanych: bezpośrednie wysyłanie poleceń ELM327, np. ATI, ATDP lub 0100. Dozwolone jest to, co tylko odczytuje lub ustawia adapter.",
+   "cs": "Pro pokročilé: přímo posílat příkazy ELM327 jako ATI, ATDP nebo 0100. Povoleno je to, co jen čte nebo nastavuje adaptér.",
+   "ru": "Для опытных: отправлять команды ELM327, например ATI, ATDP или 0100, напрямую. Разрешено то, что только читает или настраивает адаптер.",
+   "uk": "Для досвідчених: надсилати команди ELM327, наприклад ATI, ATDP або 0100, напряму. Дозволено те, що лише читає або налаштовує адаптер.",
+   "tr": "İleri düzey kullanıcılar için: ATI, ATDP veya 0100 gibi ELM327 komutlarını doğrudan gönder. Yalnızca okuyan veya adaptörü ayarlayan komutlara izin verilir.",
+   "ar": "للمتقدمين: إرسال أوامر ELM327 مثل ATI أو ATDP أو 0100 مباشرة. يُسمح بما يقرأ فقط أو يضبط المحوّل.",
+   "zh": "适合高级用户：直接发送 ELM327 命令，例如 ATI、ATDP 或 0100。只允许读取或设置适配器的命令。",
+   "ja": "上級者向け: ATI、ATDP、0100 などの ELM327 コマンドを直接送信します。読み取りだけのもの、またはアダプターを設定するものが使えます。",
+   "ko": "고급 사용자용: ATI, ATDP, 0100 같은 ELM327 명령을 직접 보냅니다. 읽기만 하거나 어댑터를 설정하는 것만 허용됩니다.",
+   "hi": "उन्नत उपयोगकर्ताओं के लिए: ATI, ATDP या 0100 जैसी ELM327 कमांड सीधे भेजें। केवल पढ़ने वाली या अडैप्टर को सेट करने वाली कमांड की अनुमति है।",
+   "id": "Untuk pengguna mahir: kirim perintah ELM327 seperti ATI, ATDP, atau 0100 secara langsung. Yang diizinkan adalah yang hanya membaca atau mengatur adaptor."
+  }
+ }
+]

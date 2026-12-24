@@ -10,8 +10,11 @@ A página **Valores ao vivo** (modo profissional) mostra o que os sensores estã
 - Hodômetro, marcha, temperatura do óleo, consumo de combustível, torque, pressão do turbo, temperaturas do escapamento, filtro de partículas, AdBlue, NOx e bateria híbrida, até onde o carro informa.
 - Um gráfico contínuo para vários valores ao mesmo tempo. Em janelas longas (até uma hora), o gráfico reduz os pontos antigos, mas mantém cada pico e cada vale.
 - Gravação em CSV.
+- A lista de valores que este carro oferece, em CSV com **Salvar lista de valores** ou com `caruspex_cli pids`.
 - Valor mínimo, médio e máximo de cada leitura, e **os seus próprios limites de aviso**: quando um valor fica acima ou abaixo do seu limite, aparece uma mensagem em todas as páginas, com um som se quiser.
 - **Novos códigos de falha na hora**: enquanto os valores são lidos, o Caruspex pergunta por falhas pendentes a cada 30 segundos. Se surgir um código novo, aparece uma mensagem com som em todas as páginas, muitas vezes antes de a luz do motor acender. Vem desativado; ativa-se em **Modo direção** ou nas configurações, em **Valores ao vivo**.
+- **Painéis**: os seus próprios painéis com os valores que lhe interessam, cada um como número, mostrador redondo, barra ou linha do último minuto. São guardados por carro. Só é lido o que está no ecrã.
+- **Vista para para-brisas** no modo de condução: uma imagem espelhada sobre preto que aparece direita no para-brisas quando o dispositivo está deitado no tablier.
 
 ## Valores do fabricante e valores próprios
 
@@ -29,3 +32,5 @@ Quantos valores por segundo chegam depende do carro e do adaptador. Carros com C
 ## Gravação e reprodução
 
 Uma sessão inteira com o carro pode ser gravada num arquivo e reproduzida depois sem o carro, o que ajuda muito para achar defeitos. Com **Compartilhar gravação**, uma gravação pode ser preparada para o projeto sem dados pessoais, veja [privacidade](privacy.md).
+
+Na página **Comparar viagens** é possível sobrepor duas viagens salvas do mesmo carro, por exemplo antes e depois de um reparo. Cada valor é comparado onde as duas tinham a mesma rotação, velocidade ou carga, e as diferenças claras vêm primeiro. Servem gravações, o CSV dos valores ao vivo e o CSV de `caruspex_cli log`. Os arquivos ficam no seu computador.

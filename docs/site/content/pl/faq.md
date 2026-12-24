@@ -14,11 +14,11 @@ Każde auto z OBD-II lub EOBD działa w zakresie silnika: w Europie benzynowe od
 
 ## Czy przetestowano go na moim aucie?
 
-Szczerze: jeszcze nie. Caruspex jest testowany na symulowanych sterownikach. Na prawdziwym sprzęcie sprawdzono do tej pory: OBDLink z układem STN2232, bez samochodu, oraz kabel KKL w Audi A6 C5 (2001), w którym odpowiedziały silnik, ABS i poduszki powietrzne. Pomóż proszę [raportem z testu](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml).
+Caruspex jest testowany na symulowanych sterownikach. {{tested-cars}} Pomóż proszę [raportem z testu](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml).
 
 ## Czy Caruspex może zepsuć mi auto?
 
-Caruspex głównie odczytuje. Zapisuje tylko po zapytaniu cię o zgodę: kasowanie kodów błędów oraz, przez kabel VAG KKL, test elementów wykonawczych i podstawowe ustawienie przepustnicy. Nigdy nie koduje, nigdy nie programuje i nigdy nie zmienia wartości adaptacji. Nie używaj go podczas jazdy.
+Caruspex głównie odczytuje. Zapisuje tylko po zapytaniu cię o zgodę: kasowanie kodów błędów oraz, przez kabel VAG KKL, test elementów wykonawczych i podstawowe ustawienie przepustnicy (tylko przez KWP1281). Nigdy nie koduje, nigdy nie programuje i nigdy nie zmienia wartości adaptacji. Nie używaj go podczas jazdy.
 
 ## Czy może zmienić przebieg, immobilizer albo dokodować funkcje?
 
@@ -41,3 +41,7 @@ Nie. Tylko sprawdzanie aktualizacji pyta GitHuba o najnowszą wersję, i to dopi
 Wyślij raport z testu swojego auta, udostępnij nagranie, zgłaszaj błędy albo popraw tłumaczenie: przewodnik to [TRANSLATING.md](https://github.com/SenseiIssei/Caruspex/blob/main/translations/TRANSLATING.md), a przycisk **Popraw tłumaczenie** w ustawieniach go otwiera.
 
 Kod też jest mile widziany: [CONTRIBUTING.md](https://github.com/SenseiIssei/Caruspex/blob/main/CONTRIBUTING.md) wyjaśnia (po angielsku), jak zbudować Caruspex i czego potrzebuje pull request.
+
+## Pytanie albo problem? {#contact}
+
+Napisz maila na [dev@senseiissei.dev](mailto:dev@senseiissei.dev) albo napisz na [GitHub](https://github.com/SenseiIssei/Caruspex/issues/new/choose)ie, obie drogi są dobre. Na GitHubie każdy może to przeczytać. Nie podawaj numeru VIN ani innych prywatnych danych, jeśli nie chcesz ich udostępniać.

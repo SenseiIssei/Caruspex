@@ -229,6 +229,8 @@ fn packs_cover_only_years_that_can_be_true() {
     assert_eq!(first("Ford-Mustang-Mach-E"), 2021);
     assert_eq!(first("Ford-F-150-Lightning"), 2022);
     assert_eq!(first("Acura-ZDX"), 2024);
+    // A Supra of 1998 is no GR Supra with the electronics of BMW.
+    assert_eq!(first("Toyota-GR-Supra"), 2019);
 }
 
 #[test]
@@ -528,6 +530,123 @@ fn wrong_scalings_of_obdb_are_corrected() {
         }
     }
     assert!(modules > 100, "{modules}");
+}
+
+#[test]
+fn values_that_were_impossible_on_recorded_answers_are_corrected() {
+    let max_t = "High voltage battery, max temperature";
+    let oil = "Engine oil temperature";
+    let shaft = "Automatic transmission output shaft mode, calculated";
+    for (repo, request, name, data, expected) in [
+        ("Polestar-2", "224945", max_t, "000032", Some(10.0)),
+        ("Volvo-XC60", "224945", max_t, "001964", Some(15.0)),
+        ("Volvo-XC40", "224945", max_t, "000032", None),
+        (
+            "Volvo-XC40",
+            "224803",
+            "High voltage battery voltage",
+            "0166",
+            None,
+        ),
+        (
+            "Volvo-XC60",
+            "22D900",
+            "Transmission fluid temperature",
+            "0106",
+            Some(26.2),
+        ),
+        ("Volvo-XC40", "22DA89", "Engine torque", "FF06", Some(-25.0)),
+        ("Volvo-XC40", "22DA89", "Engine torque", "0000", Some(0.0)),
+        ("Volvo-S60", "22EE58", oil, "1F40", Some(80.0)),
+        ("Volvo-S60", "22EE58", oil, "61A6", None),
+        (
+            "Volvo-S60",
+            "224946",
+            "12V battery state of charge",
+            "000E1DC8",
+            Some(92.5128),
+        ),
+        ("Porsche-Cayenne", "2211BE", oil, "0E66", Some(95.5)),
+        ("Porsche-Cayenne", "2211BE", oil, "0009", None),
+        ("Porsche-Cayenne", "2211BE", oil, "FFFE", None),
+        (
+            "Porsche-Panamera",
+            "221151",
+            "Electric motor 1 rpm",
+            "0BB8",
+            Some(1500.0),
+        ),
+        ("Peugeot-508", "22D653", shaft, "0DFF", Some(3583.0)),
+        ("Peugeot-2008", "22D653", shaft, "0B01", Some(2817.0)),
+        (
+            "Renault-Clio",
+            "220207",
+            "Odometer",
+            "0000E15B",
+            Some(57691.0),
+        ),
+        ("Renault-Clio", "220207", "Odometer", "00000000", None),
+        (
+            "Nissan-ARIYA",
+            "2221CC",
+            "DC battery current, plus is charging",
+            "FFF0",
+            Some(-4.0),
+        ),
+        (
+            "Nissan-ARIYA",
+            "229005",
+            "Open circuit voltage",
+            "0F30",
+            Some(388.8),
+        ),
+    ] {
+        let value = named_value(repo, request, name, data);
+        let Some(value) = value else {
+            panic!("{repo} has no {request} {name}");
+        };
+        match (value, expected) {
+            (Some(v), Some(e)) => assert!((v - e).abs() < 1e-6, "{repo} {name}: {v}, not {e}"),
+            (v, e) => assert_eq!(v, e, "{repo} {request} {name}"),
+        }
+    }
+
+    let asks = |repo: &str, request: &str| {
+        obdb_packs()
+            .iter()
+            .filter(|p| p.repo == repo)
+            .flat_map(|p| obdb_pack_pids(&p.id))
+            .any(|p| p.request == request)
+    };
+    // A number no factor explains, and a "gear" that only knows 1 and 2.
+    for (repo, request) in [
+        ("Volvo-S60", "22EE48"),
+        ("Volvo-XC60", "22DA89"),
+        ("Porsche-911", "2211BE"),
+        ("BMW-3-Series", "22D031"),
+        ("Peugeot-508", "22D491"),
+        ("Peugeot-308", "22D429"),
+        ("Nissan-ARIYA", "229003"),
+    ] {
+        assert!(!asks(repo, request), "{repo} {request}");
+    }
+    // The engine of the Macan has a knock sensor under the number of the clutch.
+    let clutch = "Clutch_0 temperature calculated";
+    assert!(asks("Porsche-Macan", "22120F"));
+    assert!(named_value("Porsche-Macan", "22120F", clutch, "0000").is_none());
+    assert!(asks("Peugeot-508", "22D429") && asks("Peugeot-308", "22D491"));
+    // New in OBDb: fuel and oil level of the Peugeot 308 III.
+    assert!(asks("Peugeot-308", "22DBA1") && asks("Peugeot-308", "22DCAE"));
+
+    // The 29-bit units of the Qashqai are those of the one from 2021 on.
+    let high_voltage = |year: i32| {
+        obdb_packs()
+            .iter()
+            .filter(|p| p.repo == "Nissan-Qashqai" && p.covers(year))
+            .flat_map(|p| obdb_pack_pids(&p.id))
+            .any(|p| p.header.starts_with("18DA"))
+    };
+    assert!(!high_voltage(2010) && !high_voltage(2018) && high_voltage(2023));
 }
 
 #[test]
@@ -1088,6 +1207,31 @@ fn the_battery_current_of_the_bz4x_goes_below_zero() {
     ] {
         let answer = [0x06, 0x00, 0x58, 0x14, high, low, 0, 0, 0, 0];
         assert!(approx(equation.evaluate(&answer).unwrap(), amps), "{amps}");
+    }
+}
+
+#[test]
+fn the_battery_current_of_toyota_hybrids_has_a_sign() {
+    for (brand, model, repo) in [
+        ("Lexus", "UX", "Lexus-UX"),
+        ("Toyota", "C-HR", "Toyota-C-HR"),
+        ("Toyota", "Corolla", "Toyota-Corolla"),
+        ("Toyota", "Prius", "Toyota-Prius"),
+        ("Toyota", "Camry", "Toyota-Camry-Hybrid"),
+    ] {
+        // Not every range of years has it, the Prius only from 2017.
+        let current = (2016..=2025)
+            .flat_map(|year| obdb_packs_for(brand, model, year))
+            .filter(|p| p.repo == repo)
+            .flat_map(|p| obdb_pack_pids(&p.id))
+            .find(|p| p.header == "747" && p.request == "221F9A" && p.unit == "A")
+            .unwrap_or_else(|| panic!("{repo}"));
+        let equation = TorqueEquation::new(&current.equation);
+        for (high, low, amps) in [(0x06, 0x3A, 159.4), (0xFF, 0x3B, -19.7)] {
+            let answer = [0x06, 0x00, 0x58, 0x14, high, low, 0, 0, 0, 0];
+            let read = equation.evaluate(&answer).unwrap();
+            assert!(approx(read, amps), "{repo}: {read}");
+        }
     }
 }
 

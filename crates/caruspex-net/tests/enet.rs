@@ -11,10 +11,11 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use caruspex_link::Transport;
+use caruspex_link::{Elm327, HeaderFormat, Transport, split_messages};
 use caruspex_net::enet::{
     DiagAnswer, DiagLink, DoipSession, EnetElm, Flavor, HsfzSession, NetStream, doip, hsfz,
 };
+use caruspex_protocols::extended_request;
 use common::MiniElm;
 
 const VIN: &str = "WBA4J1C50KBM12345";
@@ -379,6 +380,55 @@ fn enet_front_end_elm_dialogue_obd_and_bmw_units_over_a_scripted_car() {
             Some("12.7V")
         );
         assert!(!asked.lock().unwrap().is_empty());
+    }
+}
+
+/// The lines of one answer of the front end.
+fn lines_of(elm: &mut EnetElm, command: &str) -> Vec<String> {
+    elm.write(format!("{command}\r").as_bytes());
+    String::from_utf8(elm.read(100))
+        .unwrap()
+        .split(['\r', '>'])
+        .filter(|l| !l.is_empty())
+        .map(String::from)
+        .collect()
+}
+
+#[test]
+fn enet_front_end_shows_long_answers_whole() {
+    // A line number that starts over after 9 instead of F looks like a lost
+    // line from the eleventh line on (70 bytes); more than 4095 bytes do not
+    // fit in the three digits and twelve bits of the usual length.
+    for length in [69, 70, 180, 4095, 4096, 5000] {
+        let mut payload = vec![0x62, 0xF1, 0x90];
+        payload.extend((3..length).map(|i| (i / 7 + i % 7) as u8));
+        let dme = u16::from(hsfz::ENGINE);
+        let link = || {
+            let mut link = scripted_bmw();
+            link.replies
+                .insert((dme, vec![0x22, 0xF1, 0x90]), payload.clone());
+            Box::new(EnetElm::new(Box::new(link), "ENET test", Flavor::Bmw))
+        };
+        let mut elm = link();
+        lines_of(&mut elm, "ATE0");
+        lines_of(&mut elm, "ATSH7E0");
+        for (headers, format) in [("ATH0", HeaderFormat::None), ("ATH1", HeaderFormat::Can11)] {
+            lines_of(&mut elm, headers);
+            let messages = split_messages(&lines_of(&mut elm, "22F190"), format);
+            assert_eq!(messages.len(), 1, "{length} {headers}");
+            assert!(messages[0].complete, "{length} {headers}");
+            assert!(messages[0].bytes == payload, "{length} {headers}");
+        }
+
+        // The same over the raw frames of the BMW units (6F1).
+        let mut elm = Elm327::new();
+        elm.connect(link(), "6").expect("connects");
+        for command in ["ATSH6F1", "ATCRA612", "ATCAF0"] {
+            assert_eq!(elm.send(command, 500).lines, ["OK"], "{command}");
+        }
+        let reply = extended_request(&mut elm, hsfz::ENGINE, 0xF1, &[0x22, 0xF1, 0x90], 1000);
+        assert_eq!(reply.error, "", "{length}");
+        assert!(reply.payload == payload, "{length}");
     }
 }
 

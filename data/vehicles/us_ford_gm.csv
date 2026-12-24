@@ -11,7 +11,7 @@ Ford,Fiesta,Mk2,1983,1989,hatch,PD,,none,,,,,,
 Ford,Fiesta,Mk3,1989,1997,hatch,PD,,,,,,,,
 Ford,Fiesta,Mk4,1995,2002,hatch,PD,,obd2,,Courier,,,kline,
 Ford,Fiesta,Mk5,2002,2008,hatch,PD,,,dashleft,Fusion,,,,
-Ford,Fiesta,Mk6,2008,2017,hatch,PD,,,dashleft,,,,,
+Ford,Fiesta,Mk6,2008,2019,hatch,PD,,,dashleft,,,,,,
 Ford,Fiesta,Mk7,2017,2023,hatch,PDH,,,dashleft,,,,,
 Ford,Ka,I,1996,2008,hatch,P,,obd2,,StreetKa|SportKa,,,kline,
 Ford,Ka,II,2008,2016,hatch,PD,,,dashleft,,Technik vom Fiat 500.,Fiat 500 technology.,,
@@ -22,8 +22,8 @@ Ford,Puma,I,1997,2002,coupe,P,,obd2,,,,,kline,
 Ford,Puma,II,2019,0,suv,PHE,,,dashleft,Puma Gen-E,,,,
 Ford,EcoSport,B515,2013,2022,suv,PD,,,dashleft,,,,,
 Ford,Escort,Mk3,1980,1986,hatch,PD,,none,,,,,,
-Ford,Escort,Mk4,1986,1990,hatch,PD,,,,Orion,,,,
-Ford,Escort,Mk5,1990,1995,hatch,PD,,,,Orion,,,,
+Ford,Escort,Mk4,1986,1990,hatch,PD,,,,,,,,,
+Ford,Escort,Mk5,1990,1995,hatch,PD,,,,,,,,,
 Ford,Escort,Mk6,1995,2000,hatch,PD,,,,,,,,
 Ford,Orion,I,1983,1993,sedan,PD,,,,,,,,
 Ford,Focus,Mk1,1998,2004,hatch,PD,,obd2,dashleft,,,,kline,
@@ -41,7 +41,7 @@ Ford,Mondeo,Mk5,2014,2022,sedan,PDH,,,dashleft,Fusion,,,,
 Ford,Granada,Mk3,1977,1985,sedan,PD,,none,,,,,,
 Ford,Scorpio,I,1985,1994,sedan,PD,,,,Merkur Scorpio,,,,
 Ford,Scorpio,II,1994,1998,sedan,PD,,,,,,,,
-Ford,Taunus,TC3,1979,1982,sedan,P,,none,,Cortina,,,,
+Ford,Taunus,TC3,1979,1982,sedan,P,,none,,,,,,,
 Ford,Capri,III,1978,1986,coupe,P,,none,,,,,,
 Ford,Capri,IV,2024,0,suv,E,,,dashleft,,,,,
 Ford,Probe,I,1989,1992,coupe,P,,,,,,,,
@@ -55,12 +55,12 @@ Ford,S-Max,II,2015,2023,mpv,PDH,,,dashleft,,,,,
 Ford,Kuga,I,2008,2012,suv,PD,,,dashleft,,,,,
 Ford,Kuga,II,2012,2019,suv,PD,,,dashleft,Escape,,,,
 Ford,Kuga,III,2019,0,suv,PDHX,,,dashleft,Escape,,,,
-Ford,Edge,II,2016,2020,suv,D,,,dashleft,,,,,
+Ford,Edge,II,2016,2020,suv,D,,,dashleft,Endura,,,,,
 Ford,Explorer,EV,2024,0,suv,E,,,dashleft,,Technik vom VW ID.4.,VW ID.4 technology.,,
 Ford,Transit,Mk2,1978,1986,van,PD,,none,,,,,,
 Ford,Transit,Mk3,1986,2000,van,PD,,,,VE6|VE83,,,,
-Ford,Transit,Mk6,2000,2006,van,D,,obd2,,,,,,
-Ford,Transit,Mk7,2006,2014,van,D,,,dashleft,,,,,
+Ford,Transit,Mk6,2000,2006,van,D,,obd2,,Tourneo,,,,
+Ford,Transit,Mk7,2006,2014,van,D,,,dashleft,Tourneo,,,,
 Ford,Transit,Mk8,2013,0,van,DXE,,,dashleft,E-Transit,,,,
 Ford,Transit Connect,I,2002,2013,van,PD,,,dashleft,Tourneo Connect,,,,
 Ford,Transit Connect,II,2013,2022,van,PD,,,dashleft,Tourneo Connect,,,,
@@ -87,9 +87,9 @@ Ford,F-150,XII,2009,2014,pickup,P,,,dashleft,,,,,
 Ford,F-150,XIII,2015,2020,pickup,PD,,,dashleft,,,,,
 Ford,F-150,XIV,2021,0,pickup,PH,,,dashleft,,,,,
 Ford,F-150 Lightning,I,2022,0,pickup,E,,,dashleft,,,,,
-Ford,F-250 Super Duty,I,1999,2007,pickup,PD,,,dashleft,F-350|Super Duty,,,,
-Ford,F-250 Super Duty,II,2008,2016,pickup,PD,,,dashleft,F-350|Super Duty,,,,
-Ford,F-250 Super Duty,III,2017,0,pickup,PD,,,dashleft,F-350|Super Duty,,,,
+Ford,F-250 Super Duty,I,1999,2007,pickup,PD,,,dashleft,F-350|Super Duty|F-250|F-450|F-550,,,,,
+Ford,F-250 Super Duty,II,2008,2016,pickup,PD,,,dashleft,F-350|Super Duty|F-250|F-450|F-550,,,,,
+Ford,F-250 Super Duty,III,2017,2022,pickup,PD,,,dashleft,F-350|Super Duty|F-250|F-450|F-550,,,,,
 Ford,Ranger,I,1983,1992,pickup,P,,,,,,,,
 Ford,Ranger,II,1993,1997,pickup,P,,,,,,,,
 Ford,Ranger,III,1998,2012,pickup,P,,,dashleft,,,,,
@@ -105,7 +105,7 @@ Ford,Expedition,U222,2003,2006,suv,P,,,dashleft,,,,,
 Ford,Expedition,U324,2007,2017,suv,P,,,dashleft,,,,,
 Ford,Expedition,U553,2018,0,suv,P,,,dashleft,,,,,
 Ford,Excursion,I,2000,2005,suv,PD,,,dashleft,,,,,
-Ford,Escape,I,2001,2007,suv,PH,,,dashleft,Maverick,,,,
+Ford,Escape,I,2001,2007,suv,PH,,,dashleft,,,,,,
 Ford,Escape,II,2008,2012,suv,PH,,,dashleft,,,,,
 Ford,Escape,III,2013,2019,suv,P,,,dashleft,Kuga,,,,
 Ford,Escape,IV,2020,0,suv,PHX,,,dashleft,Kuga,,,,
@@ -119,7 +119,7 @@ Ford,Taurus,I,1986,1991,sedan,P,,,,,,,,
 Ford,Taurus,II,1992,1995,sedan,P,,,,,,,,
 Ford,Taurus,III,1996,1999,sedan,P,,,dashleft,,,,,
 Ford,Taurus,IV,2000,2007,sedan,P,,,dashleft,,,,,
-Ford,Taurus,V,2008,2009,sedan,P,,,dashleft,Five Hundred,,,,
+Ford,Taurus,V,2008,2009,sedan,P,,,dashleft,,,,,
 Ford,Taurus,VI,2010,2019,sedan,P,,,dashleft,,,,,
 Ford,Fusion,I,2006,2012,sedan,PH,,,dashleft,,,,,
 Ford,Fusion,II,2013,2020,sedan,PHX,,,dashleft,Mondeo,,,,
@@ -152,10 +152,10 @@ Lincoln,Navigator,IV,2018,0,suv,P,,,dashleft,,,,,
 Lincoln,MKZ,I,2006,2012,sedan,PH,,,dashleft,Zephyr,,,,
 Lincoln,MKZ,II,2013,2020,sedan,PH,,,dashleft,,,,,
 Lincoln,MKX,I,2007,2015,suv,P,,,dashleft,,,,,
-Lincoln,Nautilus,I,2016,2023,suv,P,,,dashleft,MKX,,,,
+Lincoln,Nautilus,I,2016,2023,suv,P,,,dashleft,,,,,,
 Lincoln,Nautilus,II,2024,0,suv,PH,,,,,,,,,EPA 2024
 Lincoln,Aviator,II,2020,0,suv,PX,,,dashleft,,,,,
-Lincoln,Corsair,I,2020,0,suv,PX,,,dashleft,MKC,,,,
+Lincoln,Corsair,I,2020,0,suv,PX,,,dashleft,,,,,
 Mercury,Grand Marquis,III,1992,1997,sedan,P,,,,,,,,
 Mercury,Grand Marquis,IV,1998,2011,sedan,P,,,dashleft,,,,,
 Mercury,Sable,III,1996,1999,sedan,P,,,dashleft,,,,,
@@ -189,7 +189,7 @@ Chevrolet,Corvette,C5,1997,2004,coupe,P,,,dashleft,,,,,
 Chevrolet,Corvette,C6,2005,2013,coupe,P,,,dashleft,,,,,
 Chevrolet,Corvette,C7,2014,2019,coupe,P,,,dashleft,,,,,
 Chevrolet,Corvette,C8,2020,0,coupe,PH,,,dashleft,E-Ray,,,,
-Chevrolet,Silverado,GMT400,1988,1998,pickup,PD,,,,C/K,,,,
+Chevrolet,Silverado,GMT400,1988,2000,pickup,PD,,,,GMT-400|C1500|K1500|C2500|K2500|C3500|K3500|Cheyenne,,,,,
 Chevrolet,Silverado,GMT800,1999,2006,pickup,PD,,,dashleft,,,,,
 Chevrolet,Silverado,GMT900,2007,2013,pickup,PDH,,,dashleft,,,,,
 Chevrolet,Silverado,K2XX,2014,2018,pickup,PD,,,dashleft,,,,,
@@ -244,7 +244,7 @@ Chevrolet,Sonic,T300,2012,2020,hatch,P,,,dashleft,Aveo,,,,
 Chevrolet,Spark,M400,2016,2022,micro,P,,,dashleft,,,,,
 Chevrolet,Volt,I,2011,2015,hatch,X,,,dashleft,,,,,
 Chevrolet,Volt,II,2016,2019,hatch,X,,,dashleft,,,,,
-Chevrolet,Bolt EV,I,2017,2023,hatch,E,,,dashleft,Bolt EUV,,,,
+Chevrolet,Bolt EV,I,2017,2023,hatch,E,,,dashleft,Bolt EUV|Bolt,,,,,
 Chevrolet,HHR,I,2006,2011,suv,P,,,dashleft,,,,,
 Chevrolet,SSR,I,2003,2006,pickup,P,,,dashleft,,,,,
 Chevrolet,Astro,II,1995,2005,van,P,,,,,,,,
@@ -340,7 +340,7 @@ Cadillac,Optiq,I,2026,0,suv,E,,,,,,,,,EPA 2026
 Cadillac,Vistiq,I,2026,0,suv,E,,,,,,,,,EPA 2026
 Cadillac,Celestiq,I,2025,0,sedan,E,,,,,,,,,EPA 2025
 Cadillac,ELR,I,2014,2016,coupe,X,,,,,,,,,EPA 2014 to 2016
-GMC,Sierra,GMT400,1988,1998,pickup,PD,,,,,,,,
+GMC,Sierra,GMT400,1988,1998,pickup,PD,,,,GMT-400|C1500|K1500|C2500|K2500|C3500|K3500,,,,,
 GMC,Sierra,GMT800,1999,2006,pickup,PD,,,dashleft,,,,,
 GMC,Sierra,GMT900,2007,2013,pickup,PDH,,,dashleft,,,,,
 GMC,Sierra,K2XX,2014,2018,pickup,PD,,,dashleft,,,,,
@@ -363,8 +363,8 @@ GMC,Canyon,II,2015,2022,pickup,PD,,,dashleft,,,,,
 GMC,Canyon,III,2023,0,pickup,P,,,,,,,,,EPA 2023
 GMC,Savana,I,1996,0,van,PD,,,dashleft,,,,,
 GMC,Hummer EV,I,2022,0,pickup,E,,,dashleft,,,,,
-Saturn,S-Series,I,1991,2002,sedan,P,,,,SL|SC|SW,,,,
-Saturn,L-Series,I,2000,2005,sedan,P,,,dashleft,,,,,
+Saturn,S-Series,I,1991,2002,sedan,P,,,,SL|SC|SW|SC1|SC2|SL1|SL2|SW1|SW2,,,,,
+Saturn,L-Series,I,2000,2005,sedan,P,,,dashleft,L100|L200|L300|LW200|LW300,,,,,
 Saturn,Ion,I,2003,2007,sedan,P,,,dashleft,,,,,
 Saturn,Vue,I,2002,2007,suv,PH,,,dashleft,,,,,
 Saturn,Vue,II,2008,2010,suv,PHX,,,dashleft,Opel Antara,,,,
@@ -375,3 +375,42 @@ Saturn,Astra,I,2008,2009,hatch,P,,,dashleft,Opel Astra H,,,,
 Hummer,H1,I,1992,2006,suv,PD,,,,,,,,
 Hummer,H2,I,2003,2009,suv,P,,,dashleft,,,,,
 Hummer,H3,I,2006,2010,suv,P,,,dashleft,H3T,,,,
+#@ market=
+# The European one, on the platform of the Escape
+Ford,Maverick,II,2001,2007,suv,P,,,,,,,,,RDW 2001-02 to 2008-10
+Ford,Five Hundred,I,2005,2007,sedan,P,,,,,,,,,NHTSA complaints 2005 to 2007
+Ford,Freestyle,I,2005,2007,suv,P,,,,,,,,,NHTSA complaints 2005 to 2007
+Ford,Contour,I,1995,2000,sedan,P,,,,,,,,,NHTSA complaints 1995 to 2000
+Lincoln,MKC,I,2015,2019,suv,P,,,,,,,,,NHTSA complaints 2015 to 2019
+Lincoln,MKS,I,2009,2016,sedan,P,,,,,,,,,NHTSA complaints 2009 to 2016
+Lincoln,MKT,I,2010,2019,suv,P,,,,,,,,,NHTSA complaints 2010 to 2019
+Mercury,Montego,III,2005,2007,sedan,P,,,,,,,,,NHTSA complaints 2005 to 2007
+Mercury,Monterey,Van,2004,2007,mpv,P,,,,,,,,,NHTSA complaints 2004 to 2007
+Ford,Everest,U268,2003,2015,suv,PD,,,,,,,,,OBDb Ford-Everest
+Ford,Everest,U375,2015,2022,suv,PD,,,,,,,,,OBDb Ford-Everest
+Ford,Everest,U704,2022,0,suv,PD,,,,,,,,,OBDb Ford-Everest
+Ford,Territory (Australia),SX/SY,2004,2011,suv,P,,,,,,,,,OBDb Ford-Territory
+Ford,Territory (Australia),SZ,2011,2016,suv,PD,,,,,,,,,OBDb Ford-Territory
+Ford,Territory,CX743,2018,0,suv,PH,,,,Equator Sport,,,,,OBDb Ford-Territory
+Chevrolet,Onix,I,2012,2019,hatch,P,,,,,,,,,OBDb Chevrolet-Onix
+Chevrolet,Onix,II,2019,0,hatch,P,,,,Onix Plus,,,,,OBDb Chevrolet-Onix
+Chevrolet,Sail,II,2010,2015,sedan,P,,,,,,,,,OBDb Chevrolet-Sail
+Chevrolet,Sail,III,2015,0,sedan,P,,,,,,,,,OBDb Chevrolet-Sail
+Chevrolet,Spin,I,2012,0,mpv,P,,,,,,,,,OBDb Chevrolet-Spin
+Pontiac,Torrent,I,2006,2009,suv,P,,,,,,,,,NHTSA complaints model years 2006 to 2009
+Pontiac,G3,I,2009,2009,hatch,P,,,,,,,,,NHTSA complaints model years 2009
+Pontiac,G5,I,2007,2009,coupe,P,,,,,,,,,NHTSA complaints model years 2007 to 2009
+Pontiac,Montana,I,1999,2005,mpv,P,,,,,,,,,NHTSA complaints model years 1999 to 2006
+Pontiac,Montana SV6,II,2005,2009,mpv,P,,,,,,,,,NHTSA complaints model years 2005 to 2008
+Buick,Terraza,I,2005,2007,mpv,P,,,,,,,,,NHTSA complaints model years 2005 to 2007
+Buick,Riviera,VIII,1995,1999,coupe,P,,,,,,,,,NHTSA complaints model years 1995 to 1999
+Buick,Cascada,I,2016,2019,cabrio,P,,,,Opel Cascada,,,,,NHTSA complaints model years 2016 to 2019
+Saturn,Relay,I,2005,2007,mpv,P,,,,,,,,,NHTSA complaints model years 2005 to 2007
+Chevrolet,Prizm,I,1998,2002,sedan,P,,,,Geo Prizm,,,,,NHTSA complaints model years 1999 to 2002
+Chevrolet,SS,VF,2014,2017,sedan,P,,,,Holden Commodore VF,,,,,NHTSA complaints model years 2014 to 2017
+Chevrolet,Caprice PPV,VI,2011,2017,sedan,P,,,,Caprice Police Vehicle,,,,,NHTSA complaints model years 2011 to 2014
+Chevrolet,City Express,I,2015,2018,van,P,,,,Nissan NV200,,,,,NHTSA complaints model years 2015 to 2018
+GMC,Sonoma,II,1994,2004,pickup,P,,,,,,,,,NHTSA complaints model years 1994 to 2003
+GMC,Safari,II,1995,2005,van,P,,,,,,,,,NHTSA complaints model years 1995 to 2004
+GMC,Suburban,GMT400,1992,1999,suv,PD,,,,,,,,,NHTSA complaints model years 1994 to 1999
+Oldsmobile,Achieva,I,1992,1998,sedan,P,,,,,,,,,NHTSA complaints model years 1995 to 1998

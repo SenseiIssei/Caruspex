@@ -5,9 +5,10 @@
 ## 程序
 
 - **名称**：Caruspex，包括应用 `caruspex` 和命令行工具 `caruspex_cli`，支持 Windows、Linux 和 macOS。版本号写在每个下载文件的名称中，也写在每个版本的更新列表里。
+- **手机**：Android 应用是发布页面上的一个文件（APK）。iPhone 和 iPad 应用正在通过 TestFlight 测试。
 - **发布者**：[GitHub](https://github.com/SenseiIssei/Caruspex) 上的 Caruspex 项目，以 MIT 许可证发布的自由软件。问题和错误请提交到 [issues](https://github.com/SenseiIssei/Caruspex/issues)。
 - **用途**：用你自己的适配器，在你自己的电脑上读取并解释汽车、摩托车和卡车的诊断数据。没有账户，没有云，没有跟踪（[隐私](privacy.md)）。
-- **安全特性**：读取绝不会改变车上的任何东西，凡是会让车辆执行动作的操作都会先询问。只有签名与应用内置密钥相符的更新才会被安装。Caruspex 不打开任何网络端口，也不执行来自文件或互联网的代码。
+- **安全特性**：读取绝不会改变车上的任何东西，凡是会让车辆执行动作的操作都会先询问。只有签名与应用内置的两个密钥之一相符的更新才会被安装。Caruspex 不打开任何网络端口，也不执行来自文件或互联网的代码。
 
 ## 报告漏洞 {#report}
 
@@ -43,7 +44,8 @@ gh attestation verify Caruspex-<version>-windows-x64-setup.exe --repo SenseiIsse
 ## 卸载 Caruspex 并删除数据 {#remove}
 
 1. 卸载程序：Windows 在“设置”的“应用”中；macOS 把 Caruspex 从“应用程序”中移走；Linux 删除 AppImage 或运行 `sudo apt remove caruspex`。
-2. 删除数据：设置中的 **打开存储位置** 按钮会显示存放设置、车库和崩溃报告的文件夹。删除这些文件夹。你自己保存的记录和报告在你保存的位置。
+2. 删除数据：设置中的 **打开存储位置** 按钮会显示存放设置、车库和崩溃报告的文件夹。删除这些文件夹。你自己保存的记录和报告在你保存的位置。从 0.32 版起，设置中还有 **删除所有数据** 按钮，请在卸载前使用。
+3. 在手机上删除应用，其数据也会一并删除。手机的备份中可能仍有一份副本。
 
 ## 面向开发者和企业 {#integrators}
 

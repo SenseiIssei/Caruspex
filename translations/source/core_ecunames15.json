@@ -1,0 +1,57 @@
+[
+ {
+  "id": "c-ecunames15-1",
+  "de": "Totwinkelradar rechts",
+  "en": "Blind spot radar right"
+ },
+ {
+  "id": "c-ecunames15-2",
+  "de": "Bremssteuerung (BSCM)",
+  "en": "Brake system control (BSCM)"
+ },
+ {
+  "id": "c-ecunames15-3",
+  "de": "Bremsen und ABS (EBCM)",
+  "en": "Brakes and ABS (EBCM)"
+ },
+ {
+  "id": "c-ecunames15-4",
+  "de": "Ladekommunikation (CCS)",
+  "en": "Charge communication (CCS)"
+ },
+ {
+  "id": "c-ecunames15-5",
+  "de": "Differenzial",
+  "en": "Differential"
+ },
+ {
+  "id": "c-ecunames15-6",
+  "de": "Warnton für Fußgänger (VESS)",
+  "en": "Pedestrian warning sound (VESS)"
+ },
+ {
+  "id": "c-ecunames15-7",
+  "de": "Sitzverstellung",
+  "en": "Power seat module"
+ },
+ {
+  "id": "c-ecunames15-8",
+  "de": "Wechselrichter hinten",
+  "en": "Rear inverter"
+ },
+ {
+  "id": "c-ecunames15-9",
+  "de": "Heckspoiler",
+  "en": "Rear spoiler"
+ },
+ {
+  "id": "c-ecunames15-10",
+  "de": "Smart-Key-Steuergerät",
+  "en": "Smart key unit"
+ },
+ {
+  "id": "c-ecunames15-11",
+  "de": "Telematik (TBOX)",
+  "en": "Telematics (TBOX)"
+ }
+]

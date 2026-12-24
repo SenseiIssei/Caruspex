@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import type { GarageScanUnit, UdsDtcRow, UdsEcuRow } from "../api";
 import { MAX_SCANS, garageStore, importGarage, touchCar } from "./garage";
-import { addScan, compareScans, scanUnit } from "./scans";
+import { addScan, compareScans, scanNews, scanUnit } from "./scans";
 
 const VIN = "WVWZZZ1KZ6W000001";
 
@@ -151,5 +151,24 @@ describe("the comparison of two scans", () => {
       ["3", "later"],
       ["2", "earlier"],
     ]);
+  });
+});
+
+describe("the news of a finished scan", () => {
+  const scan = (when: string, units: GarageScanUnit[]) => ({ when, units });
+
+  it("compares with the last scan of the same units, not with another bus", () => {
+    const scans = [scan("1", [unit("a", ["P0300"])]), scan("2", [unit("b:ms", ["B1000"])])];
+    expect(scanNews(scans, [unit("a", ["P0171"])])).toEqual({ when: "1", added: 1, gone: 1 });
+  });
+
+  it("says nothing without a scan to compare with", () => {
+    expect(scanNews([], [unit("a", ["P0300"])])).toBeNull();
+    expect(scanNews([scan("1", [unit("b:ms", [])])], [unit("a", ["P0300"])])).toBeNull();
+  });
+
+  it("counts the codes of a unit that did not answer last time", () => {
+    const news = scanNews([scan("1", [unit("a", [])])], [unit("a", []), unit("c", ["U0100", "U0101"])]);
+    expect(news).toEqual({ when: "1", added: 2, gone: 0 });
   });
 });

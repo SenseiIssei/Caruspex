@@ -10,8 +10,11 @@ De pagina **Live-waarden** (expertmodus) toont wat de sensoren op dit moment met
 - Kilometerstand, versnelling, olietemperatuur, brandstofverbruik, koppel, turbodruk, uitlaatgastemperaturen, roetfilter, AdBlue, NOx en hybride-accu, voor zover de auto ze meldt.
 - Een doorlopende grafiek voor meerdere waarden tegelijk. Over lange vensters (tot een uur) dunt de grafiek oude punten uit, maar houdt elke piek en elk dal.
 - Opnemen naar CSV.
+- De lijst met waarden die deze auto aanbiedt, als CSV met **Waardenlijst opslaan** of met `caruspex_cli pids`.
 - Laagste, gemiddelde en hoogste waarde van elke meting, en **je eigen waarschuwingsgrenzen**: komt een waarde boven of onder je grens, dan verschijnt op elke pagina een melding, desgewenst met een toon.
 - **Nieuwe foutcodes meteen**: zolang er waarden lopen, vraagt Caruspex elke 30 seconden naar voorlopige fouten. Komt er een nieuwe code bij, dan verschijnt op elke pagina een melding met een toon, vaak al voordat het motorstoringslampje aangaat. Standaard staat dit uit; inschakelen kan in **Rijmodus** of in de instellingen onder **Live-waarden**.
+- **Borden**: je eigen borden met de waarden die je interesseren, elk als getal, ronde meter, balk of lijn van de laatste minuut. Ze worden per auto opgeslagen. Alleen wat op het scherm staat wordt uitgelezen.
+- **Voorruitweergave** in de rijmodus: een gespiegeld beeld op zwart dat in de voorruit goed staat als het apparaat plat op het dashboard ligt.
 
 ## Fabrieks- en eigen waarden
 
@@ -29,3 +32,5 @@ Hoeveel waarden er per seconde binnenkomen, hangt af van de auto en de adapter. 
 ## Opnemen en afspelen
 
 Een hele sessie met de auto kun je in een bestand opnemen en later zonder de auto afspelen, handig bij het zoeken naar storingen. Met **Opname delen** kun je een opname zonder persoonlijke gegevens voor het project klaarmaken, zie [privacy](privacy.md).
+
+Op de pagina **Ritten vergelijken** kun je twee opgeslagen ritten van dezelfde auto over elkaar leggen, bijvoorbeeld voor en na een reparatie. Elke waarde wordt vergeleken waar beide hetzelfde toerental, dezelfde snelheid of dezelfde belasting hadden, en duidelijke verschillen staan bovenaan. Opnamen, de CSV van de live-waarden en de CSV van `caruspex_cli log` werken allemaal. De bestanden blijven op je computer.

@@ -7,12 +7,13 @@ import { call } from "../api";
 import type { AppSettings } from "../api";
 import { DEFAULT_SETTINGS } from "../api";
 import { CanCaution } from "../components/CanCaution";
-import { Modal } from "../components/Modal";
+import { confirm, Modal } from "../components/Modal";
 import { Button, Card, Check, NumberInput, Page, PageHeader, Segmented, Select, TextInput } from "../components/ui";
-import { LANGUAGES, translator } from "../i18n";
+import { LANGUAGES, t, translator } from "../i18n";
 import { FONT_SCALES, setFontScale, setHighContrast } from "../lib/access";
-import { isIos } from "../lib/platform";
+import { isIos, isMobileApp } from "../lib/platform";
 import { setAppearance, type Appearance } from "../lib/theme";
+import { deleteAllData, restart } from "../state/deleteData";
 import { useStore } from "../lib/store";
 import { MyReports } from "../shell/ProblemDialog";
 import { problemStore, reportProblem } from "../state/problem";
@@ -23,12 +24,16 @@ import "./SettingsPage.css";
 const tr = translator("caruspex::SettingsPage");
 // Texts that are new with the assistant and the accessibility settings.
 const tu = translator("caruspex::Usability");
+const td = translator("caruspex::DeleteData");
 const tp = translator("caruspex::Problem");
 
 // "Übersetzung verbessern": the guide for translators in the repository.
 const TRANSLATING_URL = "https://github.com/SenseiIssei/Caruspex/blob/main/translations/TRANSLATING.md";
 // "Auf Ko-fi unterstützen": the only way to give something back, never shown anywhere else.
 const KOFI_URL = "https://ko-fi.com/senseiissei";
+// "Frage oder Problem?": by mail or in public on GitHub. Nothing is filled in, so nothing private goes along unseen.
+const MAIL_URL = "mailto:dev@senseiissei.dev";
+const ISSUES_URL = "https://github.com/SenseiIssei/Caruspex/issues/new/choose";
 
 function Group({ title, children, glow }: { title: string; children: ReactNode; glow?: boolean }) {
   return (
@@ -154,6 +159,33 @@ export default function SettingsPage() {
     void applySettings(defaults);
   };
 
+  const deleteData = async () => {
+    const ok = await confirm({
+      title: td("Alle Daten löschen"),
+      text: (
+        <>
+          <p>{td("Das löscht auf diesem Gerät die Garage mit allen Autos und ihrem Verlauf, die Einstellungen und die Problem-, Absturz- und Testberichte. Das lässt sich nicht rückgängig machen.")}</p>
+          <p>{td("Am Auto ändert sich nichts.")}</p>
+          <p>{td("Willst du die Garage behalten, sichere sie vorher auf der Seite Garage. Dateien, die du selbst gespeichert hast, bleiben: Berichte, Aufnahmen, Protokolle und Sicherungen.")}</p>
+        </>
+      ),
+      confirm: td("Endgültig löschen"),
+      cancel: t("caruspex::FaultsPage", "Abbrechen"),
+      danger: true,
+    });
+    if (!ok) return;
+    const left = await deleteAllData().catch((error: unknown) => [String(error)]);
+    if (left.length > 0) {
+      await confirm({
+        title: td("Nicht alles ließ sich löschen"),
+        text: <pre className="mono selectable ltr">{left.join("\n")}</pre>,
+        confirm: td("Verstanden"),
+        icon: "alert",
+      });
+    }
+    restart();
+  };
+
   const fontOptions = FONT_SCALES.map((p) => ({ value: p, label: p === 100 ? tu("Normal (100 %)") : `${p} %` }));
 
   const chooseLogPath = async () => {
@@ -202,12 +234,6 @@ export default function SettingsPage() {
     { value: 0x25, label: tr("25  Wegfahrsperre") },
     { value: 0x46, label: tr("46  Komfortsystem") },
     { value: 0x56, label: tr("56  Radio") },
-  ];
-  const sessionOptions = [
-    { value: 0x85, label: tr("0x85  Grundeinstellung (üblich)") },
-    { value: 0x86, label: tr("0x86  Anpassung") },
-    { value: 0x87, label: tr("0x87  Erweiterte Diagnose") },
-    { value: 0x89, label: tr("0x89  Werkseinstellung") },
   ];
   // Every language under its own name, so anyone finds theirs.
   const languageOptions = [
@@ -286,9 +312,12 @@ export default function SettingsPage() {
       </Group>
 
       <Group title={tr("Verbindung")}>
-        <Row label={tr("Baudrate des Adapters")}>
-          <Select value={pick(baudOptions, values.baudOverride)} options={baudOptions} onChange={(v) => change({ baudOverride: v })} />
-        </Row>
+        {/* A baud rate belongs to a COM port, and iOS has none. */}
+        {isIos ? null : (
+          <Row label={tr("Baudrate des Adapters")}>
+            <Select value={pick(baudOptions, values.baudOverride)} options={baudOptions} onChange={(v) => change({ baudOverride: v })} />
+          </Row>
+        )}
         <Row label={tr("Reihenfolge der Protokolle")}>
           <Select value={pick(orderOptions, values.protocolOrder)} options={orderOptions} onChange={(v) => change({ protocolOrder: v })} />
         </Row>
@@ -392,23 +421,11 @@ export default function SettingsPage() {
         </Full>
       </Group>
 
-      {pro ? (
+      {pro && !isIos ? (
         <Group title={tr("K-Line und KKL-Kabel")}>
           <Row label={tr("Voreingestelltes Steuergerät")}>
             <Select value={pick(ecuOptions, values.kklEcuAddress)} options={ecuOptions} onChange={(v) => change({ kklEcuAddress: v })} />
           </Row>
-          <Row label={tr("Sitzungsart bei KWP2000")}>
-            <Select
-              value={pick(sessionOptions, values.basicSettingSession)}
-              options={sessionOptions}
-              onChange={(v) => change({ basicSettingSession: v })}
-            />
-          </Row>
-          <Hint>
-            {tr(
-              "Welche Sitzungsart der 1.6 FSI für die Grundeinstellung verlangt, ist nicht öffentlich dokumentiert. Deshalb steht sie hier zur Wahl. Lehnt das Steuergerät ab, ist die nächste einen Versuch wert. Nur den KWP1281-Weg betrifft das nicht, dort gibt es diese Wahl nicht.",
-            )}
-          </Hint>
           <Row label={tr("Nachfragetakt in der Grundeinstellung")}>
             <SettingNumber
               value={values.basicSettingIntervalMs}
@@ -458,11 +475,14 @@ export default function SettingsPage() {
       </Group>
 
       <Group title={tr("Fenster und Sprache")}>
-        <Full>
-          <Check checked={values.rememberGeometry} onChange={(v) => change({ rememberGeometry: v })}>
-            {tr("Größe und Position beim Beenden merken")}
-          </Check>
-        </Full>
+        {/* A phone has no window to move. */}
+        {isMobileApp ? null : (
+          <Full>
+            <Check checked={values.rememberGeometry} onChange={(v) => change({ rememberGeometry: v })}>
+              {tr("Größe und Position beim Beenden merken")}
+            </Check>
+          </Full>
+        )}
         {/* On iOS the App Store brings the updates. */}
         {isIos ? null : (
           <>
@@ -546,6 +566,24 @@ export default function SettingsPage() {
         <Hint>{tr("Öffnet ko-fi.com/senseiissei im Browser.")}</Hint>
       </Group>
 
+      <Group title={tr("Frage oder Problem?")}>
+        <Hint>
+          {tr(
+            "Schreib eine Mail an dev@senseiissei.dev oder melde dich auf GitHub, beides geht. Auf GitHub kann jeder mitlesen. Schick keine Fahrgestellnummer und keine anderen privaten Daten mit, wenn du das nicht möchtest.",
+          )}
+        </Hint>
+        <Full>
+          <div className="row wrap-row">
+            <Button icon="help" onClick={() => void call("open_url", { url: MAIL_URL })}>
+              {tr("Mail schreiben")}
+            </Button>
+            <Button icon="book" onClick={() => void call("open_url", { url: ISSUES_URL })}>
+              {tr("Auf GitHub schreiben")}
+            </Button>
+          </div>
+        </Full>
+      </Group>
+
       <Group title={tr("Lizenzen und Datenquellen")}>
         <Hint>{tr("Caruspex ist freie Software unter der MIT-Lizenz.")}</Hint>
         <Hint>
@@ -595,6 +633,9 @@ export default function SettingsPage() {
         </Button>
         <Button icon="file" onClick={() => void call("open_config_location")}>
           {tr("Ablageort öffnen")}
+        </Button>
+        <Button variant="danger" onClick={() => void deleteData()}>
+          {td("Alle Daten löschen")}
         </Button>
       </div>
     </Page>

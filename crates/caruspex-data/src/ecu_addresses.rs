@@ -194,7 +194,10 @@ fn rows(family: &str, named_only_too: bool) -> Vec<EcuDefinition> {
 
 /// Families of which only a few units have a source. Their list says where those
 /// are, but not what else the car has.
-const PARTIAL_LISTS: [&str; 4] = ["SUZUKI", "SAAB", "BYD", "MAXUS"];
+const PARTIAL_LISTS: [&str; 14] = [
+    "SUZUKI", "SAAB", "BYD", "MAXUS", "GWM", "GAC", "DAIHATSU", "MASERATI", "AIWAYS", "CHANGAN",
+    "GEELY", "TESLA", "CHERY", "RIVIAN",
+];
 
 /// Ids inside the sweep on which control units of the Saab 9-3 send
 /// themselves (openLAN93ng, sections 3.3 and 4). A request there would mix
@@ -365,12 +368,13 @@ pub fn ford_ms_can_ecus() -> Vec<EcuDefinition> {
 
 /// What to ask on GM's single wire CAN (pin 1, GMLAN low speed): the body
 /// range of the GM list, request 0x240 to 0x24F with the answer on 0x640 to
-/// 0x64F, the known units by name and first.
+/// 0x64F, the known units by name and first, the BCM (241) in front.
 pub fn gm_single_wire_ecus() -> Vec<EcuDefinition> {
-    let known: Vec<EcuDefinition> = ecu_definitions("GM")
+    let mut known: Vec<EcuDefinition> = ecu_definitions("GM")
         .into_iter()
         .filter(|d| (0x240..=0x24F).contains(&d.request))
         .collect();
+    known.sort_by_key(|d| d.request);
     let mut out = known.clone();
     for request in 0x240..=0x24Fu32 {
         if known.iter().any(|d| d.request == request) {
@@ -496,7 +500,18 @@ mod tests {
         for family in ecu_families() {
             if !matches!(
                 family.as_str(),
-                "BMW" | "VAG" | "SUBARU" | "TOYOTA" | "FORD" | "HYUNDAI" | "MAZDA" | "JLR"
+                "BMW"
+                    | "VAG"
+                    | "SUBARU"
+                    | "TOYOTA"
+                    | "FORD"
+                    | "HYUNDAI"
+                    | "MAZDA"
+                    | "JLR"
+                    | "GM"
+                    | "MERCEDES"
+                    | "MG"
+                    | "PORSCHE"
             ) {
                 assert_eq!(
                     ecu_names(&family).len(),
@@ -637,8 +652,11 @@ mod tests {
         for family in ecu_families() {
             let list = ecu_definitions(&family);
             assert!(!list.is_empty(), "{family}");
-            // Maxus has electric cars only in its list.
-            if family != "MAXUS" {
+            // Electric cars only, or a single unit.
+            let no_engine = [
+                "MAXUS", "GAC", "AIWAYS", "CHANGAN", "GEELY", "TESLA", "CHERY", "RIVIAN",
+            ];
+            if !no_engine.contains(&family.as_str()) {
                 assert_eq!(list[0].kind, EcuKind::Engine, "{family}");
             }
 
@@ -718,7 +736,10 @@ mod tests {
             }
         }
         assert!(fixed > 30, "{fixed}");
-        assert_eq!(own_scheme, HashSet::from(["VOLVO".to_string()]));
+        assert_eq!(
+            own_scheme,
+            HashSet::from(["VOLVO".to_string(), "GEELY".to_string()])
+        );
     }
 
     #[test]
@@ -759,7 +780,23 @@ mod tests {
             // Eight units of the Saab 9-3 lie below the sweep.
             assert!(scan.len() <= sweep + 8, "{family} {}", scan.len());
         }
-        // The tyre pressure unit of Maxus answers where the sweep does not listen.
+        // These answer where the sweep does not listen.
+        for (family, request, response) in [
+            ("GWM", 0x782, 0x7C2),
+            ("GWM", 0x78B, 0x7CB),
+            ("GAC", 0x720, 0x7A0),
+            ("MASERATI", 0x740, 0x4C0),
+            ("RIVIAN", 0x733, 0x773),
+        ] {
+            let scan = ecu_scan_list(family);
+            let asked: Vec<u32> = scan
+                .iter()
+                .filter(|d| d.request == request)
+                .map(|d| d.response)
+                .collect();
+            assert_eq!(asked, [response], "{family}");
+        }
+        // The tyre pressure unit of Maxus too.
         assert!(
             ecu_scan_list("MAXUS")
                 .iter()
@@ -800,6 +837,14 @@ mod tests {
         assert_eq!(find("MG", 0x784).response, 0x78C);
         assert_eq!(find("BYD", 0x7E7).kind, EcuKind::Battery);
         assert_eq!(find("MAXUS", 0x748).response, 0x7C8);
+        assert_eq!(find("MAXUS", 0x710).response, 0x790);
+        assert_eq!(find("RENAULT", 0x748).response, 0x768);
+        assert_eq!(find("VOLVO", 0x1DD0_1638).response, 0x1EC7_0E80);
+        assert_eq!(find("GM", 0x243).response, 0x643);
+        assert_eq!(find("HYUNDAI", 0x7D2).kind, EcuKind::Airbag);
+        // Left out: what answers there differs between the models.
+        assert_eq!(find("HYUNDAI", 0x7E6).request, 0);
+        assert_eq!(find("MERCEDES", 0x7E5).request, 0);
     }
 
     #[test]
@@ -1025,6 +1070,8 @@ mod tests {
         assert_eq!(gm.len(), 16);
         assert_eq!((gm[0].request, gm[0].response), (0x241, 0x641));
         assert!(gm[0].name.contains("BCM"));
+        assert_eq!((gm[1].request, gm[1].response), (0x243, 0x643));
+        assert!(gm[1].name.contains("EBCM"));
         assert!(gm.iter().all(|d| d.response == d.request + 0x400));
         assert!(gm.iter().any(|d| d.name == "Control unit 0x24F"));
     }

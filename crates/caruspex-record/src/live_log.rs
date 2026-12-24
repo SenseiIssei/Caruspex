@@ -33,7 +33,7 @@ use caruspex_link::{
 use caruspex_protocols::kwp2000::kwp_checksum;
 use caruspex_protocols::mode01_answer_values;
 
-use crate::recording::{RecordedDirection, Recording, normalize_command};
+use crate::recording::{RecordedDirection, RecordedEvent, Recording, normalize_command};
 
 /// The values known at one moment of a recording.
 #[derive(Clone, Debug, PartialEq)]
@@ -205,13 +205,6 @@ struct Session {
 }
 
 impl Session {
-    fn new(recording: &Recording) -> Self {
-        Session {
-            protocol: protocol_digit(&recording.protocol_id),
-            headers: None,
-        }
-    }
-
     /// Follows an AT or ST command and the lines the adapter answered.
     fn follow(&mut self, command: &str, lines: &[String]) {
         // Like Elm327::send: by the command alone, whatever came back.
@@ -283,59 +276,133 @@ fn decode_answer(mut lines: Vec<String>, pids: &[i32], session: &Session) -> Vec
         .collect()
 }
 
-/// The values of `latest` that are not older than [`VALUE_MAX_AGE_S`],
-/// seen from the newest of them.
-fn snapshot(latest: &BTreeMap<i32, (f64, f64)>) -> Option<LiveFrame> {
-    let t = latest.values().map(|(at, _)| *at).fold(f64::MIN, f64::max);
-    let values: BTreeMap<i32, f64> = latest
-        .iter()
-        .filter(|(_, (at, _))| t - at <= VALUE_MAX_AGE_S)
-        .map(|(key, (_, value))| (*key, *value))
-        .collect();
-    values
-        .contains_key(&0x0C)
-        .then_some(LiveFrame { t, values })
-}
-
-/// Walks through the dialogue and collects the frames.
-struct Reader {
-    session: Session,
-    frames: Vec<LiveFrame>,
+/// The values as they come in, and the frames they make. A frame is one round
+/// of the live loop: it closes when the engine speed (PID 0x0C) comes in again.
+#[derive(Default)]
+pub(crate) struct Rounds {
     latest: BTreeMap<i32, (f64, f64)>,
 }
 
-impl Reader {
-    fn take(&mut self, values: Vec<(i32, f64)>, t: f64) {
-        if values.iter().any(|(key, _)| *key == 0x0C)
-            && let Some(frame) = snapshot(&self.latest)
+impl Rounds {
+    /// Takes a value and gives back the frame it closes, if it closes one.
+    pub(crate) fn take(&mut self, key: i32, value: f64, t: f64) -> Option<LiveFrame> {
+        let closed = if key == 0x0C { self.frame() } else { None };
+        self.latest.insert(key, (t, value));
+        closed
+    }
+
+    /// The values that are not older than [`VALUE_MAX_AGE_S`], seen from the
+    /// newest of them. None without engine speed.
+    pub(crate) fn frame(&self) -> Option<LiveFrame> {
+        let t = self
+            .latest
+            .values()
+            .map(|(at, _)| *at)
+            .fold(f64::MIN, f64::max);
+        let values: BTreeMap<i32, f64> = self
+            .latest
+            .iter()
+            .filter(|(_, (at, _))| t - at <= VALUE_MAX_AGE_S)
+            .map(|(key, (_, value))| (*key, *value))
+            .collect();
+        values
+            .contains_key(&0x0C)
+            .then_some(LiveFrame { t, values })
+    }
+}
+
+/// Walks through the dialogue, event by event, and hands on the frames.
+#[derive(Default)]
+pub(crate) struct LiveReader {
+    session: Session,
+    rounds: Rounds,
+    command: Option<String>,
+    answer: Vec<u8>,
+    answer_t: f64,
+}
+
+impl LiveReader {
+    /// An answer to a request for live values has a few hundred bytes. More
+    /// is a bus being listened to, which carries none.
+    const LONGEST_ANSWER: usize = 1 << 16;
+
+    pub(crate) fn new(protocol_id: &str) -> Self {
+        LiveReader {
+            session: Session {
+                protocol: protocol_digit(protocol_id),
+                headers: None,
+            },
+            ..Self::default()
+        }
+    }
+
+    fn take(&mut self, values: Vec<(i32, f64)>, t: f64, out: &mut impl FnMut(LiveFrame)) {
+        // The engine speed closes the round before; the values of its own
+        // answer belong to the next one, wherever it stands among them.
+        if let Some(&(key, rpm)) = values.iter().find(|(key, _)| *key == 0x0C)
+            && let Some(frame) = self.rounds.take(key, rpm, t)
         {
-            self.frames.push(frame);
+            out(frame);
         }
         for (key, value) in values {
-            self.latest.insert(key, (t, value));
+            if key != 0x0C {
+                self.rounds.take(key, value, t);
+            }
         }
     }
 
     /// One command and everything the adapter answered to it.
-    fn exchange(&mut self, command: &str, answer: &[u8], t: f64) {
+    fn exchange(&mut self, out: &mut impl FnMut(LiveFrame)) {
+        let Some(command) = self.command.take() else {
+            return;
+        };
+        let t = self.answer_t;
         if command.starts_with("AT") || command.starts_with("ST") {
-            self.session.follow(command, &reply_lines(answer, command));
+            self.session
+                .follow(&command, &reply_lines(&self.answer, &command));
             return;
         }
         if command.contains('|') {
             // Batched on an STN chip: the answers in the order of the parts.
-            let parts = split_batch_answer(&reply_lines(answer, command));
+            let parts = split_batch_answer(&reply_lines(&self.answer, &command));
             for (part, lines) in command.split('|').zip(parts) {
                 if let Some(pids) = requested_pids(part) {
                     let values = decode_answer(lines, &pids, &self.session);
-                    self.take(values, t);
+                    self.take(values, t, out);
                 }
             }
             return;
         }
-        if let Some(pids) = requested_pids(command) {
-            let values = decode_answer(reply_lines(answer, command), &pids, &self.session);
-            self.take(values, t);
+        if let Some(pids) = requested_pids(&command) {
+            let lines = reply_lines(&self.answer, &command);
+            let values = decode_answer(lines, &pids, &self.session);
+            self.take(values, t, out);
+        }
+    }
+
+    pub(crate) fn event(&mut self, event: &RecordedEvent, out: &mut impl FnMut(LiveFrame)) {
+        match event.direction {
+            RecordedDirection::Tx => {
+                self.exchange(out);
+                self.answer.clear();
+                self.command =
+                    Some(String::from_utf8_lossy(&normalize_command(&event.data)).into_owned());
+            }
+            RecordedDirection::Rx => {
+                if self.answer.len() < Self::LONGEST_ANSWER {
+                    self.answer.extend_from_slice(&event.data);
+                }
+                self.answer_t = event.t;
+            }
+            RecordedDirection::Note => {}
+        }
+    }
+
+    /// The end of the recording closes the last round.
+    pub(crate) fn finish(mut self, out: &mut impl FnMut(LiveFrame)) {
+        self.exchange(out);
+        if let Some(frame) = self.rounds.frame() {
+            out(frame);
         }
     }
 }
@@ -346,37 +413,13 @@ impl Reader {
 /// that is not older than [`VALUE_MAX_AGE_S`]. Without engine speed there are
 /// no frames.
 pub fn live_frames(recording: &Recording) -> Vec<LiveFrame> {
-    let mut reader = Reader {
-        session: Session::new(recording),
-        frames: Vec::new(),
-        latest: BTreeMap::new(),
-    };
-    let mut command: Option<String> = None;
-    let mut answer: Vec<u8> = Vec::new();
-    let mut answer_t = 0.0;
-
+    let mut frames = Vec::new();
+    let mut out = |frame| frames.push(frame);
+    let mut reader = LiveReader::new(&recording.protocol_id);
     for event in &recording.events {
-        match event.direction {
-            RecordedDirection::Tx => {
-                if let Some(command) = &command {
-                    reader.exchange(command, &answer, answer_t);
-                }
-                answer.clear();
-                command =
-                    Some(String::from_utf8_lossy(&normalize_command(&event.data)).into_owned());
-            }
-            RecordedDirection::Rx => {
-                answer.extend_from_slice(&event.data);
-                answer_t = event.t;
-            }
-            RecordedDirection::Note => {}
-        }
+        reader.event(event, &mut out);
     }
-    if let Some(command) = &command {
-        reader.exchange(command, &answer, answer_t);
-    }
-    let mut frames = reader.frames;
-    frames.extend(snapshot(&reader.latest));
+    reader.finish(&mut out);
     frames
 }
 

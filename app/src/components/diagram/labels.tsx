@@ -49,22 +49,11 @@ interface Chip {
   x: number;
   w: number;
   hit: boolean;
+  row: number;
 }
 
-// One chip per affected zone above the car, plus the hovered one, joined to
-// the part by a thin line. Chips are spread so they never overlap.
-export function layoutChips(parts: Part[], affected: Set<CarZone>, hover: CarZone, width: number, map: (x: number) => number): Chip[] {
-  const family = typeof document !== "undefined" ? getComputedStyle(document.documentElement).getPropertyValue("--font-sans") : "";
-  const font = `600 13px ${family || "sans-serif"}`;
-  const chips: Chip[] = [];
-  for (const part of parts) {
-    const hit = affected.has(part.zone);
-    if (!hit && part.zone !== hover) continue;
-    const text = zoneLabel(part.label);
-    chips.push({ part, text, x: map(part.anchor.x), w: textWidth(text, font) + 26, hit });
-  }
-  chips.sort((a, b) => a.x - b.x);
-  // Spread left to right, then pull back inside the field on the right.
+// Left to right without overlap, then back inside the field on the right.
+function spread(chips: Chip[], width: number): void {
   let cursor = 8;
   for (const c of chips) {
     c.x = Math.max(c.x - c.w / 2, cursor);
@@ -77,6 +66,33 @@ export function layoutChips(parts: Part[], affected: Set<CarZone>, hover: CarZon
     const shift = Math.min(overflow, Math.max(0, room));
     for (let j = i; j < chips.length; j++) chips[j]!.x -= shift;
     overflow -= shift;
+  }
+}
+
+// One chip per affected zone above the car, plus the hovered one, joined to
+// the part by a thin line. Chips are spread so they never overlap.
+export function layoutChips(parts: Part[], affected: Set<CarZone>, hover: CarZone, width: number, map: (x: number) => number): Chip[] {
+  const family = typeof document !== "undefined" ? getComputedStyle(document.documentElement).getPropertyValue("--font-sans") : "";
+  const font = `600 13px ${family || "sans-serif"}`;
+  const chips: Chip[] = [];
+  for (const part of parts) {
+    const hit = affected.has(part.zone);
+    if (!hit && part.zone !== hover) continue;
+    const text = zoneLabel(part.label);
+    chips.push({ part, text, x: map(part.anchor.x), w: textWidth(text, font) + 26, hit, row: 0 });
+  }
+  chips.sort((a, b) => a.x - b.x);
+  // As many rows as the texts need; neighbours go into different rows, which
+  // also keeps every chip near its part.
+  for (let rows = 1; rows <= 3; rows++) {
+    const lines = Array.from({ length: rows }, (_, row) => chips.filter((_, i) => i % rows === row));
+    const fits = lines.every((line) => line.reduce((sum, c) => sum + c.w + 8, 8) <= width);
+    if (!fits && rows < 3) continue;
+    lines.forEach((line, row) => {
+      for (const c of line) c.row = row;
+      spread(line, width);
+    });
+    break;
   }
   return chips;
 }
@@ -100,8 +116,8 @@ export function DiagramLabels({
       {chips.map((c) => {
         const focused = c.part.zone === focus;
         const tone = c.hit ? "var(--bad)" : "var(--accent)";
-        const chipY = 6;
         const chipH = 26;
+        const chipY = 6 + c.row * (chipH + 5);
         const fx = c.x + c.w / 2;
         const fy = chipY + chipH;
         const tx = mapX(c.part.anchor.x);

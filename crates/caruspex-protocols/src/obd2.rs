@@ -24,6 +24,8 @@ use caruspex_link::{Elm327, ElmResult, ElmStatus};
 use crate::ecu_address::{EcuRole, ecu_display_name, ecu_role};
 use crate::uds::cut_list_error;
 
+mod on_uds;
+
 /// How many freeze frames `Obd2::read_freeze_frames` asks for by default.
 pub const DEFAULT_FREEZE_FRAMES: usize = 4;
 
@@ -279,6 +281,14 @@ pub struct FreezeFrame {
 
 fn source_at(result: &ElmResult, index: usize) -> String {
     result.sources.get(index).cloned().unwrap_or_default()
+}
+
+fn no_fault_memory() -> String {
+    l(
+        "Das Auto antwortet, aber nicht auf die Frage nach dem Fehlerspeicher.",
+        "The car answers, but not the question about its fault memory.",
+    )
+    .to_string()
 }
 
 /// The data bytes as the PID table reads them.
@@ -556,6 +566,11 @@ pub fn batchable_pid(pid: i32) -> bool {
     if pid == 0x68 {
         return false;
     }
+    // No car's answer to the battery values after 0xB2 is known yet, only
+    // their length on paper. Asked alone, a different length does no harm.
+    if pid > 0xB2 {
+        return false;
+    }
     find_pid(pid).is_some_and(|spec| spec.bytes >= 1)
 }
 
@@ -725,6 +740,43 @@ const COMPRESSION_MONITORS: [Text; 8] = [
     Text::new("Kraftstoffsystem", "Fuel system"),
 ];
 
+fn in_use_counter(name: String, completed: i32, conditions: i32) -> InUseCounter {
+    let has_ratio = conditions > 0;
+    let ratio = if has_ratio {
+        f64::from(completed) / f64::from(conditions)
+    } else {
+        0.0
+    };
+    let text = if !has_ratio {
+        if completed == 0 {
+            l(
+                "noch keine passende Fahrt erkannt",
+                "no suitable trip recorded yet",
+            )
+            .to_string()
+        } else {
+            format!("{}{}", completed, l(" Mal geprüft", " times checked"))
+        }
+    } else {
+        format!(
+            "{}{}{}{}{}",
+            completed,
+            l(" Mal geprüft bei ", " times checked in "),
+            conditions,
+            l(" passenden Fahrten, Quote ", " suitable trips, ratio "),
+            decimal(ratio, 2)
+        )
+    };
+    InUseCounter {
+        name,
+        completed,
+        conditions,
+        ratio,
+        has_ratio,
+        text,
+    }
+}
+
 pub fn info_in_use_performance(info_type: i32, payload: &[u8]) -> InUsePerformance {
     let mut perf = InUsePerformance {
         spark_ignition: info_type != 0x0B,
@@ -757,40 +809,8 @@ pub fn info_in_use_performance(info_type: i32, payload: &[u8]) -> InUsePerforman
         };
         let completed = counters[2 + 2 * pair];
         let conditions = counters[2 + 2 * pair + 1];
-        let has_ratio = conditions > 0;
-        let ratio = if has_ratio {
-            f64::from(completed) / f64::from(conditions)
-        } else {
-            0.0
-        };
-        let text = if !has_ratio {
-            if completed == 0 {
-                l(
-                    "noch keine passende Fahrt erkannt",
-                    "no suitable trip recorded yet",
-                )
-                .to_string()
-            } else {
-                format!("{}{}", completed, l(" Mal geprüft", " times checked"))
-            }
-        } else {
-            format!(
-                "{}{}{}{}{}",
-                completed,
-                l(" Mal geprüft bei ", " times checked in "),
-                conditions,
-                l(" passenden Fahrten, Quote ", " suitable trips, ratio "),
-                decimal(ratio, 2)
-            )
-        };
-        perf.monitors.push(InUseCounter {
-            name,
-            completed,
-            conditions,
-            ratio,
-            has_ratio,
-            text,
-        });
+        perf.monitors
+            .push(in_use_counter(name, completed, conditions));
         pair += 1;
     }
     perf
@@ -994,6 +1014,7 @@ impl<'a> Obd2<'a> {
         let mut cut = false;
         let stored = self.read_codes("03", 0x03, l("gespeichert", "stored"), &mut cut);
         let mut answered = stored.is_ok();
+        let refused = matches!(stored, Err((ElmStatus::Negative, _)));
         let mut all = match stored {
             Ok(codes) => codes,
             Err((ElmStatus::AdapterError | ElmStatus::BusError, message)) => return Err(message),
@@ -1025,16 +1046,12 @@ impl<'a> Obd2<'a> {
         if cut {
             return Err(cut_list_error(all.iter().map(|f| f.code.as_str())));
         }
-        if !answered && all.is_empty() {
+        if (refused || !answered) && all.is_empty() {
             self.still_answers()?;
             // On CAN a unit without codes says so. Only on the K-line and
-            // J1850 it may stay silent.
-            if self.elm.is_can() {
-                return Err(l(
-                    "Das Auto antwortet, aber nicht auf die Frage nach dem Fehlerspeicher.",
-                    "The car answers, but not the question about its fault memory.",
-                )
-                .to_string());
+            // J1850 it may stay silent, and a refusal (7F 03) is not silence.
+            if refused || self.elm.is_can() {
+                return Err(no_fault_memory());
             }
         }
         Ok(all)
@@ -1085,6 +1102,9 @@ impl<'a> Obd2<'a> {
     /// with an empty text if some are still there.
     pub fn clear_faults(&mut self) -> Result<(), String> {
         let result = self.elm.request("04", 0x04, 8000);
+        if result.ok() && self.elm.obd_on_uds() {
+            return self.uds_codes_are_gone();
+        }
         if result.ok() {
             return Ok(());
         }
@@ -1561,6 +1581,9 @@ impl<'a> Obd2<'a> {
     /// `Err` when the adapter or the bus failed before the first frame, or the
     /// car no longer answers anything: that is not "no freeze frame stored".
     pub fn read_freeze_frames(&mut self, max_frames: usize) -> Result<Vec<FreezeFrame>, String> {
+        if self.elm.obd_on_uds() {
+            return self.uds_freeze_frames(max_frames);
+        }
         let mut out = Vec::new();
         let mut frame: i32 = 0;
         while (frame as usize) < max_frames && frame <= 0xFF {
@@ -1749,6 +1772,13 @@ impl<'a> Obd2<'a> {
                         _ => {}
                     }
                 }
+            }
+        }
+        if self.elm.obd_on_uds() {
+            for (source, monitors) in self.uds_test_counters() {
+                let index = entry(&mut ecus, &source);
+                ecus[index].in_use.valid = true;
+                ecus[index].in_use.monitors.extend(monitors);
             }
         }
         ecus
