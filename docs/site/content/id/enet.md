@@ -8,6 +8,10 @@ BMW dan Mini mulai seri F (sekitar 2008 ke atas) punya Ethernet di soket OBD. Ka
 2. Tunggu sampai satu menit: tanpa server DHCP, Windows, macOS, dan Linux memberi komputer alamat otomatis (169.254.x.x) sendiri.
 3. Di halaman **Sambungkan** pilih **Kabel jaringan** dan biarkan kolomnya kosong: Caruspex mencari mobil di jaringan. Kalau pencarian tidak menemukan apa-apa, ketikkan alamat mobilnya.
 
+## Lewat Wi-Fi, juga di ponsel
+
+Beberapa adaptor ENET membuka jaringan Wi-Fi sendiri, bukan memakai kabel. Sambungkan dulu ke jaringan itu dan nyalakan kontak. Di ponsel Android atau iPhone pilih **ENET lewat Wi-Fi** di halaman **Sambungkan**, di komputer **Kabel jaringan**. Di iPhone ketikkan alamat mobilnya, karena di sana aplikasi tidak boleh mencari di jaringan. Sejauh ini baru dicoba dengan mobil simulasi, belum dengan adaptor atau ponsel sungguhan.
+
 ## Yang bisa
 
 - Setiap unit kontrol lewat UDS dengan pengalamatan BMW, kode kesalahan dalam format BMW seperti yang ditampilkan ISTA (misalnya 480A10).
