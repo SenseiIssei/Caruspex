@@ -22,7 +22,7 @@
  "c-data15-21": "연료 l",
  "c-data15-22": "GM(Chevrolet, GMC, Buick, Cadillac), Global A(opendbc, 감청)",
  "c-data15-23": "사이드 브레이크",
- "c-data15-24": "Harley-Davidson: 약 2013년까지는 4핀, 2014년부터는 6핀 Deutsch 커넥터이며, 보통 사이드 커버 뒤에 있습니다. 어댑터 케이블은 Deutsch 4핀 또는 6핀에서 OBD-II로 연결합니다.",
+ "c-data15-24": "Harley-Davidson: 4핀 Deutsch 커넥터이며 최신 모델은 6핀(시리즈에 따라 2011~2014년부터)이고, 보통 사이드 커버 뒤에 있습니다. 어댑터 케이블은 Deutsch 4핀 또는 6핀에서 OBD-II로 연결합니다.",
  "c-data15-25": "Honda 및 Acura, 약 2016년 이후(opendbc, 감청)",
  "c-data15-26": "Honda: 4핀 진단 커넥터로, 보통 빨간색이며 시트 아래에 있습니다. 어댑터 케이블은 Honda 4핀에서 OBD-II로 연결합니다.",
  "c-data15-27": "클래식 CAN을 쓰는 Hyundai, Kia, Genesis(opendbc, 감청)",

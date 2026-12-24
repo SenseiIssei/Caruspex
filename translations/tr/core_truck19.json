@@ -91,7 +91,7 @@
  "c-truck19-90": "Soğutma devresindeki basınç.",
  "c-truck19-91": "Hava sisteminin deposundaki basınç.",
  "c-truck19-92": "Ayrılmış, standart tarafından henüz atanmamış",
- "c-truck19-93": "Kabinde yuvarlak 9 pimli teşhis soketi (Deutsch, SAE J1939-13), genelde sürücü tarafında gösterge panelinin altında. Siyah soket (tip 1): 250 kbit/s. Yeşil soket (tip 2, yaklaşık 2016'dan beri): 500 kbit/s, siyah fişi de kabul eder. Adaptör, 9 pimden 16 pimli dişi OBD soketine giden bir adaptör kablosuyla bağlanır.",
+ "c-truck19-93": "Kabinde yuvarlak 9 pimli teşhis soketi (Deutsch, SAE J1939-13), genelde sürücü tarafında gösterge panelinin altında. Siyah soket (tip 1): 250 kbit/s. Yeşil soket (tip 2, yaklaşık 2016'dan beri): 500 kbit/s, yalnızca yeşil fişi kabul eder, bu fiş siyah sokete de uyar. Adaptör, 9 pimden 16 pimli dişi OBD soketine giden bir adaptör kablosuyla bağlanır.",
  "c-truck19-94": "SAE J1939 (29 bit, 250 kbaud)",
  "c-truck19-95": "Seçilen vites",
  "c-truck19-96": "Özel durum, üreticinin belgelerine bakın",

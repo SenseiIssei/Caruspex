@@ -22,7 +22,7 @@
  "c-data15-21": "Réservoir l",
  "c-data15-22": "GM (Chevrolet, GMC, Buick, Cadillac), Global A (opendbc, écoute)",
  "c-data15-23": "Frein à main",
- "c-data15-24": "Harley-Davidson : prise Deutsch à 4 broches jusqu'à 2013 environ, à 6 broches à partir de 2014, généralement derrière le cache latéral. Câble adaptateur Deutsch 4 ou 6 broches vers OBD-II.",
+ "c-data15-24": "Harley-Davidson : prise Deutsch à 4 broches, à 6 broches sur les plus récentes (à partir de 2011 à 2014 selon la série), généralement derrière le cache latéral. Câble adaptateur Deutsch 4 ou 6 broches vers OBD-II.",
  "c-data15-25": "Honda et Acura à partir de 2016 environ (opendbc, écoute)",
  "c-data15-26": "Honda : prise de diagnostic à 4 broches, généralement rouge, sous la selle. Câble adaptateur Honda 4 broches vers OBD-II.",
  "c-data15-27": "Hyundai, Kia et Genesis avec CAN classique (opendbc, écoute)",

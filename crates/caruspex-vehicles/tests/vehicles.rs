@@ -1323,6 +1323,9 @@ fn motorcycles_come_with_their_plug_and_cable() {
     assert_eq!(catalog::support_for(old, 2018, 0), ObdSupport::Partial);
     let text = catalog::diagnosis_text(new, 2022);
     assert!(text.contains("Euro 5") && text.contains("Yamaha"), "{text}");
+    // The red plug all makers share came with Euro 5, not before.
+    assert!(text.contains("roten 6-poligen Stecker"), "{text}");
+    assert!(!catalog::diagnosis_text(old, 2018).contains("roten 6-poligen"));
     assert_eq!(catalog::connector_for(new, 2022), Connector::Moto);
     assert_eq!(new.location, SocketLocation::UnderSeat);
     assert!(!new.protocol_order.is_empty());

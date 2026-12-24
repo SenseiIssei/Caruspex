@@ -16,7 +16,7 @@
 "c264": "Circuito do sensor BARO, entrada baixa",
 "c265": "Faixa/desempenho do circuito do sensor BARO",
 "c266": "Código de falha da BMW. A descrição exata está no software de oficina (ISTA); fóruns e listas de falhas também a encontram pelo código.",
-"c267": "Plugue redondo de 20 pinos da BMW no cofre do motor. Um ELM327 não o entende, é preciso uma ferramenta de diagnóstico da BMW.",
+"c267": "Plugue redondo de 20 pinos da BMW no cofre do motor. Um ELM327 não o entende.",
 "c268": "Plugue redondo da BMW, 20 pinos",
 "c269": "BMW/Mini",
 "c270": "BOL kWh",

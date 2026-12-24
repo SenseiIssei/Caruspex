@@ -1470,10 +1470,8 @@ pub fn diagnosis_text(g: &VehicleGeneration, year: i32) -> String {
         ObdSupport::Manufacturer => {
             out = if c == Connector::Bmw20 {
                 l(
-                    "BMW-Rundstecker mit 20 Polen im Motorraum. Ein ELM327 versteht ihn nicht, dafür \
-                     braucht es ein BMW-Diagnosegerät.",
-                    "BMW round 20-pin plug in the engine bay. An ELM327 does not understand it, that \
-                     takes a BMW diagnostic tool.",
+                    "BMW-Rundstecker mit 20 Polen im Motorraum. Ein ELM327 versteht ihn nicht.",
+                    "BMW round 20-pin plug in the engine bay. An ELM327 does not understand it.",
                 )
             } else if c == Connector::Mb38 {
                 l(

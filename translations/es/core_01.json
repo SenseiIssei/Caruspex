@@ -16,7 +16,7 @@
 "c264": "Entrada baja del circuito del sensor BARO",
 "c265": "Circuito del sensor BARO, rango/rendimiento",
 "c266": "Código de avería de BMW. La descripción exacta está en el software de taller (ISTA); también se encuentra en foros y listas de averías buscando por el código.",
-"c267": "Conector redondo BMW de 20 pines en el vano motor. Un ELM327 no lo entiende, hace falta una herramienta de diagnóstico BMW.",
+"c267": "Conector redondo BMW de 20 pines en el vano motor. Un ELM327 no lo entiende.",
 "c268": "Conector redondo BMW, 20 pines",
 "c269": "BMW/Mini",
 "c270": "BOL kWh",
