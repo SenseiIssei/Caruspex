@@ -337,7 +337,7 @@ export function garageHtml(car: GarageCar): string {
   if (car.checks.length === 0) {
     h += `<p class='muted'>${esc(tr("Noch keine."))}</p>`;
   } else {
-    h += `<table><tr><th>${esc(tr("Datum"))}</th><th>${esc(tr("Kilometer"))}</th><th>${esc(tr("Punkte"))}</th><th>${esc(tr("Fehler"))}</th></tr>`;
+    h += `<table><tr><th>${esc(tr("Datum"))}</th><th>${esc(tr("Kilometerstand"))}</th><th>${esc(tr("Punkte"))}</th><th>${esc(tr("Fehler"))}</th></tr>`;
     for (let i = car.checks.length - 1; i >= 0; i--) {
       const c = car.checks[i]!;
       const codes = c.codes.map((code, k) => `<span class='code'>${esc(code)}</span> ${k < c.texts.length ? esc(c.texts[k]!) : ""}`);
