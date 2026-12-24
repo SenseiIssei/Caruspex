@@ -99,10 +99,10 @@ def verify(path: str, signature_b64: str, public_keys: dict[str, str]) -> str:
         fail(f"{path}: not a prehashed signature, the app refuses it")
     digest = hashlib.blake2b(open(path, "rb").read(), digest_size=64).digest()
     public = Ed25519PublicKey.from_public_bytes(keys[signer][10:42])
-    trusted = lines[2][len("trusted comment: "):].encode("utf-8")
+    comment = lines[2][len("trusted comment: "):].encode("utf-8")
     try:
         public.verify(signature, digest)
-        public.verify(base64.b64decode(lines[3]), signature + trusted)
+        public.verify(base64.b64decode(lines[3]), signature + comment)
     except InvalidSignature:
         fail(f"{path}: the signature does not match")
     return signer
@@ -142,9 +142,10 @@ def main() -> int:
         # The app refuses a package whose signed file name is not the
         # download name with this version in it (update::check_signed_name),
         # so a mismatch here would strand every installation.
-        trusted = minisign_lines(signature)[2]
-        if f"file:{name}" not in trusted.split("\t") or f"-{version}-" not in name:
-            fail(f"{name}: the signature names another file ({trusted}), the app would refuse it")
+        # The comment is public: it stands in the .sig file next to the download.
+        comment = minisign_lines(signature)[2]
+        if f"file:{name}" not in comment.split("\t") or f"-{version}-" not in name:
+            fail(f"{name}: the signature names another file ({comment}), the app would refuse it")
         platforms[platform] ={"url": DOWNLOAD.format(version=version, name=name), "signature": signature}
         print(f"{platform}: {name} signature ok ({signer})")
 

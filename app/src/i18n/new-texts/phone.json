@@ -1,28 +1,5 @@
 [
  {
-  "context": "caruspex::FaultsPage",
-  "de": "Jeder Eintrag mit Dringlichkeit: was er bedeutet, ob das Auto noch fahren darf und wo man nachsehen kann.",
-  "en": "Every entry with its urgency: what it means, whether the car is still safe to drive and where to look.",
-  "tr": {
-   "es": "Cada entrada con su urgencia: qué significa, si el coche todavía es seguro para conducir y dónde mirar.",
-   "fr": "Chaque entrée avec son degré d'urgence : ce qu'elle signifie, si la voiture peut encore rouler sans danger et où chercher.",
-   "pt": "Cada entrada com sua urgência: o que significa, se o carro ainda é seguro para dirigir e onde procurar.",
-   "it": "Ogni voce con la sua urgenza: cosa significa, se l'auto si può ancora guidare in sicurezza e dove cercare.",
-   "nl": "Elke vermelding met zijn urgentie: wat het betekent, of de auto nog veilig te rijden is en waar je moet zoeken.",
-   "pl": "Każdy wpis z pilnością: co oznacza, czy samochód jest nadal bezpieczny do jazdy i gdzie szukać.",
-   "cs": "Každý záznam s udáním naléhavosti: co znamená, jestli s autem můžete ještě jet a kde se podívat.",
-   "ru": "Каждая запись с указанием срочности: что это значит, можно ли ещё безопасно ехать и где искать.",
-   "uk": "Кожен запис з указанням терміновості: що це означає, чи можна ще безпечно їхати і де шукати.",
-   "tr": "Her kayıt aciliyetiyle birlikte: ne anlama geldiği, aracın hâlâ güvenle sürülüp sürülemeyeceği ve nereye bakılacağı.",
-   "ar": "كل إدخال مع درجة استعجاله: ما يعنيه، وهل ما زالت القيادة آمنة، وأين تبحث.",
-   "zh": "每条记录及其紧急程度：它是什么意思、车辆是否还能安全行驶，以及该去哪里查。",
-   "ja": "各項目を緊急度つきで表示します。その意味、まだ安全に走れるか、どこを見ればよいかが出ます。",
-   "ko": "모든 항목을 긴급도와 함께 보여 줍니다. 의미, 계속 주행해도 안전한지, 어디를 봐야 하는지가 나옵니다.",
-   "hi": "हर एंट्री अपनी तात्कालिकता के साथ: इसका मतलब क्या है, गाड़ी अब भी चलाने लायक है या नहीं और कहाँ देखना है।",
-   "id": "Setiap entri dengan tingkat urgensinya: artinya, apakah mobil masih aman dikendarai, dan ke mana harus melihat."
-  }
- },
- {
   "context": "caruspex::LivePage",
   "de": "Alles, was das Steuergerät laufend misst, nach Bereichen sortiert. Messwerte ankreuzen, dann die Messung starten.",
   "en": "Everything the control unit measures continuously, sorted by area. Tick the values, then start the measurement.",
