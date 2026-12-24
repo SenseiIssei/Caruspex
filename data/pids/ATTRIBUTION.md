@@ -48,7 +48,7 @@ sources below were added.
   of vehicle_renaultzoe (`renault-kangoo-ze.csv`), and vehicle_toyota_etnga
   (`subaru-solterra-cells.csv`, four values of `subaru-solterra-more.csv`). At
   commit 0d4f8b941f2ac6346b23a9c704b12faff82053dd also vehicle_renaultzoe_ph2
-  (`renault-clio-5.csv`, `dacia-sandero-3.csv`), and at commit
+  (`renault-clio-5.csv`), and at commit
   7470869a2db574ad1fab962a3cae4f22e6cf1385 also kn_can_poll.cpp of
   vehicle_kianiroev (`hyundai-kona-niro-ev-body.csv`) and hif_can_poll.cpp of
   vehicle_hyundai_ioniq5 (`hyundai-ioniq-5-kia-ev6.csv`). Licence and copyright

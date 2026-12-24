@@ -4,7 +4,6 @@ Give --pack NAME or --csv FILE. Built-in packs:
   alfa-giulia-stelvio-petrol  (Alfa Romeo Giulia and Stelvio, petrol)
   audi-e-tron-gt  (Audi e-tron GT (from 2021), battery and suspension)
   bmw-gen5-i4  (BMW i4 (G26), high voltage battery and odometer over ENET)
-  dacia-sandero-3  (Dacia Sandero III (from 2025), climate (unconfirmed))
   fiat-e-doblo  (Fiat e-Doblò (from 2022))
   honda-eny1  (Honda e:Ny1 (from 2023))
   hyundai-elantra-cn7  (Hyundai Elantra CN7 1.6 MPI (2023), engine, 12 V battery and tire sensors)
