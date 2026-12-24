@@ -590,7 +590,10 @@ fn the_version_of_a_system_is_no_address() {
         "android 8.1.0 (API 27) arm",
         "ios 26.1.0 aarch64",
         "macos 15.7.2 aarch64",
+        "macos 13.7.8 x86_64",
         "linux ubuntu 24.04 x86_64",
+        "linux debian 13 x86_64",
+        "linux arch x86_64",
     ] {
         assert_eq!(clean_text(system, &Known::default()), system);
     }

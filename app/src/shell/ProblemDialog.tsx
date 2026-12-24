@@ -253,6 +253,10 @@ function ProblemDialog({ problem }: { problem: Problem }) {
         ) : (
           <p className="muted small">{tr("Auf GitHub ist die Meldung öffentlich und braucht ein Konto.")}</p>
         )}
+        <p className="muted small">{tr("Per E-Mail ist die Meldung nicht anonym: Wir sehen dann deine Mailadresse.")}</p>
+        <button type="button" className="problem-link" disabled={!ready} onClick={() => void email()}>
+          {tr("Per E-Mail schicken")}
+        </button>
         <details className="problem-more">
           <summary>{tr("Was wird gesendet?")}</summary>
           <pre className="share-sample mono selectable ltr" aria-busy={text === null}>
@@ -269,10 +273,6 @@ function ProblemDialog({ problem }: { problem: Problem }) {
             <p className="muted small">{tr("Die Adresse steht dann im Bericht. Er ist damit nicht mehr anonym.")}</p>
           </details>
         ) : null}
-        <p className="muted small">{tr("Per E-Mail ist die Meldung nicht anonym: Wir sehen dann deine Mailadresse.")}</p>
-        <button type="button" className="problem-link" disabled={!ready} onClick={() => void email()}>
-          {tr("Per E-Mail schicken")}
-        </button>
         <SecurityLink />
       </div>
     </Modal>
