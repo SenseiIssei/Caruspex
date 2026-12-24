@@ -576,7 +576,11 @@ mod tests {
 
     #[test]
     fn a_vin_of_one_model_needs_no_word_of_the_owner() {
-        let facts = used_car_identity("WAUZZZ8Z02N000001", "").0.unwrap();
-        assert_eq!(facts.vehicle, "Audi A2 (8Z)");
+        let vin = "WAUZZZ8Z02N000001";
+        let cars = catalog::match_vin(&decode_vin(vin, 0)).candidates("");
+        assert_eq!(cars.len(), 1);
+        assert_eq!((cars[0].brand, cars[0].model), ("Audi", "A2"));
+        let facts = used_car_identity(vin, "").0.unwrap();
+        assert_eq!(facts.vehicle, catalog::display_name(cars[0]));
     }
 }
