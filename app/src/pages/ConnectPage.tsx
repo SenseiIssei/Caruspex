@@ -42,7 +42,10 @@ export default function ConnectPage() {
   const { ble } = bt;
   const vehicle = useVehicleChoice(adapter.setTruck);
   const { generation, year, noSocket } = vehicle;
-  const { connected, connecting, cancelling, lost, stateTone, details, error, help, silentStick, startConnect, cancelConnect } = useConnection(latest, bt.withBluetooth);
+  const { connected, connecting, cancelling, lost, stateTone, details, error, help, silentStick: foundStick, startConnect, cancelConnect } = useConnection(latest, bt.withBluetooth);
+  // Not for a truck: there the stick only listens for J1939, at the bit rates
+  // of the truck option, and asks nothing. That way stays in the options.
+  const silentStick = truck ? "" : foundStick;
   latest.current = { mode, port, address, replayPath, replayRealTime, ble, enetHost, canDevices, canIndex, canAddress, canRate, canFd, truck, truckRate, generation, year, connected, connecting };
 
   // The hand-overs from other pages and the command line (connect:demo of
