@@ -6,6 +6,7 @@ import { Gauge } from "../../components/Gauge";
 import { localeNumber, translator } from "../../i18n";
 import { usePageActive } from "../../lib/hooks";
 import { outside, type Limit } from "../../lib/limits";
+import { shownRange, shownUnit, toShown, useUnits } from "../../lib/units";
 import { HISTORY_SECONDS, History, refName, type BoardTile } from "../../state/boards";
 import { useLimits } from "../../state/liveLimits";
 import { useLive } from "../../state/liveView";
@@ -22,12 +23,14 @@ export function placesOf(value: number, range?: readonly [number, number]): numb
 }
 
 // What is on the tile, as one string: the same picture is not drawn again.
+// The range is the one shown, the limit in the unit of the car.
 function pictureOf(row: LiveRow | undefined, range: BoardValue["range"], limit: Limit | undefined): string {
   if (!row) return "";
   if (row.text) return `t${row.text}`;
-  const places = placesOf(row.value, range);
+  const value = toShown(row.value, row.unit, row.name);
+  const places = placesOf(value, range);
   const warn = row.warn || (limit !== undefined && outside(row.value, limit) !== null);
-  return `${warn ? "w" : "n"}${places}${row.value.toFixed(places)}`;
+  return `${warn ? "w" : "n"}${places}${value.toFixed(places)}`;
 }
 
 const W = 300;
@@ -86,8 +89,10 @@ function Line({ liveKey, range, histories }: { liveKey: number; range?: readonly
 }
 
 export const Tile = memo(function Tile({ tile, value, missing, histories }: { tile: BoardTile; value?: BoardValue; missing?: string; histories: Histories }) {
+  useUnits();
   const limit = useLimits()[value?.key ?? -1];
-  const picture = useLive([value?.key ?? -1], (row) => pictureOf(row, value?.range, limit))[0]!;
+  const range = value?.range && shownRange(value.range[0], value.range[1], value.unit, value.name);
+  const picture = useLive([value?.key ?? -1], (row) => pictureOf(row, range, limit))[0]!;
   const name = value?.name ?? refName(tile.value);
   if (!value || missing) {
     return (
@@ -101,7 +106,8 @@ export const Tile = memo(function Tile({ tile, value, missing, histories }: { ti
   const read = picture !== "" && text === null;
   const places = read ? Number(picture[1]) : 0;
   const number = read ? Number(picture.slice(2)) : null;
-  const { range } = value;
+  const unit = shownUnit(value.unit, value.name);
+  const warn = value.warn?.map((v) => toShown(v, value.unit, value.name));
   const form = tile.form === "round" || tile.form === "bar" ? (range ? tile.form : "number") : tile.form;
 
   if (form === "round" && text === null) {
@@ -110,7 +116,7 @@ export const Tile = memo(function Tile({ tile, value, missing, histories }: { ti
         <div className={read && picture[0] === "w" ? "board-name warn" : "board-name"} aria-hidden>
           {name}
         </div>
-        <Gauge title={name} unit={value.unit} min={range![0]} max={range![1]} value={number} decimals={places} warnFrom={value.warn?.[0]} warnTo={value.warn?.[1]} size={200} />
+        <Gauge title={name} unit={unit} min={range![0]} max={range![1]} value={number} decimals={places} warnFrom={warn?.[0]} warnTo={warn?.[1]} size={200} />
       </>
     );
   }
@@ -119,7 +125,7 @@ export const Tile = memo(function Tile({ tile, value, missing, histories }: { ti
       <div className="board-name">{name}</div>
       <div className={`board-number num${text !== null ? " text" : ""}${read && picture[0] === "w" ? " warn" : ""}`}>
         <span>{text ?? (number === null ? "--" : localeNumber(number, places))}</span>
-        {text === null ? <small className="ltr">{value.unit}</small> : null}
+        {text === null ? <small className="ltr">{unit}</small> : null}
       </div>
       {form === "bar" && range ? (
         <div aria-hidden>
@@ -132,7 +138,7 @@ export const Tile = memo(function Tile({ tile, value, missing, histories }: { ti
           </div>
         </div>
       ) : null}
-      {form === "history" && text === null ? <Line liveKey={value.key} range={range} histories={histories} /> : null}
+      {form === "history" && text === null ? <Line liveKey={value.key} range={value.range} histories={histories} /> : null}
     </>
   );
 });

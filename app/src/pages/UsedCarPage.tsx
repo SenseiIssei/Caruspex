@@ -16,6 +16,7 @@ import { Button, Card, Note, Page, PageHeader, Progress, TextInput } from "../co
 import { localeNumber, t, translator } from "../i18n";
 import { useAppEvent, useBackendEvent } from "../lib/hooks";
 import { useStore } from "../lib/store";
+import { amount, consumptionNumber, consumptionUnit, distance, shownUnit, useUnits } from "../lib/units";
 import { DEMO_VIN } from "../lib/vehicleIdentity";
 import { USED_CAR_SECTIONS, usedCarLevelLabel, usedCarSectionTitle } from "../report/report";
 import { navigate, openUsedCarReport } from "../shell/nav";
@@ -117,6 +118,7 @@ const TRUCK_STEPS: { icon: IconName; title: () => string; text: () => string }[]
 const num = (v: number) => localeNumber(v, 0);
 
 export default function UsedCarPage() {
+  useUnits();
   const connected = useSession((s) => s.connected);
   const truck = useSession((s) => s.j1939);
   const result = useStore(usedCarStore, (s) => s.result);
@@ -299,7 +301,7 @@ export default function UsedCarPage() {
                     {result.mileage.map((m, i) => (
                       <tr key={i}>
                         <td>{m.source}</td>
-                        <td className="num">{`${num(m.km)} km`}</td>
+                        <td className="num">{distance(m.km)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -392,16 +394,16 @@ function Facts({ row }: { row: UsedCarRow }) {
       <StatTile
         icon="gauge"
         caption={t(R, "Kilometerstand")}
-        value={km >= 0 ? num(km) : undefined}
-        unit="km"
+        value={km >= 0 ? amount(km, "km") : undefined}
+        unit={shownUnit("km")}
         state={row.items.some((i) => i.id === "mileage_mismatch") ? "var(--bad)" : km >= 0 ? "var(--good)" : ""}
         note={row.mileage.length > 1 ? tr("aus %1 Steuergeräten", row.mileage.length) : undefined}
       />
       <StatTile
         icon="clock"
         caption={tr("Seit dem letzten Löschen")}
-        value={sinceClear >= 0 ? num(sinceClear) : undefined}
-        unit="km"
+        value={sinceClear >= 0 ? amount(sinceClear, "km") : undefined}
+        unit={shownUnit("km")}
         state={sinceClear >= 0 ? tone(!row.items.some((i) => i.id === "cleared_recently")) : ""}
         note={row.warmUps >= 0 ? tr("%1 Warmläufe", num(row.warmUps)) : undefined}
       />
@@ -454,8 +456,8 @@ function TruckFacts({ row }: { row: UsedCarRow }) {
       <StatTile
         icon="gauge"
         caption={t(R, "Kilometerstand")}
-        value={km >= 0 ? num(km) : undefined}
-        unit="km"
+        value={km >= 0 ? amount(km, "km") : undefined}
+        unit={shownUnit("km")}
         state={has("mileage_mismatch") ? "var(--bad)" : km >= 0 ? "var(--good)" : ""}
         note={row.mileage.length > 1 ? tr("aus %1 Steuergeräten", row.mileage.length) : undefined}
       />
@@ -470,10 +472,10 @@ function TruckFacts({ row }: { row: UsedCarRow }) {
       <StatTile
         icon="fuel"
         caption={tc("Verbrauch")}
-        value={truck.fuelPer100km >= 0 ? localeNumber(truck.fuelPer100km, 1) : undefined}
-        unit="l/100 km"
+        value={truck.fuelPer100km >= 0 ? consumptionNumber(truck.fuelPer100km) : undefined}
+        unit={consumptionUnit()}
         state={truck.fuelPer100km >= 0 ? tone(!row.items.some((i) => i.id === "fuel_average" && i.level >= 2)) : ""}
-        note={truck.averageSpeed >= 0 ? tc("%1 km je Betriebsstunde", localeNumber(truck.averageSpeed, 1)) : undefined}
+        note={truck.averageSpeed >= 0 ? tc("%1 je Betriebsstunde", distance(truck.averageSpeed, 1)) : undefined}
       />
       <StatTile
         icon="alert"

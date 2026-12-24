@@ -1,0 +1,105 @@
+import { afterEach, describe, expect, it } from "vitest";
+import {
+  consumptionNumber,
+  currencySign,
+  distance,
+  fromShown,
+  money,
+  moneyNumber,
+  priceFromShown,
+  priceToShown,
+  resolveUnits,
+  setUnits,
+  shownConsumption,
+  shownRange,
+  shownUnit,
+  toShown,
+  usualPrice,
+} from "./units";
+
+afterEach(() => setUnits({ units: "metric", currency: "EUR" }));
+
+describe("units", () => {
+  it("goes by the time zone while the setting says so", () => {
+    const auto = { units: "auto", currency: "auto" };
+    expect(resolveUnits(auto, "Europe/Berlin")).toEqual({ system: "metric", currency: "EUR" });
+    expect(resolveUnits(auto, "America/Chicago")).toEqual({ system: "us", currency: "USD" });
+    expect(resolveUnits(auto, "America/Indiana/Knox")).toEqual({ system: "us", currency: "USD" });
+    expect(resolveUnits(auto, "America/Toronto")).toEqual({ system: "metric", currency: "CAD" });
+    expect(resolveUnits(auto, "Europe/London")).toEqual({ system: "uk", currency: "GBP" });
+    expect(resolveUnits(auto, "Asia/Tokyo")).toEqual({ system: "metric", currency: "JPY" });
+    expect(resolveUnits(auto, "")).toEqual({ system: "metric", currency: "EUR" });
+    expect(resolveUnits({ units: "metric", currency: "PLN" }, "America/Chicago")).toEqual({ system: "metric", currency: "PLN" });
+    expect(resolveUnits({ units: "nonsense", currency: "XX" }, "Europe/Zurich")).toEqual({ system: "metric", currency: "CHF" });
+  });
+
+  it("converts for the USA", () => {
+    setUnits({ units: "us", currency: "USD" });
+    expect(toShown(100, "°C")).toBeCloseTo(212);
+    expect(toShown(100, "km/h")).toBeCloseTo(62.137, 3);
+    expect(toShown(100, "kPa")).toBeCloseTo(14.504, 3);
+    expect(toShown(2, "bar")).toBeCloseTo(29.008, 3);
+    expect(toShown(3.785411784, "L/h")).toBeCloseTo(1);
+    expect([shownUnit("°C"), shownUnit("L/h"), shownUnit("V"), shownUnit("mbar"), shownUnit("toString")]).toEqual(["°F", "gal/h", "V", "mbar", "toString"]);
+    expect(distance(16093.44)).toMatch(/^10.000 mi$/);
+  });
+
+  it("keeps litres and degrees Celsius in the United Kingdom", () => {
+    setUnits({ units: "uk", currency: "GBP" });
+    expect([shownUnit("km"), shownUnit("°C"), shownUnit("l"), shownUnit("°F"), shownUnit("psi")]).toEqual(["mi", "°C", "l", "°C", "psi"]);
+    expect(shownConsumption(5)).toBeCloseTo(56.5, 1);
+  });
+
+  it("converts the American packs for everyone else", () => {
+    expect(toShown(212, "°F")).toBeCloseTo(100);
+    expect(toShown(32, "psi")).toBeCloseTo(2.206, 3);
+    expect(toShown(90, "°C")).toBe(90);
+  });
+
+  it("gives a temperature difference no offset", () => {
+    const name = "Coolant temperature difference between engine and radiator";
+    setUnits({ units: "us" });
+    expect(toShown(10, "°C", name)).toBeCloseTo(18);
+    expect(fromShown(18, "°C", name)).toBeCloseTo(10);
+    // This one is a temperature, whatever its name begins with.
+    expect(toShown(10, "°C", "Diesel particulate filter differential pressure sensor temperature")).toBeCloseTo(50);
+  });
+
+  it("finds its way back", () => {
+    for (const units of ["metric", "us", "uk"]) {
+      setUnits({ units });
+      for (const unit of ["°C", "°F", "km", "mi", "km/h", "mph", "kPa", "bar", "psi", "l", "gal", "l/h", "Nm", "m", "V"])
+        expect(fromShown(toShown(37.5, unit), unit)).toBeCloseTo(37.5);
+    }
+  });
+
+  it("rounds the ends of a scale outwards", () => {
+    expect(shownRange(0, 255, "km/h")).toEqual([0, 255]);
+    setUnits({ units: "us" });
+    expect(shownRange(0, 255, "km/h")).toEqual([0, 160]);
+    expect(shownRange(-40, 130, "°C")).toEqual([-40, 270]);
+    expect(shownRange(0, 1, "bar")).toEqual([0, 15]);
+    expect(shownRange(0, 0, "km/h")).toEqual([0, 0]);
+  });
+
+  it("turns consumption into miles per gallon", () => {
+    expect(consumptionNumber(6.5)).toMatch(/^6.5$/);
+    setUnits({ units: "us" });
+    expect(shownConsumption(10)).toBeCloseTo(23.52, 2);
+    expect(consumptionNumber(0)).toBe("--");
+    expect(consumptionNumber(-1, "-")).toBe("-");
+  });
+
+  it("writes money without converting it", () => {
+    expect(money(12.5)).toContain("€");
+    expect(usualPrice()).toBe(1.799);
+    setUnits({ units: "us", currency: "USD" });
+    expect(currencySign()).toBe("$");
+    expect(money(12.5)).toMatch(/12.50/);
+    expect(usualPrice()).toBe(0);
+    expect(priceToShown(1)).toBeCloseTo(3.785, 3);
+    expect(priceFromShown(priceToShown(0.95))).toBeCloseTo(0.95);
+    setUnits({ units: "metric", currency: "JPY" });
+    expect(moneyNumber(1234)).not.toMatch(/\d\D\d\d$/);
+  });
+});

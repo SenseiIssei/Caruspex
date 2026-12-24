@@ -2,12 +2,14 @@
 import type { ReactNode } from "react";
 import type { GarageCar } from "../../api";
 import { FindingRow, StatTile } from "../../components/Tiles";
-import { localeNumber, translator } from "../../i18n";
+import { translator } from "../../i18n";
+import { amount, consumptionNumber, consumptionText, consumptionUnit, currencySign, distance as distanceText, money, moneyNumber, quantity, shownUnit, useUnits } from "../../lib/units";
 import { shortDateTime } from "./shared";
 
 const tr = translator("caruspex::GaragePage");
 
 export function TripsTab({ car }: { car: GarageCar }) {
+  useUnits();
   let distance = 0;
   let fuel = 0;
   let cost = 0;
@@ -17,9 +19,9 @@ export function TripsTab({ car }: { car: GarageCar }) {
     distance += trip.distanceKm;
     fuel += trip.fuelLitres;
     cost += trip.cost;
-    let text = tr("%1 km, %2 l/100 km", localeNumber(trip.distanceKm, 1), trip.averageL100 > 0 ? localeNumber(trip.averageL100, 1) : "--");
-    if (trip.cost > 0) text += tr(", %1 €", localeNumber(trip.cost, 2));
-    if (trip.maxSpeedKmh > 0) text += tr(", höchstens %1 km/h", localeNumber(trip.maxSpeedKmh, 0));
+    let text = tr("%1, %2", distanceText(trip.distanceKm, 1), consumptionText(trip.averageL100));
+    if (trip.cost > 0) text += tr(", %1", money(trip.cost));
+    if (trip.maxSpeedKmh > 0) text += tr(", höchstens %1", quantity(trip.maxSpeedKmh, "km/h"));
     rows.push(
       <FindingRow
         key={`${trip.start}-${i}`}
@@ -34,9 +36,9 @@ export function TripsTab({ car }: { car: GarageCar }) {
   return (
     <div className="garage-tab">
       <div className="garage-tiles">
-        <StatTile icon="route" caption={tr("Strecke gesamt")} value={localeNumber(distance, 0)} unit="km" />
-        <StatTile icon="fuel" caption={tr("Verbrauch im Schnitt")} value={distance > 1 ? localeNumber((fuel / distance) * 100, 1) : "--"} unit="l/100 km" />
-        <StatTile icon="file" caption={tr("Kosten gesamt")} value={cost > 0 ? localeNumber(cost, 2) : "--"} unit="€" />
+        <StatTile icon="route" caption={tr("Strecke gesamt")} value={amount(distance, "km")} unit={shownUnit("km")} />
+        <StatTile icon="fuel" caption={tr("Verbrauch im Schnitt")} value={distance > 1 ? consumptionNumber((fuel / distance) * 100) : "--"} unit={consumptionUnit()} />
+        <StatTile icon="file" caption={tr("Kosten gesamt")} value={cost > 0 ? moneyNumber(cost) : "--"} unit={currencySign()} />
       </div>
       <div className="garage-rows">
         {rows}

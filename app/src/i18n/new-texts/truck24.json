@@ -208,29 +208,6 @@
  },
  {
   "context": "caruspex::TruckCheck",
-  "de": "Kilometer je Betriebsstunde",
-  "en": "Kilometres per engine hour",
-  "tr": {
-   "es": "Kilómetros por hora de motor",
-   "fr": "Kilomètres par heure moteur",
-   "pt": "Quilômetros por hora de motor",
-   "it": "Chilometri per ora motore",
-   "nl": "Kilometers per motoruur",
-   "pl": "Kilometry na motogodzinę",
-   "cs": "Kilometry na motohodinu",
-   "ru": "Километров на моточас",
-   "uk": "Кілометрів на мотогодину",
-   "tr": "Motor saati başına kilometre",
-   "ar": "الكيلومترات لكل ساعة تشغيل",
-   "zh": "每发动机运行小时公里数",
-   "ja": "エンジン稼働 1 時間あたりの走行距離",
-   "ko": "엔진 작동 시간당 킬로미터",
-   "hi": "प्रति इंजन घंटा किलोमीटर",
-   "id": "Kilometer per jam mesin"
-  }
- },
- {
-  "context": "caruspex::TruckCheck",
   "de": "Durchschnittsverbrauch",
   "en": "Average fuel use",
   "tr": {
@@ -618,29 +595,6 @@
    "ko": "공회전 %1 %",
    "hi": "आइडल पर %1 %",
    "id": "%1 % saat idle"
-  }
- },
- {
-  "context": "caruspex::TruckCheck",
-  "de": "%1 km je Betriebsstunde",
-  "en": "%1 km per engine hour",
-  "tr": {
-   "es": "%1 km por hora de motor",
-   "fr": "%1 km par heure moteur",
-   "pt": "%1 km por hora de motor",
-   "it": "%1 km per ora motore",
-   "nl": "%1 km per motoruur",
-   "pl": "%1 km na motogodzinę",
-   "cs": "%1 km na motohodinu",
-   "ru": "%1 km на моточас",
-   "uk": "%1 km на мотогодину",
-   "tr": "Motor saati başına %1 km",
-   "ar": "%1 km لكل ساعة تشغيل",
-   "zh": "每发动机运行小时 %1 km",
-   "ja": "エンジン稼働 1 時間あたり %1 km",
-   "ko": "엔진 작동 시간당 %1 km",
-   "hi": "प्रति इंजन घंटा %1 km",
-   "id": "%1 km per jam mesin"
   }
  },
  {

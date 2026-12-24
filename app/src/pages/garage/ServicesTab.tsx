@@ -4,7 +4,8 @@ import type { GarageCar, GarageService } from "../../api";
 import type { IconName } from "../../components/Icon";
 import { FindingRow } from "../../components/Tiles";
 import { Button } from "../../components/ui";
-import { localeNumber, translator } from "../../i18n";
+import { translator } from "../../i18n";
+import { distance, useUnits } from "../../lib/units";
 import { removeService, serviceStatus } from "../../state/garage";
 import { DoneDialog, ServiceDialog } from "./dialogs";
 import { shortDate } from "./shared";
@@ -13,6 +14,7 @@ const tr = translator("caruspex::GaragePage");
 
 export function ServicesTab({ car, odometer }: { car: GarageCar; odometer: number }) {
   const [dialog, setDialog] = useState<{ kind: "add" } | { kind: "edit"; service: GarageService } | { kind: "done"; service: GarageService } | null>(null);
+  useUnits();
   const statuses = serviceStatus(car, odometer);
   return (
     <div className="garage-tab">
@@ -37,13 +39,13 @@ export function ServicesTab({ car, odometer }: { car: GarageCar; odometer: numbe
             icon = "check-circle";
           }
           const rule: string[] = [];
-          if (s.intervalKm > 0) rule.push(tr("alle %1 km", localeNumber(s.intervalKm, 0)));
+          if (s.intervalKm > 0) rule.push(tr("alle %1", distance(s.intervalKm)));
           if (s.intervalMonths > 0) rule.push(tr.n("alle %n Monat(e)", s.intervalMonths));
           let text = rule.join(tr(" oder "));
           if (s.lastDate || s.lastKm >= 0) {
             const last: string[] = [];
             if (s.lastDate) last.push(shortDate(s.lastDate));
-            if (s.lastKm >= 0) last.push(`${localeNumber(s.lastKm, 0)} km`);
+            if (s.lastKm >= 0) last.push(distance(s.lastKm));
             text += `\n${tr("Zuletzt: %1", last.join(", "))}`;
           }
           return (

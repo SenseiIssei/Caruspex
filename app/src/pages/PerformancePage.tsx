@@ -12,6 +12,7 @@ import { Button, Card, Page, PageHeader, Value } from "../components/ui";
 import { localeNumber, translator } from "../i18n";
 import { useBackendEvent, useInterval, usePageActive } from "../lib/hooks";
 import { betterRun, spentSamples } from "../lib/speedRuns";
+import { quantity, shownUnit, toShown, useUnits } from "../lib/units";
 import { startLive, stopLive, useLiveRun } from "../state/liveRun";
 import { useLiveValues } from "../state/liveView";
 import { useSession } from "../state/session";
@@ -32,8 +33,8 @@ function showRun(run: TimedRun, distance: boolean): Shown | null {
   const state = run.reliable ? "var(--good)" : "var(--warn)";
   if (distance && run.trapSpeedKmh <= 0) {
     return {
-      value: localeNumber(run.distanceMeters, 1),
-      unit: "m",
+      value: localeNumber(toShown(run.distanceMeters, "m"), 1),
+      unit: shownUnit("m"),
       state,
       note: tr("in %1 s", localeNumber(run.seconds, 2)),
     };
@@ -44,7 +45,7 @@ function showRun(run: TimedRun, distance: boolean): Shown | null {
     state,
     note:
       run.trapSpeedKmh > 0
-        ? tr("Ziel mit %1 km/h", localeNumber(run.trapSpeedKmh, 0))
+        ? tr("Ziel mit %1", quantity(run.trapSpeedKmh, "km/h"))
         : !run.reliable
           ? tr("Lücken in der Messung, ungenau")
           : undefined,
@@ -56,9 +57,10 @@ type RunKey = "zeroTo100" | "eightyTo120" | "zeroTo60mph" | "quarterMile" | "bra
 export default function PerformancePage() {
   const connected = useSession((s) => s.connected);
   const active = usePageActive();
+  useUnits();
   // The speed on screen; the timing below takes every reading.
   const speedNow = useLiveValues(SPEED_PID)[0];
-  const speed = speedNow !== undefined ? speedNow.toFixed(0) : "--";
+  const speed = speedNow !== undefined ? toShown(speedNow, "km/h").toFixed(0) : "--";
   const [state, setState] = useState(tr("Bereit machen: anhalten, dann auf Messen drücken."));
   const [accuracy, setAccuracy] = useState("");
   const [runs, setRuns] = useState<Partial<Record<RunKey, Shown>>>({});
@@ -165,7 +167,7 @@ export default function PerformancePage() {
         <div className="eyebrow">{tr("TEMPO")}</div>
         <div className="performance-speed-row">
           <span className={`performance-speed num ltr${running ? " live" : ""}`}><Value text={speed} /></span>
-          <span className="performance-unit ltr">km/h</span>
+          <span className="performance-unit ltr">{shownUnit("km/h")}</span>
         </div>
         <div className="subtle">{state}</div>
         {accuracy ? <div className="hint performance-accuracy">{accuracy}</div> : null}

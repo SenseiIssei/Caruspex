@@ -16,9 +16,10 @@ import { Term, TermStrip } from "../components/Term";
 import { Button, Card, Page, PageHeader, Pill } from "../components/ui";
 import { VehicleDiagram } from "../components/VehicleDiagram";
 import { J1939UnitsCard } from "../components/J1939";
-import { localeNumber, t, translator } from "../i18n";
+import { t, translator } from "../i18n";
 import type { TermId } from "../lib/glossary";
 import { emitApp } from "../lib/store";
+import { quantity } from "../lib/units";
 import { navigate } from "../shell/nav";
 import { useAppEvent, useBackendEvent } from "../lib/hooks";
 import { usePhoneLayout } from "../lib/platform";
@@ -567,7 +568,7 @@ function FaultDetail({
                 {frameRows.map((v) => (
                   <div key={v.pid} className="faults-frame-row">
                     <span className="subtle grow">{v.name}</span>
-                    <span className="strong num">{v.text ? v.text : `${localeNumber(v.value, 1)} ${v.unit}`}</span>
+                    <span className="strong num">{v.text ? v.text : quantity(v.value, v.unit, 1, v.name)}</span>
                   </div>
                 ))}
               </section>

@@ -15,6 +15,7 @@ import { useBack } from "../lib/back";
 import { fillScreen } from "../lib/fullScreen";
 import { usePageActive } from "../lib/hooks";
 import { say, useSpeech } from "../lib/speech";
+import { shownUnit, toShown, useUnits } from "../lib/units";
 import { WarningTalk, type Spoken } from "../lib/warningTalk";
 import { navigate } from "../shell/nav";
 import { startLive, stopLive } from "../state/liveRun";
@@ -74,16 +75,18 @@ export function spokenWarnings(values: Map<number, Reading>, mil: boolean, fresh
 }
 
 function Big({ caption, reading, decimals, icon }: { caption: string; reading?: Reading; decimals: number; icon: IconName }) {
-  const text = reading ? localeNumber(reading.value, decimals) : "--";
+  useUnits();
+  const text = reading ? localeNumber(toShown(reading.value, reading.unit), decimals) : "--";
+  const unit = reading ? shownUnit(reading.unit) : "";
   return (
-    <div className={`drive-value${reading?.warn ? " warn" : ""}`} role="group" aria-label={`${caption}: ${text} ${reading?.unit ?? ""}`}>
+    <div className={`drive-value${reading?.warn ? " warn" : ""}`} role="group" aria-label={`${caption}: ${text} ${unit}`}>
       <div className="drive-caption">
         <Icon name={icon} size={22} />
         <span>{caption}</span>
       </div>
       <div className="drive-number num" aria-hidden>
         {text}
-        <span className="drive-unit">{reading?.unit ?? ""}</span>
+        <span className="drive-unit">{unit}</span>
       </div>
     </div>
   );
@@ -92,12 +95,13 @@ function Big({ caption, reading, decimals, icon }: { caption: string; reading?: 
 // Black does not show in the glass, so there is nothing but the figures. A tap
 // anywhere leaves it: no button to be found in a mirrored picture.
 function Glass({ values, warning, onLeave }: { values: Map<number, Reading>; warning?: string; onLeave: () => void }) {
+  useUnits();
   const small = (pid: number, decimals: number) => {
     const r = values.get(pid);
     return (
       <span className={r?.warn ? "warn" : undefined}>
-        {r ? localeNumber(r.value, decimals) : "--"}
-        <small className="ltr">{r?.unit ?? ""}</small>
+        {r ? localeNumber(toShown(r.value, r.unit), decimals) : "--"}
+        <small className="ltr">{r ? shownUnit(r.unit) : ""}</small>
       </span>
     );
   };
@@ -105,8 +109,8 @@ function Glass({ values, warning, onLeave }: { values: Map<number, Reading>; war
   return (
     <button type="button" className="drive-glass num" aria-label={tu("Scheibenanzeige beenden")} onClick={onLeave}>
       <span className="drive-glass-speed">
-        {speed ? localeNumber(speed.value, 0) : "--"}
-        <small className="ltr">{speed?.unit ?? ""}</small>
+        {speed ? localeNumber(toShown(speed.value, speed.unit), 0) : "--"}
+        <small className="ltr">{speed ? shownUnit(speed.unit) : ""}</small>
       </span>
       <span className="drive-glass-row">
         {small(0x0c, 0)}

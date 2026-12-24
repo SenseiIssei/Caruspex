@@ -12,6 +12,7 @@ import { StatTile } from "../components/Tiles";
 import { Button, Card, EmptyState, Page, PageHeader, Select, Value } from "../components/ui";
 import { localeNumber, t, translator } from "../i18n";
 import { useAppEvent, useBackendEvent } from "../lib/hooks";
+import { quantity, shownUnit, toShown, useUnits } from "../lib/units";
 import { navigate } from "../shell/nav";
 import { liveRunning, startLive, stopLive, useLiveRun } from "../state/liveRun";
 import { useSession } from "../state/session";
@@ -30,6 +31,7 @@ const shortKey = (row: CustomRow) => row.shortNameEn || row.shortName;
 const quietKeys = (pack: PidPackInfo | undefined) => (pack?.values ?? []).filter((v) => !v.alarm).map((v) => v.key);
 
 export default function EvPage() {
+  useUnits();
   const connected = useSession((s) => s.connected);
   const identity = useSession((s) => s.identity);
   const vin = useSession((s) => s.vin);
@@ -164,7 +166,7 @@ export default function EvPage() {
     });
     setCells((prev) => {
       const next = new Map(prev);
-      for (const { row } of mine) next.set(row.pid, row.text ? row.text : `${num(row.value, 2)} ${row.unit}`.trim());
+      for (const { row } of mine) next.set(row.pid, row.text ? row.text : quantity(row.value, row.unit, 2, row.name));
       return next;
     });
     setRefreshed(true);
@@ -302,10 +304,10 @@ export default function EvPage() {
             <StatTile
               icon="thermometer"
               caption={tr("Akkutemperatur")}
-              value={temp !== null ? num(temp, 0) : undefined}
-              unit={temp !== null ? "°C" : undefined}
+              value={temp !== null ? num(toShown(temp, "°C"), 0) : undefined}
+              unit={temp !== null ? shownUnit("°C") : undefined}
               state={temp !== null ? (temp > 45 ? "var(--bad)" : temp < 0 ? "var(--info)" : "var(--good)") : undefined}
-              note={temp !== null && has("Batt T min") ? tr("kälteste Stelle %1 °C", num(get("Batt T min"), 0)) : undefined}
+              note={temp !== null && has("Batt T min") ? tr("kälteste Stelle %1", quantity(get("Batt T min"), "°C")) : undefined}
             />
             <StatTile
               icon="battery"

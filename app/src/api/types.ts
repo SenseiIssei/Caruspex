@@ -431,6 +431,10 @@ export interface AppSettings {
   autoReportAsked: boolean;
   // "auto" or a language code.
   language: string;
+  // "auto" goes by the region, otherwise "metric", "us" or "uk".
+  units: string;
+  // "auto" or an ISO code such as "USD".
+  currency: string;
   // "auto", "dark" or "light".
   appearance: string;
   // Profi mode shows every page, beginners the everyday ones. New installs
@@ -470,6 +474,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
   autoReport: false,
   autoReportAsked: false,
   language: "auto",
+  units: "auto",
+  currency: "auto",
   appearance: "auto",
   proMode: false,
   setupDone: false,

@@ -6,6 +6,7 @@ import { Term } from "../components/Term";
 import { Button, Card, Page, PageHeader } from "../components/ui";
 import { fixed, t, translator } from "../i18n";
 import { useBackendEvent } from "../lib/hooks";
+import { shownUnit, toShown, useUnits } from "../lib/units";
 import { useSession } from "../state/session";
 import "./ToolsPage.css";
 
@@ -71,6 +72,7 @@ function withVin(template: string, vin: string) {
 }
 
 export default function ToolsPage() {
+  useUnits();
   const connected = useSession((s) => s.connected);
   const [readiness, setReadiness] = useState<Readiness | null>(null);
   const [detail, setDetail] = useState<ReadinessDetail | null>(null);
@@ -209,8 +211,8 @@ export default function ToolsPage() {
               {(info?.freezeRows ?? []).map((v, i) => (
                 <tr key={`${v.pid}-${i}`} className="fade-in">
                   <td>{v.name}</td>
-                  <td className="num">{v.text ? v.text : <span className="ltr">{fixed(v.value, 2)}</span>}</td>
-                  <td>{v.unit}</td>
+                  <td className="num">{v.text ? v.text : <span className="ltr">{fixed(toShown(v.value, v.unit, v.name), 2)}</span>}</td>
+                  <td>{shownUnit(v.unit, v.name)}</td>
                 </tr>
               ))}
             </tbody>

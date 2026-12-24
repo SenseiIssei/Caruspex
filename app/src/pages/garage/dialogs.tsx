@@ -4,6 +4,7 @@ import type { GarageService } from "../../api";
 import { Modal } from "../../components/Modal";
 import { Button, Check, NumberInput, Select, TextInput } from "../../components/ui";
 import { translator } from "../../i18n";
+import { fromShown, MAX_PRICE, priceFromShown, priceToShown, priceUnit, shownUnit, toShown, usualPrice } from "../../lib/units";
 import { addFuel, isoDate, markServiceDone, serviceTemplates, setService } from "../../state/garage";
 import { cancelText } from "./shared";
 
@@ -29,6 +30,23 @@ function FormRow({ label, children }: { label: ReactNode; children: ReactNode })
   );
 }
 
+// A distance: typed in the unit of the user, kept in kilometres.
+function DistanceInput({ km, max, step, none, onChange }: { km: number; max: number; step?: number; none?: string; onChange: (km: number) => void }) {
+  return (
+    <NumberInput
+      value={toShown(km, "km")}
+      min={0}
+      max={max}
+      step={step}
+      suffix={km === 0 && none ? none : shownUnit("km")}
+      onChange={(v) => onChange(fromShown(v, "km"))}
+    />
+  );
+}
+
+// A usual interval as a round number of miles too, never more than it was.
+const roundInterval = (km: number): number => (shownUnit("km") === "km" ? km : fromShown(Math.floor(toShown(km, "km") / 1000) * 1000, "km"));
+
 // "Wartung hinzufügen", also used to change an existing item.
 export function ServiceDialog({ vin, odometer, edit, onClose }: { vin: string; odometer: number; edit: GarageService | null; onClose: () => void }) {
   const templates = useMemo(() => serviceTemplates(), []);
@@ -36,7 +54,7 @@ export function ServiceDialog({ vin, odometer, edit, onClose }: { vin: string; o
   const [kind, setKind] = useState(startIndex >= 0 ? startIndex : templates.length);
   const custom = kind >= templates.length;
   const [title, setTitle] = useState(edit ? edit.title : (templates[0]?.title ?? ""));
-  const [km, setKm] = useState(edit ? edit.intervalKm : (templates[0]?.intervalKm ?? 0));
+  const [km, setKm] = useState(edit ? edit.intervalKm : roundInterval(templates[0]?.intervalKm ?? 0));
   const [months, setMonths] = useState(edit ? edit.intervalMonths : (templates[0]?.intervalMonths ?? 0));
   const [known, setKnown] = useState(edit ? !!edit.lastDate || edit.lastKm >= 0 : false);
   const [lastDate, setLastDate] = useState(edit?.lastDate || isoDate());
@@ -47,7 +65,7 @@ export function ServiceDialog({ vin, odometer, edit, onClose }: { vin: string; o
     const tpl = templates[index];
     setTitle(tpl ? tpl.title : "");
     if (tpl) {
-      setKm(tpl.intervalKm);
+      setKm(roundInterval(tpl.intervalKm));
       setMonths(tpl.intervalMonths);
     }
   };
@@ -89,7 +107,7 @@ export function ServiceDialog({ vin, odometer, edit, onClose }: { vin: string; o
           <TextInput value={title} onChange={setTitle} disabled={!custom} />
         </FormRow>
         <FormRow label={tr("Alle")}>
-          <NumberInput value={km} min={0} max={1000000} step={1000} suffix={km === 0 ? tr("nicht nach km") : "km"} onChange={setKm} />
+          <DistanceInput km={km} max={1000000} step={1000} none={tr("nicht nach Strecke")} onChange={setKm} />
         </FormRow>
         <FormRow label={tr("oder alle")}>
           <NumberInput
@@ -110,7 +128,7 @@ export function ServiceDialog({ vin, odometer, edit, onClose }: { vin: string; o
           <input className="input" type="date" value={lastDate} onChange={(e) => e.target.value && setLastDate(e.target.value)} />
         </FormRow>
         <FormRow label={tr("bei Kilometerstand")}>
-          <NumberInput value={lastKm} min={0} max={2000000} suffix={lastKm === 0 ? tr("unbekannt") : "km"} onChange={setLastKm} />
+          <DistanceInput km={lastKm} max={2000000} none={tr("unbekannt")} onChange={setLastKm} />
         </FormRow>
       </div>
     </Modal>
@@ -131,7 +149,7 @@ export function DoneDialog({ vin, service, odometer, onClose }: { vin: string; s
           <input className="input" type="date" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} />
         </FormRow>
         <FormRow label={tr("Kilometerstand")}>
-          <NumberInput value={km} min={0} max={2000000} suffix="km" onChange={setKm} />
+          <DistanceInput km={km} max={2000000} onChange={setKm} />
         </FormRow>
       </div>
     </Modal>
@@ -142,7 +160,7 @@ export function FuelDialog({ vin, odometer, onClose }: { vin: string; odometer: 
   const [date, setDate] = useState(isoDate());
   const [km, setKm] = useState(odometer > 0 ? Math.round(odometer) : 0);
   const [litres, setLitres] = useState(0);
-  const [price, setPrice] = useState(1.799);
+  const [price, setPrice] = useState(usualPrice);
   const [full, setFull] = useState(true);
   const accept = () => {
     if (litres > 0) {
@@ -157,13 +175,29 @@ export function FuelDialog({ vin, odometer, onClose }: { vin: string; odometer: 
           <input className="input" type="date" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} />
         </FormRow>
         <FormRow label={tr("Kilometerstand")}>
-          <NumberInput value={km} min={0} max={2000000} suffix="km" onChange={setKm} />
+          <DistanceInput km={km} max={2000000} onChange={setKm} />
         </FormRow>
         <FormRow label={tr("Menge")}>
-          <NumberInput value={litres} min={0} max={500} step={0.01} decimals={2} suffix="l" onChange={setLitres} />
+          <NumberInput
+            value={toShown(litres, "l")}
+            min={0}
+            max={500}
+            step={0.01}
+            decimals={2}
+            suffix={shownUnit("l")}
+            onChange={(v) => setLitres(fromShown(v, "l"))}
+          />
         </FormRow>
         <FormRow label={tr("Preis")}>
-          <NumberInput value={price} min={0} max={10} step={0.001} decimals={3} suffix="€/l" onChange={setPrice} />
+          <NumberInput
+            value={priceToShown(price)}
+            min={0}
+            max={MAX_PRICE}
+            step={0.001}
+            decimals={3}
+            suffix={priceUnit()}
+            onChange={(v) => setPrice(priceFromShown(v))}
+          />
         </FormRow>
         <div className="full">
           <Check checked={full} onChange={setFull}>

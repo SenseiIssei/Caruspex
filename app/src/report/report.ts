@@ -5,6 +5,7 @@
 import { call } from "../api";
 import type { FaultRow, GarageCar, LifetimeRow, LiveRow, MonitorRow, ReportExtras, UsedCarRow, UsedCarSection, VehicleRecalls } from "../api";
 import { localeNumber, locale, t } from "../i18n";
+import { consumptionText, distance, money, quantity } from "../lib/units";
 import { fuelLogConsumption, odometerJumps, parseIso, serviceStatus } from "../state/garage";
 import { lifetimeFacts, lifetimeNeedsNote, lifetimeStore, lifetimeTitle, lifetimeUnconfirmed } from "../state/lifetime";
 import { byMarket, recallDanger, recallDate, recallsNotice, recallsSource } from "../state/recalls";
@@ -183,7 +184,7 @@ export function reportHtml(state: ReportState, extras: ReportExtras): string {
   row(tr("Fahrgestellnummer"), state.vin);
   row(tr("Steuergerät"), state.ecuName);
   row(tr("Kalibrierung"), state.calibration);
-  if (state.odometerKm !== null) row(tr("Kilometerstand"), `${state.odometerKm.toFixed(0)} km`);
+  if (state.odometerKm !== null) row(tr("Kilometerstand"), distance(state.odometerKm));
   row(tr("Adapter"), state.adapter);
   row(tr("Verbindung"), state.transport);
   row(tr("Protokoll"), state.protocol);
@@ -253,7 +254,7 @@ export function reportHtml(state: ReportState, extras: ReportExtras): string {
     }
     h += "<table>";
     for (const r of state.freezeFrame) {
-      const value = r.text ? r.text : `${r.value.toFixed(1)} ${r.unit}`;
+      const value = r.text ? r.text : quantity(r.value, r.unit, 1, r.name);
       h += `<tr><td style='width:50%'>${esc(r.name)}</td><td>${esc(value)}</td></tr>`;
     }
     h += "</table>";
@@ -319,7 +320,7 @@ export function garageHtml(car: GarageCar): string {
       const last: string[] = [];
       const lastDate = parseIso(st.service.lastDate);
       if (lastDate) last.push(shortDate(lastDate));
-      if (st.service.lastKm >= 0) last.push(`${localeNumber(st.service.lastKm, 0)} km`);
+      if (st.service.lastKm >= 0) last.push(distance(st.service.lastKm));
       h += `<tr><td>${esc(st.service.title)}</td><td class='muted'>${esc(last.join(", "))}</td><td>${esc(st.text)}</td></tr>`;
     }
     h += "</table>";
@@ -328,7 +329,7 @@ export function garageHtml(car: GarageCar): string {
   for (const j of odometerJumps(car)) {
     const earlier = parseIso(j.earlier);
     const later = parseIso(j.later);
-    const detail = `${localeNumber(j.earlierKm, 0)} km (${earlier ? shortDate(earlier) : ""}), ${localeNumber(j.laterKm, 0)} km (${later ? shortDate(later) : ""})`;
+    const detail = `${distance(j.earlierKm)} (${earlier ? shortDate(earlier) : ""}), ${distance(j.laterKm)} (${later ? shortDate(later) : ""})`;
     h += `<p style='color:#c93636'><b>${esc(tr("Kilometerstand gesunken:"))}</b> ${esc(detail)}</p>`;
   }
 
@@ -343,7 +344,7 @@ export function garageHtml(car: GarageCar): string {
       const when = parseIso(c.when);
       h +=
         `<tr><td>${esc(when ? shortDateTime(when) : "")}</td>` +
-        `<td>${c.odometerKm >= 0 ? localeNumber(c.odometerKm, 0) : "-"}</td>` +
+        `<td>${c.odometerKm >= 0 ? distance(c.odometerKm) : "-"}</td>` +
         `<td>${c.score >= 0 ? String(c.score) : "-"}</td>` +
         `<td>${codes.length === 0 ? esc(tr("keine")) : codes.join("<br/>")}</td></tr>`;
     }
@@ -351,20 +352,20 @@ export function garageHtml(car: GarageCar): string {
   }
 
   if (car.trips.length > 0) {
-    let distance = 0;
+    let driven = 0;
     let fuel = 0;
     let cost = 0;
     for (const trip of car.trips) {
-      distance += trip.distanceKm;
+      driven += trip.distanceKm;
       fuel += trip.fuelLitres;
       cost += trip.cost;
     }
     const summary = tr(
-      "%1 Fahrten, %2 km, im Schnitt %3 l/100 km, %4 €",
+      "%1 Fahrten, %2, im Schnitt %3, %4",
       car.trips.length,
-      localeNumber(distance, 0),
-      distance > 1 ? localeNumber((fuel / distance) * 100, 1) : "-",
-      localeNumber(cost, 2),
+      distance(driven),
+      consumptionText(driven > 1 ? (fuel / driven) * 100 : 0, "-"),
+      money(cost),
     );
     h += `<h2>${esc(tr("Fahrten"))}</h2><p>${esc(summary)}</p>`;
   }
@@ -372,7 +373,7 @@ export function garageHtml(car: GarageCar): string {
     const logged = fuelLogConsumption(car);
     const summary =
       logged > 0
-        ? tr("%1 Tankfüllungen, Verbrauch %2 l/100 km", car.fuel.length, localeNumber(logged, 1))
+        ? tr("%1 Tankfüllungen, Verbrauch %2", car.fuel.length, consumptionText(logged))
         : tr("%1 Tankfüllungen", car.fuel.length);
     h += `<h2>${esc(tr("Tankbuch"))}</h2><p>${esc(summary)}</p>`;
   }
@@ -483,12 +484,12 @@ export function usedCarHtml(row: UsedCarRow, when: Date, recalls: VehicleRecalls
   fact(uc("Fahrgestellnummer im Steuergerät"), row.vin || uc("nicht gemeldet"));
   fact(uc("Fahrgestellnummer in den Papieren"), row.papersVin || uc("nicht eingegeben"));
   // The highest reading first, then what each control unit stores.
-  if (row.mileage.length > 0) fact(tr("Kilometerstand"), `${localeNumber(Math.max(...row.mileage.map((m) => m.km)), 0)} km`);
+  if (row.mileage.length > 0) fact(tr("Kilometerstand"), distance(Math.max(...row.mileage.map((m) => m.km))));
   if (row.mileage.length > 1) {
-    for (const m of row.mileage) fact(`   ${m.source}`, `${localeNumber(m.km, 0)} km`);
+    for (const m of row.mileage) fact(`   ${m.source}`, distance(m.km));
   }
   const since: string[] = [];
-  if (row.distanceSinceClearKm >= 0) since.push(`${localeNumber(row.distanceSinceClearKm, 0)} km`);
+  if (row.distanceSinceClearKm >= 0) since.push(distance(row.distanceSinceClearKm));
   if (row.warmUps >= 0) since.push(uc("%1 Warmläufe", localeNumber(row.warmUps, 0)));
   if (row.minutesSinceClear >= 0) since.push(uc("%1 h Betrieb", localeNumber(row.minutesSinceClear / 60, 0)));
   fact(uc("Seit dem letzten Löschen"), since.join(", "));
@@ -497,8 +498,8 @@ export function usedCarHtml(row: UsedCarRow, when: Date, recalls: VehicleRecalls
   if (truck) {
     if (truck.engineHours >= 0) fact(tc("Motorbetriebsstunden"), `${localeNumber(truck.engineHours, 0)} h`);
     if (truck.idleShare >= 0) fact(tc("Leerlaufanteil"), `${localeNumber(truck.idleShare, 0)} %`);
-    if (truck.averageSpeed >= 0) fact(tc("Kilometer je Betriebsstunde"), localeNumber(truck.averageSpeed, 1));
-    if (truck.fuelPer100km >= 0) fact(tc("Durchschnittsverbrauch"), `${localeNumber(truck.fuelPer100km, 1)} l/100 km`);
+    if (truck.averageSpeed >= 0) fact(tc("Strecke je Betriebsstunde"), distance(truck.averageSpeed, 1));
+    if (truck.fuelPer100km >= 0) fact(tc("Durchschnittsverbrauch"), consumptionText(truck.fuelPer100km));
     if (truck.activeFaults >= 0) {
       fact(tr("Fehlerspeicher"), tc("%1 aktiv, %2 früher aktiv", truck.activeFaults, Math.max(truck.previousFaults, 0)));
     }

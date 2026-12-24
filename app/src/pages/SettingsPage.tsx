@@ -9,10 +9,11 @@ import { DEFAULT_SETTINGS } from "../api";
 import { CanCaution } from "../components/CanCaution";
 import { confirm, Modal } from "../components/Modal";
 import { Button, Card, Check, NumberInput, Page, PageHeader, Segmented, Select, TextInput } from "../components/ui";
-import { LANGUAGES, t, translator } from "../i18n";
+import { LANGUAGES, locale, t, translator } from "../i18n";
 import { FONT_SCALES, setFontScale, setHighContrast } from "../lib/access";
 import { isIos, isMobileApp } from "../lib/platform";
 import { setAppearance, type Appearance } from "../lib/theme";
+import { CURRENCIES, setUnits } from "../lib/units";
 import { deleteAllData, restart } from "../state/deleteData";
 import { useStore } from "../lib/store";
 import { MyReports } from "../shell/ProblemDialog";
@@ -26,6 +27,7 @@ const tr = translator("caruspex::SettingsPage");
 const tu = translator("caruspex::Usability");
 const td = translator("caruspex::DeleteData");
 const tp = translator("caruspex::Problem");
+const tn = translator("caruspex::Units");
 
 // "Übersetzung verbessern": the guide for translators in the repository.
 const TRANSLATING_URL = "https://github.com/SenseiIssei/Caruspex/blob/main/translations/TRANSLATING.md";
@@ -146,6 +148,7 @@ export default function SettingsPage() {
     if (patch.appearance !== undefined) setAppearance(next.appearance as Appearance);
     if (patch.highContrast !== undefined) setHighContrast(next.highContrast);
     if (patch.fontScale !== undefined) setFontScale(next.fontScale);
+    if (patch.units !== undefined || patch.currency !== undefined) setUnits(next);
     void applySettings(next);
   };
 
@@ -156,6 +159,7 @@ export default function SettingsPage() {
     setAppearance(defaults.appearance as Appearance);
     setHighContrast(defaults.highContrast);
     setFontScale(defaults.fontScale);
+    setUnits(defaults);
     void applySettings(defaults);
   };
 
@@ -239,6 +243,17 @@ export default function SettingsPage() {
   const languageOptions = [
     { value: "auto", label: tr("Wie das System") },
     ...LANGUAGES.map((l) => ({ value: l.code, label: l.nativeName })),
+  ];
+  const unitOptions = [
+    { value: "auto", label: tn("Passend zur Region") },
+    { value: "metric", label: tn("Kilometer, °C, Liter") },
+    { value: "us", label: tn("Meilen, °F, Gallonen (USA)") },
+    { value: "uk", label: tn("Meilen, °C, Liter (Großbritannien)") },
+  ];
+  const currencyNames = new Intl.DisplayNames([locale()], { type: "currency" });
+  const currencyOptions = [
+    { value: "auto", label: tn("Passend zur Region") },
+    ...CURRENCIES.map((code) => ({ value: code, label: `${code}, ${currencyNames.of(code) ?? code}` })),
   ];
   const appearanceOptions = [
     { value: "auto", label: tr("Wie das System") },
@@ -510,6 +525,13 @@ export default function SettingsPage() {
         <Row label={tr("Sprache")}>
           <Select value={pick(languageOptions, values.language)} options={languageOptions} onChange={(v) => change({ language: v })} />
         </Row>
+        <Row label={tn("Einheiten")}>
+          <Select value={pick(unitOptions, values.units)} options={unitOptions} onChange={(v) => change({ units: v })} aria-label={tn("Einheiten")} />
+        </Row>
+        <Row label={tn("Währung")}>
+          <Select value={pick(currencyOptions, values.currency)} options={currencyOptions} onChange={(v) => change({ currency: v })} aria-label={tn("Währung")} />
+        </Row>
+        <Hint>{tn("Einheiten und Währung gelten sofort. Beträge werden nicht umgerechnet. Gespeicherte CSV-Dateien behalten die Einheiten des Autos.")}</Hint>
         <Row label={tr("Erscheinungsbild")}>
           <Select
             value={pick(appearanceOptions, values.appearance)}
