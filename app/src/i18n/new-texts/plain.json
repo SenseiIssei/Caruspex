@@ -619,5 +619,28 @@
    "hi": "पूरे हुए टेस्ट",
    "id": "Tes yang selesai"
   }
+ },
+ {
+  "context": "caruspex::HealthPage",
+  "de": "Dauer der Messung",
+  "en": "Length of the measurement",
+  "tr": {
+   "es": "Duración de la medición",
+   "fr": "Durée de la mesure",
+   "pt": "Duração da medição",
+   "it": "Durata della misurazione",
+   "nl": "Duur van de meting",
+   "pl": "Czas pomiaru",
+   "cs": "Doba měření",
+   "ru": "Длительность измерения",
+   "uk": "Тривалість вимірювання",
+   "tr": "Ölçüm süresi",
+   "ar": "مدة القياس",
+   "zh": "测量时长",
+   "ja": "測定時間",
+   "ko": "측정 시간",
+   "hi": "मापन की अवधि",
+   "id": "Durasi pengukuran"
+  }
  }
 ]

@@ -196,7 +196,7 @@ export default function HealthPage() {
                   <Button variant={todo ? undefined : "primary"} icon="sparkles" className="health-start" disabled={running} onClick={start}>
                     {tr("Check starten")}
                   </Button>
-                  <Select className="health-duration" value={duration} options={durations} onChange={setDuration} disabled={running} />
+                  <Select className="health-duration" aria-label={tr("Dauer der Messung")} value={duration} options={durations} onChange={setDuration} disabled={running} />
                 </>
               ) : (
                 <Button variant={todo ? undefined : "primary"} icon="plug" className="health-start" onClick={() => navigate("connect")}>
