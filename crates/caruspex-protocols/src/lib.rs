@@ -11,6 +11,7 @@
 #![forbid(unsafe_code)]
 
 pub mod bmw_kline;
+pub mod car_write;
 pub mod ecu_address;
 mod gmlan;
 pub mod j1939;

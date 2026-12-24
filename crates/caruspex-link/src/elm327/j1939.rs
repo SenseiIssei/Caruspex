@@ -26,6 +26,7 @@ use caruspex_i18n::l;
 use super::{
     DEFAULT_SEND_TIMEOUT_MS, Elm327, answered_ok, reply_is_garbled, reset_was_interrupted,
 };
+use crate::guard::{truck_frame_may_leave, truck_frame_refused};
 use crate::timing::now_ms;
 use crate::transport::{BusFrame, FrameLink, Transport};
 
@@ -261,6 +262,9 @@ impl FrameLink for Elm327 {
         }
         let command = match send {
             Some(frame) => {
+                if !truck_frame_may_leave(frame.id, &frame.data) {
+                    return Err(truck_frame_refused());
+                }
                 self.set_j1939_header(frame.id)?;
                 frame.data.iter().map(|b| format!("{b:02X}")).collect()
             }

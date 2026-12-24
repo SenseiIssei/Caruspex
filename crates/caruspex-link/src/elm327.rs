@@ -6,13 +6,15 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use caruspex_i18n::l;
 
 use crate::guard::{
-    Allowed, Refusal, check_by_hand, is_can_header, preset_runs_on_can, runs_on_can, searches,
+    Allowed, Refusal, check_by_hand, is_can_header, may_leave, may_reach_a_car, preset_runs_on_can,
+    runs_on_can, searches, service_refused,
 };
 use crate::timing::{now_ms, sleep_ms};
-use crate::transport::{IsoTpBatch, LogFn, Transport};
+use crate::transport::{IsoTpBatch, IsoTpRequest, LogFn, Transport};
 
 mod j1939;
 mod stn;
+mod write;
 pub use stn::{StnBus, split_batch_answer, stn_buses};
 
 /// Default wait of [`Elm327::send`] in milliseconds.
@@ -883,6 +885,9 @@ pub struct Elm327 {
     connected: bool,
     /// The header set last is only safe on CAN ([`crate::guard`]).
     can_header: bool,
+    /// The adapter sends the bytes as they are (ATCAF0): a request begins
+    /// with its length.
+    raw_frames: bool,
     /// Somebody typed a command that may change the protocol, so what
     /// [`Self::connect`] found out may no longer be true.
     protocol_by_hand: bool,
@@ -986,6 +991,7 @@ impl Elm327 {
             headers: false,
             connected: false,
             can_header: false,
+            raw_frames: false,
             protocol_by_hand: false,
             asleep: false,
             j1939_kbit: 0,
@@ -1167,7 +1173,27 @@ impl Elm327 {
     /// Several ISO-TP sessions at once, when connected through a raw CAN
     /// interface; `None` for a real ELM327 (and while recording, so the
     /// recording holds every request).
-    pub fn iso_tp_batch(&mut self) -> Option<&mut dyn IsoTpBatch> {
+    ///
+    /// Like [`Elm327::send`] it lets nothing out that could change something:
+    /// if one of the requests does, none is sent and every answer is empty.
+    pub fn exchange_iso_tp(
+        &mut self,
+        requests: &[IsoTpRequest],
+        timeout_ms: u64,
+    ) -> Option<Vec<Vec<Vec<u8>>>> {
+        let batch = self.iso_tp_batch()?;
+        if !requests.iter().all(|r| may_reach_a_car(&r.data)) {
+            return Some(vec![Vec::new(); requests.len()]);
+        }
+        Some(batch.exchange_all(requests, timeout_ms))
+    }
+
+    /// Whether [`Elm327::exchange_iso_tp`] works on this connection.
+    pub fn has_iso_tp_batch(&mut self) -> bool {
+        self.iso_tp_batch().is_some()
+    }
+
+    fn iso_tp_batch(&mut self) -> Option<&mut dyn IsoTpBatch> {
         if !self.connected {
             return None;
         }
@@ -1307,7 +1333,31 @@ impl Elm327 {
     }
 
     /// Sends one line and collects the response up to the prompt.
+    ///
+    /// A request that could change something in the car is not sent, whoever
+    /// asks for it: only what reads and clearing the fault memory pass
+    /// ([`crate::guard::may_leave`]). Writing has one way of its own,
+    /// [`Elm327::write_to_car`].
     pub fn send(&mut self, command: &str, timeout_ms: u64) -> ElmResult {
+        if let Err(service) = may_leave(command, self.raw_frames) {
+            let message = service_refused(service);
+            self.log(&format!("  {message}"));
+            return ElmResult {
+                status: ElmStatus::Negative,
+                message,
+                ..ElmResult::default()
+            };
+        }
+        self.send_line(command, timeout_ms)
+    }
+
+    /// The demo car is at the other end, not a real one.
+    fn on_demo_car(&self) -> bool {
+        self.transport.as_ref().is_some_and(|t| t.is_demo_car())
+    }
+
+    /// [`Elm327::send`] without the check, for this module only.
+    fn send_line(&mut self, command: &str, timeout_ms: u64) -> ElmResult {
         let mut result = ElmResult::default();
         let scale = self.timeout_scale;
         let interrupt = self.interrupt.as_deref();
@@ -1321,6 +1371,11 @@ impl Elm327 {
         }
         if self.lost {
             return Self::lost_result();
+        }
+        // Set before the answer comes: when that gets lost, a frame is still
+        // checked as a frame.
+        if compact_upper(command) == "ATCAF0" {
+            self.raw_frames = true;
         }
         // Whoever sets it: a header for CAN stays in the adapter when the
         // protocol changes, until it takes another one or is reset. An answer
@@ -1392,6 +1447,9 @@ impl Elm327 {
         let sent = compact_upper(command);
         if sent == "ATH1" {
             self.headers = true;
+        }
+        if matches!(sent.as_str(), "ATCAF1" | "ATZ" | "ATD" | "ATWS") {
+            self.raw_frames = false;
         }
         if sent == "ATH0" || sent == "ATZ" || sent == "ATD" || sent == "ATWS" {
             self.headers = false;

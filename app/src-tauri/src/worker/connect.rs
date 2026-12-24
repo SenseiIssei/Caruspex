@@ -701,6 +701,7 @@ impl Worker {
         };
         let demo = caruspex_demo::DemoTransport::new(caruspex_demo::DemoOptions {
             adapter,
+            service: self.demo_service.clone(),
             ..caruspex_demo::DemoOptions::default()
         });
         // CARUSPEX_DEMO_UNPLUG=<seconds> pulls the demo car's cable after that
@@ -712,9 +713,11 @@ impl Worker {
             Some(seconds) => Box::new(caruspex_demo::Unplugged::after(demo, seconds)),
             None => Box::new(demo),
         };
+        self.demo_service.plug_in();
         let ok = self.finish_connect(transport, "6", true);
         self.busy(false);
         if ok {
+            self.settle_writes();
             self.refresh_status_and_faults();
         }
     }

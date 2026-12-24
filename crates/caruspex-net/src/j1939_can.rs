@@ -3,6 +3,7 @@
 //! frames from the session go out as they are. Open the interface at 250
 //! kbit/s for the black type 1 socket, at 500 kbit/s for the green type 2.
 
+use caruspex_link::guard::{truck_frame_may_leave, truck_frame_refused};
 use caruspex_link::timing::now_ms;
 use caruspex_link::{BusFrame, FrameLink};
 
@@ -28,6 +29,9 @@ impl FrameLink for J1939Can {
         seen: &mut dyn FnMut(&BusFrame) -> bool,
     ) -> Result<(), String> {
         if let Some(frame) = send {
+            if !truck_frame_may_leave(frame.id, &frame.data) {
+                return Err(truck_frame_refused());
+            }
             let out = CanFrame {
                 id: frame.id & 0x1FFF_FFFF,
                 extended: true,

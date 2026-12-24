@@ -321,7 +321,7 @@ impl Impl {
         }
         if c == "RV" {
             // Measured at pin 16, a little below the battery itself.
-            let s = simulate(self.now(), self.options.engine_start_seconds);
+            let s = self.sample(self.now());
             return Response::one(format!("{:.1}V", s.battery - 0.05), 3.0);
         }
         if c == "IGN" {

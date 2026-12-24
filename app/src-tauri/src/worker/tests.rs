@@ -1502,7 +1502,7 @@ pub fn wait_for(sink: &Collect, name: &str, count: usize, limit: Duration) -> bo
 
 fn spawned_demo(transport: Box<dyn Transport>) -> (WorkerHandle, Arc<Collect>) {
     let sink = Arc::new(Collect::default());
-    let handle = spawn(sink.clone(), AppSettings::default());
+    let handle = spawn(sink.clone(), AppSettings::default(), None);
     handle.send(Job::OpenTransport {
         transport,
         protocol_order: "6".into(),
@@ -1764,7 +1764,7 @@ fn an_adapter_that_fell_silent_is_noticed() {
         timeout_percent: 10,
         ..AppSettings::default()
     };
-    let handle = spawn(sink.clone(), settings);
+    let handle = spawn(sink.clone(), settings, None);
     handle.send(Job::OpenTransport {
         transport: Box::new(Muted {
             inner: DemoTransport::new(DemoOptions {
@@ -1881,7 +1881,7 @@ impl Transport for Searching {
 
 fn cancel_after(job: Job, wait: Duration, limit: Duration) -> Vec<(String, Value)> {
     let sink = Arc::new(Collect::default());
-    let handle = spawn(sink.clone(), AppSettings::default());
+    let handle = spawn(sink.clone(), AppSettings::default(), None);
     handle.send(job);
     std::thread::sleep(wait);
     assert!(wait_for(&sink, "busy", 1, Duration::from_secs(5)));

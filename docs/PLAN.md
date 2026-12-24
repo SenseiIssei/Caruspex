@@ -380,7 +380,7 @@ kommt ein echtes Modell dazu, wenn es eines mit freier Lizenz gibt.
 
 ## Was bewusst nicht kommt
 
-- Schreiben in Anpassungskanäle oder Codierung: ein falscher Wert legt das Auto lahm, das bleibt nur lesend. Geschrieben wird nur nach Rückfrage: Fehler löschen und, nur über das VAG-KKL-Kabel, Stellglieddiagnose-Test und Grundeinstellung der Drosselklappe
+- Freies Schreiben in Anpassungskanäle oder Codierung: ein falscher Wert legt das Auto lahm, das bleibt nur lesend. Geschrieben wird nur nach Rückfrage: Fehler löschen und, nur über das VAG-KKL-Kabel, Stellglieddiagnose-Test und Grundeinstellung der Drosselklappe. Der Rahmen fürs Schreiben einzelner Werte (feste Liste im Treiber, Vorprüfungen, Sicherung, Zurücklesen) steht seit 0.33 und schreibt nur am Demo-Auto
 - Wegfahrsperre, Schlüssel anlernen, Kilometerstand verändern: rechtlich heikel und nicht der Zweck dieses Werkzeugs
 - Kennfelder schreiben, Flashen, Prüfsummen oder Flash-Dateiformate, auch nicht aus dem Tuning-Simulator: der rechnet nur, echtes Tuning gehört in eine Werkstatt mit Abnahme
 - Konstruktionsdaten und Stromlaufpläne der Hersteller im 3D-Modell: sie sind nur gegen Lizenz zu haben, deshalb zeigt Phase 20 Lage, Geräte und Busse statt jedes einzelnen Drahts

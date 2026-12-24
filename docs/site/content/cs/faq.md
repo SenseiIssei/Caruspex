@@ -22,7 +22,9 @@ Caruspex většinou jen čte. Zapisuje, až když se vás zeptá: mazání chybo
 
 ## Umí změnit stav tachometru, imobilizér nebo nakódovat funkce?
 
-Ne, a nebude. Je to právně citlivé a není to účelem tohoto nástroje.
+Ne, a nebude. Totéž platí pro klíče, data airbagů a nehod, brzdy, řízení, čištění výfukových plynů a flashování. Je to právně citlivé nebo nebezpečné a není to účelem tohoto nástroje. Funkce také nekóduje.
+
+Co zatím existuje: Caruspex umí vynulovat připomínku servisu u vestavěného demo auta. Nejdřív se zeptá, uloží starou hodnotu, zapsanou hodnotu přečte zpět a změnu umí vrátit. U skutečného auta to odmítne. Na skutečném autě to nikdy nebylo vyzkoušeno.
 
 ## Proč adaptér hlásí verzi 2.1, ale některé věci selhávají?
 

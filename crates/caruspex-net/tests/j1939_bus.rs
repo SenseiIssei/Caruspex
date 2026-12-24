@@ -164,3 +164,17 @@ fn the_tester_gives_way_when_f9_is_taken() {
     assert!(ids.contains(&0x18EE_FFFA));
     assert!(ids.contains(&0x18EA_FFFA));
 }
+
+#[test]
+fn a_command_to_a_truck_does_not_leave_the_program() {
+    use caruspex_link::{BusFrame, FrameLink};
+    let (mut link, sent) = link(TruckSim::new());
+    for id in [0x0C00_00F9, 0x18D9_00F9, 0x18DA_00F9, 0x1CEB_00F9] {
+        let frame = BusFrame {
+            id,
+            data: vec![0x02, 0x2E, 0, 0, 0, 0, 0, 0],
+        };
+        assert!(link.exchange(Some(&frame), 0, &mut |_| true).is_err());
+    }
+    assert!(sent.lock().unwrap().is_empty());
+}

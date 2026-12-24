@@ -10,6 +10,7 @@
 // lookups into the core data and return their result directly.
 
 import type {
+  CarWrites,
   AdapterRow,
   AdviceInput,
   AdviceReport,
@@ -268,6 +269,18 @@ export interface Commands {
   ask_left_out_unit: Cmd<{ request: number }, void>;
   clear_uds_ecu: Cmd<{ request: number; response: number; extended29: boolean; name: string }, void>;
 
+  // --- Writing to the car ----------------------------------------------------------
+  // Only names and numbers: what may be written is a fixed list in the driver.
+  // Every answer is a car_writes event.
+  write_state: Cmd<None, void>;
+  // The demo car with the engine off and the ignition on, or driving.
+  write_demo_engine: Cmd<{ off: boolean }, void>;
+  // Checks everything and makes a preview; writes nothing.
+  write_prepare: Cmd<{ operation: string }, void>;
+  write_undo: Cmd<{ record: number }, void>;
+  // The user said yes to the preview with this number.
+  write_confirm: Cmd<{ preview: number }, void>;
+
   // --- K-line (KWP1281 / KWP2000 over a KKL cable) ------------------------------
   open_kkl: Cmd<{ device: string; ecuAddress: number }, void>;
   close_kkl: Cmd<None, void>;
@@ -456,6 +469,7 @@ export interface Events {
   // notAsked: units the adapter could not ask, for `reason`; only when others answered.
   uds_scan_finished: { present: number; withFaults: number; cancelled: boolean; note: string; notAsked?: number; reason?: string };
   uds_clear_result: { name: string; ok: boolean; message: string };
+  car_writes: CarWrites;
   // BMW on the K-line: index counts every address and protocol of the
   // plan; error says why the scan could not run at all.
   bmw_scan_started: { total: number };

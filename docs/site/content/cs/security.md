@@ -33,6 +33,7 @@ následuje. Opravené zranitelnosti se zveřejňují jako
 - Záznamy, balíčky PID a 3D modely otevírejte jen od lidí, kterým věříte. Nemohou spustit kód, ale poškozený soubor
   může Caruspex zpomalit nebo zavřít.
 - Mazání chybových kódů, testy akčních členů a základní nastavení provádějte jen se stojícím autem na bezpečném místě.
+- Zápis hodnoty do řídicí jednotky zatím funguje jen u vestavěného demo auta. U skutečného auta to Caruspex odmítne.
 - Mnoho adaptérů Bluetooth a Wi-Fi nemá PIN nebo má otevřenou síť: připojit se může kdokoli poblíž. Po práci adaptér
   vytáhněte.
 - Kabely ENET, DoIP a adaptéry Wi-Fi nic nešifrují: používejte je přímo nebo jen ve vlastní síti.

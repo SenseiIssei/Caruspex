@@ -30,7 +30,8 @@ hear about:
   makes Caruspex run code, read or write files it should not, or crash in a way that can be abused
 - personal data leaving the computer without the user's action, or "Share recording" and the problem reports
   keeping a full VIN, an address or the user's home folder that they promise to remove
-- any way for Caruspex to write to a car without the user's confirmation, or to send requests the safety rules in
+- any way for Caruspex to write to a car without the user's confirmation, to write to a real car at all or to write
+  anything but the fixed list in `crates/caruspex-link/src/writes.rs`, or to send requests the safety rules in
   [CONTRIBUTING.md](CONTRIBUTING.md) rule out
 - a problem in the CI that could let a pull request reach the release secrets
 

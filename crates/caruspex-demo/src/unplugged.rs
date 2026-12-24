@@ -45,6 +45,9 @@ impl<T: Transport> Transport for Unplugged<T> {
     fn name(&self) -> String {
         self.inner.name()
     }
+    fn is_demo_car(&self) -> bool {
+        self.inner.is_demo_car()
+    }
     fn lost(&mut self) -> bool {
         self.pulled()
     }

@@ -1,0 +1,162 @@
+[
+ {
+  "id": "c-carwrites-1",
+  "de": "20 gleiche Antworten",
+  "en": "20 equal answers"
+ },
+ {
+  "id": "c-carwrites-2",
+  "de": "Ein anderes Auto.",
+  "en": "Another car."
+ },
+ {
+  "id": "c-carwrites-3",
+  "de": "Nicht lesbar.",
+  "en": "Could not be read."
+ },
+ {
+  "id": "c-carwrites-4",
+  "de": "Demo-Auto",
+  "en": "Demo car"
+ },
+ {
+  "id": "c-carwrites-5",
+  "de": "Lehnt einen erfundenen Befehl nicht ab. Auf seine Antworten ist kein Verlass.",
+  "en": "Does not refuse a command that does not exist. Its answers cannot be relied on."
+ },
+ {
+  "id": "c-carwrites-6",
+  "de": "Lehnt einen erfundenen Befehl ab, so wie es sein soll.",
+  "en": "Refuses a command that does not exist, as it should."
+ },
+ {
+  "id": "c-carwrites-7",
+  "de": "Beim Nachlesen stand etwas anderes darin.",
+  "en": "It read differently afterwards."
+ },
+ {
+  "id": "c-carwrites-8",
+  "de": "Nicht gesendet: Der Dienst %1 kann im Auto etwas ändern und steht nicht auf der festen Liste.",
+  "en": "Not sent: service %1 can change something in the car and is not on the fixed list."
+ },
+ {
+  "id": "c-carwrites-9",
+  "de": "Nicht gesendet: Schreiben geht bisher nur am Demo-Auto.",
+  "en": "Not sent: so far, writing only works on the demo car."
+ },
+ {
+  "id": "c-carwrites-10",
+  "de": "Nicht gesendet: Der Adapter nimmt die Adresse des Steuergeräts nicht an.",
+  "en": "Not sent: the adapter does not take the address of the control unit."
+ },
+ {
+  "id": "c-carwrites-11",
+  "de": "Nicht gesendet: Der gesicherte Wert liegt außerhalb des erlaubten Bereichs.",
+  "en": "Not sent: the saved value is outside the permitted range."
+ },
+ {
+  "id": "c-carwrites-12",
+  "de": "Nicht stabil.",
+  "en": "Not steady."
+ },
+ {
+  "id": "c-carwrites-13",
+  "de": "Die Sicherung ließ sich nicht speichern.",
+  "en": "The backup could not be saved."
+ },
+ {
+  "id": "c-carwrites-14",
+  "de": "Das Steuergerät antwortet anders als erwartet.",
+  "en": "The control unit answers differently from what was expected."
+ },
+ {
+  "id": "c-carwrites-15",
+  "de": "Nichts geschrieben: Die Vorschau ist zu alt. Bitte neu prüfen.",
+  "en": "Nothing written: the preview is too old. Please check again."
+ },
+ {
+  "id": "c-carwrites-16",
+  "de": "Nichts geschrieben: Im Steuergerät steht jetzt etwas anderes als in der Vorschau.",
+  "en": "Nothing written: the control unit now holds something else than in the preview."
+ },
+ {
+  "id": "c-carwrites-17",
+  "de": "Der alte Wert ließ sich nicht sicher lesen. Ohne ihn wird nichts geschrieben.",
+  "en": "The old value could not be read for certain. Without it nothing is written."
+ },
+ {
+  "id": "c-carwrites-18",
+  "de": "Nichts geschrieben: Die Sicherung fehlt oder ist beschädigt.",
+  "en": "Nothing written: the backup is missing or damaged."
+ },
+ {
+  "id": "c-carwrites-19",
+  "de": "Hier gibt es nichts zurückzunehmen.",
+  "en": "There is nothing to undo here."
+ },
+ {
+  "id": "c-carwrites-20",
+  "de": "Nichts geschrieben: Die Sicherung passt nicht zu diesem Auto.",
+  "en": "Nothing written: the backup does not belong to this car."
+ },
+ {
+  "id": "c-carwrites-21",
+  "de": "Nichts geschrieben: Der Wert wurde seitdem von jemand anderem geändert.",
+  "en": "Nothing written: somebody else has changed the value since."
+ },
+ {
+  "id": "c-carwrites-22",
+  "de": "Es gibt keinen Ordner für die Sicherung.",
+  "en": "There is no folder for the backup."
+ },
+ {
+  "id": "c-carwrites-23",
+  "de": "Am Telefon schreibt Caruspex nichts ins Auto.",
+  "en": "On a phone Caruspex writes nothing to the car."
+ },
+ {
+  "id": "c-carwrites-24",
+  "de": "Nur im Profimodus.",
+  "en": "Only in Profi mode."
+ },
+ {
+  "id": "c-carwrites-25",
+  "de": "Diese Funktion ist nicht freigeschaltet.",
+  "en": "This function is not unlocked."
+ },
+ {
+  "id": "c-carwrites-26",
+  "de": "Nichts geschrieben: Nicht alle Prüfungen sind bestanden.",
+  "en": "Nothing written: not every check was passed."
+ },
+ {
+  "id": "c-carwrites-27",
+  "de": "Nichts geschrieben: Diese Vorschau gilt nicht mehr. Bitte neu prüfen.",
+  "en": "Nothing written: this preview is no longer valid. Please check again."
+ },
+ {
+  "id": "c-carwrites-28",
+  "de": "Geschrieben und zurückgelesen: Im Steuergerät steht der neue Wert.",
+  "en": "Written and read back: the control unit holds the new value."
+ },
+ {
+  "id": "c-carwrites-29",
+  "de": "Nicht geschrieben: Im Steuergerät steht noch der alte Wert.",
+  "en": "Not written: the control unit still holds the old value."
+ },
+ {
+  "id": "c-carwrites-30",
+  "de": "Achtung: Im Steuergerät steht weder der alte noch der neue Wert.",
+  "en": "Attention: the control unit holds neither the old nor the new value."
+ },
+ {
+  "id": "c-carwrites-31",
+  "de": "Unklar, ob geschrieben wurde: Das Steuergerät ließ sich danach nicht lesen. Beim nächsten Verbinden liest Caruspex nach und schreibt dabei nichts.",
+  "en": "Unknown whether it was written: the control unit could not be read afterwards. At the next connection Caruspex reads it and writes nothing."
+ },
+ {
+  "id": "c-carwrites-32",
+  "de": "Neue Fehlercodes:",
+  "en": "New fault codes:"
+ }
+]

@@ -22,7 +22,9 @@ Caruspex lit surtout. Il n'écrit qu'après vous avoir demandé : l'effacement d
 
 ## Peut-il modifier le kilométrage, l'antidémarrage ou coder des fonctions ?
 
-Non, et il ne le fera pas. C'est juridiquement délicat et ce n'est pas le but de cet outil.
+Non, et il ne le fera pas. Il en va de même pour les clés, les données d'airbag et d'accident, les freins, la direction, la dépollution et la reprogrammation. C'est juridiquement délicat ou dangereux, et ce n'est pas le but de cet outil. Il ne code pas non plus de fonctions.
+
+Ce qui existe pour l'instant : Caruspex peut remettre à zéro le rappel d'entretien de la voiture de démonstration intégrée. Il demande d'abord, enregistre l'ancienne valeur, relit ce qui a été écrit et peut annuler la modification. Sur une vraie voiture, il refuse. Cela n'a jamais été essayé sur une vraie voiture.
 
 ## Pourquoi l'adaptateur annonce la version 2.1 alors que certaines choses échouent ?
 

@@ -10,6 +10,7 @@ Her şey bilgisayarınızda kalır:
 |---|---|---|
 | Ayarlar | her zaman | sisteminizin ayarlar klasörü (ayarlardaki **Depolama konumunu aç** düğmesi bunu gösterir) |
 | Garaj: VIN, araç, kontroller, kilometre okumaları, tüm kontrol ünitelerinin son on taraması (parça numaraları, yazılım sürümleri, arıza kodları), parça testlerinin son yirmi sonucu (mod 06), son çalışan bağlantı | bir araç bağlandıktan sonra | ayarların yanında, Caruspex veri klasöründe |
+| Caruspex'in bir araca yazdıkları (şimdilik yalnızca demo araç): saat, VIN, kontrol ünitesinin parça numarası, eski ve yeni değer, öncesindeki ve sonrasındaki arıza kodları | yalnızca bir şey yazdırdığınızda | garajın yanındaki `writes` klasörü |
 | Kayıtlar ve CSV dosyaları | yalnızca siz başlattığınızda | onları kaydettiğiniz yerde |
 | Günlük dosyası | yalnızca ayarlarda açarsanız | seçtiğiniz yol |
 | Çökme raporları | yalnızca Caruspex çökerse | garajın yanındaki `crash-reports` klasörü |

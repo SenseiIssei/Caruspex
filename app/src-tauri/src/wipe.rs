@@ -6,6 +6,8 @@
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 
+use caruspex_protocols::car_write::is_record_file;
+
 use crate::{garage, kkl_report, problem::queue, settings};
 
 /// Where Caruspex keeps its data.
@@ -15,6 +17,8 @@ pub struct Places<'a> {
     pub crash_reports: Option<&'a Path>,
     /// Reports that wait to be sent and the numbers of the sent ones.
     pub problem_reports: &'a Path,
+    /// What was written to a car, with the old values.
+    pub writes: &'a Path,
     /// Copies of the files a phone handed over (Android).
     pub cache: Option<&'a Path>,
 }
@@ -46,6 +50,7 @@ pub fn delete_all(places: &Places) -> Vec<PathBuf> {
     let kkl = places.config_dir.join(kkl_report::REPORT_FOLDER);
     delete_ours(&kkl, |name| name.starts_with("kkl-"), &mut left);
     delete_ours(places.problem_reports, queue::is_ours, &mut left);
+    delete_ours(places.writes, is_record_file, &mut left);
     if let Some(dir) = places.cache
         && !gone(std::fs::remove_dir_all(dir))
     {
@@ -109,12 +114,14 @@ mod tests {
         let (config, data) = (dir.join("config"), dir.join("data"));
         let (crashes, cache) = (data.join("crash-reports"), dir.join("cache"));
         let problems = data.join("problem-reports");
+        let writes = data.join("writes");
         let garage = data.join("garage.json");
         let places = Places {
             config_dir: &config,
             garage: &garage,
             crash_reports: Some(&crashes),
             problem_reports: &problems,
+            writes: &writes,
             cache: Some(&cache),
         };
         // Nothing there yet: nothing to complain about.
@@ -149,6 +156,8 @@ mod tests {
         ] {
             write(&problems.join(name));
         }
+        write(&writes.join("write-1798034400.txt"));
+        write(&writes.join("write-1798034401.tmp"));
         write(&cache.join("caruspex-garage.json"));
         // Saved here by the user.
         write(&data.join("golf.pdf"));
@@ -177,6 +186,7 @@ mod tests {
             garage: &garage,
             crash_reports: None,
             problem_reports: &problems,
+            writes: &dir.join("writes"),
             cache: None,
         });
         assert_eq!(left, [garage, problems]);

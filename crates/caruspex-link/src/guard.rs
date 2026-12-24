@@ -123,6 +123,112 @@ pub fn only_reads(request: &[u8]) -> bool {
     }
 }
 
+/// Whether a request may go to a car: what [`only_reads`], clearing the fault
+/// memory (04, 14), and the older fault list of GM (A9). A service that is
+/// not here is refused, also one nobody thought of. What writes, controls,
+/// starts a routine, resets, unlocks or flashes (08, 11, 27, 28, 2E, 2F, 30,
+/// 31, 34 to 38, 3B, 3D, 85 and others) is not here.
+pub fn may_reach_a_car(request: &[u8]) -> bool {
+    only_reads(request) || matches!(request, [0x04 | 0x14 | 0xA9, ..])
+}
+
+/// The check of every line the driver sends ([`crate::Elm327::send`]): the
+/// service that is refused, or `Ok`. Lines for the adapter itself pass, and
+/// so does what is no request at all, which the adapter answers with "?".
+///
+/// With `raw_frames` (ATCAF0) the bytes are a CAN frame: the service comes
+/// after the length, and before that may be the address of a unit. When a
+/// frame can be read both ways, both have to pass. One fixed frame is the
+/// exception: the flow control for a unit with an address from 01 to 07
+/// (`07 30 00 00 00 00 00 00`), which asks for the rest of a long answer and
+/// looks like a request with service 30.
+pub fn may_leave(line: &str, raw_frames: bool) -> Result<(), u8> {
+    let c: String = line
+        .chars()
+        .filter(|c| !c.is_whitespace() && *c != '\0')
+        .map(|c| c.to_ascii_uppercase())
+        .collect();
+    // An STN chip takes several requests in one line.
+    for part in c.split('|') {
+        if let Some(parameters) = part.strip_prefix("STPX") {
+            for data in parameters.split(',').filter_map(|p| p.strip_prefix("D:")) {
+                check_line(data, raw_frames)?;
+            }
+        } else if !part.starts_with("AT") && !part.starts_with("ST") {
+            check_line(part, raw_frames)?;
+        }
+    }
+    Ok(())
+}
+
+fn check_line(hex: &str, raw_frames: bool) -> Result<(), u8> {
+    if hex.len() < 2 || !is_hex(hex) {
+        return Ok(());
+    }
+    // One digit more than whole bytes is the number of answers to wait for.
+    let bytes = crate::hex_to_bytes(&hex[..hex.len() & !1]);
+    let pass = |request: &[u8]| match request.first() {
+        Some(&service) if !may_reach_a_car(request) => Err(service),
+        _ => Ok(()),
+    };
+    if !raw_frames {
+        return pass(&bytes);
+    }
+    if let [0x01..=0x07, flow_control @ ..] = bytes.as_slice()
+        && flow_control == [0x30, 0, 0, 0, 0, 0, 0]
+    {
+        return Ok(());
+    }
+    for in_front in 0..=1 {
+        let Some((&length, rest)) = bytes.get(in_front..).and_then(|b| b.split_first()) else {
+            continue;
+        };
+        match length {
+            // A whole request, alone or filled up. One that is shorter than
+            // its length counts too: an ELM327 fills up the frame itself.
+            0x01..=0x07 => pass(&rest[..rest.len().min(usize::from(length))])?,
+            // The first frame of a longer one: a second byte of the length,
+            // then the service. A zero there is no service but the flow
+            // control for a unit whose address looks like such a frame.
+            0x10..=0x1F if rest.get(1).is_some_and(|&service| service != 0) => {
+                pass(&rest[1..])?;
+            }
+            _ => {}
+        }
+    }
+    Ok(())
+}
+
+/// Whether a J1939 frame may go to a truck: the address claim (EE00), the
+/// request for a message (EA00), which also is how the fault lists are
+/// cleared (DM3, DM11), and from the transport protocol (EC00) what the
+/// receiver says: go on, received, stop. Everything else is refused, such as
+/// memory access (DM14 to DM16), commands to the engine or brakes, UDS over
+/// J1939 (DA00) and messages Caruspex would send in packets itself.
+pub fn truck_frame_may_leave(id: u32, data: &[u8]) -> bool {
+    // Data page and extended data page have to be 0.
+    match ((id >> 16) & 0x3FF, data) {
+        (0xEA, [_, _, _]) => true,
+        (0xEC, [0x11 | 0x13 | 0xFF, ..]) => data.len() == 8,
+        (0xEE, _) => data.len() == 8,
+        _ => false,
+    }
+}
+
+/// Why a J1939 frame was not sent.
+pub fn truck_frame_refused() -> String {
+    Refusal::Unchecked.text()
+}
+
+/// Why the driver did not send a request.
+pub fn service_refused(service: u8) -> String {
+    l(
+        "Nicht gesendet: Der Dienst %1 kann im Auto etwas ändern und steht nicht auf der festen Liste.",
+        "Not sent: service %1 can change something in the car and is not on the fixed list.",
+    )
+    .replace("%1", &format!("{service:02X}"))
+}
+
 /// A command that may be sent.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Allowed {

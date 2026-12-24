@@ -123,6 +123,45 @@ proptest! {
     ))]
 
     #[test]
+    fn a_backup_file_is_read_whole_or_not_at_all(
+        text in "(caruspex-write 1\n)?([ -~]{0,30}\n){0,16}(sum=[0-9A-F]{16}\n)?",
+        before in any::<[u8; 4]>(), part in ".{0,80}", undoes in any::<Option<u64>>(),
+        at in any::<prop::sample::Index>(), byte in any::<u8>(),
+    ) {
+        use caruspex_protocols::car_write::{WriteRecord, WriteState};
+        prop_assert!(WriteRecord::parse(&text).is_none());
+        let record = WriteRecord {
+            time: 7,
+            write: caruspex_link::writes::WriteId::DemoServiceReminder,
+            vin: "YCXDE15C7MC048217".into(),
+            part_number: part,
+            before,
+            target: [1, 2, 3, 4],
+            after: Some(before),
+            faults_before: vec!["C0035".into()],
+            faults_after: Vec::new(),
+            state: WriteState::Done,
+            refused: None,
+            undoes,
+            version: "0.33.0".into(),
+        };
+        let good = record.serialise();
+        let read = WriteRecord::parse(&good).expect("a file of our own");
+        prop_assert_eq!(read.before, before);
+        prop_assert_eq!(read.undoes, undoes);
+        // One byte changed anywhere: the whole file is refused.
+        let mut bytes = good.clone().into_bytes();
+        let i = at.index(bytes.len());
+        prop_assume!(bytes[i] != byte);
+        bytes[i] = byte;
+        if let Ok(changed) = String::from_utf8(bytes) {
+            // The checksum may be written in small letters.
+            prop_assume!(!changed.eq_ignore_ascii_case(&good));
+            prop_assert!(WriteRecord::parse(&changed).is_none());
+        }
+    }
+
+    #[test]
     fn obd_decoders_survive_any_car(replies in prop::collection::vec(car_reply(), 1..10), headers in any::<bool>()) {
         with_car(replies, |elm| {
             elm.set_headers(headers);

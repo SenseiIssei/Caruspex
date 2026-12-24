@@ -9,6 +9,7 @@ import { sessionHandlers } from "./session";
 import { diagnoseHandlers } from "./areas/diagnose";
 import { measureHandlers } from "./areas/measure";
 import { workshopHandlers } from "./areas/workshop";
+import { writeHandlers } from "./areas/writes";
 import { kklTestHandlers } from "./areas/kklTest";
 import { usedCarHandlers } from "./areas/usedCar";
 import { knowledgeHandlers as catalogHandlers } from "./areas/knowledge";
@@ -22,6 +23,7 @@ const handlers: PartialHandlers = {
   ...diagnoseHandlers,
   ...measureHandlers,
   ...workshopHandlers,
+  ...writeHandlers,
   ...kklTestHandlers,
   ...catalogHandlers,
   ...xrayHandlers,
