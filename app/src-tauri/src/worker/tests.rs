@@ -3067,58 +3067,71 @@ fn board_on_a_truck(bus: u32) -> (String, Arc<Mutex<Vec<(u32, bool)>>>) {
     (spec, opened)
 }
 
+/// The bit rates a board was opened at, with whether it only listened.
+type OpenedAt = Vec<(u32, bool)>;
+
+/// Connects to that truck with the bit rate of the option, 0 for automatic.
+fn connect_truck_stick(kbit: u32, bus: u32) -> (Worker, Vec<(String, Value)>, OpenedAt) {
+    let (spec, opened) = board_on_a_truck(bus);
+    let sink = Arc::new(Collect::default());
+    let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
+    worker.apply_settings(AppSettings::default());
+    worker.handle(Job::SetTruck(Some(kbit)));
+    worker.handle(Job::OpenCan {
+        spec: format!("{spec}@{}", if kbit == 0 { 250 } else { kbit } * 1000),
+    });
+    let opened = opened.lock().unwrap().clone();
+    (worker, sink.take(), opened)
+}
+
+fn took_part(opened: &[(u32, bool)]) -> Vec<u32> {
+    let part = opened.iter().filter(|(_, listens)| !listens);
+    part.map(|(rate, _)| *rate).collect()
+}
+
 /// A stick that takes part in a bus at the wrong bit rate destroys the
-/// frames of everybody else. J1939 units speak by themselves, so a silent
-/// bus is no reason to take part at all.
+/// frames of everybody else.
 #[test]
-fn a_can_stick_on_a_truck_only_listens_until_the_bit_rate_is_known() {
-    // What the option sends: automatic, or a rate chosen.
-    for kbit in [0, 500] {
-        let (spec, opened) = board_on_a_truck(0);
-        let sink = Arc::new(Collect::default());
-        let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
-        worker.apply_settings(AppSettings::default());
-        worker.handle(Job::SetTruck(Some(kbit)));
-        worker.handle(Job::OpenCan {
-            spec: format!("{spec}@{}", if kbit == 0 { 250 } else { kbit } * 1000),
-        });
-        let opened = opened.lock().unwrap().clone();
-        assert!(
-            opened.iter().any(|(rate, _)| *rate == 250_000),
-            "{opened:?}"
-        );
-        assert!(
-            opened.iter().any(|(rate, _)| *rate == 500_000),
-            "{opened:?}"
-        );
-        assert!(
-            opened.iter().all(|(_, listens)| *listens),
-            "took part in a silent bus ({kbit}): {opened:?}"
-        );
-        let events = sink.take();
-        let failed = Collect::named(&events, "failed");
-        let error = failed[0]["error"].as_str().unwrap();
-        assert!(error.contains("nur zugehört"), "{error}");
-        // The button for a silent bus of a car has no place here.
-        assert!(failed[0]["silentStick"].is_null());
+fn a_can_stick_on_a_truck_automatic_and_silent_only_listens() {
+    let (_worker, events, opened) = connect_truck_stick(0, 0);
+    for rate in [250_000, 500_000] {
+        assert!(opened.contains(&(rate, true)), "{opened:?}");
     }
+    assert!(took_part(&opened).is_empty(), "{opened:?}");
+    let failed = Collect::named(&events, "failed");
+    let error = failed[0]["error"].as_str().unwrap();
+    assert!(error.contains("nur zugehört"), "{error}");
+    // The button for a silent bus of a car has no place here.
+    assert!(failed[0]["silentStick"].is_null());
+}
+
+#[test]
+fn a_can_stick_on_a_truck_chosen_and_silent_listens_before_it_takes_part() {
+    let (worker, events, opened) = connect_truck_stick(500, 0);
+    assert!(!worker.truck_connected());
+    assert_eq!(took_part(&opened), [500_000], "{opened:?}");
+    let first = opened.iter().position(|(_, listens)| !listens).unwrap();
+    for rate in [250_000, 500_000] {
+        assert!(opened[..first].contains(&(rate, true)), "{opened:?}");
+    }
+    assert_eq!(Collect::named(&events, "failed").len(), 1);
+}
+
+#[test]
+fn a_can_stick_on_a_truck_chosen_wrong_stays_off_the_bus() {
+    let (worker, events, opened) = connect_truck_stick(250, 500);
+    assert!(!worker.truck_connected());
+    assert!(took_part(&opened).is_empty(), "{opened:?}");
+    let failed = Collect::named(&events, "failed");
+    let error = failed[0]["error"].as_str().unwrap();
+    assert!(error.contains("läuft mit 500 kbit/s"), "{error}");
 }
 
 #[test]
 fn a_can_stick_on_a_truck_takes_part_at_the_rate_it_heard() {
-    // The rate chosen by hand is wrong in the second case.
-    for (kbit, bus) in [(0, 500), (250, 500), (0, 250)] {
-        let (spec, opened) = board_on_a_truck(bus);
-        let sink = Arc::new(Collect::default());
-        let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
-        worker.apply_settings(AppSettings::default());
-        worker.handle(Job::SetTruck(Some(kbit)));
-        worker.handle(Job::OpenCan {
-            spec: format!("{spec}@250000"),
-        });
-        assert!(worker.truck_connected(), "{:?}", sink.take());
-        let opened = opened.lock().unwrap().clone();
-        let part: Vec<u32> = opened.iter().filter(|(_, l)| !l).map(|(r, _)| *r).collect();
-        assert_eq!(part, [bus * 1000], "{opened:?}");
+    for (kbit, bus) in [(0, 500), (0, 250), (500, 500)] {
+        let (worker, events, opened) = connect_truck_stick(kbit, bus);
+        assert!(worker.truck_connected(), "{events:?}");
+        assert_eq!(took_part(&opened), [bus * 1000], "{opened:?}");
     }
 }

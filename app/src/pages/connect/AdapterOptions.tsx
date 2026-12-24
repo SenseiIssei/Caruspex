@@ -112,6 +112,13 @@ export function AdapterOptions({
               "Caruspex hört zuerst nur zu, J1939 sendet fast alles von selbst. Transporter wie Sprinter, Transit oder Crafter sprechen normales OBD-II, für sie das Häkchen auslassen.",
             )}
           </div>
+          {mode === "can" && truckRate !== 0 ? (
+            <div className="hint">
+              {tk(
+                "Mit selbst gewählter Bitrate nimmt ein CAN-Stick auch an einem stillen Bus teil. Ist sie falsch und wacht der Bus gerade auf, kann er ihn stören. Mit Automatisch hört er dort nur zu.",
+              )}
+            </div>
+          ) : null}
         </>
       ) : null}
     </div>
