@@ -430,7 +430,7 @@ const RECALLS_PRINTED = 15;
 // they cannot say.
 function recallsHtml(data: VehicleRecalls): string {
   const recalls = byMarket(data).own;
-  let h = `<h2>${esc(rc("Rückrufe dieser Baureihe"))}</h2><p class='muted'>${esc(recallsNotice(recalls.length))}</p>`;
+  let h = `<h2>${esc(rc("Rückrufe dieser Baureihe"))}</h2><p class='muted'>${esc(recallsNotice(data.recalls.length))}</p>`;
   if (recalls.length > 0) {
     h += `<table><tr><th>${esc(tr("Datum"))}</th><th>${esc(rc("Bauteil"))}</th><th>${esc(rc("Nummer"))}</th></tr>`;
     for (const r of recalls.slice(0, RECALLS_PRINTED)) {

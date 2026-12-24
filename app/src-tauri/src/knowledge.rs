@@ -667,7 +667,7 @@ pub fn vehicle_anatomy(
         "battery": drivetrain.battery as i32,
         "fuelTank": drivetrain.fuel_tank,
         "reason": if motorcycle {
-            anatomy::motorcycle_reason()
+            anatomy::motorcycle_reason().to_string()
         } else {
             anatomy::drivetrain_reason(&drivetrain)
         },
