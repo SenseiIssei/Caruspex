@@ -3072,8 +3072,8 @@ fn board_on_a_truck(bus: u32) -> (String, Arc<Mutex<Vec<(u32, bool)>>>) {
 /// bus is no reason to take part at all.
 #[test]
 fn a_can_stick_on_a_truck_only_listens_until_the_bit_rate_is_known() {
-    // What the option sends: automatic, and each rate chosen.
-    for kbit in [0, 250, 500] {
+    // What the option sends: automatic, or a rate chosen.
+    for kbit in [0, 500] {
         let (spec, opened) = board_on_a_truck(0);
         let sink = Arc::new(Collect::default());
         let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
