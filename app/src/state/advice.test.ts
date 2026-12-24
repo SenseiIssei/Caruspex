@@ -37,6 +37,20 @@ describe("the urgency of a fault", () => {
     expect(severities).toContain(4);
   });
 
+  it("lists a code once after a health check, which has a finding for each", () => {
+    const report = whatToDo({
+      brand: "",
+      faultsRead: true,
+      faults: [{ code: "P0171", kind: "", stored: true, pending: false, ecu: "", text: "" }],
+      milOn: null,
+      readiness: [],
+      findings: [{ id: "fault:P0171", level: 2, title: "P0171", explanation: "" }],
+      live: [],
+      ...NO_OBSERVATIONS,
+    });
+    expect(report.items).toHaveLength(1);
+  });
+
   it("puts a confirmed misfire and one seen once on the same step", () => {
     const { severity } = lookupDtc("P0300");
     expect(faultUrgency(severity, KINDS[0]!)).toBe(1);

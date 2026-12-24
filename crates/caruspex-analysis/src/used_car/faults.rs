@@ -104,10 +104,16 @@ pub(super) fn check_faults(c: &mut Ctx, input: &UsedCarInput) {
         );
     }
     if !pending.is_empty() {
+        let level = pending
+            .iter()
+            .map(|f| f.level)
+            .max()
+            .unwrap_or_default()
+            .max(Level::Info);
         c.add(
             "faults_pending",
             Section::Faults,
-            Level::Info,
+            level,
             text("Vorläufige Fehler: %1", "Pending faults: %1").num(pending.len() as f64, 0),
             text(
                 "%1. Diese Fehler hat das Steuergerät einmal gesehen, aber noch nicht bestätigt. Sie können verschwinden oder zu gespeicherten Fehlern werden.",

@@ -22,7 +22,7 @@ import { navigate, openUsedCarReport } from "../shell/nav";
 import { useSession } from "../state/session";
 import { lifetimeFacts, lifetimeNeedsNote, lifetimeTitle, lifetimeUnconfirmed } from "../state/lifetime";
 import { usedCarStore } from "../state/usedCar";
-import { levelColour, levelIcon } from "./HealthPage";
+import { levelColour, levelIcon } from "./dashboard/findings";
 import "./UsedCarPage.css";
 
 const tr = translator("caruspex::UsedCarPage");

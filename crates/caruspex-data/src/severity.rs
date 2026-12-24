@@ -18,6 +18,20 @@ pub enum Severity {
     Critical,
 }
 
+impl Severity {
+    /// Whether a fault of this weight should be seen by a workshop soon. A
+    /// serious one also while it is only pending; a medium one may still go
+    /// away on its own until the control unit has confirmed it. The fault
+    /// list, "what to do" and the health check all go by this rule.
+    pub fn look_soon(self, confirmed: bool) -> bool {
+        match self {
+            Severity::Critical | Severity::High => true,
+            Severity::Medium => confirmed,
+            Severity::Low | Severity::Info => false,
+        }
+    }
+}
+
 /// Short label for the traffic light, in the active language.
 pub fn severity_label(s: Severity) -> &'static str {
     match s {

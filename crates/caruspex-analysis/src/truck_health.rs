@@ -15,7 +15,7 @@
 
 use std::collections::BTreeMap;
 
-use crate::common::{Level, TrafficLight};
+use crate::common::{Level, Rating, TrafficLight, rate};
 use crate::health_check::TimedValue;
 use crate::message::{Message, raw, text};
 
@@ -336,10 +336,6 @@ impl Ctx<'_> {
 
 // --- Score -----------------------------------------------------------------------
 
-const PENALTY_INFO: i32 = 3;
-const PENALTY_WARNING: i32 = 12;
-const PENALTY_CRITICAL: i32 = 30;
-
 fn score(
     findings: &[TruckFinding],
     skipped: usize,
@@ -355,56 +351,28 @@ fn score(
             ),
         );
     }
-    let mut penalty = 0;
-    let mut worst = Level::Good;
-    let (mut warnings, mut criticals) = (0, 0);
-    for f in findings {
-        worst = worst.max(f.level);
-        match f.level {
-            Level::Info => penalty += PENALTY_INFO,
-            Level::Warning => {
-                penalty += PENALTY_WARNING;
-                warnings += 1;
-            }
-            Level::Critical => {
-                penalty += PENALTY_CRITICAL;
-                criticals += 1;
-            }
-            Level::Good => {}
-        }
-    }
-    let mut s = (100 - penalty).clamp(0, 100);
-    // One serious finding must not hide behind many good ones.
-    if worst == Level::Critical {
-        s = s.min(49);
-    } else if worst == Level::Warning {
-        s = s.min(84);
-    }
-    let (grade, mut summary) = match worst {
-        Level::Critical => (
-            TrafficLight::Red,
-            text(
-                "Punkte, die bald Aufmerksamkeit brauchen: %1. Bitte zuerst ansehen.",
-                "Points that need attention soon: %1. Please look at them first.",
-            )
-            .num(f64::from(criticals), 0),
-        ),
-        Level::Warning => (
-            TrafficLight::Yellow,
-            text(
-                "Punkte, die bald angeschaut werden sollten: %1. Nichts davon ist akut gefährlich.",
-                "Points that should be looked at soon: %1. None of them is an immediate danger.",
-            )
-            .num(f64::from(warnings), 0),
-        ),
-        _ => (
-            TrafficLight::Green,
-            text(
-                "Alles im grünen Bereich. %1 Prüfungen gemacht, nichts, was Sorgen machen müsste.",
-                "All good. %1 checks done, nothing to worry about.",
-            )
-            .num(f64::from(checks_run), 0),
-        ),
+    let Rating {
+        score,
+        grade,
+        warnings,
+        criticals,
+    } = rate(findings.iter().map(|f| f.level));
+    let mut summary = match grade {
+        TrafficLight::Red => text(
+            "Punkte, die bald Aufmerksamkeit brauchen: %1. Bitte zuerst ansehen.",
+            "Points that need attention soon: %1. Please look at them first.",
+        )
+        .num(f64::from(criticals), 0),
+        TrafficLight::Yellow => text(
+            "Punkte, die bald angeschaut werden sollten: %1. Nichts davon ist akut gefährlich.",
+            "Points that should be looked at soon: %1. None of them is an immediate danger.",
+        )
+        .num(f64::from(warnings), 0),
+        TrafficLight::Green => text(
+            "Alles im grünen Bereich. %1 Prüfungen gemacht, nichts, was Sorgen machen müsste.",
+            "All good. %1 checks done, nothing to worry about.",
+        )
+        .num(f64::from(checks_run), 0),
     };
     if skipped > 0 {
         // One skipped check gets its own sentence, "1 Prüfungen" reads wrong.
@@ -424,7 +392,7 @@ fn score(
             .list(vec![summary])
             .list(vec![skipped_text]);
     }
-    (Some(s), Some(grade), summary)
+    (Some(score), Some(grade), summary)
 }
 
 /// Runs every rule and sums up.

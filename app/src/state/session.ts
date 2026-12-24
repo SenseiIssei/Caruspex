@@ -28,6 +28,7 @@ import { FrameNotifier } from "../lib/frames";
 import { createStore, emitApp, useStore } from "../lib/store";
 import { warningTone } from "../lib/tone";
 import { withoutGone } from "../lib/unitFaults";
+import { gradeCaption, type Grade } from "../lib/rating";
 import { identifyVin, modelKey, type IdentifiedVehicle } from "../lib/vehicleIdentity";
 import { addCheck, addLimits, findCar, garageStore, isoNow, latestOdometer, rememberConnection, serviceStatus, setModel, touchCar } from "./garage";
 import { limitStore } from "./liveLimits";
@@ -579,9 +580,8 @@ export function startSession(): void {
     }
     session.set({ healthFindings: row.findings });
     fullCheck = { vin: session.get().vin, score: row.score, codes: codesNow(), at: Date.now() };
-    const caption = row.grade === 0 ? t(MW, "Gut in Schuss") : row.grade === 1 ? t(MW, "Braucht Pflege") : t(MW, "Bitte ansehen");
     toast(t(MW, "Gesundheitscheck fertig: %1 Punkte.", row.score), row.grade === 0 ? "success" : "warning");
-    emitApp("dashboard:health", { score: row.score, caption, findings: row.findings });
+    emitApp("dashboard:health", { score: row.score, caption: gradeCaption(row.grade as Grade), findings: row.findings });
   });
 
   garageStore.subscribe(() => remindServices(false));

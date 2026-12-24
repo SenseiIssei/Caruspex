@@ -106,19 +106,13 @@ pub(crate) fn run_health(obd: &mut Obd2, seconds: i32, progress: &dyn Fn(&str)) 
         .collect();
     let level_brand = vin.code_brand.clone();
     input.fault_level = Some(Arc::new(move |f: &inputs::Fault| {
-        // As in the application: the database knows how urgent a code is,
-        // pending codes count one step lower since they may still go away.
-        let severity = lookup_dtc(&f.code, &level_brand).severity;
-        let mut level = Level::Info;
-        if severity == Severity::Critical {
-            level = Level::Critical;
-        } else if severity == Severity::High || severity == Severity::Medium {
-            level = Level::Warning;
+        // As in the application (dtc_level of the worker).
+        let confirmed = is_stored(&f.kind) || f.kind == caruspex_i18n::l("dauerhaft", "permanent");
+        match lookup_dtc(&f.code, &level_brand).severity {
+            Severity::Critical => Level::Critical,
+            s if s.look_soon(confirmed) => Level::Warning,
+            _ => Level::Info,
         }
-        if !is_stored(&f.kind) && level == Level::Warning {
-            level = Level::Info;
-        }
-        level
     }));
 
     progress("Reading component monitoring (mode 06) ...");

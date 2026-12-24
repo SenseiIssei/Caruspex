@@ -72,24 +72,22 @@ pub(super) fn check_faults(c: &mut Ctx) {
         };
         let advice = match level {
             Level::Critical => format(
-                "Bald in die Werkstatt, und bis dahin möglichst wenig und \
-                 schonend fahren.",
-                "Have it seen by a garage soon, and until then drive as little \
-                 and as gently as possible.",
+                "Nicht weiterfahren, Motor aus, Hilfe holen.",
+                "Do not drive on, engine off, get help.",
                 &[],
             ),
             Level::Warning => format(
-                "Bei Gelegenheit prüfen lassen. In der Fehlerliste stehen \
-                 typische Ursachen.",
-                "Have it checked when convenient. The fault list shows typical \
-                 causes.",
+                "Weiterfahren geht, aber in den nächsten Wochen ansehen lassen. \
+                 Typische Ursachen stehen im Fehlerspeicher.",
+                "You can keep driving, but have it looked at in the next few \
+                 weeks. The fault memory shows typical causes.",
                 &[],
             ),
             _ => format(
-                "Im Auge behalten. Kommt er nach dem Löschen wieder, genauer \
+                "Kann warten. Kommt er nach dem Löschen wieder, genauer \
                  nachsehen.",
-                "Keep an eye on it. If it comes back after clearing, look into \
-                 it more closely.",
+                "This can wait. If it comes back after clearing, look into it \
+                 more closely.",
                 &[],
             ),
         };

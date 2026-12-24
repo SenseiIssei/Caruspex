@@ -29,6 +29,16 @@ fn test_name(r: &MonitorResult) -> Phrase {
     same(&name)
 }
 
+/// The part a test belongs to, for the heading of a finding. Which test it
+/// was ("Test 0x80") comes with the measured value.
+fn tested_part(r: &MonitorResult) -> Phrase {
+    if r.component.is_empty() {
+        test_name(r)
+    } else {
+        same(&r.component)
+    }
+}
+
 pub(super) fn check_mode06(c: &mut Ctx) {
     let input = c.input;
     let title = format(
@@ -56,11 +66,12 @@ pub(super) fn check_mode06(c: &mut Ctx) {
         }
         evaluated += 1;
         let id = format!("mode06:{:02X}:{:02X}", r.component_id, r.test_id);
-        let name = test_name(r);
+        let name = tested_part(r);
         let measured = format(
-            "Gemessen {} {}, erlaubt {} bis {}.",
-            "Measured {} {}, allowed {} to {}.",
+            "{}: gemessen {} {}, erlaubt {} bis {}.",
+            "{}: measured {} {}, allowed {} to {}.",
             &[
+                test_name(r),
                 number(r.value, 3),
                 same(&r.unit),
                 if r.has_minimum {
@@ -81,7 +92,11 @@ pub(super) fn check_mode06(c: &mut Ctx) {
                 id,
                 Level::Warning,
                 Area::Monitoring,
-                format("Prüfung nicht bestanden: {}", "Test failed: {}", &[name]),
+                format(
+                    "Wert außerhalb der Grenzen: {}",
+                    "Value outside its limits: {}",
+                    &[name],
+                ),
                 format(
                     "Das Steuergerät hat diesen Wert außerhalb seiner Grenzen gemessen. \
                      Meist folgt bald ein Fehlercode.",

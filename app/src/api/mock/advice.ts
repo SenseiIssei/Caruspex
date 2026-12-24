@@ -2,7 +2,7 @@
 // (next_steps.rs) and the checklist of the connection assistant
 // (connect_help.rs). Same rules and the same texts as the Rust side, so the
 // core catalogs translate both.
-import type { AdviceCost, AdviceInput, AdviceItem, AdviceReport, ConnectCheck, ConnectHelp, Urgency } from "../types";
+import type { AdviceCost, AdviceInput, AdviceItem, AdviceReport, ConnectCheck, ConnectHelp, Level, Urgency } from "../types";
 import { CarZone } from "../types";
 import { L } from "./core";
 import { locateDtc, lookupDtc } from "./dtc";
@@ -76,6 +76,11 @@ function faultUrgency(severity: number, confirmed: boolean, misfire: boolean, fl
   return WAIT;
 }
 
+// dtc_level of the worker: the same step as an analysis level.
+export function faultLevel(severity: number, confirmed: boolean): Level {
+  return (3 - faultUrgency(severity, confirmed, false, false)) as Level;
+}
+
 function draft(urgency: Urgency, source: AdviceItem["source"], title: string, why: string, cost: AdviceCost): Draft {
   return { urgency, source, code: "", title, why, cost, costText: "", workshop: "", evidence: [], page: "", severity: 2, system: 0, parts: [] };
 }
@@ -131,6 +136,8 @@ function findingTopic(id: string): [number, AdviceCost, boolean] | null {
     case "battery_rest": return [SYSTEM.charging, 2, false];
     case "catalyst_temp": return [SYSTEM.exhaust, 0, false];
   }
+  // One per code of the fault memory, which is in the list already.
+  if (id.startsWith("fault:")) return null;
   if (id.startsWith("fuel_trim")) return [SYSTEM.fuelAir, 0, false];
   if (id.startsWith("catalyst")) return [SYSTEM.exhaust, 4, false];
   if (id.startsWith("o2_")) return [SYSTEM.exhaust, 3, false];

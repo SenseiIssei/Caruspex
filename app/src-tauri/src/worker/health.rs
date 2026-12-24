@@ -15,7 +15,9 @@ use caruspex_vehicles::vin::{decode_vin, system_year};
 use caruspex_vehicles::{catalog, engines};
 use serde_json::json;
 
-use super::convert::{fault_row, is_stored_kind, light, monitor_rows, status_row, to_row};
+use super::convert::{
+    fault_row, is_permanent_kind, is_stored_kind, light, monitor_rows, status_row, to_row,
+};
 use super::{Worker, app_seconds};
 use crate::rows::*;
 use crate::texts::{args, w};
@@ -46,21 +48,16 @@ pub(super) fn analysis_status(st: &VehicleStatus) -> ai::VehicleStatus {
     }
 }
 
-/// How urgent a fault code is, from the database. Pending codes count one
-/// step lower, they may still disappear on their own. The family is that of
+/// How urgent a fault code is, from the database, in the same three steps as
+/// "what to do". Permanent codes count as confirmed. The family is that of
 /// the car's brand, empty when it is not known.
-pub(super) fn dtc_level(code: &str, family: &str, stored: bool) -> Level {
-    let severity = lookup_dtc(code, family).severity;
-    let mut level = Level::Info;
-    if severity == Severity::Critical {
-        level = Level::Critical;
-    } else if severity == Severity::High || severity == Severity::Medium {
-        level = Level::Warning;
+pub(super) fn dtc_level(code: &str, family: &str, kind: &str) -> Level {
+    let confirmed = is_stored_kind(kind) || is_permanent_kind(kind);
+    match lookup_dtc(code, family).severity {
+        Severity::Critical => Level::Critical,
+        s if s.look_soon(confirmed) => Level::Warning,
+        _ => Level::Info,
     }
-    if !stored && level == Level::Warning {
-        level = Level::Info;
-    }
-    level
 }
 
 /// Target values for the health check from the engine codes of the car's
@@ -155,7 +152,7 @@ impl Worker {
         }
         let family = self.code_family().to_string();
         input.fault_level = Some(Arc::new(move |f: &ai::Fault| {
-            dtc_level(&f.code, &family, is_stored_kind(&f.kind))
+            dtc_level(&f.code, &family, &f.kind)
         }));
 
         progress(
