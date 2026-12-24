@@ -369,25 +369,25 @@
  },
  {
   "context": "caruspex::RepairHolds",
-  "de": "Gelöscht am %1, seitdem %2 km gefahren.",
-  "en": "Cleared on %1, driven %2 km since.",
+  "de": "Gelöscht am %1, seitdem %2 gefahren.",
+  "en": "Cleared on %1, driven %2 since.",
   "tr": {
-   "es": "Borrado el %1; desde entonces se han recorrido %2 km.",
-   "fr": "Effacé le %1, %2 km parcourus depuis.",
-   "pt": "Apagado em %1, %2 km rodados desde então.",
-   "it": "Cancellato il %1, da allora percorsi %2 km.",
-   "nl": "Gewist op %1, sindsdien %2 km gereden.",
-   "pl": "Skasowano: %1, od tego czasu przejechano %2 km.",
-   "cs": "Vymazáno %1, od té doby ujeto %2 km.",
-   "ru": "Стёрто %1, после этого пройдено %2 km.",
-   "uk": "Стерто %1, відтоді пройдено %2 km.",
-   "tr": "%1 tarihinde silindi, o zamandan beri %2 km yol yapıldı.",
-   "ar": "مُسح في %1، وقُطعت منذ ذلك الحين %2 km.",
-   "hi": "%1 को मिटाया गया, तब से %2 km चली।",
-   "zh": "清除于 %1，此后行驶了 %2 km。",
-   "ja": "%1 に消去、以降 %2 km 走行。",
-   "ko": "%1에 삭제, 이후 %2 km 주행.",
-   "id": "Dihapus pada %1, sejak itu menempuh %2 km."
+   "es": "Borrado el %1; desde entonces se han recorrido %2.",
+   "fr": "Effacé le %1, %2 parcourus depuis.",
+   "pt": "Apagado em %1, %2 rodados desde então.",
+   "it": "Cancellato il %1, da allora percorsi %2.",
+   "nl": "Gewist op %1, sindsdien %2 gereden.",
+   "pl": "Skasowano: %1, od tego czasu przejechano %2.",
+   "cs": "Vymazáno %1, od té doby ujeto %2.",
+   "ru": "Стёрто %1, после этого пройдено %2.",
+   "uk": "Стерто %1, відтоді пройдено %2.",
+   "tr": "%1 tarihinde silindi, o zamandan beri %2 yol yapıldı.",
+   "ar": "مُسح في %1، وقُطعت منذ ذلك الحين %2.",
+   "hi": "%1 को मिटाया गया, तब से %2 चली।",
+   "zh": "清除于 %1，此后行驶了 %2。",
+   "ja": "%1 に消去、以降 %2 走行。",
+   "ko": "%1에 삭제, 이후 %2 주행.",
+   "id": "Dihapus pada %1, sejak itu menempuh %2."
   }
  }
 ]

@@ -97,7 +97,7 @@ export function RepairHoldsCard() {
       <div className="subtle">
         {check.distanceKm === null
           ? tr("Gelöscht am %1.", since)
-          : tr("Gelöscht am %1, seitdem %2 km gefahren.", since, localeNumber(check.distanceKm))}
+          : tr("Gelöscht am %1, seitdem %2 gefahren.", since, `${localeNumber(check.distanceKm)} km`)}
       </div>
       <ul className="repair-list">
         {rows.map((row) => (
