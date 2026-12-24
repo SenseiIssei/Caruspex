@@ -100,10 +100,10 @@ fn in_words(access: &crate::commands::BluetoothAccess) -> String {
         return String::from("none");
     }
     let mut words = vec![
-        if access.granted {
-            "allowed"
-        } else {
-            "not allowed"
+        match (access.granted, access.settings_only) {
+            (true, _) => "allowed",
+            (false, false) => "not allowed",
+            (false, true) => "refused for good",
         },
         if access.enabled { "on" } else { "off" },
     ];
@@ -147,6 +147,11 @@ mod tests {
             ..access.clone()
         };
         assert_eq!(in_words(&refused), "not allowed, on");
+        let for_good = BluetoothAccess {
+            settings_only: true,
+            ..refused
+        };
+        assert_eq!(in_words(&for_good), "refused for good, on");
         let old = BluetoothAccess {
             enabled: false,
             location_needed: true,
