@@ -744,6 +744,21 @@ fn saab_keeps_its_own_meaning_of_a_gm_code() {
 }
 
 #[test]
+fn truck_makers_do_not_get_the_codes_of_the_car_brand() {
+    for brand in ["Volvo Trucks", "Renault Trucks"] {
+        assert_eq!(brand_family(brand), "", "{brand}");
+    }
+    assert_eq!(brand_family("Volvo"), "VOLVO");
+    assert_eq!(brand_family("Renault"), "RENAULT");
+    // Trucks here means the pickups of Ram.
+    assert_eq!(brand_family("Ram Trucks"), "CHRYSLER");
+    // VF6 stands on trucks and on vans of Renault: the VIN alone decides
+    // for neither.
+    let both = ["Renault Trucks".to_string(), "Renault".to_string()];
+    assert_eq!(brand_for_codes("", &both), "");
+}
+
+#[test]
 fn manufacturer_codes_from_bulletins_are_composed_and_tiered() {
     let lang = english();
     // The US brands of the former FCA have their own family now.

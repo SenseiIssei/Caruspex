@@ -143,6 +143,8 @@ Some cars carry the badge of one maker and come from another: the Subaru Trezia,
 - Chrysler C2210: overheated control unit of the electric power steering (10128936 and three more), but a Hall sensor in the all-wheel drive control unit of the Jeep Renegade 2015 to 2017 and the Fiat 500X 2016 to 2017 (10216321).
 - Chrysler P1634 needs no note: three older versions of the bulletins for the Ram ProMaster City (10148984, 10159947, 10138937) print the text of P1720 behind it, the latest one (10224741, August 2017) corrects it to the watchdog of the transmission control unit, as on the other cars.
 
+**Truck makers with the name of a car brand.** Volvo Trucks and Renault Trucks are companies of their own. They get neither the texts nor the address lists of the Volvo and Renault cars, only the standard meanings (`TRUCK_MAKERS` in `crates/caruspex-data/src/dtc/mod.rs`). VINs that start with VF6 stand on trucks and on vans of Renault, so there the texts of Renault appear only once the model is chosen. None of this was tested on a truck.
+
 **Codes read for some cars only.** Where the sources of a family name only a few model lines, the app adds them behind the text: "documented for: Verona 2005". The list is [scopes.csv](../tools/dtc/scopes.csv), so far for Suzuki and Mitsubishi. Models and years come from the entries of the cited bulletins in NHTSA's data set, so they carry their US names: the Mirage is the Space Star in Europe, the Outlander Sport the ASX. On another car of the brand the code may well mean the same; nobody has read it there.
 
 Read again on the way: Jaguar/Land Rover B14AD is the touch screen, as its bulletin (10142161) says, and Hyundai C1604 is filed under the chassis, not under the steering. None of this was tested on a car.
