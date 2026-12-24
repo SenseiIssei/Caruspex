@@ -228,8 +228,7 @@ fn fault_urgency(severity: Severity, confirmed: bool, misfire: bool, flashing: b
     }
     match severity {
         Severity::Critical => Urgency::StopNow,
-        Severity::High => Urgency::Soon,
-        Severity::Medium if confirmed => Urgency::Soon,
+        s if s.look_soon(confirmed) => Urgency::Soon,
         _ => Urgency::CanWait,
     }
 }
@@ -331,6 +330,8 @@ fn fault_item(fault: &FaultInput, input: &AdviceInput) -> AdviceItem {
 fn finding_topic(id: &str) -> Option<(DtcSystem, Cost, bool)> {
     let topic = match id {
         "faults" | "mil" | "readiness" | "cleared_recently" | "mil_distance" => return None,
+        // One per code of the fault memory, which is in the list already.
+        _ if id.starts_with("fault:") => return None,
         "misfire" => (DtcSystem::Ignition, Cost::Medium, true),
         "overheating" => (DtcSystem::Cooling, Cost::Unknown, true),
         "oil_temp" => (DtcSystem::Lubrication, Cost::Unknown, true),

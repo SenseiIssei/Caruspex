@@ -388,6 +388,20 @@ fn clearing_empties_the_demo_memory() {
     assert_eq!(stored, 0);
 }
 
+// A misfire seen once is as urgent here as in the fault memory and in "what
+// to do"; a medium code can wait until it is confirmed.
+#[test]
+fn a_fault_has_one_urgency() {
+    use caruspex_analysis::common::Level;
+    let level = |code, kind| super::health::dtc_level(code, "", kind);
+    assert_eq!(level("P0300", "stored"), Level::Warning);
+    assert_eq!(level("P0300", "intermittent"), Level::Warning);
+    assert_eq!(level("P0171", "stored"), Level::Warning);
+    assert_eq!(level("P0171", "permanent"), Level::Warning);
+    assert_eq!(level("P0171", "intermittent"), Level::Info);
+    assert_eq!(level("P0524", "intermittent"), Level::Critical);
+}
+
 #[test]
 fn after_clearing_the_car_tells_what_it_has_tested() {
     let (mut worker, sink) = demo_worker();

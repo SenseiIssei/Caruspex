@@ -28,7 +28,7 @@ pub use adapter::{ecus, info, probe};
 pub use custom::{custom, leave_out_alarm_values, list_obdb_packs, load_custom_pids, obdb_query};
 pub use did::{parse_dids, uds_did};
 pub use health::health;
-pub(crate) use health::{HealthRun, run_health};
+pub(crate) use health::{HealthRun, fault_level, run_health};
 pub use kkl::{kkl, kkl_check, tp20};
 pub use lifetime::lifetime;
 pub use live::{clear, live};

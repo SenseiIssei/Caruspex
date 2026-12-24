@@ -12,7 +12,7 @@
 use std::collections::{BTreeMap, HashSet};
 use std::sync::Arc;
 
-use crate::common::{FuelType, Level, Phrase, TrafficLight, format, number, worse};
+use crate::common::{FuelType, Level, Phrase, Rating, TrafficLight, format, number, rate};
 use crate::inputs::{Fault, LiveValue, MonitorResult, VehicleStatus};
 use crate::readiness::{MonitorState, readiness_from_status};
 
@@ -273,11 +273,6 @@ const MATCH_WINDOW: f64 = 3.0;
 /// C, below that trims are not meaningful.
 const WARM_FOR_TRIMS: f64 = 70.0;
 
-// Penalties for the score, per finding.
-const PENALTY_INFO: i32 = 3;
-const PENALTY_WARNING: i32 = 12;
-const PENALTY_CRITICAL: i32 = 30;
-
 fn get(input: &HealthInput, pid: i32) -> Option<&Series> {
     match input.live.get(&pid) {
         Some(v) if !v.is_empty() => Some(v.as_slice()),
@@ -394,38 +389,13 @@ fn score(r: &mut HealthReport) {
         );
         return;
     }
-    let mut penalty = 0;
-    let mut worst = Level::Good;
-    let mut warnings = 0;
-    let mut criticals = 0;
-    for f in &r.findings {
-        worst = worse(worst, f.level);
-        match f.level {
-            Level::Info => penalty += PENALTY_INFO,
-            Level::Warning => {
-                penalty += PENALTY_WARNING;
-                warnings += 1;
-            }
-            Level::Critical => {
-                penalty += PENALTY_CRITICAL;
-                criticals += 1;
-            }
-            Level::Good => {}
-        }
-    }
-    let mut s = (100 - penalty).clamp(0, 100);
-    // A single serious finding must not hide behind many good ones.
-    if worst == Level::Critical {
-        s = s.min(49);
-    } else if worst == Level::Warning {
-        s = s.min(84);
-    }
-    let grade = match worst {
-        Level::Critical => TrafficLight::Red,
-        Level::Warning => TrafficLight::Yellow,
-        _ => TrafficLight::Green,
-    };
-    r.score = Some(s);
+    let Rating {
+        score,
+        grade,
+        warnings,
+        criticals,
+    } = rate(r.findings.iter().map(|f| f.level));
+    r.score = Some(score);
     r.grade = Some(grade);
 
     match grade {
@@ -458,14 +428,14 @@ fn score(r: &mut HealthReport) {
         TrafficLight::Red => {
             r.summary = if criticals == 1 {
                 format(
-                    "Ein Punkt braucht bald Aufmerksamkeit, bitte zuerst ansehen.",
-                    "One point needs attention soon, please look at it first.",
+                    "Ein Punkt ist dringend, bitte zuerst ansehen.",
+                    "One point is urgent, please look at it first.",
                     &[],
                 )
             } else {
                 format(
-                    "{} Punkte brauchen bald Aufmerksamkeit, bitte zuerst ansehen.",
-                    "{} points need attention soon, please look at them first.",
+                    "{} Punkte sind dringend, bitte zuerst ansehen.",
+                    "{} points are urgent, please look at them first.",
                     &[number(f64::from(criticals), 0)],
                 )
             };
