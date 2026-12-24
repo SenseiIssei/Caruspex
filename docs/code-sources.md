@@ -407,3 +407,15 @@ Date: 2026-12-24. Facts only. Not checked on a vehicle.
 | [Copperhill Technologies on SAE J1939-13](https://copperhilltech.com/blog/sae-j193913-offboard-diagnostic-connector-deutsch-hd1091939-/) | Public, facts only | Black and green 9-pin plug: which fits which socket |
 | [Regulation (EU) No 44/2014](https://eur-lex.europa.eu/eli/reg_del/2014/44/oj), Annex XII, as amended by (EU) 2018/295 | EU law, reuse allowed | Common plug of motorcycles (ISO 19689) |
 | [Harley-Davidson cable of Autotuner](https://us.autotuner.com/products/harley-davidson-obd-4-6-pin-cable) | Public, facts only | Years of the 4-pin and the 6-pin plug; sellers differ |
+
+## Addresses and services of radio adapters
+
+Date: 2026-12-24. Facts only: an address, a port, the number of a Bluetooth service, a name. Not tried with these adapters.
+
+| Source | Terms | Used for |
+|---|---|---|
+| [WiCAN documentation](https://docs.meatpi.com/) of the maker | Public, facts only | WiCAN: Bluetooth LE service FEE0 and its name, Wi-Fi 192.168.80.1:3333 |
+| [ESP32RET](https://github.com/collin80/ESP32RET) (8865547d17) | MIT | Macchina A0: ELM327 on port 1000, GVRET on 23 |
+| [gocan](https://github.com/roffe/gocan) (e0a004e6a9) | MIT | OBDX Pro: 192.168.4.1:23 |
+| [Page of the first OBDLink WiFi](https://www.scantool.net/obdlink-wifi-scan-tool/) | Public, facts only | 169.254.1.10:23 |
+| [LTSupportAutomotive](https://github.com/mickeyl/LTSupportAutomotive) (bd929fd752) | MIT | UniCarScan as an ELM327 adapter |
