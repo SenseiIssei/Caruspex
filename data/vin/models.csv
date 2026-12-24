@@ -872,7 +872,9 @@ WF0;5;XXGCAA XXGCAB;Ford;Escort;;;;
 1FA;5;P13;Ford;Escort (USA);III;;;
 3FA;5;P11 P13 P15;Ford;Escort (USA);III;;;
 1FM;5;U40 U41 U42 U43 U45;Ford;Excursion;;;;
-1FM;5;K16 K17 K18 K19 K1G K1H K1J K1K K1L K1M K1P K20 K2A U13 U15 U16 U17 U18 U19 U1F U1G U1H U1J U1K U1L U1M U1P U1R U20 U2A;Ford;Expedition;;;;
+1FM;5;K16 K17 K18 K19 K1G K1H K1J K1K K1L K1M K1P K20 K2A U13 U16 U17 U18 U19 U1F U1G U1H U1J U1K U1L U1M U1P U1R U20 U2A;Ford;Expedition;;;;
+1FM;5;U15;Ford;Expedition;;1997;;
+1FM;5;U15;Ford;Bronco;V;;1996;1
 1FM;5;K15;Ford;Expedition;U324;;;
 1FM;5;K1N U1N;Ford;Expedition;U553;;;
 1FM;5;K7B K7D K7F K7K K8A K8B K8D K8F K8G K8H K8J K8K K8L U22 U24 U32 U34 U35 U62 U63 U64 U65 U72 U73 U74 U75 U7D U7E U83 U84 U85;Ford;Explorer;;;;
@@ -1192,6 +1194,13 @@ WF0;4;BC2M;Ford;Focus;;;;1
 6FP;4;AAAAHG5;Ford;Louisville;;;;1
 537;5;S7D;Ford;Transit Connect;;;;1
 NM0;5;CGT;Ford;Cargo;;;;1
+6FP;4;AAAJGLW AAAJG64 AAAJG63;Ford;Fairlane (Australia);I;;;1
+1FT;5;W3L W5L;Ford;F-150;XIV;;;1
+1FT;5;F36 W36;Ford;F-250;IX;;1997;1
+5LT;5;W05;Lincoln;Blackwood;I;;;1
+5LT;5;W16 W18;Lincoln;Mark LT;I;;;1
+1LN;5;M92;Lincoln;Mark;VIII;;;1
+3ME;5;M66;Mercury;Mystique;I;;;1
 # General Motors, Daewoo, Holden
 W04;4;WH WJ WT;Buick;Cascada;I;;;
 1G4;4;AG;Buick;Century;VI;;;
@@ -1302,7 +1311,9 @@ W06;4;VR;Cadillac;Catera;I;;;
 1G6;4;DA;Cadillac;STS;I;;2008;
 1G6;4;DC DE DK;Cadillac;STS;I;;2009;
 1G6;4;DD;Cadillac;STS;I;;2011;
-1G6;4;DW DX DZ;Cadillac;STS;I;;2015;
+1G6;4;DX DZ;Cadillac;STS;I;;2015;
+1G6;4;DW;Cadillac;STS;I;1997;2015;
+1G6;4;DW;Cadillac;Fleetwood;II;;1996;1
 1G6;4;K5 KM;Cadillac;Seville;V;;;
 1G6;4;KS KY;Cadillac;Seville;V;;1997;
 1G6;4;KS KY;Cadillac;Seville;V;1998;;
@@ -1423,7 +1434,9 @@ KL1;4;L???[KLR];Chevrolet;Epica;V250;;;
 3GN;4;7D AX;Chevrolet;Equinox;IV;2025;;
 1GA;4;2G GG HG WG ZG;Chevrolet;Express;II;;;
 1GB;4;0G 3G 6G 9G FG FH GG HG JG KG SG SH UG ZG;Chevrolet;Express;II;;;
-1GC;4;2G EG FG FH GG HG SG SH UG WG ZG;Chevrolet;Express;II;;;
+1GC;4;2G EG FG FH GG SG SH UG WG ZG;Chevrolet;Express;II;;;
+1GC;4;HG;Chevrolet;Express;II;1996;;
+1GC;4;HG;Chevrolet;Van;III;;1995;1
 1GN;4;FG FH GG SG SH UH;Chevrolet;Express;II;;;
 1HA;4;3G 6G;Chevrolet;Express;II;;;
 3GN;4;EG;Chevrolet;Express;II;;;
@@ -2027,8 +2040,8 @@ Y6L;4;TF;Daewoo;Lanos;T100;2005;2007;1
 XWB;4;3D;Daewoo;Nexia;I;2004;2008;1
 XWB;4;3K;Daewoo;Nexia;I;2008;2012;1
 XWB;4;3L;Daewoo;Nexia;I;2004;2014;1
-XWB;4;4A;Daewoo;Matiz;M100;2005;2014;1
-XWB;4;4B;Daewoo;Matiz;M100;2005;2013;1
+XWB;4;4A 4B;Daewoo;Matiz (Uzbekistan);M150;;2014;1
+XWB;4;4A 4B;Daewoo;Matiz;M100;;2005;1
 XWB;4;5V;Daewoo;Gentra;J200;2014;2015;1
 KL2 SUP;4;JF;Daewoo;Nubira;J100;;;1
 SUP UU6;4;MF;Daewoo;Matiz;M100;;;1
@@ -2098,6 +2111,17 @@ Y6D;4;YA YF;Chevrolet;Orlando;J309;2014;2014;1
 KLA;4;TA;Chevrolet;Aveo;T300;2011;2017;1
 KLA;4;BA;Chevrolet;Trax;U200;2013;2020;1
 KL1;4;L???Z;Chevrolet;Evanda;;;;1
+XWB;4;5V;Chevrolet;Lacetti (Uzbekistan);I;2016;2018;1
+KL1;4;JD;Chevrolet;Lacetti;J200;;2008;1
+1G4;4;BN;Buick;Roadmaster;VIII;;1996;1
+1G4;4;NJ NV;Buick;Skylark;VII;;1998;1
+4G1;4;JF;Chevrolet;Cavalier;II;;;1
+1GB;4;EG;Chevrolet;Van;III;;1995;1
+2C1;4;MR;Chevrolet;Metro;I;;;1
+7GZ;4;37;GMC;Savana;I;;;1
+1G3;4;NB NG;Oldsmobile;Cutlass;VI;;1999;1
+1G3;4;CX;Oldsmobile;98;XII;;1996;1
+4G2;4;JB;Pontiac;Sunfire;I;;;1
 # Honda, Acura
 ;4;SA2;Acura;ADX;I;;;1
 ;4;DE2 DE1 DE3;Acura;ILX;I;;;1
@@ -2266,6 +2290,9 @@ KL1;4;L???Z;Chevrolet;Evanda;;;;1
 ;4;KA7 KA8;Honda;Legend;KA7;;;
 ;4;JG6;Honda;Super-N;I;;;1
 4S6;4;CY5;Honda;Passport;I;;;1
+;4;RA6 RA8;Honda;Odyssey;RA6 International;;;1
+;4;RB1;Honda;Odyssey;RB1 International;;;1
+;4;RC1;Honda;Odyssey;RC1 International;;;1
 # Hyundai, Kia, Genesis, SsangYong
 KMT;4;G2 G4 G6 G7;Genesis;G70;IK;;;1
 KMT;4;G3 G5;Genesis;G70;IK;;;
@@ -2999,6 +3026,10 @@ JM0;4;WE;Mazda;Titan;WE;;;1
 JM0 JM6;4;WG;Mazda;Titan;WG;;;
 JMZ;4;CA;Mazda;Xedos 6;CA;;;
 JM7;4;TA;Mazda;Xedos 9;TA;;;
+YCM;4;AX BX;Mazda;121;Fiesta;;;1
+JMZ;4;UN??2 UN??3 UN??4;Mazda;B-Serie;UN;;;1
+MM0;4;UN???1 UN???2;Mazda;B-Serie;UN;;;1
+MM0;4;UN???3 UN???4;Mazda;BT-50;UN;;;1
 # Mercedes-Benz, Smart
 WDB;4;VF VG;Maybach;57/62;W240;;;
 WDB;4;DA;Mercedes-Benz;190;W201;;;
@@ -3482,6 +3513,36 @@ JN1;4;T33;Nissan;X-Trail;T33;;;
 JN1;7;S13;Nissan;200SX;S13;;;
 JN1;7;S14;Nissan;200SX;S14;;;
 MNT;4;BAAB FAAC;Nissan;Pulsar;;;;1
+1N4;5;U3;Nissan;Altima;U13;;;1
+1N6;5;D1;Nissan;Frontier;D41;;;1
+1N6;5;D2;Nissan;Frontier;D22;;;1
+1N4 3N1;5;B4;Nissan;Sentra;B14;;;1
+3N1;5;B9;Nissan;Sentra;B19;;;1
+3N8;5;M0;Nissan;NV200;M20;;;1
+4N2;5;N1;Nissan;Quest;;;;1
+JN8;5;E2;Nissan;Quest;RE52;;;1
+JN8;5;D1;Nissan;Pathfinder;WD21;;;1
+JN1;5;S4;Nissan;240SX;S14;;;1
+JNK;5;Y4;Infiniti;M45;Y34;;;1
+JNK;5;Y3;Infiniti;Q45;Y33;;;1
+JN1;7;B13;Nissan;NX;B13;;;
+JN1;7;J31;Nissan;Teana;J31;;;1
+JN1 MNT;7;J32;Nissan;Teana;J32;;;1
+MNT;7;C12;Nissan;Tiida;C12;;;1
+MNT;7;B17;Nissan;Sylphy;B17;;;1
+MNT;7;N17;Nissan;Almera;N17;;;1
+JN1 VWA;7;F24;Nissan;Atlas;F24;;;1
+JN1;7;B12;Nissan;Sunny;B12;;;1
+JN1;7;U11;Nissan;Bluebird;U11;;;1
+JN1;7;Y11;Nissan;Wingroad;Y11;;;1
+JN1;7;Y12;Nissan;Wingroad;Y12;;;1
+JN1;7;S15;Nissan;Silvia;S15;;;1
+JN1;7;R34;Nissan;Skyline;R34;;;1
+JN1;7;E24;Nissan;Caravan;E24;;;1
+JN1;7;E25;Nissan;Caravan;E25;;;1
+JN1;7;E26;Nissan;Caravan;E26;;;1
+JN1;7;E52;Nissan;Elgrand;E52;;;1
+JN1;7;Y30;Nissan;Cedric;Y30;;;1
 # Opel, Vauxhall
 W0L W0V;4;0MA;Opel;Adam;I;;;1
 W0L;4;0H;Opel;Agila;A;;;1
@@ -3863,6 +3924,8 @@ VR3;4;FA;Peugeot;Landtrek;I;;;1
 VR3;4;FB;Peugeot;Landtrek;I;;;1
 VL4;4;EM;Citroën;E-Méhari;I;;;1
 VL4;4;BS;Citroën;E-Méhari;I;;;1
+Z8T;4;4D;Peugeot;408 (China, Russia);I;;;
+PNA;4;PF;Peugeot;408 (China, Russia);I;;;1
 # Renault, Dacia, Alpine
 VFA;4;AE;Alpine;A110;II;;;
 UU1;4;DJF01;Dacia;Bigster;I;;;
@@ -4600,6 +4663,8 @@ YV2 YV5;4;V0 VB VH VZ;Volvo Trucks;FE;;2006;;
 YV2 YV5;4;F2 F4;Volvo Trucks;FL7/FL10/FL12;FL (heavy);;1999;
 YV2 YV5;4;H2 H3;Volvo Trucks;F10/F12/F16;F;;1995;
 YV2 YV5;4;N2;Volvo Trucks;N7/N10/N12;N;;1991;1
+YV2 YV5;4;N3;Volvo Trucks;NL;I;;1996;1
+YV2 YV5;4;B4;Volvo Trucks;NH;I;1997;;1
 # Volkswagen, Audi, Porsche, SEAT, Škoda, Bentley
 WP0;7;91[Z0123456789X][BCDEFGHJK]S 93[Z0123456789X][BCDEFGHJK]S;Porsche;911;G-Modell;;;
 WP0;7;96[Z0123456789X][KLM]S;Porsche;911;964;;;
@@ -5011,3 +5076,57 @@ Y7W;4;GC1A2 GC1M2;Geely;Emgrand EC8;;;;1
 Y7W;4;GC1A2 GC1M2;Geely;Emgrand;;;;1
 Y7W;4;GC1A2??0;Geely;Emgrand EC8;;2014;2014;1
 Y7W;4;MR715;Geely;CK;;2009;2014;1
+L10;4;8DBS5 8DBZ5;Geely;Emgrand;;;;1
+L10;4;8DBS5 8DBS5??3 8DBZ5;Geely;Yuanjing X6;;;;1
+LB3;4;7422S 7422S??L 7624S;Geely;MK;;;;
+LB3;4;7422S;Geely;LC;;;;
+LB3;4;7422S;Geely;Englon SC5-RV;;;;
+LB3;4;7634S;Geely;MK;;;;1
+LB3;4;7724S 7844S;Geely;Yuanjing;;;;1
+LB3;4;7742S;Geely;Yuanjing X6;;;;1
+LCN;4;64ED5;Lifan;X60;;;;1
+LFB;4;GE306;FAW;Bestune X80;;;;1
+LFP;4;73AC[AC];FAW;Vita;;;;1
+LFP;4;83APC;FAW;Bestune X40;;;;1
+LFP;4;8C7CC;FAW;Bestune B30;;;;1
+LGW;4;CA217;Great Wall;Sailor;;;;
+LGW;4;CA217;Great Wall;SoCool;;;;
+LGW;4;CA217??A;Great Wall;SoCool;;2007;2007;1
+LGW;4;EF2A6 FF2A6;Great Wall;Pegasus;;;;1
+LGX;4;C14AC C14AC??0;BYD;Flyer;;;;1
+LGX;4;C14AC C16DF;BYD;F3;;;;1
+LGX;4;C16DF C96DG C96DG??0;BYD;G3;;;;1
+LGX;4;C96DG;BYD;F6;;;;1
+LJ1;4;2GKS3 66K23 6AK23;JAC;Refine M2;;;;1
+LJ8;4;A2A5C;Zotye;Z100;;;;1
+LKH;4;AJ57M AJ58M AJ5AM;Hafei;Saibao III;;;;1
+LKH;4;BG20N BG2AJ;Hafei;Lobo;;;;1
+LLV;4;2A2A1 2A3A1 2C2A1 2C3A1;Lifan;520;;;;1
+LLV;4;2A3A2;Lifan;620;;;;1
+LSY;4;YBACC;Brilliance;BS6;;;;1
+LSY;4;YBACC YBACC??[CK] YBAD[AC];Brilliance;BS4;;;;1
+LVB;4;J4J1K V3JBB V4JDB;Foton;Aumark;;;;1
+LVB;4;S6PEB V4JDB V4JDB??W V4PDB;Foton;Auman;;;;1
+LVB;4;V4JBB;Foton;Aumark;;;;
+LVV;4;DB12A DB22B DC12[AB];Chery;QQ3;;;;1
+LVV;4;DB12A DB22B DC12[AB];Chery;A1;;;;1
+LVV;4;DB12A DB22B;Chery;Riich M1;;;;1
+LVV;4;DB12A DB22B DC12A??D DC12B??D DC12[AB];Chery;QQ6;;;;1
+LVV;4;DB12B;Chery;A1;;;;
+LVV;4;DB12B;Chery;Riich M1;;;;
+LVV;4;DB12B;Chery;QQ3;;;;
+LVV;4;DB12B;Chery;QQ6;;;;
+Y6D;4;DC12A;Chery;QQ6;;;;1
+Y6D;4;DC12A;Chery;QQ3;;;;1
+Y6D;4;DC12B;Chery;QQ6;;2008;2008;1
+Y7C;4;JL715;Geely;MK;;2009;2009;1
+Y7C;4;JL716;Geely;MK;;2007;2011;1
+Y7C;4;MR718;Geely;Yuanjing;;2008;2009;1
+Y7C;4;YL716;Geely;MK;;2008;2009;1
+Y7W;4;JL715;Geely;MK;;2009;2014;1
+Y7W;4;JL716;Geely;MK;;2009;2011;1
+Y7W;4;MR718;Geely;Yuanjing;;2009;2010;1
+Y7W;4;NL1A2 NL1M[12];Geely;Yuanjing X6;;;;1
+Y7W;4;NL1A2 NL1M[12];Geely;Emgrand;;;;1
+Y7W;4;NL1A2??0;Geely;Yuanjing X6;;2013;2013;1
+Y7W;4;NL1M2??0;Geely;Yuanjing X6;;2014;2014;1
