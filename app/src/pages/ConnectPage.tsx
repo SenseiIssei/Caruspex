@@ -42,7 +42,7 @@ export default function ConnectPage() {
   const { ble } = bt;
   const vehicle = useVehicleChoice(adapter.setTruck);
   const { generation, year, noSocket } = vehicle;
-  const { connected, connecting, cancelling, lost, stateTone, details, error, help, startConnect, cancelConnect } = useConnection(latest);
+  const { connected, connecting, cancelling, lost, stateTone, details, error, help, startConnect, cancelConnect } = useConnection(latest, bt.withBluetooth);
   latest.current = { mode, port, address, replayPath, replayRealTime, ble, enetHost, canDevices, canIndex, canRate, canFd, truck, truckRate, generation, year, connected, connecting };
 
   // The hand-overs from other pages and the command line (connect:demo of

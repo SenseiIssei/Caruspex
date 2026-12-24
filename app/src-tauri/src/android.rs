@@ -57,6 +57,11 @@ pub fn request_bluetooth_access() -> Result<BluetoothAccess, String> {
     call("requestBluetooth", json!({}))
 }
 
+/// The page of this app in the Android settings, with its permissions.
+pub fn open_app_settings() -> Result<(), String> {
+    call::<Value>("openAppSettings", json!({})).map(|_| ())
+}
+
 fn permission_text() -> String {
     l(
         "Caruspex darf Bluetooth noch nicht nutzen. Bitte den Zugriff auf Geräte in der Nähe erlauben.",
