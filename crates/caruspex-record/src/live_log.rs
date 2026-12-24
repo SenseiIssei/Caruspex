@@ -281,11 +281,19 @@ fn decode_answer(mut lines: Vec<String>, pids: &[i32], session: &Session) -> Vec
 #[derive(Default)]
 pub(crate) struct Rounds {
     latest: BTreeMap<i32, (f64, f64)>,
+    newest: f64,
 }
 
 impl Rounds {
     /// Takes a value and gives back the frame it closes, if it closes one.
     pub(crate) fn take(&mut self, key: i32, value: f64, t: f64) -> Option<LiveFrame> {
+        // A value far ahead of this one came from a damaged line. It would
+        // make every other value look too old until it comes in again.
+        if self.newest - t > VALUE_MAX_AGE_S {
+            self.latest.retain(|_, (at, _)| *at - t <= VALUE_MAX_AGE_S);
+            self.newest = t;
+        }
+        self.newest = self.newest.max(t);
         let closed = if key == 0x0C { self.frame() } else { None };
         self.latest.insert(key, (t, value));
         closed
