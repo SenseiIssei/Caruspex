@@ -479,9 +479,11 @@ dependencies = [
  "dirs",
  "gtk",
  "jiff",
+ "libc",
  "minisign-verify",
  "objc2",
  "objc2-app-kit",
+ "objc2-core-bluetooth",
  "objc2-foundation",
  "objc2-ui-kit",
  "objc2-web-kit",
@@ -501,6 +503,7 @@ dependencies = [
  "webview2-com",
  "windows",
  "windows-core",
+ "windows-version",
  "winreg",
 ]
 

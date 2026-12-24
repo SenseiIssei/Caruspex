@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { call, type ProblemReports } from "../api";
 import { Modal } from "../components/Modal";
 import { toast } from "../components/Toast";
-import { Button, Note, Spinner, TextInput } from "../components/ui";
+import { Button, Chip, Note, Spinner, TextInput } from "../components/ui";
 import { translator } from "../i18n";
 import { isMobileApp } from "../lib/platform";
 import { useStore } from "../lib/store";
@@ -20,23 +20,46 @@ const ts = translator("caruspex::Share");
 
 const MAIL = "dev@senseiissei.dev";
 
-// GitHub takes about 8000 characters in the address of a new issue. The
-// start says what it is about, the end has the last exchanges.
-const START = 2000;
-const END = 3000;
+// GitHub takes about 8000 characters in the address of a new issue. They
+// count as written in the address, where a Chinese character has nine.
+const ISSUE_LIMIT = 7000;
+
+// What of `chars` fits into `most` characters of an address.
+function fitting(chars: string[], most: number): string[] {
+  let used = 0;
+  const end = chars.findIndex((c) => (used += encodeURIComponent(c).length) > most);
+  return end < 0 ? chars : chars.slice(0, end);
+}
+
+// The start says what it is about, the end has the last exchanges.
+function shortened(text: string, most: number): string {
+  if (encodeURIComponent(text).length <= most) return text;
+  const chars = Array.from(text);
+  const start = fitting(chars, most * 0.4);
+  const end = fitting(chars.reverse(), most * 0.55).reverse();
+  return `${start.join("")}\n...\n${end.join("")}`;
+}
 
 // The title comes from the cleaned report too: the error on screen may name a
 // port or an address.
 function reportTitle(text: string): string {
   const { kind, error = "" } = JSON.parse(text) as { kind?: string; error?: string };
-  const first = error.split("\n")[0]!.slice(0, 80);
+  const first = Array.from(error.split("\n")[0]!).slice(0, 80).join("");
   return `${kind === "crash" ? "Crash" : "Problem"}: ${first}`.replace(/: $/, "");
 }
 
+// What the user wrote, out of the cleaned report as well.
+function reportWords(text: string): string {
+  return (JSON.parse(text) as { words?: string }).words ?? "";
+}
+
 export function problemIssueUrl(text: string): string {
-  const report = text.length > START + END ? `${text.slice(0, START)}\n...\n${text.slice(-END)}` : text;
-  const body = ["What I was doing:", "", "", "Report (without vehicle data):", "", "```json", report, "```"].join("\n");
-  return `${ISSUE_PAGE}?title=${encodeURIComponent(reportTitle(text))}&body=${encodeURIComponent(body)}`;
+  const make = (words: string, report: string) => {
+    const body = ["What I was doing:", words, "", "Report (without vehicle data):", "", "```json", report, "```"].join("\n");
+    return `${ISSUE_PAGE}?title=${encodeURIComponent(reportTitle(text))}&body=${encodeURIComponent(body)}`;
+  };
+  const words = shortened(reportWords(text), ISSUE_LIMIT / 3);
+  return make(words, shortened(text, ISSUE_LIMIT - make(words, "").length));
 }
 
 // Windows hands about 2000 characters of an address to the mail program and
@@ -46,12 +69,12 @@ const MAIL_LIMIT = isMobileApp ? 30_000 : 1900;
 // A mail with the whole report, or, when that is too long, one with a place
 // to paste it.
 export function problemMail(text: string, limit = MAIL_LIMIT): { url: string; whole: boolean } {
-  const make = (report: string) => {
-    const body = `What I was doing:\n\n\nReport (without vehicle data):\n\n${report}\n`.replace(/\n/g, "\r\n");
+  const make = (words: string, report: string) => {
+    const body = `What I was doing:\n${words}\n\nReport (without vehicle data):\n\n${report}\n`.replace(/\n/g, "\r\n");
     return `mailto:${MAIL}?subject=${encodeURIComponent(`Caruspex: ${reportTitle(text)}`)}&body=${encodeURIComponent(body)}`;
   };
-  const url = make(text);
-  return url.length <= limit ? { url, whole: true } : { url: make("[Please paste the report here]"), whole: false };
+  const url = make(reportWords(text), text);
+  return url.length <= limit ? { url, whole: true } : { url: make("", "[Please paste the report here]"), whole: false };
 }
 
 // The small button at an error message.
@@ -68,6 +91,13 @@ export function ProblemHost() {
   return open ? <ProblemDialog problem={open} /> : null;
 }
 
+// A sentence to tap stands on a line of its own; the second tap takes it out.
+export function toggleLine(words: string, line: string): string {
+  const lines = words.split("\n");
+  if (lines.includes(line)) return lines.filter((l) => l !== line).join("\n");
+  return words.trim() ? `${words.trimEnd()}\n${line}` : line;
+}
+
 type Sent = { state: "sent" | "waiting" | "busy" | "refused"; number: string };
 
 function ProblemDialog({ problem }: { problem: Problem }) {
@@ -81,6 +111,13 @@ function ProblemDialog({ problem }: { problem: Problem }) {
   const [shown, setShown] = useState("");
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState<Sent | null>(null);
+
+  // What helps most to find a cause, for whoever does not like to type.
+  const sentences = [tr("Es war das erste Mal"), tr("Früher ging es"), tr("Es passiert jedes Mal")];
+  const example =
+    problem.kind === "connect" || problem.kind === "lost"
+      ? tr("Zum Beispiel: Ich wollte den Adapter verbinden.")
+      : tr("Zum Beispiel: Ich wollte den Fehlerspeicher lesen.");
 
   const mail = answer ? contact.trim() : "";
   const first = useRef(true);
@@ -189,11 +226,26 @@ function ProblemDialog({ problem }: { problem: Problem }) {
         ) : null}
         <label className="problem-field">
           <span>{tr("Was wolltest du tun? (freiwillig)")}</span>
-          <textarea className="textarea problem-words" rows={3} maxLength={1000} value={words} onChange={(e) => setWords(e.target.value)} />
+          <span className="muted small">{tr("Ein kurzer Satz hilft sehr beim Suchen.")}</span>
+          <textarea
+            className="textarea problem-words"
+            rows={3}
+            maxLength={1000}
+            placeholder={example}
+            value={words}
+            onChange={(e) => setWords(e.target.value)}
+          />
         </label>
+        <div className="problem-chips">
+          {sentences.map((s) => (
+            <Chip key={s} on={words.split("\n").includes(s)} onClick={() => setWords(toggleLine(words, s))}>
+              {s}
+            </Chip>
+          ))}
+        </div>
         <p className="muted small">
           {tr(
-            "Im Bericht steht nichts über dich: kein Name, kein Kennzeichen, keine Fahrgestellnummer. Drin sind der Fehler, die Art von Adapter und Auto und die letzten Anfragen ans Auto.",
+            "Im Bericht steht nichts über dich: kein Name, kein Kennzeichen, keine Fahrgestellnummer. Drin sind der Fehler, das System und ob Bluetooth erlaubt ist, die Art von Adapter und Auto und die letzten Anfragen ans Auto.",
           )}
         </p>
         {receiver ? (

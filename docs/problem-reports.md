@@ -12,6 +12,7 @@ switches the sending on.
 | Making, sending and listing reports | `app/src-tauri/src/problem.rs` |
 | What waits for the internet, and the numbers of sent reports | `app/src-tauri/src/problem/queue.rs` |
 | The request itself | `app/src-tauri/src/problem/send.rs`, on iOS `url_session.rs` |
+| The system, its version and the Bluetooth permission | `app/src-tauri/src/problem/device.rs` |
 | When to ask, and when to stay quiet | `app/src/state/problem.ts` |
 | The window | `app/src/shell/ProblemDialog.tsx` |
 
@@ -22,6 +23,10 @@ Rules that must stay true:
 - Nothing is sent without a yes: one press for each report, or the switch in the settings, which is off at first.
 - No question while driving, once per problem and run, never for the demo car or a replay.
 - At most 10 reports wait, 64 KB each, for at most 30 days. Turning the switch off drops the ones it had put there.
+- About the device a report says the system with its version and whether Bluetooth is allowed (`problem/device.rs`), and
+  no name, model or number.
+- The question what the user was doing is optional: an example and three sentences to tap make it easy, no press is
+  held up by it. What is written there comes out of the cleaned report, on GitHub and in a mail too.
 - Only HTTPS to the address in the program, no redirects, no identification of the device or installation.
 - The answer of the server is foreign input: only a number in the fixed format is taken from it.
 - A server that is full or away is no lost report: it stays in the queue, and the window says "later" and not
@@ -35,11 +40,6 @@ Rules that must stay true:
 
 `CARUSPEX_REPORT_URL=http://127.0.0.1:<port>` sends to a receiver on the own computer; any other address is
 ignored. In the browser preview `?receiver` shows the window with sending, `?crash` with a crash.
-
-## The receiver
-
-`tools/report-receiver` is a small program for a server of our own, behind nginx; its README says how to set it up.
-It is not running anywhere yet. Never copy a report into a public issue unread: a crash can show a security hole.
 
 ## Switching it on
 

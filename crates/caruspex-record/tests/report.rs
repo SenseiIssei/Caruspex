@@ -545,7 +545,8 @@ fn full_report() -> ProblemReport {
     ProblemReport {
         kind: "connect".into(),
         app: "0.31.0".into(),
-        system: "windows x86_64".into(),
+        system: "android 14 (API 34) aarch64".into(),
+        bluetooth: "not allowed, on".into(),
         language: "de".into(),
         page: "connect".into(),
         error: format!("Car {VIN} did not answer at 192.168.0.10"),
@@ -569,6 +570,8 @@ fn the_report_is_json_and_names_the_problem() {
     assert_eq!(json["format"], "caruspex-report");
     assert_eq!(json["version"], 1);
     assert_eq!(json["app"], "0.31.0");
+    assert_eq!(json["system"], "android 14 (API 34) aarch64");
+    assert_eq!(json["bluetooth"], "not allowed, on");
     assert_eq!(json["error"], "Car <VIN> did not answer at <address>");
     assert_eq!(json["words"], "Ich wollte \"Fehler lesen\"\nund nichts kam");
     assert_eq!(json["protocol"], "ISO 15765-4 (CAN 11/500)");
@@ -577,6 +580,41 @@ fn the_report_is_json_and_names_the_problem() {
     assert_eq!(json["trace"][15], "> 01 00 -> NO DATA");
     assert!(json.get("contact").is_none() && json.get("details").is_none());
     assert!(!leaks(&body, VIN), "{body}");
+}
+
+#[test]
+fn the_version_of_a_system_is_no_address() {
+    for system in [
+        "windows 10.0.26300 x86_64",
+        "android 14 (API 34) aarch64",
+        "android 8.1.0 (API 27) arm",
+        "ios 26.1.0 aarch64",
+        "macos 15.7.2 aarch64",
+        "linux ubuntu 24.04 x86_64",
+    ] {
+        assert_eq!(clean_text(system, &Known::default()), system);
+    }
+}
+
+#[test]
+fn a_long_text_without_spaces_is_cut_and_not_lost() {
+    let error = |text: String| {
+        let report = ProblemReport {
+            error: text,
+            ..Default::default()
+        };
+        let body = report.body(&Known::default());
+        let json: serde_json::Value = serde_json::from_str(&body).unwrap();
+        json["error"].as_str().unwrap_or_default().to_string()
+    };
+    let long = "点火".repeat(5000);
+    assert_eq!(error(long.clone()).chars().count(), 2003);
+    assert_eq!(error(format!("Error: {long}")).chars().count(), 2003);
+    // The cut goes through a VIN: nothing of it stays, wherever it is.
+    for before in 3980..4000 {
+        let text = format!("{}{VIN}{long}", "点".repeat(before));
+        assert!(!leaks(&error(text), VIN), "{before}");
+    }
 }
 
 #[test]

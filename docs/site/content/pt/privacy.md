@@ -34,7 +34,7 @@ Até ao Android 11, o sistema só deixa uma aplicação encontrar adaptadores Bl
 
 ## Relatórios de problemas só a pedido
 
-Se algo não funcionar ou o Caruspex travar, **Comunicar um problema** cria um relatório no seu computador: versão, sistema, idioma, a página aberta, o erro, o tipo de adaptador, o protocolo, a marca, o modelo e o ano do carro, e os últimos pedidos ao carro com as respostas. São cortados os últimos seis dígitos do VIN, os números de série, o número do imobilizador, os endereços, o nome do adaptador, as suas notas da garagem e a sua pasta pessoal. **O que é enviado?** mostra o texto exato. Você pode copiá-lo, salvá-lo ou relatá-lo no GitHub, onde é público.
+Se algo não funcionar ou o Caruspex travar, **Comunicar um problema** cria um relatório no seu computador: versão, sistema, idioma, a página aberta, o erro, o tipo de adaptador, o protocolo, a marca, o modelo e o ano do carro, e os últimos pedidos ao carro com as respostas. São cortados os últimos seis dígitos do VIN, os números de série, o número do imobilizador, os endereços, o nome do adaptador, as suas notas da garagem e a sua pasta pessoal. **O que é enviado?** mostra o texto exato. Você pode copiá-lo, salvá-lo ou relatá-lo no GitHub, onde é público. No Android, no iPhone e no Mac, também indica se o Caruspex pode usar o Bluetooth. Você também pode enviá-lo por e-mail; o projeto vê então o seu endereço de e-mail.
 
 O Caruspex ainda não consegue enviar relatórios sozinho, porque ainda não há um servidor para eles. Quando houver, a janela mostrará também **Enviar de forma anónima**. Antes disso, esta página dirá quem opera o servidor, onde ele fica e por quanto tempo os relatórios são guardados.
 

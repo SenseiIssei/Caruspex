@@ -36,8 +36,11 @@ pub struct ProblemReport {
     pub kind: String,
     /// Version of Caruspex.
     pub app: String,
-    /// "windows x86_64".
+    /// "windows 10.0.26300 x86_64".
     pub system: String,
+    /// Whether Caruspex may use Bluetooth, where the system asks for that:
+    /// "not allowed, on".
+    pub bluetooth: String,
     /// Code of the interface language.
     pub language: String,
     /// The page that was open.
@@ -74,13 +77,16 @@ fn shortened(text: &str, most: usize) -> String {
 
 /// At most `most` characters to clean, which bounds the work. A cut could
 /// leave half a serial number that no rule recognises, so it is made at the
-/// end of a line or a word.
+/// end of a line or a word. Chinese and Japanese have no spaces: where the
+/// last one is far away, only the letters and digits at the end go.
 fn bounded(text: &str, most: usize) -> &str {
     match text.char_indices().nth(most) {
         Some((end, _)) => {
             let part = &text[..end];
-            let end = part.rfind('\n').or(part.rfind(' ')).unwrap_or(0);
-            &part[..end]
+            match part.rfind('\n').or(part.rfind(' ')) {
+                Some(end) if end >= part.len() / 2 => &part[..end],
+                _ => part.trim_end_matches(|c: char| c.is_ascii()),
+            }
         }
         None => text,
     }
@@ -120,6 +126,7 @@ impl ProblemReport {
             ("kind", code(&self.kind)),
             ("app", clean(&self.app, SHORT)),
             ("system", clean(&self.system, SHORT)),
+            ("bluetooth", clean(&self.bluetooth, SHORT)),
             ("language", code(&self.language)),
             ("page", code(&self.page)),
             ("error", clean(&self.error, ERROR)),

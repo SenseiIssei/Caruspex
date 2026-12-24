@@ -12,7 +12,7 @@ vi.mock("../lib/store", async (original) => ({
 import type { SharedRecording } from "../api";
 import { problemStore, reportProblem } from "../state/problem";
 import { PRIVATE_PAGE, ShareDialog } from "./ShareRecording";
-import { problemMail, ProblemHost } from "./ProblemDialog";
+import { problemIssueUrl, problemMail, ProblemHost, toggleLine } from "./ProblemDialog";
 
 const PRIVATE = "Bitte hier privat melden.";
 
@@ -21,10 +21,11 @@ describe("the private page", () => {
     expect(PRIVATE_PAGE).toBe("https://github.com/SenseiIssei/Caruspex/security/advisories/new");
   });
 
+  // GitHub shows the private way itself on the page where a form is chosen.
   it("stands in every file that leads to a public issue", () => {
     const sources = import.meta.glob<string>("../**/*.tsx", { query: "?raw", import: "default", eager: true });
-    const files = Object.entries(sources).filter(([name, text]) => !name.includes(".test.") && /ISSUE_PAGE|issues\/new/.test(text));
-    expect(files.map(([name]) => name.split("/").pop()).sort()).toEqual(["KklFirstTestPage.tsx", "ProblemDialog.tsx", "ShareRecording.tsx"]);
+    const files = Object.entries(sources).filter(([name, text]) => !name.includes(".test.") && /ISSUE_PAGE|issues\/new(?!\/choose)|makeTestReport/.test(text));
+    expect(files.map(([name]) => name.split("/").pop()).sort()).toEqual(["KklFirstTestPage.tsx", "ProblemDialog.tsx", "ShareRecording.tsx", "TestReportDialog.tsx"]);
     for (const [name, text] of files) expect(text, name).toContain("<SecurityLink />");
   });
 
@@ -40,9 +41,54 @@ describe("the private page", () => {
   });
 });
 
+const report = (error: string, more: object = {}) => JSON.stringify({ kind: "connect", error, ...more }, null, 2);
+const parts = (url: string) => new URLSearchParams(url.slice(url.indexOf("?")));
+
+describe("what the user was doing", () => {
+  it("is asked with an example and sentences to tap, and holds nothing up", () => {
+    reportProblem({ kind: "connect", error: "No answer" });
+    const html = renderToStaticMarkup(<ProblemHost />);
+    expect(html).toContain('placeholder="Zum Beispiel: Ich wollte den Adapter verbinden."');
+    for (const s of ["Es war das erste Mal", "Früher ging es", "Es passiert jedes Mal"]) expect(html).toContain(s);
+    expect(html).not.toContain("required");
+    reportProblem();
+    expect(renderToStaticMarkup(<ProblemHost />)).toContain('placeholder="Zum Beispiel: Ich wollte den Fehlerspeicher lesen."');
+    problemStore.set({ open: null });
+  });
+
+  it("takes a tapped sentence in and out", () => {
+    expect(toggleLine("", "a")).toBe("a");
+    expect(toggleLine("I drove. ", "a")).toBe("I drove.\na");
+    expect(toggleLine("I drove.\na\nb", "a")).toBe("I drove.\nb");
+  });
+
+  it("stands at its place on GitHub and in a mail", () => {
+    const text = report("No answer", { words: "It used to work" });
+    expect(parts(problemIssueUrl(text)).get("body")).toMatch(/^What I was doing:\nIt used to work\n\nReport/);
+    expect(parts(problemMail(text, 1900).url).get("body")).toMatch(/^What I was doing:\r\nIt used to work\r\n/);
+  });
+});
+
+describe("a report on GitHub", () => {
+  it("fits into an address in every language, with its start and its end", () => {
+    const trace = Array.from({ length: 400 }, (_, i) => `> 01 0C -> 41 0C ${i}`);
+    for (const c of ["x", "点", "🚗", "\"", "\n"]) {
+      const text = report(c.repeat(2000), { words: c.repeat(1000), trace });
+      const url = problemIssueUrl(text);
+      expect(url.length, c).toBeLessThanOrEqual(7100);
+      const body = parts(url).get("body")!;
+      expect(body, c).toContain('"kind": "connect"');
+      expect(body, c).toContain("41 0C 399");
+    }
+  });
+
+  it("is whole when it is short", () => {
+    const text = report("No answer");
+    expect(parts(problemIssueUrl(text)).get("body")).toContain(text);
+  });
+});
+
 describe("a report by mail", () => {
-  const report = (error: string) => JSON.stringify({ kind: "connect", error }, null, 2);
-  const parts = (url: string) => new URLSearchParams(url.slice(url.indexOf("?")));
 
   it("holds the report when it fits", () => {
     const { url, whole } = problemMail(report("No answer & more\nsecond"), 1900);
@@ -54,8 +100,8 @@ describe("a report by mail", () => {
   });
 
   it("leaves a place for it when it does not", () => {
-    for (const error of ["x".repeat(3000), "点".repeat(3000)]) {
-      const { url, whole } = problemMail(report(error), 1900);
+    for (const c of ["x", "点", "🚗"]) {
+      const { url, whole } = problemMail(report(c.repeat(3000), { words: c.repeat(1000) }), 1900);
       expect(whole).toBe(false);
       expect(url.length).toBeLessThanOrEqual(1900);
       expect(parts(url).get("body")).toContain("[Please paste the report here]");

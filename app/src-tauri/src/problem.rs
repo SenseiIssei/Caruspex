@@ -6,6 +6,7 @@
 // Nothing here runs while values are read, apart from noting log lines: a
 // report is made when the window asks for one and sent on a thread of its
 // own that ends with it.
+mod device;
 pub mod queue;
 mod send;
 #[cfg(target_os = "ios")]
@@ -348,7 +349,8 @@ pub async fn problem_draft(app: AppHandle, input: ProblemInput) -> Result<String
             trace: problems.exchanges(input.failed, &known),
             kind: input.kind,
             app: env!("CARGO_PKG_VERSION").to_string(),
-            system: format!("{} {}", std::env::consts::OS, std::env::consts::ARCH),
+            system: device::system(),
+            bluetooth: device::bluetooth(),
             language: input.language,
             page: input.page,
             error: input.error,
