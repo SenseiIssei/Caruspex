@@ -22,7 +22,7 @@
  "c-data15-21": "وقود l",
  "c-data15-22": "GM (Chevrolet وGMC وBuick وCadillac)، Global A (opendbc، استماع)",
  "c-data15-23": "فرامل اليد",
- "c-data15-24": "Harley-Davidson: موصل Deutsch بـ 4 أطراف حتى حوالي 2013، وبـ 6 أطراف من 2014، غالباً خلف الغطاء الجانبي. كابل محوّل Deutsch بـ 4 أو 6 أطراف إلى OBD-II.",
+ "c-data15-24": "Harley-Davidson: موصل Deutsch بـ 4 أطراف، وفي الأحدث بـ 6 أطراف (من 2011 إلى 2014 حسب السلسلة)، غالباً خلف الغطاء الجانبي. كابل محوّل Deutsch بـ 4 أو 6 أطراف إلى OBD-II.",
  "c-data15-25": "Honda وAcura من حوالي 2016 (opendbc، استماع)",
  "c-data15-26": "Honda: موصل تشخيص بـ 4 أطراف، غالباً أحمر، تحت المقعد. كابل محوّل Honda بـ 4 أطراف إلى OBD-II.",
  "c-data15-27": "Hyundai وKia وGenesis مع CAN التقليدي (opendbc، استماع)",

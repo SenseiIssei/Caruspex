@@ -16,7 +16,7 @@
 "c264": "Obwód czujnika BARO, wejście niskie",
 "c265": "Obwód czujnika BARO, zakres/działanie",
 "c266": "Kod usterki BMW. Dokładny opis znajduje się w oprogramowaniu warsztatowym (ISTA); fora i listy usterek też znajdą go po kodzie.",
-"c267": "Okrągła 20-pinowa wtyczka BMW w komorze silnika. ELM327 jej nie rozumie, potrzebny jest tester diagnostyczny BMW.",
+"c267": "Okrągła 20-pinowa wtyczka BMW w komorze silnika. ELM327 jej nie rozumie.",
 "c268": "Okrągła wtyczka BMW, 20 pinów",
 "c269": "BMW/Mini",
 "c270": "BOL kWh",

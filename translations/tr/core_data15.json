@@ -22,7 +22,7 @@
  "c-data15-21": "Yakıt l",
  "c-data15-22": "GM (Chevrolet, GMC, Buick, Cadillac), Global A (opendbc, dinleme)",
  "c-data15-23": "El freni",
- "c-data15-24": "Harley-Davidson: yaklaşık 2013'e kadar 4 pinli Deutsch fişi, 2014'ten itibaren 6 pinli, genellikle yan kapağın arkasında. Deutsch 4 veya 6 pinden OBD-II'ye adaptör kablosu.",
+ "c-data15-24": "Harley-Davidson: 4 pinli Deutsch fişi, yenilerde 6 pinli (seriye göre 2011 ile 2014 arasından itibaren), genellikle yan kapağın arkasında. Deutsch 4 veya 6 pinden OBD-II'ye adaptör kablosu.",
  "c-data15-25": "Honda ve Acura, yaklaşık 2016'dan itibaren (opendbc, dinleme)",
  "c-data15-26": "Honda: 4 pinli teşhis fişi, genellikle kırmızı, selenin altında. Honda 4 pinden OBD-II'ye adaptör kablosu.",
  "c-data15-27": "Klasik CAN'lı Hyundai, Kia ve Genesis (opendbc, dinleme)",

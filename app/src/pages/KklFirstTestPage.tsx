@@ -16,6 +16,7 @@ import { Button, Card, Check, Note, Page, PageHeader, Select, Spinner, type Opti
 import { translator } from "../i18n";
 import { useAppEvent, useBackendEvent } from "../lib/hooks";
 import { navigate } from "../shell/nav";
+import { ISSUE_PAGE, SecurityLink } from "../shell/ShareRecording";
 import { settingsStore } from "../state/session";
 import { PortChoice } from "./WorkshopShared";
 import "./KklFirstTestPage.css";
@@ -25,7 +26,6 @@ const tr = translator("caruspex::KklFirstTestPage");
 // worker/kkl_test.rs: the simulated A2 of caruspex_demo::a2, with a fault
 // after a colon for the dev pages ("sim:a2:slow-read").
 export const A2_SIM = "sim:a2";
-const ISSUE_PAGE = "https://github.com/SenseiIssei/Caruspex/issues/new";
 
 type Variant = "a2-14" | "a2-16fsi" | "other";
 
@@ -451,6 +451,7 @@ export default function KklFirstTestPage() {
             </Button>
           </div>
           {saved ? <div className="subtle wrap ltr kft-path">{saved.text}</div> : null}
+          <SecurityLink />
         </Card>
       ) : null}
     </Page>

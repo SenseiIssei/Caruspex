@@ -91,7 +91,7 @@
  "c-truck19-90": "Pressione nel circuito di raffreddamento.",
  "c-truck19-91": "Pressione nel serbatoio dell'impianto ad aria compressa.",
  "c-truck19-92": "Riservato, non ancora assegnato dallo standard",
- "c-truck19-93": "Presa diagnostica rotonda a 9 pin (Deutsch, SAE J1939-13) in cabina, di solito sotto il cruscotto lato guida. Presa nera (tipo 1): 250 kbit/s. Presa verde (tipo 2, dal 2016 circa): 500 kbit/s, accetta anche la spina nera. Un cavo adattatore da 9 pin a una presa OBD femmina a 16 pin collega l'adattatore.",
+ "c-truck19-93": "Presa diagnostica rotonda a 9 pin (Deutsch, SAE J1939-13) in cabina, di solito sotto il cruscotto lato guida. Presa nera (tipo 1): 250 kbit/s. Presa verde (tipo 2, dal 2016 circa): 500 kbit/s, accetta solo la spina verde, che entra anche nella presa nera. Un cavo adattatore da 9 pin a una presa OBD femmina a 16 pin collega l'adattatore.",
  "c-truck19-94": "SAE J1939 (29 bit, 250 kbaud)",
  "c-truck19-95": "Marcia selezionata",
  "c-truck19-96": "Caso speciale, vedi la documentazione del costruttore",

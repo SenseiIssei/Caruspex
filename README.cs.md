@@ -320,7 +320,9 @@ Caruspex je hobby projekt, na kterém pracuji ve volném čase. Některé věci 
 - **Upozorněte mě na volné zdroje.** Chybové kódy výrobců (například BMW, Opel, Renault, PSA a Volvo), přesné umístění zásuvky OBD a signály pro další auta se do projektu dostanou jen ze zdrojů, které se smějí volně používat (CC0, CC BY, CC BY-SA, MIT nebo volné dílo). Pokud nějaký znáte, založte issue s odkazem. Pomůže i informace, kde je zásuvka ve vašem autě.
 - **Vylepšete překlad.** Caruspex mluví 18 jazyky a většinu z nich zatím nezkontroloval žádný rodilý mluvčí. Pokud něco ve vašem jazyce zní divně, [translations/TRANSLATING.md](translations/TRANSLATING.md) ukazuje, jak to opravit.
 - **Kód.** Pull requesty jsou vítány, viz [CONTRIBUTING.md](CONTRIBUTING.md).
-- **Kupte mi kávu.** Caruspex je zdarma a zdarma zůstane. Pokud vám ušetřil cestu do servisu, můžete ho podpořit na [Ko-fi](https://ko-fi.com/senseiissei).
+- **Kupte mi kávu.** Caruspex je zdarma a zdarma zůstane. Pokud vám ušetřil cestu do servisu, můžete ho podpořit na [GitHub Sponsors](https://github.com/sponsors/SenseiIssei) nebo [Ko-fi](https://ko-fi.com/senseiissei).
+
+[![Sponsors](https://senseiissei.github.io/Caruspex/sponsors.svg)](https://github.com/sponsors/SenseiIssei)
 <!-- /help -->
 
 ## Stažení

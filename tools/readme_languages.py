@@ -15,7 +15,8 @@
    <!-- contrib --> and <!-- /contrib --> below the documentation link.
 5. What others can help with (test reports, recordings, free sources,
    translations), between <!-- help --> and <!-- /help -->, right after the
-   list of what has been tested.
+   list of what has been tested. Below it a picture of the public sponsors,
+   which every build of the website draws again (docs/site/sponsors.py).
 6. Safety and liability, trademarks, licence and data credits at the end,
    between <!-- legal --> and <!-- /legal -->. The first time it replaces
    everything from the heading `legal_from` (the old disclaimer or licence
@@ -69,6 +70,8 @@ BAR = re.compile(r"<!-- languages -->.*?<!-- /languages -->\n?", re.S)
 SITE_URL = "https://senseiissei.github.io/Caruspex/{code}"
 DOCS_URL = SITE_URL + "/index.html"
 FORM_URL = "https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml"
+# Empty as long as nobody sponsors.
+SPONSORS = "[![Sponsors](https://senseiissei.github.io/Caruspex/sponsors.svg)](https://github.com/sponsors/SenseiIssei)"
 # Caruspex Web and the fault code database (docs/site/dtc_build.py), in the reader's language.
 WEB_URL = "https://senseiissei.github.io/Caruspex/web/index.html?lang={code}"
 DTC_URL = "https://senseiissei.github.io/Caruspex/{code}/dtc/index.html"
@@ -152,7 +155,7 @@ def main() -> int:
         new = set_block(new, "contrib", texts["contrib"], after="<!-- /docs -->")
         new = set_block(new, "tested", tested_text(texts), before=texts["before"])
         # What others can help with, right after the honest test list.
-        help_text = texts["help"].replace("{form}", FORM_URL)
+        help_text = texts["help"].replace("{form}", FORM_URL) + "\n\n" + SPONSORS
         new = set_block(new, "help", help_text, before=texts["before"])
         # Where to write with a question, near the top.
         new = set_block(new, "ask", texts["ask"], after="<!-- /contrib -->")

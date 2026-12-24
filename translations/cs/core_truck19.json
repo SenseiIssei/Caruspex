@@ -91,7 +91,7 @@
  "c-truck19-90": "Tlak v chladicím okruhu.",
  "c-truck19-91": "Tlak ve vzduchojemu tlakovzdušné soustavy.",
  "c-truck19-92": "Rezervováno, normou zatím nepřiděleno",
- "c-truck19-93": "Kulatá 9pinová diagnostická zásuvka (Deutsch, SAE J1939-13) v kabině, obvykle pod palubní deskou na straně řidiče. Černá zásuvka (typ 1): 250 kbit/s. Zelená zásuvka (typ 2, zhruba od 2016): 500 kbit/s, pasuje do ní i černá zástrčka. Adaptér se připojí redukčním kabelem z 9 pinů na 16pinovou zásuvku OBD.",
+ "c-truck19-93": "Kulatá 9pinová diagnostická zásuvka (Deutsch, SAE J1939-13) v kabině, obvykle pod palubní deskou na straně řidiče. Černá zásuvka (typ 1): 250 kbit/s. Zelená zásuvka (typ 2, zhruba od 2016): 500 kbit/s, pasuje do ní jen zelená zástrčka, která jde i do černé zásuvky. Adaptér se připojí redukčním kabelem z 9 pinů na 16pinovou zásuvku OBD.",
  "c-truck19-94": "SAE J1939 (29 bitů, 250 kbaud)",
  "c-truck19-95": "Zvolený rychlostní stupeň",
  "c-truck19-96": "Zvláštní případ, viz dokumentace výrobce",
