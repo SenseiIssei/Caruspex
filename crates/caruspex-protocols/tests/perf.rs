@@ -4,8 +4,9 @@
 //! (`caruspex_demo::SimulatedSerial`). docs/performance.md explains the
 //! numbers and the budgets.
 //!
-//! The guards run with `cargo test`; their budgets are generous so a slow CI
-//! machine passes. The full report and the long soak are ignored tests:
+//! The guards run with `cargo test`; they count requests and allocations,
+//! which do not depend on the machine, and measure no time. The full report
+//! and the long soak are ignored tests:
 //!
 //!     cargo test -p caruspex-protocols --release --test perf -- --ignored --nocapture
 //!
@@ -138,19 +139,17 @@ fn a_round_on_a_slow_line_costs_one_request_per_six_pids() {
     let before = counts.get();
     let stats = measure_rounds(&mut elm, &six, 10);
     let after = counts.get();
-    // 15 rounds (with the warm-up), one request each. The time depends on
-    // the machine, the counts do not.
+    // Counts, no time: the sleeps of the simulated line add up, and a busy
+    // CI runner took 155 ms for a round of 35. What makes a round slow shows
+    // here as well: 15 rounds (with the warm-up), one request each instead of
+    // one per PID, no other command between them, and no answer waited for in
+    // vain.
     assert_eq!(after.requests - before.requests, 15);
+    assert_eq!(after.commands - before.commands, 15);
+    assert!(stats.values_per_round >= 5.0, "{}", stats.values_per_round);
     // All but the first carry the answer count, except the plain one every
-    // 32nd request.
+    // 32nd request. Without it the adapter waits 30 ms longer.
     assert!(after.hinted - before.hinted >= 13, "{before:?} {after:?}");
-    // About 35 ms with the answer count, 65 without, 150 means requests
-    // went one by one.
-    assert!(
-        stats.per_round < Duration::from_millis(150),
-        "{:?}",
-        stats.per_round
-    );
 }
 
 // --- Report -----------------------------------------------------------------
