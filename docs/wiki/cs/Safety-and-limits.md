@@ -1,4 +1,4 @@
-<!-- en: 05901b74 -->
+<!-- en: b4c6cc36 -->
 # Bezpečnost a meze
 
 Caruspex je bezplatný koníček bez jakékoli záruky, jak říká [licence MIT](../../LICENSE). Používáte ho na vlastní riziko.
@@ -26,12 +26,17 @@ Z těchto zásahů umí nástroj pro příkazový řádek jen mazání chybovýc
 Ručně psané příkazy a seznamy vlastních hodnot mohou jen číst. Některé hodnoty potřebují rozšířenou diagnostickou
 relaci, kterou Caruspex otevře jen proto, aby je přečetl, viz [Živé hodnoty](Live-values.md#values-of-the-maker).
 
+## Co tato verze nedělá
+
+Nekóduje řídicí jednotky a nezapisuje adaptační hodnoty.
+
 ## Co nikdy nedělá
 
-- kódování, flashování, zápis adaptačních hodnot ani paměti
-- stav tachometru, imobilizér, klíče, data airbagů, tachografy
+- flashování řídicích jednotek ani zápis do jejich paměti
+- stav tachometru, imobilizér, klíče, data airbagů a údaje o nehodách, tachografy
+- kódování brzd nebo řízení
 - vypínání řízení emisí
-- obcházení chráněného přístupu řídicí jednotky
+- obcházení chráněného přístupu řídicí jednotky, sbírání nebo hádání přístupových kódů
 
 To se nezmění a pull requesty, které by to přidávaly, se zavírají. Mnohé z toho je v řadě zemí nezákonné.
 

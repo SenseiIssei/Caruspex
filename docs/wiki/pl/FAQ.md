@@ -1,4 +1,4 @@
-<!-- en: 64bc9d5c -->
+<!-- en: 3b3dc4fa -->
 # Najczęstsze pytania
 
 ### Czy Caruspex coś kosztuje?
@@ -24,7 +24,7 @@ Odczyt niczego nie zmienia. Te nieliczne rzeczy, które coś zmieniają, najpier
 
 ### Czy może kodować, flashować, zmieniać przebieg albo programować kluczyki?
 
-Nie i nie będzie.
+Ta wersja nie potrafi kodować. Flashowanie, przebieg i kluczyki: nigdy, zobacz [Czego nigdy nie robi](Safety-and-limits.md#what-it-never-does).
 
 ### Czy jest aplikacja na iPhone'a?
 

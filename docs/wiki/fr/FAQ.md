@@ -1,4 +1,4 @@
-<!-- en: 64bc9d5c -->
+<!-- en: 3b3dc4fa -->
 # FAQ
 
 ### Caruspex est-il payant ?
@@ -23,7 +23,7 @@ La lecture ne change rien. Les quelques actions qui modifient quelque chose dema
 
 ### Peut-il coder, reprogrammer, changer le kilométrage ou apprendre des clés ?
 
-Non, et il ne le fera pas.
+Cette version ne sait pas coder. Reprogrammation, kilométrage et clés : jamais, voir [Ce qu'il ne fait jamais](Safety-and-limits.md#what-it-never-does).
 
 ### Existe-t-il une application pour iPhone ?
 

@@ -58,6 +58,6 @@ The app has a glossary too, under **Knowledge**.
 | Word | Meaning |
 |---|---|
 | Basic setting | The control unit learns the end stops of a part, for example of the throttle. |
-| Adaptation | A stored correction value in a control unit. Caruspex only reads it. |
+| Adaptation | A stored correction value in a control unit. This version of Caruspex only reads it. |
 | Output test | The control unit moves its parts one after another, so that you can hear or see them. |
-| Coding, flashing | Changing the setup or the program of a control unit. Caruspex does neither. |
+| Coding, flashing | Changing the setup or the program of a control unit. This version cannot code, and Caruspex never flashes. |

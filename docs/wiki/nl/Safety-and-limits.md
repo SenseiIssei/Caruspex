@@ -1,4 +1,4 @@
-<!-- en: 05901b74 -->
+<!-- en: b4c6cc36 -->
 # Veiligheid en grenzen
 
 Caruspex is een gratis hobbyproject zonder enige garantie, zoals de [MIT-licentie](../../LICENSE) zegt. Je gebruikt het op eigen
@@ -27,12 +27,17 @@ Het opdrachtregelprogramma kan alleen wissen, en doet dat zonder te vragen, omda
 Zelf getypte commando's en lijsten met eigen waarden kunnen alleen lezen. Voor sommige waarden is de uitgebreide
 diagnosesessie nodig, die Caruspex alleen opent om ze te lezen, zie [Live-waarden](Live-values.md#values-of-the-maker).
 
+## Wat deze versie niet doet
+
+Ze codeert geen regeleenheden en schrijft geen adaptatiewaarden.
+
 ## Wat het nooit doet
 
-- coderen, flashen, adaptatiewaarden of geheugen schrijven
-- kilometerstand, startonderbreker, sleutels, airbaggegevens, tachografen
+- regeleenheden flashen of in hun geheugen schrijven
+- kilometerstand, startonderbreker, sleutels, airbag- en ongevalsgegevens, tachografen
+- remmen of besturing coderen
 - de emissieregeling uitschakelen
-- de beveiligde toegang van een regeleenheid omzeilen
+- de beveiligde toegang van een regeleenheid omzeilen, toegangscodes verzamelen of raden
 
 Dit verandert niet, en pull requests die het toevoegen worden gesloten. Veel ervan is in veel landen verboden.
 

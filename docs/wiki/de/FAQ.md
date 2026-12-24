@@ -1,4 +1,4 @@
-<!-- en: 64bc9d5c -->
+<!-- en: 3b3dc4fa -->
 # Häufige Fragen
 
 ### Kostet Caruspex etwas?
@@ -26,7 +26,7 @@ Lesen verändert nichts. Die wenigen Dinge, die etwas verändern, fragen vorher 
 
 ### Kann es codieren, flashen, den Kilometerstand ändern oder Schlüssel anlernen?
 
-Nein, und das wird es auch nicht.
+Codieren kann diese Version nicht. Flashen, Kilometerstand und Schlüssel: nie, siehe [Was es nie tut](Safety-and-limits.md#what-it-never-does).
 
 ### Gibt es eine App für das iPhone?
 

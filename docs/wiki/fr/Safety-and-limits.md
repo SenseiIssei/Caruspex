@@ -1,4 +1,4 @@
-<!-- en: 05901b74 -->
+<!-- en: b4c6cc36 -->
 # Sécurité et limites
 
 Caruspex est un projet de loisir gratuit sans aucune garantie, comme le dit la [licence MIT](../../LICENSE). Vous l'utilisez à vos risques et périls.
@@ -24,12 +24,17 @@ L'outil en ligne de commande ne peut qu'effacer, et il le fait sans poser de que
 
 Les commandes tapées à la main et vos propres listes de valeurs ne peuvent que lire. Certaines valeurs nécessitent la session de diagnostic étendue, que Caruspex n'ouvre que pour les lire, voir [Valeurs en direct](Live-values.md#values-of-the-maker).
 
+## Ce que cette version ne fait pas
+
+Elle ne code pas les calculateurs et n'écrit aucune valeur d'adaptation.
+
 ## Ce qu'il ne fait jamais
 
-- le codage, la reprogrammation, l'écriture de valeurs d'adaptation ou en mémoire
-- le kilométrage, l'antidémarrage, les clés, les données d'airbag, les chronotachygraphes
+- la reprogrammation des calculateurs ou l'écriture dans leur mémoire
+- le kilométrage, l'antidémarrage, les clés, les données d'airbag et d'accident, les chronotachygraphes
+- le codage des freins ou de la direction
 - la désactivation de l'antipollution
-- le contournement de l'accès protégé d'un calculateur
+- le contournement de l'accès protégé d'un calculateur, la collecte ou la recherche au hasard de codes d'accès
 
 Cela ne changera pas, et les pull requests qui l'ajoutent sont fermées. Une bonne partie est illégale dans de nombreux pays.
 

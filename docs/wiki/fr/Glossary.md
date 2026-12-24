@@ -1,4 +1,4 @@
-<!-- en: 9f2689d1 -->
+<!-- en: f85ff12c -->
 # Glossaire
 
 L'application a aussi un glossaire, sous **Savoir**.
@@ -59,6 +59,6 @@ L'application a aussi un glossaire, sous **Savoir**.
 | Terme | Signification |
 |---|---|
 | Réglage de base | Le calculateur apprend les butées d'une pièce, par exemple du papillon. |
-| Adaptation | Une valeur de correction mémorisée dans un calculateur. Caruspex ne fait que la lire. |
+| Adaptation | Une valeur de correction mémorisée dans un calculateur. Cette version de Caruspex ne fait que la lire. |
 | Test des sorties | Le calculateur actionne ses éléments l'un après l'autre, pour que vous puissiez les entendre ou les voir. |
-| Codage, reprogrammation | Modifier la configuration ou le programme d'un calculateur. Caruspex ne fait ni l'un ni l'autre. |
+| Codage, reprogrammation | Modifier la configuration ou le programme d'un calculateur. Cette version ne sait pas coder, et Caruspex ne reprogramme jamais. |

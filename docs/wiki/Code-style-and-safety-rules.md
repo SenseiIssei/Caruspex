@@ -6,9 +6,11 @@ They apply to everything that talks to a car and are not up for discussion in a 
 
 - **Reading is the default.** Connecting, scanning and reading never change anything in the car.
 - **What makes the car do something asks first**, in plain words, and never starts by itself.
-- **Never** coding, writing adaptation values, flashing or memory writes.
-- **Never** anything about the immobiliser, keys, mileage, tachographs or switching off emission control, also not hidden or
-  for testing.
+- **Talk to me first** about coding and writing adaptation values. No pull request for either without that.
+- **Never** flashing, memory writes, or coding brakes or steering.
+- **Never** anything about the immobiliser, keys, mileage, airbag and crash data, tachographs or switching off emission
+  control, also not hidden or for testing.
+- **Never** getting around protected access, or collecting or guessing access codes.
 - **Keep the timing.** The pauses that real control units need stay.
 - **Private data stays private.** No VIN, place or name leaves the device without the user's action.
 

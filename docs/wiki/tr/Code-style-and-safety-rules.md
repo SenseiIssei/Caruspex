@@ -1,4 +1,4 @@
-<!-- en: dbd531fb -->
+<!-- en: e91fa862 -->
 # Kod stili ve güvenlik kuralları
 
 ## Güvenlik kuralları
@@ -7,9 +7,11 @@ Araçla konuşan her şey için geçerlidir ve bir pull request içinde tartış
 
 - **Varsayılan okumaktır.** Bağlanmak, taramak ve okumak araçta asla bir şey değiştirmez.
 - **Araca bir şey yaptıran işlem önce sorar**, sade bir dille, ve asla kendiliğinden başlamaz.
-- **Asla** kodlama, uyarlama değeri yazma, yazılım yükleme veya belleğe yazma yok.
-- İmmobilizer, anahtarlar, kilometre, takograflar veya emisyon kontrolünü kapatmayla ilgili **asla** hiçbir şey; gizli
-  olarak ya da test amaçlı da olmaz.
+- Kodlama ve uyarlama değeri yazma için **önce benimle konuşun**. Bu olmadan bu konularda pull request göndermeyin.
+- **Asla** yazılım yükleme, belleğe yazma, fren veya direksiyon kodlama yok.
+- İmmobilizer, anahtarlar, kilometre, hava yastığı ve kaza verileri, takograflar veya emisyon kontrolünü kapatmayla ilgili
+  **asla** hiçbir şey; gizli olarak ya da test amaçlı da olmaz.
+- **Asla** korumalı erişimi aşma, erişim kodlarını toplama veya tahmin etme yok.
 - **Zamanlamayı koruyun.** Gerçek kontrol ünitelerinin ihtiyaç duyduğu beklemeler kalır.
 - **Özel veriler özel kalır.** VIN, yer veya ad, kullanıcının bir eylemi olmadan cihazdan çıkmaz.
 

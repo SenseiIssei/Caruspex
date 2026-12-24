@@ -1,4 +1,4 @@
-<!-- en: 64bc9d5c -->
+<!-- en: 3b3dc4fa -->
 # Perguntas frequentes
 
 ### O Caruspex custa alguma coisa?
@@ -24,7 +24,7 @@ Ler não muda nada. As poucas coisas que mudam algo perguntam antes, veja [Segur
 
 ### Ele codifica, reprograma, muda a quilometragem ou programa chaves?
 
-Não, e nunca vai.
+Esta versão não codifica. Reprogramação, quilometragem e chaves: nunca, veja [O que ele nunca faz](Safety-and-limits.md#what-it-never-does).
 
 ### Existe um app para iPhone?
 

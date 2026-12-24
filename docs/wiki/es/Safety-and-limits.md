@@ -1,4 +1,4 @@
-<!-- en: 05901b74 -->
+<!-- en: b4c6cc36 -->
 # Seguridad y límites
 
 Caruspex es un proyecto gratuito hecho por afición, sin ninguna garantía, como dice la [licencia MIT](../../LICENSE). Lo usas por tu cuenta y riesgo.
@@ -25,12 +25,17 @@ La herramienta de línea de comandos solo puede borrar, y lo hace sin preguntar,
 Los comandos escritos a mano y las listas de valores propios solo pueden leer. Algunos valores necesitan la sesión de diagnóstico extendida, que
 Caruspex abre solo para leerlos, consulta [Valores en vivo](Live-values.md#values-of-the-maker).
 
+## Lo que esta versión no hace
+
+No codifica unidades de control ni escribe valores de adaptación.
+
 ## Lo que no hace nunca
 
-- codificar, flashear, escribir valores de adaptación o memoria
-- kilometraje, inmovilizador, llaves, datos del airbag, tacógrafos
+- flashear unidades de control o escribir en su memoria
+- kilometraje, inmovilizador, llaves, datos del airbag y de accidentes, tacógrafos
+- codificar los frenos o la dirección
 - desactivar el control de emisiones
-- saltarse el acceso protegido de una unidad de control
+- saltarse el acceso protegido de una unidad de control, recopilar o adivinar códigos de acceso
 
 Esto no va a cambiar, y los pull requests que lo añadan se cierran. Gran parte de ello es ilegal en muchos países.
 

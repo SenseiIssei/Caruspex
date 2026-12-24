@@ -1,4 +1,4 @@
-<!-- en: 9f2689d1 -->
+<!-- en: f85ff12c -->
 # Glosario
 
 La app también tiene un glosario, en **Conocimiento**.
@@ -59,6 +59,6 @@ La app también tiene un glosario, en **Conocimiento**.
 | Palabra | Significado |
 |---|---|
 | Ajuste básico | La unidad de control aprende los topes de una pieza, por ejemplo de la mariposa. |
-| Adaptación | Un valor de corrección almacenado en una unidad de control. Caruspex solo lo lee. |
+| Adaptación | Un valor de corrección almacenado en una unidad de control. Esta versión de Caruspex solo lo lee. |
 | Prueba de salidas | La unidad de control mueve sus componentes uno tras otro, para que puedas oírlos o verlos. |
-| Codificación, flasheo | Cambiar la configuración o el programa de una unidad de control. Caruspex no hace ninguna de las dos cosas. |
+| Codificación, flasheo | Cambiar la configuración o el programa de una unidad de control. Esta versión no puede codificar, y Caruspex no flashea nunca. |

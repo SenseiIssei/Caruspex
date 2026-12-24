@@ -1,4 +1,4 @@
-<!-- en: 9f2689d1 -->
+<!-- en: f85ff12c -->
 # Slovníček
 
 Slovníček má i aplikace, pod **Znalosti**.
@@ -59,6 +59,6 @@ Slovníček má i aplikace, pod **Znalosti**.
 | Pojem | Význam |
 |---|---|
 | Základní nastavení | Řídicí jednotka se naučí koncové polohy dílu, například škrticí klapky. |
-| Adaptace | Uložená korekční hodnota v řídicí jednotce. Caruspex ji jen čte. |
+| Adaptace | Uložená korekční hodnota v řídicí jednotce. Tato verze Caruspexu ji jen čte. |
 | Test akčních členů | Řídicí jednotka postupně hýbe svými díly, abyste je mohli slyšet nebo vidět. |
-| Kódování, flashování | Změna nastavení nebo programu řídicí jednotky. Caruspex nedělá ani jedno. |
+| Kódování, flashování | Změna nastavení nebo programu řídicí jednotky. Tato verze kódovat neumí a flashovat Caruspex nebude nikdy. |

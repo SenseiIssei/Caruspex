@@ -1,4 +1,4 @@
-<!-- en: 64bc9d5c -->
+<!-- en: 3b3dc4fa -->
 # Veelgestelde vragen
 
 ### Kost Caruspex iets?
@@ -25,7 +25,7 @@ Uitlezen verandert niets. De paar dingen die wel iets veranderen, vragen het eer
 
 ### Kan het coderen, flashen, de kilometerstand veranderen of sleutels inleren?
 
-Nee, en dat gaat het ook niet doen.
+Coderen kan deze versie niet. Flashen, kilometerstand en sleutels: nooit, zie [Wat het nooit doet](Safety-and-limits.md#what-it-never-does).
 
 ### Is er een app voor de iPhone?
 

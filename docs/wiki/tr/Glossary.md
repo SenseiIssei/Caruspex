@@ -1,4 +1,4 @@
-<!-- en: 9f2689d1 -->
+<!-- en: f85ff12c -->
 # Sözlük
 
 Uygulamada da **Bilgi** altında bir sözlük vardır.
@@ -59,6 +59,6 @@ Uygulamada da **Bilgi** altında bir sözlük vardır.
 | Kelime | Anlamı |
 |---|---|
 | Basic setting | Temel ayar: kontrol ünitesi bir parçanın, örneğin gaz kelebeğinin, uç noktalarını öğrenir. |
-| Adaptation | Uyarlama: kontrol ünitesinde saklanan bir düzeltme değeri. Caruspex yalnızca okur. |
+| Adaptation | Uyarlama: kontrol ünitesinde saklanan bir düzeltme değeri. Caruspex'in bu sürümü yalnızca okur. |
 | Output test | Çıkış testi: kontrol ünitesi, duyabilmeniz veya görebilmeniz için parçalarını sırayla hareket ettirir. |
-| Coding, flashing | Kodlama, yazılım yükleme: bir kontrol ünitesinin ayarlarını veya programını değiştirmek. Caruspex ikisini de yapmaz. |
+| Coding, flashing | Kodlama, yazılım yükleme: bir kontrol ünitesinin ayarlarını veya programını değiştirmek. Bu sürüm kodlama yapamaz; Caruspex yazılım yüklemeyi ise asla yapmaz. |

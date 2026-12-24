@@ -1,4 +1,4 @@
-<!-- en: 9f2689d1 -->
+<!-- en: f85ff12c -->
 # Woordenlijst
 
 De app heeft ook een woordenlijst, onder **Kennis**.
@@ -59,6 +59,6 @@ De app heeft ook een woordenlijst, onder **Kennis**.
 | Woord | Betekenis |
 |---|---|
 | Basic setting | Basisinstelling: de regeleenheid leert de eindaanslagen van een onderdeel, bijvoorbeeld van de gasklep. |
-| Adaptation | Adaptatie: een opgeslagen correctiewaarde in een regeleenheid. Caruspex leest die alleen. |
+| Adaptation | Adaptatie: een opgeslagen correctiewaarde in een regeleenheid. Deze versie van Caruspex leest die alleen. |
 | Output test | Uitgangstest: de regeleenheid beweegt haar onderdelen een voor een, zodat je ze kunt horen of zien. |
-| Coding, flashing | Coderen, flashen: de configuratie of het programma van een regeleenheid veranderen. Caruspex doet geen van beide. |
+| Coding, flashing | Coderen, flashen: de configuratie of het programma van een regeleenheid veranderen. Coderen kan deze versie niet, en flashen doet Caruspex nooit. |

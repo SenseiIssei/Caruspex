@@ -1,4 +1,4 @@
-<!-- en: dbd531fb -->
+<!-- en: e91fa862 -->
 # Codestijl en veiligheid
 
 ## Veiligheidsregels
@@ -7,9 +7,11 @@ Ze gelden voor alles wat met een auto praat en staan in een pull request niet te
 
 - **Lezen is de standaard.** Verbinden, scannen en uitlezen veranderen nooit iets in de auto.
 - **Wat de auto iets laat doen, vraagt eerst**, in gewone taal, en start nooit vanzelf.
-- **Nooit** coderen, adaptatiewaarden schrijven, flashen of in het geheugen schrijven.
-- **Nooit** iets rond de startonderbreker, sleutels, kilometerstand, tachografen of het uitschakelen van de
-  emissieregeling, ook niet verborgen of om te testen.
+- **Overleg eerst met mij** over coderen en het schrijven van adaptatiewaarden. Zonder dat geen pull request daarvoor.
+- **Nooit** flashen, in het geheugen schrijven of remmen of besturing coderen.
+- **Nooit** iets rond de startonderbreker, sleutels, kilometerstand, airbag- en ongevalsgegevens, tachografen of het
+  uitschakelen van de emissieregeling, ook niet verborgen of om te testen.
+- **Nooit** beveiligde toegang omzeilen, of toegangscodes verzamelen of raden.
 - **Houd de timing aan.** De pauzes die echte regeleenheden nodig hebben, blijven.
 - **Privégegevens blijven privé.** Geen VIN, plaats of naam verlaat het apparaat zonder dat de gebruiker daar iets voor doet.
 

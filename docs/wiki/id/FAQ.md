@@ -1,4 +1,4 @@
-<!-- en: 64bc9d5c -->
+<!-- en: 3b3dc4fa -->
 # Tanya jawab
 
 ### Apakah Caruspex berbayar?
@@ -24,7 +24,7 @@ Membaca tidak mengubah apa pun. Beberapa hal yang mengubah sesuatu bertanya dulu
 
 ### Bisakah ia coding, flashing, mengubah jarak tempuh, atau mendaftarkan kunci?
 
-Tidak, dan tidak akan.
+Versi ini tidak bisa melakukan coding. Flashing, jarak tempuh, dan kunci: tidak akan pernah, lihat [Apa yang tidak pernah dilakukannya](Safety-and-limits.md#what-it-never-does).
 
 ### Apakah ada aplikasi untuk iPhone?
 

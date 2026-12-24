@@ -1,4 +1,4 @@
-<!-- en: 64bc9d5c -->
+<!-- en: 3b3dc4fa -->
 # Domande frequenti
 
 ### Caruspex costa qualcosa?
@@ -25,7 +25,7 @@ La lettura non cambia nulla. Le poche cose che cambiano qualcosa chiedono prima,
 
 ### Può codificare, fare flash, modificare i chilometri o programmare chiavi?
 
-No, e non lo farà.
+Questa versione non può codificare. Flash, chilometri e chiavi: mai, vedi [Cosa non fa mai](Safety-and-limits.md#what-it-never-does).
 
 ### C'è un'app per iPhone?
 

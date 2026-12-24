@@ -1,4 +1,4 @@
-<!-- en: 9f2689d1 -->
+<!-- en: f85ff12c -->
 # Glosarium
 
 Aplikasinya juga punya glosarium, di bawah **Pengetahuan**.
@@ -59,6 +59,6 @@ Aplikasinya juga punya glosarium, di bawah **Pengetahuan**.
 | Kata | Arti |
 |---|---|
 | Setelan dasar | Unit kontrol mempelajari posisi mentok sebuah komponen, misalnya throttle. |
-| Adaptasi | Nilai koreksi yang tersimpan di unit kontrol. Caruspex hanya membacanya. |
+| Adaptasi | Nilai koreksi yang tersimpan di unit kontrol. Versi Caruspex ini hanya membacanya. |
 | Tes output | Unit kontrol menggerakkan komponennya satu per satu, supaya kamu bisa mendengar atau melihatnya. |
-| Coding, flashing | Mengubah konfigurasi atau program unit kontrol. Caruspex tidak melakukan keduanya. |
+| Coding, flashing | Mengubah konfigurasi atau program unit kontrol. Versi ini tidak bisa melakukan coding, dan Caruspex tidak akan pernah melakukan flashing. |

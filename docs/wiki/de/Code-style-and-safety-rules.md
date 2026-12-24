@@ -1,4 +1,4 @@
-<!-- en: dbd531fb -->
+<!-- en: e91fa862 -->
 # Codestil und Sicherheitsregeln
 
 ## Sicherheitsregeln
@@ -7,9 +7,11 @@ Sie gelten für alles, was mit einem Auto spricht, und stehen in einem Pull Requ
 
 - **Lesen ist der Normalfall.** Verbinden, Suchlauf und Lesen ändern nie etwas am Auto.
 - **Was das Auto etwas tun lässt, fragt vorher nach**, in klaren Worten, und startet nie von selbst.
-- **Niemals** codieren, Anpassungswerte schreiben, flashen oder in den Speicher schreiben.
-- **Niemals** irgendetwas an Wegfahrsperre, Schlüsseln, Kilometerstand, Fahrtenschreiber oder Abschalten der
-  Abgasreinigung, auch nicht versteckt oder zum Testen.
+- **Sprich zuerst mit mir** über Codieren und das Schreiben von Anpassungswerten. Ohne das bitte keinen Pull Request dafür.
+- **Niemals** flashen, in den Speicher schreiben oder Bremsen und Lenkung codieren.
+- **Niemals** irgendetwas an Wegfahrsperre, Schlüsseln, Kilometerstand, Airbag- und Unfalldaten, Fahrtenschreiber oder
+  Abschalten der Abgasreinigung, auch nicht versteckt oder zum Testen.
+- **Niemals** den geschützten Zugriff umgehen oder Zugangscodes sammeln oder erraten.
 - **Halte das Timing ein.** Die Pausen, die echte Steuergeräte brauchen, bleiben.
 - **Private Daten bleiben privat.** Keine Fahrgestellnummer, kein Ort und kein Name verlässt ohne Zutun des Nutzers das
   Gerät.

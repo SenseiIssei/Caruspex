@@ -1,4 +1,4 @@
-<!-- en: dbd531fb -->
+<!-- en: e91fa862 -->
 # Styl kódu a bezpečnostní pravidla
 
 ## Bezpečnostní pravidla
@@ -7,9 +7,11 @@ Platí pro všechno, co mluví s autem, a v pull requestu se o nich nediskutuje.
 
 - **Výchozí je čtení.** Připojení, sken a čtení v autě nikdy nic nemění.
 - **Co auto přiměje něco udělat, se nejdřív zeptá**, srozumitelně, a nikdy se nespouští samo.
-- **Nikdy** kódování, zápis adaptačních hodnot, flashování ani zápis do paměti.
-- **Nikdy** nic kolem imobilizéru, klíčů, stavu tachometru, tachografů nebo vypínání řízení emisí, ani skrytě, ani na
-  zkoušku.
+- **Nejdřív si promluvte se mnou** o kódování a zápisu adaptačních hodnot. Bez toho k nim prosím žádný pull request.
+- **Nikdy** flashování, zápis do paměti ani kódování brzd nebo řízení.
+- **Nikdy** nic kolem imobilizéru, klíčů, stavu tachometru, dat airbagů a údajů o nehodách, tachografů nebo vypínání řízení
+  emisí, ani skrytě, ani na zkoušku.
+- **Nikdy** obcházení chráněného přístupu ani sbírání nebo hádání přístupových kódů.
 - **Dodržujte časování.** Pauzy, které skutečné řídicí jednotky potřebují, zůstávají.
 - **Soukromá data zůstávají soukromá.** Žádný VIN, místo ani jméno neopustí zařízení bez akce uživatele.
 

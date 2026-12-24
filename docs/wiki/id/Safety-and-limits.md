@@ -1,4 +1,4 @@
-<!-- en: 05901b74 -->
+<!-- en: b4c6cc36 -->
 # Keselamatan dan batasan
 
 Caruspex adalah proyek hobi gratis tanpa jaminan apa pun, seperti tertulis di [lisensi MIT](../../LICENSE). Kamu memakainya atas risiko sendiri.
@@ -25,12 +25,17 @@ Alat baris perintah hanya bisa menghapus, dan melakukannya tanpa bertanya, karen
 Perintah yang diketik manual dan daftar nilaimu sendiri hanya bisa membaca. Sebagian nilai memerlukan sesi diagnostik diperluas, yang
 dibuka Caruspex hanya untuk membacanya, lihat [Nilai langsung](Live-values.md#values-of-the-maker).
 
+## Apa yang tidak dilakukan versi ini
+
+Versi ini tidak melakukan coding unit kontrol dan tidak menulis nilai adaptasi.
+
 ## Apa yang tidak pernah dilakukannya
 
-- coding, flashing, menulis nilai adaptasi atau memori
-- jarak tempuh, immobiliser, kunci, data airbag, tachograph
+- flashing unit kontrol atau menulis ke memorinya
+- jarak tempuh, immobiliser, kunci, data airbag dan data kecelakaan, tachograph
+- coding rem atau kemudi
 - mematikan kontrol emisi
-- mengakali akses terlindungi sebuah unit kontrol
+- mengakali akses terlindungi sebuah unit kontrol, mengumpulkan atau menebak kode akses
 
 Ini tidak akan berubah, dan pull request yang menambahkannya akan ditutup. Sebagian besar di antaranya ilegal di banyak negara.
 

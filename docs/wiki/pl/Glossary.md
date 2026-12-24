@@ -1,4 +1,4 @@
-<!-- en: 9f2689d1 -->
+<!-- en: f85ff12c -->
 # Słowniczek
 
 Aplikacja też ma słowniczek, pod **Wiedza**.
@@ -59,6 +59,6 @@ Aplikacja też ma słowniczek, pod **Wiedza**.
 | Pojęcie | Znaczenie |
 |---|---|
 | Ustawienie podstawowe | Sterownik uczy się skrajnych położeń elementu, na przykład przepustnicy. |
-| Adaptacja | Wartość korekcyjna zapisana w sterowniku. Caruspex tylko ją odczytuje. |
+| Adaptacja | Wartość korekcyjna zapisana w sterowniku. Ta wersja Caruspex tylko ją odczytuje. |
 | Test wyjść | Sterownik porusza po kolei swoimi elementami, żeby można było je usłyszeć lub zobaczyć. |
-| Kodowanie, flashowanie | Zmiana konfiguracji lub programu sterownika. Caruspex nie robi ani jednego, ani drugiego. |
+| Kodowanie, flashowanie | Zmiana konfiguracji lub programu sterownika. Ta wersja nie potrafi kodować, a flashowania Caruspex nie robi nigdy. |

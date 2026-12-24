@@ -23,7 +23,7 @@ Reading changes nothing. The few things that change something ask first, see [Sa
 
 ### Can it code, flash, change the mileage or teach keys?
 
-No, and it will not.
+This version cannot code. Flashing, mileage and keys: never, see [What it never does](Safety-and-limits.md#what-it-never-does).
 
 ### Is there an app for the iPhone?
 

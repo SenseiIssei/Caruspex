@@ -1,4 +1,4 @@
-<!-- en: dbd531fb -->
+<!-- en: e91fa862 -->
 # Estilo de código e regras de segurança
 
 ## Regras de segurança
@@ -7,9 +7,11 @@ Valem para tudo o que conversa com um carro e não estão em discussão em um pu
 
 - **Ler é o padrão.** Conectar, fazer busca e ler nunca mudam nada no carro.
 - **O que faz o carro fazer algo pergunta antes**, em palavras simples, e nunca começa sozinho.
-- **Nunca** codificação, gravação de valores de adaptação, reprogramação ou escrita na memória.
-- **Nunca** nada sobre imobilizador, chaves, quilometragem, tacógrafos ou desativação do controle de emissões, nem escondido nem
-  para testes.
+- **Fale comigo antes** sobre codificação e gravação de valores de adaptação. Sem isso, nenhum pull request para essas coisas.
+- **Nunca** reprogramação, escrita na memória ou codificação de freios ou direção.
+- **Nunca** nada sobre imobilizador, chaves, quilometragem, dados de airbag e de colisão, tacógrafos ou desativação do
+  controle de emissões, nem escondido nem para testes.
+- **Nunca** contornar o acesso protegido, nem coletar ou adivinhar códigos de acesso.
 - **Respeite a temporização.** As pausas de que as centrais de verdade precisam ficam.
 - **Dados privados continuam privados.** Nenhum VIN, local ou nome sai do aparelho sem uma ação do usuário.
 

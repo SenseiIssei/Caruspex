@@ -1,4 +1,4 @@
-<!-- en: 05901b74 -->
+<!-- en: b4c6cc36 -->
 # Güvenlik ve sınırlar
 
 Caruspex, [MIT lisansının](../../LICENSE) da söylediği gibi hiçbir garantisi olmayan ücretsiz bir hobi projesidir. Riski
@@ -27,12 +27,17 @@ Komut satırı aracı yalnızca silebilir ve bunu sormadan yapar, çünkü komut
 Elle yazılan komutlar ve kendi değer listeleriniz yalnızca okuyabilir. Bazı değerler, Caruspex'in yalnızca onları okumak
 için açtığı genişletilmiş teşhis oturumunu gerektirir, bkz. [Canlı değerler](Live-values.md#values-of-the-maker).
 
+## Bu sürümün yapmadıkları
+
+Kontrol ünitelerini kodlamaz ve uyarlama değeri yazmaz.
+
 ## Asla yapmadıkları
 
-- kodlama, yazılım yükleme, uyarlama değeri veya bellek yazma
-- kilometre, immobilizer, anahtarlar, hava yastığı verileri, takograflar
+- kontrol ünitelerine yazılım yükleme veya belleklerine yazma
+- kilometre, immobilizer, anahtarlar, hava yastığı ve kaza verileri, takograflar
+- frenleri veya direksiyonu kodlama
 - emisyon kontrolünü kapatma
-- bir kontrol ünitesinin korumalı erişimini aşma
+- bir kontrol ünitesinin korumalı erişimini aşma, erişim kodlarını toplama veya tahmin etme
 
 Bu değişmeyecek; bunu ekleyen pull request'ler kapatılır. Bunların çoğu birçok ülkede yasa dışıdır.
 

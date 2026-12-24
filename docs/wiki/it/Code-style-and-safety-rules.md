@@ -1,4 +1,4 @@
-<!-- en: dbd531fb -->
+<!-- en: e91fa862 -->
 # Stile del codice e sicurezza
 
 ## Regole di sicurezza
@@ -7,9 +7,11 @@ Valgono per tutto ciò che parla con un'auto e in una pull request non sono in d
 
 - **Leggere è il comportamento normale.** Collegarsi, scansionare e leggere non cambiano mai nulla nell'auto.
 - **Ciò che fa fare qualcosa all'auto chiede prima**, in parole semplici, e non parte mai da solo.
-- **Mai** codifica, scrittura di valori di adattamento, flash o scritture in memoria.
-- **Mai** nulla che riguardi immobilizer, chiavi, chilometraggio, tachigrafi o la disattivazione del controllo delle
-  emissioni, nemmeno nascosto o per prova.
+- **Parlane prima con me** per la codifica e la scrittura di valori di adattamento. Senza, nessuna pull request su questi temi.
+- **Mai** flash, scritture in memoria o codifica di freni o sterzo.
+- **Mai** nulla che riguardi immobilizer, chiavi, chilometraggio, dati dell'airbag e degli incidenti, tachigrafi o la
+  disattivazione del controllo delle emissioni, nemmeno nascosto o per prova.
+- **Mai** aggirare l'accesso protetto, né raccogliere o indovinare codici di accesso.
 - **Rispetta i tempi.** Le pause di cui le centraline vere hanno bisogno restano.
 - **I dati privati restano privati.** Nessun VIN, luogo o nome lascia il dispositivo senza un'azione dell'utente.
 

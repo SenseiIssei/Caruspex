@@ -1,4 +1,4 @@
-<!-- en: 64bc9d5c -->
+<!-- en: 3b3dc4fa -->
 # Preguntas frecuentes
 
 ### ¿Caruspex cuesta algo?
@@ -24,7 +24,7 @@ Leer no cambia nada. Las pocas cosas que cambian algo preguntan antes, consulta 
 
 ### ¿Puede codificar, flashear, cambiar el kilometraje o programar llaves?
 
-No, y no lo hará.
+Esta versión no puede codificar. Flashear, kilometraje y llaves: nunca, consulta [Lo que no hace nunca](Safety-and-limits.md#what-it-never-does).
 
 ### ¿Hay una app para iPhone?
 

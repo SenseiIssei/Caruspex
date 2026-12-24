@@ -1,4 +1,4 @@
-<!-- en: 05901b74 -->
+<!-- en: b4c6cc36 -->
 # Sicurezza d'uso e limiti
 
 Caruspex è un progetto libero fatto per passione, senza alcuna garanzia, come dice la [licenza MIT](../../LICENSE). Lo usi a
@@ -27,12 +27,17 @@ Lo strumento da riga di comando può solo cancellare, e lo fa senza chiedere, pe
 I comandi digitati a mano e gli elenchi di valori tuoi possono solo leggere. Alcuni valori richiedono la sessione diagnostica
 estesa, che Caruspex apre solo per leggerli, vedi [Valori in tempo reale](Live-values.md#values-of-the-maker).
 
+## Cosa non fa questa versione
+
+Non codifica centraline e non scrive valori di adattamento.
+
 ## Cosa non fa mai
 
-- codifica, flash, scrittura di valori di adattamento o della memoria
-- chilometraggio, immobilizer, chiavi, dati dell'airbag, tachigrafi
+- fare il flash delle centraline o scrivere nella loro memoria
+- chilometraggio, immobilizer, chiavi, dati dell'airbag e degli incidenti, tachigrafi
+- codificare freni o sterzo
 - disattivare il controllo delle emissioni
-- aggirare l'accesso protetto di una centralina
+- aggirare l'accesso protetto di una centralina, raccogliere o indovinare codici di accesso
 
 Questo non cambierà, e le pull request che lo aggiungono vengono chiuse. Molte di queste cose sono illegali in tanti paesi.
 

@@ -1,4 +1,4 @@
-<!-- en: 64bc9d5c -->
+<!-- en: 3b3dc4fa -->
 # Časté otázky
 
 ### Stojí Caruspex něco?
@@ -24,7 +24,7 @@ Nejspíš zatím ne. Poctivý seznam je na stránce [Otestovaná auta](Tested-ca
 
 ### Umí kódovat, flashovat, měnit stav tachometru nebo učit klíče?
 
-Ne, a nebude.
+Tato verze kódovat neumí. Flashování, stav tachometru a klíče: nikdy, viz [Co nikdy nedělá](Safety-and-limits.md#what-it-never-does).
 
 ### Existuje aplikace pro iPhone?
 

@@ -1,4 +1,4 @@
-<!-- en: dbd531fb -->
+<!-- en: e91fa862 -->
 # Styl kodu i zasady bezpieczeństwa
 
 ## Zasady bezpieczeństwa
@@ -7,9 +7,11 @@ Dotyczą wszystkiego, co rozmawia z autem, i nie podlegają dyskusji w pull requ
 
 - **Domyślnie odczyt.** Łączenie, skanowanie i odczytywanie nigdy niczego w aucie nie zmieniają.
 - **To, co każe autu coś zrobić, najpierw pyta**, prostymi słowami, i nigdy nie uruchamia się samo.
-- **Nigdy** kodowania, zapisywania wartości adaptacji, flashowania ani zapisu do pamięci.
-- **Nigdy** niczego związanego z immobilizerem, kluczykami, przebiegiem, tachografami ani wyłączaniem kontroli emisji, także ukrytego ani
-  do testów.
+- **Najpierw porozmawiaj ze mną** o kodowaniu i zapisywaniu wartości adaptacji. Bez tego żadnych pull requestów na ten temat.
+- **Nigdy** flashowania, zapisu do pamięci ani kodowania hamulców lub układu kierowniczego.
+- **Nigdy** niczego związanego z immobilizerem, kluczykami, przebiegiem, danymi poduszek powietrznych i danymi o wypadkach,
+  tachografami ani wyłączaniem kontroli emisji, także ukrytego ani do testów.
+- **Nigdy** obchodzenia chronionego dostępu ani zbierania lub odgadywania kodów dostępu.
 - **Zachowaj czasy.** Przerwy, których potrzebują prawdziwe sterowniki, zostają.
 - **Prywatne dane zostają prywatne.** Żaden VIN, miejsce ani nazwisko nie opuszcza urządzenia bez działania użytkownika.
 

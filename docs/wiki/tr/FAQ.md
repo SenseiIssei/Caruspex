@@ -1,4 +1,4 @@
-<!-- en: 64bc9d5c -->
+<!-- en: 3b3dc4fa -->
 # Sık sorulan sorular
 
 ### Caruspex ücretli mi?
@@ -26,7 +26,7 @@ Okumak hiçbir şeyi değiştirmez. Bir şeyi değiştiren birkaç işlem önce 
 
 ### Kodlama yapabilir, yazılım yükleyebilir, kilometreyi değiştirebilir veya anahtar tanıtabilir mi?
 
-Hayır, yapmayacak da.
+Bu sürüm kodlama yapamaz. Yazılım yükleme, kilometre ve anahtarlar: asla, bkz. [Asla yapmadıkları](Safety-and-limits.md#what-it-never-does).
 
 ### iPhone için uygulama var mı?
 

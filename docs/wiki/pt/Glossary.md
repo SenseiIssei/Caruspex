@@ -1,4 +1,4 @@
-<!-- en: 9f2689d1 -->
+<!-- en: f85ff12c -->
 # Glossário
 
 O app também tem um glossário, em **Conhecimento**.
@@ -59,6 +59,6 @@ O app também tem um glossário, em **Conhecimento**.
 | Termo | Significado |
 |---|---|
 | Ajuste básico | A central aprende os batentes de uma peça, por exemplo da borboleta. |
-| Adaptação | Um valor de correção guardado em uma central. O Caruspex só o lê. |
+| Adaptação | Um valor de correção guardado em uma central. Esta versão do Caruspex só o lê. |
 | Teste de saídas | A central movimenta suas peças uma depois da outra, para que você possa ouvi-las ou vê-las. |
-| Codificação, reprogramação | Mudar a configuração ou o programa de uma central. O Caruspex não faz nenhum dos dois. |
+| Codificação, reprogramação | Mudar a configuração ou o programa de uma central. Esta versão não codifica, e o Caruspex nunca reprograma. |

@@ -1,4 +1,4 @@
-<!-- en: 9f2689d1 -->
+<!-- en: f85ff12c -->
 # Glossario
 
 Anche l'app ha un glossario, sotto **Conoscenza**.
@@ -59,6 +59,6 @@ Anche l'app ha un glossario, sotto **Conoscenza**.
 | Parola | Significato |
 |---|---|
 | Impostazione di base | La centralina impara i finecorsa di un componente, per esempio della farfalla. |
-| Adattamento | Un valore di correzione memorizzato in una centralina. Caruspex lo legge soltanto. |
+| Adattamento | Un valore di correzione memorizzato in una centralina. Questa versione di Caruspex lo legge soltanto. |
 | Test delle uscite | La centralina muove i suoi componenti uno dopo l'altro, così puoi sentirli o vederli. |
-| Codifica, flash | Modificare la configurazione o il programma di una centralina. Caruspex non fa né l'una né l'altro. |
+| Codifica, flash | Modificare la configurazione o il programma di una centralina. Questa versione non può codificare, e Caruspex non fa mai flash. |

@@ -1,4 +1,4 @@
-<!-- en: dbd531fb -->
+<!-- en: e91fa862 -->
 # Style de code et sécurité
 
 ## Règles de sécurité
@@ -7,8 +7,10 @@ Elles s'appliquent à tout ce qui communique avec une voiture et ne se discutent
 
 - **La lecture est le comportement par défaut.** Se connecter, rechercher et lire ne changent jamais rien dans la voiture.
 - **Tout ce qui fait agir la voiture demande d'abord**, avec des mots simples, et ne démarre jamais tout seul.
-- **Jamais** de codage, d'écriture de valeurs d'adaptation, de reprogrammation ou d'écriture en mémoire.
-- **Jamais** rien concernant l'antidémarrage, les clés, le kilométrage, les chronotachygraphes ou la désactivation de l'antipollution, pas même caché ou à des fins de test.
+- **Parlez-m'en d'abord** pour le codage et l'écriture de valeurs d'adaptation. Pas de pull request à ce sujet sans cela.
+- **Jamais** de reprogrammation, d'écriture en mémoire, ni de codage des freins ou de la direction.
+- **Jamais** rien concernant l'antidémarrage, les clés, le kilométrage, les données d'airbag et d'accident, les chronotachygraphes ou la désactivation de l'antipollution, pas même caché ou à des fins de test.
+- **Jamais** de contournement de l'accès protégé, ni de collecte ou de recherche au hasard de codes d'accès.
 - **Respectez la temporisation.** Les pauses dont les vrais calculateurs ont besoin restent.
 - **Les données privées restent privées.** Aucun VIN, lieu ou nom ne quitte l'appareil sans action de l'utilisateur.
 

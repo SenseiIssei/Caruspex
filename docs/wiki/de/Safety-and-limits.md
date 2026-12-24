@@ -1,4 +1,4 @@
-<!-- en: 05901b74 -->
+<!-- en: b4c6cc36 -->
 # Sicherheit und Grenzen
 
 Caruspex ist ein freies Hobbyprojekt ohne jede Gewährleistung, wie die [MIT-Lizenz](../../LICENSE) sagt. Du benutzt es auf
@@ -27,12 +27,17 @@ Das Kommandozeilenwerkzeug kann nur löschen, und zwar ohne Rückfrage, weil der
 Von Hand getippte Befehle und Listen eigener Werte können nur lesen. Manche Werte brauchen die erweiterte
 Diagnosesitzung, die Caruspex nur öffnet, um sie zu lesen, siehe [Live-Werte](Live-values.md#values-of-the-maker).
 
+## Was diese Version nicht kann
+
+Sie codiert keine Steuergeräte und schreibt keine Anpassungswerte.
+
 ## Was es nie tut
 
-- codieren, flashen, Anpassungswerte oder Speicher schreiben
-- Kilometerstand, Wegfahrsperre, Schlüssel, Airbagdaten, Fahrtenschreiber
+- Steuergeräte flashen oder in ihren Speicher schreiben
+- Kilometerstand, Wegfahrsperre, Schlüssel, Airbag- und Unfalldaten, Fahrtenschreiber
+- Bremsen oder Lenkung codieren
 - die Abgasreinigung abschalten
-- den geschützten Zugriff eines Steuergeräts umgehen
+- den geschützten Zugriff eines Steuergeräts umgehen, Zugangscodes sammeln oder erraten
 
 Das wird sich nicht ändern, und Pull Requests, die es hinzufügen, werden geschlossen. Vieles davon ist in vielen Ländern
 verboten.

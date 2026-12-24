@@ -1,4 +1,4 @@
-<!-- en: dbd531fb -->
+<!-- en: e91fa862 -->
 # Gaya kode dan aturan keselamatan
 
 ## Aturan keselamatan
@@ -7,9 +7,11 @@ Aturan ini berlaku untuk semua yang berbicara dengan mobil dan tidak bisa ditawa
 
 - **Membaca adalah bawaannya.** Menyambung, memindai, dan membaca tidak pernah mengubah apa pun di mobil.
 - **Apa pun yang membuat mobil melakukan sesuatu bertanya dulu**, dengan bahasa yang jelas, dan tidak pernah mulai sendiri.
-- **Jangan pernah** coding, menulis nilai adaptasi, flashing, atau menulis ke memori.
-- **Jangan pernah** apa pun yang menyangkut immobiliser, kunci, jarak tempuh, tachograph, atau mematikan kontrol emisi, juga tidak secara tersembunyi atau
-  untuk pengujian.
+- **Bicarakan dulu denganku** soal coding dan menulis nilai adaptasi. Tanpa itu, jangan kirim pull request untuk keduanya.
+- **Jangan pernah** flashing, menulis ke memori, atau coding rem atau kemudi.
+- **Jangan pernah** apa pun yang menyangkut immobiliser, kunci, jarak tempuh, data airbag dan data kecelakaan, tachograph, atau
+  mematikan kontrol emisi, juga tidak secara tersembunyi atau untuk pengujian.
+- **Jangan pernah** mengakali akses terlindungi, atau mengumpulkan atau menebak kode akses.
 - **Jaga waktunya.** Jeda yang dibutuhkan unit kontrol asli tetap ada.
 - **Data pribadi tetap pribadi.** Tidak ada VIN, tempat, atau nama yang keluar dari perangkat tanpa tindakan pengguna.
 

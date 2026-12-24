@@ -1,4 +1,4 @@
-<!-- en: 9f2689d1 -->
+<!-- en: f85ff12c -->
 # Glossar
 
 Die App hat auch ein Glossar, unter **Wissen**.
@@ -59,6 +59,6 @@ Die App hat auch ein Glossar, unter **Wissen**.
 | Wort | Bedeutung |
 |---|---|
 | Grundeinstellung | Das Steuergerät lernt die Endanschläge eines Teils, zum Beispiel der Drosselklappe. |
-| Anpassung | Ein gespeicherter Korrekturwert in einem Steuergerät. Caruspex liest ihn nur. |
+| Anpassung | Ein gespeicherter Korrekturwert in einem Steuergerät. Diese Version von Caruspex liest ihn nur. |
 | Stellglieddiagnose | Das Steuergerät bewegt seine Teile nacheinander, damit du sie hören oder sehen kannst. |
-| Codieren, Flashen | Die Konfiguration oder das Programm eines Steuergeräts ändern. Caruspex tut keines von beiden. |
+| Codieren, Flashen | Die Konfiguration oder das Programm eines Steuergeräts ändern. Codieren kann diese Version nicht, flashen wird Caruspex nie. |

@@ -1,4 +1,4 @@
-<!-- en: 05901b74 -->
+<!-- en: b4c6cc36 -->
 # Bezpieczeństwo i ograniczenia
 
 Caruspex to darmowy projekt hobbystyczny bez żadnej gwarancji, jak mówi [licencja MIT](../../LICENSE). Używasz go na własne ryzyko.
@@ -25,12 +25,17 @@ Narzędzie wiersza poleceń może tylko kasować i robi to bez pytania, bo samo 
 Polecenia wpisywane ręcznie i listy twoich własnych wartości mogą tylko odczytywać. Niektóre wartości wymagają rozszerzonej sesji diagnostycznej, którą
 Caruspex otwiera tylko po to, żeby je odczytać, zobacz [Wartości na żywo](Live-values.md#values-of-the-maker).
 
+## Czego ta wersja nie robi
+
+Nie koduje sterowników i nie zapisuje wartości adaptacji.
+
 ## Czego nigdy nie robi
 
-- kodowania, flashowania, zapisu wartości adaptacji ani pamięci
-- przebiegu, immobilizera, kluczyków, danych poduszek powietrznych, tachografów
+- flashowania sterowników ani zapisu do ich pamięci
+- przebiegu, immobilizera, kluczyków, danych poduszek powietrznych i danych o wypadkach, tachografów
+- kodowania hamulców ani układu kierowniczego
 - wyłączania kontroli emisji
-- obchodzenia chronionego dostępu do sterownika
+- obchodzenia chronionego dostępu do sterownika, zbierania ani odgadywania kodów dostępu
 
 To się nie zmieni, a pull requesty, które to dodają, są zamykane. Wiele z tego jest w wielu krajach nielegalne.
 

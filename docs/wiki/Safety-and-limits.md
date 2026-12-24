@@ -24,12 +24,17 @@ The command line tool can only clear, and does so without a question, because th
 Commands typed by hand and lists of your own values can only read. Some values need the extended diagnostic session, which
 Caruspex opens only to read them, see [Live values](Live-values.md#values-of-the-maker).
 
+## What this version does not do
+
+It does not code control units and writes no adaptation values.
+
 ## What it never does
 
-- coding, flashing, writing adaptation values or memory
-- mileage, immobiliser, keys, airbag data, tachographs
+- flashing control units or writing into their memory
+- mileage, immobiliser, keys, airbag and crash data, tachographs
+- coding brakes or steering
 - switching off emission control
-- getting around the protected access of a control unit
+- getting around the protected access of a control unit, collecting or guessing access codes
 
 This will not change, and pull requests that add it are closed. Much of it is illegal in many countries.
 
