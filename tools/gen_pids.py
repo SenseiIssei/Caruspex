@@ -137,6 +137,93 @@ def check_bytes(equation: str) -> None:
                             "each one named")
 
 
+# What crates/caruspex-record/src/custom_pids/equation.rs understands.
+FUNCTIONS = {"SIGNED": 1, "SIGNED8": 1, "SIGNED16": 1, "SIGNED24": 1, "SIGNED32": 1, "INT16": 2,
+             "INT24": 3, "INT32": 4, "MIN": 2, "MAX": 2, "ABS": 1, "INT": 1, "BIT": 2}
+TOKEN = re.compile(r"\s*(?:(\d+\.?\d*|\.\d+)|([A-Za-z][A-Za-z0-9]*)|(\S))")
+MAX_DEPTH = 64
+
+
+def check_equation(equation: str) -> None:
+    """The grammar of the program, so that a name or function it does not know
+    stops here and not in its tests. "[0]" of a repeated value is a byte."""
+    text = re.sub(r"\[\d+\]", "A", equation)
+    tokens = [m.groups() for m in TOKEN.finditer(text)]
+    at = 0
+
+    def fail(why: str) -> DataError:
+        return DataError(f"Equation '{equation}': {why}")
+
+    def peek() -> str:
+        return next(filter(None, tokens[at])) if at < len(tokens) else ""
+
+    def take(wanted: str) -> None:
+        nonlocal at
+        if peek() != wanted:
+            raise fail(f"'{wanted}' expected" + (f", not '{peek()}'" if peek() else " at the end"))
+        at += 1
+
+    def byte() -> None:
+        nonlocal at
+        if not re.fullmatch(r"[A-Za-z]{1,2}", peek()):
+            raise fail(f"'{peek()}' is no byte like A or AB")
+        at += 1
+
+    def expression(depth: int) -> None:
+        nonlocal at
+        if depth > MAX_DEPTH:
+            raise fail("nested too deeply")
+        while True:
+            while peek() in ("+", "-"):
+                at += 1
+            primary(depth)
+            if not peek() or peek() not in "+-*/<>":
+                return
+            at += 1
+
+    def primary(depth: int) -> None:
+        nonlocal at
+        if at >= len(tokens):
+            raise fail("ends too early")
+        digits, name, _ = tokens[at]
+        if digits:
+            at += 1
+        elif name and at + 1 < len(tokens) and tokens[at + 1][2] == "(":
+            count = FUNCTIONS.get(name.upper())
+            if count is None:
+                raise fail(f"unknown function '{name}'")
+            at += 2
+            expression(depth + 1)
+            given = 1
+            while peek() in (":", ","):
+                at += 1
+                expression(depth + 1)
+                given += 1
+            take(")")
+            if given != count:
+                raise fail(f"{name} takes {count} values, not {given}")
+        elif name:
+            byte()
+        elif peek() == "(":
+            at += 1
+            expression(depth + 1)
+            take(")")
+        elif peek() == "{":
+            at += 1
+            byte()
+            take(":")
+            if not re.fullmatch(r"[0-9]|[12][0-9]|3[01]", peek()):
+                raise fail(f"'{peek()}' is no bit from 0 to 31")
+            at += 1
+            take("}")
+        else:
+            raise fail(f"unexpected '{peek()}'")
+
+    expression(0)
+    if at < len(tokens):
+        raise fail(f"unexpected '{peek()}'")
+
+
 MONITOR = re.compile(r"^CAN[0-9A-F]{3}$")
 DBC = re.compile(r"^DBC:\d+\|\d+@[01][+-]\(-?[0-9.]+(e-?\d+)?,-?[0-9.]+(e-?\d+)?\)"
                  r"( ?m\d+(-\d+)?@\d+\|\d+(@[01])?){0,2}$", re.IGNORECASE)
@@ -341,6 +428,8 @@ def load_pack(path: str) -> dict:
                     raise DataError("a broadcast value (CANxxx) has no Header or Response")
                 if not all(DBC.match(part.strip()) for part in r["Equation"].split(";")):
                     raise DataError(f"Equation '{r['Equation']}' is not a DBC signal like DBC:0|16@1+(0.01,0)")
+            else:
+                check_equation(r["Equation"])
             rows.append({
                 "en": r["Name"], "short_en": r["ShortName"], "de": r["Name DE"],
                 "short_de": r["ShortName DE"], "request": parse_request(r["ModeAndPID"]),

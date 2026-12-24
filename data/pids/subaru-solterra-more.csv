@@ -1,0 +1,40 @@
+# Subaru Solterra: battery values from two more control units, temperatures of
+# the charger, history of the 12 V battery and the maintenance counter.
+# More values come with the OBDb pack of the car.
+#
+# Sources:
+#   etnga  Decoded knowledge from etnga-obd, github.com/kezarjg/etnga-obd,
+#          ecus/ev-battery.md, ev.md, meter.md and plug-in-charge-control.md
+#          at commit 817da3e (CC BY 4.0, creativecommons.org/licenses/by/4.0);
+#          changed: written as Torque equations, only the values listed here
+#   OVMS   Open Vehicle Monitoring System (MIT licence, (C) 2026 Jerry Kezar),
+#          vehicle_toyota_etnga: etnga_charge_dump.cpp
+#          at commit 230e2de9956b74dfb92371a4ce6de0aeeabc70b2
+# Not listed: the odometer behind the gateway 750 (sub-address E9), which this
+# format cannot ask. Not tested on a car by us.
+#
+#@ id: subaru-solterra-more
+#@ title_de: Subaru Solterra, weitere Werte
+#@ title_en: Subaru Solterra, more values
+#@ category: hybrid
+#@ match: Subaru|Solterra|2022-2030
+Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header,Response,Name DE,ShortName DE
+# Source: etnga ev-battery.md, Pack voltage and Pack current (22 1F9A at 747)
+Battery voltage (battery controller),Batt V BMS,221F9A,INT16(C:D)/64,200,450,V,747,74F,Batteriespannung (Batteriesteuerung),Akku V BMS
+"Battery current (battery controller, plus = discharging)",Batt A BMS,221F9A,SIGNED16(INT16(E:F))/10,-400,600,A,747,74F,"Batteriestrom (Batteriesteuerung, plus = Entladen)",Akku A BMS
+# Source: OVMS DumpDidDecode (22 1829 and 22 182A at 745)
+Highest battery temperature (charge control),Batt Tmax,221829,INT16(A:B)/256-50,-30,60,°C,745,74D,Höchste Batterietemperatur (Ladesteuerung),Akku Tmax
+Lowest battery temperature (charge control),Batt Tmin,22182A,INT16(A:B)/256-50,-30,60,°C,745,74D,Niedrigste Batterietemperatur (Ladesteuerung),Akku Tmin
+# Source: OVMS DumpDidDecode (22 1657); etnga plug-in-charge-control.md: -50 °C while not charging
+# No value: -50 -
+Charger temperature (power factor stage),Charger T,221657,A-50,-40,120,°C,745,74D,Temperatur des Ladegeräts (Leistungsfaktor-Stufe),Ladegerät T
+# Source: OVMS DumpDidDecode (22 1658); etnga plug-in-charge-control.md: -50 °C while not charging
+# No value: -50 -
+DC/DC converter temperature,DC/DC T,221658,A-50,-40,120,°C,745,74D,Temperatur des DC/DC-Wandlers,DC/DC T
+# Source: etnga ev.md, 0x15E8 bytes 9, 10, 13 and 14 to 17
+12 V battery capacity after switching on,12V Ah on,2215E8,I-128,-128,127,Ah,7D2,7DA,Kapazität der 12-V-Batterie nach dem Einschalten,12V Ah ein
+12 V battery capacity after switching off,12V Ah off,2215E8,J-128,-128,127,Ah,7D2,7DA,Kapazität der 12-V-Batterie nach dem Ausschalten,12V Ah aus
+Number of long parking periods,Long parking,2215E8,M,0,255,,7D2,7DA,Anzahl langer Standzeiten,Standzeiten
+12 V battery heat load (maker's own unit),12V heat,2215E8,INT32(N:O:P:Q),0,4294967295,,7D2,7DA,Wärmebelastung der 12-V-Batterie (Einheit des Herstellers),12V Wärme
+# Source: etnga meter.md, Integrated value for Maintenance (22 12A1)
+"Maintenance distance (in the unit of the cluster, counting up or down is not known)",Maint. dist,2212A1,A*100,0,25500,,7C0,7C8,"Wartungsstrecke (in der Einheit des Kombiinstruments, ob auf- oder abwärts ist nicht bekannt)",Wartung
