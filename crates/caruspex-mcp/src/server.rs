@@ -18,6 +18,7 @@ use serde_json::{Map, Value, json};
 
 use crate::Config;
 use crate::clean::Private;
+use crate::clear::uncertain;
 use crate::rpc::{
     INVALID_PARAMS, INVALID_REQUEST, Line, METHOD_NOT_FOUND, MISSING_CAPABILITY, Out, PARSE_ERROR,
     RpcError, UNSUPPORTED_VERSION, read_line,
@@ -89,7 +90,10 @@ enum Stop {
 struct State {
     /// Calls that wait. One that is cancelled leaves the list and is skipped.
     waiting: Vec<Value>,
-    /// The call at work, with a number so that a late clock cannot hit the
+    /// The call the worker has taken, from its first step to its answer, and
+    /// whether it was cancelled. Between two steps nothing else knows it.
+    current: Option<(Value, bool)>,
+    /// The step at work, with a number so that a late clock cannot hit the
     /// next one.
     running: Option<(Value, u64)>,
     stop: Option<Stop>,
@@ -103,6 +107,12 @@ struct Shared {
     /// Ends a running command of the driver; see `Elm327::set_interrupt`.
     interrupt: Arc<AtomicBool>,
     out: Out,
+}
+
+impl State {
+    fn cancelled(&self) -> bool {
+        matches!(self.current, Some((_, true)))
+    }
 }
 
 impl Shared {
@@ -269,6 +279,11 @@ impl Front {
         let id = &params["requestId"];
         let mut state = self.shared.state();
         state.waiting.retain(|waiting| waiting != id);
+        if let Some((current, cancelled)) = &mut state.current
+            && current == id
+        {
+            *cancelled = true;
+        }
         if state.question.take_if(|(_, call)| call == id).is_some() {
             let _ = self.answers.send(None);
         }
@@ -532,7 +547,7 @@ impl Worker {
         self.session.close();
     }
 
-    fn job(&mut self, mut job: Job) {
+    fn job(&mut self, job: Job) {
         // Cancelled while it waited, or the end came first.
         {
             let mut state = self.shared.state();
@@ -540,14 +555,23 @@ impl Worker {
                 return;
             };
             state.waiting.remove(at);
+            state.current = Some((job.id.clone(), false));
         }
+        self.steps(job);
+        self.shared.state().current = None;
+    }
+
+    fn steps(&mut self, mut job: Job) {
         loop {
             let outcome = match self.step(&job) {
                 Step::Outcome(outcome) => outcome,
                 Step::Ending | Step::Stopped(Stop::Cancelled) => return,
                 Step::Stopped(Stop::TooLong) => {
-                    let why = "This took too long and was stopped. The connection is closed; call connect again.";
-                    return self.finish(&job, failed(&self.session.private, why));
+                    let mut why = "This took too long and was stopped. The connection is closed; call connect again.".to_string();
+                    if let Some(file) = self.session.uncertain.take() {
+                        why = format!("{why} {}", uncertain(&file));
+                    }
+                    return self.finish(&job, failed(&self.session.private, &why));
                 }
             };
             let result = match outcome {
@@ -609,6 +633,10 @@ impl Worker {
             let mut state = self.shared.state();
             if state.ending {
                 return Step::Ending;
+            }
+            // Cancelled between two steps, a yes just given included.
+            if state.cancelled() {
+                return Step::Stopped(Stop::Cancelled);
             }
             state.running = Some((job.id.clone(), number));
             state.stop = None;
@@ -672,10 +700,11 @@ impl Worker {
             Ok(outcome) => Step::Outcome(outcome),
             Err(_) => {
                 self.session.close();
-                Step::Outcome(Outcome::Failed(
-                    "Caruspex ran into an error of its own. The connection is closed; call connect again."
-                        .into(),
-                ))
+                let mut why = "Caruspex ran into an error of its own. The connection is closed; call connect again.".to_string();
+                if let Some(file) = self.session.uncertain.take() {
+                    why = format!("{why} {}", uncertain(&file));
+                }
+                Step::Outcome(Outcome::Failed(why))
             }
         }
     }
@@ -689,7 +718,7 @@ impl Worker {
         let id = format!("caruspex-{number}");
         {
             let mut state = self.shared.state();
-            if state.ending {
+            if state.ending || state.cancelled() {
                 return None;
             }
             // A yes that came just after the time was up belongs to the

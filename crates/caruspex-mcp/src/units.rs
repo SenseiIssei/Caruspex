@@ -2,6 +2,7 @@
 //! questions after it.
 
 use std::sync::atomic::Ordering;
+use std::time::Instant;
 
 use caruspex_data::dtc::lookup_dtc;
 use caruspex_data::ecu_addresses::{
@@ -12,7 +13,7 @@ use caruspex_protocols::{UdsDtc, UdsEcu, bmw_survey, scan_ecus_after_survey};
 use serde_json::{Value, json};
 
 use crate::clean::from_car;
-use crate::session::{CODES, Call, Car, Session};
+use crate::session::{AlarmQuestion, CODES, Call, Car, Outcome, Session, random_id};
 
 /// Units per answer, and the codes shown with each; the rest of the codes
 /// comes with `get_control_unit`.
@@ -175,7 +176,87 @@ fn plan(car: &Car) -> Plan {
 }
 
 impl Session {
-    pub fn scan(&mut self, call: &mut Call) -> Result<Value, String> {
+    pub fn scan(&mut self, call: &mut Call) -> Outcome {
+        let done = match self.alarm_question(call) {
+            Ok(Some(question)) => return question,
+            Ok(None) => self.scan_now(call),
+            Err(why) => Err(why),
+        };
+        match done {
+            Ok(value) => Outcome::Done(value),
+            Err(text) => Outcome::Failed(self.with_loss(text)),
+        }
+    }
+
+    /// Reading the units of some brands can set off the alarm. A program that
+    /// can ask puts that to the person; only where it cannot, the word of the
+    /// AI has to do. `None` when the scan may start.
+    fn alarm_question(&mut self, call: &Call) -> Result<Option<Outcome>, String> {
+        let rest = self.rest(self.refused_scan);
+        let answer_limit = self.config.answer_limit;
+        let link = self.link(call)?;
+        // The rest of an old scan asks nothing of the car.
+        if !link.real || !link.elm.is_can() || call.number("offset").is_some_and(|o| o > 0) {
+            return Ok(None);
+        }
+        let Some(notice) = alarm_notice(&link.car.badge()) else {
+            return Ok(None);
+        };
+        if !call.can_ask {
+            return if call.yes("alarm_confirmed") {
+                Ok(None)
+            } else {
+                Err(format!(
+                    "Nothing was read yet. {notice} Ask the person, and call again with alarm_confirmed true once they say so."
+                ))
+            };
+        }
+        let connection = link.id.clone();
+        let Some(reply) = call.reply else {
+            if let Some(why) = rest {
+                return Err(why);
+            }
+            let state = random_id();
+            self.alarm = Some(AlarmQuestion {
+                state: state.clone(),
+                connection,
+                asked: Instant::now(),
+            });
+            return Ok(Some(Outcome::Ask {
+                message: format!("Read all control units of the car? {notice}"),
+                schema: json!({
+                    "type": "object",
+                    "properties": {
+                        "ready": {
+                            "type": "boolean",
+                            "title": "Yes, the car is unlocked and the ignition is on",
+                            "default": false
+                        }
+                    },
+                    "required": ["ready"]
+                }),
+                state,
+            }));
+        };
+        // Taken out first: a question counts once.
+        self.alarm
+            .take()
+            .filter(|q| {
+                q.state == reply.state
+                    && q.connection == connection
+                    && q.asked.elapsed() <= answer_limit
+            })
+            .ok_or(
+                "There is no open question with this state. Nothing was read; call the tool again.",
+            )?;
+        if reply.action != "accept" || reply.content["ready"] != true {
+            self.refused_scan = Some(Instant::now());
+            return Err("The person did not confirm it. Nothing was read. Do not ask again unless the person wants it.".into());
+        }
+        Ok(None)
+    }
+
+    fn scan_now(&mut self, call: &mut Call) -> Result<Value, String> {
         let full_ids = self.config.full_ids;
         let interrupt = self.interrupt();
         let link = self.link(call)?;
@@ -190,14 +271,6 @@ impl Session {
             return Err(format!(
                 "This scan needs CAN, and this car speaks {}. read_fault_codes works.",
                 link.elm.protocol_text()
-            ));
-        }
-        if let Some(notice) = alarm_notice(&link.car.badge())
-            && link.real
-            && !call.yes("alarm_confirmed")
-        {
-            return Err(format!(
-                "Nothing was read yet. {notice} Ask the person, and call again with alarm_confirmed true once they say so."
             ));
         }
         let mut plan = plan(&link.car);

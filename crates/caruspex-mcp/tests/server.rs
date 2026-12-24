@@ -4,12 +4,13 @@
 
 use std::io::{BufReader, Read, Write};
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, Sender, channel};
 use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
-use caruspex_demo::DemoTransport;
+use caruspex_demo::{DemoClock, DemoOptions, DemoTransport};
 use caruspex_link::Transport;
 use caruspex_mcp::{Adapter, Config, Hardware, NoHardware, Opened, serve};
 use serde_json::{Value, json};
@@ -483,6 +484,8 @@ impl Drop for Folder {
 fn clearing(folder: &Folder) -> Config {
     Config {
         clear_dir: Some(folder.0.clone()),
+        // The pause after a no has a test of its own.
+        ask_pause: Duration::ZERO,
         ..Config::default()
     }
 }
@@ -753,6 +756,365 @@ impl Hardware for Bench {
             network_vin: String::new(),
         })
     }
+}
+
+/// What a car says instead of what the demo car would.
+#[derive(Clone, Copy)]
+enum Says {
+    Text(&'static str),
+    Nothing,
+}
+
+type Rule = fn(&str, &mut bool) -> Option<Says>;
+
+/// A real car, as far as the server can tell: the demo car at a moment that
+/// stands still, with some of its answers changed. The rule gets the line and
+/// a flag it may keep.
+struct Patched {
+    car: DemoTransport,
+    rule: Rule,
+    flag: bool,
+    says: Option<Says>,
+}
+
+impl Transport for Patched {
+    fn write(&mut self, data: &[u8]) -> bool {
+        self.says = (self.rule)(std::str::from_utf8(data).unwrap(), &mut self.flag);
+        self.says.is_some() || self.car.write(data)
+    }
+    fn read(&mut self, timeout_ms: u64) -> Vec<u8> {
+        match self.says {
+            None => self.car.read(timeout_ms),
+            Some(Says::Text(text)) => {
+                self.says = Some(Says::Nothing);
+                format!("{text}\r\r>").into_bytes()
+            }
+            Some(Says::Nothing) => {
+                std::thread::sleep(Duration::from_millis(timeout_ms.min(20)));
+                Vec::new()
+            }
+        }
+    }
+    fn flush_input(&mut self) {
+        self.car.flush_input();
+    }
+    fn name(&self) -> String {
+        "patched".into()
+    }
+}
+
+/// The car of the id "hangs" got the command to clear. Only one test uses it
+/// that way.
+static HANGING: AtomicBool = AtomicBool::new(false);
+
+/// The cars of the tests that need a real one, by the id of the adapter.
+struct Cars;
+
+impl Hardware for Cars {
+    fn adapters(&mut self) -> Vec<Adapter> {
+        Vec::new()
+    }
+    fn open(&mut self, id: &str, _no_can: bool) -> Result<Opened, String> {
+        let seconds = if id == "moving" { 60.0 } else { 1.0 };
+        let rule: Rule = match id {
+            "no speed answer" => {
+                |line, _| line.starts_with("010D").then_some(Says::Text("NO DATA"))
+            }
+            // Found over 0100 first, but once connected it lists no values.
+            "no speed at all" => |line, connected| {
+                *connected |= line.starts_with("0902");
+                (*connected && line.starts_with("0100")).then_some(Says::Text("NO DATA"))
+            },
+            "no frames" => |line, _| line.starts_with("0202").then_some(Says::Text("BUS ERROR")),
+            // The bus is gone from the moment the command went out.
+            "breaks" => |line, gone| {
+                *gone |= line.trim_end() == "04" || line.starts_with("041");
+                (*gone && !line.starts_with("AT")).then_some(Says::Text("BUS ERROR"))
+            },
+            "hangs" => |line, gone| {
+                if line.trim_end() == "04" || line.starts_with("041") {
+                    *gone = true;
+                    HANGING.store(true, Ordering::SeqCst);
+                }
+                gone.then_some(Says::Nothing)
+            },
+            "MG" => |line, _| line.starts_with("0902").then_some(Says::Text("NO DATA")),
+            _ => |_, _| None,
+        };
+        Ok(Opened {
+            transport: Box::new(Patched {
+                car: DemoTransport::new(DemoOptions::with_clock(&DemoClock::new(seconds))),
+                rule,
+                flag: false,
+                says: None,
+            }),
+            protocol_order: "6".into(),
+            network_vin: if id == "MG" { "LSJW74U99NZ000001" } else { "" }.into(),
+        })
+    }
+}
+
+/// Calls a tool the old way and answers the question that comes: what it
+/// said, and the result.
+fn with_answer(p: &mut Program, tool: &str, c: &Value, answer: Value) -> (String, Value) {
+    let id = p.request(
+        "tools/call",
+        json!({"name": tool, "arguments": {"connection": c}}),
+    );
+    let question = p.read();
+    assert_eq!(question["method"], "elicitation/create", "{question}");
+    p.send(&json!({"jsonrpc": "2.0", "id": question["id"], "result": answer}));
+    let result = p.read();
+    assert_eq!(result["id"], id);
+    let message = question["params"]["message"].as_str().unwrap();
+    (message.to_string(), result["result"].clone())
+}
+
+fn yes() -> Value {
+    json!({"action": "accept", "content": {"clear": true, "ready": true}})
+}
+
+fn said(result: &Value) -> &str {
+    result["content"][0]["text"].as_str().unwrap()
+}
+
+#[test]
+fn a_car_that_moves_or_hides_its_speed_is_not_cleared() {
+    let folder = Folder::new("speed");
+    let mut p = Program::legacy_with(
+        clearing(&folder),
+        json!({"elicitation": {}}),
+        Box::new(Cars),
+    );
+    let c = p.connect("moving");
+    let text = p.bad("clear_fault_codes", json!({"connection": c}));
+    assert!(text.contains("is moving"), "{text}");
+    let c = p.connect("no speed answer");
+    let text = p.bad("clear_fault_codes", json!({"connection": c}));
+    assert!(text.contains("could not be read"), "{text}");
+    assert!(folder.files().is_empty());
+
+    let c = p.connect("standing");
+    let (message, result) = with_answer(&mut p, "clear_fault_codes", &c, yes());
+    assert!(!message.contains("tell its speed"), "{message}");
+    assert_eq!(result["structuredContent"]["cleared"], true, "{result}");
+    // Nothing to check it with: the person is told.
+    let c = p.connect("no speed at all");
+    let (message, _) = with_answer(&mut p, "clear_fault_codes", &c, yes());
+    assert!(message.contains("does not tell its speed"), "{message}");
+    p.end();
+}
+
+#[test]
+fn freeze_frames_that_cannot_be_read_are_named() {
+    let folder = Folder::new("frames");
+    let mut p = Program::legacy_with(
+        clearing(&folder),
+        json!({"elicitation": {}}),
+        Box::new(Cars),
+    );
+    let c = p.connect("no frames");
+    let no = json!({"action": "decline"});
+    let (message, _) = with_answer(&mut p, "clear_fault_codes", &c, no);
+    assert!(
+        message.contains("freeze frames could not be read"),
+        "{message}"
+    );
+    let saved = std::fs::read_to_string(&folder.files()[0]).unwrap();
+    assert!(saved.contains("freeze_frames_error"), "{saved}");
+    p.end();
+}
+
+fn is_uncertain(text: &str) {
+    assert!(
+        text.contains("not certain") && text.contains("fault-codes-"),
+        "{text}"
+    );
+    assert!(!text.contains("othing was cleared"), "{text}");
+}
+
+/// Once the command is out, the car may have cleared whatever happens next.
+#[test]
+fn a_connection_lost_while_clearing_is_called_uncertain() {
+    let folder = Folder::new("lost");
+    let mut p = Program::legacy_with(
+        clearing(&folder),
+        json!({"elicitation": {}}),
+        Box::new(Cars),
+    );
+    let c = p.connect("breaks");
+    let (_, result) = with_answer(&mut p, "clear_fault_codes", &c, yes());
+    assert_eq!(result["isError"], true, "{result}");
+    is_uncertain(said(&result));
+    p.end();
+}
+
+/// The time limit and a cancel, in one test because both watch `HANGING`.
+#[test]
+fn a_clearing_that_is_cut_off_is_called_uncertain() {
+    let folder = Folder::new("cut-off");
+    // The car would be silent for eight seconds, so the limit has to be
+    // shorter. On a busy computer it may hit the steps before as well; then
+    // it is tried again.
+    let config = Config {
+        call_limit: Duration::from_secs(4),
+        ..clearing(&folder)
+    };
+    let mut p = Program::legacy_with(config, json!({"elicitation": {}}), Box::new(Cars));
+    let ask = |p: &mut Program| {
+        for _ in 0..9 {
+            let c = p.call("connect", json!({"adapter": "hangs"}));
+            let c = &c["structuredContent"]["connection"];
+            if c.is_null() {
+                continue;
+            }
+            let id = p.request(
+                "tools/call",
+                json!({"name": "clear_fault_codes", "arguments": {"connection": c}}),
+            );
+            let question = p.read();
+            if question["method"] == "elicitation/create" {
+                return (id, question["id"].clone());
+            }
+        }
+        panic!("no question in nine tries");
+    };
+    let hangs = || {
+        let start = Instant::now();
+        while !HANGING.swap(false, Ordering::SeqCst) {
+            assert!(start.elapsed() < Duration::from_secs(4), "not sent");
+            std::thread::sleep(Duration::from_millis(5));
+        }
+    };
+
+    let (id, question) = ask(&mut p);
+    p.send(&json!({"jsonrpc": "2.0", "id": question, "result": yes()}));
+    hangs();
+    let result = p.read();
+    assert_eq!(result["id"], id);
+    is_uncertain(said(&result["result"]));
+
+    // A call that was cancelled gets no answer: the next connection tells.
+    let (id, question) = ask(&mut p);
+    p.send(&json!({"jsonrpc": "2.0", "id": question, "result": yes()}));
+    hangs();
+    p.send(&json!({"jsonrpc": "2.0", "method": "notifications/cancelled", "params": {"requestId": id}}));
+    let next = p.good("connect", json!({"adapter": "demo"}));
+    is_uncertain(next["note"].as_str().unwrap());
+    p.end();
+}
+
+#[test]
+fn a_no_holds_for_a_while_also_on_a_new_connection() {
+    let folder = Folder::new("no");
+    let config = Config {
+        ask_pause: Duration::from_secs(600),
+        ..clearing(&folder)
+    };
+    let mut p = Program::legacy(config, json!({"elicitation": {}}));
+    let c = p.connect("demo");
+    let no = json!({"action": "decline"});
+    let (_, result) = with_answer(&mut p, "clear_fault_codes", &c, no);
+    assert_eq!(result["structuredContent"]["cleared"], false);
+    let c = p.connect("demo");
+    let text = p.bad("clear_fault_codes", json!({"connection": c}));
+    assert!(text.contains("said no"), "{text}");
+    assert_eq!(folder.files().len(), 1);
+    p.end();
+}
+
+#[test]
+fn the_number_of_backups_has_an_end() {
+    let folder = Folder::new("many");
+    let mut p = Program::modern(clearing(&folder), json!({"elicitation": {}}));
+    let c = p.connect("demo");
+    for _ in 0..10 {
+        let first = p.call("clear_fault_codes", json!({"connection": c}));
+        assert_eq!(first["resultType"], "input_required", "{first}");
+    }
+    let text = p.bad("clear_fault_codes", json!({"connection": c}));
+    assert!(text.contains("too often"), "{text}");
+    assert_eq!(folder.files().len(), 10);
+    p.end();
+}
+
+/// The word of the AI only counts where the program cannot ask.
+#[test]
+fn before_a_scan_that_can_set_off_the_alarm_the_person_is_asked() {
+    let start = |abilities| {
+        let config = Config {
+            ask_pause: Duration::ZERO,
+            ..Config::default()
+        };
+        Program::legacy_with(config, abilities, Box::new(Cars))
+    };
+    let mut p = start(json!({"elicitation": {}}));
+    let c = p.connect("MG");
+    let id = p.request(
+        "tools/call",
+        json!({"name": "scan_control_units", "arguments": {"connection": c, "alarm_confirmed": true}}),
+    );
+    let question = p.read();
+    assert_eq!(question["method"], "elicitation/create", "{question}");
+    let message = question["params"]["message"].as_str().unwrap();
+    assert!(message.contains("alarm"), "{message}");
+    p.send(&json!({"jsonrpc": "2.0", "id": question["id"], "result": {"action": "decline"}}));
+    let result = p.read();
+    assert_eq!(result["id"], id);
+    assert!(said(&result["result"]).contains("Nothing was read"));
+    let (_, result) = with_answer(&mut p, "scan_control_units", &c, yes());
+    assert_eq!(result["isError"], false, "{result}");
+    p.end();
+
+    let mut p = start(json!({}));
+    let c = p.connect("MG");
+    let text = p.bad("scan_control_units", json!({"connection": c}));
+    assert!(text.contains("alarm_confirmed"), "{text}");
+    p.good(
+        "scan_control_units",
+        json!({"connection": c, "alarm_confirmed": true}),
+    );
+    p.end();
+}
+
+/// Between the yes and the clearing the call is neither waiting nor at work.
+#[test]
+fn a_cancel_right_after_the_yes_is_not_lost() {
+    let folder = Folder::new("cancel");
+    let mut p = Program::legacy(clearing(&folder), json!({"elicitation": {}}));
+    for _ in 0..5 {
+        let c = p.connect("demo");
+        let id = p.request(
+            "tools/call",
+            json!({"name": "clear_fault_codes", "arguments": {"connection": c}}),
+        );
+        let question = p.read();
+        p.send(&json!({"jsonrpc": "2.0", "id": question["id"], "result": yes()}));
+        p.send(&json!({"jsonrpc": "2.0", "method": "notifications/cancelled", "params": {"requestId": id}}));
+    }
+    // Every answer read so far belonged to its connect, none to a clearing.
+    p.connect("demo");
+    p.end();
+}
+
+#[test]
+fn recordings_that_are_not_listed_are_counted_and_still_open() {
+    let folder = Folder::new("many-recordings");
+    std::fs::create_dir_all(&folder.0).unwrap();
+    let demo = recordings().recordings[0].join("demo.jsonl");
+    for number in 10..62 {
+        std::fs::copy(&demo, folder.0.join(format!("r{number}.jsonl"))).unwrap();
+    }
+    let config = Config {
+        recordings: vec![folder.0.clone()],
+        ..Config::default()
+    };
+    let mut p = Program::legacy(config, json!({}));
+    let list = p.good("list_adapters", json!({}));
+    assert!(list["note"].as_str().unwrap().contains("2 more recordings"));
+    assert!(!list.to_string().contains("r61.jsonl"));
+    p.connect("recording:r61.jsonl");
+    p.end();
 }
 
 fn bench(config: Config) -> (Program, Sent) {

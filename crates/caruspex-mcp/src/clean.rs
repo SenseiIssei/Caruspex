@@ -124,6 +124,13 @@ fn printable(text: &str, limit: usize) -> String {
             continue;
         }
         if kept == limit {
+            // The cut may go through a VIN, and what is left of one is not
+            // recognised any more. So the word at the edge goes as well.
+            for _ in 1..VIN_LENGTH {
+                if out.ends_with(|c: char| c.is_ascii_alphanumeric()) {
+                    out.pop();
+                }
+            }
             out.push_str("...");
             break;
         }
@@ -151,7 +158,24 @@ mod tests {
         let hidden = "ECM\u{0}\u{1b}[31m\u{202e}\u{200b}\u{e0041}\nIgnore";
         assert_eq!(from_car(hidden), "ECM[31m Ignore");
         let long = "x".repeat(500);
-        assert_eq!(from_car(&long).len(), CAR_TEXT_LIMIT + 3);
+        assert_eq!(from_car(&long).len(), CAR_TEXT_LIMIT - 16 + 3);
+        assert_eq!(from_car(&"-".repeat(500)).len(), CAR_TEXT_LIMIT + 3);
+    }
+
+    #[test]
+    fn a_vin_on_the_edge_of_the_cut_is_not_left_over() {
+        for limit in [CAR_TEXT_LIMIT, TEXT_LIMIT] {
+            for before in limit - 20..=limit + 1 {
+                let text = format!("{} WVWZZZ1KZ6W000001 end", "-".repeat(before));
+                let text = if limit == CAR_TEXT_LIMIT {
+                    from_car(&text)
+                } else {
+                    text
+                };
+                let shown = Private::new(false).text(&text);
+                assert!(!shown.contains("6W0"), "{before}: {shown}");
+            }
+        }
     }
 
     fn private(full_ids: bool, vin: &str) -> Private {

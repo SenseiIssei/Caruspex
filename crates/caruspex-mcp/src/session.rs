@@ -3,6 +3,7 @@
 
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::{Duration, Instant};
 
 use caruspex_data::dtc::{brand_family, brand_for_codes};
 use caruspex_data::pids::{default_live_pids, find_pid};
@@ -15,9 +16,11 @@ use serde_json::{Map, Value, json};
 
 use crate::Config;
 use crate::clean::{Private, file_name, from_car};
-use crate::clear::Pending;
+use crate::clear::{Pending, uncertain};
 use crate::lookup::{self, code_row};
-use crate::sources::{DEMO, Hardware, RECORDING, open_demo, open_recording, recordings};
+use crate::sources::{
+    DEMO, Hardware, RECORDING, RECORDINGS_SHOWN, open_demo, open_recording, recordings,
+};
 use crate::units::Scan;
 
 /// Fault codes per answer.
@@ -147,7 +150,25 @@ pub struct Session {
     interrupt: Arc<AtomicBool>,
     pub link: Option<Link>,
     pub pending: Option<Pending>,
+    /// The open question about the alarm.
+    pub alarm: Option<AlarmQuestion>,
+    /// When the person last said no to clearing, and to the scan. It belongs
+    /// to the server, a new connection does not make it forgotten.
+    pub refused_clearing: Option<Instant>,
+    pub refused_scan: Option<Instant>,
+    /// Backups written so far.
+    pub backups: usize,
+    /// The command to clear went out and how it ended is not known yet: the
+    /// name of the backup.
+    pub uncertain: Option<String>,
     pub private: Private,
+}
+
+/// "Is the car unlocked?", asked before a scan that can set off the alarm.
+pub struct AlarmQuestion {
+    pub state: String,
+    pub connection: String,
+    pub asked: Instant,
 }
 
 impl Session {
@@ -159,6 +180,11 @@ impl Session {
             interrupt,
             link: None,
             pending: None,
+            alarm: None,
+            refused_clearing: None,
+            refused_scan: None,
+            backups: 0,
+            uncertain: None,
             private,
         }
     }
@@ -180,6 +206,7 @@ impl Session {
             }
         }
         self.pending = None;
+        self.alarm = None;
         self.private = Private::new(self.config.full_ids);
     }
 
@@ -192,7 +219,7 @@ impl Session {
             "read_fault_codes" => self.obd(call).and_then(|link| read_faults(link, call)),
             "read_live_values" => self.obd(call).and_then(|link| read_live(link, call)),
             "check_readiness" => self.obd(call).and_then(readiness),
-            "scan_control_units" => self.scan(call),
+            "scan_control_units" => return self.scan(call),
             "get_control_unit" => self.link(call).and_then(|link| {
                 let scan = link
                     .scan
@@ -208,6 +235,17 @@ impl Session {
             Ok(value) => Outcome::Done(value),
             Err(text) => Outcome::Failed(self.with_loss(text)),
         }
+    }
+
+    /// Why the person is not asked again right now, if they said no before.
+    pub fn rest(&self, refused: Option<Instant>) -> Option<String> {
+        let left = self.config.ask_pause.checked_sub(refused?.elapsed())?;
+        (left > Duration::ZERO).then(|| {
+            format!(
+                "The person said no to this a short time ago, so nothing was done and nobody was asked again. If the person wants it after all, it works again in {} minutes.",
+                left.as_secs() / 60 + 1
+            )
+        })
     }
 
     /// Adds why the way to the adapter is gone, if it is, and closes it.
@@ -233,7 +271,9 @@ impl Session {
             .collect();
         let found = list.iter().any(|a| a["likely"] == true);
         list.push(row(DEMO, "Built-in demo car, not a real one", false));
-        for (name, _) in recordings(&self.config.recordings) {
+        let known = recordings(&self.config.recordings);
+        let hidden = known.len().saturating_sub(RECORDINGS_SHOWN);
+        for (name, _) in known.into_iter().take(RECORDINGS_SHOWN) {
             let name = if self.private.full_ids {
                 name
             } else {
@@ -245,12 +285,17 @@ impl Session {
                 false,
             ));
         }
+        let mut note = String::new();
+        if !found {
+            note.push_str("No adapter was recognised. A Bluetooth adapter must be paired in the system first and then appears as a serial port; Bluetooth LE adapters only work in the Caruspex app. A Wi-Fi adapter is not searched, only listed with its address.");
+        }
+        if hidden > 0 {
+            note.push_str(&format!(" {hidden} more recordings are not listed; they open by their name, recording:NAME.jsonl."));
+        }
         json!({
             "adapters": list,
             "connected": self.link.is_some(),
-            "note": if found { "" } else {
-                "No adapter was recognised. A Bluetooth adapter must be paired in the system first and then appears as a serial port; Bluetooth LE adapters only work in the Caruspex app. A Wi-Fi adapter opens with wifi:ADDRESS:PORT."
-            },
+            "note": note.trim(),
         })
     }
 
@@ -315,13 +360,19 @@ impl Session {
         } else {
             ""
         };
+        // A call that was cut off gets no answer, so this is the first chance
+        // to say it.
+        let note = match self.uncertain.take() {
+            Some(file) => format!("{} {note}", uncertain(&file)),
+            None => note.to_string(),
+        };
         let answer = json!({
             "connection": link.id,
             "source": if link.real { "car" } else if recording { "recording" } else { "demo car, not a real one" },
             "car": link.car.name(),
             "adapter": from_car(link.elm.version()),
             "protocol": from_car(link.elm.protocol_text()),
-            "note": note,
+            "note": note.trim(),
         });
         self.link = Some(link);
         Ok(answer)

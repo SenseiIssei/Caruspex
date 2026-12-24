@@ -16,47 +16,62 @@ use crate::args::USAGE;
 use crate::out::{say, say_err};
 use crate::{find_baud, open_serial};
 
+/// Where nearly every Wi-Fi adapter answers. Without `--wifi` this is the
+/// only address: with a free choice an AI could feel its way through the
+/// network and send bytes to devices that are no adapters.
+const USUAL_WIFI: SocketAddrV4 = SocketAddrV4::new(Ipv4Addr::new(192, 168, 0, 10), WIFI_PORT);
+const WIFI_PORT: u16 = 35000;
+
 /// The options, or `None` for the usage text. What the server may do is only
 /// ever decided here, never by the AI.
-fn parse(arguments: &[String]) -> Result<Option<Config>, String> {
+fn parse(arguments: &[String]) -> Result<Option<(Config, Computer)>, String> {
     let mut config = Config::default();
+    let mut wifi = Vec::new();
     let mut rest = arguments.iter();
     while let Some(argument) = rest.next() {
-        let mut folder = || {
+        let mut value = |what: &str| {
             rest.next()
                 .filter(|text| !text.is_empty() && !text.starts_with("--"))
-                .map(PathBuf::from)
-                .ok_or(format!("{argument} needs a folder"))
+                .ok_or(format!("{argument} needs {what}"))
         };
         match argument.as_str() {
             "--full-ids" => config.full_ids = true,
             "--no-can" => config.no_can = true,
             "--allow-clear" => {
-                let folder = folder()?;
+                let folder = PathBuf::from(value("a folder")?);
                 // Said now, and not when the codes are about to be cleared.
                 std::fs::create_dir_all(&folder)
                     .map_err(|e| format!("Cannot use the folder {}: {e}", folder.display()))?;
                 config.clear_dir = Some(folder);
             }
             "--allow-recordings" => {
-                let folder = folder()?;
+                let folder = PathBuf::from(value("a folder")?);
                 if !folder.exists() {
                     return Err(format!("There is no {}", folder.display()));
                 }
                 config.recordings.push(folder);
             }
+            "--wifi" => {
+                let address = wifi_address(value("an address")?)?;
+                if !wifi.contains(&address) {
+                    wifi.push(address);
+                }
+            }
             "--help" | "-h" => return Ok(None),
             _ => return Err(format!("Unknown option for mcp: {argument}")),
         }
     }
-    Ok(Some(config))
+    if wifi.is_empty() {
+        wifi.push(USUAL_WIFI);
+    }
+    Ok(Some((config, Computer { wifi })))
 }
 
 /// Until the AI program closes the input. The standard output carries the
 /// protocol and nothing else, so complaints go to the standard error.
 pub fn run(arguments: &[String]) -> i32 {
-    let config = match parse(arguments) {
-        Ok(Some(config)) => config,
+    let (config, computer) = match parse(arguments) {
+        Ok(Some(start)) => start,
         Ok(None) => {
             say(USAGE);
             return 0;
@@ -70,12 +85,15 @@ pub fn run(arguments: &[String]) -> i32 {
         &mut BufReader::new(std::io::stdin()),
         Box::new(std::io::stdout()),
         config,
-        Box::new(Computer),
+        Box::new(computer),
     );
     0
 }
 
-struct Computer;
+struct Computer {
+    /// The Wi-Fi adapters that may be opened.
+    wifi: Vec<SocketAddrV4>,
+}
 
 const SERIAL: &str = "serial:";
 const SLCAN: &str = "slcan:";
@@ -109,6 +127,10 @@ impl Hardware for Computer {
             let id = format!("{CAN}socketcan:{name}");
             list.push(row(id, format!("SocketCAN {name}"), false));
         }
+        for address in &self.wifi {
+            let name = "Wi-Fi adapter at this address, not looked for yet".into();
+            list.push(row(format!("{WIFI}{address}"), name, false));
+        }
         list.push(row(
             NETWORK.into(),
             "A car on the network cable (BMW ENET or DoIP), searched when connecting".into(),
@@ -131,8 +153,11 @@ impl Hardware for Computer {
         // only CAN, behind ENET and DoIP always 11 bit and 500 kbit/s.
         let can =
             |spec: &str| open_can_interface(spec, &open_serial).map(|t| opened(Box::new(t), "67"));
-        if let Some(address) = id.strip_prefix(WIFI) {
-            let address = wifi_address(address)?;
+        if let Some(text) = id.strip_prefix(WIFI) {
+            let address = wifi_address(text)
+                .ok()
+                .filter(|address| self.wifi.contains(address))
+                .ok_or("This Wi-Fi address was not released. list_adapters shows the ones that were; the person can start the server with --wifi ADDRESS:PORT.")?;
             let mut t = TcpTransport::new();
             t.open(&address.ip().to_string(), address.port())?;
             return Ok(opened(Box::new(t), PROTOCOL_ORDER_KLINE_FIRST));
@@ -174,16 +199,15 @@ impl Hardware for Computer {
     }
 }
 
-/// "192.168.0.10" or "192.168.0.10:35000". Only an address on the own
-/// network: the AI must not be able to reach out to the internet with this.
+/// "192.168.0.10" or "192.168.0.10:35000", only on the own network.
 fn wifi_address(text: &str) -> Result<SocketAddrV4, String> {
     let address = text
         .parse::<SocketAddrV4>()
         .or_else(|_| {
             text.parse::<Ipv4Addr>()
-                .map(|ip| SocketAddrV4::new(ip, 35000))
+                .map(|ip| SocketAddrV4::new(ip, WIFI_PORT))
         })
-        .map_err(|_| "A Wi-Fi adapter is given as wifi:192.168.0.10:35000.".to_string())?;
+        .map_err(|_| "A Wi-Fi adapter is given as 192.168.0.10:35000.".to_string())?;
     let ip = address.ip();
     if ip.is_private() || ip.is_loopback() || ip.is_link_local() {
         Ok(address)
@@ -196,8 +220,16 @@ fn wifi_address(text: &str) -> Result<SocketAddrV4, String> {
 mod tests {
     use super::*;
 
-    fn config(list: &[&str]) -> Result<Option<Config>, String> {
+    fn start(list: &[&str]) -> Result<Option<(Config, Computer)>, String> {
         parse(&list.iter().map(|s| s.to_string()).collect::<Vec<_>>())
+    }
+
+    fn config(list: &[&str]) -> Result<Option<Config>, String> {
+        Ok(start(list)?.map(|(config, _)| config))
+    }
+
+    fn computer(list: &[&str]) -> Computer {
+        start(list).unwrap().unwrap().1
     }
 
     #[test]
@@ -215,6 +247,8 @@ mod tests {
             &["--allow-clear"][..],
             &["--allow-clear", "--full-ids"],
             &["--allow-recordings", "no/such/folder"],
+            &["--wifi"],
+            &["--wifi", "8.8.8.8"],
             &["--demo"],
             &["clear"],
         ] {
@@ -231,6 +265,34 @@ mod tests {
         }
     }
 
+    /// Whether something answers there is not even tried, so nothing about
+    /// the network can be learned from the answers.
+    #[test]
+    fn only_a_released_wifi_address_is_opened() {
+        let listed = |c: &mut Computer| -> Vec<String> {
+            let ids = c.adapters().into_iter().map(|a| a.id);
+            ids.filter(|id| id.starts_with(WIFI)).collect()
+        };
+        let mut usual = computer(&[]);
+        assert_eq!(listed(&mut usual), ["wifi:192.168.0.10:35000"]);
+        // A port that is open, to be sure that nobody knocks.
+        let door = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let open = door.local_addr().unwrap();
+        for id in [
+            format!("wifi:{open}"),
+            "wifi:192.168.0.10:80".into(),
+            "wifi:192.168.0.1".into(),
+            "wifi:".into(),
+        ] {
+            let error = usual.open(&id, false).err().unwrap();
+            assert!(error.contains("not released"), "{id}: {error}");
+        }
+        let mut own = computer(&["--wifi", &open.to_string()]);
+        assert_eq!(listed(&mut own), [format!("wifi:{open}")]);
+        assert!(own.open(&format!("wifi:{open}"), false).is_ok());
+        assert!(own.open("wifi:192.168.0.10:35000", false).is_err());
+    }
+
     /// Only what the search finds is opened, a path to a driver never.
     #[test]
     fn unknown_adapters_and_can_without_can_are_refused() {
@@ -242,11 +304,11 @@ mod tests {
             "can:socketcan:nothing0",
             "slcan:nothing",
         ] {
-            let error = Computer.open(id, false).err().unwrap();
+            let error = computer(&[]).open(id, false).err().unwrap();
             assert!(error.contains("no adapter"), "{id}: {error}");
         }
         for id in ["network", "slcan:COM3", "can:pcan:USB1"] {
-            let error = Computer.open(id, true).err().unwrap();
+            let error = computer(&[]).open(id, true).err().unwrap();
             assert!(error.contains("CAN"), "{id}: {error}");
         }
     }

@@ -35,8 +35,7 @@ pub struct Opened {
 
 /// The adapters of this computer.
 pub trait Hardware: Send {
-    /// Searches now. Only what is in this list (or a Wi-Fi address on the
-    /// own network) can be opened.
+    /// Searches now. Only what is in this list can be opened.
     fn adapters(&mut self) -> Vec<Adapter>;
     /// Opens one by its id. With `no_can` nothing that ends on a CAN bus.
     fn open(&mut self, id: &str, no_can: bool) -> Result<Opened, String>;
@@ -59,7 +58,7 @@ pub const RECORDING: &str = "recording:";
 
 /// Recordings listed at most, and the largest one opened: a whole one is
 /// held in memory while it plays.
-const RECORDINGS_SHOWN: usize = 50;
+pub const RECORDINGS_SHOWN: usize = 50;
 const RECORDING_BYTES: u64 = 32 << 20;
 
 /// The recordings in the released places. The AI only ever names one of
@@ -101,7 +100,6 @@ pub fn recordings(released: &[PathBuf]) -> Vec<(String, PathBuf)> {
         }
     }
     found.sort();
-    found.truncate(RECORDINGS_SHOWN);
     found
 }
 

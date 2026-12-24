@@ -94,5 +94,7 @@ Options of mcp (what the tools return goes to the AI you chose):
   --allow-recordings DIR   recordings in this folder may be opened (can be repeated)
   --allow-clear DIR   the AI may ask to clear the fault codes: they are saved in this
                       folder first, and you confirm it in the AI program
+  --wifi ADDRESS[:PORT]   Wi-Fi adapter the AI may open (can be repeated); left out, only
+                      192.168.0.10:35000
   --full-ids          VIN and serial numbers in full instead of shortened
   --no-can            as above, whatever the AI asks for

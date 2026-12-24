@@ -54,8 +54,11 @@ pub struct Config {
     pub idle_limit: Duration,
     /// The longest one tool may work.
     pub call_limit: Duration,
-    /// How long the person has for the question before clearing.
+    /// How long the person has for a question.
     pub answer_limit: Duration,
+    /// After a no the same question is not asked again for this long, so
+    /// that nobody is worn down by an AI that keeps trying.
+    pub ask_pause: Duration,
 }
 
 impl Default for Config {
@@ -68,6 +71,7 @@ impl Default for Config {
             idle_limit: Duration::from_secs(600),
             call_limit: Duration::from_secs(240),
             answer_limit: Duration::from_secs(300),
+            ask_pause: Duration::from_secs(600),
         }
     }
 }

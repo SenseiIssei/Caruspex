@@ -7,6 +7,7 @@
 
 use std::io::Write;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::Ordering;
 use std::time::Instant;
 
 use caruspex_protocols::obd2::DEFAULT_FREEZE_FRAMES;
@@ -17,6 +18,10 @@ use crate::session::{Call, Link, Outcome, Reply, Session, random_id};
 
 /// Codes named in the question; a form is no place for a hundred.
 const CODES_SHOWN: usize = 12;
+/// Questions, and with them backups, in one run of the server.
+const BACKUPS: usize = 10;
+/// Vehicle speed.
+const SPEED: i32 = 0x0D;
 
 /// A question the person has not answered yet.
 pub struct Pending {
@@ -24,7 +29,16 @@ pub struct Pending {
     connection: String,
     codes: Vec<String>,
     file: String,
+    /// The car said that it stands; without that the question says so.
+    speed_known: bool,
     asked: Instant,
+}
+
+/// What to say when the command went out and no answer tells how it ended.
+pub fn uncertain(file: &str) -> String {
+    format!(
+        "It is not certain whether the fault codes were cleared: the command was already on its way to the car. Connect again and read the codes. The codes from before are saved in {file}."
+    )
 }
 
 fn codes(faults: &[Fault]) -> Vec<String> {
@@ -34,11 +48,21 @@ fn codes(faults: &[Fault]) -> Vec<String> {
     codes
 }
 
-/// The speed the car reports, 0 when it does not.
-fn speed(link: &mut Link) -> f64 {
-    Obd2::new(&mut link.elm)
-        .read_live(0x0D)
-        .map_or(0.0, |v| v.value)
+/// Refuses a car that moves. `false` when the car has no speed to tell.
+fn stands(link: &mut Link) -> Result<bool, String> {
+    // The demo car is always on the road.
+    if !link.real {
+        return Ok(true);
+    }
+    let mut obd = Obd2::new(&mut link.elm);
+    if !obd.supported_pids().contains(&SPEED) {
+        return Ok(false);
+    }
+    match obd.read_live(SPEED) {
+        Some(speed) if speed.value > 0.0 => Err("The car is moving. Nothing was cleared.".into()),
+        Some(_) => Ok(true),
+        None => Err("The speed of the car could not be read, so nothing was cleared.".into()),
+    }
 }
 
 impl Session {
@@ -58,6 +82,8 @@ impl Session {
             .clone()
             .ok_or("There is no such tool.")?;
         let private = self.private.clone();
+        let rest = self.rest(self.refused_clearing);
+        let full = self.backups >= BACKUPS;
         let link = self.obd(call)?;
         if link.recording {
             return Err("A recording cannot be cleared.".into());
@@ -65,10 +91,13 @@ impl Session {
         if !call.can_ask {
             return Ok(Outcome::CannotAsk);
         }
-        // The demo car is always on the road.
-        if link.real && speed(link) > 0.0 {
-            return Err("The car is moving. Nothing was cleared.".into());
+        if let Some(why) = rest {
+            return Err(why);
         }
+        if full {
+            return Err("This was asked too often. Nothing was cleared; the person has to restart the server first.".into());
+        }
+        let speed_known = stands(link)?;
         let car = link.car.name();
         let mut obd = Obd2::new(&mut link.elm);
         let faults = obd.read_faults().map_err(|e| {
@@ -80,9 +109,14 @@ impl Session {
                 "note": "No fault codes are stored, there is nothing to clear.",
             })));
         }
-        let frames = obd
-            .read_freeze_frames(DEFAULT_FREEZE_FRAMES)
-            .unwrap_or_default();
+        // None there and not readable are two things: clearing erases them.
+        let (frames, frames_error) = match obd.read_freeze_frames(DEFAULT_FREEZE_FRAMES) {
+            Ok(frames) => (frames, None),
+            Err(why) => (
+                Vec::new(),
+                Some(format!("The freeze frames could not be read. {why}")),
+            ),
+        };
         let backup = private.value(json!({
             "saved": jiff::ZonedDateTime::now().strftime("%Y-%m-%d %H:%M:%S").to_string(),
             "car": car,
@@ -97,9 +131,12 @@ impl Session {
                     "name": v.name, "value": v.value, "unit": v.unit, "text": v.text,
                 })).collect::<Vec<_>>(),
             })).collect::<Vec<_>>(),
+            "freeze_frames_error": frames_error,
         }));
+        let connection = link.id.clone();
         let path = save(&dir, &backup)
             .map_err(|e| format!("The codes could not be saved, so nothing was cleared. {e}"))?;
+        self.backups += 1;
 
         let list = codes(&faults);
         let mut names = list
@@ -116,21 +153,30 @@ impl Session {
         } else {
             format!(" of the {car}")
         };
-        let message = format!(
+        let mut message = format!(
             "Clear the fault memory{of_car}? {} code(s): {}. Codes, freeze frames and readiness are erased; nothing is repaired, and the car needs some driving before an emissions test. The engine must be off and the ignition on. The codes are saved in {}",
             list.len(),
             private.text(&names),
             path.display()
         );
+        if frames_error.is_some() {
+            message.push_str(
+                ". The freeze frames could not be read, they are missing there and will be lost",
+            );
+        }
+        if !speed_known {
+            message.push_str(". The car does not tell its speed: make sure that it stands still");
+        }
         let pending = Pending {
             state: random_id(),
-            connection: link.id.clone(),
+            connection,
             codes: list,
             // Without the folder, which often names the person.
             file: path
                 .file_name()
                 .map(|n| n.to_string_lossy().into_owned())
                 .unwrap_or_default(),
+            speed_known,
             asked: Instant::now(),
         };
         let state = pending.state.clone();
@@ -167,14 +213,15 @@ impl Session {
             );
         }
         if reply.action != "accept" || reply.content["clear"] != true {
+            self.refused_clearing = Some(Instant::now());
             return Ok(json!({
                 "cleared": false,
                 "note": "The person did not agree. Nothing was cleared. Do not ask again unless the person wants it.",
                 "saved_as": pending.file,
             }));
         }
-        if link.real && speed(link) > 0.0 {
-            return Err("The car is moving. Nothing was cleared.".into());
+        if !stands(link)? && pending.speed_known {
+            return Err("The car no longer tells its speed. Nothing was cleared.".into());
         }
         let mut obd = Obd2::new(&mut link.elm);
         let now = obd.read_faults().map_err(|e| {
@@ -183,24 +230,44 @@ impl Session {
         if codes(&now) != pending.codes {
             return Err("The fault codes changed since the question. Nothing was cleared; call the tool again.".into());
         }
-        obd.clear_faults().map_err(|error| {
-            if error.is_empty() {
-                "The car did not clear the codes, they are still stored. Usually the engine must be off and the ignition on.".to_string()
-            } else {
-                format!("Clearing failed. {error}")
+        // From here on nobody may say that nothing was cleared, unless the
+        // car shows it.
+        self.uncertain = Some(pending.file.clone());
+        let link = self.obd(call)?;
+        let mut obd = Obd2::new(&mut link.elm);
+        let cleared = obd.clear_faults();
+        let left = obd.read_faults().map(|f| codes(&f));
+        if self.interrupt().load(Ordering::Relaxed) {
+            // The server says it, with the reason why this was cut off.
+            return Err(uncertain(&pending.file));
+        }
+        self.uncertain = None;
+        let (all_gone, note) = match (&cleared, &left) {
+            (Ok(()), Ok(_)) => (
+                true,
+                "A code that is still there or comes back has a cause that is not repaired. Permanent codes go away by themselves after some drives.".to_string(),
+            ),
+            (Ok(()), Err(why)) => (
+                true,
+                format!("The car confirmed it, but the memory could not be read again afterwards. {why}"),
+            ),
+            (Err(why), Ok(now)) if *now == pending.codes => {
+                return Err(format!(
+                    "The car did not clear the codes, they are still stored. Usually the engine must be off and the ignition on. {why}"
+                ));
             }
-        })?;
-        let left = obd.read_faults();
+            (Err(why), Ok(now)) => (
+                now.is_empty(),
+                format!("The car did not confirm it properly, but the memory changed. {why}"),
+            ),
+            (Err(why), Err(_)) => return Err(format!("{} {why}", uncertain(&pending.file))),
+        };
         Ok(json!({
-            "cleared": true,
+            "cleared": all_gone,
             "codes_before": pending.codes,
-            "codes_now": left.as_ref().map(|f| codes(f)).ok(),
+            "codes_now": left.ok(),
             "saved_as": pending.file,
-            "note": if left.is_ok() {
-                "A code that is still there or comes back has a cause that is not repaired. Permanent codes go away by themselves after some drives."
-            } else {
-                "The memory could not be read again afterwards."
-            },
+            "note": note.trim(),
         }))
     }
 }

@@ -14,7 +14,7 @@ car.** Reports are welcome.
 ## Before you start
 
 - **What the tools return goes to the AI you chose**, and with most programs that means to the servers of its maker.
-  VIN and serial numbers are shortened for that reason. The garage of the Caruspex app is never read.
+  The VIN is shortened and serial numbers are left out for that reason. The garage of the Caruspex app is never read.
 - **Only with the car parked**, never while driving.
 - **An AI can be wrong.** Caruspex marks what was measured; what the AI concludes from it is its own. A fault code
   names a circuit, not the part to buy.
@@ -120,7 +120,7 @@ What `connect` takes:
 |---|---|
 | `demo` | the built-in demo car |
 | `serial:COM5` | USB adapter, or a Bluetooth adapter that is paired in the system and has a serial port |
-| `wifi:192.168.0.10:35000` | Wi-Fi adapter, only addresses of the own network |
+| `wifi:192.168.0.10:35000` | Wi-Fi adapter at its usual address. Another address has to be released with `--wifi` |
 | `network` | network cable: BMW ENET or DoIP |
 | `j2534:...`, `can:...` | CAN interfaces from the list, `slcan:COM5` for an SLCAN stick |
 | `recording:...` | a recording from a released folder |
@@ -144,6 +144,7 @@ What the server may do is decided by the arguments you start it with. The AI can
 |---|---|
 | `--allow-recordings FOLDER` | Recordings (`.jsonl`) in this folder may be opened. Can be repeated |
 | `--allow-clear FOLDER` | Adds the tool for clearing fault codes; the codes are saved in this folder first |
+| `--wifi ADDRESS:PORT` | The Wi-Fi adapter the AI may open, instead of the usual `192.168.0.10:35000`. Only on the own network. Can be repeated |
 | `--full-ids` | VIN and serial numbers in full. They then go to the AI |
 | `--no-can` | Never try CAN |
 
@@ -153,14 +154,18 @@ Example: `"args": ["mcp", "--allow-recordings", "C:\\Users\\me\\Documents\\Recor
 
 Without `--allow-clear` the tool is not there. With it, this happens every time:
 
-1. Caruspex reads the codes and saves them, with the freeze frames, in a new file in the folder. If that fails,
-   nothing is cleared.
+1. Caruspex reads the codes and saves them, with the freeze frames, in a new file in the folder. If the codes cannot
+   be read or saved, nothing is cleared. If only the freeze frames cannot be read, the question says so.
 2. The AI program shows you a question of Caruspex with the codes in it. Only your yes there counts, not what the
    AI says about it. A program that cannot show such questions (MCP calls them elicitation) cannot clear.
 3. Your yes is good for once, for five minutes, for this connection and for exactly these codes.
 4. Caruspex clears the codes of engine and gearbox (OBD-II mode 04) and reads them again.
 
-A car that is moving is not cleared. Clearing repairs nothing, and it resets the readiness for the emissions test.
+After a no the AI cannot have you asked again for ten minutes. If the connection breaks off while the car is clearing,
+Caruspex says that it is not certain how it ended: connect again and read the codes.
+
+A car that reports a speed is not cleared while it moves. A car that reports none is, but then the question says that
+its speed could not be checked. Clearing repairs nothing, and it resets the readiness for the emissions test.
 
 ## If something does not work
 
