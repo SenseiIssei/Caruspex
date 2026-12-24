@@ -70,7 +70,7 @@ export function buildBody(layout: BodyInput, cell = 0.014): BodyModel {
 
   // --- Openings ---------------------------------------------------------------
   cut(skin, { g: (_x, y) => y - (sill + 0.004), from: [P.Body], to: P.Hole });
-  for (const wx of [frontAxle, rearAxle]) {
+  for (const wx of [...layout.arches.front, ...layout.arches.rear]) {
     const inner = s.wellFrom(wx);
     cut(skin, {
       g: (x, y, z) => Math.max(y > R ? Math.hypot(x - wx, y - R) - arch : Math.abs(x - wx) - arch, inner - z),
@@ -261,7 +261,8 @@ export function buildBody(layout: BodyInput, cell = 0.014): BodyModel {
   // Bumpers: from the wheel openings to the lamps.
   const under = face.lamp ? face.lamp.top - face.lamp.height * 0.85 : noseTop - 0.1;
   const seamF = stroke([[frontAxle, R + arch * 0.86], [frontAxle + arch * 0.9, R + arch * 0.72], [Math.max(at.front - 0.3, frontAxle + arch), Math.max(under, R + arch * 0.72)], [Math.max(at.front, frontAxle + arch + 0.1), under - 0.012]], 0.1);
-  cut(skin, { g: (x, y) => Math.max(y - seamF(x), frontAxle + 0.1 - x), from: [P.Body], to: P.BumperFront, gap: J });
+  // A nose over a single wheel is one piece down to the sill.
+  if (layout.arches.front.length) cut(skin, { g: (x, y) => Math.max(y - seamF(x), frontAxle + 0.1 - x), from: [P.Body], to: P.BumperFront, gap: J });
   if (!s.cab) cut(skin, { g: (x, y) => Math.max(y - (gateFoot + 0.055 * step01(at.rear + 0.1, at.rear + 0.4, x)), x - rearAxle + 0.1), from: [P.Body], to: P.BumperRear, gap: J });
   // The black foot of the bumpers and sills.
   cut(skin, { g: (x, y) => y - (sill + 0.034 + 0.05 * step01(at.rear + 0.4, at.rear + 0.1, x)), from: [P.Body, P.BumperFront, P.BumperRear], to: P.Sill });

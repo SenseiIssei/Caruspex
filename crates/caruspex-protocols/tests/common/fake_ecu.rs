@@ -47,6 +47,12 @@ pub struct FakeEcu {
     /// 0x00 data byte of the control unit (a break or framing error), in
     /// front of the echo of the tester's acknowledgement.
     pub stray_zero_after_zero: bool,
+    /// Issue 69: how often the unit breaks off after length and counter and
+    /// starts the block anew, one entry per block it sends (the Climatronic
+    /// of the Audi A6 C5). Blocks past the end of the list come cleanly.
+    pub repeated_starts: VecDeque<usize>,
+    /// Every byte the unit itself has put on the line.
+    pub sent: Vec<u8>,
     /// The group whose header went out last.
     /// Groups whose header went out in this session: like some units, the
     /// header comes only on the first read of a group.
@@ -103,6 +109,8 @@ impl FakeEcu {
             group_header: Vec::new(),
             group_body: Vec::new(),
             stray_zero_after_zero: false,
+            repeated_starts: VecDeque::new(),
+            sent: Vec::new(),
             headers_sent: Vec::new(),
             identification: identification.iter().map(|s| s.to_string()).collect(),
             to_tester: VecDeque::new(),
@@ -140,8 +148,10 @@ impl FakeEcu {
     fn begin_block(&mut self, title: u8, payload: &[u8]) {
         self.counter = self.counter.wrapping_add(1);
         self.pending_block.clear();
-        self.pending_block.push_back((payload.len() + 3) as u8);
-        self.pending_block.push_back(self.counter);
+        let start = [(payload.len() + 3) as u8, self.counter];
+        for _ in 0..=self.repeated_starts.pop_front().unwrap_or(0) {
+            self.pending_block.extend(start);
+        }
         self.pending_block.push_back(title);
         self.pending_block.extend(payload.iter().copied());
         self.pending_block.push_back(0x03);
@@ -156,6 +166,7 @@ impl FakeEcu {
             return;
         };
         self.queue(next);
+        self.sent.push(next);
         if next == 0x00 && self.stray_zero_after_zero {
             self.queue(0x00);
         }

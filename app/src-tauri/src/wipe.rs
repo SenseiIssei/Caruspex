@@ -63,8 +63,18 @@ fn gone(result: std::io::Result<()>) -> bool {
 
 /// Only our own files, by their name: a file somebody else put
 /// into the folder stays, and so does the folder then.
+/// A folder that cannot be looked into is named as left over.
 fn delete_ours(dir: &Path, ours: impl Fn(&str) -> bool, left: &mut Vec<PathBuf>) {
-    for entry in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+    let entries = match std::fs::read_dir(dir) {
+        Ok(entries) => entries,
+        Err(e) => {
+            if e.kind() != ErrorKind::NotFound {
+                left.push(dir.to_path_buf());
+            }
+            return;
+        }
+    };
+    for entry in entries.flatten() {
         if ours(&entry.file_name().to_string_lossy()) && !gone(std::fs::remove_file(entry.path())) {
             left.push(entry.path());
         }
@@ -159,14 +169,17 @@ mod tests {
         let garage = dir.join("garage.json");
         std::fs::create_dir_all(&garage).unwrap();
         write(&dir.join("settings.json"));
+        // A file in place of the folder: it cannot be looked into.
+        let problems = dir.join("problem-reports");
+        write(&problems);
         let left = delete_all(&Places {
             config_dir: &dir,
             garage: &garage,
             crash_reports: None,
-            problem_reports: &dir.join("problem-reports"),
+            problem_reports: &problems,
             cache: None,
         });
-        assert_eq!(left, [garage]);
+        assert_eq!(left, [garage, problems]);
         assert!(!dir.join("settings.json").exists());
         let _ = std::fs::remove_dir_all(&dir);
     }

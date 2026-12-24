@@ -12,7 +12,7 @@ use caruspex_link::timing::{sleep_ms, use_virtual_clock, virtual_now_us};
 use caruspex_link::{ByteStream, LineParity};
 use caruspex_protocols::kwp1281::{Ecu, KLineLog};
 use caruspex_protocols::kwp2000::KLineProtocol;
-use caruspex_protocols::vag_kline::VagKLine;
+use caruspex_protocols::vag_kline::{VagKLine, second_round_baud};
 use common::fake_ecu::FakeEcu;
 use common::fake_ecu2000::FakeEcu2000;
 use common::german;
@@ -167,6 +167,85 @@ impl Drop for VirtualClock {
     fn drop(&mut self) {
         use_virtual_clock(false);
     }
+}
+
+/// The Climatronic of the Audi A6 C5 from issue 69 at 4800 baud. Of its
+/// texts only the "4B0820" is known, the rest is made up.
+fn climatronic(repeated_starts: &[usize]) -> BaudLine {
+    let mut line = BaudLine::new(&[(0x08, 4800)]);
+    line.inner = FakeEcu::with_identification(&["4B0820043A  ", "KLIMAVOLL   "]);
+    line.inner.repeated_starts = repeated_starts.iter().copied().collect();
+    line
+}
+
+/// Issue 69: the Climatronic of the Audi A6 C5 sometimes breaks a block off
+/// after length and counter and starts it anew. Taken as one block, the
+/// bytes gave the three errors of the reports: "Block end missing, got 05"
+/// (third block, one repeat), "got 01" (first block, seven or more) and
+/// "got 30" (first block, three repeats before F6 "4B0820").
+#[test]
+fn a_repeated_block_start_does_not_shift_the_block() {
+    let _lang = german();
+    let _clock = VirtualClock::start();
+    let cases: [(&[usize], &[u8]); 3] = [
+        (&[0, 0, 1], &[0x03, 0x05, 0x03, 0x05, 0x09, 0x03]),
+        (
+            &[7],
+            &[
+                0x0F, 0x01, 0x0F, 0x01, 0x0F, 0x01, 0x0F, 0x01, 0x0F, 0x01, 0x0F, 0x01, 0x0F, 0x01,
+                0x0F, 0x01, 0xF6,
+            ],
+        ),
+        (
+            &[3],
+            &[
+                0x0F, 0x01, 0x0F, 0x01, 0x0F, 0x01, 0x0F, 0x01, 0xF6, 0x34, 0x42, 0x30, 0x38, 0x32,
+                0x30, 0x30,
+            ],
+        ),
+    ];
+    let climate = Ecu::from_address(0x08);
+    for (repeats, wire) in cases {
+        let mut line = VagKLine::new(climatronic(repeats), None);
+        line.set_baud_fallback(true);
+        line.connect(climate)
+            .unwrap_or_else(|error| panic!("{repeats:?}: {error}"));
+        assert_eq!(line.identification(), ["4B0820043A  ", "KLIMAVOLL   "]);
+        let sent = &line.stream().inner.sent;
+        assert!(sent.windows(wire.len()).any(|w| w == wire), "{sent:02X?}");
+        // The session goes on in step.
+        assert_eq!(line.read_faults().expect("faults").len(), 2);
+        assert_eq!(line.read_group(1).expect("group").len(), 4);
+    }
+}
+
+/// The second block of a session has the counter 03, the byte that also
+/// ends a block: `03 03 03 03` must not pass for a whole block. And a
+/// repeat is fine in an answer to a request, too.
+#[test]
+fn a_repeated_block_start_with_the_counter_03_is_no_block_end() {
+    let _lang = german();
+    let mut unit = FakeEcu::with_identification(&["4B0820043A  "]);
+    unit.repeated_starts = [0, 2, 1, 5].into();
+    let mut line = VagKLine::new(unit, None);
+    line.connect(Ecu::from_address(0x08)).expect("connects");
+    assert_eq!(line.identification(), ["4B0820043A  "]);
+    assert_eq!(line.read_faults().expect("faults").len(), 2);
+    assert_eq!(line.read_group(1).expect("group").len(), 4);
+}
+
+/// A unit that never gets past the start of a block ends the session with
+/// an error that says so, after a bounded number of repeats.
+#[test]
+fn a_block_that_only_ever_starts_ends_the_session() {
+    let _lang = german();
+    let mut unit = FakeEcu::default();
+    unit.repeated_starts = [10_000].into();
+    let mut line = VagKLine::new(unit, None);
+    let error = line.connect(Ecu::from_address(0x08)).expect_err("no block");
+    assert!(error.contains("von vorn"), "{error}");
+    assert!(!line.connected());
+    assert!(line.stream().sent.len() < 100);
 }
 
 /// A KWP2000 unit as the MK60 ABS of the Audi TT 8N behaves in issue 72:
@@ -375,6 +454,28 @@ fn a_second_try_at_10400_finds_a_unit_that_was_deaf() {
     line.connect(Ecu::Engine).expect("answers the second time");
     assert_eq!(line.stream().wakes, vec![(9600, false), (10400, true)]);
     assert_eq!(line.baud_of(Ecu::Engine), Some(10400));
+}
+
+/// Issue 69: the Climatronic was silent in the scan of an A6 C5 and answered
+/// when addressed alone. Its second try starts at 4800 baud, and a unit at
+/// that address with the usual rate is still found.
+#[test]
+fn the_second_try_finds_the_climatronic_at_4800_and_others_at_9600() {
+    let _lang = german();
+    let _clock = VirtualClock::start();
+    let climate = Ecu::from_address(0x08);
+    let baud = second_round_baud(climate).expect("a second try");
+    for (wants, switches) in [(4800, vec![4800]), (9600, vec![4800, 9600])] {
+        let mut line = VagKLine::new(BaudLine::new(&[(0x08, wants)]), None);
+        line.set_baud_fallback(true);
+        assert!(line.try_first_at(climate, baud));
+        line.connect(climate).expect("connects");
+        assert_eq!(line.stream().switches, switches);
+        assert_eq!(line.baud_of(climate), Some(wants));
+    }
+    assert_eq!(second_round_baud(Ecu::Engine), Some(10400));
+    assert_eq!(second_round_baud(Ecu::Abs), Some(10400));
+    assert_eq!(second_round_baud(Ecu::Radio), None);
 }
 
 /// What the second try costs for a unit that is not there: one wake-up as

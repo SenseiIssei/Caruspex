@@ -483,6 +483,34 @@ function joinScans(mine: GarageScan[], more: GarageScan[]): GarageScan[] {
     .slice(-MAX_SCANS);
 }
 
+// What the owner said about a car and how it was connected, out of a backup.
+// The file may come from anywhere: a wrong type would make the backend refuse
+// the whole garage, and a path on another computer would be asked for.
+function ownWords(c: Partial<GarageCar>): Partial<GarageCar> {
+  const out: Partial<GarageCar> = {};
+  const text = (v: unknown): v is string => typeof v === "string" && v !== "";
+  if (text(c.model)) out.model = c.model;
+  if (text(c.xrayModel) && /\.(glb|gltf)$/i.test(c.xrayModel) && !/^[\\/]{2}/.test(c.xrayModel)) {
+    out.xrayModel = c.xrayModel;
+    if (c.xrayModelTurned === true) out.xrayModelTurned = true;
+  }
+  const way = c.connection;
+  if (way && REMEMBERED_KINDS.includes(way.kind) && text(way.device)) {
+    const count = (v: unknown): v is number => Number.isInteger(v) && (v as number) > 0;
+    out.connection = {
+      kind: way.kind,
+      device: way.device,
+      ...(count(way.baud) ? { baud: way.baud } : {}),
+      ...(count(way.kinds) ? { kinds: way.kinds } : {}),
+      ...(text(way.protocol) ? { protocol: way.protocol } : {}),
+      ...(text(way.name) ? { name: way.name } : {}),
+      ...(text(way.adapter) ? { adapter: way.adapter } : {}),
+      ...(text(way.when) ? { when: way.when } : {}),
+    };
+  }
+  return out;
+}
+
 // Merges by VIN; for a car that exists already, entries are added, nothing
 // is removed but scans past the last ten. Returns the number of cars, or
 // throws with the parse error.
@@ -505,6 +533,7 @@ export function importGarage(text: string): number {
       ...(c.scans?.length ? { scans: joinScans([], c.scans) } : {}),
       ...(Array.isArray(c.boards) && c.boards.length ? { boards: c.boards } : {}),
       ...(c.limits?.times?.length ? { limits: joinLimits({ times: [], tests: [] }, c.limits) } : {}),
+      ...ownWords(c),
     }));
   const cars = structuredClone(garageStore.get().cars);
   let count = 0;
@@ -524,6 +553,12 @@ export function importGarage(text: string): number {
     if (car.scans) mine.scans = joinScans(mine.scans ?? [], car.scans);
     if (car.limits) mine.limits = joinLimits(mine.limits, car.limits);
     if (car.boards) mine.boards ??= car.boards;
+    if (car.model) mine.model ||= car.model;
+    if (car.connection) mine.connection ??= car.connection;
+    if (car.xrayModel && !mine.xrayModel) {
+      mine.xrayModel = car.xrayModel;
+      if (car.xrayModelTurned) mine.xrayModelTurned = true;
+    }
     count++;
   }
   commit(cars);

@@ -1,0 +1,12 @@
+[
+ {
+  "id": "c-kline69-1",
+  "de": "Das Steuergerät fängt den Block immer wieder von vorn an",
+  "en": "The control unit keeps starting the block over"
+ },
+ {
+  "id": "c-kline69-2",
+  "de": "Blockanfang wiederholt: ",
+  "en": "block start repeated: "
+ }
+]

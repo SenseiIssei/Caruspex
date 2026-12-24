@@ -89,6 +89,9 @@ export interface Wheel {
   // Twin tyres side by side (the rear axles of a truck or bus): width is
   // over both, the centre between them.
   dual?: boolean;
+  // Under the body without an opening in its side: a single wheel in the
+  // middle (z = 0) or one of a rear pair close together.
+  tucked?: boolean;
   // A motorcycle wheel: its brake discs (side +1 left, -1 right, and the
   // radius) and its rim.
   moto?: { discs: { side: number; radius: number }[]; spokes: "cast" | "wire" };
@@ -897,23 +900,36 @@ export function buildLayout(input: XrayInput): CarLayout {
   const p = hull.profile;
   const { frontAxle, rearAxle } = geometry;
   const radius = geometry.wheelRadius;
-  const tyre = body === BodyType.Suv || body === BodyType.Pickup ? 0.24 : body === BodyType.Microcar ? 0.17 : 0.21;
+  // A single wheel stands in the middle, a close pair under the tail.
+  const loneFront = shape.wheels === "one-front";
+  const loneRear = shape.wheels === "one-rear";
+  const narrowRear = loneRear || shape.wheels === "close-rear";
+  const usualTyre = body === BodyType.Suv || body === BodyType.Pickup ? 0.24 : body === BodyType.Microcar ? 0.17 : 0.21;
+  // The small wheels of scooters and cabin scooters carry narrow tyres.
+  const tyre = (loneFront || narrowRear) && radius < 0.28 ? Math.min(usualTyre, radius * 0.55) : usualTyre;
   const clear = p.clearance;
   const cowlX = hull.xAt(p.cowl);
   const floor = clear + 0.12;
   const lhd = 1; // +z is the driver's side
 
   const wheels: Wheel[] = [];
-  for (const front of [true, false]) {
+  const axles: [number, boolean][] = [[frontAxle, true], [rearAxle, false]];
+  // The second steered axle, as close behind the first as the openings allow.
+  if (shape.wheels === "six") axles.splice(1, 0, [frontAxle - 2 * radius - 0.13, true]);
+  for (const [axleX, front] of axles) {
+    const driven = a.driven === DrivenAxles.All || (front ? a.driven === DrivenAxles.Front : a.driven === DrivenAxles.Rear);
+    if (front ? loneFront : loneRear) {
+      wheels.push({ center: [axleX, radius, 0], radius, width: tyre, front, driven, tucked: true });
+      continue;
+    }
+    const tucked = !front && narrowRear;
     // The tyre stays under the body: the track shrinks where the body is
     // narrower than the typical values assume.
-    const axleU = hull.station(front ? frontAxle : rearAxle);
+    const axleU = hull.station(axleX);
     const room = Math.min(hull.halfWidth(axleU, radius), hull.halfWidth(axleU, radius * 1.4)) - tyre / 2 - 0.015;
-    const axleTrack = Math.min(track, room * 2);
+    const axleTrack = Math.min(tucked ? CLOSE_TRACK : track, room * 2);
     for (const side of [1, -1]) {
-      const driven =
-        a.driven === DrivenAxles.All || (front ? a.driven === DrivenAxles.Front : a.driven === DrivenAxles.Rear);
-      wheels.push({ center: [front ? frontAxle : rearAxle, radius, (side * axleTrack) / 2], radius, width: tyre, front, driven });
+      wheels.push({ center: [axleX, radius, (side * axleTrack) / 2], radius, width: tyre, front, driven, ...(tucked && { tucked }) });
     }
   }
 
@@ -928,6 +944,12 @@ export function buildLayout(input: XrayInput): CarLayout {
   const inboard = (c: Vec3, half: Vec3): Vec3 => {
     for (const w of wheels) {
       if (Math.abs(c[0] - w.center[0]) >= w.radius + half[0] || c[1] - half[1] >= 2 * w.radius) continue;
+      if (w.center[2] === 0) {
+        // Out to the side, clear of a wheel in the middle.
+        const least = w.width / 2 + 0.02 + half[2];
+        if (Math.abs(c[2]) < least) c = [c[0], c[1], (Math.sign(c[2]) || 1) * least];
+        continue;
+      }
       if (c[2] * w.center[2] <= 0) continue;
       const limit = Math.max(0, Math.abs(w.center[2]) - w.width / 2 - 0.02 - half[2]);
       if (Math.abs(c[2]) > limit) c = [c[0], c[1], Math.sign(c[2]) * limit];
@@ -935,7 +957,12 @@ export function buildLayout(input: XrayInput): CarLayout {
     return c;
   };
   // Inner face of the rear tyres: the rear bench sits between the arches.
-  const rearArch = Math.abs(wheels[2]!.center[2]) - tyre / 2 - 0.02;
+  const rearWheel = wheels[wheels.length - 1]!;
+  const rearArch = narrowRear ? hull.halfWidth(hull.station(rearAxle), radius * 1.4) - 0.1 : Math.abs(rearWheel.center[2]) - tyre / 2 - 0.02;
+  // Beside the rear wheels under the tail, on the right.
+  const besideRear = -(Math.abs(rearWheel.center[2]) + tyre / 2 + 0.05);
+  // What sits on the rear axle of a car stands ahead of such wheels.
+  const rearDrive = narrowRear ? rearAxle + radius + 0.22 : rearAxle;
 
   // --- Cabin (body layer): dashboard, seats, steering wheel.
   const dashX = cowlX - 0.22;
@@ -958,7 +985,7 @@ export function buildLayout(input: XrayInput): CarLayout {
   parts.push(cylinder("steering-wheel", "body", "cabin", "x", [dashX - 0.32, clear + 0.78, lhd * 0.37], 0.04, 0.38, [CarZone.Cabin]));
   anchors.cabin = [dashX, clear + 0.75, 0];
   // The rails run between the wheels, on a narrow car closer together.
-  const frameHalf = Math.min(FRAME_HALF, Math.min(...wheels.map((w) => Math.abs(w.center[2]))) - tyre / 2 - 0.06);
+  const frameHalf = Math.min(FRAME_HALF, Math.min(...wheels.filter((w) => w.center[2] !== 0).map((w) => Math.abs(w.center[2]))) - tyre / 2 - 0.06);
   parts.push(...bodyExtras(hull, shape, frontAxle, rearAxle, radius, clear, frameHalf));
 
   // --- Drivetrain.
@@ -992,20 +1019,22 @@ export function buildLayout(input: XrayInput): CarLayout {
       // A flat engine is short and lies ahead of the axle where that is
       // driven, right behind it where it is not.
       const flange = flat ? (a.driven === DrivenAxles.All ? 0.12 : -0.23) : -0.49;
-      const x = Math.min(frontAxle + flange + halfBlock, two || halfBlock > 0.31 ? hull.front - 0.47 - halfBlock : Infinity);
+      const x = loneFront ? frontAxle - radius - 0.1 - halfBlock : Math.min(frontAxle + flange + halfBlock, two || halfBlock > 0.31 ? hull.front - 0.47 - halfBlock : Infinity);
       engineCenter = [x, clear + 0.38, 0];
       gearboxCenter = [x - halfBlock - 0.29, clear + 0.25, 0];
     } else if (across) {
       // As in front, turned round: the engine ahead of the rear axle.
-      engineCenter = [rearAxle + (two ? 0.42 : 0.3), clear + 0.36, acrossZ];
-      gearboxCenter = inboard([rearAxle + 0.14, clear + 0.28, 0.3], [0.17, 0.17, 0.18]);
+      // Close ahead of wheels under the tail, or it fills the cabin.
+      const at = narrowRear ? rearDrive - 0.12 : rearAxle;
+      engineCenter = [at + (narrowRear ? blockSize[0] / 2 : two ? 0.42 : 0.3), clear + 0.36, acrossZ];
+      gearboxCenter = inboard([at + (narrowRear ? 0.12 : 0.14), clear + 0.28, 0.3], [0.17, 0.17, 0.18]);
       freeEnd = -1;
     } else {
       // Along: the gearbox with the final drive on the axle, the engine
       // ahead of it in the middle of the car, behind it at the back.
-      freeEnd = a.engine === EngineLayout.Mid ? 1 : -1;
-      gearboxCenter = [rearAxle, clear + 0.24, 0];
-      engineCenter = [rearAxle + freeEnd * (0.17 + halfBlock), clear + 0.36, 0];
+      freeEnd = a.engine === EngineLayout.Mid || narrowRear ? 1 : -1;
+      gearboxCenter = [rearDrive, clear + 0.24, 0];
+      engineCenter = [rearDrive + freeEnd * (0.17 + halfBlock), clear + 0.36, 0];
     }
     if (across) freeEnd = -1;
     if (two) {
@@ -1134,23 +1163,25 @@ export function buildLayout(input: XrayInput): CarLayout {
         ? [engineCenter[0] + exhaustSide * (blockSize[0] / 2 + 0.05), engineCenter[1] + 0.08, engineCenter[2]]
         : [engineCenter[0], engineCenter[1] + 0.08, engineCenter[2] - (blockSize[2] / 2 + 0.05)];
     const underY = clear + 0.06;
-    const rearMuffler: Vec3 = [hull.rear + (frontEngine ? 0.42 : 0.22), clear + 0.13, -0.1];
+    const rearMuffler: Vec3 = [hull.rear + (frontEngine ? 0.42 : 0.22), clear + 0.13, narrowRear ? besideRear - 0.12 : -0.1];
     const tail: Vec3 = [hull.rear + 0.08, clear + 0.12, -W * 0.3];
     let exhaust: Vec3[];
     let catalyst: Vec3;
     let middle: Vec3;
     if (frontEngine) {
       const down: Vec3 = [exManifold[0] - 0.05, underY + 0.12, exManifold[2] * 0.5];
-      catalyst = [frontAxle - 0.45, underY + 0.03, 0.02];
-      middle = [rearAxle + 0.7, underY + 0.02, 0.02];
+      // Behind a wheel in the middle, not under it.
+      const under = frontAxle - (loneFront ? radius + 0.08 : 0);
+      catalyst = [under - 0.45, underY + 0.03, 0.02];
+      middle = [rearAxle + (narrowRear ? radius + 0.45 : 0.7), underY + 0.02, 0.02];
       // Low under the engine: the steering rack passes above.
-      exhaust = [exManifold, down, [frontAxle - 0.02, underY - 0.01, 0.02], [catalyst[0] + 0.24, underY - 0.005, 0.02], catalyst, middle, [rearAxle + 0.25, underY + 0.02, -0.05], [rearAxle - 0.1, clear + 0.2, -0.1], rearMuffler, tail];
+      exhaust = [exManifold, down, [under - 0.02, underY - 0.01, 0.02], [catalyst[0] + 0.24, underY - 0.005, 0.02], catalyst, middle, ...(narrowRear ? [[rearAxle + radius + 0.12, underY + 0.02, -0.05], [rearAxle + 0.1, underY + 0.02, besideRear]] as Vec3[] : [[rearAxle + 0.25, underY + 0.02, -0.05], [rearAxle - 0.1, clear + 0.2, -0.1]] as Vec3[]), rearMuffler, tail];
     } else {
       // Beside an engine across the car, behind the shafts beside the
       // gearbox of a mid engine, beside the block of one at the back.
       const x = across ? engineCenter[0] - 0.05 : a.engine === EngineLayout.Mid ? Math.max(rearAxle - 0.3, rearMuffler[0] + 0.32) : rearMuffler[0] + 0.29;
       const z = across ? acrossZ - halfBlock - 0.1 : a.engine === EngineLayout.Mid ? -0.33 : -0.49;
-      catalyst = [x, underY + 0.05, Math.max(z, 0.07 - rearArch)];
+      catalyst = narrowRear ? [rearAxle + 0.1, underY + 0.05, besideRear - 0.03] : [x, underY + 0.05, Math.max(z, 0.07 - rearArch)];
       middle = rearMuffler;
       exhaust = [exManifold, [exManifold[0] - 0.1, underY + 0.1, exManifold[2]], catalyst, rearMuffler, tail];
     }
@@ -1164,7 +1195,7 @@ export function buildLayout(input: XrayInput): CarLayout {
     tubes.push(pipe);
     parts.push(cylinder("catalyst", "drivetrain", "exhaust", "x", catalyst, 0.32, 0.13, [CarZone.Exhaust]));
     if (middle !== rearMuffler) parts.push(cylinder("middle-silencer", "drivetrain", "exhaust", "x", middle, 0.36, 0.11, [CarZone.Exhaust]));
-    parts.push(cylinder("rear-silencer", "drivetrain", "exhaust", "z", rearMuffler, Math.min(0.6, 2 * (Math.abs(wheels[2]!.center[2]) - tyre / 2 - 0.12)), 0.2, [CarZone.Exhaust]));
+    parts.push(cylinder("rear-silencer", "drivetrain", "exhaust", "z", rearMuffler, narrowRear ? 0.24 : Math.min(0.6, 2 * (Math.abs(rearWheel.center[2]) - tyre / 2 - 0.12)), 0.2, [CarZone.Exhaust]));
     anchors.exhaust = catalyst;
     if (input.turbo) {
       const turbo: Vec3 = two
@@ -1195,13 +1226,15 @@ export function buildLayout(input: XrayInput): CarLayout {
   const rearDriven = a.driven !== DrivenAxles.Front;
   const motors: Vec3[] = [];
   if (a.frontMotor) motors.push([frontAxle + (combustion ? 0 : 0.02), radius + 0.02, combustion ? gearboxCenter[2] - 0.2 : 0]);
-  if (a.rearMotor) motors.push([rearAxle + (combustion && a.engine !== EngineLayout.Rear && a.engine !== EngineLayout.Mid ? 0 : 0.25), radius + 0.02, 0]);
+  if (a.rearMotor) motors.push([rearAxle + (combustion && a.engine !== EngineLayout.Rear && a.engine !== EngineLayout.Mid ? 0 : 0.25) + (narrowRear ? radius : 0), radius + 0.02, 0]);
   if (frontDriven) halfShafts(frontAxle, combustion && a.engine === EngineLayout.FrontTransverse ? [frontAxle, radius, gearboxCenter[2] * 0.6] : diffAt(frontAxle));
-  if (rearDriven) halfShafts(rearAxle, diffAt(rearAxle));
+  // One wheel, or two on a stiff axle: a chain at the wheel's right side.
+  if (rearDriven && narrowRear) tubes.push({ id: "chain", layer: "drivetrain", points: chainLoop(rearAxle, rearDrive, radius, loneRear ? -(tyre / 2 + 0.035) : 0), radius: 0.008, material: "metal", zones: [CarZone.Gearbox], explode: [0, 0.05, -0.3] });
+  else if (rearDriven) halfShafts(rearAxle, diffAt(rearAxle));
   if (combustion && rearDriven && (a.engine === EngineLayout.FrontLongitudinal || a.engine === EngineLayout.FrontTransverse)) {
     const start: Vec3 = a.engine === EngineLayout.FrontLongitudinal ? [gearboxCenter[0] - 0.3, gearboxCenter[1], 0] : [gearboxCenter[0], radius, 0];
-    tubes.push({ id: "prop-shaft", layer: "drivetrain", points: [start, [rearAxle + 0.15, radius, 0]], radius: 0.035, material: "metal", zones: [CarZone.Gearbox] });
-    parts.push(box("rear-diff", "drivetrain", "gearbox", [rearAxle, radius, 0], [0.24, 0.22, 0.26], [CarZone.Gearbox]));
+    tubes.push({ id: "prop-shaft", layer: "drivetrain", points: [start, [rearDrive + 0.15, radius, 0]], radius: 0.035, material: "metal", zones: [CarZone.Gearbox] });
+    parts.push(box("rear-diff", "drivetrain", "gearbox", [rearDrive, radius, 0], [0.24, 0.22, 0.26], [CarZone.Gearbox]));
   }
   if (combustion && a.engine === EngineLayout.FrontLongitudinal && frontDriven) {
     parts.push(box("front-diff", "drivetrain", "gearbox", [frontAxle, radius, 0], [0.2, 0.2, 0.24], [CarZone.Gearbox]));
@@ -1219,7 +1252,7 @@ export function buildLayout(input: XrayInput): CarLayout {
     anchors.cooling = [engineCenter[0] + freeEnd * halfBlock, engineCenter[1] + 0.3, engineCenter[2]];
   } else {
     // In the nose, just ahead of an engine that sits in front.
-    const radiatorX = Math.min(hull.front - 0.3, frontEngine ? engineCenter[0] + (across ? (two ? 0.5 : 0.48) : halfBlock + 0.17) : hull.front - 0.3);
+    const radiatorX = Math.min(hull.front - 0.3, frontEngine ? engineCenter[0] + (across ? (two ? 0.5 : 0.48) : halfBlock + 0.17) : hull.front - 0.3, loneFront ? frontAxle - radius - 0.06 : Infinity);
     const radiatorU = hull.station(radiatorX);
     const radH = Math.min(0.32, (hull.top(radiatorU) - hull.bottom(radiatorU)) * 0.45);
     const radY = (hull.top(radiatorU) + hull.bottom(radiatorU)) / 2 - 0.02;
@@ -1242,7 +1275,7 @@ export function buildLayout(input: XrayInput): CarLayout {
     // On a ladder frame the tank hangs outside the right rail between the
     // axles; in a unit body it sits in the middle in front of the rear axle.
     const framed = shape.frame && wheelbase > 2.3;
-    const tankX = framed ? (frontAxle + rearAxle) / 2 - 0.25 : a.engine === EngineLayout.Mid || a.engine === EngineLayout.Rear ? frontAxle - 0.35 : rearAxle + 0.38;
+    const tankX = framed ? (frontAxle + rearAxle) / 2 - 0.25 : a.engine === EngineLayout.Mid || a.engine === EngineLayout.Rear ? frontAxle - (loneFront ? radius + 0.3 : 0.35) : rearAxle + (narrowRear ? radius + 0.62 : 0.38);
     const tankZ = framed ? -(frameHalf + 0.27) : 0;
     const tank = clampInside(hull, [tankX, clear + 0.17, tankZ], 0.1);
     parts.push(box("fuel-tank", "energy", "fuel", tank, framed ? [0.8, 0.26, 0.4] : [0.5, 0.22, Math.min(0.92, track * 0.62)], [CarZone.FuelTank]));
@@ -1260,8 +1293,11 @@ export function buildLayout(input: XrayInput): CarLayout {
     anchors.fuel = [tank[0], tank[1] + 0.13, tank[2]];
   }
   if (a.battery === TractionBattery.Floor) {
-    const len = wheelbase - 0.55;
-    const pack: Vec3 = [(frontAxle + rearAxle) / 2 - 0.05, clear + 0.08, 0];
+    // Between the axles, clear of a wheel in the middle.
+    const from = rearAxle + (narrowRear ? radius + 0.08 : 0.225);
+    const to = frontAxle - (loneFront ? radius + 0.08 : 0.325);
+    const len = to - from;
+    const pack: Vec3 = [(from + to) / 2, clear + 0.08, 0];
     parts.push(box("hv-battery", "energy", "battery", pack, [len, 0.12, Math.min(track * 0.92, W - 0.3)], [CarZone.Electrics]));
     anchors.hv = [pack[0], pack[1] + 0.08, pack[2]];
   } else if (a.battery === TractionBattery.Hybrid || a.battery === TractionBattery.PlugIn) {
@@ -1472,6 +1508,19 @@ export function buildLayout(input: XrayInput): CarLayout {
 // Half the distance between the rails of a ladder frame.
 const FRAME_HALF = 0.43;
 
+// The rear track of a pair of wheels under the tail: 520 mm on an Isetta.
+const CLOSE_TRACK = 0.52;
+
+// A chain at height y round the sprockets of a wheel at x0 and of the drive
+// ahead of it at x1, as a closed line.
+function chainLoop(x0: number, x1: number, y: number, z: number): Vec3[] {
+  const arc = (x: number, r: number, from: number) => Array.from({ length: 9 }, (_, i): Vec3 => {
+    const q = from + (i / 8) * Math.PI;
+    return [x + Math.cos(q) * r, y + Math.sin(q) * r, z];
+  });
+  return [...arc(x0, 0.07, Math.PI / 2), ...arc(x1, 0.045, -Math.PI / 2)];
+}
+
 // What the body has besides the hull: a pickup's open bed (floor, side
 // walls flush with the envelope, tailgate, wheel tubs), the rails and cross
 // members of a ladder frame, the spare wheel on the tail door. The bodywork
@@ -1506,10 +1555,12 @@ function bodyExtras(hull: Hull, shape: Shape, frontAxle: number, rearAxle: numbe
     // at the axles and between them, under the floor.
     const from = Math.max(hull.rear + 0.15, rearAxle - (rearAxle - hull.rear) * 0.85);
     // Under the floor, ending behind the bumper where the nose lifts.
-    const to = Math.min(hull.front - 0.35, frontAxle + 0.3);
+    // It ends behind a single front wheel too.
+    const lone = shape.wheels === "one-front";
+    const to = lone ? frontAxle - radius - 0.03 : Math.min(hull.front - 0.35, frontAxle + 0.3);
     const railY = clear + 0.2;
     for (const side of [1, -1]) out.push(box(`frame-rail-${side}`, "body", "metal", [(from + to) / 2, railY, side * frameHalf], [to - from, 0.13, 0.05]));
-    for (const [i, x] of [to - 0.05, frontAxle - radius - 0.2, (frontAxle + rearAxle) / 2, rearAxle + radius + 0.15, from + 0.05].entries()) {
+    for (const [i, x] of [to - 0.05, frontAxle - radius - (lone ? 0.45 : 0.2), (frontAxle + rearAxle) / 2, rearAxle + radius + 0.15, from + 0.05].entries()) {
       out.push(box(`frame-cross-${i}`, "body", "metal", [x, railY, 0], [0.06, 0.08, 2 * frameHalf]));
     }
   }
