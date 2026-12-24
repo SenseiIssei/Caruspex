@@ -149,6 +149,9 @@ export interface Commands {
   // there is none or the user has read about it (garage_damaged_seen).
   garage_damaged: Cmd<None, string | null>;
   garage_damaged_seen: Cmd<None, void>;
+  // The same for the settings file, which the defaults have replaced.
+  settings_damaged: Cmd<None, string | null>;
+  settings_damaged_seen: Cmd<None, void>;
   // Garage, settings, crash and test reports. Returns the files that could not
   // be deleted. Only through deleteAllData (state/deleteData.ts).
   delete_all_data: Cmd<None, string[]>;
