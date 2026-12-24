@@ -1,6 +1,7 @@
 //! Interfaces that hand over raw CAN frames instead of speaking ELM327:
 //! SAE J2534 PassThru devices, SLCAN/Lawicel sticks (CANable, USBtin,
-//! CANUSB) and SocketCAN on Linux. [`CanElm`] puts an ELM327 front end on top
+//! CANUSB), candleLight sticks ([`crate::gs_usb`]), GVRET boards
+//! ([`crate::gvret`]) and SocketCAN on Linux. [`CanElm`] puts an ELM327 front end on top
 //! of them, with the ISO-TP framing (ISO 15765-2) done here, so OBD, UDS, the
 //! BMW addressing and listening to broadcast frames work through every one
 //! of them exactly as through an ELM327.
@@ -10,8 +11,9 @@ use std::sync::{Arc, Mutex, MutexGuard};
 
 use caruspex_i18n::l;
 use caruspex_link::timing::now_ms;
-use caruspex_link::{ByteStream, IsoTpBatch, IsoTpRequest, Transport};
+use caruspex_link::{ByteStream, IsoTpBatch, IsoTpRequest, TcpTransport, Transport};
 
+use crate::bit_rate::{RateLink, RateWish, StartError, settle};
 use crate::elm_front::{self, ElmBackend, ElmFront, first_frame_pci, length_line};
 use crate::text::{atoi, is_hex, strtol_hex};
 
@@ -22,6 +24,21 @@ pub struct CanFrame {
     pub extended: bool,
     /// 0 to 8 bytes; up to 64 on a CAN FD link.
     pub data: Vec<u8>,
+}
+
+/// The smallest CAN FD data length that holds `n` bytes (DLC 9 to 15 are
+/// 12, 16, 20, 24, 32, 48 and 64 bytes).
+pub(crate) fn fd_length(n: usize) -> usize {
+    match n {
+        0..=8 => n,
+        9..=12 => 12,
+        13..=16 => 16,
+        17..=20 => 20,
+        21..=24 => 24,
+        25..=32 => 32,
+        33..=48 => 48,
+        _ => 64,
+    }
 }
 
 /// One CAN interface at a fixed bit rate.
@@ -228,6 +245,12 @@ impl CanElm {
             flow_header: None,
             monitoring: false,
         }
+    }
+
+    /// The bit rate the interface runs at. Not always the one asked for: a
+    /// stick that heard the bus at another one uses that.
+    pub fn bitrate(&self) -> u32 {
+        self.bitrate
     }
 
     /// The CAN interface underneath, for VAG TP 2.0 next to the ELM front end.
@@ -940,6 +963,16 @@ pub fn probe_slcan(serial: &mut dyn Transport) -> Option<String> {
         .then(|| version.iter().map(|&b| b as char).collect())
 }
 
+/// How an SLCAN adapter took a command.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Reply {
+    Done,
+    /// BEL.
+    Refused,
+    /// Some firmwares never answer.
+    Nothing,
+}
+
 impl SlcanLink {
     pub fn new(serial: Box<dyn Transport>) -> Self {
         Self {
@@ -950,70 +983,33 @@ impl SlcanLink {
         }
     }
 
-    /// Sends a command; false if the adapter answered BEL.
-    fn command(&mut self, text: &str) -> bool {
+    fn command(&mut self, text: &str) -> Reply {
         self.serial.write(format!("{text}\r").as_bytes());
         let mut got = Vec::new();
         let deadline = now_ms() + 300;
         while now_ms() < deadline {
             got.extend_from_slice(&self.serial.read(30));
-            if find(&got, b'\r').is_some() || find(&got, 0x07).is_some() {
-                break;
+            if find(&got, 0x07).is_some() {
+                return Reply::Refused;
+            }
+            if find(&got, b'\r').is_some() {
+                return Reply::Done;
             }
         }
-        find(&got, 0x07).is_none()
+        Reply::Nothing
+    }
+
+    /// Whether an SLCAN adapter is on the port; asked once.
+    fn known(&mut self) -> bool {
+        if self.version.is_empty() {
+            self.version = probe_slcan(self.serial.as_mut()).unwrap_or_default();
+        }
+        !self.version.is_empty()
     }
 
     /// Sets the bit rate and opens the channel. `Err` with the reason.
     pub fn open(&mut self, bitrate: u32) -> Result<(), String> {
-        const RATES: [(u32, char); 9] = [
-            (10000, '0'),
-            (20000, '1'),
-            (50000, '2'),
-            (100000, '3'),
-            (125000, '4'),
-            (250000, '5'),
-            (500000, '6'),
-            (800000, '7'),
-            (1000000, '8'),
-        ];
-        let Some(code) = RATES
-            .iter()
-            .find(|(rate, _)| *rate == bitrate)
-            .map(|(_, c)| *c)
-        else {
-            return Err(l(
-                "Diese Bitrate kennt SLCAN nicht.",
-                "SLCAN does not know this bit rate.",
-            )
-            .into());
-        };
-        let Some(version) = probe_slcan(self.serial.as_mut()) else {
-            return Err(l(
-                "Der Anschluss antwortet nicht wie ein SLCAN-Adapter (CANable, USBtin, CANUSB).",
-                "The port does not answer like an SLCAN adapter (CANable, USBtin, CANUSB).",
-            )
-            .into());
-        };
-        self.version = version;
-        self.command("C"); // closed first, so the bit rate can be set
-        if !self.command(&format!("S{code}")) {
-            return Err(l(
-                "Der Adapter nimmt die Bitrate nicht an.",
-                "The adapter refuses the bit rate.",
-            )
-            .into());
-        }
-        self.command("Z0"); // no time stamps
-        if !self.command("O") {
-            return Err(l(
-                "Der CAN-Kanal lässt sich nicht öffnen.",
-                "The CAN channel cannot be opened.",
-            )
-            .into());
-        }
-        self.open = true;
-        Ok(())
+        self.start(bitrate, false).map_err(StartError::text)
     }
 
     fn parse_line(b: &[u8]) -> Option<CanFrame> {
@@ -1046,6 +1042,78 @@ impl SlcanLink {
             // strtol per byte, as the C++ version reads them
             data: data.chunks(2).map(|pair| strtol_hex(pair) as u8).collect(),
         })
+    }
+}
+
+impl RateLink for SlcanLink {
+    fn start(&mut self, bitrate: u32, listen_only: bool) -> Result<(), StartError> {
+        const RATES: [(u32, char); 9] = [
+            (10000, '0'),
+            (20000, '1'),
+            (50000, '2'),
+            (100000, '3'),
+            (125000, '4'),
+            (250000, '5'),
+            (500000, '6'),
+            (800000, '7'),
+            (1000000, '8'),
+        ];
+        let Some((_, code)) = RATES.iter().find(|(rate, _)| *rate == bitrate) else {
+            return Err(StartError::BitRate(
+                l(
+                    "Diese Bitrate kennt SLCAN nicht.",
+                    "SLCAN does not know this bit rate.",
+                )
+                .into(),
+            ));
+        };
+        if !self.known() {
+            return Err(StartError::Failed(
+                l(
+                    "Der Anschluss antwortet nicht wie ein SLCAN-Adapter (CANable, USBtin, CANUSB).",
+                    "The port does not answer like an SLCAN adapter (CANable, USBtin, CANUSB).",
+                )
+                .into(),
+            ));
+        }
+        // Closed first, so the bit rate can be set.
+        let closed = self.command("C");
+        self.open = false;
+        self.serial.flush_input();
+        self.buffer.clear();
+        // One that answers nothing would not say either whether it only
+        // listens.
+        if listen_only && closed == Reply::Nothing {
+            return Err(StartError::NoListening);
+        }
+        if self.command(&format!("S{code}")) == Reply::Refused {
+            return Err(StartError::BitRate(
+                l(
+                    "Der Adapter nimmt die Bitrate nicht an.",
+                    "The adapter refuses the bit rate.",
+                )
+                .into(),
+            ));
+        }
+        self.command("Z0"); // no time stamps
+        if listen_only {
+            // "L" opens the channel without taking part in the bus. Only a
+            // clear yes counts: nothing may be guessed here.
+            if self.command("L") != Reply::Done {
+                self.command("C");
+                return Err(StartError::NoListening);
+            }
+        } else if self.command("O") == Reply::Refused {
+            return Err(StartError::Failed(
+                l(
+                    "Der CAN-Kanal lässt sich nicht öffnen.",
+                    "The CAN channel cannot be opened.",
+                )
+                .into(),
+            ));
+        }
+        self.open = true;
+        Ok(())
     }
 }
 
@@ -1309,10 +1377,15 @@ impl CanVendor {
     }
 }
 
-/// The channels of PCAN-Basic and Kvaser CANlib that have hardware behind
-/// them; empty when the libraries are not installed or not on Windows.
+/// The candleLight sticks that are plugged in (Windows and macOS), and the
+/// channels of PCAN-Basic and Kvaser CANlib that have hardware behind them;
+/// those are empty when the libraries are not installed or not on Windows.
 pub fn can_vendor_channels() -> Vec<VendorChannel> {
-    let mut out = vendor_channels_in(CanVendor::Pcan, CanVendor::Pcan.library());
+    let mut out = crate::gs_usb::channels();
+    out.extend(vendor_channels_in(
+        CanVendor::Pcan,
+        CanVendor::Pcan.library(),
+    ));
     out.extend(vendor_channels_in(
         CanVendor::Kvaser,
         CanVendor::Kvaser.library(),
@@ -1370,17 +1443,76 @@ pub fn open_vendor_can(
 /// or a fake in the tests.
 pub type SerialOpener<'a> = &'a dyn Fn(&str, u32) -> Result<Box<dyn Transport>, String>;
 
-/// "slcan:COM5", "slcan:/dev/ttyACM0", "socketcan:can0", "j2534:<dll path or
-/// device name>", "pcan:USB1", "kvaser:0"; an optional "@250000" sets the bit rate (500000 if left out).
-/// "+fd" right before the bit rate ("socketcan:can0+fd@500000") switches CAN
-/// FD on, for SocketCAN and J2534 devices that have it.
-/// Returns the ELM front end, or the reason. SLCAN opens its port at
-/// 115200 baud through `open_serial`.
+/// The TCP port of GVRET boards.
+const GVRET_TCP_PORT: u16 = 23;
+/// Bit rate of the serial side of a CAN stick. Real USB devices take any;
+/// boards with a serial converter in front (ESP32RET) run at the second.
+const STICK_BAUDS: [u32; 2] = [115_200, 1_000_000];
+
+/// Asks an open port which CAN stick is on it: GVRET first, because the "V"
+/// of SLCAN would switch such a board to another protocol.
+fn stick_on(serial: Box<dyn Transport>) -> Option<Box<dyn RateLink>> {
+    let serial = match crate::gvret::GvretLink::probe(serial) {
+        Ok(link) => return Some(Box::new(link)),
+        Err(serial) => serial,
+    };
+    let mut slcan = SlcanLink::new(serial);
+    slcan.known().then(|| Box::new(slcan) as Box<dyn RateLink>)
+}
+
+/// The CAN stick on a serial port, whichever of the open protocols it
+/// speaks. `Ok(None)`: the port opened, but no stick is there.
+fn stick_on_port(
+    port: &str,
+    open_serial: SerialOpener<'_>,
+) -> Result<Option<Box<dyn RateLink>>, String> {
+    for (n, baud) in STICK_BAUDS.into_iter().enumerate() {
+        let serial = match open_serial(port, baud) {
+            Ok(serial) => serial,
+            Err(error) if n == 0 => return Err(error),
+            Err(_) => break, // a port without the fast rate
+        };
+        if let Some(stick) = stick_on(serial) {
+            return Ok(Some(stick));
+        }
+    }
+    Ok(None)
+}
+
+/// Finds the bit rate and puts the ELM front end on top.
+fn front_on(mut link: Box<dyn RateLink>, wish: RateWish) -> Result<CanElm, String> {
+    let bitrate = settle(link.as_mut(), wish)?;
+    let name = format!("{} ({} kbit/s)", link.name(), bitrate / 1000);
+    Ok(CanElm::new(link, name, bitrate))
+}
+
+/// Looks for a CAN stick on a serial port nobody chose (the search for an
+/// adapter). `None`: none there. Nothing is sent onto the bus unless its
+/// bit rate was heard, see [`RateWish::Heard`].
+pub fn find_can_stick(port: &str, open_serial: SerialOpener<'_>) -> Option<Result<CanElm, String>> {
+    let stick = stick_on_port(port, open_serial).ok()??;
+    Some(front_on(stick, RateWish::Heard))
+}
+
+/// "stick:COM5" (GVRET or SLCAN, whichever answers), "slcan:COM5",
+/// "slcan:/dev/ttyACM0", "net:192.168.4.1:23" (the same two over Wi-Fi),
+/// "gsusb:<serial number>" (candleLight), "socketcan:can0", "j2534:<dll path or
+/// device name>", "pcan:USB1", "kvaser:0"; an optional "@250000" sets the bit
+/// rate (500000 if left out). "+fd" right before the bit rate
+/// ("socketcan:can0+fd@500000") switches CAN FD on, for SocketCAN, J2534 and
+/// candleLight devices that have it.
+/// Returns the ELM front end, or the reason. Sticks that can listen do that
+/// first and use the bit rate they heard ([`CanElm::bitrate`]); "@auto"
+/// refuses to send if they heard nothing.
 pub fn open_can_interface(spec: &str, open_serial: SerialOpener<'_>) -> Result<CanElm, String> {
     let mut target = spec;
     let mut bitrate: i64 = 500000;
+    let mut heard_only = false;
     if let Some(at) = spec.rfind('@') {
-        bitrate = i64::from(atoi(&spec.as_bytes()[at + 1..]) as i32);
+        heard_only = &spec[at + 1..] == "auto";
+        if !heard_only {
+            bitrate = i64::from(atoi(&spec.as_bytes()[at + 1..]) as i32);
+        }
         target = &spec[..at];
     }
     let (target, fd) = match target.strip_suffix("+fd") {
@@ -1393,22 +1525,59 @@ pub fn open_can_interface(spec: &str, open_serial: SerialOpener<'_>) -> Result<C
     };
     // The link says "CAN FD" in its name itself.
     let rate = format!(" ({} kbit/s)", bitrate / 1000);
-    if fd && !matches!(kind, "socketcan" | "j2534") {
+    if fd && !matches!(kind, "socketcan" | "j2534" | "gsusb") {
         return Err(l(
-            "CAN FD geht hier nur über SocketCAN und J2534-Geräte.",
-            "CAN FD works only through SocketCAN and J2534 devices here.",
+            "CAN FD geht hier nur über SocketCAN, J2534-Geräte und candleLight-Sticks.",
+            "CAN FD works only through SocketCAN, J2534 devices and candleLight sticks here.",
         )
         .into());
     }
     // As the C++ version passes it on: a negative rate wraps around.
     let bitrate = bitrate as u32;
+    let wish = if heard_only {
+        RateWish::Heard
+    } else {
+        RateWish::Chosen(bitrate)
+    };
 
     let link: Box<dyn CanLink> = match kind {
         "slcan" => {
             let serial = open_serial(place, 115200)?;
-            let mut slcan = SlcanLink::new(serial);
-            slcan.open(bitrate)?;
-            Box::new(slcan)
+            return front_on(Box::new(SlcanLink::new(serial)), wish);
+        }
+        "stick" => {
+            return match stick_on_port(place, open_serial)? {
+                Some(stick) => front_on(stick, wish),
+                None => Err(l(
+                    "An diesem Anschluss antwortet kein CAN-Stick (SLCAN oder GVRET). Ist es der richtige Anschluss? Ein CANable mit candleLight-Firmware steht mit eigenem Namen in der Liste.",
+                    "No CAN stick (SLCAN or GVRET) answers on this port. Is it the right port? A CANable with the candleLight firmware is in the list under its own name.",
+                )
+                .into()),
+            };
+        }
+        "net" => {
+            let (host, port) = match place.rsplit_once(':') {
+                Some((host, port)) => (host, port.parse().unwrap_or(GVRET_TCP_PORT)),
+                None => (place, GVRET_TCP_PORT),
+            };
+            let mut tcp = TcpTransport::new();
+            tcp.open(host, port)?;
+            return match stick_on(Box::new(tcp)) {
+                Some(stick) => front_on(stick, wish),
+                None => Err(l(
+                    "Unter dieser Adresse antwortet kein CAN-Interface (GVRET oder SLCAN). Ein ELM327-Adapter gehört unter \"WLAN\".",
+                    "No CAN interface (GVRET or SLCAN) answers at this address. An ELM327 adapter belongs under \"Wi-Fi\".",
+                )
+                .into()),
+            };
+        }
+        "gsusb" => return front_on(Box::new(crate::gs_usb::open(place, fd)?), wish),
+        "socketcan" | "j2534" | "pcan" | "kvaser" if heard_only => {
+            return Err(l(
+                "Für dieses CAN-Interface bitte die Bitrate wählen.",
+                "Please choose the bit rate for this CAN interface.",
+            )
+            .into());
         }
         "socketcan" => open_socket_can_with(if place.is_empty() { "can0" } else { place }, fd)?,
         "j2534" => open_j2534_with(&j2534_library(place), bitrate, fd)?,

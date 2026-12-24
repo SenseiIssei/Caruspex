@@ -111,6 +111,14 @@ pub(super) fn open_serial_port(
     })
 }
 
+/// Opens a serial port for a CAN stick; the bit rate of the bus is not
+/// decided here.
+pub(super) fn open_serial_transport(device: &str, baud: u32) -> Result<Box<dyn Transport>, String> {
+    let mut port = SerialTransport::new();
+    port.open(device, baud)?;
+    Ok(Box::new(port))
+}
+
 impl Worker {
     /// Disconnect was asked for while something runs.
     pub(super) fn interrupted(&self) -> bool {

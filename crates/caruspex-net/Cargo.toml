@@ -17,6 +17,11 @@ caruspex-j2534.workspace = true
 libloading.workspace = true
 winreg = "0.56.0"
 
+# CAN sticks with the candleLight firmware straight over USB. Linux has a
+# driver for them in the kernel (SocketCAN).
+[target.'cfg(any(windows, target_os = "macos"))'.dependencies]
+nusb = { version = "0.2.10", default-features = false }
+
 [target.'cfg(target_os = "linux")'.dependencies]
 libc = "0.2.191"
 

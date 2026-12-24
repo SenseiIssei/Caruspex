@@ -1,0 +1,21 @@
+{
+ "c-can-sticks-1": "Un altro programma sta usando la chiavetta CAN. Scollegala lì e collegati di nuovo.",
+ "c-can-sticks-2": "Qui CAN FD funziona solo con SocketCAN, dispositivi J2534 e chiavette candleLight.",
+ "c-can-sticks-3": "Chiavetta CAN trovata: %1",
+ "c-can-sticks-4": "Chiavetta CAN trovata, ma non può limitarsi ad ascoltare. Senza una velocità nota Caruspex non invia nulla. Scegli tu la chiavetta e la velocità in \"Interfaccia CAN\" (quasi tutte le auto: 500 kbit/s).",
+ "c-can-sticks-5": "Chiavetta CAN trovata, ma sul bus non si sente nulla. Senza una velocità nota Caruspex non invia nulla. Accendi il quadro oppure scegli tu la chiavetta e la velocità in \"Interfaccia CAN\" (quasi tutte le auto: 500 kbit/s).",
+ "c-can-sticks-6": "A questo indirizzo non risponde nessuna interfaccia CAN (GVRET o SLCAN). Un adattatore ELM327 va sotto \"Wi-Fi\".",
+ "c-can-sticks-7": "Su questa porta non risponde nessuna chiavetta CAN (SLCAN o GVRET). È la porta giusta? Una CANable con firmware candleLight è nell'elenco con il proprio nome.",
+ "c-can-sticks-8": "Nessuna chiavetta CAN con firmware candleLight (CANable, CANtact) trovata sull'USB.",
+ "c-can-sticks-9": "Su Linux il kernel ha un proprio driver per le chiavette candleLight: compaiono come interfaccia SocketCAN (can0).",
+ "c-can-sticks-10": "Scegli la velocità per questa interfaccia CAN.",
+ "c-can-sticks-11": "Impossibile aprire la chiavetta CAN: ",
+ "c-can-sticks-12": "La chiavetta CAN non risponde come un dispositivo candleLight. Se staccarla e riattaccarla non aiuta, contiene un altro firmware.",
+ "c-can-sticks-13": "La chiavetta CAN non supporta questa velocità.",
+ "c-can-sticks-14": "La chiavetta CAN non accetta il comando: ",
+ "c-can-sticks-15": "L'interfaccia GVRET non risponde più.",
+ "c-can-sticks-16": "Sul bus CAN c'è traffico, ma non è leggibile a nessuna velocità nota. Perciò Caruspex non invia nulla. CAN-H e CAN-L sono collegati correttamente e non c'è un secondo dispositivo sul bus?",
+ "c-can-sticks-17": "Questa interfaccia CAN non può limitarsi ad ascoltare.",
+ "c-can-sticks-18": "Questa chiavetta CAN non ha CAN FD.",
+ "c-can-sticks-19": "Windows usa per questa chiavetta CAN un driver diverso da WinUSB. Disinstalla il dispositivo in Gestione dispositivi (con il driver) e ricollegalo."
+}

@@ -21,7 +21,7 @@ that says more.
 | `caruspex-link` | The ways to an adapter: the `Transport`, `ByteStream`, `FrameLink` and `MessageLink` traits, serial with USB detection, TCP, Bluetooth LE and classic Bluetooth, the K-line, the ELM327 driver with the STN extras, the adapter check. |
 | `caruspex-j2534` | SAE J2534 PassThru drivers, and the 32-bit helper program `caruspex-j2534-bridge` for 32-bit drivers on Windows. |
 | `caruspex-protocols` | The diagnosis protocols: OBD-II, UDS with the control unit scan, KWP1281, KWP2000, the VAG K-line, KWP2000 over VAG TP 2.0, BMW on the K-line, SAE J1939 for trucks. |
-| `caruspex-net` | BMW ENET (HSFZ), DoIP and raw CAN interfaces (SLCAN, SocketCAN, J2534, PCAN, Kvaser) with their own ISO-TP, each ending in something that answers like an ELM327. Also VAG TP 2.0, J1939 on raw CAN and CAN signals for listening. |
+| `caruspex-net` | BMW ENET (HSFZ), DoIP and raw CAN interfaces (SLCAN, GVRET, candleLight, SocketCAN, J2534, PCAN, Kvaser) with their own ISO-TP, each ending in something that answers like an ELM327. Also VAG TP 2.0, J1939 on raw CAN and CAN signals for listening. |
 | `caruspex-record` | Recordings and replay, "Share recording", custom PIDs with Torque equations, the built-in PID packs, JSON output. |
 | `caruspex-analysis` | Health check, battery test, readiness, drive cycles, trip computer, performance timer, comparison of two drives. |
 | `caruspex-advice` | "What should I do now?" from faults, readiness, health check and live values, and the checklist of the connection assistant. |

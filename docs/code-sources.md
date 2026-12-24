@@ -381,3 +381,15 @@ The Saab 9-3 from 2003 on refuses service 19 (7F 19 11). After that refusal the 
 - Nothing else of service A9 is ever sent, and nothing is cleared or changed.
 
 Size: the command line program grows by 26 KB (9,990,144 to 10,016,256 bytes), its private memory in use stays at about 1 MB; the lists are constant tables.
+
+## Protocols of CAN sticks
+
+Date: 2026-12-24. Only the protocol was taken as facts (numbers of requests, order of bytes); the code is Caruspex's own. Nothing was tried with a real stick yet, only against devices rebuilt in the tests.
+
+| Source | Terms | Used for |
+|---|---|---|
+| [candleLight_fw](https://github.com/candle-usb/candleLight_fw) (c472b91232): `gs_usb.h`, `usbd_gs_can.c`, `can_common.c`, `config.h` | MIT, Copyright (c) 2016 Hubert Denkmair | CANable, CANtact and other sticks with this firmware (`crates/caruspex-net/src/gs_usb.rs`) |
+| [ESP32RET](https://github.com/collin80/ESP32RET) (8865547d17), [M2RET](https://github.com/collin80/M2RET), [SavvyCAN](https://github.com/collin80/SavvyCAN) (39045e315d) | MIT, Copyright (c) Collin Kidder | GVRET over USB and Wi-Fi (`crates/caruspex-net/src/gvret.rs`) |
+| Lawicel CANUSB manual | Public document of the maker, facts only | "L", opening the channel to listen only (SLCAN) |
+
+Looked at and left alone: the WiCAN firmware (GPL-3.0), python-can (LGPL-3.0), `gs_usb.c` of the Linux kernel (GPL-2.0) and the firmwares of the CANable maker (licence unclear). The Intrepid library libicsneo has a clause that allows it with Intrepid's own hardware only.
