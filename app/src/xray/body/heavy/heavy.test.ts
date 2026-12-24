@@ -42,6 +42,10 @@ const KINDS: [string, () => CarLayout][] = [
   ["tractor", () => layoutOf({ car: "MAN|TGX|II" })],
   ["rigid truck", () => layoutOf({ car: "MAN|TGS|II" })],
   ["small truck", () => sized("MAN|TGX|II|rigid", [8200, 2300, 2900])],
+  ["light truck", () => layoutOf({ car: "Fuso|Canter|FE5/FE6" })],
+  ["tiny truck", () => layoutOf({ car: "Multicar|M21|I" })],
+  ["low bonneted truck", () => layoutOf({ car: "IFA|H 3 A|I" })],
+  ["small bus", () => layoutOf({ car: "Hino|Liesse|I" })],
   ["bonneted tractor", () => layoutOf({ car: "Freightliner|Cascadia|II" })],
   ["bonneted rigid truck", () => layoutOf({ car: "Freightliner|Cascadia|II|rigid" })],
   ["city bus", () => layoutOf({ car: "MAN|TGX|II|citybus" })],
@@ -87,7 +91,7 @@ describe("the body of a heavy vehicle", () => {
     expect(openEdges(forms[0]!), "holes").toBe(0);
     check(name, layout, [...model.panels, ...model.left, ...model.right]);
     const finishes = new Set(model.panels.map((p) => p.finish));
-    const bus = name === "city bus" || name === "coach";
+    const bus = name.endsWith("bus") || name === "coach";
     for (const f of ["paint", "glass", "trim", "lamp", "opening", ...(bus ? ["taillamp"] : [])] as Finish[]) expect(finishes.has(f), f).toBe(true);
     // Only a bus has a side with doors and one without.
     expect(model.left.length > 0 && model.right.length > 0).toBe(bus);
@@ -157,10 +161,14 @@ describe("the body of a heavy vehicle", () => {
     for (const car of trucks) {
       for (const kind of ["", "|tractor", "|rigid"]) {
         const layout = layoutOf({ car: car + kind });
+        // Drawn as a pickup.
+        if (!layout.heavy) continue;
         const input = bodyInput(layout);
-        const { kind: drawn, cab } = layout.heavy!;
-        const { L, W, H, frontAxle, rearAxles } = layout.heavy!.plan!;
-        const key = [drawn, cab, rearAxles.length, Math.round(L), Math.round(frontAxle - rearAxles[0]!), Math.round(W * 4), Math.round(H * 2)].join();
+        const { kind: drawn, cab } = layout.heavy;
+        const { L, W, H, frontAxle, rearAxles } = layout.heavy.plan!;
+        // The scale of a light truck changes nothing about its form.
+        const { above = 1 } = input.heavy!.scale ?? {};
+        const key = [drawn, cab, rearAxles.length, Math.round(L), Math.round(frontAxle - rearAxles[0]!), Math.round(W * 4), Math.round(H * 2), Math.round(above * 3)].join();
         if (seen.has(key)) continue;
         seen.add(key);
         const { panels, left, right } = buildHeavy(input, 0.03);

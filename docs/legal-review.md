@@ -403,3 +403,9 @@ macOS, Android). This is a technical review against the licence texts and source
     generator while it runs; only counts are written, and neither they nor any plate are in the repository. Not used:
     the recall pages of the German KBA, of the EU (Safety Gate) and of the British DVSA, for which no free licence
     for the data was found, and NHTSA's complaints for this purpose.
+19. **KWP1281 and KWP2000 on the K-line (2026-12-24).** kw1281test (github.com/gmenounos/kw1281test, MIT, Copyright
+    (c) 2021 Greg Menounos) was read for how these protocols work and is named in the comments of `kwp1281.rs` and
+    `kwp2000.rs`: header addresses, waiting times, blocks that VAG units send. Only facts of the protocol are used.
+    It was missing from this list. Read again at commit f7efeb42455a for issue 69: its
+    block reader does not know the repeated block start of the Climatronic, so that part rests on the bytes users
+    reported in issues 69 and 136 alone.
