@@ -87,5 +87,9 @@
  "c-advice-86": "Sin controlador el ordenador no muestra ningún puerto. Casi siempre falta el controlador del chip del cable (CH340, FTDI o CP210x), o el cable USB es solo de carga.",
  "c-advice-87": "Sin contacto ninguna unidad de control responde. Pon el contacto, el motor puede seguir apagado.",
  "c-advice-88": "Puedes seguir conduciendo, pero haz revisar los puntos de abajo en las próximas semanas.",
- "c-advice-89": "Modo principiante o profesional para este inicio"
+ "c-advice-89": "Modo principiante o profesional para este inicio",
+ "c-advice-90": "Conduce con cuidado y haz que lo revisen pronto.",
+ "c-advice-91": "Si el coche se va hacia un lado, el pedal del freno está blando o la dirección va dura, no sigas conduciendo.",
+ "c-advice-92": "El coche funciona, pero es posible que un airbag o un pretensor del cinturón no se active en un accidente. Haz que lo revisen pronto.",
+ "c-advice-93": "Puede esperar mientras los frenos y la dirección se noten normales."
 }

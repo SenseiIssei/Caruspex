@@ -87,5 +87,9 @@
  "c-advice-86": "Bez sterownika komputer nie pokazuje portu. Zwykle brakuje sterownika układu w kablu (CH340, FTDI lub CP210x) albo kabel USB służy tylko do ładowania.",
  "c-advice-87": "Bez zapłonu żaden sterownik nie odpowiada. Włącz zapłon, silnik może pozostać wyłączony.",
  "c-advice-88": "Możesz jechać dalej, ale w najbliższych tygodniach zleć sprawdzenie punktów poniżej.",
- "c-advice-89": "Tryb początkujący lub profesjonalny dla tego uruchomienia"
+ "c-advice-89": "Tryb początkujący lub profesjonalny dla tego uruchomienia",
+ "c-advice-90": "Jedź ostrożnie i wkrótce zleć sprawdzenie.",
+ "c-advice-91": "Jeśli auto ściąga na bok, pedał hamulca jest miękki albo kierownica chodzi ciężko, nie jedź dalej.",
+ "c-advice-92": "Auto jeździ, ale poduszka powietrzna lub napinacz pasa może nie zadziałać podczas wypadku. Wkrótce zleć sprawdzenie.",
+ "c-advice-93": "Może poczekać, dopóki hamulce i układ kierowniczy działają normalnie."
 }

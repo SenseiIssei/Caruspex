@@ -87,5 +87,9 @@
  "c-advice-86": "Sem driver o computador não mostra nenhuma porta. Normalmente falta o driver do chip do cabo (CH340, FTDI ou CP210x), ou o cabo USB é só de carga.",
  "c-advice-87": "Sem a ignição nenhuma central responde. Ligue a ignição, o motor pode ficar desligado.",
  "c-advice-88": "Você pode continuar dirigindo, mas mande ver os pontos abaixo nas próximas semanas.",
- "c-advice-89": "Modo iniciante ou profissional para esta execução"
+ "c-advice-89": "Modo iniciante ou profissional para esta execução",
+ "c-advice-90": "Dirija com cuidado e mande verificar em breve.",
+ "c-advice-91": "Se o carro puxar para um lado, o pedal do freio estiver mole ou a direção estiver pesada, não continue dirigindo.",
+ "c-advice-92": "O carro anda, mas um airbag ou pré-tensor do cinto pode não ser acionado em um acidente. Mande verificar em breve.",
+ "c-advice-93": "Pode esperar enquanto os freios e a direção parecerem normais."
 }

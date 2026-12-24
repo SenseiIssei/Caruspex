@@ -87,5 +87,9 @@
  "c-advice-86": "Tanpa driver komputer tidak menampilkan port. Biasanya driver untuk chip di kabel (CH340, FTDI atau CP210x) belum ada, atau kabel USB-nya hanya untuk mengisi daya.",
  "c-advice-87": "Tanpa kunci kontak tidak ada unit kontrol yang menjawab. Nyalakan kunci kontak, mesin boleh tetap mati.",
  "c-advice-88": "Anda bisa tetap berkendara, tetapi periksakan hal-hal di bawah dalam beberapa minggu ke depan.",
- "c-advice-89": "Mode pemula atau profesional untuk sesi ini"
+ "c-advice-89": "Mode pemula atau profesional untuk sesi ini",
+ "c-advice-90": "Berkendaralah dengan hati-hati dan segera periksakan.",
+ "c-advice-91": "Jika mobil menarik ke satu sisi, pedal rem terasa lembek, atau setir terasa berat, jangan lanjutkan berkendara.",
+ "c-advice-92": "Mobil bisa jalan, tetapi airbag atau pretensioner sabuk pengaman mungkin tidak bekerja saat kecelakaan. Segera periksakan.",
+ "c-advice-93": "Bisa menunggu selama rem dan setir terasa normal."
 }

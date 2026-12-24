@@ -402,6 +402,29 @@ fn a_fault_has_one_urgency() {
     assert_eq!(level("P0524", "intermittent"), Level::Critical);
 }
 
+// Nothing here may promise that the brakes, the steering or an airbag work.
+#[test]
+fn safety_parts_have_their_own_advice() {
+    let advice = |code, kind| super::health::dtc_safety(code, "", kind);
+    assert!(
+        advice("C0044", "stored")
+            .unwrap()
+            .contains("nicht weiterfahren")
+    );
+    assert!(
+        advice("C0051", "stored")
+            .unwrap()
+            .starts_with("Vorsichtig fahren")
+    );
+    assert!(
+        advice("C0051", "intermittent")
+            .unwrap()
+            .starts_with("Kann warten, solange")
+    );
+    assert!(advice("B0001", "permanent").unwrap().contains("Unfall"));
+    assert_eq!(advice("P0300", "stored"), None);
+}
+
 #[test]
 fn after_clearing_the_car_tells_what_it_has_tested() {
     let (mut worker, sink) = demo_worker();

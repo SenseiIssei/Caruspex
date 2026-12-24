@@ -87,5 +87,9 @@
  "c-advice-86": "Senza driver il computer non mostra alcuna porta. Di solito manca il driver del chip nel cavo (CH340, FTDI o CP210x), oppure il cavo USB serve solo a caricare.",
  "c-advice-87": "Senza quadro acceso nessuna centralina risponde. Accendi il quadro, il motore può restare spento.",
  "c-advice-88": "Puoi continuare a guidare, ma fai controllare i punti qui sotto nelle prossime settimane.",
- "c-advice-89": "Modalità principiante o esperto per questo avvio"
+ "c-advice-89": "Modalità principiante o esperto per questo avvio",
+ "c-advice-90": "Guida con prudenza e fai controllare presto.",
+ "c-advice-91": "Se l'auto tira da un lato, il pedale del freno è morbido o lo sterzo è duro, non proseguire.",
+ "c-advice-92": "L'auto va, ma un airbag o un pretensionatore potrebbe non attivarsi in caso di incidente. Fai controllare presto.",
+ "c-advice-93": "Può aspettare finché freni e sterzo sembrano normali."
 }
