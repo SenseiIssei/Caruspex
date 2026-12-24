@@ -58,7 +58,8 @@ handling, signed updates, user information), so that a company integrating Carus
      automatic network request is the update check, which sends nothing about the user or the car and can be
      switched off ([privacy page](../site/content/en/privacy.md), `app/src-tauri/src/update.rs`,
      guidance point 54, example 16);
-   - donations are voluntary. The app, the README and GitHub link to a Ko-fi page. A link to a donation platform is not
+   - donations are voluntary. The app, the README, the website and GitHub link to GitHub Sponsors and a Ko-fi page, without
+     tiers that give anything in return; the website thanks public sponsors by name. A link to a donation platform is not
      an intention to make a profit, even when more comes in than the costs (guidance point 61); an individual
      developer with a donation link has no obligations under the CRA (guidance example 27). The limit is point
      62: downloads, updates, fixes, functions or other advantages must never depend on a donation.

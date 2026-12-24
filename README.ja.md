@@ -320,7 +320,9 @@ Caruspex は、私が空き時間に取り組んでいる趣味のプロジェ�
 - **自由に使える情報源を教える。** メーカー固有の故障コード（たとえば BMW、Opel、Renault、PSA、Volvo）、OBD コネクターの正確な位置、さらに多くの車の信号は、自由に使える情報源（CC0、CC BY、CC BY-SA、MIT またはパブリックドメイン）からしか取り込みません。心当たりがあれば、リンクを添えて issue を作成してください。ご自分の車でコネクターがどこにあるかを教えていただくだけでも助かります。
 - **翻訳を改善する。** Caruspex は 18 の言語に対応していますが、そのほとんどはまだネイティブスピーカーの確認を受けていません。ご自分の言語で不自然な表現があれば、[translations/TRANSLATING.md](translations/TRANSLATING.md) に直し方が書いてあります。
 - **コード。** プルリクエストを歓迎します。[CONTRIBUTING.md](CONTRIBUTING.md) をご覧ください。
-- **コーヒーをおごる。** Caruspex は無料で、これからも無料です。整備工場に行かずに済んだなら、[Ko-fi](https://ko-fi.com/senseiissei) で支援していただけるとうれしいです。
+- **コーヒーをおごる。** Caruspex は無料で、これからも無料です。整備工場に行かずに済んだなら、[GitHub Sponsors](https://github.com/sponsors/SenseiIssei) か [Ko-fi](https://ko-fi.com/senseiissei) で支援していただけるとうれしいです。
+
+[![Sponsors](https://senseiissei.github.io/Caruspex/sponsors.svg)](https://github.com/sponsors/SenseiIssei)
 <!-- /help -->
 
 ## ダウンロード

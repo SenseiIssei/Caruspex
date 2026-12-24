@@ -72,6 +72,7 @@ CSS = os.path.join(HERE, "dtc", "dtc.css")
 WEB = os.path.join(HERE, "web")
 WASM = os.path.join(ROOT, "target", "wasm32-unknown-unknown", "wasm", "caruspex_web.wasm")
 KOFI = "https://ko-fi.com/senseiissei"
+SPONSORS = "https://github.com/sponsors/SenseiIssei"
 
 # Keys every language needs in strings.json.
 KEYS = [
@@ -195,7 +196,9 @@ def top(lang: Lang, depth: str) -> str:
 def bottom(lang: Lang, depth: str) -> str:
     s = lang.s
     return (
-        f'<aside class="kofi"><p>{esc(s["kofi"])} <a href="{KOFI}" rel="noopener">{esc(s["kofi_link"])}</a></p></aside>'
+        f'<aside class="kofi"><p>{esc(s["kofi"])} '
+        f'<a href="{SPONSORS}" rel="noopener">{esc(lang.site["sponsors"])}</a> \u00b7 '
+        f'<a href="{KOFI}" rel="noopener">{esc(s["kofi_link"])}</a></p></aside>'
         f'</main><footer>{esc(lang.site["footer"])} '
         f'<a href="{depth}dtc-data/{lang.code}.json">{esc(s["download_db"])}</a></footer></body></html>'
     )

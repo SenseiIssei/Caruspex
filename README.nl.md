@@ -320,7 +320,9 @@ Caruspex is een hobbyproject waar ik in mijn vrije tijd aan werk. Sommige dingen
 - **Wijs me op vrije bronnen.** Fabrikantspecifieke foutcodes (bijvoorbeeld van BMW, Opel, Renault, PSA en Volvo), de precieze plek van de OBD-aansluiting en signalen voor meer auto's komen er alleen in uit bronnen die vrij gebruikt mogen worden (CC0, CC BY, CC BY-SA, MIT of publiek domein). Ken je er een, open dan een issue met de link. Het helpt ook als je me vertelt waar de aansluiting in je eigen auto zit.
 - **Verbeter een vertaling.** Caruspex spreekt 18 talen, en de meeste zijn nog door geen enkele moedertaalspreker nagelezen. Klinkt iets vreemd in jouw taal, dan laat [translations/TRANSLATING.md](translations/TRANSLATING.md) zien hoe je het verbetert.
 - **Code.** Pull requests zijn welkom, zie [CONTRIBUTING.md](CONTRIBUTING.md).
-- **Trakteer me op een koffie.** Caruspex is gratis en blijft gratis. Heeft het je een bezoek aan de garage bespaard, dan kun je het steunen op [Ko-fi](https://ko-fi.com/senseiissei).
+- **Trakteer me op een koffie.** Caruspex is gratis en blijft gratis. Heeft het je een bezoek aan de garage bespaard, dan kun je het steunen op [GitHub Sponsors](https://github.com/sponsors/SenseiIssei) of [Ko-fi](https://ko-fi.com/senseiissei).
+
+[![Sponsors](https://senseiissei.github.io/Caruspex/sponsors.svg)](https://github.com/sponsors/SenseiIssei)
 <!-- /help -->
 
 ## Downloaden

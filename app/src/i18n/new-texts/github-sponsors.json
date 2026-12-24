@@ -1,0 +1,25 @@
+[
+ {
+  "context": "caruspex::SettingsPage",
+  "de": "Auf GitHub unterstützen",
+  "en": "Support on GitHub",
+  "tr": {
+   "es": "Apoyar en GitHub",
+   "fr": "Soutenir sur GitHub",
+   "pt": "Apoiar no GitHub",
+   "it": "Sostieni su GitHub",
+   "nl": "Steunen via GitHub",
+   "pl": "Wesprzyj na GitHubie",
+   "cs": "Podpořit na GitHubu",
+   "ru": "Поддержать на GitHub",
+   "uk": "Підтримати на GitHub",
+   "tr": "GitHub'da destekleyin",
+   "ar": "ادعم على GitHub",
+   "hi": "GitHub पर साथ दें",
+   "zh": "在 GitHub 上支持",
+   "ja": "GitHub で支援",
+   "ko": "GitHub에서 후원",
+   "id": "Dukung di GitHub"
+  }
+ }
+]
