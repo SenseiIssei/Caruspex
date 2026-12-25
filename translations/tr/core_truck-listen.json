@@ -1,0 +1,6 @@
+{
+ "c-truck-listen-1": "J1939 veri yolunda hiçbir şey duyulmuyor. Caruspex yalnızca dinledi ve hiçbir şey göndermedi: hız bilinmediği sürece CAN adaptörü veri yolunu bozabilir.\n  - Kontak açık mı? Kamyonun kontrol üniteleri kontak kapalıyken susar.\n  - Adaptör, ara kablo ile 9 pinli teşhis soketine takılı mı?",
+ "c-truck-listen-2": "Bu CAN adaptörü yalnızca dinleyemiyor. Bilinen bir hız olmadan Caruspex hiçbir şey göndermez. Lütfen kamyonun hızını kendiniz seçin: siyah soket (tip 1) 250 kbit/s, yeşil soket (tip 2) 500 kbit/s.",
+ "c-truck-listen-3": "Veri yolunda trafik var, ancak ne 250 ne de 500 kbit/s ile okunabiliyor. Caruspex yalnızca dinledi, bu yüzden hiçbir şey göndermiyor. CAN-H ve CAN-L doğru bağlı mı? Veri yolunda tek bir kontrol ünitesi varsa dinleyen CAN adaptörü hiçbir şey anlamaz, çünkü mesajları kimse onaylamaz.",
+ "c-truck-listen-4": "Kamyonun veri yolu %1 kbit/s ile çalışıyor, ancak %2 kbit/s seçili. Caruspex yalnızca dinledi ve hiçbir şey göndermedi. Lütfen %1 kbit/s veya Otomatik seçin."
+}

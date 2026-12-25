@@ -1510,6 +1510,33 @@ pub fn open_can_interface(spec: &str, open_serial: SerialOpener<'_>) -> Result<C
 
 /// [`open_can_interface`] that also tells whether the bus was silent.
 pub fn try_can_interface(spec: &str, open_serial: SerialOpener<'_>) -> Result<CanElm, NoRate> {
+    open_spec(spec, None, open_serial)
+}
+
+/// Whether the interface listens before it takes part in the bus, and so
+/// finds the bit rate itself. The others open at the one they are given.
+pub fn listens_first(spec: &str) -> bool {
+    matches!(
+        spec.split(':').next(),
+        Some("slcan" | "stick" | "net" | "gsusb")
+    )
+}
+
+/// [`try_can_interface`] on a truck (SAE J1939), with the bit rate the user
+/// chose. One that [`listens_first`] follows [`RateWish::Truck`]; the others open at the bit rate of `spec`.
+pub fn open_truck_interface(
+    spec: &str,
+    chosen: Option<u32>,
+    open_serial: SerialOpener<'_>,
+) -> Result<CanElm, NoRate> {
+    open_spec(spec, Some(RateWish::Truck(chosen)), open_serial)
+}
+
+fn open_spec(
+    spec: &str,
+    wish: Option<RateWish>,
+    open_serial: SerialOpener<'_>,
+) -> Result<CanElm, NoRate> {
     let mut target = spec;
     let mut bitrate: i64 = 500000;
     let mut heard_only = false;
@@ -1539,11 +1566,11 @@ pub fn try_can_interface(spec: &str, open_serial: SerialOpener<'_>) -> Result<Ca
     }
     // As the C++ version passes it on: a negative rate wraps around.
     let bitrate = bitrate as u32;
-    let wish = if heard_only {
+    let wish = wish.unwrap_or(if heard_only {
         RateWish::Heard
     } else {
         RateWish::Chosen(bitrate)
-    };
+    });
 
     let link: Box<dyn CanLink> = match kind {
         "slcan" => {

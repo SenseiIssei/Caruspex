@@ -9,7 +9,9 @@ use caruspex_link::Transport;
 use caruspex_net::bit_rate::{RateLink, RateWish, StartError, settle};
 use caruspex_net::gs_usb::{GsUsbLink, UsbPipe};
 use caruspex_net::gvret::GvretLink;
-use caruspex_net::{CanElm, CanFrame, CanLink, find_can_stick, open_can_interface};
+use caruspex_net::{
+    CanElm, CanFrame, CanLink, find_can_stick, open_can_interface, open_truck_interface,
+};
 
 /// The bus of a car at one bit rate. Its engine unit answers 01 00.
 #[derive(Default)]
@@ -489,4 +491,32 @@ fn a_gvret_board_that_cannot_listen_is_noticed() {
     };
     assert_eq!(link.start(500_000, true), Err(StartError::NoListening));
     assert!(settle(&mut link, RateWish::Heard).is_err());
+}
+
+#[test]
+fn a_truck_is_not_disturbed() {
+    let open = |board: &SharedBoard, chosen| {
+        open_truck_interface("stick:COM7@250000", chosen, &opener(board))
+    };
+    for kind in [Kind::Gvret, Kind::Slcan] {
+        let car = bus(500_000, true);
+        let board = board(kind, 115_200, car.clone());
+        assert_eq!(open(&board, None).unwrap().bitrate(), 500_000);
+        // Chosen wrong: said, not replaced.
+        let no = open(&board, Some(250_000)).err().unwrap();
+        assert!(no.listened && no.text.contains("500 kbit/s"));
+        assert!(car.lock().unwrap().disturbed_at.is_empty());
+    }
+    // Silent: `disturbed_at` holds every bit rate but the one of the bus, and
+    // this one has none.
+    let car = bus(0, false);
+    let silent = board(Kind::Gvret, 115_200, car.clone());
+    assert!(open(&silent, None).err().unwrap().silent);
+    assert!(car.lock().unwrap().disturbed_at.is_empty());
+    assert_eq!(open(&silent, Some(250_000)).unwrap().bitrate(), 250_000);
+    assert_eq!(car.lock().unwrap().disturbed_at, [250_000]);
+    // A board that ignores "listen only" needs a chosen bit rate.
+    let board = board(Kind::GvretOld, 115_200, bus(250_000, true));
+    assert!(open(&board, None).is_err());
+    assert_eq!(open(&board, Some(250_000)).unwrap().bitrate(), 250_000);
 }

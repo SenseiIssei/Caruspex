@@ -1,0 +1,6 @@
+{
+ "c-truck-listen-1": "Tidak ada yang terdengar di bus J1939. Caruspex hanya mendengarkan dan tidak mengirim apa pun: selama bitrate belum diketahui, adaptor CAN dapat mengganggu bus.\n  - Kunci kontak menyala? Unit kontrol truk diam saat kontak mati.\n  - Apakah adaptor terpasang di soket diagnostik 9 pin lewat kabel adaptor?",
+ "c-truck-listen-2": "Adaptor CAN ini tidak bisa hanya mendengarkan. Tanpa bitrate yang diketahui, Caruspex tidak mengirim apa pun. Pilih sendiri bitrate truk: soket hitam (tipe 1) 250 kbit/s, soket hijau (tipe 2) 500 kbit/s.",
+ "c-truck-listen-3": "Ada lalu lintas di bus, tetapi tidak terbaca pada 250 maupun 500 kbit/s. Caruspex hanya mendengarkan, jadi tidak mengirim apa pun. Apakah CAN-H dan CAN-L tersambung dengan benar? Jika hanya ada satu unit kontrol di bus, adaptor CAN yang mendengarkan tidak memahami apa pun karena tidak ada yang mengonfirmasi pesan.",
+ "c-truck-listen-4": "Bus truk berjalan pada %1 kbit/s, tetapi %2 kbit/s yang dipilih. Caruspex hanya mendengarkan dan tidak mengirim apa pun. Pilih %1 kbit/s atau Otomatis."
+}

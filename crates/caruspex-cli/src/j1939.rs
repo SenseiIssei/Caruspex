@@ -8,7 +8,7 @@ use std::sync::Arc;
 use std::time::Instant;
 
 use caruspex_link::{Elm327, FrameLink, Transport};
-use caruspex_net::{J1939Can, open_can_interface};
+use caruspex_net::{J1939Can, listens_first, open_truck_interface};
 use caruspex_protocols::j1939::params::Reading;
 use caruspex_protocols::j1939::{
     AckKind, ClearResult, J1939Session, UnitFaults, address_label, describe,
@@ -42,21 +42,32 @@ fn open(opt: &Options) -> Result<(Box<dyn FrameLink>, Header), String> {
             Some((b, r)) => (b.to_string(), r.trim().parse::<u32>().ok()),
             None => (opt.can_spec.clone(), None),
         };
-        let list = match given {
+        let mut list = match given {
             Some(bits) => vec![bits / 1000],
             None => rates(opt),
         };
+        let chosen = (list.len() == 1).then_some(list[0] * 1000);
+        // A stick listens at both rates itself.
+        let stick = listens_first(&base);
+        if stick {
+            list.truncate(1);
+        }
         let mut last = String::new();
         for kbit in list {
             let spec = format!("{base}@{}", kbit * 1000);
-            let front = open_can_interface(&spec, &crate::open_serial)?;
+            let front = open_truck_interface(&spec, chosen, &crate::open_serial)?;
             let name = Transport::name(&front);
             // A stick that can listen has found the bit rate already.
             let kbit = front.bitrate() / 1000;
             let mut can = J1939Can::new(front.shared_link());
             drop(front);
             let mut probe = J1939Session::new();
-            if probe.listen(&mut can, LISTEN_MS)? >= 2 {
+            let mut heard = probe.listen(&mut can, LISTEN_MS)?;
+            // Some buses only carry a frame every one or two seconds.
+            if heard == 1 || (heard == 0 && stick) {
+                heard += probe.listen(&mut can, LISTEN_MS)?;
+            }
+            if heard >= 2 {
                 let header = vec![
                     ("Interface ".to_string(), name),
                     (

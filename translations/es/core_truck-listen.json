@@ -1,0 +1,6 @@
+{
+ "c-truck-listen-1": "No se oye nada en el bus J1939. Caruspex solo ha escuchado y no ha enviado nada: mientras no se conozca la velocidad, el adaptador CAN podría perturbar el bus.\n  - ¿Contacto puesto? Las unidades de control del camión callan con el contacto quitado.\n  - ¿Está el adaptador en la toma de diagnosis de 9 pines con el cable adaptador?",
+ "c-truck-listen-2": "Este adaptador CAN no puede solo escuchar. Sin una velocidad conocida, Caruspex no envía nada. Elige tú mismo la velocidad del camión: toma negra (tipo 1) 250 kbit/s, toma verde (tipo 2) 500 kbit/s.",
+ "c-truck-listen-3": "Hay tráfico en el bus, pero no se puede leer ni a 250 ni a 500 kbit/s. Caruspex solo ha escuchado y por eso no envía nada. ¿Están bien conectados CAN-H y CAN-L? Si solo hay una unidad de control en el bus, un adaptador CAN que escucha no entiende nada, porque nadie confirma los mensajes.",
+ "c-truck-listen-4": "El bus del camión funciona a %1 kbit/s, pero están elegidos %2 kbit/s. Caruspex solo ha escuchado y no ha enviado nada. Elige %1 kbit/s o Automático."
+}

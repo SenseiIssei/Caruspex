@@ -1,0 +1,6 @@
+{
+ "c-truck-listen-1": "Sul bus J1939 non si sente nulla. Caruspex ha solo ascoltato e non ha inviato nulla: finché la velocità non è nota, l'adattatore CAN potrebbe disturbare il bus.\n  - Quadro acceso? Le centraline del camion tacciono a quadro spento.\n  - L'adattatore è nella presa di diagnosi a 9 poli tramite il cavo adattatore?",
+ "c-truck-listen-2": "Questo adattatore CAN non può solo ascoltare. Senza una velocità nota Caruspex non invia nulla. Scegli tu la velocità del camion: presa nera (tipo 1) 250 kbit/s, presa verde (tipo 2) 500 kbit/s.",
+ "c-truck-listen-3": "Sul bus c'è traffico, ma non è leggibile né a 250 né a 500 kbit/s. Caruspex ha solo ascoltato e quindi non invia nulla. CAN-H e CAN-L sono collegati correttamente? Se sul bus c'è una sola centralina, un adattatore CAN in ascolto non capisce nulla, perché nessuno conferma i messaggi.",
+ "c-truck-listen-4": "Il bus del camion funziona a %1 kbit/s, ma sono scelti %2 kbit/s. Caruspex ha solo ascoltato e non ha inviato nulla. Scegli %1 kbit/s o Automatico."
+}

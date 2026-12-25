@@ -1,0 +1,6 @@
+{
+ "c-truck-listen-1": "Na sběrnici J1939 není nic slyšet. Caruspex jen poslouchal a nic neodeslal: dokud není známá rychlost, mohl by CAN adaptér sběrnici rušit.\n  - Zapnuté zapalování? Řídicí jednotky nákladního vozu při vypnutém zapalování mlčí.\n  - Je adaptér přes redukční kabel v 9pinové diagnostické zásuvce?",
+ "c-truck-listen-2": "Tento CAN adaptér neumí jen poslouchat. Bez známé rychlosti Caruspex nic neodesílá. Zvolte rychlost nákladního vozu sami: černá zásuvka (typ 1) 250 kbit/s, zelená zásuvka (typ 2) 500 kbit/s.",
+ "c-truck-listen-3": "Na sběrnici je provoz, ale nedá se číst ani při 250, ani při 500 kbit/s. Caruspex jen poslouchal, a proto nic neodesílá. Jsou CAN-H a CAN-L správně zapojené? Je-li na sběrnici jen jedna řídicí jednotka, poslouchající CAN adaptér ničemu nerozumí, protože zprávy nikdo nepotvrzuje.",
+ "c-truck-listen-4": "Sběrnice nákladního vozu běží na %1 kbit/s, ale zvoleno je %2 kbit/s. Caruspex jen poslouchal a nic neodeslal. Zvolte %1 kbit/s nebo Automaticky."
+}

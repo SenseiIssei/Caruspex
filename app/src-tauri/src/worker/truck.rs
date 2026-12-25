@@ -13,7 +13,7 @@ use caruspex_advice::connect_help::LinkKind;
 use caruspex_demo::{DemoOptions, DemoTransport, DemoVehicle};
 use caruspex_i18n::l;
 use caruspex_link::{FrameLink, Transport};
-use caruspex_net::{J1939Can, open_can_interface};
+use caruspex_net::{J1939Can, listens_first, open_truck_interface};
 use caruspex_protocols::j1939::params::{Reading, find_param};
 use caruspex_protocols::j1939::{
     ComponentId, J1939Session, J1939Unit, UnitFaults, address_label, describe,
@@ -172,8 +172,9 @@ impl Worker {
         Ok(())
     }
 
-    /// A raw CAN interface: open it at the rate (or each rate in turn) and
-    /// listen whether there is J1939 traffic.
+    /// A raw CAN interface: a stick listens for the bit rate first and stays
+    /// off a silent bus unless the user chose one. The others open at the rate (or each rate in turn).
+    /// Then listen whether there is J1939 traffic.
     pub(super) fn open_can_truck(&mut self, spec: &str, kbit: u32) {
         self.busy(true);
         self.set_elm_log();
@@ -181,17 +182,32 @@ impl Worker {
         self.facts.j1939 = true;
         let base = spec.rsplit_once('@').map_or(spec, |(b, _)| b).to_string();
         let mut last_error = String::new();
-        for rate in rates_for(kbit) {
+        let stick = listens_first(&base);
+        let mut rates = rates_for(kbit);
+        let chosen = (rates.len() == 1).then_some(rates[0] * 1000);
+        if stick {
+            rates.truncate(1);
+        }
+        for rate in rates {
             let spec = format!("{base}@{}", rate * 1000);
             self.facts.can_bit_rate = rate * 1000;
             if self.stop_connecting() {
                 return;
             }
-            let front = match open_can_interface(&spec, &open_serial_transport) {
+            let front = match open_truck_interface(&spec, chosen, &open_serial_transport) {
                 Ok(front) => front,
-                Err(error) => {
-                    self.port_failed(&error);
-                    last_error = error;
+                Err(no) if no.listened => {
+                    self.facts.port_opened = Some(true);
+                    self.facts.adapter_answered = Some(true);
+                    // It listened at both rates.
+                    self.facts.can_bit_rate = 0;
+                    self.facts.protocols_tried = "AB".into();
+                    last_error = no.text;
+                    break;
+                }
+                Err(no) => {
+                    self.port_failed(&no.text);
+                    last_error = no.text;
                     break;
                 }
             };
@@ -206,7 +222,11 @@ impl Worker {
             drop(front);
             let mut can = J1939Can::new(shared.clone());
             let mut session = self.new_truck_session();
-            let heard = session.listen(&mut can, PROBE_MS).unwrap_or(0);
+            let mut heard = session.listen(&mut can, PROBE_MS).unwrap_or(0);
+            // Some buses only carry a frame every one or two seconds.
+            if heard == 1 || (heard == 0 && stick) {
+                heard += session.listen(&mut can, PROBE_MS).unwrap_or(0);
+            }
             self.log(args(
                 l(
                     "J1939 auf %1: %2 Rahmen gehört.",
