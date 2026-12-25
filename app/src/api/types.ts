@@ -458,6 +458,8 @@ export interface AppSettings {
   proMode: boolean;
   // The first-start assistant was shown (finished or skipped).
   setupDone: boolean;
+  // What may be written to a car, unlocked one by one; empty at first.
+  unlockedWrites: string[];
   // Stronger colours and borders.
   highContrast: boolean;
   // Size of everything on screen in percent, 100 is normal (80 to 160).
@@ -495,9 +497,43 @@ export const DEFAULT_SETTINGS: AppSettings = {
   appearance: "auto",
   proMode: false,
   setupDone: false,
+  unlockedWrites: [],
   highContrast: false,
   fontScale: 100,
 };
+
+// --- Writing to the car (worker/writes.rs) --------------------------------------
+export interface ServiceValue {
+  km: number;
+  days: number;
+}
+
+export type WriteStateKey = "writing" | "done" | "not-written" | "different" | "unknown" | "put-back";
+
+export interface CarWriteRecord {
+  id: number; // seconds since 1970
+  operation: string;
+  before: ServiceValue;
+  target: ServiceValue;
+  // What was read afterwards.
+  after: ServiceValue | null;
+  newFaults: string[];
+  state: WriteStateKey;
+  // The write this one took back.
+  undoes: number | null;
+}
+
+export interface CarWrites {
+  // The demo car is connected; on a real car nothing is written.
+  available: boolean;
+  engineOff: boolean;
+  checks: { kind: "car" | "unit" | "adapter" | "engine" | "standing" | "battery" | "link"; ok: boolean; text: string }[];
+  preview: { number: number; operation: string; before: ServiceValue; target: ServiceValue; undoes: number | null; seconds: number } | null;
+  message: string;
+  records: CarWriteRecord[];
+  // Saved writes that could not be read.
+  damaged: number;
+}
 
 // --- Garage.h -------------------------------------------------------------------
 // Dates travel as ISO 8601 strings: date-times as "2026-11-10T21:04:00",

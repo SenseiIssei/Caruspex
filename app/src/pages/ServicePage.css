@@ -24,6 +24,18 @@
 .service-sources { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: auto; }
 .service-garage { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 
+.service-write { display: flex; flex-direction: column; gap: 12px; }
+.service-write p, .service-write h3 { margin: 0; line-height: 1.5; }
+.service-write h3 { font-size: var(--text-note); }
+.service-write-checks, .service-write-records { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.service-write li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.service-write .ok > :first-child { color: var(--good); }
+.service-write .bad > :first-child { color: var(--bad); }
+.service-write-preview { display: flex; flex-direction: column; gap: 10px; }
+.service-write-preview dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; }
+.service-write-preview dd { margin: 0; font-weight: 700; }
+.service-write-message { font-weight: 600; }
+
 /* On a phone the brands are one line to swipe: over seven lines of them the
    instructions would come up below the screen. */
 @media (max-width: 640px) {

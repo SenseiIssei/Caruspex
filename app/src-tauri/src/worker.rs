@@ -6,6 +6,7 @@
 // basic settings, voltage) are deadlines checked between two jobs, so a stop
 // request always gets through before the next tick.
 use std::collections::BTreeSet;
+use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, channel};
 use std::sync::{Arc, Mutex, OnceLock};
@@ -45,6 +46,7 @@ mod truck_check;
 mod uds;
 mod used_car;
 mod watch;
+pub mod writes;
 use truck::TruckLink;
 use used_car::USED_CAR_LIVE_SECONDS;
 
@@ -129,6 +131,14 @@ pub enum Job {
         protocol_order: String,
     },
     Close,
+    /// Writing to the car: what the interface shows about it, the checks and
+    /// the preview for an entry of the fixed list or for the way back, and
+    /// the click on the preview with that number.
+    WriteState,
+    WriteDemoEngine(bool),
+    WritePrepare(String),
+    WriteUndo(u64),
+    WriteConfirm(u32),
     StartRecording(String),
     StopRecording,
     ReadFaults,
@@ -267,9 +277,11 @@ impl WorkerHandle {
     }
 }
 
-/// Starts the worker thread.
-pub fn spawn(sink: Arc<dyn Sink>, settings: AppSettings) -> WorkerHandle {
+/// Starts the worker thread. `writes` is the folder for the old values of what is written to a car;
+/// without one nothing is written.
+pub fn spawn(sink: Arc<dyn Sink>, settings: AppSettings, writes: Option<PathBuf>) -> WorkerHandle {
     let mut worker = Worker::new(sink, Arc::new(AtomicBool::new(false)));
+    worker.writes.keep_in(writes);
     worker.apply_settings(settings);
     start(worker)
 }
@@ -378,6 +390,11 @@ pub struct Worker {
     /// The VIN belongs to a car that must never be asked over CAN.
     never_over_can: bool,
     left_out: Vec<EcuDefinition>,
+    /// Writing to the car (worker/writes.rs).
+    writes: writes::Writes,
+    /// The unit of the demo car that can be written; its value outlives the
+    /// connection.
+    demo_service: caruspex_demo::DemoService,
     /// Request, response and 29-bit flag of the units the last scan found; only these
     /// are cleared one by one.
     found_units: Vec<(u32, u32, bool)>,
@@ -495,6 +512,8 @@ impl Worker {
             network_vin: String::new(),
             never_over_can: false,
             left_out: Vec::new(),
+            writes: writes::Writes::default(),
+            demo_service: caruspex_demo::DemoService::default(),
             found_units: Vec::new(),
             bmw_found: (String::new(), Vec::new()),
             custom_poll_keys: Vec::new(),
@@ -871,6 +890,11 @@ impl Worker {
                 protocol_order,
             } => self.open_tcp(&host, port, &protocol_order),
             Job::OpenDemo => self.open_demo(),
+            Job::WriteState => self.write_state(),
+            Job::WriteDemoEngine(off) => self.write_demo_engine(off),
+            Job::WritePrepare(operation) => self.write_prepare(&operation),
+            Job::WriteUndo(record) => self.write_undo(record),
+            Job::WriteConfirm(number) => self.write_confirm(number),
             Job::OpenEnet { host } => self.open_enet(&host),
             Job::OpenCan { spec } => self.open_can(&spec),
             Job::RefuseCan => self.refuse_can(),
@@ -901,6 +925,7 @@ impl Worker {
                 let ok = self.finish_connect(transport, &protocol_order, true);
                 self.busy(false);
                 if ok {
+                    self.settle_writes();
                     self.refresh_status_and_faults();
                 }
             }
@@ -1022,6 +1047,8 @@ mod no_can_tests;
 mod reconnect_tests;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod write_tests;
 
 /// The event that ends a scan page's run, as a cancelled scan sends it.
 fn scan_finished_event(job: &Job) -> Option<(&'static str, Value)> {

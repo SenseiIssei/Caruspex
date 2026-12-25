@@ -10,7 +10,7 @@ use caruspex_link::MessageLink;
 
 use crate::kwp1281::{Ecu, KLineLog, Kwp1281Fault, MeasuringValue, ecu_name};
 use crate::kwp2000::{
-    KLineProtocol, answers, check_session, faults_from_reply, identification_text,
+    KLineProtocol, answers, check_request, faults_from_reply, identification_text,
     negative_response_text, no_basic_setting, service, session, values_from_reply,
 };
 use crate::vag_kline::VagDiagnosis;
@@ -73,7 +73,7 @@ impl<L: MessageLink> VagTp20<L> {
             )
             .to_string());
         }
-        check_session(payload)?;
+        check_request(payload)?;
         if self.log.is_some() {
             let text: String = payload.iter().map(|&b| hex2(b) + " ").collect();
             self.log(&format!("   -> {text}"));

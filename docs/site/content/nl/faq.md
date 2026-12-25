@@ -22,7 +22,9 @@ Caruspex leest vooral. Het schrijft alleen nadat het je dat gevraagd heeft: het 
 
 ## Kan het de kilometerstand of de startonderbreker veranderen of functies vrijcoderen?
 
-Nee, en dat gaat het ook niet doen. Dat ligt juridisch gevoelig en is niet het doel van dit programma.
+Nee, en dat gaat het ook niet doen. Hetzelfde geldt voor sleutels, airbag- en crashgegevens, remmen, stuurinrichting, uitlaatgasreiniging en flashen. Dat ligt juridisch gevoelig of is gevaarlijk, en is niet het doel van dit programma. Functies coderen doet het ook niet.
+
+Wat er tot nu toe is: Caruspex kan de onderhoudsmelding van de ingebouwde demo-auto terugzetten. Het vraagt het eerst, bewaart de oude waarde, leest terug wat er geschreven is en kan de wijziging ongedaan maken. Bij een echte auto weigert het dat. Dit is nooit op een echte auto geprobeerd.
 
 ## Waarom meldt de adapter versie 2.1, maar mislukken sommige dingen?
 

@@ -10,6 +10,7 @@ Tutto resta sul tuo computer:
 |---|---|---|
 | Impostazioni | sempre | la cartella delle impostazioni del tuo sistema (il pulsante **Apri la cartella di salvataggio** nelle impostazioni la mostra) |
 | Garage: VIN, auto, controlli, letture del contachilometri, le ultime dieci scansioni di tutte le centraline (numeri di parte, versioni del software, codici di errore), gli ultimi venti risultati dei test dei componenti (modo 06), l'ultimo collegamento riuscito | dopo aver collegato un'auto | accanto alle impostazioni, nella cartella dati di Caruspex |
+| Che cosa Caruspex ha scritto in un'auto (per ora solo nell'auto demo): ora, VIN, codice ricambio della centralina, vecchio e nuovo valore, codici guasto prima e dopo | solo quando fai scrivere qualcosa | la cartella `writes` accanto al garage |
 | Registrazioni e file CSV | solo quando le avvii tu | dove le salvi |
 | File di log | solo se lo attivi nelle impostazioni | il percorso che scegli |
 | Rapporti di crash | solo se Caruspex si blocca | la cartella `crash-reports` accanto al garage |

@@ -22,7 +22,9 @@ Caruspex sebagian besar hanya membaca. Ia menulis hanya setelah bertanya kepada 
 
 ## Bisakah ia mengubah jarak tempuh, immobilizer, atau coding fitur?
 
-Tidak, dan tidak akan. Itu sensitif secara hukum dan bukan tujuan alat ini.
+Tidak, dan tidak akan. Hal yang sama berlaku untuk kunci, data airbag dan tabrakan, rem, kemudi, pengendalian emisi, dan flashing. Itu sensitif secara hukum atau berbahaya, dan bukan tujuan alat ini. Ia juga tidak melakukan coding fitur.
+
+Yang ada sejauh ini: Caruspex bisa menyetel ulang pengingat servis pada mobil demo bawaan. Ia bertanya dulu, menyimpan nilai lama, membaca kembali nilai yang ditulis, dan bisa membatalkan perubahannya. Pada mobil sungguhan ia menolaknya. Fungsi ini belum pernah dicoba pada mobil sungguhan.
 
 ## Kenapa adaptor mengaku versi 2.1 tapi ada yang tidak jalan?
 

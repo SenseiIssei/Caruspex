@@ -22,7 +22,9 @@ Caruspex mostly reads. It writes only after asking you: clearing fault codes and
 
 ## Can it change the mileage, the immobiliser or code features?
 
-No, and it will not. That is legally sensitive and not the purpose of this tool.
+No, and it will not. The same goes for keys, airbag and crash data, brakes, steering, emissions control and flashing. That is legally sensitive or dangerous, and not the purpose of this tool. It does not code features either.
+
+What there is so far: Caruspex can reset the service reminder of the built-in demo car. It asks first, saves the old value, reads back what was written and can undo it. On a real car it refuses. This was never tried on a real car.
 
 ## Why does the adapter say version 2.1 but some things fail?
 

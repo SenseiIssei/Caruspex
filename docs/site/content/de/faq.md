@@ -22,7 +22,9 @@ Caruspex liest überwiegend. Geschrieben wird nur nach Rückfrage: Fehlercodes l
 
 ## Kann es den Kilometerstand, die Wegfahrsperre oder Codierungen ändern?
 
-Nein, und das wird es auch nicht. Das ist rechtlich heikel und nicht der Zweck dieses Werkzeugs.
+Nein, und das wird es auch nicht. Dasselbe gilt für Schlüssel, Airbag- und Crashdaten, Bremsen, Lenkung, Abgasreinigung und Flashen. Das ist rechtlich heikel oder gefährlich und nicht der Zweck dieses Werkzeugs. Codieren kann es auch nicht.
+
+Was es bisher gibt: Caruspex kann die Serviceanzeige des eingebauten Demo-Autos zurückstellen. Es fragt vorher, sichert den alten Wert, liest nach dem Schreiben zurück und kann die Änderung zurücknehmen. An einem echten Auto lehnt es das ab. An einem echten Auto wurde das nie geprüft.
 
 ## Warum meldet der Adapter Version 2.1, aber manches geht nicht?
 

@@ -33,6 +33,8 @@ berikutnya. Kerentanan yang sudah diperbaiki diterbitkan sebagai
 - Buka rekaman, paket PID, dan model 3D hanya dari orang yang Anda percayai. Berkas itu tidak bisa menjalankan kode,
   tetapi berkas yang rusak bisa membuat Caruspex lambat atau tertutup.
 - Hapus kode kerusakan, jalankan uji aktuator dan pengaturan dasar hanya saat mobil berhenti di tempat yang aman.
+- Menulis nilai ke unit kontrol untuk saat ini hanya berfungsi pada mobil demo bawaan. Pada mobil sungguhan, Caruspex
+  menolaknya.
 - Banyak adaptor Bluetooth dan Wi-Fi tidak punya PIN atau jaringannya terbuka: siapa pun di dekat Anda bisa
   tersambung. Cabut adaptor setelah selesai.
 - Kabel ENET, DoIP, dan adaptor Wi-Fi tidak mengenkripsi apa pun: gunakan secara langsung atau hanya di jaringan

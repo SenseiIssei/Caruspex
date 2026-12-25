@@ -46,6 +46,12 @@ pub trait Transport: Send {
     fn reaches_units_without_obd(&self) -> bool {
         false
     }
+    /// The built-in demo car is at the other end. Only
+    /// `caruspex_demo::DemoTransport` may say yes: writing is open there and
+    /// closed for every real car ([`crate::Elm327::write_to_car`]).
+    fn is_demo_car(&self) -> bool {
+        false
+    }
     /// Why the way to the car is gone, where the transport knows more than
     /// [`Transport::lost`] says: an ENET connection the car reset because a
     /// second program connected. `None` otherwise.
@@ -248,6 +254,9 @@ impl<T: Transport + ?Sized> Transport for Box<T> {
     }
     fn reaches_units_without_obd(&self) -> bool {
         (**self).reaches_units_without_obd()
+    }
+    fn is_demo_car(&self) -> bool {
+        (**self).is_demo_car()
     }
     fn lost_reason(&self) -> Option<String> {
         (**self).lost_reason()

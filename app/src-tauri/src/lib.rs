@@ -349,7 +349,11 @@ pub fn run() {
                 problems: problems.clone(),
                 lines: line_hold::LineHold::default(),
             });
-            let worker = worker::spawn(sink, values.clone());
+            let worker = worker::spawn(
+                sink,
+                values.clone(),
+                Some(worker::writes::folder(&garage::garage_path(&data_dir))),
+            );
             app.manage(AppState {
                 worker,
                 config_dir: config_dir.clone(),
@@ -518,6 +522,11 @@ pub fn run() {
             commands::ask_left_out_unit,
             commands::alarm_notice,
             commands::clear_uds_ecu,
+            commands::write_state,
+            commands::write_demo_engine,
+            commands::write_prepare,
+            commands::write_undo,
+            commands::write_confirm,
             commands::open_kkl,
             commands::close_kkl,
             commands::start_basic_setting,

@@ -829,11 +829,13 @@ pub fn delete_all_data(app: AppHandle, state: State<'_, AppState>) -> Result<Vec
     let cache = app.path().app_cache_dir().ok().map(|dir| dir.join("files"));
     #[cfg(not(target_os = "android"))]
     let cache: Option<PathBuf> = None;
+    let writes = crate::worker::writes::folder(&state.garage_path);
     let places = crate::wipe::Places {
         config_dir: &state.config_dir,
         garage: &state.garage_path,
         crash_reports: crate::crash::dir().map(PathBuf::as_path),
         problem_reports: state.problems.dir(),
+        writes: &writes,
         cache: cache.as_deref(),
     };
     let left = state.problems.wipe(|| crate::wipe::delete_all(&places));
@@ -849,6 +851,38 @@ pub fn delete_all_data(app: AppHandle, state: State<'_, AppState>) -> Result<Vec
     // settings of the Qt version again.
     save_settings(app, state, AppSettings::default())?;
     Ok(left)
+}
+
+// --- Writing to the car -----------------------------------------------------------------------
+
+// Only names and numbers come in here, no address, identifier or value: what
+// may be written is the fixed list of the driver (caruspex_link::writes).
+
+#[tauri::command]
+pub fn write_state(state: State<'_, AppState>) {
+    job(&state, Job::WriteState);
+}
+
+/// The demo car with the engine switched off, or driving again.
+#[tauri::command]
+pub fn write_demo_engine(state: State<'_, AppState>, off: bool) {
+    job(&state, Job::WriteDemoEngine(off));
+}
+
+#[tauri::command]
+pub fn write_prepare(state: State<'_, AppState>, operation: String) {
+    job(&state, Job::WritePrepare(operation));
+}
+
+#[tauri::command]
+pub fn write_undo(state: State<'_, AppState>, record: u64) {
+    job(&state, Job::WriteUndo(record));
+}
+
+/// The user said yes to the preview with this number.
+#[tauri::command]
+pub fn write_confirm(state: State<'_, AppState>, preview: u32) {
+    job(&state, Job::WriteConfirm(preview));
 }
 
 // --- Connecting ------------------------------------------------------------------------------

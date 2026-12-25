@@ -31,6 +31,7 @@ pub mod tcp;
 pub mod timing;
 pub mod transport;
 pub mod wifi_known;
+pub mod writes;
 
 pub use adapter_probe::{AdapterReport, BilingualText, CommandCheck, probe_adapter};
 pub use elm327::{

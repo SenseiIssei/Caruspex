@@ -266,7 +266,7 @@ impl Impl {
         if id != 0x1011 {
             return None;
         }
-        let km = simulate(t, self.options.engine_start_seconds).odometer;
+        let km = self.sample(t).odometer;
         let mut out: Bytes = vec![0x62, 0x10, 0x11];
         match unit_request {
             0x720 => out.extend_from_slice(&(km.floor() as u32).to_be_bytes()),
@@ -277,7 +277,7 @@ impl Impl {
     }
 
     fn engine_did(&self, id: i32, t: f64) -> Option<Bytes> {
-        let s = simulate(t, self.options.engine_start_seconds);
+        let s = self.sample(t);
         let running = s.run_time > 0.0;
         let mut out: Bytes = vec![0x62, (id >> 8) as u8, (id & 0xFF) as u8];
         fn put(out: &mut Bytes, value: u32, bytes: i32) {
@@ -332,7 +332,7 @@ impl Impl {
     //   114E  soot mass measured, hundredths of a gram, signed 16 bit
     //   1156  distance since the last regeneration, metres, 32 bit
     fn engine_session_did(&self, id: i32, t: f64) -> Option<Bytes> {
-        let s = simulate(t, self.options.engine_start_seconds);
+        let s = self.sample(t);
         let mut out: Bytes = vec![0x62, (id >> 8) as u8, (id & 0xFF) as u8];
         match id {
             0x114E => {

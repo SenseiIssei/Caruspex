@@ -47,6 +47,9 @@
 //! (break edges and byte times), with one fault at a time, for the first
 //! test of a KKL cable on the car.
 //!
+//! [`service`] is an invented control unit with a value that can be written,
+//! the only thing Caruspex writes anywhere.
+//!
 //! For tests the clock can be injected (see [`DemoClock`]) and the answer
 //! delay switched off, so every response is deterministic.
 
@@ -57,6 +60,7 @@ mod adapter;
 pub mod bmw;
 mod codec;
 mod serial_sim;
+pub mod service;
 mod sim;
 pub mod truck;
 mod unplugged;
@@ -71,6 +75,7 @@ use caruspex_link::Transport;
 
 use adapter::Impl;
 pub use serial_sim::{LineCounts, LineStats, LineTiming, SimulatedSerial};
+pub use service::DemoService;
 pub use unplugged::Unplugged;
 
 /// Which adapter the demo pretends to be. The default is the most common one
@@ -173,6 +178,11 @@ pub struct DemoOptions {
     /// (10 03) with "conditions not correct" (7F 10 22), as a real one may
     /// while driving.
     pub refuse_extended_session: bool,
+
+    /// The invented control unit that can be written, and the switches for
+    /// engine and battery. A caller that keeps a clone finds the value again
+    /// after a new connection.
+    pub service: DemoService,
 }
 
 impl Default for DemoOptions {
@@ -187,6 +197,7 @@ impl Default for DemoOptions {
             vehicle: DemoVehicle::Car,
             truck_odometer_mismatch: false,
             refuse_extended_session: false,
+            service: DemoService::default(),
         }
     }
 }
@@ -264,7 +275,18 @@ impl Default for DemoTransport {
 }
 
 impl Transport for DemoTransport {
+    fn is_demo_car(&self) -> bool {
+        !self.d.is_truck()
+    }
+
+    fn lost(&mut self) -> bool {
+        self.d.cable_off()
+    }
+
     fn write(&mut self, data: &[u8]) -> bool {
+        if self.lost() {
+            return false;
+        }
         let d = &mut self.d;
         for &ch in data {
             if d.monitoring {
