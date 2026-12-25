@@ -263,6 +263,8 @@ jobs:
             -c "Add :UISupportedExternalAccessoryProtocols array" \
             -c "Add :UISupportedExternalAccessoryProtocols:0 string $ACCESSORY_PROTOCOL" \
             caruspex-app_iOS.xcarchive/Products/Applications/Caruspex.app/Info.plist
+          # The archive names the number a second time, and Apple compares both.
+          /usr/libexec/PlistBuddy -c "Set :ApplicationProperties:CFBundleVersion $build" caruspex-app_iOS.xcarchive/Info.plist
           if upload export-accessory; then
             echo "Build $build with classic Bluetooth is there as well." >> "$GITHUB_STEP_SUMMARY"
           else
