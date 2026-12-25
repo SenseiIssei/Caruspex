@@ -220,6 +220,14 @@ fn equations_bit_access() {
     assert_eq!(eval("BIT(C:5)", &d), 1.0);
     assert_eq!(eval("BIT(C:4)", &d), 0.0);
     assert_eq!(eval("BIT((A<8)+B:15)", &d), 1.0);
+    // Generalized brace bit-extract accepts expressions for both value and bit.
+    assert_eq!(eval("{(A*256+B):15}", &d), 1.0);
+    assert_eq!(eval("{(A*256+B):0}", &d), 1.0);
+    assert_eq!(eval("{(A*256+B):1}", &d), 0.0);
+    assert_eq!(eval("{1:0}", &[]), 1.0);
+    assert_eq!(eval("{1:2}", &[]), 0.0);
+    assert_eq!(eval("{C:B+4}", &d), 1.0); // B=1 -> bit 5 of 0x28 is 1
+    assert_eq!(eval("{C:B+3}", &d), 0.0); // bit 4 of 0x28 is 0
 }
 
 #[test]
@@ -237,9 +245,10 @@ fn equations_errors_instead_of_crashes() {
         "ABC",
         "1.2.3",
         "val{000_Battery Current}",
-        "{A:40}",
         "{A}",
-        "{1:2}",
+        "{A:}",
+        "{:1}",
+        "{A:1",
         "MIN(A)",
         "SIGNED(A:B)",
         "A*/B",
@@ -282,6 +291,8 @@ fn equations_errors_instead_of_crashes() {
             .is_empty()
     );
     assert!(TorqueEquation::new("BIT(A:0-1)").evaluate(&[1]).is_err());
+    assert!(TorqueEquation::new("{A:0-1}").evaluate(&[1]).is_err());
+    assert!(TorqueEquation::new("{A:70}").evaluate(&[1]).is_err());
     assert!(
         TorqueEquation::new("10000000000*10000000000<1")
             .evaluate(&[])
@@ -306,6 +317,111 @@ fn equations_parse_once_evaluate_many_times() {
         raw += 7;
     }
     assert_eq!(eq.text(), "((Signed(K)*256)+L)/10");
+}
+
+#[test]
+fn equations_bitwise_and_or_and_power() {
+    let _lang = german();
+    let d = [0x5D, 0xF3, 0x07, 0x02];
+    // Renault lists: (A&7), ((A>5)&7), masks of 32-bit values.
+    assert_eq!(eval("(A&7)", &d), 5.0);
+    assert_eq!(eval("((A>5)&7)", &d), 2.0);
+    assert_eq!(eval("(A>5)&7", &d), 2.0);
+    assert_eq!(eval("((B>6)&1023)*0.019", &d), 3.0 * 0.019);
+    assert_eq!(
+        eval("0.01*((A*16777216+B*65536+C*256+D)&268435455)", &d),
+        0.01 * 234030850.0
+    );
+    assert_eq!(eval("A|2", &d), 95.0);
+    assert_eq!(eval("A&B|1", &d), 81.0);
+    // '&' binds looser than the shifts and than '+' and '*', as in Torque.
+    assert_eq!(eval("A&3>1", &d), 1.0);
+    assert_eq!(eval("1+2&2", &d), 2.0);
+    assert_eq!(eval("6&3*2", &d), 6.0);
+    // Operands are truncated toward zero, negative ones keep two's complement.
+    assert_eq!(eval("(0-1)&255", &d), 255.0);
+    assert_eq!(eval("7.9&3", &d), 3.0);
+    assert_eq!(eval("(0-6)|3", &d), -5.0);
+
+    // VW e-Up: ((A*(2^24))+(B*(2^16))+(C*(2^8))+D)
+    assert_eq!(
+        eval("((A*(2^24))+(B*(2^16))+(C*(2^8))+D)/549.3164", &d),
+        f64::from(0x5DF3_0702) / 549.3164
+    );
+    assert_eq!(eval("2^10", &d), 1024.0);
+    assert_eq!(eval("2^3^2", &d), 512.0); // right-associative
+    // Torque looks for '^' before any other operator, so it binds loosest,
+    // and a leading minus belongs to the left operand.
+    assert_eq!(eval("2*3^2", &d), 36.0);
+    assert_eq!(eval("2^3*2", &d), 64.0);
+    assert_eq!(eval("-2^2", &d), 4.0);
+    assert_eq!(eval("4^-1", &d), 0.25);
+    assert_eq!(eval("2^2&3", &d), 4.0); // '^' looser than '&'
+    // A power that is not a real number is an error, not a NaN value.
+    assert!(TorqueEquation::new("(-8)^0.5").evaluate(&d).is_err());
+    assert!(!parses("2^"));
+    assert!(!parses("A&"));
+}
+
+#[test]
+fn equations_lookup_tables_as_torque_reads_them() {
+    let _lang = german();
+    // Numeric results.
+    let table = "LOOKUP(A::1=0:4=1:6=2)";
+    assert_eq!(eval(table, &[1]), 0.0);
+    assert_eq!(eval(table, &[4]), 1.0);
+    assert_eq!(eval(table, &[6]), 2.0);
+    assert_eq!(eval(table, &[5]), 5.0); // no match, empty default: the input
+    assert_eq!(eval("lookup(A:9:1=0)", &[3]), 9.0); // a default
+    assert_eq!(eval("LOOKUP(A:A:50=1)", &[50]), 1.0);
+    assert_eq!(eval("LOOKUP(A:A:50=1)", &[51]), 51.0); // default is the byte A
+    assert_eq!(eval("LOOKUP(A:-2:7=-3)", &[7]), -3.0);
+    assert_eq!(eval("LOOKUP(A:-2:7=-3)", &[8]), -2.0);
+    // Ranges with '~', both ends included.
+    let soc = "LOOKUP(A::-10~0=0:100~110=100)";
+    assert_eq!(eval(soc, &[0]), 0.0);
+    assert_eq!(eval(soc, &[105]), 100.0);
+    assert_eq!(eval(soc, &[110]), 100.0);
+    assert_eq!(eval(soc, &[50]), 50.0);
+    assert_eq!(eval("LOOKUP(A*256+B:7:1~1000=1)", &[3, 232]), 1.0);
+    assert_eq!(eval("LOOKUP(A*256+B:7:1~1000=1)", &[3, 233]), 7.0);
+    // An exact key wins over a range that also covers it.
+    assert_eq!(eval("LOOKUP(A::1~5=9:3=4)", &[3]), 4.0);
+    // Expressions as input, also with ':' inside.
+    assert_eq!(eval("LOOKUP(Bit(A:2)::0=10:1=20)", &[4]), 20.0);
+    assert_eq!(eval("LOOKUP(Bit(A:2)::0=10:1=20)", &[0]), 10.0);
+    assert_eq!(
+        eval("LOOKUP(Bit(A:1)*2+Bit(A:0)::0=3:1=4:2=2:3=1)", &[3]),
+        1.0
+    );
+    assert_eq!(eval("LOOKUP(A-(A>5)*32: :6=1:3=2)", &[6]), 1.0); // blank default
+    // Text results: Torque shows the text and keeps the input as the number.
+    assert_eq!(eval("LOOKUP(A::0='OFF':1='ON')", &[1]), 1.0);
+    assert_eq!(eval("LOOKUP(A::0='OFF':1='ON')", &[0]), 0.0);
+    assert_eq!(eval("LOOKUP(B:B:249='1':43='2')", &[0, 249]), 249.0);
+    assert_eq!(eval("LOOKUP(A:'???':66='A00')", &[66]), 66.0);
+    assert_eq!(eval("LOOKUP(A:'???':66='A00')", &[67]), 67.0);
+    assert_eq!(eval("LOOKUP(A::0='OFF':1~1000='ON')+1", &[5]), 6.0);
+    // Dynamic expression keys and range bounds.
+    let dyn_range = "LOOKUP(A:1:(B*0.5)~(C+10)=0)";
+    assert_eq!(eval(dyn_range, &[25, 40, 20]), 0.0); // 25 in 20..=30
+    assert_eq!(eval(dyn_range, &[15, 40, 20]), 1.0); // below dynamic low bound
+    assert_eq!(eval(dyn_range, &[35, 40, 20]), 1.0); // above dynamic high bound
+    // Reversed dynamic bounds (low > high) are normalized.
+    assert_eq!(eval("LOOKUP(A:0:C~B=1)", &[15, 10, 20]), 1.0);
+    // Dynamic exact key still takes precedence over a range, even when a range collapses to low==high.
+    assert_eq!(eval("LOOKUP(A:0:B~B=1:C=2)", &[5, 5, 5]), 2.0);
+    assert_eq!(eval("LOOKUP(A:0:B~B=1:C=2)", &[5, 5, 9]), 1.0);
+    // bytes_needed accounts for bytes referenced only inside LOOKUP keys/bounds.
+    assert_eq!(TorqueEquation::new("LOOKUP(A:0:B~C=1)").bytes_needed(), 3);
+    // Broken tables are refused.
+    assert!(!parses("LOOKUP(A)"));
+    assert!(!parses("LOOKUP(A::1)"));
+    assert!(!parses("LOOKUP(A::1='ON)"));
+    assert!(!parses("LOOKUP(A::foo=1)"));
+    assert!(!parses("LOOKUP(A::=1)"));
+    assert!(!parses("LOOKUP(A::1~=2)"));
+    assert!(!parses("LOOKUP(A::1~2~3=4)"));
 }
 
 // ---------------------------------------------------------------------------
