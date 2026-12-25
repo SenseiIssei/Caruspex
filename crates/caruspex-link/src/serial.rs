@@ -416,6 +416,15 @@ impl Serial {
 
     pub fn open(&mut self, device: &str, baud: u32) -> Result<(), String> {
         self.close();
+        // An ELM327 on USB goes through the plugin of the app there; what
+        // comes by here is a K-line cable, and Android gives no port for it.
+        if cfg!(target_os = "android") {
+            return Err(l(
+                "Auf Android gehen KKL- und K+DCAN-Kabel noch nicht. Am PC und am Mac gehen sie.",
+                "KKL and K+DCAN cables do not work on Android yet. They do on a PC and a Mac.",
+            )
+            .to_string());
+        }
         if !baud_supported(baud) {
             return Err(unsupported_baud(baud));
         }

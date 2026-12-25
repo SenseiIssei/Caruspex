@@ -87,5 +87,9 @@
  "c-advice-86": "Sans pilote, l'ordinateur n'affiche aucun port. Il manque généralement le pilote de la puce du câble (CH340, FTDI ou CP210x), ou le câble USB ne sert qu'à la charge.",
  "c-advice-87": "Sans le contact, aucun calculateur ne répond. Mettez le contact, le moteur peut rester éteint.",
  "c-advice-88": "Vous pouvez continuer à rouler, mais faites contrôler les points ci-dessous dans les prochaines semaines.",
- "c-advice-89": "Mode débutant ou expert pour ce démarrage"
+ "c-advice-89": "Mode débutant ou expert pour ce démarrage",
+ "c-advice-90": "Roulez prudemment et faites contrôler rapidement.",
+ "c-advice-91": "Si la voiture tire d'un côté, si la pédale de frein est molle ou si la direction est dure, ne continuez pas à rouler.",
+ "c-advice-92": "La voiture roule, mais un airbag ou un prétensionneur de ceinture risque de ne pas se déclencher en cas d'accident. Faites contrôler rapidement.",
+ "c-advice-93": "Cela peut attendre tant que les freins et la direction semblent normaux."
 }

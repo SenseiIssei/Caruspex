@@ -29,7 +29,7 @@ function tierText(u: Urgency): string {
   return u === 0
     ? tr("Nicht weiterfahren, Motor aus, Hilfe holen.")
     : u === 1
-      ? tr("Weiterfahren geht, aber in den nächsten Wochen ansehen lassen.")
+      ? tr("Nicht bis zur nächsten Inspektion warten.")
       : tr("Bis zur nächsten Inspektion oder es erledigt sich von selbst.");
 }
 

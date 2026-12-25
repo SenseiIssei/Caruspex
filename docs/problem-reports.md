@@ -25,8 +25,13 @@ Rules that must stay true:
 - At most 10 reports wait, 64 KB each, for at most 30 days. Turning the switch off drops the ones it had put there.
 - About the device a report says the system with its version and whether Bluetooth is allowed (`problem/device.rs`), and
   no name, model or number.
-- The question what the user was doing is optional: an example and three sentences to tap make it easy, no press is
-  held up by it. What is written there comes out of the cleaned report, on GitHub and in a mail too.
+- About the last search a report says numbers only (`found`: "0 of 17 control units; 3 codes"), and of a K-line cable
+  the chip, never the name of the port.
+- Every event that ends a search says why nothing answered (`error` or `note`), and the report takes that text
+  (issue 356).
+- The question what the user was doing is optional: an example and three sentences to tap make it easy. A press waits
+  for a sentence only when the report says nothing by itself (`saysNothing` in `problem.ts`): no error, no adapter, no
+  search, no exchanges. Such a report is not sent by itself either. What is written there comes out of the cleaned report, on GitHub and in a mail too.
 - Only HTTPS to the address in the program, no redirects, no identification of the device or installation.
 - The answer of the server is foreign input: only a number in the fixed format is taken from it.
 - A server that is full or away is no lost report: it stays in the queue, and the window says "later" and not

@@ -8,7 +8,7 @@ use caruspex_analysis::health_check::{
     run_health_check,
 };
 use caruspex_analysis::inputs;
-use caruspex_data::dtc::lookup_dtc;
+use caruspex_data::dtc::{lookup_dtc, safety_advice};
 use caruspex_data::severity::Severity;
 use caruspex_link::Elm327;
 use caruspex_link::timing::{now_ms, pace};
@@ -53,12 +53,16 @@ fn fuel_key(fuel: FuelType) -> &'static str {
 /// How urgent a fault is, as in the application (dtc_level of the worker).
 /// The findings and the fault list of the report both go by it.
 pub(crate) fn fault_level(severity: Severity, kind: &str) -> Level {
-    let confirmed = is_stored(kind) || kind == caruspex_i18n::l("dauerhaft", "permanent");
     match severity {
         Severity::Critical => Level::Critical,
-        s if s.look_soon(confirmed) => Level::Warning,
+        s if s.look_soon(is_confirmed(kind)) => Level::Warning,
         _ => Level::Info,
     }
+}
+
+/// Permanent codes count as confirmed.
+fn is_confirmed(kind: &str) -> bool {
+    is_stored(kind) || kind == caruspex_i18n::l("dauerhaft", "permanent")
 }
 
 /// What the health check reads and finds, shared by `health` and `report`
@@ -118,6 +122,12 @@ pub(crate) fn run_health(obd: &mut Obd2, seconds: i32, progress: &dyn Fn(&str)) 
     let level_brand = vin.code_brand.clone();
     input.fault_level = Some(Arc::new(move |f: &inputs::Fault| {
         fault_level(lookup_dtc(&f.code, &level_brand).severity, &f.kind)
+    }));
+    let advice_brand = vin.code_brand.clone();
+    input.fault_advice = Some(Arc::new(move |f: &inputs::Fault| {
+        let info = lookup_dtc(&f.code, &advice_brand);
+        let soon = info.severity.look_soon(is_confirmed(&f.kind));
+        safety_advice(info.system, info.severity, soon)
     }));
 
     progress("Reading component monitoring (mode 06) ...");

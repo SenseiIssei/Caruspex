@@ -14,6 +14,7 @@ members = [
     "crates/caruspex-demo",
     "crates/caruspex-pdf",
     "crates/caruspex-tune",
+    "crates/caruspex-mcp",
     "crates/caruspex-cli",
     "crates/caruspex-dtc",
     "crates/caruspex-web",
@@ -42,6 +43,7 @@ caruspex-advice = { path = "crates/caruspex-advice" }
 caruspex-demo = { path = "crates/caruspex-demo" }
 caruspex-pdf = { path = "crates/caruspex-pdf" }
 caruspex-tune = { path = "crates/caruspex-tune" }
+caruspex-mcp = { path = "crates/caruspex-mcp" }
 
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

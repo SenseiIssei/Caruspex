@@ -1,0 +1,48 @@
+[
+ {
+  "context": "caruspex::ConnectPage",
+  "de": "Mit 500 kbit/s verbinden",
+  "en": "Connect at 500 kbit/s",
+  "tr": {
+   "es": "Conectar a 500 kbit/s",
+   "fr": "Se connecter à 500 kbit/s",
+   "pt": "Ligar a 500 kbit/s",
+   "it": "Collega a 500 kbit/s",
+   "nl": "Verbinden met 500 kbit/s",
+   "pl": "Połącz z 500 kbit/s",
+   "cs": "Připojit rychlostí 500 kbit/s",
+   "ru": "Подключиться на 500 kbit/s",
+   "uk": "Підключитися на 500 kbit/s",
+   "tr": "500 kbit/s ile bağlan",
+   "ar": "اتصل بسرعة 500 kbit/s",
+   "zh": "以 500 kbit/s 连接",
+   "ja": "500 kbit/s で接続",
+   "ko": "500 kbit/s로 연결",
+   "hi": "500 kbit/s पर जुड़ें",
+   "id": "Sambungkan dengan 500 kbit/s"
+  }
+ },
+ {
+  "context": "caruspex::ConnectPage",
+  "de": "Viele neuere Autos sind an der Buchse still, bis man sie fragt. Bei eingeschalteter Zündung hört Caruspex noch einmal zu und fragt dann mit 500 kbit/s, der Bitrate fast aller Autos.",
+  "en": "Many newer cars are silent at the socket until they are asked. With the ignition on, Caruspex listens once more and then asks at 500 kbit/s, the bit rate of nearly all cars.",
+  "tr": {
+   "es": "Muchos coches nuevos callan en la toma hasta que se les pregunta. Con el contacto puesto, Caruspex escucha otra vez y luego pregunta a 500 kbit/s, la velocidad de casi todos los coches.",
+   "fr": "Beaucoup de voitures récentes restent muettes à la prise tant qu'on ne les interroge pas. Contact mis, Caruspex écoute encore une fois, puis interroge à 500 kbit/s, le débit de presque toutes les voitures.",
+   "pt": "Muitos carros mais novos ficam em silêncio na tomada até serem consultados. Com a ignição ligada, o Caruspex escuta mais uma vez e depois pergunta a 500 kbit/s, a velocidade de quase todos os carros.",
+   "it": "Molte auto recenti tacciono alla presa finché non vengono interrogate. A quadro acceso Caruspex ascolta ancora una volta e poi chiede a 500 kbit/s, la velocità di quasi tutte le auto.",
+   "nl": "Veel nieuwere auto's zwijgen op de aansluiting tot je ze iets vraagt. Met het contact aan luistert Caruspex nog een keer en vraagt dan met 500 kbit/s, de bitsnelheid van bijna alle auto's.",
+   "pl": "Wiele nowszych aut milczy w gnieździe, dopóki się ich nie zapyta. Przy włączonym zapłonie Caruspex posłucha jeszcze raz, a potem zapyta z 500 kbit/s, prędkością prawie wszystkich aut.",
+   "cs": "Mnoho novějších aut v zásuvce mlčí, dokud se jich nezeptáte. Při zapnutém zapalování Caruspex ještě jednou poslouchá a pak se zeptá rychlostí 500 kbit/s, kterou mají skoro všechna auta.",
+   "ru": "Многие новые автомобили молчат в разъёме, пока их не спросят. При включённом зажигании Caruspex послушает ещё раз и затем спросит на 500 kbit/s, это скорость почти всех автомобилей.",
+   "uk": "Багато новіших авто мовчать у роз'ємі, доки їх не запитають. З увімкненим запалюванням Caruspex послухає ще раз, а потім запитає на 500 kbit/s, це швидкість майже всіх авто.",
+   "tr": "Yeni araçların çoğu, soru sorulana kadar sokette sessizdir. Kontak açıkken Caruspex bir kez daha dinler, sonra neredeyse tüm araçların hızı olan 500 kbit/s ile sorar.",
+   "ar": "كثير من السيارات الأحدث صامتة عند المقبس حتى تُسأل. مع تشغيل الإشعال يستمع Caruspex مرة أخرى ثم يسأل بسرعة 500 kbit/s، وهي سرعة معظم السيارات تقريبًا.",
+   "zh": "许多较新的汽车在接口处保持静默，直到有人询问。点火开关打开时，Caruspex 会再听一次，然后以 500 kbit/s 询问，这是几乎所有汽车的速率。",
+   "ja": "新しい車の多くは、問い合わせるまでコネクターで何も送りません。イグニッションをオンにすると、Caruspex はもう一度聞いてから、ほぼすべての車が使う 500 kbit/s で問い合わせます。",
+   "ko": "많은 최신 차량은 물어보기 전까지 소켓에서 조용합니다. 시동 스위치를 켜면 Caruspex가 한 번 더 들은 뒤, 거의 모든 차량의 속도인 500 kbit/s로 물어봅니다.",
+   "hi": "कई नई कारें सॉकेट पर तब तक चुप रहती हैं जब तक उनसे पूछा न जाए। इग्निशन चालू होने पर Caruspex एक बार फिर सुनता है और फिर 500 kbit/s पर पूछता है, जो लगभग सभी कारों की गति है।",
+   "id": "Banyak mobil baru diam di soket sampai ditanya. Dengan kontak menyala, Caruspex mendengarkan sekali lagi lalu bertanya pada 500 kbit/s, kecepatan hampir semua mobil."
+  }
+ }
+]

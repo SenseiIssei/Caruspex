@@ -8,6 +8,7 @@ import { confirm } from "../components/Modal";
 import { Button, EmptyState, Page, PageHeader, Progress } from "../components/ui";
 import { translator } from "../i18n";
 import { useBackendEvent } from "../lib/hooks";
+import { noteCable } from "../state/problem";
 import { useSettings } from "../state/session";
 import { PortChoice, noWay, useMessageBox, usePorts } from "./WorkshopShared";
 
@@ -74,11 +75,16 @@ export default function ScanPage() {
     setProgress((p) => (p ? { ...p, value: p.value + 1 } : p));
   });
 
-  useBackendEvent("scan_finished", ({ present, withFaults, cancelled }) => {
+  useBackendEvent("scan_finished", ({ present, withFaults, cancelled, error }) => {
     setRunning(false);
     setProgress(null);
     if (cancelled) {
       setStatus(tr("Abgebrochen. %1 Steuergeräte geprüft.", checked.current.size));
+      return;
+    }
+    // "0 found, none reports a fault" would read as good news.
+    if (error) {
+      setStatus(error);
       return;
     }
     setStatus(
@@ -100,6 +106,7 @@ export default function ScanPage() {
       noPort();
       return;
     }
+    noteCable(ports.port);
     void call("scan_all_ecus", { device: ports.port, clearAttempts: 0 });
   };
 
@@ -128,6 +135,7 @@ export default function ScanPage() {
     });
     if (!ok) return;
     setClearLog([]);
+    noteCable(ports.port);
     void call("scan_all_ecus", { device: ports.port, clearAttempts });
   };
 

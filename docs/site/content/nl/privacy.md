@@ -34,9 +34,15 @@ Tot en met Android 11 laat het systeem een app Bluetooth LE-adapters alleen vind
 
 ## Probleemrapporten alleen op verzoek
 
-Als iets niet lukt of Caruspex crasht, maakt **Probleem melden** een rapport op je computer: versie, systeem, taal, de open pagina, de fout, het soort adapter, het protocol, merk, model en bouwjaar van de auto en de laatste vragen aan de auto met de antwoorden. Eruit geknipt worden de laatste zes tekens van het VIN, serienummers, het nummer van de startonderbreker, adressen, de naam van de adapter, je notities uit de garage en je thuismap. **Wat wordt er verstuurd?** toont precies die tekst. Je kunt hem kopiëren, opslaan of op GitHub melden, waar hij openbaar is. Op Android, de iPhone en de Mac staat er ook in of Caruspex Bluetooth mag gebruiken. Je kunt het ook per e-mail sturen; het project ziet dan je mailadres.
+Als iets niet lukt of Caruspex crasht, maakt **Probleem melden** een rapport op je computer: versie, systeem, taal, de open pagina, de fout, het soort adapter en of die verbonden is, hoeveel regeleenheden en codes er zijn gevonden, het protocol, merk, model en bouwjaar van de auto en de laatste vragen aan de auto met de antwoorden. Eruit geknipt worden de laatste zes tekens van het VIN, serienummers, het nummer van de startonderbreker, adressen, de naam van de adapter, je notities uit de garage en je thuismap. **Wat wordt er verstuurd?** toont precies die tekst. Je kunt hem kopiëren, opslaan of op GitHub melden, waar hij openbaar is. Op Android, de iPhone en de Mac staat er ook in of Caruspex Bluetooth mag gebruiken. Je kunt het ook per e-mail sturen; het project ziet dan je mailadres.
 
 Zelf versturen kan Caruspex rapporten nog niet, want er is nog geen server voor. Zodra die er is, staat in het venster ook **Anoniem versturen**. Daarvoor noemt deze pagina wie de server beheert, waar hij staat en hoelang rapporten worden bewaard.
+
+## AI-programma's (MCP-server)
+
+Vanaf versie 0.33 kan het opdrachtregelprogramma `caruspex_cli` als MCP-server dienen voor AI-programma's zoals Claude Desktop. Die draait alleen als je hem daar zelf invult. Caruspex stuurt ook dan niets naar het internet, maar geeft zijn antwoorden aan het AI-programma, en de meeste van die programma's geven ze door aan de aanbieder van de AI.
+
+In die antwoorden staan foutcodes, live waarden, merk, model en bouwjaar van de auto, onderdeelnummers en een ingekort VIN. Het volledige VIN en serienummers staan er alleen in als je de server met `--full-ids` start. De garage wordt nooit gelezen. Wat de aanbieder van de AI met de antwoorden doet, staat in zijn eigen privacyverklaring.
 
 ## Opnames delen zonder persoonlijke gegevens
 

@@ -5,7 +5,7 @@
 import type { AdviceCost, AdviceInput, AdviceItem, AdviceReport, ConnectCheck, ConnectHelp, Level, Urgency } from "../types";
 import { CarZone } from "../types";
 import { L } from "./core";
-import { locateDtc, lookupDtc } from "./dtc";
+import { brakeStopSigns, isBrakesOrSteering, locateDtc, lookupDtc, safetyAdvice } from "./dtc";
 
 // --- Small helpers -------------------------------------------------------------------
 
@@ -27,7 +27,7 @@ const CHARGING_NONE = 12.6;
 const CHARGING_TOO_HIGH = 15.5;
 
 // DtcSystem in the order of the enum, as far as the rules need it.
-const SYSTEM = { unknown: 0, fuelAir: 1, airIntake: 2, ignition: 4, cooling: 8, lubrication: 9, exhaust: 10, charging: 14 };
+const SYSTEM = { unknown: 0, fuelAir: 1, airIntake: 2, ignition: 4, cooling: 8, lubrication: 9, exhaust: 10, charging: 14, airbag: 22 };
 // Severity: 0 info, 1 low, 2 medium, 3 high, 4 critical.
 const CRITICAL = 4;
 const STOP: Urgency = 0;
@@ -99,7 +99,7 @@ function faultItem(f: AdviceInput["faults"][number], input: AdviceInput): Draft 
       ? L(
           "Noch nicht bestätigt: das Steuergerät hat den Fehler einmal bemerkt und prüft bei den nächsten Fahrten weiter.",
           "Not confirmed yet: the control unit noticed the fault once and keeps checking on the next drives.",
-        )
+        ) + (isBrakesOrSteering(info.system) && info.severity > 0 ? ` ${brakeStopSigns()}` : "")
       : info.advice;
   const parts = [args(L("Fehlercode %1, %2: %3.", "Trouble code %1, %2: %3."), info.code, f.kind, title)];
   if (f.ecu) parts.push(args(L("Gemeldet von: %1.", "Reported by: %1."), f.ecu));
@@ -341,6 +341,10 @@ export function whatToDo(input: AdviceInput): AdviceReport {
     if (it.evidence.length > 0) parts.push(args(L("Messwerte dazu: %1.", "Measured values: %1."), it.evidence.join("; ")));
     it.workshop = parts.join(" ");
   }
+  // driving_summary() in next_steps.rs.
+  const faults = items.filter((i) => i.source === "fault");
+  const safety =
+    faults.find((i) => isBrakesOrSteering(i.system) && i.severity > 0) ?? faults.find((i) => i.system === SYSTEM.airbag && i.urgency === SOON);
   const sorted = items
     .map((it, index) => ({ it, index }))
     .sort(
@@ -389,6 +393,7 @@ export function whatToDo(input: AdviceInput): AdviceReport {
     headline = L("Alles in Ordnung", "All good");
     summary = L("Kein Fehler gespeichert und nichts Auffälliges gefunden.", "No fault stored and nothing unusual found.");
   }
+  if (safety && count(STOP) === 0) summary = safetyAdvice(safety.system, safety.severity, count(SOON) > 0) ?? summary;
   return { headline, summary, nothingRead, items: sorted };
 }
 

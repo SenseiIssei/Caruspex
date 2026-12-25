@@ -96,8 +96,11 @@ notifications of 20 bytes); the Kotlin side has not run on a phone yet.
 
 - **Measuring in the background**: when the app is not on the screen, Android
   slows it down or stops it.
-- **KKL cables** (K-line bit timing over USB): the choice is hidden on the
-  phone.
+- **KKL and K+DCAN cables** (K-line bit timing over USB): their pages, choices
+  and settings are hidden on the phone, and where a car needs such a cable the
+  app says that it works on a PC or Mac. The two pages that also speak TP 2.0
+  (VW, Audi, Seat and Skoda of about 2004 to 2012) appear while a CAN interface
+  on the Wi-Fi is connected.
 - **CAN interfaces on the USB socket** of the phone, and **network cables**
   (ENET, DoIP) on a USB network adapter. Both have a way over Wi-Fi, see above.
 - The app has no own updater on Android; it shows that a newer version exists

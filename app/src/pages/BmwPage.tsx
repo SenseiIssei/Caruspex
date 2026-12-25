@@ -13,6 +13,7 @@ import { Button, EmptyState, Note, Page, PageHeader, Progress, type Option } fro
 import { translator } from "../i18n";
 import { useAppEvent, useBackendEvent } from "../lib/hooks";
 import { navigate } from "../shell/nav";
+import { noteCable, noteChips } from "../state/problem";
 import { settingsStore } from "../state/session";
 import { PortChoice, useMessageBox } from "./WorkshopShared";
 
@@ -51,6 +52,7 @@ export default function BmwPage() {
     let list: Option<string>[] = [];
     try {
       const ports = await call("list_serial_ports");
+      noteChips(ports);
       list = ports.map((p) => ({ value: p.device, label: p.description ? `${p.device}  [${p.description}]` : p.device }));
     } catch {
       // No ports is the same as no answer.
@@ -70,6 +72,7 @@ export default function BmwPage() {
     setUnits([]);
     setStatusError(false);
     setStatus(tb("Öffne die K-Line ..."));
+    noteCable(device);
     void call("scan_bmw", { device, clear });
   };
 

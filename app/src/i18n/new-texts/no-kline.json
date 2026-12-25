@@ -1,0 +1,117 @@
+[
+ {
+  "context": "caruspex::NoKLine",
+  "de": "KKL- und K+DCAN-Kabel gehen nur mit Caruspex am PC oder Mac, nicht am Handy.",
+  "en": "KKL and K+DCAN cables only work with Caruspex on a PC or Mac, not on a phone.",
+  "tr": {
+   "es": "Los cables KKL y K+DCAN solo funcionan con Caruspex en un PC o Mac, no en el móvil.",
+   "fr": "Les câbles KKL et K+DCAN ne fonctionnent qu'avec Caruspex sur PC ou Mac, pas sur un téléphone.",
+   "pt": "Os cabos KKL e K+DCAN só funcionam com o Caruspex num PC ou Mac, não no telemóvel.",
+   "it": "I cavi KKL e K+DCAN funzionano solo con Caruspex su PC o Mac, non sul telefono.",
+   "nl": "KKL- en K+DCAN-kabels werken alleen met Caruspex op een pc of Mac, niet op een telefoon.",
+   "pl": "Kable KKL i K+DCAN działają tylko z Caruspex na komputerze PC lub Mac, nie na telefonie.",
+   "cs": "Kabely KKL a K+DCAN fungují jen s Caruspexem na PC nebo Macu, ne v telefonu.",
+   "ru": "Кабели KKL и K+DCAN работают только с Caruspex на ПК или Mac, не на телефоне.",
+   "uk": "Кабелі KKL і K+DCAN працюють лише з Caruspex на ПК або Mac, не на телефоні.",
+   "tr": "KKL ve K+DCAN kabloları yalnızca PC veya Mac'teki Caruspex ile çalışır, telefonda çalışmaz.",
+   "ar": "لا تعمل كابلات KKL وK+DCAN إلا مع Caruspex على كمبيوتر أو Mac، وليس على الهاتف.",
+   "zh": "KKL 和 K+DCAN 线缆只能配合 PC 或 Mac 上的 Caruspex 使用，手机上不行。",
+   "ja": "KKL ケーブルと K+DCAN ケーブルは PC または Mac の Caruspex でのみ使えます。スマートフォンでは使えません。",
+   "ko": "KKL 및 K+DCAN 케이블은 PC나 Mac의 Caruspex에서만 작동하며 휴대폰에서는 작동하지 않습니다.",
+   "hi": "KKL और K+DCAN केबल सिर्फ़ PC या Mac पर Caruspex के साथ चलते हैं, फ़ोन पर नहीं।",
+   "id": "Kabel KKL dan K+DCAN hanya berfungsi dengan Caruspex di PC atau Mac, tidak di ponsel."
+  }
+ },
+ {
+  "context": "caruspex::NoKLine",
+  "de": "Erst über ein CAN-Interface im WLAN mit dem Auto verbinden, dann steht TP 2.0 in der Liste. Das geht bei VW, Audi, Seat und Skoda von etwa 2004 bis 2012.",
+  "en": "Connect to the car through a CAN interface on the Wi-Fi first, then TP 2.0 is in the list. This works on VW, Audi, Seat and Skoda from about 2004 to 2012.",
+  "tr": {
+   "es": "Conéctate primero al coche con una interfaz CAN por Wi-Fi; entonces TP 2.0 aparece en la lista. Funciona en VW, Audi, Seat y Skoda de aproximadamente 2004 a 2012.",
+   "fr": "Connectez-vous d'abord à la voiture par une interface CAN en Wi-Fi, TP 2.0 apparaît alors dans la liste. Cela fonctionne sur VW, Audi, Seat et Skoda d'environ 2004 à 2012.",
+   "pt": "Ligue-se primeiro ao carro por uma interface CAN por Wi-Fi; depois o TP 2.0 aparece na lista. Funciona em VW, Audi, Seat e Skoda de cerca de 2004 a 2012.",
+   "it": "Collegati prima all'auto con un'interfaccia CAN via Wi-Fi, poi TP 2.0 compare nell'elenco. Funziona su VW, Audi, Seat e Skoda dal 2004 al 2012 circa.",
+   "nl": "Maak eerst via een CAN-interface op de wifi verbinding met de auto, dan staat TP 2.0 in de lijst. Dat werkt bij VW, Audi, Seat en Skoda van ongeveer 2004 tot 2012.",
+   "pl": "Najpierw połącz się z autem przez interfejs CAN w sieci Wi-Fi, wtedy TP 2.0 pojawi się na liście. Działa to w VW, Audi, Seat i Skoda z lat około 2004 do 2012.",
+   "cs": "Nejdřív se připojte k autu přes rozhraní CAN na Wi-Fi, pak bude TP 2.0 v seznamu. Funguje to u VW, Audi, Seat a Škoda zhruba z let 2004 až 2012.",
+   "ru": "Сначала подключитесь к автомобилю через CAN-интерфейс по Wi-Fi, тогда TP 2.0 появится в списке. Это работает на VW, Audi, Seat и Skoda примерно с 2004 по 2012 год.",
+   "uk": "Спочатку під'єднайтеся до авто через CAN-інтерфейс по Wi-Fi, тоді TP 2.0 з'явиться у списку. Це працює на VW, Audi, Seat і Skoda приблизно з 2004 до 2012 року.",
+   "tr": "Önce araca Wi-Fi üzerindeki bir CAN arayüzüyle bağlanın, ardından TP 2.0 listede görünür. Bu, yaklaşık 2004 ile 2012 arası VW, Audi, Seat ve Skoda'da çalışır.",
+   "ar": "اتصل أولًا بالسيارة عبر واجهة CAN على واي فاي، ثم يظهر TP 2.0 في القائمة. يعمل ذلك مع VW وAudi وSeat وSkoda من نحو 2004 إلى 2012.",
+   "zh": "请先通过 WLAN 上的 CAN 接口连接汽车，然后 TP 2.0 会出现在列表中。适用于约 2004 至 2012 年的 VW、Audi、Seat 和 Skoda。",
+   "ja": "先に Wi-Fi の CAN インターフェースで車に接続すると、TP 2.0 が一覧に表示されます。約 2004 年から 2012 年の VW、Audi、Seat、Skoda で使えます。",
+   "ko": "먼저 Wi-Fi의 CAN 인터페이스로 차에 연결하면 TP 2.0이 목록에 나타납니다. 약 2004년부터 2012년까지의 VW, Audi, Seat, Skoda에서 작동합니다.",
+   "hi": "पहले वाई-फ़ाई पर CAN इंटरफ़ेस से कार से जुड़ें, फिर TP 2.0 सूची में दिखेगा। यह लगभग 2004 से 2012 की VW, Audi, Seat और Skoda में चलता है।",
+   "id": "Sambungkan dulu ke mobil lewat antarmuka CAN di Wi-Fi, lalu TP 2.0 muncul di daftar. Ini berfungsi pada VW, Audi, Seat, dan Skoda dari sekitar 2004 sampai 2012."
+  }
+ },
+ {
+  "context": "caruspex::NoKLine",
+  "de": "Die Grundeinstellung der Drosselklappe braucht ein KKL-Kabel und Caruspex am PC oder Mac. Am Handy bleiben die Anzeige der Klappe und der Anlernversuch ohne Tester.",
+  "en": "The basic setting of the throttle needs a KKL cable and Caruspex on a PC or Mac. On a phone you can watch the throttle and try the adaptation without a scan tool.",
+  "tr": {
+   "es": "El ajuste básico de la mariposa necesita un cable KKL y Caruspex en un PC o Mac. En el móvil quedan la indicación de la mariposa y el intento de adaptación sin equipo de diagnosis.",
+   "fr": "Le réglage de base du papillon demande un câble KKL et Caruspex sur PC ou Mac. Sur un téléphone, il reste l'affichage du papillon et l'essai d'apprentissage sans appareil de diagnostic.",
+   "pt": "O ajuste básico da borboleta precisa de um cabo KKL e do Caruspex num PC ou Mac. No telemóvel ficam a indicação da borboleta e a tentativa de adaptação sem aparelho de diagnóstico.",
+   "it": "La regolazione base della farfalla richiede un cavo KKL e Caruspex su PC o Mac. Sul telefono restano l'indicazione della farfalla e il tentativo di adattamento senza tester.",
+   "nl": "De basisinstelling van de gasklep vraagt een KKL-kabel en Caruspex op een pc of Mac. Op een telefoon blijven de weergave van de klep en de inleerpoging zonder tester over.",
+   "pl": "Nastawa podstawowa przepustnicy wymaga kabla KKL i Caruspex na komputerze PC lub Mac. Na telefonie zostają podgląd przepustnicy i próba adaptacji bez testera.",
+   "cs": "Základní nastavení škrticí klapky potřebuje kabel KKL a Caruspex na PC nebo Macu. V telefonu zůstává zobrazení klapky a pokus o adaptaci bez testeru.",
+   "ru": "Для базовой установки дроссельной заслонки нужны кабель KKL и Caruspex на ПК или Mac. На телефоне остаются показания заслонки и попытка адаптации без сканера.",
+   "uk": "Для базового налаштування дросельної заслінки потрібні кабель KKL і Caruspex на ПК або Mac. На телефоні лишаються покази заслінки та спроба адаптації без сканера.",
+   "tr": "Gaz kelebeğinin temel ayarı için KKL kablosu ve PC veya Mac'te Caruspex gerekir. Telefonda kelebek göstergesi ve test cihazı olmadan öğretme denemesi kalır.",
+   "ar": "يحتاج الضبط الأساسي لصمام الخانق إلى كابل KKL وCaruspex على كمبيوتر أو Mac. على الهاتف يبقى عرض الصمام ومحاولة التعليم من دون جهاز فحص.",
+   "zh": "节气门基本设定需要 KKL 线缆以及 PC 或 Mac 上的 Caruspex。手机上可以查看节气门，并尝试不用诊断仪的自学习。",
+   "ja": "スロットルの基本設定には KKL ケーブルと PC または Mac の Caruspex が必要です。スマートフォンではスロットルの表示と、テスターなしの学習の試みができます。",
+   "ko": "스로틀 기본 설정에는 KKL 케이블과 PC 또는 Mac의 Caruspex가 필요합니다. 휴대폰에서는 스로틀 표시와 진단기 없이 하는 학습 시도만 가능합니다.",
+   "hi": "थ्रॉटल की बेसिक सेटिंग के लिए KKL केबल और PC या Mac पर Caruspex चाहिए। फ़ोन पर थ्रॉटल देखना और बिना टेस्टर के सिखाने की कोशिश बचती है।",
+   "id": "Setelan dasar katup gas memerlukan kabel KKL dan Caruspex di PC atau Mac. Di ponsel tersisa tampilan katup dan percobaan adaptasi tanpa alat pindai."
+  }
+ },
+ {
+  "context": "caruspex::NoKLine",
+  "de": "Profis sehen alles: Live-Werte, Messungen, alle Steuergeräte, Drosselklappe, Rohbefehle und Adressen.",
+  "en": "Pros see everything: live values, measurements, all control units, throttle, raw commands and addresses.",
+  "tr": {
+   "es": "Los profesionales lo ven todo: valores en vivo, mediciones, todas las unidades de control, mariposa, comandos directos y direcciones.",
+   "fr": "Les pros voient tout : valeurs en direct, mesures, tous les calculateurs, papillon, commandes brutes et adresses.",
+   "pt": "Os profissionais veem tudo: valores ao vivo, medições, todas as unidades de controlo, borboleta, comandos diretos e endereços.",
+   "it": "I professionisti vedono tutto: valori in tempo reale, misure, tutte le centraline, farfalla, comandi grezzi e indirizzi.",
+   "nl": "Profs zien alles: livewaarden, metingen, alle regeleenheden, gasklep, ruwe opdrachten en adressen.",
+   "pl": "Profesjonaliści widzą wszystko: wartości na żywo, pomiary, wszystkie sterowniki, przepustnicę, surowe polecenia i adresy.",
+   "cs": "Profesionálové vidí vše: živé hodnoty, měření, všechny řídicí jednotky, škrticí klapku, přímé příkazy a adresy.",
+   "ru": "Профи видят всё: текущие значения, измерения, все блоки управления, дроссельную заслонку, прямые команды и адреса.",
+   "uk": "Профі бачать усе: поточні значення, вимірювання, усі блоки керування, дросельну заслінку, прямі команди й адреси.",
+   "tr": "Profesyoneller her şeyi görür: canlı değerler, ölçümler, tüm kontrol üniteleri, gaz kelebeği, ham komutlar ve adresler.",
+   "ar": "يرى المحترفون كل شيء: القيم الحية والقياسات وجميع وحدات التحكم وصمام الخانق والأوامر الخام والعناوين.",
+   "zh": "专业模式显示全部内容：实时数值、测量、所有控制单元、节气门、原始命令和地址。",
+   "ja": "プロにはすべて表示されます：ライブ値、測定、すべてのコントロールユニット、スロットル、生コマンド、アドレス。",
+   "ko": "전문가는 모두 봅니다: 실시간 값, 측정, 모든 제어 장치, 스로틀, 원시 명령, 주소.",
+   "hi": "प्रो सब कुछ देखते हैं: लाइव मान, माप, सभी कंट्रोल यूनिट, थ्रॉटल, रॉ कमांड और पते।",
+   "id": "Pengguna mahir melihat semuanya: nilai langsung, pengukuran, semua unit kontrol, katup gas, perintah mentah, dan alamat."
+  }
+ },
+ {
+  "context": "caruspex::NoKLine",
+  "de": "Einsteiger sehen nur die Seiten für den Alltag. Live-Werte, Messungen, alle Steuergeräte, Drosselklappe, Rohbefehle und das Wissen kommen mit dem Profimodus.",
+  "en": "Beginners see only the everyday pages. Live values, measurements, all control units, throttle, raw commands and the knowledge pages come with pro mode.",
+  "tr": {
+   "es": "Los principiantes solo ven las páginas del día a día. Los valores en vivo, las mediciones, todas las unidades de control, la mariposa, los comandos directos y los conocimientos llegan con el modo profesional.",
+   "fr": "Les débutants ne voient que les pages du quotidien. Valeurs en direct, mesures, tous les calculateurs, papillon, commandes brutes et connaissances viennent avec le mode pro.",
+   "pt": "Os principiantes veem só as páginas do dia a dia. Valores ao vivo, medições, todas as unidades de controlo, borboleta, comandos diretos e conhecimento vêm com o modo profissional.",
+   "it": "I principianti vedono solo le pagine di tutti i giorni. Valori in tempo reale, misure, tutte le centraline, farfalla, comandi grezzi e conoscenze arrivano con la modalità professionale.",
+   "nl": "Beginners zien alleen de pagina's voor elke dag. Livewaarden, metingen, alle regeleenheden, gasklep, ruwe opdrachten en de kennispagina's komen met de profmodus.",
+   "pl": "Początkujący widzą tylko strony na co dzień. Wartości na żywo, pomiary, wszystkie sterowniki, przepustnica, surowe polecenia i wiedza są w trybie profesjonalnym.",
+   "cs": "Začátečníci vidí jen stránky pro každý den. Živé hodnoty, měření, všechny řídicí jednotky, škrticí klapka, přímé příkazy a znalosti jsou v profesionálním režimu.",
+   "ru": "Новички видят только повседневные страницы. Текущие значения, измерения, все блоки управления, дроссельная заслонка, прямые команды и знания появляются в профессиональном режиме.",
+   "uk": "Новачки бачать лише повсякденні сторінки. Поточні значення, вимірювання, усі блоки керування, дросельна заслінка, прямі команди та знання з'являються в професійному режимі.",
+   "tr": "Yeni başlayanlar yalnızca günlük sayfaları görür. Canlı değerler, ölçümler, tüm kontrol üniteleri, gaz kelebeği, ham komutlar ve bilgi sayfaları profesyonel modla gelir.",
+   "ar": "يرى المبتدئون الصفحات اليومية فقط. القيم الحية والقياسات وجميع وحدات التحكم وصمام الخانق والأوامر الخام وصفحات المعرفة تأتي مع الوضع الاحترافي.",
+   "zh": "新手只看到日常页面。实时数值、测量、所有控制单元、节气门、原始命令和知识页面在专业模式中提供。",
+   "ja": "初心者には日常のページだけが表示されます。ライブ値、測定、すべてのコントロールユニット、スロットル、生コマンド、知識はプロモードで表示されます。",
+   "ko": "초보자는 일상용 페이지만 봅니다. 실시간 값, 측정, 모든 제어 장치, 스로틀, 원시 명령, 지식은 전문가 모드에서 나옵니다.",
+   "hi": "शुरुआती लोग सिर्फ़ रोज़ के पेज देखते हैं। लाइव मान, माप, सभी कंट्रोल यूनिट, थ्रॉटल, रॉ कमांड और जानकारी प्रो मोड के साथ आते हैं।",
+   "id": "Pemula hanya melihat halaman sehari-hari. Nilai langsung, pengukuran, semua unit kontrol, katup gas, perintah mentah, dan pengetahuan hadir dengan mode mahir."
+  }
+ }
+]

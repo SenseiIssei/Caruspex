@@ -1,0 +1,22 @@
+[package]
+name = "caruspex-mcp"
+description = "MCP server: AI programs read a car through Caruspex"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+caruspex-i18n.workspace = true
+caruspex-vehicles.workspace = true
+caruspex-data.workspace = true
+caruspex-link.workspace = true
+caruspex-protocols.workspace = true
+caruspex-record.workspace = true
+caruspex-analysis.workspace = true
+caruspex-advice.workspace = true
+caruspex-demo.workspace = true
+serde_json.workspace = true
+jiff.workspace = true
