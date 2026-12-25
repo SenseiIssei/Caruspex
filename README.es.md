@@ -68,7 +68,7 @@ forzar en cada ejecución con `--language fr` y similares. Cómo se hacen y se r
 
 ### Conoce el coche
 - Tras conectar, Caruspex lee el VIN y te dice qué coche es: marca, modelo, generación, año del modelo.
-- Un catálogo de más de 8600 generaciones de modelos de 569 marcas, de 1980 a hoy, incluidas marcas que ya no existen.
+- Un catálogo de más de 8700 generaciones de modelos de 572 marcas, de 1980 a hoy, incluidas marcas que ya no existen.
 - Para cada generación: qué conector de diagnóstico, dónde está, qué protocolo y si funcionará OBD-II, un cable KKL o solo las herramientas del propio fabricante.
 - Un verificador de VIN para cualquier VIN: fabricante, país, año del modelo, dígito de control, código del modelo.
 - Un garaje que reconoce cada coche por su VIN y guarda el historial de sus revisiones y lecturas del cuentakilómetros.
@@ -184,7 +184,7 @@ candleLight, GVRET y CAN por Wi-Fi solo se han probado hasta ahora con dispositi
 - Valores del fabricante para unos 640 vehículos más del proyecto [OBDb](https://github.com/OBDb) (batería, presión de neumáticos, aceite, cuentakilómetros y más), que se ofrecen automáticamente para el coche detectado; cada ecuación se comprueba con el decodificador del propio OBDb.
 - Carga tus propios valores en el formato CSV de Torque, muy extendido, con un evaluador completo de las ecuaciones de Torque.
 
-![Batería del eléctrico](docs/screenshot-battery.png)
+![Batería y carga](docs/screenshot-battery.png)
 
 ### Grabar y reproducir
 - Graba una sesión con el coche en un archivo y reprodúcela más tarde sin el coche, útil para localizar averías.
@@ -275,7 +275,7 @@ VW, Audi, Seat y Skoda de aproximadamente 2004 a 2012 usan VW TP 2.0 por CAN. La
 - **Un único conjunto de traducciones**: el núcleo y la interfaz comparten los mismos archivos de traducción en
   `translations/<code>/`, en 18 idiomas. El núcleo busca sus textos por el texto en inglés, la interfaz construye
   sus catálogos a partir de los mismos archivos.
-- **Reconoce cualquier coche**: un decodificador de VIN con 1280 códigos de fabricante y un catálogo de más de 8600
+- **Reconoce cualquier coche**: un decodificador de VIN con 1280 códigos de fabricante y un catálogo de más de 8700
   generaciones de modelos desde 1980 indican qué coche está conectado y qué funciona con él.
 - **Coche de demostración integrado**: un ELM327 en el propio proceso con un motor y una caja de cambios en CAN, para probarlo todo
   sin hardware.

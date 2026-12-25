@@ -23,7 +23,7 @@ La page **Valeurs en direct** (mode expert) montre ce que mesurent les capteurs 
 - **Session de diagnostic étendue** : certaines valeurs des diesels du groupe Volkswagen, comme la masse de suie mesurée et la distance depuis la dernière régénération, ne sont fournies par le calculateur moteur que dans sa session de diagnostic étendue. En mode expert, Caruspex y fait passer le calculateur tant que ces valeurs sont interrogées, uniquement pour les lire, les marque avec **Session 03** et le remet ensuite en session normale. Cela se désactive dans les réglages, sous **Valeurs constructeur**. Si le calculateur refuse, par exemple en roulant, la valeur en indique la raison.
 - **Vos propres valeurs** au format CSV de Torque, très répandu, équations comprises.
 
-![Batterie VE](screenshot-battery.png)
+![Batterie et recharge](screenshot-battery.png)
 
 ## À quelle vitesse ?
 

@@ -68,7 +68,7 @@ vynutit pro jedno spuštění přes `--language fr` a podobně. Jak se překlady
 
 ### Zná auto
 - Po připojení Caruspex přečte VIN a řekne, o které auto jde: značka, model, generace, modelový rok.
-- Katalog více než 8 600 generací modelů od 569 značek, od roku 1980 do dneška, včetně značek, které už neexistují.
+- Katalog více než 8 700 generací modelů od 572 značek, od roku 1980 do dneška, včetně značek, které už neexistují.
 - U každé generace: jaký diagnostický konektor, kde sedí, jaký protokol a zda bude fungovat OBD-II, kabel KKL, nebo jen vlastní nástroje výrobce.
 - Kontrola VIN pro libovolné VIN: výrobce, země, modelový rok, kontrolní číslice, kód modelu.
 - Garáž, která pozná každé auto podle VIN a uchovává historii jeho kontrol a stavů tachometru.
@@ -184,7 +184,7 @@ candleLight, GVRET a CAN přes Wi-Fi byly zatím vyzkoušeny jen se simulovaným
 - Hodnoty výrobce pro asi 640 dalších vozidel z projektu [OBDb](https://github.com/OBDb) (baterie, tlak v pneumatikách, olej, tachometr a další), nabízené automaticky pro rozpoznané auto; každá rovnice se kontroluje dekodérem samotného OBDb.
 - Načtěte vlastní hodnoty v rozšířeném formátu Torque CSV, s úplným vyhodnocováním rovnic Torque.
 
-![Baterie elektromobilu](docs/screenshot-battery.png)
+![Baterie a nabíjení](docs/screenshot-battery.png)
 
 ### Záznam a přehrávání
 - Zaznamenejte relaci s autem do souboru a později ji přehrajte bez auta, šikovné při hledání závad.
@@ -275,7 +275,7 @@ VW, Audi, Seat a Škoda zhruba z let 2004 až 2012 používají VW TP 2.0 přes 
 - **Jedna sada překladů**: jádro a rozhraní sdílejí stejné soubory překladů v
   `translations/<code>/`, v 18 jazycích. Jádro hledá své texty podle anglického textu, rozhraní z týchž souborů
   sestavuje své katalogy.
-- **Pozná každé auto**: dekodér VIN s 1 280 kódy výrobců a katalog více než 8 600
+- **Pozná každé auto**: dekodér VIN s 1 280 kódy výrobců a katalog více než 8 700
   generací modelů od roku 1980 ukazují, které auto je připojeno a co s ním funguje.
 - **Vestavěné demo auto**: ELM327 ve stejném procesu s motorem a převodovkou na CAN, takže vše
   lze vyzkoušet bez hardwaru.

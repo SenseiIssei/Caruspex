@@ -23,7 +23,7 @@ Die Seite **Live-Werte** (Profimodus) zeigt, was die Sensoren gerade messen. Im 
 - **Erweiterte Diagnosesitzung**: Manche Werte von Dieseln aus dem VW-Konzern, etwa die gemessene Rußmasse und die Strecke seit der letzten Regeneration, gibt das Motorsteuergerät nur in seiner erweiterten Diagnosesitzung heraus. Im Profimodus schaltet Caruspex das Steuergerät dafür in diese Sitzung, solange solche Werte abgefragt werden, nur zum Lesen, markiert sie mit **Sitzung 03** und schaltet danach zurück. Abschalten lässt sich das in den Einstellungen unter **Herstellerwerte**. Lehnt das Steuergerät ab, etwa während der Fahrt, steht der Grund am Wert.
 - **Eigene Werte** im verbreiteten Torque-CSV-Format, samt Gleichungen.
 
-![E-Auto-Akku](screenshot-battery.png)
+![Batterie und Lichtmaschine](screenshot-battery.png)
 
 ## Wie schnell?
 

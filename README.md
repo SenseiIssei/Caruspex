@@ -71,7 +71,7 @@ forced per run with `--language fr` and so on. How translations are made and che
 
 ### Knows the car
 - After connecting, Caruspex reads the VIN and tells you which car it is: make, model, generation, model year.
-- A catalog of more than 8,600 model generations from 569 brands, 1980 to today, including brands that no longer exist.
+- A catalog of more than 8,700 model generations from 572 brands, 1980 to today, including brands that no longer exist.
 - For every generation: which diagnostic connector, where it sits, which protocol, and whether OBD-II, a KKL cable or only the maker's own tools will work.
 - A VIN checker for any VIN: manufacturer, country, model year, check digit, model code.
 - A garage that recognises every car by its VIN and keeps the history of its checks and odometer readings.
@@ -192,7 +192,7 @@ ENET over Wi-Fi have only been tried against simulated devices so far, not with 
 - Manufacturer values for about 640 more vehicles from the [OBDb](https://github.com/OBDb) project (battery, tyre pressure, oil, odometer and more), offered automatically for the detected car; every equation is checked against OBDb's own decoder.
 - Load your own values in the widely used Torque CSV format, with a complete evaluator for Torque equations.
 
-![EV battery](docs/screenshot-battery.png)
+![Battery and charging](docs/screenshot-battery.png)
 
 ### Record and replay
 - Record a session with the car into a file and play it back later without the car, handy for troubleshooting.
@@ -285,7 +285,7 @@ VW, Audi, Seat and Skoda from about 2004 to 2012 use VW TP 2.0 over CAN. The app
 - **One set of translations**: the core and the interface share the same translation files in
   `translations/<code>/`, in 18 languages. The core looks its texts up by the English text, the interface builds
   its catalogs from the same files.
-- **Recognises every car**: a VIN decoder with 1,280 manufacturer codes and a catalog of more than 8,600
+- **Recognises every car**: a VIN decoder with 1,280 manufacturer codes and a catalog of more than 8,700
   model generations since 1980 tell which car is connected and what works with it.
 - **Built-in demo car**: an in-process ELM327 with an engine and a gearbox on CAN, so everything can be tried
   without hardware.

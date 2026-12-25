@@ -23,7 +23,7 @@
 - **Genişletilmiş teşhis oturumu**: Volkswagen grubu dizellerinin bazı değerlerini, örneğin ölçülen is kütlesini ve son rejenerasyondan bu yana gidilen mesafeyi, motor kontrol ünitesi yalnızca genişletilmiş teşhis oturumunda verir. Profesyonel modda Caruspex bu tür değerler sorgulandığı sürece motoru bu oturuma alır, yalnızca okumak için, onları **Oturum 03** ile işaretler ve sonra geri alır. Bu, ayarlarda **Üretici değerleri** altında kapatılabilir. Kontrol ünitesi reddederse, örneğin sürüş sırasında, nedeni değerin yanında görünür.
 - Yaygın Torque CSV biçiminde **kendi değerleriniz**, formüller dahil.
 
-![Elektrikli araç aküsü](screenshot-battery.png)
+![Akü ve şarj](screenshot-battery.png)
 
 ## Ne kadar hızlı?
 

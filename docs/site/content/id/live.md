@@ -23,7 +23,7 @@ Halaman **Nilai langsung** (mode profesional) menampilkan apa yang diukur sensor
 - **Sesi diagnostik diperluas**: beberapa nilai mesin diesel grup Volkswagen, misalnya massa jelaga terukur dan jarak sejak regenerasi terakhir, hanya diberikan unit kontrol mesin dalam sesi diagnostik diperluasnya. Dalam mode profesional Caruspex memindahkan mesin ke sesi itu selama nilai tersebut ditanyakan, hanya untuk membaca, menandainya dengan **Sesi 03**, lalu mengembalikannya. Ini dapat dimatikan di pengaturan pada **Nilai pabrikan**. Jika unit kontrol menolak, misalnya saat berkendara, nilai tersebut menampilkan alasannya.
 - **Nilai sendiri** dalam format CSV Torque yang banyak dipakai, termasuk rumusnya.
 
-![Baterai EV](screenshot-battery.png)
+![Aki dan pengisian](screenshot-battery.png)
 
 ## Seberapa cepat?
 

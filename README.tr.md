@@ -68,7 +68,7 @@ Japonca, Korece, Hintçe ve Endonezce. Sistem dilini izler, ayarlardan değişti
 
 ### Arabayı tanır
 - Bağlandıktan sonra Caruspex VIN'i okur ve hangi araba olduğunu söyler: marka, model, nesil, model yılı.
-- 569 markadan 8.600'den fazla model neslinin kataloğu, 1980'den bugüne, artık var olmayan markalar dahil.
+- 572 markadan 8.700'den fazla model neslinin kataloğu, 1980'den bugüne, artık var olmayan markalar dahil.
 - Her nesil için: hangi teşhis soketi, nerede durduğu, hangi protokol ve OBD-II'nin, bir KKL kablosunun mu yoksa yalnızca üreticinin kendi araçlarının mı işe yarayacağı.
 - Herhangi bir VIN için VIN denetleyicisi: üretici, ülke, model yılı, kontrol hanesi, model kodu.
 - Her arabayı VIN'inden tanıyan ve kontrollerinin ile kilometre sayacı okumalarının geçmişini tutan bir garaj.
@@ -184,7 +184,7 @@ candleLight, GVRET ve Wi-Fi üzerinden CAN şimdiye kadar yalnızca simüle edil
 - [OBDb](https://github.com/OBDb) projesinden yaklaşık 640 araç daha için üretici değerleri (akü, lastik basıncı, yağ, kilometre sayacı ve daha fazlası), algılanan araç için otomatik sunulur; her denklem OBDb'nin kendi çözücüsüyle denetlenir.
 - Kendi değerlerinizi yaygın kullanılan Torque CSV biçiminde yükleyin; Torque denklemleri için eksiksiz bir değerlendirici var.
 
-![EV aküsü](docs/screenshot-battery.png)
+![Akü ve şarj](docs/screenshot-battery.png)
 
 ### Kaydet ve tekrar oynat
 - Arabayla bir oturumu dosyaya kaydedin ve sonra arabasız oynatın; hata ararken işe yarar.
@@ -275,7 +275,7 @@ Yaklaşık 2004 ile 2012 arasındaki VW, Audi, Seat ve Skoda modelleri CAN üzer
 - **Tek bir çeviri takımı**: çekirdek ve arayüz `translations/<code>/` içindeki aynı çeviri dosyalarını
   paylaşır, 18 dilde. Çekirdek metinlerini İngilizce metne göre bulur, arayüz
   kataloglarını aynı dosyalardan oluşturur.
-- **Her arabayı tanır**: 1.280 üretici kodlu bir VIN çözücü ve 1980'den beri 8.600'den fazla
+- **Her arabayı tanır**: 1.280 üretici kodlu bir VIN çözücü ve 1980'den beri 8.700'den fazla
   model neslinin kataloğu, hangi aracın bağlı olduğunu ve onunla neyin çalıştığını söyler.
 - **Yerleşik demo araç**: CAN üzerinde motoru ve şanzımanı olan, aynı süreç içinde çalışan bir ELM327; böylece her şey
   donanım olmadan denenebilir.

@@ -23,7 +23,7 @@ La pagina **Valori live** (modalità esperto) mostra cosa misurano i sensori in 
 - **Sessione diagnostica estesa**: alcuni valori dei diesel del gruppo Volkswagen, come la massa di fuliggine misurata e la distanza dall'ultima rigenerazione, la centralina motore li fornisce solo nella sua sessione diagnostica estesa. In modalità esperto Caruspex porta il motore in questa sessione finché questi valori vengono richiesti, solo per leggerli, li segna con **Sessione 03** e poi lo riporta indietro. Si può disattivare nelle impostazioni, in **Valori del costruttore**. Se la centralina rifiuta, per esempio durante la marcia, il valore mostra il motivo.
 - **I tuoi valori** nel diffuso formato CSV di Torque, equazioni comprese.
 
-![Batteria EV](screenshot-battery.png)
+![Batteria e ricarica](screenshot-battery.png)
 
 ## Quanto è veloce?
 

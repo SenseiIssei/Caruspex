@@ -68,7 +68,7 @@ per sessie worden afgedwongen met `--language fr` enzovoort. Hoe vertalingen wor
 
 ### Kent de auto
 - Na het verbinden leest Caruspex het VIN en vertelt het welke auto het is: merk, model, generatie, bouwjaar.
-- Een catalogus van meer dan 8.600 modelgeneraties van 569 merken, van 1980 tot nu, inclusief merken die niet meer bestaan.
+- Een catalogus van meer dan 8.700 modelgeneraties van 572 merken, van 1980 tot nu, inclusief merken die niet meer bestaan.
 - Per generatie: welke diagnoseaansluiting, waar die zit, welk protocol, en of OBD-II, een KKL-kabel of alleen het eigen gereedschap van de fabrikant werkt.
 - Een VIN-controle voor elk VIN: fabrikant, land, bouwjaar, controlecijfer, modelcode.
 - Een garage die elke auto herkent aan zijn VIN en de geschiedenis van de controles en kilometerstanden bijhoudt.
@@ -184,7 +184,7 @@ candleLight, GVRET en CAN via wifi zijn tot nu toe alleen geprobeerd met gesimul
 - Fabrikantwaarden voor ongeveer 640 extra voertuigen uit het [OBDb](https://github.com/OBDb)-project (accu, bandenspanning, olie, kilometerteller en meer), automatisch aangeboden voor de herkende auto; elke formule wordt gecontroleerd met de eigen decoder van OBDb.
 - Laad je eigen waarden in het veelgebruikte Torque-CSV-formaat, met een complete evaluator voor Torque-formules.
 
-![EV-accu](docs/screenshot-battery.png)
+![Accu en laden](docs/screenshot-battery.png)
 
 ### Opnemen en afspelen
 - Neem een sessie met de auto op in een bestand en speel hem later zonder auto af, handig bij het zoeken naar fouten.
@@ -275,7 +275,7 @@ VW, Audi, Seat en Skoda van ongeveer 2004 tot 2012 gebruiken VW TP 2.0 via CAN. 
 - **Eén set vertalingen**: de kern en de interface delen dezelfde vertaalbestanden in
   `translations/<code>/`, in 18 talen. De kern zoekt zijn teksten op via de Engelse tekst, de interface bouwt
   zijn catalogi uit dezelfde bestanden.
-- **Herkent elke auto**: een VIN-decoder met 1.280 fabrikantcodes en een catalogus van meer dan 8.600
+- **Herkent elke auto**: een VIN-decoder met 1.280 fabrikantcodes en een catalogus van meer dan 8.700
   modelgeneraties sinds 1980 laten zien welke auto is aangesloten en wat ermee werkt.
 - **Ingebouwde demo-auto**: een ELM327 in hetzelfde proces met een motor en een versnellingsbak op CAN, zodat alles
   zonder hardware kan worden uitgeprobeerd.

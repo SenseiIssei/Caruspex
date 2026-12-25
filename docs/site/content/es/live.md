@@ -23,7 +23,7 @@ La página **Valores en vivo** (modo profesional) muestra lo que miden los senso
 - **Sesión de diagnóstico extendida**: algunos valores de los diésel del grupo Volkswagen, como la masa de hollín medida y la distancia desde la última regeneración, la unidad de control del motor solo los entrega en su sesión de diagnóstico extendida. En el modo profesional Caruspex pasa el motor a esa sesión mientras se consultan esos valores, solo para leerlos, los marca con **Sesión 03** y después lo devuelve. Se puede desactivar en los ajustes, en **Valores del fabricante**. Si la unidad de control lo rechaza, por ejemplo durante la marcha, el valor indica el motivo.
 - **Tus propios valores** en el formato CSV de Torque, muy extendido, ecuaciones incluidas.
 
-![Batería del eléctrico](screenshot-battery.png)
+![Batería y carga](screenshot-battery.png)
 
 ## ¿Qué rapidez?
 
