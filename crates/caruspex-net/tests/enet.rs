@@ -732,6 +732,94 @@ fn doip_front_end_obd_through_the_functional_address_also_on_uds() {
     }
 }
 
+/// A Polestar behind DoIP: OBD comes from the engine unit 0x1001, twelve
+/// other units each answer for themselves, with their address in the answer.
+struct UnitsBehindDoip(Arc<Mutex<Vec<u16>>>);
+
+impl DiagLink for UnitsBehindDoip {
+    fn request(
+        &mut self,
+        target: u16,
+        data: &[u8],
+        _timeout_ms: u64,
+    ) -> Result<Vec<DiagAnswer>, String> {
+        self.0.lock().unwrap().push(target);
+        let [high, low] = target.to_be_bytes();
+        let (source, data) = match (target, data) {
+            (doip::OBD_FUNCTIONAL, [0x01, 0x00]) => {
+                (0x1001, vec![0x41, 0x00, 0xBE, 0x3F, 0xA8, 0x13])
+            }
+            (0x1630..=0x163B, [0x22, 0x48, 0x01]) => (target, vec![0x62, 0x48, 0x01, high, low]),
+            // 263 bytes, more than 16 lines of an adapter.
+            (0x1635, [0x22, 0xF0, 0x01]) => {
+                let mut cells = vec![0x62, 0xF0, 0x01];
+                cells.extend((0..260).map(|i| (i % 251) as u8));
+                (target, cells)
+            }
+            _ => return Err("no answer".into()),
+        };
+        Ok(vec![DiagAnswer { source, data }])
+    }
+}
+
+#[test]
+fn a_29_bit_id_names_its_unit_behind_doip() {
+    use caruspex_data::ecu_addresses::EcuDefinition;
+    use caruspex_link::Elm327;
+    use caruspex_protocols::Uds;
+
+    let asked = Arc::new(Mutex::new(Vec::new()));
+    let car = UnitsBehindDoip(asked.clone());
+    let mut elm = Elm327::new();
+    elm.connect(
+        Box::new(EnetElm::new(Box::new(car), "DoIP test", Flavor::Doip)),
+        "6",
+    )
+    .unwrap();
+    let unit = |address: u32| EcuDefinition {
+        request: 7 << 26 | 0x0E80 << 13 | address,
+        response: 7 << 26 | address << 13 | 0x0E80,
+        extended29: true,
+        extended_address: -1,
+        ..Default::default()
+    };
+    assert_eq!(unit(0x1635).request, 0x1DD0_1635);
+    assert_eq!(unit(0x1635).response, 0x1EC6_AE80);
+
+    for headers in [false, true] {
+        assert!(elm.set_headers(headers));
+        let mut uds = Uds::with_both_widths(&mut elm);
+        // More units than there are places for OBD answers.
+        for address in 0x1630..=0x163B {
+            uds.select(&unit(address)).unwrap();
+            let answer = &uds.request(&[0x22, 0x48, 0x01], 2000).unwrap()[2..];
+            assert_eq!(answer, (address as u16).to_be_bytes(), "{address:X}");
+        }
+        uds.select(&unit(0x1635)).unwrap();
+        let cells = &uds.request(&[0x22, 0xF0, 0x01], 2000).unwrap()[2..];
+        assert_eq!(cells.len(), 260);
+        assert_eq!(cells[259], (259 % 251) as u8);
+        // Another maker's id names no unit here.
+        let count = asked.lock().unwrap().len();
+        let foreign = EcuDefinition {
+            request: 0x18DA_10F1,
+            response: 0x18DA_F110,
+            ..unit(0)
+        };
+        uds.select(&foreign).unwrap();
+        assert!(uds.request(&[0x22, 0x48, 0x01], 2000).is_err());
+        assert_eq!(asked.lock().unwrap().len(), count);
+        drop(uds);
+        // OBD works as before.
+        assert!(elm.request("0100", 0x01, 2000).ok(), "headers {headers}");
+        assert_eq!(
+            asked.lock().unwrap().last(),
+            Some(&doip::OBD_FUNCTIONAL),
+            "headers {headers}"
+        );
+    }
+}
+
 #[test]
 fn network_car_without_a_car_says_why() {
     // Nothing listens on this address (TEST-NET-1, RFC 5737): both tries fail.
