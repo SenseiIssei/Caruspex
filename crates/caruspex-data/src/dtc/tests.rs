@@ -1506,6 +1506,15 @@ fn no_code_promises_that_brakes_steering_or_airbags_work() {
             .advice
             .starts_with("Kann warten, solange")
     );
+    // Codes with a text of their own: a wheel sensor and the ABS unit.
+    for code in ["C0035", "C0110"] {
+        let advice = lookup_dtc(code, "").advice;
+        assert!(
+            advice.contains("funktioniert meist weiter"),
+            "{code}: {advice}"
+        );
+        assert!(advice.ends_with("nicht weiterfahren."), "{code}: {advice}");
+    }
 
     lang.set(Language::English);
     for e in dtc_lexicon() {
