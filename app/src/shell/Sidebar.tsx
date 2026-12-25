@@ -6,6 +6,7 @@ import { Icon } from "../components/Icon";
 import { t } from "../i18n";
 import { ACCESS } from "../lib/access";
 import { useAllFaults } from "../state/allFaults";
+import { useKLinePages } from "../state/kLine";
 import { useProMode, useSession } from "../state/session";
 import { navigate, useCurrentPage } from "./nav";
 import { navGroups, readFolded, toggleFolded } from "./navGroups";
@@ -76,7 +77,8 @@ export function Sidebar({ compact, menuOpen = false, onNavigate }: { compact: bo
 
   // Beginners see the everyday pages only.
   const pro = useProMode();
-  const shown = (p: PageEntry) => pro || !p.pro;
+  const kLine = useKLinePages();
+  const shown = (p: PageEntry) => (pro || !p.pro) && (kLine || !p.cable);
   const groups = navGroups(PAGES, shown);
   const [folded, setFolded] = useState(readFolded);
   const bottom = PAGES.filter((p) => p.bottom && shown(p));

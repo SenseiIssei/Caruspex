@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Button, Check, Select, TextInput } from "../../components/ui";
 import { translator } from "../../i18n";
-import { isAndroid, isIos, isMobileApp } from "../../lib/platform";
+import { isAndroid, isIos, isMobileApp, noKLineCable } from "../../lib/platform";
 import { BluetoothPermission, ModeChip, NoObdlinkMx, RefreshButton } from "./parts";
 import { CAN_RATES, CAN_WIFI, canFdPossible, portLabel, type Mode, type StartConnect } from "./shared";
 import type { AdapterChoice } from "./useAdapterChoice";
@@ -92,8 +92,7 @@ export function AdapterOptions({
       <ModeChip mode="enet" current={mode} icon="ethernet" label={isMobileApp ? tr("ENET über WLAN") : tr("Netzwerkkabel")} onPick={setMode} />
       <ModeChip mode="can" current={mode} icon="cpu" label={tr("CAN-Interface")} onPick={setMode} />
       <ModeChip mode="replay" current={mode} icon="play" label={tr("Aufnahme")} onPick={setMode} />
-      {/* The K-line cables need a COM port, which a phone does not have. */}
-      {isMobileApp ? null : <ModeChip mode="bmw" current={mode} icon="car" label={tbmw("BMW E-Reihe")} onPick={setMode} />}
+      {noKLineCable ? null : <ModeChip mode="bmw" current={mode} icon="car" label={tbmw("BMW E-Reihe")} onPick={setMode} />}
     </>
   );
   const truckOption = truckPossible ? (
