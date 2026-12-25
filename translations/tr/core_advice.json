@@ -87,5 +87,9 @@
  "c-advice-86": "Sürücü yazılımı olmadan bilgisayar port göstermez. Genellikle kablodaki çipin sürücüsü eksiktir (CH340, FTDI veya CP210x) ya da USB kablosu yalnızca şarj kablosudur.",
  "c-advice-87": "Kontak açılmadan hiçbir kontrol ünitesi yanıt vermez. Kontağı açın, motor kapalı kalabilir.",
  "c-advice-88": "Yola devam edebilirsiniz, ancak aşağıdaki noktalara önümüzdeki haftalarda baktırın.",
- "c-advice-89": "Bu çalıştırma için başlangıç veya profesyonel mod"
+ "c-advice-89": "Bu çalıştırma için başlangıç veya profesyonel mod",
+ "c-advice-90": "Dikkatli sürün ve yakında kontrol ettirin.",
+ "c-advice-91": "Araç bir yana çekiyorsa, fren pedalı yumuşaksa veya direksiyon ağırlaştıysa yola devam etmeyin.",
+ "c-advice-92": "Araç gidiyor, ancak bir hava yastığı veya emniyet kemeri gergisi kazada devreye girmeyebilir. Yakında kontrol ettirin.",
+ "c-advice-93": "Frenler ve direksiyon normal hissettirdiği sürece bekleyebilir."
 }

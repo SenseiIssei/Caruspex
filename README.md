@@ -168,8 +168,8 @@ Caruspex finds out by itself what is plugged in and what the car speaks.
 | DoIP cable | many cars from about 2016 | ISO 13400 over Ethernet |
 
 On every one of them the same functions work: OBD-II and OBD on UDS, every control unit over UDS, BMW
-addressing, listening to broadcast values (Tesla), recording and replay. CAN and ENET over Wi-Fi have only been
-tried against simulated devices so far, not with real hardware.
+addressing, listening to broadcast values (Tesla), recording and replay. candleLight, GVRET, and CAN and
+ENET over Wi-Fi have only been tried against simulated devices so far, not with real hardware.
 
 ![Connect](docs/screenshot-connect.png)
 
@@ -515,6 +515,7 @@ target/release/caruspex_cli read --tcp 127.0.0.1:35000
 | `pids` | The live values the car offers (mode 01) as CSV, or with `--json` as JSON. No VIN in the CSV |
 | `live`, `info`, `clear`, `ecus`, `ports`, `kklcheck` | Live values, VIN and first freeze frame, clearing, all per control unit, serial ports, KKL cable self-test |
 | `enet`, `interfaces` | Looks for BMW and Mini cars and DoIP cars on the network; lists the CAN interfaces of this computer (J2534 drivers, SocketCAN) |
+| `mcp` | MCP server: AI programs such as Claude Desktop, Claude Code, VS Code or Cursor read the car through Caruspex, see [docs/mcp.md](docs/mcp.md) |
 | `version`, `help` | Version of the program, the full list of commands and options |
 
 `--json` prints `read`, `clear`, `live`, `vin`, `health`, `probe`, `freeze`, `info`, `ecus`, `uds` and `custom` as JSON for scripts, `--record FILE`
@@ -542,6 +543,7 @@ crates/caruspex-net/        BMW ENET (HSFZ), DoIP, SLCAN, GVRET, candleLight, So
 crates/caruspex-record/     Recordings and replay, custom values (Torque CSV, PID packs), JSON writer
 crates/caruspex-analysis/   Health check, drive cycle guide, trip computer, performance timer, battery test
 crates/caruspex-demo/       The built-in demo car: an ELM327 with simulated control units
+crates/caruspex-mcp/        The MCP server for AI programs (caruspex_cli mcp)
 crates/caruspex-cli/        The command-line tool, with its golden-file tests
 app/src/                    The interface: React 19 and TypeScript (pages, shell, state, report, i18n)
 app/src-tauri/              The Tauri application: window, commands, updater, command-line options

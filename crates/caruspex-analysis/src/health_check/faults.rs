@@ -70,13 +70,15 @@ pub(super) fn check_faults(c: &mut Ctx) {
                 &[],
             )
         };
-        let advice = match level {
-            Level::Critical => format(
+        let safety = input.fault_advice.as_ref().and_then(|cb| cb(f));
+        let advice = match (level, safety) {
+            (Level::Critical, _) => format(
                 "Nicht weiterfahren, Motor aus, Hilfe holen.",
                 "Do not drive on, engine off, get help.",
                 &[],
             ),
-            Level::Warning => format(
+            (_, Some(text)) => same(&text),
+            (Level::Warning, None) => format(
                 "Weiterfahren geht, aber in den nächsten Wochen ansehen lassen. \
                  Typische Ursachen stehen im Fehlerspeicher.",
                 "You can keep driving, but have it looked at in the next few \

@@ -1446,6 +1446,14 @@ pub async fn compare_drives(a: String, b: String, axis: String) -> Result<Value>
         .map_err(|e| e.to_string())?
 }
 
+/// One saved drive over time, all of it or the part between two times.
+#[tauri::command]
+pub async fn view_drive(file: String, from: Option<f64>, to: Option<f64>) -> Result<Value> {
+    tauri::async_runtime::spawn_blocking(move || compare::view_json(&file, from, to))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
 // --- UDS ---------------------------------------------------------------------------------------
 
 #[tauri::command]

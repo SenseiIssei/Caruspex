@@ -4,7 +4,7 @@ import type { ComponentType } from "react";
 import type { IconName } from "../components/Icon";
 import { t } from "../i18n";
 import { leaveOut } from "./navGroups";
-import { isIos } from "../lib/platform";
+import { isIos, noKLineCable } from "../lib/platform";
 import DashboardPage from "../pages/DashboardPage";
 import ConnectPage from "../pages/ConnectPage";
 import HealthPage from "../pages/HealthPage";
@@ -90,9 +90,11 @@ export interface PageEntry {
   // stores or from what it started itself. All others are built at start,
   // because they collect while nobody looks at them.
   onDemand?: boolean;
-  // Talks over a KKL cable or K+DCAN. iOS lets no app near a USB cable, so
-  // the page could never do anything there.
+  // Talks over a KKL cable or K+DCAN, which no phone has (noKLineCable).
   cable?: boolean;
+  // Such a page that also works over TP 2.0 on a CAN interface: on Android it
+  // is there while one is connected (useKLinePages).
+  tp20?: boolean;
   component: ComponentType;
 }
 
@@ -118,10 +120,10 @@ const ALL_PAGES: PageEntry[] = [
   { id: "tools", icon: "shield", label: () => t(MW, "Prüfen und AU"), component: ToolsPage, pro: true },
   { id: "monitor", icon: "stethoscope", label: () => t(MW, "Bauteilprüfung"), component: MonitorPage, pro: true },
   { id: "service", icon: "wrench", label: () => t("caruspex::ServicePage", "Service"), component: ServicePage, onDemand: true },
-  { id: "scan", icon: "cable", label: () => t(MW, "Steuergeräte über KKL"), section: () => t(MW, "Ältere Autos (K-Line)"), component: ScanPage, pro: true, cable: true },
+  { id: "scan", icon: "cable", label: () => t(MW, "Steuergeräte über KKL"), section: () => t(MW, "Ältere Autos (K-Line)"), component: ScanPage, pro: true, cable: true, tp20: true },
   { id: "first-test", icon: "check-circle", label: () => t(MW, "Erster Test am Auto"), component: KklFirstTestPage, onDemand: true, pro: true, cable: true },
   { id: "throttle", icon: "throttle", label: () => t(MW, "Drosselklappe"), component: ThrottlePage, pro: true },
-  { id: "kkl", icon: "sliders", label: () => t(MW, "Anpassung und Stellglieder"), component: KklToolsPage, pro: true, cable: true },
+  { id: "kkl", icon: "sliders", label: () => t(MW, "Anpassung und Stellglieder"), component: KklToolsPage, pro: true, cable: true, tp20: true },
   { id: "bmw", icon: "car", label: () => t(MW, "BMW über K-Line"), component: BmwPage, onDemand: true, pro: true, cable: true },
   { id: "vehicles", icon: "car", label: () => t(MW, "Fahrzeuge"), section: () => t(MW, "Wissen"), component: VehiclesPage, onDemand: true, pro: true },
   { id: "lexicon", icon: "book", label: () => t(MW, "Fehlercode-Lexikon"), component: LexiconPage, onDemand: true, pro: true },
@@ -131,7 +133,7 @@ const ALL_PAGES: PageEntry[] = [
   { id: "settings", icon: "settings", label: () => t(MW, "Einstellungen"), bottom: true, component: SettingsPage, onDemand: true },
 ];
 
-export const PAGES: PageEntry[] = isIos ? leaveOut(ALL_PAGES, (p) => p.cable === true) : ALL_PAGES;
+export const PAGES: PageEntry[] = noKLineCable ? leaveOut(ALL_PAGES, (p) => p.cable === true && (isIos || !p.tp20)) : ALL_PAGES;
 
 export function isPageId(name: string): name is PageId {
   return PAGES.some((p) => p.id === name);

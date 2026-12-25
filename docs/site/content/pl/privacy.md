@@ -35,9 +35,15 @@ Do Androida 11 system pozwala aplikacji znaleźć adaptery Bluetooth LE tylko z 
 
 ## Raporty o problemach tylko na życzenie
 
-Jeśli coś nie działa lub Caruspex się zawiesi, **Zgłoś problem** tworzy raport na twoim komputerze: wersja, system, język, otwarta strona, błąd, rodzaj adaptera, protokół, marka, model i rocznik auta oraz ostatnie zapytania do auta z odpowiedziami. Wycinane są ostatnie sześć znaków VIN, numery seryjne, numer immobilizera, adresy, nazwa adaptera, twoje notatki z garażu i folder domowy. **Co zostanie wysłane?** pokazuje dokładnie ten tekst. Możesz go skopiować, zapisać albo zgłosić na GitHubie, gdzie jest publiczny. Na Androidzie, iPhonie i Macu jest w nim też informacja, czy Caruspex może używać Bluetooth. Możesz go też wysłać e-mailem; projekt widzi wtedy twój adres e-mail.
+Jeśli coś nie działa lub Caruspex się zawiesi, **Zgłoś problem** tworzy raport na twoim komputerze: wersja, system, język, otwarta strona, błąd, rodzaj adaptera i czy jest połączony, ile sterowników i kodów znaleziono, protokół, marka, model i rocznik auta oraz ostatnie zapytania do auta z odpowiedziami. Wycinane są ostatnie sześć znaków VIN, numery seryjne, numer immobilizera, adresy, nazwa adaptera, twoje notatki z garażu i folder domowy. **Co zostanie wysłane?** pokazuje dokładnie ten tekst. Możesz go skopiować, zapisać albo zgłosić na GitHubie, gdzie jest publiczny. Na Androidzie, iPhonie i Macu jest w nim też informacja, czy Caruspex może używać Bluetooth. Możesz go też wysłać e-mailem; projekt widzi wtedy twój adres e-mail.
 
 Caruspex nie potrafi jeszcze sam wysyłać raportów, bo nie ma jeszcze dla nich serwera. Gdy się pojawi, w oknie będzie też **Wyślij anonimowo**. Wcześniej ta strona poda, kto prowadzi serwer, gdzie on stoi i jak długo raporty są przechowywane.
+
+## Programy AI (serwer MCP)
+
+Od wersji 0.33 narzędzie wiersza poleceń `caruspex_cli` może działać jako serwer MCP dla programów AI, takich jak Claude Desktop. Działa tylko wtedy, gdy samodzielnie je tam wpiszesz. Caruspex nadal niczego nie wysyła do internetu, ale przekazuje swoje odpowiedzi programowi AI, a większość takich programów przesyła je dalej do dostawcy AI.
+
+Te odpowiedzi zawierają kody usterek, wartości bieżące, markę, model i rocznik auta, numery części oraz skrócony VIN. Pełny VIN i numery seryjne są w nich tylko wtedy, gdy uruchomisz serwer z `--full-ids`. Garaż nigdy nie jest odczytywany. Co dostawca AI robi z odpowiedziami, opisuje jego własna polityka prywatności.
 
 ## Udostępnianie nagrań bez danych osobowych
 

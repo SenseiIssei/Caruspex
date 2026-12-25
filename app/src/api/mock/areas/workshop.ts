@@ -1285,7 +1285,7 @@ async function scanAllEcus(device: string, clearAttempts: number): Promise<void>
   if (!portOpens(device)) {
     await wait(150);
     emit("kkl_message", { message: portError(device), isError: true });
-    emit("scan_finished", { present: 0, withFaults: 0, cancelled: false });
+    emit("scan_finished", { present: 0, withFaults: 0, cancelled: false, error: portError(device) });
     return;
   }
   const total = KKL_ECUS.length;

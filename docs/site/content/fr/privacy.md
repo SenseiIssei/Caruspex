@@ -35,9 +35,15 @@ Jusqu'à Android 11, le système ne laisse une application trouver des adaptateu
 
 ## Rapports de problème seulement sur demande
 
-Si quelque chose ne marche pas ou si Caruspex plante, **Signaler un problème** prépare un rapport sur votre ordinateur : version, système, langue, la page ouverte, l'erreur, le type d'adaptateur, le protocole, la marque, le modèle et l'année de la voiture, et les dernières demandes à la voiture avec leurs réponses. En sont retirés les six derniers caractères du VIN, les numéros de série, le numéro de l'antidémarrage, les adresses, le nom de l'adaptateur, vos notes du garage et votre dossier personnel. **Qu'est-ce qui est envoyé ?** montre le texte exact. Vous pouvez le copier, l'enregistrer ou le signaler sur GitHub, où il est public. Sur Android, l'iPhone et le Mac, il indique aussi si Caruspex peut utiliser le Bluetooth. Vous pouvez aussi l'envoyer par e-mail ; le projet voit alors votre adresse e-mail.
+Si quelque chose ne marche pas ou si Caruspex plante, **Signaler un problème** prépare un rapport sur votre ordinateur : version, système, langue, la page ouverte, l'erreur, le type d'adaptateur et s'il est connecté, le nombre de calculateurs et de codes trouvés, le protocole, la marque, le modèle et l'année de la voiture, et les dernières demandes à la voiture avec leurs réponses. En sont retirés les six derniers caractères du VIN, les numéros de série, le numéro de l'antidémarrage, les adresses, le nom de l'adaptateur, vos notes du garage et votre dossier personnel. **Qu'est-ce qui est envoyé ?** montre le texte exact. Vous pouvez le copier, l'enregistrer ou le signaler sur GitHub, où il est public. Sur Android, l'iPhone et le Mac, il indique aussi si Caruspex peut utiliser le Bluetooth. Vous pouvez aussi l'envoyer par e-mail ; le projet voit alors votre adresse e-mail.
 
 Caruspex ne peut pas encore envoyer de rapports lui-même, car il n'y a pas encore de serveur pour cela. Dès qu'il y en aura un, la fenêtre proposera aussi **Envoyer anonymement**. Avant cela, cette page indiquera qui exploite le serveur, où il se trouve et combien de temps les rapports sont conservés.
+
+## Programmes d'IA (serveur MCP)
+
+À partir de la version 0.33, l'outil en ligne de commande `caruspex_cli` peut servir de serveur MCP à des programmes d'IA comme Claude Desktop. Il ne tourne que si vous l'y inscrivez vous-même. Caruspex n'envoie toujours rien sur Internet, mais il remet ses réponses au programme d'IA, et la plupart de ces programmes les transmettent au fournisseur de l'IA.
+
+Ces réponses contiennent les codes défaut, les valeurs en direct, la marque, le modèle et l'année de la voiture, des numéros de pièce et un VIN raccourci. Le VIN complet et les numéros de série n'y figurent que si vous lancez le serveur avec `--full-ids`. Le garage n'est jamais lu. Ce que le fournisseur de l'IA fait des réponses est indiqué dans sa propre politique de confidentialité.
 
 ## Partager des enregistrements sans données personnelles
 

@@ -151,6 +151,8 @@ Caruspex neyin takılı olduğunu ve arabanın ne konuştuğunu kendisi bulur.
 | STN yongaları | OBDLink SX, EX, MX+, CX | ELM327 gibi, daha hızlı zamanlamayla |
 | SAE J2534 PassThru | Tactrix OpenPort 2.0, Mongoose, VCX Nano, Scanmatik, Godiag, J2534 kipinde VAS 5054A | üreticinin 64 bit sürücüsü, ISO-TP'li CAN'ı Caruspex yapar |
 | SLCAN / Lawicel | CANable, USBtin, CANUSB | seri port, otomatik port aramasıyla bulunur |
+| candleLight (Windows, macOS) | CANable, CANtact | doğrudan USB üzerinden, sürücü kurmadan |
+| GVRET | Macchina M2 ve A0, ESP32RET | seri port veya Wi-Fi, ikincisi telefonda da |
 | SocketCAN (Linux) | PEAK PCAN-USB, Kvaser, candleLight'lı CANable, Raspberry Pi CAN hat kartları | can0 ve benzerleri |
 | KKL kablosu (VAG 409.1) | FTDI veya CP2102 kablolar | K-Line, KWP1281 ve KWP2000 |
 | ENET kablosu | F serisinden itibaren BMW ve Mini | Ethernet üzerinden HSFZ |
@@ -158,6 +160,8 @@ Caruspex neyin takılı olduğunu ve arabanın ne konuştuğunu kendisi bulur.
 
 Bunların hepsinde aynı işlevler çalışır: OBD-II ve UDS üzerinde OBD, UDS ile her kontrol ünitesi, BMW
 adreslemesi, yayın değerlerini dinleme (Tesla), kayıt ve tekrar oynatma.
+
+candleLight, GVRET ve Wi-Fi üzerinden CAN şimdiye kadar yalnızca simüle edilmiş cihazlarla denendi, gerçek cihazlarla değil.
 
 ![Bağlan](docs/screenshot-connect.png)
 

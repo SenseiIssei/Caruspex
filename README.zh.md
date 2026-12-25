@@ -151,6 +151,8 @@ Caruspex 会自己判断插的是什么、车说的是什么协议。
 | STN 芯片 | OBDLink SX、EX、MX+、CX | 与 ELM327 相同，计时更快 |
 | SAE J2534 PassThru | Tactrix OpenPort 2.0、Mongoose、VCX Nano、Scanmatik、Godiag、J2534 模式下的 VAS 5054A | 厂家的 64 位驱动，带 ISO-TP 的 CAN 由 Caruspex 完成 |
 | SLCAN / Lawicel | CANable、USBtin、CANUSB | 串口，由自动端口搜索找到 |
+| candleLight（Windows、macOS） | CANable、CANtact | 直接通过 USB，无需安装驱动 |
+| GVRET | Macchina M2 和 A0、ESP32RET | 串口或 WLAN，后者在手机上也可用 |
 | SocketCAN（Linux） | PEAK PCAN-USB、Kvaser、带 candleLight 的 CANable、树莓派 CAN 扩展板 | can0 等 |
 | KKL 线缆（VAG 409.1） | FTDI 或 CP2102 线缆 | K-Line、KWP1281 和 KWP2000 |
 | ENET 线缆 | F 系列起的宝马和 Mini | 以太网上的 HSFZ |
@@ -158,6 +160,8 @@ Caruspex 会自己判断插的是什么、车说的是什么协议。
 
 在其中任何一种上，相同的功能都能使用：OBD-II 和基于 UDS 的 OBD、通过 UDS 访问每个控制单元、宝马
 寻址、监听广播数值（特斯拉）、记录和回放。
+
+candleLight、GVRET 和通过 WLAN 的 CAN 目前只用模拟设备试过，还没有用真实设备试过。
 
 ![连接](docs/screenshot-connect.png)
 

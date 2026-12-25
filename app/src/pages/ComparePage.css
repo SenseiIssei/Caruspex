@@ -13,3 +13,9 @@
 .compare-chart .compare-a, .compare-chart .compare-b { stroke: var(--line); }
 .compare-chart circle { fill: var(--line); stroke: none; }
 .compare-key { display: inline-block; width: 18px; height: 3px; border-radius: 2px; background: var(--line); vertical-align: middle; margin-inline-end: 6px; }
+.drive-tools { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 14px; margin-bottom: 10px; }
+.drive-tools .row { flex-wrap: wrap; gap: 6px; }
+.drive-table td { font-variant-numeric: tabular-nums; }
+.drive-moment { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; padding: 2px 4px; margin: -2px -4px; border: 0; border-radius: 6px; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.drive-moment:hover { background: var(--track); }
+.drive-moment:focus-visible { outline: 2px solid var(--accent); }

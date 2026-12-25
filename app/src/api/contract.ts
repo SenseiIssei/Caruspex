@@ -71,7 +71,7 @@ import type {
 } from "./types";
 // Types of the measure pages (trip computer, performance, battery test).
 import type { BatteryInput, BatteryReport, BatteryStepInfo, PerformanceReport, SpeedSample, TripConfig, TripSummary } from "./types";
-import type { DriveAxis, DriveComparison, TuneComparison, TuneInput, TuneResult } from "./types";
+import type { DriveAxis, DriveComparison, DriveView, TuneComparison, TuneInput, TuneResult } from "./types";
 
 type Cmd<A, R> = { args: A; result: R };
 type None = Record<never, never>;
@@ -262,6 +262,8 @@ export interface Commands {
   // --- Two saved drives. Reads files only, never reaches the car ----------------
   // Recordings, the CSV of the live values or of `caruspex_cli log`.
   compare_drives: Cmd<{ a: string; b: string; axis: DriveAxis }, DriveComparison>;
+  // from and to in seconds since the start of the drive, null for all of it.
+  view_drive: Cmd<{ file: string; from: number | null; to: number | null }, DriveView>;
 
   // --- UDS -----------------------------------------------------------------------
   // Empty family: generic sweep over the usual address range.
@@ -392,7 +394,9 @@ export interface Events {
   // help: the checklist of the connection assistant when connecting
   // failed (absent for other failures and for recordings).
   // link: how the adapter was to be reached ("serial", "tcp" ...), then too.
-  failed: { error: string; help?: ConnectHelp; link?: string };
+  // silentStick: a CAN stick was found, but the bus is silent. The spec for
+  // open_can without the bit rate.
+  failed: { error: string; help?: ConnectHelp; link?: string; silentStick?: string };
   // The automatic search found the adapter on this port.
   adapter_found: { device: string };
   ble_adapter_found: { id: string; name: string; kinds: number };
@@ -434,7 +438,8 @@ export interface Events {
   // index and total then count on past the list.
   scan_progress: { ecuName: string; index: number; total: number; address: number; again: boolean };
   scan_ecu_result: { row: EcuScanRow };
-  scan_finished: { present: number; withFaults: number; cancelled: boolean };
+  // error: why no unit answered; empty when one did.
+  scan_finished: { present: number; withFaults: number; cancelled: boolean; error?: string };
   clear_progress: { line: string };
   clear_finished: { everythingGone: boolean; remaining: number };
   kkl_test_step: { step: KklTestStep };

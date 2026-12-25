@@ -172,6 +172,7 @@
   border: 1px solid color-mix(in srgb, var(--bad) 35%, transparent);
 }
 .connect-error-head { font-weight: 700; color: var(--bad); }
+.connect-silent { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 
 /* --- The connection assistant ------------------------------------------------------- */
 

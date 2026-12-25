@@ -12,7 +12,7 @@ vi.mock("../lib/store", async (original) => ({
 import type { SharedRecording } from "../api";
 import { problemStore, reportProblem } from "../state/problem";
 import { PRIVATE_PAGE, ShareDialog } from "./ShareRecording";
-import { problemIssueUrl, problemMail, ProblemHost, toggleLine } from "./ProblemDialog";
+import { needsWords, problemIssueUrl, problemMail, ProblemHost, toggleLine } from "./ProblemDialog";
 
 const PRIVATE = "Bitte hier privat melden.";
 
@@ -54,6 +54,12 @@ describe("what the user was doing", () => {
     reportProblem();
     expect(renderToStaticMarkup(<ProblemHost />)).toContain('placeholder="Zum Beispiel: Ich wollte den Fehlerspeicher lesen."');
     problemStore.set({ open: null });
+  });
+
+  it("is needed only when the report says nothing by itself", () => {
+    expect(needsWords(JSON.stringify({ kind: "manual", connected: "no" }))).toBe(true);
+    expect(needsWords(JSON.stringify({ kind: "manual", words: "It hangs" }))).toBe(false);
+    expect(needsWords(report("No answer"))).toBe(false);
   });
 
   it("takes a tapped sentence in and out", () => {

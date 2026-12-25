@@ -180,9 +180,70 @@ pub fn cost_class_hint(cost: CostClass) -> &'static str {
     }
 }
 
-/// General "may I keep driving?" advice for a severity, used when a code has
-/// no specific advice of its own.
-pub(crate) fn severity_advice(severity: Severity) -> &'static str {
+/// Brakes and steering. The chassis belongs to them: ABS valves, the brake
+/// booster and every C code without a meaning of its own are filed there.
+pub fn is_brakes_or_steering(system: DtcSystem) -> bool {
+    matches!(
+        system,
+        DtcSystem::Brakes | DtcSystem::Steering | DtcSystem::Chassis
+    )
+}
+
+/// When a car must not be driven on, whatever its brake or steering code says.
+pub fn brake_stop_signs() -> &'static str {
+    l(
+        "Zieht das Auto schief, ist das Bremspedal weich oder die Lenkung schwer, nicht \
+         weiterfahren.",
+        "If the car pulls to one side, the brake pedal is soft or the steering is heavy, do \
+         not drive on.",
+    )
+}
+
+/// What to say about driving with a fault on a part that safety depends on:
+/// a code cannot tell that the brakes still work, so nobody may promise it.
+/// `soon` is the step of the fault (`Severity::look_soon`). `None` for the
+/// other parts, and where the general advice is right (stop, or no fault).
+pub fn safety_advice(system: DtcSystem, severity: Severity, soon: bool) -> Option<String> {
+    if matches!(severity, Severity::Critical | Severity::Info) {
+        return None;
+    }
+    if is_brakes_or_steering(system) {
+        let first = if soon {
+            l(
+                "Vorsichtig fahren und bald prüfen lassen.",
+                "Drive carefully and have it checked soon.",
+            )
+        } else {
+            l(
+                "Kann warten, solange sich Bremse und Lenkung normal anfühlen.",
+                "This can wait as long as the brakes and the steering feel normal.",
+            )
+        };
+        return Some(format!("{first} {}", brake_stop_signs()));
+    }
+    (system == DtcSystem::Airbag && soon).then(|| {
+        l(
+            "Das Auto fährt, aber ein Airbag oder Gurtstraffer löst bei einem Unfall \
+             vielleicht nicht aus. Bald prüfen lassen.",
+            "The car drives, but an airbag or seat belt pretensioner may not work in a \
+             crash. Have it checked soon.",
+        )
+        .to_string()
+    })
+}
+
+/// General "may I keep driving?" advice for a code that has no specific
+/// advice of its own, by its weight and the part it is about.
+fn general_advice(severity: Severity, system: DtcSystem) -> String {
+    let general = severity_advice(severity);
+    if severity == Severity::High && is_brakes_or_steering(system) {
+        // Already careful, and in days instead of weeks.
+        return format!("{general} {}", brake_stop_signs());
+    }
+    safety_advice(system, severity, severity.look_soon(true)).unwrap_or_else(|| general.to_string())
+}
+
+fn severity_advice(severity: Severity) -> &'static str {
     match severity {
         Severity::Info => l(
             "Kein Fehler im eigentlichen Sinn, Weiterfahren ist in Ordnung.",
@@ -638,7 +699,7 @@ fn add_help(info: &mut DtcInfo, detail: u16) {
         info.checks = split_lines(d.checks.get());
         info.cost_class = d.cost;
     } else {
-        info.advice = severity_advice(info.severity).to_string();
+        info.advice = general_advice(info.severity, info.system);
     }
 }
 

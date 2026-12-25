@@ -20,7 +20,7 @@ import { rate } from "../../../lib/rating";
 import { faultLevel } from "../advice";
 import { DEMO_VIN, ENGINE_CALIBRATION, ENGINE_CVN, simulate } from "../car";
 import { L } from "../core";
-import { lookupDtc } from "../dtc";
+import { lookupDtc, safetyAdvice } from "../dtc";
 import { liveRow, SUPPORTED_PIDS } from "../pids";
 import { appSeconds, car, emit, link, log, wait, type PartialHandlers } from "../runtime";
 import { faultRows, statusRow, stopLiveLoop } from "../session";
@@ -632,7 +632,9 @@ function checkFaults(c: Ctx): void {
     return;
   }
   for (const f of c.input.faults) {
-    const level = faultLevel(lookupDtc(f.code).severity, f.kind !== "pending");
+    const info = lookupDtc(f.code);
+    const level = faultLevel(info.severity, f.kind !== "pending");
+    const safety = safetyAdvice(info.system, info.severity, level === WARNING);
     const meaning =
       f.kind === "permanent"
         ? format(
@@ -651,7 +653,9 @@ function checkFaults(c: Ctx): void {
             "Nicht weiterfahren, Motor aus, Hilfe holen.",
             "Do not drive on, engine off, get help.",
           )
-        : level === WARNING
+        : safety !== null
+          ? same(safety)
+          : level === WARNING
           ? format(
               "Weiterfahren geht, aber in den nächsten Wochen ansehen lassen. Typische Ursachen stehen im Fehlerspeicher.",
               "You can keep driving, but have it looked at in the next few weeks. The fault memory shows typical causes.",

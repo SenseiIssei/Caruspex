@@ -75,11 +75,15 @@ const ALL_KINDS: { kind: Kind; title: () => string; text: () => string }[] = [
   },
 ];
 
+// The cables that talk to the control units directly, on their own page. No
+// phone has them (noKLineCable).
+const OWN_PAGE: Partial<Record<Kind, "scan" | "bmw">> = { kkl: "scan", kdcan: "bmw" };
+
 // iOS gives apps no cable adapters. A phone starts with Bluetooth, which most
 // adapters for phones have, and looks for it itself.
 const KINDS = isIos
   ? ALL_KINDS.filter((k) => k.kind === "bluetooth" || k.kind === "wifi")
-  : ALL_KINDS.filter((k) => k.kind !== "unknown" || !isMobileApp);
+  : ALL_KINDS.filter((k) => !isMobileApp || (k.kind !== "unknown" && !OWN_PAGE[k.kind]));
 const FIRST_KIND: Kind = isMobileApp ? "bluetooth" : "unknown";
 
 const MODE_OF: Record<Kind, SetupChoice["mode"]> = {
@@ -91,9 +95,6 @@ const MODE_OF: Record<Kind, SetupChoice["mode"]> = {
   kkl: "cable",
   kdcan: "cable",
 };
-
-// The cables that talk to the control units directly, on their own page.
-const OWN_PAGE: Partial<Record<Kind, "scan" | "bmw">> = { kkl: "scan", kdcan: "bmw" };
 
 function currentYear(): number {
   return new Date().getFullYear();
