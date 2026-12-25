@@ -1,0 +1,22 @@
+[
+ {
+  "id": "c-ai-along-1",
+  "de": "Ein anderes Caruspex-Fenster von dir lässt schon eine KI mitlesen. Schalte es dort aus.",
+  "en": "Another Caruspex window of yours already lets an AI read along. Switch it off there."
+ },
+ {
+  "id": "c-ai-along-2",
+  "de": "Der Pfad %1 ist länger, als das Betriebssystem erlaubt.",
+  "en": "The path %1 is longer than the operating system allows."
+ },
+ {
+  "id": "c-ai-along-3",
+  "de": "Andere Benutzer dieses Computers könnten mitlesen, deshalb bleibt es aus. Zugriffsrechte: %1",
+  "en": "Other users of this computer could read along, so it stays off. Access rights: %1"
+ },
+ {
+  "id": "c-ai-along-4",
+  "de": "Das ließ sich nicht einschalten: %1",
+  "en": "This could not be switched on: %1"
+ }
+]

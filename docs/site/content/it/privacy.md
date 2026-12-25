@@ -45,6 +45,8 @@ Dalla versione 0.33 lo strumento da riga di comando `caruspex_cli` può fare da 
 
 Queste risposte contengono codici di errore, valori in tempo reale, marca, modello e anno dell'auto, numeri di parte e un VIN abbreviato. Il VIN completo e i numeri di serie ci sono solo se avvii il server con `--full-ids`. Il garage non viene mai letto. Che cosa fa il fornitore dell'IA con le risposte è scritto nella sua informativa sulla privacy.
 
+L'app può prestare la sua connessione a questo server, ma solo se attivi **L'IA legge** nelle impostazioni, e solo finché non chiudi Caruspex. Le stesse risposte vanno allora all'IA, sempre con il VIN abbreviato, anche con `--full-ids`. Un segno nella barra del titolo mostra che è attivo e che cosa viene letto. Le ultime 20 richieste restano solo in memoria.
+
 ## Condividere registrazioni senza dati personali
 
 Le registrazioni di auto vere aiutano a rendere Caruspex migliore per più auto. **Condividi registrazione** prepara una copia e ti mostra esattamente cosa resta e cosa sparisce:

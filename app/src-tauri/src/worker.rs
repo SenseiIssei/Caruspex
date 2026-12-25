@@ -26,6 +26,8 @@ use crate::rows::*;
 use crate::settings::AppSettings;
 
 mod adapter;
+#[cfg(desktop)]
+mod ai;
 /// Bluetooth LE and classic Bluetooth through caruspex-link, as the worker
 /// needs it (android.rs has the same functions for the phone).
 #[cfg(not(target_os = "android"))]
@@ -218,6 +220,9 @@ pub enum Job {
     /// Trucks over SAE J1939 for the connect jobs that follow: the bit rate
     /// in kbit/s (250, 500, or 0 for both in turn); `None` for cars.
     SetTruck(Option<u32>),
+    /// An AI reads along (worker/ai.rs).
+    #[cfg(desktop)]
+    AskedByAi(Box<caruspex_mcp::Ask>),
     Shutdown,
 }
 
@@ -232,11 +237,16 @@ pub struct WorkerHandle {
     trying: Arc<Mutex<bool>>,
     /// Closed when the worker thread has ended (also after a panic).
     done: Arc<Mutex<Option<Receiver<()>>>>,
+    #[cfg(desktop)]
+    along: Arc<ai::Along>,
 }
 
 impl WorkerHandle {
     pub fn send(&self, job: Job) {
         let opens = job.opens_something();
+        #[cfg(desktop)]
+        self.send_before_ai(job);
+        #[cfg(mobile)]
         let _ = self.tx.send(job);
         // The user connects while the worker still tries on its own: that
         // try ends now instead of after its whole wait.
@@ -292,6 +302,8 @@ fn start(worker: Worker) -> WorkerHandle {
     let cancel = worker.cancel.clone();
     let interrupt = worker.interrupt.clone();
     let trying = worker.trying.clone();
+    #[cfg(desktop)]
+    let along = worker.along.clone();
     std::thread::Builder::new()
         .name("caruspex-worker".into())
         .spawn(move || {
@@ -307,6 +319,8 @@ fn start(worker: Worker) -> WorkerHandle {
         interrupt,
         trying,
         done: Arc::new(Mutex::new(Some(done_rx))),
+        #[cfg(desktop)]
+        along,
     }
 }
 
@@ -466,6 +480,15 @@ pub struct Worker {
     truck_request: Option<u32>,
     #[cfg(mobile)]
     screen_kept_on: bool,
+    #[cfg(desktop)]
+    along: Arc<ai::Along>,
+    /// What an AI knows about this connection; gone with it.
+    #[cfg(desktop)]
+    loan: Option<caruspex_mcp::Loan>,
+    /// The newest values of the running measurement, while an AI may read
+    /// along.
+    #[cfg(desktop)]
+    measured: Vec<caruspex_protocols::LiveValue>,
 }
 
 impl Job {
@@ -549,6 +572,12 @@ impl Worker {
             truck_request: None,
             #[cfg(mobile)]
             screen_kept_on: false,
+            #[cfg(desktop)]
+            along: Arc::default(),
+            #[cfg(desktop)]
+            loan: None,
+            #[cfg(desktop)]
+            measured: Vec::new(),
         }
     }
 
@@ -736,7 +765,15 @@ impl Worker {
             }
             match job {
                 Some(Job::Shutdown) => break,
-                Some(job) => self.handle(job),
+                #[cfg(desktop)]
+                Some(job @ Job::AskedByAi(_)) => self.handle(job),
+                Some(job) => {
+                    #[cfg(desktop)]
+                    self.along.working(true);
+                    self.handle(job);
+                    #[cfg(desktop)]
+                    self.along.working(false);
+                }
                 None => {
                     self.guarded(Self::run_due_timers);
                 }
@@ -1002,6 +1039,8 @@ impl Worker {
             } => self.clear_bmw_unit(&device, address, &protocol),
             Job::ApplySettings(values) => self.apply_settings(values),
             Job::SetTruck(rate) => self.truck_request = rate,
+            #[cfg(desktop)]
+            Job::AskedByAi(ask) => self.answer_ai(&ask),
             Job::Shutdown => self.shutdown(),
         }
     }
@@ -1046,7 +1085,7 @@ mod no_can_tests;
 #[cfg(test)]
 mod reconnect_tests;
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;
 #[cfg(test)]
 mod write_tests;
 

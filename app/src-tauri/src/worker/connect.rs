@@ -124,6 +124,10 @@ impl Worker {
             self.elm.set_headers(true);
         }
         self.obd_ready = true;
+        #[cfg(desktop)]
+        {
+            self.loan = None;
+        }
         self.watch_link();
         self.batch_refused.clear();
         if self.coming_back {

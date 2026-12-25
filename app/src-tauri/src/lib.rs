@@ -26,6 +26,8 @@ mod pdf;
 mod problem;
 mod rows;
 mod settings;
+#[cfg(desktop)]
+mod share;
 mod texts;
 mod tune;
 mod update;
@@ -83,6 +85,9 @@ pub struct AppState {
     pub installing: AtomicBool,
     /// The last exchanges and the problem reports (problem.rs).
     pub problems: Arc<problem::Problems>,
+    /// An AI may read along (share.rs).
+    #[cfg(desktop)]
+    pub share: share::Share,
 }
 
 /// The worker's events into the window, the live values into the trip
@@ -354,6 +359,14 @@ pub fn run() {
                 values.clone(),
                 Some(worker::writes::folder(&garage::garage_path(&data_dir))),
             );
+            #[cfg(desktop)]
+            let share = {
+                let window = handle.clone();
+                let tell = move |state: &share::AiState| {
+                    let _ = window.emit("ai_along", state);
+                };
+                share::Share::new(worker.clone(), Box::new(tell))
+            };
             app.manage(AppState {
                 worker,
                 config_dir: config_dir.clone(),
@@ -367,6 +380,8 @@ pub fn run() {
                 update: Mutex::new(None),
                 installing: AtomicBool::new(false),
                 problems,
+                #[cfg(desktop)]
+                share,
             });
             commands::open_log_file(&handle, &values);
 
@@ -495,6 +510,8 @@ pub fn run() {
             commands::check_repairs,
             commands::run_health_check,
             commands::picked_model,
+            commands::ai_state,
+            commands::ai_switch,
             commands::run_used_car_check,
             commands::probe_adapter,
             commands::bruteforce_clear,
@@ -573,6 +590,8 @@ pub fn run() {
                 // close the adapter (ATPC) and let go of the port before the
                 // process ends; a job in flight is cut short for that.
                 if let Some(state) = app.try_state::<AppState>() {
+                    #[cfg(desktop)]
+                    state.share.switch_off();
                     state
                         .worker
                         .shutdown(std::time::Duration::from_millis(3000));

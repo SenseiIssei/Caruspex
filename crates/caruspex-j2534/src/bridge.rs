@@ -658,13 +658,13 @@ mod tests {
     #[cfg(windows)]
     #[test]
     fn only_the_same_user_can_open_the_pipe() {
-        use crate::pipe_access::tests::{access_of, only_this_user};
+        use crate::pipe_access::{access_of, only_this_user};
         use std::os::windows::io::AsHandle;
 
         let name = pipe_name();
         let pipe = pipe::create(&name).unwrap();
-        let access = access_of(pipe.as_handle());
-        assert_eq!(access, only_this_user());
+        let access = access_of(pipe.as_handle()).unwrap();
+        assert_eq!(access, only_this_user().unwrap());
         // One entry, and none for Everyone (WD) or the anonymous account
         // (AN), which the default of Windows lets read.
         assert_eq!(access.matches("(A;").count(), 1, "{access}");

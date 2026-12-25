@@ -45,6 +45,8 @@ Mulai versi 0.33, alat baris perintah `caruspex_cli` bisa menjadi server MCP unt
 
 Jawaban itu berisi kode kerusakan, nilai langsung, merek, model, dan tahun mobil, nomor suku cadang, dan VIN yang dipersingkat. VIN lengkap dan nomor seri hanya ada di dalamnya kalau kamu menjalankan server dengan `--full-ids`. Garasi tidak pernah dibaca. Apa yang dilakukan penyedia AI dengan jawaban itu tertulis di kebijakan privasinya sendiri.
 
+Aplikasi bisa meminjamkan koneksinya ke server ini, tetapi hanya kalau kamu menyalakan **AI ikut membaca** di pengaturan, dan hanya sampai kamu menutup Caruspex. Jawaban yang sama lalu dikirim ke AI, selalu dengan VIN yang dipersingkat, juga dengan `--full-ids`. Sebuah tanda di bilah judul menunjukkan bahwa ini menyala dan apa yang sedang dibaca. 20 permintaan terakhir hanya disimpan di memori.
+
 ## Membagikan rekaman tanpa data pribadi
 
 Rekaman dari mobil sungguhan membantu membuat Caruspex lebih baik untuk lebih banyak mobil. **Bagikan rekaman** menyiapkan salinan dan menunjukkan dengan tepat apa yang tetap dan apa yang dibuang:

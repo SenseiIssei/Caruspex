@@ -85,7 +85,7 @@ pub fn list(clearing: bool) -> Vec<Value> {
         tool(
             "list_adapters",
             "List adapters",
-            "Searches this computer for diagnostic adapters and shows the built-in demo car and the released recordings. A Wi-Fi adapter is not searched: it is listed with its usual address, or with the ones the person released with --wifi.".into(),
+            "Searches this computer for diagnostic adapters and shows the running Caruspex app when it lends its connection, the built-in demo car and the released recordings. A Wi-Fi adapter is not searched: it is listed with its usual address, or with the ones the person released with --wifi.".into(),
             json!({}),
             &[],
             reads.clone(),
@@ -93,9 +93,9 @@ pub fn list(clearing: bool) -> Vec<Value> {
         tool(
             "connect",
             "Connect to a car",
-            car("Connects to a car through an adapter of list_adapters, to the demo car or to a recording, and returns a connection id for the other tools. Takes up to two minutes on an old car. One connection at a time: a new one closes the one before, and one that is not used for ten minutes closes by itself. The adapter serves one program only, so the Caruspex app must be disconnected."),
+            car("Connects to a car through an adapter of list_adapters, to the demo car or to a recording, and returns a connection id for the other tools. Takes up to two minutes on an old car. One connection at a time: a new one closes the one before, and one that is not used for ten minutes closes by itself. The adapter serves one program only: while the Caruspex app is connected, use the adapter app, which the person switches on in the settings of Caruspex, or let the person disconnect there."),
             json!({
-                "adapter": {"type": "string", "maxLength": 200, "description": "The id from list_adapters, for example serial:COM5, wifi:192.168.0.10:35000, network, demo"},
+                "adapter": {"type": "string", "maxLength": 200, "description": "The id from list_adapters, for example app, serial:COM5, wifi:192.168.0.10:35000, network, demo. For a CAN stick (GVRET or SLCAN) behind a serial port write stick: instead of serial:"},
                 "without_can": {"type": "boolean", "description": "Never try CAN. Required for a Toyota 4Runner of 2003 or 2004: even an attempt can upset its stability control. Ask the person if the car could be one."}
             }),
             &["adapter"],

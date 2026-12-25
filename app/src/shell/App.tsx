@@ -15,12 +15,14 @@ import { setFontScale, setHighContrast } from "../lib/access";
 import { isIos, isMobileApp, usePhoneLayout } from "../lib/platform";
 import { appendLog, applySettings, settingsStore } from "../state/session";
 import { reportAction, reportProblem, startProblems } from "../state/problem";
+import { startAi } from "../state/aiAlong";
 import { openSetup, setupStore } from "../state/setup";
 import { SetupAssistant } from "./SetupAssistant";
 import { tellDamagedSettings } from "./settingsNotice";
 import { LogDrawer } from "./LogDrawer";
 import { markEveryPageMounted, markPagesMounted, navigate, navStore, onEveryPage, openDevPage, pagesMounted, useCurrentPage } from "./nav";
 import { PAGES, isPageId, type PageId } from "./pages";
+import { AiCallsHost } from "./AiAlong";
 import { BottomBar } from "./BottomBar";
 import { PageSearch } from "./PageSearch";
 import { Sidebar } from "./Sidebar";
@@ -113,6 +115,7 @@ export function App({ startPage }: { startPage: string | null }) {
 
   // Failures and crashes: the hint, the window to report them, the queue.
   useEffect(startProblems, []);
+  useEffect(startAi, []);
   const reportOpen = useStore(navStore, (s) => s.reportOpen);
 
   useEffect(() => onApp<PageId>("navigate", (page) => navigate(page)), []);
@@ -278,6 +281,7 @@ export function App({ startPage }: { startPage: string | null }) {
       ) : null}
       {reportOpen ? <ReportPreview /> : null}
       <ProblemHost />
+      <AiCallsHost />
       <TestReportHost />
       <SetupAssistant />
     </div>

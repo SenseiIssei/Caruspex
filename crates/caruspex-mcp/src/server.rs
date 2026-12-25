@@ -17,7 +17,7 @@ use caruspex_i18n::{Language, with_language};
 use serde_json::{Map, Value, json};
 
 use crate::Config;
-use crate::clean::Private;
+use crate::clean::{Private, from_car};
 use crate::clear::uncertain;
 use crate::rpc::{
     INVALID_PARAMS, INVALID_REQUEST, Line, METHOD_NOT_FOUND, MISSING_CAPABILITY, Out, PARSE_ERROR,
@@ -45,6 +45,7 @@ const LIST_TTL_MS: u64 = 3_600_000;
 
 const META_VERSION: &str = "io.modelcontextprotocol/protocolVersion";
 const META_CAPABILITIES: &str = "io.modelcontextprotocol/clientCapabilities";
+const META_CLIENT: &str = "io.modelcontextprotocol/clientInfo";
 const META_SERVER: &str = "io.modelcontextprotocol/serverInfo";
 
 fn server_info() -> Value {
@@ -58,6 +59,12 @@ fn server_info() -> Value {
 
 fn capabilities() -> Value {
     json!({"tools": {}, "prompts": {}})
+}
+
+/// What a program calls itself, for the person at the app.
+fn program(info: &Value) -> String {
+    let name = info["title"].as_str().or(info["name"].as_str());
+    from_car(name.unwrap_or_default())
 }
 
 /// Whether the program shows a form to the person. An empty object means
@@ -76,6 +83,8 @@ struct Job {
     modern: bool,
     can_ask: bool,
     progress_token: Option<Value>,
+    /// The name the AI program gives itself.
+    program: String,
     reply: Option<Reply>,
 }
 
@@ -179,6 +188,7 @@ pub fn serve(
         answers,
         tools: tools::list(clearing),
         legacy: None,
+        program: String::new(),
     };
     let mut buffer = Vec::new();
     with_language(Language::English, || {
@@ -216,6 +226,8 @@ struct Front {
     tools: Vec<Value>,
     /// Set by `initialize`: the abilities of the program.
     legacy: Option<Value>,
+    /// And its name.
+    program: String,
 }
 
 /// What a request says about the program that sent it.
@@ -390,6 +402,7 @@ impl Front {
                 LEGACY[0]
             });
         self.legacy = Some(params["capabilities"].clone());
+        self.program = program(&params["clientInfo"]);
         json!({
             "protocolVersion": version,
             "capabilities": capabilities(),
@@ -453,6 +466,10 @@ impl Front {
             arguments,
             modern: client.modern,
             can_ask: client.can_ask,
+            program: match params["_meta"].get(META_CLIENT) {
+                Some(info) => program(info),
+                None => self.program.clone(),
+            },
             progress_token: (token.is_string() || token.is_number()).then(|| token.clone()),
             reply: reply.filter(|_| client.modern),
         };
@@ -678,6 +695,7 @@ impl Worker {
             progress: &mut progress,
         };
         let session = &mut self.session;
+        session.program.clone_from(&job.program);
         // A bug in one tool must not take the others along.
         let outcome = catch_unwind(AssertUnwindSafe(|| session.run(&job.tool, &mut call)));
         drop(over);

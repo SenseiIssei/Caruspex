@@ -6,6 +6,7 @@ members = [
     "crates/caruspex-data",
     "crates/caruspex-link",
     "crates/caruspex-j2534",
+    "crates/caruspex-local",
     "crates/caruspex-protocols",
     "crates/caruspex-net",
     "crates/caruspex-record",
@@ -35,6 +36,7 @@ caruspex-vehicles = { path = "crates/caruspex-vehicles" }
 caruspex-data = { path = "crates/caruspex-data" }
 caruspex-link = { path = "crates/caruspex-link" }
 caruspex-j2534 = { path = "crates/caruspex-j2534" }
+caruspex-local = { path = "crates/caruspex-local" }
 caruspex-protocols = { path = "crates/caruspex-protocols" }
 caruspex-net = { path = "crates/caruspex-net" }
 caruspex-record = { path = "crates/caruspex-record" }

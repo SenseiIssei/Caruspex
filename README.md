@@ -543,6 +543,7 @@ crates/caruspex-net/        BMW ENET (HSFZ), DoIP, SLCAN, GVRET, candleLight, So
 crates/caruspex-record/     Recordings and replay, custom values (Torque CSV, PID packs), JSON writer
 crates/caruspex-analysis/   Health check, drive cycle guide, trip computer, performance timer, battery test
 crates/caruspex-demo/       The built-in demo car: an ELM327 with simulated control units
+crates/caruspex-local/      The local pipe or socket over which the app lends its connection to caruspex_cli mcp
 crates/caruspex-mcp/        The MCP server for AI programs (caruspex_cli mcp)
 crates/caruspex-cli/        The command-line tool, with its golden-file tests
 app/src/                    The interface: React 19 and TypeScript (pages, shell, state, report, i18n)

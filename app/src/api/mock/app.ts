@@ -1,6 +1,6 @@
 // App level commands for the browser preview: settings and the garage live
 // in localStorage, files go through the browser's download and file picker.
-import type { AppSettings, FileFilter, GarageCar, OpenedTextFile, ProblemReports } from "../types";
+import type { AiState, AppSettings, FileFilter, GarageCar, OpenedTextFile, ProblemReports } from "../types";
 import { DEFAULT_SETTINGS } from "../types";
 import { setCoreLanguage } from "./core";
 import { applyPollInterval } from "./session";
@@ -16,6 +16,21 @@ function readJson<T>(key: string, fallback: T): T {
   } catch {
     return fallback;
   }
+}
+
+// "?ai" in the address: on from the start, with calls to look at.
+const ai: AiState = { on: false, calls: [] };
+
+function aiState(): AiState {
+  if (ai.calls.length === 0 && new URLSearchParams(location.search).has("ai")) {
+    ai.on = true;
+    ai.calls = [
+      { time: Date.now(), program: "Claude Desktop", tool: "read_fault_codes", state: "running" },
+      { time: Date.now() - 20_000, program: "Claude Desktop", tool: "identify_car", state: "answered" },
+      { time: Date.now() - 21_000, program: "", tool: "connect", state: "failed" },
+    ];
+  }
+  return { ...ai };
 }
 
 function writeJson(key: string, value: unknown): void {
@@ -211,6 +226,12 @@ export const appHandlers: PartialHandlers = {
   // ?damaged-settings shows the notice at the start.
   settings_damaged: () => (new URLSearchParams(window.location.search).has("damaged-settings") ? "Caruspex/settings.json.damaged" : null),
   settings_damaged_seen: () => undefined,
+  ai_state: aiState,
+  ai_switch: ({ on }) => {
+    ai.on = on;
+    emit("ai_along", { ...ai });
+    return { ...ai };
+  },
   // Everything is in localStorage here, which deleteAllData empties itself.
   delete_all_data: () => [],
 };

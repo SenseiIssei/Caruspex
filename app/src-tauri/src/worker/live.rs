@@ -18,6 +18,8 @@ impl Worker {
         // One measurement at a time: what the battery page or the EV page
         // still had running would take its share of every round.
         self.voltage_timer.stop();
+        #[cfg(desktop)]
+        self.measured.clear();
         if !self.custom_poll_keys.is_empty() {
             self.custom_poll_keys.clear();
             self.sessions.leave_all(&mut self.elm);
@@ -136,6 +138,8 @@ impl Worker {
             self.poll_index = (self.poll_index + 1) % n;
         }
         let values = self.with_obd(|o| o.read_live_batch(&slice, false));
+        #[cfg(desktop)]
+        self.keep_for_ai(&values);
         let rows = values.iter().map(to_row).collect();
         self.send_polled(rows);
     }

@@ -7,6 +7,7 @@ import { Icon } from "../components/Icon";
 import { Spinner } from "../components/ui";
 import { t } from "../i18n";
 import { useSession } from "../state/session";
+import { AiSign } from "./AiAlong";
 import { navigate } from "./nav";
 
 const TB = "caruspex::TitleBar";
@@ -103,6 +104,7 @@ export function TitleBar({
           <span className="capsule-text ltr-safe">{text}</span>
         </button>
       </div>
+      <AiSign />
       {update ? (
         <button
           className="btn primary update-button"

@@ -12,6 +12,8 @@
 //!   nothing before the person said yes in a form of the AI program.
 //! - The VIN leaves shortened, serial numbers not at all, texts out of the car are cut
 //!   and cleaned ([`clean`]), files come from released folders only.
+//! - The connection of the running app is only used while the person has
+//!   switched that on in the app, and only to read ([`lend`]).
 //! - It costs nothing while nobody asks: one thread waits for a line on the
 //!   standard input, the other for work.
 //!
@@ -19,11 +21,13 @@
 //! line, and `serde_json` is already in the program.
 #![forbid(unsafe_code)]
 
+mod app;
 mod clean;
 mod clear;
 mod health;
 mod lookup;
 mod prompts;
+mod read;
 mod rpc;
 mod server;
 mod session;
@@ -34,6 +38,8 @@ mod units;
 use std::path::PathBuf;
 use std::time::Duration;
 
+pub use app::{Ask, Leads, Lender, Loan, Over, lend};
+pub use caruspex_local as local;
 pub use server::serve;
 pub use sources::{Adapter, Hardware, NoHardware, Opened};
 
@@ -49,6 +55,9 @@ pub struct Config {
     pub recordings: Vec<PathBuf>,
     /// Never try CAN, whatever the AI asks for.
     pub no_can: bool,
+    /// Where the running app lends its connection. `None`: it is not looked
+    /// for.
+    pub app: Option<caruspex_local::Place>,
     /// A connection nobody used for this long is closed, so that the adapter
     /// is free for other programs again.
     pub idle_limit: Duration,
@@ -68,6 +77,7 @@ impl Default for Config {
             clear_dir: None,
             recordings: Vec::new(),
             no_can: false,
+            app: None,
             idle_limit: Duration::from_secs(600),
             call_limit: Duration::from_secs(240),
             answer_limit: Duration::from_secs(300),

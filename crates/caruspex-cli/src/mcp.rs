@@ -7,6 +7,7 @@ use std::path::PathBuf;
 
 use caruspex_link::elm327::PROTOCOL_ORDER_KLINE_FIRST;
 use caruspex_link::{PortInfo, TcpTransport, Transport, enumerate_ports};
+use caruspex_mcp::local::Place;
 use caruspex_mcp::{Adapter, Config, Hardware, Opened, serve};
 use caruspex_net::{
     VendorChannel, can_vendor_channels, j2534_devices, open_can_interface, open_network_car,
@@ -22,12 +23,18 @@ use crate::{find_baud, open_serial};
 /// network and send bytes to devices that are no adapters.
 const USUAL_WIFI: SocketAddrV4 = SocketAddrV4::new(Ipv4Addr::new(192, 168, 0, 10), WIFI_PORT);
 const WIFI_PORT: u16 = 35000;
+/// Where GVRET devices listen.
+const WIFI_CAN_PORT: u16 = 23;
 
 /// The options, or `None` for the usage text. What the server may do is only
 /// ever decided here, never by the AI.
 fn parse(arguments: &[String]) -> Result<Option<(Config, Computer)>, String> {
-    let mut config = Config::default();
+    let mut config = Config {
+        app: Place::standard(),
+        ..Config::default()
+    };
     let mut wifi = Vec::new();
+    let mut wifi_can = Vec::new();
     let mut rest = arguments.iter();
     while let Some(argument) = rest.next() {
         let mut value = |what: &str| {
@@ -53,9 +60,15 @@ fn parse(arguments: &[String]) -> Result<Option<(Config, Computer)>, String> {
                 config.recordings.push(folder);
             }
             "--wifi" => {
-                let address = wifi_address(value("an address")?)?;
+                let address = own_network(value("an address")?, WIFI_PORT)?;
                 if !wifi.contains(&address) {
                     wifi.push(address);
+                }
+            }
+            "--wifi-can" => {
+                let address = own_network(value("an address")?, WIFI_CAN_PORT)?;
+                if !wifi_can.contains(&address) {
+                    wifi_can.push(address);
                 }
             }
             "--help" | "-h" => return Ok(None),
@@ -67,6 +80,7 @@ fn parse(arguments: &[String]) -> Result<Option<(Config, Computer)>, String> {
     }
     let computer = Computer {
         wifi,
+        wifi_can,
         sticks: Vec::new(),
         full_ids: config.full_ids,
         find_ports: enumerate_ports,
@@ -101,6 +115,8 @@ pub fn run(arguments: &[String]) -> i32 {
 struct Computer {
     /// The Wi-Fi adapters that may be opened.
     wifi: Vec<SocketAddrV4>,
+    /// The CAN devices on the network that may be opened, none by itself.
+    wifi_can: Vec<SocketAddrV4>,
     /// The candleLight sticks seen so far, as [`open_can_interface`] wants
     /// them. That text holds the serial number, which is not for the AI, so
     /// it gets the place in this list, and that never changes.
@@ -161,7 +177,9 @@ impl Computer {
 
 const SERIAL: &str = "serial:";
 const SLCAN: &str = "slcan:";
+const STICK: &str = "stick:";
 const WIFI: &str = "wifi:";
+const NET: &str = "net:";
 const J2534: &str = "j2534:";
 const CAN: &str = "can:";
 const GSUSB: &str = "gsusb:";
@@ -202,6 +220,10 @@ impl Hardware for Computer {
             let name = "Wi-Fi adapter at this address, not looked for yet".into();
             list.push(row(format!("{WIFI}{address}"), name, false));
         }
+        for address in &self.wifi_can {
+            let name = "CAN device at this address (GVRET or SLCAN), not looked for yet".into();
+            list.push(row(format!("{NET}{address}"), name, false));
+        }
         list.push(row(
             NETWORK.into(),
             "A car on the network cable (BMW ENET or DoIP), searched when connecting".into(),
@@ -211,7 +233,8 @@ impl Hardware for Computer {
     }
 
     fn open(&mut self, id: &str, no_can: bool) -> Result<Opened, String> {
-        let over_can = [SLCAN, J2534, CAN].iter().any(|kind| id.starts_with(kind)) || id == NETWORK;
+        let kinds = [SLCAN, STICK, NET, J2534, CAN];
+        let over_can = kinds.iter().any(|kind| id.starts_with(kind)) || id == NETWORK;
         if over_can && no_can {
             return Err("This way leads over CAN, which is switched off for this car.".into());
         }
@@ -225,13 +248,20 @@ impl Hardware for Computer {
         let can =
             |spec: &str| open_can_interface(spec, &open_serial).map(|t| opened(Box::new(t), "67"));
         if let Some(text) = id.strip_prefix(WIFI) {
-            let address = wifi_address(text)
+            let address = own_network(text, WIFI_PORT)
                 .ok()
                 .filter(|address| self.wifi.contains(address))
                 .ok_or("This Wi-Fi address was not released. list_adapters shows the ones that were; the person can start the server with --wifi ADDRESS:PORT.")?;
             let mut t = TcpTransport::new();
             t.open(&address.ip().to_string(), address.port())?;
             return Ok(opened(Box::new(t), PROTOCOL_ORDER_KLINE_FIRST));
+        }
+        if let Some(text) = id.strip_prefix(NET) {
+            let address = own_network(text, WIFI_CAN_PORT)
+                .ok()
+                .filter(|address| self.wifi_can.contains(address))
+                .ok_or("This address of a CAN device was not released. list_adapters shows the ones that were; the person can start the server with --wifi-can ADDRESS:PORT.")?;
+            return can(&format!("{NET}{address}"));
         }
         if id == NETWORK {
             let car = open_network_car("auto")?;
@@ -268,6 +298,7 @@ impl Hardware for Computer {
         let shown = id
             .strip_prefix(SERIAL)
             .or_else(|| id.strip_prefix(SLCAN))
+            .or_else(|| id.strip_prefix(STICK))
             .ok_or_else(unknown)?;
         let port = (self.find_ports)()
             .into_iter()
@@ -276,6 +307,8 @@ impl Hardware for Computer {
             .ok_or_else(unknown)?;
         let result = if id.starts_with(SLCAN) {
             can(&format!("{SLCAN}{port}"))
+        } else if id.starts_with(STICK) {
+            can(&format!("{STICK}{port}"))
         } else {
             let baud = find_baud(&port).unwrap_or(38400);
             open_serial(&port, baud.unsigned_abs()).map(|t| opened(t, PROTOCOL_ORDER_KLINE_FIRST))
@@ -286,14 +319,14 @@ impl Hardware for Computer {
 }
 
 /// "192.168.0.10" or "192.168.0.10:35000", only on the own network.
-fn wifi_address(text: &str) -> Result<SocketAddrV4, String> {
+fn own_network(text: &str, usual_port: u16) -> Result<SocketAddrV4, String> {
     let address = text
         .parse::<SocketAddrV4>()
         .or_else(|_| {
             text.parse::<Ipv4Addr>()
-                .map(|ip| SocketAddrV4::new(ip, WIFI_PORT))
+                .map(|ip| SocketAddrV4::new(ip, usual_port))
         })
-        .map_err(|_| "A Wi-Fi adapter is given as 192.168.0.10:35000.".to_string())?;
+        .map_err(|_| format!("An address is given as 192.168.0.10:{usual_port}."))?;
     let ip = address.ip();
     if ip.is_private() || ip.is_loopback() || ip.is_link_local() {
         Ok(address)
@@ -335,6 +368,8 @@ mod tests {
             &["--allow-recordings", "no/such/folder"],
             &["--wifi"],
             &["--wifi", "8.8.8.8"],
+            &["--wifi-can"],
+            &["--wifi-can", "8.8.8.8:23"],
             &["--demo"],
             &["clear"],
         ] {
@@ -344,10 +379,11 @@ mod tests {
 
     #[test]
     fn wifi_stays_on_the_own_network() {
-        assert_eq!(wifi_address("192.168.0.10").unwrap().port(), 35000);
-        assert_eq!(wifi_address("127.0.0.1:35001").unwrap().port(), 35001);
+        let port = |text| own_network(text, WIFI_PORT).unwrap().port();
+        assert_eq!(port("192.168.0.10"), 35000);
+        assert_eq!(port("127.0.0.1:35001"), 35001);
         for bad in ["8.8.8.8:35000", "example.com:35000", "", "192.168.0.10:x"] {
-            assert!(wifi_address(bad).is_err(), "{bad}");
+            assert!(own_network(bad, WIFI_PORT).is_err(), "{bad}");
         }
     }
 
@@ -381,6 +417,32 @@ mod tests {
         assert!(own.open("wifi:192.168.0.10:35000", false).is_err());
     }
 
+    /// An adapter and a CAN device get different first bytes, so a yes to one
+    /// is none to the other.
+    #[test]
+    fn a_can_device_on_the_network_has_its_own_release() {
+        let door = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        door.set_nonblocking(true).unwrap();
+        let open = door.local_addr().unwrap();
+        for mut c in [computer(&[]), computer(&["--wifi", &open.to_string()])] {
+            assert!(!c.adapters().iter().any(|a| a.id.starts_with(NET)));
+            for id in [format!("net:{open}"), "net:192.168.4.1:23".into()] {
+                let error = c.open(&id, false).err().unwrap();
+                assert!(error.contains("not released"), "{id}: {error}");
+            }
+        }
+        assert!(door.accept().is_err(), "nobody knocked");
+        let mut own = computer(&["--wifi-can", &open.to_string()]);
+        assert!(own.adapters().iter().any(|a| a.id == format!("net:{open}")));
+        assert!(own.open(&format!("net:{open}"), true).is_err());
+        assert!(door.accept().is_err(), "nor without CAN");
+        // Nothing there speaks like a CAN device.
+        assert!(own.open(&format!("net:{open}"), false).is_err());
+        assert!(door.accept().is_ok());
+        let usual = computer(&["--wifi-can", "192.168.4.1"]);
+        assert_eq!(usual.wifi_can[0].port(), 23);
+    }
+
     /// Only what the search finds is opened, a path to a driver never.
     #[test]
     fn unknown_adapters_and_can_without_can_are_refused() {
@@ -392,7 +454,6 @@ mod tests {
             "can:socketcan:nothing0",
             "slcan:nothing",
             "stick:nothing",
-            "net:192.168.4.1:23",
             "can:net:192.168.4.1:23",
             "can:slcan:COM3",
             "can:stick:COM3",
@@ -402,7 +463,7 @@ mod tests {
             let error = computer(&[]).open(id, false).err().unwrap();
             assert!(error.contains("no adapter"), "{id}: {error}");
         }
-        for id in ["network", "slcan:COM3", "can:pcan:USB1"] {
+        for id in ["network", "slcan:COM3", "stick:COM3", "can:pcan:USB1"] {
             let error = computer(&[]).open(id, true).err().unwrap();
             assert!(error.contains("CAN"), "{id}: {error}");
         }
@@ -438,7 +499,11 @@ mod tests {
         c.find_ports = || vec![port("/dev/cu.usbserial-A1234567")];
         assert_eq!(c.adapters()[0].id, "serial:cu.usbserial#2");
         // Neither is there, so opening fails with a reason that names it.
-        for id in ["serial:cu.usbserial#2", "slcan:cu.usbserial#2"] {
+        for id in [
+            "serial:cu.usbserial#2",
+            "slcan:cu.usbserial#2",
+            "stick:cu.usbserial#2",
+        ] {
             let error = c.open(id, false).err().unwrap();
             assert!(error.contains("cu.usbserial#2"), "{id}: {error}");
             assert!(!error.contains("no adapter") && hidden(&error), "{error}");

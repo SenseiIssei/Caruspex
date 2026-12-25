@@ -13,6 +13,7 @@ caruspex-i18n.workspace = true
 caruspex-vehicles.workspace = true
 caruspex-data.workspace = true
 caruspex-link.workspace = true
+caruspex-local.workspace = true
 caruspex-protocols.workspace = true
 caruspex-record.workspace = true
 caruspex-analysis.workspace = true

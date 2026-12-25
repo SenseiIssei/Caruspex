@@ -21,6 +21,9 @@ pub struct Places<'a> {
     pub writes: &'a Path,
     /// Copies of the files a phone handed over (Android).
     pub cache: Option<&'a Path>,
+    /// The folder of the socket an AI reads along through (share.rs). It is
+    /// gone with the switch, unless the program was killed.
+    pub ai: Option<&'a Path>,
 }
 
 /// Deletes all of it and returns what could not be deleted, usually because
@@ -51,6 +54,9 @@ pub fn delete_all(places: &Places) -> Vec<PathBuf> {
     delete_ours(&kkl, |name| name.starts_with("kkl-"), &mut left);
     delete_ours(places.problem_reports, queue::is_ours, &mut left);
     delete_ours(places.writes, is_record_file, &mut left);
+    if let Some(dir) = places.ai {
+        delete_ours(dir, |name| name == "socket", &mut left);
+    }
     if let Some(dir) = places.cache
         && !gone(std::fs::remove_dir_all(dir))
     {
@@ -116,6 +122,7 @@ mod tests {
         let problems = data.join("problem-reports");
         let writes = data.join("writes");
         let garage = data.join("garage.json");
+        let ai = data.join("ai");
         let places = Places {
             config_dir: &config,
             garage: &garage,
@@ -123,6 +130,7 @@ mod tests {
             problem_reports: &problems,
             writes: &writes,
             cache: Some(&cache),
+            ai: Some(&ai),
         };
         // Nothing there yet: nothing to complain about.
         assert!(delete_all(&places).is_empty());
@@ -159,6 +167,7 @@ mod tests {
         write(&writes.join("write-1798034400.txt"));
         write(&writes.join("write-1798034401.tmp"));
         write(&cache.join("caruspex-garage.json"));
+        write(&ai.join("socket"));
         // Saved here by the user.
         write(&data.join("golf.pdf"));
         write(&config.join("test-reports/notes.txt"));
@@ -188,6 +197,7 @@ mod tests {
             problem_reports: &problems,
             writes: &dir.join("writes"),
             cache: None,
+            ai: None,
         });
         assert_eq!(left, [garage, problems]);
         assert!(!dir.join("settings.json").exists());

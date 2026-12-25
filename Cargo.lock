@@ -471,6 +471,7 @@ dependencies = [
  "caruspex-demo",
  "caruspex-i18n",
  "caruspex-link",
+ "caruspex-mcp",
  "caruspex-net",
  "caruspex-protocols",
  "caruspex-record",
@@ -581,6 +582,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "caruspex-local"
+version = "0.32.0"
+dependencies = [
+ "caruspex-j2534",
+ "libc",
+]
+
+[[package]]
 name = "caruspex-mcp"
 version = "0.32.0"
 dependencies = [
@@ -590,6 +599,7 @@ dependencies = [
  "caruspex-demo",
  "caruspex-i18n",
  "caruspex-link",
+ "caruspex-local",
  "caruspex-protocols",
  "caruspex-record",
  "caruspex-vehicles",

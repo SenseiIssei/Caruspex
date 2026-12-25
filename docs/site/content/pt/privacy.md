@@ -45,6 +45,8 @@ A partir da versão 0.33, a ferramenta de linha de comando `caruspex_cli` pode s
 
 Essas respostas contêm códigos de falha, valores ao vivo, marca, modelo e ano do carro, números de peça e um VIN encurtado. O VIN completo e os números de série só aparecem se você iniciar o servidor com `--full-ids`. A garagem nunca é lida. O que o fornecedor da IA faz com as respostas está na política de privacidade dele.
 
+O aplicativo pode emprestar a conexão dele a esse servidor, mas só se você ligar **A IA acompanha** nas configurações, e só até você fechar o Caruspex. As mesmas respostas vão então para a IA, sempre com o VIN encurtado, mesmo com `--full-ids`. Um sinal na barra de título mostra que está ligado e o que está sendo lido. As últimas 20 consultas ficam apenas na memória.
+
 ## Compartilhar gravações sem dados pessoais
 
 Gravações de carros reais ajudam a deixar o Caruspex melhor para mais carros. **Compartilhar gravação** prepara uma cópia e mostra exatamente o que fica e o que sai:
