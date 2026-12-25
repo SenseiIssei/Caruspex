@@ -244,7 +244,11 @@ fn equations_errors_instead_of_crashes() {
         "foo(A)",
         "ABC",
         "1.2.3",
-        "val{000_Battery Current}",
+        "val{}",
+        "val{000_Battery Current",
+        "[]",
+        "[0G]",
+        "BARO(1)",
         "{A}",
         "{A:}",
         "{:1}",
@@ -298,7 +302,11 @@ fn equations_errors_instead_of_crashes() {
             .evaluate(&[])
             .is_err()
     );
-    assert!(TorqueEquation::new("val{x}").error().contains("val{"));
+    // val{...} parses, but has no value without the other values of a round.
+    let named = TorqueEquation::new("val{x}");
+    assert!(named.ok(), "{}", named.error());
+    assert!(named.uses_references());
+    assert!(named.evaluate(&[1]).is_err());
 }
 
 #[test]
@@ -521,19 +529,27 @@ fn torque_csv_bad_lines_are_skipped_and_named() {
         ~Modifications by someone,List Credit,,,,,,\n\
         !_ABRP_Battery,B,,val{000_Battery Current},-230,230,A,\n\
         Reference,R,220101,val{000_Battery Current},0,1,,7E4\n\
+        Constant,C,,19675,0,1,,\n\
+        Bytes only,B2,,A,0,1,,\n\
         Only service,S,22,A,0,1,,7E4\n\
         Too long,L,2201010101010101,A,0,1,,7E4\n\
         Header too big,H,220101,A,0,1,,FFF\n\
         Good too,G2,2101,B,0,1,,\n";
     let _lang = language(Language::English);
     let (pids, errors) = parse_torque_csv(text, USER_KEY_BASE);
-    assert_eq!(pids.len(), 2);
+    // The two rows that refer to another value are kept, also the one
+    // without a ModeAndPID; a row without a ModeAndPID that refers to none
+    // is not.
+    assert_eq!(pids.len(), 4);
     assert_eq!(pids[0].name, "Good");
-    assert_eq!(pids[1].name, "Good too");
-    assert_eq!(pids[1].key, USER_KEY_BASE + 1); // keys stay dense
+    assert_eq!(pids[1].name, "!_ABRP_Battery");
+    assert!(pids[1].request.is_empty());
+    assert_eq!(pids[2].name, "Reference");
+    assert_eq!(pids[3].name, "Good too");
+    assert_eq!(pids[3].key, USER_KEY_BASE + 3); // keys stay dense
     // Line 9 ("~Modifications by someone") is a Torque comment, not an error.
     assert_eq!(errors.len(), 11);
-    for line in (3..=8).chain(10..=14) {
+    for line in (3..=8).chain(12..=16) {
         let prefix = format!("Line {line}: ");
         assert!(
             errors.iter().any(|e| e.starts_with(&prefix)),
@@ -2160,4 +2176,102 @@ fn can_resolves_named_units_and_leaves_auto_alone() {
     let _ = read_custom(&mut rig.elm, &auto);
     let cmds = sent_commands(&rig.sent());
     assert!(!cmds.iter().any(|c| c.starts_with("ATSH7E0")), "{cmds:?}");
+}
+
+#[test]
+fn baro_and_references_to_other_values_are_computed_after_the_round() {
+    let _lang = language(Language::English);
+    let text = "Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header\n\
+        Battery Current,BC,220101,A,0,255,A,7E4\n\
+        Double Current,DC,,val{battery current}*2,0,500,A,\n\
+        Speed Plus,SP,220102,A+[0D],0,500,,7E4\n\
+        Boost,BO,220103,A-BARO(),-20,30,psi,7E4\n\
+        Chained,CH,,val{Double Current}+[33],0,500,,\n\
+        Missing,MI,,val{Nowhere}+1,0,1,,\n\
+        Loop A,LA,,val{Loop B}+1,0,1,,\n\
+        Loop B,LB,,val{Loop A}+1,0,1,,\n";
+    let (pids, errors) = parse_torque_csv(text, USER_KEY_BASE);
+    assert!(errors.is_empty(), "{errors:?}");
+    assert_eq!(pids.len(), 8);
+
+    let mut car = ScriptCar::new();
+    car.set_frames("7E4|220101", &["7EC0462010164"]);
+    car.set_frames("7E4|220102", &["7EC046201020A"]);
+    car.set_frames("7E4|220103", &["7EC046201031E"]);
+    car.set_frames("7DF|010D", &["7E804410D3200"]);
+    car.set_frames("7DF|0133", &["7E80441336400"]);
+    let readings = CustomPidReader::new(&mut car.elm).read_all(&pids);
+    let show = |i: usize| {
+        format!(
+            "{} ok={} value={} error={}",
+            pids[i].name, readings[i].ok, readings[i].value.value, readings[i].error
+        )
+    };
+    assert!(readings[0].ok, "{}", show(0));
+    assert_eq!(readings[0].value.value, 100.0);
+    assert!(readings[1].ok, "{}", show(1));
+    assert_eq!(readings[1].value.value, 200.0);
+    assert!(readings[2].ok, "{}", show(2));
+    assert_eq!(readings[2].value.value, 60.0); // 10 + speed 50
+    assert!(readings[3].ok, "{}", show(3));
+    let baro = 100.0 * 0.145_037_737_7;
+    assert!(approx(readings[3].value.value, 30.0 - baro), "{}", show(3));
+    assert!(readings[4].ok, "{}", show(4));
+    assert_eq!(readings[4].value.value, 300.0); // 200 + 100 kPa
+    assert!(!readings[5].ok, "{}", show(5));
+    assert!(readings[5].error.contains("Nowhere"), "{}", show(5));
+    assert!(
+        !readings[6].ok && !readings[7].ok,
+        "{} / {}",
+        show(6),
+        show(7)
+    );
+
+    // Without PID 0133, BARO() is the standard sea level pressure.
+    let mut car = ScriptCar::new();
+    car.set_frames("7E4|220103", &["7EC046201031E"]);
+    let readings = CustomPidReader::new(&mut car.elm).read_all(&pids[3..4]);
+    assert!(readings[0].ok, "{}", readings[0].error);
+    assert!(
+        approx(readings[0].value.value, 30.0 - 14.6959),
+        "{}",
+        readings[0].value.value
+    );
+}
+
+#[test]
+fn lookup_dynamic_bounds_and_brace_bits_accept_cross_pid_references() {
+    let _lang = language(Language::English);
+    let text = "Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header
+        RPM,RPM,220101,A*100,0,8000,rpm,7E4
+        Oil Pressure,OP,220102,A,0,100,psi,7E4
+        Status,ST,220103,A,0,255,,7E4
+        Oil Warn,OW,,LOOKUP(val{Oil Pressure}:1:(val{RPM}*0.01)~80=0),0,1,,
+        Status Bit 3,SB3,,{val{Status}:3},0,1,,
+";
+    let (pids, errors) = parse_torque_csv(text, USER_KEY_BASE);
+    assert!(errors.is_empty(), "{errors:?}");
+    assert_eq!(pids.len(), 5);
+
+    // Oil pressure 35 psi at 2500 RPM: range is 25..=80 -> 0 (OK); Status 0x08 -> bit 3 is 1.
+    let mut car = ScriptCar::new();
+    car.set_frames("7E4|220101", &["7EC0462010119"]); // 25 * 100 = 2500 RPM
+    car.set_frames("7E4|220102", &["7EC0462010223"]); // 35 psi
+    car.set_frames("7E4|220103", &["7EC0462010308"]); // 0x08
+    let readings = CustomPidReader::new(&mut car.elm).read_all(&pids);
+    assert!(readings[3].ok, "{}", readings[3].error);
+    assert_eq!(readings[3].value.value, 0.0);
+    assert!(readings[4].ok, "{}", readings[4].error);
+    assert_eq!(readings[4].value.value, 1.0);
+
+    // Oil pressure 20 psi at 2500 RPM: below dynamic lower bound 25 -> 1 (warning).
+    let mut car = ScriptCar::new();
+    car.set_frames("7E4|220101", &["7EC0462010119"]); // 2500 RPM
+    car.set_frames("7E4|220102", &["7EC0462010214"]); // 20 psi
+    car.set_frames("7E4|220103", &["7EC0462010304"]); // 0x04 -> bit 3 is 0
+    let readings = CustomPidReader::new(&mut car.elm).read_all(&pids);
+    assert!(readings[3].ok, "{}", readings[3].error);
+    assert_eq!(readings[3].value.value, 1.0);
+    assert!(readings[4].ok, "{}", readings[4].error);
+    assert_eq!(readings[4].value.value, 0.0);
 }

@@ -37,8 +37,8 @@
 //!   significant first, unsigned; MIN(a:b), MAX(a:b), ABS(x), INT(x) (drops
 //!   the fraction)
 //!
-//! Not supported, and reported as an error: val{...} (references to other
-//! values), the averaging and delay functions, FLOAT32.
+//! Not supported, and reported as an error: the averaging and delay
+//! functions, FLOAT32.
 //!
 //! Our own lists may carry a ninth column "Response" with the id the control
 //! unit answers on. It matters where it is not header + 8, for example on the
