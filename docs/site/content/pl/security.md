@@ -34,6 +34,8 @@ co dzieje się dalej. Naprawione podatności są publikowane jako
   plik może spowolnić lub zamknąć Caruspex.
 - Kasuj kody błędów, uruchamiaj testy elementów wykonawczych i ustawienia podstawowe tylko przy stojącym samochodzie,
   w bezpiecznym miejscu.
+- Zapis wartości w sterowniku działa na razie tylko na wbudowanym samochodzie demo. W prawdziwym samochodzie Caruspex
+  odmawia.
 - Wiele adapterów Bluetooth i Wi-Fi nie ma PIN-u albo ma otwartą sieć: każdy w pobliżu może się połączyć. Po pracy
   wyjmij adapter.
 - Kable ENET, DoIP i adaptery Wi-Fi niczego nie szyfrują: używaj ich bezpośrednio albo tylko we własnej sieci.

@@ -33,6 +33,8 @@ olarak yayımlanır.
 - Kayıtları, PID paketlerini ve 3D modelleri yalnızca güvendiğiniz kişilerden açın. Kod çalıştıramazlar, ama bozuk
   bir dosya Caruspex'i yavaşlatabilir ya da kapatabilir.
 - Arıza kodlarını silmeyi, aktüatör testlerini ve temel ayarları yalnızca araç dururken ve güvenli bir yerde yapın.
+- Bir kontrol ünitesine değer yazmak şimdilik yalnızca yerleşik demo araçta çalışır. Gerçek bir araçta Caruspex bunu
+  reddeder.
 - Birçok Bluetooth ve Wi-Fi adaptörünün PIN'i yoktur ya da ağı açıktır: yakındaki herkes bağlanabilir. İşiniz
   bitince adaptörü çıkarın.
 - ENET kabloları, DoIP ve Wi-Fi adaptörleri hiçbir şeyi şifrelemez: onları doğrudan ya da yalnızca kendi ağınızda

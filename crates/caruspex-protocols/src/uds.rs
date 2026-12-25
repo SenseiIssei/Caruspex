@@ -20,6 +20,7 @@ use caruspex_data::dtc::{decode_dtc, lookup_dtc};
 use caruspex_data::ecu_addresses::{BMW_TESTER, EcuDefinition};
 use caruspex_data::failure_types::failure_type_text;
 use caruspex_i18n::l;
+use caruspex_link::guard::{may_reach_a_car, service_refused};
 use caruspex_link::timing::{now_ms, sleep_ms};
 use caruspex_link::{
     Elm327, ElmStatus, HeaderFormat, IsoTpRequest, decode_messages, split_messages,
@@ -491,6 +492,10 @@ fn exchange(
         ex.error = session_not_opened();
         return ex;
     }
+    if !may_reach_a_car(bytes) {
+        ex.error = service_refused(bytes.first().copied().unwrap_or_default());
+        return ex;
+    }
     if let Some(bytes_in_front) = extended {
         return exchange_extended(elm, bytes_in_front, bytes, timeout_ms);
     }
@@ -911,7 +916,8 @@ impl<'a> Uds<'a> {
         if !self.elm.connected() || !self.elm.is_can() {
             return;
         }
-        if self.extended.is_some() {
+        // Also after an ATCAF0 whose answer did not come or was no OK.
+        if self.extended.is_some() || !self.elm.frames_formatted() {
             at_ok(self.elm, "ATCAF1");
         }
         self.extended = None;
@@ -1220,7 +1226,9 @@ pub fn find_present_ecus(
     if !elm.connected() || !elm.is_can() {
         return None;
     }
-    let batch = elm.iso_tp_batch()?;
+    if !elm.has_iso_tp_batch() {
+        return None;
+    }
     let mut present = vec![false; ecus.len()];
     let questions: [&[u8]; 2] = [&[0x3E, 0x00], &[0x22, 0xF1, 0x87]];
     for question in questions {
@@ -1236,7 +1244,7 @@ pub fn find_present_ecus(
                 return Some(present);
             }
             let requests: Vec<IsoTpRequest> = chunk.iter().map(|(_, r)| r.clone()).collect();
-            let replies = batch.exchange_all(&requests, PARALLEL_WAIT_MS);
+            let replies = elm.exchange_iso_tp(&requests, PARALLEL_WAIT_MS)?;
             for ((i, r), messages) in chunk.iter().zip(replies) {
                 // As one by one: with extended addressing any answer counts,
                 // otherwise the positive one or a refusal of this service.

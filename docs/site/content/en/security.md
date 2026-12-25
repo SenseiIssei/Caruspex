@@ -32,6 +32,7 @@ Fixed vulnerabilities are published as [security advisories](https://github.com/
 - Open recordings, PID packs and 3D models only from people you trust. They cannot run code, but a broken file
   can make Caruspex slow or close it.
 - Clear fault codes, start output tests and basic settings only with the car standing still and in a safe place.
+- Writing a value to a control unit only works on the built-in demo car so far. On a real car Caruspex refuses.
 - Many Bluetooth and Wi-Fi adapters have no PIN or an open network: anyone nearby can connect to them. Unplug the
   adapter when you are done.
 - ENET cables, DoIP and Wi-Fi adapters have no encryption: use them directly or in your own network only.

@@ -34,6 +34,8 @@ qué pasa después. Las vulnerabilidades corregidas se publican como
 - Abra grabaciones, paquetes de PID y modelos 3D solo si vienen de personas de confianza. No pueden ejecutar código,
   pero un archivo dañado puede ralentizar o cerrar Caruspex.
 - Borre códigos de avería, inicie pruebas de actuadores y ajustes básicos solo con el coche parado y en un lugar seguro.
+- Escribir un valor en una unidad de control solo funciona por ahora en el coche de demostración incluido. En un coche
+  real Caruspex lo rechaza.
 - Muchos adaptadores Bluetooth y Wi-Fi no tienen PIN o tienen una red abierta: cualquiera cerca puede conectarse.
   Desenchufe el adaptador al terminar.
 - Los cables ENET, DoIP y los adaptadores Wi-Fi no cifran nada: úselos directamente o solo en su propia red.

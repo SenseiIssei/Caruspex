@@ -101,6 +101,7 @@ impl Worker {
         self.facts.port_busy = false;
         self.protocol_order = protocol_order.to_string();
         let order = prefer_protocol(protocol_order, &self.prefer_protocol);
+        self.elm.set_unfinished_write(self.writes.unfinished());
         let result = self.elm.connect(transport, &order);
         // When several ports or rates are tried, the attempt where the
         // adapter answered says the most; a silent one does not replace it.
@@ -821,6 +822,7 @@ impl Worker {
         };
         let demo = caruspex_demo::DemoTransport::new(caruspex_demo::DemoOptions {
             adapter,
+            service: self.demo_service.clone(),
             ..caruspex_demo::DemoOptions::default()
         });
         // CARUSPEX_DEMO_UNPLUG=<seconds> pulls the demo car's cable after that
@@ -832,9 +834,11 @@ impl Worker {
             Some(seconds) => Box::new(caruspex_demo::Unplugged::after(demo, seconds)),
             None => Box::new(demo),
         };
+        self.demo_service.plug_in();
         let ok = self.finish_connect(transport, "6", true);
         self.busy(false);
         if ok {
+            self.settle_writes();
             self.refresh_status_and_faults();
         }
     }

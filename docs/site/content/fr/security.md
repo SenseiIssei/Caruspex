@@ -37,6 +37,8 @@ explique la suite. Les failles corrigées sont publiées comme
   Ils ne peuvent pas exécuter de code, mais un fichier abîmé peut ralentir ou fermer Caruspex.
 - Effacez les codes défaut, lancez les tests d'actionneurs et les réglages de base uniquement voiture à l'arrêt, dans
   un endroit sûr.
+- Écrire une valeur dans un calculateur ne fonctionne pour l'instant que sur la voiture de démonstration intégrée. Sur
+  une vraie voiture, Caruspex refuse.
 - Beaucoup d'adaptateurs Bluetooth et Wi-Fi n'ont pas de code PIN ou ont un réseau ouvert : n'importe qui à
   proximité peut s'y connecter. Débranchez l'adaptateur une fois terminé.
 - Les câbles ENET, le DoIP et les adaptateurs Wi-Fi ne chiffrent rien : utilisez-les en direct ou dans votre propre

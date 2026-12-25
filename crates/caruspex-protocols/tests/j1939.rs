@@ -4,7 +4,7 @@
 use std::sync::{Arc, Mutex};
 
 use caruspex_demo::{DemoAdapter, DemoClock, DemoOptions, DemoTransport, DemoVehicle};
-use caruspex_link::{Elm327, FrameLink, LogFn};
+use caruspex_link::{Elm327, ElmStatus, FrameLink, LogFn};
 use caruspex_protocols::j1939::params::{J1939_KEY_BASE, Reading};
 use caruspex_protocols::j1939::{AckKind, J1939Session, SpnConversion};
 
@@ -47,6 +47,25 @@ fn truck_with(adapter: DemoAdapter, rates: &[u32]) -> Result<Truck, String> {
 
 fn truck() -> Truck {
     truck_with(DemoAdapter::CloneV15, &[250]).expect("connects")
+}
+
+/// A truck takes frames only over their own way: a line for a car is not
+/// checked by its list.
+#[test]
+fn a_line_for_a_car_does_not_go_to_a_truck() {
+    let mut t = truck();
+    t.log.lock().unwrap().clear();
+    for line in [
+        "F000FFFFFFFFFFFF",
+        "0100",
+        "0322F19000000000",
+        "STPX H:18DA00F9, D:0100",
+    ] {
+        assert_eq!(t.elm.send(line, 100).status, ElmStatus::Negative, "{line}");
+    }
+    let log = t.log.lock().unwrap().join("\n");
+    assert!(!log.contains("F000FF") && !log.contains("STPX"), "{log}");
+    assert_eq!(t.elm.send("ATRV", 1000).status, ElmStatus::Ok);
 }
 
 #[test]

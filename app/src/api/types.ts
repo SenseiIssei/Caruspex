@@ -458,6 +458,8 @@ export interface AppSettings {
   proMode: boolean;
   // The first-start assistant was shown (finished or skipped).
   setupDone: boolean;
+  // What may be written to a car, unlocked one by one; empty at first.
+  unlockedWrites: string[];
   // Stronger colours and borders.
   highContrast: boolean;
   // Size of everything on screen in percent, 100 is normal (80 to 160).
@@ -495,9 +497,43 @@ export const DEFAULT_SETTINGS: AppSettings = {
   appearance: "auto",
   proMode: false,
   setupDone: false,
+  unlockedWrites: [],
   highContrast: false,
   fontScale: 100,
 };
+
+// --- Writing to the car (worker/writes.rs) --------------------------------------
+export interface ServiceValue {
+  km: number;
+  days: number;
+}
+
+export type WriteStateKey = "writing" | "done" | "not-written" | "different" | "unknown" | "put-back";
+
+export interface CarWriteRecord {
+  id: number; // seconds since 1970
+  operation: string;
+  before: ServiceValue;
+  target: ServiceValue;
+  // What was read afterwards.
+  after: ServiceValue | null;
+  newFaults: string[];
+  state: WriteStateKey;
+  // The write this one took back.
+  undoes: number | null;
+}
+
+export interface CarWrites {
+  // The demo car is connected; on a real car nothing is written.
+  available: boolean;
+  engineOff: boolean;
+  checks: { kind: "car" | "unit" | "adapter" | "engine" | "standing" | "battery" | "link"; ok: boolean; text: string }[];
+  preview: { number: number; operation: string; before: ServiceValue; target: ServiceValue; undoes: number | null; seconds: number } | null;
+  message: string;
+  records: CarWriteRecord[];
+  // Saved writes that could not be read.
+  damaged: number;
+}
 
 // --- Garage.h -------------------------------------------------------------------
 // Dates travel as ISO 8601 strings: date-times as "2026-11-10T21:04:00",
@@ -1086,6 +1122,39 @@ export interface VehicleRecalls {
   market: string;
   // Those of the own market first, each newest first.
   recalls: VehicleRecall[];
+}
+
+// How often a kind of defect was found at the British roadworthiness test, in
+// percent of the tests (caruspex_vehicles::defects).
+export interface DefectRow {
+  // Translated.
+  name: string;
+  share: number;
+  // The same for all cars of that age or mileage.
+  average: number;
+  // Clearly more often than at other cars, by more than chance.
+  moreOften: boolean;
+}
+
+export interface DefectBand {
+  // Thousands of kilometres instead of years.
+  mileage: boolean;
+  from: number;
+  // First value above the band, null when it is open.
+  end: number | null;
+  tests: number;
+  // Did not pass at the first go, percent.
+  failed: number;
+  failedAverage: number;
+  // Those found more often than at other cars first.
+  defects: DefectRow[];
+}
+
+export interface VehicleDefects {
+  // Year of the tests, "2024".
+  year: string;
+  // Age bands, then mileage bands; only those with enough tests.
+  bands: DefectBand[];
 }
 
 // What diagnosis is possible for a generation in a given year.

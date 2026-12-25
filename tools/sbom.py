@@ -78,6 +78,8 @@ DATA_SETS = [
     ("wikidata", "Vehicle dimensions from Wikidata", "CC0-1.0", "data/wikidata", "https://www.wikidata.org", None),
     ("rdw", "Vehicle dimensions from the Dutch vehicle register", "CC0-1.0", "data/rdw", "https://opendata.rdw.nl", None),
     ("recalls", "Recalls from the Dutch vehicle authority RDW", "CC0-1.0", "data/recalls", "https://opendata.rdw.nl", None),
+    ("defects", "Defects at the British roadworthiness test from the DVSA", "OGL-UK-3.0", "data/defects",
+     "https://www.data.gov.uk/dataset/c63fca52-ae4c-4b75-bab5-8b4735e1a4c9/anonymised-mot-tests-and-results", None),
 ]
 
 COMPONENT_TYPES = {"application", "library", "framework", "file", "data"}

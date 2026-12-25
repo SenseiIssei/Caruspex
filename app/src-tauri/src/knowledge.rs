@@ -26,7 +26,7 @@ use caruspex_record::{
 use caruspex_vehicles::anatomy;
 use caruspex_vehicles::catalog::{self, BodyType, VehicleGeneration};
 use caruspex_vehicles::vin::VinInfo;
-use caruspex_vehicles::{engines, moto, recalls, shapes};
+use caruspex_vehicles::{defects, engines, moto, recalls, shapes};
 use serde::Serialize;
 use serde_json::{Value, json};
 
@@ -546,6 +546,42 @@ pub fn vehicle_recalls(generation_id: usize, year: i32) -> Result<Value, String>
         "market": recalls::market_of(g).key(),
         "recalls": list,
     }))
+}
+
+/// How often defects were found at the British roadworthiness test on cars of
+/// a generation, by age and by mileage, shares in percent.
+pub fn vehicle_defects(generation_id: usize) -> Result<Value, String> {
+    let g = catalog::all()
+        .get(generation_id)
+        .ok_or_else(|| format!("no generation {generation_id}"))?;
+    let percent = |per_mille: u16| f64::from(per_mille) / 10.0;
+    let bands: Vec<Value> = defects::defects_for(g)
+        .into_iter()
+        .map(|b| {
+            let shares: Vec<Value> = b
+                .shares
+                .iter()
+                .map(|s| {
+                    json!({
+                        "name": s.name(),
+                        "share": percent(s.per_mille),
+                        "average": percent(s.average),
+                        "moreOften": s.more_often,
+                    })
+                })
+                .collect();
+            json!({
+                "mileage": b.mileage,
+                "from": b.from,
+                "end": b.end,
+                "tests": b.tests,
+                "failed": percent(b.failed),
+                "failedAverage": percent(b.failed_average),
+                "defects": shares,
+            })
+        })
+        .collect();
+    Ok(json!({ "year": defects::data_year(), "bands": bands }))
 }
 
 /// The engine codes of a generation from Wikipedia, petrol and diesel, with

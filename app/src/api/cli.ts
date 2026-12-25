@@ -20,11 +20,10 @@ export function listenToCommandLine(): void {
   });
 
   void listen<Events["cli_report"]>("cli_report", async ({ payload }) => {
-    const [{ collectReportExtras, collectReportState, reportHtml, usedCarHtml }, { navStore }, { usedCarStore }, { recallsOfVin }] = await Promise.all([
+    const [{ collectReportExtras, collectReportState, modelKnowledge, reportHtml, usedCarHtml }, { navStore }, { usedCarStore }] = await Promise.all([
       import("../report/report"),
       import("../shell/nav"),
       import("../state/usedCar"),
-      import("../state/recalls"),
     ]);
     // On the used car page with a finished check (--page used-car-run), the
     // document for the purchase; otherwise the inspection report. A failure
@@ -34,7 +33,7 @@ export function listenToCommandLine(): void {
       const row = navStore.get().page === "used-car" ? check.result : null;
       const html =
         row
-          ? usedCarHtml(row, new Date(check.when), await recallsOfVin(row.truck ? "" : row.vin, row.modelYear).catch(() => null))
+          ? usedCarHtml(row, new Date(check.when), await modelKnowledge(row))
           : reportHtml(await collectReportState(), collectReportExtras());
       await invoke("write_report", { path: payload.path, html });
     } catch (error) {

@@ -91,6 +91,7 @@ reading), `caruspex-cli/src/commands/` (one module per group of commands).
 | Dimensions (makers' data sheets, then Wikidata CC0, then the Dutch vehicle register RDW, CC0) | `data/dimensions_manual.csv`, `data/wikidata/`, `data/rdw/` (written by `tools/gen_rdw.py`) | `tools/gen_dimensions.py` | `crates/caruspex-vehicles/src/generated/` |
 | Body shapes of the X-ray view | `data/shapes/*.csv` | `tools/gen_shapes.py` | `crates/caruspex-vehicles/src/generated/` |
 | Recalls per generation (RDW, CC0; NHTSA, public domain) | (from the sources) | `tools/gen_recalls.py` | `data/recalls/recalls.z`, embedded by `crates/caruspex-vehicles/src/recalls.rs` |
+| Defects per generation at the British roadworthiness test (DVSA, Open Government Licence v3.0) | (from the source) | `tools/gen_defects.py` | `data/defects/defects.z`, embedded by `crates/caruspex-vehicles/src/defects.rs` |
 | Catalog copy for the browser preview and UI tests | (from the Rust catalog) | `app/scripts/extract-catalog.py` | `app/src/api/mock/data/` |
 | Interface text catalogs | `translations/`, `app/src/i18n/new-texts*.json` | `app/scripts/gen-i18n.mjs` (on every UI build) | `app/src/i18n/generated/` (not in git) |
 | Core text catalogs | `translations/` | `crates/caruspex-i18n/build.rs` (at compile time) | the build directory |
@@ -100,7 +101,7 @@ Files in `generated/` folders and `app/src/api/mock/data/` are never edited by h
 and fails when the result differs from what is committed.
 
 Some sources need the network: `tools/gen_obdb.py --fetch`, `tools/gen_opendbc.py --fetch`,
-`tools/gen_recalls.py --fetch` and `tools/gen_dimensions.py --fetch` fill a download cache in `.cache/` (not committed). The CI only checks the
+`tools/gen_recalls.py --fetch`, `tools/gen_defects.py --fetch` and `tools/gen_dimensions.py --fetch` fill a download cache in `.cache/` (not committed). The CI only checks the
 conversions offline on fixtures. Once a month `.github/workflows/data-check.yml` runs `tools/check_sources.py`
 and opens an issue when an upstream source has something new.
 

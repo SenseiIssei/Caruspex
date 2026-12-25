@@ -22,7 +22,9 @@ Caruspex çoğunlukla okur. Yalnızca size sorduktan sonra yazar: arıza kodlar�
 
 ## Kilometreyi, immobilizeri değiştirebilir veya özellik kodlayabilir mi?
 
-Hayır, yapmayacak da. Bu hukuken hassas bir konudur ve bu aracın amacı değildir.
+Hayır, yapmayacak da. Aynısı anahtarlar, hava yastığı ve kaza verileri, frenler, direksiyon, emisyon kontrolü ve yazılım yükleme için de geçerlidir. Bu hukuken hassas veya tehlikelidir ve bu aracın amacı değildir. Özellik kodlaması da yapmaz.
+
+Şimdiye kadar olan: Caruspex, yerleşik demo aracın servis hatırlatıcısını sıfırlayabilir. Önce sorar, eski değeri kaydeder, yazılanı geri okur ve değişikliği geri alabilir. Gerçek bir araçta bunu reddeder. Bu, gerçek bir araçta hiç denenmedi.
 
 ## Adaptör neden 2.1 sürümünü bildiriyor ama bazı şeyler başarısız oluyor?
 

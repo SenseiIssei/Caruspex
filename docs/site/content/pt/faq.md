@@ -22,7 +22,9 @@ O Caruspex quase só lê. Ele só escreve depois de perguntar a você: o apagame
 
 ## Ele consegue mudar a quilometragem, o imobilizador ou codificar funções?
 
-Não, e nunca vai. Isso é sensível do ponto de vista legal e não é o propósito desta ferramenta.
+Não, e nunca vai. O mesmo vale para chaves, dados de airbag e de colisão, freios, direção, controle de emissões e reprogramação. Isso é sensível do ponto de vista legal ou perigoso, e não é o propósito desta ferramenta. Ele também não codifica funções.
+
+O que existe até agora: o Caruspex consegue redefinir o lembrete de revisão do carro de demonstração incluído. Ele pergunta antes, salva o valor antigo, lê de volta o que foi escrito e consegue desfazer a mudança. Num carro real, ele recusa. Isso nunca foi testado num carro real.
 
 ## Por que o adaptador diz versão 2.1 mas algumas coisas falham?
 

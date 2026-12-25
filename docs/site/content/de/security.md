@@ -35,6 +35,8 @@ veröffentlicht.
 - Aufnahmen, PID-Pakete und 3D-Modelle nur von Leuten öffnen, denen man vertraut. Sie können keinen Code ausführen,
   aber eine kaputte Datei kann Caruspex verlangsamen oder schließen.
 - Fehlercodes löschen, Stellglieder testen und Grundeinstellungen nur bei stehendem Auto an einem sicheren Ort.
+- Einen Wert ins Steuergerät schreiben geht bisher nur am eingebauten Demo-Auto. An einem echten Auto lehnt Caruspex
+  das ab.
 - Viele Bluetooth- und WLAN-Adapter haben keine PIN oder ein offenes Netz: Jeder in der Nähe kann sich verbinden.
   Den Adapter nach der Arbeit abziehen.
 - ENET-Kabel, DoIP und WLAN-Adapter verschlüsseln nichts: nur direkt oder im eigenen Netz benutzen.

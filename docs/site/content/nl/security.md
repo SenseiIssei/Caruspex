@@ -33,6 +33,8 @@ uit wat er daarna gebeurt. Opgeloste kwetsbaarheden worden gepubliceerd als
 - Open opnames, PID-pakketten en 3D-modellen alleen van mensen die je vertrouwt. Ze kunnen geen code uitvoeren, maar
   een kapot bestand kan Caruspex traag maken of sluiten.
 - Wis foutcodes, start actuatortests en basisinstellingen alleen als de auto stilstaat, op een veilige plek.
+- Een waarde in een regeleenheid schrijven werkt voorlopig alleen bij de ingebouwde demo-auto. Bij een echte auto
+  weigert Caruspex dat.
 - Veel Bluetooth- en wifi-adapters hebben geen pincode of een open netwerk: iedereen in de buurt kan verbinden.
   Trek de adapter eruit als je klaar bent.
 - ENET-kabels, DoIP en wifi-adapters versleutelen niets: gebruik ze direct of alleen in je eigen netwerk.
