@@ -12,7 +12,7 @@ use caruspex_net::can_signals::{
 };
 use caruspex_protocols::{LiveValue, Uds, UdsRefusal, ecu_display_name};
 
-use super::csv::{default_response, is_legacy_header};
+use super::csv::{default_response, is_legacy_header, symbolic_header};
 use super::{CustomPid, refused_request};
 use crate::session::ExtendedSessions;
 
@@ -23,12 +23,24 @@ fn is_monitored(pid: &CustomPid) -> bool {
     parse_monitor_request(&pid.request).is_some()
 }
 
+/// A Mode 21 or 22 request, which asks a manufacturer value.
+fn manufacturer_request(request: &str) -> bool {
+    let r = request.to_ascii_uppercase();
+    r.starts_with("21") || r.starts_with("22")
+}
+
 /// Where to ask, as the adapter sees it. Empty for the default addressing.
+/// Torque's unit names (PCM, TCM, ABS) are their own places, and so is the
+/// default header of a Mode 21 or 22 request, which on J1850 and K-line goes
+/// to the engine control unit instead of the broadcast address.
 fn address_key(pid: &CustomPid) -> String {
     if is_monitored(pid) {
         return "listen".to_string();
     }
     if pid.header.is_empty() {
+        if manufacturer_request(&pid.request) {
+            return "auto-manufacturer".to_string();
+        }
         return String::new();
     }
     let response = if pid.response.is_empty() {
@@ -138,6 +150,35 @@ fn ecu_definition(pid: &CustomPid) -> Result<caruspex_data::ecu_addresses::EcuDe
 /// which control unit the adapter is pointed at, so consecutive values of the
 /// same header cost no extra AT commands, and it parses every equation only
 /// once. Dropping it puts the adapter back on the default OBD addressing.
+/// The address of a control unit named by Torque ("PCM", "TCM", "ABS") on
+/// the open protocol. `node` is its SAE J2178 / ISO 14229 address: engine
+/// 10, gearbox 18, brakes 28.
+fn named_unit_header(unit: &str, protocol: char, can_29bit: bool) -> Option<String> {
+    let node = match unit {
+        "PCM" => "10",
+        "TCM" => "18",
+        "ABS" => "28",
+        _ => return None,
+    };
+    Some(match protocol {
+        // SAE J1850 PWM and VPW: priority C4 / 6C, physical target, tester F1.
+        '1' => format!("C4{node}F1"),
+        '2' => format!("6C{node}F1"),
+        // ISO 9141-2: the engine is asked at the functional header 686AF1.
+        '3' if unit == "PCM" => "686AF1".to_string(),
+        '3' => format!("68{node}F1"),
+        // KWP2000: format byte 81 (physical, 3-byte header).
+        '4' | '5' => format!("81{node}F1"),
+        '6' | '8' if !can_29bit => match unit {
+            "PCM" => "7E0".to_string(),
+            "TCM" => "7E1".to_string(),
+            _ => "760".to_string(),
+        },
+        '7' | '9' => format!("18DA{node}F1"),
+        _ => return None,
+    })
+}
+
 /// Default functional OBD-II header to restore on protocols 1 to 5.
 fn legacy_default_header(protocol_id: char) -> Option<&'static str> {
     match protocol_id {
@@ -181,7 +222,8 @@ pub fn values_by_unit(pids: Vec<CustomPid>, home_29bit: bool) -> Vec<Vec<CustomP
         let (rank, key) = if is_monitored(&pid) {
             (2, pid.request.clone())
         } else {
-            let foreign = !pid.header.is_empty() && (pid.header.len() > 3) != home_29bit;
+            let named = symbolic_header(&pid.header).is_some();
+            let foreign = !pid.header.is_empty() && !named && (pid.header.len() > 3) != home_29bit;
             (u8::from(foreign), address_key(&pid))
         };
         match groups.iter_mut().find(|g| g.0 == rank && g.1 == key) {
@@ -196,6 +238,9 @@ pub fn values_by_unit(pids: Vec<CustomPid>, home_29bit: bool) -> Vec<Vec<CustomP
 /// Asked at an address of its own, where a unit that is there has to answer,
 /// even if only to refuse. At the broadcast address it may stay silent.
 fn asked_directly(pid: &CustomPid) -> bool {
+    if symbolic_header(&pid.header).is_some_and(|name| !name.is_empty()) {
+        return true;
+    }
     !pid.header.is_empty()
         && !["7DF", "18DB33F1", "616AF1", "686AF1"]
             .iter()
@@ -268,9 +313,42 @@ impl<'a> CustomPidReader<'a> {
         Ok(())
     }
 
+    /// The value with Torque's unit name (PCM, TCM, ABS) or, on J1850 and
+    /// K-line, the default header of a Mode 21 or 22 request replaced by the
+    /// address of that unit on the open protocol. Other values stay as they
+    /// are.
+    fn resolved(&mut self, pid: &CustomPid) -> CustomPid {
+        let elm = self.uds.elm();
+        let protocol = elm.protocol_id();
+        let unit = match symbolic_header(&pid.header) {
+            Some("") | None
+                if pid.header.is_empty()
+                    && manufacturer_request(&pid.request)
+                    && legacy_default_header(protocol).is_some() =>
+            {
+                "PCM"
+            }
+            Some(name) if !name.is_empty() => name,
+            _ => return pid.clone(),
+        };
+        let mut out = pid.clone();
+        if let Some(header) = named_unit_header(unit, protocol, elm.can_29bit()) {
+            // The default header of the protocol needs no switch.
+            if legacy_default_header(protocol) == Some(header.as_str()) {
+                out.header.clear();
+            } else {
+                out.header = header;
+            }
+            out.response.clear();
+        }
+        out
+    }
+
     fn address(&mut self, pid: &CustomPid) -> Result<(), String> {
+        let resolved = self.resolved(pid);
+        let pid = &resolved;
         let key = address_key(pid);
-        if key.is_empty() {
+        if pid.header.is_empty() {
             self.restore_default();
             return Ok(());
         }
@@ -297,6 +375,8 @@ impl<'a> CustomPidReader<'a> {
     }
 
     fn ask(&mut self, pid: &CustomPid) -> Answer {
+        let resolved = self.resolved(pid);
+        let pid = &resolved;
         let request = match parse_request_hex(&pid.request) {
             Some(r) if r.len() >= 2 => r,
             _ => return Err(l("Ungültige Anfrage.", "Invalid request.").to_string()),
@@ -354,6 +434,8 @@ impl<'a> CustomPidReader<'a> {
     /// The same in the extended session: only the requests the allow list of
     /// [`Uds::session_request`] knows (22 here) go out.
     fn ask_session(&mut self, pid: &CustomPid) -> Result<Vec<u8>, UdsRefusal> {
+        let resolved = self.resolved(pid);
+        let pid = &resolved;
         let refused = |message: String| UdsRefusal { nrc: None, message };
         let request = match parse_request_hex(&pid.request) {
             Some(r) if r.len() >= 2 => r,
@@ -460,6 +542,8 @@ impl<'a> CustomPidReader<'a> {
         answer: &Answer,
         out: &mut LiveValue,
     ) -> Result<Decoded, String> {
+        let resolved = self.resolved(pid);
+        let pid = &resolved;
         *out = Self::base_value(pid);
         if !pid.header.is_empty() {
             out.ecu_source = if pid.response.is_empty() {
@@ -557,10 +641,14 @@ impl<'a> CustomPidReader<'a> {
         // Units with the other address width come last: changing the width
         // costs two commands, and this way only once per round.
         let home = self.uds.elm().can_29bit();
+        let resolved: Vec<CustomPid> = pids.iter().map(|pid| self.resolved(pid)).collect();
+        let pids = resolved.as_slice();
         for other_width in [false, true] {
             for pid in pids {
+                let named = symbolic_header(&pid.header).is_some();
                 let wide = !pid.header.is_empty() && !is_monitored(pid) && pid.header.len() > 3;
-                let foreign = !pid.header.is_empty() && !is_monitored(pid) && wide != home;
+                let foreign =
+                    !pid.header.is_empty() && !named && !is_monitored(pid) && wide != home;
                 if foreign != other_width {
                     continue;
                 }
