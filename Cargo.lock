@@ -573,6 +573,10 @@ dependencies = [
  "futures",
  "libc",
  "log",
+ "objc2",
+ "objc2-core-foundation",
+ "objc2-external-accessory",
+ "objc2-foundation",
  "proptest",
  "serialport",
  "socket2",
@@ -2673,6 +2677,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c7a1c5fbb72d7735b076bb47b578523aedc40f3c439bea6dfd595c089d79d98a"
 dependencies = [
  "cc",
+]
+
+[[package]]
+name = "objc2-external-accessory"
+version = "0.3.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "019a96800caf2f27fdced973f94d5da039cc636cf80f9890822803f89e5bc86c"
+dependencies = [
+ "objc2",
+ "objc2-foundation",
 ]
 
 [[package]]

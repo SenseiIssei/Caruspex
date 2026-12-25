@@ -99,6 +99,8 @@ pub fn apply_language(code: &str) {
 pub struct AppInfo {
     version: String,
     has_ble: bool,
+    /// iPhone and iPad: this build may use the OBDLink MX+.
+    accessories: bool,
     platform: &'static str,
     documents_dir: String,
 }
@@ -111,6 +113,10 @@ pub fn app_info(app: AppHandle, state: State<'_, AppState>) -> AppInfo {
     AppInfo {
         version: env!("CARGO_PKG_VERSION").to_string(),
         has_ble: true,
+        #[cfg(target_os = "ios")]
+        accessories: caruspex_link::accessory::allowed(),
+        #[cfg(not(target_os = "ios"))]
+        accessories: false,
         platform: if cfg!(windows) {
             "windows"
         } else if cfg!(target_os = "macos") {

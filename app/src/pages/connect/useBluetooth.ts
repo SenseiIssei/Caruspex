@@ -37,6 +37,19 @@ export function useBluetooth(mode: Mode) {
               "ist meist 1234 oder 0000, danach stehen sie hier in der Liste.",
           ),
   );
+  const firstNote = useRef(bleNote);
+  // iPhone and iPad: the first note names the OBDLink MX+ where it works.
+  useEffect(() => {
+    if (!isIos) return;
+    void call("app_info").then(
+      (info) => {
+        if (!info.accessories) return;
+        const more = ti("iPhone und iPad lassen Apps nur mit Bluetooth-LE- und WLAN-Adaptern sprechen, dazu mit dem OBDLink MX+.");
+        setBleNote((now) => (now === firstNote.current ? more : now));
+      },
+      () => undefined,
+    );
+  }, []);
   // Android: may the app use Bluetooth, and how often the answer was no.
   const [btAccess, setBtAccess] = useState<BluetoothAccess | null>(null);
   const [btRefusals, setBtRefusals] = useState(0);
