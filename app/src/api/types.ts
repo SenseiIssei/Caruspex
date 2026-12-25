@@ -583,6 +583,25 @@ export interface AdapterKey {
   device: string;
 }
 
+export interface GarageSnapshotCar {
+  id: string;
+  vin: string;
+  vinSource?: string;
+  name: string;
+  fingerprint?: CarFingerprint;
+  dedicatedAdapters?: AdapterKey[];
+}
+
+export interface VehicleIdentifiedEvent {
+  outcome: "selected" | "chooseNewOrLink" | "chooseAmong" | "confirmMovedAdapter";
+  carId: string;
+  vin: string;
+  fingerprint: CarFingerprint;
+  candidates: string[];
+  adapterMismatch: boolean;
+  adapter?: AdapterKey | null;
+}
+
 export interface CarFingerprint {
   vinSource?: string;
   ecuSerial?: string;

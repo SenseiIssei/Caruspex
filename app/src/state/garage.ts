@@ -2,7 +2,7 @@
 // VIN, with the history of its checks, its trips, a fuel log and its service
 // plan. The backend only stores the file; the rules live here.
 import { call } from "../api";
-import type { AdapterKey, CarFingerprint, ConnectRoute, GarageBoard, GarageCar, GarageCheck, GarageFuel, GarageScan, GarageService, GarageTrip, MonitorRow } from "../api";
+import type { AdapterKey, CarFingerprint, ConnectRoute, GarageBoard, GarageCar, GarageCheck, GarageFuel, GarageScan, GarageService, GarageSnapshotCar, GarageTrip, MonitorRow } from "../api";
 import { t, tn } from "../i18n";
 import { createStore, useStore } from "../lib/store";
 import { joinLimits, withReading } from "./limitHistory";
@@ -267,8 +267,22 @@ export function closeGarage(): void {
   saveTimer = retryTimer = null;
 }
 
+function pushSnapshot(cars: GarageCar[]): void {
+  if (closed) return;
+  const snapshot: GarageSnapshotCar[] = cars.map((c) => ({
+    id: carKey(c),
+    vin: c.vin,
+    name: c.name,
+    ...(c.vinSource ? { vinSource: c.vinSource } : {}),
+    ...(c.fingerprint ? { fingerprint: c.fingerprint } : {}),
+    ...(c.dedicatedAdapters?.length ? { dedicatedAdapters: c.dedicatedAdapters } : {}),
+  }));
+  void Promise.resolve(call("garage_snapshot", { cars: snapshot })).catch(() => undefined);
+}
+
 function commit(cars: GarageCar[]): void {
   garageStore.set({ cars });
+  pushSnapshot(cars);
   if (closed) return;
   // Bundles quick successive changes into one write.
   if (saveTimer) clearTimeout(saveTimer);
@@ -333,6 +347,7 @@ async function readGarage(): Promise<void> {
   retries = 0;
   const { cars, locked } = garageStore.get();
   garageStore.set({ cars: stored, loaded: true, locked: false });
+  pushSnapshot(stored);
   // What this session noted while the file was locked goes into it now.
   if (locked && cars.length > 0) commit(addSession(stored, cars));
 }

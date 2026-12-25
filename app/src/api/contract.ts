@@ -32,6 +32,7 @@ import type {
   FileFilter,
   FreezeFrameRow,
   GarageCar,
+  GarageSnapshotCar,
   HealthRow,
   J1939IdRow,
   J1939UnitRow,
@@ -61,6 +62,7 @@ import type {
   UsedCarRow,
   VendorCanRow,
   VehicleDiagnosisInfo,
+  VehicleIdentifiedEvent,
   VehicleRecalls,
   VehicleAnatomy,
   VehicleGenerationInfo,
@@ -210,6 +212,7 @@ export interface Commands {
   // Which of the models its VIN fits the connected car is (modelKey), as the
   // owner said; for the checks.
   picked_model: Cmd<{ vin: string; model: string }, void>;
+  garage_snapshot: Cmd<{ cars: GarageSnapshotCar[] }, void>;
   // The used car check; papersVin is the VIN from the papers, may be empty.
   // Answers with used_car_progress and used_car_result.
   run_used_car_check: Cmd<{ papersVin: string }, void>;
@@ -401,6 +404,7 @@ export interface Events {
   // run: the number of the start or stop this is about, 0 without one.
   live_state: { running: boolean; run: number };
   vehicle_info: { vin: string; freezeCode: string; freezeRows: LiveRow[] };
+  vehicle_identified: VehicleIdentifiedEvent;
   supported_pids: { pids: number[] };
   // After supported_pids when the status was valid: PID 41 and the drive
   // cycle help for the open monitors.

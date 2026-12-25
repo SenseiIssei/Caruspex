@@ -28,7 +28,7 @@ it("closes the garage and the connection before it deletes", async () => {
   // The car is seen once more before the interface has loaded itself anew.
   touchCar("WVWZZZ1JZ3W000002", "Polo", "", 0);
   await vi.advanceTimersByTimeAsync(3_600_000);
-  expect(calls).toEqual(["garage_load", "close_adapter", "close_kkl", "delete_all_data"]);
+  expect(calls).toEqual(["garage_load", "garage_snapshot", "garage_snapshot", "close_adapter", "close_kkl", "delete_all_data"]);
   // Nor is a problem report sent by itself.
   expect(problemStore.get().receiver).toBe(false);
   expect(clear).toHaveBeenCalled();

@@ -4,8 +4,6 @@
 //! `FLOW` at runtime, and `render_dot(&FLOW)` serialises the exact same table
 //! into `docs/vehicle-identification-flow.dot`. A unit test asserts that
 //! `render_dot(&FLOW)` matches the checked-in `.dot` file byte for byte.
-#![allow(dead_code)]
-
 use std::fmt::Write as _;
 
 /// Every step in the connect-time identification flow.
@@ -45,6 +43,7 @@ pub enum IdStep {
     PromptPick,
 }
 
+#[cfg_attr(not(test), allow(dead_code))]
 impl IdStep {
     pub const fn as_str(self) -> &'static str {
         match self {
@@ -92,6 +91,7 @@ pub enum StepCategory {
     Prompt,
 }
 
+#[cfg_attr(not(test), allow(dead_code))]
 impl StepCategory {
     pub const fn as_str(self) -> &'static str {
         match self {
@@ -119,6 +119,7 @@ pub enum IdOutcome {
     Tie,
 }
 
+#[cfg_attr(not(test), allow(dead_code))]
 impl IdOutcome {
     pub const fn as_str(self) -> &'static str {
         match self {
@@ -147,6 +148,7 @@ pub enum NodeStyle {
     BoxBlue,
 }
 
+#[cfg_attr(not(test), allow(dead_code))]
 impl NodeStyle {
     const fn dot_attrs(self) -> &'static str {
         match self {
@@ -161,6 +163,7 @@ impl NodeStyle {
     }
 }
 
+#[cfg_attr(not(test), allow(dead_code))]
 pub struct FlowNode {
     pub step: IdStep,
     pub node: &'static str,
@@ -171,6 +174,7 @@ pub struct FlowNode {
     pub terminal: bool,
 }
 
+#[cfg_attr(not(test), allow(dead_code))]
 pub struct Transition {
     pub from: IdStep,
     pub outcome: IdOutcome,
@@ -793,6 +797,7 @@ pub fn run_identification_flow<H: FlowHandler>(flow: &Flow, handler: &mut H) -> 
 }
 
 /// Serialises `flow` into Graphviz DOT format.
+#[cfg_attr(not(test), allow(dead_code))]
 pub fn render_dot(flow: &Flow) -> String {
     let mut out = String::new();
     out.push_str("// garage-manual-car-id: connect-time vehicle identification decision flow.\n");
@@ -1443,6 +1448,303 @@ impl<P: IdProbe> FlowHandler for IdentifyRunner<'_, P> {
             adapter: self.adapter.clone(),
             terminal: Some(terminal),
         };
+    }
+}
+
+/// Parses a Mode 09 0900 response into the set of supported InfoType ids.
+pub fn parse_mode09_bitmap(result: &caruspex_link::ElmResult) -> BTreeSet<u8> {
+    let mut types = BTreeSet::new();
+    if !result.ok() {
+        return types;
+    }
+    for msg in &result.messages {
+        // Mode 09 0900 reply: [0x00, count?, b0, b1, b2, b3] or [0x00, b0, b1, b2, b3]
+        let bytes = if msg.first() == Some(&0x00) {
+            &msg[1..]
+        } else {
+            &msg[..]
+        };
+        let mask_bytes = if bytes.len() >= 5 && bytes[0] == 0x01 {
+            &bytes[1..5]
+        } else if bytes.len() >= 4 {
+            &bytes[..4]
+        } else {
+            continue;
+        };
+        let mask = u32::from_be_bytes([mask_bytes[0], mask_bytes[1], mask_bytes[2], mask_bytes[3]]);
+        for t in 1..=32u8 {
+            if mask & (1u32 << (32 - u32::from(t))) != 0 {
+                types.insert(t);
+            }
+        }
+    }
+    types
+}
+
+/// Live `IdProbe` backed by a connected `Elm327`.
+pub struct LiveProbe<'a> {
+    elm: &'a mut caruspex_link::Elm327,
+    network_vin: &'a str,
+    bitmaps_loaded: bool,
+    supported_pids: BTreeSet<i32>,
+    pid_bitmaps: Vec<String>,
+    ecu_addresses: Vec<String>,
+    mode09_cache: Option<BTreeSet<u8>>,
+    identity_cache: Option<caruspex_protocols::obd2::VehicleIdentity>,
+}
+
+impl<'a> LiveProbe<'a> {
+    pub fn new(elm: &'a mut caruspex_link::Elm327, network_vin: &'a str) -> Self {
+        Self {
+            elm,
+            network_vin,
+            bitmaps_loaded: false,
+            supported_pids: BTreeSet::new(),
+            pid_bitmaps: Vec::new(),
+            ecu_addresses: Vec::new(),
+            mode09_cache: None,
+            identity_cache: None,
+        }
+    }
+
+    pub fn into_supported_pids(self) -> BTreeSet<i32> {
+        self.supported_pids
+    }
+
+    fn ensure_identity(&mut self) -> &caruspex_protocols::obd2::VehicleIdentity {
+        self.identity_cache
+            .get_or_insert_with(|| caruspex_protocols::Obd2::new(self.elm).read_identity())
+    }
+
+    fn ensure_bitmaps(&mut self) {
+        if self.bitmaps_loaded {
+            return;
+        }
+        self.bitmaps_loaded = true;
+        if self.elm.without_obd() || self.elm.listen_only() {
+            return;
+        }
+        let mut addrs = BTreeSet::new();
+        for base in (0x00..=0xC0).step_by(0x20) {
+            let result = self.elm.request(&format!("01{base:02X}"), 0x01, 5000);
+            if !result.ok() || result.messages.is_empty() {
+                break;
+            }
+            for src in &result.sources {
+                if !src.is_empty() {
+                    addrs.insert(src.clone());
+                }
+            }
+            let mut merged = 0u32;
+            let mut any = false;
+            for message in &result.messages {
+                let data = if message.first().map(|&b| i32::from(b)) == Some(base) {
+                    &message[1..]
+                } else {
+                    &message[..]
+                };
+                if data.len() < 4 {
+                    continue;
+                }
+                let mask = u32::from_be_bytes([data[0], data[1], data[2], data[3]]);
+                merged |= mask;
+                any = true;
+                for i in 0..32 {
+                    if mask & (1u32 << (31 - i)) != 0 {
+                        self.supported_pids.insert(base + i + 1);
+                    }
+                }
+            }
+            if any {
+                self.pid_bitmaps.push(format!("{merged:08X}"));
+            }
+            if merged & 1 == 0 {
+                break;
+            }
+        }
+        for marker in (0x20..=0xE0).step_by(0x20) {
+            self.supported_pids.remove(&marker);
+        }
+        self.ecu_addresses = addrs.into_iter().collect();
+    }
+
+    fn engine_ecu(&self) -> caruspex_data::ecu_addresses::EcuDefinition {
+        if self.elm.can_29bit() {
+            caruspex_data::ecu_addresses::EcuDefinition {
+                request: 0x18DA_10F1,
+                response: 0x18DA_F110,
+                extended29: true,
+                extended_address: -1,
+                ..Default::default()
+            }
+        } else {
+            caruspex_data::ecu_addresses::EcuDefinition {
+                request: 0x7E0,
+                response: 0x7E8,
+                extended29: false,
+                extended_address: -1,
+                ..Default::default()
+            }
+        }
+    }
+
+    fn read_uds_did(&mut self, did: u16) -> String {
+        if !self.elm.is_can() || self.elm.without_obd() || self.elm.listen_only() {
+            return String::new();
+        }
+        let ecu = self.engine_ecu();
+        let mut uds = caruspex_protocols::uds::Uds::new(self.elm);
+        if uds.select(&ecu).is_err() {
+            return String::new();
+        }
+        let hi = (did >> 8) as u8;
+        let lo = (did & 0xFF) as u8;
+        let Ok(resp) = uds.request(&[0x22, hi, lo], 2000) else {
+            return String::new();
+        };
+        if resp.len() < 2 || resp[0] != hi || resp[1] != lo {
+            return String::new();
+        }
+        resp[2..]
+            .iter()
+            .filter(|&&b| (0x20..0x7F).contains(&b))
+            .map(|&b| b as char)
+            .collect::<String>()
+            .trim()
+            .to_string()
+    }
+}
+
+impl IdProbe for LiveProbe<'_> {
+    fn is_can(&self) -> bool {
+        self.elm.is_can()
+    }
+
+    fn protocol_id(&self) -> String {
+        let p = self.elm.protocol_id();
+        if p == '0' {
+            String::new()
+        } else {
+            p.to_string()
+        }
+    }
+
+    fn supported_pids(&mut self) -> BTreeSet<i32> {
+        self.ensure_bitmaps();
+        self.supported_pids.clone()
+    }
+
+    fn pid_bitmaps(&mut self) -> Vec<String> {
+        self.ensure_bitmaps();
+        self.pid_bitmaps.clone()
+    }
+
+    fn ecu_addresses(&self) -> Vec<String> {
+        self.ecu_addresses.clone()
+    }
+
+    fn read_standard_vin(&mut self) -> (String, String) {
+        if self.elm.without_obd() {
+            return (self.network_vin.to_string(), "enet".into());
+        }
+        let source = if self.elm.listen_only() {
+            "tesla"
+        } else {
+            "0902"
+        };
+        let vin = caruspex_protocols::Obd2::new(self.elm).read_vin();
+        if !vin.trim().is_empty() {
+            return (vin, source.into());
+        }
+        if !self.network_vin.trim().is_empty() {
+            return (self.network_vin.to_string(), "enet".into());
+        }
+        (String::new(), String::new())
+    }
+
+    fn read_uds_vin(&mut self) -> String {
+        self.read_uds_did(0xF190)
+    }
+
+    fn read_ecu_serial(&mut self) -> String {
+        self.read_uds_did(0xF18C)
+    }
+
+    fn read_mode09_supported(&mut self) -> BTreeSet<u8> {
+        if let Some(ref cached) = self.mode09_cache {
+            return cached.clone();
+        }
+        if self.elm.without_obd() || self.elm.listen_only() {
+            return BTreeSet::new();
+        }
+        let res = self.elm.request("0900", 0x09, 6000);
+        let types = parse_mode09_bitmap(&res);
+        self.mode09_cache = Some(types.clone());
+        types
+    }
+
+    fn read_calid(&mut self) -> String {
+        self.ensure_identity().calibration_id.clone()
+    }
+
+    fn read_cvn(&mut self) -> String {
+        self.ensure_identity().calibration_verification.clone()
+    }
+
+    fn read_ecu_name(&mut self) -> String {
+        self.ensure_identity().ecu_name.clone()
+    }
+
+    fn has_oem_build_id_source(&self) -> bool {
+        self.elm.is_can() && !self.elm.without_obd() && !self.elm.listen_only()
+    }
+
+    fn read_oem_build_ids(&mut self) -> (String, String, String) {
+        if !self.has_oem_build_id_source() {
+            return (String::new(), String::new(), String::new());
+        }
+        let ecu = self.engine_ecu();
+        let mut uds = caruspex_protocols::uds::Uds::new(self.elm);
+        if uds.select(&ecu).is_err() {
+            return (String::new(), String::new(), String::new());
+        }
+        let info = uds.read_info();
+        (
+            info.part_number,
+            info.software_version,
+            info.hardware_version,
+        )
+    }
+
+    fn read_status_static(&mut self) -> Option<(Vec<String>, bool)> {
+        if self.elm.without_obd() || self.elm.listen_only() {
+            return None;
+        }
+        let st = caruspex_protocols::Obd2::new(self.elm).read_status();
+        if !st.valid {
+            return None;
+        }
+        let mut names: Vec<String> = st.readiness.into_iter().map(|r| r.name).collect();
+        names.sort();
+        names.dedup();
+        Some((names, st.compression_ignition))
+    }
+
+    fn read_raw_pid_byte(&mut self, pid: u8) -> Option<u8> {
+        if self.elm.without_obd() || self.elm.listen_only() {
+            return None;
+        }
+        let res = self.elm.request(&format!("01{pid:02X}"), 0x01, 4000);
+        if !res.ok() {
+            return None;
+        }
+        let msg = res.messages.first()?;
+        let data = if msg.first() == Some(&pid) {
+            &msg[1..]
+        } else {
+            &msg[..]
+        };
+        data.first().copied()
     }
 }
 
@@ -2176,7 +2478,10 @@ mod tests {
             ..Default::default()
         };
         let res = IdentifyRunner::new(&mut probe, &garage, Some(adapter)).run();
-        assert!(res.adapter_mismatch, "moved adapter on CAN must flag mismatch via 22 F190");
+        assert!(
+            res.adapter_mismatch,
+            "moved adapter on CAN must flag mismatch via 22 F190"
+        );
         assert_eq!(res.vin, "WBA12345678901234");
         assert_ne!(res.car_id, "car-111111111111");
         assert_eq!(

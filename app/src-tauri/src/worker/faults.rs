@@ -188,7 +188,29 @@ impl Worker {
             return;
         }
         self.busy(true);
-        let vin = self.read_car_vin();
+        let adapter_key = if !self.route.kind.is_empty() && !self.route.device.is_empty() {
+            Some(crate::garage::AdapterKey {
+                kind: self.route.kind.clone(),
+                device: self.route.device.clone(),
+            })
+        } else {
+            None
+        };
+        let snapshot = self.garage_snapshot.clone();
+        let network_vin = self.network_vin.clone();
+        let (id_result, supported_from_id) = {
+            let mut probe = super::identify::LiveProbe::new(&mut self.elm, &network_vin);
+            let res =
+                super::identify::IdentifyRunner::new(&mut probe, &snapshot, adapter_key).run();
+            (res, probe.into_supported_pids())
+        };
+        let vin = if !id_result.vin.is_empty() {
+            self.apply_car_vin(&id_result.vin);
+            id_result.vin.clone()
+        } else {
+            self.vin_asked = !self.interrupted();
+            String::new()
+        };
         self.watch.car_is(&vin);
         // All freeze frames; the first one also goes out the old way for the
         // pages that only know a single frame.
@@ -212,6 +234,7 @@ impl Worker {
             .first()
             .map(|f| (f.dtc.clone(), f.values.clone()))
             .unwrap_or_default();
+        self.emit("vehicle_identified", json!(id_result));
         self.emit(
             "vehicle_info",
             json!({ "vin": vin, "freezeCode": code, "freezeRows": rows }),
@@ -220,7 +243,11 @@ impl Worker {
 
         // One reading of the values the start page shows as tiles, so they
         // are not empty until a measurement runs.
-        let supported = self.with_obd(|o| o.supported_pids());
+        let supported = if supported_from_id.is_empty() {
+            self.with_obd(|o| o.supported_pids())
+        } else {
+            supported_from_id
+        };
         for pid in [0x05, 0x2F, 0x42, 0xA6] {
             if !supported.is_empty() && !supported.contains(&pid) {
                 continue;

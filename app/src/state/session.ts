@@ -17,7 +17,10 @@ import type {
   ReportFinding,
   StatusRow,
   UdsEcuRow,
+  AdapterKey,
+  CarFingerprint,
   VehicleGenerationInfo,
+  VehicleIdentifiedEvent,
 } from "../api";
 import { DEFAULT_SETTINGS } from "../api";
 import { confirm } from "../components/Modal";
@@ -29,7 +32,7 @@ import { createStore, emitApp, useStore } from "../lib/store";
 import { warningTone } from "../lib/tone";
 import { withoutGone } from "../lib/unitFaults";
 import { RENAMED, identifyVin, modelKey, type IdentifiedVehicle } from "../lib/vehicleIdentity";
-import { addCheck, addLimits, findCar, garageStore, isoNow, latestOdometer, rememberConnection, serviceStatus, setModel, touchCar } from "./garage";
+import { addCheck, addLimits, carKey, findCar, garageStore, isoNow, latestOdometer, rememberConnection, serviceStatus, setDedicatedAdapter, setModel, touchCar, updateCarFingerprint } from "./garage";
 import { limitStore } from "./liveLimits";
 
 const MW = "caruspex::MainWindow";
@@ -76,6 +79,10 @@ export interface SessionState {
   // generated id for cars without a VIN).
   carId: string;
   vin: string;
+  // Connect-time identification prompt when a VIN-less car is unmatched, tied,
+  // or its Dedicated adapter contradicts the connected vehicle.
+  pendingIdPrompt: VehicleIdentifiedEvent | null;
+  adapterMismatch: boolean;
   identity: IdentifiedVehicle | null;
   haveFaults: boolean;
   faults: FaultRow[];
@@ -132,6 +139,8 @@ const initial: SessionState = {
   connectedAt: "",
   carId: "",
   vin: "",
+  pendingIdPrompt: null,
+  adapterMismatch: false,
   identity: null,
   haveFaults: false,
   faults: [],
@@ -351,6 +360,8 @@ function resetVehicle(): Partial<SessionState> {
     connectedAt: "",
     carId: "",
     vin: "",
+    pendingIdPrompt: null,
+    adapterMismatch: false,
     identity: null,
     haveFaults: false,
     faults: [],
@@ -394,7 +405,9 @@ async function onVin(vin: string): Promise<void> {
   void sayAlarmNotice(car.codeBrand || car.brand);
   if (car.known) toast(t(MW, "Erkannt: %1", car.title), "success");
   touchCar(vin, car.title, car.subtitle, car.body);
-  rememberConnection(vin, session.get().route, session.get().adapter);
+  const savedCar = findCar(vin);
+  if (savedCar && session.get().vin === vin) session.set({ carId: carKey(savedCar) });
+  rememberConnection(savedCar ? carKey(savedCar) : vin, session.get().route, session.get().adapter);
   setTimeout(() => remindServices(true), 1500);
   recordCheck();
 }
@@ -426,8 +439,34 @@ function afterBreak(carId: string): void {
 function setVin(raw: string): void {
   const clean = raw.trim().toUpperCase();
   if (!clean || clean === session.get().vin) return;
-  session.set({ vin: clean, carId: clean });
+  const known = findCar(clean);
+  session.set({ vin: clean, carId: known ? carKey(known) : "", pendingIdPrompt: null });
   void onVin(clean);
+}
+
+// Selects a Garage car (typically one without a VIN) for the active session,
+// saves newly observed fingerprint fields, and optionally binds the adapter.
+export function selectGarageCar(
+  id: string,
+  fingerprint?: CarFingerprint,
+  dedicatedAdapter?: AdapterKey,
+): void {
+  if (!id) return;
+  afterBreak(id);
+  const car = findCar(id);
+  session.set({ carId: id, pendingIdPrompt: null });
+  if (fingerprint) updateCarFingerprint(id, fingerprint);
+  if (dedicatedAdapter && dedicatedAdapter.kind && dedicatedAdapter.device) {
+    setDedicatedAdapter(id, dedicatedAdapter);
+  }
+  rememberConnection(id, session.get().route, session.get().adapter);
+  if (car?.name) toast(t(MW, "Erkannt: %1", car.name), "success");
+  setTimeout(() => remindServices(true), 1500);
+  recordCheck();
+}
+
+export function dismissIdPrompt(): void {
+  session.set({ pendingIdPrompt: null });
 }
 
 let started = false;
@@ -521,9 +560,32 @@ export function startSession(): void {
   });
 
   on("vehicle_info", ({ vin, freezeCode, freezeRows }) => {
-    afterBreak(vin.trim().toUpperCase());
+    const clean = vin.trim().toUpperCase();
+    const known = findCar(clean);
+    afterBreak(known ? carKey(known) : clean);
     session.set({ freezeCode, freezeRows });
     setVin(vin);
+  });
+
+  on("vehicle_identified", (ev) => {
+    session.set({ adapterMismatch: ev.adapterMismatch });
+    if (ev.outcome === "selected") {
+      const matched = ev.carId ? findCar(ev.carId) : undefined;
+      if (matched && carKey(matched) === ev.carId) {
+        selectGarageCar(ev.carId, ev.fingerprint);
+        if (ev.vin) session.set({ vin: ev.vin.trim().toUpperCase() });
+      } else if (ev.vin) {
+        setVin(ev.vin);
+        const created = findCar(ev.vin);
+        if (ev.fingerprint && created) updateCarFingerprint(carKey(created), ev.fingerprint);
+      } else if (ev.carId) {
+        selectGarageCar(ev.carId, ev.fingerprint);
+      }
+      return;
+    }
+    // Unmatched, tied, or moved dedicated adapter: do not write to any car
+    // until the owner decides.
+    session.set({ pendingIdPrompt: ev });
   });
 
   on("freeze_frames", ({ frames }) => session.set({ freezeFrames: frames }));
