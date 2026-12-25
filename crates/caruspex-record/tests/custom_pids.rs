@@ -23,11 +23,11 @@ use caruspex_net::can_signals::{
 };
 use caruspex_protocols::Obd2;
 use caruspex_record::{
-    CustomPid, CustomPidReader, PACK_KEY_BASE, TorqueEquation, USER_KEY_BASE, UnitAnswer,
-    built_in_packs, built_in_pid, car_packs_for, is_custom_key, listen_pack_cars, listen_packs_for,
-    odometer_values, pack_category, pack_listens, pack_names, pack_names_cars, pack_pids,
-    pack_title, pack_values_en, packs_for_model, parse_request_hex, parse_torque_csv, read_custom,
-    values_by_unit, write_torque_csv,
+    CustomPid, CustomPidReader, EquationState, PACK_KEY_BASE, TorqueEquation, USER_KEY_BASE,
+    UnitAnswer, built_in_packs, built_in_pid, car_packs_for, is_custom_key, listen_pack_cars,
+    listen_packs_for, odometer_values, pack_category, pack_listens, pack_names, pack_names_cars,
+    pack_pids, pack_title, pack_values_en, packs_for_model, parse_request_hex, parse_torque_csv,
+    read_custom, values_by_unit, write_torque_csv,
 };
 
 use common::{
@@ -2274,4 +2274,378 @@ fn lookup_dynamic_bounds_and_brace_bits_accept_cross_pid_references() {
     assert_eq!(readings[3].value.value, 1.0);
     assert!(readings[4].ok, "{}", readings[4].error);
     assert_eq!(readings[4].value.value, 0.0);
+}
+
+#[test]
+fn stateful_averaging_and_delay_primitives() {
+    let _lang = language(Language::English);
+    let mut state = EquationState::new();
+
+    // AVG(N:expr) and comma separator AVG(N, expr), case-insensitive
+    let avg_colon = TorqueEquation::new("AVG(3:A)");
+    let avg_comma = TorqueEquation::new("avg(3, A)");
+    assert!(avg_colon.ok() && avg_colon.uses_state());
+    assert!(avg_comma.ok() && avg_comma.uses_state());
+    assert_eq!(
+        avg_colon.evaluate_at(&[10], &mut state, 1, 0.0).unwrap(),
+        10.0
+    );
+    assert_eq!(
+        avg_colon.evaluate_at(&[20], &mut state, 1, 1.0).unwrap(),
+        15.0
+    );
+    assert_eq!(
+        avg_colon.evaluate_at(&[30], &mut state, 1, 2.0).unwrap(),
+        20.0
+    );
+    assert_eq!(
+        avg_colon.evaluate_at(&[60], &mut state, 1, 3.0).unwrap(),
+        110.0 / 3.0
+    );
+    assert_eq!(
+        avg_comma.evaluate_at(&[12], &mut state, 2, 0.0).unwrap(),
+        12.0
+    );
+    assert_eq!(
+        avg_comma.evaluate_at(&[24], &mut state, 2, 1.0).unwrap(),
+        18.0
+    );
+
+    // RAVG(expr)
+    let ravg = TorqueEquation::new("RAVG(A)");
+    assert!(ravg.ok() && ravg.uses_state());
+    assert_eq!(ravg.evaluate_at(&[10], &mut state, 3, 0.0).unwrap(), 10.0);
+    assert_eq!(ravg.evaluate_at(&[20], &mut state, 3, 1.0).unwrap(), 15.0);
+    assert_eq!(ravg.evaluate_at(&[30], &mut state, 3, 2.0).unwrap(), 20.0);
+    assert_eq!(ravg.evaluate_at(&[60], &mut state, 3, 3.0).unwrap(), 30.0);
+
+    // TAVG(seconds:expr)
+    let tavg = TorqueEquation::new("TAVG(10:A)");
+    assert!(tavg.ok() && tavg.uses_state());
+    assert_eq!(tavg.evaluate_at(&[0], &mut state, 4, 0.0).unwrap(), 0.0);
+    let v1 = tavg.evaluate_at(&[100], &mut state, 4, 10.0).unwrap();
+    let expected_v1 = 100.0 * (1.0 - (-1.0_f64).exp());
+    assert!(approx(v1, expected_v1), "v1={v1} expected={expected_v1}");
+    let v2 = tavg.evaluate_at(&[100], &mut state, 4, 20.0).unwrap();
+    let expected_v2 = expected_v1 + (1.0 - (-1.0_f64).exp()) * (100.0 - expected_v1);
+    assert!(approx(v2, expected_v2), "v2={v2} expected={expected_v2}");
+
+    // EWMAF(weight:expr)
+    let ewmaf = TorqueEquation::new("EWMAF(0.25:A)");
+    assert!(ewmaf.ok() && ewmaf.uses_state());
+    assert_eq!(
+        ewmaf.evaluate_at(&[100], &mut state, 5, 0.0).unwrap(),
+        100.0
+    );
+    assert_eq!(
+        ewmaf.evaluate_at(&[200], &mut state, 5, 1.0).unwrap(),
+        125.0
+    );
+    assert_eq!(
+        ewmaf.evaluate_at(&[200], &mut state, 5, 2.0).unwrap(),
+        143.75
+    );
+
+    // RDLY(N:expr)
+    let rdly = TorqueEquation::new("RDLY(2:A)");
+    assert!(rdly.ok() && rdly.uses_state());
+    assert_eq!(rdly.evaluate_at(&[10], &mut state, 6, 0.0).unwrap(), 10.0);
+    assert_eq!(rdly.evaluate_at(&[20], &mut state, 6, 1.0).unwrap(), 10.0);
+    assert_eq!(rdly.evaluate_at(&[30], &mut state, 6, 2.0).unwrap(), 10.0);
+    assert_eq!(rdly.evaluate_at(&[40], &mut state, 6, 3.0).unwrap(), 20.0);
+    assert_eq!(rdly.evaluate_at(&[50], &mut state, 6, 4.0).unwrap(), 30.0);
+
+    // TDLY(seconds:expr)
+    let tdly = TorqueEquation::new("TDLY(5:A)");
+    assert!(tdly.ok() && tdly.uses_state());
+    assert_eq!(tdly.evaluate_at(&[10], &mut state, 7, 100.0).unwrap(), 10.0);
+    assert_eq!(tdly.evaluate_at(&[80], &mut state, 7, 102.0).unwrap(), 10.0);
+    assert_eq!(tdly.evaluate_at(&[90], &mut state, 7, 104.9).unwrap(), 10.0);
+    assert_eq!(tdly.evaluate_at(&[95], &mut state, 7, 105.0).unwrap(), 95.0);
+    assert_eq!(tdly.evaluate_at(&[42], &mut state, 7, 110.0).unwrap(), 42.0);
+}
+
+#[test]
+fn stateful_time_integral_rate_tot_minmax_and_slew() {
+    let _lang = language(Language::English);
+    let mut state = EquationState::new();
+
+    // TOT(0:expr) total seconds since reset
+    let tot_all = TorqueEquation::new("TOT(0:A)");
+    assert!(tot_all.ok() && tot_all.uses_state());
+    assert_eq!(tot_all.evaluate_at(&[1], &mut state, 10, 0.0).unwrap(), 0.0);
+    assert_eq!(tot_all.evaluate_at(&[1], &mut state, 10, 2.5).unwrap(), 2.5);
+    assert_eq!(tot_all.evaluate_at(&[0], &mut state, 10, 5.0).unwrap(), 2.5);
+    assert_eq!(tot_all.evaluate_at(&[1], &mut state, 10, 9.0).unwrap(), 6.5);
+
+    // TOT(window:expr) trailing window
+    let tot_win = TorqueEquation::new("TOT(10:A)");
+    assert_eq!(tot_win.evaluate_at(&[1], &mut state, 11, 0.0).unwrap(), 0.0);
+    assert_eq!(tot_win.evaluate_at(&[1], &mut state, 11, 4.0).unwrap(), 4.0);
+    assert_eq!(tot_win.evaluate_at(&[0], &mut state, 11, 8.0).unwrap(), 4.0);
+    // At t=12, cutoff is 2.0, so [0,4] contributes 2.0s; [8,12] active adds 4.0s => 6.0s.
+    assert!(approx(
+        tot_win.evaluate_at(&[1], &mut state, 11, 12.0).unwrap(),
+        6.0
+    ));
+    // At t=25 with inactive signal, cutoff is 15.0 => 0.0s.
+    assert_eq!(
+        tot_win.evaluate_at(&[0], &mut state, 11, 25.0).unwrap(),
+        0.0
+    );
+
+    // INTEGRAL(expr) trapezoidal
+    let integ = TorqueEquation::new("INTEGRAL(A)");
+    assert!(integ.ok() && integ.uses_state());
+    assert_eq!(integ.evaluate_at(&[10], &mut state, 12, 0.0).unwrap(), 0.0);
+    assert_eq!(integ.evaluate_at(&[20], &mut state, 12, 2.0).unwrap(), 30.0);
+    assert_eq!(integ.evaluate_at(&[20], &mut state, 12, 5.0).unwrap(), 90.0);
+
+    // RATE(expr) derivative per second
+    let rate = TorqueEquation::new("RATE(A)");
+    assert!(rate.ok() && rate.uses_state());
+    assert_eq!(rate.evaluate_at(&[10], &mut state, 13, 0.0).unwrap(), 0.0);
+    assert_eq!(rate.evaluate_at(&[20], &mut state, 13, 2.0).unwrap(), 5.0);
+    assert_eq!(rate.evaluate_at(&[14], &mut state, 13, 5.0).unwrap(), -2.0);
+    assert_eq!(rate.evaluate_at(&[99], &mut state, 13, 5.0).unwrap(), 0.0);
+
+    // RMIN(expr) and RMIN(0:expr) session min
+    let rmin = TorqueEquation::new("RMIN(A)");
+    let rmin_zero = TorqueEquation::new("RMIN(0:A)");
+    assert!(rmin.ok() && rmin.uses_state());
+    assert!(rmin_zero.ok() && rmin_zero.uses_state());
+    assert_eq!(rmin.evaluate_at(&[50], &mut state, 14, 0.0).unwrap(), 50.0);
+    assert_eq!(rmin.evaluate_at(&[30], &mut state, 14, 1.0).unwrap(), 30.0);
+    assert_eq!(rmin.evaluate_at(&[80], &mut state, 14, 2.0).unwrap(), 30.0);
+    assert_eq!(
+        rmin_zero.evaluate_at(&[40], &mut state, 15, 0.0).unwrap(),
+        40.0
+    );
+    assert_eq!(
+        rmin_zero.evaluate_at(&[15], &mut state, 15, 50.0).unwrap(),
+        15.0
+    );
+    assert_eq!(
+        rmin_zero.evaluate_at(&[60], &mut state, 15, 100.0).unwrap(),
+        15.0
+    );
+
+    // RMIN(seconds:expr) trailing window min
+    let rmin_win = TorqueEquation::new("RMIN(10:A)");
+    assert_eq!(
+        rmin_win.evaluate_at(&[20], &mut state, 16, 0.0).unwrap(),
+        20.0
+    );
+    assert_eq!(
+        rmin_win.evaluate_at(&[50], &mut state, 16, 5.0).unwrap(),
+        20.0
+    );
+    assert_eq!(
+        rmin_win.evaluate_at(&[40], &mut state, 16, 10.0).unwrap(),
+        20.0
+    );
+    // At t=12, cutoff=2.0 -> (0.0, 20) drops out, leaving (5, 50), (10, 40), (12, 45).
+    assert_eq!(
+        rmin_win.evaluate_at(&[45], &mut state, 16, 12.0).unwrap(),
+        40.0
+    );
+
+    // RMAX(expr), RMAX(0:expr), and RMAX(seconds:expr)
+    let rmax = TorqueEquation::new("RMAX(A)");
+    let rmax_win = TorqueEquation::new("RMAX(10, A)");
+    assert!(rmax.ok() && rmax.uses_state());
+    assert!(rmax_win.ok() && rmax_win.uses_state());
+    assert_eq!(rmax.evaluate_at(&[20], &mut state, 17, 0.0).unwrap(), 20.0);
+    assert_eq!(rmax.evaluate_at(&[90], &mut state, 17, 1.0).unwrap(), 90.0);
+    assert_eq!(rmax.evaluate_at(&[40], &mut state, 17, 2.0).unwrap(), 90.0);
+    assert_eq!(
+        rmax_win.evaluate_at(&[90], &mut state, 18, 0.0).unwrap(),
+        90.0
+    );
+    assert_eq!(
+        rmax_win.evaluate_at(&[30], &mut state, 18, 6.0).unwrap(),
+        90.0
+    );
+    // At t=12, cutoff=2.0 -> (0.0, 90) drops out, leaving (6, 30) and (12, 55).
+    assert_eq!(
+        rmax_win.evaluate_at(&[55], &mut state, 18, 12.0).unwrap(),
+        55.0
+    );
+
+    // SLEW(max_per_sec:expr)
+    let slew = TorqueEquation::new("SLEW(2:A)");
+    assert!(slew.ok() && slew.uses_state());
+    assert_eq!(slew.evaluate_at(&[50], &mut state, 19, 0.0).unwrap(), 50.0);
+    assert_eq!(slew.evaluate_at(&[100], &mut state, 19, 3.0).unwrap(), 56.0);
+    assert_eq!(slew.evaluate_at(&[0], &mut state, 19, 5.0).unwrap(), 52.0);
+    // SLEW with max_per_sec <= 0 holds previous value
+    let slew_hold = TorqueEquation::new("SLEW(0:A)");
+    assert_eq!(
+        slew_hold.evaluate_at(&[40], &mut state, 20, 0.0).unwrap(),
+        40.0
+    );
+    assert_eq!(
+        slew_hold.evaluate_at(&[90], &mut state, 20, 5.0).unwrap(),
+        40.0
+    );
+
+    // Stateless fallback matches first-sample semantics
+    assert_eq!(
+        TorqueEquation::new("AVG(5:A)").evaluate(&[42]).unwrap(),
+        42.0
+    );
+    assert_eq!(
+        TorqueEquation::new("SLEW(1:A)").evaluate(&[42]).unwrap(),
+        42.0
+    );
+    assert_eq!(
+        TorqueEquation::new("INTEGRAL(A)").evaluate(&[42]).unwrap(),
+        0.0
+    );
+    assert_eq!(TorqueEquation::new("RATE(A)").evaluate(&[42]).unwrap(), 0.0);
+    assert_eq!(
+        TorqueEquation::new("TOT(10:A)").evaluate(&[1]).unwrap(),
+        0.0
+    );
+}
+
+#[test]
+fn stateful_reset_pid_and_reset_all_and_composed_equations() {
+    let _lang = language(Language::English);
+    let mut state = EquationState::new();
+
+    // Composed: SLEW(0.5:TAVG(10:A)) and RMAX(10:A)-RMIN(10:A)
+    let composed = TorqueEquation::new("SLEW(0.5:TAVG(10:A))");
+    let spread = TorqueEquation::new("RMAX(10:A)-RMIN(10:A)");
+    assert!(composed.ok() && spread.ok());
+
+    assert_eq!(
+        composed.evaluate_at(&[20], &mut state, 100, 0.0).unwrap(),
+        20.0
+    );
+    // At t=10, TAVG moves from 20 toward 100 (~70.57), SLEW caps step to +5.0 => 25.0.
+    assert_eq!(
+        composed.evaluate_at(&[100], &mut state, 100, 10.0).unwrap(),
+        25.0
+    );
+
+    assert_eq!(
+        spread.evaluate_at(&[20], &mut state, 200, 0.0).unwrap(),
+        0.0
+    );
+    assert_eq!(
+        spread.evaluate_at(&[60], &mut state, 200, 4.0).unwrap(),
+        40.0
+    );
+
+    // Kick only PID 100: its next reading jumps straight to 100, while PID 200 keeps its window.
+    state.reset_pid(100);
+    assert_eq!(
+        composed.evaluate_at(&[100], &mut state, 100, 11.0).unwrap(),
+        100.0
+    );
+    assert_eq!(
+        spread.evaluate_at(&[50], &mut state, 200, 8.0).unwrap(),
+        40.0
+    );
+
+    // reset_all clears every PID.
+    state.reset_all();
+    assert!(state.is_empty());
+    assert_eq!(
+        spread.evaluate_at(&[50], &mut state, 200, 9.0).unwrap(),
+        0.0
+    );
+}
+
+#[test]
+fn stateful_custom_pid_reader_multi_round_and_hkmc_soul_avg_syntax() {
+    let _lang = language(Language::English);
+    let text = "Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header
+        004_CALC Instant Remaining Kilometers,RemKm,220101,A,0,255,km,7E4
+        Avg Rem Km,AvgKm,,AVG(5:val{004_CALC Instant Remaining Kilometers}),0,255,km,
+        Avg Abs Rem Km,AvgAbs,,AVG(15:ABS(val{004_CALC Instant Remaining Kilometers})),0,255,km,
+        Smoothed Fuel,SmFuel,220102,SLEW(1:A),0,100,%,7E4
+        Trip Integral,TripInt,,INTEGRAL(val{004_CALC Instant Remaining Kilometers}),0,10000,,
+";
+    let (pids, errors) = parse_torque_csv(text, USER_KEY_BASE);
+    assert!(errors.is_empty(), "{errors:?}");
+    assert_eq!(pids.len(), 5);
+
+    let mut car = ScriptCar::new();
+    let mut state = EquationState::new();
+
+    // Round 1 at t=0s: RemKm=10, Fuel=20
+    car.set_frames("7E4|220101", &["7EC046201010A"]);
+    car.set_frames("7E4|220102", &["7EC0462010214"]);
+    let r1 = CustomPidReader::new(&mut car.elm).read_all_with_state_at(
+        &pids,
+        None,
+        Some(&mut state),
+        0.0,
+    );
+    assert!(r1.iter().all(|r| r.ok), "{r1:?}");
+    assert_eq!(r1[1].value.value, 10.0); // AVG(5:val{...})
+    assert_eq!(r1[2].value.value, 10.0); // AVG(15:ABS(val{...}))
+    assert_eq!(r1[3].value.value, 20.0); // SLEW(1:A)
+    assert_eq!(r1[4].value.value, 0.0); // INTEGRAL
+
+    // Round 2 at t=2s: RemKm=30, Fuel=80 (SLEW caps +1/s * 2s = +2 => 22)
+    car.set_frames("7E4|220101", &["7EC046201011E"]);
+    car.set_frames("7E4|220102", &["7EC0462010250"]);
+    let r2 = CustomPidReader::new(&mut car.elm).read_all_with_state_at(
+        &pids,
+        None,
+        Some(&mut state),
+        2.0,
+    );
+    assert!(r2.iter().all(|r| r.ok), "{r2:?}");
+    assert_eq!(r2[1].value.value, 20.0); // avg(10, 30)
+    assert_eq!(r2[2].value.value, 20.0);
+    assert_eq!(r2[3].value.value, 22.0);
+    assert_eq!(r2[4].value.value, 40.0); // 0.5 * (10 + 30) * 2
+
+    // Kick only Smoothed Fuel (pids[3].key): jumps immediately to 80 while AVG and INTEGRAL keep history.
+    state.reset_pid(pids[3].key);
+    let r3 = CustomPidReader::new(&mut car.elm).read_all_with_state_at(
+        &pids,
+        None,
+        Some(&mut state),
+        4.0,
+    );
+    assert!(r3.iter().all(|r| r.ok), "{r3:?}");
+    assert!(approx(r3[1].value.value, 70.0 / 3.0)); // avg(10, 30, 30)
+    assert_eq!(r3[3].value.value, 80.0); // kicked!
+    assert_eq!(r3[4].value.value, 100.0); // 40 + 0.5*(30+30)*2
+
+    // reset_all wipes every PID back to scratch.
+    state.reset_all();
+    let r4 = CustomPidReader::new(&mut car.elm).read_all_with_state_at(
+        &pids,
+        None,
+        Some(&mut state),
+        6.0,
+    );
+    assert!(r4.iter().all(|r| r.ok), "{r4:?}");
+    assert_eq!(r4[1].value.value, 30.0);
+    assert_eq!(r4[3].value.value, 80.0);
+    assert_eq!(r4[4].value.value, 0.0);
+}
+
+#[test]
+fn lookup_dynamic_bounds_accept_stateful_functions() {
+    let _lang = language(Language::English);
+    // Returns 1 when A is at or above its 3-sample moving average, 0 when below.
+    let eq = TorqueEquation::new("LOOKUP(A:0:AVG(3:A)~255=1)");
+    assert!(eq.ok(), "{}", eq.error());
+    assert!(eq.uses_state());
+    let mut state = EquationState::new();
+    let eval_at = |state: &mut EquationState, a: u8, t: f64| -> f64 {
+        eq.evaluate_at(&[a], state, 42, t).unwrap()
+    };
+    assert_eq!(eval_at(&mut state, 10, 0.0), 1.0); // avg=10, 10 in 10..=255
+    assert_eq!(eval_at(&mut state, 20, 1.0), 1.0); // avg=15, 20 in 15..=255
+    assert_eq!(eval_at(&mut state, 12, 2.0), 0.0); // avg=14, 12 < 14 -> default 0
+    state.reset_pid(42);
+    assert_eq!(eval_at(&mut state, 12, 3.0), 1.0); // reset: avg=12, 12 in 12..=255
 }

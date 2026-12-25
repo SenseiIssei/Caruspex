@@ -4,7 +4,7 @@
 use std::collections::{BTreeMap, HashMap};
 
 use super::csv::parse_request_hex;
-use super::equation::{EquationValues, TorqueEquation};
+use super::equation::{EquationState, EquationValues, TorqueEquation};
 use caruspex_i18n::l;
 use caruspex_link::{Elm327, ElmStatus};
 use caruspex_net::can_signals::{
@@ -548,7 +548,7 @@ impl<'a> CustomPidReader<'a> {
         answer: &Answer,
         out: &mut LiveValue,
     ) -> Result<Decoded, String> {
-        self.decode_with(pid, answer, out, &NoValues)
+        self.decode_with(pid, answer, out, &NoValues, None, 0.0)
     }
 
     fn decode_with(
@@ -557,6 +557,8 @@ impl<'a> CustomPidReader<'a> {
         answer: &Answer,
         out: &mut LiveValue,
         values: &dyn EquationValues,
+        state: Option<&mut EquationState>,
+        now_secs: f64,
     ) -> Result<Decoded, String> {
         let resolved = self.resolved(pid);
         let pid = &resolved;
@@ -572,6 +574,9 @@ impl<'a> CustomPidReader<'a> {
         let data = answer.as_ref().map_err(Clone::clone)?;
         let value = if says_nothing(data) {
             f64::NAN
+        } else if let Some(state) = state {
+            self.equation(&pid.equation)
+                .evaluate_with_state(data, values, state, pid.key, now_secs)?
         } else {
             self.equation(&pid.equation).evaluate_with(data, values)?
         };
@@ -659,7 +664,31 @@ impl<'a> CustomPidReader<'a> {
     pub fn read_all_with(
         &mut self,
         pids: &[CustomPid],
+        sessions: Option<&mut ExtendedSessions>,
+    ) -> Vec<CustomReading> {
+        self.read_all_with_state(pids, sessions, None)
+    }
+
+    /// [`Self::read_all_with`], carrying persistent [`EquationState`] across
+    /// live polling rounds for stateful equation functions.
+    pub fn read_all_with_state(
+        &mut self,
+        pids: &[CustomPid],
+        sessions: Option<&mut ExtendedSessions>,
+        state: Option<&mut EquationState>,
+    ) -> Vec<CustomReading> {
+        let now_secs = state.as_deref().map_or(0.0, EquationState::elapsed_secs);
+        self.read_all_with_state_at(pids, sessions, state, now_secs)
+    }
+
+    /// [`Self::read_all_with_state`] with an explicit timestamp in seconds,
+    /// for deterministic tests.
+    pub fn read_all_with_state_at(
+        &mut self,
+        pids: &[CustomPid],
         mut sessions: Option<&mut ExtendedSessions>,
+        mut state: Option<&mut EquationState>,
+        now_secs: f64,
     ) -> Vec<CustomReading> {
         let mut out: Vec<CustomReading> = vec![CustomReading::default(); pids.len()];
         // Values whose equation uses BARO(), val{...} or [pid], and derived
@@ -801,7 +830,14 @@ impl<'a> CustomPidReader<'a> {
                     continue;
                 }
                 let reading = &mut out[i];
-                match self.decode(pid, answer, &mut reading.value) {
+                match self.decode_with(
+                    pid,
+                    answer,
+                    &mut reading.value,
+                    &NoValues,
+                    state.as_deref_mut(),
+                    now_secs,
+                ) {
                     Ok(Decoded::Value) => {
                         reading.ok = true;
                         reading.session = in_session && pid.session != 0;
@@ -816,7 +852,7 @@ impl<'a> CustomPidReader<'a> {
             }
         }
         if later.iter().any(Option::is_some) {
-            self.finish_later(pids, &mut out, later);
+            self.finish_later(pids, &mut out, later, state, now_secs);
         }
         out
     }
@@ -961,6 +997,8 @@ impl CustomPidReader<'_> {
         pids: &[CustomPid],
         out: &mut [CustomReading],
         later: Vec<Option<Later>>,
+        mut state: Option<&mut EquationState>,
+        now_secs: f64,
     ) {
         let resolved: Vec<CustomPid> = pids.iter().map(|pid| self.resolved(pid)).collect();
         let pids = resolved.as_slice();
@@ -1035,26 +1073,40 @@ impl CustomPidReader<'_> {
                 let result = match kind {
                     Later::Monitored(frames) => self.decode_monitored(&pids[i], frames, &mut value),
                     Later::Answer(answer, session) => {
-                        let r = self.decode_with(&pids[i], answer, &mut value, &values);
+                        let r = self.decode_with(
+                            &pids[i],
+                            answer,
+                            &mut value,
+                            &values,
+                            state.as_deref_mut(),
+                            now_secs,
+                        );
                         in_session = *session && pids[i].session != 0;
                         r
                     }
-                    Later::Derived => eq.evaluate_with(&[], &values).and_then(|v| {
-                        if v.is_nan() || pids[i].no_value.covers(v) {
-                            value.value = f64::NAN;
-                            value.text = l("kein Wert", "no value").to_string();
-                            Ok(Decoded::NoValue)
-                        } else if !v.is_finite() {
-                            Err(l(
-                                "Ergebnis ist keine endliche Zahl.",
-                                "Result is not a finite number.",
-                            )
-                            .to_string())
+                    Later::Derived => {
+                        let eval = if let Some(st) = state.as_deref_mut() {
+                            eq.evaluate_with_state(&[], &values, st, pids[i].key, now_secs)
                         } else {
-                            value.value = v;
-                            Ok(Decoded::Value)
-                        }
-                    }),
+                            eq.evaluate_with(&[], &values)
+                        };
+                        eval.and_then(|v| {
+                            if v.is_nan() || pids[i].no_value.covers(v) {
+                                value.value = f64::NAN;
+                                value.text = l("kein Wert", "no value").to_string();
+                                Ok(Decoded::NoValue)
+                            } else if !v.is_finite() {
+                                Err(l(
+                                    "Ergebnis ist keine endliche Zahl.",
+                                    "Result is not a finite number.",
+                                )
+                                .to_string())
+                            } else {
+                                value.value = v;
+                                Ok(Decoded::Value)
+                            }
+                        })
+                    }
                 };
                 let reading = &mut out[i];
                 reading.value = value;

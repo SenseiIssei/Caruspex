@@ -20,6 +20,7 @@ impl Worker {
         if !self.custom_poll_keys.is_empty() {
             self.custom_poll_keys.clear();
             self.sessions.leave_all(&mut self.elm);
+            self.equation_state.reset_all();
         }
         if self.truck_connected() {
             // A truck sends its values by itself: each tick listens.
@@ -79,6 +80,7 @@ impl Worker {
         // Nothing reads the session values any more: back to the default
         // session before the adapter does anything else.
         self.sessions.leave_all(&mut self.elm);
+        self.equation_state.reset_all();
         self.send_waiting();
         let ran = self.poll_timer.active;
         if ran {
@@ -194,8 +196,9 @@ impl Worker {
             // sessions outlive it, so a unit stays in the extended session
             // between ticks.
             let sessions = &mut self.sessions;
+            let equation_state = &mut self.equation_state;
             let mut reader = CustomPidReader::new(&mut self.elm);
-            reader.read_all_with(&list, Some(sessions))
+            reader.read_all_with_state(&list, Some(sessions), Some(equation_state))
         };
         (list, readings)
     }
@@ -278,6 +281,14 @@ impl Worker {
         if !self.obd_ready {
             return;
         }
+        for &old_key in &self.custom_poll_keys {
+            if !keys.contains(&old_key) {
+                self.equation_state.reset_pid(old_key);
+            }
+        }
+        if keys.is_empty() {
+            self.equation_state.reset_all();
+        }
         self.custom_poll_keys = keys;
         let polled = self.custom_poll_keys.clone();
         if !self.needs_session(&polled) {
@@ -317,6 +328,9 @@ impl Worker {
         // Values of a unit that can set off this car's alarm are marked, the
         // page does not tick them by itself.
         let rows = crate::custom_pids::to_rows(&parsed, self.car_family.as_deref());
+        if !parsed.is_empty() {
+            self.equation_state.reset_all();
+        }
         if !parsed.is_empty()
             && let Ok(mut list) = self.user_pids.lock()
         {
