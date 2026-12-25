@@ -24,7 +24,9 @@ use caruspex_vehicles::vin::{decode_vin, system_year};
 use serde_json::json;
 
 use super::convert::{fault_row, is_stored_kind, light, status_row, to_row};
-use super::health::{analysis_fault, analysis_monitor, analysis_status, dtc_level, engine_limits};
+use super::health::{
+    analysis_fault, analysis_monitor, analysis_status, dtc_level, dtc_safety, engine_limits,
+};
 use super::{Worker, app_seconds};
 use crate::rows::*;
 use crate::texts::{args, w};
@@ -498,8 +500,12 @@ impl Worker {
         health.set_status(&status);
         health.faults_read = input.faults_read;
         health.faults = faults.iter().map(analysis_fault).collect();
+        let of_advice = family.clone();
         health.fault_level = Some(Arc::new(move |f: &ai::Fault| {
             dtc_level(&f.code, &family, &f.kind)
+        }));
+        health.fault_advice = Some(Arc::new(move |f: &ai::Fault| {
+            dtc_safety(&f.code, &of_advice, &f.kind)
         }));
         progress(
             self,

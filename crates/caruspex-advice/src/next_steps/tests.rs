@@ -304,3 +304,49 @@ fn misfire_codes() {
     assert!(!is_misfire_code("P030A"));
     assert!(!is_misfire_code("P0171"));
 }
+
+#[test]
+fn brakes_steering_and_airbags_get_no_promise_to_drive_on() {
+    let _lang = german();
+    let report = |faults: Vec<FaultInput>| {
+        what_to_do(&AdviceInput {
+            faults_read: true,
+            faults,
+            ..AdviceInput::default()
+        })
+    };
+    // Brakes, steering, and a C code without a meaning; also next to an
+    // engine fault, which alone keeps the general sentence.
+    for code in ["C0044", "C0051", "C1ABC"] {
+        let r = report(vec![fault("P0171", true), fault(code, true)]);
+        assert_eq!(r.headline, "Bald in die Werkstatt", "{code}");
+        assert!(r.summary.starts_with("Vorsichtig fahren"), "{code}");
+        assert!(r.summary.ends_with(brake_stop_signs()), "{code}");
+    }
+    assert!(
+        report(vec![fault("P0171", true)])
+            .summary
+            .starts_with("Weiterfahren geht")
+    );
+
+    let airbag = report(vec![fault("P0171", true), fault("B0001", true)]);
+    assert!(airbag.summary.contains("Unfall"), "{}", airbag.summary);
+    // The brakes come before the airbag.
+    let both = report(vec![fault("B0001", true), fault("C0044", true)]);
+    assert!(both.summary.ends_with(brake_stop_signs()));
+
+    // Seen once: it can wait, but not with a soft pedal.
+    let pending = report(vec![fault("C0051", false)]);
+    assert_eq!(pending.headline, "Nichts Dringendes");
+    assert!(pending.summary.starts_with("Kann warten, solange"));
+    assert!(pending.items[0].why.starts_with("Noch nicht bestätigt"));
+    assert!(pending.items[0].why.ends_with(brake_stop_signs()));
+
+    // Stop stays stop.
+    let stop = report(vec![fault("P0524", true), fault("C0044", true)]);
+    assert!(
+        stop.summary.contains("keine Weiterfahrt"),
+        "{}",
+        stop.summary
+    );
+}

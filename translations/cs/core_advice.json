@@ -87,5 +87,9 @@
  "c-advice-86": "Bez ovladače počítač nezobrazí žádný port. Většinou chybí ovladač čipu v kabelu (CH340, FTDI nebo CP210x), nebo je kabel USB jen nabíjecí.",
  "c-advice-87": "Bez zapalování žádná řídicí jednotka neodpoví. Zapněte zapalování, motor může zůstat vypnutý.",
  "c-advice-88": "Můžete jet dál, ale nechte body níže v příštích týdnech prohlédnout.",
- "c-advice-89": "Režim pro začátečníky nebo profesionály pro toto spuštění"
+ "c-advice-89": "Režim pro začátečníky nebo profesionály pro toto spuštění",
+ "c-advice-90": "Jeďte opatrně a nechte to brzy zkontrolovat.",
+ "c-advice-91": "Pokud auto táhne do strany, brzdový pedál je měkký nebo jde řízení ztuha, nepokračujte v jízdě.",
+ "c-advice-92": "Auto jezdí, ale airbag nebo předpínač pásu se při nehodě možná neaktivuje. Nechte to brzy zkontrolovat.",
+ "c-advice-93": "Může to počkat, dokud se brzdy a řízení chovají normálně."
 }
