@@ -512,6 +512,7 @@ pub fn run() {
             commands::tune_compare_log,
             commands::tune_compare_example,
             commands::compare_drives,
+            commands::view_drive,
             commands::ecu_families,
             commands::scan_uds,
             commands::ask_left_out_unit,

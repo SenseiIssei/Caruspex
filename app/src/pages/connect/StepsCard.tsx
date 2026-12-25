@@ -2,7 +2,8 @@
 import type { ReactNode } from "react";
 import { Card } from "../../components/ui";
 import { translator } from "../../i18n";
-import { isIos } from "../../lib/platform";
+import { isIos, noKLineCable } from "../../lib/platform";
+import { cableNote } from "../../state/kLine";
 import { noSocketTitle } from "./NoSocketNote";
 import { Step } from "./parts";
 import type { SocketGap } from "./shared";
@@ -33,7 +34,7 @@ export function StepsCard({
 }) {
   const usual = isIos
     ? ti("Einen ELM327-Adapter mit Bluetooth LE oder WLAN in die Buchse stecken.")
-    : pro
+    : pro && !noKLineCable
       ? tr(
           "ELM327 per USB, Bluetooth oder WLAN. Für Airbag, ABS und " +
             "Grundeinstellungen bei VAG bis etwa 2004 ein KKL-Kabel.",
@@ -42,9 +43,9 @@ export function StepsCard({
   // What the chosen car needs is said in every mode, not only to pros.
   const adapterText =
     kkl === "only"
-      ? tr("Dieses Auto braucht ein KKL-Kabel. Ein ELM327-Adapter passt hier nicht.")
-      : kkl === "also" && (isIos || !pro)
-        ? `${usual} ${tr("Bei diesem Auto braucht es für Airbag, ABS und weitere Steuergeräte ein KKL-Kabel.")}`
+      ? tr("Dieses Auto braucht ein KKL-Kabel. Ein ELM327-Adapter passt hier nicht.") + cableNote()
+      : kkl === "also" && (noKLineCable || !pro)
+        ? `${usual} ${tr("Bei diesem Auto braucht es für Airbag, ABS und weitere Steuergeräte ein KKL-Kabel.")}${cableNote()}`
         : usual;
   return (
     <Card className="connect-steps" title={tr("So geht's")}>

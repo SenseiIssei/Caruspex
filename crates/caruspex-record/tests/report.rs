@@ -552,6 +552,8 @@ fn full_report() -> ProblemReport {
         error: format!("Car {VIN} did not answer at 192.168.0.10"),
         words: "Ich wollte \"Fehler lesen\"\nund nichts kam".into(),
         link: "tcp".into(),
+        connected: "yes".into(),
+        found: "3 of 17 control units, 2 with codes; 12 codes".into(),
         adapter: "ELM327 v1.5".into(),
         protocol: "ISO 15765-4 (CAN 11/500)".into(),
         brand: "Volkswagen".into(),
@@ -568,6 +570,11 @@ fn the_report_is_json_and_names_the_problem() {
     let body = full_report().body(&Known::default());
     let json: serde_json::Value = serde_json::from_str(&body).unwrap();
     assert_eq!(json["format"], "caruspex-report");
+    assert_eq!(json["connected"], "yes");
+    assert_eq!(
+        json["found"],
+        "3 of 17 control units, 2 with codes; 12 codes"
+    );
     assert_eq!(json["version"], 1);
     assert_eq!(json["app"], "0.31.0");
     assert_eq!(json["system"], "android 14 (API 34) aarch64");

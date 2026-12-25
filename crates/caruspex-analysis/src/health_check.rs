@@ -84,6 +84,10 @@ pub struct TimedValue {
 /// Maps a fault to its severity.
 pub type FaultLevelFn = Arc<dyn Fn(&Fault) -> Level + Send + Sync>;
 
+/// What to say about driving with a fault, in the active language; `None`
+/// for the general sentence of its level.
+pub type FaultAdviceFn = Arc<dyn Fn(&Fault) -> Option<String> + Send + Sync>;
+
 #[derive(Clone, Default)]
 pub struct HealthInput {
     /// Stored, pending and permanent codes as read from the car.
@@ -93,6 +97,9 @@ pub struct HealthInput {
     /// How serious each fault is. Supplied by the caller (from the DTC
     /// database); without it every fault counts as a warning.
     pub fault_level: Option<FaultLevelFn>,
+    /// The sentence for brakes, steering and airbags, also from the database:
+    /// the general one says that driving on is fine.
+    pub fault_advice: Option<FaultAdviceFn>,
 
     /// Warning lamp state from PID 01. Leave empty if it was not read.
     pub mil_on: Option<bool>,

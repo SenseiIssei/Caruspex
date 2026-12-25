@@ -1486,3 +1486,67 @@ fn the_sister_brands_of_mazda_and_chrysler_find_their_codes() {
         assert_eq!(brand_family(brand), "CHRYSLER", "{brand}");
     }
 }
+
+#[test]
+fn no_code_promises_that_brakes_steering_or_airbags_work() {
+    let lang = german();
+    // Brakes, steering, ABS filed under the chassis, a C code nobody knows.
+    for code in ["P0555", "C0051", "C0001", "C1ABC"] {
+        let info = lookup_dtc(code, "");
+        assert_eq!(info.severity, Severity::Medium, "{code}");
+        assert!(info.advice.starts_with("Vorsichtig fahren"), "{code}");
+        assert!(info.advice.ends_with("nicht weiterfahren."), "{code}");
+    }
+    // The stricter sentence stays, with the signs behind it.
+    let high = lookup_dtc("C0044", "").advice;
+    assert!(high.starts_with("Nur noch behutsam"), "{high}");
+    assert!(high.ends_with(brake_stop_signs()), "{high}");
+    assert!(
+        lookup_dtc("P0550", "")
+            .advice
+            .starts_with("Kann warten, solange")
+    );
+    // Codes with a text of their own: a wheel sensor and the ABS unit.
+    for code in ["C0035", "C0110"] {
+        let advice = lookup_dtc(code, "").advice;
+        assert!(
+            advice.contains("funktioniert meist weiter"),
+            "{code}: {advice}"
+        );
+        assert!(advice.ends_with("nicht weiterfahren."), "{code}: {advice}");
+    }
+
+    lang.set(Language::English);
+    for e in dtc_lexicon() {
+        let info = lookup_dtc(&e.code, &e.family);
+        if info.has_details || matches!(info.severity, Severity::Info | Severity::Critical) {
+            continue;
+        }
+        let what = format!("{} {}", e.code, e.family);
+        if is_brakes_or_steering(info.system) {
+            assert!(info.advice.ends_with(brake_stop_signs()), "{what}");
+        } else if info.system == DtcSystem::Airbag && info.severity != Severity::Low {
+            assert!(info.advice.contains("may not work in a crash"), "{what}");
+        }
+    }
+}
+
+#[test]
+fn safety_advice_is_for_brakes_steering_and_airbags_only() {
+    let _lang = german();
+    let advice = |system, severity, soon| safety_advice(system, severity, soon);
+    for system in [DtcSystem::Brakes, DtcSystem::Steering, DtcSystem::Chassis] {
+        let soon = advice(system, Severity::High, true).unwrap();
+        let later = advice(system, Severity::Medium, false).unwrap();
+        assert!(soon.starts_with("Vorsichtig fahren"), "{soon}");
+        assert!(later.starts_with("Kann warten, solange"), "{later}");
+        assert!(soon.ends_with(brake_stop_signs()) && later.ends_with(brake_stop_signs()));
+        // "Do not drive on" and "not a fault" say it already.
+        assert_eq!(advice(system, Severity::Critical, true), None);
+        assert_eq!(advice(system, Severity::Info, false), None);
+    }
+    let airbag = advice(DtcSystem::Airbag, Severity::High, true).unwrap();
+    assert!(airbag.contains("Unfall"), "{airbag}");
+    assert_eq!(advice(DtcSystem::Airbag, Severity::Medium, false), None);
+    assert_eq!(advice(DtcSystem::Exhaust, Severity::High, true), None);
+}

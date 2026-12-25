@@ -57,3 +57,32 @@ describe("the urgency of a fault", () => {
     expect(faultUrgency(severity, KINDS[1]!)).toBe(1);
   });
 });
+
+// The demo backend follows safety_advice() and driving_summary() of the core.
+describe("the advice for brakes, steering and airbags", () => {
+  const report = (...codes: [string, boolean][]) =>
+    whatToDo({
+      brand: "",
+      faultsRead: true,
+      faults: codes.map(([code, stored]) => ({ code, kind: "", stored, pending: !stored, ecu: "", text: "" })),
+      milOn: null,
+      readiness: [],
+      findings: [],
+      live: [],
+      ...NO_OBSERVATIONS,
+    });
+
+  it("never says that driving on is fine", () => {
+    for (const code of ["C0044", "C0051", "C0001"]) {
+      expect(report(["P0171", true], [code, true]).summary).toMatch(/^Vorsichtig fahren.*nicht weiterfahren\.$/);
+    }
+    expect(report(["B0001", true]).summary).toContain("Unfall");
+    expect(report(["C0051", false]).summary).toMatch(/^Kann warten, solange.*nicht weiterfahren\.$/);
+    expect(report(["C0051", false]).items[0]!.why).toMatch(/^Noch nicht bestätigt.*nicht weiterfahren\.$/);
+  });
+
+  it("leaves the other parts and stop as they are", () => {
+    expect(report(["P0171", true]).summary).toMatch(/^Weiterfahren geht/);
+    expect(report(["P0524", true], ["C0044", true]).summary).toContain("keine Weiterfahrt");
+  });
+});

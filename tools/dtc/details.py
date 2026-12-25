@@ -1068,10 +1068,14 @@ detail(
 # --------------------------------------------------------------------------
 detail(
     "wheel_speed", "cheap",
-    ("Die normale Bremse funktioniert weiter, ABS und ESP sind aber wahrscheinlich "
-     "abgeschaltet. Vorsichtig fahren, besonders bei Nässe und Glätte, und bald prüfen lassen.",
-     "The normal brakes still work, but ABS and stability control are probably switched "
-     "off. Drive carefully, especially in wet or icy conditions, and have it checked soon."),
+    ("Die normale Bremse funktioniert meist weiter, sicher sagen kann das der Fehlercode "
+     "nicht. ABS und ESP sind wahrscheinlich abgeschaltet. Vorsichtig fahren, besonders "
+     "bei Nässe und Glätte, und bald prüfen lassen. Fühlt sich das Bremspedal anders an "
+     "als sonst, nicht weiterfahren.",
+     "The normal brakes usually still work, but the code cannot tell for certain. ABS and "
+     "stability control are probably switched off. Drive carefully, especially in wet or "
+     "icy conditions, and have it checked soon. If the brake pedal feels different from "
+     "usual, do not drive on."),
     [("Raddrehzahlsensor verschmutzt oder defekt", "Dirty or faulty wheel speed sensor"),
      ("Kabel am Rad beschädigt (Steinschlag, Marder, Bruch beim Einfedern)",
       "Damaged cable at the wheel (stone chips, martens, broken by suspension movement)"),
@@ -1085,12 +1089,12 @@ detail(
 
 detail(
     "abs_unit", "expensive",
-    ("Die normale Bremse funktioniert weiter, ABS und ESP sind aber wahrscheinlich "
-     "abgeschaltet. Vorsichtig fahren und bald prüfen lassen. Fühlt sich das Bremspedal "
-     "anders an als sonst, nicht weiterfahren.",
-     "The normal brakes still work, but ABS and stability control are probably switched "
-     "off. Drive carefully and have it checked soon. If the brake pedal feels different "
-     "from usual, do not drive on."),
+    ("Die normale Bremse funktioniert meist weiter, sicher sagen kann das der Fehlercode "
+     "nicht. ABS und ESP sind wahrscheinlich abgeschaltet. Vorsichtig fahren und bald "
+     "prüfen lassen. Fühlt sich das Bremspedal anders an als sonst, nicht weiterfahren.",
+     "The normal brakes usually still work, but the code cannot tell for certain. ABS and "
+     "stability control are probably switched off. Drive carefully and have it checked "
+     "soon. If the brake pedal feels different from usual, do not drive on."),
     [("ABS-Hydraulikeinheit oder Pumpe defekt", "Faulty ABS hydraulic unit or pump"),
      ("Sicherung oder Relais", "Fuse or relay"),
      ("Stecker am ABS-Steuergerät korrodiert", "Corroded ABS control unit connector"),

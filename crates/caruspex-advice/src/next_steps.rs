@@ -20,7 +20,10 @@ use std::cmp::Reverse;
 
 use caruspex_analysis::common::Level;
 use caruspex_analysis::health_check::limits;
-use caruspex_data::dtc::{CostClass, DtcSystem, cost_class_hint, lookup_dtc};
+use caruspex_data::dtc::{
+    CostClass, DtcSystem, brake_stop_signs, cost_class_hint, is_brakes_or_steering, lookup_dtc,
+    safety_advice,
+};
 use caruspex_data::dtc_location::{CarZone, locate_dtc};
 use caruspex_data::severity::Severity;
 use caruspex_i18n::l;
@@ -32,7 +35,8 @@ use crate::text::{args, number};
 pub enum Urgency {
     /// Driving on risks damage or safety.
     StopNow,
-    /// Fine to drive, but have it looked at in the next weeks.
+    /// Have it looked at in the next weeks. Most of it is fine to drive with,
+    /// brakes and steering only with care.
     Soon,
     /// Until the next service, or it sorts itself out.
     CanWait,
@@ -267,11 +271,15 @@ fn fault_item(fault: &FaultInput, input: &AdviceInput) -> AdviceItem {
     let why = if flashing {
         flashing_sentence().to_string()
     } else if pending && urgency == Urgency::CanWait {
-        l(
+        let unconfirmed = l(
             "Noch nicht bestätigt: das Steuergerät hat den Fehler einmal bemerkt und prüft bei den nächsten Fahrten weiter.",
             "Not confirmed yet: the control unit noticed the fault once and keeps checking on the next drives.",
-        )
-        .to_string()
+        );
+        if is_brakes_or_steering(info.system) && info.severity != Severity::Info {
+            format!("{unconfirmed} {}", brake_stop_signs())
+        } else {
+            unconfirmed.to_string()
+        }
     } else {
         info.advice.clone()
     };
@@ -492,6 +500,21 @@ fn absorb(into: &mut AdviceItem, other: AdviceItem) {
     }
     into.evidence.push(other.title);
     into.evidence.extend(other.evidence);
+}
+
+/// The sentence below the headline when a fault of the brakes, the steering
+/// or an airbag is in the list: the general one says that driving on is fine.
+/// The brakes come first, then what is to be looked at soon.
+fn driving_summary(report: &AdviceReport) -> Option<String> {
+    if report.count(Urgency::StopNow) > 0 {
+        return None;
+    }
+    let soon = report.count(Urgency::Soon) > 0;
+    let faults = || report.items.iter().filter(|i| i.source == Source::Fault);
+    faults()
+        .find(|i| is_brakes_or_steering(i.system) && i.severity != Severity::Info)
+        .or_else(|| faults().find(|i| i.system == DtcSystem::Airbag && i.urgency == Urgency::Soon))
+        .and_then(|i| safety_advice(i.system, i.severity, soon))
 }
 
 /// The list for the car as far as it has been read.
@@ -725,7 +748,7 @@ pub fn what_to_do(input: &AdviceInput) -> AdviceReport {
         )
     };
     report.headline = headline.to_string();
-    report.summary = summary.to_string();
+    report.summary = driving_summary(&report).unwrap_or_else(|| summary.to_string());
     report
 }
 

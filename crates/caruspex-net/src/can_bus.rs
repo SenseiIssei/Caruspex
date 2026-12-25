@@ -13,7 +13,7 @@ use caruspex_i18n::l;
 use caruspex_link::timing::now_ms;
 use caruspex_link::{ByteStream, IsoTpBatch, IsoTpRequest, TcpTransport, Transport};
 
-use crate::bit_rate::{RateLink, RateWish, StartError, settle};
+use crate::bit_rate::{NoRate, RateLink, RateWish, StartError, settle};
 use crate::elm_front::{self, ElmBackend, ElmFront, first_frame_pci, length_line};
 use crate::text::{atoi, is_hex, strtol_hex};
 
@@ -1480,7 +1480,7 @@ fn stick_on_port(
 }
 
 /// Finds the bit rate and puts the ELM front end on top.
-fn front_on(mut link: Box<dyn RateLink>, wish: RateWish) -> Result<CanElm, String> {
+fn front_on(mut link: Box<dyn RateLink>, wish: RateWish) -> Result<CanElm, NoRate> {
     let bitrate = settle(link.as_mut(), wish)?;
     let name = format!("{} ({} kbit/s)", link.name(), bitrate / 1000);
     Ok(CanElm::new(link, name, bitrate))
@@ -1489,7 +1489,7 @@ fn front_on(mut link: Box<dyn RateLink>, wish: RateWish) -> Result<CanElm, Strin
 /// Looks for a CAN stick on a serial port nobody chose (the search for an
 /// adapter). `None`: none there. Nothing is sent onto the bus unless its
 /// bit rate was heard, see [`RateWish::Heard`].
-pub fn find_can_stick(port: &str, open_serial: SerialOpener<'_>) -> Option<Result<CanElm, String>> {
+pub fn find_can_stick(port: &str, open_serial: SerialOpener<'_>) -> Option<Result<CanElm, NoRate>> {
     let stick = stick_on_port(port, open_serial).ok()??;
     Some(front_on(stick, RateWish::Heard))
 }
@@ -1505,6 +1505,11 @@ pub fn find_can_stick(port: &str, open_serial: SerialOpener<'_>) -> Option<Resul
 /// first and use the bit rate they heard ([`CanElm::bitrate`]); "@auto"
 /// refuses to send if they heard nothing.
 pub fn open_can_interface(spec: &str, open_serial: SerialOpener<'_>) -> Result<CanElm, String> {
+    try_can_interface(spec, open_serial).map_err(String::from)
+}
+
+/// [`open_can_interface`] that also tells whether the bus was silent.
+pub fn try_can_interface(spec: &str, open_serial: SerialOpener<'_>) -> Result<CanElm, NoRate> {
     let mut target = spec;
     let mut bitrate: i64 = 500000;
     let mut heard_only = false;
@@ -1593,7 +1598,8 @@ pub fn open_can_interface(spec: &str, open_serial: SerialOpener<'_>) -> Result<C
                 "{}{}",
                 l("Unbekannte CAN-Schnittstelle: ", "Unknown CAN interface: "),
                 spec
-            ));
+            )
+            .into());
         }
     };
     let name = link.name() + &rate;

@@ -104,6 +104,36 @@ function severityAdvice(s: Severity): string {
   }
 }
 
+// Brakes, steering and chassis (ABS valves and the brake booster are filed
+// there), then the airbags: DtcSystem in the order of the enum.
+const AIRBAG = 22;
+export const isBrakesOrSteering = (system: number) => system >= 19 && system <= 21;
+
+export function brakeStopSigns(): string {
+  return L("Zieht das Auto schief, ist das Bremspedal weich oder die Lenkung schwer, nicht weiterfahren.",
+    "If the car pulls to one side, the brake pedal is soft or the steering is heavy, do not drive on.");
+}
+
+// safety_advice() in crates/caruspex-data/src/dtc: null for the other parts.
+export function safetyAdvice(system: number, severity: number, soon: boolean): string | null {
+  if (severity === 4 || severity === 0) return null;
+  if (isBrakesOrSteering(system)) {
+    const first = soon
+      ? L("Vorsichtig fahren und bald prüfen lassen.", "Drive carefully and have it checked soon.")
+      : L("Kann warten, solange sich Bremse und Lenkung normal anfühlen.", "This can wait as long as the brakes and the steering feel normal.");
+    return `${first} ${brakeStopSigns()}`;
+  }
+  return system === AIRBAG && soon
+    ? L("Das Auto fährt, aber ein Airbag oder Gurtstraffer löst bei einem Unfall vielleicht nicht aus. Bald prüfen lassen.",
+        "The car drives, but an airbag or seat belt pretensioner may not work in a crash. Have it checked soon.")
+    : null;
+}
+
+function generalAdvice(s: Severity, system: number): string {
+  if (s === 3 && isBrakesOrSteering(system)) return `${severityAdvice(s)} ${brakeStopSigns()}`;
+  return safetyAdvice(system, s, s >= 2) ?? severityAdvice(s);
+}
+
 function costLabel(c: CostClass): string {
   switch (c) {
     case 1: return L("günstig", "cheap");
@@ -148,7 +178,7 @@ export function lookupDtc(codeText: string): DtcInfo {
     severityLabel: severityLabel(severity),
     system,
     systemName: systemName(system),
-    advice: detail ? L(detail[0], detail[1]) : severityAdvice(severity),
+    advice: detail ? L(detail[0], detail[1]) : generalAdvice(severity, system),
     causes: detail ? Llist(detail[2], detail[3]) : [],
     checks: detail ? Llist(detail[4], detail[5]) : [],
     costClass: cost,

@@ -443,5 +443,25 @@
   "id": "c-advice-89",
   "de": "Einsteiger- oder Profimodus für diesen Start",
   "en": "Beginner or pro mode for this run"
+ },
+ {
+  "id": "c-advice-90",
+  "de": "Vorsichtig fahren und bald prüfen lassen.",
+  "en": "Drive carefully and have it checked soon."
+ },
+ {
+  "id": "c-advice-91",
+  "de": "Zieht das Auto schief, ist das Bremspedal weich oder die Lenkung schwer, nicht weiterfahren.",
+  "en": "If the car pulls to one side, the brake pedal is soft or the steering is heavy, do not drive on."
+ },
+ {
+  "id": "c-advice-92",
+  "de": "Das Auto fährt, aber ein Airbag oder Gurtstraffer löst bei einem Unfall vielleicht nicht aus. Bald prüfen lassen.",
+  "en": "The car drives, but an airbag or seat belt pretensioner may not work in a crash. Have it checked soon."
+ },
+ {
+  "id": "c-advice-93",
+  "de": "Kann warten, solange sich Bremse und Lenkung normal anfühlen.",
+  "en": "This can wait as long as the brakes and the steering feel normal."
  }
 ]

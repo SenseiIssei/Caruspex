@@ -570,3 +570,35 @@ fn engine_targets_judge_idle_and_coolant() {
     map.engine = Some(limits(113.0));
     assert!(run_health_check(&map).find("overheating").is_none());
 }
+
+#[test]
+fn a_fault_can_bring_its_own_advice() {
+    let fault = |code: &str| Fault {
+        code: code.to_string(),
+        kind: "stored".to_string(),
+        text: String::new(),
+        throttle_related: false,
+    };
+    let mut input = HealthInput {
+        faults_read: true,
+        faults: vec![fault("C0044"), fault("P0171")],
+        fault_advice: Some(Arc::new(|f: &Fault| {
+            f.code
+                .starts_with('C')
+                .then(|| "Drive carefully.".to_string())
+        })),
+        ..Default::default()
+    };
+    let r = run_health_check(&input);
+    let advice = |r: &HealthReport, id: &str| r.find(id).unwrap().advice.en.clone();
+    assert_eq!(advice(&r, "fault:C0044"), "Drive carefully.");
+    assert!(advice(&r, "fault:P0171").starts_with("You can keep driving"));
+    let score = r.score;
+
+    // The advice changes no level, and "do not drive on" stays.
+    input.fault_level = Some(Arc::new(|_: &Fault| Level::Critical));
+    assert!(advice(&run_health_check(&input), "fault:C0044").starts_with("Do not drive on"));
+    input.fault_level = None;
+    input.fault_advice = None;
+    assert_eq!(run_health_check(&input).score, score);
+}

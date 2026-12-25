@@ -14,6 +14,10 @@ export const isIos: boolean =
 // The app on a phone or tablet: no window frame, no COM ports.
 export const isMobileApp: boolean = isAndroid || isIos;
 
+// KKL and K+DCAN cables: iOS lets no app near a USB cable, and on Android
+// Caruspex has no driver for the timing of the K-line yet.
+export const noKLineCable: boolean = isMobileApp;
+
 // Windows and macOS open a page of their settings by its address; on Linux
 // every desktop has its own, and phones are described in words.
 export const hasSettingsPages: boolean = !isMobileApp && typeof navigator !== "undefined" && /Windows NT|Macintosh/.test(navigator.userAgent);

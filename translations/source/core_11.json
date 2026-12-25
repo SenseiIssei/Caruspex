@@ -441,13 +441,13 @@
  },
  {
   "id": "c2838",
-  "de": "Die normale Bremse funktioniert weiter, ABS und ESP sind aber wahrscheinlich abgeschaltet. Vorsichtig fahren und bald prüfen lassen. Fühlt sich das Bremspedal anders an als sonst, nicht weiterfahren.",
-  "en": "The normal brakes still work, but ABS and stability control are probably switched off. Drive carefully and have it checked soon. If the brake pedal feels different from usual, do not drive on."
+  "de": "Die normale Bremse funktioniert meist weiter, sicher sagen kann das der Fehlercode nicht. ABS und ESP sind wahrscheinlich abgeschaltet. Vorsichtig fahren und bald prüfen lassen. Fühlt sich das Bremspedal anders an als sonst, nicht weiterfahren.",
+  "en": "The normal brakes usually still work, but the code cannot tell for certain. ABS and stability control are probably switched off. Drive carefully and have it checked soon. If the brake pedal feels different from usual, do not drive on."
  },
  {
   "id": "c2839",
-  "de": "Die normale Bremse funktioniert weiter, ABS und ESP sind aber wahrscheinlich abgeschaltet. Vorsichtig fahren, besonders bei Nässe und Glätte, und bald prüfen lassen.",
-  "en": "The normal brakes still work, but ABS and stability control are probably switched off. Drive carefully, especially in wet or icy conditions, and have it checked soon."
+  "de": "Die normale Bremse funktioniert meist weiter, sicher sagen kann das der Fehlercode nicht. ABS und ESP sind wahrscheinlich abgeschaltet. Vorsichtig fahren, besonders bei Nässe und Glätte, und bald prüfen lassen. Fühlt sich das Bremspedal anders an als sonst, nicht weiterfahren.",
+  "en": "The normal brakes usually still work, but the code cannot tell for certain. ABS and stability control are probably switched off. Drive carefully, especially in wet or icy conditions, and have it checked soon. If the brake pedal feels different from usual, do not drive on."
  },
  {
   "id": "c2840",

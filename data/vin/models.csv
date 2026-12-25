@@ -2122,6 +2122,7 @@ KL1;4;JD;Chevrolet;Lacetti;J200;;2008;1
 1G3;4;NB NG;Oldsmobile;Cutlass;VI;;1999;1
 1G3;4;CX;Oldsmobile;98;XII;;1996;1
 4G2;4;JB;Pontiac;Sunfire;I;;;1
+1G3;4;HC;Oldsmobile;Regency;I;1997;1999;1
 # Honda, Acura
 ;4;SA2;Acura;ADX;I;;;1
 ;4;DE2 DE1 DE3;Acura;ILX;I;;;1
@@ -3543,6 +3544,8 @@ JN1;7;E25;Nissan;Caravan;E25;;;1
 JN1;7;E26;Nissan;Caravan;E26;;;1
 JN1;7;E52;Nissan;Elgrand;E52;;;1
 JN1;7;Y30;Nissan;Cedric;Y30;;;1
+JN1;7;N10;Nissan;Cherry;N10;;;1
+JN1;7;Y10;Nissan;Sunny;Y10;;;
 # Opel, Vauxhall
 W0L W0V;4;0MA;Opel;Adam;I;;;1
 W0L;4;0H;Opel;Agila;A;;;1
@@ -5130,3 +5133,5 @@ Y7W;4;NL1A2 NL1M[12];Geely;Yuanjing X6;;;;1
 Y7W;4;NL1A2 NL1M[12];Geely;Emgrand;;;;1
 Y7W;4;NL1A2??0;Geely;Yuanjing X6;;2013;2013;1
 Y7W;4;NL1M2??0;Geely;Yuanjing X6;;2014;2014;1
+LFP;4;H3ACC;FAW;Bestune B50;I;;;1
+HGX;4;B13A0;Wuling;Rongguang EV;I;;;1
