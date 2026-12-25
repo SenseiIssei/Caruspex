@@ -185,10 +185,11 @@ const NEW_CAR_SENTINEL = "__new__";
 export function ManualCarDialog({ onClose, onCreated }: { onClose: () => void; onCreated: (id: string) => void }) {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
+  const [vin, setVin] = useState("");
 
   const accept = () => {
     if (!name.trim()) return;
-    const id = createManualCar(name, description);
+    const id = createManualCar(name, description, undefined, undefined, vin);
     onCreated(id);
     onClose();
   };
@@ -207,6 +208,9 @@ export function ManualCarDialog({ onClose, onCreated }: { onClose: () => void; o
         </FormRow>
         <FormRow label={tr("Beschreibung")}>
           <TextInput value={description} onChange={setDescription} />
+        </FormRow>
+        <FormRow label={tr("VIN (optional)")}>
+          <TextInput value={vin} onChange={setVin} />
         </FormRow>
       </div>
     </Modal>

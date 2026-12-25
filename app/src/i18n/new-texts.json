@@ -827,4 +827,28 @@
    "id": "Nanti saja"
   }
  }
+ ,
+ {
+  "context": "caruspex::GaragePage",
+  "de": "VIN (optional)",
+  "en": "VIN (optional)",
+  "tr": {
+   "es": "VIN (opcional)",
+   "fr": "VIN (facultatif)",
+   "pt": "VIN (opcional)",
+   "it": "VIN (facoltativo)",
+   "nl": "VIN (optioneel)",
+   "pl": "VIN (opcjonalnie)",
+   "cs": "VIN (volitelné)",
+   "ru": "VIN (необязательно)",
+   "uk": "VIN (необов’язково)",
+   "tr": "VIN (isteğe bağlı)",
+   "ar": "رقم الهيكل VIN (اختياري)",
+   "zh": "VIN（可选）",
+   "ja": "VIN（任意）",
+   "ko": "VIN(선택 사항)",
+   "hi": "VIN (वैकल्पिक)",
+   "id": "VIN (opsional)"
+  }
+ }
 ]

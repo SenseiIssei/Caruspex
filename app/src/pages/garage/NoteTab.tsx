@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { GarageCar } from "../../api";
 import { translator } from "../../i18n";
-import { carKey, setNote } from "../../state/garage";
+import { carKey, setManualVin, setNote } from "../../state/garage";
 
 const tr = translator("caruspex::GaragePage");
 
@@ -34,8 +34,26 @@ export function NoteTab({ car }: { car: GarageCar }) {
 
   useEffect(() => () => flush(), []);
 
+  const detected = !!car.vin && car.vinSource !== "manual";
+  const [vin, setVin] = useState(detected ? "" : car.vin);
+
+  useEffect(() => {
+    if (!detected) setVin(car.vin);
+  }, [car.vin, detected]);
+
   return (
     <div className="garage-tab">
+      {!detected ? (
+        <label className="garage-manual-vin">
+          {tr("VIN (optional)")}
+          <input
+            className="input"
+            value={vin}
+            onChange={(e) => setVin(e.target.value)}
+            onBlur={() => setManualVin(carKey(car), vin)}
+          />
+        </label>
+      ) : null}
       <textarea
         className="textarea garage-note"
         aria-label={tr("Notiz")}
