@@ -23,7 +23,7 @@ De pagina **Live-waarden** (expertmodus) toont wat de sensoren op dit moment met
 - **Uitgebreide diagnosesessie**: sommige waarden van diesels van de Volkswagen-groep, zoals de gemeten roetmassa en de afstand sinds de laatste regeneratie, geeft de motorregeleenheid alleen in haar uitgebreide diagnosesessie. In de expertmodus zet Caruspex de motor in die sessie zolang zulke waarden worden opgevraagd, alleen om te lezen, markeert ze met **Sessie 03** en zet hem daarna terug. Uitzetten kan in de instellingen onder **Fabriekswaarden**. Weigert de regeleenheid, bijvoorbeeld tijdens het rijden, dan staat de reden bij de waarde.
 - **Je eigen waarden** in het veelgebruikte CSV-formaat van Torque, inclusief formules.
 
-![EV-accu](screenshot-battery.png)
+![Accu en laden](screenshot-battery.png)
 
 ## Hoe snel?
 

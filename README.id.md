@@ -68,7 +68,7 @@ dipaksa untuk satu kali jalan dengan `--language fr` dan seterusnya. Cara terjem
 
 ### Mengenal mobilnya
 - Setelah terhubung, Caruspex membaca VIN dan memberi tahu mobil apa itu: merek, model, generasi, tahun model.
-- Katalog lebih dari 8.600 generasi model dari 569 merek, 1980 sampai sekarang, termasuk merek yang sudah tidak ada.
+- Katalog lebih dari 8.700 generasi model dari 572 merek, 1980 sampai sekarang, termasuk merek yang sudah tidak ada.
 - Untuk setiap generasi: konektor diagnostik yang mana, di mana letaknya, protokol apa, dan apakah OBD-II, kabel KKL, atau hanya alat milik pabrikan yang bisa dipakai.
 - Pemeriksa VIN untuk VIN apa pun: pabrikan, negara, tahun model, digit pemeriksa, kode model.
 - Garasi yang mengenali setiap mobil dari VIN-nya dan menyimpan riwayat pemeriksaan serta pembacaan odometernya.
@@ -184,7 +184,7 @@ candleLight, GVRET, dan CAN lewat Wi-Fi sejauh ini baru dicoba dengan perangkat 
 - Nilai pabrikan untuk sekitar 640 kendaraan lagi dari proyek [OBDb](https://github.com/OBDb) (baterai, tekanan ban, oli, odometer, dan lainnya), ditawarkan otomatis untuk mobil yang terdeteksi; setiap persamaan diperiksa dengan dekoder milik OBDb sendiri.
 - Muat nilai Anda sendiri dalam format CSV Torque yang banyak dipakai, dengan pengevaluasi lengkap untuk persamaan Torque.
 
-![Baterai EV](docs/screenshot-battery.png)
+![Aki dan pengisian](docs/screenshot-battery.png)
 
 ### Rekam dan putar ulang
 - Rekam satu sesi dengan mobil ke dalam berkas dan putar ulang nanti tanpa mobil, berguna untuk mencari masalah.
@@ -275,7 +275,7 @@ VW, Audi, Seat, dan Skoda dari sekitar 2004 hingga 2012 memakai VW TP 2.0 lewat 
 - **Satu set terjemahan**: inti dan antarmuka memakai berkas terjemahan yang sama di
   `translations/<code>/`, dalam 18 bahasa. Inti mencari teksnya berdasarkan teks bahasa Inggris, antarmuka membangun
   katalognya dari berkas yang sama.
-- **Mengenali setiap mobil**: pengurai VIN dengan 1.280 kode pabrikan dan katalog lebih dari 8.600
+- **Mengenali setiap mobil**: pengurai VIN dengan 1.280 kode pabrikan dan katalog lebih dari 8.700
   generasi model sejak 1980 memberi tahu mobil mana yang terhubung dan apa saja yang bisa dilakukan dengannya.
 - **Mobil demo bawaan**: ELM327 di dalam proses dengan mesin dan transmisi di CAN, sehingga semuanya bisa dicoba
   tanpa perangkat keras.

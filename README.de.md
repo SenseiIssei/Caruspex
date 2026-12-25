@@ -54,7 +54,7 @@ Der Name kommt vom Haruspex, dem antiken Deuter, der aus den Innereien las. Hier
 
 **Das Auto erkennen**
 - Nach dem Verbinden liest Caruspex die Fahrgestellnummer und sagt, welches Auto da hängt: Marke, Modell, Generation, Baujahr
-- Katalog mit über 8.600 Modellgenerationen von 569 Marken, von 1980 bis heute, auch die, die es nicht mehr gibt
+- Katalog mit über 8.700 Modellgenerationen von 572 Marken, von 1980 bis heute, auch die, die es nicht mehr gibt
 - Zu jeder Generation: welcher Diagnosestecker, wo er sitzt, welches Protokoll, und ob OBD-II, KKL oder nur die Herstellerdiagnose geht
 - VIN-Prüfer für jede Fahrgestellnummer: Hersteller, Land, Modelljahr, Prüfziffer, Modellcode
 - Garage: jedes Auto wird an seiner VIN wiedererkannt, mit Verlauf aller Prüfungen und Kilometerstände
@@ -168,7 +168,7 @@ candleLight, GVRET und CAN über WLAN liefen bisher nur gegen simulierte Geräte
 - Herstellerwerte für rund 640 weitere Fahrzeuge aus dem Projekt [OBDb](https://github.com/OBDb) (Akku, Reifendruck, Öl, Kilometerstand und mehr), automatisch für das erkannte Auto angeboten; jede Gleichung wird mit dem eigenen Decoder von OBDb gegengeprüft
 - Eigene Messwerte im verbreiteten Torque-CSV-Format laden, mit vollständigem Rechner für die Torque-Gleichungen
 
-![E-Auto-Akku](docs/de/screenshot-battery.png)
+![Batterie und Lichtmaschine](docs/de/screenshot-battery.png)
 
 **Aufzeichnen und Abspielen**
 - Eine Sitzung mit dem Auto in eine Datei aufzeichnen und später ohne Auto abspielen, hilfreich bei der Fehlersuche

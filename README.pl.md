@@ -68,7 +68,7 @@ wymusić dla jednego uruchomienia przez `--language fr` i tak dalej. Jak powstaj
 
 ### Zna samochód
 - Po połączeniu Caruspex odczytuje VIN i mówi, jaki to samochód: marka, model, generacja, rok produkcji.
-- Katalog ponad 8600 generacji modeli z 569 marek, od 1980 roku do dziś, także marek, które już nie istnieją.
+- Katalog ponad 8700 generacji modeli z 572 marek, od 1980 roku do dziś, także marek, które już nie istnieją.
 - Dla każdej generacji: które złącze diagnostyczne, gdzie się znajduje, jaki protokół i czy zadziała OBD-II, kabel KKL, czy tylko własne narzędzia producenta.
 - Sprawdzanie VIN dla dowolnego numeru: producent, kraj, rok produkcji, cyfra kontrolna, kod modelu.
 - Garaż, który rozpoznaje każdy samochód po VIN i przechowuje historię jego kontroli i odczytów przebiegu.
@@ -184,7 +184,7 @@ candleLight, GVRET i CAN przez Wi-Fi sprawdzono dotąd tylko z symulowanymi urz�
 - Wartości producenta dla około 640 kolejnych pojazdów z projektu [OBDb](https://github.com/OBDb) (bateria, ciśnienie w oponach, olej, licznik przebiegu i więcej), oferowane automatycznie dla rozpoznanego samochodu; każde równanie jest sprawdzane dekoderem samego OBDb.
 - Wczytaj własne wartości w powszechnie używanym formacie Torque CSV, z kompletnym interpreterem równań Torque.
 
-![Akumulator EV](docs/screenshot-battery.png)
+![Akumulator i ładowanie](docs/screenshot-battery.png)
 
 ### Nagrywanie i odtwarzanie
 - Nagraj sesję z samochodem do pliku i odtwórz ją później bez samochodu, przydatne przy szukaniu usterek.
@@ -275,7 +275,7 @@ VW, Audi, Seat i Skoda z lat około 2004 do 2012 używają VW TP 2.0 przez CAN. 
 - **Jeden zestaw tłumaczeń**: rdzeń i interfejs korzystają z tych samych plików tłumaczeń w
   `translations/<code>/`, w 18 językach. Rdzeń wyszukuje teksty po tekście angielskim, interfejs buduje
   swoje katalogi z tych samych plików.
-- **Rozpoznaje każdy samochód**: dekoder VIN z 1280 kodami producentów i katalog ponad 8600
+- **Rozpoznaje każdy samochód**: dekoder VIN z 1280 kodami producentów i katalog ponad 8700
   generacji modeli od 1980 roku pokazują, który samochód jest podłączony i co z nim działa.
 - **Wbudowany samochód demo**: ELM327 w tym samym procesie z silnikiem i skrzynią biegów na CAN, dzięki czemu wszystko
   można wypróbować bez sprzętu.

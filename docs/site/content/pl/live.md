@@ -23,7 +23,7 @@ Strona **Wartości na żywo** (tryb profesjonalny) pokazuje, co czujniki mierzą
 - **Rozszerzona sesja diagnostyczna**: niektóre wartości diesli koncernu Volkswagen, na przykład zmierzoną masę sadzy i dystans od ostatniej regeneracji, sterownik silnika podaje tylko w swojej rozszerzonej sesji diagnostycznej. W trybie profesjonalnym Caruspex przełącza silnik w tę sesję, dopóki takie wartości są odpytywane, tylko w celu odczytu, oznacza je jako **Sesja 03** i potem przełącza z powrotem. Można to wyłączyć w ustawieniach w sekcji **Wartości producenta**. Jeśli sterownik odmówi, na przykład podczas jazdy, przy wartości widać powód.
 - **Twoje własne wartości** w popularnym formacie CSV z Torque, razem z równaniami.
 
-![Akumulator EV](screenshot-battery.png)
+![Akumulator i ładowanie](screenshot-battery.png)
 
 ## Jak szybko?
 

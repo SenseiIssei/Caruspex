@@ -23,7 +23,7 @@ The **Live values** page (pro mode) shows what the sensors measure right now. In
 - **Extended diagnostic session**: some values of Volkswagen group diesels, such as the measured soot mass and the distance since the last regeneration, are given out by the engine control unit only in its extended diagnostic session. In pro mode Caruspex switches the engine into it while such values are polled, only to read them, marks them with **Session 03** and switches back afterwards. It can be switched off in the settings under **Manufacturer values**. If the control unit refuses, for example while driving, the value shows why.
 - **Your own values** in the widely used Torque CSV format, equations included.
 
-![EV battery](screenshot-battery.png)
+![Battery and charging](screenshot-battery.png)
 
 ## How fast?
 
