@@ -82,6 +82,7 @@ export interface SessionState {
   // Connect-time identification prompt when a VIN-less car is unmatched, tied,
   // or its Dedicated adapter contradicts the connected vehicle.
   pendingIdPrompt: VehicleIdentifiedEvent | null;
+  lastFingerprint: CarFingerprint | null;
   adapterMismatch: boolean;
   identity: IdentifiedVehicle | null;
   haveFaults: boolean;
@@ -140,6 +141,7 @@ const initial: SessionState = {
   carId: "",
   vin: "",
   pendingIdPrompt: null,
+  lastFingerprint: null,
   adapterMismatch: false,
   identity: null,
   haveFaults: false,
@@ -361,6 +363,7 @@ function resetVehicle(): Partial<SessionState> {
     carId: "",
     vin: "",
     pendingIdPrompt: null,
+    lastFingerprint: null,
     adapterMismatch: false,
     identity: null,
     haveFaults: false,
@@ -568,7 +571,7 @@ export function startSession(): void {
   });
 
   on("vehicle_identified", (ev) => {
-    session.set({ adapterMismatch: ev.adapterMismatch });
+    session.set({ adapterMismatch: ev.adapterMismatch, lastFingerprint: ev.fingerprint });
     if (ev.outcome === "selected") {
       const matched = ev.carId ? findCar(ev.carId) : undefined;
       if (matched && carKey(matched) === ev.carId) {

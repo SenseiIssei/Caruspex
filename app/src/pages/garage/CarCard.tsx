@@ -21,7 +21,7 @@ export function CarCard({ car, selected, current, onClick }: { car: GarageCar; s
       <VehicleDiagram className="garage-car-picture" body={car.bodyStyle} />
       <div className="garage-car-texts">
         <div className="garage-car-name">{car.name || t(Q, "Unbekanntes Fahrzeug")}</div>
-        <div className="mono faint garage-car-vin ltr">{car.vin}</div>
+        <div className={cx("faint garage-car-vin", car.vin && "mono ltr")}>{car.vin || t(Q, "Ohne VIN")}</div>
         <StatusLine text={<span className="garage-car-state">{state}</span>} tone={tone} />
       </div>
       {current ? <Pill tone="var(--good)">{t(Q, "verbunden")}</Pill> : null}
