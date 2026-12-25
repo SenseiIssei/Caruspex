@@ -3039,10 +3039,13 @@ fn the_look_for_new_codes_comes_every_30_seconds_and_only_when_wanted() {
     assert!(!worker.poll_timer.active);
 }
 
+/// The bit rates a board was opened at, with whether it only listened.
+type OpenedAt = Vec<(u32, bool)>;
+
 /// A GVRET board on the Wi-Fi, on the bus of a truck that runs at `bus`
 /// kbit/s or is silent (0). Returns the interface for `Job::OpenCan` and
 /// every bit rate the board was opened at, with whether it only listened.
-fn board_on_a_truck(bus: u32) -> (String, Arc<Mutex<Vec<(u32, bool)>>>) {
+fn board_on_a_truck(bus: u32) -> (String, Arc<Mutex<OpenedAt>>) {
     use std::io::{Read, Write};
     let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
     let spec = format!("net:{}", listener.local_addr().unwrap());
@@ -3115,9 +3118,6 @@ fn board_on_a_truck(bus: u32) -> (String, Arc<Mutex<Vec<(u32, bool)>>>) {
     });
     (spec, opened)
 }
-
-/// The bit rates a board was opened at, with whether it only listened.
-type OpenedAt = Vec<(u32, bool)>;
 
 /// Connects to that truck with the bit rate of the option, 0 for automatic.
 fn connect_truck_stick(kbit: u32, bus: u32) -> (Worker, Vec<(String, Value)>, OpenedAt) {
