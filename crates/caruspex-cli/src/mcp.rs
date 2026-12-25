@@ -6,7 +6,7 @@ use std::net::{Ipv4Addr, SocketAddrV4};
 use std::path::PathBuf;
 
 use caruspex_link::elm327::PROTOCOL_ORDER_KLINE_FIRST;
-use caruspex_link::{TcpTransport, Transport, enumerate_ports};
+use caruspex_link::{PortInfo, TcpTransport, Transport, enumerate_ports};
 use caruspex_mcp::{Adapter, Config, Hardware, Opened, serve};
 use caruspex_net::{
     VendorChannel, can_vendor_channels, j2534_devices, open_can_interface, open_network_car,
@@ -65,13 +65,14 @@ fn parse(arguments: &[String]) -> Result<Option<(Config, Computer)>, String> {
     if wifi.is_empty() {
         wifi.push(USUAL_WIFI);
     }
-    Ok(Some((
-        config,
-        Computer {
-            wifi,
-            sticks: Vec::new(),
-        },
-    )))
+    let computer = Computer {
+        wifi,
+        sticks: Vec::new(),
+        full_ids: config.full_ids,
+        find_ports: enumerate_ports,
+        numbered_ports: Vec::new(),
+    };
+    Ok(Some((config, computer)))
 }
 
 /// Until the AI program closes the input. The standard output carries the
@@ -104,9 +105,41 @@ struct Computer {
     /// them. That text holds the serial number, which is not for the AI, so
     /// it gets the place in this list, and that never changes.
     sticks: Vec<String>,
+    /// The person allowed serial numbers.
+    full_ids: bool,
+    /// Another one in tests.
+    find_ports: fn() -> Vec<PortInfo>,
+    /// The ports with a serial number in their name, counted like `sticks`.
+    numbered_ports: Vec<String>,
+}
+
+/// The kind of a port that macOS names after the serial number of the
+/// adapter: "cu.usbserial" of "/dev/cu.usbserial-A1234567". The names of
+/// Windows and Linux (COM5, ttyUSB0) hold none.
+fn named_after_serial(device: &str) -> Option<&str> {
+    const KINDS: [&str; 4] = ["usbserial", "usbmodem", "wchusbserial", "SLAB"];
+    let name = device.strip_prefix("/dev/")?;
+    let rest = name
+        .strip_prefix("cu.")
+        .or_else(|| name.strip_prefix("tty."))?;
+    let kind = KINDS.iter().find(|kind| rest.starts_with(**kind))?;
+    Some(&name[..name.len() - rest.len() + kind.len()])
 }
 
 impl Computer {
+    /// What the AI gets to see instead of the name of a serial port.
+    fn port_name(&mut self, device: &str) -> String {
+        let Some(kind) = named_after_serial(device).filter(|_| !self.full_ids) else {
+            return device.to_string();
+        };
+        let known = self.numbered_ports.iter().position(|p| p == device);
+        let at = known.unwrap_or_else(|| {
+            self.numbered_ports.push(device.to_string());
+            self.numbered_ports.len() - 1
+        });
+        format!("{kind}#{}", at + 1)
+    }
+
     /// The id for the AI, the name without a serial number, and the text to
     /// open it with.
     fn channel(&mut self, c: VendorChannel) -> (String, String, String) {
@@ -137,15 +170,20 @@ const NETWORK: &str = "network";
 impl Hardware for Computer {
     fn adapters(&mut self) -> Vec<Adapter> {
         let row = |id: String, name: String, likely: bool| Adapter { id, name, likely };
-        let mut list: Vec<Adapter> = enumerate_ports()
+        let mut list: Vec<Adapter> = (self.find_ports)()
             .into_iter()
-            .map(|p| {
+            .map(|mut p| {
+                let shown = self.port_name(&p.device);
+                if shown != p.device {
+                    // On macOS the description is the name once more.
+                    p.description = named_after_serial(&p.device).unwrap_or_default().into();
+                }
                 let name = if p.chip_guess.is_empty() || p.description.contains(&p.chip_guess) {
                     p.description
                 } else {
                     format!("{}, {}", p.description, p.chip_guess)
                 };
-                row(format!("{SERIAL}{}", p.device), name, p.likely_adapter)
+                row(format!("{SERIAL}{shown}"), name, p.likely_adapter)
             })
             .collect();
         for d in j2534_devices().into_iter().filter(|d| d.usable) {
@@ -227,16 +265,23 @@ impl Hardware for Computer {
             }
             return Err(unknown());
         }
-        let port = id
+        let shown = id
             .strip_prefix(SERIAL)
             .or_else(|| id.strip_prefix(SLCAN))
-            .filter(|port| enumerate_ports().iter().any(|p| p.device == *port))
             .ok_or_else(unknown)?;
-        if id.starts_with(SLCAN) {
-            return can(id);
-        }
-        let baud = find_baud(port).unwrap_or(38400);
-        open_serial(port, baud.unsigned_abs()).map(|t| opened(t, PROTOCOL_ORDER_KLINE_FIRST))
+        let port = (self.find_ports)()
+            .into_iter()
+            .map(|p| p.device)
+            .find(|device| self.port_name(device) == shown)
+            .ok_or_else(unknown)?;
+        let result = if id.starts_with(SLCAN) {
+            can(&format!("{SLCAN}{port}"))
+        } else {
+            let baud = find_baud(&port).unwrap_or(38400);
+            open_serial(&port, baud.unsigned_abs()).map(|t| opened(t, PROTOCOL_ORDER_KLINE_FIRST))
+        };
+        // The reasons name the port.
+        result.map_err(|e| e.replace(&port, shown))
     }
 }
 
@@ -360,6 +405,73 @@ mod tests {
         for id in ["network", "slcan:COM3", "can:pcan:USB1"] {
             let error = computer(&[]).open(id, true).err().unwrap();
             assert!(error.contains("CAN"), "{id}: {error}");
+        }
+    }
+
+    fn port(device: &str) -> PortInfo {
+        PortInfo {
+            device: device.into(),
+            description: device.trim_start_matches("/dev/").into(),
+            ..PortInfo::default()
+        }
+    }
+
+    /// macOS writes the serial number of the adapter into the name of the
+    /// port.
+    #[test]
+    fn a_serial_number_in_the_name_of_a_port_stays_here() {
+        fn ports() -> Vec<PortInfo> {
+            vec![
+                port("/dev/cu.usbmodemB7654321"),
+                port("/dev/cu.usbserial-A1234567"),
+            ]
+        }
+        let hidden = |text: &str| !text.contains("1234567") && !text.contains("7654321");
+        let mut c = computer(&[]);
+        c.find_ports = ports;
+        let list = c.adapters();
+        assert_eq!(list[0].id, "serial:cu.usbmodem#1");
+        assert_eq!(list[1].id, "serial:cu.usbserial#2");
+        assert_eq!(list[1].name, "cu.usbserial");
+        assert!(list.iter().all(|a| hidden(&a.id) && hidden(&a.name)));
+        // The adapter in front was pulled: the other one keeps its number.
+        c.find_ports = || vec![port("/dev/cu.usbserial-A1234567")];
+        assert_eq!(c.adapters()[0].id, "serial:cu.usbserial#2");
+        // Neither is there, so opening fails with a reason that names it.
+        for id in ["serial:cu.usbserial#2", "slcan:cu.usbserial#2"] {
+            let error = c.open(id, false).err().unwrap();
+            assert!(error.contains("cu.usbserial#2"), "{id}: {error}");
+            assert!(!error.contains("no adapter") && hidden(&error), "{error}");
+        }
+        for id in ["serial:/dev/cu.usbserial-A1234567", "serial:cu.usbmodem#1"] {
+            let error = c.open(id, false).err().unwrap();
+            assert!(error.contains("no adapter"), "{id}: {error}");
+        }
+
+        let mut full = computer(&["--full-ids"]);
+        full.find_ports = ports;
+        assert_eq!(full.adapters()[1].id, "serial:/dev/cu.usbserial-A1234567");
+        let error = full.open("serial:/dev/cu.usbserial-A1234567", false);
+        assert!(error.err().unwrap().contains("A1234567"));
+    }
+
+    #[test]
+    fn names_without_a_serial_number_stay_as_they_are() {
+        for device in [
+            "COM5",
+            "/dev/ttyUSB0",
+            "/dev/ttyACM0",
+            "/dev/rfcomm0",
+            "/dev/cu.Bluetooth-Incoming-Port",
+        ] {
+            assert_eq!(computer(&[]).port_name(device), device);
+        }
+        for (device, shown) in [
+            ("/dev/tty.usbserial-A1", "tty.usbserial#1"),
+            ("/dev/cu.wchusbserial1410", "cu.wchusbserial#1"),
+            ("/dev/cu.SLAB_USBtoUART", "cu.SLAB#1"),
+        ] {
+            assert_eq!(computer(&[]).port_name(device), shown);
         }
     }
 

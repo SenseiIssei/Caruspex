@@ -5,10 +5,10 @@ Geschrieben von `tools/coverage.py` aus den Dateien im Repo, nicht von Hand änd
 | Stand | Anzahl |
 |---|---:|
 | Marken im Katalog (Pkw und Transporter) | 552 |
-| Modelle | 5.590 |
-| Baureihen | 8.322 |
-| Baureihen, die 2024 oder später gebaut werden | 2.068 |
-| Modelljahre (Baureihe mal Baujahr, bis 2027) | 64.115 |
+| Modelle | 5.593 |
+| Baureihen | 8.328 |
+| Baureihen, die 2024 oder später gebaut werden | 2.069 |
+| Modelljahre (Baureihe mal Baujahr, bis 2027) | 64.149 |
 | OBDb: Autos mit Werten | 643 |
 | OBDb: Werte | 185.652 |
 
@@ -18,13 +18,13 @@ Anteil der Baureihen, für die etwas da ist. "Gewichtet" zählt jede Baureihe so
 
 | Was | alle Baureihen | gebaut ab 2024 | gewichtet Europa | gewichtet USA | zählt für |
 |---|---:|---:|---:|---:|---:|
-| Baureihe aus der VIN | 43 % | 40 % | 99 % | 100 % | 6693 |
-| Maße | 19 % | 28 % | 90 % | 44 % | 8322 |
-| Motorcodes | 1 % | 0 % | 17 % | 3 % | 7723 |
-| OBDb-Werte | 23 % | 22 % | 75 % | 93 % | 5217 |
-| Steuergeräte | 53 % | 46 % | 97 % | 100 % | 4362 |
-| Herstellercodes | 53 % | 42 % | 76 % | 100 % | 5217 |
-| OBD-Buchse | 15 % | 13 % | 65 % | 57 % | 5217 |
+| Baureihe aus der VIN | 43 % | 40 % | 99 % | 100 % | 6699 |
+| Maße | 19 % | 28 % | 90 % | 44 % | 8328 |
+| Motorcodes | 1 % | 0 % | 17 % | 3 % | 7728 |
+| OBDb-Werte | 23 % | 22 % | 75 % | 93 % | 5221 |
+| Steuergeräte | 53 % | 46 % | 97 % | 100 % | 4365 |
+| Herstellercodes | 53 % | 42 % | 76 % | 100 % | 5221 |
+| OBD-Buchse | 15 % | 13 % | 65 % | 57 % | 5221 |
 
 Der Katalog selbst kennt 99,2 % der gezählten Autos in Europa und 99,2 % in den USA (Baujahre ab 1990).
 
@@ -143,51 +143,51 @@ Nutzen = Anteil auf der Straße (Europa plus USA, je 1.000) mal Gewicht der fehl
 | 33 | Ford F-150 XIII | 2015 bis 2020 | 0,0 | 9,3 | Maße, Motorcodes | 18,7 |
 | 34 | Mercedes-Benz V-Klasse W447 | ab 2014 | 3,9 | 0,4 | Motorcodes, OBDb-Werte teils, OBD-Buchse teils | 18,2 |
 | 35 | Volvo XC40 I | ab 2017 | 5,8 | 0,3 | Motorcodes, OBD-Buchse | 18,2 |
-| 36 | Chevrolet Silverado T1XX | ab 2019 | 0,0 | 8,0 | Motorcodes, OBD-Buchse teils | 18,1 |
-| 37 | Nissan Altima L34 | ab 2019 | 0,0 | 4,8 | Maße, Motorcodes, OBD-Buchse teils | 18,0 |
-| 38 | Renault Captur I | 2013 bis 2019 | 4,4 | 0,0 | Motorcodes, Herstellercodes, OBD-Buchse | 17,7 |
-| 39 | Ford F-150 XII | 2009 bis 2014 | 0,0 | 7,0 | Maße, Motorcodes, OBD-Buchse teils | 17,6 |
-| 40 | Ford Explorer V | 2011 bis 2019 | 0,0 | 6,9 | Maße, Motorcodes, OBD-Buchse teils | 17,3 |
-| 41 | Toyota Camry XV40 | 2006 bis 2011 | 0,0 | 6,9 | Maße, Motorcodes, OBD-Buchse teils | 17,2 |
-| 42 | Toyota 4Runner N280 | 2009 bis 2024 | 0,0 | 4,4 | Maße, Motorcodes, OBD-Buchse teils | 16,6 |
-| 43 | Ford Escape III | 2013 bis 2019 | 0,0 | 6,6 | Maße, Motorcodes, OBD-Buchse teils | 16,6 |
-| 44 | Kia Forte BD | 2018 bis 2024 | 0,0 | 4,4 | Maße, Motorcodes, OBD-Buchse teils | 16,5 |
-| 45 | Citroën C1 II | 2014 bis 2022 | 2,3 | 0,0 | Motorcodes, OBDb-Werte, Herstellercodes, OBD-Buchse | 16,4 |
-| 46 | Toyota Aygo X AB70 | ab 2022 | 2,4 | 0,0 | Motorcodes, OBDb-Werte, OBD-Buchse teils | 16,4 |
-| 47 | Chevrolet Silverado GMT900 | 2007 bis 2013 | 0,0 | 6,5 | Maße, Motorcodes, OBD-Buchse teils | 16,4 |
-| 48 | Suzuki Alto GF | 2009 bis 2014 | 2,2 | 0,0 | Motorcodes, OBDb-Werte, Steuergeräte, OBD-Buchse teils | 16,3 |
-| 49 | Citroën Jumper II | ab 2006 | 1,3 | 0,0 | Maße, Motorcodes, OBDb-Werte, Herstellercodes, OBD-Buchse | 16,0 |
-| 50 | Opel Combo E | ab 2018 | 1,6 | 0,0 | Motorcodes, OBDb-Werte, Herstellercodes, OBD-Buchse teils | 16,0 |
-| 51 | Dodge Charger VII | 2011 bis 2023 | 0,0 | 6,4 | Maße, Motorcodes, OBD-Buchse teils | 15,9 |
-| 52 | Suzuki Vitara LY | ab 2015 | 2,4 | 0,0 | Motorcodes, Steuergeräte, OBD-Buchse teils | 15,9 |
-| 53 | Fiat 500 I | 2007 bis 2024 | 10,2 | 0,3 | Motorcodes | 15,7 |
-| 54 | Chevrolet Equinox II | 2010 bis 2017 | 0,0 | 6,2 | Maße, Motorcodes, OBD-Buchse teils | 15,6 |
-| 55 | Chevrolet Silverado GMT800 | 1999 bis 2006 | 0,0 | 6,2 | Maße, Motorcodes, OBD-Buchse teils | 15,5 |
-| 56 | Suzuki Ignis MF | ab 2016 | 1,4 | 0,0 | Motorcodes, OBDb-Werte, Steuergeräte, OBD-Buchse teils | 15,4 |
-| 57 | Renault Clio V | 2019 bis 2025 | 2,6 | 0,0 | Motorcodes, Herstellercodes, OBD-Buchse | 15,4 |
-| 58 | Citroën C3 II | 2009 bis 2016 | 2,5 | 0,0 | Motorcodes, OBDb-Werte, Herstellercodes | 15,3 |
-| 59 | Ford Fusion II | 2013 bis 2020 | 0,0 | 7,6 | Maße, Motorcodes | 15,2 |
-| 60 | Chevrolet Express II | ab 1996 | 0,0 | 4,0 | Maße, Motorcodes, OBD-Buchse teils | 15,2 |
-| 61 | Toyota RAV4 XA50 | 2018 bis 2025 | 1,7 | 8,3 | Motorcodes | 15,1 |
-| 62 | Citroën Berlingo III | ab 2018 | 1,7 | 0,0 | Motorcodes, OBDb-Werte, Herstellercodes | 14,9 |
-| 63 | Nissan Sentra B17 | 2013 bis 2019 | 0,0 | 5,9 | Maße, Motorcodes, OBD-Buchse teils | 14,7 |
-| 64 | Ford Edge II (USA) | 2015 bis 2024 | 0,0 | 3,2 | Maße, Motorcodes, OBD-Buchse | 14,6 |
-| 65 | Ram 1500 V | ab 2019 | 0,3 | 6,2 | Motorcodes, OBD-Buchse teils | 14,6 |
-| 66 | Opel Insignia A | 2008 bis 2017 | 2,4 | 0,0 | Motorcodes, OBDb-Werte, Herstellercodes | 14,2 |
-| 67 | Mitsubishi Space Star A00 | ab 2012 | 1,4 | 0,7 | Motorcodes, OBDb-Werte, OBD-Buchse teils | 14,2 |
-| 68 | Peugeot 206 I | 1998 bis 2012 | 2,2 | 0,0 | Maße teils, Motorcodes, OBDb-Werte, Herstellercodes | 14,2 |
-| 69 | Mercedes-Benz Sprinter W906 | 2006 bis 2018 | 3,2 | 0,3 | Motorcodes, OBDb-Werte | 14,0 |
-| 70 | Opel Karl I | 2015 bis 2019 | 2,1 | 0,0 | Motorcodes, OBDb-Werte, Herstellercodes, OBD-Buchse teils | 14,0 |
-| 71 | Iveco Daily VII | ab 2019 | 0,8 | 0,0 | Maße, Motorcodes, OBDb-Werte, Steuergeräte, Herstellercodes, OBD-Buchse | 13,9 |
-| 72 | Ford Focus Mk3 | 2010 bis 2018 | 8,6 | 5,2 | Motorcodes | 13,8 |
-| 73 | Renault Clio IV | 2012 bis 2019 | 4,5 | 0,0 | Herstellercodes, OBD-Buchse | 13,5 |
-| 74 | Honda Accord IX | 2012 bis 2017 | 0,0 | 8,9 | Motorcodes, OBD-Buchse teils | 13,4 |
-| 75 | Toyota Tacoma N300 | 2015 bis 2023 | 0,0 | 5,3 | Maße, Motorcodes, OBD-Buchse teils | 13,3 |
-| 76 | Peugeot 208 I | 2012 bis 2019 | 4,4 | 0,0 | Motorcodes, Herstellercodes | 13,3 |
-| 77 | Ford Transit Mk8 | ab 2013 | 5,1 | 3,8 | Motorcodes | 13,3 |
-| 78 | Citroën Jumpy III | ab 2016 | 1,3 | 0,0 | Motorcodes, OBDb-Werte, Herstellercodes, OBD-Buchse | 13,2 |
-| 79 | Citroën Berlingo II | 2008 bis 2018 | 2,2 | 0,0 | Motorcodes, OBDb-Werte, Herstellercodes | 13,1 |
-| 80 | Chrysler Voyager V | 2008 bis 2016 | 0,1 | 2,8 | Motorcodes, OBDb-Werte, OBD-Buchse teils | 13,0 |
+| 36 | Ram 1500 IV | 2009 bis 2024 | 0,2 | 7,8 | Motorcodes, OBD-Buchse teils | 18,1 |
+| 37 | Chevrolet Silverado T1XX | ab 2019 | 0,0 | 8,0 | Motorcodes, OBD-Buchse teils | 18,1 |
+| 38 | Nissan Altima L34 | ab 2019 | 0,0 | 4,8 | Maße, Motorcodes, OBD-Buchse teils | 18,0 |
+| 39 | Renault Captur I | 2013 bis 2019 | 4,4 | 0,0 | Motorcodes, Herstellercodes, OBD-Buchse | 17,7 |
+| 40 | Ford F-150 XII | 2009 bis 2014 | 0,0 | 7,0 | Maße, Motorcodes, OBD-Buchse teils | 17,6 |
+| 41 | Ford Explorer V | 2011 bis 2019 | 0,0 | 6,9 | Maße, Motorcodes, OBD-Buchse teils | 17,3 |
+| 42 | Toyota Camry XV40 | 2006 bis 2011 | 0,0 | 6,9 | Maße, Motorcodes, OBD-Buchse teils | 17,2 |
+| 43 | Toyota 4Runner N280 | 2009 bis 2024 | 0,0 | 4,4 | Maße, Motorcodes, OBD-Buchse teils | 16,6 |
+| 44 | Ford Escape III | 2013 bis 2019 | 0,0 | 6,6 | Maße, Motorcodes, OBD-Buchse teils | 16,6 |
+| 45 | Kia Forte BD | 2018 bis 2024 | 0,0 | 4,4 | Maße, Motorcodes, OBD-Buchse teils | 16,5 |
+| 46 | Citroën C1 II | 2014 bis 2022 | 2,3 | 0,0 | Motorcodes, OBDb-Werte, Herstellercodes, OBD-Buchse | 16,4 |
+| 47 | Toyota Aygo X AB70 | ab 2022 | 2,4 | 0,0 | Motorcodes, OBDb-Werte, OBD-Buchse teils | 16,4 |
+| 48 | Chevrolet Silverado GMT900 | 2007 bis 2013 | 0,0 | 6,5 | Maße, Motorcodes, OBD-Buchse teils | 16,4 |
+| 49 | Suzuki Alto GF | 2009 bis 2014 | 2,2 | 0,0 | Motorcodes, OBDb-Werte, Steuergeräte, OBD-Buchse teils | 16,3 |
+| 50 | Citroën Jumper II | ab 2006 | 1,3 | 0,0 | Maße, Motorcodes, OBDb-Werte, Herstellercodes, OBD-Buchse | 16,0 |
+| 51 | Opel Combo E | ab 2018 | 1,6 | 0,0 | Motorcodes, OBDb-Werte, Herstellercodes, OBD-Buchse teils | 16,0 |
+| 52 | Dodge Charger VII | 2011 bis 2023 | 0,0 | 6,4 | Maße, Motorcodes, OBD-Buchse teils | 15,9 |
+| 53 | Suzuki Vitara LY | ab 2015 | 2,4 | 0,0 | Motorcodes, Steuergeräte, OBD-Buchse teils | 15,9 |
+| 54 | Fiat 500 I | 2007 bis 2024 | 10,2 | 0,3 | Motorcodes | 15,7 |
+| 55 | Chevrolet Equinox II | 2010 bis 2017 | 0,0 | 6,2 | Maße, Motorcodes, OBD-Buchse teils | 15,6 |
+| 56 | Chevrolet Silverado GMT800 | 1999 bis 2006 | 0,0 | 6,2 | Maße, Motorcodes, OBD-Buchse teils | 15,5 |
+| 57 | Suzuki Ignis MF | ab 2016 | 1,4 | 0,0 | Motorcodes, OBDb-Werte, Steuergeräte, OBD-Buchse teils | 15,4 |
+| 58 | Renault Clio V | 2019 bis 2025 | 2,6 | 0,0 | Motorcodes, Herstellercodes, OBD-Buchse | 15,4 |
+| 59 | Citroën C3 II | 2009 bis 2016 | 2,5 | 0,0 | Motorcodes, OBDb-Werte, Herstellercodes | 15,3 |
+| 60 | Ford Fusion II | 2013 bis 2020 | 0,0 | 7,6 | Maße, Motorcodes | 15,2 |
+| 61 | Chevrolet Express II | ab 1996 | 0,0 | 4,0 | Maße, Motorcodes, OBD-Buchse teils | 15,2 |
+| 62 | Toyota RAV4 XA50 | 2018 bis 2025 | 1,7 | 8,3 | Motorcodes | 15,1 |
+| 63 | Citroën Berlingo III | ab 2018 | 1,7 | 0,0 | Motorcodes, OBDb-Werte, Herstellercodes | 14,9 |
+| 64 | Nissan Sentra B17 | 2013 bis 2019 | 0,0 | 5,9 | Maße, Motorcodes, OBD-Buchse teils | 14,7 |
+| 65 | Ford Edge II (USA) | 2015 bis 2024 | 0,0 | 3,2 | Maße, Motorcodes, OBD-Buchse | 14,6 |
+| 66 | Ram 1500 V | ab 2019 | 0,3 | 6,2 | Motorcodes, OBD-Buchse teils | 14,6 |
+| 67 | Opel Insignia A | 2008 bis 2017 | 2,4 | 0,0 | Motorcodes, OBDb-Werte, Herstellercodes | 14,2 |
+| 68 | Mitsubishi Space Star A00 | ab 2012 | 1,4 | 0,7 | Motorcodes, OBDb-Werte, OBD-Buchse teils | 14,2 |
+| 69 | Peugeot 206 I | 1998 bis 2012 | 2,2 | 0,0 | Maße teils, Motorcodes, OBDb-Werte, Herstellercodes | 14,2 |
+| 70 | Mercedes-Benz Sprinter W906 | 2006 bis 2018 | 3,2 | 0,3 | Motorcodes, OBDb-Werte | 14,0 |
+| 71 | Opel Karl I | 2015 bis 2019 | 2,1 | 0,0 | Motorcodes, OBDb-Werte, Herstellercodes, OBD-Buchse teils | 14,0 |
+| 72 | Iveco Daily VII | ab 2019 | 0,8 | 0,0 | Maße, Motorcodes, OBDb-Werte, Steuergeräte, Herstellercodes, OBD-Buchse | 13,9 |
+| 73 | Ford Focus Mk3 | 2010 bis 2018 | 8,6 | 5,2 | Motorcodes | 13,8 |
+| 74 | Renault Clio IV | 2012 bis 2019 | 4,5 | 0,0 | Herstellercodes, OBD-Buchse | 13,5 |
+| 75 | Honda Accord IX | 2012 bis 2017 | 0,0 | 8,9 | Motorcodes, OBD-Buchse teils | 13,4 |
+| 76 | Toyota Tacoma N300 | 2015 bis 2023 | 0,0 | 5,3 | Maße, Motorcodes, OBD-Buchse teils | 13,3 |
+| 77 | Peugeot 208 I | 2012 bis 2019 | 4,4 | 0,0 | Motorcodes, Herstellercodes | 13,3 |
+| 78 | Ford Transit Mk8 | ab 2013 | 5,1 | 3,8 | Motorcodes | 13,3 |
+| 79 | Citroën Jumpy III | ab 2016 | 1,3 | 0,0 | Motorcodes, OBDb-Werte, Herstellercodes, OBD-Buchse | 13,2 |
+| 80 | Citroën Berlingo II | 2008 bis 2018 | 2,2 | 0,0 | Motorcodes, OBDb-Werte, Herstellercodes | 13,1 |
 
 ### Lücken je Markenfamilie
 
@@ -443,7 +443,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | Faraday Future | 1 | 2023 bis 2026 | 0 % | 0 % |  | 0 % | 0 % | 0 % | 0 % | 0,0 |
 | Farizon | 3 | 2022 bis heute | 67 % | 33 % |  | 0 % | 0 % | 0 % | 0 % | 0,0 |
 | Farus | 3 | 1978 bis 1991 | 0 % | 0 % | 0 % |  |  |  |  | 0,0 |
-| FAW | 33 | 1999 bis heute | 18 % | 0 % | 0 % | 0 % | 0 % | 0 % | 0 % | 0,0 |
+| FAW | 35 | 1999 bis heute | 20 % | 0 % | 0 % | 0 % | 0 % | 0 % | 0 % | 0,0 |
 | Ferrari | 52 | 1948 bis heute | 72 % | 52 % | 0 % | 0 % | 0 % | 0 % | 0 % | 0,3 |
 | Fiat | 115 | 1932 bis heute | 44 % | 31 % | 0 % | 19 % | 100 % | 100 % | 5 % | 24,7 |
 | Fiberfab | 1 | 1966 bis 1978 |  | 0 % | 0 % |  |  |  |  | 0,0 |
@@ -641,12 +641,12 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | Neckar | 4 | 1953 bis 1969 |  | 0 % | 0 % |  |  |  |  | 0,0 |
 | Neta | 6 | 2018 bis 2026 | 33 % | 0 % | 0 % | 0 % | 0 % | 0 % | 0 % | 0,0 |
 | NIO | 15 | 2016 bis heute | 7 % | 33 % |  | 0 % | 0 % | 0 % | 20 % | 0,0 |
-| Nissan | 359 | 1951 bis heute | 38 % | 11 % | 0 % | 35 % | 100 % | 100 % | 17 % | 116,7 |
+| Nissan | 361 | 1951 bis heute | 38 % | 11 % | 0 % | 35 % | 100 % | 100 % | 17 % | 116,7 |
 | Niutron | 1 | 2022 bis 2022 | 0 % | 0 % | 0 % | 0 % | 0 % | 0 % | 0 % | 0,0 |
 | Noble | 6 | 1999 bis heute | 0 % | 0 % | 0 % | 0 % | 0 % | 0 % | 0 % | 0,0 |
 | NSU | 7 | 1958 bis 1977 |  | 0 % | 0 % |  |  |  |  | 0,0 |
 | Nysa | 1 | 1959 bis 1994 | 0 % | 0 % | 0 % |  |  |  |  | 0,0 |
-| Oldsmobile | 68 | 1930 bis 2004 | 40 % | 5 % | 0 % | 0 % |  | 100 % | 19 % | 0,4 |
+| Oldsmobile | 69 | 1930 bis 2004 | 42 % | 5 % | 0 % | 0 % |  | 100 % | 18 % | 0,4 |
 | Omoda | 4 | 2022 bis heute | 25 % | 50 % | 0 % | 0 % | 0 % | 0 % | 12 % | 0,4 |
 | Onvo | 2 | 2024 bis heute | 0 % | 0 % |  | 0 % | 0 % | 0 % | 0 % | 0,0 |
 | Opel | 120 | 1931 bis heute | 84 % | 44 % | 3 % | 3 % | 100 % | 0 % | 33 % | 70,3 |
@@ -806,7 +806,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | Wheego | 2 | 2011 bis 2013 | 0 % | 0 % |  | 0 % | 0 % | 0 % | 0 % | 0,0 |
 | Wiesmann | 5 | 1993 bis 2013 | 0 % | 0 % | 0 % | 0 % | 0 % | 0 % | 0 % | 0,0 |
 | Willys | 10 | 1941 bis 1977 |  | 0 % | 0 % |  |  |  |  | 0,0 |
-| Wuling | 39 | 2002 bis heute | 0 % | 5 % | 0 % | 0 % | 0 % | 0 % | 4 % | 0,0 |
+| Wuling | 40 | 2002 bis heute | 2 % | 5 % | 0 % | 0 % | 0 % | 0 % | 4 % | 0,0 |
 | XEV | 1 | 2022 bis heute | 0 % | 0 % |  | 0 % | 0 % | 0 % | 0 % | 0,0 |
 | Xiaomi | 4 | 2024 bis heute | 50 % | 50 % | 0 % | 0 % | 0 % | 0 % | 25 % | 0,0 |
 | Xpeng | 14 | 2018 bis heute | 43 % | 75 % | 0 % | 0 % | 0 % | 0 % | 32 % | 0,2 |
@@ -4159,11 +4159,13 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 
 </details>
 
-<details><summary>FAW (33)</summary>
+<details><summary>FAW (35)</summary>
 
 | Baureihe | Baujahre | Baureihe aus der VIN | Maße | Motorcodes | OBDb-Werte | Steuergeräte | Herstellercodes | OBD-Buchse |
 |---|---|---|---|---|---|---|---|---|
 | Bestune B30 I | 2015 bis 2020 | ja | nein | nein | nein | nein | nein | nein |
+| Bestune B50 I | 2009 bis 2016 | ja | nein | nein | nein | nein | nein | nein |
+| Bestune B50 II | 2016 bis 2019 | nein | nein | nein | nein | nein | nein | nein |
 | Bestune B70 I | 2006 bis 2014 | nein | nein | nein | nein | nein | nein | nein |
 | Bestune B70 II | 2014 bis 2019 | nein | nein | nein | nein | nein | nein | nein |
 | Bestune B70 III | ab 2020 | nein | nein | nein | nein | nein | nein | nein |
@@ -8850,7 +8852,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 
 </details>
 
-<details><summary>Nissan (359)</summary>
+<details><summary>Nissan (361)</summary>
 
 | Baureihe | Baujahre | Baureihe aus der VIN | Maße | Motorcodes | OBDb-Werte | Steuergeräte | Herstellercodes | OBD-Buchse |
 |---|---|---|---|---|---|---|---|---|
@@ -8956,6 +8958,8 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | Murano IV | ab 2025 | ja | nein | nein | ja | ja | ja | nein |
 | Armada III | ab 2025 | ja | nein | nein | ja | ja | ja | nein |
 | NV F80 | 2012 bis 2021 | ja | nein | nein | ja | ja | ja | nein |
+| Cherry N10 | 1981 bis 1982 | ja | nein | nein |  |  |  |  |
+| Sunny Y10 | 1990 bis 1999 | ja | nein | nein |  |  |  |  |
 | 200SX S12 | 1983 bis 1988 | nein | nein | nein |  |  |  |  |
 | 200SX B14 | 1995 bis 1998 | nein | nein | nein | nein |  | ja | nein |
 | 240SX S13 | 1989 bis 1994 | nein | nein | nein |  |  |  |  |
@@ -9259,7 +9263,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 
 </details>
 
-<details><summary>Oldsmobile (68)</summary>
+<details><summary>Oldsmobile (69)</summary>
 
 | Baureihe | Baujahre | Baureihe aus der VIN | Maße | Motorcodes | OBDb-Werte | Steuergeräte | Herstellercodes | OBD-Buchse |
 |---|---|---|---|---|---|---|---|---|
@@ -9289,6 +9293,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | 98 X | 1977 bis 1984 | nein | nein | nein |  |  |  |  |
 | 98 XI | 1985 bis 1990 | nein | nein | nein |  |  |  |  |
 | 98 XII | 1991 bis 1996 | ja | nein | nein | nein |  | ja | nein |
+| Regency I | 1997 bis 1998 | ja | nein | nein | nein |  | ja | nein |
 | Eighty-Eight I | 1949 bis 1953 |  | nein | nein |  |  |  |  |
 | Eighty-Eight II | 1954 bis 1956 |  | nein | nein |  |  |  |  |
 | Eighty-Eight III | 1957 bis 1958 |  | nein | nein |  |  |  |  |
@@ -10215,7 +10220,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 
 | Baureihe | Baujahre | Baureihe aus der VIN | Maße | Motorcodes | OBDb-Werte | Steuergeräte | Herstellercodes | OBD-Buchse |
 |---|---|---|---|---|---|---|---|---|
-| 1500 IV | 2009 bis 2018 | ja | ja | nein | ja | ja | ja | teils |
+| 1500 IV | 2009 bis 2024 | ja | ja | nein | ja | ja | ja | teils |
 | 1500 V | ab 2019 | ja | ja | nein | ja | ja | ja | teils |
 | 2500 IV | 2010 bis 2018 | ja | nein | nein | ja | ja | ja | teils |
 | 2500 V | ab 2019 | ja | nein | nein | ja | ja | ja | teils |
@@ -12706,7 +12711,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 
 </details>
 
-<details><summary>Wuling (39)</summary>
+<details><summary>Wuling (40)</summary>
 
 | Baureihe | Baujahre | Baureihe aus der VIN | Maße | Motorcodes | OBDb-Werte | Steuergeräte | Herstellercodes | OBD-Buchse |
 |---|---|---|---|---|---|---|---|---|
@@ -12737,6 +12742,7 @@ Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.
 | Starlight L I | ab 2026 | nein | nein | nein | nein | nein | nein | nein |
 | Starlight M I | ab 2026 | nein | nein | nein | nein | nein | nein | nein |
 | Starlight S I | ab 2024 | nein | nein | nein | nein | nein | nein | nein |
+| Rongguang EV I | 2022 bis 2023 | ja | nein |  | nein | nein | nein | nein |
 | Sunshine I | ab 2002 | nein | nein | nein | nein | nein | nein | nein |
 | Sunshine II | 2010 bis 2022 | nein | nein | nein | nein | nein | nein | nein |
 | Sunshine III | 2015 bis 2020 | nein | nein | nein | nein | nein | nein | nein |

@@ -1,7 +1,7 @@
 // Reporting a problem: which one the window is about, when the quiet hint
 // after a failure appears, and what goes into the report. The backend
 // (problem.rs) cleans it, adds the last exchanges with the car and sends it.
-import { call, on, type CrashReport, type ProblemInput } from "../api";
+import { call, on, type CrashReport, type ProblemInput, type SerialPortInfo } from "../api";
 import { toast, type ToastAction } from "../components/Toast";
 import { language, translator } from "../i18n";
 import { onApp, createStore } from "../lib/store";
@@ -20,6 +20,8 @@ export interface Problem {
   crash?: CrashReport;
   // The part that crashed was the connection to the car.
   live?: boolean;
+  // The cable of a search on the K-line, which needs no connection.
+  cable?: { link: string; adapter: string };
 }
 
 export const problemStore = createStore<{ open: Problem | null; receiver: boolean }>({ open: null, receiver: false });
@@ -41,9 +43,39 @@ let lastLink = "";
 // anybody can report that.
 let before: Pick<SessionState, "route" | "adapter" | "protocol" | "identity" | "vin"> = session.get();
 
+// The chip of each cable by its port, and the cable the last search on the
+// K-line went over. Only the chip gets into a report, never the port's name.
+let chips = new Map<string, string>();
+let cable: Problem["cable"];
+
+export function noteChips(ports: readonly SerialPortInfo[]): void {
+  chips = new Map(ports.map((p) => [p.device, p.chipGuess ?? ""]));
+}
+
+export function noteCable(device: string): void {
+  // TP 2.0 (worker.rs TP20_DEVICE) goes over the connection there is.
+  if (device === "tp20") cable = undefined;
+  else cable = { link: device.startsWith("j2534:") ? "j2534" : "kkl", adapter: chips.get(device) ?? "" };
+}
+
+// What the last search found, and the last failure since the car was
+// connected: a report without an error of its own names both.
+let asked = 0;
+let found = "";
+let lastError = "";
+
+function noteScan({ present, withFaults, cancelled }: { present: number; withFaults: number; cancelled: boolean }): void {
+  const faults = withFaults > 0 ? `, ${withFaults} with codes` : "";
+  found = asked > 0 ? `${present} of ${asked} control units${faults}${cancelled ? ", cancelled" : ""}` : "";
+  asked = 0;
+}
+
 export function problemInput(problem: Problem, words: string, contact: string): ProblemInput {
-  const s = problem.kind === "lost" ? before : session.get();
+  const now = session.get();
+  const s = problem.kind === "lost" ? before : now;
   const car = s.identity;
+  const codes = now.haveFaults ? `${now.faults.length} codes` : "";
+  const earlier = !problem.error && lastError ? `Last error: ${lastError}` : "";
   return {
     kind: problem.kind,
     failed: problem.failed ?? false,
@@ -52,15 +84,25 @@ export function problemInput(problem: Problem, words: string, contact: string): 
     error: problem.error,
     words,
     contact,
-    details: problem.crash?.text ?? "",
-    link: problem.kind === "connect" ? lastLink : (s.route?.kind ?? ""),
-    adapter: s.adapter,
+    details: problem.crash?.text ?? earlier,
+    link: problem.cable?.link ?? (problem.kind === "connect" ? lastLink : (s.route?.kind ?? "")),
+    connected: now.connected ? "yes" : "no",
+    found: [found, codes].filter(Boolean).join("; "),
+    adapter: problem.cable?.adapter ?? s.adapter,
     protocol: s.protocol,
     brand: car?.known ? car.brand : "",
     model: car?.known ? car.title : "",
     year: car?.known ? car.year : 0,
     vin: s.vin,
   };
+}
+
+// Whether a report says nothing about the problem apart from what the user
+// writes: no error, no adapter, no exchanges. Then only a sentence of the
+// user helps (issue 356).
+export function saysNothing(text: string): boolean {
+  const report = JSON.parse(text) as Record<string, unknown>;
+  return !["error", "link", "adapter", "found", "details", "trace"].some((key) => key in report);
 }
 
 // Nobody is asked anything on the road: not on the page for driving, and
@@ -102,6 +144,7 @@ export function noticeFailure(problem: Problem): string | undefined {
 async function sendQuietly(problem: Problem): Promise<boolean> {
   try {
     const text = await call("problem_draft", { input: problemInput(problem, "", "") });
+    if (saysNothing(text)) return false;
     await call("problem_send", { text, automatic: true });
     return true;
   } catch {
@@ -155,9 +198,12 @@ export function startProblems(): () => void {
     toast(question ? `${problem.error}\n${question}` : problem.error, "error", question ? 12000 : 6000, action);
   };
   // A scan nobody answered is a failure too, though not an error.
-  const nothing = ({ present, cancelled }: { present: number; cancelled: boolean }) => {
-    if (present > 0 || cancelled) return;
-    const problem: Problem = { kind: "scan", error: "", failed: true };
+  const scanned = (end: { present: number; withFaults: number; cancelled: boolean; error?: string; note?: string }, over?: Problem["cable"]) => {
+    noteScan(end);
+    if (end.present > 0 || end.cancelled) return;
+    // Why, if the search knows it: the cable did not open, nobody answered.
+    const problem: Problem = { kind: "scan", error: end.error || end.note || "", failed: true, cable: over };
+    lastError = problem.error || lastError;
     const question = noticeFailure(problem);
     if (question) toast(question, "info", 12000, { label: tr("Problem melden"), run: () => reportProblem(problem) });
   };
@@ -172,14 +218,22 @@ export function startProblems(): () => void {
     // link: only when connecting failed.
     on("failed", ({ error, link }) => {
       if (link) lastLink = link;
+      lastError = error;
       failure({ kind: link ? "connect" : "error", error, failed: true });
     }),
     on("crash_report", (report) => void onCrash(report, true)),
-    on("uds_scan_finished", nothing),
-    on("scan_finished", nothing),
-    on("bmw_scan_finished", nothing),
+    on("connected", ({ again }) => {
+      if (!again) found = lastError = "";
+    }),
+    on("uds_scan_started", ({ total }) => void (asked = total)),
+    on("scan_started", ({ total }) => void (asked = total)),
+    on("bmw_scan_started", ({ total }) => void (asked = total)),
+    on("uds_scan_finished", (end) => scanned(end)),
+    on("scan_finished", (end) => scanned(end, cable)),
+    on("bmw_scan_finished", (end) => scanned(end, cable)),
     // The adapter's own Wi-Fi has no internet; after it there may be some.
     on("closed", ({ lost }) => {
+      if (lost) lastError = lost;
       if (lost) failure({ kind: "lost", error: lost, failed: true });
       retry();
     }),

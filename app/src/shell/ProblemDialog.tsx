@@ -10,7 +10,7 @@ import { translator } from "../i18n";
 import { isMobileApp } from "../lib/platform";
 import { useStore } from "../lib/store";
 import { shortDateTime } from "../pages/garage/shared";
-import { closeProblem, crashTitle, problemInput, problemStore, reportProblem, type Problem } from "../state/problem";
+import { closeProblem, crashTitle, problemInput, problemStore, reportProblem, saysNothing, type Problem } from "../state/problem";
 import { applySettings, settingsStore, useSettings } from "../state/session";
 import { ISSUE_PAGE, SecurityLink } from "./ShareRecording";
 
@@ -51,6 +51,11 @@ function reportTitle(text: string): string {
 // What the user wrote, out of the cleaned report as well.
 function reportWords(text: string): string {
   return (JSON.parse(text) as { words?: string }).words ?? "";
+}
+
+// A report that says nothing by itself does not leave without a sentence.
+export function needsWords(text: string): boolean {
+  return saysNothing(text) && !reportWords(text).trim();
 }
 
 export function problemIssueUrl(text: string): string {
@@ -111,6 +116,9 @@ function ProblemDialog({ problem }: { problem: Problem }) {
   const [shown, setShown] = useState("");
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState<Sent | null>(null);
+  const field = useRef<HTMLTextAreaElement>(null);
+  const [missing, setMissing] = useState(false);
+  const alone = shown !== "" && saysNothing(shown);
 
   // What helps most to find a cause, for whoever does not like to type.
   const sentences = [tr("Es war das erste Mal"), tr("Früher ging es"), tr("Es passiert jedes Mal")];
@@ -141,6 +149,12 @@ function ProblemDialog({ problem }: { problem: Problem }) {
   }, [problem, words, mail]);
 
   const ready = text !== null && !sending;
+  const whenItSays = (go: () => void) => () => {
+    const empty = text !== null && needsWords(text);
+    setMissing(empty);
+    if (empty) field.current?.focus();
+    else go();
+  };
   const send = async () => {
     if (text === null) return;
     setSending(true);
@@ -204,11 +218,11 @@ function ProblemDialog({ problem }: { problem: Problem }) {
           <Button variant="ghost" icon="download" disabled={!ready} onClick={() => void save()}>
             {ts("Datei speichern")}
           </Button>
-          <Button variant={receiver ? "ghost" : "primary"} disabled={!ready} onClick={github}>
+          <Button variant={receiver ? "ghost" : "primary"} disabled={!ready} onClick={whenItSays(github)}>
             {tc("Auf GitHub melden")}
           </Button>
           {receiver ? (
-            <Button variant="primary" disabled={!ready} onClick={() => void send()}>
+            <Button variant="primary" disabled={!ready} onClick={whenItSays(() => void send())}>
               {sending ? <Spinner size={14} /> : null}
               {mail ? tr("Senden") : tr("Anonym senden")}
             </Button>
@@ -225,9 +239,16 @@ function ProblemDialog({ problem }: { problem: Problem }) {
           </Note>
         ) : null}
         <label className="problem-field">
-          <span>{tr("Was wolltest du tun? (freiwillig)")}</span>
-          <span className="muted small">{tr("Ein kurzer Satz hilft sehr beim Suchen.")}</span>
+          <span>{alone ? tr("Was ist passiert?") : tr("Was wolltest du tun? (freiwillig)")}</span>
+          {alone && missing && !words.trim() ? (
+            <span className="warn" role="alert">
+              {tr("Im Bericht steht noch nichts über den Fehler. Bitte schreib kurz, was passiert ist.")}
+            </span>
+          ) : (
+            <span className="muted small">{tr("Ein kurzer Satz hilft sehr beim Suchen.")}</span>
+          )}
           <textarea
+            ref={field}
             className="textarea problem-words"
             rows={3}
             maxLength={1000}
@@ -254,7 +275,7 @@ function ProblemDialog({ problem }: { problem: Problem }) {
           <p className="muted small">{tr("Auf GitHub ist die Meldung öffentlich und braucht ein Konto.")}</p>
         )}
         <p className="muted small">{tr("Per E-Mail ist die Meldung nicht anonym: Deine Mailadresse steht dann dabei.")}</p>
-        <button type="button" className="problem-link" disabled={!ready} onClick={() => void email()}>
+        <button type="button" className="problem-link" disabled={!ready} onClick={whenItSays(() => void email())}>
           {tr("Per E-Mail schicken")}
         </button>
         <details className="problem-more">

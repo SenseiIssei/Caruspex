@@ -11,7 +11,7 @@ import { confirm } from "../components/Modal";
 import { Button, Card, NumberInput, Page, PageHeader, Progress, Select } from "../components/ui";
 import { fixed, translator } from "../i18n";
 import { useBackendEvent } from "../lib/hooks";
-import { isIos } from "../lib/platform";
+import { throttleOnPhone, useKLinePages } from "../state/kLine";
 import { useLiveValues } from "../state/liveView";
 import { useSession } from "../state/session";
 import { KklMessage, KklState, PortChoice, noWay, useMessageBox, usePorts } from "./WorkshopShared";
@@ -33,6 +33,8 @@ export default function ThrottlePage() {
   // ThrottlePage::refreshPorts names the chip, or else the description.
   const ports = usePorts(tr, (device, description) => (description ? `${device}  ${description}` : device));
   const [messageBox, showMessage] = useMessageBox();
+  // Without a way to the engine unit only watching and the last card are left.
+  const kLine = useKLinePages();
 
   const [kklConnected, setKklConnected] = useState(false);
   const [identification, setIdentification] = useState("");
@@ -127,111 +129,122 @@ export default function ThrottlePage() {
 
   const shownIdentification = protocol ? `${protocol}\n${identification}` : identification;
 
+  const gauges = (
+    <div className="throttle-gauges">
+      <Gauge title={tr("Klappenwinkel")} unit={tr("%")} min={0} max={100} decimals={1} value={shownAngle} />
+      <Gauge title={tr("Leerlauf")} unit={tr("1/min")} min={0} max={3000} value={shownRpm} warnFrom={600} warnTo={1100} />
+    </div>
+  );
+
   return (
     <Page className="throttle-page">
       <PageHeader eyebrow={tr("WERKSTATT")} title={tr("Drosselklappe anlernen")} />
 
-      <Card title={tr("Zwei Wege, je nach Adapter")} icon="info">
-        <div className="ws-explain">
-          {tr(
-            "Die Grundeinstellung ist keine EOBD-Funktion. Über einen ELM327-Adapter kommt man nicht daran. Mit einem KKL-Kabel (VAG 409.1) geht es, Caruspex spricht die VAG-Protokolle selbst.\n\nWelches Protokoll das Steuergerät spricht, verrät es nach der Weckadresse selbst, und Caruspex richtet sich danach:\n  - KWP1281, das alte Blockprotokoll. Üblich beim 1.4 mit Saugrohreinspritzung. Dort gibt es einen eigenen Befehl für die Grundeinstellung.\n  - KWP2000, der Nachfolger. Üblich beim 1.6 FSI mit Bosch MED. Dort kann Caruspex die Drosselklappe noch nicht anlernen, weil kein sicherer Weg belegt ist.\n\nDer Messwertblock hängt am Motor: 060 bei Saugrohreinspritzung, 098 bei Direkteinspritzung. Meldet das Steuergerät, dass es den Block nicht kennt, nimm den anderen.",
-          )}
-        </div>
-      </Card>
+      {kLine ? (
+        <>
+          <Card title={tr("Zwei Wege, je nach Adapter")} icon="info">
+            <div className="ws-explain">
+              {tr(
+                "Die Grundeinstellung ist keine EOBD-Funktion. Über einen ELM327-Adapter kommt man nicht daran. Mit einem KKL-Kabel (VAG 409.1) geht es, Caruspex spricht die VAG-Protokolle selbst.\n\nWelches Protokoll das Steuergerät spricht, verrät es nach der Weckadresse selbst, und Caruspex richtet sich danach:\n  - KWP1281, das alte Blockprotokoll. Üblich beim 1.4 mit Saugrohreinspritzung. Dort gibt es einen eigenen Befehl für die Grundeinstellung.\n  - KWP2000, der Nachfolger. Üblich beim 1.6 FSI mit Bosch MED. Dort kann Caruspex die Drosselklappe noch nicht anlernen, weil kein sicherer Weg belegt ist.\n\nDer Messwertblock hängt am Motor: 060 bei Saugrohreinspritzung, 098 bei Direkteinspritzung. Meldet das Steuergerät, dass es den Block nicht kennt, nimm den anderen.",
+              )}
+            </div>
+          </Card>
 
-      {isIos ? null : (
-        <Card title={tr("KKL-Kabel verbinden")} icon="cable">
-          <div className="ws-bar">
-            <PortChoice caption={tr("Anschluss:")} options={ports.options} value={ports.port} onChange={ports.setPort} />
-            <Button icon="refresh" onClick={() => void ports.refresh()}>
-              {tr("Suchen")}
-            </Button>
-            <Button variant={kklConnected ? "default" : "primary"} icon={kklConnected ? "unplug" : "plug"} onClick={connectOrClose}>
-              {kklConnected ? tr("Trennen") : tr("Verbinden")}
-            </Button>
-          </div>
-          <KklState connected={kklConnected} text={kklConnected ? tr("verbunden mit dem Motorsteuergerät") : tr("nicht verbunden")} />
-          <div className="ws-ident">{shownIdentification}</div>
+          <Card title={tr("KKL-Kabel verbinden")} icon="cable">
+            <div className="ws-bar">
+              <PortChoice caption={tr("Anschluss:")} options={ports.options} value={ports.port} onChange={ports.setPort} />
+              <Button icon="refresh" onClick={() => void ports.refresh()}>
+                {tr("Suchen")}
+              </Button>
+              <Button variant={kklConnected ? "default" : "primary"} icon={kklConnected ? "unplug" : "plug"} onClick={connectOrClose}>
+                {kklConnected ? tr("Trennen") : tr("Verbinden")}
+              </Button>
+            </div>
+            <KklState connected={kklConnected} text={kklConnected ? tr("verbunden mit dem Motorsteuergerät") : tr("nicht verbunden")} />
+            <div className="ws-ident">{shownIdentification}</div>
+          </Card>
+
+          <Card title={tr("Vorher prüfen")} icon="check-circle">
+            <div className="ws-explain">
+              {tr(
+                "Damit das Anlernen sauber durchläuft, müssen diese Punkte stimmen:\n  - Motor betriebswarm, mindestens 80 Grad Kühlmitteltemperatur\n  - Alle Verbraucher aus: Licht, Gebläse, Klima, Heckscheibe\n  - Lenkrad geradeaus, Getriebe in Leerlauf, Handbremse angezogen\n  - Gaspedal nicht antippen, während die Grundeinstellung läuft\n  - Fehlerspeicher vorher löschen, sonst bricht das Steuergerät ab",
+              )}
+            </div>
+          </Card>
+
+          <Card title={tr("Grundeinstellung starten")} icon="throttle">
+            <div className="ws-bar">
+              <Select
+                className="ws-grow"
+                aria-label={tu("Messwertblock")}
+                value={group}
+                onChange={setGroup}
+                options={[
+                  { value: 60, label: tr("Messwertblock 060 (Saugrohreinspritzung, z.B. 1.4 MPI)") },
+                  { value: 98, label: tr("Messwertblock 098 (Direkteinspritzung, z.B. 1.6 FSI)") },
+                ]}
+              />
+              <Button
+                variant={running === "basic" ? "danger" : "primary"}
+                icon={running === "basic" ? "stop" : "play"}
+                disabled={!kklConnected || isKwp2000 || running === "watch"}
+                onClick={() => void runOrStop()}
+              >
+                {running === "basic" ? tr("Grundeinstellung beenden") : tr("Grundeinstellung starten")}
+              </Button>
+            </div>
+
+            <div className="ws-bar">
+              <span className="ws-caption">{tr("Messwertblock nur ansehen:")}</span>
+              <NumberInput label={tu("Messwertblock")} value={watched} min={1} max={255} disabled={running !== ""} onChange={(v) => setWatched(Math.min(255, Math.max(1, Math.round(v))))} />
+              <Button
+                icon={running === "watch" ? "stop" : "search"}
+                disabled={!kklConnected || running === "basic"}
+                onClick={() => (running === "watch" ? stop() : void call("watch_measuring_group", { group: watched }))}
+              >
+                {running === "watch" ? tr("Anhalten") : tr("Ansehen")}
+              </Button>
+            </div>
+            <div className="hint wrap">{tr("Ansehen liest nur und verändert nichts am Auto. Beim 1.8T mit ME7 zeigen zum Beispiel 115 und 118 den Ladedruck.")}</div>
+
+            {/* KWP2000 has no command of its own for basic settings, and which
+                session it needs is not known from a free source. The driver
+                refuses it as well. */}
+            {isKwp2000 ? <div className="hint wrap fade-in">{tr("Bei diesem Auto kann Caruspex die Drosselklappe noch nicht anlernen. Das Steuergerät spricht KWP2000, und dafür ist kein sicherer Weg belegt.")}</div> : null}
+
+            {running ? <Progress indeterminate /> : null}
+            <KklMessage text={message.text} error={message.error} />
+
+            {gauges}
+
+            <div className="table-wrap" style={{ minHeight: 170 }}>
+              <table className="table ws-values">
+                <thead>
+                  <tr>
+                    <th>{tr("Feld")}</th>
+                    <th className="value">{tr("Wert")}</th>
+                    <th>{tr("Einheit")}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {values.map((v, i) => (
+                    <tr key={`${i}-${v.name}`}>
+                      <td>{v.name}</td>
+                      <td className="value ltr">{fixed(v.value, 2)}</td>
+                      <td className="ltr">{v.unit}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Card>
+        </>
+      ) : (
+        <Card title={tr("Drosselklappe anlernen")} icon="throttle">
+          <div className="ws-explain">{throttleOnPhone()}</div>
+          {gauges}
         </Card>
       )}
-
-      <Card title={tr("Vorher prüfen")} icon="check-circle">
-        <div className="ws-explain">
-          {tr(
-            "Damit das Anlernen sauber durchläuft, müssen diese Punkte stimmen:\n  - Motor betriebswarm, mindestens 80 Grad Kühlmitteltemperatur\n  - Alle Verbraucher aus: Licht, Gebläse, Klima, Heckscheibe\n  - Lenkrad geradeaus, Getriebe in Leerlauf, Handbremse angezogen\n  - Gaspedal nicht antippen, während die Grundeinstellung läuft\n  - Fehlerspeicher vorher löschen, sonst bricht das Steuergerät ab",
-          )}
-        </div>
-      </Card>
-
-      <Card title={tr("Grundeinstellung starten")} icon="throttle">
-        <div className="ws-bar">
-          <Select
-            className="ws-grow"
-            aria-label={tu("Messwertblock")}
-            value={group}
-            onChange={setGroup}
-            options={[
-              { value: 60, label: tr("Messwertblock 060 (Saugrohreinspritzung, z.B. 1.4 MPI)") },
-              { value: 98, label: tr("Messwertblock 098 (Direkteinspritzung, z.B. 1.6 FSI)") },
-            ]}
-          />
-          <Button
-            variant={running === "basic" ? "danger" : "primary"}
-            icon={running === "basic" ? "stop" : "play"}
-            disabled={!kklConnected || isKwp2000 || running === "watch"}
-            onClick={() => void runOrStop()}
-          >
-            {running === "basic" ? tr("Grundeinstellung beenden") : tr("Grundeinstellung starten")}
-          </Button>
-        </div>
-
-        <div className="ws-bar">
-          <span className="ws-caption">{tr("Messwertblock nur ansehen:")}</span>
-          <NumberInput label={tu("Messwertblock")} value={watched} min={1} max={255} disabled={running !== ""} onChange={(v) => setWatched(Math.min(255, Math.max(1, Math.round(v))))} />
-          <Button
-            icon={running === "watch" ? "stop" : "search"}
-            disabled={!kklConnected || running === "basic"}
-            onClick={() => (running === "watch" ? stop() : void call("watch_measuring_group", { group: watched }))}
-          >
-            {running === "watch" ? tr("Anhalten") : tr("Ansehen")}
-          </Button>
-        </div>
-        <div className="hint wrap">{tr("Ansehen liest nur und verändert nichts am Auto. Beim 1.8T mit ME7 zeigen zum Beispiel 115 und 118 den Ladedruck.")}</div>
-
-        {/* KWP2000 has no command of its own for basic settings, and which
-            session it needs is not known from a free source. The driver
-            refuses it as well. */}
-        {isKwp2000 ? <div className="hint wrap fade-in">{tr("Bei diesem Auto kann Caruspex die Drosselklappe noch nicht anlernen. Das Steuergerät spricht KWP2000, und dafür ist kein sicherer Weg belegt.")}</div> : null}
-
-        {running ? <Progress indeterminate /> : null}
-        <KklMessage text={message.text} error={message.error} />
-
-        <div className="throttle-gauges">
-          <Gauge title={tr("Klappenwinkel")} unit={tr("%")} min={0} max={100} decimals={1} value={shownAngle} />
-          <Gauge title={tr("Leerlauf")} unit={tr("1/min")} min={0} max={3000} value={shownRpm} warnFrom={600} warnTo={1100} />
-        </div>
-
-        <div className="table-wrap" style={{ minHeight: 170 }}>
-          <table className="table ws-values">
-            <thead>
-              <tr>
-                <th>{tr("Feld")}</th>
-                <th className="value">{tr("Wert")}</th>
-                <th>{tr("Einheit")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {values.map((v, i) => (
-                <tr key={`${i}-${v.name}`}>
-                  <td>{v.name}</td>
-                  <td className="value ltr">{fixed(v.value, 2)}</td>
-                  <td className="ltr">{v.unit}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </Card>
 
       <Card title={tr("Anlernversuch ohne Tester")} icon="wrench">
         <div className="ws-explain">

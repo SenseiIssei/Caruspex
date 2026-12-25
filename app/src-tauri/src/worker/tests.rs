@@ -402,6 +402,29 @@ fn a_fault_has_one_urgency() {
     assert_eq!(level("P0524", "intermittent"), Level::Critical);
 }
 
+// Nothing here may promise that the brakes, the steering or an airbag work.
+#[test]
+fn safety_parts_have_their_own_advice() {
+    let advice = |code, kind| super::health::dtc_safety(code, "", kind);
+    assert!(
+        advice("C0044", "stored")
+            .unwrap()
+            .contains("nicht weiterfahren")
+    );
+    assert!(
+        advice("C0051", "stored")
+            .unwrap()
+            .starts_with("Vorsichtig fahren")
+    );
+    assert!(
+        advice("C0051", "intermittent")
+            .unwrap()
+            .starts_with("Kann warten, solange")
+    );
+    assert!(advice("B0001", "permanent").unwrap().contains("Unfall"));
+    assert_eq!(advice("P0300", "stored"), None);
+}
+
 #[test]
 fn after_clearing_the_car_tells_what_it_has_tested() {
     let (mut worker, sink) = demo_worker();
@@ -2269,6 +2292,32 @@ impl caruspex_protocols::VagDiagnosis for ScanCar {
     }
 }
 
+/// How many units answered, and how many of them with entries.
+fn scanned(worker: &mut Worker, car: &mut ScanCar) -> (i32, i32) {
+    let (present, with_faults, silence) = worker.scan_vag_units(car, 0);
+    let nobody = present == 0 && !car.tries.is_empty();
+    assert_eq!(silence, if nobody { "does not answer" } else { "" });
+    (present, with_faults)
+}
+
+/// Issue 356: the cable cannot be opened. The page and the report learn why
+/// from the end of the scan, not only the log.
+#[test]
+fn a_kkl_scan_without_a_cable_says_why() {
+    let (mut worker, sink) = bare_worker();
+    worker.handle(Job::ScanAllEcus {
+        device: "no-such-port".into(),
+        clear_attempts: 0,
+    });
+    let events = sink.take();
+    let finished = &Collect::named(&events, "scan_finished")[0];
+    assert_eq!(finished["present"], 0);
+    assert_eq!(finished["cancelled"], false);
+    let error = finished["error"].as_str().unwrap();
+    assert!(!error.is_empty());
+    assert_eq!(Collect::named(&events, "kkl_message")[0]["message"], error);
+}
+
 /// The addresses of the `scan_ecu_result` rows that answered, in order.
 fn answered_rows(events: &[(String, Value)]) -> Vec<i64> {
     Collect::named(events, "scan_ecu_result")
@@ -2287,7 +2336,7 @@ fn the_kkl_scan_asks_silent_units_again_at_the_end() {
     let (mut worker, sink) = bare_worker();
     let total = caruspex_protocols::kwp1281::known_ecus().len();
     let mut car = ScanCar::new(&[0x01, 0x03, 0x08, 0x15], &[0x01, 0x03, 0x08], true);
-    assert_eq!(worker.scan_vag_units(&mut car, 0), (4, 0));
+    assert_eq!(scanned(&mut worker, &mut car), (4, 0));
     assert_eq!(car.retried, [(0x01, 10400), (0x03, 10400), (0x08, 4800)]);
     assert_eq!(car.tries.len(), total + 3);
     assert_eq!(car.tries[total..], [0x01, 0x03, 0x08]);
@@ -2315,21 +2364,21 @@ fn the_kkl_scan_retries_nothing_when_nothing_answered() {
     let total = caruspex_protocols::kwp1281::known_ecus().len();
 
     let mut silent_car = ScanCar::new(&[], &[], true);
-    assert_eq!(worker.scan_vag_units(&mut silent_car, 0), (0, 0));
+    assert_eq!(scanned(&mut worker, &mut silent_car), (0, 0));
     assert!(silent_car.retried.is_empty());
     assert_eq!(silent_car.tries.len(), total);
 
     // None of the three there at all: one more try each, the seven other
     // absent units none.
     let mut no_engine = ScanCar::new(&[0x15], &[], true);
-    assert_eq!(worker.scan_vag_units(&mut no_engine, 0), (1, 0));
+    assert_eq!(scanned(&mut worker, &mut no_engine), (1, 0));
     assert_eq!(no_engine.retried.len(), 3);
     assert_eq!(no_engine.tries.len(), total + 3);
     sink.take();
 
     let mut cancelled = ScanCar::new(&[0x01, 0x03, 0x15], &[0x01, 0x03], true);
     worker.cancel.store(true, Ordering::SeqCst);
-    assert_eq!(worker.scan_vag_units(&mut cancelled, 0), (0, 0));
+    assert_eq!(scanned(&mut worker, &mut cancelled), (0, 0));
     assert!(cancelled.tries.is_empty());
     assert!(cancelled.retried.is_empty());
 }
@@ -2341,7 +2390,7 @@ fn the_kkl_scan_has_no_second_round_over_tp20() {
     let (mut worker, sink) = bare_worker();
     let total = caruspex_protocols::kwp1281::known_ecus().len();
     let mut car = ScanCar::new(&[0x01, 0x03, 0x15], &[0x01, 0x03], false);
-    assert_eq!(worker.scan_vag_units(&mut car, 0), (1, 0));
+    assert_eq!(scanned(&mut worker, &mut car), (1, 0));
     assert_eq!(car.tries.len(), total);
     let events = sink.take();
     assert_eq!(Collect::named(&events, "scan_progress").len(), total);

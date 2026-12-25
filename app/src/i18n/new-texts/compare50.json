@@ -369,29 +369,6 @@
  },
  {
   "context": "caruspex::ComparePage",
-  "de": "Noch nichts zu vergleichen",
-  "en": "Nothing to compare yet",
-  "tr": {
-   "es": "Todavía no hay nada que comparar",
-   "fr": "Rien à comparer pour l'instant",
-   "pt": "Ainda não há nada para comparar",
-   "it": "Ancora niente da confrontare",
-   "nl": "Nog niets te vergelijken",
-   "pl": "Nie ma jeszcze czego porównać",
-   "cs": "Zatím není co porovnat",
-   "ru": "Пока нечего сравнивать",
-   "uk": "Поки нема чого порівнювати",
-   "tr": "Henüz karşılaştırılacak bir şey yok",
-   "ar": "لا يوجد ما يُقارن بعد",
-   "hi": "अभी तुलना के लिए कुछ नहीं",
-   "zh": "还没有可对比的内容",
-   "ja": "まだ比べるものがありません",
-   "ko": "아직 비교할 것이 없어요",
-   "id": "Belum ada yang dibandingkan"
-  }
- },
- {
-  "context": "caruspex::ComparePage",
   "de": "Es gehen Mitschnitte der Verbindung, die CSV der Live-Werte und die CSV von caruspex_cli log. Am meisten sagen zwei Fahrten auf derselben Strecke mit warmem Motor.",
   "en": "Recordings of the connection, the CSV of the live values and the CSV of caruspex_cli log all work. Two drives on the same road with a warm engine say the most.",
   "tr": {

@@ -6,7 +6,8 @@ import { Icon } from "../../components/Icon";
 import { Button, cx } from "../../components/ui";
 import { t, translator } from "../../i18n";
 import { ACCESS } from "../../lib/access";
-import { isMobileApp } from "../../lib/platform";
+import { noKLineCable } from "../../lib/platform";
+import { cableNote } from "../../state/kLine";
 import { useGarage } from "../../state/garage";
 import { useSettings } from "../../state/session";
 import { garageWithoutCan, type Mode } from "./shared";
@@ -118,8 +119,11 @@ export function VehiclePicker({
           />
         </label>
       </div>
-      <div className="hint">{profileNote}</div>
-      {bmwKline && mode !== "bmw" && !isMobileApp ? (
+      <div className="hint">
+        {profileNote}
+        {bmwKline ? cableNote() : null}
+      </div>
+      {bmwKline && mode !== "bmw" && !noKLineCable ? (
         <Button variant="ghost" icon="car" className="connect-bmw" onClick={() => setMode("bmw")}>
           {tbmw("Alle Steuergeräte über K+DCAN oder KKL")}
         </Button>

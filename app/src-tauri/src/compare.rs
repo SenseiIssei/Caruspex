@@ -1,8 +1,11 @@
-//! Two saved drives next to each other: reads both files and hands the page
-//! the values they share. Works on files only and never reaches the car.
+//! Saved drives: one over time, or two next to each other. Reads the files
+//! and hands the page a few points per value. Works on files only and never
+//! reaches the car.
 
+use std::collections::BTreeSet;
 use std::path::Path;
 
+use caruspex_analysis::drive_trace::DriveTraces;
 use caruspex_analysis::trip_compare::{Axis, Difference, Drive, compare};
 use caruspex_data::pids::{PidValueSpec, find_pid};
 use caruspex_i18n::l;
@@ -14,14 +17,24 @@ use serde_json::{Value, json};
 /// odometer.
 const RUNS_ON: [i32; 9] = [0x1F, 0x21, 0x2F, 0x30, 0x31, 0x4D, 0x4E, 0x7F, 0xA6];
 
-/// The value behind a live key, if a mean over a drive makes sense for it.
-fn comparable(key: i32) -> Option<&'static PidValueSpec> {
-    let pid = key & 0xFF;
-    if !(0..0x1_0000).contains(&key) || RUNS_ON.contains(&pid) {
+/// The value behind a live key, if it is a number.
+fn measured(key: i32) -> Option<&'static PidValueSpec> {
+    if !(0..0x1_0000).contains(&key) {
         return None;
     }
-    let value = find_pid(pid)?.values.iter().find(|v| v.key == key)?;
+    let value = find_pid(key & 0xFF)?.values.iter().find(|v| v.key == key)?;
     value.text.is_none().then_some(value)
+}
+
+/// The same, if a mean over a drive makes sense for it.
+fn comparable(key: i32) -> Option<&'static PidValueSpec> {
+    measured(key).filter(|_| !RUNS_ON.contains(&(key & 0xFF)))
+}
+
+fn file_name(path: &Path) -> String {
+    path.file_name()
+        .map(|n| n.to_string_lossy().into_owned())
+        .unwrap_or_default()
 }
 
 fn axis_of(name: &str) -> Axis {
@@ -40,10 +53,7 @@ fn load(path: &str, axis: Axis) -> Result<(Drive, Value), String> {
         drive.add(&frame.values);
         times = Some((times.map_or(frame.t, |(from, _)| from), frame.t));
     })?;
-    let file = path
-        .file_name()
-        .map(|n| n.to_string_lossy().into_owned())
-        .unwrap_or_default();
+    let file = file_name(path);
     if drive.rounds == 0 {
         let text = l(
             "Darin stehen keine Live-Werte, die sich so ausrichten lassen.",
@@ -85,6 +95,60 @@ pub fn compare_json(a: &str, b: &str, axis: &str) -> Result<Value, String> {
     });
     let values: Vec<Value> = found.iter().filter_map(row).collect();
     Ok(json!({ "a": info_a, "b": info_b, "values": values }))
+}
+
+/// One drive over time, `from` and `to` in seconds since its start. Values
+/// of the user's own packs have no name behind their number and are only
+/// counted.
+pub fn view_json(path: &str, from: Option<f64>, to: Option<f64>) -> Result<Value, String> {
+    let path = Path::new(path);
+    let from = from.filter(|v| v.is_finite()).unwrap_or(0.0).max(0.0);
+    let to = to.filter(|v| v.is_finite()).unwrap_or(f64::INFINITY);
+    let mut drive = DriveTraces::new(from, to);
+    let mut unnamed = BTreeSet::new();
+    read_drive(path, |frame| {
+        let named = frame.values.into_iter().filter(|&(key, _)| {
+            if key >= 0x1_0000 {
+                unnamed.insert(key);
+            }
+            measured(key).is_some()
+        });
+        drive.add(frame.t, named);
+    })?;
+    drive.finish();
+    let round = |v: f64| (v * 1000.0).round() / 1000.0;
+    let values: Vec<Value> = drive
+        .traces
+        .iter()
+        .filter_map(|(&key, trace)| {
+            let spec = measured(key)?;
+            let points = trace.points();
+            Some(json!({
+                "key": key,
+                "name": spec.name,
+                "unit": spec.unit,
+                "displayMin": spec.display_min,
+                "displayMax": spec.display_max,
+                "low": trace.low.1,
+                "lowAt": round(trace.low.0),
+                "mean": trace.mean(),
+                "high": trace.high.1,
+                "highAt": round(trace.high.0),
+                "times": points.iter().map(|p| round(p.0)).collect::<Vec<_>>(),
+                "values": points.iter().map(|p| round(p.1)).collect::<Vec<_>>(),
+            }))
+        })
+        .collect();
+    let seconds = drive.seconds();
+    Ok(json!({
+        "file": file_name(path),
+        "seconds": seconds,
+        "rounds": drive.rounds,
+        "from": from.min(seconds),
+        "to": to.min(seconds),
+        "unnamed": unnamed.len(),
+        "values": values,
+    }))
 }
 
 #[cfg(test)]
@@ -149,5 +213,43 @@ mod tests {
         );
         // No load in the files: said so, with the name of the file.
         assert!(load.unwrap_err().contains("compare-a.jsonl"));
+    }
+
+    #[test]
+    fn one_drive_is_shown_over_time_and_in_parts() {
+        let path = recording("view", 0.0);
+        let file = path.to_str().unwrap();
+        let all = view_json(file, None, None).unwrap();
+        let values = all["values"].as_array().unwrap();
+        let of = |key: i32| values.iter().find(|v| v["key"] == key).unwrap();
+        let rpm = of(0x0C);
+        assert!(all["seconds"].as_f64().unwrap() > 390.0);
+        assert_eq!(all["unnamed"], 0);
+        assert_eq!(
+            rpm["times"].as_array().unwrap().len(),
+            rpm["values"].as_array().unwrap().len()
+        );
+        assert!(rpm["high"].as_f64().unwrap() > 3000.0);
+        // The time since the start is no use in a comparison, but it is here.
+        assert!(of(0x1F)["high"].as_f64().unwrap() > 390.0);
+
+        let part = view_json(file, Some(100.0), Some(120.0)).unwrap();
+        assert_eq!(part["seconds"], all["seconds"]);
+        for value in part["values"].as_array().unwrap() {
+            for t in value["times"].as_array().unwrap() {
+                assert!((100.0..=120.0).contains(&t.as_f64().unwrap()));
+            }
+        }
+        std::fs::remove_file(&path).unwrap();
+    }
+
+    #[test]
+    fn a_file_without_live_values_has_nothing_to_draw() {
+        let path = std::env::temp_dir().join(format!("caruspex-{}-none.csv", std::process::id()));
+        std::fs::write(&path, "Sekunden;PID;Messwert;Wert;Einheit\n").unwrap();
+        let empty = view_json(path.to_str().unwrap(), None, None).unwrap();
+        assert_eq!(empty["values"], json!([]));
+        assert_eq!(empty["seconds"], 0.0);
+        std::fs::remove_file(&path).unwrap();
     }
 }

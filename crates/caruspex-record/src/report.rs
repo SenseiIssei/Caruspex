@@ -51,6 +51,10 @@ pub struct ProblemReport {
     pub words: String,
     /// How the adapter is reached: "serial", "ble", "tcp"...
     pub link: String,
+    /// Whether an adapter was connected: "yes" or "no".
+    pub connected: String,
+    /// What the last search found, in numbers only: "0 of 17 control units".
+    pub found: String,
     /// What the adapter calls itself: "ELM327 v1.5".
     pub adapter: String,
     pub protocol: String,
@@ -148,6 +152,8 @@ impl ProblemReport {
             ("error", clean(&self.error, ERROR)),
             ("words", clean(&self.words, WORDS)),
             ("link", code(&self.link)),
+            ("connected", code(&self.connected)),
+            ("found", clean(&self.found, SHORT)),
             ("adapter", clean(&self.adapter, SHORT)),
             ("protocol", clean(&self.protocol, SHORT)),
             ("brand", clean(&self.brand, SHORT)),

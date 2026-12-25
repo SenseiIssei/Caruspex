@@ -11,12 +11,13 @@ import { confirm, Modal } from "../components/Modal";
 import { Button, Card, Check, FieldLabel, NumberInput, Page, PageHeader, Segmented, Select, TextInput } from "../components/ui";
 import { LANGUAGES, locale, t, translator } from "../i18n";
 import { FONT_SCALES, setFontScale, setHighContrast } from "../lib/access";
-import { isIos, isMobileApp } from "../lib/platform";
+import { isIos, isMobileApp, noKLineCable } from "../lib/platform";
 import { setAppearance, type Appearance } from "../lib/theme";
 import { CURRENCIES, setUnits } from "../lib/units";
 import { deleteAllData, restart } from "../state/deleteData";
 import { useStore } from "../lib/store";
 import { MyReports } from "../shell/ProblemDialog";
+import { proHintOnPhone, useKLinePages } from "../state/kLine";
 import { problemStore, reportProblem } from "../state/problem";
 import { openSetup } from "../state/setup";
 import { applySettings, setProMode, useProMode, useSettings } from "../state/session";
@@ -141,6 +142,7 @@ function LicencesDialog({ onClose }: { onClose: () => void }) {
 export default function SettingsPage() {
   const values = useSettings();
   const pro = useProMode();
+  const kLine = useKLinePages();
   // The path field reports on leaving it (editingFinished), not per key.
   const [logPath, setLogPath] = useState(values.logPath);
   useEffect(() => setLogPath(values.logPath), [values.logPath]);
@@ -292,13 +294,15 @@ export default function SettingsPage() {
           />
         </Full>
         <Hint>
-          {pro
-            ? tr(
-                "Profis sehen alles: Live-Werte, Messungen, alle Steuergeräte, KKL, Anpassung und Stellglieder, Drosselklappe, Rohbefehle und Adressen.",
-              )
-            : tr(
-                "Einsteiger sehen nur die Seiten für den Alltag. Live-Werte, Messungen, alle Steuergeräte, KKL, Anpassung, Drosselklappe, Rohbefehle und das Wissen kommen mit dem Profimodus.",
-              )}
+          {noKLineCable
+            ? proHintOnPhone(pro)
+            : pro
+              ? tr(
+                  "Profis sehen alles: Live-Werte, Messungen, alle Steuergeräte, KKL, Anpassung und Stellglieder, Drosselklappe, Rohbefehle und Adressen.",
+                )
+              : tr(
+                  "Einsteiger sehen nur die Seiten für den Alltag. Live-Werte, Messungen, alle Steuergeräte, KKL, Anpassung, Drosselklappe, Rohbefehle und das Wissen kommen mit dem Profimodus.",
+                )}
         </Hint>
         <Full>
           <Button icon="sparkles" onClick={() => openSetup()}>
@@ -440,7 +444,7 @@ export default function SettingsPage() {
         </Full>
       </Group>
 
-      {pro && !isIos ? (
+      {pro && kLine ? (
         <Group title={tr("K-Line und KKL-Kabel")}>
           <Row label={tr("Voreingestelltes Steuergerät")}>
             <Select value={pick(ecuOptions, values.kklEcuAddress)} options={ecuOptions} onChange={(v) => change({ kklEcuAddress: v })} />

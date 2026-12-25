@@ -471,14 +471,14 @@ pub static DETAILS: &[Detail] = &[
     },
     // 66: wheel_speed
     Detail {
-        advice: Text::new("Die normale Bremse funktioniert weiter, ABS und ESP sind aber wahrscheinlich abgeschaltet. Vorsichtig fahren, besonders bei Nässe und Glätte, und bald prüfen lassen.", "The normal brakes still work, but ABS and stability control are probably switched off. Drive carefully, especially in wet or icy conditions, and have it checked soon."),
+        advice: Text::new("Die normale Bremse funktioniert meist weiter, sicher sagen kann das der Fehlercode nicht. ABS und ESP sind wahrscheinlich abgeschaltet. Vorsichtig fahren, besonders bei Nässe und Glätte, und bald prüfen lassen. Fühlt sich das Bremspedal anders an als sonst, nicht weiterfahren.", "The normal brakes usually still work, but the code cannot tell for certain. ABS and stability control are probably switched off. Drive carefully, especially in wet or icy conditions, and have it checked soon. If the brake pedal feels different from usual, do not drive on."),
         causes: Text::new("Raddrehzahlsensor verschmutzt oder defekt\nKabel am Rad beschädigt (Steinschlag, Marder, Bruch beim Einfedern)\nGeberring oder Magnetring im Radlager beschädigt oder verschmutzt\nRadlager mit Spiel", "Dirty or faulty wheel speed sensor\nDamaged cable at the wheel (stone chips, martens, broken by suspension movement)\nDamaged or dirty tone ring or magnetic ring in the wheel bearing\nWorn wheel bearing with play"),
         checks: Text::new("Kabel am betroffenen Rad bis zum Stecker ansehen\nNach einem Radlagertausch: ist der Magnetring richtig herum eingebaut?", "Follow the cable at the affected wheel up to its connector and inspect it\nAfter a wheel bearing replacement: was the magnetic ring fitted the right way round?"),
         cost: CostClass::Cheap,
     },
     // 67: abs_unit
     Detail {
-        advice: Text::new("Die normale Bremse funktioniert weiter, ABS und ESP sind aber wahrscheinlich abgeschaltet. Vorsichtig fahren und bald prüfen lassen. Fühlt sich das Bremspedal anders an als sonst, nicht weiterfahren.", "The normal brakes still work, but ABS and stability control are probably switched off. Drive carefully and have it checked soon. If the brake pedal feels different from usual, do not drive on."),
+        advice: Text::new("Die normale Bremse funktioniert meist weiter, sicher sagen kann das der Fehlercode nicht. ABS und ESP sind wahrscheinlich abgeschaltet. Vorsichtig fahren und bald prüfen lassen. Fühlt sich das Bremspedal anders an als sonst, nicht weiterfahren.", "The normal brakes usually still work, but the code cannot tell for certain. ABS and stability control are probably switched off. Drive carefully and have it checked soon. If the brake pedal feels different from usual, do not drive on."),
         causes: Text::new("ABS-Hydraulikeinheit oder Pumpe defekt\nSicherung oder Relais\nStecker am ABS-Steuergerät korrodiert\nSpannungsversorgung, schwache Batterie", "Faulty ABS hydraulic unit or pump\nFuse or relay\nCorroded ABS control unit connector\nPower supply, weak battery"),
         checks: Text::new("Sicherungen für ABS prüfen\nBatteriespannung prüfen", "Check the ABS fuses\nCheck the battery voltage"),
         cost: CostClass::Expensive,
