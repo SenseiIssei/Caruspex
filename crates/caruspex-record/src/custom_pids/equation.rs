@@ -1,7 +1,9 @@
 //! Torque equations: the parser into a small tree and its evaluation on the
 //! bytes of an answer.
 
+use std::collections::{HashMap, VecDeque};
 use std::sync::Arc;
+use std::time::Instant;
 
 use caruspex_i18n::l;
 
@@ -39,6 +41,38 @@ enum Op {
     Named,
     /// [22C218]
     PidRef,
+    Avg,
+    Ravg,
+    Tavg,
+    Ewmaf,
+    Rdly,
+    Tdly,
+    Tot,
+    Integral,
+    Rate,
+    Rmin,
+    Rmax,
+    Slew,
+}
+
+impl Op {
+    fn is_stateful(self) -> bool {
+        matches!(
+            self,
+            Self::Avg
+                | Self::Ravg
+                | Self::Tavg
+                | Self::Ewmaf
+                | Self::Rdly
+                | Self::Tdly
+                | Self::Tot
+                | Self::Integral
+                | Self::Rate
+                | Self::Rmin
+                | Self::Rmax
+                | Self::Slew
+        )
+    }
 }
 
 /// Other values an equation can use besides the bytes of its own answer.
@@ -71,76 +105,156 @@ impl EquationValues for NoValues {
 struct FunctionSpec {
     name: &'static str,
     op: Op,
-    arguments: usize,
+    min_args: usize,
+    max_args: usize,
+}
+
+impl FunctionSpec {
+    const fn fixed(name: &'static str, op: Op, arguments: usize) -> Self {
+        Self {
+            name,
+            op,
+            min_args: arguments,
+            max_args: arguments,
+        }
+    }
+
+    const fn range(name: &'static str, op: Op, min_args: usize, max_args: usize) -> Self {
+        Self {
+            name,
+            op,
+            min_args,
+            max_args,
+        }
+    }
 }
 
 const FUNCTIONS: &[FunctionSpec] = &[
-    FunctionSpec {
-        name: "SIGNED",
-        op: Op::Signed8,
-        arguments: 1,
-    },
-    FunctionSpec {
-        name: "SIGNED8",
-        op: Op::Signed8,
-        arguments: 1,
-    },
-    FunctionSpec {
-        name: "SIGNED16",
-        op: Op::Signed16,
-        arguments: 1,
-    },
-    FunctionSpec {
-        name: "SIGNED24",
-        op: Op::Signed24,
-        arguments: 1,
-    },
-    FunctionSpec {
-        name: "SIGNED32",
-        op: Op::Signed32,
-        arguments: 1,
-    },
-    FunctionSpec {
-        name: "INT16",
-        op: Op::Int16,
-        arguments: 2,
-    },
-    FunctionSpec {
-        name: "INT24",
-        op: Op::Int24,
-        arguments: 3,
-    },
-    FunctionSpec {
-        name: "INT32",
-        op: Op::Int32,
-        arguments: 4,
-    },
-    FunctionSpec {
-        name: "MIN",
-        op: Op::Min,
-        arguments: 2,
-    },
-    FunctionSpec {
-        name: "MAX",
-        op: Op::Max,
-        arguments: 2,
-    },
-    FunctionSpec {
-        name: "ABS",
-        op: Op::Abs,
-        arguments: 1,
-    },
-    FunctionSpec {
-        name: "INT",
-        op: Op::Int,
-        arguments: 1,
-    },
-    FunctionSpec {
-        name: "BIT",
-        op: Op::Bit,
-        arguments: 2,
-    },
+    FunctionSpec::fixed("SIGNED", Op::Signed8, 1),
+    FunctionSpec::fixed("SIGNED8", Op::Signed8, 1),
+    FunctionSpec::fixed("SIGNED16", Op::Signed16, 1),
+    FunctionSpec::fixed("SIGNED24", Op::Signed24, 1),
+    FunctionSpec::fixed("SIGNED32", Op::Signed32, 1),
+    FunctionSpec::fixed("INT16", Op::Int16, 2),
+    FunctionSpec::fixed("INT24", Op::Int24, 3),
+    FunctionSpec::fixed("INT32", Op::Int32, 4),
+    FunctionSpec::fixed("MIN", Op::Min, 2),
+    FunctionSpec::fixed("MAX", Op::Max, 2),
+    FunctionSpec::fixed("ABS", Op::Abs, 1),
+    FunctionSpec::fixed("INT", Op::Int, 1),
+    FunctionSpec::fixed("BIT", Op::Bit, 2),
+    FunctionSpec::fixed("AVG", Op::Avg, 2),
+    FunctionSpec::fixed("RAVG", Op::Ravg, 1),
+    FunctionSpec::fixed("TAVG", Op::Tavg, 2),
+    FunctionSpec::fixed("EWMAF", Op::Ewmaf, 2),
+    FunctionSpec::fixed("RDLY", Op::Rdly, 2),
+    FunctionSpec::fixed("TDLY", Op::Tdly, 2),
+    FunctionSpec::fixed("TOT", Op::Tot, 2),
+    FunctionSpec::fixed("INTEGRAL", Op::Integral, 1),
+    FunctionSpec::fixed("RATE", Op::Rate, 1),
+    FunctionSpec::range("RMIN", Op::Rmin, 1, 2),
+    FunctionSpec::range("RMAX", Op::Rmax, 1, 2),
+    FunctionSpec::fixed("SLEW", Op::Slew, 2),
 ];
+
+/// Upper bound on sample-count ring buffers (`AVG`, `RDLY`) so a bad CSV
+/// cannot allocate unbounded memory.
+const MAX_WINDOW_SAMPLES: usize = 1024;
+/// Upper bound on timestamped sliding-window queues (`TOT`, `RMIN`, `RMAX`).
+const MAX_TIME_QUEUE: usize = 1024;
+
+#[derive(Clone, Debug)]
+enum SlotState {
+    Avg(VecDeque<f64>),
+    Ravg {
+        mean: f64,
+        count: u64,
+    },
+    Tavg {
+        value: f64,
+        last_time: f64,
+    },
+    Ewmaf {
+        value: f64,
+    },
+    Rdly(VecDeque<f64>),
+    Tdly {
+        initial: f64,
+        first_time: f64,
+    },
+    Tot {
+        total: f64,
+        last_time: f64,
+        segments: VecDeque<(f64, f64)>,
+    },
+    Integral {
+        acc: f64,
+        prev: f64,
+        last_time: f64,
+    },
+    Rate {
+        prev: f64,
+        last_time: f64,
+    },
+    Rmin {
+        best: f64,
+        samples: VecDeque<(f64, f64)>,
+    },
+    Rmax {
+        best: f64,
+        samples: VecDeque<(f64, f64)>,
+    },
+    Slew {
+        value: f64,
+        last_time: f64,
+    },
+}
+
+/// Cross-round state for stateful equation functions (`AVG`, `RAVG`, `TAVG`,
+/// `EWMAF`, `RDLY`, `TDLY`, `TOT`, `INTEGRAL`, `RATE`, `RMIN`, `RMAX`,
+/// `SLEW`), keyed by `(pid_key, node_index)`.
+#[derive(Debug)]
+pub struct EquationState {
+    origin: Instant,
+    slots: HashMap<(i32, usize), SlotState>,
+}
+
+impl Default for EquationState {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl EquationState {
+    pub fn new() -> Self {
+        Self {
+            origin: Instant::now(),
+            slots: HashMap::new(),
+        }
+    }
+
+    /// Monotonic elapsed seconds since this state was created.
+    pub fn elapsed_secs(&self) -> f64 {
+        self.origin.elapsed().as_secs_f64()
+    }
+
+    /// Clears all history across every PID (disconnect, vehicle switch, or
+    /// custom PID list reload).
+    pub fn reset_all(&mut self) {
+        self.slots.clear();
+    }
+
+    /// Clears all stateful slots for one PID so its next evaluation starts
+    /// from scratch, ignoring older history.
+    pub fn reset_pid(&mut self, pid_key: i32) {
+        self.slots.retain(|&(key, _), _| key != pid_key);
+    }
+
+    /// Whether no stateful slots are currently stored.
+    pub fn is_empty(&self) -> bool {
+        self.slots.is_empty()
+    }
+}
 
 /// Deeper than any sensible equation, shallow enough for the stack.
 const MAX_DEPTH: i32 = 64;
@@ -720,7 +834,7 @@ impl<'a> Parser<'a> {
                     "Missing closing parenthesis",
                 ));
             }
-            if call.args.len() != spec.arguments {
+            if call.args.len() < spec.min_args || call.args.len() > spec.max_args {
                 self.pos = start;
                 return self.fail(l(
                     "Falsche Anzahl von Argumenten",
@@ -745,6 +859,9 @@ struct Evaluator<'a> {
     program: &'a Program,
     data: &'a [u8],
     values: &'a dyn EquationValues,
+    state: Option<&'a mut EquationState>,
+    pid_key: i32,
+    now_secs: f64,
 }
 
 type Evaluated = Result<f64, String>;
@@ -786,7 +903,7 @@ fn shift_count(v: f64) -> Result<i32, String> {
 }
 
 impl Evaluator<'_> {
-    fn join_bytes(&self, node: &Node) -> Evaluated {
+    fn join_bytes(&mut self, node: &Node) -> Evaluated {
         let mut total = 0.0;
         for &arg in &node.args {
             let b = self.eval(arg)?;
@@ -796,7 +913,7 @@ impl Evaluator<'_> {
         Ok(total)
     }
 
-    fn eval(&self, index: usize) -> Evaluated {
+    fn eval(&mut self, index: usize) -> Evaluated {
         let node = &self.program.nodes[index];
         match node.op {
             Op::Number => return Ok(node.number),
@@ -850,6 +967,7 @@ impl Evaluator<'_> {
             Op::Abs => return Ok(self.eval(node.args[0])?.abs()),
             Op::Int => return Ok(self.eval(node.args[0])?.trunc()),
             Op::Lookup => return self.lookup(node),
+            op if op.is_stateful() => return self.eval_stateful(index, node),
             _ => {}
         }
         // Everything else takes two arguments.
@@ -897,7 +1015,352 @@ impl Evaluator<'_> {
         }
     }
 
-    fn lookup_result(&self, value: LookupValue, input: f64) -> Evaluated {
+    fn eval_stateful(&mut self, index: usize, node: &Node) -> Evaluated {
+        let non_finite = || {
+            fail(
+                "Ergebnis ist keine endliche Zahl.",
+                "Result is not a finite number.",
+            )
+        };
+        let (param, val) = if node.args.len() == 1 {
+            let v = self.eval(node.args[0])?;
+            if !v.is_finite() {
+                return Err(non_finite());
+            }
+            (0.0, v)
+        } else {
+            let p = self.eval(node.args[0])?;
+            let v = self.eval(node.args[1])?;
+            if !p.is_finite() || !v.is_finite() {
+                return Err(non_finite());
+            }
+            (p, v)
+        };
+
+        let Some(state) = self.state.as_deref_mut() else {
+            // Stateless fallback (e.g. one-shot scan): first-sample semantics.
+            return Ok(match node.op {
+                Op::Tot | Op::Integral | Op::Rate => 0.0,
+                _ => val,
+            });
+        };
+
+        let key = (self.pid_key, index);
+        let now = self.now_secs;
+
+        match node.op {
+            Op::Avg => {
+                let cap = param.clamp(1.0, MAX_WINDOW_SAMPLES as f64).trunc() as usize;
+                let slot = state
+                    .slots
+                    .entry(key)
+                    .or_insert_with(|| SlotState::Avg(VecDeque::new()));
+                if !matches!(slot, SlotState::Avg(_)) {
+                    *slot = SlotState::Avg(VecDeque::new());
+                }
+                let SlotState::Avg(buf) = slot else {
+                    unreachable!()
+                };
+                buf.push_back(val);
+                while buf.len() > cap {
+                    buf.pop_front();
+                }
+                let sum: f64 = buf.iter().sum();
+                Ok(sum / buf.len() as f64)
+            }
+            Op::Ravg => {
+                let slot = state.slots.entry(key).or_insert(SlotState::Ravg {
+                    mean: 0.0,
+                    count: 0,
+                });
+                if !matches!(slot, SlotState::Ravg { .. }) {
+                    *slot = SlotState::Ravg {
+                        mean: 0.0,
+                        count: 0,
+                    };
+                }
+                let SlotState::Ravg { mean, count } = slot else {
+                    unreachable!()
+                };
+                *count = count.saturating_add(1);
+                *mean += (val - *mean) / (*count as f64);
+                Ok(*mean)
+            }
+            Op::Tavg => {
+                let tau = param;
+                match state.slots.get_mut(&key) {
+                    Some(SlotState::Tavg { value, last_time }) if tau > 0.0 => {
+                        let dt = (now - *last_time).max(0.0);
+                        if dt > 0.0 {
+                            let alpha = 1.0 - (-dt / tau).exp();
+                            *value += alpha * (val - *value);
+                        }
+                        *last_time = now;
+                        Ok(*value)
+                    }
+                    _ => {
+                        state.slots.insert(
+                            key,
+                            SlotState::Tavg {
+                                value: val,
+                                last_time: now,
+                            },
+                        );
+                        Ok(val)
+                    }
+                }
+            }
+            Op::Ewmaf => {
+                let w = param.clamp(0.0, 1.0);
+                match state.slots.get_mut(&key) {
+                    Some(SlotState::Ewmaf { value }) => {
+                        *value = w * val + (1.0 - w) * *value;
+                        Ok(*value)
+                    }
+                    _ => {
+                        state.slots.insert(key, SlotState::Ewmaf { value: val });
+                        Ok(val)
+                    }
+                }
+            }
+            Op::Rdly => {
+                let delay = param.clamp(0.0, MAX_WINDOW_SAMPLES as f64).trunc() as usize;
+                if delay == 0 {
+                    state
+                        .slots
+                        .insert(key, SlotState::Rdly(VecDeque::from([val])));
+                    return Ok(val);
+                }
+                let slot = state
+                    .slots
+                    .entry(key)
+                    .or_insert_with(|| SlotState::Rdly(VecDeque::new()));
+                if !matches!(slot, SlotState::Rdly(_)) {
+                    *slot = SlotState::Rdly(VecDeque::new());
+                }
+                let SlotState::Rdly(buf) = slot else {
+                    unreachable!()
+                };
+                buf.push_back(val);
+                while buf.len() > delay + 1 {
+                    buf.pop_front();
+                }
+                Ok(buf.front().copied().unwrap_or(val))
+            }
+            Op::Tdly => {
+                let delay = param.max(0.0);
+                match state.slots.get_mut(&key) {
+                    Some(SlotState::Tdly {
+                        initial,
+                        first_time,
+                    }) => {
+                        if now - *first_time < delay {
+                            Ok(*initial)
+                        } else {
+                            Ok(val)
+                        }
+                    }
+                    _ => {
+                        state.slots.insert(
+                            key,
+                            SlotState::Tdly {
+                                initial: val,
+                                first_time: now,
+                            },
+                        );
+                        Ok(val)
+                    }
+                }
+            }
+            Op::Tot => {
+                let window = param;
+                match state.slots.get_mut(&key) {
+                    Some(SlotState::Tot {
+                        total,
+                        last_time,
+                        segments,
+                    }) => {
+                        let dt = (now - *last_time).max(0.0);
+                        if val != 0.0 && dt > 0.0 {
+                            *total += dt;
+                            segments.push_back((*last_time, now));
+                            while segments.len() > MAX_TIME_QUEUE {
+                                segments.pop_front();
+                            }
+                        }
+                        *last_time = now;
+                        if window <= 0.0 {
+                            Ok(*total)
+                        } else {
+                            let cutoff = now - window;
+                            while segments.front().is_some_and(|&(_, end)| end <= cutoff) {
+                                segments.pop_front();
+                            }
+                            let sum: f64 = segments
+                                .iter()
+                                .map(|&(start, end)| (end - start.max(cutoff)).max(0.0))
+                                .sum();
+                            Ok(sum)
+                        }
+                    }
+                    _ => {
+                        state.slots.insert(
+                            key,
+                            SlotState::Tot {
+                                total: 0.0,
+                                last_time: now,
+                                segments: VecDeque::new(),
+                            },
+                        );
+                        Ok(0.0)
+                    }
+                }
+            }
+            Op::Integral => match state.slots.get_mut(&key) {
+                Some(SlotState::Integral {
+                    acc,
+                    prev,
+                    last_time,
+                }) => {
+                    let dt = (now - *last_time).max(0.0);
+                    if dt > 0.0 {
+                        *acc += 0.5 * (*prev + val) * dt;
+                    }
+                    *prev = val;
+                    *last_time = now;
+                    Ok(*acc)
+                }
+                _ => {
+                    state.slots.insert(
+                        key,
+                        SlotState::Integral {
+                            acc: 0.0,
+                            prev: val,
+                            last_time: now,
+                        },
+                    );
+                    Ok(0.0)
+                }
+            },
+            Op::Rate => match state.slots.get_mut(&key) {
+                Some(SlotState::Rate { prev, last_time }) => {
+                    let dt = now - *last_time;
+                    let rate = if dt > 0.0 { (val - *prev) / dt } else { 0.0 };
+                    *prev = val;
+                    *last_time = now;
+                    Ok(rate)
+                }
+                _ => {
+                    state.slots.insert(
+                        key,
+                        SlotState::Rate {
+                            prev: val,
+                            last_time: now,
+                        },
+                    );
+                    Ok(0.0)
+                }
+            },
+            Op::Rmin => {
+                let window = param;
+                let slot = state.slots.entry(key).or_insert_with(|| SlotState::Rmin {
+                    best: val,
+                    samples: VecDeque::new(),
+                });
+                if !matches!(slot, SlotState::Rmin { .. }) {
+                    *slot = SlotState::Rmin {
+                        best: val,
+                        samples: VecDeque::new(),
+                    };
+                }
+                let SlotState::Rmin { best, samples } = slot else {
+                    unreachable!()
+                };
+                if window <= 0.0 {
+                    if val < *best {
+                        *best = val;
+                    }
+                    Ok(*best)
+                } else {
+                    samples.push_back((now, val));
+                    let cutoff = now - window;
+                    while samples.len() > 1 && samples.front().is_some_and(|&(t, _)| t < cutoff) {
+                        samples.pop_front();
+                    }
+                    while samples.len() > MAX_TIME_QUEUE {
+                        samples.pop_front();
+                    }
+                    Ok(samples
+                        .iter()
+                        .map(|&(_, v)| v)
+                        .fold(f64::INFINITY, f64::min))
+                }
+            }
+            Op::Rmax => {
+                let window = param;
+                let slot = state.slots.entry(key).or_insert_with(|| SlotState::Rmax {
+                    best: val,
+                    samples: VecDeque::new(),
+                });
+                if !matches!(slot, SlotState::Rmax { .. }) {
+                    *slot = SlotState::Rmax {
+                        best: val,
+                        samples: VecDeque::new(),
+                    };
+                }
+                let SlotState::Rmax { best, samples } = slot else {
+                    unreachable!()
+                };
+                if window <= 0.0 {
+                    if val > *best {
+                        *best = val;
+                    }
+                    Ok(*best)
+                } else {
+                    samples.push_back((now, val));
+                    let cutoff = now - window;
+                    while samples.len() > 1 && samples.front().is_some_and(|&(t, _)| t < cutoff) {
+                        samples.pop_front();
+                    }
+                    while samples.len() > MAX_TIME_QUEUE {
+                        samples.pop_front();
+                    }
+                    Ok(samples
+                        .iter()
+                        .map(|&(_, v)| v)
+                        .fold(f64::NEG_INFINITY, f64::max))
+                }
+            }
+            Op::Slew => {
+                let max_per_sec = param;
+                match state.slots.get_mut(&key) {
+                    Some(SlotState::Slew { value, last_time }) => {
+                        let dt = (now - *last_time).max(0.0);
+                        if max_per_sec > 0.0 && dt > 0.0 {
+                            let limit = max_per_sec * dt;
+                            let step = (val - *value).clamp(-limit, limit);
+                            *value += step;
+                        }
+                        *last_time = now;
+                        Ok(*value)
+                    }
+                    _ => {
+                        state.slots.insert(
+                            key,
+                            SlotState::Slew {
+                                value: val,
+                                last_time: now,
+                            },
+                        );
+                        Ok(val)
+                    }
+                }
+            }
+            _ => Err(fail("Unbekannte Operation.", "Unknown operation.")),
+        }
+    }
+
+    fn lookup_result(&mut self, value: LookupValue, input: f64) -> Evaluated {
         match value {
             LookupValue::Number(node) => self.eval(node),
             LookupValue::Label => Ok(input),
@@ -906,7 +1369,7 @@ impl Evaluator<'_> {
 
     /// LOOKUP: an exact key first, then a range (both ends included), then
     /// the default, as Torque searches its table.
-    fn lookup(&self, node: &Node) -> Evaluated {
+    fn lookup(&mut self, node: &Node) -> Evaluated {
         let Some(table) = &node.lookup else {
             return Err(fail("Unbekannte Operation.", "Unknown operation."));
         };
@@ -994,13 +1457,52 @@ impl TorqueEquation {
     /// [`Self::evaluate`], with the other values that `BARO()`, `val{Name}`
     /// and `[pid]` refer to.
     pub fn evaluate_with(&self, data: &[u8], values: &dyn EquationValues) -> Result<f64, String> {
+        self.run(data, values, None, 0, 0.0)
+    }
+
+    /// [`Self::evaluate`], with persistent cross-round state and a caller-supplied
+    /// timestamp in seconds (for deterministic tests).
+    pub fn evaluate_at(
+        &self,
+        data: &[u8],
+        state: &mut EquationState,
+        pid_key: i32,
+        now_secs: f64,
+    ) -> Result<f64, String> {
+        self.run(data, &NoValues, Some(state), pid_key, now_secs)
+    }
+
+    /// [`Self::evaluate_with`], with persistent cross-round state and a
+    /// timestamp in seconds.
+    pub fn evaluate_with_state(
+        &self,
+        data: &[u8],
+        values: &dyn EquationValues,
+        state: &mut EquationState,
+        pid_key: i32,
+        now_secs: f64,
+    ) -> Result<f64, String> {
+        self.run(data, values, Some(state), pid_key, now_secs)
+    }
+
+    fn run(
+        &self,
+        data: &[u8],
+        values: &dyn EquationValues,
+        state: Option<&mut EquationState>,
+        pid_key: i32,
+        now_secs: f64,
+    ) -> Result<f64, String> {
         let Some(program) = &self.program else {
             return Err(self.error.clone());
         };
-        let ev = Evaluator {
+        let mut ev = Evaluator {
             program,
             data,
             values,
+            state,
+            pid_key,
+            now_secs,
         };
         let result = ev.eval(program.root)?;
         if !result.is_finite() {
@@ -1010,6 +1512,13 @@ impl TorqueEquation {
             ));
         }
         Ok(result)
+    }
+
+    /// Whether the equation uses any stateful over-time function.
+    pub fn uses_state(&self) -> bool {
+        self.program
+            .as_ref()
+            .is_some_and(|p| p.nodes.iter().any(|n| n.op.is_stateful()))
     }
 
     /// Whether the equation uses `BARO()`.

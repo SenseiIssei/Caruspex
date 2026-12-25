@@ -18,7 +18,7 @@ use caruspex_i18n::l;
 use caruspex_link::{AdaptiveTiming, Elm327, StnBus, Transport};
 use caruspex_net::SharedCanLink;
 use caruspex_protocols::{BmwProtocol, Obd2, VagDiagnosis};
-use caruspex_record::{CustomPid, ExtendedSessions};
+use caruspex_record::{CustomPid, EquationState, ExtendedSessions};
 use serde::Serialize;
 use serde_json::{Value, json};
 
@@ -421,6 +421,7 @@ pub struct Worker {
     /// Control units the live values put into the extended diagnostic
     /// session, kept between ticks and left when no such value is read.
     sessions: ExtendedSessions,
+    equation_state: EquationState,
     /// The VAG control unit session of the KKL pages: K-line (KKL cable or
     /// J2534) or TP 2.0 on the CAN interface of the connection.
     kwp: Option<Box<dyn VagDiagnosis>>,
@@ -543,6 +544,7 @@ impl Worker {
             custom_turn: false,
             user_pids: Vec::new(),
             sessions: ExtendedSessions::new(),
+            equation_state: EquationState::new(),
             kwp: None,
             kkl_on_can: false,
             can_link: None,

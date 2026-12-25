@@ -37,8 +37,10 @@
 //!   significant first, unsigned; MIN(a:b), MAX(a:b), ABS(x), INT(x) (drops
 //!   the fraction)
 //!
-//! Not supported, and reported as an error: the averaging and delay
-//! functions, FLOAT32.
+//! Stateful functions (`AVG`, `RAVG`, `TAVG`, `EWMAF`, `RDLY`, `TDLY`,
+//! `TOT`, `INTEGRAL`, `RATE`, `RMIN`, `RMAX`, `SLEW`) keep
+//! per-PID history in an [`EquationState`] across live polling rounds.
+//! Not supported, and reported as an error: FLOAT32.
 //!
 //! Our own lists may carry a ninth column "Response" with the id the control
 //! unit answers on. It matters where it is not header + 8, for example on the
@@ -59,7 +61,7 @@ mod equation;
 mod reader;
 
 pub use csv::{parse_request_hex, parse_torque_csv, write_torque_csv};
-pub use equation::TorqueEquation;
+pub use equation::{EquationState, EquationValues, TorqueEquation};
 pub use reader::{CustomPidReader, CustomReading, UnitAnswer, read_custom, values_by_unit};
 
 /// Keys of custom values in `LiveValue::key`. OBD keys are pid | (sub << 8)
